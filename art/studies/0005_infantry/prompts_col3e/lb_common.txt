@@ -1,0 +1,5 @@
+The first image is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+Edit only the shape of the skull, as described below. Keep everything else in the first image exactly as it is: the camera and framing; the figure's size, position and pose; the face, its ridged brow and cheekbones, its faintly glowing eyes, its mouth and its expression; the dusky grey-blue skin and its texture; the neck with its scale-like grain; the pearl-white and dark violet combat suit; the blue shoulder pads and chest panel; both hands on the hilt of the glowing sabre; the gun on its back; the tail; the light, the ground and the shadow. Add no other objects or figures, no text, no frame and no interface.
+
+The change: the skull rises into a tall, pointed cone above and behind the face, which makes the head look too alien.

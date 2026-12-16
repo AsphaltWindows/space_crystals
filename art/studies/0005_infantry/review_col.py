@@ -1,0 +1,337 @@
+"""Study 0005 Colonists review page: the Legionnaire, the base of the Colonists' look.
+
+Round 3 (figures_col3.py, prompts_col3/), on top: the user, on round 2: "L2-N-LR looks close though"; "Let's make
+the skull shape a little more reliable [relatable, I read] as well... And maybe give them a helmet". L2-N-LR's look
+with a skull closer to a human's, bare, in an open-faced helmet and in a closed one; the gun holstered lower.
+Round 2 (figures_col2.py, prompts_col2/), below and folded: the user found round 1's Legionnaire "a little too pale
+and smooth" (2026-12-16), so three skins by both models over a new, slimmer body.
+
+python3 review_col.py OUT_DIR   (OUT_DIR holds r1/, inputs/, col2/, inputs_col2/, col3/, inputs_col3/ and
+col3_ref_lr.jpg from render.py, make_inputs.py and run.sh; writes OUT_DIR/colonists_infantry.html)
+"""
+import os
+import sys
+
+from PIL import Image
+
+from review import MODELS, tile, uri
+from review_r2 import PX, TRUE, card, code, painting, shot
+
+ROUND = 'col2'
+HEAD = (440, 60, 680, 330)  # the head and chest in a 1024 px painting
+ROUND3 = 'col3'
+HEAD3 = (430, 40, 690, 330)  # round 3's helmets reach higher
+HEADS3 = [
+    ('legionnaire_bare', 'Bare', 'The skull bare: high and rounded, a little longer at the back than a human\'s, '
+     'with L2-N-LR\'s ridged brow and cheekbones.'),
+    ('legionnaire_open', 'Open helmet', 'An open-faced helmet of the suit\'s pearl armour over the top and back of the '
+     'skull, cheek guards, and a low crest in player colour along the top; the face shows.'),
+    ('legionnaire_closed', 'Closed helmet', 'A closed pearl helmet over the whole head, a dark visor across the front '
+     'that the eyes glow through.'),
+]
+# The bare skull, edited (prompts_col3e/lb_*, Pro): the paintings kept round 2's cone.
+EDITS3 = [
+    ('L3-N-LB1', 'col3e/L3-N-LB1.jpg', 'A little longer at the back than a human\'s'),
+    ('L3-N-LB2', 'col3e/L3-N-LB2.jpg', 'Like a human\'s, a little larger'),
+    ('L3-N-LB3', 'col3e/L3-N-LB3.jpg', 'The outline of L3-N-LO\'s helmet'),
+]
+NOTES3 = [
+    'Both bare paintings (L3-P-LB, L3-N-LB) kept L2-N-LR\'s tall cone: the reference outweighed our rounder block-out '
+    'and the words. Pro\'s edits of L3-N-LB changed only the skull: L3-N-LB1 a smooth dome a little longer at the '
+    'back; L3-N-LB2 nearly human, round on top with one ridge; L3-N-LB3 the helmet\'s outline with ridges running back '
+    'over the top, still alien but no longer a cone.',
+    'The open helmets came out as asked: pearl armour over the top and back of the skull, cheek guards, the face '
+    'showing. The crest is a raised blue fin in L3-N-LO and a flat stripe in L3-P-LO.',
+    'The closed helmets: L3-N-LC has a smooth faceplate and a dark visor with cyan eyes. L3-P-LC\'s masked faceplate '
+    'has violet eyes, but its right arm and thigh turned beige, so it would need a fix.',
+    'The gun now hangs low behind the right hip in all six; nothing rises past the shoulders. L3-N-LC made it a slim '
+    'pistol at the hip rather than the bulky gun.',
+    'At 64 px the head is a few pixels. Bare, it reads grey-blue against the pearl chest; in a helmet it turns pearl '
+    'like the chest, so the figure reads lighter and the alien look rests on the tail and the long limbs. The crest '
+    'barely shows at that size.',
+    'Everything else is L2-N-LR\'s, as asked: the skin, the suit and its colours, both hands on the sabre, the tail.',
+]
+ASK = ('which head? Bare (with L3-N-LB1, LB2 or LB3\'s skull), the open helmet (L3-N-LO or L3-P-LO) or the closed one '
+       '(L3-N-LC)? My pick is L3-N-LO: the helmet makes it a soldier, and the face still shows the species. The bare '
+       'skull, say L3-N-LB3, could then be the Psion\'s, as the hoods went to the Disciple.')
+SKINS = [
+    ('legionnaire_slate', 'Slate', 'a deeper slate blue-grey, mid-toned, matte and slightly leathery, with fine creases '
+     'at the neck and joints and faint ridges along the brow and skull'),
+    ('legionnaire_ridged', 'Ridged', 'a dusky grey-blue with hard, bony ridges along the skull, brow and cheekbones, and '
+     'a fine, scale-like grain on the neck, hands and tail'),
+    ('legionnaire_mottled', 'Mottled', 'a cool grey-blue mottled with darker and lighter patches like weathered stone, '
+     'and a few faint glowing veins at the temples and down the neck'),
+]
+SHORT = {'gemini-3-pro-image': 'Pro', 'gemini-3.1-flash-image': 'Nano Banana 2'}
+
+NOTES = [
+    'All six are darker than round 1: a mid grey-blue instead of near-white, the two slates the darkest.',
+    'Slate: Pro\'s (L2-P-LS) stayed almost smooth, only darker. Nano Banana 2\'s (L2-N-LS) has fine creases across '
+    'the skull and the deepest tone of the six.',
+    'Ridged: bony ridges over the skull and brow, and a scaled neck and tail, in both. Both came out with dark ink '
+    'outlines, more illustrated than the rest; that style won\'t reach the game, whose sprites are rendered from our '
+    'model. Pro\'s is the palest of the six.',
+    'Mottled: patches like weathered stone. Pro (L2-P-LM) added glowing veins at the temples and down the neck, which '
+    'the design allows ("some glowing veins can show"); Nano Banana 2\'s has one faint vein at the temple.',
+    'The holstered gun pokes up past the right shoulder in L2-P-LS, L2-N-LS, L2-N-LR and L2-N-LM, and stands above '
+    'the head in L2-P-LM, where it reads as the Slinger\'s launcher (its tell, in the design). Only L2-P-LR has it '
+    'low, behind the right hip.',
+    'At 64 px the skins differ only in tone: the texture doesn\'t show at game size. It matters for the concept and '
+    'for the 3D model\'s material. The blue shoulder pads and chest panel stay clearly apart from the grey-blue skin.',
+    'The body is new in all six: the slim, long-limbed build of the other factions\' round 2, 38.5 su to the head top '
+    '(the humans 35), so a little taller than a human, as the design asks. The tail leaves the lower back and curves '
+    'out behind to the right, about an arm long.',
+]
+
+
+def load(path):
+    return Image.open(path).convert('RGB')
+
+
+def head_fig(im, c, alt, box=HEAD):
+    w, h = (box[2] - box[0]) * 2, (box[3] - box[1]) * 2
+    src = uri(im.crop(box).resize((w, h), Image.LANCZOS), 'JPEG')
+    return f'''<figure class="head"><div class="shot"><img class="big" src="{src}" alt="{alt}" width="{w}" height="{h}"><span class="code">{c}</span></div></figure>'''
+
+
+def lineup(items, label):
+    """items: [(code, image, name)]: one 64 px tile each, enlarged, and at true size."""
+    strip = Image.new('RGB', (PX * len(items), PX))
+    for i, (_c, im, _n) in enumerate(items):
+        strip.paste(tile(im, PX), (i * PX, 0))
+    names = ', '.join(n for _c, _i, n in items)
+    spans = ''.join(f'<span>{n}<code>{c}</code></span>' for c, _i, n in items)
+    src = uri(strip)
+    return f'''<figure class="lineup" style="--n: {len(items)}">
+  <figcaption>{label}</figcaption>
+  <img class="px" src="{src}" alt="{label} at 64 px per tile, enlarged: {names}" width="{PX * len(items)}" height="{PX}">
+  <div class="names" aria-hidden="true">{spans}</div>
+  <img class="true" src="{src}" alt="{label} at true size on a 1920 px wide screen: {names}" width="{round(PX * len(items) * TRUE)}" height="{round(PX * TRUE)}">
+  <span class="truelabel">true size</span>
+</figure>'''
+
+
+def main(out):
+    r1 = {m: painting(out, 'r1', m, 'legionnaire') for m, _l in MODELS}
+    r2 = {(m, k): painting(out, ROUND, m, k) for m, _l in MODELS for k, *_r in SKINS}
+    # The heads: before (round 1), then the three skins; one row per model.
+    heads = []
+    for m, label in MODELS:
+        row = [head_fig(r1[m], code('r1', m, 'legionnaire'), f'Round 1 by {label}: the pale, smooth head')]
+        for k, name, _d in SKINS:
+            row.append(head_fig(r2[(m, k)], code(ROUND, m, k), f'{name} skin by {label}, head and chest, 2x'))
+        heads.append(f'<div class="headrow"><p class="rowlabel">{label}</p>{"".join(row)}</div>')
+    heads = ''.join(heads)
+    lineups = ''.join(lineup([(code('r1', m, 'legionnaire'), r1[m], 'Round 1')] +
+                             [(code(ROUND, m, k), r2[(m, k)], name) for k, name, _d in SKINS], label)
+                      for m, label in MODELS)
+    notes = ''.join(f'<li>{n}</li>' for n in NOTES)
+    title = 'Legionnaire (Sabre)'
+    body = ''.join(card(im, lab, title, label_code=c) for im, lab, c in [
+        (load(os.path.join(out, 'inputs_col2', 'legionnaire.png')), 'Round 2: our block-out', code(ROUND, None, 'legionnaire_slate')[:-2] + 'LE'),
+        (r1['gemini-3-pro-image'], 'Round 1: Pro', code('r1', 'gemini-3-pro-image', 'legionnaire')),
+        (r1['gemini-3.1-flash-image'], 'Round 1: Nano Banana 2', code('r1', 'gemini-3.1-flash-image', 'legionnaire')),
+    ])
+    bands = []
+    for k, name, desc in SKINS:
+        cards = ''.join(card(r2[(m, k)], label, f'{title}, {name.lower()} skin', label_code=code(ROUND, m, k))
+                        for m, label in MODELS)
+        bands.append(f'''<section class="unit" aria-labelledby="u-{k}">
+  <div class="unithead"><h3 id="u-{k}">{name}</h3><span class="size">{code(ROUND, 'gemini-3-pro-image', k)} · {code(ROUND, 'gemini-3.1-flash-image', k)}</span></div>
+  <p class="desc">The skin asked for: {desc}.</p>
+  <div class="duo">{cards}</div>
+</section>''')
+    # Round 3: the heads (block-out, then one row per model), the strips, one band per head.
+    blk3 = {k: load(os.path.join(out, 'inputs_col3', f'{k}.png')) for k, *_r in HEADS3}
+    r3 = {(m, k): painting(out, ROUND3, m, k) for m, _l in MODELS for k, *_r in HEADS3}
+    rows3 = [('Our block-out', [head_fig(blk3[k], code(ROUND3, None, k), f'{n}: our block-out, head and chest, 2x', HEAD3)
+                                for k, n, _d in HEADS3])]
+    for m, label in MODELS:
+        rows3.append((label, [head_fig(r3[(m, k)], code(ROUND3, m, k), f'{n} by {label}, head and chest, 2x', HEAD3)
+                              for k, n, _d in HEADS3]))
+    heads3 = ''.join(f'<div class="headrow three"><p class="rowlabel">{lab}</p>{"".join(figs)}</div>' for lab, figs in rows3)
+    lr = painting(out, ROUND, 'gemini-3.1-flash-image', 'legionnaire_ridged')
+    lineups3 = ''.join(lineup([('L2-N-LR', lr, 'Round 2')] +
+                              [(code(ROUND3, m, k), r3[(m, k)], n) for k, n, _d in HEADS3], label)
+                       for m, label in MODELS)
+    ref = shot(uri(load(os.path.join(out, 'col3_ref_lr.jpg')).resize((345, 435), Image.LANCZOS), 'JPEG'),
+               'The look reference, L2-N-LR: round 2\'s ridged skin by Nano Banana 2, the whole figure', 345, 'L2-N-LR')
+    notes3 = ''.join(f'<li>{n}</li>' for n in NOTES3)
+    ed = [(c, load(os.path.join(out, f)), lab) for c, f, lab in EDITS3]
+    edit_heads = ''.join([head_fig(r3[('gemini-3.1-flash-image', 'legionnaire_bare')], 'L3-N-LB',
+                                   'L3-N-LB before the edits: the tall cone', HEAD3)] +
+                         [head_fig(im, c, f'{c}: {lab}, head and chest, 2x', HEAD3) for c, im, lab in ed])
+    edit_cards = ''.join(card(im, lab, f'{title}, bare', label_code=c) for c, im, lab in ed)
+    bands3 = []
+    for k, name, desc in HEADS3:
+        cards = [card(blk3[k], 'Our block-out', f'{title}, {name.lower()}', label_code=code(ROUND3, None, k))]
+        cards += [card(r3[(m, k)], label, f'{title}, {name.lower()}', label_code=code(ROUND3, m, k)) for m, label in MODELS]
+        bands3.append(f'''<section class="unit" aria-labelledby="u-{k}">
+  <div class="unithead"><h3 id="u-{k}">{name}</h3><span class="size">{' · '.join(code(ROUND3, m, k) for m, _l in MODELS)}</span></div>
+  <p class="desc">{desc}</p>
+  <div class="trio">{''.join(cards)}</div>
+</section>''')
+    html = f'''<title>Colonists Infantry Concepts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the same review sheet as the other factions' pages. The latest round on top: the ask beside its look
+   reference, the heads up close (the round's question), the round at game size, notes, one band per option; the
+   round before folded below. Every image carries its code. */
+:root {{
+  --bg: #eef0ee; --panel: #ffffff; --fg: #1d2321; --muted: #5d6763; --line: #d3d8d5; --accent: #2b6f62;
+  --display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+}}
+@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{
+  --bg: #151a19; --panel: #1d2422; --fg: #e3e8e5; --muted: #98a39e; --line: #2e3835; --accent: #6cc3b0; color-scheme: dark }} }}
+:root[data-theme="dark"] {{ --bg: #151a19; --panel: #1d2422; --fg: #e3e8e5; --muted: #98a39e; --line: #2e3835; --accent: #6cc3b0; color-scheme: dark }}
+body {{ background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.5; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px }}
+main {{ max-width: 1400px; margin: 0 auto; display: grid; gap: 32px }}
+h1, h2, h3 {{ font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: .01em }}
+h1 {{ font-size: 1.9rem }} h2 {{ font-size: 1.5rem }} h3 {{ font-size: 1.25rem }}
+p {{ margin: 0; max-width: 70ch }}
+.intro {{ display: grid; gap: 10px }}
+.eyebrow {{ font: 500 .78rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }}
+.ask {{ border-left: 3px solid var(--accent); padding: 4px 0 4px 12px }}
+section {{ display: grid; gap: 14px; min-width: 0 }}
+.muted {{ color: var(--muted) }}
+.heads {{ display: grid; gap: 12px }}
+.headcols, .headrow {{ display: grid; grid-template-columns: 7rem repeat(4, minmax(0, 1fr)); gap: 10px; align-items: start }}
+.headcols span {{ font: 500 .8rem var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted) }}
+.rowlabel {{ font: 500 .8rem var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); align-self: center }}
+.head {{ margin: 0; min-width: 0 }}
+.headrow.three, .headcols.three {{ grid-template-columns: 7rem repeat(3, minmax(0, 1fr)) }}
+.headrow.edits {{ grid-template-columns: repeat(4, minmax(0, 1fr)) }}
+.headcols.edits {{ grid-template-columns: repeat(4, minmax(0, 1fr)) }}
+.introrow {{ display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; align-items: start }}
+.introtext {{ display: grid; gap: 10px }}
+.ref {{ margin: 0; display: grid; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px }}
+.ref figcaption {{ font-size: .8rem; color: var(--muted) }}
+details.round {{ border-top: 1px solid var(--line); padding-top: 18px }}
+details.round > summary {{ cursor: pointer; font: 600 1.25rem var(--display) }}
+details.round[open] > summary {{ margin-bottom: 18px }}
+details.round > div {{ display: grid; gap: 32px }}
+.head img {{ border-radius: 6px }}
+.lineups {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }}
+.lineup {{ margin: 0; display: grid; gap: 6px; min-width: 0 }}
+.lineup img.px {{ width: 100%; height: auto; image-rendering: pixelated; border-radius: 3px; display: block }}
+.lineup img.true {{ max-width: 100%; height: auto; border-radius: 2px; display: block; margin-top: 6px }}
+.truelabel {{ font: .75rem var(--mono); color: var(--muted) }}
+.lineup figcaption, .card figcaption {{ font: 500 .8rem var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted) }}
+.names {{ display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); font: .75rem var(--mono); color: var(--muted); text-align: center }}
+.names span {{ min-width: 0; overflow-wrap: anywhere }}
+.names code {{ display: block; font: .68rem var(--mono); color: var(--muted) }}
+ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch }}
+.unit {{ border-top: 1px solid var(--line); padding-top: 22px }}
+.unithead {{ display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline }}
+.size {{ font: .8rem var(--mono); color: var(--muted) }}
+.desc {{ color: var(--muted) }}
+.trio {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }}
+.duo {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 940px }}
+.card {{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 10px; min-width: 0; align-content: start }}
+.big {{ width: 100%; height: auto; display: block; border-radius: 4px }}
+.shot {{ position: relative }}
+.code {{ position: absolute; top: 6px; left: 6px; font: 600 .72rem var(--mono); letter-spacing: .03em; color: #fff; background: rgba(12, 14, 14, .78); padding: 1px 6px; border-radius: 4px }}
+.small {{ display: flex; gap: 12px; flex-wrap: wrap; align-items: end }}
+.small div {{ display: grid; gap: 4px; justify-items: start }}
+.small img {{ border-radius: 2px; display: block }}
+.small img.px {{ width: 128px; height: 128px; image-rendering: pixelated }}
+.small span {{ font: .75rem var(--mono); color: var(--muted) }}
+footer {{ color: var(--muted); font-size: .85rem; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px }}
+code {{ font-family: var(--mono); font-size: .85em }}
+@media (max-width: 860px) {{
+  .trio, .duo, .lineups {{ grid-template-columns: minmax(0, 1fr) }}
+  .headcols {{ display: none }}
+  .headrow, .headrow.three, .headrow.edits {{ grid-template-columns: repeat(2, minmax(0, 1fr)) }}
+  .introrow {{ grid-template-columns: minmax(0, 1fr) }}
+  .rowlabel {{ grid-column: 1 / -1 }}
+}}
+</style>
+<main>
+  <div class="intro">
+    <p class="eyebrow">Study 0005 · Colonists · the Legionnaire's head</p>
+    <h1>Colonists Infantry Concepts</h1>
+    <div class="introrow">
+      <div class="introtext">
+        <p>The Legionnaire first, as the base of the Colonists' look; the Slinger and the Psion will follow from it. Round 3 starts from L2-N-LR, which you called close: its skin, suit and colours, given to both models as the look reference, with a skull closer to a human's, in three versions: <b>bare</b>, an <b>open helmet</b> with a crest in player colour, and a <b>closed helmet</b> with a visor. The holstered gun now sits low on the back, so nothing rises past the shoulders: that is the Slinger's tell.</p>
+        <p class="muted">Every image has a code in its corner: L3-N-LO is Colonists (Legionnaire line) round 3, Nano Banana 2, open helmet; P is Pro, B our block-out; a number after it is an edit of that painting (L3-N-LB1).</p>
+        <p class="ask"><b>To answer:</b> {ASK}</p>
+      </div>
+      <figure class="ref">
+        {ref}
+        <figcaption>The look reference: L2-N-LR, round 2's ridged skin</figcaption>
+      </figure>
+    </div>
+  </div>
+  <section aria-labelledby="skull">
+    <h2 id="skull">The bare skull, edited</h2>
+    <p class="muted">Both bare paintings kept round 2's tall cone, so I edited L3-N-LB's skull with Pro, three ways. Head and chest at twice the painting's size.</p>
+    <div class="heads">
+      <div class="headcols edits" aria-hidden="true"><span>Before</span>{''.join(f'<span>{lab}</span>' for _c, _f, lab in EDITS3)}</div>
+      <div class="headrow edits">{edit_heads}</div>
+    </div>
+    <div class="trio">{edit_cards}</div>
+  </section>
+  <section aria-labelledby="heads">
+    <h2 id="heads">Round 3: the heads, up close</h2>
+    <p class="muted">Head and chest at twice the painting's size: what we asked for (our block-out), then each model's painting.</p>
+    <div class="heads">
+      <div class="headcols three" aria-hidden="true"><span></span>{''.join(f'<span>{n}</span>' for _k, n, _d in HEADS3)}</div>
+      {heads3}
+    </div>
+  </section>
+  <section aria-labelledby="lineup">
+    <h2 id="lineup">Round 3 at game size</h2>
+    <p class="muted">One tile each at 64 px per tile, enlarged to inspect; under each strip, the same at true size, as a 1920 px wide screen shows them (28 tiles across). First, L2-N-LR for comparison.</p>
+    <div class="lineups">{lineups3}</div>
+  </section>
+  <section aria-labelledby="notes">
+    <h2 id="notes">What I saw in round 3</h2>
+    <ul>{notes3}</ul>
+  </section>
+  {''.join(bands3)}
+  <details class="round">
+    <summary>Round 2: three skins (L2-N-LR came closest)</summary>
+    <div>
+    <section aria-labelledby="heads2">
+      <h2 id="heads2">Round 2: the heads, up close</h2>
+      <p class="muted">Head and chest at twice the painting's size. Left, round 1 for comparison.</p>
+      <div class="heads">
+        <div class="headcols" aria-hidden="true"><span></span><span>Round 1</span>{''.join(f'<span>{n}</span>' for _k, n, _d in SKINS)}</div>
+        {heads}
+      </div>
+    </section>
+    <section aria-labelledby="lineup2">
+      <h2 id="lineup2">Round 2 at game size</h2>
+      <p class="muted">One tile each at 64 px per tile, enlarged to inspect; under each strip, the same at true size, as a 1920 px wide screen shows them (28 tiles across).</p>
+      <div class="lineups">{lineups}</div>
+    </section>
+    <section aria-labelledby="notes2">
+      <h2 id="notes2">What I saw in round 2</h2>
+      <ul>{notes}</ul>
+    </section>
+    <section class="unit" aria-labelledby="body">
+      <div class="unithead"><h3 id="body">The new body, beside round 1</h3><span class="size">38.5 su to the head top · ⌀41 su footprint</span></div>
+      <p class="desc">Round 2's block-out: the dark violet bodysuit with pearl plates over the chest, thighs, shins and forearms; blue shoulder pads and chest panel; the sabre in both hands; the gun across the back; the tail about an arm long.</p>
+      <div class="trio">{body}</div>
+    </section>
+    {''.join(bands)}
+    </div>
+  </details>
+  <footer>
+    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (<code>figures_col3.py</code>, <code>prompts_col3/</code>, edits <code>prompts_col3e/</code>; round 2: <code>figures_col2.py</code>, <code>prompts_col2/</code>; round 1: <code>figures.py</code>). Sizes are placeholders until the design settles them. Round 1, all four factions: <a href="https://claude.ai/artifact/Gs6Kou5mPXMiND9ddMGKMN">Infantry Concepts</a>. The other factions: <a href="https://claude.ai/artifact/VjgTRCjiHipn39d9gQ3gfi">GDO</a>, <a href="https://claude.ai/artifact/PDSzXNmkcWt2hF8XNZaekk">Syndicate</a>, <a href="https://claude.ai/artifact/D74YSsBcrp9bfHT7zy6E3N">Cults</a>.</p>
+  </footer>
+</main>
+'''
+    path = os.path.join(out, 'colonists_infantry.html')
+    with open(path, 'w') as f:
+        f.write(html)
+    print(path, len(html) // 1024, 'KB')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])

@@ -130,6 +130,8 @@ UNIT_CODE = {
     'gunner_con': ('C', 'GC'), 'gunner_met': ('C', 'GM'), 'gunner_both': ('C', 'GB'),
     'disciple_staff': ('C', 'DS'), 'disciple_hands': ('C', 'DH'), 'disciple_lantern': ('C', 'DL'),
     'disciple_con': ('C', 'DC'), 'disciple_met': ('C', 'DM'), 'disciple_both': ('C', 'DB'),
+    'legionnaire_slate': ('L', 'LS'), 'legionnaire_ridged': ('L', 'LR'), 'legionnaire_mottled': ('L', 'LM'),
+    'legionnaire_bare': ('L', 'LB'), 'legionnaire_open': ('L', 'LO'), 'legionnaire_closed': ('L', 'LC'),
 }
 
 

@@ -9,6 +9,7 @@ Built 2026-12-15 from `artifacts/designer/design/` (README index, unit and struc
 - **Vehicles wait; infantry first** (0695, answering A0001 part 1): vehicle and aircraft Silhouettes stay placeholders; don't start the Raptor's model.
 - **Drawn size** (0720, A0001 part 2, `core/art_direction.md > Drawn Size`): vehicles fill their Silhouette with hull and wheels or tracks; thin parts (barrels, antennas, launcher tubes, a Colonists tail) may overhang by up to 8 su; infantry and aircraft are drawn inside theirs; shadows fall outside.
 - **Infantry footprints are near-circles** (0683): light 27 su across, heavy 41 su (placeholders).
+- **Attack phases** (0759, 2026-12-16): every batch-1 infantry weapon's Aim, Firing, Cooldown and Reload are set, in multiples of 1/32 s (`systems/units.md > Infantry relationships > Phase splits`). The attack animations follow that table, at the planned 32 fps; e.g. the Legionnaire's sabre: Aim 0.15625, Firing 0.125, Cooldown 0.4375, Reload 0.15625 s (0.875 s cycle); the Legionnaire's and Slinger's rifle 0.3125 / 0.0625 / 0.4375 / 0.4375 s.
 - Native pixel scale: the user chose 64 px per tile (2026-12-16; A0001 part 3), relayed to the Designer as A0002 for the design to record. Working infantry height 35 su (head top), to confirm.
 
 ## GDO
@@ -105,7 +106,7 @@ Built 2026-12-15 from `artifacts/designer/design/` (README index, unit and struc
 | Asset | Kind | Design | Size | Status | Approved | Notes |
 |---|---|---|---|---|---|---|
 | Drone | HoverVehicle | colonists/units/drone.md | 36x36 su (placeholder) | planned | | worker; deploys into Beacons; one base frame with the Observer and Transporter (0723) |
-| Legionnaire (Sabre / Rifle) | HeavyInfantry | colonists/units/legionnaire_sabre.md, legionnaire_rifle.md | ⌀41 su | concept | | species look (0718, 0719); two weapons: two-handed curved energy sabre (sheathed at the hip in Rifle form, 0724), bulky thick gun (holstered in Sabre form); the swap animation fills the conversion time. Study 0005 |
+| Legionnaire (Sabre / Rifle) | HeavyInfantry | colonists/units/legionnaire_sabre.md, legionnaire_rifle.md | ⌀41 su | concept | | species look (0718, 0719); two weapons: two-handed curved energy sabre (sheathed at the hip in Rifle form, 0724), bulky thick gun (holstered in Sabre form); the swap animation fills the conversion time. Study 0005 Colonists rounds 2-3 (2026-12-16): "a little too pale and smooth" (the user, on round 1); round 2, three skins on a slimmer body 38.5 su tall, the user: "L2-N-LR looks close"; round 3, its look with a skull closer to a human's (the user: "a little more reliable", read as relatable), bare, in an open helmet with a crest in player colour, or in a closed helmet; the gun holstered low (nothing past the shoulders, the Slinger's tell). In review: https://claude.ai/artifact/1SnsXxrS6dLruT3JMW4CSw |
 | Slinger (Missile / Rifle) | HeavyInfantry | colonists/units/slinger_missile.md, slinger_rifle.md | ⌀41 su | planned | | Legionnaire-like armour, over-the-shoulder missile launcher protruding past the shoulder opposite the rifle hand (the main tell); the Legionnaire's bulky rifle (0721, 0722) |
 | Psion | HeavyInfantry | colonists/units/psion.md | ⌀41 su | planned | | species look (0718, 0719) |
 | Lancer | HoverVehicle, turret ±15° | colonists/units/lancer.md | 48x32 su | planned | | beam. Study 0001 subject |
