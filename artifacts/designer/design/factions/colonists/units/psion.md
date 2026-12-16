@@ -11,6 +11,7 @@
 - **Employment**: Psions are **employed by various Colonist enterprises** when **high-touch military operations** are required.
 - **Temperament**: **reasonably intelligent**, but with **a tendency to be a bit of loose cannons**. They **follow a code**, maybe not unlike the Japanese samurai code, and **want to prove themselves as great warriors**.
 - **Few chances to prove it**: the opportunity is often short, because **most worlds the Colonists mine crystals from provide no resistance at all**, and don't even require the Psions' presence.
+- **Look** (user, 2026-12-16): **a helmet, but with the face uncovered**, unlike the Legionnaire's closed helmet with its visor (the Art Director's Legionnaire concepts; artifacts/art_director/questions/A0004). The species' face shows (factions/colonists/overview.md > Look (species)). This replaces the Art Director's bare-headed proposal.
 - Designer note: "commander through telepathic control" is lore. No gameplay command ability follows from it unless the user adds one.
 
 (Design note, user, 2026-12-11: an AoE psionic caster was also considered, since the Colonists have little ground area damage; the user preferred this unit for the infantry, partly to avoid a copy of another game's psionic caster. Area damage may come from another unit, e.g. the tentative psionic aircraft.)

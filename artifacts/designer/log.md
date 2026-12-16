@@ -3167,3 +3167,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Mirage 25 energy (0767); Empowerment is the expected way to sustain Shrouds; Shroud energy numbers alright for now.
 - Empowerment clarified (0768): faster energy regain, not an indefinite Shroud. Disciple description complete (user).
 - Psion role and lore (0769): strong support fighter, disables vehicles, enters/exits fights; commando of Colonist society (martial arts, telepathic command, psionics), hired by enterprises, loose cannons with a samurai-like code, few chances to prove themselves.
+- Psion look (0770): helmet, face uncovered (vs AD's bare-headed proposal in A0004).
