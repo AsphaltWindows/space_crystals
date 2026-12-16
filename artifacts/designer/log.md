@@ -3170,3 +3170,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Psion look (0770): helmet, face uncovered (vs AD's bare-headed proposal in A0004).
 - Psion (0771): gameplay uses up to the player (most versatile unit, enters/exits combat on its own terms); hair idea (dreadlocks / tendrils / thick hair), helmet fit open.
 - Psion look (0772): face uncovered; open-faced helmet (no hair visible) vs bare head with dreadlocks/tendrils/thick hair, undecided.
+- Psion stats (0773): speed tier 1 (192 su/s), MaxHP 90 (Legionnaire + 10), MaxShields 25.
