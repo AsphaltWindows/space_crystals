@@ -195,3 +195,26 @@
 - **M19-A** chain (Sonnet): the values in and their tests. A Shields test lost its overflow case and was caught in review; it is back. Every golden's first differing tick comes at or after a unit of the table appears. M19-A3 running: the Warden's scene, the other scripts, the re-recording, the checks.
 - Caches of nine merged or superseded worktrees deleted (37 GB); the spare is now TL2c's. Two `cd` slips; the hook that would stop them is offered to the user again.
 - Lesson: every phase ran into the 140k limit, and most stopped at the end of goal 1 or 2. One goal group per phase holds. Briefs that hand over a worked-out plan (a map, the numbers, the next step) let the next phase start straight away.
+
+## 2026-12-16, early morning (03:00 to 05:15)
+- **History in the codebase: done.** MC-2a (literals), MC-2b (identifiers, the hand-written playtest guides) and MC-2c merged; the history check now reads comments, markdown, string literals and identifiers.
+- **M18-R2a merged** (`0567d938f`): a circle in `Shape`, every method and the sweep answering for one, the hand-worked numbers agreed. It took two phases; the first wrote all of it and never compiled.
+- **M18-R2b** chain (round infantry):
+  - R2b1: `Footprint::Round`, 17 kinds round at the design's diameters.
+  - R2b2: turret spans, the blast's lens share and carriers. 321 tests failed; the Director grouped them by panic site (`group_failures.py`).
+  - R2b3: the saved rules (a diameter is structure); spawns judged by the circle; the I1 cause found: the collision saw round units as squares.
+  - R2b4: the collision sees a circle. That exposed a creep between touching circles that makes two Recruits follow each other.
+  - R2b5 running: touching circles, the contact step's width, the rest on the code's side, the geometry pins, the full run again.
+  - Still ahead: the 30 test layouts too tight for the new sizes, the pins by program, and the goldens.
+- **M15-AP2b** chain:
+  - AP2b10: turns at the real radius.
+  - AP2b11: the back-off scene mended (a handed way turned into before its corner; the last stretch's heading from the way).
+  - AP2b12: the Bike's scenes asserted. The Director fixed clippy (`math::tan` over the platform's `tan`), a module doc that copied 10 of the design's words, and a phrase the history check reads as the plan.
+  - AP2b13: a moving target planned for where it will be.
+  - AP2b14: a moving unit's turn in place priced with its stop. The Hand of Heaven still didn't fire, and a Lancer test broke.
+  - AP2b15: only a diagnosis. Infantry strides make one tick's velocity swing 6.4 to 1.6 su, so the prediction jumped two tiles.
+  - AP2b16 running: a walker's pace (the stride's mean) for the prediction, and the chase for a moving target in the open (a tracked unit turns on the move).
+- **The Director's tooling**: the awk long-line check skipped blank added lines, so its line numbers ran short; `longlines.py` replaces it.
+- Caches: every merged or superseded worktree's `target/` deleted after its successor copied it. The spare seed is R2a2's (master's code at `0567d938f`).
+- One `cd` slip (the thirty-seventh), into the briefs folder.
+- **Lesson**: phases on a deep problem (the Hand of Heaven's chase) spend their context on diagnosis. A report that hands over the cause and a planned fix is worth the phase. When three phases miss on one scene, step back to the mechanism (here: plan a chase, not a stop and turn).
