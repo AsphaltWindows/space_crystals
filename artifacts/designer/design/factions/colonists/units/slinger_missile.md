@@ -6,6 +6,8 @@ Colonists infantry (HeavyInfantry, as all Colonists infantry) produced at the Bi
 
 **Role** (user, 2026-12-06; replaces the all-rounder of 2026-11-29): the Slinger covers both air and ground, but **one at a time**: its missiles are now **anti-air only**, and it **switches to a plasma rifle** for ground targets, as the Legionnaire switches weapons. Since armor applies to each missile (systems/mechanics/multi_hit_attacks.md), the salvo is weaker against heavily armored aircraft and gains the most from attack upgrades.
 
+**Look** (user, 2026-12-16): **armour similar to the Legionnaire's** (the Colonists species and combat suit: factions/colonists/overview.md > Look (species)), with an **over-the-shoulder missile launcher** added. It must look **sufficiently distinct** from a Legionnaire, above all from a **Legionnaire (Rifle)**, since both then hold a rifle: the launcher's **angle**, and its **protruding past the shoulder on the side opposite the rifle hand**, should be the main indicator. The launcher stays on the shoulder in both forms (designer reading).
+
 ## Entity Type - Unit
 ## Faction - Colonists
 ## UnitBase - HeavyInfantry (user, 2026-12-15: **all Colonists infantry are HeavyInfantry**; corrects "LightInfantry", which the Designer had recorded as the user's on 2026-11-29 without the user having said so)
