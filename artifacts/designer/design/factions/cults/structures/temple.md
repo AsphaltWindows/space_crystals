@@ -26,10 +26,10 @@ Level 2 of both lines is researched at the Temple, but also requires the player 
 ## Research (one-offs)
 
 ### Fervor
-(user, 2026-12-14; named by the user) A **one-off** that raises the **maximum energy** of the Cults' energy users: the **Disciple**, the **Prayer-mobile** and the **Shrine** (systems/mechanics/energy_and_effects.md > Energy pools).
+(user, 2026-12-14; named by the user) A **one-off** that raises the **maximum energy** and, by the same **25%**, the **energy regeneration** (user, 2026-12-16) of the Cults' energy users: the **Disciple**, the **Prayer-mobile** and the **Shrine** (systems/mechanics/energy_and_effects.md > Energy pools).
 - Existing ones get the larger maximum when it completes; the extra **starts empty** and fills at each one's normal regeneration (designer reading; for the Shrine, through the Recruits inside it).
 - **Requires**: nothing beyond the Temple (designer reading).
-- **Placeholder** (designer, 2026-12-14): MaxEnergy **200 → 250** for all three; **150 Space Crystals**, BaseResearchTime **960 frames (60 s)**.
+- **Placeholder** (designer, 2026-12-14): MaxEnergy **200 → 250** for all three; regeneration ×1.25 (Disciple and Prayer-mobile 0.5 → 0.625 per second; Shrine 0.25 → 0.3125 per Recruit inside, 2.5 per second when full); **150 Space Crystals**, BaseResearchTime **960 frames (60 s)**.
 
 ### Empowerment
 (user, 2026-12-14; the research has the ability's name, user) A **one-off** that **unlocks the Shrine's Empowerment** ability (energy regeneration for own Disciples and Prayer-mobiles: factions/cults/structures/shrine.md > Abilities).

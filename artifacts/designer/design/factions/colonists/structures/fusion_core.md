@@ -17,7 +17,7 @@ A fusion power-generation facility. Unlocks the Colonists' anti-ground energy-be
 Costs and times: placeholders in factions/colonists/structures/README.md > Upgrade Layout (Q0264).
 
 ### Power Cells
-(user, 2026-12-14; named by the user) A **one-off**: **+50 MaxEnergy** for the **Transporter** and the **Shield Battery** (200 → 250). Existing units' current energy is unchanged; they can now fill to the new maximum (designer reading, as Psionic Resonance).
+(user, 2026-12-14; named by the user) A **one-off**: **+50 MaxEnergy** for the **Transporter** and the **Shield Battery** (200 → 250), and **+25% energy regeneration** (0.75 → 0.9375 per second) (user, 2026-12-16: systems/mechanics/energy_and_effects.md > Energy pools). Existing units' current energy is unchanged; they can now fill to the new maximum (designer reading, as Psionic Resonance).
 - **Requires**: nothing (Colonists research has no building requirements). Cost: placeholder in factions/colonists/structures/README.md > Upgrade Layout.
 
 ### Stasis Shield

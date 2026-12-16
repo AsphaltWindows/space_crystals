@@ -8,6 +8,7 @@ Three parts: **energy pools** (what casters spend), **cast archetypes** (how an 
 - **Parameters**: MaxEnergy; starting energy; regeneration (a flat rate per second, or per unit inside, e.g. per Recruit in a Shrine, with none when empty).
 - **Regeneration continues while channelling** (user, 2026-11-26; Q0113).
 - A pool can be **boosted** by a timed effect (e.g. a regeneration buff adds to the rate).
+- **Max-energy upgrades raise regeneration too** (user, 2026-12-16): a research that raises a pool's MaxEnergy by 25% (Fervor, Power Cells, Psionic Resonance: 200 → 250) also raises its **regeneration by 25%**. Designer reading: it multiplies the pool's **own base rate** (for the Shrine, the per-Recruit rate), not timed boosts such as Empowerment's +1 per second.
 - **Shown to every player** who sees the caster (bar and InfoPanel line), as HP and Shields are (placeholder M5-N4a, kept by the user).
 - **One press, one caster**: casters are **not Groupable** (each press casts from one caster, Tab to the next; systems/controls/selection.md > No smart-casting).
 - An ability pressed without enough energy is refused with the unavailable-command feedback (systems/controls/interface.md > Pressing an unavailable command).

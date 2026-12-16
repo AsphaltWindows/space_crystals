@@ -75,7 +75,7 @@ Numbers: see Placeholder stats below.
 ## UnitBaseAttributes[LightInfantry]: as the Militant (TurnRate 90°/frame and the default stride (StrideMovement, 2026-12-15), MaxSpeed **144 su/s** (the Militant's: Cults infantry share one speed, all but the Gunner: user, 2026-12-15; value user, 2026-12-16), RuggedTerrainDefenseBonus 50%)
 ## TurretAttributes - None
 ## AttackAttributes - None (placeholder: no weapon; for Augmentation it is **armed**, i.e. it gets only the MaxHP and speed parts of increments. To confirm with the user.)
-## Energy - MaxEnergy 200 (**250** with Fervor, Temple one-off, user 2026-12-14: factions/cults/structures/temple.md > Fervor); starts at 50; regenerates 0.5 per second
+## Energy - MaxEnergy 200 (**250** with Fervor, Temple one-off, user 2026-12-14: factions/cults/structures/temple.md > Fervor); starts at 50; regenerates 0.5 per second (**0.625** with Fervor (user, 2026-12-16: max-energy upgrades raise regeneration by the same 25%: systems/mechanics/energy_and_effects.md > Energy pools))
 ## Shroud numbers - cloud radius **3 grid units** around the Disciple; drains **5 energy per second**; its **own regeneration continues while channelling** (user, 2026-11-26; Q0113), so the net drain is 4.5/s, about 44 s from full; needs at least **10 energy** to start; hotkey **R** (R starts the channel; Stop or another order cancels it; Q0112: R, as the other units that add an ability to the combat panel; Q stays Move)
 ## Cost - Cathedral: 1 Recruit, 75 Space Crystals, 320 frames
 ## Mirage numbers - **25 energy** (user, 2026-12-16; was 50, designer placeholder); illusions appear **1 grid unit** from the Disciple's centre (centre to centre); hotkey **F** (designer placeholders, 2026-11-27; W is the panel's Reverse slot)
