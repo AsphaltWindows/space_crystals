@@ -3026,3 +3026,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T04:39:45Z — Grenadier raider; speed revision
 - User: Grenadier = raider (offensive Guard), less dmg per shot than Rocketman but larger blast, EMP to escape vehicles; theme one-armed grenade launcher + long-legged exoskeleton. Speed revised: Grenadier fastest, Guard down to the Peacekeeper tier (leaves the kiters). grenadier.md, guard.md, rocketman.md, peacekeeper.md, units.md. Change 0715. Q0287 arrived (contact step on slanted face).
+
+## 2026-12-16T04:40:58Z — Q0287
+- User chose B: slanted contact step slides along the face on the near side. units.md. Change 0716.

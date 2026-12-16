@@ -27,7 +27,6 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- **Q0287**: contact step 90° to heading on a slanted face would push into the face: A step to the far side (as built) / B slide along the face in that case / C keep pressing until the 1 s side switch. Not blocking.
 - **A0001 (Art Director)**: unit sizes for modelling: (1) **deferred** (user, 2026-12-15: hold off on vehicles, infantry first with descriptions; 0695); (2) drawn size vs Silhouette (AD rec a: hull fills it, thin parts overhang up to 8 su); (3) native pixel scale 32 / 48 / 64 px per tile (AD rec 64). Written before infantry became 27/41 su near-circles.
 
 
