@@ -4,6 +4,9 @@
 
 (user, 2026-12-03) The Colonists' **transport**, which works differently from the other factions' carriers: a **hovering aircraft** with **no cargo capacity**. Instead it has **energy** and a **Transport** ability that **teleports one of the player's units, from anywhere on the map, to itself**, one unit at a time. The energy cost grows with the unit's size in Beacon Capacity.
 
+
+**Common base frame** (user, 2026-12-16): the **Drone**, the **Observer** and the **Transporter** share **a common base frame** (one family of Colonists machines; factions/colonists/units/drone.md, observer.md, transporter.md).
+
 ## Entity Type - Unit
 ## Faction - Colonists
 ## Produced at - Robo Portal (a machine, like the Drone and the Observer)

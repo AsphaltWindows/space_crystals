@@ -3047,3 +3047,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T05:16:23Z — Slinger rifle
 - User: same bulky rifle as the Legionnaire; no dedicated Colonists back-line ground infantry (shields + speed). slinger_rifle.md, units.md. Change 0722. Open: Legionnaire sabre handle vs sheathed at hip.
+
+## 2026-12-16T05:17:44Z — Drone out; common frame
+- User: Drone excluded from batch 1; Drone, Observer, Transporter share a common base frame. units.md, drone/observer/transporter docs. Change 0723.

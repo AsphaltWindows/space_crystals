@@ -4,6 +4,9 @@
 
 (user, 2026-12-03) Colonists flying machine produced at the Robo Portal: a **flying, invisible, drone-like thing that detects**. Unarmed; its sight is modest until upgraded (Wideband Sensors, user 2026-12-14; it was "a large sight range"). It is **always invisible** to enemies and is a **detector**: it reveals hidden enemy objects near it (systems/mechanics/stealth_and_detection.md).
 
+
+**Common base frame** (user, 2026-12-16): the **Drone**, the **Observer** and the **Transporter** share **a common base frame** (one family of Colonists machines; factions/colonists/units/drone.md, observer.md, transporter.md).
+
 ## Entity Type - Unit
 ## Faction - Colonists
 ## Produced at - Robo Portal

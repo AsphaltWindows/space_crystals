@@ -2,6 +2,8 @@
 
 The Colonists' worker unit. Gathers Space Crystals and deploys into Beacons (see Beacon Deployment above). Unarmed.
 
+**Common base frame** (user, 2026-12-16): the **Drone**, the **Observer** and the **Transporter** share **a common base frame** (one family of Colonists machines; factions/colonists/units/drone.md, observer.md, transporter.md).
+
 ## Entity Type - Unit
 ## Faction - Colonists
 ## UnitBase - HoverVehicle
