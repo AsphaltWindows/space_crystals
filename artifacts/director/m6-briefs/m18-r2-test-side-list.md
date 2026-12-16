@@ -30,6 +30,7 @@ Tests that fail because their layout or a number is the old square's. Each is fi
 
 ## Construction (`sim_construction`)
 - `cults_construction::flow::five_recruits_from_one_side…` (`flow.rs` 81): wants the square's spots (x 1264, 32 su apart); the circle's are x 1262.5 and 36 su apart (a room of 35 su and the hug step).
+- `cults_construction::footprint::a_hall_shift_placed_over_a_builders_spot_waits_for_it_to_step_off` (`footprint.rs` 207): spawn #3 at x 1293.5 (1280 plus the radius 13.5, not the square's half 12: at 1292 its circle is 1.5 su over the Hall's edge); the site then starts in tick 225 by #3, not #2 (#2's last stride clears the footprint 0.19 su short of its spot at 1297.5): `by == id(2)` and the doc's stride figures (a 24 su box, 1284.9 to 1291.3 to 1296, 28 ticks) are the square's. With both, it passes.
 - `production::half_out` (3): `HALF_OUT` (960, 480) is the old 36 su stop; the 41 su Sabre Legionnaire stops at 957.5. In the two attack tests, once Drone 6 dies the circle slides on to 961.38, touching Drone 7's corner 12 su off its line, still in its doorway: `still_half_out` after a kill (or the Drone column) changes.
 
 ## GDO and Colonists (`sim_gdo_colonists`)
