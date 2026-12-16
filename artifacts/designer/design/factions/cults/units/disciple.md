@@ -6,6 +6,9 @@ The Cults' spell caster (spells: Shroud, Mirage), trained from a single Recruit 
 
 **Role intent** (user, 2026-12-16): it is there to **help deliver your troops into battle safely**. It **protects them with the Shroud against heavy damage**.
 
+**Gameplay uses** (user, 2026-12-16):
+- **A chain of Disciples advances an army.** The Disciple **can't move while channelling** (kept as written: Shroud). An army moves forward under a **chain of Disciples**, whose clouds connect into one Shroud (clouds touching or overlapping share one buffer). Designer arithmetic: with a cloud radius of 3 grid units, Disciples up to 6 grid units apart (centre to centre) give connected clouds. Designer reading, to confirm: Disciples at the back stop channelling and move to the front, so the chain leapfrogs forward. So Disciples are fielded **in numbers**, not one per army.
+
 **Lore / theme** (user, 2026-12-16; **lore, not its gameplay use**):
 - **The player is the leader.** When playing the Cults, the player is the leader, and **Disciples are the leader's disciples**.
 - **How one becomes a Disciple**: by **communing with the leader** and **engaging in crystal consumption** (the Cults lore of figures who rise by consuming Space Crystals). Sometimes it happens **during the merger of two cults**; sometimes the leader **promotes a loyal, promising officer**. In play it is trained from one Recruit at the Cathedral (above).

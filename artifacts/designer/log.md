@@ -3163,3 +3163,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Rocketman LockRange 8 = Range (0763).
 - Range power creep (0764): user worried the 8–3 ladder creeps; chose option A, the ladder lowered by one (Rocketman 7 … Agent 2). LockRange 7, Gunner with Long Barrels 6, Demolisher back to 8 (rule from 0762 kept), Bike placeholder 6. "Let's start with that": may be revisited.
 - Disciple role and lore (0765): delivers troops into battle safely, Shroud against heavy damage; player = the leader, Disciples = the leader's disciples (communing + crystal consumption; cult mergers or promoted officers); a carried substance makes the illusions and the sandstorm-like Shroud. Concept art exists (AD).
+- Disciple chain (0766): can't move while channelling (kept); a chain of Disciples advances an army; fielded in numbers. Leapfrog = designer reading.
