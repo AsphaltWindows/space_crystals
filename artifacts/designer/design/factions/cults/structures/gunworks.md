@@ -21,8 +21,8 @@ Research follows core/tech_and_research.md > Research, including the Cults excep
 - Per-level bonus: in each unit's own stats (**Upgrades per level**; core/tech_and_research.md > Upgrade stats).
 
 ### Long Barrels
-(user, 2026-12-14; name from the designer's suggestions, picked by the user) A **one-off**: **Gunner Range +1** (placeholder: **5 → 6** grid units; 7 inside a Garrison or Bastion, which add +1).
-- The Gunner's SightRange is 5, so its longest shots need other vision (designer note, as the GDO Twister's Reinforced Barrels).
+(user, 2026-12-14; name from the designer's suggestions, picked by the user) A **one-off**: **Gunner Range +1** (**6 → 7** grid units, the base Range set by the user, 2026-12-16; was 5 → 6; 9 inside a Garrison, whose bonus for Gunners is +2 since 2026-12-15 (factions/cults/structures/garrison.md; this note said +1 before); the +1 itself is a placeholder).
+- The Gunner's SightRange is 5, so its shots beyond 5 need other vision (designer note, as the GDO Twister's Reinforced Barrels).
 - **Requires**: nothing beyond the Gunworks (designer reading, as the GDO one-offs; to confirm).
 - **Placeholder** (designer, 2026-12-14): **150 Space Crystals**, BaseResearchTime **960 frames (60 s)**.
 

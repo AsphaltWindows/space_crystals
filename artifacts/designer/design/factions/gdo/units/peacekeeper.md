@@ -41,7 +41,7 @@ Role intent: in the early game the Peacekeeper should feel like a great all-roun
 - TargetDomain: Ground
 - TargetType: SingleTarget
 - Damage: **8** (**settled**, user, 2026-12-16; damage-per-shot ordering: systems/units.md > Infantry relationships > Damage per shot) (was 10)
-- Range: 4 grid units (placeholder. **Orderings**, user, 2026-12-15: the Rifle Legionnaire, Slinger and Grenadier are **faster and longer-ranged**, so they can kite it; the Guard is longer-ranged at the same speed; the Rocketman is its answer: systems/units.md > Infantry relationships > Kiters of the Peacekeeper)
+- Range: **4 grid units** (user, 2026-12-16: systems/units.md > Infantry relationships > Base range and speed tiers > Ranges. **Orderings**, user, 2026-12-15: the Rifle Legionnaire, Slinger and Grenadier are **faster and longer-ranged**, so they can kite it; the Guard is longer-ranged at the same speed; the Rocketman is its answer: systems/units.md > Infantry relationships > Kiters of the Peacekeeper)
 - MinRange: 0
 - AimDuration: **0.125 s** (4/32 s) (user, 2026-12-16; earlier notes: **most of the cycle must be Reload**, and the rate **not too fast**: user, 2026-12-15; **DPS 1.25 times the Militant's**, so it fires 5/8 as often as the Militant: user, 2026-12-16; **the whole attack cycle is 1 s** (Aim + Firing + Cooldown + Reload), so **8 damage per second** before armour: user, 2026-12-16; the split between phases is still to set)
 - FiringDuration: **0.0625 s** (1/16 s; the Firing of ranged weapons: user, 2026-12-16; systems/units.md > Infantry relationships > Phase splits)
