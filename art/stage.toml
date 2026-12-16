@@ -1,0 +1,18 @@
+# The stage's look values, read by the Director's render tool (artifacts/director/art/contract.md > The stage),
+# so the Art Director's previews and the game's sprites share one stage. Owned by the Art Director.
+# Values from the provisional look-development stage (art/studies/0001_faction_identity/stage.py).
+# The tilt is still provisional: the Art Director settles it with the user; everything rendered after a change follows.
+
+phi_deg = 53.130102      # the camera's elevation (the tilt): atan(4/3), so height draws at 0.75 px per px
+engine = "CYCLES"         # the only engine the tool takes
+samples = 48
+
+[sun]                    # from the front-left (south-west), high: short shadows falling back-right
+azimuth_deg = 215        # towards the light, from +X (east), counterclockwise seen from above
+elevation_deg = 55
+energy = 2.7
+angle_deg = 3
+
+[world]                  # the ambient
+color = "#9aa7b8"        # sRGB
+strength = 0.5

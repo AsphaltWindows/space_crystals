@@ -1,18 +1,25 @@
 # Asset Tracker
 
-Every unit, building, tile set and effect the design names. Status: planned → brief → modelling → preview → approved → delivered → integrated (or rework / retired). Sizes come from the design (su = space units, 2 su = 1 native px; structures in grid units, 1 GU = 32 native px). The design doc is the source; this table only tracks the art.
+Every unit, building, tile set and effect the design names. Status: planned → concept → brief → modelling → preview → approved → delivered → integrated (or rework / retired). Sizes come from the design (su = space units, 2 su = 1 native px; structures in grid units, 1 GU = 32 native px). The design doc is the source; this table only tracks the art.
 
-Built 2026-12-15 from `artifacts/designer/design/` (README index, unit and structure docs, change entries up to 0676).
+Built 2026-12-15 from `artifacts/designer/design/` (README index, unit and structure docs, change entries up to 0676); updated 2026-12-16 to 0725.
+
+**Standing design rules** (2026-12-16):
+- **Every number is a placeholder unless marked settled** (0687): sizes, footprints, stride timings, effect durations. Build nothing that depends on an exact number until it is settled; proportions and general looks can go ahead.
+- **Vehicles wait; infantry first** (0695, answering A0001 part 1): vehicle and aircraft Silhouettes stay placeholders; don't start the Raptor's model.
+- **Drawn size** (0720, A0001 part 2, `core/art_direction.md > Drawn Size`): vehicles fill their Silhouette with hull and wheels or tracks; thin parts (barrels, antennas, launcher tubes, a Colonists tail) may overhang by up to 8 su; infantry and aircraft are drawn inside theirs; shadows fall outside.
+- **Infantry footprints are near-circles** (0683): light 27 su across, heavy 41 su (placeholders).
+- A0001 part 3 (native pixel scale) is still with the user.
 
 ## GDO
 
 | Asset | Kind | Design | Size | Status | Approved | Notes |
 |---|---|---|---|---|---|---|
-| Peacekeeper | LightInfantry | gdo/units/peacekeeper.md | 24x24 su | planned | | "corporate private security: polished body armor, branded, standardized gear"; Riot Shield |
-| Rocketman | LightInfantry | gdo/units/rocketman.md | 24x24 su | planned | | |
-| Drone Operator | LightInfantry | gdo/units/drone_operator.md | 24x24 su | planned | | plus its suicide Drone (HoverCraft) |
-| Field Engineer | LightInfantry | gdo/units/field_engineer.md | 24x24 su | planned | | |
-| Raptor | WheeledVehicle, turret ±30° | gdo/units/raptor.md | 48x32 su | planned | | Humvee-like, missile launcher turret. Study 0001 subject |
+| Peacekeeper | LightInfantry | gdo/units/peacekeeper.md | ⌀27 su | concept | | hired operator, rarely expecting a fight; polished, branded, standardized armour; helmet, ergonomic weapon, shield (0703); attack animation should suit shoot-and-move. Study 0005 |
+| Rocketman | LightInfantry | gdo/units/rocketman.md | ⌀27 su | concept | | demolitions specialist rather than a soldier, light protection, heavy launcher (designer reading, to confirm: 0691); slowest walker, gear heavy and cumbersome (0689). Study 0005 |
+| Drone Operator | LightInfantry | gdo/units/drone_operator.md | ⌀27 su | planned | | plus its suicide Drone (⌀27 su, 0683) |
+| Field Engineer | LightInfantry | gdo/units/field_engineer.md | ⌀27 su | planned | | |
+| Raptor | WheeledVehicle, turret ±30° | gdo/units/raptor.md | 48x32 su (placeholder) | concept | | Humvee-like, missile launcher turret. Studies 0001, 0003, 0004: advanced military, bigger wheels (user, 2026-12-15); paint scheme open. Model waits for its size (0695) |
 | Twister | WheeledVehicle | gdo/units/twister.md | 52x36 su | planned | | AA; lays mines (mine asset) |
 | Artillery Rig | TrackedVehicle, deploys | gdo/units/artillery_rig.md | 64x48 su | planned | | deploy animation |
 | Prospector | TrackedVehicle, deploys | gdo/units/prospector.md | 64x48 su | planned | | deploys into the Outpost |
@@ -43,9 +50,9 @@ Built 2026-12-15 from `artifacts/designer/design/` (README index, unit and struc
 
 | Asset | Kind | Design | Size | Status | Approved | Notes |
 |---|---|---|---|---|---|---|
-| Agent | HeavyInfantry | syndicate/units/agent.md | 36x36 su | planned | | worker, pistol |
-| Guard | HeavyInfantry | syndicate/units/guard.md | 36x36 su | planned | | red laser |
-| Grenadier | HeavyInfantry | syndicate/units/grenadier.md | 36x36 su | planned | | |
+| Agent | HeavyInfantry | syndicate/units/agent.md | ⌀41 su | planned | | cyborg exoskeleton-assisted worker, pistol; the Grenadier's longer-legged exoskeleton chassis, so they can share a base rig (0717) |
+| Guard | HeavyInfantry | syndicate/units/guard.md | ⌀41 su | concept | | tunnel guard: elite, defensive; exoskeleton, some cybernetics, hand laser weapon (red), darkly themed (0713); agile and enhanced, not lumbering (0688). Study 0005 |
+| Grenadier | HeavyInfantry | syndicate/units/grenadier.md | ⌀41 su | planned | | raider: one-handed grenade launcher, longer-legged exoskeleton; fastest infantry (0715, 0717) |
 | Assault Bike | WheeledVehicle, turret (narrow) | syndicate/units/assault_bike.md | 56x32 su | planned | | mortar; Refract. Study 0001 subject |
 | Shadebringer | WheeledVehicle | syndicate/units/shadebringer.md | 56x40 su | planned | | Sludge and Cover (smoke) fields |
 | Laser Battery | TrackedVehicle, turret, deploys | syndicate/units/laser_battery.md | 64x44 su | planned | | red beam with surges; deployed AA form |
@@ -69,10 +76,10 @@ Built 2026-12-15 from `artifacts/designer/design/` (README index, unit and struc
 
 | Asset | Kind | Design | Size | Status | Approved | Notes |
 |---|---|---|---|---|---|---|
-| Recruit | LightInfantry | cults/units/recruit.md | 24x24 su | planned | | worker |
-| Militant | LightInfantry | cults/units/militant.md | 24x24 su | planned | | |
-| Gunner | LightInfantry | cults/units/gunner.md | 24x24 su | planned | | |
-| Disciple | LightInfantry | cults/units/disciple.md | 24x24 su | planned | | caster; its illusions look different to the owner |
+| Recruit | LightInfantry | cults/units/recruit.md | ⌀27 su | planned | | worker; frail cult member, more ferocious and vigorous when augmented; 4 looks (0707, 0708) |
+| Militant | LightInfantry | cults/units/militant.md | ⌀27 su | concept | | generic grunt, cheapest kit that works: mismatched, improvised, light automatic (designer reading, to confirm: 0702); 4 looks (0708). Study 0005 |
+| Gunner | LightInfantry | cults/units/gunner.md | ⌀27 su | planned | | Militant-sized, outsized well-made heavy rifle (designer reading: 0702); slowest walker (0689); 4 looks (0708) |
+| Disciple | LightInfantry | cults/units/disciple.md | ⌀27 su | planned | | caster; its illusions look different to the owner; 4 looks (0708) |
 | Seeker | WheeledVehicle, turret 360° | cults/units/seeker.md | 56x40 su | planned | | ATV/buggy, MG. Study 0001 subject |
 | Hand of Heaven | TrackedVehicle | cults/units/hand_of_heaven.md | 64x40 su | planned | | missiles, shoot-and-scoot |
 | Prayer Mobile | WheeledVehicle | cults/units/prayer_mobile.md | 56x40 su | planned | | megaphone, no weapon |
@@ -97,16 +104,16 @@ Built 2026-12-15 from `artifacts/designer/design/` (README index, unit and struc
 
 | Asset | Kind | Design | Size | Status | Approved | Notes |
 |---|---|---|---|---|---|---|
-| Drone | HoverVehicle | colonists/units/drone.md | 36x36 su | planned | | worker; deploys into Beacons |
-| Legionnaire (Sabre / Rifle) | HeavyInfantry | colonists/units/legionnaire_sabre.md, legionnaire_rifle.md | 36x36 su | planned | | two weapon forms of one unit |
-| Slinger (Missile / Rifle) | HeavyInfantry | colonists/units/slinger_missile.md, slinger_rifle.md | 36x36 su | planned | | 0676: now HeavyInfantry, 28x28 → 36x36 (Legionnaire's size class) |
-| Psion | HeavyInfantry | colonists/units/psion.md | 36x36 su | planned | | 0676: 32x32 → 36x36 |
+| Drone | HoverVehicle | colonists/units/drone.md | 36x36 su (placeholder) | planned | | worker; deploys into Beacons; one base frame with the Observer and Transporter (0723) |
+| Legionnaire (Sabre / Rifle) | HeavyInfantry | colonists/units/legionnaire_sabre.md, legionnaire_rifle.md | ⌀41 su | concept | | species look (0718, 0719); two weapons: two-handed curved energy sabre (sheathed at the hip in Rifle form, 0724), bulky thick gun (holstered in Sabre form); the swap animation fills the conversion time. Study 0005 |
+| Slinger (Missile / Rifle) | HeavyInfantry | colonists/units/slinger_missile.md, slinger_rifle.md | ⌀41 su | planned | | Legionnaire-like armour, over-the-shoulder missile launcher protruding past the shoulder opposite the rifle hand (the main tell); the Legionnaire's bulky rifle (0721, 0722) |
+| Psion | HeavyInfantry | colonists/units/psion.md | ⌀41 su | planned | | species look (0718, 0719) |
 | Lancer | HoverVehicle, turret ±15° | colonists/units/lancer.md | 48x32 su | planned | | beam. Study 0001 subject |
 | Warden | HoverVehicle | colonists/units/warden.md | 64x48 su | planned | | two weapons |
 | Shield Battery | TrackedVehicle | colonists/units/shield_battery.md | 64x48 su | planned | | regeneration field |
 | Demolisher | TrackedVehicle | colonists/units/demolisher.md | 80x56 su | planned | | energy beam |
-| Transporter | HoverCraft | colonists/units/transporter.md | 48x48 su | planned | | |
-| Observer | HoverCraft | colonists/units/observer.md | 32x32 su | planned | | invisible detector |
+| Transporter | HoverCraft | colonists/units/transporter.md | 48x48 su | planned | | one base frame with the Drone and Observer (0723) |
+| Observer | HoverCraft | colonists/units/observer.md | 32x32 su | planned | | invisible detector; one base frame with the Drone and Transporter (0723) |
 | Talon | Glider, turret ±30° | colonists/units/talon.md | 48x40 su | planned | | |
 | Carrier | HoverCraft | colonists/units/carrier.md | 112x112 su | planned | | |
 | Beacon | Structure | colonists/economy.md > Beacon | | planned | | Drone deploys into it |
