@@ -29,6 +29,32 @@ HEADS3 = [
     ('legionnaire_closed', 'Closed helmet', 'A closed pearl helmet over the whole head, a dark visor across the front '
      'that the eyes glow through.'),
 ]
+# Round 4 (figures_col4.py, prompts_col4e/): the user, on round 3: "Those heads are still a bit too long. Also the
+# tail is too thick". Pro edits of round 3's three heads, each by words alone and with round 4's block-out head as
+# the target outline: (head, before code, before file, block-out key, [(code, file, label)]).
+EDITS4 = [
+    ('Bare', 'L3-N-LB2', 'col3e/L3-N-LB2.jpg', 'legionnaire_bare4',
+     [('L3-N-LB4', 'col4e/L3-N-LB4.jpg', 'By words'), ('L3-N-LB5', 'col4e/L3-N-LB5.jpg', 'With the outline')]),
+    ('Open helmet', 'L3-N-LO', 'col3/gemini-3.1-flash-image_legionnaire_open_0.jpg', 'legionnaire_open4',
+     [('L3-N-LO1', 'col4e/L3-N-LO1.jpg', 'By words'), ('L3-N-LO2', 'col4e/L3-N-LO2.jpg', 'With the outline')]),
+    ('Closed helmet', 'L3-N-LC', 'col3/gemini-3.1-flash-image_legionnaire_closed_0.jpg', 'legionnaire_closed4',
+     [('L3-N-LC1', 'col4e/L3-N-LC1.jpg', 'By words'), ('L3-N-LC2', 'col4e/L3-N-LC2.jpg', 'With the outline')]),
+]
+NOTES4 = [
+    'By words, Pro shortened all three heads and kept their look (L3-N-LB4, L3-N-LO1, L3-N-LC1): the skulls are now '
+    'round and about a human\'s length; the open helmet keeps its crest and cheek guards, the closed one its faceplate '
+    'and visor.',
+    'With the block-out as the outline, Pro copied its plain look as well: L3-N-LC2\'s helmet became our grey egg with '
+    'dot eyes, and L3-N-LO2 got a flat box for a cheek guard. Only the bare one, L3-N-LB5, came out well, its skull a '
+    'little fuller than L3-N-LB4\'s.',
+    'The tail is about half as thick in all six, tapering to a thin tip, with the same length and curve; its shadow '
+    'thinned with it.',
+    'At 64 px the thinner tail is a line one or two pixels wide: still visible, but fainter than before. The tail is '
+    'the Colonists\' clearest tell at game size, so I\'d keep it no thinner than this.',
+    'Nothing else changed: the edits touched only the head and the tail.',
+]
+ASK4 = ('are the heads short enough now, and the tail thin enough? Then which head: bare (L3-N-LB4), the open helmet '
+        '(L3-N-LO1) or the closed one (L3-N-LC1)? I\'d still pick the open helmet, L3-N-LO1.')
 # The bare skull, edited (prompts_col3e/lb_*, Pro): the paintings kept round 2's cone.
 EDITS3 = [
     ('L3-N-LB1', 'col3e/L3-N-LB1.jpg', 'A little longer at the back than a human\'s'),
@@ -171,6 +197,23 @@ def main(out):
   <p class="desc">{desc}</p>
   <div class="trio">{''.join(cards)}</div>
 </section>''')
+    rows4, strips4, bands4 = [], [], []
+    for head, bc, bf, bk, eds in EDITS4:
+        before = load(os.path.join(out, bf))
+        ims = [(c, load(os.path.join(out, f)), lab) for c, f, lab in eds]
+        blk = load(os.path.join(out, 'inputs_col4', f'{bk}.png'))
+        figs = [head_fig(before, bc, f'{head}, before: {bc}', HEAD3)]
+        figs += [head_fig(im, c, f'{head}, {lab.lower()}: {c}, head and chest, 2x', HEAD3) for c, im, lab in ims]
+        figs.append(head_fig(blk, code('col4', None, bk), f'{head}: round 4\'s block-out, the target', HEAD3))
+        rows4.append(f'<div class="headrow"><p class="rowlabel">{head}</p>{"".join(figs)}</div>')
+        strips4.append(lineup([(bc, before, 'Before')] + [(c, im, lab) for c, im, lab in ims], head))
+        cards = [card(before, f'Before: {bc}', f'{title}, {head.lower()}', label_code=bc)]
+        cards += [card(im, lab, f'{title}, {head.lower()}', label_code=c) for c, im, lab in ims]
+        bands4.append(f'''<section class="unit" aria-labelledby="u4-{bk}">
+  <div class="unithead"><h3 id="u4-{bk}">{head}</h3><span class="size">{bc} → {' · '.join(c for c, _i, _l in ims)}</span></div>
+  <div class="trio">{''.join(cards)}</div>
+</section>''')
+    notes4 = ''.join(f'<li>{n}</li>' for n in NOTES4)
     html = f'''<title>Colonists Infantry Concepts</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -217,6 +260,7 @@ details.round[open] > summary {{ margin-bottom: 18px }}
 details.round > div {{ display: grid; gap: 32px }}
 .head img {{ border-radius: 6px }}
 .lineups {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }}
+.lineups.three {{ grid-template-columns: repeat(3, minmax(0, 1fr)) }}
 .lineup {{ margin: 0; display: grid; gap: 6px; min-width: 0 }}
 .lineup img.px {{ width: 100%; height: auto; image-rendering: pixelated; border-radius: 3px; display: block }}
 .lineup img.true {{ max-width: 100%; height: auto; border-radius: 2px; display: block; margin-top: 6px }}
@@ -244,7 +288,7 @@ ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch }}
 footer {{ color: var(--muted); font-size: .85rem; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px }}
 code {{ font-family: var(--mono); font-size: .85em }}
 @media (max-width: 860px) {{
-  .trio, .duo, .lineups {{ grid-template-columns: minmax(0, 1fr) }}
+  .trio, .duo, .lineups, .lineups.three {{ grid-template-columns: minmax(0, 1fr) }}
   .headcols {{ display: none }}
   .headrow, .headrow.three, .headrow.edits {{ grid-template-columns: repeat(2, minmax(0, 1fr)) }}
   .introrow {{ grid-template-columns: minmax(0, 1fr) }}
@@ -253,47 +297,70 @@ code {{ font-family: var(--mono); font-size: .85em }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · Colonists · the Legionnaire's head</p>
+    <p class="eyebrow">Study 0005 · Colonists · the Legionnaire's head and tail</p>
     <h1>Colonists Infantry Concepts</h1>
     <div class="introrow">
       <div class="introtext">
-        <p>The Legionnaire first, as the base of the Colonists' look; the Slinger and the Psion will follow from it. Round 3 starts from L2-N-LR, which you called close: its skin, suit and colours, given to both models as the look reference, with a skull closer to a human's, in three versions: <b>bare</b>, an <b>open helmet</b> with a crest in player colour, and a <b>closed helmet</b> with a visor. The holstered gun now sits low on the back, so nothing rises past the shoulders: that is the Slinger's tell.</p>
-        <p class="muted">Every image has a code in its corner: L3-N-LO is Colonists (Legionnaire line) round 3, Nano Banana 2, open helmet; P is Pro, B our block-out; a number after it is an edit of that painting (L3-N-LB1).</p>
-        <p class="ask"><b>To answer:</b> {ASK}</p>
+        <p>The Legionnaire first, as the base of the Colonists' look; the Slinger and the Psion will follow from it. You found round 3's heads still a bit too long and the tail too thick, so round 4 edits the three heads you saw (bare L3-N-LB2, open helmet L3-N-LO, closed helmet L3-N-LC), changing only the head and the tail. Each is edited twice with Pro: by words alone, and with a new block-out's head as the target outline (a skull of human length). Everything else stays as you saw it.</p>
+        <p class="muted">Every image has a code in its corner: L3-N-LO1 is the first edit of L3-N-LO (Colonists round 3, Nano Banana 2, open helmet); P is Pro, B our block-out.</p>
+        <p class="ask"><b>To answer:</b> {ASK4}</p>
       </div>
       <figure class="ref">
         {ref}
-        <figcaption>The look reference: L2-N-LR, round 2's ridged skin</figcaption>
+        <figcaption>The look all of them follow: L2-N-LR, round 2's ridged skin</figcaption>
       </figure>
     </div>
   </div>
-  <section aria-labelledby="skull">
-    <h2 id="skull">The bare skull, edited</h2>
-    <p class="muted">Both bare paintings kept round 2's tall cone, so I edited L3-N-LB's skull with Pro, three ways. Head and chest at twice the painting's size.</p>
+  <section aria-labelledby="heads4">
+    <h2 id="heads4">Round 4: the heads, up close</h2>
+    <p class="muted">Head and chest at twice the painting's size. Left to right: before, the edit by words, the edit with the outline, and the target, our block-out.</p>
     <div class="heads">
-      <div class="headcols edits" aria-hidden="true"><span>Before</span>{''.join(f'<span>{lab}</span>' for _c, _f, lab in EDITS3)}</div>
-      <div class="headrow edits">{edit_heads}</div>
-    </div>
-    <div class="trio">{edit_cards}</div>
-  </section>
-  <section aria-labelledby="heads">
-    <h2 id="heads">Round 3: the heads, up close</h2>
-    <p class="muted">Head and chest at twice the painting's size: what we asked for (our block-out), then each model's painting.</p>
-    <div class="heads">
-      <div class="headcols three" aria-hidden="true"><span></span>{''.join(f'<span>{n}</span>' for _k, n, _d in HEADS3)}</div>
-      {heads3}
+      <div class="headcols" aria-hidden="true"><span></span><span>Before</span><span>By words</span><span>With the outline</span><span>The target</span></div>
+      {''.join(rows4)}
     </div>
   </section>
-  <section aria-labelledby="lineup">
-    <h2 id="lineup">Round 3 at game size</h2>
-    <p class="muted">One tile each at 64 px per tile, enlarged to inspect; under each strip, the same at true size, as a 1920 px wide screen shows them (28 tiles across). First, L2-N-LR for comparison.</p>
-    <div class="lineups">{lineups3}</div>
+  <section aria-labelledby="lineup4">
+    <h2 id="lineup4">Round 4 at game size</h2>
+    <p class="muted">One tile each at 64 px per tile, enlarged to inspect; under each strip, the same at true size, as a 1920 px wide screen shows them (28 tiles across).</p>
+    <div class="lineups three">{''.join(strips4)}</div>
   </section>
-  <section aria-labelledby="notes">
-    <h2 id="notes">What I saw in round 3</h2>
-    <ul>{notes3}</ul>
+  <section aria-labelledby="notes4">
+    <h2 id="notes4">What I saw in round 4</h2>
+    <ul>{notes4}</ul>
   </section>
-  {''.join(bands3)}
+  {''.join(bands4)}
+  <details class="round">
+    <summary>Round 3: bare, open helmet, closed helmet</summary>
+    <div>
+      <section aria-labelledby="skull">
+        <h2 id="skull">Round 3: the bare skull, edited</h2>
+        <p class="muted">Both bare paintings kept round 2's tall cone, so I edited L3-N-LB's skull with Pro, three ways. Head and chest at twice the painting's size.</p>
+        <div class="heads">
+          <div class="headcols edits" aria-hidden="true"><span>Before</span>{''.join(f'<span>{lab}</span>' for _c, _f, lab in EDITS3)}</div>
+          <div class="headrow edits">{edit_heads}</div>
+        </div>
+        <div class="trio">{edit_cards}</div>
+      </section>
+      <section aria-labelledby="heads">
+        <h2 id="heads">Round 3: the heads, up close</h2>
+        <p class="muted">Head and chest at twice the painting's size: what we asked for (our block-out), then each model's painting.</p>
+        <div class="heads">
+          <div class="headcols three" aria-hidden="true"><span></span>{''.join(f'<span>{n}</span>' for _k, n, _d in HEADS3)}</div>
+          {heads3}
+        </div>
+      </section>
+      <section aria-labelledby="lineup">
+        <h2 id="lineup">Round 3 at game size</h2>
+        <p class="muted">One tile each at 64 px per tile, enlarged to inspect; under each strip, the same at true size, as a 1920 px wide screen shows them (28 tiles across). First, L2-N-LR for comparison.</p>
+        <div class="lineups">{lineups3}</div>
+      </section>
+      <section aria-labelledby="notes">
+        <h2 id="notes">What I saw in round 3</h2>
+        <ul>{notes3}</ul>
+      </section>
+      {''.join(bands3)}
+    </div>
+  </details>
   <details class="round">
     <summary>Round 2: three skins (L2-N-LR came closest)</summary>
     <div>
@@ -323,7 +390,7 @@ code {{ font-family: var(--mono); font-size: .85em }}
     </div>
   </details>
   <footer>
-    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (<code>figures_col3.py</code>, <code>prompts_col3/</code>, edits <code>prompts_col3e/</code>; round 2: <code>figures_col2.py</code>, <code>prompts_col2/</code>; round 1: <code>figures.py</code>). Sizes are placeholders until the design settles them. Round 1, all four factions: <a href="https://claude.ai/artifact/Gs6Kou5mPXMiND9ddMGKMN">Infantry Concepts</a>. The other factions: <a href="https://claude.ai/artifact/VjgTRCjiHipn39d9gQ3gfi">GDO</a>, <a href="https://claude.ai/artifact/PDSzXNmkcWt2hF8XNZaekk">Syndicate</a>, <a href="https://claude.ai/artifact/D74YSsBcrp9bfHT7zy6E3N">Cults</a>.</p>
+    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (round 4: <code>figures_col4.py</code>, edits <code>prompts_col4e/</code>; round 3: <code>figures_col3.py</code>, <code>prompts_col3/</code>, edits <code>prompts_col3e/</code>; round 2: <code>figures_col2.py</code>, <code>prompts_col2/</code>; round 1: <code>figures.py</code>). Sizes are placeholders until the design settles them. Round 1, all four factions: <a href="https://claude.ai/artifact/Gs6Kou5mPXMiND9ddMGKMN">Infantry Concepts</a>. The other factions: <a href="https://claude.ai/artifact/VjgTRCjiHipn39d9gQ3gfi">GDO</a>, <a href="https://claude.ai/artifact/PDSzXNmkcWt2hF8XNZaekk">Syndicate</a>, <a href="https://claude.ai/artifact/D74YSsBcrp9bfHT7zy6E3N">Cults</a>.</p>
   </footer>
 </main>
 '''

@@ -1,0 +1,7 @@
+The first image is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+Edit only the head and the tail, as described below. Keep everything else in the first image exactly as it is: the camera and framing; the figure's size, position and pose; the look of the closed helmet: its smooth pearl shell, the faceplate and the dark visor with the eyes glowing through it; the dusky grey-blue skin and its texture; the pearl-white and dark violet combat suit; the blue shoulder pads and chest panel; both hands on the hilt of the glowing sabre; the gun at its hip; the light, the ground and the shadow. Add no other objects or figures, no text, no frame and no interface.
+
+The head is still too long: the closed helmet, and the head inside it, still reach too far up and back. Shorten the helmet with the head, keeping its look. Make the whole head shorter: seen from this camera it should be about as long as it is wide, like a human head seen from the same height, with the back of the skull ending close behind the ears.
+
+The tail is too thick. Make it about half as thick: at its root, where it leaves the lower back, no thicker than the forearm, tapering evenly to a thin tip. Keep its length, its curve and its scale-like grain, and where the thick tail was, show plain dirt and the thinner tail's shadow.

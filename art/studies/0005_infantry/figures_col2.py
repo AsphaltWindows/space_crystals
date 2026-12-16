@@ -50,8 +50,8 @@ def arm(root, M, side, elbow, hand):
     ball(f'hand_{side}', S(0.8, 0.65, 0.85), P(*hand), M['under'], root, segs=10, rings=6)
 
 
-def body(root, M):
-    """Everything but the head and the holstered gun (figures_col3 reuses it)."""
+def body(root, M, tail_w=2.1):
+    """Everything but the head and the holstered gun (figures_col3 and col4 reuse it; col4 thins the tail)."""
     # Legs: the dark bodysuit, armour plates on the thighs and shins, sleek armoured boots; a fighting stance.
     for side in 'lr':
         hip, knee, ankle = HIPS[side], KNEES[side], ANKLES[side]
@@ -77,7 +77,7 @@ def body(root, M):
     seg('neck', (0.2, 0, 27.8), (0.55, 0, 30.6), 1.7, 1.7, M['skin'], root)
     # The tail: from the lower back, back and out to its right, nearly to the ground (about an arm's reach).
     chain('tail', [(-2.0, 0, 15.6), (-5.4, -0.7, 13.2), (-8.4, -2.6, 10.0), (-10.4, -5.6, 6.6), (-11.0, -9.0, 3.6)],
-          2.1, 2.1, M['skin'], root, taper=0.3)
+          tail_w, tail_w, M['skin'], root, taper=0.3)
     # The sabre in both hands at the ready, its curved blade up and forward.
     arm(root, M, 'r', (1.2, -5.2, 22.4), (4.9, -1.6, 19.4))
     arm(root, M, 'l', (2.6, 4.6, 22.8), (5.6, -0.6, 21.2))
