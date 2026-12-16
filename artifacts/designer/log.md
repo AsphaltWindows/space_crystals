@@ -3016,3 +3016,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 ## 2026-12-16T04:07:11Z — Base tiers; Q0285
 - User set base range and speed tiers (before upgrades) for all batch infantry; Slinger (Missile) now longer-ranged than Rifle Legionnaire. units.md + 8 unit docs. Change 0710.
 - Q0285 answered from docs (A: gliders keep strafing runs). command_behaviors.md. Change 0711.
+
+## 2026-12-16T04:10:23Z — Grenade swap
+- User: Guard and Grenadier swap ability grenades (Grenadier EMP, Guard Sonic). grenadier.md, guard.md, chemical_plant.md, disabled.md, hud.md, units.md, READMEs. Change 0712.

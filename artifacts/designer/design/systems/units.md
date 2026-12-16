@@ -210,7 +210,7 @@ The user sets **orderings first** ("ordinalities"); numbers are then chosen to f
 - **Cults infantry speed** (user, 2026-12-15): Recruit, Militant (and the other Cults infantry) share **one speed**, the Peacekeeper's; **only the Gunner is slower**, weighed down by its heavy rifle.
 - **The Recruit** (user, 2026-12-15): a worker that grows into a fighter: fully augmented (both at Level 3) **85 MaxHP**, considerably faster, stronger melee; in the late game a **complement to the Militant**. MaxHP 45 **settled**.
 - **The Gunner** (user, 2026-12-15): **range as high or higher than any infantry faster than it** (every infantry but the Rocketman), so no faster infantry can kite it; the Rocketman out-ranges it, and so does the Slinger (Missile), which hits air only. Against the **Militant**: harder-hitting and slower-firing (for armoured targets), slower, more expensive, longer Aim, no anti-air, and it can miss. Its **effective DPS is lower than on paper** (overkill; during its long Aim its targets regularly die, or move out of range, and it re-aims), while the Militant opens fire more readily (factions/cults/units/gunner.md).
-- **Projectile speed**: the **Rocketman's missile is among the slowest projectiles**; **grenades** (the Grenadier's, the Guard's EMP grenade) are about as slow, maybe slower. The Grenadier makes up for it by moving faster.
+- **Projectile speed**: the **Rocketman's missile is among the slowest projectiles**; **grenades** (the Grenadier's, the Guard's Sonic grenade) are about as slow, maybe slower. The Grenadier makes up for it by moving faster.
 - **Toughness**: the **Rocketman is frailer than the Peacekeeper**.
 
 Considerations the user wants kept in mind (not rules):

@@ -165,7 +165,7 @@ A marker surrounding the target object's perimeter.
 | Enter | Object | Green |
 | Relay (target Prism) | Object | Green (as Enter; user, 2026-11-29; Q0209) |
 | Lay Mine (Twister) | Location: marks its point | Green (user, 2026-11-29; Q0214) |
-| Thrown grenade ability (Grenadier's Sonic Grenade, Guard's EMP Grenade) | Location: marks the aimed spot | Red, as AttackGround (user, 2026-12-14; Q0260) |
+| Thrown grenade ability (Grenadier's EMP Grenade, Guard's Sonic Grenade) | Location: marks the aimed spot | Red, as AttackGround (user, 2026-12-14; Q0260) |
 | Deploy into Outpost (Prospector) | **A ghost of the Outpost** at its site (as a placed building's ghost), not a point marker | — (user, 2026-11-29; Q0214) |
 | Gather (sets the source: crystal patch, refinery's output) | Object | Gather marker (distinct look, TBD) |
 | Drop Off (return resources to an Egress Node or refinery) | Object | Return Resources marker (distinct look, TBD) |

@@ -117,8 +117,8 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/syndicate/structures/laser_turret.md` | Pop-up defensive turret, built by Tunnels; goes neutral with its Tunnel |
 | `factions/syndicate/units/README.md` | Shared rules (red lasers); index of Syndicate units |
 | `factions/syndicate/units/agent.md` | Worker: pistol, crystal/Supplies gathering, building (Tunnel Construction Flow) |
-| `factions/syndicate/units/guard.md` | Basic laser infantry, ground+air (Optics Lab); EMP Grenade (disables vehicles, Vault rearm) |
-| `factions/syndicate/units/grenadier.md` | Grenade AoE infantry (Chemical Plant); Sonic Grenade (infantry slow, Vault rearm) |
+| `factions/syndicate/units/guard.md` | Basic laser infantry, ground+air (Optics Lab); Sonic Grenade (infantry slow, Vault rearm) |
+| `factions/syndicate/units/grenadier.md` | Grenade AoE infantry (Chemical Plant); EMP Grenade (disables vehicles, Vault rearm) |
 | `factions/syndicate/units/assault_bike.md` | Fastest wheeled vehicle, mortar turret; Refract |
 | `factions/syndicate/units/shadebringer.md` | Support vehicle: Sludge and Cover (smoke) toggles (Vault); Refract |
 | `factions/syndicate/units/laser_battery.md` | Battery-powered laser tank; Amplify, Deploy (AA), Relay through Prisms |

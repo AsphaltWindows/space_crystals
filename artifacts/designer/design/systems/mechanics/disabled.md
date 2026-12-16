@@ -24,4 +24,4 @@ A **state** a ground vehicle can be put in for a time: it is **completely shut d
 (designer reading) A **disabled look** on the vehicle, to every player who sees it, and a timer for its owner (placeholder look).
 
 ## Used by (index only)
-Colonists Psion's Disable (tether: systems/mechanics/disable.md); Syndicate Guard's EMP Grenade (factions/syndicate/units/guard.md).
+Colonists Psion's Disable (tether: systems/mechanics/disable.md); Syndicate Grenadier's EMP Grenade (factions/syndicate/units/grenadier.md; the Guard's until 2026-12-15).

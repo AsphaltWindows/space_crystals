@@ -29,7 +29,7 @@ Syndicate tech building enabling the Syndicate's explosives and propulsion techn
 - **Placeholder** (designer, 2026-12-14): tank **200 → 250** (25 s of one toggle from full, 12.5 s of both). Shadebringers already on the field get the larger tank on completion, the extra **starting empty** and refilling inside the network as usual (as High-Density Batteries; designer reading); new ones start full (250).
 
 ### Concussive Charges
-(user, 2026-12-14; name from the designer's suggestions, picked by the user) A one-off that **increases the blast radius of both ability grenades**: the Grenadier's **Sonic Grenade** and the Guard's **EMP Grenade** (factions/syndicate/units/grenadier.md > Sonic Grenade, guard.md > EMP Grenade). Not the Grenadier's normal grenade.
+(user, 2026-12-14; name from the designer's suggestions, picked by the user) A one-off that **increases the blast radius of both ability grenades**: the Grenadier's **EMP Grenade** and the Guard's **Sonic Grenade** (factions/syndicate/units/grenadier.md > EMP Grenade, guard.md > Sonic Grenade; swapped 2026-12-15). Not the Grenadier's normal grenade.
 - **Requires** (user): a **Vault** (the grenades' unlock).
 - **Placeholder** (designer, 2026-12-14; accepted by the user): radius **64 → 96 su** (1 → 1.5 grid units; about 2.25× the area) for both. A grenade uses the radius in force when it **bursts** (designer reading).
 
