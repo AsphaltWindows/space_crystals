@@ -3115,3 +3115,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T19:10:00Z — Guard and Sabre cycles
 - Looked up the SC1 Marine (6 / 0.63 s; stim ~0.31 s). User: Guard 0.75 s, Sabre 0.875 s. Change 0746.
+
+## 2026-12-16T19:20:00Z — Rifle cycle
+- User: Rifle (Legionnaire/Slinger) 1.25 s. Change 0747.

@@ -37,7 +37,7 @@ The Colonists' basic ranged combat infantry. Shares an identical physical profil
 - Damage: **10** (**settled**, user, 2026-12-16; damage-per-shot ordering: systems/units.md > Infantry relationships > Damage per shot)
 - Range: 4 grid units (placeholder; **must be longer than the Peacekeeper's**: tier with the Guard and Slinger (Rifle), below the Gunner and Grenadier (Base range and speed tiers); it is faster than the Peacekeeper too: systems/units.md > Infantry relationships > Kiters of the Peacekeeper; user, 2026-12-15)
 - MinRange: 0
-- AimDuration: 3 frames (timings placeholders; **cycle skewed to Aim and Cooldown**, more damage per shot than the Guard, lower DPS than it: user, 2026-12-15; with the Guard's 0.75 s cycle, the Rifle's cycle must be **longer than 0.9375 s**: designer arithmetic, 2026-12-16)
+- AimDuration: 3 frames (timings placeholders; **cycle skewed to Aim and Cooldown**, more damage per shot than the Guard, lower DPS than it: user, 2026-12-15; with the Guard's 0.75 s cycle, the Rifle's cycle must be **longer than 0.9375 s**: designer arithmetic, 2026-12-16; **whole cycle 1.25 s**, **8 damage per second** before armour, the Peacekeeper's: user, 2026-12-16; phase split still to set, skewed to Aim and Cooldown)
 - FiringDuration: 2 frames
 - CooldownDuration: 7 frames
 - ReloadDuration: 4 frames
