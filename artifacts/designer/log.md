@@ -3091,3 +3091,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T17:35:00Z — Grenadier wording clarified
 - User: "moderate-high" meant the area size. Grenadier wording adjusted. Change 0738.
+
+## 2026-12-16T17:45:00Z — Sabre damage
+- User: Sabre 12 per hit; rate a little faster than the Peacekeeper, a little slower than the Guard. Change 0739.
