@@ -182,3 +182,16 @@
 - Triaged 0703 to 0712: numbers-pass constraints queued (0703, 0704, 0706, 0708's speeds, 0709 superseded by 0710), the augmented looks for later (0707, 0708), 0712 (the grenade swap) queued as M20-GS.
 - Launched M15-CS1 (the contact step across the heading) and M15-TL2b; drafted M15-AP2b (the planner wired into the attack; after TL2b) and M20-GS (after CS1).
 - Caches: six merged worktrees' `target/` deleted (33% disk); the spare seed is TL1's worktree.
+
+## 2026-12-16, small hours (after a context compaction)
+- **Design entries triaged**: 0719 to 0729. Art only: 0719 (Colonists and Legionnaire look details), 0720 (drawn size: the client already centres sprites on the Silhouette), 0721, 0724. Queued for the numbers pass: 0722, 0723, 0727 (Colonists Shields modest). Taken up now as M19-A: 0725, 0726, 0728 and 0729 (the settled infantry toughness). 0728 sets a rule: a settled number is never changed to make a test pass.
+- **M15-CS1** (the contact step straight across the heading): CS1c's tail done by the Director (fmt, a false history hit, a long line), gated, 40 failures. CS1d moved two (the oscillation test's slack, the Recruits' crowd floors), both reviewed. The Director's probe of the other 16 read 8 as faults. CS1e traced the Tunnel's exit stream: Guards stepping round a crowd 1 grid unit out are carried back onto the exit spot. Moving, not idle, they aren't asked to clear it. This is the rule's own outcome, so **Q0288** went to the Designer. CS1f narrowed the slide to the design's words (the side the unit is on, at a standing blocker), and crowds jammed worse: units waited out a commit to the side they weren't on, and 9 of 40 Guards got into a Tunnel. That became **Q0289**. **CS1 parked** until both are answered.
+- **M15-AP2b** chain:
+  - AP2b2: tests running, no faults; 9 tests moved by the plan's way; a target walking across the band made the way flip, so steady plans were added.
+  - AP2b3: steady plans fixed (the kept way vanished inside its own tile); the docs.
+  - AP2b4: seven design-check scenes. Four measured as the design wants. Two technical faults: the Assault Bike never fires (only its first turn priced), and the Hand of Heaven never launches at a target driving away (the target taken as standing still).
+  - AP2b5: the four scenes asserted, and both fixes worked out.
+  - AP2b6 running: a search over tile and heading for bases that can't turn in place, the way handed to the mover.
+- **M19-A** chain (Sonnet): the values in and their tests. A Shields test lost its overflow case and was caught in review; it is back. Every golden's first differing tick comes at or after a unit of the table appears. M19-A3 running: the Warden's scene, the other scripts, the re-recording, the checks.
+- Caches of nine merged or superseded worktrees deleted (37 GB); the spare is now TL2c's. Two `cd` slips; the hook that would stop them is offered to the user again.
+- Lesson: every phase ran into the 140k limit, and most stopped at the end of goal 1 or 2. One goal group per phase holds. Briefs that hand over a worked-out plan (a map, the numbers, the next step) let the next phase start straight away.
