@@ -1,7 +1,8 @@
-"""Study 0005 round 2 review page: the GDO infantry with realistic proportions, a height ladder, game-size views.
+"""Study 0005 GDO review page: the GDO infantry with realistic proportions (round 2), the user's changes to the
+Field Engineer and Drone Operator (round 3), a height ladder, game-size views.
 
-python3 review_r2.py OUT_DIR   (OUT_DIR holds r1/ and inputs_r2/, r2/ from make_inputs.py and run.sh; writes
-OUT_DIR/gdo_infantry.html)
+python3 review_r2.py OUT_DIR   (OUT_DIR holds r1/, and inputs_r2/, r2/, inputs_r3/, r3/ from make_inputs.py and
+run.sh; writes OUT_DIR/gdo_infantry.html)
 """
 import glob
 import os
@@ -32,6 +33,18 @@ UNITS = [
      'folded drone upright on its back, and a controller in both hands.'),
 ]
 
+# The units the user changed in round 3 (2026-12-16), with what changed; the others stay at round 2.
+REVISED = {
+    'field_engineer': 'Your change: a bigger toolbox, carried on his shoulder with one hand.',
+    'drone_operator': 'Your change: the drone on his back more prominent: bigger, lighter, its rotor guards '
+                      'standing out past the shoulders and hips.',
+}
+
+
+def latest(unit):
+    return ('r3', 'inputs_r3') if unit in REVISED else (ROUND, 'inputs_r2')
+
+
 LADDER = [
     ('r1', 'peacekeeper', 'Round 1', '28 su, stocky'),
     (ROUND, 'peacekeeper_h28', 'Slim', '28 su, as tall as round 1'),
@@ -44,8 +57,11 @@ NOTES = [
     'Both models drew the four as one team: gunmetal armour, charcoal suits, blue shoulders. With real proportions '
     'they read as people rather than toys.',
     'At 64 px per tile each unit is told apart by one big shape: the Peacekeeper\'s shield, the Rocketman\'s '
-    'launcher, the Field Engineer\'s blue toolbox and striped vest, the Drone Operator\'s drone pack. The drone '
-    'reads least clearly; I\'d make its rotors stick out more.',
+    'launcher, the Field Engineer\'s blue toolbox on his shoulder and striped vest, the Drone Operator\'s drone '
+    'with its four rotor rings.',
+    'Your changes: the toolbox is bigger and rides on his shoulder (Nano Banana Pro painted the whole box in player '
+    'colour, not just the lid), and the drone now stands out past his shoulders and hips. Their different outfits '
+    'over the chest, a striped work vest and an armour vest, stay as you liked them.',
     'You chose 64 px per tile, so this page shows only that scale: enlarged to inspect, and at true size, as a '
     '1920 px wide screen shows it (28 tiles across).',
     'Height: at 64 px per tile my pick is 35 su. It keeps the figures slim and about as present on screen as round '
@@ -94,7 +110,7 @@ def ladder_col(im, label, sub, pick):
 def lineup(out, model, label, px=PX):
     strip = Image.new('RGB', (px * len(UNITS), px))
     for i, (u, *_r) in enumerate(UNITS):
-        im = painting(out, ROUND, model, u)
+        im = painting(out, latest(u)[0], model, u)
         if im:
             strip.paste(tile(im, px), (i * px, 0))
     names = ', '.join(t for _, t, *_r in UNITS)
@@ -116,15 +132,22 @@ def main(out):
     rows = ''.join(lineup(out, m, label) for m, label in MODELS)
     units = []
     for key, title, role, desc in UNITS:
-        cards = [card(Image.open(os.path.join(out, 'inputs_r2', f'{key}.png')).convert('RGB'), 'Our block-out', title)]
+        rnd, inputs = latest(key)
+        cards = [card(Image.open(os.path.join(out, inputs, f'{key}.png')).convert('RGB'), 'Our block-out', title)]
         for m, label in MODELS:
-            im = painting(out, ROUND, m, key)
+            im = painting(out, rnd, m, key)
             if im:
                 cards.append(card(im, label, title))
+        change = ''
+        if key in REVISED:
+            cards.append(card(painting(out, ROUND, MODELS[0][0], key), f'Before · {MODELS[0][1]}', title))
+            change = f'<p class="change">{REVISED[key]}</p>'
+        grid = 'trio quad' if len(cards) == 4 else 'trio'
         units.append(f'''<section class="unit" aria-labelledby="u-{key}">
   <div class="unithead"><h3 id="u-{key}">{title}</h3><span class="size">{role}</span></div>
   <p class="desc">{desc}</p>
-  <div class="trio">{''.join(cards)}</div>
+  {change}
+  <div class="{grid}">{''.join(cards)}</div>
 </section>''')
     notes = ''.join(f'<li>{n}</li>' for n in NOTES)
     html = f'''<title>GDO Infantry Concepts</title>
@@ -174,6 +197,8 @@ ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch }}
 .size {{ font: .8rem var(--mono); color: var(--muted) }}
 .desc {{ color: var(--muted) }}
 .trio {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }}
+.trio.quad {{ grid-template-columns: repeat(4, minmax(0, 1fr)) }}
+.change {{ border-left: 3px solid var(--accent); padding: 2px 0 2px 12px }}
 .card {{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 10px; min-width: 0; align-content: start }}
 .big {{ width: 100%; height: auto; display: block; border-radius: 4px }}
 .small {{ display: flex; gap: 12px; flex-wrap: wrap; align-items: end }}
@@ -183,14 +208,14 @@ ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch }}
 .small span {{ font: .75rem var(--mono); color: var(--muted) }}
 footer {{ color: var(--muted); font-size: .85rem; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px }}
 code {{ font-family: var(--mono); font-size: .85em }}
-@media (max-width: 860px) {{ .trio, .lineups {{ grid-template-columns: minmax(0, 1fr) }} .ladder {{ grid-template-columns: repeat(2, minmax(0, 1fr)) }} }}
+@media (max-width: 860px) {{ .trio, .lineups {{ grid-template-columns: minmax(0, 1fr) }} .ladder, .trio.quad {{ grid-template-columns: repeat(2, minmax(0, 1fr)) }} }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · round 2 · GDO</p>
+    <p class="eyebrow">Study 0005 · GDO · rounds 2 and 3</p>
     <h1>GDO Infantry Concepts</h1>
-    <p>The GDO's four infantry, thinner and more realistic as you asked: about seven heads tall, with real limb thickness and gear at its real size. The Rocketman wears no armour, so he is the slimmest. As before, I built clay figures at the game camera and two image models painted over them; each painting is one tile of ground, and shrunk to 64 pixels per tile, the scale you chose, it is what players will see.</p>
-    <p class="ask"><b>To answer:</b> is 35 su the right height, or would you rather have 42? And do the Field Engineer and Drone Operator look right? They are my proposals; the design describes only the Peacekeeper's and the Rocketman's look.</p>
+    <p>The GDO's four infantry, thinner and more realistic as you asked: about seven heads tall, with real limb thickness and gear at its real size. The Rocketman wears no armour, so he is the slimmest. Round 3 makes your two changes: the Field Engineer's toolbox on his shoulder, and a more prominent drone on the Drone Operator's back. As before, I built clay figures at the game camera and two image models painted over them; each painting is one tile of ground, and shrunk to 64 pixels per tile, the scale you chose, it is what players will see.</p>
+    <p class="ask"><b>To answer:</b> do the toolbox and the drone look right now? The height stays at 35 su, my pick for 64 px per tile.</p>
   </div>
   <section aria-labelledby="height">
     <h2 id="height">How tall?</h2>
@@ -208,7 +233,7 @@ code {{ font-family: var(--mono); font-size: .85em }}
   </section>
   {''.join(units)}
   <footer>
-    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (<code>figures_r2.py</code>, <code>prompts_r2/</code>). Sizes are placeholders until the design settles them. Round 1, all four factions: <a href="https://claude.ai/artifact/Gs6Kou5mPXMiND9ddMGKMN">Infantry Concepts</a>.</p>
+    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (<code>figures_r2.py</code>, <code>figures_r3.py</code>, <code>prompts_r2/</code>, <code>prompts_r3/</code>). Sizes are placeholders until the design settles them. Round 1, all four factions: <a href="https://claude.ai/artifact/Gs6Kou5mPXMiND9ddMGKMN">Infantry Concepts</a>.</p>
   </footer>
 </main>
 '''
