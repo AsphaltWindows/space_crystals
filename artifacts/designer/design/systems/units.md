@@ -221,7 +221,8 @@ The user sets **orderings first** ("ordinalities"); numbers are then chosen to f
   - **Peacekeeper, Guard**: **armour 1**.
   - **Agent ≈ Grenadier** (very similar): **armour 0**, **more HP than the Peacekeeper**.
   - **Guard**: **more HP than the Agent and Grenadier**.
-  - **Colonists**: Shields add an ambiguous amount of toughness (they regenerate continuously, but armour doesn't reduce damage to them: systems/combat.md > Shields); open.
+  - **Colonists**: Shields add an ambiguous amount of toughness (they regenerate continuously, but armour doesn't reduce damage to them: systems/combat.md > Shields), so **units shouldn't just be given a lot of Shields** (user).
+  - **Values** (user, 2026-12-16; not marked settled): **Peacekeeper 75 HP**; **Agent and Grenadier 100**; **Guard 120**; **Legionnaire and Slinger 80 HP + 15 Shields** (both forms, armour 0). Chain by HP: Guard 120 > Agent = Grenadier 100 > Legionnaire = Slinger 80 (+15 Shields) > Peacekeeper 75 (armour 1) > Rocketman 50–55 > Recruit = Militant = Gunner 45.
 
 Considerations the user wants kept in mind (not rules):
 - **Early engagements must be balanced** ("if they're not there won't be late game"). Later, large armies favour **small units**: they pack more tightly without blocking each other's fire, so more of them fire at once.

@@ -18,7 +18,7 @@
 
 **Placeholder stats** (designer, 2026-11-25, Q0071; tune later):
 ## Silhouette - near-circle, **41 su across** (HeavyInfantry standard: systems/units.md > Infantry by faction; user, 2026-12-15; was a 36x36 square)
-## MaxHP - 70
+## MaxHP - 100 (user, 2026-12-16; was 70: systems/units.md > Infantry relationships > Toughness)
 ## PointArmor - 0 (user, 2026-12-16; was 1: Agents and Grenadiers are very similar in toughness, no armour, more HP than the Peacekeeper: systems/units.md > Infantry relationships > Toughness)
 ## FullArmor - 0 (user, 2026-12-16; was 1)
 ## SightRange - 5

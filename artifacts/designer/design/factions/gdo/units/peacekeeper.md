@@ -18,7 +18,7 @@ Role intent: in the early game the Peacekeeper should feel like a great all-roun
 
 ## Faction - GlobalDefenseOrganization
 ## Silhouette - near-circle, **27 su across** (LightInfantry standard: systems/units.md > Infantry by faction; user, 2026-12-15; was a 24x24 square)
-## MaxHP - 50
+## MaxHP - 75 (user, 2026-12-16; was 50: systems/units.md > Infantry relationships > Toughness)
 ## PointArmor - 1 (user, 2026-12-16: Peacekeepers and Guards get 1 armour; systems/units.md > Infantry relationships > Toughness)
 ## FullArmor - 1
 ## Upgrades per level - +1 Damage (Barrel Weapons); +1 / +1 armour (Field Armor), both forms (designer placeholders, 2026-12-13)

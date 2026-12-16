@@ -13,8 +13,8 @@ The Colonists' basic melee combat infantry, produced at the Bio Portal. Shares a
 ## UnitBase - HeavyInfantry
 
 ## Silhouette - near-circle, **41 su across** (HeavyInfantry standard: systems/units.md > Infantry by faction; user, 2026-12-15; was a 36x36 square)
-## MaxHP - 70
-## MaxShields - 10
+## MaxHP - 80 (user, 2026-12-16; was 70: systems/units.md > Infantry relationships > Toughness)
+## MaxShields - 15 (user, 2026-12-16: "we should not just be randomly giving units a bunch of shields"; was 10)
 ## PointArmor - 0
 ## FullArmor - 0
 ## Upgrades per level - +2 Damage (Energy Weapons; factions/colonists/structures/fusion_core.md > Research); +1 / +1 armour (Adaptive Suits; factions/colonists/structures/structural_analyzer.md > Research) (designer placeholders, 2026-12-14). Shared armour with the Rifle form; each form lists its own weapon's bonus.

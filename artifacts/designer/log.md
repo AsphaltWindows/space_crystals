@@ -3056,3 +3056,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T05:25:07Z — Toughness
 - User: Recruit/Militant/Gunner 45 HP 0 armour settled; Rocketman 50-55 (60 max) HP, 0 armour; Peacekeeper & Guard armour 1; Agent ≈ Grenadier 0 armour, more HP than Peacekeeper; Guard more HP than them. Colonists open. units.md + unit docs. Change 0725.
+
+## 2026-12-16T05:30:01Z — HP and Shields
+- User: Peacekeeper 75, Agent/Grenadier 100, Guard 120, Legionnaire/Slinger 80 HP + 15 Shields (no lavish shields). units.md + 7 unit docs. Change 0726.
