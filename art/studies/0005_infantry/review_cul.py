@@ -129,12 +129,14 @@ AUG_OTHERS = [
 # should primarily be a question of arming"); figures_cul4.py, prompts_cul4/, look reference C2-N-RE5. The Militant
 # with its rifle across the chest (militant_port) is my variant after self-review.
 ARMED_ROUND = 'cul4'
-ARMED = [  # (unit key, title, what it shows, the model of my pick)
-    ('militant', 'Militant, rifle low at the hip', 'the cheap light automatic, held as I first built it', None),
-    ('militant_port', 'Militant, rifle across the chest', 'the same rifle, held where it shows', 'gemini-3-pro-image'),
-    ('gunner_shoulder', 'Gunner, rifle over the shoulder', 'your direction: the default carry',
+ARMED = [  # (unit key, title, what it shows, the model of my pick, the model of the user's pick)
+    ('militant', 'Militant, rifle low at the hip', 'the cheap light automatic, held as I first built it', None,
      'gemini-3.1-flash-image'),
-    ('gunner', 'Gunner, rifle low at the hip', 'my first try', None),
+    ('militant_port', 'Militant, rifle across the chest', 'the same rifle, held where it shows', 'gemini-3-pro-image',
+     None),
+    ('gunner_shoulder', 'Gunner, rifle over the shoulder', 'your direction: the default carry',
+     'gemini-3.1-flash-image', 'gemini-3.1-flash-image'),
+    ('gunner', 'Gunner, rifle low at the hip', 'my first try', None, None),
 ]
 ARMED_NOTES = [
     'Both are the base Recruit, C2-N-RE5, with a weapon and its ammunition, as you said ("primarily a question of '
@@ -144,7 +146,7 @@ ARMED_NOTES = [
     'in the sash.',
     'Held low at the hip, as I first built it, the brown rifle is lost against the dark trousers at 64 px, and the '
     'Militant hardly differs from a Recruit. Across the chest it shows against the light tunic, and its barrel rises '
-    'above the left shoulder, which reads even at true size. My pick: C4-P-MP.',
+    'above the left shoulder, which reads even at true size. That was my pick; you picked C4-N-MI, held low.',
     'The Gunner carries the design\'s "long, heavy rifle out of proportion to its body, the one well-made object" on '
     'the figure: dark oiled steel and wood, a thick barrel with a big muzzle brake, a box magazine, a scope, and big '
     'brass cartridges on a strap across the chest. It is oversized by its bulk more than by its length: held forward, '
@@ -153,12 +155,44 @@ ARMED_NOTES = [
     'infantry at true size. The muzzle stands at 37 su, above the head (the design caps the width, not the height), '
     'and the rifle reaches only 12 su out. Carried this way, the bipod is folded.',
     'C4-N-GS holds the grip with its right hand; in C4-P-GS that hand hangs empty and the rifle seems to lean against '
-    'the body. At game size the two are the same. My pick: C4-N-GS.',
-    'The Militant with its rifle across the chest also shows a barrel above a shoulder, but short, brown and on the '
-    'other side, and the two still tell apart at true size. If you want them further apart, the Militant could hold its '
-    'rifle low after all, in darker metal so that it shows against the trousers.',
-    'Next, once the weapons are agreed: the same weapons on the three augmented bodies (C3-P-RC, C3-P-RM, C3-P-RB2), '
-    'so that an armed unit shows its augmentations as a Recruit does.',
+    'the body. At game size the two are the same. Your pick: C4-N-GS.',
+    'Then the same weapons on the three augmented bodies: above.',
+]
+# Round 5 (2026-12-16): the Militant and the Gunner on the three augmented bodies (figures_cul5.py, prompts_cul5/, each
+# look painted with its augmented Recruit as the look reference); then the Both Gunner remade as a Pro edit of C5-N-GM
+# (prompts_cul5e/gb_*), because both paintings of it changed the carry.
+LOOKS4 = [  # (unit, [(code, file, caption, picked by the user)])
+    ('Militant', [('C4-N-MI', 'cul4/gemini-3.1-flash-image_militant_0.jpg', 'Unaugmented', True),
+                  ('C5-N-MC', 'cul5/gemini-3.1-flash-image_militant_con_0.jpg', 'Constitution · my pick', False),
+                  ('C5-N-MM', 'cul5/gemini-3.1-flash-image_militant_met_0.jpg', 'Metabolism · my pick', False),
+                  ('C5-N-MB', 'cul5/gemini-3.1-flash-image_militant_both_0.jpg', 'Both · my pick', False)]),
+    ('Gunner', [('C4-N-GS', 'cul4/gemini-3.1-flash-image_gunner_shoulder_0.jpg', 'Unaugmented', True),
+                ('C5-N-GC', 'cul5/gemini-3.1-flash-image_gunner_con_0.jpg', 'Constitution · my pick', False),
+                ('C5-N-GM', 'cul5/gemini-3.1-flash-image_gunner_met_0.jpg', 'Metabolism · my pick', False),
+                ('C5-N-GB2', 'cul5e/C5-N-GB2.jpg', 'Both · my pick', False)]),
+]
+LOOKS4_OTHERS = [  # (code, file, caption)
+    ('C5-P-MC', 'cul5/gemini-3-pro-image_militant_con_0.jpg', 'Militant, Constitution, Pro'),
+    ('C5-P-MM', 'cul5/gemini-3-pro-image_militant_met_0.jpg', 'Militant, Metabolism, Pro'),
+    ('C5-P-MB', 'cul5/gemini-3-pro-image_militant_both_0.jpg', 'Militant, both, Pro'),
+    ('C5-P-GC', 'cul5/gemini-3-pro-image_gunner_con_0.jpg', 'Gunner, Constitution, Pro'),
+    ('C5-P-GM', 'cul5/gemini-3-pro-image_gunner_met_0.jpg', 'Gunner, Metabolism, Pro'),
+    ('C5-P-GB', 'cul5/gemini-3-pro-image_gunner_both_0.jpg', 'Gunner, both, Pro'),
+    ('C5-N-GB', 'cul5/gemini-3.1-flash-image_gunner_both_0.jpg', 'Gunner, both, Nano Banana 2'),
+    ('C5-N-GB1', 'cul5e/C5-N-GB1.jpg', 'Gunner, both: C5-N-GM edited, words only'),
+]
+LOOKS4_NOTES = [
+    'Each weapon on the three augmented bodies you picked (C3-P-RC, C3-P-RM, C3-P-RB2), painted with that Recruit as '
+    'the look reference, so that a Militant or a Gunner shows its augmentations as a Recruit does.',
+    'My picks are all Nano Banana 2\'s, the painter of your two picks: its Militants hold the rifle forward like '
+    'C4-N-MI (Pro\'s Constitution Militant holds it flat across the hips in one hand), and its Constitution and '
+    'Metabolism Gunners keep the steep carry over the shoulder of C4-N-GS.',
+    'Pro\'s Gunners, and both painters\' Both Gunner, laid the rifle flat across the shoulders with no hand on it: a '
+    'different carry. So the Both Gunner is your C3-P-RB2 recipe again, C5-N-GM edited to give it the Both body: '
+    'C5-N-GB1 from words alone, C5-N-GB2 with C3-P-RB2\'s body as reference, whose plates match it best (my pick).',
+    'At 64 px the four looks of each unit read apart as the Recruit\'s do: slim and upright, broad with cyan shoulders, '
+    'low and crouched, low with cyan arms; the weapon tells Militant from Gunner in every look.',
+    'The Constitution Gunner\'s muzzle stands highest, at about 39 su: the sprite frame must allow it.',
 ]
 MY_PICK = (None, None)  # round 2's "my pick" (C2-P-RH) is history now
 NOTES = [
@@ -221,13 +255,13 @@ def main(out):
     aug_others = ''.join(card(load(f), cap, 'Recruit', label_code=c) for c, f, cap in AUG_OTHERS)
     armed = []
     armed_tiles = [(tile(pick_im, PX), 'Recruit', PICK[0])]
-    for key, title, sub, mine in ARMED:
+    for key, title, sub, mine, theirs in ARMED:
         cards = [card(Image.open(os.path.join(out, f'inputs_{ARMED_ROUND}', f'{key}.png')).convert('RGB'),
                       'Our block-out', title, label_code=code(ARMED_ROUND, None, key))]
         for m, label in MODELS:
             im = painting(out, ARMED_ROUND, m, key)
             if im:
-                cards.append(card(im, label + (' · my pick' if m == mine else ''), title,
+                cards.append(card(im, label + (' · my pick' if m == mine else ''), title, pick=m == theirs,
                                   label_code=code(ARMED_ROUND, m, key)))
                 armed_tiles.append((tile(im, PX), title.split(',')[0], code(ARMED_ROUND, m, key)))
         armed.append(f'''<section class="unit" aria-labelledby="u-{key}">
@@ -237,6 +271,23 @@ def main(out):
     armed_row = strip(armed_tiles, 'At game size, beside the base Recruit',
                       'The base Recruit, the Militants and the Gunners, by both models')
     armed_notes = ''.join(f'<li>{n}</li>' for n in ARMED_NOTES)
+    looks4 = []
+    for unit, opts in LOOKS4:
+        ims = [(c, load(f), cap, p) for c, f, cap, p in opts]
+        cards = ''.join(card(im, cap, unit, pick=p, label_code=c) for c, im, cap, p in ims)
+        row = strip([(tile(im, PX), cap.split(' ·')[0], c) for c, im, cap, _p in ims],
+                    f'The {unit}\'s four looks at game size', f'The {unit}\'s four looks')
+        looks4.append(f'''<section class="unit" aria-labelledby="l4-{unit.lower()}">
+  <div class="unithead"><h3 id="l4-{unit.lower()}">{unit}</h3><span class="size">unaugmented, Constitution, Metabolism, both</span></div>
+  <div class="quad">{cards}</div>
+  {row}
+</section>''')
+    looks4_notes = ''.join(f'<li>{n}</li>' for n in LOOKS4_NOTES)
+    looks4_others = ''.join(card(load(f), cap, 'Cults infantry', label_code=c) for c, f, cap in LOOKS4_OTHERS)
+    looks4_blocks = ''.join(f'''<figure class="block">{shot(uri(Image.open(os.path.join(out, 'inputs_cul5', f'{u}.png')).convert('RGB').crop((128, 0, 896, 768)).resize((300, 300), Image.LANCZOS), 'JPEG'), f'Our block-out, {n}', 300, code('cul5', None, u))}<figcaption>{n}</figcaption></figure>'''
+                            for u, n in (('militant_con', 'Militant, Constitution'), ('militant_met', 'Militant, Metabolism'),
+                                         ('militant_both', 'Militant, both'), ('gunner_con', 'Gunner, Constitution'),
+                                         ('gunner_met', 'Gunner, Metabolism'), ('gunner_both', 'Gunner, both')))
     aug_blocks = ''.join(f'''<figure class="block">{shot(uri(Image.open(os.path.join(out, 'inputs_cul3', f'{u}.png')).convert('RGB').crop((128, 0, 896, 768)).resize((300, 300), Image.LANCZOS), 'JPEG'), f'Our block-out, {n}', 300, c)}<figcaption>{n}</figcaption></figure>'''
                          for u, n, c in (('recruit_con', 'Constitution', 'C3-B-RC'), ('recruit_met', 'Metabolism', 'C3-B-RM'),
                                          ('recruit_both', 'Both', 'C3-B-RB')))
@@ -327,14 +378,20 @@ code {{ font-family: var(--mono); font-size: .85em }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · Cults · the Militant and the Gunner</p>
+    <p class="eyebrow">Study 0005 · Cults · the Militant's and the Gunner's four looks</p>
     <h1>Cults Infantry Concepts</h1>
-    <p>The Militant and the Gunner are the Recruit armed, as you said: here are their weapons on the base Recruit, C2-N-RE5. Below them, the Recruit's four looks you picked (C2-N-RE5, C3-P-RC, C3-P-RM and C3-P-RB2), which get the same weapons next.</p>
+    <p>The Militant and the Gunner in all four looks: your picks, C4-N-MI and C4-N-GS, armed the same way on the three augmented bodies you picked (C3-P-RC, C3-P-RM, C3-P-RB2). Below: the weapons round, then the Recruit's four looks.</p>
     <p class="muted">Every image has a code in its corner: C2-P-RH is Cults round 2 (round 1 had the Militant), Pro, Recruit with the hood; N is Nano Banana 2, B our block-out; a number after it is an edit of that painting (C2-P-RH1).</p>
-    <p class="ask"><b>To answer:</b> the Militant's rifle low at the hip (C4-P-MI, C4-N-MI) or across the chest (C4-P-MP, C4-N-MP)? My pick: C4-P-MP. The Gunner over the shoulder: C4-P-GS or C4-N-GS (my pick)? And anything to change on the weapons themselves?</p>
+    <p class="ask"><b>To answer:</b> do these six work? My picks: C5-N-MC, C5-N-MM and C5-N-MB for the Militant; C5-N-GC, C5-N-GM and C5-N-GB2 for the Gunner. Anything to change?</p>
   </div>
-  <section aria-labelledby="armed">
-    <h2 id="armed">Armed: the Militant and the Gunner</h2>
+  <section aria-labelledby="looks4">
+    <h2 id="looks4">The Militant's and the Gunner's four looks</h2>
+    {''.join(looks4)}
+    <ul>{looks4_notes}</ul>
+    <details><summary>The other paintings of round 5, and our block-outs</summary><div class="quad">{looks4_others}</div><div class="blocks">{looks4_blocks}</div></details>
+  </section>
+  <section aria-labelledby="armed" class="unit">
+    <h2 id="armed">The weapons, on the base Recruit</h2>
     {''.join(armed)}
     {armed_row}
     <ul>{armed_notes}</ul>

@@ -126,6 +126,8 @@ UNIT_CODE = {
     'recruit': ('C', 'RE'), 'recruit_hood': ('C', 'RH'), 'gunner': ('C', 'GN'), 'disciple': ('C', 'DI'),
     'recruit_con': ('C', 'RC'), 'recruit_met': ('C', 'RM'), 'recruit_both': ('C', 'RB'),
     'militant_port': ('C', 'MP'), 'gunner_shoulder': ('C', 'GS'),
+    'militant_con': ('C', 'MC'), 'militant_met': ('C', 'MM'), 'militant_both': ('C', 'MB'),
+    'gunner_con': ('C', 'GC'), 'gunner_met': ('C', 'GM'), 'gunner_both': ('C', 'GB'),
 }
 
 

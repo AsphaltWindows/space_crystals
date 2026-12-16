@@ -66,10 +66,13 @@ figures_cul3.LOOKS['militant'] = look(0.8, {'r': ((-0.4, -5.3, 21.6), (3.95, -2.
                                            'l': ((4.6, 1.2, 22.0), (8.9, -2.4, 19.45))})
 
 
-def militant(root):
-    figures_cul3.recruit(root, 'militant')
-    M = mats()
-    A, n = axis((-0.8, -3.0, 21.2), (15.2, -2.2, 19.4))
+def moved(p, d):
+    return tuple(a + b for a, b in zip(p, d))
+
+
+def militant_rifle(root, M, d=(0, 0, 0)):
+    """The Militant's cheap rifle held low at the hip, moved by d (figures_cul5 moves it with the body)."""
+    A, n = axis(moved((-0.8, -3.0, 21.2), d), moved((15.2, -2.2, 19.4), d))
     part('stock', A, 0, 4.2, 1.1, 1.7, M['wood'], root, taper=0.8)
     part('receiver', A, 4.2, 9.6, 1.2, 1.7, M['rust'], root)
     part('fore_end', A, 9.6, 12.6, 1.2, 1.3, M['wood'], root)
@@ -78,8 +81,14 @@ def militant(root):
     part('barrel', A, 12.6, n, 0.55, 0.55, M['rust'], root, off=(0, 0, 0.15))
     seg('grip', A(5.0, (0, 0, -0.6)), A(5.0, (-0.5, 0, -2.3)), 0.8, 1.0, M['wood'], root)
     chain('mag', [A(7.8, (0, 0, -0.6)), A(7.8, (0.5, 0, -2.2)), A(7.8, (1.5, 0, -3.7))], 0.8, 1.3, M['rust'], root)
-    chain('sling', [A(0.6, (0, -0.1, -0.85)), (4.8, -3.5, 16.2), (9.6, -3.0, 16.8), A(12.2, (0, 0, -0.7))],
-          0.45, 0.45, M['rope'], root)
+    chain('sling', [A(0.6, (0, -0.1, -0.85)), moved((4.8, -3.5, 16.2), d), moved((9.6, -3.0, 16.8), d),
+                    A(12.2, (0, 0, -0.7))], 0.45, 0.45, M['rope'], root)
+
+
+def militant(root):
+    figures_cul3.recruit(root, 'militant')
+    M = mats()
+    militant_rifle(root, M)
     box('spare_mag', S(0.6, 0.9, 2.4), P(2.75, 2.0, 18.7), M['rust'], root, rot=(0, R(-10), 0))
 
 
@@ -162,13 +171,14 @@ figures_cul3.LOOKS['gunner_shoulder'] = look(GS_LEAN, {'r': ((1.4, -4.7, 21.9), 
                                                       'l': ((0.5, 4.9, 21.6), (1.3, 4.75, 16.5))})
 
 
-def gunner_shoulder(root):
-    figures_cul3.recruit(root, 'gunner_shoulder')
-    M = mats()
+GS_STRAP = [(0.3, 3.0, 28.0), (2.5, 1.3, 25.6), (3.0, -1.1, 21.8), (2.3, -3.3, 18.8)]
+
+
+def shoulder_rifle(root, M, d=(0, 0, 0)):
+    """The Gunner's heavy rifle over the right shoulder, moved by d (figures_cul5 moves it with the shoulder)."""
     steel = mat('steel', '#33373b', rough=0.35, metal=0.6)
     oiled = mat('oiled_wood', '#4e3420', rough=0.45)
-    brass = mat('brass', '#b08a3a', rough=0.35, metal=0.8)
-    A, n = axis(GS_BUTT, GS_MUZZLE)
+    A, n = axis(moved(GS_BUTT, d), moved(GS_MUZZLE, d))
     part('butt_pad', A, 0, 0.4, 1.4, 2.7, M['leather'], root)
     part('stock', A, 0.4, 5.2, 1.3, 2.6, oiled, root, taper=0.8)
     part('receiver', A, 5.2, 11.0, 1.5, 2.0, steel, root)
@@ -182,11 +192,22 @@ def gunner_shoulder(root):
     for s in (1, -1):
         part(f'bipod{s}', A, 14.4, 19.8, 0.3, 0.3, steel, root,
              off=tuple(a + b for a, b in zip(_side(-0.75), (0, s * 0.45, 0))))
-    strap = [(0.3, 3.0, 28.0), (2.5, 1.3, 25.6), (3.0, -1.1, 21.8), (2.3, -3.3, 18.8)]
+
+
+def cartridges(root, M, strap):
+    """Big brass cartridges on a leather strap across the chest."""
+    brass = mat('brass', '#b08a3a', rough=0.35, metal=0.8)
     chain('bandolier', strap, 0.95, 0.35, M['leather'], root)
     for i, s in enumerate((0.25, 0.42, 0.59, 0.76)):
         x, y, z = along(strap, s)
         seg(f'round{i}', (x + 0.3, y, z - 0.7), (x + 0.3, y, z + 0.9), 0.5, 0.5, brass, root, taper=0.55)
+
+
+def gunner_shoulder(root):
+    figures_cul3.recruit(root, 'gunner_shoulder')
+    M = mats()
+    shoulder_rifle(root, M)
+    cartridges(root, M, GS_STRAP)
 
 
 # key, title, faction, build, height (su)
