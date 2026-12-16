@@ -3006,3 +3006,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T03:50:36Z — Recruit purpose/theme; augmented looks
 - User: frail cult members → ferocious fighters with augmentation, still workers; 85 HP fully augmented; late-game complement to Militant; MaxHP 45 settled; augmented Cults infantry need different models (granularity open). recruit.md, augmentation.md, units.md. Change 0707.
+
+## 2026-12-16T03:53:35Z — Cults speed; augmented looks
+- User: Recruit same speed as Militant and other Cults infantry, only Gunner slower (heavy rifle). Augmented looks: 4 per type (none/C/M/both), research level no change. recruit.md, disciple.md, gunner.md, augmentation.md, units.md. Change 0708.

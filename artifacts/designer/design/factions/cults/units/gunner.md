@@ -29,7 +29,7 @@ The Gunner is the Cults' heavier-hitting combat infantry, trained from a Recruit
 ## UnitBaseAttributes[LightInfantry]:
 - TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
 - Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
-- MaxSpeed: **3 space units/frame** (designer placeholder, 2026-12-15; was 4: the user's ordering makes it the **slowest infantry, tied with the Rocketman**: systems/units.md > Infantry relationships)
+- MaxSpeed: **3 space units/frame** (designer placeholder, 2026-12-15; was 4: the user's ordering makes it the **slowest infantry, tied with the Rocketman**: systems/units.md > Infantry relationships; the **only Cults infantry slower than the rest**, weighed down by its heavy rifle: user, 2026-12-15)
 - RuggedTerrainDefenseBonus: 50%
 
 ## TurretAttributes - None

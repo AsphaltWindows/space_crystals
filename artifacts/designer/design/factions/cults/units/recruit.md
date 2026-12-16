@@ -22,7 +22,7 @@ The Recruit is the Cults' basic worker unit, automatically produced by Recruitme
 ## UnitBaseAttributes[LightInfantry]:
 - TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
 - Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
-- MaxSpeed: 4 space units/frame
+- MaxSpeed: 4 space units/frame (placeholder; **the same as the Militant's** and the other Cults infantry's, all but the Gunner, which is weighed down by its heavy rifle: user, 2026-12-15)
 - RuggedTerrainDefenseBonus: 50%
 
 ## TurretAttributes - None
