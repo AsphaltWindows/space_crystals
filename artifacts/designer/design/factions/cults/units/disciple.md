@@ -8,6 +8,7 @@ The Cults' spell caster (spells: Shroud, Mirage), trained from a single Recruit 
 
 **Gameplay uses** (user, 2026-12-16):
 - **A chain of Disciples advances an army.** The Disciple **can't move while channelling** (kept as written: Shroud). An army moves forward under a **chain of Disciples**, whose clouds connect into one Shroud (clouds touching or overlapping share one buffer). Designer arithmetic: with a cloud radius of 3 grid units, Disciples up to 6 grid units apart (centre to centre) give connected clouds. Designer reading, to confirm: Disciples at the back stop channelling and move to the front, so the chain leapfrogs forward. So Disciples are fielded **in numbers**, not one per army.
+- **Empowerment sustains Shrouds** (user, 2026-12-16): the Shrine's **Empowerment** (factions/cults/structures/shrine.md) is **expected to be used to help sustain Shrouds**. The Shroud's energy numbers **seem alright for now** (user): a full Disciple channels about **44 s**, or about **55 s** with Fervor's 250 energy (the user finds that "quite a lot"); a fresh one, with 50 energy, about 11 s. Designer arithmetic, placeholders: under Empowerment (+1 energy per second for 20 s) the net drain falls from 4.5 to **3.5 per second**, so one cast gives each Disciple in its circle about 20 energy, or about **4.4 s** more Shroud.
 
 **Lore / theme** (user, 2026-12-16; **lore, not its gameplay use**):
 - **The player is the leader.** When playing the Cults, the player is the leader, and **Disciples are the leader's disciples**.
@@ -77,5 +78,5 @@ Numbers: see Placeholder stats below.
 ## Energy - MaxEnergy 200 (**250** with Fervor, Temple one-off, user 2026-12-14: factions/cults/structures/temple.md > Fervor); starts at 50; regenerates 0.5 per second
 ## Shroud numbers - cloud radius **3 grid units** around the Disciple; drains **5 energy per second**; its **own regeneration continues while channelling** (user, 2026-11-26; Q0113), so the net drain is 4.5/s, about 44 s from full; needs at least **10 energy** to start; hotkey **R** (R starts the channel; Stop or another order cancels it; Q0112: R, as the other units that add an ability to the combat panel; Q stays Move)
 ## Cost - Cathedral: 1 Recruit, 75 Space Crystals, 320 frames
-## Mirage numbers - **50 energy**; illusions appear **1 grid unit** from the Disciple's centre (centre to centre); hotkey **F** (designer placeholders, 2026-11-27; W is the panel's Reverse slot)
+## Mirage numbers - **25 energy** (user, 2026-12-16; was 50, designer placeholder); illusions appear **1 grid unit** from the Disciple's centre (centre to centre); hotkey **F** (designer placeholders, 2026-11-27; W is the panel's Reverse slot)
 ## ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **R: Shroud** and **F: Mirage**
