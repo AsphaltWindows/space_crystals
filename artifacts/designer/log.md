@@ -2984,3 +2984,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T02:06:42Z — Kiters of the Peacekeeper
 - User: Rifle Legionnaire, Slinger, Guard are faster and longer-ranged than the Peacekeeper; Guard range raised (Syndicate AA too weak otherwise), replacing "shorter range". units.md, guard.md, legionnaire_rifle.md, slinger_missile.md, peacekeeper.md. Change 0699.
+
+## 2026-12-16T02:32:02Z — Q0283
+- User chose B: point-blank = up to the attacker's own extent toward the target (any contact = MaxDamage). Replaces 0697's half-width anchor. damage_by_distance.md, lancer.md. Change 0700.
