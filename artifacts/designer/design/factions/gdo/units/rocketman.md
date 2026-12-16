@@ -2,6 +2,7 @@
 GDO missile infantry, trained at the Barracks once the player owns an Arsenal. Fires missiles at both ground and air targets. Normally its missiles fly to where the target was when it fired, so they can be dodged; its Target Lock ability lets it lock onto a single unit and fire homing missiles that cannot miss.
 
 **Role intent** (user, 2026-12-15): a **moderate blast area** and **high overall damage**. Slow, long-ranged and frail (systems/units.md > Infantry relationships): it hits hard from afar but can't hold its own up close.
+- **Against the Grenadier** (user, 2026-12-15): the Rocketman hits **harder per shot**; the Grenadier's blast is **larger**.
 - **Air is a secondary use** (user): it can shoot into the air, and with **Target Lock** it can be effective there, but that isn't its main job.
 
 **Gameplay uses** (user, 2026-12-15: "it serves a lot of purposes"):

@@ -1,6 +1,6 @@
 # Guard
 
-The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed with a **laser rifle** that hits **ground and air** and **cannot miss** (instant hit), firing at a measured pace rather than rapidly (user, 2026-11-24). Tougher than the GDO Peacekeeper, and **faster and longer-ranged** than it (user, 2026-12-15; was "but with shorter range": raised so that Syndicate anti-air isn't too weak; systems/units.md > Infantry relationships > Kiters of the Peacekeeper). Still out-ranged by the Rocketman.
+The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed with a **laser rifle** that hits **ground and air** and **cannot miss** (instant hit), firing at a measured pace rather than rapidly (user, 2026-11-24). Tougher than the GDO Peacekeeper, and **longer-ranged** than it at **the same speed** (user, 2026-12-15: range raised so that Syndicate anti-air isn't too weak, was "but with shorter range"; speed set a little below the other heavy infantry, to the Peacekeeper's, to emphasise its defensive role against the raiding Grenadier; systems/units.md > Infantry relationships > Kiters of the Peacekeeper). Still out-ranged by the Rocketman.
 
 **Gameplay uses** (user, 2026-12-15; numbers pass: systems/units.md > Infantry relationships):
 - **Tactical advantages over Peacekeepers and Militants**, but **quite expensive**.
@@ -28,7 +28,7 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 ## Upgrades per level - +2 Damage (Laser Weapons) (designer placeholders, 2026-12-14; Optics Lab research: factions/syndicate/structures/optics_lab.md > Research; +1 / +1 armour (Combat Suits) (factions/syndicate/structures/forge.md > Research))
 
 ## UnitBaseAttributes[HeavyInfantry]:
-- MaxSpeed: 5 space units/frame
+- MaxSpeed: 5 space units/frame (placeholder; **the Peacekeeper's speed tier**, a little slower than the other heavy infantry: user, 2026-12-15; systems/units.md > Infantry relationships > Base range and speed tiers)
 - Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
 - TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
 

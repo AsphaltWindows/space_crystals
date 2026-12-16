@@ -12,7 +12,7 @@ Role intent: in the early game the Peacekeeper should feel like a great all-roun
 **Gameplay uses** (user, 2026-12-15; numbers pass: systems/units.md > Infantry relationships):
 - **A great attack for combat and micro**: **not too fast** (so it isn't overly bothered by armour), with **most of its attack cycle in the Reload phase**, during which it can move (systems/combat.md > Reloading), so it can **shoot and move**.
 - **Good stats**, and it **doesn't use up a worker** (training a Militant uses up a Recruit).
-- **Slower and shorter-ranged than both heavy-infantry factions' generics** (the Syndicate Guard and the Colonists Rifle Legionnaire), so it **needs support** from the Rocketman or another long-range unit.
+- **Slower and shorter-ranged than both heavy-infantry factions' generics** (the Syndicate Guard and the Colonists Rifle Legionnaire; the Guard's speed was later set **equal** to the Peacekeeper's, user, 2026-12-15), so it **needs support** from the Rocketman or another long-range unit.
 - **The Riot Shield opens up micro in prolonged engagements.**
 - GDO **needs no house-style buildings** to support a large army, which benefits it.
 
@@ -41,7 +41,7 @@ Role intent: in the early game the Peacekeeper should feel like a great all-roun
 - TargetDomain: Ground
 - TargetType: SingleTarget
 - Damage: 10
-- Range: 4 grid units (placeholder. **Orderings**, user, 2026-12-15: the Rifle Legionnaire, Slinger and Guard are **faster and longer-ranged**, so they can kite it; the Rocketman is its answer: systems/units.md > Infantry relationships > Kiters of the Peacekeeper)
+- Range: 4 grid units (placeholder. **Orderings**, user, 2026-12-15: the Rifle Legionnaire, Slinger and Grenadier are **faster and longer-ranged**, so they can kite it; the Guard is longer-ranged at the same speed; the Rocketman is its answer: systems/units.md > Infantry relationships > Kiters of the Peacekeeper)
 - MinRange: 0
 - AimDuration: 2 frames (timings placeholders; **most of the cycle must be Reload**, and the rate **not too fast**: user, 2026-12-15)
 - FiringDuration: 1 frame

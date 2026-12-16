@@ -3023,3 +3023,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 ## 2026-12-16T04:22:24Z — Guard purpose/theme; Q0286
 - User: Guard expensive well-rounded all-rounder; less microable/less bursty than Peacekeeper, far slower than Militant; Hideout/Tunnel space cost; anti-spam tuning later; theme tunnel guard, elite defensive, exoskeleton + cybernetics, hand laser, dark. guard.md, units.md. Change 0713.
 - Q0286 answered from docs (A: turret holds the location during back-off). Change 0714.
+
+## 2026-12-16T04:39:45Z — Grenadier raider; speed revision
+- User: Grenadier = raider (offensive Guard), less dmg per shot than Rocketman but larger blast, EMP to escape vehicles; theme one-armed grenade launcher + long-legged exoskeleton. Speed revised: Grenadier fastest, Guard down to the Peacekeeper tier (leaves the kiters). grenadier.md, guard.md, rocketman.md, peacekeeper.md, units.md. Change 0715. Q0287 arrived (contact step on slanted face).
