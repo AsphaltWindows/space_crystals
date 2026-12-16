@@ -2,6 +2,15 @@
 
 The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed with a **laser rifle** that hits **ground and air** and **cannot miss** (instant hit), firing at a measured pace rather than rapidly (user, 2026-11-24). Tougher than the GDO Peacekeeper, and **faster and longer-ranged** than it (user, 2026-12-15; was "but with shorter range": raised so that Syndicate anti-air isn't too weak; systems/units.md > Infantry relationships > Kiters of the Peacekeeper). Still out-ranged by the Rocketman.
 
+**Gameplay uses** (user, 2026-12-15; numbers pass: systems/units.md > Infantry relationships):
+- **Tactical advantages over Peacekeepers and Militants**, but **quite expensive**.
+- **The most well-rounded all-rounder** of the basic infantry (barring the Colonists, whose Sabre Legionnaires do high DPS and are very efficient in small engagements).
+- **Attack profile**: **a little less microable than the Peacekeeper** (**less of its cycle in Reload, more in Cooldown**) and **a little less bursty**, but **nowhere near as rapid-fire as the Militant**.
+- **What it costs the Syndicate to field**: an early-expanding Syndicate also needs more Agents, so a big infantry army means an Optics Lab (or a Chemical Plant, for Grenadiers) **and an additional Hideout**, which takes Tunnel space and money.
+- **Not spammable** (user): its price or build time is to be adjusted later so that Guards (or Grenadiers) can't simply be massed to win the early game easily, e.g. from a forward Tunnel.
+
+**Lore / theme** (user, 2026-12-15): the Syndicates **value their manpower**. The Guard is a **"tunnel guard"**: a **relatively elite** infantry unit, but **intended for defense**. **Assisted by an exoskeleton** and **some cybernetic enhancements**, armed with a **hand laser weapon**. **Somewhat darkly themed**, as Syndicate units tend to be.
+
 ## Produced at - Hideout
 ## TechPrerequisite - player owns at least one **Optics Lab** (user, 2026-11-24; core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites). So the Optics Lab is the Syndicate's gate to an army; before it, only Agents (pistol) can fight.
 
@@ -32,7 +41,7 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 - Damage: 18 (placeholder)
 - Range: 3 grid units (placeholder; **must become longer than the Peacekeeper's**: tier with the Rifle Legionnaire and Slinger (Rifle), below the Gunner and Grenadier: systems/units.md > Infantry relationships > Base range and speed tiers, user, 2026-12-15)
 - MinRange: 0
-- AimDuration: 4 frames (placeholder)
+- AimDuration: 4 frames (placeholder; timings: **less Reload, more Cooldown than the Peacekeeper**, a little less damage per shot than it, far slower-firing than the Militant: user, 2026-12-15)
 - FiringDuration: 1 frame (placeholder)
 - CooldownDuration: 3 frames (placeholder)
 - ReloadDuration: 16 frames (placeholder)

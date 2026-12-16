@@ -3019,3 +3019,7 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T04:10:23Z — Grenade swap
 - User: Guard and Grenadier swap ability grenades (Grenadier EMP, Guard Sonic). grenadier.md, guard.md, chemical_plant.md, disabled.md, hud.md, units.md, READMEs. Change 0712.
+
+## 2026-12-16T04:22:24Z — Guard purpose/theme; Q0286
+- User: Guard expensive well-rounded all-rounder; less microable/less bursty than Peacekeeper, far slower than Militant; Hideout/Tunnel space cost; anti-spam tuning later; theme tunnel guard, elite defensive, exoskeleton + cybernetics, hand laser, dark. guard.md, units.md. Change 0713.
+- Q0286 answered from docs (A: turret holds the location during back-off). Change 0714.
