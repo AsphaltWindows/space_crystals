@@ -10,9 +10,11 @@ Every third-party source used for the game's art, with its licence or terms. Not
 
 ### Google Gemini API image models ("Nano Banana")
 - **Use**: concept art and paint-overs of our own block-out renders. **Reference only**: concept images never ship in the game; the game's sprites come from our own 3D models. Agreed with the user 2026-12-15.
-- **Client**: `art/tools/nano_banana.py` (the key lives outside the repo, in `~/.config/space_crystals/image_api.env`).
+- **Client**: `art/tools/nano_banana.py` (the key lives outside the repo, in `~/.config/space_crystals/google_image_api.env`).
 - **Terms**: Gemini API Additional Terms of Service, effective March 23, 2026, read 2026-12-15 at https://aistudio.google.com/docs/terms (redirected from ai.google.dev/gemini-api/terms), plus the Generative AI Prohibited Use Policy.
   - Google won't claim ownership of generated content; it may generate the same or similar content for others (no exclusivity). We are responsible for how we use it.
   - **Paid service** only through a Cloud project with an active billing account (the user's key is set up that way). Then Google doesn't use prompts, uploaded images or responses to improve its products; it logs them for a limited period to detect policy violations. Unpaid (free-tier) use lets Google use inputs and outputs and have humans review them.
   - Users must be 18 or older; for professional or business use, not consumer use; no use to build competing models; no bypassing safety filters; no content that violates others' rights (including intellectual property).
 - **Practice**: no real people, trademarks or other games' characters as references or in prompts. Generated images stay out of git unless the user approves one as a concept reference.
+- **Concept references in git** (the user's picks; reference only, never shipped):
+  - `artifacts/art_director/previews/{peacekeeper,rocketman,field_engineer,drone_operator}/concept.jpg` and `concept_64px.png`: the GDO infantry paintings the user chose on 2026-12-16 (study 0005; Peacekeeper and Drone Operator by `gemini-3.1-flash-image`, Rocketman and Field Engineer by `gemini-3-pro-image`), painted over our own block-outs.

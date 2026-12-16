@@ -41,6 +41,16 @@ REVISED = {
 }
 
 
+# The user's pick per unit (2026-12-16): "Peacekeeper I like 2nd row. Rocketman and engineer 1st row, drone operator
+# 2nd row" (the line-up's rows: 1st Nano Banana Pro, 2nd Nano Banana 2). Copies: artifacts/art_director/previews/.
+PICKS = {
+    'peacekeeper': 'gemini-3.1-flash-image',
+    'rocketman': 'gemini-3-pro-image',
+    'field_engineer': 'gemini-3-pro-image',
+    'drone_operator': 'gemini-3.1-flash-image',
+}
+
+
 def latest(unit):
     return ('r3', 'inputs_r3') if unit in REVISED else (ROUND, 'inputs_r2')
 
@@ -88,10 +98,11 @@ def views(im, alt):
   </div>'''
 
 
-def card(im, label, title):
+def card(im, label, title, pick=False):
     big = uri(im.crop(CLOSE).resize((768, 768), Image.LANCZOS), 'JPEG')
-    return f'''<figure class="card">
-  <figcaption>{label}</figcaption>
+    tag = ' <span class="pick">your pick</span>' if pick else ''
+    return f'''<figure class="card{' picked' if pick else ''}">
+  <figcaption>{label}{tag}</figcaption>
   <img class="big" src="{big}" alt="{title}, {label}: close-up" width="768" height="768">
   {views(im, f'{title}, {label},')}
 </figure>'''
@@ -108,9 +119,10 @@ def ladder_col(im, label, sub, pick):
 
 
 def lineup(out, model, label, px=PX):
+    """One strip of the four units; model None takes each unit's pick."""
     strip = Image.new('RGB', (px * len(UNITS), px))
     for i, (u, *_r) in enumerate(UNITS):
-        im = painting(out, latest(u)[0], model, u)
+        im = painting(out, latest(u)[0], model or PICKS[u], u)
         if im:
             strip.paste(tile(im, px), (i * px, 0))
     names = ', '.join(t for _, t, *_r in UNITS)
@@ -130,6 +142,7 @@ def main(out):
     rungs = ''.join(ladder_col(painting(out, rnd, LADDER_MODEL, u), label, sub, i == PICK)
                     for i, (rnd, u, label, sub) in enumerate(LADDER))
     rows = ''.join(lineup(out, m, label) for m, label in MODELS)
+    picks = lineup(out, None, 'Your picks')
     units = []
     for key, title, role, desc in UNITS:
         rnd, inputs = latest(key)
@@ -137,7 +150,7 @@ def main(out):
         for m, label in MODELS:
             im = painting(out, rnd, m, key)
             if im:
-                cards.append(card(im, label, title))
+                cards.append(card(im, label, title, pick=PICKS.get(key) == m))
         change = ''
         if key in REVISED:
             cards.append(card(painting(out, ROUND, MODELS[0][0], key), f'Before · {MODELS[0][1]}', title))
@@ -179,7 +192,9 @@ section {{ display: grid; gap: 14px; min-width: 0 }}
 .muted {{ color: var(--muted) }}
 .ladder {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }}
 .rung {{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 8px; min-width: 0; align-content: start }}
-.rung.picked {{ border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) }}
+.rung.picked, .card.picked {{ border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) }}
+.picks {{ max-width: calc((100% - 14px) / 2) }}
+@media (max-width: 860px) {{ .picks {{ max-width: 100% }} }}
 .rung figcaption {{ font-size: .85rem; color: var(--muted) }}
 .rung figcaption b {{ color: var(--fg); font-weight: 600 }}
 .pick {{ font: 500 .7rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 7px; margin-left: 4px; white-space: nowrap }}
@@ -212,10 +227,10 @@ code {{ font-family: var(--mono); font-size: .85em }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · GDO · rounds 2 and 3</p>
+    <p class="eyebrow">Study 0005 · GDO · rounds 2 and 3 · picked</p>
     <h1>GDO Infantry Concepts</h1>
     <p>The GDO's four infantry, thinner and more realistic as you asked: about seven heads tall, with real limb thickness and gear at its real size. The Rocketman wears no armour, so he is the slimmest. Round 3 makes your two changes: the Field Engineer's toolbox on his shoulder, and a more prominent drone on the Drone Operator's back. As before, I built clay figures at the game camera and two image models painted over them; each painting is one tile of ground, and shrunk to 64 pixels per tile, the scale you chose, it is what players will see.</p>
-    <p class="ask"><b>To answer:</b> do the toolbox and the drone look right now? The height stays at 35 su, my pick for 64 px per tile.</p>
+    <p class="ask"><b>Picked</b> (2026-12-16): you chose one painting per unit, marked <i>your pick</i> below. They are the references for the models, at 35 su tall and 64 px per tile.</p>
   </div>
   <section aria-labelledby="height">
     <h2 id="height">How tall?</h2>
@@ -224,7 +239,8 @@ code {{ font-family: var(--mono); font-size: .85em }}
   </section>
   <section aria-labelledby="lineup">
     <h2 id="lineup">The four at game size, 35 su tall</h2>
-    <p class="muted">One tile per unit at 64 px per tile, enlarged to inspect; under each strip, the same at true size, as a 1920 px wide screen shows them (28 tiles across).</p>
+    <p class="muted">One tile per unit at 64 px per tile, enlarged to inspect; under each strip, the same at true size, as a 1920 px wide screen shows them (28 tiles across). First your picks together, then each model's four.</p>
+    <div class="picks">{picks}</div>
     <div class="lineups">{rows}</div>
   </section>
   <section aria-labelledby="notes">
