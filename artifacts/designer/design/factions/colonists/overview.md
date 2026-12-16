@@ -5,6 +5,12 @@ The Colonists are a psionic faction with a deep refining economy. Buildings are 
 
 ### Look (species)
 (user, 2026-12-15; the user's references) The Colonists are aliens **with a tail**: a hybrid of the **Protoss** (StarCraft), **Frieza's final form** (Dragon Ball Z) and the **"Architects"** of the Prometheus / Alien films (the user's term; called the Engineers in the films). **Pale, bluish skin, mostly smooth.** Their infantry wear **combat suits** (e.g. factions/colonists/units/legionnaire_sabre.md).
+- **Height** (user, 2026-12-16): **a little taller than humans**, by their **natural size**: their combat armour doesn't enhance their size much. (Syndicate infantry are also taller than humans, but through cybernetics and exoskeletons.)
+- **Head**: **a mouth**; **eyes that can glow a bit, sometimes**. Skull shape: open (the user isn't sure).
+- **Tail**: **somewhat long**, not as long as Frieza's but **functional**: it should **match or slightly exceed arm's reach**.
+- **Crystals and psionics**: **clean and controlled**, but **some glowing veins can show**.
+- **Combat suits**: **sleek and form-fitting** (think StarCraft Zealots).
+- **No recognisable branding**: even if a suit is branded, it would not read as a brand to us; it just looks **futuristic**.
 
 ### Value - Colonists
 ### Name - "Colonists"

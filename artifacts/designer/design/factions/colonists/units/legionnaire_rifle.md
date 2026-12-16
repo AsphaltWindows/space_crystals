@@ -4,7 +4,7 @@ The Colonists' basic ranged combat infantry. Shares an identical physical profil
 
 **Rifle** (user, 2026-12-15): **a bit clunky**: **more bursty than the Guard's** but **lower overall DPS**, with its cycle **skewed towards Aim and Cooldown** (the less control-friendly phases: systems/combat.md > AttackPhase). **Clunkier than the Guard and the Peacekeeper, less clunky than the Gunner.**
 
-**Look** (user, 2026-12-15): Legionnaires wear **combat suits** (the Colonists species: factions/colonists/overview.md > Look).
+**Look** (user, 2026-12-15): Legionnaires wear **combat suits**, sleek and form-fitting (the Colonists species: factions/colonists/overview.md > Look (species)). **The gun** (user, 2026-12-16): **bulky, not too long but thick**, something like a Halo Covenant launcher. **A separate weapon from the sabre**: holstered in Sabre form; the sabre's blade is switched off in Rifle form.
 
 ## Entity Type - Unit
 ## Faction - Colonists

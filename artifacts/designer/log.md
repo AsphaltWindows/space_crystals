@@ -3035,3 +3035,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T04:54:12Z — Colonists look; Legionnaire weapons; phase principle
 - User: Colonists tailed aliens (Protoss / Frieza / Prometheus Engineers), pale bluish smooth skin; combat suits; Sabre energy weapon high DPS; Rifle clunky (bursty, lower DPS than Guard, Aim+Cooldown); phase friendliness Aim worst < Cooldown < Reload best; clunkiness Gunner > Leg Rifle > Guard > Peacekeeper. overview.md, legionnaire docs, combat.md, units.md. Change 0718.
+
+## 2026-12-16T05:03:27Z — Colonists/Legionnaire look details
+- User: Colonists a little taller than humans (natural), mouth, eyes glow a bit, tail ~arm reach, clean with glowing veins, Zealot-like sleek suits, no recognisable branding; Legionnaire two weapons: curved two-handed energy sabre (switches off), bulky thick Covenant-launcher-like gun holstered. overview.md, legionnaire docs. Change 0719.
