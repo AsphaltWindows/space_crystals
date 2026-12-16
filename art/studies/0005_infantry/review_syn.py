@@ -1,10 +1,11 @@
 """Study 0005 Syndicate review page: the latest round (5: S4-N-GH's look with a black suit and the Agent's hood,
-S3-P-GU's legs, a belt across the hips, the Guard's big battery) and game-size views. Every image carries its code
-(review_r2.code). Round 4's page (how the Guard got there, the laser on the arm and holstered) is this script at
+S3-P-GU's legs, a belt across the hips, the Guard's big battery) and game-size views, and on top the user's picks
+from it, edited (syn5e/: eye_light.py, run_edits.sh, prompts_syn5e/). Every image carries its code (review_r2.code;
+an edit adds a number to its painting's code). Round 4's page (how the Guard got there, the laser on the arm and holstered) is this script at
 commit ff682e9d1; round 3's (the three leg mechanisms) at commit 69e2daf50.
 
-python3 review_syn.py OUT_DIR   (OUT_DIR holds syn5/, inputs_syn5/, syn5_ref_look.jpg and syn5_ref_legs.jpg from
-render.py, make_inputs.py and run.sh; writes OUT_DIR/syndicate_infantry.html)
+python3 review_syn.py OUT_DIR   (OUT_DIR holds syn5/, syn5e/, inputs_syn5/, syn5_ref_look.jpg and syn5_ref_legs.jpg
+from render.py, make_inputs.py, run.sh, run_edits.sh and eye_light.py; writes OUT_DIR/syndicate_infantry.html)
 """
 import os
 import sys
@@ -13,6 +14,7 @@ from PIL import Image
 
 from review import MODELS, tile, uri
 from review_r2 import PX, TRUE, card, code, painting, shot
+from review import tile as _tile
 
 ROUND = 'syn5'
 INPUTS = 'inputs_syn5'
@@ -55,6 +57,54 @@ NOTES = [
 ]
 
 
+# The user's notes on round 5 (2026-12-16), as edits of the paintings picked: (key, title, path, text, cards), each card
+# (code, file in OUT_DIR, label).
+EDITS = [
+    ('grenadier', 'Grenadier', 'S5-P-GR → S5-P-GR3 → S5-P-GR7, S5-P-GR8',
+     'S5-P-GR3, your pick: the launcher clipped onto the end of the arm frame like the laser, and the eyepiece lit '
+     'at the strength you picked (S5-P-GR2). Then the new colours, with the eyepiece in amber or in green.',
+     [('S5-P-GR3', 'syn5e/S5-P-GR3.png', 'Your pick'), ('S5-P-GR7', 'syn5e/S5-P-GR7.png', 'New colours · amber eye'),
+      ('S5-P-GR8', 'syn5e/S5-P-GR8.png', 'New colours · green eye')]),
+    ('guard', 'Guard', 'S5-N-GU → S5-N-GU2 → S5-N-GU3',
+     'S5-N-GU2, your pick for the laser: a little larger and more complex, with amber capacitor cells, cooling fins, '
+     'a ringed barrel and its red tube kept. Then the new colours.',
+     [('S5-N-GU2', 'syn5e/S5-N-GU2.jpg', 'Your pick'), ('S5-N-GU3', 'syn5e/S5-N-GU3.jpg', 'New colours')]),
+    ('agent', 'Agent', 'S5-N-AG → S5-N-AG1',
+     'S5-N-AG, whose pickaxe you liked, in the new colours.',
+     [('S5-N-AG', 'syn5/gemini-3.1-flash-image_agent_0.jpg', 'Round 5'), ('S5-N-AG1', 'syn5e/S5-N-AG1.jpg', 'New colours')]),
+]
+STRIP = [('S5-N-AG1', 'syn5e/S5-N-AG1.jpg', 'Agent'), ('S5-P-GR8', 'syn5e/S5-P-GR8.png', 'Grenadier'),
+         ('S5-N-GU3', 'syn5e/S5-N-GU3.jpg', 'Guard')]
+EDIT_NOTES = [
+    'The player colour now sits on the gear, not the clothes: the straps that hold the chest plate, a band across '
+    'part of the plate, and the battery pack\'s casing. The suits are all black.',
+    'At 64 px the blue is smaller than the blue shoulders and sleeves were: it reads on the pack and across the chest. '
+    'If it needs more, the pack could go all blue, or the band on the plate could widen.',
+    'The eyepiece: I lit the lens alone, so nothing else in the painting changed. Neither colour shows at 64 px. Green '
+    'would be the faction\'s only green light; its other lights are amber and its lasers red.',
+    'How the weapons got there: Pro clipped the launcher on, given a close-up of the laser\'s arm mount (S5-P-GR3; '
+    'S5-P-GR4 was a second try). Asked for a laser a third larger, Pro made both lasers half as long again or more '
+    '(S5-P-GU1, S5-N-GU1); asked for a quarter, it gave S5-N-GU2. Asked to shrink S5-P-GU1, it barely did (S5-P-GU3).',
+]
+
+
+def strip(out, items, label, px=PX):
+    """Picks side by side at 64 px per tile, enlarged and at true size, with their codes."""
+    s = Image.new('RGB', (px * len(items), px))
+    for i, (_c, f, _n) in enumerate(items):
+        s.paste(_tile(Image.open(os.path.join(out, f)).convert('RGB'), px), (i * px, 0))
+    names = ', '.join(f'{n} ({c})' for c, _f, n in items)
+    spans = ''.join(f'<span>{n}<code>{c}</code></span>' for c, _f, n in items)
+    src = uri(s)
+    return f'''<figure class="lineup" style="--n: {len(items)}">
+  <figcaption>{label}</figcaption>
+  <img class="px" src="{src}" alt="{label} at 64 px per tile, enlarged: {names}" width="{px * len(items)}" height="{px}">
+  <div class="names" aria-hidden="true">{spans}</div>
+  <img class="true" src="{src}" alt="{label} at true size on a 1920 px wide screen: {names}" width="{round(px * len(items) * TRUE)}" height="{round(px * TRUE)}">
+  <span class="truelabel">true size</span>
+</figure>'''
+
+
 def lineup(out, model, label, px=PX):
     strip = Image.new('RGB', (px * len(UNITS), px))
     for i, (u, *_r) in enumerate(UNITS):
@@ -82,6 +132,13 @@ def main(out):
     legs = shot(legs, 'The legs reference, S3-P-GU: round 3\'s Guard by Pro, from the waist down: slim dark frames '
                 'on a curved leaf spring', 448, 'S3-P-GU')
     rows = ''.join(lineup(out, m, label) for m, label in MODELS)
+    picks = strip(out, STRIP, 'Your picks, in the new colours')
+    edit_rows = ''.join(f'''<section class="unit" aria-labelledby="e-{key}">
+  <div class="unithead"><h3 id="e-{key}">{title}</h3><span class="size">{path}</span></div>
+  <p class="desc">{text}</p>
+  <div class="trio">{''.join(card(Image.open(os.path.join(out, f)).convert('RGB'), label, title, label_code=c) for c, f, label in cards)}</div>
+</section>''' for key, title, path, text, cards in EDITS)
+    edit_notes = ''.join(f'<li>{n}</li>' for n in EDIT_NOTES)
     units = []
     for key, title, role, desc in UNITS:
         cards = [card(Image.open(os.path.join(out, INPUTS, f'{key}.png')).convert('RGB'), 'Our block-out', title,
@@ -130,12 +187,13 @@ section {{ display: grid; gap: 14px; min-width: 0 }}
 .ref img {{ width: 100%; height: auto; border-radius: 4px; display: block }}
 .ref figcaption {{ font-size: .8rem; color: var(--muted) }}
 .lineups {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }}
+.picks {{ max-width: 520px }}
 .lineup {{ margin: 0; display: grid; gap: 6px; min-width: 0 }}
 .lineup img.px {{ width: 100%; height: auto; image-rendering: pixelated; border-radius: 3px; display: block }}
 .lineup img.true {{ max-width: 100%; height: auto; border-radius: 2px; display: block; margin-top: 6px }}
 .truelabel {{ font: .75rem var(--mono); color: var(--muted) }}
 .lineup figcaption, .card figcaption {{ font: 500 .8rem var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted) }}
-.names {{ display: grid; grid-template-columns: repeat({len(UNITS)}, minmax(0, 1fr)); font: .75rem var(--mono); color: var(--muted); text-align: center }}
+.names {{ display: grid; grid-template-columns: repeat(var(--n, {len(UNITS)}), minmax(0, 1fr)); font: .75rem var(--mono); color: var(--muted); text-align: center }}
 .names span {{ min-width: 0; overflow-wrap: anywhere }}
 ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch }}
 .unit {{ border-top: 1px solid var(--line); padding-top: 22px }}
@@ -159,13 +217,23 @@ code {{ font-family: var(--mono); font-size: .85em }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · Syndicate · round 5</p>
+    <p class="eyebrow">Study 0005 · Syndicate · round 5, with your edits</p>
     <h1>Syndicate Infantry Concepts</h1>
+    <p>Your notes on round 5, applied as edits of the paintings you picked: S5-P-GR's launcher clipped onto the arm like the laser and its eyepiece lit brighter, S5-N-GU's laser a little larger and more complex, S5-N-AG's pickaxe kept. Then your last change: all-black clothes, with the player colour on the chest-plate straps, part of the chest plate and the battery pack.</p>
+    <p class="muted">Every image has a code in its corner, the same wherever it appears: S5-P-GU is round 5, Pro, Guard; N is Nano Banana 2, B our block-out; a number after it is an edit of that painting (S5-N-GU3).</p>
+    <p class="ask"><b>To answer:</b> amber or green for the Grenadier's eye, S5-P-GR7 or S5-P-GR8? Is the player colour on the gear right, and enough at game size? And are these three the Syndicate infantry now, or what's still off?</p>
+  </div>
+  <section aria-labelledby="edits">
+    <h2 id="edits">Your picks, in the new colours</h2>
+    <div class="picks">{picks}</div>
+    <ul>{edit_notes}</ul>
+  </section>
+  {edit_rows}
+  <section aria-labelledby="round5" class="unit">
+    <h2 id="round5">Round 5</h2>
     <div class="introrow">
       <div class="introtext">
         <p>Round 5, from your notes on round 4. The look follows S4-N-GH, the holstered Guard you called the best, with two changes: a true-black jumpsuit like the Agent's instead of charcoal, and the Agent's close-fitting hood instead of a helmet. All three units wear S4-N-GH's goggles and rounded respirator. The legs follow S3-P-GU: slim frames on a curved leaf spring, no heavy plates. A belt joins the leg frames across the hips. The Guard carries a bigger battery for its laser, and a chest plate. Each painting got these two references beside our block-out.</p>
-        <p class="muted">Every image has a code in its corner, the same wherever it appears: S5-P-GU is round 5, Pro, Guard. N is Nano Banana 2, B our block-out.</p>
-        <p class="ask"><b>To answer:</b> is this there, or what's still off? Name images by their code. One check: I read "jumpsuit color more like the agent" as the black of the suit, keeping the blue on the shoulders and down the sleeves. Or did you mean the Agent's blue layout too: a blue yoke across the shoulders and chest, black sleeves?</p>
       </div>
       <figure class="ref">
         {look}
@@ -176,19 +244,19 @@ code {{ font-family: var(--mono); font-size: .85em }}
         <figcaption>The legs: S3-P-GU, from the waist down</figcaption>
       </figure>
     </div>
-  </div>
+  </section>
   <section aria-labelledby="lineup">
-    <h2 id="lineup">At game size</h2>
+    <h2 id="lineup">Round 5 at game size</h2>
     <p class="muted">One tile per unit at 64 px per tile, enlarged to inspect; under each strip, the same at true size, as a 1920 px wide screen shows them (28 tiles across).</p>
     <div class="lineups">{rows}</div>
   </section>
   <section aria-labelledby="notes">
-    <h2 id="notes">What I see</h2>
+    <h2 id="notes">What I saw in round 5</h2>
     <ul>{notes}</ul>
   </section>
   {''.join(units)}
   <footer>
-    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (<code>figures_syn5.py</code>, <code>prompts_syn5/</code>, retries <code>prompts_syn5r/</code>; earlier rounds: <code>figures_syn2.py</code> to <code>figures_syn4.py</code> and their prompts). Sizes are placeholders until the design settles them. Round 1, all four factions: <a href="https://claude.ai/artifact/Gs6Kou5mPXMiND9ddMGKMN">Infantry Concepts</a>. The GDO: <a href="https://claude.ai/artifact/VjgTRCjiHipn39d9gQ3gfi">GDO Infantry Concepts</a>.</p>
+    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (<code>figures_syn5.py</code>, <code>prompts_syn5/</code>, retries <code>prompts_syn5r/</code>, edits <code>prompts_syn5e/</code> and <code>eye_light.py</code>; earlier rounds: <code>figures_syn2.py</code> to <code>figures_syn4.py</code> and their prompts). Sizes are placeholders until the design settles them. Round 1, all four factions: <a href="https://claude.ai/artifact/Gs6Kou5mPXMiND9ddMGKMN">Infantry Concepts</a>. The GDO: <a href="https://claude.ai/artifact/VjgTRCjiHipn39d9gQ3gfi">GDO Infantry Concepts</a>.</p>
   </footer>
 </main>
 '''

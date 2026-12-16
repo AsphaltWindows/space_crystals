@@ -1,0 +1,4 @@
+The attached image is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees. The unit is a Syndicate Guard, an elite tunnel guard: a cyborg in a black jumpsuit with blue player-colour shoulder and sleeve panels, a chest plate, a hood with goggles and a respirator, a dark steel exoskeleton, and a big battery pack with amber cells on its back. Its laser weapon is clipped onto its right forearm by the arm's exoskeleton strut, on a cable to the battery, its emitter glowing red.
+
+Edit only the laser weapon, as described below. Keep everything else exactly as it is: the figure, its pose and size, the camera and framing, the colours, the lighting and the shadow (only the weapon's own shadow may change). Add no other objects, no text, no frame and no interface.
+

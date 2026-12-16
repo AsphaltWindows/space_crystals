@@ -1,0 +1,5 @@
+The attached image is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees. The unit belongs to the Syndicate, a faction of cyborgs in black jumpsuits with dark steel exoskeletons. The blue in the image is the player colour, which marks whose unit it is.
+
+Edit only where the blue player colour goes, as described below. Keep everything else exactly as it is: the figure, its pose and size, its gear and weapon, the camera and framing, the lighting and the shadow, and the amber and red lights. Use the same blue as now. Add no other objects, no text, no frame and no interface.
+
+The change: the clothes become all black, with no blue on the jumpsuit at all: the shoulders and sleeves black like the rest. The blue moves onto the gear instead: the straps that hold the chest plate are blue, the chest plate itself carries a blue panel across part of it while most of the plate stays dark steel, and the battery pack on the back has blue casing panels.

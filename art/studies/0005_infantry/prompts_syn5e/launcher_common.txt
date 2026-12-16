@@ -1,0 +1,6 @@
+The first image is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees. The unit is a Syndicate Grenadier, a fast raider: a cyborg in a black jumpsuit with blue player-colour shoulder and sleeve panels, a hood with goggles and a respirator, a dark steel exoskeleton (leg frames on curved leaf springs, a spine column, struts along the arms), a power pack with amber cells, and a bandolier of grenades with amber lights. It carries a heavy grenade launcher with a revolving drum in its right hand.
+
+The second image is a close-up of another unit's laser weapon, only to show how this faction's weapons attach: clipped onto the forearm by the arm's exoskeleton strut, not held by a grip.
+
+Edit only the grenade launcher, as described below. Keep everything else exactly as it is: the figure, its pose and size, the camera and framing, the colours, the lighting and the shadow (only the weapon's own shadow may change). Do not copy the laser itself: no red light on the launcher. Add no other objects, no text, no frame and no interface.
+
