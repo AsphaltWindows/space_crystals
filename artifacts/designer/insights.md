@@ -27,6 +27,7 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
+- **Q0283**: point-blank on a vehicle that faces its target: contact is at its front (Lancer 24 su), so 0697's half-width rule gives 8, never 9. A as written / B extent along the line to the target (any contact = Max) / C half the longer side. Not blocking. My 0697 recommendation missed this; lean B.
 - **A0001 (Art Director)**: unit sizes for modelling: (1) **deferred** (user, 2026-12-15: hold off on vehicles, infantry first with descriptions; 0695); (2) drawn size vs Silhouette (AD rec a: hull fills it, thin parts overhang up to 8 su); (3) native pixel scale 32 / 48 / 64 px per tile (AD rec 64). Written before infantry became 27/41 su near-circles.
 
 
