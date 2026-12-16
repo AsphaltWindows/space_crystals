@@ -1,10 +1,11 @@
-"""Study 0005 Cults review page: round 2, the Recruit (the base every other Cults infantry unit is trained from), in
-two variants of what it wears on head and shoulders, each painted by both image models, at game size beside the
-other factions' picks. Every image carries its code (review_r2.code): C2-P-RH = Cults round 2 (round 1 had the
-Militant), Pro, Recruit with the hood.
+"""Study 0005 Cults review page: the Recruit (the base every other Cults infantry unit is trained from). On top, the
+user's changes to round 2 as Pro edits of its four paintings (cul2e/: run_edits.sh, prompts_cul2e/); below, round 2:
+two variants of what it wears on head and shoulders, each painted by both image models; at game size beside the other
+factions' picks. Every image carries its code (review_r2.code): C2-P-RH = Cults round 2 (round 1 had the Militant),
+Pro, Recruit with the hood; an edit adds a number (C2-P-RH1). Round 2's page alone is this script at commit 22e058e18.
 
-python3 review_cul.py OUT_DIR   (OUT_DIR holds cul2/ and inputs_cul2/ from render.py --round cul2, make_inputs.py
-and run.sh; writes OUT_DIR/cults_infantry.html)
+python3 review_cul.py OUT_DIR   (OUT_DIR holds cul2/, cul2e/ and inputs_cul2/ from render.py --round cul2,
+make_inputs.py, run.sh and run_edits.sh; writes OUT_DIR/cults_infantry.html)
 """
 import os
 import sys
@@ -33,7 +34,39 @@ BODY = ('Both: a thin, tired, slightly stooped figure; a ragged, hip-length line
         'crystals at the left hip, a crystal shard on a cord.')
 # The other factions' picks at game size, beside the Recruits: (code, preview folder).
 OTHERS = [('G4-P-PK1', 'peacekeeper', 'Peacekeeper'), ('S5-N-AG2', 'agent', 'Agent'), ('S5-N-GU4', 'guard', 'Guard')]
-MY_PICK = ('gemini-3-pro-image', 'recruit_hood')
+# The user on round 2 (2026-12-16): "Let's make the patch on the pants team-colored as well. Also shovel isn't probably
+# what we want as their tool since they will also use it to fight. Maybe they're just collecting with their hands,
+# hence why they carry crystals in such small amounts". Pro edits of the four paintings: (code, file, label, model).
+EDITS = [
+    ('C2-P-RE1', 'cul2e/C2-P-RE1.jpg', 'Head wrap · Pro', 'gemini-3-pro-image'),
+    ('C2-N-RE1', 'cul2e/C2-N-RE1.jpg', 'Head wrap · Nano Banana 2', 'gemini-3.1-flash-image'),
+    ('C2-P-RH1', 'cul2e/C2-P-RH1.jpg', 'Hood · Pro', 'gemini-3-pro-image'),
+    ('C2-N-RH1', 'cul2e/C2-N-RH1.jpg', 'Hood · Nano Banana 2', 'gemini-3.1-flash-image'),
+]
+EDIT_NOTES = [
+    'The shovel is gone, and with it the sack and its strap: if Recruits gather by hand, the few crystals they carry '
+    'ride in their hands. When the model is made, a Recruit carrying a load would hold the glowing crystals against '
+    'its chest, which is the load the design wants visible.',
+    'The hands are wrapped in strips of cloth, for handling crystals and for fighting. Its melee attack is then its '
+    'fists: the weakest in the game (3 damage), which fits a frail Recruit, and the augmented looks can make those '
+    'fists ferocious.',
+    'The patch on the trousers is player blue in all four, and shows as a blue point on the legs even at 64 px.',
+    'Nano Banana 2\'s Recruits let the right arm hang at the side, as asked; in Pro\'s, the right hand stayed in front '
+    'of the belly as a fist. The model\'s standing pose is ours to set either way.',
+    'Everything else is as in round 2 below: Pro edits change only what they are asked to.',
+]
+# The user's pick (2026-12-16): "I like c2-n-re1. Save the hoods for disciples maybe I like them", then "Let's make
+# the sash team colored also": the rope belt became a blue sash (a Pro edit, prompts_cul2e/sash_*): C2-N-RE2.
+PICK = ('C2-N-RE2', 'cul2e/C2-N-RE2.jpg')
+PICK_NOTES = [
+    'C2-N-RE1 with the rope belt swapped for a sash of blue cloth, knotted at the front; nothing else changed.',
+    'Player colour: the head wrap and scarf, the sash, and the patch on the trousers. At 64 px the blue runs from the '
+    'head down the front, the clearest of all the Recruits; from behind, the wrap\'s loose end and the sash show.',
+    'No tool: Recruits gather crystals with their hands and fight with them, the hands wrapped in cloth. A Recruit '
+    'carrying a load would hold the glowing crystals in its hands, which is the load the design wants visible.',
+    'Saved as the Recruit\'s concept reference. The hood and shawl (C2-P-RH1, C2-N-RH1) are kept for the Disciple.',
+]
+MY_PICK = (None, None)  # round 2's "my pick" (C2-P-RH) is history now
 NOTES = [
     'All four kept the camera, the size and the shadow on the first try.',
     'Your direction shows in all four: wide dark trousers bunched above cloth wraps, a frayed linen tunic, a ripped '
@@ -73,15 +106,16 @@ def strip(tiles, label, alt):
 
 
 def main(out):
-    rows = []
-    for m, label in MODELS:
-        tiles = [(tile(painting(out, ROUND, m, u), PX), t.split(', ')[1], code(ROUND, m, u)) for u, t, *_r in UNITS]
-        rows.append(strip(tiles, label, f'The Recruit by {label}'))
+    edits = [(c, Image.open(os.path.join(out, f)).convert('RGB'), label, m) for c, f, label, m in EDITS]
+    edit_cards = ''.join(card(im, label + (' · picked, then the sash' if c == 'C2-N-RE1' else ''), 'Recruit', label_code=c)
+                         for c, im, label, _m in edits)
+    pick_im = Image.open(os.path.join(out, PICK[1])).convert('RGB')
+    pick_card = card(pick_im, 'Your pick, with the sash', 'Recruit', pick=True, label_code=PICK[0])
+    pick_notes = ''.join(f'<li>{n}</li>' for n in PICK_NOTES)
     beside = [(Image.open(os.path.join(PREVIEWS, f, 'concept_64px.png')).convert('RGB'), n, c) for c, f, n in OTHERS]
-    beside += [(tile(painting(out, ROUND, m, u), PX), 'Recruit', code(ROUND, m, u))
-               for u, *_r in UNITS for m, _l in MODELS]
-    rows.append(strip(beside, 'Beside the GDO and Syndicate picks', 'The Peacekeeper, Agent and Guard beside the four '
-                      'Recruits'))
+    beside.append((tile(pick_im, PX), 'Recruit', PICK[0]))
+    rows = [strip(beside, 'Beside the GDO and Syndicate picks', 'The Peacekeeper, Agent and Guard beside the Recruit')]
+    edit_notes = ''.join(f'<li>{n}</li>' for n in EDIT_NOTES)
     units = []
     for key, title, sub, desc in UNITS:
         cards = [card(Image.open(os.path.join(out, INPUTS, f'{key}.png')).convert('RGB'), 'Our block-out', title,
@@ -124,7 +158,7 @@ p {{ margin: 0; max-width: 70ch }}
 .ask {{ border-left: 3px solid var(--accent); padding: 4px 0 4px 12px }}
 section {{ display: grid; gap: 14px; min-width: 0 }}
 .muted {{ color: var(--muted) }}
-.lineups {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2.2fr); gap: 18px; align-items: start }}
+.lineups {{ display: grid; grid-template-columns: minmax(0, 560px); gap: 18px; align-items: start }}
 .lineup {{ margin: 0; display: grid; gap: 6px; min-width: 0 }}
 .lineup img.px {{ width: 100%; height: auto; image-rendering: pixelated; border-radius: 3px; display: block }}
 .lineup img.true {{ max-width: 100%; height: auto; border-radius: 2px; display: block; margin-top: 6px }}
@@ -139,6 +173,8 @@ ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch }}
 .size {{ font: .8rem var(--mono); color: var(--muted) }}
 .desc {{ color: var(--muted) }}
 .trio {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }}
+.picked {{ display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 20px; align-items: start }}
+.quad {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px }}
 .card {{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 10px; min-width: 0; align-content: start }}
 .big {{ width: 100%; height: auto; display: block; border-radius: 4px }}
 .shot {{ position: relative }}
@@ -150,30 +186,45 @@ ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch }}
 .small span {{ font: .75rem var(--mono); color: var(--muted) }}
 footer {{ color: var(--muted); font-size: .85rem; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px }}
 code {{ font-family: var(--mono); font-size: .85em }}
-@media (max-width: 1000px) {{ .lineups {{ grid-template-columns: repeat(2, minmax(0, 1fr)) }} .lineups .lineup:last-child {{ grid-column: 1 / -1 }} }}
-@media (max-width: 860px) {{ .trio {{ grid-template-columns: minmax(0, 1fr) }} }}
+@media (max-width: 1100px) {{ .quad {{ grid-template-columns: repeat(2, minmax(0, 1fr)) }} }}
+@media (max-width: 860px) {{ .trio, .picked {{ grid-template-columns: minmax(0, 1fr) }} }}
+@media (max-width: 560px) {{ .quad {{ grid-template-columns: minmax(0, 1fr) }} }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · Cults · round 2 · the Recruit</p>
+    <p class="eyebrow">Study 0005 · Cults · the Recruit picked</p>
     <h1>Cults Infantry Concepts</h1>
-    <p>The Cults start with the Recruit, the base every other Cults infantry unit is trained from. Your direction: baggy clothes, the trousers above all, a desert feel, rugged and sometimes ripped. The design adds a frail cult member and a worker who gathers crystals, builds and repairs. Two variants of what it wears on its head and shoulders, which is also where the player colour sits, each painted by both image models.</p>
-    <p class="muted">{BODY}</p>
-    <p class="muted">Every image has a code in its corner: C2-P-RH is Cults round 2 (round 1 had the Militant), Pro, Recruit with the hood; N is Nano Banana 2, B our block-out.</p>
-    <p class="ask"><b>To answer:</b> the head wrap (RE) or the hood and shawl (RH), and which painting? Anything to change before the Recruit is settled, such as its age? My pick: <b>C2-P-RH</b>: the most player colour at game size, the furthest from real-world dress, and crystals in the sack that could become its carrying look.</p>
+    <p>Your pick for the Recruit, the base every Cults infantry unit is trained from: <b>C2-N-RE2</b>, Nano Banana 2's head wrap and scarf with your changes. Recruits carry no tool: they gather crystals with their hands and fight with them too, so the shovel and the sack are gone and the hands are wrapped in cloth. The patch on the trousers and a sash at the waist are in player colour. The hood and shawl are saved for the Disciple.</p>
+    <p class="muted">Every image has a code in its corner: C2-P-RH is Cults round 2 (round 1 had the Militant), Pro, Recruit with the hood; N is Nano Banana 2, B our block-out; a number after it is an edit of that painting (C2-P-RH1).</p>
+    <p class="ask"><b>Next:</b> what to change from this Recruit for the Militant, the Gunner and the Disciple (maybe with the hood and shawl); then the four augmented looks.</p>
   </div>
-  {''.join(units)}
+  <section aria-labelledby="pick">
+    <h2 id="pick">The Recruit</h2>
+    <div class="picked">{pick_card}<ul>{pick_notes}</ul></div>
+  </section>
   <section aria-labelledby="lineup" class="unit">
     <h2 id="lineup">At game size</h2>
-    <p class="muted">One tile per image at 64 px per tile, enlarged to inspect; under each strip, the same at true size, as a 1920 px wide screen shows them (28 tiles across). On the right, the four beside the Peacekeeper, Agent and Guard you picked.</p>
+    <p class="muted">At 64 px per tile, enlarged to inspect, and under it at true size, as a 1920 px wide screen shows it (28 tiles across), beside the Peacekeeper, Agent and Guard you picked.</p>
     <div class="lineups">{''.join(rows)}</div>
   </section>
+  <section aria-labelledby="changes" class="unit">
+    <h2 id="changes">Your changes to round 2</h2>
+    <p class="muted">Pro edits of round 2's four paintings: no shovel and no sack, the hands wrapped, the patch in player colour.</p>
+    <div class="quad">{edit_cards}</div>
+    <ul>{edit_notes}</ul>
+  </section>
+  <section aria-labelledby="round2" class="unit">
+    <h2 id="round2">Round 2</h2>
+    <p>Your direction: baggy clothes, the trousers above all, a desert feel, rugged and sometimes ripped. The design adds a frail cult member and a worker who gathers crystals, builds and repairs. Two variants of what it wears on its head and shoulders, which is also where the player colour sits, each painted by both image models.</p>
+    <p class="muted">{BODY}</p>
+  </section>
+  {''.join(units)}
   <section aria-labelledby="notes">
-    <h2 id="notes">What I saw</h2>
+    <h2 id="notes">What I saw in round 2</h2>
     <ul>{notes}</ul>
   </section>
   <footer>
-    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (<code>figures_cul2.py</code>, <code>prompts_cul2/</code>).</p>
+    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (<code>figures_cul2.py</code>, <code>prompts_cul2/</code>, <code>prompts_cul2e/</code>).</p>
   </footer>
 </main>
 '''

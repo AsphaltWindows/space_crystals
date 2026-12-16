@@ -38,7 +38,14 @@ Infantry look picked by the user 2026-12-16 (study 0005 Syndicate rounds 2-5 and
 - **At 64 px**: a dark figure on long legs, read by the blue shoulders and sleeves, the amber pack and the weapon; the red laser reads best. Eye lights don't show at that size.
 
 ### Cults
-*Not chosen yet.* Direction (user, 2026-12-16): baggy desert clothes, the trousers above all; rugged, sometimes ripped. The Recruit, the base every other Cults infantry unit is trained from, is settled first; the others follow as changes from it. Round 2 (the Recruit, two variants) is in review: https://claude.ai/artifact/D74YSsBcrp9bfHT7zy6E3N.
+Recruit look picked by the user 2026-12-16 (study 0005 Cults round 2 and edits). Reference: `previews/recruit/concept.jpg` (C2-N-RE2). The Recruit is the base every Cults infantry unit is trained from; the others follow as changes from it.
+- **People**: ordinary humans of mixed origins, thin; the Recruit frail and worn. The cult's look is invented: no real-world religious symbols, uniforms or national costume.
+- **Clothes** (the user's direction): baggy desert clothes, the trousers above all: wide dark-brown trousers bunched above cloth wraps at the ankles; a ragged, hip-length tunic of sun-bleached linen over a loose shirt with rolled sleeves; sandals. Rugged, patched, sometimes ripped and frayed.
+- **Player colour**: cloth: the head wrap and scarf, a sash at the waist, a patch on the trousers.
+- **Hands**: Recruits carry no tool. They gather crystals with their hands, wrapped in cloth strips, and fight with them. A carried load shows as crystals held in the hands.
+- **Token**: a small crystal shard on a cord, in the client's placeholder cyan (the crystals' look isn't chosen).
+- **Kept for the Disciple**: the hood and shawl (C2-P-RH1, C2-N-RH1), which the user likes for it ("maybe").
+- **At 64 px**: a light, ragged figure, where the GDO and Syndicate are dark, read by the blue running from the head down the front. The linen tunic is close to the dirt's colour: check it on real terrain.
 
 ### Colonists
 *Not chosen yet.*
@@ -49,5 +56,6 @@ Infantry look picked by the user 2026-12-16 (study 0005 Syndicate rounds 2-5 and
 - **0003 Detail for 64 px** (2026-12-15): `art/studies/0003_detail/`. A detail layer (windows, lights, flares, steps, seams, bed rails, antenna) on the GDO Raptor's three looks, at 32 to 96 px per tile. Status: rendered, not shown yet.
 - **0004 Tone concepts** (2026-12-15): `art/studies/0004_tone/`. The Raptor block-out painted over in three tones (A bright and playful, B darker with a touch of caricature, C grounded) with two Gemini image models, each also shrunk to game size. Round 2: the corporate white Raptor painted clean (1), in the field (2) and dark (3). Round 3: an advanced military version in gunmetal grey (1), desert tan (2) and slate green-grey (3). Round 4: the round 3 pick (gunmetal grey, Nano Banana 2) with four wheel sizes, from current to extreme. Status: shown to the user (https://claude.ai/artifact/GK37acJhtQZKMnreyq3sSQ).
 - **0005 Infantry concepts** (2026-12-16): `art/studies/0005_infantry/`. Clay block-outs of each faction's basic infantry plus the GDO Rocketman (one tile at 1024 px, facing 315°), painted over by both Gemini models, with a game-size line-up. Round 1 shown to the user: https://claude.ai/artifact/Gs6Kou5mPXMiND9ddMGKMN
+  - Cults round 2 and edits (2026-12-16): the Recruit, two variants of head and shoulder cloth by both models, then the user's changes; picked C2-N-RE2. Page: https://claude.ai/artifact/D74YSsBcrp9bfHT7zy6E3N.
   - Syndicate rounds 2-5 and edits (2026-12-16): from hand-built and primitive, to a black jumpsuit and a machined exoskeleton, to the picks above. Page: https://claude.ai/artifact/PDSzXNmkcWt2hF8XNZaekk. Every image carries a code (S5-N-AG2: Syndicate round 5, Nano Banana 2, Agent, second edit).
   - Round 2, GDO only (2026-12-16): the user found round 1 too thick and asked for thinner, a little more realistic figures, one faction at a time. `figures_r2.py`: a slim, athletic adult about 7 heads tall with real limb thickness and gear at its real size; the Rocketman slimmer still (no armour). Height ladder for the Peacekeeper at 28, 35 and 42 su; the four GDO infantry at 35 su. Prompts in `prompts_r2/`.

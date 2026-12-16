@@ -1,0 +1,5 @@
+The image is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right. The unit is a frail worker of a desert cult, in baggy, ragged clothes, with blue player-colour cloth: a head wrap, a scarf and a patch on the trousers.
+
+Edit only the belt, as described below. Keep everything else exactly as it is: the camera and framing, the figure's size and position, its face, head wrap and scarf, its arms and wrapped hands, its clothes and their colours, the blue patch, its legs and feet, the crystal shard on its cord, the light, the ground and the shadow. Add no other objects, no text, no frame and no interface.
+
+The change: replace the rope belt round the waist with a sash of the same bright blue cloth as the head wrap and scarf: a band of cloth wound round the waist over the tunic and knotted at the front, its two short ends hanging down. Dusty and worn like the rest of its clothes, but clearly blue.

@@ -1,0 +1,10 @@
+The image is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right. The unit is a frail worker of a desert cult, in baggy, ragged clothes, with blue player-colour cloth on its head.
+
+Edit only what is listed below. Keep everything else exactly as it is: the camera and framing, the figure's size and position, its face, its clothes and their colours, its legs and feet, the crystal shard on its cord, the light, the ground and the rest of the shadow. Add no other objects, no text, no frame and no interface.
+
+The changes:
+- The cult's workers carry no tools: they gather crystals with their bare hands, and fight with them too. Remove the shovel completely, and its shadow from the ground.
+- The right arm, which held the shovel, now hangs loosely at the figure's side like the left arm, its hand empty and relaxed.
+- Remove the cloth sack at the left hip and the strap across the chest.
+- Wrap both hands in strips of dusty cloth, leaving the fingers free.
+- Recolour the patch sewn on the trousers to the same bright blue as the cloth on the head: player-colour cloth, dusty and worn but clearly blue, with rough stitches. Leave the rip at the knee as it is.
