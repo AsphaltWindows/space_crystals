@@ -3142,3 +3142,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T21:00:00Z — Infantry speeds
 - Looked up SC:BW Marine and RA3 War Bear/Imperial Warrior speed per own width (RA3 sizes from mod XMLs on GitHub). User: tiers 192/176/144/128 su/s; Guard 144. Change 0755. Q0291 noted (non-blocking).
+
+## 2026-12-16T21:30:00Z — Q0291 Tunnel rally point
+- User: A. Tunnel rally point = where ejected units go; production expansions' rally points still govern built units. Panel C (placeholder). Change 0756.

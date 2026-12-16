@@ -116,7 +116,7 @@ The pointer previews the action that right-click would perform, resolved per uni
 - While targeting **Set Drop-off** (AwaitingTarget[SetDropOffLocation]), cursor over a valid drop-off point: **ReturnResources** (user, 2026-11-25; Q0052)
 - Cursor over own building under construction (selection can assist construction): **Assist**
 - Cursor over damaged own building or vehicle that the selection can repair: **Repair**, unless the selection can enter it: then **Enter** (user, 2026-11-26)
-- Selection is a production building: **Move** (rally point)
+- Selection is a production building or a Syndicate Tunnel (its rally point for ejected units: factions/syndicate/tunnel_menus.md > Rally point): **Move** (rally point)
 - No valid action for current cursor target: **Inactive**
 
 #### AwaitingTarget[CommandType]:
@@ -174,7 +174,7 @@ A marker surrounding the target object's perimeter.
 | Rally point (own or neutral object) | Object | Green |
 | Rally point (enemy object) | Object | Red |
 
-**Rally points** (user, 2026-11-24): shown while the producing building is selected, with a **line** from the building to the rally point so distant or off-screen rally points are easy to follow. A cleared rally point (None) shows nothing.
+**Rally points** (user, 2026-11-24): shown while the producing building (or a Syndicate Tunnel) is selected, with a **line** from the building to the rally point so distant or off-screen rally points are easy to follow. A cleared rally point (None) shows nothing.
 
 **Gathering markers** (user, 2026-11-25; Q0052): Gather, Drop Off and Set Drop-off each have their **own distinct marker** on the target object, not the Move marker. Gather targets are crystal patches and refineries (Alloy Furnace, Essence Refinery, Flux Reactor) as sources; Drop Off and Set Drop-off targets are Egress Nodes and refineries as drop-offs. Like all indicators, they are shown only to the owner while the unit is selected.
 

@@ -27,7 +27,6 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- **Q0291 (non-blocking)**: how a Tunnel's ejected units get a rally point (A Tunnel rally like a production building / B per-Eject destination / C none). Raise after speeds/phases.
 - **A0001 (Art Director)**: (1) vehicle sizes **deferred** (0695); (2) drawn size **answered** (0720, AD's option a); (3) native pixel scale: **the user is settling it directly with the Art Director** (2026-12-16) — don't raise it; when decided, update core/art_direction.md > Native Pixel Scale (I'm its sole writer) and close A0001.
 
 
