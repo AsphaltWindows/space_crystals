@@ -3118,3 +3118,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T19:20:00Z — Rifle cycle
 - User: Rifle (Legionnaire/Slinger) 1.25 s. Change 0747.
+
+## 2026-12-16T19:35:00Z — Gunner cycle
+- User: Gunner 1.625 s (considered Rifle 9, kept 10). Change 0748.
