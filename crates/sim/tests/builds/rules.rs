@@ -146,7 +146,7 @@ fn hidden_base(faction: Faction) -> ScenarioBuilder {
 
 /// `factions/syndicate/structures/README.md > Tunnel Expansions`
 #[test]
-fn hidden_expansions_0240() {
+fn a_hidden_expansion_blocks_its_tiles() {
     let hideout = tiles(at(10, 6), 2, 2);
     let blocked = |check: &PlacementCheck| {
         (hideout.iter()).all(|&tile| check.problems_at(tile).any(|problem| problem == TileProblem::Structure))

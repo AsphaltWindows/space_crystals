@@ -194,7 +194,7 @@ fn counted_repaths_are_capped_and_wait() {
 /// A unit is stuck after 24 ticks without getting closer; it takes another route after waits of 8, 16 and 32 ticks;
 /// then it gives up, 104 ticks (6.5 s) after its last progress.
 #[test]
-fn a_unit_that_never_gets_on_follows_the_schedule_of_0024() {
+fn a_unit_that_never_gets_on_gives_up_on_the_stuck_schedule() {
     let mut mover = Mover::default();
     mover.go_to(MoveGoal::Point(Vec2::ONE), None, 100);
     assert!(!mover.is_stuck(123) && mover.is_stuck(124));

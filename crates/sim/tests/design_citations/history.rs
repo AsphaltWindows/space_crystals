@@ -15,7 +15,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use super::rule::{prose, string_ranges};
+use super::rule::{code, prose, string_ranges};
 use super::{root, scanned_files};
 
 /// The text of a line in a block: a Rust line without its comment marker, a markdown line whole.
@@ -317,6 +317,32 @@ pub(super) fn blocks(text: &str, rust: bool) -> Vec<Block> {
     found
 }
 
+/// Each identifier of `code` (a Rust text without its comments and literals) with a part of four digits whose first is
+/// 0, as its offset and name: such a part is a change entry's number.
+fn identifiers_with_entry_numbers(code: &str) -> Vec<(usize, String)> {
+    let mut found = Vec::new();
+    let bytes = code.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        if !is_word(bytes[i]) {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        while i < bytes.len() && is_word(bytes[i]) {
+            i += 1;
+        }
+        let word = &code[start..i];
+        let numbered = word
+            .split('_')
+            .any(|part| part.len() == 4 && part.starts_with('0') && all_digits(part));
+        if numbered && !word.as_bytes()[0].is_ascii_digit() {
+            found.push((start, word.to_string()));
+        }
+    }
+    found
+}
+
 /// The offsets of each change entry's path in `text` (`changes/` and four digits), in a code span or not.
 fn change_entry_paths(text: &str) -> Vec<usize> {
     text.match_indices("changes/")
@@ -345,6 +371,12 @@ fn marks_in(text: &str, rust: bool, literals: bool) -> Vec<(usize, String)> {
             found.push((block.line_of(at), what));
         }
     }
+    if rust {
+        for (at, name) in identifiers_with_entry_numbers(&code(text)) {
+            let line = 1 + text.as_bytes()[..at].iter().filter(|&&c| c == b'\n').count();
+            found.push((line, format!("an identifier carries a change entry's number `{name}`")));
+        }
+    }
     if rust && literals {
         for range in string_ranges(text) {
             let line = 1 + text.as_bytes()[..range.start].iter().filter(|&&c| c == b'\n').count();
@@ -365,25 +397,55 @@ fn marks_in(text: &str, rust: bool, literals: bool) -> Vec<(usize, String)> {
     found
 }
 
-/// The files the rules read, from the repository's root, with their text and whether each is Rust: the scanned files
-/// but `docs/playtest/` (generated).
+/// The files the copies rules read, from the repository's root, with their text and whether each is Rust: the scanned
+/// files but `docs/playtest/` (the guides say what to check, in the design's words).
 pub(super) fn ruled_files(root: &Path) -> Vec<(PathBuf, String, bool)> {
+    history_files(root)
+        .into_iter()
+        .filter(|(file, _, rust)| *rust || !file.starts_with("docs/playtest"))
+        .collect()
+}
+
+/// The files the history rule reads: the scanned files, `docs/playtest/` included but for its generated parts.
+fn history_files(root: &Path) -> Vec<(PathBuf, String, bool)> {
     let mut files = Vec::new();
     for file in scanned_files(root) {
         let rust = file.extension().is_some_and(|extension| extension == "rs");
+        let mut text = fs::read_to_string(root.join(&file)).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
         if !rust && file.starts_with("docs/playtest") {
-            continue;
+            text = without_generated(&text);
         }
-        let text = fs::read_to_string(root.join(&file)).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
         files.push((file, text, rust));
     }
     files
 }
 
+/// `text` with each generated part blanked (spaces, so that lines stay): from a `<!-- generated: NAME, begin` marker
+/// to the next `<!-- generated: NAME, end -->` one, both included.
+fn without_generated(text: &str) -> String {
+    let mut bytes = text.as_bytes().to_vec();
+    let mut from = 0;
+    while let Some(begin) = text[from..].find("<!-- generated: ").map(|n| from + n) {
+        let name_end = text[begin..].find(", begin").map_or(begin, |n| begin + n);
+        let name = &text[begin + "<!-- generated: ".len()..name_end];
+        let end_marker = format!("<!-- generated: {name}, end -->");
+        let Some(end) = text[begin..].find(&end_marker).map(|n| begin + n + end_marker.len()) else {
+            break;
+        };
+        for c in &mut bytes[begin..end] {
+            if *c != b'\n' {
+                *c = b' ';
+            }
+        }
+        from = end;
+    }
+    String::from_utf8(bytes).expect("blanking whole ranges keeps UTF-8")
+}
+
 /// Each mark in the scanned files, as `file:line: what`.
 fn found_marks(root: &Path) -> Vec<String> {
     let mut found = Vec::new();
-    for (file, text, rust) in ruled_files(root) {
+    for (file, text, rust) in history_files(root) {
         let literals = !EXEMPT_LITERALS.iter().any(|exempt| file.ends_with(exempt));
         for (line, what) in marks_in(&text, rust, literals) {
             found.push(format!("{}:{line}: {what}", file.display()));
@@ -494,6 +556,32 @@ fn the_phrase_design_change_is_named_in_a_comment() {
 
 /// A string literal is read as a comment is, at the line it starts on: an entry number, a question number, a phase
 /// name and the phrase are named; a Placeholder mark and a literal's long quote are not.
+#[test]
+fn an_identifier_with_a_four_digit_part_is_named_but_not_in_a_comment_or_literal() {
+    let text = "const BEFORE_0205: u8 = 1; // _0240\n\
+                fn hidden_0240() { let x = 0.0500_f32; f(\"a_0300\"); }\nfn ok_1234() {}\n";
+    let found: Vec<_> = marks_in(text, true, false)
+        .into_iter()
+        .map(|(line, what)| format!("{line}: {what}"))
+        .collect();
+    assert_eq!(
+        found,
+        [
+            "1: an identifier carries a change entry's number `BEFORE_0205`",
+            "2: an identifier carries a change entry's number `hidden_0240`",
+        ]
+    );
+}
+
+/// A markdown file of the playtest docs is read but for its generated parts, whose lines stay where they are.
+#[test]
+fn a_generated_part_of_a_playtest_doc_is_not_read() {
+    let doc = "Q0049 here\n<!-- generated: list, begin; x -->\nQ0050 and 0301\n<!-- generated: list, end -->\nafter\n";
+    let read = without_generated(doc);
+    assert_eq!(read.lines().count(), doc.lines().count());
+    assert!(read.contains("Q0049") && read.contains("after") && !read.contains("Q0050"));
+}
+
 #[test]
 fn a_planted_mark_in_a_string_literal_is_named_with_its_line() {
     let text = r##"fn a() {

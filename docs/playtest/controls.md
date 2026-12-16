@@ -15,12 +15,12 @@ How to read the panels:
   being listed again.
 - **Button** is the button's label, **Command** its name as its hint shows it (the hint, at the foot of the
   InfoPanel, names the button under the pointer, with its key and its price).
-- **Notes**: "click a target" (the command waits for a click, see *Aiming and placing* below), "place it" (a
+- **Notes**: `click a target` (the command waits for a click, see *Aiming and placing* below), `place it` (a
   building's ghost follows the cursor), "Shift queues" (with Shift held, the order goes after the unit's others),
-  "opens a menu".
-- **Greyed** buttons: pressing one shows why, over the map, in the words the notes quote. "Not available yet" is a
-  type or a command not in the game yet; "Not available for this unit" a command of the panel that this type can't
-  use. "Requires a Temple" is a prerequisite: the button is greyed, and says so, until the player owns one.
+  `opens a menu`.
+- **Greyed** buttons: pressing one shows why, over the map, in the words the notes quote. `Not available yet` is a
+  type or a command not in the game yet; `Not available for this unit` a command of the panel that this type can't
+  use. `Requires a Temple` is a prerequisite: the button is greyed, and says so, until the player owns one.
 - Each panel is that of one object of the type with everything it counts at hand (Recruits in a pool, a load,
   returning Drones). In a game a button can also be greyed for the moment: too few Space Crystals or Supplies, no
   Recruit of that kind inside, nothing to cancel, the building still being built. Pressing it says why. A unit's

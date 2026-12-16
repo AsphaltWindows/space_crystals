@@ -224,13 +224,13 @@ The replay records the computers' commands with yours.
 
 ## Tuning
 
-Slice M5-X2. [docs/tuning.md](../tuning.md) has the details.
+Every number and rule the game reads is in the ruleset. [docs/tuning.md](../tuning.md) has the details.
 
 - `cargo run -- --export-data tuning` writes the game's data as JSON files into `tuning/`, then exits. The data are
   every def, the systems' tunables and the client's feel.
 - Add `--tuning tuning` to a game's flags to play with them. Edit a file and save it: within half a second the game
   plays by it, from the next tick on.
-- The top bar says "Tuned: N files" while files change something. If a file is refused, the data stay as they were
+- The top bar says `Tuned: N files` while files change something. If a file is refused, the data stay as they were
   and the line above the HUD says why.
 - **F8** restarts the game with the directory read again.
 - Only numbers change while a game runs. A structural change, such as a footprint, a flag or a list's length, needs a
@@ -243,7 +243,7 @@ One finding per item, with:
 
 - **what you did, what you expected, and what happened**;
 - **the replay file and the tick** where it shows;
-- **the tuning directory**, if you used one (from slice M5-X2 on).
+- **the tuning directory**, if you used one.
 
 Design matters (a rule or a number that plays badly, or that the design doesn't settle) go to the **Designer**
 session (`scripts/designer.sh`); bugs (the game doesn't do what the design or the notes say) go to the **Director**

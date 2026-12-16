@@ -137,10 +137,10 @@ fn a_drone_stopped_in_full_flight_brakes_to_a_stop() {
         (25.0..=STOPS_WITHIN).contains(&stopped_in) && ticks <= STOPS_IN,
         "{stopped_in} su in {ticks} ticks"
     );
-    let (drifted, took) = STOPPED_BEFORE_0205;
+    let (drifted, took) = WEAKER_DRONE_STOPS;
     assert!(
         stopped_in < drifted * 0.65 && ticks < took,
-        "less drift with the new drag: {stopped_in} su in {ticks} ticks"
+        "less drift than with the weaker drag: {stopped_in} su in {ticks} ticks"
     );
     assert_eq!(t.mover(1).locomotion, Locomotion::Stationary);
     assert_eq!((t.mover(1).velocity, t.mover(1).momentum), (Vec2::ZERO, Vec2::ZERO));

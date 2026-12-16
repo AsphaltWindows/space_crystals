@@ -20,7 +20,7 @@ Four buttons: **Custom Game**, **Map Editor**, **Load Replay**, **Exit**. Try:
 
 A 1v1 against the computer: Player 1 is you, Player 2 "the computer" with a profile.
 
-- **Dropdowns**: each player has a faction dropdown (GDO, Colonists, Syndicate, Cults, Random); Player 2 also a
+- **Dropdowns**: each player has a faction dropdown (one entry per faction, and Random); Player 2 also a
   profile dropdown. Open one, pick a row; a click elsewhere closes it without a change. Both names read **Player 1**
   and **Player 2 (computer "profile")**, the profile in quotes, and follow the profile you pick.
 - **The map list** shows every map with two or more start positions. A map that can't be played is listed greyed out
@@ -58,7 +58,7 @@ names and factions, and the result. Try:
 A replay starts in **full vision**, playing at 1x. Try:
 
 - **Vision**: switch between **Player 1**, **Player 2** and full vision. A player's view shows exactly what that
-  player saw (fog included); the top bar says which, and says **"Fog off (F3)"** when the fog is off.
+  player saw (fog included); the top bar says which, and says **`Fog off (F3)`** when the fog is off.
 - **Speed**: pause, 1/2x, 1x, 2x, 4x; the current one is marked. A speed button resumes a paused replay.
 - **The progress bar** (above the HUD bar) shows how far in the game the replay is, with the time. **Click it** to jump
   forward and then back: the game's state at the new moment must be what you saw at that moment the first time (units

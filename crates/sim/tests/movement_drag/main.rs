@@ -41,9 +41,9 @@ const STOPS_IN: u32 = 9;
 /// step, of at most 8, and the 27 su it stops in.
 const ARRIVES_WITHIN: f32 = 35.0;
 const ARRIVES_IN: u32 = 11;
-/// A Drone stopped at top speed comes to rest 41.5 su on, after 15 ticks of braking, with a weaker thrust and drag
-/// (`movement/drag/tests.rs` works it out; the bounds were 42 su and 16 ticks).
-const STOPPED_BEFORE_0205: (f32, u32) = (41.5, 15);
+/// A Drone stopped at top speed comes to rest 41.5 su on, after 15 ticks of braking, with two thirds of the thrust and
+/// drag (`movement/drag/tests.rs` works it out; the bounds were 42 su and 16 ticks).
+const WEAKER_DRONE_STOPS: (f32, u32) = (41.5, 15);
 
 fn flat(w: usize, h: usize) -> ScenarioBuilder {
     ScenarioBuilder::new(&vec![".".repeat(w); h].join("\n"))

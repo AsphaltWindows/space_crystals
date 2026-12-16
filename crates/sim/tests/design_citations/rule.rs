@@ -24,6 +24,20 @@ fn comments(text: &[u8]) -> Vec<Range<usize>> {
     lex(text).0
 }
 
+/// A Rust text's code, at the same offsets: its comments and what its string literals hold blanked with spaces.
+pub(super) fn code(text: &str) -> String {
+    let (comments, strings) = lex(text.as_bytes());
+    let mut bytes = text.as_bytes().to_vec();
+    for range in comments.into_iter().chain(strings) {
+        for c in &mut bytes[range] {
+            if *c != b'\n' {
+                *c = b' ';
+            }
+        }
+    }
+    String::from_utf8(bytes).expect("blanking whole ranges keeps UTF-8")
+}
+
 /// What the string literals and raw string literals of a Rust text hold, without their quotes, in order.
 pub(super) fn string_literals(text: &str) -> Vec<&str> {
     lex(text.as_bytes()).1.into_iter().map(|range| &text[range]).collect()

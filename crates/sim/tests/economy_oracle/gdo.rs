@@ -68,7 +68,7 @@ fn the_plates_first_line_earns_the_targets_income() {
     assert_eq!(
         g.negative(),
         Vec::<Tick>::new(),
-        "\"Power is not a constraint in the opening\""
+        "power is never short during the opening (`factions/gdo/economy.md > How the opening plays out`)"
     );
 }
 

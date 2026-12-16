@@ -5,8 +5,8 @@ use super::*;
 use crate::defs::ObjectKind;
 use crate::units::per_sec;
 
-/// `factions/colonists/units/drone.md > UnitBaseAttributes[HoverVehicle]`, thrust and drag ×1.5 of [`BEFORE_0205`], the
-/// same top speed.
+/// `factions/colonists/units/drone.md > UnitBaseAttributes[HoverVehicle]`, thrust and drag ×1.5 of [`WEAKER_DRONE`],
+/// the same top speed.
 const DRONE: MovementAttrs = MovementAttrs::Drag {
     forward_acceleration: 0.9,
     omni_directional_acceleration: 0.3,
@@ -14,8 +14,9 @@ const DRONE: MovementAttrs = MovementAttrs::Drag {
     turn_rate: core::f32::consts::FRAC_PI_4,
 };
 
-/// The Drone's earlier numbers, as a baseline to measure the current ones against.
-const BEFORE_0205: MovementAttrs = MovementAttrs::Drag {
+/// The Drone with two thirds of its thrust and drag and the same top speed: the reference [`DRONE`] is measured
+/// against.
+const WEAKER_DRONE: MovementAttrs = MovementAttrs::Drag {
     forward_acceleration: 0.6,
     omni_directional_acceleration: 0.2,
     drag_ratio: per_sec(1.6),
@@ -90,9 +91,9 @@ fn top_speed_is_where_thrust_and_drag_balance() {
     );
     let slowed = Drag::of(&DRONE, 0.5, false).unwrap();
     assert!((slowed.top - 4.0).abs() < 1e-4 && (slowed.omni - 0.15).abs() < 1e-6);
-    // The top speed is kept: on either ground it is the one the numbers before it gave.
+    // The top speed is kept: on either ground it is the one [`WEAKER_DRONE`] gives.
     for rugged in [false, true] {
-        let before = Drag::of(&BEFORE_0205, 1.0, rugged).unwrap();
+        let before = Drag::of(&WEAKER_DRONE, 1.0, rugged).unwrap();
         assert!((drone(rugged).top - before.top).abs() < 1e-4);
     }
     let walker = MovementAttrs::TurnRate {
@@ -152,7 +153,7 @@ fn from_rest_the_speed_follows_the_scheme_to_its_equilibrium() {
     assert!((0.65..=0.70).contains(&share(&speeds, 7)), "{}", share(&speeds, 7));
     assert!(share(&speeds, 20) >= 0.96, "{}", share(&speeds, 20));
     // Before it: 65 % only after 10 ticks and 96 % after 30.
-    let before = from_rest(&Drag::of(&BEFORE_0205, 1.0, false).unwrap(), 60);
+    let before = from_rest(&Drag::of(&WEAKER_DRONE, 1.0, false).unwrap(), 60);
     assert!(share(&before, 7) < 0.53 && share(&before, 20) < 0.88, "{before:?}");
     assert!((0.65..=0.66).contains(&share(&before, 10)), "{before:?}");
     // On Rugged terrain: 4.
@@ -169,7 +170,7 @@ fn from_rest_the_speed_follows_the_scheme_to_its_equilibrium() {
 /// On its way to a goal it plans with [`PLANNED_BRAKE`] of that thrust, 27 su and 10 ticks, and begins to brake
 /// a step before: 35 su from its goal.
 ///
-/// Measured, 25.5 su in 9 ticks stopped, where the numbers before it gave 41.5 su in 15 ticks (the
+/// Measured, 25.5 su in 9 ticks stopped, where [`WEAKER_DRONE`] gives 41.5 su in 15 ticks (the
 /// bound was 42 su and 16 ticks, 51 su before the goal, and 13 su and 8 ticks on Rugged terrain).
 #[test]
 fn the_stopping_distance_from_top_speed_is_within_the_documented_bound() {
@@ -179,13 +180,13 @@ fn the_stopping_distance_from_top_speed_is_within_the_documented_bound() {
         (25.0..=26.0).contains(&dist) && ticks <= 9,
         "{dist} su in {ticks} ticks"
     );
-    let before = Drag::of(&BEFORE_0205, 1.0, false).unwrap();
+    let before = Drag::of(&WEAKER_DRONE, 1.0, false).unwrap();
     let (drifted, took) = braking(&before, before.omni, 8.0);
     assert!(
         (41.0..=42.0).contains(&drifted) && took == 15,
         "{drifted} su in {took} ticks, more than the Drone's drag allows"
     );
-    assert!(dist < drifted * 0.65 && ticks < took, "less drift than before");
+    assert!(dist < drifted * 0.65 && ticks < took, "less drift than the weaker drag");
     let (dist, ticks) = braking(&model, model.omni * PLANNED_BRAKE, 8.0);
     assert!(
         (26.0..=27.0).contains(&dist) && ticks <= 10,
@@ -194,7 +195,7 @@ fn the_stopping_distance_from_top_speed_is_within_the_documented_bound() {
     // The plan itself: the first distance at which the approach speed is below top speed.
     let at = brakes_at(&model);
     assert!((33.0..=35.0).contains(&at), "a step of 8 and 27 su: {at}");
-    assert!(at < brakes_at(&before), "it brakes earlier with its new drag");
+    assert!(at < brakes_at(&before), "it brakes earlier than with the weaker drag");
     let rugged = drone(true);
     let (dist, ticks) = braking(&rugged, rugged.omni, 4.0);
     assert!(dist <= 5.0 && ticks <= 4, "{dist} su in {ticks} ticks");
