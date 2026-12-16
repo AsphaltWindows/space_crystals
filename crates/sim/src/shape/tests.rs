@@ -355,3 +355,237 @@ fn a_turned_shapes_extent_is_measured_along_its_facing_and_across_it() {
     }
     assert_eq!(a.extent_toward(at), 20.0, "at its centre");
 }
+
+/// The radii of the round infantry Silhouettes, a LightInfantry's and a HeavyInfantry's (`systems/units.md > Infantry
+/// by faction`).
+const LIGHT: f32 = 13.5;
+const HEAVY: f32 = 20.5;
+
+/// Within 1e-4: the circles' hand-worked numbers.
+fn close(a: f32, b: f32) -> bool {
+    (a - b).abs() < 1e-4
+}
+
+fn close_v(a: Vec2, b: Vec2) -> bool {
+    close(a.x, b.x) && close(a.y, b.y)
+}
+
+/// Whether the unit vector `n` lies along `line`, either way.
+fn along_line(n: Vec2, line: Vec2) -> bool {
+    close(n.dot(line.normalize()).abs(), 1.0)
+}
+
+/// `Shape::sweep`: two circles head-on meet where their centres are the sum of their radii apart, on the line between
+/// them, signed as the map's axes are, whichever of the two moves and whichever side it comes from.
+#[test]
+fn two_circles_head_on_meet_at_the_sum_of_their_radii() {
+    let light = Shape::circle(Vec2::new(500.0, 500.0), LIGHT);
+    let heavy = Shape::circle(Vec2::new(544.0, 500.0), HEAVY);
+    // 44 su apart, 34 at contact: 10 su of a 20 su move.
+    assert_eq!(light.sweep(Vec2::new(20.0, 0.0), &heavy), Some((0.5, Vec2::X)));
+    assert_eq!(heavy.sweep(Vec2::new(-20.0, 0.0), &light), Some((0.5, Vec2::X)));
+    let beyond = light.at(Vec2::new(588.0, 500.0));
+    assert_eq!(beyond.sweep(Vec2::new(-20.0, 0.0), &heavy), Some((0.5, Vec2::X)));
+}
+
+/// `Shape::sweep`: a circle passing another with its edge only touching it passes; a su nearer, it meets it.
+#[test]
+fn a_circle_grazing_another_passes_it() {
+    let light = Shape::circle(Vec2::new(500.0, 500.0), LIGHT);
+    let d = Vec2::new(100.0, 0.0);
+    // 34 su apart across the move, the sum of the radii.
+    assert_eq!(light.sweep(d, &Shape::circle(Vec2::new(550.0, 534.0), HEAVY)), None);
+    // 33 apart: the centres come 34 apart √(34² − 33²) = √67 su short of level, 41.81 su along the move.
+    let (t, n) = light.sweep(d, &Shape::circle(Vec2::new(550.0, 533.0), HEAVY)).unwrap();
+    assert!(close(t, 0.41815), "{t}");
+    assert!(close_v(n, Vec2::new(67.0_f32.sqrt(), 33.0) / 34.0), "{n}");
+}
+
+/// `Shape::sweep`: a circle meets a rectangle's corner where the corner comes its radius from its centre, on the line
+/// between them, and the rectangle moving back meets it the same.
+#[test]
+fn a_circle_meets_a_corner_on_the_line_to_its_centre() {
+    // A 36 su square whose corner nearest the circle is (568, 568).
+    let square = Shape::rect(Vec2::new(586.0, 586.0), Vec2::splat(18.0));
+    let heavy = Shape::circle(Vec2::new(568.0, 568.0) - Vec2::new(13.5, 60.0), HEAVY);
+    // Halfway, the corner is (4.5, 20) from its centre: 20.5 su.
+    let d = Vec2::new(18.0, 80.0);
+    let normal = Vec2::new(9.0, 40.0) / 41.0;
+    let (t, n) = heavy.sweep(d, &square).unwrap();
+    assert!(close(t, 0.5) && close_v(n, normal), "{t} {n}");
+    let (t, n) = square.sweep(-d, &heavy).unwrap();
+    assert!(close(t, 0.5) && close_v(n, normal), "{t} {n}");
+}
+
+/// `Shape::clear_on` and `Shape::tile_contact`: the blocked tiles test a circle as it lies, past its bounding square.
+/// Tile (1, 1) is x 64..128 and y 64..128, and off the map is solid too.
+#[test]
+fn a_circle_is_tested_against_the_tiles_as_it_lies() {
+    use crate::nav::{Nav, NavClass, NavRules};
+    let map = Map::from_ascii("....\n.M..\n....\n....").unwrap();
+    let nav = Nav::build(&map, &[], &[(NavClass::Ground, 1)], NavRules::default());
+    let grid = nav.grid(NavClass::Ground, 1).unwrap();
+    // The tile's corner (64, 64) is √(20² + 8.5²) = 21.7 su from its centre, though its square overlaps the tile; 4 su
+    // on, it is 20.5 su away.
+    let heavy = Shape::circle(Vec2::new(44.0, 55.5), HEAVY);
+    assert!(
+        !nav::box_clear(grid, heavy.bound_half(), heavy.centre()),
+        "its square overlaps the tile"
+    );
+    assert!(heavy.clear_on(grid));
+    assert_eq!(heavy.tile_contact(Vec2::new(0.0, 8.0), grid), Some(0.5));
+    assert!(!heavy.at(Vec2::new(44.0, 60.0)).clear_on(grid));
+    // Its edge meets the tile's face 20.5 su on, and the map's edge 16.5 su back.
+    let light = Shape::circle(Vec2::new(30.0, 96.0), LIGHT);
+    assert!(light.clear_on(grid));
+    assert_eq!(light.tile_contact(Vec2::new(41.0, 0.0), grid), Some(0.5));
+    assert_eq!(light.tile_contact(Vec2::new(-33.0, 0.0), grid), Some(0.5));
+}
+
+/// `docs/movement.md > 3`: touching is free for a circle, against a circle, a rectangle's face or its corner: they
+/// don't overlap and the gap is 0, either way round. Sliding along or leaving isn't contact; moving in meets at 0.
+#[test]
+fn a_circle_touching_another_shape_is_free() {
+    let light = Shape::circle(Vec2::new(500.0, 500.0), LIGHT);
+    let heavy = Shape::circle(Vec2::new(534.0, 500.0), HEAVY);
+    // Its face at x 513.5, its corner (513.5, 482).
+    let square = Shape::rect(Vec2::new(531.5, 500.0), Vec2::splat(18.0));
+    // 5 su from the corner, (−3, −4) off it.
+    let small = Shape::circle(Vec2::new(510.5, 478.0), 5.0);
+    for (a, b, what) in [
+        (light, heavy, "two circles"),
+        (light, square, "a face"),
+        (small, square, "a corner"),
+    ] {
+        for (a, b) in [(a, b), (b, a)] {
+            assert!(!a.overlaps(&b), "{what}");
+            assert_eq!(a.gap(&b), 0.0, "{what}");
+        }
+    }
+    let t = |d: Vec2, other: &Shape| light.sweep(d, other).map(|(t, _)| t);
+    assert_eq!(t(Vec2::new(0.0, 10.0), &heavy), None, "sliding along a circle");
+    assert_eq!(t(Vec2::new(-10.0, 0.0), &heavy), None, "leaving a circle");
+    assert_eq!(t(Vec2::new(10.0, 0.0), &heavy), Some(0.0), "moving into a circle");
+    assert_eq!(t(Vec2::new(0.0, 10.0), &square), None, "sliding along a face");
+    assert_eq!(t(Vec2::new(10.0, 0.0), &square), Some(0.0), "moving into a face");
+}
+
+/// `systems/combat.md > AttackAttributes > Range Measurement` and `systems/controls/command_behaviors.md >
+/// Proximity`, with a circle: the gap to a rectangle and to a circle, either way round, the distance to a point, a
+/// Range either way, what it covers and the nearest points.
+#[test]
+fn a_circle_measures_from_its_edge() {
+    let at = Vec2::new(500.0, 500.0);
+    let light = Shape::circle(at, LIGHT);
+    // x 582..618, y 482..518.
+    let square = Shape::rect(Vec2::new(600.0, 500.0), Vec2::splat(18.0));
+    let heavy = Shape::circle(Vec2::new(500.0, 600.0), HEAVY);
+    assert_eq!(light.bounds(), (Vec2::splat(486.5), Vec2::splat(513.5)));
+    // 582 − 500 − 13.5, and 100 − 13.5 − 20.5.
+    assert_eq!((light.gap(&square), square.gap(&light)), (68.5, 68.5));
+    assert_eq!((light.gap(&heavy), heavy.gap(&light)), (66.0, 66.0));
+    // A point (30, 40) off: 50 su less its radius; inside it, 0.
+    assert_eq!(light.distance_to(at + Vec2::new(30.0, 40.0)), 36.5);
+    assert_eq!(light.distance_to(at + Vec2::new(5.0, 0.0)), 0.0);
+    // From the attacker's centre to the target's edge, whatever the attacker's own size.
+    assert_eq!(light.range_to(&square), 82.0);
+    assert_eq!(square.range_to(&light), 86.5);
+    assert_eq!(light.range_to(&heavy), 79.5);
+    assert_eq!(heavy.range_to(&light), 86.5);
+    // What is nearer its centre than its radius, its edge left out.
+    assert!(light.covers(at) && light.covers(at + Vec2::new(8.0, 6.0)));
+    assert!(!light.covers(at + Vec2::new(LIGHT, 0.0)) && !light.covers(at + Vec2::new(12.0, 9.0)));
+    // Its point nearest a point outside it lies on the line to it, its radius out; inside, the point itself.
+    assert!(close_v(
+        light.nearest_point(at + Vec2::new(30.0, 40.0)) - at,
+        Vec2::new(8.1, 10.8)
+    ));
+    assert_eq!(light.nearest_point(at + Vec2::new(5.0, 0.0)), at + Vec2::new(5.0, 0.0));
+    for (nearest, expected) in [
+        (light.nearest_to(&square), Vec2::new(513.5, 500.0)),
+        (square.nearest_to(&light), Vec2::new(582.0, 500.0)),
+        (light.nearest_to(&heavy), Vec2::new(500.0, 513.5)),
+        (heavy.nearest_to(&light), Vec2::new(500.0, 579.5)),
+    ] {
+        assert!(close_v(nearest - at, expected - at), "{nearest}, not {expected}");
+    }
+}
+
+/// A circle has no corners, and asking for them is a bug.
+#[test]
+#[should_panic(expected = "a circle has no corners")]
+fn a_circle_has_no_corners() {
+    let _ = Shape::circle(Vec2::new(500.0, 500.0), LIGHT).corners();
+}
+
+/// A scene turned about a circle, by the angles of a 3-4-5 triangle, meets and measures the same: a light circle, a
+/// turned rectangle's face and a turned square's corner, each by its gap, and by when and on which line the circle
+/// moving toward it meets it.
+#[test]
+fn a_scene_turned_about_a_circle_changes_nothing() {
+    let at = Vec2::new(100.0, 100.0);
+    let heavy = Shape::circle(at, HEAVY);
+    // The other shape's centre off `at` and its half extents (none: a light circle), the circle's move, and the gap,
+    // the part of the move and the line they meet on, unturned. The corner (13.5, 60) is 61.5 su off.
+    let scene = [
+        (Vec2::new(50.0, 0.0), None, Vec2::new(20.0, 0.0), 16.0, 0.8, Vec2::X),
+        (
+            Vec2::new(0.0, 70.0),
+            Some(Vec2::new(28.0, 20.0)),
+            Vec2::new(0.0, 59.0),
+            29.5,
+            0.5,
+            Vec2::Y,
+        ),
+        (
+            Vec2::new(31.5, 78.0),
+            Some(Vec2::splat(18.0)),
+            Vec2::new(18.0, 80.0),
+            41.0,
+            0.5,
+            Vec2::new(9.0, 40.0),
+        ),
+    ];
+    for turn in [(1.0, 0.0), (0.6, 0.8), (-0.8, 0.6), (-0.6, -0.8), (0.8, -0.6)].map(Vec2::from) {
+        for (off, half, d, gap, t, line) in scene {
+            let centre = at + turn.rotate(off);
+            let other = half.map_or(Shape::circle(centre, LIGHT), |half| Shape::oriented(centre, half, turn));
+            assert!(!heavy.overlaps(&other) && close(heavy.gap(&other), gap), "{turn} {off}");
+            let (met, n) = heavy.sweep(turn.rotate(d), &other).unwrap();
+            assert!(
+                close(met, t) && along_line(n, turn.rotate(line)),
+                "{turn} {off}: {met} {n}"
+            );
+        }
+    }
+}
+
+/// `systems/units.md > UnitCollision > Silhouette Rotation`: a circle is the same shape at every facing. Whichever
+/// way a point or another circle lies from it, it measures, reaches and meets the same.
+#[test]
+fn a_circle_is_the_same_at_every_facing() {
+    let at = Vec2::new(40.0, 40.0);
+    let light = Shape::circle(at, LIGHT);
+    assert_eq!(light.bound_half(), Vec2::splat(LIGHT));
+    assert_eq!(light.extent_toward(at), LIGHT, "at its centre");
+    for degrees in (0..24).map(|i| i as f32 * 15.0) {
+        let way = math::facing_vector(math::degrees_to_radians(degrees));
+        assert_eq!(light.radius(way), LIGHT);
+        let point = at + way * 50.0;
+        assert_eq!(light.extent_toward(point), LIGHT, "{degrees}°");
+        assert!(close(light.distance_to(point), 50.0 - LIGHT), "{degrees}°");
+        assert!(close_v(light.nearest_point(point), at + way * LIGHT), "{degrees}°");
+        // Another light circle just apart, just overlapping, and coming in from 60 su off.
+        let other = |gap: f32| Shape::circle(at + way * (2.0 * LIGHT + gap), LIGHT);
+        assert!(
+            !light.overlaps(&other(0.01)) && close(light.gap(&other(0.01)), 0.01),
+            "{degrees}°"
+        );
+        assert!(
+            light.overlaps(&other(-0.01)) && light.gap(&other(-0.01)) == 0.0,
+            "{degrees}°"
+        );
+        let (t, n) = other(33.0).sweep(way * -40.0, &light).unwrap();
+        assert!(close(t, 33.0 / 40.0) && along_line(n, way), "{degrees}°: {t} {n}");
+    }
+}

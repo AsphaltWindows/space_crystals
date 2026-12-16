@@ -26,6 +26,16 @@
 //! - **The sweep** of a moving shape against a standing one ([`Shape::sweep`]): the separating-axis test along the
 //!   move, for collision (`movement::space`).
 //!
+//! **Round Silhouettes** (`systems/units.md > Infantry by faction`, and the GDO Drone Operator's drone in
+//! `factions/gdo/units/drone_operator.md`). A near-circle is a true circle here, a centre and a radius
+//! ([`Shape::circle`]), in the same continuous geometry as the rectangles, with the same arithmetic. Being round, it is
+//! the same at every facing, so collision, crushing, range measurement and proximity take it as it lies whichever way
+//! its unit faces (`systems/units.md > UnitCollision > Silhouette Rotation`, `systems/combat.md > AttackAttributes >
+//! Range Measurement`). It overlaps another shape when its centre is nearer to that shape than its radius, strictly,
+//! and the gap between them is that distance less its radius; its sweep is its centre's against the standing shape
+//! grown by its radius, a rounded rectangle or a bigger circle; the blocked tiles test it as it lies, after its
+//! bounding square. It has no corners ([`Shape::corners`]).
+//!
 //! Two axis-aligned rectangles take the arithmetic they always did, so nothing square moves by a rounding. Everything
 //! that measures goes through [`Shape`]'s constructors and methods, and [`Shape::silhouette`] takes the facing, so
 //! oriented boxes change this module only, for measurement: range, proximity and the occupied target. It doesn't hold
@@ -42,16 +52,26 @@ use crate::nav::{self, NavGrid};
 use crate::object::{Object, Placement};
 use crate::units::{SU_PER_GU, TilePos};
 
-/// An object's shape on the map, space units: a rectangle, axis-aligned or turned with its unit's facing (see
-/// the module docs).
+/// An object's shape on the map, space units: a rectangle, axis-aligned or turned with its unit's facing, or a
+/// circle (see the module docs).
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Shape {
     centre: Vec2,
-    /// Half its width and height; for an oriented shape half its length, along `axis`, and half its width, across it.
+    /// Half its width and height; for an oriented shape half its length, along its axis, and half its width, across
+    /// it; for a circle its radius, both ways.
     half: Vec2,
-    /// The direction of its length, a unit vector, if it is oriented: a Silhouette that turns, at its unit's
-    /// facing. `None` for an axis-aligned rectangle.
-    axis: Option<Vec2>,
+    form: Form,
+}
+
+/// Which figure a [`Shape`] is.
+#[derive(Copy, Clone, Debug, PartialEq)]
+enum Form {
+    /// A rectangle along the map's axes.
+    Rect,
+    /// A rectangle whose length lies along the unit vector: a Silhouette that turns, at its unit's facing.
+    Oriented(Vec2),
+    /// A circle, of radius `half.x` (and `half.y`), the same at every facing.
+    Circle,
 }
 
 impl Shape {
@@ -60,7 +80,7 @@ impl Shape {
         Self {
             centre,
             half,
-            axis: None,
+            form: Form::Rect,
         }
     }
 
@@ -76,7 +96,16 @@ impl Shape {
         Self {
             centre,
             half,
-            axis: Some(axis),
+            form: Form::Oriented(axis),
+        }
+    }
+
+    /// The circle around `centre` of radius `radius`: a round Silhouette (see the module docs).
+    pub fn circle(centre: Vec2, radius: f32) -> Self {
+        Self {
+            centre,
+            half: Vec2::splat(radius),
+            form: Form::Circle,
         }
     }
 
@@ -126,11 +155,11 @@ impl Shape {
     }
 
     /// The half extents of the axis-aligned box around the shape ([`bounding_half`]): its own for an
-    /// axis-aligned rectangle.
+    /// axis-aligned rectangle, its radius both ways for a circle.
     pub fn bound_half(&self) -> Vec2 {
-        match self.axis {
-            Some(axis) => bounding_half(self.half, axis),
-            None => self.half,
+        match self.form {
+            Form::Oriented(axis) => bounding_half(self.half, axis),
+            Form::Rect | Form::Circle => self.half,
         }
     }
 
@@ -143,24 +172,42 @@ impl Shape {
     /// Whether the two shapes overlap: strictly, so touching is free (`docs/movement.md > 3`). Two
     /// axis-aligned rectangles by the box test (`paths::boxes_overlap`); else by the separating-axis test on the edge
     /// directions of both, along each of which their halves' projections must reach past the distance between their
-    /// centres.
+    /// centres. A circle when its centre is nearer to the other than its radius; two circles when their centres are
+    /// nearer than the sum of their radii.
     pub fn overlaps(&self, other: &Shape) -> bool {
-        if self.axis.is_none() && other.axis.is_none() {
-            let apart = (self.centre - other.centre).abs();
-            return apart.x < self.half.x + other.half.x && apart.y < self.half.y + other.half.y;
+        match (self.form, other.form) {
+            (Form::Rect, Form::Rect) => {
+                let apart = (self.centre - other.centre).abs();
+                apart.x < self.half.x + other.half.x && apart.y < self.half.y + other.half.y
+            }
+            (Form::Circle, Form::Circle) => self.centre.distance(other.centre) < self.half.x + other.half.x,
+            (Form::Circle, _) => other.overlaps_circle(self.centre, self.half.x),
+            (_, Form::Circle) => self.overlaps_circle(other.centre, other.half.x),
+            _ => {
+                let between = other.centre - self.centre;
+                (self.axes_with(other).into_iter()).all(|n| between.dot(n).abs() < self.radius(n) + other.radius(n))
+            }
         }
-        let between = other.centre - self.centre;
-        (self.axes_with(other).into_iter()).all(|n| between.dot(n).abs() < self.radius(n) + other.radius(n))
     }
 
     /// `systems/controls/command_behaviors.md > Proximity`, and a melee attack's reach (`systems/combat.md > Range
     /// Measurement`): the shortest distance between this shape and `other`, the gap between their edges. 0 when they
     /// touch or overlap. With an oriented shape: 0 if they overlap
     /// ([`Shape::overlaps`]), else the least distance from a corner of either to the other ([`Shape::distance_to`]).
+    /// With a circle: the distance from its centre to the other, less its radius; between two circles, the distance
+    /// between their centres less both radii.
     pub fn gap(&self, other: &Shape) -> f32 {
-        if self.axis.is_none() && other.axis.is_none() {
-            let apart = (self.centre - other.centre).abs() - (self.half + other.half);
-            return apart.max(Vec2::ZERO).length();
+        match (self.form, other.form) {
+            (Form::Rect, Form::Rect) => {
+                let apart = (self.centre - other.centre).abs() - (self.half + other.half);
+                return apart.max(Vec2::ZERO).length();
+            }
+            (Form::Circle, Form::Circle) => {
+                return (self.centre.distance(other.centre) - (self.half.x + other.half.x)).max(0.0);
+            }
+            (Form::Circle, _) => return (other.distance_to(self.centre) - self.half.x).max(0.0),
+            (_, Form::Circle) => return (self.distance_to(other.centre) - other.half.x).max(0.0),
+            _ => {}
         }
         if self.overlaps(other) {
             return 0.0;
@@ -172,8 +219,11 @@ impl Shape {
 
     /// `systems/combat.md > Range Measurement`: the shortest distance from this shape to `point`, a target's to an
     /// attacker's centre ([`Shape::range_to`]); 0 inside it. An oriented shape measures `point` in its own frame, along
-    /// its length and across.
+    /// its length and across. A circle: from its centre, less its radius.
     pub fn distance_to(&self, point: Vec2) -> f32 {
+        if self.form == Form::Circle {
+            return (self.centre.distance(point) - self.half.x).max(0.0);
+        }
         let apart = self.local(point).abs() - self.half;
         apart.max(Vec2::ZERO).length()
     }
@@ -187,14 +237,27 @@ impl Shape {
 
     /// Whether this shape covers `point`, its edges half-open (from its low edge, not up to its high one, in its own
     /// frame), so that points on a regular grid as fine as its sides are covered in a whole number of rows and columns,
-    /// whatever its position: a 24 su wide shape covers 3 of every column of points 8 su apart (`crate::blight`).
+    /// whatever its position: a 24 su wide shape covers 3 of every column of points 8 su apart (`crate::blight`). A
+    /// circle covers the points nearer its centre than its radius, its edge left out.
     pub fn covers(&self, point: Vec2) -> bool {
+        if self.form == Form::Circle {
+            return self.centre.distance(point) < self.half.x;
+        }
         let p = self.local(point);
         p.x >= -self.half.x && p.x < self.half.x && p.y >= -self.half.y && p.y < self.half.y
     }
 
     /// The point of this shape nearest to `point`: `point` itself inside it, else the nearest point of its edge.
     pub fn nearest_point(&self, point: Vec2) -> Vec2 {
+        if self.form == Form::Circle {
+            let (off, radius) = (point - self.centre, self.half.x);
+            let length = off.length();
+            return if length <= radius {
+                point
+            } else {
+                self.centre + off * (radius / length)
+            };
+        }
         let local = self.local(point).clamp(-self.half, self.half);
         let (u, v) = self.edges();
         self.centre + u * local.x + v * local.y
@@ -203,8 +266,11 @@ impl Shape {
     /// `systems/mechanics/damage_by_distance.md > Point-blank`: how far its edge is from its centre along the line to
     /// `point`, space units: the nearer of the two edges the line crosses, its end or its side, so half its length for
     /// a line along its axis and half its width for one square to it. At its centre, where no line is drawn, half its
-    /// shorter side.
+    /// shorter side. A circle's radius, toward any point and at its centre.
     pub fn extent_toward(&self, point: Vec2) -> f32 {
+        if self.form == Form::Circle {
+            return self.half.x;
+        }
         let local = self.local(point);
         let length = local.length();
         if length == 0.0 {
@@ -225,10 +291,15 @@ impl Shape {
 
     /// The point of this shape nearest to `other`, the one [`Shape::gap`] measures from: apart, the nearer end of the
     /// shortest segment between them, a corner of either against the other's edge; overlapping, its point nearest to
-    /// `other`'s centre. Edges that face each other along a stretch give the middle of the stretch.
+    /// `other`'s centre. Edges that face each other along a stretch give the middle of the stretch. With a circle,
+    /// apart: a shape's point nearest to a circle is its point nearest to the circle's centre, and a circle's point
+    /// nearest to a shape lies on the line from its centre to the shape's point nearest to it.
     pub fn nearest_to(&self, other: &Shape) -> Vec2 {
-        if self.overlaps(other) {
+        if self.overlaps(other) || other.form == Form::Circle {
             return self.nearest_point(other.centre);
+        }
+        if self.form == Form::Circle {
+            return self.nearest_point(other.nearest_point(self.centre));
         }
         let from_theirs = other.corners().map(|corner| (self.nearest_point(corner), corner));
         let from_mine = self.corners().map(|corner| (corner, other.nearest_point(corner)));
@@ -257,11 +328,22 @@ impl Shape {
     /// [`Shape::overlaps`], touching is free: a shape sliding along another, or leaving it, isn't in contact; one
     /// already inside meets it at 0. The separating-axis test along the move: on each edge direction the two overlap
     /// for an interval of the move, and they meet where the last of those intervals begins, if it does before the
-    /// first ends (the slab test of `movement::space::sweep`, on four axes).
+    /// first ends (the slab test of `movement::space::sweep`, on four axes). A moving circle's sweep is its centre's
+    /// against the standing shape grown by its radius, and a moving shape's against a standing circle the circle's
+    /// centre moving back against the shape grown by its radius (`Shape::swept_by`): there the direction they meet on
+    /// is a rectangle's edge direction if it meets a face, else the line from where they meet to the circle's centre.
+    /// The sign is the frame's, whichever side they meet from: an edge direction is a rectangle's length or the
+    /// direction across it (`x` or `y` for an axis-aligned one), and a line to a circle's centre points toward
+    /// positive `x`, or, along the `y` axis, toward positive `y`, as the map's axes do (a circle's frame is the map's).
     #[inline]
     pub fn sweep(&self, d: Vec2, other: &Shape) -> Option<(f32, Vec2)> {
         if d == Vec2::ZERO {
             return None;
+        }
+        match (self.form, other.form) {
+            (Form::Circle, _) => return other.swept_by(self.centre, d, self.half.x),
+            (_, Form::Circle) => return self.swept_by(other.centre, -d, other.half.x),
+            _ => {}
         }
         let r = self.centre - other.centre;
         let (mut t_in, mut t_out) = (0.0_f32, 1.0_f32);
@@ -291,16 +373,16 @@ impl Shape {
     }
 
     /// Whether the shape overlaps no solid tile of `grid` and lies inside the map: invariant I2's test
-    /// (`docs/movement.md > 3`). An axis-aligned rectangle by its box (`nav::box_clear`). An oriented one by its
-    /// bounding box first, which settles it where that is clear, else by the separating-axis test against each solid
-    /// tile the box overlaps, the tiles off the map among them: exact, so a turned Silhouette is clear of a corner
-    /// that its edge clears, as on a path that cuts the corner.
+    /// (`docs/movement.md > 3`). An axis-aligned rectangle by its box (`nav::box_clear`). An oriented one or a circle
+    /// by its bounding box first, which settles it where that is clear, else by [`Shape::overlaps`] against each solid
+    /// tile the box overlaps, the tiles off the map among them: exact, so a turned Silhouette or a circle is clear of a
+    /// corner that its edge clears, as on a path that cuts the corner.
     pub fn clear_on(&self, grid: &NavGrid) -> bool {
         let half = self.bound_half();
         if nav::box_clear(grid, half, self.centre) {
             return true;
         }
-        if self.axis.is_none() || !self.centre.is_finite() {
+        if self.form == Form::Rect || !self.centre.is_finite() {
             return false;
         }
         let (first, last) = tiles_overlapped(self.centre - half, self.centre + half);
@@ -314,7 +396,7 @@ impl Shape {
 
     /// The part of `d` (`0..1`) the shape travels before it first enters a solid tile of `grid`, the tiles
     /// off the map among them: the earliest [`Shape::sweep`] against each solid tile its bounding box overlaps on the
-    /// way. 0 if it is in one already, `None` if it enters none. Exact, for a shape of any orientation.
+    /// way. 0 if it is in one already, `None` if it enters none. Exact, for a shape of any orientation and a circle.
     pub fn tile_contact(&self, d: Vec2, grid: &NavGrid) -> Option<f32> {
         if !(self.centre.is_finite() && d.is_finite()) {
             return Some(0.0);
@@ -346,11 +428,12 @@ impl Shape {
         Self::rect(tile.corner() + half, half)
     }
 
-    /// Its edge directions, unit vectors: along its length and across it (`x` and `y` for an axis-aligned one).
+    /// Its edge directions, unit vectors: along its length and across it (`x` and `y` for an axis-aligned one, and
+    /// for a circle, whose frame is the map's).
     fn edges(&self) -> (Vec2, Vec2) {
-        match self.axis {
-            Some(u) => (u, Vec2::new(-u.y, u.x)),
-            None => (Vec2::X, Vec2::Y),
+        match self.form {
+            Form::Oriented(u) => (u, Vec2::new(-u.y, u.x)),
+            Form::Rect | Form::Circle => (Vec2::X, Vec2::Y),
         }
     }
 
@@ -360,8 +443,12 @@ impl Shape {
         [a, b, c, d]
     }
 
-    /// Half its extent along the unit vector `n`: how far its projection on `n` reaches from its centre's.
+    /// Half its extent along the unit vector `n`: how far its projection on `n` reaches from its centre's (a circle's
+    /// radius, whatever `n`).
     fn radius(&self, n: Vec2) -> f32 {
+        if self.form == Form::Circle {
+            return self.half.x;
+        }
         let (u, v) = self.edges();
         self.half.x * u.dot(n).abs() + self.half.y * v.dot(n).abs()
     }
@@ -369,14 +456,91 @@ impl Shape {
     /// `point` in its own frame, from its centre: along its length and across it.
     fn local(&self, point: Vec2) -> Vec2 {
         let r = point - self.centre;
-        match self.axis {
-            Some(u) => Vec2::new(r.dot(u), r.y * u.x - r.x * u.y),
-            None => r,
+        match self.form {
+            Form::Oriented(u) => Vec2::new(r.dot(u), r.y * u.x - r.x * u.y),
+            Form::Rect | Form::Circle => r,
         }
     }
 
-    /// Its four corners.
+    /// Whether the circle of radius `radius` around `centre` overlaps this rectangle, strictly: `centre` is nearer to
+    /// it than `radius` ([`Shape::distance_to`]), or, for a circle of no size, inside it, as a point would be.
+    fn overlaps_circle(&self, centre: Vec2, radius: f32) -> bool {
+        let apart = self.local(centre).abs() - self.half;
+        (apart.x < 0.0 && apart.y < 0.0) || apart.max(Vec2::ZERO).length() < radius
+    }
+
+    /// The sweep of the circle of radius `radius` around `p`, moving along `d`, against this shape, which stands
+    /// ([`Shape::sweep`]): the sweep of its centre against this shape grown by `radius`, which its centre is inside
+    /// where the circle overlaps this shape. A circle grown is a bigger circle. A rectangle grown is rounded: it is
+    /// the rectangle lengthened by `radius` at both ends, the rectangle widened by it at both sides, and the circles
+    /// of radius `radius` round its corners. The line of the move crosses each part for a stretch, and the grown
+    /// shape, which is convex, from the earliest entry into a part to the latest exit; the move meets it where that
+    /// begins, across the part it enters, if it does before that ends. The direction they meet on is that part's: the
+    /// edge direction a grown rectangle is entered across, with its frame's sign, or the line from a circle's centre to
+    /// where it is entered, signed as the map's axes are. Neither turns with the side the move comes from, as for two
+    /// rectangles ([`Shape::sweep`]), so a shape moving against a circle meets it on the direction the circle moving
+    /// back would.
+    fn swept_by(&self, p: Vec2, d: Vec2, radius: f32) -> Option<(f32, Vec2)> {
+        let mut grown: Option<(f32, f32, Vec2)> = None;
+        let mut add = |part: Option<(f32, f32, Vec2)>| {
+            let Some((enter, exit, n)) = part else {
+                return;
+            };
+            grown = Some(match grown {
+                Some((first, last, met)) if first <= enter => (first, last.max(exit), met),
+                Some((_, last, _)) => (enter, last.max(exit), n),
+                None => (enter, exit, n),
+            });
+        };
+        if self.form == Form::Circle {
+            add(crossing_circle(p, d, self.centre, self.half.x + radius));
+        } else {
+            for grow in [Vec2::new(radius, 0.0), Vec2::new(0.0, radius)] {
+                let half = self.half + grow;
+                add(Shape { half, ..*self }.crossing(p, d));
+            }
+            for corner in self.corners() {
+                add(crossing_circle(p, d, corner, radius));
+            }
+        }
+        let (enter, exit, n) = grown?;
+        let t = enter.max(0.0);
+        (t < exit.min(1.0)).then_some((t, n))
+    }
+
+    /// The stretch `(enter, exit)` of the line `p + t d` inside this rectangle, strictly, and the edge direction it
+    /// enters across: the separating-axis test of [`Shape::sweep`] for a point, along the whole line. `None` if the
+    /// line never enters it.
+    fn crossing(&self, p: Vec2, d: Vec2) -> Option<(f32, f32, Vec2)> {
+        let r = p - self.centre;
+        let (u, v) = self.edges();
+        let mut met: Option<(f32, Vec2)> = None;
+        let mut exit = f32::INFINITY;
+        for (n, reach) in [(u, self.half.x), (v, self.half.y)] {
+            let (r, d) = (r.dot(n), d.dot(n));
+            if d == 0.0 {
+                if r.abs() >= reach {
+                    return None;
+                }
+                continue;
+            }
+            let (t0, t1) = ((-reach - r) / d, (reach - r) / d);
+            let (near, far) = if t0 < t1 { (t0, t1) } else { (t1, t0) };
+            if met.is_none_or(|(entered, _)| near > entered) {
+                met = Some((near, n));
+            }
+            exit = exit.min(far);
+        }
+        let (enter, n) = met?;
+        (enter < exit).then_some((enter, exit, n))
+    }
+
+    /// Its four corners. A circle has none, and asking a circle is a bug: it panics. This module's methods never ask
+    /// one, as they take a circle's own arithmetic, and their callers mustn't.
     pub fn corners(&self) -> [Vec2; 4] {
+        if self.form == Form::Circle {
+            unreachable!("a circle has no corners");
+        }
         let (u, v) = self.edges();
         let (along, across) = (u * self.half.x, v * self.half.y);
         [
@@ -397,6 +561,32 @@ fn tiles_overlapped(lo: Vec2, hi: Vec2) -> (TilePos, TilePos) {
         ((hi.y / SU_PER_GU).ceil() as i32 - 1).max(first.y),
     );
     (first, last)
+}
+
+/// The stretch `(enter, exit)` of the line `p + t d` nearer than `radius` to `centre`, and the line from `centre` to
+/// where it enters, a unit vector signed as the map's axes are ([`signed_as_axes`]); `None` if the line never comes
+/// that near, or only touches the circle. Its ends are the roots of `a t² + 2 b t + c`, where the line's distance
+/// from `centre` is `radius`: the larger in size first, then the other from their product `c / a`, so that neither
+/// loses its digits to a cancellation.
+fn crossing_circle(p: Vec2, d: Vec2, centre: Vec2, radius: f32) -> Option<(f32, f32, Vec2)> {
+    let m = p - centre;
+    let (a, b, c) = (d.dot(d), m.dot(d), m.dot(m) - radius * radius);
+    let discriminant = b * b - a * c;
+    if radius > 0.0 && a > 0.0 && discriminant > 0.0 {
+        let root = discriminant.sqrt();
+        let q = if b < 0.0 { root - b } else { -root - b };
+        let (t0, t1) = (q / a, c / q);
+        let (enter, exit) = if t0 < t1 { (t0, t1) } else { (t1, t0) };
+        Some((enter, exit, signed_as_axes((m + d * enter) / radius)))
+    } else {
+        None
+    }
+}
+
+/// `n` or `-n`, whichever points as the map's `x` and `y` do: toward positive `x`, or, along the `y` axis, toward
+/// positive `y`. The sign of a direction [`Shape::sweep`] meets on that is no rectangle's edge direction.
+fn signed_as_axes(n: Vec2) -> Vec2 {
+    if n.x > 0.0 || (n.x == 0.0 && n.y > 0.0) { n } else { -n }
 }
 
 /// The half extents of the axis-aligned box around a rectangle with half extents `half` whose length lies
