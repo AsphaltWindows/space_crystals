@@ -3165,3 +3165,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Disciple role and lore (0765): delivers troops into battle safely, Shroud against heavy damage; player = the leader, Disciples = the leader's disciples (communing + crystal consumption; cult mergers or promoted officers); a carried substance makes the illusions and the sandstorm-like Shroud. Concept art exists (AD).
 - Disciple chain (0766): can't move while channelling (kept); a chain of Disciples advances an army; fielded in numbers. Leapfrog = designer reading.
 - Mirage 25 energy (0767); Empowerment is the expected way to sustain Shrouds; Shroud energy numbers alright for now.
+- Empowerment clarified (0768): faster energy regain, not an indefinite Shroud. Disciple description complete (user).
