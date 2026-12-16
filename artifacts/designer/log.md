@@ -3175,3 +3175,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Psion phase split (0775): 0.156 / 0.125 / 0.3125 / 0.406 s.
 - Max-energy upgrades (Fervor, Power Cells, Psionic Resonance) also +25% regeneration (0776); base rate only = designer reading.
 - 0777: the 25% regen rule is general (every energy user / max-energy upgrade).
+- Psion abilities kept as placeholders (user: hard to fine-tune now).
