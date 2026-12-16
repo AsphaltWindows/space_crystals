@@ -58,3 +58,7 @@ Tests that fail because their layout or a number is the old square's. Each is fi
 - `sim_syndicate` `popup/blocking.rs` `a_pushed_unit_passes_the_request_on…` (about 286): it pins the order before the free step: the Drone takes its free step west to (−50, 0) by tick 12 and never asks its neighbour on. To keep testing the chain, hold the free step: an idle Drone at CENTRE − (50, 0).
 - `sim_movement` `movement_yield/yielding.rs` (`a_unit_walks_through_its_own_idle_group`, `a_save_in_the_middle_of_a_sidestep…`): the block's 28 su spacing is the square's (1 su between circles, not 4): 32 su (the list's rule). The rest of their slowness is the code's (M18-R2b29).
 
+## Found in M18-R2b32's checks (check each first)
+- `sim_movement` `group_destinations.rs` (about 140) `a_click_inside…` (elsewhere): #12 arrives by the occupied-target rule in tick 82, 99.85 su from the click, within the design's 3 grid units, against the bound of 96: the square's (16 boxes of 24 su in a square of 96 su). Circles of 27 su need a square of 108 su, so the farthest is at least 76 su out: the bound derived again for circles. (The contact step takes #12 27 su back twice on its way, as its rule has it: its near side shut by #15.)
+- `sim_movement` `passing.rs` (about 92): the Guard steps 34 su straight aside (13.5 + 20.5: out of the mover's lane, the free step's rule); the test pins the old diagonal step and the square's 36 su.
+
