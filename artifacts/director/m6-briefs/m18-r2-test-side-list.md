@@ -71,3 +71,7 @@ Tests that fail because their layout or a number is the old square's. Each is fi
 - `sim_economy` `tests/recruit_gathering/crowds.rs` (about 8) `ALONE`: [32/22, 32/54].
 - `sim_economy` `tests/recruit_gathering/trips.rs` (about 91) `a_recruit_mines_for_8_frames_and_unloads_for_2`: the design's 8 frames of mining and 2 of unloading hold; its 8 pins the ticks from the load to the first unloading tick, the 6-tick walk back plus 1: 7. Its message is the square's.
 
+## Found in M18-R2b40's checks (check each first)
+- `sim_economy` `tests/recruit_gathering/crowds.rs` (about 65) `four_and_five_recruits_on_one_two_tile_face_work_without_a_jam`, its 2-tile case's bound (0.98) is the walk to the face's figure: 4 Recruits two tiles out bring 2.17 of 2.37 a second (91.6%); their income rose (2.12 before the walk's change) but a lone Recruit's more (60 to 54 ticks a trip). Measure again after the patch-keeping fix, then set the bound from the measure, its reason in the doc.
+- The same test's 5-Recruit cases: with 27 su circles at the reach lines, a lane across a 1-tile gap holds one Recruit at a time and a 2-tile face has 4 lanes, so a 5th is more Recruits than the face's lanes, which may block each other for long (`factions/cults/units/recruit.md > Gathering`, Crowding). Waits on the Director's question to the Designer (Q0294): on its answer, the 5-Recruit cases assert what it says (as it stands: that 4 work without a jam; the 5th's case asserting only that the face keeps bringing crystals).
+
