@@ -2975,3 +2975,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-15T23:16:27Z — Q0279
 - User: one any-part arc rule everywhere; ignore enemies within the arc inside MinRange (autonomous locks dropped when the target enters MinRange). behaviors.md > TurretAutonomousScanning; commands.md > When a lock ends. Change 0696.
+
+## 2026-12-16T00:20:26Z — Q0280 point 3
+- User chose B: damage by distance has MaxDamage up to half the attacker's width from its centre. damage_by_distance.md, lancer.md. Change 0697. Q0282 arrived (blocked-near radius).
