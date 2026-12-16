@@ -3130,3 +3130,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T20:00:00Z — Rocketman cycle
 - User: Rocketman 2.5 s. Change 0751.
+
+## 2026-12-16T20:10:00Z — Grenadier cycle
+- User: Grenadier 1.5 s. Change 0752.
