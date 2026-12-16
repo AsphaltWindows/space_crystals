@@ -42,7 +42,7 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 - Range: 3 grid units (placeholder; **must become longer than the Peacekeeper's**: tier with the Rifle Legionnaire and Slinger (Rifle), below the Gunner and Grenadier: systems/units.md > Infantry relationships > Base range and speed tiers, user, 2026-12-15)
 - MinRange: 0
 - AimDuration: 4 frames (placeholder; timings: **less Reload, more Cooldown than the Peacekeeper**, far slower-firing than the Militant: user, 2026-12-15; **the same damage per shot as the Peacekeeper, but faster-firing**: user, 2026-12-16)
-- FiringDuration: 1 frame (placeholder)
+- FiringDuration: **0.0625 s** (1/16 s; the Firing of ranged weapons: user, 2026-12-16; systems/units.md > Infantry relationships > Phase splits)
 - CooldownDuration: 3 frames (placeholder)
 - ReloadDuration: 16 frames (placeholder)
 

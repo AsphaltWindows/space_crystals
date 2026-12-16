@@ -3148,3 +3148,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T21:50:00Z — Gunner Firing
 - Showed time-to-move-own-width / radius per unit; corrected to radius for point-locked shots. User: Gunner must not miss walking unaugmented tier-3 light infantry; Firing 0.0625 s (minimum). Replaces Q0126's 4 frames. Change 0757.
+
+## 2026-12-16T22:05:00Z — Firing durations
+- User: Firing 0.0625 s for ranged weapons; 0.094 s for Slinger missiles, Grenadier, Rocketman. Change 0758.

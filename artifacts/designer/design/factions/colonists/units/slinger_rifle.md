@@ -23,7 +23,7 @@ The **ground form of the Slinger**: the same infantry as the Slinger (Missile), 
 - Range: 4 grid units (placeholder; **the same tier as the Legionnaire (Rifle) and the Guard**, shorter than the Slinger (Missile)'s: user, 2026-12-15; systems/units.md > Infantry relationships > Base range and speed tiers)
 - MinRange: 0
 - AimDuration: 3 frames (timings placeholders; **whole cycle 1.25 s**, as the Legionnaire (Rifle)'s, the same gun: user, 2026-12-16)
-- FiringDuration: 2 frames
+- FiringDuration: **0.0625 s** (1/16 s; the Firing of ranged weapons: user, 2026-12-16; systems/units.md > Infantry relationships > Phase splits)
 - CooldownDuration: 7 frames
 - ReloadDuration: 4 frames
 - Upgrades: an energy weapon, at the Fusion Core (as the Legionnaire (Rifle)'s; designer reading).

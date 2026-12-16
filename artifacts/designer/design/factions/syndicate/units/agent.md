@@ -38,7 +38,7 @@ The Agent is the Syndicate's cyborg worker unit. Agents construct Tunnels and de
 - Range: 2 grid units (placeholder; **shorter than the Peacekeeper's and Militant's, longer than melee**: same tiers)
 - MinRange: 0
 - AimDuration: 3 frames (timings placeholders; **most of the cycle must be Reload**: user, 2026-12-15; **whole cycle 0.875 s**: user, 2026-12-16)
-- FiringDuration: 1 frame
+- FiringDuration: **0.0625 s** (1/16 s; the Firing of ranged weapons: user, 2026-12-16; systems/units.md > Infantry relationships > Phase splits)
 - CooldownDuration: 2 frames
 - ReloadDuration: 14 frames
 
