@@ -1,0 +1,198 @@
+"""Study 0005 round 2 review page: the GDO infantry with realistic proportions, a height ladder, game-size views.
+
+python3 review_r2.py OUT_DIR   (OUT_DIR holds r1/ and inputs_r2/, r2/ from make_inputs.py and run.sh; writes
+OUT_DIR/gdo_infantry.html)
+"""
+import glob
+import os
+import sys
+
+from PIL import Image
+
+from review import MODELS, card, tile, uri
+
+ROUND = 'r2'
+CLOSE = (128, 0, 896, 768)
+LADDER_MODEL = 'gemini-3.1-flash-image'  # its grounds came out the most even across the four builds
+
+UNITS = [
+    ('peacekeeper', 'Peacekeeper', 'Basic infantry · armoured',
+     'A hired operator, well armed but rarely expecting a fight. Corporate private security: plate armour over a '
+     'fitted suit, a closed helmet, a compact one-handed weapon and a ballistic shield.'),
+    ('rocketman', 'Rocketman', 'Missile infantry · no armour',
+     'A demolitions specialist who counts on others for protection. No body armour, as you said, so he is the '
+     'slimmest: a light helmet with goggles, a thin vest, a launcher at its real size and two spare missiles.'),
+    ('field_engineer', 'Field Engineer', 'Repairs and builds · no weapon',
+     'My proposal, since the design gives no look: work coveralls, a vest with player-colour stripes, a hard hat '
+     'with a lamp, a tool pack with a hose to a repair torch, and a toolbox.'),
+    ('drone_operator', 'Drone Operator', 'Flies one suicide drone · no weapon',
+     'My proposal, since the design gives no look: a light vest, a helmet with an eyepiece and an antenna, the '
+     'folded drone upright on its back, and a controller in both hands.'),
+]
+
+LADDER = [
+    ('r1', 'peacekeeper', 'Round 1', '28 su, stocky'),
+    (ROUND, 'peacekeeper_h28', 'Slim', '28 su, as tall as round 1'),
+    (ROUND, 'peacekeeper', 'Slim', '35 su, a quarter taller'),
+    (ROUND, 'peacekeeper_h42', 'Slim', '42 su, half again as tall'),
+]
+PICK = 2
+
+NOTES = [
+    'Both models drew the four as one team: gunmetal armour, charcoal suits, blue shoulders. With real proportions '
+    'they read as people rather than toys.',
+    'At 64 px per tile each unit is told apart by one big shape: the Peacekeeper\'s shield, the Rocketman\'s '
+    'launcher, the Field Engineer\'s blue toolbox and striped vest, the Drone Operator\'s drone pack. The drone '
+    'reads least clearly; I\'d make its rotors stick out more.',
+    'At 32 px per tile the slim figures thin out to small dark shapes with blue shoulders, and only the launcher '
+    'still reads well. The 42 su build holds up best there.',
+    'My height pick: 35 su if the game uses 64 px per tile, the pixel scale I recommend (still open with you), and '
+    '42 su if it uses 32. Taller infantry also look bigger next to vehicles and buildings, whose sizes are still open.',
+    'The Rocketman is the slimmest, as you said: both models gave him a thin vest and goggles and no plates.',
+    'The gunmetal is still darker than the ground, as in round 1, so the blue does most of the work. Lighter armour '
+    'would read better; that belongs to the GDO paint scheme, which is still open.',
+]
+
+
+def painting(out, rnd, model, unit):
+    f = sorted(glob.glob(os.path.join(out, rnd, f'{model}_{unit}_0.*')))
+    return Image.open(f[0]).convert('RGB') if f else None
+
+
+def ladder_col(im, label, sub, pick):
+    big = uri(im.crop(CLOSE).resize((480, 480), Image.LANCZOS), 'JPEG')
+    s64, s32 = uri(tile(im, 64)), uri(tile(im, 32))
+    tag = '<span class="pick">my pick at 64 px</span>' if pick else ''
+    return f'''<figure class="rung{' picked' if pick else ''}">
+  <figcaption><b>{label}</b> · {sub} {tag}</figcaption>
+  <img class="big" src="{big}" alt="Peacekeeper, {label.lower()}, {sub}: close-up" width="480" height="480">
+  <div class="small">
+    <div><img src="{s64}" alt="Peacekeeper, {sub}, at 64 px per tile" width="64" height="64"><span>64 px per tile</span></div>
+    <div><img src="{s32}" alt="Peacekeeper, {sub}, at 32 px per tile" width="32" height="32"><span>32 px per tile</span></div>
+  </div>
+</figure>'''
+
+
+def lineup(out, model, label, px):
+    strip = Image.new('RGB', (px * len(UNITS), px))
+    for i, (u, *_r) in enumerate(UNITS):
+        im = painting(out, ROUND, model, u)
+        if im:
+            strip.paste(tile(im, px), (i * px, 0))
+    names = ', '.join(t for _, t, *_r in UNITS)
+    spans = ''.join(f'<span>{t}</span>' for _, t, *_r in UNITS)
+    return f'''<figure class="lineup">
+  <figcaption>{label} · {px} px per tile</figcaption>
+  <img src="{uri(strip)}" alt="{label} at {px} px per tile: {names}" width="{px * len(UNITS)}" height="{px}">
+  <div class="names" aria-hidden="true">{spans}</div>
+</figure>'''
+
+
+def main(out):
+    rungs = ''.join(ladder_col(painting(out, rnd, LADDER_MODEL, u), label, sub, i == PICK)
+                    for i, (rnd, u, label, sub) in enumerate(LADDER))
+    rows = ''.join(lineup(out, m, label, px) for px in (64, 32) for m, label in MODELS)
+    units = []
+    for key, title, role, desc in UNITS:
+        cards = [card(Image.open(os.path.join(out, 'inputs_r2', f'{key}.png')).convert('RGB'), 'Our block-out', title)]
+        for m, label in MODELS:
+            im = painting(out, ROUND, m, key)
+            if im:
+                cards.append(card(im, label, title))
+        units.append(f'''<section class="unit" aria-labelledby="u-{key}">
+  <div class="unithead"><h3 id="u-{key}">{title}</h3><span class="size">{role}</span></div>
+  <p class="desc">{desc}</p>
+  <div class="trio">{''.join(cards)}</div>
+</section>''')
+    notes = ''.join(f'<li>{n}</li>' for n in NOTES)
+    html = f'''<title>GDO Infantry Concepts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a review sheet. The height question first (the Peacekeeper at four builds), then the four GDO infantry at
+   game size, notes, and one band per unit with its block-out and both paintings. */
+:root {{
+  --bg: #eef0ee; --panel: #ffffff; --fg: #1d2321; --muted: #5d6763; --line: #d3d8d5; --accent: #2b6f62;
+  --display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+}}
+@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{
+  --bg: #151a19; --panel: #1d2422; --fg: #e3e8e5; --muted: #98a39e; --line: #2e3835; --accent: #6cc3b0; color-scheme: dark }} }}
+:root[data-theme="dark"] {{ --bg: #151a19; --panel: #1d2422; --fg: #e3e8e5; --muted: #98a39e; --line: #2e3835; --accent: #6cc3b0; color-scheme: dark }}
+body {{ background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.5; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px }}
+main {{ max-width: 1120px; margin: 0 auto; display: grid; gap: 32px }}
+h1, h2, h3 {{ font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: .01em }}
+h1 {{ font-size: 1.9rem }} h2 {{ font-size: 1.5rem }} h3 {{ font-size: 1.25rem }}
+p {{ margin: 0; max-width: 70ch }}
+.intro {{ display: grid; gap: 10px }}
+.eyebrow {{ font: 500 .78rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }}
+.ask {{ border-left: 3px solid var(--accent); padding: 4px 0 4px 12px }}
+section {{ display: grid; gap: 14px; min-width: 0 }}
+.muted {{ color: var(--muted) }}
+.ladder {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }}
+.rung {{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 8px; min-width: 0; align-content: start }}
+.rung.picked {{ border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) }}
+.rung figcaption {{ font-size: .85rem; color: var(--muted) }}
+.rung figcaption b {{ color: var(--fg); font-weight: 600 }}
+.pick {{ font: 500 .7rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 7px; margin-left: 4px; white-space: nowrap }}
+.lineups {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }}
+.lineup {{ margin: 0; display: grid; gap: 6px; min-width: 0 }}
+.lineup img {{ width: 100%; height: auto; image-rendering: pixelated; border-radius: 3px; display: block }}
+.lineup figcaption, .card figcaption {{ font: 500 .8rem var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted) }}
+.names {{ display: grid; grid-template-columns: repeat({len(UNITS)}, minmax(0, 1fr)); font: .75rem var(--mono); color: var(--muted); text-align: center }}
+.names span {{ min-width: 0; overflow-wrap: anywhere }}
+ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch }}
+.unit {{ border-top: 1px solid var(--line); padding-top: 22px }}
+.unithead {{ display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline }}
+.size {{ font: .8rem var(--mono); color: var(--muted) }}
+.desc {{ color: var(--muted) }}
+.trio {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }}
+.card {{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 10px; min-width: 0; align-content: start }}
+.big {{ width: 100%; height: auto; display: block; border-radius: 4px }}
+.small {{ display: flex; gap: 12px; flex-wrap: wrap }}
+.small div {{ display: grid; gap: 4px; justify-items: start }}
+.small img {{ width: 96px; height: 96px; image-rendering: pixelated; border-radius: 2px }}
+.card .small img {{ width: 120px; height: 120px }}
+.small span {{ font: .75rem var(--mono); color: var(--muted) }}
+footer {{ color: var(--muted); font-size: .85rem; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px }}
+code {{ font-family: var(--mono); font-size: .85em }}
+@media (max-width: 860px) {{ .trio, .lineups {{ grid-template-columns: minmax(0, 1fr) }} .ladder {{ grid-template-columns: repeat(2, minmax(0, 1fr)) }} }}
+</style>
+<main>
+  <div class="intro">
+    <p class="eyebrow">Study 0005 · round 2 · GDO</p>
+    <h1>GDO Infantry Concepts</h1>
+    <p>The GDO's four infantry, thinner and more realistic as you asked: about seven heads tall, with real limb thickness and gear at its real size. The Rocketman wears no armour, so he is the slimmest. As before, I built clay figures at the game camera and two image models painted over them; each painting is one tile of ground, and shrunk to 64 or 32 pixels per tile it is what players will see.</p>
+    <p class="ask"><b>To answer:</b> which height, and do the Field Engineer and Drone Operator look right? They are my proposals; the design describes only the Peacekeeper's and the Rocketman's look.</p>
+  </div>
+  <section aria-labelledby="height">
+    <h2 id="height">How tall?</h2>
+    <p class="muted">The design limits how wide infantry are seen from above: they stay inside their 27 su circle. It doesn't limit how tall they are. A slim figure at round 1's height shrinks on screen, so I'd make them taller and keep their size in the game. Below, the Peacekeeper at each build, painted by Nano Banana 2.</p>
+    <div class="ladder">{rungs}</div>
+  </section>
+  <section aria-labelledby="lineup">
+    <h2 id="lineup">The four at game size, 35 su tall</h2>
+    <p class="muted">One tile per unit, shown about three times larger than a 1920 px screen would show it. The 32 px versions are drawn at the same size, so their pixels are twice as coarse.</p>
+    <div class="lineups">{rows}</div>
+  </section>
+  <section aria-labelledby="notes">
+    <h2 id="notes">What I see</h2>
+    <ul>{notes}</ul>
+  </section>
+  {''.join(units)}
+  <footer>
+    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (<code>figures_r2.py</code>, <code>prompts_r2/</code>). Sizes are placeholders until the design settles them. Round 1, all four factions: <a href="https://claude.ai/artifact/Gs6Kou5mPXMiND9ddMGKMN">Infantry Concepts</a>.</p>
+  </footer>
+</main>
+'''
+    path = os.path.join(out, 'gdo_infantry.html')
+    with open(path, 'w') as f:
+        f.write(html)
+    print(path, len(html) // 1024, 'KB')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])

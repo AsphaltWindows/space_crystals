@@ -1,9 +1,12 @@
 """Render study 0005's infantry block-outs as paint-over inputs: one tile across at 1024 px, facing 315 deg
 (towards the camera's lower right), in blue, plus a shadow pass.
 
-blender -b --factory-startup --python render.py -- OUT_DIR [unit ...]
-Writes OUT_DIR/raw/<unit>/{obj,shadow}.png; make_inputs.py composites them on dirt.
+blender -b --factory-startup --python render.py -- OUT_DIR [--round r2] [unit ...]
+Round 1 (figures.py) writes OUT_DIR/raw/<unit>/{obj,shadow}.png; round 2 (figures_r2.py, scaled to each unit's
+height) writes OUT_DIR/raw_r2/<unit>/. make_inputs.py composites them on dirt. Prints each figure's height and how
+far it reaches from its centre, to check against its Silhouette (core/art_direction.md > Drawn Size).
 """
+import importlib
 import math
 import os
 import sys
@@ -13,28 +16,48 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..', '0001_faction_identity'))
 import bpy  # noqa: E402
 import stage  # noqa: E402
-from figures import UNITS, BLUE  # noqa: E402
+from figures import BLUE  # noqa: E402
 
 stage.SS = 32  # one tile = 32 native px, rendered at 32x = 1024 px
 FACING = 315
 
 argv = sys.argv[sys.argv.index('--') + 1:]
-out, only = argv[0], argv[1:]
+out, rest = argv[0], argv[1:]
+rnd = 'r1'
+if rest[:1] == ['--round']:
+    rnd, rest = rest[1], rest[2:]
+only = rest
+figs = importlib.import_module('figures' if rnd == 'r1' else f'figures_{rnd}')
+raw = 'raw' if rnd == 'r1' else f'raw_{rnd}'
 
-for key, title, faction, build in UNITS:
+for entry in figs.UNITS:
+    key, title, faction, build = entry[:4]
     if only and key not in only:
         continue
-    d = os.path.join(out, 'raw', key)
+    d = os.path.join(out, raw, key)
     os.makedirs(d, exist_ok=True)
     stage.reset()
     stage.clear_mats()
     sc = stage.setup_scene(frame_px=32, aim_h=0.06)
-    sc.cycles.samples = 64
+    sc.cycles.samples = 32 if rnd != 'r1' else 64
     sc.cycles.use_denoising = True
     root = stage.empty('Root')
     build(root)
     stage.set_team(BLUE)
+    if len(entry) > 4:
+        s = entry[4] / figs.BASE_H
+        root.scale = (s, s, s)
     parts = [o for o in sc.objects if o.type == 'MESH' and o.name != 'Ground']
+    bpy.context.view_layer.update()
+    top, reach, far = 0.0, 0.0, ''
+    for o in parts:
+        for v in o.data.vertices:
+            w = o.matrix_world @ v.co
+            top = max(top, w.z)
+            r = math.hypot(w.x, w.y)
+            if r > reach:
+                reach, far = r, o.name
+    print(f'SIZE {key}: top {top * 64:.1f} su, reach {reach * 64:.1f} su ({far})', flush=True)
     ground = bpy.data.objects['Ground']
     root.rotation_euler = (0, 0, math.radians(FACING))
     ground.hide_render = True

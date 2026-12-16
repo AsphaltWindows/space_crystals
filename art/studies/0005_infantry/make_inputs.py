@@ -1,7 +1,8 @@
 """Study 0005 inputs: each infantry block-out composited on plain dirt with its shadow, as the image the image
 model paints over (1024 px = one tile, 16 px per su), plus a contact sheet with game-size versions.
 
-python3 make_inputs.py OUT_DIR   (OUT_DIR holds raw/<unit>/ from render.py; writes OUT_DIR/inputs/<unit>.png)
+python3 make_inputs.py OUT_DIR [r2]   (OUT_DIR holds raw/<unit>/ from render.py, or raw_r2/ for round 2; writes
+OUT_DIR/inputs/<unit>.png, or inputs_r2/)
 """
 import os
 import sys
@@ -27,15 +28,18 @@ def compose(d, seed=5):
     return img.convert('RGB')
 
 
-def main(out):
-    os.makedirs(os.path.join(out, 'inputs'), exist_ok=True)
+def main(out, rnd='r1'):
+    sfx = '' if rnd == 'r1' else f'_{rnd}'
+    raw, inputs = os.path.join(out, 'raw' + sfx), os.path.join(out, 'inputs' + sfx)
+    os.makedirs(inputs, exist_ok=True)
+    units = UNITS if rnd == 'r1' else sorted(os.listdir(raw))
     ims = []
-    for u in UNITS:
-        d = os.path.join(out, 'raw', u)
+    for u in units:
+        d = os.path.join(raw, u)
         if not os.path.exists(os.path.join(d, 'shadow.png')):
             continue
         im = compose(d)
-        im.save(os.path.join(out, 'inputs', f'{u}.png'))
+        im.save(os.path.join(inputs, f'{u}.png'))
         ims.append(im)
     # Contact sheet: 384 px views, and under them 64 px per tile (1 tile = 64 px) shown at 3x.
     cell = 384
@@ -44,8 +48,8 @@ def main(out):
         sheet.paste(im.resize((cell, cell), Image.LANCZOS), (i * cell, 0))
         small = im.resize((64, 64), Image.BOX).resize((192, 192), Image.NEAREST)
         sheet.paste(small, (i * cell + (cell - 192) // 2, cell + 4))
-    sheet.save(os.path.join(out, 'blockouts_sheet.jpg'), quality=90)
+    sheet.save(os.path.join(out, f'blockouts{sfx}_sheet.jpg'), quality=90)
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(*sys.argv[1:3])
