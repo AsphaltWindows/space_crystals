@@ -51,6 +51,17 @@ PICKS = {
 }
 
 
+# The Peacekeeper's gun (user, 2026-12-16: "make the Peacekeeper gun a little more prominent"): Nano Banana Pro edits
+# of the picked painting (run_edits.sh, prompts_r4/), so only the gun changes.
+GUN = [
+    ('r2', 'gemini-3.1-flash-image_peacekeeper', 'Your pick', 'as you picked it'),
+    ('r4', 'gun_1', '1 · Bigger', 'a third longer, same dark finish'),
+    ('r4', 'gun_2', '2 · Bigger, lighter', 'a lighter steel finish'),
+    ('r4', 'gun_3', '3 · Held out', 'bigger, lighter, clear of the body'),
+]
+GUN_PICK = 2
+
+
 def latest(unit):
     return ('r3', 'inputs_r3') if unit in REVISED else (ROUND, 'inputs_r2')
 
@@ -143,6 +154,9 @@ def main(out):
                     for i, (rnd, u, label, sub) in enumerate(LADDER))
     rows = ''.join(lineup(out, m, label) for m, label in MODELS)
     picks = lineup(out, None, 'Your picks')
+    guns = ''.join(ladder_col(Image.open(sorted(glob.glob(os.path.join(out, rnd, f'{stem}_0.*')))[0]).convert('RGB'),
+                              label, sub, i == GUN_PICK)
+                   for i, (rnd, stem, label, sub) in enumerate(GUN))
     units = []
     for key, title, role, desc in UNITS:
         rnd, inputs = latest(key)
@@ -231,7 +245,13 @@ code {{ font-family: var(--mono); font-size: .85em }}
     <h1>GDO Infantry Concepts</h1>
     <p>The GDO's four infantry, thinner and more realistic as you asked: about seven heads tall, with real limb thickness and gear at its real size. The Rocketman wears no armour, so he is the slimmest. Round 3 makes your two changes: the Field Engineer's toolbox on his shoulder, and a more prominent drone on the Drone Operator's back. As before, I built clay figures at the game camera and two image models painted over them; each painting is one tile of ground, and shrunk to 64 pixels per tile, the scale you chose, it is what players will see.</p>
     <p class="ask"><b>Picked</b> (2026-12-16): you chose one painting per unit, marked <i>your pick</i> below. They are the references for the models, at 35 su tall and 64 px per tile.</p>
+    <p class="ask"><b>To answer:</b> which gun for the Peacekeeper? I'd take 2: a little bigger and lighter, with his pose unchanged.</p>
   </div>
+  <section aria-labelledby="gun">
+    <h2 id="gun">The Peacekeeper's gun</h2>
+    <p class="muted">You asked for a more prominent gun. These are edits of the painting you picked, so only the gun changes. At game size, size alone barely shows; the lighter finish is what makes it read.</p>
+    <div class="ladder">{guns}</div>
+  </section>
   <section aria-labelledby="height">
     <h2 id="height">How tall?</h2>
     <p class="muted">The design limits how wide infantry are seen from above: they stay inside their 27 su circle. It doesn't limit how tall they are. A slim figure at round 1's height shrinks on screen, so I'd make them taller and keep their size in the game. Below, the Peacekeeper at each build, painted by Nano Banana 2.</p>
