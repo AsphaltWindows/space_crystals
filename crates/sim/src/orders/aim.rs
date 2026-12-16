@@ -107,7 +107,7 @@ pub(super) enum Leash<'a> {
 
 impl Leash<'_> {
     /// Whether `spot` lies within it.
-    fn allows(&self, spot: Vec2) -> bool {
+    pub(super) fn allows(&self, spot: Vec2) -> bool {
         match *self {
             Leash::Free => true,
             Leash::Idle(origin) => spot.distance(origin) <= gu(rules().tuning.orders.idle_leash_gu),

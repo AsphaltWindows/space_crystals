@@ -116,6 +116,25 @@ pub(crate) fn in_arc(attrs: &TurretAttrs, facing: f32, from: Vec2, shape: &Shape
     full_turn(attrs) || Span::of(from, shape).is_none_or(|span| within(attrs, facing, &span).is_some())
 }
 
+/// The least turn of a base at `from` facing `facing` that brings part of `shape` within the arc of a turret of
+/// `attrs` ([`in_arc`]), radians, signed as headings grow: 0 where part of it is in the arc already; else to the
+/// nearest heading at which the arc's edge meets the bearings the shape spans, taken `Combat::facing_tolerance`
+/// further in (as far as the middle), so that a hull turned to it within that tolerance has the shape in its arc.
+pub(crate) fn turn_into_arc(attrs: &TurretAttrs, facing: f32, from: Vec2, shape: &Shape) -> f32 {
+    if in_arc(attrs, facing, from, shape) {
+        return 0.0;
+    }
+    let Some(span) = Span::of(from, shape) else {
+        return 0.0;
+    };
+    // The headings that hold part of the shape: within `reach` of the middle of its span, either way.
+    let middle = span.centre + (span.lo + span.hi) / 2.0;
+    let reach = (span.hi - span.lo) / 2.0 + attrs.turn_angle / 2.0;
+    let off = math::wrap_angle(middle - facing);
+    let inward = rules().tuning.combat.facing_tolerance.min(reach);
+    off.signum() * ((off.abs() - reach).max(0.0) + inward)
+}
+
 /// The bearings a shape spans from a point outside it ([`in_arc`]): those of its centre and of its corners; a
 /// point's, its bearing alone.
 #[derive(Copy, Clone, Debug)]

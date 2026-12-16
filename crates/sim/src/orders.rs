@@ -45,6 +45,8 @@
 mod aim;
 mod air_base;
 pub(crate) mod anchor;
+#[expect(dead_code, reason = "no behaviour calls the planner yet")]
+mod approach;
 mod assist;
 mod attack_ground;
 pub mod build;

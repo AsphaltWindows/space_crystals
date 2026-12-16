@@ -13,7 +13,7 @@ use crate::units::TilePos;
 
 /// Neighbour offsets in the fixed expansion order E, S, W, N, SE, SW, NW, NE (`docs/movement.md > 5.3`), with the
 /// two orthogonal neighbours (indices into this table) a diagonal step needs free.
-const NEIGHBOURS: [(i32, i32, [usize; 2]); 8] = [
+pub(crate) const NEIGHBOURS: [(i32, i32, [usize; 2]); 8] = [
     (1, 0, [0, 0]),
     (0, 1, [1, 1]),
     (-1, 0, [2, 2]),
