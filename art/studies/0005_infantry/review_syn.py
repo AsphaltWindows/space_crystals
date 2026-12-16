@@ -42,7 +42,27 @@ HISTORY = [
     ('syn3', 'gemini-3.1-flash-image', 'Round 3 · NB2', 'the same, by Nano Banana 2'),
 ]
 
-NOTES = []  # filled after the self-review
+# Captions that replace a painting's usual one: (model, unit) -> text.
+FLAGS = {
+    ('gemini-3-pro-image', 'agent_legs_hock'): 'Pro turned it around in all three tries (the second shown)',
+}
+
+NOTES = [
+    'One faction at a glance: black silhouettes with blue shoulders and amber cells on the back. At true size the '
+    'Syndicate are the darkest units so far, which suits their dark theme, and they stand out from the dirt by value.',
+    'Player colour shows from the front and the back, less from the side. In the model I\'d run the shoulder panels '
+    'down the upper arms so every facing shows it.',
+    'Weapons at game size: the Guard\'s red laser reads at once, the Grenadier\'s launcher as a dark bar; the Agent\'s '
+    'pick barely, mostly by its amber light.',
+    'The legs: at 64 px the three look nearly alike, so the choice is about the look up close and how the walk moves '
+    '(a springy bounce for the leaf spring). Pro turned the jointed-leg Agent around in all three tries: the joint '
+    'bending backwards reads like a knee seen from behind, which blurs which way the unit faces. I\'d take the leaf '
+    'spring: it says "stilts that make you fast" and keeps the facing clear.',
+    'The dark frames sit close to the black suits, so at game size they read as long legs rather than as machinery. '
+    'A lighter steel for the frames would show them off, at some cost to the darkness you asked for.',
+    'Both models agree on the look this time. Pro adds detail to the frames; Nano Banana 2 stays closer to our poses. '
+    'Pro also turned the spring-legged Agent around once before keeping the view on the second try.',
+]
 
 
 def column(im, label, sub, who):
@@ -76,7 +96,8 @@ def main(out):
     history = ''.join(column(painting(out, rnd, m, 'guard'), label, note, 'Guard') for rnd, m, label, note in HISTORY)
     legs = ''
     for m, mlabel in MODELS:
-        cols = ''.join(column(painting(out, ROUND, m, u), label, sub, f'Agent by {mlabel}') for u, label, sub in LEGS)
+        cols = ''.join(column(painting(out, ROUND, m, u), label, FLAGS.get((m, u), sub), f'Agent by {mlabel}')
+                       for u, label, sub in LEGS)
         legs += f'<p class="rowlabel">{mlabel}</p><div class="ladder three">{cols}</div>'
     rows = ''.join(lineup(out, m, label) for m, label in MODELS)
     units = []
@@ -155,7 +176,7 @@ code {{ font-family: var(--mono); font-size: .85em }}
     <p class="eyebrow">Study 0005 · Syndicate · round 3</p>
     <h1>Syndicate Infantry Concepts</h1>
     <p>Round 3, from your notes on round 2: in between, and darker. The people wear sleek black jumpsuits. Their augmentations stay exposed and skeletal, but in machined dark steel with neat cable bundles, not brass, copper and leather: leg extensions with a frame down each leg and a stilt under each boot, and a compact power pack with amber cells. Player colour is a panel across the suit's shoulders. As before: realistic proportions, 64 px per tile, two image models painting over our clay figures.</p>
-    <p class="ask"><b>To answer:</b> is round 3 the balance you had in mind? And which legs: the leaf spring, the telescopic strut or the jointed one?</p>
+    <p class="ask"><b>To answer:</b> is round 3 the balance you had in mind? And which legs: the leaf spring (my pick), the telescopic strut or the jointed one?</p>
   </div>
   <section aria-labelledby="history">
     <h2 id="history">From round 1 to round 3</h2>
