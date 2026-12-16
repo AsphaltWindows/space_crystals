@@ -2993,3 +2993,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T03:03:26Z — Militant/Gunner theme
 - User: Militant generic grunt w/ cheapest working kit; Gunner anti-materiel rifle, costly, Cults reluctant. Gunner effective DPS < paper (overkill, re-aim). Looks = designer readings. gunner.md, militant.md, units.md. Change 0702.
+
+## 2026-12-16T03:38:50Z — Peacekeeper purpose/theme
+- User: shoot-and-move attack (moderate rate, mostly Reload), no worker cost, slower/shorter-ranged than heavy generics, Riot Shield micro, no houses; theme hired operator, helmet/ergonomic weapon/shield. peacekeeper.md, units.md. Change 0703.

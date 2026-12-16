@@ -3,11 +3,18 @@ GDO basic infantry unit. A light infantry soldier armed with a fully connected g
 
 Targets ground only. This is intended: there are no air units in the early game, and GDO's anti-air comes later (Arsenal missile infantry, Missile Turret).
 
-Lore: "Peacekeeper" is the official name for a sanctioned external operator — hired security working under GDO license beyond the borders (see core/lore.md > Factions > GDO).
+Lore: "Peacekeeper" is the official name for a sanctioned external operator — hired security working under GDO license beyond the borders (see core/lore.md > Factions > GDO). **Theme** (user, 2026-12-15): a **hired operator**, **well armed for combat** but **more often than not not expecting to find any**.
 
-Look: corporate private security — polished body armor, branded, standardized gear.
+Look: corporate private security — polished body armor, branded, standardized gear. **Equipment** (user, 2026-12-15): a **helmet**, an **ergonomic weapon**, and a **shield for cover** (the Riot Shield, below).
 
 Role intent: in the early game the Peacekeeper should feel like a great all-rounder. Later in the game it may become slightly redundant as specialized units take over.
+
+**Gameplay uses** (user, 2026-12-15; numbers pass: systems/units.md > Infantry relationships):
+- **A great attack for combat and micro**: **not too fast** (so it isn't overly bothered by armour), with **most of its attack cycle in the Reload phase**, during which it can move (systems/combat.md > Reloading), so it can **shoot and move**.
+- **Good stats**, and it **doesn't use up a worker** (training a Militant uses up a Recruit).
+- **Slower and shorter-ranged than both heavy-infantry factions' generics** (the Syndicate Guard and the Colonists Rifle Legionnaire), so it **needs support** from the Rocketman or another long-range unit.
+- **The Riot Shield opens up micro in prolonged engagements.**
+- GDO **needs no house-style buildings** to support a large army, which benefits it.
 
 ## Faction - GlobalDefenseOrganization
 ## Silhouette - near-circle, **27 su across** (LightInfantry standard: systems/units.md > Infantry by faction; user, 2026-12-15; was a 24x24 square)
@@ -36,7 +43,7 @@ Role intent: in the early game the Peacekeeper should feel like a great all-roun
 - Damage: 10
 - Range: 4 grid units (placeholder. **Orderings**, user, 2026-12-15: the Rifle Legionnaire, Slinger and Guard are **faster and longer-ranged**, so they can kite it; the Rocketman is its answer: systems/units.md > Infantry relationships > Kiters of the Peacekeeper)
 - MinRange: 0
-- AimDuration: 2 frames
+- AimDuration: 2 frames (timings placeholders; **most of the cycle must be Reload**, and the rate **not too fast**: user, 2026-12-15)
 - FiringDuration: 1 frame
 - CooldownDuration: 2 frames
 - ReloadDuration: 12 frames
