@@ -3124,3 +3124,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T19:40:00Z — Gunner cycle revised
 - User: Gunner 1.5 s instead of 1.625. Change 0749.
+
+## 2026-12-16T19:50:00Z — Agent cycle
+- User: Agent 0.875 s. Change 0750.
