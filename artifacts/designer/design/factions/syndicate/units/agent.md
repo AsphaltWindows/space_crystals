@@ -15,8 +15,8 @@ The Agent is the Syndicate's cyborg worker unit. Agents construct Tunnels and de
 
 ## Silhouette - near-circle, **41 su across** (HeavyInfantry standard: systems/units.md > Infantry by faction; user, 2026-12-15; was a 36x36 square)
 ## MaxHP - 75
-## PointArmor - 1
-## FullArmor - 1
+## PointArmor - 0 (user, 2026-12-16; was 1: Agents and Grenadiers are very similar in toughness, no armour, more HP than the Peacekeeper: systems/units.md > Infantry relationships > Toughness)
+## FullArmor - 0 (user, 2026-12-16; was 1)
 ## SightRange - 5
 ## TunnelSpaceCost - 1
 ## Groupable - false

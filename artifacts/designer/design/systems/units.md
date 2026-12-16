@@ -215,7 +215,13 @@ The user sets **orderings first** ("ordinalities"); numbers are then chosen to f
 - **Attack feel** (user, 2026-12-15; phases: long Aim worst, long Cooldown middle, long Reload most control-friendly: systems/combat.md > AttackPhase): **clunkiness Gunner > Legionnaire (Rifle) > Guard > Peacekeeper** (the Peacekeeper and the Agent are the microable ones, most of the cycle in Reload). The **Militant** isn't clunky, but attacks so fast there's little to squeeze out of it with micro. **Burst per shot: Legionnaire (Rifle) > Guard; Peacekeeper > Guard > Militant.** **Overall DPS: Guard > Legionnaire (Rifle)**; the **Legionnaire (Sabre)** has **high** overall DPS.
 - **Area damage, Rocketman vs Grenadier** (user, 2026-12-15): **damage per shot Rocketman > Grenadier**; **blast area Grenadier > Rocketman**. So the Grenadier, though fast and long-ranged enough to kite much infantry, is not very effective against infantry unless they are grouped up.
 - **The Grenadier** (user, 2026-12-15): a **raider**, the offensive version of the Guard: harasses and damages buildings; the EMP Grenade is its escape from chasing vehicles; the fastest infantry, tied with the Agent (factions/syndicate/units/grenadier.md > Gameplay uses).
-- **Toughness**: the **Rocketman is frailer than the Peacekeeper**.
+- **Toughness** (user, 2026-12-16; HP and armour per unit, not per cost):
+  - **Softest: Recruit, Militant, Gunner**: **MaxHP 45, armour 0** (**settled**).
+  - **Rocketman**: **MaxHP 50–55, 60 at most; armour 0**. Frailer than the Peacekeeper (2026-12-15).
+  - **Peacekeeper, Guard**: **armour 1**.
+  - **Agent ≈ Grenadier** (very similar): **armour 0**, **more HP than the Peacekeeper**.
+  - **Guard**: **more HP than the Agent and Grenadier**.
+  - **Colonists**: Shields add an ambiguous amount of toughness (they regenerate continuously, but armour doesn't reduce damage to them: systems/combat.md > Shields); open.
 
 Considerations the user wants kept in mind (not rules):
 - **Early engagements must be balanced** ("if they're not there won't be late game"). Later, large armies favour **small units**: they pack more tightly without blocking each other's fire, so more of them fire at once.

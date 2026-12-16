@@ -20,7 +20,7 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 
 ## Silhouette - near-circle, **41 su across** (HeavyInfantry standard: systems/units.md > Infantry by faction; user, 2026-12-15; was a 36x36 square)
 ## MaxHP - 80
-## PointArmor - 1
+## PointArmor - 1 (user, 2026-12-16: Peacekeepers and Guards get 1 armour; systems/units.md > Infantry relationships > Toughness)
 ## FullArmor - 1
 ## SightRange - 5
 ## TunnelSpaceCost - 1
