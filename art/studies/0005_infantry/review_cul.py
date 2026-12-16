@@ -73,31 +73,56 @@ PICK_NOTES = [
 ]
 # How the Recruit changes with augmentation (user, 2026-12-16: "Let's go over how the recruit changes with
 # augmentations first"; "Metabolic augmentation should change the recruit into a slightly lower more
-# animalistic/athletic stance", with C2-N-RE2's "slightly more unfurled scarf"; then "C3-P-RM is good"). Round 3:
-# figures_cul3.py, prompts_cul3/, look references C2-N-RE4 (Constitution) and C2-N-RE2 (Metabolism, both).
-# (title, what it does, [(code, label, picked)]); the base's file is PICK's.
-AUG_ROUND = 'cul3'
+# animalistic/athletic stance", with C2-N-RE2's "slightly more unfurled scarf"; "C3-P-RM is good"; then "C3-P-RC looks
+# good C3-P-RB looks a little too different in terms of stance from the metabolism only"). Round 3: figures_cul3.py,
+# prompts_cul3/, look references C2-N-RE4 (Constitution) and C2-N-RE2 (Metabolism, both). Both was then remade as Pro
+# edits of C3-P-RM (prompts_cul3e/both_*): RB1 and RB2 from words alone, RB3 with a crop of C3-P-RC's body, its head
+# masked out, as the reference.
+# The four looks: (short name, code, file, caption, picked by the user)
 AUG = [
-    ('Unaugmented', 'frail · the base', [('C2-N-RE5', 'The base', False)]),
-    ('Enhanced Constitution', 'tougher, slower', [('C3-P-RC', 'Pro · my pick', False), ('C3-N-RC', 'Nano Banana 2', False)]),
-    ('Improved Metabolism', 'faster, frailer', [('C3-P-RM', 'Pro', True), ('C3-N-RM', 'Nano Banana 2', False)]),
-    ('Both', 'tougher and faster', [('C3-P-RB', 'Pro · my pick', False), ('C3-N-RB', 'Nano Banana 2', False)]),
+    ('unaugmented', 'C2-N-RE5', 'cul2e/C2-N-RE5.jpg', 'Unaugmented: frail · the base', False),
+    ('Constitution', 'C3-P-RC', 'cul3/gemini-3-pro-image_recruit_con_0.jpg', 'Constitution: tougher, slower', True),
+    ('Metabolism', 'C3-P-RM', 'cul3/gemini-3-pro-image_recruit_met_0.jpg', 'Metabolism: faster, frailer', True),
+    ('both', 'C3-P-RB3', 'cul3e/C3-P-RB3.jpg', 'Both: tougher and faster · my pick', False),
 ]
 AUG_NOTES = [
     'The design: at the Altar the cult\'s members "consume Space Crystals and fuse them into their flesh". So the crystal '
     'shows in the body: as hard plates grown out through the skin where it makes them tougher, and as glowing veins and '
     'eyes where it makes them faster. One look per combination, whatever the research level.',
-    'Constitution: heavy and powerful, upright on wide-set feet, the sleeves torn off, crystal plates on the shoulders, '
-    'forearms and back. C3-N-RC\'s crystal is bigger and brighter; at 64 px its cyan nearly outshines the player colour, '
-    'so my pick is C3-P-RC.',
+    'Constitution, your pick C3-P-RC: heavy and powerful, upright on wide-set feet, the sleeves torn off, crystal plates '
+    'on the shoulders, forearms and back.',
     'Metabolism, your pick C3-P-RM: thinner still, in a low, animal-like crouch, hands forward like claws, glowing veins '
     'and eyes, the wrap\'s loose end streaming as in C2-N-RE2.',
-    'Both: powerful and wiry, crouched with its fists up, shards and veins together. It has the loose, streaming scarf '
-    'too, since it has Metabolism. My pick is C3-P-RB, so that the three augmented looks come from the same painter.',
-    'At 64 px the four read apart by build and stance: the base slim and upright, Constitution broad, Metabolism low, '
-    'Both broad and crouched; the crystal adds points of cyan. Trained units keep their augmentations, so the Militant '
-    'and the Gunner will be these four bodies, armed.',
+    'Both: Metabolism\'s crouch with Constitution\'s build and crystal, remade on C3-P-RM (below).',
+    'At 64 px the four read apart: the base slim and upright, Constitution broad and upright with cyan shoulders, '
+    'Metabolism low, Both low with cyan shoulders and arms. Trained units keep their augmentations, so the Militant and '
+    'the Gunner will be these four bodies, armed.',
     'The cyan is still the game\'s placeholder for the crystals, whose own colour isn\'t chosen yet; these looks lean on it.',
+]
+# Both, remade on the Metabolism pick: (code, file, caption)
+BOTH = [
+    ('C3-P-RB1', 'cul3e/C3-P-RB1.jpg', 'From words alone'),
+    ('C3-P-RB2', 'cul3e/C3-P-RB2.jpg', 'From words, told to be bulkier'),
+    ('C3-P-RB3', 'cul3e/C3-P-RB3.jpg', 'With C3-P-RC\'s body as reference · my pick'),
+]
+BOTH_NOTES = [
+    'You found C3-P-RB\'s stance too different from Metabolism\'s, so Both now starts from your Metabolism pick: Pro '
+    'edited C3-P-RM, keeping its crouch, its hands, its face with the glowing eyes and veins, and the streaming wrap, '
+    'and gave it Constitution\'s build and crystal plates.',
+    'C3-P-RB1 and C3-P-RB2 were made from a description alone. In both, Pro took the tunic away and bared the chest, '
+    'which none of the other looks does.',
+    'C3-P-RB3 had a crop of C3-P-RC\'s body as its reference, with the head masked out so that the face stays '
+    'C3-P-RM\'s. It keeps the tunic over the chest, tears the sleeves off and has C3-P-RC\'s shards on both shoulders, '
+    'so it matches your Constitution pick. My pick.',
+    'At 64 px all three read as Metabolism\'s crouch with cyan on the shoulders and arms: they differ from Metabolism '
+    'more in the crystal than in the outline.',
+]
+# Round 3's other paintings, kept for reference: (code, file, caption)
+AUG_OTHERS = [
+    ('C3-N-RC', 'cul3/gemini-3.1-flash-image_recruit_con_0.jpg', 'Constitution, Nano Banana 2'),
+    ('C3-N-RM', 'cul3/gemini-3.1-flash-image_recruit_met_0.jpg', 'Metabolism, Nano Banana 2'),
+    ('C3-P-RB', 'cul3/gemini-3-pro-image_recruit_both_0.jpg', 'Both, Pro: fists up'),
+    ('C3-N-RB', 'cul3/gemini-3.1-flash-image_recruit_both_0.jpg', 'Both, Nano Banana 2: fists up'),
 ]
 MY_PICK = (None, None)  # round 2's "my pick" (C2-P-RH) is history now
 NOTES = [
@@ -144,18 +169,20 @@ def main(out):
                          for c, im, label, _m in edits)
     pick_im = Image.open(os.path.join(out, PICK[1])).convert('RGB')
     pick_card = card(pick_im, 'The base: your pick with C2-P-RE1\'s scarf', 'Recruit', label_code=PICK[0])
-    makers = {'P': 'gemini-3-pro-image', 'N': 'gemini-3.1-flash-image'}
-    units = {'RC': 'recruit_con', 'RM': 'recruit_met', 'RB': 'recruit_both'}
-    aug_ims = {c: pick_im if c == PICK[0] else painting(out, AUG_ROUND, makers[c.split('-')[1]], units[c[-2:]])
-               for _t, _s, opts in AUG for c, _l, _p in opts}
-    aug_panels = ''.join(f'''<section class="panel" aria-label="{title}">
-  <div class="unithead"><h3>{title}</h3><span class="size">{sub}</span></div>
-  <div class="opts">{''.join(card(aug_ims[c], label, f'Recruit, {title.lower()}', pick=p, label_code=c) for c, label, p in opts)}</div>
-</section>''' for title, sub, opts in AUG)
-    aug_rows = [strip([(tile(aug_ims[c], PX), n, c) for c, n in zip(
-        [PICK[0], f'C3-{m}-RC', f'C3-{m}-RM', f'C3-{m}-RB'], ['unaugmented', 'Constitution', 'Metabolism', 'both'])],
-        f'The four looks, {label}', f'The Recruit\'s four looks, {label}') for m, label in (('P', 'Pro'), ('N', 'Nano Banana 2'))]
+    def load(f):
+        return Image.open(os.path.join(out, f)).convert('RGB')
+    four = [(n, c, load(f), cap, p) for n, c, f, cap, p in AUG]
+    four_cards = ''.join(card(im, cap, 'Recruit', pick=p, label_code=c) for _n, c, im, cap, p in four)
+    four_row = strip([(tile(im, PX), n, c) for n, c, im, _cap, _p in four], 'The four looks at game size',
+                     'The Recruit\'s four looks')
     aug_notes = ''.join(f'<li>{n}</li>' for n in AUG_NOTES)
+    both = [(c, load(f), cap) for c, f, cap in BOTH]
+    both_cards = ''.join(card(im, cap, 'Recruit, both augmentations', label_code=c) for c, im, cap in both)
+    met = next(im for _n, c, im, _cap, _p in four if c == 'C3-P-RM')
+    both_row = strip([(tile(met, PX), 'Metabolism', 'C3-P-RM')] + [(tile(im, PX), 'both', c) for c, im, _cap in both],
+                     'Beside the Metabolism pick', 'The Metabolism pick and the three tries at Both')
+    both_notes = ''.join(f'<li>{n}</li>' for n in BOTH_NOTES)
+    aug_others = ''.join(card(load(f), cap, 'Recruit', label_code=c) for c, f, cap in AUG_OTHERS)
     aug_blocks = ''.join(f'''<figure class="block">{shot(uri(Image.open(os.path.join(out, 'inputs_cul3', f'{u}.png')).convert('RGB').crop((128, 0, 896, 768)).resize((300, 300), Image.LANCZOS), 'JPEG'), f'Our block-out, {n}', 300, c)}<figcaption>{n}</figcaption></figure>'''
                          for u, n, c in (('recruit_con', 'Constitution', 'C3-B-RC'), ('recruit_met', 'Metabolism', 'C3-B-RM'),
                                          ('recruit_both', 'Both', 'C3-B-RB')))
@@ -222,11 +249,6 @@ ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch }}
 .desc {{ color: var(--muted) }}
 .trio {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }}
 .picked {{ display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 20px; align-items: start }}
-.augpanels {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start }}
-.panel {{ background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 10px; min-width: 0 }}
-.opts {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }}
-.panel .card {{ border: 0; padding: 0; background: none }}
-.auglines {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px }}
 details {{ display: grid; gap: 10px }}
 summary {{ cursor: pointer; font: 500 .85rem var(--mono); color: var(--muted) }}
 .blocks {{ display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px }}
@@ -246,25 +268,29 @@ summary {{ cursor: pointer; font: 500 .85rem var(--mono); color: var(--muted) }}
 footer {{ color: var(--muted); font-size: .85rem; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px }}
 code {{ font-family: var(--mono); font-size: .85em }}
 @media (max-width: 1100px) {{ .quad {{ grid-template-columns: repeat(2, minmax(0, 1fr)) }} }}
-@media (max-width: 900px) {{ .augpanels, .auglines {{ grid-template-columns: minmax(0, 1fr) }} }}
 @media (max-width: 860px) {{ .trio, .picked {{ grid-template-columns: minmax(0, 1fr) }} }}
-@media (max-width: 520px) {{ .opts {{ grid-template-columns: minmax(0, 1fr) }} }}
 @media (max-width: 560px) {{ .quad {{ grid-template-columns: minmax(0, 1fr) }} }}
 </style>
 <main>
   <div class="intro">
     <p class="eyebrow">Study 0005 · Cults · the Recruit's augmentations</p>
     <h1>Cults Infantry Concepts</h1>
-    <p>How the Recruit, the base every Cults infantry unit is trained from, changes with augmentation. The base is your pick with C2-P-RE1's wrap and scarf, as you asked (C2-N-RE5). Your pick for Metabolism: <b>C3-P-RM</b>.</p>
+    <p>How the Recruit, the base every Cults infantry unit is trained from, changes with augmentation. Your picks: <b>C3-P-RC</b> for Constitution and <b>C3-P-RM</b> for Metabolism. Both is remade on C3-P-RM, so it keeps that stance. The base is your pick with C2-P-RE1's wrap and scarf, as you asked (C2-N-RE5).</p>
     <p class="muted">Every image has a code in its corner: C2-P-RH is Cults round 2 (round 1 had the Militant), Pro, Recruit with the hood; N is Nano Banana 2, B our block-out; a number after it is an edit of that painting (C2-P-RH1).</p>
-    <p class="ask"><b>To answer:</b> Constitution, C3-P-RC or C3-N-RC? Both, C3-P-RB or C3-N-RB? My picks: C3-P-RC and C3-P-RB. Then the weapons: the Militant and the Gunner as these four bodies, armed.</p>
+    <p class="ask"><b>To answer:</b> Both: C3-P-RB1, C3-P-RB2 or C3-P-RB3 (my pick)? And is C2-N-RE5 the base you meant? Then the weapons: the Militant and the Gunner as these four bodies, armed.</p>
   </div>
   <section aria-labelledby="aug">
     <h2 id="aug">How the Recruit changes with augmentation</h2>
-    <div class="augpanels">{aug_panels}</div>
-    <div class="auglines">{''.join(aug_rows)}</div>
+    <div class="quad">{four_cards}</div>
+    {four_row}
     <ul>{aug_notes}</ul>
-    <details><summary>Our block-outs for round 3</summary><div class="blocks">{aug_blocks}</div></details>
+  </section>
+  <section aria-labelledby="both" class="unit">
+    <h2 id="both">Both, remade on your Metabolism pick</h2>
+    <div class="trio">{both_cards}</div>
+    {both_row}
+    <ul>{both_notes}</ul>
+    <details><summary>Round 3's first paintings, and our block-outs</summary><div class="quad">{aug_others}</div><div class="blocks">{aug_blocks}</div></details>
   </section>
   <section aria-labelledby="pick" class="unit">
     <h2 id="pick">The base Recruit</h2>
