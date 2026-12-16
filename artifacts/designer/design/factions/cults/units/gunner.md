@@ -2,6 +2,12 @@
 
 The Gunner is the Cults' heavier-hitting combat infantry, trained from a Recruit at the Armory (requires owning a Gunworks). Shares the Militant's physical profile but trades air targeting and attack speed for a longer-range, harder-hitting ground attack that **can miss** (user, 2026-11-26).
 
+**Gameplay uses** (user, 2026-12-15; numbers pass: systems/units.md > Infantry relationships):
+- **Against high armour**: the Militant's attack is **low damage, high frequency**, so it does poorly against heavily armoured targets. The Gunner makes up for it with a **slow, high-damage** attack.
+- **Against kiting**: the Militant, at least until augmented, is in danger of being kited. The Gunner has **as high or higher range than any infantry that is faster than it**.
+
+**Downsides against the Militant** (user): it **can't shoot air**; it **can miss** fast-moving targets; it is **slower**, **more expensive**, and has a **relatively long Aim**.
+
 ## Entity Type - Unit
 ## Faction - TheCults
 ## UnitBase - LightInfantry
@@ -29,9 +35,9 @@ The Gunner is the Cults' heavier-hitting combat infantry, trained from a Recruit
 - TargetDomain: Ground
 - TargetType: SingleTarget
 - Damage: 16
-- Range: 5 grid units (**6** with Long Barrels, Gunworks one-off, user 2026-12-14: factions/cults/structures/gunworks.md > Research)
+- Range: 5 grid units (placeholder; **at least the range of every infantry faster than it**, i.e. all but the Rocketman: user, 2026-12-15; **6** with Long Barrels, Gunworks one-off, user 2026-12-14: factions/cults/structures/gunworks.md > Research)
 - MinRange: 2
-- AimDuration: 4 frames
+- AimDuration: 4 frames (placeholder; **relatively long**, longer than the Militant's: user, 2026-12-15)
 - FiringDuration: 4 frames (user, 2026-11-26; Q0126: was 2, too short for anything to leave the spot; at 4 a walking infantry unit can step off it)
 - CooldownDuration: 6 frames (was 8, shortened by the same 2 frames so the rate of fire is unchanged; designer placeholder)
 - ReloadDuration: 8 frames

@@ -2987,3 +2987,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T02:32:02Z — Q0283
 - User chose B: point-blank = up to the attacker's own extent toward the target (any contact = MaxDamage). Replaces 0697's half-width anchor. damage_by_distance.md, lancer.md. Change 0700.
+
+## 2026-12-16T02:56:05Z — Gunner purpose
+- User: Gunner = anti-armour complement to the Militant; anti-kiting (range ≥ every faster infantry); downsides vs Militant (no AA, can miss, slower, pricier, long Aim). gunner.md, units.md. Change 0701. Theme next.
