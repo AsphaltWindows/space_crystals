@@ -4321,6 +4321,7 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 | Q0290 | The Hornet's and the Rocketman's damage notes still measure a 24x24 infantry unit | **answered** by 0734 (A: the notes name the round unit; no implementation change) |
 | Q0291 | Where the rally point for units ejected from a Tunnel is set | **answered** by 0756 (A: a Tunnel has its own rally point, set as a production building's; ejected units go there), queued as TR; CS1's exit-stream test uses it on CS1's rebase |
 | Q0292 | Measured from its centre, the Assault Bike's MinRange no longer keeps its own blast off it | **open**, not blocking (MinRange stays 1 grid unit; the Bike tests' asserts that its own blast never hits it left failing till the answer; options: MinRange 1.25 or 1.5 grid units, the risk accepted, or a unit's own blast never hurting it) |
+| Q0293 | The Recruit's Expected throughput note still uses the 24 su square | **open**, not blocking (the build follows the rules; a lone trip measures 22 frames, the note's result; only its figures are stale) |
 
 ## Design change entries
 Last triaged: 0610.
