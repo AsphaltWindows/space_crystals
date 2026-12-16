@@ -1,8 +1,9 @@
-"""Study 0005 Syndicate review page: the latest round (3: in between, darker, black jumpsuits), how the Guard got
-there from rounds 1 and 2, the three leg mechanisms, and game-size views.
+"""Study 0005 Syndicate review page: the latest round (4: the liked Agent's look, a full exoskeleton, weapons clamped
+to the forearm or holstered in the thigh frame), how the Guard got there, and game-size views. Round 3's page (the
+three leg mechanisms) is this script at commit 69e2daf50.
 
-python3 review_syn.py OUT_DIR   (OUT_DIR holds r1/, syn2/, syn3/ and inputs_syn3/ from render.py, make_inputs.py and
-run.sh; writes OUT_DIR/syndicate_infantry.html)
+python3 review_syn.py OUT_DIR   (OUT_DIR holds r1/, syn2/, syn3/, syn4/, inputs_syn4/ and syn4_look_reference.jpg from
+render.py, make_inputs.py and run.sh; writes OUT_DIR/syndicate_infantry.html)
 """
 import os
 import sys
@@ -12,56 +13,53 @@ from PIL import Image
 from review import MODELS, tile, uri
 from review_r2 import CLOSE, PX, TRUE, card, painting, views
 
-ROUND = 'syn3'
+ROUND = 'syn4b'  # round 4 painted with a close-up of the look reference (syn4, with the whole image, copied its framing)
+INPUTS = 'inputs_syn4'
 
 UNITS = [
     ('agent', 'Agent', 'Worker and miner · pistol',
-     'A cyborg, exoskeleton-assisted worker who mines and smuggles crystals: a hood, goggles and a respirator '
-     'against the dust, a cybernetic forearm, a compact powered pick, a holstered pistol. It shares the '
-     'Grenadier\'s long-legged chassis.'),
+     'A cyborg, exoskeleton-assisted worker who mines and smuggles crystals, shown at work: the powered pick in '
+     'hand, the pistol in the holster on its right thigh frame. A hood, goggles and a respirator against the dust; a '
+     'skeletal cybernetic left arm. It shares the Grenadier\'s long-legged chassis.'),
     ('grenadier', 'Grenadier', 'Fastest raider · grenade launcher',
-     'The fastest raider, on the long-legged chassis: light kit, a bandolier of grenades with amber lights, goggles '
-     'and a bare face, and a heavy one-handed grenade launcher.'),
+     'The fastest raider, on the long-legged chassis, ready to fire: a heavy launcher clamped under the right '
+     'forearm, its barrel past the fist; a bandolier of grenades with amber lights; goggles and a bare face.'),
     ('guard', 'Guard', 'Elite tunnel guard · hand laser',
-     'Built for defence and a little slower: shorter, sturdier leg extensions, a fitted chest plate, the upper '
-     'exoskeleton (a spine strut and shoulder yoke), a helmet with a cybernetic eye, and a laser carbine on a '
-     'cable to the power pack, its emitter red like every Syndicate laser.'),
+     'Built for defence and a little slower, on shorter, sturdier legs: a chest plate, a helmet with a cybernetic '
+     'eye, and the laser clamped under the right forearm with a cable to the power pack, its emitter red like every '
+     'Syndicate laser.'),
 ]
 
-LEGS = [
-    ('agent', 'Leaf spring', 'a stilt with a curved spring behind the leg'),
-    ('agent_legs_strut', 'Telescopic strut', 'a straight strut with a shock absorber'),
-    ('agent_legs_hock', 'Jointed', 'bends backwards below the boot, like a hind leg'),
+# The weapon on the arm and holstered: (unit, label, note)
+HOLSTER = [
+    ('guard', 'On the arm', 'clamped under the forearm, aimed'),
+    ('guard_holstered', 'Holstered', 'unclipped into the thigh frame'),
 ]
 
 # The Guard through the rounds: (round, model, label, note)
 HISTORY = [
     ('r1', 'gemini-3-pro-image', 'Round 1', 'polished dark armour: too menacing and sleek'),
     ('syn2', 'gemini-3-pro-image', 'Round 2', 'hand-built brass and leather: too primitive'),
-    ('syn3', 'gemini-3-pro-image', 'Round 3 · Pro', 'in between, darker, a black jumpsuit'),
-    ('syn3', 'gemini-3.1-flash-image', 'Round 3 · NB2', 'the same, by Nano Banana 2'),
+    ('syn3', 'gemini-3-pro-image', 'Round 3', 'in between, darker, a black jumpsuit: closer'),
+    ('syn4b', 'gemini-3-pro-image', 'Round 4', 'a full exoskeleton, the laser on the arm'),
 ]
 
 # Captions that replace a painting's usual one: (model, unit) -> text.
-FLAGS = {
-    ('gemini-3-pro-image', 'agent_legs_hock'): 'Pro turned it around in all three tries (the second shown)',
-}
+FLAGS = {}
 
 NOTES = [
-    'One faction at a glance: black silhouettes with blue shoulders and amber cells on the back. At true size the '
-    'Syndicate are the darkest units so far, which suits their dark theme, and they stand out from the dirt by value.',
-    'Player colour shows from the front and the back, less from the side. In the model I\'d run the shoulder panels '
-    'down the upper arms so every facing shows it.',
-    'Weapons at game size: the Guard\'s red laser reads at once, the Grenadier\'s launcher as a dark bar; the Agent\'s '
-    'pick barely, mostly by its amber light.',
-    'The legs: at 64 px the three look nearly alike, so the choice is about the look up close and how the walk moves '
-    '(a springy bounce for the leaf spring). Pro turned the jointed-leg Agent around in all three tries: the joint '
-    'bending backwards reads like a knee seen from behind, which blurs which way the unit faces. I\'d take the leaf '
-    'spring: it says "stilts that make you fast" and keeps the facing clear.',
-    'The dark frames sit close to the black suits, so at game size they read as long legs rather than as machinery. '
-    'A lighter steel for the frames would show them off, at some cost to the darkness you asked for.',
-    'Both models agree on the look this time. Pro adds detail to the frames; Nano Banana 2 stays closer to our poses. '
-    'Pro also turned the spring-legged Agent around once before keeping the view on the second try.',
+    'Your Agent\'s look carried over to all three: blue shoulder and sleeve panels, skeletal arm frames, amber cells, '
+    'and the hood, goggles and respirator.',
+    'The weapons on the forearm read clearly; at true size the Guard\'s red laser still does. The holstered laser '
+    'reads too, by its dim red tube on the thigh. The Agent\'s holstered pistol shows only up close.',
+    'With the upper sleeves blue, player colour shows from every side, and at 64 px it reads more clearly than in '
+    'round 3.',
+    'The spine column sits behind the power pack, and the camera mostly sees units from the front, so it shows '
+    'when a unit faces away. From the front the arm and leg frames carry the exoskeleton.',
+    'Nano Banana 2 gave the Grenadier a respirator; the prompt asked for a bare face, which Pro kept.',
+    'How it was made: given your Agent as a whole image, the models copied its framing in six of eight paintings '
+    '(large, cut off at the feet). A close-up of it worked. I retried two paintings: a shadow on the wrong side, '
+    'and one figure too large.',
 ]
 
 
@@ -94,15 +92,14 @@ def lineup(out, model, label, px=PX):
 
 def main(out):
     history = ''.join(column(painting(out, rnd, m, 'guard'), label, note, 'Guard') for rnd, m, label, note in HISTORY)
-    legs = ''
-    for m, mlabel in MODELS:
-        cols = ''.join(column(painting(out, ROUND, m, u), label, FLAGS.get((m, u), sub), f'Agent by {mlabel}')
-                       for u, label, sub in LEGS)
-        legs += f'<p class="rowlabel">{mlabel}</p><div class="ladder three">{cols}</div>'
+    holster = ''.join(column(painting(out, ROUND, m, u), f'{label} · {mlabel}', FLAGS.get((m, u), sub), 'Guard')
+                      for m, mlabel in MODELS for u, label, sub in HOLSTER)
+    ref = Image.open(os.path.join(out, 'syn4_look_reference.jpg')).convert('RGB')
+    ref = uri(ref.resize((360, 360), Image.LANCZOS), 'JPEG')
     rows = ''.join(lineup(out, m, label) for m, label in MODELS)
     units = []
     for key, title, role, desc in UNITS:
-        cards = [card(Image.open(os.path.join(out, f'inputs_{ROUND}', f'{key}.png')).convert('RGB'), 'Our block-out', title)]
+        cards = [card(Image.open(os.path.join(out, INPUTS, f'{key}.png')).convert('RGB'), 'Our block-out', title)]
         for m, label in MODELS:
             im = painting(out, ROUND, m, key)
             if im:
@@ -143,6 +140,11 @@ section {{ display: grid; gap: 14px; min-width: 0 }}
 .rowlabel {{ font: 500 .8rem var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted) }}
 .ladder {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }}
 .ladder.three {{ grid-template-columns: repeat(3, minmax(0, 1fr)) }}
+.introrow {{ display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 20px; align-items: start }}
+.introtext {{ display: grid; gap: 10px }}
+.ref {{ margin: 0; display: grid; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px }}
+.ref img {{ width: 100%; height: auto; border-radius: 4px; display: block }}
+.ref figcaption {{ font-size: .8rem; color: var(--muted) }}
 .rung {{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 8px; min-width: 0; align-content: start }}
 .rung figcaption {{ font-size: .85rem; color: var(--muted) }}
 .rung figcaption b {{ color: var(--fg); font-weight: 600 }}
@@ -169,24 +171,32 @@ ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch }}
 .small span {{ font: .75rem var(--mono); color: var(--muted) }}
 footer {{ color: var(--muted); font-size: .85rem; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px }}
 code {{ font-family: var(--mono); font-size: .85em }}
-@media (max-width: 860px) {{ .trio, .lineups, .ladder.three {{ grid-template-columns: minmax(0, 1fr) }} .ladder {{ grid-template-columns: repeat(2, minmax(0, 1fr)) }} }}
+@media (max-width: 860px) {{ .trio, .lineups, .ladder.three, .introrow {{ grid-template-columns: minmax(0, 1fr) }} .ref {{ max-width: 280px }} .ladder {{ grid-template-columns: repeat(2, minmax(0, 1fr)) }} }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · Syndicate · round 3</p>
+    <p class="eyebrow">Study 0005 · Syndicate · round 4</p>
     <h1>Syndicate Infantry Concepts</h1>
-    <p>Round 3, from your notes on round 2: in between, and darker. The people wear sleek black jumpsuits. Their augmentations stay exposed and skeletal, but in machined dark steel with neat cable bundles, not brass, copper and leather: leg extensions with a frame down each leg and a stilt under each boot, and a compact power pack with amber cells. Player colour is a panel across the suit's shoulders. As before: realistic proportions, 64 px per tile, two image models painting over our clay figures.</p>
-    <p class="ask"><b>To answer:</b> is round 3 the balance you had in mind? And which legs: the leaf spring (my pick), the telescopic strut or the jointed one?</p>
+    <div class="introrow">
+      <div class="introtext">
+        <p>Round 4, from your notes on round 3. The Agent you liked is now the look reference: each painting gets a close-up of it as a second image, to take its look but keep our camera and pose. Every unit wears a full exoskeleton: a band round the hips, a segmented spine column from the hips to the base of the skull, a shoulder yoke, and struts with actuators along the arms and legs. Weapons clamp under the right forearm, the barrel past the fist, and unclip into a holster built into the frame on the right thigh. Player colour now runs down the upper sleeves too, so it shows from every side. The legs stay on the leaf spring, my pick from round 3.</p>
+        <p class="ask"><b>To answer:</b> is this there, or what's still off? And does the holster on the thigh work for you, or should the weapon stow somewhere else (the back, the hip)?</p>
+      </div>
+      <figure class="ref">
+        <img src="{ref}" alt="The round-3 Agent you called quite good: black jumpsuit with blue shoulder panels, hood, goggles, respirator, skeletal left arm, powered pick" width="360" height="360">
+        <figcaption>The Agent you liked (round 3): the look reference</figcaption>
+      </figure>
+    </div>
   </div>
   <section aria-labelledby="history">
-    <h2 id="history">From round 1 to round 3</h2>
-    <p class="muted">The Guard in each round.</p>
+    <h2 id="history">From round 1 to round 4</h2>
+    <p class="muted">The Guard in each round, by Nano Banana Pro.</p>
     <div class="ladder">{history}</div>
   </section>
-  <section aria-labelledby="legs">
-    <h2 id="legs">Which legs?</h2>
-    <p class="muted">The Agent with three leg mechanisms. Each lifts the boots about 7 su off the ground (the Guard's, 4.5 su). The Grenadier and the Guard below use the leaf spring.</p>
-    {legs}
+  <section aria-labelledby="holster">
+    <h2 id="holster">On the arm, and holstered</h2>
+    <p class="muted">The Guard's laser clamped to the forearm, and unclipped into the holster on its thigh frame, by both models.</p>
+    <div class="ladder">{holster}</div>
   </section>
   <section aria-labelledby="lineup">
     <h2 id="lineup">The three at game size</h2>
@@ -199,7 +209,7 @@ code {{ font-family: var(--mono); font-size: .85em }}
   </section>
   {''.join(units)}
   <footer>
-    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (<code>figures_syn3.py</code>, <code>prompts_syn3/</code>; round 2: <code>figures_syn2.py</code>, <code>prompts_syn2/</code>). Sizes are placeholders until the design settles them. Round 1, all four factions: <a href="https://claude.ai/artifact/Gs6Kou5mPXMiND9ddMGKMN">Infantry Concepts</a>. The GDO: <a href="https://claude.ai/artifact/VjgTRCjiHipn39d9gQ3gfi">GDO Infantry Concepts</a>.</p>
+    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (<code>figures_syn4.py</code>, <code>prompts_syn4/</code>; earlier rounds: <code>figures_syn2.py</code>, <code>figures_syn3.py</code> and their prompts). Sizes are placeholders until the design settles them. Round 1, all four factions: <a href="https://claude.ai/artifact/Gs6Kou5mPXMiND9ddMGKMN">Infantry Concepts</a>. The GDO: <a href="https://claude.ai/artifact/VjgTRCjiHipn39d9gQ3gfi">GDO Infantry Concepts</a>.</p>
   </footer>
 </main>
 '''
