@@ -3094,3 +3094,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T17:45:00Z — Sabre damage
 - User: Sabre 12 per hit; rate a little faster than the Peacekeeper, a little slower than the Guard. Change 0739.
+
+## 2026-12-16T17:55:00Z — Slinger missile deferred
+- User: Slinger (Missile) stats deferred (air only); target ~2.5x the Militant's DPS. Change 0740.
