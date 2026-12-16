@@ -1,5 +1,8 @@
 """Study 0005 Colonists review page: the Legionnaire, the base of the Colonists' look.
 
+Round 6 (figures_col6.py, prompts_col6/, edits prompts_col6e/), on top: the gun fired from the shoulder with both
+hands, the user's ask after picking L3-N-LC5's sword. Round 5 below it, folded.
+
 Round 5 (figures_col5.py, prompts_col5/, edits prompts_col5e/), on top: the Legionnaire's two forms as pairs, the sword
 form from Pro edits of the user's pick L3-N-LC1 (a smaller gun; the blade smoother, longer or both) and the rifle form
 painted over a new block-out with L3-N-LC1 as the look reference, or edited from L3-N-LC1. Then the pick and the bulky
@@ -51,10 +54,38 @@ PICK = ('L3-N-LC1', 'col4e/L3-N-LC1.jpg', 'Your pick: the closed helmet')
 GUNFIX = [('L3-N-LC3', 'col4e/L3-N-LC3.jpg', 'The bulky gun, by words'),
           ('L3-N-LC4', 'col4e/L3-N-LC4.jpg', "The bulky gun, after L3-N-LO1's")]
 GUN = (300, 200, 520, 440)  # the right hip and the gun
+# Round 6: the user, after round 5: "I kike [like] the LC5 sword", then "I want the gun to be something that's shot from
+# the shoulder (2 hands)".
+PAIR6 = [('L3-N-LC11', 'col6e/L3-N-LC11.jpg', 'Sword form: L3-N-LC11'), ('L5-N-LG1', 'col6e/L5-N-LG1.jpg', 'Rifle form: L5-N-LG1')]
+SWORDS6 = [('L3-N-LC5', 'col5e/L3-N-LC5.jpg', 'Your sword form'), ('L3-N-LC9', 'col6e/L3-N-LC9.jpg', 'The rifle at the hip'),
+           ('L3-N-LC11', 'col6e/L3-N-LC11.jpg', 'L5-N-LG1\'s rifle at the hip'), ('L3-N-LC10', 'col6e/L3-N-LC10.jpg', 'The rifle on the back')]
+RIFLES6 = [('L6-B-LG', 'inputs_col6/legionnaire_rifle6.png', 'Our block-out'), ('L6-N-LG', 'col6e/L6-N-LG.jpg', 'Painted over it'),
+           ('L6-P-LG', 'col6e/L6-P-LG.jpg', 'Painted over it, Pro'), ('L5-N-LG1', 'col6e/L5-N-LG1.jpg', 'L5-N-LG, edited')]
+HOLSTER6 = (330, 80, 730, 520)   # the hip, the back and the shoulders
+SHOULDER6 = (360, 90, 780, 470)  # the rifle at the shoulder
+NOTES6 = [
+    '<b>"Shot from the shoulder (2 hands)"</b>: I read it as a rifle braced against the shoulder, not a launcher resting on '
+    'top of it. The design makes an over-the-shoulder launcher the Slinger\'s main tell, and says both the Legionnaire '
+    '(Rifle) and the Slinger (Rifle) hold a rifle.',
+    '<b>The rifle form.</b> A new block-out, L6-B-LG, raises a short, thick rifle to the right shoulder. Both models painted '
+    'over it with L3-N-LC5 as the look reference, but L6-N-LG and L6-P-LG hold the rifle low at the waist instead. '
+    'L6-N-LG\'s eyes also glow violet, and L6-P-LG\'s sheathed blade glows as if it were drawn. L5-N-LG1, round 5\'s rifle '
+    'form edited by words, is the one that fires from the shoulder: the stock braced at the right shoulder, the rifle '
+    'level and aimed, both hands on it.',
+    '<b>The sword form</b> is your L3-N-LC5, changed only at the gun, which is now the rifle, put away. L3-N-LC9 hangs it at '
+    'the right hip. L3-N-LC11 makes it L5-N-LG1\'s rifle, from a crop of it, so that both forms carry one gun. L3-N-LC10 '
+    'slings it on the back, but its muzzle then rises past the left shoulder, the Slinger\'s tell, so not that one.',
+    'L5-N-LG1\'s rifle is longer than the one at the hip in L3-N-LC11, and longer than the design\'s "not too long". '
+    'If you like the pair, I would shorten it to match, so that both forms carry the same short rifle.',
+    'At 64 px the forms read apart: the sword form by its violet arc, the rifle form by a dark bar level with the '
+    'shoulders, with a violet point at its muzzle.',
+]
+
 # Round 5: the user, on L3-N-LC1 and its gun fixes (2026-12-16): "I think the gun needs to be smaller and we probably
 # need to make the images in pairs. 1 holding rifle 1 holding sword. I like the new tail. The sword can be a bit longer
 # maybe? I'm not sure or a smoother shape".
-PAIR = [('L3-N-LC7', 'col5e/L3-N-LC7.jpg', 'Sword form: L3-N-LC7'), ('L5-N-LG', 'col5e/L5-N-LG.jpg', 'Rifle form: L5-N-LG')]
+# The user: "I like the LC5 sword" (2026-12-16): the sword form is L3-N-LC5; the rifle form is still open (my pick L5-N-LG).
+PAIR = [('L3-N-LC5', 'col5e/L3-N-LC5.jpg', 'Sword form: L3-N-LC5'), ('L5-N-LG', 'col5e/L5-N-LG.jpg', 'Rifle form: L5-N-LG')]
 SWORDS = [('L3-N-LC1', 'col4e/L3-N-LC1.jpg', 'Before'), ('L3-N-LC5', 'col5e/L3-N-LC5.jpg', 'A smoother blade'),
           ('L3-N-LC6', 'col5e/L3-N-LC6.jpg', 'A longer blade'), ('L3-N-LC7', 'col5e/L3-N-LC7.jpg', 'Longer and smoother')]
 RIFLES = [('L5-B-LG', 'inputs_col5/legionnaire_rifle5.png', 'Our block-out'),
@@ -258,11 +289,11 @@ def main(out):
     pair = [(c, load(os.path.join(out, f)), lab) for c, f, lab in PAIR]
     def mine(html):  # card() tags the user's pick; round 5's tags are mine, not yet the user's
         return html.replace('>your pick<', '>my pick<')
-    pair_cards = ''.join(mine(card(im, lab, sabre if i == 0 else rifle_t, pick=True, label_code=c))
-                         for i, (c, im, lab) in enumerate(pair))
+    pair_cards = (card(pair[0][1], pair[0][2], sabre, pick=True, label_code=pair[0][0])
+                  + mine(card(pair[1][1], pair[1][2], rifle_t, pick=True, label_code=pair[1][0])))
     swords = [(c, load(os.path.join(out, f)), lab) for c, f, lab in SWORDS]
     rifles = [(c, load(os.path.join(out, f)), lab) for c, f, lab in RIFLES]
-    sword_cards = ''.join(mine(card(im, f'{lab}: {c}', sabre, pick=(c == PAIR[0][0]), label_code=c)) for c, im, lab in swords[1:])
+    sword_cards = ''.join(card(im, f'{lab}: {c}', sabre, pick=(c == PAIR[0][0]), label_code=c) for c, im, lab in swords[1:])
     rifle_cards = ''.join(mine(card(im, f'{lab}: {c}', rifle_t, pick=(c == PAIR[1][0]), label_code=c)) for c, im, lab in rifles[1:])
     sword_figs = ''.join(head_fig(im, c, f'{c}, {lab.lower()}: the sabre and the holstered gun, 2x', BLADE)
                          for c, im, lab in swords)
@@ -273,8 +304,22 @@ def main(out):
                               zip(swords[1:] + rifles[1:], ['Smoother', 'Longer', 'Both', 'Rifle', 'Rifle, Pro', 'Rifle, edit'])],
                              'All of round 5'))
     notes5 = ''.join(f'<li>{n}</li>' for n in NOTES5)
-    ref = shot(uri(load(os.path.join(out, PICK[1])).crop((180, 0, 820, 760)).resize((345, 410), Image.LANCZOS), 'JPEG'),
-               'Your pick, L3-N-LC1: the closed helmet, the whole figure', 345, 'L3-N-LC1')
+    pair6 = [(c, load(os.path.join(out, f)), lab) for c, f, lab in PAIR6]
+    pair6_cards = ''.join(mine(card(im, lab, sabre if i == 0 else rifle_t, pick=True, label_code=c))
+                          for i, (c, im, lab) in enumerate(pair6))
+    swords6 = [(c, load(os.path.join(out, f)), lab) for c, f, lab in SWORDS6]
+    rifles6 = [(c, load(os.path.join(out, f)), lab) for c, f, lab in RIFLES6]
+    sword6_cards = ''.join(mine(card(im, f'{lab}: {c}', sabre, pick=(c == PAIR6[0][0]), label_code=c)) for c, im, lab in swords6[1:])
+    rifle6_cards = ''.join(mine(card(im, f'{lab}: {c}', rifle_t, pick=(c == PAIR6[1][0]), label_code=c)) for c, im, lab in rifles6[1:])
+    sword6_figs = ''.join(head_fig(im, c, f'{c}, {lab.lower()}: the rifle put away, 2x', HOLSTER6) for c, im, lab in swords6)
+    rifle6_figs = ''.join(head_fig(im, c, f'{c}, {lab.lower()}: the rifle at the shoulder, 2x', SHOULDER6) for c, im, lab in rifles6)
+    pair6_lineups = (lineup([(c, im, 'Sword' if i == 0 else 'Rifle') for i, (c, im, _l) in enumerate(pair6)], 'The pair')
+                     + lineup([(c, im, n) for (c, im, _l), n in
+                               zip(swords6[1:] + rifles6[1:], ['At the hip', 'Same rifle', 'On the back', 'Rifle', 'Rifle, Pro', 'Rifle, edit'])],
+                              'All of round 6'))
+    notes6 = ''.join(f'<li>{n}</li>' for n in NOTES6)
+    ref = shot(uri(load(os.path.join(out, PAIR[0][1])).crop((180, 0, 820, 760)).resize((345, 410), Image.LANCZOS), 'JPEG'),
+               'Your sword form, L3-N-LC5: the whole figure', 345, 'L3-N-LC5')
     picks = [(PICK[0], load(os.path.join(out, PICK[1])), PICK[2])] + [(c, load(os.path.join(out, f)), lab) for c, f, lab in GUNFIX]
     pick_cards = ''.join(card(im, lab, title, pick=(c == PICK[0]), label_code=c) for c, im, lab in picks)
     gun_figs = ''.join(head_fig(im, c, f'{c}: the right hip and the gun, 2x', GUN) for c, im, _l in picks)
@@ -369,38 +414,65 @@ code {{ font-family: var(--mono); font-size: .85em }}
     <h1>Colonists Infantry Concepts</h1>
     <div class="introrow">
       <div class="introtext">
-        <p>The Legionnaire in both its forms, side by side: the sword form and the rifle form. From your pick, <b>L3-N-LC1</b>, the closed helmet, I made three changes. The gun is smaller, and it hangs holstered at the hip in the sword form. The blade is smoother, longer, or both. And the rifle form is new: the same soldier holding that gun, with the sabre sheathed at its hip. The tail stays as you liked it.</p>
-        <p class="muted">Every image has a code in its corner: L3-N-LC7 is the seventh edit of L3-N-LC (Colonists round 3, Nano Banana 2, closed helmet); L5-N-LG is round 5's painting of it holding its gun; P is Pro, B our block-out.</p>
-        <p class="ask"><b>To answer:</b> is this pair the Legionnaire? Which blade: smoother (L3-N-LC5), longer (L3-N-LC6) or both (L3-N-LC7, my pick)? And which rifle form: L5-N-LG (my pick), L5-P-LG or L3-N-LC8?</p>
+        <p>The Legionnaire in both its forms, side by side. You chose L3-N-LC5's sword, and asked for a gun fired from the shoulder with both hands. So the gun is now a rifle with a stock: the rifle form raises it to its right shoulder, and the sword form carries it put away at the hip. In the rifle form the sabre still hangs sheathed at the hip, and the tail stays as you liked it.</p>
+        <p class="muted">Every image has a code in its corner: L3-N-LC11 is the eleventh edit of L3-N-LC (Colonists round 3, Nano Banana 2, closed helmet); L5-N-LG1 is the first edit of round 5's painting of it holding its gun; P is Pro, B our block-out.</p>
+        <p class="ask"><b>To answer:</b> is this pair the Legionnaire: L3-N-LC11 with the rifle at its hip, and L5-N-LG1 firing it from the shoulder? And shall I shorten L5-N-LG1's rifle to the one at the hip, as the design's "not too long"?</p>
       </div>
       <figure class="ref">
         {ref}
-        <figcaption>The look all of them follow: your pick, L3-N-LC1</figcaption>
+        <figcaption>The look all of them follow: your sword form, L3-N-LC5</figcaption>
       </figure>
     </div>
   </div>
-  <section aria-labelledby="pair">
-    <h2 id="pair">The pair</h2>
-    <div class="duo">{pair_cards}</div>
-    <p class="muted">My pick for each form. In the sword form the gun hangs holstered at the right hip; in the rifle form the sabre hangs there instead, sheathed.</p>
-    <div class="lineups">{pair_lineups}</div>
+  <section aria-labelledby="pair6">
+    <h2 id="pair6">The pair</h2>
+    <div class="duo">{pair6_cards}</div>
+    <p class="muted">My pick for each form: your sword form with the rifle put away at its hip, and the rifle at the shoulder with the sabre sheathed at the hip.</p>
+    <div class="lineups">{pair6_lineups}</div>
   </section>
-  <section aria-labelledby="swords">
-    <h2 id="swords">The sword form: the blade, and the smaller gun</h2>
-    <div class="trio">{sword_cards}</div>
-    <div class="headrow edits">{sword_figs}</div>
-    <p class="muted">Below, the sabre and the holstered gun at twice the painting's size, after L3-N-LC1 as you picked it. Pro changed only the blade and the gun.</p>
+  <section aria-labelledby="rifles6">
+    <h2 id="rifles6">The rifle form: fired from the shoulder</h2>
+    <div class="trio">{rifle6_cards}</div>
+    <div class="headrow edits">{rifle6_figs}</div>
+    <p class="muted">Below, the rifle and the shoulders at twice the painting's size, after the block-out L6-B-LG.</p>
   </section>
-  <section aria-labelledby="rifles">
-    <h2 id="rifles">The rifle form</h2>
-    <div class="trio">{rifle_cards}</div>
-    <div class="headrow edits">{rifle_figs}</div>
-    <p class="muted">Below, the hands, the gun and the sheathed sabre at twice the painting's size, after the block-out they are painted over.</p>
+  <section aria-labelledby="swords6">
+    <h2 id="swords6">The sword form: the rifle put away</h2>
+    <div class="trio">{sword6_cards}</div>
+    <div class="headrow edits">{sword6_figs}</div>
+    <p class="muted">Below, at twice the painting's size, after your L3-N-LC5. Pro changed only the gun.</p>
   </section>
-  <section aria-labelledby="notes5">
-    <h2 id="notes5">What I saw in round 5</h2>
-    <ul>{notes5}</ul>
+  <section aria-labelledby="notes6">
+    <h2 id="notes6">What I saw in round 6</h2>
+    <ul>{notes6}</ul>
   </section>
+  <details class="round">
+    <summary>Round 5: the pairs, a smaller gun and the blade</summary>
+    <div>
+      <section aria-labelledby="pair">
+        <h2 id="pair">The pair</h2>
+        <div class="duo">{pair_cards}</div>
+        <p class="muted">Your sword form, and my pick for the rifle form. In the sword form the gun hangs holstered at the right hip; in the rifle form the sabre hangs there instead, sheathed.</p>
+        <div class="lineups">{pair_lineups}</div>
+      </section>
+      <section aria-labelledby="swords">
+        <h2 id="swords">The sword form: the blade, and the smaller gun</h2>
+        <div class="trio">{sword_cards}</div>
+        <div class="headrow edits">{sword_figs}</div>
+        <p class="muted">Below, the sabre and the holstered gun at twice the painting's size, after L3-N-LC1 as you picked it. Pro changed only the blade and the gun.</p>
+      </section>
+      <section aria-labelledby="rifles">
+        <h2 id="rifles">The rifle form</h2>
+        <div class="trio">{rifle_cards}</div>
+        <div class="headrow edits">{rifle_figs}</div>
+        <p class="muted">Below, the hands, the gun and the sheathed sabre at twice the painting's size, after the block-out they are painted over.</p>
+      </section>
+      <section aria-labelledby="notes5">
+        <h2 id="notes5">What I saw in round 5</h2>
+        <ul>{notes5}</ul>
+      </section>
+    </div>
+  </details>
   <details class="round">
     <summary>Before: your pick, L3-N-LC1, and the bulky gun</summary>
     <div>
@@ -496,7 +568,7 @@ code {{ font-family: var(--mono); font-size: .85em }}
     </div>
   </details>
   <footer>
-    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (round 5: <code>figures_col5.py</code>, <code>prompts_col5/</code>, edits <code>prompts_col5e/</code>; round 4: <code>figures_col4.py</code>, edits <code>prompts_col4e/</code>; round 3: <code>figures_col3.py</code>, <code>prompts_col3/</code>, edits <code>prompts_col3e/</code>; round 2: <code>figures_col2.py</code>, <code>prompts_col2/</code>; round 1: <code>figures.py</code>). Sizes are placeholders until the design settles them. Round 1, all four factions: <a href="https://claude.ai/artifact/Gs6Kou5mPXMiND9ddMGKMN">Infantry Concepts</a>. The other factions: <a href="https://claude.ai/artifact/VjgTRCjiHipn39d9gQ3gfi">GDO</a>, <a href="https://claude.ai/artifact/PDSzXNmkcWt2hF8XNZaekk">Syndicate</a>, <a href="https://claude.ai/artifact/D74YSsBcrp9bfHT7zy6E3N">Cults</a>.</p>
+    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (round 6: <code>figures_col6.py</code>, <code>prompts_col6/</code>, edits <code>prompts_col6e/</code>; round 5: <code>figures_col5.py</code>, <code>prompts_col5/</code>, edits <code>prompts_col5e/</code>; round 4: <code>figures_col4.py</code>, edits <code>prompts_col4e/</code>; round 3: <code>figures_col3.py</code>, <code>prompts_col3/</code>, edits <code>prompts_col3e/</code>; round 2: <code>figures_col2.py</code>, <code>prompts_col2/</code>; round 1: <code>figures.py</code>). Sizes are placeholders until the design settles them. Round 1, all four factions: <a href="https://claude.ai/artifact/Gs6Kou5mPXMiND9ddMGKMN">Infantry Concepts</a>. The other factions: <a href="https://claude.ai/artifact/VjgTRCjiHipn39d9gQ3gfi">GDO</a>, <a href="https://claude.ai/artifact/PDSzXNmkcWt2hF8XNZaekk">Syndicate</a>, <a href="https://claude.ai/artifact/D74YSsBcrp9bfHT7zy6E3N">Cults</a>.</p>
   </footer>
 </main>
 '''
