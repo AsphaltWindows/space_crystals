@@ -7,7 +7,7 @@
 - `transporter.md` — **Transporter**: Robo Portal hover aircraft; no capacity; energy; Transport teleports one own unit to it (25 energy × Beacon Capacity)
 - `psion.md` — **Psion**: Bio Portal psionic heavy infantry (Psionic Amplifier); anti-vehicle disruptor: Disable (tether), Phase Anchor / Phase Shift (two-stage blink), Preservation (self-stasis); Disable and Preservation use energy, Phase Anchor a cooldown; strong melee attack
 - `carrier.md` — **Carrier**: Star Portal large aircraft (Navigation Spire), unarmed hovering Talon support: holds 6 Talons (Enter, or Star Portal rally into it), repairs and charges them aboard (Overcharge on exit), Launch Talons; air shield aura
-- `demolisher.md` — **Demolisher**: Heavy Portal treaded semi-siege vehicle: ramping energy beam, range 8 (outranges every static ground defense), narrow turret
+- `demolisher.md` — **Demolisher**: Heavy Portal treaded semi-siege vehicle: ramping energy beam, range 9 (outranges every static ground defense not on higher ground), narrow turret
 - `warden.md` — **Warden**: Heavy Portal hover vehicle, two antimatter weapons: missile salvo vs air, AoE torpedo vs ground; slow turning, quick starts/stops
 - `talon.md` — **Talon**: Star Portal all-round glider: instant plasma bolts, air and ground, ±30° turret, wide turns, unlimited ammo
 - `observer.md` — **Observer**: Flying invisible detector machine (Robo Portal; was "Scout", then "Wisp")

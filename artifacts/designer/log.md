@@ -3159,3 +3159,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Q0293 answered from the docs (0760): Recruit throughput note figures updated for the 27 su circle (21 su walk, still 22 frames).
 - User set ranges per tier "8 7 6 5 4 3 melee" (0761): Rocketman 8, Slinger (Missile) 7, Grenadier/Gunner 6, Legionnaire (Rifle)/Slinger (Rifle)/Guard 5, Peacekeeper/Militant 4, Agent 3, Sabre/Recruit melee. Gunner Long Barrels → 7. Files: systems/units.md, 10 unit docs, gunworks.md, assault_bike.md (note), demolisher.md (constraint flagged broken).
 - Flagged for the user: Demolisher range rule broken by garrisoned Rocketman/Gunner; LockRange 7 < Range 8; Bike range vs Grenadier; four units out-range their sight.
+- Demolisher (0762): user set Range 9, and its rule now covers defenses not on higher ground (garrisons on high ground may out-range it). 9 v 9 holds through footprint edges (≥64 su vs ≤49 su). Sight 8 vs Range 9 left open.
