@@ -3050,3 +3050,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T05:17:44Z — Drone out; common frame
 - User: Drone excluded from batch 1; Drone, Observer, Transporter share a common base frame. units.md, drone/observer/transporter docs. Change 0723.
+
+## 2026-12-16T05:20:17Z — Sabre sheathed
+- User: Legionnaire sabre sheathed at the hip in Rifle form (replaces switch-off). legionnaire docs. Change 0724.
