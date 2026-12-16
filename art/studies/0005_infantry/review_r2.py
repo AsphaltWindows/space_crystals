@@ -59,7 +59,22 @@ GUN = [
     ('r4', 'gun_2', '2 · Bigger, lighter', 'a lighter steel finish'),
     ('r4', 'gun_3', '3 · Held out', 'bigger, lighter, clear of the body'),
 ]
-GUN_PICK = 2
+GUN_PICK = 1
+
+# The Drone Operator as a woman (user, 2026-12-16: "Lets make the drone operator a woman"): Nano Banana Pro edits of
+# the picked painting (run_edits.sh, prompts_r5/), so only the person changes.
+WOMAN = [
+    ('r3', 'gemini-3.1-flash-image_drone_operator', 'Your pick', 'as you picked it'),
+    ('r5', 'woman_1', '1 · A woman', 'her face; the eyepiece is gone'),
+    ('r5', 'woman_2', '2 · A woman, ponytail', 'keeps the eyepiece'),
+]
+WOMAN_PICK = 2
+
+# The picks after the user's edits: (round, file stem) replacing the unit's original painting.
+FINAL = {
+    'peacekeeper': ('r4', 'gun_1'),
+    'drone_operator': ('r5', 'woman_2'),
+}
 
 
 def latest(unit):
@@ -119,13 +134,13 @@ def card(im, label, title, pick=False):
 </figure>'''
 
 
-def ladder_col(im, label, sub, pick):
+def ladder_col(im, label, sub, pick, tag_text='my pick', who='Peacekeeper'):
     big = uri(im.crop(CLOSE).resize((480, 480), Image.LANCZOS), 'JPEG')
-    tag = '<span class="pick">my pick</span>' if pick else ''
+    tag = f'<span class="pick">{tag_text}</span>' if pick else ''
     return f'''<figure class="rung{' picked' if pick else ''}">
   <figcaption><b>{label}</b> · {sub} {tag}</figcaption>
-  <img class="big" src="{big}" alt="Peacekeeper, {label.lower()}, {sub}: close-up" width="480" height="480">
-  {views(im, f'Peacekeeper, {sub},')}
+  <img class="big" src="{big}" alt="{who}, {label.lower()}, {sub}: close-up" width="480" height="480">
+  {views(im, f'{who}, {sub},')}
 </figure>'''
 
 
@@ -133,7 +148,11 @@ def lineup(out, model, label, px=PX):
     """One strip of the four units; model None takes each unit's pick."""
     strip = Image.new('RGB', (px * len(UNITS), px))
     for i, (u, *_r) in enumerate(UNITS):
-        im = painting(out, latest(u)[0], model or PICKS[u], u)
+        if model is None and u in FINAL:
+            rnd, stem = FINAL[u]
+            im = Image.open(sorted(glob.glob(os.path.join(out, rnd, f'{stem}_0.*')))[0]).convert('RGB')
+        else:
+            im = painting(out, latest(u)[0], model or PICKS[u], u)
         if im:
             strip.paste(tile(im, px), (i * px, 0))
     names = ', '.join(t for _, t, *_r in UNITS)
@@ -155,8 +174,11 @@ def main(out):
     rows = ''.join(lineup(out, m, label) for m, label in MODELS)
     picks = lineup(out, None, 'Your picks')
     guns = ''.join(ladder_col(Image.open(sorted(glob.glob(os.path.join(out, rnd, f'{stem}_0.*')))[0]).convert('RGB'),
-                              label, sub, i == GUN_PICK)
+                              label, sub, i == GUN_PICK, 'your pick')
                    for i, (rnd, stem, label, sub) in enumerate(GUN))
+    woman = ''.join(ladder_col(Image.open(sorted(glob.glob(os.path.join(out, rnd, f'{stem}_0.*')))[0]).convert('RGB'),
+                               label, sub, i == WOMAN_PICK, 'your pick', 'Drone Operator')
+                    for i, (rnd, stem, label, sub) in enumerate(WOMAN))
     units = []
     for key, title, role, desc in UNITS:
         rnd, inputs = latest(key)
@@ -205,6 +227,7 @@ p {{ margin: 0; max-width: 70ch }}
 section {{ display: grid; gap: 14px; min-width: 0 }}
 .muted {{ color: var(--muted) }}
 .ladder {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }}
+.ladder.three {{ grid-template-columns: repeat(3, minmax(0, 1fr)) }}
 .rung {{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 8px; min-width: 0; align-content: start }}
 .rung.picked, .card.picked {{ border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) }}
 .picks {{ max-width: calc((100% - 14px) / 2) }}
@@ -245,11 +268,17 @@ code {{ font-family: var(--mono); font-size: .85em }}
     <h1>GDO Infantry Concepts</h1>
     <p>The GDO's four infantry, thinner and more realistic as you asked: about seven heads tall, with real limb thickness and gear at its real size. The Rocketman wears no armour, so he is the slimmest. Round 3 makes your two changes: the Field Engineer's toolbox on his shoulder, and a more prominent drone on the Drone Operator's back. As before, I built clay figures at the game camera and two image models painted over them; each painting is one tile of ground, and shrunk to 64 pixels per tile, the scale you chose, it is what players will see.</p>
     <p class="ask"><b>Picked</b> (2026-12-16): you chose one painting per unit, marked <i>your pick</i> below. They are the references for the models, at 35 su tall and 64 px per tile.</p>
-    <p class="ask"><b>To answer:</b> which gun for the Peacekeeper? I'd take 2: a little bigger and lighter, with his pose unchanged.</p>
+    <p class="ask"><b>Drone Operator</b> (2026-12-16): a woman, as you asked; you took 2, which keeps the eyepiece and adds a ponytail. It is now her reference, and the line-up of your picks shows her and the Peacekeeper's new gun.</p>
+    <p class="ask"><b>Gun</b> (2026-12-16): you chose 1, a third longer in the same dark finish; the lighter one looked wrong to you. It is now the Peacekeeper's reference.</p>
   </div>
+  <section aria-labelledby="woman">
+    <h2 id="woman">The Drone Operator as a woman</h2>
+    <p class="muted">Edits of the painting you picked, so only the person changes: her face, a slightly narrower build. At 64 px per tile the three look the same; she reads as a woman up close, and the 3D model will give her a woman's build.</p>
+    <div class="ladder three">{woman}</div>
+  </section>
   <section aria-labelledby="gun">
     <h2 id="gun">The Peacekeeper's gun</h2>
-    <p class="muted">You asked for a more prominent gun. These are edits of the painting you picked, so only the gun changes. At game size, size alone barely shows; the lighter finish is what makes it read.</p>
+    <p class="muted">You asked for a more prominent gun. These are edits of the painting you picked, so only the gun changes. At game size, size alone barely shows; the lighter finish reads more, but looked wrong to you.</p>
     <div class="ladder">{guns}</div>
   </section>
   <section aria-labelledby="height">
