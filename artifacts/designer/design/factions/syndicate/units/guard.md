@@ -5,7 +5,7 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 **Gameplay uses** (user, 2026-12-15; numbers pass: systems/units.md > Infantry relationships):
 - **Tactical advantages over Peacekeepers and Militants**, but **quite expensive**.
 - **The most well-rounded all-rounder** of the basic infantry (barring the Colonists, whose Sabre Legionnaires do high DPS and are very efficient in small engagements).
-- **Attack profile**: **a little less microable than the Peacekeeper** (**less of its cycle in Reload, more in Cooldown**) and **a little less bursty**, but **nowhere near as rapid-fire as the Militant**.
+- **Attack profile**: **a little less microable than the Peacekeeper** (**less of its cycle in Reload, more in Cooldown**) and **a little less bursty**, but **nowhere near as rapid-fire as the Militant**. **Revised** (user, 2026-12-16): the Guard does the **same damage per shot as the Peacekeeper** and **fires faster** (replaces "a little less damage per shot").
 - **What it costs the Syndicate to field**: an early-expanding Syndicate also needs more Agents, so a big infantry army means an Optics Lab (or a Chemical Plant, for Grenadiers) **and an additional Hideout**, which takes Tunnel space and money.
 - **Not spammable** (user): its price or build time is to be adjusted later so that Guards (or Grenadiers) can't simply be massed to win the early game easily, e.g. from a forward Tunnel.
 
@@ -38,15 +38,15 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 - AttackType: FullyConnected (laser; instant hit, cannot miss)
 - TargetDomain: Universal (ground and air)
 - TargetType: SingleTarget
-- Damage: **7** (user, 2026-12-16; damage-per-shot ordering: systems/units.md > Infantry relationships > Damage per shot) (was 18)
+- Damage: **8** (user, 2026-12-16: **the same as the Peacekeeper's**, but the Guard fires faster; systems/units.md > Infantry relationships > Damage per shot) (was 18, an old placeholder; then 7 the same day)
 - Range: 3 grid units (placeholder; **must become longer than the Peacekeeper's**: tier with the Rifle Legionnaire and Slinger (Rifle), below the Gunner and Grenadier: systems/units.md > Infantry relationships > Base range and speed tiers, user, 2026-12-15)
 - MinRange: 0
-- AimDuration: 4 frames (placeholder; timings: **less Reload, more Cooldown than the Peacekeeper**, a little less damage per shot than it, far slower-firing than the Militant: user, 2026-12-15)
+- AimDuration: 4 frames (placeholder; timings: **less Reload, more Cooldown than the Peacekeeper**, far slower-firing than the Militant: user, 2026-12-15; **the same damage per shot as the Peacekeeper, but faster-firing**: user, 2026-12-16)
 - FiringDuration: 1 frame (placeholder)
 - CooldownDuration: 3 frames (placeholder)
 - ReloadDuration: 16 frames (placeholder)
 
-With the placeholder timings, one shot every 24 frames (1.5 s). **The timings no longer fit**: at Damage 7 this is under 5 damage per second, but the Guard needs **more overall DPS than the Legionnaire (Rifle)** (Attack feel); retune them in the numbers pass (attack rate).
+With the placeholder timings, one shot every 24 frames (1.5 s). **The timings no longer fit**: at Damage 8 this is under 6 damage per second, but the Guard must **fire faster than the Peacekeeper** and have **more overall DPS than the Legionnaire (Rifle)** (Attack feel); retune them in the numbers pass (attack rate).
 
 ## Sonic Grenade (ability)
 (user, 2026-12-15: **the Guard's and Grenadier's grenades were swapped**: the Grenadier had the Sonic Grenade and the Guard the EMP Grenade). A **targeted ability**: the Guard throws a **sonic grenade** at a spot; its burst **slows every infantry unit** in its area: their **movement speed and attack speed are lowered** for a time. (Effect: user, 2026-12-13, as the Grenadier's then.)

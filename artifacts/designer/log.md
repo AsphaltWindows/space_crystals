@@ -3071,3 +3071,7 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T07:00:00Z — Batch-1 damage per shot
 - User: Recruit 3, Militant 4, Agent 5, Guard 7, Peacekeeper 8, Legionnaire/Slinger (Rifle) 10, Gunner 14. Recorded in units.md > Infantry relationships > Damage per shot and unit docs; Guard timings flagged as no longer fitting Guard DPS > Rifle DPS. Not marked settled (asked). Change 0730. New blocking Director questions Q0288, Q0289 noted.
+
+## 2026-12-16T07:15:00Z — Guard damage 8; Q0288 answered D
+- User: Guard damage per shot = Peacekeeper's 8, fires faster (replaces Peacekeeper > Guard burst). 18 was an old placeholder. Change 0731.
+- Q0288: user chose D (stall accepted without a rally point). Remarked backward steps seem strange in general; to raise with Q0289. Change 0732.
