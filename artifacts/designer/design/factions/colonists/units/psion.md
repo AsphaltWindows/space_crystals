@@ -4,6 +4,15 @@
 
 (user, 2026-12-11) The Colonists' **psionic infantry**: a **slippery anti-vehicle disruptor**. It **shuts down a ground vehicle** with a psionic tether (**Disable**), gets in and out with a **two-stage blink** (**Phase Anchor**, then **Phase Shift**), and saves itself by putting **itself in stasis** (**Preservation**), during which its Disable holds. Every ability runs on its **own cooldown**; it has **no energy**. All its abilities are **Shift-queueable** (user, 2026-12-12; Phase Shift only once Phase Anchor has actually launched). Between abilities it fights with a **strong melee attack** (user, 2026-12-12), so its kit pulls it in close: blink next to a vehicle, Disable it (a disabled vehicle can't fire back) and cut it down.
 
+**Role intent** (user, 2026-12-16): a **strong support fighter** that can **disable vehicles** and **enter and exit fights**.
+
+**Lore / theme** (user, 2026-12-16; **lore, not its gameplay use**):
+- **Basically a commando.** A Psion is a member of Colonist society who has **committed to developing themselves in the martial arts**: as a **commander** (through **telepathic control**), in **hand-to-hand combat** ("hand to hand command", read as combat), and in **psionic powers**.
+- **Employment**: Psions are **employed by various Colonist enterprises** when **high-touch military operations** are required.
+- **Temperament**: **reasonably intelligent**, but with **a tendency to be a bit of loose cannons**. They **follow a code**, maybe not unlike the Japanese samurai code, and **want to prove themselves as great warriors**.
+- **Few chances to prove it**: the opportunity is often short, because **most worlds the Colonists mine crystals from provide no resistance at all**, and don't even require the Psions' presence.
+- Designer note: "commander through telepathic control" is lore. No gameplay command ability follows from it unless the user adds one.
+
 (Design note, user, 2026-12-11: an AoE psionic caster was also considered, since the Colonists have little ground area damage; the user preferred this unit for the infantry, partly to avoid a copy of another game's psionic caster. Area damage may come from another unit, e.g. the tentative psionic aircraft.)
 
 ## Entity Type - Unit
