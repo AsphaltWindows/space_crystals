@@ -125,6 +125,34 @@ AUG_OTHERS = [
     ('C3-P-RB', 'cul3/gemini-3-pro-image_recruit_both_0.jpg', 'Both, Pro: fists up'),
     ('C3-N-RB', 'cul3/gemini-3.1-flash-image_recruit_both_0.jpg', 'Both, Nano Banana 2: fists up'),
 ]
+# Round 4 (2026-12-16): the Militant and the Gunner, the base Recruit armed (user: "The training into militant/gunner
+# should primarily be a question of arming"); figures_cul4.py, prompts_cul4/, look reference C2-N-RE5. The Militant
+# with its rifle across the chest (militant_port) is my variant after self-review.
+ARMED_ROUND = 'cul4'
+ARMED = [  # (unit key, title, what it shows, the model of my pick)
+    ('militant', 'Militant, rifle low at the hip', 'the cheap light automatic, held as I first built it', None),
+    ('militant_port', 'Militant, rifle across the chest', 'the same rifle, held where it shows', 'gemini-3-pro-image'),
+    ('gunner', 'Gunner', 'the heavy high-calibre rifle', 'gemini-3-pro-image'),
+]
+ARMED_NOTES = [
+    'Both are the base Recruit, C2-N-RE5, with a weapon and its ammunition, as you said ("primarily a question of '
+    'arming"). Both models kept the person and the clothes and only added the weapon.',
+    'The Militant has "the cheapest available equipment that still works" (the design): a short, crude automatic '
+    'rifle of rusty scrap and old wood, a curved magazine, wire and cloth bindings, a rope sling, and a spare magazine '
+    'in the sash.',
+    'Held low at the hip, as I first built it, the brown rifle is lost against the dark trousers at 64 px, and the '
+    'Militant hardly differs from a Recruit. Across the chest it shows against the light tunic, and its barrel rises '
+    'above the left shoulder, which reads even at true size; its outline also differs from the Gunner\'s. My pick: '
+    'C4-P-MP.',
+    'The Gunner carries the design\'s "long, heavy rifle out of proportion to its body, the one well-made object" on '
+    'the figure: dark oiled steel and wood, a thick barrel with a big muzzle brake, a box magazine, a scope, and big '
+    'brass cartridges on a strap across the chest. Pointing forward, it reaches 20.4 su from the centre, inside the '
+    '21.5 su the design allows thin parts, so it is oversized by its bulk more than by its length.',
+    'C4-P-GN unfolded the bipod, which I had asked to be folded; its legs make the rifle read heavier at 64 px, so it '
+    'is my pick. C4-N-GN keeps it folded along the barrel.',
+    'Next, once the weapons are agreed: the same weapons on the three augmented bodies (C3-P-RC, C3-P-RM, C3-P-RB2), '
+    'so that an armed unit shows its augmentations as a Recruit does.',
+]
 MY_PICK = (None, None)  # round 2's "my pick" (C2-P-RH) is history now
 NOTES = [
     'All four kept the camera, the size and the shadow on the first try.',
@@ -184,6 +212,24 @@ def main(out):
                      'Beside the Metabolism pick', 'The Metabolism pick and the three tries at Both')
     both_notes = ''.join(f'<li>{n}</li>' for n in BOTH_NOTES)
     aug_others = ''.join(card(load(f), cap, 'Recruit', label_code=c) for c, f, cap in AUG_OTHERS)
+    armed = []
+    armed_tiles = [(tile(pick_im, PX), 'Recruit', PICK[0])]
+    for key, title, sub, mine in ARMED:
+        cards = [card(Image.open(os.path.join(out, f'inputs_{ARMED_ROUND}', f'{key}.png')).convert('RGB'),
+                      'Our block-out', title, label_code=code(ARMED_ROUND, None, key))]
+        for m, label in MODELS:
+            im = painting(out, ARMED_ROUND, m, key)
+            if im:
+                cards.append(card(im, label + (' · my pick' if m == mine else ''), title,
+                                  label_code=code(ARMED_ROUND, m, key)))
+                armed_tiles.append((tile(im, PX), title.split(',')[0], code(ARMED_ROUND, m, key)))
+        armed.append(f'''<section class="unit" aria-labelledby="u-{key}">
+  <div class="unithead"><h3 id="u-{key}">{title}</h3><span class="size">{sub}</span></div>
+  <div class="trio">{''.join(cards)}</div>
+</section>''')
+    armed_row = strip(armed_tiles, 'At game size, beside the base Recruit',
+                      'The base Recruit, the two Militants and the Gunner, by both models')
+    armed_notes = ''.join(f'<li>{n}</li>' for n in ARMED_NOTES)
     aug_blocks = ''.join(f'''<figure class="block">{shot(uri(Image.open(os.path.join(out, 'inputs_cul3', f'{u}.png')).convert('RGB').crop((128, 0, 896, 768)).resize((300, 300), Image.LANCZOS), 'JPEG'), f'Our block-out, {n}', 300, c)}<figcaption>{n}</figcaption></figure>'''
                          for u, n, c in (('recruit_con', 'Constitution', 'C3-B-RC'), ('recruit_met', 'Metabolism', 'C3-B-RM'),
                                          ('recruit_both', 'Both', 'C3-B-RB')))
@@ -274,13 +320,19 @@ code {{ font-family: var(--mono); font-size: .85em }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · Cults · the Recruit's four looks picked</p>
+    <p class="eyebrow">Study 0005 · Cults · the Militant and the Gunner</p>
     <h1>Cults Infantry Concepts</h1>
-    <p>How the Recruit, the base every Cults infantry unit is trained from, changes with augmentation. Your picks: the base <b>C2-N-RE5</b> (C2-N-RE2 with C2-P-RE1's wrap and scarf), <b>C3-P-RC</b> for Constitution, <b>C3-P-RM</b> for Metabolism and <b>C3-P-RB2</b> for both, remade on C3-P-RM so that it keeps that stance.</p>
+    <p>The Militant and the Gunner are the Recruit armed, as you said: here are their weapons on the base Recruit, C2-N-RE5. Below them, the Recruit's four looks you picked (C2-N-RE5, C3-P-RC, C3-P-RM and C3-P-RB2), which get the same weapons next.</p>
     <p class="muted">Every image has a code in its corner: C2-P-RH is Cults round 2 (round 1 had the Militant), Pro, Recruit with the hood; N is Nano Banana 2, B our block-out; a number after it is an edit of that painting (C2-P-RH1).</p>
-    <p class="ask"><b>Next:</b> the weapons. The Militant and the Gunner are these four bodies, armed: their weapons first on the base, then on the augmented bodies.</p>
+    <p class="ask"><b>To answer:</b> the Militant's rifle low at the hip (C4-P-MI, C4-N-MI) or across the chest (C4-P-MP, C4-N-MP)? My pick: C4-P-MP. The Gunner: C4-P-GN (my pick) or C4-N-GN? And anything to change on the weapons themselves?</p>
   </div>
-  <section aria-labelledby="aug">
+  <section aria-labelledby="armed">
+    <h2 id="armed">Armed: the Militant and the Gunner</h2>
+    {''.join(armed)}
+    {armed_row}
+    <ul>{armed_notes}</ul>
+  </section>
+  <section aria-labelledby="aug" class="unit">
     <h2 id="aug">How the Recruit changes with augmentation</h2>
     <div class="quad">{four_cards}</div>
     {four_row}
