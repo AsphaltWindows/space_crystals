@@ -140,9 +140,59 @@ def gunner(root):
         seg(f'round{i}', (x + 0.3, y, z - 0.7), (x + 0.3, y, z + 0.9), 0.5, 0.5, brass, root, taper=0.55)
 
 
+
+# The Gunner with the rifle over its right shoulder (the user, 2026-12-16: "Big gun should go over the shoulder by
+# default I think"): it rests on the shoulder at its balance point, the barrel back and up behind, the right hand on
+# the grip in front, the left arm hanging; the bipod folded. Leaning forward a little under the weight.
+GS_LEAN = 0.8
+GS_EL = math.radians(35)
+_S = (0.7, -3.5, 29.9)  # where the rifle rests on the right shoulder
+_U = (-math.cos(GS_EL), -0.03, math.sin(GS_EL))  # from the butt towards the muzzle: back and up
+GS_TOP = (math.sin(GS_EL), 0, math.cos(GS_EL))  # the rifle's top side (the scope); its belly is the opposite
+GS_BUTT = tuple(s - 12.0 * u for s, u in zip(_S, _U))
+GS_MUZZLE = tuple(s + 11.56 * u for s, u in zip(_S, _U))
+
+
+def _side(k):
+    return tuple(k * c for c in GS_TOP)
+
+
+GS_HAND = axis(GS_BUTT, GS_MUZZLE)[0](5.9, _side(-1.75))
+figures_cul3.LOOKS['gunner_shoulder'] = look(GS_LEAN, {'r': ((1.4, -4.7, 21.9), GS_HAND),
+                                                      'l': ((0.5, 4.9, 21.6), (1.3, 4.75, 16.5))})
+
+
+def gunner_shoulder(root):
+    figures_cul3.recruit(root, 'gunner_shoulder')
+    M = mats()
+    steel = mat('steel', '#33373b', rough=0.35, metal=0.6)
+    oiled = mat('oiled_wood', '#4e3420', rough=0.45)
+    brass = mat('brass', '#b08a3a', rough=0.35, metal=0.8)
+    A, n = axis(GS_BUTT, GS_MUZZLE)
+    part('butt_pad', A, 0, 0.4, 1.4, 2.7, M['leather'], root)
+    part('stock', A, 0.4, 5.2, 1.3, 2.6, oiled, root, taper=0.8)
+    part('receiver', A, 5.2, 11.0, 1.5, 2.0, steel, root)
+    part('scope', A, 6.0, 10.0, 0.95, 0.95, steel, root, off=_side(1.55))
+    part('scope_bell', A, 10.0, 10.8, 1.25, 1.25, steel, root, off=_side(1.55))
+    seg('grip', A(5.9, _side(-0.9)), A(5.9, _side(-2.6)), 0.85, 1.1, oiled, root)
+    seg('mag', A(8.2, _side(-0.9)), A(8.2, _side(-3.4)), 0.95, 1.6, steel, root)
+    part('handguard', A, 11.0, 14.5, 1.25, 1.35, steel, root)
+    part('barrel', A, 14.5, n - 1.9, 0.85, 0.85, steel, root)
+    part('muzzle_brake', A, n - 1.9, n, 1.45, 1.3, steel, root)
+    for s in (1, -1):
+        part(f'bipod{s}', A, 14.4, 19.8, 0.3, 0.3, steel, root,
+             off=tuple(a + b for a, b in zip(_side(-0.75), (0, s * 0.45, 0))))
+    strap = [(0.3, 3.0, 28.0), (2.5, 1.3, 25.6), (3.0, -1.1, 21.8), (2.3, -3.3, 18.8)]
+    chain('bandolier', strap, 0.95, 0.35, M['leather'], root)
+    for i, s in enumerate((0.25, 0.42, 0.59, 0.76)):
+        x, y, z = along(strap, s)
+        seg(f'round{i}', (x + 0.3, y, z - 0.7), (x + 0.3, y, z + 0.9), 0.5, 0.5, brass, root, taper=0.55)
+
+
 # key, title, faction, build, height (su)
 UNITS = [
     ('militant', 'Militant, unaugmented', 'Cults', militant, 35),
     ('gunner', 'Gunner, unaugmented', 'Cults', gunner, 35),
     ('militant_port', 'Militant at port arms, unaugmented', 'Cults', militant_port, 35),
+    ('gunner_shoulder', 'Gunner, rifle over the shoulder, unaugmented', 'Cults', gunner_shoulder, 35),
 ]

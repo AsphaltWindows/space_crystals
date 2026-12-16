@@ -132,7 +132,9 @@ ARMED_ROUND = 'cul4'
 ARMED = [  # (unit key, title, what it shows, the model of my pick)
     ('militant', 'Militant, rifle low at the hip', 'the cheap light automatic, held as I first built it', None),
     ('militant_port', 'Militant, rifle across the chest', 'the same rifle, held where it shows', 'gemini-3-pro-image'),
-    ('gunner', 'Gunner', 'the heavy high-calibre rifle', 'gemini-3-pro-image'),
+    ('gunner_shoulder', 'Gunner, rifle over the shoulder', 'your direction: the default carry',
+     'gemini-3.1-flash-image'),
+    ('gunner', 'Gunner, rifle low at the hip', 'my first try', None),
 ]
 ARMED_NOTES = [
     'Both are the base Recruit, C2-N-RE5, with a weapon and its ammunition, as you said ("primarily a question of '
@@ -142,14 +144,19 @@ ARMED_NOTES = [
     'in the sash.',
     'Held low at the hip, as I first built it, the brown rifle is lost against the dark trousers at 64 px, and the '
     'Militant hardly differs from a Recruit. Across the chest it shows against the light tunic, and its barrel rises '
-    'above the left shoulder, which reads even at true size; its outline also differs from the Gunner\'s. My pick: '
-    'C4-P-MP.',
+    'above the left shoulder, which reads even at true size. My pick: C4-P-MP.',
     'The Gunner carries the design\'s "long, heavy rifle out of proportion to its body, the one well-made object" on '
     'the figure: dark oiled steel and wood, a thick barrel with a big muzzle brake, a box magazine, a scope, and big '
-    'brass cartridges on a strap across the chest. Pointing forward, it reaches 20.4 su from the centre, inside the '
-    '21.5 su the design allows thin parts, so it is oversized by its bulk more than by its length.',
-    'C4-P-GN unfolded the bipod, which I had asked to be folded; its legs make the rifle read heavier at 64 px, so it '
-    'is my pick. C4-N-GN keeps it folded along the barrel.',
+    'brass cartridges on a strap across the chest. It is oversized by its bulk more than by its length: held forward, '
+    'it reaches 20.4 su from the centre, inside the 21.5 su the design allows thin parts.',
+    'Over the shoulder, as you asked: the barrel rises behind the head, the most distinctive outline of the Cults '
+    'infantry at true size. The muzzle stands at 37 su, above the head (the design caps the width, not the height), '
+    'and the rifle reaches only 12 su out. Carried this way, the bipod is folded.',
+    'C4-N-GS holds the grip with its right hand; in C4-P-GS that hand hangs empty and the rifle seems to lean against '
+    'the body. At game size the two are the same. My pick: C4-N-GS.',
+    'The Militant with its rifle across the chest also shows a barrel above a shoulder, but short, brown and on the '
+    'other side, and the two still tell apart at true size. If you want them further apart, the Militant could hold its '
+    'rifle low after all, in darker metal so that it shows against the trousers.',
     'Next, once the weapons are agreed: the same weapons on the three augmented bodies (C3-P-RC, C3-P-RM, C3-P-RB2), '
     'so that an armed unit shows its augmentations as a Recruit does.',
 ]
@@ -228,7 +235,7 @@ def main(out):
   <div class="trio">{''.join(cards)}</div>
 </section>''')
     armed_row = strip(armed_tiles, 'At game size, beside the base Recruit',
-                      'The base Recruit, the two Militants and the Gunner, by both models')
+                      'The base Recruit, the Militants and the Gunners, by both models')
     armed_notes = ''.join(f'<li>{n}</li>' for n in ARMED_NOTES)
     aug_blocks = ''.join(f'''<figure class="block">{shot(uri(Image.open(os.path.join(out, 'inputs_cul3', f'{u}.png')).convert('RGB').crop((128, 0, 896, 768)).resize((300, 300), Image.LANCZOS), 'JPEG'), f'Our block-out, {n}', 300, c)}<figcaption>{n}</figcaption></figure>'''
                          for u, n, c in (('recruit_con', 'Constitution', 'C3-B-RC'), ('recruit_met', 'Metabolism', 'C3-B-RM'),
@@ -324,7 +331,7 @@ code {{ font-family: var(--mono); font-size: .85em }}
     <h1>Cults Infantry Concepts</h1>
     <p>The Militant and the Gunner are the Recruit armed, as you said: here are their weapons on the base Recruit, C2-N-RE5. Below them, the Recruit's four looks you picked (C2-N-RE5, C3-P-RC, C3-P-RM and C3-P-RB2), which get the same weapons next.</p>
     <p class="muted">Every image has a code in its corner: C2-P-RH is Cults round 2 (round 1 had the Militant), Pro, Recruit with the hood; N is Nano Banana 2, B our block-out; a number after it is an edit of that painting (C2-P-RH1).</p>
-    <p class="ask"><b>To answer:</b> the Militant's rifle low at the hip (C4-P-MI, C4-N-MI) or across the chest (C4-P-MP, C4-N-MP)? My pick: C4-P-MP. The Gunner: C4-P-GN (my pick) or C4-N-GN? And anything to change on the weapons themselves?</p>
+    <p class="ask"><b>To answer:</b> the Militant's rifle low at the hip (C4-P-MI, C4-N-MI) or across the chest (C4-P-MP, C4-N-MP)? My pick: C4-P-MP. The Gunner over the shoulder: C4-P-GS or C4-N-GS (my pick)? And anything to change on the weapons themselves?</p>
   </div>
   <section aria-labelledby="armed">
     <h2 id="armed">Armed: the Militant and the Gunner</h2>
