@@ -6,12 +6,15 @@
 
 **Role intent** (user, 2026-12-16): a **strong support fighter** that can **disable vehicles** and **enter and exit fights**.
 
+**Gameplay uses** (user, 2026-12-16): **up to the player.** It is **probably the most versatile unit in the game so far**, and the one **most capable of entering and exiting combat on its own terms** (Phase Anchor / Phase Shift in and out, Preservation to survive, Disable to take a vehicle out of a fight). No single intended use is prescribed. Designer reading: the uses the kit allows include opening a fight for the army, fighting in the melee line, and raiding or hunting vehicles alone.
+
 **Lore / theme** (user, 2026-12-16; **lore, not its gameplay use**):
 - **Basically a commando.** A Psion is a member of Colonist society who has **committed to developing themselves in the martial arts**: as a **commander** (through **telepathic control**), in **hand-to-hand combat** ("hand to hand command", read as combat), and in **psionic powers**.
 - **Employment**: Psions are **employed by various Colonist enterprises** when **high-touch military operations** are required.
 - **Temperament**: **reasonably intelligent**, but with **a tendency to be a bit of loose cannons**. They **follow a code**, maybe not unlike the Japanese samurai code, and **want to prove themselves as great warriors**.
 - **Few chances to prove it**: the opportunity is often short, because **most worlds the Colonists mine crystals from provide no resistance at all**, and don't even require the Psions' presence.
 - **Look** (user, 2026-12-16): **a helmet, but with the face uncovered**, unlike the Legionnaire's closed helmet with its visor (the Art Director's Legionnaire concepts; artifacts/art_director/questions/A0004). The species' face shows (factions/colonists/overview.md > Look (species)). This replaces the Art Director's bare-headed proposal.
+  - **Hair** (user, 2026-12-16, an idea: "maybe"): with the head uncovered, **some kind of dreadlocks, or fine tendrils / thick hair**. How this sits with the helmet is still open: hair showing from under it, or no helmet after all.
 - Designer note: "commander through telepathic control" is lore. No gameplay command ability follows from it unless the user adds one.
 
 (Design note, user, 2026-12-11: an AoE psionic caster was also considered, since the Colonists have little ground area damage; the user preferred this unit for the infantry, partly to avoid a copy of another game's psionic caster. Area damage may come from another unit, e.g. the tentative psionic aircraft.)
