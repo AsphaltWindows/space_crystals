@@ -39,7 +39,7 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 - TargetDomain: Universal (ground and air)
 - TargetType: SingleTarget
 - Damage: **8** (**settled**, user, 2026-12-16: **the same as the Peacekeeper's**, but the Guard fires faster; systems/units.md > Infantry relationships > Damage per shot) (was 18, an old placeholder; then 7 the same day)
-- Range: **5 grid units** (user, 2026-12-16: systems/units.md > Infantry relationships > Base range and speed tiers > Ranges; was 3, placeholder; **longer than the Peacekeeper's**: tier with the Rifle Legionnaire and Slinger (Rifle), below the Gunner and Grenadier: systems/units.md > Infantry relationships > Base range and speed tiers, user, 2026-12-15)
+- Range: **4 grid units** (user, 2026-12-16: systems/units.md > Infantry relationships > Base range and speed tiers > Ranges; first set at 5 the same day, lowered with the whole ladder; was 3, placeholder; **longer than the Peacekeeper's**: tier with the Rifle Legionnaire and Slinger (Rifle), below the Gunner and Grenadier: systems/units.md > Infantry relationships > Base range and speed tiers, user, 2026-12-15)
 - MinRange: 0
 - AimDuration: **0.09375 s** (3/32 s) (user, 2026-12-16; earlier notes: timings: **less Reload, more Cooldown than the Peacekeeper**, far slower-firing than the Militant: user, 2026-12-15; **the same damage per shot as the Peacekeeper, but faster-firing**: user, 2026-12-16)
 - FiringDuration: **0.0625 s** (1/16 s; the Firing of ranged weapons: user, 2026-12-16; systems/units.md > Infantry relationships > Phase splits)

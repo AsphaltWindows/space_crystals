@@ -3161,3 +3161,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Flagged for the user: Demolisher range rule broken by garrisoned Rocketman/Gunner; LockRange 7 < Range 8; Bike range vs Grenadier; four units out-range their sight.
 - Demolisher (0762): user set Range 9, and its rule now covers defenses not on higher ground (garrisons on high ground may out-range it). 9 v 9 holds through footprint edges (≥64 su vs ≤49 su). Sight 8 vs Range 9 left open.
 - Rocketman LockRange 8 = Range (0763).
+- Range power creep (0764): user worried the 8–3 ladder creeps; chose option A, the ladder lowered by one (Rocketman 7 … Agent 2). LockRange 7, Gunner with Long Barrels 6, Demolisher back to 8 (rule from 0762 kept), Bike placeholder 6. "Let's start with that": may be revisited.
