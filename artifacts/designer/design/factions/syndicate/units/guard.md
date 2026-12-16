@@ -46,7 +46,7 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 - CooldownDuration: 3 frames (placeholder)
 - ReloadDuration: 16 frames (placeholder)
 
-With the placeholder timings, one shot every 24 frames (1.5 s). **The timings no longer fit**: at Damage 8 this is under 6 damage per second, but the Guard must **fire faster than the Peacekeeper** and have **more overall DPS than the Legionnaire (Rifle)** (Attack feel); retune them in the numbers pass (attack rate).
+**Whole attack cycle: 0.75 s** (user, 2026-12-16; faster than the Peacekeeper's 1 s, slower than the Militant's 0.625 s): about **10.7 damage per second** before armour. The phase split is still to set (less Reload, more Cooldown than the Peacekeeper); the placeholder phases above add up to 1.5 s and must be retuned.
 
 ## Sonic Grenade (ability)
 (user, 2026-12-15: **the Guard's and Grenadier's grenades were swapped**: the Grenadier had the Sonic Grenade and the Guard the EMP Grenade). A **targeted ability**: the Guard throws a **sonic grenade** at a spot; its burst **slows every infantry unit** in its area: their **movement speed and attack speed are lowered** for a time. (Effect: user, 2026-12-13, as the Grenadier's then.)

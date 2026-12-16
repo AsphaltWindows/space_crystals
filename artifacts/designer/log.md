@@ -3112,3 +3112,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T18:55:00Z — Peacekeeper cycle 1 s
 - Looked up SC1 Dragoon (20 / 1.26 s) and Hydralisk (10 / 0.63 s) for the user. User: Peacekeeper whole cycle 1 s. Militant 0.625 s. Change 0745.
+
+## 2026-12-16T19:10:00Z — Guard and Sabre cycles
+- Looked up the SC1 Marine (6 / 0.63 s; stim ~0.31 s). User: Guard 0.75 s, Sabre 0.875 s. Change 0746.

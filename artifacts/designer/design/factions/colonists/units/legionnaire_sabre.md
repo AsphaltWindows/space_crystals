@@ -36,7 +36,7 @@ The Colonists' basic melee combat infantry, produced at the Bio Portal. Shares a
 - TargetType: SingleTarget
 - Damage: **12** (user, 2026-12-16; was 15; systems/units.md > Infantry relationships > Damage per shot)
 - Range: melee (adjacent contact)
-- AimDuration: 3 frames (timings placeholders; **high overall DPS**: user, 2026-12-15; swings **not too slow**, attack rate **a little faster than the Peacekeeper's, a little slower than the Guard's**: user, 2026-12-16)
+- AimDuration: 3 frames (timings placeholders; **high overall DPS**: user, 2026-12-15; swings **not too slow**, attack rate **a little faster than the Peacekeeper's, a little slower than the Guard's**: user, 2026-12-16; **whole cycle 0.875 s**, about **13.7 damage per second** before armour: user, 2026-12-16; phase split still to set)
 - FiringDuration: 3 frames
 - CooldownDuration: 1 frame
 - ReloadDuration: 5 frames
