@@ -254,29 +254,35 @@ LOOKS4_NOTES = [
 # Recruit as the reference for the body and C6-N-DS2 as the reference for the dress and the staff).
 DISCIPLE4_ROUND = 'cul7'
 DISCIPLE4 = [  # (unit key, look, my pick: a model or an edit's code, [(edit code, file, caption)])
-    ('disciple_con', 'Constitution', 'C7-P-DC4', [
-        ('C7-P-DC1', 'cul7e/C7-P-DC1.jpg', 'Pro edit: the right hand on the staff'),
-        ('C7-P-DC4', 'cul7e/C7-P-DC4.jpg', 'DC1 with glowing eyes'),
-        ('C7-P-DC5', 'cul7e/C7-P-DC5.jpg', 'DC1 with brighter eyes')]),
-    ('disciple_met', 'Metabolism', 'gemini-3-pro-image', []),
+    ('disciple_con', 'Constitution', 'C7-P-DC11', [
+        ('C7-P-DC4', 'cul7e/C7-P-DC4.jpg', 'Edited: the hand on the staff, the eyes; you liked it, but the hood was short'),
+        ('C7-P-DC11', 'cul7e/C7-P-DC11.jpg', 'Edited: the long hood and shawl back')]),
+    ('disciple_met', 'Metabolism', 'C7-P-DM1', [
+        ('C7-P-DM1', 'cul7e/C7-P-DM1.jpg', 'Edited: the right hand round the staff')]),
     ('disciple_both', 'Both', 'gemini-3.1-flash-image', []),
 ]
 # The user (2026-12-16): "They should all have glowing eyes even the disciple without any augmentations": Pro edits
-# (prompts_cul7e/eyes_*) of C6-N-DS2 (cul7e_ds: DS4, DS5) and C7-P-DC1 (cul7e_dc: DC4, DC5).
+# (prompts_cul7e/eyes_*) of C6-N-DS2 (cul7e_ds: DS4, DS5) and C7-P-DC1 (cul7e_dc: DC4, DC5); then "And DC4 DM is not
+# holding the staff" (dm_*: C7-P-DM1 to DM3) and "DC4 is good but actually the [hood] is a bit short suddenly and is
+# like halfway to being a scarf again" (hood_*: DC6 to DC8; peak_*: DC9, DC10 from DC8; drape_*: DC11 from DC7).
 DISCIPLE4_BASE = [('C6-N-DS4', 'cul6e/C6-N-DS4.jpg', 'DS2 with glowing eyes'),
                   ('C6-N-DS5', 'cul6e/C6-N-DS5.jpg', 'DS2 with brighter eyes')]
 DISCIPLE4_BASE_PICK = 'C6-N-DS4'  # chosen by the user, 2026-12-16 ("C6-N-DS4")
 DISCIPLE4_NOTES = [
-    'Glowing eyes on all four, as you asked: C6-N-DS2 and C7-P-DC1 got them by Pro edits (DS4 and DC4; DS5 and DC5 '
-    'are brighter; you chose DS4\'s softer glow). Metabolism and Both had them already, with the glowing veins, which stay theirs.',
-    'The augmented looks are painted over our block-outs of the augmented Recruit\'s body wearing the Disciple\'s '
-    'hood, shawl, bag and staff, with that Recruit as the reference for the body (C3-P-RC, C3-P-RM, C3-P-RB2) and '
-    'C6-N-DS2 for the rest. Constitution stands upright and heavy, with shards breaking through the shawl; '
-    'Metabolism and Both crouch low, the left hand open and ready, as the Recruit\'s do.',
-    'Constitution: in both paintings the right hand hung open beside the staff, as the reference Recruit\'s hands '
-    'hang. A Pro edit from words alone closed it round the staff (C7-P-DC1). With a crop of a good grip as the '
-    'reference, the staff swung down sideways (DC2, DC3), so those are left out.',
-    'Metabolism: C7-N-DM moved the staff into the left hand, so C7-P-DM. Both: C7-P-DB did the same, so C7-N-DB.',
+    'Glowing eyes on all four, as you asked; you chose C6-N-DS4\'s softer glow. The glowing veins stay Metabolism\'s '
+    'and Both\'s.',
+    'Constitution, C7-P-DC11: C7-P-DC4 with the long hood and shawl back, as you asked, the crystal shards breaking out '
+    'through the shawl. From words alone and with a crop of DS4\'s hood, Pro added long flaps down the sides (DC6, '
+    'DC7); with a crop of DB\'s, the hood rose to a tall point and the eyes dimmed (DC8, lowered in DC9 and DC10). DC11 '
+    'is DC7 with the flaps cut back.',
+    'Metabolism, C7-P-DM1: as you saw, its right hand only touched the staff, and it also had a third hand, low in '
+    'front, which I had missed. A Pro edit from words closed the right hand round the staff, and the extra hand went '
+    'with it (DM2 and DM3 are the same edit worded otherwise).',
+    'Both, C7-N-DB: two hands, the right one round the staff. C7-P-DB moved the staff into the left hand, as C7-N-DM '
+    'did.',
+    'The augmented looks are painted over our block-outs of the augmented Recruit\'s body in the Disciple\'s hood, '
+    'shawl, bag and staff, with that Recruit as the reference for the body (C3-P-RC, C3-P-RM, C3-P-RB2) and C6-N-DS2 '
+    'for the rest. Constitution stands upright; Metabolism and Both crouch low, the left hand open and ready.',
     'At true size the staff\'s line and its glowing top mark all four; the crystal on the Constitution and Both '
     'shoulders shows as cyan glints, and the eyes as a point of cyan in the hood.',
 ]
@@ -596,7 +602,7 @@ code {{ font-family: var(--mono); font-size: .85em }}
     <h1>Cults Infantry Concepts</h1>
     <p>The Disciple's four looks: your C6-N-DS2 with the glowing eyes you asked for, and its Constitution, Metabolism and Both looks, painted over block-outs of the augmented bodies wearing the hood, shawl, bag and staff. Under them, every painting and edit by look; then the Disciple's first round; below, the Militant's and the Gunner's four looks, the weapons round and the Recruit's four looks.</p>
     <p class="muted">Every image has a code in its corner: C2-P-RH is Cults round 2 (round 1 had the Militant), Pro, Recruit with the hood; N is Nano Banana 2, B our block-out; a number after it is an edit of that painting (C2-P-RH1).</p>
-    <p class="ask"><b>To answer:</b> C6-N-DS4 is your unaugmented Disciple. Are C7-P-DC4, C7-P-DM and C7-N-DB its other three looks?</p>
+    <p class="ask"><b>To answer:</b> C6-N-DS4 is chosen. Are C7-P-DC11 (Constitution, the hood fixed), C7-P-DM1 (Metabolism, now holding the staff) and C7-N-DB (Both) the other three?</p>
   </div>
   <section aria-labelledby="disciple4">
     <h2 id="disciple4">The Disciple's four looks</h2>
