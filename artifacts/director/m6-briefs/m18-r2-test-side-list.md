@@ -10,6 +10,7 @@ Tests that fail because their layout or a number is the old square's. Each is fi
 - **`combat::phases::tests::damage_by_distance`** (3): its `scene` (about 60) spawns at the old half widths (12 and 18; `TOUCHING` = 18), so the two overlap. Use the radii.
 
 ## Holding (`sim_air`)
+- `garrison::entering::recruits_militants_gunners_and_disciples_go_in…side_b` (`entering.rs` 39): `HALF` (`garrison/main.rs` 45) is the old square's 12: the radius 13.5, and the door check measured on the circle (a round unit is in by its circle, `EntryPath::reached_by_circle`).
 - `holding::entering::a_recruit_goes_in_only_by_the_doorway…` (`entering.rs` about 260): at d 27 the spawns are refused (the walker 1.5 su into the Mountain at y 640, row[0] 0.5 su into side B at x 960, the row 24 su apart). Its check `pos.y + HALF.y <= 666` (about 276) is the square's: check the circle (clear of each row circle, north of the row's centres at y 678).
 - `holding::entering::ten_recruits_file_in_one_after_another` ("9 are in at tick 130"): at 27 su the file runs at 6.75 ticks a Recruit; the test assumes 24 su and 6.
 
@@ -27,3 +28,6 @@ Tests that fail because their layout or a number is the old square's. Each is fi
 
 ## Construction (`sim_construction`)
 - `production::half_out` (3): `HALF_OUT` (960, 480) is the old 36 su stop; the 41 su Sabre Legionnaire stops at 957.5. In the two attack tests, once Drone 6 dies the circle slides on to 961.38, touching Drone 7's corner 12 su off its line, still in its doorway: `still_half_out` after a kill (or the Drone column) changes.
+
+## GDO and Colonists (`sim_gdo_colonists`)
+- `conversion::mid_attack::ten_sabres_fighting_all_convert…` (`mid_attack.rs` 183): slower, not stuck. Sabre 11, crowded out of the south side of DC 2, walks round to its north middle (a path to an object ends at the standable point nearest its centre: the four sides tie and north wins), where Sabres 9 and 10 stand 1.2 su apart; it goes round 9 on the side it is on, as the design's Which side has it, its walk ending at tick 184, the order planning again at 217; it first strikes at 236 (the rest by 101). The mid-swing loop's bound (190) is below the strike loop's (240): count it from when all have struck.
