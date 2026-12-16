@@ -2,6 +2,13 @@
 
 The Agent is the Syndicate's cyborg worker unit. Agents construct Tunnels and defensive structures on the surface, gather Space Crystals and Supplies, and deliver them to Tunnels. Agents carry a **pistol** for basic self-defense: short range, low-moderate damage, moderate reload, ground only, overall weak (user, 2026-11-24; replaces the melee attack).
 
+**Gameplay uses** (user, 2026-12-15; numbers pass: systems/units.md > Infantry relationships):
+- **A very microable pistol**: **most of its attack cycle in the Reload phase** (when it can move: systems/combat.md > Reloading).
+- **Reasonably tough.**
+- **As fast as the Grenadier** (the fastest infantry), justified by its need to **deliver resources** and **explore new locations for the Tunnel Network**.
+
+**Lore / theme** (user, 2026-12-15): a **cyborg, exoskeleton-assisted worker**. It uses **the same exoskeleton chassis as the Grenadier** (factions/syndicate/units/grenadier.md > Lore / theme: longer-legged), in the dark Syndicate theme.
+
 ## Entity Type - Unit
 ## Faction - TheSyndicate
 ## UnitBase - HeavyInfantry
@@ -16,7 +23,7 @@ The Agent is the Syndicate's cyborg worker unit. Agents construct Tunnels and de
 ## Upgrades per level - +1 / +1 armour (Combat Suits) (designer placeholders, 2026-12-14; factions/syndicate/structures/forge.md > Research; its pistol gets **no weapon upgrades**: user, 2026-12-14)
 
 ## UnitBaseAttributes[HeavyInfantry]:
-- MaxSpeed: 6 space units/frame (placeholder; **top speed tier**; tiers: systems/units.md > Infantry relationships > Base range and speed tiers, user, 2026-12-15)
+- MaxSpeed: 6 space units/frame (placeholder; **top speed tier, the same as the Grenadier's**; tiers: systems/units.md > Infantry relationships > Base range and speed tiers, user, 2026-12-15)
 - Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
 - TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
 
@@ -30,7 +37,7 @@ The Agent is the Syndicate's cyborg worker unit. Agents construct Tunnels and de
 - Damage: 5
 - Range: 2 grid units (placeholder; **shorter than the Peacekeeper's and Militant's, longer than melee**: same tiers)
 - MinRange: 0
-- AimDuration: 3 frames
+- AimDuration: 3 frames (timings placeholders; **most of the cycle must be Reload**: user, 2026-12-15)
 - FiringDuration: 1 frame
 - CooldownDuration: 2 frames
 - ReloadDuration: 14 frames

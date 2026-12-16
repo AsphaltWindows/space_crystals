@@ -5,7 +5,7 @@
 - With **longer range** and a **disjointed projectile** (prone to misses), it can **harass** and **do good damage to buildings**.
 - **Against the Rocketman**: **less damage per shot**, **a larger blast**. So although it has the speed and range to kite a lot of infantry, it is **not very effective against infantry unless they are grouped up**.
 - **The EMP Grenade is its escape tool**: thrown to get away during its raids when a **vehicle chases it down** (EMP Grenade, below).
-- **The fastest infantry** (user: a little faster than the other heavy infantry, while the defensive Guard is a little slower).
+- **The fastest infantry**, tied with the Agent (user: a little faster than the other heavy infantry, while the defensive Guard is a little slower; the Agent shares its exoskeleton chassis and speed).
 
 **Lore / theme** (user, 2026-12-15): armed with a **one-armed, hand-held grenade launcher** (think of an under-barrel grenade launcher such as the M4A1's) firing a **slow projectile**. The **dark Syndicate theme** again, with more emphasis on a **longer-legged exoskeleton**, which explains its faster movement.
 
@@ -26,7 +26,7 @@
 ## TunnelSpaceCost - 1
 
 ## UnitBaseAttributes[HeavyInfantry]:
-- MaxSpeed: 5 space units/frame (placeholder; **the fastest infantry**, alone in the top tier (user, 2026-12-15, revised the same day); tiers: systems/units.md > Infantry relationships > Base range and speed tiers, user, 2026-12-15)
+- MaxSpeed: 5 space units/frame (placeholder; **the fastest infantry**, tied with the Agent (user, 2026-12-15, revised the same day); tiers: systems/units.md > Infantry relationships > Base range and speed tiers, user, 2026-12-15)
 - Stride: the default placeholder stride (StrideMovement; no Acceleration/Deceleration)
 - TurnRate: 90 degrees/frame (placeholder, 2026-12-15; was 180: systems/units.md > StrideMovement)
 

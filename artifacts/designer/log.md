@@ -3029,3 +3029,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T04:40:58Z — Q0287
 - User chose B: slanted contact step slides along the face on the near side. units.md. Change 0716.
+
+## 2026-12-16T04:45:35Z — Agent
+- User: Agent cyborg + exoskeleton worker, same chassis and speed as the Grenadier (deliver resources, scout Tunnel sites); very microable pistol (mostly Reload); reasonably tough. agent.md, grenadier.md, units.md. Change 0717.
