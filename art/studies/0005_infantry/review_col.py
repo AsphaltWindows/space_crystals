@@ -40,6 +40,12 @@ EDITS4 = [
     ('Closed helmet', 'L3-N-LC', 'col3/gemini-3.1-flash-image_legionnaire_closed_0.jpg', 'legionnaire_closed4',
      [('L3-N-LC1', 'col4e/L3-N-LC1.jpg', 'By words'), ('L3-N-LC2', 'col4e/L3-N-LC2.jpg', 'With the outline')]),
 ]
+# The user's pick (2026-12-16): "L3-N-LC1 looks good assuming that's with a helmet" (it is: the closed helmet). Its gun is
+# a slim pistol, the design's is bulky, thick and short: two Pro edits of L3-N-LC1 (prompts_col4e/lcg_*).
+PICK = ('L3-N-LC1', 'col4e/L3-N-LC1.jpg', 'Your pick: the closed helmet')
+GUNFIX = [('L3-N-LC3', 'col4e/L3-N-LC3.jpg', 'The bulky gun, by words'),
+          ('L3-N-LC4', 'col4e/L3-N-LC4.jpg', "The bulky gun, after L3-N-LO1's")]
+GUN = (300, 200, 520, 440)  # the right hip and the gun
 NOTES4 = [
     'By words, Pro shortened all three heads and kept their look (L3-N-LB4, L3-N-LO1, L3-N-LC1): the skulls are now '
     'round and about a human\'s length; the open helmet keeps its crest and cheek guards, the closed one its faceplate '
@@ -214,6 +220,9 @@ def main(out):
   <div class="trio">{''.join(cards)}</div>
 </section>''')
     notes4 = ''.join(f'<li>{n}</li>' for n in NOTES4)
+    picks = [(PICK[0], load(os.path.join(out, PICK[1])), PICK[2])] + [(c, load(os.path.join(out, f)), lab) for c, f, lab in GUNFIX]
+    pick_cards = ''.join(card(im, lab, title, pick=(c == PICK[0]), label_code=c) for c, im, lab in picks)
+    gun_figs = ''.join(head_fig(im, c, f'{c}: the right hip and the gun, 2x', GUN) for c, im, _l in picks)
     html = f'''<title>Colonists Infantry Concepts</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -249,6 +258,9 @@ section {{ display: grid; gap: 14px; min-width: 0 }}
 .head {{ margin: 0; min-width: 0 }}
 .headrow.three, .headcols.three {{ grid-template-columns: 7rem repeat(3, minmax(0, 1fr)) }}
 .headrow.edits {{ grid-template-columns: repeat(4, minmax(0, 1fr)) }}
+.headrow.guns {{ grid-template-columns: repeat(3, minmax(0, 1fr)) }}
+.pick {{ font: 600 .72rem var(--mono); letter-spacing: .03em; color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 0 6px; margin-left: 6px; text-transform: none }}
+.card.picked {{ border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) }}
 .headcols.edits {{ grid-template-columns: repeat(4, minmax(0, 1fr)) }}
 .introrow {{ display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; align-items: start }}
 .introtext {{ display: grid; gap: 10px }}
@@ -291,19 +303,20 @@ code {{ font-family: var(--mono); font-size: .85em }}
   .trio, .duo, .lineups, .lineups.three {{ grid-template-columns: minmax(0, 1fr) }}
   .headcols {{ display: none }}
   .headrow, .headrow.three, .headrow.edits {{ grid-template-columns: repeat(2, minmax(0, 1fr)) }}
+  .headrow.guns {{ grid-template-columns: repeat(3, minmax(0, 1fr)) }}
   .introrow {{ grid-template-columns: minmax(0, 1fr) }}
   .rowlabel {{ grid-column: 1 / -1 }}
 }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · Colonists · the Legionnaire's head and tail</p>
+    <p class="eyebrow">Study 0005 · Colonists · the Legionnaire picked</p>
     <h1>Colonists Infantry Concepts</h1>
     <div class="introrow">
       <div class="introtext">
-        <p>The Legionnaire first, as the base of the Colonists' look; the Slinger and the Psion will follow from it. You found round 3's heads still a bit too long and the tail too thick, so round 4 edits the three heads you saw (bare L3-N-LB2, open helmet L3-N-LO, closed helmet L3-N-LC), changing only the head and the tail. Each is edited twice with Pro: by words alone, and with a new block-out's head as the target outline (a skull of human length). Everything else stays as you saw it.</p>
+        <p>The Legionnaire first, as the base of the Colonists' look; the Slinger and the Psion will follow from it. You picked <b>L3-N-LC1</b>, the closed helmet: pearl armour over the whole head, a faceplate and a dark visor the eyes glow through, a head of a human's length and the thinner tail. One detail differs from the design: the gun holstered at its right hip is a slim pistol, and the design's gun is bulky, thick and short. So here it is twice more, with only the gun changed.</p>
         <p class="muted">Every image has a code in its corner: L3-N-LO1 is the first edit of L3-N-LO (Colonists round 3, Nano Banana 2, open helmet); P is Pro, B our block-out.</p>
-        <p class="ask"><b>To answer:</b> {ASK4}</p>
+        <p class="ask"><b>To answer:</b> shall L3-N-LC3 be the Legionnaire's concept instead of L3-N-LC1? Its short, thick gun with the wide barrel is the design's "bulky, not too long but thick". L3-N-LC4's is boxier and longer.</p>
       </div>
       <figure class="ref">
         {ref}
@@ -311,24 +324,35 @@ code {{ font-family: var(--mono); font-size: .85em }}
       </figure>
     </div>
   </div>
-  <section aria-labelledby="heads4">
-    <h2 id="heads4">Round 4: the heads, up close</h2>
-    <p class="muted">Head and chest at twice the painting's size. Left to right: before, the edit by words, the edit with the outline, and the target, our block-out.</p>
-    <div class="heads">
-      <div class="headcols" aria-hidden="true"><span></span><span>Before</span><span>By words</span><span>With the outline</span><span>The target</span></div>
-      {''.join(rows4)}
+  <section aria-labelledby="pick">
+    <h2 id="pick">Your pick, and its gun</h2>
+    <div class="trio">{pick_cards}</div>
+    <div class="headrow guns">{gun_figs}</div>
+    <p class="muted">Above, each whole; below, its right hip at twice the painting's size. Pro changed only the gun; the rest is L3-N-LC1.</p>
+  </section>
+  <details class="round">
+    <summary>Round 4: shorter heads, thinner tail</summary>
+    <div>
+      <section aria-labelledby="heads4">
+        <h2 id="heads4">Round 4: the heads, up close</h2>
+        <p class="muted">Head and chest at twice the painting's size. Left to right: before, the edit by words, the edit with the outline, and the target, our block-out.</p>
+        <div class="heads">
+          <div class="headcols" aria-hidden="true"><span></span><span>Before</span><span>By words</span><span>With the outline</span><span>The target</span></div>
+          {''.join(rows4)}
+        </div>
+      </section>
+      <section aria-labelledby="lineup4">
+        <h2 id="lineup4">Round 4 at game size</h2>
+        <p class="muted">One tile each at 64 px per tile, enlarged to inspect; under each strip, the same at true size, as a 1920 px wide screen shows them (28 tiles across).</p>
+        <div class="lineups three">{''.join(strips4)}</div>
+      </section>
+      <section aria-labelledby="notes4">
+        <h2 id="notes4">What I saw in round 4</h2>
+        <ul>{notes4}</ul>
+      </section>
+      {''.join(bands4)}
     </div>
-  </section>
-  <section aria-labelledby="lineup4">
-    <h2 id="lineup4">Round 4 at game size</h2>
-    <p class="muted">One tile each at 64 px per tile, enlarged to inspect; under each strip, the same at true size, as a 1920 px wide screen shows them (28 tiles across).</p>
-    <div class="lineups three">{''.join(strips4)}</div>
-  </section>
-  <section aria-labelledby="notes4">
-    <h2 id="notes4">What I saw in round 4</h2>
-    <ul>{notes4}</ul>
-  </section>
-  {''.join(bands4)}
+  </details>
   <details class="round">
     <summary>Round 3: bare, open helmet, closed helmet</summary>
     <div>
