@@ -232,6 +232,7 @@ The user sets **orderings first** ("ordinalities"); numbers are then chosen to f
     | Agent (0.875) | 0.094 | 0.0625 | 0.0625 | 0.656 |
     | Peacekeeper (1) | 0.125 | 0.0625 | 0.125 | 0.6875 |
     | Slinger (Missile) (1) | 0.094 | 0.094 | 0.125 | 0.6875 |
+    | Psion (1; melee; user, 2026-12-16: more Reload than Cooldown, compared with the Sabre) | 0.156 | 0.125 | 0.3125 | 0.406 |
     | Rifle, Legionnaire and Slinger (1.25) | 0.3125 | 0.0625 | 0.4375 | 0.4375 |
     | Gunner (1.5) | 0.5625 | 0.0625 | 0.4375 | 0.4375 |
     | Grenadier (1.5) | 0.125 | 0.094 | 0.531 | 0.75 |

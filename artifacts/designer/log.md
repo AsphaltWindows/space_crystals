@@ -3172,3 +3172,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Psion look (0772): face uncovered; open-faced helmet (no hair visible) vs bare head with dreadlocks/tendrils/thick hair, undecided.
 - Psion stats (0773): speed tier 1 (192 su/s), MaxHP 90 (Legionnaire + 10), MaxShields 25.
 - Psion melee (0774): 25 per hit, 1 s cycle; more Reload than Cooldown vs the Sabre, split pending.
+- Psion phase split (0775): 0.156 / 0.125 / 0.3125 / 0.406 s.
