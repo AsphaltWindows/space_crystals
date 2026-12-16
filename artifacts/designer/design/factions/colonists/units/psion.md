@@ -31,6 +31,7 @@
 - AttackType: **FullyConnected (Melee)** (systems/combat.md > Melee): reach 8 su, as every melee attack for now.
 - TargetDomain: **Ground** (melee).
 - TargetType: SingleTarget. (No Attack Ground: FullyConnected needs a unit target.)
+- **Weapon** (user, 2026-12-16): **a psionic weapon, a glaive**: a long-hafted blade, its strikes powered by the Psion's psionics. It is its **one weapon** (the reason for its tier-1 speed). Designer note: its reach is the shared melee 8 su like every melee for now, so the glaive's length is look only.
 - **Upgrades**: the Fusion Core's **energy weapon upgrades**, as the Legionnaire (Sabre)'s melee weapon (designer reading; factions/colonists/structures/fusion_core.md > Research).
 
 ## Abilities
