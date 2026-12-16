@@ -124,6 +124,7 @@ UNIT_CODE = {
     'agent_legs_strut': ('S', 'AS'), 'agent_legs_hock': ('S', 'AJ'),
     'militant': ('C', 'MI'), 'legionnaire': ('L', 'LE'),
     'recruit': ('C', 'RE'), 'recruit_hood': ('C', 'RH'), 'gunner': ('C', 'GN'), 'disciple': ('C', 'DI'),
+    'recruit_con': ('C', 'RC'), 'recruit_met': ('C', 'RM'), 'recruit_both': ('C', 'RB'),
 }
 
 

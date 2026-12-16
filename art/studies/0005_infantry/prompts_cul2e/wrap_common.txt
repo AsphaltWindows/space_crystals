@@ -1,0 +1,5 @@
+The image is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+Edit only the blue cloth on the head and round the neck, as described below. Keep everything else exactly as it is: the camera and framing, the figure's size and position, its face (the same person, the same age, the same features), its clothes, the blue sash knotted at the waist with its two hanging ends, the blue patch, its arms and cloth-wrapped hands, its legs and feet, the crystal shard on its cord, the light, the ground and the shadow. Add no other objects, no text, no frame and no interface.
+
+The change: the head wrap loses its long loose tail. Instead the blue cloth is wound snugly round the head in several neat turns, covering the top of the head and the forehead, with no loose ends; and the scarf is thicker, wound twice round the neck, with one end hanging to the middle of the chest, well above the sash. The same bright blue player colour, dusty and worn.

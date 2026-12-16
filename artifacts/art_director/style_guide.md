@@ -38,13 +38,15 @@ Infantry look picked by the user 2026-12-16 (study 0005 Syndicate rounds 2-5 and
 - **At 64 px**: a dark figure on long legs, read by the blue shoulders and sleeves, the amber pack and the weapon; the red laser reads best. Eye lights don't show at that size.
 
 ### Cults
-Recruit look picked by the user 2026-12-16 (study 0005 Cults round 2 and edits). Reference: `previews/recruit/concept.jpg` (C2-N-RE2). The Recruit is the base every Cults infantry unit is trained from; the others follow as changes from it.
+Recruit look picked by the user 2026-12-16 (study 0005 Cults round 2 and edits). Reference: `previews/recruit/concept.jpg` (C2-N-RE5). The Recruit is the base every Cults infantry unit is trained from; the others follow as changes from it.
 - **People**: ordinary humans of mixed origins, thin; the Recruit frail and worn. The cult's look is invented: no real-world religious symbols, uniforms or national costume.
 - **Clothes** (the user's direction): baggy desert clothes, the trousers above all: wide dark-brown trousers bunched above cloth wraps at the ankles; a ragged, hip-length tunic of sun-bleached linen over a loose shirt with rolled sleeves; sandals. Rugged, patched, sometimes ripped and frayed.
-- **Player colour**: cloth: the head wrap and scarf, a sash at the waist, a patch on the trousers.
+- **Player colour**: cloth: a head wrap wound snugly round the head and a thick scarf round the neck (C2-P-RE1's style), a sash knotted at the waist, a patch on the trousers.
 - **Hands**: Recruits carry no tool. They gather crystals with their hands, wrapped in cloth strips, and fight with them. A carried load shows as crystals held in the hands.
 - **Token**: a small crystal shard on a cord, in the client's placeholder cyan (the crystals' look isn't chosen).
 - **Kept for the Disciple**: the hood and shawl (C2-P-RH1, C2-N-RH1), which the user likes for it ("maybe").
+- **Augmentation** (crystal "fused into their flesh", the design's words; one look per combination, whatever the research level): Constitution, heavy and upright, crystal plates grown through the skin of the shoulders, forearms and back, the sleeves torn off; Metabolism, thinner, in a low, animal-like crouch, glowing veins and eyes, the head wrap's loose end streaming (C3-P-RM: `previews/recruit/concept_metabolism.jpg`); both, broad and crouched with the fists up, shards and veins. Constitution and both are in review.
+- **Armed units**: training into Militant or Gunner is primarily a question of arming (the user): the Recruit's four bodies with the weapon.
 - **At 64 px**: a light, ragged figure, where the GDO and Syndicate are dark, read by the blue running from the head down the front. The linen tunic is close to the dirt's colour: check it on real terrain.
 
 ### Colonists

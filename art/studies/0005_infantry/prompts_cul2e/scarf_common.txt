@@ -1,0 +1,5 @@
+The first image is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right. The second image is another painting of the same kind of unit, only to show the head cloth wanted.
+
+Edit only the blue cloth on the head and round the neck, as described below. Keep everything else in the first image exactly as it is: the camera and framing, the figure's size and position, its face (not the face in the second image), its clothes, the blue sash and the blue patch, its arms and cloth-wrapped hands, its legs and feet, the crystal shard on its cord, the light, the ground and the shadow. Add no other objects, no text, no frame and no interface.
+
+The change: replace the blue head wrap with its long loose tail, and the scarf, with the head cloth of the second image: a blue cloth wound snugly round the head, and a thick blue scarf wound round the neck with one end hanging down the chest. The same bright blue player colour, dusty and worn.

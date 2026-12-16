@@ -13,7 +13,7 @@ import sys
 from PIL import Image
 
 from review import MODELS, tile, uri
-from review_r2 import PX, TRUE, card, code, painting
+from review_r2 import PX, TRUE, card, code, painting, shot
 
 ROUND = 'cul2'
 INPUTS = 'inputs_cul2'
@@ -56,15 +56,48 @@ EDIT_NOTES = [
     'Everything else is as in round 2 below: Pro edits change only what they are asked to.',
 ]
 # The user's pick (2026-12-16): "I like c2-n-re1. Save the hoods for disciples maybe I like them", then "Let's make
-# the sash team colored also": the rope belt became a blue sash (a Pro edit, prompts_cul2e/sash_*): C2-N-RE2.
-PICK = ('C2-N-RE2', 'cul2e/C2-N-RE2.jpg')
+# the sash team colored also" (the rope belt became a blue sash: C2-N-RE2), then "go for the c2-P-re1 style scarf for
+# the base recruit": C2-N-RE5, C2-N-RE2 with C2-P-RE1's wound head wrap and thick scarf (a Pro edit from words alone,
+# prompts_cul2e/wrap_*; RE3 and RE4, edits given C2-P-RE1 as the reference, took its older face too, and RE3 the sash).
+PICK = ('C2-N-RE5', 'cul2e/C2-N-RE5.jpg')
 PICK_NOTES = [
-    'C2-N-RE1 with the rope belt swapped for a sash of blue cloth, knotted at the front; nothing else changed.',
+    'C2-N-RE2 (your pick with the sash) with C2-P-RE1\'s head cloth, as you asked: the blue cloth wound round the head '
+    'and a thick scarf round the neck. RE3 and RE4 were tries given C2-P-RE1 as the reference: both took its older '
+    'face, and RE3 lost the sash. RE5 was made from a description alone and keeps your pick\'s face.',
     'Player colour: the head wrap and scarf, the sash, and the patch on the trousers. At 64 px the blue runs from the '
-    'head down the front, the clearest of all the Recruits; from behind, the wrap\'s loose end and the sash show.',
+    'head down the front.',
     'No tool: Recruits gather crystals with their hands and fight with them, the hands wrapped in cloth. A Recruit '
-    'carrying a load would hold the glowing crystals in its hands, which is the load the design wants visible.',
-    'Saved as the Recruit\'s concept reference. The hood and shawl (C2-P-RH1, C2-N-RH1) are kept for the Disciple.',
+    'carrying a load would hold the glowing crystals in its hands, the load the design wants visible.',
+    'Saved as the Recruit\'s concept reference, in place of C2-N-RE2. The hood and shawl (C2-P-RH1, C2-N-RH1) are '
+    'kept for the Disciple.',
+]
+# How the Recruit changes with augmentation (user, 2026-12-16: "Let's go over how the recruit changes with
+# augmentations first"; "Metabolic augmentation should change the recruit into a slightly lower more
+# animalistic/athletic stance", with C2-N-RE2's "slightly more unfurled scarf"; then "C3-P-RM is good"). Round 3:
+# figures_cul3.py, prompts_cul3/, look references C2-N-RE4 (Constitution) and C2-N-RE2 (Metabolism, both).
+# (title, what it does, [(code, label, picked)]); the base's file is PICK's.
+AUG_ROUND = 'cul3'
+AUG = [
+    ('Unaugmented', 'frail · the base', [('C2-N-RE5', 'The base', False)]),
+    ('Enhanced Constitution', 'tougher, slower', [('C3-P-RC', 'Pro · my pick', False), ('C3-N-RC', 'Nano Banana 2', False)]),
+    ('Improved Metabolism', 'faster, frailer', [('C3-P-RM', 'Pro', True), ('C3-N-RM', 'Nano Banana 2', False)]),
+    ('Both', 'tougher and faster', [('C3-P-RB', 'Pro · my pick', False), ('C3-N-RB', 'Nano Banana 2', False)]),
+]
+AUG_NOTES = [
+    'The design: at the Altar the cult\'s members "consume Space Crystals and fuse them into their flesh". So the crystal '
+    'shows in the body: as hard plates grown out through the skin where it makes them tougher, and as glowing veins and '
+    'eyes where it makes them faster. One look per combination, whatever the research level.',
+    'Constitution: heavy and powerful, upright on wide-set feet, the sleeves torn off, crystal plates on the shoulders, '
+    'forearms and back. C3-N-RC\'s crystal is bigger and brighter; at 64 px its cyan nearly outshines the player colour, '
+    'so my pick is C3-P-RC.',
+    'Metabolism, your pick C3-P-RM: thinner still, in a low, animal-like crouch, hands forward like claws, glowing veins '
+    'and eyes, the wrap\'s loose end streaming as in C2-N-RE2.',
+    'Both: powerful and wiry, crouched with its fists up, shards and veins together. It has the loose, streaming scarf '
+    'too, since it has Metabolism. My pick is C3-P-RB, so that the three augmented looks come from the same painter.',
+    'At 64 px the four read apart by build and stance: the base slim and upright, Constitution broad, Metabolism low, '
+    'Both broad and crouched; the crystal adds points of cyan. Trained units keep their augmentations, so the Militant '
+    'and the Gunner will be these four bodies, armed.',
+    'The cyan is still the game\'s placeholder for the crystals, whose own colour isn\'t chosen yet; these looks lean on it.',
 ]
 MY_PICK = (None, None)  # round 2's "my pick" (C2-P-RH) is history now
 NOTES = [
@@ -110,7 +143,22 @@ def main(out):
     edit_cards = ''.join(card(im, label + (' · picked, then the sash' if c == 'C2-N-RE1' else ''), 'Recruit', label_code=c)
                          for c, im, label, _m in edits)
     pick_im = Image.open(os.path.join(out, PICK[1])).convert('RGB')
-    pick_card = card(pick_im, 'Your pick, with the sash', 'Recruit', pick=True, label_code=PICK[0])
+    pick_card = card(pick_im, 'The base: your pick with C2-P-RE1\'s scarf', 'Recruit', label_code=PICK[0])
+    makers = {'P': 'gemini-3-pro-image', 'N': 'gemini-3.1-flash-image'}
+    units = {'RC': 'recruit_con', 'RM': 'recruit_met', 'RB': 'recruit_both'}
+    aug_ims = {c: pick_im if c == PICK[0] else painting(out, AUG_ROUND, makers[c.split('-')[1]], units[c[-2:]])
+               for _t, _s, opts in AUG for c, _l, _p in opts}
+    aug_panels = ''.join(f'''<section class="panel" aria-label="{title}">
+  <div class="unithead"><h3>{title}</h3><span class="size">{sub}</span></div>
+  <div class="opts">{''.join(card(aug_ims[c], label, f'Recruit, {title.lower()}', pick=p, label_code=c) for c, label, p in opts)}</div>
+</section>''' for title, sub, opts in AUG)
+    aug_rows = [strip([(tile(aug_ims[c], PX), n, c) for c, n in zip(
+        [PICK[0], f'C3-{m}-RC', f'C3-{m}-RM', f'C3-{m}-RB'], ['unaugmented', 'Constitution', 'Metabolism', 'both'])],
+        f'The four looks, {label}', f'The Recruit\'s four looks, {label}') for m, label in (('P', 'Pro'), ('N', 'Nano Banana 2'))]
+    aug_notes = ''.join(f'<li>{n}</li>' for n in AUG_NOTES)
+    aug_blocks = ''.join(f'''<figure class="block">{shot(uri(Image.open(os.path.join(out, 'inputs_cul3', f'{u}.png')).convert('RGB').crop((128, 0, 896, 768)).resize((300, 300), Image.LANCZOS), 'JPEG'), f'Our block-out, {n}', 300, c)}<figcaption>{n}</figcaption></figure>'''
+                         for u, n, c in (('recruit_con', 'Constitution', 'C3-B-RC'), ('recruit_met', 'Metabolism', 'C3-B-RM'),
+                                         ('recruit_both', 'Both', 'C3-B-RB')))
     pick_notes = ''.join(f'<li>{n}</li>' for n in PICK_NOTES)
     beside = [(Image.open(os.path.join(PREVIEWS, f, 'concept_64px.png')).convert('RGB'), n, c) for c, f, n in OTHERS]
     beside.append((tile(pick_im, PX), 'Recruit', PICK[0]))
@@ -174,6 +222,17 @@ ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch }}
 .desc {{ color: var(--muted) }}
 .trio {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }}
 .picked {{ display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 20px; align-items: start }}
+.augpanels {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start }}
+.panel {{ background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 10px; min-width: 0 }}
+.opts {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }}
+.panel .card {{ border: 0; padding: 0; background: none }}
+.auglines {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px }}
+details {{ display: grid; gap: 10px }}
+summary {{ cursor: pointer; font: 500 .85rem var(--mono); color: var(--muted) }}
+.blocks {{ display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px }}
+.block {{ margin: 0; display: grid; gap: 4px; width: min(300px, 100%) }}
+.block img {{ width: 100%; height: auto; border-radius: 4px; display: block }}
+.block figcaption {{ font: .75rem var(--mono); color: var(--muted) }}
 .quad {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px }}
 .card {{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 10px; min-width: 0; align-content: start }}
 .big {{ width: 100%; height: auto; display: block; border-radius: 4px }}
@@ -187,19 +246,28 @@ ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch }}
 footer {{ color: var(--muted); font-size: .85rem; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px }}
 code {{ font-family: var(--mono); font-size: .85em }}
 @media (max-width: 1100px) {{ .quad {{ grid-template-columns: repeat(2, minmax(0, 1fr)) }} }}
+@media (max-width: 900px) {{ .augpanels, .auglines {{ grid-template-columns: minmax(0, 1fr) }} }}
 @media (max-width: 860px) {{ .trio, .picked {{ grid-template-columns: minmax(0, 1fr) }} }}
+@media (max-width: 520px) {{ .opts {{ grid-template-columns: minmax(0, 1fr) }} }}
 @media (max-width: 560px) {{ .quad {{ grid-template-columns: minmax(0, 1fr) }} }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · Cults · the Recruit picked</p>
+    <p class="eyebrow">Study 0005 · Cults · the Recruit's augmentations</p>
     <h1>Cults Infantry Concepts</h1>
-    <p>Your pick for the Recruit, the base every Cults infantry unit is trained from: <b>C2-N-RE2</b>, Nano Banana 2's head wrap and scarf with your changes. Recruits carry no tool: they gather crystals with their hands and fight with them too, so the shovel and the sack are gone and the hands are wrapped in cloth. The patch on the trousers and a sash at the waist are in player colour. The hood and shawl are saved for the Disciple.</p>
+    <p>How the Recruit, the base every Cults infantry unit is trained from, changes with augmentation. The base is your pick with C2-P-RE1's wrap and scarf, as you asked (C2-N-RE5). Your pick for Metabolism: <b>C3-P-RM</b>.</p>
     <p class="muted">Every image has a code in its corner: C2-P-RH is Cults round 2 (round 1 had the Militant), Pro, Recruit with the hood; N is Nano Banana 2, B our block-out; a number after it is an edit of that painting (C2-P-RH1).</p>
-    <p class="ask"><b>Next:</b> what to change from this Recruit for the Militant, the Gunner and the Disciple (maybe with the hood and shawl); then the four augmented looks.</p>
+    <p class="ask"><b>To answer:</b> Constitution, C3-P-RC or C3-N-RC? Both, C3-P-RB or C3-N-RB? My picks: C3-P-RC and C3-P-RB. Then the weapons: the Militant and the Gunner as these four bodies, armed.</p>
   </div>
-  <section aria-labelledby="pick">
-    <h2 id="pick">The Recruit</h2>
+  <section aria-labelledby="aug">
+    <h2 id="aug">How the Recruit changes with augmentation</h2>
+    <div class="augpanels">{aug_panels}</div>
+    <div class="auglines">{''.join(aug_rows)}</div>
+    <ul>{aug_notes}</ul>
+    <details><summary>Our block-outs for round 3</summary><div class="blocks">{aug_blocks}</div></details>
+  </section>
+  <section aria-labelledby="pick" class="unit">
+    <h2 id="pick">The base Recruit</h2>
     <div class="picked">{pick_card}<ul>{pick_notes}</ul></div>
   </section>
   <section aria-labelledby="lineup" class="unit">
