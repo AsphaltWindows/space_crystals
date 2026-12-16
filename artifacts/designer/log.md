@@ -3009,3 +3009,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T03:53:35Z — Cults speed; augmented looks
 - User: Recruit same speed as Militant and other Cults infantry, only Gunner slower (heavy rifle). Augmented looks: 4 per type (none/C/M/both), research level no change. recruit.md, disciple.md, gunner.md, augmentation.md, units.md. Change 0708.
+
+## 2026-12-16T03:58:17Z — Range and speed chains
+- User summarised range (Rocketman > Gunner > Militant = Peacekeeper > Recruit) and speed (Militant = Peacekeeper = Recruit > Gunner = Rocketman). units.md chains. Change 0709.
