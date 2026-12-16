@@ -8,6 +8,11 @@ The Gunner is the Cults' heavier-hitting combat infantry, trained from a Recruit
 
 **Downsides against the Militant** (user): it **can't shoot air**; it **can miss** fast-moving targets; it is **slower**, **more expensive**, and has a **relatively long Aim**.
 
+**Its real damage is lower than on paper** (user, 2026-12-15): even if a Gunner's paper DPS is higher than a Militant's, in engagements it is not as high, because of **overkill** (big shots wasted on nearly dead targets) and because, with its long Aim, its **targets regularly get away before it can fire** (designer reading of a missing word: they move out of range or die first), so it has to **re-aim**. It fires less often than expected on average; the Militant **opens fire more readily**. Tune its numbers with this in mind.
+
+**Lore / theme** (user, 2026-12-15): Gunners are given the **more expensive, harder-to-manufacture high-calibre rifles**: think **anti-tank / anti-materiel rifles**, high calibre and **slow to reload**. The Cults **don't like training them**, as it is more expensive, but they are **sometimes needed**. (The Militant, by contrast, is the generic grunt with the cheapest working equipment: factions/cults/units/militant.md.)
+- **Look** (designer reading, to confirm): a Militant-sized follower carrying a **long, heavy rifle out of proportion to its body**, the one well-made object on an otherwise poorly equipped figure; the rifle is what tells it apart from a Militant at a glance.
+
 ## Entity Type - Unit
 ## Faction - TheCults
 ## UnitBase - LightInfantry

@@ -4,6 +4,9 @@
 
 The Militant is the Cults' basic combat infantry, trained from a Recruit at the Armory. A light infantry unit with a fully connected attack effective against both ground and air targets.
 
+**Lore / theme** (user, 2026-12-15): a **generic grunt fighter**. Militants are given the **cheapest available equipment that still works**, and have **no particular purpose other than to man the ranks**.
+- **Look** (designer reading, to confirm): a crowd fighter with cheap, mismatched, improvised kit and a light automatic weapon; it should read as numerous and expendable, plainer than the Gunner.
+
 ## Entity Type - Unit
 ## Faction - TheCults
 ## UnitBase - LightInfantry

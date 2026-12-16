@@ -2990,3 +2990,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T02:56:05Z — Gunner purpose
 - User: Gunner = anti-armour complement to the Militant; anti-kiting (range ≥ every faster infantry); downsides vs Militant (no AA, can miss, slower, pricier, long Aim). gunner.md, units.md. Change 0701. Theme next.
+
+## 2026-12-16T03:03:26Z — Militant/Gunner theme
+- User: Militant generic grunt w/ cheapest working kit; Gunner anti-materiel rifle, costly, Cults reluctant. Gunner effective DPS < paper (overkill, re-aim). Looks = designer readings. gunner.md, militant.md, units.md. Change 0702.
