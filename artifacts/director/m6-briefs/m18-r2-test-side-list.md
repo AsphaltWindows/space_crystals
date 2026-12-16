@@ -47,3 +47,9 @@ Tests that fail because their layout or a number is the old square's. Each is fi
 
 ## GDO and Colonists (`sim_gdo_colonists`)
 - `conversion::mid_attack::ten_sabres_fighting_all_convert…` (`mid_attack.rs` 183): slower, not stuck. Sabre 11, crowded out of the south side of DC 2, walks round to its north middle (a path to an object ends at the standable point nearest its centre: the four sides tie and north wins), where Sabres 9 and 10 stand 1.2 su apart; it goes round 9 on the side it is on, as the design's Which side has it, its walk ending at tick 184, the order planning again at 217; it first strikes at 236 (the rest by 101). The mid-swing loop's bound (190) is below the strike loop's (240): count it from when all have struck.
+
+## Cults (`sim_cults`) and production (`sim_construction`) (found in M18-R2b25; check each first)
+- `recruitment/exits.rs`: `without_a_rally_point_a_recruit_leaves_by_side_b`'s `in_doorway` (about 38) allows a depth of `0..=12.5` (the square's half), and `the_hall_pauses_while_its_doorway_is_occupied` (about 87) expects 12.0: a round Recruit stands its radius, 13.5, deep (the second at 13.5156: say where the 0.0156 comes from before allowing it). With both moved, all 5 exits tests passed.
+- `production/stalls.rs`: expects x 692 (about 24 and 99), where a round unit stands at 690.5 (704 less the radius 13.5). Two of its tests' Peacekeeper spawns are refused (`a_wall_of_units…`, `a_save_in_the_middle…`): not traced; a refused spawn may be a layout of the square's (respaced) or a fault (the code's): trace it first.
+- `production/doors.rs` `step_checked` (about 78): `door.holds(o.pos, half)` checks the unit's box against the door; a round unit is checked by its circle (Peacekeeper #47 in tick 872 at (504.18, 563.23) is 1.47 su clear of the corner (512, 576) by its circle, its box over it by 0.73).
+
