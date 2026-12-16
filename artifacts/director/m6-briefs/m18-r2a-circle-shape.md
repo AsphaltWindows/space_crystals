@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle worktree built at master's code, and build, in the background:
-`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-ac38e0f77def2073b/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a9f1cfc69f57ffd44/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## The design
 - `systems/units.md > Infantry by faction`: infantry Silhouettes are near-circles, LightInfantry 27 su across (radius 13.5), HeavyInfantry 41 su across (radius 20.5). Each infantry unit's design file gives its own (`## Silhouette - near-circle, ...`). The GDO Drone Operator's drone is a 27 su near-circle too (`factions/gdo/units/drone_operator.md`).
@@ -31,7 +31,6 @@ Add a circle to `Shape` (`crates/sim/src/shape.rs`, 411 lines). Every method ans
 
 ## Running beside you
 - **M15-AP2b9**, the approach to a firing position: `crates/sim/src/orders/`, `mover.rs`, `mover/`, `movement/follow.rs`, `paths/checks.rs`, `combat/turret.rs`, `tests/approach.rs`, `docs/movement.md`.
-- **MC-2b**, the comment rule: `docs/playtest/`, `design_citations/`, a few test files.
 Edit none of those; yours is `shape.rs`. The Art Director's session commits its own files to master (`art/`, `artifacts/art_director/`).
 
 ## Commit
