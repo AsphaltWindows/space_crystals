@@ -3097,3 +3097,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T17:55:00Z — Slinger missile deferred
 - User: Slinger (Missile) stats deferred (air only); target ~2.5x the Militant's DPS. Change 0740.
+
+## 2026-12-16T18:05:00Z — Slinger missile salvo
+- User: not deferred after all; 3 missiles per salvo, about the Peacekeeper's rate, ~2.5x Militant DPS. Missile damage derives from rates. Change 0741 (replaces 0740).
