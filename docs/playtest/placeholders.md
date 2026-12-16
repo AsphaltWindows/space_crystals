@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-393 marks.
+395 marks.
 
 ## GDO (6)
 
@@ -208,11 +208,12 @@ data files). Regenerate it before a playtest:
 - With no room, the order ends as below, `full`, as at a full building: Placeholder (not in the design: a unit that gets to a full Transport). (`crates/sim/src/sim/network/entries.rs`)
 - A burst under way ends (`crate::thrust`): Placeholder (not in the design: a unit that goes in mid-burst). (`crates/sim/src/sim/network.rs`)
 
-### Orders (13)
+### Orders (15)
 
 - How far beyond the rims of the circles it turns on a unit that can't turn in place needs its mark to come round onto it with its weapon, `attrs`: `Orders::aim_turn_margin_su`, and the weapon's MinRange (the Assault Bike's 1 grid unit). Placeholder (not in the design: how a vehicle comes round onto a mark beyond its MinRange): coming round at speed, it brakes straight on, up to 78 su from the Bike's top speed, and from a mark only the turn margin out it came to rest inside its MinRange, and backed off. (`crates/sim/src/orders/aim.rs`)
+- A location, which no vision loses (`systems/controls/command_behaviors.md > AttackingLocation > Algorithm`), has no such bound. Placeholder (not in the design: a way to a firing position that takes the unit out of its own sight of its target). (`crates/sim/src/orders/approach.rs`)
 - A unit with a fixed turn radius, which turns only while driving (`factions/cults/units/prayer_mobile.md > Abilities`, Suppress), drives round on its turning circle: a leg to the point across that circle from it (`round_point`), on the side of the point, or the other side for a point inside that circle (from near its centre no point of the circle sees the point within its arc), a leg after another until the point is within its arc. Placeholder (not in the design: the circle's side). (`crates/sim/src/orders/cast_toward.rs`)
-- On an order's own target, with no spot near, it looks farther; hemmed in, with none there either, it does as before (Placeholder (not in the design: a unit with no spot it can aim from within the search)): one that aims with its hull stands and turns as far as it can, a wheeled one goes on toward the target and gives it up as near as it gets. (`crates/sim/src/orders/engage.rs`)
+- On an order's own target, with no spot near, it looks farther; hemmed in, with none there either, it does as before (Placeholder (not in the design: a unit with no spot it can aim from within the search)): one that turns in place stands and turns as far as it can, a wheeled one goes on toward the target and gives it up as near as it gets. (`crates/sim/src/orders/engage.rs`)
 - A Glider can't back off: its passes carry it through and away. Placeholder (not in the design: a Glider's target inside its MinRange; the Sparrow has none). (`crates/sim/src/orders/engage.rs`)
 - One that comes to rest off the door before its descent (pushed off by the air units' soft separation while it waits its turn, `movement::air`, or given up by the stuck rule while they keep it off) flies back to it. Placeholder (not in the design: an aircraft waiting its turn at the entry door). (`crates/sim/src/orders/enter.rs`)
 - A walk that arrived as near as it gets goes after the carrier again if the carrier has moved since its path was planned (`Mover::planned_target`), as a chase does (`orders::engage`). Placeholder (not in the design: boarding within Proximity, from any side). (`crates/sim/src/orders/enter.rs`)
@@ -223,6 +224,7 @@ data files). Regenerate it before a playtest:
 - `aim_spot_radius_gu = 4.0`: How far from the unit it looks for that spot at most, grid units (`orders::aim`). Placeholder (not in the design: how far the unit looks). (`crates/sim/src/tuning/orders.rs`)
 - `aim_turn_margin_su = SU_PER_GU`: A unit that can't turn in place, with a narrow turret (the Assault Bike, the Raptor), can't come round onto a target that lies inside either of the circles it turns on or less than this beyond their rims, space units (`orders::aim`, whose margin adds the weapon's MinRange). Placeholder (not in the design: how far out a wheeled vehicle needs a target to point it into its arc): 1 grid unit. (`crates/sim/src/tuning/orders.rs`)
 - `aim_spot_far_gu = 16.0`: A unit on an order's own target that finds no spot within `aim_spot_radius_gu` looks this far from it at most, at the tiles' centres, its way there however long, grid units (`orders::aim`). Placeholder (not in the design: how far the unit looks once no spot is near). (`crates/sim/src/tuning/orders.rs`)
+- `approach_reach_gu = 8.0`: `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach to a firing position: a unit whose turret's arc is less than a full turn plans its way to a firing position once its centre is within its Range plus this of its target's shape, and drives at most the time twice this takes at its MaxSpeed, so that a way round a short wall counts, grid units (`orders::engage::close_in`, `orders::approach`). Placeholder (not in the design: how near a unit plans its way and how far it looks). (`crates/sim/src/tuning/orders.rs`)
 
 ### Paradrop (1)
 

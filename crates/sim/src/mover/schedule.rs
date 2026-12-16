@@ -67,8 +67,10 @@ impl Mover {
             self.next = 1;
             self.best_remaining = f32::MAX;
             self.blocked_ticks = 0;
-            // The detour is the unit's way round now: a contact step it was taking ends.
+            // The detour is the unit's way round now: a contact step it was taking ends, and so does a way its
+            // behaviour handed it (`Mover::way`), as the path is no longer that way.
             self.step_aside = None;
+            self.way = false;
         }
         true
     }

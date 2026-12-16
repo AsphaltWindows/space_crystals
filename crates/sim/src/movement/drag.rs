@@ -226,6 +226,24 @@ impl Drag {
         (speed, turned)
     }
 
+    /// Steps 1 to 3 of a unit driving at the point `to` away with nothing in its way (`super::drive_open`): it turns
+    /// towards its step at the approach speed ([`Drag::approach`]), at most `turn_rate`, and thrusts to bring its
+    /// velocity, from `momentum`, nearest to that step, as it slides on. Returns the move, its momentum after.
+    pub(super) fn open(&self, to: Vec2, facing: &mut f32, turn_rate: f32, momentum: Vec2) -> Vec2 {
+        let dist = to.length();
+        let step = if dist > 0.0 {
+            to * (self.approach(dist).min(dist) / dist)
+        } else {
+            Vec2::ZERO
+        };
+        if step != Vec2::ZERO {
+            math::turn_toward(facing, math::wrap_angle(math::vector_angle(step)), turn_rate);
+        }
+        let kept = momentum * self.keep;
+        let (thrust, reached) = self.thrust(step - kept, math::facing_vector(*facing));
+        if reached { step } else { kept + thrust }
+    }
+
     /// The velocity of a tick's braking off `momentum`, facing `facing` ([`Drag::coast`] before what blocks it), and
     /// whether it stops.
     pub(super) fn braking(&self, momentum: Vec2, facing: f32) -> (Vec2, bool) {

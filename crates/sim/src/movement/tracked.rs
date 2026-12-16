@@ -149,17 +149,19 @@ impl Tracked {
     /// Silhouette stays free (`World::turn`); a spin cut short is made all the same if backing off by what its corners
     /// sweep, at most one tick's acceleration, backwards along its heading, frees the whole of it
     /// (`World::back_off_turn`): without a goal it has no stuck clock, and takes no last resort. One of which backing
-    /// off frees nothing stops at contact and creeps one tick's acceleration toward `dir`, as far as its Silhouette
-    /// lies free where the spin stopped (`World::clear`, `World::shuffle`): as a spin at rest cut on a path takes the
-    /// rules' step along its way (module docs), since blocked units creep and turn out of the contact rather than
-    /// freeze. A hull 64 × 40 centred on a tile beside a wall turns only some 26° either way before a corner meets it.
-    /// Returns where it stands then, and the unit that stopped a spin that backing off didn't free, if a unit did
-    /// rather than the tiles; `touched` is scratch.
+    /// off frees nothing stops at contact and creeps one tick's acceleration along `creep` (toward its mark, which
+    /// `dir` needn't point at: `super::turn_in_place`), as far as its Silhouette lies free where the spin stopped
+    /// (`World::clear`, `World::shuffle`): as a spin at rest cut on a path takes the rules' step along its way (module
+    /// docs), since blocked units creep and turn out of the contact rather than freeze. A hull 64 × 40 centred on a
+    /// tile beside a wall turns only some 26° either way before a corner meets it. Returns where it stands then, and
+    /// the unit that stopped a spin that backing off didn't free, if a unit did rather than the tiles; `touched` is
+    /// scratch.
     pub(super) fn spin(
         &self,
         from: Vec2,
         facing: &mut f32,
         dir: Vec2,
+        creep: Vec2,
         world: &mut World,
         touched: &mut Vec<usize>,
     ) -> (Vec2, Option<usize>) {
@@ -177,7 +179,7 @@ impl Tracked {
             return (at, None);
         }
         *facing = turned.facing;
-        let step = dir.normalize_or_zero() * most;
+        let step = creep.normalize_or_zero() * most;
         touched.clear();
         let at = if world.clear(from, step, touched) {
             from + step
@@ -384,6 +386,30 @@ impl Tracked {
         let wanted = math::wrap_angle(math::vector_angle(dir));
         let turn = math::turn_toward(facing, wanted, self.rate(speed));
         (speed, turn.angle)
+    }
+
+    /// Steps 1 to 3 (module docs) of a unit driving forward at the point `to` away with nothing in its way
+    /// (`super::drive_open`): the turn now at the corner choice's speed, every arc clear ([`Tracked::soonest`]), its
+    /// speed from that of `momentum` towards it and the approach's, its turn by the law at that speed, and its move
+    /// along the heading halfway through the turn. Returns the move, its momentum after.
+    pub(super) fn open(&self, to: Vec2, facing: &mut f32, momentum: Vec2) -> Vec2 {
+        let (start, dist) = (*facing, to.length());
+        let current = speed_of(momentum, math::facing_vector(start));
+        let turn = if dist == 0.0 {
+            0.0
+        } else {
+            math::wrap_angle(math::vector_angle(to) - start)
+        };
+        let turning = if turns_now(turn, dist) {
+            self.top * self.soonest(current.abs(), turn.abs()) as f32 / rules().tuning.movement.corner_speeds as f32
+        } else {
+            f32::INFINITY
+        };
+        let speed = self.next_speed(current, self.approach(dist).min(turning));
+        if dist > 0.0 {
+            math::turn_toward(facing, math::wrap_angle(math::vector_angle(to)), self.rate(speed));
+        }
+        math::facing_vector(start + math::wrap_angle(*facing - start) * 0.5) * speed
     }
 
     /// The speed along its facing `ahead` (a unit vector) after a tick's braking off `momentum` by Deceleration

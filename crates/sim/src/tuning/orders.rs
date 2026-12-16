@@ -72,6 +72,13 @@ tunables! {
     /// how far the unit looks once no spot is near).
     aim_spot_far_gu: f32 = 16.0,
 
+    /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach to a firing position: a unit
+    /// whose turret's arc is less than a full turn plans its way to a firing position once its centre is within its
+    /// Range plus this of its target's shape, and drives at most the time twice this takes at its MaxSpeed, so that a
+    /// way round a short wall counts, grid units (`orders::engage::close_in`, `orders::approach`). Placeholder (not in
+    /// the design: how near a unit plans its way and how far it looks).
+    approach_reach_gu: f32 = 8.0,
+
     /// `systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle` (Acquisition reach): the sight part of
     /// a unit's acquisition reach is its unbuffed SightRange less this, grid units: 1, more than half a tile's
     /// diagonal, so a target within it is on a tile the unit itself sees (`orders::world::scan::Acquisition`).

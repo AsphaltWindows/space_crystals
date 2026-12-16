@@ -137,6 +137,7 @@ impl Sim {
         )
         .with_knowledge(&self.path_knowledge, self.nav_version)
         .with_research(Research::new(&self.players))
+        .with_paces(&self.objects)
         .with_occupants(&combat::Threats::of(&self.objects, &self.held));
         let (channelling, dropped) = orders::update(&mut self.objects, first_new, &world, &mut reach);
         self.nav.put_reach(reach);

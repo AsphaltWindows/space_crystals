@@ -1064,17 +1064,19 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
   notes what it turned plus the part of SpinRate its speed leaves no tread for (`tracked_turn_noted`): a stopped one
   whose attack is its base's aims by spinning its hull, and a moving one is left what the law leaves it, never less than
   nothing. The Hand of Heaven's attack is its launcher's, a turret's (`systems/combat.md > TurretSource`), which turns
-  20° in all, so its hull aims too (`factions/cults/units/hand_of_heaven.md`; `combat::turret::turns_hull_to_aim`):
-  with its target in range but outside the arc, its behaviour stops it (`orders::engage::close_in`,
-  `orders::attack_ground`) and asks phase 5d to turn its hull toward the target (`Mover::turn_to`), which spins it in
-  place at its SpinRate (`movement::turn_in_place`, `Tracked::spin`) until the target is inside, where the launcher
-  takes over: 90° in five
-  ticks, not a space unit moved (`tests/hand_of_heaven/hull.rs`). Its Silhouette turns only as far as it stays free
-  (`World::turn`): a spin cut short backs off as a spin at rest on a path does, or else creeps one tick's Acceleration
-  toward the target where the spin stopped (beside a wall, 6 su in 12 ticks, and it aims 10 ticks later than in the
-  open), and an own idle unit that stopped it is asked to make way (`yielding::ask`). The spin crushes as any spin in
-  place does (6.13). A move toward the target, as AttackingObject's step 4 reads ("resume MovingToObject"), heads where
-  its path does, which at a building's corner kept the target's centre out of the arc all the way in.
+  20° in all, so its hull aims too (`factions/cults/units/hand_of_heaven.md`): with its target outside the arc, its
+  behaviour plans the soonest way to a firing position, its end heading included (`orders::approach`,
+  `orders::engage::close_in`; `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4), and where that
+  way turns where it stands, stops it and asks phase 5d to turn its hull to that heading (`Unit::turn_hull`,
+  `Mover::turn_to`), as an Attack Ground's way does for its location (`orders::attack_ground`); 5d spins it in place at
+  its SpinRate (`movement::turn_in_place`, `Tracked::spin`) until the target is inside, where the launcher takes over:
+  90° in five ticks, not a space unit moved (`tests/hand_of_heaven/hull.rs`). Its Silhouette turns only as far as it
+  stays free (`World::turn`): a spin cut short backs off as a spin at rest on a path does, or else creeps one tick's
+  Acceleration toward the target (`Mover::creep_to`), whatever heading it turns to, where the spin stopped (beside a
+  wall, 6 su in 12 ticks, and it aims 10 ticks later than in the open), and an own idle unit that stopped it is asked
+  to make way (`yielding::ask`). The spin crushes as any spin in place does (6.13). A way that drives goes to the centre
+  of a tile from which the target is in range and part of it in the arc, rather than toward the target, whose path at a
+  building's corner kept the target's centre out of the arc all the way in.
 - **Invariant S1** (`testing/invariants/momentum.rs`): a SpeedTurnRadiusMovement unit turns in a tick by at most the
   law's rate at the slowest speed it can have in it (8).
 - **The soak with turned shapes** (`tests/oriented/soak.rs`, seeds 1 to 8) has 24 Hands of Heaven added to its 72

@@ -350,16 +350,36 @@ pub struct Mover {
     /// of the hash while `None` (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approach: Option<Approach>,
+    /// The path is a way to a firing position that its behaviour handed it ([`Mover::follow_way`];
+    /// `orders::approach`), planned for the turns the unit makes: it passes each waypoint in turn
+    /// (`movement::follow`), and the staggered checks don't cut across it while it gets on (`paths::checks`). Any
+    /// other path, a new leg and a stop end it. Left out of files and of the hash while unset (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub way: bool,
+    /// This leg is driven through its end, not braked for it (`movement::follow`): its behaviour sends the unit to a
+    /// firing position that it arrives at with its target in Range and arc, and stops it once the target is in Range
+    /// and arc there (`orders::engage::drive`; `systems/controls/command_behaviors.md > AttackingObject > Algorithm`),
+    /// as every unit stops, so the unit drives on at speed until then. Past its end, the move ends, and the unit
+    /// coasts to rest. A property of one leg, as `presses_on` is: the behaviour sets it after [`Mover::go_to`]; a new
+    /// leg and a stop end it. Left out of files and of the hash while unset (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub through: bool,
     /// A point its behaviour asks the unit to turn toward in place in this tick, standing: the OrientationChannel's
-    /// Turning (`systems/controls/action_channels.md > OrientationChannel`). The hull aim of a unit whose turret's arc
-    /// is narrower than its targets need (`combat::turret::turns_hull_to_aim`, the Hand of Heaven: the vehicle stops
-    /// and turns its hull toward them), which so turns toward its target as infantry does
-    /// (`systems/controls/command_behaviors.md > AttackingObject` 3), set by `orders::engage::close_in` and
-    /// `orders::attack_ground` in phase 5a. Phase 5d takes it from every unit in the same tick, and turns a unit at
+    /// Turning (`systems/controls/action_channels.md > OrientationChannel`). A unit whose turret's arc is less than a
+    /// full turn so turns to the heading of its way to a firing position, where that way turns where it stands
+    /// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4), or toward an Attack Ground's
+    /// location; set by `orders::engage::close_in` and `orders::attack_ground` in phase 5a. Phase 5d takes it from
+    /// every unit in the same tick, and turns a unit at
     /// rest with no goal (`movement::turn_in_place`), so it is never set between ticks: neither saved nor hashed
     /// (`mover/hash.rs`).
     #[serde(skip)]
     pub turn_to: Option<Vec2>,
+    /// Where a unit that turns in place in this tick (`turn_to`) creeps if the tiles cut its spin short
+    /// (`movement::turn_in_place`): toward its mark, the centre of the target or location its hull turns to aim at,
+    /// whatever heading its way to a firing position turns it to, as `orders::aim::stuck` reckons that creep; `None`:
+    /// toward `turn_to`. Set and taken with `turn_to`, so neither saved nor hashed.
+    #[serde(skip)]
+    pub creep_to: Option<Vec2>,
     /// A point on open ground its order asks the unit to land at in this tick, a Field landing
     /// ([`Mover::land_at`]; `systems/mechanics/aircraft_landing.md > Field landing`), set in phase 5a. The landing step
     /// right after 5a takes it from every unit in the same tick (`Sim::step_landings`), so it is never set between
@@ -432,7 +452,10 @@ impl Default for Mover {
             rise: None,
             unfold: None,
             approach: None,
+            way: false,
+            through: false,
             turn_to: None,
+            creep_to: None,
             brake: false,
             field: None,
         }
@@ -463,6 +486,7 @@ impl Mover {
         self.strafe = None;
         self.reverses = false;
         self.approach = None;
+        self.through = false;
     }
 
     /// The leg that just began ([`Mover::go_to`]) never counts as arrived behind standing units
@@ -489,6 +513,7 @@ impl Mover {
         self.strafe = None;
         self.reverses = false;
         self.approach = None;
+        self.through = false;
         self.goal = MoveGoal::None;
         self.status = MoveStatus::Idle;
         self.clear_path();
@@ -518,6 +543,14 @@ impl Mover {
         self.planned_target = planned_target;
         self.best_remaining = f32::MAX;
         self.blocked_ticks = 0;
+        self.way = false;
+    }
+
+    /// The behaviour hands the unit `path`, its way to a firing position ([`Mover::way`]), as [`Mover::follow`]
+    /// does any path: right after [`Mover::go_to`] to its end, `planned_target`.
+    pub fn follow_way(&mut self, path: Vec<Vec2>, planned_target: Vec2, nav_version: u32) {
+        self.follow(path, planned_target, nav_version);
+        self.way = true;
     }
 
     /// Plans the current goal again from where the unit is now, keeping the leg's repath count: the repaths that
@@ -571,5 +604,6 @@ impl Mover {
         self.detour_end = 0;
         self.path_state = PathState::None;
         self.step_aside = None;
+        self.way = false;
     }
 }

@@ -20,7 +20,8 @@ const MAX_WAYPOINTS_PER_CHECK: usize = 8;
 ///    `systems/controls/behaviors.md > PathKnowledge`: a unit that walks towards an obstacle it didn't know about
 ///    plans again once its owner has seen it.
 /// 2. **Steering target**: the unit heads for the farthest waypoint it sees, one after another from the current
-///    one, so it need not touch any of them.
+///    one, so it need not touch any of them. Not on a way its behaviour handed it (`Mover::way`) while it gets on,
+///    each waypoint passed counting: that way's turns were planned for the unit.
 /// 3. **Lost sight** of the steering waypoint (pushed off the path by sidesteps) **and stuck**: another route, a repath
 ///    that counts against the cap, on the schedule of `Mover::recovery_due` (never before the unit is stuck and has
 ///    waited). A unit that is still getting on finds its own way back by sliding, which saves the leg's few repaths for
@@ -39,6 +40,11 @@ pub(super) fn staggered_check(grid: &NavGrid, pos: Vec2, half: Vec2, mover: &mut
             mover.repath(tick);
             return;
         }
+    }
+    // A way its behaviour handed it is driven waypoint by waypoint while the unit gets on, each one passed counting
+    // (`Mover::way`, `movement::follow`): steering across it would cut the turns it was planned with.
+    if mover.way && !mover.is_stuck(tick) {
+        return;
     }
     // The steering also stays out of the unit's avoid tiles, as its path does.
     let mut at = next;

@@ -17,7 +17,7 @@ use crate::defs::MovementAttrs;
 use crate::ids::ObjectId;
 use crate::math;
 use crate::mover::{Locomotion, MoveGoal, MoveStatus, Mover, Orientation, PathState};
-use crate::units::Tick;
+use crate::units::{SU_PER_GU, Tick};
 
 /// How near its goal a unit that no step lands on has arrived, in su: rounding only. Placeholder (not in the design:
 /// arrivals land on the goal; this is float noise).
@@ -134,7 +134,9 @@ pub(super) fn step_unit_on(
 /// - **Arrival**: when the goal is within one step and the way is free, the unit stands exactly on it and stops
 ///   with `status = Arrived`. The arrival radius is one tick of travel, so it never overshoots. A DragMovement
 ///   unit's step is its approach speed ([`Drag::approach`]), which brings it onto the goal at a speed it stops
-///   from within the tick.
+///   from within the tick. A leg driven through its end ([`Mover::through`]) isn't braked for it: the unit drives on
+///   at speed, past it, and once past it (beyond the line through it square to its last leg) it has `Arrived` and
+///   coasts to rest, as on the end of a way its behaviour handed it.
 /// - **An object goal** (`chased`; `systems/controls/command_behaviors.md > MovingToObject`): the unit has `Arrived` as
 ///   soon as the gap between its shape and the object's is within the goal's `reach`. Its path leads to where the
 ///   object was when it was planned (phase 5c keeps it up to date, `paths::chase_check`): at its end the unit has
@@ -189,18 +191,40 @@ fn follow(
     let phase = mover.stride;
     let step = stride::take(movement, mover);
     let last_index = mover.path.len().saturating_sub(1);
-    while usize::from(mover.next) < last_index && pos.distance(mover.path[usize::from(mover.next)]) <= step {
-        mover.next += 1;
-    }
-    // A wheeled unit passes a waypoint on its way, not its goal, that lies inside its turning circle: no turn
-    // reaches it from where the unit is, and its path goes on from there (`Wheeled::inside`). Only its goal is
-    // reached by a forward loop.
-    if let Some(Model::Wheeled(wheeled)) = model {
+    if mover.way {
+        // A way its behaviour handed it, planned for the turns the unit makes (`Mover::way`): it passes each waypoint
+        // in turn ([`passed`]), none skipped for its turning circle, and each one passed is progress (`stuck`).
         while usize::from(mover.next) < last_index
-            && wheeled.inside(*facing, mover.path[usize::from(mover.next)] - *pos)
+            && passed(*pos, &mover.path, usize::from(mover.next), |turn| turn_in(model, turn))
         {
             mover.next += 1;
+            mover.last_progress = tick;
         }
+    } else {
+        while usize::from(mover.next) < last_index && pos.distance(mover.path[usize::from(mover.next)]) <= step {
+            mover.next += 1;
+        }
+        // A wheeled unit passes a waypoint on its way, not its goal, that lies inside its turning circle: no turn
+        // reaches it from where the unit is, and its path goes on from there (`Wheeled::inside`). Only its goal is
+        // reached by a forward loop.
+        if let Some(Model::Wheeled(wheeled)) = model {
+            while usize::from(mover.next) < last_index
+                && wheeled.inside(*facing, mover.path[usize::from(mover.next)] - *pos)
+            {
+                mover.next += 1;
+            }
+        }
+    }
+    // Past its end, beyond the line through it square to its last leg, as a wheeled unit that turned short of the end
+    // of a way its behaviour handed it passes it (no forward loop, below), and as a unit driving through its end
+    // passes it ([`Mover::through`]): the way is driven, and the unit coasts to rest.
+    if (mover.way || mover.through)
+        && let [.., before, end] = mover.path[..]
+        && usize::from(mover.next) == last_index
+        && (*pos - end).dot(end - before) > 0.0
+    {
+        mover.finish(MoveStatus::Arrived);
+        return false;
     }
     // Past the last waypoint of a detour round standing units: the rest is the path as it was planned.
     if mover.detour_end <= mover.next {
@@ -213,10 +237,14 @@ fn follow(
     };
     let to = target - *pos;
     let dist = to.length();
-    // The forward loop: a wheeled unit steers straight on while its waypoint lies inside its turning circle.
+    // The forward loop: a wheeled unit steers straight on while its waypoint lies inside its turning circle. Not on a
+    // way its behaviour handed it (`Mover::way`): it turns at full lock for a waypoint on the way, its end too, which
+    // lies on the circle the way was planned for or just inside, and passes it close by ([`passed`]); a loop to its
+    // end would carry it off and back for the heading that turn gives it.
+    let loops = !mover.way;
     let aim = to;
     let (to, looping) = match model {
-        Some(Model::Wheeled(wheeled)) if dist > 0.0 => wheeled.steer(*facing, to),
+        Some(Model::Wheeled(wheeled)) if dist > 0.0 && loops => wheeled.steer(*facing, to),
         _ => (to, false),
     };
     let mut turning = false;
@@ -254,11 +282,13 @@ fn follow(
         }
     }
     // How far the unit would go this tick: a whole step, or the speed a unit with momentum still stops from at
-    // the end of its path.
-    let reach = model.map_or(step, |model| {
-        model.approach(stuck::remaining(*pos, &mover.path, usize::from(mover.next)))
-    });
-    let arriving = !looping && walks_curve.is_none() && usize::from(mover.next) == last_index && dist <= reach;
+    // the end of its path, unless it drives through its end ([`Mover::through`]): then it doesn't land on it either.
+    let reach = match model {
+        Some(model) if !mover.through => model.approach(stuck::remaining(*pos, &mover.path, usize::from(mover.next))),
+        _ => step,
+    };
+    let arriving =
+        !looping && !mover.through && walks_curve.is_none() && usize::from(mover.next) == last_index && dist <= reach;
     // A tracked unit slows in time for the turn at its steering waypoint, onto the path's next leg.
     let ahead = match model {
         Some(Model::Tracked(tracked)) if usize::from(mover.next) < last_index => {
@@ -276,7 +306,7 @@ fn follow(
             ahead * reach.min(to.dot(ahead).max(0.0))
         }
         Some(ahead) => ahead * reach,
-        None if dist > reach => to * (reach / dist),
+        None if dist > reach || (mover.through && dist > 0.0) => to * (reach / dist),
         None => to,
     };
     // A step a rounding error long doesn't move it either.
@@ -415,7 +445,10 @@ fn follow(
     // (`systems/controls/command_behaviors.md > MovingToLocation`): it is there.
     let beside = scrapes && moved.slid && pos.distance(target) <= BESIDE_GOAL_WITHIN;
     if chased.is_none() && usize::from(mover.next) == last_index && (pos.distance(target) <= ARRIVED_WITHIN || beside) {
-        mover.momentum = Vec2::ZERO;
+        // Driving through its end ([`Mover::through`]), it coasts on from there.
+        if !mover.through {
+            mover.momentum = Vec2::ZERO;
+        }
         mover.finish(MoveStatus::Arrived);
         return false;
     }
@@ -469,6 +502,41 @@ fn creep_on(
         .is_some_and(|(chased, blocker)| world.bodies[blocker].id == chased.id);
     if !blocked_by_goal {
         yielding::ask(world, pos, to, &stopped, false, mover, requests);
+    }
+}
+
+/// Whether a unit at `pos` has passed waypoint `i` of a way its behaviour handed it ([`Mover::way`]), one that is not
+/// the way's last: within half a tile of it, or within `turn_in` of the turn the way makes there (from its leg in to
+/// its leg out, radians: how far before it a wheeled unit begins that turn, [`Wheeled::turn_in`]), or past it along the
+/// way, beyond the line through it square to the way there (between its legs in and out). A wheeled unit so turns into
+/// each leg as it comes to it, its circle meeting the leg, rather than from the corner on, which would carry it wide by
+/// its radius; on a curve planned for its turning circle it meets its waypoints on that circle or just inside, and
+/// passes them one by one.
+///
+/// [`Wheeled::turn_in`]: super::wheeled::Wheeled::turn_in
+fn passed(pos: Vec2, path: &[Vec2], i: usize, turn_in: impl Fn(f32) -> f32) -> bool {
+    let at = path[i];
+    let (into, out) = (
+        (at - path[i.saturating_sub(1)]).normalize_or_zero(),
+        (path[i + 1] - at).normalize_or_zero(),
+    );
+    let turn = if into == Vec2::ZERO || out == Vec2::ZERO {
+        0.0
+    } else {
+        into.angle_to(out)
+    };
+    pos.distance(at) <= turn_in(turn).max(SU_PER_GU / 2.0) || (pos - at).dot(into + out) > 0.0
+}
+
+/// How far before a corner of a way its behaviour handed it, one that turns by `turn` radians, a unit whose model is
+/// `model` begins that turn ([`passed`]): a wheeled unit's [`Wheeled::turn_in`]; nothing for any other, which turns
+/// as it comes to the corner.
+///
+/// [`Wheeled::turn_in`]: super::wheeled::Wheeled::turn_in
+fn turn_in(model: Option<&Model>, turn: f32) -> f32 {
+    match model {
+        Some(Model::Wheeled(wheeled)) => wheeled.turn_in(turn),
+        _ => 0.0,
     }
 }
 

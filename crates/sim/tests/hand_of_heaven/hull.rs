@@ -1,11 +1,13 @@
 //! Aiming by the hull (`factions/cults/units/hand_of_heaven.md > TurretAttributes`): its attack comes from its
 //! launcher, a turret (`systems/combat.md > TurretSource`), whose sequence starts only at a target within its arc
-//! (`systems/controls/command_behaviors.md > AttackingObject` 2). In range but out of the arc it stands, and its
-//! behaviour asks the movement step, phase 5d, to turn its hull toward the target (`combat::turret::turns_hull_to_aim`,
+//! (`systems/controls/command_behaviors.md > AttackingObject` 2). Out of the arc it goes the soonest way to a firing
+//! position, its heading there included (`orders::approach`; `AttackingObject > Algorithm` 4): where that way turns
+//! where it stands, its behaviour asks the movement step, phase 5d, to turn its hull (`Unit::turn_hull`,
 //! `Mover::turn_to`), which spins it by the SpinRate of a TrackedVehicle at rest
 //! (`systems/units.md > SpeedTurnRadiusMovement`), 1/3 radian a tick, as far as its Silhouette stays free: once any
 //! part of the target (a building's footprint) is within ±10° of its heading (`AttackingObject` 2), it aims, its hull
-//! turning no further. Out of range it drives into range as any attacker does (resume MovingToObject, step 4).
+//! turning no further. Farther out than its ways are planned it drives toward the target as any attacker does
+//! (MovingToObject, step 4).
 
 use sc_sim::math::{self, PI};
 use sc_sim::mover::{MoveGoal, Orientation};
@@ -39,26 +41,29 @@ fn off_heading(t: &TestSim, at: Vec2) -> f32 {
     math::wrap_angle(math::vector_angle(to) - facing(t, 1)).abs()
 }
 
-/// Whether any part of the Junkyard's footprint, 3 × 3 tiles centred on `at`, is within unit 1's launcher's arc, as
-/// aiming needs (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2): the bearings of its corners
-/// off unit 1's heading, signed, reach into ±10°. For a footprint less than a half turn off its heading.
-fn footprint_in_arc(t: &TestSim, at: Vec2) -> bool {
-    let half = 1.5 * SU_PER_GU;
+/// Whether any part of a building's footprint, `tiles` × `tiles` tiles centred on `at` (the Junkyard's 3 × 3), is
+/// within unit `n`'s launcher's arc, as aiming needs (`systems/controls/command_behaviors.md > AttackingObject >
+/// Algorithm` 2): the bearings of its corners off unit `n`'s heading, signed, reach into ±10°. For a footprint less
+/// than a half turn off its heading.
+fn footprint_in_arc(t: &TestSim, n: u32, at: Vec2, tiles: f32) -> bool {
+    let half = tiles / 2.0 * SU_PER_GU;
     let offs = [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)].map(|(x, y): (f32, f32)| {
-        let to = at + Vec2::new(x * half, y * half) - t.pos(1);
-        math::wrap_angle(math::vector_angle(to) - facing(t, 1))
+        let to = at + Vec2::new(x * half, y * half) - t.pos(n);
+        math::wrap_angle(math::vector_angle(to) - facing(t, n))
     });
     let lo = offs.iter().copied().fold(f32::MAX, f32::min);
     let hi = offs.iter().copied().fold(f32::MIN, f32::max);
     lo <= HALF_ARC && hi >= -HALF_ARC
 }
 
-/// A stopped Hand of Heaven facing 90° away from a building in range turns its hull, then
-/// aims, then fires. Ordered to attack the Junkyard due south, a quarter turn off its heading, in range, the Hand of
-/// Heaven stands, and phase 5d spins its hull at its SpinRate (`movement::turn_in_place`), four full ticks, not a
-/// space unit moved. In the fourth the Junkyard's near corner comes within its launcher's ±10°, 5.5° off its heading
-/// though its centre is 13.6° off (any part of it counts, `AttackingObject` 2): it starts aiming, its hull turning no
-/// further, for 48 ticks, and fires: the missile leaves from where it stood at the order.
+/// A stopped Hand of Heaven facing 90° away from a building in range turns its hull, then aims, then fires. Ordered to
+/// attack the Junkyard due south, a quarter turn off its heading, in range, the Hand of Heaven stands, and phase 5d
+/// spins its hull at its SpinRate (`movement::turn_in_place`), three full ticks and a part of a fourth, not a space
+/// unit moved: it turns only as far as a heading from which part of the Junkyard is inside its launcher's ±10°, not
+/// squarely at it (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach to a firing
+/// position), so its last tick's turn is short. The Junkyard's near corner is then at the edge of the arc though its
+/// centre is more than 10° off (any part of it counts, `AttackingObject` 2): it starts aiming in tick 4, its hull
+/// turning no further, for 48 ticks, and fires: the missile leaves from where it stood at the order.
 #[test]
 fn facing_90_degrees_away_it_spins_its_hull_then_aims_then_fires() {
     let mut t = south();
@@ -79,15 +84,19 @@ fn facing_90_degrees_away_it_spins_its_hull_then_aims_then_fires() {
     }
     let aiming_from = aiming_from.unwrap();
     assert_eq!(aiming_from, 4, "turned {turned:?}");
-    assert!(footprint_in_arc(&t, at), "a part of it within the arc once aiming");
+    assert!(
+        footprint_in_arc(&t, 1, at, 3.0),
+        "a part of it within the arc once aiming"
+    );
     assert!(
         off_heading(&t, at) > HALF_ARC,
         "its centre not: {}",
         off_heading(&t, at)
     );
+    let (last, full) = turned.split_last().unwrap();
     assert!(
-        turned.iter().all(|&turn| (turn - SPIN).abs() < 1e-6),
-        "clockwise, SpinRate a tick: {turned:?}"
+        full.iter().all(|&turn| (turn - SPIN).abs() < 1e-6) && (0.0..SPIN).contains(last),
+        "clockwise, SpinRate a tick, the last short: {turned:?}"
     );
     assert_eq!(t.pos(1), start, "on the spot");
     until(&mut t, 80, "the launch", |t| !launches(t).is_empty());
@@ -97,13 +106,15 @@ fn facing_90_degrees_away_it_spins_its_hull_then_aims_then_fires() {
     assert_eq!(launch.tick, aiming_from + AIM + FIRING - 1, "48 ticks aimed, 2 fired");
     assert_eq!((launch.from, launch.to), (start, at));
     assert!(
-        (facing(&t, 1) - 4.0 * SPIN).abs() < 1e-5,
+        (facing(&t, 1) - turned.iter().sum::<f32>()).abs() < 1e-5,
         "its hull as it stood: {}",
         facing(&t, 1)
     );
 }
 
-/// `systems/controls/command_behaviors.md > AttackingObject`; `factions/cults/units/hand_of_heaven.md`
+/// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach to a firing position;
+/// `factions/cults/units/hand_of_heaven.md`: a building behind it, off its path, it turns to on the spot only as far
+/// as a heading from which part of the building is inside its arc, its centre not, and fires, never driving.
 #[test]
 fn a_building_behind_it_off_its_path_it_turns_to_on_the_spot_and_fires_never_driving() {
     let mut t = cults(40, 18)
@@ -122,7 +133,9 @@ fn a_building_behind_it_off_its_path_it_turns_to_on_the_spot_and_fires_never_dri
         if aiming_from.is_none() && matches!(phase(&t, 3), Some(AttackPhase::Aiming { .. })) {
             aiming_from = Some(t.sim().tick());
             let off = math::wrap_angle(math::vector_angle(at - start) - facing(&t, 3));
-            assert!(off.abs() <= HALF_ARC, "the centre within the arc: {off}");
+            // Not squarely at it: a part of the building is within the arc, its centre not.
+            assert!(off.abs() > HALF_ARC, "the centre outside the arc: {off}");
+            assert!(footprint_in_arc(&t, 3, at, 4.0), "a part of it within the arc: {off}");
         }
         assert!(t.sim().tick() < 80, "{:?}", phase(&t, 3));
     }
@@ -159,7 +172,12 @@ fn beside_a_wall() -> TestSim {
     t
 }
 
-/// `systems/units.md > UnitCollision > Collision Response (Un-sticking)`
+/// `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: its spin to the heading its way plans
+/// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, part of the Junkyard in the arc, some 68°)
+/// is cut at 26°, and it creeps 0.5 su a tick toward the Junkyard (`Unit::turn_hull`'s mark), square off the wall,
+/// spinning on as far as each tick's creep lets it. Its spin is free once its centre is its half diagonal, 37.7 su,
+/// from the wall's face, 5.7 su off it: 12 ticks' creep, and it aims in tick 14. A creep along that heading, 22° off
+/// the Junkyard, gets off the wall by 0.46 su a tick: 13 ticks, aiming in tick 15.
 #[test]
 fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires() {
     let mut t = beside_a_wall();
@@ -181,8 +199,15 @@ fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires(
         assert!(t.sim().tick() < 60, "{}", t.ascii(Some(t.pos(1))));
     }
     assert_eq!(aiming_from, Some(14));
-    assert_eq!(t.pos(1) - at, Vec2::new(0.0, 6.0), "crept toward it");
-    assert!(footprint_in_arc(&t, target), "a part of it within the arc once aiming");
+    assert_eq!(
+        t.pos(1) - at,
+        Vec2::new(0.0, 6.0),
+        "crept toward it, square off the wall"
+    );
+    assert!(
+        footprint_in_arc(&t, 1, target, 3.0),
+        "a part of it within the arc once aiming"
+    );
     assert!(
         off_heading(&t, target) > HALF_ARC,
         "its centre not: {}",
@@ -207,7 +232,11 @@ fn only_a_unit_turning_to_its_aim_creeps_and_only_by_its_acceleration() {
     t.run_until(1);
     let (before, at) = (t.sim().clone(), t.pos(1));
     t.step();
-    assert_eq!(t.pos(1) - at, Vec2::new(0.0, 0.5), "it creeps in tick 2");
+    assert_eq!(
+        t.pos(1) - at,
+        Vec2::new(0.0, 0.5),
+        "it creeps in tick 2, toward the Junkyard"
+    );
     let edited = |edit: fn(&mut serde_json::Value)| {
         let mut json = serde_json::to_value(t.sim()).expect("a state serializes");
         let objects = json["objects"].as_array_mut().expect("the objects are a list");
@@ -278,7 +307,7 @@ fn along_a_cliff_with_its_target_across_it_it_moves_clear_turns_and_fires() {
         moved.y > 5.7 && moved.length() <= 16.0 + 1.0,
         "a short way clear of the cliff: {moved}"
     );
-    assert!(footprint_in_arc(&t, target), "turned to it");
+    assert!(footprint_in_arc(&t, 1, target, 3.0), "turned to it");
     let current = t.sim().object(id(1)).and_then(|o| o.orders.as_ref()?.current.as_ref());
     assert!(current.is_some(), "the Attack goes on");
 }
@@ -303,7 +332,7 @@ fn ordered_from_a_corridor_with_no_room_to_turn_near_it_goes_round_to_a_spot_and
         "beyond the corridor's south wall: {}",
         launch.from
     );
-    assert!(footprint_in_arc(&t, target), "turned to it");
+    assert!(footprint_in_arc(&t, 1, target, 3.0), "turned to it");
 }
 
 /// The same with an idle Hand of Heaven auto-acquiring the target: it repositions
@@ -421,11 +450,12 @@ fn turning_its_hull_to_aim_it_crushes_an_enemy_infantryman_its_hull_swings_into(
     assert_eq!(crushes(&t), [(1, id(5), id(1))]);
 }
 
-/// No friendly crushing (`systems/units.md > UnitCollision > Crushing`): its own infantryman stops its spin at
-/// contact, and is asked to make way as one a turn on a path
-/// meets is (`systems/units.md > Ground Collision > Friendly yielding`). Player 1's idle Recruit (5), where the
-/// Militant above stood, steps 24 su aside, east, and the Hand of Heaven turns on and aims from tick 10, nobody
-/// crushed.
+/// No friendly crushing (`systems/units.md > UnitCollision > Crushing`): its own infantryman stops its spin at contact,
+/// and is asked to make way as one a turn on a path meets is
+/// (`systems/units.md > Ground Collision > Friendly yielding`). Player 1's idle Recruit (5), where the Militant above
+/// stood, steps aside, east and a little south (its yielding step, measured 21 and 11 su), and the Hand of Heaven turns
+/// on and aims from tick 8 (it turns only to a heading from which part of the Junkyard is in its arc,
+/// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4), nobody crushed.
 #[test]
 fn its_own_infantryman_in_the_way_of_its_hull_stops_it_then_steps_aside() {
     let mut t = beside(ObjectKind::Recruit, P1);
@@ -435,9 +465,12 @@ fn its_own_infantryman_in_the_way_of_its_hull_stops_it_then_steps_aside() {
     until(&mut t, 60, "aiming", |t| {
         matches!(phase(t, 1), Some(AttackPhase::Aiming { .. }))
     });
-    assert_eq!(t.sim().tick(), 10);
+    assert_eq!(t.sim().tick(), 8);
     let moved = t.pos(5) - at;
-    assert!(moved.x > 20.0 && moved.y.abs() < 1e-3, "stepped aside: {moved}");
+    assert!(
+        moved.x > 20.0 && moved.y > 0.0,
+        "stepped aside, east and out of its hull's swing: {moved}"
+    );
     assert_eq!(crushes(&t), []);
 }
 
@@ -461,7 +494,15 @@ fn idle_it_turns_its_hull_to_an_enemy_its_auto_targeting_acquires_and_fires() {
         "a quarter turn, then 48 aimed: {}",
         launch.tick
     );
-    assert!(off_heading(&t, target) <= HALF_ARC, "turned to it");
+    // Part of it in the arc, not squarely: its centre off the heading by at most the half arc and the angle its radius
+    // makes from where the Hand of Heaven stands.
+    let radius = ObjectKind::Militant.def().half_extents().expect("a Silhouette").x;
+    let half_width = math::asin(radius / at.distance(target));
+    assert!(
+        off_heading(&t, target) <= HALF_ARC + half_width,
+        "turned to it: {} off, its half-width {half_width}",
+        off_heading(&t, target)
+    );
     assert_eq!(t.pos(1), at, "on the spot");
 }
 

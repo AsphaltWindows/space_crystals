@@ -50,6 +50,10 @@ pub(crate) struct View {
     /// Its step over the last tick, from where it stood a tick before (`Mover::velocity`): zero for an object that
     /// isn't a unit, or one that has just appeared.
     pub motion: Vec2,
+    /// The velocity it keeps up, su a tick: a StrideMovement walker's stride's mean (`systems/units.md >
+    /// StrideMovement`), its step's direction at its MaxSpeed × `Mover::speed_factor`, research included
+    /// ([`World::with_paces`]), as its steps run long and short about it; anything else's `motion`.
+    pub pace: Vec2,
     pub domain: Domain,
     pub elevation: Elevation,
     /// `systems/combat.md > ValidTarget` 1.
@@ -243,22 +247,15 @@ impl<'a> Unit<'a> {
         (self.turret()).is_none_or(|turret| combat::turret::in_arc(&turret, self.facing, self.pos, aim))
     }
 
-    /// Whether, `aim` in range (a target's shape or a location), it takes it on from where it stands: within its
-    /// turret's arc ([`Unit::in_arc`]), or outside it if it aims with its hull as well
-    /// (`combat::turret::turns_hull_to_aim`: the Hand of Heaven), whose hull then turns toward it ([`Unit::aim_hull`]):
-    /// the vehicle stops and turns its hull to face them (`factions/cults/units/hand_of_heaven.md > TurretAttributes`).
-    pub fn takes_aim(&self, aim: &Shape) -> bool {
-        self.in_arc(aim) || self.unit_def().is_some_and(combat::turret::turns_hull_to_aim)
-    }
-
-    /// Stopped to take on `aim` ([`Unit::takes_aim`]), a unit that aims with its hull turns it toward `aim`'s centre
-    /// while no part of `aim` is within its turret's arc: it asks phase 5d to turn it there in place (`Mover::turn_to`,
-    /// `movement::turn_in_place`), as infantry turns toward its target (`systems/controls/command_behaviors.md >
-    /// AttackingObject` 3). Within the arc, its turret turns the rest of the way.
-    pub fn aim_hull(&mut self, aim: &Shape) {
-        if !self.in_arc(aim) && self.unit_def().is_some_and(combat::turret::turns_hull_to_aim) {
-            self.mover.turn_to = Some(aim.centre());
-        }
+    /// Its hull turns in place to `heading`, radians, as its way to a firing position asks
+    /// (`super::engage::close_in`): it asks phase 5d to turn it toward a point that way (`Mover::turn_to`,
+    /// `movement::turn_in_place`), which turns only a unit at rest with no goal. Where the tiles cut its spin short, it
+    /// creeps toward `mark`, the centre of its target or location (`Mover::creep_to`), as `super::aim::stuck` reckons
+    /// that creep, not along `heading`, which turns only as far as part of the target is in the arc: beside a wall
+    /// square to the target, a creep along it gets off the wall later (`tests/hand_of_heaven/hull.rs`).
+    pub fn turn_hull(&mut self, heading: f32, mark: Vec2) {
+        self.mover.turn_to = Some(self.pos + crate::math::facing_vector(heading) * SU_PER_GU);
+        self.mover.creep_to = Some(mark);
     }
 
     /// Its turret, if it has one, locks `target`, or nothing (`AttackState::lock`): what the design calls
@@ -342,6 +339,8 @@ impl<'a> World<'a> {
                 pos: o.map_pos(map),
                 shape: Shape::on_map(o, map),
                 motion: o.mover.as_ref().map_or(Vec2::ZERO, |mover| mover.velocity),
+                // A walker's stride's once the research is known (`World::with_paces`).
+                pace: o.mover.as_ref().map_or(Vec2::ZERO, |mover| mover.velocity),
                 domain: object_domain(o),
                 elevation: Elevation::of_object(map, o),
                 destructible: o.hp.is_some(),
@@ -400,6 +399,21 @@ impl<'a> World<'a> {
     /// top speeds follow. Without this, everyone's levels are "No research".
     pub(crate) fn with_research(mut self, research: Research<'a>) -> Self {
         self.research = research;
+        self
+    }
+
+    /// The snapshot with each StrideMovement walker's pace ([`View::pace`]) at its top speed with its research, set
+    /// after [`World::with_research`]; `objects` are the ones it was made from.
+    pub(crate) fn with_paces(mut self, objects: &BTreeMap<ObjectId, Object>) -> Self {
+        for (view, o) in self.views.iter_mut().zip(objects.values()) {
+            debug_assert_eq!(view.id, o.id);
+            if let Some(mover) = &o.mover
+                && matches!(o.movement(self.research), Some(MovementAttrs::Stride { .. }))
+            {
+                let speed = o.max_speed(self.research) * mover.speed_factor;
+                view.pace = mover.velocity.normalize_or_zero() * speed;
+            }
+        }
         self
     }
 

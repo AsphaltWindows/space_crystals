@@ -116,8 +116,11 @@ impl StateHash for Mover {
             rise,
             unfold,
             approach,
+            way,
+            through,
             // Set in phase 5a and taken in 5d of the same tick: never set between ticks.
             turn_to: _,
+            creep_to: _,
             // A Field landing asked for: set in phase 5a and taken by the landing step of the same tick.
             field: _,
             // A tick's braking: set in phase 5a and taken in 5d of the same tick.
@@ -234,6 +237,15 @@ impl StateHash for Mover {
             to.hash(h);
             run.end.hash(h);
             run.along.hash(h);
+        }
+        // Likewise only while the unit drives a way its behaviour handed it to a firing position: games without one
+        // hash as before the field existed.
+        if *way {
+            h.tag(20);
+        }
+        // Likewise only on a leg driven through its end.
+        if *through {
+            h.tag(21);
         }
     }
 }

@@ -6,10 +6,15 @@
 //!   while the unit backs off from it.
 //! - **In range** (`combat::reaches_point`), and for a unit with a turret within its arc (`combat::turret::in_arc`):
 //!   the unit stops, and phase 5e aims and fires. Its turret's LockedTarget stays as it was: the turret aims at the
-//!   location while the order runs (`combat::turret::step`). A unit that aims with its hull as well
-//!   (`combat::turret::turns_hull_to_aim`) stops in range wherever the location is (`Unit::takes_aim`), and asks
-//!   phase 5d to turn its hull toward it (`Unit::aim_hull`), as for a target object (`engage::close_in`). A unit that
-//!   can't turn in place stops only where the location will be in its arc at rest (`engage::rests_in_arc`).
+//!   location while the order runs (`combat::turret::step`). A unit that can't turn in place stops only where the
+//!   location will be in its arc at rest (`engage::rests_in_arc`).
+//! - **Approach to a firing position** (`systems/controls/command_behaviors.md > AttackingLocation > Algorithm`): a
+//!   unit that plans its way to one (`approach::plans`: a turret whose arc is less than a full turn, a Glider apart),
+//!   unable to fire on the location from where it stands, near it, goes the way it plans there as an Attack's unit
+//!   does (`engage::close_in`), the location a target standing still (`approach::Target`: `Shape::point`, no motion),
+//!   with no leash: turning where it stands to its plan's heading, driving to the tile it fires from, or chasing the
+//!   location, its move to the point itself as out of range ([`follow`]). Farther out, or with no way within the
+//!   planner's bound, as below.
 //! - **Out of range**: MovingToLocation, to the point itself, once the attack sequence lets the unit move
 //!   (`combat::may_move`). A walk that ends out of range gives up, and the order completes
 //!   (`systems/controls/command_behaviors.md > Failure`).
@@ -35,7 +40,8 @@
 use glam::Vec2;
 
 use super::aim::{self, Leash, Mark};
-use super::engage::{TooNear, rests_in_arc, too_close};
+use super::approach::{self, Target, Way};
+use super::engage::{TooNear, drive, rests_in_arc, too_close};
 use super::state::{AttackGround, Behaviour};
 use super::steps::{OrderGate, Run, Steps};
 use super::world::{Unit, World};
@@ -110,20 +116,22 @@ pub(super) fn run(unit: &mut Unit, at: Vec2, state: &mut AttackGround, world: &W
             }
         }
     }
-    if in_range && unit.takes_aim(&location) && rests_in_arc(unit, &location) {
-        // A unit that aims with its hull, the location out of its arc and its turn cut where it stands, moves,
-        // but for one that has just stopped its walk: it tries the turn first.
-        let aims = unit.in_arc(&location) || state.moving || !unit.may_move();
-        if !aims
-            && aim::stuck(unit, attrs, &location, world)
-            && let Some(spot) = spot(unit, attrs, at, ground, world)
-        {
-            return set_off(unit, state, spot, world);
-        }
+    if in_range && unit.in_arc(&location) && rests_in_arc(unit, &location) {
         unit.halt();
-        unit.aim_hull(&location);
         state.moving = false;
         return false;
+    }
+    // The Approach to a firing position: a unit with a narrow turret, near the location, goes the way it plans.
+    let aim = Target {
+        id: None,
+        shape: location,
+        elevation: ground,
+        motion: Vec2::ZERO,
+    };
+    if unit.may_move()
+        && let Some(way) = approach::way(unit, attrs, &aim, Leash::Free, world)
+    {
+        return follow(unit, state, &way, attrs, at, ground, world);
     }
     if state.moving {
         if unit.mover.status == MoveStatus::Moving {
@@ -152,6 +160,52 @@ pub(super) fn run(unit: &mut Unit, at: Vec2, state: &mut AttackGround, world: &W
         unit.mover.go_to(MoveGoal::Point(at), None, world.tick);
         state.moving = true;
     }
+    false
+}
+
+/// The unit, unable to fire on the location `at` (its ground at `ground`) from where it stands, follows `way`, its plan
+/// to a firing position (`approach::way`), planned afresh each tick, as an Attack's unit follows its own
+/// (`engage::follow`). Turning where it stands, it stops and asks phase 5d to turn its hull in place to its plan's
+/// heading (`Unit::turn_hull`), unless the tiles cut that turn (`aim::stuck`): it then moves to a spot from which it
+/// can aim ([`spot`]). Driving, it moves to the tile's centre the plan names (`engage::drive`). Chasing, it moves to
+/// the location itself, as without a plan. Its turret locks no unit: it aims at the location while the order runs.
+/// Returns whether the behaviour is complete: never.
+fn follow(
+    unit: &mut Unit,
+    state: &mut AttackGround,
+    way: &Way,
+    attrs: &AttackAttrs,
+    at: Vec2,
+    ground: Elevation,
+    world: &World,
+) -> bool {
+    // The move to the location, its goal set only when it changes, so that its path isn't recomputed each tick.
+    if way.plan.chase {
+        let goal = MoveGoal::Point(at);
+        if unit.mover.goal != goal || unit.mover.status != MoveStatus::Moving {
+            unit.mover.go_to(goal, None, world.tick);
+        }
+        state.moving = true;
+        return false;
+    }
+    let Some(to) = way.plan.to else {
+        let location = Shape::point(at);
+        // A wheeled unit at speed would coast out of its arc if it stopped (`engage::rests_in_arc`): it drives on.
+        if !rests_in_arc(unit, &location) {
+            return false;
+        }
+        if aim::stuck(unit, attrs, &location, world)
+            && let Some(spot) = spot(unit, attrs, at, ground, world)
+        {
+            return set_off(unit, state, spot, world);
+        }
+        unit.halt();
+        unit.turn_hull(way.plan.heading, at);
+        state.moving = false;
+        return false;
+    };
+    drive(unit, way, to, world);
+    state.moving = false;
     false
 }
 

@@ -518,26 +518,33 @@ ticks spent in it. Hashed and serialized like all state.
   of its shape, a unit's Silhouette or a building's footprint, is in the arc, `systems/controls/command_behaviors.md >
   AttackingObject > Algorithm` 2), Aiming lasts until the turret faces it too and is
   cancelled when it leaves the arc, and an Attack Ground's location takes the same arc. The base turns only in 5d:
-  `base_is_free` holds throughout. **A hull that aims too** (`turret::turns_hull_to_aim`: a turret on a base that turns
-  in place, as the Hand of Heaven's TrackedVehicle, whose launcher turns 20° in all,
-  `factions/cults/units/hand_of_heaven.md`, and the Lancer's HoverVehicle, `factions/colonists/units/lancer.md >
-  TurretAttributes`; the Warden, the Demolisher, the Artillery Rig and the Laser Battery likewise):
-  its behaviour stops it in range wherever its target is (`Unit::takes_aim` in `close_in` and the Attack
-  Ground) rather than approach, which heads where its path does and at a building's corner kept the target's centre out
-  of the arc all the way in; while the target is outside the arc, it asks 5d to turn its hull toward it
-  (`Unit::aim_hull`: `Mover::turn_to`, taken in the same tick, so neither saved nor hashed). 5d turns a unit at rest
-  without a goal so (`movement::turn_in_place`, `Tracked::spin`): at its SpinRate, as far as its Silhouette stays free
-  (`World::turn`); a spin cut short backs off, or creeps one tick's Acceleration toward the target, out of the contact
-  (I5 and I7 allow it that), and an own idle unit that stopped it is asked to make way; the spin crushes as any spin in
-  place does. A HoverVehicle that still slides (the Lancer) turns so at its TurnRate as it brakes off its momentum the
-  way it was going (`movement::turn_while_sliding`), its momentum not following its facing; the HoverCraft, drifting by
-  its drag alone, turns once it holds still. One whose turn the tiles cut where it stands and wherever that creep would
-  take it can't aim from where it stands, and repositions (*Behaviours*; `orders/aim.rs`). Only what its base engages
-  turns its hull: a lock its turret keeps on its own (on Hold, on a Move) turns none. **A base that can't turn in place
-  with a narrow turret** (`engage::brakes_into_arc`: FixedTurnRadiusMovement and an arc short of a full turn, the
-  Assault Bike's 40°, the Raptor's 60°) stops for a target in range only where the target will still be in its arc at
-  rest (`engage::rests_in_arc`: the point the coast's braking along its facing brings it to, its facing as it is, since
-  a unit that is stopping may not also turn); until then `close_in` keeps driving it toward the target, turning.
+  `base_is_free` holds throughout. **A hull that aims too**: a unit whose turret's arc is less than a full turn
+  (`turret::full_turn`), a Glider apart (it strafes: `systems/controls/command_behaviors.md > AttackingObject >
+  GliderMovement exception`), that can't fire from where it stands goes the soonest way to a firing position, its end
+  heading included (`orders/approach.rs`, asked each tick by `engage::close_in` once the unit's centre is within its
+  Range plus `Orders::approach_reach_gu` of the target: `systems/controls/command_behaviors.md > AttackingObject >
+  Algorithm` 4, Approach to a firing position); farther out, or with no way found, it drives toward the target. A way
+  that drives goes to a tile's centre, the move's goal set only when that tile changes; one that turns where it stands,
+  for a base that turns in place (a TrackedVehicle or a HoverVehicle: the Hand of Heaven, whose launcher turns 20° in
+  all, `factions/cults/units/hand_of_heaven.md`, the Lancer, `factions/colonists/units/lancer.md > TurretAttributes`,
+  the Laser Battery, the Demolisher), stops it and asks 5d to turn its hull to the way's heading (`Unit::turn_hull`:
+  `Mover::turn_to`, taken in the same tick, so neither saved nor hashed). Planned afresh each tick, the way the unit is
+  on is kept while it is no slower than the soonest by more than a tick (`approach::KEEP_TICKS`), so that a target on
+  the move doesn't set it dithering between two ways. An Attack Ground's location is planned for as a target standing
+  still (`orders/attack_ground.rs`: `Shape::point`, no motion, so no chase; no leash), its way followed alike, its
+  turret locking no unit (`systems/controls/command_behaviors.md > AttackingLocation > Algorithm`). 5d turns a unit at
+  rest without a goal so (`movement::turn_in_place`, `Tracked::spin`): at its SpinRate, as far as its Silhouette stays
+  free (`World::turn`); a spin cut short backs off, or creeps one tick's Acceleration toward the target, out of the
+  contact (I5 and I7 allow it that), and an own idle unit that stopped it is asked to make way; the spin crushes as any
+  spin in place does. A HoverVehicle that still slides (the Lancer) turns so at its TurnRate as it brakes off its
+  momentum the way it was going (`movement::turn_while_sliding`), its momentum not following its facing; the HoverCraft,
+  drifting by its drag alone, turns once it holds still. One whose turn the tiles cut where it stands and wherever that
+  creep would take it can't aim from where it stands, and repositions (*Behaviours*; `orders/aim.rs`). Only what its
+  base engages turns its hull: a lock its turret keeps on its own (on Hold, on a Move) turns none. **A base that can't
+  turn in place with a narrow turret** (`engage::brakes_into_arc`: FixedTurnRadiusMovement and an arc short of a full
+  turn, the Assault Bike's 40°, the Raptor's 60°) stops for a target in range only where the target will still be in its
+  arc at rest (`engage::rests_in_arc`: the point the coast's braking along its facing brings it to, its facing as it is,
+  since a unit that is stopping may not also turn); until then `close_in` keeps driving it toward the target, turning.
   Stopping as soon as the target came into its arc, it coasted on straight, the target slipped out again, and it ended
   beside the target and gave the Attack up. A target inside a circle it turns on, or less than a grid unit beyond its
   rim, it reached only in contact, where it gave up or fired from within its own round's blast (the design question's

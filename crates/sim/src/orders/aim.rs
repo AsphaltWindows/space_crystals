@@ -7,12 +7,13 @@
 //!
 //! - **Who can't aim from where it stands** ([`stuck`]), its mark in range. Every other unit can: infantry turns on the
 //!   spot, and a turret that turns all the way round needs no turn of its base.
-//!   - **A unit that aims with its hull** (`combat::turret::turns_hull_to_aim`: the Hand of Heaven) and has its mark
-//!     out of its turret's arc, when the turn that brings the mark into the arc, the shorter way (as its spin turns,
-//!     `movement::tracked`), is cut by the tiles where it stands, and everywhere its spin's creep toward the mark would
-//!     take it: along the way to the mark, as far as the tiles let its Silhouette go, at most the half diagonal of its
-//!     Silhouette, the farthest its corners reach. A turn cut there that the creep frees isn't stuck: the spin does it
-//!     (`tests/hand_of_heaven/hull.rs`, beside a wall).
+//!   - **A unit that aims with its hull** ([`turns_to_aim`]: one that plans its way to a firing position and turns in
+//!     place, the Hand of Heaven, the Lancer; its way a turn where it stands, `super::engage::close_in`) and has its
+//!     mark out of its turret's arc, when the turn that brings the mark into the arc, the shorter way (as its spin
+//!     turns, `movement::tracked`), is cut by the tiles where it stands, and everywhere its spin's creep toward the
+//!     mark would take it: along the way to the mark, as far as the tiles let its Silhouette go, at most the half
+//!     diagonal of its Silhouette, the farthest its corners reach. A turn cut there that the creep frees isn't stuck:
+//!     the spin does it (`tests/hand_of_heaven/hull.rs`, beside a wall).
 //!   - **A unit that can't turn in place, with a narrow turret** (`super::engage::brakes_into_arc`: the Assault Bike,
 //!     the Raptor), when its mark lies inside either of the circles it turns on at its MinimumTurnRadius, or less than
 //!     the margin beyond their rims (`margin`: `Orders::aim_turn_margin_su`, and its weapon's MinRange): driving
@@ -43,7 +44,7 @@ use glam::Vec2;
 use super::engage::brakes_into_arc;
 use super::reach;
 use super::world::{Unit, View, World};
-use crate::combat::{reaches, reaches_point, turret};
+use crate::combat::{reaches, reaches_point};
 use crate::defs::{AttackAttrs, MovementAttrs, TurretAttrs, UnitDef};
 use crate::elevation::Elevation;
 use crate::math;
@@ -129,7 +130,7 @@ pub(super) fn stuck(unit: &Unit, attrs: &AttackAttrs, aim: &Shape, world: &World
         return false;
     };
     let at = aim.centre();
-    if turret::turns_hull_to_aim(def) {
+    if turns_to_aim(def) {
         return !unit.in_arc(aim)
             && world
                 .plan_grid(unit)
@@ -147,7 +148,7 @@ pub(super) fn spot(unit: &Unit, attrs: &AttackAttrs, mark: Mark, leash: Leash, w
     let home = grid.component(grid.tile_of(unit.pos))?;
     let reachable = |spot: Vec2| grid.component(grid.tile_of(spot)) == Some(home);
     let farther = |aims: &dyn Fn(Vec2) -> bool| far(unit, grid, leash, |spot| reachable(spot) && aims(spot));
-    if turret::turns_hull_to_aim(def) {
+    if turns_to_aim(def) {
         let half = unit.kind.def().half_extents()?;
         // Its attack reaches the mark from there, facing it.
         let aims = |spot: Vec2| {
@@ -233,6 +234,12 @@ fn rings(from: Vec2, toward: Vec2) -> impl Iterator<Item = Vec2> {
             from + math::facing_vector(angle) * radius
         })
     })
+}
+
+/// Whether a unit of `def`'s type aims by turning its hull on the spot (module docs): it plans its way to a firing
+/// position (`super::approach::plans`), and its base turns in place.
+fn turns_to_aim(def: &UnitDef) -> bool {
+    super::approach::plans(def) && def.base_def().can_turn_in_place
 }
 
 /// Whether `unit`, a unit that aims with its hull, brings `at` into its turret's arc turning on the spot, as far as

@@ -10,9 +10,11 @@ use crate::math::PI;
 use crate::player::Faction;
 use crate::units::{SU_PER_GU, per_sec, per_sec2, secs};
 
-/// `factions/cults/units/hand_of_heaven.md` (`crate::defs::cults::structures::junkyard`). It aims by its hull
-/// (`crate::combat::turret::turns_hull_to_aim`): a target outside the launcher's arc stops it, and phase 5d spins its
-/// hull toward the target until it is inside the arc (`crate::orders::engage`, `crate::movement`). Its base is free all
+/// `factions/cults/units/hand_of_heaven.md` (`crate::defs::cults::structures::junkyard`). It aims by its hull too: its
+/// launcher's arc is less than a full turn, so for a target outside it, it goes the soonest way to a firing position,
+/// driving to one or turning where it stands, phase 5d spinning its hull (`crate::orders::approach`,
+/// `crate::orders::engage`, `crate::movement`; `systems/controls/command_behaviors.md > AttackingObject > Algorithm`
+/// 4). Its base is free all
 /// through its attack sequence, as every turret unit's is (`crate::combat::base_is_free`). Its missile is an area
 /// attack, as the Grenadier's grenade is (`crate::combat::projectiles`, `crate::combat::area`); no attack targets a
 /// projectile, so nothing shoots it down. On Hold its launcher keeps to its arc

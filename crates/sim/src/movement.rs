@@ -157,6 +157,94 @@ pub(crate) fn braking_step(
     Model::of(movement, mover, terms).map_or(Vec2::ZERO, |model| model.braked(mover.momentum, facing))
 }
 
+/// A unit's stop if it braked from now ([`stopping`]).
+#[derive(Copy, Clone, Debug, Default, PartialEq)]
+pub(crate) struct Stop {
+    /// The ticks phase 5d takes for it, the one it brakes to rest in included: none for a unit at rest. A turn in
+    /// place waits for them ([`turn_in_place`] turns a unit at rest only), unless it turns as it slides on.
+    pub(crate) ticks: u32,
+    /// How far it goes in them, su.
+    pub(crate) drift: Vec2,
+    /// Whether it turns in place as it slides on ([`turn_while_sliding`]), its turn alongside its stop.
+    pub(crate) turns_sliding: bool,
+}
+
+/// How a unit of the type `unit`, moving by `movement` (its Augmentations'), would stop if it braked from now: its
+/// [`braking_step`] tick after tick, before what blocks it, as phase 5d steps it ([`Stop`]). `orders::approach` prices
+/// a turn in place by a unit that is moving with it (`systems/controls/command_behaviors.md > AttackingObject >
+/// Algorithm` 4).
+pub(crate) fn stopping(
+    unit: &UnitDef,
+    movement: &MovementAttrs,
+    mover: &Mover,
+    pos: Vec2,
+    facing: f32,
+    map: &Map,
+) -> Stop {
+    let terms = terms_at(movement, unit.base_def(), pos, map);
+    let model = Model::of(movement, mover, terms);
+    let turns_sliding = !terms.drag_only && matches!(model, Some(Model::Drag(_)));
+    let stop = |ticks, drift| Stop {
+        ticks,
+        drift,
+        turns_sliding,
+    };
+    // A unit with momentum coasts this tick (`step`), the one it brakes to rest in among them.
+    if mover.momentum == Vec2::ZERO {
+        return stop(0, Vec2::ZERO);
+    }
+    let Some(model) = model else {
+        return stop(1, Vec2::ZERO);
+    };
+    let (mut momentum, mut drift) = (mover.momentum, Vec2::ZERO);
+    for ticks in 1..=STOPPING_TICKS {
+        momentum = model.braked(momentum, facing);
+        if momentum == Vec2::ZERO {
+            return stop(ticks, drift);
+        }
+        drift += momentum;
+    }
+    stop(STOPPING_TICKS, drift)
+}
+
+/// The most ticks [`stopping`] follows a unit's braking for: every model stops well within it.
+const STOPPING_TICKS: u32 = 256;
+
+/// A tick of a unit of the type `unit`, moving by `movement` (its Augmentations') at `speed_factor` (`Mover`'s), at
+/// `pos` facing `facing` with `momentum`, driving at the point `to` with nothing in its way: its model's open tick, as
+/// phase 5d drives it where no tile or unit is in its way. A unit with no model turns at its [`turn_rate`] first and
+/// steps at its MaxSpeed once it faces the point. Returns its move, which a model carries on as its momentum.
+/// `orders::approach` rolls a chase out by it (`systems/controls/command_behaviors.md > AttackingObject > Algorithm`
+/// 4).
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the unit, how it moves, where it stands, faces and goes, and the ground"
+)]
+pub(crate) fn drive_open(
+    unit: &UnitDef,
+    movement: &MovementAttrs,
+    speed_factor: f32,
+    pos: Vec2,
+    facing: &mut f32,
+    momentum: Vec2,
+    to: Vec2,
+    map: &Map,
+) -> Vec2 {
+    let terms = terms_at(movement, unit.base_def(), pos, map);
+    let mover = Mover {
+        speed_factor,
+        ..Mover::default()
+    };
+    let (rate, leg) = (turn_rate(movement), to - pos);
+    if let Some(model) = Model::of(movement, &mover, terms) {
+        return model.open(leg, facing, rate, momentum);
+    }
+    if leg == Vec2::ZERO || !math::turn_toward(facing, math::wrap_angle(math::vector_angle(leg)), rate).done {
+        return Vec2::ZERO;
+    }
+    leg.clamp_length_max(movement.max_speed() * speed_factor)
+}
+
 /// Phase 5d (`docs/movement.md > 4`): builds the spatial grids from **all** units, this tick's spawns included
 /// (they are obstacles, though not moved), then moves every unit before `first_new`, in id order, updating the
 /// grid at each commit. A unit whose attack holds its base (`combat::may_move`, `combat::may_turn`) stands and
@@ -249,7 +337,10 @@ pub(crate) fn step(
         let me = index;
         index += 1;
         // The turn its behaviour asked of it in phase 5a, for this tick alone (`Mover::turn_to`).
-        let turn_to = o.mover.as_mut().and_then(|mover| mover.turn_to.take());
+        let (turn_to, creep_to) = o
+            .mover
+            .as_mut()
+            .map_or((None, None), |mover| (mover.turn_to.take(), mover.creep_to.take()));
         // A unit crushed earlier in the tick is dead: it makes no move.
         if o.id >= first_new || scratch.crushed.iter().any(|crush| crush.victim == me) {
             continue;
@@ -403,12 +494,13 @@ pub(crate) fn step(
             );
             false
         } else if let Some(toward) = turn_to.filter(|_| mover.goal == MoveGoal::None && !coasting) {
-            // At rest, stopped by its behaviour to aim with its hull (`Mover::turn_to`).
+            // At rest, stopped by its behaviour to aim with its hull (`Mover::turn_to`, `Mover::creep_to`).
             turn_in_place(
                 &mut o.pos,
                 &mut o.facing,
                 &mut turned,
                 toward,
+                creep_to.unwrap_or(toward),
                 mover,
                 movement,
                 &mut world,
@@ -568,15 +660,15 @@ pub(crate) fn step(
     crush::tell(objects, &scratch.bodies, &scratch.crushed, vision, events)
 }
 
-/// A unit at rest without a goal that its behaviour asked to turn toward `toward` (`Mover::turn_to`: the hull
-/// aim of `combat::turret::turns_hull_to_aim`: the vehicle stops and turns its hull toward them,
-/// `factions/cults/units/hand_of_heaven.md > TurretAttributes`) turns toward it in place and does nothing else this
-/// tick: as its model spins at rest (`Tracked::spin`, the SpinRate of a TrackedVehicle, backing off or creeping out
-/// of a contact as its spin toward its way does), or by its TurnRate for another model ([`turn_rate`]), as far as its
-/// Silhouette stays free (`World::turn`, invariants I1 and I2). The unit that stopped the turn, if one did, is asked to
-/// make way (`yielding::ask`), as one that stops a turn on a path is (`follow::creep_on`). It stands, Turning
-/// (`systems/controls/action_channels.md > OrientationChannel`), and what it turned goes to `turned`, for [`Turns`].
-/// `touched` is scratch.
+/// A unit at rest without a goal that its behaviour asked to turn toward `toward` (`Mover::turn_to`: a turret unit's
+/// way to a firing position that turns where it stands, `orders::engage::close_in`,
+/// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4) turns toward it in place and does nothing
+/// else this tick: as its model spins at rest (`Tracked::spin`, the SpinRate of a TrackedVehicle, backing off or
+/// creeping out of a contact as its spin toward its way does, its creep toward `creep`: `Mover::creep_to`, its mark),
+/// or by its TurnRate for another model ([`turn_rate`]), as far as its Silhouette stays free (`World::turn`, invariants
+/// I1 and I2). The unit that stopped the turn, if one did, is asked to make way (`yielding::ask`), as one that stops a
+/// turn on a path is (`follow::creep_on`). It stands, Turning (`systems/controls/action_channels.md >
+/// OrientationChannel`), and what it turned goes to `turned`, for [`Turns`]. `touched` is scratch.
 #[expect(
     clippy::too_many_arguments,
     reason = "the unit's state, split into the borrows the step holds"
@@ -586,6 +678,7 @@ fn turn_in_place(
     facing: &mut f32,
     turned: &mut f32,
     toward: Vec2,
+    creep: Vec2,
     mover: &mut Mover,
     movement: &MovementAttrs,
     world: &mut World,
@@ -597,7 +690,7 @@ fn turn_in_place(
     if dir != Vec2::ZERO {
         let blocker = match Model::of(movement, mover, drag::Terms::default()) {
             Some(Model::Tracked(tracked)) => {
-                let (at, blocker) = tracked.spin(from, facing, dir, world, touched);
+                let (at, blocker) = tracked.spin(from, facing, dir, creep - from, world, touched);
                 *pos = at;
                 blocker
             }

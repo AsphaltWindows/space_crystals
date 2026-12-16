@@ -1,7 +1,11 @@
-//! One DragMovement unit's ticks against tiles, without a game: its creep along an obstacle and the stuck clock. The
-//! scenario tests are `crates/sim/tests/movement_drag/`.
+//! One unit's ticks against tiles, without a game: a DragMovement unit's creep along an obstacle and the stuck clock,
+//! and a wheeled unit on a way its behaviour handed it ([`Mover::way`]). The scenario tests are
+//! `crates/sim/tests/movement_drag/`.
+
+use core::f32::consts::{FRAC_PI_2, FRAC_PI_4, FRAC_PI_8};
 
 use super::*;
+use crate::defs::ObjectKind;
 use crate::map::Map;
 use crate::movement::MoveCounters;
 use crate::movement::space::Body;
@@ -100,4 +104,356 @@ fn a_drone_creeping_along_a_wall_makes_progress_and_never_gives_up() {
         );
     }
     assert!(pos.x > start.x + 300.0);
+}
+
+/// The Assault Bike's movement numbers (`factions/syndicate/units/assault_bike.md`).
+fn bike() -> MovementAttrs {
+    ObjectKind::AssaultBike.def().unit.as_ref().expect("a unit").movement
+}
+
+/// The Assault Bike's MinimumTurnRadius, su.
+fn bike_radius() -> f32 {
+    let MovementAttrs::FixedTurnRadius {
+        minimum_turn_radius, ..
+    } = bike()
+    else {
+        panic!("the Assault Bike drives by its FixedTurnRadiusMovement");
+    };
+    minimum_turn_radius
+}
+
+/// One tick of a Bike alone on open ground, at `pos` facing `facing` (its box plays no part): whether its move failed.
+fn bike_tick(
+    grid: &crate::nav::NavGrid,
+    counters: &mut MoveCounters,
+    pos: &mut Vec2,
+    facing: &mut f32,
+    mover: &mut Mover,
+    tick: Tick,
+) -> bool {
+    unit_tick(&bike(), grid, counters, pos, facing, mover, tick)
+}
+
+/// One tick of a unit that moves by `movement` alone on open ground, as [`bike_tick`]'s Bike.
+fn unit_tick(
+    movement: &MovementAttrs,
+    grid: &crate::nav::NavGrid,
+    counters: &mut MoveCounters,
+    pos: &mut Vec2,
+    facing: &mut f32,
+    mover: &mut Mover,
+    tick: Tick,
+) -> bool {
+    let bodies = [Body {
+        id: ObjectId(1),
+        owner: None,
+        pos: *pos,
+        half: Vec2::splat(12.0),
+        oriented: None,
+        velocity: mover.velocity,
+        heading: Vec2::from_angle(*facing),
+        stationary: mover.is_stationary(),
+        progress: Some(mover.last_progress),
+        arrived_with: None,
+        yields: false,
+        gathers: false,
+        leads: true,
+        moved: 0,
+        crushes: false,
+        crushable: false,
+    }];
+    let mut world = World {
+        grid: Some(grid),
+        layer: None,
+        bodies: &bodies,
+        me: 0,
+        contact: crate::defs::ContactStep::Sideways,
+        door: None,
+        lanes: &mut Vec::new(),
+        counters,
+        mine: bodies[0],
+    };
+    step_unit_on(
+        pos,
+        facing,
+        &mut 0.0,
+        mover,
+        movement,
+        Terms::default(),
+        &mut world,
+        &mut Vec::new(),
+        &mut Vec::new(),
+        None,
+        &[],
+        tick,
+    )
+}
+
+/// A Bike handed a way that turns round on its turning circle, as `orders::approach` hands one ([`Mover::follow_way`]):
+/// 4 tiles east, a half circle of its MinimumTurnRadius through a waypoint every eighth of a turn, and 4 tiles back
+/// west. It drives the way as planned: the way stays its own and unchanged, it passes the waypoints in turn, at most
+/// one a tick, the length left falls every tick, and it arrives at the way's end.
+#[test]
+fn a_bike_handed_a_way_that_turns_round_at_its_radius_drives_it_as_planned_and_arrives() {
+    const TICKS: Tick = 300;
+    let map = Map::from_ascii(&vec![".".repeat(24); 16].join("\n")).unwrap();
+    let nav = Nav::build(&map, &[], &[(NavClass::Ground, 1)], NavRules::default());
+    let grid = nav.grid(NavClass::Ground, 1).unwrap();
+    let radius = bike_radius();
+    let start = Vec2::splat(3.5 * SU_PER_GU);
+    // The circle's centre lies south of where the turn begins: the Bike turns clockwise on screen, east to west.
+    let centre = start + Vec2::new(4.0 * SU_PER_GU, radius);
+    let mut way = vec![start];
+    way.extend((0..=4).map(|k| centre + Vec2::from_angle(k as f32 * FRAC_PI_4 - FRAC_PI_2) * radius));
+    let end = way[5] - Vec2::X * 4.0 * SU_PER_GU;
+    way.push(end);
+    // The length of the way left from `pos`, heading for waypoint `next`.
+    let left = |pos: Vec2, next: usize| {
+        pos.distance(way[next]) + (way[next..].windows(2)).map(|w| w[0].distance(w[1])).sum::<f32>()
+    };
+    let mut mover = Mover::default();
+    mover.go_to(MoveGoal::Point(end), None, 1);
+    mover.follow_way(way.clone(), end, 0);
+    let (mut pos, mut facing) = (start, 0.0);
+    let mut counters = MoveCounters::default();
+    let (mut next, mut length) = (usize::from(mover.next), left(start, usize::from(mover.next)));
+    for tick in 1..=TICKS {
+        let failed = bike_tick(grid, &mut counters, &mut pos, &mut facing, &mut mover, tick);
+        assert!(!failed, "tick {tick}: its move didn't fail: {mover:?}");
+        if mover.status == MoveStatus::Arrived {
+            assert!(
+                next == way.len() - 1 && pos.distance(end) < 1.0,
+                "tick {tick}: it arrived at the way's end: {pos}, heading for waypoint {next}"
+            );
+            return;
+        }
+        assert_eq!(mover.status, MoveStatus::Moving, "tick {tick}");
+        assert!(
+            mover.way && mover.path == way,
+            "tick {tick}: the way is still the one it was handed"
+        );
+        let now = usize::from(mover.next);
+        assert!(
+            (next..=next + 1).contains(&now),
+            "tick {tick}: it passes at most one waypoint a tick: from {next} to {now}"
+        );
+        let then = length;
+        length = left(pos, now);
+        assert!(
+            length < then,
+            "tick {tick}: the length left fell: {then:.1} to {length:.1} su"
+        );
+        next = now;
+    }
+    panic!("it arrived within {TICKS} ticks: {length:.0} su left, at {pos}");
+}
+
+/// A Bike at full speed east handed a way whose end lies inside its turning circle, 45° to its right and 1.4 tiles
+/// off, as a way planned from where it would stand rather than where it is can end. Every tick it turns at full
+/// lock for the end, its heading turning by the length it moves over its MinimumTurnRadius, never straight on: no
+/// forward loop, which would carry it on and round, nearly a lap of its circle. It arrives once past the line through
+/// the end square to the way's last leg, and coasts to rest along its heading, within its radius of the end.
+#[test]
+fn a_bike_handed_a_way_whose_end_lies_inside_its_turning_circle_turns_at_full_lock_and_coasts_to_rest_past_it() {
+    const TICKS: Tick = 60;
+    let map = Map::from_ascii(&vec![".".repeat(24); 16].join("\n")).unwrap();
+    let nav = Nav::build(&map, &[], &[(NavClass::Ground, 1)], NavRules::default());
+    let grid = nav.grid(NavClass::Ground, 1).unwrap();
+    let radius = bike_radius();
+    let start = Vec2::splat(4.5 * SU_PER_GU);
+    let end = start + Vec2::splat(SU_PER_GU);
+    // The circle it turns on towards the end, clockwise on screen, its centre to its right.
+    assert!(
+        end.distance(start + Vec2::Y * radius) < radius,
+        "the end lies inside its turning circle"
+    );
+    let mut mover = Mover::default();
+    mover.go_to(MoveGoal::Point(end), None, 1);
+    mover.follow_way(vec![start, end], end, 0);
+    mover.momentum = Vec2::X * bike().max_speed();
+    let (mut pos, mut facing) = (start, 0.0);
+    let mut counters = MoveCounters::default();
+    let mut arrived = None;
+    for tick in 1..=TICKS {
+        let (from, heading) = (pos, facing);
+        let failed = bike_tick(grid, &mut counters, &mut pos, &mut facing, &mut mover, tick);
+        assert!(!failed, "tick {tick}: its move didn't fail: {mover:?}");
+        let (moved, turned) = (pos.distance(from), math::wrap_angle(facing - heading));
+        if arrived.is_none() && mover.status == MoveStatus::Arrived {
+            assert!(
+                (from - end).dot(end - start) > 0.0,
+                "tick {tick}: it arrived past the end, beyond the line square to the leg: {from}"
+            );
+            arrived = Some(tick);
+        }
+        match arrived {
+            None => {
+                assert_eq!(mover.status, MoveStatus::Moving, "tick {tick}");
+                assert!(
+                    moved > 0.0 && (turned - moved / radius).abs() < 1e-3,
+                    "tick {tick}: it turned at full lock: {turned:.4} rad over {moved:.2} su"
+                );
+            }
+            Some(at) => {
+                assert_eq!(turned, 0.0, "tick {tick}: coasting, its heading stays");
+                if moved == 0.0 {
+                    assert!(
+                        pos.distance(end) < radius,
+                        "it rests within its radius of the end: {pos}, {:.0} su off, arrived in tick {at}",
+                        pos.distance(end)
+                    );
+                    return;
+                }
+            }
+        }
+    }
+    panic!("it came to rest within {TICKS} ticks: at {pos}, arrived {arrived:?}");
+}
+
+/// A Lancer on a path as its pathfinder hands one and a Bike on a way its behaviour handed it ([`Mover::follow_way`]),
+/// each at full speed east, the end 4 tiles straight on. Driven through its end ([`Mover::through`]), as a behaviour
+/// drives a way that arrives with its target in Range and arc (`orders::engage::drive`), neither brakes for it: each
+/// moves its whole step every tick until it is past the end, arrives once beyond the line through the end square to its
+/// leg, and coasts to rest beyond it. The same leg braked for, as any other is: each slows before the end and rests on
+/// it, or within a step of it.
+#[test]
+fn a_unit_driven_through_its_end_keeps_its_speed_past_it_and_coasts_to_rest_beyond() {
+    const TICKS: Tick = 120;
+    let map = Map::from_ascii(&vec![".".repeat(24); 16].join("\n")).unwrap();
+    let nav = Nav::build(&map, &[], &[(NavClass::Ground, 1)], NavRules::default());
+    let grid = nav.grid(NavClass::Ground, 1).unwrap();
+    let lancer = ObjectKind::Lancer.def().unit.as_ref().expect("a unit").movement;
+    let start = Vec2::new(4.5, 8.5) * SU_PER_GU;
+    let end = start + Vec2::X * 4.0 * SU_PER_GU;
+    for (name, movement, handed) in [("Lancer", lancer, false), ("Bike", bike(), true)] {
+        let top = movement.max_speed();
+        for through in [true, false] {
+            let mut mover = Mover::default();
+            mover.go_to(MoveGoal::Point(end), None, 1);
+            if handed {
+                mover.follow_way(vec![start, end], end, 0);
+            } else {
+                mover.follow(vec![start, end], end, 0);
+            }
+            mover.through = through;
+            mover.momentum = Vec2::X * top;
+            let (mut pos, mut facing) = (start, 0.0);
+            let mut counters = MoveCounters::default();
+            // The tick it arrived in, and its slowest step before it.
+            let (mut arrived, mut slowest) = (None, top);
+            let rest = (1..=TICKS).find_map(|tick| {
+                let from = pos;
+                let failed = unit_tick(&movement, grid, &mut counters, &mut pos, &mut facing, &mut mover, tick);
+                assert!(
+                    !failed,
+                    "{name}, through {through}, tick {tick}: its move didn't fail: {mover:?}"
+                );
+                let moved = pos.distance(from);
+                if arrived.is_none() && mover.status == MoveStatus::Arrived {
+                    arrived = Some(tick);
+                    if through {
+                        assert!(
+                            (from - end).dot(end - start) > 0.0,
+                            "{name}, tick {tick}: it arrived past the end, beyond the line square to the leg: {from}"
+                        );
+                    }
+                } else if arrived.is_none() {
+                    slowest = slowest.min(moved);
+                }
+                (arrived.is_some() && moved == 0.0).then_some(pos)
+            });
+            let rest = rest.unwrap_or_else(|| panic!("{name}, through {through}: at rest in {TICKS} ticks: {pos}"));
+            if through {
+                assert!(
+                    (slowest - top).abs() < 1e-3,
+                    "{name}: its whole step every tick till it arrived, {top:.2} su: its slowest {slowest:.2}"
+                );
+                assert!(
+                    rest.x > end.x + top,
+                    "{name}: it rests beyond its end, more than a step on: {rest}, its end {end}, arrived {arrived:?}"
+                );
+            } else {
+                assert!(
+                    slowest < top - 1.0,
+                    "{name}: it braked before its end: its slowest step {slowest:.2}"
+                );
+                assert!(
+                    rest.distance(end) <= top,
+                    "{name}: it rests on its end, or within a step of it: {rest}, its end {end}"
+                );
+            }
+        }
+    }
+}
+
+/// A way that comes in going east to the waypoint `at` and turns there by `turn` radians, clockwise on screen.
+fn corner(turn: f32) -> [Vec2; 3] {
+    let at = Vec2::splat(16.0 * SU_PER_GU);
+    [
+        at - Vec2::X * 8.0 * SU_PER_GU,
+        at,
+        at + Vec2::from_angle(turn) * 8.0 * SU_PER_GU,
+    ]
+}
+
+/// Whether a unit whose model is `model`, `short` su short of `corner(turn)`'s waypoint on its leg in, has passed it.
+fn passed_short(model: Option<&Model>, turn: f32, short: f32) -> bool {
+    let way = corner(turn);
+    passed(way[1] - Vec2::X * short, &way, 1, |turn| turn_in(model, turn))
+}
+
+/// A wheeled unit on a way its behaviour handed it passes a waypoint where it begins to turn into the leg out: at its
+/// radius times the tangent of half the turn, its whole radius at a quarter turn, but never short of half a tile. On a
+/// straight it passes a waypoint within half a tile, or past it, beyond the line through it square to the way. A unit
+/// that isn't wheeled begins no turn short of a waypoint.
+#[test]
+fn a_wheeled_unit_passes_a_waypoint_of_its_handed_way_where_it_begins_to_turn_into_the_leg_out() {
+    let mover = Mover::default();
+    let bike = Model::of(&bike(), &mover, Terms::default());
+    let radius = bike_radius();
+    let half_tile = SU_PER_GU / 2.0;
+    for (turn, at) in [
+        (FRAC_PI_2, radius),
+        (FRAC_PI_4, radius * crate::math::tan(FRAC_PI_8)),
+        (0.0, half_tile),
+    ] {
+        assert!(
+            at >= half_tile,
+            "a turn-in of {at:.1} su is no shorter than half a tile"
+        );
+        assert!(
+            passed_short(bike.as_ref(), turn, at - 0.5),
+            "turning {:.1}°, a Bike {:.1} su short has passed it",
+            turn.to_degrees(),
+            at - 0.5
+        );
+        assert!(
+            !passed_short(bike.as_ref(), turn, at + 0.5),
+            "turning {:.1}°, a Bike {:.1} su short hasn't passed it",
+            turn.to_degrees(),
+            at + 0.5
+        );
+    }
+    // On a straight, past it: along the way, or beside it beyond the square line, but not beside it short of that.
+    let way = corner(0.0);
+    let bike_passed = |pos: Vec2| passed(pos, &way, 1, |turn| turn_in(bike.as_ref(), turn));
+    assert!(
+        bike_passed(way[1] + Vec2::X * 2.0 * SU_PER_GU),
+        "2 tiles past it along the way"
+    );
+    assert!(
+        bike_passed(way[1] + Vec2::new(1.0, 3.0 * SU_PER_GU)),
+        "beside it, just past it"
+    );
+    assert!(
+        !bike_passed(way[1] + Vec2::new(-1.0, 3.0 * SU_PER_GU)),
+        "beside it, just short of it"
+    );
+    // A unit that isn't wheeled, with momentum or none: nothing, so at a quarter turn it passes the waypoint within
+    // half a tile only.
+    let drone = Model::of(&DRONE, &mover, Terms::default());
+    assert_eq!(turn_in(drone.as_ref(), FRAC_PI_2), 0.0);
+    assert_eq!(turn_in(None, FRAC_PI_2), 0.0);
+    assert!(passed_short(drone.as_ref(), FRAC_PI_2, half_tile - 0.5));
+    assert!(!passed_short(drone.as_ref(), FRAC_PI_2, half_tile + 0.5));
 }

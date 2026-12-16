@@ -52,6 +52,16 @@ impl Model {
         }
     }
 
+    /// A tick of a unit facing `facing`, with `momentum`, driving at the point `to` away with nothing in its way (a
+    /// DragMovement unit turning at most `turn_rate`): its move, its momentum after (`super::drive_open`).
+    pub(super) fn open(&self, to: Vec2, facing: &mut f32, turn_rate: f32, momentum: Vec2) -> Vec2 {
+        match self {
+            Model::Drag(drag) => drag.open(to, facing, turn_rate, momentum),
+            Model::Wheeled(wheeled) => wheeled.open(to, facing, momentum),
+            Model::Tracked(tracked) => tracked.open(to, facing, momentum),
+        }
+    }
+
     /// The velocity of a tick of [`Model::coast`] off `momentum`, facing `facing`, before what blocks it.
     pub(super) fn braked(&self, momentum: Vec2, facing: f32) -> Vec2 {
         let ahead = math::facing_vector(facing);

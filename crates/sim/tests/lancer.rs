@@ -206,9 +206,11 @@ fn it_refuses_an_aircraft_and_an_attack_ground() {
 }
 
 /// A target due north, a quarter turn off its heading and 2 grid units off: it stands, turns its hull at 45° a frame
-/// until the target is in its ±15°, and fires.
+/// until part of the target is in its ±15°, and fires, the Recruit's centre still a little outside its arc: it needn't
+/// face its target squarely (`systems/controls/command_behaviors.md > AttackingObject > Algorithm`, Approach to a
+/// firing position), so it turns 45° and then about 25°, not on to face it, and hits for 6, as it would facing it.
 #[test]
-fn a_target_outside_its_arc_turns_its_hull_then_it_fires() {
+fn a_target_outside_its_arc_turns_its_hull_till_part_of_it_is_in_its_arc_then_it_fires() {
     let at = Vec2::new(200.0, 320.0 - RECRUIT_HALF - 2.0 * SU_PER_GU);
     let mut t = duel(Recruit, at);
     attack(&mut t, 1, 2);
@@ -223,7 +225,13 @@ fn a_target_outside_its_arc_turns_its_hull_then_it_fires() {
     }
     assert!(turns.iter().all(|turn| turn.abs() <= HULL_TURN + 1e-5), "{turns:?}");
     let off = sc_sim::math::wrap_angle(sc_sim::math::vector_angle(at - start) - facing(&t, 1));
-    assert!(off.abs() <= HALF_ARC + 1e-4, "in its arc when it fires: {off}");
+    // The Recruit's half width seen from where the Lancer stands: how far past its arc its centre may be.
+    let half_seen = sc_sim::math::asin(RECRUIT_HALF / at.distance(start));
+    assert!(
+        off.abs() > HALF_ARC && off.abs() <= HALF_ARC + half_seen,
+        "its centre outside its arc, part of it inside, when it fires: {:.1}° off its heading, {turns:?}",
+        off.to_degrees()
+    );
     assert_eq!(hits_on(&t, 2)[0].1, 6.0);
 }
 

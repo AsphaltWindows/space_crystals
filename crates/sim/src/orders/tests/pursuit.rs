@@ -317,7 +317,8 @@ fn the_hand_of_heaven_turns_its_hull_to_a_target_out_of_its_arc_standing() {
 }
 
 /// The Lancer, standing, attacking a prey in its Range out of its arc: it doesn't go toward it, but turns its hull to
-/// it, standing, as the Hand of Heaven does (`combat::turret::turns_hull_to_aim`;
+/// it, standing, its soonest way to a firing position (`orders::approach`;
+/// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4;
 /// `factions/colonists/units/lancer.md > TurretAttributes`), and fires once the prey is in its arc.
 #[test]
 fn a_standing_lancer_turns_its_hull_to_a_target_in_range_out_of_its_arc() {
@@ -325,8 +326,9 @@ fn a_standing_lancer_turns_its_hull_to_a_target_in_range_out_of_its_arc() {
 }
 
 /// A Laser Battery, mobile (a TrackedVehicle, its turret's arc narrow), attacking a building it stands alongside, in
-/// its Range but out of its arc: it doesn't give the building up, but turns its hull to it, standing, and fires
-/// (`combat::turret::turns_hull_to_aim`).
+/// its Range but out of its arc: it doesn't give the building up, but turns its hull to it, standing, its soonest way
+/// to a firing position, and fires (`orders::approach`; `systems/controls/command_behaviors.md > AttackingObject >
+/// Algorithm` 4).
 #[test]
 fn a_laser_battery_alongside_a_building_turns_its_hull_to_it_and_fires() {
     let chaser = ObjectKind::LaserBattery;

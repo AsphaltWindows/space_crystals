@@ -162,6 +162,14 @@ impl Wheeled {
         side != 0.0 && (to - centre).length_squared() < self.radius * self.radius
     }
 
+    /// How far before a corner of a way that turns by `turn` radians the unit begins to turn into the corner's leg out,
+    /// so that its circle meets both legs: the tangent's length, its radius times the tangent of half the turn, at most
+    /// its radius (a quarter turn's).
+    pub(super) fn turn_in(&self, turn: f32) -> f32 {
+        let half = (turn.abs() / 2.0).min(std::f32::consts::FRAC_PI_4);
+        self.radius * crate::math::tan(half)
+    }
+
     /// The forward loop: where a unit facing `facing` steers for its steering waypoint `to` away. At it, unless it lies
     /// inside its turning circle ([`Wheeled::inside`]): then straight on, as far as it is, and `true`.
     pub(super) fn steer(&self, facing: f32, to: Vec2) -> (Vec2, bool) {
@@ -322,6 +330,20 @@ impl Wheeled {
         let wanted = math::wrap_angle(math::vector_angle(dir));
         let turn = math::turn_toward(facing, wanted, speed / self.radius);
         (speed, turn.angle)
+    }
+
+    /// Steps 1 to 3 (module docs) of a unit driving forward at the point `to` away with nothing in its way
+    /// (`super::drive_open`): its speed from that of `momentum` towards the approach's, its turn by that speed on its
+    /// radius towards where the forward loop steers it ([`Wheeled::steer`]), and its move along the heading halfway
+    /// through the turn. Returns the move, its momentum after.
+    pub(super) fn open(&self, to: Vec2, facing: &mut f32, momentum: Vec2) -> Vec2 {
+        let (start, dist) = (*facing, to.length());
+        let speed = self.next_speed(speed_of(momentum, math::facing_vector(start)), self.approach(dist));
+        if dist > 0.0 && speed > 0.0 {
+            let (steer, _) = self.steer(start, to);
+            math::turn_toward(facing, math::wrap_angle(math::vector_angle(steer)), speed / self.radius);
+        }
+        math::facing_vector(start + math::wrap_angle(*facing - start) * 0.5) * speed
     }
 
     /// The speed along its facing `ahead` (a unit vector) after a tick's braking off `momentum` by Deceleration

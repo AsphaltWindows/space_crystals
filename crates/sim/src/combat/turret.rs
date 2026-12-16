@@ -11,22 +11,21 @@
 //!   clamped into the arc where the target's shape meets it: [`aimed`]; within
 //!   `tuning::combat::Combat::facing_tolerance`, as a base's aim), and is cancelled once the target leaves the arc or
 //!   the range. An Attack Ground's location is aimed at the same way, its turret's arc included.
-//! - **A hull that aims too** ([`turns_hull_to_aim`]): a unit whose base turns in place (a TrackedVehicle or a
-//!   HoverVehicle: the Hand of Heaven, whose launcher turns 20° in all, the Lancer, the Laser Battery, the Demolisher,
-//!   the Warden, the Artillery Rig) stops where its target is in range, outside the arc as well (`orders::engage`,
-//!   `orders::attack_ground`), and asks phase 5d to turn its hull toward it (`Unit::aim_hull`, `Mover::turn_to`), which
-//!   spins it in place at the SpinRate of a TrackedVehicle at rest, as far as its Silhouette stays free
+//! - **A hull that aims too**: a unit whose turret's arc is less than a full turn ([`full_turn`]), a Glider apart,
+//!   plans its way to a firing position, its end heading included (`orders::approach`, `orders::engage::close_in`;
+//!   `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach to a firing position). One whose
+//!   base turns in place (a TrackedVehicle or a HoverVehicle: the Hand of Heaven, the Lancer, the Laser Battery, the
+//!   Demolisher) may turn where it stands: it asks phase 5d to turn its hull (`Unit::turn_hull`, `Mover::turn_to`),
+//!   which spins it in place at the SpinRate of a TrackedVehicle at rest, as far as its Silhouette stays free
 //!   (`movement::turn_in_place`), until the target is inside the arc and the turret takes over. A HoverVehicle (the
 //!   Lancer) stopped while it slides turns its hull at its TurnRate as it slides on, its momentum not following its
 //!   facing (`movement::turn_while_sliding`; `factions/colonists/units/lancer.md > TurretAttributes`). Within the arc
 //!   it pursues as every other turret unit does (`orders::engage`; `systems/controls/command_behaviors.md >
-//!   AttackingObject > Algorithm` 4, Pursuit braking). Only toward
-//!   what its base engages, and standing: a lock its turret keeps on its own (its scan's, or one an earlier order left,
-//!   on Hold or on the move) it keeps only within the arc, and its hull is its move's while it moves:
-//!   `factions/cults/units/hand_of_heaven.md > TurretAttributes` (the launcher barely turns, so the vehicle turns its
-//!   hull to face most targets). A move toward a target out of range or arc
-//!   (`systems/controls/command_behaviors.md > AttackingObject` 4) heads where its path goes, which at a building's
-//!   corner may keep the target out of a narrow arc all the way in.
+//!   AttackingObject > Algorithm` 4, Pursuit braking). Only toward what its base engages: a lock its turret keeps on
+//!   its own (its scan's, or one an earlier order left, on Hold or on the move) it keeps only within the arc, and its
+//!   hull is its move's while it moves (`factions/cults/units/hand_of_heaven.md > TurretAttributes`). An Attack
+//!   Ground's location isn't planned for: such a unit stands where the location is in range and turns its hull toward
+//!   it (`orders::attack_ground`).
 //!
 //! **Not shared with the Laser Turret** (`super::structures`), whose sim stays as it was: a structure has no arc and
 //! no turn rate, its barrel is its object's facing, which it snaps to its target, and it picks its own target in phase
@@ -82,15 +81,6 @@ impl Source {
 /// The TurretAttributes of a `kind` unit, if it has a turret (`UnitDef::turret`).
 pub(crate) fn attrs_of(kind: ObjectKind) -> Option<TurretAttrs> {
     kind.def().unit.as_ref()?.turret
-}
-
-/// Whether a unit of `unit`'s type turns its hull toward a target in range but out of its turret's arc (module docs):
-/// a turret unit whose base turns in place, as the way to a firing position does for a target in range beside it
-/// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach to a firing position;
-/// `factions/colonists/units/lancer.md > TurretAttributes`). It turns in place even where driving would reach a firing
-/// position sooner: the fastest way there, its end heading included, isn't planned yet.
-pub(crate) fn turns_hull_to_aim(unit: &UnitDef) -> bool {
-    unit.has_turret() && unit.base_def().can_turn_in_place
 }
 
 /// Whether the arc of `attrs` is a full turn, which the turret turns round the shorter way (the Seeker's,

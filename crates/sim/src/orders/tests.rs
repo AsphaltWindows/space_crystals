@@ -190,7 +190,7 @@ fn attack_engages_its_target_and_another_order_disengages() {
     assert_eq!(mover.goal, MoveGoal::None);
 }
 
-fn unit<'a>(mover: &'a mut Mover, attack: Option<&'a mut AttackState>) -> Unit<'a> {
+pub(super) fn unit<'a>(mover: &'a mut Mover, attack: Option<&'a mut AttackState>) -> Unit<'a> {
     Unit {
         id: ObjectId(1),
         owner: Some(PlayerId(1)),
