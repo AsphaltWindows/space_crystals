@@ -45,7 +45,7 @@ fn a_raptor_repositions_from_a_target_inside_its_turning_circle_and_kills_it() {
             }
             t.step();
         }
-        assert_eq!(launches(&t).len(), 4, "{degrees}°, {far} su");
+        assert_eq!(launches(&t).len(), 6, "{degrees}°, {far} su");
         assert!(east > 80.0, "{degrees}°, {far} su: it drove on first, {east} su");
     }
 }

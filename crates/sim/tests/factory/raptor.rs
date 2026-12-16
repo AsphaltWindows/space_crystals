@@ -1,6 +1,6 @@
 //! The Raptor in a fight (`factions/gdo/units/raptor.md`), on a WheeledVehicle's FixedTurnRadiusMovement. On an open
 //! field, auto-targeting off: player 1's Raptor attacks player 2's Peacekeeper (`factions/gdo/units/peacekeeper.md`),
-//! which a missile hits for 13, four killing it. The cases of a unit that can't aim from where it stands, the Assault
+//! which a missile hits for 13, six killing it. The cases of a unit that can't aim from where it stands, the Assault
 //! Bike's (`tests/vehicle_assembly/mortar.rs`), are pinned for the Raptor too, the second wheeled vehicle with a narrow
 //! turret (`orders::engage`'s `rests_in_arc`), apart in [`close_range`].
 
@@ -99,7 +99,7 @@ impl Moment {
 /// its centre, `systems/combat.md > Range Measurement`) and sight: 400 su off less the Raptor's extent along the line
 /// to it (24 su straight ahead, about 28 at 20° off its facing), some 360 su from its centre to the Peacekeeper's edge.
 /// In tick 2 the Peacekeeper, turned that way first ([`TestSim::face`]), runs off `run` degrees north
-/// of east and the Raptor attacks it. Runs until the Peacekeeper dies, within 200 ticks; returns the game and each
+/// of east and the Raptor attacks it. Runs until the Peacekeeper dies, within 300 ticks; returns the game and each
 /// tick of the chase.
 fn chase(start: f32, run: f32) -> (TestSim, Vec<Moment>) {
     let from = Vec2::new(300.0, 1400.0);
@@ -114,7 +114,7 @@ fn chase(start: f32, run: f32) -> (TestSim, Vec<Moment>) {
     t.at(2, P1, order(&[RAPTOR_ID], OrderKind::Attack(PK_ID)));
     let mut moments = Vec::new();
     while died(&t, PK_ID).is_none() {
-        assert!(t.sim().tick() < 200, "the Peacekeeper killed\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 300, "the Peacekeeper killed\n{}", t.ascii(None));
         let before = launches(&t).len();
         t.step();
         if t.sim().object(PK_ID).is_some() {
@@ -134,7 +134,7 @@ fn chase(start: f32, run: f32) -> (TestSim, Vec<Moment>) {
 /// on. Each missile, closing on the running Peacekeeper at about 10 su a tick, hits 38 or 39 frames after its launch
 /// (24 su less flight than from the Peacekeeper's edge, the Raptor's reach being measured from its centre, some 3 ticks
 /// shorter; the Peacekeeper's strides, `systems/units.md > StrideMovement`, vary the distance), for 13 each, and the
-/// fourth kills it.
+/// sixth kills it (MaxHP 75).
 #[test]
 fn it_hits_a_running_peacekeeper_from_range_6_every_32_frames() {
     let (t, moments) = chase(0.0, 10.0);
@@ -142,10 +142,10 @@ fn it_hits_a_running_peacekeeper_from_range_6_every_32_frames() {
     assert_eq!(launched[..4], [7, 39, 71, 103], "one every 32 frames");
     assert_eq!(
         hits_on(&t, PK_ID),
-        [46, 77, 110, 142].map(|tick| (tick, RAPTOR_ID, HIT)),
-        "39, 38, 39 and 39 frames after each launch"
+        [46, 77, 110, 142, 174, 207].map(|tick| (tick, RAPTOR_ID, HIT)),
+        "39, 38, 39, 39, 39 and 39 frames after each launch"
     );
-    assert_eq!(died(&t, PK_ID), Some(142), "the fourth kills it");
+    assert_eq!(died(&t, PK_ID), Some(207), "the sixth kills it");
     for moment in moments.iter().filter(|moment| moment.launched) {
         assert!(
             (RANGE - MARGIN - 4.0..=RANGE - MARGIN + 4.0 + STRIDE_AHEAD).contains(&moment.distance),
@@ -187,7 +187,7 @@ fn it_hits_a_running_peacekeeper_from_range_6_every_32_frames() {
 /// bearing by 5° or more for three ticks with the turret on; in its strides, its two long steps in ticks 10 and 11
 /// carry the distance near the Range, the Raptor speeds up to 7 su a tick and its hull all but catches up in tick 13,
 /// the tick its turret is back on.) The second missile leaves while it still rolls (it fires on the move). Each missile
-/// leaves with the Peacekeeper about the margin inside its Range, 32 or 33 frames after the one before, and four hits
+/// leaves with the Peacekeeper about the margin inside its Range, 32 or 33 frames after the one before, and six hits
 /// kill it.
 #[test]
 fn its_turret_holds_its_target_while_the_hull_drives_and_turns_under_it() {
@@ -254,7 +254,7 @@ fn its_turret_holds_its_target_while_the_hull_drives_and_turns_under_it() {
             "{moment:?}"
         );
     }
-    assert_eq!(hits_on(&t, PK_ID).len(), 4);
+    assert_eq!(hits_on(&t, PK_ID).len(), 6);
     let facing = object(&t, RAPTOR_ID).facing;
     assert!(facing < -30.0 * DEGREE, "its hull turned: {}", facing.to_degrees());
 }

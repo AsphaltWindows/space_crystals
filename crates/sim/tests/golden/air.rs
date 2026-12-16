@@ -162,7 +162,7 @@ pub(crate) fn cults_air() -> Game {
         expect: |sim| {
             assert!(sim.object(MILITANT).is_none(), "the Sparrows killed the Militant");
             let guard = sim.object(GUARD_ID).expect("the Guard lives");
-            assert!(guard.hp < Some(80.0), "the Sparrows hit the Guard");
+            assert!(guard.hp < Some(120.0), "the Sparrows hit the Guard");
             let p1: Vec<ObjectKind> = units_of(sim, P1).iter().map(|o| o.kind).collect();
             assert_eq!(p1, [ObjectKind::Airstrip], "the three Sparrows fell");
             HITS.with_borrow(|hits| {

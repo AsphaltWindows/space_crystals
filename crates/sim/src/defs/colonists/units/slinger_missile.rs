@@ -42,8 +42,8 @@ pub(crate) const SLINGER_DEF: ObjectDef = ObjectDef {
     destructible: true,
     groupable: true,
     sight_range: 5.0,
-    max_hp: Some(40.0),
-    max_shields: Some(20.0),
+    max_hp: Some(80.0),
+    max_shields: Some(15.0),
     armor: Armor { point: 0.0, full: 0.0 },
     // `factions/colonists/units/slinger_missile.md`: Adaptive Suits
     // (`factions/colonists/structures/structural_analyzer.md > Research`).
@@ -114,7 +114,7 @@ mod tests {
             assert_eq!(def.silhouette(), Some(Vec2::new(36.0, 36.0)), "{kind:?}");
             assert_eq!(
                 (def.max_hp, def.max_shields, def.armor, def.sight_range),
-                (Some(40.0), Some(20.0), Armor { point: 0.0, full: 0.0 }, 5.0),
+                (Some(80.0), Some(15.0), Armor { point: 0.0, full: 0.0 }, 5.0),
                 "{kind:?}"
             );
             let unit = def.unit.as_ref().unwrap();

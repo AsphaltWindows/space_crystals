@@ -207,9 +207,9 @@ fn riot_shield() -> Game {
         during: |tick, sim| {
             if tick == SHIELDS_DOWN - 1 {
                 let guard = sim.object(ObjectId(4)).expect("the Guard lives");
-                assert_eq!(guard.hp, Some(80.0), "the shielded Peacekeepers didn't shoot");
+                assert_eq!(guard.hp, Some(120.0), "the shielded Peacekeepers didn't shoot");
                 let units = units_of(sim, P1);
-                assert!(units.iter().any(|u| u.hp < Some(50.0)), "the Guard shot at them");
+                assert!(units.iter().any(|u| u.hp < Some(75.0)), "the Guard shot at them");
                 for unit in units {
                     assert_eq!(unit.kind, ObjectKind::PeacekeeperShielded, "#{}", unit.id.0);
                     assert_eq!(riot_shield::mode(unit), Some(ShieldMode::Raised), "#{}", unit.id.0);
@@ -220,7 +220,7 @@ fn riot_shield() -> Game {
             assert!(sim.object(ObjectId(4)).is_none(), "the Guard is dead");
             let units = units_of(sim, P1);
             let ids: Vec<u32> = units.iter().map(|unit| unit.id.0).collect();
-            assert_eq!(ids, [1, 3], "the Guard killed #2");
+            assert_eq!(ids, [1, 2, 3], "the Guard killed none");
             for unit in units {
                 assert_eq!(unit.kind, PK, "#{}", unit.id.0);
                 assert_eq!(riot_shield::mode(unit), Some(ShieldMode::Lowered), "#{}", unit.id.0);

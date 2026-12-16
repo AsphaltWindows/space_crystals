@@ -38,7 +38,7 @@ fn a_guard_walks_into_the_entry_path_and_leaves_the_map() {
     assert_eq!((held.place, held.since, held.entered), (Place::Network, tick, true));
     assert_eq!(
         (held.object.kind, held.object.owner, held.object.hp),
-        (GUARD, Some(P1), Some(80.0))
+        (GUARD, Some(P1), Some(120.0))
     );
     assert_eq!(inside(&t), [id(2)]);
     assert!(t.sim().network(P2).next().is_none());
@@ -281,9 +281,9 @@ fn units_inside_regenerate_a_hundredth_of_their_max_hp_a_second() {
         .order_at(2, P2, &[id(4)], OrderKind::Attack(id(2)), false);
     t.debug_at(2, DebugCommand::SetAutoTargeting { on: false });
     run_checked(&mut t, 2);
-    // Two shots of 18 less the armour take the Guard to about half.
+    // Shots of 17 (18 less the armour) take the Guard to about half.
     let hp = |t: &TestSim, unit: u32| t.sim().object(id(unit)).unwrap().hp.unwrap();
-    while hp(&t, 2) > 50.0 {
+    while hp(&t, 2) > 60.0 {
         assert!(t.sim().tick() < 200);
         step_checked(&mut t);
     }
@@ -292,7 +292,7 @@ fn units_inside_regenerate_a_hundredth_of_their_max_hp_a_second() {
         .at(tick + 2, P1, enter(&[id(2), id(3)], T1));
     run_checked(&mut t, tick + 2);
     let before = hp(&t, 2);
-    assert!((30.0..=50.0).contains(&before), "{before}");
+    assert!((40.0..=60.0).contains(&before), "{before}");
     while entries(&t).len() < 2 {
         assert!(t.sim().tick() < tick + 200);
         step_checked(&mut t);
@@ -305,8 +305,8 @@ fn units_inside_regenerate_a_hundredth_of_their_max_hp_a_second() {
     assert_eq!(exits(&t, T1).len(), 1);
     let (out, gained) = (exits(&t, T1)[0].1, hp(&t, 2) - before);
     assert_eq!(out, id(2), "the one inside longest");
-    assert!((gained - 8.05).abs() < 0.1, "about 10% of 80 in 10 s: {gained}");
-    assert_eq!(t.sim().held_unit(id(3)).unwrap().object.hp, Some(80.0));
+    assert!((gained - 12.0).abs() < 0.2, "about 10% of 120 in 10 s: {gained}");
+    assert_eq!(t.sim().held_unit(id(3)).unwrap().object.hp, Some(120.0));
 }
 
 /// Tunnel Space is unchanged by Enter: a unit takes its army cost for as long as the unit lives, inside the network as

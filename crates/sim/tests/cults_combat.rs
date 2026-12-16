@@ -93,7 +93,7 @@ fn a_militant_fights_a_peacekeeper_to_a_result() {
         "{taken:?}"
     );
     let hp = t.sim().object(peacekeeper).expect("it stands").hp;
-    assert_eq!(hp, Some(50.0 - 3.0 * taken.len() as f32));
+    assert_eq!(hp, Some(75.0 - 3.0 * taken.len() as f32));
 }
 
 /// The Gunner ordered to attack a Peacekeeper of player 2 that hugs it, 16 su off (auto-targeting off: the Peacekeeper

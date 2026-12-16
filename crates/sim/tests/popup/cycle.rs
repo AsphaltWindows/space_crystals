@@ -19,9 +19,9 @@ fn it_is_underground_from_the_start_and_stays_there_with_no_target() {
 ///
 /// Player 2's Guard appears 4 grid units from the lowered turret in tick 2 (`g`). The turret, which sees 6 grid units
 /// while lowered, picks it in that tick and starts to rise, facing it; it is raised at the end of `g + 8`, aims in the
-/// four ticks from `g + 9` and fires in `g + 13`, then every 24 ticks. The Guard (80 HP) dies of its fourth shot (24 −
-/// 1 each), in `g + 85`: the turret's last tick with a target was the one before. It starts to retract 32 ticks later
-/// and is down after 8 more, `g + 124`, having fired at nothing since.
+/// four ticks from `g + 9` and fires in `g + 13`, then every 24 ticks. The Guard (120 HP) dies of its sixth shot (24 −
+/// 1 each), in `g + 133`: the turret's last tick with a target was the one before. It starts to retract 32 ticks later
+/// and is down after 8 more, `g + 172`, having fired at nothing since.
 #[test]
 fn it_rises_in_8_ticks_at_an_enemy_in_range_fires_and_retracts_32_ticks_after_its_last_target() {
     let mut t = lowered(with_turret());
@@ -52,12 +52,12 @@ fn it_rises_in_8_ticks_at_an_enemy_in_range_fires_and_retracts_32_ticks_after_it
     assert_eq!(shots(&t, POPUP), Vec::<Tick>::new(), "Aim 4");
     t.step();
     assert_eq!(shots(&t, POPUP), [g + 13]);
-    let dies = g + 13 + 3 * 24;
+    let dies = g + 13 + 5 * 24;
     t.run_until(dies - 1);
     assert!(t.sim().object(guard).is_some());
     t.step();
-    assert!(t.sim().object(guard).is_none(), "four shots kill a Guard");
-    let fired = [g + 13, g + 37, g + 61, dies];
+    assert!(t.sim().object(guard).is_none(), "six shots kill a Guard");
+    let fired = [g + 13, g + 37, g + 61, g + 85, g + 109, dies];
     assert_eq!(shots(&t, POPUP), fired);
     // The last tick it had a target at the end of was `dies - 1`: 32 idle ticks, the first of them `dies`.
     t.run_until(dies + 30);

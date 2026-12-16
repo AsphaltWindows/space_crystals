@@ -200,9 +200,9 @@ fn an_overcharge_out_of_range_drives_into_range_and_casts() {
     let start = t.sim().object(BATTERY).unwrap().pos;
     t.at(3, P1, cast(OnUnitEffect::Overcharge, FAR));
     t.run_until(4);
-    assert_eq!(max_shields(&t, FAR), 10.0, "not yet");
+    assert_eq!(max_shields(&t, FAR), 15.0, "not yet");
     t.run_until(3 + TICKS_PER_SECOND * 10);
-    assert_eq!(max_shields(&t, FAR), 60.0, "cast on arrival");
+    assert_eq!(max_shields(&t, FAR), 65.0, "cast on arrival");
     let at = t.sim().object(BATTERY).unwrap().pos;
     assert!(at.x > start.x + 3.0 * GU, "it drove east: {start} to {at}");
     assert!(

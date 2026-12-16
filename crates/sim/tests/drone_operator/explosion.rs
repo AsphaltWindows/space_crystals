@@ -60,7 +60,7 @@ fn a_drone_explodes_on_a_peacekeeper_group() {
             .sum();
         let expected = explosion_share(centre, object(t.sim(), n).pos);
         assert!((taken - expected).abs() < 1e-4, "#{n}: {taken}, by the rule {expected}");
-        assert_eq!(object(t.sim(), n).hp, Some(50.0 - taken), "#{n}");
+        assert_eq!(object(t.sim(), n).hp, Some(75.0 - taken), "#{n}");
     }
     assert!(
         hits_on(&t, 2)[0].2 > 8.0,

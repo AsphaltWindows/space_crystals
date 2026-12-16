@@ -372,14 +372,17 @@ mod tests {
             service: Service::default(),
             charge: Default::default(),
         };
-        held.object.hp = Some(40.0);
+        held.object.hp = Some(60.0);
         for _ in 0..160 {
             held.regenerate(Research::NONE);
         }
         let hp = held.object.hp.unwrap();
-        assert!((hp - 48.0).abs() < 1e-3, "10 s: 50% to 60% of 80, got {hp}");
-        held.object.hp = Some(79.99);
+        assert!(
+            (hp - 72.0).abs() < 1e-3,
+            "10 s: 50% to 60% of 120 (the Guard's MaxHP), got {hp}"
+        );
+        held.object.hp = Some(119.99);
         held.regenerate(Research::NONE);
-        assert_eq!(held.object.hp, Some(80.0));
+        assert_eq!(held.object.hp, Some(120.0));
     }
 }

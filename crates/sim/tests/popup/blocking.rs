@@ -143,7 +143,7 @@ fn an_enemy_standing_over_it_keeps_it_down_and_isnt_shot() {
         t.step();
     }
     assert_eq!(shots(&t, POPUP), Vec::<Tick>::new());
-    assert_eq!(object(&t, guard).hp, Some(80.0));
+    assert_eq!(object(&t, guard).hp, Some(120.0));
     next(
         &mut t,
         P2,

@@ -148,17 +148,18 @@ as its error.
   order of each type: they come out at their orders' ticks with MaxHP 60, 30 and 50 at full HP (`during`), and kill two
   Agents; none falls. In `cults_temple` (to 0:25, on a test map, debug commands on for the research's 100 Space
   Crystals) six Recruits staff a Temple, which queues Enhanced Constitution Level 1 at tick 80 and completes it 160
-  frames on, in tick 239, while three Enhanced Constitution Militants fight three Agents: every Militant has 80 MaxHP
+  frames on, in tick 239, while three Enhanced Constitution Militants fight three Agents: every Militant has 85 MaxHP
   from that tick and 20 HP more, its damage kept (`during`); one falls all the same, and the two others kill the Agents.
-  In `cults_shroud` (to 0:21, on a test map) six Militants hold under three Disciples' circles, and three Guards and a
+  In `cults_shroud` (to 0:25, on a test map) six Militants hold under three Disciples' circles, and three Guards and a
   Grenadier attack-move onto them: the outer two Disciples, 8 grid units apart, channel Shroud from tick 1; the middle
   one channels at tick 67, which joins the two clouds and releases both buffers at once, each over its own circle, stops
   at 112, its circle lingering until 136 (linger, which moved this golden and no other), which splits the cloud and
   releases the joint buffer over its three circles, and joins them again at 148; the outer two run dry at 178, their
   circles gone at 202, the middle one at 292, gone at 316. While a unit is under a cloud every hit on it is a release,
-  and at each of those ticks every buffer goes at once (`during`). Two Guards fall while the clouds are up, and no unit
-  of player 1's; in the open two of the three Militants in front fall (all three before the linger), and the rest kill
-  the last Guard and the Grenadier. In `cults_mirage` (to 1:50.6, on a test map) a Disciple casts Mirage in tick 1 and
+  and at each of those ticks every buffer goes at once (`during`). Guards 10 and 12 fall at tick 178 and no unit of
+  player 1's while the clouds are up; in the open, Militant 4 falls at 297 and 5 at 321, the Grenadier at 342 (once
+  Militants 6, 7 and 9 attack-move onto it at 310), Disciple 1 at 393 and the last Guard at 395, which ends the game.
+  In `cults_mirage` (to 1:50.6, on a test map) a Disciple casts Mirage in tick 1 and
   sends its north and east illusions into two Syndicate Guards' fire, which kills them at ticks 113 and 137, each hit on
   an illusion twice a Guard's (`during`); back to 50 energy, the Disciple casts again at 1610, which removes the two
   left (no death) and makes four more, walks into the Guards' fire and dies at 1753, its new illusions removed with it.

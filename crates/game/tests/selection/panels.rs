@@ -178,7 +178,7 @@ fn the_info_panel_shows_the_selected_object() {
     click(&mut app, at(1), &[]);
     assert_eq!(
         info(&mut app),
-        Some(("Peacekeeper".into(), "Player 1\nHP 50 / 50".into()))
+        Some(("Peacekeeper".into(), "Player 1\nHP 75 / 75".into()))
     );
     assert!(!label_shown(&mut app, HudSection::InfoPanel));
     assert!(
@@ -186,7 +186,7 @@ fn the_info_panel_shows_the_selected_object() {
         "one object: no portraits"
     );
     click(&mut app, at(ENEMY_GUARD), &[]);
-    assert_eq!(info(&mut app), Some(("Guard".into(), "Player 2\nHP 80 / 80".into())));
+    assert_eq!(info(&mut app), Some(("Guard".into(), "Player 2\nHP 120 / 120".into())));
     // `core/map.md > SpaceCrystalsPatch > InfoPanel` and `core/map.md > SupplyDeliveryStation > InfoPanel`.
     click(&mut app, at(PATCH), &[]);
     assert_eq!(

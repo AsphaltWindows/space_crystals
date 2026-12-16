@@ -89,7 +89,7 @@ fn until_launched(t: &mut TestSim) -> Tick {
 /// (`> AttackAttributes`), with the real kind on both sides: player 1's Grenadier attacks player 2's, 4 grid units
 /// east.
 /// The grenade leaves at the end of the thrower's Firing for where the target stood at the end of its Aiming, and lands
-/// 32 ticks, 2 seconds, later. A target that stands takes its share of the blast less its FullArmor of 1, the whole of
+/// 32 ticks, 2 seconds, later. A target that stands takes its share of the blast (its FullArmor is 0), the whole of
 /// it inside the 40 su circle; one that walks off at its 5 su per tick from the launch on is clear of the circle when
 /// it lands, and takes nothing.
 #[test]
@@ -118,15 +118,15 @@ fn a_grenade_takes_two_seconds_over_four_grid_units_and_a_walker_escapes() {
         let o = t.sim().object(target).expect("alive");
         if walks {
             assert!(o.pos.x - stood.x > RADIUS + 18.0, "clear of the circle: {}", o.pos);
-            assert_eq!((hits_on(&t, target), o.hp), (vec![], Some(70.0)), "untouched");
+            assert_eq!((hits_on(&t, target), o.hp), (vec![], Some(100.0)), "untouched");
         } else {
             let share = 100.0 * (36.0 * 36.0 / (PI * RADIUS * RADIUS));
-            assert_eq!(share.round(), 26.0, "about 26 before armor");
+            assert_eq!(share.round(), 26.0, "about 26");
             let [(tick, taken)] = hits_on(&t, target)[..] else {
                 panic!("one hit: {:?}", hits_on(&t, target));
             };
             assert_eq!(tick, lands_at);
-            assert!((taken - (share - 1.0)).abs() < 1e-4, "{taken}");
+            assert!((taken - share).abs() < 1e-4, "{taken}");
         }
     }
 }

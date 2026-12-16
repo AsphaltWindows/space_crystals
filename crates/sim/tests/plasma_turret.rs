@@ -126,8 +126,8 @@ fn it_hits_the_nearest_ground_unit_every_20_frames() {
     let armour = Peacekeeper.def().armor.point;
     assert!(h.iter().all(|&(_, _, lost)| lost == 20.0 - armour), "{h:?}");
     let targets: Vec<ObjectId> = h.iter().map(|&(_, target, _)| target).collect();
-    assert_eq!(&targets[..3], [id(2); 3], "the nearest first: {h:?}");
-    assert_eq!(&targets[3..], [id(3); 3], "then the next: {h:?}");
+    assert_eq!(&targets[..4], [id(2); 4], "the nearest first: {h:?}");
+    assert_eq!(&targets[4..], [id(3); 2], "then the next: {h:?}");
 }
 
 /// A unit that is nearer comes into range after the turret has chosen: it goes on with its first target.

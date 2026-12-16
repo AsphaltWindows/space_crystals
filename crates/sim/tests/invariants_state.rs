@@ -149,12 +149,12 @@ fn hp_above_its_maximum_or_at_0_and_shields_out_of_range_break_h1() {
     };
     assert_eq!(
         (max(PEACEKEEPER), max(CONSTITUTION), max(METABOLISM)),
-        (50.0, 65.0, 35.0)
+        (75.0, 65.0, 35.0)
     );
     // At its MaxHP, a unit keeps H1; a hair above it, it breaks it.
     let hp = |n: u32, hp: f32| with(&after, n, "hp", json!(hp));
-    assert_eq!(broken_alone(&before, &hp(PEACEKEEPER, 50.0)), None);
-    assert_eq!(broken_alone(&before, &hp(PEACEKEEPER, 50.5)), Some("H1"));
+    assert_eq!(broken_alone(&before, &hp(PEACEKEEPER, 75.0)), None);
+    assert_eq!(broken_alone(&before, &hp(PEACEKEEPER, 75.5)), Some("H1"));
     // The MaxHP is the one with the unit's Augmentations: above the kind's 45 with Enhanced Constitution, and below it
     // with Improved Metabolism.
     assert_eq!(broken_alone(&before, &hp(CONSTITUTION, 65.0)), None);

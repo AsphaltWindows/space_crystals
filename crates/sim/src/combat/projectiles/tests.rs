@@ -233,7 +233,7 @@ fn a_grenade_into_its_own_melee_damages_its_own_units() {
 
 /// Friendly fire hits the attacker itself: a thrower that attacks the ground 20 su from its centre, inside its own 36 ×
 /// 36 silhouette's reach, takes its blast's share of the overlap, as any object there would, and reveals itself to no
-/// one. Keeping on at the spot, it kills itself with its fourth grenade.
+/// one. Keeping on at the spot, it kills itself with its fifth grenade (120 HP over a hit of about 25).
 #[test]
 fn a_grenade_at_its_own_feet_hits_the_thrower() {
     let _grenadier = grenadier(GRENADE);
@@ -259,7 +259,7 @@ fn a_grenade_at_its_own_feet_hits_the_thrower() {
         assert!(t.sim().tick() < lands_at + 200, "it never died");
         t.step();
     }
-    assert_eq!(hits_on(&t, SHOOTER).len(), 4, "its fourth grenade");
+    assert_eq!(hits_on(&t, SHOOTER).len(), 5, "its fifth grenade");
 }
 
 /// The reveal: player 2's thrower (a Range of 8 grid units), 7 grid units

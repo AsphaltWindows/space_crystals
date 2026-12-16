@@ -50,7 +50,7 @@ fn losing_the_last_structure_in_combat_defeats_the_player() {
     assert_eq!(game_events(&t), [(died, defeated(P2)), (died, game_over(&[P1]))]);
     let unit = t.sim().object(ObjectId(7)).unwrap();
     assert_eq!(unit.owner, None);
-    assert_eq!(unit.hp, Some(50.0), "nobody shot at it");
+    assert_eq!(unit.hp, Some(75.0), "nobody shot at it");
 }
 
 /// T8: a player who never owned a structure, as in the M1 sandboxes, is never defeated, even with no object left;

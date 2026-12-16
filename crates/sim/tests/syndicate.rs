@@ -125,7 +125,7 @@ fn each_kind_spawns_for_two_owners() {
         (6, HIDEOUT, P2),
     ] {
         let o = object(&t, id);
-        let max_hp = [75.0, 600.0, 400.0][(id as usize - 1) % 3];
+        let max_hp = [100.0, 600.0, 400.0][(id as usize - 1) % 3];
         let tier = (kind == TUNNEL).then_some(TunnelState::at(1));
         assert_eq!(
             (o.kind, o.owner, o.hp, o.max_hp(), o.tunnel.clone()),
@@ -350,7 +350,7 @@ fn an_agent_shoots_an_enemy_peacekeeper_every_20_ticks_up_to_2_gu() {
     let t = run(gu(2.0));
     assert_eq!(attacks(&t, 1), [5, 25, 45, 65, 85]);
     // 5 Damage less the Peacekeeper's PointArmor 1, five times.
-    assert_eq!(object(&t, 2).hp, Some(50.0 - 5.0 * 4.0));
+    assert_eq!(object(&t, 2).hp, Some(75.0 - 5.0 * 4.0));
     assert_eq!(attacks(&run(gu(2.0) + 1.0), 1), [] as [Tick; 0]);
 }
 

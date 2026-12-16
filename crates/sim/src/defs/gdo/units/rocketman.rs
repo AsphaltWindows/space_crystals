@@ -25,8 +25,8 @@ pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
     destructible: true,
     groupable: true,
     sight_range: 6.0,
-    max_hp: Some(45.0),
-    armor: Armor { point: 1.0, full: 1.0 },
+    max_hp: Some(55.0),
+    armor: Armor { point: 0.0, full: 0.0 },
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::FieldArmor,
         per_level: Armor { point: 1.0, full: 1.0 },
@@ -94,7 +94,7 @@ mod tests {
         assert_eq!(def.silhouette(), Some(Vec2::new(24.0, 24.0)));
         assert_eq!(
             (def.max_hp, def.armor, def.sight_range),
-            (Some(45.0), Armor { point: 1.0, full: 1.0 }, 6.0)
+            (Some(55.0), Armor { point: 0.0, full: 0.0 }, 6.0)
         );
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, true));
         let unit = def.unit.as_ref().unwrap();

@@ -26,7 +26,7 @@ pub(crate) const GUARD: ObjectDef = ObjectDef {
     destructible: true,
     groupable: true,
     sight_range: 5.0,
-    max_hp: Some(80.0),
+    max_hp: Some(120.0),
     armor: Armor { point: 1.0, full: 1.0 },
     // `factions/syndicate/structures/forge.md > Research`.
     armor_upgrade: Some(ArmorUpgrade {
@@ -132,13 +132,13 @@ mod tests {
         }
     }
 
-    /// The M1 unit: a 36×36 HeavyInfantry unit, MaxHP 80, PointArmor 1, FullArmor 1, StrideMovement
+    /// The M1 unit: a 36×36 HeavyInfantry unit, MaxHP 120, PointArmor 1, FullArmor 1, StrideMovement
     /// with a MaxSpeed of 5, TunnelSpaceCost 1.
     #[test]
     fn the_guard_follows_the_design() {
         let guard = ObjectKind::Guard.def();
         assert_eq!(guard.half_extents(), Some(Vec2::new(18.0, 18.0)));
-        assert_eq!(guard.max_hp, Some(80.0));
+        assert_eq!(guard.max_hp, Some(120.0));
         let one = Armor { point: 1.0, full: 1.0 };
         assert_eq!(guard.armor, one, "PointArmor - 1, FullArmor - 1");
         assert_eq!(guard.faction, Some(Faction::Syndicate));
@@ -173,6 +173,6 @@ mod tests {
         assert_eq!((attack.target_type, attack.damage), (TargetType::SingleTarget, 18.0));
         assert_eq!(timings(&attack), ((4, 1, 3, 16), 24), "one shot every 24 frames");
         assert_eq!((attack.range, attack.min_range), (3.0, 0.0));
-        assert_eq!((guard.max_hp, guard.sight_range), (Some(80.0), 5.0));
+        assert_eq!((guard.max_hp, guard.sight_range), (Some(120.0), 5.0));
     }
 }

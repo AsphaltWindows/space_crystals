@@ -54,5 +54,5 @@ fn it_is_refused_for_what_cannot_be_augmented() {
     augment(&mut t, id(3), RecruitKind::Metabolism);
     augment(&mut t, id(3), RecruitKind::Plain);
     assert_eq!(object(&t, id(3)).augmentation, Augmentation::NONE);
-    assert_eq!(hp(&t, id(3)), (50.0, 50.0), "a Peacekeeper's own");
+    assert_eq!(hp(&t, id(3)), (75.0, 75.0), "a Peacekeeper's own");
 }

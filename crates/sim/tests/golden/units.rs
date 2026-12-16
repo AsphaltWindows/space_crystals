@@ -136,7 +136,7 @@ pub(crate) fn fog_chase() -> Game {
         during: |_, _| {},
         expect: |sim| {
             let (chaser, runner) = (sim.object(ObjectId(1)).unwrap(), sim.object(ObjectId(2)).unwrap());
-            assert!(runner.hp < Some(80.0), "the chaser hit it before it got away");
+            assert!(runner.hp < Some(120.0), "the chaser hit it before it got away");
             assert!(!sim.is_visible(P1, runner), "out of the chaser's sight");
             assert!(chaser.orders.as_ref().unwrap().is_idle(), "the chase ended");
             assert!(

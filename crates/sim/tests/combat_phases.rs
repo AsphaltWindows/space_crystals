@@ -109,8 +109,8 @@ fn guard_attacks_every_24_ticks() {
         t.run_until(tick);
         assert_eq!(phase(&t, ATTACKER), (phase_after, elapsed), "after tick {tick}");
     }
-    t.run_until(60);
-    assert_eq!(attack_ticks(&t, ATTACKER), [6, 30, 54]);
+    t.run_until(110);
+    assert_eq!(attack_ticks(&t, ATTACKER), [6, 30, 54, 78, 102]);
     assert!(t.sim().object(TARGET).is_none(), "dead");
 }
 

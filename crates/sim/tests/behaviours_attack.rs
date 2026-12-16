@@ -163,8 +163,8 @@ fn an_attacker_chases_a_moving_target_until_it_is_destroyed() {
         "it followed around the corner: {hunter}"
     );
     assert!(is_idle(&t, 1), "the target is destroyed: the behaviour is complete");
-    // Three hits of 17 take the Peacekeeper's 50 HP.
-    assert_eq!(attack_ticks(&t, 1).len(), 3, "{:?}", attack_ticks(&t, 1));
+    // Five hits of 17 take the Peacekeeper's 75 HP (four leave 7).
+    assert_eq!(attack_ticks(&t, 1).len(), 5, "{:?}", attack_ticks(&t, 1));
 }
 
 /// A Peacekeeper attacking a fleeing enemy that walks out of sight stops right there, with no walk into the fog.

@@ -981,10 +981,11 @@ const WARDEN_END: Tick = 1800;
 
 /// The Warden (`factions/colonists/units/warden.md`): player 1, with a Heavy Portal (1), an Exophysics Engine (2), an
 /// Egress Node (3) and 500 Space Crystals set by a debug command, trains one in tick 3 and, once it is out, sends it in
-/// tick 420 east to within sight of player 2's units, then orders it in tick 600 to attack the Dragonfly (4), in tick
-/// 900 a Peacekeeper (5) and in tick 1200 the Peacekeeper beside it (6): the missiles shoot the aircraft down, and a
-/// torpedo's blast takes the two Peacekeepers together. A Missile Turret (7) far off keeps player 2 in the game. At the
-/// end the Warden (8) stands and the three are destroyed.
+/// tick 420 east to within sight of player 2's units, then orders it in tick 600 to attack the Dragonfly (4) and in
+/// tick 900 the Peacekeeper (5): the missiles shoot the aircraft down, and a torpedo kills the Peacekeeper. A Missile
+/// Turret (6) far off keeps player 2 in the game. At the end the Warden (7) stands and the two are destroyed. There is
+/// one Peacekeeper, not two: at 75 MaxHP (`systems/units.md > Infantry relationships > Toughness`) two of them outlast
+/// the torpedo's blast long enough to shoot the Warden down first, so the one is the least setup that keeps the point.
 pub(crate) fn warden() -> Game {
     use ObjectKind::{Dragonfly, EgressNode, ExophysicsEngine, HeavyPortal, MissileTurret, Peacekeeper, Warden};
     use sc_sim::testing::ScenarioBuilder;
@@ -999,7 +1000,6 @@ pub(crate) fn warden() -> Game {
         .spawn(EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(1, 14)))
         .spawn(Dragonfly, gdo, SpawnAt::Point(TilePos::new(15, 9).center()))
         .spawn(Peacekeeper, gdo, at(15.5 * 64.0, 11.5 * 64.0))
-        .spawn(Peacekeeper, gdo, at(15.5 * 64.0 + 28.0, 11.5 * 64.0))
         .spawn(MissileTurret, gdo, SpawnAt::Tile(TilePos::new(37, 17)));
     let player = |command| PlayerCommand { player: P1, command };
     let commands = vec![
@@ -1023,11 +1023,10 @@ pub(crate) fn warden() -> Game {
         ),
         (
             420,
-            order(P1, 8..=8, OrderKind::Move(Target::Point(TilePos::new(9, 9).center()))),
+            order(P1, 7..=7, OrderKind::Move(Target::Point(TilePos::new(9, 9).center()))),
         ),
-        (600, order(P1, 8..=8, OrderKind::Attack(ObjectId(4)))),
-        (900, order(P1, 8..=8, OrderKind::Attack(ObjectId(5)))),
-        (1200, order(P1, 8..=8, OrderKind::Attack(ObjectId(6)))),
+        (600, order(P1, 7..=7, OrderKind::Attack(ObjectId(4)))),
+        (900, order(P1, 7..=7, OrderKind::Attack(ObjectId(5)))),
     ];
     Game {
         scenario: builder.config(SimConfig::DEBUG).build(),
@@ -1039,11 +1038,11 @@ pub(crate) fn warden() -> Game {
         },
         expect: |sim| {
             assert_eq!(
-                sim.object(ObjectId(8)).map(|o| o.kind),
+                sim.object(ObjectId(7)).map(|o| o.kind),
                 Some(Warden),
                 "the Warden stands"
             );
-            for n in 4..=6 {
+            for n in 4..=5 {
                 assert!(sim.object(ObjectId(n)).is_none(), "object {n} is destroyed");
             }
         },

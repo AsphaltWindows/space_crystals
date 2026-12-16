@@ -55,8 +55,8 @@ const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 const CAPACITY: usize = 4;
 const HALF: Vec2 = Vec2::new(36.0, 24.0);
 const MAX_HP: f32 = 300.0;
-/// A Guard's MaxHP (`factions/syndicate/units/guard.md`: "MaxHP - 80"), and half its 36 × 36 su Silhouette.
-const GUARD_HP: f32 = 80.0;
+/// A Guard's MaxHP (`factions/syndicate/units/guard.md`: "MaxHP - 120"), and half its 36 × 36 su Silhouette.
+const GUARD_HP: f32 = 120.0;
 const GUARD_HALF: f32 = 18.0;
 /// The Tunnel Space each takes (`> Placeholder stats`: "TunnelSpaceCost 3"; `factions/syndicate/units/guard.md`:
 /// "TunnelSpaceCost - 1").

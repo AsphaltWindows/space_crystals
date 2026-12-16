@@ -358,7 +358,7 @@ fn the_hideout_trains_grenadiers_once_a_chemical_plant_stands() {
         (held.place, held.object.kind, held.object.owner),
         (Place::Network, GRENADIER, Some(P1))
     );
-    assert_eq!(held.object.hp, Some(70.0), "MaxHP - 70");
+    assert_eq!(held.object.hp, Some(100.0), "MaxHP - 100");
     t.run_until(first_done + GRENADIER_TICKS);
     let ticks: Vec<Tick> = produced(&t).iter().map(|&(tick, _)| tick).collect();
     assert_eq!(

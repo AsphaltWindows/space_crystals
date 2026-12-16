@@ -55,7 +55,7 @@ fn a_sparrow_out_of_the_airstrip_strafes_a_group_of_agents_which_can_t_hit_it() 
             }
         }
     }
-    assert!(fired >= 3 * 38, "75 HP, PointArmor 1: 2 HP a hit, {fired} hits");
+    assert!(fired >= 3 * 34, "100 HP, no armour: 3 HP a hit (34 hits), {fired} hits");
     assert!(
         strafing * 2 > fired,
         "{strafing} of its {fired} hits on strafing passes"

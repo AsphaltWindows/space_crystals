@@ -46,8 +46,8 @@ const FINISH: Tick = 310;
 const TURN: Tick = 241;
 /// 2's circle vanishes in this tick, its buffer holding fire.
 const DRY_2_GONE: Tick = DRY_2 + LINGER;
-/// The game's last tick: the Grenadier falls at 0:20.1 (tick 322).
-const END: Tick = 336;
+/// The game's last tick: the last Guard, 11, falls in tick 395, after the Grenadier in 342 and Disciple 1 in 393.
+const END: Tick = 396;
 
 thread_local! {
     /// The clouds as the tick before left them: each one's members' ids, and its buffer.
@@ -88,10 +88,12 @@ fn phase(tick: Tick) -> (Vec<Vec<u32>>, Vec<u32>) {
 /// then); at [`REJOIN`] it joins them again. At [`DRY`] 1 and 3 run dry, and their circles vanish at [`DRY_GONE`],
 /// which leaves 2's cloud, over the Militants behind; at [`DRY_2`] 2 runs dry, and its circle vanishes at
 /// [`DRY_2_GONE`]. While a unit is under a cloud, every hit on it is a release; at each of the ticks a cloud changes
-/// every buffer goes at once, over its cloud as it was. Two of the Guards fall while the clouds are up, and no unit of
-/// player 1's; in the open, the third Guard kills one of the three Militants in front, 4, and falls with it: the
-/// Guard, trading fire with 5, walks to 4 at [`TURN`]; the Grenadier, the last, has stood out of the holding
-/// Militants' range, shooting Disciple 2 from [`TURN`], and falls once 6, 7 and 9 AttackMove onto it at [`FINISH`].
+/// every buffer goes at once, over its cloud as it was. Guards 10 and 12 fall in tick 178, as 1 and 3 run dry, and no
+/// unit of player 1's falls while the clouds are up; in the open, the third Guard, 11, and Grenadier 13 hold off the
+/// Militants under 2's cloud: 11, trading fire with 5, walks to 4 at [`TURN`], and 13 shoots Disciple 2 from [`TURN`],
+/// from outside the holding Militants' range. Militant 4 falls in tick 297 and 5 in 321; Militants 6, 7 and 9
+/// AttackMove onto the Grenadier at [`FINISH`], and it falls in tick 342. The Guard, last, kills Disciple 1 in tick 393
+/// and falls in tick 395, which ends the game with Disciples 2 and 3 and Militants 6 to 9 left.
 pub(crate) fn cults_shroud() -> Game {
     let mut builder = (ScenarioBuilder::new(&open(24, 15)))
         .config(SimConfig::DEBUG)
@@ -188,11 +190,11 @@ pub(crate) fn cults_shroud() -> Game {
                     .filter(|&id| sim.object(ObjectId(id)).is_some())
                     .collect()
             };
-            assert_eq!(alive(&DISCIPLES), DISCIPLES, "the Disciples all stand");
+            assert_eq!(alive(&DISCIPLES), [2, 3], "Disciple 1 fell, with its Militants 4 and 5");
             assert_eq!(
                 alive(&MILITANTS),
-                [5, 6, 7, 8, 9],
-                "one of the three Militants in front fell in the open: 4, with the third Guard; 5 stands at about 11 HP"
+                [6, 7, 8, 9],
+                "the two Militants in front fell in the open, 4 and 5, with the Disciple that shrouded them, after the last Guard of the three"
             );
         },
     }

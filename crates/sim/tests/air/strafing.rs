@@ -144,7 +144,7 @@ fn a_lone_sparrow_makes_pass_after_pass_until_its_target_dies() {
         if t.sim().object(ObjectId(2)).is_none() {
             break;
         }
-        assert!(tick < 16 * 60, "the target lives on: {passes:?}");
+        assert!(tick < 24 * 60, "the target lives on: {passes:?}");
         assert_eq!(
             current(&t, 1),
             Some(OrderKind::Attack(ObjectId(2))),

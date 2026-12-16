@@ -110,7 +110,7 @@ fn effects_visible(app: &mut App) -> bool {
 
 /// A Peacekeeper and a Guard, 160 su apart, attack each other: the Peacekeeper's first shot lands 2 ticks after the
 /// orders (Aim 2, Firing 1), the Guard's 4 (Aim 4, its laser rifle), and each leaves a tracer for
-/// `FeedbackTuning::tracer_ticks`; the hits leave HP bars; the Guard's third hit of 17 kills the Peacekeeper, which
+/// `FeedbackTuning::tracer_ticks`; the hits leave HP bars; the Guard's fifth hit of 17 kills the Peacekeeper, which
 /// leaves a marker for `FeedbackTuning::death_marker_ticks`. A selected unit shows its HP bar even at full HP. A second
 /// Peacekeeper of player 1 stands by, so that player 1 still sees the Guard once the first is dead; with auto-targeting
 /// off (a debug command), it only watches.
@@ -146,7 +146,7 @@ fn shots_hits_and_deaths_show_for_their_ticks() {
         (first_shot, Some(P1), Vec2::new(300.0, 300.0), Vec2::new(460.0, 300.0))
     );
     let fractions: Vec<f32> = bars(&app).iter().map(|bar| bar.fraction).collect();
-    assert_eq!(fractions, [71.0 / 80.0], "the Guard's");
+    assert_eq!(fractions, [111.0 / 120.0], "the Guard's");
     assert!(effects_visible(&mut app));
 
     let guard_shot = spawned + 5;
@@ -160,7 +160,7 @@ fn shots_hits_and_deaths_show_for_their_ticks() {
     );
     let mut fractions: Vec<f32> = bars(&app).iter().map(|bar| bar.fraction).collect();
     fractions.sort_by(f32::total_cmp);
-    assert_eq!(fractions, [33.0 / 50.0, 71.0 / 80.0]);
+    assert_eq!(fractions, [58.0 / 75.0, 111.0 / 120.0]);
 
     run_until(
         &mut app,
@@ -168,8 +168,8 @@ fn shots_hits_and_deaths_show_for_their_ticks() {
     );
     assert!(effects(&app).tracers.is_empty(), "faded");
 
-    // Three hits of 17, one every 24 ticks; meanwhile the Peacekeeper lands three of 9.
-    let death = guard_shot + 2 * 24;
+    // Five hits of 17, one every 24 ticks; meanwhile the Peacekeeper lands six of 9.
+    let death = guard_shot + 4 * 24;
     run_until(&mut app, death);
     assert_eq!(
         effects(&app).deaths,
@@ -183,7 +183,7 @@ fn shots_hits_and_deaths_show_for_their_ticks() {
     );
     let guard_bars = bars(&app);
     assert_eq!(guard_bars.len(), 1, "the Guard's");
-    assert_eq!(guard_bars[0].fraction, 53.0 / 80.0);
+    assert_eq!(guard_bars[0].fraction, 66.0 / 120.0);
 
     run_until(
         &mut app,
@@ -196,10 +196,10 @@ fn shots_hits_and_deaths_show_for_their_ticks() {
 /// The shield bar (`systems/combat.md > Shields > Display`): an object that has Shields gets a shield bar with its HP
 /// bar, filled with the share of its MaxShields it has left, and shows them while its Shields alone are short; one
 /// without Shields has no shield bar. Player 2's Peacekeeper shoots player 1's Sabre Legionnaire, 160 su off: its 10
-/// take the Sabre's 10 Shields and no HP, so the Sabre's bars show with its HP full, and 0.25 of the Shields back by
-/// the end of the tick (`systems/combat.md > ShieldRegenRate`). Once the Peacekeeper stops, the Shields regenerate to
-/// full and the bars go; player 2's Guard, which stands by, selected, shows its HP bar alone. (A Guard's 18, would take
-/// HP too.)
+/// leave 5 of the Sabre's 15 Shields and no HP, so the Sabre's bars show with its HP full, and 0.25 of the Shields back
+/// by the end of the tick (`systems/combat.md > ShieldRegenRate`). Once the Peacekeeper stops, the Shields regenerate
+/// to full and the bars go; player 2's Guard, which stands by, selected, shows its HP bar alone. (A Guard's 18, would
+/// take HP too.)
 #[test]
 fn an_object_with_shields_shows_a_shield_bar_above_its_hp_bar() {
     const SABRE: ObjectId = ObjectId(1);
@@ -220,7 +220,7 @@ fn an_object_with_shields_shows_a_shield_bar_above_its_hp_bar() {
     attack(&mut app, P2, SHOOTER, SABRE);
     run_until(&mut app, spawned + 3);
     let shown: Vec<(f32, Option<f32>)> = bars(&app).iter().map(|bar| (bar.fraction, bar.shields)).collect();
-    assert_eq!(shown, [(1.0, Some(0.25 / 10.0))], "the Sabre's, its HP full");
+    assert_eq!(shown, [(1.0, Some(5.25 / 15.0))], "the Sabre's, its HP full");
 
     let stop = Command::Order {
         units: vec![SHOOTER],

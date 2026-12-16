@@ -40,9 +40,9 @@ const ATTACK: Tick = DONE[2] + 60;
 /// The first round lands in this tick, the Bikes closing in until the Guards are in their Range from their centres, and
 /// hits all four Guards.
 const FIRST_BLAST: Tick = 1374;
-/// The game's last tick: the last two Guards fall at 1:35.19 (tick 1523), the blasts landing from the Bikes' Range
+/// The game's last tick: the last Guard falls in tick 1571, the blasts landing from the Bikes' Range
 /// measured from their centres.
-const END: Tick = 1530;
+const END: Tick = 1572;
 
 /// The game's events of interest so far: the Bikes' exits, and the ticks with blasts, with how many landed and how
 /// many hits on Guards they made.

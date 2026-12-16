@@ -113,19 +113,19 @@ fn died(t: &TestSim, id: ObjectId) -> Option<Tick> {
         .find_map(|(tick, e)| matches!(e, SimEvent::Died { id: dead, .. } if *dead == id).then_some(*tick))
 }
 
-/// 24 − 1 = 23 a shot against its 80 HP and PointArmor 1, one shot every 24 ticks : each a red laser from the turret's
-/// centre to the Guard's.
+/// 24 − 1 = 23 a shot against its 120 HP and PointArmor 1 (six shots: 120 over 23 is 5.2), one shot every 24 ticks :
+/// each a red laser from the turret's centre to the Guard's.
 #[test]
-fn a_turret_kills_a_guard_in_four_shots() {
+fn a_turret_kills_a_guard_in_six_shots() {
     let guard = ObjectId(2);
     let at = east(ObjectKind::Guard, 4.0);
     let mut t = field(&[(ObjectKind::Guard, Some(P2), at)]);
     t.run(150);
     let hits = hits_on(&t, guard);
     let first = hits.first().expect("hit").0;
-    let expected: Vec<(Tick, f32)> = (0..4).map(|i| (first + 24 * i, 23.0)).collect();
+    let expected: Vec<(Tick, f32)> = (0..6).map(|i| (first + 24 * i, 23.0)).collect();
     assert_eq!(hits, expected);
-    assert_eq!(died(&t, guard), Some(first + 72), "the fourth shot kills");
+    assert_eq!(died(&t, guard), Some(first + 120), "the sixth shot kills");
     let lasers = (t.events().iter()).filter(|(_, e)| {
         *e == SimEvent::Attacked {
             attacker: TURRET,
@@ -134,7 +134,7 @@ fn a_turret_kills_a_guard_in_four_shots() {
             to: at,
         }
     });
-    assert_eq!(lasers.count(), 4);
+    assert_eq!(lasers.count(), 6);
     assert!(t.sim().object(TURRET).is_some_and(|o| o.hp == o.max_hp()), "untouched");
 }
 
@@ -181,9 +181,13 @@ fn it_shoots_what_threatens_it_first() {
         (ObjectKind::Drone, Some(P2), east(ObjectKind::Drone, 1.0)),
         (ObjectKind::Guard, Some(P2), south(ObjectKind::Guard, 4.0)),
     ]);
-    t.run(150);
+    t.run(200);
     let targets: Vec<ObjectId> = shots(&t).into_iter().map(|(_, target)| target).collect();
-    assert_eq!(targets[..5], [guard, guard, guard, guard, drone]);
+    assert_eq!(
+        targets[..7],
+        [guard, guard, guard, guard, guard, guard, drone],
+        "the Guard's 120 HP take six shots"
+    );
 }
 
 /// (`factions/cults/structures/garrison.md > Garrisoning`), the turret's own pick among them. Player 2's Garrison
@@ -237,11 +241,15 @@ fn it_keeps_its_target_and_breaks_ties_by_id() {
     let near = Vec2::new(CENTRE.x, NEAR_EDGE - gu(0.5) - 18.0);
     t.spawn_unit_at(21, ObjectKind::Guard, P2, near)
         .order_at(22, P2, &[late], OrderKind::Hold, false);
-    t.run(300);
+    t.run(330);
     let targets: Vec<ObjectId> = shots(&t).into_iter().map(|(_, target)| target).collect();
-    assert_eq!(targets[..4], [east_guard; 4], "kept until it died");
-    assert_eq!(targets[4..8], [late; 4], "then the closest");
-    assert_eq!(targets[8], south_guard);
+    assert_eq!(
+        targets[..6],
+        [east_guard; 6],
+        "kept until it died (six shots on 120 HP)"
+    );
+    assert_eq!(targets[6..12], [late; 6], "then the closest");
+    assert_eq!(targets[12], south_guard);
 }
 
 /// A structure picks only enemies (`systems/combat.md > ValidTarget` 1): neither its own side's units nor a neutral

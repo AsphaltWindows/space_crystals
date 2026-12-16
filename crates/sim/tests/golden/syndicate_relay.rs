@@ -86,7 +86,7 @@ pub(crate) fn syndicate_relay() -> Game {
                 let relaying = (seen.relaying.first(), seen.relaying.last());
                 assert_eq!(relaying, (Some(&RELAY), Some(&(BREAK - 1))), "relaying until the break");
                 let hits = &seen.hits;
-                assert_eq!(hits.len(), 2, "two surges fell the Peacekeeper: {hits:?}");
+                assert_eq!(hits.len(), 3, "three surges fell the Peacekeeper: {hits:?}");
                 assert_eq!(hits[0].0, FIRST_SURGE, "{hits:?}");
                 assert_eq!(hits[1].0 - hits[0].0, 16, "a surge every 16 frames: {hits:?}");
                 for hit in hits {

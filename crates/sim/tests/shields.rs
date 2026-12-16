@@ -66,12 +66,12 @@ fn hits_on(t: &TestSim, n: u32) -> Vec<(Tick, ObjectId, f32, f32)> {
         .collect()
 }
 
-/// The design's first case in a game (`> Shield Damage Resolution`): a Sabre Legionnaire's
-/// strike of 15 on a Legionnaire's 10 Shields (armour 0) takes them all and 5 HP. Regeneration isn't gated by damage
+/// The design's first case in a game (`> Shield Damage Resolution`), with the Legionnaire's settled 15 Shields: a Sabre
+/// Legionnaire's strike of 15 on 15 Shields (armour 0) takes them all and no HP. Regeneration isn't gated by damage
 /// (`> ShieldRegenRate`): the tick of the strike ends with 0.25 of them back. Every later strike takes what Shields
 /// have come back, and its overflow from the HP.
 #[test]
-fn a_sabre_strike_takes_a_legionnaires_shields_and_five_hp() {
+fn a_sabre_strike_takes_a_legionnaires_shields_and_no_hp() {
     let mut t = colonists(ScenarioBuilder::new(&flat(16, 6)))
         .spawn(SABRE, Some(P1), SpawnAt::Point(Vec2::new(200.0, 192.0))) // 1
         .spawn(RIFLE, Some(P2), SpawnAt::Point(Vec2::new(300.0, 192.0))) // 2
@@ -85,14 +85,14 @@ fn a_sabre_strike_takes_a_legionnaires_shields_and_five_hp() {
     let (_, attacker, shields, hp) = hits_on(&t, 2)[0];
     assert_eq!(
         (attacker, shields, hp),
-        (id(1), 10.0, 5.0),
-        "the design's 15 on 10 Shields"
+        (id(1), 15.0, 0.0),
+        "the strike of 15 on 15 Shields"
     );
     let rifle = object(t.sim(), 2);
-    assert_eq!((rifle.shields, rifle.hp), (Some(SHIELD_REGEN_PER_TICK), Some(65.0)));
+    assert_eq!((rifle.shields, rifle.hp), (Some(SHIELD_REGEN_PER_TICK), Some(80.0)));
     t.run(40);
     for &(tick, _, shields, hp) in &hits_on(&t, 2)[1..] {
-        assert!(shields > 0.0 && shields < 10.0, "tick {tick}: what came back");
+        assert!(shields > 0.0 && shields < 15.0, "tick {tick}: what came back");
         assert_eq!(shields + hp, 15.0, "tick {tick}: the overflow on armour 0");
     }
 }
@@ -121,10 +121,34 @@ fn shields_that_take_a_whole_hit_leave_the_hp_alone() {
     );
 }
 
-/// In a game, the hits of a tick are resolved as the list is applied, so the second meets the
-/// Shields the first left. Player 2's Peacekeepers 2 and 3, placed alike on either side of player 1's Rifle
-/// Legionnaire 1, shoot it in the same tick: Peacekeeper 2's 10 takes its 10 Shields, Peacekeeper 3's 10 then takes
-/// 10 of its 70 HP.
+/// The design's overflow case in a game (`systems/combat.md > Shields`): a hit above the Shields takes them whole and
+/// the rest goes to the HP through armour. A Guard's 18 on a fresh Rifle Legionnaire (15 Shields over 80 HP, armour 0)
+/// takes 15 Shields and 3 HP.
+#[test]
+fn a_hit_above_the_shields_overflows_to_the_hp() {
+    let mut t = colonists(ScenarioBuilder::new(&flat(16, 10)))
+        .spawn(
+            ObjectKind::RifleLegionnaire,
+            Some(P1),
+            SpawnAt::Point(Vec2::new(200.0, 320.0)),
+        ) // 1
+        .spawn(ObjectKind::Guard, Some(P2), SpawnAt::Point(Vec2::new(360.0, 320.0))) // 2
+        .start();
+    t.without_auto_targeting()
+        .order_at(2, P2, &[id(2)], OrderKind::Attack(id(1)), false);
+    while hits_on(&t, 1).is_empty() {
+        assert!(t.sim().tick() < 60, "the Guard shoots");
+        t.step();
+    }
+    let (_, _, shields, hp) = hits_on(&t, 1)[0];
+    assert_eq!((shields, hp), (15.0, 3.0));
+    let rifle = object(t.sim(), 1);
+    assert_eq!((rifle.shields, rifle.hp), (Some(SHIELD_REGEN_PER_TICK), Some(77.0)));
+}
+
+/// In a game, the hits of a tick are resolved as the list is applied, so the second meets the Shields the first left.
+/// Player 2's Peacekeepers 2 and 3, placed alike on either side of player 1's Rifle Legionnaire 1, shoot it in the same
+/// tick: Peacekeeper 2's 10 takes 10 of its 15 Shields, Peacekeeper 3's 10 then takes the last 5 and 5 of its 80 HP.
 #[test]
 fn the_second_hit_of_a_tick_meets_the_shields_the_first_left() {
     let mut t = colonists(ScenarioBuilder::new(&flat(16, 10)))
@@ -149,11 +173,11 @@ fn the_second_hit_of_a_tick_meets_the_shields_the_first_left() {
     let tick = t.sim().tick();
     assert_eq!(
         hits_on(&t, 1),
-        [(tick, id(2), 10.0, 0.0), (tick, id(3), 0.0, 10.0)],
+        [(tick, id(2), 10.0, 0.0), (tick, id(3), 5.0, 5.0)],
         "both in one tick, in attacker id order"
     );
     let rifle = object(t.sim(), 1);
-    assert_eq!((rifle.shields, rifle.hp), (Some(SHIELD_REGEN_PER_TICK), Some(60.0)));
+    assert_eq!((rifle.shields, rifle.hp), (Some(SHIELD_REGEN_PER_TICK), Some(75.0)));
 }
 
 /// Hit a shielded Drone from behind for less than its Shields: Shields lose exactly the damage. Hit it for more: only
@@ -184,24 +208,24 @@ fn directional_armour_touches_the_overflow_only() {
     assert_eq!(object(t.sim(), 1).hp, Some(20.0 - 7.1875));
 }
 
-/// `> ShieldRegenRate`: 0.25 a tick, so 0 to 10 in 40 ticks, and never above the maximum. A neutral object's Shields
+/// `> ShieldRegenRate`: 0.25 a tick, so 0 to 15 in 60 ticks, and never above the maximum. A neutral object's Shields
 /// regenerate too (a defeated player's objects become no one's, `core/game_rules.md > On Defeat`).
 #[test]
-fn shields_regenerate_from_nothing_to_full_in_40_ticks() {
+fn shields_regenerate_from_nothing_to_full_in_60_ticks() {
     let t = colonists(ScenarioBuilder::new(&flat(12, 6)))
         .spawn(SABRE, Some(P1), SpawnAt::Point(Vec2::new(200.0, 192.0))) // 1
         .spawn(RIFLE, None, SpawnAt::Point(Vec2::new(500.0, 192.0))) // 2, no one's
         .start();
     let mut sim = edited(t.sim(), 1, "shields", serde_json::json!(0.0));
     sim = edited(&sim, 2, "shields", serde_json::json!(0.0));
-    for tick in 1..=40 {
+    for tick in 1..=60 {
         step(&mut sim, P1, Vec::new());
         let expected = Some(tick as f32 * SHIELD_REGEN_PER_TICK);
         assert_eq!((object(&sim, 1).shields, object(&sim, 2).shields), (expected, expected));
     }
-    assert_eq!(object(&sim, 1).shields, Some(10.0), "full after 40 ticks");
+    assert_eq!(object(&sim, 1).shields, Some(15.0), "full after 60 ticks");
     step(&mut sim, P1, Vec::new());
-    assert_eq!(object(&sim, 1).shields, Some(10.0), "and no more");
+    assert_eq!(object(&sim, 1).shields, Some(15.0), "and no more");
 }
 
 /// A dead object does not regenerate: the regeneration runs after phase 5e's dead have left the game, so a unit killed
@@ -250,7 +274,7 @@ fn shields_are_hashed_saved_and_full_in_an_older_save() {
         .start();
     t.run(3);
     let sim = t.sim();
-    assert_eq!((object(sim, 1).shields, object(sim, 2).shields), (Some(10.0), None));
+    assert_eq!((object(sim, 1).shields, object(sim, 2).shields), (Some(15.0), None));
     let damaged = edited(sim, 1, "shields", serde_json::json!(9.75));
     assert_eq!(object(&damaged, 1).shields, Some(9.75));
     assert_ne!(damaged.state_hash(), sim.state_hash(), "the hash covers the Shields");
@@ -263,7 +287,7 @@ fn shields_are_hashed_saved_and_full_in_an_older_save() {
     let older: Sim = serde_json::from_value(state).unwrap();
     assert_eq!(
         (object(&older, 1).shields, object(&older, 2).shields),
-        (Some(10.0), None)
+        (Some(15.0), None)
     );
 }
 

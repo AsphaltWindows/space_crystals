@@ -85,7 +85,7 @@ fn every_missile_hits_a_circling_sparrow() {
 /// The turret hits a running Peacekeeper and never misses: player 2's Peacekeeper 3 runs east, 200 su south of the
 /// turret's centre, across its Range in its full strides (`systems/units.md > StrideMovement`), on a Move, which no
 /// attack stops. The turret fires at it once it sees it in Range, every 24 ticks, and each missile hits it, running,
-/// for 17 (its PointArmor 1): the third brings it down (MaxHP 50).
+/// for 17 (its PointArmor 1): the fifth brings it down (MaxHP 75).
 #[test]
 fn every_missile_hits_a_running_peacekeeper() {
     let mut t = field()
@@ -114,9 +114,9 @@ fn every_missile_hits_a_running_peacekeeper() {
         }
     }
     let hits = never_missed(&t, 1, 3, flying);
-    assert_eq!(hits.len(), 3, "{hits:?}");
+    assert_eq!(hits.len(), 5, "{hits:?}");
     assert!(hits.iter().all(|&(.., damage)| damage == 17.0), "{hits:?}");
-    assert_eq!(running_at_hits.len(), 2, "the third brought it down");
+    assert_eq!(running_at_hits.len(), 4, "the fifth brought it down");
     assert!(
         running_at_hits
             .iter()

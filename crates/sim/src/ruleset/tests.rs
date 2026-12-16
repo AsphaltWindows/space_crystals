@@ -39,7 +39,7 @@ fn the_builtin_rules_are_the_statics() {
 fn a_ruleset_reads_back_as_it_was_written() {
     let builtin = Ruleset::builtin();
     let json = serde_json::to_value(&builtin).unwrap();
-    assert_eq!(json["defs"]["Peacekeeper"]["max_hp"], 50.0);
+    assert_eq!(json["defs"]["Peacekeeper"]["max_hp"], 75.0);
     assert_eq!(json["bases"]["Glider"]["base"], "Glider");
     assert_eq!(json["factions"]["gdo"]["unit_control_cap"], 200);
     assert_eq!(json["techs"]["EnhancedConstitutionL1"]["cost"], 100);

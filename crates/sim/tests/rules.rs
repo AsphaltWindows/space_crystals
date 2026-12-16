@@ -4,8 +4,8 @@
 //! [`one_at_a_time`] for all of its games, so that no two games on different rules step at once.
 //!
 //! One duel throughout, `combat_duel.rs`'s: a Peacekeeper (id 1, player 1) and a Guard (id 2, player 2), 160 su apart,
-//! ordered to attack each other in tick 2. On the built-in rules the Guard wins, taking the Peacekeeper's 50 HP in
-//! three hits of 17, the last in tick 54, while the Peacekeeper lands three hits of 9 (its Damage 10, the Guard's
+//! ordered to attack each other in tick 2. On the built-in rules the Guard wins, taking the Peacekeeper's 75 HP in
+//! five hits of 17, the last in tick 102, while the Peacekeeper lands six hits of 9 (its Damage 10, the Guard's
 //! Armor 1). And a Tunnel's air doors tuned past the map's edge, which the built-in numbers never put there, and a
 //! technology priced in Supplies, which the built-in numbers price in Space Crystals alone. And a mode toggle gated
 //! by a technology (`rules/tech_gate.rs`), which no built-in toggle is; and the Sonic Grenade's gate
@@ -33,7 +33,7 @@ const PEACEKEEPER: ObjectId = ObjectId(1);
 const GUARD: ObjectId = ObjectId(2);
 
 /// The ticks a game here runs: past the end of the duel on the built-in rules.
-const TICKS: Tick = 80;
+const TICKS: Tick = 120;
 
 /// 12 × 8 tiles of open ground.
 const MAP: &str = "
@@ -76,10 +76,10 @@ fn run(mut t: TestSim) -> (TestSim, Vec<u64>) {
     (t, hashes)
 }
 
-/// The built-in rules with the Peacekeeper's Damage 100: hits of 99 against the Guard, more than its 80 HP.
+/// The built-in rules with the Peacekeeper's Damage 130: hits of 129 against the Guard, more than its 120 HP.
 fn deadly_peacekeeper() -> Ruleset {
     let mut rules = Ruleset::builtin();
-    attack(&mut rules, ObjectKind::Peacekeeper).damage = 100.0;
+    attack(&mut rules, ObjectKind::Peacekeeper).damage = 130.0;
     rules
 }
 
@@ -131,7 +131,7 @@ fn check(sim: &Sim, rules: &Ruleset) -> Result<(), Reject> {
     })
 }
 
-/// A Peacekeeper's Damage of 100 counts from the tick after its SetRules: given in the tick before the Peacekeeper's
+/// A Peacekeeper's Damage of 130 counts from the tick after its SetRules: given in the tick before the Peacekeeper's
 /// second hit, it makes that hit kill the Guard; given in the tick of the second hit, it leaves that hit at 9, the tick
 /// playing out on the rules it started on, and the third kills. Up to the first hit by the new rules, the game is the
 /// built-in one's, tick by tick: the state hash leaves the rules out, and the change touches nothing else. The rules
@@ -141,9 +141,9 @@ fn a_new_damage_counts_from_the_tick_after_the_command() {
     let _one = one_at_a_time();
     let (builtin, builtin_hashes) = run(duel(None));
     let landed = hits(&builtin, PEACEKEEPER);
-    assert_eq!(landed.iter().map(|&(_, hp)| hp).collect::<Vec<f32>>(), [9.0; 3]);
-    assert_eq!(died(&builtin), [(54, PEACEKEEPER)]);
-    assert!(landed[2].0 < 54, "{landed:?}");
+    assert_eq!(landed.iter().map(|&(_, hp)| hp).collect::<Vec<f32>>(), [9.0; 6]);
+    assert_eq!(died(&builtin), [(102, PEACEKEEPER)]);
+    assert!(landed[2].0 < 102, "{landed:?}");
     assert!(changed(&builtin).is_empty());
 
     let rules = deadly_peacekeeper();
@@ -166,11 +166,11 @@ fn a_new_damage_counts_from_the_tick_after_the_command() {
 }
 
 /// HP follows a MaxHP the rules change, the damage taken staying (`transform::follow_max`). Given in the tick after
-/// the duel's first hits, the Peacekeeper's MaxHP of 40 (from 50) takes its 33 HP, 17 taken, to 23, and the Guard's
-/// of 100 (from 80) its 71, 9 taken, to 91; a Peacekeeper out of the fight, unhurt, stays full at 40. Shields follow
+/// the duel's first hits, the Peacekeeper's MaxHP of 60 (from 75) takes its 58 HP, 17 taken, to 43, and the Guard's
+/// of 150 (from 120) its 111, 9 taken, to 141; a Peacekeeper out of the fight, unhurt, stays full at 60. Shields follow
 /// theirs the same way: a Sabre Legionnaire's MaxShields of 5, from 10, leaves it full at 5. Energy stays within its
 /// MaxEnergy: a Disciple's 50 and a little, of 200, comes down to a MaxEnergy of 30. The tick of the command plays out
-/// as it started; the next hits take from what the change left: the Guard's second leaves the Peacekeeper at 6.
+/// as it started; the next hits take from what the change left: the Guard's second leaves the Peacekeeper at 26.
 #[test]
 fn hp_follows_a_new_max_hp_with_the_damage_kept() {
     let _one = one_at_a_time();
@@ -181,36 +181,36 @@ fn hp_follows_a_new_max_hp_with_the_damage_kept() {
         .spawn_unit_at(1, ObjectKind::Disciple, P2, Vec2::new(704.0, 448.0));
     let hp = |t: &TestSim, id: u32| t.sim().object(ObjectId(id)).and_then(|o| o.hp);
     t.run_until(1);
-    while hp(&t, 1) == Some(50.0) || hp(&t, 2) == Some(80.0) {
+    while hp(&t, 1) == Some(75.0) || hp(&t, 2) == Some(120.0) {
         t.step();
     }
-    assert_eq!((hp(&t, 1), hp(&t, 2), hp(&t, 3)), (Some(33.0), Some(71.0), Some(50.0)));
+    assert_eq!((hp(&t, 1), hp(&t, 2), hp(&t, 3)), (Some(58.0), Some(111.0), Some(75.0)));
 
     let mut rules = Ruleset::builtin();
-    rules.defs.get_mut(ObjectKind::Peacekeeper).max_hp = Some(40.0);
-    rules.defs.get_mut(ObjectKind::Guard).max_hp = Some(100.0);
+    rules.defs.get_mut(ObjectKind::Peacekeeper).max_hp = Some(60.0);
+    rules.defs.get_mut(ObjectKind::Guard).max_hp = Some(150.0);
     rules.defs.get_mut(ObjectKind::SabreLegionnaire).max_shields = Some(5.0);
     (rules.defs.get_mut(ObjectKind::Disciple).energy.as_mut())
         .expect("a pool")
         .max = 30.0;
     let at = t.sim().tick() + 1;
     t.debug_at(at, set_rules(&rules)).step();
-    assert_eq!((hp(&t, 1), hp(&t, 2), hp(&t, 3)), (Some(33.0), Some(71.0), Some(50.0)));
+    assert_eq!((hp(&t, 1), hp(&t, 2), hp(&t, 3)), (Some(58.0), Some(111.0), Some(75.0)));
     let disciple = |t: &TestSim| energy::of(t.sim().object(ObjectId(5)).expect("the Disciple")).expect("a pool");
     assert!(disciple(&t).0 > 50.0 && disciple(&t).1 == 200.0, "{:?}", disciple(&t));
 
     t.step();
-    assert_eq!((hp(&t, 1), hp(&t, 2), hp(&t, 3)), (Some(23.0), Some(91.0), Some(40.0)));
+    assert_eq!((hp(&t, 1), hp(&t, 2), hp(&t, 3)), (Some(43.0), Some(141.0), Some(60.0)));
     let shields = t.sim().object(ObjectId(4)).and_then(|o| o.shields);
     assert_eq!(shields, Some(5.0));
     assert_eq!(disciple(&t), (30.0, 30.0));
     let max_hp = |t: &TestSim, id: u32| (t.sim().object(ObjectId(id))).and_then(|o| o.max_hp_with(t.sim().research()));
-    assert_eq!((max_hp(&t, 1), max_hp(&t, 2)), (Some(40.0), Some(100.0)));
+    assert_eq!((max_hp(&t, 1), max_hp(&t, 2)), (Some(60.0), Some(150.0)));
 
-    while hp(&t, 1) == Some(23.0) {
+    while hp(&t, 1) == Some(43.0) {
         t.step();
     }
-    assert_eq!(hp(&t, 1), Some(6.0));
+    assert_eq!(hp(&t, 1), Some(26.0));
 }
 
 /// A tuned game plays back from its replay file, the SetRules in it with its rules: the same state tick by tick, on

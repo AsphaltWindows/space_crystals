@@ -270,8 +270,8 @@ fn an_object_with_shields_shows_them_under_its_hp() {
     let sabre = objects.iter_mut().find(|o| o["id"] == 1).unwrap();
     sabre["shields"] = serde_json::json!(2.25);
     let sim: Sim = serde_json::from_value(state).unwrap();
-    assert_eq!(panel(&sim, P1, 1).body, ["Player 1", "HP 70 / 70", "Shields 3 / 10"]);
-    assert_eq!(panel(&sim, P1, 2).body, ["Player 2", "HP 50 / 50"]);
+    assert_eq!(panel(&sim, P1, 1).body, ["Player 1", "HP 80 / 80", "Shields 3 / 15"]);
+    assert_eq!(panel(&sim, P1, 2).body, ["Player 2", "HP 75 / 75"]);
 }
 
 /// `factions/cults/units/disciple.md > Placeholder stats`. A unit with an energy pool shows it on the

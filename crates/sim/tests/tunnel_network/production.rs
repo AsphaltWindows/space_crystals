@@ -73,7 +73,7 @@ fn a_trained_agent_appears_in_the_network_and_can_exit_at_once() {
     assert_eq!((held.place, held.since, held.entered), (Place::Network, DONE, false));
     assert_eq!(
         (held.object.kind, held.object.owner, held.object.hp),
-        (AGENT, Some(P1), Some(75.0))
+        (AGENT, Some(P1), Some(100.0))
     );
     assert!(!t.events().iter().any(|(_, e)| *e == SimEvent::Spawned(agent)));
     assert!(t.sim().object(T1).unwrap().tunnel.as_ref().unwrap().eject.is_empty());

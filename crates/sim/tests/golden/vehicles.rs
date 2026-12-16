@@ -1,6 +1,6 @@
 //! The Seekers' golden game (`factions/cults/structures/junkyard.md`, `factions/cults/units/seeker.md`): a Junkyard
 //! trains two Seekers of four Recruits, which drive out of its doorway on side C to their rally point and then fight
-//! two Militants and two Guards, their turrets firing on the move.
+//! two Militants and a Guard, their turrets firing on the move.
 
 use std::cell::RefCell;
 
@@ -13,9 +13,11 @@ use super::*;
 const JUNKYARD: ObjectId = ObjectId(1);
 /// Player 1's four Recruits, east of the Junkyard, which go into it in tick 1 and come out as the two Seekers.
 const RECRUITS: [u32; 4] = [2, 3, 4, 5];
-/// Player 2's two Militants, in the west, and its two Guards, behind them.
+/// Player 2's two Militants, in the west, and its Guard, behind them. There is one Guard, not two: at 120 MaxHP
+/// (`systems/units.md > Infantry relationships > Toughness`) two of them kill both Seekers, so one is the least setup
+/// that keeps the point, the Seekers' win.
 const MILITANTS: [ObjectId; 2] = [ObjectId(6), ObjectId(7)];
-const GUARDS: [ObjectId; 2] = [ObjectId(8), ObjectId(9)];
+const GUARDS: [ObjectId; 1] = [ObjectId(8)];
 /// The middle of side C, where a Seeker appears, half inside, facing west.
 const EXIT: Vec2 = Vec2::new(1920.0, 608.0);
 /// The two Seekers are queued in this tick, with the four Recruits inside, and the rally point set.
@@ -27,13 +29,13 @@ const OUT: [Tick; 2] = [TRAIN + 319, TRAIN + 639];
 const RALLY: (i32, i32) = (24, 9);
 /// The two Seekers AttackMove onto player 2's infantry from this tick on.
 const ATTACK: Tick = 760;
-/// Player 2's Guards both attack Seeker 5 in this tick, in their sight by then: each Guard's acquisition reach
+/// Player 2's Guard attacks Seeker 5 in this tick, in their sight by then: the Guard's acquisition reach
 /// (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`) takes the Seeker ahead of it.
 const FOCUS: Tick = 924;
-/// The game's last tick: the last Guard falls at 1:15 (tick 1204), the first at tick 1128, and Seeker 4 at tick 1051.
-const END: Tick = 1210;
+/// The game's last tick: the Guard falls in tick 1279.
+const END: Tick = 1280;
 
-/// The hits of the game so far: by the Seekers on the Militants and on the Guards, those of them a Seeker fired while
+/// The hits of the game so far: by the Seekers on the Militants and on the Guard, those of them a Seeker fired while
 /// it drove, and on the Seekers by each.
 #[derive(Default)]
 struct Hits {
@@ -52,7 +54,7 @@ thread_local! {
 
 /// Player 1 plays the Cults, player 2 the Syndicate, with debug commands on: a debug command gives player 1 the two
 /// Seekers' 150 Space Crystals, so that the game is about the Seekers, not about gathering. Player 2's Militants, the
-/// Cults' infantry, stand with its Guards, spawned for the game.
+/// Cults' infantry, stand with its Guard, spawned for the game.
 fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
     let mut scenario = builder.config(SimConfig::DEBUG).build();
     scenario.setup.players[0].faction = Faction::Cults;
@@ -65,8 +67,8 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 /// Crystals, 320 frames each), all its 150 Space Crystals, each of the two Recruits inside the longest of those left.
 /// Each comes out at its tick of [`OUT`], the first of its two Recruits, half inside the middle of side C and facing
 /// out of it, and drives to the rally point. At [`ATTACK`] the two AttackMove onto player 2's Militants (ids 6, 7) and
-/// the Guards (ids 8, 9) behind them: they kill the two Militants, a Guard kills one of them, and the other kills both
-/// Guards. Until [`TRAIN`] the Junkyard has the rally point it starts with, 3 grid units out of side C, which the
+/// the Guard (id 8) behind them: they kill the two Militants and the Guard.
+/// Until [`TRAIN`] the Junkyard has the rally point it starts with, 3 grid units out of side C, which the
 /// game's own replaces. The second Seeker, the rally point taken by the first, parks at the free spot nearest it rather
 /// than stopping behind it (`sim/producers/park.rs`); the game is the same with the parking switched off
 /// (`Production::parking_radius_gu` 0).
@@ -79,8 +81,7 @@ pub(crate) fn cults_vehicles() -> Game {
     builder = builder
         .spawn(ObjectKind::Militant, Some(P2), at(11, 8))
         .spawn(ObjectKind::Militant, Some(P2), at(11, 10))
-        .spawn(GUARD, Some(P2), at(6, 8))
-        .spawn(GUARD, Some(P2), at(6, 10));
+        .spawn(GUARD, Some(P2), at(6, 8));
     let production = |command| PlayerCommand {
         player: P1,
         command: Command::Production {
@@ -174,26 +175,26 @@ pub(crate) fn cults_vehicles() -> Game {
                 }
             });
             if tick < ATTACK {
-                assert_eq!(units_of(sim, P2).len(), 4, "tick {tick}: no fight before the attack");
+                assert_eq!(units_of(sim, P2).len(), 3, "tick {tick}: no fight before the attack");
             }
         },
         expect: |sim| {
             assert_eq!(
                 units_of(sim, P2).len(),
                 0,
-                "the Seekers killed the Militants and the Guards"
+                "the Seekers killed the Militants and the Guard"
             );
             let p1: Vec<ObjectKind> = units_of(sim, P1).iter().map(|o| o.kind).collect();
             assert_eq!(
                 p1,
-                [ObjectKind::Junkyard, ObjectKind::Seeker],
-                "Seeker 4 fell to a Guard; the other outlived both"
+                [ObjectKind::Junkyard, ObjectKind::Seeker, ObjectKind::Seeker],
+                "both Seekers outlived the Guard"
             );
             HITS.with_borrow(|hits| {
                 assert!(hits.on_militants >= 28, "40 HP each, 3 a hit: {}", hits.on_militants);
                 assert!(
-                    hits.on_guards >= 80,
-                    "80 HP each behind PointArmor 1, 2 a hit: {}",
+                    hits.on_guards >= 60,
+                    "120 HP behind PointArmor 1, 2 a hit: {}",
                     hits.on_guards
                 );
                 assert!(hits.on_the_move > 0, "the turrets fire on the move");

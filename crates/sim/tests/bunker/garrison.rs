@@ -308,7 +308,7 @@ fn occupants_cant_be_targeted_count_toward_unit_control_and_come_out_alive_when_
             "{unit:?} at {}",
             o.pos
         );
-        assert_eq!(o.hp, Some(50.0), "{unit:?}");
+        assert_eq!(o.hp, Some(75.0), "{unit:?}");
         assert!(idle(&t, unit));
     }
 }

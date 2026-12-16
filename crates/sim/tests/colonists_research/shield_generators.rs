@@ -87,7 +87,7 @@ fn regained(level: usize) -> [f32; 5] {
     let after = TARGETS.map(|id| shields(&t, id));
     // MaxShields stay the defs'.
     assert_eq!(t.sim().object(PORTAL).unwrap().max_shields(), Some(20.0));
-    assert_eq!(t.sim().object(RIFLE).unwrap().max_shields(), Some(10.0));
+    assert_eq!(t.sim().object(RIFLE).unwrap().max_shields(), Some(15.0));
     std::array::from_fn(|i| 2.0 * (after[i] - before[i]))
 }
 

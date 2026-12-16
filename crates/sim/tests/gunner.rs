@@ -161,7 +161,7 @@ fn a_shot_at_a_target_that_stands_still_hits_it() {
 
 /// Acceptance, it misses a target that leaves the locked spot during Firing (16 damage not dealt): the Peacekeeper is
 /// taken two tiles south in the first frame of Firing. The shot lands on the spot all the same, empty now: a
-/// `SimEvent::Missed`, drawn to the spot, and no damage to anyone; the Peacekeeper has its 50 HP. The Attack goes on,
+/// `SimEvent::Missed`, drawn to the spot, and no damage to anyone; the Peacekeeper has its 75 HP. The Attack goes on,
 /// and the next shot, aimed where the Peacekeeper stands now, hits it there.
 #[test]
 fn a_target_that_leaves_the_spot_during_firing_is_missed() {
@@ -183,7 +183,7 @@ fn a_target_that_leaves_the_spot_during_firing_is_missed() {
         !t.events().iter().any(|(_, e)| matches!(e, SimEvent::Hit { .. })),
         "to anyone"
     );
-    assert_eq!(t.sim().object(TARGET).unwrap().hp, Some(50.0));
+    assert_eq!(t.sim().object(TARGET).unwrap().hp, Some(75.0));
     assert_eq!(
         current(&t, GUNNER),
         Some(OrderKind::Attack(TARGET)),
@@ -242,7 +242,7 @@ fn a_peacekeeper_walking_across_the_line_of_fire_is_missed() {
     }
     assert!(seen >= 3, "it fired {seen} times across the walk");
     assert!(hits_on(&t, TARGET).is_empty(), "16 damage never dealt");
-    assert_eq!(t.sim().object(TARGET).unwrap().hp, Some(50.0));
+    assert_eq!(t.sim().object(TARGET).unwrap().hp, Some(75.0));
 }
 
 /// A standing target is always hit: the Peacekeeper of [`duel`] stands still, and each of the Gunner's first three
@@ -261,7 +261,7 @@ fn a_standing_target_is_hit_by_every_shot() {
     assert_eq!(struck, [hit(0), hit(1), hit(2)]);
     let taken: Vec<f32> = hits_on(&t, TARGET).iter().map(|&(_, damage)| damage).collect();
     assert_eq!(taken, [DAMAGE - 1.0; 3]);
-    assert_eq!(t.sim().object(TARGET).unwrap().hp, Some(50.0 - 3.0 * (DAMAGE - 1.0)));
+    assert_eq!(t.sim().object(TARGET).unwrap().hp, Some(75.0 - 3.0 * (DAMAGE - 1.0)));
 }
 
 /// Acceptance, it hits whatever other unit, of any owner, stands on the spot at the end of Firing: in the first frame

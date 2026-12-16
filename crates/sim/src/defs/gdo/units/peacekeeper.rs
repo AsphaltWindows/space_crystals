@@ -75,7 +75,7 @@ const PEACEKEEPER_DEF: ObjectDef = ObjectDef {
     destructible: true,
     groupable: true,
     sight_range: 5.0,
-    max_hp: Some(50.0),
+    max_hp: Some(75.0),
     armor: Armor { point: 1.0, full: 1.0 },
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::FieldArmor,
@@ -133,7 +133,7 @@ mod tests {
     fn the_peacekeeper_follows_the_design() {
         let peacekeeper = ObjectKind::Peacekeeper.def();
         assert_eq!(peacekeeper.silhouette(), Some(Vec2::new(24.0, 24.0)));
-        assert_eq!(peacekeeper.max_hp, Some(50.0));
+        assert_eq!(peacekeeper.max_hp, Some(75.0));
         let one = Armor { point: 1.0, full: 1.0 };
         assert_eq!(peacekeeper.armor, one, "PointArmor - 1, FullArmor - 1");
         assert_eq!(peacekeeper.faction, Some(Faction::Gdo));

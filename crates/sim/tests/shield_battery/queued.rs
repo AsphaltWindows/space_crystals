@@ -42,7 +42,7 @@ fn a_queued_overcharge_drives_to_its_move_end_then_casts() {
     t.without_auto_targeting();
     move_then(&mut t, OnUnitEffect::Overcharge, FAR);
     let mut closest = f32::MAX;
-    while max_shields(&t, FAR) < 60.0 {
+    while max_shields(&t, FAR) < 65.0 {
         assert!(t.sim().tick() < 3 + TICKS_PER_SECOND * 20, "cast");
         closest = closest.min(t.sim().object(BATTERY).unwrap().pos.distance(a()));
         t.step();
@@ -104,7 +104,7 @@ fn a_queued_overcharge_short_of_energy_at_its_turn_is_dropped() {
         t.step();
         gained = 0.75 * (t.sim().tick() - 2) as f32 / TICKS_PER_SECOND as f32;
     }
-    assert_eq!(max_shields(&t, FAR), 10.0, "not cast");
+    assert_eq!(max_shields(&t, FAR), 15.0, "not cast");
     let now = energy_of(&t, BATTERY);
     assert!((now - (left + gained)).abs() < 0.1, "nothing paid: {now}");
 }
@@ -122,5 +122,5 @@ fn a_queued_overcharge_goes_on_alike_after_a_save() {
         loaded.step(t.replay().inputs.last().unwrap());
         assert_eq!(loaded.state_hash(), t.sim().state_hash(), "tick {}", t.sim().tick());
     }
-    assert_eq!(max_shields(&t, FAR), 60.0, "cast");
+    assert_eq!(max_shields(&t, FAR), 65.0, "cast");
 }
