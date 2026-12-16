@@ -1,5 +1,5 @@
 # Grenadier
-(user, 2026-11-25) Syndicate explosives infantry. Fires an **explosive grenade**: a **slow projectile** that flies to where the target was when the Grenadier finished aiming and explodes there, dealing **moderate-high area damage**. **Ground only.** Moving units can dodge it; it punishes units standing still or clumped together. Like every attack that can miss, it can also **Attack Ground** (systems/combat.md > AttackType > CanTargetGround).
+(user, 2026-11-25) Syndicate explosives infantry. Fires an **explosive grenade**: a **slow projectile** that flies to where the target was when the Grenadier finished aiming and explodes there, dealing **low damage per unit over a large area**: good against **clumps** and **buildings** (user, 2026-12-16; replaces "moderate-high area damage"). **Ground only.** Moving units can dodge it; it punishes units standing still or clumped together. Like every attack that can miss, it can also **Attack Ground** (systems/combat.md > AttackType > CanTargetGround).
 
 **Gameplay uses** (user, 2026-12-15; numbers pass: systems/units.md > Infantry relationships): **a raider, the offensive version of the Guard**.
 - With **longer range** and a **disjointed projectile** (prone to misses), it can **harass** and **do good damage to buildings**.
@@ -33,7 +33,7 @@
 ## AttackAttributes:
 - AttackType: DoublyDisjointed (slow projectile to the target's position at the end of Aiming; can be dodged)
 - TargetDomain: Ground
-- TargetType: AoE (moderate-high damage)
+- TargetType: AoE (low damage per unit over a large area)
 - CanTargetGround: true (derived)
 - Damage: **75** (user, 2026-12-16; total over the circle, systems/combat.md > AoEDamage: about **6** to a light infantry unit fully inside, about **14** to a heavy infantry unit, the **whole 75** to anything covering the blast, before armor; was 100, placeholder; systems/units.md > Infantry relationships > Area damage per shot)
 - AoE radius: **48 space units** (0.75 grid units; user, 2026-12-16; was 40, placeholder)

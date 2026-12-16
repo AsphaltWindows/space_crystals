@@ -3085,3 +3085,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T17:15:00Z — Grenadier area damage
 - User: Grenadier 75 total over 48 su (≈6 light, ≈14 heavy). Change 0736.
+
+## 2026-12-16T17:25:00Z — Grenadier description
+- User confirmed rewording: low damage per unit over a large area. Change 0737.
