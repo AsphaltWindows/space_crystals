@@ -34,7 +34,7 @@ Rationale — why structures cost both crystals and build time: crystals are the
 
 ### Group construction rules
 (user, 2026-11-26; Q0097)
-- **Where builders work**: each Recruit walks to the **part of the footprint closest to it**; if that part is taken (blocked), it **wall-hugs** along the footprint until it reaches a part where it can work, and builds from there (within its 8 su reach of the edge, as for mining).
+- **Where builders work**: each Recruit walks to the **part of the footprint closest to it**; if that part is taken (blocked), it **wall-hugs** along the footprint until it reaches a part where it can work, and builds from there (within its **4 su** reach of the edge, as for mining; user, 2026-12-16; Q0294: factions/cults/units/recruit.md > Gathering > Reach).
 - **Start**: the site starts **as soon as the first Recruit of the order arrives** (placement is checked then).
 - **Blocked site**: other units on the footprint at that moment block it, and **the whole order fails** (refunded once in full; Payment and Order cancelled before construction starts above). Designer's note: a group-order special case; nothing retries.
 - **The order's own Recruits** (user, 2026-11-27; Q0130; replaces "including Recruits of the same order"): the site **waits** for Recruits of the same order who stand on the footprint to step off, then starts. Only other units fail it. **A Recruit holding this Build queued** behind another order (a Shift chain) counts as one of the order's own Recruits (user, 2026-11-27; Q0131): the site waits until it steps off, e.g. once it has finished the earlier building and walks over. (If (d) proves hard to build, the fallback is (a): the ghost is red while a selected Recruit stands on the footprint.)

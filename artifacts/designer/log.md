@@ -3176,3 +3176,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Max-energy upgrades (Fervor, Power Cells, Psionic Resonance) also +25% regeneration (0776); base rate only = designer reading.
 - 0777: the 25% regen rule is general (every energy user / max-energy upgrade).
 - Psion abilities kept as placeholders (user: hard to fine-tune now).
+- Q0294 answered (0778): Recruit reach 4 su for everything (no weapon or implement); two rows fit in a 1-tile gap; trip ~24 frames est.
