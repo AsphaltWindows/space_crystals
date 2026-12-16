@@ -3065,3 +3065,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T05:32:36Z — Settled defined; toughness settled
 - User: settled = real values playtested for balance (not mechanics filler). Marked infantry HP/Shields/armour settled (Rocketman HP still a range). README, units.md, unit docs. Change 0728.
+
+## 2026-12-16T05:35:24Z — Rocketman HP settled
+- User: Rocketman MaxHP 55 settled. Change 0729.

@@ -217,12 +217,12 @@ The user sets **orderings first** ("ordinalities"); numbers are then chosen to f
 - **The Grenadier** (user, 2026-12-15): a **raider**, the offensive version of the Guard: harasses and damages buildings; the EMP Grenade is its escape from chasing vehicles; the fastest infantry, tied with the Agent (factions/syndicate/units/grenadier.md > Gameplay uses).
 - **Toughness** (user, 2026-12-16; HP and armour per unit, not per cost):
   - **Softest: Recruit, Militant, Gunner**: **MaxHP 45, armour 0** (**settled**).
-  - **Rocketman**: **MaxHP 50–55, 60 at most; armour 0**. Frailer than the Peacekeeper (2026-12-15).
+  - **Rocketman**: **MaxHP 55** (settled; from a range of 50–55, 60 at most); **armour 0**. Frailer than the Peacekeeper (2026-12-15).
   - **Peacekeeper, Guard**: **armour 1**.
   - **Agent ≈ Grenadier** (very similar): **armour 0**, **more HP than the Peacekeeper**.
   - **Guard**: **more HP than the Agent and Grenadier**.
   - **Colonists**: Shields add an ambiguous amount of toughness (they regenerate continuously, but armour doesn't reduce damage to them: systems/combat.md > Shields), so **no Colonists object should just be given a lot of Shields** (user, 2026-12-16: for all of the Colonists; systems/combat.md > Shields).
-  - **Values** (**settled**, user, 2026-12-16, in the README's sense: real values to playtest; the Rocketman's HP is still a range): **Peacekeeper 75 HP**; **Agent and Grenadier 100**; **Guard 120**; **Legionnaire and Slinger 80 HP + 15 Shields** (both forms, armour 0). Chain by HP: Guard 120 > Agent = Grenadier 100 > Legionnaire = Slinger 80 (+15 Shields) > Peacekeeper 75 (armour 1) > Rocketman 50–55 > Recruit = Militant = Gunner 45.
+  - **Values** (**settled**, user, 2026-12-16, in the README's sense: real values to playtest): **Peacekeeper 75 HP**; **Agent and Grenadier 100**; **Guard 120**; **Legionnaire and Slinger 80 HP + 15 Shields** (both forms, armour 0). Chain by HP: Guard 120 > Agent = Grenadier 100 > Legionnaire = Slinger 80 (+15 Shields) > Peacekeeper 75 (armour 1) > Rocketman 55 > Recruit = Militant = Gunner 45.
 
 Considerations the user wants kept in mind (not rules):
 - **Early engagements must be balanced** ("if they're not there won't be late game"). Later, large armies favour **small units**: they pack more tightly without blocking each other's fire, so more of them fire at once.
