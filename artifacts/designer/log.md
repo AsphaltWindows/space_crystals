@@ -3103,3 +3103,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T18:20:00Z — Peacekeeper vs Militant DPS
 - User: Peacekeeper DPS 1.75x Militant, then (after I flagged it left the Militant barely faster-firing) 1.5x. Militant rate = 4/3 Peacekeeper's; Slinger missile ~4.4. Change 0742.
+
+## 2026-12-16T18:30:00Z — Peacekeeper vs Militant DPS revised
+- User: 1.25x instead of 1.5x. Militant rate 1.6x Peacekeeper's; Slinger missile ~5.3. Change 0743.
