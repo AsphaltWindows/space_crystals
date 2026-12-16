@@ -9,6 +9,18 @@ Tests that fail because their layout or a number is the old square's. Each is fi
 - **The tests' own `corners()` on a round target** (`shape.rs` 576, "a circle has no corners"): `tests/vehicle_assembly/mortar.rs` about 282, `tests/air/strafing.rs` about 25. Measure through `Shape`.
 - **`combat::phases::tests::damage_by_distance`** (3): its `scene` (about 60) spawns at the old half widths (12 and 18; `TOUCHING` = 18), so the two overlap. Use the radii.
 
+## The sim lib (`-p sc_sim --lib`)
+- `blight` (3, `blight/tests.rs` 47 to 90): a 27 su circle covers 8 to 12 cells of the 8 su grid by where it stands (12 at `AT`, 9 at a cell centre; 8.95 on average, its area): `a_pickup…` is 12 × 128; `two_pickups_add_up` 12 × 192 + 10 × 160 = 3904.
+- **Area shares** written `24.0 * 24.0` become the circle's, `PI * 13.5 * 13.5`: `multi_hit.rs` 212, `tail_disjointed.rs` 181 and 189, `projectiles/tests.rs` 99.
+- `projectiles::tests::a_grenade_at_its_own_feet` (about 247): measures the Guard as a 36 × 36 box: its circle, radius 20.5. `a_grenade_into_its_own_melee` (about 200): its own Peacekeeper at the enemy + (26, 0) is refused (26 < 27) and the ids shift: put it at + (28, 0).
+- `targeting` (3, `targeting.rs` 313 to 372): the target centres at d + 18 and d + 12 become d + 20.5 and d + 13.5. `target_lock` (`target_lock/tests.rs` 155): `distance` subtracts 12: 13.5 (the lock breaks as it should).
+- The Hornet's and the Rocketman's bursts (`hornet.rs` 161, `rocketman.rs` 168) take the 27 × 27 box: the circle's shares are 8.01 and 7.12.
+- `orders::destinations` (4, `destinations.rs` 200 to 282): the box and the clamps use 12 and 18: 13.5 and 20.5.
+- `cast_on` (`cast_on/tests.rs` 290): the Legionnaire's edge is at 91.5, not 94. `tether` (2, `tether/tests.rs` 22): `112 + d` becomes `113.5 + d`.
+- `holding::carriers` (`carriers/tests.rs` 55 to 75): the rings are spaced by the Guard's radius 20.5, not a box's half-diagonal 25.46: two come out on the centreline, at x 349.5 and 304.5 (checked), two stay aboard.
+- `orders::turret` (`orders/turret/tests.rs` 430 to 480): the round Guard sidesteps north of the oncoming Drone A from tick 14 (26 su off its line), so B at (590, 400) is 197.7 su off at tick 22's end, beyond the gun's 192, and nothing is locked when A drops in tick 23: move B nearer.
+- `combat::projectiles::golden`: a golden (the goldens' phase).
+
 ## Holding (`sim_air`)
 - `garrison::entering::recruits_militants_gunners_and_disciples_go_in…side_b` (`entering.rs` 39): `HALF` (`garrison/main.rs` 45) is the old square's 12: the radius 13.5, and the door check measured on the circle (a round unit is in by its circle, `EntryPath::reached_by_circle`).
 - `holding::entering::a_recruit_goes_in_only_by_the_doorway…` (`entering.rs` about 260): at d 27 the spawns are refused (the walker 1.5 su into the Mountain at y 640, row[0] 0.5 su into side B at x 960, the row 24 su apart). Its check `pos.y + HALF.y <= 666` (about 276) is the square's: check the circle (clear of each row circle, north of the row's centres at y 678).
