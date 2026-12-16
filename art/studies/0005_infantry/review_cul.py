@@ -265,10 +265,10 @@ DISCIPLE4 = [  # (unit key, look, my pick: a model or an edit's code, [(edit cod
 # (prompts_cul7e/eyes_*) of C6-N-DS2 (cul7e_ds: DS4, DS5) and C7-P-DC1 (cul7e_dc: DC4, DC5).
 DISCIPLE4_BASE = [('C6-N-DS4', 'cul6e/C6-N-DS4.jpg', 'DS2 with glowing eyes'),
                   ('C6-N-DS5', 'cul6e/C6-N-DS5.jpg', 'DS2 with brighter eyes')]
-DISCIPLE4_BASE_PICK = 'C6-N-DS4'
+DISCIPLE4_BASE_PICK = 'C6-N-DS4'  # chosen by the user, 2026-12-16 ("C6-N-DS4")
 DISCIPLE4_NOTES = [
     'Glowing eyes on all four, as you asked: C6-N-DS2 and C7-P-DC1 got them by Pro edits (DS4 and DC4; DS5 and DC5 '
-    'are brighter). Metabolism and Both had them already, with the glowing veins, which stay theirs.',
+    'are brighter; you chose DS4\'s softer glow). Metabolism and Both had them already, with the glowing veins, which stay theirs.',
     'The augmented looks are painted over our block-outs of the augmented Recruit\'s body wearing the Disciple\'s '
     'hood, shawl, bag and staff, with that Recruit as the reference for the body (C3-P-RC, C3-P-RM, C3-P-RB2) and '
     'C6-N-DS2 for the rest. Constitution stands upright and heavy, with shards breaking through the shawl; '
@@ -425,15 +425,15 @@ def main(out):
   <details><summary>The rifle's colours we tried</summary><div class="quad">{rifle_cards}</div>{rifle_rows}</details>
   {hands_html}'''
     d4_ims, d4_rows = [], []
-    cards = [card(load('cul6e/C6-N-DS2.jpg'), 'Your pick', 'Disciple, unaugmented', pick=True, label_code='C6-N-DS2')]
+    cards = [card(load('cul6e/C6-N-DS2.jpg'), 'Before the eyes', 'Disciple, unaugmented', label_code='C6-N-DS2')]
     for c, f, cap in DISCIPLE4_BASE:
         im = load(f)
-        cards.append(card(im, cap + (' · my pick' if c == DISCIPLE4_BASE_PICK else ''), 'Disciple, unaugmented',
-                          label_code=c))
-        if c == DISCIPLE4_BASE_PICK:
-            d4_ims.append((c, im, 'Unaugmented · my pick', False))
+        chosen = c == DISCIPLE4_BASE_PICK
+        cards.append(card(im, cap, 'Disciple, unaugmented', pick=chosen, label_code=c))
+        if chosen:
+            d4_ims.append((c, im, 'Unaugmented', True))
     d4_rows.append(f'''<section class="unit" aria-labelledby="d4-base">
-  <div class="unithead"><h3 id="d4-base">Disciple, unaugmented</h3><span class="size">your pick, with glowing eyes</span></div>
+  <div class="unithead"><h3 id="d4-base">Disciple, unaugmented</h3><span class="size">your pick: C6-N-DS4</span></div>
   <div class="trio">{''.join(cards)}</div>
 </section>''')
     for key, look, mine, edits in DISCIPLE4:
@@ -596,12 +596,12 @@ code {{ font-family: var(--mono); font-size: .85em }}
     <h1>Cults Infantry Concepts</h1>
     <p>The Disciple's four looks: your C6-N-DS2 with the glowing eyes you asked for, and its Constitution, Metabolism and Both looks, painted over block-outs of the augmented bodies wearing the hood, shawl, bag and staff. Under them, every painting and edit by look; then the Disciple's first round; below, the Militant's and the Gunner's four looks, the weapons round and the Recruit's four looks.</p>
     <p class="muted">Every image has a code in its corner: C2-P-RH is Cults round 2 (round 1 had the Militant), Pro, Recruit with the hood; N is Nano Banana 2, B our block-out; a number after it is an edit of that painting (C2-P-RH1).</p>
-    <p class="ask"><b>To answer:</b> are these the Disciple's four looks: C6-N-DS4, C7-P-DC4, C7-P-DM and C7-N-DB (my picks)? Or do you want the brighter eyes of DS5 and DC5?</p>
+    <p class="ask"><b>To answer:</b> C6-N-DS4 is your unaugmented Disciple. Are C7-P-DC4, C7-P-DM and C7-N-DB its other three looks?</p>
   </div>
   <section aria-labelledby="disciple4">
     <h2 id="disciple4">The Disciple's four looks</h2>
     <section class="unit" aria-labelledby="d4-picks">
-      <div class="unithead"><h3 id="d4-picks">Unaugmented, Constitution, Metabolism, both</h3><span class="size">my picks</span></div>
+      <div class="unithead"><h3 id="d4-picks">Unaugmented, Constitution, Metabolism, both</h3><span class="size">your pick, then my picks</span></div>
       <div class="quad">{d4_cards}</div>
       {d4_strip}
       <ul>{d4_notes}</ul>
