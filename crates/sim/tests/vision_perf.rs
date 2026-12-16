@@ -164,7 +164,7 @@ fn perf_vision_500_units_on_256() {
         records(1),
         records(2)
     );
-    println!("target (slice V, release): <= 1 ms per tick");
+    println!("target (release): <= 1 ms per tick");
 }
 
 /// The Radar Stations of [`perf_vision_500_units_and_four_scans_on_256`]: eight batches of four, in player 1's field
@@ -246,5 +246,5 @@ fn perf_vision_500_units_and_four_scans_on_256() {
         ms(times[ticks * 99 / 100]),
         ms(times[ticks - 1])
     );
-    println!("target (slice V, release): <= 1 ms per tick");
+    println!("target (release): <= 1 ms per tick");
 }

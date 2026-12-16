@@ -40,7 +40,7 @@ fn emptied() -> TestSim {
     step_until(&mut t, 2 * FRAMES, "the Hornet", |sim| sim.object(id(8)).is_some());
     let state = aircraft(t.sim(), 8);
     assert_eq!((state.ammo, state.base), (AMMO, Some(id(A))));
-    assert!(state.landing.is_some(), "(M6-GH2) landed on a slot");
+    assert!(state.landing.is_some(), "landed on a slot");
     step_until(&mut t, 400, "at its rally point", |sim| {
         at_rest(sim, 8) && sim.object(id(8)).is_some_and(|o| o.pos.distance(RALLY) < 2.0)
     });

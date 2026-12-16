@@ -1131,7 +1131,7 @@ arm of `space::blocks` and the removal at the end of phase 5d (`sim/phase.rs`); 
 - **The soaks**: the crushing soak (`tests/crushing/soak.rs`, seeds 1 and 2: 24 Hands of Heaven among 72
   Peacekeepers, Recruits and Guards, half of each kind player 1's, half player 2's, on the oriented soak's maps)
   crushes 44 and 36 of the 48 Light Infantry, and checks each crush in its tick: an enemy Light Infantry, gone, its
-  crusher a Hand of Heaven that moved or turned in it. None of them comes by a Stopping move, so the design changed
+  crusher a Hand of Heaven that moved or turned in it. None of them comes by a Stopping move, so the rule changes
   nothing there. In the oriented soak the Hands of Heaven
   crush the other player's Peacekeepers: over seeds 1 to 8, 184 of their moves arrived and 123 failed (from 168 and
   113). I1 needs no exception: no overlap with a crushed unit outlives the tick of contact (8).

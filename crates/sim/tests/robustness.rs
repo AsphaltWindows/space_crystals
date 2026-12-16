@@ -242,7 +242,7 @@ fn random_command(rng: &mut Rng, sim: &Sim) -> PlayerCommand {
 
 /// Every object stays where the sim's rules allow it. Units (`docs/movement.md > 8`): I2, a ground unit's box overlaps
 /// no blocked tile and stays inside the map, and a HoverCraft's stays inside the map too (`systems/units.md > Air
-/// Collision > Map edge`; design change); I3, no unit moves more than its top speed in a tick, an air unit that keeps
+/// Collision > Map edge`); I3, no unit moves more than its top speed in a tick, an air unit that keeps
 /// apart from others more than that and the push of their soft separation (`SEPARATION_PUSH_SU`, its base's share of
 /// it, `UnitBaseDef::separation_strength`). A Glider may fly past the map's edge, and counts as being at the nearest
 /// edge tile (`Object::map_pos`): that is on the map. And the invariants of the game's rules hold, whatever the input
@@ -276,7 +276,7 @@ fn check_invariants(sim: &Sim, inputs: &TickInputs, rules: &mut Invariants) {
                 let grid = sim
                     .nav()
                     .grid(class, nav::size_class(silhouette))
-                    .expect("a grid for each unit in the game (slice M5-Z2)");
+                    .expect("a grid for each unit in the game");
                 // A unit in the exit doorway of the building that released it overlaps that
                 // footprint's tiles but no other blocked tile, nor any ground of the footprint it can't stand on
                 // (`ExitDoor::box_clear`; `testing::invariants` checks the rest of the doorway's rules).

@@ -1,18 +1,21 @@
 //! The history rule (`ARCHITECTURE.md > The design is the spec`, its Comments bullets): a comment or a doc quotes no
 //! design text and records no history.
 //!
-//! - **What is read**: a Rust file's comments and a markdown file's paragraphs, but not `docs/playtest/` (generated),
-//!   fenced code blocks or code spans (backticks). A block (consecutive comment lines, or a paragraph) is one text, its
-//!   lines joined, so that a quote or a code span wrapped across lines pairs up.
-//! - **What is forbidden**: a slice or phase name (`M5-T`, `slice Q`, `**(D)**`, `phase A5`); a design change number
-//!   (four digits, the first 0); a question number outside a `Placeholder (QNNNN point N)` mark; a `plan decision` or
-//!   risk, by name or id, and any reference to the Director's plan; a passage of three words or more in double quotes
-//!   (quote marks pair in order: the first with the second, and an odd one out is named too).
+//! - **What is read**: a Rust file's comments and string literals (plain and raw, an `#[ignore = "..."]` reason
+//!   included) and a markdown file's paragraphs, but not `docs/playtest/` (generated), fenced code blocks or code spans
+//!   (backticks). A block (consecutive comment lines, or a paragraph) is one text, its lines joined, so that a quote or
+//!   a code span wrapped across lines pairs up. In a literal, the double-quote rule doesn't apply, and a line with no
+//!   letter is data (a map's heights).
+//! - **What is forbidden**: a slice or phase name (`M5-T`, `slice Q`, `**(D)**`, `phase A5`); a change entry's number
+//!   (four digits, the first 0); the phrase `design change`, in any case, `changes` and `changed` too; a question
+//!   number outside a `Placeholder (QNNNN point N)` mark; a `plan decision` or risk, by name or id, and any reference
+//!   to the Director's plan; a passage of three words or more in double quotes (quote marks pair in order: the first
+//!   with the second, and an odd one out is named too).
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use super::rule::prose;
+use super::rule::{prose, string_ranges};
 use super::{root, scanned_files};
 
 /// The text of a line in a block: a Rust line without its comment marker, a markdown line whole.
@@ -43,6 +46,11 @@ fn blank_code_and_marks(text: &mut [u8]) {
         text[open..=close].fill(b' ');
         i = close + 1;
     }
+    blank_marks(text);
+}
+
+/// Blank each `Placeholder (QNNNN ...)` mark of `text`, with spaces.
+fn blank_marks(text: &mut [u8]) {
     let mark = b"Placeholder (Q";
     let mut from = 0;
     while let Some(at) = text[from..]
@@ -118,7 +126,7 @@ fn all_digits(s: &str) -> bool {
 
 /// Each mark of design text or history in `text` (code spans and `Placeholder` marks already blanked), as its offset
 /// and a description, in order.
-fn history_marks(text: &str) -> Vec<(usize, String)> {
+fn history_marks(text: &str, quotes: bool) -> Vec<(usize, String)> {
     const PLAN: &str = "a reference to the Director's plan";
     let mut found: Vec<(usize, String)> = Vec::new();
     let mut add = |at: usize, end: usize, what: &str| found.push((at, format!("{what} `{}`", &text[at..end])));
@@ -152,7 +160,7 @@ fn history_marks(text: &str) -> Vec<(usize, String)> {
             add(s, next_end, "a phase name");
         }
         if w.len() == 4 && w.starts_with('0') && all_digits(w) {
-            add(s, e, "a design change number");
+            add(s, e, "a change entry's number");
         }
         if w.len() == 5 && w.starts_with('Q') && all_digits(&w[1..]) {
             add(s, e, "a question number");
@@ -190,7 +198,17 @@ fn history_marks(text: &str) -> Vec<(usize, String)> {
             add(at, at + 7, "a slice's change mark");
         }
     }
-    let quote_marks: Vec<usize> = text.match_indices('"').map(|(i, _)| i).collect();
+    let lower = text.to_ascii_lowercase();
+    for (at, _) in lower.match_indices("design change") {
+        let end = at + "design change".len();
+        let n = usize::from(matches!(lower.as_bytes().get(end), Some(b's' | b'd')));
+        add(at, end + n, "the phrase design change");
+    }
+    let quote_marks: Vec<usize> = if quotes {
+        text.match_indices('"').map(|(i, _)| i).collect()
+    } else {
+        Vec::new()
+    };
     for pair in quote_marks.chunks(2) {
         if let [open, close] = *pair {
             let inside = &text[open + 1..close];
@@ -210,6 +228,13 @@ fn history_marks(text: &str) -> Vec<(usize, String)> {
     found.sort_by_key(|(at, _)| *at);
     found
 }
+
+/// Whether the double-quote rule applies to a string literal (it does not: a literal's quotes are its own).
+const QUOTES_IN_LITERALS: bool = false;
+
+/// The files whose string literals are not read: the check's own planted marks, and the placeholder list's fixtures
+/// (question ids).
+const EXEMPT_LITERALS: [&str; 2] = ["design_citations/history.rs", "playtest_docs/placeholders.rs"];
 
 /// One text the rules read: consecutive comment lines, or a paragraph, joined with spaces.
 pub(super) struct Block {
@@ -306,8 +331,8 @@ fn change_entry_paths(text: &str) -> Vec<usize> {
 }
 
 /// Each mark of design text or history in `text` (a Rust file's or a markdown file's), as its line (from 1) and a
-/// description.
-fn marks_in(text: &str, rust: bool) -> Vec<(usize, String)> {
+/// description. With `literals`, a Rust file's string literals are read too, each at the line it starts on.
+fn marks_in(text: &str, rust: bool, literals: bool) -> Vec<(usize, String)> {
     let mut found = Vec::new();
     for block in blocks(text, rust) {
         for at in change_entry_paths(&block.joined) {
@@ -316,8 +341,25 @@ fn marks_in(text: &str, rust: bool) -> Vec<(usize, String)> {
         let mut bytes = block.joined.clone().into_bytes();
         blank_code_and_marks(&mut bytes);
         let joined = String::from_utf8(bytes).expect("blanking whole spans keeps UTF-8");
-        for (at, what) in history_marks(&joined) {
+        for (at, what) in history_marks(&joined, true) {
             found.push((block.line_of(at), what));
+        }
+    }
+    if rust && literals {
+        for range in string_ranges(text) {
+            let line = 1 + text.as_bytes()[..range.start].iter().filter(|&&c| c == b'\n').count();
+            let mut bytes = text[range].as_bytes().to_vec();
+            blank_marks(&mut bytes);
+            // A line with no letter is data (a map's rows of digits), not a message.
+            for row in bytes.split_mut(|&c| c == b'\n') {
+                if !row.iter().any(u8::is_ascii_alphabetic) {
+                    row.fill(b' ');
+                }
+            }
+            let literal = String::from_utf8(bytes).expect("blanking whole marks keeps UTF-8");
+            for (_, what) in history_marks(&literal, QUOTES_IN_LITERALS) {
+                found.push((line, format!("in a string literal: {what}")));
+            }
         }
     }
     found
@@ -342,7 +384,8 @@ pub(super) fn ruled_files(root: &Path) -> Vec<(PathBuf, String, bool)> {
 fn found_marks(root: &Path) -> Vec<String> {
     let mut found = Vec::new();
     for (file, text, rust) in ruled_files(root) {
-        for (line, what) in marks_in(&text, rust) {
+        let literals = !EXEMPT_LITERALS.iter().any(|exempt| file.ends_with(exempt));
+        for (line, what) in marks_in(&text, rust, literals) {
             found.push(format!("{}:{line}: {what}", file.display()));
         }
     }
@@ -368,13 +411,13 @@ fn comments_quote_no_design_and_record_no_history() {
 fn a_change_entry_path_is_named_in_a_code_span_or_not() {
     let text = "// See `artifacts/designer/changes/0645-last-resort.md` and changes/0625-tanks.md.\n\
                 // Cite factions/cults/units/seeker.md > Last Resort (ability), Placeholder (Q0269).\n";
-    let found: Vec<_> = marks_in(text, true);
+    let found: Vec<_> = marks_in(text, true, false);
     assert_eq!(
         found,
         [
             (1, "a change entry's path `changes/NNNN`".to_string()),
             (1, "a change entry's path `changes/NNNN`".to_string()),
-            (1, "a design change number `0625`".to_string()),
+            (1, "a change entry's number `0625`".to_string()),
         ]
     );
 }
@@ -382,7 +425,7 @@ fn a_change_entry_path_is_named_in_a_code_span_or_not() {
 #[test]
 fn a_planted_history_mark_is_named_with_its_line() {
     let found = |text, rust| -> Vec<String> {
-        marks_in(text, rust)
+        marks_in(text, rust, false)
             .into_iter()
             .map(|(line, what)| format!("{line}: {what}"))
             .collect()
@@ -408,7 +451,7 @@ fn d() {}
         "1: a slice's change mark `**(D)**`",
         "1: a phase name `phase A5`",
         "1: a phase name `phase R3c`",
-        "2: a design change number `0499`",
+        "2: a change entry's number `0499`",
         "3: a question number `Q0204`",
         "5: a plan decision `plan decision`",
         "5: a plan decision id `T78`",
@@ -429,7 +472,51 @@ fn d() {}
         [
             "1: a question number `Q0204`",
             "1: a quoted passage `\"a long enough quote\"`",
-            "6: a design change number `0499`"
+            "6: a change entry's number `0499`"
+        ]
+    );
+}
+
+/// The phrase for a change of the design is history in a comment, in any case, with an s or a d after it.
+#[test]
+fn the_phrase_design_change_is_named_in_a_comment() {
+    let text = "// A Guard (Damage 18, design change).\n// The Design Changes and a design changed.\nfn a() {}\n";
+    let found: Vec<_> = marks_in(text, true, false);
+    assert_eq!(
+        found,
+        [
+            (1, "the phrase design change `design change`".to_string()),
+            (2, "the phrase design change `Design Changes`".to_string()),
+            (2, "the phrase design change `design changed`".to_string()),
+        ]
+    );
+}
+
+/// A string literal is read as a comment is, at the line it starts on: an entry number, a question number, a phase
+/// name and the phrase are named; a Placeholder mark and a literal's long quote are not.
+#[test]
+fn a_planted_mark_in_a_string_literal_is_named_with_its_line() {
+    let text = r##"fn a() {
+    assert!(x, "design change 0403: SightRange 8");
+    let y = f("Q0204 is open, Placeholder (Q0204 point 3) is a mark");
+    let z = r#"phase A5 and "three words in quotes" here"#;
+    let ok = "no history here";
+}
+#[ignore = "on demand (design change)"]
+fn b<'a>() {}
+"##;
+    let found: Vec<_> = marks_in(text, true, true)
+        .into_iter()
+        .map(|(line, what)| format!("{line}: {what}"))
+        .collect();
+    assert_eq!(
+        found,
+        [
+            "2: in a string literal: the phrase design change `design change`",
+            "2: in a string literal: a change entry's number `0403`",
+            "3: in a string literal: a question number `Q0204`",
+            "4: in a string literal: a phase name `phase A5`",
+            "7: in a string literal: the phrase design change `design change`",
         ]
     );
 }

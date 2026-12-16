@@ -183,7 +183,7 @@ fn the_stopping_distance_from_top_speed_is_within_the_documented_bound() {
     let (drifted, took) = braking(&before, before.omni, 8.0);
     assert!(
         (41.0..=42.0).contains(&drifted) && took == 15,
-        "before 0205: {drifted} su in {took} ticks"
+        "{drifted} su in {took} ticks, more than the Drone's drag allows"
     );
     assert!(dist < drifted * 0.65 && ticks < took, "less drift than before");
     let (dist, ticks) = braking(&model, model.omni * PLANNED_BRAKE, 8.0);
@@ -194,7 +194,7 @@ fn the_stopping_distance_from_top_speed_is_within_the_documented_bound() {
     // The plan itself: the first distance at which the approach speed is below top speed.
     let at = brakes_at(&model);
     assert!((33.0..=35.0).contains(&at), "a step of 8 and 27 su: {at}");
-    assert!(at < brakes_at(&before), "it brakes later than before 0205");
+    assert!(at < brakes_at(&before), "it brakes earlier with its new drag");
     let rugged = drone(true);
     let (dist, ticks) = braking(&rugged, rugged.omni, 4.0);
     assert!(dist <= 5.0 && ticks <= 4, "{dist} su in {ticks} ticks");

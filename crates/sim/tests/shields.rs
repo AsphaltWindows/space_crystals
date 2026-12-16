@@ -336,7 +336,7 @@ fn shields_follow_their_maximum_through_a_warp_in_and_regenerate_up_to_it() {
         let max = 10.0 + 10.0 * tick as f32 / 640.0;
         assert_eq!((o.max_shields(), o.shields), (Some(max), Some(max)), "tick {tick}");
     }
-    assert_eq!(object(t.sim(), 1).shields, Some(15.0), "the plan's 50%");
+    assert_eq!(object(t.sim(), 1).shields, Some(15.0), "50% of the max Shields");
     let mut sim = edited(t.sim(), 1, "shields", serde_json::json!(0.0));
     for k in 1..=320 {
         step(&mut sim, P1, Vec::new());

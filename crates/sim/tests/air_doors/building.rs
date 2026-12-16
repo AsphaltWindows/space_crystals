@@ -103,7 +103,7 @@ fn a_tier_2_tunnel_with_a_vehicle_assembly_builds_the_forge_for_200_in_480_frame
     assert_eq!(object(&t, forge).placement.map(|p| p.origin), Some(FORGE_FREE));
     assert!(
         object(&t, forge).production.is_some(),
-        "a research building (M12-R1), still no units"
+        "a research building, still no units"
     );
     assert_eq!(gate(&t, P1, train(forge, PHANTOM)), Err(Reject::CannotProduce(PHANTOM)));
 }

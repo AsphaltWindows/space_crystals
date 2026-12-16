@@ -11,7 +11,7 @@ use super::*;
 use KeyCode::{KeyQ, KeyR, ShiftLeft};
 
 /// Where the Recruits build in these tests, in the north of the world view, a few seconds' walk away: an Armory's site
-/// (3 × 2), and two Storages' (3 × 2 since design change), side by side.
+/// (3 × 2), and two Storages' (3 × 2), side by side.
 const ARMORY_SITE: TilePos = TilePos::new(20, 9);
 const STORAGE_SITES: [TilePos; 2] = [TilePos::new(22, 9), TilePos::new(25, 9)];
 

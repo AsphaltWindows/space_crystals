@@ -377,8 +377,8 @@ fn a_unit_standing_still_judges_no_rejection_again() {
         if is_idle(&t, 1) {
             break;
         }
-        // Only its sideways tries along the blocker's face move it. Two of its widths at most, 48 su (one until design
-        // change): its contact step is a whole width, begun from a step off its line.
+        // Only its sideways tries along the blocker's face move it. Two of its widths at most, 48 su: its contact step
+        // is a whole width, begun from a step off its line.
         let at = pos(&t, 1);
         assert!(
             at.x == stopped.x && (at.y - stopped.y).abs() <= 48.0,
@@ -414,7 +414,10 @@ fn a_chase_that_ended_beyond_the_leash_is_judged_again_once_the_unit_has_moved()
         t.step();
     }
     let chase = leg(&t, 1).unwrap().chase.unwrap();
-    assert_eq!(chase.from, None, "a chase's judgement keeps 0230's triggers");
+    assert_eq!(
+        chase.from, None,
+        "a chase's judgement keeps its triggers (`systems/controls/behaviors.md > AttackMovingToLocation > Algorithm`)"
+    );
     let beyond = Vec2::new(1178.0, 536.0);
     let pushed = t.sim().tick() + 1;
     t.debug_at(pushed, DebugCommand::SetPosition { id: id(1), pos: beyond })

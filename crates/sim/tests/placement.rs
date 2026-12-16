@@ -1,6 +1,6 @@
 //! Placement validation in games (`core/entities.md > Placement Validation`): `Sim::placement_check` and
 //! `Sim::build_area` on scenarios whose objects debug commands add, move and remove, and Starting Layouts checked by
-//! `placement::check_layout`. One test per design change and its verification points (, to); the rules one by one, on
+//! `placement::check_layout`. One test per verification point of the design; the rules one by one, on
 //! the pure check, are in `src/placement/tests/`. `TestSim` checks the invariants after every tick.
 
 use sc_sim::placement::{Occupant, check_layout};

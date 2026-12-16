@@ -29,6 +29,11 @@ pub(super) fn string_literals(text: &str) -> Vec<&str> {
     lex(text.as_bytes()).1.into_iter().map(|range| &text[range]).collect()
 }
 
+/// Where the string literals and raw string literals of a Rust text hold their text, as byte ranges, in order.
+pub(super) fn string_ranges(text: &str) -> Vec<Range<usize>> {
+    lex(text.as_bytes()).1
+}
+
 /// The comments of a Rust text ([`comments`]), and the ranges its strings and raw strings hold.
 fn lex(text: &[u8]) -> (Vec<Range<usize>>, Vec<Range<usize>>) {
     let (mut found, mut strings) = (Vec::new(), Vec::new());

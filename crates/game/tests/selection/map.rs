@@ -100,7 +100,7 @@ fn other_players_objects_and_resources_are_selected_alone() {
     assert_eq!(
         selected(&app),
         [ENEMY_PK],
-        "nor an own unit to the enemy (design change 0053)"
+        "nor an own unit to the enemy (`systems/controls/selection.md > BoxSelection > Shift + box (add)`)"
     );
     click(&mut app, at(2), &[]);
     assert_eq!(selected(&app), [2], "a plain click replaces the enemy");

@@ -286,7 +286,7 @@ fn a_shift_queued_move_waits_behind_the_channel_and_a_plain_one_ends_it_at_once(
     assert_eq!(
         (ended(&t), clouds(&t)),
         (Some(20), vec![vec![1]]),
-        "the Move ended it at once, (M6-CM) its cloud lingering"
+        "the Move ended it at once, its cloud lingering"
     );
     t.run_until(30);
     assert!(t.pos(1).y > from.y + 20.0, "walking off: {}", t.pos(1));

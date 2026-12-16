@@ -56,7 +56,11 @@ fn every_building_has_full_armor_n_times_its_size() {
             )
         })
         .collect();
-    assert_eq!(breaking, Vec::<String>::new(), "buildings that break 0264's rule");
+    assert_eq!(
+        breaking,
+        Vec::<String>::new(),
+        "buildings that break the armor rule (`core/entities.md > Structure Type > Building armor rule`)"
+    );
     for &(kind, reason) in EXCEPTIONS {
         let &(_, squares, _) = all.iter().find(|b| b.0 == kind).expect("an exception is a building");
         assert!(

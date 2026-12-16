@@ -481,6 +481,6 @@ fn space_jumps_to_the_latest_alert_in_the_game_and_k_pauses_a_replay() {
     );
     assert!(
         InputAction::DebugRestartWithData.passes_modal(),
-        "the menu's Restart with the data read again (M5-X2)"
+        "the menu's Restart with the data read again"
     );
 }

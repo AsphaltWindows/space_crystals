@@ -42,7 +42,11 @@ fn hp_and_shields_interpolate_by_the_formulas() {
         .at(1, P1, construction(&[1], warp(RoboPortal)));
     t.run_until(320);
     let o = object(&t, 1);
-    assert_eq!((o.hp, o.max_shields()), (Some(360.0), Some(15.0)), "the plan's example");
+    assert_eq!(
+        (o.hp, o.max_shields()),
+        (Some(360.0), Some(15.0)),
+        "the example's Shields"
+    );
 }
 
 /// With damage taken in between, the current values follow the default (current += (newMax − oldMax) each frame; never

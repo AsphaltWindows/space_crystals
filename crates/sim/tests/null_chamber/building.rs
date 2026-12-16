@@ -70,6 +70,6 @@ fn a_tier_2_tunnel_with_a_hideout_builds_the_null_chamber_for_200_in_480_frames(
     assert!(t.events().iter().any(|(_, e)| *e == completed));
     assert_eq!(t.sim().parent_tunnel(site), Some(T1));
     assert_eq!(turn(&t, guard), Some(1), "from the tick it is finished");
-    assert!(object(&t, site).production.is_some(), "research only (M12-R1)");
+    assert!(object(&t, site).production.is_some(), "research only");
     assert_eq!(gate(&t, P1, train(site, GUARD)), Err(Reject::CannotProduce(GUARD)));
 }

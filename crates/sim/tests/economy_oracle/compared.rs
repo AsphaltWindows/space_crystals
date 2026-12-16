@@ -183,7 +183,7 @@ fn ahead_from(ahead: &[u32], behind: &[u32]) -> Option<Tick> {
 }
 
 #[test]
-#[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
+#[ignore = "on demand only, its pins not maintained: see docs/economy_oracle.md"]
 fn the_economies_compared_out_to_six_minutes() {
     let Compared { table, ahead_from } = compared();
     println!("line | checkpoint | income/s | total mined | bank | spent");
@@ -244,7 +244,7 @@ fn the_economies_compared_out_to_six_minutes() {
             assert!(
                 f.near(pin),
                 "{line} at {}: {f:?}, pinned {pin:?}: re-measure, update COMPARED and docs/economy_oracle.md, and \
-                 tell the designer (design change 0385: the table is reported)",
+                 tell the designer (the table is reported)",
                 clock(*at)
             );
         }

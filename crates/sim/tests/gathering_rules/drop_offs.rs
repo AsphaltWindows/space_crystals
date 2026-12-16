@@ -205,5 +205,9 @@ fn drones_that_lose_their_node_take_the_nearest_then_idle_loaded_then_deliver_at
     assert_eq!(bank(&t, P1), banked + 2 * LOAD);
     assert!(deliveries(&t).iter().rev().take(2).all(|d| d.2 == 7), "at the new node");
     t.run(2);
-    assert_eq!((order(&t, 5), order(&t, 6)), (None, None), "idle at the node (0127)");
+    assert_eq!(
+        (order(&t, 5), order(&t, 6)),
+        (None, None),
+        "idle at the node (`factions/colonists/economy.md > Drop Off`)"
+    );
 }

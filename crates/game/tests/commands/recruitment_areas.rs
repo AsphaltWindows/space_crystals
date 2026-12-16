@@ -93,7 +93,7 @@ fn look_at(app: &mut App, view: Vec2) {
 }
 
 /// Selects player 1's four Recruits and enters their Recruitment Hall's placement: W then Q
-/// (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState`, W Basic Construct since design change).
+/// (`factions/cults/units/recruit.md > Recruit ObjectInterfaceState`, W Basic Construct).
 fn place_a_hall(app: &mut App) {
     look_at(app, pos(app, RECRUITS[1]));
     select_units(app, &RECRUITS);

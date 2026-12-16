@@ -47,7 +47,8 @@ fn a_building_against_the_exit_side_stalls_production_until_it_is_gone() {
     assert_eq!(
         t.sim().unit_control(P1),
         2,
-        "one on the map and one finished inside; the one queued behind takes none (design change 0143)"
+        "one on the map and one finished inside; the one queued behind takes none \
+         (`factions/gdo/overview.md > Unit Control`)"
     );
 
     t.debug_at(501, DebugCommand::Remove { id: generator });

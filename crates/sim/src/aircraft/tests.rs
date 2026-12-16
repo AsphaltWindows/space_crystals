@@ -120,7 +120,7 @@ fn its_ammo_and_its_base_are_hashed() {
     let mut before = StateHasher::new();
     full.ammo.hash(&mut before);
     full.base.hash(&mut before);
-    assert_eq!(hash(full), before.finish(), "in the air, the bytes of slice M6-GH1");
+    assert_eq!(hash(full), before.finish(), "in the air, the bytes of an aircraft");
     // Its landing is its object's (`Object::landing`), hashed with its state: landed, and rearming, it hashes apart.
     let hornet = game().object(ObjectId(2)).expect("spawned").clone();
     let object_hash = |landing| {

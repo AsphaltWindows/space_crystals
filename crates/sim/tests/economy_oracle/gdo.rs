@@ -25,7 +25,7 @@ fn model(tick: Tick) -> f64 {
 /// Facility plating non-stop but for money, the plates landing every 25 seconds, fully plated at about 2:30; Power is
 /// not a constraint in the opening; and every cost, build time and lump exactly the design's.
 #[test]
-#[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
+#[ignore = "on demand only, its pins not maintained: see docs/economy_oracle.md"]
 fn the_plates_first_line_earns_the_targets_income() {
     let g = plates_first(at(4, 0));
     g.print(&TABLE.map(|(t, ..)| t.max(1)));
@@ -74,7 +74,7 @@ fn the_plates_first_line_earns_the_targets_income() {
 
 /// `factions/gdo/economy.md > How the opening plays out`
 #[test]
-#[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
+#[ignore = "on demand only, its pins not maintained: see docs/economy_oracle.md"]
 fn a_generators_only_deployment_center_floats_crystals() {
     let g = plates_first(at(2, 0));
     g.print(&[at(1, 0), at(1, 30), at(2, 0)]);
@@ -91,7 +91,7 @@ fn a_generators_only_deployment_center_floats_crystals() {
 
 /// `factions/gdo/economy.md > How the opening plays out`
 #[test]
-#[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
+#[ignore = "on demand only, its pins not maintained: see docs/economy_oracle.md"]
 fn opening_with_a_generator_delays_the_first_plate_and_costs_income() {
     let line = BuildOrder::new(P1)
         .track(
@@ -123,7 +123,7 @@ fn opening_with_a_generator_delays_the_first_plate_and_costs_income() {
 
 /// `factions/gdo/economy.md > How the opening plays out`; `factions/gdo/economy.md > ExtractionPlate > Paid in lumps`
 #[test]
-#[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
+#[ignore = "on demand only, its pins not maintained: see docs/economy_oracle.md"]
 fn the_fastest_clean_barracks_starts_at_about_48_seconds() {
     let line = BuildOrder::new(P1).track([
         Order::new(EF, Plate),
@@ -155,7 +155,7 @@ fn the_fastest_clean_barracks_starts_at_about_48_seconds() {
 
 /// `factions/gdo/economy.md > How the opening plays out`
 #[test]
-#[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
+#[ignore = "on demand only, its pins not maintained: see docs/economy_oracle.md"]
 fn an_all_in_barracks_runs_plates_and_peacekeepers_at_59_percent() {
     let line = BuildOrder::new(P1).track([
         Order::new(DC, Barracks),
@@ -224,7 +224,7 @@ fn an_all_in_barracks_runs_plates_and_peacekeepers_at_59_percent() {
 /// and a unit taken off the BuildQueue its full cost. Commands by hand, through the gate; the books balance every tick,
 /// so the bank gets exactly what the events report.
 #[test]
-#[ignore = "on demand only, its pins not maintained (design change 0401): see docs/economy_oracle.md"]
+#[ignore = "on demand only, its pins not maintained: see docs/economy_oracle.md"]
 fn cancelled_orders_refund_what_the_design_says() {
     let mut t = TestSim::with_config(reference_base(), SimConfig::default());
     let own = |sim: &Sim, kind| {

@@ -1,4 +1,4 @@
-//! The Defense System's panel (`factions/gdo/structures/defense_system.md > Placeholder stats`, design change): Q
+//! The Defense System's panel (`factions/gdo/structures/defense_system.md > Placeholder stats`): Q
 //! builds a Missile Turret, greyed with its progress bar while it is constructed, X cancels it with a full refund, and
 //! once it is ready Q enters its placement in the GDO build area. Defense Systems are Groupable: two selected are one
 //! SelectionGroup, whose Q builds at both and places the first one's turret.

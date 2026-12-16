@@ -167,7 +167,8 @@ fn a_drone_takes_160_frames_and_emerges_from_the_centre_heading_for_its_rally_po
     assert_eq!(
         (bank(t.sim(), P1), t.sim().army_cap(P1)),
         (70, beacon_capacity(1, 15)),
-        "50 paid when queued, and its Beacon Capacity taken as its production starts (design change 0143)"
+        "50 paid when queued, and its Beacon Capacity taken as its production starts \
+         (`factions/gdo/overview.md > Unit Control`)"
     );
     assert_eq!(run_exits(&mut t, 163), []);
     let exits = run_exits(&mut t, 164);

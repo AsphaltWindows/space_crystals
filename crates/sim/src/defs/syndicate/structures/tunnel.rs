@@ -191,7 +191,7 @@ mod tests {
         assert_eq!(
             agent.builds,
             [ObjectKind::Tunnel],
-            "the Tunnel alone (design change 0359)"
+            "the Tunnel alone (`factions/syndicate/structures/laser_turret.md > Constructed by`)"
         );
     }
 

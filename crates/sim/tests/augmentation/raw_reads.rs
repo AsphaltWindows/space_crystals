@@ -165,7 +165,7 @@ const ALLOWED: &[(&str, &str, usize, &str)] = &[
         "crates/sim/src/vehicle_deploy.rs",
         MOVEMENT,
         1,
-        "whether a type can move at all, by its def (plan decision T87), a deployed vehicle's top speed of 0",
+        "whether a type can move at all, by its def, a deployed vehicle's top speed of 0",
     ),
 ];
 

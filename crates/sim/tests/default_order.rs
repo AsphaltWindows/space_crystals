@@ -247,7 +247,7 @@ fn the_rule_on_abilities_and_targets() {
             assert_eq!(
                 resolve(armed(attack_domain), Aim::Object(own)),
                 follow,
-                "never an own object (0059)"
+                "never an own object (`systems/controls/commands.md > Attack`)"
             );
         }
     }

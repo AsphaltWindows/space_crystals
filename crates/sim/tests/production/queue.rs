@@ -123,7 +123,7 @@ fn train_pays_cancel_refunds_and_the_queue_stops_at_twenty() {
     assert_eq!(
         t.sim().unit_control(P1),
         1,
-        "design change 0143: the unit in production, not the 19 queued"
+        "the unit in production, not the 19 queued (`factions/gdo/overview.md > Unit Control`)"
     );
 
     // X: Cancel Production.

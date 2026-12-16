@@ -143,7 +143,7 @@ mod tests {
         assert_eq!(
             worker.drop_off,
             DropOffChoice::EachReturn(Nearest::EdgeToEdge),
-            "design change 0375: the nearest to the Recruit, at every return"
+            "the nearest to the Recruit, at every return (`factions/cults/units/recruit.md > Gathering`)"
         );
         assert_eq!(worker.search_radius, 6.0, "a placeholder: the other workers' radius");
         // `> Building`, `> Constructs`: every building, as one group's build.
@@ -165,9 +165,6 @@ mod tests {
                 ObjectKind::Junkyard
             ]
         );
-        assert!(
-            def.unit.as_ref().unwrap().shares_builds,
-            "a group shares one build (plan decision T59)"
-        );
+        assert!(def.unit.as_ref().unwrap().shares_builds, "a group shares one build");
     }
 }

@@ -242,7 +242,7 @@ fn the_cults_kinds_are_every_designed_one() {
 }
 
 /// The units of `factions/cults/units/` that have no kind yet, each with the slice that registers it. The list is the
-/// Director's: a new unit's design file fails `the_cults_kinds_are_every_designed_one` until its design change is
+/// Director's: a new unit's design file fails `the_cults_kinds_are_every_designed_one` until it is
 /// triaged to a slice, and that slice removes the unit's line when it registers the kind.
 const AWAITING_THEIR_SLICE: [(&str, &str); 0] = [];
 
@@ -386,6 +386,6 @@ fn the_construct_menus_list_every_recruit_build_once() {
     ];
     assert!(
         live.iter().all(|kind| builds.contains(kind)),
-        "slice M5-G2's three, M5-N2's, M5-N1b's, M5-N3's, M5-N4a's, M5-N5's, M5-N7's and M5-N6's"
+        "the kinds the list holds"
     );
 }

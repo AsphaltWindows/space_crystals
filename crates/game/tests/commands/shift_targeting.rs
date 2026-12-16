@@ -1,4 +1,4 @@
-//! Shift while targeting (`systems/controls/interface.md > AwaitingTarget > Shift while targeting`, design change):
+//! Shift while targeting (`systems/controls/interface.md > AwaitingTarget > Shift while targeting`):
 //! queuing the PendingCommand with a Shift-click on a valid target, the target still awaited while Shift is held;
 //! letting go of Shift after a queued click ends targeting. A click without Shift issues and ends it at once. Shift is
 //! pressed and let go explicitly, apart from the clicks.

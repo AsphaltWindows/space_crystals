@@ -104,10 +104,7 @@ fn the_drone_the_agent_and_the_recruit_are_the_workers() {
         per_resource: true,
     };
     assert_eq!((def.crystals, def.supplies), (crystals, None));
-    assert_eq!(
-        def.search_radius, 6.0,
-        "> Patch Occupancy > Search radius (design change 0123)"
-    );
+    assert_eq!(def.search_radius, 6.0, "> Patch Occupancy > Search radius");
     assert!(def.pass_through && def.drop_off == DropOffChoice::Assigned && !def.shares_patches);
     // `factions/syndicate/units/agent.md > Gathering > Space Crystals`: 50 a load, 64 frames of mining, 64 of
     // unloading, reaches of 8 su; `factions/syndicate/units/agent.md > Supplies`: 1 a trip, 48 frames each way, the

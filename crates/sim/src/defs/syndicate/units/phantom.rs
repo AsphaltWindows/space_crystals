@@ -149,7 +149,10 @@ mod tests {
             "factions/syndicate/units/phantom.md"
         );
         assert!(52.0 > def.silhouette().unwrap().max_element());
-        assert_eq!(unit.air_door_ticks, 16, "0431");
+        assert_eq!(
+            unit.air_door_ticks, 16,
+            "`factions/syndicate/units/phantom.md > Placeholder stats`"
+        );
         assert_eq!(
             (
                 unit.tunnel_space_cost,

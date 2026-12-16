@@ -1,4 +1,4 @@
-//! The defeat notice (`core/game_rules.md > On Defeat`, design change; `space_crystals::hud::notices`): every other
+//! The defeat notice (`core/game_rules.md > On Defeat`; `space_crystals::hud::notices`): every other
 //! player sees it, each in their own view (the debug player switch, F2), for `FeedbackTuning::notice_ticks`, a line for
 //! each defeat; the defeated player sees their results screen; and the defeat that ends the game is told by the banner
 //! alone.

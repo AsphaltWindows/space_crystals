@@ -78,7 +78,7 @@ fn every_label_is_its_own() {
     assert_eq!(
         buildings.map(short_label),
         ["GS", "GA", "JU", "GP", "AP", "SH", "AR", "TE", "CL", "SR"],
-        "slice M5-G2's buildings, each with its Construct menus' entry's label"
+        "the buildings, each with its Construct menus' entry's label"
     );
     let units = [
         ObjectKind::Disciple,
@@ -99,7 +99,7 @@ fn every_label_is_its_own() {
             "FY", "AD", "AM", "PL", "IP", "RS", "DS", "MTT", "OT", "BKR", "FAT", "SPT", "RR", "TR", "PR", "ARG", "ARD",
             "HT", "DY", "DO", "DRN", "SCR", "ME"
         ],
-        "slice M6-GK's kinds"
+        "the GDO's kinds"
     );
     let expansions = [
         ObjectKind::Vault,
@@ -112,7 +112,7 @@ fn every_label_is_its_own() {
     assert_eq!(
         expansions.map(short_label),
         ["VT", "VA", "FE", "NC", "AA", "OC"],
-        "slice M6-SK's expansions, each with its ExpandMenu placeholder's label"
+        "the Syndicate's expansions, each with its ExpandMenu placeholder's label"
     );
     let syndicate_units = [
         ObjectKind::AssaultBike,

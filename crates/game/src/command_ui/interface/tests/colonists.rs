@@ -389,10 +389,7 @@ fn the_colonists_commands() {
     for command in [WarpIn(ROBO_PORTAL), Deploy, CancelTransform, SelectReturningDrones] {
         assert!(command.instance_only(), "{command:?}");
     }
-    assert!(
-        !SetDropOff.instance_only(),
-        "every selected Drone's (question Q0040 point 9)"
-    );
+    assert!(!SetDropOff.instance_only(), "every selected Drone's");
     assert!(Deploy.queues() && !WarpIn(ROBO_PORTAL).queues());
     assert!(!PanelCommand::Planned(Planned::AlloyFurnace).has_sim_command());
     assert_eq!(Planned::AlloyFurnace.name(), "Alloy Furnace");

@@ -200,7 +200,7 @@ fn the_info_panel_shows_the_selected_object() {
         lines.starts_with("Neutral\nSupplies: 0\nDelivery size: 4\nDelivery interval: 60 s\nNext delivery in "),
         "{lines}"
     );
-    // Two or more: the ActiveGroup's type (the placeholder kept by design change).
+    // Two or more: the ActiveGroup's type (a placeholder).
     click(&mut app, at(1), &[ControlLeft]);
     assert_eq!(
         info(&mut app),

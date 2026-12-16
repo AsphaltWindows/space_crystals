@@ -1,7 +1,7 @@
-//! The Rocketman's UI in the client (design change; `factions/gdo/units/rocketman.md > Placeholder stats`): R awaits an
+//! The Rocketman's UI in the client (`factions/gdo/units/rocketman.md > Placeholder stats`): R awaits an
 //! enemy unit or structure, under the Attack pointer over one, and gives every selected Rocketman a Target Lock on it;
 //! anything else is an invalid target. Shift+R after a Move queues the lock (`systems/controls/commands.md > Unit
-//! Command`: a Shift-queued command is appended to the queue; design change), which starts once the Rocketmen have
+//! Command`: a Shift-queued command is appended to the queue), which starts once the Rocketmen have
 //! arrived and fires its homing missiles into an enemy structure. A Shift+right-click on the ground queues a Move
 //! behind a lock on a building, which goes on until the building dies (Verification). The panel as plain data is
 //! `command_ui::interface::tests::rocketman`'s.

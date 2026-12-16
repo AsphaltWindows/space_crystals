@@ -83,7 +83,11 @@ mod tests {
     #[test]
     fn the_gunner_follows_the_design() {
         let attack = assert_infantry(ObjectKind::Gunner);
-        assert_eq!(attack.attack_type, AttackType::TailDisjointed, "design change 0304");
+        assert_eq!(
+            attack.attack_type,
+            AttackType::TailDisjointed,
+            "`factions/cults/units/gunner.md > AttackAttributes`"
+        );
         assert!(can_target_ground(attack.attack_type), "CanTargetGround: true (derived)");
         assert_eq!(
             (attack.target_domain, attack.target_type, attack.damage),

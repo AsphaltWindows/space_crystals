@@ -92,7 +92,7 @@ fn a_load_is_kept_through_another_order_and_a_drop_off_order_delivers_it() {
     assert_eq!(
         t.sim().validate(&empty),
         Err(Reject::NothingToDeliver),
-        "design change 0140"
+        "`factions/colonists/economy.md > Drop Off`"
     );
     gather(&mut t, 1, &[3], 2);
     run_to(&mut t, 200, "it has its load", |t| load(t, 3) == LOAD);

@@ -105,7 +105,7 @@ mod tests {
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
             (Some(50.0), None, Armor::NONE, 8.0),
-            "design change 0403: SightRange 8, was 6"
+            "SightRange 8 (`factions/cults/units/sparrow.md > Placeholder stats`)"
         );
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, true));
         let unit = def.unit.as_ref().unwrap();
@@ -118,7 +118,10 @@ mod tests {
             max_centripetal_acceleration: 0.5,
             idle_circle_gu: None,
         };
-        assert_eq!(unit.movement, glider, "design change 0355: 0.5, was 1");
+        assert_eq!(
+            unit.movement, glider,
+            "MaxCentripetalAcceleration 0.5 (`factions/cults/units/sparrow.md > Placeholder stats`)"
+        );
         let turret = unit.turret.expect("a turret");
         assert!((turret.turn_angle.to_degrees() - 45.0).abs() < 1e-4, "a 45° cone");
         assert!((turret.turn_rate.to_degrees() - 8.0).abs() < 1e-4, "8° a frame");
@@ -138,7 +141,11 @@ mod tests {
         assert_eq!(timings(&attack), ((1, 1, 1, 1), 4), "12 damage a second");
         assert_eq!((unit.rugged_terrain_defense_bonus, unit.worker), (None, None));
         // SeparationRadius 48 su: it must exceed the 40 su Silhouette.
-        assert_eq!(unit.separation_radius, Some(48.0), "design change 0405: 48, was 32");
+        assert_eq!(
+            unit.separation_radius,
+            Some(48.0),
+            "SeparationRadius 48 (`systems/units.md > Air Collision`)"
+        );
         assert!(48.0 > def.silhouette().unwrap().max_element());
         assert_eq!(
             (

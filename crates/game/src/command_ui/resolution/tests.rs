@@ -315,7 +315,7 @@ fn each_unit_resolves_a_right_click_for_itself() {
         assert_eq!(
             resolved(unit, own()),
             Some(object(2)),
-            "0059: a right-click never attacks"
+            "a right-click never attacks (`systems/controls/commands.md > Attack`)"
         );
         assert_eq!(resolved(unit, neutral_unit()), Some(object(9)));
         assert_eq!(resolved(unit, patch()), Some(object(8)));

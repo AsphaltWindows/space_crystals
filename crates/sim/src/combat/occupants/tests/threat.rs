@@ -59,7 +59,7 @@ fn a_garrison_threatens_what_its_units_inside_could_attack() {
     assert_eq!(
         threat(&[disciple]),
         Threat::NONE,
-        "a Disciple, who fires nothing (0450)"
+        "a Disciple, who fires nothing (`factions/cults/structures/garrison.md > Garrisoning > Weapons`)"
     );
     assert_eq!(
         threat(&[gunner, disciple]),
