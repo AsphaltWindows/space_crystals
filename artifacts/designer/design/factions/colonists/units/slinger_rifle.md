@@ -19,7 +19,7 @@ The **ground form of the Slinger**: the same infantry as the Slinger (Missile), 
 - AttackType: FullyConnected (Ranged)
 - TargetDomain: Ground
 - TargetType: SingleTarget
-- Damage: **10** (user, 2026-12-16; damage-per-shot ordering: systems/units.md > Infantry relationships > Damage per shot); the same gun as the Legionnaire (Rifle)
+- Damage: **10** (**settled**, user, 2026-12-16; damage-per-shot ordering: systems/units.md > Infantry relationships > Damage per shot); the same gun as the Legionnaire (Rifle)
 - Range: 4 grid units (placeholder; **the same tier as the Legionnaire (Rifle) and the Guard**, shorter than the Slinger (Missile)'s: user, 2026-12-15; systems/units.md > Infantry relationships > Base range and speed tiers)
 - MinRange: 0
 - AimDuration: 3 frames

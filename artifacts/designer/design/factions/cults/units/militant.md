@@ -38,7 +38,7 @@ The Militant is the Cults' basic combat infantry, trained from a Recruit at the 
 - AttackType: FullyConnected
 - TargetDomain: Universal
 - TargetType: SingleTarget
-- Damage: **4** (user, 2026-12-16; damage-per-shot ordering: systems/units.md > Infantry relationships > Damage per shot)
+- Damage: **4** (**settled**, user, 2026-12-16; damage-per-shot ordering: systems/units.md > Infantry relationships > Damage per shot)
 - Range: 4 grid units (placeholder; **the same as the Peacekeeper's**: user, 2026-12-15)
 - MinRange: 0
 - AimDuration: 2 frames

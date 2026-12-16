@@ -39,7 +39,7 @@ The Gunner is the Cults' heavier-hitting combat infantry, trained from a Recruit
 - CanTargetGround: true (derived): the Gunner can **Attack Ground**, like every attack that can miss.
 - TargetDomain: Ground
 - TargetType: SingleTarget
-- Damage: **14** (user, 2026-12-16; damage-per-shot ordering: systems/units.md > Infantry relationships > Damage per shot) (was 16)
+- Damage: **14** (**settled**, user, 2026-12-16; damage-per-shot ordering: systems/units.md > Infantry relationships > Damage per shot) (was 16)
 - Range: 5 grid units (placeholder; **at least the range of every infantry faster than it**, i.e. all but the Rocketman: user, 2026-12-15; tier: with the Grenadier, above the Guard and Rifle Legionnaire, below the Slinger (Missile, air only) and the Rocketman: systems/units.md > Infantry relationships > Base range and speed tiers; **6** with Long Barrels, Gunworks one-off, user 2026-12-14: factions/cults/structures/gunworks.md > Research)
 - MinRange: 2
 - AimDuration: 4 frames (placeholder; **relatively long**, longer than the Militant's: user, 2026-12-15)

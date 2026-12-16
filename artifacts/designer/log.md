@@ -3075,3 +3075,7 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 ## 2026-12-16T07:15:00Z — Guard damage 8; Q0288 answered D
 - User: Guard damage per shot = Peacekeeper's 8, fires faster (replaces Peacekeeper > Guard burst). 18 was an old placeholder. Change 0731.
 - Q0288: user chose D (stall accepted without a rally point). Remarked backward steps seem strange in general; to raise with Q0289. Change 0732.
+
+## 2026-12-16T16:30:00Z — Q0289 A; damage settled; Q0290
+- Q0289: user chose A (slide toward the stepping side). Change 0733. Backward-step rule offered, not chosen (loose end).
+- User: damage-per-shot values settled. Q0290 answered from docs (note wording: round infantry). Change 0734.
