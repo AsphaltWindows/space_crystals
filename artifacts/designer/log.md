@@ -3088,3 +3088,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T17:25:00Z — Grenadier description
 - User confirmed rewording: low damage per unit over a large area. Change 0737.
+
+## 2026-12-16T17:35:00Z — Grenadier wording clarified
+- User: "moderate-high" meant the area size. Grenadier wording adjusted. Change 0738.
