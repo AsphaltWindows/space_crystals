@@ -129,6 +129,7 @@ UNIT_CODE = {
     'militant_con': ('C', 'MC'), 'militant_met': ('C', 'MM'), 'militant_both': ('C', 'MB'),
     'gunner_con': ('C', 'GC'), 'gunner_met': ('C', 'GM'), 'gunner_both': ('C', 'GB'),
     'disciple_staff': ('C', 'DS'), 'disciple_hands': ('C', 'DH'), 'disciple_lantern': ('C', 'DL'),
+    'disciple_con': ('C', 'DC'), 'disciple_met': ('C', 'DM'), 'disciple_both': ('C', 'DB'),
 }
 
 

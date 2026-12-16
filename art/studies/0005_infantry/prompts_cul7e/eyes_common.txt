@@ -1,0 +1,4 @@
+The first image is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+Edit only the eyes, as described below. Keep everything else in the first image exactly as it is: the camera and framing; the figure's size, position and pose; the face, its features and its expression; the long blue hood and shawl; the body, the clothes and their colours; the hands and the staff, exactly as they are; the crystal, wherever it is; the light, the ground and the shadow. Add no other objects or figures, no text, no frame and no interface.
+

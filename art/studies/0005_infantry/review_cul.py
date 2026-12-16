@@ -250,6 +250,36 @@ LOOKS4_NOTES = [
     'low and crouched, low with cyan arms; the weapon tells Militant from Gunner in every look.',
     'The Constitution Gunner\'s muzzle stands highest, at about 39 su: the sprite frame must allow it.',
 ]
+# Round 7 (2026-12-16): the Disciple's augmented looks (figures_cul7.py, prompts_cul7/: each painted with its augmented
+# Recruit as the reference for the body and C6-N-DS2 as the reference for the dress and the staff).
+DISCIPLE4_ROUND = 'cul7'
+DISCIPLE4 = [  # (unit key, look, my pick: a model or an edit's code, [(edit code, file, caption)])
+    ('disciple_con', 'Constitution', 'C7-P-DC4', [
+        ('C7-P-DC1', 'cul7e/C7-P-DC1.jpg', 'Pro edit: the right hand on the staff'),
+        ('C7-P-DC4', 'cul7e/C7-P-DC4.jpg', 'DC1 with glowing eyes'),
+        ('C7-P-DC5', 'cul7e/C7-P-DC5.jpg', 'DC1 with brighter eyes')]),
+    ('disciple_met', 'Metabolism', 'gemini-3-pro-image', []),
+    ('disciple_both', 'Both', 'gemini-3.1-flash-image', []),
+]
+# The user (2026-12-16): "They should all have glowing eyes even the disciple without any augmentations": Pro edits
+# (prompts_cul7e/eyes_*) of C6-N-DS2 (cul7e_ds: DS4, DS5) and C7-P-DC1 (cul7e_dc: DC4, DC5).
+DISCIPLE4_BASE = [('C6-N-DS4', 'cul6e/C6-N-DS4.jpg', 'DS2 with glowing eyes'),
+                  ('C6-N-DS5', 'cul6e/C6-N-DS5.jpg', 'DS2 with brighter eyes')]
+DISCIPLE4_BASE_PICK = 'C6-N-DS4'
+DISCIPLE4_NOTES = [
+    'Glowing eyes on all four, as you asked: C6-N-DS2 and C7-P-DC1 got them by Pro edits (DS4 and DC4; DS5 and DC5 '
+    'are brighter). Metabolism and Both had them already, with the glowing veins, which stay theirs.',
+    'The augmented looks are painted over our block-outs of the augmented Recruit\'s body wearing the Disciple\'s '
+    'hood, shawl, bag and staff, with that Recruit as the reference for the body (C3-P-RC, C3-P-RM, C3-P-RB2) and '
+    'C6-N-DS2 for the rest. Constitution stands upright and heavy, with shards breaking through the shawl; '
+    'Metabolism and Both crouch low, the left hand open and ready, as the Recruit\'s do.',
+    'Constitution: in both paintings the right hand hung open beside the staff, as the reference Recruit\'s hands '
+    'hang. A Pro edit from words alone closed it round the staff (C7-P-DC1). With a crop of a good grip as the '
+    'reference, the staff swung down sideways (DC2, DC3), so those are left out.',
+    'Metabolism: C7-N-DM moved the staff into the left hand, so C7-P-DM. Both: C7-P-DB did the same, so C7-N-DB.',
+    'At true size the staff\'s line and its glowing top mark all four; the crystal on the Constitution and Both '
+    'shoulders shows as cyan glints, and the eyes as a point of cyan in the hood.',
+]
 # Round 6 (2026-12-16): the Disciple (figures_cul6.py, prompts_cul6/, C2-N-RH1 as the look reference): the hood and
 # shawl the user kept for it, the sash and patch, the bags of sand the user asked for, and three caster's props.
 DISCIPLE_ROUND = 'cul6'
@@ -394,6 +424,38 @@ def main(out):
   <div class="quad hands">{grips}</div>
   <details><summary>The rifle's colours we tried</summary><div class="quad">{rifle_cards}</div>{rifle_rows}</details>
   {hands_html}'''
+    d4_ims, d4_rows = [], []
+    cards = [card(load('cul6e/C6-N-DS2.jpg'), 'Your pick', 'Disciple, unaugmented', pick=True, label_code='C6-N-DS2')]
+    for c, f, cap in DISCIPLE4_BASE:
+        im = load(f)
+        cards.append(card(im, cap + (' · my pick' if c == DISCIPLE4_BASE_PICK else ''), 'Disciple, unaugmented',
+                          label_code=c))
+        if c == DISCIPLE4_BASE_PICK:
+            d4_ims.append((c, im, 'Unaugmented · my pick', False))
+    d4_rows.append(f'''<section class="unit" aria-labelledby="d4-base">
+  <div class="unithead"><h3 id="d4-base">Disciple, unaugmented</h3><span class="size">your pick, with glowing eyes</span></div>
+  <div class="trio">{''.join(cards)}</div>
+</section>''')
+    for key, look, mine, edits in DISCIPLE4:
+        title = f'Disciple, {look}'
+        cards = [card(Image.open(os.path.join(out, f'inputs_{DISCIPLE4_ROUND}', f'{key}.png')).convert('RGB'),
+                      'Our block-out', title, label_code=code(DISCIPLE4_ROUND, None, key))]
+        picks = [(code(DISCIPLE4_ROUND, m, key), painting(out, DISCIPLE4_ROUND, m, key), label, m == mine)
+                 for m, label in MODELS]
+        picks += [(c, load(f), cap, c == mine) for c, f, cap in edits]
+        for c, im, label, is_mine in picks:
+            if im:
+                cards.append(card(im, label + (' · my pick' if is_mine else ''), title, label_code=c))
+                if is_mine:
+                    d4_ims.append((c, im, f'{look} · my pick', False))
+        d4_rows.append(f'''<section class="unit" aria-labelledby="d4-{key}">
+  <div class="unithead"><h3 id="d4-{key}">{title}</h3><span class="size">our block-out, both painters{', edits' if edits else ''}</span></div>
+  <div class="{'quad' if len(cards) > 3 else 'trio'}">{''.join(cards)}</div>
+</section>''')
+    d4_cards = ''.join(card(im, cap, 'Disciple', pick=p, label_code=c) for c, im, cap, p in d4_ims)
+    d4_strip = strip([(tile(im, PX), cap.split(' ·')[0], c) for c, im, cap, _p in d4_ims],
+                     'The Disciple\'s four looks at game size', 'The Disciple\'s four looks')
+    d4_notes = ''.join(f'<li>{n}</li>' for n in DISCIPLE4_NOTES)
     disc_first = []
     disc_tiles = [(tile(pick_im, PX), 'Recruit', PICK[0]), (tile(load('cul4e/C4-N-MI7.jpg'), PX), 'Militant', 'C4-N-MI7'),
                   (tile(load('cul4/gemini-3.1-flash-image_gunner_shoulder_0.jpg'), PX), 'Gunner', 'C4-N-GS')]
@@ -530,12 +592,22 @@ code {{ font-family: var(--mono); font-size: .85em }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · Cults · the Disciple</p>
+    <p class="eyebrow">Study 0005 · Cults · the Disciple's four looks</p>
     <h1>Cults Infantry Concepts</h1>
-    <p>The Disciple, the Cults' spell caster, with your changes to C6-N-DS: C2-P-RH1's longer hood and shawl, one bag of sand, its stick kept. Under it, the first Disciple paintings; below, the Militant's and the Gunner's four looks, all chosen; the weapons round; the Recruit's four looks.</p>
+    <p>The Disciple's four looks: your C6-N-DS2 with the glowing eyes you asked for, and its Constitution, Metabolism and Both looks, painted over block-outs of the augmented bodies wearing the hood, shawl, bag and staff. Under them, every painting and edit by look; then the Disciple's first round; below, the Militant's and the Gunner's four looks, the weapons round and the Recruit's four looks.</p>
     <p class="muted">Every image has a code in its corner: C2-P-RH is Cults round 2 (round 1 had the Militant), Pro, Recruit with the hood; N is Nano Banana 2, B our block-out; a number after it is an edit of that painting (C2-P-RH1).</p>
-    <p class="ask"><b>To answer:</b> is C6-N-DS2 the Disciple (my pick), or DS1 or DS3? Then its four augmented looks, as for the Militant.</p>
+    <p class="ask"><b>To answer:</b> are these the Disciple's four looks: C6-N-DS4, C7-P-DC4, C7-P-DM and C7-N-DB (my picks)? Or do you want the brighter eyes of DS5 and DC5?</p>
   </div>
+  <section aria-labelledby="disciple4">
+    <h2 id="disciple4">The Disciple's four looks</h2>
+    <section class="unit" aria-labelledby="d4-picks">
+      <div class="unithead"><h3 id="d4-picks">Unaugmented, Constitution, Metabolism, both</h3><span class="size">my picks</span></div>
+      <div class="quad">{d4_cards}</div>
+      {d4_strip}
+      <ul>{d4_notes}</ul>
+    </section>
+    {''.join(d4_rows)}
+  </section>
   <section aria-labelledby="disciple">
     <h2 id="disciple">The Disciple</h2>
     <section class="unit" aria-labelledby="d-edits">

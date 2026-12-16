@@ -112,10 +112,16 @@ def recruit(root, look):
         rot=(0, 0, R(30)))
     if L.get('hood'):
         # The Disciple (figures_cul6): a hood shading the face and a shawl over the shoulders and upper arms, in
-        # player colour, as round 2's recruit_hood, in place of the head wrap and the scarf.
+        # player colour, as round 2's recruit_hood, in place of the head wrap and the scarf. 'long' (figures_cul7,
+        # after the concept the user chose, C6-N-DS2, with C2-P-RH1's hood): the hood rising to a soft peak, the
+        # shawl longer.
+        lng = L['hood'] == 'long'
         ball('hood', S(2.5, 2.2, 2.7), P(hx - 0.75, 0, hz + 0.25), M['tc'], root, segs=16, rings=8)
-        tbox('shawl', S(5.6 * kk, 9.6 * k / 0.88, 5.8), P(0.35 + lean * 0.7, 0, 23.4 - drop), M['tc'], root,
-             tx=0.55, ty=0.42, bevel=0.4 * SU, rot=(0, R(5 + lean * 2), 0))
+        if lng:
+            seg('hood_peak', (hx - 1.0, 0, hz + 2.0), (hx - 1.7, 0, hz + 3.5), 2.0, 1.8, M['tc'], root, taper=0.25)
+        sh = 7.0 if lng else 5.8
+        tbox('shawl', S(5.6 * kk, 9.6 * k / 0.88, sh), P(0.35 + lean * 0.7, 0, 23.4 - drop - (sh - 5.8) / 2), M['tc'],
+             root, tx=0.55, ty=0.42, bevel=0.4 * SU, rot=(0, R(5 + lean * 2), 0))
     else:
         # Player colour on the head: the wrap with its loose end down the back, the scarf round the neck.
         ball('head_wrap', S(2.35, 2.0, 1.9), P(hx - 0.7, 0, hz + 0.9), M['tc'], root, segs=14, rings=7)
