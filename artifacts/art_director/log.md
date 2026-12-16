@@ -68,3 +68,4 @@
 - The user chose C6-N-DS4 (DS2 with the softer glowing eyes) for the unaugmented Disciple: saved over DS2 and credited; the Cults page's version 13 asks about the other three.
 - The user: C7-P-DM wasn't holding its staff (it had three hands): C7-P-DM1. DC4 was good but its hood had shrunk to a scarf: hood edits DC6 to DC8, then DC9 and DC10 (the peak lowered) and DC11 (DC7's side flaps cut), my pick. My picks C7-P-DC11, C7-P-DM1, C7-N-DB; the Cults page's version 14.
 - The user asked to see the recommended Disciple looks in a single strip: one image of the four picks at the same scale at the top of the Cults page (version 15).
+- The user approved the Disciple's four looks ("Looks good. I approve"): C6-N-DS4, C7-P-DC11, C7-P-DM1, C7-N-DB, saved and credited; the Cults infantry concepts are complete. On to the Colonists.

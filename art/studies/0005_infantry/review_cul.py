@@ -472,9 +472,9 @@ def main(out):
         picks += [(c, load(f), cap, c == mine) for c, f, cap in edits]
         for c, im, label, is_mine in picks:
             if im:
-                cards.append(card(im, label + (' · my pick' if is_mine else ''), title, label_code=c))
+                cards.append(card(im, label, title, pick=is_mine, label_code=c))
                 if is_mine:
-                    d4_ims.append((c, im, f'{look} · my pick', False))
+                    d4_ims.append((c, im, look, True))
         d4_rows.append(f'''<section class="unit" aria-labelledby="d4-{key}">
   <div class="unithead"><h3 id="d4-{key}">{title}</h3><span class="size">our block-out, both painters{', edits' if edits else ''}</span></div>
   <div class="{'quad' if len(cards) > 3 else 'trio'}">{''.join(cards)}</div>
@@ -484,7 +484,7 @@ def main(out):
     d4_one = (f'<figure class="onestrip"><img src="{uri(strip_im, "JPEG")}" alt="The Disciple\'s four looks side by '
               f'side: ' + ', '.join(f"{c} ({cap.split(' ·')[0]})" for c, _im, cap, _p in d4_ims) +
               f'" width="{strip_im.width}" height="{strip_im.height}"><figcaption>The four looks side by side, at the '
-              f'same scale: your pick, then my picks</figcaption></figure>')
+              f'same scale, as you approved them</figcaption></figure>')
     d4_cards = ''.join(card(im, cap, 'Disciple', pick=p, label_code=c) for c, im, cap, p in d4_ims)
     d4_strip = strip([(tile(im, PX), cap.split(' ·')[0], c) for c, im, cap, _p in d4_ims],
                      'The Disciple\'s four looks at game size', 'The Disciple\'s four looks')
@@ -628,17 +628,17 @@ code {{ font-family: var(--mono); font-size: .85em }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · Cults · the Disciple's four looks</p>
+    <p class="eyebrow">Study 0005 · Cults · infantry concepts complete</p>
     <h1>Cults Infantry Concepts</h1>
     <p>The Disciple's four looks: your C6-N-DS2 with the glowing eyes you asked for, and its Constitution, Metabolism and Both looks, painted over block-outs of the augmented bodies wearing the hood, shawl, bag and staff. Under them, every painting and edit by look; then the Disciple's first round; below, the Militant's and the Gunner's four looks, the weapons round and the Recruit's four looks.</p>
     <p class="muted">Every image has a code in its corner: C2-P-RH is Cults round 2 (round 1 had the Militant), Pro, Recruit with the hood; N is Nano Banana 2, B our block-out; a number after it is an edit of that painting (C2-P-RH1).</p>
-    <p class="ask"><b>To answer:</b> C6-N-DS4 is chosen. Are C7-P-DC11 (Constitution, the hood fixed), C7-P-DM1 (Metabolism, now holding the staff) and C7-N-DB (Both) the other three?</p>
+    <p class="ask"><b>Done:</b> you approved the Disciple's four looks on 2026-12-16, so every Cults infantry unit has its four looks. Next: the Colonists.</p>
   </div>
   <section aria-labelledby="disciple4">
     <h2 id="disciple4">The Disciple's four looks</h2>
     {d4_one}
     <section class="unit" aria-labelledby="d4-picks">
-      <div class="unithead"><h3 id="d4-picks">Unaugmented, Constitution, Metabolism, both</h3><span class="size">your pick, then my picks</span></div>
+      <div class="unithead"><h3 id="d4-picks">Unaugmented, Constitution, Metabolism, both</h3><span class="size">your picks, 2026-12-16</span></div>
       <div class="quad">{d4_cards}</div>
       {d4_strip}
       <ul>{d4_notes}</ul>
