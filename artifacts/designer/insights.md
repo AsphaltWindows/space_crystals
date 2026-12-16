@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 - **A0001 (Art Director)**: unit sizes for modelling: (1) **deferred** (user, 2026-12-15: hold off on vehicles, infantry first with descriptions; 0695); (2) drawn size vs Silhouette (AD rec a: hull fills it, thin parts overhang up to 8 su); (3) native pixel scale 32 / 48 / 64 px per tile (AD rec 64). Written before infantry became 27/41 su near-circles.
-- **Q0282**: 'Blocked near the target' 3 GU: from centre (A) or edge to edge (B, as built)? Not blocking.
 
 
 

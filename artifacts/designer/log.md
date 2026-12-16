@@ -2978,3 +2978,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T00:20:26Z — Q0280 point 3
 - User chose B: damage by distance has MaxDamage up to half the attacker's width from its centre. damage_by_distance.md, lancer.md. Change 0697. Q0282 arrived (blocked-near radius).
+
+## 2026-12-16T00:56:49Z — Q0282
+- User chose A: blocked-near-target 3 GU (object targets) measured from the attacker's centre. command_behaviors.md. Change 0698.
