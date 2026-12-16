@@ -1,6 +1,8 @@
 """Study 0005 Colonists review page: the Legionnaire, the base of the Colonists' look.
 
-Round 8 (edits prompts_col8e/), on top: the tail in its earlier shape from the lower root, a little shorter, and the
+Round 9 (edits prompts_col9e/), on top: the pair the user chose on 2026-12-16, L3-N-LC28 + L5-N-LG7, after the
+sword form's holstered gun was made the one the rifle form holds.
+Round 8 (edits prompts_col8e/), folded: the tail in its earlier shape from the lower root, a little shorter, and the
 gun holstered as in L3-N-LC5.
 Round 7 (edits prompts_col7e/), folded: the user's four changes to round 6's pair (L6-N-LG's gun, the sabre higher
 at the hip, the tail starting lower, the eyes glowing alike), by Pro edits one or two changes at a time.
@@ -58,6 +60,12 @@ PICK = ('L3-N-LC1', 'col4e/L3-N-LC1.jpg', 'Your pick: the closed helmet')
 GUNFIX = [('L3-N-LC3', 'col4e/L3-N-LC3.jpg', 'The bulky gun, by words'),
           ('L3-N-LC4', 'col4e/L3-N-LC4.jpg', "The bulky gun, after L3-N-LO1's")]
 GUN = (300, 200, 520, 440)  # the right hip and the gun
+# Round 9: the user, on round 8's pair (2026-12-16): "This is good but now the guns look different. I'd like the gun he's
+# holding to be holstered in that manner. Otherwise this is good and we can move onto the slinger".
+PAIR9 = [('L3-N-LC28', 'col9e/L3-N-LC28.jpg', 'Sword form: L3-N-LC28'), ('L5-N-LG7', 'col8e/L5-N-LG7.jpg', 'Rifle form: L5-N-LG7')]
+GUNS9 = [('L3-N-LC27', 'col8e/L3-N-LC27.jpg', (330, 200, 580, 520)), ('L3-N-LC28', 'col9e/L3-N-LC28.jpg', (330, 200, 580, 520)),
+         ('L5-N-LG7', 'col8e/L5-N-LG7.jpg', (470, 160, 780, 310))]
+
 # Round 8: the user, on round 7's pair (2026-12-16): "this looks better but let's adjust the tail to be in the original shape
 # (maybe a little shorter since it starts lower now) and the way that the guy [gun] is holstered seems a bit strange. If we
 # could fullow the L3-N-LC5 example for gun hostering that would be good".
@@ -419,6 +427,11 @@ def main(out):
                      + ''.join(step_fig(load(os.path.join(out, f)), c, lab) for c, f, lab in figs) + '</div>'
                      for row, figs in STEPS8)
     notes8 = ''.join(f'<li>{n}</li>' for n in NOTES8)
+    pair9 = [(c, load(os.path.join(out, f)), lab) for c, f, lab in PAIR9]
+    pair9_cards = ''.join(card(im, lab, sabre if i == 0 else rifle_t, pick=True, label_code=c)
+                          for i, (c, im, lab) in enumerate(pair9))
+    pair9_lineup = lineup([(c, im, 'Sword' if i == 0 else 'Rifle') for i, (c, im, _l) in enumerate(pair9)], 'The pair')
+    gun9_figs = ''.join(head_fig(load(os.path.join(out, f)), c, f'{c}: the gun, 2x', box) for c, f, box in GUNS9)
     ref = shot(uri(load(os.path.join(out, PAIR[0][1])).crop((180, 0, 820, 760)).resize((345, 410), Image.LANCZOS), 'JPEG'),
                'Your sword form, L3-N-LC5: the whole figure', 345, 'L3-N-LC5')
     picks = [(PICK[0], load(os.path.join(out, PICK[1])), PICK[2])] + [(c, load(os.path.join(out, f)), lab) for c, f, lab in GUNFIX]
@@ -512,13 +525,13 @@ code {{ font-family: var(--mono); font-size: .85em }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · Colonists · the Legionnaire, in pairs</p>
+    <p class="eyebrow">Study 0005 · Colonists · the Legionnaire, chosen</p>
     <h1>Colonists Infantry Concepts</h1>
     <div class="introrow">
       <div class="introtext">
-        <p>The Legionnaire in both its forms, side by side. You found round 7 better and asked for two more changes: the tail in its earlier shape, a little shorter now that it starts lower, and the gun holstered the way L3-N-LC5 holsters it. Both are in this pair: <b>L3-N-LC27</b> and <b>L5-N-LG7</b>.</p>
-        <p class="muted">Every image has a code in its corner: L3-N-LC27 is the twenty-seventh edit of L3-N-LC (Colonists round 3, Nano Banana 2, closed helmet); L5-N-LG7 is the seventh edit of round 5's painting of it holding its gun; P is Pro, B our block-out.</p>
-        <p class="ask"><b>To answer:</b> is this pair the Legionnaire? If so, it becomes the concept for both forms.</p>
+        <p>The Legionnaire in both its forms: you chose <b>L3-N-LC28</b>, the sword form, and <b>L5-N-LG7</b>, the rifle form, on 2026-12-16. It is the base of the Colonists' look. The Slinger comes next, on its own page.</p>
+        <p class="muted">Every image has a code in its corner: L3-N-LC28 is the twenty-eighth edit of L3-N-LC (Colonists round 3, Nano Banana 2, closed helmet); L5-N-LG7 is the seventh edit of round 5's painting of it holding its gun; P is Pro, B our block-out.</p>
+        <p class="ask"><b>Chosen</b> on 2026-12-16. Saved as the Legionnaire's concept: <code>previews/legionnaire/concept.jpg</code> and <code>concept_rifle.jpg</code>.</p>
       </div>
       <figure class="ref">
         {ref}
@@ -526,25 +539,37 @@ code {{ font-family: var(--mono); font-size: .85em }}
       </figure>
     </div>
   </div>
-  <section aria-labelledby="pair8">
-    <h2 id="pair8">The pair</h2>
-    <div class="duo">{pair8_cards}</div>
-    <p class="muted">The sword form carries L6-N-LG's gun holstered snug at the right hip; the rifle form fires it from the shoulder, its sabre sheathed at the belt. In both, the tail starts low and arcs down to the ground.</p>
-    <div class="lineups">{pair8_lineups}</div>
+  <section aria-labelledby="pair9">
+    <h2 id="pair9">Your pick</h2>
+    <div class="duo">{pair9_cards}</div>
+    <div class="headrow guns">{gun9_figs}</div>
+    <p class="muted">The last change: the sword form holsters the gun the rifle form holds, snug down the thigh (L3-N-LC28, from a crop of L5-N-LG7's gun). Above, at twice the painting's size: L3-N-LC27's holster before, L3-N-LC28's, and the gun in L5-N-LG7's hands.</p>
+    <div class="lineups">{pair9_lineup}</div>
   </section>
-  <section aria-labelledby="tails8">
-    <h2 id="tails8">Up close: the tail and the holster</h2>
-    <div class="headrow edits">{tails8}</div>
-    <p class="muted">Round 7's pair beside this one: the hips and the whole tail.</p>
-  </section>
-  <section aria-labelledby="steps8">
-    <h2 id="steps8">Step by step</h2>
-    <div class="heads">{steps8}</div>
-  </section>
-  <section aria-labelledby="notes8">
-    <h2 id="notes8">What I saw in round 8</h2>
-    <ul>{notes8}</ul>
-  </section>
+  <details class="round">
+    <summary>Round 8: the tail in its earlier shape, the gun holstered as in L3-N-LC5</summary>
+    <div>
+      <section aria-labelledby="pair8">
+        <h2 id="pair8">The pair</h2>
+        <div class="duo">{pair8_cards}</div>
+        <p class="muted">The sword form carries L6-N-LG's gun holstered snug at the right hip; the rifle form fires it from the shoulder, its sabre sheathed at the belt. In both, the tail starts low and arcs down to the ground.</p>
+        <div class="lineups">{pair8_lineups}</div>
+      </section>
+      <section aria-labelledby="tails8">
+        <h2 id="tails8">Up close: the tail and the holster</h2>
+        <div class="headrow edits">{tails8}</div>
+        <p class="muted">Round 7's pair beside this one: the hips and the whole tail.</p>
+      </section>
+      <section aria-labelledby="steps8">
+        <h2 id="steps8">Step by step</h2>
+        <div class="heads">{steps8}</div>
+      </section>
+      <section aria-labelledby="notes8">
+        <h2 id="notes8">What I saw in round 8</h2>
+        <ul>{notes8}</ul>
+      </section>
+    </div>
+  </details>
   <details class="round">
     <summary>Round 7: L6-N-LG's gun, the sabre higher, the tail lower, the eyes alike</summary>
     <div>
@@ -719,7 +744,7 @@ code {{ font-family: var(--mono); font-size: .85em }}
     </div>
   </details>
   <footer>
-    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (round 8: edits <code>prompts_col8e/</code>; round 7: edits <code>prompts_col7e/</code>; round 6: <code>figures_col6.py</code>, <code>prompts_col6/</code>, edits <code>prompts_col6e/</code>; round 5: <code>figures_col5.py</code>, <code>prompts_col5/</code>, edits <code>prompts_col5e/</code>; round 4: <code>figures_col4.py</code>, edits <code>prompts_col4e/</code>; round 3: <code>figures_col3.py</code>, <code>prompts_col3/</code>, edits <code>prompts_col3e/</code>; round 2: <code>figures_col2.py</code>, <code>prompts_col2/</code>; round 1: <code>figures.py</code>). Sizes are placeholders until the design settles them. Round 1, all four factions: <a href="https://claude.ai/artifact/Gs6Kou5mPXMiND9ddMGKMN">Infantry Concepts</a>. The other factions: <a href="https://claude.ai/artifact/VjgTRCjiHipn39d9gQ3gfi">GDO</a>, <a href="https://claude.ai/artifact/PDSzXNmkcWt2hF8XNZaekk">Syndicate</a>, <a href="https://claude.ai/artifact/D74YSsBcrp9bfHT7zy6E3N">Cults</a>.</p>
+    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (round 9: edits <code>prompts_col9e/</code>; round 8: edits <code>prompts_col8e/</code>; round 7: edits <code>prompts_col7e/</code>; round 6: <code>figures_col6.py</code>, <code>prompts_col6/</code>, edits <code>prompts_col6e/</code>; round 5: <code>figures_col5.py</code>, <code>prompts_col5/</code>, edits <code>prompts_col5e/</code>; round 4: <code>figures_col4.py</code>, edits <code>prompts_col4e/</code>; round 3: <code>figures_col3.py</code>, <code>prompts_col3/</code>, edits <code>prompts_col3e/</code>; round 2: <code>figures_col2.py</code>, <code>prompts_col2/</code>; round 1: <code>figures.py</code>). Sizes are placeholders until the design settles them. Round 1, all four factions: <a href="https://claude.ai/artifact/Gs6Kou5mPXMiND9ddMGKMN">Infantry Concepts</a>. The other factions: <a href="https://claude.ai/artifact/VjgTRCjiHipn39d9gQ3gfi">GDO</a>, <a href="https://claude.ai/artifact/PDSzXNmkcWt2hF8XNZaekk">Syndicate</a>, <a href="https://claude.ai/artifact/D74YSsBcrp9bfHT7zy6E3N">Cults</a>.</p>
   </footer>
 </main>
 '''
