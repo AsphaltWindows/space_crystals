@@ -4,6 +4,8 @@
 
 The **ground form of the Slinger**: the same infantry as the Slinger (Missile), carrying a **plasma rifle**. Not directly produced: reached only by converting a Slinger (Missile), and it may convert back at will (factions/colonists/units/weapon_conversion.md).
 
+**Why a rifle, not a sabre** (user, 2026-12-16; confirmed after weighing a sabre): the rifle is the Legionnaire's **weaker** option, and it doesn't make sense for Slingers to be given the Legionnaire's better weapon. (Discussed: the missile form's long range already puts the Slinger in the back line, and a rifle keeps it there in both forms, without adding to melee clogging.)
+
 ## Entity Type - Unit
 ## Faction - Colonists
 ## UnitBase - HeavyInfantry (user, 2026-12-15: all Colonists infantry)

@@ -3041,3 +3041,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T05:07:21Z — Legionnaire uses; A0001 part 2
 - User: Rifle when melee clogged or for pulled-back low-health Legionnaires. Accepted AD drawn-size rule (A0001 2a): core/art_direction.md > Drawn Size. Change 0720.
+
+## 2026-12-16T05:14:15Z — Slinger rifle kept; Slinger look
+- User: Slinger keeps the rifle (Legionnaire's weaker weapon). Slinger look: Legionnaire-like armour + over-the-shoulder launcher protruding opposite the rifle hand. Legionnaire Rifle shows its sabre (handle on body, or sheathed at hip: open). slinger docs, legionnaire_sabre.md. Change 0721.
