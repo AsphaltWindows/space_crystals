@@ -110,12 +110,20 @@ def recruit(root, look):
     ball('head', S(2.15, 1.75, 2.5), P(hx, 0, hz), M['skin'], root)
     box('token', S(0.55, 0.45, 0.95), P(0.2 + lean * 0.8 + 2.3 * k, 0.35, 24.0 - drop), M['crystal'], root,
         rot=(0, 0, R(30)))
-    # Player colour on the head: the wrap with its loose end down the back, the scarf round the neck.
-    ball('head_wrap', S(2.35, 2.0, 1.9), P(hx - 0.7, 0, hz + 0.9), M['tc'], root, segs=14, rings=7)
-    if L.get('tail', True):  # the base look picked later (C2-N-RE5) has none: figures_cul4
-        seg('wrap_tail', (hx - 2.2, 0.4, hz + 0.4), (hx - 3.4, 1.0, hz - 4.2), 1.5, 0.5, M['tc'], root, taper=0.7)
-    seg('scarf', (0.3 + lean * 0.9, 0, 27.6 - drop), (0.6 + lean * 1.2, 0, 29.0 - drop), 4.0 * max(1, ak * 0.9),
-        3.6 * max(1, ak * 0.9), M['tc'], root, taper=0.85)
+    if L.get('hood'):
+        # The Disciple (figures_cul6): a hood shading the face and a shawl over the shoulders and upper arms, in
+        # player colour, as round 2's recruit_hood, in place of the head wrap and the scarf.
+        ball('hood', S(2.5, 2.2, 2.7), P(hx - 0.75, 0, hz + 0.25), M['tc'], root, segs=16, rings=8)
+        tbox('shawl', S(5.6 * kk, 9.6 * k / 0.88, 5.8), P(0.35 + lean * 0.7, 0, 23.4 - drop), M['tc'], root,
+             tx=0.55, ty=0.42, bevel=0.4 * SU, rot=(0, R(5 + lean * 2), 0))
+    else:
+        # Player colour on the head: the wrap with its loose end down the back, the scarf round the neck.
+        ball('head_wrap', S(2.35, 2.0, 1.9), P(hx - 0.7, 0, hz + 0.9), M['tc'], root, segs=14, rings=7)
+        if L.get('tail', True):  # the base look picked later (C2-N-RE5) has none: figures_cul4
+            seg('wrap_tail', (hx - 2.2, 0.4, hz + 0.4), (hx - 3.4, 1.0, hz - 4.2), 1.5, 0.5, M['tc'], root,
+                taper=0.7)
+        seg('scarf', (0.3 + lean * 0.9, 0, 27.6 - drop), (0.6 + lean * 1.2, 0, 29.0 - drop), 4.0 * max(1, ak * 0.9),
+            3.6 * max(1, ak * 0.9), M['tc'], root, taper=0.85)
     # Arms: bare and thick where the sleeves are torn off, else rolled sleeves; hands wrapped in cloth.
     for side in 'rl':
         s = -1 if side == 'r' else 1

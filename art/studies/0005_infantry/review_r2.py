@@ -128,6 +128,7 @@ UNIT_CODE = {
     'militant_port': ('C', 'MP'), 'gunner_shoulder': ('C', 'GS'),
     'militant_con': ('C', 'MC'), 'militant_met': ('C', 'MM'), 'militant_both': ('C', 'MB'),
     'gunner_con': ('C', 'GC'), 'gunner_met': ('C', 'GM'), 'gunner_both': ('C', 'GB'),
+    'disciple_staff': ('C', 'DS'), 'disciple_hands': ('C', 'DH'), 'disciple_lantern': ('C', 'DL'),
 }
 
 

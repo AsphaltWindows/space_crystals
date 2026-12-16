@@ -167,8 +167,8 @@ ARMED_NOTES = [
 LOOKS4 = [  # (unit, [(code, file, caption, picked by the user)])
     ('Militant', [('C4-N-MI7', 'cul4e/C4-N-MI7.jpg', 'Unaugmented', True),
                   ('C5-N-MC7', 'cul5e/C5-N-MC7.jpg', 'Constitution', True),
-                  ('C5-N-MM17', 'cul5e/C5-N-MM17.jpg', 'Metabolism · my pick', False),
-                  ('C5-N-MB19', 'cul5e/C5-N-MB19.jpg', 'Both · my pick', False)]),
+                  ('C5-N-MM17', 'cul5e/C5-N-MM17.jpg', 'Metabolism', True),
+                  ('C5-N-MB19', 'cul5e/C5-N-MB19.jpg', 'Both', True)]),
     ('Gunner', [('C4-N-GS', 'cul4/gemini-3.1-flash-image_gunner_shoulder_0.jpg', 'Unaugmented', True),
                 ('C5-N-GC', 'cul5/gemini-3.1-flash-image_gunner_con_0.jpg', 'Constitution', True),
                 ('C5-N-GM', 'cul5/gemini-3.1-flash-image_gunner_met_0.jpg', 'Metabolism', True),
@@ -249,6 +249,49 @@ LOOKS4_NOTES = [
     'At 64 px the four looks of each unit read apart as the Recruit\'s do: slim and upright, broad with cyan shoulders, '
     'low and crouched, low with cyan arms; the weapon tells Militant from Gunner in every look.',
     'The Constitution Gunner\'s muzzle stands highest, at about 39 su: the sprite frame must allow it.',
+]
+# Round 6 (2026-12-16): the Disciple (figures_cul6.py, prompts_cul6/, C2-N-RH1 as the look reference): the hood and
+# shawl the user kept for it, the sash and patch, the bags of sand the user asked for, and three caster's props.
+DISCIPLE_ROUND = 'cul6'
+DISCIPLE = [  # (unit key, title, what it holds, the model of the user's pick)
+    ('disciple_staff', 'Disciple, crystal staff', 'a tall staff, a raw crystal bound to its top', 'gemini-3.1-flash-image'),
+    ('disciple_hands', 'Disciple, crystal in its hands', 'a raw crystal cradled before the chest', None),
+    ('disciple_lantern', 'Disciple, crystal lantern', 'a staff with a cage hanging from its top', None),
+]
+# The user (2026-12-16): "I liked the longer hood thing from c2-p-rh1. Let's keep it to just 1 bag and I like the stick
+# from c6-n-ds": Pro edits of C6-N-DS (prompts_cul6e/ds_*; DS1 with C2-P-RH1, DS2 with a crop of its hood, DS3 words).
+DISCIPLE_EDITS = [  # (code, painting, caption)
+    ('C6-N-DS', 'cul6/gemini-3.1-flash-image_disciple_staff_0.jpg', 'Before'),
+    ('C6-N-DS1', 'cul6e/C6-N-DS1.jpg', 'C2-P-RH1 as the reference'),
+    ('C6-N-DS2', 'cul6e/C6-N-DS2.jpg', 'A crop of its hood as the reference'),
+    ('C6-N-DS3', 'cul6e/C6-N-DS3.jpg', 'From words alone'),
+]
+DISCIPLE_PICK = 'C6-N-DS2'  # the user, 2026-12-16: "C6-N-DS1 is good", then "Actually no DS2"
+DISCIPLE_NOTES = [
+    'Your changes to C6-N-DS: its stick kept, C2-P-RH1\'s longer hood and shawl, one bag of sand. Three Pro edits: '
+    'DS1 with all of C2-P-RH1 as the reference, DS2 with a crop of its hood and shawl, DS3 from words alone.',
+    'Your pick, and mine: C6-N-DS2, the closest to C2-P-RH1: the hood rises to a soft peak and the shawl falls over the shoulders '
+    'and upper arms to below the chest, its edge ragged. DS1 and DS3 also grew a long cape down the right side, and '
+    'DS3\'s hood rises to a tall point. All three kept the stick, the pose and the hand on it; the one bag hangs at the '
+    'front, by the knot.',
+    'The bag holds the sand it throws for Shroud, so the Shroud cloud would be swirling sand and dust, not mist: to '
+    'settle when we make the effect.',
+    'At true size the staff\'s line and its glowing top set the Disciple apart from the Recruit, from the Militant with '
+    'its rifle at the hip and from the Gunner with its rifle over the shoulder.',
+    'The staff\'s top stands at about 39 su, as high as the Gunner\'s muzzle: the sprite frame must allow it.',
+    'Next: its four augmented looks, as for the Militant; then how it looks channelling Shroud (its illusions play the '
+    'same animation), the sand cloud itself, and how the owner sees its illusions.',
+]
+DISCIPLE_FIRST_NOTES = [
+    'The design: the Cults\' spell caster, trained from a single Recruit, a "higher rank" who rose by consuming '
+    'crystals. No weapon. It channels Shroud, a cloud centred on it, standing still, and casts Mirage, four illusions '
+    'of itself that its owner sees differently.',
+    'On the base Recruit\'s body: the hood and shawl (C2-N-RH1 as the look reference) in place of the head wrap and '
+    'scarf, the sash and the trouser patch kept, three cloth bags of sand on the sash (you asked for bags while it '
+    'was being painted), and a caster\'s prop in three variants. You chose the staff, with C6-N-DS\'s stick.',
+    'At true size the crystal in its hands showed only as a glow on the chest, and the lantern read like a dimmer '
+    'staff, with more to model and animate (a hanging cage would swing). All six kept the camera, the size and the '
+    'pose on the first try.',
 ]
 MY_PICK = (None, None)  # round 2's "my pick" (C2-P-RH) is history now
 NOTES = [
@@ -351,6 +394,29 @@ def main(out):
   <div class="quad hands">{grips}</div>
   <details><summary>The rifle's colours we tried</summary><div class="quad">{rifle_cards}</div>{rifle_rows}</details>
   {hands_html}'''
+    disc_first = []
+    disc_tiles = [(tile(pick_im, PX), 'Recruit', PICK[0]), (tile(load('cul4e/C4-N-MI7.jpg'), PX), 'Militant', 'C4-N-MI7'),
+                  (tile(load('cul4/gemini-3.1-flash-image_gunner_shoulder_0.jpg'), PX), 'Gunner', 'C4-N-GS')]
+    for key, title, sub, chosen in DISCIPLE:
+        cards = [card(Image.open(os.path.join(out, f'inputs_{DISCIPLE_ROUND}', f'{key}.png')).convert('RGB'),
+                      'Our block-out', title, label_code=code(DISCIPLE_ROUND, None, key))]
+        for m, label in MODELS:
+            im = painting(out, DISCIPLE_ROUND, m, key)
+            if im:
+                cards.append(card(im, label, title, pick=m == chosen, label_code=code(DISCIPLE_ROUND, m, key)))
+        disc_first.append(f'''<section class="unit" aria-labelledby="d-{key}">
+  <div class="unithead"><h3 id="d-{key}">{title}</h3><span class="size">{sub}</span></div>
+  <div class="trio">{''.join(cards)}</div>
+</section>''')
+    disc_edits = []
+    for c, f, cap in DISCIPLE_EDITS:
+        im = load(f)
+        disc_edits.append(card(im, cap, 'Disciple', pick=c == DISCIPLE_PICK, label_code=c))
+        disc_tiles.append((tile(im, PX), 'Disciple', c))
+    disc_row = strip(disc_tiles, 'At game size, beside the Recruit, the Militant and the Gunner',
+                     'The base Recruit, Militant and Gunner, and the Disciple before and after your changes')
+    disc_first_notes = ''.join(f'<li>{n}</li>' for n in DISCIPLE_FIRST_NOTES)
+    disc_notes = ''.join(f'<li>{n}</li>' for n in DISCIPLE_NOTES)
     looks4 = []
     for unit, opts in LOOKS4:
         ims = [(c, load(f), cap, p) for c, f, cap, p in opts]
@@ -464,12 +530,25 @@ code {{ font-family: var(--mono); font-size: .85em }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · Cults · the Militant's and the Gunner's four looks</p>
+    <p class="eyebrow">Study 0005 · Cults · the Disciple</p>
     <h1>Cults Infantry Concepts</h1>
-    <p>The Militant and the Gunner in all four looks. The Militant's rifle is in red wood, as you picked, and the Metabolism and Both Militants now hold it by the grip, not at the magazine: before and after under the Militant row. The Gunner's four looks are as you approved them. Below: the weapons round, then the Recruit's four looks.</p>
+    <p>The Disciple, the Cults' spell caster, with your changes to C6-N-DS: C2-P-RH1's longer hood and shawl, one bag of sand, its stick kept. Under it, the first Disciple paintings; below, the Militant's and the Gunner's four looks, all chosen; the weapons round; the Recruit's four looks.</p>
     <p class="muted">Every image has a code in its corner: C2-P-RH is Cults round 2 (round 1 had the Militant), Pro, Recruit with the hood; N is Nano Banana 2, B our block-out; a number after it is an edit of that painting (C2-P-RH1).</p>
-    <p class="ask"><b>To answer:</b> do C5-N-MM17 and C5-N-MB19 hold the rifle right now? With them, the Militant's four looks are done.</p>
+    <p class="ask"><b>To answer:</b> is C6-N-DS2 the Disciple (my pick), or DS1 or DS3? Then its four augmented looks, as for the Militant.</p>
   </div>
+  <section aria-labelledby="disciple">
+    <h2 id="disciple">The Disciple</h2>
+    <section class="unit" aria-labelledby="d-edits">
+      <div class="unithead"><h3 id="d-edits">Your changes: the longer hood, one bag, C6-N-DS's stick</h3><span class="size">Pro edits of C6-N-DS</span></div>
+      <div class="quad">{''.join(disc_edits)}</div>
+      {disc_row}
+      <ul>{disc_notes}</ul>
+    </section>
+    <details><summary>Round 6 as first painted: three props by both models, and our block-outs</summary>
+      {''.join(disc_first)}
+      <ul>{disc_first_notes}</ul>
+    </details>
+  </section>
   <section aria-labelledby="looks4">
     <h2 id="looks4">The Militant's and the Gunner's four looks</h2>
     {''.join(looks4)}
