@@ -3133,3 +3133,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T20:10:00Z — Grenadier cycle
 - User: Grenadier 1.5 s. Change 0752.
+
+## 2026-12-16T20:20:00Z — Recruit cycle; cycles done
+- User: Recruit 0.75 s (starting point). All batch-1 whole cycles set. Change 0753.
