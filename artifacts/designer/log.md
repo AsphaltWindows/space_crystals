@@ -3062,3 +3062,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T05:31:22Z — Shields modest
 - User: keep Shields modest for all Colonists. combat.md, colonists overview, units.md. Change 0727.
+
+## 2026-12-16T05:32:36Z — Settled defined; toughness settled
+- User: settled = real values playtested for balance (not mechanics filler). Marked infantry HP/Shields/armour settled (Rocketman HP still a range). README, units.md, unit docs. Change 0728.
