@@ -160,18 +160,33 @@ ARMED_NOTES = [
 ]
 # Round 5 (2026-12-16): the Militant and the Gunner on the three augmented bodies (figures_cul5.py, prompts_cul5/, each
 # look painted with its augmented Recruit as the look reference); then the Both Gunner remade as a Pro edit of C5-N-GM
-# (prompts_cul5e/gb_*), because both paintings of it changed the carry.
+# (prompts_cul5e/gb_*), because both paintings of it changed the carry. The user then saw that the Militants did not
+# hold their rifles ("We can adjust the postures and hand positions of augmented recruits to give them weapons"): Pro
+# edits moved the hands onto the rifle (prompts_cul5e/mil_*), and the Both Militant was rebuilt from C5-N-MM1 with
+# C3-P-RB2's body (prompts_cul5e/mb_*), as the Both Gunner was.
 LOOKS4 = [  # (unit, [(code, file, caption, picked by the user)])
-    ('Militant', [('C4-N-MI', 'cul4/gemini-3.1-flash-image_militant_0.jpg', 'Unaugmented', True),
-                  ('C5-N-MC', 'cul5/gemini-3.1-flash-image_militant_con_0.jpg', 'Constitution · my pick', False),
-                  ('C5-N-MM', 'cul5/gemini-3.1-flash-image_militant_met_0.jpg', 'Metabolism · my pick', False),
-                  ('C5-N-MB', 'cul5/gemini-3.1-flash-image_militant_both_0.jpg', 'Both · my pick', False)]),
+    ('Militant', [('C4-N-MI3', 'cul4e/C4-N-MI3.jpg', 'Unaugmented · my pick', False),
+                  ('C5-N-MC3', 'cul5e/C5-N-MC3.jpg', 'Constitution · my pick', False),
+                  ('C5-N-MM1', 'cul5e/C5-N-MM1.jpg', 'Metabolism · my pick', False),
+                  ('C5-N-MB5', 'cul5e/C5-N-MB5.jpg', 'Both · my pick', False)]),
     ('Gunner', [('C4-N-GS', 'cul4/gemini-3.1-flash-image_gunner_shoulder_0.jpg', 'Unaugmented', True),
                 ('C5-N-GC', 'cul5/gemini-3.1-flash-image_gunner_con_0.jpg', 'Constitution · my pick', False),
                 ('C5-N-GM', 'cul5/gemini-3.1-flash-image_gunner_met_0.jpg', 'Metabolism · my pick', False),
                 ('C5-N-GB2', 'cul5e/C5-N-GB2.jpg', 'Both · my pick', False)]),
 ]
+HANDS = [  # the Militant's hands before and after: (look, before code, before file, after code, after file)
+    ('Unaugmented', 'C4-N-MI', 'cul4/gemini-3.1-flash-image_militant_0.jpg', 'C4-N-MI3', 'cul4e/C4-N-MI3.jpg'),
+    ('Constitution', 'C5-N-MC', 'cul5/gemini-3.1-flash-image_militant_con_0.jpg', 'C5-N-MC3', 'cul5e/C5-N-MC3.jpg'),
+    ('Metabolism', 'C5-N-MM', 'cul5/gemini-3.1-flash-image_militant_met_0.jpg', 'C5-N-MM1', 'cul5e/C5-N-MM1.jpg'),
+    ('Both', 'C5-N-MB', 'cul5/gemini-3.1-flash-image_militant_both_0.jpg', 'C5-N-MB5', 'cul5e/C5-N-MB5.jpg'),
+]
+HAND_BOX = (400, 270, 720, 590)
 LOOKS4_OTHERS = [  # (code, file, caption)
+    ('C5-N-MC4', 'cul5e/C5-N-MC4.jpg', 'Militant, Constitution: C5-N-MC\'s left arm moved, another try'),
+    ('C5-N-MB3', 'cul5e/C5-N-MB3.jpg', 'Militant, both: C5-N-MB\'s left arm moved'),
+    ('C4-N-MI4', 'cul4e/C4-N-MI4.jpg', 'Militant, unaugmented: both hands on, the rifle raised'),
+    ('C5-N-MM2', 'cul5e/C5-N-MM2.jpg', 'Militant, Metabolism: both hands on, the rifle raised'),
+    ('C5-N-MB1', 'cul5e/C5-N-MB1.jpg', 'Militant, both: both hands on, the rifle raised'),
     ('C5-P-MC', 'cul5/gemini-3-pro-image_militant_con_0.jpg', 'Militant, Constitution, Pro'),
     ('C5-P-MM', 'cul5/gemini-3-pro-image_militant_met_0.jpg', 'Militant, Metabolism, Pro'),
     ('C5-P-MB', 'cul5/gemini-3-pro-image_militant_both_0.jpg', 'Militant, both, Pro'),
@@ -184,9 +199,21 @@ LOOKS4_OTHERS = [  # (code, file, caption)
 LOOKS4_NOTES = [
     'Each weapon on the three augmented bodies you picked (C3-P-RC, C3-P-RM, C3-P-RB2), painted with that Recruit as '
     'the look reference, so that a Militant or a Gunner shows its augmentations as a Recruit does.',
-    'My picks are all Nano Banana 2\'s, the painter of your two picks: its Militants hold the rifle forward like '
-    'C4-N-MI (Pro\'s Constitution Militant holds it flat across the hips in one hand), and its Constitution and '
-    'Metabolism Gunners keep the steep carry over the shoulder of C4-N-GS.',
+    'You were right: the Militants were not holding their rifles. C5-N-MC held it with neither hand; C4-N-MI, '
+    'C5-N-MM and C5-N-MB with the right hand only, the left hanging empty beside it. The Gunners do hold theirs, the '
+    'right hand round the grip as in C4-N-GS.',
+    'Why: the painters took the arms from the augmented Recruits, whose hands hang empty. And from this camera our '
+    'block-out\'s left arm, reaching forward to the fore-end, runs straight down the screen, like an arm hanging.',
+    'The fix adjusts the posture, as you said: Pro edits that move the hands onto the rifle and change nothing else '
+    '(C4-N-MI3, your C4-N-MI; C5-N-MC3; C5-N-MM1), and C5-N-MB5, MM1 rebuilt with C3-P-RB2\'s body, as the Both '
+    'Gunner was, so that the two match. All four keep the rifle low at the hip, as you picked; the right hand round '
+    'the grip, the left under the fore-end.',
+    'Other tries, under the paintings below: C5-N-MC4 and C5-N-MB3 also hold it in both hands; C4-N-MI4, C5-N-MM2 and '
+    'C5-N-MB1 raised the rifle across the hips, a clear hold but not yours. Left out: C5-N-MC1, MC2 and MB2 (the left '
+    'hand still hanging), C4-N-MI1 (a mark on a wrap), C4-N-MI2 (a glow on the unaugmented arms), C5-N-MC5 and MB4 '
+    '(rebuilt from MI1 and MM1, the crystal overgrown).',
+    'The Gunners are Nano Banana 2\'s, the painter of your two picks: its Constitution and Metabolism Gunners keep '
+    'the steep carry over the shoulder of C4-N-GS.',
     'Pro\'s Gunners, and both painters\' Both Gunner, laid the rifle flat across the shoulders with no hand on it: a '
     'different carry. So the Both Gunner is your C3-P-RB2 recipe again, C5-N-GM edited to give it the Both body: '
     'C5-N-GB1 from words alone, C5-N-GB2 with C3-P-RB2\'s body as reference, whose plates match it best (my pick).',
@@ -271,6 +298,14 @@ def main(out):
     armed_row = strip(armed_tiles, 'At game size, beside the base Recruit',
                       'The base Recruit, the Militants and the Gunners, by both models')
     armed_notes = ''.join(f'<li>{n}</li>' for n in ARMED_NOTES)
+    def hand(f):
+        return uri(load(f).crop(HAND_BOX).resize((480, 480), Image.LANCZOS), 'JPEG')
+    hands = ''.join(f'''<figure class="handpair"><figcaption>{n}</figcaption>
+  {shot(hand(fb), f'The Militant, {n}, before: its hands ({cb})', 480, cb)}<span class="ba">before</span>
+  {shot(hand(fa), f'The Militant, {n}, after: its hands ({ca})', 480, ca)}<span class="ba">after: both hands on the rifle</span>
+</figure>''' for n, cb, fb, ca, fa in HANDS)
+    hands_html = f'''<h4>The hands, before and after</h4>
+  <div class="quad hands">{hands}</div>'''
     looks4 = []
     for unit, opts in LOOKS4:
         ims = [(c, load(f), cap, p) for c, f, cap, p in opts]
@@ -281,6 +316,7 @@ def main(out):
   <div class="unithead"><h3 id="l4-{unit.lower()}">{unit}</h3><span class="size">unaugmented, Constitution, Metabolism, both</span></div>
   <div class="quad">{cards}</div>
   {row}
+  {hands_html if unit == 'Militant' else ''}
 </section>''')
     looks4_notes = ''.join(f'<li>{n}</li>' for n in LOOKS4_NOTES)
     looks4_others = ''.join(card(load(f), cap, 'Cults infantry', label_code=c) for c, f, cap in LOOKS4_OTHERS)
@@ -361,6 +397,11 @@ summary {{ cursor: pointer; font: 500 .85rem var(--mono); color: var(--muted) }}
 .block img {{ width: 100%; height: auto; border-radius: 4px; display: block }}
 .block figcaption {{ font: .75rem var(--mono); color: var(--muted) }}
 .quad {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px }}
+.hands .handpair {{ margin: 0; display: grid; gap: 4px; align-content: start }}
+.hands .handpair img {{ width: 100%; height: auto; border-radius: 4px; display: block }}
+.hands figcaption {{ font-weight: 600 }}
+.ba {{ font: .75rem var(--mono); color: var(--muted); margin-bottom: 6px }}
+h4 {{ margin: 18px 0 8px; font-size: .95rem }}
 .card {{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 10px; min-width: 0; align-content: start }}
 .big {{ width: 100%; height: auto; display: block; border-radius: 4px }}
 .shot {{ position: relative }}
@@ -380,9 +421,9 @@ code {{ font-family: var(--mono); font-size: .85em }}
   <div class="intro">
     <p class="eyebrow">Study 0005 · Cults · the Militant's and the Gunner's four looks</p>
     <h1>Cults Infantry Concepts</h1>
-    <p>The Militant and the Gunner in all four looks: your picks, C4-N-MI and C4-N-GS, armed the same way on the three augmented bodies you picked (C3-P-RC, C3-P-RM, C3-P-RB2). Below: the weapons round, then the Recruit's four looks.</p>
+    <p>The Militant and the Gunner in all four looks: your picks, C4-N-MI and C4-N-GS, armed the same way on the three augmented bodies you picked (C3-P-RC, C3-P-RM, C3-P-RB2). The Militants now hold their rifles in both hands; their hands before and after are under them. Below: the weapons round, then the Recruit's four looks.</p>
     <p class="muted">Every image has a code in its corner: C2-P-RH is Cults round 2 (round 1 had the Militant), Pro, Recruit with the hood; N is Nano Banana 2, B our block-out; a number after it is an edit of that painting (C2-P-RH1).</p>
-    <p class="ask"><b>To answer:</b> do these six work? My picks: C5-N-MC, C5-N-MM and C5-N-MB for the Militant; C5-N-GC, C5-N-GM and C5-N-GB2 for the Gunner. Anything to change?</p>
+    <p class="ask"><b>To answer:</b> do they hold their weapons now? My picks for the Militant: C4-N-MI3 (your C4-N-MI with both hands on, so it needs your approval again), C5-N-MC3, C5-N-MM1 and C5-N-MB5; for the Gunner: C5-N-GC, C5-N-GM and C5-N-GB2. Anything to change?</p>
   </div>
   <section aria-labelledby="looks4">
     <h2 id="looks4">The Militant's and the Gunner's four looks</h2>
