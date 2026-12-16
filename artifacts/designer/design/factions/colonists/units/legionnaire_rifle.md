@@ -29,7 +29,7 @@ The Colonists' basic ranged combat infantry. Shares an identical physical profil
 - TargetDomain: Ground
 - TargetType: SingleTarget
 - Damage: 10
-- Range: 4 grid units
+- Range: 4 grid units (placeholder; **must be longer than the Peacekeeper's**, shorter than the Rocketman's; it is faster than the Peacekeeper too: systems/units.md > Infantry relationships > Kiters of the Peacekeeper; user, 2026-12-15)
 - MinRange: 0
 - AimDuration: 3 frames
 - FiringDuration: 2 frames

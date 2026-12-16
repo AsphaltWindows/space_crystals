@@ -24,7 +24,7 @@ Colonists infantry (HeavyInfantry, as all Colonists infantry) produced at the Bi
 - AttackType: **HeadDisjointed**: the missiles **home in** (can't miss). (So no Attack Ground.)
 - TargetDomain: **Air** (user, 2026-12-06; was Universal).
 - TargetType: SingleTarget.
-- Phase profile: **short Aim**, **short Cooldown**, **moderately long Reload**. Range **similar to the Legionnaire (Rifle)'s** (user).
+- Phase profile: **short Aim**, **short Cooldown**, **moderately long Reload**. Range **similar to the Legionnaire (Rifle)'s** (user). **Faster and longer-ranged than the Peacekeeper**, out-ranged by the Rocketman (user, 2026-12-15; systems/units.md > Infantry relationships > Kiters of the Peacekeeper).
 - Upgrades: antimatter missiles, at the Exophysics Engine.
 - Placeholders: Damage **6 per missile** (18 per salvo); **HitInterval 2 frames**; Range **4 grid units**; ProjectileSpeed **16 su/frame**; **Aim 2, Firing 6** (deliveries at end − 4, end − 2, end), **Cooldown 2, Reload 14**: a 24-frame (1.5 s) cycle, about 12 damage per second before armor; against PointArmor 1, 15 per salvo.
 

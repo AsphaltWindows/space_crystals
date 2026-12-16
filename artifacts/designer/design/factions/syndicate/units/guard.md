@@ -1,6 +1,6 @@
 # Guard
 
-The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed with a **laser rifle** that hits **ground and air** and **cannot miss** (instant hit), firing at a measured pace rather than rapidly (user, 2026-11-24). Tougher than the GDO Peacekeeper but with shorter range.
+The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed with a **laser rifle** that hits **ground and air** and **cannot miss** (instant hit), firing at a measured pace rather than rapidly (user, 2026-11-24). Tougher than the GDO Peacekeeper, and **faster and longer-ranged** than it (user, 2026-12-15; was "but with shorter range": raised so that Syndicate anti-air isn't too weak; systems/units.md > Infantry relationships > Kiters of the Peacekeeper). Still out-ranged by the Rocketman.
 
 ## Produced at - Hideout
 ## TechPrerequisite - player owns at least one **Optics Lab** (user, 2026-11-24; core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites). So the Optics Lab is the Syndicate's gate to an army; before it, only Agents (pistol) can fight.
@@ -30,7 +30,7 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 - TargetDomain: Universal (ground and air)
 - TargetType: SingleTarget
 - Damage: 18 (placeholder)
-- Range: 3 grid units
+- Range: 3 grid units (placeholder; **must become longer than the Peacekeeper's**, and shorter than the Rocketman's: numbers pass, 2026-12-15)
 - MinRange: 0
 - AimDuration: 4 frames (placeholder)
 - FiringDuration: 1 frame (placeholder)

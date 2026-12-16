@@ -34,7 +34,7 @@ Role intent: in the early game the Peacekeeper should feel like a great all-roun
 - TargetDomain: Ground
 - TargetType: SingleTarget
 - Damage: 10
-- Range: 4 grid units
+- Range: 4 grid units (placeholder. **Orderings**, user, 2026-12-15: the Rifle Legionnaire, Slinger and Guard are **faster and longer-ranged**, so they can kite it; the Rocketman is its answer: systems/units.md > Infantry relationships > Kiters of the Peacekeeper)
 - MinRange: 0
 - AimDuration: 2 frames
 - FiringDuration: 1 frame

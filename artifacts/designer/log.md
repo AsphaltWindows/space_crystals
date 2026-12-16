@@ -2981,3 +2981,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T00:56:49Z — Q0282
 - User chose A: blocked-near-target 3 GU (object targets) measured from the attacker's centre. command_behaviors.md. Change 0698.
+
+## 2026-12-16T02:06:42Z — Kiters of the Peacekeeper
+- User: Rifle Legionnaire, Slinger, Guard are faster and longer-ranged than the Peacekeeper; Guard range raised (Syndicate AA too weak otherwise), replacing "shorter range". units.md, guard.md, legionnaire_rifle.md, slinger_missile.md, peacekeeper.md. Change 0699.
