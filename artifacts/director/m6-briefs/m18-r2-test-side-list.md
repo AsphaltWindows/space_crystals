@@ -29,6 +29,7 @@ Tests that fail because their layout or a number is the old square's. Each is fi
 - `agent_gathering::jam::the_income_never_stops_and_no_agent_goes_a_minute_without_delivering`, its north-west layout at 1 GU: the income goes on (5 Agents 3.06 a second, 6 Agents 1.85) but one Agent goes 2168 ticks without delivering. At 0 to 2 GU the design has Agents get in each other's way and income drop (Close patches and traffic): at 1 GU assert that the income never stops, and the per-Agent minute from 3 GU.
 
 ## Construction (`sim_construction`)
+- `cults_construction::flow::five_recruits_from_one_side…` (`flow.rs` 81): wants the square's spots (x 1264, 32 su apart); the circle's are x 1262.5 and 36 su apart (a room of 35 su and the hug step).
 - `production::half_out` (3): `HALF_OUT` (960, 480) is the old 36 su stop; the 41 su Sabre Legionnaire stops at 957.5. In the two attack tests, once Drone 6 dies the circle slides on to 961.38, touching Drone 7's corner 12 su off its line, still in its doorway: `still_half_out` after a kill (or the Drone column) changes.
 
 ## GDO and Colonists (`sim_gdo_colonists`)
