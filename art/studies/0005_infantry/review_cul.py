@@ -10,7 +10,7 @@ make_inputs.py, run.sh and run_edits.sh; writes OUT_DIR/cults_infantry.html)
 import os
 import sys
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 from review import MODELS, tile, uri
 from review_r2 import PX, TRUE, card, code, painting, shot
@@ -268,6 +268,27 @@ DISCIPLE4 = [  # (unit key, look, my pick: a model or an edit's code, [(edit cod
 DISCIPLE4_BASE = [('C6-N-DS4', 'cul6e/C6-N-DS4.jpg', 'DS2 with glowing eyes'),
                   ('C6-N-DS5', 'cul6e/C6-N-DS5.jpg', 'DS2 with brighter eyes')]
 DISCIPLE4_BASE_PICK = 'C6-N-DS4'  # chosen by the user, 2026-12-16 ("C6-N-DS4")
+STRIP_BOX = (300, 40, 760, 740)  # the figure, its staff and some of its shadow, in every painting
+STRIP_FONT = '/usr/share/fonts/liberation-sans-fonts/LiberationSans-Bold.ttf'
+
+
+def picks_strip(ims, gap=6):
+    """The picks side by side in one image at the same scale, each with its code and look in the corner (the user,
+    2026-12-16: "Can you show me all the recommended ones in a single strip")."""
+    w, h = STRIP_BOX[2] - STRIP_BOX[0], STRIP_BOX[3] - STRIP_BOX[1]
+    out = Image.new('RGB', (len(ims) * w + (len(ims) - 1) * gap, h), (28, 30, 30))
+    d = ImageDraw.Draw(out)
+    font = ImageFont.truetype(STRIP_FONT, 20)
+    for i, (c, im, cap, _p) in enumerate(ims):
+        x = i * (w + gap)
+        out.paste(im.crop(STRIP_BOX), (x, 0))
+        text = f"{c} · {cap.split(' ·')[0]}"
+        tw = d.textlength(text, font=font)
+        d.rectangle((x + 6, 6, x + 22 + tw, 38), fill=(12, 14, 14))
+        d.text((x + 14, 10), text, font=font, fill=(255, 255, 255))
+    return out
+
+
 DISCIPLE4_NOTES = [
     'Glowing eyes on all four, as you asked; you chose C6-N-DS4\'s softer glow. The glowing veins stay Metabolism\'s '
     'and Both\'s.',
@@ -458,6 +479,12 @@ def main(out):
   <div class="unithead"><h3 id="d4-{key}">{title}</h3><span class="size">our block-out, both painters{', edits' if edits else ''}</span></div>
   <div class="{'quad' if len(cards) > 3 else 'trio'}">{''.join(cards)}</div>
 </section>''')
+    strip_im = picks_strip(d4_ims)
+    strip_im.save(os.path.join(out, 'disciple_picks_strip.jpg'), quality=90)
+    d4_one = (f'<figure class="onestrip"><img src="{uri(strip_im, "JPEG")}" alt="The Disciple\'s four looks side by '
+              f'side: ' + ', '.join(f"{c} ({cap.split(' ·')[0]})" for c, _im, cap, _p in d4_ims) +
+              f'" width="{strip_im.width}" height="{strip_im.height}"><figcaption>The four looks side by side, at the '
+              f'same scale: your pick, then my picks</figcaption></figure>')
     d4_cards = ''.join(card(im, cap, 'Disciple', pick=p, label_code=c) for c, im, cap, p in d4_ims)
     d4_strip = strip([(tile(im, PX), cap.split(' ·')[0], c) for c, im, cap, _p in d4_ims],
                      'The Disciple\'s four looks at game size', 'The Disciple\'s four looks')
@@ -575,6 +602,9 @@ summary {{ cursor: pointer; font: 500 .85rem var(--mono); color: var(--muted) }}
 .block {{ margin: 0; display: grid; gap: 4px; width: min(300px, 100%) }}
 .block img {{ width: 100%; height: auto; border-radius: 4px; display: block }}
 .block figcaption {{ font: .75rem var(--mono); color: var(--muted) }}
+.onestrip {{ margin: 0 0 18px }}
+.onestrip img {{ display: block; width: 100%; height: auto; border-radius: 6px }}
+.onestrip figcaption {{ font-size: .85rem; color: var(--muted); margin-top: 6px }}
 .quad {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px }}
 .hands .handpair {{ margin: 0; display: grid; gap: 4px; align-content: start }}
 .hands .handpair img {{ width: 100%; height: auto; border-radius: 4px; display: block }}
@@ -606,6 +636,7 @@ code {{ font-family: var(--mono); font-size: .85em }}
   </div>
   <section aria-labelledby="disciple4">
     <h2 id="disciple4">The Disciple's four looks</h2>
+    {d4_one}
     <section class="unit" aria-labelledby="d4-picks">
       <div class="unithead"><h3 id="d4-picks">Unaugmented, Constitution, Metabolism, both</h3><span class="size">your pick, then my picks</span></div>
       <div class="quad">{d4_cards}</div>
