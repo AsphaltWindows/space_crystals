@@ -3151,3 +3151,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 
 ## 2026-12-16T22:05:00Z — Firing durations
 - User: Firing 0.0625 s for ranged weapons; 0.094 s for Slinger missiles, Grenadier, Rocketman. Change 0758.
+
+## 2026-12-16T22:30:00Z — Phase splits for all batch-1 units
+- User approved the designer's proposed splits; Rocketman Aim halved (0.25 s). Change 0759.

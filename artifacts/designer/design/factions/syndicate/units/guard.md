@@ -41,12 +41,12 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 - Damage: **8** (**settled**, user, 2026-12-16: **the same as the Peacekeeper's**, but the Guard fires faster; systems/units.md > Infantry relationships > Damage per shot) (was 18, an old placeholder; then 7 the same day)
 - Range: 3 grid units (placeholder; **must become longer than the Peacekeeper's**: tier with the Rifle Legionnaire and Slinger (Rifle), below the Gunner and Grenadier: systems/units.md > Infantry relationships > Base range and speed tiers, user, 2026-12-15)
 - MinRange: 0
-- AimDuration: 4 frames (placeholder; timings: **less Reload, more Cooldown than the Peacekeeper**, far slower-firing than the Militant: user, 2026-12-15; **the same damage per shot as the Peacekeeper, but faster-firing**: user, 2026-12-16)
+- AimDuration: **0.09375 s** (3/32 s) (user, 2026-12-16; earlier notes: timings: **less Reload, more Cooldown than the Peacekeeper**, far slower-firing than the Militant: user, 2026-12-15; **the same damage per shot as the Peacekeeper, but faster-firing**: user, 2026-12-16)
 - FiringDuration: **0.0625 s** (1/16 s; the Firing of ranged weapons: user, 2026-12-16; systems/units.md > Infantry relationships > Phase splits)
-- CooldownDuration: 3 frames (placeholder)
-- ReloadDuration: 16 frames (placeholder)
+- CooldownDuration: **0.21875 s** (7/32 s) (user, 2026-12-16: systems/units.md > Infantry relationships > Phase splits)
+- ReloadDuration: **0.375 s** (12/32 s) (user, 2026-12-16: systems/units.md > Infantry relationships > Phase splits)
 
-**Whole attack cycle: 0.75 s** (user, 2026-12-16; faster than the Peacekeeper's 1 s, slower than the Militant's 0.625 s): about **10.7 damage per second** before armour. The phase split is still to set (less Reload, more Cooldown than the Peacekeeper); the placeholder phases above add up to 1.5 s and must be retuned.
+**Whole attack cycle: 0.75 s** (user, 2026-12-16; faster than the Peacekeeper's 1 s, slower than the Militant's 0.625 s): about **10.7 damage per second** before armour. Phases above (user, 2026-12-16): half the cycle Reload (the Peacekeeper's is about 69%), more Cooldown.
 
 ## Sonic Grenade (ability)
 (user, 2026-12-15: **the Guard's and Grenadier's grenades were swapped**: the Grenadier had the Sonic Grenade and the Guard the EMP Grenade). A **targeted ability**: the Guard throws a **sonic grenade** at a spot; its burst **slows every infantry unit** in its area: their **movement speed and attack speed are lowered** for a time. (Effect: user, 2026-12-13, as the Grenadier's then.)

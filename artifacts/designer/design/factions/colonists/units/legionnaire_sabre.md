@@ -36,10 +36,10 @@ The Colonists' basic melee combat infantry, produced at the Bio Portal. Shares a
 - TargetType: SingleTarget
 - Damage: **12** (user, 2026-12-16; was 15; systems/units.md > Infantry relationships > Damage per shot)
 - Range: melee (adjacent contact)
-- AimDuration: 3 frames (timings placeholders; **high overall DPS**: user, 2026-12-15; swings **not too slow**, attack rate **a little faster than the Peacekeeper's, a little slower than the Guard's**: user, 2026-12-16; **whole cycle 0.875 s**, about **13.7 damage per second** before armour: user, 2026-12-16; **half the cycle Cooldown**, the rest split evenly (designer reading: Aim, Firing, Reload about 0.146 s each): user, 2026-12-16)
-- FiringDuration: 3 frames
-- CooldownDuration: 1 frame
-- ReloadDuration: 5 frames
+- AimDuration: **0.15625 s** (5/32 s) (user, 2026-12-16; earlier notes: **high overall DPS**: user, 2026-12-15; swings **not too slow**, attack rate **a little faster than the Peacekeeper's, a little slower than the Guard's**: user, 2026-12-16; **whole cycle 0.875 s**, about **13.7 damage per second** before armour: user, 2026-12-16; **half the cycle Cooldown**, the rest split evenly (designer reading: Aim, Firing, Reload about 0.146 s each): user, 2026-12-16)
+- FiringDuration: **0.125 s** (4/32 s) (user, 2026-12-16: systems/units.md > Infantry relationships > Phase splits)
+- CooldownDuration: **0.4375 s** (14/32 s) (user, 2026-12-16: systems/units.md > Infantry relationships > Phase splits)
+- ReloadDuration: **0.15625 s** (5/32 s) (user, 2026-12-16: systems/units.md > Infantry relationships > Phase splits)
 
 ## ObjectInterfaceState: BasicCombatUnitInterfaceState, plus:
 - **R: Convert to Legionnaire (Rifle)** — Immediate command (CommandIssuingTransition). See Weapon Conversion below for eligibility and duration.

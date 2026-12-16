@@ -37,12 +37,12 @@ The Agent is the Syndicate's cyborg worker unit. Agents construct Tunnels and de
 - Damage: **5** (**settled**, user, 2026-12-16; damage-per-shot ordering: systems/units.md > Infantry relationships > Damage per shot)
 - Range: 2 grid units (placeholder; **shorter than the Peacekeeper's and Militant's, longer than melee**: same tiers)
 - MinRange: 0
-- AimDuration: 3 frames (timings placeholders; **most of the cycle must be Reload**: user, 2026-12-15; **whole cycle 0.875 s**: user, 2026-12-16)
+- AimDuration: **0.09375 s** (3/32 s) (user, 2026-12-16; earlier notes: **most of the cycle must be Reload**: user, 2026-12-15; **whole cycle 0.875 s**: user, 2026-12-16)
 - FiringDuration: **0.0625 s** (1/16 s; the Firing of ranged weapons: user, 2026-12-16; systems/units.md > Infantry relationships > Phase splits)
-- CooldownDuration: 2 frames
-- ReloadDuration: 14 frames
+- CooldownDuration: **0.0625 s** (2/32 s) (user, 2026-12-16: systems/units.md > Infantry relationships > Phase splits)
+- ReloadDuration: **0.65625 s** (21/32 s) (user, 2026-12-16: systems/units.md > Infantry relationships > Phase splits)
 
-**Whole cycle 0.875 s** (user, 2026-12-16): about **5.7 damage per second** before armour. The placeholder phases above add up to 1.25 s and must be retuned (most of the cycle Reload).
+**Whole cycle 0.875 s** (user, 2026-12-16): about **5.7 damage per second** before armour. Phases above (user, 2026-12-16): three-quarters of the cycle is Reload.
 
 ## Gathering
 

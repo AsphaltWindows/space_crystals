@@ -41,9 +41,9 @@ The Militant is the Cults' basic combat infantry, trained from a Recruit at the 
 - Damage: **4** (**settled**, user, 2026-12-16; damage-per-shot ordering: systems/units.md > Infantry relationships > Damage per shot)
 - Range: 4 grid units (placeholder; **the same as the Peacekeeper's**: user, 2026-12-15)
 - MinRange: 0
-- AimDuration: 2 frames (timings placeholders; it fires **1.6 times as often as the Peacekeeper**, whose DPS is 1.25 times the Militant's; with the Peacekeeper's 1 s cycle, the Militant's cycle is **0.625 s** (6.4 damage per second before armour): user, 2026-12-16; systems/units.md > Infantry relationships > Attack feel)
+- AimDuration: **0.125 s** (4/32 s) (user, 2026-12-16; earlier notes: it fires **1.6 times as often as the Peacekeeper**, whose DPS is 1.25 times the Militant's; with the Peacekeeper's 1 s cycle, the Militant's cycle is **0.625 s** (6.4 damage per second before armour): user, 2026-12-16; systems/units.md > Infantry relationships > Attack feel)
 - FiringDuration: **0.0625 s** (1/16 s; the Firing of ranged weapons: user, 2026-12-16; systems/units.md > Infantry relationships > Phase splits)
-- CooldownDuration: 1 frame
-- ReloadDuration: 3 frames
+- CooldownDuration: **0.125 s** (4/32 s) (user, 2026-12-16: systems/units.md > Infantry relationships > Phase splits)
+- ReloadDuration: **0.3125 s** (10/32 s) (user, 2026-12-16: systems/units.md > Infantry relationships > Phase splits)
 
 ## ObjectInterfaceState: BasicCombatUnitInterfaceState
