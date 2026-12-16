@@ -114,6 +114,30 @@ def painting(out, rnd, model, unit):
     return Image.open(f[0]).convert('RGB') if f else None
 
 
+# Image codes (user, 2026-12-16: "every individual image have a small label code so I can reference them"):
+# faction and round, maker, unit, e.g. S4-N-GH = Syndicate round 4, Nano Banana 2, Guard with its laser holstered.
+MAKER = {'gemini-3-pro-image': 'P', 'gemini-3.1-flash-image': 'N', None: 'B'}
+UNIT_CODE = {
+    'peacekeeper': ('G', 'PK'), 'peacekeeper_h28': ('G', 'PK28'), 'peacekeeper_h42': ('G', 'PK42'),
+    'rocketman': ('G', 'RM'), 'field_engineer': ('G', 'FE'), 'drone_operator': ('G', 'DO'),
+    'agent': ('S', 'AG'), 'grenadier': ('S', 'GR'), 'guard': ('S', 'GU'), 'guard_holstered': ('S', 'GH'),
+    'agent_legs_strut': ('S', 'AS'), 'agent_legs_hock': ('S', 'AJ'),
+    'militant': ('C', 'MI'), 'legionnaire': ('L', 'LE'),
+}
+
+
+def code(rnd, model, unit, variant=''):
+    """An image's label code: faction letter and round number, maker (P, N, or B for our block-out), unit."""
+    faction, u = UNIT_CODE[unit]
+    return f"{faction}{''.join(c for c in rnd if c.isdigit())}-{MAKER[model]}-{u}{variant}"
+
+
+def shot(src, alt, w, label_code):
+    """The big image with its code badge."""
+    badge = f'<span class="code">{label_code}</span>' if label_code else ''
+    return f'<div class="shot"><img class="big" src="{src}" alt="{alt}" width="{w}" height="{w}">{badge}</div>'
+
+
 def views(im, alt):
     """The tile at 64 px: enlarged with hard pixels, and at true size on a 1920 px wide screen."""
     s = uri(tile(im, PX))
@@ -124,22 +148,22 @@ def views(im, alt):
   </div>'''
 
 
-def card(im, label, title, pick=False):
+def card(im, label, title, pick=False, label_code=None):
     big = uri(im.crop(CLOSE).resize((768, 768), Image.LANCZOS), 'JPEG')
     tag = ' <span class="pick">your pick</span>' if pick else ''
     return f'''<figure class="card{' picked' if pick else ''}">
   <figcaption>{label}{tag}</figcaption>
-  <img class="big" src="{big}" alt="{title}, {label}: close-up" width="768" height="768">
+  {shot(big, f'{title}, {label}: close-up' + (f' ({label_code})' if label_code else ''), 768, label_code)}
   {views(im, f'{title}, {label},')}
 </figure>'''
 
 
-def ladder_col(im, label, sub, pick, tag_text='my pick', who='Peacekeeper'):
+def ladder_col(im, label, sub, pick, tag_text='my pick', who='Peacekeeper', label_code=None):
     big = uri(im.crop(CLOSE).resize((480, 480), Image.LANCZOS), 'JPEG')
     tag = f'<span class="pick">{tag_text}</span>' if pick else ''
     return f'''<figure class="rung{' picked' if pick else ''}">
   <figcaption><b>{label}</b> · {sub} {tag}</figcaption>
-  <img class="big" src="{big}" alt="{who}, {label.lower()}, {sub}: close-up" width="480" height="480">
+  {shot(big, f'{who}, {label.lower()}, {sub}: close-up' + (f' ({label_code})' if label_code else ''), 480, label_code)}
   {views(im, f'{who}, {sub},')}
 </figure>'''
 
@@ -147,16 +171,19 @@ def ladder_col(im, label, sub, pick, tag_text='my pick', who='Peacekeeper'):
 def lineup(out, model, label, px=PX):
     """One strip of the four units; model None takes each unit's pick."""
     strip = Image.new('RGB', (px * len(UNITS), px))
+    codes = []
     for i, (u, *_r) in enumerate(UNITS):
         if model is None and u in FINAL:
             rnd, stem = FINAL[u]
             im = Image.open(sorted(glob.glob(os.path.join(out, rnd, f'{stem}_0.*')))[0]).convert('RGB')
+            codes.append(code(rnd, 'gemini-3-pro-image', u, stem.rsplit('_', 1)[1]))
         else:
             im = painting(out, latest(u)[0], model or PICKS[u], u)
+            codes.append(code(latest(u)[0], model or PICKS[u], u))
         if im:
             strip.paste(tile(im, px), (i * px, 0))
     names = ', '.join(t for _, t, *_r in UNITS)
-    spans = ''.join(f'<span>{t}</span>' for _, t, *_r in UNITS)
+    spans = ''.join(f'<span>{t}<code>{c}</code></span>' for (_, t, *_r), c in zip(UNITS, codes))
     src = uri(strip)
     tw = round(px * len(UNITS) * TRUE)
     return f'''<figure class="lineup">
@@ -169,27 +196,34 @@ def lineup(out, model, label, px=PX):
 
 
 def main(out):
-    rungs = ''.join(ladder_col(painting(out, rnd, LADDER_MODEL, u), label, sub, i == PICK)
+    rungs = ''.join(ladder_col(painting(out, rnd, LADDER_MODEL, u), label, sub, i == PICK,
+                               label_code=code(rnd, LADDER_MODEL, u))
                     for i, (rnd, u, label, sub) in enumerate(LADDER))
     rows = ''.join(lineup(out, m, label) for m, label in MODELS)
     picks = lineup(out, None, 'Your picks')
     guns = ''.join(ladder_col(Image.open(sorted(glob.glob(os.path.join(out, rnd, f'{stem}_0.*')))[0]).convert('RGB'),
-                              label, sub, i == GUN_PICK, 'your pick')
+                              label, sub, i == GUN_PICK, 'your pick',
+                              label_code=code(rnd, 'gemini-3-pro-image', 'peacekeeper', stem[4:]) if stem.startswith('gun_')
+                              else code(rnd, 'gemini-3.1-flash-image', 'peacekeeper'))
                    for i, (rnd, stem, label, sub) in enumerate(GUN))
     woman = ''.join(ladder_col(Image.open(sorted(glob.glob(os.path.join(out, rnd, f'{stem}_0.*')))[0]).convert('RGB'),
-                               label, sub, i == WOMAN_PICK, 'your pick', 'Drone Operator')
+                               label, sub, i == WOMAN_PICK, 'your pick', 'Drone Operator',
+                               label_code=code(rnd, 'gemini-3-pro-image', 'drone_operator', stem[6:])
+                               if stem.startswith('woman_') else code(rnd, 'gemini-3.1-flash-image', 'drone_operator'))
                     for i, (rnd, stem, label, sub) in enumerate(WOMAN))
     units = []
     for key, title, role, desc in UNITS:
         rnd, inputs = latest(key)
-        cards = [card(Image.open(os.path.join(out, inputs, f'{key}.png')).convert('RGB'), 'Our block-out', title)]
+        cards = [card(Image.open(os.path.join(out, inputs, f'{key}.png')).convert('RGB'), 'Our block-out', title,
+                      label_code=code(rnd, None, key))]
         for m, label in MODELS:
             im = painting(out, rnd, m, key)
             if im:
-                cards.append(card(im, label, title, pick=PICKS.get(key) == m))
+                cards.append(card(im, label, title, pick=PICKS.get(key) == m, label_code=code(rnd, m, key)))
         change = ''
         if key in REVISED:
-            cards.append(card(painting(out, ROUND, MODELS[0][0], key), f'Before · {MODELS[0][1]}', title))
+            cards.append(card(painting(out, ROUND, MODELS[0][0], key), f'Before · {MODELS[0][1]}', title,
+                              label_code=code(ROUND, MODELS[0][0], key)))
             change = f'<p class="change">{REVISED[key]}</p>'
         grid = 'trio quad' if len(cards) == 4 else 'trio'
         units.append(f'''<section class="unit" aria-labelledby="u-{key}">
@@ -253,6 +287,9 @@ ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch }}
 .change {{ border-left: 3px solid var(--accent); padding: 2px 0 2px 12px }}
 .card {{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 10px; min-width: 0; align-content: start }}
 .big {{ width: 100%; height: auto; display: block; border-radius: 4px }}
+.shot {{ position: relative }}
+.code {{ position: absolute; top: 6px; left: 6px; font: 600 .72rem var(--mono); letter-spacing: .03em; color: #fff; background: rgba(12, 14, 14, .78); padding: 1px 6px; border-radius: 4px }}
+.names code {{ display: block; font: .68rem var(--mono); color: var(--muted) }}
 .small {{ display: flex; gap: 12px; flex-wrap: wrap; align-items: end }}
 .small div {{ display: grid; gap: 4px; justify-items: start }}
 .small img {{ border-radius: 2px; display: block }}

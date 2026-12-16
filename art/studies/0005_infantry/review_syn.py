@@ -11,23 +11,23 @@ import sys
 from PIL import Image
 
 from review import MODELS, tile, uri
-from review_r2 import CLOSE, PX, TRUE, card, painting, views
+from review_r2 import CLOSE, PX, TRUE, card, code, painting, shot, views
 
-ROUND = 'syn4b'  # round 4 painted with a close-up of the look reference (syn4, with the whole image, copied its framing)
-INPUTS = 'inputs_syn4'
+ROUND = 'syn5'
+INPUTS = 'inputs_syn5'
 
 UNITS = [
     ('agent', 'Agent', 'Worker and miner · pistol',
      'A cyborg, exoskeleton-assisted worker who mines and smuggles crystals, shown at work: the powered pick in '
-     'hand, the pistol in the holster on its right thigh frame. A hood, goggles and a respirator against the dust; a '
-     'skeletal cybernetic left arm. It shares the Grenadier\'s long-legged chassis.'),
+     'hand, the pistol in the holster on its right thigh frame; a skeletal cybernetic left arm. It shares the '
+     'Grenadier\'s long-legged chassis.'),
     ('grenadier', 'Grenadier', 'Fastest raider · grenade launcher',
      'The fastest raider, on the long-legged chassis, ready to fire: a heavy launcher clamped under the right '
-     'forearm, its barrel past the fist; a bandolier of grenades with amber lights; goggles and a bare face.'),
+     'forearm, its barrel past the fist; a bandolier of grenades with amber lights.'),
     ('guard', 'Guard', 'Elite tunnel guard · hand laser',
-     'Built for defence and a little slower, on shorter, sturdier legs: a chest plate, a helmet with a cybernetic '
-     'eye, and the laser clamped under the right forearm with a cable to the power pack, its emitter red like every '
-     'Syndicate laser.'),
+     'Built for defence and a little slower, on shorter, sturdier legs: a chest plate, an amber cybernetic eye, a '
+     'bigger battery for its laser, and the laser clamped under the right forearm on a cable to the battery, its '
+     'emitter red like every Syndicate laser.'),
 ]
 
 # The weapon on the arm and holstered: (unit, label, note)
@@ -38,10 +38,10 @@ HOLSTER = [
 
 # The Guard through the rounds: (round, model, label, note)
 HISTORY = [
-    ('r1', 'gemini-3-pro-image', 'Round 1', 'polished dark armour: too menacing and sleek'),
-    ('syn2', 'gemini-3-pro-image', 'Round 2', 'hand-built brass and leather: too primitive'),
     ('syn3', 'gemini-3-pro-image', 'Round 3', 'in between, darker, a black jumpsuit: closer'),
     ('syn4b', 'gemini-3-pro-image', 'Round 4', 'a full exoskeleton, the laser on the arm'),
+    ('syn5', 'gemini-3-pro-image', 'Round 5 · Pro', 'the hood and mask, the big battery, the hip belt'),
+    ('syn5', 'gemini-3.1-flash-image', 'Round 5 · NB2', 'the same, by Nano Banana 2'),
 ]
 
 # Captions that replace a painting's usual one: (model, unit) -> text.
@@ -63,11 +63,11 @@ NOTES = [
 ]
 
 
-def column(im, label, sub, who):
+def column(im, label, sub, who, label_code=None):
     big = uri(im.crop(CLOSE).resize((480, 480), Image.LANCZOS), 'JPEG')
     return f'''<figure class="rung">
   <figcaption><b>{label}</b> · {sub}</figcaption>
-  <img class="big" src="{big}" alt="{who}, {label}: close-up" width="480" height="480">
+  {shot(big, f'{who}, {label}: close-up' + (f' ({label_code})' if label_code else ''), 480, label_code)}
   {views(im, f'{who}, {label},')}
 </figure>'''
 
@@ -79,7 +79,7 @@ def lineup(out, model, label, px=PX):
         if im:
             strip.paste(tile(im, px), (i * px, 0))
     names = ', '.join(t for _, t, *_r in UNITS)
-    spans = ''.join(f'<span>{t}</span>' for _, t, *_r in UNITS)
+    spans = ''.join(f'<span>{t}<code>{code(ROUND, model, u)}</code></span>' for u, t, *_r in UNITS)
     src = uri(strip)
     return f'''<figure class="lineup">
   <figcaption>{label}</figcaption>
@@ -91,19 +91,22 @@ def lineup(out, model, label, px=PX):
 
 
 def main(out):
-    history = ''.join(column(painting(out, rnd, m, 'guard'), label, note, 'Guard') for rnd, m, label, note in HISTORY)
-    holster = ''.join(column(painting(out, ROUND, m, u), f'{label} · {mlabel}', FLAGS.get((m, u), sub), 'Guard')
+    history = ''.join(column(painting(out, rnd, m, 'guard'), label, note, 'Guard', code(rnd, m, 'guard'))
+                      for rnd, m, label, note in HISTORY)
+    holster = ''.join(column(painting(out, ROUND, m, u), f'{label} · {mlabel}', FLAGS.get((m, u), sub), 'Guard',
+                             code(ROUND, m, u))
                       for m, mlabel in MODELS for u, label, sub in HOLSTER)
-    ref = Image.open(os.path.join(out, 'syn4_look_reference.jpg')).convert('RGB')
-    ref = uri(ref.resize((360, 360), Image.LANCZOS), 'JPEG')
+    ref = uri(Image.open(os.path.join(out, 'syn5_ref_look.jpg')).convert('RGB').resize((360, 360), Image.LANCZOS), 'JPEG')
+    legs = uri(Image.open(os.path.join(out, 'syn5_ref_legs.jpg')).convert('RGB'), 'JPEG')
     rows = ''.join(lineup(out, m, label) for m, label in MODELS)
     units = []
     for key, title, role, desc in UNITS:
-        cards = [card(Image.open(os.path.join(out, INPUTS, f'{key}.png')).convert('RGB'), 'Our block-out', title)]
+        cards = [card(Image.open(os.path.join(out, INPUTS, f'{key}.png')).convert('RGB'), 'Our block-out', title,
+                      label_code=code(ROUND, None, key))]
         for m, label in MODELS:
             im = painting(out, ROUND, m, key)
             if im:
-                cards.append(card(im, label, title))
+                cards.append(card(im, label, title, label_code=code(ROUND, m, key)))
         units.append(f'''<section class="unit" aria-labelledby="u-{key}">
   <div class="unithead"><h3 id="u-{key}">{title}</h3><span class="size">{role}</span></div>
   <p class="desc">{desc}</p>
@@ -164,6 +167,9 @@ ul {{ margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 75ch }}
 .trio {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }}
 .card {{ margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 10px; min-width: 0; align-content: start }}
 .big {{ width: 100%; height: auto; display: block; border-radius: 4px }}
+.shot {{ position: relative }}
+.code {{ position: absolute; top: 6px; left: 6px; font: 600 .72rem var(--mono); letter-spacing: .03em; color: #fff; background: rgba(12, 14, 14, .78); padding: 1px 6px; border-radius: 4px }}
+.names code {{ display: block; font: .68rem var(--mono); color: var(--muted) }}
 .small {{ display: flex; gap: 12px; flex-wrap: wrap; align-items: end }}
 .small div {{ display: grid; gap: 4px; justify-items: start }}
 .small img {{ border-radius: 2px; display: block }}
@@ -175,22 +181,24 @@ code {{ font-family: var(--mono); font-size: .85em }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · Syndicate · round 4</p>
+    <p class="eyebrow">Study 0005 · Syndicate · round 5</p>
     <h1>Syndicate Infantry Concepts</h1>
     <div class="introrow">
       <div class="introtext">
-        <p>Round 4, from your notes on round 3. The Agent you liked is now the look reference: each painting gets a close-up of it as a second image, to take its look but keep our camera and pose. Every unit wears a full exoskeleton: a band round the hips, a segmented spine column from the hips to the base of the skull, a shoulder yoke, and struts with actuators along the arms and legs. Weapons clamp under the right forearm, the barrel past the fist, and unclip into a holster built into the frame on the right thigh. Player colour now runs down the upper sleeves too, so it shows from every side. The legs stay on the leaf spring, my pick from round 3.</p>
-        <p class="ask"><b>To answer:</b> is this there, or what's still off? And does the holster on the thigh work for you, or should the weapon stow somewhere else (the back, the hip)?</p>
+        <p>Round 5, from your notes on round 4. The holstered Guard you picked as the best is now the look reference, with two changes: the Agent's hood instead of a helmet, and a true-black jumpsuit like the Agent's instead of charcoal. All three wear the same head gear: the hood, dark goggles and that Guard's rounded respirator. The legs follow the two you liked, chunkier, with a leaf spring and coil springs. A rigid belt now joins the leg frames across the hips. The Guard carries a bigger battery for its laser, above its shoulders, and keeps its chest plate. Each painting gets the two references beside our block-out.</p>
+        <p class="ask"><b>To answer:</b> is this there, or what's still off? And I read "jumpsuit color more like the agent" as the black of the suit, keeping the blue on the shoulders and down the sleeves. Did you also mean the Agent's blue layout: a band across the chest, black sleeves?</p>
       </div>
       <figure class="ref">
-        <img src="{ref}" alt="The round-3 Agent you called quite good: black jumpsuit with blue shoulder panels, hood, goggles, respirator, skeletal left arm, powered pick" width="360" height="360">
-        <figcaption>The Agent you liked (round 3): the look reference</figcaption>
+        <img src="{ref}" alt="Round 4's holstered Guard by Nano Banana 2, head to waist: goggles, rounded respirator, chest plate, blue shoulders and sleeves" width="360" height="360">
+        <figcaption>The look reference: round 4's holstered Guard (Nano Banana 2), head to waist</figcaption>
+        <img src="{legs}" alt="The legs you liked: round 4's holstered Guard by Pro and armed Guard by Nano Banana 2" width="640" height="320">
+        <figcaption>The legs reference: round 4's holstered Guard (Pro) and armed Guard (Nano Banana 2)</figcaption>
       </figure>
     </div>
   </div>
   <section aria-labelledby="history">
-    <h2 id="history">From round 1 to round 4</h2>
-    <p class="muted">The Guard in each round, by Nano Banana Pro.</p>
+    <h2 id="history">From round 3 to round 5</h2>
+    <p class="muted">The Guard with its laser on the arm, by Nano Banana Pro unless marked.</p>
     <div class="ladder">{history}</div>
   </section>
   <section aria-labelledby="holster">
