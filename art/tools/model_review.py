@@ -81,7 +81,7 @@ def figure(img_uri, caption, cls='px', width=None):
 
 def build(page, out_path):
     units = page['units']
-    data = [unit_data(u) for u in units]
+    data = [unit_data(u) for u in units if u.get('field', True)]   # the units that run in the field
     facings_html = []
     for u in units:
         sp = Sprites(u['dir'])
@@ -90,7 +90,7 @@ def build(page, out_path):
         idle = next(a for a in p['animations'] if a['name'] == 'idle')['column']
         mv = next(a for a in p['animations'] if a['name'] == 'move')
         blocks = []
-        for player in u['players']:
+        for player in u.get('facing_players', u['players']):
             strip = facing_strip(sp, idle, player, 'plane', range(n), 1)
             blocks.append(figure(uri(strip), f'{u["label"]}, {player}: the {n} facings at true size, east first, '
                                  f'then clockwise', 'px true', strip.width))
@@ -119,9 +119,12 @@ def build(page, out_path):
                    + figure(uri(model_tile.resize((256, 256), Image.NEAREST)),
                             f'The model, same facing, as the game draws it, enlarged 4×')
                    + '</div>')
+        unotes = ''.join(f'<li>{n}</li>' for n in u.get('notes', ()))
+        unotes = f'<div class="notes"><ul>{unotes}</ul></div>' if unotes else ''
         facings_html.append(f'''<section class="unit"><div class="uhead"><h2>{u["label"]}</h2>
-<code>art/assets/{u["key"]}</code></div>
+<code>{u.get("source", "art/assets/" + u["key"])}</code></div>
 {compare}
+{unotes}
 <div class="block"><h3>Every facing, standing</h3>{"".join(blocks)}</div>
 <div class="block"><h3>The run, frame by frame</h3>{"".join(runs)}</div></section>''')
     notes = ''.join(f'<li>{n}</li>' for n in page['notes'])
