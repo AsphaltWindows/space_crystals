@@ -56,7 +56,7 @@ The plan for `core/arena.md` (change entries 0814 and 0815). The Director adopte
 - Setups are saved as pretty JSON with a version and the map embedded, in `arena/<slug>.json` at the repository root. That folder is git-ignored, as `replays/` is.
 
 ## Phases
-One build slot. Each phase has a single goal, in this order.
+One build slot. Each phase has a single goal, in this order (S3 is needed only by C3).
 
 1. **S1** (Opus, sim): the Arena part and the start it gives. Its pieces:
    - the types and the `Scenario` field;
@@ -66,13 +66,14 @@ One build slot. Each phase has a single goal, in this order.
    - the validation problems.
 
    Its tests: each piece; a scenario saved and loaded; an Arena game's replay playing back; a Disciple placed at 200 energy starting at 200.
-2. **S2** (Opus, sim): the three rules and the prices.
-   - The rules:
-     - full vision, re-applied where vision is rebuilt;
-     - free power, plus the Syndicate turret's Tunnel;
-     - the end rule.
-   - The price lookup, and the Arena part's totals.
-   - Its tests: a Rocketman fires at 7 GU with no other unit near; a lone Missile Turret fires with no power plant; each end case; 6 Peacekeepers total 420 and 4 Guards 500, with Laser Weapons level 2 listed apart.
+2. **S2** (Opus, sim): the three rules.
+   - Full vision, re-applied where vision is rebuilt.
+   - Free power, and Syndicate expansions without a Tunnel.
+   - The end rule.
+   - Its tests:
+     - a Rocketman takes an enemy at its lock range, beyond its sight, with no other unit near (with M19-C's ranges, its normal Range reaches 7 too);
+     - a lone Missile Turret and a lone Laser Turret fire;
+     - each end case.
 3. **AI** (Opus, `crates/ai` and the client's `ai_players.rs`): `CombatAi` and its two modes, with `AiPlayers` holding it.
    - Its tests:
      - attack-move closes in and wins against a weaker placed army;
@@ -88,11 +89,12 @@ One build slot. Each phase has a single goal, in this order.
    - The results: the winner, each side's survivors with HP, and the time.
    - Restart, and Edit back to the setup with everything kept, also from the game menu during a fight (Q0299 8).
    - Save and Load by name.
-6. **C3** (Opus, client): the rest of the setup.
+6. **S3** (Sonnet, sim): the prices. The price lookup and the Arena part's totals. Its tests: 6 Peacekeepers total 420; 4 Guards total 500, with Laser Weapons level 2 listed apart; a Psion's Flux; a Disciple's Recruit.
+7. **C3** (Opus, client): the rest of the setup.
    - The research panel: each level line at 0 to 3 and each one-off on or off, per side, from the faction's structures' research lists.
    - The cost totals: the army in Space Crystals, Supplies, Flux and Recruits, and the research apart.
    - A caster's energy (Q0299 9), a structure's occupants, and a Cults unit's augmentations.
-7. **D** (Sonnet): the architecture doc, the playtest guide's Arena section, a QA scene, and the controls doc regenerated.
+8. **D** (Sonnet): the architecture doc, the playtest guide's Arena section, a QA scene, and the controls doc regenerated.
 
 ## The surveys' maps (2026-12-17; line numbers drift)
 Path prefixes: `S/` is `crates/sim/src/`, `A/` is `crates/ai/src/`, `G/` is `crates/game/src/`.
