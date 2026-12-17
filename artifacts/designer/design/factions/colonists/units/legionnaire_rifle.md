@@ -18,7 +18,7 @@ The Colonists' basic ranged combat infantry. Shares an identical physical profil
 ## PointArmor - 0 (**settled**, user, 2026-12-16)
 ## FullArmor - 0 (**settled**, user, 2026-12-16)
 ## Upgrades per level - +1 Damage (Energy Weapons; factions/colonists/structures/fusion_core.md > Research); +1 / +1 armour (Adaptive Suits; factions/colonists/structures/structural_analyzer.md > Research) (designer placeholders, 2026-12-14; **confirmed by the user, 2026-12-16**).
-## SightRange - 5 grid units
+## SightRange - **7 grid units** (user, 2026-12-17: all basic infantry and the Rocketman see 7; was 5)
 ## Destructible - true
 ## Groupable - true
 ## BeaconCapacityCost - 2

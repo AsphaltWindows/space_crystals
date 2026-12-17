@@ -21,7 +21,7 @@ The Militant is the Cults' basic combat infantry, trained from a Recruit at the 
 ## MaxHP - 45 (**settled**, user, 2026-12-16; set 2026-12-14, was 40: room for augmentation Level 3's −4 Constitution: factions/cults/augmentation.md)
 ## PointArmor - 0 (**settled**, user, 2026-12-16: "45 hp 0 armor is finalized")
 ## FullArmor - 0 (**settled**, same)
-## SightRange - 5 grid units
+## SightRange - **7 grid units** (user, 2026-12-17: all basic infantry and the Rocketman see 7; was 5)
 ## Destructible - true
 ## Groupable - true
 ## Upgrades per level - +1 Damage (Gun Tuning; also when a Recruit fires the Militant's attack from a Garrison or Bastion) (designer placeholders, 2026-12-14; **confirmed by the user, 2026-12-16**; factions/cults/structures/gunworks.md > Research)

@@ -17,7 +17,7 @@ The Agent is the Syndicate's cyborg worker unit. Agents construct Tunnels and de
 ## MaxHP - 100 (**settled**, user, 2026-12-16; was 75: systems/units.md > Infantry relationships > Toughness)
 ## PointArmor - 0 (**settled**, user, 2026-12-16; was 1: Agents and Grenadiers are very similar in toughness, no armour, more HP than the Peacekeeper: systems/units.md > Infantry relationships > Toughness)
 ## FullArmor - 0 (**settled**, user, 2026-12-16; was 1)
-## SightRange - 5
+## SightRange - **7 grid units** (user, 2026-12-17: all basic infantry and the Rocketman see 7; was 5)
 ## TunnelSpaceCost - 1
 ## Groupable - false
 ## Upgrades per level - +1 / +1 armour (Combat Suits) (designer placeholders, 2026-12-14; **confirmed by the user, 2026-12-16**; factions/syndicate/structures/forge.md > Research; its pistol gets **no weapon upgrades**: user, 2026-12-14)

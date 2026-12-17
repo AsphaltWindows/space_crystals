@@ -22,7 +22,7 @@ Research follows core/tech_and_research.md > Research, including the Cults excep
 
 ### Long Barrels
 (user, 2026-12-14; name from the designer's suggestions, picked by the user) A **one-off**: **Gunner Range +1** (**5 → 6** grid units, the base Range set by the user, 2026-12-16; 8 inside a Garrison, whose bonus for Gunners is +2 since 2026-12-15 (factions/cults/structures/garrison.md; this note said +1 before); the +1 itself is a placeholder).
-- The Gunner's SightRange is 5, so with Long Barrels its longest shots need other vision (designer note, as the GDO Twister's Reinforced Barrels).
+- The Gunner's SightRange is 7 (since 2026-12-17), so even with Long Barrels (6) it sees its targets.
 - **Requires**: nothing beyond the Gunworks (designer reading, as the GDO one-offs; to confirm).
 - **Placeholder** (designer, 2026-12-14): **150 Space Crystals**, BaseResearchTime **960 frames (60 s)**.
 

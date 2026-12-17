@@ -22,7 +22,7 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 ## MaxHP - 120 (**settled**, user, 2026-12-16; was 80: systems/units.md > Infantry relationships > Toughness)
 ## PointArmor - 1 (**settled**, user, 2026-12-16: Peacekeepers and Guards get 1 armour; systems/units.md > Infantry relationships > Toughness)
 ## FullArmor - 1 (**settled**, user, 2026-12-16)
-## SightRange - 5
+## SightRange - **7 grid units** (user, 2026-12-17: all basic infantry and the Rocketman see 7; was 5)
 ## TunnelSpaceCost - 1
 ## Groupable - true
 ## Upgrades per level - +2 Damage (Laser Weapons) (designer placeholders, 2026-12-14; **confirmed by the user, 2026-12-16**; Optics Lab research: factions/syndicate/structures/optics_lab.md > Research; +1 / +1 armour (Combat Suits) (factions/syndicate/structures/forge.md > Research))

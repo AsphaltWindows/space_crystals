@@ -15,7 +15,7 @@ The Recruit is the Cults' basic worker unit, automatically produced by Recruitme
 ## MaxHP - 45 (**settled**, user, 2026-12-15: "we have nailed down the starting 45 hp count for recruits"; set 2026-12-14, was 40: room for augmentation Level 3's −4 Constitution: factions/cults/augmentation.md)
 ## PointArmor - 0 (**settled**, user, 2026-12-16: "45 hp 0 armor is finalized")
 ## FullArmor - 0 (**settled**, same)
-## SightRange - 5 grid units
+## SightRange - **7 grid units** (user, 2026-12-17: all basic infantry and the Rocketman see 7; was 5)
 ## Destructible - true
 ## Groupable - true (user, 2026-11-24: Recruits share a build, so Construct and Assist from the panel go to every selected Recruit; see systems/controls/selection.md > SelectionGroup > No smart-casting)
 
