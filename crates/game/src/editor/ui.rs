@@ -27,6 +27,7 @@ use sc_sim::MapSettings;
 use super::EditorSystems;
 use super::actions::{EditorAction, EditorActions};
 use super::arena::fight::ArenaFight;
+use super::arena::object;
 use super::arena::placing::side_index;
 use super::arena::research;
 use super::creation::{NewMapDialog, NewMapField};
@@ -121,6 +122,7 @@ impl Plugin for EditorUiPlugin {
                             super::arena::layout::rebuild_side_research,
                             super::arena::layout::update_side_totals,
                             super::arena::layout::show_side_parts,
+                            super::arena::object::rebuild_object_panel,
                         )
                             .run_if(in_state(AppScreen::ArenaSetup)),
                         (
@@ -215,6 +217,10 @@ impl UiState<'_> {
             EditorAction::ToggleSideTech(side, tech) => {
                 let side = self.doc.arena().and_then(|a| a.sides.get(side_index(*side)));
                 side.is_some_and(|s| s.techs.contains(tech))
+            }
+            EditorAction::ToggleArenaAugmentation { side, index, augment } => {
+                let object = self.doc.arena().and_then(|a| object::arena_object(a, *side, *index));
+                object.is_some_and(|o| augment.is_on(o.augmentation))
             }
             EditorAction::SetPlayedSide(side) => self.fight.played == *side,
             EditorAction::SetCombatMode(mode) => self.fight.mode == *mode,

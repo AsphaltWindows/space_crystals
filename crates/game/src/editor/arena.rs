@@ -3,14 +3,15 @@
 //! ([`EditorDoc::arena_setup`]), and the sim showing the fight as set up (`Sim::preview`). The editor's systems run
 //! on it as on the map editor's screen, those of maps only left out (`EditorAction::map_only`); leaving it tears the
 //! editor down as leaving the map editor does (`super::close_editing`). Its own panels ([`layout`]) give each side
-//! its faction and its research ([`research`]), and the fight its choices ([`fight`]); Start starts the fight
-//! ([`start`]). After the fight, or during it, its Edit comes back to the setup it started from ([`after`]). Setups
-//! are saved and loaded by name ([`file`]).
+//! its faction and its research ([`research`]), a selected object its settings ([`object`]), and the fight its
+//! choices ([`fight`]); Start starts the fight ([`start`]). After the fight, or during it, its Edit comes back to the
+//! setup it started from ([`after`]). Setups are saved and loaded by name ([`file`]).
 
 pub mod after;
 pub mod fight;
 pub mod file;
 pub mod layout;
+pub mod object;
 pub mod placing;
 pub mod research;
 pub mod start;

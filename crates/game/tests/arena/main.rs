@@ -10,6 +10,7 @@ mod files;
 mod ground;
 mod placement;
 mod research;
+mod settings;
 mod start;
 mod totals;
 

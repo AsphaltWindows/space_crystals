@@ -80,6 +80,13 @@ A replay starts in **full vision**, playing at 1x. Try:
   that breaks a rule (on blocked ground, too close to something) is refused, and the status line says it can't place the
   object there, and why.
 - Select picks a placed object; Delete removes it; Undo brings it back.
+- Select a placed caster (a Cults' Disciple, for one): a box over the ground's bottom left corner shows its kind and
+  side, and its energy in a field, its normal start until changed, beside the range it may take, from 0 to its maximum.
+  Type a value and press Enter (or click elsewhere): it starts the fight with that energy. A value above its maximum, or
+  a text that isn't a whole number, is refused with the reason in the status line, and the field shows the energy kept.
+- Select a placed Cults unit: the same box has an **Enhanced Constitution** and an **Improved Metabolism** button, each
+  switching it on (lit) or off for that unit alone; the side's army total counts them. Each change of energy or
+  augmentation is one Undo step; Undo also clears the selection, so the box hides. A unit with neither shows no box.
 - Press a side's **Research** to show its research in place of its palette (**Units** brings the palette back): each
   level line (weapon and armour upgrades) has a button per level from 0, the side's level lit, and each one-off research
   a button of its own, lit while it is on. Level 2 gives the side levels 1 and 2 of that line, 0 none of them; Undo and
@@ -88,13 +95,14 @@ A replay starts in **full vision**, playing at 1x. Try:
   apart, its research; they stay in view under Units and under Research alike. Each reads Space Crystals, then
   Supplies, Flux and Recruits where something costs them: six Peacekeepers read 420 Space Crystals, a Colonists'
   Psion adds its Flux, a Cults' Disciple its Recruit, and a research level shows on the research line only. Placing,
-  deleting, a research change, a faction change, Undo and Redo change them at once.
+  deleting, a research change, an augmentation switched, a faction change, Undo and Redo change them at once.
 - Choose the side you play and the AI's mode for the other side.
 - **Start** is off until the setup has no problem; a click there while it is off says why. Start begins the fight with
   nothing moving until then; the other side is played by the combat AI in the mode chosen.
 - Name the setup in the left panel's Setup section and press **Save** (or Ctrl+S): it is saved under its name in
-  `arena/`, with the ground, both sides' factions, objects and research, the side played and the AI's mode, and appears
-  in the list of saved setups under the name. A new setup with a name already taken is saved beside it, numbered.
+  `arena/`, with the ground, both sides' factions, objects (their energy and augmentations too) and research, the side
+  played and the AI's mode, and appears in the list of saved setups under the name. A new setup with a name already
+  taken is saved beside it, numbered.
 - Click a saved setup to load it: everything comes back as it was saved, with nothing selected and a fresh Undo
   history. A setup saved or loaded once saves back to its own file, also after a fight's **Edit**.
 - With unsaved changes (the ground, a side, the side played or the AI's mode), loading a setup or closing the window
@@ -114,8 +122,7 @@ In the fight, **F10** opens the playtest menu: **Resume**, **Restart**, **Edit**
   Quit.
 - **Quit** returns to the main menu; its **Arena** then opens a blank setup again.
 
-Not there yet: moving and turning placed objects, and each object's own settings: a structure's occupants, a caster's
-energy, each Cults unit's augmentation (Enhanced Constitution and Improved Metabolism on or off).
+Not there yet: moving and turning placed objects, and a structure's occupants.
 
 ## The Map Editor from the menu
 

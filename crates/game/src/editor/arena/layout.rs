@@ -1,14 +1,15 @@
 //! An Arena setup's screen's fixed structure (`core/arena.md > Setup`), spawned on entering the screen and despawned on
 //! leaving it: the toolbar, the setup's name and the saved setups (`core/arena.md > After a fight`) and the ground's
 //! tools on the left, each side's faction, running cost totals and objects and research, and the fight's choices on the
-//! right, the status line, the F1 help and the leave dialog. The texts that follow the setup are
-//! [`crate::editor::ui::texts`]'.
+//! right, the selected object's settings over the ground ([`super::object`]), the status line, the F1 help and the
+//! leave dialog. The texts that follow the setup are [`crate::editor::ui::texts`]'.
 
 use bevy::prelude::*;
 use sc_sim::economy::Price;
 use sc_sim::{Faction, PlayerId};
 
 use super::fight::{MODES, mode_label};
+use super::object::spawn_object_panel;
 use super::placing::{side_index, side_kinds};
 use super::research::{ResearchRow, research_rows};
 use crate::editor::actions::EditorAction;
@@ -44,6 +45,7 @@ pub fn spawn_arena_ui(mut commands: Commands) {
         spawn_terrain_sections(panel);
     });
     spawn_side_panel(&mut commands, SCREEN, "Arena sides", false, RIGHT_PANEL_VH, spawn_sides);
+    spawn_object_panel(&mut commands);
     spawn_status_line(&mut commands, SCREEN, "Arena status line");
     spawn_help(&mut commands, SCREEN, "Arena help", arena_help_text());
     spawn_leave_dialog(

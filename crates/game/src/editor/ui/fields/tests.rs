@@ -24,6 +24,7 @@ fn fields_commit_valid_changes_only() {
         map: &map,
         dialog: &dialog,
         playtest: &playtest,
+        arena: None,
     };
     let commit = |field: TextField, text: &str| field.commit(text, ctx);
     assert_eq!(commit(TextField::MapName, " empty "), Ok(None), "unchanged");
@@ -98,6 +99,7 @@ fn spawn_value_fields_show_and_commit_the_spawns_values() {
         map: &map,
         dialog: &dialog,
         playtest: &playtest,
+        arena: None,
     };
     let field = |spawn, value| TextField::SpawnValue { spawn, value };
     assert_eq!(

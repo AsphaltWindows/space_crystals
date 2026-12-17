@@ -1,7 +1,8 @@
 //! Text fields (Bevy's headless `TextInput`): the map's name, description and size, the play-tests' seed, a custom
-//! preset's name, the creation dialog's settings, and the selected spawn's per-object values. A field commits its
-//! text as an [`EditorAction`] on Enter or when it loses the keyboard (a click elsewhere), reverts on Escape, and
-//! shows the editor's value whenever it doesn't have the keyboard (after an undo, for example).
+//! preset's name, the creation dialog's settings, the selected spawn's per-object values, and the starting energy of
+//! an Arena setup's selected object. A field commits its text as an [`EditorAction`] on Enter or when it loses the
+//! keyboard (a click elsewhere), reverts on Escape, and shows the editor's value whenever it doesn't have the keyboard
+//! (after an undo, for example).
 
 use bevy::ecs::system::SystemParam;
 use bevy::input_focus::InputFocus;
@@ -9,10 +10,13 @@ use bevy::input_focus::tab_navigation::TabIndex;
 use bevy::prelude::*;
 use bevy::text::{EditableText, EditableTextFilter, TextEdit};
 use bevy::ui_widgets::TextInput;
-use sc_sim::{MapDef, MapSettings, ObjectKind, SpawnSettings, Symmetry, TICKS_PER_SECOND, TilePresetId};
+use sc_sim::{
+    ArenaStart, MapDef, MapSettings, ObjectKind, PlayerId, SpawnSettings, Symmetry, TICKS_PER_SECOND, TilePresetId,
+};
 
 use super::{BORDER, TEXT, TEXT_VH};
 use crate::editor::actions::{EditorAction, EditorActions};
+use crate::editor::arena::object::{arena_object, starting_energy};
 use crate::editor::creation::{NewMapDialog, NewMapField};
 use crate::editor::doc::EditorDoc;
 use crate::editor::document::MAX_DESCRIPTION_CHARS;
@@ -44,6 +48,12 @@ pub enum TextField {
     SpawnValue {
         spawn: usize,
         value: SpawnValue,
+    },
+    /// The energy, in points, object `index` of an Arena setup's `side` starts the fight with
+    /// (`crate::editor::arena::object`).
+    ArenaEnergy {
+        side: PlayerId,
+        index: usize,
     },
 }
 
@@ -147,6 +157,8 @@ pub struct FieldContext<'a> {
     pub map: &'a MapDef,
     pub dialog: &'a MapSettings,
     pub playtest: &'a PlayTestSetup,
+    /// What an Arena setup's sides start with; none for a map.
+    pub arena: Option<&'a ArenaStart>,
 }
 
 /// The resources a [`FieldContext`] comes from.
@@ -163,6 +175,7 @@ impl FieldSources<'_> {
             map: self.doc.map(),
             dialog: &self.dialog.settings,
             playtest: &self.playtest,
+            arena: self.doc.arena(),
         }
     }
 
@@ -187,6 +200,9 @@ impl TextField {
             TextField::NewMapWidth => ctx.dialog.width.to_string(),
             TextField::NewMapHeight => ctx.dialog.height.to_string(),
             TextField::SpawnValue { spawn, value } => value.get(spawn_settings(map, spawn)?)?,
+            TextField::ArenaEnergy { side, index } => {
+                starting_energy(arena_object(ctx.arena?, side, index)?)?.to_string()
+            }
         })
     }
 
@@ -199,6 +215,7 @@ impl TextField {
                 | TextField::NewMapWidth
                 | TextField::NewMapHeight
                 | TextField::SpawnValue { .. }
+                | TextField::ArenaEnergy { .. }
         )
     }
 
@@ -270,6 +287,13 @@ impl TextField {
                     settings: value.set(settings, text)?,
                 }
             }
+            TextField::ArenaEnergy { side, index } => EditorAction::SetArenaEnergy {
+                side,
+                index,
+                energy: text
+                    .parse()
+                    .map_err(|_| "Energy is a whole number of points, from 0 to the most it may have".to_string())?,
+            },
         }))
     }
 }

@@ -54,9 +54,10 @@ and `editor/`). It edits a map
     `show_side_parts` hides the part not shown, each `SidePart`) and the part shown: its palette of kinds (`SideKinds`,
     `rebuild_side_kinds`; `placing::side_kinds`: the `placeable` kinds of the side's faction) or its research
     (`SideResearch`, `rebuild_side_research`, below), each filled anew when the side's faction changes; and the Fight
-    section. The buttons are the editor's (`ui::button`, `UiAction`, lit by `UiState::is_lit`); the help and status line
-    say the Arena's words (`ui/texts.rs`). A side's faction is an undoable document edit that clears that side's objects
-    and research in the same step.
+    section. Over the ground's bottom left corner, the selected object's settings (`ObjectPanel`, below). The buttons
+    are the editor's (`ui::button`, `UiAction`, lit by `UiState::is_lit`); the help and status line say the Arena's
+    words (`ui/texts.rs`). A side's faction is an undoable document edit that clears that side's objects and research
+    in the same step.
   - *`ArenaFight`* (`arena/fight.rs`): the side played and the combat AI's mode (`CombatMode`), in a resource outside
     the document (as `PlayTestSetup` is); side 1 and attack-move until chosen. A change of either is not undoable,
     and marks the setup unsaved (`EditorDoc::mark_unsaved`, which `is_dirty` counts and saving clears).
@@ -91,13 +92,27 @@ and `editor/`). It edits a map
     changes nothing; research its faction has none of is refused in the status line. The buttons of each line's level
     (`research::level`: its highest level the side has) and of the one-offs on are lit. The side's player gets its
     `techs` when the fight starts (the sim's `Scenario::arena`), and the setup's file keeps them.
+  - *A placed object's settings* (`arena/object.rs`; `core/arena.md > Vision and energy`, Casters' starting energy;
+    `core/arena.md > Setup`, Research per side): while Select has picked an object with settings, its panel
+    (`ObjectPanel`, a box of its own, in view whatever the side panels scroll to) shows its kind and side, then for a
+    kind with energy an Energy field (`TextField::ArenaEnergy`) with the range it may take (from 0 to its kind's maximum
+    and the room its side's research adds, `max_energy`), and for a unit that can be augmented (`is_augmentable`;
+    `factions/cults/augmentation.md > Eligibility`) an Enhanced Constitution and an Improved Metabolism button
+    (`Augment`), lit while on. `rebuild_object_panel` fills it anew when the selected object or its maximum changes, and
+    hides it while nothing with settings is selected (after Undo, which clears the selection, too). The field shows
+    `ArenaObject::energy`, or its kind's start (`energy::start`) while that is `None`; a text that isn't a whole number
+    is refused by the field's commit, any other number sets it (`EditorAction::SetArenaEnergy`). A button switches its
+    Augmentation (`EditorAction::ToggleArenaAugmentation`). Each is one undo step through `Editor::edit_arena_object`,
+    refused with the sim's reason in the status line when it gives the setup a problem it hadn't (`Scenario::validate`:
+    energy above the maximum, for one), as placing is. The fight starts each object with its energy and Augmentations,
+    and the setup's file keeps them.
   - *Totals* (`arena/layout.rs`; `core/arena.md > Setup > Running cost totals`): under each side's faction, in view
     whichever of its parts is shown, two lines (`SideTotals`), its army's and its research's, never added together:
     the sim's `ArenaSide::totals` (the objects, their occupants and each Cults unit's augmentations; the technologies,
     the Temple's levels among them). Each reads its Space Crystals, then its Supplies, Flux and Recruits, each a figure
     of its own where it isn't zero, named as the HUD names them. `update_side_totals` writes them anew whenever the
-    document changes, so a placement, a deletion, a research edit, a faction change and their Undo and Redo show at
-    once.
+    document changes, so a placement, a deletion, a research edit, an Augmentation switched, a faction change and
+    their Undo and Redo show at once.
   - *Start* (`arena/start.rs`): enabled only while the setup validates with no problem (`fight_scenario`); the
     `StartFight` action reports the problem in the status line or sets `FightRequest`, and the exclusive `start_fight`
     calls `start_game` with `KeptArena::launch`: a `Launch` whose `combat: Vec<CombatSlot>` names the AI side and mode.

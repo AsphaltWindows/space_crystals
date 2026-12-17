@@ -14,6 +14,7 @@ use sc_sim::{
 use serde::{Deserialize, Serialize};
 
 use super::arena::fight::{ArenaFight, CombatModeDef};
+use super::arena::object::Augment;
 use super::arena::placing::side_index;
 use super::arena::start::FightRequest;
 use super::creation::{NewMapDialog, NewMapField};
@@ -143,6 +144,20 @@ pub enum EditorAction {
     /// Turns a side's one-off technology on, with what it requires, or off, with what requires it
     /// (`core/arena.md > Setup`, Research per side; `super::arena::research::set_on`): one undo step.
     ToggleSideTech(PlayerId, Tech),
+    /// The energy, in points, object `index` of `side` starts the fight with (`core/arena.md > Vision and energy`,
+    /// Casters' starting energy): one undo step, refused above its maximum (`super::arena::object`).
+    SetArenaEnergy {
+        side: PlayerId,
+        index: usize,
+        energy: u32,
+    },
+    /// Switches one Augmentation of object `index` of `side` on or off (`core/arena.md > Setup`, Research per side):
+    /// one undo step, refused for a kind that can't take it (`super::arena::object`).
+    ToggleArenaAugmentation {
+        side: PlayerId,
+        index: usize,
+        augment: Augment,
+    },
     /// The side the player plays (`core/arena.md > The fight`); the combat AI plays the other. Not part of the
     /// setup's document.
     SetPlayedSide(PlayerId),
@@ -254,6 +269,8 @@ impl EditorAction {
                 | A::ShowSideResearch(..)
                 | A::SetSideLevel(..)
                 | A::ToggleSideTech(..)
+                | A::SetArenaEnergy { .. }
+                | A::ToggleArenaAugmentation { .. }
                 | A::SetPlayedSide(_)
                 | A::SetCombatMode(_)
                 | A::StartFight
@@ -474,6 +491,10 @@ impl Editor<'_> {
             }
             EditorAction::SetSideLevel(side, line, level) => self.set_side_level(side, line, level),
             EditorAction::ToggleSideTech(side, tech) => self.toggle_side_tech(side, tech),
+            EditorAction::SetArenaEnergy { side, index, energy } => self.set_arena_energy(side, index, energy),
+            EditorAction::ToggleArenaAugmentation { side, index, augment } => {
+                self.toggle_arena_augmentation(side, index, augment)
+            }
             EditorAction::SetPlayedSide(side) => self.set_played_side(side),
             EditorAction::SetCombatMode(mode) => self.set_combat_mode(mode),
             EditorAction::Zoom { factor, at } => self.zoom_by(factor, at),
