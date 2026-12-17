@@ -32,6 +32,15 @@ Objects in Explored areas are **not selectable**, with one exception:
 ## Visible
 The tile is currently within the SightRange of one of the player's units or structures. Everything on the tile is shown in real time — terrain, structures, and units.
 
+### Objects seen by their edge
+(user, 2026-12-17; Q0301) An enemy or neutral object **counts as seen** when **any part of it** (a unit's Silhouette, a structure's footprint) lies within the SightRange of one of the player's eyes. This is measured from the eye's centre to the object's **edge**, as Range is (systems/combat.md > Range Measurement), with the ElevationModifier applying as usual. So **a unit whose SightRange equals its Range always sees what it can shoot**, even when none of the target's tiles is Visible (a structure's nearest tile centre is half a tile inside its edge).
+- A seen object is **targetable** (by order and by automatic acquisition) and **selectable**, with its live state in the InfoPanel.
+- **It is not revealed whole** (user): the screen still draws by tiles, so a **structure's** parts on tiles that aren't Visible keep their fogged look (Explored: last-known state).
+- **Units** (designer reading, to confirm): a seen enemy unit is drawn live, since it covers at most about one tile and otherwise couldn't be seen at all while being shot.
+- Hidden objects (underground, burrowed, cloaked, mines) still need detection.
+- Designer reading: the **Fog delay** below applies to it too: an object stays seen for 0.5 s after its edge leaves every eye's sight.
+- Tiles are unchanged: a tile is Visible when its centre is within a SightRange.
+
 ### Fog delay
 (user, 2026-11-24) When a tile leaves the SightRange of all the player's units and structures, it **stays Visible for 0.5 seconds (8 frames), placeholder**, before turning Explored. If it comes back into sight within that time, it simply stays Visible.
 - Fog closes in softly behind moving units.

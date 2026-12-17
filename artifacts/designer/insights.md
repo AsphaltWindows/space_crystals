@@ -27,7 +27,6 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- Q0301 (non-blocking): does the Demolisher see a structure to the end of its Range 8 on its own (sight measured to tile centres)?
 - Q0302 (non-blocking): First Aid Tent placeable in the Arena? Director assumes no.
 - Q0303 (non-blocking): can launched drones/mines be placed alone in the Arena? Director assumes any unit kind, counted.
 - Q0304 (non-blocking): changing a side's faction in Arena setup removes its objects and research (Undo restores)?
