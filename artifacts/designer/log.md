@@ -3211,3 +3211,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - 2026-12-17: Disciple training 5 s (0810), price 75 + Recruit kept.
 - Legionnaire 100 / 15 s (0811).
 - Slinger 100 / 15 s (0812).
+- Psion 50 SC + 150 Flux, 15 s (0813): first unit costing Flux.
