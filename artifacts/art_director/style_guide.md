@@ -1,11 +1,11 @@
 # Style Guide
 
-The detailed look of Space Crystals, consistent with `artifacts/designer/design/core/art_direction.md` (2.5D pixel art pre-rendered from 3D, square grid in a 3/4 view, 32 native px per tile, 16 infantry and 32 vehicle facings). Only what the user has approved is binding; everything marked *provisional* is a working assumption.
+The detailed look of Space Crystals, consistent with `artifacts/designer/design/core/art_direction.md` (2.5D pixel art pre-rendered from 3D, square grid in a 3/4 view, 64 native px per tile (0784; 32 until 2026-12-17), 16 infantry and 32 vehicle facings). Only what the user has approved is binding; everything marked *provisional* is a working assumption.
 
 ## Global
 
 ### Camera and projection (provisional)
-- Oblique 3/4 view matching the client: the ground maps 1:1 (a tile is a 64x64 square of native pixels: the user's choice, 2026-12-16, A0002; it was 32x32), height is drawn up the screen at **0.75 px per px** (an orthographic camera at elevation 53.13° with 1.25:1 pixel aspect). The tilt is to be settled with the user.
+- Oblique 3/4 view matching the client: the ground maps 1:1 (a tile is a 64x64 square of native pixels: the user's choice, 2026-12-16, A0002, recorded in the design by 0784; it was 32x32), height is drawn up the screen at **0.75 px per px** (an orthographic camera at elevation 53.13° with 1.25:1 pixel aspect). The tilt is to be settled with the user.
 
 ### Light (provisional)
 - One sun from the **front-left** (azimuth 215°, elevation 55°): tops brightest, west and south faces lit, shadows fall to the back-right. A soft uniform ambient so shaded faces keep their colour.

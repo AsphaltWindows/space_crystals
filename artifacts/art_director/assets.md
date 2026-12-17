@@ -1,6 +1,6 @@
 # Asset Tracker
 
-Every unit, building, tile set and effect the design names. Status: planned → concept → brief → modelling → preview → approved → delivered → integrated (or rework / retired). Sizes come from the design (su = space units, 2 su = 1 native px; structures in grid units, 1 GU = 32 native px). The design doc is the source; this table only tracks the art.
+Every unit, building, tile set and effect the design names. Status: planned → concept → brief → modelling → preview → approved → delivered → integrated (or rework / retired). Sizes come from the design (su = space units, 1 su = 1 native px; structures in grid units, 1 GU = 64 native px: 0784). The design doc is the source; this table only tracks the art.
 
 Built 2026-12-15 from `artifacts/designer/design/` (README index, unit and structure docs, change entries up to 0676); updated 2026-12-16 to 0725.
 
@@ -10,7 +10,7 @@ Built 2026-12-15 from `artifacts/designer/design/` (README index, unit and struc
 - **Drawn size** (0720, A0001 part 2, `core/art_direction.md > Drawn Size`): vehicles fill their Silhouette with hull and wheels or tracks; thin parts (barrels, antennas, launcher tubes, a Colonists tail) may overhang by up to 8 su; infantry and aircraft are drawn inside theirs; shadows fall outside.
 - **Infantry footprints are near-circles** (0683): light 27 su across, heavy 41 su (placeholders).
 - **Attack phases** (0759, 2026-12-16): every batch-1 infantry weapon's Aim, Firing, Cooldown and Reload are set, in multiples of 1/32 s (`systems/units.md > Infantry relationships > Phase splits`). The attack animations follow that table, at the planned 32 fps; e.g. the Legionnaire's sabre: Aim 0.15625, Firing 0.125, Cooldown 0.4375, Reload 0.15625 s (0.875 s cycle); the Legionnaire's and Slinger's rifle 0.3125 / 0.0625 / 0.4375 / 0.4375 s.
-- Native pixel scale: the user chose 64 px per tile (2026-12-16; A0001 part 3), relayed to the Designer as A0002 for the design to record. Working infantry height 35 su (head top), to confirm.
+- Native pixel scale: the user chose 64 px per tile (2026-12-16; A0001 part 3), recorded in the design by 0784 (2026-12-17; closes A0001 and A0002) and in the contract's draft 2 (note 0003). Working infantry height 35 su (head top), to confirm.
 
 ## GDO
 
