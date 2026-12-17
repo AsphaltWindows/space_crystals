@@ -3199,3 +3199,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Q0298 answered (0798): design the Drone, re-run economy tests with the new numbers, then retune workers' gathering.
 - Drone top speed 192 su/s (0799), thrust x1.5 (designer reading).
 - 0800: Recruits may mine much faster than others; balance via the Recruit economy (supply), not mining speed.
+- Recruit mining 1 s (0801): ~1.23 SC/s at 1 tile; match GDO with 22 Recruits (~3:12 one Hall).
