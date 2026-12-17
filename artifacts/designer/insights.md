@@ -27,13 +27,13 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- Q0305 (non-blocking): Arena protects unsaved setups like the map editor?
+- None open (Q0299–Q0305 answered 2026-12-17).
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
 - **On-screen size** (2026-12-17): our light infantry is about 66 across the screen, against about 38 Marines in Brood War. The user noticed but decided nothing. Raising NativePixelsPerTile (96/128) only adds sharpness at 1440p/4K, not size. The user: it can be re-rendered later from the models and concept art if needed.
-- **Arena** (core/arena.md, 0814/0815/0817/0818): open arena (no map), terrain via the map editor's tools, full vision for now, caster energy by clicking. Open: exact menu placement (user: 'maybe under skirmish'). Later: combat AI micro from the user's sample fights; maybe fog of war.
+- **Arena** (core/arena.md, 0814–0825; to confirm: Tunnel tier set in setup and units inside the Network (0822); seen enemy units drawn live and the fog delay for edge-seen objects (0820)): open arena (no map), terrain via the map editor's tools, full vision for now, caster energy by clicking. Open: exact menu placement (user: 'maybe under skirmish'). Later: combat AI micro from the user's sample fights; maybe fog of war.
 - **Infantry sight 7 (0816)**: acquisition reach now 6 for infantry (sight − 1); flagged to the user, no reaction yet. Watch for complaints about units wandering.
 - **Next session suggestions** (2026-12-17): wait for the economy re-test (0798/0800/0803/0804/0805) and report it; then Recruit supply / Drone cost; optional 'settled' marking of today's numbers; convert remaining frame-based numbers (other projectiles, vehicles) to seconds.
 - **Recruit strength after the speed change** (user, 2026-12-16: 'Recruits really do get a lot stronger with their walking time reduced'): 1 s mining tried, reverted, then SET (0803) after comparing growth: only the Cults sped up; the Syndicate can't pass 12.5/s without Tunnels. Options not chosen: slow the Recruit (e.g. 128, breaking the shared Cults speed), slow the Recruit supply (Hall 12 s → 15 s), or wait for the re-test/playtest. Revisit with the re-test results (0798, 0800).

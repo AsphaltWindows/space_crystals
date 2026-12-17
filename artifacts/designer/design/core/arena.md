@@ -49,6 +49,7 @@
 - **Restart**: the same fight again from its starting setup.
 - **Edit**: back to the setup, with everything kept.
 - **Save** and **Load** setups **by name**, so the player can keep a set of standard test fights (designer reading: armies, placement, research, energies and AI mode are all saved).
+- **Unsaved changes are protected as in the map editor** (user, 2026-12-17; Q0305): with unsaved changes, **Load** and **closing the window** take a second click (the status line explains why), and **Main Menu** asks **Save, Discard or Cancel**. Changing the side played or the AI's mode counts as a change.
 
 ## Vision and energy
 - **Vision** (user, 2026-12-17): **both sides see the whole map**, "for now". So units that out-range their own sight (e.g. the Rocketman) can use their full range without a spotter in the Arena.
