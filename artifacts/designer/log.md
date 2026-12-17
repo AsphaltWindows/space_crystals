@@ -3221,3 +3221,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Q0299 answered (0817): Arena on an open arena (no map); other 11 readings accepted.
 - Arena (0818): terrain shaping via the map editor's tools, setups separate from maps.
 - Q0300 answered (0819): ladder right; 0764's verification slip (Rocketman out-ranges Grenadier by 2).
+- 2026-12-17 later: Arena refined (0817 no map, 0818 editor tools), sight 7 (0816), Q0299/Q0300 answered. Session end.
