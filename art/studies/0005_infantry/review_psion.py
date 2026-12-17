@@ -189,7 +189,7 @@ code {{ font: .75rem var(--mono); color: var(--muted) }}
     <p class="eyebrow">Study 0005 · Colonists · the Psion, round 2</p>
     <h1>Psion Concepts</h1>
     <p>Your three notes on round 1: the layered guards a little narrower and closer to the body, with no round shoulder pads; the dreadlocks with a guard over the forehead; and a shorter handle, so the blade makes up more of the glaive. Each change is shown on its own over the same painting, so you can choose each separately. My picks are put together first.</p>
-    <p class="ask"><b>To answer:</b> one choice in each numbered row: the guards, the forehead guard and the glaive. My picks are PS13, PS16 and PS21.</p>
+    <p class="ask"><b>Chosen on 16 Dec:</b> L3-N-PS22, my picks put together: the guards of PS13, the headband of PS16 and the glaive of PS21.</p>
   </div>
   {body}
   <p class="muted">Edits of L3-N-LC28 by Nano Banana Pro (round 1, the guards) and Nano Banana 2 (the heads and handles: Pro's daily quota was spent). Scripts and prompts in <code>art/studies/0005_infantry/</code> (<code>review_psion.py</code>, <code>combine_col19.py</code>, <code>prompts_col19e/</code>).</p>

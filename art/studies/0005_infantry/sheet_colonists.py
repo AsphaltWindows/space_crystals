@@ -20,7 +20,7 @@ BOX = (240, 24, 800, 750)    # in the Slinger's frame: the stowed launcher's top
 UNITS = [
     ('Legionnaire', 'Chosen 16 Dec', [('Sabre', 'L3-N-LC28', 'col9e/L3-N-LC28.jpg', 0),
                                       ('Rifle', 'L5-N-LG7', 'col8e/L5-N-LG7.jpg', 0)]),
-    ('Slinger', 'Round 18 · in review', [('Missile', 'L10-P-SM37', 'col18f/L10-P-SM37.jpg', LIFT),
+    ('Slinger', 'Chosen 16 Dec', [('Missile', 'L10-P-SM37', 'col18f/L10-P-SM37.jpg', LIFT),
                                          ('Rifle', 'L5-N-LG56', 'col17f/L5-N-LG56.jpg', LIFT)]),
 ]
 
