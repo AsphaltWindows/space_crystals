@@ -535,3 +535,7 @@
 - Agents explaining a moved number write history ("15 ticks earlier than before sight 7", "was 1572"). Briefs say: why in the present, what the values make happen, never what was before; the review greps the moved docs for "before", "was ", "earlier", "sooner".
 - Air targets for range tests: a Dragonfly (a Glider) circles even on Hold; the Transporter (a HoverCraft) holds still.
 - A tile is seen by its centre, but Range reaches a footprint's edge: a unit whose sight equals its Range sees a structure only from half a tile closer (Q0301).
+
+## Lessons from M21-S2 (2026-12-17)
+- **`TestSim::new` puts `SimConfig::DEBUG` in place of a scenario's config** (found by M21-S2b): a test of a scenario's own rules starts it with `TestSim::with_config(scenario, SimConfig { debug: true, ..scenario.setup.config })`, or its flags are silently off. Briefs for rules carried by a scenario say so, and the review checks the helper.
+- **A design check that names one scene is one test**: M21-S2c split "a Bunker of Rocketmen and a Laser Turret both fire" into two lone tests (one faction a side seemed to forbid it; the two belong to opposite sides). The review compares each Verification step with the test that claims it, and sends back the missing ones before the gate.
