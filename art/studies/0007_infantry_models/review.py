@@ -100,25 +100,26 @@ NOTES = {
         'Not made yet: attacks and deaths; the game doesn\'t draw them yet.',
     ],
     'gdo': [
-        'A fidelity pass, as you asked: each model set beside its painting at the painting\'s own scale and reworked '
-        'part by part. Under each unit: the painting, last night\'s model and the model now at that scale, then the '
-        'same at game size.',
+        'Two critical rounds against the paintings, as you asked. Under each unit, at the painting\'s own scale: the '
+        'painting, last night\'s model, the model after the first round, and now; then the same at game size.',
         'The paintings drew the GDO soldiers about a third taller than the 35 su every infantry unit stands. The '
         'models keep 35 su and take the paintings\' proportions, so beside them the painting looks bigger.',
-        'What changed: armoured bodies with plates and seams instead of mannequins; the faces show under the '
-        'Rocketman\'s, the Field Engineer\'s and the Drone Operator\'s helmets; the gear placed from the paintings: '
-        'the carbine level at the chest and the shield on the left forearm, the launcher\'s two blue bands, the '
-        'toolbox\'s blue lid on the shoulder with two gas bottles and a lit torch, the drone\'s rack with four rotor '
-        'rings.',
+        'The second round: the clothes and the Peacekeeper\'s gunmetal back at the painted values (the first round '
+        'had taken them darker, chasing the concepts\' game-size tiles, which stand on darker ground); fitted '
+        'trousers with cargo pockets, bloused or cuffed over new boots: laced for the Rocketman and the Drone '
+        'Operator, pull-on for the Field Engineer, armoured for the Peacekeeper; the stance as painted.',
+        'The first round: armoured bodies with plates and seams instead of mannequins; the faces under the '
+        'Rocketman\'s, the Field Engineer\'s and the Drone Operator\'s helmets; the gear placed from the paintings.',
         'Player colour as trims and pads, as you asked of the concepts: the pauldrons\' rims, the shield\'s rim and '
         'stripe, the launcher\'s bands, the toolbox lid, the vest stripes and piping, the shoulder pads.',
-        'Still too dark: to match the concepts\' darker game-size tiles, this pass took the clothes and the '
-        'Peacekeeper\'s plates below the paintings\' values. The next round brings them back to the painted values; '
-        'the concept tiles stand on darker ground than the game\'s, which is what skewed the numbers.',
+        '<b>Not there yet</b>, and in a short third round now: knee pads on the Rocketman and the Field Engineer, '
+        'which their paintings don\'t have; fine creases in the cloth, which read as crumpled paper at this scale '
+        '(at game size they don\'t show) and go; the Rocketman\'s far shoulder pad, painted blue; the Field '
+        'Engineer\'s torch, painted as a steel tube, his darker gloves and a greyer hat; a white glint on the '
+        'Peacekeeper\'s right forearm.',
         'Each run is drawn for the unit\'s speed (the Peacekeeper 144 su/s, 72 with the shield up, the Rocketman 128). '
-        'The Field Engineer and the Drone Operator are drawn at 144 until the Designer answers A0005.',
-        'A second critical round on every unit is under way, as you asked; this page shows where the first one '
-        'ended. Not made yet: attacks, deaths, and the shield\'s raise and lower.',
+        'The Field Engineer and the Drone Operator are drawn at 144 until the Designer answers A0005. Not made yet: '
+        'attacks, deaths, and the shield\'s raise and lower.',
     ],
     'colonists': [
         'Two critical rounds against the paintings, as you asked. Under each unit, at the painting\'s own scale: the '
@@ -185,26 +186,31 @@ UNIT_NOTES = {
         'Five shells on a strap across the chest in dull bronze, as painted, without the brief\'s amber caps: they '
         'are ammunition, not lights. The style guide rules out brass for the Syndicate; say if you want them steel.'],
     'peacekeeper': [
-        'The carbine, a third longer than painted as decided, held level at the chest; the shield on the left '
-        'forearm, its outer edge turned back, as painted. The plates came out darker than the painting\'s gunmetal: '
-        'the next round restores them.'],
+        'The carbine as painted (your longer pick), held across the chest; the shield on the left forearm, its outer '
+        'edge turned back, as painted. Gunmetal plates at the painted value over dark seams; arm plates, bracers '
+        'and elbow pads give the arms the painting\'s bulk.',
+        'In the run the shield rides higher and a little forward, so the knees pass behind it instead of through '
+        'it; at rest it hangs as painted.'],
     'peacekeeper_shielded': [
         'No painting shows the shield up, so this pose is mine: the same shield raised in front, the carbine lowered '
         'along the right thigh. No muzzle point: it cannot attack.'],
     'rocketman': [
-        'The face shows now, under a smaller helmet with the blue goggles; the launcher olive-grey with two wide blue '
-        'bands, a flared rear and a muzzle ring; two spare rockets behind the head. Next round: the muzzle open with '
-        'its bore showing, as painted, and lighter fatigues.'],
+        'The launcher lowered a little onto the shoulder, as painted, its muzzle open: a thick dark ring, a lighter '
+        'lip and the dark bore; the right elbow tucked under the pad; olive-khaki webbing over charcoal fatigues, '
+        'the side pouch behind the elbow.',
+        'Still to fix: his far shoulder pad, painted blue, and the two spare rocket tips the painting shows behind '
+        'the helmet. The painted tube is a little thicker in the middle; ours keeps its thickness so the hands stay '
+        'on the grips.'],
     'field_engineer': [
-        'The toolbox, a blue lid over a deep dark body, on the left shoulder, held at its far end; the hard hat with '
-        'its lamp and ear defenders; two gas bottles and a hose to the lit torch. The lamp and the flame glow the '
-        'same for every player.',
+        'The toolbox a little bigger and lower, behind the head, with a label on its front; two broader blue bands '
+        'on the vest; the torch at his side with the arm hanging, as painted; the hat\'s brim shorter and the chin '
+        'up, so the nose and mouth show. From the game\'s steeper camera the eyes stay under the brim.',
         'No shoulder pads, as in the painting you chose, though the style guide gives blue pads to all four GDO '
         'units.'],
     'drone_operator': [
-        'The drone\'s rack: grey rails, the drone body upright behind the head, four rotor rings, two at head height '
-        'and two by the hip; the grey vest outlined in player-colour piping; the controller in both hands. Next '
-        'round: slimmer legs and lighter fatigues, as painted.'],
+        'Slimmer, as painted: the arms and legs thinner, knee pads, cargo pockets and laced boots. The drone\'s rack, '
+        'the vest\'s plates and piping and the controller in both hands are as before.',
+        'The painting turns her a little more toward the viewer; the model faces the same way as every unit here.'],
     'sabre_legionnaire': [
         'The sabre held low across the body and the rifle hanging at the right hip, as painted. This painting sets '
         'the Colonists\' brightness, and at game size the model now comes close to it at every level.'],
@@ -229,9 +235,9 @@ UNIT_NOTES = {
 TEXT = {
     'gdo': dict(
         title='GDO Infantry Models', h1='The GDO\'s infantry, closer to the paintings',
-        lede='The Peacekeeper, the Rocketman, the Field Engineer and the Drone Operator after a pass for fidelity to '
-             'the paintings you chose: each model set beside its painting at the painting\'s own scale and reworked '
-             'part by part, then rendered by the Director\'s render tool the way the game draws sprites: the player '
+        lede='The Peacekeeper, the Rocketman, the Field Engineer and the Drone Operator after two critical rounds '
+             'against the paintings you chose: each model set beside its painting at the painting\'s own scale and '
+             'reworked part by part, then rendered by the Director\'s render tool the way the game draws sprites: the player '
              'colour tinted in, the ground shadow, 16 facings, the standing pose and the run on the stride. Last '
              'night\'s model stands beside each, so you can see what changed.'),
     'syndicate': dict(
