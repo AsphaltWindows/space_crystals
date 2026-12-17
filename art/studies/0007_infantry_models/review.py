@@ -56,6 +56,19 @@ FACTIONS = {
 
 # Filled from the modellers' reports and my own review: per faction the page's notes and ask, per kind its notes.
 NOTES = {
+    'syndicate': [
+        'Three models on the shared kit with the Syndicate\'s own legs (<code>art/kit/syndicate.py</code>): the canon '
+        'stilts you saved, hips at 25 su and knees at 17, each pad straight under its knee, never flat-footed. The '
+        'run is the shared one fitted to these legs, the pads kept level.',
+        'Player colour on the chest and the shoulder, 10 to 12% of the figure; the eyes glow green for every player; '
+        'the Guard alone wears the chest plate.',
+        'The paintings\' upper bodies are about a fifth bigger than the block-outs they were painted over. The models '
+        'keep the block-outs\' proportions, the design\'s size, so they read a little slimmer than the paintings.',
+        'Brightness matched to the concepts at game size within a few points. The amber lights and the eyes are small '
+        'fixed lights: sprites have no bloom, so they show as single bright pixels rather than painted glows.',
+        'Each run is drawn for the unit\'s speed in the design (the Guard 144 su/s, the Agent and the Grenadier 192).',
+        'Not made yet: attacks and deaths; the game doesn\'t draw them yet.',
+    ],
     'gdo': [
         'Five models on the shared kit (<code>art/kit/gdo.py</code>): one scale, one palette, and a silhouette of its '
         'own for each: the shield, the long launcher, the toolbox, the drone\'s rotor rings.',
@@ -92,12 +105,28 @@ NOTES = {
     ],
 }
 ASKS = {
+    'syndicate': '<b>To answer:</b> which of the three are ready for the Director? And should they be bulkier above '
+                 'the waist, as painted, or keep the block-outs\' slimmer proportions?',
     'gdo': '<b>To answer:</b> which of the five are ready for the Director? And is the raised shield clear enough, or '
            'should it be held higher and centred, or the carbine slung on the back?',
     'colonists': '<b>To answer:</b> can the Legionnaire\'s two forms go to the Director as the pipeline test\'s '
                  'infantry unit? And anything to change on the Slinger or the Psion?',
 }
 UNIT_NOTES = {
+    'guard': [
+        'The level laser sits in the forearm housing, chunkier and aimed about 18° inward, as painted. Beside a red '
+        'player\'s colour it still reads apart, a thin line against a flat panel (the red panels).',
+        'The feet stand a little wider apart than in the block-out, to show the painted gap between the legs.'],
+    'agent': [
+        'C-AG32\'s double-ended pick: the handle rests on the shoulder and crosses the chest to the fist. From the east '
+        'and east-north-east the pick covers the right shoulder, the least player colour of any facing.',
+        'Its <code>muzzle</code> point stands where the pistol will be clipped onto the forearm to fire. Where the '
+        'pick goes meanwhile we settle when the attack is drawn.'],
+    'grenadier': [
+        'The launcher on the mount we agreed: the closed sleeve, the strut, the receiver with its amber ready light, '
+        'the housing through a collar, the ladder sight. Tilted 20° at rest (your range was 20 to 25°).',
+        'A lighter gunmetal than the suit, as the painting\'s launcher reads at game size; a bandolier of five grenades '
+        'with amber caps.'],
     'peacekeeper': [
         'The carbine, a bullpup made prominent as you asked, is held one-handed at the waist; the left hand holds the '
         'shield\'s grip, which the painting hides. The shield faces square to the front, as painted.'],
