@@ -49,6 +49,7 @@ The Syndicate player starts with:
 - One pre-built **Tier 1 Tunnel** containing one pre-built **Hideout**
 - One **Agent**
 - **1 Supply** (enough for the 2nd Tunnel, which costs 1 Supply)
+  - **The expected expansion** (user, 2026-12-16): the 2nd Tunnel, paid with this starting Supply, goes **at a Supply Delivery Station**, so its Agents can then gather the Supplies for the **3rd Tunnel** (2 Supplies). The Syndicate can't pass 12.5 Space Crystals per second per Tunnel, so its economy grows through this chain of Tunnels.
 
 Starting Space Crystals: **100** (same as GDO and the Colonists). With 100, the second Agent can start immediately and a starting Tunnel has its **third Agent at work** (Q0089: close to, not necessarily at, 12.5 Space Crystals per second; factions/syndicate/units/agent.md > The table is an ideal) around 0:40.
 
