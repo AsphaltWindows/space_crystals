@@ -218,3 +218,13 @@
 - Caches: every merged or superseded worktree's `target/` deleted after its successor copied it. The spare seed is R2a2's (master's code at `0567d938f`).
 - One `cd` slip (the thirty-seventh), into the briefs folder.
 - **Lesson**: phases on a deep problem (the Hand of Heaven's chase) spend their context on diagnosis. A report that hands over the cause and a planned fix is worth the phase. When three phases miss on one scene, step back to the mechanism (here: plan a chase, not a stop and turn).
+
+## 2026-12-16, morning, to 2026-12-17, small hours (several context compactions)
+- **Merged**: M15-AP2 (the approach to a firing position), TR (a Tunnel's rally point), M16-C1 (the render tool at 64 px, the contract's draft 2), ER (energy regeneration with max energy), BK (the Bike's MinRange 1.5), M19-D (the Peacekeeper's price, three build times, two projectile speeds), M16-C2 (the client at draft 2: the glow, the stride's clock, 64 px), M19-E (the Disciple trains in 5 s), M19-F (the Bio Portal's prices; a unit's price in Flux).
+- **M18-R2** (round infantry and the Recruit's reach) ran R2b26 to R2b54; the user stopped R2b54 at 21:54 on 12-16, its work kept on its branch. Its slot is held until the user says; one build slot runs meanwhile. M15-CS1 is parked till round infantry merges.
+- **Triaged** 0745 to 0819: the attack cycles into M19-B (after the 32 fps switch); speeds, the Drone, the Recruit's mining and the projectile speeds into M19-C (after R2); infantry sight 7 and the lowered range ladder pulled out of M19-C as **M19-G**; the Arena (0814, 0815, 0817, 0818) planned as **M21** in `m21-plan.md` from two read-only surveys.
+- **Questions** Q0291 to Q0300 filed; all answered (Q0299 by 0817: an open arena of 64 by 64 tiles; Q0300 by 0819: the Rocketman out-ranges the Grenadier by 2).
+- **M19-G** ran to M19-G, Gb and Gc, each stopped at the context message: the values, their defs' tests and the docs in; compiled; the first full run's 194 failures (sight 7 moves what every player sees from tick 0, so every golden too), every one examined explained by the new values. **M19-Gd** running (the library, the programs one at a time, the docs, the goldens, the two check tests).
+- Caches: every superseded worktree's `target/` deleted after its successor copied it. Kept: M19-Fc's (master's code before M19-G), R2's, CS1's, M19-Gd's.
+- One bare `cd` slip; recovered with an absolute `cd` back.
+- **Lesson** (in insights): a numbers change with wide fallout takes three or four agents; brief them as a chain from the start.
