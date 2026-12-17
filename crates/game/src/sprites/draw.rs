@@ -11,7 +11,7 @@ use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 use sc_sim::{Object, ObjectId, ObjectKind, TICKS_PER_SECOND, Tick};
 
-use super::format::{PartFile, frame_at, nearest_row, phase_of, turret_offset};
+use super::format::{Clock, PartFile, frame_at, nearest_row, phase_of, stride_frame, turret_offset};
 use super::material::SpriteMaterial;
 use super::{KindSprites, Sprites};
 use crate::coords::{DrawLayer, lerp_facing};
@@ -54,13 +54,54 @@ pub struct SpriteDraw<'w> {
     materials: ResMut<'w, Assets<SpriteMaterial>>,
 }
 
-/// On the visual of a unit drawn by its sprites: its kind, its turret's facing between ticks, and each part's cell
-/// this frame, in `sprite.json`'s order.
+/// On the visual of a unit drawn by its sprites: its kind, its turret's facing and its stride between ticks, and each
+/// part's cell this frame, in `sprite.json`'s order.
 #[derive(Component, Clone, Debug, PartialEq)]
 pub struct SpritedVisual {
     pub kind: ObjectKind,
     pub track: Option<TurretTrack>,
+    pub stride: StrideTrack,
     pub cells: Vec<Cell>,
+}
+
+/// Where a unit is in its stride cycle in the last two ticks its visual saw (`sc_sim::Mover::stride`, a share of the
+/// cycle; 0 for a unit that walks by no stride), for its walk's frame between them.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct StrideTrack {
+    /// The tick of `to`.
+    tick: Tick,
+    /// The stride in the tick before `tick`.
+    from: f32,
+    to: f32,
+}
+
+impl StrideTrack {
+    /// A unit at `stride` in tick `tick`.
+    pub fn new(tick: Tick, stride: f32) -> Self {
+        Self {
+            tick,
+            from: stride,
+            to: stride,
+        }
+    }
+
+    /// The unit is at `stride` in tick `tick`: the track goes on from where it was in the tick before, or starts
+    /// there if the visual didn't see the tick before (the sim ran several ticks in a frame, or a replay jumped).
+    pub fn observe(&mut self, tick: Tick, stride: f32) {
+        if tick == self.tick {
+            return;
+        }
+        self.from = if tick == self.tick + 1 { self.to } else { stride };
+        self.to = stride;
+        self.tick = tick;
+    }
+
+    /// The stride `alpha` of the way from the tick before to this one (`crate::sim_driver::RenderAlpha`), as the
+    /// unit's position is drawn: always onwards, round through the cycle's end at 1, never back through the cycle.
+    pub fn at(&self, alpha: f32) -> f32 {
+        let onwards = (self.to - self.from).rem_euclid(1.0);
+        (self.from + onwards * alpha).rem_euclid(1.0)
+    }
 }
 
 /// A part's cell and its anchor's offset from the unit's, native px (x right, y down).
@@ -113,10 +154,12 @@ impl SpriteDraw<'_> {
             assets,
             materials,
         } = self;
+        let stride = StrideTrack::new(tick, stride_of(object));
         let Some(sprites) = sprites.of(kind) else {
             return SpritedVisual {
                 kind,
                 track: None,
+                stride,
                 cells: Vec::new(),
             };
         };
@@ -124,7 +167,8 @@ impl SpriteDraw<'_> {
         let track = aim
             .filter(|_| sprites.has_turret())
             .map(|aim| TurretTrack::new(tick, aim));
-        let cells = cells(sprites, object, aim.unwrap_or(object.facing), seconds(tick, 1.0), 1.0);
+        let now = seconds(tick, 1.0);
+        let cells = cells(sprites, object, aim.unwrap_or(object.facing), now, 1.0, stride.at(1.0));
         let key = team.to_srgba().to_u8_array_no_alpha().map(u32::from);
         for (index, (part, cell)) in sprites.file.parts.iter().zip(&cells).enumerate() {
             let at = (cell.row, cell.column);
@@ -170,7 +214,12 @@ impl SpriteDraw<'_> {
                 ));
             }
         }
-        SpritedVisual { kind, track, cells }
+        SpritedVisual {
+            kind,
+            track,
+            stride,
+            cells,
+        }
     }
 }
 
@@ -180,20 +229,30 @@ fn seconds(tick: Tick, alpha: f32) -> f32 {
     ((f64::from(tick) + f64::from(alpha)) / f64::from(TICKS_PER_SECOND)) as f32
 }
 
-/// Each part's cell for `object` this frame, its turret aiming at `aim`: the row of the facing nearest its heading,
-/// the column of its animation (`move` while the unit moves, where the part has one, else `idle`) at `seconds`, and a
-/// turret's anchor on its hull's pivot.
-fn cells(sprites: &KindSprites, object: &Object, aim: f32, seconds: f32, alpha: f32) -> Vec<Cell> {
+/// Where `object` is in its stride cycle this tick (`sc_sim::Mover::stride`): 0 for a unit that walks by no stride.
+fn stride_of(object: &Object) -> f32 {
+    object.mover.as_ref().map_or(0.0, |mover| mover.stride)
+}
+
+/// Each part's cell for `object` this frame, its turret aiming at `aim` and its stride at `stride`: the row of the
+/// facing nearest its heading; the column of its animation (`move` while the unit moves, where the part has one, a
+/// walk on the stride's clock also while its stride is under way, whose rhythm runs on through a blocked step;
+/// else `idle`), at `seconds` or, on the stride's clock, at `stride`; and a turret's anchor on its hull's pivot.
+fn cells(sprites: &KindSprites, object: &Object, aim: f32, seconds: f32, alpha: f32, stride: f32) -> Vec<Cell> {
     let heading = lerp_facing(object.prev_facing, object.facing, alpha);
     let moving = object.pos != object.prev_pos;
+    let striding = stride_of(object) != 0.0;
     let phase = phase_of(object.id.0);
     let mut cells: Vec<Cell> = Vec::new();
     for part in &sprites.file.parts {
-        let animation = moving
-            .then(|| part.animation("move"))
-            .flatten()
+        let animation = part
+            .animation("move")
+            .filter(|walk| moving || (striding && walk.clock == Clock::Stride))
             .or_else(|| part.animation("idle"));
-        let column = animation.map_or(0, |a| frame_at(a, seconds, phase));
+        let column = animation.map_or(0, |a| match a.clock {
+            Clock::Time => frame_at(a, seconds, phase),
+            Clock::Stride => stride_frame(a, stride),
+        });
         let facings = part.facings.unwrap_or(1);
         let cell = if part.name == "turret" {
             let hull = sprites.part("hull");
@@ -264,7 +323,12 @@ pub fn place_sprite_parts(
             }
             _ => lerp_facing(object.prev_facing, object.facing, alpha.0),
         };
-        let cells = cells(kind_sprites, object, aim, now, alpha.0);
+        let mut stride = sprited.stride;
+        stride.observe(sim.tick(), stride_of(object));
+        if sprited.stride != stride {
+            sprited.stride = stride;
+        }
+        let cells = cells(kind_sprites, object, aim, now, alpha.0, stride.at(alpha.0));
         if sprited.cells != cells {
             sprited.cells = cells;
         }
@@ -319,5 +383,24 @@ mod tests {
         );
         let shadow = at(part_transform(&root, Vec2::ZERO, 0, SpriteRole::Shadow));
         assert!((shadow.translation.z - DrawLayer::Shadows.base_z()).abs() < 1e-4);
+    }
+
+    /// A stride between ticks runs on from the tick before, round through the cycle's end, never back through the
+    /// cycle; after a tick its visual didn't see, it starts where the unit is.
+    #[test]
+    fn a_stride_runs_on_between_ticks() {
+        let close = |a: f32, b: f32| (a - b).abs() < 1e-5;
+        let mut track = StrideTrack::new(10, 0.25);
+        assert!(close(track.at(0.5), 0.25), "a unit just seen stays where it is");
+        track.observe(11, 0.5);
+        assert!(close(track.at(0.0), 0.25) && close(track.at(0.5), 0.375) && close(track.at(1.0), 0.5));
+        track.observe(12, 0.875);
+        track.observe(13, 0.125);
+        assert!(close(track.at(0.5), 0.0), "through the cycle's end: {}", track.at(0.5));
+        assert!(close(track.at(0.75), 0.0625), "{}", track.at(0.75));
+        track.observe(13, 0.9);
+        assert!(close(track.at(1.0), 0.125), "a tick is seen once");
+        track.observe(20, 0.5);
+        assert!(close(track.at(0.0), 0.5), "after a jump, from where the unit is");
     }
 }

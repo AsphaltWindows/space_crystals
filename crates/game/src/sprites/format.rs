@@ -54,6 +54,21 @@ pub struct Animation {
     pub fps: f32,
     #[serde(rename = "loop")]
     pub looping: bool,
+    /// What runs it; the sim's time when the file doesn't say.
+    #[serde(default)]
+    pub clock: Clock,
+}
+
+/// What runs an animation (`docs/architecture/art-pipeline.md > sprite.json`); a file naming any other is refused.
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Clock {
+    /// The sim's time, at the animation's `fps` ([`frame_at`]).
+    #[default]
+    Time,
+    /// A walker's stride (`systems/units.md > StrideMovement`): its frames span one StrideCycle, picked from the
+    /// unit's place in its cycle ([`stride_frame`]); `fps` is unread.
+    Stride,
 }
 
 impl PartFile {
@@ -70,8 +85,8 @@ impl PartFile {
 }
 
 /// The row of the facing nearest the sim heading `heading` (radians, 0 east, clockwise on screen) among `facings`
-/// evenly spaced ones, facing `i` at `i × 360° / facings` (`artifacts/director/art/contract.md > Parts, facings and
-/// orientations`).
+/// evenly spaced ones, facing `i` at `i × 360° / facings`
+/// (`artifacts/director/art/contract.md > Parts, facings and orientations`).
 pub fn nearest_row(heading: f32, facings: u32) -> u32 {
     let n = facings.max(1);
     let step = TAU / n as f32;
@@ -91,6 +106,15 @@ pub fn frame_at(animation: &Animation, seconds: f32, phase: f32) -> u32 {
         (elapsed.floor() as u64).min(u64::from(frames - 1)) as u32
     };
     animation.column + frame
+}
+
+/// The column a stride animation shows at `stride`, the unit's place in its cycle as a share of it (`Mover::stride`):
+/// its frames span the cycle evenly, the first at 0, and wrap round at 1
+/// (`artifacts/director/art/contract.md > The model's names`).
+pub fn stride_frame(animation: &Animation, stride: f32) -> u32 {
+    let frames = animation.frames.max(1);
+    let frame = (stride.rem_euclid(1.0) * frames as f32).floor() as u32;
+    animation.column + frame.min(frames - 1)
 }
 
 /// An object's animation phase from its id, in `[0, 1)`: spread by the golden ratio, so that neighbouring ids
@@ -143,6 +167,7 @@ mod tests {
             frames: 4,
             fps: 8.0,
             looping,
+            clock: Clock::Time,
         }
     }
 
@@ -158,6 +183,43 @@ mod tests {
         assert_eq!(frame_at(&once, 0.3, 0.0), 5);
         assert_eq!(frame_at(&once, 10.0, 0.0), 6, "its last frame, held");
         assert_eq!(frame_at(&once, 10.0, 0.7), 6);
+    }
+
+    /// A stride animation's frame comes from the stride's share of its cycle, whatever the time: the first at 0,
+    /// each of its frames an equal share, round again at 1.
+    #[test]
+    fn a_stride_animation_s_frame_follows_the_stride() {
+        let walk = Animation {
+            clock: Clock::Stride,
+            ..animation(true)
+        };
+        assert_eq!(stride_frame(&walk, 0.0), 3, "the first frame at the cycle's start");
+        assert_eq!(stride_frame(&walk, 0.24), 3);
+        assert_eq!(stride_frame(&walk, 0.25), 4);
+        assert_eq!(stride_frame(&walk, 0.6), 5);
+        assert_eq!(stride_frame(&walk, 0.99), 6);
+        assert_eq!(stride_frame(&walk, 1.0), 3, "round at the cycle's end");
+        assert_eq!(stride_frame(&walk, 1.3), 4);
+        assert_eq!(
+            stride_frame(&walk, -0.1),
+            6,
+            "a share past the start wraps back to the last frame"
+        );
+    }
+
+    /// `clock` reads `"time"` and `"stride"`, is the time when absent (the contract's first draft), and refuses any
+    /// other.
+    #[test]
+    fn an_animation_s_clock_reads() {
+        let read = |clock: &str| {
+            let json = format!(r#"{{"name": "move", "column": 1, "frames": 4, "fps": 8, "loop": true{clock}}}"#);
+            serde_json::from_str::<Animation>(&json).map(|a| a.clock)
+        };
+        assert_eq!(read("").unwrap(), Clock::Time);
+        assert_eq!(read(r#", "clock": "time""#).unwrap(), Clock::Time);
+        assert_eq!(read(r#", "clock": "stride""#).unwrap(), Clock::Stride);
+        let refused = read(r#", "clock": "tide""#).unwrap_err().to_string();
+        assert!(refused.contains("tide"), "{refused}");
     }
 
     /// Ids spread their phases: neighbours step at different instants.

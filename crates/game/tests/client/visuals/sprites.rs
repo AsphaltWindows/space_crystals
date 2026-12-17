@@ -1,10 +1,12 @@
 //! A unit drawn by its sprites (`docs/architecture/art-pipeline.md > In the client`), with the test fixtures as the
 //! sprites folder (`--sprites`): a Raptor by its hull, turret and their shadows, each showing the row of its facing;
-//! a Peacekeeper, which has none, by its placeholder shape.
+//! a Rifle Legionnaire by its body, its walk on the stride's clock; a Peacekeeper, which has none, by its placeholder
+//! shape; and a kind whose sheet the client refuses by its placeholder too.
 
 use std::path::Path;
 
-use space_crystals::sprites::{SpritePart, SpriteRole, SpritedVisual, nearest_row};
+use space_crystals::sim_driver::RenderAlpha;
+use space_crystals::sprites::{Clock, SpritePart, SpriteRole, SpritedVisual, Sprites, nearest_row, stride_frame};
 use space_crystals::{AppConfig, build_app};
 
 use super::*;
@@ -14,8 +16,17 @@ const FACINGS: u32 = 4;
 
 /// An empty map, drawn by the fixtures' sprites.
 fn sprited_app() -> App {
+    app_with("sprites")
+}
+
+/// An empty map, drawn by the sprites of the fixtures' folder `folder`.
+fn app_with(folder: &str) -> App {
     let mut config = AppConfig::new(scenarios::empty(16, 12));
-    config.sprites = Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/sprites"));
+    config.sprites = Some(
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures")
+            .join(folder),
+    );
     config.display = space_crystals::platform::DisplayMode::Headless;
     let mut app = build_app(config);
     app.insert_resource(TimeUpdateStrategy::FixedTimesteps(1));
@@ -74,6 +85,22 @@ fn row(app: &mut App, object: ObjectId, part: usize) -> u32 {
         .find(|&&(p, role, _)| p == part && role == SpriteRole::Part)
         .unwrap();
     *row
+}
+
+/// The column part `part` shows.
+fn column(app: &mut App, object: ObjectId, part: usize) -> u32 {
+    let parts = parts(app, object);
+    let (_, _, (_, column)) = parts
+        .iter()
+        .find(|&&(p, role, _)| p == part && role == SpriteRole::Part)
+        .unwrap();
+    *column
+}
+
+/// Where `unit` is in its stride cycle this tick.
+fn stride(app: &App, unit: ObjectId) -> f32 {
+    let sim = app.world().resource::<SimRes>();
+    sim.object(unit).unwrap().mover.as_ref().unwrap().stride
 }
 
 /// A Raptor's visual has no shape of its own: its hull and its turret, each with its shadow, and no placeholder
@@ -190,4 +217,82 @@ fn a_raptor_s_turret_shows_its_aim() {
     assert_eq!(hull, nearest_row(facing, FACINGS), "facing {facing}");
     assert_eq!(turret, nearest_row(aim, FACINGS), "aim {aim}");
     assert_ne!(turret, hull, "facing {facing}, aim {aim}");
+}
+
+/// A Rifle Legionnaire (`tests/fixtures/sprites/rifle_legionnaire`: its walk 4 frames on the stride's clock, its
+/// StridePattern 4 parts) shows while it walks the frame of its stride as its position is drawn, between the tick
+/// before and this one, each frame of its walk in turn; standing, its stride back at the cycle's start, its idle, the
+/// sheet's first frame.
+#[test]
+fn a_walker_s_frame_follows_its_stride() {
+    let mut app = sprited_app();
+    let walker = spawn(&mut app, ObjectKind::RifleLegionnaire, 1, Vec2::new(150.0, 300.0));
+    updates(&mut app, 2);
+    assert_eq!(column(&mut app, walker, 0), 0, "standing: its idle");
+    let walk = {
+        let sprites = app.world().resource::<Sprites>();
+        let body = &sprites.of(ObjectKind::RifleLegionnaire).unwrap().file.parts[0];
+        body.animation("move").unwrap().clone()
+    };
+    assert_eq!((walk.column, walk.frames, walk.clock), (1, 4, Clock::Stride));
+    order(
+        &mut app,
+        1,
+        walker,
+        OrderKind::Move(Target::Point(Vec2::new(900.0, 300.0))),
+    );
+    let mut before = stride(&app, walker);
+    let mut shown: Vec<u32> = Vec::new();
+    for _ in 0..32 {
+        app.update();
+        let now = stride(&app, walker);
+        let alpha = app.world().resource::<RenderAlpha>().0;
+        let object = app.world().resource::<SimRes>().object(walker).unwrap();
+        let walking = object.pos != object.prev_pos || now != 0.0;
+        let between = (before + (now - before).rem_euclid(1.0) * alpha).rem_euclid(1.0);
+        let expected = if walking { stride_frame(&walk, between) } else { 0 };
+        let shows = column(&mut app, walker, 0);
+        assert_eq!(
+            shows,
+            expected,
+            "tick {}: stride {before} to {now}, alpha {alpha}",
+            tick(&app)
+        );
+        if walking {
+            shown.push(shows);
+        }
+        before = now;
+    }
+    shown.dedup();
+    assert!(shown.len() >= 8, "{shown:?}");
+    for pair in shown.windows(2) {
+        assert_eq!(pair[1], 1 + pair[0] % 4, "each frame of the walk in turn: {shown:?}");
+    }
+    order(&mut app, 1, walker, OrderKind::Stop);
+    updates(&mut app, 2);
+    assert_eq!(stride(&app, walker), 0.0);
+    assert_eq!(column(&mut app, walker, 0), 0, "standing again: its idle");
+}
+
+/// A Rifle Legionnaire's walk on the stride's clock in 3 frames, which its StridePattern's 4 parts don't divide
+/// (`tests/fixtures/sprites_refused`): the kind keeps its placeholder shape, and a warning names its folder.
+#[test]
+fn a_walk_that_breaks_the_stride_leaves_the_placeholder() {
+    let mut app = app_with("sprites_refused");
+    let sprites = app.world().resource::<Sprites>();
+    assert!(sprites.of(ObjectKind::RifleLegionnaire).is_none());
+    assert_eq!(sprites.refused.len(), 1, "{:?}", sprites.refused);
+    let warning = &sprites.refused[0];
+    assert!(
+        warning.contains("sprites_refused/rifle_legionnaire")
+            && warning.contains("3 frames")
+            && warning.contains("its placeholder stays"),
+        "{warning}"
+    );
+    let walker = spawn(&mut app, ObjectKind::RifleLegionnaire, 1, Vec2::new(300.0, 300.0));
+    updates(&mut app, 2);
+    let visual = app.world().resource::<ObjectVisuals>().by_id[&walker];
+    assert!(app.world().get::<Mesh2d>(visual).is_some());
+    assert!(app.world().get::<SpritedVisual>(visual).is_none());
+    assert_eq!(parts(&mut app, walker), []);
 }

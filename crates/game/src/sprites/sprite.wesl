@@ -52,7 +52,9 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         let rgb = color.rgb / color.a;
         let share = clamp(marks.r / color.a, 0.0, 1.0);
         let tint = mix(vec3(1.0), params.team.rgb / params.team_grey, share);
-        out = vec4(rgb * tint, color.a);
+        // The glow's share: the owner's colour mixed in by it as it is, unshaded, whatever the light.
+        let glow = clamp(marks.b / color.a, 0.0, 1.0);
+        out = vec4(mix(rgb * tint, params.team.rgb, glow), color.a);
     }
 @if(TONEMAP_IN_SHADER)
     out = tonemapping::tone_mapping(out, view.color_grading);

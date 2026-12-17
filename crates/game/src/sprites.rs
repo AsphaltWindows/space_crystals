@@ -3,7 +3,8 @@
 //! its parts in place of its placeholder shape ([`draw`]), in the client's own material ([`SpriteMaterial`]).
 //!
 //! A kind keeps its placeholder when its folder has no `sprite.json`, or one the client can't draw (another contract
-//! version, a missing sheet, a part other than a `body`, or a `hull` and its `turret`), which a warning names.
+//! version, a missing sheet, a part other than a `body`, or a `hull` and its `turret`, an animation on an unknown
+//! clock, or a walk on the stride's clock that doesn't fit the kind's stride), which a warning names.
 
 mod draw;
 mod format;
@@ -15,10 +16,13 @@ use std::path::{Path, PathBuf};
 use bevy::asset::RenderAssetUsages;
 use bevy::image::{CompressedImageFormats, ImageSampler, ImageType};
 use bevy::prelude::*;
+use sc_sim::defs::MovementAttrs;
 use sc_sim::{ObjectKind, SU_PER_GU};
 
 pub use draw::{SpriteAssets, SpriteDraw, SpritePart, SpriteRole, SpritedVisual, place_sprite_parts};
-pub use format::{Animation, CONTRACT, PartFile, SpriteFile, frame_at, nearest_row, phase_of, turret_offset};
+pub use format::{
+    Animation, CONTRACT, Clock, PartFile, SpriteFile, frame_at, nearest_row, phase_of, stride_frame, turret_offset,
+};
 pub use material::{SpriteMaterial, SpriteParams};
 
 /// Loads the sprites folder at startup and registers the sprites' material.
@@ -85,6 +89,8 @@ impl KindSprites {
 #[derive(Resource, Default, Clone, Debug)]
 pub struct Sprites {
     pub by_kind: BTreeMap<ObjectKind, KindSprites>,
+    /// Each refused folder's warning, in the folders' order.
+    pub refused: Vec<String>,
 }
 
 impl Sprites {
@@ -111,7 +117,11 @@ fn load_sprites(source: Res<SpriteSource>, mut sprites: ResMut<Sprites>, mut ima
             Ok((kind, loaded)) => {
                 sprites.by_kind.insert(kind, loaded);
             }
-            Err(why) => warn!("sprites: {}: {why}; its placeholder stays", folder.display()),
+            Err(why) => {
+                let warning = format!("sprites: {}: {why}; its placeholder stays", folder.display());
+                warn!("{warning}");
+                sprites.refused.push(warning);
+            }
         }
     }
 }
@@ -142,7 +152,12 @@ fn snake_case(name: &str) -> String {
 /// Reads and checks `folder/sprite.json`, and loads its sheets.
 pub fn read_file(folder: &Path) -> Result<(ObjectKind, SpriteFile), String> {
     let text = std::fs::read_to_string(folder.join("sprite.json")).map_err(|e| format!("sprite.json: {e}"))?;
-    let file: SpriteFile = serde_json::from_str(&text).map_err(|e| format!("sprite.json: {e}"))?;
+    parse_file(&text)
+}
+
+/// Reads and checks the text of a `sprite.json`.
+fn parse_file(text: &str) -> Result<(ObjectKind, SpriteFile), String> {
+    let file: SpriteFile = serde_json::from_str(text).map_err(|e| format!("sprite.json: {e}"))?;
     if file.contract != CONTRACT {
         return Err(format!("contract {} (the client draws {CONTRACT})", file.contract));
     }
@@ -175,8 +190,32 @@ pub fn read_file(folder: &Path) -> Result<(ObjectKind, SpriteFile), String> {
         {
             return Err(format!("{}: an animation past its columns", part.name));
         }
+        for walk in part.animations.iter().filter(|a| a.clock == Clock::Stride) {
+            let Some(parts) = stride_parts(kind) else {
+                return Err(format!(
+                    "{}: {} on the stride clock, for a kind with no stride",
+                    part.name, walk.name
+                ));
+            };
+            if walk.frames % parts != 0 {
+                return Err(format!(
+                    "{}: {} on the stride clock has {} frames, not a multiple of the {parts} parts of its StridePattern",
+                    part.name, walk.name, walk.frames
+                ));
+            }
+        }
     }
     Ok((kind, file))
+}
+
+/// The number of parts of `kind`'s StridePattern, if it walks by a stride (`systems/units.md > StrideMovement`): a
+/// walk on the stride's clock has a multiple of it as its frame count
+/// (`artifacts/director/art/contract.md > The model's names`).
+fn stride_parts(kind: ObjectKind) -> Option<u32> {
+    match kind.def().unit.as_ref()?.movement {
+        MovementAttrs::Stride { stride_pattern, .. } => Some(stride_pattern.shares().len() as u32).filter(|&n| n > 0),
+        _ => None,
+    }
 }
 
 fn load_kind(folder: &Path, images: &mut Assets<Image>) -> Result<(ObjectKind, KindSprites), String> {
@@ -227,9 +266,9 @@ fn load_sheet(path: &Path, srgb: bool, size: UVec2) -> Result<Image, String> {
     Ok(image)
 }
 
-/// Clears the mask's red where the colour sheet is transparent: a pixel less than half covered may still have a
-/// tinted share, which would tint the edge of its opaque neighbour (`sprite.wesl` divides the share by the sampled
-/// alpha, as it does the colour).
+/// Clears the mask's red and blue where the colour sheet is transparent: a pixel less than half covered may still
+/// have a tinted or glowing share, which would colour the edge of its opaque neighbour (`sprite.wesl` divides the
+/// shares by the sampled alpha, as it does the colour).
 fn clear_uncovered_tint(sheet: &Image, mask: &mut Image) {
     let (Some(colour), Some(marks)) = (sheet.data.as_ref(), mask.data.as_mut()) else {
         return;
@@ -237,6 +276,7 @@ fn clear_uncovered_tint(sheet: &Image, mask: &mut Image) {
     for (pixel, marks) in colour.as_chunks::<4>().0.iter().zip(marks.as_chunks_mut::<4>().0) {
         if pixel[3] == 0 {
             marks[0] = 0;
+            marks[2] = 0;
         }
     }
 }
@@ -271,7 +311,48 @@ mod tests {
         }
         let mut images = Assets::<Image>::default();
         let (_, sprites) = load_kind(&folder, &mut images).unwrap();
-        assert_eq!(sprites.su_per_px, SU_PER_GU / 32.0);
+        assert_eq!(sprites.su_per_px, SU_PER_GU / 64.0);
         assert!(sprites.has_turret());
+    }
+
+    /// A Rifle Legionnaire's walk on the stride's clock, with `frames` frames.
+    fn walker_file(frames: u32) -> String {
+        format!(
+            r#"{{"contract": 1, "kind": "rifle_legionnaire", "class": "infantry", "team_grey": 0.5, "px_per_gu": 64,
+            "parts": [{{"name": "body", "sheet": "body.png", "mask": "body.mask.png", "cell": [8, 8],
+            "anchor": [4, 4], "rows": 4, "columns": {columns}, "facings": 4, "animations": [
+            {{"name": "idle", "column": 0, "frames": 1, "fps": 8, "loop": true}},
+            {{"name": "move", "column": 1, "frames": {frames}, "fps": 8, "loop": true, "clock": "stride"}}]}}]}}"#,
+            columns = frames + 1
+        )
+    }
+
+    /// A walk on the stride's clock is drawn when its frame count is a multiple of its kind's StridePattern's parts
+    /// (a Rifle Legionnaire's has 4), and refused otherwise; so is one for a kind that walks by no stride.
+    #[test]
+    fn a_walk_on_the_stride_s_clock_fits_the_kind_s_stride() {
+        assert_eq!(stride_parts(ObjectKind::RifleLegionnaire), Some(4));
+        assert_eq!(stride_parts(ObjectKind::Raptor), None);
+        for frames in [4, 8] {
+            let (_, file) = parse_file(&walker_file(frames)).unwrap();
+            assert_eq!(file.parts[0].animation("move").unwrap().clock, Clock::Stride);
+        }
+        for frames in [2, 3, 6] {
+            let why = parse_file(&walker_file(frames)).unwrap_err();
+            assert!(
+                why.contains(&format!("{frames} frames")) && why.contains("4 parts"),
+                "{why}"
+            );
+        }
+        let raptor = walker_file(4).replace("rifle_legionnaire", "raptor");
+        let why = parse_file(&raptor).unwrap_err();
+        assert!(why.contains("no stride"), "{why}");
+    }
+
+    /// An animation on a clock the client doesn't know is refused.
+    #[test]
+    fn an_unknown_clock_is_refused() {
+        let why = parse_file(&walker_file(4).replace(r#""stride""#, r#""tide""#)).unwrap_err();
+        assert!(why.starts_with("sprite.json:") && why.contains("tide"), "{why}");
     }
 }

@@ -61,6 +61,12 @@ const ALLOWED: &[(&str, &str, usize, &str)] = &[
         "the domains a kind's weapons hit (their TargetDomains), which no Augmentation changes",
     ),
     (
+        "crates/game/src/sprites.rs",
+        MOVEMENT,
+        1,
+        "a kind's StridePattern, which no Augmentation changes, for a walk's sheet on the stride's clock when it loads",
+    ),
+    (
         "crates/sim/src/combat.rs",
         WEAPONS_OF,
         6,
