@@ -3191,3 +3191,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - 0790: Reinforced Barrels PK figures corrected to 3 → 4.
 - Upgrade bonuses (0791): Rocketman +20, Grenadier +15, Gunner +3, Psion +4; others confirmed; Peacekeeper +1 vs +2 pending.
 - Peacekeeper upgrade stays +1 (0792).
+- Peacekeeper 70 SC, 7 s (0793): GDO overran computers in playtests.
