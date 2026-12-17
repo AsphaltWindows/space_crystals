@@ -1,0 +1,10 @@
+Two images are attached. The first is concept art of one infantry unit for a real-time strategy game, seen from the game's fixed camera, looking down at about 53 degrees, orthographic, the unit facing toward the lower right and standing on plain dirt. The second is a rough 3D block-out of the same unit in the same view and at the same size, showing how its right forearm and launcher should be arranged; in it, the launcher is shown in a pale colour only so it is easy to see.
+
+Edit the first image: change only the right arm's launcher and the way the right forearm holds it, arranged exactly as in the block-out:
+- the right forearm held level, inside a closed, faceted sleeve of dark machined steel, the hand inside it;
+- under the sleeve, by the elbow, a short upright strut; at its foot a squared receiver block with one small amber light strip on its side;
+- from the receiver, a short launcher tube in a flat-sided, squared housing, passing through a collar under the sleeve's front edge, its muzzle a plain round ring just past the front of the sleeve;
+- small, as in the block-out: the housing no thicker than the sleeve and only about as long as the forearm, the whole launcher no bigger than the old one;
+- pointing forward, the way the unit faces: toward the lower right of the picture, almost along the forearm and only slightly flatter than it, like the old launcher's barrel, never toward the upper right;
+- on the sleeve's outer side a small graduated arc with a pointer, and a small folded ladder sight on its top.
+Paint it all in dark machined steel, never in the block-out's pale colour. Remove the old launcher, its round drum and its barrel, entirely. Keep everything else exactly as it is: the head, the body, the harness and the bandolier, the backpack, the left arm, the legs and their stilts, the colours, the ground, the framing, and the figure's size and place in the frame; where the old launcher was, paint what it hid. Never crop and never zoom in. No brass, no copper, no leather, no wood, no text.

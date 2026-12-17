@@ -103,26 +103,25 @@ FACTIONS = [
          units=[('Agent', 'Worker: gathers and builds; a pistol', [('', 'agent/concept')]),
                 ('Guard', 'Basic laser infantry, hits ground and air', [('', 'guard/concept')]),
                 ('Grenadier', 'Grenade launcher; the fastest infantry', [('', 'grenadier/concept')])],
-         codes={'agent/concept': 'S6-C-AG32', 'guard/concept': 'S5-N-GU4', 'grenadier/concept': 'S6-C-GR167'},
+         codes={'agent/concept': 'S6-C-AG32', 'guard/concept': 'S6-C-GU13', 'grenadier/concept': 'S6-C-GR192'},
          notes=['They read as one faction: black jumpsuits and hoods, the green eye light, dark steel exoskeletons '
                 'on long legs, blue shoulders and upper sleeves, amber lights. They stand about a fifth taller than '
                 'GDO\'s infantry: heavy infantry, 41 su across against 27.',
                 'At game size the Agent reads by the pickaxe on its shoulder and the Guard by its red laser, held '
-                'level under the forearm. The Grenadier\'s launcher is now an under-barrel kind (the design\'s '
-                'reference): a squared housing with a short, wide muzzle, tilted up about 20 degrees for its lobbed '
-                'shot by a strut under the forearm, a graduated arc on the sleeve and one amber light on the '
-                'receiver. At game size it is a grey block rising toward the front, unlike the Guard\'s laser. I '
-                'picked it, as you asked, from six drawn from the side (S6-C-GR148 to GR159), then had it painted '
-                'at this facing (S6-C-GR167, of four): nothing long and nothing round, after the drum and barrel '
-                'launchers read wrongly.',
+                'level under the forearm. The Grenadier\'s launcher is an under-barrel kind (the design\'s '
+                'reference): a squared housing with a short, wide muzzle, hung from a strut under the forearm and '
+                'tilted up a little for its lobbed shot, a graduated arc on the sleeve and one amber light on the '
+                'receiver. It now points where the unit faces, along the forearm, and is about a forearm long: '
+                'S6-C-GR192, at 0.8 of the size it was painted (S6-C-GR187); S6-C-GR193 is smaller still, at 0.65. '
+                'At game size it is a grey block under the forearm with an amber spot, unlike the Guard\'s red '
+                'laser.',
                 'Player colour is even: about {agent/concept} of the Agent, {guard/concept} of the Guard and '
                 '{grenadier/concept} of the Grenadier, on the shoulders and upper sleeves you chose. In red it reads '
                 'as clearly as GDO\'s. I\'d keep it.',
                 'The grounds match, unlike GDO\'s.'],
-         ask='The Agent (S6-C-AG32) and the Grenadier (S6-C-GR159) stand on the canon legs. Should the Guard\'s '
-             'concept become N-GU7 (S6-C-GU13), the legs you chose for everyone? The design calls the Grenadier '
-             'and the Agent the longer-legged ones, so the Guard could keep shorter legs. Anything else on the '
-             'Syndicate?'),
+         ask='All three now stand on the canon legs; the Guard is S6-C-GU13, its own N-GU7 that the legs came '
+             'from. The Grenadier\'s launcher: S6-C-GR192 (0.8), or S6-C-GR187 as painted, or S6-C-GR193 '
+             '(0.65)? Anything else on the Syndicate?'),
     dict(key='cults', name='Cults', status='Later'),
     dict(key='colonists', name='Colonists', status='Later'),
 ]
