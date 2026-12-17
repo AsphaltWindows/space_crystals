@@ -529,3 +529,9 @@
 - **A change entry's Verification can contradict its own table** (0764: "out-ranges a Slinger (Missile) and a Grenadier by 1 each" against 7, 6, 5): build on the doc's numbers, say so in the brief, and file a short non-blocking question (Q0300).
 - **Pull independent parts out of a blocked bundle**: 0764's ranges sat in M19-C behind the paused R2 because they were bundled with the speeds. With 0816's sights they became M19-G and ran at once; only what truly waits on R2's movement stays behind.
 - **Edit a plan row by exact phrases, never by "up to the next colon"**: a slice from `**queued**` to the first `:` cut a row's own parenthesis in two and lost a clause (0764, 0790); check each rewritten row's text after the edit.
+
+## Lessons from M19-Gm to M19-Go (2026-12-17)
+- A golden scene whose script fails needs a trace, not guesses: a Sonnet batch tried three setups that didn't help and left them in. Scene traces go to Opus, with "probe the failing tick first; edit a guess back at once" in the brief; re-recording and docs stay Sonnet's.
+- Agents explaining a moved number write history ("15 ticks earlier than before sight 7", "was 1572"). Briefs say: why in the present, what the values make happen, never what was before; the review greps the moved docs for "before", "was ", "earlier", "sooner".
+- Air targets for range tests: a Dragonfly (a Glider) circles even on Hold; the Transporter (a HoverCraft) holds still.
+- A tile is seen by its centre, but Range reaches a footprint's edge: a unit whose sight equals its Range sees a structure only from half a tile closer (Q0301).
