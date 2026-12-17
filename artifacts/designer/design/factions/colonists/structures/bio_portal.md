@@ -29,7 +29,7 @@ When a unit finishes production and spawns, if RallyPoint is set, it is issued t
 
 ## Produces:
 - Legionnaire (Sabre): **100 Space Crystals, 15 seconds** (user, 2026-12-17; was 10 s; for playtesting)
-- Slinger (comes out as a **Slinger (Missile)**; converts to a Slinger (Rifle) at will: factions/colonists/units/weapon_conversion.md > Slinger): 125 Space Crystals, 192 frames (12 seconds) (placeholder). Unit Prerequisite: player owns at least one Exophysics Engine.
+- Slinger (comes out as a **Slinger (Missile)**; converts to a Slinger (Rifle) at will: factions/colonists/units/weapon_conversion.md > Slinger): **100 Space Crystals, 15 seconds** (user, 2026-12-17: the same as the Legionnaire; was 125, 12 s; for playtesting). Unit Prerequisite: player owns at least one Exophysics Engine.
 - **Psion** (factions/colonists/units/psion.md): 150 Space Crystals, 400 frames (25 seconds) (placeholder). Unit Prerequisite: player owns at least one Psionic Amplifier.
 
 Legionnaire (Rifle) is not directly produced — it is reached only by converting an existing Legionnaire (Sabre) (see Weapon Conversion below).
