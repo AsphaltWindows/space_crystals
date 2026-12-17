@@ -74,6 +74,8 @@ Applies to every Cults building that can hold units inside (Armory, Altar, Templ
 
 **Closed** (user, 2026-11-27; Q0146): automated economy testing is wrapped up ("so much of it has to do with build orders and optimizations and that would be more effectively tested by me"). These targets stay as **reference for playtests**; the Director measures nothing more against them.
 
+**To be redone with the new numbers** (user, 2026-12-16; Q0298): the new infantry speeds (Recruit 144 su/s, Agent 192) make a lone Recruit mine far faster than these targets (measured: 1.78 per second at a 1-tile gap, 1.00 at 2, 0.70 at 3). Nothing is retuned yet. First the **Colonists' Drone is designed** in the numbers pass, then **economy tests are run again** with the new numbers, and the workers' gathering (Recruit, Agent, Drone) is retuned from those results. Until then the rate checks stay set aside.
+
 **Last measurement** (Q0146, two-sided 8-patch line, nothing tuned): the line seats ~32 Recruits (income peaks at ~39 SC/s). At 6:00: One Hall 26.4 SC/s, 7338 mined; Two Halls 38.8 SC/s, 9150 mined; GDO 26.7 (average), 7790; Colonists 32.0, 8224. Two Halls overtakes One Hall on income at 2:34 and on total mined at 3:08 (the 4:00 target is met). One Hall at 2:48 is 0.87 of the GDO and 0.84 of the Colonists ("slightly ahead" not met; left to playtests).
 
 - **Distance** is measured **edge to edge**, patch to Storage, in whole tiles (as for Agents).
