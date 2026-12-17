@@ -4007,7 +4007,7 @@ The user keeps feeding unit and other designs to the Designer, so expect increme
 - **Questions:** Q0153–Q0169, none blocking. An answer that arrives before its slice launches goes into its brief; later ones go to S6a and S6b.
 ### M21: the Arena (planned 2026-12-17: `artifacts/director/m21-plan.md`; from 0814 and 0815; Q0299 open, non-blocking)
 Next in the build slot after M19-G (merged 2026-12-17), one phase at a time:
-1. **S1** (Opus, sim): the Arena part of a scenario and the start it gives (objects in place of the Starting Layouts, facing, research, energy, augmentation, occupants, validation).
+1. **S1** (Opus, sim): the Arena part of a scenario and the start it gives (objects in place of the Starting Layouts, facing, research, energy, augmentation, occupants, validation). **Launched** 2026-12-17 05:59 (`m6-briefs/m21-s1-arena-start.md`), seeded from M19-G's worktree.
 2. **S2** (Opus, sim): the rules (full vision, power-free, defeat when nothing is left).
 3. **AI** (Opus, `crates/ai` and the client's `AiPlayers`): the combat AI, attack-move and hold.
 4. **C1** (Opus, client): the main menu's Arena, the setup screen on the map editor's terrain and placement tools (0818; factions, the side played, the AI's mode), placement checked by the sim, Start: the first slice the user can play.
