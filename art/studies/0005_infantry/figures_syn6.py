@@ -16,11 +16,12 @@ import math
 import bpy
 from mathutils import Matrix
 
-from figures import P, S, SU, chain
+from figures import P, S, SU, chain, seg
+from figures_r2 import joint, limb
 from figures_syn3 import belt
 from figures_syn4 import add, exo_arm, length, mul, perp, sub, unit
 from figures_syn5 import base, head
-from stage import _finish, ball, box
+from stage import _finish, ball, box, cyl
 
 ANGLE = 35.0          # the barrel's tilt, degrees (the strut's length follows)
 SLEEVE_R = 1.0        # the sleeve round the forearm and hand (1.35 read as a cannon of its own)
@@ -72,6 +73,54 @@ def mount(body, M, elbow, hand, angle=ANGLE):
     return foot, collar, b1
 
 
+OLD_LEGS = ('thigh_{s}', 'knee_{s}', 'shin_{s}', 'boot_shaft_{s}', 'boot_{s}', 'hip_act_{s}', 'thigh_strut_{s}',
+            'knee_act_{s}', 'shin_strut_{s}', 'thigh_cuff_{s}', 'shin_cuff_{s}', 'footplate_{s}', 'stilt_{s}', 'foot_{s}',
+            'spring_{s}0', 'spring_{s}1', 'spring_{s}2', 'spring_{s}_j0', 'spring_{s}_j1')
+
+
+def lerp(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
+
+
+def canon_legs(body, M, E, k=0.92):
+    """The canon legs and stance (the user, 2026-12-16; style guide, Syndicate, Legs and stance; the painted N-GU7
+    legs on S6-C-GU13, C-GR21, C-AG32), built anew in place of round 5's: the feet side by side, both legs alike;
+    the hips extended and locked, the thighs near upright; the knees slightly bent; the shin sloping back to the
+    ankle; the boot pitched toe-down on its footplate, the heel up; a post straight down from under the ball of the
+    foot to a rubber pad on the ground; and a curved blade from the knee down behind the calf and the heel, bending
+    forward into the pad's back. Front = +X, left = +Y, space units in the Body (z = 0 the old sole line; the
+    ground at z = -E)."""
+    gone = {n.format(s=side) for n in OLD_LEGS for side in 'lr'}
+    for o in list(body.children):
+        if o.name in gone:
+            bpy.data.objects.remove(o, do_unlink=True)
+    F, g = M['frame'], -E
+    for side in 'lr':
+        s = 1 if side == 'l' else -1
+        hip, knee, ankle = (0.15, s * 1.7, 18.0), (1.0, s * 2.0, 10.2), (-2.1, s * 2.3, 2.7)
+        heel, toe = (-2.5, s * 2.3, 2.4), (1.9, s * 2.4, 0.9)
+        limb(f'thigh_{side}', hip, knee, 3.2 * k, 2.3 * k, M['cloth'], body, dr=1.08)
+        joint(f'knee_{side}', knee, 1.15 * k, M['cloth'], body)
+        limb(f'shin_{side}', knee, ankle, 2.3 * k, 1.5 * k, M['cloth'], body, dr=1.05)
+        seg(f'boot_shaft_{side}', lerp(ankle, knee, 0.33), lerp(ankle, heel, 0.5), 2.1, 2.1, M['rubber'], body)
+        seg(f'boot_{side}', heel, toe, 1.9, 2.0, M['rubber'], body, taper=0.55)
+        u = unit(sub(toe, heel))
+        nd = (u[2], 0.0, -u[0])                                   # square to the foot, downward
+        plate0, plate1 = add(heel, mul(nd, 1.25)), add(toe, mul(nd, 0.8))
+        seg(f'footplate_{side}', add(plate0, mul(u, -0.3)), add(plate1, mul(u, 0.4)), 2.6, 0.45, F, body)
+        ball_x = 1.1
+        top = lerp(plate0, plate1, (ball_x - plate0[0]) / (plate1[0] - plate0[0]))
+        seg(f'post_{side}', top, (ball_x, s * 2.3, g + 0.6), 0.8, 0.8, F, body)
+        box(f'foot_{side}', S(3.6, 2.2, 0.7), P(ball_x, s * 2.3, g), M['rubber'], body, bevel=0.2 * SU)
+        hip_a, knee_a = (0.15, s * 3.8, 18.0), (1.0, s * 3.6, 10.2)
+        cyl(f'hip_act_{side}', 1.0 * SU, 0.8 * SU, P(*hip_a), F, body, axis='Y', verts=14)
+        seg(f'thigh_strut_{side}', hip_a, knee_a, 0.6, 0.6, F, body)
+        cyl(f'knee_act_{side}', 0.9 * SU, 0.8 * SU, P(*knee_a), F, body, axis='Y', verts=14)
+        chain(f'blade_{side}', [knee_a, (-1.6, s * 3.0, 6.2), (-3.5, s * 2.5, 2.4), (-3.9, s * 2.3, -1.4),
+                                (-3.1, s * 2.3, -4.4), (-1.4, s * 2.3, g + 0.75), (0.0, s * 2.3, g + 0.7)],
+              1.0, 0.75, F, body, taper=0.85)
+
+
 def grenadier(root, angle=ANGLE):
     """Round 5's Grenadier, the right forearm level in the sleeve of the new mount."""
     k = 0.92
@@ -86,6 +135,7 @@ def grenadier(root, angle=ANGLE):
     exo_arm(body, M, 'r', k, elbow, hand)
     mount(body, M, elbow, hand, angle)
     exo_arm(body, M, 'l', k, (0.4, 4.8, 21.8), (2.2, 4.2, 17.2))
+    canon_legs(body, M, 7.0, k)
 
 
 # key, title, faction, build
