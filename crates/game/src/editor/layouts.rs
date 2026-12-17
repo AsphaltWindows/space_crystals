@@ -246,8 +246,13 @@ impl Editor<'_> {
         self.tools.tool = Tool::Layout;
     }
 
-    /// Turns the structure that the Place or the Layout tool places (R, Shift+R, F, Shift+F).
+    /// Turns the structure that the Place or the Layout tool places (R, Shift+R, F, Shift+F); in an Arena setup, what
+    /// the Place tool places or the selected object (`super::arena::moving`).
     pub(super) fn turn(&mut self, turn: Turn) {
+        if self.doc.arena().is_some() {
+            self.turn_arena(turn);
+            return;
+        }
         let Some(kind) = self.tools.placed_kind().filter(|k| orientation::turns(*k)) else {
             self.status
                 .warn("Only structures turn: choose one to place first (Place or Layout tool)");

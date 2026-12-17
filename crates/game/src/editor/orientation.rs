@@ -2,7 +2,8 @@
 //! "FlipVertical"). `core/map_editor.md` gives the editor no keys for it, so the Place and Layout tools
 //! take those of the game's placement ghost (`factions/gdo/structures/deployment_center.md >
 //! ObjectInterfaceState[DeploymentCenter] > AwaitingPlacement`). The flips are as seen on the map,
-//! whatever the turn already is. Only structures turn; units and map resources are placed as they are.
+//! whatever the turn already is. On a map only structures turn; units and map resources are placed as they are. An
+//! Arena setup's units turn too, by their facing ([`Turn::apply_facing`]; `crate::editor::arena::moving`).
 
 use sc_sim::{BuildingOrientation, Category, ObjectKind, Rotation};
 use serde::{Deserialize, Serialize};
@@ -73,6 +74,30 @@ impl Turn {
             }
         }
         turned
+    }
+
+    /// A unit's `facing` (`sc_sim::ArenaObject::facing`: east turned clockwise by quarter turns) turned this way: a
+    /// quarter turn, or mirrored as seen, as a flip mirrors a structure.
+    pub fn apply_facing(self, facing: Rotation) -> Rotation {
+        let quarters = quarters(facing);
+        rotation(match self {
+            Turn::Clockwise => quarters + 1,
+            Turn::CounterClockwise => quarters + 3,
+            // East and west swap, north and south stay.
+            Turn::FlipHorizontal => 6 - quarters,
+            // North and south swap, east and west stay.
+            Turn::FlipVertical => 4 - quarters,
+        })
+    }
+}
+
+/// The compass point a unit facing `facing` faces (`sc_sim::ArenaObject::facing`).
+pub fn facing_name(facing: Rotation) -> &'static str {
+    match facing {
+        Rotation::R0 => "east",
+        Rotation::R90 => "south",
+        Rotation::R180 => "west",
+        Rotation::R270 => "north",
     }
 }
 
@@ -181,5 +206,21 @@ mod tests {
             "turned 270, flipped left/right"
         );
         assert!(turns(ObjectKind::Barracks) && !turns(ObjectKind::CrystalPatch) && !turns(ObjectKind::Peacekeeper));
+    }
+
+    /// A unit's facing turns a quarter clockwise from east to south, back to east, and whole in four; a flip mirrors
+    /// it as seen.
+    #[test]
+    fn a_facing_turns_by_quarters_and_flips_as_seen() {
+        let compass = [Rotation::R0, Rotation::R90, Rotation::R180, Rotation::R270];
+        assert_eq!(compass.map(facing_name), ["east", "south", "west", "north"]);
+        for f in compass {
+            assert_eq!(Turn::CounterClockwise.apply_facing(Turn::Clockwise.apply_facing(f)), f);
+            assert_eq!((0..4).fold(f, |f, _| Turn::Clockwise.apply_facing(f)), f);
+        }
+        let turned = |turn: Turn| compass.map(|f| facing_name(turn.apply_facing(f)));
+        assert_eq!(turned(Turn::Clockwise), ["south", "west", "north", "east"]);
+        assert_eq!(turned(Turn::FlipHorizontal), ["west", "south", "east", "north"]);
+        assert_eq!(turned(Turn::FlipVertical), ["east", "north", "west", "south"]);
     }
 }

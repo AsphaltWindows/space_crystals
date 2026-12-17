@@ -80,6 +80,13 @@ A replay starts in **full vision**, playing at 1x. Try:
   that breaks a rule (on blocked ground, too close to something) is refused, and the status line says it can't place the
   object there, and why.
 - Select picks a placed object; Delete removes it; Undo brings it back.
+- Turn with R and Shift+R (a quarter turn each way), F and Shift+F (mirroring), or the turn buttons: with Place, what
+  is about to be placed (a unit faces east until turned, and keeps the turn for the next ones); with Select and an
+  object selected, the object itself, one Undo step, refused with the reason when it gives the setup a problem. With
+  an object selected F mirrors it instead of choosing Fill.
+- With Select, press a placed object and drag: it moves with its occupants, snapped to the tiles. The drop is one Undo
+  step; where it would give the setup a problem it hadn't, it is refused with the reason and the object returns.
+  Deleting an object, or removing an occupant, is never refused.
 - Select a placed caster (a Cults' Disciple, for one): a box over the ground's bottom left corner shows its kind and
   side, and its energy in a field, its normal start until changed, beside the range it may take, from 0 to its maximum.
   Type a value and press Enter (or click elsewhere): it starts the fight with that energy. A value above its maximum, or
@@ -128,7 +135,8 @@ In the fight, **F10** opens the playtest menu: **Resume**, **Restart**, **Edit**
   Quit.
 - **Quit** returns to the main menu; its **Arena** then opens a blank setup again.
 
-Not there yet: moving and turning placed objects.
+Not there yet: a placement shown before the click with whether it would be accepted, outlines on the selected object and
+on objects with a problem, and a list of the setup's problems (Start names the first one).
 
 ## The Map Editor from the menu
 

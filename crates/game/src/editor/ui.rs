@@ -258,8 +258,8 @@ impl UiState<'_> {
             EditorAction::Undo => self.doc.can_undo(),
             EditorAction::Redo => self.doc.can_redo(),
             EditorAction::DeleteSelected => self.selection.0.is_some(),
-            // Only structures turn (`crate::editor::orientation`).
-            EditorAction::Turn(_) => self.tools.places_structure(),
+            // On a map only structures turn (`crate::editor::orientation`).
+            EditorAction::Turn(_) => super::arena::moving::turn_enabled(&self.doc, &self.tools, self.selection.0),
             // A Skirmish Default layout takes no more of a kind than its Starting Conditions hold.
             EditorAction::SetLayoutKind(kind) => {
                 crate::editor::layouts::palette(self.doc.map(), self.tools.slot, self.tools.faction)

@@ -10,12 +10,10 @@ use std::collections::BTreeSet;
 use bevy::prelude::*;
 use sc_sim::augmentation::is_augmentable;
 use sc_sim::defs::PoolUse;
-use sc_sim::{
-    ArenaObject, ArenaOccupant, ArenaStart, Augmentation, ObjectKind, PlayerId, Scenario, ScenarioProblem, Tech, energy,
-};
+use sc_sim::{ArenaObject, ArenaOccupant, ArenaStart, Augmentation, ObjectKind, PlayerId, Tech, energy};
 use serde::{Deserialize, Serialize};
 
-use super::placing::{side_index, side_kinds};
+use super::placing::{new_problem, side_index, side_kinds};
 use crate::ClientMode;
 use crate::editor::actions::{Editor, EditorAction};
 use crate::editor::doc::EditorDoc;
@@ -351,28 +349,33 @@ impl Editor<'_> {
         }
     }
 
-    /// Takes occupant `occupant` out of object `index` of `side`, as one undo step.
+    /// Takes occupant `occupant` out of object `index` of `side`, as one undo step. Never refused: a removal gives the
+    /// setup no problem it hadn't, and comparing the problems would read a later occupant's, at its shifted index, as
+    /// new.
     pub(in crate::editor) fn remove_arena_occupant(&mut self, side: PlayerId, index: usize, occupant: usize) {
-        let mut removed = None;
-        let remove = |o: &mut ArenaObject| {
-            if occupant < o.occupants.len() {
-                removed = Some(o.occupants.remove(occupant).kind);
-            }
+        self.finish_gesture();
+        let Some(structure) = self.doc.arena().and_then(|start| arena_object(start, side, index)) else {
+            return;
         };
-        if let Some(name) = self.edit_arena_object(side, index, None, "occupants", remove)
-            && let Some(unit) = removed
-        {
-            let unit = unit.def().name;
-            self.status
-                .info(format!("{unit} taken out of the {name} of side {}", side.0));
-        }
+        let Some(unit) = structure.occupants.get(occupant).map(|u| u.kind) else {
+            return;
+        };
+        let name = structure.kind.def().name;
+        let i = side_index(side);
+        self.doc
+            .edit_arena(|start| start.sides[i].objects[index].occupants.remove(occupant));
+        self.status.info(format!(
+            "{} taken out of the {name} of side {}",
+            unit.def().name,
+            side.0
+        ));
     }
 
     /// Changes object `index` of `side` through `change`, as one undo step, unless the setup with the change has a
-    /// problem it hadn't: refused then, the problem in the status line as a change of `what` of the object, or of its
-    /// occupant `occupant`. When it changed, the unit as the status line names it: the object's kind's name, or the
-    /// occupant's in its structure's (a Disciple in the Garrison).
-    fn edit_arena_object(
+    /// problem it hadn't ([`new_problem`]): refused then, the problem in the status line as a change of `what` of the
+    /// object, or of its occupant `occupant`. When it changed, the unit as the status line names it: the object's
+    /// kind's name, or the occupant's in its structure's (a Disciple in the Garrison).
+    pub(super) fn edit_arena_object(
         &mut self,
         side: PlayerId,
         index: usize,
@@ -380,6 +383,8 @@ impl Editor<'_> {
         what: &str,
         change: impl FnOnce(&mut ArenaObject),
     ) -> Option<String> {
+        // A drag in progress ends first, so the edit never writes where the drag left the object mid-way.
+        self.finish_gesture();
         let start = self.doc.arena()?;
         let Some(current) = arena_object(start, side, index) else {
             self.status.warn(format!("Side {} has no object #{index}", side.0));
@@ -406,18 +411,10 @@ impl Editor<'_> {
         let i = side_index(side);
         let mut with = start.clone();
         with.sides[i].objects[index] = object.clone();
-        let ground = self.doc.map();
-        let before = Scenario::arena(ground.clone(), start.clone()).validate();
-        let after = Scenario::arena(ground.clone(), with).validate();
-        if let Some(problem) = after.iter().find(|p| !before.contains(p)) {
-            let reason = match problem {
-                ScenarioProblem::ArenaObject { problem, .. } => problem.to_string(),
-                other => other.to_string(),
-            };
+        if let Some(reason) = new_problem(self.doc.map(), start, &with, side, index) {
             self.status.warn(format!("Can't set the {name}'s {what}: {reason}"));
             return None;
         }
-        self.finish_gesture();
         self.doc.edit_arena(|start| start.sides[i].objects[index] = object);
         Some(named)
     }

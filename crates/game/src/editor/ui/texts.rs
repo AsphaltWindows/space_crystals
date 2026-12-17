@@ -12,6 +12,7 @@ use crate::editor::orientation;
 use super::{ERROR_TEXT, OK_TEXT, TEXT, WARN_TEXT};
 use crate::ClientMode;
 use crate::editor::arena::fight::ArenaFight;
+use crate::editor::arena::moving::turn_name;
 use crate::editor::arena::placing::side_index;
 use crate::editor::creation::NewMapDialog;
 use crate::editor::doc::EditorDoc;
@@ -115,10 +116,12 @@ TOOLS
   [ ]  brush size      E  height mode         + -  height level
   G    grid            K  slopes              Home  whole ground
 
-PLACING A STRUCTURE (Place tool)
+TURNING (structures and units)
   R  turn 90 clockwise         Shift+R  turn 90 counter-clockwise
   F  flip left/right           Shift+F  flip top/bottom
-  (F chooses the Fill tool when no structure is being placed)
+With Place, the keys turn what is about to be placed: a unit faces
+east until turned. With Select and a placed object selected, they turn
+it instead (F mirrors it; F chooses Fill when nothing is selected).
 
 The Height tool sets the corners of the brush's tiles; the slopes around
 them follow, and stop at cliffs. Plane and Rugged need ground at most
@@ -127,7 +130,8 @@ them follow, and stop at cliffs. Plane and Rugged need ground at most
 SIDES
 Each side has a faction, and lists the units and defensive structures it
 can place: pick one, then click the ground to place it. The Select tool
-picks a placed one; Delete removes it. Changing a side's faction clears
+picks a placed one, and a drag moves it: it is refused when it gives
+the setup a problem. Delete removes it. Changing a side's faction clears
 its units, structures and research; Ctrl+Z brings them back.
 
 FIGHT
@@ -193,7 +197,10 @@ pub fn status_info(doc: &EditorDoc, tools: &EditorTools, cursor: &EditorCursor, 
             mode => format!("Height: {}, brush {}", mode.label().to_lowercase(), tools.brush),
         },
         Tool::Fill => format!("Fill with {}", preset_name(tools.preset)),
-        Tool::Place if doc.arena().is_some() => format!("Place {} for side {}", tools.kind.def().name, tools.side.0),
+        Tool::Place if doc.arena().is_some() => {
+            let how = turn_name(tools.kind, tools.orientation, tools.facing);
+            format!("Place {} for side {}, {how}", tools.kind.def().name, tools.side.0)
+        }
         Tool::Place => {
             let owner = tools.owner.map_or("neutral".into(), |s| format!("S{}", s.0));
             format!("Place {} ({owner})", tools.kind.def().name)
@@ -299,7 +306,8 @@ pub fn selection_text(doc: &EditorDoc, selection: &EditorSelection) -> String {
                         SpawnAt::Tile(t) => format!("tile {}, {}", t.x, t.y),
                         SpawnAt::Point(p) => format!("point {:.0}, {:.0}", p.x, p.y),
                     };
-                    format!("{} of side {} at {at}", object.kind.def().name, side.0)
+                    let how = turn_name(object.kind, object.orientation, object.facing);
+                    format!("{} of side {} at {at}, {how}", object.kind.def().name, side.0)
                 }
                 None => String::new(),
             }

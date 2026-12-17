@@ -11,6 +11,7 @@ pub mod after;
 pub mod fight;
 pub mod file;
 pub mod layout;
+pub mod moving;
 pub mod object;
 pub mod placing;
 pub mod research;

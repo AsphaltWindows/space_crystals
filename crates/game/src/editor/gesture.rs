@@ -10,7 +10,7 @@
 use std::collections::BTreeSet;
 
 use bevy::prelude::*;
-use sc_sim::{Category, CornerPos, Faction, SU_PER_GU, SlotId, Spawn, SpawnAt, TilePos};
+use sc_sim::{Category, CornerPos, Faction, PlayerId, SU_PER_GU, SlotId, Spawn, SpawnAt, TilePos};
 
 use super::actions::Editor;
 use super::doc::DocKind;
@@ -44,6 +44,15 @@ pub enum GestureKind {
         slot: SlotId,
         faction: Faction,
         index: usize,
+        offset: Vec2,
+    },
+    /// Dragging object `index` of an Arena setup's side `side` (`super::arena::moving`), its occupants with it: its
+    /// center sits at the cursor plus `offset`. The drop checks it against `from`, where it was, and puts it back there
+    /// when refused.
+    MoveArenaObject {
+        side: PlayerId,
+        index: usize,
+        from: SpawnAt,
         offset: Vec2,
     },
 }
@@ -153,15 +162,19 @@ impl Editor<'_> {
                 index,
                 offset,
             } => self.move_layout_object(slot, faction, index, pos + offset),
+            GestureKind::MoveArenaObject {
+                side, index, offset, ..
+            } => self.move_arena_object(side, index, pos + offset),
         }
     }
 
-    /// Ends the gesture: its changes become one undo step.
+    /// Ends the gesture: its changes become one undo step, unless it dropped an Arena object where the drop is
+    /// refused, which puts the object back ([`Editor::drop_arena_object`]).
     pub(super) fn finish_gesture(&mut self) {
-        if let Some(GestureKind::Stroke { refused, .. }) = self.gesture.0.take()
-            && !refused.is_empty()
-        {
-            self.warn_refused(refused.len());
+        match self.gesture.0.take() {
+            Some(GestureKind::Stroke { refused, .. }) if !refused.is_empty() => self.warn_refused(refused.len()),
+            Some(GestureKind::MoveArenaObject { side, index, from, .. }) => self.drop_arena_object(side, index, from),
+            _ => {}
         }
         if self.doc.edit_open() {
             self.doc.end_edit();

@@ -4,10 +4,13 @@
 
 use bevy::prelude::*;
 use sc_sim::scenario::arena::placeable;
-use sc_sim::{ArenaObject, ArenaProblem, ArenaStart, Faction, ObjectKind, PlayerId, Scenario, ScenarioProblem};
+use sc_sim::{
+    ArenaObject, ArenaProblem, ArenaStart, Faction, MapDef, ObjectKind, PlayerId, Rotation, Scenario, ScenarioProblem,
+};
 
 use crate::editor::actions::Editor;
 use crate::editor::objects;
+use crate::editor::orientation::turns;
 use crate::editor::state::Selection;
 use crate::editor::tools::Tool;
 
@@ -31,6 +34,26 @@ pub fn arena_object_at(start: &ArenaStart, pos: Vec2) -> Option<(PlayerId, usize
         .filter(|(_, area)| area.contains(pos))
         .max_by(|(a, a_area), (b, b_area)| a_area.center().y.total_cmp(&b_area.center().y).then(a.cmp(b)))
         .map(|((s, i), _)| (PlayerId(s as u8 + 1), i))
+}
+
+/// Why the setup `after` on `ground` is refused where `before` isn't, as the sim words it: a problem it has that
+/// `before` hadn't, object `index` of `side`'s own first, as a change to that object is checked (a placement, a turn, a
+/// drop).
+pub fn new_problem(
+    ground: &MapDef,
+    before: &ArenaStart,
+    after: &ArenaStart,
+    side: PlayerId,
+    index: usize,
+) -> Option<String> {
+    let problems = |start: &ArenaStart| Scenario::arena(ground.clone(), start.clone()).validate();
+    let (before, after) = (problems(before), problems(after));
+    let new: Vec<&ScenarioProblem> = after.iter().filter(|p| !before.contains(p)).collect();
+    let own = new.iter().find(|p| p.arena_object() == Some((side, index)));
+    own.or(new.first()).map(|&problem| match problem {
+        ScenarioProblem::ArenaObject { problem, .. } => problem.to_string(),
+        other => other.to_string(),
+    })
 }
 
 /// Why a side of `faction` can't place `kind`, if it can't: not a unit or a defensive structure, or of another
@@ -78,24 +101,19 @@ impl Editor<'_> {
             return;
         };
         let orientation = self.tools.placed_orientation();
+        // A unit faces as the Place tool was last turned; a structure keeps the default facing.
+        let facing = if turns(kind) { Rotation::R0 } else { self.tools.facing };
         let ground = self.doc.map();
         let at = objects::snap_spawn(kind, orientation, objects::clamp_to_map(&ground.terrain, pos));
         let object = ArenaObject {
             orientation,
+            facing,
             ..ArenaObject::new(kind, at)
         };
         let mut with = start.clone();
         with.sides[index].objects.push(object.clone());
-        let before = Scenario::arena(ground.clone(), start.clone()).validate();
-        let after = Scenario::arena(ground.clone(), with).validate();
-        let new: Vec<&ScenarioProblem> = after.iter().filter(|p| !before.contains(p)).collect();
-        let own = new.iter().find(|p| p.arena_object() == Some((side, placed)));
         let name = kind.def().name;
-        if let Some(&problem) = own.or(new.first()) {
-            let reason = match problem {
-                ScenarioProblem::ArenaObject { problem, .. } => problem.to_string(),
-                other => other.to_string(),
-            };
+        if let Some(reason) = new_problem(ground, start, &with, side, placed) {
             self.status.warn(format!("Can't place the {name} there: {reason}"));
             return;
         }
@@ -103,14 +121,20 @@ impl Editor<'_> {
         self.status.info(format!("Placed a {name} for side {}", side.0));
     }
 
-    /// The Select tool's press at `pos`: selects the side's object drawn there, else clears the selection.
+    /// The Select tool's press at `pos`: selects the side's object drawn there and grabs it for a drag
+    /// ([`Editor::grab_arena_object`]), else clears the selection.
     pub(in crate::editor) fn select_arena_object(&mut self, pos: Vec2) {
         let hit = self.doc.arena().and_then(|start| arena_object_at(start, pos));
         self.selection.0 = hit.map(|(side, index)| Selection::ArenaObject { side, index });
+        if let Some((side, index)) = hit {
+            self.grab_arena_object(side, index, pos);
+        }
     }
 
     /// Removes object `index` of `side`.
     pub(in crate::editor) fn delete_arena_object(&mut self, side: PlayerId, index: usize) {
+        // A drag in progress ends first: a removal shifts the later objects' indexes.
+        self.finish_gesture();
         let i = side_index(side);
         let object = self
             .doc

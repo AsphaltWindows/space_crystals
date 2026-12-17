@@ -81,7 +81,15 @@ and `editor/`). It edits a map
     `Scenario::arena(..).validate()`; any problem the new object adds to the setup refuses it (its own named first, so
     an overlap with the other side's object counts too), with a message naming the problem in the status line, otherwise
     `edit_arena` adds it as one undo step. Select picks the object under the pointer (`arena_object_at`;
-    `Selection::ArenaObject { side, index }`), Delete removes it, one undo step.
+    `Selection::ArenaObject { side, index }`), Delete removes it, one undo step, never refused (it ends a drag first).
+    Placing, a drop and an object's settings share one check, `placing::new_problem` (the object's own problem first).
+  - *Turning* (`arena/moving.rs`): with Place, the turn keys and buttons turn the structure or unit about to be placed
+    (`ArenaObject::orientation` for a structure as a map's spawns have it, `facing` for a unit: east until turned, kept
+    for the next placements); with Select and an object selected they turn it, one undo step, refused with the sim's
+    reason. So F mirrors a selected object instead of choosing Fill.
+  - *Moving* (`arena/moving.rs`, `GestureKind::MoveArenaObject`): with Select, a press on a placed object selects and
+    grabs it; a drag moves it with its occupants, snapped to the tiles; the drop is one undo step, refused with the
+    sim's reason when it gives the setup a problem it hadn't with the object where it was, the object then back.
   - *Research* (`arena/research.rs`; `core/arena.md > Setup`, Research per side): a side's rows (`research_rows`) are
     the technologies its faction's structures research (`StructureDef::research`), in `ObjectKind::ALL`'s order and
     each structure's: a level line (`TechDef::line`) is one row, named by `ResearchLine::name`, with a button per level
@@ -117,7 +125,9 @@ and `editor/`). It edits a map
     (`TextField::ArenaEnergy`) carry `occupant: Option<usize>`, the occupant's place in its structure, `None` for the
     object itself, as the sim's `ScenarioProblem::ArenaObject` locates one. Each add, removal and setting is one undo
     step through `Editor::edit_arena_object`, refused with the sim's reason when it gives the setup a problem it
-    hadn't (a full structure: `ArenaProblem::NoRoom`, with its capacity). The fight starts the occupants inside their
+    hadn't (a full structure: `ArenaProblem::NoRoom`, with its capacity). A removal is never refused and
+    doesn't go through `edit_arena_object` (`remove_arena_occupant`, unchecked); `placing::new_problem` is the shared
+    check. The fight starts the occupants inside their
     structure, and the totals count them.
   - *Totals* (`arena/layout.rs`; `core/arena.md > Setup > Running cost totals`): under each side's faction, in view
     whichever of its parts is shown, two lines (`SideTotals`), its army's and its research's, never added together:

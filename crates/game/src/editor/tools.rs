@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 use sc_sim::map::MAX_ELEVATION;
-use sc_sim::{BuildingOrientation, Faction, ObjectKind, PlayerId, SlotId, Symmetry, TilePresetId};
+use sc_sim::{BuildingOrientation, Faction, ObjectKind, PlayerId, Rotation, SlotId, Symmetry, TilePresetId};
 use serde::{Deserialize, Serialize};
 
 /// What a click on the map does.
@@ -137,6 +137,9 @@ pub struct EditorTools {
     /// How the Place and Layout tools turn the structures they place (R, Shift+R, F, Shift+F): other objects are
     /// never turned.
     pub orientation: BuildingOrientation,
+    /// How the Place tool turns the units it places in an Arena setup (`sc_sim::ArenaObject::facing`), kept for the
+    /// next placements: east until turned (`core/arena.md > Setup`, Placement by hand).
+    pub facing: Rotation,
 }
 
 impl Default for EditorTools {
@@ -154,6 +157,7 @@ impl Default for EditorTools {
             faction: Faction::Gdo,
             layout_kind: ObjectKind::DeploymentCenter,
             orientation: BuildingOrientation::default(),
+            facing: Rotation::R0,
         }
     }
 }

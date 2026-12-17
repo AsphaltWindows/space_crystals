@@ -24,6 +24,7 @@ use crate::editor::ui::layout::{
     toolbar_gap,
 };
 use crate::editor::ui::lists::{FileList, list_node};
+use crate::editor::ui::starting::turn_row;
 use crate::editor::ui::texts::{PanelText, arena_help_text};
 use crate::editor::ui::{
     DIM_TEXT, LEFT_PANEL_VH, RIGHT_PANEL_VH, SMALL_VH, TEXT, button, column, header, label, row, small_button,
@@ -128,6 +129,10 @@ fn spawn_sides(panel: &mut ChildSpawnerCommands) {
     panel.spawn(row()).with_children(|r| {
         r.spawn(button("Delete", EditorAction::DeleteSelected));
     });
+    panel.spawn(note(
+        "Turn the selected object, or with Place what it places next (R, Shift+R, F, Shift+F)",
+    ));
+    panel.spawn(turn_row());
 
     panel.spawn(header("Fight"));
     panel.spawn(note("You play"));

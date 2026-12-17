@@ -22,7 +22,10 @@ use bevy::prelude::*;
 use bevy::window::WindowCloseRequested;
 
 use super::actions::{EditorAction, EditorActions};
+use super::arena::moving::turn_enabled;
+use super::doc::EditorDoc;
 use super::orientation::Turn;
+use super::state::EditorSelection;
 use super::tools::{EditorTools, Tool};
 use crate::ClientMode;
 use crate::input::{ActionState, EditorInput, InputAction, MapClick, Placing, Pointer};
@@ -87,11 +90,18 @@ pub fn editor_action(action: InputAction, tools: &EditorTools) -> Option<EditorA
 }
 
 /// Tells the input layer whether a structure is being placed ([`Placing`]): in the editor, while the Place or the
-/// Layout tool holds one ([`EditorTools::places_structure`]). Then the placement keys turn it. Only in the editor: in
-/// its play-tests the game reports its own placements (`crate::command_ui`).
-pub fn report_placing(mode: Res<ClientMode>, tools: Res<EditorTools>, mut placing: ResMut<Placing>) {
+/// Layout tool holds one ([`EditorTools::places_structure`]), or in an Arena setup while a turn turns anything
+/// (`super::arena::moving::turn_enabled`). Then the placement keys turn it. Only in the editor: in its play-tests the
+/// game reports its own placements (`crate::command_ui`).
+pub fn report_placing(
+    mode: Res<ClientMode>,
+    doc: Res<EditorDoc>,
+    tools: Res<EditorTools>,
+    selection: Res<EditorSelection>,
+    mut placing: ResMut<Placing>,
+) {
     if *mode == ClientMode::Editor {
-        placing.set_if_neq(Placing(tools.places_structure()));
+        placing.set_if_neq(Placing(turn_enabled(&doc, &tools, selection.0)));
     }
 }
 
