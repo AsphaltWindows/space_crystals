@@ -1,0 +1,5 @@
+This is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+Make one change, and keep everything else exactly as it is: the camera and framing; the figure's size, place and pose, his arms and hands and where they hold the staff; the helmet and his face with its glowing eyes; his armour, the shoulder guards included, and all its colours; the tail; the light and the ground. Add no other objects or figures, no text, no frame and no interface.
+
+The change: his glaive's handle, the dark staff below the curved blade glowing pale violet, is still too long. 

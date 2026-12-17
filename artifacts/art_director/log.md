@@ -140,3 +140,7 @@
 ## 2026-12-16 — the Psion, round 1 (study 0005 Colonists round 19)
 - Nano Banana Pro edits of L3-N-LC28 (prompts_col19e/): ps (glaive, no gun, four heads: open-faced helmet, dreadlocks, tendrils, thick hair; ps_5 redid the helmet without the pack its reference crop added); ar (three elite armours on the dreadlocks head, after the user's "His armor can look different since he's more of an elite fighter"); hm (the Legionnaire's helmet without its face mask on four armours, after "maybe we can keep A regular helmet but without the face mask").
 - Codes L3-N-PS1 to PS12 ($S/col19f/CODES.txt). Review page `review_psion.py`. Pro hit its daily quota once (250 requests per day); a retry went through. Next free: L3-N-PS13, round col20.
+
+## 2026-12-16 — the Psion, round 2
+- The user on round 1: the layered guards a tad narrower and more form-fitting, no round shoulders; a higher blade-to-handle ratio; the dreadlocks with a forehead guard. Pro: gd_1-3 (closer guards on PS12) and gb_1 (gd_2 with a blue top plate: a round blue dome, rejected, not shown); then Pro's 250-a-day quota ran out (gl by Pro failed). Nano Banana 2: hd_1-3 (dreadlocks from ar_3, cut out onto plain dirt as the reference, with a headband, a half helmet, a blue band), gl_1-3 (the handle cut; gl_2 came out as gl_1) and gc_1 (cut to the hip hand, on gl_1).
+- Codes L3-N-PS13 to PS22 ($S/col19f/CODES.txt); PS22 is my picks put together by `combine_col19.py`. Page v2: https://claude.ai/artifact/5YSKmBuJUSc4nCER249bWS. Next free: L3-N-PS23, round col20.

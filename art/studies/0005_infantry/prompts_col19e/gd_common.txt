@@ -1,0 +1,5 @@
+This is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+Make one change, and keep everything else exactly as it is: the camera and framing; the figure's size, place and pose, its arms and hands; the helmet and his face with its glowing eyes; the breastplate with its blue panel, the plated skirt, the forearm and shin plates, and all the colours; the glaive in his hands; the tail; the light, the ground and the shadows. Add no other objects or figures, no text, no frame and no interface.
+
+The change: his two shoulder guards, the broad flat guards of overlapping pearl plates laced with blue cords, stand out a little too far from his body. Make them a little narrower and more form-fitting: 

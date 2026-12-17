@@ -1,0 +1,5 @@
+This is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+Make one change, and keep everything else exactly as it is: the camera and framing; the figure's size, place and pose, his arms and hands; his face, its features and its glowing blue eyes; his armour, the shoulder guards and the collar included, and all its colours; the glaive in his hands; the tail; the light, the ground and the shadows. Add no other objects or figures, no text, no frame and no interface.
+
+The change: the helmet is gone and his head is bare, with the long, thick dark dreadlocks of the second image, which hang down behind and beside his head to his shoulders. The second image is a close-up of the head only: keep this image's framing, and the head's size and place. Over his forehead he wears 
