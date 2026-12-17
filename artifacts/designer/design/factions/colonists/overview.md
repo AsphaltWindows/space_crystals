@@ -7,12 +7,13 @@ The Colonists are a psionic faction with a deep refining economy. Buildings are 
 (user, 2026-12-16) **Don't just hand out a lot of Shields** to any Colonists unit (or building): they regenerate continuously, so a small MaxShields already adds a lot (systems/combat.md > Shields).
 
 ### Look (species)
-(user, 2026-12-15; the user's references) The Colonists are aliens **with a tail**: a hybrid of the **Protoss** (StarCraft), **Frieza's final form** (Dragon Ball Z) and the **"Architects"** of the Prometheus / Alien films (the user's term; called the Engineers in the films). **Pale, bluish skin, mostly smooth.** Their infantry wear **combat suits** (e.g. factions/colonists/units/legionnaire_sabre.md).
+(user, 2026-12-15; the user's references) The Colonists are aliens **with a tail**: a hybrid of the **Protoss** (StarCraft), **Frieza's final form** (Dragon Ball Z) and the **"Architects"** of the Prometheus / Alien films (the user's term; called the Engineers in the films). **Skin** (user, 2026-12-16, in the Art Director's concept rounds; A0004; replaces "pale, bluish skin, mostly smooth"): a **dusky grey-blue**, with **bony ridges on the brow and cheekbones** and a **scale-like grain on the neck and tail**. Their infantry wear **combat suits** (e.g. factions/colonists/units/legionnaire_sabre.md).
 - **Height** (user, 2026-12-16): **a little taller than humans**, by their **natural size**: their combat armour doesn't enhance their size much. (Syndicate infantry are also taller than humans, but through cybernetics and exoskeletons.)
-- **Head**: **a mouth**; **eyes that can glow a bit, sometimes**. Skull shape: open (the user isn't sure).
-- **Tail**: **somewhat long**, not as long as Frieza's but **functional**: it should **match or slightly exceed arm's reach**.
+- **Head**: **a mouth**; **eyes that can glow a bit, sometimes**. **Skull** (user, 2026-12-16; A0004): **the length of a human's**, not elongated ("those heads are still a bit too long"; was open).
+- **Tail**: **somewhat long**, not as long as Frieza's but **functional**: it should **match or slightly exceed arm's reach**. **Slim**, tapering to a **thin tip** (user, 2026-12-16; A0004: "the tail is too thick").
 - **Crystals and psionics**: **clean and controlled**, but **some glowing veins can show**.
 - **Combat suits**: **sleek and form-fitting** (think StarCraft Zealots).
+- **Soldiers' helmet** (user, 2026-12-16; A0004): the **Legionnaire** and the **Slinger** wear a **closed helmet of pearl armour**: a **faceplate with a dark visor** that the **eyes glow through**; no skin shows on the head. The **Psion** differs: its **face is uncovered** (factions/colonists/units/psion.md > Lore / theme).
 - **No recognisable branding**: even if a suit is branded, it would not read as a brand to us; it just looks **futuristic**.
 
 ### Value - Colonists
