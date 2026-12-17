@@ -1,5 +1,8 @@
 """Study 0005 Colonists review page: the Slinger, as a pair (missile form and rifle form).
 
+Round 14 (grip_col14.py, edits prompts_col14e/), on top: the user, on round 13's pair: the grips differ in colour
+and in distance from the band; the upright one's dark grip and slimmer barrels liked. The raised painting edited by
+Nano Banana 2 (grip dark, barrels slimmer), the upright one's grip moved down the barrels by hand.
 Round 13 (figures_col13.py, composite_col13.py, edits prompts_col12n/ bt, bg, bw, fg, fw and prompts_col13e/ pr),
 on top: the cage chosen; the band just behind the mouths; the launcher bt_1's size, its cage behind the back when
 stowed, the grip a fixed distance behind the mouths. The upright launcher is our render set into L5-N-LG23 and
@@ -25,11 +28,47 @@ writes OUT_DIR/colonists_slinger.html)
 import os
 import sys
 
+from PIL import Image
+
 from review_col import head_fig, lineup, load, step_fig
 from review_r2 import card, shot
 from review import uri
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+# Round 14: the user, 2026-12-16, on the pair L10-P-SM19 + L5-N-LG43: "The handles are a different color and somewhat
+# differently distances from the player color band. Otherwise its very good. I like the dark handle. And the slightly
+# thinner launcher barrels on the model where he's holding the rifle with the barrels vertical and the dark handle. Also
+# the guy himself looks a bit different in the two but it's not a huge issue".
+F14 = lambda c: f'col14f/{c}.jpg'
+PAIR14 = [('L10-P-SM24', 'Raised: L10-P-SM24'), ('L5-N-LG44', 'Upright: L5-N-LG44')]
+RAISED14 = [('L10-P-SM19', 'col13f/L10-P-SM19.jpg', 'Before: pale grip, thick barrels'),
+            ('L10-P-SM20', F14('L10-P-SM20'), 'NB2: grip dark, barrels slimmer'),
+            ('L10-P-SM21', F14('L10-P-SM21'), 'A second sample'),
+            ('L10-P-SM22', F14('L10-P-SM22'), 'A third'),
+            ('L10-P-SM23', F14('L10-P-SM23'), 'SM21, barrels slimmer still'),
+            ('L10-P-SM24', F14('L10-P-SM24'), 'A second sample'),
+            ('L10-P-SM25', F14('L10-P-SM25'), "SM19, the upright grip's shape"),
+            ('L10-P-SM26', F14('L10-P-SM26'), 'A second sample: the bar dangles')]
+UPRIGHT14 = [('L5-N-LG43', 'col13f/L5-N-LG43.jpg', 'Before: the grip right under the band'),
+             ('L5-N-LG44', F14('L5-N-LG44'), 'The grip moved 13 px down, by hand')]
+NOTES14 = [
+    '<b>The grip is dark on both</b>, the gunmetal of the upright one you liked and of his gun. On the raised painting '
+    'Nano Banana 2 repainted it (L10-P-SM21).',
+    '<b>The grip is the same distance behind the band.</b> On the raised painting his hand grips about 1.9 times as '
+    'far behind the mouths as the band\'s middle; the upright grip sat right under the band, about 1.6 times. I moved '
+    'the upright grip 13 px (about 0.8 su) down the barrels by hand, so nothing else in that painting changed '
+    '(L5-N-LG44). Above, both launchers stand upright side by side to compare.',
+    '<b>The barrels are as slim as the upright ones</b>, about 1.2 su across where they were 1.5. It took a second '
+    'pass (L10-P-SM24); the first only slimmed them a little.',
+    '<b>Still different: the grip\'s shape.</b> Upright, it is an arm out from the barrels with a short bar along them. '
+    'Raised, he holds a short handle that hangs below them. Asked for the upright shape, the image model left the bar '
+    'dangling past his hand (L10-P-SM25, SM26). The 3D model will have one grip for both forms: the upright one\'s, with '
+    'his hand on its bar.',
+    '<b>The figure</b> differs a little because the two paintings started apart: round 10\'s Pro painting and your '
+    'Legionnaire (Rifle). In the game both forms are rendered from one model, so they will match exactly.',
+]
+ASK14 = 'is this pair the Slinger? If so, I\'ll record it as approved and save it as the concept.'
 
 # Round 13: the user, 2026-12-16: "I like the cage. The orb looks like it would be rather uncomfortable"; on the pair
 # SM13 + LG23: "The two corresponding versions don't seem to match with respect to where the player color ring is" and
@@ -267,6 +306,32 @@ def main(out):
                             for c, lab in items)
                   + '</div>')
     notes12 = ''.join(f'<li>{n}</li>' for n in NOTES12)
+    # Round 14: the pair with one grip and one barrel width.
+    def up_raised(im):  # the raised launcher turned so its barrels point up, as the upright one's
+        t = im.crop((440, 40, 760, 320)).rotate(68.2, resample=Image.BICUBIC, expand=True, fillcolor=(0, 0, 0))
+        w, h = t.size
+        return t.crop((115, 70, 285, 340))  # the barrels, the band and the hand on the grip, inside the turned frame
+    def up_upright(im):
+        return im.crop((510, 20, 680, 290))
+    pair14 = [(c, L(F14(c)), lab) for c, lab in PAIR14]
+    pair14_cards = ''.join(mine(card(im, lab, missile_t if i == 0 else rifle_t, pick=True, label_code=c))
+                           for i, (c, im, lab) in enumerate(pair14))
+    lin14 = lineup([(c, im, 'Raised' if i == 0 else 'Upright') for i, (c, im, _l) in enumerate(pair14)], 'The Slinger')
+    lin14b = lineup([(legion[0][0], legion[0][1], 'Legionnaire, sabre'), (legion[1][0], legion[1][1], 'Legionnaire, rifle'),
+                     (pair14[0][0], pair14[0][1], 'Slinger, raised'),
+                     (pair14[1][0], pair14[1][1], 'Slinger, upright')], 'Beside the Legionnaire')
+    UPBOX = (0, 0, 170, 270)
+    sm19, lg43 = L('col13f/L10-P-SM19.jpg'), L('col13f/L5-N-LG43.jpg')
+    turned14 = (step_fig(up_raised(sm19), 'L10-P-SM19', 'Before, raised (turned upright)', UPBOX, w=255)
+                + step_fig(up_upright(lg43), 'L5-N-LG43', 'Before, upright', UPBOX, w=255)
+                + step_fig(up_raised(pair14[0][1]), pair14[0][0], 'Now, raised (turned upright)', UPBOX, w=255)
+                + step_fig(up_upright(pair14[1][1]), pair14[1][0], 'Now, upright', UPBOX, w=255))
+    close14 = ''.join(step_fig(im, c, lab.split(':')[0], LAUNCHER12, w=360) for c, im, lab in pair14)
+    raised14 = ''.join(step_fig(L(f), c, lab + (' · in the pair' if c == PAIR14[0][0] else ''), BOX11)
+                       for c, f, lab in RAISED14)
+    upright14 = ''.join(step_fig(L(f), c, lab + (' · in the pair' if c == PAIR14[1][0] else ''), BOX11)
+                        for c, f, lab in UPRIGHT14)
+    notes14 = ''.join(f'<li>{n}</li>' for n in NOTES14)
     # Round 13: the pair, made to match.
     pair13 = [(c, L(F13(c)), lab) for c, lab in PAIR13]
     pair13_cards = ''.join(mine(card(im, lab, missile_t if i == 0 else rifle_t, pick=True, label_code=c))
@@ -302,18 +367,52 @@ section h3 {{ margin-top: 8px }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · Colonists · the Slinger, round 13</p>
+    <p class="eyebrow">Study 0005 · Colonists · the Slinger, round 14</p>
     <h1>Colonists Slinger Concepts</h1>
     <div class="introrow">
       <div class="introtext">
-        <p>You chose the cage ("the orb looks like it would be rather uncomfortable"), the blue band just behind the mouths, as on the upright one, and the launcher at bt_1's size, its cage behind his back. "It's ok if we only see the barrel sticking out with a grip", and "the grip should stay a constant distance from the end of the barrel". The pair: <b>{PAIR13[0][0]}</b>, raised to fire, and <b>{PAIR13[1][0]}</b>, stowed while it holds the gun.</p>
-        <p class="muted">Every image has a code in its corner. L10-P-SM19 is the 19th edit of round 10's Pro painting of the missile form (bt_1 on the earlier check sheets). L5-N-LG43 is an edit of your Legionnaire (Rifle), L5-N-LG7, by way of LG18 and LG23. L13-B-SR is our round 13 block-out. NB2 marks an edit by Nano Banana 2.</p>
-        <p class="ask"><b>To answer:</b> {ASK13}</p>
+        <p>On round 13's pair: "The handles are a different color and somewhat differently distances from the player color band. Otherwise its very good." You liked the upright one's dark grip and its slimmer barrels. Now both have the dark grip and the slim barrels, with the grip the same distance behind the band: <b>{PAIR14[0][0]}</b>, raised to fire, and <b>{PAIR14[1][0]}</b>, stowed while he holds the gun.</p>
+        <p class="muted">Every image has a code in its corner. L10-P-SM24 is an edit of round 13's raised painting, L10-P-SM19, by way of SM21. L5-N-LG44 is round 13's upright painting, L5-N-LG43, with its grip moved by hand. NB2 marks an edit by Nano Banana 2.</p>
+        <p class="ask"><b>To answer:</b> {ASK14}</p>
       </div>
       <figure class="ref">
         {ref}
         <figcaption>The look it follows: your Legionnaire (Rifle), L5-N-LG7</figcaption>
       </figure>
+    </div>
+  </div>
+  <section aria-labelledby="pair14">
+    <h2 id="pair14">The pair</h2>
+    <div class="duo">{pair14_cards}</div>
+    <div class="lineups">{lin14}{lin14b}</div>
+  </section>
+  <section aria-labelledby="close14">
+    <h2 id="close14">Up close: the grip, the band and the barrels</h2>
+    <div class="headrow edits">{turned14}</div>
+    <p class="muted">Both launchers standing upright, the raised one turned to match, at the same scale: before (round 13) and now.</p>
+    <div class="headrow edits">{close14}</div>
+  </section>
+  <section aria-labelledby="notes14">
+    <h2 id="notes14">What changed, and what I saw</h2>
+    <ul>{notes14}</ul>
+  </section>
+  <section aria-labelledby="steps14">
+    <h2 id="steps14">How the pair was made</h2>
+    <h3>Raised</h3>
+    <div class="headrow edits">{raised14}</div>
+    <h3>Upright</h3>
+    <div class="headrow edits">{upright14}</div>
+  </section>
+  <details class="round">
+    <summary>Round 13: the cage, one launcher in both forms</summary>
+    <div>
+  <div class="intro r13">
+        <div class="introrow">
+      <div class="introtext">
+        <p>You chose the cage ("the orb looks like it would be rather uncomfortable"), the blue band just behind the mouths, as on the upright one, and the launcher at bt_1's size, its cage behind his back. "It's ok if we only see the barrel sticking out with a grip", and "the grip should stay a constant distance from the end of the barrel". The pair: <b>{PAIR13[0][0]}</b>, raised to fire, and <b>{PAIR13[1][0]}</b>, stowed while it holds the gun.</p>
+        <p class="muted">Every image has a code in its corner. L10-P-SM19 is the 19th edit of round 10's Pro painting of the missile form (bt_1 on the earlier check sheets). L5-N-LG43 is an edit of your Legionnaire (Rifle), L5-N-LG7, by way of LG18 and LG23. L13-B-SR is our round 13 block-out. NB2 marks an edit by Nano Banana 2.</p>
+        <p class="desc">You found it "very good", apart from the grips: different in colour and in distance from the band.</p>
+      </div>
     </div>
   </div>
   <section aria-labelledby="pair13">
@@ -339,6 +438,8 @@ section h3 {{ margin-top: 8px }}
     <h3>Upright: our launcher, set in and repainted</h3>
     <div class="headrow edits">{ours13}</div>
   </section>
+    </div>
+  </details>
   <details class="round">
     <summary>Round 12: three generators</summary>
     <div>
@@ -422,7 +523,7 @@ section h3 {{ margin-top: 8px }}
     </div>
   </details>
   <footer>
-    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (round 13: <code>figures_col13.py</code>, <code>composite_col13.py</code>, edits <code>prompts_col12n/</code> and <code>prompts_col13e/</code>; round 12: <code>figures_col12.py</code>, edits <code>prompts_col12e/</code> by Pro and <code>prompts_col12n/</code> by Nano Banana 2; round 11: <code>figures_col11.py</code>, edits <code>prompts_col11e/</code>; round 10: <code>figures_col10.py</code>, <code>prompts_col10/</code>, edits <code>prompts_col10e/</code>). Sizes are placeholders until the design settles them. The Legionnaire: <a href="https://claude.ai/artifact/1SnsXxrS6dLruT3JMW4CSw">Colonists Infantry Concepts</a>.</p>
+    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (round 14: <code>grip_col14.py</code>, edits <code>prompts_col14e/</code>; round 13: <code>figures_col13.py</code>, <code>composite_col13.py</code>, edits <code>prompts_col12n/</code> and <code>prompts_col13e/</code>; round 12: <code>figures_col12.py</code>, edits <code>prompts_col12e/</code> by Pro and <code>prompts_col12n/</code> by Nano Banana 2; round 11: <code>figures_col11.py</code>, edits <code>prompts_col11e/</code>; round 10: <code>figures_col10.py</code>, <code>prompts_col10/</code>, edits <code>prompts_col10e/</code>). Sizes are placeholders until the design settles them. The Legionnaire: <a href="https://claude.ai/artifact/1SnsXxrS6dLruT3JMW4CSw">Colonists Infantry Concepts</a>.</p>
   </footer>
 </main>
 '''

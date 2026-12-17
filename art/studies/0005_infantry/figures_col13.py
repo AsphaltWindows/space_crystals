@@ -30,12 +30,15 @@ HINGE = (-3.1, 4.4, 28.9)     # on the barrels, behind the top of the left shoul
 TO_COLLAR = 2.4               # from the hinge down the launcher to the collar between the cage and the barrels
 BARRELS_LEN = 11.3            # from the collar to the mouths
 CAGE_LEN = 6.0
-BARREL_R, BARREL_OFF = 0.65, 0.76
+# Round 14 (the user, on the pair L10-P-SM19 + L5-N-LG43: "I like the dark handle. And the slightly thinner launcher
+# barrels" of the upright one): the barrels as LG43 painted them, about 1.2 su across when scaled.
+BARREL_R, BARREL_OFF = 0.53, 0.63
 CAGE_R = 1.75
 # The grip is a fixed part: it keeps its distance behind the mouths in both forms (the user: "The grip should stay a
-# constant distance from the end of the barrel though"). bt_1 (L10-P-SM19) has it about 4 su behind the mouths, the
-# band's middle about 3 su: 3.7 and 2.8 here, before the scale of 1.1.
-GRIP_BACK, BAND_BACK = 3.7, 2.8
+# constant distance from the end of the barrel though"). The raised hand (L10-P-SM19) grips about 1.9 times as far
+# behind the mouths as the band's middle, which is about 3 su: 4.45 and 2.8 here, before the scale of 1.1 (round 14;
+# round 13 had the grip at 3.7, right under the band: "somewhat differently distanced from the player color band").
+GRIP_BACK, BAND_BACK = 4.45, 2.8
 HANDLE_AT = -TO_COLLAR + BARRELS_LEN - GRIP_BACK  # the grip, along from the hinge towards the mouths
 HANDLE_OUT = 3.4                                  # and how far it stands out in front
 TILT_MISSILE = 62
@@ -65,9 +68,9 @@ def launcher(root, M, tilt, lit):
     for i, a in enumerate((90, 210, 330)):
         k, y = BARREL_OFF * math.cos(math.radians(a)), BARREL_OFF * math.sin(math.radians(a))
         tube(f'L_barrel{i}', at(tilt, c0 + 0.5, k, y), at(tilt, front, k, y), BARREL_R, M['suit'], root)
-        ball(f'L_mouth{i}', S(0.45, 0.45, 0.45), P(*at(tilt, front + 0.03, k, y)), M['blade'] if lit else M['gun'],
+        ball(f'L_mouth{i}', S(0.38, 0.38, 0.38), P(*at(tilt, front + 0.03, k, y)), M['blade'] if lit else M['gun'],
              root, segs=10, rings=5)
-    tube('L_band', at(tilt, front - BAND_BACK - 0.4), at(tilt, front - BAND_BACK + 0.4), 1.5, M['tc'], root)
+    tube('L_band', at(tilt, front - BAND_BACK - 0.4), at(tilt, front - BAND_BACK + 0.4), 1.28, M['tc'], root)
     # the hinge on its mount behind the shoulder, and the handle
     ball('L_hinge', S(0.8, 0.95, 0.8), P(*HINGE), M['gun'], root)
     box('L_mount', S(1.2, 1.2, 1.8), P(-2.4, 4.3, 27.6), M['gun'], root)
