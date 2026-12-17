@@ -50,6 +50,7 @@ Every Drone job is **pick up at X, deliver to Y**. The pick-up point is set by t
 
 Feeding and hauling are separate jobs — the player assigns different Drones to each. Resources only enter the player's resource pool when delivered to an Egress Node.
 
+- **Gathering numbers kept for the economy re-test** (user, 2026-12-16): CarryCapacity, MiningDuration and DropOffDuration below stay as they are (factions/cults/economy.md > Economy check; the re-test measures the Drone at its new 192 su/s).
 - CarryCapacity: 8 per load, for every resource type (Space Crystals, Alloys, Essence, Flux); **10** with **Compact Storage** (Structural Analyzer one-off, user 2026-12-14)
 - MiningDuration: 32 frames for a load of 8; **25** with **Plasma Drills** (Fusion Core one-off, user 2026-12-14). **Mining time grows with the load** (user, 2026-12-14): it is a time per resource mined (4 frames base; 3.125 with Plasma Drills), so a load of 10 takes **40** frames, or **32** with Plasma Drills (rounded to whole frames as below). **A partial last load takes a full load's time** (user, 2026-12-15; Q0270): at a patch with fewer crystals left than the Drone's CarryCapacity, it mines the full MiningDuration above and takes what is left (systems/mechanics/gathering.md > Last load of a patch).
 
