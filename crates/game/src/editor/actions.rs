@@ -144,19 +144,37 @@ pub enum EditorAction {
     /// Turns a side's one-off technology on, with what it requires, or off, with what requires it
     /// (`core/arena.md > Setup`, Research per side; `super::arena::research::set_on`): one undo step.
     ToggleSideTech(PlayerId, Tech),
-    /// The energy, in points, object `index` of `side` starts the fight with (`core/arena.md > Vision and energy`,
-    /// Casters' starting energy): one undo step, refused above its maximum (`super::arena::object`).
+    /// The energy, in points, object `index` of `side`, or its occupant `occupant`, starts the fight with
+    /// (`core/arena.md > Vision and energy`, Casters' starting energy): one undo step, refused above its maximum
+    /// (`super::arena::object`).
     SetArenaEnergy {
         side: PlayerId,
         index: usize,
+        occupant: Option<usize>,
         energy: u32,
     },
-    /// Switches one Augmentation of object `index` of `side` on or off (`core/arena.md > Setup`, Research per side):
-    /// one undo step, refused for a kind that can't take it (`super::arena::object`).
+    /// Switches one Augmentation of object `index` of `side`, or of its occupant `occupant`, on or off
+    /// (`core/arena.md > Setup`, Research per side): one undo step, refused for a kind that can't take it
+    /// (`super::arena::object`).
     ToggleArenaAugmentation {
         side: PlayerId,
         index: usize,
+        occupant: Option<usize>,
         augment: Augment,
+    },
+    /// Puts a unit of `kind` in structure `index` of `side` from the start, at its kind's starting energy and without
+    /// Augmentations (`core/arena.md > Setup`, What can be placed): one undo step, refused for a kind the structure
+    /// doesn't take in or a structure that is full (`super::arena::object`).
+    AddArenaOccupant {
+        side: PlayerId,
+        index: usize,
+        kind: ObjectKind,
+    },
+    /// Takes occupant `occupant` out of structure `index` of `side`: one undo step.
+    RemoveArenaOccupant {
+        side: PlayerId,
+        index: usize,
+        occupant: usize,
     },
     /// The side the player plays (`core/arena.md > The fight`); the combat AI plays the other. Not part of the
     /// setup's document.
@@ -271,6 +289,8 @@ impl EditorAction {
                 | A::ToggleSideTech(..)
                 | A::SetArenaEnergy { .. }
                 | A::ToggleArenaAugmentation { .. }
+                | A::AddArenaOccupant { .. }
+                | A::RemoveArenaOccupant { .. }
                 | A::SetPlayedSide(_)
                 | A::SetCombatMode(_)
                 | A::StartFight
@@ -491,9 +511,21 @@ impl Editor<'_> {
             }
             EditorAction::SetSideLevel(side, line, level) => self.set_side_level(side, line, level),
             EditorAction::ToggleSideTech(side, tech) => self.toggle_side_tech(side, tech),
-            EditorAction::SetArenaEnergy { side, index, energy } => self.set_arena_energy(side, index, energy),
-            EditorAction::ToggleArenaAugmentation { side, index, augment } => {
-                self.toggle_arena_augmentation(side, index, augment)
+            EditorAction::SetArenaEnergy {
+                side,
+                index,
+                occupant,
+                energy,
+            } => self.set_arena_energy(side, index, occupant, energy),
+            EditorAction::ToggleArenaAugmentation {
+                side,
+                index,
+                occupant,
+                augment,
+            } => self.toggle_arena_augmentation(side, index, occupant, augment),
+            EditorAction::AddArenaOccupant { side, index, kind } => self.add_arena_occupant(side, index, kind),
+            EditorAction::RemoveArenaOccupant { side, index, occupant } => {
+                self.remove_arena_occupant(side, index, occupant)
             }
             EditorAction::SetPlayedSide(side) => self.set_played_side(side),
             EditorAction::SetCombatMode(mode) => self.set_combat_mode(mode),

@@ -87,6 +87,12 @@ A replay starts in **full vision**, playing at 1x. Try:
 - Select a placed Cults unit: the same box has an **Enhanced Constitution** and an **Improved Metabolism** button, each
   switching it on (lit) or off for that unit alone; the side's army total counts them. Each change of energy or
   augmentation is one Undo step; Undo also clears the selection, so the box hides. A unit with neither shows no box.
+- Select a placed Bunker or Garrison: the box also shows how many units it holds of its capacity, a row for each
+  occupant (its kind, its energy or augmentation buttons where its kind has them, and **Remove**), and an Add row
+  with a button for each of the side's unit kinds the structure admits (no other kind is offered). Add units until it
+  is full: the next is refused with its capacity in the status line. An added unit starts at its kind's normal energy
+  with no augmentation; change them in its row as for a placed unit. Each add, removal and change is one Undo step.
+  In the fight the occupants start inside the structure and fire from it; the side's army total counts them.
 - Press a side's **Research** to show its research in place of its palette (**Units** brings the palette back): each
   level line (weapon and armour upgrades) has a button per level from 0, the side's level lit, and each one-off research
   a button of its own, lit while it is on. Level 2 gives the side levels 1 and 2 of that line, 0 none of them; Undo and
@@ -122,7 +128,7 @@ In the fight, **F10** opens the playtest menu: **Resume**, **Restart**, **Edit**
   Quit.
 - **Quit** returns to the main menu; its **Arena** then opens a blank setup again.
 
-Not there yet: moving and turning placed objects, and a structure's occupants.
+Not there yet: moving and turning placed objects.
 
 ## The Map Editor from the menu
 

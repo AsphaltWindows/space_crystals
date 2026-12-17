@@ -218,9 +218,17 @@ impl UiState<'_> {
                 let side = self.doc.arena().and_then(|a| a.sides.get(side_index(*side)));
                 side.is_some_and(|s| s.techs.contains(tech))
             }
-            EditorAction::ToggleArenaAugmentation { side, index, augment } => {
-                let object = self.doc.arena().and_then(|a| object::arena_object(a, *side, *index));
-                object.is_some_and(|o| augment.is_on(o.augmentation))
+            EditorAction::ToggleArenaAugmentation {
+                side,
+                index,
+                occupant,
+                augment,
+            } => {
+                let unit = self
+                    .doc
+                    .arena()
+                    .and_then(|a| object::arena_unit(a, *side, *index, *occupant));
+                unit.is_some_and(|u| augment.is_on(u.augmentation))
             }
             EditorAction::SetPlayedSide(side) => self.fight.played == *side,
             EditorAction::SetCombatMode(mode) => self.fight.mode == *mode,

@@ -16,7 +16,7 @@ use sc_sim::{
 
 use super::{BORDER, TEXT, TEXT_VH};
 use crate::editor::actions::{EditorAction, EditorActions};
-use crate::editor::arena::object::{arena_object, starting_energy};
+use crate::editor::arena::object::{arena_unit, starting_energy};
 use crate::editor::creation::{NewMapDialog, NewMapField};
 use crate::editor::doc::EditorDoc;
 use crate::editor::document::MAX_DESCRIPTION_CHARS;
@@ -49,11 +49,12 @@ pub enum TextField {
         spawn: usize,
         value: SpawnValue,
     },
-    /// The energy, in points, object `index` of an Arena setup's `side` starts the fight with
-    /// (`crate::editor::arena::object`).
+    /// The energy, in points, object `index` of an Arena setup's `side`, or its occupant `occupant`, starts the fight
+    /// with (`crate::editor::arena::object`).
     ArenaEnergy {
         side: PlayerId,
         index: usize,
+        occupant: Option<usize>,
     },
 }
 
@@ -200,8 +201,8 @@ impl TextField {
             TextField::NewMapWidth => ctx.dialog.width.to_string(),
             TextField::NewMapHeight => ctx.dialog.height.to_string(),
             TextField::SpawnValue { spawn, value } => value.get(spawn_settings(map, spawn)?)?,
-            TextField::ArenaEnergy { side, index } => {
-                starting_energy(arena_object(ctx.arena?, side, index)?)?.to_string()
+            TextField::ArenaEnergy { side, index, occupant } => {
+                starting_energy(&arena_unit(ctx.arena?, side, index, occupant)?)?.to_string()
             }
         })
     }
@@ -287,9 +288,10 @@ impl TextField {
                     settings: value.set(settings, text)?,
                 }
             }
-            TextField::ArenaEnergy { side, index } => EditorAction::SetArenaEnergy {
+            TextField::ArenaEnergy { side, index, occupant } => EditorAction::SetArenaEnergy {
                 side,
                 index,
+                occupant,
                 energy: text
                     .parse()
                     .map_err(|_| "Energy is a whole number of points, from 0 to the most it may have".to_string())?,

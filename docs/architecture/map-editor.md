@@ -106,6 +106,19 @@ and `editor/`). It edits a map
     refused with the sim's reason in the status line when it gives the setup a problem it hadn't (`Scenario::validate`:
     energy above the maximum, for one), as placing is. The fight starts each object with its energy and Augmentations,
     and the setup's file keeps them.
+  - *A structure's occupants* (`arena/object.rs`; `core/arena.md > Setup`, the defensive structures): for a selected
+    structure that holds units (`HoldsDef`), the same panel goes on with how many it holds of its capacity, one row per
+    occupant (`ArenaObject::occupants`) and an Add row. An occupant's row has its kind, its settings as a placed
+    unit's (an Energy field for a caster, the Augmentation buttons for a Cults unit) and a Remove button
+    (`EditorAction::RemoveArenaOccupant { side, index, occupant }`). The Add row offers one button per unit kind of
+    the side that the structure admits (`admits`, the sim's own rule: nothing else is offered), each
+    `EditorAction::AddArenaOccupant { side, index, kind }`; an added occupant starts at its kind's energy with no
+    Augmentation. The settings' actions (`SetArenaEnergy`, `ToggleArenaAugmentation`) and the energy field
+    (`TextField::ArenaEnergy`) carry `occupant: Option<usize>`, the occupant's place in its structure, `None` for the
+    object itself, as the sim's `ScenarioProblem::ArenaObject` locates one. Each add, removal and setting is one undo
+    step through `Editor::edit_arena_object`, refused with the sim's reason when it gives the setup a problem it
+    hadn't (a full structure: `ArenaProblem::NoRoom`, with its capacity). The fight starts the occupants inside their
+    structure, and the totals count them.
   - *Totals* (`arena/layout.rs`; `core/arena.md > Setup > Running cost totals`): under each side's faction, in view
     whichever of its parts is shown, two lines (`SideTotals`), its army's and its research's, never added together:
     the sim's `ArenaSide::totals` (the objects, their occupants and each Cults unit's augmentations; the technologies,

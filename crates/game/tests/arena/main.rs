@@ -8,6 +8,7 @@ mod after;
 mod entry;
 mod files;
 mod ground;
+mod occupants;
 mod placement;
 mod research;
 mod settings;

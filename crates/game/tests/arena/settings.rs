@@ -28,7 +28,11 @@ const ONE: PlayerId = PlayerId(1);
 const TWO: PlayerId = PlayerId(2);
 const DISCIPLE: ObjectKind = ObjectKind::Disciple;
 /// The energy field of side 1's first object, the Disciple.
-const ENERGY: TextField = TextField::ArenaEnergy { side: ONE, index: 0 };
+const ENERGY: TextField = TextField::ArenaEnergy {
+    side: ONE,
+    index: 0,
+    occupant: None,
+};
 
 /// A unit of the GDO's with neither energy nor Augmentations: an object without settings.
 fn plain_unit() -> ObjectKind {
@@ -57,7 +61,7 @@ fn setup() -> App {
 }
 
 /// Picks the object at `pos` with Select, then runs the frame that fills its panel's fields.
-fn select(app: &mut App, pos: Vec2) {
+pub(super) fn select(app: &mut App, pos: Vec2) {
     act(app, [A::SetTool(Tool::Select), A::Press(pos), A::Release]);
     app.update();
 }
@@ -82,6 +86,7 @@ fn toggle(augment: Augment) -> A {
     A::ToggleArenaAugmentation {
         side: ONE,
         index: 0,
+        occupant: None,
         augment,
     }
 }
@@ -92,7 +97,7 @@ fn augments_on(app: &App) -> [bool; 2] {
 }
 
 /// Whether `action`'s button is lit.
-fn lit(app: &mut App, action: A) -> bool {
+pub(super) fn lit(app: &mut App, action: A) -> bool {
     app.world_mut()
         .run_system_cached_with(|In(action): In<A>, state: UiState| state.is_lit(&action), action)
         .expect("the editor's state")
@@ -135,7 +140,7 @@ fn panel_texts(app: &mut App) -> Vec<String> {
 }
 
 /// The actions of the selected object's panel's buttons.
-fn panel_actions(app: &mut App) -> Vec<A> {
+pub(super) fn panel_actions(app: &mut App) -> Vec<A> {
     let panel = panel(app);
     let world = app.world_mut();
     let mut buttons = world.query::<(Entity, &UiAction)>();
@@ -153,7 +158,7 @@ fn fields(app: &mut App) -> Vec<TextField> {
 }
 
 /// The entity of the text field `which`.
-fn field(app: &mut App, which: TextField) -> Entity {
+pub(super) fn field(app: &mut App, which: TextField) -> Entity {
     let world = app.world_mut();
     let mut fields = world.query::<(Entity, &TextField)>();
     let found = fields.iter(world).find(|(_, f)| **f == which).map(|(e, _)| e);
@@ -165,7 +170,7 @@ fn field_text(app: &App, entity: Entity) -> String {
 }
 
 /// Gives `entity` the keyboard, as a click on it does, and types `text` over its contents.
-fn type_into(app: &mut App, entity: Entity, text: &str) {
+pub(super) fn type_into(app: &mut App, entity: Entity, text: &str) {
     app.world_mut()
         .resource_mut::<InputFocus>()
         .set(entity, FocusCause::Pressed);
@@ -187,7 +192,7 @@ fn type_energy(app: &mut App, text: &str) {
 }
 
 /// Side `side`'s army total as its panel shows it.
-fn army(app: &mut App, side: PlayerId) -> String {
+pub(super) fn army(app: &mut App, side: PlayerId) -> String {
     let world = app.world_mut();
     let mut texts = world.query::<(&SideTotals, &Text)>();
     let mut lines = (texts.iter(world)).filter(|(totals, _)| totals.side == side && !totals.research);
@@ -197,7 +202,7 @@ fn army(app: &mut App, side: PlayerId) -> String {
 
 /// Whether the last status message is a warning that contains `text`.
 #[track_caller]
-fn assert_warned(app: &App, text: &str) {
+pub(super) fn assert_warned(app: &App, text: &str) {
     let status = app.world().resource::<EditorStatus>();
     assert_eq!(status.level, StatusLevel::Warning, "{}", status.message);
     assert!(status.message.contains(text), "{:?} lacks {text:?}", status.message);
@@ -364,6 +369,7 @@ fn a_saved_setup_keeps_the_objects_settings() {
             A::SetArenaEnergy {
                 side: ONE,
                 index: 0,
+                occupant: None,
                 energy: 200,
             },
             toggle(Augment::Constitution),
