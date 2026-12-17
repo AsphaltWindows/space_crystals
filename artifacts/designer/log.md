@@ -3181,3 +3181,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Psion weapon (0780): a psionic glaive.
 - Projectile travel time = distance / speed, stated explicitly (0781).
 - Q0292 answered (0782): Bike MinRange 1.5 so a stationary Bike never hits itself; a moving Bike may (accepted).
+- Q0295 answered (0783): Specter bomb keeps its fixed fall (exception to 0781).

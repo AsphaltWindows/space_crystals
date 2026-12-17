@@ -12,6 +12,7 @@ Combat statistics for a unit that can attack. Only present on units that can att
 ### MinRange - number
 ### ProjectileSpeed - number (HeadDisjointed / DoublyDisjointed only)
 **Travel time depends on distance** (user, 2026-12-16): a projectile flies at its ProjectileSpeed, so its **travel time is distance ÷ speed**, never a fixed flight time. This matters most for projectiles that **can miss** (DoublyDisjointed): **a shot from farther away arrives later and is easier to dodge**; one fired up close gives the target little time.
+**Exception: the Specter's bomb** (user, 2026-12-16; Q0295): it keeps a **fixed fall time**, whatever the distance. It is dropped from nearly overhead, and its flight is the vertical fall (factions/syndicate/units/specter.md). The rule above covers shots fired across the ground.
 ### AimDuration - number
 ### FiringDuration - number
 ### CooldownDuration - number
