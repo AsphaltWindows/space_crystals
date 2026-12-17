@@ -26,7 +26,9 @@ from stage import _finish, ball, box, cyl
 ANGLE = 35.0          # the barrel's tilt, degrees (the strut's length follows)
 SLEEVE_R = 1.0        # the sleeve round the forearm and hand (1.35 read as a cannon of its own)
 COLLAR_DROP = 1.1     # the collar's centre below the sleeve's underside
-BEYOND = 0.66         # the barrel past the collar, as a share of the strut-to-collar length (the diagram's 165/250)
+BEYOND = 1.3          # the barrel past the collar, as a share of the strut-to-collar length (0.66 the diagram's
+                      # 165/250; 1.3: the muzzle about 87 px past the sleeve at 1024 px, halfway between
+                      # O-GR52's (45) and P-GR53's (128), the user 2026-12-17)
 STRUT_AT = 1.6        # the strut's place along the forearm from the elbow (at 1.0 the elbow's parts hid it)
 
 
@@ -41,15 +43,83 @@ def rod(name, p0, p1, r, m, parent, verts=14):
     return _finish(o, m, parent, 0.0)
 
 
-def mount(body, M, elbow, hand, angle=ANGLE):
+def cone(name, p0, p1, r0, r1, m, parent, verts=18):
+    """A round bar tapering from radius r0 at p0 to r1 at p1 (space units)."""
+    a, b = P(*p0), P(*p1)
+    ax = b - a
+    bpy.ops.mesh.primitive_cone_add(vertices=verts, radius1=r0 * SU, radius2=r1 * SU, depth=ax.length,
+                                    location=(0, 0, 0))
+    o = bpy.context.object
+    o.name = name
+    o.matrix_world = Matrix.Translation((a + b) / 2) @ ax.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    return _finish(o, m, parent, 0.0)
+
+
+def cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def prism(name, p0, p1, r0, r1, m, parent, sides=8):
+    """A faceted bar, one flat face on top, tapering from r0 at p0 to r1 at p1 (space units), its edges bevelled."""
+    a, b = P(*p0), P(*p1)
+    ax = b - a
+    bpy.ops.mesh.primitive_cone_add(vertices=sides, radius1=r0 * SU, radius2=r1 * SU, depth=ax.length,
+                                    location=(0, 0, 0))
+    o = bpy.context.object
+    o.name = name
+    o.matrix_world = (Matrix.Translation((a + b) / 2) @ ax.normalized().to_track_quat('Z', 'Y').to_matrix().to_4x4()
+                      @ Matrix.Rotation(math.pi / sides, 4, 'Z'))
+    return _finish(o, m, parent, 0.05 * SU)
+
+
+def sleeve(body, M, s0, s1, r0, r1, side, closed):
+    """The sleeve, made less like a smooth closed tube (the user, 2026-12-17: "Can we make the sleeve look a little
+    bit less like a metal condom"): a faceted, machined housing in two segments with a joint between, a cuff at the
+    elbow, a spine along the top, the hinge it opens on along its upper outer edge and two latches below it; closed
+    by a bevelled flat front plate (A), or open at the wrist with a lip, the hand out in front (B)."""
+    d = unit(sub(s1, s0))
+    up = (0, 0, 1)
+    m = lerp(s0, s1, 0.5)
+    rm = (r0 + r1) / 2
+    prism('sleeve_rear', s0, add(m, mul(d, -0.09)), r0, rm + 0.02, M['steel'], body)
+    prism('sleeve_joint', add(m, mul(d, -0.12)), add(m, mul(d, 0.12)), rm - 0.14, rm - 0.14, M['rubber'], body)
+    prism('sleeve_front', add(m, mul(d, 0.09)), s1, rm, r1, M['steel'], body)
+    prism('sleeve_cuff', add(s0, mul(d, -0.3)), add(s0, mul(d, 0.3)), r0 + 0.2, r0 + 0.2, M['frame'], body)
+    if closed:
+        prism('sleeve_nose', s1, add(s1, mul(d, 0.35)), r1, r1 - 0.3, M['frame'], body)
+    else:
+        prism('sleeve_lip', add(s1, mul(d, -0.22)), add(s1, mul(d, 0.04)), r1 + 0.12, r1 + 0.12, M['frame'], body)
+    seg('sleeve_spine', add(s0, mul(up, r0 + 0.02)), add(s1, mul(up, r1 + 0.0)), 0.45, 0.3, M['frame'], body)
+    hi = add(mul(side, 0.7), mul(up, 0.7))
+    rod('sleeve_hinge', add(s0, mul(hi, r0 + 0.05)), add(s1, mul(hi, r1 + 0.05)), 0.13, M['worn'], body, verts=8)
+    lo = add(mul(side, 0.85), mul(up, -0.42))
+    for t, nm in ((0.25, 'latch0'), (0.75, 'latch1')):
+        p = add(lerp(s0, s1, t), mul(lo, r0 + (r1 - r0) * t + 0.05))
+        seg(f'sleeve_{nm}', add(p, mul(d, -0.25)), add(p, mul(d, 0.25)), 0.25, 0.3, M['worn'], body)
+
+
+def mount(body, M, elbow, hand, angle=ANGLE, style='closed'):
+    """The agreed mount (2026-12-17), with the user's additions on O-GR52 and C-GR62: the trigger with the hand (inside
+    a closed sleeve, A; or the hand out in front on a stick with the fire button under the thumb, B: "maybe we can
+    have the hand be free on the end of the tube holding onto some joystick-type thing with button to shoot under the
+    thumb"); a revolving drum under the barrel's line, its loading gate on the inner side, where the left hand
+    reaches ("a drum that probably gets loaded from the side of the other hand"); and, so the gun tells the unit from
+    the Agent, the amber light moved off the sleeve to the drum and made bigger, its windows showing the grenades'
+    lights beside the barrel's base ("maybe the yellow light thing should be bigger and along side the base of the
+    barrel"); the trigger line coiled down the strut; the barrel's reach C-GR62's."""
     d = unit(sub(hand, elbow))                       # along the level forearm
     side = perp(d, (0, -1, 0))                       # square to it, outward (the hinge pins' axis)
-    rod('sleeve', add(elbow, mul(d, 0.6)), add(hand, mul(d, 1.3)), SLEEVE_R, M['steel'], body, verts=18)
-    for t, nm in ((0.15, 'band0'), (0.8, 'band1')):
-        p = add(elbow, mul(sub(add(hand, mul(d, 1.3)), elbow), t))
-        rod(nm, add(p, mul(d, -0.2)), add(p, mul(d, 0.2)), SLEEVE_R + 0.12, M['frame'], body, verts=18)
+    inner = mul(side, -1)                            # toward the body's middle and the left hand
+    grip = style == 'grip'
+    for nm in ('farm_strut_r', 'wrist_cuff_r') + (() if grip else ('hand_r',)):   # inside the sleeve now
+        o = bpy.data.objects.get(nm)
+        if o:
+            bpy.data.objects.remove(o, do_unlink=True)
+    s0 = add(elbow, mul(d, 0.45))
+    s1, r1 = (add(hand, mul(d, -0.75)), SLEEVE_R - 0.08) if grip else (add(hand, mul(d, 1.15)), SLEEVE_R - 0.15)
+    sleeve(body, M, s0, s1, SLEEVE_R + 0.05, r1, side, not grip)
     top = add(add(elbow, mul(d, STRUT_AT)), (0, 0, -SLEEVE_R))            # the strut's head, under the sleeve
-    collar = add(add(hand, mul(d, 0.9)), (0, 0, -SLEEVE_R - COLLAR_DROP))  # under the sleeve's front edge
+    collar = add(add(hand, mul(d, 0.9)), (0, 0, -SLEEVE_R - COLLAR_DROP))  # under the sleeve's front (A), the grip (B)
     run = math.hypot(collar[0] - top[0], collar[1] - top[1])
     foot = (top[0], top[1], collar[2] - run * math.tan(math.radians(angle)))
     # the strut: a fixed outer cylinder and a rod sliding out of it, perfectly vertical
@@ -57,19 +127,55 @@ def mount(body, M, elbow, hand, angle=ANGLE):
     box('strut_head', S(1.1, 1.1, 0.5), P(*add(top, (0, 0, -0.1))), M['frame'], body, bevel=0.1 * SU)
     rod('strut_outer', top, mid, 0.55, M['frame'], body)
     rod('strut_rod', mid, foot, 0.32, M['worn'], body)
-    # the barrel, from the strut's foot through the collar and well past it
-    u = unit(sub(collar, foot))
+    u = unit(sub(collar, foot))                      # along the barrel
+    n = perp(u, (0, 0, 1))                           # square to it, upward
+    w = cross(u, n)
     span = length(sub(collar, foot))
-    b0, b1 = add(foot, mul(u, -0.5)), add(collar, mul(u, span * BEYOND))
-    rod('barrel', b0, b1, 0.5, M['steel'], body)
+    chain('trigger_line', [add(add(top, mul(side, 0.75)), (0, 0, -0.2)), add(add(mid, mul(side, 0.95)), (0, 0, 0.3)),
+                           add(add(mid, mul(side, 0.6)), (0, 0, -0.6)), add(add(foot, mul(side, 0.8)), mul(u, 0.5))],
+          0.26, 0.26, M['rubber'], body)
+    # the launcher: its frame hinged to the strut's foot; a big revolving drum under the barrel's line, long windows
+    # down its sides glowing with the grenades' amber lights, its loading gate on the inner side; a top strap from the
+    # hinge over the drum to the barrel; the barrel up through the collar and on to C-GR62's reach
+    ax = add(foot, mul(n, -0.72))                    # the drum's axis, under the barrel's
+    rod('drum_plate', add(ax, mul(u, -0.12)), add(ax, mul(u, 0.2)), 1.32, M['frame'], body, verts=18)
+    rod('drum', add(ax, mul(u, 0.2)), add(ax, mul(u, 2.05)), 1.18, M['worn'], body, verts=18)
+    rod('drum_front', add(ax, mul(u, 2.05)), add(ax, mul(u, 2.25)), 1.26, M['frame'], body, verts=18)
+    for i in range(6):
+        t = math.radians(30 + 60 * i)
+        o = add(mul(n, math.cos(t)), mul(w, math.sin(t)))
+        if sum(x * y for x, y in zip(o, inner)) > 0.6:
+            continue                                  # the gate's side
+        c = add(ax, mul(o, 1.15))
+        seg(f'drum_window{i}', add(c, mul(u, 0.4)), add(c, mul(u, 1.85)), 0.42, 0.12, M['glow'], body)
+    gc = add(add(ax, mul(inner, 1.22)), mul(u, 1.1))   # the loading gate, on the drum's inner side
+    seg('drum_gate', add(gc, mul(u, -0.6)), add(gc, mul(u, 0.6)), 0.14, 1.0, M['frame'], body)
+    ball('drum_gate_latch', S(0.2, 0.2, 0.2), P(*add(add(gc, mul(inner, 0.12)), mul(u, 0.45))), M['worn'], body,
+         segs=8, rings=4)
+    rod('top_strap', add(foot, mul(u, -0.25)), add(foot, mul(u, 2.4)), 0.36, M['frame'], body, verts=10)
+    b1 = add(collar, mul(u, span * BEYOND))
+    rod('barrel', add(foot, mul(u, 2.25)), b1, 0.5, M['steel'], body)
     rod('muzzle', b1, add(b1, mul(u, 0.55)), 0.66, M['worn'], body)
-    rod('drum', add(foot, mul(u, 0.3)), add(foot, mul(u, 1.9)), 0.95, M['worn'], body, verts=10)
     rod('hinge', add(foot, mul(side, 0.75)), add(foot, mul(side, -0.75)), 0.36, M['frame'], body)
-    # the front support: a bracket down from the sleeve's front edge, a hinged collar round the barrel
-    box_top = add(collar, (0, 0, COLLAR_DROP))
-    rod('collar_bracket', box_top, add(collar, (0, 0, 0.45)), 0.32, M['frame'], body)
     rod('collar_ring', add(collar, mul(u, -0.35)), add(collar, mul(u, 0.35)), 0.8, M['worn'], body, verts=16)
     rod('collar_pin', add(collar, mul(side, 0.95)), add(collar, mul(side, -0.95)), 0.24, M['frame'], body)
+    if not grip:
+        # A: the collar hung from a bracket under the sleeve's front
+        rod('collar_bracket', add(collar, (0, 0, COLLAR_DROP)), add(collar, (0, 0, 0.45)), 0.32, M['frame'], body)
+        return foot, collar, b1
+    # B: the hand out in front of the sleeve, round a stick with the fire button under the thumb; a bracket from the
+    # sleeve's front, under the fist, carries the stick's foot and, below, the barrel's collar; the fire line runs
+    # back under the sleeve to the strut and down it
+    g0 = (hand[0] - 0.15, hand[1], hand[2] - 1.3)     # the stick's foot, under the fist
+    g1 = (hand[0] + 0.2, hand[1], hand[2] + 1.1)      # its top, under the thumb
+    ball('grip_gimbal', S(0.5, 0.5, 0.38), P(*g0), M['frame'], body, segs=12, rings=6)
+    rod('grip_stick', g0, g1, 0.33, M['steel'], body, verts=10)
+    rod('grip_button', g1, add(g1, (0.05, 0, 0.22)), 0.21, M['worn'], body, verts=10)
+    pin_out = add(collar, mul(side, 0.95))
+    chain('grip_bracket', [add(s1, (0, 0, -r1 + 0.15)), add(g0, (-0.1, 0, -0.35)), add(pin_out, (0, 0, 0.1))],
+          0.5, 0.4, M['frame'], body)
+    chain('grip_line', [add(g0, (-0.3, 0, -0.3)), add(add(s1, mul(d, -1.2)), (0, 0, -r1 - 0.05)),
+                        add(add(top, mul(side, 0.6)), (0, 0, -0.15))], 0.22, 0.22, M['rubber'], body)
     return foot, collar, b1
 
 
@@ -121,7 +227,7 @@ def canon_legs(body, M, E, k=0.92):
               1.0, 0.75, F, body, taper=0.85)
 
 
-def grenadier(root, angle=ANGLE):
+def grenadier(root, angle=ANGLE, style='closed'):
     """Round 5's Grenadier, the right forearm level in the sleeve of the new mount."""
     k = 0.92
     M, body = base(root, 7.0, k)
@@ -133,7 +239,7 @@ def grenadier(root, angle=ANGLE):
     head(body, M)
     elbow, hand = (0.9, -5.0, 23.0), (5.6, -4.0, 23.0)
     exo_arm(body, M, 'r', k, elbow, hand)
-    mount(body, M, elbow, hand, angle)
+    mount(body, M, elbow, hand, angle, style)
     exo_arm(body, M, 'l', k, (0.4, 4.8, 21.8), (2.2, 4.2, 17.2))
     canon_legs(body, M, 7.0, k)
 
@@ -141,4 +247,5 @@ def grenadier(root, angle=ANGLE):
 # key, title, faction, build
 UNITS = [
     ('grenadier', 'Grenadier', 'Syndicate', grenadier),
+    ('grenadier_grip', 'Grenadier (hand on a grip)', 'Syndicate', lambda root: grenadier(root, style='grip')),
 ]

@@ -2,9 +2,11 @@
 mechanism in 3D: a true side view (the camera level, at the unit's right) at several tilts, and the game camera's
 view (orthographic, 53.13 degrees down) at two facings, framed on the arm.
 
-blender -b --factory-startup --python mount_views.py -- OUT_DIR [--full]
-writes OUT_DIR/side_<angle>.png, OUT_DIR/game_<facing>.png; with --full, the whole figure from its right side, the
-camera level (OUT_DIR/full_side.png), to check the legs' stance
+blender -b --factory-startup --python mount_views.py -- OUT_DIR [--range | --full | --style closed|grip]
+writes OUT_DIR/side_35_<style>.png (from its right side, the camera level), mount_out_<style>.png and
+mount_in_<style>.png (the mount alone from its outer and its inner side) (the game's camera, facing 0); with --range, side_<angle>.png at 20, 35 and 45
+degrees and game_<facing>.png at 315 and 0; with --full, the whole figure from its right side, the camera level
+(OUT_DIR/full_side.png), to check the legs' stance
 """
 import math
 import os
@@ -19,13 +21,13 @@ import stage  # noqa: E402
 from figures import BLUE  # noqa: E402
 import figures_syn6  # noqa: E402
 
-MOUNT = ('sleeve', 'band0', 'band1', 'strut_head', 'strut_outer', 'strut_rod', 'barrel', 'muzzle', 'drum', 'hinge',
-         'collar_bracket', 'collar_ring', 'collar_pin')
+MOUNT = ('sleeve', 'band0', 'band1', 'grip', 'hand_r', 'strut', 'barrel', 'muzzle', 'drum', 'hinge', 'collar_', 'top_strap',
+         'trigger')  # the names they start with
 SPAN = 20.0  # space units across the frame
 SU = 1 / 64
 
 
-def view(out, name, angle, facing, elev, span=SPAN, parts=MOUNT):
+def view(out, name, angle, facing, elev, span=SPAN, parts=MOUNT, alone=False, style='closed'):
     stage.reset()
     stage.clear_mats()
     sc = stage.setup_scene(frame_px=20)
@@ -33,12 +35,16 @@ def view(out, name, angle, facing, elev, span=SPAN, parts=MOUNT):
     sc.cycles.use_denoising = True
     sc.render.resolution_x = sc.render.resolution_y = 640
     root = stage.empty('Root')
-    figures_syn6.grenadier(root, angle)
+    figures_syn6.grenadier(root, angle, style)
     stage.set_team(BLUE)
     root.rotation_euler = (0, 0, math.radians(facing))
     bpy.context.view_layer.update()
+    if alone:   # the mount on its own, the figure hidden
+        for o in sc.objects:
+            if o.type == 'MESH' and not o.name.startswith(parts):
+                o.hide_render = True
     pts = [o.matrix_world @ Vector(c) for o in sc.objects if o.type == 'MESH' and o.name != 'Ground'
-           and (parts is None or o.name in parts) for c in o.bound_box]
+           and (parts is None or o.name.startswith(parts)) for c in o.bound_box]
     t = sum(pts, Vector()) / len(pts)
     cam = sc.camera
     cam.data.ortho_scale = span * SU
@@ -57,8 +63,13 @@ out = args[0]
 os.makedirs(out, exist_ok=True)
 if '--full' in args:
     view(out, 'full_side', figures_syn6.ANGLE, 0, 0.0, span=56, parts=None)
-else:
+elif '--range' in args:
     for a in (20, 35, 45):
         view(out, f'side_{a}', a, 0, 0.0)
     for f in (315, 0):
         view(out, f'game_{f}', 35, f, math.degrees(stage.PHI))
+else:
+    st = args[args.index('--style') + 1] if '--style' in args else 'closed'
+    view(out, f'side_35_{st}', 35, 0, 0.0, style=st)
+    view(out, f'mount_out_{st}', 35, 0, 0.0, alone=True, style=st)
+    view(out, f'mount_in_{st}', 35, 180, 0.0, alone=True, style=st)

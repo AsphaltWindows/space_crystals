@@ -1,0 +1,4 @@
+The changes:
+- The sleeve over the right forearm: reshape it as in the block-out, so that it no longer looks like a smooth, rounded, closed tube. It becomes a faceted, machined housing of flat dark-steel faces with bevelled edges, in two segments with a dark joint between them, a cuff at the elbow end, a raised spine along its top, the hinge it opens on along its upper outer edge with two small latches below it, and a flat, bevelled front plate in place of the rounded end. The hand stays inside it, out of sight. Remove the amber readout panel from the sleeve.
+- The drum at the base of the barrel: make it a little bigger, as in the block-out, with long windows down its sides through which the grenades inside glow bright amber, so that the drum shows as a strong amber light beside the barrel's base.
+No brass, no copper, no leather, no wood. Add no other objects, no text, no frame and no interface.
