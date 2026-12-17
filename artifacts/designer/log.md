@@ -3206,4 +3206,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Drone gathering kept (0805); economy re-test can run.
 - Agent cost kept 100 / 15 s (0806).
 - Grenadier cost kept 150 / 10 s (0807).
-- Militant cost kept for now: 20 + Recruit, 2 s (0808).
+- Militant cost kept (final): 20 + Recruit, 2 s (0808).
