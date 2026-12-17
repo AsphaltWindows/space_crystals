@@ -31,15 +31,15 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
             recipes: &[
                 Recipe {
                     kind: ObjectKind::Peacekeeper,
-                    cost: 50,
-                    frames: secs(5.0),
+                    cost: 70,
+                    frames: secs(7.0),
                     requires: &[],
                     supplies: 0,
                 },
                 Recipe {
                     kind: ObjectKind::Rocketman,
                     cost: 100,
-                    frames: secs(10.0),
+                    frames: secs(7.0),
                     requires: &[ObjectKind::Arsenal],
                     supplies: 0,
                 },

@@ -59,29 +59,30 @@ pub(super) fn produced(t: &TestSim) -> Vec<(Tick, u32, u32)> {
         .collect()
 }
 
-/// Production time: one Peacekeeper every 80 ticks at full power.
+/// Production time: one Peacekeeper every 112 ticks (7 s, `factions/gdo/structures/barracks.md > Produces`) at full
+/// power, for 70 Space Crystals.
 #[test]
-fn a_peacekeeper_takes_80_ticks_at_full_power() {
+fn a_peacekeeper_takes_112_ticks_at_full_power() {
     let mut t = base().start();
     t.debug_at(1, crystals(P1, 500));
     t.at(1, P1, train(&[BARRACKS])).at(1, P1, train(&[BARRACKS]));
     t.run(1);
     assert_eq!(
         (bank(t.sim(), P1), queue(t.sim(), BARRACKS)),
-        (400, 2),
-        "50 each, paid when queued"
+        (360, 2),
+        "70 each, paid when queued"
     );
     let status = t.sim().production_status(BARRACKS).unwrap();
     assert_eq!(
         (status.entry, status.progress, status.total),
-        (sc_sim::QueueEntry::Unit(PK), 1 << 16, 80 << 16)
+        (sc_sim::QueueEntry::Unit(PK), 1 << 16, 112 << 16)
     );
-    t.run_until(79);
+    t.run_until(111);
     assert_eq!(produced(&t), []);
-    t.run_until(200);
+    t.run_until(300);
     assert_eq!(
         produced(&t).iter().map(|p| p.0).collect::<Vec<_>>(),
-        [80, 160],
+        [112, 224],
         "the command's tick counts, and the second starts the tick after the first leaves"
     );
     assert_eq!(t.sim().production_status(BARRACKS), None);
@@ -90,7 +91,7 @@ fn a_peacekeeper_takes_80_ticks_at_full_power() {
 }
 
 /// Production is slowed by the power ratio. With the Extraction Facility and two plates (on their patches, as a map's
-/// plates go) the player consumes 51 of its 30: at ratio 30/51 it takes exactly 136 ticks.
+/// plates go) the player consumes 51 of its 30: at ratio 30/51 it takes 112 × 51 / 30 = 190.4 ticks.
 #[test]
 fn production_is_slowed_by_the_power_ratio() {
     let mut t = base()
@@ -102,10 +103,10 @@ fn production_is_slowed_by_the_power_ratio() {
         .start();
     let power = t.sim().power(P1);
     assert_eq!((power.generated, power.consumed), (30, 51));
-    t.debug_at(1, crystals(P1, 100));
+    t.debug_at(1, crystals(P1, 200));
     t.at(1, P1, train(&[BARRACKS])).at(1, P1, train(&[BARRACKS]));
-    t.run_until(300);
-    assert_eq!(produced(&t).iter().map(|p| p.0).collect::<Vec<_>>(), [136, 272]);
+    t.run_until(500);
+    assert_eq!(produced(&t).iter().map(|p| p.0).collect::<Vec<_>>(), [191, 382]);
 }
 
 /// Train and cancel: exactly 20 are accepted, 1 in production and 19 waiting.
@@ -118,7 +119,7 @@ fn train_pays_cancel_refunds_and_the_queue_stops_at_twenty() {
     }
     t.run(2);
     assert_eq!(QUEUE_LIMIT, 20, "the built-in limit");
-    assert_eq!((queue(t.sim(), BARRACKS), bank(t.sim(), P1)), (20, 1000));
+    assert_eq!((queue(t.sim(), BARRACKS), bank(t.sim(), P1)), (20, 600));
     assert_eq!(validate(t.sim(), P1, train(&[BARRACKS])), Err(Reject::QueueFull));
     assert_eq!(
         t.sim().unit_control(P1),
@@ -130,14 +131,14 @@ fn train_pays_cancel_refunds_and_the_queue_stops_at_twenty() {
     let cancel = production(&[BARRACKS], ProductionCommand::CancelProduction);
     t.at(3, P1, cancel.clone());
     t.run(1);
-    assert_eq!((queue(t.sim(), BARRACKS), bank(t.sim(), P1)), (19, 1050));
+    assert_eq!((queue(t.sim(), BARRACKS), bank(t.sim(), P1)), (19, 670));
     assert_eq!(t.sim().unit_control(P1), 1);
     assert!(t.events().contains(&(
         3,
         SimEvent::ProductionCancelled {
             producer: BARRACKS,
             kind: PK,
-            refund: 50
+            refund: 70
         }
     )));
     // The unit in production goes on meanwhile, and is the last to be cancelled.
@@ -149,7 +150,7 @@ fn train_pays_cancel_refunds_and_the_queue_stops_at_twenty() {
     assert_eq!((queue(t.sim(), BARRACKS), bank(t.sim(), P1)), (0, 2000));
     assert_eq!(t.sim().production_status(BARRACKS), None);
     assert_eq!(validate(t.sim(), P1, cancel), Err(Reject::NothingQueued));
-    t.run_until(120);
+    t.run_until(150);
     assert_eq!(produced(&t), [], "nothing is left to produce");
 }
 
@@ -169,22 +170,22 @@ fn unit_control_is_taken_when_production_starts() {
     t.debug_at(1, crystals(P1, 1000));
     t.at(2, P1, train(&[BARRACKS])).at(2, P1, train(&[BARRACKS]));
     t.run(2);
-    assert_eq!((queue(t.sim(), BARRACKS), bank(t.sim(), P1)), (2, 900), "both queue");
+    assert_eq!((queue(t.sim(), BARRACKS), bank(t.sim(), P1)), (2, 860), "both queue");
     assert_eq!(t.sim().unit_control(P1), 200, "the first is in production");
     assert_eq!(
         validate(t.sim(), P1, train(&[BARRACKS])),
         Ok(()),
         "queuing doesn't check it"
     );
-    t.run_until(85);
+    t.run_until(117);
     assert_eq!((produced(&t).len(), t.sim().unit_control(P1)), (1, 200));
     let status = t.sim().production_status(BARRACKS).unwrap();
     assert_eq!((status.progress, status.blocked), (0, Some(ArmyResource::UnitControl)));
-    t.at(86, P1, production(&[BARRACKS], ProductionCommand::CancelProduction));
+    t.at(118, P1, production(&[BARRACKS], ProductionCommand::CancelProduction));
     t.run(1);
-    assert_eq!((t.sim().unit_control(P1), bank(t.sim(), P1)), (200, 950));
+    assert_eq!((t.sim().unit_control(P1), bank(t.sim(), P1)), (200, 930));
     // When a unit dies, its Unit Control is released as usual.
-    t.debug_at(87, DebugCommand::Remove { id: ObjectId(10) });
+    t.debug_at(119, DebugCommand::Remove { id: ObjectId(10) });
     t.run(1);
     assert_eq!(t.sim().unit_control(P1), 199);
 }
@@ -256,7 +257,7 @@ fn invalid_production_commands_are_rejected_and_change_nothing() {
     t.debug_at(2, crystals(P1, 500));
     t.at(3, P1, train(&[BARRACKS, ObjectId(77), BARRACKS, unit]));
     t.run(2);
-    assert_eq!((queue(t.sim(), BARRACKS), bank(t.sim(), P1)), (1, 450));
+    assert_eq!((queue(t.sim(), BARRACKS), bank(t.sim(), P1)), (1, 430));
 }
 
 /// Three Barracks: X (2) with an empty queue, Y (3) with one Peacekeeper nearly finished, Z (4) with three queued.
@@ -270,7 +271,7 @@ fn three_barracks() -> TestSim {
         .start();
     assert!(!t.sim().power(P1).is_negative());
     let (y, z) = (ObjectId(3), ObjectId(4));
-    t.debug_at(1, crystals(P1, 200));
+    t.debug_at(1, crystals(P1, 280));
     t.at(1, P1, train(&[y]));
     for _ in 0..3 {
         t.at(1, P1, train(&[z]));
@@ -285,7 +286,7 @@ fn three_barracks() -> TestSim {
 fn group_production_serves_the_least_work_first() {
     let mut t = three_barracks();
     let (x, y, z) = (BARRACKS, ObjectId(3), ObjectId(4));
-    t.debug_at(71, crystals(P1, 100));
+    t.debug_at(71, crystals(P1, 140));
     // Whatever the order of the selection.
     t.at(72, P1, train(&[z, y, x]));
     t.run(2);
@@ -322,22 +323,22 @@ fn group_production_serves_the_least_work_first() {
 fn group_production_queues_everywhere_when_the_player_can_pay() {
     let mut t = three_barracks();
     let (x, y, z) = (BARRACKS, ObjectId(3), ObjectId(4));
-    t.debug_at(71, crystals(P1, 150));
+    t.debug_at(71, crystals(P1, 210));
     t.at(72, P1, train(&[x, y, z]));
     t.run(2);
     assert_eq!((queue(t.sim(), x), queue(t.sim(), y), queue(t.sim(), z)), (1, 2, 4));
     assert_eq!(bank(t.sim(), P1), 0);
 
     let mut tie = base().spawn(ObjectKind::Barracks, Some(P1), tile(8, 8)).start();
-    tie.debug_at(1, crystals(P1, 50));
+    tie.debug_at(1, crystals(P1, 70));
     tie.at(1, P1, train(&[ObjectId(3), BARRACKS]));
     tie.run(1);
     assert_eq!((queue(tie.sim(), BARRACKS), queue(tie.sim(), ObjectId(3))), (1, 0));
 }
 
-/// Unit capacity is not checked when queuing (`systems/controls/selection.md > Group production with limited
-/// resources`): at the cap, a Train to two Barracks queues at both, paid, the idler first; the room decides only who
-/// starts. A full queue is passed over.
+/// Unit capacity is not checked when queuing
+/// (`systems/controls/selection.md > Group production with limited resources`): at the cap, a Train to two Barracks
+/// queues at both, paid, the idler first; the room decides only who starts. A full queue is passed over.
 #[test]
 fn group_production_leaves_unit_control_out_and_passes_over_full_queues() {
     let mut builder = base().spawn(ObjectKind::Barracks, Some(P1), tile(8, 8));
@@ -390,7 +391,7 @@ fn group_production_leaves_unit_control_out_and_passes_over_full_queues() {
     )));
 }
 
-/// Queue 5 Peacekeepers (250 crystals) at a Barracks, then destroy the Barracks: crystals go up by 250, and Unit
+/// Queue 5 Peacekeepers (350 crystals) at a Barracks, then destroy the Barracks: crystals go up by 350, and Unit
 /// Control drops by the cost of the unit in production only, the queued ones having taken none. Destroyed in combat
 /// here.
 #[test]
@@ -402,7 +403,7 @@ fn a_destroyed_barracks_refunds_its_whole_queue() {
     }
     let mut t = builder.start();
     let attackers: Vec<ObjectId> = (3..9).map(ObjectId).collect();
-    t.debug_at(1, crystals(P1, 250));
+    t.debug_at(1, crystals(P1, 350));
     for _ in 0..5 {
         t.at(1, P1, train(&[BARRACKS]));
     }
@@ -421,11 +422,11 @@ fn a_destroyed_barracks_refunds_its_whole_queue() {
     // Whatever it produced before it died is on the map; the rest is refunded in full.
     let made = produced(&t).len() as u32;
     assert!(made < 5, "it died at tick {died} with units still queued");
-    assert_eq!(bank(t.sim(), P1), (5 - made) * 50);
+    assert_eq!(bank(t.sim(), P1), (5 - made) * 70);
     let refunds = t
         .events()
         .iter()
-        .filter(|(_, e)| matches!(e, SimEvent::ProductionCancelled { refund: 50, .. }))
+        .filter(|(_, e)| matches!(e, SimEvent::ProductionCancelled { refund: 70, .. }))
         .count() as u32;
     assert_eq!(refunds, 5 - made);
     let own_units = t
@@ -445,13 +446,13 @@ fn a_destroyed_barracks_refunds_its_whole_queue() {
 #[test]
 fn a_removed_barracks_refunds_its_queue_too() {
     let mut t = base().start();
-    t.debug_at(1, crystals(P1, 250));
+    t.debug_at(1, crystals(P1, 350));
     for _ in 0..5 {
         t.at(1, P1, train(&[BARRACKS]));
     }
     t.debug_at(40, DebugCommand::Remove { id: BARRACKS });
     t.run(40);
-    assert_eq!((bank(t.sim(), P1), t.sim().unit_control(P1)), (250, 0));
+    assert_eq!((bank(t.sim(), P1), t.sim().unit_control(P1)), (350, 0));
 }
 
 /// Determinism: a game with production replays to the same hashes, and a save in the middle of it goes on like
@@ -472,21 +473,21 @@ fn a_game_with_production_replays_and_saves() {
     }
     t.at(100, P1, production(&both, ProductionCommand::CancelProduction));
     t.at(120, P1, rally(&[BARRACKS], Target::Object(BARRACKS)));
-    t.run_until(82);
+    t.run_until(114);
     let saved: Sim = serde_json::from_str(&serde_json::to_string(t.sim()).unwrap()).unwrap();
     assert_eq!(&saved, t.sim());
     assert_eq!(saved.state_hash(), t.sim().state_hash());
-    t.run_until(400);
+    t.run_until(700);
     // Two Barracks that finish in the same tick spawn in id order, and a replay matches.
     let made = produced(&t);
     assert_eq!(made.len(), 6, "{made:?}");
-    assert_eq!(&made[..2], [(80, 2, 6), (80, 3, 7)]);
+    assert_eq!(&made[..2], [(112, 2, 6), (112, 3, 7)]);
     let replayed = t.replay().run();
     assert_eq!(replayed.state_hash(), t.sim().state_hash());
     assert_eq!(&replayed, t.sim());
     // The save, played on with the same inputs.
     let mut resumed = saved;
-    for inputs in &t.replay().inputs[82..] {
+    for inputs in &t.replay().inputs[114..] {
         resumed.step(inputs);
     }
     assert_eq!(resumed.state_hash(), t.sim().state_hash());

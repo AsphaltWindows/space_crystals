@@ -1,7 +1,8 @@
 //! The Arsenal and its Rocketmen (`core/tech_and_research.md > Tech Prerequisites`): the Barracks' Rocketman requires
 //! that the player owns at least one Arsenal (`factions/gdo/structures/barracks.md > Produces`), and the Arsenal's own
-//! TechPrerequisite is that the player owns at least one Barracks (`factions/gdo/structures/deployment_center.md >
-//! Constructs`); and what it adds to its owner's build area (`factions/gdo/structures/arsenal.md`).
+//! TechPrerequisite is that the player owns at least one Barracks
+//! (`factions/gdo/structures/deployment_center.md > Constructs`); and what it adds to its owner's build area
+//! (`factions/gdo/structures/arsenal.md`).
 
 use sc_sim::{Command, ConstructionCommand, Constructor, DebugCommand, PlayerCommand, ProductionCommand, Reject, Sim};
 
@@ -15,7 +16,7 @@ const DC: u32 = 1;
 const BARRACKS: u32 = 3;
 /// Player 1's bank in [`gdo`], Space Crystals.
 const BANK: u32 = 1000;
-/// `factions/gdo/structures/barracks.md > Produces`: a Rocketman costs 100 Space Crystals and 160 frames (10 seconds),
+/// `factions/gdo/structures/barracks.md > Produces`: a Rocketman costs 100 Space Crystals and 112 frames (7 seconds),
 /// a placeholder.
 const ROCKETMAN_COST: u32 = 100;
 /// `factions/gdo/structures/deployment_center.md > Constructs`: an Arsenal costs 150 Space Crystals and 320 frames (20
@@ -140,6 +141,17 @@ fn the_rocketman_requires_an_arsenal_of_its_owner() {
     assert_eq!(gate(t.sim(), train()), Ok(()));
     next(&mut t, train());
     assert_eq!(crystals(t.sim()), BANK - ROCKETMAN_COST);
+}
+
+/// `factions/gdo/structures/barracks.md > Produces`: a Rocketman takes 7 seconds, 112 frames, from the tick its Train
+/// is accepted (progress counts in that tick, as a Peacekeeper's does in `tests/production/queue.rs`).
+#[test]
+fn a_rocketman_comes_out_seven_seconds_after_it_is_queued() {
+    let mut t = gdo(|scenario| scenario.spawn(ARSENAL, Some(P1), tile(8, 7)));
+    next(&mut t, train());
+    let queued = t.sim().tick();
+    let produced = until_produced(&mut t, 1);
+    assert_eq!(produced[0].0, queued + 112 - 1, "112 frames");
 }
 
 /// Losing a prerequisite (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`). Two Rocketmen queued,

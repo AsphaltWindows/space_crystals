@@ -15,7 +15,7 @@ use sc_sim::network::{Place, admits};
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject, SimEvent,
-    SpawnAt, TICKS_PER_SECOND, Target, Tech, Tick, TilePos, TunnelCommand, Vec2,
+    SpawnAt, TICKS_PER_SECOND, Tech, Tick, TilePos, TunnelCommand, Vec2,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -85,54 +85,45 @@ fn until_launched(t: &mut TestSim) -> Tick {
     t.sim().tick()
 }
 
-/// A Grenadier's grenade visibly arcs about 2 s to a target 4 GU away; a target that keeps walking escapes
-/// (`> AttackAttributes`), with the real kind on both sides: player 1's Grenadier attacks player 2's, 4 grid units
-/// east.
+/// A Grenadier's grenade arcs 0.5 s to a target 4 GU away and 0.625 s to one 5 GU away (`> AttackAttributes`;
+/// `systems/units.md > Infantry relationships > Projectile speeds`), with the real kind on both sides: player 1's
+/// Grenadier attacks player 2's, 4 grid units east.
 /// The grenade leaves at the end of the thrower's Firing for where the target stood at the end of its Aiming, and lands
-/// 32 ticks, 2 seconds, later. A target that stands takes its share of the blast (its FullArmor is 0), the whole of
-/// it inside the 40 su circle; one that walks off at its 5 su per tick from the launch on is clear of the circle when
-/// it lands, and takes nothing.
+/// 8 ticks later. A target that stands takes its share of the blast (its FullArmor is 0), the whole of it inside the
+/// 40 su circle.
 #[test]
-fn a_grenade_takes_two_seconds_over_four_grid_units_and_a_walker_escapes() {
-    for walks in [false, true] {
-        let from = Vec2::new(200.0, 320.0);
-        let stood = from + Vec2::new(256.0, 0.0);
-        let (thrower, target) = (ObjectId(1), ObjectId(2));
-        let mut t = ScenarioBuilder::new(&open()).start();
-        t.without_auto_targeting()
-            .spawn_unit_at(1, GRENADIER, P1, from)
-            .spawn_unit_at(1, GRENADIER, P2, stood)
-            .order_at(2, P1, &[thrower], OrderKind::Attack(target), false);
-        let launched = until_launched(&mut t);
-        let lands_at = launched + 2 * TICKS_PER_SECOND;
-        assert_eq!(launches(&t), [(launched, thrower, from, stood, lands_at)], "2 seconds");
-        assert_eq!(lands_at - launched, 32);
-        if walks {
-            let away = Target::Point(Vec2::new(1000.0, 320.0));
-            t.order_at(launched + 1, P2, &[target], OrderKind::Move(away), false);
-        }
-        t.run_until(lands_at - 1);
-        assert_eq!(blasts(&t), [], "in the air");
-        t.step();
-        assert_eq!(blasts(&t), [(lands_at, stood, RADIUS)]);
-        let o = t.sim().object(target).expect("alive");
-        if walks {
-            assert!(o.pos.x - stood.x > RADIUS + 18.0, "clear of the circle: {}", o.pos);
-            assert_eq!((hits_on(&t, target), o.hp), (vec![], Some(100.0)), "untouched");
-        } else {
-            let share = 100.0 * (36.0 * 36.0 / (PI * RADIUS * RADIUS));
-            assert_eq!(share.round(), 26.0, "about 26");
-            let [(tick, taken)] = hits_on(&t, target)[..] else {
-                panic!("one hit: {:?}", hits_on(&t, target));
-            };
-            assert_eq!(tick, lands_at);
-            assert!((taken - share).abs() < 1e-4, "{taken}");
-        }
-    }
+fn a_grenade_takes_half_a_second_over_four_grid_units() {
+    let from = Vec2::new(200.0, 320.0);
+    let stood = from + Vec2::new(256.0, 0.0);
+    let (thrower, target) = (ObjectId(1), ObjectId(2));
+    let mut t = ScenarioBuilder::new(&open()).start();
+    t.without_auto_targeting()
+        .spawn_unit_at(1, GRENADIER, P1, from)
+        .spawn_unit_at(1, GRENADIER, P2, stood)
+        .order_at(2, P1, &[thrower], OrderKind::Attack(target), false);
+    let launched = until_launched(&mut t);
+    let lands_at = launched + 8;
+    assert_eq!(launches(&t), [(launched, thrower, from, stood, lands_at)], "8 ticks");
+    assert_eq!(
+        flight_ticks(from, from + Vec2::new(320.0, 0.0), Some(32.0)),
+        10,
+        "5 grid units: 0.625 s"
+    );
+    t.run_until(lands_at - 1);
+    assert_eq!(blasts(&t), [], "in the air");
+    t.step();
+    assert_eq!(blasts(&t), [(lands_at, stood, RADIUS)]);
+    let share = 100.0 * (36.0 * 36.0 / (PI * RADIUS * RADIUS));
+    assert_eq!(share.round(), 26.0, "about 26");
+    let [(tick, taken)] = hits_on(&t, target)[..] else {
+        panic!("one hit: {:?}", hits_on(&t, target));
+    };
+    assert_eq!(tick, lands_at);
+    assert!((taken - share).abs() < 1e-4, "{taken}");
 }
 
 /// `> AttackAttributes`. At a Peacekeeper of player 2's that stands 3 grid units off, player 1's Grenadier throws a
-/// grenade every 40 ticks, each landing on it 24 ticks after it leaves (192 su at 8 su a tick).
+/// grenade every 40 ticks, each landing on it 6 ticks after it leaves (192 su at 32 su a tick).
 #[test]
 fn it_throws_a_grenade_every_40_ticks_at_a_target_that_stands() {
     let from = Vec2::new(200.0, 320.0);
@@ -144,12 +135,12 @@ fn it_throws_a_grenade_every_40_ticks_at_a_target_that_stands() {
         .spawn_unit_at(1, ObjectKind::Peacekeeper, P2, at)
         .order_at(2, P1, &[thrower], OrderKind::Attack(target), false);
     let first = until_launched(&mut t);
-    assert_eq!(flight_ticks(from, at, Some(8.0)), 24);
-    t.run_until(first + 3 * CYCLE + 24);
+    assert_eq!(flight_ticks(from, at, Some(32.0)), 6);
+    t.run_until(first + 3 * CYCLE + 6);
     let thrown: Vec<Tick> = launches(&t).iter().map(|launch| launch.0).collect();
     assert_eq!(thrown, [0, 1, 2, 3].map(|n| first + n * CYCLE));
     let landed: Vec<Tick> = hits_on(&t, target).iter().map(|hit| hit.0).collect();
-    assert_eq!(landed, thrown.iter().map(|tick| tick + 24).collect::<Vec<_>>());
+    assert_eq!(landed, thrown.iter().map(|tick| tick + 6).collect::<Vec<_>>());
     assert_eq!(CYCLE as f32 / TICKS_PER_SECOND as f32, 2.5, "2.5 s");
     assert!(
         t.sim().object(target).is_some(),
@@ -160,11 +151,11 @@ fn it_throws_a_grenade_every_40_ticks_at_a_target_that_stands() {
 /// A blast of 100 over a hidden 2x2 expansion with n = 6 deals about 93
 /// (`factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground`: a 2x2 expansion's FullArmor
 /// is 24), and hidden information is kept (`factions/syndicate/structures/README.md > Tunnel Expansions`). Player 2's
-/// Grenadier throws at the ground over player 1's Hideout, which player 2 can't see; it may (`systems/combat.md >
-/// AttackType > CanTargetGround`). The blast, its whole circle inside the Hideout, does 100 less 24 × 5026.5 / 16384,
-/// about 92.6, and reveals the thrower to player 1 when it lands. Player 2 learns nothing of the Hideout: before the
-/// throw, after the blast and through the next grenade, player 2 neither sees nor remembers it, nor can name it in an
-/// order.
+/// Grenadier throws at the ground over player 1's Hideout, which player 2 can't see; it may
+/// (`systems/combat.md > AttackType > CanTargetGround`). The blast, its whole circle inside the Hideout, does 100 less
+/// 24 × 5026.5 / 16384, about 92.6, and reveals the thrower to player 1 when it lands. Player 2 learns nothing of the
+/// Hideout: before the throw, after the blast and through the next grenade, player 2 neither sees nor remembers it, nor
+/// can name it in an order.
 #[test]
 fn a_blast_over_a_hidden_hideout_does_about_93_and_tells_its_thrower_nothing() {
     let mut t = ScenarioBuilder::new(&open())
@@ -189,7 +180,7 @@ fn a_blast_over_a_hidden_hideout_does_about_93_and_tells_its_thrower_nothing() {
     assert_eq!(validate(&t, P2, throw.clone()), Ok(()));
     t.at(2, P2, throw);
     let launched = until_launched(&mut t);
-    let lands_at = launched + flight_ticks(from, centre, Some(8.0));
+    let lands_at = launched + flight_ticks(from, centre, Some(32.0));
     assert_eq!(launches(&t), [(launched, thrower, from, centre, lands_at)]);
     let revealed = |t: &TestSim| t.sim().vision().player(P1).unwrap().is_revealed(thrower);
     t.run_until(lands_at - 1);
@@ -261,8 +252,9 @@ fn it_walks_into_a_tier_1_tunnel_and_is_ejected_as_infantry() {
     );
 }
 
-/// Concussive Charges widens the two ability grenades only (`factions/syndicate/structures/chemical_plant.md >
-/// Research`): with it complete, the Grenadier's normal grenade still blasts in the same 40 su circle.
+/// Concussive Charges widens the two ability grenades only
+/// (`factions/syndicate/structures/chemical_plant.md > Research`): with it complete, the Grenadier's normal grenade
+/// still blasts in the same 40 su circle.
 #[test]
 fn concussive_charges_leave_the_normal_grenade_as_it_was() {
     let from = Vec2::new(200.0, 320.0);
@@ -280,6 +272,6 @@ fn concussive_charges_leave_the_normal_grenade_as_it_was() {
         )
         .order_at(2, P1, &[ObjectId(1)], OrderKind::Attack(ObjectId(2)), false);
     let launched = until_launched(&mut t);
-    t.run_until(launched + 2 * TICKS_PER_SECOND);
-    assert_eq!(blasts(&t), [(launched + 32, stood, RADIUS)]);
+    t.run_until(launched + 8);
+    assert_eq!(blasts(&t), [(launched + 8, stood, RADIUS)]);
 }

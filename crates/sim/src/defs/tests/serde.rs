@@ -34,6 +34,6 @@ fn a_def_reads_as_data() {
     assert_eq!(json["footprint"]["Tiles"]["w"], 3);
     let recipes = &json["structure"]["production"]["recipes"];
     assert_eq!(recipes[0]["kind"], "Peacekeeper");
-    assert_eq!(recipes[0]["cost"], 50);
+    assert_eq!(recipes[0]["cost"], 70);
     assert_eq!(json["structure"]["production"]["exits"]["Side"], "B");
 }

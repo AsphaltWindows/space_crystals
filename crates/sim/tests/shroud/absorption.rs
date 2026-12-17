@@ -74,15 +74,16 @@ fn fire_from_under_the_same_cloud_hits_in_full() {
 /// For a projectile, that is judged by its position at launch. Player 2's Grenadier (3) throws from under player 1's
 /// cloud at player 1's Militant (2) there and walks out of the cloud while the grenade flies: its blast hits in full,
 /// its share of 100 over its 40-su circle on the Militant's 24x24 box. A second one (4) throws from outside: its blast
-/// goes into the buffer.
+/// goes into the buffer. The thrower stands 3 su inside the cloud's edge: its grenade flies 512 su a second,
+/// so it lands before a walk of more than a few su can take the thrower out.
 #[test]
 fn a_grenade_is_judged_by_where_it_was_thrown_from() {
     let mut t = quiet(
         flat(30, 16)
             .spawn(DISCIPLE, Some(P1), point(400.0, 400.0))
-            .spawn(MILITANT, Some(P1), point(480.0, 400.0))
-            .spawn(ObjectKind::Grenadier, Some(P2), point(400.0, 560.0))
-            .spawn(ObjectKind::Grenadier, Some(P2), point(700.0, 400.0))
+            .spawn(MILITANT, Some(P1), point(480.0, 440.0))
+            .spawn(ObjectKind::Grenadier, Some(P2), point(400.0, 589.0))
+            .spawn(ObjectKind::Grenadier, Some(P2), point(700.0, 440.0))
             .start(),
     );
     let launched = |t: &TestSim, by: u32| {

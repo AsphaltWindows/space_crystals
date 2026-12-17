@@ -56,7 +56,7 @@ const DOOR_FRAMES: Tick = 16;
 /// `factions/syndicate/tunnel_menus.md > EjectMenu`: the air exit door's release interval, in frames.
 const DOOR_RATE: Tick = 8;
 /// `factions/syndicate/structures/hideout.md`: the Guard's price and build time.
-const GUARD_FRAMES: Tick = 120;
+const GUARD_FRAMES: Tick = 160;
 
 /// Player 1's Tunnel in [`base`].
 const T1: ObjectId = ObjectId(1);

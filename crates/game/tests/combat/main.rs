@@ -296,10 +296,10 @@ fn a_hornet_shows_its_missiles_left_as_pips_under_its_hp_bar() {
 }
 
 /// A carrier's passengers show as pips over its HP bar, to its owner (Placeholder, not in the design's art): a
-/// Subterranean Transport's places taken of its 4 (`factions/syndicate/units/subterranean_transport.md > Placeholder
-/// stats`), none and then 2 once two Guards have boarded it. Its bars show as the HP bar does, while it is selected or
-/// damaged; player 2's Transport, which player 1 sees and selects, shows player 1 no pips, nor does a Guard
-/// (`systems/mechanics/carrying.md > Passengers`).
+/// Subterranean Transport's places taken of its 4
+/// (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`), none and then 2 once two Guards have
+/// boarded it. Its bars show as the HP bar does, while it is selected or damaged; player 2's Transport, which player 1
+/// sees and selects, shows player 1 no pips, nor does a Guard (`systems/mechanics/carrying.md > Passengers`).
 #[test]
 fn a_transport_shows_its_passengers_as_pips_over_its_hp_bar_to_its_owner() {
     const TRANSPORT: ObjectId = ObjectId(1);
@@ -437,8 +437,8 @@ fn a_guards_laser_is_drawn_red() {
 /// The Grenadier's grenade is no laser and no shot:
 /// a projectile in its thrower's style ([`ShotStyle::Grenade`]; the styles come from each kind's
 /// client module), drawn from its launch to where it lands, and then a blast there. Player 1's Grenadier attacks
-/// player 2's Peacekeeper, 160 su east: its grenade leaves at the end of its Firing (Aim 6, Firing 2) and lands 20
-/// ticks later (160 su at 8 su per tick); it leaves no tracer, and the projectile shows to player 1, who sees it fly.
+/// player 2's Peacekeeper, 160 su east: its grenade leaves at the end of its Firing (Aim 6, Firing 2) and lands 5
+/// ticks later (160 su at 32 su per tick); it leaves no tracer, and the projectile shows to player 1, who sees it fly.
 /// Where it lands a blast shows, of the grenade's radius (`factions/syndicate/units/grenadier.md`), and the
 /// Peacekeeper takes its hit.
 #[test]
@@ -466,15 +466,15 @@ fn a_grenadiers_grenade_flies_as_a_grenade_and_blasts_where_it_lands() {
         (flight.shooter, flight.weapon, flight.owner, flight.target),
         (thrower, Some(ObjectKind::Grenadier), Some(P1), Some(target))
     );
-    assert_eq!((flight.from, flight.to, flight.lands_at), (from, at, flight.tick + 20));
+    assert_eq!((flight.from, flight.to, flight.lands_at), (from, at, flight.tick + 5));
     assert_eq!(ShotStyle::of(flight.weapon), ShotStyle::Grenade);
-    run_until(&mut app, flight.tick + 10);
+    run_until(&mut app, flight.tick + 4);
     {
         let world = app.world();
         let sim = world.resource::<SimRes>();
         let sight = Sight::new(sim, P1, world.resource::<FogOfWar>().enabled);
         let progress = flight.progress(sim, 1.0);
-        assert_eq!(progress, 0.5);
+        assert_eq!(progress, 0.8);
         assert!(shows_flight(sim, &sight, &flight, progress), "player 1 sees it fly");
     }
     assert!(effects_visible(&mut app), "the grenade in the air");
@@ -509,7 +509,7 @@ fn drawn_in(app: &mut App, color: Color) -> bool {
 
 /// The Rocketman's missiles burst as area damage (`factions/gdo/units/rocketman.md`), each burst the grenade's blast at
 /// that radius, its ring in its shooter's colour. Player
-/// 1's Rocketman attacks player 2's Peacekeeper, 256 su east: its missile flies 16 ticks (16 su a tick) and bursts
+/// 1's Rocketman attacks player 2's Peacekeeper, 256 su east: its missile flies 5 ticks (52 su a tick) and bursts
 /// there, on the ground, a ring in player 1's blue. Then it locks onto player 2's Sparrow, circling far off: its locked
 /// missile, whose flight the client keeps none of (it homes), bursts on the Sparrow, in the air at its flight, in the
 /// shooter's blue again.
@@ -536,7 +536,7 @@ fn a_rocketmans_missile_bursts_in_a_ring_of_its_shooters_colour() {
     }
     let flight = effects(&app).flights[0].clone();
     assert_eq!(ShotStyle::of(flight.weapon), ShotStyle::Missile);
-    assert_eq!((flight.to, flight.lands_at), (at, flight.tick + 16));
+    assert_eq!((flight.to, flight.lands_at), (at, flight.tick + 5));
     run_until(&mut app, flight.lands_at);
     let blast = effects(&app).blasts.first().cloned().expect("the burst");
     assert_eq!((blast.tick, blast.at, blast.radius), (flight.lands_at, at, 32.0));
@@ -591,10 +591,10 @@ fn sim_event(app: &mut App, event: SimEvent) {
 }
 
 /// An Attack its unit can't carry out, the target inside the unit's MinRange and the unit unable to move (a deployed
-/// Artillery Rig), fails with feedback (`systems/controls/command_behaviors.md > AttackingObject > Target inside
-/// MinRange`): the feedback band shows it, for `FeedbackTuning::feedback_ticks`, when it is the local player's unit,
-/// and not for another player's. No type has a MinRange yet, so the sim's event is handed to the client as the sim
-/// driver would.
+/// Artillery Rig), fails with feedback
+/// (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`): the feedback band shows it,
+/// for `FeedbackTuning::feedback_ticks`, when it is the local player's unit, and not for another player's. No type has
+/// a MinRange yet, so the sim's event is handed to the client as the sim driver would.
 #[test]
 fn an_attack_on_a_target_too_close_shows_its_feedback() {
     let mut app = headless_app();

@@ -1,7 +1,7 @@
-//! The two unit types and the toggle's window (`factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`, `>
-//! During the toggle`, `> Toggle time`): the type switches at the press; while the shield goes up or down the unit is
-//! slow and doesn't attack, and only a shield all the way up protects; a press mid-way turns back from there; a raise
-//! pressed mid-attack waits for the shot; the Barracks trains the Peacekeeper, and both types cost the same Unit
+//! The two unit types and the toggle's window (`factions/gdo/units/peacekeeper.md > Riot Shield > Two unit types`,
+//! `> During the toggle`, `> Toggle time`): the type switches at the press; while the shield goes up or down the unit
+//! is slow and doesn't attack, and only a shield all the way up protects; a press mid-way turns back from there; a
+//! raise pressed mid-attack waits for the shot; the Barracks trains the Peacekeeper, and both types cost the same Unit
 //! Control.
 
 use sc_sim::testing::ScenarioBuilder;
@@ -275,7 +275,7 @@ fn the_barracks_trains_the_peacekeeper() {
         command: train(SHIELDED),
     };
     assert_eq!(t.sim().validate(&refused), Err(Reject::CannotProduce(SHIELDED)));
-    t.run_until(80);
+    t.run_until(112);
     let trained = t
         .events()
         .iter()
@@ -286,6 +286,6 @@ fn the_barracks_trains_the_peacekeeper() {
         .expect("a unit trained");
     assert_eq!((kind(&t, trained), shield(&t, trained)), (PK, ShieldMode::Lowered));
     assert_eq!(t.sim().unit_control(P1), 1);
-    t.ability_at(81, P1, &ids(&[trained]), RAISE).run_until(81);
+    t.ability_at(113, P1, &ids(&[trained]), RAISE).run_until(113);
     assert_eq!((kind(&t, trained), t.sim().unit_control(P1)), (SHIELDED, 1));
 }

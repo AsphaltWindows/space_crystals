@@ -1,6 +1,7 @@
-//! Rally points: `factions/gdo/structures/barracks.md > RallyPoint behavior`, `systems/controls/interface.md > Rally
-//! points on enemy objects`, `systems/controls/interface.md > What a rally point makes a new unit do`, and on
-//! remembered structures (`core/vision.md > Explored > Targeting remembered objects`).
+//! Rally points: `factions/gdo/structures/barracks.md > RallyPoint behavior`,
+//! `systems/controls/interface.md > Rally points on enemy objects`,
+//! `systems/controls/interface.md > What a rally point makes a new unit do`, and on remembered structures
+//! (`core/vision.md > Explored > Targeting remembered objects`).
 
 use sc_sim::testing::{TestSim, dangling_references};
 use sc_sim::{DebugCommand, MoveStatus, ObjectId, ObjectKind, OrderKind, Rally, SimEvent, Target, Tick, Vec2};
@@ -19,13 +20,13 @@ fn first_unit(t: &TestSim) -> (Tick, ObjectId) {
 fn a_ground_rally_sends_the_unit_there() {
     let mut t = base().start();
     let point = Vec2::new(1200.0, 700.0);
-    t.debug_at(1, crystals(P1, 50));
+    t.debug_at(1, crystals(P1, 70));
     t.at(1, P1, rally(&[BARRACKS], Target::Point(point)));
     t.at(1, P1, train(&[BARRACKS]));
-    t.run_until(80);
+    t.run_until(112);
     assert_eq!(rally_of(t.sim(), BARRACKS), Some(Rally::Point(point)));
     let (tick, unit) = first_unit(&t);
-    assert_eq!(tick, 80);
+    assert_eq!(tick, 112);
     let o = t.sim().object(unit).unwrap();
     assert_eq!(o.pos, Vec2::new(704.0, 320.0), "in the doorway, half inside");
     assert_eq!(o.pos, o.prev_pos);
@@ -48,10 +49,10 @@ fn a_rally_on_an_enemy_makes_the_unit_attack_it() {
     // An enemy Generator a tile east of the doorway, in the Barracks' sight (4 grid units from its centre).
     let mut t = base().spawn(ObjectKind::Generator, Some(P2), tile(12, 4)).start();
     let enemy = ObjectId(3);
-    t.debug_at(1, crystals(P1, 100));
+    t.debug_at(1, crystals(P1, 140));
     t.at(2, P1, rally(&[BARRACKS], Target::Object(enemy)));
     t.at(2, P1, train(&[BARRACKS])).at(2, P1, train(&[BARRACKS]));
-    t.run_until(81);
+    t.run_until(113);
     assert!(matches!(rally_of(t.sim(), BARRACKS), Some(Rally::Object { id, .. }) if id == enemy));
     let (_, unit) = first_unit(&t);
     assert_eq!(
@@ -83,22 +84,22 @@ fn a_rally_on_an_enemy_makes_the_unit_attack_it() {
 fn a_rally_on_an_own_unit_makes_the_unit_follow_it() {
     let mut t = base().spawn(PK, Some(P1), at(1000.0, 320.0)).start();
     let leader = ObjectId(3);
-    t.debug_at(1, crystals(P1, 50));
+    t.debug_at(1, crystals(P1, 70));
     t.at(1, P1, rally(&[BARRACKS], Target::Object(leader)));
     t.at(1, P1, train(&[BARRACKS]));
-    t.run_until(160);
+    t.run_until(192);
     let (_, unit) = first_unit(&t);
     let gap = |t: &TestSim| t.pos(unit.0).distance(t.pos(leader.0)) - 24.0;
     assert!(gap(&t) <= 8.5, "it walked up to the leader: {}", gap(&t));
     // The leader walks off; the rally point follows it, and so does the unit.
     t.order_at(
-        161,
+        193,
         P1,
         &[leader],
         OrderKind::Move(Target::Point(Vec2::new(1500.0, 800.0))),
         false,
     );
-    t.run_until(500);
+    t.run_until(532);
     assert_eq!(t.pos(leader.0), Vec2::new(1500.0, 800.0));
     assert!(t.pos(unit.0).distance(t.pos(leader.0)) < 60.0, "{}", t.pos(unit.0));
     let orders = t.sim().object(unit).unwrap().orders.as_ref().unwrap();
@@ -124,10 +125,10 @@ fn a_rally_on_a_neutral_station_and_a_target_that_is_removed() {
         .spawn(ObjectKind::SupplyDeliveryStation, None, tile(12, 4))
         .start();
     let station = ObjectId(3);
-    t.debug_at(1, crystals(P1, 100));
+    t.debug_at(1, crystals(P1, 140));
     t.at(2, P1, rally(&[BARRACKS], Target::Object(station)));
     t.at(2, P1, train(&[BARRACKS])).at(2, P1, train(&[BARRACKS]));
-    t.run_until(150);
+    t.run_until(182);
     let (_, unit) = first_unit(&t);
     // The station covers tiles (12, 4) to (13, 5): its west wall is at x 768.
     let o = t.sim().object(unit).unwrap();
@@ -141,12 +142,12 @@ fn a_rally_on_a_neutral_station_and_a_target_that_is_removed() {
         "a static object completes the move"
     );
 
-    t.debug_at(151, DebugCommand::Remove { id: station });
-    t.run_until(170);
+    t.debug_at(215, DebugCommand::Remove { id: station });
+    t.run_until(234);
     assert_eq!(rally_of(t.sim(), BARRACKS), None);
     assert_eq!(dangling_references(t.sim()), []);
     let second = ObjectId(produced(&t)[1].2);
-    assert_eq!(produced(&t)[1].0, 161);
+    assert_eq!(produced(&t)[1].0, 225);
     let o = t.sim().object(second).unwrap();
     assert!(o.orders.as_ref().unwrap().is_idle(), "no command");
     // Units walk straight out of the exit doorway and then have no command.
@@ -158,7 +159,7 @@ fn a_rally_on_a_neutral_station_and_a_target_that_is_removed() {
 #[test]
 fn a_rally_on_the_building_itself_clears_it() {
     let mut t = base().start();
-    t.debug_at(1, crystals(P1, 50));
+    t.debug_at(1, crystals(P1, 70));
     t.at(1, P1, rally(&[BARRACKS], Target::Point(Vec2::new(1200.0, 700.0))));
     t.at(1, P1, train(&[BARRACKS]));
     t.run(1);
@@ -188,7 +189,7 @@ fn a_rally_on_an_enemy_unit_that_leaves_sight_is_reset() {
     let mut t = base().spawn(PK, Some(P2), at(800.0, 320.0)).start();
     t.without_auto_targeting();
     let enemy = ObjectId(3);
-    t.debug_at(1, crystals(P1, 50));
+    t.debug_at(1, crystals(P1, 70));
     t.at(2, P1, rally(&[BARRACKS], Target::Object(enemy)));
     t.run(2);
     assert_eq!(
@@ -230,7 +231,7 @@ fn a_rally_on_an_enemy_unit_that_leaves_sight_is_reset() {
     let tick = t.sim().tick();
     t.debug_at(tick + 1, DebugCommand::Remove { id: enemy });
     t.at(tick + 1, P1, train(&[BARRACKS]));
-    t.run(100);
+    t.run(120);
     assert_eq!(rally_of(t.sim(), BARRACKS), None);
     let (_, unit) = first_unit(&t);
     let o = t.sim().object(unit).unwrap();
@@ -247,7 +248,7 @@ fn a_rally_on_an_enemy_unit_that_dies_in_sight_is_reset() {
     let mut t = base().spawn(PK, Some(P2), at(800.0, 320.0)).start();
     t.without_auto_targeting();
     let enemy = ObjectId(3);
-    t.debug_at(1, crystals(P1, 50));
+    t.debug_at(1, crystals(P1, 70));
     t.at(2, P1, rally(&[BARRACKS], Target::Object(enemy)));
     t.run(2);
     assert!(matches!(rally_of(t.sim(), BARRACKS), Some(Rally::Object { id, .. }) if id == enemy));
@@ -256,7 +257,7 @@ fn a_rally_on_an_enemy_unit_that_dies_in_sight_is_reset() {
     t.at(3, P1, train(&[BARRACKS]));
     t.run(1);
     assert_eq!(rally_of(t.sim(), BARRACKS), None, "reset as it dies");
-    t.run(150);
+    t.run(180);
     let (_, unit) = first_unit(&t);
     let o = t.sim().object(unit).unwrap();
     assert!(
@@ -265,21 +266,21 @@ fn a_rally_on_an_enemy_unit_that_dies_in_sight_is_reset() {
     );
 }
 
-/// A rally on a visible enemy unit that leaves sight in the very tick a Peacekeeper comes out, before the rally is reset
-/// at the tick's end: the Peacekeeper comes out with no command, as with no rally point, not sent to where the enemy
-/// was last seen.
+/// A rally on a visible enemy unit that leaves sight in the very tick a Peacekeeper comes out, before the rally is
+/// reset at the tick's end: the Peacekeeper comes out with no command, as with no rally point, not sent to where the
+/// enemy was last seen.
 #[test]
 fn a_unit_out_in_the_tick_its_rallys_enemy_unit_leaves_sight_gets_no_command() {
     let game = || {
         let mut t = base().spawn(PK, Some(P2), at(800.0, 320.0)).start();
         t.without_auto_targeting();
-        t.debug_at(1, crystals(P1, 50));
+        t.debug_at(1, crystals(P1, 70));
         t.at(2, P1, rally(&[BARRACKS], Target::Object(ObjectId(3))));
         t.at(3, P1, train(&[BARRACKS]));
         t
     };
     let mut first = game();
-    first.run(150);
+    first.run(180);
     let (out, _) = first_unit(&first);
     // The same game, the enemy set far out of sight as the tick the Peacekeeper comes out in starts.
     let mut t = game();
@@ -310,16 +311,16 @@ fn remembered_generator() -> TestSim {
         .spawn(ObjectKind::Generator, Some(P2), tile(0, 14))
         .start();
     t.without_auto_targeting();
-    t.debug_at(1, crystals(P1, 50));
+    t.debug_at(1, crystals(P1, 70));
     let away = OrderKind::Move(Target::Point(Vec2::new(900.0, 900.0)));
     t.order_at(3, P1, &[ObjectId(4)], away, false);
     t
 }
 
-/// A rally point on an enemy structure stays on it after it leaves sight (`systems/controls/interface.md > What a rally
-/// point makes a new unit do`). Set while the scout sees the Generator, the rally stays on it, at its last-known
-/// position, once nobody sees it; set on it while it is out of sight, the same. The Peacekeeper trained then gets
-/// Attack, walks there and, once it sees the Generator, shoots it.
+/// A rally point on an enemy structure stays on it after it leaves sight
+/// (`systems/controls/interface.md > What a rally point makes a new unit do`). Set while the scout sees the Generator,
+/// the rally stays on it, at its last-known position, once nobody sees it; set on it while it is out of sight, the
+/// same. The Peacekeeper trained then gets Attack, walks there and, once it sees the Generator, shoots it.
 #[test]
 fn a_rally_on_an_enemy_structure_stays_on_it_out_of_sight_and_new_units_attack_it() {
     let generator = ObjectId(3);
@@ -344,7 +345,7 @@ fn a_rally_on_an_enemy_structure_stays_on_it_out_of_sight_and_new_units_attack_i
         t.at(201, P1, train(&[BARRACKS]));
         t.run_until(201);
         assert_eq!(rally_of(t.sim(), BARRACKS), on_it, "set in sight: {set_in_sight}");
-        t.run_until(290);
+        t.run_until(330);
         let (_, unit) = first_unit(&t);
         assert_eq!(
             t.sim()

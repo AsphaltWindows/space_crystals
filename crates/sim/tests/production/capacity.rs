@@ -1,10 +1,10 @@
 //! The army caps when production starts (for every faction): queuing needs only the cost and a queue slot, and the unit
-//! at the front of a queue starts only while its owner's cap has room for it (`factions/gdo/overview.md >
-//! GDOResources > Unit Control`; `factions/colonists/overview.md > Beacon Capacity > Reserved when production starts`).
-//! Without room the producer waits at 0% (`ProductionStatus::blocked`, one `SimEvent::ProductionWaiting`) and starts by
-//! itself once there is; a unit in production always finishes. One test per point: a portal over capacity, the refunds
-//! of a waiting and of a producing producer, a cancel, a producer without power, and a game with waits saved and
-//! replayed.
+//! at the front of a queue starts only while its owner's cap has room for it
+//! (`factions/gdo/overview.md > GDOResources > Unit Control`;
+//! `factions/colonists/overview.md > Beacon Capacity > Reserved when production starts`). Without room the producer
+//! waits at 0% (`ProductionStatus::blocked`, one `SimEvent::ProductionWaiting`) and starts by itself once there is; a
+//! unit in production always finishes. One test per point: a portal over capacity, the refunds of a waiting and of a
+//! producing producer, a cancel, a producer without power, and a game with waits saved and replayed.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
 use sc_sim::{
@@ -148,7 +148,7 @@ fn peacekeepers_past_the_cap_all_queue_and_the_last_waits_at_the_front() {
     t.run_until(2);
     assert_eq!(
         (all.map(|b| queue(t.sim(), b)), bank(t.sim(), P1)),
-        ([2, 2, 2], 700),
+        ([2, 2, 2], 580),
         "all queue, paid"
     );
     assert!(
@@ -172,12 +172,12 @@ fn peacekeepers_past_the_cap_all_queue_and_the_last_waits_at_the_front() {
     assert_eq!(front(t.sim(), b4), (1, None), "it starts in the tick there is room");
     assert_eq!(t.sim().unit_control(P1), unit_control_cap());
 
-    // The first two come out after their 80 frames, and the units behind them wait in the next tick.
-    t.run_until(82);
-    assert_eq!(made(&t), [(81, 2), (81, 3)]);
-    assert_eq!(&waits(&t)[1..], [(82, b2, UC), (82, b3, UC)]);
-    t.debug_at(90, DebugCommand::Remove { id: ObjectId(9) });
-    t.run_until(90);
+    // The first two come out after their 112 frames, and the units behind them wait in the next tick.
+    t.run_until(114);
+    assert_eq!(made(&t), [(113, 2), (113, 3)]);
+    assert_eq!(&waits(&t)[1..], [(114, b2, UC), (114, b3, UC)]);
+    t.debug_at(122, DebugCommand::Remove { id: ObjectId(9) });
+    t.run_until(122);
     assert_eq!(
         [b2, b3].map(|b| front(t.sim(), b)),
         [(1, None), (0, Some(UC))],
@@ -216,8 +216,9 @@ fn a_drone_in_production_finishes_when_the_beacon_is_destroyed() {
 /// Colonists at 10/10: queue Drones freely; the portal waits; deploy a Beacon and production resumes. Two Robo Portals
 /// at 10/10 take two Drones each, paid, and both wait. Drone 3 deploys: from its first frame it is a Beacon, which
 /// costs nothing (9/10), and the first portal starts a Drone in that tick (10/10; one room, the lower id); the second
-/// waits on through the deployment, the Beacon providing nothing until it completes (`factions/colonists/economy.md >
-/// Beacon Deployment > Beacon Capacity during deployment`), and starts in the tick its 5 comes.
+/// waits on through the deployment, the Beacon providing nothing until it completes
+/// (`factions/colonists/economy.md > Beacon Deployment > Beacon Capacity during deployment`), and starts in the tick
+/// its 5 comes.
 #[test]
 fn colonists_at_capacity_queue_drones_freely_and_resume_with_a_beacon() {
     let mut t = colonists(ObjectKind::RoboPortal, 10);
@@ -335,17 +336,17 @@ fn a_destroyed_producer_refunds_its_queue_and_frees_only_its_unit_in_production(
     t.debug_at(20, DebugCommand::Remove { id: b3 });
     t.run_until(9);
     assert_eq!(front(t.sim(), b4), (0, Some(UC)));
-    assert_eq!((bank(t.sim(), P1), t.sim().unit_control(P1)), (700, 200));
+    assert_eq!((bank(t.sim(), P1), t.sim().unit_control(P1)), (580, 200));
     t.run_until(10);
     assert_eq!(
         (bank(t.sim(), P1), t.sim().unit_control(P1)),
-        (800, 200),
+        (720, 200),
         "the waiting one: its two refunded, nothing freed"
     );
     t.run_until(20);
     assert_eq!(
         (bank(t.sim(), P1), t.sim().unit_control(P1)),
-        (900, 199),
+        (860, 199),
         "the producing one: its two refunded, its unit in production freed"
     );
     let refunds: Vec<(Tick, ObjectId)> = t
@@ -353,7 +354,7 @@ fn a_destroyed_producer_refunds_its_queue_and_frees_only_its_unit_in_production(
         .iter()
         .filter_map(|(tick, e)| match *e {
             SimEvent::ProductionCancelled {
-                producer, refund: 50, ..
+                producer, refund: 70, ..
             } => Some((*tick, producer)),
             _ => None,
         })
@@ -372,14 +373,14 @@ fn a_waiting_unit_can_be_cancelled_for_a_full_refund() {
     t.at(2, P1, train(&[BARRACKS]));
     t.at(5, P1, cancel.clone());
     t.run_until(4);
-    assert_eq!((front(t.sim(), BARRACKS), bank(t.sim(), P1)), ((0, Some(UC)), 950));
+    assert_eq!((front(t.sim(), BARRACKS), bank(t.sim(), P1)), ((0, Some(UC)), 930));
     t.run_until(5);
     assert_eq!((t.sim().production_status(BARRACKS), bank(t.sim(), P1)), (None, 1000));
     assert!(!t.sim().object(BARRACKS).unwrap().production.as_ref().unwrap().blocked);
     t.at(8, P1, train(&[BARRACKS])).at(8, P1, train(&[BARRACKS]));
     t.at(9, P1, cancel);
     t.run_until(9);
-    assert_eq!((queue(t.sim(), BARRACKS), bank(t.sim(), P1)), (1, 950));
+    assert_eq!((queue(t.sim(), BARRACKS), bank(t.sim(), P1)), (1, 930));
     assert_eq!(front(t.sim(), BARRACKS), (0, Some(UC)));
     assert_eq!(waits(&t), [(2, BARRACKS, UC), (8, BARRACKS, UC)]);
     t.debug_at(12, DebugCommand::Remove { id: ObjectId(3) });
@@ -426,7 +427,7 @@ fn a_game_with_waiting_producers_replays_and_saves() {
     let all = [BARRACKS, ObjectId(3), ObjectId(4)];
     t.at(2, P1, train(&all)).at(2, P1, train(&all));
     t.debug_at(31, DebugCommand::Remove { id: ObjectId(8) });
-    t.debug_at(90, DebugCommand::Remove { id: ObjectId(9) });
+    t.debug_at(122, DebugCommand::Remove { id: ObjectId(9) });
     t.run_until(20);
     let json = serde_json::to_string(t.sim()).unwrap();
     assert_eq!(json.matches("\"blocked\":true").count(), 1, "the waiting Barracks");
@@ -437,8 +438,8 @@ fn a_game_with_waiting_producers_replays_and_saves() {
     let (b2, b3, b4) = (BARRACKS, ObjectId(3), ObjectId(4));
     assert_eq!(
         waits(&t),
-        [(2, b4, UC), (82, b2, UC), (82, b3, UC), (111, b4, UC)],
-        "the first, as in the Verification, then B4's second after its first came out in tick 110"
+        [(2, b4, UC), (114, b2, UC), (114, b3, UC), (143, b4, UC)],
+        "the first, as in the Verification, then B4's second after its first came out in tick 142"
     );
     let replayed = t.replay().run();
     assert_eq!(replayed.state_hash(), t.sim().state_hash());

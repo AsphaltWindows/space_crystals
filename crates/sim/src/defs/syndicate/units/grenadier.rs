@@ -59,7 +59,7 @@ pub(crate) const GRENADIER: ObjectDef = ObjectDef {
             },
             damage: 100.0,
             range: 4.0,
-            projectile_speed: Some(per_sec(128.0)),
+            projectile_speed: Some(per_sec(512.0)),
             aim_ticks: secs(0.375),
             firing_ticks: secs(0.125),
             cooldown_ticks: secs(0.25),
@@ -100,7 +100,7 @@ pub(crate) const SONIC_GRENADE: AbilityDef = AbilityDef {
     // `> Sonic Grenade (ability)`; `core/tech_and_research.md > Tech Gates`.
     requires: Some(ObjectKind::Vault),
     // Its attack's grenade, `> AttackAttributes`.
-    projectile_speed: per_sec(128.0),
+    projectile_speed: per_sec(512.0),
 };
 
 #[cfg(test)]
@@ -146,10 +146,11 @@ mod tests {
     }
 
     /// `> AttackAttributes`: a DoublyDisjointed Ground attack of Damage 100 over a circle of 40 space units, 0.625 grid
-    /// units, at a Range of 4 grid units and no MinRange; its projectile flies 8 space units a frame, so a 4 GU throw
-    /// takes 2 s (32 frames); one grenade per 40 frames (Aim 6, Firing 2, Cooldown 4, Reload 28). It targets ground
-    /// units, not air ones, and its blast hits the ground and the underground objects under it (`systems/combat.md >
-    /// AoEDamage`), not the air; and it can target the ground.
+    /// units, at a Range of 4 grid units and no MinRange; its projectile flies 512 space units a second (32 a frame,
+    /// `systems/units.md > Infantry relationships > Projectile speeds`), so a 5 GU throw takes 0.625 s (10 frames) and
+    /// a 4 GU one 8; one grenade per 40 frames (Aim 6, Firing 2, Cooldown 4, Reload 28). It targets ground units, not
+    /// air ones, and its blast hits the ground and the underground objects under it (`systems/combat.md > AoEDamage`),
+    /// not the air; and it can target the ground.
     #[test]
     fn its_grenade_is_a_slow_area_attack_that_can_target_the_ground() {
         let attack = ObjectKind::Grenadier.def().unit.as_ref().unwrap().attack.unwrap();
@@ -164,9 +165,11 @@ mod tests {
         );
         assert_eq!(0.625 * SU_PER_GU, 40.0, "40 space units");
         assert_eq!((attack.damage, attack.range, attack.min_range), (100.0, 4.0, 0.0));
-        assert_eq!(attack.projectile_speed, Some(8.0));
+        assert_eq!(attack.projectile_speed, Some(32.0));
         let four_gu = flight_ticks(Vec2::ZERO, Vec2::new(4.0 * SU_PER_GU, 0.0), attack.projectile_speed);
-        assert_eq!(four_gu, 32, "2 seconds at 16 frames a second");
+        assert_eq!(four_gu, 8, "0.5 seconds at 16 frames a second");
+        let five_gu = flight_ticks(Vec2::ZERO, Vec2::new(5.0 * SU_PER_GU, 0.0), attack.projectile_speed);
+        assert_eq!(five_gu, 10, "0.625 seconds");
         assert_eq!(timings(&attack), ((6, 2, 4, 28), 40), "one grenade per 40 frames");
         assert!(can_target_ground(attack.attack_type));
         let domain = attack.target_domain;
@@ -199,7 +202,7 @@ mod tests {
             (grenade.duration(), grenade.cooldown(), def.cost, def.gate),
             (80, 0, 0.0, None)
         );
-        assert_eq!((def.requires, def.projectile_speed), (Some(ObjectKind::Vault), 8.0));
+        assert_eq!((def.requires, def.projectile_speed), (Some(ObjectKind::Vault), 32.0));
         // Its Vault rearm, frames.
         assert_eq!(crate::units::seconds(def.rearm), 80);
         for (kind, slowed) in [

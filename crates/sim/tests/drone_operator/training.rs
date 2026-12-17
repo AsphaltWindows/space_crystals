@@ -64,12 +64,11 @@ fn produced(t: &TestSim) -> Vec<(Tick, ObjectId, ObjectId)> {
     t.events().iter().filter_map(unit).collect()
 }
 
-/// R: Build Drone Operator deducts 100 Space Crystals and 1 Supply, and is greyed without
-/// it: with no Supply the gate refuses R (`Reject::InsufficientSupplies`, the client's greyed button and its feedback
-/// line) and the bank keeps everything, while a Peacekeeper, which needs none, still trains. With 1 Supply the Barracks
-/// takes it with the 100 Space Crystals as it queues the operator, and a second R finds no Supply. The operator comes
-/// out 160 frames later with its one drone in stock and none out (`factions/gdo/units/drone_operator.md > Drone
-/// Stock`).
+/// R: Build Drone Operator deducts 100 Space Crystals and 1 Supply, and is greyed without it: with no Supply the gate
+/// refuses R (`Reject::InsufficientSupplies`, the client's greyed button and its feedback line) and the bank keeps
+/// everything, while a Peacekeeper, which needs none, still trains. With 1 Supply the Barracks takes it with the 100
+/// Space Crystals as it queues the operator, and a second R finds no Supply. The operator comes out 160 frames later
+/// with its one drone in stock and none out (`factions/gdo/units/drone_operator.md > Drone Stock`).
 #[test]
 fn the_drone_operator_costs_100_crystals_and_a_supply() {
     let mut t = barracks(0, |builder| builder);
@@ -77,7 +76,7 @@ fn the_drone_operator_costs_100_crystals_and_a_supply() {
     assert_eq!(gate(t.sim(), P1, train(PK)), Ok(()));
     next(&mut t, P1, train(PK));
     assert_eq!(queued(t.sim(), BARRACKS), [PK]);
-    assert_eq!((crystals(t.sim()), supplies(t.sim())), (BANK - 50, 0), "no Supply");
+    assert_eq!((crystals(t.sim()), supplies(t.sim())), (BANK - 70, 0), "no Supply");
 
     let mut t = barracks(1, |builder| builder);
     assert_eq!(gate(t.sim(), P1, train(OPERATOR)), Ok(()));

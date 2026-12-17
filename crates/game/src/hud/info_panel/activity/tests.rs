@@ -64,31 +64,31 @@ fn a_barracks_shows_its_unit_queue_and_rally_point() {
     for _ in 0..3 {
         t.at(2, P1, production(ProductionCommand::Train(PK)));
     }
-    t.run_until(41);
+    t.run_until(57);
     assert_eq!(shown(t.sim()), ["Training Peacekeeper: 50%", "Queue: 3 / 20"]);
     t.at(
-        42,
+        58,
         P1,
         production(ProductionCommand::SetRally(Target::Point(Vec2::new(900.0, 320.0)))),
     );
-    t.run_until(42);
+    t.run_until(58);
     assert_eq!(
         shown(t.sim()),
-        ["Training Peacekeeper: 51%", "Queue: 3 / 20", "Rally point: ground"]
+        ["Training Peacekeeper: 50%", "Queue: 3 / 20", "Rally point: ground"]
     );
     t.at(
-        43,
+        59,
         P1,
         production(ProductionCommand::SetRally(Target::Object(ObjectId(4)))),
     );
-    t.run_until(43);
+    t.run_until(59);
     assert_eq!(shown(t.sim())[2], "Rally point: Peacekeeper (enemy)");
     t.at(
-        44,
+        60,
         P1,
         production(ProductionCommand::SetRally(Target::Object(ObjectId(1)))),
     );
-    t.run_until(200);
+    t.run_until(230);
     let status = t.sim().production_status(BARRACKS).unwrap();
     assert!(status.waiting, "the first one blocks the doorway");
     assert_eq!(
@@ -101,11 +101,11 @@ fn a_barracks_shows_its_unit_queue_and_rally_point() {
     );
     // The building itself clears the rally point.
     t.at(
-        201,
+        231,
         P1,
         production(ProductionCommand::SetRally(Target::Object(BARRACKS))),
     );
-    t.run_until(201);
+    t.run_until(231);
     assert_eq!(shown(t.sim()), ["Training Peacekeeper: 100%", "Queue: 2 / 20"]);
     let generator = ObjectId(3);
     assert_eq!(
@@ -117,7 +117,7 @@ fn a_barracks_shows_its_unit_queue_and_rally_point() {
 
 /// A Barracks whose Peacekeeper waits at 0% for Unit Control says so under the unit, until it starts.
 /// Player 1's Deployment Center (1) and Barracks (2) with 200 Peacekeepers (3 to 202), the cap, far off;
-/// one of them removed gives the room.
+/// one of them removed gives the room, two frames later at 112 frames to train (the first one is 1% done then).
 #[test]
 fn a_waiting_barracks_says_what_it_waits_for() {
     let mut builder = ScenarioBuilder::new(&vec![".".repeat(30); 16].join("\n"))
@@ -146,8 +146,8 @@ fn a_waiting_barracks_says_what_it_waits_for() {
         shown(t.sim()),
         ["Training Peacekeeper: 0%", "Waiting for Unit Control", "Queue: 2 / 20"]
     );
-    t.debug_at(11, DebugCommand::Remove { id: ObjectId(3) });
-    t.run_until(11);
+    t.debug_at(12, DebugCommand::Remove { id: ObjectId(3) });
+    t.run_until(13);
     assert_eq!(shown(t.sim()), ["Training Peacekeeper: 1%", "Queue: 2 / 20"]);
 }
 

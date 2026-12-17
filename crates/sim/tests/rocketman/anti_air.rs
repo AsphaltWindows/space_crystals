@@ -78,14 +78,16 @@ fn locked_rocketmen_shoot_down_two_circling_sparrows() {
     }
 }
 
-/// A circling Sparrow can sometimes dodge the normal missile; a locked one can't: player 1's Rocketman and player 2's
-/// Sparrow, spawned directly 280 su east of it, circling where it came into the game: within the Rocketman's Range of 6
-/// grid units and outside its MinRange of 2 all round its circle, and in its sight; auto-targeting off. Ordered to
-/// attack it, the Rocketman fires its normal missiles for 30 seconds, and the Sparrow dodges them, flying on round its
-/// circle in the 20-odd frames between the end of Aiming and the landing. Ordered instead to lock onto it, the
-/// Rocketman fires locked missiles, and every one hits, the third bringing it down.
+/// A circling Sparrow can't dodge the normal missile, and a locked one never misses it either: player 1's
+/// Rocketman and player 2's Sparrow, spawned directly 280 su east of it, circling where it came into the game: within
+/// the Rocketman's Range of 6 grid units and outside its MinRange of 2 all round its circle, and in its sight;
+/// auto-targeting off. The missile flies 832 su/s (`systems/units.md > Infantry relationships > Projectile speeds`):
+/// across 280 su it takes about 6 frames from the end of Aiming to the landing,
+/// and in them the Sparrow flies too short a way round its circle to leave the burst. Ordered to attack it, the
+/// Rocketman fires normal missiles, and every one hits. Ordered instead to lock onto it, the Rocketman fires locked
+/// missiles, and every one hits, the third bringing it down.
 #[test]
-fn a_circling_sparrow_dodges_the_normal_missile_and_never_a_locked_one() {
+fn a_circling_sparrow_cannot_dodge_the_normal_missile_and_a_locked_one_never_misses() {
     let scene = || {
         let mut t = field(30, 20)
             .spawn(ROCKETMAN, Some(P1), point(600.0, 640.0))
@@ -99,14 +101,11 @@ fn a_circling_sparrow_dodges_the_normal_missile_and_never_a_locked_one() {
     t.run_until(16 * 30);
     assert!(missiles_at(&t, 2).iter().all(|m| !m.homing && m.shooter == 1));
     let (hit, missed, locked) = outcomes(&t, 2);
-    assert!(hit + missed >= 10, "a missile every 2 seconds: {hit} + {missed}");
-    assert!(missed > 0, "the Sparrow dodges: {hit} hit, {missed} missed");
-    assert_eq!(locked, 0);
-    assert_eq!(
-        current(&t, 1),
-        Some(OrderKind::Attack(id(2))),
-        "it attacks all the while"
+    assert!(
+        hit >= 3 && missed == 0,
+        "every normal missile hits: {hit} hit, {missed} missed"
     );
+    assert_eq!(locked, 0);
 
     let mut t = scene();
     order(&mut t, 2, P1, &[1], OrderKind::TargetLock(id(2)), false);

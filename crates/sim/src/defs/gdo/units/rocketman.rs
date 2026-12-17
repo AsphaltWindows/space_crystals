@@ -1,6 +1,6 @@
-//! The Rocketman (`factions/gdo/units/rocketman.md`). Its normal attack is DoublyDisjointed (`systems/combat.md >
-//! DoublyDisjointed`, `crate::combat::projectiles`), with a MinRange whose rules are the behaviours'
-//! (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`,
+//! The Rocketman (`factions/gdo/units/rocketman.md`). Its normal attack is DoublyDisjointed
+//! (`systems/combat.md > DoublyDisjointed`, `crate::combat::projectiles`), with a MinRange whose rules are the
+//! behaviours' (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`,
 //! `systems/controls/behaviors.md > BaseAutoTargeting > Targets inside MinRange`). Its missiles, normal and locked,
 //! burst as area damage (`crate::combat::area`) in the domain of what they were fired at.
 
@@ -55,7 +55,7 @@ pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
             damage: 40.0,
             range: 6.0,
             min_range: 2.0,
-            projectile_speed: Some(per_sec(256.0)),
+            projectile_speed: Some(per_sec(832.0)),
             aim_ticks: secs(0.375),
             firing_ticks: secs(0.125),
             cooldown_ticks: secs(1.0),
@@ -125,10 +125,20 @@ mod tests {
         assert_eq!(0.5 * SU_PER_GU, 32.0, "an AoERadius of 32 su");
         assert_eq!(
             (attack.damage, attack.range, attack.min_range, attack.projectile_speed),
-            (40.0, 6.0, 2.0, Some(16.0))
+            (40.0, 6.0, 2.0, Some(52.0))
         );
         let cycle = attack.aim_ticks + attack.firing_ticks + attack.cooldown_ticks + attack.reload_ticks;
         assert_eq!(cycle, 32, "one missile every 32 frames");
+        // `systems/units.md > Infantry relationships > Projectile speeds`: 832 su/s, 52 su a frame.
+        let flight =
+            |gu: f32| crate::combat::flight_ticks(Vec2::ZERO, Vec2::new(gu * SU_PER_GU, 0.0), attack.projectile_speed);
+        assert_eq!(flight(attack.range), 8, "a missile over its Range of 6 grid units");
+        let lock = unit.target_lock.unwrap();
+        assert_eq!(
+            flight(lock.lock_range),
+            9,
+            "a Target Lock missile over its LockRange of 7"
+        );
         assert!(
             crate::combat::can_target_ground(attack.attack_type),
             "can also be fired at the ground"
@@ -154,9 +164,10 @@ mod tests {
         assert_eq!(timings(&locked), timings(&normal), "the same timings");
     }
 
-    /// The area damage shares by the area code's exact overlap (`crate::combat::overlap`; `systems/combat.md >
-    /// AoEDamage`) of a burst on the centre of each: 7.16 to the Rocketman's own 24 × 24, 19.9 to the Sparrow's 40 × 40
-    /// (its corners 28.3 su out), 29.6 to the Hand of Heaven's 64 × 40, whose ends the circle just touches.
+    /// The area damage shares by the area code's exact overlap (`crate::combat::overlap`;
+    /// `systems/combat.md > AoEDamage`) of a burst on the centre of each: 7.16 to the Rocketman's own 24 × 24, 19.9 to
+    /// the Sparrow's 40 × 40 (its corners 28.3 su out), 29.6 to the Hand of Heaven's 64 × 40, whose ends the circle
+    /// just touches.
     #[test]
     fn a_burst_deals_the_designs_shares_before_armour() {
         let attack = ObjectKind::Rocketman.def().unit.as_ref().unwrap().attack.unwrap();

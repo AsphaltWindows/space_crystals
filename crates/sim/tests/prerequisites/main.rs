@@ -1,10 +1,11 @@
 //! The Syndicate's prerequisites in play (`core/tech_and_research.md > Tech Prerequisites`), through the gate, with the
-//! design's own types: the Optics Lab and the Chemical Plant built at a Tunnel (`factions/syndicate/structures/
-//! optics_lab.md`, `factions/syndicate/structures/chemical_plant.md`), the Hideout's Guard behind the Optics Lab
-//! (`factions/syndicate/structures/hideout.md > ObjectInterfaceState[Hideout]`) and its Grenadier behind the Chemical
-//! Plant, what losing either does, which labs count, and what the other player sees of either: nothing. The rule's
-//! cases that need a requirement no type of the design has yet (a GDO unit's and building's, a Colonists Warp In's, a
-//! worker's Build, an expansion's) are the sim's own unit tests (`sc_sim::tech`'s), since only those can change a def.
+//! design's own types: the Optics Lab and the Chemical Plant built at a Tunnel
+//! (`factions/syndicate/structures/ optics_lab.md`, `factions/syndicate/structures/chemical_plant.md`), the Hideout's
+//! Guard behind the Optics Lab (`factions/syndicate/structures/hideout.md > ObjectInterfaceState[Hideout]`) and its
+//! Grenadier behind the Chemical Plant, what losing either does, which labs count, and what the other player sees of
+//! either: nothing. The rule's cases that need a requirement no type of the design has yet (a GDO unit's and
+//! building's, a Colonists Warp In's, a worker's Build, an expansion's) are the sim's own unit tests
+//! (`sc_sim::tech`'s), since only those can change a def.
 //!
 //! Every test runs under the invariants of `TestSim`.
 
@@ -36,10 +37,10 @@ const NORTH_WEST: TilePos = TilePos::new(2, 6);
 /// Another, its south-west corner, (2, 12) to (3, 13).
 const SOUTH_WEST: TilePos = TilePos::new(2, 12);
 
-/// `factions/syndicate/structures/hideout.md > Produces`: a Guard costs 125 Space Crystals and 120 frames (7.5
+/// `factions/syndicate/structures/hideout.md > Produces`: a Guard costs 125 Space Crystals and 160 frames (10
 /// seconds).
 const GUARD_COST: u32 = 125;
-const GUARD_TICKS: u32 = 120;
+const GUARD_TICKS: u32 = 160;
 /// `factions/syndicate/structures/hideout.md > Produces`: a Grenadier costs 150 Space Crystals and 160 frames (10
 /// seconds), a placeholder.
 const GRENADIER_COST: u32 = 150;
@@ -205,7 +206,7 @@ fn completed(t: &TestSim) -> Vec<ObjectId> {
 /// Ordered at the Tunnel in tick 2, it pays 150 Space Crystals and no Supply, and stands as a site of 40 HP (the
 /// ConstructionHP Rule), which doesn't count (`core/tech_and_research.md > Tech Prerequisites > Counting Rule`): the
 /// Guard is still refused at the end of tick 401. At the end of tick 402 the lab is complete at 400 HP and the Tunnel
-/// free, and the Hideout takes the Guard, which it trains into the Tunnel Network in its 120 frames for 125 Space
+/// free, and the Hideout takes the Guard, which it trains into the Tunnel Network in its 160 frames for 125 Space
 /// Crystals.
 #[test]
 fn an_optics_lab_takes_400_ticks_then_the_hideout_trains_guards() {
@@ -317,10 +318,10 @@ fn a_chemical_plant_is_built_alike_and_each_takes_a_tunnel_space() {
 /// want of it (`Reject::Requires`, the client's `Requires a Chemical Plant`), and while it is a site too
 /// (`core/tech_and_research.md > Tech Prerequisites > Counting Rule`). Ordered at the Tunnel in tick 2, the plant is
 /// complete at the end of tick 402, and the Hideout takes the Grenadier: 150 Space Crystals at the click, and 160 ticks
-/// later the Grenadier is in the Tunnel Network, never on the map (`factions/syndicate/structures/README.md > Tunnel
-/// Expansions > Rally Point Behavior`), as a second one queued behind it is 160 ticks after that. The plant lost
-/// meanwhile, a third is refused, and the two queued are trained (`core/tech_and_research.md > Tech Prerequisites >
-/// Unit Prerequisites`). Each takes its TunnelSpaceCost of 1.
+/// later the Grenadier is in the Tunnel Network, never on the map
+/// (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point Behavior`), as a second one queued
+/// behind it is 160 ticks after that. The plant lost meanwhile, a third is refused, and the two queued are trained
+/// (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`). Each takes its TunnelSpaceCost of 1.
 #[test]
 fn the_hideout_trains_grenadiers_once_a_chemical_plant_stands() {
     let mut t = started(base(), 1000);
@@ -397,9 +398,10 @@ fn the_prerequisite_comes_before_the_bank() {
     assert_eq!(gate(&t, P1, train_guard(H1)), Err(Reject::InsufficientCrystals));
 }
 
-/// `core/tech_and_research.md > Tech Prerequisites > Counting Rule` and `factions/syndicate/structures/README.md >
-/// Tunnel Expansions > Expansion Requirements`: player 2's complete Optics Lab, in its Tunnel's area, lets player 2's
-/// Hideout train Guards and not player 1's; nor does a neutral one, an expansion whose Tunnel fell, on the map's edge.
+/// `core/tech_and_research.md > Tech Prerequisites > Counting Rule` and
+/// `factions/syndicate/structures/README.md > Tunnel Expansions > Expansion Requirements`: player 2's complete Optics
+/// Lab, in its Tunnel's area, lets player 2's Hideout train Guards and not player 1's; nor does a neutral one, an
+/// expansion whose Tunnel fell, on the map's edge.
 #[test]
 fn an_enemys_or_a_neutral_lab_does_not_count() {
     let scenario = base()
@@ -418,11 +420,11 @@ fn an_enemys_or_a_neutral_lab_does_not_count() {
     );
 }
 
-/// Expansions are invisible to enemies without detection (`factions/syndicate/structures/README.md > Tunnel
-/// Expansions`), the Optics Lab and the Chemical Plant as the Hideout, their sites included: player 2's Peacekeeper
-/// holds beside both places, which it sees, while player 1 builds an Optics Lab in one and then a Chemical Plant in the
-/// other. From each click to completion and after, player 2 neither sees nor remembers either, and can't name it in an
-/// order.
+/// Expansions are invisible to enemies without detection
+/// (`factions/syndicate/structures/README.md > Tunnel Expansions`), the Optics Lab and the Chemical Plant as the
+/// Hideout, their sites included: player 2's Peacekeeper holds beside both places, which it sees, while player 1 builds
+/// an Optics Lab in one and then a Chemical Plant in the other. From each click to completion and after, player 2
+/// neither sees nor remembers either, and can't name it in an order.
 #[test]
 fn the_enemy_sees_neither_nor_their_sites() {
     let scenario = base().spawn(ObjectKind::Peacekeeper, Some(P2), point(1, 9)); // 4

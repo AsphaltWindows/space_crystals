@@ -162,10 +162,38 @@ fn no_building_trains_the_burrowed_transport() {
     }
 }
 
-/// "Eject" (`factions/syndicate/tunnel_menus.md > EjectMenu`): no Tunnel ejects a burrowed Transport, none being in
-/// the network: it surfaces to go in (`factions/syndicate/units/subterranean_transport.md > Entering the Tunnel Network
-/// loaded`). At the Tier 3 Tunnel, which lets vehicles through and aircraft by its air doors, each Eject
-/// is refused as none inside ([`Reject::NotInNetwork`]: its tile's count is 0).
+/// `factions/syndicate/structures/hideout.md > Produces`: a Guard is trained in 10 seconds, 160 frames, from the tick
+/// its Train is accepted (progress counts in that tick, as a Peacekeeper's does in `tests/production/queue.rs`).
+#[test]
+fn a_guard_comes_out_of_a_hideout_ten_seconds_after_it_is_queued() {
+    let mut t = full_base();
+    let queued = t.sim().tick() + 1;
+    t.at(
+        queued,
+        P1,
+        Command::Production {
+            objects: vec![H1],
+            command: ProductionCommand::Train(ObjectKind::Guard),
+        },
+    );
+    let produced = |t: &TestSim| {
+        let from_h1 = |(tick, e): &(sc_sim::Tick, sc_sim::SimEvent)| match e {
+            sc_sim::SimEvent::UnitProduced { producer, .. } if *producer == H1 => Some(*tick),
+            _ => None,
+        };
+        t.events().iter().filter_map(from_h1).collect::<Vec<_>>()
+    };
+    t.run_until(queued + 158);
+    assert_eq!(produced(&t), Vec::<u32>::new(), "not yet");
+    t.run_until(queued + 170);
+    assert_eq!(produced(&t), [queued + 160 - 1], "160 frames");
+}
+
+/// "Eject" (`factions/syndicate/tunnel_menus.md > EjectMenu`): no Tunnel ejects a burrowed Transport, none being in the
+/// network: it surfaces to go in
+/// (`factions/syndicate/units/subterranean_transport.md > Entering the Tunnel Network loaded`). At the Tier 3 Tunnel,
+/// which lets vehicles through and aircraft by its air doors, each Eject is refused as none inside
+/// ([`Reject::NotInNetwork`]: its tile's count is 0).
 #[test]
 fn no_tunnel_ejects_a_burrowed_transport() {
     let t = full_base();

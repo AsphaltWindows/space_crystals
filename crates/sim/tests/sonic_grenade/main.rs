@@ -1,9 +1,9 @@
 //! The Grenadier's Sonic Grenade in play (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`), with its
 //! own numbers, through the gate: thrown at a point within its grenade's Range, walking into range first, it flies as
 //! the Grenadier's grenade does and bursts where aimed, slowing every infantry unit round that point, whoever owns it
-//! (`systems/mechanics/energy_and_effects.md > Timed effects (buffs and debuffs)`, `systems/combat.md >
-//! AttackSpeed`); its one charge (`refusals.rs`), rearmed at a Vault (`vault.rs`). Its Tech gate, which only a test
-//! ruleset switches on, is in `tests/rules/sonic_grenade.rs`.
+//! (`systems/mechanics/energy_and_effects.md > Timed effects (buffs and debuffs)`, `systems/combat.md > AttackSpeed`);
+//! its one charge (`refusals.rs`), rearmed at a Vault (`vault.rs`). Its Tech gate, which only a test ruleset switches
+//! on, is in `tests/rules/sonic_grenade.rs`.
 //!
 //! Every test runs under the invariants of `TestSim`, on 24 × 12 open tiles (`vault.rs`'s on 64 × 24, with a
 //! Tunnel), auto-targeting off.
@@ -37,8 +37,8 @@ const FROM: Vec2 = Vec2::new(200.0, 320.0);
 const AT: Vec2 = Vec2::new(440.0, 320.0);
 
 /// The game: player 1's Grenadier at [`FROM`] (id 1), then `units` (kind, owner, position) by id from 2, then player
-/// 1's Vault, finished, on tiles (0, 0) to (1, 1), which the grenade needs (`factions/syndicate/units/grenadier.md >
-/// Sonic Grenade (ability)`), spawned in tick 1; run to tick 1.
+/// 1's Vault, finished, on tiles (0, 0) to (1, 1), which the grenade needs
+/// (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`), spawned in tick 1; run to tick 1.
 fn game(units: &[(ObjectKind, PlayerId, Vec2)]) -> TestSim {
     let mut t = ScenarioBuilder::new(&"........................\n".repeat(12)).start();
     t.without_auto_targeting().spawn_unit_at(1, GRENADIER, P1, FROM);
@@ -149,7 +149,7 @@ fn assert_speeds(t: &TestSim, id: ObjectId, expected: (f32, u32)) {
 
 /// A throw at a clump of player 2's infantry 240 su away: a Grenadier (2) and a Guard (3), heavy infantry, 20 su
 /// either side of the point. The thrower doesn't move: its grenade leaves in the tick of the command, from where it
-/// stands, at its grenade's 8 su a tick, and bursts 30 ticks later, without a blast. From then on both move at 60% of
+/// stands, at its grenade's 32 su a tick, and bursts 8 ticks later, without a blast. From then on both move at 60% of
 /// their speed and fire 1.5 times slower (the Grenadier's cycle of 40 is 60), until 80 frames on; then they recover.
 #[test]
 fn a_burst_slows_a_clump_of_enemy_infantry_for_80_frames() {
@@ -162,9 +162,9 @@ fn a_burst_slows_a_clump_of_enemy_infantry_for_80_frames() {
     assert_eq!(bare[0].1, 40);
     t.at(2, P1, throw(&[THROWER], AT));
     let burst = until_burst(&mut t);
-    assert_eq!(launches(&t), [(2, THROWER, FROM, AT, 2 + 30)], "30 ticks at 8 su");
+    assert_eq!(launches(&t), [(2, THROWER, FROM, AT, 2 + 8)], "8 ticks at 32 su");
     assert_eq!(bursts(&t), [(burst, THROWER, AT)]);
-    assert_eq!(burst, 32);
+    assert_eq!(burst, 10);
     assert!(!(t.events().iter()).any(|(_, e)| matches!(e, SimEvent::Blast { .. } | SimEvent::Hit { .. })));
     let until = burst + SLOW;
     for (unit, bare) in [grenadier, guard].into_iter().zip(bare) {
@@ -185,16 +185,17 @@ fn a_burst_slows_a_clump_of_enemy_infantry_for_80_frames() {
 }
 
 /// The circle's units, whoever owns them, and only infantry: player 2's Shadebringer, a vehicle (2), at the point,
-/// isn't slowed; player 1's own Grenadier (3) beside it is, the thrower being one more unit to it; player 2's Guard (4),
-/// beside it too, walks off east as the grenade leaves and is clear of the 64 su circle when it bursts: not slowed.
-/// The thrower, far from its burst, isn't.
+/// isn't slowed; player 1's own Grenadier (3) beside it is, the thrower being one more unit to it; player 2's Guard
+/// (4), 60 su north of it (inside the circle by 4: the grenade bursts 8 ticks after it leaves, so a walk out must be
+/// short), walks off east as the grenade leaves and is clear of the 64 su circle when it bursts: not slowed. The
+/// thrower, far from its burst, isn't.
 #[test]
 fn vehicles_are_spared_own_infantry_slowed_and_a_walker_out_escapes() {
     let (vehicle, own, walker) = (ObjectId(2), ObjectId(3), ObjectId(4));
     let mut t = game(&[
         (SHADEBRINGER, P2, AT),
         (GRENADIER, P1, AT + Vec2::new(0.0, -40.0)),
-        (GUARD, P2, AT + Vec2::new(0.0, 40.0)),
+        (GUARD, P2, AT + Vec2::new(0.0, 60.0)),
     ]);
     t.at(2, P1, throw(&[THROWER], AT));
     let away = Target::Point(Vec2::new(1400.0, 360.0));
@@ -253,8 +254,7 @@ fn out_of_range_the_grenadier_walks_into_range_then_throws() {
     assert_eq!(t.sim().object(THROWER).expect("alive").pos, stood, "stopped");
 }
 
-/// Player 1 completes Concussive Charges in tick `tick` (`factions/syndicate/structures/chemical_plant.md >
-/// Research`).
+/// Player 1 completes Concussive Charges in tick `tick` (`factions/syndicate/structures/chemical_plant.md > Research`).
 fn concussive(t: &mut TestSim, tick: Tick) {
     let command = DebugCommand::CompleteResearch {
         player: P1,
@@ -269,7 +269,7 @@ fn concussive(t: &mut TestSim, tick: Tick) {
 #[test]
 fn concussive_charges_widen_the_circle_to_96_su_at_the_burst() {
     let guard = ObjectId(2);
-    for (tech_at, throw_at, slowed_at_burst) in [(None, 3, false), (Some(2), 3, true), (Some(10), 2, true)] {
+    for (tech_at, throw_at, slowed_at_burst) in [(None, 3, false), (Some(2), 3, true), (Some(6), 2, true)] {
         let mut t = game(&[(GUARD, P2, AT + Vec2::new(90.0, 0.0))]);
         if let Some(tick) = tech_at {
             concussive(&mut t, tick);

@@ -40,8 +40,8 @@ const CHAMBER: ObjectKind = ObjectKind::NullChamber;
 const SLOTS: usize = 4;
 const TURN: Tick = 32;
 const DURATION: Tick = 320;
-/// `factions/syndicate/structures/hideout.md`: a Guard costs 125 Space Crystals and takes 120 frames (7.5 seconds).
-const GUARD_FRAMES: Tick = 120;
+/// `factions/syndicate/structures/hideout.md`: a Guard costs 125 Space Crystals and takes 160 frames (10 seconds).
+const GUARD_FRAMES: Tick = 160;
 
 /// Player 1's Tunnel in [`base`].
 const T1: ObjectId = ObjectId(1);
@@ -383,8 +383,8 @@ fn step_until(t: &mut TestSim, ticks: Tick, what: &str, done: impl Fn(&TestSim) 
 
 /// This binary's numbers are the Null Chamber's (`StructureDef::chamber`): 4 slots, a turn of 2 s and a buff of 20 s,
 /// in ticks; and a turn is as long as the transit delay a unit that walked in waits before it may leave
-/// (`factions/syndicate/tunnels.md > Tunnel Network`), so that one sent in and out at once leaves buffed when a slot was
-/// free.
+/// (`factions/syndicate/tunnels.md > Tunnel Network`), so that one sent in and out at once leaves buffed when a slot
+/// was free.
 #[test]
 fn the_numbers_are_the_chamber_s() {
     let structure = CHAMBER.def().structure.as_ref().expect("a structure");

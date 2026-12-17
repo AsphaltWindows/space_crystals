@@ -176,17 +176,17 @@ fn a_unit_trained_into_the_network_queues_from_the_tick_it_is_finished() {
         t.spawn_unit_at(2, GUARD, P1, before_row(k, 42.0));
     }
     t.at(2, P1, train(ROW_HIDEOUT, GUARD));
-    // The four in a tick apart, from tick 95 on; the fifth sent in once the Guard is trained.
+    // The four in a tick apart, from tick 135 on; the fifth sent in once the Guard is trained.
     let finished = 2 + GUARD_FRAMES - 1;
     for k in 0..4 {
         t.at(
-            95 + k,
+            135 + k,
             P1,
             order(&[walkers[k as usize]], OrderKind::Enter(row_tunnel(k))),
         );
     }
     t.at(finished + 1, P1, order(&[walkers[4]], OrderKind::Enter(row_tunnel(4))));
-    step_until(&mut t, 200, "all five in", |t| {
+    step_until(&mut t, 240, "all five in", |t| {
         walkers.iter().all(|&walker| t.sim().held_unit(walker).is_some())
     });
     let [(tick, trained)] = produced(&t, ROW_HIDEOUT)[..] else {

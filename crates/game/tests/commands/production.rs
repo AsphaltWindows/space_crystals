@@ -56,7 +56,7 @@ fn given_since(app: &App, from: usize) -> Vec<(PlayerId, Vec<u32>, ProductionCom
 /// `> ObjectInterfaceState[Barracks]` and `systems/controls/interface.md > CommandPanel > Standard Slot Assignments`: a
 /// selected Barracks shows Train Peacekeeper in Q, Train Rocketman in W (greyed: its owner has no Arsenal), Train Field
 /// Engineer in E (greyed: its owner has no Career Campus), Train Drone Operator in R (greyed: no Career Campus either),
-/// Cancel Production in X and Set Rally Point in C. Q pays 50 Space Crystals and queues a Peacekeeper, by hotkey or by
+/// Cancel Production in X and Set Rally Point in C. Q pays 70 Space Crystals and queues a Peacekeeper, by hotkey or by
 /// button; X takes the last one off the queue and refunds it; Shift queues neither. Cancel Production is disabled while
 /// nothing is queued.
 #[test]
@@ -81,15 +81,15 @@ fn q_trains_and_x_cancels_by_hotkey_and_by_button() {
 
     tap(&mut app, &[], KeyQ);
     assert_eq!(productions(&app), [(P1, vec![15], TRAIN)]);
-    assert_eq!((queued(&app, 15), bank(&app)), (1, 950));
+    assert_eq!((queued(&app, 15), bank(&app)), (1, 930));
     click_button(&mut app, q(), &[]);
     assert_eq!(given_since(&app, 1), [(P1, vec![15], TRAIN)]);
-    assert_eq!((queued(&app, 15), bank(&app)), (2, 900));
+    assert_eq!((queued(&app, 15), bank(&app)), (2, 860));
     assert_eq!(look(&mut app, CommandSlot::CANCEL_PRODUCTION), Some(Common));
 
     tap(&mut app, &[], KeyX);
     assert_eq!(given_since(&app, 2), [(P1, vec![15], CANCEL)]);
-    assert_eq!((queued(&app, 15), bank(&app)), (1, 950));
+    assert_eq!((queued(&app, 15), bank(&app)), (1, 930));
     click_button(&mut app, CommandSlot::CANCEL_PRODUCTION, &[]);
     assert_eq!(given_since(&app, 3), [(P1, vec![15], CANCEL)]);
     assert_eq!((queued(&app, 15), bank(&app)), (0, 1000));
@@ -120,13 +120,13 @@ fn q_and_x_go_to_every_selected_barracks() {
     let queues = |app: &App| BARRACKS.map(|id| queued(app, id));
     tap(&mut app, &[], KeyQ);
     assert_eq!(productions(&app), [(P1, BARRACKS.to_vec(), TRAIN)]);
-    assert_eq!((queues(&app), bank(&app)), ([1, 1, 1], 850));
+    assert_eq!((queues(&app), bank(&app)), ([1, 1, 1], 790));
     click_button(&mut app, q(), &[]);
     assert_eq!(given_since(&app, 1), [(P1, BARRACKS.to_vec(), TRAIN)]);
     assert_eq!(queues(&app), [2, 2, 2]);
     assert_eq!(feedback(&app), None);
 
-    set_crystals(&mut app, 100);
+    set_crystals(&mut app, 140);
     tap(&mut app, &[], KeyQ);
     assert_eq!(given_since(&app, 2), [(P1, BARRACKS.to_vec(), TRAIN)]);
     assert_eq!((queues(&app), bank(&app)), ([3, 3, 2], 0));
@@ -136,17 +136,17 @@ fn q_and_x_go_to_every_selected_barracks() {
 
     tap(&mut app, &[], KeyX);
     assert_eq!(given_since(&app, 3), [(P1, BARRACKS.to_vec(), CANCEL)]);
-    assert_eq!((queues(&app), bank(&app)), ([2, 2, 1], 150));
+    assert_eq!((queues(&app), bank(&app)), ([2, 2, 1], 210));
 }
 
 /// `> ObjectInterfaceState[Barracks]` (the 20 include the unit in production); X is available only if the BuildQueue is
-/// not empty. A disabled Q or X sends nothing, by hotkey or by button. Q is greyed out below 50 SC.
+/// not empty. A disabled Q or X sends nothing, by hotkey or by button. Q is greyed out below 70 SC.
 #[test]
 fn q_is_disabled_without_the_crystals_or_with_the_queue_full() {
     use ButtonLook::{Common, Disabled};
-    let mut app = production_game(0, 49);
+    let mut app = production_game(0, 69);
     click(&mut app, barracks_at(15), &[]);
-    assert_eq!(look(&mut app, q()), Some(Disabled), "below 50 Space Crystals");
+    assert_eq!(look(&mut app, q()), Some(Disabled), "below 70 Space Crystals");
     assert_eq!(
         look(&mut app, CommandSlot::CANCEL_PRODUCTION),
         Some(Disabled),
@@ -158,7 +158,7 @@ fn q_is_disabled_without_the_crystals_or_with_the_queue_full() {
     click_button(&mut app, CommandSlot::CANCEL_PRODUCTION, &[]);
     assert_eq!(productions(&app), []);
 
-    set_crystals(&mut app, 50);
+    set_crystals(&mut app, 70);
     assert_eq!(look(&mut app, q()), Some(Common));
     tap(&mut app, &[], KeyQ);
     assert_eq!((queued(&app, 15), bank(&app)), (1, 0));
@@ -205,7 +205,7 @@ fn q_stays_available_at_the_unit_control_cap() {
     click(&mut app, barracks_at(15), &[]);
     assert_eq!(look(&mut app, q()), Some(ButtonLook::Common), "at the cap");
     tap(&mut app, &[], KeyQ);
-    assert_eq!((queued(&app, 15), bank(&app)), (1, 950), "queued and paid");
+    assert_eq!((queued(&app, 15), bank(&app)), (1, 930), "queued and paid");
     assert_eq!(waiting(&app, 15), Some(ArmyResource::UnitControl));
     assert_eq!(feedback(&app), Some(UNIT_CONTROL_TEXT), "the wait begins");
     let lines = activity(&mut app).expect("the activity area shows");
@@ -218,7 +218,7 @@ fn q_stays_available_at_the_unit_control_cap() {
     select_barracks(&mut app, &[15, 16]);
     tap(&mut app, &[], KeyQ);
     assert_eq!(given_since(&app, 1), [(P1, vec![15, 16], TRAIN)]);
-    assert_eq!(([queued(&app, 15), queued(&app, 16)], bank(&app)), ([2, 1], 850));
+    assert_eq!(([queued(&app, 15), queued(&app, 16)], bank(&app)), ([2, 1], 790));
     assert_eq!(waiting(&app, 16), Some(ArmyResource::UnitControl));
     assert_eq!(unit_control(&app), unit_control_cap());
 }
@@ -226,9 +226,9 @@ fn q_stays_available_at_the_unit_control_cap() {
 /// `> ObjectInterfaceState[Barracks]`. Without one, E is greyed, says Requires a Career Campus when pressed and sends
 /// nothing; with a Career Campus (a debug spawn) it queues a Field Engineer for 75 Space Crystals and its Supply, 1
 /// (`factions/gdo/units/field_engineer.md > Placeholder stats`), which the bank holds. The Career Campus lost, E is
-/// greyed again, and the Field Engineer stays queued (`core/tech_and_research.md > Tech Prerequisites > Unit
-/// Prerequisites`; these Barracks have no power, so it never comes out here: the sim's `field_engineer` tests have it
-/// come out).
+/// greyed again, and the Field Engineer stays queued
+/// (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`; these Barracks have no power, so it never
+/// comes out here: the sim's `field_engineer` tests have it come out).
 #[test]
 fn e_trains_a_field_engineer_once_a_career_campus_stands() {
     use ButtonLook::{Common, Disabled};
@@ -328,7 +328,7 @@ fn the_feedback_line_shows_only_to_the_player_who_caused_it() {
 
     // Three Barracks and crystals for two Peacekeepers: the third doesn't queue, and the sim says so.
     select_barracks(&mut app, &BARRACKS);
-    set_crystals(&mut app, 100);
+    set_crystals(&mut app, 140);
     tap(&mut app, &[], KeyQ);
     assert_eq!(BARRACKS.map(|id| queued(&app, id)), [1, 1, 0]);
     assert_eq!(feedback(&app), Some(NO_CRYSTALS_TEXT));

@@ -18,7 +18,7 @@ fn a_building_against_the_exit_side_stalls_production_until_it_is_gone() {
     let generator = ObjectId(3);
     queue(&mut t, BARRACKS, 3);
     rally(&mut t, 1, BARRACKS, Vec2::new(1300.0, 320.0));
-    run_checked(&mut t, 80);
+    run_checked(&mut t, 112);
     let (_, first) = produced(&t)[0];
     let inside = t.pos(first.0);
     assert_eq!(inside, Vec2::new(692.0, 320.0), "in the doorway, fully inside");
@@ -29,7 +29,7 @@ fn a_building_against_the_exit_side_stalls_production_until_it_is_gone() {
         "it stays there"
     );
     assert_eq!(produced(&t).len(), 1, "the next unit waits");
-    // Finished and held at 100% since tick 160; the queue behind it hasn't moved.
+    // Finished and held at 100% since tick 224; the queue behind it hasn't moved.
     let status = t.sim().production_status(BARRACKS).unwrap();
     assert!(status.waiting && status.progress == status.total);
     assert_eq!(
@@ -64,7 +64,11 @@ fn a_building_against_the_exit_side_stalls_production_until_it_is_gone() {
     run_checked(&mut t, 700);
     let made = produced(&t);
     assert_eq!(made.len(), 3);
-    assert_eq!(made[2].0, made[1].0 + 80, "the third unit takes its 80 ticks from then");
+    assert_eq!(
+        made[2].0,
+        made[1].0 + 112,
+        "the third unit takes its 112 ticks from then"
+    );
     // Its move order had failed in the doorway, so it only walked out, and then made way for the others.
     assert!(t.sim().object(first).unwrap().orders.as_ref().unwrap().is_idle());
     assert!(t.pos(first.0).distance(OUTSIDE) < 60.0, "{}", t.pos(first.0));
@@ -81,16 +85,16 @@ fn a_building_against_the_exit_side_stalls_production_until_it_is_gone() {
 fn a_finished_unit_waiting_inside_is_refunded_with_the_queue() {
     let mut t = base().spawn(ObjectKind::Generator, Some(P1), tile(11, 4)).start();
     queue(&mut t, BARRACKS, 4);
-    run_checked(&mut t, 200);
+    run_checked(&mut t, 264);
     let (_, first) = produced(&t)[0];
     assert!(waiting(t.sim(), BARRACKS));
     let bank = t.sim().player(P1).unwrap().crystals;
-    assert_eq!(bank, 10_000 - 200);
-    t.debug_at(201, DebugCommand::Remove { id: BARRACKS });
-    run_checked(&mut t, 230);
+    assert_eq!(bank, 10_000 - 280);
+    t.debug_at(265, DebugCommand::Remove { id: BARRACKS });
+    run_checked(&mut t, 295);
     assert_eq!(
         t.sim().player(P1).unwrap().crystals,
-        bank + 150,
+        bank + 210,
         "the waiting unit and the two behind it"
     );
     assert_eq!(t.sim().unit_control(P1), 1);
@@ -99,13 +103,13 @@ fn a_finished_unit_waiting_inside_is_refunded_with_the_queue() {
     assert_eq!((o.pos, exit_of(t.sim(), first)), (Vec2::new(692.0, 320.0), None));
     assert_eq!(dangling_references(t.sim()), []);
     t.order_at(
-        231,
+        296,
         P1,
         &[first],
         OrderKind::Move(Target::Point(Vec2::new(600.0, 600.0))),
         false,
     );
-    run_checked(&mut t, 330);
+    run_checked(&mut t, 395);
     assert_eq!(t.pos(first.0), Vec2::new(600.0, 600.0));
 }
 
@@ -150,7 +154,7 @@ fn a_wall_of_units_stalls_production_until_it_moves_away() {
     run_checked(&mut t, 900);
     let made = produced(&t);
     assert_eq!(made.len(), 3, "the doorway was freed");
-    assert!(made[1].0 < 640 && made[2].0 == made[1].0 + 80, "{made:?}");
+    assert!(made[1].0 < 640 && made[2].0 == made[1].0 + 112, "{made:?}");
     for (_, unit) in made {
         assert_eq!(exit_of(t.sim(), unit), None);
     }
@@ -165,7 +169,7 @@ fn a_save_in_the_middle_of_an_exit_plays_on_alike() {
         .start();
     queue(&mut t, BARRACKS, 4);
     rally(&mut t, 200, BARRACKS, Vec2::new(1200.0, 900.0));
-    for save_at in [81, 162, 243] {
+    for save_at in [113, 225, 337] {
         t.run_until(save_at);
         let saved: Sim = serde_json::from_str(&serde_json::to_string(t.sim()).unwrap()).unwrap();
         assert_eq!(&saved, t.sim());
@@ -232,7 +236,7 @@ fn a_random_game_around_the_doorways_keeps_every_invariant() {
                     tick,
                     DebugCommand::SetResources {
                         player,
-                        crystals: 400,
+                        crystals: 560,
                         supplies: 0,
                         alloys: 0,
                         essence: 0,

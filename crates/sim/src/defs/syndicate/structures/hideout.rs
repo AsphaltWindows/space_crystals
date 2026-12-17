@@ -31,9 +31,10 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
         symmetry: SymmetryType::AAAA,
         build_radius_extension: 0,
         power: 0,
-        // `> Produces`, into the Tunnel Network (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally
-        // Point Behavior`), in the order of `> ObjectInterfaceState[Hideout]`'s Q, W and E: the Agent, the Guard behind
-        // its prerequisite, the Optics Lab, and the Grenadier behind the Chemical Plant.
+        // `> Produces`, into the Tunnel Network
+        // (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point Behavior`), in the order of
+        // `> ObjectInterfaceState[Hideout]`'s Q, W and E: the Agent, the Guard behind its prerequisite, the Optics Lab,
+        // and the Grenadier behind the Chemical Plant.
         production: Some(ProductionDef {
             exits: ExitRule::Network,
             recipes: &[
@@ -47,7 +48,7 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
                 Recipe {
                     kind: ObjectKind::Guard,
                     cost: 125,
-                    frames: secs(7.5),
+                    frames: secs(10.0),
                     requires: &[ObjectKind::OpticsLab],
                     supplies: 0,
                 },
@@ -87,9 +88,10 @@ mod tests {
     use super::*;
 
     /// An underground structure, 2×2, HP 400, which may stand on slopes and has no tiers; an expansion's high armor,
-    /// PointArmor 6 and FullArmor 24 (`factions/syndicate/structures/README.md > Tunnel Expansions > High armor
-    /// underground`); no sight and Groupable (`factions/syndicate/tunnel_menus.md > Expansions under construction`).
-    /// Not given, so a placeholder: SymmetryType AAAA.
+    /// PointArmor 6 and FullArmor 24
+    /// (`factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground`); no sight and Groupable
+    /// (`factions/syndicate/tunnel_menus.md > Expansions under construction`). Not given, so a placeholder:
+    /// SymmetryType AAAA.
     #[test]
     fn the_hideout_follows_the_design() {
         let def = ObjectKind::Hideout.def();
@@ -129,15 +131,15 @@ mod tests {
             recipes,
             [
                 (ObjectKind::Agent, 100, 240, &[][..]),
-                (ObjectKind::Guard, 125, 120, optics_lab),
+                (ObjectKind::Guard, 125, 160, optics_lab),
                 (ObjectKind::Grenadier, 150, 160, chemical_plant),
             ]
         );
         assert_eq!(structure.requires, []);
     }
 
-    /// Tier Requirement 1, built by a Tunnel from 10% of its HP (`factions/syndicate/tunnel_menus.md > Expansions under
-    /// construction`).
+    /// Tier Requirement 1, built by a Tunnel from 10% of its HP
+    /// (`factions/syndicate/tunnel_menus.md > Expansions under construction`).
     #[test]
     fn a_tunnel_builds_it_for_200_crystals_in_400_frames() {
         let structure = ObjectKind::Hideout.def().structure.as_ref().unwrap();
