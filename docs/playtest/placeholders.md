@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-395 marks.
+396 marks.
 
 ## GDO (6)
 
@@ -81,6 +81,10 @@ data files). Regenerate it before a playtest:
 - `circle_pull = 0.5`: How strongly a Glider flying onto its circle turns in toward it, per radius of distance off it (`movement::glider`: the heading it wants blends the circle's tangent with the way to the circle, by this times its distance off the circle over the radius). Placeholder (not in the design: how a Glider joins its circle). (`crates/sim/src/tuning/air.rs`)
 - `landing_reach_su = 8.0`: How near its landing slot an aircraft flying home must have come to rest to land on it, centre to slot, space units. Placeholder (not in the design: how near over its slot an aircraft lands): a HoverCraft's flight ends on its goal (`movement::drag`), and this leaves room for the air units' separation to have nudged it since it came to rest (`movement::air`, at most `separation_push_su` a tick, until it lands); farther off, it flies back over the slot first. (`crates/sim/src/tuning/air.rs`)
 - **Q0192** `approach_gu = 4.0`: How far from the point of its landing approach a Glider slows to its IdleSpeed, for the last of the way, grid units. Placeholder (Q0192 point 2), the designer's: the Dragonfly, braking 0.6 su/frame² from its MaxSpeed of 14, is at its IdleSpeed of 6 some 133 su on, so that it flies the last 120 su or so, about 20 frames, straight at its slot at IdleSpeed. (`crates/sim/src/tuning/air.rs`)
+
+### Arena (1)
+
+- **Q0302** Placeholder (Q0302): it heals infantry in a fight but is none of the design's three kinds of defensive structure. (`crates/sim/tests/arena/placeable.rs`)
 
 ### Augmentation (2)
 

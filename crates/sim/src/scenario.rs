@@ -27,6 +27,7 @@
 //! rejects other versions and unknown fields, and checks the format only: run [`MapDef::validate`] or
 //! [`Scenario::validate`] (or [`crate::Sim::try_new`]) before using a loaded map.
 
+pub mod arena;
 mod create;
 mod edit;
 mod generate;
@@ -39,13 +40,14 @@ mod validate;
 
 use serde::{Deserialize, Serialize};
 
+pub use arena::{ArenaObject, ArenaOccupant, ArenaSide, ArenaStart};
 pub use create::{CreationProblem, MAX_SLOTS, MIN_MAP_SIDE, MapSettings};
 pub use edit::ResizeReport;
 pub use generate::{Asymmetry, image_location};
 pub use mapdef::{
     BuildingOrientation, LayoutObject, MAP_FORMAT_VERSION, MapDef, MapType, Slot, Spawn, SpawnAt, StartingLayouts,
 };
-pub use problems::{ScenarioProblem, SpawnProblem};
+pub use problems::{ArenaProblem, ScenarioProblem, SpawnProblem};
 pub use settings::{
     DEFAULT_DELIVERY_INTERVAL, DEFAULT_DELIVERY_SIZE, DEFAULT_STARTING_AMOUNT, DEFAULT_STARTING_SUPPLIES,
     SettingsProblem, SpawnSettings,
@@ -57,19 +59,27 @@ pub(crate) use validate::{locate_oriented, place_spawn};
 use crate::map::Map;
 
 /// A map and who plays it (see the module docs). Serializes as `{ "map": …, "setup": … }`, the map in its versioned
-/// file format.
+/// file format, and with `"arena": …` for a fight.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Scenario {
     pub map: MapDef,
     pub setup: GameSetup,
+    /// `core/arena.md`: what each side of a fight starts with, in place of the Starting Layouts ([`arena`]); `None`
+    /// for a game on a map. Optional in files and left out of them while `None`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub arena: Option<ArenaStart>,
 }
 
 impl Scenario {
     /// `map` with its default setup ([`GameSetup::default_for`]): a GDO player in every slot.
     pub fn new(map: MapDef) -> Self {
         let setup = GameSetup::default_for(&map);
-        Self { map, setup }
+        Self {
+            map,
+            setup,
+            arena: None,
+        }
     }
 
     /// The map's name.

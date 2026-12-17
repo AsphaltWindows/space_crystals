@@ -148,17 +148,24 @@ impl Sim {
     /// wrong with either ([`Scenario::validate`]). The map's pre-placed objects come first, those of slots that no
     /// player takes left out, then each player's Starting Layout for their faction at their slot; objects a slot
     /// owns belong to the player who takes it, and the banks start at their faction's Starting Conditions
-    /// ([`Player::starting`]). A layout's Cults units belong to its Recruitment Hall (`Object::lineage`).
-    /// Never panics.
+    /// ([`Player::starting`]). A layout's Cults units belong to its Recruitment Hall (`Object::lineage`). A fight
+    /// (`Scenario::arena`) places no Starting Layout but its sides' objects, each side with its research and an empty
+    /// bank (`sim/arena.rs`). Never panics.
     pub fn try_new(scenario: &Scenario) -> Result<Self, Vec<ScenarioProblem>> {
         let objects = scenario.start_objects()?;
         let mut sim = Self::empty(scenario);
+        if let Some(start) = &scenario.arena {
+            sim.start_sides(start);
+        }
         let ids: Vec<ObjectId> = (objects.iter())
             .map(|o| sim.insert_object(o.kind, o.owner, o.pos, o.placement, o.settings.as_ref()))
             .collect();
         for (o, id) in objects.iter().zip(&ids) {
             if let Some(object) = sim.objects.get_mut(id) {
                 object.lineage = o.lineage.iter().filter_map(|&i| ids.get(i).copied()).collect();
+            }
+            if let Some(placed) = &o.arena {
+                sim.place(*id, placed);
             }
         }
         sim.settle_start();
@@ -527,6 +534,7 @@ mod abandon;
 mod ability_cooldown;
 mod aircraft;
 pub(crate) mod anchor;
+mod arena;
 mod blight;
 mod builds;
 pub(crate) mod capabilities;

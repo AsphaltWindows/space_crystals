@@ -128,6 +128,7 @@ fn scenarios_are_a_map_and_a_setup() {
             seed: 7,
             config: SimConfig::DEBUG,
         },
+        arena: None,
     };
     let json = serde_json::to_value(&scenario).unwrap();
     assert_eq!(

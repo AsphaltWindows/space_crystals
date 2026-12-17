@@ -166,6 +166,12 @@ pub fn problem_focus(map: &MapDef, problem: &ScenarioProblem) -> (Option<Vec2>, 
         | ScenarioProblem::NoSlots
         | ScenarioProblem::TooManySlots(_)
         | ScenarioProblem::SlotsNotInImageSets { .. }
-        | ScenarioProblem::NoPlayers => (None, None),
+        | ScenarioProblem::NoPlayers
+        // A fight's problems: the map editor validates no fight.
+        | ScenarioProblem::ArenaSides { .. }
+        | ScenarioProblem::ArenaFaction { .. }
+        | ScenarioProblem::ArenaForeignTech { .. }
+        | ScenarioProblem::ArenaTechMissing { .. }
+        | ScenarioProblem::ArenaObject { .. } => (None, None),
     }
 }

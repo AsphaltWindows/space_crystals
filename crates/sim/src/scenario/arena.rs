@@ -1,0 +1,203 @@
+//! The Arena part of a scenario (`core/arena.md > Setup`): what each side of a test fight starts with, placed by hand
+//! on a ground of its own ([`ground`]) rather than on a map. A fight is an ordinary game started from a [`Scenario`]
+//! whose `arena` holds an [`ArenaStart`]: the start places no Starting Layout and gives each side its research, its
+//! objects (facing, energy, Augmentations and occupants as set) and an empty bank (`Sim::try_new`); validation checks
+//! each object and tech against its side (`Scenario::validate`, `ScenarioProblem::ArenaObject` and its siblings).
+
+use std::collections::BTreeSet;
+
+use serde::{Deserialize, Serialize};
+
+use super::Scenario;
+use super::mapdef::{BuildingOrientation, MapDef, MapType, Slot, SpawnAt};
+use super::setup::{DEFAULT_SEED, GameSetup, PlayerSetup};
+use crate::augmentation::Augmentation;
+use crate::defs::{Category, ObjectKind, Tech};
+use crate::map::Map;
+use crate::object::Rotation;
+use crate::player::Faction;
+use crate::sim::SimConfig;
+use crate::symmetry::Symmetry;
+use crate::units::TilePos;
+
+/// The side of the ground [`ground`] makes, in tiles: a size the design leaves to the implementation
+/// (`core/arena.md > Setup`, No map).
+pub const GROUND_SIDE: u32 = 64;
+
+/// What each side of a fight starts with (`core/arena.md > Setup`). Side `n` is player `n`'s, entry `n - 1` of the
+/// setup's players, who takes the map slot the setup gives it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ArenaStart {
+    pub sides: Vec<ArenaSide>,
+}
+
+/// One side of a fight: its faction, its research and the objects placed for it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ArenaSide {
+    /// The faction of its player (`Scenario::arena` gives the player this one).
+    pub faction: Faction,
+    /// `core/arena.md > Setup`, Research per side: the technologies it has completed from the start, each with the
+    /// technology it requires (`TechDef::requires`: a level line's lower levels).
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub techs: BTreeSet<Tech>,
+    /// `core/arena.md > Setup`, Placement by hand: its units and structures, created in this order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub objects: Vec<ArenaObject>,
+}
+
+impl ArenaSide {
+    /// A side of `faction` with no research and nothing placed.
+    pub fn new(faction: Faction) -> Self {
+        Self {
+            faction,
+            techs: BTreeSet::new(),
+            objects: Vec::new(),
+        }
+    }
+}
+
+/// An object placed for a side: a unit or a structure, created complete and in operation, as a map's pre-placed
+/// objects are.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ArenaObject {
+    pub kind: ObjectKind,
+    /// A unit's point, a structure's top-left tile as placed ([`SpawnAt`], as a map's spawns have it).
+    pub at: SpawnAt,
+    /// A unit's facing (`core/arena.md > Setup`, Facing): east turned clockwise by this many quarter turns, so
+    /// [`Rotation::R270`] faces north. A structure keeps the default.
+    #[serde(default, skip_serializing_if = "is_east")]
+    pub facing: Rotation,
+    /// A structure's orientation, as a map's spawns have it. A unit keeps the default.
+    #[serde(default, skip_serializing_if = "BuildingOrientation::is_default")]
+    pub orientation: BuildingOrientation,
+    /// The units a structure holds from the start, in the order they enter it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub occupants: Vec<ArenaOccupant>,
+    /// A caster's energy in points (`core/arena.md > Vision and energy`, Casters' starting energy); `None` for its
+    /// kind's start ([`crate::energy::start`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub energy: Option<u32>,
+    /// A Cults unit's Augmentations (`core/arena.md > Setup`, Research per side), at its side's levels.
+    #[serde(default, skip_serializing_if = "Augmentation::is_none")]
+    pub augmentation: Augmentation,
+}
+
+impl ArenaObject {
+    /// An object of `kind` at `at` with its defaults: facing east, unturned, empty, at its kind's starting energy and
+    /// without Augmentations.
+    pub fn new(kind: ObjectKind, at: SpawnAt) -> Self {
+        Self {
+            kind,
+            at,
+            facing: Rotation::R0,
+            orientation: BuildingOrientation::default(),
+            occupants: Vec::new(),
+            energy: None,
+            augmentation: Augmentation::NONE,
+        }
+    }
+}
+
+/// A unit inside a structure from the start (`core/arena.md > Setup`, What can be placed): its kind, and its energy and
+/// Augmentations as an [`ArenaObject`] has them.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ArenaOccupant {
+    pub kind: ObjectKind,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub energy: Option<u32>,
+    #[serde(default, skip_serializing_if = "Augmentation::is_none")]
+    pub augmentation: Augmentation,
+}
+
+impl ArenaOccupant {
+    /// An occupant of `kind` at its kind's starting energy and without Augmentations.
+    pub fn new(kind: ObjectKind) -> Self {
+        Self {
+            kind,
+            energy: None,
+            augmentation: Augmentation::NONE,
+        }
+    }
+}
+
+fn is_east(r: &Rotation) -> bool {
+    *r == Rotation::R0
+}
+
+/// The radians of a unit facing `facing` ([`ArenaObject::facing`], `Object::facing`): 0 east, clockwise on screen.
+pub(crate) fn radians(facing: Rotation) -> f32 {
+    use std::f32::consts::{FRAC_PI_2, PI};
+    match facing {
+        Rotation::R0 => 0.0,
+        Rotation::R90 => FRAC_PI_2,
+        Rotation::R180 => PI,
+        Rotation::R270 => -FRAC_PI_2,
+    }
+}
+
+/// `core/arena.md > Setup`, What can be placed: a unit, or a defensive structure, one that fights: with a weapon of its
+/// own (`StructureDef::attack`), whose occupants fire from inside (`ObjectDef::occupants_fire`), or an energy structure
+/// that acts on units (an energy pool and `StructureDef::abilities`). Not a resource or a mine.
+pub fn placeable(kind: ObjectKind) -> bool {
+    let def = kind.def();
+    match (def.category, &def.structure) {
+        (Category::Unit, _) => true,
+        (Category::Structure, Some(structure)) => {
+            structure.attack.is_some()
+                || def.occupants_fire().is_some()
+                || (def.energy.is_some() && structure.abilities.is_some())
+        }
+        _ => false,
+    }
+}
+
+/// `core/arena.md > Setup`, No map: the ground a fight starts on before the player shapes it, [`GROUND_SIDE`] tiles
+/// square, every tile open ground at height 0, with nothing on it and no symmetry. Its two slots start a third of the
+/// way in from the west and east edges, the camera at the middle. It has no Starting Layouts: a fight places none.
+pub fn ground() -> MapDef {
+    let side = GROUND_SIDE as i32;
+    let (west, row) = (side / 3, side / 2);
+    let middle = TilePos::new(side / 2, side / 2).corner();
+    let slot = |x| Slot {
+        camera_start: Some(middle),
+        ..Slot::new(TilePos::new(x, row))
+    };
+    MapDef {
+        map_type: MapType::Custom,
+        name: "Arena".into(),
+        description: String::new(),
+        terrain: Map::new(GROUND_SIDE, GROUND_SIDE),
+        symmetry: Symmetry::None,
+        slots: vec![slot(west), slot(side - 1 - west)],
+        spawns: Vec::new(),
+    }
+}
+
+impl Scenario {
+    /// A fight on `ground` (`core/arena.md`): side `n` of `start` is player `n` at slot `n`, of the side's faction,
+    /// with the default seed and game options. A ground with fewer slots than `start` has sides leaves the others
+    /// without a player, which validation reports.
+    pub fn arena(ground: MapDef, start: ArenaStart) -> Scenario {
+        let players = (ground.slot_ids().zip(&start.sides).enumerate())
+            .map(|(i, (slot, side))| PlayerSetup {
+                name: format!("Player {}", i + 1),
+                faction: side.faction,
+                slot,
+            })
+            .collect();
+        let setup = GameSetup {
+            players,
+            seed: DEFAULT_SEED,
+            config: SimConfig::default(),
+        };
+        Scenario {
+            map: ground,
+            setup,
+            arena: Some(start),
+        }
+    }
+}

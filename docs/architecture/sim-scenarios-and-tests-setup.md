@@ -52,6 +52,29 @@ Read this when you build a `Scenario`, a map file, a generated map, or need the 
   not exactly the current Starting Conditions) are derived, never stored, so the map format is not bumped for them. When
   a faction gets its table, every Skirmish Default map in `maps/` needs its layouts
   (`the_maps_in_the_repository_are_playable` says which).
+- **The Arena part** (`scenario/arena.rs`, `sim/arena.rs`, `scenario/validate/start/arena.rs`; `core/arena.md > Setup`):
+a fight is an ordinary game from a `Scenario` whose `arena: Option<ArenaStart>` is set (a serde default, left out while
+`None`, so old files and goldens stand). `Scenario::arena(ground, start)` makes the whole scenario: the ground, a
+`GameSetup` with the two sides' factions at slots 1 and 2, and the Arena part. `arena::ground()` is the flat, open 64 by
+64 map a fight starts on (no spawns, Starting Layouts or symmetry, slots a third in from the west and east edges); the
+player may shape it, and the sim takes any `MapDef`. An `ArenaStart` holds one `ArenaSide` per player (side n is player
+n): its faction, its `techs` (each with its requirements) and its `objects`: an `ArenaObject` is a kind, a point (unit)
+or tile (structure), a facing (R0 east, clockwise), an orientation, the occupants of a structure (`ArenaOccupant`: kind,
+energy, augmentation), a caster's energy in points and a Cults unit's augmentation.
+  - **The start** (`Sim::try_new`): no Starting Layout is placed; each side's techs are in `Player::techs` and its banks
+  at 0 before any object is inserted, so creation-time effects follow; objects are created complete and in operation, as
+  spawns are. After the insertion and before `settle_start`: each unit's facing, each caster's energy, each
+  augmentation, and each structure's occupants, taken in through the entry path's checks (admitted, room, a
+  Peacekeeper's shield lowered). An aircraft starts in the air, fully armed. The fight's own rules (vision, power, the
+  end) are not part of this: a turret needs a Generator's Power as in any game.
+  - **Validation** (`Scenario::validate`): `ArenaSides`, `ArenaFaction`, `ArenaForeignTech`, `ArenaTechMissing`, and
+  `ArenaObject { side, index, occupant, kind, problem }` with an `ArenaProblem` (`Spawn`, `Overlap`, `Faction`,
+  `NotPlaceable`, `NotAdmitted`, `NoRoom`, `NoEnergyPool`, `TooMuchEnergy`, `NotAugmentable`);
+  `ScenarioProblem::arena_object()` gives the object a problem is about, as the editor's Layout tool needs it. What may
+  be placed is `arena::placeable`: a unit, or a structure with a weapon of its own, occupants that fire from inside, or
+  an energy pool with abilities.
+  - **Tests**: `tests/arena/` in `sim_game` (`types`, `start`, `validation`, `placeable`: the last lists every faction's
+  structures in or out by kind, so a new structure must be placed on purpose).
 - **Map files** are a `MapDef`'s serde form, written with `serde_json::to_string_pretty`. A `version` field
   (`MAP_FORMAT_VERSION`, 4) comes first; bump it on any incompatible change. Version 4 stores a Supply Delivery
   Station's interval in seconds (`delivery_interval_seconds`, a whole number of ticks at the simulation rate, else the

@@ -268,6 +268,7 @@ fn no_game_starts_with_one() {
             let scenario = Scenario {
                 map: map.clone(),
                 setup,
+                arena: None,
             };
             let sim = Sim::try_new(&scenario).unwrap();
             assert!(sim.objects().count() > 2, "{faction:?}");

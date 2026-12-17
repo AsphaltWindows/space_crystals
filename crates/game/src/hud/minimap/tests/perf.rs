@@ -48,7 +48,11 @@ fn game() -> TestSim {
     let map: MapDef = serde_json::from_str(include_str!("../../../../../../maps/playtest.json")).unwrap();
     let starts = [map.slots[0].start, map.slots[1].start];
     let setup = GameSetup::default_for(&map);
-    let mut game = TestSim::new(Scenario { map, setup });
+    let mut game = TestSim::new(Scenario {
+        map,
+        setup,
+        arena: None,
+    });
     game.without_auto_targeting();
     let sim = game.sim();
     let map = sim.map();

@@ -24,7 +24,12 @@ fn train(producer: u32, kind: ObjectKind) -> Command {
 fn a_new_gdo_game_starts_with_1_supply() {
     let map: MapDef = serde_json::from_str(include_str!("../../../../maps/playtest.json")).unwrap();
     let setup = GameSetup::per_slot(&map, &[Faction::Gdo, Faction::Gdo], DEFAULT_SEED);
-    let sim = Sim::try_new(&Scenario { map, setup }).unwrap();
+    let sim = Sim::try_new(&Scenario {
+        map,
+        setup,
+        arena: None,
+    })
+    .unwrap();
     for player in sim.players() {
         assert_eq!((player.crystals, player.supplies), (100, 1), "player {}", player.id.0);
     }

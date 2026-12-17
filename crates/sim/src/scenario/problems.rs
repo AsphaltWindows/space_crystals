@@ -7,7 +7,7 @@ use glam::Vec2;
 use super::create::MAX_SLOTS;
 use super::generate::Asymmetry;
 use super::settings::SettingsProblem;
-use crate::defs::ObjectKind;
+use crate::defs::{ObjectKind, Tech};
 use crate::ids::{PlayerId, SlotId};
 use crate::placement::{PlacementCheck, TileProblem, WholeProblem};
 use crate::player::Faction;
@@ -98,6 +98,82 @@ pub enum ScenarioProblem {
     UnknownSlot { player: PlayerId, slot: SlotId },
     /// The player takes a slot that an earlier player took.
     SlotTaken { player: PlayerId, slot: SlotId },
+    /// `core/arena.md > Setup`, Two sides: a fight has `sides` sides for the setup's `players` players, where it needs
+    /// two, one for each player.
+    ArenaSides { sides: usize, players: usize },
+    /// `core/arena.md > Setup`: side `side` (player `side`'s) is of `faction`, and its player of `player`.
+    ArenaFaction {
+        side: PlayerId,
+        faction: Faction,
+        player: Faction,
+    },
+    /// `core/arena.md > Setup`, Research per side: side `side`'s tech `tech` is not of its faction's research (none of
+    /// its structures researches it).
+    ArenaForeignTech { side: PlayerId, tech: Tech },
+    /// `core/arena.md > Setup`, Research per side: side `side` has tech `tech` without `requires`, the tech it
+    /// requires (`TechDef::requires`).
+    ArenaTechMissing { side: PlayerId, tech: Tech, requires: Tech },
+    /// `core/arena.md > Setup`: object `index` of side `side`, or its occupant `occupant`, of kind `kind`, can't start
+    /// the fight; `problem` says why.
+    ArenaObject {
+        side: PlayerId,
+        index: usize,
+        occupant: Option<usize>,
+        kind: ObjectKind,
+        problem: ArenaProblem,
+    },
+}
+
+impl ScenarioProblem {
+    /// The object of a fight it is about, as its side and index (`ArenaSide::objects`): what the setup shows on that
+    /// object. `None` for every other problem.
+    pub fn arena_object(&self) -> Option<(PlayerId, usize)> {
+        match *self {
+            ScenarioProblem::ArenaObject { side, index, .. } => Some((side, index)),
+            _ => None,
+        }
+    }
+}
+
+/// Why an object placed for a side of a fight, or one of its occupants, can't start it
+/// ([`ScenarioProblem::ArenaObject`]; `core/arena.md > Setup`).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub enum ArenaProblem {
+    /// It can't be created where it is placed, as a map's object couldn't be there.
+    Spawn(SpawnProblem),
+    /// Its footprint overlaps an earlier object's at the tile.
+    Overlap(TilePos),
+    /// Its kind is of this faction (`None`: of none), not its side's.
+    Faction(Option<Faction>),
+    /// What can be placed: it is neither a unit nor a defensive structure (`crate::scenario::arena::placeable`).
+    NotPlaceable,
+    /// The structure doesn't take this occupant in: it holds no units, or not of this kind.
+    NotAdmitted,
+    /// This occupant is beyond the `capacity` units the structure holds.
+    NoRoom { capacity: u32 },
+    /// Energy is set for a kind without an energy pool.
+    NoEnergyPool,
+    /// The energy set is above the kind's maximum after its side's research, `max` points.
+    TooMuchEnergy { max: u32 },
+    /// Augmentations are set for a kind that can't take them (`crate::augmentation::is_augmentable`).
+    NotAugmentable,
+}
+
+impl fmt::Display for ArenaProblem {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ArenaProblem::Spawn(problem) => write!(f, "{problem}"),
+            ArenaProblem::Overlap(tile) => write!(f, "overlaps another object at tile ({}, {})", tile.x, tile.y),
+            ArenaProblem::Faction(Some(faction)) => write!(f, "a {faction:?} kind, of another faction than its side"),
+            ArenaProblem::Faction(None) => write!(f, "of no faction"),
+            ArenaProblem::NotPlaceable => write!(f, "neither a unit nor a structure that fights"),
+            ArenaProblem::NotAdmitted => write!(f, "the structure doesn't take it in"),
+            ArenaProblem::NoRoom { capacity } => write!(f, "beyond the {capacity} units the structure holds"),
+            ArenaProblem::NoEnergyPool => write!(f, "energy set for a kind without energy"),
+            ArenaProblem::TooMuchEnergy { max } => write!(f, "energy above its maximum, {max}"),
+            ArenaProblem::NotAugmentable => write!(f, "Augmentations set for a kind that can't take them"),
+        }
+    }
 }
 
 /// Why an object can't be created as requested, by a map, a Starting Layout or a debug `Spawn` command.
@@ -325,6 +401,32 @@ impl fmt::Display for ScenarioProblem {
                     "player {} takes slot {}, which another player took",
                     player.0, slot.0
                 )
+            }
+            ScenarioProblem::ArenaSides { sides, players } => write!(
+                f,
+                "the fight has {sides} sides for {players} players: it needs two, one for each player"
+            ),
+            ScenarioProblem::ArenaFaction { side, faction, player } => {
+                write!(f, "side {} is {faction:?} and its player {player:?}", side.0)
+            }
+            ScenarioProblem::ArenaForeignTech { side, tech } => {
+                write!(f, "side {}: {tech:?} is not of its faction's research", side.0)
+            }
+            ScenarioProblem::ArenaTechMissing { side, tech, requires } => {
+                write!(f, "side {}: {tech:?} without {requires:?}, which it requires", side.0)
+            }
+            ScenarioProblem::ArenaObject {
+                side,
+                index,
+                occupant,
+                kind,
+                problem,
+            } => {
+                write!(f, "side {} object {index}", side.0)?;
+                if let Some(n) = occupant {
+                    write!(f, " occupant {n}")?;
+                }
+                write!(f, " ({kind:?}): {problem}")
             }
         }
     }

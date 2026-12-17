@@ -68,6 +68,7 @@ impl PlayTestSetup {
         Scenario {
             map: map.clone(),
             setup: self.game_setup(map),
+            arena: None,
         }
     }
 

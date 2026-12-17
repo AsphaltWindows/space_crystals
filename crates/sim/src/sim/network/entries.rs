@@ -299,7 +299,7 @@ impl Sim {
     /// (`ObjectDef::occupants_fire`) and its shield is up or on its way up: the toggle the player's Lower Shield gives
     /// (`toggle::toggled_kind`, `Sim::change_kind`), which goes on inside (`Sim::step_modes`), so that it fires once
     /// the shield is all the way down and comes out with it down (`factions/gdo/structures/bunker.md > Garrison`).
-    fn lower_shield_to_fire(&mut self, unit: ObjectId, building: ObjectId) {
+    pub(crate) fn lower_shield_to_fire(&mut self, unit: ObjectId, building: ObjectId) {
         let fires = (self.objects.get(&building)).is_some_and(|b| b.def().occupants_fire().is_some());
         let lowered = (self.objects.get(&unit)).and_then(|o| toggle::toggled_kind(o.kind, false));
         if let (true, Some(lowered)) = (fires, lowered) {

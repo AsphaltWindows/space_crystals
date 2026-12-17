@@ -39,7 +39,11 @@ fn point(x: f32, y: f32) -> Vec2 {
 fn dev_skirmish_as(factions: [Faction; 2]) -> Scenario {
     let map = scenarios::dev_skirmish_map();
     let setup = GameSetup::per_slot(&map, &factions, DEFAULT_SEED);
-    Scenario { map, setup }
+    Scenario {
+        map,
+        setup,
+        arena: None,
+    }
 }
 
 /// `player`'s objects: kind and position, in id order.
@@ -348,7 +352,11 @@ fn a_layout_hall_flush_against_the_map_edge_is_valid() {
     map.regenerate();
     assert_eq!(map.validate(), []);
     let setup = GameSetup::per_slot(&map, &[CULTS, CULTS], DEFAULT_SEED);
-    let mut t = TestSim::new(Scenario { map, setup });
+    let mut t = TestSim::new(Scenario {
+        map,
+        setup,
+        arena: None,
+    });
     for (player, origin) in [(P1, TilePos::new(12, 0)), (P2, TilePos::new(48, 44))] {
         let hall = ids(t.sim(), player, HALL)[0];
         let placement = t.sim().object(hall).unwrap().placement.unwrap();

@@ -5,16 +5,20 @@ use std::collections::BTreeSet;
 
 use glam::Vec2;
 
+mod arena;
+
 use super::occupied::Occupied;
 use super::place_layout_object;
 use crate::defs::ObjectKind;
 use crate::economy::ArmyResource;
-use crate::ids::PlayerId;
+use crate::ids::{PlayerId, SlotId};
 use crate::object::Placement;
 use crate::paths::misplaced;
+use crate::player::Faction;
 use crate::recruitment;
+use crate::scenario::ArenaObject;
 use crate::scenario::Scenario;
-use crate::scenario::problems::ScenarioProblem;
+use crate::scenario::problems::{ArenaProblem, ScenarioProblem};
 use crate::scenario::settings::SpawnSettings;
 
 /// An object a game starts with, checked and placed.
@@ -27,6 +31,20 @@ pub(crate) struct StartObject {
     /// Its lineage (`Object::lineage`), as indices into the start objects: the Hall each Recruit it embodies belongs
     /// to ([`belong_to_their_hall`]). Empty for everything else.
     pub lineage: Vec<usize>,
+    /// A fight's object as its side placed it, for what the start sets beyond creating it (`Sim::try_new`): `None`
+    /// for a map's or a layout's.
+    pub arena: Option<ArenaObject>,
+}
+
+/// Where a start object comes from, for its problems.
+#[derive(Copy, Clone)]
+enum Source {
+    /// The map's pre-placed objects.
+    Map,
+    /// Object `index` of the Starting Layout of a slot for a faction.
+    Layout(SlotId, Faction, usize),
+    /// Object `index` of a side of a fight.
+    Arena(PlayerId, usize),
 }
 
 impl Scenario {
@@ -61,8 +79,8 @@ impl Scenario {
         }
 
         let mut objects = Vec::new();
-        // The Starting Layout object each start object comes from (`None` for a pre-placed one).
-        let mut from_layout = Vec::new();
+        // Where each start object comes from, for its problems.
+        let mut from = Vec::new();
         let mut occupied: Occupied<()> = Occupied::default();
         for (s, spot) in self.map.spawns.iter().zip(spots) {
             let Some((pos, placement)) = spot else {
@@ -86,10 +104,16 @@ impl Scenario {
                 placement,
                 settings: s.settings,
                 lineage: Vec::new(),
+                arena: None,
             });
-            from_layout.push(None);
+            from.push(Source::Map);
         }
-        for (player, p) in self.setup.player_ids().zip(&self.setup.players) {
+        if let Some(start) = &self.arena {
+            arena::add_sides(self, start, &mut objects, &mut from, &mut occupied, &mut problems);
+        }
+        // A fight places no Starting Layout: its sides' objects stand in for them.
+        let players = self.setup.player_ids().zip(&self.setup.players);
+        for (player, p) in players.filter(|_| self.arena.is_none()) {
             let Some(slot) = self.map.slot(p.slot) else {
                 continue;
             };
@@ -115,8 +139,9 @@ impl Scenario {
                     placement,
                     settings: None,
                     lineage: Vec::new(),
+                    arena: None,
                 });
-                from_layout.push(Some((p.slot, p.faction, index)));
+                from.push(Source::Layout(p.slot, p.faction, index));
             }
             belong_to_their_hall(&mut objects, first);
         }
@@ -124,14 +149,25 @@ impl Scenario {
         // them (`MapDef::check`), so only objects of two players' layouts in each other's way can fail it here.
         let placed = objects.iter().map(|o| (o.kind, o.pos, o.placement.as_ref()));
         for (n, problem) in misplaced(&self.map.terrain, placed) {
-            if let (Some(&Some((slot, faction, index))), Some(o)) = (from_layout.get(n), objects.get(n)) {
-                problems.push(ScenarioProblem::InvalidLayoutObject {
+            let Some(o) = objects.get(n) else {
+                continue;
+            };
+            match from.get(n) {
+                Some(&Source::Layout(slot, faction, index)) => problems.push(ScenarioProblem::InvalidLayoutObject {
                     slot,
                     faction,
                     index,
                     kind: o.kind,
                     problem,
-                });
+                }),
+                Some(&Source::Arena(side, index)) => problems.push(ScenarioProblem::ArenaObject {
+                    side,
+                    index,
+                    occupant: None,
+                    kind: o.kind,
+                    problem: ArenaProblem::Spawn(problem),
+                }),
+                Some(Source::Map) | None => {}
             }
         }
         if problems.is_empty() {

@@ -303,7 +303,11 @@ pub fn build_launch(
     for (player, name) in setup.players.iter_mut().zip(player_names(profile)) {
         player.name = name;
     }
-    let scenario = Scenario { map, setup };
+    let scenario = Scenario {
+        map,
+        setup,
+        arena: None,
+    };
     if let Some(problem) = scenario.validate().first() {
         return Err(problem.to_string());
     }

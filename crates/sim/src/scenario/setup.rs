@@ -229,6 +229,7 @@ mod tests {
             let scenario = super::super::Scenario {
                 map: map.clone(),
                 setup,
+                arena: None,
             };
             let sim = Sim::try_new(&scenario).expect("valid");
             for id in scenario.setup.player_ids() {

@@ -1,5 +1,7 @@
 //! The sim's tests of the game (its start and end, scenarios, determinism, invariants) and the meta tests: `docs/architecture/sim-scenarios-and-tests-setup.md > Sim scenarios and tests`.
 
+#[path = "arena/main.rs"]
+mod arena;
 mod colonists_start;
 mod cults_start;
 mod debug_commands;

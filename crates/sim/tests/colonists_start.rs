@@ -35,7 +35,11 @@ fn tile(x: i32, y: i32) -> SpawnAt {
 fn dev_skirmish_as(factions: [Faction; 2]) -> Scenario {
     let map = scenarios::dev_skirmish_map();
     let setup = GameSetup::per_slot(&map, &factions, DEFAULT_SEED);
-    Scenario { map, setup }
+    Scenario {
+        map,
+        setup,
+        arena: None,
+    }
 }
 
 /// `player`'s objects: kind and position, in id order.

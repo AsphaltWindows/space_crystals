@@ -34,7 +34,11 @@ fn map() -> MapDef {
 fn playtest_as(factions: [Faction; 2]) -> Scenario {
     let map = map();
     let setup = GameSetup::per_slot(&map, &factions, DEFAULT_SEED);
-    Scenario { map, setup }
+    Scenario {
+        map,
+        setup,
+        arena: None,
+    }
 }
 
 /// Each player with the transform of their slot: the identity for slot 1, the half turn for slot 2.
