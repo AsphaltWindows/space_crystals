@@ -3220,3 +3220,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Sight 7 for all basic infantry and the Rocketman (0816).
 - Q0299 answered (0817): Arena on an open arena (no map); other 11 readings accepted.
 - Arena (0818): terrain shaping via the map editor's tools, setups separate from maps.
+- Q0300 answered (0819): ladder right; 0764's verification slip (Rocketman out-ranges Grenadier by 2).
