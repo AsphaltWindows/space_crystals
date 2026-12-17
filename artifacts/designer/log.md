@@ -3184,3 +3184,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Q0295 answered (0783): Specter bomb keeps its fixed fall (exception to 0781).
 - A0002/A0001 answered (0784): native pixel scale 64 px per tile.
 - A0003 answered (0785): Syndicate kit look only (forearm weapons, holster, full exoskeleton).
+- Q0297 answered (0786): restored the EjectMenu heading lost in 0756 (my editing slip).
