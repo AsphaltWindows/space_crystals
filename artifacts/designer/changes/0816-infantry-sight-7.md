@@ -14,7 +14,7 @@ With this, no batch-1 infantry out-ranges its own sight. The Rocketman's Range o
 **Not changed:** the Field Engineer, Drone Operator, Disciple (6), Psion (7), the Drone and all vehicles, aircraft and structures.
 
 ## Implementation impact
-SightRange changes from 5 to 7 for the units listed, and from 6 to 7 for the Rocketman. Fog of war reveals more around infantry, and their automatic target acquisition widens with it where acquisition follows sight.
+SightRange changes from 5 to 7 for the units listed, and from 6 to 7 for the Rocketman. Fog of war reveals more around infantry. **Acquisition reach widens too.** It is the larger of base sight − 1 and weapon Range (systems/controls/behaviors.md > Acquisition reach), so it goes from 4 to **6 grid units** for these units. Idle and attack-moving infantry will therefore notice, and walk toward, enemies 6 grid units away. For example, a Peacekeeper with Range 3 now engages an enemy 6 away instead of 4.
 
 ## Verification
 - A lone Peacekeeper reveals 7 grid units around itself.
