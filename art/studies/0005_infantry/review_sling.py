@@ -1,5 +1,9 @@
 """Study 0005 Colonists review page: the Slinger, as a pair (missile form and rifle form).
 
+Round 12 (figures_col12.py, edits prompts_col12e/ by Pro and prompts_col12n/ by Nano Banana 2), on top: the user, on
+round 11: "a bit more interesting geometrically than just a cylinder. Maybe there's the launch portion and the
+anti-matter generation portion". Three generators (orb, ring, cage) under one launch section of three barrels, each
+as a pair. Pro's daily quota ran out mid-round, so the fixes are Nano Banana 2 edits.
 Round 11 (figures_col11.py, edits prompts_col11e/), on top: the user, on round 10: "less boxy" ("Right now it looks like a
 giant boombox"); "when holding the gun it should be just pointing up with a handle up near that shoulder, then when
 being used the slinger can pull on the handle allowing him to position and aim the launcher". Round 10's pair edited:
@@ -10,7 +14,8 @@ block-outs with the Legionnaire's chosen concept as the look reference (L3-N-LC2
 the gun the same way; L5-N-LG7 for the rifle form, which holds it the same way), and the rifle form also edited
 straight from L5-N-LG7 by adding the launcher and taking the sabre away.
 
-python3 review_sling.py OUT_DIR   (OUT_DIR holds col10/, col10e/, inputs_col10/ and the Legionnaire's col8e/, col9e/;
+python3 review_sling.py OUT_DIR   (OUT_DIR holds col12f/, inputs_col12/, col11e/, inputs_col11/, col10e/, inputs_col10/ and the
+Legionnaire's col8e/, col9e/;
 writes OUT_DIR/colonists_slinger.html)
 """
 import os
@@ -21,6 +26,57 @@ from review_r2 import card, shot
 from review import uri
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+# Round 12: the user, 2026-12-16, on round 11's pair: "I think we can make it a bit more interesting geometrically than
+# just a cylinder. Maybe there's the launch portion and the anti-matter generation portion"
+GENS12 = [  # generator, name, its pair (missile, rifle), one line
+    ('orb', 'The orb', ('L10-P-SM15', 'L5-N-LG29'), 'a pearl sphere with a violet band round its middle'),
+    ('ring', 'The ring', ('L10-P-SM17', 'L5-N-LG30'), 'a pearl ring round the launcher, its inner edge glowing'),
+    ('cage', 'The cage', ('L10-P-SM13', 'L5-N-LG23'), 'four pearl ribs round a glowing violet core'),
+]
+MY12 = 'cage'
+F12 = lambda c: f'col12f/{c}.jpg'
+BLOCKS12 = [(f'L12-B-S{f}{g[0]}', f'inputs_col12/slinger_{"missile" if f == "M" else "rifle"}12{g[0]}.png',
+             f'{g.title()}, {"raised" if f == "M" else "upright"}') for g in ('orb', 'ring', 'cage') for f in ('M', 'R')]
+ALL12 = [  # row label, [(code, label)]
+    ('Orb, raised', [('L10-P-SM7', 'Pro: four barrels'), ('L10-P-SM8', 'Pro: three barrels, a big orb'),
+                     ('L10-P-SM15', 'SM8, orb made smaller'), ('L10-P-SM16', 'A second sample')]),
+    ('Orb, upright', [('L5-N-LG19', 'Pro: gun side, huge orb'), ('L5-N-LG20', 'Pro: gun side'),
+                      ('L5-N-LG24', 'NB2: gun side'), ('L5-N-LG25', 'NB2: gun side'),
+                      ('L5-N-LG28', 'LG23, cage to orb: a second launcher'), ('L5-N-LG29', 'LG23, cage to orb')]),
+    ('Ring, raised', [('L10-P-SM9', 'Pro: three barrels, a huge ring'), ('L10-P-SM10', 'Pro: four barrels'),
+                      ('L10-P-SM17', 'SM9, ring made smaller'), ('L10-P-SM18', 'A second sample')]),
+    ('Ring, upright', [('L5-N-LG21', 'Pro: gun side'), ('L5-N-LG26', 'NB2: gun side'), ('L5-N-LG27', 'NB2: gun side'),
+                       ('L5-N-LG30', 'LG23, cage to ring'), ('L5-N-LG31', 'LG23, cage to ring: a second launcher')]),
+    ('Cage, raised', [('L10-P-SM11', 'Pro: six barrels'), ('L10-P-SM12', 'Pro: five barrels'),
+                      ('L10-P-SM13', 'SM12, three barrels'), ('L10-P-SM14', 'A second sample: still five')]),
+    ('Cage, upright', [('L5-N-LG22', 'Pro: a second launcher'), ('L5-N-LG23', 'Pro: in place')]),
+]
+LAUNCHER12 = (340, 30, 860, 550)  # the head, the shoulders and the launcher, raised or upright, in the lower frame
+NOTES12 = [
+    '<b>Two parts.</b> The launch section is three slim barrels bundled side by side, one for each missile of a salvo, '
+    'with the blue band (player colour) near the mouths and the handle the left hand pulls. The generator sits at the '
+    'hinge end and glows violet in both forms, since it is always making antimatter. The mouths glow only when it '
+    'fires. (The design\'s missiles are antimatter, and their damage upgrade at the Exophysics Engine is called '
+    'Antimatter Generators.)',
+    '<b>The orb</b> gives the boldest outline: a ball behind the head when raised, on top of the barrels\' foot when '
+    'stowed. But it sits right against the helmet, also pearl and round, so at game size the two can merge into one '
+    'bigger head.',
+    '<b>The ring</b> looks the most high-tech, like a small particle accelerator. Pro drew it twice the size I modelled, '
+    'like a wheel (L10-P-SM9), so I shrank it (SM17). Stowed, it lies level above the head and can read as a glowing '
+    'halo.',
+    '<b>The cage</b> is my pick: the antimatter shows, glowing inside four ribs, and the launcher keeps the slim line '
+    'you asked for in round 11. Its violet core is a small light that marks the Slinger even at game size.',
+    '<b>How they were made.</b> Both forms are edits of round 11\'s pair, with new block-outs as guides. Upright, Pro '
+    'and Nano Banana 2 kept moving the launcher to the gun shoulder (L5-N-LG19 to LG21, LG24 to LG27). Swapping only the '
+    'generator on the one that stayed in place (LG23) worked (LG29, LG30). Raised, Pro gave four of six launchers '
+    'four to six barrels, like a gatling gun; three is fixed (SM13). Pro reached its daily limit mid-round, so those '
+    'fixes are Nano Banana 2 edits (NB2).',
+    '<b>Still to match</b>: the stowed launcher is about half the size of the raised one, in all three. For the one you '
+    'pick, I\'ll make the pair match in size and finish once Pro\'s limit resets.',
+]
+ASK12 = ('which generator: the orb, the ring or the cage? Or a mix, such as the cage\'s glowing core inside the orb? And '
+         'do the three bundled barrels work for the launch section?')
 
 # Round 11: the user, 2026-12-16, on round 10's pair: "Ok I like the idea but let's make it a bit less boxy, when holding
 # the gun it should be just pointing up with a handle up near that shoulder, then when being used the slinger can pull
@@ -142,6 +198,35 @@ def main(out):
                       + '</div>')
     others11 = ''.join(rows11)
     notes11 = ''.join(f'<li>{n}</li>' for n in NOTES11)
+    # Round 12: three generators, each as a pair.
+    r12 = {g: (L(F12(m)), L(F12(r))) for g, _n, (m, r), _d in GENS12}
+    pair12 = ''
+    for g, name, (m, r), desc in GENS12:
+        tag = g == MY12
+        cards = (mine(card(r12[g][0], f'Raised: {m}', missile_t, pick=tag, label_code=m))
+                 + mine(card(r12[g][1], f'Upright: {r}', rifle_t, pick=tag, label_code=r)))
+        pair12 += f'<h3>{name}: {desc}</h3><div class="duo">{cards}</div>'
+    close12 = ('<div class="headcols three"><span></span>'
+               + ''.join(f'<span>{n}</span>' for _g, n, _p, _d in GENS12) + '</div>')
+    for i, row in enumerate(('Raised, firing', 'Upright, with the gun')):
+        close12 += (f'<div class="headrow three"><p class="rowlabel">{row}</p>'
+                    + ''.join(step_fig(r12[g][i], pair[i], name + (' · my pick' if g == MY12 else ''), LAUNCHER12, w=420)
+                              for g, name, pair, _d in GENS12)
+                    + '</div>')
+    lin12 = lineup([(pair[i], unshift(r12[g][i]), f'{g.title()}, {"raised" if i == 0 else "upright"}')
+                    for g, _n, pair, _d in GENS12 for i in (0, 1)], 'The three pairs')
+    lin12b = lineup([(legion[1][0], legion[1][1], 'Legionnaire, rifle')]
+                    + [(pair[1], unshift(r12[g][1]), f'Slinger, {g}') for g, _n, pair, _d in GENS12],
+                    'Upright, beside the Legionnaire (Rifle)')
+    in_pair = {c for _g, _n, pair, _d in GENS12 for c in pair}
+    all12 = (f'<div class="headrow six"><p class="rowlabel">Block-outs</p>'
+             + ''.join(step_fig(L(f), c, lab, BOX11) for c, f, lab in BLOCKS12) + '</div>')
+    for row, items in ALL12:
+        all12 += (f'<div class="headrow six"><p class="rowlabel">{row}</p>'
+                  + ''.join(step_fig(L(F12(c)), c, lab + (' · in the pair' if c in in_pair else ''), BOX11)
+                            for c, lab in items)
+                  + '</div>')
+    notes12 = ''.join(f'<li>{n}</li>' for n in NOTES12)
     ref = shot(uri(legion[1][1].crop((240, 40, 800, 680)).resize((345, 394)), 'JPEG'), 'The Legionnaire (Rifle), L5-N-LG7: the whole figure',
                345, 'L5-N-LG7')
     html = f'''<title>Colonists Slinger Concepts</title>
@@ -151,17 +236,20 @@ def main(out):
 {css()}
 <style>
 .headrow.wide {{ grid-template-columns: 7rem repeat(5, minmax(0, 1fr)) }}
-@media (max-width: 860px) {{ .headrow.wide {{ grid-template-columns: repeat(2, minmax(0, 1fr)) }} }}
+.headrow.six {{ grid-template-columns: 7rem repeat(6, minmax(0, 1fr)) }}
+.headcols.three span {{ align-self: end }}
+section h3 {{ margin-top: 8px }}
+@media (max-width: 860px) {{ .headrow.wide, .headrow.six {{ grid-template-columns: repeat(2, minmax(0, 1fr)) }} }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · Colonists · the Slinger, round 11</p>
+    <p class="eyebrow">Study 0005 · Colonists · the Slinger, round 12</p>
     <h1>Colonists Slinger Concepts</h1>
     <div class="introrow">
       <div class="introtext">
-        <p>You liked the idea but found the launcher too boxy: "a giant boombox". Now it's a slim, round tube on a hinge behind the left shoulder. While the Slinger holds its gun, the tube stands pointing straight up, its handle up near the shoulder. To fire missiles, it pulls the handle and swings the launcher forward over the shoulder, aiming it with that hand. The pair: <b>{PAIR11[0][0]}</b>, the missile form, and <b>{PAIR11[1][0]}</b>, the rifle form.</p>
-        <p class="muted">Every image has a code in its corner: L10-N-SM is Colonists round 10, Nano Banana 2, the Slinger's missile form (SR the rifle form); P is Pro, B our block-out; a number after it is an edit of that painting. L10-P-SM6 is the sixth edit of L10-P-SM; L5-N-LG18 is an edit of your Legionnaire (Rifle), L5-N-LG7, by way of round 10's L5-N-LG10.</p>
-        <p class="ask"><b>To answer:</b> {ASK11}</p>
+        <p>You wanted the launcher more interesting than a cylinder: "the launch portion and the anti-matter generation portion". Now it has both. The launch section is three slim barrels bundled side by side, one per missile, with the blue band and the handle. Below them, at the hinge, a generator glows violet. There are three shapes for it, <b>the orb</b>, <b>the ring</b> and <b>the cage</b>, each shown as a pair: raised to fire and stowed upright with the gun.</p>
+        <p class="muted">Every image has a code in its corner. L10-P-SM is Colonists round 10, Pro, the Slinger's missile form (SR the rifle form); N is Nano Banana 2, B our block-out; a number after it is an edit of that painting. L10-P-SM13 is the 13th edit of L10-P-SM. L5-N-LG23 is an edit of your Legionnaire (Rifle), L5-N-LG7, by way of round 11's LG18. L12-B-SMo is our round 12 block-out of the missile form with the orb (r the ring, c the cage). Labels say NB2 where Nano Banana 2 made the edit; the rest are Pro's.</p>
+        <p class="ask"><b>To answer:</b> {ASK12}</p>
       </div>
       <figure class="ref">
         {ref}
@@ -169,24 +257,50 @@ def main(out):
       </figure>
     </div>
   </div>
-  <section aria-labelledby="pair11">
-    <h2 id="pair11">The pair</h2>
-    <div class="duo">{pair11_cards}</div>
-    <div class="lineups">{pair11_lineups}</div>
+  <section aria-labelledby="close12">
+    <h2 id="close12">Three generators, up close</h2>
+    <div class="heads">{close12}</div>
   </section>
-  <section aria-labelledby="close11">
-    <h2 id="close11">Up close: the launcher, round 10 and now</h2>
-    <div class="headrow edits">{close11}</div>
-    <p class="muted">The head, the shoulders and the launcher in each form: round 10's boxy pod, then the slim tube, raised to fire and stowed upright.</p>
+  <section aria-labelledby="size12">
+    <h2 id="size12">At game size</h2>
+    <div class="lineups">{lin12}{lin12b}</div>
   </section>
-  <section aria-labelledby="all11">
-    <h2 id="all11">Every painting</h2>
-    <div class="heads">{others11}</div>
+  <section aria-labelledby="pairs12">
+    <h2 id="pairs12">The pairs</h2>
+    {pair12}
   </section>
-  <section aria-labelledby="notes11">
-    <h2 id="notes11">What I saw</h2>
-    <ul>{notes11}</ul>
+  <section aria-labelledby="notes12">
+    <h2 id="notes12">What I saw</h2>
+    <ul>{notes12}</ul>
   </section>
+  <section aria-labelledby="all12">
+    <h2 id="all12">Every painting</h2>
+    <div class="heads">{all12}</div>
+  </section>
+  <details class="round">
+    <summary>Round 11: the slim tube</summary>
+    <div>
+      <section aria-labelledby="pair11">
+        <h2 id="pair11">The pair</h2>
+        <p class="desc">You liked the idea and asked for more geometric interest: "a bit more interesting geometrically than just a cylinder".</p>
+        <div class="duo">{pair11_cards}</div>
+        <div class="lineups">{pair11_lineups}</div>
+      </section>
+      <section aria-labelledby="close11">
+        <h2 id="close11">Up close: the launcher, round 10 and round 11</h2>
+        <div class="headrow edits">{close11}</div>
+        <p class="muted">The head, the shoulders and the launcher in each form: round 10's boxy pod, then the slim tube, raised to fire and stowed upright.</p>
+      </section>
+      <section aria-labelledby="all11">
+        <h2 id="all11">Every painting</h2>
+        <div class="heads">{others11}</div>
+      </section>
+      <section aria-labelledby="notes11">
+        <h2 id="notes11">What I saw</h2>
+        <ul>{notes11}</ul>
+      </section>
+    </div>
+  </details>
   <details class="round">
     <summary>Round 10: the first pair, with the boxy pod</summary>
     <div>
@@ -212,7 +326,7 @@ def main(out):
     </div>
   </details>
   <footer>
-    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (round 11: <code>figures_col11.py</code>, edits <code>prompts_col11e/</code>; round 10: <code>figures_col10.py</code>, <code>prompts_col10/</code>, edits <code>prompts_col10e/</code>). Sizes are placeholders until the design settles them. The Legionnaire: <a href="https://claude.ai/artifact/1SnsXxrS6dLruT3JMW4CSw">Colonists Infantry Concepts</a>.</p>
+    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (round 12: <code>figures_col12.py</code>, edits <code>prompts_col12e/</code> by Pro and <code>prompts_col12n/</code> by Nano Banana 2; round 11: <code>figures_col11.py</code>, edits <code>prompts_col11e/</code>; round 10: <code>figures_col10.py</code>, <code>prompts_col10/</code>, edits <code>prompts_col10e/</code>). Sizes are placeholders until the design settles them. The Legionnaire: <a href="https://claude.ai/artifact/1SnsXxrS6dLruT3JMW4CSw">Colonists Infantry Concepts</a>.</p>
   </footer>
 </main>
 '''

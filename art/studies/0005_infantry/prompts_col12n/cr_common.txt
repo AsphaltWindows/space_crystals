@@ -1,0 +1,5 @@
+This is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+Make one change, and keep everything else in the image exactly as it is: the camera and framing; the figure, its pose and the gun at its right shoulder with its violet muzzle glow; the helmet and its glowing eyes; the armour and its colours; the launcher's place and angle, standing straight up behind the head, a little to the right of its middle; its three barrels, blue band and dark handle; the light, the ground and the shadow. Add no other objects or figures, no text, no frame and no interface.
+
+At the foot of the launcher, below its barrels, is an open cage with a glowing violet core. Replace the cage with a short pearl tube with a thick pearl ring lying level round it, a little narrower than the head, the ring's inner edge glowing soft violet. Keep it in the same place, behind the head, under the barrels.

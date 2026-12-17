@@ -1,0 +1,5 @@
+This is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+Make one change, and keep everything else in the image exactly as it is: the figure, its pose and its left hand on the launcher's handle; the launcher's place, angle, length and colours; the open cage with the glowing violet core at the launcher's rear; the holstered gun; the light, the ground and the shadow. Add no other objects or figures, no text, no frame and no interface.
+
+The launch section at the front of the launcher has five or six slim barrels, like a gatling gun. Make it exactly three slim pearl barrels bundled side by side, one for each missile, held by the same bright blue band, their three mouths glowing violet.

@@ -1,0 +1,5 @@
+This is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+Make one change, and keep everything else in the image exactly as it is: the figure, its pose and its left hand on the launcher's handle; the launcher's place, angle and length, its three barrels glowing violet at their mouths and its blue band; the holstered gun; the light, the ground and the shadow. Add no other objects or figures, no text, no frame and no interface.
+
+The ring at the launcher's rear end, behind the head, is far too big: wider than the head, like a wheel. Make it smaller, a little narrower than the head, keeping its shape, its spokes, its glowing violet inner edge and its place at the launcher's rear end. Where the big ring was, show the plain dirt, as in the rest of the picture.
