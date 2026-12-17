@@ -217,3 +217,18 @@
 - Astra's renders hung Blender at exit inside its sandbox and stalled the shared lock; fixed in the close-up script (`os._exit(0)`, `-noaudio`, a timeout).
 - Astra ran out of its plan's allowance at 17:51 to 17:55 with two finals per faction made (both Legionnaire forms, the Guard and Agent, both Peacekeepers, the Recruit and Recruit Constitution). A watcher resumes each run in its own session at 22:09. My read so far: closer to the paintings on the Legionnaire, the Agent's pick and the Recruit Constitution; further on both Peacekeepers (a round dish for the pauldron, a thin visor, the carbine down the thigh); mixed on the Recruit.
 - Fable's four runs are early in their rounds; both models independently found the same first fixes (the Legionnaire's crown and visor band, the Agent's pick haft across the chest, the Guard's hoses).
+
+## 2026-12-17 (evening, later): Fable's round finished
+
+- Fable's four helpers finished between 18:05 and 18:13: all 29 looks with final close-ups. Each changed only its faction's kit files (checked against the starting copies; each parses).
+- My read per faction, on the comparison page (v15):
+  - **Colonists**: closer. The helmet matches Astra's, and the Psion's guards, blade and face are nearer the painting.
+  - **Syndicate**: closer. The Agent's pick is the best of the three; Astra's Guard cells are still closer.
+  - **GDO**: only small steps, but it kept what Astra's changes lost.
+  - **Cults**: most of our planned round 3, though the plain Disciple's shawl is still long.
+- Fable's questions, held for whichever version the user picks:
+  - the Rocketman's chevron, the Drone Operator's rotor blades and the Field Engineer's bottles;
+  - the Legionnaire's panel lines and the Psion's forearms;
+  - the Cults' head and crouch heights, the crouched scarf's length and the crouched Militant's magazine;
+  - the Grenadier's darker launcher (still lighter than the suit at game size) and its shells.
+- Astra is still paused on its usage limit; the watcher resumes it at 22:09.
