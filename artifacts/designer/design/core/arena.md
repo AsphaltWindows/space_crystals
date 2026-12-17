@@ -33,6 +33,6 @@
 - **Edit**: back to the setup, with everything kept.
 - **Save** and **Load** setups **by name**, so the player can keep a set of standard test fights (designer reading: armies, placement, research, map and AI mode are all saved).
 
-## Open
-- **Vision**: whether both sides see the whole map, or use normal fog of war (which matters for units that out-range their own sight, such as the Rocketman).
-- **Casters' starting energy**: normal starting energy, full, or set in the setup.
+## Vision and energy
+- **Vision** (user, 2026-12-17): **both sides see the whole map**, "for now". So units that out-range their own sight (e.g. the Rocketman) can use their full range without a spotter in the Arena.
+- **Casters' starting energy** (user, 2026-12-17, "maybe"): **set per caster by clicking on it** during setup (Disciples, Psions, Prayer-mobiles and the like). Designer reading: a placed caster starts at its normal starting energy until changed.
