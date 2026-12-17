@@ -5,7 +5,7 @@ Plain Python, no Blender. Blender's axes: +X east, +Y north, +Z up; the sim's +y
 """
 import math
 
-PX_PER_GU = 32
+PX_PER_GU = 64           # artifacts/director/art/contract.md > Space: 1 native px = 1 su
 FACINGS = {'infantry': 16, 'vehicle': 32, 'aircraft': 32}
 TURRET_FACINGS = 32
 CLASSES = ('infantry', 'vehicle', 'aircraft', 'building')
@@ -76,7 +76,7 @@ def orientation_matrix(o):
 
 
 def height_px_per_gu(phi_deg):
-    """The screen lift of 1 GU of height, native px: 32 × cot φ."""
+    """The screen lift of 1 GU of height, native px: PX_PER_GU × cot φ."""
     return PX_PER_GU / math.tan(math.radians(phi_deg))
 
 

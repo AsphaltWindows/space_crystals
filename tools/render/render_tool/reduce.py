@@ -1,13 +1,13 @@
 """The reduction of a 4× render to native pixel art (`artifacts/director/art/contract.md > The sprites`).
 
 Pure numpy. Inputs are the render's linear passes at 4×: the colour premultiplied by its coverage (as Cycles writes
-it), the coverage (alpha), the `TeamColor` share (a shader AOV, 1 on `TeamColor` and 0 elsewhere, so also
-premultiplied by coverage) and the shadow (the shadow catcher's alpha, lit by the sun alone).
+it), the coverage (alpha), the `TeamColor` and `TeamColorGlow` shares (shader AOVs, 1 on their material and 0
+elsewhere, so also premultiplied by coverage) and the shadow (the shadow catcher's alpha, lit by the sun alone).
 """
 import numpy as np
 
 SS = 4
-OPAQUE = 0.5          # a native pixel is opaque where at least half its block is covered
+OPAQUE = 0.5          # the stage's `[reduce] coverage` unless given: the share of a block that makes it opaque
 SHADOW = 1.0 / 3.0    # and in shadow where at least a third of its block is shadowed and it isn't opaque
 _EPS = 1e-6
 
@@ -31,19 +31,21 @@ def to_linear(srgb8):
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 
 
-def reduce_cell(rgb_premul, alpha, team, shadow, ss=SS):
+def reduce_cell(rgb_premul, alpha, team, glow, shadow, coverage=OPAQUE, ss=SS):
     """One native cell from a 4× render: `(colour, mask)`, both uint8 RGBA (height, width, 4).
 
-    - colour: opaque where at least half the block is covered, its colour the average of the covered sub-pixels in
-      linear light, then sRGB; transparent elsewhere (no partial alpha).
-    - mask: red, the `TeamColor` share of the covered sub-pixels, on opaque pixels; green 255 where at least a third
-      of the block is in shadow and the pixel isn't opaque; alpha 255 where either is set (above 0), else 0.
+    - colour: opaque where at least `coverage` of the block is covered, its colour the average of the covered
+      sub-pixels in linear light, then sRGB; transparent elsewhere (no partial alpha).
+    - mask: red and blue, the `TeamColor` and `TeamColorGlow` shares of the covered sub-pixels, on opaque pixels;
+      green 255 where at least a third of the block is in shadow and the pixel isn't opaque; alpha 255 where any
+      of the three is set (above 0), else 0.
     """
     cover = blocks(alpha, ss)
-    opaque = cover >= OPAQUE - _EPS
+    opaque = cover >= coverage - _EPS
     denom = np.maximum(cover, _EPS)
     rgb = blocks(rgb_premul, ss) / denom[..., None]
     share = np.clip(blocks(team, ss) / denom, 0.0, 1.0)
+    glow_share = np.clip(blocks(glow, ss) / denom, 0.0, 1.0)
     shadowed = (blocks(shadow, ss) >= SHADOW - _EPS) & ~opaque
     h, w = cover.shape
     colour = np.zeros((h, w, 4), dtype=np.uint8)
@@ -52,7 +54,8 @@ def reduce_cell(rgb_premul, alpha, team, shadow, ss=SS):
     mask = np.zeros((h, w, 4), dtype=np.uint8)
     mask[opaque, 0] = np.floor(share[opaque] * 255 + 0.5).astype(np.uint8)
     mask[shadowed, 1] = 255
-    mask[(mask[..., 0] > 0) | (mask[..., 1] > 0), 3] = 255
+    mask[opaque, 2] = np.floor(glow_share[opaque] * 255 + 0.5).astype(np.uint8)
+    mask[(mask[..., :3] > 0).any(axis=-1), 3] = 255
     return colour, mask
 
 

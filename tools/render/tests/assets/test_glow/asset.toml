@@ -1,0 +1,6 @@
+contract = 1
+class = "vehicle"
+parts = ["body"]
+
+[animations.idle]
+frames = [1, 1]

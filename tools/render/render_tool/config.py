@@ -9,6 +9,9 @@ from . import layout
 CONTRACT = 1
 DEFAULT_FPS = 8
 DEFAULT_LOOP = True
+DEFAULT_COVERAGE = 0.5
+CLOCKS = ('time', 'stride')    # `artifacts/director/art/contract.md > Parts, facings and orientations`
+STRIDE_CLASS, STRIDE_ANIMATION = 'infantry', 'move'
 TURRET = 'turret'
 
 
@@ -63,12 +66,19 @@ def load_stage(path):
     if not isinstance(color, str) or not re.fullmatch(r'#[0-9a-fA-F]{6}', color):
         raise ToolError(f'{where} [world]: `color` must be "#rrggbb"')
     stage['world'] = {'color': color, 'strength': _number(world, 'strength', f'{where} [world]')}
+    red = t.get('reduce', {})
+    if not isinstance(red, dict):
+        raise ToolError(f'{where}: `reduce` must be a table')
+    coverage = _number(red, 'coverage', f'{where} [reduce]') if 'coverage' in red else DEFAULT_COVERAGE
+    if not 0 < coverage <= 1:
+        raise ToolError(f'{where} [reduce]: `coverage` must be in (0, 1]')
+    stage['reduce'] = {'coverage': coverage}
     return stage
 
 
 def load_asset(asset_dir):
     """The asset's `asset.toml`, checked, with its model file: a dict with `contract`, `class`, `parts`,
-    `symmetry` (buildings) or None, `animations` (a list of dicts: name, first, last, fps, loop) and `model`
+    `symmetry` (buildings) or None, `animations` (a list of dicts: name, first, last, fps, loop, clock) and `model`
     (the path of `model.py` or `model.blend`)."""
     path = os.path.join(asset_dir, 'asset.toml')
     t = _load(path, 'asset.toml')
@@ -106,7 +116,16 @@ def load_asset(asset_dir):
         loop = a.get('loop', DEFAULT_LOOP)
         if not isinstance(loop, bool):
             raise ToolError(f'{where}: `loop` must be true or false')
-        animations.append({'name': name, 'first': frames[0], 'last': frames[1], 'fps': fps, 'loop': loop})
+        clock = a.get('clock', CLOCKS[0])
+        if clock not in CLOCKS:
+            raise ToolError(f'{where}: `clock` must be "time" or "stride" (found {clock!r})')
+        if clock == 'stride' and (cls, name) != (STRIDE_CLASS, STRIDE_ANIMATION):
+            raise ToolError(f'{where}: `clock = "stride"` is for an {STRIDE_CLASS} `{STRIDE_ANIMATION}` '
+                            'animation only')
+        if clock == 'stride' and not loop:
+            raise ToolError(f'{where}: an animation on the stride clock always loops (no `loop = false`)')
+        animations.append({'name': name, 'first': frames[0], 'last': frames[1], 'fps': fps, 'loop': loop,
+                           'clock': clock})
     models = [m for m in ('model.py', 'model.blend') if os.path.isfile(os.path.join(asset_dir, m))]
     if len(models) != 1:
         raise ToolError(f'{asset_dir}: needs exactly one of model.py and model.blend (found {models or "none"})')

@@ -69,7 +69,7 @@ def to_screen(p):
     """A world point on screen from the origin's projection, native px (right, down), by the contract's numbers
     (`artifacts/director/art/contract.md > The stage`), not the tool's."""
     x, y, z = p
-    return np.array([32 * x, -32 * y - 32 * COT * z])
+    return np.array([64 * x, -64 * y - 64 * COT * z])
 
 
 def turned(p, heading_deg):
@@ -89,23 +89,23 @@ class Projection(unittest.TestCase):
         cls.cell = cells(cls.out, cls.entry)[0][0]
 
     def centre(self, p):
-        """The centroid of the opaque pixels within 10 px of where `p` should land."""
+        """The centroid of the opaque pixels within 16 px (a quarter GU: the whole marker) of where `p` should land."""
         pts = screen_px(self.cell, self.entry, self.cell[..., 3] > 0)
-        near = pts[np.abs(pts - to_screen(p)).max(axis=1) < 10]
+        near = pts[np.abs(pts - to_screen(p)).max(axis=1) < 16]
         self.assertGreater(len(near), 10, f'no marker near {p}')
         return near.mean(axis=0)
 
     def test_the_origin_on_the_anchor(self):
         np.testing.assert_allclose(self.centre((0, 0, 0)), (0, 0), atol=1.0)
 
-    def test_one_gu_east_is_32_px_right(self):
-        np.testing.assert_allclose(self.centre((1, 0, 0)) - self.centre((0, 0, 0)), (32, 0), atol=1.0)
+    def test_one_gu_east_is_64_px_right(self):
+        np.testing.assert_allclose(self.centre((1, 0, 0)) - self.centre((0, 0, 0)), (64, 0), atol=1.0)
 
-    def test_one_gu_north_is_32_px_up(self):
-        np.testing.assert_allclose(self.centre((0, 1, 0)) - self.centre((0, 0, 0)), (0, -32), atol=1.0)
+    def test_one_gu_north_is_64_px_up(self):
+        np.testing.assert_allclose(self.centre((0, 1, 0)) - self.centre((0, 0, 0)), (0, -64), atol=1.0)
 
-    def test_one_gu_up_is_32_cot_phi_px_up(self):
-        np.testing.assert_allclose(self.centre((-1, 0, 1)) - self.centre((-1, 0, 0)), (0, -32 * COT), atol=1.0)
+    def test_one_gu_up_is_64_cot_phi_px_up(self):
+        np.testing.assert_allclose(self.centre((-1, 0, 1)) - self.centre((-1, 0, 0)), (0, -64 * COT), atol=1.0)
 
     def test_the_point_less_part_has_one_row(self):
         self.assertEqual((self.entry['rows'], self.entry['facings'], self.entry['points']), (1, 1, {}))
@@ -135,8 +135,8 @@ class Tank(unittest.TestCase):
                 self.assertEqual(img.shape, (4 * h, 3 * w, 4), entry[key])
                 self.assertEqual('sRGB' in kinds, key == 'sheet', entry[key])   # the mask is linear
             self.assertEqual(entry['animations'], [
-                {'name': 'idle', 'column': 0, 'frames': 1, 'fps': 8, 'loop': True},
-                {'name': 'move', 'column': 1, 'frames': 2, 'fps': 8, 'loop': True},
+                {'name': 'idle', 'column': 0, 'frames': 1, 'fps': 8, 'loop': True, 'clock': 'time'},
+                {'name': 'move', 'column': 1, 'frames': 2, 'fps': 8, 'loop': True, 'clock': 'time'},
             ])
 
     def check_point(self, entry, name, radius_gu, heights_gu):
@@ -144,9 +144,9 @@ class Tank(unittest.TestCase):
         for i, row in enumerate(pts):
             theta = math.radians(i * 90)
             for c, (dx, dy, h) in enumerate(row):
-                r = 32 * radius_gu
+                r = 64 * radius_gu
                 np.testing.assert_allclose((dx, dy, h), (r * math.cos(theta), r * math.sin(theta),
-                                                         32 * COT * heights_gu[c]), atol=0.01,
+                                                         64 * COT * heights_gu[c]), atol=0.01,
                                            err_msg=f'{name} facing {i} column {c}')
 
     def test_the_pivot_turns_with_the_hull(self):
@@ -189,9 +189,87 @@ class Tank(unittest.TestCase):
 
     def test_the_mask_alpha(self):
         for entry in self.data['parts']:
-            img, _ = sheet.read_png(os.path.join(self.out, entry['mask']))
-            set_ = (img[..., 0] > 0) | (img[..., 1] > 0)
-            np.testing.assert_array_equal(img[..., 3], np.where(set_, 255, 0))
+            check_mask_alpha(self.out, entry)
+
+
+def check_mask_alpha(out, entry):
+    """The mask's alpha: 255 where red, green or blue is set, else 0."""
+    img, _ = sheet.read_png(os.path.join(out, entry['mask']))
+    np.testing.assert_array_equal(img[..., 3], np.where((img[..., :3] > 0).any(axis=-1), 255, 0))
+
+
+# tests/assets/test_figure/model.py: each box's world centre and size, and the channel its colour is in.
+FIGURE = {
+    'torso': ((0, 0, 0.25), (0.3, 0.4, 0.5), 0),
+    'head': ((0, 0, 0.6), (0.2, 0.2, 0.2), 1),
+    'gun': ((0.3, -0.25, 0.3), (0.5, 0.08, 0.08), 2),
+}
+MUZZLE = (0.55, -0.25, 0.32)
+
+
+class Figure(unittest.TestCase):
+    """test_figure (tests/assets/test_figure/model.py) at 4 facings: one part, an empty whose boxes and muzzle
+    lie two levels down."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.out, cls.data = render_asset(os.path.join(ASSETS, 'test_figure'), 'test_figure', '--facings', '4')
+        cls.entry = part(cls.data, 'body')
+
+    def test_each_box_shows_its_colour_where_it_projects(self):
+        for i, row in enumerate(cells(self.out, self.entry)):
+            for c, cell in enumerate(row):
+                rgb = cell[..., :3].astype(int)
+                for name, (centre, size, k) in FIGURE.items():
+                    others = np.maximum(*(rgb[..., j] for j in range(3) if j != k))
+                    pts = screen_px(cell, self.entry, (cell[..., 3] > 0) & (rgb[..., k] > 2 * others))
+                    corners = [to_screen(turned(np.add(centre, np.multiply((sx, sy, sz), size) / 2), i * 90))
+                               for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
+                    lo, hi = np.min(corners, axis=0) - 1, np.max(corners, axis=0) + 1
+                    where = f'{name}, facing {i} column {c}'
+                    self.assertGreater(len(pts), 20, f'{where}: not drawn')
+                    inside = ((pts >= lo) & (pts <= hi)).all(axis=1)
+                    self.assertTrue(inside.all(), f'{where}: its colour at {pts[~inside][:5]}, outside {lo}..{hi}')
+
+    def test_the_muzzle_two_levels_down(self):
+        rows = self.entry['points']['muzzle']
+        self.assertEqual((len(rows), sorted(self.entry['points'])), (4, ['muzzle']))
+        for i, row in enumerate(rows):
+            x, y, z = turned(MUZZLE, i * 90)
+            for c, point in enumerate(row):
+                np.testing.assert_allclose(point, (*to_screen((x, y, 0)), 64 * COT * z), atol=0.01,
+                                           err_msg=f'facing {i} column {c}')
+
+    def test_the_move_on_the_stride_clock(self):
+        self.assertEqual([(a['name'], a['frames'], a['loop'], a['clock']) for a in self.entry['animations']],
+                         [('idle', 1, True, 'time'), ('move', 2, True, 'stride')])
+
+    def test_the_mask_alpha(self):
+        check_mask_alpha(self.out, self.entry)
+
+
+class Glow(unittest.TestCase):
+    """test_glow (tests/assets/test_glow/model.py) at facing 0: a TeamColorGlow strip over a TeamColor box's lit
+    top (above the anchor on screen) and down its south face (below it)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.out, cls.data = render_asset(os.path.join(ASSETS, 'test_glow'), 'test_glow', '--facings', '1')
+        cls.entry = part(cls.data, 'body')
+
+    def test_the_glow_white_and_unshaded(self):
+        colour, mask = cells(self.out, self.entry)[0][0], cells(self.out, self.entry, mask=True)[0][0]
+        full = mask[..., 2] == 255
+        y = screen_px(mask, self.entry, full)[:, 1]
+        self.assertGreater((y < 0).sum(), 50, 'no full glow share on the top')
+        self.assertGreater((y > 0).sum(), 50, 'no full glow share on the south face')
+        np.testing.assert_array_equal(colour[full], 255)
+        np.testing.assert_array_equal(mask[full, 0], 0)
+
+    def test_the_mask_alpha(self):
+        mask = cells(self.out, self.entry, mask=True)[0][0]
+        self.assertEqual([bool((mask[..., k] > 0).any()) for k in range(3)], [True] * 3)   # team, shadow, glow
+        check_mask_alpha(self.out, self.entry)
 
 
 class Blend(unittest.TestCase):
@@ -240,9 +318,11 @@ class Hut(unittest.TestCase):
         # or west, and not at all behind the north wall.
         for row, side in enumerate(['west', 'north', 'east', 'south']):
             cell = cells(self.out, self.entry)[row][0]
+            team = cells(self.out, self.entry, mask=True)[row][0][..., 0]
             luma = cell[..., :3].astype(float).mean(axis=-1)
-            # The door's south face is about 56 in sRGB at the test stage, the walls' darkest face above 100.
-            dark = screen_px(cell, self.entry, (cell[..., 3] > 0) & (luma < 80))
+            # The door's south face is about 56 in sRGB at the test stage, the walls' darkest face above 100. The
+            # band's rim in the wall's shadow is as dark, so the TeamColor pixels are left out.
+            dark = screen_px(cell, self.entry, (cell[..., 3] > 0) & (luma < 80) & (team == 0))
             msg = f'row {row} ({side}): {len(dark)} dark px, centroid {dark.mean(axis=0) if len(dark) else None}'
             if side == 'south':
                 self.assertGreater(len(dark), 60, msg)

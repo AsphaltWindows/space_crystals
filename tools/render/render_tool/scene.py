@@ -19,7 +19,9 @@ from .config import TURRET, ToolError
 
 PREFIX = '_sc_'
 AOV = 'sc_team'
+GLOW_AOV = 'sc_glow'
 TEAM_MATERIAL = 'TeamColor'
+GLOW_MATERIAL = 'TeamColorGlow'
 PIVOT = 'turret_pivot'
 SS = 4
 CAMERA_DISTANCE = 100.0
@@ -123,7 +125,8 @@ class Stage:
         sc.view_settings.view_transform = 'Standard'
         sc.view_settings.look = 'None'
         sc.render.resolution_percentage = 100
-        # The ground draws 1:1: a native pixel is 1/32 GU across and sin φ / 32 GU high in the camera's view.
+        # The ground draws 1:1: a native pixel is 1 / PX_PER_GU GU across and sin φ / PX_PER_GU GU high in the
+        # camera's view.
         sc.render.pixel_aspect_x = 1.0 / math.sin(self.phi)
         sc.render.pixel_aspect_y = 1.0
         if threads:
@@ -134,9 +137,10 @@ class Stage:
         im.file_format = 'OPEN_EXR_MULTILAYER'
         im.exr_codec = 'NONE'
         im.color_depth = '32'
-        aov = self.view_layer.aovs.add()
-        aov.name = AOV
-        aov.type = 'VALUE'
+        for name in (AOV, GLOW_AOV):
+            aov = self.view_layer.aovs.add()
+            aov.name = name
+            aov.type = 'VALUE'
 
         cam = bpy.data.cameras.new(PREFIX + 'camera')
         cam.type = 'ORTHO'
@@ -207,8 +211,8 @@ class Stage:
                 o.hide_render = o.name not in names
 
     def render(self, path, names, shadow):
-        """Renders one pass to an EXR at `path` and reads it back: `(rgb premultiplied, alpha, team share)` for
-        the colour pass, the shadow catcher's alpha for the shadow pass (sun only, the part unseen)."""
+        """Renders one pass to an EXR at `path` and reads it back: `(rgb premultiplied, alpha, team share, glow
+        share)` for the colour pass, the shadow catcher's alpha for the shadow pass (sun only, the part unseen)."""
         sc = self.scene
         for o in sc.objects:
             if o.name in names:
@@ -225,20 +229,24 @@ class Stage:
         if shadow:
             return alpha
         rgb = np.stack([ch[f'{vl}.Combined.{c}'] for c in 'RGB'], axis=-1)
-        return rgb, alpha, ch[f'{vl}.{AOV}.X']
+        return rgb, alpha, ch[f'{vl}.{AOV}.X'], ch[f'{vl}.{GLOW_AOV}.X']
 
 
 def prepare_materials(team_grey):
-    """Adds the team share AOV to every material (1 in `TeamColor`, 0 elsewhere) and sets `TeamColor`'s base
-    colour to the neutral grey (linear), its other inputs kept."""
+    """Adds the share AOVs to every material (the team share 1 in `TeamColor`, the glow share 1 in
+    `TeamColorGlow`, both 0 elsewhere), sets `TeamColor`'s base colour to the neutral grey (linear), its other
+    inputs kept, and gives `TeamColorGlow` the tool's own surface (`glow_surface`)."""
     for m in bpy.data.materials:
         if m.node_tree is None:
             m.use_nodes = True
         nt = m.node_tree
-        node = nt.nodes.new('ShaderNodeOutputAOV')
-        node.name = PREFIX + 'team'
-        node.aov_name = AOV
-        node.inputs['Value'].default_value = 1.0 if m.name == TEAM_MATERIAL else 0.0
+        if m.name == GLOW_MATERIAL:
+            glow_surface(m)
+        for key, aov_name, owner in (('team', AOV, TEAM_MATERIAL), ('glow', GLOW_AOV, GLOW_MATERIAL)):
+            node = nt.nodes.new('ShaderNodeOutputAOV')
+            node.name = PREFIX + key
+            node.aov_name = aov_name
+            node.inputs['Value'].default_value = 1.0 if m.name == owner else 0.0
         if m.name == TEAM_MATERIAL:
             bsdfs = [n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED']
             if not bsdfs:
@@ -248,6 +256,28 @@ def prepare_materials(team_grey):
                 for link in list(inp.links):
                     nt.links.remove(link)
                 inp.default_value = (team_grey, team_grey, team_grey, 1.0)
+
+
+def glow_surface(m):
+    """`TeamColorGlow`'s surface, its own settings dropped: white emission of strength 1 to camera rays, so the
+    colour sheet shows it white whatever the light; black to every other ray and never sampled as a light, so it
+    lights nothing else (the client draws its light)."""
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new('ShaderNodeOutputMaterial')
+    out.is_active_output = True
+    path = nt.nodes.new('ShaderNodeLightPath')
+    black = nt.nodes.new('ShaderNodeBsdfDiffuse')
+    black.inputs['Color'].default_value = (0.0, 0.0, 0.0, 1.0)
+    emit = nt.nodes.new('ShaderNodeEmission')
+    emit.inputs['Color'].default_value = (1.0, 1.0, 1.0, 1.0)
+    emit.inputs['Strength'].default_value = 1.0
+    mix = nt.nodes.new('ShaderNodeMixShader')
+    nt.links.new(path.outputs['Is Camera Ray'], mix.inputs['Fac'])
+    nt.links.new(black.outputs['BSDF'], mix.inputs[1])
+    nt.links.new(emit.outputs['Emission'], mix.inputs[2])
+    nt.links.new(mix.outputs['Shader'], out.inputs['Surface'])
+    m.cycles.emission_sampling = 'NONE'
 
 
 def world_corners(names):

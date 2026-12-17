@@ -21,11 +21,12 @@ def block(covered, value=1.0):
     return a.reshape(4, 4)
 
 
-def cell(alpha, rgb=None, team=None, shadow=None):
+def cell(alpha, rgb=None, team=None, glow=None, shadow=None, coverage=reduce.OPAQUE):
     rgb = np.zeros(alpha.shape + (3,)) if rgb is None else rgb
     team = np.zeros(alpha.shape) if team is None else team
+    glow = np.zeros(alpha.shape) if glow is None else glow
     shadow = np.zeros(alpha.shape) if shadow is None else shadow
-    return reduce.reduce_cell(rgb * alpha[..., None], alpha, team, shadow)
+    return reduce.reduce_cell(rgb * alpha[..., None], alpha, team, glow, shadow, coverage=coverage)
 
 
 class Reduction(unittest.TestCase):
@@ -35,6 +36,20 @@ class Reduction(unittest.TestCase):
         colour, _ = cell(block(7))
         self.assertEqual(colour[0, 0, 3], 0)
         self.assertEqual(colour.shape, (1, 1, 4))
+
+    def test_the_stages_coverage(self):
+        bar = np.zeros((4, 4))
+        bar[:, 1] = 1.0   # a bar one sub-pixel wide: 4 of the block's 16
+        colour, _ = cell(bar, np.ones((4, 4, 3)), coverage=0.25)
+        self.assertEqual(tuple(colour[0, 0]), (255, 255, 255, 255))
+        colour, _ = cell(bar, np.ones((4, 4, 3)))
+        self.assertEqual(colour[0, 0, 3], 0)
+
+    def test_glow_share_in_blue(self):
+        _, mask = cell(block(12), glow=block(6))   # 6 of the 12 covered sub-pixels are TeamColorGlow
+        self.assertEqual(tuple(mask[0, 0]), (0, 0, 128, 255))
+        _, mask = cell(block(7), glow=block(7))   # transparent: no share
+        self.assertEqual(tuple(mask[0, 0]), (0, 0, 0, 0))
 
     def test_colour_averages_the_covered_sub_pixels_in_linear_light(self):
         alpha = np.ones((4, 4))
@@ -124,9 +139,9 @@ class OrientationClasses(unittest.TestCase):
 class Projection(unittest.TestCase):
     def test_the_stage_mapping(self):
         phi = 53.130102
-        np.testing.assert_allclose(layout.project((1, 0, 0), phi), [32, 0, 0], atol=1e-4)
-        np.testing.assert_allclose(layout.project((0, 1, 0), phi), [0, -32, 0], atol=1e-4)
-        np.testing.assert_allclose(layout.project((0, 0, 1), phi), [0, 0, 24], atol=1e-4)
+        np.testing.assert_allclose(layout.project((1, 0, 0), phi), [64, 0, 0], atol=1e-4)
+        np.testing.assert_allclose(layout.project((0, 1, 0), phi), [0, -64, 0], atol=1e-4)
+        np.testing.assert_allclose(layout.project((0, 0, 1), phi), [0, 0, 48], atol=1e-4)
 
 
 class Files(unittest.TestCase):
@@ -176,12 +191,40 @@ class Files(unittest.TestCase):
         # Before the first table: after `[animations.idle]` the key would belong to that table.
         self.write('asset.toml', good.replace('"vehicle"', '"building"\nsymmetry = "AAAB"'))
         self.assertEqual(config.load_asset(self.dir)['symmetry'], 'AAAB')
+        # The stride clock: an infantry's `move` only, always looping; every other animation on the time clock.
+        infantry = good.replace('vehicle', 'infantry').replace('hull', 'body')
+        stride = '[animations.move]\nframes = [2, 3]\nclock = "stride"\n'
+        self.write('asset.toml', infantry + stride)
+        clocks = {a['name']: a['clock'] for a in config.load_asset(self.dir)['animations']}
+        self.assertEqual(clocks, {'idle': 'time', 'move': 'stride'})
+        idle_on = 'frames = [1, 1]\nclock = '
+        for what, text, why in (
+                ('an unknown clock', good.replace('frames = [1, 1]', idle_on + '"tick"'), 'must be "time" or "stride"'),
+                ('a vehicle', good + stride, 'for an infantry `move`'),
+                ('an idle', infantry.replace('frames = [1, 1]', idle_on + '"stride"'), 'for an infantry `move`'),
+                ('loop = false', infantry + stride + 'loop = false\n', 'always loops')):
+            self.write('asset.toml', text)
+            with self.assertRaises(ToolError, msg=what) as e:
+                config.load_asset(self.dir)
+            self.assertIn(why, str(e.exception))
 
     def test_stage(self):
         s = config.load_stage(STAGE)
         self.assertEqual((s['phi_deg'], s['samples'], s['sun']['azimuth_deg']), (53.130102, 48, 215))
+        self.assertEqual(s['reduce']['coverage'], 0.5)   # not given
         with self.assertRaises(ToolError):
             config.load_stage(os.path.join(self.dir, 'missing.toml'))
+        with open(STAGE) as f:
+            text = f.read()
+        path = os.path.join(self.dir, 'stage.toml')
+        for coverage, refused in ((0.25, False), (1, False), (0, True), (1.5, True)):
+            self.write('stage.toml', f'{text}\n[reduce]\ncoverage = {coverage}\n')
+            if refused:
+                with self.assertRaises(ToolError, msg=coverage) as e:
+                    config.load_stage(path)
+                self.assertIn('coverage', str(e.exception))
+            else:
+                self.assertEqual(config.load_stage(path)['reduce']['coverage'], coverage)
 
 
 class Version(unittest.TestCase):

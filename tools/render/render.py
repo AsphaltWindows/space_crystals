@@ -5,8 +5,8 @@ blender -b --factory-startup --python tools/render/render.py -- <asset dir> <out
     [--stage <toml>] [--facings N] [--samples N] [--threads N]
 
 For each part, alone: a row per facing or distinct building orientation, a column per animation frame. Each cell is
-rendered twice at 4× (the colour with the team share AOV; the shadow, sun only, the part unseen by the camera),
-reduced to native pixels, and cropped to the smallest cell fitting every row and frame.
+rendered twice at 4× (the colour with the team and glow share AOVs; the shadow, sun only, the part unseen by the
+camera), reduced to native pixels at the stage's coverage, and cropped to the smallest cell fitting every row and frame.
 """
 import argparse
 import math
@@ -118,9 +118,9 @@ def render_part(st, scene_mod, asset, name, part_obj, pivot_obj, facings, out_di
         for c, f in enumerate(frames):
             st.scene.frame_set(f)
             st.set_rig(r[c])
-            rgb, alpha, team = st.render(path, names, shadow=False)
+            rgb, alpha, team, glow = st.render(path, names, shadow=False)
             shadow = st.render(path, names, shadow=True)
-            col, mask = reduce.reduce_cell(rgb, alpha, team, shadow)
+            col, mask = reduce.reduce_cell(rgb, alpha, team, glow, shadow, st.stage['reduce']['coverage'])
             colours[-1].append(col)
             masks[-1].append(mask)
     every = [c for row in colours for c in row] + [m for row in masks for m in row]
@@ -149,7 +149,8 @@ def render_part(st, scene_mod, asset, name, part_obj, pivot_obj, facings, out_di
     column, anims = 0, []
     for a in asset['animations']:
         n = a['last'] - a['first'] + 1
-        anims.append({'name': a['name'], 'column': column, 'frames': n, 'fps': a['fps'], 'loop': a['loop']})
+        anims.append({'name': a['name'], 'column': column, 'frames': n, 'fps': a['fps'], 'loop': a['loop'],
+                      'clock': a['clock']})
         column += n
     entry['animations'] = anims
     entry['points'] = {
