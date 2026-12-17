@@ -80,25 +80,24 @@ NOTES = {
         'made yet: attacks, deaths and the Disciple\'s illusions.',
     ],
     'syndicate': [
-        'A fidelity pass, as you asked: each model set beside its painting at the painting\'s own scale and reworked '
-        'part by part. Under each unit: the painting, last night\'s model and the model now at that scale, then the '
-        'same at game size.',
-        'Common to all three: the blue only on the jumpsuit\'s shoulders, upper arms and upper chest, no longer a '
-        'blue ball; a black webbing vest and harness (the Guard: its armour plate); the upper body bigger, as '
-        'painted, on the same canon legs; a glossy helmet with a ridge, goggles with one green lens, a respirator; '
-        'a compact pack with caged amber cells (the Guard\'s behind and above the shoulders, no longer a box over '
-        'the head).',
-        'Your three notes from today are in: the Guard\'s laser has flat soft-edged fins, a plain block before the '
-        'collar and the lens, and the dark rail under its red light; the Grenadier\'s launcher has its top housing '
-        'over nearly the whole length, the amber light mid-gun and a narrower muzzle with a dark bore, no longer '
-        'than painted.',
-        'Not modelled, on purpose: the paintings turn each chest 25 to 35° toward the viewer. That is how the '
-        'painter posed them for the picture; on a model the turn would show from all 16 facings, so the torsos stay '
-        'square to where the unit faces.',
+        'Two critical rounds against the paintings, as you asked. Under each unit, at the painting\'s own scale: the '
+        'painting, last night\'s model, the model after the first round, and now; then the same at game size.',
+        'The second round, common to all three: the leaf springs are flat steel bars bent into the canon "[" (your '
+        'saved leg sheet), no longer round tubes in half-circles; fuller cargo trousers and chunky laced boots '
+        'strapped to the footplates, the boots sitting lower over a shorter post, as in every painting and the leg '
+        'sheet (the hips, knees and pads stay where the canon puts them); smaller heads sized to each painting, on '
+        'a short neck, with the rounded respirator and its filter showing; the free arm hanging straight; the legs '
+        'a little further apart.',
+        'The first round: the blue only on the jumpsuit\'s shoulders, upper arms and upper chest; the webbing vest '
+        'and harness (the Guard: its armour plate); the bigger upper body; the helmets, goggles and packs; and the '
+        'three changes you asked for to the Guard\'s laser and the Grenadier\'s launcher.',
+        'Not copied from the paintings, on purpose: they turn each chest toward the viewer and draw the legs almost '
+        'side-on. One model seen from the game\'s angle can\'t do both, and a turned chest would show from all 16 '
+        'facings; so the torsos stay square, and the springs\' top arms rise a little from the knee where the '
+        'paintings draw them level.',
         'Each run is drawn for the unit\'s speed in the design (the Guard 144 su/s, the Agent and the Grenadier 192). '
-        'The hands stay on what they hold and the weapons clear the legs in every frame.',
-        'A second critical round on every unit is under way, as you asked; this page shows where the first one '
-        'ended. Not made yet: attacks and deaths; the game doesn\'t draw them yet.',
+        'The hands stay on what they hold, and nothing passes through the legs in any frame (checked part by part).',
+        'Not made yet: attacks and deaths; the game doesn\'t draw them yet.',
     ],
     'gdo': [
         'A fidelity pass, as you asked: each model set beside its painting at the painting\'s own scale and reworked '
@@ -168,20 +167,19 @@ UNIT_NOTES = {
         'The long shawl in every look, as decided, the crystal-studded arms bare below it.'],
     'guard': [
         'The laser, back to front as painted: the receiver with its amber cells, seven flat soft-edged fins, a plain '
-        'block, a ribbed collar and the big round red lens; the red light a round tube on the side, the dark rail '
-        'and its small lug under it. Aimed 26° inward, as painted.',
-        'At game size the red tube reads brighter than in the painting (about 12 red pixels against 2): thinning it '
-        'is on the next round\'s list.'],
+        'block, a ribbed collar and the big round red lens; under the fins a thinner, pinker red tube with metal end '
+        'caps, and the dark rail with its small lug under it. Two ribbed hoses loop from the pack to its rear.',
+        'The chest plate in two faceted parts, a ridged upper plate over a separate belly plate, as painted.'],
     'agent': [
-        'The pick: a light-steel haft over the right shoulder to the fist, its butt by the left hip, the amber hub, '
-        'two points. From this facing the upper point hides behind the hub and the helmet, where the painting shows '
-        'it curving up behind the helmet: on the next round\'s list.',
+        'The pick, as painted: a dark-steel haft with a bright edge over the right shoulder, gripped by a big fist at '
+        'the chest; its head swept back so the upper point stands beside the helmet; the amber hub a short glowing '
+        'cylinder in the head\'s dark metal (no flat disc). The pistol\'s grip stands up out of the thigh holster.',
         'Its <code>muzzle</code> point stands where the pistol will be clipped onto the forearm to fire.'],
     'grenadier': [
         'The launcher on the mount we agreed, proportioned to the painting: the sleeve runs almost to the muzzle, the '
-        'squared housing carries the amber light mid-gun, the muzzle is a short narrow stub with a dark bore, and a '
-        'small ridged vent sits on top. Turned 20° inward (was 12°) so the parts land where the painting puts them; '
-        'still tilted 20° at rest.',
+        'squared housing carries the amber light mid-gun, the muzzle is a short narrow stub with a dark bore. Turned '
+        '20° inward so the parts land where the painting puts them; still tilted 20° at rest. A bigger amber cell on '
+        'the pack, as painted.',
         'Five shells on a strap across the chest in dull bronze, as painted, without the brief\'s amber caps: they '
         'are ammunition, not lights. The style guide rules out brass for the Syndicate; say if you want them steel.'],
     'peacekeeper': [
@@ -273,7 +271,7 @@ CROP_Y = {'colonists': 0, 'syndicate': 0, 'cults': 0, 'gdo': 44}   # close-up cr
 
 
 def page(faction, final, legionnaire=None, extras=(), before=None, before_legionnaire=None, cu_before=None,
-         cu_after=None):
+         cu_after=None, cu_mid=None):
     """`before` (and `before_legionnaire`): the overnight renders, shown beside the new ones; `cu_before`/`cu_after`:
     close-ups at the painting's scale (fid/cu_aligned.sh), named <kind> or <kind>_<look>."""
     f = FACTIONS[faction]
@@ -302,9 +300,13 @@ def page(faction, final, legionnaire=None, extras=(), before=None, before_legion
                     dict(image=os.path.join(PREVIEWS, stem + suffix + '.jpg'), crop=box,
                          caption=f'The concept, {u["concept_code"]}, at its own scale'),
                     dict(image=os.path.join(cu_before, name + '.png'), crop=box,
-                         caption='Before: last night\'s model, same camera, facing and scale'),
-                    dict(image=os.path.join(cu_after, name + '.png'), crop=box,
-                         caption='Now: the model after the fidelity pass')]
+                         caption='Before: last night\'s model, same camera, facing and scale')]
+                if cu_mid and os.path.exists(os.path.join(cu_mid, name + '.png')):
+                    u['closeups'].append(dict(image=os.path.join(cu_mid, name + '.png'), crop=box,
+                                              caption='After the first critical round'))
+                u['closeups'].append(dict(image=os.path.join(cu_after, name + '.png'), crop=box,
+                                          caption='Now: after the second critical round' if cu_mid else
+                                          'Now: the model after the fidelity pass'))
             units.append(u)
     notes = list(NOTES.get(faction, ()))
     if missing:
@@ -333,6 +335,7 @@ if __name__ == '__main__':
     ap.add_argument('--before-legionnaire', help='the overnight Legionnaire renders')
     ap.add_argument('--cu-before', help='close-ups of the overnight models at the painting\'s scale')
     ap.add_argument('--cu-after', help='close-ups of the new models at the painting\'s scale')
+    ap.add_argument('--cu-mid', help='close-ups of an earlier round, shown between before and after')
     a = ap.parse_args()
     extras = []
     if a.armour:
@@ -343,4 +346,4 @@ if __name__ == '__main__':
                            caption='Facing south-east on dirt, 64 px enlarged 4×: the concept, my first model, the '
                                    'darkened one (used). Top the sabre form, below the rifle form.'))
     print(build(page(a.faction, a.final, a.legionnaire, extras, a.before, a.before_legionnaire, a.cu_before,
-                     a.cu_after), a.out))
+                     a.cu_after, a.cu_mid), a.out))
