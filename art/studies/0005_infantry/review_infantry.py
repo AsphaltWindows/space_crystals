@@ -11,6 +11,11 @@ GDO player colour (the user on this page: "maybe not enough player color in gene
 gdo_colour.py): round 6, one rule for all four, was dropped; round 7, the user's own change per unit, each painted by
 Nano Banana 2 and by OpenAI's gpt-image-2.6-sunburst, is shown from the working folder.
 
+The Cults (the user, 2026-12-17: "We can do 4 lines of 4"): each unit's four looks, its augmentations, on one line. Each
+painting is shifted so that its lowest foot stands on FEET: the Cults' augmented looks and the Disciple sit lower in
+their frames (Constitution and the Disciple about 21 px at the close-up scale, Metabolism and Both about 61), and their
+feet were cut off.
+
 python3 review_infantry.py OUT_PATH WORK_DIR   (run from the repository root; writes OUT_PATH, the page, and
 WORK_DIR/gdo7f/ with coded close-ups and CODES.txt)
 """
@@ -27,6 +32,9 @@ CLOSE = (128, 0, 896, 768)      # review.CLOSE: the close-up of a 1024 px tile
 TEAM_HUE, TEAM_HALF = 155, 18   # the player-colour blue, on PIL's 0-255 hue scale (about 218 degrees), measured
 RED_HUE = 0
 TRUE_PX = 69                    # one 64 px tile at true size: a 1920 px screen shows 28 tiles across
+FEET = 407                      # the line-up's feet line in the 512 px close-up (GDO's and the Syndicate's stand on it)
+CULT_LOOKS = (('Base', 'concept'), ('Constitution', 'concept_constitution'), ('Metabolism', 'concept_metabolism'),
+              ('Both', 'concept_both'))   # the Cults' four looks, one per augmentation (factions/cults/augmentation.md)
 
 GDO_NAMES = {'pk': 'Peacekeeper', 'rm': 'Rocketman', 'fe': 'Field Engineer', 'do': 'Drone Operator'}
 GDO_TILE_BOX = (20, 0, 56, 40)  # the figure's part of a 64 px tile (the line-up's box, in tile pixels)
@@ -99,11 +107,11 @@ FACTIONS = [
          round7=GDO_ROUND7, round7_notes=GDO_ROUND7_NOTES,
          settled='Settled on 16 Dec: the Peacekeeper G7-O-PK3, the Rocketman G7-N-RM7, the Field Engineer as chosen '
                  '(G3-P-FE) and the Drone Operator G7-N-DO2, now their saved concepts.'),
-    dict(key='syndicate', name='Syndicate', status='In review', box=(130, 10, 512, 425),
+    dict(key='syndicate', name='Syndicate', status='Settled', box=(130, 10, 512, 425),
          units=[('Agent', 'Worker: gathers and builds; a pistol', [('', 'agent/concept')]),
                 ('Guard', 'Basic laser infantry, hits ground and air', [('', 'guard/concept')]),
                 ('Grenadier', 'Grenade launcher; the fastest infantry', [('', 'grenadier/concept')])],
-         codes={'agent/concept': 'S6-C-AG32', 'guard/concept': 'S6-C-GU13', 'grenadier/concept': 'S6-C-GR192'},
+         codes={'agent/concept': 'S6-C-AG32', 'guard/concept': 'S6-C-GU13', 'grenadier/concept': 'S6-C-GR187'},
          notes=['They read as one faction: black jumpsuits and hoods, the green eye light, dark steel exoskeletons '
                 'on long legs, blue shoulders and upper sleeves, amber lights. They stand about a fifth taller than '
                 'GDO\'s infantry: heavy infantry, 41 su across against 27.',
@@ -111,18 +119,50 @@ FACTIONS = [
                 'level under the forearm. The Grenadier\'s launcher is an under-barrel kind (the design\'s '
                 'reference): a squared housing with a short, wide muzzle, hung from a strut under the forearm and '
                 'tilted up a little for its lobbed shot, a graduated arc on the sleeve and one amber light on the '
-                'receiver. It now points where the unit faces, along the forearm, and is about a forearm long: '
-                'S6-C-GR192, at 0.8 of the size it was painted (S6-C-GR187); S6-C-GR193 is smaller still, at 0.65. '
-                'At game size it is a grey block under the forearm with an amber spot, unlike the Guard\'s red '
+                'receiver. It points where the unit faces, along the forearm, at the size it was painted '
+                '(S6-C-GR187, your choice; shrunk to 0.8 and 0.65 it was S6-C-GR192 and GR193). At game size it is a grey block under the forearm with an amber spot, unlike the Guard\'s red '
                 'laser.',
                 'Player colour is even: about {agent/concept} of the Agent, {guard/concept} of the Guard and '
                 '{grenadier/concept} of the Grenadier, on the shoulders and upper sleeves you chose. In red it reads '
                 'as clearly as GDO\'s. I\'d keep it.',
                 'The grounds match, unlike GDO\'s.'],
-         ask='All three now stand on the canon legs; the Guard is S6-C-GU13, its own N-GU7 that the legs came '
-             'from. The Grenadier\'s launcher: S6-C-GR192 (0.8), or S6-C-GR187 as painted, or S6-C-GR193 '
-             '(0.65)? Anything else on the Syndicate?'),
-    dict(key='cults', name='Cults', status='Later'),
+         settled='Settled on 17 Dec: the Agent S6-C-AG32, the Guard S6-C-GU13 on the canon legs and the Grenadier '
+                 'S6-C-GR187, now their saved concepts.'),
+    dict(key='cults', name='Cults', status='Settled', box=(130, 10, 512, 425),
+         units=[('Recruit', 'Worker: gathers crystals by hand, builds', [(lb, f'recruit/{st}') for lb, st in CULT_LOOKS]),
+                ('Militant', 'Basic combat infantry: a cheap rifle', [(lb, f'militant/{st}') for lb, st in CULT_LOOKS]),
+                ('Gunner', 'Heavier-hitting: a heavy rifle; the slowest walker',
+                 [(lb, f'gunner/{st}') for lb, st in CULT_LOOKS]),
+                ('Disciple', 'Caster: Shroud and Mirage', [(lb, f'disciple/{st}') for lb, st in CULT_LOOKS])],
+         codes={'recruit/concept': 'C2-N-RE5', 'recruit/concept_constitution': 'C3-P-RC',
+                'recruit/concept_metabolism': 'C3-P-RM', 'recruit/concept_both': 'C3-P-RB2',
+                'militant/concept': 'C4-N-MI7', 'militant/concept_constitution': 'C5-N-MC7',
+                'militant/concept_metabolism': 'C5-N-MM17', 'militant/concept_both': 'C5-N-MB19',
+                'gunner/concept': 'C4-N-GS', 'gunner/concept_constitution': 'C5-N-GC',
+                'gunner/concept_metabolism': 'C5-N-GM', 'gunner/concept_both': 'C5-N-GB2',
+                'disciple/concept': 'C6-N-DS4', 'disciple/concept_constitution': 'C7-P-DC11',
+                'disciple/concept_metabolism': 'C7-P-DM1', 'disciple/concept_both': 'C7-N-DB'},
+         notes=['They read as one faction: the Recruit\'s body under all four (thin, slightly stooped, baggy dark '
+                'trousers, a ragged linen tunic, sandals and ankle wraps), the player colour on the head wrap, scarf, '
+                'sash and knee patch, or on the Disciple\'s hood and shawl. Training is arming, so the Militant and '
+                'the Gunner are the Recruit with a rifle, and each augmentation changes all four the same way: '
+                'Constitution heavier, with crystal plates through the skin; Metabolism crouched, with glowing veins '
+                'and the scarf streaming; Both bulkier still, with both.',
+                'At game size they read apart by what they carry: the Recruit nothing (the crystals it gathers ride '
+                'in its hands), the Militant its red-wood rifle at the hip, the Gunner the long rifle over its '
+                'shoulder, standing above its head, the Disciple its hood and the staff with the glowing crystal. '
+                'The looks read by the stance (Metabolism\'s crouch) and the cyan crystals.',
+                'They carry the most player colour so far: from {recruit/concept} of the base Recruit and '
+                '{disciple/concept} of the Disciple down to {militant/concept_both} of the Militant with Both (the '
+                'GDO 10 to 25%, the Syndicate about 10%). The augmented looks lose some as the skin shows and the '
+                'scarf thins, but keep it on the head, the sash and the patch, in both colours.',
+                'To watch in the game: in red, the Militant\'s red-wood rifle sits near the player colour (at 64 px '
+                'it is a few orange pixels by the red sash); in blue, the crystals\' cyan sits near the player '
+                'colour and reads apart by its brightness (the crystal colour is still a placeholder).',
+                'The Gunner\'s muzzle (37 su) and the Disciple\'s staff (39 su) stand above the heads: the sprite '
+                'frame must allow them. The grounds differ a little: the Militant\'s Metabolism and Both and the '
+                'Disciple\'s Constitution are darker. Only the paintings have them.'],
+         settled='Settled on 17 Dec ("Ok these look good"): the sixteen looks, as chosen in the Cults rounds.'),
     dict(key='colonists', name='Colonists', status='Later'),
 ]
 
@@ -149,14 +189,25 @@ def recolour(im):
     return Image.fromarray((a * (1 - w) + b * w).astype(np.uint8))
 
 
-def team_share(im):
-    """The share of the figure in player colour: the figure is what differs from the ground, shadows left out."""
+def figure_mask(im):
+    """The figure: what differs from the ground (the median of the bottom rows), shadows left out."""
     a = np.asarray(im.convert('RGB')).astype(float)
     g = np.median(a[int(a.shape[0] * 0.86):].reshape(-1, 3), axis=0)
     chroma = a / (a.sum(axis=2, keepdims=True) + 1)
     shadow = (np.abs(chroma - g / (g.sum() + 1)).sum(axis=2) < 0.05) & (a.sum(axis=2) < g.sum())
-    fig = (np.linalg.norm(a - g, axis=2) > 45) & ~shadow
+    return (np.linalg.norm(a - g, axis=2) > 45) & ~shadow
+
+
+def team_share(im):
+    """The share of the figure in player colour."""
+    fig = figure_mask(im)
     return team_weight(im)[fig].sum() / max(fig.sum(), 1)
+
+
+def feet_line(im):
+    """The row of the figure's lowest foot in a 512 px close-up: the line-up shifts each painting to stand it on FEET."""
+    rows = np.where(figure_mask(im)[:, 100:420].sum(axis=1) > 4)[0]
+    return int(rows.max()) if len(rows) else FEET
 
 
 def tile64(im):
@@ -265,15 +316,18 @@ def faction_html(f, work):
     if 'units' not in f:
         return ''
     looks = [(u, role, label, stem) for u, role, ls in f['units'] for label, stem in ls]
-    shares, lineup, tiles, squad_t = {}, '', '', []
+    shares, lineup, tiles, squad_t, prev = {}, '', '', [], None
     for unit, role, label, stem in looks:
         im, t = close_preview(stem)
         shares[stem] = f'{round(100 * team_share(im))}%'
         name = unit + (f' ({label})' if label else '')
         code = f.get('codes_final', f.get('codes', {})).get(stem)
-        c = im.crop(f['box'])
+        x0, y0, x1, y1 = f['box']
+        dy = feet_line(im) - FEET
+        c = im.crop((x0, y0 + dy, x1, y1 + dy))
         lineup += (f'<figure><img src="{uri(c)}" width="{c.width}" height="{c.height}" alt="{name}, concept painting">'
-                   f'<figcaption><span class="name">{name}</span><span class="role">{role}</span>'
+                   f'<figcaption><span class="name">{name}</span>'
+                   f'{f"<span class=role>{role}</span>" if unit != prev else ""}'
                    f'{f"<code>{code}</code>" if code else ""}</figcaption></figure>')
         tb, tr = t.resize((192, 192), Image.NEAREST), recolour(t).resize((192, 192), Image.NEAREST)
         tiles += (f'<figure><div class="two"><img class="px" src="{uri(tb, "PNG")}" width="192" height="192" '
@@ -282,7 +336,8 @@ def faction_html(f, work):
                   f'<figcaption><span class="name">{name}</span><span class="share">player colour '
                   f'{shares[stem]} of the figure</span></figcaption></figure>')
         squad_t.append(t)
-    names = [u for u, _, _, _ in looks]
+        prev = unit
+    names = [u + (f' ({lb})' if lb else '') for u, _, lb, _ in looks]
     notes = ''.join(f'<li>{n.format(**shares)}</li>' for n in f['notes'])
     k = f['key']
     extra = round7_html(f, work) if 'round7' in f else ''
@@ -359,7 +414,7 @@ figcaption {{ display: grid; gap: 0 }}
 .two img {{ width: calc(50% - 3px) }}
 .px {{ image-rendering: pixelated; border-radius: 0 }}
 .squad {{ display: flex; flex-wrap: wrap; gap: 16px }}
-.squad div {{ display: flex }}
+.squad div {{ display: flex; flex-wrap: wrap }}
 .squad img.true {{ width: {TRUE_PX}px; height: {TRUE_PX}px; border-radius: 0 }}
 .squad img.sq {{ width: min(128px, 21vw); height: auto; border-radius: 0 }}
 .rule {{ display: grid; gap: 8px; padding-block: 10px; border-top: 1px solid var(--line) }}
@@ -389,7 +444,7 @@ figcaption {{ display: grid; gap: 0 }}
     <ul class="progress" aria-label="Factions">{progress}</ul>
   </div>
   {body}
-  <p class="muted">Built by <code>art/studies/0005_infantry/review_infantry.py</code> from the saved previews in <code>artifacts/art_director/previews/</code> and the working paintings. The red is the blue turned in hue, so the player colour may differ a little from the game's. Shares count the figure without its shadow. Codes: G = GDO, the round, then the maker (P Nano Banana Pro, N Nano Banana 2, O OpenAI), then the unit.</p>
+  <p class="muted">Built by <code>art/studies/0005_infantry/review_infantry.py</code> from the saved previews in <code>artifacts/art_director/previews/</code> and the working paintings. The red is the blue turned in hue, so the player colour may differ a little from the game's. Shares count the figure without its shadow. Codes: the faction and the round (G GDO, S Syndicate, C Cults), then the maker (P Nano Banana Pro, N Nano Banana 2, O OpenAI, B a block-out, C a composite of these), then the unit.</p>
 </main>
 '''
     open(path, 'w').write(html)
