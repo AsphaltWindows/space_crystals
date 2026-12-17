@@ -110,3 +110,9 @@
 - Raised: NB2 on SM24 with LC28 as the reference (prompts_col15e/ey): SM27 plated the legs, SM28 reframed, SM29 kept the legs; its royal-blue visor toned to the Legionnaire's (`normalize_col15.py visor`): SM30.
 - Upright: NB2 on LG44 with a close-up of SM24's grip (hd): LG45-47, LG46 the simplest; its handle moved up 22 px to the raised hand's distance and LG7's legs (but the left thigh, under LG7's sabre) and visor copied in, tone-fitted (LG48); NB2 repainted the left thigh (lt: LG49-51), LG50's set in: LG52.
 - Pair L10-P-SM30 + L5-N-LG52; review page version 6 (round 14 folded), side-by-side page version 2. Codes in $S/col15f/CODES.txt; next free L10-P-SM31, L5-N-LG53, round col16.
+
+## 2026-12-16 — Slinger round 16: the raised one's legs
+- The user: "the left leg on the slinger holding the missile launcher still looks kind of weird", and asked to see all four side by side again.
+- Found on L10-P-SM30: round 15's NB2 edit had given the leg on the image's right (his left) a bulky pale knee pad and a wide shin plate; the other thigh kept a pale strip beside the holstered gun.
+- Its legs lie exactly over the Legionnaire (Sabre)'s, LC28 moved 96 px down (same block-out pose). `legs_col16.py` copies LC28's right leg from the knee down and its left leg below the hand, tone-fitted: L10-P-SM35. A first pass (SM31, lower legs only) with NB2 thigh repaints (prompts_col16e/th, SM32-34) wasn't used.
+- Side-by-side page version 3: Legionnaire LC28 + LG7, Slinger SM35 + LG52. Codes in $S/col16f/CODES.txt; next free L10-P-SM36, L5-N-LG53, round col17.
