@@ -23,7 +23,7 @@ GDO vehicle upgrade structure. Allows the building of more advanced vehicles. Ha
 (named by the user, 2026-12-13) A **one-off** technology (user, answering whether Advanced Mechanics has one-offs; designer reading that it is researched here): **longer Range** for barrel weapons:
 - **Artillery Rig**: **+2 grid units** (12 → **14**); its MinRange is unchanged (designer reading).
 - **Twister** (machine gun): **+2 grid units** (6 → **8**). Its mines are not affected.
-- **Peacekeeper**: **+1 grid unit** (4 → **5**), both forms (Peacekeeper (Shielded) can't attack, so it matters once the shield is lowered).
+- **Peacekeeper**: **+1 grid unit** (3 → **4**, its Range since 2026-12-16; was written 4 → 5), both forms (Peacekeeper (Shielded) can't attack, so it matters once the shield is lowered).
 - Applies at once to every unit on the map (shared research rule 1). A longer Range also widens what the unit engages by itself, since acquisition follows weapon range (systems/controls/behaviors.md).
 - **Note** (designer): a researched Twister's Range 8 is beyond its SightRange 6 unless Improved Communications is also researched (SightRange 8); it then needs someone else's vision for its longest shots. The Peacekeeper's Range 5 equals its SightRange 5.
 - **Placeholder** (designer, 2026-12-13): **150 Space Crystals + 4 Supplies**, **960 frames (60 s)** (a one-off adds Supplies, per the GDO guidance). Requirement: none beyond Advanced Mechanics (user, 2026-12-14: GDO one-offs need no further requirements).
