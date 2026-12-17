@@ -15,9 +15,9 @@ const NORTH: ObjectId = ObjectId(1);
 const RECRUITS: [u32; 4] = [2, 3, 4, 5];
 /// Player 2's Temple, on tiles (17, 2) to (19, 4); its Storage stands east of it.
 const TEMPLE: ObjectId = ObjectId(6);
-/// Player 1's Prayer-mobile of the south (id 8), on tile (6, 12), facing east, which casts Suppress.
+/// Player 1's Prayer-mobile of the south (id 8), on tile (8, 12), facing east, which casts Suppress.
 const SOUTH: ObjectId = ObjectId(8);
-/// Player 1's three Militants, 3 tiles ahead of [`SOUTH`], north to south.
+/// Player 1's three Militants, 1 tile ahead of [`SOUTH`] and so inside its Suppress circle, north to south.
 const MILITANTS: [u32; 3] = [9, 10, 11];
 /// Player 2's six Recruits, at the map's eastern edge, which charge the Militants.
 const CHARGERS: [u32; 6] = [12, 13, 14, 15, 16, 17];
@@ -87,7 +87,7 @@ pub(crate) fn cults_prayer_mobile() -> Game {
     builder = builder
         .spawn(ObjectKind::Temple, Some(P2), SpawnAt::Tile(TilePos::new(17, 2)))
         .spawn(ObjectKind::Storage, Some(P2), SpawnAt::Tile(TilePos::new(25, 1)))
-        .spawn(ObjectKind::PrayerMobile, Some(P1), at(6, 12));
+        .spawn(ObjectKind::PrayerMobile, Some(P1), at(8, 12));
     for y in [11, 12, 13] {
         builder = builder.spawn(ObjectKind::Militant, Some(P1), at(9, y));
     }
@@ -102,7 +102,7 @@ pub(crate) fn cults_prayer_mobile() -> Game {
         (INSPIRE, cast(NORTH, AreaAbility::Inspire, point(12, 3))),
         (INSPIRE, order(P1, RECRUITS, OrderKind::Attack(TEMPLE))),
         (CHARGE, order(P2, CHARGERS, OrderKind::AttackMove(point(9, 12)))),
-        (SUPPRESS, cast(SOUTH, AreaAbility::Suppress, point(6, 12))),
+        (SUPPRESS, cast(SOUTH, AreaAbility::Suppress, point(8, 12))),
     ];
     Game {
         scenario: builder.build(),

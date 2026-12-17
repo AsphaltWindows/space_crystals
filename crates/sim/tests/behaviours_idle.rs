@@ -13,8 +13,8 @@ use sc_sim::{
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 4, Sight 5
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 3, Sight 5
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 3, Sight 7
+const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 4, Sight 7
 
 const GUARD_HALF: f32 = 18.0; // half a Guard's Silhouette, su
 const PK_HALF: f32 = 12.0; // half a Peacekeeper's Silhouette, su
@@ -163,10 +163,10 @@ fn a_target_that_leaves_sight_leaves_the_idle_unit_where_it_is() {
 #[test]
 fn a_unit_on_hold_attacks_what_it_reaches_and_never_moves() {
     let at = v(300.0, 500.0);
-    let enemy_at = |reach: f32| at + v(0.0, reach + 18.0);
+    let enemy_at = |reach: f32| at + v(0.0, reach + PK_HALF);
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, PK, P1, at)
-        .spawn_unit_at(1, GUARD, P2, enemy_at(270.0))
+        .spawn_unit_at(1, PK, P2, enemy_at(206.0))
         .order_at(2, P1, &[id(1)], OrderKind::Hold, false)
         .order_at(2, P2, &[id(2)], OrderKind::Hold, false);
     t.run_until(40);
@@ -174,7 +174,7 @@ fn a_unit_on_hold_attacks_what_it_reaches_and_never_moves() {
     assert_eq!(target(&t, 1), None, "in sight, out of range: nothing to do");
     assert_eq!(attack_ticks(&t, 1), [] as [Tick; 0]);
     // In range: it turns south and fires.
-    teleport(&mut t, 41, 2, enemy_at(250.0));
+    teleport(&mut t, 41, 2, enemy_at(186.0));
     t.run_until(41);
     assert_eq!(target(&t, 1), Some(id(2)));
     t.run_until(60);
@@ -186,7 +186,7 @@ fn a_unit_on_hold_attacks_what_it_reaches_and_never_moves() {
         unit.facing
     );
     // Out of range again: it lets go, and stays.
-    teleport(&mut t, 61, 2, enemy_at(262.0));
+    teleport(&mut t, 61, 2, enemy_at(198.0));
     t.run_until(61);
     assert_eq!(target(&t, 1), None, "disengaged in the same tick");
     t.run_until(200);
@@ -194,8 +194,8 @@ fn a_unit_on_hold_attacks_what_it_reaches_and_never_moves() {
     assert_eq!(pos(&t, 1), at, "it never moved");
     assert_eq!(
         pos(&t, 2),
-        enemy_at(262.0),
-        "nor did the Guard, out of its own range all along"
+        enemy_at(198.0),
+        "nor did the other Peacekeeper, out of its own range all along"
     );
     assert!(!is_idle(&t, 1), "Hold never completes");
 }
@@ -270,11 +270,11 @@ fn own_and_neutral_units_are_never_picked_and_a_move_doesnt_engage() {
         0
     );
 
-    // An enemy Guard holds 197 su off the Peacekeeper's way; the Peacekeeper walks past it and on. (Far enough for the
-    // Guard's hits of 17 land twice only: a third would kill the Peacekeeper.)
+    // An enemy Peacekeeper holds 197 su off the Peacekeeper's way; the Peacekeeper walks past it and on. (Far enough
+    // for the Peacekeeper's hits of 17 land twice only: a third would kill the Peacekeeper.)
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, PK, P1, v(300.0, 500.0))
-        .spawn_unit_at(1, GUARD, P2, v(700.0, 697.0))
+        .spawn_unit_at(1, PK, P2, v(700.0, 697.0))
         .order_at(2, P2, &[id(2)], OrderKind::Hold, false)
         .order_at(2, P1, &[id(1)], OrderKind::Move(Target::Point(v(890.0, 500.0))), false);
     t.run_until(2);
@@ -354,18 +354,23 @@ fn first_hit(t: &mut TestSim, attacker: u32, target: u32) -> Tick {
     t.sim().tick()
 }
 
-/// `> Responding to attack while idle` (and 2): a Peacekeeper on Hold Position hits an idle Guard whose edge is 252 su
-/// from its centre, within its Range (256 su) but beyond the Guard's acquisition reach (the Peacekeeper's edge 258 su
-/// from the Guard's centre, the reach 256). The hit is recorded until the Guard's next turn, whose scan acquires the
-/// Peacekeeper. The Guard charges, the Peacekeeper kept 252 su ahead of it, out of its Range, and it chases to
-/// IdleLeashDistance from where it stood, then walks back there.
+/// A Rocketman's distance from a Guard's edge when it shoots from beyond the Guard's acquisition reach (6 grid units:
+/// SightRange 7 less 1) yet within its own Range (7) and the Guard's sight (7), where a Peacekeeper's Range of 3
+/// doesn't reach.
+const SHOT_FROM_BEYOND_SU: f32 = 380.0;
+
+/// `> Responding to attack while idle` (and 2): a Rocketman on Hold Position hits an idle Guard whose edge is 380 su
+/// from its centre, within its Range (448 su) but beyond the Guard's acquisition reach (the Rocketman's edge 386 su
+/// from the Guard's centre, in its sight of 448, the reach 384). The hit is recorded until the Guard's next turn, whose
+/// scan acquires the Peacekeeper. The Guard charges, the Rocketman kept 380 su ahead of it, out of its Range, and it
+/// chases to IdleLeashDistance from where it stood, then walks back there.
 #[test]
 fn an_idle_guard_shot_from_beyond_its_reach_charges_within_its_leash_and_returns() {
     let origin = v(300.0, 500.0);
-    let ahead = |at: Vec2| at + v(18.0 + 252.0, 0.0);
+    let ahead = |at: Vec2| at + v(18.0 + SHOT_FROM_BEYOND_SU, 0.0);
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, GUARD, P1, origin)
-        .spawn_unit_at(1, PK, P2, ahead(origin))
+        .spawn_unit_at(1, ObjectKind::Rocketman, P2, ahead(origin))
         .order_at(2, P2, &[id(2)], OrderKind::Hold, false);
     first_hit(&mut t, 2, 1);
     assert_eq!(record(&t, 1), Some(id(2)), "recorded as it hits");
@@ -392,14 +397,19 @@ fn an_idle_guard_shot_from_beyond_its_reach_charges_within_its_leash_and_returns
 }
 
 /// `> Responding to attack while idle`: a unit with an auto-acquired target keeps it. An idle Guard
-/// fighting an enemy Guard in its reach keeps it when a Peacekeeper hits it from beyond its reach.
+/// fighting an enemy Guard in its reach keeps it when a Rocketman hits it from beyond its reach.
 #[test]
 fn an_engaged_unit_keeps_its_target_when_another_enemy_hits_it() {
     let origin = v(600.0, 500.0);
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, GUARD, P1, origin)
         .spawn_unit_at(1, GUARD, P2, origin + v(18.0 + 100.0 + 18.0, 0.0))
-        .spawn_unit_at(1, PK, P2, origin - v(18.0 + 252.0, 0.0))
+        .spawn_unit_at(
+            1,
+            ObjectKind::Rocketman,
+            P2,
+            origin - v(18.0 + SHOT_FROM_BEYOND_SU, 0.0),
+        )
         .order_at(2, P2, &[id(2), id(3)], OrderKind::Hold, false);
     first_hit(&mut t, 3, 1);
     assert_eq!(record(&t, 1), None, "engaged: no record");
@@ -409,13 +419,18 @@ fn an_engaged_unit_keeps_its_target_when_another_enemy_hits_it() {
 }
 
 /// `> Responding to attack while idle` is idle's only: a Guard on Hold Position and one on an AttackMove, which a
-/// Peacekeeper hits from beyond their reach, don't answer it; the first doesn't move, the second goes on its way.
+/// Rocketman hits from beyond their reach, don't answer it; the first doesn't move, the second goes on its way.
 #[test]
 fn units_on_hold_or_attack_moving_dont_answer_a_hit() {
     let origin = v(300.0, 500.0);
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, GUARD, P1, origin)
-        .spawn_unit_at(1, PK, P2, origin + v(18.0 + 252.0, 0.0))
+        .spawn_unit_at(
+            1,
+            ObjectKind::Rocketman,
+            P2,
+            origin + v(18.0 + SHOT_FROM_BEYOND_SU, 0.0),
+        )
         .order_at(2, P1, &[id(1)], OrderKind::Hold, false)
         .order_at(2, P2, &[id(2)], OrderKind::Hold, false);
     first_hit(&mut t, 2, 1);
@@ -428,7 +443,11 @@ fn units_on_hold_or_attack_moving_dont_answer_a_hit() {
     let goal = v(2300.0, 900.0);
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, GUARD, P1, v(2300.0, 100.0))
-        .spawn_unit_at(1, PK, P2, v(2300.0 - 18.0 - 252.0, 500.0))
+        // A Demolisher (Range 8, Sight 8, a direct hit) hits the walking Guard from beyond its reach of 6. A Rocketman
+        // stands in no better: placed within its Range (420 su off) it fires, aims and cools down all the way, but its
+        // missile is area damage that flies to where the Guard was and misses a walking target (measured: no hit in the
+        // 110 ticks the Guard took to pass); at 480 su the Guard is out of its Range of 7.
+        .spawn_unit_at(1, ObjectKind::Demolisher, P2, v(2300.0 - 18.0 - 480.0, 500.0))
         .order_at(2, P1, &[id(1)], OrderKind::AttackMove(goal), false)
         .order_at(2, P2, &[id(2)], OrderKind::Hold, false);
     // From the tick after its order: the Guard is spawned in tick 1 and ordered in tick 2.

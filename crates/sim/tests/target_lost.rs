@@ -332,11 +332,11 @@ fn an_idle_unit_stops_where_its_target_left_sight_and_takes_it_again_within_its_
 /// vanishes into the fog (set far off).
 #[test]
 fn a_target_lost_in_the_fog_ends_a_detour_round_friends_where_the_unit_is() {
-    // The Guard's edge is at x 1138; Peacekeeper 2's at 1388, 250 su off, within its Range (256). Peacekeeper 3
-    // can't get within it straight on: right behind Peacekeeper 2, its edge would be at 1412. It starts 1.59 su short
-    // of that, facing west: its first step closes to contact, and it goes round the row from there.
+    // The Guard's edge is at x 1208; Peacekeeper 2's at 1388, 180 su off, within its Range (192). Peacekeeper 3 can't
+    // get within it straight on: right behind Peacekeeper 2, its edge would be at 1412, 204 su off. It starts 1.59 su
+    // short of that, facing west: its first step closes to contact, and it goes round the row from there.
     let mut builder = ScenarioBuilder::new(&open())
-        .spawn(GUARD, Some(P2), SpawnAt::Point(v(1120.0, 288.0)))
+        .spawn(GUARD, Some(P2), SpawnAt::Point(v(1190.0, 288.0)))
         .spawn(PK, Some(P1), SpawnAt::Point(v(1400.0, 288.0)))
         .spawn(PK, Some(P1), SpawnAt::Point(v(1425.59, 288.0)));
     // 2 su apart: a Peacekeeper doesn't fit between them.

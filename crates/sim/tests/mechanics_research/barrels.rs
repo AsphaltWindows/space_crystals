@@ -53,16 +53,16 @@ fn hits_from_where_it_stands(shooter: ObjectKind, target: ObjectKind, gap: f32, 
     t.sim().object(shooter_id).expect("the shooter").pos == SHOOTER_AT
 }
 
-/// A Peacekeeper (Range 4, 5 with the research) and a target 4.5 grid units off: it hits from where it stands only
+/// A Peacekeeper (Range 3, 4 with the research) and a target 3.5 grid units off: it hits from where it stands only
 /// with Reinforced Barrels.
 #[test]
-fn a_researched_peacekeeper_hits_a_target_4_5_gu_off_without_moving() {
+fn a_researched_peacekeeper_hits_a_target_3_5_gu_off_without_moving() {
     let (shooter, target) = (ObjectKind::Peacekeeper, ObjectKind::FieldEngineer);
     assert!(
-        !hits_from_where_it_stands(shooter, target, 4.5, false),
-        "out of Range 4"
+        !hits_from_where_it_stands(shooter, target, 3.5, false),
+        "out of Range 3"
     );
-    assert!(hits_from_where_it_stands(shooter, target, 4.5, true), "within Range 5");
+    assert!(hits_from_where_it_stands(shooter, target, 3.5, true), "within Range 4");
 }
 
 /// A Twister's machine gun (Range 6, 8 with the research) and a Sparrow 7 grid units off: it hits from where it stands
@@ -104,25 +104,31 @@ fn reinforced_barrels_leave_the_rigs_min_range() {
     assert!(hits_from_where_it_stands(shooter, target, 3.5, true), "past MinRange 3");
 }
 
-/// Auto-targeting on: an idle Peacekeeper of player 1's and a Field Engineer of player 2's whose edge is 312 su from
-/// the Peacekeeper's centre, past its acquisition reach of 268 su (12 su of its half-width and Range 4) and within the
-/// 332 su it reaches with Reinforced Barrels. It hits the target by itself only with the research, from where it
-/// stands.
+/// Auto-targeting on: an idle deployed Artillery Rig of player 1's (SightRange 6, Range 12, 14 with Reinforced Barrels:
+/// its Range sets its acquisition reach, which the research widens; a Peacekeeper's reach is its sight less 1, past its
+/// Range with or without the research) and a Field Engineer of player 2's whose edge is 832 su (13 grid units) from the
+/// Rig's centre, past its acquisition reach of 768 su (the larger of its sight less 1 and its Range, 12 grid units) and
+/// within the 896 su it reaches with Reinforced Barrels. It hits the target by itself only with the research, from
+/// where it stands.
 #[test]
-fn a_researched_idle_peacekeeper_acquires_a_target_312_su_off() {
+fn a_researched_idle_rig_acquires_a_target_832_su_off() {
     for researched in [false, true] {
         let mut t = gdo().start();
         t.debug_at(1, resources(BANK, 10));
         run_checked(&mut t, 1);
-        let peacekeeper = spawn(&mut t, ObjectKind::Peacekeeper, P1, SpawnAt::Point(SHOOTER_AT));
+        let rig = spawn(&mut t, ObjectKind::ArtilleryRigDeployed, P1, SpawnAt::Point(SHOOTER_AT));
         if researched {
             let now = t.sim().tick() + 1;
             t.grant_at(now, P1, BARRELS);
             run_checked(&mut t, now);
         }
         let half = ObjectKind::FieldEngineer.def().half_extents().expect("a unit").x;
-        let at = Vec2::new(SHOOTER_AT.x + 312.0 + half, SHOOTER_AT.y);
+        let at = Vec2::new(SHOOTER_AT.x + 832.0 + half, SHOOTER_AT.y);
         let target = spawn(&mut t, ObjectKind::FieldEngineer, P2, SpawnAt::Point(at));
+        // Holding position: an idle Field Engineer would otherwise wander about.
+        let now = t.sim().tick() + 1;
+        t.order_at(now, P2, &[target], sc_sim::OrderKind::Hold, false);
+        run_checked(&mut t, now);
         spawn(
             &mut t,
             ObjectKind::FieldEngineer,
@@ -136,6 +142,6 @@ fn a_researched_idle_peacekeeper_acquires_a_target_312_su_off() {
             "researched: {researched}, hits: {:?}",
             hits_on(&t, target)
         );
-        assert_eq!(t.sim().object(peacekeeper).expect("the Peacekeeper").pos, SHOOTER_AT);
+        assert_eq!(t.sim().object(rig).expect("the Rig").pos, SHOOTER_AT);
     }
 }

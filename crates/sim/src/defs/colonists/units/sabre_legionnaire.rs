@@ -25,7 +25,7 @@ pub(crate) const SABRE_LEGIONNAIRE: ObjectDef = ObjectDef {
     selectable: true,
     destructible: true,
     groupable: true,
-    sight_range: 5.0,
+    sight_range: 7.0,
     max_hp: Some(80.0),
     max_shields: Some(15.0),
     armor: Armor { point: 0.0, full: 0.0 },

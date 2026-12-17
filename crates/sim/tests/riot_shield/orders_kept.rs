@@ -21,7 +21,7 @@ fn an_attack_behind_a_raised_shield_follows_the_target_and_resumes_once_lowered(
         let mut t = spawned(
             &[
                 (PK, P1, Vec2::new(300.0, 300.0)),    // 1
-                (GUARD, P2, Vec2::new(530.0, 300.0)), // 2, beyond its own Range of 1
+                (GUARD, P2, Vec2::new(500.0, 300.0)), // 2, beyond its own Range of 1
             ],
             false,
         );

@@ -134,7 +134,7 @@ struct Handover {
     lost: Option<Tick>,
 }
 
-/// Player 2's Guard (1) stands on (20, 5). Player 1's scout (2) on (16, 3) sees it at the edge of its sight and walks
+/// Player 2's Guard (1) stands on (20, 5). Player 1's scout (2) on (14, 3) sees it at the edge of its sight and walks
 /// away west from tick 2; player 1's Peacekeeper (3), `distance` su west of the Guard, is ordered after it (`order`)
 /// in tick 2 and closes in, and its own sight takes the Guard over. Run to tick 80.
 fn handover(distance: f32, order: OrderKind) -> Handover {
@@ -142,7 +142,7 @@ fn handover(distance: f32, order: OrderKind) -> Handover {
     let guard = centre(20, 5);
     t.without_auto_targeting()
         .spawn_unit_at(1, ObjectKind::Guard, P2, guard)
-        .spawn_unit_at(1, ObjectKind::Peacekeeper, P1, centre(16, 3))
+        .spawn_unit_at(1, ObjectKind::Peacekeeper, P1, centre(14, 3))
         .spawn_unit_at(1, ObjectKind::Peacekeeper, P1, guard - Vec2::new(distance, 0.0))
         .order_at(2, P1, &[ObjectId(2)], move_to(centre(2, 3)), false)
         .order_at(2, P1, &[ObjectId(3)], order, false)
@@ -177,7 +177,7 @@ fn handover(distance: f32, order: OrderKind) -> Handover {
 #[test]
 fn a_short_gap_in_sight_keeps_the_attack_and_the_follow() {
     let (mut shortest, mut longest) = (Tick::MAX, 0);
-    for distance in (344..=420).step_by(2) {
+    for distance in (472..=548).step_by(2) {
         for order in [
             OrderKind::Attack(ObjectId(1)),
             OrderKind::Move(Target::Object(ObjectId(1))),
@@ -215,14 +215,14 @@ fn a_short_gap_in_sight_keeps_the_attack_and_the_follow() {
 }
 
 /// The fog delay keeps only tiles that were in sight, so it leaks nothing (`> Fog delay`). Player 1's Peacekeeper
-/// attacks player 2's, 4.8 grid units ahead at the edge of its sight, which runs east as fast as it: the target steps
+/// attacks player 2's, 6.8 grid units ahead at the edge of its sight, which runs east as fast as it: the target steps
 /// onto a tile ahead that no source of player 1's has seen yet, so it is out of sight at once, and the attack ends in
 /// the next tick, the Peacekeeper standing where it is. The delay smooths what leaves sight, not a target running ahead
 /// of it.
 #[test]
 fn a_target_stepping_onto_a_tile_never_seen_is_lost_at_once() {
     let mut t = ScenarioBuilder::new(&open(48, 12)).start();
-    let start = centre(4, 5) + Vec2::new(4.8 * 64.0, 0.0);
+    let start = centre(4, 5) + Vec2::new(6.8 * 64.0, 0.0);
     t.without_auto_targeting()
         .spawn_unit_at(1, ObjectKind::Peacekeeper, P1, centre(4, 5))
         .spawn_unit_at(1, ObjectKind::Peacekeeper, P2, start)

@@ -39,9 +39,9 @@ fn a_unit_heads_for_a_hidden_wall_sees_it_and_re_routes() {
     let seen_from = t.pos(2);
     let record = t.sim().vision().player(P1).unwrap().record(ObjectId(1));
     assert!(record.is_some(), "seen: remembered");
-    // The SightRange is 5 GU to a tile's centre: the west column of the Generator, 5.5 tiles east of the unit.
+    // The SightRange is 7 GU to a tile's centre: the west column of the Generator.
     let reach = at(25.5, 6.5).distance(seen_from) / SU_PER_GU;
-    assert!((4.9..=5.0).contains(&reach), "seen from {seen_from}, {reach} GU away");
+    assert!((6.9..=7.0).contains(&reach), "seen from {seen_from}, {reach} GU away");
     assert!(known_blocked(t.sim(), P1, WALL, GAP));
     // Within its next staggered check it plans again, around the wall's south end, and gets there.
     t.run(4);

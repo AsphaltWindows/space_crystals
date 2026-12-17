@@ -81,12 +81,12 @@ fn approach(attacker: ObjectKind) -> TestSim {
 
 /// With today's units: an attacker walks up until its **centre is its Range from the target's edge** and stops there
 /// (`systems/combat.md > Range Measurement`): not when its own edge is, so a wider attacker's body adds nothing to its
-/// range. The Peacekeeper (Range 4) stops 4 grid units from the Guard's edge, the Guard (Range 3) 3 from its target's:
+/// range. The Peacekeeper (Range 3) stops 3 grid units from the Guard's edge, the Guard (Range 4) 4 from its target's:
 /// the gap between the edges is that less its half-width. (Two Guards in range of each other trade hits of 17 until
 /// both fall, shortly before tick 200: tick 150 sees them fighting.)
 #[test]
 fn an_attacker_stops_when_its_centre_is_its_range_from_the_targets_edge() {
-    for (attacker, range, speed) in [(PK, 4.0, 4.0), (GUARD, 3.0, 5.0)] {
+    for (attacker, range, speed) in [(PK, 3.0, 4.0), (GUARD, 4.0, 5.0)] {
         // Its longest step: 0.4 of its stride's cycle of 8 ticks in 2 ticks.
         let step = 1.6 * speed;
         let mut t = approach(attacker);
@@ -133,7 +133,7 @@ fn reach_at_start() -> f32 {
 
 /// `> AttackingObject` 4 and 5: the target moves out of range, and the unit goes after it, re-aiming its path as
 /// the target moves; it attacks whenever it is in range, and the order completes when the target is destroyed. A
-/// Guard (5 su per tick, Range 3) hunts a Peacekeeper (4 su per tick) that walks away and then turns south.
+/// Guard (5 su per tick, Range 4) hunts a Peacekeeper (4 su per tick) that walks away and then turns south.
 #[test]
 fn an_attacker_chases_a_moving_target_until_it_is_destroyed() {
     let mut t = ScenarioBuilder::new(OPEN).start();
@@ -156,7 +156,7 @@ fn an_attacker_chases_a_moving_target_until_it_is_destroyed() {
         assert_eq!(current(&t, 1), Some(OrderKind::Attack(id(2))), "the order runs on");
     }
     // The Guard closes in at 1 su per tick; once it has caught up, the target is never far out of its Range.
-    assert!(farthest <= gu(3.0) + 16.0, "the target got {farthest} su away");
+    assert!(farthest <= gu(4.0) + 16.0, "the target got {farthest} su away");
     let hunter = pos(&t, 1);
     assert!(
         hunter.x > 1000.0 && hunter.y > 320.0,

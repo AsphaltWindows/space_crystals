@@ -36,7 +36,7 @@ pub(super) fn assert_infantry(kind: ObjectKind) -> AttackAttrs {
     );
     assert_eq!(
         (def.max_hp, def.max_shields, def.armor, def.sight_range),
-        (Some(45.0), None, Armor::NONE, 5.0),
+        (Some(45.0), None, Armor::NONE, 7.0),
         "{kind:?}"
     );
     assert_eq!(

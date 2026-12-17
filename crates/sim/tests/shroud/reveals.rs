@@ -43,18 +43,19 @@ fn sees(t: &TestSim, player: PlayerId, id: u32) -> (bool, bool) {
     (t.sim().is_visible(player, o), revealed)
 }
 
-/// Player 1's Disciple channels from tick 1; player 2's Peacekeeper on tile (14, 4) of the high ground, 5 grid units
-/// from the Militant, out of player 1's sight there (the Disciple's reaches 5 grid units up to level 1, the
-/// Militant's 4), but its attack reaches 5 grid units down. Player 2 also owns an Extraction Plate, on a patch on tile
-/// (7, 5), under the cloud south of the Disciple: a building of its own with no sight (`factions/gdo/economy.md >
-/// ExtractionPlate`: "SightRange - 0") that a release hits. The Peacekeeper's sight, 6 grid units down to level 0,
-/// doesn't reach the Disciple's tile either, so player 2 doesn't see the Disciple.
+/// Player 1's Disciple channels from tick 1 on tile (5, 4); its Militant stands at x 532, 180 su east of it, inside the
+/// cloud (radius 3 grid units); player 2's Gunner on tile (14, 4) of the high ground, 6.2 grid units from the Militant,
+/// out of player 1's sight there (the Disciple's reaches 5 grid units up to level 1, the Militant's 6), but its attack
+/// reaches 6 grid units down (Range 5, one more from the height). Player 2 also owns an Extraction Plate, on a patch on
+/// tile (7, 5), under the cloud south-east of the Disciple: a building of its own with no sight
+/// (`factions/gdo/economy.md > ExtractionPlate`: "SightRange - 0") that a release hits. The Gunner's sight, 8 grid
+/// units down to level 0, doesn't reach the Disciple's tile either, so player 2 doesn't see the Disciple.
 fn shot_into_the_cloud() -> TestSim {
     let mut t = quiet(
         step(Faction::Gdo)
-            .spawn(DISCIPLE, Some(P1), centre(7, 4))
-            .spawn(MILITANT, Some(P1), centre(9, 4))
-            .spawn(ObjectKind::Peacekeeper, Some(P2), centre(14, 4))
+            .spawn(DISCIPLE, Some(P1), centre(5, 4))
+            .spawn(MILITANT, Some(P1), SpawnAt::Point(glam::Vec2::new(532.0, 288.0)))
+            .spawn(ObjectKind::Gunner, Some(P2), centre(14, 4))
             .spawn(ObjectKind::CrystalPatch, None, SpawnAt::Tile(TilePos::new(7, 5)))
             .spawn(ObjectKind::ExtractionPlate, Some(P2), SpawnAt::Tile(TilePos::new(7, 5)))
             .start(),
@@ -63,13 +64,13 @@ fn shot_into_the_cloud() -> TestSim {
     t.run_until(1);
     assert_eq!(sees(&t, P1, ATTACKER), (false, false), "out of player 1's sight");
     assert_eq!(sees(&t, P2, DISCIPLE_ID), (false, false), "out of player 2's");
-    assert!(sees(&t, P2, VICTIM).0, "the Peacekeeper sees its target");
+    assert!(sees(&t, P2, VICTIM).0, "the Gunner sees its target");
     t
 }
 
 /// An unseen enemy shoots a unit standing under a Shroud cloud: the defender sees the attacker for 1.5 s, although the
-/// damage is buffered. The Peacekeeper fires once at the Militant and is stopped: its shot goes whole into the buffer,
-/// the Militant untouched, and player 1 sees the Peacekeeper, revealed, at the end of the shot's tick and the
+/// damage is buffered. The Gunner fires once at the Militant and is stopped: its shot goes whole into the buffer,
+/// the Militant untouched, and player 1 sees the Gunner, revealed, at the end of the shot's tick and the
 /// `REVEAL_TICKS` − 1 after it, and then not: the release 8 ticks after the shot doesn't renew the reveal.
 #[test]
 fn an_absorbed_shot_reveals_its_unseen_attacker_for_1_5_s() {
@@ -79,8 +80,8 @@ fn an_absorbed_shot_reveals_its_unseen_attacker_for_1_5_s() {
     let shot = t.sim().tick();
     assert_eq!(
         (hp(&t, VICTIM), hits_on(&t, VICTIM), buffer(&t, DISCIPLE_ID)),
-        (45.0, vec![], 10.0),
-        "the Peacekeeper's Damage, buffered"
+        (45.0, vec![], 16.0),
+        "the Gunner's Damage, buffered"
     );
     order(&mut t, shot + 1, P2, &[ATTACKER], OrderKind::Stop);
     while t.sim().tick() < shot + REVEAL_TICKS + 8 {

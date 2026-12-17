@@ -242,10 +242,12 @@ pub(crate) fn gdo_anti_air() -> Game {
                     missiles.normal_taken
                 );
                 // Six are fired, three at each Sparrow, and none misses: a Sparrow already hurt by the normal missiles
-                // falls to the second burst of a volley, and the third lands on nothing.
+                // falls to the second burst of a volley, and the third lands on nothing: of the six, the four on a
+                // Sparrow still standing hit, with the Rocketman's Range and sight of 7 (its LockRange equals its
+                // Range).
                 assert_eq!(missiles.locked, 6, "three locked missiles a Sparrow");
                 assert_eq!(
-                    missiles.locked_hits, 5,
+                    missiles.locked_hits, 4,
                     "every locked missile on a Sparrow standing hits"
                 );
                 assert!(

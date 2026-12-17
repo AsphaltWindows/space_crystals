@@ -1,5 +1,6 @@
-//! The leash rule's checks (`systems/controls/command_behaviors.md > AttackMovingToLocation`), with Ranges no type has yet (`defs::test_defs`). The detour and the PathReference after a
-//! fight are tested with today's units in `tests/attack_move_leash.rs`.
+//! The leash rule's checks (`systems/controls/command_behaviors.md > AttackMovingToLocation`), with Ranges no type has
+//! yet (`defs::test_defs`). The detour and the PathReference after a fight are tested with today's units in
+//! `tests/attack_move_leash.rs`.
 
 use glam::Vec2;
 
@@ -126,24 +127,24 @@ fn a_unit_fights_back_at_an_enemy_beyond_its_leash_within_its_range() {
 }
 
 /// Enemy artillery outranging from far off the route: the unit keeps walking. A Peacekeeper of player 2 given a
-/// Range of 12 grid units (and a SightRange of 13: an artillery's, though with a Damage of 2) holds its position 10
+/// Range of 13 grid units (and a SightRange of 14: an artillery's, though with a Damage of 2) holds its position 11
 /// grid units south of a Guard's route and shoots it as it passes. The Guard sees it (it is given a SightRange of
-/// 11), but out of its own Range of 3 it could only get to it from 7 grid units off its route or more, beyond the
+/// 12), but out of its own Range of 4 it could only get to it from 7 grid units off its route or more, beyond the
 /// leash: it never goes for it, and walks on along its route to its destination.
 #[test]
 fn outranging_artillery_far_off_the_route_is_left_alone() {
     let _artillery = TestDef::unit(ObjectKind::Peacekeeper, |unit| {
         let attack = unit.attack.as_mut().unwrap();
-        (attack.range, attack.damage) = (12.0, 2.0);
+        (attack.range, attack.damage) = (13.0, 2.0);
     });
-    let _sight = SightRanges::with(&[(ObjectKind::Guard, 11.0), (ObjectKind::Peacekeeper, 13.0)]);
+    let _sight = SightRanges::with(&[(ObjectKind::Guard, 12.0), (ObjectKind::Peacekeeper, 14.0)]);
     let mut t = ScenarioBuilder::new(&open()).start();
     t.spawn_unit_at(1, ObjectKind::Guard, P1, FROM)
         .spawn_unit_at(
             1,
             ObjectKind::Peacekeeper,
             P2,
-            Vec2::new(1200.0, FROM.y + 10.0 * SU_PER_GU),
+            Vec2::new(1200.0, FROM.y + 11.0 * SU_PER_GU),
         )
         .order_at(2, P2, &[ENEMY], OrderKind::Hold, false)
         .order_at(2, P1, &[UNIT], OrderKind::AttackMove(TO), false)

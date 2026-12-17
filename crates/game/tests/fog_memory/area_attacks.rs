@@ -61,8 +61,8 @@ fn order(app: &mut App, player: PlayerId, unit: ObjectId, kind: OrderKind) {
 fn a_revealed_shooters_projectile_at_your_object_shows_only_over_your_visible_tiles() {
     let mut app = headless(AppConfig::new(ScenarioBuilder::new(STEP).build()));
     debug(&mut app, DebugCommand::SetAutoTargeting { on: false });
-    spawn_unit(&mut app, P1, 9, 2);
-    spawn_unit(&mut app, P2, 14, 2);
+    spawn_kind(&mut app, VICTIM, P1, 9, 2);
+    shooter(&mut app, P2, 14, 2);
     app.update();
     let (own, shooter) = (ObjectId(1), ObjectId(2));
     order(&mut app, P2, shooter, OrderKind::Attack(own));

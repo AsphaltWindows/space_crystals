@@ -19,7 +19,7 @@ const TUNNEL: ObjectId = ObjectId(1);
 const VAULT: ObjectId = ObjectId(2);
 /// Where a Grenadier (36 × 36) stands on the Tunnel's entry path: its spot (866, 640), the box against Side A.
 const ENTRY: Vec2 = Vec2::new(866.0, 640.0 - 18.0 - 1.0 / 64.0);
-/// Where the Grenadiers throw at in tick 2: within 4 grid units of each, more than 1 grid unit from all of them.
+/// Where the Grenadiers throw at in tick 2: within 5 grid units of each, more than 1 grid unit from all of them.
 const AWAY: Vec2 = Vec2::new(700.0, 450.0);
 
 /// Player 1 (the Syndicate) and player 2 (the GDO) on a flat 64 × 24 map, with player 1's Tunnel ([`TUNNEL`]),

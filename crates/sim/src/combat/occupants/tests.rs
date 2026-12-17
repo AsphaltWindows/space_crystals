@@ -44,7 +44,7 @@ fn objects() -> crate::testing::TestSim {
 
 /// `> Garrisoning > Weapons` and `> Range bonus`: a Recruit inside attacks with the Militant's AttackAttributes, a
 /// Disciple or illusion inside doesn't attack, and Militants and Gunners inside get +2 grid units of Range, Recruits
-/// (who fire the Militant's attack) +1: Range 5, 6 and 7, and no attack for the Disciple; the Gunner's MinRange of 2
+/// (who fire the Militant's attack) +1: Range 4, 5 and 7, and no attack for the Disciple; the Gunner's MinRange of 2
 /// stays.
 #[test]
 fn each_kind_fires_its_own_or_the_militants_attack_with_its_bonus() {
@@ -53,7 +53,7 @@ fn each_kind_fires_its_own_or_the_militants_attack_with_its_bonus() {
     let militant = *weapon_of(ObjectKind::Militant).expect("the Militant's attack");
     let gunner = *weapon_of(ObjectKind::Gunner).expect("the Gunner's attack");
     let ranged = |attrs: AttackAttrs, range: f32| Some(AttackAttrs { range, ..attrs });
-    let expected = [ranged(militant, 5.0), ranged(militant, 6.0), ranged(gunner, 7.0), None];
+    let expected = [ranged(militant, 4.0), ranged(militant, 5.0), ranged(gunner, 7.0), None];
     for (i, (kind, expected)) in INFANTRY.into_iter().zip(expected).enumerate() {
         let o = t.sim().object(ObjectId(i as u32 + 2)).expect("spawned");
         assert_eq!(o.kind, kind);
@@ -88,7 +88,7 @@ fn augmentations_leave_each_kinds_attack_from_inside_as_it_is() {
     let militant = *weapon_of(ObjectKind::Militant).expect("the Militant's attack");
     assert_eq!(
         weapon(fire, &both, l2),
-        Some(AttackAttrs { range: 5.0, ..militant }),
+        Some(AttackAttrs { range: 4.0, ..militant }),
         "exactly the Militant's, with the Recruit's bonus"
     );
     let damage = |o: &Object| crate::combat::cycling_weapon(o, l2).map(|attrs| attrs.damage);

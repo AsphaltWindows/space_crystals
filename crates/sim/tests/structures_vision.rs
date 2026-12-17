@@ -197,7 +197,8 @@ fn a_plate_on_a_patch() {
         )
     };
     assert_eq!(records(&t), (vec![1, 2], true), "both recorded");
-    teleport(&mut t, 2, 3, centre(12, 3));
+    // 8 tiles off (5, 3): beyond the Peacekeeper's sight of 7.
+    teleport(&mut t, 2, 3, centre(13, 3));
     t.run_until(2 + FOG_DELAY_TICKS);
     assert!(!is_visible(&t, P2, 1) && !is_visible(&t, P2, 2));
     assert_eq!(records(&t), (vec![1, 2], true), "both remembered");
@@ -356,18 +357,19 @@ fn ledge() -> String {
 }
 
 /// A scan finds a structure whose nearest tile is in reach, however far its centre lies: a Peacekeeper on high ground
-/// (its acquisition reach there its Range from its centre, 5 over lower ground: 320 su) takes an enemy Deployment
-/// Center the centre of whose nearest tile lies exactly that far from its own centre (`systems/controls/behaviors.md >
-/// BaseAutoTargeting > Active during Idle`, the boundary included), the Deployment Center's centre 6.5 grid units away
-/// (`World::pick`'s cells hold candidates by their centres). Its own eye shows it the Deployment Center.
+/// (its acquisition reach there its sight less 1, its sight 8 over lower ground: 448 su) takes an enemy Deployment
+/// Center the centre of whose nearest tile lies exactly that far from its own centre
+/// (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`, the boundary included), the Deployment
+/// Center's centre 8.5 grid units away (`World::pick`'s cells hold candidates by their centres). Its own eye shows it
+/// the Deployment Center.
 #[test]
 fn a_scan_reaches_a_large_structure_by_its_nearest_tile() {
     let mut t = ScenarioBuilder::new(&ledge())
         .spawn(PK, Some(P1), SpawnAt::Point(Vec2::new(480.0, 288.0))) // 1: on tile (7, 4), level 1
-        .spawn(ObjectKind::DeploymentCenter, Some(P2), tile(12, 3)) // 2: (12, 3) to (15, 6), from x 768
+        .spawn(ObjectKind::DeploymentCenter, Some(P2), tile(14, 3)) // 2: (14, 3) to (17, 6), from x 896
         .start();
     let reach = acquisition_reach_on(PK, Elevation::Level(1), Elevation::Level(0));
-    assert_eq!(centre(12, 4).distance(object(&t, 1).pos), reach);
+    assert_eq!(centre(14, 4).distance(object(&t, 1).pos), reach);
     // The first scan. (Chasing it down the ramp, the Peacekeeper loses the modifier, and with it the target.)
     t.run_until(1);
     assert!(is_visible(&t, P1, 2));

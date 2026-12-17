@@ -138,9 +138,9 @@ fn a_back_off_ends_where_the_unit_is_when_the_target_leaves_the_game() {
 }
 
 /// A deployed Artillery Rig gives feedback and the order ends. The Peacekeeper that can't move is ordered to attack a
-/// Guard that hugs it, with a second Attack queued, on a Guard within its Range. The first order fails in its first
-/// tick with a `SimEvent::TargetTooClose` (the client's `Target too close`); the unit never fires at the near Guard,
-/// the queued order starts in the next tick and the unit fires at the far one.
+/// Guard that hugs it, with a second Attack queued, on a Guard 2.5 grid units off, within its Range. The first order
+/// fails in its first tick with a `SimEvent::TargetTooClose` (the client's `Target too close`); the unit never fires
+/// at the near Guard, the queued order starts in the next tick and the unit fires at the far one.
 #[test]
 fn an_immobile_unit_fails_its_attack_on_a_target_too_close() {
     let _rig = min_range_peacekeeper(false);
@@ -149,7 +149,7 @@ fn an_immobile_unit_fails_its_attack_on_a_target_too_close() {
     t.without_auto_targeting()
         .spawn_unit_at(1, ObjectKind::Peacekeeper, P1, at)
         .spawn_unit_at(1, ObjectKind::Guard, P2, at + Vec2::new(12.0 + 8.0 + 18.0, 0.0))
-        .spawn_unit_at(1, ObjectKind::Guard, P2, at + Vec2::new(0.0, 12.0 + 3.0 * 64.0 + 18.0))
+        .spawn_unit_at(1, ObjectKind::Guard, P2, at + Vec2::new(0.0, 12.0 + 2.5 * 64.0 + 18.0))
         .order_at(2, P1, &[UNIT], OrderKind::Attack(NEAR), false)
         .order_at(2, P1, &[UNIT], OrderKind::Attack(FAR), true)
         .run_until(2);
@@ -182,8 +182,8 @@ fn an_immobile_unit_fails_its_attack_on_a_target_too_close() {
 }
 
 /// Auto-targeting ignores enemies hugging the Rig. The Peacekeeper that can't move, idle, has a Guard of player 2
-/// hugging it and another 3 grid units off, beyond its MinRange and within its Range: it picks the far one, though the
-/// near one is closer and right in front of it. So does one on Hold, which scans its weapon's reach.
+/// hugging it and another 2.5 grid units off, beyond its MinRange and within its Range of 3: it picks the far one,
+/// though the near one is closer and right in front of it. So does one on Hold, which scans its weapon's reach.
 #[test]
 fn auto_targeting_skips_enemies_inside_the_min_range() {
     let _rig = min_range_peacekeeper(false);
@@ -192,7 +192,7 @@ fn auto_targeting_skips_enemies_inside_the_min_range() {
         let mut t = ScenarioBuilder::new(&open()).start();
         t.spawn_unit_at(1, ObjectKind::Peacekeeper, P1, at)
             .spawn_unit_at(1, ObjectKind::Guard, P2, at + Vec2::new(12.0 + 8.0 + 18.0, 0.0))
-            .spawn_unit_at(1, ObjectKind::Guard, P2, at + Vec2::new(0.0, 12.0 + 3.0 * 64.0 + 18.0))
+            .spawn_unit_at(1, ObjectKind::Guard, P2, at + Vec2::new(0.0, 12.0 + 2.5 * 64.0 + 18.0))
             .order_at(2, P2, &[NEAR, FAR], OrderKind::Hold, false);
         if hold {
             t.order_at(2, P1, &[UNIT], OrderKind::Hold, false);

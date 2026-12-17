@@ -22,7 +22,7 @@ pub(crate) const GUNNER: ObjectDef = ObjectDef {
     selectable: true,
     destructible: true,
     groupable: true,
-    sight_range: 5.0,
+    sight_range: 7.0,
     max_hp: Some(45.0),
     armor: Armor { point: 0.0, full: 0.0 },
     needs_flat_ground: false,
@@ -77,7 +77,7 @@ mod tests {
     use crate::defs::Domain;
     use crate::defs::cults::tests::{assert_infantry, timings};
 
-    /// The Militant's body (LightInfantry, 24×24, MaxHP 45, no armour, SightRange 5, MaxSpeed 4) with its gun:
+    /// The Militant's body (LightInfantry, 24×24, MaxHP 45, no armour, SightRange 7, MaxSpeed 4) with its gun:
     /// TailDisjointed, so it can target the ground, ground only, single target, 16 damage from 2 to 5 grid units, no
     /// projectile, one shot every 22 frames (Aim 4, Fire 4, Cooldown 6, Reload 8); Unit Control 1.
     #[test]

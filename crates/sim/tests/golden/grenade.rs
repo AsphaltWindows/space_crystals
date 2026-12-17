@@ -86,7 +86,7 @@ fn slow_until(sim: &Sim, id: ObjectId) -> Option<Tick> {
 /// Shadebringer, which stands at its centre; the slow is held exactly while the last burst's 80 frames last. At
 /// [`REFUSED`] the first Grenadier's R is refused. At [`GO_IN`] it enters the Tunnel Network, empty; the Vault rearms
 /// it there, and at [`EJECT`] it comes out carrying its grenade, and at [`AGAIN`] it is ordered to throw it again at
-/// the clump: it steps in for a tick, the clump out of its range from where it came out, and throws in the tick after.
+/// the clump: where it came out the clump is within the grenade's Range of 5, so it throws in that same tick.
 pub(crate) fn syndicate_grenade() -> Game {
     let mut builder = ScenarioBuilder::new(&open(64, 24))
         .faction(P1, Faction::Syndicate)
@@ -192,9 +192,8 @@ pub(crate) fn syndicate_grenade() -> Game {
                 assert_eq!(throwers, [FIRST, SECOND, FIRST], "{:?}", seen.launches);
                 assert_eq!(seen.launches[0].0, THROW);
                 assert_eq!(
-                    seen.launches[2].0,
-                    AGAIN + 1,
-                    "out of range of the clump where it came out, it steps in for one tick, then throws"
+                    seen.launches[2].0, AGAIN,
+                    "the clump is within the Range of 5 where it came out, so it throws in the tick it is ordered"
                 );
                 assert_eq!(seen.bursts.len(), 3, "{:?}", seen.bursts);
                 assert!(seen.bursts.iter().all(|b| b.1 == CLUMP));

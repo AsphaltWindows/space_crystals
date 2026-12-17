@@ -1521,11 +1521,12 @@ pub(crate) fn carrier() -> Game {
                 assert_eq!(log.launched, launched);
                 // The stopped launch: 7 and 15 stay aboard; the Peacekeeper lives, out of P1's sight.
                 assert_eq!(log.stopped, Some((vec![7, 15], true, false)));
-                // The Raptor dies to the first stream; the Carrier dies over the Rocketmen and throws out 7 and 15,
+                // The Raptor dies to the first stream; the Carrier dies (in tick 3092: the Rocketmen see it at their
+                // sight of 7 and shoot it from their Range of 7) over the Rocketmen and throws out 7 and 15,
                 // both Charged by then, so overcharged (`... > Destroyed`).
                 assert!(log.died.contains(&(2053, 9)), "the Raptor: {:?}", log.died);
-                assert!(log.died.contains(&(3107, 14)), "the Carrier: {:?}", log.died);
-                assert_eq!(log.thrown, [(3107, 7, true), (3107, 15, true)]);
+                assert!(log.died.contains(&(3092, 14)), "the Carrier: {:?}", log.died);
+                assert_eq!(log.thrown, [(3092, 7, true), (3092, 15, true)]);
                 // The aura (`factions/colonists/units/carrier.md > Shield Regeneration Aura`): no Talon loses Shields
                 // while the Carrier exists here, so none regains any, inside it or outside; its gain to a Talon short
                 // of Shields is the lib test

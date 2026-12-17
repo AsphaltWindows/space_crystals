@@ -574,7 +574,37 @@ fn overlapping_patches_expire_separately_and_their_amounts_add() {
 /// sees the Hand; with only an aircraft of player 2's in the circle, no one picks up and nothing is revealed.
 #[test]
 fn the_landing_reveals_the_hand_to_the_players_whose_objects_pick_up() {
-    let (mut t, hand, _, lands_at) = aimed(MILITANT);
+    // The Hand first backs off to 100 su, 700 su (10.9 grid units) from the Militant: with sight 7 the Militant sees it
+    // from where it stands in `field`, and a shot from inside vision reveals nothing
+    // (`core/vision.md > Attacks from outside vision`).
+    let (mut t, hand) = researched();
+    give(
+        &mut t,
+        Command::Order {
+            units: vec![hand],
+            kind: OrderKind::Move(Target::Point(Vec2::new(100.0, 708.0))),
+            queue: false,
+        },
+    );
+    while t.sim().object(hand).unwrap().pos.x > 101.0 {
+        assert!(t.sim().tick() < 400, "the Hand backing off");
+        step_checked(&mut t);
+    }
+    // Player 1's Field Engineer (sight 5, unarmed) 250 su west of the Militant spots it for the Hand, whose own sight
+    // of 7 grid units doesn't reach it from there; the Militant holds position, in the circle.
+    spawn(
+        &mut t,
+        ObjectKind::FieldEngineer,
+        P1,
+        at(TARGET_AT - Vec2::new(250.0, 0.0)),
+    );
+    let target = spawn(&mut t, MILITANT, P2, at(TARGET_AT));
+    let now = t.sim().tick() + 1;
+    t.order_at(now, P2, &[target], OrderKind::Hold, false);
+    run_checked(&mut t, now);
+    toggle(&mut t, hand, true);
+    give(&mut t, attack(hand, target));
+    let (_, lands_at) = until_launched(&mut t, hand, 1);
     let revealed = |t: &TestSim| t.sim().vision().player(P2).unwrap().is_revealed(hand);
     run_checked(&mut t, lands_at - 1);
     assert!(!revealed(&t), "not before the landing");

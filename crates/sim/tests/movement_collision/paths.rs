@@ -65,14 +65,14 @@ fn an_object_spawned_on_the_path_forces_exactly_one_repath() {
     };
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.without_auto_targeting();
-    let goal = v(928.0, 224.0);
-    t.spawn_unit_at(1, PK, P1, v(96.0, 224.0))
+    let goal = v(928.0, 96.0);
+    t.spawn_unit_at(1, PK, P1, v(96.0, 96.0))
         .order_at(2, P1, &[ObjectId(1)], move_to(goal), false)
-        .debug_at(10, station(TilePos::new(8, 8))) // far south of the route
-        .debug_at(30, station(TilePos::new(8, 3))); // across it: x 512..640, y 192..320
+        .debug_at(10, station(TilePos::new(8, 10))) // far south of the route, beyond a sight of 7 GU
+        .debug_at(30, station(TilePos::new(11, 0))); // across it: x 704..832, y 0..128, beyond a sight of 7 GU
     assert_eq!(searches(&mut t, 9), 1, "the order's path");
     assert_eq!(searches(&mut t, 20), 0, "the first station is off the path");
-    // The true grids follow at once; the unit's owner knows of a station only once the unit sees it, 5 GU away.
+    // The true grids follow at once; the unit's owner knows of a station only once the unit sees it, 7 GU away.
     let known = |t: &TestSim| t.sim().path_knowledge().version(P1).unwrap();
     assert_eq!((t.sim().nav_version(), known(&t), t.mover(1).nav_version), (1, 0, 0));
     assert_eq!(t.mover(1).path.len(), 2);

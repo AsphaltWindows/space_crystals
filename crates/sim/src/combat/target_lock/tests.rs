@@ -131,11 +131,12 @@ fn a_lock_takes_lock_on_duration_then_fires_homing_missiles() {
     );
 }
 
-/// A target 1 GU from the Rocketman's edge, inside its MinRange of 2, is fired at once locked; and, with no walk into
-/// range, so is one 6.5 GU away, beyond its Range of 6, that player 1 sees.
+/// A target 1 GU from the Rocketman's edge, inside its MinRange of 2, is fired at once locked; and, with no walk, so
+/// is one at LockRange, its near edge 7 GU from the Rocketman's centre, that player 1 sees (by its other unit: the
+/// centres of the tiles that target covers lie beyond the Rocketman's own sight).
 #[test]
 fn locked_missiles_ignore_min_range_and_reach_lock_range() {
-    for (east, spotter) in [(24.0 + gu(1.0), None), (24.0 + gu(6.5), Some(Vec2::new(700.0, 448.0)))] {
+    for (east, spotter) in [(24.0 + gu(1.0), None), (12.0 + gu(7.0), Some(Vec2::new(700.0, 448.0)))] {
         let mut t = scene(east, spotter);
         order_lock(&mut t, 2, TARGET);
         t.run_until(2 + LOCK_ON + 8);
@@ -174,13 +175,14 @@ fn the_lock_breaks_when_the_target_leaves_lock_range() {
     assert_eq!(t.pos(1), AT);
 }
 
-/// A target 6.5 GU away, within LockRange but beyond the Rocketman's own sight, which player 1's other unit sees,
-/// locked onto; the other unit is taken out of the game, and the lock breaks in the first tick that player 1 doesn't
-/// see the target as it begins (the vision the tick before left, after the fog delay: `core/vision.md > Visible > Fog
-/// delay`), the target still where it stood, within LockRange.
+/// A target 6.75 GU away, within LockRange but beyond the Rocketman's own sight (the centres of the tiles it covers lie
+/// more than 7 GU from the Rocketman's centre), which player 1's other unit sees, locked onto; the other unit is taken
+/// out of the game, and the lock breaks in the first tick that player 1 doesn't see the target as it begins (the
+/// vision the tick before left, after the fog delay: `core/vision.md > Visible > Fog delay`), the target still where
+/// it stood, within LockRange.
 #[test]
 fn the_lock_breaks_when_its_owner_loses_sight_of_the_target() {
-    let east = 24.0 + gu(6.5);
+    let east = 24.0 + gu(6.75);
     let mut t = scene(east, Some(Vec2::new(700.0, 448.0)));
     order_lock(&mut t, 2, TARGET);
     t.run_until(2 + LOCK_ON + 20);

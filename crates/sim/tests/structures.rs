@@ -163,7 +163,9 @@ fn the_barracks_footprint_in_every_orientation() {
 }
 
 /// `systems/units.md > UnitCollision > Ground Collision`: a structure's footprint blocks ground units, exactly its
-/// tiles, and a Peacekeeper walks around a Generator in its way.
+/// tiles, and a Peacekeeper walks around a Generator in its way. It stops at its goal, the tick it arrives: idle there,
+/// it notices the enemy Generator 3.5 grid units away (`systems/controls/behaviors.md > Acquisition reach`, sight 7)
+/// and goes to attack it.
 #[test]
 fn a_peacekeeper_walks_around_a_generator() {
     let mut t = ScenarioBuilder::new(&flat(16, 9))
@@ -184,6 +186,9 @@ fn a_peacekeeper_walks_around_a_generator() {
         let p = t.step().pos(2);
         let overlaps = p.x + 12.0 > lo.x && p.x - 12.0 < hi.x && p.y + 12.0 > lo.y && p.y - 12.0 < hi.y;
         assert!(!overlaps, "over the Generator at {p} in tick {}", t.sim().tick());
+        if t.status(2) == MoveStatus::Arrived {
+            break;
+        }
     }
     assert_eq!(t.status(2), MoveStatus::Arrived);
     assert!(t.pos(2).distance(goal) < 1.0, "{}", t.pos(2));

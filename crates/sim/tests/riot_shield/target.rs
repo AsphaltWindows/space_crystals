@@ -13,17 +13,18 @@ fn current(t: &TestSim, id: u32) -> Option<OrderKind> {
     orders.current.as_ref().map(|active| active.order.kind)
 }
 
-/// Five Peacekeepers of player 1 (ids 1 to 5), ordered to attack player 2's Peacekeeper (Shielded) 6 a tick apart (as
-/// in `toggle::fighting_peacekeepers_all_raise_some_a_few_frames_later`: in tick 7, units 2 to 4 are mid-shot), and
-/// player 1's Peacekeeper (Shielded) 7, its shield up, standing by.
+/// Five Peacekeepers of player 1 (ids 1 to 5, 140 su from it: all within their Range of 3 from the start), ordered to
+/// attack player 2's Peacekeeper (Shielded) 6 a tick apart (as in
+/// `toggle::fighting_peacekeepers_all_raise_some_a_few_frames_later`: in tick 7, units 2 to 4 are mid-shot), and player
+/// 1's Peacekeeper (Shielded) 7, its shield up, standing by.
 fn fighting() -> TestSim {
     let mut t = spawned(
         &[
-            (PK, P1, Vec2::new(300.0, 200.0)),       // 1
-            (PK, P1, Vec2::new(300.0, 260.0)),       // 2
-            (PK, P1, Vec2::new(300.0, 320.0)),       // 3
-            (PK, P1, Vec2::new(300.0, 380.0)),       // 4
-            (PK, P1, Vec2::new(300.0, 440.0)),       // 5
+            (PK, P1, Vec2::new(360.0, 200.0)),       // 1
+            (PK, P1, Vec2::new(360.0, 260.0)),       // 2
+            (PK, P1, Vec2::new(360.0, 320.0)),       // 3
+            (PK, P1, Vec2::new(360.0, 380.0)),       // 4
+            (PK, P1, Vec2::new(360.0, 440.0)),       // 5
             (SHIELDED, P2, Vec2::new(500.0, 320.0)), // 6, its shield up: it never fires back
             (SHIELDED, P1, Vec2::new(150.0, 470.0)), // 7
         ],

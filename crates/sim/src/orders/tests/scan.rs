@@ -118,27 +118,29 @@ fn radius(kind: ObjectKind, source: Elevation, target: Elevation) -> f32 {
     Acquisition::of(kind, weapons_of(kind).cycling().unwrap()).radius(source, target)
 }
 
-/// The radius, part by part: the Guard's sight part (5 − 1 grid units, over its Range 3); the Militant's sight part
-/// (5 − 1, equal to its Range 4); the Gunner's Range (5, over 5 − 1); the deployed Artillery Rig's Range, 12 grid
-/// units, whatever its width: the weapon part is the Range alone, from the centre. The
+/// The radius, part by part: the Guard's sight part (7 − 1 grid units, over its Range 4); the Militant's (7 − 1, over
+/// its Range 3); the Gunner's (7 − 1, over its Range 5); the Rocketman's Range (7, over 7 − 1); the deployed Artillery
+/// Rig's Range, 12 grid units, whatever its width: the weapon part is the Range alone, from the centre. The
 /// ElevationModifier (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`, Acquisition reach):
-/// from high ground the Guard's sight part is 5 grid units, from low ground
-/// 3; the Gunner's ranged weapon part takes it too.
+/// from high ground the Guard's sight part is 7 grid units, from low ground
+/// 5; the Rocketman's ranged weapon part takes it too.
 #[test]
 fn the_radius_is_the_larger_part_from_the_units_centre() {
     let gu = |n: f32| n * SU_PER_GU;
-    assert_eq!(radius(ObjectKind::Guard, LOW, LOW), gu(4.0));
-    assert_eq!(radius(ObjectKind::Militant, LOW, LOW), gu(4.0));
-    assert_eq!(radius(ObjectKind::Gunner, LOW, LOW), gu(5.0));
+    assert_eq!(radius(ObjectKind::Guard, LOW, LOW), gu(6.0));
+    assert_eq!(radius(ObjectKind::Militant, LOW, LOW), gu(6.0));
+    assert_eq!(radius(ObjectKind::Gunner, LOW, LOW), gu(6.0));
+    assert_eq!(radius(ObjectKind::Rocketman, LOW, LOW), gu(7.0));
     assert_eq!(radius(ObjectKind::ArtilleryRigDeployed, LOW, LOW), gu(12.0));
-    assert_eq!(radius(ObjectKind::Guard, HIGH, LOW), gu(5.0));
-    assert_eq!(radius(ObjectKind::Guard, LOW, HIGH), gu(3.0));
-    assert_eq!(radius(ObjectKind::Gunner, HIGH, LOW), gu(6.0));
+    assert_eq!(radius(ObjectKind::Guard, HIGH, LOW), gu(7.0));
+    assert_eq!(radius(ObjectKind::Guard, LOW, HIGH), gu(5.0));
+    assert_eq!(radius(ObjectKind::Rocketman, HIGH, LOW), gu(8.0));
 }
 
 /// The weapon part reads the Range of the attrs it is given, the attack's current effective Range
 /// (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`, Acquisition reach), so a range bonus
-/// moves it: a Militant 2 grid units more reaches 2 farther; a Guard 1 more, its weapon part past its sight part.
+/// moves it: a Gunner 2 grid units more reaches 7, its weapon part past its sight part of 7 − 1; a Militant 2 more
+/// (Range 5) still reaches its sight part.
 #[test]
 fn a_range_bonus_moves_the_weapon_part() {
     let gu = |n: f32| n * SU_PER_GU;
@@ -147,12 +149,12 @@ fn a_range_bonus_moves_the_weapon_part() {
         attrs.range += bonus;
         Acquisition::of(kind, &attrs).radius(LOW, LOW)
     };
+    assert_eq!(raised(ObjectKind::Gunner, 2.0), gu(7.0));
     assert_eq!(raised(ObjectKind::Militant, 2.0), gu(6.0));
-    assert_eq!(raised(ObjectKind::Guard, 1.0), gu(4.0));
 }
 
-/// A lone Guard (36 su wide; SightRange 5, Range 3) and a Peacekeeper whose west edge runs through the sight point of
-/// tile (11, 3), which the Guard's own eye sees from 5 grid units: taken from 4 grid units off its edge, and no
+/// A lone Guard (36 su wide; SightRange 7, Range 4) and a Peacekeeper whose west edge runs through the sight point of
+/// tile (11, 3), which the Guard's own eye sees from 7 grid units: taken from 6 grid units off its edge, and no
 /// farther.
 #[test]
 fn a_lone_guard_takes_a_target_from_its_sight_less_1_gu_off_the_targets_edge() {
@@ -161,7 +163,7 @@ fn a_lone_guard_takes_a_target_from_its_sight_less_1_gu_off_the_targets_edge() {
     takes_from_its_reach(
         &flat(),
         ObjectKind::Guard,
-        4.0 * SU_PER_GU,
+        6.0 * SU_PER_GU,
         edge,
         target,
         peacekeeper_off(edge),
@@ -169,16 +171,16 @@ fn a_lone_guard_takes_a_target_from_its_sight_less_1_gu_off_the_targets_edge() {
     );
 }
 
-/// A Gunner (Range = Sight = 5) acquires a spotted enemy whose edge is 5 grid units from its centre (its Range,
-/// beyond its own sight less 1), and not one just beyond.
+/// A Rocketman (Range = Sight = 7: the infantry's one Range beyond its sight less 1) acquires a spotted enemy whose
+/// edge is 7 grid units from its centre (its Range, beyond its own sight less 1), and not one just beyond.
 #[test]
-fn a_gunner_acquires_a_spotted_enemy_at_its_range_from_its_centre() {
+fn a_rocketman_acquires_a_spotted_enemy_at_its_range_from_its_centre() {
     let edge = TilePos::new(11, 3).center();
-    let reach = 5.0 * SU_PER_GU;
+    let reach = 7.0 * SU_PER_GU;
     let target = ObjectKind::Peacekeeper;
     takes_from_its_reach(
         &flat(),
-        ObjectKind::Gunner,
+        ObjectKind::Rocketman,
         reach,
         edge,
         target,
@@ -206,7 +208,7 @@ fn a_wide_vehicle_s_weapon_part_is_its_range_alone() {
     );
 }
 
-/// A Deployment Center on tiles (10, 2) to (13, 5), spotted: taken from 4 grid units off its west edge, x 640.
+/// A Deployment Center on tiles (10, 2) to (13, 5), spotted: taken from 6 grid units off its west edge, x 640.
 #[test]
 fn a_structure_is_taken_from_the_reach_off_its_edge() {
     let edge = TilePos::new(10, 3).corner() + Vec2::new(0.0, SU_PER_GU / 2.0);
@@ -214,7 +216,7 @@ fn a_structure_is_taken_from_the_reach_off_its_edge() {
     takes_from_its_reach(
         &flat(),
         ObjectKind::Guard,
-        4.0 * SU_PER_GU,
+        6.0 * SU_PER_GU,
         edge,
         ObjectKind::DeploymentCenter,
         spawn,
@@ -224,18 +226,18 @@ fn a_structure_is_taken_from_the_reach_off_its_edge() {
 
 /// The ElevationModifier (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`, Acquisition
 /// reach): the Guard on level 1, the Peacekeeper below on level 0, takes it from
-/// 6 − 1 grid units off its edge, 1 grid unit farther than on flat ground. The Peacekeeper's west edge runs through
-/// tile (10, 3)'s centre: the Guard, which sets off toward it on taking it, still stands on level 1 at the scan of tick
-/// 3 after its first two strides, 16 su (`systems/units.md > StrideMovement`); from tile (11, 3) they would take it
+/// 8 − 1 grid units off its edge, 1 grid unit farther than on flat ground. The Peacekeeper's west edge runs through
+/// tile (12, 3)'s centre: the Guard, which sets off toward it on taking it, still stands on level 1 at the scan of tick
+/// 3 after its first two strides, 16 su (`systems/units.md > StrideMovement`); from tile (13, 3) they would take it
 /// onto the ramp, where it lets go.
 #[test]
 fn high_ground_grows_the_sight_part() {
-    let edge = TilePos::new(10, 3).center();
+    let edge = TilePos::new(12, 3).center();
     let target = ObjectKind::Peacekeeper;
     takes_from_its_reach(
         &plateau(),
         ObjectKind::Guard,
-        5.0 * SU_PER_GU,
+        7.0 * SU_PER_GU,
         edge,
         target,
         peacekeeper_off(edge),
@@ -320,8 +322,8 @@ fn an_idle_artillery_piece_takes_only_what_it_can_hit_from_where_it_stands() {
     }
 }
 
-/// Dropping a target: a Guard holding a Peacekeeper 200 su off lets go of it once it stands 300
-/// su off, beyond the reach (4 grid units) though the Guard's owner still sees it, and takes nothing else.
+/// Dropping a target: a Guard holding a Peacekeeper 200 su off lets go of it once it stands 420
+/// su off, beyond the reach (6 grid units) though the Guard's owner still sees it, and takes nothing else.
 #[test]
 fn an_idle_unit_drops_a_target_that_leaves_its_reach() {
     let at = TilePos::new(3, 3).center();
@@ -336,7 +338,7 @@ fn an_idle_unit_drops_a_target_that_leaves_its_reach() {
         Some(spotter),
     );
     assert!(holds(&t), "acquired");
-    let far = match peacekeeper_off(at + Vec2::new(300.0, 0.0)) {
+    let far = match peacekeeper_off(at + Vec2::new(420.0, 0.0)) {
         SpawnAt::Point(p) => p,
         _ => unreachable!(),
     };

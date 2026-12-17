@@ -301,7 +301,9 @@ fn a_cast_range_is_from_the_casters_centre() {
 }
 
 /// Queued between two Moves, the cast comes at its turn and the caster moves on; a step whose target died meanwhile,
-/// or whose cost the energy no longer covers, is dropped with the refusal event, and the next step runs.
+/// or whose cost the energy no longer covers, is dropped with the refusal event, and the next step runs. Player 2's
+/// [`ENEMY`] and [`HIDDEN`] are removed first: within their acquisition reach (6 grid units), they would fight the
+/// caster on its Moves and the target before its turn.
 #[test]
 fn a_queued_cast_comes_at_its_turn_or_is_dropped() {
     let first = Vec2::new(300.0, 1000.0);
@@ -328,6 +330,7 @@ fn a_queued_cast_comes_at_its_turn_or_is_dropped() {
     };
     for case in ["cast", "target died", "energy spent"] {
         let (_defs, mut sim) = game(spell(CastCost::Fixed(50.0), None, CastTargets::Own), 60.0);
+        sim.remove_objects(&[ENEMY, HIDDEN]);
         assert_eq!(casts(&step(&mut sim, queue(OWN))), [], "{case}: its turn hasn't come");
         match case {
             "target died" => sim.remove_objects(&[OWN]),

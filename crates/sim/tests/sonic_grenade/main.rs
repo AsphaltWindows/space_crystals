@@ -33,7 +33,7 @@ const SLOW: Tick = 80;
 /// Player 1's thrower, at [`FROM`].
 const THROWER: ObjectId = ObjectId(1);
 const FROM: Vec2 = Vec2::new(200.0, 320.0);
-/// The point aimed at: 240 su east of [`FROM`], inside the grenade's Range of 4 grid units.
+/// The point aimed at: 240 su east of [`FROM`], inside the grenade's Range of 5 grid units.
 const AT: Vec2 = Vec2::new(440.0, 320.0);
 
 /// The game: player 1's Grenadier at [`FROM`] (id 1), then `units` (kind, owner, position) by id from 2, then player
@@ -229,11 +229,11 @@ fn a_second_burst_restarts_the_slow_and_never_deepens_it() {
     assert_eq!(buffs(&t, guard), slowed(again + SLOW), "outlasts the first");
 }
 
-/// Out of range: a throw at a point 8 grid units east. The Grenadier walks east, throws as soon as the point is within
-/// its grenade's Range of 4 grid units of its edge, from there, and stops; the grenade bursts at the point.
+/// Out of range: a throw at a point 9 grid units east. The Grenadier walks east, throws as soon as the point is within
+/// its grenade's Range of 5 grid units of its edge, from there, and stops; the grenade bursts at the point.
 #[test]
 fn out_of_range_the_grenadier_walks_into_range_then_throws() {
-    let at = FROM + Vec2::new(512.0, 0.0);
+    let at = FROM + Vec2::new(576.0, 0.0);
     let mut t = game(&[]);
     t.at(2, P1, throw(&[THROWER], at));
     let burst = until_burst(&mut t);
@@ -245,7 +245,7 @@ fn out_of_range_the_grenadier_walks_into_range_then_throws() {
     // Range from the thrower's edge to the point (`systems/combat.md > Range Measurement`).
     let gap = Shape::silhouette(GRENADIER, from, 0.0).distance_to(at);
     assert!(
-        from.x > FROM.x + 200.0 && gap <= 256.0,
+        from.x > FROM.x + 200.0 && gap <= 320.0,
         "thrown from within range: {from}, {gap} su off"
     );
     assert_eq!(bursts(&t), [(burst, THROWER, at)]);

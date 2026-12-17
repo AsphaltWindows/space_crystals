@@ -172,15 +172,15 @@ fn damage_taken_before_or_while_deploying_stays_taken() {
 }
 
 /// Enemy auto-targeting treats a deploying Beacon as a structure during the 3 s: the targeting
-/// takes the Beacon's 2 × 2 footprint for its shape. Player 2's Peacekeeper 4 holds 310 space units east of the
-/// centre of the site (`OrderKind::Hold`: it engages what its weapon reaches, 4 grid units, 256 space units edge to
-/// edge). The walking Drone, 36 across, never comes nearer than that centre (280 between the boxes), and is never
-/// shot; the Beacon under deployment, 128 across, is within reach (234), and is shot.
+/// takes the Beacon's 2 × 2 footprint for its shape. Player 2's Peacekeeper 4 holds 240 space units east of the
+/// centre of the site (`OrderKind::Hold`: it engages what its weapon reaches, 3 grid units, 192 space units edge to
+/// edge). The walking Drone, 36 across, never comes nearer than that centre (210 between the boxes), and is never
+/// shot; the Beacon under deployment, 128 across, is within reach (164), and is shot.
 #[test]
 fn enemy_auto_targeting_takes_a_deploying_beacon_for_the_structure() {
     let centre = deploy::site(SITE).center();
     let mut t = base()
-        .spawn(Peacekeeper, Some(P2), SpawnAt::Point(centre + Vec2::new(310.0, 0.0)))
+        .spawn(Peacekeeper, Some(P2), SpawnAt::Point(centre + Vec2::new(240.0, 0.0)))
         .start();
     t.order_at(1, P2, &[id(4)], OrderKind::Hold, false);
     let start = deployed(&mut t);

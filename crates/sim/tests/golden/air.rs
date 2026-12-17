@@ -64,8 +64,8 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 /// Crystals, 320 frames each), all its 225 Space Crystals. Each takes off at its tick of [`TAKEOFFS`], the Recruit
 /// inside the longest first, over the runway's B end at IdleSpeed, on its takeoff run, and flies along the runway, then
 /// to the rally point, where it circles. At [`ATTACK`] the three AttackMove onto player 2's Militant (id 5) and Guard
-/// (id 6) behind it, and strafe them: they kill the Militant, which outranges them (4 grid units to 3) and hits them
-/// from the first, and hit the Guard, 80 HP behind PointArmor 1, which kills all three, the last at tick 1525.
+/// (id 6) behind it, and strafe them: they kill the Militant, which hits them back (its Range of 3 is theirs), and hit
+/// the Guard, 80 HP behind PointArmor 1, which kills all three, the last at tick 1525.
 pub(crate) fn cults_air() -> Game {
     let mut builder =
         ScenarioBuilder::new(&open(40, 18)).spawn(ObjectKind::Airstrip, Some(P1), SpawnAt::Tile(TilePos::new(30, 8)));

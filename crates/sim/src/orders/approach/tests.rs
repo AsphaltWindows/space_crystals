@@ -314,8 +314,8 @@ fn a_bike_s_way_never_turns_more_in_a_step_than_its_radius_allows() {
 /// still a firing position, priced as the rest of the path the mover drives ([`Base::rest`]) as it drives it: at rest
 /// here, it pays for getting up to its MaxSpeed ([`Drive`]), and for no stop at the end: arriving with the Drone in its
 /// arc, it is driven through its end. It isn't handed its tiles again. With the Drone moved ahead of it, out of Range
-/// of that end, it plans a new way (moved behind it out of Range of that end, it would have none: its way round would
-/// take it out of its sight of the Drone, [`search`]).
+/// of that end and of where it stands but in its sight, it plans a new way (moved behind it out of Range of that end,
+/// it would have none: its way round would take it out of its sight of the Drone, [`search`]).
 #[test]
 fn a_bike_mid_curve_on_its_way_keeps_it() {
     let (bike, target, way) = bike_way(12, 12, 9, 12);
@@ -341,7 +341,7 @@ fn a_bike_mid_curve_on_its_way_keeps_it() {
     let drive = Drive::of(&on_way, bike.kind.def().unit.as_ref().unwrap(), &map);
     let ticks = length / bike.moves_by.max_speed() + drive.going_on;
     assert!((kept.plan.ticks - ticks).abs() < 1e-3, "{kept:?}, the rest {ticks}");
-    let ahead = Shape::silhouette(ObjectKind::Drone, at(17, 8), 0.0);
+    let ahead = Shape::silhouette(ObjectKind::Drone, at(19, 9), 0.0);
     let (planned, _) = searched(&on_way, weapon(bike.kind), ahead, &map, &grid, f32::INFINITY);
     let planned = planned.expect("a way");
     assert!(planned.plan.to != Some(to) && !planned.tiles.is_empty(), "{planned:?}");

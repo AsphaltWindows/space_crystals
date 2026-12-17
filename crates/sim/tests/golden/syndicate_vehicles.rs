@@ -38,11 +38,11 @@ const SEND_ON: Tick = EJECT + 8;
 /// The three AttackMove onto the Guards from the rally point.
 const ATTACK: Tick = DONE[2] + 60;
 /// The first round lands in this tick, the Bikes closing in until the Guards are in their Range from their centres, and
-/// hits all four Guards.
-const FIRST_BLAST: Tick = 1374;
-/// The game's last tick: the last Guard falls in tick 1571, the blasts landing from the Bikes' Range
+/// hits all four Guards: two Bikes' rounds land in it, as the Bikes' Range of 6 brings both in range together.
+const FIRST_BLAST: Tick = 1378;
+/// The game's last tick (the last Guard falls a few ticks before it), the blasts landing from the Bikes' Range of 6
 /// measured from their centres.
-const END: Tick = 1572;
+const END: Tick = 1580;
 
 /// The game's events of interest so far: the Bikes' exits, and the ticks with blasts, with how many landed and how
 /// many hits on Guards they made.
@@ -70,7 +70,7 @@ fn player_debug(command: DebugCommand) -> PlayerCommand {
 /// point, stays in the network until it is ejected at [`EJECT`] onto the exit path's spot, facing north, from where it
 /// drives 1 grid unit out, and on to [`RALLY`]; the rally point set then on the surface sends the other two out of the
 /// Tunnel in the tick each is finished, and they drive there. At [`ATTACK`] the three AttackMove onto the Guards, out
-/// of their sight until then: they shell them from beyond the Guards' range of 3, and the blasts, landing on one Guard,
+/// of their sight until then: they shell them from beyond the Guards' range of 4, and the blasts, landing on one Guard,
 /// hit others of the block too, until all four are dead. No Guard's shot reaches a Bike.
 pub(crate) fn syndicate_vehicles() -> Game {
     let mut builder = ScenarioBuilder::new(&open(40, 24))
@@ -195,8 +195,8 @@ pub(crate) fn syndicate_vehicles() -> Game {
                 );
                 assert_eq!(
                     seen.blasts[0],
-                    (FIRST_BLAST, 1, 4),
-                    "one round on the block hits all four Guards"
+                    (FIRST_BLAST, 2, 8),
+                    "two rounds land together, each on the block, and hit all four Guards"
                 );
                 assert!(seen.blasts.len() >= 4, "{:?}", seen.blasts);
             });

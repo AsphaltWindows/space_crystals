@@ -1,5 +1,5 @@
 //! The Assault Bike's turret and its MinRange (`factions/syndicate/units/assault_bike.md`; the tests read its Range
-//! and MinRange as 5 and 1 grid units, from the Bike's centre, and its turret's arc as 40°): the scan never locks an
+//! and MinRange as 6 and 1 grid units, from the Bike's centre, and its turret's arc as 40°): the scan never locks an
 //! enemy inside MinRange, and drops the lock of one that comes inside it (`systems/controls/behaviors.md >
 //! TurretAutonomousScanning`; `systems/controls/commands.md > TurretCommandState > When a lock ends`); backing off from
 //! an Attack's target inside MinRange, the Bike keeps its lock on it (`systems/controls/command_behaviors.md >
@@ -58,8 +58,8 @@ fn shots_at(t: &TestSim, target: ObjectId) -> Vec<Tick> {
 /// By hand, from the distances this test reads (the gap from the Bike's centre to the Drone's shape; a tick's scan sees
 /// the positions the tick before ended with):
 /// - NEAR is inside MinRange from tick 2 to tick 50 (96 su at tick 51), and the Bike never locks it, at any tick.
-/// - BESIDE's gap is 323 su at tick 51's end and 312 at tick 52's, so within Range (320 su) from tick 53's scan: the
-///   Bike locks it in tick 53, with nothing locked before, and keeps it, and launches a mortar shell at it (at tick 62)
+/// - BESIDE's gap is 393 su at tick 45's end and 382 at tick 46's, so within Range (384 su) from tick 47's scan: the
+///   Bike locks it in tick 47, with nothing locked before, and keeps it, and launches a mortar shell at it (at tick 56)
 ///   before it is dropped.
 /// - BESIDE's gap is 103 su at tick 72's end and 93 at tick 73's, inside MinRange: in tick 74 the lock is dropped, and
 ///   the turret locks AHEAD, 137 su off (beyond MinRange, within Range, in the arc: it swings from 3° to 7°).
@@ -81,7 +81,7 @@ fn an_assault_bike_never_locks_an_enemy_inside_its_min_range_and_drops_one_that_
             false,
         )
         .run_until(1);
-    let (min, range) = (gu(1.5), gu(5.0));
+    let (min, range) = (gu(1.5), gu(6.0));
     assert!(distance(&t, NEAR) < min, "NEAR starts inside MinRange");
     while t.sim().tick() < 74 {
         t.step();
@@ -91,16 +91,16 @@ fn an_assault_bike_never_locks_an_enemy_inside_its_min_range_and_drops_one_that_
             assert!(distance(&t, NEAR) < min, "tick {tick}: NEAR is inside MinRange");
         }
         match tick {
-            ..53 => assert_eq!(locked(&t), None, "tick {tick}"),
-            53..74 => {
+            ..47 => assert_eq!(locked(&t), None, "tick {tick}"),
+            47..74 => {
                 assert_eq!(locked(&t), Some(BESIDE), "tick {tick}: BESIDE, in reach");
                 assert!(distance(&t, BESIDE) < range, "tick {tick}");
             }
             _ => {}
         }
-        if tick == 52 {
+        if tick == 46 {
             assert!(
-                (311.0..313.0).contains(&distance(&t, BESIDE)),
+                (381.0..383.0).contains(&distance(&t, BESIDE)),
                 "{}",
                 distance(&t, BESIDE)
             );
@@ -119,7 +119,7 @@ fn an_assault_bike_never_locks_an_enemy_inside_its_min_range_and_drops_one_that_
     );
     let fired = shots_at(&t, BESIDE);
     assert!(
-        !fired.is_empty() && fired.iter().all(|&tick| (53..74).contains(&tick)),
+        !fired.is_empty() && fired.iter().all(|&tick| (47..74).contains(&tick)),
         "{fired:?}"
     );
     assert!(shots_at(&t, NEAR).is_empty(), "it never fires at NEAR");
@@ -153,7 +153,7 @@ fn an_assault_bike_backing_off_from_its_attack_s_target_keeps_its_lock_on_it_and
         .order_at(2, P1, &[BIKE], OrderKind::Attack(a), false)
         .order_at(2, P2, &[c], OrderKind::Move(Target::Point(v(680.0, 1400.0))), false)
         .run_until(1);
-    let (min, range, edge) = (gu(1.5), gu(5.0), 20f32.to_radians());
+    let (min, range, edge) = (gu(1.5), gu(6.0), 20f32.to_radians());
     assert!(distance(&t, a) < min, "A starts inside MinRange: {}", distance(&t, a));
     assert_eq!(t.sim().object(BIKE).unwrap().facing, 0.0, "the Bike faces east");
     let (mut backing, mut crossing, mut clear) = (vec![], vec![], None);

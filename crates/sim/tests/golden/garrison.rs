@@ -1,4 +1,4 @@
-//! The Garrison's golden game (`factions/cults/structures/garrison.md`): Militants and a Gunner inside
+//! The Garrison's golden game (`factions/cults/structures/garrison.md`): Gunners inside
 //! it against Agents and Grenadiers.
 
 use sc_sim::network::Place;
@@ -7,7 +7,7 @@ use super::*;
 
 /// The Garrison (id 1), player 1's, on tiles (8, 5) to (9, 6), its door on side B, west.
 const GARRISON: ObjectId = ObjectId(1);
-/// The units that go in: three Militants and a Gunner.
+/// The units that go in: four Gunners.
 const INSIDE: [ObjectId; 4] = [ObjectId(2), ObjectId(3), ObjectId(4), ObjectId(5)];
 /// Player 2's Grenadiers.
 const GRENADIERS: [ObjectId; 2] = [ObjectId(10), ObjectId(11)];
@@ -22,22 +22,17 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
     scenario
 }
 
-/// Three Militants and a Gunner of player 1's (ids 2–5) go into their Garrison (id 1) through its door; at [`ATTACK`]
-/// four Agents and two Grenadiers of player 2's (ids 6–11), 12 tiles east of it, AttackMove onto it. The four fire
-/// from its footprint (`combat::occupants`), the Militants 5 grid units off it and the Gunner 6 (`> Garrisoning`'s +1
-/// grid unit of Range), farther than the Grenadiers' 4 and the Agents' 2, and kill an Agent while it stands. The
-/// Grenadiers' blasts land on it and hurt no one inside (`> Garrisoning > Protection`); one brings it down, and the four
-/// come out alive and unhurt (`Sim::evacuate`) and kill the rest. Player 1's Storage (id 12), in a corner, keeps it in
-/// the game once the Garrison is gone.
+/// Four Gunners of player 1's (ids 2–5) go into their Garrison (id 1) through its door; at [`ATTACK`] four Agents (12
+/// tiles east of it) and two Grenadiers (17, five tiles behind them) of player 2's (ids 6–11), AttackMove onto it. The
+/// four fire from its footprint (`combat::occupants`), 6 grid units off it (their 5, and `> Garrisoning`'s +1 grid unit
+/// of Range), farther than the Grenadiers' 5 (Militants, at 3, would be outranged by them) and the Agents' 2, and kill
+/// an Agent while it stands. The Grenadiers' blasts land on it and hurt no one inside (`> Garrisoning > Protection`);
+/// one brings it down, and the four come out alive and unhurt (`Sim::evacuate`) and kill the rest. Player 1's Storage
+/// (id 12), in a corner, keeps it in the game once the Garrison is gone.
 pub(crate) fn cults_garrison() -> Game {
     let mut builder =
         ScenarioBuilder::new(&open(28, 12)).spawn(ObjectKind::Garrison, Some(P1), SpawnAt::Tile(TilePos::new(8, 5)));
-    let inside = [
-        ObjectKind::Militant,
-        ObjectKind::Militant,
-        ObjectKind::Militant,
-        ObjectKind::Gunner,
-    ];
+    let inside = [ObjectKind::Gunner; 4];
     for (y, kind) in [4, 5, 6, 7].into_iter().zip(inside) {
         builder = builder.spawn(kind, Some(P1), at(5, y));
     }
@@ -45,7 +40,7 @@ pub(crate) fn cults_garrison() -> Game {
         builder = builder.spawn(ObjectKind::Agent, Some(P2), at(21, y));
     }
     for y in [5, 6] {
-        builder = builder.spawn(ObjectKind::Grenadier, Some(P2), at(22, y));
+        builder = builder.spawn(ObjectKind::Grenadier, Some(P2), at(26, y));
     }
     builder = builder.spawn(ObjectKind::Storage, Some(P1), SpawnAt::Tile(TilePos::new(1, 1)));
     Game {

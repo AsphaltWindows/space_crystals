@@ -8,7 +8,7 @@ use sc_sim::{ObjectId, ObjectKind, OrderKind, PlayerId, Vec2, gu};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, Range 4
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, Range 3
 
 /// 16 × 10 open tiles.
 fn open() -> String {
@@ -41,7 +41,7 @@ fn off(degrees: f32, d: f32) -> Vec2 {
 
 /// Dead ahead, the target's near edge exactly the unit's Range from its centre.
 fn at_max_range() -> Vec2 {
-    Vec2::new(gu(4.0) + 12.0, 0.0)
+    Vec2::new(gu(3.0) + 12.0, 0.0)
 }
 
 /// Enemy A at max range dead ahead, enemy B adjacent at 5°: the unit shoots B first. Enemy C adjacent at 60° vs A
@@ -59,8 +59,8 @@ fn the_closest_target_within_the_least_step_of_rotation_comes_first() {
     assert_eq!(pick(&[c, a]), Some(ObjectId(3)), "A, whichever id it has");
 }
 
-/// The first step reaches up to 45° (`orders::world::scan::rotation_step`, a placeholder reading of the shared bounds): an
-/// adjacent enemy exactly 45° off comes before one at max range dead ahead; one a little more than 45° off doesn't.
+/// The first step reaches up to 45° (`orders::world::scan::rotation_step`, a placeholder reading of the shared bounds):
+/// an adjacent enemy exactly 45° off comes before one at max range dead ahead; one a little more than 45° off doesn't.
 #[test]
 fn an_enemy_exactly_45_degrees_off_is_in_the_first_step() {
     let diagonal = Vec2::splat(30.0);

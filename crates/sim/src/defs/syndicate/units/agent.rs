@@ -23,7 +23,7 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
     // Not listed for the Agent; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     groupable: false,
-    sight_range: 5.0,
+    sight_range: 7.0,
     max_hp: Some(100.0),
     armor: Armor { point: 0.0, full: 0.0 },
     // `factions/syndicate/structures/forge.md > Research`.
@@ -125,7 +125,7 @@ mod tests {
         let one = Armor { point: 0.0, full: 0.0 };
         assert_eq!(
             (agent.max_hp, agent.max_shields, agent.armor, agent.sight_range),
-            (Some(100.0), None, one, 5.0)
+            (Some(100.0), None, one, 7.0)
         );
         assert_eq!(
             (

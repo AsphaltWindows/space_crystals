@@ -16,8 +16,8 @@ use sc_sim::{
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 4, Sight 5
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 3, Sight 5
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 3, Sight 7
+const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 4, Sight 7
 
 /// 32 × 24 open tiles: 2048 × 1536 su.
 fn open() -> String {
@@ -305,9 +305,9 @@ fn a_followed_enemy_lost_in_the_fog_ends_the_follow_where_the_unit_stands() {
 }
 
 /// The brief's an AttackMove group engaging and resuming (`> AttackMovingToLocation`): six Peacekeepers abreast
-/// attack-move east. Three Guards hold their position on the way. The group stops for them as they come into its reach,
-/// closes in to its own Range (beyond the Guards'), destroys them, and then goes on to its destinations: each unit's
-/// own, by the magic box, so the group arrives in the shape it had.
+/// attack-move east. Three Agents (Range 2) hold their position on the way. The group stops for them as they come into
+/// its reach, closes in to its own Range (beyond the Agents'), destroys them, and then goes on to its destinations:
+/// each unit's own, by the magic box, so the group arrives in the shape it had.
 #[test]
 fn an_attack_move_group_engages_on_the_way_and_resumes() {
     let mut t = ScenarioBuilder::new(&open()).start();
@@ -316,7 +316,7 @@ fn an_attack_move_group_engages_on_the_way_and_resumes() {
         t.spawn_unit_at(1, PK, P1, at); // ids 1..=6
     }
     for i in 0..3 {
-        t.spawn_unit_at(1, GUARD, P2, v(1000.0, 250.0 + 50.0 * i as f32)); // ids 7..=9
+        t.spawn_unit_at(1, ObjectKind::Agent, P2, v(1000.0, 250.0 + 50.0 * i as f32)); // ids 7..=9
     }
     let click = v(1700.0, 300.0);
     t.order_at(2, P2, &ids(7..=9), OrderKind::Hold, false).order_at(
@@ -329,10 +329,10 @@ fn an_attack_move_group_engages_on_the_way_and_resumes() {
     t.run_until(2);
     assert!(matches!(behaviour(&t, 1), Some(Behaviour::AttackMove(leg)) if leg.engaged.is_none() && leg.marching));
 
-    // They meet: everyone has a target, and nobody walks on past the Guards.
+    // They meet: everyone has a target, and nobody walks on past the Agents.
     let mut engaged_at = None;
-    while (7..=9).any(|guard| exists(&t, guard)) {
-        assert!(t.sim().tick() < 900, "the Guards outlast them\n{}", t.ascii(None));
+    while (7..=9).any(|agent| exists(&t, agent)) {
+        assert!(t.sim().tick() < 900, "the Agents outlast them\n{}", t.ascii(None));
         t.step();
         let engaged = |n| matches!(behaviour(&t, n), Some(Behaviour::AttackMove(leg)) if leg.engaged.is_some());
         if engaged_at.is_none() && (1..=6).all(engaged) {
@@ -340,8 +340,8 @@ fn an_attack_move_group_engages_on_the_way_and_resumes() {
         }
         for unit in 1..=6 {
             assert!(
-                pos(&t, unit).x < 1000.0 - 18.0 - 12.0 - gu(3.0),
-                "unit {unit} walked into the Guards' range"
+                pos(&t, unit).x < 1000.0 - 18.0 - 12.0 - gu(2.0),
+                "unit {unit} walked into the Agents' range"
             );
         }
     }
@@ -355,7 +355,7 @@ fn an_attack_move_group_engages_on_the_way_and_resumes() {
     assert_eq!(
         (1..=6).filter(|&unit| exists(&t, unit)).count(),
         6,
-        "out of the Guards' range, nobody was lost"
+        "out of the Agents' range, nobody was lost"
     );
 
     // They resume, and arrive as the group they were: every unit on the click plus its offset from the group's
@@ -386,16 +386,16 @@ fn an_attack_move_group_engages_on_the_way_and_resumes() {
     assert!(exact >= 4, "{exact} of 6 stand on their own place");
 }
 
-/// `> AttackMovingToLocation` 3. A Guard attack-moves east; a Peacekeeper it acquires on the way runs south, a little
-/// slower than the Guard follows. The Guard goes after it up to its leash, 6 grid units off its route (a step past it
-/// at most; and, since up to a grid unit short of it: it lets go once the way to a firing position on the Peacekeeper
-/// leaves the leash, which it judges again for every grid unit the Peacekeeper runs), lets go there and walks on to its
+/// `> AttackMovingToLocation` 3. A Peacekeeper attack-moves east; a Peacekeeper it acquires on the way runs south, a
+/// little slower than it follows. It goes after it up to its leash, 6 grid units off its route (a step past it at most;
+/// and, since up to a grid unit short of it: it lets go once the way to a firing position on the Peacekeeper leaves the
+/// leash, which it judges again for every grid unit the Peacekeeper runs), lets go there and walks on to its
 /// destination. (`tests/attack_move_leash.rs` has the rest of, `tests/attack_move_reach.rs`.)
 #[test]
 fn an_attack_move_breaks_off_at_its_leash_and_goes_on() {
     let mut t = ScenarioBuilder::new(&open()).start();
     let (from, to) = (v(200.0, 200.0), v(1800.0, 200.0));
-    t.spawn_unit_at(1, GUARD, P1, from)
+    t.spawn_unit_at(1, PK, P1, from)
         .spawn_unit_at(1, PK, P2, v(700.0, 430.0))
         .order_at(2, P1, &[id(1)], OrderKind::AttackMove(to), false)
         .order_at(80, P2, &[id(2)], move_to(v(700.0, 1500.0)), false);
@@ -465,7 +465,9 @@ fn an_attack_move_fight_replays_and_survives_a_save_in_its_middle() {
     assert_eq!(loaded.state_hash(), t.sim().state_hash());
     assert_eq!(&loaded, t.sim());
     let mut hashes = Vec::new();
-    for _ in 0..400 {
+    // 600 ticks: with sight 7 and Range 3 the fight is long (measured: one side holds the field from tick 484, and the
+    // survivors are all idle only at tick 617, 477 ticks into this loop).
+    for _ in 0..600 {
         t.step();
         loaded.step(&TickInputs::default());
         assert_eq!(loaded.state_hash(), t.sim().state_hash(), "tick {}", t.sim().tick());
@@ -482,11 +484,11 @@ fn an_attack_move_fight_replays_and_survives_a_save_in_its_middle() {
 
     // The same again from the start, and from the recorded replay.
     let mut again = skirmish();
-    again.run_until(140 + 400);
+    again.run_until(140 + 600);
     assert_eq!(again.sim().state_hash(), t.sim().state_hash());
     let replay = t.replay().clone();
     let json = serde_json::to_string(&replay).unwrap();
     let replayed: sc_sim::Replay = serde_json::from_str(&json).unwrap();
     assert_eq!(replayed.run().state_hash(), t.sim().state_hash());
-    assert_eq!(hashes.len(), 400);
+    assert_eq!(hashes.len(), 600);
 }

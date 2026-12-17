@@ -24,11 +24,11 @@ pub fn object_box(o: &Object) -> (Vec2, Vec2) {
 }
 
 /// The domain an object is targeted in: its type's ([`kind_domain`]), but Ground for an aircraft down on an Airfield's
-/// slot and for a DrillUnit that has started surfacing (`crate::underground::reserves`, `systems/units.md >
-/// UnitCollision > Underground Collision`). Every reader of an object's domain asks it: the scans and ValidTarget ([`can_attack_now`], `orders::world`),
-/// the blasts and the projectiles (`super::Targets`), the gate's `Reject::CannotHit` (`Sim::known_domain`) and the
-/// right-click (`orders::resolution`). Collision and separation go by the type's domain (`UnitDef::domain`): a landed
-/// aircraft stays on the air layer (`movement::air`).
+/// slot and for a DrillUnit that has started surfacing (`crate::underground::reserves`,
+/// `systems/units.md > UnitCollision > Underground Collision`). Every reader of an object's domain asks it: the scans
+/// and ValidTarget ([`can_attack_now`], `orders::world`), the blasts and the projectiles (`super::Targets`), the gate's
+/// `Reject::CannotHit` (`Sim::known_domain`) and the right-click (`orders::resolution`). Collision and separation go by
+/// the type's domain (`UnitDef::domain`): a landed aircraft stays on the air layer (`movement::air`).
 pub fn object_domain(o: &Object) -> Domain {
     if crate::landing::down(o) {
         return Domain::Ground;
@@ -305,8 +305,8 @@ mod tests {
 
     /// An attack's reach starts at the attacker's centre and ends at the target's shape, a ground location's at its
     /// point (`systems/combat.md > Range Measurement`): a Peacekeeper (24 su wide) reaches a Guard (36
-    /// su) whose near edge is 4 grid units from its centre, 12 su (its half-width) short of what the gap between their
-    /// edges once gave.
+    /// su) whose near edge is 3 grid units (its Range) from its centre, 12 su (its half-width) short of what the gap
+    /// between their edges once gave.
     #[test]
     fn range_is_from_the_attackers_centre_to_the_targets_edge() {
         use crate::defs::ObjectKind;
@@ -314,12 +314,12 @@ mod tests {
         let level = Elevation::Level(0);
         let pk = Shape::silhouette(ObjectKind::Peacekeeper, Vec2::new(100.0, 100.0), 0.0);
         let guard = |d: f32| Shape::silhouette(ObjectKind::Guard, Vec2::new(100.0 + d + 18.0, 100.0), 0.0);
-        assert!(reaches(&attrs, &pk, level, &guard(gu(4.0)), level));
-        assert!(!reaches(&attrs, &pk, level, &guard(gu(4.0) + 1.0), level));
-        assert!(reaches(&attrs, &pk, Elevation::Level(1), &guard(gu(5.0)), level));
+        assert!(reaches(&attrs, &pk, level, &guard(gu(3.0)), level));
+        assert!(!reaches(&attrs, &pk, level, &guard(gu(3.0) + 1.0), level));
+        assert!(reaches(&attrs, &pk, Elevation::Level(1), &guard(gu(4.0)), level));
         let ground = |d: f32| Vec2::new(100.0 + d, 100.0);
-        assert!(reaches_point(&attrs, &pk, level, ground(gu(4.0)), level));
-        assert!(!reaches_point(&attrs, &pk, level, ground(gu(4.0) + 1.0), level));
+        assert!(reaches_point(&attrs, &pk, level, ground(gu(3.0)), level));
+        assert!(!reaches_point(&attrs, &pk, level, ground(gu(3.0) + 1.0), level));
         let mut ranged = attrs;
         ranged.min_range = 1.0;
         assert!(!reaches(&ranged, &pk, level, &guard(gu(1.0) - 1.0), level));

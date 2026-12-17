@@ -7,7 +7,7 @@ use super::*;
 
 /// A glider under a cloud, hit by an anti-air attack, takes the damage: player 1's Disciple (1)
 /// channels Shroud, its cloud 3 grid units round it, and player 1's Sparrow (2) circles over it on Hold, always under
-/// the cloud by its centre. Player 2's Militant (3) on Hold 300 su east, outside the cloud, shoots it whenever it comes
+/// the cloud by its centre. Player 2's Militant (3) on Hold 200 su east, outside the cloud, shoots it whenever it comes
 /// into range (its attack is Universal): each hit lands in full, 4, at once, and nothing goes into the cloud's buffer.
 #[test]
 fn a_glider_under_a_cloud_takes_an_anti_air_attack_s_hits_in_full() {
@@ -15,7 +15,7 @@ fn a_glider_under_a_cloud_takes_an_anti_air_attack_s_hits_in_full() {
     let mut t = flat(30, 12)
         .spawn(ObjectKind::Disciple, Some(P1), SpawnAt::Point(disciple))
         .spawn(SPARROW, Some(P1), SpawnAt::Point(disciple))
-        .spawn(ObjectKind::Militant, Some(P2), point(700.0, 400.0))
+        .spawn(ObjectKind::Militant, Some(P2), point(600.0, 400.0))
         .start();
     order(&mut t, 1, P1, &[1], OrderKind::Shroud);
     order(&mut t, 1, P1, &[2], OrderKind::Hold);

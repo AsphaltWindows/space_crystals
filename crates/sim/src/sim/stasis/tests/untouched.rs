@@ -1,7 +1,7 @@
-//! Nothing affects or moves a unit in stasis (`systems/mechanics/stasis.md > Rules`;
-//! `crate::stasis`): its orders dropped and none taken, the casts and loads on it refused, no push, no sidestep and no crush, an
-//! aircraft held in the air, a queued Stasis dropped, a Transport ending at its frozen Transporter and no area buff
-//! reaching it, each in a game of the units a test puts down ([`game`]).
+//! Nothing affects or moves a unit in stasis (`systems/mechanics/stasis.md > Rules`; `crate::stasis`): its orders
+//! dropped and none taken, the casts and loads on it refused, no push, no sidestep and no crush, an aircraft held in
+//! the air, a queued Stasis dropped, a Transport ending at its frozen Transporter and no area buff reaching it, each in
+//! a game of the units a test puts down ([`game`]).
 
 use std::cell::Cell;
 
@@ -273,13 +273,14 @@ fn a_unit_in_stasis_in_a_friends_way_stays_and_the_friend_goes_round() {
     );
 }
 
-/// An enemy Hand of Heaven driving into a Peacekeeper in stasis, Light Infantry, crushes nothing: the Peacekeeper
-/// takes nothing and stays, an obstacle the tank goes round.
+/// An enemy Hand of Heaven driving into a Field Engineer in stasis, Light Infantry, crushes nothing: the engineer
+/// takes nothing and stays, an obstacle the tank goes round. The engineer carries no weapon, so out of stasis it
+/// doesn't walk after the tank as an armed unit's acquisition reach would take it.
 #[test]
 fn a_crusher_driving_into_light_infantry_in_stasis_crushes_nothing() {
     let units = [
         (ObjectKind::HandOfHeaven, P1, Vec2::new(300.0, 700.0)),
-        (ObjectKind::Peacekeeper, P2, Vec2::new(600.0, 700.0)),
+        (ObjectKind::FieldEngineer, P2, Vec2::new(600.0, 700.0)),
     ];
     let (_defs, mut sim) = game(Faction::Cults, &units);
     freeze(&mut sim, NEXT, 120);
@@ -290,8 +291,8 @@ fn a_crusher_driving_into_light_infantry_in_stasis_crushes_nothing() {
         500,
         |sim| at(sim, FIRST, B),
         |sim| {
-            let pk = sim.object(NEXT).expect("not crushed");
-            assert_eq!((pk.pos, pk.hp), (still, hp), "tick {}", sim.tick);
+            let engineer = sim.object(NEXT).expect("not crushed");
+            assert_eq!((engineer.pos, engineer.hp), (still, hp), "tick {}", sim.tick);
         },
     );
     assert!(!(events.iter()).any(|event| matches!(event, SimEvent::Crushed { .. })));

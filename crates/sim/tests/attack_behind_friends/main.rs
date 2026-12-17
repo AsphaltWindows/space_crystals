@@ -25,11 +25,12 @@ fn four_peacekeepers_in_a_column_all_fire_under_an_attack_order() {
     assert_all_fire(PK, 4, Formation::Column, true, 120);
 }
 
-/// Guards in a column under an Attack: a Guard's range is measured from its centre (192 su), so the row each stops in
-/// is as long as the Guards are wide. Four: the first two fire in 5 and 14 ticks, and in none of the 12 layouts (how
-/// far apart they walk, and their row) does one of the other two miss its shot before 220 ticks end. Eight: in 6 of the
-/// 12 one of the six behind the first two has not fired when the building falls (by tick 320); never more than one, and
-/// each of the other seven fires.
+/// Guards in a column under an Attack: a Guard's range is measured from its centre (256 su), so the row each stops in
+/// is as long as the Guards are wide. Four: the first two fire in 5 ticks, and in none of the 12 layouts (how far apart
+/// they walk, and their row) does one of the other two miss its shot before 220 ticks end (the last fires by tick 55,
+/// as measured). Eight: in each of the 12 every one fires before the building falls (by tick 231), the last by tick
+/// 207: at Range 4 a Guard's reach covers the spots its friends leave, where at Range 3 one of the six behind the
+/// first two could be left without a shot.
 #[test]
 fn under_an_attack_at_most_one_guard_in_a_column_is_left_without_a_shot() {
     let mut left_out = [0, 0];
@@ -45,56 +46,52 @@ fn under_an_attack_at_most_one_guard_in_a_column_is_left_without_a_shot() {
             }
         }
     }
-    assert_eq!(left_out, [0, 6]);
+    assert_eq!(left_out, [0, 0]);
 }
 
-/// Four Guards in a column on an AttackMove, 40 su apart along y 100: the third is left behind the first, second and
-/// fourth, which stop at 192 su from their centres, and is still going round for the building's reach when the 220
-/// ticks end (the other 11 layouts all fire). It has not given its order up. Not a bound: a Guard's reach, from its
-/// centre, ends short of the spots its friends leave, and there is no room nearer.
+/// Four Guards in a column on an AttackMove: a Guard's reach, from its centre (Range 4, 256 su), covers the spots its
+/// friends leave, and in each of the 12 layouts every one fires, the last by tick 158 as measured. (At Range 3 the
+/// third of them, 40 su apart along y 100, was left going round when the 220 ticks ended.)
 #[test]
-fn the_third_of_four_guards_in_a_column_is_still_going_round_after_220_ticks() {
-    assert_eq!(
-        not_all_fire(GUARD, 4, Formation::Column, false, 220),
-        [(40.0, 100.0, 220)]
-    );
-    let t = assault(GUARD, 4, Formation::Column, 40.0, 100.0, false, 220);
-    let third = t.sim().object(id(FIRST + 2)).unwrap();
-    assert!(!third.orders.as_ref().unwrap().is_idle());
-    assert_eq!(first_shots(&t, 4)[2], None);
+fn four_guards_in_a_column_on_an_attack_move_all_fire() {
+    assert_all_fire(GUARD, 4, Formation::Column, false, 220);
 }
 
-/// A line of units has nobody in its way, and fires as it comes into range: the detour is no part of it.
+/// A line of units has nobody in its way, and fires as it comes into range: the detour is no part of it. As measured,
+/// on an AttackMove four Peacekeepers (Range 3) fire by tick 128 and eight by 195, four Guards (Range 4) by 130 and
+/// eight by 234; under an Attack, eight Peacekeepers by 111.
 #[test]
 fn a_line_of_units_fires_as_it_arrives() {
-    for (kind, bound) in [(PK, 100), (GUARD, 180)] {
+    for (kind, bound) in [(PK, 140), (GUARD, 180)] {
         assert_all_fire(kind, 4, Formation::Line, false, bound);
         assert_all_fire(kind, 8, Formation::Line, false, bound + 80);
     }
-    assert_all_fire(PK, 8, Formation::Line, true, 60);
+    assert_all_fire(PK, 8, Formation::Line, true, 120);
 }
 
-/// Eight Guards in a line (36 su apart) under an Attack: the range is measured from a Guard's centre (192 su), so each
-/// stops and fires from 185 to 190 su off. The fifth is left behind its neighbours, which stop first, in a slot as wide
-/// as a Guard; it goes round the line's north end, far outside the 3 grid units from the target within which a blocked
-/// unit counts as arrived (`systems/controls/command_behaviors.md > AttackingObject`,
+/// Eight Peacekeepers in a line (24 su apart, as wide as one) under an Attack: the range is measured from a
+/// Peacekeeper's centre (192 su). The seventh is left behind its neighbours, which stop first, in a slot as wide as
+/// itself; it goes round the line's north end, outside the 3 grid units from the target within which a blocked unit
+/// counts as arrived (`systems/controls/command_behaviors.md > AttackingObject`,
 /// `systems/controls/command_behaviors.md > MovingToObject > Blocked near the target`). It is moving, not blocked: at
-/// tick 100 it still has its Attack (no give-up and re-acquire loop), and it never fires before the building falls. The
-/// other seven fire within 60 ticks.
+/// tick 100 it still has its Attack (no give-up and re-acquire loop), and it fires in tick 111, as measured. The other
+/// seven fire within 49 ticks. (Eight Guards at Range 4 all fire from where they stand: the slot is the
+/// Peacekeepers'.)
 #[test]
-fn the_fifth_of_eight_guards_in_a_line_goes_round_and_keeps_its_attack() {
-    for y in [288.0, 250.0, 200.0, 100.0] {
-        let t = assault(GUARD, 8, Formation::Line, 36.0, y, true, 100);
-        let shots = first_shots(&t, 8);
-        for (i, shot) in shots.iter().enumerate() {
-            assert_eq!(shot.is_none(), i == 4, "y {y}: first shots {shots:?}");
-        }
-        let fifth = t.sim().object(id(FIRST + 4)).unwrap();
-        assert!(
-            !fifth.orders.as_ref().unwrap().is_idle(),
-            "y {y}: the fifth gave up its order"
-        );
+fn the_seventh_of_eight_peacekeepers_in_a_line_goes_round_and_keeps_its_attack() {
+    let t = assault(PK, 8, Formation::Line, 24.0, 288.0, true, 100);
+    let shots = first_shots(&t, 8);
+    for (i, shot) in shots.iter().enumerate() {
+        assert_eq!(shot.is_none(), i == 6, "first shots {shots:?}");
     }
+    let seventh = t.sim().object(id(FIRST + 6)).unwrap();
+    assert!(
+        !seventh.orders.as_ref().unwrap().is_idle(),
+        "the seventh gave up its order"
+    );
+    assert!(seventh.pos.y < 40.0, "round the line's north end: {}", seventh.pos);
+    let t = assault(PK, 8, Formation::Line, 24.0, 288.0, true, 120);
+    assert_eq!(first_shots(&t, 8)[6], Some(111));
 }
 
 /// A unit as the target (a Guard that doesn't fight back, 85 HP): four Peacekeepers in a column kill it within a

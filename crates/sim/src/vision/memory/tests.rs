@@ -14,9 +14,9 @@ fn object(id: u32, kind: ObjectKind, owner: Option<PlayerId>, pos: Vec2) -> Obje
     }
 }
 
-/// A Peacekeeper (SightRange 5) of `owner` on tile `(x, y)`.
+/// A Field Engineer (SightRange 5, `factions/gdo/units/field_engineer.md`) of `owner` on tile `(x, y)`.
 fn scout(id: u32, owner: PlayerId, x: i32, y: i32) -> Object {
-    object(id, ObjectKind::Peacekeeper, Some(owner), TilePos::new(x, y).center())
+    object(id, ObjectKind::FieldEngineer, Some(owner), TilePos::new(x, y).center())
 }
 
 /// A resource of `kind` whose footprint starts at tile `(x, y)`.

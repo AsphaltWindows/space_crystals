@@ -147,7 +147,7 @@ fn each_kind_spawns_for_two_owners() {
 
 /// `core/vision.md > Vision`: each kind gives its owner sight of the tiles whose centres lie within its SightRange
 /// of its centre: 4 grid units for a Beacon and a Robo Portal, 3 for an Egress Node and a Bio Portal, 5 for the
-/// Drone and the Legionnaires.
+/// Drone and 7 for the Legionnaires (`systems/units.md > Infantry relationships > Base range and speed tiers`).
 #[test]
 fn each_kind_sees_with_its_sight_range() {
     for (kind, sight) in [
@@ -156,8 +156,8 @@ fn each_kind_sees_with_its_sight_range() {
         (ObjectKind::RoboPortal, 4.0),
         (ObjectKind::BioPortal, 3.0),
         (ObjectKind::Drone, 5.0),
-        (SABRE, 5.0),
-        (RIFLE, 5.0),
+        (SABRE, 7.0),
+        (RIFLE, 7.0),
     ] {
         let mut t = ScenarioBuilder::new(&flat(24, 20))
             .spawn(kind, Some(P1), at(kind, 9, 8))

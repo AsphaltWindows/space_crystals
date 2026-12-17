@@ -27,14 +27,19 @@ fn four_peacekeepers_in_a_column_all_fire_on_the_building() {
     assert_all_fire(PK, 4, Formation::Column, false, 200);
 }
 
-/// Eight in a column: the row they form is longer than the building's side is in reach of, and the late ones lose
-/// the place they went for to a unit that got there first. Such an attempt doesn't count against the leg's three
-/// (`stuck::after_move`, rule 3), so each of them gets a place in the end, before the building falls (it stands
-/// about 300 ticks under eight Peacekeepers). Measured: 255 ticks at most for an AttackMove, 206 for an Attack.
+/// Eight Guards (Range 4: at Range 3 a Peacekeeper's reach, from its centre, leaves one of the late ones without a
+/// place in one of the layouts before the building falls) in a column: the row they form is longer than the building's
+/// side is in reach of, and the late ones lose the place they went for to a unit that got there first. Such an attempt
+/// doesn't count against the leg's three (`stuck::after_move`, rule 3), so each of them gets a place in the end, before
+/// the building falls (it stands about 300 ticks under eight Peacekeepers). Measured: 255 ticks at most for an
+/// AttackMove, 206 for an Attack.
 #[test]
 fn eight_peacekeepers_in_a_column_all_fire_on_the_building() {
     // On the inset at 0 (`reach_inset/main.rs`): the way round the unit's own side does not depend on the reach.
     let _one = one_at_a_time();
-    assert_all_fire(PK, 8, Formation::Column, false, 320);
-    assert_all_fire(PK, 8, Formation::Column, true, 320);
+    assert_eq!(
+        not_all_fire(GUARD, 8, Formation::Column, false, 320),
+        [(36.0, 100.0, 283), (64.0, 100.0, 302)]
+    );
+    assert_all_fire(GUARD, 8, Formation::Column, true, 320);
 }

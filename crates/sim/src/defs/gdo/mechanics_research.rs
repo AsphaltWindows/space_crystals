@@ -1,8 +1,8 @@
 //! The GDO's research at Advanced Mechanics (`factions/gdo/structures/advanced_mechanics.md > Research`): the numbers
 //! of its eight technologies, three levels of each of its two armour lines and two one-offs, data only, which the
-//! shared table holds (`defs/research.rs`, `Ruleset::techs`). Advanced Mechanics offers them (`StructureDef::research`);
-//! the vehicles and buildings whose armour follows a line say so themselves (`ObjectDef::armor_upgrade`), and the
-//! one-offs' effects are read through `crate::tech_effects`.
+//! shared table holds (`defs/research.rs`, `Ruleset::techs`). Advanced Mechanics offers them
+//! (`StructureDef::research`); the vehicles and buildings whose armour follows a line say so themselves
+//! (`ObjectDef::armor_upgrade`), and the one-offs' effects are read through `crate::tech_effects`.
 
 use super::research::{L1, L2, L3, TOWER, level};
 use crate::defs::{Armor, Effect, Job, ObjectKind, Ratio, ResearchLine, Tech, TechDef};
@@ -78,7 +78,8 @@ const fn one_off(name: &'static str, effects: &'static [Effect]) -> TechDef {
     }
 }
 
-/// `> Reinforced Barrels`: the Peacekeeper's Shielded form has no weapon, so its other form carries the effect for both.
+/// `> Reinforced Barrels`: the Peacekeeper's Shielded form has no weapon, so its other form carries the effect for
+/// both.
 pub(crate) const REINFORCED_BARRELS: TechDef = one_off(
     "Reinforced Barrels",
     &[
@@ -147,7 +148,7 @@ mod tests {
             14.0
         );
         assert_eq!(base(ObjectKind::Twister) + range(ObjectKind::Twister), 8.0);
-        assert_eq!(base(ObjectKind::Peacekeeper) + range(ObjectKind::Peacekeeper), 5.0);
+        assert_eq!(base(ObjectKind::Peacekeeper) + range(ObjectKind::Peacekeeper), 4.0);
         let mine = ObjectKind::Mine.def();
         let &[Effect::Armor { armor, .. }, Effect::Work { time, .. }] = Tech::AdvancedMinelaying.def().effects else {
             panic!("an armour and a laying time");

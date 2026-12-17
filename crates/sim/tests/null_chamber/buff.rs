@@ -19,8 +19,8 @@ const PK: ObjectKind = ObjectKind::Peacekeeper;
 const PHANTOM: ObjectKind = ObjectKind::Phantom;
 const SHADEBRINGER: ObjectKind = ObjectKind::Shadebringer;
 
-/// The Guard's SightRange, grid units (`factions/syndicate/units/guard.md`). Its buffed eye sees 7.
-const GUARD_SIGHT: f32 = 5.0;
+/// The Guard's SightRange, grid units (`factions/syndicate/units/guard.md`). Its buffed eye sees 9.
+const GUARD_SIGHT: f32 = 7.0;
 /// The buff's +2 grid units SightRange.
 const BONUS: f32 = 2.0;
 /// The Phantom's SightRange (`factions/syndicate/units/phantom.md`).
@@ -101,8 +101,8 @@ fn hits_since(t: &TestSim, target: ObjectId, since: Tick) -> Vec<f32> {
 }
 
 /// A Guard that spent 2 s in the network with a chamber leaves buffed: a hit of 10 deals 10 × 0.8 − armour. Out in the
-/// first tick it may leave, it holds the buff for 20 s; its eye sees 7 grid units (the Guard's SightRange is 5) from
-/// that tick, where a Guard that never went in sees 5; and a Peacekeeper's hit of 10 takes 7 HP of it, 9 of the other.
+/// first tick it may leave, it holds the buff for 20 s; its eye sees 9 grid units (the Guard's SightRange is 7) from
+/// that tick, where a Guard that never went in sees 7; and a Peacekeeper's hit of 10 takes 7 HP of it, 9 of the other.
 #[test]
 fn a_guard_2_s_inside_with_a_chamber_leaves_seeing_farther_and_taking_less_before_armour() {
     let (mut t, guard, out) = buffed_guard();
@@ -136,10 +136,10 @@ fn a_guard_2_s_inside_with_a_chamber_leaves_seeing_farther_and_taking_less_befor
 /// A buffed unit on Attack Move reveals 2 GU more of the map but engages at the same distance as an unbuffed one
 /// (`factions/syndicate/structures/null_chamber.md > Insight (the Null Chamber exit buff)`: vision only, target scans
 /// keep the unbuffed SightRange). With auto-targeting on, the buffed Guard and one that never went in AttackMove east
-/// in the same tick, each from the same spot of a lane of its own, 1024 su apart (so that the same tiles lie round
-/// each): past a Shadebringer of player 2's (no weapon, so that nothing fires first) 6 grid units to the side, which
-/// the buffed one's owner sees and the other's not, and which neither turns on, beyond the scan's 5; then on to another
-/// straight ahead, which both engage in the same tick, at the same gap, where the scan first reaches it: its centre 5
+/// in the same tick, each from the same spot of a lane of its own, 1152 su apart (so that the same tiles lie round
+/// each): past a Shadebringer of player 2's (no weapon, so that nothing fires first) 8 grid units to the side, which
+/// the buffed one's owner sees and the other's not, and which neither turns on, beyond the scan's 6; then on to another
+/// straight ahead, which both engage in the same tick, at the same gap, where the scan first reaches it: its centre 6
 /// grid units from the Shadebringer's edge. Scans reach the target by its edge (`systems/controls/behaviors.md >
 /// BaseAutoTargeting > Active during Idle`), so a lone Guard engages at the same distance buffed and unbuffed: the same
 /// with a Shadebringer of player 1's beyond each target, spotting it for both, and without. The one ahead lies where
@@ -155,15 +155,15 @@ fn a_buffed_guard_on_attack_move_sees_farther_but_engages_where_an_unbuffed_one_
 /// spotters or without: the tick both Guards engage in, counted from the buffed one's coming out, and their gap then.
 fn engagement(spotted: bool) -> (Tick, f32) {
     let (mut t, buffed, out) = buffed_guard();
-    const LANES: [f32; 2] = [250.0, 1274.0];
-    const START: f32 = 1300.0;
+    const LANES: [f32; 2] = [250.0, 1402.0];
+    const START: f32 = 1298.0;
     let plain = id(next_id(&t));
     t.spawn_unit_at(out + 1, GUARD, P1, Vec2::new(START, LANES[1]));
     // The side Shadebringers, away from the other lane; the ones ahead, and their spotters.
     let first = next_id(&t) + 1;
     let at = |n: u32| id(first + n);
     let (beside, ahead, spotters) = ([at(0), at(1)], [at(2), at(3)], [at(4), at(5)]);
-    let sides = [LANES[0] + 6.0 * SU_PER_GU, LANES[1] - 6.0 * SU_PER_GU];
+    let sides = [LANES[0] + 8.0 * SU_PER_GU, LANES[1] - 8.0 * SU_PER_GU];
     let spawns = [(P2, 1600.0, sides), (P2, 2118.0, LANES), (P1, 2250.0, LANES)];
     for (owner, x, ys) in spawns.into_iter().take(2 + usize::from(spotted)) {
         for y in ys {
@@ -235,8 +235,8 @@ fn engagement(spotted: bool) -> (Tick, f32) {
 
 /// The buff ends at once, 20 s after the unit leaves. Held until 20 s from the tick its unit came out in, it works in
 /// the 319th tick after's hits, which come before the buffs' step, and is dropped in that step, before the tick's
-/// vision (`crate::buffs`): at the end of the 318th the Guard's eye sees 7 grid units and its pre-armour multiplier is
-/// 0.8, at the end of the 319th 5 and 1. A Peacekeeper firing on it across the end takes 7 HP a hit until then, and 9
+/// vision (`crate::buffs`): at the end of the 318th the Guard's eye sees 9 grid units and its pre-armour multiplier is
+/// 0.8, at the end of the 319th 7 and 1. A Peacekeeper firing on it across the end takes 7 HP a hit until then, and 9
 /// after.
 #[test]
 fn the_buff_ends_at_once_20_s_after_the_unit_came_out() {
@@ -301,7 +301,7 @@ fn leaving_again_restarts_the_buff_and_leaving_without_a_new_turn_keeps_the_old_
     assert_eq!(buff_until(&t, guard), None, "at its own end");
 }
 
-/// A Guard 3 s inside without a Null Chamber of its owner's takes no turn and leaves unbuffed, seeing 5 grid units, a
+/// A Guard 3 s inside without a Null Chamber of its owner's takes no turn and leaves unbuffed, seeing 7 grid units, a
 /// hit taking it as ever; player 2's chamber (the Syndicate too, with its own Tunnel) serves player 2's network only.
 #[test]
 fn without_a_chamber_of_its_owner_s_a_guard_leaves_unbuffed() {

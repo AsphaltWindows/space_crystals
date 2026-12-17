@@ -54,14 +54,14 @@ fn level_1_raises_each_units_hit_by_its_amount() {
     );
 }
 
-/// A Recruit inside a Garrison fires the Militant's attack raised by its owner's levels: 4 a hit before Level 1, 5 after
-/// (`factions/cults/structures/garrison.md > Garrisoning > Weapons`), its own blow unchanged.
+/// A Recruit inside a Garrison fires the Militant's attack raised by its owner's levels: 4 a hit before Level 1, 5
+/// after (`factions/cults/structures/garrison.md > Garrisoning > Weapons`), its own blow unchanged.
 #[test]
 fn a_recruit_firing_from_a_garrison_hits_for_5_after_level_1() {
-    let (_, before) = garrison_hits(RECRUIT, 3.5, &[]);
+    let (_, before) = garrison_hits(RECRUIT, 2.5, &[]);
     assert!(before.len() >= 5, "{before:?}");
     assert!(before.iter().all(|&(_, damage)| damage == 4.0), "{before:?}");
-    let (_, after) = garrison_hits(RECRUIT, 3.5, &[GT1]);
+    let (_, after) = garrison_hits(RECRUIT, 2.5, &[GT1]);
     assert!(after.len() >= 5, "{after:?}");
     assert!(after.iter().all(|&(_, damage)| damage == 5.0), "{after:?}");
 }

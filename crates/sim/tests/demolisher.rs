@@ -2,7 +2,7 @@
 //! Structural Analyzer stands, with a ground-only beam that out-ranges the static anti-ground defences and ramps with
 //! the time it is held (`systems/mechanics/damage_ramp.md`).
 //!
-//! Player 1 is the Colonists, player 2 the Cults. Units are spawned directly.
+//! Player 1 is the Colonists, player 2 the Cults (the GDO for the Bunker of Rocketmen). Units are spawned directly.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
@@ -11,7 +11,8 @@ use sc_sim::{
 };
 
 use ObjectKind::{
-    Demolisher, EgressNode, HeavyPortal, LaserTurret, MissileTurret, PlasmaTurret, Sparrow, StructuralAnalyzer, Tunnel,
+    Bunker, Demolisher, EgressNode, FieldEngineer, HeavyPortal, LaserTurret, MissileTurret, PlasmaTurret, Rocketman,
+    Sparrow, StructuralAnalyzer, Transporter, Tunnel,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -182,8 +183,8 @@ fn it_out_ranges_the_static_anti_ground_defences() {
     assert_outranges_the_turrets(&flat());
 }
 
-/// The Plasma Turret and the Laser Turret do fire at the Demolisher once it is in the turret's reach (a column nearer): the test above is not
-/// vacuous.
+/// The Plasma Turret and the Laser Turret do fire at the Demolisher once it is in the turret's reach (a column nearer):
+/// the test above is not vacuous.
 #[test]
 fn the_turrets_do_fire_when_it_is_in_their_reach() {
     for (kind, column) in [(PlasmaTurret, 10), (LaserTurret, 9)] {
@@ -239,6 +240,88 @@ fn it_out_ranges_turrets_on_the_same_high_ground() {
     assert_outranges_the_turrets(&high_ground());
 }
 
+/// Steps until `done`, at most `ticks` more ticks.
+fn step_until(t: &mut TestSim, ticks: Tick, what: &str, done: impl Fn(&TestSim) -> bool) {
+    let end = t.sim().tick() + ticks;
+    while !done(t) {
+        assert!(t.sim().tick() < end, "{what}: not by tick {end}");
+        t.step();
+    }
+}
+
+/// The id of the one `kind` on the map.
+fn the(t: &TestSim, kind: ObjectKind) -> ObjectId {
+    (t.sim().objects()).find(|o| o.kind == kind).expect("on the map").id
+}
+
+/// `factions/colonists/units/demolisher.md > Range constraint`: with both at 8, the Demolisher still wins. Player 2's
+/// Bunker (1) on tile (20, 6), its door the middle of its west side, holds four Rocketmen (2 to 5), each reaching 7 + 1
+/// grid units from the Bunker's centre (`factions/gdo/structures/bunker.md`, `systems/mechanics/garrisoning.md`); the
+/// Demolisher (6) reaches 8 from its own centre to the Bunker's edge. Level ground, and vision on both sides: player
+/// 1's unarmed Transporter hovers by the Bunker's east side, inside the Rocketmen's MinRange, and once the Demolisher
+/// fires, player 2's unarmed Field Engineer holds 2 grid units west of it. Ordered to attack from 12 grid units, the
+/// Demolisher closes in to its Range and burns the Bunker down, never hit.
+#[test]
+fn it_burns_a_bunker_of_rocketmen_down_from_beyond_their_reach() {
+    let (bunker, demolisher) = (id(1), id(6));
+    let door = Vec2::new(1280.0, 448.0);
+    let mut b = ScenarioBuilder::new(&flat())
+        .faction(P1, Faction::Colonists)
+        .faction(P2, Faction::Gdo)
+        .spawn(Bunker, Some(P2), SpawnAt::Tile(TilePos::new(20, 6)));
+    for i in 0..4 {
+        b = b.spawn(Rocketman, Some(P2), point(door.x - 60.0 - 32.0 * i as f32, door.y));
+    }
+    let mut t = b.spawn(Demolisher, Some(P1), point(door.x - 768.0, door.y)).start();
+    t.order_at(1, P2, &[id(2), id(3), id(4), id(5)], OrderKind::Enter(bunker), false);
+    step_until(&mut t, 300, "the Rocketmen in", |t| t.sim().held_in(bunker).len() == 4);
+    let now = t.sim().tick() + 1;
+    t.spawn_unit_at(now, Transporter, P1, Vec2::new(1440.0, 448.0));
+    step_until(&mut t, 10, "player 1 sees the Bunker", |t| {
+        t.sim().vision().sees(P1, t.sim().object(bunker).unwrap())
+    });
+    let now = t.sim().tick() + 1;
+    t.order_at(now, P1, &[the(&t, Transporter)], OrderKind::Hold, false);
+    t.order_at(now, P1, &[demolisher], OrderKind::Attack(bunker), false);
+    let fired = |t: &TestSim| hits(t).iter().any(|&(_, a, tg, _)| (a, tg) == (6, 1));
+    step_until(&mut t, 400, "its first hit on the Bunker", fired);
+    let shape = |t: &TestSim, n: ObjectId| Shape::of(t.sim().object(n).unwrap());
+    // Its centre to the Bunker's edge, and the Bunker's centre to its edge.
+    let gaps = |t: &TestSim| {
+        (
+            shape(t, demolisher).range_to(&shape(t, bunker)),
+            shape(t, bunker).range_to(&shape(t, demolisher)),
+        )
+    };
+    let firing = gaps(&t);
+    let now = t.sim().tick() + 1;
+    let at = t.sim().object(demolisher).unwrap().pos;
+    t.spawn_unit_at(now, FieldEngineer, P2, at - Vec2::new(128.0, 0.0));
+    t.run_until(now + 1);
+    t.order_at(now + 2, P2, &[the(&t, FieldEngineer)], OrderKind::Hold, false);
+    t.run_until(now + 2);
+    assert!(
+        t.sim().vision().sees(P2, t.sim().object(demolisher).unwrap()),
+        "player 2 sees the Demolisher"
+    );
+    let mut hit = None;
+    let end = t.sim().tick() + 2000;
+    while t.sim().object(bunker).is_some() {
+        assert!(t.sim().tick() < end, "the Bunker stands at tick {end}");
+        t.step();
+        let tick = t.sim().tick();
+        let mut this_tick = t.events().iter().rev().take_while(|&&(at, _)| at == tick);
+        if hit.is_none() && this_tick.any(|(_, e)| matches!(e, SimEvent::Hit { target, .. } if *target == demolisher)) {
+            hit = Some((tick, gaps(&t)));
+        }
+    }
+    let on_it: Vec<_> = (hits(&t).into_iter()).filter(|&(_, _, tg, _)| tg == 6).collect();
+    assert!(
+        on_it.is_empty(),
+        "hit {on_it:?}, the first in the siege at (tick, gaps) {hit:?}; firing from gaps {firing:?}"
+    );
+}
+
 /// With auto-targeting on, a Sparrow in its Range is left alone.
 #[test]
 fn it_ignores_aircraft() {
@@ -250,7 +333,8 @@ fn it_ignores_aircraft() {
     assert!(hits(&t).iter().all(|&(_, a, _, _)| a != 1));
 }
 
-/// A Demolisher (1) of player 1 facing two Demolishers of player 2 (2 and 3), 4 grid units east, either side of its line.
+/// A Demolisher (1) of player 1 facing two Demolishers of player 2 (2 and 3), 4 grid units east, either side of its
+/// line.
 fn ramp_scene() -> TestSim {
     let mut t = field(&flat())
         .spawn(Demolisher, Some(P1), point(400.0, 448.0))

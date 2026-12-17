@@ -78,11 +78,33 @@ fn centre(x: i32, y: i32) -> Vec2 {
 }
 
 fn spawn_unit(app: &mut App, owner: PlayerId, x: i32, y: i32) {
+    spawn_kind(app, ObjectKind::Peacekeeper, owner, x, y);
+}
+
+/// The unit shot at: a Field Engineer (SightRange 5, unarmed), so that its shooter stays in the fog. An infantry
+/// unit sees 7 grid units, further than any infantry shooter but a Rocketman reaches, even from level 1 down to level
+/// 0 (`systems/units.md > Infantry relationships > Base range and speed tiers`).
+const VICTIM: ObjectKind = ObjectKind::FieldEngineer;
+/// A Peacekeeper of `owner`'s with Reinforced Barrels (Range 4, 5 down from level 1): what shoots from beyond the
+/// victim's sight.
+fn shooter(app: &mut App, owner: PlayerId, x: i32, y: i32) {
+    debug(
+        app,
+        DebugCommand::CompleteResearch {
+            player: owner,
+            tech: sc_sim::defs::Tech::ReinforcedBarrels,
+        },
+    );
+    spawn_unit(app, owner, x, y);
+}
+
+/// [`spawn_unit`] of a `kind`.
+fn spawn_kind(app: &mut App, kind: ObjectKind, owner: PlayerId, x: i32, y: i32) {
     let at = SpawnAt::Point(centre(x, y));
     debug(
         app,
         DebugCommand::Spawn {
-            kind: ObjectKind::Peacekeeper,
+            kind,
             owner: Some(owner),
             at,
             orientation: Default::default(),

@@ -11,8 +11,8 @@ use sc_sim::{ObjectId, ObjectKind, OrderKind, PlayerId, Shape, SimEvent, SpawnAt
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 4, Sight 5
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 3, Sight 5
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 3, Sight 7
+const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 4, Sight 7
 const DRONE: ObjectKind = ObjectKind::Drone; // 36 × 36 su, unarmed
 
 fn v(x: f32, y: f32) -> Vec2 {
@@ -57,20 +57,22 @@ fn attack_ticks(t: &TestSim, attacker: u32) -> Vec<Tick> {
         .collect()
 }
 
-/// The leash is held against the PathReference (`systems/controls/command_behaviors.md > AttackMovingToLocation >
-/// Algorithm`). A Guard attack-moves east along y = 200 and goes after a Peacekeeper that runs south, until it would
-/// have to leave the leash, 6 grid units off the route, to keep after it: it lets go (once the way to a firing position
-/// on the Peacekeeper, judged again for every grid unit it runs, leaves the leash; so up to a grid unit short of the
-/// leash) and walks on from where it stands, by a new path back towards the route. An unarmed enemy Drone stands a
-/// little farther south, in the Guard's reach there but out of its Range, and it could get into range of it within 6
-/// grid units of that new path, though not of the route: it leaves the Drone alone. The Peacekeeper, still in its sight
-/// as it walks back, isn't taken again: the bait at the leash is taken once.
+/// The leash is held against the PathReference
+/// (`systems/controls/command_behaviors.md > AttackMovingToLocation > Algorithm`). A Peacekeeper (Range 3: with a
+/// Guard's Range 4 a firing position on the Drone would lie inside the leash) attack-moves east along y = 200 and goes
+/// after a Peacekeeper that runs south, until it would have to leave the leash, 6 grid units off the route, to keep
+/// after it: it lets go (once the way to a firing position on the Peacekeeper, judged again for every grid unit it
+/// runs, leaves the leash; so up to a grid unit short of the leash) and walks on from where it stands, by a new path
+/// back towards the route. An unarmed enemy Drone stands a little farther south, in the Peacekeeper's reach there but
+/// out of its Range, and it could get into range of it within 6 grid units of that new path, though not of the route:
+/// it leaves the Drone alone. The Peacekeeper, still in its sight as it walks back, isn't taken again: the bait at the
+/// leash is taken once.
 #[test]
 fn after_a_fight_the_leash_still_measures_from_the_route_planned_at_the_start() {
     let open = "................................\n".repeat(24);
     let mut t = ScenarioBuilder::new(&open).start();
     let (from, to) = (v(200.0, 200.0), v(1800.0, 200.0));
-    t.spawn_unit_at(1, GUARD, P1, from)
+    t.spawn_unit_at(1, PK, P1, from)
         .spawn_unit_at(1, PK, P2, v(700.0, 430.0))
         .spawn_unit_at(1, DRONE, P2, v(800.0, 820.0))
         .order_at(2, P1, &[id(1)], OrderKind::AttackMove(to), false)
@@ -111,11 +113,11 @@ fn after_a_fight_the_leash_still_measures_from_the_route_planned_at_the_start() 
         at.y - from.y > leash - REJUDGE_MOVE_SU - 5.0 && at.y - from.y <= leash + 5.0,
         "at the leash: {at}"
     );
-    // The Drone stands still: its edge lay within the Guard's acquisition reach (SightRange 5 less 1) from there.
+    // The Drone stands still: its edge lay within the Peacekeeper's acquisition reach (SightRange 7 less 1) from there.
     let drone_edge = Shape::of(t.sim().object(id(3)).expect("alive")).distance_to(at);
     assert!(
-        drone_gap > gu(3.0) && drone_edge <= gu(4.0),
-        "the Drone in reach and out of range there: {drone_gap}, its edge {drone_edge} from the Guard's centre"
+        drone_gap > gu(3.0) && drone_edge <= gu(6.0),
+        "the Drone in reach and out of range there: {drone_gap}, its edge {drone_edge} from the Peacekeeper's centre"
     );
     assert_eq!(pos(&t, 1), to, "and went on to its destination");
     assert!(t.sim().object(id(2)).is_some(), "the Peacekeeper got away");

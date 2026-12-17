@@ -29,7 +29,7 @@ pub(crate) const GRENADIER: ObjectDef = ObjectDef {
     // Not listed for the Grenadier; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     groupable: true,
-    sight_range: 5.0,
+    sight_range: 7.0,
     max_hp: Some(100.0),
     armor: Armor { point: 0.0, full: 0.0 },
     // `factions/syndicate/structures/forge.md > Research`.
@@ -58,7 +58,7 @@ pub(crate) const GRENADIER: ObjectDef = ObjectDef {
                 blast: BlastDomain::Attack,
             },
             damage: 100.0,
-            range: 4.0,
+            range: 5.0,
             projectile_speed: Some(per_sec(512.0)),
             aim_ticks: secs(0.375),
             firing_ticks: secs(0.125),
@@ -122,7 +122,7 @@ mod tests {
         assert_eq!(def.half_extents(), Some(Vec2::new(18.0, 18.0)), "36x36");
         assert_eq!((def.max_hp, def.max_shields), (Some(100.0), None));
         let one = Armor { point: 0.0, full: 0.0 };
-        assert_eq!((def.armor, def.sight_range), (one, 5.0));
+        assert_eq!((def.armor, def.sight_range), (one, 7.0));
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, true));
         let unit = def.unit.as_ref().unwrap();
         assert_eq!(unit.base, UnitBase::HeavyInfantry);
@@ -146,7 +146,7 @@ mod tests {
     }
 
     /// `> AttackAttributes`: a DoublyDisjointed Ground attack of Damage 100 over a circle of 40 space units, 0.625 grid
-    /// units, at a Range of 4 grid units and no MinRange; its projectile flies 512 space units a second (32 a frame,
+    /// units, at a Range of 5 grid units and no MinRange; its projectile flies 512 space units a second (32 a frame,
     /// `systems/units.md > Infantry relationships > Projectile speeds`), so a 5 GU throw takes 0.625 s (10 frames) and
     /// a 4 GU one 8; one grenade per 40 frames (Aim 6, Firing 2, Cooldown 4, Reload 28). It targets ground units, not
     /// air ones, and its blast hits the ground and the underground objects under it (`systems/combat.md > AoEDamage`),
@@ -164,7 +164,7 @@ mod tests {
             }
         );
         assert_eq!(0.625 * SU_PER_GU, 40.0, "40 space units");
-        assert_eq!((attack.damage, attack.range, attack.min_range), (100.0, 4.0, 0.0));
+        assert_eq!((attack.damage, attack.range, attack.min_range), (100.0, 5.0, 0.0));
         assert_eq!(attack.projectile_speed, Some(32.0));
         let four_gu = flight_ticks(Vec2::ZERO, Vec2::new(4.0 * SU_PER_GU, 0.0), attack.projectile_speed);
         assert_eq!(four_gu, 8, "0.5 seconds at 16 frames a second");

@@ -7,6 +7,8 @@ const REVEAL_TICKS: crate::units::Tick = crate::tuning::vision::BUILTIN.reveal_t
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 
+/// The tests' own eyes are Field Engineers, whose SightRange of 5 (`factions/gdo/units/field_engineer.md`) is the
+/// radius their discs and boundaries are counted on.
 fn unit(id: u32, kind: ObjectKind, owner: Option<PlayerId>, pos: Vec2) -> Object {
     Object {
         tunnel: crate::tunnel::fresh(kind),
@@ -54,7 +56,7 @@ fn a_disc_of_tiles() {
     let mut vision = Vision::new(&map, [P1]);
     vision.update(
         &map,
-        [&unit(1, ObjectKind::Peacekeeper, Some(P1), centre(10, 10))],
+        [&unit(1, ObjectKind::FieldEngineer, Some(P1), centre(10, 10))],
         0,
         &TechEffects::NONE,
     );
@@ -106,7 +108,7 @@ fn updates_change_only_what_moved() {
     let map = Map::new(30, 20);
     let mut vision = Vision::new(&map, [P1, P2]);
     let revision = |v: &Vision, p| v.player(p).unwrap().revision();
-    let mut scout = unit(1, ObjectKind::Peacekeeper, Some(P1), centre(10, 10));
+    let mut scout = unit(1, ObjectKind::FieldEngineer, Some(P1), centre(10, 10));
     vision.update(&map, [&scout], 1, &TechEffects::NONE);
     assert_eq!((revision(&vision, P1), revision(&vision, P2)), (1, 0));
     // Turning changes nothing.
@@ -163,7 +165,7 @@ fn a_tile_back_in_sight_stays_visible() {
     let map = Map::new(30, 20);
     let mut vision = Vision::new(&map, [P1]);
     let revision = |v: &Vision| v.player(P1).unwrap().revision();
-    let mut scout = unit(1, ObjectKind::Peacekeeper, Some(P1), centre(10, 10));
+    let mut scout = unit(1, ObjectKind::FieldEngineer, Some(P1), centre(10, 10));
     let west = TilePos::new(5, 10);
     vision.update(&map, [&scout], 1, &TechEffects::NONE);
     scout.pos = centre(11, 10);
@@ -202,8 +204,8 @@ fn a_tile_back_in_sight_stays_visible() {
 fn overlapping_sources_count_each() {
     let map = Map::new(30, 20);
     let mut vision = Vision::new(&map, [P1]);
-    let a = unit(1, ObjectKind::Peacekeeper, Some(P1), centre(10, 10));
-    let b = unit(2, ObjectKind::Guard, Some(P1), centre(14, 10));
+    let a = unit(1, ObjectKind::FieldEngineer, Some(P1), centre(10, 10));
+    let b = unit(2, ObjectKind::FieldEngineer, Some(P1), centre(14, 10));
     vision.update(&map, [&a, &b], 1, &TechEffects::NONE);
     vision.update(&map, [&b], 2, &TechEffects::NONE);
     assert_eq!(vision.state(P1, TilePos::new(12, 10)), VisibilityState::Visible);
@@ -226,7 +228,7 @@ fn only_owned_objects_with_sight_give_vision() {
     let mut vision = Vision::new(&map, [P1, P2]);
     let neutral = unit(1, ObjectKind::Guard, None, centre(5, 5));
     let patch = unit(2, ObjectKind::CrystalPatch, Some(P1), centre(20, 5));
-    let mut turncoat = unit(3, ObjectKind::Peacekeeper, Some(P1), centre(15, 12));
+    let mut turncoat = unit(3, ObjectKind::FieldEngineer, Some(P1), centre(15, 12));
     vision.update(&map, [&neutral, &patch, &turncoat], 1, &TechEffects::NONE);
     assert_eq!(visible(&vision, P1), 81);
     turncoat.owner = Some(P2);
@@ -256,7 +258,7 @@ fn only_owned_objects_with_sight_give_vision() {
 fn the_check_finds_drift() {
     let map = Map::new(30, 20);
     let mut vision = Vision::new(&map, [P1, P2]);
-    let mut scout = unit(1, ObjectKind::Peacekeeper, Some(P1), centre(10, 10));
+    let mut scout = unit(1, ObjectKind::FieldEngineer, Some(P1), centre(10, 10));
     let foe = unit(2, ObjectKind::Guard, Some(P2), centre(25, 10));
     vision.update(&map, [&scout, &foe], 1, &TechEffects::NONE);
     scout.pos = centre(11, 10);
@@ -304,7 +306,7 @@ fn the_check_finds_drift() {
 fn explored_rows_round_trip() {
     let map = Map::new(30, 20);
     let mut vision = Vision::new(&map, [P1, P2]);
-    let mut scout = unit(1, ObjectKind::Peacekeeper, Some(P1), centre(6, 6));
+    let mut scout = unit(1, ObjectKind::FieldEngineer, Some(P1), centre(6, 6));
     let foe = unit(2, ObjectKind::Guard, Some(P2), centre(28, 18));
     vision.update(&map, [&scout, &foe], 1, &TechEffects::NONE);
     scout.pos = centre(20, 12);
@@ -564,7 +566,7 @@ fn the_fog_delay_and_the_reveals_are_hashed() {
         h.finish()
     };
     let map = Map::new(20, 10);
-    let scout = unit(1, ObjectKind::Peacekeeper, Some(P1), centre(5, 5));
+    let scout = unit(1, ObjectKind::FieldEngineer, Some(P1), centre(5, 5));
     let sniper = unit(2, ObjectKind::Guard, Some(P2), centre(15, 5));
     let mut stayed = Vision::new(&map, [P1, P2]);
     stayed.update(&map, [&scout, &sniper], 1, &TechEffects::NONE);

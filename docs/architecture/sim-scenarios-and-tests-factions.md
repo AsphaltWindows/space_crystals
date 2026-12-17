@@ -162,7 +162,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   it is finished), `turns` (a turn from the tick of the entry, and of a training's end; six Guards in at once with one
   chamber, four done at 2 s and all six at 4 s, and ejected at 3 s four out buffed and two not; the first in served
   whatever their ids; two chambers' eight slots; a turn done kept inside, but no buff once no chamber is left),
-  `buff` (a Guard's sight of 5 + 2, and a hit of 10 dealing 7, × 0.8 before its armour of 1; every hit up to the
+  `buff` (a Guard's sight of 7 + 2, and a hit of 10 dealing 7, × 0.8 before its armour of 1; every hit up to the
   319th tick after the exit reduced and none after; a restart, and a second exit without a turn; another player's
   chamber gives none; a Phantom out of the air exit door buffed) and `saves` (turns under way saved at six points and
   replayed; `Held::service` saved and hashed only while set). `buffs/tests.rs` checks that `BuffKind` hashes and

@@ -262,8 +262,8 @@ fn a_grenade_at_its_own_feet_hits_the_thrower() {
     assert_eq!(hits_on(&t, SHOOTER).len(), 5, "its fifth grenade");
 }
 
-/// The reveal: player 2's thrower (a Range of 8 grid units), 7 grid units
-/// off, out of player 1's sight, attacks the ground under player 1's Peacekeeper, which it doesn't see either. In one
+/// The reveal: player 2's thrower (a Range of 8 grid units), 8 grid units off, beyond the sight of 7 of either side's
+/// infantry, attacks the ground under player 1's Peacekeeper, which it doesn't see either. In one
 /// game the Peacekeeper walks off as the grenade leaves: the blast damages nothing, and the thrower is never revealed
 /// to player 1, nor seen, though it goes on throwing at the empty spot. In the other it stays: the thrower is revealed
 /// at the blast, and not before, at the throw or in flight.
@@ -276,7 +276,7 @@ fn a_grenade_dodged_from_the_fog_reveals_nothing() {
         let mut t = ScenarioBuilder::new(&open()).start();
         t.without_auto_targeting()
             .spawn_unit_at(1, ObjectKind::Peacekeeper, P1, stands)
-            .spawn_unit_at(1, ObjectKind::Guard, P2, stands + Vec2::new(448.0, 0.0))
+            .spawn_unit_at(1, ObjectKind::Guard, P2, stands + Vec2::new(512.0, 0.0))
             .order_at(2, P2, &[thrower], OrderKind::AttackGround(stands), false);
         let launched = until_launched(&mut t);
         if dodge {
@@ -284,7 +284,7 @@ fn a_grenade_dodged_from_the_fog_reveals_nothing() {
             t.order_at(launched + 1, P1, &[walker], OrderKind::Move(away), false);
         }
         let lands_at = t.sim().projectiles()[0].lands_at;
-        assert_eq!(lands_at, launched + 56, "448 su at 8 su a tick");
+        assert_eq!(lands_at, launched + 64, "512 su at 8 su a tick");
         while t.sim().tick() < lands_at {
             let tick = t.sim().tick();
             assert!(

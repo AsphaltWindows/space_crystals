@@ -1,6 +1,7 @@
 //! Damage and death (`systems/combat.md > SingleTargetDamage`, `systems/combat.md > DamageModifierOrder`,
-//! `systems/combat.md > MinimumDamage`, `docs/architecture/combat.md > Combat`): armor and the rugged-terrain bonus, the tick's
-//! hits applied together, death at 0 HP and the one removal path that leaves no reference to the dead behind.
+//! `systems/combat.md > MinimumDamage`, `docs/architecture/combat.md > Combat`): armor and the rugged-terrain bonus,
+//! the tick's hits applied together, death at 0 HP and the one removal path that leaves no reference to the dead
+//! behind.
 //!
 //! Idle units fight on their own (`systems/controls/behaviors.md > BaseAutoTargeting`), so a unit that must not
 //! shoot is put on Hold Position beyond its own Range, or spawned only when its turn comes.
@@ -210,28 +211,28 @@ fn zero_hp_is_death() {
     assert_eq!(pk.attack.as_ref().unwrap().target, None);
 }
 
-/// The tick's hits are applied together, once every unit has acted. Two hits of 9 in one tick take a Guard with 12
-/// HP down although neither would alone; and two Peacekeepers in a duel kill each other in the same tick, each one's
-/// last shot landing although it dies in that tick. The Guard holds its position beyond its own Range (3 grid
-/// units) and within the Peacekeepers' (4), so it never fires.
+/// The tick's hits are applied together, once every unit has acted. Two hits of 10 in one tick take a Field Engineer
+/// with 20 HP down although neither would alone; and two Peacekeepers in a duel kill each other in the same tick, each
+/// one's last shot landing although it dies in that tick. The target is a Field Engineer, which carries no weapon, so
+/// it never fires: a Guard within the Peacekeepers' Range (3 grid units) would be within its own (4).
 #[test]
 fn hits_in_one_tick_all_count() {
     let mut t = spawned(&[
-        (ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 300.0)), // 1
-        (ObjectKind::Guard, P2, Vec2::new(650.0, 300.0)),       // 2: a gap of 220 su
+        (ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 300.0)),   // 1
+        (ObjectKind::FieldEngineer, P2, Vec2::new(560.0, 300.0)), // 2: a gap of 136 su
     ]);
     t.order_at(2, P2, &ids(&[2]), OrderKind::Hold, false);
     attack(&mut t, 2, P1, &[1], 2, false);
-    // Unit 1 hits in ticks 4, 21, …, 191 (12 hits: 108) and 208; unit 3 arrives in tick 205 and, ordered in 206,
-    // hits in 208 too.
-    t.spawn_unit_at(205, ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 400.0));
-    attack(&mut t, 206, P1, &[3], 2, false);
-    t.run_until(207);
-    assert_eq!(hp(&t, 2), Some(12.0));
-    t.run_until(208);
-    let last: Vec<(Tick, f32)> = hits_on(&t, 2).into_iter().filter(|&(tick, _)| tick == 208).collect();
-    assert_eq!(last, [(208, 9.0), (208, 9.0)]);
-    assert_eq!(died(&t), [(208, ObjectId(2))]);
+    // Unit 1 hits in ticks 4, 21, 38 (3 hits: 30 of its 50 HP) and 55; unit 3 arrives in tick 52 and, ordered in 53,
+    // hits in 55 too.
+    t.spawn_unit_at(52, ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 400.0));
+    attack(&mut t, 53, P1, &[3], 2, false);
+    t.run_until(54);
+    assert_eq!(hp(&t, 2), Some(20.0));
+    t.run_until(55);
+    let last: Vec<(Tick, f32)> = hits_on(&t, 2).into_iter().filter(|&(tick, _)| tick == 55).collect();
+    assert_eq!(last, [(55, 10.0), (55, 10.0)]);
+    assert_eq!(died(&t), [(55, ObjectId(2))]);
 
     let mut duel = spawned(&[
         (ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 300.0)),
@@ -255,22 +256,23 @@ fn references_to(sim: &Sim, id: ObjectId) -> Vec<ObjectId> {
 
 /// A death goes through the removal path: the object is gone, and so is every reference to it. The orders naming it
 /// complete (the current one) or are dropped (queued ones), and the next order starts; attacks on it stop. A debug
-/// removal takes the same path. The Guards hold their position beyond their own Range and within the Peacekeepers',
-/// so they never fire; Peacekeeper 4 holds out of everyone's range; 7 and 8 arrive just before their orders.
+/// removal takes the same path. The targets are Field Engineers, which carry no weapon, so they never fire (a Guard
+/// within the Peacekeepers' Range would be within its own); Peacekeeper 4 holds out of everyone's range; 7 and 8
+/// arrive just before their orders.
 #[test]
 fn death_removes_the_object_and_every_reference_to_it() {
     let mut t = spawned(&[
-        (ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 200.0)), // 1
-        (ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 260.0)), // 2
-        (ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 320.0)), // 3
-        (ObjectKind::Peacekeeper, P1, Vec2::new(100.0, 450.0)), // 4
-        (ObjectKind::Guard, P2, Vec2::new(630.0, 260.0)),       // 5
-        (ObjectKind::Guard, P2, Vec2::new(630.0, 330.0)),       // 6
+        (ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 200.0)),   // 1
+        (ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 260.0)),   // 2
+        (ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 320.0)),   // 3
+        (ObjectKind::Peacekeeper, P1, Vec2::new(100.0, 450.0)),   // 4
+        (ObjectKind::FieldEngineer, P2, Vec2::new(560.0, 260.0)), // 5
+        (ObjectKind::FieldEngineer, P2, Vec2::new(560.0, 330.0)), // 6
     ]);
     t.order_at(2, P2, &ids(&[5, 6]), OrderKind::Hold, false);
-    t.spawn_unit_at(70, ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 140.0)); // 7
-    t.spawn_unit_at(71, ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 80.0)); // 8
-    // 1–3 attack Guard 5 (27 a volley on its 120 HP: dead on the fifth, in tick 72); 2 then attacks Guard 6.
+    t.spawn_unit_at(19, ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 140.0)); // 7
+    t.spawn_unit_at(20, ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 80.0)); // 8
+    // 1–3 attack Field Engineer 5 (30 a volley on its 50 HP: dead on the second, in tick 21); 2 then attacks 6.
     attack(&mut t, 2, P1, &[1, 2, 3], 5, false);
     attack(&mut t, 2, P1, &[2], 6, true);
     attack(&mut t, 2, P1, &[2], 5, true);
@@ -285,12 +287,12 @@ fn death_removes_the_object_and_every_reference_to_it() {
         true,
     );
     // When 5 dies, 7 is about to fire at it and 8 has just begun to aim.
-    attack(&mut t, 71, P1, &[7], 5, false);
-    attack(&mut t, 72, P1, &[8], 5, false);
-    t.run_until(71);
+    attack(&mut t, 20, P1, &[7], 5, false);
+    attack(&mut t, 21, P1, &[8], 5, false);
+    t.run_until(20);
     assert_eq!(references_to(t.sim(), ObjectId(5)), ids(&[1, 2, 3, 4, 7]));
-    t.run_until(72);
-    assert_eq!(died(&t), [(72, ObjectId(5))]);
+    t.run_until(21);
+    assert_eq!(died(&t), [(21, ObjectId(5))]);
     assert!(t.sim().object(ObjectId(5)).is_none());
     assert_eq!(references_to(t.sim(), ObjectId(5)), []);
     assert_eq!(testing::dangling_references(t.sim()), []);
@@ -310,7 +312,7 @@ fn death_removes_the_object_and_every_reference_to_it() {
     );
     assert_eq!(orders(&t, 4).queue.len(), 0);
     assert_eq!(orders(&t, 4).current.map(|a| a.order.kind), Some(OrderKind::Hold));
-    t.run_until(73);
+    t.run_until(22);
     assert_eq!(
         t.sim().object(ObjectId(2)).unwrap().attack.as_ref().unwrap().target,
         Some(ObjectId(6)),
@@ -324,11 +326,11 @@ fn death_removes_the_object_and_every_reference_to_it() {
         .count();
     assert_eq!(shots_by_7, 0);
 
-    t.debug_at(79, DebugCommand::Remove { id: ObjectId(6) });
-    t.run_until(79);
+    t.debug_at(28, DebugCommand::Remove { id: ObjectId(6) });
+    t.run_until(28);
     assert!(t.sim().object(ObjectId(6)).is_none());
     assert_eq!(references_to(t.sim(), ObjectId(6)), []);
     assert!(orders(&t, 2).is_idle());
-    assert_eq!(died(&t), [(72, ObjectId(5))], "a removal is not a death");
-    assert!(t.events().contains(&(79, SimEvent::Removed(ObjectId(6)))));
+    assert_eq!(died(&t), [(21, ObjectId(5))], "a removal is not a death");
+    assert!(t.events().contains(&(28, SimEvent::Removed(ObjectId(6)))));
 }

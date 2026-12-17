@@ -75,7 +75,7 @@ fn orders_on_units_out_of_sight_are_rejected() {
         .spawn_unit_at(1, PK, P1, v(200.0, 300.0)) // 1
         .spawn_unit_at(1, PK, P2, v(450.0, 300.0)) // 2, in sight of 1
         .spawn_unit_at(1, PK, P2, v(1500.0, 300.0)) // 3, out of sight
-        .spawn_unit_at(1, PK, P1, v(200.0, 600.0)) // 4
+        .spawn_unit_at(1, PK, P1, v(100.0, 740.0)) // 4, beyond the sight of 2
         .run(1);
     assert_eq!(state(&t, P1, 2), VisibilityState::Visible);
     assert_eq!(state(&t, P1, 3), VisibilityState::Unexplored);

@@ -6,10 +6,10 @@
 //! stands (`systems/controls/command_behaviors.md > HoldingPosition`), which is the range check alone.
 
 use sc_sim::combat;
-use sc_sim::defs::{AttackType, Domain, FullyConnectedSubtype, TargetDomain};
+use sc_sim::defs::{AttackType, Domain, Footprint, FullyConnectedSubtype, TargetDomain};
 use sc_sim::elevation::Elevation;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
-use sc_sim::{ObjectId, ObjectKind, OrderKind, PlayerId, Shape, SimEvent, Tick, Vec2, gu};
+use sc_sim::{ObjectId, ObjectKind, OrderKind, PlayerId, Shape, SimEvent, Tech, Tick, Vec2, gu};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -59,37 +59,38 @@ fn can_attack_now(t: &TestSim) -> bool {
     )
 }
 
-/// Range runs from the attacker's centre to the target's shape. A Peacekeeper (Range 4 grid units, 256 su) reaches a
-/// Guard (36 su wide) whose edge is exactly 256 su from its centre, and not 1 su further.
+/// Range runs from the attacker's centre to the target's shape. A Peacekeeper (Range 3 grid units, 192 su) reaches a
+/// Guard (36 su wide) whose edge is exactly 192 su from its centre, and not 1 su further.
 #[test]
 fn range_runs_from_the_attackers_centre_to_the_targets_edge() {
     let flat = RAMP.split("\n\n").next().unwrap();
     let pk = (ObjectKind::Peacekeeper, Vec2::new(100.0, 96.0));
     let guard_at = |reach: f32| (ObjectKind::Guard, Vec2::new(100.0 + reach + 18.0, 96.0));
-    let (t, ticks) = attacks(flat, pk, guard_at(256.0));
+    // The Guard on Hold fires back (Range 4), which changes nothing here.
+    let (t, ticks) = attacks(flat, pk, guard_at(192.0));
     assert!(can_attack_now(&t));
     assert_eq!(ticks, [4]);
-    let (t, ticks) = attacks(flat, pk, guard_at(257.0));
+    let (t, ticks) = attacks(flat, pk, guard_at(193.0));
     assert!(!can_attack_now(&t));
     assert_eq!(ticks, [] as [Tick; 0]);
     // Diagonally, to the Guard's nearest corner: 3-4-5.
     let shape = |(kind, at): (ObjectKind, Vec2)| Shape::silhouette(kind, at, 0.0);
-    let diagonal = (ObjectKind::Guard, pk.1 + Vec2::new(153.6 + 18.0, 204.8 + 18.0));
-    assert!((shape(pk).range_to(&shape(diagonal)) - 256.0).abs() < 1e-3);
+    let diagonal = (ObjectKind::Guard, pk.1 + Vec2::new(115.2 + 18.0, 153.6 + 18.0));
+    assert!((shape(pk).range_to(&shape(diagonal)) - 192.0).abs() < 1e-3);
 }
 
-/// An attacker's own size doesn't change its range, which runs from its centre: the wide Guard (Range 3, 36 su) starts
-/// firing when the target's edge comes within 192 su of its centre, as the narrow Peacekeeper (Range 4, 24 su) does
-/// at 256 su (above). (The Guard aims for 4 ticks: its first hit lands in tick 6.)
+/// An attacker's own size doesn't change its range, which runs from its centre: the wide Guard (Range 4, 36 su) starts
+/// firing when the target's edge comes within 256 su of its centre, as the narrow Peacekeeper (Range 3, 24 su) does
+/// at 192 su (above). (The Guard aims for 4 ticks: its first hit lands in tick 6.)
 #[test]
 fn an_attackers_own_size_doesnt_change_its_range() {
     let flat = RAMP.split("\n\n").next().unwrap();
-    // The Guard attacks; the Peacekeeper on Hold would fire back, which changes nothing here.
+    // The Guard attacks; the Peacekeeper on Hold doesn't reach it (Range 3).
     let guard = (ObjectKind::Guard, Vec2::new(100.0, 96.0));
     let pk_at = |reach: f32| (ObjectKind::Peacekeeper, Vec2::new(100.0 + reach + 12.0, 96.0));
-    let (_, ticks) = attacks(flat, guard, pk_at(192.0));
-    assert_eq!(ticks, [6], "Range 3 from its centre");
-    let (_, ticks) = attacks(flat, guard, pk_at(193.0));
+    let (_, ticks) = attacks(flat, guard, pk_at(256.0));
+    assert_eq!(ticks, [6], "Range 4 from its centre");
+    let (_, ticks) = attacks(flat, guard, pk_at(257.0));
     assert_eq!(ticks, [] as [Tick; 0]);
 }
 
@@ -104,13 +105,13 @@ fn min_range() {
     let high = Elevation::Level(1);
     assert!(!combat::within_range(&attrs, gu(2.0) - 0.5, level, level));
     assert!(combat::within_range(&attrs, gu(2.0), level, level));
-    assert!(combat::within_range(&attrs, gu(4.0), level, level));
-    assert!(!combat::within_range(&attrs, gu(4.0) + 0.5, level, level));
+    assert!(combat::within_range(&attrs, gu(3.0), level, level));
+    assert!(!combat::within_range(&attrs, gu(3.0) + 0.5, level, level));
     assert!(
         !combat::within_range(&attrs, gu(2.0) - 0.5, high, level),
         "MinRange keeps its value"
     );
-    assert!(combat::within_range(&attrs, gu(5.0), high, level));
+    assert!(combat::within_range(&attrs, gu(4.0), high, level));
 }
 
 /// `systems/combat.md > ValidTarget` 3. Every M1 unit is a ground unit; the Peacekeeper's attack is Ground, the Guard's
@@ -139,35 +140,36 @@ fn target_domain() {
 
 /// `core/vision.md > ElevationModifier`: +1 grid unit from higher ground, −1 from lower ground, by elevation level,
 /// the height rounded down. A Peacekeeper one su below the top of the ramp (height 63/64, level 0) doesn't reach a
-/// Guard on level 0 whose edge is 287 su from its centre (4.5 grid units); at the top (height exactly 1, level 1) it
-/// does, and a step further too.
+/// Guard on level 0 whose edge is 223 su from its centre (3.5 grid units); at the top (height exactly 1, level 1) it
+/// does, and a step further too. (The Guard stands between the Peacekeeper's Range of 3 and its 4 from the higher
+/// level; it fires back while the Peacekeeper is on level 0, which changes nothing here.)
 #[test]
 fn higher_ground_adds_one_grid_unit_from_the_exact_level() {
-    let guard = (ObjectKind::Guard, Vec2::new(512.0 - 288.0 - 18.0, 96.0));
+    let guard = (ObjectKind::Guard, Vec2::new(512.0 - 224.0 - 18.0, 96.0));
     let at = |x: f32| (ObjectKind::Peacekeeper, Vec2::new(x, 96.0));
     let (t, ticks) = attacks(RAMP, at(511.0), guard);
     assert_eq!(t.sim().map().elevation_level(Vec2::new(511.0, 96.0)), 0);
-    assert_eq!(ticks, [] as [Tick; 0], "level 0: 4 grid units");
+    assert_eq!(ticks, [] as [Tick; 0], "level 0: 3 grid units");
     let (t, ticks) = attacks(RAMP, at(512.0), guard);
     assert_eq!(t.sim().map().elevation_level(Vec2::new(512.0, 96.0)), 1);
     assert!(can_attack_now(&t));
-    assert_eq!(ticks, [4], "level 1: 5 grid units");
+    assert_eq!(ticks, [4], "level 1: 4 grid units");
     let (_, ticks) = attacks(RAMP, at(513.0), guard);
     assert_eq!(ticks, [4]);
 }
 
-/// The other way round: a Guard (Range 3) on level 0 reaches a Peacekeeper on the ramp, its edge 159 su (2.5 grid
-/// units) from the Guard's centre, while it is on level 0, and not once it stands on level 1 (2 grid units). (Its hit
+/// The other way round: a Guard (Range 4) on level 0 reaches a Peacekeeper on the ramp, its edge 223 su (3.5 grid
+/// units) from the Guard's centre, while it is on level 0, and not once it stands on level 1 (3 grid units). (Its hit
 /// lands after its Aim of 4 ticks.)
 #[test]
 fn lower_ground_takes_one_grid_unit_off_from_the_exact_level() {
-    let guard = (ObjectKind::Guard, Vec2::new(512.0 - 12.0 - 160.0, 96.0));
+    let guard = (ObjectKind::Guard, Vec2::new(512.0 - 12.0 - 224.0, 96.0));
     let at = |x: f32| (ObjectKind::Peacekeeper, Vec2::new(x, 96.0));
     let (_, ticks) = attacks(RAMP, guard, at(511.0));
-    assert_eq!(ticks, [6], "equal levels: 3 grid units");
+    assert_eq!(ticks, [6], "equal levels: 4 grid units");
     let (t, ticks) = attacks(RAMP, guard, at(512.0));
     assert!(!can_attack_now(&t));
-    assert_eq!(ticks, [] as [Tick; 0], "uphill: 2 grid units");
+    assert_eq!(ticks, [] as [Tick; 0], "uphill: 3 grid units");
 }
 
 /// `systems/combat.md > FullyConnected > Melee`: melee attacks don't take the modifier (no M1 unit has one).
@@ -175,12 +177,110 @@ fn lower_ground_takes_one_grid_unit_off_from_the_exact_level() {
 fn melee_ignores_elevation() {
     let mut attrs = ObjectKind::Guard.def().unit.as_ref().unwrap().attack.unwrap();
     let (high, low) = (Elevation::Level(2), Elevation::Level(0));
-    assert_eq!(combat::max_range(&attrs, high, low), gu(4.0));
+    assert_eq!(combat::max_range(&attrs, high, low), gu(5.0));
     attrs.attack_type = AttackType::FullyConnected(FullyConnectedSubtype::Melee);
-    assert_eq!(combat::max_range(&attrs, high, low), gu(3.0));
-    assert_eq!(combat::max_range(&attrs, low, high), gu(3.0));
+    assert_eq!(combat::max_range(&attrs, high, low), gu(4.0));
+    assert_eq!(combat::max_range(&attrs, low, high), gu(4.0));
     // Air units are exempt, as attackers and as targets.
     attrs.attack_type = AttackType::FullyConnected(FullyConnectedSubtype::Ranged);
-    assert_eq!(combat::max_range(&attrs, Elevation::Exempt, low), gu(3.0));
-    assert_eq!(combat::max_range(&attrs, high, Elevation::Exempt), gu(3.0));
+    assert_eq!(combat::max_range(&attrs, Elevation::Exempt, low), gu(4.0));
+    assert_eq!(combat::max_range(&attrs, high, Elevation::Exempt), gu(4.0));
+}
+
+/// How often `attacker`, player 1's at (96, 96), a tile's centre, attacks or launches at `target`, player 2's, whose
+/// edge is `reach` su east of that centre, in 64 ticks: both on Hold, each player of its unit's faction, and player 1
+/// given `techs` in tick 1. Asserts that player 1 sees the target and that neither unit leaves its spot, so that only
+/// the range decides.
+fn opens_fire(attacker: ObjectKind, techs: &[Tech], target: ObjectKind, reach: f32) -> usize {
+    let flat = RAMP.split("\n\n").next().unwrap();
+    let mut builder = ScenarioBuilder::new(flat);
+    for (player, kind) in [(P1, attacker), (P2, target)] {
+        if let Some(faction) = kind.def().faction {
+            builder = builder.faction(player, faction);
+        }
+    }
+    let Footprint::Silhouette { w, .. } = target.def().footprint else {
+        panic!("{target:?} is a unit");
+    };
+    let at = Vec2::new(96.0, 96.0);
+    let target_at = at + Vec2::new(reach + w / 2.0, 0.0);
+    let mut t = builder.start();
+    for &tech in techs {
+        t.grant_at(1, P1, tech);
+    }
+    t.spawn_unit_at(1, attacker, P1, at)
+        .spawn_unit_at(1, target, P2, target_at)
+        .order_at(2, P1, &[ATTACKER], OrderKind::Hold, false)
+        .order_at(2, P2, &[TARGET], OrderKind::Hold, false)
+        .run_until(2);
+    let target_now = t.sim().object(TARGET).expect("the target");
+    assert!(
+        t.sim().vision().sees(P1, target_now),
+        "{attacker:?} sees the {target:?} {reach} su away"
+    );
+    while t.sim().tick() < 64 {
+        t.step();
+        for (id, spot) in [(ATTACKER, at), (TARGET, target_at)] {
+            if let Some(unit) = t.sim().object(id) {
+                let tick = t.sim().tick();
+                assert_eq!(
+                    unit.pos, spot,
+                    "{attacker:?} on a {target:?}: {id:?} stays put, tick {tick}"
+                );
+            }
+        }
+    }
+    (t.events().iter())
+        .filter(|(_, e)| {
+            matches!(e, SimEvent::Attacked { attacker: shooter, .. } | SimEvent::ProjectileLaunched { shooter, .. }
+                if *shooter == ATTACKER)
+        })
+        .count()
+}
+
+/// The range ladder (`systems/units.md > Infantry relationships > Base range and speed tiers`; the AttackAttributes of
+/// each unit's doc; `factions/gdo/units/peacekeeper.md > Research upgrades`;
+/// `factions/cults/structures/gunworks.md > Long Barrels`): each attacker opens fire on a target whose edge is its
+/// Range away, and not on one 1 su further ([`opens_fire`]). The target is an unarmed Drone, or an unarmed Transporter
+/// for the Slinger's missiles, which hit aircraft only: a HoverCraft, which holds still on Hold where a Glider circles.
+/// Then the ladder, on the rows' own Ranges, each verified by its own run: the Rocketman out-ranges the Slinger
+/// (Missile) by 1 grid unit and the Grenadier by 2.
+#[test]
+fn each_unit_opens_fire_at_its_range_and_not_further() {
+    use ObjectKind::{
+        Agent, AssaultBike, Demolisher, Drone, Grenadier, Guard, Gunner, Militant, Peacekeeper, RifleLegionnaire,
+        Rocketman, SlingerMissile, SlingerRifle, Transporter,
+    };
+    let rows: [(ObjectKind, &[Tech], ObjectKind, f32); 14] = [
+        (Peacekeeper, &[], Drone, 3.0),
+        (Peacekeeper, &[Tech::ReinforcedBarrels], Drone, 4.0),
+        (Rocketman, &[], Drone, 7.0),
+        (Guard, &[], Drone, 4.0),
+        (Agent, &[], Drone, 2.0),
+        (Grenadier, &[], Drone, 5.0),
+        (Militant, &[], Drone, 3.0),
+        (Gunner, &[], Drone, 5.0),
+        (Gunner, &[Tech::LongBarrels], Drone, 6.0),
+        (RifleLegionnaire, &[], Drone, 4.0),
+        (SlingerMissile, &[], Transporter, 6.0),
+        (SlingerRifle, &[], Drone, 4.0),
+        (AssaultBike, &[], Drone, 6.0),
+        (Demolisher, &[], Drone, 8.0),
+    ];
+    let failures: Vec<String> = (rows.iter())
+        .filter_map(|&(attacker, techs, target, range)| {
+            let at = opens_fire(attacker, techs, target, gu(range));
+            let beyond = opens_fire(attacker, techs, target, gu(range) + 1.0);
+            let row =
+                format!("{attacker:?} {techs:?} on a {target:?}, Range {range}: {at} at it, {beyond} 1 su further");
+            (at == 0 || beyond > 0).then_some(row)
+        })
+        .collect();
+    assert!(failures.is_empty(), "{failures:#?}");
+    let range = |attacker: ObjectKind| {
+        let row = (rows.iter()).find(|&&(a, techs, ..)| a == attacker && techs.is_empty());
+        row.expect("a row").3
+    };
+    assert_eq!(range(Rocketman) - range(SlingerMissile), 1.0);
+    assert_eq!(range(Rocketman) - range(Grenadier), 2.0);
 }

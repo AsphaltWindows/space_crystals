@@ -166,8 +166,8 @@ fn the_fog_texture_follows_the_local_players_vision() {
     app.update();
     let spawned = tick(&app);
     assert_eq!(fog_alpha(&app, 5, 5), 0);
-    assert_eq!(fog_alpha(&app, 10, 5), 0, "5 tiles east");
-    assert_eq!(fog_alpha(&app, 11, 5), byte(UNEXPLORED_ALPHA));
+    assert_eq!(fog_alpha(&app, 12, 5), 0, "7 tiles east");
+    assert_eq!(fog_alpha(&app, 13, 5), byte(UNEXPLORED_ALPHA));
     let writes = texture_writes(&app);
     run_until(&mut app, spawned + 10);
     assert_eq!(texture_writes(&app), writes, "nothing changed, nothing written");
@@ -180,8 +180,8 @@ fn the_fog_texture_follows_the_local_players_vision() {
     }
     assert_eq!(fog_alpha(&app, 5, 5), byte(EXPLORED_ALPHA), "left behind");
     assert_eq!(fog_alpha(&app, 15, 5), 0);
-    assert_eq!(fog_alpha(&app, 20, 5), 0);
-    assert_eq!(fog_alpha(&app, 21, 5), byte(UNEXPLORED_ALPHA));
+    assert_eq!(fog_alpha(&app, 22, 5), 0);
+    assert_eq!(fog_alpha(&app, 23, 5), byte(UNEXPLORED_ALPHA));
     assert!(texture_writes(&app) > writes);
     assert_eq!(
         app.world().resource::<FogView>().mesh_builds,
@@ -207,7 +207,7 @@ fn hidden_enemies_are_not_drawn_or_selectable() {
     order(&mut app, P2, 3, move_to(20, 13));
     let start = tick(&app);
     while drawn(&mut app, 3) {
-        assert!(tick(&app) < start + 200, "the Guard never left player 1's sight");
+        assert!(tick(&app) < start + 400, "the Guard never left player 1's sight");
         app.update();
     }
     assert!(app.world().resource::<ControlStates>().selection(P1).is_empty());
@@ -251,7 +251,7 @@ fn hidden_enemies_cannot_be_targeted_or_marked() {
     let mut app = game();
     spawn(&mut app, ObjectKind::Peacekeeper, P1, 4, 8);
     spawn(&mut app, ObjectKind::Guard, P2, 20, 8);
-    spawn(&mut app, ObjectKind::Guard, P2, 7, 8);
+    spawn(&mut app, ObjectKind::Guard, P2, 10, 8);
     app.update();
     // On a flat map a ground point is drawn where it is: the view point is the ground point.
     let under_cursor = |app: &App, x, y| {
@@ -260,7 +260,7 @@ fn hidden_enemies_cannot_be_targeted_or_marked() {
         CursorTarget::at(&objects, centre(x, y), centre(x, y))
     };
     assert_eq!(under_cursor(&app, 20, 8), CursorTarget::Ground(centre(20, 8)));
-    assert_eq!(under_cursor(&app, 7, 8), CursorTarget::EnemyObject(ObjectId(3)));
+    assert_eq!(under_cursor(&app, 10, 8), CursorTarget::EnemyObject(ObjectId(3)));
 
     app.world_mut().resource_mut::<ControlStates>().of_mut(P1).selection =
         Selection::new([(ObjectId(1), ObjectKind::Peacekeeper)]);
@@ -280,7 +280,7 @@ fn hidden_enemies_cannot_be_targeted_or_marked() {
     assert_eq!(markers(&app), [attack_marker]);
     let start = tick(&app);
     while drawn(&mut app, 3) {
-        assert!(tick(&app) < start + 200, "the Guard never left player 1's sight");
+        assert!(tick(&app) < start + 400, "the Guard never left player 1's sight");
         app.update();
     }
     let sim = app.world().resource::<SimRes>();
@@ -298,8 +298,8 @@ fn hidden_enemies_cannot_be_targeted_or_marked() {
 
 /// Shots and deaths player 1 can't see don't show: a shot only along the part of its path over Visible tiles,
 /// a death marker on a Visible tile or for one of the player's own objects. Player 1's
-/// Peacekeeper on (4, 8) sees up to tile (9, 8) along the row: a shot within that is drawn whole, a shot from (18, 8)
-/// only from the east edge of (9, 8) on, and one between (18, 8) and (20, 8) not at all. A fight between two of
+/// Peacekeeper on (4, 8) sees up to tile (11, 8) along the row: a shot within that is drawn whole, a shot from (18, 8)
+/// only from the east edge of (11, 8) on, and one between (18, 8) and (20, 8) not at all. A fight between two of
 /// player 2's units in player 1's fog draws nothing for player 1.
 #[test]
 fn combat_in_the_fog_shows_nothing() {
@@ -314,9 +314,9 @@ fn combat_in_the_fog_shows_nothing() {
         let spans =
             |from: (i32, i32), to: (i32, i32)| visible_spans(&sight, centre(from.0, from.1), centre(to.0, to.1));
         assert_eq!(spans((4, 8), (6, 8)), [(0.0, 1.0)], "inside Visible tiles: whole");
-        assert_eq!(spans((9, 8), (4, 8)), [(0.0, 1.0)]);
-        // The fog edge: x = 640, the east edge of tile (9, 8), as a fraction of the way.
-        let edge = |from: f32, to: f32| (640.0 - from) / (to - from);
+        assert_eq!(spans((11, 8), (4, 8)), [(0.0, 1.0)]);
+        // The fog edge: x = 768, the east edge of tile (11, 8), as a fraction of the way.
+        let edge = |from: f32, to: f32| (768.0 - from) / (to - from);
         let (east, west) = (centre(18, 8).x, centre(4, 8).x);
         assert_eq!(spans((18, 8), (4, 8)), [(edge(east, west), 1.0)], "from the fog edge");
         assert_eq!(spans((4, 8), (18, 8)), [(0.0, edge(west, east))], "into the fog");
@@ -325,7 +325,7 @@ fn combat_in_the_fog_shows_nothing() {
         let whole = visible_spans(&fogless, centre(18, 8), centre(20, 8));
         assert_eq!(whole, [(0.0, 1.0)], "the fog off");
         // Through the sight from fog to fog: pieces in order, apart, none at either end.
-        let across = visible_spans(&sight, centre(4, 2), centre(10, 14));
+        let across = visible_spans(&sight, centre(4, 0), centre(10, 15));
         assert!(
             !across.is_empty() && across.windows(2).all(|w| w[0].1 < w[1].0),
             "{across:?}"

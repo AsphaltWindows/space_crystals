@@ -74,7 +74,7 @@ const PEACEKEEPER_DEF: ObjectDef = ObjectDef {
     selectable: true,
     destructible: true,
     groupable: true,
-    sight_range: 5.0,
+    sight_range: 7.0,
     max_hp: Some(75.0),
     armor: Armor { point: 1.0, full: 1.0 },
     armor_upgrade: Some(ArmorUpgrade {
@@ -99,13 +99,13 @@ const PEACEKEEPER_UNIT: UnitDef = UnitDef {
     rugged_terrain_defense_bonus: Some(0.5),
     turret: None,
     attack: Some(AttackAttrs {
-        // FullyConnected; its Range of 4 grid units makes it the Ranged subtype (`systems/combat.md >
-        // FullyConnected > Melee` is adjacent contact).
+        // FullyConnected; its Range of 3 grid units makes it the Ranged subtype
+        // (`systems/combat.md > FullyConnected > Melee` is adjacent contact).
         attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
         target_domain: TargetDomain::Ground,
         target_type: TargetType::SingleTarget,
         damage: 10.0,
-        range: 4.0,
+        range: 3.0,
         aim_ticks: secs(0.125),
         firing_ticks: secs(0.0625),
         cooldown_ticks: secs(0.125),
@@ -145,7 +145,7 @@ mod tests {
         assert_eq!(turn_rate, PI / 2.0);
         assert_eq!(pk.movement.max_speed(), 4.0);
         let attack = pk.attack.unwrap();
-        assert_eq!((attack.damage, attack.range, attack.reload_ticks), (10.0, 4.0, 12));
+        assert_eq!((attack.damage, attack.range, attack.reload_ticks), (10.0, 3.0, 12));
         let shield = pk.mode_toggle.unwrap();
         assert_eq!(shield.at[1].damage_factor, 0.5);
         assert!(shield.ticks < 8, "under half a second (8 ticks)");

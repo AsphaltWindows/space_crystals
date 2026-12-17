@@ -11,8 +11,8 @@
 //! - **Their sequence**: each runs its own `AttackState`, which it keeps while inside and loses as it leaves, through
 //!   the phases every attack shares (`super::phases`), from the building: its footprint, its elevation, its owner and
 //!   its owner's vision (`super::phases::Shooter::occupant`), firing in any direction, as a structure does. Range and
-//!   MinRange are measured from the footprint's edge, and the shots leave from the footprint's edge nearest their
-//!   target (`super::phases::Shooter::muzzle`).
+//!   MinRange are measured from the building's centre to the target's edge (`Shooter::reaches`), and only the point
+//!   the shots leave from is the footprint's edge nearest their target (`super::phases::Shooter::muzzle`).
 //! - **Targets**: each unit inside picks its own target by the structures' own pick (`super::structures::pick`, as the
 //!   Laser Turret does: `factions/syndicate/structures/laser_turret.md > Targeting`): it keeps its target while valid
 //!   and in range, else the threatening first, then the closest, then the lowest id. Sight is its owner's vision, which
@@ -45,8 +45,8 @@ use crate::toggle;
 use crate::units::Tick;
 use crate::vision::Vision;
 
-/// How the occupants of `building` fire: its type's [`OccupantFire`] while it is in operation (`Object::is_operational`:
-/// a site does nothing but cancel), `None` for anything else.
+/// How the occupants of `building` fire: its type's [`OccupantFire`] while it is in operation
+/// (`Object::is_operational`: a site does nothing but cancel), `None` for anything else.
 fn fire_of(building: &Object) -> Option<&'static OccupantFire> {
     let fire = building.def().occupants_fire()?;
     building.is_operational().then_some(fire)
@@ -101,8 +101,8 @@ fn domain_inside(fire: &OccupantFire, o: &Object) -> Option<TargetDomain> {
 
 /// What the units inside threaten, building by building, as the target scans rank their targets: for each building
 /// whose occupants fire ([`fire_of`]: in operation) with a unit inside that has an attack there ([`domain_inside`]),
-/// the domains all their attacks hit together (`super::Threat`), in id order. An empty building isn't among them, nor one
-/// whose units inside have no attack there: it threatens nobody.
+/// the domains all their attacks hit together (`super::Threat`), in id order. An empty building isn't among them, nor
+/// one whose units inside have no attack there: it threatens nobody.
 ///
 /// Both target snapshots, the behaviours' in phase 5a and phase 5e's, add it to the threat each object's own attack
 /// makes (`super::threat`; [`Threats::add_to`]: `orders::world::World::with_occupants`,

@@ -183,11 +183,11 @@ fn a_press_mid_way_turns_back_from_where_the_shield_is() {
 fn fighting_peacekeepers_all_raise_some_a_few_frames_later() {
     let mut t = spawned(
         &[
-            (PK, P1, Vec2::new(300.0, 200.0)),       // 1
-            (PK, P1, Vec2::new(300.0, 260.0)),       // 2
-            (PK, P1, Vec2::new(300.0, 320.0)),       // 3
-            (PK, P1, Vec2::new(300.0, 380.0)),       // 4
-            (PK, P1, Vec2::new(300.0, 440.0)),       // 5
+            (PK, P1, Vec2::new(360.0, 200.0)),       // 1
+            (PK, P1, Vec2::new(360.0, 260.0)),       // 2
+            (PK, P1, Vec2::new(360.0, 320.0)),       // 3
+            (PK, P1, Vec2::new(360.0, 380.0)),       // 4
+            (PK, P1, Vec2::new(360.0, 440.0)),       // 5
             (SHIELDED, P2, Vec2::new(500.0, 320.0)), // 6, its shield up: it never fires back
         ],
         false,

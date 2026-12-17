@@ -12,12 +12,13 @@ use sc_sim::{DebugCommand, ObjectId, ObjectKind, OrderKind, PlayerId, Shape, Sim
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 3, Sight 5
+/// The attacker: Range 3, which the scenes' gaps count on (out of its Range, within its reach).
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 3, Sight 7
 const DRONE: ObjectKind = ObjectKind::Drone; // 36 × 36 su, unarmed
-/// The Guard's acquisition reach on flat ground, from its centre to the target's edge (its SightRange less 1 grid
+/// The Peacekeeper's acquisition reach on flat ground, from its centre to the target's edge (its SightRange less 1 grid
 /// unit, beyond its Range plus half its width), and its Range, edge to edge.
 fn reach_su() -> f32 {
-    sc_sim::testing::acquisition_reach(GUARD)
+    sc_sim::testing::acquisition_reach(PK)
 }
 const RANGE_SU: f32 = 3.0 * 64.0;
 
@@ -116,10 +117,10 @@ const L_WALL: &str = "
 ";
 
 /// The building of [`L_WALL`]'s scene: a Generator of player 2 inside the wall's corner, on tiles (10, 6) to (11, 7),
-/// object 2. Unit 1 is a Guard of player 1 at `at`, ordered in tick 2 to attack-move to [`INSIDE`].
+/// object 2. Unit 1 is a Peacekeeper of player 1 at `at`, ordered in tick 2 to attack-move to [`INSIDE`].
 fn l_wall(at: Vec2) -> TestSim {
     let mut t = ScenarioBuilder::new(L_WALL)
-        .spawn(GUARD, Some(P1), SpawnAt::Point(at)) // 1
+        .spawn(PK, Some(P1), SpawnAt::Point(at)) // 1
         .spawn(ObjectKind::Generator, Some(P2), SpawnAt::Tile(TilePos::new(10, 6))) // 2
         .start();
     t.order_at(2, P1, &[id(1)], OrderKind::AttackMove(INSIDE), false)
@@ -128,26 +129,27 @@ fn l_wall(at: Vec2) -> TestSim {
 }
 
 /// The destination of [`l_wall`]'s order: inside the wall's corner, at its west end, so that a route from the north
-/// of the wall goes round its end and back west along row 11, 3.4 grid units south of the Generator: in a Guard's
+/// of the wall goes round its end and back west along row 11, 3.3 grid units south of the Generator: in a Peacekeeper's
 /// reach and out of its Range.
 const INSIDE: Vec2 = Vec2::new(96.0, 760.0);
 
-/// **Verification**: a Guard attack-moves along a wall past a building it rejected. Once it has rounded the wall into
-/// the open, with the building reachable within its leash and sight, it attacks. A second Guard that arrives at the
-/// same spot with no history attacks the building too.
+/// **Verification**: a Peacekeeper attack-moves along a wall past a building it rejected. Once it has rounded the wall
+/// into the open, with the building reachable within its leash and sight, it attacks. A second Peacekeeper that arrives
+/// at the same spot with no history attacks the building too.
 ///
-/// The Guard attack-moves from the north of [`L_WALL`] to its inside, round its end. Walking east along the wall, it
-/// passes the Generator across it, in its reach and out of its Range: the way to the Generator leads round the wall's
-/// end, out of its sight of it, so the Guard rejects it, and again for each grid unit it walks with the Generator in
-/// its reach. Round the end and walking back west in the open, it has the Generator in its reach again, out of its
-/// Range. It stands far from where it judged, so it judges it again, takes it and attacks it. Without that second
-/// judgement it would walk on to its destination: the building hasn't moved, its owner knew the same obstacles and its
-/// route was the same, and the route never brings it within the Guard's Range (as measured, 218 su at the nearest).
+/// The Peacekeeper attack-moves from the north of [`L_WALL`] to its inside, round its end. Walking east along the wall,
+/// it passes the Generator across it, in its reach and out of its Range: the way to the Generator leads round the
+/// wall's end, out of its sight of it, so the Peacekeeper rejects it, and again for each grid unit it walks with the
+/// Generator in its reach. Round the end and walking back west in the open, it has the Generator in its reach again,
+/// out of its Range. It stands far from where it judged, so it judges it again, takes it and attacks it. Without that
+/// second judgement it would walk on to its destination: the building hasn't moved, its owner knew the same obstacles
+/// and its route was the same, and the route never brings it within the Peacekeeper's Range (as measured, 212 su at the
+/// nearest).
 ///
-/// The fresh Guard, placed where the first one took the Generator and given the same order, takes it in the tick of its
-/// order, out of its Range, and attacks it: the same response.
+/// The fresh Peacekeeper, placed where the first one took the Generator and given the same order, takes it in the tick
+/// of its order, out of its Range, and attacks it: the same response.
 #[test]
-fn a_guard_that_rounds_the_wall_attacks_the_building_as_a_fresh_one_would() {
+fn a_peacekeeper_that_rounds_the_wall_attacks_the_building_as_a_fresh_one_would() {
     let mut t = l_wall(centre(2, 2));
     let mut judged_north = Vec::new();
     while engaged(&t, 1).is_none() {
@@ -182,7 +184,7 @@ fn a_guard_that_rounds_the_wall_attacks_the_building_as_a_fresh_one_would() {
         t.step();
     }
 
-    // A fresh Guard on the same spot, with the same order: it takes the building in the tick of its order.
+    // A fresh Peacekeeper on the same spot, with the same order: it takes the building in the tick of its order.
     let mut fresh = l_wall(at);
     assert_eq!(fresh.sim().tick(), 2);
     assert_eq!(engaged(&fresh, 1), Some(id(2)), "taken at once");
@@ -239,7 +241,7 @@ fn count_judgements(t: &mut TestSim) -> Counted {
         assert_eq!(
             paths as usize,
             due.len().min(JUDGE_PATHS_PER_TICK as usize),
-            "tick {tick}: the Guard at {at} judges {due:?} again"
+            "tick {tick}: the Peacekeeper at {at} judges {due:?} again"
         );
         let judged: Vec<ObjectId> = (due.iter().copied())
             .filter(|&enemy| rejection(t, 1, enemy.0).is_some_and(|judged| judged.from == Some(at)))
@@ -256,16 +258,17 @@ fn count_judgements(t: &mut TestSim) -> Counted {
     counted
 }
 
-/// A re-judging after the unit's own movement (placeholder 1 GU). The Guard of `attack_move_reach.rs`'s walk past the
-/// Drone attack-moves east along a wall, past an unarmed Drone of player 2 across it, in its sight and out of its
+/// A re-judging after the unit's own movement (placeholder 1 GU). The Peacekeeper of `attack_move_reach.rs`'s walk past
+/// the Drone attack-moves east along a wall, past an unarmed Drone of player 2 across it, in its sight and out of its
 /// Range; the way round the wall leaves its sight of the Drone at once. It rejects the Drone, then, tick by tick
 /// ([`count_judgements`]): while it stands less than a grid unit from where it judged, it plans no path for the Drone;
 /// once it stands a grid unit or more from there, exactly one, and rejects the Drone again from where it stands. So it
-/// judges the Drone again for each grid unit it walks with the Drone in its reach, 3 times as measured, and arrives.
+/// judges the Drone again for each grid unit it walks with the Drone in its reach: 9 times as measured, over the 632 su
+/// it walks from its first judgement to its last, and arrives.
 #[test]
 fn a_rejection_is_judged_again_once_the_unit_has_moved_a_grid_unit() {
     let mut t = ScenarioBuilder::new(WALL)
-        .spawn(GUARD, Some(P1), SpawnAt::Point(centre(4, 1))) // 1
+        .spawn(PK, Some(P1), SpawnAt::Point(centre(4, 1))) // 1
         .spawn(DRONE, Some(P2), SpawnAt::Point(centre(15, 5))) // 2
         .start();
     let to = centre(29, 1);
@@ -285,11 +288,11 @@ fn a_rejection_is_judged_again_once_the_unit_has_moved_a_grid_unit() {
     );
     // Each judgement a grid unit, and at most a tick's walk more, from the one before.
     let walked = counted.last_found.unwrap().distance(first.from.unwrap());
-    let speed = 5.0;
+    let speed = 4.0;
     let fewest = (walked / (REJUDGE_SELF_SU + speed)).floor() as u32;
     let most = (walked / REJUDGE_SELF_SU).floor() as u32;
     assert!(
-        (fewest..=most).contains(&counted.again) && counted.again >= 3,
+        (fewest..=most).contains(&counted.again) && counted.again >= 9,
         "{walked} su walked with the Drone in its sight: {counted:?}"
     );
     assert!(attack_ticks(&t, 1, 2).is_empty());
@@ -297,13 +300,13 @@ fn a_rejection_is_judged_again_once_the_unit_has_moved_a_grid_unit() {
 
 /// Each covered entry costs exactly one judgement, within the budget: the scene of
 /// [`a_rejection_is_judged_again_once_the_unit_has_moved_a_grid_unit`] with six Drones across the wall, all in the
-/// Guard's reach as its AttackMove begins (`attack_move_reach.rs`'s cost bound). It judges [`JUDGE_PATHS_PER_TICK`] of
-/// them a tick, rejects each, and then, as it walks on, judges each again once it stands a grid unit from where it
-/// judged it, two a tick at most: each as it comes due, or in the next ticks while more than two are due
-/// ([`count_judgements`]).
+/// Peacekeeper's reach as its AttackMove begins (`attack_move_reach.rs`'s cost bound). It judges
+/// [`JUDGE_PATHS_PER_TICK`] of them a tick, rejects each, and then, as it walks on, judges each again once it stands a
+/// grid unit from where it judged it, two a tick at most: each as it comes due, or in the next ticks while more than
+/// two are due ([`count_judgements`]).
 #[test]
 fn several_rejections_are_judged_again_within_the_budget() {
-    let mut builder = ScenarioBuilder::new(WALL).spawn(GUARD, Some(P1), SpawnAt::Point(centre(15, 1))); // 1
+    let mut builder = ScenarioBuilder::new(WALL).spawn(PK, Some(P1), SpawnAt::Point(centre(15, 1))); // 1
     for i in 0..6 {
         let at = centre(15, 5) + Vec2::new(40.0 * (i as f32 - 2.5), -16.0);
         builder = builder.spawn(DRONE, Some(P2), SpawnAt::Point(at)); // 2 to 7
@@ -317,10 +320,11 @@ fn several_rejections_are_judged_again_within_the_budget() {
     }
     let counted = count_judgements(&mut t);
     assert_eq!(counted.most, JUDGE_PATHS_PER_TICK, "at the bound: {counted:?}");
-    // As measured with the Guard's strides (8, 8, 2 and 2 su), which bring the judgements due in bunches.
+    // As measured with the Peacekeeper's strides (16 su every four steps), which bring the judgements due in bunches.
+    // 28: by the grid units each Drone stays in its reach as it walks, 3, 4, 4, 5, 6 and 6 from west to east.
     assert!(
-        counted.again >= 10,
-        "each judged again as the Guard walks on, as measured: {counted:?}"
+        counted.again >= 28,
+        "each judged again as the Peacekeeper walks on, as measured: {counted:?}"
     );
 }
 
@@ -336,19 +340,23 @@ const CORRIDOR: &str = "
     ..............................
 ";
 
-/// A unit standing still with a rejection plans no new judgement path. The Guard attack-moves east along the corridor
-/// of [`CORRIDOR`], past an unarmed Drone of player 2 south of it, across the water, in its reach and out of its Range:
-/// the way to it leads back west out of the corridor, out of the Guard's sight of it. A neutral Guard blocks the
-/// corridor (it never yields, and nobody attacks it), so the Guard stops behind it, within a grid unit of where it last
-/// judged the Drone, and stands there, but for its sideways tries along the blocker's face, until its move gives up by
-/// the Failure rule, 90 ticks later. All that while it keeps its rejection of the Drone, which stays in its reach, and
-/// plans no path for it. A neutral unit gives no vision and isn't a ValidTarget, so nothing else is judged.
+/// A unit standing still with a rejection plans no new judgement path. A Guard attack-moves east along the corridor of
+/// [`CORRIDOR`], past an unarmed Drone of player 2 south of it, across the water, 302 su from the corridor's middle to
+/// the Drone's edge: in its reach (6 grid units, as the Peacekeeper's) and out of its Range (4). The way to it leads
+/// back west out of the corridor, out of the Guard's sight of it. A neutral Guard blocks the corridor (it never yields,
+/// and nobody attacks it), so the Guard stops behind it, within a grid unit of where it last judged the Drone, and
+/// stands there, but for its sideways tries along the blocker's face, until its move gives up by the Failure rule, 90
+/// ticks later. All that while it keeps its rejection of the Drone, which stays in its reach, and plans no path for it.
+/// A neutral unit gives no vision and isn't a ValidTarget, so nothing else is judged. The attacker is a Guard, 36 su
+/// wide, as its sideways tries in the corridor stay within half a grid unit (`orders::reach::SAME_ROUTE_SU`): a
+/// Peacekeeper, 24 su wide, strays 40 su across the corridor, and a re-route of its move planned from the other side
+/// is another route, which the rejection goes with (`Leg::set_reference`).
 #[test]
 fn a_unit_standing_still_judges_no_rejection_again() {
     let mut t = ScenarioBuilder::new(CORRIDOR)
-        .spawn(GUARD, Some(P1), SpawnAt::Point(centre(4, 1))) // 1
-        .spawn(DRONE, Some(P2), SpawnAt::Point(centre(17, 5))) // 2
-        .spawn(GUARD, None, SpawnAt::Point(centre(18, 1))) // 3
+        .spawn(ObjectKind::Guard, Some(P1), SpawnAt::Point(centre(4, 1))) // 1
+        .spawn(DRONE, Some(P2), SpawnAt::Point(centre(17, 6))) // 2
+        .spawn(ObjectKind::Guard, None, SpawnAt::Point(centre(18, 1))) // 3
         .start();
     t.order_at(2, P1, &[id(1)], OrderKind::AttackMove(centre(29, 1)), false)
         .run_until(2);
@@ -392,19 +400,18 @@ fn a_unit_standing_still_judges_no_rejection_again() {
     assert!(attack_ticks(&t, 1, 2).is_empty() && attack_ticks(&t, 1, 3).is_empty());
 }
 
-/// Reach-rule rejections, and chases that end beyond the leash, are covered, the leash being part of the reach rule.
-/// In the open, the Guard attack-moving east along row 1 takes the Drone 4 rows south of its
-/// route, within its reach, and goes after it. Pushed aside (a teleport) beyond the leash, 6.9 grid units from its
-/// route, with the Drone in its reach and out of its Range, it lets go: a rejection by the reach rule, where it
-/// stands. It walks back towards its route, judging nothing while beyond the leash; on the leash again, more than a
-/// grid unit from where it let go, it judges the Drone again, takes it and shoots it, as a fresh Guard there would.
-/// Without that second judgement it walked on: the Drone stood, its owner knew the same obstacles, the route was the
-/// same.
+/// Reach-rule rejections, and chases that end beyond the leash, are covered, the leash being part of the reach rule. In
+/// the open, the Peacekeeper attack-moving east along row 1 takes the Drone 4 rows south of its route, within its
+/// reach, and goes after it. Pushed aside (a teleport) beyond the leash, 6.9 grid units from its route, with the Drone
+/// in its reach and out of its Range, it lets go: a rejection by the reach rule, where it stands. It walks back towards
+/// its route, judging nothing while beyond the leash; on the leash again, more than a grid unit from where it let go,
+/// it judges the Drone again, takes it and shoots it, as a fresh Peacekeeper there would. Without that second judgement
+/// it walked on: the Drone stood, its owner knew the same obstacles, the route was the same.
 #[test]
 fn a_chase_that_ended_beyond_the_leash_is_judged_again_once_the_unit_has_moved() {
     let open = "..............................\n".repeat(12);
     let mut t = ScenarioBuilder::new(&open)
-        .spawn(GUARD, Some(P1), SpawnAt::Point(centre(4, 1))) // 1
+        .spawn(PK, Some(P1), SpawnAt::Point(centre(4, 1))) // 1
         .spawn(DRONE, Some(P2), SpawnAt::Point(centre(15, 5))) // 2
         .start();
     t.order_at(2, P1, &[id(1)], OrderKind::AttackMove(centre(23, 1)), false)

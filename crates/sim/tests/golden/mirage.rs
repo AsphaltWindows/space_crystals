@@ -22,8 +22,9 @@ const SECOND: [u32; 4] = [8, 9, 10, 11];
 const RECAST: Tick = 1610;
 /// The Disciple walks into the Guards' fire in this tick, its new illusions staying where they came.
 const WALK: Tick = 1620;
-/// The Disciple dies in this tick, its new illusions with it, at 1:50.8.
-const DEATH: Tick = 1772;
+/// The Disciple dies in this tick, its new illusions with it, at 1:48.6: the Guards, with sight 7 and Range 4,
+/// reach it from further as it walks in.
+const DEATH: Tick = 1738;
 /// The game's last tick.
 const END: Tick = DEATH + 16;
 

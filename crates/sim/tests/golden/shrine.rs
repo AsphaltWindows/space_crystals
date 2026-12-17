@@ -19,7 +19,12 @@ const RECRUITS: [u32; 8] = [2, 3, 4, 5, 6, 7, 8, 9];
 const MILITANTS: [u32; 3] = [10, 11, 12];
 /// Player 1's Disciple, east of the Militants, out of the fight.
 const DISCIPLE: ObjectId = ObjectId(13);
-/// Player 2's three Agents, at the map's western edge.
+/// Player 2's three Agents, at the map's western edge, the middle one a tile ahead of the two others: the Militants
+/// notice them 6 grid units away, their acquisition reach
+/// (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`), and each takes the nearest
+/// (`systems/controls/behaviors.md > BaseAutoTargeting > Target Selection Priority`), the middle Agent for all three.
+/// Abreast, a Militant at the side would have two Agents as near and take the lower id: one Agent would go unshot, and
+/// the middle Agent would outlive the middle Militant.
 const AGENTS: [u32; 3] = [14, 15, 16];
 /// Player 2's Agents AttackMove onto the Militants in this tick.
 const ATTACK: Tick = 520;
@@ -77,7 +82,8 @@ fn buffs(sim: &Sim, id: u32) -> Vec<Buff> {
 }
 
 /// Player 1 (the Cults) has a Shrine (id 1), its eight Recruits east of it (2–9), three Militants south-west of it
-/// (10–12) and a Disciple east of them (13); player 2 (the Syndicate) three Agents at the map's western edge (14–16).
+/// (10–12) and a Disciple east of them (13); player 2 (the Syndicate) three Agents at the map's western edge (14–16),
+/// the middle one a tile ahead, which all three Militants take ([`AGENTS`]).
 /// The Recruits go into the Shrine in tick 1 (`factions/cults/structures/shrine.md > Ritual Participation`), all eight
 /// by tick 94, and charge its energy, 0.25 a second each (`factions/cults/structures/shrine.md > Energy`): 2 a second,
 /// every tick of the game from then on. At [`ATTACK`] the Agents AttackMove onto the Militants, at [`FOCUS`] they
@@ -100,8 +106,8 @@ pub(crate) fn cults_shrine() -> Game {
         builder = builder.spawn(ObjectKind::Militant, Some(P1), at(12, y));
     }
     builder = builder.spawn(ObjectKind::Disciple, Some(P1), at(19, 9));
-    for y in [7, 9, 11] {
-        builder = builder.spawn(ObjectKind::Agent, Some(P2), at(1, y));
+    for (x, y) in [(1, 7), (2, 9), (1, 11)] {
+        builder = builder.spawn(ObjectKind::Agent, Some(P2), at(x, y));
     }
     let commands = vec![
         (1, order(P1, RECRUITS, OrderKind::Enter(SHRINE))),

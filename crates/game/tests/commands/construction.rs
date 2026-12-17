@@ -89,8 +89,8 @@ const EDGE: TilePos = TilePos::new(34, 12);
 ///    and of what lies beyond it;
 /// 8. player 2's Generator ([`ENEMY_GENERATOR`]) far off screen.
 ///
-/// The [`WATER`] tile and the [`HILL`] corner are in the Deployment Center's sight; tiles (30, 8) to (31, 9), in the
-/// area, are in nobody's.
+/// The [`WATER`] tile and the [`HILL`] corner are in the Deployment Center's sight; tiles (34, 8) to (35, 9), in view
+/// and in the area, are in nobody's.
 fn construction_scenario() -> Scenario {
     use ObjectKind::{CrystalPatch, DeploymentCenter, ExtractionFacility, Generator, Peacekeeper};
     let mut scenario = scenarios::empty(64, 48);

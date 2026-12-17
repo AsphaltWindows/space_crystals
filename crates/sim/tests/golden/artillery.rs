@@ -13,7 +13,8 @@ use super::*;
 // The objects, by id: 1 player 1's Deployment Center, on tiles (2, 7) to (5, 10), 2 its Factory, on tiles (8, 8) to
 // (10, 10), 3 its Advanced Mechanics and 4 its Generator (Power 50 generated, 50 used); 5 player 2's Storage, far off
 // in the south-east, so that player 2 owns a structure all game; 6 to 8 player 2's Militants, on Hold; 9 player 1's
-// Peacekeeper, on Hold, 4.3 grid units from the nearest Militant, out of its Range of 4; 10 the Rig, as it comes out.
+// Peacekeeper, on Hold, 6.75 grid units from the nearest Militant's centre, in its sight of 7 and out of its Range of
+// 3, and 7.75 from the second's, out of it; 10 the Rig, as it comes out.
 const FACTORY: ObjectId = ObjectId(2);
 const MILITANTS: [u32; 3] = [6, 7, 8];
 const SPOTTER: u32 = 9;
@@ -92,7 +93,7 @@ pub(crate) fn gdo_artillery() -> Game {
         .spawn(ObjectKind::Militant, Some(P2), at(30, 9))
         .spawn(ObjectKind::Militant, Some(P2), at(31, 9))
         .spawn(ObjectKind::Militant, Some(P2), at(30, 10))
-        .spawn(PK, Some(P1), SpawnAt::Point(Vec2::new(1650.0, 608.0)));
+        .spawn(PK, Some(P1), SpawnAt::Point(Vec2::new(1520.0, 608.0)));
     let bank = p1(Command::Debug(DebugCommand::SetResources {
         player: P1,
         crystals: 250,
@@ -168,7 +169,7 @@ pub(crate) fn gdo_artillery() -> Game {
         },
         // As the game played when it was made: it deployed in tick 708, its deploy started as its Move ended in 660;
         // its six shells, 104 frames apart, killed the first Militant (the Attack) and then the third, which it picked
-        // by itself; the second, out of the Peacekeeper's sight of 5 grid units, it never fired at.
+        // by itself; the second, out of the Peacekeeper's sight of 7 grid units, it never fired at.
         expect: |sim| {
             let rig = sim.object(RIG).expect("the Rig stands");
             assert_eq!(rig.kind, ObjectKind::ArtilleryRig, "undeployed");

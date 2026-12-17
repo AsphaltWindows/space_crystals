@@ -11,7 +11,7 @@ const PEACEKEEPER: ObjectKind = ObjectKind::Peacekeeper;
 /// The Bunker of [`bunker`].
 const B: ObjectId = ObjectId(3);
 /// The Peacekeeper's Range, grid units (`factions/gdo/units/peacekeeper.md > AttackAttributes`).
-const RANGE: f32 = 4.0;
+const RANGE: f32 = 3.0;
 
 /// [`gdo_with`] `auto_targeting`, with player 1's complete Bunker ([`B`]) at [`ORIGIN`], then `more`.
 fn bunker(auto_targeting: bool, more: impl FnOnce(ScenarioBuilder) -> ScenarioBuilder) -> TestSim {
@@ -55,13 +55,15 @@ fn fill(t: &mut TestSim, units: &[ObjectId]) {
 }
 
 /// Player 2's Peacekeeper at `at`, holding, and player 1's spotter, an unarmed Field Engineer, 2 grid units beyond it
-/// from the Bunker, holding, spawned at `tick`: the target's id.
-fn target(t: &mut TestSim, tick: Tick, at: Vec2) -> ObjectId {
+/// from the Bunker, holding, spawned at `tick`: the target's id. `queued` is the number of units already queued to
+/// spawn, which take the ids before it.
+fn target(t: &mut TestSim, tick: Tick, at: Vec2, queued: u32) -> ObjectId {
     let first = (t.sim().objects().map(|o| o.id.0))
         .chain(t.sim().held().map(|h| h.object.id.0))
         .max()
         .unwrap_or(0)
-        + 1;
+        + 1
+        + queued;
     t.spawn_unit_at(tick, PEACEKEEPER, P2, at);
     t.spawn_unit_at(tick, ENGINEER, P1, at + (at - CENTRE).normalize() * 2.0 * GU);
     t.order_at(tick + 1, P2, &[id(first)], OrderKind::Hold, false);
@@ -199,7 +201,7 @@ fn a_shielded_peacekeeper_lowers_its_shield_inside_fires_and_comes_out_unshielde
         "the toggle's frames, not at once"
     );
     let now = t.sim().tick() + 1;
-    let enemy = target(&mut t, now, Vec2::new(HI.x + 3.0 * GU + HALF.x, DOOR.y));
+    let enemy = target(&mut t, now, Vec2::new(HI.x + 3.0 * GU + HALF.x, DOOR.y), 0);
     step_until(&mut t, 200, "it fires from inside", |t| !shots_at(t, enemy).is_empty());
     assert_eq!(inside(&t, B), [pk]);
     let now = t.sim().tick() + 1;
@@ -217,17 +219,22 @@ fn a_shielded_peacekeeper_lowers_its_shield_inside_fires_and_comes_out_unshielde
 }
 
 /// `> Garrison`, Weapons inside, Range bonus: each fires its own weapon from the Bunker's centre with 1 grid unit more
-/// than its Range: four Peacekeepers (Range 4) reach 5 grid units from the centre, 4 from the footprint's edge (it is
-/// 1 grid unit from the centre): they shoot a target 3.9 grid units off the footprint (4.9 from the centre to its
-/// edge) and never one 4.1 off it (5.1).
+/// than its Range: four Peacekeepers (Range 3) reach 4 grid units from the centre, 3 from the footprint's edge (it is
+/// 1 grid unit from the centre): they shoot a target 2.9 grid units off the footprint (3.9 from the centre to its
+/// edge) and never one 3.1 off it (4.1).
 #[test]
 fn the_occupants_fire_their_own_weapons_with_the_bunkers_range_bonus_from_its_centre() {
     let mut t = bunker(true, |s| column(s, 4));
     let units = ids(4, 4);
     fill(&mut t, &units);
     let now = t.sim().tick() + 1;
-    let near = target(&mut t, now, Vec2::new(HI.x + (RANGE - 0.1) * GU + HALF.x, DOOR.y));
-    target(&mut t, now + 1, Vec2::new(CENTRE.x, HI.y + (RANGE + 0.1) * GU + HALF.y));
+    let near = target(&mut t, now, Vec2::new(HI.x + (RANGE - 0.1) * GU + HALF.x, DOOR.y), 0);
+    target(
+        &mut t,
+        now + 1,
+        Vec2::new(CENTRE.x, HI.y + (RANGE + 0.1) * GU + HALF.y),
+        2,
+    );
     let far = id(near.0 + 2);
     run_for(&mut t, 200);
     let shots = shots_at(&t, near);
@@ -256,7 +263,7 @@ fn a_rocketman_inside_has_no_target_lock() {
         )
     });
     let now = t.sim().tick() + 1;
-    let enemy = target(&mut t, now, Vec2::new(HI.x + 3.0 * GU + HALF.x, DOOR.y));
+    let enemy = target(&mut t, now, Vec2::new(HI.x + 3.0 * GU + HALF.x, DOOR.y), 0);
     run_for(&mut t, 2);
     let lock = order(&[id(4)], OrderKind::TargetLock(enemy));
     assert_eq!(validate(&t, P1, lock.clone()), Ok(()), "on the map");

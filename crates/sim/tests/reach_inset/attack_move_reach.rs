@@ -11,7 +11,7 @@ mod scene;
 
 use super::{ScenarioBuilder, one_at_a_time};
 use sc_sim::testing::TestSim;
-use sc_sim::{DebugCommand, ObjectKind, OrderKind, SpawnAt, TilePos};
+use sc_sim::{DebugCommand, ObjectKind, OrderKind, SpawnAt, Tech, TilePos};
 use scene::*;
 
 /// A corridor one tile wide leads east from player 1's Deployment Center (tiles (0, 1) to (3, 4)): tile row 3, y
@@ -27,13 +27,13 @@ const CORRIDOR: &str = "
     ........................
 ";
 
-/// Four Peacekeepers attack-move through a 1-tile corridor at a building: the rear ones give up once (about 7 s), walk
-/// on, and don't turn back while the front one still fires. The first stops in range of the Deployment Center and
-/// fires; the three behind can't get past it, and their chases fail by the Failure rule. A chase given up by the
-/// Failure rule puts the enemy in the reach rule's rejected set: each of them takes the building once, keeps a
-/// rejection of it from then on, and never takes it again while the first stands (a retry every 32 ticks would send
-/// each round a lap of 116 ticks for good). Their AttackMoves end. When the first unit leaves, the next one walks up
-/// and fires: within weapon range an enemy is always fought.
+/// Four Guards (Range 4: a Peacekeeper's Range 3 changes where they stop) attack-move through a 1-tile corridor at a
+/// building: the rear ones give up once (about 7 s), walk on, and don't turn back while the front one still fires. The
+/// first stops in range of the Deployment Center and fires; the three behind can't get past it, and their chases fail
+/// by the Failure rule. A chase given up by the Failure rule puts the enemy in the reach rule's rejected set: each of
+/// them takes the building once, keeps a rejection of it from then on, and never takes it again while the first stands
+/// (a retry every 32 ticks would send each round a lap of 116 ticks for good). Their AttackMoves end. When the first
+/// unit leaves, the next one walks up and fires: within weapon range an enemy is always fought.
 #[test]
 fn in_a_corridor_the_units_behind_give_up_their_chase_once() {
     // On the inset at 0 (`reach_inset/main.rs`): the Failure rule in a corridor does not depend on the reach.
@@ -44,10 +44,10 @@ fn in_a_corridor_the_units_behind_give_up_their_chase_once() {
             Some(P1),
             SpawnAt::Tile(TilePos::new(0, 1)),
         ) // 1
-        .spawn(ObjectKind::Generator, Some(P1), SpawnAt::Tile(TilePos::new(1, 6))); // 2
+        .spawn(ObjectKind::Generator, Some(P1), SpawnAt::Tile(TilePos::new(20, 6))); // 2
     for i in 0..4 {
         let at = v(540.0 + 40.0 * i as f32, 224.0);
-        builder = builder.spawn(ObjectKind::Peacekeeper, Some(P2), SpawnAt::Point(at)); // 3 to 6
+        builder = builder.spawn(ObjectKind::Guard, Some(P2), SpawnAt::Point(at)); // 3 to 6
     }
     let mut t = builder.start();
     let units = [id(3), id(4), id(5), id(6)];
@@ -124,33 +124,36 @@ const LEDGE: &str = "
     0000000011111
 ";
 
-/// The firing position's keep-in-sight check (`core/vision.md > ElevationModifier`). A Peacekeeper (24 × 24 su,
-/// SightRange 5, Range 4) on level 1 attack-moves south-west, down off the ledge at x = 512, past an unarmed Drone (36
-/// × 36 su) on level 0 diagonally ahead: from higher ground the Drone is within its SightRange (6 grid units from its
-/// centre) and out of its Range (5 from its centre). Its path comes to a firing position 8 su before it steps down to
-/// level 0, where the Drone is beyond its SightRange (5). The path keeps the Drone in sight up to the firing position,
-/// so the Peacekeeper takes it at once, and fires from level 1. From each of 16 starts a space unit apart along the
-/// diagonal, so that the firing position falls anywhere between two of the points a walk in steps of a quarter tile
-/// would test.
+/// The firing position's keep-in-sight check (`core/vision.md > ElevationModifier`). A Gunner with Long Barrels
+/// (SightRange 7, Range 6: `factions/cults/units/gunner.md`, `factions/cults/structures/gunworks.md > Long Barrels`),
+/// a unit whose Range plus the 1 of the high ground is its SightRange, which the check needs, on level 1 attack-moves
+/// south-west, down off the ledge at x = 512, past an unarmed Drone (36 × 36 su) on level 0 diagonally ahead: from
+/// higher ground the Drone is within its SightRange (8 grid units from its centre) and out of its Range (7 from its
+/// centre). Its path comes to a firing position 8 su before it steps down to level 0, where the Drone is beyond its
+/// SightRange (7). The path keeps the Drone in sight up to the firing position, so the Gunner takes it at once, and
+/// fires from level 1. From each of 16 starts a space unit apart along the diagonal, so that the firing
+/// position falls anywhere between two of the points a walk in steps of a quarter tile would test.
 #[test]
 fn a_firing_position_just_before_a_step_down_to_lower_ground_is_found() {
     // On the inset at 0 (`reach_inset/main.rs`): a firing position before a step down does not depend on the reach.
     let _one = one_at_a_time();
-    let (sight, range) = (6.0 * 64.0, 5.0 * 64.0); // from level 1 down to level 0
+    let (sight, range) = (8.0 * 64.0, 7.0 * 64.0); // from level 1 down to level 0
     let mut missed = Vec::new();
     for start in 0..16 {
-        let edge = sight - 24.0 + start as f32; // from the Peacekeeper's centre to the Drone's edge
+        let edge = sight - 24.0 + start as f32; // from the Gunner's centre to the Drone's edge
         let to_fire = edge - range; // along the diagonal to the firing position
         let at = v(512.0 + (to_fire + 8.0) / std::f32::consts::SQRT_2, 96.0);
         let drone = at + v(-1.0, 1.0) * (edge / std::f32::consts::SQRT_2 + 18.0);
         let mut t = ScenarioBuilder::new(LEDGE)
-            .spawn(ObjectKind::Peacekeeper, Some(P1), SpawnAt::Point(at)) // 1
+            .faction(P1, sc_sim::Faction::Cults)
+            .spawn(ObjectKind::Gunner, Some(P1), SpawnAt::Point(at)) // 1
             .spawn(DRONE, Some(P2), SpawnAt::Point(drone)) // 2
             .start();
         assert_eq!(t.sim().map().elevation_level(at), 1);
         assert_eq!(t.sim().map().elevation_level(drone), 0);
         let to = at + v(-1.0, 1.0) * (at.x - 96.0); // on along the diagonal, to x = 96
-        t.order_at(2, P1, &[id(1)], OrderKind::AttackMove(to), false)
+        t.grant_at(1, P1, Tech::LongBarrels)
+            .order_at(2, P1, &[id(1)], OrderKind::AttackMove(to), false)
             .run_until(2);
         assert!(range_distance(&t, 1, 2) > range, "start {start}: out of range");
         t.run_until(4);
@@ -158,7 +161,7 @@ fn a_firing_position_just_before_a_step_down_to_lower_ground_is_found() {
             missed.push(start);
             continue;
         }
-        walk(&mut t, 40, |t| !attack_ticks(t, 1).is_empty());
+        walk(&mut t, 100, |t| !attack_ticks(t, 1).is_empty());
         assert_eq!(
             t.sim().map().elevation_level(pos(&t, 1)),
             1,

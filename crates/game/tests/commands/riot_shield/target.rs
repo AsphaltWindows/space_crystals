@@ -58,10 +58,11 @@ fn attacks_and_downs(app: &mut App, units: &[u32], n: usize) -> (Vec<Vec<Tick>>,
 }
 
 /// Player 1's Peacekeepers 1 and 2 of [`game`], their shields raised, and player 2's Peacekeeper (Shielded) between
-/// them and Peacekeeper 5, in their range (4 grid units), its shield up: it never fires back. The two are selected.
+/// them and Peacekeeper 5, in their range (3 grid units), 168 su from each, its shield up: it never fires back. The two
+/// are selected.
 fn shielded_pair() -> (App, u32) {
     let mut app = game();
-    let enemy = spawn(&mut app, SHIELDED, Some(PlayerId(2)), Vec2::new(1000.0, 1000.0));
+    let enemy = spawn(&mut app, SHIELDED, Some(PlayerId(2)), Vec2::new(975.0, 950.0));
     select_box(&mut app, &[1, 2]);
     tap(&mut app, &[], KeyR);
     toggle_time(&mut app);
@@ -77,7 +78,7 @@ fn shielded_pair() -> (App, u32) {
 #[test]
 fn peacekeepers_mid_shot_r_shows_lower_shield_at_once_and_r_again_before_the_shot_ends_none_raise() {
     let mut app = game();
-    let enemy = spawn(&mut app, SHIELDED, Some(PlayerId(2)), Vec2::new(1000.0, 1000.0));
+    let enemy = spawn(&mut app, SHIELDED, Some(PlayerId(2)), Vec2::new(975.0, 950.0));
     attack(&mut app, &[1, 2], enemy);
     select_box(&mut app, &[1, 2]);
     let phase = |app: &App, n: u32| {
@@ -207,7 +208,7 @@ fn the_attack_button_while_lowering_goes_to_every_peacekeeper() {
 #[test]
 fn while_raising_there_is_no_attack_and_a_right_click_follows() {
     let mut app = game();
-    let enemy = spawn(&mut app, SHIELDED, Some(PlayerId(2)), Vec2::new(1000.0, 1000.0));
+    let enemy = spawn(&mut app, SHIELDED, Some(PlayerId(2)), Vec2::new(975.0, 950.0));
     select_box(&mut app, &[1, 2]);
     tap(&mut app, &[], KeyR);
     assert!(

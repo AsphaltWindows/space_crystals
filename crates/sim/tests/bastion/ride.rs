@@ -78,10 +78,10 @@ fn target(t: &mut TestSim, tick: Tick, centre: Vec2, offset: Vec2) -> ObjectId {
 }
 
 /// Range is from the hull's centre to the target's edge, each kind its weapon and bonus
-/// (`factions/cults/units/bastion.md > Garrisoning > Weapons inside`): a Recruit fires the Militant's (Range 4) with 28
-/// su more, reaching 284 su; a Militant that with 64 more, 348 su; a Gunner (Range 5) with 92 su more, 412 su; a
-/// Disciple nothing. Each target is alone in its own game, so that who fires at it is its range's: 270 su off the
-/// centre (all three), 300 (the Militant and the Gunner, to the east and straight out of the side alike), 360 (the
+/// (`factions/cults/units/bastion.md > Garrisoning > Weapons inside`): a Recruit fires the Militant's (Range 3) with 28
+/// su more, reaching 220 su; a Militant that with 64 more, 256 su; a Gunner (Range 5) with 92 su more, 412 su; a
+/// Disciple nothing. Each target is alone in its own game, so that who fires at it is its range's: 200 su off the
+/// centre (all three), 230 (the Militant and the Gunner, to the east and straight out of the side alike), 300 (the
 /// Gunner), 420 (none), and the Gunner's reach straight out of its side: 410 su, and not 414.
 #[test]
 fn its_occupants_fire_from_its_centre_each_with_its_own_weapon() {
@@ -102,10 +102,10 @@ fn its_occupants_fire_from_its_centre_each_with_its_own_weapon() {
         assert_eq!(aboard(&t, B1).len(), 4, "they fire from inside");
         named
     };
-    assert_eq!(shooters(east(270.0)), [RECRUIT, MILITANT, GUNNER], "all three");
-    assert_eq!(shooters(east(300.0)), [MILITANT, GUNNER], "past the Recruit's 284");
-    assert_eq!(shooters(north(300.0)), [MILITANT, GUNNER], "out of the side alike");
-    assert_eq!(shooters(east(360.0)), [GUNNER], "past the Militant's 348");
+    assert_eq!(shooters(east(200.0)), [RECRUIT, MILITANT, GUNNER], "all three");
+    assert_eq!(shooters(east(230.0)), [MILITANT, GUNNER], "past the Recruit's 220");
+    assert_eq!(shooters(north(230.0)), [MILITANT, GUNNER], "out of the side alike");
+    assert_eq!(shooters(east(300.0)), [GUNNER], "past the Militant's 256");
     assert_eq!(shooters(east(420.0)), [], "past the Gunner's 412");
     assert_eq!(shooters(north(410.0)), [GUNNER], "within 412 out of its side");
     assert_eq!(shooters(north(414.0)), [], "just beyond it");

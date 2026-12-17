@@ -39,8 +39,8 @@ const FOG_EDGE: (f32, f32) = (0.1, 1.0);
 fn a_shot_from_the_fog_reveals_the_shooter_and_shows_only_from_the_fog_edge() {
     let mut app = headless(AppConfig::new(ScenarioBuilder::new(STEP).build()));
     debug(&mut app, DebugCommand::SetAutoTargeting { on: false });
-    spawn_unit(&mut app, P1, 9, 2);
-    spawn_unit(&mut app, P2, 14, 2);
+    spawn_kind(&mut app, VICTIM, P1, 9, 2);
+    shooter(&mut app, P2, 14, 2);
     app.update();
     let (target, attacker) = (ObjectId(1), ObjectId(2));
     {
@@ -131,8 +131,8 @@ fn spawn_neutral(app: &mut App, x: i32, y: i32) {
 fn a_shot_from_an_attacker_not_revealed_shows_from_the_fog_edge() {
     let mut app = headless(AppConfig::new(ScenarioBuilder::new(STEP).build()));
     debug(&mut app, DebugCommand::SetAutoTargeting { on: false });
-    spawn_unit(&mut app, P1, 9, 2);
-    spawn_unit(&mut app, P2, 14, 2);
+    spawn_kind(&mut app, VICTIM, P1, 9, 2);
+    shooter(&mut app, P2, 14, 2);
     spawn_neutral(&mut app, 10, 2);
     app.update();
     let (attacker, target) = (ObjectId(2), ObjectId(3));
@@ -210,8 +210,8 @@ fn shoot(app: &mut App, player: PlayerId, attacker: ObjectId, target: ObjectId) 
 fn a_revealed_attackers_shots_show_from_the_fog_edge_at_your_unit_and_at_a_neutral() {
     let mut app = headless(AppConfig::new(ScenarioBuilder::new(STEP).build()));
     debug(&mut app, DebugCommand::SetAutoTargeting { on: false });
-    spawn_unit(&mut app, P1, 9, 2);
-    spawn_unit(&mut app, P2, 14, 2);
+    spawn_kind(&mut app, VICTIM, P1, 9, 2);
+    shooter(&mut app, P2, 14, 2);
     spawn_neutral(&mut app, 10, 2);
     app.update();
     let (own, attacker, neutral) = (ObjectId(1), ObjectId(2), ObjectId(3));
@@ -289,9 +289,9 @@ fn a_revealed_attackers_shot_at_a_third_players_hidden_unit_shows_only_over_your
     scenario.setup = GameSetup::default_for(&scenario.map);
     let mut app = headless(AppConfig::new(scenario));
     debug(&mut app, DebugCommand::SetAutoTargeting { on: false });
-    spawn_unit(&mut app, P1, 10, 2);
-    spawn_unit(&mut app, P2, 15, 2);
-    spawn_unit(&mut app, P3, 13, 5);
+    spawn_kind(&mut app, VICTIM, P1, 10, 2);
+    shooter(&mut app, P2, 15, 2);
+    spawn_kind(&mut app, VICTIM, P3, 13, 5);
     app.update();
     let (own, attacker, third) = (ObjectId(1), ObjectId(2), ObjectId(3));
     {
@@ -345,8 +345,8 @@ fn a_revealed_attackers_shot_at_a_third_players_hidden_unit_shows_only_over_your
 fn a_revealed_attackers_shots_at_your_unit_all_show_from_the_fog_edge() {
     let mut app = headless(AppConfig::new(ScenarioBuilder::new(STEP).build()));
     debug(&mut app, DebugCommand::SetAutoTargeting { on: false });
-    spawn_unit(&mut app, P1, 9, 2);
-    spawn_unit(&mut app, P2, 14, 2);
+    spawn_kind(&mut app, VICTIM, P1, 9, 2);
+    shooter(&mut app, P2, 14, 2);
     app.update();
     let (own, attacker) = (ObjectId(1), ObjectId(2));
     shoot(&mut app, P2, attacker, own);

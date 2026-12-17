@@ -64,9 +64,9 @@ fn sight_of(app: &App, player: PlayerId) -> Vec<TilePos> {
 }
 
 /// Player 1's Disciple channels at the centre of tile (5, 6), its cloud 3 grid units round it; player 2's Militant
-/// stands 7 grid units east, its sight of 5 reaching the cloud's east edge. Player 1 sees the whole cloud; player 2,
+/// stands 9 grid units east, its sight of 7 reaching the cloud's east edge. Player 1 sees the whole cloud; player 2,
 /// shown the game as the local player, sees its edge alone, over the tiles Visible to it. Another Militant of player
-/// 2's, 3.6 grid units east of the Disciple, shoots it from outside the cloud, which releases 8 ticks after its first
+/// 2's, 3.2 grid units east of the Disciple, shoots it from outside the cloud, which releases 8 ticks after its first
 /// hit (`sc_sim::shroud`) and flashes for `LookTuning::release_ticks`. With the channel stopped, the circle lingers
 /// where it was, shown as it was, for `shroud::linger` ticks (a placeholder of 24 frames), then vanishes; its flash
 /// faded, the layer hides.
@@ -89,7 +89,7 @@ fn a_cloud_shows_over_each_player_s_visible_tiles_and_a_release_flashes() {
         &mut app,
         ObjectKind::Militant,
         P2,
-        centre + Vec2::new(7.0 * SU_PER_GU, 0.0),
+        centre + Vec2::new(9.0 * SU_PER_GU, 0.0),
     );
     app.update();
     let order = |kind| Command::Order {
@@ -121,7 +121,7 @@ fn a_cloud_shows_over_each_player_s_visible_tiles_and_a_release_flashes() {
     assert_eq!(sight_of(&app, P2), edge, "only over player 2's Visible tiles");
     assert!(edge.iter().all(|tile| tile.x >= 7), "its east edge: {edge:?}");
 
-    spawn(&mut app, ObjectKind::Militant, P2, centre + Vec2::new(230.0, 0.0));
+    spawn(&mut app, ObjectKind::Militant, P2, centre + Vec2::new(205.0, 0.0));
     app.update();
     attack(&mut app, P2, SHOOTER, DISCIPLE);
     let writes = app.world().resource::<ShroudView>().texture_writes;

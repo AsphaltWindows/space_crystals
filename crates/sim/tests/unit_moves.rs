@@ -1,7 +1,7 @@
 //! Unit moves (`systems/controls/command_behaviors.md > MovingToLocation`, `docs/movement.md > 4–6`): a unit follows
 //! its smoothed path at its top speed, arrives exactly, goes around walls and cliffs, plays queued orders back to back,
-//! sends a group's units to their own destinations, replans when the ground changes, and stays deterministic across
-//! a save and between runs. Units in each other's way are in `movement_collision/`. Every `TestSim` checks the invariants
+//! sends a group's units to their own destinations, replans when the ground changes, and stays deterministic across a
+//! save and between runs. Units in each other's way are in `movement_collision/`. Every `TestSim` checks the invariants
 //! I1–I7 after each tick (`docs/movement.md > 8`).
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -378,7 +378,7 @@ fn a_new_footprint_on_the_route_makes_the_unit_replan() {
             DebugCommand::Spawn {
                 kind: ObjectKind::SupplyDeliveryStation,
                 owner: None,
-                at: SpawnAt::Tile(TilePos::new(8, 3)), // x 512..640, y 192..320
+                at: SpawnAt::Tile(TilePos::new(11, 3)), // x 704..832, y 192..320
                 orientation: Default::default(),
             },
         );
@@ -387,7 +387,7 @@ fn a_new_footprint_on_the_route_makes_the_unit_replan() {
     t.step();
     assert_eq!(t.sim().objects().count(), 2, "the station");
     assert_eq!(t.sim().nav_version(), 1);
-    // The station is out of the Peacekeeper's sight (5 GU), so nothing changes for it until it gets there.
+    // The station is out of the Peacekeeper's sight (7 GU), so nothing changes for it until it gets there.
     let known = |t: &TestSim| t.sim().path_knowledge().version(P1).unwrap();
     assert_eq!(known(&t), 0);
     while known(&t) == 0 {
@@ -397,7 +397,7 @@ fn a_new_footprint_on_the_route_makes_the_unit_replan() {
     }
     let seen_from = pos(&t, 1);
     assert!(
-        seen_from.x < 512.0 - 4.0 * 64.0 && seen_from.x > 512.0 - 6.0 * 64.0,
+        seen_from.x < 704.0 - 6.0 * 64.0 && seen_from.x > 704.0 - 8.0 * 64.0,
         "{seen_from}"
     );
     // Unit 1 checks in the ticks where `(tick + 1) % 4 == 0`: within 4 ticks.

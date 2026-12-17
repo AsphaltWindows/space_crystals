@@ -946,9 +946,9 @@ ticks spent in it. Hashed and serialized like all state.
   target beyond LockRange or unseen breaks it at once); a locked missile whose Firing began is launched homing, whatever
   became of the lock. The gate takes it for a unit whose type has one, on an enemy object the player sees
   (`Reject::NotAnEnemy` otherwise). `TargetLock` and `Projectile::homing` are serialized and hashed only while set, so
-  the goldens before them are unchanged. Reading: the Rocketman's SightRange of 6 is shorter than its LockRange of 7, so
-  without other eyes its lock breaks on sight first; a strafing Sparrow's loop leaves the sight of a lone group of
-  Rocketmen on every pass, and none of their locks completes (`tests/rocketman/anti_air.rs`).
+  the goldens before them are unchanged. Reading: the Rocketman's SightRange of 7 equals its LockRange of 7, so
+  without other eyes its lock breaks as the target leaves its range or sight; a strafing Sparrow's loop leaves the sight
+  of a lone group of Rocketmen on every pass, and none of their locks completes (`tests/rocketman/anti_air.rs`).
 - **Surge attacks** (and its mechanic, `factions/syndicate/units/laser_battery.md > Attack: constant beam
   with surges`, `factions/syndicate/units/laser_battery.md > Battery`): an attack with `AttackAttrs::surge` (`SurgeDef { draw, constant }`) spends from its
   object's energy pool (`energy.rs`; the Laser Battery's 100, charging 5 a second in every mode) each time it hits. It

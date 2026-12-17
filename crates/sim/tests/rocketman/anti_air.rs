@@ -80,7 +80,7 @@ fn locked_rocketmen_shoot_down_two_circling_sparrows() {
 
 /// A circling Sparrow can't dodge the normal missile, and a locked one never misses it either: player 1's
 /// Rocketman and player 2's Sparrow, spawned directly 280 su east of it, circling where it came into the game: within
-/// the Rocketman's Range of 6 grid units and outside its MinRange of 2 all round its circle, and in its sight;
+/// the Rocketman's Range of 7 grid units and outside its MinRange of 2 all round its circle, and in its sight;
 /// auto-targeting off. The missile flies 832 su/s (`systems/units.md > Infantry relationships > Projectile speeds`):
 /// across 280 su it takes about 6 frames from the end of Aiming to the landing,
 /// and in them the Sparrow flies too short a way round its circle to leave the burst. Ordered to attack it, the
@@ -121,7 +121,7 @@ fn a_circling_sparrow_cannot_dodge_the_normal_missile_and_a_locked_one_never_mis
 
 /// Rocketmen can shoot down a Sparrow that fights back: player 2's Sparrow (4), spawned directly 300 su east of player
 /// 1's three Rocketmen (1 to 3), strafes them (auto-targeting on), each pass a loop that takes it out of their
-/// SightRange of 6 grid units, where player 1's Generators round the field keep it in sight. Every second in which none
+/// SightRange of 7 grid units, where player 1's Generators round the field keep it in sight. Every second in which none
 /// of the Rocketmen has a lock under way and player 1 sees the Sparrow, player 1 orders all three to lock onto it
 /// again, as a player would: a lock breaks as the Sparrow leaves its LockRange of 7. Within 30 seconds the Sparrow
 /// falls, the locked missiles' hits among those it takes, every one a whole burst on its centre ([`BURST`]); a normal

@@ -1,6 +1,6 @@
 //! The Slinger (Missile) — `factions/colonists/units/slinger_missile.md`: the Slinger's anti-air form, the one the Bio
-//! Portal trains; it and the Slinger (Rifle) are one unit in two forms (`factions/colonists/units/weapon_conversion.md >
-//! Slinger (Missile ↔ Rifle)`).
+//! Portal trains; it and the Slinger (Rifle) are one unit in two forms
+//! (`factions/colonists/units/weapon_conversion.md > Slinger (Missile ↔ Rifle)`).
 
 use super::weapon_conversion::SLINGER_CONVERSION;
 use crate::defs::structures::Recipe;
@@ -41,7 +41,7 @@ pub(crate) const SLINGER_DEF: ObjectDef = ObjectDef {
     selectable: true,
     destructible: true,
     groupable: true,
-    sight_range: 5.0,
+    sight_range: 7.0,
     max_hp: Some(80.0),
     max_shields: Some(15.0),
     armor: Armor { point: 0.0, full: 0.0 },
@@ -62,7 +62,7 @@ pub(crate) const MISSILE_SALVO: AttackAttrs = AttackAttrs {
     target_domain: TargetDomain::Air,
     target_type: TargetType::SingleTarget,
     damage: 6.0,
-    range: 4.0,
+    range: 6.0,
     projectile_speed: Some(per_sec(256.0)),
     aim_ticks: secs(0.125),
     firing_ticks: secs(0.375),
@@ -115,7 +115,7 @@ mod tests {
             assert_eq!(def.silhouette(), Some(Vec2::new(36.0, 36.0)), "{kind:?}");
             assert_eq!(
                 (def.max_hp, def.max_shields, def.armor, def.sight_range),
-                (Some(80.0), Some(15.0), Armor { point: 0.0, full: 0.0 }, 5.0),
+                (Some(80.0), Some(15.0), Armor { point: 0.0, full: 0.0 }, 7.0),
                 "{kind:?}"
             );
             let unit = def.unit.as_ref().unwrap();
@@ -143,7 +143,7 @@ mod tests {
         );
         assert_eq!(
             (salvo.damage, salvo.range, salvo.projectile_speed),
-            (6.0, 4.0, Some(16.0))
+            (6.0, 6.0, Some(16.0))
         );
         let cycle = salvo.aim_ticks + salvo.firing_ticks + salvo.cooldown_ticks + salvo.reload_ticks;
         assert_eq!(cycle, 24);

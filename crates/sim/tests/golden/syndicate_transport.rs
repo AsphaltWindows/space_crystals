@@ -56,7 +56,7 @@ const ATTACK: Tick = 1200;
 /// It dies in this tick, to the two Peacekeepers holding at (1100, 700) and (1150, 700), about 236 and 275 su from it:
 /// every one of the six fires from its Range measured from its centre, the four sent in firing later and less often
 /// (the last of them first at 1347); the game ends 162 ticks after.
-const DIES: Tick = 1355;
+const DIES: Tick = 1361;
 const END: Tick = DIES + 162;
 /// The Tunnel Space each takes (`> Placeholder stats`: "TunnelSpaceCost 3"; the Guard's 1).
 const TRANSPORT_SPACE: u32 = 3;

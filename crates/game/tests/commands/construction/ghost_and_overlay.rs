@@ -40,7 +40,7 @@ fn the_ghost_is_green_or_red_tile_by_tile_by_the_placement_rules() {
         (at(25, 12), tiles(vec![(at(26, 13), Unit)])),
         (at(23, 14), tiles(vec![(at(23, 14), Structure)])),
         (FREE_PATCH, tiles(vec![(FREE_PATCH, Resource)])),
-        (at(30, 8), every(at(30, 8), NotVisible)),
+        (at(34, 8), every(at(34, 8), NotVisible)),
         (at(36, 14), outside),
     ];
     for (origin, check) in cases {
@@ -175,7 +175,7 @@ fn overlay_vertices(app: &mut App) -> usize {
 }
 
 /// with the fog on (F3: debug commands are on), the overlay leaves out the tiles of the area player 1 hasn't explored,
-/// which stay black (`core/vision.md > Unexplored`), tiles (30, 8) to (31, 9) among them, in nobody's sight; it tints
+/// which stay black (`core/vision.md > Unexplored`), tiles (34, 8) to (35, 9) among them, in nobody's sight; it tints
 /// them once their Peacekeeper has been there to look, and every tile with the fog off.
 #[test]
 fn the_overlay_leaves_out_the_tiles_the_player_hasnt_explored() {
@@ -188,7 +188,7 @@ fn the_overlay_leaves_out_the_tiles_the_player_hasnt_explored() {
     let map = app.world().resource::<SimRes>().map().clone();
     let unexplored = |app: &App| app.world().resource::<BuildAreaOverlay>().unexplored.clone();
     let without = |left_out: &[TilePos]| area_mesh(&map, &area, |t| !left_out.contains(&t)).vertex_count();
-    let dark = [(30, 8), (31, 8), (30, 9), (31, 9)].map(|(x, y)| TilePos::new(x, y));
+    let dark = [(34, 8), (35, 8), (34, 9), (35, 9)].map(|(x, y)| TilePos::new(x, y));
 
     let left_out = unexplored(&app);
     let sight_says: Vec<TilePos> = {
@@ -206,7 +206,7 @@ fn the_overlay_leaves_out_the_tiles_the_player_hasnt_explored() {
     let all = without(&[]);
     assert!(overlay_vertices(&mut app) < all);
 
-    let pos = TilePos::new(31, 9).corner();
+    let pos = TilePos::new(35, 9).corner();
     submit(
         &mut app,
         P1,

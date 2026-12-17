@@ -9,8 +9,8 @@ use sc_sim::{ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, SpawnAt, Tick,
 
 pub(super) const P1: PlayerId = PlayerId(1);
 pub(super) const P2: PlayerId = PlayerId(2);
-pub(super) const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 4, Sight 5
-pub(super) const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 3, Sight 5
+pub(super) const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 3, Sight 7
+pub(super) const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 4, Sight 7
 pub(super) const DC: ObjectKind = ObjectKind::DeploymentCenter; // 4 × 4 tiles, 1000 HP: it outlasts the approach
 
 /// The attackers are objects 3 and up: 1 is the target, 2 a far structure that keeps its owner in the game.

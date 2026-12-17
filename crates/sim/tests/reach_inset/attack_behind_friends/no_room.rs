@@ -59,6 +59,11 @@ struct Story {
     /// The longest it went without progress while it was on its way somewhere (`MoveStatus::Moving`): to the
     /// building, or past it on an AttackMove.
     longest_stall: Tick,
+    /// The ticks it let the building go on its order while it was still on its way (`MoveStatus::Moving` the tick
+    /// before): an AttackMove's chase taking it past the leash (`orders::reach`), not a give-up.
+    dropped_on_the_way: Vec<Tick>,
+    /// Whether it was on its way in the last tick watched.
+    moving: bool,
 }
 
 impl Story {
@@ -110,10 +115,15 @@ fn watch(t: &mut TestSim, stories: &mut [Story], until: Tick) -> u32 {
             let ordered = o.orders.as_ref().is_some_and(|orders| !orders.is_idle());
             let engaged = o.attack.as_ref().and_then(|attack| attack.target) == Some(id(1));
             if story.flips.last().is_none_or(|&(_, o, e)| (o, e) != (ordered, engaged)) {
+                let dropped = story.flips.last().is_some_and(|&(_, o, e)| o && e) && !(ordered && engaged);
+                if dropped && story.moving {
+                    story.dropped_on_the_way.push(tick);
+                }
                 story.flips.push((tick, ordered, engaged));
             }
             let mover = t.mover(unit);
-            if mover.status == MoveStatus::Moving {
+            story.moving = mover.status == MoveStatus::Moving;
+            if story.moving {
                 story.longest_stall = story.longest_stall.max(tick - mover.last_progress);
             }
             for event in t.sim().events() {
@@ -167,7 +177,8 @@ fn assert_failure_rule(unit: u32, story: &Story) {
 fn in_corridor(map: &str, kind: ObjectKind, n: u32, (x, y): (f32, f32), spacing: f32, order: OrderKind) -> TestSim {
     let mut builder = ScenarioBuilder::new(map)
         .spawn(DC, Some(P1), SpawnAt::Tile(TilePos::new(0, 1)))
-        .spawn(ObjectKind::Generator, Some(P1), SpawnAt::Tile(TilePos::new(1, 6)));
+        // Out of the units' sight of 7: it only keeps its owner in the game.
+        .spawn(ObjectKind::Generator, Some(P1), SpawnAt::Tile(TilePos::new(20, 6)));
     for i in 0..n {
         builder = builder.spawn(kind, Some(P2), SpawnAt::Point(Vec2::new(x + spacing * i as f32, y)));
     }
@@ -189,18 +200,15 @@ fn in_corridor(map: &str, kind: ObjectKind, n: u32, (x, y): (f32, f32), spacing:
 /// Failure rule, its Attack completing in the next tick, and is idle from then on, rather than keeping its order and
 /// waiting behind the first for as long as the building stood. Idle, it leaves the target it gave up alone for
 /// `GIVE_UP_RETRY_TICKS` and then goes for it again by itself, and gives it up again the same way. The first unit
-/// leaves (it is removed in tick 301): the two ahead of the last, chasing it again by then, walk up and fire with no
-/// order. The last never fires. As it takes the building up again (tick 218), touching the two side by side ahead of
-/// it, the movement code's contact step (`movement/collide/contact.rs`) takes it along the face of the one ahead on
-/// its right, east, away from the building, as the one straight ahead shuts the way west: by tick 222 it has gone
-/// from x 559 to 582, its centre 326 su from the building's edge, beyond its reach for acquiring the building (here
-/// its SightRange, 320 su, from its centre: `systems/combat.md > Range Measurement`). So its chase drops in tick 223,
-/// and it stays idle (`systems/controls/behaviors.md > Active during Idle`).
+/// leaves (it is removed in tick 301): the three behind, chasing it again by then, walk up and fire with no order. The
+/// last one's contact step east, along the face of the one ahead of it (`movement/collide/contact.rs`), takes it no
+/// farther than its reach for acquiring the building (its SightRange, 448 su, from its centre:
+/// `systems/combat.md > Range Measurement`), so its chase holds.
 #[test]
 fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
     // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
     let _one = one_at_a_time();
-    let mut t = in_corridor(CORRIDOR, PK, 4, (540.0, 224.0), 40.0, OrderKind::Attack(id(1)));
+    let mut t = in_corridor(CORRIDOR, GUARD, 4, (540.0, 224.0), 40.0, OrderKind::Attack(id(1)));
     let mut stories = vec![Story::default(); 4];
     watch(&mut t, &mut stories, 300);
     let front = &stories[0];
@@ -241,28 +249,12 @@ fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
             Some(ended + GIVE_UP_RETRY_TICKS),
             "#{unit} takes it up again by itself 32 ticks after it gave it up: {story:?}"
         );
-        if unit == FIRST + 3 {
-            // The last: in ticks 218 to 222, as it takes the building up again, the contact step east (of its width,
-            // 24 su) takes it from x 559 to 582; the building's edge is at x 256, so its centre is then 326 su from
-            // it, beyond its reach for acquiring the building (320 su). Its chase drops in tick 223 and it stays idle
-            // where it stands (`systems/controls/behaviors.md > Active during Idle`: a target that leaves the
-            // acquisition reach). It never fires.
-            assert_eq!(
-                story.shots,
-                [],
-                "#{unit} is beyond its reach for acquiring the building: {story:?}"
-            );
-            assert_eq!(
-                story.flips.last().copied(),
-                Some((223, false, false)),
-                "#{unit}'s chase drops in tick 223: {story:?}"
-            );
-        } else {
-            assert!(
-                matches!(story.shots.first(), Some(&(tick, false)) if tick > gone),
-                "#{unit} fires by itself once there is room: {story:?}"
-            );
-        }
+        // The last too, with its reach for acquiring the building (its SightRange, 448 su, from its centre) beyond
+        // where the contact step east takes it: no chase drops, and it walks up and fires like the rest.
+        assert!(
+            matches!(story.shots.first(), Some(&(tick, false)) if tick > gone),
+            "#{unit} fires by itself once there is room: {story:?}"
+        );
     }
 }
 
@@ -284,7 +276,7 @@ fn in_a_corridor_the_units_behind_give_up_the_chase() {
     // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
     let _one = one_at_a_time();
     let order = OrderKind::AttackMove(Vec2::new(280.0, 224.0));
-    for (kind, n, x, spacing) in [(GUARD, 3, 560.0, 60.0), (PK, 4, 540.0, 40.0)] {
+    for (kind, n, x, spacing) in [(GUARD, 3, 560.0, 60.0), (GUARD, 4, 540.0, 40.0)] {
         let mut t = in_corridor(CORRIDOR, kind, n, (x, 224.0), spacing, order);
         let mut stories = vec![Story::default(); n as usize];
         // Closed up by tick 240: the last Peacekeeper crosses the corridor by its contact step and back before it
@@ -348,9 +340,9 @@ fn in_a_corridor_the_units_behind_give_up_the_chase() {
 }
 
 /// **A narrow passage**: the corridor two tiles wide ([`PASSAGE`]), and seven Peacekeepers on an AttackMove onto the
-/// building. The first row of five stops in range and fires; the two behind stand against it, out of range, with no
-/// way round, and farther than 3 grid units from the building (about 279 su from their centres). So they follow the
-/// Failure rule rather than wait until the building falls (in tick 432): each of them fails its move after its
+/// building. The first row of four (Range 3) stops in range and fires; the three behind stand against it, out of range,
+/// with no way round, and farther than 3 grid units from the building (about 279 su from their centres). So they follow
+/// the Failure rule rather than wait until the building falls (in tick 432): each of them fails its move after its
 /// attempts at another route ([`assert_failure_rule`]) and gives up its chase in the next tick, in ticks 181 and 203:
 /// 229 ticks (14 s) before the building falls at the least, measured; the test asks for 2 s. Two behind, not three:
 /// once the two ahead of a third give up, they walk on along their AttackMove's leg, and their moves keep renewing its
@@ -367,7 +359,7 @@ fn in_a_narrow_passage_the_second_row_gives_up_the_chase() {
     assert!(t.sim().object(id(1)).is_none(), "the building falls by tick 900");
     let fell = t.sim().tick();
     let fired = stories.iter().filter(|story| !story.shots.is_empty()).count();
-    assert_eq!(fired, 5, "five abreast are in range\n{}", t.ascii(None));
+    assert_eq!(fired, 4, "four abreast are in range\n{}", t.ascii(None));
     for (unit, story) in (FIRST..).zip(&stories) {
         assert_failure_rule(unit, story);
         if story.shots.is_empty() {
@@ -423,6 +415,14 @@ fn sabres(formation: Formation, spacing: f32, y: f32, attack: bool) -> TestSim {
 /// them takes it up again by itself before the building falls. On an AttackMove the chase given up is one the unit
 /// can't finish: it walks on along its leg, and engages the building again on its order only where it strikes it,
 /// within weapon range. None of them waits behind the others ([`assert_failure_rule`]).
+///
+/// An AttackMove also lets the building go while the unit is still on its way, where its chase takes it farther than
+/// the leash from its route, and takes it up again once back within it
+/// (`systems/controls/command_behaviors.md > AttackMovingToLocation > Algorithm`, steps 2 and 3): such a drop
+/// ([`Story::dropped_on_the_way`]) is no give-up. Measured in layout Column 64 250: #10 stands 384.71 su from its
+/// route, (2112, 250) to (1478, 288), after tick 251, past the leash's 384 su, and lets the building go in tick 252
+/// while still moving; 193 su on, back within the leash, it takes it up again in tick 294; its move ends in tick 326,
+/// and in tick 327 it gives the building up by the Failure rule and stays off it.
 #[test]
 fn eight_sabres_on_a_deployment_center_give_up_and_take_it_up_again() {
     // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
@@ -455,9 +455,13 @@ fn eight_sabres_on_a_deployment_center_give_up_and_take_it_up_again() {
                         "{layout}: #{unit} doesn't take it up again: {story:?}"
                     );
                 } else {
-                    let gave_up = story.gave_up()[0];
+                    // From its give-up by the Failure rule on: a drop on its way is the leash's, and the unit takes the
+                    // building up again on its order once back within the leash.
+                    let failure = (story.gave_up().into_iter()).find(|tick| !story.dropped_on_the_way.contains(tick));
                     let on_its_order = (story.flips.iter())
-                        .filter(|&&(tick, ordered, engaged)| ordered && engaged && tick >= gave_up)
+                        .filter(|&&(tick, ordered, engaged)| {
+                            ordered && engaged && failure.is_some_and(|gave_up| tick >= gave_up)
+                        })
                         .count();
                     assert!(
                         on_its_order == 0 || !story.shots.is_empty(),

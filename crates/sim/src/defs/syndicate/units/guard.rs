@@ -25,7 +25,7 @@ pub(crate) const GUARD: ObjectDef = ObjectDef {
     // destructible types only).
     destructible: true,
     groupable: true,
-    sight_range: 5.0,
+    sight_range: 7.0,
     max_hp: Some(120.0),
     armor: Armor { point: 1.0, full: 1.0 },
     // `factions/syndicate/structures/forge.md > Research`.
@@ -47,13 +47,13 @@ pub(crate) const GUARD: ObjectDef = ObjectDef {
         turret: None,
         // The laser rifle: one shot every 24 frames, instant hit; the numbers are placeholders.
         attack: Some(AttackAttrs {
-            // FullyConnected (laser; instant hit, cannot miss); its Range of 3 grid units makes it the Ranged subtype
+            // FullyConnected (laser; instant hit, cannot miss); its Range of 4 grid units makes it the Ranged subtype
             // (`systems/combat.md > FullyConnected > Melee` is adjacent contact).
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
             target_domain: TargetDomain::Universal,
             target_type: TargetType::SingleTarget,
             damage: 18.0,
-            range: 3.0,
+            range: 4.0,
             aim_ticks: secs(0.25),
             firing_ticks: secs(0.0625),
             cooldown_ticks: secs(0.1875),
@@ -150,7 +150,7 @@ mod tests {
         assert_eq!(turn_rate, PI / 2.0);
         assert_eq!(unit.movement.max_speed(), 5.0);
         let attack = unit.attack.unwrap();
-        assert_eq!((attack.damage, attack.range, attack.reload_ticks), (18.0, 3.0, 16));
+        assert_eq!((attack.damage, attack.range, attack.reload_ticks), (18.0, 4.0, 16));
         assert_eq!(unit.tunnel_space_cost, Some(1));
     }
 
@@ -172,7 +172,7 @@ mod tests {
         assert_eq!(attack.projectile_speed, None);
         assert_eq!((attack.target_type, attack.damage), (TargetType::SingleTarget, 18.0));
         assert_eq!(timings(&attack), ((4, 1, 3, 16), 24), "one shot every 24 frames");
-        assert_eq!((attack.range, attack.min_range), (3.0, 0.0));
-        assert_eq!((guard.max_hp, guard.sight_range), (Some(120.0), 5.0));
+        assert_eq!((attack.range, attack.min_range), (4.0, 0.0));
+        assert_eq!((guard.max_hp, guard.sight_range), (Some(120.0), 7.0));
     }
 }

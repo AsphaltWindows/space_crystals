@@ -20,7 +20,7 @@ pub(crate) const MILITANT: ObjectDef = ObjectDef {
     selectable: true,
     destructible: true,
     groupable: true,
-    sight_range: 5.0,
+    sight_range: 7.0,
     max_hp: Some(45.0),
     armor: Armor { point: 0.0, full: 0.0 },
     needs_flat_ground: false,
@@ -36,13 +36,13 @@ pub(crate) const MILITANT: ObjectDef = ObjectDef {
         rugged_terrain_defense_bonus: Some(0.5),
         turret: None,
         attack: Some(AttackAttrs {
-            // AttackType: FullyConnected; its Range of 4 grid units makes it the Ranged subtype (`systems/combat.md >
-            // FullyConnected > Melee` is adjacent contact).
+            // AttackType: FullyConnected; its Range of 3 grid units makes it the Ranged subtype
+            // (`systems/combat.md > FullyConnected > Melee` is adjacent contact).
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
             target_domain: TargetDomain::Universal,
             target_type: TargetType::SingleTarget,
             damage: 4.0,
-            range: 4.0,
+            range: 3.0,
             aim_ticks: secs(0.125),
             firing_ticks: secs(0.125),
             cooldown_ticks: secs(0.0625),
@@ -72,8 +72,8 @@ mod tests {
     use crate::defs::Domain;
     use crate::defs::cults::tests::{assert_infantry, timings};
 
-    /// The Militant's body (LightInfantry, 24×24, MaxHP 45, no armour, SightRange 5, MaxSpeed 4) with its gun:
-    /// FullyConnected, ground and air (Universal), single target, 4 damage at up to 4 grid units, no MinRange, one shot
+    /// The Militant's body (LightInfantry, 24×24, MaxHP 45, no armour, SightRange 7, MaxSpeed 4) with its gun:
+    /// FullyConnected, ground and air (Universal), single target, 4 damage at up to 3 grid units, no MinRange, one shot
     /// every 8 frames (Aim 2, Fire 2, Cooldown 1, Reload 3); Unit Control 1.
     #[test]
     fn the_militant_follows_the_design() {
@@ -91,7 +91,7 @@ mod tests {
         }
         assert_eq!(
             (attack.range, attack.min_range, attack.projectile_speed),
-            (4.0, 0.0, None)
+            (3.0, 0.0, None)
         );
         assert_eq!(timings(&attack), ((2, 2, 1, 3), 8), "one shot every 8 frames");
         assert_eq!(ObjectKind::Militant.def().name, "Militant");

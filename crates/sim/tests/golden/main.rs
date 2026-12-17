@@ -12,26 +12,25 @@
 //! SC_BLESS=1 cargo test -p sc_sim golden
 //! ```
 //!
-//! The games are defined in `units.rs` (small games of units on test maps: a duel, an AttackMove battle, a
-//! group move through a choke, a patrol and a chase into the fog), `gdo.rs` (the GDO opening on `dev_skirmish`),
-//! `colonists.rs` (the Colonists' sixteen), `syndicate.rs` (the Syndicate's two), `cults.rs` (the Cults' two),
-//! `cults_bastion.rs` (a Bastion built, boarded, driven and brought down), `garrison.rs` (a Garrison's four against
-//! Agents and Grenadiers), `bunker.rs` (a Bunker built by a Field Engineer, its four Peacekeepers firing on Agents,
-//! one of them with its shield lowered, and out alive as it falls), `altar.rs` (three Militants augmented at an Altar,
-//! against Agents), `temple.rs` (a Temple's research completing while Militants fight Agents), `shroud.rs` (three
-//! Disciples' clouds over Militants under fire, joining and splitting), `shrine.rs` (a manned Shrine's heal over
-//! Militants mid-fight and its boost of a Disciple's energy), `air.rs` (an Airstrip's three Sparrows taking off and
-//! strafing a Militant and a Guard), `anti_air.rs` (an Arsenal placed, three Rocketmen trained and two circling
-//! Sparrows shot down by Target Locks), `vehicles.rs` (a Junkyard's two Seekers driving out and fighting two Militants
-//! and two Guards), `hand_of_heaven.rs` (a Junkyard's Hand of Heaven shelling a Deployment Center from beyond its own
-//! sight, a Recruit spotting, and driving off as its last missile flies), `prayer_mobile.rs` (a Prayer-mobile's
-//! Inspire on a group of Recruits, and another's Suppress over a fight), `syndicate_vehicles.rs` (a Vehicle Assembly's
-//! three Assault Bikes out of the Tunnel Network, shelling a group of Guards), `drones.rs` (a Drone Operator trained
-//! for
-//! a Supply, and its four drones' four ends), `defense.rs` (a Radar Station's scans, and a Defense System's two
-//! Missile Turrets against a Sparrow raid, at low Power and then full), `factory.rs` (a Factory's two Raptors and two
-//! Twisters parking round its rally point, then fighting Recruits and Sparrows), `mines.rs` (a Twister's mine laid, set
-//! off by a Recruit and blasting), `outpost.rs` (a Prospector's deploy into an Outpost, and a Generator placed in its build area), `syndicate_air.rs` (an Aerospace
+//! The games are defined in `units.rs` (small games of units on test maps: a duel, an AttackMove battle, a group move
+//! through a choke, a patrol and a chase into the fog), `gdo.rs` (the GDO opening on `dev_skirmish`), `colonists.rs`
+//! (the Colonists' sixteen), `syndicate.rs` (the Syndicate's two), `cults.rs` (the Cults' two), `cults_bastion.rs` (a
+//! Bastion built, boarded, driven and brought down), `garrison.rs` (a Garrison's four against Agents and Grenadiers),
+//! `bunker.rs` (a Bunker built by a Field Engineer, its four Peacekeepers firing on Agents, one of them with its shield
+//! lowered, and out alive as it falls), `altar.rs` (three Militants augmented at an Altar, against Agents), `temple.rs`
+//! (a Temple's research completing while Militants fight Agents), `shroud.rs` (three Disciples' clouds over Militants
+//! under fire, joining and splitting), `shrine.rs` (a manned Shrine's heal over Militants mid-fight and its boost of a
+//! Disciple's energy), `air.rs` (an Airstrip's three Sparrows taking off and strafing a Militant and a Guard),
+//! `anti_air.rs` (an Arsenal placed, three Rocketmen trained and two circling Sparrows shot down by Target Locks),
+//! `vehicles.rs` (a Junkyard's two Seekers driving out and fighting two Militants and two Guards), `hand_of_heaven.rs`
+//! (a Junkyard's Hand of Heaven shelling a Deployment Center from beyond its own sight, a Recruit spotting, and driving
+//! off as its last missile flies), `prayer_mobile.rs` (a Prayer-mobile's Inspire on a group of Recruits, and another's
+//! Suppress over a fight), `syndicate_vehicles.rs` (a Vehicle Assembly's three Assault Bikes out of the Tunnel Network,
+//! shelling a group of Guards), `drones.rs` (a Drone Operator trained for a Supply, and its four drones' four ends),
+//! `defense.rs` (a Radar Station's scans, and a Defense System's two Missile Turrets against a Sparrow raid, at low
+//! Power and then full), `factory.rs` (a Factory's two Raptors and two Twisters parking round its rally point, then
+//! fighting Recruits and Sparrows), `mines.rs` (a Twister's mine laid, set off by a Recruit and blasting), `outpost.rs`
+//! (a Prospector's deploy into an Outpost, and a Generator placed in its build area), `syndicate_air.rs` (an Aerospace
 //! Assembly's three Phantoms out of a Tier 3 Tunnel's air exit door, rising, fighting a Sparrow and two Peacekeepers,
 //! and back in by its air entry door), `artillery.rs` (a Factory's Artillery Rig deploying where its Move ends, holding
 //! an Attack given meanwhile and dropping a Shift-Move, shelling Militants a Peacekeeper spots, and undeploying),
@@ -41,24 +40,22 @@
 //! Hornets landed on its slots, raiding a block of Recruits with their bursts, flying home by themselves to land and
 //! rearm, and raiding again), `syndicate_sludge.rs` (two Shadebringers' trails slowing four Peacekeepers across them,
 //! one backing up over its own, and a Vault refilling both tanks at once in the network), `syndicate_smoke.rs` (a
-//! Shadebringer's wall of smoke hiding a Guard from a Peacekeeper until it clears), `syndicate_lasers.rs` (a
-//! Vehicle Assembly's Laser
-//! Battery surging at a Factory until its battery is empty, Amplifying, deploying and shooting down a Sparrow),
-//! `syndicate_relay.rs` (two deployed Laser Batteries relaying through a chain of three Prisms, the armed Prism
-//! shooting a Peacekeeper down, and the chain broken by a Prism destroyed),
-//! `syndicate_transport.rs` (a
-//! Vehicle Assembly's Subterranean Transport boarding four Guards, crushing a line of Peacekeepers, unloading them in
-//! a ring, into the Tunnel and out loaded, and dying with its two passengers), `syndicate_burrow.rs` (a loaded
-//! Transport burrowing, driving under a Factory and through cliffs unseen by their owner, and surfacing on a plateau
-//! to unload), `syndicate_specter.rs` (a Specter bombing a Militant that a Guard has shot down, flying its queued
-//! Move unarmed, then home through a Tier 3 Tunnel's air door to re-arm inside, and out again armed),
-//! `labs.rs` (the Propulsion Labs' Automated Rearming halving a Hornet's rearm and Expanded Cargo Bay doubling a Supply
-//! Chopper's infantry), `grenade.rs` (two Grenadiers' Sonic Grenades slowing a clump of Guards but not the vehicle among
-//! them, and one rearmed at a Vault to throw again), `dragonflies.rs` (Propulsion Labs
-//! constructed and the Airfield's Dragonfly trained, four Dragonflies landing on its slots by their landing approach, a
-//! raid on four Sparrows with a missile each, home by themselves to land and rearm, and a sortie), `supplies.rs` (a
-//! Supply Tower's free chopper on its schedule, a trained one attached to a Tower without one, sharing a station with
-//! a Syndicate Agent, and the GDO's Supplies spent) and below (the Riot Shield game), and every test is below.
+//! Shadebringer's wall of smoke hiding a Guard from a Peacekeeper until it clears), `syndicate_lasers.rs` (a Vehicle
+//! Assembly's Laser Battery surging at a Factory until its battery is empty, Amplifying, deploying and shooting down a
+//! Sparrow), `syndicate_relay.rs` (two deployed Laser Batteries relaying through a chain of three Prisms, the armed
+//! Prism shooting a Peacekeeper down, and the chain broken by a Prism destroyed), `syndicate_transport.rs` (a Vehicle
+//! Assembly's Subterranean Transport boarding four Guards, crushing a line of Peacekeepers, unloading them in a ring,
+//! into the Tunnel and out loaded, and dying with its two passengers), `syndicate_burrow.rs` (a loaded Transport
+//! burrowing, driving under a Factory and through cliffs unseen by their owner, and surfacing on a plateau to unload),
+//! `syndicate_specter.rs` (a Specter bombing a Militant that a Guard has shot down, flying its queued Move unarmed,
+//! then home through a Tier 3 Tunnel's air door to re-arm inside, and out again armed), `labs.rs` (the Propulsion Labs'
+//! Automated Rearming halving a Hornet's rearm and Expanded Cargo Bay doubling a Supply Chopper's infantry),
+//! `grenade.rs` (two Grenadiers' Sonic Grenades slowing a clump of Guards but not the vehicle among them, and one
+//! rearmed at a Vault to throw again), `dragonflies.rs` (Propulsion Labs constructed and the Airfield's Dragonfly
+//! trained, four Dragonflies landing on its slots by their landing approach, a raid on four Sparrows with a missile
+//! each, home by themselves to land and rearm, and a sortie), `supplies.rs` (a Supply Tower's free chopper on its
+//! schedule, a trained one attached to a Tower without one, sharing a station with a Syndicate Agent, and the GDO's
+//! Supplies spent) and below (the Riot Shield game), and every test is below.
 
 mod air;
 mod airfield;
@@ -185,7 +182,8 @@ fn units_of(sim: &Sim, player: PlayerId) -> Vec<&sc_sim::Object> {
 /// peacekeeper.md > Riot Shield`), raises the Riot Shields of three Peacekeepers (ids 1–3, `Command::Ability`) and
 /// walks them, at half speed, up to a Guard (player 2, id 4), which shoots at them: behind their shields they don't
 /// shoot back. On the way #3 lowers its shield and raises it again before it is down. At tick [`SHIELDS_DOWN`] all
-/// three lower their shields, and then they kill the Guard; with its laser rifle it takes #2 with it.
+/// three lower their shields, and then they kill the Guard; with its Range of 4 the Guard still shoots as they
+/// come in, and takes #2 with it.
 fn riot_shield() -> Game {
     let mut builder = ScenarioBuilder::new(&open(16, 10)).config(SimConfig::DEBUG);
     for y in [4, 5, 6] {
@@ -220,7 +218,7 @@ fn riot_shield() -> Game {
             assert!(sim.object(ObjectId(4)).is_none(), "the Guard is dead");
             let units = units_of(sim, P1);
             let ids: Vec<u32> = units.iter().map(|unit| unit.id.0).collect();
-            assert_eq!(ids, [1, 2, 3], "the Guard killed none");
+            assert_eq!(ids, [1, 3], "the Guard, with its Range of 4, killed #2 and no other");
             for unit in units {
                 assert_eq!(unit.kind, PK, "#{}", unit.id.0);
                 assert_eq!(riot_shield::mode(unit), Some(ShieldMode::Lowered), "#{}", unit.id.0);

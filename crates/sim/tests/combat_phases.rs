@@ -1,5 +1,6 @@
-//! Attack sequences (`systems/combat.md > AttackPhase`, `docs/architecture/combat.md > Combat`): each phase lasts exactly its
-//! duration in ticks, the unit faces its target before it fires, and only Aiming and Reloading can be interrupted.
+//! Attack sequences (`systems/combat.md > AttackPhase`, `docs/architecture/combat.md > Combat`): each phase lasts
+//! exactly its duration in ticks, the unit faces its target before it fires, and only Aiming and Reloading can be
+//! interrupted.
 //!
 //! The target holds its position (`systems/controls/command_behaviors.md > HoldingPosition`), so it never moves; it may
 //! fire back, which changes nothing here as long as the attacker lives (a test that runs longer than a Guard target
@@ -65,11 +66,15 @@ fn may_move(t: &TestSim, id: ObjectId) -> bool {
 
 /// `factions/gdo/units/peacekeeper.md`: Aim 2, Firing 1, Cooldown 2, Reload 12, a period of 17 ticks. Ordered in
 /// tick 2, it aims in ticks 2–3, fires in 4 (the hit lands at its end), cools down in 5–6 and reloads in 7–18; the
-/// next sequence starts in 19. The Guard holds 200 su off, beyond its own Range (3 grid units): its hits of 17 would
-/// kill the Peacekeeper before its fourth shot.
+/// next sequence starts in 19. The target is a Field Engineer, which carries no weapon: within the Peacekeeper's
+/// Range (3 grid units), a Guard would have it in its own Range of 4 and shoot back. Its 50 HP outlast the four shots.
 #[test]
 fn peacekeeper_attacks_every_17_ticks() {
-    let mut t = engage(ObjectKind::Peacekeeper, ObjectKind::Guard, Vec2::new(430.0, 250.0));
+    let mut t = engage(
+        ObjectKind::Peacekeeper,
+        ObjectKind::FieldEngineer,
+        Vec2::new(380.0, 250.0),
+    );
     let expected = [
         (2, Some(AttackPhase::Aiming { target: TARGET }), 1),
         (3, Some(AttackPhase::Firing { target: Some(TARGET) }), 0),
@@ -240,11 +245,11 @@ fn an_interrupted_reload_keeps_counting() {
 
 /// `systems/combat.md > Aiming`: the target must stay valid throughout; one that leaves the range cancels the aim.
 /// The unit goes after it (`systems/controls/command_behaviors.md > AttackingObject` 4) and attacks again once the gap
-/// between their edges is back within its Range, 4 grid units.
+/// between their edges is back within its Range, 3 grid units.
 #[test]
 fn a_target_leaving_range_cancels_the_aim_and_the_unit_goes_after_it() {
     let mut t = engage(ObjectKind::Peacekeeper, ObjectKind::Guard, Vec2::new(350.0, 250.0));
-    // A gap of 280 su: beyond its Range (256), still in its owner's sight.
+    // A gap of 280 su: beyond its Range (192), still in its owner's sight.
     let away = Vec2::new(200.0 + 280.0 + 18.0, 250.0);
     t.debug_at(3, DebugCommand::SetPosition { id: TARGET, pos: away });
     t.run_until(3);
@@ -252,18 +257,19 @@ fn a_target_leaving_range_cancels_the_aim_and_the_unit_goes_after_it() {
     assert_eq!(t.sim().object(ATTACKER).unwrap().pos, Vec2::new(200.0, 250.0));
     t.run_until(40);
     let unit = t.sim().object(ATTACKER).unwrap();
-    // The Peacekeeper's strides from tick 4 on (in tick 3 it was still aiming): its 6th step, in tick 9, takes it
-    // 28.796875 su on, the gap under 256, and it aims at once.
+    // The Peacekeeper's strides from tick 4 on (in tick 3 it was still aiming), 16 su every four steps: its 22nd
+    // step, in tick 25, takes it 92.796875 su on, the gap under 192, and it aims at once, in ticks 25 and 26.
     assert_eq!(
         unit.pos,
-        Vec2::new(200.0 + 28.796875, 250.0),
+        Vec2::new(200.0 + 92.796875, 250.0),
         "it stops as soon as it is in range"
     );
     assert_eq!(
         unit.orders.as_ref().unwrap().current.as_ref().map(|a| a.order.kind),
         Some(OrderKind::Attack(TARGET)),
     );
-    assert_eq!(attack_ticks(&t, ATTACKER), [11, 28]);
+    // Its next shot would land in tick 44.
+    assert_eq!(attack_ticks(&t, ATTACKER), [27]);
 }
 
 /// Out of range from the start (`systems/controls/command_behaviors.md > AttackingObject` 1): the unit approaches until
@@ -277,10 +283,10 @@ fn out_of_range_the_unit_closes_in_and_in_range_it_attacks() {
     );
     far.run_until(50);
     let unit = far.sim().object(ATTACKER).unwrap();
-    // Its strides: three steps, 14.40625 su, close the gap to under 256 su.
-    assert_eq!(unit.pos, Vec2::new(214.40625, 250.0), "three steps close the gap");
-    // It moves in ticks 2 to 4 and aims in the tick it comes into range.
-    assert_eq!(attack_ticks(&far, ATTACKER), [6, 23, 40]);
+    // Its strides, 16 su every four steps: nineteen steps, 78.40625 su, close the gap to under 192 su.
+    assert_eq!(unit.pos, Vec2::new(278.40625, 250.0), "nineteen steps close the gap");
+    // It moves in ticks 2 to 20 and aims in the tick it comes into range.
+    assert_eq!(attack_ticks(&far, ATTACKER), [22, 39]);
     assert!(!unit.orders.as_ref().unwrap().is_idle());
 
     let mut near = engage(

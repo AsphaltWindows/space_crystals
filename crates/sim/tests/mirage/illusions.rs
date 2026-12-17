@@ -239,8 +239,9 @@ fn an_illusion_dies_alone_and_its_parent_s_death_takes_the_rest() {
     assert!(hits.iter().all(|&d| d == 8.0), "8 a hit: {hits:?}");
     assert_eq!(
         hits.len() - in_last_tick,
-        4,
-        "the sixth hit kills it: {:?}",
+        5,
+        "the sixth hit kills it, alone in its tick (the Militants' Range is 3, so they close in and their shots \
+         don't fall in pairs): {:?}",
         hits_on(&t, 5)
     );
     assert_eq!(illusions(&t, 1), [4, 6, 7], "the others stay");

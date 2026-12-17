@@ -24,7 +24,7 @@ pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
     selectable: true,
     destructible: true,
     groupable: true,
-    sight_range: 6.0,
+    sight_range: 7.0,
     max_hp: Some(55.0),
     armor: Armor { point: 0.0, full: 0.0 },
     armor_upgrade: Some(ArmorUpgrade {
@@ -53,7 +53,7 @@ pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
             },
             // The damage is a total over the AoERadius (designer placeholder).
             damage: 40.0,
-            range: 6.0,
+            range: 7.0,
             min_range: 2.0,
             projectile_speed: Some(per_sec(832.0)),
             aim_ticks: secs(0.375),
@@ -94,7 +94,7 @@ mod tests {
         assert_eq!(def.silhouette(), Some(Vec2::new(24.0, 24.0)));
         assert_eq!(
             (def.max_hp, def.armor, def.sight_range),
-            (Some(55.0), Armor { point: 0.0, full: 0.0 }, 6.0)
+            (Some(55.0), Armor { point: 0.0, full: 0.0 }, 7.0)
         );
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, true));
         let unit = def.unit.as_ref().unwrap();
@@ -125,14 +125,14 @@ mod tests {
         assert_eq!(0.5 * SU_PER_GU, 32.0, "an AoERadius of 32 su");
         assert_eq!(
             (attack.damage, attack.range, attack.min_range, attack.projectile_speed),
-            (40.0, 6.0, 2.0, Some(52.0))
+            (40.0, 7.0, 2.0, Some(52.0))
         );
         let cycle = attack.aim_ticks + attack.firing_ticks + attack.cooldown_ticks + attack.reload_ticks;
         assert_eq!(cycle, 32, "one missile every 32 frames");
         // `systems/units.md > Infantry relationships > Projectile speeds`: 832 su/s, 52 su a frame.
         let flight =
             |gu: f32| crate::combat::flight_ticks(Vec2::ZERO, Vec2::new(gu * SU_PER_GU, 0.0), attack.projectile_speed);
-        assert_eq!(flight(attack.range), 8, "a missile over its Range of 6 grid units");
+        assert_eq!(flight(attack.range), 9, "a missile over its Range of 7 grid units");
         let lock = unit.target_lock.unwrap();
         assert_eq!(
             flight(lock.lock_range),
@@ -145,14 +145,15 @@ mod tests {
         );
     }
 
-    /// The lock's attack is the normal one's, homing (`crate::combat::target_lock::attrs`).
+    /// `factions/gdo/units/rocketman.md > Target Lock`: its LockRange is its Range. The lock's attack is the normal
+    /// one's, homing (`crate::combat::target_lock::attrs`).
     #[test]
     fn the_rocketmans_target_lock_follows_the_design() {
         let unit = ObjectKind::Rocketman.def().unit.as_ref().unwrap();
         let lock = unit.target_lock.expect("a Target Lock");
         assert_eq!((lock.lock_on_ticks, lock.lock_range), (48, 7.0));
         let normal = unit.attack.unwrap();
-        assert!(lock.lock_range > normal.range);
+        assert_eq!(lock.lock_range, normal.range, "its LockRange is its Range");
         let locked = crate::combat::target_lock::attrs(&normal, &lock);
         assert_eq!(locked.attack_type, AttackType::HeadDisjointed, "homing");
         assert_eq!(

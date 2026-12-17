@@ -84,7 +84,7 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   and gathers nothing. The Arsenal and the Rocketman (placeholders) come after them: the Arsenal one of the Deployment
   Center's `Constructs` (requires a Barracks; Power −20, BuildRadiusExtension 2), which only counts so far (its research
   is to come), the Rocketman one of the Barracks' recipes (`Recipe::requires` an Arsenal), LightInfantry with the
-  Peacekeeper's movement at MaxSpeed 3, a DoublyDisjointed Universal missile (Range 6, MinRange 2) and Target Lock
+  Peacekeeper's movement at MaxSpeed 3, a DoublyDisjointed Universal missile (Range 7, MinRange 2) and Target Lock
   (`UnitDef::target_lock`, *Combat > HeadDisjointed and Target Lock*). **Every other GDO kind** follows
   the Rocketman, before the Syndicate kinds: the twelve buildings (the Factory to the Supply Tower), the ten units (the
   Raptor to the Supply Chopper, the deployed Artillery Rig, `ArtilleryRigDeployed`, and the Drone Operator's drone,

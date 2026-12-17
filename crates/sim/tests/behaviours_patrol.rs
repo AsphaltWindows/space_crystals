@@ -7,8 +7,8 @@ use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, Ta
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 4, Sight 5
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 3, Sight 5
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 3, Sight 7
+const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 4, Sight 7
 
 /// 32 × 24 open tiles: 2048 × 1536 su.
 fn open() -> String {
@@ -107,13 +107,14 @@ fn a_patrol_cycles_and_engages() {
     assert_eq!(ends, expected);
     assert!(matches!(behaviour(&t, 1), Some(Behaviour::Patrol(p)) if p.origin == a && p.destination == b));
 
-    // A Guard appears beside the route and holds there, out of its own range of the route: the patrol turns on it.
+    // An Agent (Range 2, short of the Peacekeeper's 3) appears beside the route and holds there, out of its own range
+    // of the route: the patrol turns on it.
     let now = t.sim().tick();
-    t.spawn_unit_at(now + 1, GUARD, P2, v(500.0, 560.0))
+    t.spawn_unit_at(now + 1, ObjectKind::Agent, P2, v(500.0, 560.0))
         .order_at(now + 2, P2, &[id(2)], OrderKind::Hold, false);
     t.run_until(now + 2);
     while exists(&t, 2) {
-        assert!(t.sim().tick() < now + 600, "the Guard outlasts it\n{}", t.ascii(None));
+        assert!(t.sim().tick() < now + 600, "the Agent outlasts it\n{}", t.ascii(None));
         t.step();
     }
     assert!(attack_ticks(&t, 1).len() >= 9, "{:?}", attack_ticks(&t, 1));
