@@ -121,24 +121,26 @@ NOTES = {
         'ended. Not made yet: attacks, deaths, and the shield\'s raise and lower.',
     ],
     'colonists': [
-        'One unit family, one kit: the Slinger wears the Legionnaire\'s armour and shares its skeleton and run (your '
-        'rule: one unit family wears one kit). The Psion, the elite, has its own: dreadlocks under a forehead guard, '
-        'layered arm guards, the long violet glaive. All five share the scale, the palette and the run of every '
-        'infantry unit (<code>art/kit/biped.py</code>).',
-        'Player colour on the shoulder domes and chest panels (the Psion: its arm guards), 11 to 19% of the '
-        'Legionnaire depending on the facing, 6 to 21% of the Slinger, 4 to 16% of the Psion (about 6% from '
-        'behind). The eyes stay pale blue and the weapons\' glows violet for every player.',
-        'The models are lit more evenly than the paintings, whose shading is more dramatic. Matched in overall '
-        'brightness, the legs come out a little lighter at game size and the heads a little darker. More contrast '
-        'would be a change to the stage\'s light, for every model at once.',
-        'Weapons point where the unit faces. From the south-east the rifles are foreshortened and their violet '
-        'muzzles smaller than in the paintings, which held them across the picture.',
-        'The run is 8 frames on the stride. The game\'s default stride is uneven (each half second: 40% of the '
-        'distance, 10%, 40%, 10%), so each foot lands and stays planted through the slow quarter while the body '
-        'passes over it: a run with a slight surge, as the game moves the unit.',
-        'The game\'s player blue is brighter and more saturated than the concepts\' painted blue. That colour is the '
-        'game\'s; if you want it softer, I\'ll ask the Director.',
-        'Not made yet: attacks, deaths and the swaps between forms; the game doesn\'t draw them yet.',
+        'Two critical rounds against the paintings, as you asked. Under each unit, at the painting\'s own scale: the '
+        'painting, last night\'s model and the model now; then the same at game size.',
+        'The Legionnaire\'s kit, which the Slinger wears too (one unit family, one kit): a lower, rounder helmet '
+        'whose faceplate narrows to a beak, a dark visor with small glowing eyes, a low crest and cheek guards; slim '
+        'dark suit limbs under separate bevelled pearl plates, the suit showing between them; a near-white pearl; '
+        'shoulder domes about the helmet\'s width; a slim tapering tail; the dark throat the paintings show. When '
+        'the rifle isn\'t in the hands it hangs at the right hip, olive like the painted guns.',
+        'The Psion: its domes replaced by layered pearl guards with a broad blue band and dark lacing; thick '
+        'dreadlocks to the upper chest and down the back; a near-white breastplate with a big blue V over a blue '
+        'six-segment belly; a dark face under a glossy forehead plate.',
+        '<b>Not there yet</b>, and already in a third round: the faces (painted, a pale skull with a dark eye slit; '
+        'ours still read as a helmet with a dark face); the rifle (painted with a pistol grip, a foregrip and a '
+        'glowing muzzle; ours is a plain thick box, and twice the painted width at the hip); the feet, now smaller '
+        'than painted; the Psion\'s hair, which stands too tall and hides its face, and its guards, which read as '
+        'flat-fronted cylinders where the painting layers curved plates.',
+        'Player colour on the shoulder domes and the chest panel; on the Psion, its guards\' bands, the chest V and '
+        'the belly. The eyes stay pale blue and the weapons\' glows violet for every player. The game\'s player '
+        'blue is brighter than the concepts\' painted blue; if you want it softer, I\'ll ask the Director.',
+        'The run is 8 frames on the stride, as before. Not made yet: attacks, deaths and the swaps between forms; '
+        'the game doesn\'t draw them yet.',
     ],
 }
 ASKS = {
@@ -148,8 +150,8 @@ ASKS = {
                  'as painted, or steel, as the style guide\'s "no brass" would have it?',
     'gdo': '<b>To answer:</b> what else departs from the paintings? And the Field Engineer: no shoulder pads, as in the '
            'painting you chose, or the blue pads the style guide gives all four GDO units?',
-    'colonists': '<b>To answer:</b> can the Legionnaire\'s two forms go to the Director as the pipeline test\'s '
-                 'infantry unit? And anything to change on the Slinger or the Psion?',
+    'colonists': '<b>To answer:</b> what else departs from the paintings, beyond what the third round is already '
+                 'fixing?',
 }
 UNIT_NOTES = {
     'recruit_metabolism': [
@@ -204,9 +206,11 @@ UNIT_NOTES = {
         'and two by the hip; the grey vest outlined in player-colour piping; the controller in both hands. Next '
         'round: slimmer legs and lighter fatigues, as painted.'],
     'sabre_legionnaire': [
-        'At game size my first armour came out a fifth brighter than the painting; the armour and the suit are '
-        'darkened to match (the figure further down).'],
-    'rifle_legionnaire': ['The same model as the sabre form, the gun at the shoulder and the sabre sheathed.'],
+        'The sabre held low across the body and the rifle hanging at the right hip, as painted. This painting sets '
+        'the Colonists\' brightness, and at game size the model now comes close to it at every level.'],
+    'rifle_legionnaire': [
+        'The same model as the sabre form, the rifle in both hands and the sabre sheathed. The rifle points where '
+        'the unit faces, a little low; the painting aims it across the picture.'],
     'slinger_missile': [
         'The launcher rides the left shoulder, swung up in a plane turned 45° to its left, as both paintings show it.',
         'Its barrels\' tips glow violet at rest, as painted. Should they glow only when it fires? Your call.',
@@ -215,13 +219,12 @@ UNIT_NOTES = {
         'The launcher stands upright behind the left shoulder and rises about 4 su above the helmet; nothing else '
         'rises past the shoulders. From the west and north-west its violet core shows behind the back.'],
     'psion': [
-        'The glaive is held across the body, its butt out at the right hip, so that both hands reach it (the '
-        'painting\'s line put the left hand out of reach). At the concept\'s facing the hands and the tip land '
-        'within 1 to 2 px of the painting.',
-        'The blade bends up so it stays long when the glaive points at the camera; its tip reaches the edge of the '
-        'unit\'s circle, about 45 su high. The painting\'s soft halo can\'t be drawn by a hard-edged sprite: a glow '
-        'effect would be the client\'s.',
-        'The dreadlocks are rigid. Should they sway when it runs?'],
+        'The glaive is held across the body, its butt out at the right hip, so that both hands reach it. Its blade '
+        'bends up so it stays long when the glaive points at the camera; the painting\'s soft halo can\'t be drawn '
+        'by a hard-edged sprite: a glow effect would be the client\'s.',
+        'Its head and guards are the third round\'s main work: a close braided cap, a smaller forehead plate over a '
+        'bigger face in full view, thinner locks beside it, and guards built as curved tiers like a shell.',
+    'The dreadlocks are rigid. Should they sway when it runs?'],
 }
 TEXT = {
     'gdo': dict(
@@ -246,12 +249,12 @@ TEXT = {
              'the game draws sprites: the player colour tinted in, the ground shadow, 16 facings, the standing pose '
              'and the run on the stride. Last night\'s model stands beside each, so you can see what changed.'),
     'colonists': dict(
-        title='Colonist Infantry Models', h1='The Colonists\' infantry, modelled',
-        lede='The Colonists\' infantry as 3D models: both forms of the Legionnaire, both forms of the Slinger, and the '
-             'Psion, built in Blender from the concepts you chose and rendered by the Director\'s render tool. '
-             'Everything here is drawn the way the game draws sprites: the player colour tinted in, the ground '
-             'shadow, 16 facings, the standing pose and the run on the stride. Once you approve them, they go to '
-             'the Director.'),
+        title='Colonist Infantry Models', h1='The Colonists\' infantry, closer to the paintings',
+        lede='Both forms of the Legionnaire, both forms of the Slinger, and the Psion, after two critical rounds '
+             'against the paintings you chose: each model set beside its painting at the painting\'s own scale and '
+             'reworked part by part, then rendered by the Director\'s render tool the way the game draws sprites: '
+             'the player colour tinted in, the ground shadow, 16 facings, the standing pose and the run on the '
+             'stride. Last night\'s model stands beside each, so you can see what changed.'),
 }
 
 
