@@ -18,7 +18,7 @@ The plan for `core/arena.md` (change entries 0814 and 0815). The Director adopte
   - a caster's energy;
   - a Cults unit's augmentations.
 - It also holds the side's research: the techs completed, with each line's lower levels included.
-- **The ground** is the Arena's own (0817, `core/arena.md > Setup`, No map): a flat, open map of 64 by 64 tiles with no objects and two slots, made by the sim. `Scenario::arena(start)` makes the whole scenario: the ground, the two sides' factions, the Arena part, and (from S2) the rules.
+- **The ground** is the setup's own terrain (0817, 0818; `core/arena.md > Setup`): a `MapDef` that starts as a flat, open map of 64 by 64 tiles with no objects and two slots, made by the sim, and that the player shapes with the map editor's terrain tools. `Scenario::arena(ground, start)` makes the whole scenario: the ground as given, the two sides' factions, the Arena part, and (from S2) the rules. A saved setup holds its ground.
 
 ### The rules are `SimConfig` flags
 - The precedent is `start_explored`, hashed only while on. Each flag works on its own:
@@ -50,6 +50,7 @@ The plan for `core/arena.md` (change entries 0814 and 0815). The Director adopte
 - **Attack-move**: the AI's idle units attack-move at the enemy object nearest the AI army's centroid, ties broken by `ObjectId`. They are re-aimed when that object is gone.
 
 ### The client
+- **The setup screen is built on the map editor** (0818: the user chose to reuse the editor's terrain and placement tools on the Arena's own ground). The editor's terrain tools and placement run on an Arena document: its terrain a `MapDef`, its objects the Arena part's, never `MapDef::spawns`. The Arena keeps its own screen, panels and files, and the map editor gets no Arena mode the player can see. Whether the editor's systems need a generalising refactor before C1 (a document that is a map or an Arena setup) is decided when C1 is briefed.
 - A world screen, `AppScreen::ArenaSetup`, shows a paused preview sim of the setup, using the editor's `sync_preview` pattern.
 - The setup lives in a resource that leaving a game keeps, so Edit returns to it unchanged.
 - The fight is a `Launch` on `AppScreen::InGame`. Its scenario is the setup's; its player is the side the player plays; its AI is the combat AI in the chosen mode.
