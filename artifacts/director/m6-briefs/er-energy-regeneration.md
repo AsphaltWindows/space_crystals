@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from another worktree's and build, in the background:
-`cp -a --reflink=always SEED_WT/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a21147603e98a5e13/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## The design (cite locations, never quote)
 - `systems/mechanics/energy_and_effects.md > Energy pools`: max-energy upgrades raise regeneration too: for every energy user, a research that raises a pool's MaxEnergy by 25% raises its regeneration by 25%, a general rule covering later users and upgrades too; today's energy users and their researches (Fervor, Power Cells, Psionic Resonance: 200 → 250); GDO and the Syndicate have none; the pool's own base rate (the Shrine's per-Recruit rate) is what rises, not timed boosts (Empowerment's +1 a second).
