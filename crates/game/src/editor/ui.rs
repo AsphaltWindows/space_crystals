@@ -95,7 +95,12 @@ impl Plugin for EditorUiPlugin {
             )
             // Review finding: fields commit before the frame's actions apply and before any list is rebuilt, so
             // that neither a click elsewhere nor a rebuild loses the text.
-            .add_systems(Update, fields::commit_fields.in_set(EditorSystems::Input))
+            .add_systems(
+                Update,
+                fields::commit_fields
+                    .in_set(EditorSystems::Input)
+                    .run_if(in_state(AppScreen::Editor)),
+            )
             .add_systems(
                 Update,
                 (

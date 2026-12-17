@@ -9,6 +9,8 @@
 //! - **One process**: the tests of every file run on the threads of one process, as the sim's do
 //!   (`docs/architecture/sim-scenarios-and-tests-setup.md > Sim scenarios and tests`).
 
+#[path = "arena/main.rs"]
+mod arena;
 #[path = "client/main.rs"]
 mod client;
 #[path = "combat/main.rs"]

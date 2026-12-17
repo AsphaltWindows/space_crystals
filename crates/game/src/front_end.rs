@@ -41,12 +41,25 @@ pub enum AppScreen {
     ReplayViewer,
     /// The map editor (`crate::editor`), its play-tests included.
     Editor,
+    /// `core/arena.md > Setup`: a fight's setup, its ground shaped with the map editor's tools
+    /// (`crate::editor::arena`).
+    ArenaSetup,
 }
 
 impl AppScreen {
-    /// Whether the screen shows a world, and so runs the sim and its views: a game, a replay or the editor.
+    /// Whether the screen shows a world, and so runs the sim and its views: a game, a replay, the editor or an Arena
+    /// setup.
     pub fn shows_world(self) -> bool {
-        matches!(self, AppScreen::InGame | AppScreen::ReplayViewer | AppScreen::Editor)
+        matches!(
+            self,
+            AppScreen::InGame | AppScreen::ReplayViewer | AppScreen::Editor | AppScreen::ArenaSetup
+        )
+    }
+
+    /// Whether the screen edits ground with the map editor's tools: the editor, or an Arena setup
+    /// (`core/arena.md > Setup`, Tools).
+    pub fn edits_ground(self) -> bool {
+        matches!(self, AppScreen::Editor | AppScreen::ArenaSetup)
     }
 }
 
@@ -59,6 +72,11 @@ pub fn idle_scenario() -> Scenario {
 /// has no screens, as some tests build.
 pub fn world_shown(screen: Option<Res<State<AppScreen>>>) -> bool {
     screen.is_none_or(|screen| screen.shows_world())
+}
+
+/// The run condition of the map editor's tools: whether the screen edits ground ([`AppScreen::edits_ground`]).
+pub fn editing(screen: Option<Res<State<AppScreen>>>) -> bool {
+    screen.is_some_and(|screen| screen.edits_ground())
 }
 
 /// The screens, starting at `start`, the gate of the world's systems, and the menu screens.

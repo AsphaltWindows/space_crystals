@@ -8,13 +8,18 @@ impl Sim {
     /// A sim showing as much of `scenario` as can exist, for editors. Unlike [`Sim::try_new`] it accepts invalid
     /// scenarios: setup problems are ignored, and every pre-placed object and Starting Layout object whose footprint
     /// or point fits the map is created, even if footprints overlap or the owner is invalid. A slot's objects
-    /// belong to the player who takes it, and are left out if nobody does. The second value maps each pre-placed
-    /// object, in order, to its object, or to `None` if it couldn't be placed. For a valid scenario the sim equals
-    /// [`Sim::try_new`]'s, game options included.
+    /// belong to the player who takes it, and are left out if nobody does. A fight (`Scenario::arena`) has its sides'
+    /// objects in place of the Starting Layouts, side `n`'s for player `n`, each set up as placed and each side with
+    /// its research and an empty bank, as [`Sim::try_new`] starts them (`sim/arena.rs`). The second value maps each
+    /// pre-placed object, in order, to its object, or to `None` if it couldn't be placed. For a valid scenario the sim
+    /// equals [`Sim::try_new`]'s, game options included.
     ///
     /// Never start a game from it: games must use [`Sim::try_new`].
     pub fn preview(scenario: &Scenario) -> (Sim, Vec<Option<ObjectId>>) {
         let mut sim = Self::empty(scenario);
+        if let Some(start) = &scenario.arena {
+            sim.start_sides(start);
+        }
         let setup = &scenario.setup;
         let ids = scenario
             .map
@@ -29,7 +34,24 @@ impl Sim {
                 Some(sim.insert_object(s.kind, owner, pos, placement, s.settings.as_ref()))
             })
             .collect();
-        for (player, p) in setup.player_ids().zip(&setup.players) {
+        let sides = scenario.arena.iter().flat_map(|start| &start.sides);
+        let mut placed = Vec::new();
+        for (player, side) in setup.player_ids().zip(sides) {
+            for o in &side.objects {
+                if let Ok((pos, placement)) = locate_oriented(&sim.map, o.kind.def().footprint, o.at, o.orientation) {
+                    placed.push((sim.insert_object(o.kind, Some(player), pos, placement, None), o));
+                }
+            }
+        }
+        // As `Sim::try_new` does it: once every object is in.
+        for (id, o) in placed {
+            sim.place(id, o);
+        }
+        for (player, p) in setup
+            .player_ids()
+            .zip(&setup.players)
+            .filter(|_| scenario.arena.is_none())
+        {
             let Some(slot) = scenario.map.slot(p.slot) else {
                 continue;
             };

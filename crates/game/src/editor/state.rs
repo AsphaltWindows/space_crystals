@@ -83,6 +83,16 @@ pub struct EditorFiles {
     pub maps: Vec<PathBuf>,
 }
 
+/// The default maps directory, not listed: an Arena setup has no files panel.
+impl Default for EditorFiles {
+    fn default() -> Self {
+        Self {
+            dir: files::default_maps_dir(),
+            maps: Vec::new(),
+        }
+    }
+}
+
 impl EditorFiles {
     pub fn new(dir: PathBuf) -> Self {
         let maps = files::list_maps(&dir);

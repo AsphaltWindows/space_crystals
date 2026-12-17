@@ -11,7 +11,7 @@ use sc_sim::{Faction, MapType, ObjectKind, SlotId, SpawnSettings, TileLook, Tile
 use serde::{Deserialize, Serialize};
 
 use super::creation::{NewMapDialog, NewMapField};
-use super::doc::EditorDoc;
+use super::doc::{DocKind, EditorDoc};
 use super::gesture::{Gesture, GestureKind};
 use super::orientation::Turn;
 use super::playtest::PlayTestSetup;
@@ -182,6 +182,45 @@ impl EditorAction {
         )
     }
 
+    /// Whether the action is a map's only, which changes nothing in an Arena setup (`core/arena.md > Setup`, Tools: its
+    /// ground is shaped with the terrain tools): the tools that place a map's objects, slots and cameras or edit its
+    /// layouts, the map's settings, its files, a new map, play-tests, and the leave dialog (an Arena setup leaves at
+    /// once). Presets are terrain, and stay.
+    pub fn map_only(&self) -> bool {
+        use EditorAction as A;
+        matches!(
+            self,
+            A::SetTool(Tool::Place | Tool::Start | Tool::CameraStart | Tool::Layout)
+                | A::SetKind(_)
+                | A::SetOwner(_)
+                | A::SelectSlot(_)
+                | A::SetLayoutFaction(_)
+                | A::SetLayoutKind(_)
+                | A::SetSpawnSettings { .. }
+                | A::Save
+                | A::Open(_)
+                | A::NewMap
+                | A::EditNewMap(_)
+                | A::CreateMap
+                | A::CancelNewMap
+                | A::SetName(_)
+                | A::SetDescription(_)
+                | A::Resize { .. }
+                | A::AddSlots
+                | A::RemoveSlots(_)
+                | A::SetStart(..)
+                | A::SetCameraStart(..)
+                | A::RefreshFiles
+                | A::SetPlayTestFaction(..)
+                | A::SetPlayTestSlot(_)
+                | A::SetPlayTestSeed(_)
+                | A::PlayTest
+                | A::LeaveSave
+                | A::LeaveDiscard
+                | A::LeaveCancel
+        )
+    }
+
     /// Whether the action may apply while the leave dialog is open: its own choices (Escape is Cancel) and the
     /// window's close, which asks twice by itself.
     fn allowed_in_leave_dialog(&self) -> bool {
@@ -256,6 +295,9 @@ pub fn apply_editor_actions(
                 editor.status.warn("Create or cancel the new map first");
                 continue;
             }
+            if !editor.fits_doc(&action) {
+                continue;
+            }
             editor.finish_gesture();
             play.0 = true;
             break;
@@ -269,6 +311,11 @@ pub fn apply_editor_actions(
 }
 
 impl Editor<'_> {
+    /// Whether the action applies to the document's kind: a map's only actions change nothing in an Arena setup.
+    fn fits_doc(&self, action: &EditorAction) -> bool {
+        !action.map_only() || self.doc.kind() == DocKind::Map
+    }
+
     pub fn apply(&mut self, action: EditorAction) {
         if let EditorAction::Hover(pos) = action {
             let pos = pos.filter(|p| p.is_finite());
@@ -283,6 +330,9 @@ impl Editor<'_> {
         }
         if self.dialog.open && !action.allowed_in_dialog() {
             self.status.warn("Create or cancel the new map first (Esc cancels)");
+            return;
+        }
+        if !self.fits_doc(&action) {
             return;
         }
         if !matches!(

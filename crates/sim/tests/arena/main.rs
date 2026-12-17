@@ -12,6 +12,7 @@ mod full_vision;
 mod nothing_left;
 mod placeable;
 mod power_free;
+mod preview;
 mod start;
 mod types;
 mod validation;

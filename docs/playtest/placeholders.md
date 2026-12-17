@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-397 marks.
+398 marks.
 
 ## GDO (6)
 
@@ -509,8 +509,9 @@ data files). Regenerate it before a playtest:
 - `max_zoom_past_fit = 1.5`: How much further out than "fit" the editor's view may zoom: half as far again (`crate::editor::view`). Placeholder (not in the design). (`crates/game/src/tuning/camera.rs`)
 - `zoom_per_line = 0.85`: The editor's zoom per wheel line: one line up shows this fraction of the map shown before (`crate::editor`). Placeholder (not in the design). (`crates/game/src/tuning/camera.rs`)
 
-### The map editor (6)
+### The map editor (7)
 
+- `Gdo`: The faction each side has until the player picks one. Placeholder (not in the design: the design has the player pick each side's). (`crates/game/src/editor/arena.rs`)
 - `UNDO_LIMIT = 200`: The most undo steps kept; older ones are forgotten. Placeholder (not in the design): the design sets no limit. (`crates/game/src/editor/doc.rs`)
 - `NEW_MAP_NAME = "untitled"`: The name of a new map. Placeholder (not in the design). (`crates/game/src/editor/files.rs`)
 - `NEW_MAP_SIZE = (64, 48)`: Size of the map the editor starts with when it has no file: the creation dialog's default (`MapSettings::default`). Placeholder (not in the design): `core/map_editor.md > Map Creation` leaves the size to the map maker. (`crates/game/src/editor/files.rs`)

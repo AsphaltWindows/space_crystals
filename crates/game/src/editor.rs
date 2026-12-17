@@ -17,6 +17,7 @@
 //! `core/map_editor.md` (map types, symmetry, player slots and their markers).
 
 pub mod actions;
+pub mod arena;
 pub mod creation;
 pub mod doc;
 pub mod document;
@@ -49,7 +50,7 @@ use self::playtest::PlayTestSetup;
 use self::state::{EditorCursor, EditorFiles, EditorProblems, EditorSelection, EditorStatus, EditorUi, StatusLevel};
 use self::tools::EditorTools;
 use crate::camera::ViewportInsets;
-use crate::front_end::{AppScreen, launch};
+use crate::front_end::{AppScreen, editing, launch};
 use crate::hud::HUD_INSETS;
 use crate::platform::ConfirmClose;
 use crate::sim_driver::{LoadedScenario, LocalPlayer, SimControl, SimRes};
@@ -118,7 +119,9 @@ struct EditorEntry {
 }
 
 /// The editor (`AppScreen::Editor`): its state is set up on each entry into the screen ([`enter_editor`]) and removed
-/// when it is left ([`leave_editor`]); its systems run only on that screen, its play-tests included.
+/// when it is left ([`close_editing`]); its systems run only on that screen, its play-tests included, and on an Arena
+/// setup's ([`arena`]), whose ground they shape (`AppScreen::edits_ground`), those of maps only (play-tests, problems,
+/// layouts) left out.
 pub struct EditorPlugin {
     /// The editor of the command line (`--editor`), which the client starts on; `None` when it starts elsewhere.
     pub first: Option<EditorStart>,
@@ -167,7 +170,7 @@ fn starting_status(map: &MapDef, path: Option<&std::path::Path>, problems: usize
 
 impl Plugin for EditorPlugin {
     fn build(&self, app: &mut App) {
-        let editing = in_state(AppScreen::Editor);
+        let on_map = in_state(AppScreen::Editor);
         app.init_resource::<crate::tuning::ClientTuning>()
             .insert_resource(EditorEntry {
                 first: self.first.clone(),
@@ -175,7 +178,9 @@ impl Plugin for EditorPlugin {
                 revision: 0,
             })
             .add_systems(OnEnter(AppScreen::Editor), enter_editor)
-            .add_systems(OnExit(AppScreen::Editor), leave_editor)
+            .add_systems(OnExit(AppScreen::Editor), close_editing)
+            .add_systems(OnEnter(AppScreen::ArenaSetup), arena::enter_arena)
+            .add_systems(OnExit(AppScreen::ArenaSetup), close_editing)
             .configure_sets(
                 Update,
                 (EditorSystems::Input, EditorSystems::Apply, EditorSystems::Sync)
@@ -189,14 +194,14 @@ impl Plugin for EditorPlugin {
                     (input::editor_keys, input::editor_pointer, input::close_requests)
                         .chain()
                         .in_set(EditorSystems::Input),
-                    (apply_editor_actions, playtest::switch_play_test)
+                    (apply_editor_actions, playtest::switch_play_test.run_if(on_map.clone()))
                         .chain()
                         .in_set(EditorSystems::Apply),
                     (
                         sync_preview,
-                        sync_problems,
+                        sync_problems.run_if(on_map.clone()),
                         set_insets,
-                        update_layout_preview,
+                        update_layout_preview.run_if(on_map),
                         input::report_placing,
                     )
                         .in_set(EditorSystems::Sync),
@@ -212,10 +217,62 @@ fn reset<R: Resource + FromWorld>(world: &mut World) {
     world.insert_resource(fresh);
 }
 
-/// On entering the editor's screen, sets the editor up on the [`EditorEntry`]'s map: every editor resource fresh (the
-/// document, its selection, tools, dialogs, problems and play-test setup), the window's close asking the editor first
-/// ([`ConfirmClose`]), `ClientMode::Editor`, the sim showing the map paused at tick 0, and the camera at the local
-/// player's start view. The UI and the overlay spawn after it.
+fn remove<R: Resource>(world: &mut World) {
+    world.remove_resource::<R>();
+}
+
+/// How an editor resource starts on entering a screen that edits ground, and goes on leaving it.
+type Lifecycle = (fn(&mut World), fn(&mut World));
+
+fn lifecycle<R: Resource + FromWorld>() -> Lifecycle {
+    (reset::<R>, remove::<R>)
+}
+
+/// The editor's resources besides its document, each fresh on entering a screen that edits ground ([`open_editing`])
+/// and removed on leaving it ([`close_editing`]). Those of maps only stay at their defaults in an Arena setup, where
+/// the systems that take them run too.
+fn editor_resources() -> [Lifecycle; 15] {
+    [
+        lifecycle::<EditorTools>(),
+        lifecycle::<EditorStatus>(),
+        lifecycle::<PlayTestSetup>(),
+        lifecycle::<EditorFiles>(),
+        lifecycle::<EditorProblems>(),
+        lifecycle::<EditorActions>(),
+        lifecycle::<NewMapDialog>(),
+        lifecycle::<EditorSelection>(),
+        lifecycle::<EditorCursor>(),
+        lifecycle::<EditorUi>(),
+        lifecycle::<Gesture>(),
+        lifecycle::<PlayTestRequest>(),
+        lifecycle::<PendingConfirmation>(),
+        lifecycle::<playtest::PlayTestState>(),
+        lifecycle::<LayoutPreview>(),
+    ]
+}
+
+/// Sets a screen that edits ground (`AppScreen::edits_ground`) up on `doc`: every other editor resource fresh
+/// ([`editor_resources`]), the editor's insets, `ClientMode::Editor`, the sim showing `scenario` paused at tick 0, and
+/// the camera at `player`'s start view. The overlay spawns after it.
+fn open_editing(world: &mut World, doc: EditorDoc, scenario: Scenario, player: PlayerId) {
+    world.insert_resource(doc);
+    for (open, _) in editor_resources() {
+        open(world);
+    }
+    world.insert_resource(ui::EDITOR_INSETS);
+    world.insert_resource(ClientMode::Editor);
+    world.resource_mut::<SimRes>().replace(Sim::preview(&scenario).0);
+    launch::reset_inputs(world);
+    world.resource_mut::<SimControl>().paused = true;
+    world.resource_mut::<LocalPlayer>().0 = player;
+    launch::reset_camera(world, &scenario, player);
+    world.insert_resource(LoadedScenario(scenario));
+}
+
+/// On entering the editor's screen, sets the editor up on the [`EditorEntry`]'s map ([`open_editing`]), then what a
+/// map has: the tools at the local player's slot, the starting status, the play-test setup and its problems, the
+/// files panel's listing, the command line's script, and the window's close asking the editor first
+/// ([`ConfirmClose`]). The UI and the overlay spawn after it.
 pub(crate) fn enter_editor(world: &mut World) {
     let mut entry = world.resource_mut::<EditorEntry>();
     let (config, revision) = (entry.config, entry.revision);
@@ -234,7 +291,8 @@ pub(crate) fn enter_editor(world: &mut World) {
         slot: map.source_slot(playtest.slot),
         ..default()
     };
-    world.insert_resource(EditorDoc::following(revision, map.clone(), editor.path));
+    let doc = EditorDoc::following(revision, map.clone(), editor.path);
+    open_editing(world, doc, scenario, player);
     world.insert_resource(tools);
     world.insert_resource(status);
     world.insert_resource(playtest);
@@ -243,48 +301,20 @@ pub(crate) fn enter_editor(world: &mut World) {
     world.insert_resource(EditorActions(editor.script.into_iter().collect()));
     // The editor confirms closing the window when there are unsaved changes.
     world.insert_resource(ConfirmClose);
-    reset::<NewMapDialog>(world);
-    reset::<EditorSelection>(world);
-    reset::<EditorCursor>(world);
-    reset::<EditorUi>(world);
-    reset::<Gesture>(world);
-    reset::<PlayTestRequest>(world);
-    reset::<PendingConfirmation>(world);
-    reset::<playtest::PlayTestState>(world);
-    reset::<LayoutPreview>(world);
-    world.insert_resource(ui::EDITOR_INSETS);
-    world.insert_resource(ClientMode::Editor);
-    world.resource_mut::<SimRes>().replace(Sim::preview(&scenario).0);
-    launch::reset_inputs(world);
-    world.resource_mut::<SimControl>().paused = true;
-    world.resource_mut::<LocalPlayer>().0 = player;
-    launch::reset_camera(world, &scenario, player);
-    world.insert_resource(LoadedScenario(scenario));
 }
 
-/// On leaving the editor's screen (for the main menu), tears the editor down: its resources removed, the window's
-/// close the client's own again, `ClientMode::Game`, the game's viewport insets, and the sim back to the empty one of
-/// before any game. Its UI and overlay are despawned (`DespawnOnExit`). A running play-test ends with it.
-fn leave_editor(world: &mut World) {
+/// On leaving a screen that edits ground (for the main menu), tears the editor down: its resources removed (the
+/// document's revision kept for the next one to follow), the window's close the client's own again,
+/// `ClientMode::Game`, the game's viewport insets, and the sim back to the empty one of before any game. Its UI and
+/// overlay are despawned (`DespawnOnExit`). A running play-test ends with it.
+fn close_editing(world: &mut World) {
     if let Some(doc) = world.remove_resource::<EditorDoc>() {
         world.resource_mut::<EditorEntry>().revision = doc.revision();
     }
-    world.remove_resource::<EditorTools>();
-    world.remove_resource::<EditorStatus>();
-    world.remove_resource::<PlayTestSetup>();
-    world.remove_resource::<EditorFiles>();
-    world.remove_resource::<EditorProblems>();
-    world.remove_resource::<EditorActions>();
+    for (_, close) in editor_resources() {
+        close(world);
+    }
     world.remove_resource::<ConfirmClose>();
-    world.remove_resource::<NewMapDialog>();
-    world.remove_resource::<EditorSelection>();
-    world.remove_resource::<EditorCursor>();
-    world.remove_resource::<EditorUi>();
-    world.remove_resource::<Gesture>();
-    world.remove_resource::<PlayTestRequest>();
-    world.remove_resource::<PendingConfirmation>();
-    world.remove_resource::<playtest::PlayTestState>();
-    world.remove_resource::<LayoutPreview>();
     world.insert_resource(ClientMode::Game);
     world.insert_resource(HUD_INSETS);
     launch::idle_sim(world);
@@ -297,6 +327,7 @@ type PreviewKey = (u64, Option<Faction>);
 /// In the editor, the sim shows the document: whenever the document changes, a fresh [`Sim::preview`] of its map
 /// replaces the sim (which rebuilds the map mesh and the object visuals). Its players are those of the map's default
 /// setup, or, while the Layout tool edits a faction's layouts, all of that faction ([`layouts::preview_scenario`]).
+/// An Arena setup shows its fight ([`Scenario::arena`]): its ground, and each side's objects with its player.
 /// A play-test replaces the sim; when it ends, the preview is checked again.
 fn sync_preview(
     mode: Res<ClientMode>,
@@ -320,8 +351,12 @@ fn sync_preview(
     // The setup counts only while a faction is or was previewed: until the first edit, the editor shows the setup
     // it was started with.
     let faction_shown = faction.is_some() || before.is_some_and(|(_, f)| f.is_some());
-    let scenario = layouts::preview_scenario(map, faction);
-    if loaded.0.map != *map || (faction_shown && loaded.0.setup != scenario.setup) {
+    let scenario = match doc.arena() {
+        Some(start) => Scenario::arena(map.clone(), start.clone()),
+        None => layouts::preview_scenario(map, faction),
+    };
+    let arena_changed = loaded.0.arena.as_ref() != doc.arena();
+    if loaded.0.map != *map || arena_changed || (faction_shown && loaded.0.setup != scenario.setup) {
         sim.replace(Sim::preview(&scenario).0);
         loaded.0 = scenario;
     }

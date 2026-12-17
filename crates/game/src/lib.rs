@@ -126,7 +126,8 @@ pub enum ClientSystems {
 pub enum ClientMode {
     /// Playing a scenario.
     Game,
-    /// Editing a map (`AppScreen::Editor`): the sim shows the map, paused at tick 0.
+    /// Editing a map (`AppScreen::Editor`) or an Arena setup (`AppScreen::ArenaSetup`): the sim shows the document,
+    /// paused at tick 0.
     Editor,
     /// Playing the edited map from the editor, which comes back afterwards.
     PlayTest,

@@ -13,6 +13,7 @@ use bevy::prelude::*;
 use sc_sim::{Category, CornerPos, Faction, SU_PER_GU, SlotId, Spawn, SpawnAt, TilePos};
 
 use super::actions::Editor;
+use super::doc::DocKind;
 use super::layouts::{self, layout_name};
 use super::objects;
 use super::state::Selection;
@@ -260,12 +261,13 @@ impl Editor<'_> {
     }
 
     /// Select tool: grabs the marker or object under `pos` (markers first, they draw on top; editable slots' before
-    /// generated ones), else clears the selection. What lies in the locked part can't be selected.
+    /// generated ones), else clears the selection. What lies in the locked part can't be selected. An Arena setup's
+    /// slots have no markers.
     fn select_at(&mut self, pos: Vec2) {
         let map = self.doc.map();
         let tile = TilePos::containing(pos);
         let grab = self.tuning.input.marker_grab_radius_gu * SU_PER_GU;
-        let mut slots: Vec<SlotId> = map.slot_ids().collect();
+        let mut slots: Vec<SlotId> = map.slot_ids().filter(|_| self.doc.kind() == DocKind::Map).collect();
         slots.sort_by_key(|s| !map.is_slot_editable(*s));
         let marker = slots
             .iter()

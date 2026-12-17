@@ -8,6 +8,7 @@ use sc_sim::scenario::MAX_SLOTS;
 use sc_sim::{MapDef, SlotId, Symmetry, TilePos};
 
 use super::actions::{Editor, EditorAction};
+use super::doc::DocKind;
 use super::files::{self, MAX_MAP_SIDE, MIN_MAP_SIDE};
 use crate::camera::slot_center;
 use crate::coords::drawn_position;
@@ -270,17 +271,18 @@ impl Editor<'_> {
         }
     }
 
-    /// Leaves for the main menu at once when the map has no unsaved changes, else opens the leave dialog.
+    /// Leaves for the main menu at once when the map has no unsaved changes, else opens the leave dialog. An Arena
+    /// setup always leaves at once: it has no leave dialog.
     pub(super) fn leave(&mut self) {
         self.finish_gesture();
-        if self.doc.is_dirty() {
+        if self.doc.is_dirty() && self.doc.kind() == DocKind::Map {
             self.ui.leave_asked = true;
         } else {
             self.leave_now();
         }
     }
 
-    /// Shows the main menu, which tears the editor down (`super::leave_editor`).
+    /// Shows the main menu, which tears the editor down (`super::close_editing`).
     fn leave_now(&mut self) {
         self.ui.leave_asked = false;
         self.screen.set(AppScreen::MainMenu);

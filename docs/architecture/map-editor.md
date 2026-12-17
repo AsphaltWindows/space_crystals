@@ -15,21 +15,37 @@ and `editor/`). It edits a map
   that it can be fixed; `--player` is not checked against it (play-tests fall back to the first slot). The main
   menu's Map Editor opens a new map with the creation dialog's defaults, as `--editor` without a file does.
 - **Entering and leaving** (`AppScreen::Editor`; *Front end > Map Editor*): `EditorPlugin` is always added, and its
-  systems run only on the editor's screen, its play-tests included. Entering it (`editor::enter_editor`, in
-  `OnEnter`) sets the editor up afresh on `EditorEntry`'s map (`--editor`'s on the first entry, `EditorStart`; a new
-  default map otherwise, `EditorStart::new_map`): every editor resource new (the document, whose revisions follow the
-  last document's so that every cache keyed by a revision sees a change, the tools, selection, dialogs, problems and
-  play-test setup), `ConfirmClose`, `ClientMode::Editor`, the editor's viewport insets, the sim showing the map paused
-  at tick 0 and the camera at the local player's start view; the UI and the overlay spawn after it, with
-  `DespawnOnExit(AppScreen::Editor)`. A UI list spawned anew rebuilds whatever it last showed (`ui::lists::rebuild`).
-  Leaving it (`editor::leave_editor`, in `OnExit`) removes those resources, `ConfirmClose` included, sets
-  `ClientMode::Game` and the game's insets, and puts the sim back to the empty one of before any game
-  (`front_end::launch::idle_sim`). The toolbar's Main Menu (`EditorAction::Leave`) shows the main menu at once when
-  the map has no unsaved changes (`EditorDoc::is_dirty`); otherwise it opens the leave dialog (`EditorUi::leave_asked`,
+  systems run only on the screens that edit ground (`AppScreen::edits_ground`, the run condition
+  `front_end::editing`): the editor's, its play-tests included, and an Arena setup's (below). Entering the editor's
+  (`editor::enter_editor`, in `OnEnter`) sets the editor up afresh on `EditorEntry`'s map (`--editor`'s on the first
+  entry, `EditorStart`; a new default map otherwise, `EditorStart::new_map`). `editor::open_editing`, which both
+  screens share, makes the document (whose revisions follow the last document's, of either kind, so that every cache
+  keyed by a revision sees a change) and every other editor resource new (`editor::editor_resources`, one list of
+  each one's reset and removal: the tools, selection, dialogs, problems, play-test setup and the rest), and sets
+  `ClientMode::Editor`, the editor's viewport insets, the sim showing the document paused at tick 0 and the camera at
+  the local player's start view; `enter_editor` then adds what a map has (the tools at the local player's slot, the
+  starting status, the play-test setup and its problems, the files listing, the script) and `ConfirmClose`. The UI
+  and the overlay spawn after it, with `DespawnOnExit` of the screen entered. A UI list spawned anew rebuilds
+  whatever it last showed (`ui::lists::rebuild`). Leaving either screen (`editor::close_editing`, in `OnExit`)
+  removes those resources, `ConfirmClose` included, sets `ClientMode::Game` and the game's insets, and puts the sim
+  back to the empty one of before any game (`front_end::launch::idle_sim`). The toolbar's Main Menu
+  (`EditorAction::Leave`) shows the main menu at once when the map has no unsaved changes (`EditorDoc::is_dirty`) or
+  the document is an Arena setup; otherwise it opens the leave dialog (`EditorUi::leave_asked`,
   `ui/dialog.rs`' `spawn_leave_dialog`, over the creation dialog): `LeaveSave` saves as Save does (a map without a file
   gets `files::path_for_new_map`) and leaves, or on a failed save closes the dialog to show the error; `LeaveDiscard`
   leaves; `LeaveCancel` and Escape close it. While it is open only those, Escape and the window's close apply; no
   button but Cancel has a key.
+- **An Arena setup's screen** (`AppScreen::ArenaSetup`, `editor/arena.rs`; `core/arena.md > Setup`): the fight's
+  ground, shaped with the editor's terrain tools. `arena::enter_arena` opens the editor (`open_editing`) on a new
+  setup (`EditorDoc::arena_setup`): the blank ground (`sc_sim::scenario::arena::ground`) and two sides with nothing
+  placed, side 1 the local player's. The map's own resources stay at their defaults, since the systems that take them
+  run on both screens, and closing the window asks nothing. It reuses `ClientMode::Editor` (the editor's input, no
+  HUD, no fog): the screen and the document's `DocKind` tell the two apart. The systems of maps only run on the
+  editor's screen alone (the play-test switch, the problems, the layout preview, the settings fields' commits, the
+  slot labels); the actions of maps only (`EditorAction::map_only`: the Place, Start, CameraStart and Layout tools,
+  the map's settings and slots, its files, a new map, play-tests and the leave dialog) change nothing in a setup
+  (`Editor::fits_doc`), and its slot markers are neither drawn nor grabbed. The editor's UI (`EditorUiPlugin`) is the
+  map editor's only, and no menu entry leads to the screen yet. Tests: `crates/game/tests/arena/`.
 - **Files**: maps live in `maps/` at the repository root (`editor::files::default_maps_dir`), and new maps are saved
   as `maps/<name>.json`. Saves are atomic: `files::save` writes a hidden temporary file next to the target (named
   after the process too, so that two processes writing one file never write into each other's), flushes it and
@@ -51,11 +67,14 @@ and `editor/`). It edits a map
   (`ActionState::scrolled`) into `Zoom` at the cursor. Over the UI nothing starts, by the layer's over-UI test (the
   F1 help is a full-window UI node). While a text field has the keyboard no binding fires. The middle-mouse grab,
   the arrow keys, G and Esc are the shared actions.
-- **Document**: `EditorDoc` holds the map, its file and the undo history, with one snapshot per completed action (a
-  whole stroke, drag or field edit). Its dirty flag is worked out once per change, not per frame. When the document
-  changes, the editor replaces the sim with `Sim::preview` of the map with its default setup. That is a sim at tick 0
-  that shows every spawn that fits on the map, even when the map is invalid, so the game's map and object rendering
-  show the document.
+- **Document**: `EditorDoc` holds the document, its file and the undo history. A document (`DocKind`) is a map or an
+  Arena setup, whose sides (`ArenaStart`) are kept beside its ground, never in `MapDef::spawns`. The history keeps one
+  snapshot of both per completed action (a whole stroke, drag or field edit, or `EditorDoc::edit_arena`), so that one
+  history covers the ground's strokes and the sides' objects. Its dirty flag is worked out once per change, not per
+  frame. When the document changes, the editor replaces the sim with `Sim::preview` of the map with its default
+  setup, or of the fight (`Scenario::arena`: each side's objects with its player, as the fight starts). That is a sim
+  at tick 0 that shows every spawn that fits on the map, even when the map is invalid, so the game's map and object
+  rendering show the document.
 - **New maps** (`editor/creation.rs`): New opens the creation dialog (`NewMapDialog`, a modal panel), which edits a
   `MapSettings`: type, size, slot count, symmetry, name and description, with the placeholder limits shown and
   enforced (see Sim scenarios and tests). It offers only the slot counts and symmetries the other settings allow, and

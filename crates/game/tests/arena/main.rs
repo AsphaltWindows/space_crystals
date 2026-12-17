@@ -1,0 +1,187 @@
+//! Headless tests of an Arena setup's screen (`AppScreen::ArenaSetup`; `core/arena.md > Setup`): the map editor's
+//! terrain tools on the fight's blank ground, each side's objects kept in the editor's document and shown by the sim,
+//! the map's own actions refused, and leaving the screen (`docs/architecture/map-editor.md > Map editor`). They enter
+//! the screen through `NextState<AppScreen>`, and drive it through the editor's action layer (`EditorActions`) and
+//! the shared input layer's virtual keyboard (`InjectedInput`).
+
+mod ground;
+
+use bevy::prelude::*;
+use bevy::time::TimeUpdateStrategy;
+use sc_sim::scenario::arena;
+use sc_sim::{ArenaStart, Sim, Tile, TilePos, TilePresetId};
+use space_crystals::editor::actions::{EditorAction, EditorActions};
+use space_crystals::editor::doc::{DocKind, EditorDoc};
+use space_crystals::editor::files;
+use space_crystals::editor::overlay::OverlayMesh;
+use space_crystals::editor::state::{EditorSelection, EditorStatus};
+use space_crystals::editor::tools::EditorTools;
+use space_crystals::front_end::AppScreen;
+use space_crystals::input::InjectedInput;
+use space_crystals::platform::{ConfirmClose, DisplayMode};
+use space_crystals::sim_driver::{LoadedScenario, SimControl, SimRes};
+use space_crystals::{AppConfig, ClientMode, build_app};
+
+/// A headless app at the main menu, after its first frame.
+fn main_menu() -> App {
+    let mut config = AppConfig::main_menu();
+    config.display = DisplayMode::Headless;
+    let mut app = build_app(config);
+    app.insert_resource(TimeUpdateStrategy::FixedTimesteps(1));
+    app.finish();
+    app.cleanup();
+    app.update();
+    app
+}
+
+/// Shows `screen` and runs the frame that enters it.
+fn enter(app: &mut App, screen: AppScreen) {
+    app.world_mut().resource_mut::<NextState<AppScreen>>().set(screen);
+    app.update();
+    assert_eq!(shown(app), screen);
+}
+
+/// A headless app on a new Arena setup, entered from the main menu.
+fn arena_setup() -> App {
+    let mut app = main_menu();
+    enter(&mut app, AppScreen::ArenaSetup);
+    app
+}
+
+fn shown(app: &App) -> AppScreen {
+    *app.world().resource::<State<AppScreen>>().get()
+}
+
+fn mode(app: &App) -> ClientMode {
+    *app.world().resource::<ClientMode>()
+}
+
+/// Queues `actions` and runs one frame, which applies them.
+fn act(app: &mut App, actions: impl IntoIterator<Item = EditorAction>) {
+    let mut queue = app.world_mut().resource_mut::<EditorActions>();
+    for action in actions {
+        queue.push(action);
+    }
+    app.update();
+}
+
+fn editor_doc(app: &App) -> &EditorDoc {
+    app.world().resource::<EditorDoc>()
+}
+
+/// What each side starts with.
+fn sides(app: &App) -> &ArenaStart {
+    editor_doc(app).arena().expect("an Arena setup")
+}
+
+fn sim(app: &App) -> &Sim {
+    app.world().resource::<SimRes>().sim()
+}
+
+fn tools(app: &App) -> &EditorTools {
+    app.world().resource::<EditorTools>()
+}
+
+/// The center of tile (`x`, `y`) in sim space units.
+fn at(x: i32, y: i32) -> Vec2 {
+    TilePos::new(x, y).center()
+}
+
+fn tile(app: &App, x: i32, y: i32) -> Tile {
+    editor_doc(app).map().terrain.tile(TilePos::new(x, y)).unwrap()
+}
+
+/// Taps `key` on the input layer's virtual keyboard while the keys `modifiers` are held, in one frame.
+fn tap(app: &mut App, modifiers: &[KeyCode], key: KeyCode) {
+    let mut input = app.world_mut().resource_mut::<InjectedInput>();
+    for &m in modifiers {
+        input.keys.press(m);
+    }
+    input.tap_key(key);
+    app.update();
+    let mut input = app.world_mut().resource_mut::<InjectedInput>();
+    for &m in modifiers {
+        input.keys.release(m);
+    }
+}
+
+fn overlays(app: &mut App) -> usize {
+    let world = app.world_mut();
+    world.query_filtered::<(), With<OverlayMesh>>().iter(world).count()
+}
+
+/// The editor torn down: its resources and overlay gone, the window's close the client's own, the game's mode, and
+/// the sim the empty one of before any game.
+#[track_caller]
+fn assert_left(app: &mut App) {
+    assert_eq!(shown(app), AppScreen::MainMenu);
+    assert_eq!(mode(app), ClientMode::Game);
+    assert_eq!(overlays(app), 0, "the overlay is despawned");
+    let world = app.world();
+    assert!(!world.contains_resource::<EditorDoc>());
+    assert!(!world.contains_resource::<EditorTools>());
+    assert!(!world.contains_resource::<EditorStatus>());
+    assert!(!world.contains_resource::<EditorSelection>());
+    assert!(!world.contains_resource::<ConfirmClose>());
+    assert_eq!(world.resource::<LoadedScenario>().0.map.name, "empty");
+    assert!(!world.resource::<SimControl>().paused);
+}
+
+/// The screen opens on a new setup: the blank ground, two sides with nothing placed, the sim showing it paused, and
+/// the window's close asking nothing. Leaving it with changes returns to the main menu at once, with the editor torn
+/// down, and a map editor opened afterwards starts afresh on a new default map.
+#[test]
+fn the_setup_opens_on_blank_ground_and_leaving_it_tears_the_editor_down() {
+    let mut app = arena_setup();
+    assert_eq!(mode(&app), ClientMode::Editor);
+    let doc = editor_doc(&app);
+    assert_eq!(doc.kind(), DocKind::Arena);
+    assert_eq!(*doc.map(), arena::ground());
+    assert_eq!(sides(&app).sides.len(), 2);
+    assert!(sides(&app).sides.iter().all(|s| s.objects.is_empty()), "nothing placed");
+    assert!(!doc.is_dirty() && !doc.can_undo());
+    let loaded = &app.world().resource::<LoadedScenario>().0;
+    assert_eq!(
+        (&loaded.map, loaded.arena.as_ref()),
+        (doc.map(), doc.arena()),
+        "the sim shows the setup"
+    );
+    assert_eq!(*sim(&app).map(), doc.map().terrain);
+    assert_eq!(sim(&app).objects().count(), 0);
+    assert!(app.world().resource::<SimControl>().paused);
+    assert!(!app.world().contains_resource::<ConfirmClose>());
+    assert_eq!(overlays(&mut app), 1, "the overlay is spawned");
+
+    act(
+        &mut app,
+        [
+            EditorAction::SetPreset(TilePresetId::WATER),
+            EditorAction::Press(at(5, 5)),
+            EditorAction::Release,
+        ],
+    );
+    assert!(editor_doc(&app).is_dirty());
+    let revision = editor_doc(&app).revision();
+    act(&mut app, [EditorAction::Leave]);
+    app.update();
+    assert_left(&mut app);
+
+    enter(&mut app, AppScreen::Editor);
+    let doc = editor_doc(&app);
+    assert_eq!(doc.kind(), DocKind::Map);
+    assert_eq!(*doc.map(), files::new_map(files::NEW_MAP_NAME), "a new default map");
+    assert!(!doc.is_dirty() && !doc.can_undo());
+    assert!(doc.revision() > revision, "it follows the setup's revision");
+    assert_eq!(app.world().resource::<LoadedScenario>().0.arena, None);
+    let fresh = EditorTools::default();
+    assert_eq!(
+        (tools(&app).tool, tools(&app).preset),
+        (fresh.tool, fresh.preset),
+        "the tools start afresh"
+    );
+    assert!(app.world().contains_resource::<ConfirmClose>());
+    assert_eq!(overlays(&mut app), 1, "the map editor's overlay only");
+    act(&mut app, [EditorAction::Leave]);
+    app.update();
+    assert_left(&mut app);
+}

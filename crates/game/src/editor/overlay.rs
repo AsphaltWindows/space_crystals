@@ -25,7 +25,7 @@ use sc_sim::{SU_PER_GU, ScenarioProblem, SlotId, TilePos};
 pub use self::markers::{Ghost, SlotLabel};
 use self::shapes::{Overlay, near_map, tile_rect};
 pub use self::tints::{LockedTint, SlopeTint, locked_mesh, slope_mesh};
-use super::doc::EditorDoc;
+use super::doc::{DocKind, EditorDoc};
 use super::layouts::check::LayoutPreview;
 use super::objects;
 use super::state::{EditorCursor, EditorProblems, EditorSelection, Selection};
@@ -33,7 +33,7 @@ use super::terrain;
 use super::tools::{EditorTools, Tool};
 use crate::camera::{CameraZoom, ViewportInsets, clamp_center, viewport_rect, visible_extent_su};
 use crate::coords::{DrawLayer, drawn_bounds, drawn_position};
-use crate::front_end::AppScreen;
+use crate::front_end::{AppScreen, editing};
 use crate::hud::HUD_INSETS;
 use crate::platform::SurfaceSize;
 use crate::shapes::ColorMesh;
@@ -89,16 +89,20 @@ impl Plugin for EditorOverlayPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(OnEnter(AppScreen::Editor), spawn_overlay.after(super::enter_editor))
             .add_systems(
+                OnEnter(AppScreen::ArenaSetup),
+                spawn_overlay.after(super::arena::enter_arena),
+            )
+            .add_systems(
                 Update,
                 (
                     draw_overlay,
                     tints::draw_slopes,
                     tints::draw_locked,
                     markers::place_ghosts,
-                    markers::place_slot_labels,
+                    markers::place_slot_labels.run_if(in_state(AppScreen::Editor)),
                 )
                     .in_set(ClientSystems::Present)
-                    .run_if(in_state(AppScreen::Editor)),
+                    .run_if(editing),
             );
     }
 }
@@ -111,7 +115,14 @@ fn blend(color: Color) -> ColorMaterial {
     }
 }
 
-fn spawn_overlay(mut commands: Commands, meshes: Res<Assets<Mesh>>, mut materials: ResMut<Assets<ColorMaterial>>) {
+/// The overlay's entities, for the screen entered (`AppScreen::edits_ground`), which despawns them on leaving.
+fn spawn_overlay(
+    screen: Res<State<AppScreen>>,
+    mut commands: Commands,
+    meshes: Res<Assets<Mesh>>,
+    mut materials: ResMut<Assets<ColorMaterial>>,
+) {
+    let screen = *screen.get();
     // The mesh assets arrive with the first overlay that has something to draw: the renderer warns about empty
     // meshes.
     let mesh = meshes.reserve_handle();
@@ -119,7 +130,7 @@ fn spawn_overlay(mut commands: Commands, meshes: Res<Assets<Mesh>>, mut material
     let locked_mesh = meshes.reserve_handle();
     commands.spawn((
         Name::new("Editor overlay"),
-        DespawnOnExit(AppScreen::Editor),
+        DespawnOnExit(screen),
         OverlayMesh,
         Mesh2d(mesh.clone()),
         MeshMaterial2d(materials.add(blend(Color::WHITE))),
@@ -133,7 +144,7 @@ fn spawn_overlay(mut commands: Commands, meshes: Res<Assets<Mesh>>, mut material
     ] {
         let mut tint = commands.spawn((
             Name::new(name),
-            DespawnOnExit(AppScreen::Editor),
+            DespawnOnExit(screen),
             Mesh2d(handle.clone()),
             MeshMaterial2d(materials.add(blend(Color::WHITE))),
             Transform::from_xyz(0.0, 0.0, DrawLayer::Terrain.base_z()),
@@ -155,7 +166,7 @@ fn spawn_overlay(mut commands: Commands, meshes: Res<Assets<Mesh>>, mut material
     for image in 0..MAX_GHOSTS {
         commands.spawn((
             Name::new("Editor ghost"),
-            DespawnOnExit(AppScreen::Editor),
+            DespawnOnExit(screen),
             Ghost { image },
             Mesh2d::default(),
             MeshMaterial2d(assets.ghost_ok.clone()),
@@ -216,7 +227,8 @@ fn draw_overlay(
     previews::symmetry_axes(&mut o, map);
 
     // Player slots: the start tile, and the camera start with the game's view around it, kept on the map's drawn
-    // area as the game keeps it. Generated slots are fainter.
+    // area as the game keeps it. Generated slots are fainter. A map's only: an Arena setup's ground has slots for
+    // its sides, which nobody edits.
     let game_view = {
         let (_, viewport) = viewport_rect(*size, HUD_INSETS);
         visible_extent_su(viewport, size.physical.x, 1.0)
@@ -225,7 +237,8 @@ fn draw_overlay(
     let game_rect =
         |pos: Vec2| Rect::from_center_size(clamp_center(drawn_position(terrain, pos), game_view, bounds), game_view);
     let marker = SU_PER_GU * 0.4;
-    for (id, slot) in map.slot_ids().zip(&map.slots) {
+    let slots = map.slot_ids().zip(&map.slots).filter(|_| doc.kind() == DocKind::Map);
+    for (id, slot) in slots {
         let alpha = if map.is_slot_editable(id) {
             1.0
         } else {
