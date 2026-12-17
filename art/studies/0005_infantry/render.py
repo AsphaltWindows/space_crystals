@@ -1,12 +1,14 @@
 """Render study 0005's infantry block-outs as paint-over inputs: one tile across at 1024 px, facing 315 deg
 (towards the camera's lower right), in blue, plus a shadow pass.
 
-blender -b --factory-startup --python render.py -- OUT_DIR [--round r2] [--lift SU] [unit ...]
+blender -b --factory-startup --python render.py -- OUT_DIR [--round r2] [--lift SU] [--facing DEG] [unit ...]
 Round 1 (figures.py) writes OUT_DIR/raw/<unit>/{obj,shadow}.png; round 2 (figures_r2.py, scaled to each unit's
 height) writes OUT_DIR/raw_r2/<unit>/. make_inputs.py composites them on dirt. Prints each figure's height and how
 far it reaches from its centre, to check against its Silhouette (core/art_direction.md > Drawn Size).
 --lift raises the camera's aim by SU space units, so the figure sits lower in the frame: headroom for a part
 standing up above the head (the Slinger's stowed launcher, round col11).
+--facing turns the figure (degrees; 315 by default, the paint-overs' view; 0 shows its right side), writing
+raw_<round>/<unit>_f<DEG>/.
 """
 import importlib
 import math
@@ -31,6 +33,9 @@ if rest[:1] == ['--round']:
 lift = 0.0
 if rest[:1] == ['--lift']:
     lift, rest = float(rest[1]), rest[2:]
+facing = FACING
+if rest[:1] == ['--facing']:
+    facing, rest = int(rest[1]), rest[2:]
 only = rest
 figs = importlib.import_module('figures' if rnd == 'r1' else f'figures_{rnd}')
 raw = 'raw' if rnd == 'r1' else f'raw_{rnd}'
@@ -39,7 +44,7 @@ for entry in figs.UNITS:
     key, title, faction, build = entry[:4]
     if only and key not in only:
         continue
-    d = os.path.join(out, raw, key)
+    d = os.path.join(out, raw, key if facing == FACING else f'{key}_f{facing}')
     os.makedirs(d, exist_ok=True)
     stage.reset()
     stage.clear_mats()
@@ -64,7 +69,7 @@ for entry in figs.UNITS:
                 reach, far = r, o.name
     print(f'SIZE {key}: top {top * 64:.1f} su, reach {reach * 64:.1f} su ({far})', flush=True)
     ground = bpy.data.objects['Ground']
-    root.rotation_euler = (0, 0, math.radians(FACING))
+    root.rotation_euler = (0, 0, math.radians(facing))
     ground.hide_render = True
     sc.render.filepath = os.path.join(d, 'obj.png')
     bpy.ops.render.render(write_still=True)
