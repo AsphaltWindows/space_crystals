@@ -18,8 +18,13 @@ use crate::front_end::AppScreen;
 pub const MAX_DESCRIPTION_CHARS: usize = 400;
 
 impl Editor<'_> {
+    /// Saves the map, or an Arena setup (`super::arena::file`).
     pub(super) fn save(&mut self) {
         self.finish_gesture();
+        if self.doc.kind() == DocKind::Arena {
+            self.save_setup();
+            return;
+        }
         let map = self.doc.map();
         let path = match self.doc.path() {
             Some(path) => path.to_path_buf(),
@@ -61,8 +66,13 @@ impl Editor<'_> {
         false
     }
 
+    /// Opens a map file, or on an Arena setup's screen a setup's (`super::arena::file`).
     pub(super) fn open(&mut self, path: PathBuf) {
         if !self.confirmed(EditorAction::Open(path.clone())) {
+            return;
+        }
+        if self.doc.kind() == DocKind::Arena {
+            self.open_setup(path);
             return;
         }
         match files::load(&path) {
@@ -97,7 +107,10 @@ impl Editor<'_> {
     pub(super) fn set_name(&mut self, name: String) {
         let name = name.trim();
         if name.is_empty() {
-            self.status.warn("A map needs a name");
+            self.status.warn(match self.doc.kind() {
+                DocKind::Map => "A map needs a name",
+                DocKind::Arena => "A setup needs a name",
+            });
             return;
         }
         if self.doc.map().name != name {
@@ -271,11 +284,11 @@ impl Editor<'_> {
         }
     }
 
-    /// Leaves for the main menu at once when the map has no unsaved changes, else opens the leave dialog. An Arena
-    /// setup always leaves at once: it has no leave dialog.
+    /// Leaves for the main menu at once when the map or the Arena setup has no unsaved changes, else opens the leave
+    /// dialog. Placeholder (Q0305): unsaved changes of a setup are guarded as a map's.
     pub(super) fn leave(&mut self) {
         self.finish_gesture();
-        if self.doc.is_dirty() && self.doc.kind() == DocKind::Map {
+        if self.doc.is_dirty() {
             self.ui.leave_asked = true;
         } else {
             self.leave_now();

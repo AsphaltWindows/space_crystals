@@ -7,7 +7,7 @@
 //!
 //! [`EditorAction::StartFight`]: crate::editor::actions::EditorAction::StartFight
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use bevy::prelude::*;
 use sc_sim::{ArenaStart, MapDef, PlayerId, Scenario};
@@ -24,13 +24,17 @@ use crate::replay::RecordingNames;
 #[derive(Resource, Default, Debug)]
 pub struct FightRequest(pub bool);
 
-/// The Arena setup the last fight started from: its ground, what each side starts with, and the fight's choices. Not
-/// an editor resource: leaving the setup's screen for the fight keeps it.
+/// The Arena setup the last fight started from: its ground, what each side starts with, and the fight's choices, with
+/// its file and whether it had unsaved changes, so that Edit brings it back as it was left. Not an editor resource:
+/// leaving the setup's screen for the fight keeps it.
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub struct KeptArena {
     pub ground: MapDef,
     pub start: ArenaStart,
     pub fight: ArenaFight,
+    /// The setup's file, if it was loaded or saved (`super::file`).
+    pub path: Option<PathBuf>,
+    pub unsaved: bool,
 }
 
 impl KeptArena {
@@ -40,6 +44,8 @@ impl KeptArena {
             ground: doc.map().clone(),
             start: doc.arena()?.clone(),
             fight,
+            path: doc.path().map(Path::to_path_buf),
+            unsaved: doc.is_dirty(),
         })
     }
 

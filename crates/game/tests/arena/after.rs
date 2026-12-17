@@ -4,6 +4,8 @@
 //! the same mode; Edit returns to the setup as it was left; Quit to the main menu. Every other game's menu is
 //! unchanged (`tests/game_end`, `tests/playtest_menu`).
 
+use std::path::Path;
+
 use bevy::prelude::*;
 use sc_ai::CombatMode;
 use sc_sim::{Faction, ObjectKind, PlayerId};
@@ -77,11 +79,13 @@ fn kept(app: &App) -> KeptArena {
         ground: editor_doc(app).map().clone(),
         start: sides(app).clone(),
         fight: *app.world().resource::<ArenaFight>(),
+        path: editor_doc(app).path().map(Path::to_path_buf),
+        unsaved: editor_doc(app).is_dirty(),
     }
 }
 
 /// Presses Start, and runs the frame that leaves the setup's screen for the fight.
-fn start(app: &mut App) {
+pub(super) fn start(app: &mut App) {
     act(app, [A::StartFight]);
     app.update();
     assert_eq!(shown(app), AppScreen::InGame);
@@ -122,7 +126,7 @@ fn buttons(app: &App) -> Vec<MenuButton> {
 }
 
 /// Clicks `button` of the open menu, for a frame.
-fn click(app: &mut App, button: MenuButton) {
+pub(super) fn click(app: &mut App, button: MenuButton) {
     let at = layout(app).button(button).expect("the menu has the button").center();
     let mut input = app.world_mut().resource_mut::<InjectedInput>();
     input.cursor = Some(at);
@@ -153,6 +157,8 @@ fn launched(app: &App) -> (KeptArena, PlayerId, Vec<CombatSlot>) {
         ground: scenario.map.clone(),
         start: scenario.arena.clone().expect("an Arena fight"),
         fight: ArenaFight::default(),
+        path: None,
+        unsaved: false,
     };
     assert_eq!(world.resource::<AiPlayers>().combat_slots(), launch.combat.as_slice());
     (fight, launch.player, launch.combat.clone())
@@ -247,8 +253,9 @@ fn edit_at_the_fights_end_returns_to_the_setup_as_left() {
     click(&mut app, MenuButton::Edit);
     app.update();
     assert_edited(&app, &left);
+    assert!(editor_doc(&app).is_dirty(), "its changes still unsaved");
 
-    act(&mut app, [A::Leave]);
+    act(&mut app, [A::Leave, A::LeaveDiscard]);
     app.update();
     assert_eq!(shown(&app), AppScreen::MainMenu);
     enter(&mut app, AppScreen::ArenaSetup);

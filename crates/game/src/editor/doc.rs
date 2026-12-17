@@ -42,7 +42,8 @@ struct Content {
 #[derive(Resource, Debug)]
 pub struct EditorDoc {
     content: Content,
-    /// Where Ctrl+S saves. A new map has none until its first save (`maps/<name>.json`).
+    /// Where Ctrl+S saves. A new map or Arena setup has none until its first save (`maps/<name>.json`,
+    /// `arena/<name>.json`).
     path: Option<PathBuf>,
     /// The content as last loaded or saved: the document is dirty while it differs.
     saved: Content,
@@ -57,6 +58,8 @@ pub struct EditorDoc {
     /// [`EditorDoc::is_dirty`], worked out when first asked after a change (review finding: the UI compared whole
     /// maps every frame).
     dirty: OnceLock<bool>,
+    /// Unsaved changes the content doesn't hold ([`EditorDoc::mark_unsaved`]); saving clears it.
+    unsaved: bool,
 }
 
 impl EditorDoc {
@@ -76,6 +79,7 @@ impl EditorDoc {
             revision: 0,
             stale: false,
             dirty: OnceLock::new(),
+            unsaved: false,
         }
     }
 
@@ -87,16 +91,16 @@ impl EditorDoc {
         }
     }
 
-    /// An Arena setup on `ground` with `start`'s sides, its revisions following `before` as
-    /// [`EditorDoc::following`]'s do. It has no file: Arena setups aren't maps (`core/arena.md > Setup`, Tools).
-    pub fn arena_setup(before: u64, ground: MapDef, start: ArenaStart) -> Self {
+    /// An Arena setup on `ground` with `start`'s sides, saved in `path` if it has a file (an Arena setup's, not a
+    /// map's: `crate::editor::files::save_arena`), its revisions following `before` as [`EditorDoc::following`]'s do.
+    pub fn arena_setup(before: u64, ground: MapDef, start: ArenaStart, path: Option<PathBuf>) -> Self {
         let content = Content {
             map: ground,
             arena: Some(start),
         };
         Self {
             revision: before + 1,
-            ..Self::holding(content, None)
+            ..Self::holding(content, path)
         }
     }
 
@@ -164,9 +168,17 @@ impl EditorDoc {
         self.revision
     }
 
-    /// Whether the document differs from its file (an Arena setup: from its start).
+    /// Whether the document differs from its file (an Arena setup without one: from its start), or has unsaved
+    /// changes it doesn't hold ([`EditorDoc::mark_unsaved`]).
     pub fn is_dirty(&self) -> bool {
-        *self.dirty.get_or_init(|| self.content != self.saved)
+        self.unsaved || *self.dirty.get_or_init(|| self.content != self.saved)
+    }
+
+    /// Records unsaved changes that the content doesn't hold: an Arena setup's fight choices, kept outside the
+    /// document (`crate::editor::arena::fight`), or a setup brought back from its fight with unsaved changes. Undo
+    /// doesn't clear them; saving does. The map is unchanged, so its revision is too.
+    pub fn mark_unsaved(&mut self) {
+        self.unsaved = true;
     }
 
     /// Whether the map changed since its locked part was last generated.
@@ -277,6 +289,7 @@ impl EditorDoc {
     pub fn mark_saved(&mut self, path: PathBuf) {
         self.saved = self.content.clone();
         self.path = Some(path);
+        self.unsaved = false;
         self.changed();
     }
 }
@@ -392,7 +405,7 @@ mod tests {
 
     fn arena_doc() -> EditorDoc {
         let sides = vec![ArenaSide::new(Faction::Gdo), ArenaSide::new(Faction::Gdo)];
-        EditorDoc::arena_setup(4, arena::ground(), ArenaStart { sides })
+        EditorDoc::arena_setup(4, arena::ground(), ArenaStart { sides }, None)
     }
 
     fn rocketman() -> ArenaObject {
@@ -457,5 +470,21 @@ mod tests {
         assert_eq!(map.edit_arena(|s| s.sides.clear()), None);
         assert!(map.arena().is_none() && map.arena_mut().is_none());
         assert!(!map.can_undo() && !map.edit_open() && !map.is_dirty());
+    }
+
+    /// Unsaved changes the content doesn't hold keep the document dirty through undo, until it is saved.
+    #[test]
+    fn unsaved_changes_outside_the_content_last_until_a_save() {
+        let mut d = arena_doc();
+        let revision = d.revision();
+        d.mark_unsaved();
+        assert!(d.is_dirty());
+        assert_eq!(d.revision(), revision, "the map is unchanged");
+        d.edit_arena(|s| s.sides[0].objects.push(rocketman()));
+        d.undo();
+        assert!(d.is_dirty(), "undo brings the content back, not the rest");
+        d.mark_saved(PathBuf::from("arena/setup.json"));
+        assert!(!d.is_dirty());
+        assert_eq!(d.path(), Some(Path::new("arena/setup.json")));
     }
 }

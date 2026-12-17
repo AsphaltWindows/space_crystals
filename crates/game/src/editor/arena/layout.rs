@@ -1,6 +1,7 @@
 //! An Arena setup's screen's fixed structure (`core/arena.md > Setup`), spawned on entering the screen and despawned
-//! on leaving it: the toolbar, the ground's tools on the left, each side's faction and the fight's choices on the
-//! right, the status line and the F1 help. The texts that follow the setup are [`crate::editor::ui::texts`]'.
+//! on leaving it: the toolbar, the setup's name and the saved setups (`core/arena.md > After a fight`) and the ground's
+//! tools on the left, each side's faction and the fight's choices on the right, the status line, the F1 help and the
+//! leave dialog. The texts that follow the setup are [`crate::editor::ui::texts`]'.
 
 use bevy::prelude::*;
 use sc_sim::{Faction, PlayerId};
@@ -11,34 +12,42 @@ use crate::editor::actions::EditorAction;
 use crate::editor::doc::EditorDoc;
 use crate::editor::objects::faction_name;
 use crate::editor::tools::Tool;
+use crate::editor::ui::dialog::spawn_leave_dialog;
+use crate::editor::ui::fields::{TextField, text_field};
 use crate::editor::ui::layout::{
-    note, separator, spawn_help, spawn_side_panel, spawn_status_line, spawn_terrain_sections, toolbar, toolbar_gap,
+    field_row, note, separator, spawn_help, spawn_side_panel, spawn_status_line, spawn_terrain_sections, toolbar,
+    toolbar_gap,
 };
+use crate::editor::ui::lists::{FileList, list_node};
 use crate::editor::ui::texts::{PanelText, arena_help_text};
-use crate::editor::ui::{LEFT_PANEL_VH, RIGHT_PANEL_VH, SMALL_VH, TEXT, button, header, label, row, small_button};
+use crate::editor::ui::{
+    DIM_TEXT, LEFT_PANEL_VH, RIGHT_PANEL_VH, SMALL_VH, TEXT, button, header, label, row, small_button,
+};
 use crate::front_end::AppScreen;
 
 const SCREEN: AppScreen = AppScreen::ArenaSetup;
 
 /// The setup's two sides (`core/arena.md > Setup`, Two sides).
-const SIDES: [PlayerId; 2] = [PlayerId(1), PlayerId(2)];
+pub const SIDES: [PlayerId; 2] = [PlayerId(1), PlayerId(2)];
 
 /// The tools of the toolbar: the ground's, and Place, which places a side's units and structures.
 const TOOLS: [Tool; 5] = [Tool::Select, Tool::Paint, Tool::Elevation, Tool::Fill, Tool::Place];
 
 pub fn spawn_arena_ui(mut commands: Commands) {
     spawn_toolbar(&mut commands);
-    spawn_side_panel(
-        &mut commands,
-        SCREEN,
-        "Arena ground",
-        true,
-        LEFT_PANEL_VH,
-        spawn_terrain_sections,
-    );
+    spawn_side_panel(&mut commands, SCREEN, "Arena ground", true, LEFT_PANEL_VH, |panel| {
+        spawn_setup(panel);
+        spawn_terrain_sections(panel);
+    });
     spawn_side_panel(&mut commands, SCREEN, "Arena sides", false, RIGHT_PANEL_VH, spawn_sides);
     spawn_status_line(&mut commands, SCREEN, "Arena status line");
     spawn_help(&mut commands, SCREEN, "Arena help", arena_help_text());
+    spawn_leave_dialog(
+        &mut commands,
+        SCREEN,
+        "Arena leave dialog",
+        "Save this setup before leaving the Arena?",
+    );
 }
 
 fn spawn_toolbar(commands: &mut Commands) {
@@ -47,11 +56,27 @@ fn spawn_toolbar(commands: &mut Commands) {
             bar.spawn(button(tool.label(), EditorAction::SetTool(tool)));
         }
         bar.spawn(separator());
+        bar.spawn(button("Save", EditorAction::Save));
         bar.spawn(button("Undo", EditorAction::Undo));
         bar.spawn(button("Redo", EditorAction::Redo));
         bar.spawn(toolbar_gap());
         bar.spawn(button("Start", EditorAction::StartFight));
         bar.spawn(button("Main Menu", EditorAction::Leave));
+    });
+}
+
+/// The setup's name, which names its file, and its file; then the saved setups, a click on one loading it
+/// (`core/arena.md > After a fight`; `super::file`).
+fn spawn_setup(panel: &mut ChildSpawnerCommands) {
+    panel.spawn(header("Setup"));
+    panel.spawn(field_row("Name")).with_children(|r| {
+        r.spawn(text_field(TextField::MapName, "", 20.0));
+    });
+    panel.spawn((PanelText::File, label("", SMALL_VH, DIM_TEXT)));
+    panel.spawn(note("Saved setups: click one to load it."));
+    panel.spawn((FileList, list_node()));
+    panel.spawn(row()).with_children(|r| {
+        r.spawn(button("Refresh", EditorAction::RefreshFiles));
     });
 }
 

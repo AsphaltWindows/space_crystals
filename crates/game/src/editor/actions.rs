@@ -203,8 +203,9 @@ impl EditorAction {
 
     /// Whether the action is a map's only, which changes nothing in an Arena setup (`core/arena.md > Setup`, Tools: its
     /// ground is shaped with the terrain tools, and Place places its sides' objects): the tools that place a map's
-    /// slots and cameras or edit its layouts, objects' owners, the map's settings, its files, a new map, play-tests,
-    /// and the leave dialog (an Arena setup leaves at once). Presets are terrain, and stay.
+    /// slots and cameras or edit its layouts, objects' owners, the map's description and size, a new map and
+    /// play-tests. Presets are terrain, and stay; Save, Open, the name, the files' list and the leave dialog serve a
+    /// setup too (`core/arena.md > After a fight`: setups are saved and loaded by name).
     pub fn map_only(&self) -> bool {
         use EditorAction as A;
         matches!(
@@ -215,27 +216,20 @@ impl EditorAction {
                 | A::SetLayoutFaction(_)
                 | A::SetLayoutKind(_)
                 | A::SetSpawnSettings { .. }
-                | A::Save
-                | A::Open(_)
                 | A::NewMap
                 | A::EditNewMap(_)
                 | A::CreateMap
                 | A::CancelNewMap
-                | A::SetName(_)
                 | A::SetDescription(_)
                 | A::Resize { .. }
                 | A::AddSlots
                 | A::RemoveSlots(_)
                 | A::SetStart(..)
                 | A::SetCameraStart(..)
-                | A::RefreshFiles
                 | A::SetPlayTestFaction(..)
                 | A::SetPlayTestSlot(_)
                 | A::SetPlayTestSeed(_)
                 | A::PlayTest
-                | A::LeaveSave
-                | A::LeaveDiscard
-                | A::LeaveCancel
         )
     }
 

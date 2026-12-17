@@ -1,6 +1,8 @@
 //! The fight's choices on an Arena setup's screen (`core/arena.md > The fight`): the side the player plays, the combat
 //! AI playing the other, and how the AI fights. They are kept outside the setup's document, as a play-test's are
-//! (`crate::editor::playtest::PlayTestSetup`): choosing them is no edit of the setup, and undo leaves them alone.
+//! (`crate::editor::playtest::PlayTestSetup`): choosing them is no edit of the setup, and undo leaves them alone. The
+//! setup's file holds them, so a change of them is an unsaved change of the setup (`EditorDoc::mark_unsaved`).
+//! Placeholder (Q0305): unsaved changes of a setup are guarded as a map's.
 
 use bevy::prelude::*;
 use sc_ai::CombatMode;
@@ -9,11 +11,14 @@ use serde::{Deserialize, Serialize};
 
 use crate::editor::actions::Editor;
 
-/// The fight's choices: the side the player plays and the combat AI's mode.
-#[derive(Resource, Copy, Clone, Debug, PartialEq, Eq)]
+/// The fight's choices: the side the player plays and the combat AI's mode. A saved setup's file holds them
+/// (`crate::editor::files::ArenaSetup`).
+#[derive(Resource, Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ArenaFight {
     /// The side the player plays (side `n` is player `n`'s); the combat AI plays the other.
     pub played: PlayerId,
+    #[serde(with = "CombatModeDef")]
     pub mode: CombatMode,
 }
 
@@ -49,8 +54,8 @@ pub fn mode_label(mode: CombatMode) -> &'static str {
     }
 }
 
-/// `CombatMode`'s serde form, for the editor's actions (`crate::editor::actions::EditorAction::SetCombatMode`):
-/// the AI's crate has no serde.
+/// `CombatMode`'s serde form, for the editor's actions (`crate::editor::actions::EditorAction::SetCombatMode`) and a
+/// saved setup's file: the AI's crate has no serde.
 #[derive(Serialize, Deserialize)]
 #[serde(remote = "CombatMode")]
 pub enum CombatModeDef {
@@ -68,12 +73,14 @@ impl Editor<'_> {
         }
         if self.fight.played != side {
             self.fight.played = side;
+            self.doc.mark_unsaved();
         }
     }
 
     pub(in crate::editor) fn set_combat_mode(&mut self, mode: CombatMode) {
         if self.fight.mode != mode {
             self.fight.mode = mode;
+            self.doc.mark_unsaved();
         }
     }
 }

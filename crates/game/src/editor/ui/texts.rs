@@ -137,8 +137,12 @@ moves until the fight starts.
 
 EDIT
   Delete  delete the selection   Esc  cancel / deselect
-  Ctrl+Z  undo    Ctrl+Y  redo   F1   this help
-  Main Menu leaves the setup at once"
+  Ctrl+Z  undo    Ctrl+Y  redo   Ctrl+S  save   F1  this help
+
+A setup saves under its name in arena/, with the fight's choices; click
+a saved one under Setup to load it. Loading a setup or closing the
+window with unsaved changes asks twice; Main Menu asks whether to save
+them first."
         .into()
 }
 
@@ -338,9 +342,10 @@ pub fn update_panel_texts(
                 set_text(&mut text, format!("{}{parts} (fixed)", symmetry_label(map.symmetry)));
             }
             PanelText::File => {
+                let folder = if doc.arena().is_some() { "arena/" } else { "maps/" };
                 let path = doc
                     .path()
-                    .map_or("Not saved yet: Ctrl+S saves it in maps/".into(), |p| {
+                    .map_or(format!("Not saved yet: Ctrl+S saves it in {folder}"), |p| {
                         format!("File: {}", files::display_path(p))
                     });
                 let dirty = if doc.is_dirty() { " (unsaved changes)" } else { "" };

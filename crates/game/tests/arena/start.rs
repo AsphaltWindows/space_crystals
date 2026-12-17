@@ -150,6 +150,8 @@ fn the_setup_left_for_the_fight_is_kept() {
         ground: editor_doc(&app).map().clone(),
         start: sides(&app).clone(),
         fight: *app.world().resource::<ArenaFight>(),
+        path: None,
+        unsaved: true,
     };
     start(&mut app);
     assert_eq!(app.world().get_resource::<KeptArena>(), Some(&left));

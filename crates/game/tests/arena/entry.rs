@@ -16,12 +16,13 @@ use super::{act, arena_setup, assert_left, at, editor_doc, place, sides, sim};
 const SIDES: [PlayerId; 2] = [PlayerId(1), PlayerId(2)];
 
 /// The Arena's screen's top-level nodes, by name.
-const ARENA_UI: [&str; 5] = [
+const ARENA_UI: [&str; 6] = [
     "Arena toolbar",
     "Arena ground",
     "Arena sides",
     "Arena status line",
     "Arena help",
+    "Arena leave dialog",
 ];
 
 /// The map editor's screen's top-level nodes, by name.
@@ -117,6 +118,7 @@ fn the_screen_shows_the_arenas_toolbar_and_panels_not_the_maps() {
             A::SetTool(Tool::Elevation),
             A::SetTool(Tool::Fill),
             A::SetTool(Tool::Place),
+            A::Save,
             A::Undo,
             A::Redo,
             A::StartFight,
@@ -191,7 +193,8 @@ fn a_sides_faction_change_clears_its_objects_and_undo_brings_them_back() {
 }
 
 /// The side played and the combat AI's mode are side 1 and attack-move until chosen; each choice lights its button
-/// and shows in the status line, and neither is an edit of the setup.
+/// and shows in the status line. Neither is an edit of the setup, which undo would take back, but both are unsaved
+/// changes of it: its file holds them.
 #[test]
 fn the_side_played_and_the_ais_mode_are_chosen_and_lit() {
     let mut app = arena_setup();
@@ -225,8 +228,8 @@ fn the_side_played_and_the_ais_mode_are_chosen_and_lit() {
     );
     let doc = editor_doc(&app);
     assert!(
-        !doc.is_dirty() && !doc.can_undo(),
-        "the choices are not edits of the setup"
+        doc.is_dirty() && !doc.can_undo(),
+        "the choices are unsaved changes, not edits"
     );
 }
 

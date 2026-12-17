@@ -29,7 +29,12 @@ pub fn spawn_editor_ui(mut commands: Commands) {
     spawn_status_line(&mut commands, SCREEN, "Editor status line");
     spawn_help(&mut commands, SCREEN, "Editor help", help_text());
     spawn_new_map_dialog(&mut commands);
-    spawn_leave_dialog(&mut commands);
+    spawn_leave_dialog(
+        &mut commands,
+        SCREEN,
+        "Leave dialog",
+        "Save this map before leaving the editor?",
+    );
 }
 
 pub(crate) fn separator() -> impl Bundle {
@@ -255,7 +260,7 @@ fn spawn_palette(commands: &mut Commands) {
     );
 }
 
-fn field_row(name: &str) -> impl Bundle {
+pub(crate) fn field_row(name: &str) -> impl Bundle {
     (
         row(),
         children![(

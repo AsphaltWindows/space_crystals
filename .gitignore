@@ -9,5 +9,8 @@ artifacts/*/state/.notified_*
 # Recorded games (crates/game/src/replay)
 replays/
 
+# Saved Arena setups (crates/game/src/editor/files.rs); anchored, as source folders are named arena/ too
+/arena/
+
 # A playtest's data directory (`cargo run -- --export-data tuning`, docs/tuning.md)
 /tuning/

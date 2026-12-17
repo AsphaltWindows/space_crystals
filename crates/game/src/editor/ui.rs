@@ -113,12 +113,12 @@ impl Plugin for EditorUiPlugin {
                     (
                         lists::rebuild_presets,
                         lists::rebuild_preset_editor,
+                        lists::rebuild_files,
                         super::arena::layout::rebuild_side_kinds.run_if(in_state(AppScreen::ArenaSetup)),
                         (
                             lists::rebuild_owners,
                             lists::rebuild_slots,
                             lists::rebuild_play_test,
-                            lists::rebuild_files,
                             lists::rebuild_problems,
                             lists::rebuild_spawn_fields,
                             starting::rebuild_layout_panel,

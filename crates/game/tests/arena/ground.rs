@@ -104,7 +104,7 @@ fn a_sides_object_shows_with_its_player_and_undoes() {
 }
 
 /// The map's own actions change nothing in a setup: the tools that place a map's objects, slots and cameras or edit
-/// its layouts, its settings and slots, its files, a new map, and play-tests.
+/// its layouts, its size and slots, a new map, and play-tests.
 #[test]
 fn the_maps_own_actions_change_nothing() {
     let mut app = arena_setup();
@@ -116,13 +116,11 @@ fn the_maps_own_actions_change_nothing() {
             A::SetTool(Tool::Start),
             A::SetTool(Tool::CameraStart),
             A::SetTool(Tool::Layout),
-            A::SetName("Renamed".into()),
             A::Resize { width: 32, height: 32 },
             A::AddSlots,
             A::RemoveSlots(slot),
             A::SetStart(slot, TilePos::new(5, 5)),
             A::NewMap,
-            A::Save,
             A::PlayTest,
         ],
     );

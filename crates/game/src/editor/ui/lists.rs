@@ -15,7 +15,7 @@ use super::{
     small_button,
 };
 use crate::editor::actions::EditorAction;
-use crate::editor::doc::EditorDoc;
+use crate::editor::doc::{DocKind, EditorDoc};
 use crate::editor::files;
 use crate::editor::layouts::problems::{ProblemLine, problem_lines};
 use crate::editor::objects::faction_name;
@@ -321,15 +321,20 @@ pub fn rebuild_play_test(
 pub fn rebuild_files(
     mut commands: Commands,
     files: Res<EditorFiles>,
+    doc: Res<EditorDoc>,
     list: Query<(Entity, Ref<FileList>)>,
     mut shown: Local<Option<Vec<PathBuf>>>,
 ) {
     if shown.is_some() && !files.is_changed() {
         return;
     }
+    let none = match doc.kind() {
+        DocKind::Map => "No maps yet",
+        DocKind::Arena => "No setups yet",
+    };
     rebuild(&mut commands, &list, &mut shown, files.maps.clone(), |list, maps| {
         if maps.is_empty() {
-            list.spawn(label("No maps yet", SMALL_VH, DIM_TEXT));
+            list.spawn(label(none, SMALL_VH, DIM_TEXT));
         }
         for path in maps {
             let name = path

@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-401 marks.
+404 marks.
 
 ## GDO (6)
 
@@ -509,13 +509,16 @@ data files). Regenerate it before a playtest:
 - `max_zoom_past_fit = 1.5`: How much further out than "fit" the editor's view may zoom: half as far again (`crate::editor::view`). Placeholder (not in the design). (`crates/game/src/tuning/camera.rs`)
 - `zoom_per_line = 0.85`: The editor's zoom per wheel line: one line up shows this fraction of the map shown before (`crate::editor`). Placeholder (not in the design). (`crates/game/src/tuning/camera.rs`)
 
-### The map editor (10)
+### The map editor (13)
 
 - `HP_PER_LINE = 5`: How many survivors' HP a line of the results gives before the next line goes on. Placeholder (not in the design: it keeps a line within the end panel's width). (`crates/game/src/editor/arena/after.rs`)
+- **Q0305** The setup's file holds them, so a change of them is an unsaved change of the setup (`EditorDoc::mark_unsaved`). Placeholder (Q0305): unsaved changes of a setup are guarded as a map's. (`crates/game/src/editor/arena/fight.rs`)
 - Side 1 against an attack-moving AI. Placeholder (not in the design: the design has the player choose both). (`crates/game/src/editor/arena/fight.rs`)
 - `Gdo`: The faction each side has until the player picks one. Placeholder (not in the design: the design has the player pick each side's). (`crates/game/src/editor/arena.rs`)
+- **Q0305** The files' list shows the setups' folder (`ArenaDir`), and the window's close asks the editor first (`ConfirmClose`). Placeholder (Q0305): unsaved changes of a setup are guarded as a map's. (`crates/game/src/editor/arena.rs`)
 - **Q0304** The side starts again with nothing placed and no research. Placeholder (Q0304): whether what a side has survives a change of its faction. (`crates/game/src/editor/arena.rs`)
 - `UNDO_LIMIT = 200`: The most undo steps kept; older ones are forgotten. Placeholder (not in the design): the design sets no limit. (`crates/game/src/editor/doc.rs`)
+- **Q0305** Leaves for the main menu at once when the map or the Arena setup has no unsaved changes, else opens the leave dialog. Placeholder (Q0305): unsaved changes of a setup are guarded as a map's. (`crates/game/src/editor/document.rs`)
 - `NEW_MAP_NAME = "untitled"`: The name of a new map. Placeholder (not in the design). (`crates/game/src/editor/files.rs`)
 - `NEW_MAP_SIZE = (64, 48)`: Size of the map the editor starts with when it has no file: the creation dialog's default (`MapSettings::default`). Placeholder (not in the design): `core/map_editor.md > Map Creation` leaves the size to the map maker. (`crates/game/src/editor/files.rs`)
 - `MAX_PRESET_NAME_CHARS = 24`: The longest preset name. Placeholder (not in the design): the design sets no limit. (`crates/game/src/editor/presets.rs`)

@@ -133,13 +133,13 @@ pub fn spawn_new_map_dialog(commands: &mut Commands) {
         });
 }
 
-/// The dialog that asks what to do with the unsaved changes before leaving for the main menu: Save, Discard or
-/// Cancel (Esc). No button has a key but Cancel's, so that no stray key discards or overwrites.
-pub fn spawn_leave_dialog(commands: &mut Commands) {
+/// The dialog on `screen` that asks what to do with the unsaved changes before leaving for the main menu, `question`:
+/// Save, Discard or Cancel (Esc). No button has a key but Cancel's, so that no stray key discards or overwrites.
+pub fn spawn_leave_dialog(commands: &mut Commands, screen: AppScreen, name: &'static str, question: &'static str) {
     commands
         .spawn((
-            Name::new("Leave dialog"),
-            DespawnOnExit(AppScreen::Editor),
+            Name::new(name),
+            DespawnOnExit(screen),
             LeaveOverlay,
             Node {
                 position_type: PositionType::Absolute,
@@ -171,7 +171,7 @@ pub fn spawn_leave_dialog(commands: &mut Commands) {
                 ))
                 .with_children(|d| {
                     d.spawn(label("Unsaved changes", 2.4, TEXT));
-                    d.spawn(label("Save this map before leaving the editor?", SMALL_VH, DIM_TEXT));
+                    d.spawn(label(question, SMALL_VH, DIM_TEXT));
                     d.spawn(row()).with_children(|r| {
                         r.spawn(button("Save", EditorAction::LeaveSave));
                         r.spawn(button("Discard", EditorAction::LeaveDiscard));

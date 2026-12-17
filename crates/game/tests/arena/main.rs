@@ -6,19 +6,24 @@
 
 mod after;
 mod entry;
+mod files;
 mod ground;
 mod placement;
 mod start;
+
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use sc_sim::scenario::arena;
 use sc_sim::{ArenaObject, ArenaStart, ObjectKind, Sim, SpawnAt, Tile, TilePos, TilePresetId};
 use space_crystals::editor::actions::{EditorAction, EditorActions};
+use space_crystals::editor::arena::file::ArenaDir;
 use space_crystals::editor::doc::{DocKind, EditorDoc};
-use space_crystals::editor::files;
+use space_crystals::editor::files::{NEW_MAP_NAME, new_map};
 use space_crystals::editor::overlay::OverlayMesh;
-use space_crystals::editor::state::{EditorSelection, EditorStatus};
+use space_crystals::editor::state::{EditorSelection, EditorStatus, EditorUi};
 use space_crystals::editor::tools::EditorTools;
 use space_crystals::front_end::AppScreen;
 use space_crystals::input::InjectedInput;
@@ -26,16 +31,32 @@ use space_crystals::platform::{ConfirmClose, DisplayMode};
 use space_crystals::sim_driver::{LoadedScenario, SimControl, SimRes};
 use space_crystals::{AppConfig, ClientMode, build_app};
 
-/// A headless app at the main menu, after its first frame.
+/// A headless app at the main menu, after its first frame. Its Arena setups are saved and listed in a fresh folder of
+/// its own, so no test writes to the repository's `arena/`.
 fn main_menu() -> App {
     let mut config = AppConfig::main_menu();
     config.display = DisplayMode::Headless;
     let mut app = build_app(config);
     app.insert_resource(TimeUpdateStrategy::FixedTimesteps(1));
+    app.insert_resource(ArenaDir(temp_dir()));
     app.finish();
     app.cleanup();
     app.update();
     app
+}
+
+/// A fresh folder for one app's Arena setups.
+fn temp_dir() -> PathBuf {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let n = NEXT.fetch_add(1, Ordering::Relaxed);
+    let dir = std::env::temp_dir().join(format!("sc_arena_test_{}_{n}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    dir
+}
+
+/// The folder `app`'s Arena setups are saved in.
+fn arena_dir(app: &App) -> PathBuf {
+    app.world().resource::<ArenaDir>().0.clone()
 }
 
 /// Shows `screen` and runs the frame that enters it.
@@ -143,8 +164,8 @@ fn assert_left(app: &mut App) {
 }
 
 /// The screen opens on a new setup: the blank ground, two sides with nothing placed, the sim showing it paused, and
-/// the window's close asking nothing. Leaving it with changes returns to the main menu at once, with the editor torn
-/// down, and a map editor opened afterwards starts afresh on a new default map.
+/// the window's close asking the editor first. Leaving it with changes opens the leave dialog, whose Discard returns
+/// to the main menu, with the editor torn down, and a map editor opened afterwards starts afresh on a new default map.
 #[test]
 fn the_setup_opens_on_blank_ground_and_leaving_it_tears_the_editor_down() {
     let mut app = arena_setup();
@@ -164,7 +185,7 @@ fn the_setup_opens_on_blank_ground_and_leaving_it_tears_the_editor_down() {
     assert_eq!(*sim(&app).map(), doc.map().terrain);
     assert_eq!(sim(&app).objects().count(), 0);
     assert!(app.world().resource::<SimControl>().paused);
-    assert!(!app.world().contains_resource::<ConfirmClose>());
+    assert!(app.world().contains_resource::<ConfirmClose>());
     assert_eq!(overlays(&mut app), 1, "the overlay is spawned");
 
     act(
@@ -178,13 +199,16 @@ fn the_setup_opens_on_blank_ground_and_leaving_it_tears_the_editor_down() {
     assert!(editor_doc(&app).is_dirty());
     let revision = editor_doc(&app).revision();
     act(&mut app, [EditorAction::Leave]);
+    assert!(app.world().resource::<EditorUi>().leave_asked, "the leave dialog");
+    assert_eq!(shown(&app), AppScreen::ArenaSetup);
+    act(&mut app, [EditorAction::LeaveDiscard]);
     app.update();
     assert_left(&mut app);
 
     enter(&mut app, AppScreen::Editor);
     let doc = editor_doc(&app);
     assert_eq!(doc.kind(), DocKind::Map);
-    assert_eq!(*doc.map(), files::new_map(files::NEW_MAP_NAME), "a new default map");
+    assert_eq!(*doc.map(), new_map(NEW_MAP_NAME), "a new default map");
     assert!(!doc.is_dirty() && !doc.can_undo());
     assert!(doc.revision() > revision, "it follows the setup's revision");
     assert_eq!(app.world().resource::<LoadedScenario>().0.arena, None);

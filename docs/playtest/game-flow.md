@@ -83,7 +83,14 @@ A replay starts in **full vision**, playing at 1x. Try:
 - Choose the side you play and the AI's mode for the other side.
 - **Start** is off until the setup has no problem; a click there while it is off says why. Start begins the fight with
   nothing moving until then; the other side is played by the combat AI in the mode chosen.
-- **Main Menu** leaves at once, asking nothing.
+- Name the setup in the left panel's Setup section and press **Save** (or Ctrl+S): it is saved under its name in
+  `arena/`, with the ground, both sides' factions and objects, the side played and the AI's mode, and appears in the
+  list of saved setups under the name. A new setup with a name already taken is saved beside it, numbered.
+- Click a saved setup to load it: everything comes back as it was saved, with nothing selected and a fresh Undo
+  history. A setup saved or loaded once saves back to its own file, also after a fight's **Edit**.
+- With unsaved changes (the ground, a side, the side played or the AI's mode), loading a setup or closing the window
+  only warns: do it again to discard them. **Main Menu** then asks: **Save** saves and leaves, **Discard** leaves,
+  **Cancel** (or Esc) stays. Without unsaved changes, Main Menu leaves at once.
 
 In the fight, **F10** opens the playtest menu: **Resume**, **Restart**, **Edit**, **Quit**. Try:
 
@@ -98,7 +105,7 @@ In the fight, **F10** opens the playtest menu: **Resume**, **Restart**, **Edit**
   Quit.
 - **Quit** returns to the main menu; its **Arena** then opens a blank setup again.
 
-Not there yet: moving and turning placed objects, saving and loading setups, research, prices.
+Not there yet: moving and turning placed objects, research, prices.
 
 ## The Map Editor from the menu
 

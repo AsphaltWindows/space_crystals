@@ -29,30 +29,49 @@ and `editor/`). It edits a map
   whatever it last showed (`ui::lists::rebuild`). Leaving either screen (`editor::close_editing`, in `OnExit`)
   removes those resources, `ConfirmClose` included, sets `ClientMode::Game` and the game's insets, and puts the sim
   back to the empty one of before any game (`front_end::launch::idle_sim`). The toolbar's Main Menu
-  (`EditorAction::Leave`) shows the main menu at once when the map has no unsaved changes (`EditorDoc::is_dirty`) or
-  the document is an Arena setup; otherwise it opens the leave dialog (`EditorUi::leave_asked`,
-  `ui/dialog.rs`' `spawn_leave_dialog`, over the creation dialog): `LeaveSave` saves as Save does (a map without a file
-  gets `files::path_for_new_map`) and leaves, or on a failed save closes the dialog to show the error; `LeaveDiscard`
-  leaves; `LeaveCancel` and Escape close it. While it is open only those, Escape and the window's close apply; no
-  button but Cancel has a key.
+  (`EditorAction::Leave`) shows the main menu at once when the document, a map or an Arena setup, has no unsaved
+  changes (`EditorDoc::is_dirty`); otherwise it opens the leave dialog (`EditorUi::leave_asked`; `ui/dialog.rs`'
+  `spawn_leave_dialog`, which each screen spawns with its own question, over the creation dialog): `LeaveSave` saves
+  as Save does (a map or a setup without a file gets `files::path_for_new_map`) and leaves, or on a failed save closes
+  the dialog to show the error; `LeaveDiscard` leaves; `LeaveCancel` and Escape close it. While it is open only those,
+  Escape and the window's close apply; no button but Cancel has a key.
 - **An Arena setup's screen** (`AppScreen::ArenaSetup`, `editor/arena.rs` and `editor/arena/`; `core/arena.md > Setup`
   and `core/arena.md > The fight`): the fight's ground, the two sides and the choices for the fight.
   - *Entry*: the main menu's Arena button (`MainMenuButton::Arena`, `front_end/main_menu.rs`) sets the screen;
     `arena::enter_arena` opens the editor (`open_editing`) on a new setup (`EditorDoc::arena_setup`): the blank ground
     (`sc_sim::scenario::arena::ground`) and two sides with nothing placed. It reuses `ClientMode::Editor` (the editor's
     input, no HUD, no fog); the screen and the document's `DocKind` tell the two apart. The map's own resources stay at
-    their defaults, and closing the window asks nothing. The systems of maps only run on the map screen; the actions of
-    maps only (`EditorAction::map_only`: CameraStart, Layout, the map's settings and slots, its files, play-tests and
-    the leave dialog) change nothing in a setup (`Editor::fits_doc`).
-  - *The screen* (`arena/layout.rs`, `spawn_arena_ui`): a toolbar (Select, Paint, Height, Fill, Place, Undo, Redo,
-    Start, Main Menu); a left panel with the Terrain and Height sections, built by the code the map editor's palette
-    shares (`ui/layout.rs`' `spawn_side_panel`, `spawn_status_line`); a right panel with, per side, its faction and its
-    palette of kinds (`SideKinds`, `rebuild_side_kinds`; `placing::side_kinds`: the `placeable` kinds of the side's
-    faction), and the Fight section. The buttons are the editor's (`ui::button`, `UiAction`, lit by `UiState::is_lit`);
+    their defaults; the files' list (`EditorFiles`) shows the setups' folder (`ArenaDir`), and closing the window asks
+    the editor first (`ConfirmClose`). The systems of maps only run on the map screen; the actions of maps only
+    (`EditorAction::map_only`: CameraStart, Layout, objects' owners, the map's description, size and slots, a new map
+    and play-tests) change nothing in a setup (`Editor::fits_doc`).
+  - *The screen* (`arena/layout.rs`, `spawn_arena_ui`): a toolbar (Select, Paint, Height, Fill, Place, Save, Undo,
+    Redo, Start, Main Menu); a left panel with the Setup section (the name field, the file line, the saved setups'
+    list and Refresh), then the Terrain and Height sections, built by the code the map editor's panels share
+    (`ui/layout.rs`' `spawn_side_panel`, `field_row`, `spawn_status_line`; `ui/lists.rs`' `FileList`, which
+    `rebuild_files` fills on both screens); a right panel with, per side, its faction and its palette of kinds
+    (`SideKinds`, `rebuild_side_kinds`; `placing::side_kinds`: the `placeable` kinds of the side's faction), and the
+    Fight section. The buttons are the editor's (`ui::button`, `UiAction`, lit by `UiState::is_lit`);
     the help and status line say the Arena's words (`ui/texts.rs`). A side's faction is an undoable document edit that
     clears that side's objects and research in the same step.
   - *`ArenaFight`* (`arena/fight.rs`): the side played and the combat AI's mode (`CombatMode`), in a resource outside
-    the document (as `PlayTestSetup` is); side 1 and attack-move until chosen.
+    the document (as `PlayTestSetup` is); side 1 and attack-move until chosen. A change of either is not undoable,
+    and marks the setup unsaved (`EditorDoc::mark_unsaved`, which `is_dirty` counts and saving clears).
+  - *The setup's file* (`arena/file.rs`, `files::ArenaSetup`; `core/arena.md > After a fight`: setups are saved and
+    loaded by name): pretty JSON in `arena/<slug>.json` at the repository root (`files::default_arena_dir`,
+    git-ignored as `replays/` is; the `ArenaDir` resource, which outlasts the screen and which tests point at a
+    temporary folder): its version (`files::ARENA_FILE_VERSION`), the ground (`MapDef`, whose name is the setup's),
+    the start (`ArenaStart`) and the fight's choices (`ArenaFight`, its mode through `CombatModeDef`). The map
+    editor's actions serve it: `Save`, `Open`, `SetName` and `RefreshFiles`, which `Editor::save` and `Editor::open`
+    send to `save_setup` and `open_setup` by the document's kind. A new setup saves to `files::path_for_new_map` in
+    the setups' folder, numbered when its name is taken; one loaded or saved once saves back to its own file
+    (`EditorDoc::path`). `files::load_arena` refuses a file it can't read, of another version or none, that doesn't
+    parse, or that the screen can't show (other than two sides, or a side played it hasn't), the reason in the status
+    line; a setup whose fight can't start (`Scenario::validate`) saves and loads, its first problem as a warning.
+    Loading replaces the whole setup (`EditorDoc::arena_setup`) and the fight's choices: the history starts again,
+    nothing is selected, the side and kind being placed reset, and Place gives way to Select. Placeholder (Q0305): a
+    setup's unsaved changes are guarded as a map's: Load and the window's close (`ConfirmClose`) are asked for twice
+    (`Editor::confirmed`), and Main Menu opens the leave dialog.
   - *Placing* (`arena/placing.rs`): `EditorTools::side` is the side being placed; with Place, a click adds the selected
     kind (units and defensive structures) at the snapped point. The candidate `ArenaStart` is validated by
     `Scenario::arena(..).validate()`; any problem the new object adds to the setup refuses it (its own named first, so
@@ -64,9 +83,11 @@ and `editor/`). It edits a map
     calls `start_game` with `KeptArena::launch`: a `Launch` whose `combat: Vec<CombatSlot>` names the AI side and mode.
     A launch with combat slots runs only those AIs (`AiPlayers::fight`, `AiPlayers::combat_slots`); the replay's info
     names the combat AI and its mode and `leave_game` skips combat seats.
-  - *`KeptArena`* (`arena/start.rs`) holds the ground, the start and the fight choices across the game, for Edit to come
-    back to; entering from the main menu still gives a blank setup. `close_editing` (`editor.rs`) runs on leaving the
-    screen after `start_game` has set the fight's sim up, so it leaves that sim alone while a `Launch` exists.
+  - *`KeptArena`* (`arena/start.rs`) holds the ground, the start, the fight choices, the setup's file and whether it
+    had unsaved changes across the game, for Edit to come back to, so that a setup loaded, fought and edited still
+    saves back to its own file; entering from the main menu still gives a blank setup. `close_editing` (`editor.rs`)
+    runs on leaving the screen after `start_game` has set the fight's sim up, so it leaves that sim alone while a
+    `Launch` exists.
   - *After the fight* (`arena/after.rs`; `core/arena.md > After a fight`, and `core/arena.md > The fight` for leaving
     mid-fight): a game is an Arena fight when its launch has combat slots (`Launch::is_fight`); every other game's
     menus and results stay as they were. A fight's playtest menu (`playtest_menu.rs`, `PlaytestMenu::buttons`) adds
@@ -80,8 +101,11 @@ and `editor/`). It edits a map
     the same `Launch` again, so the same scenario, side played and combat slots, the combat AI in the same mode. Edit
     (`edit_fight`) leaves the fight as Quit leaves a game (`front_end::launch::leave_to`) for `AppScreen::ArenaSetup`,
     with the `EditKept` mark set: `enter_arena` then opens the `KeptArena` setup as it was left (its ground, its
-    sides, the fight's choices) instead of a blank one.
-  - Tests: `crates/game/tests/arena/` (`after.rs`: a fight's end, its results, Restart, Edit, F10's menu).
+    sides, the fight's choices, its file and its unsaved changes) instead of a blank one.
+  - Tests: `crates/game/tests/arena/` (`after.rs`: a fight's end, its results, Restart, Edit, F10's menu; `files.rs`:
+    a setup saved and loaded by name, numbered when its name is taken, saved back to its file after a fight, Load and
+    Main Menu over unsaved changes, a bad file refused, a setup with a problem loaded with a warning). Each test app
+    saves and lists its setups in a temporary folder of its own (`ArenaDir`), never in the repository's `arena/`.
 - **Files**: maps live in `maps/` at the repository root (`editor::files::default_maps_dir`), and new maps are saved
   as `maps/<name>.json`. Saves are atomic: `files::save` writes a hidden temporary file next to the target (named
   after the process too, so that two processes writing one file never write into each other's), flushes it and
