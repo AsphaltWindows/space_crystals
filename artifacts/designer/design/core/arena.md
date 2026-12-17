@@ -14,6 +14,10 @@
   - Structures are placed **complete and working**: powered where power applies, and Syndicate structures that need a parent Tunnel (e.g. the Laser Turret) work without one (Q0299).
   - **Aircraft** start in the air, fully armed; with no Airfield they don't rearm (an Airfield isn't a defensive structure) (Q0299).
 - **A side starts with no resources** (no Space Crystals, Supplies or others): the army is what is placed (Q0299).
+- **In-fight purchases are free** (user, 2026-12-17: costs of things that can be bought during combat, such as Bunkers and First Aid Tents built by a Field Engineer, Buy Mine and Build Drone, "should be fully covered/subsidized somehow", "because these can be used during combat and could require some testing"; the user accepted either a free rule or a budget, and the designer's recommendation, free, was taken):
+  - anything bought or built during a fight **costs nothing** but takes its **normal time**;
+  - the **results** show what each side would have spent in the fight;
+  - a side can **build only what the Arena lets you place** (e.g. a Field Engineer can build a Bunker or a First Aid Tent, not a Barracks), so a fight test doesn't turn into base building (designer's limit, part of the recommendation).
 - **Research per side** (user): **everything research can change**:
   - the **level** (0–3) of every level line (weapon and armour upgrades);
   - every **one-off** research (e.g. Long Barrels, Reinforced Barrels, Fervor, Preservation), on or off;
@@ -39,7 +43,7 @@
 ## After a fight
 (user) **Restart**, **Edit**, **Save** and **Load**:
 - **When it ends** (Q0299): when one side has **nothing left**: no units or structures, counting units inside structures. **Mirage illusions, launched drones and mines don't count** (none can win alone), so a side with only those left has lost.
-- **Results**: the winner, each side's survivors with their HP (units inside structures included: Q0299), and the time the fight took.
+- **Results**: the winner, each side's survivors with their HP (units inside structures included: Q0299), the time the fight took, and what each side **would have spent** on in-fight purchases.
 - **Restart**: the same fight again from its starting setup.
 - **Edit**: back to the setup, with everything kept.
 - **Save** and **Load** setups **by name**, so the player can keep a set of standard test fights (designer reading: armies, placement, research, energies and AI mode are all saved).
