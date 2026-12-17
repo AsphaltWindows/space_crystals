@@ -1,0 +1,20 @@
+[
+  {"tick": 0, "cursor": [640, 305], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/arena_open.png"},
+  {"tick": 0, "cursor": [1163, 469], "tap": ["MouseLeft"]},
+  {"tick": 0, "cursor": [1203, 276], "tap": ["MouseLeft"]},
+  {"tick": 0, "cursor": [250, 17], "tap": ["MouseLeft"]},
+  {"tick": 0, "cursor": [400, 300], "tap": ["MouseLeft"]},
+  {"tick": 0, "cursor": [1106, 619], "tap": ["MouseLeft"]},
+  {"tick": 0, "cursor": [560, 300], "tap": ["MouseLeft"]},
+  {"tick": 0, "cursor": [35, 17], "tap": ["MouseLeft"]},
+  {"tick": 0, "cursor": [410, 320], "tap": ["MouseLeft"]},
+  {"tick": 0, "cursor": [650, 670], "tap": ["MouseLeft"]},
+  {"tick": 0, "cursor": [650, 670], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/arena_setup.png"},
+  {"tick": 0, "cursor": [1139, 182], "tap": ["MouseLeft"]},
+  {"tick": 0, "cursor": [1137, 206], "tap": ["MouseLeft"]},
+  {"tick": 0, "cursor": [1218, 274], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/arena_research.png"},
+  {"tick": 0, "cursor": [1093, 182], "tap": ["MouseLeft"]},
+  {"tick": 0, "cursor": [1165, 17], "tap": ["MouseLeft"]},
+  {"tick": 100, "screenshot": "target/qa-menus/arena_fight.png"},
+  {"tick": 3000, "screenshot": "target/qa-menus/arena_results.png"}
+]

@@ -41,7 +41,7 @@ const FIRST_FACTION: Faction = Faction::Gdo;
 /// After a fight's Edit (`after::edit_fight`), on the setup the fight started from instead ([`KeptArena`]), as it was
 /// left: its ground, what each side starts with, the fight's choices, its file and whether it had unsaved changes.
 /// The files' list shows the setups' folder ([`ArenaDir`]), and the window's close asks the editor first
-/// ([`ConfirmClose`]). Placeholder (Q0305): unsaved changes of a setup are guarded as a map's.
+/// ([`ConfirmClose`]). Unsaved changes of a setup are guarded (`core/arena.md > After a fight`).
 pub(crate) fn enter_arena(world: &mut World) {
     let revision = world.resource::<EditorEntry>().revision;
     let kept = (world.remove_resource::<after::EditKept>()).and_then(|_| world.get_resource::<KeptArena>().cloned());
@@ -72,8 +72,8 @@ pub(crate) fn enter_arena(world: &mut World) {
 
 impl Editor<'_> {
     /// Gives `side` the faction `faction` (`core/arena.md > Setup`, Two sides), as one undo step. The side starts again
-    /// with nothing placed and no research. Placeholder (Q0304): whether what a side has survives a change of its
-    /// faction.
+    /// with nothing placed and no research, and Undo brings them back
+    /// (`core/arena.md > Setup`, Two sides).
     pub(super) fn set_side_faction(&mut self, side: PlayerId, faction: Faction) {
         let index = usize::from(side.0).wrapping_sub(1);
         let Some(current) = self.doc.arena().and_then(|a| a.sides.get(index)) else {

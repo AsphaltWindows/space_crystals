@@ -2,7 +2,7 @@
 //! AI playing the other, and how the AI fights. They are kept outside the setup's document, as a play-test's are
 //! (`crate::editor::playtest::PlayTestSetup`): choosing them is no edit of the setup, and undo leaves them alone. The
 //! setup's file holds them, so a change of them is an unsaved change of the setup (`EditorDoc::mark_unsaved`).
-//! Placeholder (Q0305): unsaved changes of a setup are guarded as a map's.
+//! The guard is `core/arena.md > After a fight`.
 
 use bevy::prelude::*;
 use sc_ai::CombatMode;

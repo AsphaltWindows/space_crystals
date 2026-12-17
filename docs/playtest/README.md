@@ -35,7 +35,8 @@ What to try in each milestone is in its own notes:
   among them), and their infantry made Heavy Infantry, with what M14 leaves out and what to try.
 
 - [The game flow](game-flow.md): the main menu, Custom Game, every game saved as a replay, the replay list and viewer,
-  and the Map Editor from the menu, with what to try on each.
+  the Arena (setting up a fight, the fight, saving, and its checks) and the Map Editor from the menu, with what to try
+  on each.
 
 Two lists are generated from the code: [the controls](controls.md), every key and every faction's command panels,
 which a test keeps current; and [the placeholders](placeholders.md), every number and rule the code marks as a

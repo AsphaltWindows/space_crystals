@@ -285,7 +285,7 @@ impl Editor<'_> {
     }
 
     /// Leaves for the main menu at once when the map or the Arena setup has no unsaved changes, else opens the leave
-    /// dialog. Placeholder (Q0305): unsaved changes of a setup are guarded as a map's.
+    /// dialog (`core/arena.md > After a fight`).
     pub(super) fn leave(&mut self) {
         self.finish_gesture();
         if self.doc.is_dirty() {

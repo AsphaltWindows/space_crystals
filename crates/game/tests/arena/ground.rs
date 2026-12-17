@@ -3,9 +3,10 @@
 
 use bevy::prelude::*;
 use sc_sim::scenario::arena;
-use sc_sim::{ObjectKind, PlayerId, TilePos, TilePresetId};
+use sc_sim::{Category, Faction, ObjectKind, PlayerId, TilePos, TilePresetId};
 use space_crystals::ClientMode;
 use space_crystals::editor::actions::{EditorAction as A, PlayTestRequest};
+use space_crystals::editor::arena::placing::side_kinds;
 use space_crystals::editor::creation::NewMapDialog;
 use space_crystals::editor::tools::Tool;
 use space_crystals::front_end::AppScreen;
@@ -133,4 +134,50 @@ fn the_maps_own_actions_change_nothing() {
     assert!(!app.world().resource::<NewMapDialog>().open, "no creation dialog");
     assert!(!app.world().resource::<PlayTestRequest>().0, "no play-test");
     assert_eq!((shown(&app), mode(&app)), (AppScreen::ArenaSetup, ClientMode::Editor));
+}
+
+/// A turret placed on ground raised with the Height tool is accepted, and the fight starts it on that height
+/// (`core/arena.md > Setup`, Tools).
+#[test]
+fn a_turret_on_raised_ground_starts_its_fight_on_that_height() {
+    let mut app = arena_setup();
+    let (a, b) = (Faction::Syndicate, Faction::Gdo);
+    act(
+        &mut app,
+        [A::SetSideFaction(PlayerId(1), a), A::SetSideFaction(PlayerId(2), b)],
+    );
+    act(
+        &mut app,
+        [A::SetElevation(3), A::SetBrush(1), A::Press(at(20, 20)), A::Release],
+    );
+    assert_eq!(level(&app, 20, 20), Some(3), "raised ground");
+    act(
+        &mut app,
+        [
+            A::SetSideKind(PlayerId(1), ObjectKind::LaserTurret),
+            A::Press(at(20, 20)),
+            A::Release,
+        ],
+    );
+    assert_eq!(
+        sides(&app).sides[0].objects.len(),
+        1,
+        "the turret is accepted on the height"
+    );
+    let unit = side_kinds(b)
+        .find(|k| k.def().category == Category::Unit)
+        .expect("a unit");
+    act(
+        &mut app,
+        [A::SetSideKind(PlayerId(2), unit), A::Press(at(20, 30)), A::Release],
+    );
+    act(&mut app, [A::StartFight]);
+    app.update();
+    assert_eq!(shown(&app), AppScreen::InGame);
+    let sim = sim(&app);
+    let turret = sim
+        .objects()
+        .find(|o| o.kind == ObjectKind::LaserTurret)
+        .expect("the turret in the fight");
+    assert_eq!(sim.map().elevation_level(turret.pos), 3, "on the raised ground");
 }

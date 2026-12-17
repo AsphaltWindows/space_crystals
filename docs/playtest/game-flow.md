@@ -72,75 +72,134 @@ A replay starts in **full vision**, playing at 1x. Try:
 
 ## The Arena from the menu
 
-**Arena** opens a setup screen: blank ground, two sides, a toolbar on top. Try:
+The Arena is a test mode for fights (`core/arena.md`): you place an army for each of two sides by hand, choose each
+side's research, then play one side against a combat AI that plays the other. It is meant for testing units and numbers
+without playing whole games. It is reached from the main menu's **Arena** button; there is no map list, the ground is
+blank and open, and the screen is the map editor's, with a second panel for each side.
 
-- Shape the ground with Paint, Height and Fill, as in the map editor; Undo and Redo take each step back and forward.
-- Pick each side's faction in the right panel. Changing it clears what that side had placed and researched.
-- Pick a side's unit or defensive structure from its palette and click the ground (Place) to put it there. A placement
-  that breaks a rule (on blocked ground, too close to something) is refused, and the status line says it can't place the
-  object there, and why.
-- With Place, a ghost of the object follows the cursor: green where the setup takes it, red where it doesn't (the
-  click then gives the reason).
-- The selected object is outlined in yellow, as on a map. Every object with a problem is outlined in red until it is
-  mended.
-- The right panel lists the setup's Problems with their count: one red line each, the object named and the reason. A
-  click on a line selects that object, centres the view on it and shows the line in the status line. With none, the
-  list says in green that the fight can start.
-- Select picks a placed object; Delete removes it; Undo brings it back.
-- Turn with R and Shift+R (a quarter turn each way), F and Shift+F (mirroring), or the turn buttons: with Place, what
+### Setting up
+
+**Arena** opens a setup screen: blank ground, two sides, a toolbar on top.
+
+- **Ground.** Shape it with Paint, Height and Fill, as in the map editor; Undo and Redo take each step back and forward.
+  The ground belongs to the setup, not to a map: the map editor has no fight mode and the Arena no map.
+- **Sides.** Pick each side's faction in the right panel (both sides may be the same faction). Changing a faction clears
+  what that side had placed and researched; Undo brings it back.
+- **Placing.** Pick a side's unit or defensive structure from its palette and click the ground (Place). A placement that
+  breaks a rule (on blocked ground, too close to something) is refused, and the status line says it can't place the
+  object there, and why. With Place, a ghost follows the cursor: green where the setup takes it, red where it doesn't.
+  Select picks a placed object; Delete removes it; Undo brings it back.
+- **Outlines and problems.** The selected object is outlined in yellow, as on a map. Every object with a problem is
+  outlined in red until it is mended. The right panel lists the setup's Problems with their count: one red line each,
+  the object named and the reason. A click on a line selects that object, centres the view on it and shows the line in
+  the status line. With none, the list says in green that the fight can start.
+- **Turning.** R and Shift+R (a quarter turn each way), F and Shift+F (mirroring), or the turn buttons: with Place, what
   is about to be placed (a unit faces east until turned, and keeps the turn for the next ones); with Select and an
-  object selected, the object itself, one Undo step, refused with the reason when it gives the setup a problem. With
-  an object selected F mirrors it instead of choosing Fill.
-- With Select, press a placed object and drag: it moves with its occupants, snapped to the tiles. The drop is one Undo
-  step; where it would give the setup a problem it hadn't, it is refused with the reason and the object returns.
-  Deleting an object, or removing an occupant, is never refused.
-- Select a placed caster (a Cults' Disciple, for one): a box over the ground's bottom left corner shows its kind and
-  side, and its energy in a field, its normal start until changed, beside the range it may take, from 0 to its maximum.
-  Type a value and press Enter (or click elsewhere): it starts the fight with that energy. A value above its maximum, or
-  a text that isn't a whole number, is refused with the reason in the status line, and the field shows the energy kept.
-- Select a placed Cults unit: the same box has an **Enhanced Constitution** and an **Improved Metabolism** button, each
-  switching it on (lit) or off for that unit alone; the side's army total counts them. Each change of energy or
-  augmentation is one Undo step; Undo also clears the selection, so the box hides. A unit with neither shows no box.
-- Select a placed Bunker or Garrison: the box also shows how many units it holds of its capacity, a row for each
-  occupant (its kind, its energy or augmentation buttons where its kind has them, and **Remove**), and an Add row
-  with a button for each of the side's unit kinds the structure admits (no other kind is offered). Add units until it
-  is full: the next is refused with its capacity in the status line. An added unit starts at its kind's normal energy
-  with no augmentation; change them in its row as for a placed unit. Each add, removal and change is one Undo step.
-  In the fight the occupants start inside the structure and fire from it; the side's army total counts them.
-- Press a side's **Research** to show its research in place of its palette (**Units** brings the palette back): each
-  level line (weapon and armour upgrades) has a button per level from 0, the side's level lit, and each one-off research
-  a button of its own, lit while it is on. Level 2 gives the side levels 1 and 2 of that line, 0 none of them; Undo and
-  Redo take each change back and forward. The side's line under its faction counts the research it has.
-- Under each side's faction, two lines total what the side would cost: its army (the units and structures placed) and,
-  apart, its research; they stay in view under Units and under Research alike. Each reads Space Crystals, then
-  Supplies, Flux and Recruits where something costs them: six Peacekeepers read 420 Space Crystals, a Colonists'
-  Psion adds its Flux, a Cults' Disciple its Recruit, and a research level shows on the research line only. Placing,
-  deleting, a research change, an augmentation switched, a faction change, Undo and Redo change them at once.
-- Choose the side you play and the AI's mode for the other side.
+  object selected, the object itself, one Undo step, refused with the reason when it gives the setup a problem. With an
+  object selected F mirrors it instead of choosing Fill.
+- **Moving.** With Select, press a placed object and drag: it moves with its occupants, snapped to the tiles. The drop
+  is one Undo step; where it would give the setup a problem it hadn't, it is refused with the reason and the object
+  returns. Deleting an object, or removing an occupant, is never refused.
+- **Casters' energy.** Select a placed caster (a Cults' Disciple, for one): a box over the ground's bottom left corner
+  shows its kind and side, and its energy in a field, its normal start until changed, beside the range it may take, from
+  0 to its maximum. Type a value and press Enter (or click elsewhere): it starts the fight with that energy. A value
+  above its maximum, or a text that isn't a whole number, is refused with the reason in the status line, and the field
+  shows the energy kept.
+- **Augmentations.** Select a placed Cults unit: the same box has an **Enhanced Constitution** and an **Improved
+  Metabolism** button, each switching it on (lit) or off for that unit alone; the side's army total counts them. Each
+  change of energy or augmentation is one Undo step; Undo also clears the selection, so the box hides. A unit with
+  neither shows no box.
+- **Occupants.** Select a placed Bunker or Garrison: the box also shows how many units it holds of its capacity, a row
+  for each occupant (its kind, its energy or augmentation buttons where its kind has them, and **Remove**), and an Add
+  row with a button for each of the side's unit kinds the structure admits (no other kind is offered). Add units until
+  it is full: the next is refused with its capacity in the status line. An added unit starts at its kind's normal energy
+  with no augmentation. In the fight the occupants start inside the structure and fire from it; the army total counts
+  them.
+- **Research.** Press a side's **Research** to show its research in place of its palette (**Units** brings the palette
+  back): each level line (weapon and armour upgrades) has a button per level from 0, the side's level lit, and each
+  one-off research a button of its own, lit while it is on. Level 2 gives the side levels 1 and 2 of that line, 0 none
+  of them; Undo and Redo take each change back and forward. The side's line under its faction counts the research it
+  has. Each side's research is its own.
+- **Running totals.** Under each side's faction, two lines total what the side would cost: its army (the units and
+  structures placed) and, apart, its research; they stay in view under Units and under Research alike. Each reads Space
+  Crystals, then Supplies, Flux and Recruits where something costs them: six Peacekeepers read 420 Space Crystals, a
+  Colonists' Psion adds its Flux, a Cults' Disciple its Recruit, and a research level shows on the research line only.
+  Placing, deleting, a research change, an augmentation switched, a faction change, Undo and Redo change them at once.
+- **The fight's choices.** Choose the side you play and the AI's mode for the other side (attack-move or hold position).
+
+### The fight
+
 - **Start** is off until the setup has no problem; a click there while it is off says why. Start begins the fight with
-  nothing moving until then; the other side is played by the combat AI in the mode chosen.
-- Name the setup in the left panel's Setup section and press **Save** (or Ctrl+S): it is saved under its name in
-  `arena/`, with the ground, both sides' factions, objects (their energy and augmentations too) and research, the side
-  played and the AI's mode, and appears in the list of saved setups under the name. A new setup with a name already
-  taken is saved beside it, numbered.
-- Click a saved setup to load it: everything comes back as it was saved, with nothing selected and a fresh Undo
-  history. A setup saved or loaded once saves back to its own file, also after a fight's **Edit**.
-- With unsaved changes (the ground, a side, the side played or the AI's mode), loading a setup or closing the window
-  only warns: do it again to discard them. **Main Menu** then asks: **Save** saves and leaves, **Discard** leaves,
-  **Cancel** (or Esc) stays. Without unsaved changes, Main Menu leaves at once.
+  nothing moving until you give orders; the other side is played by the combat AI in the mode chosen.
+- Both sides see the whole ground. Structures are placed complete and working, and a side starts with no resources.
+- **F10** opens the playtest menu: **Resume**, **Restart**, **Edit**, **Quit**. A fight that stalls (the AI on Hold
+  position, your units out of its reach) can be left from it.
 
-In the fight, **F10** opens the playtest menu: **Resume**, **Restart**, **Edit**, **Quit**. Try:
+### After a fight
 
-- Let the fight run to its end. The banner says VICTORY, DEFEAT or DRAW, and the panel under it shows the results: the
-  winning side (or a draw), how long the fight took, and each side's survivors with their HP, those inside a structure
-  marked "(inside)". Its buttons are **Restart**, **Edit** and **Quit**.
+Let the fight run to its end, when one side has nothing left. The banner says VICTORY, DEFEAT or DRAW, and the panel
+under it shows the results: the winning side (or a draw), how long the fight took, and each side's survivors with their
+HP, those inside a structure marked "(inside)". Its buttons are **Restart**, **Edit** and **Quit**.
+
 - **Restart**, at the end and from F10: the same fight again from its start, the same side played, the AI in the same
   mode.
 - **Edit**, at the end and from F10: back to the setup screen with everything as you left it: the ground, both sides'
   factions, objects and research, the side played and the AI's mode. Change something and Start again.
-- A fight that stalls (the AI on Hold position, your units out of its reach) can be left from F10: Restart, Edit or
-  Quit.
 - **Quit** returns to the main menu; its **Arena** then opens a blank setup again.
+
+### Saving and loading
+
+- Name the setup in the left panel's Setup section and press **Save** (or Ctrl+S): it is saved under its name in
+  `arena/`, with the ground, both sides' factions, objects (their energy and augmentations too) and research, the side
+  played and the AI's mode, and appears in the list of saved setups under the name. A new setup with a name already
+  taken is saved beside it, numbered.
+- Click a saved setup to load it: everything comes back as it was saved, with nothing selected and a fresh Undo history.
+  A setup saved or loaded once saves back to its own file, also after a fight's **Edit**.
+- With unsaved changes (the ground, a side, the side played or the AI's mode), loading a setup or closing the window
+  only warns: do it again to discard them. **Main Menu** then asks: **Save** saves and leaves, **Discard** leaves,
+  **Cancel** (or Esc) stays. Without unsaved changes, Main Menu leaves at once.
+
+### What to try
+
+Each step is one of the design's checks (`core/arena.md`):
+
+1. **Open ground, no power, no Tunnel** (`core/arena.md > Setup`). From the main menu press **Arena**: the ground is
+   open and flat and no map list shows. Make side 1 the GDO and place a Bunker with 2 Rocketmen in it (select the
+   Bunker, add the Rocketmen); make side 2 the Syndicate and place a Laser Turret within their range. Start: the
+   Bunker's Rocketmen and the Laser Turret both fire, though there is no power plant and no Tunnel.
+2. **Mines lose** (`core/arena.md > After a fight`). A side left with only mines has lost, as mines don't count. Mines
+   can't be placed in the setup yet (below), so for now a test checks it; once they can, give a side only mines and
+   start: the fight ends at once, the mines' side the loser.
+3. **High ground** (`core/arena.md > Setup`, Tools). With Height at level 3, raise a patch; place a turret on it and a
+   unit of the other side below. Start: the turret is on the raised ground; a unit attacking it from below must come to
+   its range minus 1. Press **Save**, leave to the main menu, open **Arena** and load it: the raised ground is back,
+   with the turret.
+4. **Whole-ground vision** (`core/arena.md > Vision and energy`). Place a Rocketman and an enemy unit 7 grid units away
+   with nothing else near: the Rocketman fires at it, though it can't see so far on its own.
+5. **Casters' energy** (`core/arena.md > Vision and energy`). Select a caster, type an energy lower than its start,
+   Start: it begins the fight with that energy.
+6. **Research per side** (`core/arena.md > Setup`, `core/arena.md > Running cost totals`). Raise one side's weapon level
+   and turn on a one-off: its research line moves, the other side's does not, and the army line is unchanged. Compare
+   the same fight with and without the research.
+7. **After the fight** (`core/arena.md > After a fight`). Let a fight end: read the results; **Restart** plays it again
+   from the same start; **Edit** brings back the setup as it was. Save it under a name, load it after leaving to the
+   menu.
+8. **A side's faction changed** (`core/arena.md > Setup`, Two sides). Place a few objects for a side and turn some of
+   its research on, then pick another faction for it: its objects and research are gone. **Undo** brings them back, with
+   the old faction.
+9. **Unsaved changes** (`core/arena.md > After a fight`). Save a setup, then change only the AI's mode: **Main Menu**
+   asks **Save**, **Discard** or **Cancel**. After a change, a click on a saved setup (Load) only warns; the second
+   click loads it. Saved and unchanged, **Main Menu** leaves at once.
+
+### What isn't there yet
+
+- The combat AI has attack-move and hold position only; smarter micro is left for later (`core/arena.md > The fight`).
+- Hidden objects (underground, burrowed, cloaked, mines) stay hidden in the fight; full vision doesn't reveal them.
+- The design has these and the build does not: the GDO's First Aid Tent among the things to place; the Syndicate's
+  Tunnel with its Null Chamber and Vault among them, a Tunnel's tier set in the setup, and units placed inside the
+  Tunnel Network; mines placed on their own; a drone refused without its operator (today a drone placed alone is
+  accepted); purchases during a fight being free, building limited to what the Arena places, and the results showing
+  what each side would have spent (`core/arena.md > Setup`, `core/arena.md > After a fight`).
 
 ## The Map Editor from the menu
 

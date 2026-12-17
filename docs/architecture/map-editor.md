@@ -73,7 +73,7 @@ and `editor/`). It edits a map
     parse, or that the screen can't show (other than two sides, or a side played it hasn't), the reason in the status
     line; a setup whose fight can't start (`Scenario::validate`) saves and loads, its first problem as a warning.
     Loading replaces the whole setup (`EditorDoc::arena_setup`) and the fight's choices: the history starts again,
-    nothing is selected, the side and kind being placed reset, and Place gives way to Select. Placeholder (Q0305): a
+    nothing is selected, the side and kind being placed reset, and Place gives way to Select. The
     setup's unsaved changes are guarded as a map's: Load and the window's close (`ConfirmClose`) are asked for twice
     (`Editor::confirmed`), and Main Menu opens the leave dialog.
   - *Placing* (`arena/placing.rs`): `EditorTools::side` is the side being placed; with Place, a click adds the selected

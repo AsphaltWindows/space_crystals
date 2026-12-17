@@ -290,6 +290,20 @@ fn main_menu_over_unsaved_changes_asks_and_its_save_writes_the_file() {
     let _ = std::fs::remove_dir_all(arena_dir(&app));
 }
 
+/// A change of the AI's mode alone, on a saved setup, counts as unsaved: Main Menu opens the leave dialog.
+#[test]
+fn a_change_of_the_ai_mode_alone_is_unsaved_and_asks_on_main_menu() {
+    let mut app = named_setup("Duel");
+    act(&mut app, [A::Save]);
+    act(&mut app, [A::SetCombatMode(sc_ai::CombatMode::AttackMove)]);
+    act(&mut app, [A::Leave]);
+    app.update();
+    assert!(app.world().resource::<EditorUi>().leave_asked);
+    assert_eq!(leave_dialog(&mut app), Visibility::Inherited, "the dialog shown");
+    assert_eq!(shown(&app), AppScreen::ArenaSetup);
+    let _ = std::fs::remove_dir_all(arena_dir(&app));
+}
+
 /// A file that isn't an Arena setup, or is one of another version, is refused with the reason in the status line, the
 /// setup on the screen kept.
 #[test]
