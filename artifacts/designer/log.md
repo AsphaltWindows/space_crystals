@@ -3207,3 +3207,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Agent cost kept 100 / 15 s (0806).
 - Grenadier cost kept 150 / 10 s (0807).
 - Militant cost kept (final): 20 + Recruit, 2 s (0808).
+- Gunner cost kept for playtesting: 40 + Recruit, 2 s (0809).

@@ -30,7 +30,7 @@ Training is queueable and serial — orders are processed one at a time, in the 
 
 Available unit types:
 - **Militant** (SpaceCrystalsCost: 20, TrainingTime: 2 s; consumes 1 Recruit) (user, 2026-12-16: kept, final until playtesting)
-- **Gunner** (SpaceCrystalsCost: 40, TrainingTime: 32 frames). TechPrerequisite: player owns at least one Gunworks.
+- **Gunner** (SpaceCrystalsCost: 40, TrainingTime: 2 s; consumes 1 Recruit) (user, 2026-12-16: kept, final until playtesting). TechPrerequisite: player owns at least one Gunworks.
 
 ## ArmoryInstanceState:
 - StoredRecruits: list of Recruit references (max 10)
