@@ -1,0 +1,4 @@
+The image is concept art of one infantry unit for a real-time strategy game, seen from the game's fixed camera, looking down at about 53 degrees, orthographic, from the unit's right side, the unit facing right and standing on plain dirt.
+
+Edit it: change only the lights on the long barrel, and keep everything else exactly as it is: the figure, the sleeve, the strut, the barrel's shape, thickness, length and muzzle, the plain dark drum at its base, the colours, the ground, the shadow, the framing, and the figure's size and place in the frame. Never crop and never zoom in.
+The barrel now has only one light: a single long, narrow amber glowing strip, one unbroken line running straight along the barrel from the collar under the sleeve all the way to the muzzle. All its other grooves become dark machined steel like the rest of the barrel, unlit.

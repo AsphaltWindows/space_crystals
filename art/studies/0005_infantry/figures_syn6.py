@@ -30,6 +30,12 @@ BEYOND = 1.3          # the barrel past the collar, as a share of the strut-to-c
                       # 165/250; 1.3: the muzzle about 87 px past the sleeve at 1024 px, halfway between
                       # O-GR52's (45) and P-GR53's (128), the user 2026-12-17)
 DRUM_L, DRUM_R = 2.4, 0.95   # the drum's length along the barrel and its radius (1.85, 1.18 before 2026-12-17)
+REV_L, REV_R = 1.8, 1.15     # the first launcher's revolving cylinder (S5-P-GR9, C-GR23): short and wide
+REV_BEYOND = 2.25            # its barrel past the collar (BEYOND's 1.3 extended, the user 2026-12-17: "extend that
+                             # barrell"), its muzzle about where the painted 3b barrel's is (C-GR88, C-GR109)
+SUPPORT_W, SUPPORT_H = 0.6, 0.62   # the support beam under that barrel: its width and its depth
+MOD_BEYOND, MOD_R = 0.3, 0.6  # the under-barrel launcher: its muzzle past the collar (a share of the strut-to-collar
+                              # length), its tube's radius (the wide bore)
 STRUT_AT = 1.6        # the strut's place along the forearm from the elbow (at 1.0 the elbow's parts hid it)
 
 
@@ -99,7 +105,122 @@ def sleeve(body, M, s0, s1, r0, r1, side, closed):
         seg(f'sleeve_{nm}', add(p, mul(d, -0.25)), add(p, mul(d, 0.25)), 0.25, 0.3, M['worn'], body)
 
 
-def mount(body, M, elbow, hand, angle=ANGLE, style='closed'):
+def drum_launcher(body, M, foot, collar, u, n, w, inner, span):
+    """C-GR62's launcher to C-GR100's: a big revolving drum under the barrel's line, long windows down its sides glowing
+    with the grenades' amber lights, its loading gate on the inner side; a top strap from the hinge over the drum to the
+    barrel; the barrel up through the collar and on to C-GR62's reach. The drum longer and slimmer (the user,
+    2026-12-17: "Can we make the drum a little longer and a little narrower?"): DRUM_L along the barrel (was 1.85),
+    DRUM_R across (was 1.18). Returns the muzzle's back."""
+    ax = add(foot, mul(n, -(DRUM_R - 0.46)))         # the drum's axis, under the barrel's
+    df = 0.2 + DRUM_L                                # its front, along the barrel from the hinge
+    rod('drum_plate', add(ax, mul(u, -0.12)), add(ax, mul(u, 0.2)), DRUM_R + 0.14, M['frame'], body, verts=18)
+    rod('drum', add(ax, mul(u, 0.2)), add(ax, mul(u, df)), DRUM_R, M['worn'], body, verts=18)
+    rod('drum_front', add(ax, mul(u, df)), add(ax, mul(u, df + 0.2)), DRUM_R + 0.08, M['frame'], body, verts=18)
+    for i in range(6):
+        t = math.radians(30 + 60 * i)
+        o = add(mul(n, math.cos(t)), mul(w, math.sin(t)))
+        if sum(x * y for x, y in zip(o, inner)) > 0.6:
+            continue                                  # the gate's side
+        c = add(ax, mul(o, DRUM_R - 0.03))
+        seg(f'drum_window{i}', add(c, mul(u, 0.4)), add(c, mul(u, df - 0.2)), 0.36, 0.12, M['glow'], body)
+    gc = add(add(ax, mul(inner, DRUM_R + 0.04)), mul(u, 0.2 + DRUM_L / 2))   # the loading gate, on the inner side
+    seg('drum_gate', add(gc, mul(u, -0.6)), add(gc, mul(u, 0.6)), 0.14, 1.0, M['frame'], body)
+    ball('drum_gate_latch', S(0.2, 0.2, 0.2), P(*add(add(gc, mul(inner, 0.12)), mul(u, 0.45))), M['worn'], body,
+         segs=8, rings=4)
+    rod('top_strap', add(foot, mul(u, -0.25)), add(foot, mul(u, df + 0.35)), 0.36, M['frame'], body, verts=10)
+    b1 = add(collar, mul(u, span * BEYOND))
+    rod('barrel', add(foot, mul(u, df + 0.2)), b1, 0.5, M['steel'], body)
+    rod('muzzle', b1, add(b1, mul(u, 0.55)), 0.66, M['worn'], body)
+    rod('collar_ring', add(collar, mul(u, -0.35)), add(collar, mul(u, 0.35)), 0.8, M['worn'], body, verts=16)
+    return b1
+
+
+def revolver(body, M, foot, collar, u, n, w, inner, span):
+    """The first launcher's look (S5-P-GR9, its barrel extended in C-GR23) on the agreed mount (the user, 2026-12-17:
+    "Going back to how originally accepted grenade launcher looked. What if we take that drum with that barrell, extend
+    that barrell and add a support underneath that runs alongside the barrel back to the drum and inside that support
+    we put one strip of this yellow light thing"): a short, wide revolving cylinder, fluted, the chambers in its face,
+    the barrel in line with its top chamber; a plain, thick barrel with a ring at the breech, a front sight and a
+    muzzle ring, extended (REV_BEYOND); under it a support beam from the cylinder's face (below its axis) to just
+    behind the muzzle, clamped to the barrel twice, a slot down each side with the launcher's one amber light inside;
+    the collar round barrel and support together; a top strap over the cylinder. Returns the muzzle's back."""
+    ax = add(foot, mul(n, -(REV_R - 0.5)))           # the cylinder's axis, the barrel in line with its top chamber
+    c0, c1 = 0.25, 0.25 + REV_L                      # its back and front, along the barrel from the hinge
+    rod('drum_plate', add(ax, mul(u, c0 - 0.3)), add(ax, mul(u, c0)), REV_R, M['frame'], body, verts=24)
+    rod('drum', add(ax, mul(u, c0 + 0.04)), add(ax, mul(u, c1)), REV_R, M['worn'], body, verts=24)
+    for i in range(6):
+        t = math.radians(60 * i)
+        o = add(mul(n, math.cos(t)), mul(w, math.sin(t)))
+        if i:                                        # the top chamber is behind the barrel
+            f = add(add(ax, mul(o, REV_R * 0.6)), mul(u, c1))
+            rod(f'drum_chamber{i}', add(f, mul(u, -0.02)), add(f, mul(u, 0.05)), 0.3, M['rubber'], body, verts=10)
+        o = add(mul(n, math.cos(t + math.pi / 6)), mul(w, math.sin(t + math.pi / 6)))
+        c = add(ax, mul(o, REV_R - 0.12))            # the flutes, between the chambers
+        rod(f'drum_flute{i}', add(c, mul(u, c0 + 0.35)), add(c, mul(u, c1 - 0.35)), 0.2, M['rubber'], body, verts=8)
+    gc = add(add(ax, mul(inner, REV_R + 0.04)), mul(u, (c0 + c1) / 2))   # the loading gate, on the inner side
+    seg('drum_gate', add(gc, mul(u, -0.5)), add(gc, mul(u, 0.5)), 0.14, 0.9, M['frame'], body)
+    seg('top_strap', add(add(foot, mul(u, c0 - 0.3)), mul(n, 0.66)), add(add(foot, mul(u, c1 + 0.45)), mul(n, 0.66)),
+        0.55, 0.3, M['frame'], body)
+    b1 = add(collar, mul(u, span * REV_BEYOND))
+    rod('barrel_breech', add(foot, mul(u, c1 + 0.04)), add(foot, mul(u, c1 + 0.5)), 0.64, M['frame'], body)
+    rod('barrel', add(foot, mul(u, c1 + 0.5)), b1, 0.5, M['steel'], body)
+    rod('muzzle', b1, add(b1, mul(u, 0.45)), 0.64, M['worn'], body)
+    seg('barrel_sight', add(add(b1, mul(u, -0.95)), mul(n, 0.5)), add(add(b1, mul(u, -0.55)), mul(n, 0.5)), 0.16, 0.5,
+        M['frame'], body)
+    off = -(0.5 + 0.08 + SUPPORT_H / 2)              # the support's centre line, under the barrel's
+    p0, p1 = add(add(foot, mul(u, c1)), mul(n, off)), add(add(b1, mul(u, -0.5)), mul(n, off))
+    seg('barrel_support', p0, p1, SUPPORT_W, SUPPORT_H, M['frame'], body)
+    for sgn, nm in ((1, 'o'), (-1, 'i')):            # the slot down each side, the light inside it
+        q0, q1 = add(add(p0, mul(u, 0.45)), mul(w, sgn * SUPPORT_W / 2)), add(add(p1, mul(u, -0.35)), mul(w, sgn * SUPPORT_W / 2))
+        seg(f'barrel_slot_{nm}', q0, q1, 0.06, 0.36, M['rubber'], body)
+        seg(f'barrel_light_{nm}', q0, q1, 0.1, 0.2, M['glow'], body)
+    lo = 0.5 + 0.08 + SUPPORT_H                       # the support's underside, below the barrel's axis
+    for i, k in enumerate((0.45, 0.82)):              # the clamps round barrel and support
+        c = lerp(p0, p1, k)
+        c = add(c, mul(n, -off + (0.6 - lo) / 2))
+        seg(f'barrel_clamp{i}', add(c, mul(u, -0.17)), add(c, mul(u, 0.17)), SUPPORT_W + 0.62, 0.6 + lo + 0.06, M['worn'],
+            body)
+    c = add(collar, mul(n, (0.68 - lo - 0.1) / 2))    # the collar, round both
+    seg('collar_ring', add(c, mul(u, -0.35)), add(c, mul(u, 0.35)), 1.4, 0.68 + lo + 0.1, M['worn'], body)
+    return b1
+
+
+def module(body, M, foot, collar, u, n, w, inner, span):
+    """An under-barrel launcher on the agreed mount (the design, grenadier.md: "think of an under-barrel grenade
+    launcher such as the M4A1's"; the user, 2026-12-17, on the drum and barrel launchers: "Ok this honestly looks
+    ridiculous. Let's scrap the drum. Scrap the current barrell. Look up M4A1 grenadier launcher and let's go from
+    there. The whole drum and barrell idea looks outright phallic at this point"). The compact, single-shot kind:
+    short and wide-bored, nothing round at its back. A flat-sided receiver hinged at the strut's foot, holding the
+    firing mechanism (the trigger line comes down the strut), one small amber ready light on its outer side, a latch
+    by its front; a short, wide tube from it through the collar, its rear half in a ribbed guard, its muzzle just past
+    the sleeve's front (MOD_BEYOND), ending in a plain ring; the tube swings out to the inner side to load (where the
+    left hand reaches), on a hinge at the receiver's inner front edge. The sights are on the sleeve (mount()).
+    Returns the muzzle's back."""
+    r0, r1 = -0.95, 1.05                             # the receiver along the barrel from the hinge: back, front
+    rc = add(foot, mul(n, -0.12))                    # its centre line, a little under the barrel's
+    seg('recv', add(rc, mul(u, r0)), add(rc, mul(u, r1)), 1.25, 1.55, M['frame'], body)
+    seg('recv_rail', add(add(rc, mul(u, r0 + 0.1)), mul(n, 0.82)), add(add(rc, mul(u, r1 - 0.1)), mul(n, 0.82)),
+        0.7, 0.14, M['worn'], body)
+    seg('recv_light', add(add(rc, mul(u, r0 + 0.35)), add(mul(w, 0.63), mul(n, 0.3))),
+        add(add(rc, mul(u, r0 + 1.05)), add(mul(w, 0.63), mul(n, 0.3))), 0.08, 0.2, M['glow'], body)
+    seg('recv_latch', add(add(rc, mul(u, r1 - 0.45)), add(mul(w, 0.66), mul(n, -0.35))),
+        add(add(rc, mul(u, r1 - 0.05)), add(mul(w, 0.66), mul(n, -0.35))), 0.12, 0.32, M['worn'], body)
+    hp = add(add(foot, mul(u, r1 - 0.05)), mul(inner, 0.66))    # the tube's hinge, on the inner side
+    rod('barrel_hinge', add(hp, mul(n, -0.55)), add(hp, mul(n, 0.55)), 0.13, M['worn'], body, verts=8)
+    b1 = add(collar, mul(u, span * MOD_BEYOND))
+    rod('barrel', add(foot, mul(u, r1)), b1, MOD_R, M['steel'], body, verts=18)
+    g1 = r1 + (length(sub(b1, foot)) - r1) * 0.5     # the ribbed guard over the tube's rear half
+    rod('barrel_guard', add(foot, mul(u, r1)), add(foot, mul(u, g1)), MOD_R + 0.07, M['frame'], body, verts=18)
+    for i in range(4):
+        k = r1 + 0.3 + (g1 - r1 - 0.6) * i / 3
+        rod(f'barrel_rib{i}', add(foot, mul(u, k - 0.07)), add(foot, mul(u, k + 0.07)), MOD_R + 0.13, M['worn'], body,
+            verts=18)
+    rod('muzzle', b1, add(b1, mul(u, 0.3)), MOD_R + 0.07, M['worn'], body, verts=18)
+    rod('collar_ring', add(collar, mul(u, -0.35)), add(collar, mul(u, 0.35)), MOD_R + 0.28, M['worn'], body, verts=16)
+    return b1
+
+
+def mount(body, M, elbow, hand, angle=ANGLE, style='closed', launcher='drum'):
     """The agreed mount (2026-12-17), with the user's additions on O-GR52 and C-GR62: the trigger with the hand (inside
     a closed sleeve, A; or the hand out in front on a stick with the fire button under the thumb, B: "maybe we can
     have the hand be free on the end of the tube holding onto some joystick-type thing with button to shoot under the
@@ -135,33 +256,24 @@ def mount(body, M, elbow, hand, angle=ANGLE, style='closed'):
     chain('trigger_line', [add(add(top, mul(side, 0.75)), (0, 0, -0.2)), add(add(mid, mul(side, 0.95)), (0, 0, 0.3)),
                            add(add(mid, mul(side, 0.6)), (0, 0, -0.6)), add(add(foot, mul(side, 0.8)), mul(u, 0.5))],
           0.26, 0.26, M['rubber'], body)
-    # the launcher: its frame hinged to the strut's foot; a big revolving drum under the barrel's line, long windows
-    # down its sides glowing with the grenades' amber lights, its loading gate on the inner side; a top strap from the
-    # hinge over the drum to the barrel; the barrel up through the collar and on to C-GR62's reach
-    # the drum longer and slimmer (the user, 2026-12-17: "Can we make the drum a little longer and a little
-    # narrower?"): DRUM_L along the barrel (was 1.85), DRUM_R across (was 1.18)
-    ax = add(foot, mul(n, -(DRUM_R - 0.46)))         # the drum's axis, under the barrel's
-    df = 0.2 + DRUM_L                                # its front, along the barrel from the hinge
-    rod('drum_plate', add(ax, mul(u, -0.12)), add(ax, mul(u, 0.2)), DRUM_R + 0.14, M['frame'], body, verts=18)
-    rod('drum', add(ax, mul(u, 0.2)), add(ax, mul(u, df)), DRUM_R, M['worn'], body, verts=18)
-    rod('drum_front', add(ax, mul(u, df)), add(ax, mul(u, df + 0.2)), DRUM_R + 0.08, M['frame'], body, verts=18)
-    for i in range(6):
-        t = math.radians(30 + 60 * i)
-        o = add(mul(n, math.cos(t)), mul(w, math.sin(t)))
-        if sum(x * y for x, y in zip(o, inner)) > 0.6:
-            continue                                  # the gate's side
-        c = add(ax, mul(o, DRUM_R - 0.03))
-        seg(f'drum_window{i}', add(c, mul(u, 0.4)), add(c, mul(u, df - 0.2)), 0.36, 0.12, M['glow'], body)
-    gc = add(add(ax, mul(inner, DRUM_R + 0.04)), mul(u, 0.2 + DRUM_L / 2))   # the loading gate, on the inner side
-    seg('drum_gate', add(gc, mul(u, -0.6)), add(gc, mul(u, 0.6)), 0.14, 1.0, M['frame'], body)
-    ball('drum_gate_latch', S(0.2, 0.2, 0.2), P(*add(add(gc, mul(inner, 0.12)), mul(u, 0.45))), M['worn'], body,
-         segs=8, rings=4)
-    rod('top_strap', add(foot, mul(u, -0.25)), add(foot, mul(u, df + 0.35)), 0.36, M['frame'], body, verts=10)
-    b1 = add(collar, mul(u, span * BEYOND))
-    rod('barrel', add(foot, mul(u, df + 0.2)), b1, 0.5, M['steel'], body)
-    rod('muzzle', b1, add(b1, mul(u, 0.55)), 0.66, M['worn'], body)
-    rod('hinge', add(foot, mul(side, 0.75)), add(foot, mul(side, -0.75)), 0.36, M['frame'], body)
-    rod('collar_ring', add(collar, mul(u, -0.35)), add(collar, mul(u, 0.35)), 0.8, M['worn'], body, verts=16)
+    # the launcher, its frame hinged to the strut's foot
+    build = {'revolver': revolver, 'module': module}.get(launcher, drum_launcher)
+    b1 = build(body, M, foot, collar, u, n, w, inner, span)
+    hl = {'revolver': 1.3, 'module': 0.85}.get(launcher, 0.75)
+    if launcher == 'module':
+        # the sights on the sleeve: a quadrant on its outer side by the front, a flat arc with range marks and a
+        # pointer (the angle the strut has set); a folded ladder sight on top of its front
+        qc = add(add(s1, mul(d, -0.9)), add(mul(side, r1 + 0.1), (0, 0, -0.15)))
+        cyl('sleeve_quadrant', 0.62 * SU, 0.06 * SU, P(*qc), M['worn'], body, axis='Y', verts=16)
+        for i in range(5):
+            a = math.radians(-60 + 30 * i)
+            mk = add(qc, add(mul(d, 0.55 * math.cos(a)), (0, 0, 0.55 * math.sin(a))))
+            seg(f'sleeve_qmark{i}', add(mk, mul(side, 0.03)), add(mk, mul(side, 0.06)), 0.1, 0.1, M['rubber'], body)
+        seg('sleeve_qpointer', add(qc, mul(side, 0.06)), add(add(qc, mul(side, 0.06)), add(mul(d, 0.5), (0, 0, 0.3))),
+            0.08, 0.08, M['frame'], body)
+        lb = add(add(s1, mul(d, -0.55)), (0, 0, r1 + 0.05))
+        seg('sleeve_leaf', lb, add(lb, add(mul(d, -0.35), (0, 0, 0.45))), 0.55, 0.07, M['frame'], body)
+    rod('hinge', add(foot, mul(side, hl)), add(foot, mul(side, -hl)), 0.36, M['frame'], body)
     rod('collar_pin', add(collar, mul(side, 0.95)), add(collar, mul(side, -0.95)), 0.24, M['frame'], body)
     if not grip:
         # A: the collar hung from a bracket under the sleeve's front
@@ -231,7 +343,7 @@ def canon_legs(body, M, E, k=0.92):
               1.0, 0.75, F, body, taper=0.85)
 
 
-def grenadier(root, angle=ANGLE, style='closed'):
+def grenadier(root, angle=ANGLE, style='closed', launcher='drum'):
     """Round 5's Grenadier, the right forearm level in the sleeve of the new mount."""
     k = 0.92
     M, body = base(root, 7.0, k)
@@ -243,7 +355,7 @@ def grenadier(root, angle=ANGLE, style='closed'):
     head(body, M)
     elbow, hand = (0.9, -5.0, 23.0), (5.6, -4.0, 23.0)
     exo_arm(body, M, 'r', k, elbow, hand)
-    mount(body, M, elbow, hand, angle, style)
+    mount(body, M, elbow, hand, angle, style, launcher)
     exo_arm(body, M, 'l', k, (0.4, 4.8, 21.8), (2.2, 4.2, 17.2))
     canon_legs(body, M, 7.0, k)
 
@@ -252,4 +364,10 @@ def grenadier(root, angle=ANGLE, style='closed'):
 UNITS = [
     ('grenadier', 'Grenadier', 'Syndicate', grenadier),
     ('grenadier_grip', 'Grenadier (hand on a grip)', 'Syndicate', lambda root: grenadier(root, style='grip')),
+    ('grenadier_rev', 'Grenadier (the first launcher, a support under the barrel)', 'Syndicate',
+     lambda root: grenadier(root, launcher='revolver')),
+    ('grenadier_mod', 'Grenadier (an under-barrel launcher, 35 degrees)', 'Syndicate',
+     lambda root: grenadier(root, launcher='module')),
+    ('grenadier_mod20', 'Grenadier (an under-barrel launcher, 20 degrees)', 'Syndicate',
+     lambda root: grenadier(root, angle=20.0, launcher='module')),
 ]

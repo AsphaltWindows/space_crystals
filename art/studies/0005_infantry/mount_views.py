@@ -2,7 +2,8 @@
 mechanism in 3D: a true side view (the camera level, at the unit's right) at several tilts, and the game camera's
 view (orthographic, 53.13 degrees down) at two facings, framed on the arm.
 
-blender -b --factory-startup --python mount_views.py -- OUT_DIR [--range | --full | --style closed|grip]
+blender -b --factory-startup --python mount_views.py -- OUT_DIR [--range | --full | --style closed|grip
+    [--launcher drum|revolver|module] [--angle DEG]]
 writes OUT_DIR/side_35_<style>.png (from its right side, the camera level), mount_out_<style>.png and
 mount_in_<style>.png (the mount alone from its outer and its inner side) (the game's camera, facing 0); with --range, side_<angle>.png at 20, 35 and 45
 degrees and game_<facing>.png at 315 and 0; with --full, the whole figure from its right side, the camera level
@@ -21,13 +22,13 @@ import stage  # noqa: E402
 from figures import BLUE  # noqa: E402
 import figures_syn6  # noqa: E402
 
-MOUNT = ('sleeve', 'band0', 'band1', 'grip', 'hand_r', 'strut', 'barrel', 'muzzle', 'drum', 'hinge', 'collar_', 'top_strap',
+MOUNT = ('recv', 'sleeve', 'band0', 'band1', 'grip', 'hand_r', 'strut', 'barrel', 'muzzle', 'drum', 'hinge', 'collar_', 'top_strap',
          'trigger')  # the names they start with
 SPAN = 20.0  # space units across the frame
 SU = 1 / 64
 
 
-def view(out, name, angle, facing, elev, span=SPAN, parts=MOUNT, alone=False, style='closed'):
+def view(out, name, angle, facing, elev, span=SPAN, parts=MOUNT, alone=False, style='closed', launcher='drum'):
     stage.reset()
     stage.clear_mats()
     sc = stage.setup_scene(frame_px=20)
@@ -35,7 +36,7 @@ def view(out, name, angle, facing, elev, span=SPAN, parts=MOUNT, alone=False, st
     sc.cycles.use_denoising = True
     sc.render.resolution_x = sc.render.resolution_y = 640
     root = stage.empty('Root')
-    figures_syn6.grenadier(root, angle, style)
+    figures_syn6.grenadier(root, angle, style, launcher)
     stage.set_team(BLUE)
     root.rotation_euler = (0, 0, math.radians(facing))
     bpy.context.view_layer.update()
@@ -70,6 +71,11 @@ elif '--range' in args:
         view(out, f'game_{f}', 35, f, math.degrees(stage.PHI))
 else:
     st = args[args.index('--style') + 1] if '--style' in args else 'closed'
-    view(out, f'side_35_{st}', 35, 0, 0.0, style=st)
-    view(out, f'mount_out_{st}', 35, 0, 0.0, alone=True, style=st)
-    view(out, f'mount_in_{st}', 35, 180, 0.0, alone=True, style=st)
+    ln = args[args.index('--launcher') + 1] if '--launcher' in args else 'drum'   # drum | revolver | module
+    ang = float(args[args.index('--angle') + 1]) if '--angle' in args else 35.0
+    sfx = st if ln == 'drum' else f'{st}_{ln}'
+    sfx += '' if ang == 35.0 else f'_{ang:g}'
+    sp = SPAN * 1.35 if ln == 'revolver' else SPAN                               # the revolver's barrel is longer
+    view(out, f'side_{ang:g}_{sfx}', ang, 0, 0.0, span=sp, style=st, launcher=ln)
+    view(out, f'mount_out_{sfx}', ang, 0, 0.0, span=sp, alone=True, style=st, launcher=ln)
+    view(out, f'mount_in_{sfx}', ang, 180, 0.0, span=sp, alone=True, style=st, launcher=ln)

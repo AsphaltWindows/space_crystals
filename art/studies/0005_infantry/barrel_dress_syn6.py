@@ -35,6 +35,8 @@ N = np.array([-U[1], U[0]])                      # square to it
 T0 = float((np.array([726.0, 202.0]) - A0) @ U)  # C-GR72's muzzle tip
 T_S = 58.0                                       # in front of the collar: the barrel is compressed from here on
 HALF = 26                                        # the band's half width round the axis, px
+SLEEVE = (500, 185, 660, 276)                    # the sleeve's front end, above the barrel: kept out of the
+                                                 # compression, which dragged its corner into a ghost line
 COPIES = {'S6-N-GR76': 'syn6k/gs_1a_0.jpg', 'S6-N-GR77': 'syn6k/gs_1b_0.jpg', 'S6-P-GR78': 'syn6k_pro/gs_1_0.jpg',
           'S6-N-GR79': 'syn6k/gs_2a_0.jpg', 'S6-N-GR80': 'syn6k/gs_2b_0.jpg', 'S6-P-GR81': 'syn6k_pro/gs_2_0.jpg',
           'S6-N-GR82': 'syn6k/gs_3a_0.jpg', 'S6-N-GR83': 'syn6k/gs_3b_0.jpg', 'S6-P-GR84': 'syn6k_pro/gs_3_0.jpg'}
@@ -58,6 +60,14 @@ def sample(a, x, y):
     fx, fy = (x - x0)[..., None], (y - y0)[..., None]
     return (a[y0, x0] * (1 - fx) * (1 - fy) + a[y0, x0 + 1] * fx * (1 - fy)
             + a[y0 + 1, x0] * (1 - fx) * fy + a[y0 + 1, x0 + 1] * fx * fy)
+
+
+def keep_sleeve(sq, s):
+    """sq without the sleeve's front: the pixels in its box more than a barrel's half width above the axis."""
+    x0, y0, x1, y1 = SLEEVE
+    box = np.zeros_like(sq)
+    box[y0:y1, x0:x1] = True
+    return sq & ~(box & (s < -16))
 
 
 def tip(e, t, s):
@@ -92,7 +102,7 @@ def main(out):
         band = np.abs(s) < half
         res = e.copy()
         if fit:
-            sq = band & (t >= T_S) & (t <= T0 + 4)
+            sq = keep_sleeve(band & (t >= T_S) & (t <= T0 + 4), s)
             ts = T_S + (t - T_S) * k
             src_xy = A0[None, None, :] + ts[..., None] * U + s[..., None] * N
             res[sq] = sample(e, src_xy[..., 0], src_xy[..., 1])[sq]

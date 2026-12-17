@@ -1,0 +1,6 @@
+The image is concept art of one infantry unit for a real-time strategy game, seen from the game's fixed camera, looking down at about 53 degrees, orthographic, from the unit's right side, the unit facing right and standing on plain dirt.
+
+Edit it: change only the two things below, and keep everything else exactly as it is: the figure, the sleeve, the strut, the barrel's shape, thickness, length and muzzle, the drum's shape and size, the colours, the ground, the shadow, the framing, and the figure's size and place in the frame. Never crop and never zoom in.
+- The amber light moves from the drum to the barrel: the long straight grooves that run along the thick fluted barrel glow bright amber from inside, like lit channels, along the barrel's whole length from the collar to the muzzle.
+- The drum at the barrel's base becomes plain dark machined steel all over, like the rest of the mount, with no windows and no lights.
+No brass, no copper, no leather, no wood, no text.

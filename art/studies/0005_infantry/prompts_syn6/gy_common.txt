@@ -1,0 +1,8 @@
+Two images are attached. The first is concept art of one infantry unit for a real-time strategy game, seen from the game's fixed camera, looking down at about 53 degrees, orthographic, from the unit's right side, the unit facing right and standing on plain dirt. The second is a rough 3D block-out of a new launcher mount under the unit's right forearm, seen level from the same side.
+
+Edit the first image: remove the launcher's round drum and its long barrel entirely, and in their place paint a compact single-shot launcher of the under-barrel kind, shaped and arranged as in the block-out:
+- at the foot of the upright strut, hinged to it, a flat-sided, squared receiver block of dark machined steel, with one small amber light strip on its side;
+- from its front, a short, wide-bore launcher tube, thick and only about as long as the forearm, its rear half wrapped in a ribbed guard, passing through the collar under the sleeve's front edge, its muzzle just past the front of the sleeve, ending in a plain ring;
+- on the outer side of the sleeve near its front, a small flat graduated arc with a pointer; on top of the sleeve's front, a small folded ladder sight.
+Nothing round or bulbous at the launcher's back, and no long barrel: the launcher is short, squared and compact, tucked under the forearm.
+Keep everything else exactly as it is: the figure, the sleeve over the forearm and hand, the collar, the colours, the ground, the framing, and the figure's size and place in the frame; where the old drum and barrel were, paint the dirt and the shadow as they would be without them. Never crop and never zoom in. No brass, no copper, no leather, no wood, no text.

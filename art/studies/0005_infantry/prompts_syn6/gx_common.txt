@@ -1,0 +1,10 @@
+Three images are attached. The first is concept art of one infantry unit for a real-time strategy game, seen from the game's fixed camera, looking down at about 53 degrees, orthographic, from the unit's right side, the unit facing right and standing on plain dirt. The second is a rough 3D block-out of the launcher mount under the unit's right forearm, seen level from the same side, showing which parts the launcher should have and how they are arranged. The third is a close-up of an earlier painting of the same unit, from another angle, showing the look the launcher should have.
+
+Edit the first image: replace only the launcher under the right forearm (its drum and its barrel), and keep everything else exactly as it is: the figure, the sleeve over the forearm and hand, the upright strut under it, the collar under the sleeve's front edge, the colours, the ground, the shadow, the framing, and the figure's size and place in the frame. Never crop and never zoom in. The new launcher keeps the barrel's angle and length exactly as they are now, its muzzle in the same place.
+
+The new launcher is arranged as in the block-out and looks like the launcher in the third image:
+- at its back, at the foot of the strut, a short, wide, fluted cylinder of dark machined steel with round recesses in its front face, like the third image's;
+- in line with the top of that cylinder, a plain, thick, smooth dark steel barrel like the third image's, with a ring where it leaves the cylinder, a small blade sight on top near the muzzle and a ring at the muzzle;
+- under the barrel, a straight support beam running alongside it, from the cylinder's face to just behind the muzzle, joined to the barrel by two clamps; the collar under the sleeve holds the barrel and the support together;
+- inside the support, one long narrow slot down its side with a single strip of bright amber light inside it: the launcher's only light. The cylinder and the barrel have no lights.
+No brass, no copper, no leather, no wood, no text.
