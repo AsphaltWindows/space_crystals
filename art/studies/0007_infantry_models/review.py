@@ -123,26 +123,28 @@ NOTES = {
         'attacks, deaths, and the shield\'s raise and lower.',
     ],
     'colonists': [
-        'Two critical rounds against the paintings, as you asked. Under each unit, at the painting\'s own scale: the '
-        'painting, last night\'s model and the model now; then the same at game size.',
-        'The Legionnaire\'s kit, which the Slinger wears too (one unit family, one kit): a lower, rounder helmet '
-        'whose faceplate narrows to a beak, a dark visor with small glowing eyes, a low crest and cheek guards; slim '
-        'dark suit limbs under separate bevelled pearl plates, the suit showing between them; a near-white pearl; '
-        'shoulder domes about the helmet\'s width; a slim tapering tail; the dark throat the paintings show. When '
-        'the rifle isn\'t in the hands it hangs at the right hip, olive like the painted guns.',
-        'The Psion: its domes replaced by layered pearl guards with a broad blue band and dark lacing; thick '
-        'dreadlocks to the upper chest and down the back; a near-white breastplate with a big blue V over a blue '
-        'six-segment belly; a dark face under a glossy forehead plate.',
-        '<b>Not there yet</b>, and already in a third round: the faces (painted, a pale skull with a dark eye slit; '
-        'ours still read as a helmet with a dark face); the rifle (painted with a pistol grip, a foregrip and a '
-        'glowing muzzle; ours is a plain thick box, and twice the painted width at the hip); the feet, now smaller '
-        'than painted; the Psion\'s hair, which stands too tall and hides its face, and its guards, which read as '
-        'flat-fronted cylinders where the painting layers curved plates.',
-        'Player colour on the shoulder domes and the chest panel; on the Psion, its guards\' bands, the chest V and '
-        'the belly. The eyes stay pale blue and the weapons\' glows violet for every player. The game\'s player '
-        'blue is brighter than the concepts\' painted blue; if you want it softer, I\'ll ask the Director.',
-        'The run is 8 frames on the stride, as before. Not made yet: attacks, deaths and the swaps between forms; '
-        'the game doesn\'t draw them yet.',
+        'Three critical rounds against the paintings, as you asked. Under each unit, at the painting\'s own scale: '
+        'the painting, last night\'s model, the model after the second round (on this page earlier today), and now; '
+        'then the same at game size.',
+        'The third round, on the Legionnaire\'s kit (the Slinger wears it too): the helmet rebuilt as the paintings '
+        'draw it, a pale skull with a dark eye cavity under a pearl brow, two glowing eyes in it, and a pale mandible '
+        'down to a chin point; the rifle in its painted parts, back to front: the receiver with its stock, the pistol '
+        'grip and trigger guard, a step down to a slimmer shroud, the ribbed foregrip with the left hand on it, and a '
+        'muzzle collar with a glowing core; the same rifle slimmer at the hip, hanging clear of the leg as it runs; '
+        'the feet back to the painted size.',
+        'The Psion, rebuilt from the shoulders up: a close cap of beaded cornrows, the cream diadem on the brow, the '
+        'face in full view with two large glowing eyes, thin locks beside and behind it to the upper chest and the '
+        'shoulder blades (the backplate\'s blue V shows from behind); the guards built as a domed top tier and three '
+        'curved, flaring plates with dark steps and lacing, and the hip plates the same way.',
+        'The second round: slim dark suit limbs under separate bevelled pearl plates, a near-white pearl, a slim '
+        'tapering tail, the dark throat the paintings show.',
+        '<b>Not there yet</b>: the Psion\'s top guard plate should be blue, as painted, where ours puts a pearl cap '
+        'over the blue band; his blade is whiter than the painting\'s violet. At game size the rifle forms come out '
+        'a little brighter than their paintings (the sabre form matches its own); the paintings set the rifle forms '
+        'in a darker light.',
+        'Player colour on the shoulder domes and the chest panel; on the Psion, his guards\' bands, the chest V, the '
+        'belly and the back. The eyes stay pale blue and the weapons\' glows violet for every player. The run is 8 '
+        'frames on the stride. Not made yet: attacks, deaths and the swaps between forms.',
     ],
 }
 ASKS = {
@@ -219,7 +221,7 @@ UNIT_NOTES = {
         'the Colonists\' brightness, and at game size the model now comes close to it at every level.'],
     'rifle_legionnaire': [
         'The same model as the sabre form, the rifle in both hands and the sabre sheathed. The rifle points where '
-        'the unit faces, a little low; the painting aims it across the picture.'],
+        'the unit faces, a little low; the painting aims it across the picture. No magazine, as painted.'],
     'slinger_missile': [
         'The launcher rides the left shoulder, swung up in a plane turned 45° to its left, as both paintings show it.',
         'Its barrels\' tips glow violet at rest, as painted. Should they glow only when it fires? Your call.',
@@ -231,8 +233,7 @@ UNIT_NOTES = {
         'The glaive is held across the body, its butt out at the right hip, so that both hands reach it. Its blade '
         'bends up so it stays long when the glaive points at the camera; the painting\'s soft halo can\'t be drawn '
         'by a hard-edged sprite: a glow effect would be the client\'s.',
-        'Its head and guards are the third round\'s main work: a close braided cap, a smaller forehead plate over a '
-        'bigger face in full view, thinner locks beside it, and guards built as curved tiers like a shell.',
+        'His plates have a satin finish, softer than the Legionnaire\'s gloss up close; the pearl is the same.',
     'The dreadlocks are rigid. Should they sway when it runs?'],
 }
 TEXT = {
@@ -259,7 +260,7 @@ TEXT = {
              'and the run on the stride. Last night\'s model stands beside each, so you can see what changed.'),
     'colonists': dict(
         title='Colonist Infantry Models', h1='The Colonists\' infantry, closer to the paintings',
-        lede='Both forms of the Legionnaire, both forms of the Slinger, and the Psion, after two critical rounds '
+        lede='Both forms of the Legionnaire, both forms of the Slinger, and the Psion, after three critical rounds '
              'against the paintings you chose: each model set beside its painting at the painting\'s own scale and '
              'reworked part by part, then rendered by the Director\'s render tool the way the game draws sprites: '
              'the player colour tinted in, the ground shadow, 16 facings, the standing pose and the run on the '
