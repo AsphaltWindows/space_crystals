@@ -3193,3 +3193,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Peacekeeper upgrade stays +1 (0792).
 - Peacekeeper 70 SC, 7 s (0793): GDO overran computers in playtests.
 - Rocketman cost kept 100 / 10 s (0794).
+- Rocketman 100 / 7 s (0795, corrects 0794).

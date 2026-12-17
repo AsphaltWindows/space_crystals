@@ -28,7 +28,7 @@ When a unit finishes production and spawns, if RallyPoint is set, it is issued i
 
 ## Produces:
 - Peacekeeper: **70 Space Crystals, 7 seconds** (user, 2026-12-16; was 50, 5 s: in the last playtests GDO overran every computer player and was hard for the user to deal with. A Barracks building them nonstop still spends 10 Space Crystals per second, three Extraction Plates' output)
-- Rocketman: **100 Space Crystals, 10 seconds** (user, 2026-12-16: kept from the placeholder). Requires: player owns at least one Arsenal.
+- Rocketman: **100 Space Crystals, 7 seconds** (user, 2026-12-16; was 10 s, placeholder; the same build time as the Peacekeeper. A Barracks building them nonstop spends about 14.3 Space Crystals per second). Requires: player owns at least one Arsenal.
 - Drone Operator: 100 Space Crystals, 160 frames (10 seconds) (placeholder). Requires: player owns at least one Career Campus.
 - Field Engineer: 75 Space Crystals, 160 frames (10 seconds) (placeholder). Requires: player owns at least one Career Campus.
 
