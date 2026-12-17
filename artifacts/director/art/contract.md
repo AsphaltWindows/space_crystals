@@ -1,6 +1,6 @@
 # The asset contract
 
-- **Version**: 1 (draft 2, 2026-12-17; draft 1, 2026-12-15). An asset declares the version it was made for (`contract = 1`); the render tool refuses any other. Draft 2 changes no source made for draft 1: it renders them at 64 px and reads more of what a model may hold.
+- **Version**: 1 (draft 2, 2026-12-16; draft 1, 2026-12-15). An asset declares the version it was made for (`contract = 1`); the render tool refuses any other. Draft 2 changes no source made for draft 1: it renders them at 64 px and reads more of what a model may hold.
 - **Design**: `core/art_direction.md` (projection, sprite production, native pixel scale, building orientations, unit facings, elevation display), `core/scale.md`.
 - **Who**: the Art Director makes the sources and the stage's look values; the Director owns this contract, the render tool, the sprites it writes and the client that draws them. A change to this file is announced in a note (`artifacts/director/art/notes/`).
 
@@ -17,7 +17,7 @@
 
 ## Space
 
-- **Scale**: 1 Blender unit = 1 grid unit = 64 su = 64 native px, so 1 native px = 1 su (`core/art_direction.md > Native Pixel Scale`; 32 px until 2026-12-17), the same in all three axes: a model is built at its true size, so a change of scale changes the renders, never the models.
+- **Scale**: 1 Blender unit = 1 grid unit = 64 su = 64 native px, so 1 native px = 1 su (`core/art_direction.md > Native Pixel Scale`; 32 px until 2026-12-16), the same in all three axes: a model is built at its true size, so a change of scale changes the renders, never the models.
 - **Axes**: +X east, +Y north, +Z up; the ground at z = 0. The sim's +y points south, so a sim offset `(x, y)` su is Blender `(x / 64, −y / 64)`.
 - **Origin**: a unit's at its centre on the ground (where the sim holds its position); a building's at its footprint's centre on the ground, the footprint laid out as its def gives it in the default orientation (rotation 0, unflipped: the width along +X, the height along −Y).
 - **Front**: +X. A unit at sim heading θ (0 east, growing clockwise on screen) is drawn from the model turned by −θ about Z.

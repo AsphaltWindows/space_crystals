@@ -1,6 +1,6 @@
 # 0003 — The asset contract, draft 2: 64 px per tile, and your five requests
 
-- **Date**: 2026-12-17
+- **Date**: 2026-12-16
 - **Answers**: hand-off 0002
 
 ## What
