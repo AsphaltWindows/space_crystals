@@ -3219,3 +3219,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Arena (0815): full vision for now; caster energy set per caster by clicking.
 - Sight 7 for all basic infantry and the Rocketman (0816).
 - Q0299 answered (0817): Arena on an open arena (no map); other 11 readings accepted.
+- Arena (0818): terrain shaping via the map editor's tools, setups separate from maps.
