@@ -116,9 +116,17 @@ def build(page, out_path):
                             f'The concept, {u["concept_code"]}', 'shot')
                    + figure(uri(concept_tile.resize((256, 256), Image.NEAREST)),
                             'The concept at game size (64 px), enlarged 4×')
+                   + (figure(uri(facing_strip_frame(Sprites(u['before']), se, idle, 'blue', 'dirt', window=(64, 64))
+                                 .resize((256, 256), Image.NEAREST)),
+                             u.get('before_caption', 'The model before, as the game draws it, enlarged 4×'))
+                      if u.get('before') else '')
                    + figure(uri(model_tile.resize((256, 256), Image.NEAREST)),
-                            f'The model, same facing, as the game draws it, enlarged 4×')
+                            u.get('model_caption', f'The model, same facing, as the game draws it, enlarged 4×'))
                    + '</div>')
+        if u.get('closeups'):   # [{image, caption}]: stills at the painting's own scale, cropped to the figure
+            compare += ('<div class="cugrid">' + ''.join(
+                figure(uri(Image.open(c['image']).convert('RGB').crop(c.get('crop', (0, 0, 512, 512))), 'JPEG'),
+                       c['caption'], 'shot') for c in u['closeups']) + '</div>')
         unotes = ''.join(f'<li>{n}</li>' for n in u.get('notes', ()))
         unotes = f'<div class="notes"><ul>{unotes}</ul></div>' if unotes else ''
         facings_html.append(f'''<section class="unit"><div class="uhead"><h2>{u["label"]}</h2>
@@ -192,6 +200,8 @@ canvas {{ display: block; image-rendering: pixelated }}
 figure {{ margin: 0; display: grid; gap: 6px; min-width: 0; align-content: start; overflow-x: auto }}
 figure img {{ display: block; max-width: none; height: auto }}
 .cmpgrid figure img {{ width: 100%; max-width: 256px }}
+.cugrid {{ display: grid; gap: 12px; margin-top: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) }}
+.cugrid figure img {{ width: 100% }}
 img.px {{ image-rendering: pixelated }}
 img.shot {{ border-radius: 4px }}
 figcaption {{ font-size: .85rem; color: var(--muted) }}

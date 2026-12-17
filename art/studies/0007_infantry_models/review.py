@@ -57,52 +57,69 @@ FACTIONS = {
 # Filled from the modellers' reports and my own review: per faction the page's notes and ask, per kind its notes.
 NOTES = {
     'cults': [
-        'Sixteen models: each unit plain and with Enhanced Constitution, Improved Metabolism and both, one look each '
-        'from one script (<code>art/kit/cults.py</code>). The plain looks stand on the ground at the top; each '
-        'augmented look follows its unit, in one player\'s colours.',
-        'One cloth tone per look across the four units, not each painting\'s own exposure, so a squad reads as one '
-        'faction. Brightness matches the paintings at game size within the spread between the paintings themselves.',
-        'Player colour on the cloth, as settled: the head wrap, the scarf, the sash, the trouser patch, and the '
-        'Disciple\'s hood and shawl. The game\'s player blue is brighter than the paintings\' navy; it shows most on '
-        'the Disciple, whose hood and shawl are half the figure.',
-        'The crystals take the paintings\' pale aqua, not the game\'s placeholder cyan. The crystals\' colour is still '
-        'open, to be settled with the crystal patch\'s look; it is one constant in the script.',
+        'A fidelity pass, as you asked: each of the sixteen models set beside its painting at the painting\'s own '
+        'scale and reworked part by part. Under each: the painting, last night\'s model and the model now at that '
+        'scale, then the same at game size. The plain looks stand on the ground at the top; each augmented look '
+        'follows its unit, in one player\'s colours.',
+        'What changed in all of them: a face under the wrap (brow, eye sockets, nose, cheekbones, stubble) and a '
+        'neck; shirt sleeves under the sleeveless tunic with a ragged armhole; cloth-wrapped forearms and hands with '
+        'fingers (claws with Metabolism); baggy trousers with folds, a rip and a flat ragged patch; one wide sash '
+        'with a knot and hanging ends. The Gunner wears its bandolier of big rounds; the Disciple a rounded hood and '
+        'a long ragged shawl.',
+        'Not there yet, and first on the next round\'s list: the head wraps stand much too tall and push the faces '
+        'down and small, where the paintings wear a snug wrap over a big weathered face; the Disciple\'s hood is a '
+        'stiff tall cone where the painting drapes a soft hood with the face lit inside; the tunics hang to the knee '
+        'where the paintings\' stop at the upper thigh.',
+        'Player colour on the cloth, as settled: the wrap, the scarf, the sash, the trouser patch, the Disciple\'s '
+        'hood and shawl. The game\'s player blue is brighter than the paintings\' navy; it shows most on the '
+        'Disciple.',
         'Each run is drawn at the unit\'s base speed (the Recruit, the Militant and the Disciple 144 su/s, the Gunner '
-        '128). Improved Metabolism plays the same steps faster (the design\'s stride rule), so the feet stay planted '
-        'at every research level.',
-        'Only the plain looks can go to the Director now: the game draws one sprite per kind, and I\'ve asked the '
-        'Director for looks (request 0003). The augmented looks\' sources wait in <code>art/variants/</code>.',
-        'Not made yet: attacks (the Gunner\'s bipod among them), deaths and the Disciple\'s illusions; the game '
-        'doesn\'t draw them yet.',
+        '128); Improved Metabolism plays the same steps faster, so the feet stay planted at every research level.',
+        'Only the plain looks can go to the Director for now: the game draws one sprite per kind, and I\'ve asked the '
+        'Director for looks (request 0003). A second critical round on every unit is under way, as you asked. Not '
+        'made yet: attacks, deaths and the Disciple\'s illusions.',
     ],
     'syndicate': [
-        'Three models on the shared kit with the Syndicate\'s own legs (<code>art/kit/syndicate.py</code>): the canon '
-        'stilts you saved, hips at 25 su and knees at 17, each pad straight under its knee, never flat-footed. The '
-        'run is the shared one fitted to these legs, the pads kept level.',
-        'Player colour on the chest and the shoulder, 10 to 12% of the figure; the eyes glow green for every player; '
-        'the Guard alone wears the chest plate.',
-        'The paintings\' upper bodies are about a fifth bigger than the block-outs they were painted over. The models '
-        'keep the block-outs\' proportions, the design\'s size, so they read a little slimmer than the paintings.',
-        'Brightness matched to the concepts at game size within a few points. The amber lights and the eyes are small '
-        'fixed lights: sprites have no bloom, so they show as single bright pixels rather than painted glows.',
-        'Each run is drawn for the unit\'s speed in the design (the Guard 144 su/s, the Agent and the Grenadier 192).',
-        'Not made yet: attacks and deaths; the game doesn\'t draw them yet.',
+        'A fidelity pass, as you asked: each model set beside its painting at the painting\'s own scale and reworked '
+        'part by part. Under each unit: the painting, last night\'s model and the model now at that scale, then the '
+        'same at game size.',
+        'Common to all three: the blue only on the jumpsuit\'s shoulders, upper arms and upper chest, no longer a '
+        'blue ball; a black webbing vest and harness (the Guard: its armour plate); the upper body bigger, as '
+        'painted, on the same canon legs; a glossy helmet with a ridge, goggles with one green lens, a respirator; '
+        'a compact pack with caged amber cells (the Guard\'s behind and above the shoulders, no longer a box over '
+        'the head).',
+        'Your three notes from today are in: the Guard\'s laser has flat soft-edged fins, a plain block before the '
+        'collar and the lens, and the dark rail under its red light; the Grenadier\'s launcher has its top housing '
+        'over nearly the whole length, the amber light mid-gun and a narrower muzzle with a dark bore, no longer '
+        'than painted.',
+        'Not modelled, on purpose: the paintings turn each chest 25 to 35° toward the viewer. That is how the '
+        'painter posed them for the picture; on a model the turn would show from all 16 facings, so the torsos stay '
+        'square to where the unit faces.',
+        'Each run is drawn for the unit\'s speed in the design (the Guard 144 su/s, the Agent and the Grenadier 192). '
+        'The hands stay on what they hold and the weapons clear the legs in every frame.',
+        'A second critical round on every unit is under way, as you asked; this page shows where the first one '
+        'ended. Not made yet: attacks and deaths; the game doesn\'t draw them yet.',
     ],
     'gdo': [
-        'Five models on the shared kit (<code>art/kit/gdo.py</code>): one scale, one palette, and a silhouette of its '
-        'own for each: the shield, the long launcher, the toolbox, the drone\'s rotor rings.',
-        'Player colour sits on parts that show from every side, as you asked of the concepts: the shield\'s rim and '
-        'band, the launcher\'s bands, the toolbox, the trims on the pauldrons, the vest piping, the drone\'s strap.',
-        'Brightness matched to the concepts at game size. The highlights come out a little cooler and bluer than in '
-        'the paintings (the stage\'s bluish fill light); the base colours are warmed partway to make up for it.',
-        'Each run is drawn for the unit\'s speed, so the feet stay planted: the Peacekeeper 144 su/s (72 with the '
-        'shield up, shorter steps), the Rocketman 128. The Field Engineer and the Drone Operator are drawn at 144 too, '
-        '"as the Peacekeeper", but their docs still give the old 64 su/s; I\'ve asked the Designer (A0005). Another '
-        'answer means a re-render of the steps, not a new look.',
-        'The game\'s player blue is brighter and more saturated than the concepts\' painted blue; that colour is the '
-        'game\'s.',
-        'Not made yet: attacks, deaths, and the Peacekeeper raising and lowering its shield (6 frames in the design). '
-        'The game doesn\'t draw them yet.',
+        'A fidelity pass, as you asked: each model set beside its painting at the painting\'s own scale and reworked '
+        'part by part. Under each unit: the painting, last night\'s model and the model now at that scale, then the '
+        'same at game size.',
+        'The paintings drew the GDO soldiers about a third taller than the 35 su every infantry unit stands. The '
+        'models keep 35 su and take the paintings\' proportions, so beside them the painting looks bigger.',
+        'What changed: armoured bodies with plates and seams instead of mannequins; the faces show under the '
+        'Rocketman\'s, the Field Engineer\'s and the Drone Operator\'s helmets; the gear placed from the paintings: '
+        'the carbine level at the chest and the shield on the left forearm, the launcher\'s two blue bands, the '
+        'toolbox\'s blue lid on the shoulder with two gas bottles and a lit torch, the drone\'s rack with four rotor '
+        'rings.',
+        'Player colour as trims and pads, as you asked of the concepts: the pauldrons\' rims, the shield\'s rim and '
+        'stripe, the launcher\'s bands, the toolbox lid, the vest stripes and piping, the shoulder pads.',
+        'Still too dark: to match the concepts\' darker game-size tiles, this pass took the clothes and the '
+        'Peacekeeper\'s plates below the paintings\' values. The next round brings them back to the painted values; '
+        'the concept tiles stand on darker ground than the game\'s, which is what skewed the numbers.',
+        'Each run is drawn for the unit\'s speed (the Peacekeeper 144 su/s, 72 with the shield up, the Rocketman 128). '
+        'The Field Engineer and the Drone Operator are drawn at 144 until the Designer answers A0005.',
+        'A second critical round on every unit is under way, as you asked; this page shows where the first one '
+        'ended. Not made yet: attacks, deaths, and the shield\'s raise and lower.',
     ],
     'colonists': [
         'One unit family, one kit: the Slinger wears the Legionnaire\'s armour and shares its skeleton and run (your '
@@ -126,65 +143,68 @@ NOTES = {
     ],
 }
 ASKS = {
-    'cults': '<b>To answer:</b> which of these are ready for the Director? And the Disciple\'s hood: keep the game\'s '
+    'cults': '<b>To answer:</b> what else departs from the paintings? And the Disciple\'s hood: keep the game\'s '
              'bright player colour, or ask the Director for a darker shade of it for cloth, as painted?',
-    'syndicate': '<b>To answer:</b> which of the three are ready for the Director? And should they be bulkier above '
-                 'the waist, as painted, or keep the block-outs\' slimmer proportions?',
-    'gdo': '<b>To answer:</b> which of the five are ready for the Director? And is the raised shield clear enough, or '
-           'should it be held higher and centred, or the carbine slung on the back?',
+    'syndicate': '<b>To answer:</b> what else departs from the paintings? And the Grenadier\'s shells: dull bronze, '
+                 'as painted, or steel, as the style guide\'s "no brass" would have it?',
+    'gdo': '<b>To answer:</b> what else departs from the paintings? And the Field Engineer: no shoulder pads, as in the '
+           'painting you chose, or the blue pads the style guide gives all four GDO units?',
     'colonists': '<b>To answer:</b> can the Legionnaire\'s two forms go to the Director as the pipeline test\'s '
                  'infantry unit? And anything to change on the Slinger or the Psion?',
 }
 UNIT_NOTES = {
     'recruit_metabolism': [
-        'The low crouch, the glowing veins and eyes, and the wrap\'s loose end streaming out behind, made thick enough '
-        'to hold together edge-on. In full light it reads brighter than painted.'],
+        'The low crouch, the glowing veins and eyes, and the bandana\'s two long tails streaming out behind.'],
     'militant': [
-        'The left hand holds the rear half of the handguard, not the fore-end as painted: the shared arm can\'t reach '
-        'that far at this size, so the chest turns a little to the side instead. The rifle\'s old wood stays '
-        'orange-brown, apart from a red player\'s colour (the red panels).'],
+        'The rifle, its low hold and both hands as you chose them; the rifle\'s old wood stays orange-brown.'],
     'gunner': [
-        'The long rifle rises above the head in every facing, as painted. Its bipod comes with the attack.'],
+        'The long rifle over the right shoulder, rising above the head in every facing, as painted; thirteen big '
+        'rounds on a leather strap across the chest and eight more over the sash. Its bipod comes with the attack.'],
     'disciple': [
-        'The hood and shawl in full player colour where the painting shades them navy. The glowing eyes are modelled '
-        'larger than real eyes, the size they are painted, so they show at game size.'],
+        'The hood and shawl in full player colour where the painting shades them navy; a darker shade for cloth would '
+        'need a change to how the game tints player colour, which is yours to decide. The glowing eyes are modelled '
+        'the size they are painted, so they show at game size.'],
     'disciple_constitution': [
-        'A short capelet ending at the upper chest, the crystal-studded arms bare below it, as C7-P-DC11 paints it.'],
+        'The long shawl in every look, as decided, the crystal-studded arms bare below it.'],
     'guard': [
-        'The level laser sits in the forearm housing, chunkier and aimed about 18° inward, as painted. Beside a red '
-        'player\'s colour it still reads apart, a thin line against a flat panel (the red panels).',
-        'The feet stand a little wider apart than in the block-out, to show the painted gap between the legs.'],
+        'The laser, back to front as painted: the receiver with its amber cells, seven flat soft-edged fins, a plain '
+        'block, a ribbed collar and the big round red lens; the red light a round tube on the side, the dark rail '
+        'and its small lug under it. Aimed 26° inward, as painted.',
+        'At game size the red tube reads brighter than in the painting (about 12 red pixels against 2): thinning it '
+        'is on the next round\'s list.'],
     'agent': [
-        'C-AG32\'s double-ended pick: the handle rests on the shoulder and crosses the chest to the fist. From the east '
-        'and east-north-east the pick covers the right shoulder, the least player colour of any facing.',
-        'Its <code>muzzle</code> point stands where the pistol will be clipped onto the forearm to fire. Where the '
-        'pick goes meanwhile we settle when the attack is drawn.'],
+        'The pick: a light-steel haft over the right shoulder to the fist, its butt by the left hip, the amber hub, '
+        'two points. From this facing the upper point hides behind the hub and the helmet, where the painting shows '
+        'it curving up behind the helmet: on the next round\'s list.',
+        'Its <code>muzzle</code> point stands where the pistol will be clipped onto the forearm to fire.'],
     'grenadier': [
-        'The launcher on the mount we agreed: the closed sleeve, the strut, the receiver with its amber ready light, '
-        'the housing through a collar, the ladder sight. Tilted 20° at rest (your range was 20 to 25°).',
-        'A lighter gunmetal than the suit, as the painting\'s launcher reads at game size; a bandolier of five grenades '
-        'with amber caps.'],
+        'The launcher on the mount we agreed, proportioned to the painting: the sleeve runs almost to the muzzle, the '
+        'squared housing carries the amber light mid-gun, the muzzle is a short narrow stub with a dark bore, and a '
+        'small ridged vent sits on top. Turned 20° inward (was 12°) so the parts land where the painting puts them; '
+        'still tilted 20° at rest.',
+        'Five shells on a strap across the chest in dull bronze, as painted, without the brief\'s amber caps: they '
+        'are ammunition, not lights. The style guide rules out brass for the Syndicate; say if you want them steel.'],
     'peacekeeper': [
-        'The carbine, a bullpup made prominent as you asked, is held one-handed at the waist; the left hand holds the '
-        'shield\'s grip, which the painting hides. The shield faces square to the front, as painted.'],
+        'The carbine, a third longer than painted as decided, held level at the chest; the shield on the left '
+        'forearm, its outer edge turned back, as painted. The plates came out darker than the painting\'s gunmetal: '
+        'the next round restores them.'],
     'peacekeeper_shielded': [
-        'No painting shows the shield up, so this pose is mine: the same shield raised square in front, its top above '
-        'the helmet and its window at eye level, the carbine lowered along the right thigh. No muzzle point: it '
-        'cannot attack.',
-        'It reads clearly from the south, north, east and west, but only subtly from the south-east and north-west, '
-        'where the shield\'s height is the only difference.'],
+        'No painting shows the shield up, so this pose is mine: the same shield raised in front, the carbine lowered '
+        'along the right thigh. No muzzle point: it cannot attack.'],
     'rocketman': [
-        'Slimmer than the others and without armour plates, as you asked. The rest is as painted: wide bands on the '
-        'launcher, goggles on the helmet, two spare missiles in the pack.'],
+        'The face shows now, under a smaller helmet with the blue goggles; the launcher olive-grey with two wide blue '
+        'bands, a flared rear and a muzzle ring; two spare rockets behind the head. Next round: the muzzle open with '
+        'its bore showing, as painted, and lighter fatigues.'],
     'field_engineer': [
-        'The toolbox rides his left shoulder as painted, a little bigger as you asked, held by the left hand. The '
-        'hard-hat lamp and the torch\'s pilot flame glow the same for every player.',
-        'No shoulder pads, as in the painting you chose, though the style guide gives blue pads to all four GDO units. '
-        'Say if you want them added.'],
+        'The toolbox, a blue lid over a deep dark body, on the left shoulder, held at its far end; the hard hat with '
+        'its lamp and ear defenders; two gas bottles and a hose to the lit torch. The lamp and the flame glow the '
+        'same for every player.',
+        'No shoulder pads, as in the painting you chose, though the style guide gives blue pads to all four GDO '
+        'units.'],
     'drone_operator': [
-        'A woman\'s build: a narrower waist, slightly wider hips, a ponytail (too small to see at game size). The drone '
-        'rides her back, light grey with a player-colour strap. She always carries it; whether she should look '
-        'different once it is launched is a design question.'],
+        'The drone\'s rack: grey rails, the drone body upright behind the head, four rotor rings, two at head height '
+        'and two by the hip; the grey vest outlined in player-colour piping; the controller in both hands. Next '
+        'round: slimmer legs and lighter fatigues, as painted.'],
     'sabre_legionnaire': [
         'At game size my first armour came out a fifth brighter than the painting; the armour and the suit are '
         'darkened to match (the figure further down).'],
@@ -206,14 +226,27 @@ UNIT_NOTES = {
         'The dreadlocks are rigid. Should they sway when it runs?'],
 }
 TEXT = {
+    'gdo': dict(
+        title='GDO Infantry Models', h1='The GDO\'s infantry, closer to the paintings',
+        lede='The Peacekeeper, the Rocketman, the Field Engineer and the Drone Operator after a pass for fidelity to '
+             'the paintings you chose: each model set beside its painting at the painting\'s own scale and reworked '
+             'part by part, then rendered by the Director\'s render tool the way the game draws sprites: the player '
+             'colour tinted in, the ground shadow, 16 facings, the standing pose and the run on the stride. Last '
+             'night\'s model stands beside each, so you can see what changed.'),
+    'syndicate': dict(
+        title='Syndicate Infantry Models', h1='The Syndicate\'s infantry, closer to the paintings',
+        lede='The Guard, the Agent and the Grenadier after a pass for fidelity to the paintings you chose: each model '
+             'set beside its painting at the painting\'s own scale and reworked part by part, then rendered by the '
+             'Director\'s render tool the way the game draws sprites: the player colour tinted in, the ground '
+             'shadow, 16 facings, the standing pose and the run on the stride. Last night\'s model stands beside '
+             'each, so you can see what changed.'),
     'cults': dict(
-        title='Cults Infantry Models', h1='The Cults\' infantry, modelled',
-        lede='The Cults\' infantry as 3D models: the Recruit, the Militant, the Gunner and the Disciple, each plain and '
-             'in its three augmented looks, built in Blender from the concepts you chose and rendered by the '
-             'Director\'s render tool. Everything here is drawn the way the game draws sprites: the player colour '
-             'tinted in, the ground shadow, 16 facings, the standing pose and the run on the stride. Once you approve '
-             'them, the plain looks go to the Director; the augmented ones wait until the game can show a look per '
-             'kind.'),
+        title='Cults Infantry Models', h1='The Cults\' infantry, closer to the paintings',
+        lede='The Recruit, the Militant, the Gunner and the Disciple, each plain and in its three augmented looks, '
+             'after a pass for fidelity to the paintings you chose: each model set beside its painting at the '
+             'painting\'s own scale and reworked part by part, then rendered by the Director\'s render tool the way '
+             'the game draws sprites: the player colour tinted in, the ground shadow, 16 facings, the standing pose '
+             'and the run on the stride. Last night\'s model stands beside each, so you can see what changed.'),
     'colonists': dict(
         title='Colonist Infantry Models', h1='The Colonists\' infantry, modelled',
         lede='The Colonists\' infantry as 3D models: both forms of the Legionnaire, both forms of the Slinger, and the '
@@ -236,7 +269,13 @@ def unit(kind, label, stem, code, speed, folder, source=None, field=True, light=
     return u
 
 
-def page(faction, final, legionnaire=None, extras=()):
+CROP_Y = {'colonists': 0, 'syndicate': 0, 'cults': 0, 'gdo': 44}   # close-up crop (top) per faction, 320 x 384
+
+
+def page(faction, final, legionnaire=None, extras=(), before=None, before_legionnaire=None, cu_before=None,
+         cu_after=None):
+    """`before` (and `before_legionnaire`): the overnight renders, shown beside the new ones; `cu_before`/`cu_after`:
+    close-ups at the painting's scale (fid/cu_aligned.sh), named <kind> or <kind>_<look>."""
     f = FACTIONS[faction]
     units, missing = [], []
     for kind, label, stem, code, speed in f['units']:
@@ -248,10 +287,25 @@ def page(faction, final, legionnaire=None, extras=()):
             if not os.path.exists(os.path.join(folder, 'sprite.json')):
                 missing.append(f'{label}{", " + look_label if look else ""}')
                 continue
-            units.append(unit(kind, f'{label}{", " + look_label if look else ""}', stem + suffix,
-                              code[look] if isinstance(code, dict) else code, speed, folder,
-                              source=f'art/variants/{kind}/{look}' if look else None,
-                              field=not look, light=bool(look)))
+            u = unit(kind, f'{label}{", " + look_label if look else ""}', stem + suffix,
+                     code[look] if isinstance(code, dict) else code, speed, folder,
+                     source=f'art/variants/{kind}/{look}' if look else None, field=not look, light=bool(look))
+            bbase = before_legionnaire if (before_legionnaire and kind.endswith('_legionnaire')) else before
+            if bbase and os.path.exists(os.path.join(bbase, name, 'sprite.json')):
+                u.update(before=os.path.join(bbase, name),
+                         before_caption='Before (last night\'s model), as the game draws it, enlarged 4×',
+                         model_caption='Now, as the game draws it, enlarged 4×')
+            if cu_before and cu_after and os.path.exists(os.path.join(cu_after, name + '.png')):
+                y = CROP_Y[faction]
+                box = (96, y, 416, y + 384)
+                u['closeups'] = [
+                    dict(image=os.path.join(PREVIEWS, stem + suffix + '.jpg'), crop=box,
+                         caption=f'The concept, {u["concept_code"]}, at its own scale'),
+                    dict(image=os.path.join(cu_before, name + '.png'), crop=box,
+                         caption='Before: last night\'s model, same camera, facing and scale'),
+                    dict(image=os.path.join(cu_after, name + '.png'), crop=box,
+                         caption='Now: the model after the fidelity pass')]
+            units.append(u)
     notes = list(NOTES.get(faction, ()))
     if missing:
         notes.append('Not finished tonight: ' + ', '.join(missing) + '.')
@@ -275,6 +329,10 @@ if __name__ == '__main__':
     ap.add_argument('out')
     ap.add_argument('--legionnaire')
     ap.add_argument('--armour', help='the Legionnaire\'s armour-brightness figure (study 0006)')
+    ap.add_argument('--before', help='the overnight renders (one folder per kind), shown beside the new ones')
+    ap.add_argument('--before-legionnaire', help='the overnight Legionnaire renders')
+    ap.add_argument('--cu-before', help='close-ups of the overnight models at the painting\'s scale')
+    ap.add_argument('--cu-after', help='close-ups of the new models at the painting\'s scale')
     a = ap.parse_args()
     extras = []
     if a.armour:
@@ -284,4 +342,5 @@ if __name__ == '__main__':
                                 'the Slinger wears the same.',
                            caption='Facing south-east on dirt, 64 px enlarged 4×: the concept, my first model, the '
                                    'darkened one (used). Top the sabre form, below the rifle form.'))
-    print(build(page(a.faction, a.final, a.legionnaire, extras), a.out))
+    print(build(page(a.faction, a.final, a.legionnaire, extras, a.before, a.before_legionnaire, a.cu_before,
+                     a.cu_after), a.out))
