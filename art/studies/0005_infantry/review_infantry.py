@@ -172,7 +172,7 @@ FACTIONS = [
                 'frame must allow them. The grounds differ a little: the Militant\'s Metabolism and Both and the '
                 'Disciple\'s Constitution are darker. Only the paintings have them.'],
          settled='Settled on 17 Dec ("Ok these look good"): the sixteen looks, as chosen in the Cults rounds.'),
-    dict(key='colonists', name='Colonists', status='In review', box=(130, -40, 512, 425),
+    dict(key='colonists', name='Colonists', status='Settled', box=(130, -40, 512, 425),
          units=[('Legionnaire', 'Two forms: a sabre or a rifle', [('Sabre', 'legionnaire/concept'),
                                                                    ('Rifle', 'legionnaire/concept_rifle')]),
                 ('Slinger', 'Two forms: a missile salvo at air, or the rifle', [('Missile', 'slinger/concept'),
@@ -201,7 +201,9 @@ FACTIONS = [
                 'The Slinger\'s upright launcher stands well above its head, higher than the Gunner\'s muzzle and '
                 'the Disciple\'s staff: its paintings were framed lower for it, the page gives the Colonists the '
                 'headroom, and the sprite frame must allow it.'],
-         ask='Anything to change on the Colonists, or are they settled?'),
+         settled='Settled on 17 Dec ("Looks good"): the Legionnaire L3-N-LC28 and L5-N-LG7, the Slinger '
+                 'L10-P-SM37 and L5-N-LG56, the Psion L3-N-PS22, their eyes one pale blue for every player. All '
+                 'four factions\' infantry are now settled; the models start with the Legionnaire.'),
 ]
 
 

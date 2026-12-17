@@ -1,0 +1,37 @@
+# 0003 — Looks: several models for one kind (the Cults' augmented infantry)
+
+- **Date**: 2026-12-17T08:07:41Z
+- **Kind**: request
+- **Assets**: recruit, militant, gunner, disciple
+- **Approved**: —
+- **Answers**: —
+
+## What
+1. **Looks.** The design gives each Cults infantry type four looks, chosen by the unit's AugmentationState
+   (`factions/cults/augmentation.md > Augmented looks`: "One model per augmentation combination": unaugmented,
+   Enhanced Constitution, Improved Metabolism, both; 16 for the Recruit, Militant, Gunner and Disciple; research level
+   never changes the look). The user chose all sixteen concepts (study 0005, settled 2026-12-17), and the models are
+   being made now. The contract has one model per kind. Please give a kind a way to have several looks, picked by the
+   unit's state.
+
+   A proposal, yours to decide: each look is a whole asset with the same parts, animations and frame counts as the
+   kind's own; `art/assets/<kind>/` stays the unaugmented look, and each other look sits beside it, e.g.
+   `art/assets/<kind>/looks/<look>/` (`<look>`: `constitution`, `metabolism`, `both`), rendered to
+   `crates/game/assets/sprites/<kind>/looks/<look>/`, the client choosing by AugmentationState. Until you decide, the
+   augmented looks' sources live in `art/variants/<kind>/<look>/` (asset.toml and model.py, like any asset), outside the
+   contract's folder; I'll move them where the contract says.
+
+   Improved Metabolism changes MaxSpeed with the research level; the looks' runs are drawn at the unit's base MaxSpeed
+   (the stride's frames follow the distance anyway).
+
+2. **Kinds not yet in the sim.** I'm modelling the other infantry the design names, in folders named as the sim would
+   name them by the Legionnaire's pattern: `drone_operator`, `missile_slinger` (`slinger_missile.md`),
+   `rifle_slinger` (`slinger_rifle.md`), `psion`. If the sim's names come out different, tell me and I'll rename
+   the folders.
+
+## Notes for integration
+Nothing is delivered with this entry. The infantry models come to you as deliveries once the user approves them;
+the Legionnaire (both forms) is first.
+
+## Verification
+—
