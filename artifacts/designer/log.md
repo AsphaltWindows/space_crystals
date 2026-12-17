@@ -3189,3 +3189,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Q0296 answered (0788): Recruits enter at 8 su (entering isn't affected by the lack of a tool); the rest stays 4 su.
 - Projectile speeds (0789): Rocketman 832 su/s, Grenadier 512 su/s (refs: reaction-dodge at max range; SC2 Fungal scaled ~600-770).
 - 0790: Reinforced Barrels PK figures corrected to 3 → 4.
+- Upgrade bonuses (0791): Rocketman +20, Grenadier +15, Gunner +3, Psion +4; others confirmed; Peacekeeper +1 vs +2 pending.

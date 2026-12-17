@@ -17,7 +17,7 @@ The Colonists' basic ranged combat infantry. Shares an identical physical profil
 ## MaxShields - 15 (**settled**, user, 2026-12-16: "we should not just be randomly giving units a bunch of shields"; was 10)
 ## PointArmor - 0 (**settled**, user, 2026-12-16)
 ## FullArmor - 0 (**settled**, user, 2026-12-16)
-## Upgrades per level - +1 Damage (Energy Weapons; factions/colonists/structures/fusion_core.md > Research); +1 / +1 armour (Adaptive Suits; factions/colonists/structures/structural_analyzer.md > Research) (designer placeholders, 2026-12-14).
+## Upgrades per level - +1 Damage (Energy Weapons; factions/colonists/structures/fusion_core.md > Research); +1 / +1 armour (Adaptive Suits; factions/colonists/structures/structural_analyzer.md > Research) (designer placeholders, 2026-12-14; **confirmed by the user, 2026-12-16**).
 ## SightRange - 5 grid units
 ## Destructible - true
 ## Groupable - true

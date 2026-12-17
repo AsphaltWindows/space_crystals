@@ -22,7 +22,7 @@
 ## PointArmor - 0 (**settled**, user, 2026-12-16; was 1: Agents and Grenadiers are very similar in toughness, no armour, more HP than the Peacekeeper: systems/units.md > Infantry relationships > Toughness)
 ## FullArmor - 0 (**settled**, user, 2026-12-16; was 1)
 ## SightRange - 5
-## Upgrades per level - +10 total area Damage (Explosive Weapons) (designer placeholders, 2026-12-14; factions/syndicate/structures/chemical_plant.md > Research; +1 / +1 armour (Combat Suits) (factions/syndicate/structures/forge.md > Research))
+## Upgrades per level - **+15 total area Damage** (Explosive Weapons; user, 2026-12-16; 75 → 120 at level 3; was +10) and +1 / +1 armour (Combat Suits; user, 2026-12-16: confirmed) (designer placeholders, 2026-12-14; factions/syndicate/structures/chemical_plant.md > Research; +1 / +1 armour (Combat Suits) (factions/syndicate/structures/forge.md > Research))
 ## TunnelSpaceCost - 1
 
 ## UnitBaseAttributes[HeavyInfantry]:
