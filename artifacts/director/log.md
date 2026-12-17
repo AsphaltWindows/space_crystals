@@ -242,3 +242,16 @@
 - **The editor survey** (read-only, Opus): C0 is needed (the gestures and undo reach the ground only through `EditorDoc`); its map went into C0's brief, C1's into `m21-plan.md` > For C1.
 - **M21-C0** (the editor's Arena document, nothing the player sees) at WIP after one batch; C0b launched 09:19.
 - Open with the user: whether to resume R2 (the second build slot held for it).
+
+## 2026-12-17, midday (M21: the Arena playable, after the fight, files, research, prices)
+- Merged: C1a (the first playable slice: the menu, the sides, placing, Start; `63720b2a7`), C2a (the results,
+  Restart, Edit; `0f8c299a5`), C2b (setups saved and loaded by name; `7257ff7b5`), C3a (the research panel;
+  `b1f474555`), S3 (prices and each side's totals; `d2e58aa84`). Every gate green; the last at 4917 tests.
+- Client phases ran in three batches each (write, build, tests and docs); when the last batch stopped short of its
+  checks, the Director ran fmt, clippy, the placeholder list and the gate itself. C2b's gate caught three clippy
+  lints in new tests (lesson in the insights).
+- Q0305 filed (an unsaved setup): C2b proceeds as the map editor guards a map.
+- Order changed: C3 (research, totals, each object's settings) ahead of C1b (moving and turning, ghosts, the problems
+  panel), since research changes a fight's outcome and 0814's check 2 needs it.
+- C3b (the totals) running; C3c (a caster's energy, a Cults unit's augmentation) briefed; C3d (occupants) next.
+- R2 still paused, awaiting the user; one build slot in use.
