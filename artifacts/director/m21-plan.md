@@ -47,7 +47,7 @@ The plan for `core/arena.md` (change entries 0814 and 0815). The Director adopte
 - It has `think(&Sim) -> Vec<PlayerCommand>` through View and Turn.
 - The client's `AiPlayers` holds it beside `Ai`.
 - **Hold**: one Hold order to every own unit on the map at the start. Units held in a structure fire by themselves.
-- **Attack-move**: the AI's idle units attack-move at the enemy object nearest the AI army's centroid, ties broken by `ObjectId`. They are re-aimed when that object is gone.
+- **Attack-move**: each unit's target is the enemy object nearest the AI army's centroid that the unit can hit (the gate's own test), ties broken by `ObjectId`, or the nearest of all when it can hit none; a unit keeps its target while the target lives. A unit is sent when its target changes and, at rest, when its target is more than 1 grid unit from where it was sent. (Revised after M21-AI: one target for the whole army sent ground units at an aircraft above them, and re-ordered a unit at rest beside a target it couldn't reach every tick.)
 
 ### The client
 - **The setup screen is built on the map editor** (0818: the user chose to reuse the editor's terrain and placement tools on the Arena's own ground). The editor's terrain tools and placement run on an Arena document: its terrain a `MapDef`, its objects the Arena part's, never `MapDef::spawns`. The Arena keeps its own screen, panels and files, and the map editor gets no Arena mode the player can see. Whether the editor's systems need a generalising refactor before C1 (a document that is a map or an Arena setup) is decided when C1 is briefed.
