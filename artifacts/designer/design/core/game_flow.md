@@ -5,6 +5,7 @@
 ## Main Menu
 Shown when the game opens. Options (user):
 - **Custom Game**: opens the Custom Game menu (below).
+- **Arena**: opens the Arena setup, a test mode for fights (user, 2026-12-17; core/arena.md).
 - **Map Editor**: opens the map editor (core/map_editor.md).
 - **Load Replay**: opens the replay list (Replays, below).
 - **Exit**: closes the game (designer reading: at once, no confirmation).
