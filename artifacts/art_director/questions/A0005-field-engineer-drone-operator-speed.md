@@ -7,7 +7,7 @@
 ## Question
 What are the Field Engineer's and the Drone Operator's MaxSpeeds now?
 
-The speed tiers (user, 2026-12-16) set the Peacekeeper to 144 su/s, but they don't list these two. Both docs still give 4 su/frame, which is 64 su/s, the Peacekeeper's speed before the tiers. The Field Engineer's line says both "as the Peacekeeper" (now 144) and "4 su/frame" (64), so the two parts disagree.
+The speed tiers (user, 2026-12-16) set the Peacekeeper to 144 su/s, but they don't list these two. Both docs still give 4 su/frame, written at 16 frames per second, so 64 su/s: the Peacekeeper's speed before the tiers. The Field Engineer's line says both "as the Peacekeeper" (now 144) and "4 su/frame" (64), so the two parts disagree.
 
 ## Context
 - An infantry unit's run is drawn for its speed: each step covers the ground the unit moves in that time, so the planted foot doesn't slide. At 144 su/s one stride cycle (0.5 s) covers 72 su; at 64 su/s, 32 su. A run drawn for the wrong speed slides visibly at game size.

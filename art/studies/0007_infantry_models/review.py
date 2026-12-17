@@ -56,6 +56,25 @@ FACTIONS = {
 
 # Filled from the modellers' reports and my own review: per faction the page's notes and ask, per kind its notes.
 NOTES = {
+    'cults': [
+        'Sixteen models: each unit plain and with Enhanced Constitution, Improved Metabolism and both, one look each '
+        'from one script (<code>art/kit/cults.py</code>). The plain looks stand on the ground at the top; each '
+        'augmented look follows its unit, in one player\'s colours.',
+        'One cloth tone per look across the four units, not each painting\'s own exposure, so a squad reads as one '
+        'faction. Brightness matches the paintings at game size within the spread between the paintings themselves.',
+        'Player colour on the cloth, as settled: the head wrap, the scarf, the sash, the trouser patch, and the '
+        'Disciple\'s hood and shawl. The game\'s player blue is brighter than the paintings\' navy; it shows most on '
+        'the Disciple, whose hood and shawl are half the figure.',
+        'The crystals take the paintings\' pale aqua, not the game\'s placeholder cyan. The crystals\' colour is still '
+        'open, to be settled with the crystal patch\'s look; it is one constant in the script.',
+        'Each run is drawn at the unit\'s base speed (the Recruit, the Militant and the Disciple 144 su/s, the Gunner '
+        '128). Improved Metabolism plays the same steps faster (the design\'s stride rule), so the feet stay planted '
+        'at every research level.',
+        'Only the plain looks can go to the Director now: the game draws one sprite per kind, and I\'ve asked the '
+        'Director for looks (request 0003). The augmented looks\' sources wait in <code>art/variants/</code>.',
+        'Not made yet: attacks (the Gunner\'s bipod among them), deaths and the Disciple\'s illusions; the game '
+        'doesn\'t draw them yet.',
+    ],
     'syndicate': [
         'Three models on the shared kit with the Syndicate\'s own legs (<code>art/kit/syndicate.py</code>): the canon '
         'stilts you saved, hips at 25 su and knees at 17, each pad straight under its knee, never flat-footed. The '
@@ -107,6 +126,8 @@ NOTES = {
     ],
 }
 ASKS = {
+    'cults': '<b>To answer:</b> which of these are ready for the Director? And the Disciple\'s hood: keep the game\'s '
+             'bright player colour, or ask the Director for a darker shade of it for cloth, as painted?',
     'syndicate': '<b>To answer:</b> which of the three are ready for the Director? And should they be bulkier above '
                  'the waist, as painted, or keep the block-outs\' slimmer proportions?',
     'gdo': '<b>To answer:</b> which of the five are ready for the Director? And is the raised shield clear enough, or '
@@ -115,6 +136,20 @@ ASKS = {
                  'infantry unit? And anything to change on the Slinger or the Psion?',
 }
 UNIT_NOTES = {
+    'recruit_metabolism': [
+        'The low crouch, the glowing veins and eyes, and the wrap\'s loose end streaming out behind, made thick enough '
+        'to hold together edge-on. In full light it reads brighter than painted.'],
+    'militant': [
+        'The left hand holds the rear half of the handguard, not the fore-end as painted: the shared arm can\'t reach '
+        'that far at this size, so the chest turns a little to the side instead. The rifle\'s old wood stays '
+        'orange-brown, apart from a red player\'s colour (the red panels).'],
+    'gunner': [
+        'The long rifle rises above the head in every facing, as painted. Its bipod comes with the attack.'],
+    'disciple': [
+        'The hood and shawl in full player colour where the painting shades them navy. The glowing eyes are modelled '
+        'larger than real eyes, the size they are painted, so they show at game size.'],
+    'disciple_constitution': [
+        'A short capelet ending at the upper chest, the crystal-studded arms bare below it, as C7-P-DC11 paints it.'],
     'guard': [
         'The level laser sits in the forearm housing, chunkier and aimed about 18° inward, as painted. Beside a red '
         'player\'s colour it still reads apart, a thin line against a flat panel (the red panels).',
@@ -171,6 +206,14 @@ UNIT_NOTES = {
         'The dreadlocks are rigid. Should they sway when it runs?'],
 }
 TEXT = {
+    'cults': dict(
+        title='Cults Infantry Models', h1='The Cults\' infantry, modelled',
+        lede='The Cults\' infantry as 3D models: the Recruit, the Militant, the Gunner and the Disciple, each plain and '
+             'in its three augmented looks, built in Blender from the concepts you chose and rendered by the '
+             'Director\'s render tool. Everything here is drawn the way the game draws sprites: the player colour '
+             'tinted in, the ground shadow, 16 facings, the standing pose and the run on the stride. Once you approve '
+             'them, the plain looks go to the Director; the augmented ones wait until the game can show a look per '
+             'kind.'),
     'colonists': dict(
         title='Colonist Infantry Models', h1='The Colonists\' infantry, modelled',
         lede='The Colonists\' infantry as 3D models: both forms of the Legionnaire, both forms of the Slinger, and the '

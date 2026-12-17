@@ -21,8 +21,13 @@
    augmented looks' sources live in `art/variants/<kind>/<look>/` (asset.toml and model.py, like any asset), outside the
    contract's folder; I'll move them where the contract says.
 
-   Improved Metabolism changes MaxSpeed with the research level; the looks' runs are drawn at the unit's base MaxSpeed
-   (the stride's frames follow the distance anyway).
+   Improved Metabolism changes MaxSpeed with the research level; the looks' runs are drawn at the unit's base MaxSpeed,
+   and stay right at every level because a speed change plays the same steps faster (`systems/units.md >
+   StrideMovement > Rules`).
+
+   One thing your render tool does today: it names `sprite.json`'s `kind` after the asset's folder, so
+   `art/variants/recruit/constitution/` renders as kind `constitution`. The layout you choose should give both the kind
+   and the look. All sixteen looks are modelled and on the user's review page (2026-12-17); none is approved yet.
 
 2. ~~Kinds not yet in the sim.~~ **Correction (2026-12-17, same night)**: I misread the kind registry; every infantry
    kind is already in the sim (`DroneOperator`, `SlingerMissile`, `SlingerRifle`, `Psion` among them). The folders

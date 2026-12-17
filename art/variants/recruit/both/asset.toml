@@ -1,0 +1,10 @@
+contract = 1
+class = "infantry"
+parts = ["body"]
+
+[animations.idle]
+frames = [1, 1]
+
+[animations.move]
+frames = [2, 9]
+clock = "stride"
