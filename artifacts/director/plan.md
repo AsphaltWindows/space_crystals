@@ -5111,5 +5111,5 @@ Last triaged: 0610.
 | 0807 **The Grenadier's price kept (150, 10 s), no longer a placeholder** | **done** 2026-12-17: the build's numbers; the Hideout recipe's comment calling them placeholders removed (`3090aa804`) |
 | 0808 **The Militant's price kept for now (20 and a Recruit, 2 s)** | **done, nothing to build** 2026-12-17 (the build's) |
 | 0809 **The Gunner's price kept for playtesting (40 and a Recruit, 2 s)** | **done, nothing to build** 2026-12-17 (the build's) |
-| 0810 **The Disciple trains in 5 s** | **queued** as **M19-E** (triaged 2026-12-17: a numbers phase of its own, Sonnet: the Cathedral's recipe 20 s → 5 s, its price unchanged; check as a test: a Disciple comes out of the Cathedral 5 s after it is queued; the tests and goldens it moves) |
+| 0810 **The Disciple trains in 5 s** | **in progress** as **M19-E** (Sonnet, `m6-briefs/m19-e-disciple-5s.md`, **launched** 2026-12-17 00:09 in M16-C2's slot, seeded from its worktree (master-built); triaged 2026-12-17: a numbers phase of its own, Sonnet: the Cathedral's recipe 20 s → 5 s, its price unchanged; check as a test: a Disciple comes out of the Cathedral 5 s after it is queued; the tests and goldens it moves) |
 | 0014 GDO Airfield and aircraft | **done** (audit 2026-12-12: M6-GH1 `0cf082c4`; `tests/airfield`). Was: queued (Later: air) | |
