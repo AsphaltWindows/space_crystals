@@ -16,7 +16,8 @@ painting is shifted so that its lowest foot stands on FEET: the Cults' augmented
 their frames (Constitution and the Disciple about 21 px at the close-up scale, Metabolism and Both about 61), and their
 feet were cut off. The Colonists' frame starts higher (box): the Slinger's paintings sit 96 px lower in theirs (render.py
 --lift 8) for its upright launcher, which stands well above its head; above the others' paintings, their own top
-rows are mirrored (plain ground).
+rows are mirrored (plain ground). Parts painted in the player's hue that keep one colour for every player (FIXED: the
+Colonists' visors, the Psion's eyes and grey-blue face) are left out of the red and of the shares.
 
 python3 review_infantry.py OUT_PATH WORK_DIR   (run from the repository root; writes OUT_PATH, the page, and
 WORK_DIR/gdo7f/ with coded close-ups and CODES.txt)
@@ -35,6 +36,12 @@ TEAM_HUE, TEAM_HALF = 155, 18   # the player-colour blue, on PIL's 0-255 hue sca
 RED_HUE = 0
 TRUE_PX = 69                    # one 64 px tile at true size: a 1920 px screen shows 28 tiles across
 FEET = 407                      # the line-up's feet line in the 512 px close-up (GDO's and the Syndicate's stand on it)
+FIXED = {  # painted in the player's hue but the same for every player: boxes in the 512 px close-up (x0, y0, x1, y1).
+    # The user, 2026-12-17, on the Colonists' visors and the Psion's eyes: "They shouldn't follow the player color";
+    # the Psion's grey-blue face and the highlights in his hair fall in the hue too.
+    'legionnaire/concept': [(246, 99, 288, 131)], 'legionnaire/concept_rifle': [(246, 100, 288, 130)],
+    'slinger/concept': [(250, 165, 289, 188)], 'slinger/concept_rifle': [(248, 164, 296, 188)],
+    'psion/concept': [(228, 62, 289, 130)]}
 CULT_LOOKS = (('Base', 'concept'), ('Constitution', 'concept_constitution'), ('Metabolism', 'concept_metabolism'),
               ('Both', 'concept_both'))   # the Cults' four looks, one per augmentation (factions/cults/augmentation.md)
 
@@ -187,16 +194,14 @@ FACTIONS = [
                 'on the shoulder domes and chest plates, the Psion\'s guards and the Slinger\'s launcher band '
                 '(the Legionnaire with the sabre shows the most: in the rifle form the rifle covers its chest '
                 'plate). In red, the domes read at once.',
-                'The page\'s red turns everything in the player\'s blue hue: here also the glowing visors and, a '
-                'little, the Psion\'s grey-blue face. The face\'s red tint is the page\'s only; in the game only '
-                'the parts marked as player colour change.',
+                'The visors and the Psion\'s eyes glow one colour for every player, the pale blue they are '
+                'painted in (your call, 17 Dec: "They shouldn\'t follow the player color"). The page\'s red now '
+                'leaves them, and the Psion\'s grey-blue face, as painted, and the shares leave them out. At game '
+                'size the eyes are a pixel.',
                 'The Slinger\'s upright launcher stands well above its head, higher than the Gunner\'s muzzle and '
                 'the Disciple\'s staff: its paintings were framed lower for it, the page gives the Colonists the '
                 'headroom, and the sprite frame must allow it.'],
-         ask='The visors and the Psion\'s eyes glow in the same blue as the player colour. Should they follow the '
-             'player colour (red for a red player, as the page shows), or glow one fixed colour for every '
-             'player? I\'d make them player colour: a fixed blue would put the blue player\'s colour on a red '
-             'player\'s faces. Anything else on the Colonists?'),
+         ask='Anything to change on the Colonists, or are they settled?'),
 ]
 
 
@@ -206,17 +211,32 @@ def uri(im, fmt='JPEG'):
     return f'data:image/{fmt.lower()};base64,' + base64.b64encode(buf.getvalue()).decode()
 
 
-def team_weight(im):
-    """How much each pixel is player colour: the blue's hue, saturated and not too dark."""
+def team_weight(im, fixed=None):
+    """How much each pixel is player colour: the blue's hue, saturated and not too dark; none inside fixed (a 0-1 mask
+    of the parts that keep their colour for every player)."""
     h, s, v = (np.asarray(c).astype(float) for c in im.convert('HSV').split())
     d = np.abs((h - TEAM_HUE + 128) % 256 - 128)
-    return np.clip((TEAM_HALF - d) / 6, 0, 1) * np.clip((s - 60) / 50, 0, 1) * np.clip((v - 30) / 30, 0, 1)
+    w = np.clip((TEAM_HALF - d) / 6, 0, 1) * np.clip((s - 60) / 50, 0, 1) * np.clip((v - 30) / 30, 0, 1)
+    return w if fixed is None else w * (1 - fixed)
 
 
-def recolour(im):
+def fixed_mask(stem, size, tile=False):
+    """FIXED's boxes for stem as a 0-1 mask over an image of size (w, h): the 512 px close-up, or with tile the whole
+    64 px tile (the close-up is CLOSE of the 1024 px tile)."""
+    m = np.zeros(size[::-1])
+    for x0, y0, x1, y1 in FIXED.get(stem, ()):
+        if tile:
+            k = (CLOSE[2] - CLOSE[0]) / 512 / 16
+            x0, x1, y0, y1 = (CLOSE[0] / 16 + x0 * k, CLOSE[0] / 16 + x1 * k, CLOSE[1] / 16 + y0 * k,
+                              CLOSE[1] / 16 + y1 * k)
+        m[round(y0):round(y1), round(x0):round(x1)] = 1      # the tile's pixels mostly inside
+    return m
+
+
+def recolour(im, fixed=None):
     """The player colour turned to red, as a second player would see it."""
     h, s, v = (np.asarray(c).astype(float) for c in im.convert('HSV').split())
-    w = team_weight(im)[..., None]
+    w = team_weight(im, fixed)[..., None]
     red = Image.merge('HSV', [Image.fromarray(x.astype(np.uint8)) for x in ((h + RED_HUE - TEAM_HUE) % 256, s, v)])
     a, b = np.asarray(im.convert('RGB')).astype(float), np.asarray(red.convert('RGB')).astype(float)
     return Image.fromarray((a * (1 - w) + b * w).astype(np.uint8))
@@ -231,10 +251,10 @@ def figure_mask(im):
     return (np.linalg.norm(a - g, axis=2) > 45) & ~shadow
 
 
-def team_share(im):
+def team_share(im, fixed=None):
     """The share of the figure in player colour."""
     fig = figure_mask(im)
-    return team_weight(im)[fig].sum() / max(fig.sum(), 1)
+    return team_weight(im, fixed)[fig].sum() / max(fig.sum(), 1)
 
 
 def feet_line(im):
@@ -283,10 +303,11 @@ def squad(tiles, scale, alt, cls='sq'):
                    for i, t in enumerate(tiles))
 
 
-def strip(tiles, scale, cls, names):
+def strip(tiles, scale, cls, names, fixed=None):
     """The tiles in blue, then in red."""
+    reds = [recolour(t, f) for t, f in zip(tiles, fixed or [None] * len(tiles))]
     return (f'<div>{squad(tiles, scale, [n + ", blue" for n in names], cls)}</div>'
-            f'<div>{squad([recolour(t) for t in tiles], scale, [n + ", red" for n in names], cls)}</div>')
+            f'<div>{squad(reds, scale, [n + ", red" for n in names], cls)}</div>')
 
 
 def option_card(f, k, label, code, path, mine, whose='me'):
@@ -368,10 +389,11 @@ def faction_html(f, work):
     if 'units' not in f:
         return ''
     looks = [(u, role, label, stem) for u, role, ls in f['units'] for label, stem in ls]
-    shares, lineup, tiles, squad_t, prev = {}, '', '', [], None
+    shares, lineup, tiles, squad_t, squad_f, prev = {}, '', '', [], [], None
     for unit, role, label, stem in looks:
         im, t = close_preview(stem)
-        shares[stem] = f'{round(100 * team_share(im))}%'
+        fx, ft = fixed_mask(stem, im.size), fixed_mask(stem, t.size, tile=True)
+        shares[stem] = f'{round(100 * team_share(im, fx))}%'
         name = unit + (f' ({label})' if label else '')
         code = f.get('codes_final', f.get('codes', {})).get(stem)
         x0, y0, x1, y1 = f['box']
@@ -381,13 +403,14 @@ def faction_html(f, work):
                    f'<figcaption><span class="name">{name}</span>'
                    f'{f"<span class=role>{role}</span>" if unit != prev else ""}'
                    f'{f"<code>{code}</code>" if code else ""}</figcaption></figure>')
-        tb, tr = t.resize((192, 192), Image.NEAREST), recolour(t).resize((192, 192), Image.NEAREST)
+        tb, tr = t.resize((192, 192), Image.NEAREST), recolour(t, ft).resize((192, 192), Image.NEAREST)
         tiles += (f'<figure><div class="two"><img class="px" src="{uri(tb, "PNG")}" width="192" height="192" '
                   f'alt="{name} at game size in blue, three times enlarged"><img class="px" src="{uri(tr, "PNG")}" '
                   f'width="192" height="192" alt="{name} at game size in red, three times enlarged"></div>'
                   f'<figcaption><span class="name">{name}</span><span class="share">player colour '
                   f'{shares[stem]} of the figure</span></figcaption></figure>')
         squad_t.append(t)
+        squad_f.append(ft)
         prev = unit
     names = [u + (f' ({lb})' if lb else '') for u, _, lb, _ in looks]
     notes = ''.join(f'<li>{n.format(**shares)}</li>' for n in f['notes'])
@@ -405,7 +428,7 @@ def faction_html(f, work):
   <div class="block"><h3>At game size, in two players' colours</h3><p class="muted">The 64 px tile, enlarged three times: in blue, and with the blue turned to red.</p>
     <div class="tiles">{tiles}</div></div>
   <div class="block"><h3>Together at true size</h3><p class="muted">One tile each, at the size a 1920 px screen shows it.</p>
-    <div class="squad">{strip(squad_t, 1, "true", names)}</div></div>
+    <div class="squad">{strip(squad_t, 1, "true", names, squad_f)}</div></div>
   <div class="block notes"><h3>My notes</h3><ul>{notes}</ul></div>
   {extra}
   {closing}

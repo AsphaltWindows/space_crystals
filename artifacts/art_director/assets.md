@@ -105,6 +105,8 @@ Infantry review (2026-12-17): the sixteen looks together, a line per unit (the u
 
 ## Colonists
 
+Infantry review (2026-12-17): the Legionnaire's and the Slinger's two forms and the Psion together (page v8, v9). The eyes keep one colour for every player, not player colour (the user: "They shouldn't follow the player color"); player colour 8 to 17% of the figure.
+
 | Asset | Kind | Design | Size | Status | Approved | Notes |
 |---|---|---|---|---|---|---|
 | Drone | HoverVehicle | colonists/units/drone.md | 36x36 su (placeholder) | planned | | worker; deploys into Beacons; one base frame with the Observer and Transporter (0723) |
