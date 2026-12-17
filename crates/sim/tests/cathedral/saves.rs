@@ -46,7 +46,8 @@ impl Game {
 }
 
 /// A game with two Disciples queued, the first trained and regenerating its energy, the second mid-training, goes on
-/// alike after a save at every stage, tick by tick, its energy included, and its replay plays back to the same state.
+/// alike after a save at every stage (the second Disciple trains from tick 80 to 160 after the queueing, so the save at
+/// 120 is mid-training), tick by tick, its energy included, and its replay plays back to the same state.
 #[test]
 fn a_game_with_disciples_goes_on_alike_after_a_save_and_in_a_replay() {
     let (t, order) = filled(3);
@@ -61,7 +62,7 @@ fn a_game_with_disciples_goes_on_alike_after_a_save_and_in_a_replay() {
     game.until(FRAMES, "the first Disciple out", |t| !produced(t).is_empty());
     assert_eq!(energy(&game.t, order[0]), Some(50.0));
     game.save(); // A Disciple at its start.
-    game.until(FRAMES, "regenerating", |t| t.sim().tick() == start + FRAMES + 100);
+    game.until(FRAMES, "regenerating", |t| t.sim().tick() == start + FRAMES + 40);
     game.save(); // Mid-training, a Disciple regenerating.
     let saved = energy(&game.t, order[0]).unwrap();
     assert!(saved > 50.0 && saved < 200.0, "{saved}");

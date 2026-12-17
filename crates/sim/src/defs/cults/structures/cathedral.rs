@@ -40,7 +40,7 @@ pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {
                 Recipe {
                     kind: ObjectKind::Disciple,
                     cost: 75,
-                    frames: secs(20.0),
+                    frames: secs(5.0),
                     requires: &[],
                     supplies: 0,
                 },
@@ -90,7 +90,7 @@ mod tests {
 
     /// 2 tall and 3 wide, ABAC, MaxHP 400, PointArmor 1, FullArmor 6 (the building armour rule's n = 1), SightRange 4,
     /// not Groupable, behind a Temple. Its pool: Recruits walk in at side B and come out of side
-    /// C, 10 of them, reserved ones counted; it trains them into Disciples, for 75 Space Crystals in 320
+    /// C, 10 of them, reserved ones counted; it trains them into Disciples, for 75 Space Crystals in 80
     /// frames each, out of side C, the recipe behind no other building. Recruits build it from outside for 250 Space
     /// Crystals in 640 frames with one of them, from 10% HP.
     #[test]
@@ -112,7 +112,7 @@ mod tests {
         let recipes: Vec<_> = (production.recipes.iter())
             .map(|r| (r.kind, r.cost, r.frames, r.requires))
             .collect();
-        assert_eq!(recipes, [(ObjectKind::Disciple, 75, 320, &[][..])]);
+        assert_eq!(recipes, [(ObjectKind::Disciple, 75, 80, &[][..])]);
         assert_eq!(production.recruitment, None);
         let holds = CATHEDRAL.doors().expect("its pool");
         assert_eq!(

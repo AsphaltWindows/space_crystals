@@ -1,7 +1,7 @@
 //! The Cathedral's training (`factions/cults/structures/cathedral.md > Training`), the Armory's pool path as data,
 //! re-run on the Cathedral through the gate, one test binary:
 //! - `training`: Q pays 75 Space Crystals and reserves the Recruit that entered first, a Disciple comes out of side C
-//!   320 ticks later with 50 energy, toward the rally point, and reaches 200 energy 300 s after; X gives the Recruit
+//!   80 ticks later with 50 energy, toward the rally point, and reaches 200 energy 300 s after; X gives the Recruit
 //!   and the Space Crystals back; group Q; the refusals;
 //! - `pool`: a Release lets a Recruit out unchanged after 4 ticks, Eject All leaves the reserved Recruits inside, the
 //!   capacity counts the reserved ones, and a Cathedral destroyed lets everyone out, refunded, a Disciple trained and
@@ -37,7 +37,8 @@ const TEMPLE: ObjectKind = ObjectKind::Temple;
 
 /// `factions/cults/structures/cathedral.md > Placeholder stats`: the Disciple's price.
 const PRICE: u32 = 75;
-const FRAMES: Tick = 320;
+/// `factions/cults/structures/cathedral.md > Training` and `factions/cults/units/disciple.md > Cost`: 5 s, 80 frames.
+const FRAMES: Tick = 80;
 
 /// The Cathedral of [`base`].
 const C1: ObjectId = ObjectId(1);

@@ -135,7 +135,7 @@ Portals > Portal Exits (energy doorway)`).
   `saves.rs`), each tick under the invariants.
 - **The Cathedral** (`factions/cults/structures/cathedral.md > Training`, which trains as the Armory does): the pool
   path as data, with no code of its own (`defs/cults/structures/cathedral.rs`: Recruits in at B, 10 of them counting the
-  reserved, out at C; its one recipe, the Disciple, of 1 Recruit, 75 Space Crystals and 320 frames): its training,
+  reserved, out at C; its one recipe, the Disciple, of 1 Recruit, 75 Space Crystals and 80 frames): its training,
   Release, Eject All, X's refund and destruction are the pool building's above. Recruits build it while their player
   owns a Temple (`StructureDef::requires`, `Reject::Requires(Temple)` as the Build is given); losing the Temple later
   cancels nothing. Its Disciple keeps the Recruit's damage and its Augmentations (infantry) and comes out with its

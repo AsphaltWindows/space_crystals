@@ -5,12 +5,12 @@
 use super::*;
 
 /// With a Temple owned and a Recruit inside, KindMenu\[Plain\] Q costs 75 Space Crystals and
-/// takes 320 frames. A Disciple leaves through C with 50 energy. The Recruit that entered first is reserved at once
-/// and no longer free; 320 ticks of training, the command's tick counting as a producer's, and it comes out into the
+/// takes 80 frames. A Disciple leaves through C with 50 energy. The Recruit that entered first is reserved at once
+/// and no longer free; 80 ticks of training, the command's tick counting as a producer's, and it comes out into the
 /// doorway of side C as a Disciple, the same unit (`SimEvent::KindChanged`, no `Spawned`), its energy its type's start,
 /// and walks to the rally point, regenerating on the way.
 #[test]
-fn q_pays_75_space_crystals_and_a_disciple_comes_out_320_ticks_later_with_50_energy() {
+fn q_pays_75_space_crystals_and_a_disciple_comes_out_80_ticks_later_with_50_energy() {
     let (mut t, order) = filled(3);
     assert!(t.sim().requirement_met(P1, TEMPLE), "a Temple owned");
     let start = t.sim().tick() + 1;
@@ -33,7 +33,7 @@ fn q_pays_75_space_crystals_and_a_disciple_comes_out_320_ticks_later_with_50_ene
     assert_eq!(inside(&t, C1), order);
     step_checked(&mut t);
     let out = start + FRAMES - 1;
-    assert_eq!(produced(&t), [(out, C1, order[0])], "320 ticks, the command's first");
+    assert_eq!(produced(&t), [(out, C1, order[0])], "80 ticks, the command's first");
     let disciple = t.sim().object(order[0]).expect("out");
     assert_eq!(disciple.kind, DISCIPLE);
     assert!(
@@ -113,9 +113,9 @@ fn the_recruits_that_entered_first_are_trained_first() {
     assert_eq!(inside(&t, C1), [order[2]]);
 }
 
-/// X: Cancel Production (`factions/cults/structures/cathedral.md > Placeholder stats`), as the Armory's: the last
-/// entry goes, its Space Crystals back and its Recruit free again; the one in training then, its progress lost.
-/// Nothing comes out, and the three are Recruits still.
+/// X: Cancel Production (`factions/cults/structures/cathedral.md > Placeholder stats`), as the Armory's: the last entry
+/// goes, its Space Crystals back and its Recruit free again; the one in training then (50 ticks into its 80), its
+/// progress lost. Nothing comes out, and the three are Recruits still.
 #[test]
 fn x_gives_back_the_recruit_and_the_75_space_crystals() {
     let (mut t, order) = filled(3);
@@ -136,8 +136,8 @@ fn x_gives_back_the_recruit_and_the_75_space_crystals() {
             .iter()
             .any(|(tick, e)| *tick == start + 10 && *e == cancelled)
     );
-    t.at(start + 200, P1, cancel(&[C1]));
-    run_checked(&mut t, start + 200);
+    t.at(start + 50, P1, cancel(&[C1]));
+    run_checked(&mut t, start + 50);
     assert_eq!(bank(&t, P1), BANK);
     assert_eq!(reserved(&t, C1), Vec::<Vec<ObjectId>>::new());
     assert_eq!(t.sim().free_units(C1, RecruitKind::Plain), order);
