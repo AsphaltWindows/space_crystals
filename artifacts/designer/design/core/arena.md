@@ -4,6 +4,8 @@
 
 ## Setup
 - **Two sides.** Each side has a **faction** (designer reading: any of the four, both sides may be the same faction).
+  - **A side's objects must be of its faction** ("at this point", user, 2026-12-17; Q0304: mixed factions may come later).
+  - **Changing a side's faction clears that side's placed objects and research** in the same step; **Undo** brings back the faction and everything with it (user, 2026-12-17; Q0304).
 - **No map** (user, 2026-12-17; Q0299; replaces "the player chooses a map"): the fight takes place on **an open combat arena**, a segment of open ground **outside any map**, not a game started on a map. It starts as flat, open ground with nothing on it (designer reading; its size is the Director's choice). **The player can shape its terrain** (user, 2026-12-17), e.g. raise high ground, to test elevation.
 - **Tools: the map editor's** (user, 2026-12-17, option C): the Arena **reuses the map editor's terrain and placement tools** (core/map_editor.md) on its own blank ground, rather than having its own simpler set. It **stays separate from maps**: Arena setups are saved as Arena setups, not as maps, and the map editor has no test-fight mode.
 - **Placement by hand** (user): the player **places each side's units and structures on the arena**, as in the map editor (core/map_editor.md). Designer reading: the normal placement rules apply; objects can be moved and removed during setup. **Facing** (Q0299): placed objects are turned as structures are in the map editor; a new one faces east until turned.

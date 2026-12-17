@@ -3226,3 +3226,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Q0302 answered (0821): First Aid Tent placeable in the Arena.
 - Q0303 answered (0822): mines alone yes, drones only with operator; Tunnels + Null Chamber + Vault placeable.
 - Arena in-fight purchases free (0823).
+- Q0304 answered (0824): faction change clears the side's objects (Undo restores).
