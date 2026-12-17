@@ -3,6 +3,12 @@
 ## TheSyndicate
 The Syndicate is a covert faction that builds underground Tunnel networks and uses Agents as its worker units. Army size is limited by Tunnel Space, which comes from keeping Tunnel Area underground space unused — building more Tunnels/upgrades grows it, but building expansions inside that space consumes it.
 
+### Look (infantry kit)
+(user, 2026-12-16, in the Art Director's session; recorded through A0003; **look only, no effect on play**)
+- **Weapons strap onto the arm** automatically, and can be **unclipped into a holster that is part of the exoskeleton**. The Art Director draws each weapon clamped under the right forearm, with its barrel past the fist, and holstered on the right thigh frame. Clipping it on or off is **animation only**: no delay and no unarmed state.
+- **Full exoskeleton**: an **upper-body exoskeleton** that helps with **physical strength and spine integrity**, and a leg exoskeleton that is "kind of just a **leg extension with a frame and power source** to help get around faster".
+- Units: the Agent (pistol; it mines with its pistol holstered), the Guard (laser), and the Grenadier (grenade launcher), each strapped to the forearm.
+
 ### Value - TheSyndicate
 ### Name - "The Syndicate"
 

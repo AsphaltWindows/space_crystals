@@ -27,7 +27,7 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- **A0003, A0004 (Art Director, open)**: Syndicate forearm weapons/exoskeleton; Colonists species look/helmet. A0002 + A0001 closed (0784). Going one at a time with the user.
+- **A0004 (Art Director, open)**: Colonists species look/helmet. A0002 + A0001 closed (0784); A0003 closed (0785). Going one at a time with the user.
 
 
 

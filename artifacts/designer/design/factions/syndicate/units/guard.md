@@ -9,7 +9,7 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 - **What it costs the Syndicate to field**: an early-expanding Syndicate also needs more Agents, so a big infantry army means an Optics Lab (or a Chemical Plant, for Grenadiers) **and an additional Hideout**, which takes Tunnel space and money.
 - **Not spammable** (user): its price or build time is to be adjusted later so that Guards (or Grenadiers) can't simply be massed to win the early game easily, e.g. from a forward Tunnel.
 
-**Lore / theme** (user, 2026-12-15): the Syndicates **value their manpower**. The Guard is a **"tunnel guard"**: a **relatively elite** infantry unit, but **intended for defense**. **Assisted by an exoskeleton** and **some cybernetic enhancements**, armed with a **hand laser weapon**. **Somewhat darkly themed**, as Syndicate units tend to be.
+**Lore / theme** (user, 2026-12-15): the Syndicates **value their manpower**. The Guard is a **"tunnel guard"**: a **relatively elite** infantry unit, but **intended for defense**. **Assisted by an exoskeleton** and **some cybernetic enhancements**, armed with a **laser weapon strapped to the forearm** (was "hand laser weapon"; factions/syndicate/overview.md > Look (infantry kit), user, 2026-12-16). **Somewhat darkly themed**, as Syndicate units tend to be.
 
 ## Produced at - Hideout
 ## TechPrerequisite - player owns at least one **Optics Lab** (user, 2026-11-24; core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites). So the Optics Lab is the Syndicate's gate to an army; before it, only Agents (pistol) can fight.

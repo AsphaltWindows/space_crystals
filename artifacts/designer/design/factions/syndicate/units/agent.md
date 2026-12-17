@@ -7,7 +7,7 @@ The Agent is the Syndicate's cyborg worker unit. Agents construct Tunnels and de
 - **Reasonably tough.**
 - **As fast as the Grenadier** (the fastest infantry), justified by its need to **deliver resources** and **explore new locations for the Tunnel Network**.
 
-**Lore / theme** (user, 2026-12-15): a **cyborg, exoskeleton-assisted worker**. It uses **the same exoskeleton chassis as the Grenadier** (factions/syndicate/units/grenadier.md > Lore / theme: longer-legged), in the dark Syndicate theme.
+**Lore / theme** (user, 2026-12-15): a **cyborg, exoskeleton-assisted worker**. It uses **the same exoskeleton chassis as the Grenadier** (factions/syndicate/units/grenadier.md > Lore / theme: longer-legged), in the dark Syndicate theme. Its pistol straps to the forearm and holsters in the exoskeleton (factions/syndicate/overview.md > Look (infantry kit); look only).
 
 ## Entity Type - Unit
 ## Faction - TheSyndicate

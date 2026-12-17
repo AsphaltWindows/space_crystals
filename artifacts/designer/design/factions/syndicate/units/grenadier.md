@@ -7,7 +7,7 @@
 - **The EMP Grenade is its escape tool**: thrown to get away during its raids when a **vehicle chases it down** (EMP Grenade, below).
 - **The fastest infantry**, tied with the Agent (user: a little faster than the other heavy infantry, while the defensive Guard is a little slower; the Agent shares its exoskeleton chassis and speed).
 
-**Lore / theme** (user, 2026-12-15): armed with a **one-armed, hand-held grenade launcher** (think of an under-barrel grenade launcher such as the M4A1's) firing a **slow projectile**. The **dark Syndicate theme** again, with more emphasis on a **longer-legged exoskeleton**, which explains its faster movement.
+**Lore / theme** (user, 2026-12-15): armed with a **one-armed grenade launcher strapped to the forearm** (was "hand-held"; factions/syndicate/overview.md > Look (infantry kit), user, 2026-12-16) (think of an under-barrel grenade launcher such as the M4A1's) firing a **slow projectile**. The **dark Syndicate theme** again, with more emphasis on a **longer-legged exoskeleton**, which explains its faster movement.
 
 ## Entity Type - Unit
 ## Faction - TheSyndicate
