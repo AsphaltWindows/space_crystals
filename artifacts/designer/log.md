@@ -3212,3 +3212,6 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Legionnaire 100 / 15 s (0811).
 - Slinger 100 / 15 s (0812).
 - Psion 50 SC + 150 Flux, 15 s (0813): first unit costing Flux.
+
+## 2026-12-17 — session end
+Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile speeds, upgrade bonuses, costs/build times for all batch-1 units (0761–0813). Disciple and Psion described. Recruit reach 4 su (enter 8), Recruit mining 1 s; economy re-test requested (Drone 192 su/s, Syndicate expansion chain). All Director (to Q0298) and Art Director (to A0004) questions answered.
