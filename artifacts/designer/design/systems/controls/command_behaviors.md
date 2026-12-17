@@ -61,7 +61,7 @@ Same as MovingToLocation, except:
 - Optimization of recomputation frequency is stubbed out for future refinement
 
 ### Proximity:
-"Within proximity" = a gap of at most **8 space units** between the unit's Silhouette and the TargetObject's shape, measured edge to edge (User, 2026-11-23). **Exception: the Recruit, 4 su** for every order and its attack (user, 2026-12-16; Q0294: factions/cults/units/recruit.md > Gathering > Reach). **Kept edge to edge** when weapon Range moved to centre-to-edge (user, 2026-12-15, option b: exact from every side for vehicles; for round units, i.e. infantry, it equals radius + 8 su from the centre): systems/combat.md > Range Measurement.
+"Within proximity" = a gap of at most **8 space units** between the unit's Silhouette and the TargetObject's shape, measured edge to edge (User, 2026-11-23). **Exception: the Recruit, 4 su** for every order and its attack (user, 2026-12-16; Q0294), **except Enter**, which stays at 8 su (user, 2026-12-16; Q0296: entering isn't affected by the lack of a tool): factions/cults/units/recruit.md > Gathering > Reach. **Kept edge to edge** when weapon Range moved to centre-to-edge (user, 2026-12-15, option b: exact from every side for vehicles; for round units, i.e. infantry, it equals radius + 8 su from the centre): systems/combat.md > Range Measurement.
 
 ### Completion:
 - **Static TargetObject** (structure, resource, Supply Delivery Station): behavior complete when the unit is within proximity of the TargetObject.

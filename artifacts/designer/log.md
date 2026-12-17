@@ -3186,3 +3186,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - A0003 answered (0785): Syndicate kit look only (forearm weapons, holster, full exoskeleton).
 - Q0297 answered (0786): restored the EjectMenu heading lost in 0756 (my editing slip).
 - A0004 answered (0787): Colonists skin/skull/tail recorded; closed helmet for Legionnaire and Slinger. All AD questions closed.
+- Q0296 answered (0788): Recruits enter at 8 su (entering isn't affected by the lack of a tool); the rest stays 4 su.
