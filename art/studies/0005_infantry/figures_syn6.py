@@ -29,6 +29,7 @@ COLLAR_DROP = 1.1     # the collar's centre below the sleeve's underside
 BEYOND = 1.3          # the barrel past the collar, as a share of the strut-to-collar length (0.66 the diagram's
                       # 165/250; 1.3: the muzzle about 87 px past the sleeve at 1024 px, halfway between
                       # O-GR52's (45) and P-GR53's (128), the user 2026-12-17)
+DRUM_L, DRUM_R = 2.4, 0.95   # the drum's length along the barrel and its radius (1.85, 1.18 before 2026-12-17)
 STRUT_AT = 1.6        # the strut's place along the forearm from the elbow (at 1.0 the elbow's parts hid it)
 
 
@@ -137,24 +138,27 @@ def mount(body, M, elbow, hand, angle=ANGLE, style='closed'):
     # the launcher: its frame hinged to the strut's foot; a big revolving drum under the barrel's line, long windows
     # down its sides glowing with the grenades' amber lights, its loading gate on the inner side; a top strap from the
     # hinge over the drum to the barrel; the barrel up through the collar and on to C-GR62's reach
-    ax = add(foot, mul(n, -0.72))                    # the drum's axis, under the barrel's
-    rod('drum_plate', add(ax, mul(u, -0.12)), add(ax, mul(u, 0.2)), 1.32, M['frame'], body, verts=18)
-    rod('drum', add(ax, mul(u, 0.2)), add(ax, mul(u, 2.05)), 1.18, M['worn'], body, verts=18)
-    rod('drum_front', add(ax, mul(u, 2.05)), add(ax, mul(u, 2.25)), 1.26, M['frame'], body, verts=18)
+    # the drum longer and slimmer (the user, 2026-12-17: "Can we make the drum a little longer and a little
+    # narrower?"): DRUM_L along the barrel (was 1.85), DRUM_R across (was 1.18)
+    ax = add(foot, mul(n, -(DRUM_R - 0.46)))         # the drum's axis, under the barrel's
+    df = 0.2 + DRUM_L                                # its front, along the barrel from the hinge
+    rod('drum_plate', add(ax, mul(u, -0.12)), add(ax, mul(u, 0.2)), DRUM_R + 0.14, M['frame'], body, verts=18)
+    rod('drum', add(ax, mul(u, 0.2)), add(ax, mul(u, df)), DRUM_R, M['worn'], body, verts=18)
+    rod('drum_front', add(ax, mul(u, df)), add(ax, mul(u, df + 0.2)), DRUM_R + 0.08, M['frame'], body, verts=18)
     for i in range(6):
         t = math.radians(30 + 60 * i)
         o = add(mul(n, math.cos(t)), mul(w, math.sin(t)))
         if sum(x * y for x, y in zip(o, inner)) > 0.6:
             continue                                  # the gate's side
-        c = add(ax, mul(o, 1.15))
-        seg(f'drum_window{i}', add(c, mul(u, 0.4)), add(c, mul(u, 1.85)), 0.42, 0.12, M['glow'], body)
-    gc = add(add(ax, mul(inner, 1.22)), mul(u, 1.1))   # the loading gate, on the drum's inner side
+        c = add(ax, mul(o, DRUM_R - 0.03))
+        seg(f'drum_window{i}', add(c, mul(u, 0.4)), add(c, mul(u, df - 0.2)), 0.36, 0.12, M['glow'], body)
+    gc = add(add(ax, mul(inner, DRUM_R + 0.04)), mul(u, 0.2 + DRUM_L / 2))   # the loading gate, on the inner side
     seg('drum_gate', add(gc, mul(u, -0.6)), add(gc, mul(u, 0.6)), 0.14, 1.0, M['frame'], body)
     ball('drum_gate_latch', S(0.2, 0.2, 0.2), P(*add(add(gc, mul(inner, 0.12)), mul(u, 0.45))), M['worn'], body,
          segs=8, rings=4)
-    rod('top_strap', add(foot, mul(u, -0.25)), add(foot, mul(u, 2.4)), 0.36, M['frame'], body, verts=10)
+    rod('top_strap', add(foot, mul(u, -0.25)), add(foot, mul(u, df + 0.35)), 0.36, M['frame'], body, verts=10)
     b1 = add(collar, mul(u, span * BEYOND))
-    rod('barrel', add(foot, mul(u, 2.25)), b1, 0.5, M['steel'], body)
+    rod('barrel', add(foot, mul(u, df + 0.2)), b1, 0.5, M['steel'], body)
     rod('muzzle', b1, add(b1, mul(u, 0.55)), 0.66, M['worn'], body)
     rod('hinge', add(foot, mul(side, 0.75)), add(foot, mul(side, -0.75)), 0.36, M['frame'], body)
     rod('collar_ring', add(collar, mul(u, -0.35)), add(collar, mul(u, 0.35)), 0.8, M['worn'], body, verts=16)

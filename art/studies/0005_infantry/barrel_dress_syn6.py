@@ -11,6 +11,10 @@ axis until the tip lands on C-GR72's (from T_S to the edit's tip into T_S to T0)
 result is laid over C-GR72 inside a band round the barrel, where it changed, tone-fitted on the dirt, its blue the
 Syndicate's: S6-C-GR85 (from P-GR78), C-GR86 (P-GR81), C-GR87 (P-GR84).
 
+The user, shown those: "I like 3b" (N-GR83, Nano Banana 2's thick fluted barrel with the big vented muzzle, as
+painted about half as long again as the agreed length). Laid over C-GR72 as painted, S6-C-GR88, and fitted to the
+agreed length, S6-C-GR89, for the user to choose.
+
 python3 barrel_dress_syn6.py OUT_DIR
 """
 import os
@@ -34,7 +38,10 @@ HALF = 26                                        # the band's half width round t
 COPIES = {'S6-N-GR76': 'syn6k/gs_1a_0.jpg', 'S6-N-GR77': 'syn6k/gs_1b_0.jpg', 'S6-P-GR78': 'syn6k_pro/gs_1_0.jpg',
           'S6-N-GR79': 'syn6k/gs_2a_0.jpg', 'S6-N-GR80': 'syn6k/gs_2b_0.jpg', 'S6-P-GR81': 'syn6k_pro/gs_2_0.jpg',
           'S6-N-GR82': 'syn6k/gs_3a_0.jpg', 'S6-N-GR83': 'syn6k/gs_3b_0.jpg', 'S6-P-GR84': 'syn6k_pro/gs_3_0.jpg'}
-LAY = {'S6-C-GR85': 'S6-P-GR78', 'S6-C-GR86': 'S6-P-GR81', 'S6-C-GR87': 'S6-P-GR84'}
+LAY = {  # code: (edit, fitted to C-GR72's length, the band's half width)
+    'S6-C-GR85': ('S6-P-GR78', True, HALF), 'S6-C-GR86': ('S6-P-GR81', True, HALF),
+    'S6-C-GR87': ('S6-P-GR84', True, HALF), 'S6-C-GR88': ('S6-N-GR83', False, 32),
+    'S6-C-GR89': ('S6-N-GR83', True, 32)}
 
 
 def coords():
@@ -71,7 +78,7 @@ def main(out):
     fig, sh = masks(base)
     dirt = ~fig & ~sh
     t, s = coords()
-    for code, src in LAY.items():
+    for code, (src, fit, half) in LAY.items():
         e = load(out, f'syn6c/{src}.png')
         ge = e.mean(axis=2)
         sc = [(ncc(ge[150 + dy:450 + dy, 380 + dx:540 + dx], g[150:450, 380:540]), dx, dy)
@@ -81,22 +88,24 @@ def main(out):
         e = e * (base[dirt].mean(axis=0) / np.maximum(e[dirt].mean(axis=0), 1))
         e = match_blue(Image.fromarray(np.clip(e, 0, 255).round().astype(np.uint8)), blue)
         te = tip(e, t, s)
-        k = (te + 4 - T_S) / (T0 + 4 - T_S)      # > 1: the edit's barrel is that much longer
-        band = np.abs(s) < HALF
-        sq = band & (t >= T_S) & (t <= T0 + 4)
-        ts = T_S + (t - T_S) * k
-        src_xy = A0[None, None, :] + ts[..., None] * U + s[..., None] * N
+        k = (te + 4 - T_S) / (T0 + 4 - T_S) if fit else 1.0   # > 1: the edit's barrel is that much longer
+        band = np.abs(s) < half
         res = e.copy()
-        res[sq] = sample(e, src_xy[..., 0], src_xy[..., 1])[sq]
-        beyond = band & (t > T0 + 4) & (t <= te + 40)
-        res[beyond] = base[beyond]
-        ch = ((np.abs(res - base).mean(axis=2) > 24) & band & (t > -14) & (t < T0 + 16)).astype(np.uint8) * 255
+        if fit:
+            sq = band & (t >= T_S) & (t <= T0 + 4)
+            ts = T_S + (t - T_S) * k
+            src_xy = A0[None, None, :] + ts[..., None] * U + s[..., None] * N
+            res[sq] = sample(e, src_xy[..., 0], src_xy[..., 1])[sq]
+            beyond = band & (t > T0 + 4) & (t <= te + 40)
+            res[beyond] = base[beyond]
+        end = (T0 if fit else te) + 16
+        ch = ((np.abs(res - base).mean(axis=2) > 24) & band & (t > -14) & (t < end)).astype(np.uint8) * 255
         ch = np.asarray(Image.fromarray(ch).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(9))) > 0
         m = feather(ch & band, 2)[..., None]
         out_im = base * (1 - m) + res * m
         Image.fromarray(np.clip(out_im, 0, 255).round().astype(np.uint8)).save(os.path.join(out, 'syn6c', code + '.png'))
         print(f'{code}: {src} laid over C-GR72 by ({dx:+d}, {dy:+d}); its tip at {te:.0f} px along the barrel, C-GR72\'s '
-              f'at {T0:.0f}: in front of the collar compressed x{1 / k:.2f}')
+              f'at {T0:.0f}: ' + (f'in front of the collar compressed x{1 / k:.2f}' if fit else 'as painted'))
 
 
 if __name__ == '__main__':
