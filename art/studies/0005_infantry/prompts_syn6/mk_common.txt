@@ -1,0 +1,5 @@
+This is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right. The unit is a Syndicate cyborg in a black jumpsuit with blue player-colour shoulders and sleeves, wearing a dark steel exoskeleton: a frame down the outside of each leg to a footplate under the boot, on a curved leaf spring.
+
+Make one change, and keep everything else exactly as it is: the camera and framing; the figure's size, place and pose; the hood, goggles, respirator and green eye light; the blue shoulders and sleeves; the exoskeleton and the power pack; every other colour; the light, the ground and the shadow. Add no other objects or figures, no text, no frame and no interface.
+
+The change: 
