@@ -54,7 +54,6 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
                 },
                 Recipe {
                     kind: ObjectKind::Grenadier,
-                    // The Grenadier's cost and time are placeholders (`factions/syndicate/units/grenadier.md`).
                     cost: 150,
                     frames: secs(10.0),
                     requires: &[ObjectKind::ChemicalPlant],
