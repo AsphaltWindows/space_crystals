@@ -125,8 +125,8 @@ pub(super) fn fill_preview(o: &mut Overlay, map: &MapDef, tile: TilePos) {
     }
 }
 
-/// One placement of the Place tool: its footprint on the surface as turned, green where it fits, red where it
-/// doesn't, with its sloped tiles marked when it needs flat ground.
+/// One placement of the Place tool on a map: its footprint ([`footprint_preview`]), with its sloped tiles marked
+/// when it needs flat ground.
 pub(super) fn placement_preview(
     o: &mut Overlay,
     kind: ObjectKind,
@@ -134,14 +134,29 @@ pub(super) fn placement_preview(
     orientation: BuildingOrientation,
     problem: Option<PlaceProblem>,
 ) {
+    let not_flat = matches!(problem, Some(PlaceProblem::NotFlat(_)));
+    footprint_preview(o, kind, at, orientation, problem.is_none(), not_flat);
+}
+
+/// A placement's footprint on the surface as turned, green where it `fits`, red where it doesn't, and with `slopes`
+/// its sloped tiles marked red.
+pub(super) fn footprint_preview(
+    o: &mut Overlay,
+    kind: ObjectKind,
+    at: SpawnAt,
+    orientation: BuildingOrientation,
+    fits: bool,
+    slopes: bool,
+) {
     let map = o.map;
     let rect = objects::spawn_rect(kind, at, orientation);
     if !near_map(map, rect) {
         return;
     }
-    let (fill, edge) = match problem {
-        None => (GOOD_FILL, BRUSH_EDGE),
-        Some(_) => (BAD_FILL, BAD_EDGE),
+    let (fill, edge) = if fits {
+        (GOOD_FILL, BRUSH_EDGE)
+    } else {
+        (BAD_FILL, BAD_EDGE)
     };
     let tiles: BTreeSet<TilePos> = objects::footprint_tiles(kind, at, orientation).into_iter().collect();
     if tiles.is_empty() {
@@ -153,7 +168,7 @@ pub(super) fn placement_preview(
     }
     for &t in &tiles {
         o.tile_fill(t, fill);
-        if matches!(problem, Some(PlaceProblem::NotFlat(_))) && !map.is_flat(t) {
+        if slopes && !map.is_flat(t) {
             o.tile_fill(t, BAD_FILL);
         }
     }

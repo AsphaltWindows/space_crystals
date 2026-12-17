@@ -3,16 +3,18 @@
 use std::f32::consts::FRAC_PI_2;
 
 use bevy::prelude::*;
-use sc_sim::{BuildingOrientation, ObjectKind, SU_PER_GU, SlotId, SpawnAt};
+use sc_sim::{BuildingOrientation, ObjectKind, Rotation, SU_PER_GU, SlotId, SpawnAt};
 
 use super::previews::placements;
 use super::{OverlayAssets, slot_color, su_per_pixel};
 use crate::ClientMode;
 use crate::camera::{CameraZoom, ViewportInsets};
-use crate::coords::{DrawLayer, drawn_at_height, drawn_position, footprint_height, view_to_world};
-use crate::editor::doc::EditorDoc;
+use crate::coords::{DrawLayer, drawn_at_height, drawn_position, facing_to_rotation, footprint_height, view_to_world};
+use crate::editor::arena::preview::ArenaPreview;
+use crate::editor::doc::{DocKind, EditorDoc};
 use crate::editor::layouts::check::LayoutPreview;
 use crate::editor::objects;
+use crate::editor::orientation::facing_angle;
 use crate::editor::state::EditorCursor;
 use crate::editor::tools::{EditorTools, Tool};
 use crate::front_end::AppScreen;
@@ -35,7 +37,7 @@ pub struct SlotLabel;
 
 /// The ghosts of what the Place tool or the Layout tool would place: the object, then its images, each where it
 /// would lie, turned (a structure's placeholder is a rectangle centred on it, so a quarter turn is the turn of its
-/// visual), and whether it may go there.
+/// visual; on an Arena setup's ground, a unit faces as it will start), and whether it may go there.
 #[expect(clippy::too_many_arguments, reason = "a system's parameters")]
 pub(super) fn place_ghosts(
     mode: Res<ClientMode>,
@@ -43,6 +45,7 @@ pub(super) fn place_ghosts(
     tools: Res<EditorTools>,
     cursor: Res<EditorCursor>,
     layout: Res<LayoutPreview>,
+    arena: Res<ArenaPreview>,
     assets: Res<OverlayAssets>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut ghost_meshes: Local<Vec<(ObjectKind, Handle<Mesh>)>>,
@@ -55,10 +58,23 @@ pub(super) fn place_ghosts(
     )>,
 ) {
     // Review finding: only when something they show changed.
-    if !(mode.is_changed() || doc.is_changed() || tools.is_changed() || cursor.is_changed() || layout.is_changed()) {
+    let changed = mode.is_changed() || doc.is_changed() || tools.is_changed() || cursor.is_changed();
+    if !(changed || layout.is_changed() || arena.is_changed()) {
         return;
     }
+    let mut facing = Rotation::R0;
     let (kind, shown): (ObjectKind, Vec<(SpawnAt, BuildingOrientation, bool)>) = match (*mode, tools.tool, cursor.0) {
+        (ClientMode::Editor, Tool::Place, Some(_)) if doc.kind() == DocKind::Arena => match &arena.0 {
+            Some(ghost) => {
+                let object = &ghost.object;
+                facing = object.facing;
+                (
+                    object.kind,
+                    vec![(object.at, object.orientation, ghost.refusal.is_none())],
+                )
+            }
+            None => (tools.kind, Vec::new()),
+        },
         (ClientMode::Editor, Tool::Place, Some(pos)) => (
             tools.kind,
             placements(doc.map(), &tools, pos)
@@ -104,7 +120,7 @@ pub(super) fn place_ghosts(
             Quat::from_rotation_z(FRAC_PI_2)
         } else {
             Quat::IDENTITY
-        };
+        } * facing_to_rotation(facing_angle(facing));
         transform.set_if_neq(Transform::from_translation(view_to_world(center).extend(z)).with_rotation(turn));
         if mesh2d.0 != mesh {
             mesh2d.0 = mesh.clone();

@@ -1,8 +1,8 @@
-//! What the editor draws over the map: what the tool under the cursor would change ([`previews`]), the
-//! selection, spawns, layout objects and tiles with problems, the symmetry axes and the dimmed locked part of a
-//! symmetric map ([`tints`]), each player slot's start position and camera start with their labels ([`markers`]),
-//! the Starting Layouts while the Layout tool edits them ([`layouts`]), and on request (K) a tint of flat, sloped and
-//! too steep tiles.
+//! What the editor draws over the map: what the tool under the cursor would change ([`previews`]), the selection,
+//! spawns, layout objects, an Arena setup's placed objects and tiles with problems, the symmetry axes and the dimmed
+//! locked part of a symmetric map ([`tints`]), each player slot's start position and camera start with their labels
+//! ([`markers`]), the Starting Layouts while the Layout tool edits them ([`layouts`]), and on request (K) a tint of
+//! flat, sloped and too steep tiles.
 //!
 //! Everything sits where the terrain is drawn (`crate::coords::drawn_position`): outlines follow the surface. One
 //! overlay mesh, on top of everything, is rebuilt when any of that changes. The tints are meshes of their own in the
@@ -25,6 +25,8 @@ use sc_sim::{SU_PER_GU, ScenarioProblem, SlotId, TilePos};
 pub use self::markers::{Ghost, SlotLabel};
 use self::shapes::{Overlay, near_map, tile_rect};
 pub use self::tints::{LockedTint, SlopeTint, locked_mesh, slope_mesh};
+use super::arena::object::arena_object;
+use super::arena::preview::ArenaPreview;
 use super::doc::{DocKind, EditorDoc};
 use super::layouts::check::LayoutPreview;
 use super::objects;
@@ -56,8 +58,8 @@ const BRUSH_EDGE: Color = Color::srgba(1.0, 1.0, 1.0, 0.85);
 const IMAGE_EDGE: Color = Color::srgba(1.0, 1.0, 1.0, 0.4);
 const GOOD_FILL: Color = Color::srgba(0.4, 1.0, 0.5, 0.20);
 const BAD_FILL: Color = Color::srgba(1.0, 0.25, 0.2, 0.35);
-const BAD_EDGE: Color = Color::srgba(1.0, 0.3, 0.25, 0.95);
-const SELECTION_EDGE: Color = Color::srgb(1.0, 0.9, 0.2);
+pub const BAD_EDGE: Color = Color::srgba(1.0, 0.3, 0.25, 0.95);
+pub const SELECTION_EDGE: Color = Color::srgb(1.0, 0.9, 0.2);
 /// A height dab's preview: the corners it sets, and the corners the slopes around them move.
 const TARGET_DOT: Color = Color::srgb(1.0, 1.0, 1.0);
 const CASCADE_DOT: Color = Color::srgb(1.0, 0.8, 0.35);
@@ -192,6 +194,7 @@ fn draw_overlay(
     selection: Res<EditorSelection>,
     problems: Res<EditorProblems>,
     ghost: Res<LayoutPreview>,
+    arena: Res<ArenaPreview>,
     view: (Res<SurfaceSize>, Res<ViewportInsets>, Res<CameraZoom>),
     assets: Res<OverlayAssets>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -210,6 +213,7 @@ fn draw_overlay(
         || selection.is_changed()
         || problems.is_changed()
         || ghost.is_changed()
+        || arena.is_changed()
         || zoom.is_changed()
         || size.is_changed()
         || mode.is_changed();
@@ -255,7 +259,7 @@ fn draw_overlay(
         }
     }
 
-    // Spawns and tiles with problems.
+    // Spawns, an Arena setup's placed objects and tiles with problems.
     for problem in &problems.0 {
         let spawns = match problem {
             ScenarioProblem::InvalidSpawn { spawn, .. } => vec![*spawn],
@@ -266,8 +270,12 @@ fn draw_overlay(
             }
             _ => Vec::new(),
         };
-        for s in spawns.into_iter().filter_map(|i| map.spawns.get(i)) {
-            let rect = objects::spawn_rect(s.kind, s.at, s.orientation);
+        let spawns = (spawns.into_iter().filter_map(|i| map.spawns.get(i)))
+            .map(|s| objects::spawn_rect(s.kind, s.at, s.orientation));
+        let placed = (problem.arena_object())
+            .and_then(|(side, index)| arena_object(doc.arena()?, side, index))
+            .map(|p| objects::spawn_rect(p.kind, p.at, p.orientation));
+        for rect in spawns.chain(placed) {
             if near_map(terrain, rect) {
                 o.surface_outline(rect, BAD_EDGE);
             }
@@ -285,8 +293,9 @@ fn draw_overlay(
             .get(i)
             .map(|s| objects::spawn_rect(s.kind, s.at, s.orientation)),
         Some(Selection::LayoutObject { .. }) => layouts::selected(map, selection.0),
-        // The panel names it; its outline is drawn with the setup's own outlines.
-        Some(Selection::ArenaObject { .. }) => None,
+        Some(Selection::ArenaObject { side, index }) => (doc.arena())
+            .and_then(|start| arena_object(start, side, index))
+            .map(|p| objects::spawn_rect(p.kind, p.at, p.orientation)),
         Some(Selection::Start(s)) => map.slot(s).map(|slot| tile_rect(slot.start)),
         Some(Selection::CameraStart(s)) => {
             if let Some(c) = map.slot(s).and_then(|slot| slot.camera_start).filter(|c| c.is_finite()) {
@@ -317,6 +326,13 @@ fn draw_overlay(
             Tool::Paint => previews::paint_preview(&mut o, map, &tools, tile),
             Tool::Elevation => previews::height_preview(&mut o, map, &tools, tile),
             Tool::Fill => previews::fill_preview(&mut o, map, tile),
+            // On an Arena setup's ground, its ghost (`ArenaPreview`): the object a click would place, without images.
+            Tool::Place if doc.kind() == DocKind::Arena => {
+                if let Some(ghost) = &arena.0 {
+                    let (kind, at, orientation) = (ghost.object.kind, ghost.object.at, ghost.object.orientation);
+                    previews::footprint_preview(&mut o, kind, at, orientation, ghost.refusal.is_none(), false);
+                }
+            }
             Tool::Place => {
                 for (at, orientation, problem) in previews::placements(map, &tools, pos) {
                     previews::placement_preview(&mut o, tools.kind, at, orientation, problem);

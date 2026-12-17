@@ -71,7 +71,7 @@ fn lit(app: &mut App, action: A) -> bool {
         .expect("the editor's UI state")
 }
 
-fn panel_text(app: &mut App, which: PanelText) -> String {
+pub(super) fn panel_text(app: &mut App, which: PanelText) -> String {
     let world = app.world_mut();
     let mut texts = world.query::<(&PanelText, &Text)>();
     let found = texts.iter(world).find(|(p, _)| **p == which);

@@ -15,6 +15,7 @@ use super::{
     small_button,
 };
 use crate::editor::actions::EditorAction;
+use crate::editor::arena::start::problem_lines as arena_problem_lines;
 use crate::editor::doc::{DocKind, EditorDoc};
 use crate::editor::files;
 use crate::editor::layouts::problems::{ProblemLine, problem_lines};
@@ -385,7 +386,8 @@ pub fn rebuild_spawn_fields(
 }
 
 /// The validation problems, a line each, or one line for several that one fix mends (what a layout lacks,
-/// `crate::editor::layouts::problems`). A click on a line focuses its problem.
+/// `crate::editor::layouts::problems`); an Arena setup's, a line each naming its object
+/// (`crate::editor::arena::start::problem_lines`). A click on a line focuses its problem.
 pub fn rebuild_problems(
     mut commands: Commands,
     doc: Res<EditorDoc>,
@@ -396,10 +398,13 @@ pub fn rebuild_problems(
     if shown.is_some() && !problems.is_changed() {
         return;
     }
-    let lines = problem_lines(doc.map(), &problems.0);
+    let (lines, none) = match doc.arena() {
+        Some(start) => (arena_problem_lines(start, &problems.0), "None: the fight can start"),
+        None => (problem_lines(doc.map(), &problems.0), "None: the map is playable"),
+    };
     rebuild(&mut commands, &list, &mut shown, lines, |list, lines| {
         if lines.is_empty() {
-            list.spawn(label("None: the map is playable", SMALL_VH, OK_TEXT));
+            list.spawn(label(none, SMALL_VH, OK_TEXT));
         }
         for line in lines {
             list.spawn((

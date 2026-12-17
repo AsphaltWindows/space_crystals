@@ -10,12 +10,14 @@
 use std::path::{Path, PathBuf};
 
 use bevy::prelude::*;
-use sc_sim::{ArenaStart, MapDef, PlayerId, Scenario};
+use sc_sim::{ArenaStart, MapDef, PlayerId, Scenario, ScenarioProblem};
 
 use super::fight::ArenaFight;
+use super::object::object_name;
 use crate::ai_players::CombatSlot;
 use crate::editor::actions::Editor;
 use crate::editor::doc::EditorDoc;
+use crate::editor::layouts::problems::ProblemLine;
 use crate::front_end::custom_game::MenuRecordings;
 use crate::front_end::launch::{Launch, start_game};
 use crate::replay::RecordingNames;
@@ -76,6 +78,33 @@ impl KeptArena {
 /// The fight of `doc`'s setup (`Scenario::arena`), if it is an Arena setup's.
 pub fn fight_scenario(doc: &EditorDoc) -> Option<Scenario> {
     Some(Scenario::arena(doc.map().clone(), doc.arena()?.clone()))
+}
+
+/// What the Problems list says of `problem`, one of the setup's (`Scenario::validate`): an object's names the object
+/// as its panel does ([`object_name`]), then gives the sim's reason; any other is the sim's own text.
+pub fn problem_text(start: &ArenaStart, problem: &ScenarioProblem) -> String {
+    if let ScenarioProblem::ArenaObject {
+        side,
+        index,
+        occupant,
+        problem: reason,
+        ..
+    } = *problem
+        && let Some(name) = object_name(start, side, index, occupant)
+    {
+        return format!("{name}: {reason}");
+    }
+    problem.to_string()
+}
+
+/// The Problems list's lines for `problems`, the setup's in their order: one each, as a map's list has them
+/// (`core/map_editor.md > Starting Layouts`).
+pub fn problem_lines(start: &ArenaStart, problems: &[ScenarioProblem]) -> Vec<ProblemLine> {
+    let line = |(index, problem)| ProblemLine {
+        text: problem_text(start, problem),
+        index,
+    };
+    problems.iter().enumerate().map(line).collect()
 }
 
 impl Editor<'_> {

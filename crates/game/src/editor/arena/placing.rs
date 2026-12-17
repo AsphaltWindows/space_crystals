@@ -12,7 +12,7 @@ use crate::editor::actions::Editor;
 use crate::editor::objects;
 use crate::editor::orientation::turns;
 use crate::editor::state::Selection;
-use crate::editor::tools::Tool;
+use crate::editor::tools::{EditorTools, Tool};
 
 /// The index of `side` in `ArenaStart::sides`: side 1 is the first.
 pub fn side_index(side: PlayerId) -> usize {
@@ -56,6 +56,34 @@ pub fn new_problem(
     })
 }
 
+/// What the Place tool `tools` would place on `ground` for the cursor at `pos`: an object of the chosen kind where the
+/// map editor would place it (`objects::snap_spawn`, the point kept on the ground), a structure turned as the tool is,
+/// a unit facing as the tool was last turned (a structure keeps the default facing).
+pub fn placed_object(ground: &MapDef, tools: &EditorTools, pos: Vec2) -> ArenaObject {
+    let kind = tools.kind;
+    let orientation = tools.placed_orientation();
+    let facing = if turns(kind) { Rotation::R0 } else { tools.facing };
+    let at = objects::snap_spawn(kind, orientation, objects::clamp_to_map(&ground.terrain, pos));
+    ArenaObject {
+        orientation,
+        facing,
+        ..ArenaObject::new(kind, at)
+    }
+}
+
+/// Why `side` can't add `object` to the setup `start` on `ground`, as the sim words it, if it can't: a problem the
+/// setup with it has that it hadn't ([`new_problem`]), one of the new object's first, else an overlap, which is the
+/// later object's and so may be the other side's.
+pub fn placement_refusal(ground: &MapDef, start: &ArenaStart, side: PlayerId, object: &ArenaObject) -> Option<String> {
+    let mut with = start.clone();
+    let Some(objects) = with.sides.get_mut(side_index(side)).map(|s| &mut s.objects) else {
+        return Some(format!("there is no side {}", side.0));
+    };
+    objects.push(object.clone());
+    let index = objects.len() - 1;
+    new_problem(ground, start, &with, side, index)
+}
+
 /// Why a side of `faction` can't place `kind`, if it can't: not a unit or a defensive structure, or of another
 /// faction.
 fn refusal(faction: Faction, kind: ObjectKind) -> Option<ArenaProblem> {
@@ -86,34 +114,22 @@ impl Editor<'_> {
         self.tools.tool = Tool::Place;
     }
 
-    /// The Place tool's press at `pos`: adds an object of the chosen kind for the chosen side where the map editor
-    /// would place it (`objects::snap_spawn`, the point kept on the ground). Refused, with its reason in the status
-    /// line, when the setup with it has a problem it hadn't: one of the new object's, or an overlap, which is the
-    /// later object's and so may be the other side's.
+    /// The Place tool's press at `pos`: adds the object [`placed_object`] gives for the chosen side, refused with its
+    /// reason in the status line when [`placement_refusal`] gives one.
     pub(in crate::editor) fn place_arena_object(&mut self, pos: Vec2) {
-        let (side, kind) = (self.tools.side, self.tools.kind);
+        let side = self.tools.side;
         let index = side_index(side);
         let Some(start) = self.doc.arena() else {
             return;
         };
-        let Some(placed) = start.sides.get(index).map(|s| s.objects.len()) else {
+        if start.sides.get(index).is_none() {
             self.status.warn(format!("There is no side {}", side.0));
             return;
-        };
-        let orientation = self.tools.placed_orientation();
-        // A unit faces as the Place tool was last turned; a structure keeps the default facing.
-        let facing = if turns(kind) { Rotation::R0 } else { self.tools.facing };
+        }
         let ground = self.doc.map();
-        let at = objects::snap_spawn(kind, orientation, objects::clamp_to_map(&ground.terrain, pos));
-        let object = ArenaObject {
-            orientation,
-            facing,
-            ..ArenaObject::new(kind, at)
-        };
-        let mut with = start.clone();
-        with.sides[index].objects.push(object.clone());
-        let name = kind.def().name;
-        if let Some(reason) = new_problem(ground, start, &with, side, placed) {
+        let object = placed_object(ground, &self.tools, pos);
+        let name = object.kind.def().name;
+        if let Some(reason) = placement_refusal(ground, start, side, &object) {
             self.status.warn(format!("Can't place the {name} there: {reason}"));
             return;
         }

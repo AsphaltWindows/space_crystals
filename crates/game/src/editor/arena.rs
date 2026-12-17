@@ -14,6 +14,7 @@ pub mod layout;
 pub mod moving;
 pub mod object;
 pub mod placing;
+pub mod preview;
 pub mod research;
 pub mod start;
 

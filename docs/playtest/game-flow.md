@@ -79,6 +79,13 @@ A replay starts in **full vision**, playing at 1x. Try:
 - Pick a side's unit or defensive structure from its palette and click the ground (Place) to put it there. A placement
   that breaks a rule (on blocked ground, too close to something) is refused, and the status line says it can't place the
   object there, and why.
+- With Place, a ghost of the object follows the cursor: green where the setup takes it, red where it doesn't (the
+  click then gives the reason).
+- The selected object is outlined in yellow, as on a map. Every object with a problem is outlined in red until it is
+  mended.
+- The right panel lists the setup's Problems with their count: one red line each, the object named and the reason. A
+  click on a line selects that object, centres the view on it and shows the line in the status line. With none, the
+  list says in green that the fight can start.
 - Select picks a placed object; Delete removes it; Undo brings it back.
 - Turn with R and Shift+R (a quarter turn each way), F and Shift+F (mirroring), or the turn buttons: with Place, what
   is about to be placed (a unit faces east until turned, and keeps the turn for the next ones); with Select and an
@@ -134,9 +141,6 @@ In the fight, **F10** opens the playtest menu: **Resume**, **Restart**, **Edit**
 - A fight that stalls (the AI on Hold position, your units out of its reach) can be left from F10: Restart, Edit or
   Quit.
 - **Quit** returns to the main menu; its **Arena** then opens a blank setup again.
-
-Not there yet: a placement shown before the click with whether it would be accepted, outlines on the selected object and
-on objects with a problem, and a list of the setup's problems (Start names the first one).
 
 ## The Map Editor from the menu
 

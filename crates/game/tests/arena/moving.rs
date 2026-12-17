@@ -33,7 +33,7 @@ const BUNKER: ObjectKind = ObjectKind::Bunker;
 const BARRACKS: ObjectKind = ObjectKind::Barracks;
 
 /// A new setup with side 1 of the GDO and side 2 of the Cults.
-fn setup() -> App {
+pub(super) fn setup() -> App {
     let mut app = arena_setup();
     act(
         &mut app,
@@ -46,12 +46,12 @@ fn setup() -> App {
 }
 
 /// Places a `kind` for `side` at tile (`x`, `y`) with the Place tool, turned as the tool is.
-fn place_at(app: &mut App, side: PlayerId, kind: ObjectKind, (x, y): (i32, i32)) {
+pub(super) fn place_at(app: &mut App, side: PlayerId, kind: ObjectKind, (x, y): (i32, i32)) {
     act(app, [A::SetSideKind(side, kind), A::Press(at(x, y)), A::Release]);
 }
 
 /// Changes what the sides start with in the document directly, past the editor's checks, as one edit.
-fn set(app: &mut App, change: impl FnOnce(&mut ArenaStart)) {
+pub(super) fn set(app: &mut App, change: impl FnOnce(&mut ArenaStart)) {
     let mut doc = app.world_mut().resource_mut::<EditorDoc>();
     doc.edit_arena(change).expect("an Arena setup");
     app.update();

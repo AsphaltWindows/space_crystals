@@ -84,6 +84,18 @@ pub fn arena_object(start: &ArenaStart, side: PlayerId, index: usize) -> Option<
     start.sides.get(side_index(side))?.objects.get(index)
 }
 
+/// Object `index` of `side` in `start`, or its occupant `occupant`, named as its panel names it: its kind and side, an
+/// occupant's kind in its structure's.
+pub fn object_name(start: &ArenaStart, side: PlayerId, index: usize, occupant: Option<usize>) -> Option<String> {
+    let object = arena_object(start, side, index)?;
+    let structure = object.kind.def().name;
+    let name = match occupant {
+        None => structure.to_string(),
+        Some(n) => format!("{} in the {structure}", object.occupants.get(n)?.kind.def().name),
+    };
+    Some(format!("{name} of side {}", side.0))
+}
+
 /// Object `index` of `side` in `start`, or its occupant `occupant`, as a unit with settings: its kind, energy and
 /// Augmentations.
 pub fn arena_unit(start: &ArenaStart, side: PlayerId, index: usize, occupant: Option<usize>) -> Option<ArenaOccupant> {

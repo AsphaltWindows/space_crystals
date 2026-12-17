@@ -4,6 +4,8 @@
 use bevy::prelude::*;
 
 use super::actions::Editor;
+use super::arena::object::arena_object;
+use super::arena::start::problem_text;
 use super::layouts::problems::problem_lines;
 use super::objects;
 use super::state::Selection;
@@ -50,6 +52,19 @@ impl Editor<'_> {
         let Some(problem) = self.problems.0.get(index).cloned() else {
             return;
         };
+        // An Arena setup's: its object selected and centred on, its line in the status line.
+        if let Some(start) = self.doc.arena() {
+            let text = problem_text(start, &problem);
+            let placed = (problem.arena_object()).and_then(|(side, i)| Some((side, i, arena_object(start, side, i)?)));
+            if let Some((side, i, object)) = placed {
+                let rect = objects::spawn_rect(object.kind, object.at, object.orientation);
+                let center = objects::clamp_to_map(&self.doc.map().terrain, rect.center());
+                self.selection.0 = Some(Selection::ArenaObject { side, index: i });
+                self.center_on(center);
+            }
+            self.status.warn(text);
+            return;
+        }
         let (center, spawn) = objects::problem_focus(self.doc.map(), &problem);
         if let Some(center) = center {
             self.center_on(center);

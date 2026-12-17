@@ -5,6 +5,8 @@
 //! whatever the turn already is. On a map only structures turn; units and map resources are placed as they are. An
 //! Arena setup's units turn too, by their facing ([`Turn::apply_facing`]; `crate::editor::arena::moving`).
 
+use std::f32::consts::FRAC_PI_2;
+
 use sc_sim::{BuildingOrientation, Category, ObjectKind, Rotation};
 use serde::{Deserialize, Serialize};
 
@@ -109,6 +111,12 @@ fn quarters(rotation: Rotation) -> u8 {
         Rotation::R180 => 2,
         Rotation::R270 => 3,
     }
+}
+
+/// The angle of a unit facing `facing`, in radians as the sim gives a unit's facing (0 east, clockwise on screen):
+/// how an Arena setup's unit starts.
+pub fn facing_angle(facing: Rotation) -> f32 {
+    f32::from(quarters(facing)) * FRAC_PI_2
 }
 
 /// The rotation of `quarters` clockwise quarter turns, whole turns left out.

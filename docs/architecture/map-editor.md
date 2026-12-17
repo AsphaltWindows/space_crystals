@@ -83,6 +83,20 @@ and `editor/`). It edits a map
     `edit_arena` adds it as one undo step. Select picks the object under the pointer (`arena_object_at`;
     `Selection::ArenaObject { side, index }`), Delete removes it, one undo step, never refused (it ends a drag first).
     Placing, a drop and an object's settings share one check, `placing::new_problem` (the object's own problem first).
+  - *The preview* (`arena/preview.rs`, `arena/placing.rs`; `core/arena.md > Setup`, the Tools bullet): with Place, a
+    ghost under the cursor, green where the setup takes the object and red where it doesn't. `placed_object` builds the
+    object and `placement_refusal` checks it, both shared by the click and the ghost, so the two never disagree; the
+    click gives the reason in the status line, the ghost does not. `update_arena_preview` caches the result on
+    `GhostKey` (`ArenaGhost`, `ArenaPreview`), and the Arena's branches of `place_ghosts` (`overlay/markers.rs`) and of
+    `draw_overlay`'s Place arm (`overlay.rs`) draw it; a unit's ghost is turned by `facing_angle` (`orientation.rs`).
+  - *Problems and outlines* (`core/map_editor.md > Starting Layouts`: the editor shows what is missing): `sync_problems`
+    (`editor.rs`) runs on both screens; on an Arena document it lists the setup's problems (`fight_scenario(doc)`
+    validated), on a map as before. `draw_overlay` outlines the selected Arena object in the selection colour and each
+    object with a problem in the problem colour, as a map's markers are.
+  - *The list* (`ui/lists.rs` `rebuild_problems`, on both screens; `arena/start.rs` `problem_text` and `problem_lines`;
+    `arena/object.rs` `object_name`): the right panel's Problems header counts them and each is one line, the object
+    named and the sim's reason; with none the list says the fight can start. `focus_problem` (`view.rs`) selects the
+    line's object, centres the view on it and puts the line in the status line.
   - *Turning* (`arena/moving.rs`): with Place, the turn keys and buttons turn the structure or unit about to be placed
     (`ArenaObject::orientation` for a structure as a map's spawns have it, `facing` for a unit: east until turned, kept
     for the next placements); with Select and an object selected they turn it, one undo step, refused with the sim's

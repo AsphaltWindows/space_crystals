@@ -203,9 +203,10 @@ impl Plugin for EditorPlugin {
                         .in_set(EditorSystems::Apply),
                     (
                         sync_preview,
-                        sync_problems.run_if(on_map.clone()),
+                        sync_problems,
                         set_insets,
                         update_layout_preview.run_if(on_map),
+                        arena::preview::update_arena_preview.run_if(in_state(AppScreen::ArenaSetup)),
                         input::report_placing,
                     )
                         .in_set(EditorSystems::Sync),
@@ -235,7 +236,7 @@ fn lifecycle<R: Resource + FromWorld>() -> Lifecycle {
 /// The editor's resources besides its document, each fresh on entering a screen that edits ground ([`open_editing`])
 /// and removed on leaving it ([`close_editing`]). Those of maps only stay at their defaults in an Arena setup, and
 /// those of an Arena setup only in a map, where the systems that take them run too.
-fn editor_resources() -> [Lifecycle; 17] {
+fn editor_resources() -> [Lifecycle; 18] {
     [
         lifecycle::<EditorTools>(),
         lifecycle::<EditorStatus>(),
@@ -254,6 +255,7 @@ fn editor_resources() -> [Lifecycle; 17] {
         lifecycle::<PendingConfirmation>(),
         lifecycle::<playtest::PlayTestState>(),
         lifecycle::<LayoutPreview>(),
+        lifecycle::<arena::preview::ArenaPreview>(),
     ]
 }
 
@@ -373,7 +375,8 @@ fn sync_preview(
 
 /// The Problems list follows the document and the play-test's setup: whenever either changes in the editor, and when
 /// a play-test ends, the problems are listed again ([`PlayTestSetup::problems`]: what keeps a play-test from
-/// starting, the layouts of different slots in each other's way included).
+/// starting, the layouts of different slots in each other's way included). An Arena setup's are its fight's
+/// (`Scenario::validate`): what keeps Start from starting it (`core/arena.md > Setup`).
 fn sync_problems(
     mode: Res<ClientMode>,
     doc: Res<EditorDoc>,
@@ -389,7 +392,10 @@ fn sync_problems(
         return;
     }
     *listed = Some(doc.revision());
-    let found = setup.problems(doc.map());
+    let found = match arena::start::fight_scenario(&doc) {
+        Some(fight) => fight.validate(),
+        None => setup.problems(doc.map()),
+    };
     if problems.0 != found {
         problems.0 = found;
     }

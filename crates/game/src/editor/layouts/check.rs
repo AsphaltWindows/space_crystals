@@ -270,9 +270,9 @@ pub struct LayoutPreview(pub Option<LayoutGhost>);
 /// What the ghost was last worked out for: the document's revision, the tools and the object's place.
 #[derive(PartialEq)]
 pub struct GhostKey {
-    revision: u64,
-    tools: EditorTools,
-    at: Option<SpawnAt>,
+    pub(in crate::editor) revision: u64,
+    pub(in crate::editor) tools: EditorTools,
+    pub(in crate::editor) at: Option<SpawnAt>,
 }
 
 /// Keeps [`LayoutPreview`] up to date, checking the object only when what it depends on changed: the check runs the

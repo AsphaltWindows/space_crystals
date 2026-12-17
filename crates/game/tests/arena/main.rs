@@ -11,6 +11,8 @@ mod ground;
 mod moving;
 mod occupants;
 mod placement;
+mod preview;
+mod problems;
 mod research;
 mod settings;
 mod start;

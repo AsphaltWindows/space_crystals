@@ -1,8 +1,8 @@
 //! An Arena setup's screen's fixed structure (`core/arena.md > Setup`), spawned on entering the screen and despawned on
 //! leaving it: the toolbar, the setup's name and the saved setups (`core/arena.md > After a fight`) and the ground's
-//! tools on the left, each side's faction, running cost totals and objects and research, and the fight's choices on the
-//! right, the selected object's settings over the ground ([`super::object`]), the status line, the F1 help and the
-//! leave dialog. The texts that follow the setup are [`crate::editor::ui::texts`]'.
+//! tools on the left, each side's faction, running cost totals and objects and research, the setup's problems and the
+//! fight's choices on the right, the selected object's settings over the ground ([`super::object`]), the status line,
+//! the F1 help and the leave dialog. The texts that follow the setup are [`crate::editor::ui::texts`]'.
 
 use bevy::prelude::*;
 use sc_sim::economy::Price;
@@ -23,7 +23,7 @@ use crate::editor::ui::layout::{
     field_row, note, separator, spawn_help, spawn_side_panel, spawn_status_line, spawn_terrain_sections, toolbar,
     toolbar_gap,
 };
-use crate::editor::ui::lists::{FileList, list_node};
+use crate::editor::ui::lists::{FileList, ProblemList, list_node};
 use crate::editor::ui::starting::turn_row;
 use crate::editor::ui::texts::{PanelText, arena_help_text};
 use crate::editor::ui::{
@@ -87,7 +87,8 @@ fn spawn_setup(panel: &mut ChildSpawnerCommands) {
     });
 }
 
-/// The right panel: each side's faction and what it has (`core/arena.md > Setup`), then the fight's choices
+/// The right panel: each side's faction and what it has (`core/arena.md > Setup`), the selection, what keeps the fight
+/// from starting, listed as a map's problems are (`core/map_editor.md > Starting Layouts`), then the fight's choices
 /// (`core/arena.md > The fight`).
 fn spawn_sides(panel: &mut ChildSpawnerCommands) {
     for side in SIDES {
@@ -133,6 +134,9 @@ fn spawn_sides(panel: &mut ChildSpawnerCommands) {
         "Turn the selected object, or with Place what it places next (R, Shift+R, F, Shift+F)",
     ));
     panel.spawn(turn_row());
+
+    panel.spawn((PanelText::ProblemsHeader, header("Problems")));
+    panel.spawn((ProblemList, list_node()));
 
     panel.spawn(header("Fight"));
     panel.spawn(note("You play"));
