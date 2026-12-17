@@ -5109,4 +5109,5 @@ Last triaged: 0610.
 | 0805 **The Drone's gathering kept** | **done, nothing to build** 2026-12-17 (8 a trip, 0.25 s a crystal, a 2-frame drop-off, one Drone a patch: the build's); its trips in **EM**; the Designer's call that the re-test can run: in code it stands on M18-R2 (the Recruit's 4 su reach) and M19-C (the speeds, 0799, 0803), so EM follows them |
 | 0806 **The Agent's price kept (100, 15 s)** | **done, nothing to build** 2026-12-17 (the build's) |
 | 0807 **The Grenadier's price kept (150, 10 s), no longer a placeholder** | **done** 2026-12-17: the build's numbers; the Hideout recipe's comment calling them placeholders removed (`3090aa804`) |
+| 0808 **The Militant's price kept for now (20 and a Recruit, 2 s)** | **done, nothing to build** 2026-12-17 (the build's) |
 | 0014 GDO Airfield and aircraft | **done** (audit 2026-12-12: M6-GH1 `0cf082c4`; `tests/airfield`). Was: queued (Later: air) | |
