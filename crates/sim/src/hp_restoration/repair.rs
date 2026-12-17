@@ -37,7 +37,7 @@
 pub(crate) mod tests;
 
 use crate::augmentation::Research;
-use crate::defs::{Category, MovementModel, ObjectKind, Ratio, Recipe, RepairPayment, RepairTargets, SitePrice};
+use crate::defs::{Category, MovementModel, ObjectKind, Ratio, RepairPayment, RepairTargets, SitePrice};
 use crate::object::Object;
 use crate::ruleset::rules;
 
@@ -53,8 +53,8 @@ pub struct Terms {
 }
 
 /// The terms of the repair of an object of `kind` (module docs), from what built it: its site (`SiteDef`), its
-/// expansion's build (`ExpansionDef`), or the first entry that makes it ([`recipe_of`]). `None` for a kind with none,
-/// or whose build takes no time.
+/// expansion's build (`ExpansionDef`), or the first entry that makes it ([`crate::economy::price::recipe_of`]). `None`
+/// for a kind with none, or whose build takes no time.
 pub fn terms(kind: ObjectKind) -> Option<Terms> {
     let structure = kind.def().structure.as_ref();
     let (frames, price) = if let Some(site) = structure.and_then(|s| s.site) {
@@ -66,7 +66,7 @@ pub fn terms(kind: ObjectKind) -> Option<Terms> {
     } else if let Some(expansion) = structure.and_then(|s| s.expansion) {
         (expansion.frames, Some(expansion.cost))
     } else {
-        let recipe = recipe_of(kind)?;
+        let recipe = crate::economy::price::recipe_of(kind)?;
         (recipe.frames, Some(recipe.cost))
     };
     let frames = frames as f32 * rules().tuning.repair.repair_time_share;
@@ -74,18 +74,6 @@ pub fn terms(kind: ObjectKind) -> Option<Terms> {
         frames,
         price: price.map(|crystals| crystals as f32 * rules().tuning.repair.repair_cost_share),
     })
-}
-
-/// The first entry that makes a `kind`, in the registry's order of the types whose lists have one: a producer's
-/// recipe, a constructor's `Constructs` entry, or a Beacon's Warp In entry. **Placeholder (not in the design: a kind
-/// two types make at different prices)**: the first type's, there being none so far.
-fn recipe_of(kind: ObjectKind) -> Option<&'static Recipe> {
-    (ObjectKind::ALL.iter())
-        .filter_map(|maker| maker.def().structure.as_ref())
-        .find_map(|s| {
-            let produced = s.production.as_ref().map_or(&[][..], |production| production.recipes);
-            (produced.iter().chain(s.constructs).chain(s.warp_in)).find(|recipe| recipe.kind == kind)
-        })
 }
 
 /// Whether units of `kind` are vehicles to a repairer (module docs): units of neither infantry base

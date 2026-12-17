@@ -30,6 +30,7 @@ pub mod drop_off;
 pub mod gathering;
 pub(crate) mod mining;
 pub(crate) mod power;
+pub mod price;
 pub mod stations;
 pub(crate) mod supply_run;
 
@@ -40,6 +41,7 @@ pub use defeat::Outcome;
 pub use gathering::Worker;
 pub use mining::Extractor;
 pub use power::{PowerSummary, RATIO_ONE};
+pub use price::{Price, price};
 
 use crate::events::SimEvent;
 use crate::ids::ObjectId;

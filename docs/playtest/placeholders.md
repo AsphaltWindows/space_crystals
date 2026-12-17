@@ -147,8 +147,9 @@ data files). Regenerate it before a playtest:
 - `MAX_STRIDE_PARTS = 8`: The most equal parts a stride cycle has (`systems/units.md > StrideMovement > StridePattern`: any number). Placeholder (not in the design: a technical bound, which keeps the defs `Copy`). (`crates/sim/src/defs/units/movement_attrs.rs`)
 - `DEFAULT_STRIDE_CYCLE = 0.5`: The stride every infantry type walks by, StrideCycle in seconds and StridePattern. Placeholder (`systems/units.md > StrideMovement`: the default stride, which every infantry type shares for now). (`crates/sim/src/defs/units/movement_attrs.rs`)
 
-### Economy (1)
+### Economy (2)
 
+- The first entry that makes a `kind`, in the registry's order of the types whose lists have one: a producer's recipe, a constructor's `Constructs` entry, or a Beacon's Warp In entry. Placeholder (not in the design: a kind two types make at different prices): the first type's, there being none so far. (`crates/sim/src/economy/price.rs`)
 - Its order ends, and it lifts off: Placeholder (not in the design: whether a chopper stays down on a station after its pick-up), the station's one spot free for the next. (`crates/sim/src/economy/supply_run.rs`)
 
 ### Game end (1)
@@ -264,10 +265,9 @@ data files). Regenerate it before a playtest:
 - **Q0277** Moving a Storage one tile closer gains 0.62 per Recruit with four (the design's ~0.86, from its formula, which counts no turns). Placeholder (Q0277): the bounds are what strides give, below the design's figures; they stay until the design's answer. (`crates/sim/tests/recruit_gathering/crowds.rs`)
 - **Q0277** Read for one patch, the patch facing the long side's middle tile gives three Recruits 3.01, 75% of three alone (2.81), and the patch at the end of a short side 2.97 (2.87): the middle patch keeps within 3% of the end's. Placeholder (Q0277): the bounds are what strides give, below the design's full efficiency; they stay until the design's answer. (`crates/sim/tests/recruit_gathering/crowds.rs`)
 
-### Repair (11)
+### Repair (10)
 
 - A kind with none of these has no terms, and isn't repaired. Placeholder (not in the design: a paid repair of a target bought with another resource): a repairer that pays pays in Space Crystals, so it doesn't repair a target whose price isn't in them (a Tunnel's is in Supplies, and only the Agent, which repairs it for free, repairs it). (`crates/sim/src/hp_restoration/repair.rs`)
-- The first entry that makes a `kind`, in the registry's order of the types whose lists have one: a producer's recipe, a constructor's `Constructs` entry, or a Beacon's Warp In entry. Placeholder (not in the design: a kind two types make at different prices): the first type's, there being none so far. (`crates/sim/src/hp_restoration/repair.rs`)
 - `price: Ratio`: The ratio of the price per HP that those that pay pay (`Effect::RepairPrice`). Placeholder (not in the design: repairers of one object at different prices per HP; no faction has two kinds that repair): the dearest of theirs. (`crates/sim/src/hp_restoration/repair.rs`)
 - At a vehicle it closes in and follows it, as a Move to a unit does (`orders::travel::approach`, Follow), so that a vehicle that drives off takes its repairers along (`RepairWork::Follow`). Placeholder (not in the design: how a repairer keeps up with a vehicle): closing in as a melee attacker does is read as the Follow's proximity (`tuning::orders::Orders::proximity_su`); a Follow whose move fails ends the order, as a Move's. (`crates/sim/src/orders/repair.rs`)
 - Those that repair it for free first, then those that pay (Placeholder (not in the design: free and paying repairers on one object), which no faction has yet: the Agent's free Tunnel is no one else's to repair). (`crates/sim/src/sim/repairs.rs`)

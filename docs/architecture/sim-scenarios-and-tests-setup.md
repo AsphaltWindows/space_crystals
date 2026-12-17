@@ -77,8 +77,16 @@ energy, augmentation), a caster's energy in points and a Cults unit's augmentati
   `ScenarioProblem::arena_object()` gives the object a problem is about, as the editor's Layout tool needs it. What may
   be placed is `arena::placeable`: a unit, or a structure with a weapon of its own, occupants that fire from inside, or
   an energy pool with abilities.
-  - **Tests**: `tests/arena/` in `sim_game` (`types`, `start`, `validation`, `placeable`: the last lists every faction's
-  structures in or out by kind, so a new structure must be placed on purpose).
+  - **Prices and totals** (`core/arena.md > Setup > Running cost totals`):
+  `economy::price::price(kind) -> Option<Price>` (`Price { crystals, supplies, flux, recruits }`) is what one object
+  costs: its site's price, its expansion's cost or the first recipe that makes it (`recipe_of`, which repair terms
+  share), and a Cults unit's Recruits (its Unit Control cost, at least one); `None` for a kind nothing makes. A Tunnel's
+  Supplies-per-owned site price is priced as the first one (no Supplies). `tech_price` and `augmentation_price` price a
+  technology and a unit's Augmentations. `ArenaSide::totals() -> ArenaTotals { army, research }`: the army is every
+  placed object, its occupants and each augmented unit's Augmentations; the research is the side's technologies, never
+  added into the army.
+  - **Tests**: `tests/arena/` in `sim_game` (`types`, `start`, `validation`, `prices`, `placeable`: the last lists every
+  faction's structures in or out by kind, so a new structure must be placed on purpose).
 - **Map files** are a `MapDef`'s serde form, written with `serde_json::to_string_pretty`. A `version` field
   (`MAP_FORMAT_VERSION`, 4) comes first; bump it on any incompatible change. Version 4 stores a Supply Delivery
   Station's interval in seconds (`delivery_interval_seconds`, a whole number of ticks at the simulation rate, else the

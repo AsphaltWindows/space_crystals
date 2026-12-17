@@ -1,0 +1,179 @@
+//! What a kind costs to make: the one lookup behind a repairer's terms and the Arena's running totals
+//! (`core/arena.md > Setup > Running cost totals`).
+//!
+//! A kind is made by a producer's recipe, a constructor's `Constructs` entry or the Beacon's Warp In entry
+//! ([`recipe_of`]), by a worker's site (`SiteDef::price`) or by a Tunnel's expansion (`ExpansionDef::cost`).
+//! [`price`] reads those into a [`Price`]; a Cults unit's Recruits are its Unit Control cost, at least one, as
+//! queuing one reserves them (`QueueEntry::reserved`).
+
+use serde::{Deserialize, Serialize};
+
+use crate::augmentation::{AugmentOrder, Augmentation};
+use crate::defs::{Category, ObjectKind, Recipe, SitePrice, Tech};
+use crate::economy::ArmyResource;
+use crate::player::Faction;
+
+/// A price in each of the four things a kind or a research can cost, each its own figure.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Price {
+    /// Space Crystals.
+    pub crystals: u32,
+    /// Supplies.
+    pub supplies: u32,
+    /// Flux (`factions/colonists/overview.md > Flux`).
+    pub flux: u32,
+    /// Recruits (`factions/cults/economy.md`): a Cults unit's Unit Control cost, at least one.
+    pub recruits: u32,
+}
+
+impl Price {
+    /// The sum of two prices, figure by figure.
+    #[must_use]
+    pub fn plus(self, other: Price) -> Price {
+        Price {
+            crystals: self.crystals + other.crystals,
+            supplies: self.supplies + other.supplies,
+            flux: self.flux + other.flux,
+            recruits: self.recruits + other.recruits,
+        }
+    }
+}
+
+/// The first entry that makes a `kind`, in the registry's order of the types whose lists have one: a producer's
+/// recipe, a constructor's `Constructs` entry, or a Beacon's Warp In entry. **Placeholder (not in the design: a kind
+/// two types make at different prices)**: the first type's, there being none so far.
+pub fn recipe_of(kind: ObjectKind) -> Option<&'static Recipe> {
+    (ObjectKind::ALL.iter())
+        .filter_map(|maker| maker.def().structure.as_ref())
+        .find_map(|s| {
+            let produced = s.production.as_ref().map_or(&[][..], |production| production.recipes);
+            (produced.iter().chain(s.constructs).chain(s.warp_in)).find(|recipe| recipe.kind == kind)
+        })
+}
+
+/// What one object of `kind` costs to make: its site's price (`SiteDef::price`), its expansion's cost
+/// (`ExpansionDef::cost`) or the first entry that makes it ([`recipe_of`]), and for a Cults unit its Recruits. `None`
+/// for a kind nothing makes. A Tunnel's site price, Supplies per Tunnel owned, is priced as the first one: no Supplies
+/// (`BuildPrice::of`).
+pub fn price(kind: ObjectKind) -> Option<Price> {
+    let def = kind.def();
+    let structure = def.structure.as_ref();
+    let mut price = if let Some(site) = structure.and_then(|s| s.site) {
+        match site.price {
+            SitePrice::SuppliesPerOwned => Price::default(),
+            SitePrice::Crystals(crystals) => Price {
+                crystals,
+                ..Price::default()
+            },
+        }
+    } else if let Some(expansion) = structure.and_then(|s| s.expansion) {
+        Price {
+            crystals: expansion.cost,
+            ..Price::default()
+        }
+    } else {
+        let recipe = recipe_of(kind)?;
+        Price {
+            crystals: recipe.cost,
+            supplies: recipe.supplies,
+            flux: recipe.flux,
+            recruits: 0,
+        }
+    };
+    if def.faction == Some(Faction::Cults) && def.category == Category::Unit {
+        price.recruits = ArmyResource::CultsUnitControl.cost_of(kind).max(1);
+    }
+    Some(price)
+}
+
+/// What a technology costs: its Space Crystals and Supplies (`TechDef::cost`, `TechDef::supplies`).
+pub fn tech_price(tech: Tech) -> Price {
+    let def = tech.def();
+    Price {
+        crystals: def.cost,
+        supplies: def.supplies,
+        ..Price::default()
+    }
+}
+
+/// What the Altar charges for a unit's `augmentation`: the order that gives it (`ProductionDef::augment_recipe`),
+/// nothing for a Plain unit.
+pub fn augmentation_price(augmentation: Augmentation) -> Price {
+    let order = match (augmentation.constitution, augmentation.metabolism) {
+        (false, false) => return Price::default(),
+        (true, false) => AugmentOrder::EnhancedConstitution,
+        (false, true) => AugmentOrder::ImprovedMetabolism,
+        (true, true) => AugmentOrder::Both,
+    };
+    let recipe = ObjectKind::Altar
+        .def()
+        .structure
+        .as_ref()
+        .and_then(|s| s.production.as_ref())
+        .and_then(|production| production.augment_recipe(order));
+    Price {
+        crystals: recipe.map_or(0, |recipe| recipe.cost),
+        ..Price::default()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_unit_costs_its_producers_recipe() {
+        let recipe = recipe_of(ObjectKind::Peacekeeper).expect("a producer makes it");
+        let p = price(ObjectKind::Peacekeeper).unwrap();
+        assert_eq!(
+            (p.crystals, p.supplies, p.flux, p.recruits),
+            (recipe.cost, recipe.supplies, 0, 0)
+        );
+        assert!(p.crystals > 0);
+    }
+
+    #[test]
+    fn a_psions_flux_is_its_own_figure() {
+        let p = price(ObjectKind::Psion).unwrap();
+        assert!(p.flux > 0);
+        assert_eq!(p.recruits, 0);
+    }
+
+    #[test]
+    fn a_cults_unit_costs_a_recruit() {
+        let p = price(ObjectKind::Disciple).unwrap();
+        assert!(p.recruits >= 1);
+    }
+
+    #[test]
+    fn a_structure_costs_its_site_or_constructor() {
+        let p = price(ObjectKind::Altar).unwrap();
+        assert!(p.crystals > 0);
+        assert_eq!(p.recruits, 0);
+    }
+
+    #[test]
+    fn an_expansion_costs_its_cost() {
+        let (kind, cost) = ObjectKind::ALL
+            .iter()
+            .find_map(|k| k.def().structure.as_ref()?.expansion.map(|e| (*k, e.cost)))
+            .expect("some expansion exists");
+        assert_eq!(price(kind).unwrap().crystals, cost);
+    }
+
+    #[test]
+    fn a_kind_nothing_makes_has_no_price() {
+        let unmade = ObjectKind::ALL.iter().find(|k| price(**k).is_none());
+        assert!(unmade.is_some(), "some kind (a resource node, a neutral) has no maker");
+    }
+
+    #[test]
+    fn augmentations_are_priced_by_their_order() {
+        assert_eq!(augmentation_price(Augmentation::NONE), Price::default());
+        let both = Augmentation {
+            constitution: true,
+            metabolism: true,
+        };
+        assert!(augmentation_price(both).crystals > 0);
+    }
+}

@@ -13,6 +13,7 @@ use super::mapdef::{BuildingOrientation, MapDef, MapType, Slot, SpawnAt};
 use super::setup::{DEFAULT_SEED, GameSetup, PlayerSetup};
 use crate::augmentation::Augmentation;
 use crate::defs::{Category, ObjectKind, Tech};
+use crate::economy::price::{Price, augmentation_price, price, tech_price};
 use crate::map::Map;
 use crate::object::Rotation;
 use crate::player::Faction;
@@ -56,6 +57,32 @@ impl ArenaSide {
             objects: Vec::new(),
         }
     }
+
+    /// The running cost totals of the side (`core/arena.md > Setup > Running cost totals`).
+    pub fn totals(&self) -> ArenaTotals {
+        let priced = |kind: ObjectKind, augmentation: Augmentation| {
+            price(kind).unwrap_or_default().plus(augmentation_price(augmentation))
+        };
+        let army = self.objects.iter().fold(Price::default(), |sum, object| {
+            let own = priced(object.kind, object.augmentation);
+            let held = (object.occupants.iter()).fold(Price::default(), |held, occupant| {
+                held.plus(priced(occupant.kind, occupant.augmentation))
+            });
+            sum.plus(own).plus(held)
+        });
+        let research = (self.techs.iter()).fold(Price::default(), |sum, tech| sum.plus(tech_price(*tech)));
+        ArenaTotals { army, research }
+    }
+}
+
+/// What a side's army and its research cost, each in its own figures (`ArenaSide::totals`): the research is never
+/// added into the army.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub struct ArenaTotals {
+    /// The objects placed, their occupants, and each unit's Augmentations.
+    pub army: Price,
+    /// The technologies selected, the Temple's augmentation levels among them.
+    pub research: Price,
 }
 
 /// An object placed for a side: a unit or a structure, created complete and in operation, as a map's pre-placed
