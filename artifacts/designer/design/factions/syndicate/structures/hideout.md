@@ -13,7 +13,7 @@ The Hideout (renamed from Headquarters) is the primary accommodations for Syndic
 ## FullArmor - 24
 ## Produces:
 - Agent: 100 Space Crystals, 240 frames (15 seconds)
-- Guard: 125 Space Crystals, **10 seconds** (user, 2026-12-16; was 7.5 s: so Guards can't be massed early so easily, factions/syndicate/units/guard.md > Not spammable; a Hideout building them nonstop spends 12.5 Space Crystals per second, one Tunnel's maximum intake; the price is still a placeholder). Unit Prerequisite: player owns at least one Optics Lab (2026-11-24).
+- Guard: 125 Space Crystals, **10 seconds** (user, 2026-12-16; was 7.5 s: so Guards can't be massed early so easily, factions/syndicate/units/guard.md > Not spammable; a Hideout building them nonstop spends 12.5 Space Crystals per second, one Tunnel's maximum intake; the price of 125 was kept by the user, 2026-12-16). Unit Prerequisite: player owns at least one Optics Lab (2026-11-24).
 - Grenadier: 150 Space Crystals, 160 frames (10 seconds), placeholder. Unit Prerequisite: player owns at least one Chemical Plant (2026-11-25).
 
 ## HideoutInstanceState:
