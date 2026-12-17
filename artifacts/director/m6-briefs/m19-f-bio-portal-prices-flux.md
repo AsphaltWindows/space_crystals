@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master. Seed your build cache from an idle one (built at master's code) and build, in the background:
-`cp -a --reflink=always SEED_WT/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a8c02b9e38e0b7d54/target target && cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
 
 ## The design (cite locations, never quote)
 - `factions/colonists/structures/bio_portal.md` (Produces); `factions/colonists/units/psion.md > Placeholder stats` (Cost); `factions/colonists/units/slinger_missile.md` (Cost); `factions/colonists/overview.md > Flux`. Refining (`factions/colonists/economy.md > Refining`) is designed but not built: a player's Flux is a counter that only `DebugCommand::SetResources` changes, so in a game a Psion can be queued only with Flux set that way.
