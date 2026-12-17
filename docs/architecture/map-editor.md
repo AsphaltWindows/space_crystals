@@ -49,11 +49,14 @@ and `editor/`). It edits a map
     Redo, Start, Main Menu); a left panel with the Setup section (the name field, the file line, the saved setups'
     list and Refresh), then the Terrain and Height sections, built by the code the map editor's panels share
     (`ui/layout.rs`' `spawn_side_panel`, `field_row`, `spawn_status_line`; `ui/lists.rs`' `FileList`, which
-    `rebuild_files` fills on both screens); a right panel with, per side, its faction and its palette of kinds
-    (`SideKinds`, `rebuild_side_kinds`; `placing::side_kinds`: the `placeable` kinds of the side's faction), and the
-    Fight section. The buttons are the editor's (`ui::button`, `UiAction`, lit by `UiState::is_lit`);
-    the help and status line say the Arena's words (`ui/texts.rs`). A side's faction is an undoable document edit that
-    clears that side's objects and research in the same step.
+    `rebuild_files` fills on both screens); a right panel with, per side, its faction, a Units and a Research switch
+    (`EditorAction::ShowSideResearch`, kept in `EditorUi::side_research`, outside the document; `show_side_parts` hides
+    the part not shown, each `SidePart`) and the part shown: its palette of kinds (`SideKinds`, `rebuild_side_kinds`;
+    `placing::side_kinds`: the `placeable` kinds of the side's faction) or its research (`SideResearch`,
+    `rebuild_side_research`, below), each filled anew when the side's faction changes; and the Fight section. The
+    buttons are the editor's (`ui::button`, `UiAction`, lit by `UiState::is_lit`); the help and status line say the
+    Arena's words (`ui/texts.rs`). A side's faction is an undoable document edit that clears that side's objects and
+    research in the same step.
   - *`ArenaFight`* (`arena/fight.rs`): the side played and the combat AI's mode (`CombatMode`), in a resource outside
     the document (as `PlayTestSetup` is); side 1 and attack-move until chosen. A change of either is not undoable,
     and marks the setup unsaved (`EditorDoc::mark_unsaved`, which `is_dirty` counts and saving clears).
@@ -78,6 +81,16 @@ and `editor/`). It edits a map
     an overlap with the other side's object counts too), with a message naming the problem in the status line, otherwise
     `edit_arena` adds it as one undo step. Select picks the object under the pointer (`arena_object_at`;
     `Selection::ArenaObject { side, index }`), Delete removes it, one undo step.
+  - *Research* (`arena/research.rs`; `core/arena.md > Setup`, Research per side): a side's rows (`research_rows`) are
+    the technologies its faction's structures research (`StructureDef::research`), in `ObjectKind::ALL`'s order and
+    each structure's: a level line (`TechDef::line`) is one row, named by `ResearchLine::name`, with a button per level
+    from 0 to its last; each run of one-offs is one row, a button each named by `TechDef::name`. `SetSideLevel` gives
+    the side the line's levels 1 to N and none above (`set_level`); `ToggleSideTech` turns a one-off on with what it
+    requires (`TechDef::requires`, in turn) or off with what requires it (`set_on`), so that the side's `techs` always
+    pass the research check of `Scenario::arena(..).validate()`. Each is one undo step (`edit_arena`), none when it
+    changes nothing; research its faction has none of is refused in the status line. The buttons of each line's level
+    (`research::level`: its highest level the side has) and of the one-offs on are lit. The side's player gets its
+    `techs` when the fight starts (the sim's `Scenario::arena`), and the setup's file keeps them.
   - *Start* (`arena/start.rs`): enabled only while the setup validates with no problem (`fight_scenario`); the
     `StartFight` action reports the problem in the status line or sets `FightRequest`, and the exclusive `start_fight`
     calls `start_game` with `KeptArena::launch`: a `Launch` whose `combat: Vec<CombatSlot>` names the AI side and mode.

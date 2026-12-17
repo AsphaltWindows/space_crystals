@@ -8,7 +8,9 @@ use std::path::PathBuf;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use sc_ai::CombatMode;
-use sc_sim::{Faction, MapType, ObjectKind, PlayerId, SlotId, SpawnSettings, TileLook, TilePos, TilePresetId};
+use sc_sim::{
+    Faction, MapType, ObjectKind, PlayerId, ResearchLine, SlotId, SpawnSettings, Tech, TileLook, TilePos, TilePresetId,
+};
 use serde::{Deserialize, Serialize};
 
 use super::arena::fight::{ArenaFight, CombatModeDef};
@@ -132,6 +134,15 @@ pub enum EditorAction {
     /// Chooses a side and the object type to place for it (switching to Place): one its faction can place
     /// (`core/arena.md > Setup`, What can be placed).
     SetSideKind(PlayerId, ObjectKind),
+    /// Shows a side's research (`true`) or its units (`false`) in its part of the setup's panel. Not part of the
+    /// setup's document.
+    ShowSideResearch(PlayerId, bool),
+    /// A side's level of a level line (`core/arena.md > Setup`, Research per side): one undo step, which gives the side
+    /// the line's levels up to it and none above (`super::arena::research::set_level`).
+    SetSideLevel(PlayerId, ResearchLine, u8),
+    /// Turns a side's one-off technology on, with what it requires, or off, with what requires it
+    /// (`core/arena.md > Setup`, Research per side; `super::arena::research::set_on`): one undo step.
+    ToggleSideTech(PlayerId, Tech),
     /// The side the player plays (`core/arena.md > The fight`); the combat AI plays the other. Not part of the
     /// setup's document.
     SetPlayedSide(PlayerId),
@@ -238,7 +249,14 @@ impl EditorAction {
         use EditorAction as A;
         matches!(
             self,
-            A::SetSideFaction(..) | A::SetSideKind(..) | A::SetPlayedSide(_) | A::SetCombatMode(_) | A::StartFight
+            A::SetSideFaction(..)
+                | A::SetSideKind(..)
+                | A::ShowSideResearch(..)
+                | A::SetSideLevel(..)
+                | A::ToggleSideTech(..)
+                | A::SetPlayedSide(_)
+                | A::SetCombatMode(_)
+                | A::StartFight
         )
     }
 
@@ -449,6 +467,13 @@ impl Editor<'_> {
             }
             EditorAction::SetSideFaction(side, faction) => self.set_side_faction(side, faction),
             EditorAction::SetSideKind(side, kind) => self.set_side_kind(side, kind),
+            EditorAction::ShowSideResearch(side, shown) => {
+                if let Some(research) = self.ui.side_research.get_mut(side_index(side)) {
+                    *research = shown;
+                }
+            }
+            EditorAction::SetSideLevel(side, line, level) => self.set_side_level(side, line, level),
+            EditorAction::ToggleSideTech(side, tech) => self.toggle_side_tech(side, tech),
             EditorAction::SetPlayedSide(side) => self.set_played_side(side),
             EditorAction::SetCombatMode(mode) => self.set_combat_mode(mode),
             EditorAction::Zoom { factor, at } => self.zoom_by(factor, at),

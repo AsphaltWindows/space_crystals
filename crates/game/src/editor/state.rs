@@ -127,4 +127,7 @@ pub struct EditorUi {
     pub slopes: bool,
     /// The dialog that asks what to do with the unsaved changes before leaving for the main menu.
     pub leave_asked: bool,
+    /// Whether each side's part of an Arena setup's panel shows its research rather than its units, side 1 first
+    /// (`super::arena::layout`).
+    pub side_research: [bool; 2],
 }

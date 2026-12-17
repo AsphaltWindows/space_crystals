@@ -8,9 +8,11 @@ use sc_sim::{Faction, PlayerId};
 
 use super::fight::{MODES, mode_label};
 use super::placing::{side_index, side_kinds};
+use super::research::{ResearchRow, research_rows};
 use crate::editor::actions::EditorAction;
 use crate::editor::doc::EditorDoc;
 use crate::editor::objects::faction_name;
+use crate::editor::state::EditorUi;
 use crate::editor::tools::Tool;
 use crate::editor::ui::dialog::spawn_leave_dialog;
 use crate::editor::ui::fields::{TextField, text_field};
@@ -21,7 +23,7 @@ use crate::editor::ui::layout::{
 use crate::editor::ui::lists::{FileList, list_node};
 use crate::editor::ui::texts::{PanelText, arena_help_text};
 use crate::editor::ui::{
-    DIM_TEXT, LEFT_PANEL_VH, RIGHT_PANEL_VH, SMALL_VH, TEXT, button, header, label, row, small_button,
+    DIM_TEXT, LEFT_PANEL_VH, RIGHT_PANEL_VH, SMALL_VH, TEXT, button, column, header, label, row, small_button,
 };
 use crate::front_end::AppScreen;
 
@@ -94,11 +96,24 @@ fn spawn_sides(panel: &mut ChildSpawnerCommands) {
             }
         });
         panel.spawn((PanelText::Side(side), label("", SMALL_VH, TEXT)));
-        panel.spawn((SideKinds { side, shown: None }, row()));
+        panel.spawn(row()).with_children(|r| {
+            r.spawn(small_button("Units", EditorAction::ShowSideResearch(side, false)));
+            r.spawn(small_button("Research", EditorAction::ShowSideResearch(side, true)));
+        });
+        panel.spawn((
+            SideKinds { side, shown: None },
+            SidePart { side, research: false },
+            row(),
+        ));
+        panel.spawn((
+            SideResearch { side, shown: None },
+            SidePart { side, research: true },
+            column(),
+        ));
     }
     panel.spawn(note(
-        "Pick one of a side's units or structures, then click the ground to place it. Changing a side's faction \
-         clears its units, structures and research.",
+        "Pick one of a side's units or structures, then click the ground to place it. Under Research, pick a line's \
+         level, or switch a one-off on or off. Changing a side's faction clears its units, structures and research.",
     ));
 
     panel.spawn(header("Selection"));
@@ -152,5 +167,82 @@ pub fn rebuild_side_kinds(mut commands: Commands, doc: Res<EditorDoc>, mut lists
                 r.spawn(small_button(kind.def().name, EditorAction::SetSideKind(side, kind)));
             }
         });
+    }
+}
+
+/// A side's research (`core/arena.md > Setup`, Research per side), for the faction it shows: its faction's rows
+/// ([`research_rows`]) in their order, a level line's name with a button per level from 0, and each run of one-offs in
+/// a row of buttons, one each, which switch it on or off. The buttons of each line's level and of the one-offs on are
+/// lit (`crate::editor::ui::UiState::is_lit`).
+#[derive(Component)]
+pub struct SideResearch {
+    pub side: PlayerId,
+    shown: Option<Faction>,
+}
+
+/// Which part of a side's panel a node is, shown when the side's switch shows it (`EditorUi::side_research`): its
+/// palette ([`SideKinds`]) or its research ([`SideResearch`]).
+#[derive(Component)]
+pub struct SidePart {
+    pub side: PlayerId,
+    pub research: bool,
+}
+
+/// Fills each side's research anew when the side's faction differs from the one it shows (one spawned since shows
+/// none), as [`rebuild_side_kinds`] its palette.
+pub fn rebuild_side_research(
+    mut commands: Commands,
+    doc: Res<EditorDoc>,
+    mut lists: Query<(Entity, &mut SideResearch)>,
+) {
+    let Some(start) = doc.arena() else {
+        return;
+    };
+    for (entity, mut list) in &mut lists {
+        let Some(faction) = start.sides.get(side_index(list.side)).map(|s| s.faction) else {
+            continue;
+        };
+        if list.shown == Some(faction) {
+            continue;
+        }
+        list.shown = Some(faction);
+        let side = list.side;
+        let rows = research_rows(faction);
+        let mut research = commands.entity(entity);
+        research.despawn_children();
+        research.with_children(|c| {
+            for run in rows.chunk_by(|a, b| matches!((a, b), (ResearchRow::OneOff(_), ResearchRow::OneOff(_)))) {
+                c.spawn(row()).with_children(|r| {
+                    for &item in run {
+                        match item {
+                            ResearchRow::Line(line) => {
+                                r.spawn(label(line.name(), SMALL_VH, TEXT));
+                                for level in 0..=line.techs().len() as u8 {
+                                    let action = EditorAction::SetSideLevel(side, line, level);
+                                    r.spawn(small_button(level.to_string(), action));
+                                }
+                            }
+                            ResearchRow::OneOff(tech) => {
+                                r.spawn(small_button(item.name(), EditorAction::ToggleSideTech(side, tech)));
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    }
+}
+
+/// Shows each side's part its switch shows, and hides the other (`EditorUi::side_research`).
+pub fn show_side_parts(ui: Res<EditorUi>, mut parts: Query<(Ref<SidePart>, &mut Node)>) {
+    for (part, mut node) in &mut parts {
+        if !ui.is_changed() && !part.is_added() {
+            continue;
+        }
+        let shown = ui.side_research.get(side_index(part.side)) == Some(&part.research);
+        let display = if shown { Display::Flex } else { Display::None };
+        if node.display != display {
+            node.display = display;
+        }
     }
 }

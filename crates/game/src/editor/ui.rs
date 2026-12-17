@@ -27,6 +27,8 @@ use sc_sim::MapSettings;
 use super::EditorSystems;
 use super::actions::{EditorAction, EditorActions};
 use super::arena::fight::ArenaFight;
+use super::arena::placing::side_index;
+use super::arena::research;
 use super::creation::{NewMapDialog, NewMapField};
 use super::doc::EditorDoc;
 use super::playtest::PlayTestSetup;
@@ -114,7 +116,12 @@ impl Plugin for EditorUiPlugin {
                         lists::rebuild_presets,
                         lists::rebuild_preset_editor,
                         lists::rebuild_files,
-                        super::arena::layout::rebuild_side_kinds.run_if(in_state(AppScreen::ArenaSetup)),
+                        (
+                            super::arena::layout::rebuild_side_kinds,
+                            super::arena::layout::rebuild_side_research,
+                            super::arena::layout::show_side_parts,
+                        )
+                            .run_if(in_state(AppScreen::ArenaSetup)),
                         (
                             lists::rebuild_owners,
                             lists::rebuild_slots,
@@ -198,6 +205,15 @@ impl UiState<'_> {
             }
             EditorAction::SetSideKind(side, kind) => {
                 tools.tool == Tool::Place && tools.side == *side && tools.kind == *kind
+            }
+            EditorAction::ShowSideResearch(side, shown) => self.ui.side_research.get(side_index(*side)) == Some(shown),
+            EditorAction::SetSideLevel(side, line, level) => {
+                let side = self.doc.arena().and_then(|a| a.sides.get(side_index(*side)));
+                side.is_some_and(|s| research::level(&s.techs, *line) == *level)
+            }
+            EditorAction::ToggleSideTech(side, tech) => {
+                let side = self.doc.arena().and_then(|a| a.sides.get(side_index(*side)));
+                side.is_some_and(|s| s.techs.contains(tech))
             }
             EditorAction::SetPlayedSide(side) => self.fight.played == *side,
             EditorAction::SetCombatMode(mode) => self.fight.mode == *mode,

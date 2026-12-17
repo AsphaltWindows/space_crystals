@@ -9,6 +9,7 @@ mod entry;
 mod files;
 mod ground;
 mod placement;
+mod research;
 mod start;
 
 use std::path::PathBuf;

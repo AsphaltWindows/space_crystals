@@ -75,17 +75,21 @@ A replay starts in **full vision**, playing at 1x. Try:
 **Arena** opens a setup screen: blank ground, two sides, a toolbar on top. Try:
 
 - Shape the ground with Paint, Height and Fill, as in the map editor; Undo and Redo take each step back and forward.
-- Pick each side's faction in the right panel. Changing it clears what that side had placed.
+- Pick each side's faction in the right panel. Changing it clears what that side had placed and researched.
 - Pick a side's unit or defensive structure from its palette and click the ground (Place) to put it there. A placement
   that breaks a rule (on blocked ground, too close to something) is refused, and the status line says it can't place the
   object there, and why.
 - Select picks a placed object; Delete removes it; Undo brings it back.
+- Press a side's **Research** to show its research in place of its palette (**Units** brings the palette back): each
+  level line (weapon and armour upgrades) has a button per level from 0, the side's level lit, and each one-off research
+  a button of its own, lit while it is on. Level 2 gives the side levels 1 and 2 of that line, 0 none of them; Undo and
+  Redo take each change back and forward. The side's line under its faction counts the research it has.
 - Choose the side you play and the AI's mode for the other side.
 - **Start** is off until the setup has no problem; a click there while it is off says why. Start begins the fight with
   nothing moving until then; the other side is played by the combat AI in the mode chosen.
 - Name the setup in the left panel's Setup section and press **Save** (or Ctrl+S): it is saved under its name in
-  `arena/`, with the ground, both sides' factions and objects, the side played and the AI's mode, and appears in the
-  list of saved setups under the name. A new setup with a name already taken is saved beside it, numbered.
+  `arena/`, with the ground, both sides' factions, objects and research, the side played and the AI's mode, and appears
+  in the list of saved setups under the name. A new setup with a name already taken is saved beside it, numbered.
 - Click a saved setup to load it: everything comes back as it was saved, with nothing selected and a fresh Undo
   history. A setup saved or loaded once saves back to its own file, also after a fight's **Edit**.
 - With unsaved changes (the ground, a side, the side played or the AI's mode), loading a setup or closing the window
@@ -100,12 +104,13 @@ In the fight, **F10** opens the playtest menu: **Resume**, **Restart**, **Edit**
 - **Restart**, at the end and from F10: the same fight again from its start, the same side played, the AI in the same
   mode.
 - **Edit**, at the end and from F10: back to the setup screen with everything as you left it: the ground, both sides'
-  factions and objects, the side played and the AI's mode. Change something and Start again.
+  factions, objects and research, the side played and the AI's mode. Change something and Start again.
 - A fight that stalls (the AI on Hold position, your units out of its reach) can be left from F10: Restart, Edit or
   Quit.
 - **Quit** returns to the main menu; its **Arena** then opens a blank setup again.
 
-Not there yet: moving and turning placed objects, research, prices.
+Not there yet: moving and turning placed objects, each Cults unit's own augmentation (Enhanced Constitution and Improved
+Metabolism on or off), prices.
 
 ## The Map Editor from the menu
 
