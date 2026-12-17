@@ -9,6 +9,11 @@
 //!   ([`PlaytestMenu::GameEnd`]), and stays until Restart or Quit.
 //! - **Its entries** ([`MenuButton`]): Resume, in F10's menu only, which closes it, as F10 again does; Restart; Quit.
 //!   A click on a button chooses it.
+//! - **An Arena fight's** (`Launch::is_fight`; `crate::editor::arena::after`) adds Edit before Quit, F10's during the
+//!   fight (`core/arena.md > The fight`, Leaving mid-fight) and the end's (`core/arena.md > After a fight`): the
+//!   fight left for its setup's screen, as it was left (`crate::editor::arena::after::edit_fight`). Its end's shows
+//!   the fight's results above the buttons ([`MenuContent`]). Restart needs nothing more: the fight's own launch
+//!   starts the same fight again, the combat AIs in the same modes.
 //! - **Restart** ([`restart`]): starts again from the game's [`Launch`], in-process: a new sim, and every piece of the
 //!   game's client state started over. The new game keeps its own replay (`crate::replay::record`).
 //! - **Quit** (`crate::front_end::launch::quit_to_menu`): returns to the main menu (`core/game_flow.md`), the game's
@@ -23,15 +28,17 @@ pub(crate) mod restart;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
+use sc_sim::Sim;
 
 use crate::ClientSystems;
 use crate::command_ui::CommandUiSystems;
+use crate::editor::arena::after::{FightResults, edit_fight};
 use crate::front_end::launch::{Launch, quit_to_menu};
 use crate::front_end::{AppScreen, world_shown};
 use crate::input::{ActionState, InputAction, Modal, ReadActions};
 use crate::platform::SurfaceSize;
 use crate::sim_driver::{SimControl, SimRes};
-pub use panel::{MenuLayout, MenuPart, MenuRoot};
+pub use panel::{MenuLayout, MenuPart, MenuRoot, ResultsText};
 
 /// Whether the playtest menu is open, and which (module docs).
 #[derive(Resource, Copy, Clone, Debug, Default, PartialEq, Eq)]
@@ -45,13 +52,38 @@ pub enum PlaytestMenu {
 }
 
 impl PlaytestMenu {
-    /// The menu's entries, top down.
-    pub fn buttons(self) -> &'static [MenuButton] {
-        match self {
-            PlaytestMenu::Closed => &[],
-            PlaytestMenu::Paused => &[MenuButton::Resume, MenuButton::Restart, MenuButton::Quit],
-            PlaytestMenu::GameEnd => &[MenuButton::Restart, MenuButton::Quit],
+    /// The menu's entries, top down; an Arena fight's (`fight`) has Edit too (module docs).
+    pub fn buttons(self, fight: bool) -> &'static [MenuButton] {
+        use MenuButton::{Edit, Quit, Restart, Resume};
+        match (self, fight) {
+            (PlaytestMenu::Closed, _) => &[],
+            (PlaytestMenu::Paused, false) => &[Resume, Restart, Quit],
+            (PlaytestMenu::Paused, true) => &[Resume, Restart, Edit, Quit],
+            (PlaytestMenu::GameEnd, false) => &[Restart, Quit],
+            (PlaytestMenu::GameEnd, true) => &[Restart, Edit, Quit],
         }
+    }
+}
+
+/// What the open menu shows besides its title: which buttons, and an Arena fight's results (module docs).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct MenuContent {
+    /// Whether the game is an Arena fight (`Launch::is_fight`): its menu has Edit.
+    pub fight: bool,
+    /// The fight's results (`FightResults::lines`), above the buttons: at an Arena fight's end only.
+    pub results: Vec<String>,
+}
+
+impl MenuContent {
+    /// The content of `menu` in the game `launch` started, its sim `sim`: a game without a launch (a replay's
+    /// playback, an editor's play-test) has no menu, so neither Edit nor results.
+    pub fn of(menu: PlaytestMenu, launch: Option<&Launch>, sim: &Sim) -> Self {
+        let fight = launch.is_some_and(Launch::is_fight);
+        let results = match menu {
+            PlaytestMenu::GameEnd if fight => FightResults::of(sim).map(|r| r.lines()).unwrap_or_default(),
+            _ => Vec::new(),
+        };
+        Self { fight, results }
     }
 }
 
@@ -60,17 +92,25 @@ impl PlaytestMenu {
 pub enum MenuButton {
     Resume,
     Restart,
+    /// An Arena fight's only (module docs).
+    Edit,
     Quit,
 }
 
 impl MenuButton {
-    pub const ALL: [MenuButton; 3] = [MenuButton::Resume, MenuButton::Restart, MenuButton::Quit];
+    pub const ALL: [MenuButton; 4] = [
+        MenuButton::Resume,
+        MenuButton::Restart,
+        MenuButton::Edit,
+        MenuButton::Quit,
+    ];
 
     /// The button's label. Placeholder wording.
     pub fn label(self) -> &'static str {
         match self {
             MenuButton::Resume => "Resume (F10)",
             MenuButton::Restart => "Restart",
+            MenuButton::Edit => "Edit",
             MenuButton::Quit => "Quit",
         }
     }
@@ -106,6 +146,20 @@ pub fn menu_closed(menu: Res<PlaytestMenu>) -> bool {
     *menu == PlaytestMenu::Closed
 }
 
+/// The game the menu is shown over, which decides its content ([`MenuContent::of`]): its launch, if a game runs, and
+/// its sim.
+#[derive(SystemParam)]
+struct MenuGame<'w> {
+    launch: Option<Res<'w, Launch>>,
+    sim: Res<'w, SimRes>,
+}
+
+impl MenuGame<'_> {
+    fn content(&self, menu: PlaytestMenu) -> MenuContent {
+        MenuContent::of(menu, self.launch.as_deref(), &self.sim)
+    }
+}
+
 /// What the menu changes: itself, the pause and the input it holds.
 #[derive(SystemParam)]
 struct MenuState<'w> {
@@ -120,6 +174,7 @@ fn use_menu(
     actions: Res<ActionState>,
     size: Res<SurfaceSize>,
     sim: Res<SimRes>,
+    launch: Res<Launch>,
     state: MenuState,
     mut commands: Commands,
 ) {
@@ -132,7 +187,10 @@ fn use_menu(
     let clicked = (actions.modal_pressed(InputAction::Select))
         .then(|| actions.cursor())
         .flatten()
-        .and_then(|cursor| MenuLayout::of(opened, size.logical())?.button_at(cursor));
+        .and_then(|cursor| {
+            let content = MenuContent::of(opened, Some(&launch), &sim);
+            MenuLayout::of_content(opened, &content, size.logical())?.button_at(cursor)
+        });
     if sim.outcome().is_some() && opened != PlaytestMenu::GameEnd {
         *menu = PlaytestMenu::GameEnd;
     } else if actions.just_pressed(InputAction::PlaytestMenu) && opened != PlaytestMenu::GameEnd {
@@ -147,6 +205,10 @@ fn use_menu(
             MenuButton::Restart => {
                 info!("Playtest menu: restarting the game");
                 commands.queue(restart::restart);
+            }
+            MenuButton::Edit => {
+                info!("Playtest menu: editing the fight");
+                commands.queue(edit_fight);
             }
             MenuButton::Quit => {
                 info!("Playtest menu: quitting to the main menu");

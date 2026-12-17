@@ -85,6 +85,12 @@ pub struct Launch {
 }
 
 impl Launch {
+    /// Whether it launches an Arena fight (`crate::editor::arena::after`): a launch with combat AIs, which only an
+    /// Arena setup's Start gives.
+    pub fn is_fight(&self) -> bool {
+        !self.combat.is_empty()
+    }
+
     /// The file this start of the game records to, if it is recorded: the launch's own, or a restart's
     /// (`RecordingNames::restart_path`).
     fn recording_path(&self, started: &str) -> Option<PathBuf> {
@@ -176,11 +182,17 @@ pub fn start_playback(world: &mut World, source: PlaybackSource, player: PlayerI
 
 /// Tears the running game or playback down and shows the main menu (module docs), after the local player's leave.
 pub fn quit_to_menu(world: &mut World) {
+    leave_to(world, AppScreen::MainMenu);
+    info!("The game was left for the main menu");
+}
+
+/// Tears the running game or playback down as Quit does ([`quit_to_menu`]), after the local player's leave, and shows
+/// `screen`: the main menu, or an Arena fight's setup for its Edit (`crate::editor::arena::after::edit_fight`).
+pub(crate) fn leave_to(world: &mut World, screen: AppScreen) {
     leave_game(world);
     end_game(world);
     idle_sim(world);
-    show(world, AppScreen::MainMenu);
-    info!("The game was left for the main menu");
+    show(world, screen);
 }
 
 /// The sim back to the empty one of before any game (`super::idle_scenario`), with no inputs pending and no pause.

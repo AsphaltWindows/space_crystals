@@ -85,8 +85,20 @@ A replay starts in **full vision**, playing at 1x. Try:
   nothing moving until then; the other side is played by the combat AI in the mode chosen.
 - **Main Menu** leaves at once, asking nothing.
 
-Not there yet: moving and turning placed objects, the results, Restart, Edit, saving and loading setups, research,
-prices.
+In the fight, **F10** opens the playtest menu: **Resume**, **Restart**, **Edit**, **Quit**. Try:
+
+- Let the fight run to its end. The banner says VICTORY, DEFEAT or DRAW, and the panel under it shows the results: the
+  winning side (or a draw), how long the fight took, and each side's survivors with their HP, those inside a structure
+  marked "(inside)". Its buttons are **Restart**, **Edit** and **Quit**.
+- **Restart**, at the end and from F10: the same fight again from its start, the same side played, the AI in the same
+  mode.
+- **Edit**, at the end and from F10: back to the setup screen with everything as you left it: the ground, both sides'
+  factions and objects, the side played and the AI's mode. Change something and Start again.
+- A fight that stalls (the AI on Hold position, your units out of its reach) can be left from F10: Restart, Edit or
+  Quit.
+- **Quit** returns to the main menu; its **Arena** then opens a blank setup again.
+
+Not there yet: moving and turning placed objects, saving and loading setups, research, prices.
 
 ## The Map Editor from the menu
 

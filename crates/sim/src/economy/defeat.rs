@@ -111,7 +111,7 @@ pub(crate) fn owners(
 /// Whether `o` keeps its owner in the game (module docs): a structure, any; with `nothing_left`
 /// (`SimConfig::defeat_when_nothing_left`) a unit too, but a Mirage illusion (`Object::illusion_of`) and a launched
 /// drone (`Object::tether`), which can't win alone (`core/arena.md > After a fight`). Never a mine or a resource.
-fn counts(o: &Object, nothing_left: bool) -> bool {
+pub fn counts(o: &Object, nothing_left: bool) -> bool {
     match o.def().category {
         Category::Structure => true,
         Category::Unit => nothing_left && o.illusion_of.is_none() && o.tether.is_none(),

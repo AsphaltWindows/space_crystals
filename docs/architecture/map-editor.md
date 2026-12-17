@@ -67,7 +67,21 @@ and `editor/`). It edits a map
   - *`KeptArena`* (`arena/start.rs`) holds the ground, the start and the fight choices across the game, for Edit to come
     back to; entering from the main menu still gives a blank setup. `close_editing` (`editor.rs`) runs on leaving the
     screen after `start_game` has set the fight's sim up, so it leaves that sim alone while a `Launch` exists.
-  - Tests: `crates/game/tests/arena/`.
+  - *After the fight* (`arena/after.rs`; `core/arena.md > After a fight`, and `core/arena.md > The fight` for leaving
+    mid-fight): a game is an Arena fight when its launch has combat slots (`Launch::is_fight`); every other game's
+    menus and results stay as they were. A fight's playtest menu (`playtest_menu.rs`, `PlaytestMenu::buttons`) adds
+    Edit before Quit, in F10's menu during the fight and in the end's (`PlaytestMenu::GameEnd`). The end's shows the
+    results above its buttons (`MenuContent::of`; `MenuLayout::of_content` gives them a row, `MenuPart::Results` with
+    a `ResultsText`, and widens the panel to their longest line), read off the sim once it is over by
+    `FightResults::of` (`lines` gives the text): the winner, or a draw when no side is left; the time the fight took
+    (the outcome's tick); each side's survivors with their HP. The survivors are what the sim's own rule for the
+    fight's end counts (`sc_sim::economy::defeat::counts`), the units it holds off the map included (`Sim::held`,
+    such as those inside a structure), marked as inside. Restart is the playtest menu's (`playtest_menu::restart`):
+    the same `Launch` again, so the same scenario, side played and combat slots, the combat AI in the same mode. Edit
+    (`edit_fight`) leaves the fight as Quit leaves a game (`front_end::launch::leave_to`) for `AppScreen::ArenaSetup`,
+    with the `EditKept` mark set: `enter_arena` then opens the `KeptArena` setup as it was left (its ground, its
+    sides, the fight's choices) instead of a blank one.
+  - Tests: `crates/game/tests/arena/` (`after.rs`: a fight's end, its results, Restart, Edit, F10's menu).
 - **Files**: maps live in `maps/` at the repository root (`editor::files::default_maps_dir`), and new maps are saved
   as `maps/<name>.json`. Saves are atomic: `files::save` writes a hidden temporary file next to the target (named
   after the process too, so that two processes writing one file never write into each other's), flushes it and

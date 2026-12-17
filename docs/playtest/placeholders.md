@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-400 marks.
+401 marks.
 
 ## GDO (6)
 
@@ -509,8 +509,9 @@ data files). Regenerate it before a playtest:
 - `max_zoom_past_fit = 1.5`: How much further out than "fit" the editor's view may zoom: half as far again (`crate::editor::view`). Placeholder (not in the design). (`crates/game/src/tuning/camera.rs`)
 - `zoom_per_line = 0.85`: The editor's zoom per wheel line: one line up shows this fraction of the map shown before (`crate::editor`). Placeholder (not in the design). (`crates/game/src/tuning/camera.rs`)
 
-### The map editor (9)
+### The map editor (10)
 
+- `HP_PER_LINE = 5`: How many survivors' HP a line of the results gives before the next line goes on. Placeholder (not in the design: it keeps a line within the end panel's width). (`crates/game/src/editor/arena/after.rs`)
 - Side 1 against an attack-moving AI. Placeholder (not in the design: the design has the player choose both). (`crates/game/src/editor/arena/fight.rs`)
 - `Gdo`: The faction each side has until the player picks one. Placeholder (not in the design: the design has the player pick each side's). (`crates/game/src/editor/arena.rs`)
 - **Q0304** The side starts again with nothing placed and no research. Placeholder (Q0304): whether what a side has survives a change of its faction. (`crates/game/src/editor/arena.rs`)

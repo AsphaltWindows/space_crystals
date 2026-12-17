@@ -1,9 +1,10 @@
 //! Headless tests of an Arena setup's screen (`AppScreen::ArenaSetup`; `core/arena.md > Setup`): the map editor's
 //! terrain tools on the fight's blank ground, each side's objects kept in the editor's document and shown by the sim,
-//! the map's own actions refused, leaving the screen, and starting the fight
+//! the map's own actions refused, leaving the screen, starting the fight, and the fight's end and leaving it under way
 //! (`docs/architecture/map-editor.md > Map editor`). They enter the screen through `NextState<AppScreen>`, and drive it
 //! through the editor's action layer (`EditorActions`) and the shared input layer's virtual keyboard (`InjectedInput`).
 
+mod after;
 mod entry;
 mod ground;
 mod placement;

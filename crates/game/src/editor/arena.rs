@@ -3,8 +3,10 @@
 //! ([`EditorDoc::arena_setup`]), and the sim showing the fight as set up (`Sim::preview`). The editor's systems run
 //! on it as on the map editor's screen, those of maps only left out (`EditorAction::map_only`); leaving it tears the
 //! editor down as leaving the map editor does (`super::close_editing`). Its own panels ([`layout`]) give each side
-//! its faction, and the fight its choices ([`fight`]); Start starts the fight ([`start`]).
+//! its faction, and the fight its choices ([`fight`]); Start starts the fight ([`start`]). After the fight, or during
+//! it, its Edit comes back to the setup it started from ([`after`]).
 
+pub mod after;
 pub mod fight;
 pub mod layout;
 pub mod placing;
@@ -14,6 +16,8 @@ use bevy::prelude::*;
 use sc_sim::scenario::arena;
 use sc_sim::{ArenaSide, ArenaStart, Faction, PlayerId, Scenario};
 
+use self::fight::ArenaFight;
+use self::start::KeptArena;
 use super::actions::Editor;
 use super::doc::EditorDoc;
 use super::objects::faction_name;
@@ -23,16 +27,24 @@ use super::{EditorEntry, open_editing};
 /// pick each side's).
 const FIRST_FACTION: Faction = Faction::Gdo;
 
-/// On entering an Arena setup's screen, sets the editor up on a new setup (`super::open_editing`): the blank ground
-/// (`arena::ground`) with two sides and nothing placed, side 1 the local player's. Closing the window asks nothing.
+/// On entering an Arena setup's screen, sets the editor up (`super::open_editing`) on a new setup: the blank ground
+/// (`arena::ground`) with two sides and nothing placed, side 1 the local player's, and the fight's default choices.
+/// After a fight's Edit (`after::edit_fight`), on the setup the fight started from instead ([`KeptArena`]), as it was
+/// left: its ground, what each side starts with and the fight's choices. Closing the window asks nothing.
 pub(crate) fn enter_arena(world: &mut World) {
     let revision = world.resource::<EditorEntry>().revision;
-    let start = ArenaStart {
-        sides: vec![ArenaSide::new(FIRST_FACTION), ArenaSide::new(FIRST_FACTION)],
+    let kept = (world.remove_resource::<after::EditKept>()).and_then(|_| world.get_resource::<KeptArena>().cloned());
+    let (ground, start, fight) = match kept {
+        Some(kept) => (kept.ground, kept.start, kept.fight),
+        None => {
+            let sides = vec![ArenaSide::new(FIRST_FACTION), ArenaSide::new(FIRST_FACTION)];
+            (arena::ground(), ArenaStart { sides }, ArenaFight::default())
+        }
     };
-    let scenario = Scenario::arena(arena::ground(), start.clone());
+    let scenario = Scenario::arena(ground, start.clone());
     let doc = EditorDoc::arena_setup(revision, scenario.map.clone(), start);
     open_editing(world, doc, scenario, PlayerId(1));
+    world.insert_resource(fight);
 }
 
 impl Editor<'_> {
