@@ -24,7 +24,7 @@ from mount_diagram import (ARM, BG, BLUE, BODY, EDGE, FB, FIRE, INK, K, MID, P, 
 SLEEVE = (175, 290, 420, 350)
 STRUT_X = 205
 COLLAR = (410, 374)
-BEYOND = 100            # the barrel past the collar
+BEYOND = 165            # the barrel past the collar (the user: "stick out a little farther ... just to be safe")
 OUTER = (350, 430)      # the strut's fixed outer cylinder, under the sleeve
 GHOST = (150, 154, 160)
 
