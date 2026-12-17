@@ -313,7 +313,7 @@ fn beyond_its_circles(def: &UnitDef, attrs: &AttackAttrs, pos: Vec2, at: Vec2) -
 
 /// How far beyond the rims of the circles it turns on a unit that can't turn in place needs its mark to come
 /// round onto it with its weapon, `attrs`: `Orders::aim_turn_margin_su`, and the weapon's MinRange (the Assault Bike's
-/// 1 grid unit). **Placeholder (not in the design: how a vehicle comes round onto a mark beyond its
+/// 1.5 grid units). **Placeholder (not in the design: how a vehicle comes round onto a mark beyond its
 /// MinRange)**: coming round at speed, it brakes straight on, up to 78 su from the Bike's top speed, and from a mark
 /// only the turn margin out it came to rest inside its MinRange, and backed off.
 fn margin(attrs: &AttackAttrs) -> f32 {

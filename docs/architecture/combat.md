@@ -552,9 +552,10 @@ ticks spent in it. Hashed and serialized like all state.
   Reverse order) until the target lies beyond by the margin and its weapon's MinRange, from where it comes round to rest
   beyond that (*Behaviours*). An Attack Ground's location takes the same rules (under the literal rule the Bike circled
   a location in range far out of its arc for good, halting once a lap), and the Bike's mortar has a MinRange of a grid
-  unit, so that it never fires from within its own round's blast. **In 5a**, right after the base's behaviour, the
-  turret's own (`orders/turret.rs::run`): it keeps a lock its base engages; any other it keeps only while it could fire
-  at it from where it stands (`fireable`: seen; a valid domain; Range and MinRange; the arc;
+  unit and a half, so that a Bike at rest is never within its own round's blast (one that fires while moving can drive
+  into it and take its share; `factions/syndicate/units/assault_bike.md > Placeholder stats`). **In 5a**, right after
+  the base's behaviour, the turret's own (`orders/turret.rs::run`): it keeps a lock its base engages; any other it keeps
+  only while it could fire at it from where it stands (`fireable`: seen; a valid domain; Range and MinRange; the arc;
   `systems/controls/commands.md > TurretCommandState > When a lock ends`), else lets it go; with nothing locked it scans
   (`World::turret_pick`: `World::pick` with `Scan::Weapon` and the arc as `admit`, a Move's tick included) and locks the
   best. The rotation a scan measures, the base's (`BaseAutoTargeting`) and the turret's alike, is from the turret's

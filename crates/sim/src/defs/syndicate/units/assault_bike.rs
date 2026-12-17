@@ -59,8 +59,8 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
             },
             damage: 120.0,
             range: 5.0,
-            // Just beyond the blast: a placeholder.
-            min_range: 1.0,
+            // A stationary Bike clear of its blast (`factions/syndicate/units/assault_bike.md > Placeholder stats`).
+            min_range: 1.5,
             projectile_speed: Some(per_sec(128.0)),
             aim_ticks: secs(0.5),
             firing_ticks: secs(0.125),
@@ -144,7 +144,7 @@ mod tests {
         assert_eq!(0.75 * SU_PER_GU, 48.0, "48 space units");
         assert_eq!(
             (attack.range, attack.min_range, attack.projectile_speed),
-            (5.0, 1.0, Some(8.0))
+            (5.0, 1.5, Some(8.0))
         );
         assert_eq!(timings(&attack), ((8, 2, 4, 34), 48), "one round per 48 frames");
         assert!(can_target_ground(attack.attack_type));
