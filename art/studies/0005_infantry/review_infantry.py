@@ -14,7 +14,9 @@ Nano Banana 2 and by OpenAI's gpt-image-2.6-sunburst, is shown from the working 
 The Cults (the user, 2026-12-17: "We can do 4 lines of 4"): each unit's four looks, its augmentations, on one line. Each
 painting is shifted so that its lowest foot stands on FEET: the Cults' augmented looks and the Disciple sit lower in
 their frames (Constitution and the Disciple about 21 px at the close-up scale, Metabolism and Both about 61), and their
-feet were cut off.
+feet were cut off. The Colonists' frame starts higher (box): the Slinger's paintings sit 96 px lower in theirs (render.py
+--lift 8) for its upright launcher, which stands well above its head; above the others' paintings, their own top
+rows are mirrored (plain ground).
 
 python3 review_infantry.py OUT_PATH WORK_DIR   (run from the repository root; writes OUT_PATH, the page, and
 WORK_DIR/gdo7f/ with coded close-ups and CODES.txt)
@@ -25,7 +27,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 PREVIEWS = 'artifacts/art_director/previews'
 CLOSE = (128, 0, 896, 768)      # review.CLOSE: the close-up of a 1024 px tile
@@ -163,7 +165,38 @@ FACTIONS = [
                 'frame must allow them. The grounds differ a little: the Militant\'s Metabolism and Both and the '
                 'Disciple\'s Constitution are darker. Only the paintings have them.'],
          settled='Settled on 17 Dec ("Ok these look good"): the sixteen looks, as chosen in the Cults rounds.'),
-    dict(key='colonists', name='Colonists', status='Later'),
+    dict(key='colonists', name='Colonists', status='In review', box=(130, -40, 512, 425),
+         units=[('Legionnaire', 'Two forms: a sabre or a rifle', [('Sabre', 'legionnaire/concept'),
+                                                                   ('Rifle', 'legionnaire/concept_rifle')]),
+                ('Slinger', 'Two forms: a missile salvo at air, or the rifle', [('Missile', 'slinger/concept'),
+                                                                                 ('Rifle', 'slinger/concept_rifle')]),
+                ('Psion', 'Elite psionic fighter: a glaive', [('', 'psion/concept')])],
+         codes={'legionnaire/concept': 'L3-N-LC28', 'legionnaire/concept_rifle': 'L5-N-LG7',
+                'slinger/concept': 'L10-P-SM37', 'slinger/concept_rifle': 'L5-N-LG56', 'psion/concept': 'L3-N-PS22'},
+         notes=['They read as one faction: one species (dusky grey-blue skin, a slim tapering tail), pale pearl '
+                'armour over dark joints, blue shoulder domes and chest plates (the Psion\'s layered guards '
+                'instead), and weapons glowing violet: the sabre, the rifles\' muzzles, the launcher\'s '
+                'generator, the glaive. The Legionnaire and the Slinger wear one kit, as you asked; the Psion, the '
+                'elite, has dreadlocks under a forehead guard and layered arm guards.',
+                'At game size they read apart by their weapons: the Legionnaire\'s violet sabre or the rifle at '
+                'its shoulder, the Slinger\'s launcher over its left shoulder (raised and lit when it fires, upright '
+                'behind its head with the rifle), the Psion\'s dark dreadlocks and long violet glaive. The tail '
+                'shows on all of them, a line 1 to 2 px wide, and the pale armour stands out against the dirt more '
+                'than any other faction\'s.',
+                'Player colour: {slinger/concept} to {legionnaire/concept} of the figure, about the Syndicate\'s, '
+                'on the shoulder domes and chest plates, the Psion\'s guards and the Slinger\'s launcher band '
+                '(the Legionnaire with the sabre shows the most: in the rifle form the rifle covers its chest '
+                'plate). In red, the domes read at once.',
+                'The page\'s red turns everything in the player\'s blue hue: here also the glowing visors and, a '
+                'little, the Psion\'s grey-blue face. The face\'s red tint is the page\'s only; in the game only '
+                'the parts marked as player colour change.',
+                'The Slinger\'s upright launcher stands well above its head, higher than the Gunner\'s muzzle and '
+                'the Disciple\'s staff: its paintings were framed lower for it, the page gives the Colonists the '
+                'headroom, and the sprite frame must allow it.'],
+         ask='The visors and the Psion\'s eyes glow in the same blue as the player colour. Should they follow the '
+             'player colour (red for a red player, as the page shows), or glow one fixed colour for every '
+             'player? I\'d make them player colour: a fixed blue would put the blue player\'s colour on a red '
+             'player\'s faces. Anything else on the Colonists?'),
 ]
 
 
@@ -312,6 +345,25 @@ def round7_html(f, work):
   <div class="block notes"><h3>Notes on your changes</h3><ul>{notes}</ul></div>'''
 
 
+def crop_padded(im, box):
+    """im cropped to box; above its top edge, its own top rows mirrored: a painting shifted to stand on the feet line
+    may need headroom above it (the Colonists' frame, for the Slinger's upright launcher). Whatever of the figure the
+    mirror catches, with a margin for its glow (the Psion's glaive tip), is filled with the ground beside it."""
+    x0, y0, x1, y1 = box
+    if y0 >= 0:
+        return im.crop(box)
+    a = np.asarray(im)
+    band = a[-y0:0:-1].copy()                          # the top rows, mirrored
+    fig = figure_mask(im)[-y0:0:-1].astype(np.uint8) * 255
+    fig = np.asarray(Image.fromarray(fig).filter(ImageFilter.MaxFilter(13))) > 0
+    for shift in (80, -80, 160, -160):
+        moved, there = np.roll(band, shift, axis=1), np.roll(fig, shift, axis=1)
+        take = fig & ~there
+        band[take] = moved[take]
+        fig &= ~take
+    return Image.fromarray(np.concatenate([band, a])).crop((x0, 0, x1, y1 - y0))
+
+
 def faction_html(f, work):
     if 'units' not in f:
         return ''
@@ -324,7 +376,7 @@ def faction_html(f, work):
         code = f.get('codes_final', f.get('codes', {})).get(stem)
         x0, y0, x1, y1 = f['box']
         dy = feet_line(im) - FEET
-        c = im.crop((x0, y0 + dy, x1, y1 + dy))
+        c = crop_padded(im, (x0, y0 + dy, x1, y1 + dy))
         lineup += (f'<figure><img src="{uri(c)}" width="{c.width}" height="{c.height}" alt="{name}, concept painting">'
                    f'<figcaption><span class="name">{name}</span>'
                    f'{f"<span class=role>{role}</span>" if unit != prev else ""}'
@@ -444,7 +496,7 @@ figcaption {{ display: grid; gap: 0 }}
     <ul class="progress" aria-label="Factions">{progress}</ul>
   </div>
   {body}
-  <p class="muted">Built by <code>art/studies/0005_infantry/review_infantry.py</code> from the saved previews in <code>artifacts/art_director/previews/</code> and the working paintings. The red is the blue turned in hue, so the player colour may differ a little from the game's. Shares count the figure without its shadow. Codes: the faction and the round (G GDO, S Syndicate, C Cults), then the maker (P Nano Banana Pro, N Nano Banana 2, O OpenAI, B a block-out, C a composite of these), then the unit.</p>
+  <p class="muted">Built by <code>art/studies/0005_infantry/review_infantry.py</code> from the saved previews in <code>artifacts/art_director/previews/</code> and the working paintings. The red is the blue turned in hue, so the player colour may differ a little from the game's. Shares count the figure without its shadow. Codes: the faction and the round (G GDO, S Syndicate, C Cults, L Colonists), then the maker (P Nano Banana Pro, N Nano Banana 2, O OpenAI, B a block-out, C a composite of these), then the unit.</p>
 </main>
 '''
     open(path, 'w').write(html)
