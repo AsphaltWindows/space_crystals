@@ -11,7 +11,7 @@ fist (factions/syndicate/overview.md > Look (infantry kit)). Each edit is laid o
 tone-fitted on the dirt, its blue brought to the Syndicate's, and taken only above the thighs (y < CUT, feathered):
 below, C-GR23's legs, which the user approved ("I'm happy with the legs"), stay as they are.
 
-python3 aim_syn6.py OUT_DIR   (writes OUT_DIR/syn6c/S6-C-GR24..29.png)
+python3 aim_syn6.py OUT_DIR   (writes OUT_DIR/syn6c/S6-C-GR24..33.png)
 """
 import os
 import sys
@@ -31,6 +31,14 @@ EDITS = {  # code: (path in OUT_DIR, what it is)
     'S6-C-GR27': ('syn6a_oai/am_2_0.png', 'launcher aimed up about 55 degrees, OpenAI'),
     'S6-C-GR28': ('syn6a/am_3_0.jpg', 'launcher aimed up about 45 degrees, grenade drum on the back, Nano Banana 2'),
     'S6-C-GR29': ('syn6a_oai/am_3_0.png', 'launcher aimed up about 45 degrees, grenade drum on the back, OpenAI'),
+    # the user: "we still want it to be a clip on thing. But maybe you clip it onto something where the angle of the
+    # launcher is naturally angled, perhaps with some protractor-looking mechanism between where the arm enters and
+    # the weapon begins": the forearm level as before, the launcher tilted up on a hinged mount with a graduated
+    # half-disc and a locking lever (prompts_syn6/pm_*), about 40 (1) or 55 degrees (2)
+    'S6-C-GR30': ('syn6m/pm_1_0.jpg', 'launcher on a protractor mount, about 40 degrees, Nano Banana 2'),
+    'S6-C-GR31': ('syn6m_oai/pm_1_0.png', 'launcher on a protractor mount, about 40 degrees, OpenAI'),
+    'S6-C-GR32': ('syn6m/pm_2_0.jpg', 'launcher on a protractor mount, about 55 degrees, Nano Banana 2'),
+    'S6-C-GR33': ('syn6m_oai/pm_2_0.png', 'launcher on a protractor mount, about 55 degrees, OpenAI'),
 }
 CHOSEN = ('syn5e/S5-N-AG2.png', 'syn5e/S5-N-GU4.png', 'syn5e/S5-P-GR9.png')
 

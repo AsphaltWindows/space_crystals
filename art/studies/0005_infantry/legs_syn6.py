@@ -15,7 +15,7 @@ N-GU7's, tone-fitted per channel on the dirt around them; the target's own weapo
 front. The zone is the union of both paintings' legs and leg shadows, widened and feathered.
 
 python3 legs_syn6.py OUT_DIR   (reads OUT_DIR/syn6c/S6-N-GU7.png, S6-N-AG12.png and OUT_DIR/syn5e/S5-P-GR9.png,
-S5-N-AG2.png, S5-N-GU4.png; writes OUT_DIR/syn6c/S6-C-AG20.png, S6-C-GR21.png and S6-C-GU13 (N-GU7 lifted onto
+S5-N-AG2.png, S5-N-GU4.png; writes OUT_DIR/syn6c/S6-C-AG20.png (its hip hinge: replaced by S6-C-AG27, cut at the hips on O-AG9), S6-C-GR21.png and S6-C-GU13 (N-GU7 lifted onto
 the chosen Guard's ground line), C for a composite)
 """
 import os
@@ -29,6 +29,9 @@ BAND = (390, 372, 580, 440)   # N-GU7's upper thighs, below the laser: x0, y0, x
 JOBS = {  # code: (target, cut y in the target, weapon box kept in front or None, lift to the original pads or None)
     'S6-C-GR21': ('syn5e/S5-P-GR9.png', 405, None, None),
     'S6-C-AG20': ('syn6c/S6-N-AG12.png', 440, (645, 250, 800, 500), 'syn5e/S5-N-AG2.png'),  # the pick's head
+    # the user: "Wtf happened to that hip hinge": C-AG20 kept N-AG12's own thighs, tilted forward by OpenAI's stance;
+    # rebuilt on O-AG9 (straight, hips locked), cut at the hips as the Grenadier, N-GU7's thighs too
+    'S6-C-AG27': ('syn6c/S6-O-AG9.png', 405, (660, 250, 800, 480), None),
 }
 ZONE_X = (360, 800)           # the legs and their shadows lie within these columns
 
