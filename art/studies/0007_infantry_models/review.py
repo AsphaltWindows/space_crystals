@@ -100,8 +100,9 @@ NOTES = {
         'Not made yet: attacks and deaths; the game doesn\'t draw them yet.',
     ],
     'gdo': [
-        'Two critical rounds against the paintings, as you asked. Under each unit, at the painting\'s own scale: the '
-        'painting, last night\'s model, the model after the first round, and now; then the same at game size.',
+        'Three critical rounds against the paintings, as you asked. Under each unit, at the painting\'s own scale: '
+        'the painting, last night\'s model, the model after the second round (on this page an hour ago), and now; '
+        'then the same at game size.',
         'The paintings drew the GDO soldiers about a third taller than the 35 su every infantry unit stands. The '
         'models keep 35 su and take the paintings\' proportions, so beside them the painting looks bigger.',
         'The second round: the clothes and the Peacekeeper\'s gunmetal back at the painted values (the first round '
@@ -112,11 +113,11 @@ NOTES = {
         'Rocketman\'s, the Field Engineer\'s and the Drone Operator\'s helmets; the gear placed from the paintings.',
         'Player colour as trims and pads, as you asked of the concepts: the pauldrons\' rims, the shield\'s rim and '
         'stripe, the launcher\'s bands, the toolbox lid, the vest stripes and piping, the shoulder pads.',
-        '<b>Not there yet</b>, and in a short third round now: knee pads on the Rocketman and the Field Engineer, '
-        'which their paintings don\'t have; fine creases in the cloth, which read as crumpled paper at this scale '
-        '(at game size they don\'t show) and go; the Rocketman\'s far shoulder pad, painted blue; the Field '
-        'Engineer\'s torch, painted as a steel tube, his darker gloves and a greyer hat; a white glint on the '
-        'Peacekeeper\'s right forearm.',
+        'The third round: the fine cloth creases gone (they read as crumpled paper here and didn\'t show at game '
+        'size); no knee pads on the Rocketman and the Field Engineer, as painted; the Rocketman\'s far shoulder pad '
+        'blue and his two spare rocket tips behind the helmet; the Field Engineer\'s torch a steel tube with a brass '
+        'valve and nozzle, his gloves darker leather, his hat a greyer olive; no white glint on the Peacekeeper\'s '
+        'forearm.',
         'Each run is drawn for the unit\'s speed (the Peacekeeper 144 su/s, 72 with the shield up, the Rocketman 128). '
         'The Field Engineer and the Drone Operator are drawn at 144 until the Designer answers A0005. Not made yet: '
         'attacks, deaths, and the shield\'s raise and lower.',
@@ -198,12 +199,14 @@ UNIT_NOTES = {
         'The launcher lowered a little onto the shoulder, as painted, its muzzle open: a thick dark ring, a lighter '
         'lip and the dark bore; the right elbow tucked under the pad; olive-khaki webbing over charcoal fatigues, '
         'the side pouch behind the elbow.',
-        'Still to fix: his far shoulder pad, painted blue, and the two spare rocket tips the painting shows behind '
-        'the helmet. The painted tube is a little thicker in the middle; ours keeps its thickness so the hands stay '
-        'on the grips.'],
+        'His far shoulder pad blue, as painted, a little bigger than the painting\'s so it covers the raised shoulder; '
+        'two spare rockets behind the helmet. The near pad is still a dome, mostly behind the launcher, where the '
+        'painting has a flatter shield-shaped pad. The painted tube is a little thicker in the middle; ours keeps its '
+        'thickness so the hands stay on the grips.'],
     'field_engineer': [
         'The toolbox a little bigger and lower, behind the head, with a label on its front; two broader blue bands '
-        'on the vest; the torch at his side with the arm hanging, as painted; the hat\'s brim shorter and the chin '
+        'on the vest; the torch at his side with the arm hanging, as painted: a steel tube with a brass valve, bent '
+        'down at the nozzle, the flame where the painting puts it; the hat\'s brim shorter and the chin '
         'up, so the nose and mouth show. From the game\'s steeper camera the eyes stay under the brim.',
         'No shoulder pads, as in the painting you chose, though the style guide gives blue pads to all four GDO '
         'units.'],
@@ -235,7 +238,7 @@ UNIT_NOTES = {
 TEXT = {
     'gdo': dict(
         title='GDO Infantry Models', h1='The GDO\'s infantry, closer to the paintings',
-        lede='The Peacekeeper, the Rocketman, the Field Engineer and the Drone Operator after two critical rounds '
+        lede='The Peacekeeper, the Rocketman, the Field Engineer and the Drone Operator after three critical rounds '
              'against the paintings you chose: each model set beside its painting at the painting\'s own scale and '
              'reworked part by part, then rendered by the Director\'s render tool the way the game draws sprites: the player '
              'colour tinted in, the ground shadow, 16 facings, the standing pose and the run on the stride. Last '
@@ -279,6 +282,9 @@ def unit(kind, label, stem, code, speed, folder, source=None, field=True, light=
 CROP_Y = {'colonists': 0, 'syndicate': 0, 'cults': 0, 'gdo': 44}   # close-up crop (top) per faction, 320 x 384
 
 
+CU_LABELS = ['After the first critical round', 'Now: after the second critical round']
+
+
 def page(faction, final, legionnaire=None, extras=(), before=None, before_legionnaire=None, cu_before=None,
          cu_after=None, cu_mid=None):
     """`before` (and `before_legionnaire`): the overnight renders, shown beside the new ones; `cu_before`/`cu_after`:
@@ -312,9 +318,9 @@ def page(faction, final, legionnaire=None, extras=(), before=None, before_legion
                          caption='Before: last night\'s model, same camera, facing and scale')]
                 if cu_mid and os.path.exists(os.path.join(cu_mid, name + '.png')):
                     u['closeups'].append(dict(image=os.path.join(cu_mid, name + '.png'), crop=box,
-                                              caption='After the first critical round'))
+                                              caption=CU_LABELS[0]))
                 u['closeups'].append(dict(image=os.path.join(cu_after, name + '.png'), crop=box,
-                                          caption='Now: after the second critical round' if cu_mid else
+                                          caption=CU_LABELS[1] if cu_mid else
                                           'Now: the model after the fidelity pass'))
             units.append(u)
     notes = list(NOTES.get(faction, ()))
@@ -345,6 +351,7 @@ if __name__ == '__main__':
     ap.add_argument('--cu-before', help='close-ups of the overnight models at the painting\'s scale')
     ap.add_argument('--cu-after', help='close-ups of the new models at the painting\'s scale')
     ap.add_argument('--cu-mid', help='close-ups of an earlier round, shown between before and after')
+    ap.add_argument('--cu-labels', nargs=2, metavar=('MID', 'NOW'), help='captions of the mid and now close-ups')
     a = ap.parse_args()
     extras = []
     if a.armour:
@@ -354,5 +361,7 @@ if __name__ == '__main__':
                                 'the Slinger wears the same.',
                            caption='Facing south-east on dirt, 64 px enlarged 4×: the concept, my first model, the '
                                    'darkened one (used). Top the sabre form, below the rifle form.'))
+    if a.cu_labels:
+        CU_LABELS[:] = a.cu_labels
     print(build(page(a.faction, a.final, a.legionnaire, extras, a.before, a.before_legionnaire, a.cu_before,
                      a.cu_after, a.cu_mid), a.out))
