@@ -36,6 +36,7 @@
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
+- **On-screen size** (2026-12-17): our light infantry is about 66 across the screen, against about 38 Marines in Brood War. The user noticed but decided nothing. Raising NativePixelsPerTile (96/128) only adds sharpness at 1440p/4K, not size. The user: it can be re-rendered later from the models and concept art if needed.
 - **Arena** (core/arena.md, 0814/0815/0817/0818): open arena (no map), terrain via the map editor's tools, full vision for now, caster energy by clicking. Open: exact menu placement (user: 'maybe under skirmish'). Later: combat AI micro from the user's sample fights; maybe fog of war.
 - **Infantry sight 7 (0816)**: acquisition reach now 6 for infantry (sight − 1); flagged to the user, no reaction yet. Watch for complaints about units wandering.
 - **Next session suggestions** (2026-12-17): wait for the economy re-test (0798/0800/0803/0804/0805) and report it; then Recruit supply / Drone cost; optional 'settled' marking of today's numbers; convert remaining frame-based numbers (other projectiles, vehicles) to seconds.
