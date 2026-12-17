@@ -3205,3 +3205,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Syndicate expansion chain (0804): 2nd Tunnel (starting Supply) at a Supply station, Supplies there fund the 3rd.
 - Drone gathering kept (0805); economy re-test can run.
 - Agent cost kept 100 / 15 s (0806).
+- Grenadier cost kept 150 / 10 s (0807).

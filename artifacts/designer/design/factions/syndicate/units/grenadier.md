@@ -51,7 +51,7 @@
 - A vehicle already disabled stays disabled until the later end (disabled.md > Duration and overlap).
 - **Groupable** Grenadiers: EMP Grenade goes to every selected Grenadier that has one (systems/controls/selection.md > No smart-casting), each throwing its own at the spot.
 
-## Cost - 150 Space Crystals; Build Time - 160 frames (10 seconds)
+## Cost - 150 Space Crystals; Build Time - 10 seconds (user, 2026-12-16: kept)
 
 **EMP Grenade placeholders** (designer, 2026-12-14, user's standing permission; tune in the numbers pass): AoE radius **64 su (1 GU)** (**96 su** with Concussive Charges, Chemical Plant one-off, user 2026-12-14); disabled **4 s (64 frames)**; projectile as its normal grenade; Vault rearm **80 frames (5 s)**; hotkey **R**.
 

@@ -14,7 +14,7 @@ The Hideout (renamed from Headquarters) is the primary accommodations for Syndic
 ## Produces:
 - Agent: **100 Space Crystals, 15 seconds** (user, 2026-12-16: kept)
 - Guard: 125 Space Crystals, **10 seconds** (user, 2026-12-16; was 7.5 s: so Guards can't be massed early so easily, factions/syndicate/units/guard.md > Not spammable; a Hideout building them nonstop spends 12.5 Space Crystals per second, one Tunnel's maximum intake; the price of 125 was kept by the user, 2026-12-16). Unit Prerequisite: player owns at least one Optics Lab (2026-11-24).
-- Grenadier: 150 Space Crystals, 160 frames (10 seconds), placeholder. Unit Prerequisite: player owns at least one Chemical Plant (2026-11-25).
+- Grenadier: **150 Space Crystals, 10 seconds** (user, 2026-12-16: kept). Unit Prerequisite: player owns at least one Chemical Plant (2026-11-25).
 
 ## HideoutInstanceState:
 - RallyPoint: Coordinates | ObjectInstance | None
@@ -33,7 +33,7 @@ Right-click resolution:
 Immediate commands (CommandIssuingTransition):
 - **Q: Build Agent**: deducts 100 Space Crystals from player, adds Agent to BuildQueue. Only available if BuildQueue has fewer than 20 entries and player has sufficient Space Crystals. Tunnel Space is checked when the Agent is about to start, not when queued (see factions/syndicate/tunnel_area_and_space.md > Tunnel Space > Production and Tunnel Space).
 - **W: Build Guard**: deducts 125 Space Crystals from player, adds Guard to BuildQueue. Only available if the player owns at least one Optics Lab, BuildQueue has fewer than 20 entries and player has sufficient Space Crystals. Tunnel Space is checked when the Guard is about to start, not when queued.
-- **E: Build Grenadier**: deducts 150 Space Crystals (placeholder), adds Grenadier to BuildQueue. Only available if the player owns at least one Chemical Plant, BuildQueue has fewer than 20 entries and the player can pay.
+- **E: Build Grenadier**: deducts 150 Space Crystals, adds Grenadier to BuildQueue. Only available if the player owns at least one Chemical Plant, BuildQueue has fewer than 20 entries and the player can pay.
 - **X: Cancel Production**: removes last entry from BuildQueue, refunds full cost to player. Only available if BuildQueue is not empty.
 
 Target commands (StateOnlyTransition):
