@@ -128,3 +128,7 @@
 - The user: "I was talking about his own left", then "But what you did is good too, but it was just less of a blatant problem". Round 17's change (his right thigh, beside the holstered gun) stays.
 - His own left thigh (the image's right) on SM36 was still round 15's repaint: a long pale plate, and above the knee the top of the bulky pad round 16 cut off at the knee. LG7 moved 96 px lies over it (no shift at the knee); nothing covers it in either painting.
 - `thigh_col18.py`: LG7's own left thigh, hip to the top of the knee, tone-matched: L10-P-SM37. Pair L10-P-SM37 + L5-N-LG56; side-by-side page version 5. Next free L10-P-SM38, L5-N-LG57, round col19.
+
+## 2026-12-16 — the Slinger chosen
+- The user: "Great stuff! For a second I thought you were trolling me before. This is good for slinger. Let's do Psion".
+- Concept: L10-P-SM37 (missile form) + L5-N-LG56 (rifle form); previews/slinger/concept.jpg, concept_rifle.jpg and their 64 px tiles.
