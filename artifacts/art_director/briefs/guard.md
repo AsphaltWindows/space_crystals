@@ -17,13 +17,14 @@
 
 ## Materials
 - `TeamColor` (player colour): the jumpsuit's shoulders and upper sleeves, and the upper chest above the plate (the gear keeps its dark steel: the user, 2026-12-16).
-- Fixed lights, the same for every player, lighting nothing: the green eye light on the right goggle lens ("green eye for everyone"); the red laser (its tube along the underside and the muzzle; "Syndicate lasers are red"); small amber cells: a window in each side of the pack, a slot in its back, two capacitor cells on the laser.
+- Fixed lights, the same for every player, lighting nothing: the green eye light on the right goggle lens ("green eye for everyone"); the red laser (its tube along the underside and the muzzle; "Syndicate lasers are red"); small amber cells: a window in each side of the pack, a slot in its back, the receiver's amber cells on the laser.
+- The laser back to front, as painted (fidelity rounds 1 and 2, 2026-12-17, with the user's three notes: the dark rail under the red tube, the fins "rectangular with soft edges" not round, "a flat non-coil part before the edge of the barrel"): the receiver with its amber cells; seven flat soft-edged fins; a plain block; a ribbed collar; the big round red lens. Under the fins a thin pink-red tube with metal end caps, and under it the dark rail with a small lug. Two ribbed hoses loop from the pack down the left side into the laser's rear. The chest plate in two faceted parts, a ridged upper plate over a separate belly plate.
 - True-black jumpsuit, a dark hood with a slight sheen, black webbing, machined dark-steel exoskeleton, dark steel chest plate, pack and laser, black rubber boots, gloves, pads and cable. Matched to the concept at 64 px (`concept_match.py`).
 
 ## Poses and animations
 | Animation | Frames | Notes |
 |---|---|---|
-| `idle` | 1 | The canon stance. The right forearm in the laser's rear housing (the hand inside), level, aimed forward and about 18° inward so the muzzle meets the middle line, as painted; the cable from the pack's lower right corner loops by the hip into the housing. The left arm hangs. |
+| `idle` | 1 | The canon stance. The right forearm in the laser's rear housing (the hand inside), level, aimed forward and about 26° inward so the muzzle meets the middle line, as painted (fidelity round 1; was 18°); the cable from the pack's lower right corner loops by the hip into the housing. The left arm hangs. |
 | `move` | 8, `clock = "stride"` | A bounding run on the default stride (`systems/units.md > StrideMovement`: StrideCycle 0.5 s, StridePattern 40% / 10% / 40% / 10%, two frames a part). At 144 su/s a cycle covers 72 su. Each pad is planted through a slow part (left frames 2-3, right 6-7), stepping back 3.6 su a frame as the body passes, so it doesn't slide; the pads stay level on their pivots; both pads leave the ground in the fast parts. The trunk leans 4.5°, the hips turn with the legs, the chest a little against them; the left arm pumps; the laser stays aimed. |
 | `fire` | later | When the client draws it (FiringDuration 1/16 s: the muzzle flares). |
 | `death` | later | When the client draws it. |
