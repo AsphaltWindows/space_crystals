@@ -1,0 +1,8 @@
+This is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+Turn this soldier into a different unit of the same species and faction: a psionic commando, trained in martial arts. Keep exactly as they are: the camera and framing; the figure's size, place and pose, its arms and hands; the armour of the body, arms and legs and its colours (pearl-white plates over the dark violet suit, the blue shoulder pads and chest panel); the tail; the light, the ground and the shadows. Add no other objects or figures, no text, no frame and no interface.
+
+Make these changes:
+1. The weapon: replace the curved sword in his hands with a glaive, held in both hands in the same place and at the same angle as the sword: a long, straight dark staff with pearl-white fittings, about as long as he is tall, and at its upper end a single-edged curved blade about as long as his forearm, glowing pale violet as the sword did. The staff's lower end reaches back past his hip toward the lower left.
+2. Remove the gun holstered at his hip on the image's left, and its holster. The hip and thigh there are the dark suit and its pale plates, as on the other leg.
+3. The head: 

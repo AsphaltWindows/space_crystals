@@ -132,3 +132,11 @@
 ## 2026-12-16 — the Slinger chosen
 - The user: "Great stuff! For a second I thought you were trolling me before. This is good for slinger. Let's do Psion".
 - Concept: L10-P-SM37 (missile form) + L5-N-LG56 (rifle form); previews/slinger/concept.jpg, concept_rifle.jpg and their 64 px tiles.
+
+## 2026-12-16 — design entries 0785-0796, Director note 0004
+- 0785 (answers A0003): the Syndicate infantry kit, look only: forearm-strapped weapons unclipping into an exoskeleton holster, full exoskeletons; noted on the Guard, Grenadier and Agent. 0787 (answers A0004): the Colonists' species look and the closed helmet recorded; noted on the Legionnaire, Slinger and Psion. 0786, 0788-0796: play only.
+- Note 0004: the render tool is at draft 2 (64 px, glow, stride clock); previews at 64 px from now on.
+
+## 2026-12-16 — the Psion, round 1 (study 0005 Colonists round 19)
+- Nano Banana Pro edits of L3-N-LC28 (prompts_col19e/): ps (glaive, no gun, four heads: open-faced helmet, dreadlocks, tendrils, thick hair; ps_5 redid the helmet without the pack its reference crop added); ar (three elite armours on the dreadlocks head, after the user's "His armor can look different since he's more of an elite fighter"); hm (the Legionnaire's helmet without its face mask on four armours, after "maybe we can keep A regular helmet but without the face mask").
+- Codes L3-N-PS1 to PS12 ($S/col19f/CODES.txt). Review page `review_psion.py`. Pro hit its daily quota once (250 requests per day); a retry went through. Next free: L3-N-PS13, round col20.

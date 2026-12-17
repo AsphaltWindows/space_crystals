@@ -1,0 +1,5 @@
+This is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+He is a psionic commando: an elite fighter, trained in martial arts, of the same species and faction as the armoured line soldiers. Keep exactly as they are: the camera and framing; the figure's size, place and pose, its arms and hands; the head, face, hair and glowing eyes; the glaive in his hands; the tail; the light, the ground and the shadows. Add no other objects or figures, no text, no frame and no interface.
+
+Change only his armour, to an elite fighter's: finer and more distinctive than a line soldier's, in the same colours: pearl-white plates over the dark violet suit, dark gloves, and the shoulder pads' blue, which must stay clearly visible from every side. 

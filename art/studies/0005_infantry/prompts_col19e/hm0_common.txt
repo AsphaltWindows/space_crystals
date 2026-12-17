@@ -1,0 +1,5 @@
+This is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+Make one change, and keep everything else exactly as it is: the camera and framing; the figure's size, place and pose, its arms and hands; his face and its glowing blue eyes; his armour and its colours; the glaive in his hands; the tail; the light, the ground and the shadows. Add no other objects or figures, no text, no frame and no interface.
+
+The change: he wears a helmet, the pearl-white helmet of the second image, the one his faction's line soldiers wear, with the same smooth shell over the crown, the back and the sides of the head and the same lines on it. But his has no face mask: the faceplate and the dark visor are gone, so his whole face shows, as it is now. No hair shows; the dreadlocks are gone. The second image is a close-up of the helmet only: keep this image's framing, and the head's size and place.
