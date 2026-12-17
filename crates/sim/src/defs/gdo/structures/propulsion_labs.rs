@@ -63,6 +63,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     frames: secs(25.0),
     requires: &[],
     supplies: 0,
+    flux: 0,
 };
 
 #[cfg(test)]

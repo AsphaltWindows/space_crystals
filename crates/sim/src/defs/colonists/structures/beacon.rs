@@ -34,6 +34,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 frames: secs(20.0),
                 requires: &[],
                 supplies: 0,
+                flux: 0,
             },
             Recipe {
                 kind: ObjectKind::RoboPortal,
@@ -41,6 +42,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 frames: secs(40.0),
                 requires: &[],
                 supplies: 0,
+                flux: 0,
             },
             Recipe {
                 kind: ObjectKind::BioPortal,
@@ -48,6 +50,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 frames: secs(30.0),
                 requires: &[],
                 supplies: 0,
+                flux: 0,
             },
             Recipe {
                 kind: ObjectKind::ExophysicsEngine,
@@ -55,6 +58,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 frames: secs(40.0),
                 requires: &[],
                 supplies: 0,
+                flux: 0,
             },
             Recipe {
                 kind: ObjectKind::FusionCore,
@@ -62,6 +66,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 frames: secs(40.0),
                 requires: &[],
                 supplies: 0,
+                flux: 0,
             },
             Recipe {
                 kind: ObjectKind::RelayArray,
@@ -69,6 +74,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 frames: secs(30.0),
                 requires: &[],
                 supplies: 0,
+                flux: 0,
             },
             Recipe {
                 kind: ObjectKind::NavigationSpire,
@@ -76,6 +82,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 frames: secs(40.0),
                 requires: &[],
                 supplies: 0,
+                flux: 0,
             },
             Recipe {
                 kind: ObjectKind::PsionicAmplifier,
@@ -83,6 +90,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 frames: secs(50.0),
                 requires: &[],
                 supplies: 0,
+                flux: 0,
             },
             Recipe {
                 kind: ObjectKind::StructuralAnalyzer,
@@ -90,6 +98,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 frames: secs(40.0),
                 requires: &[],
                 supplies: 0,
+                flux: 0,
             },
             super::skysling::RECIPE,
             super::plasma_turret::RECIPE,
@@ -126,6 +135,7 @@ mod tests {
             frames,
             requires: &[],
             supplies: 0,
+            flux: 0,
         };
         assert_eq!(
             structure.warp_in,

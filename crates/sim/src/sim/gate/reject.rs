@@ -389,6 +389,9 @@ pub enum Reject {
     /// into an air entry door or rising out of an air exit door (`crate::network`;
     /// `factions/syndicate/units/specter.md > Refract (ability)`).
     AtAirDoor,
+    /// The player's Flux doesn't cover a unit (`Recipe::flux`; `factions/colonists/overview.md > Flux`), as
+    /// [`Reject::InsufficientSupplies`] for Supplies.
+    InsufficientFlux,
 }
 
 impl fmt::Display for Reject {
@@ -523,6 +526,7 @@ impl fmt::Display for Reject {
             Reject::NoSonicGrenade => write!(f, "no sonic grenade"),
             Reject::NoEmpGrenade => write!(f, "no EMP grenade"),
             Reject::AtAirDoor => write!(f, "the units are at an air door"),
+            Reject::InsufficientFlux => write!(f, "not enough Flux"),
             Reject::OneWay(tunnel) => {
                 write!(
                     f,

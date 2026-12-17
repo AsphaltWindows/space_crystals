@@ -76,6 +76,7 @@ pub(crate) const ASSAULT_BIKE_RECIPE: Recipe = Recipe {
     frames: secs(15.0),
     requires: &[],
     supplies: 0,
+    flux: 0,
 };
 
 /// W: the Shadebringer, behind a Vault.
@@ -85,6 +86,7 @@ pub(crate) const SHADEBRINGER_RECIPE: Recipe = Recipe {
     frames: secs(20.0),
     requires: &[ObjectKind::Vault],
     supplies: 0,
+    flux: 0,
 };
 
 /// E: the Laser Battery, behind an Optics Lab.
@@ -94,6 +96,7 @@ pub(crate) const LASER_BATTERY_RECIPE: Recipe = Recipe {
     frames: secs(25.0),
     requires: &[ObjectKind::OpticsLab],
     supplies: 0,
+    flux: 0,
 };
 
 /// R: the Subterranean Transport, behind a Forge.
@@ -103,6 +106,7 @@ pub(crate) const SUBTERRANEAN_TRANSPORT_RECIPE: Recipe = Recipe {
     frames: secs(25.0),
     requires: &[ObjectKind::Forge],
     supplies: 0,
+    flux: 0,
 };
 
 #[cfg(test)]

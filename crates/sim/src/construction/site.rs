@@ -24,7 +24,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::defs::{ExpansionDef, ObjectKind, Resource, SiteDef, SitePrice};
+use crate::defs::{ExpansionDef, ObjectKind, Recipe, Resource, SiteDef, SitePrice};
 use crate::economy::Refund;
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::ObjectId;
@@ -34,7 +34,8 @@ use crate::progress::Progress;
 
 /// What a worker's Build of a type costs now (`SiteDef::price`, `Sim::build_price`): an amount of one resource,
 /// Supplies for a Tunnel (`factions/syndicate/tunnels.md > Cost Scaling > Construction Cost`), Space Crystals for a
-/// Cults building. Paid as the order is given, and given back in the same resource.
+/// Cults building. Paid as the order is given, and given back in the same resource. Also a technology's or a unit's
+/// price, for a panel to show ([`BuildPrice::crystals_and_supplies`], [`BuildPrice::of_recipe`]).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct BuildPrice {
     pub resource: Resource,
@@ -44,6 +45,11 @@ pub struct BuildPrice {
     ///
     /// [`pay`]: BuildPrice::pay
     pub plus_supplies: u32,
+    /// Flux a unit's recipe adds beside its Space Crystals (`Recipe::flux`; `factions/colonists/overview.md > Flux`),
+    /// for a panel to show; 0 for every build. The production gate takes it, not [`pay`].
+    ///
+    /// [`pay`]: BuildPrice::pay
+    pub plus_flux: u32,
 }
 
 impl BuildPrice {
@@ -53,6 +59,7 @@ impl BuildPrice {
             resource: Resource::Supplies,
             amount,
             plus_supplies: 0,
+            plus_flux: 0,
         }
     }
 
@@ -62,6 +69,7 @@ impl BuildPrice {
             resource: Resource::Crystals,
             amount,
             plus_supplies: 0,
+            plus_flux: 0,
         }
     }
 
@@ -71,6 +79,18 @@ impl BuildPrice {
             resource: Resource::Crystals,
             amount,
             plus_supplies: supplies,
+            plus_flux: 0,
+        }
+    }
+
+    /// A unit's price by its `recipe`: its Space Crystals, Supplies and Flux (`Recipe::cost`, `Recipe::supplies`,
+    /// `Recipe::flux`), which queuing it takes (`sim/producers.rs`).
+    pub const fn of_recipe(recipe: &Recipe) -> Self {
+        Self {
+            resource: Resource::Crystals,
+            amount: recipe.cost,
+            plus_supplies: recipe.supplies,
+            plus_flux: recipe.flux,
         }
     }
 

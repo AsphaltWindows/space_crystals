@@ -201,9 +201,10 @@ pub struct Conditions {
     network: BTreeMap<ObjectKind, u32>,
     /// The price of each Build the ActiveGroup offers (`PanelCommand::Build`), in its resource, as the sim would charge
     /// it now (`Sim::build_price`): a Tunnel's in Supplies, a Cults building's in Space Crystals; of a Tunnel's
-    /// Upgrade, in Supplies (`PanelCommand::UpgradeTunnel`, `Sim::upgrade_price`); and of a pool building's training
-    /// (`PanelCommand::TrainFrom`), its recipe's Space Crystals, which queuing an order deducts
-    /// (`factions/cults/structures/junkyard.md > Production`).
+    /// Upgrade, in Supplies (`PanelCommand::UpgradeTunnel`, `Sim::upgrade_price`); and of a producer's training
+    /// (`PanelCommand::Train`) and a pool building's (`PanelCommand::TrainFrom`), its recipe's Space Crystals with its
+    /// Supplies and Flux (`BuildPrice::of_recipe`), which queuing it deducts
+    /// (`factions/cults/structures/junkyard.md > Production`; `factions/colonists/units/psion.md > Placeholder stats`).
     prices: BTreeMap<PanelCommand, BuildPrice>,
     /// Whether the ActiveGroup is a site under construction (`sc_sim::Object::is_site`), whose panel is its X Cancel
     /// Construction, whatever its type (`super::templates::SITE_GRID`), and its C if it will produce or release units.
@@ -313,10 +314,10 @@ impl Conditions {
                     command,
                     BuildPrice::crystals_and_supplies(tech.def().cost, tech.def().supplies),
                 )),
-                PanelCommand::TrainFrom(kind, _) => {
+                PanelCommand::Train(kind) | PanelCommand::TrainFrom(kind, _) => {
                     let building = sim.object(*recipients(selection, command).first()?)?;
                     let production = building.kind.def().structure.as_ref()?.production.as_ref()?;
-                    Some((command, BuildPrice::crystals(production.recipe(kind)?.cost)))
+                    Some((command, BuildPrice::of_recipe(production.recipe(kind)?)))
                 }
                 PanelCommand::UpgradeTunnel => {
                     let tunnel = *recipients(selection, command).first()?;
@@ -534,8 +535,9 @@ impl Conditions {
     }
 
     /// What a Build or a Tunnel's Upgrade costs now, in its resource (`Sim::build_price`, `Sim::upgrade_price`), a
-    /// Temple's Research, its technology's Space Crystals, and a pool building's training, its recipe's Space Crystals
-    /// (the Junkyard's, 150): `None` for another command, and for the Upgrade of a Tunnel at its top tier.
+    /// Temple's Research, its technology's Space Crystals, and a training, its recipe's price (the Junkyard's, 150
+    /// Space Crystals; the Psion's, 50 and 150 Flux): `None` for another command, and for the Upgrade of a Tunnel at
+    /// its top tier.
     pub fn price(&self, command: PanelCommand) -> Option<BuildPrice> {
         self.prices.get(&command).copied()
     }

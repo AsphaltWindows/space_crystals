@@ -40,6 +40,7 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
                     frames: secs(2.0),
                     requires: &[],
                     supplies: 0,
+                    flux: 0,
                 },
                 Recipe {
                     kind: ObjectKind::Gunner,
@@ -47,6 +48,7 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
                     frames: secs(2.0),
                     requires: &[ObjectKind::Gunworks],
                     supplies: 0,
+                    flux: 0,
                 },
             ],
             recruitment: None,

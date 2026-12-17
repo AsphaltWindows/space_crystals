@@ -4,12 +4,12 @@
 //! exceed what is produced by design (`Sim::power`).
 //!
 //! A bank is a `u32`, so it can't hold a number below 0, and every debit is checked (`Player::spend_crystals`,
-//! `Player::spend_supplies`; `sim/repairs.rs` pays what the bank holds at most), as every credit saturates. A debit
-//! that isn't would go below 0 by an unchecked subtraction: in a build with overflow checks (the dev and test profiles)
-//! it panics where it is made, and in one without (release) it wraps to near `u32::MAX`, as a credit past the top wraps
-//! to near 0. B1 catches the wrap: a bank that changes by half its range or more in one tick, which no game comes near
-//! (a tick's income and refunds are thousands at most), unless a `DebugCommand::SetResources` of that tick set the
-//! player's banks.
+//! `Player::spend_supplies`, `Player::spend_flux`; `sim/repairs.rs` pays what the bank holds at most), as every credit
+//! saturates. A debit that isn't would go below 0 by an unchecked subtraction: in a build with overflow checks (the dev
+//! and test profiles) it panics where it is made, and in one without (release) it wraps to near `u32::MAX`, as a credit
+//! past the top wraps to near 0. B1 catches the wrap: a bank that changes by half its range or more in one tick, which
+//! no game comes near (a tick's income and refunds are thousands at most), unless a `DebugCommand::SetResources` of
+//! that tick set the player's banks.
 
 use glam::Vec2;
 

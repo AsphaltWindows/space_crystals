@@ -219,6 +219,7 @@ fn each_drone_heads_straight_for_its_rally_point() {
 /// direction (toward the arc end) and walk around. Its arc runs from the north-west corner round to the south-east one,
 /// both 90° from south-west: the clockwise one, north-west, goes first (the reading built). Out there, the Sabre walks
 /// round the portal's west side to the point.
+/// The Sabre takes 240 frames: it is out by tick 280 and at the point by 680.
 #[test]
 fn a_bio_portal_rallied_behind_it_sends_its_units_round_by_the_nearer_end_of_its_arc() {
     let mut t = bio_portal(Rotation::R0, false, |b| b);
@@ -227,7 +228,7 @@ fn a_bio_portal_rallied_behind_it_sends_its_units_round_by_the_nearer_end_of_its
     set_rally(&mut t, 1, Target::Point(point));
     train(&mut t, 1, SABRE, 1);
     let rng = rng_of(&t);
-    let exits = run_exits(&mut t, 200);
+    let exits = run_exits(&mut t, 280);
     assert_eq!(exits.len(), 1);
     let north_west = Vec2::new(-1.0, -1.0).normalize();
     assert!(exits[0].heading.distance(north_west) < 1e-6, "{}", exits[0].heading);
@@ -236,7 +237,7 @@ fn a_bio_portal_rallied_behind_it_sends_its_units_round_by_the_nearer_end_of_its
     // Out at the north-west corner, x 768 and y 384 less its half: then down the west side.
     assert_eq!(exit_of(t.sim(), exits[0].unit), None);
     let mut beside = false;
-    while t.sim().tick() < 600 {
+    while t.sim().tick() < 680 {
         t.step();
         let pos = t.pos(unit);
         beside |= pos.x <= 750.0 && (384.0..576.0).contains(&pos.y);
@@ -262,6 +263,7 @@ fn nearer_end(d: Vec2, towards: Vec2) -> Vec2 {
 /// else by the nearer end of the arc (the clockwise one of two as near); with none, an open direction. Each Sabre walks
 /// out through an open side (invariant I2 holds it to the arc every tick) at 5 su a tick, and is clear of the portal
 /// within 33 ticks: 114 su from its centre straight across, √2 times as far along a diagonal.
+/// Trained at tick 1, a Sabre (240 frames) comes out at tick 240, so each is clear by 273.
 #[test]
 fn the_bio_portal_releases_its_units_only_through_its_a_sides_in_all_eight_orientations() {
     let (n, e, s, w) = (Vec2::NEG_Y, Vec2::X, Vec2::Y, Vec2::NEG_X);
@@ -296,7 +298,7 @@ fn the_bio_portal_releases_its_units_only_through_its_a_sides_in_all_eight_orien
                 set_rally(&mut t, 1, Target::Point(BIO + direction * 400.0));
             }
             train(&mut t, 1, SABRE, 1);
-            let exits = run_exits(&mut t, 193);
+            let exits = run_exits(&mut t, 273);
             assert_eq!(exits.len(), 1, "{what}");
             let heading = exits[0].heading;
             assert!(towards.dot(heading) >= -1e-6, "{what}: {heading}");
@@ -374,12 +376,12 @@ fn a_drone_goes_round_by_the_nearest_free_direction_when_its_way_is_walled_off()
     }
 }
 
-/// The Bio Portal's Sabre (100 Space Crystals, 160 frames), towards the rally point due east. A Sabre walks in strides
+/// The Bio Portal's Sabre (100 Space Crystals, 240 frames), towards the rally point due east. A Sabre walks in strides
 /// (`systems/units.md > StrideMovement`, 40 su a cycle of 8 ticks): from a standing start it steps 8, 8, 2, 2, 8, 8, 2
 /// and 2 su along its heading, and is clear of the portal (x 768..960) once its centre is past x 978, 114 su out: on
 /// its 22nd step, two cycles and six steps, 116 su, which takes it the rest of the way on along its heading.
 #[test]
-fn a_sabre_takes_160_frames_at_the_bio_portal_and_walks_straight_out() {
+fn a_sabre_takes_240_frames_at_the_bio_portal_and_walks_straight_out() {
     let mut t = bio_portal(Rotation::R0, false, |b| b);
     let point = BIO + Vec2::new(512.0, 0.0);
     t.debug_at(1, crystals(P1, 250));
@@ -387,21 +389,21 @@ fn a_sabre_takes_160_frames_at_the_bio_portal_and_walks_straight_out() {
     train(&mut t, 3, SABRE, 1);
     t.run_until(3);
     assert_eq!((bank(t.sim(), P1), t.sim().army_cap(P1)), (150, beacon_capacity(2, 15)));
-    assert_eq!(run_exits(&mut t, 161), []);
-    let exits = run_exits(&mut t, 162);
-    assert_eq!((exits.len(), exits[0].tick, exits[0].heading), (1, 162, Vec2::X));
+    assert_eq!(run_exits(&mut t, 241), []);
+    let exits = run_exits(&mut t, 242);
+    assert_eq!((exits.len(), exits[0].tick, exits[0].heading), (1, 242, Vec2::X));
     assert_eq!(order_of(&t, exits[0].unit), Some(OrderKind::Move(Target::Point(point))));
     let unit = exits[0].unit;
-    run_exits(&mut t, 163);
+    run_exits(&mut t, 243);
     assert_eq!(t.pos(unit.0), BIO + Vec2::new(8.0, 0.0), "it acts from the next tick");
-    run_exits(&mut t, 183);
+    run_exits(&mut t, 263);
     assert_eq!(
         (t.pos(unit.0), exit_of(t.sim(), unit)),
         (Vec2::new(972.0, 480.0), Some(PORTAL))
     );
-    run_exits(&mut t, 184);
+    run_exits(&mut t, 264);
     assert_eq!((t.pos(unit.0), exit_of(t.sim(), unit)), (Vec2::new(980.0, 480.0), None));
-    t.run_until(300);
+    t.run_until(380);
     assert_eq!((t.pos(unit.0), t.status(unit.0)), (point, MoveStatus::Arrived));
 }
 
@@ -409,6 +411,7 @@ fn a_sabre_takes_160_frames_at_the_bio_portal_and_walks_straight_out() {
 /// makes a new unit do`): the Drone, unarmed, a Move to the enemy structure (`factions/colonists/units/drone.md >
 /// Right-Click Resolution`), the Bio Portal's Sabre an Attack; both head for where the enemy was seen. The enemy is a
 /// GDO Generator east of the portal, which a Drone of player 1 keeps in sight.
+/// The Sabre takes 240 frames: it is out by tick 241.
 #[test]
 fn a_drone_rallied_on_an_enemy_moves_to_it_and_a_sabre_attacks_it() {
     // The Generator on tiles (18, 7) to (19, 8): its centre (1216, 512). The Drone south of it.
@@ -441,7 +444,7 @@ fn a_drone_rallied_on_an_enemy_moves_to_it_and_a_sabre_attacks_it() {
     t.debug_at(1, crystals(P1, 100));
     set_rally(&mut t, 2, Target::Object(enemy));
     train(&mut t, 2, SABRE, 1);
-    let exits = run_exits(&mut t, 161);
+    let exits = run_exits(&mut t, 241);
     assert_eq!(headings(&exits), [(generator - BIO).normalize()]);
     assert_eq!(order_of(&t, exits[0].unit), Some(OrderKind::Attack(enemy)));
 }

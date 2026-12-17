@@ -67,12 +67,14 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   `defs/colonists/units/talon.rs`'s unit tests. The Talon gives its own idle circle (1.5 grid units).
 - **The Demolisher's tests** are `crates/sim/tests/demolisher.rs` (in `sim_gdo_colonists`: the Heavy Portal's R needs a Structural Analyzer, costs 250 Space Crystals over 560 frames; its damage ramps threefold over 80 frames of firing at one target; it out-ranges a Missile Turret on level ground and downhill; the uphill case, pinned as built, is the open question's) and the golden `colonists_demolisher` (one trained, ordered to attack a turret beyond the turret's range, destroys it unhurt). The client's are the Heavy Portal's panel (its R greyed without an Analyzer, live with one) in `tests/commands/portals.rs`, the panel tests in `command_ui/interface/tests/colonists.rs` and the kind's panel. The stat block is `defs/colonists/units/demolisher.rs`'s unit test.
 - **The Psion's tests** are `crates/sim/tests/psion.rs` (in `sim_gdo_colonists`: the Bio Portal's E needs a Psionic
-  Amplifier, costs 150 Space Crystals over 400 frames; its stat block; ordered to attack an enemy ground unit it walks
-  up and strikes in melee, one hit every 16 frames, harder and slower than the Legionnaire (Sabre)'s; it never strikes
-  an aircraft). The client's are the Bio Portal's panel (its E greyed without an Amplifier, live with one) in
-  `tests/commands/portals.rs` and the panel tests in `command_ui/interface/tests/colonists.rs`. The stat block is
-  `defs/colonists/units/psion.rs`'s unit test. Its golden is `colonists_psion` (`crates/sim/tests/golden/colonists.rs`:
-  a Psion trained, Disabling an enemy Raptor, a Phase Anchor and its Phase Shift, a Preservation (granted its research,
+  Amplifier and trains it for 50 Space Crystals and 150 Flux over 240 frames, refuses it with 149 Flux, and refunds both
+  on a cancel and when the portal is destroyed; its stat block; ordered to attack an enemy ground unit it walks up and
+  strikes in melee, one hit every 16 frames, harder and slower than the Legionnaire (Sabre)'s; it never strikes an
+  aircraft). The client's are the Bio Portal's panel (its E greyed without an Amplifier, live with one; greyed with one
+  but 149 Flux, where E gives `NO_FLUX_TEXT` and its hint both prices) in `tests/commands/portals.rs` and the
+  panel tests in `command_ui/interface/tests/colonists.rs`. The stat block is `defs/colonists/units/psion.rs`'s unit
+  test. Its golden is `colonists_psion` (`crates/sim/tests/golden/colonists.rs`: a Psion trained, its Flux set by a
+  debug command, Disabling an enemy Raptor, a Phase Anchor and its Phase Shift, a Preservation (granted its research,
   cast once the Disable's 50 energy has come back to 75) with orders queued around it, and a melee fight). The energy
   tests (Disable's cost with no cooldown, Preservation's gate and cost, Psionic Resonance's +50 pool, a queued Disable
   without energy dropped) end `crates/sim/tests/psion.rs`; the client's are `command_ui/interface/tests/psion.rs`.

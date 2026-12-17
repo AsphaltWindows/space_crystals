@@ -50,6 +50,7 @@ pub(crate) const HEAVY_PORTAL: ObjectDef = ObjectDef {
             frames: secs(40.0),
             requires: &[],
             supplies: 0,
+            flux: 0,
         }),
         ..StructureDef::NONE
     }),

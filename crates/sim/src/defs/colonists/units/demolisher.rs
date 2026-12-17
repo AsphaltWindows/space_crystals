@@ -84,6 +84,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     frames: secs(35.0),
     requires: &[ObjectKind::StructuralAnalyzer],
     supplies: 0,
+    flux: 0,
 };
 
 #[cfg(test)]

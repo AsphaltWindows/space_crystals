@@ -43,6 +43,7 @@ pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
                     frames: secs(20.0),
                     requires: &[],
                     supplies: 0,
+                    flux: 0,
                 },
                 // The Hand of Heaven: its 3 Recruits are its Unit Control cost, as the Seeker's are
                 // (`factions/cults/units/hand_of_heaven.md > Produced at`), with no TechPrerequisite of its own.
@@ -52,6 +53,7 @@ pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
                     frames: secs(30.0),
                     requires: &[],
                     supplies: 0,
+                    flux: 0,
                 },
                 // `factions/cults/units/prayer_mobile.md > Placeholder stats`: its 2 Recruits are its Unit Control
                 // cost, its TechPrerequisite its own: the player owns at least one Temple (`core/tech_and_research.md >
@@ -62,6 +64,7 @@ pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
                     frames: secs(25.0),
                     requires: &[ObjectKind::Temple],
                     supplies: 0,
+                    flux: 0,
                 },
                 // `factions/cults/units/bastion.md > Produced at`, `> TechPrerequisite`: its 4 Recruits are its Unit
                 // Control cost, its TechPrerequisite a Grease Pit (`core/tech_and_research.md > Unit
@@ -72,6 +75,7 @@ pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
                     frames: secs(30.0),
                     requires: &[ObjectKind::GreasePit],
                     supplies: 0,
+                    flux: 0,
                 },
             ],
             recruitment: None,
@@ -149,6 +153,7 @@ mod tests {
                     frames: 320,
                     requires: &[],
                     supplies: 0,
+                    flux: 0,
                 },
                 Recipe {
                     kind: ObjectKind::HandOfHeaven,
@@ -156,6 +161,7 @@ mod tests {
                     frames: 480,
                     requires: &[],
                     supplies: 0,
+                    flux: 0,
                 },
                 Recipe {
                     kind: ObjectKind::PrayerMobile,
@@ -163,6 +169,7 @@ mod tests {
                     frames: 400,
                     requires: &[ObjectKind::Temple],
                     supplies: 0,
+                    flux: 0,
                 },
                 Recipe {
                     kind: ObjectKind::Bastion,
@@ -170,6 +177,7 @@ mod tests {
                     frames: 480,
                     requires: &[ObjectKind::GreasePit],
                     supplies: 0,
+                    flux: 0,
                 }
             ]
         );

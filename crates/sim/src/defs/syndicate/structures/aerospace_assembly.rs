@@ -71,6 +71,7 @@ pub(crate) const PHANTOM_RECIPE: Recipe = Recipe {
     frames: secs(20.0),
     requires: &[ObjectKind::OpticsLab],
     supplies: 0,
+    flux: 0,
 };
 
 /// W: the Specter, behind a Vault and a Chemical Plant.
@@ -80,6 +81,7 @@ pub(crate) const SPECTER_RECIPE: Recipe = Recipe {
     frames: secs(25.0),
     requires: &[ObjectKind::Vault, ObjectKind::ChemicalPlant],
     supplies: 0,
+    flux: 0,
 };
 
 /// E: the Prism, behind an Orbital Command.
@@ -89,6 +91,7 @@ pub(crate) const PRISM_RECIPE: Recipe = Recipe {
     frames: secs(30.0),
     requires: &[ObjectKind::OrbitalCommand],
     supplies: 0,
+    flux: 0,
 };
 
 #[cfg(test)]

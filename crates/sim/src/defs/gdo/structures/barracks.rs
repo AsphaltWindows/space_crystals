@@ -35,6 +35,7 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
                     frames: secs(7.0),
                     requires: &[],
                     supplies: 0,
+                    flux: 0,
                 },
                 Recipe {
                     kind: ObjectKind::Rocketman,
@@ -42,6 +43,7 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
                     frames: secs(7.0),
                     requires: &[ObjectKind::Arsenal],
                     supplies: 0,
+                    flux: 0,
                 },
                 drone_operator::RECIPE,
                 Recipe {
@@ -51,6 +53,7 @@ pub(crate) const BARRACKS: ObjectDef = ObjectDef {
                     frames: secs(10.0),
                     requires: &[ObjectKind::CareerCampus],
                     supplies: 1,
+                    flux: 0,
                 },
             ],
             recruitment: None,

@@ -217,13 +217,13 @@ fn an_energy_doorway_unit_that_goes_back_in_or_off_the_arc_or_an_outside_unit_in
     let after = edited(&before, outsider, from, inside, Some(PORTAL));
     assert_eq!(broken(&before, &after, &TickInputs::default()), Some("I2"));
 
-    // Off the arc: a Bio Portal unturned, open north and east only (x 768..960, y 384..576), its Sabre a tick out
-    // of the centre, put south-west of the centre, in the footprint: through a closed side.
+    // Off the arc: a Bio Portal unturned, open north and east only (x 768..960, y 384..576), its Sabre (240 frames,
+    // out in tick 240) a tick out of the centre, put south-west of the centre, in the footprint: through a closed side.
     let mut t = bio_portal(Rotation::R0, false, |b| b);
     t.debug_at(1, crystals(P1, 100));
     set_rally(&mut t, 1, Target::Point(Vec2::new(1500.0, 480.0)));
     train(&mut t, 1, SABRE, 1);
-    let exits = run_exits(&mut t, 161);
+    let exits = run_exits(&mut t, 241);
     let (sabre, before) = (exits[0].unit, t.sim().clone());
     let centre = Vec2::new(864.0, 480.0);
     let off = centre + Vec2::new(-14.0, 20.0);

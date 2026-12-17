@@ -25,6 +25,7 @@ const TO_FACTORY: Recipe = Recipe {
     frames: 480,
     requires: &[],
     supplies: 0,
+    flux: 0,
 };
 const TO_ASSEMBLY: Recipe = Recipe {
     kind: ObjectKind::VehicleAssembly,
@@ -32,6 +33,7 @@ const TO_ASSEMBLY: Recipe = Recipe {
     frames: 640,
     requires: &[],
     supplies: 0,
+    flux: 0,
 };
 
 /// The stand-in defs (module docs), for as long as the guards live.

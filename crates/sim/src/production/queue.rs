@@ -82,6 +82,15 @@ impl QueueEntry {
         }
     }
 
+    /// Its Flux cost at a `def` producer (`Recipe::flux`), paid and refunded with its Space Crystals as its Supplies
+    /// are: a unit's recipe's. Nothing else costs any.
+    pub fn flux(self, def: &ProductionDef) -> u32 {
+        match self {
+            QueueEntry::Unit(kind) => def.recipe(kind).map_or(0, |recipe| recipe.flux),
+            QueueEntry::Release | QueueEntry::Augment { .. } | QueueEntry::Research { .. } => 0,
+        }
+    }
+
     /// How many units it reserves at a building that trains the units inside it (`Production::reserved`): a unit's
     /// Unit Control cost, at least one (`factions/cults/structures/README.md > Cults Vehicles`; a Seeker 2), and one
     /// for a Release or an augmentation order. None for a research: its staff are "not consumed"

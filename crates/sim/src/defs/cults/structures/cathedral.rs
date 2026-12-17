@@ -43,6 +43,7 @@ pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {
                     frames: secs(5.0),
                     requires: &[],
                     supplies: 0,
+                    flux: 0,
                 },
             ],
             recruitment: None,

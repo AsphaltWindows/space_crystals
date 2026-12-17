@@ -177,6 +177,24 @@ impl Player {
             None => false,
         }
     }
+
+    /// Pays `amount` Flux into the bank (a refund), saturating as [`Player::credit_crystals`] does.
+    pub fn credit_flux(&mut self, amount: u32) {
+        self.flux = self.flux.saturating_add(amount);
+    }
+
+    /// Takes `cost` Flux from the bank if it holds that many, and says whether it did, as
+    /// [`Player::spend_crystals`] does.
+    #[must_use]
+    pub fn spend_flux(&mut self, cost: u32) -> bool {
+        match self.flux.checked_sub(cost) {
+            Some(left) => {
+                self.flux = left;
+                true
+            }
+            None => false,
+        }
+    }
 }
 
 #[cfg(test)]
@@ -209,6 +227,22 @@ mod tests {
         let mut full = player(u32::MAX - 3);
         full.credit_crystals(10);
         assert_eq!(full.crystals, u32::MAX);
+    }
+
+    /// Flux is spent and credited as Space Crystals are: a short bank refuses and keeps what it holds.
+    #[test]
+    fn flux_spends_are_checked_and_credits_saturate() {
+        let mut p = player(0);
+        p.flux = 150;
+        assert!(!p.spend_flux(151), "short by one");
+        assert_eq!(p.flux, 150);
+        assert!(p.spend_flux(150));
+        assert_eq!(p.flux, 0);
+        p.credit_flux(150);
+        assert_eq!(p.flux, 150);
+        p.flux = u32::MAX - 3;
+        p.credit_flux(10);
+        assert_eq!(p.flux, u32::MAX);
     }
 
     /// States saved before the banks and the defeat existed load with empty banks, the player in the game.

@@ -33,9 +33,10 @@ pub(crate) const BIO_PORTAL: ObjectDef = ObjectDef {
                 Recipe {
                     kind: ObjectKind::SabreLegionnaire,
                     cost: 100,
-                    frames: secs(10.0),
+                    frames: secs(15.0),
                     requires: &[],
                     supplies: 0,
+                    flux: 0,
                 },
                 crate::defs::colonists::units::slinger_missile::RECIPE,
                 crate::defs::colonists::units::psion::RECIPE,
@@ -55,6 +56,7 @@ pub(crate) const BIO_PORTAL: ObjectDef = ObjectDef {
             frames: secs(30.0),
             requires: &[],
             supplies: 0,
+            flux: 0,
         }),
         ..StructureDef::NONE
     }),
@@ -88,6 +90,7 @@ mod tests {
                 frames: 480,
                 requires: &[],
                 supplies: 0,
+                flux: 0,
             })
         );
         let production = structure.production.unwrap();
@@ -99,23 +102,26 @@ mod tests {
                     Recipe {
                         kind: ObjectKind::SabreLegionnaire,
                         cost: 100,
-                        frames: 160,
+                        frames: 240,
                         requires: &[],
                         supplies: 0,
+                        flux: 0,
                     },
                     Recipe {
                         kind: ObjectKind::SlingerMissile,
-                        cost: 125,
-                        frames: 192,
+                        cost: 100,
+                        frames: 240,
                         requires: &[ObjectKind::ExophysicsEngine],
                         supplies: 0,
+                        flux: 0,
                     },
                     Recipe {
                         kind: ObjectKind::Psion,
-                        cost: 150,
-                        frames: 400,
+                        cost: 50,
+                        frames: 240,
                         requires: &[ObjectKind::PsionicAmplifier],
                         supplies: 0,
+                        flux: 150,
                     },
                 ][..]
             )

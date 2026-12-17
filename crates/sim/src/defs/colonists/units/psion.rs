@@ -127,10 +127,11 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
 /// (`factions/colonists/units/psion.md > Unit Prerequisite`).
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Psion,
-    cost: 150,
-    frames: secs(25.0),
+    cost: 50,
+    frames: secs(15.0),
     requires: &[ObjectKind::PsionicAmplifier],
     supplies: 0,
+    flux: 150,
 };
 
 #[cfg(test)]
@@ -214,8 +215,8 @@ mod tests {
             (200.0, PoolStart::At(50.0), Refill::PerSecond(0.75))
         );
         assert_eq!(
-            (RECIPE.cost, RECIPE.frames, RECIPE.requires),
-            (150, 400, &[ObjectKind::PsionicAmplifier][..])
+            (RECIPE.cost, RECIPE.flux, RECIPE.frames, RECIPE.requires),
+            (50, 150, 240, &[ObjectKind::PsionicAmplifier][..])
         );
     }
 }

@@ -3,11 +3,12 @@
 //! Train Peacekeeper), which this keeps in sight with its hotkey, `R: Raise Shield`, for every button of every panel,
 //! Back and the greyed-out ones too (`crate::command_ui::Panel::name`: named after the ActiveGroup's type where the
 //! design does so, `Q: Warp In (Basic)` on a Beacon's). The client has no tooltips; the design names no place for a
-//! command's name (placeholder until the HUD pass). An Agent's Build names its price too, `W: Build Tunnel (2
-//! Supplies)` (`crate::command_ui::PanelSlot::price`), the placeholder for its tooltip, as a Recruit's does in its
-//! resource, `W: Build Storage (100 Space Crystals)`, and so does a Tunnel's Upgrade, `Q: Upgrade Tunnel (2 Supplies)`,
-//! and a pool building's training, `W: Build Hand of Heaven (150 Space Crystals)` or `E: Build Prayer-mobile (125
-//! Space Crystals)` on the Junkyard's.
+//! command's name (placeholder until the HUD pass). An Agent's Build names its price too,
+//! `W: Build Tunnel (2 Supplies)` (`crate::command_ui::PanelSlot::price`), the placeholder for its tooltip, as a
+//! Recruit's does in its resource, `W: Build Storage (100 Space Crystals)`, and so does a Tunnel's Upgrade,
+//! `Q: Upgrade Tunnel (2 Supplies)`, and a pool building's training, `W: Build Hand of Heaven (150 Space Crystals)` or
+//! `E: Build Prayer-mobile (125 Space Crystals)` on the Junkyard's, and a producer's,
+//! `E: Train Psion (50 Space Crystals + 150 Flux)` on the Bio Portal's.
 
 use bevy::prelude::*;
 use sc_sim::construction::site::BuildPrice;
@@ -53,17 +54,21 @@ pub fn hint(panel: &Panel, hotkeys: &[String], slot: CommandSlot) -> Option<Stri
     })
 }
 
-/// A price in its resource, as the design counts them: Supplies, Space Crystals.
+/// A price in its resources, as the design counts them: Supplies, Space Crystals, and the Flux on top of them.
 fn price_text(price: BuildPrice) -> String {
     let main = match (price.resource, price.amount) {
         (Resource::Supplies, 1) => "1 Supply".into(),
         (Resource::Supplies, amount) => format!("{amount} Supplies"),
         (Resource::Crystals, amount) => format!("{amount} Space Crystals"),
     };
-    match price.plus_supplies {
+    let main = match price.plus_supplies {
         0 => main,
         1 => format!("{main} + 1 Supply"),
         supplies => format!("{main} + {supplies} Supplies"),
+    };
+    match price.plus_flux {
+        0 => main,
+        flux => format!("{main} + {flux} Flux"),
     }
 }
 

@@ -119,6 +119,9 @@ pub enum Refusal {
     /// `factions/gdo/structures/airfield.md > Aircraft Support`): its assignments plus the aircraft already in its
     /// production queue would exceed 4. Passed over whatever the bank, as a full queue.
     AirfieldFull,
+    /// The player's Flux doesn't cover the unit (`Recipe::flux`), after what the producers before it took, as
+    /// [`Refusal::Supplies`].
+    Flux,
 }
 
 /// `factions/gdo/structures/barracks.md > BarracksInstanceState`: a producing structure's state.

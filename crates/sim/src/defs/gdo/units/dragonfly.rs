@@ -82,6 +82,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     frames: secs(20.0),
     requires: &[ObjectKind::PropulsionLabs],
     supplies: 4,
+    flux: 0,
 };
 
 #[cfg(test)]
@@ -140,6 +141,7 @@ mod tests {
             frames: 320,
             requires: &[ObjectKind::PropulsionLabs],
             supplies: 4,
+            flux: 0,
         };
         assert_eq!(RECIPE, recipe);
     }

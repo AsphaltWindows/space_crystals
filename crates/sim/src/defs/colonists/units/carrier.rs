@@ -89,6 +89,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     frames: secs(60.0),
     requires: &[ObjectKind::NavigationSpire],
     supplies: 0,
+    flux: 0,
 };
 
 #[cfg(test)]

@@ -84,6 +84,9 @@ pub const NO_CRYSTALS_TEXT: &str = "Not enough Space Crystals";
 /// The message of a Build its player can't pay for (`factions/syndicate/tunnels.md > Cost Scaling > Construction
 /// Cost`). Placeholder wording.
 pub const NO_SUPPLIES_TEXT: &str = "Not enough Supplies";
+/// The message of a Train its player's Flux doesn't cover (`Recipe::flux`; `factions/colonists/overview.md > Flux`).
+/// Placeholder wording.
+pub const NO_FLUX_TEXT: &str = "Not enough Flux";
 /// The messages of a producer that waits for room under the army cap, by the faction's cap (the faction's name in the
 /// feedback; [`army_cap_text`]). Placeholder wordings.
 pub const UNIT_CONTROL_TEXT: &str = "Unit Control limit reached";
@@ -367,11 +370,13 @@ fn spawn_feedback(mut commands: Commands) {
 }
 
 /// The message of a producer that didn't queue a unit others of its command took: for want of Space Crystals, of
-/// Supplies (the Drone Operator's), or of a free Recruit of the kind at a pool building; none for a full queue.
+/// Supplies (the Drone Operator's), of Flux (the Psion's), or of a free Recruit of the kind at a pool building; none
+/// for a full queue.
 fn refusal_text(reason: Refusal) -> Option<&'static str> {
     match reason {
         Refusal::Crystals => Some(NO_CRYSTALS_TEXT),
         Refusal::Supplies => Some(NO_SUPPLIES_TEXT),
+        Refusal::Flux => Some(NO_FLUX_TEXT),
         Refusal::QueueFull => None,
         Refusal::NoRecruit => Some(NO_RECRUIT_TEXT),
         Refusal::AirfieldFull => Some(AIRFIELD_FULL_TEXT),
@@ -458,6 +463,7 @@ pub fn reject_text(reject: Reject) -> &'static str {
     match reject {
         Reject::InsufficientCrystals => NO_CRYSTALS_TEXT,
         Reject::InsufficientSupplies => NO_SUPPLIES_TEXT,
+        Reject::InsufficientFlux => NO_FLUX_TEXT,
         Reject::QueueFull => QUEUE_FULL_TEXT,
         Reject::NothingQueued
         | Reject::NotConstructing

@@ -44,10 +44,10 @@ fn walled_in(more: fn(ScenarioBuilder) -> ScenarioBuilder) -> TestSim {
     t
 }
 
-/// Runs [`walled_in`]'s game to tick 200: its Sabre, out of production and heading due east, stands half
-/// out, still trying to reach its rally point. Returns the Sabre.
+/// Runs [`walled_in`]'s game to tick 280 (its Sabre takes 240 frames): the Sabre, out of production and heading due
+/// east, stands half out, still trying to reach its rally point. Returns the Sabre.
 fn stopped(t: &mut TestSim) -> ObjectId {
-    let exits = run_exits(t, 200);
+    let exits = run_exits(t, 280);
     assert_eq!(exits.len(), 1);
     let sabre = exits[0].unit;
     assert!(
@@ -73,7 +73,7 @@ fn failed(t: &TestSim, unit: ObjectId) -> Option<Tick> {
 fn stuck(t: &mut TestSim) -> (ObjectId, Tick) {
     let sabre = stopped(t);
     while failed(t, sabre).is_none() {
-        assert!(t.sim().tick() < 400, "its order never failed");
+        assert!(t.sim().tick() < 480, "its order never failed");
         run_exits(t, t.sim().tick() + 1);
     }
     (sabre, failed(t, sabre).unwrap())
@@ -131,10 +131,10 @@ fn a_unit_half_out_of_a_portal_carries_out_an_attack_on_an_enemy_in_reach() {
     let sabre = stopped(&mut t);
     let attack = OrderKind::Attack;
     assert_eq!(t.sim().validate(&order(P1, sabre, attack(IN_REACH[0]))), Ok(()));
-    t.order_at(201, P1, &[sabre], attack(IN_REACH[0]), false);
-    run_exits(&mut t, 240);
-    assert!(hits(&t, sabre, IN_REACH[0], 200) >= 2);
-    assert_eq!(hits(&t, sabre, IN_REACH[1], 200), 0);
+    t.order_at(281, P1, &[sabre], attack(IN_REACH[0]), false);
+    run_exits(&mut t, 320);
+    assert!(hits(&t, sabre, IN_REACH[0], 280) >= 2);
+    assert_eq!(hits(&t, sabre, IN_REACH[1], 280), 0);
     assert_eq!(failed(&t, sabre), None, "the move gave way to the Attack");
     still_half_out(&t, sabre);
 

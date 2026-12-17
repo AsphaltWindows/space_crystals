@@ -46,6 +46,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     frames: secs(25.0),
     requires: &[ObjectKind::FusionCore],
     supplies: 0,
+    flux: 0,
 };
 
 /// `factions/colonists/structures/plasma_turret.md > AttackAttributes`: an instant plasma streak at one ground target.

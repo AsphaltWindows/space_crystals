@@ -78,6 +78,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     frames: secs(15.0),
     requires: &[],
     supplies: 0,
+    flux: 0,
 };
 
 #[cfg(test)]
@@ -126,6 +127,7 @@ mod tests {
             frames: 240,
             requires: &[],
             supplies: 0,
+            flux: 0,
         };
         assert_eq!(RECIPE, recipe);
         let factory = ObjectKind::Factory.def().structure.as_ref().unwrap();

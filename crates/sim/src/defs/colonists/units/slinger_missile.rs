@@ -92,10 +92,11 @@ pub(crate) const SLINGER_MISSILE: ObjectDef = ObjectDef {
 /// (`factions/colonists/units/slinger_missile.md > Unit Prerequisite`).
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::SlingerMissile,
-    cost: 125,
-    frames: secs(12.0),
+    cost: 100,
+    frames: secs(15.0),
     requires: &[ObjectKind::ExophysicsEngine],
     supplies: 0,
+    flux: 0,
 };
 
 #[cfg(test)]
@@ -150,7 +151,7 @@ mod tests {
         assert_eq!(rifle, ObjectKind::RifleLegionnaire.def().unit.as_ref().unwrap().attack);
         assert_eq!(
             (RECIPE.cost, RECIPE.frames, RECIPE.requires),
-            (125, 192, &[ObjectKind::ExophysicsEngine][..])
+            (100, 240, &[ObjectKind::ExophysicsEngine][..])
         );
     }
 }

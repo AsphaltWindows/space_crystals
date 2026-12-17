@@ -43,6 +43,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     frames: secs(20.0),
     requires: &[],
     supplies: 0,
+    flux: 0,
 };
 
 /// Scan (`> Placeholder stats`). Its cooldown is each Radar Station's own (`GdoRules::scan`; `crate::vision::scans`,

@@ -22,8 +22,9 @@ use super::{P1, grant, open, order, units_of};
 
 use ObjectKind::{Beacon, BioPortal, Drone, RifleLegionnaire as Rifle, SabreLegionnaire as Sabre};
 
-/// [`opening`]'s last tick, 1:50: the Bio Portal has trained two Sabres, and the first has converted.
-const OPENING_END: Tick = 1760;
+/// [`opening`]'s last tick, 2:00: the Bio Portal has trained two Sabres, and the first has converted. A Sabre takes 240
+/// frames, so the second comes out in tick 1904.
+const OPENING_END: Tick = 1920;
 /// [`versus_gdo`]'s last tick, 3:00.
 const VERSUS_END: Tick = 2880;
 /// [`opening`]'s camera starts over this tile: player 1's base, its field and its Bio Portal.
@@ -42,7 +43,7 @@ fn scenario(camera: TilePos) -> Scenario {
 
 /// The Colonists' opening (`Skirmish::opening`): player 1 trains Drones and, from its first Beacon, a Bio Portal that
 /// trains two Sabre Legionnaires; the first converts to a Rifle Legionnaire a second after it comes out. Player 2
-/// does nothing. At the end, 1:50, player 1 has its Bio Portal, a Sabre and a Rifle Legionnaire, and its Drones.
+/// does nothing. At the end, 2:00, player 1 has its Bio Portal, a Sabre and a Rifle Legionnaire, and its Drones.
 pub(crate) fn opening() -> Game {
     Game {
         scenario: scenario(OPENING_CAMERA),
@@ -67,9 +68,9 @@ pub(crate) fn opening() -> Game {
     }
 }
 
-/// The Colonists against the GDO (`Skirmish::versus_gdo`): player 1 plays the opening on, with eight Sabres, each
-/// converted to a Rifle Legionnaire, waiting east of its Bio Portal; player 2 trains ten Peacekeepers and sends them to
-/// player 1's field in waves of two of AttackMove (the game's waves are five, and the Rifle Legionnaires at the
+/// The Colonists against the GDO (`Skirmish::versus_gdo`): player 1 plays the opening on, with the Sabres it trains,
+/// each converted to a Rifle Legionnaire, waiting east of its Bio Portal; player 2 trains ten Peacekeepers and sends
+/// them to player 1's field in waves of two of AttackMove (the game's waves are five, and the Rifle Legionnaires at the
 /// defence, walking in strides, lose to a wave of five without a kill). The Colonists' Shields take hits
 /// (`systems/combat.md > Shields`), the Colonists hit back, and units die on either side; neither player is defeated by
 /// the end, 3:00.
@@ -350,8 +351,9 @@ const SLINGER_END: Tick = 900;
 
 /// The Slinger in its two forms (`factions/colonists/units/slinger_missile.md`): player 1, with an Exophysics Engine
 /// standing and 500 Space Crystals set by a debug command, has its Bio Portal (1) train two Slingers (Missile) in tick
-/// 2; the second, Slinger 7, converts to a Slinger (Rifle) in tick 400 and shoots player 2's Peacekeeper, while the
-/// first fires its salvos at player 2's Dragonfly. At the end both have hit what they were sent at.
+/// 2, 240 frames each: they come out in ticks 241 and 481. The second, Slinger 7, converts to a Slinger (Rifle) in tick
+/// 496 and shoots player 2's Peacekeeper, while the first fires its salvos at player 2's Dragonfly. At the end both
+/// have hit what they were sent at.
 pub(crate) fn slinger() -> Game {
     use ObjectKind::{Dragonfly, EgressNode, ExophysicsEngine, Peacekeeper, SlingerMissile, SlingerRifle};
     use sc_sim::testing::ScenarioBuilder;
@@ -395,15 +397,15 @@ pub(crate) fn slinger() -> Game {
         ),
         (2, train()),
         (2, train()),
-        (400, order(P1, 6..=6, OrderKind::Attack(ObjectId(5)))),
+        (496, order(P1, 6..=6, OrderKind::Attack(ObjectId(5)))),
         (
-            400,
+            496,
             player(Command::Ability {
                 units: vec![ObjectId(7)],
                 ability: Ability::Convert,
             }),
         ),
-        (410, order(P1, 7..=7, OrderKind::Attack(ObjectId(4)))),
+        (506, order(P1, 7..=7, OrderKind::Attack(ObjectId(4)))),
     ];
     Game {
         scenario: builder.config(SimConfig::DEBUG).build(),
@@ -1137,11 +1139,11 @@ pub(crate) fn shield_battery() -> Game {
 const PSION_END: Tick = 5400;
 
 /// The Psion (`factions/colonists/units/psion.md`): player 1, with a Bio Portal (1), an Egress Node (2), a Psionic
-/// Amplifier (3) and 500 Space Crystals set by a debug command, trains one (7) in tick 3. Player 2's Raptor (4) and
-/// Peacekeeper (5) stand in its way, and a Missile Turret (6) far off keeps player 2 in the game. The Psion Disables
-/// the Raptor, launches a Phase Anchor and Shifts to it, then Preservations itself with a Move queued before the cast
-/// and another behind it (the stasis drops it; 75 energy takes 1600 ticks to come back after the Disable), and fights
-/// the Peacekeeper in melee.
+/// Amplifier (3), and 500 Space Crystals and the 150 Flux its price needs set by a debug command, trains one (7) in
+/// tick 3. Player 2's Raptor (4) and Peacekeeper (5) stand in its way, and a Missile Turret (6) far off keeps player 2
+/// in the game. The Psion Disables the Raptor, launches a Phase Anchor and Shifts to it, then Preservations itself
+/// with a Move queued before the cast and another behind it (the stasis drops it; 75 energy takes 1600 ticks to come
+/// back after the Disable), and fights the Peacekeeper in melee.
 pub(crate) fn psion() -> Game {
     use ObjectKind::{EgressNode, MissileTurret, Peacekeeper, Psion, PsionicAmplifier, Raptor};
     use sc_sim::defs::{OnSelfEffect, OnUnitEffect};
@@ -1188,7 +1190,7 @@ pub(crate) fn psion() -> Game {
                 supplies: 0,
                 alloys: 0,
                 essence: 0,
-                flux: 0,
+                flux: 150,
             })),
         ),
         (

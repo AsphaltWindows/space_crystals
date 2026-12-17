@@ -79,6 +79,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     frames: secs(25.0),
     requires: &[ObjectKind::RelayArray],
     supplies: 0,
+    flux: 0,
 };
 
 #[cfg(test)]

@@ -91,8 +91,9 @@ fn portal(engine: bool) -> TestSim {
     t
 }
 
-/// Without an Exophysics Engine the Bio Portal refuses the Slinger; with one, it trains a Slinger (Missile) for 125
-/// Space Crystals over 192 frames.
+/// Without an Exophysics Engine the Bio Portal refuses the Slinger; with one, it trains a Slinger (Missile) for 100
+/// Space Crystals over 240 frames, as its Legionnaire (`factions/colonists/structures/bio_portal.md > Produces`):
+/// queued in tick 2, it comes out at the end of tick 241, its 240th.
 #[test]
 fn the_bio_portal_trains_a_slinger_only_with_an_exophysics_engine() {
     let mut t = portal(false);
@@ -106,10 +107,12 @@ fn the_bio_portal_trains_a_slinger_only_with_an_exophysics_engine() {
     let mut t = portal(true);
     t.at(2, P1, train());
     t.step().step().step();
-    assert_eq!(t.sim().player(P1).unwrap().crystals, 500 - 125);
-    t.run_until(2 + 192 + 20);
-    let slingers = t.sim().objects().filter(|o| o.kind == SlingerMissile).count();
-    assert_eq!(slingers, 1, "trained");
+    assert_eq!(t.sim().player(P1).unwrap().crystals, 500 - 100);
+    let slingers = |t: &TestSim| t.sim().objects().filter(|o| o.kind == SlingerMissile).count();
+    t.run_until(240);
+    assert_eq!(slingers(&t), 0, "not yet");
+    t.run_until(241);
+    assert_eq!(slingers(&t), 1, "trained");
 }
 
 /// A Slinger (Missile) at an aircraft launches three homing missiles 2 frames apart, a salvo every 24 frames; each does

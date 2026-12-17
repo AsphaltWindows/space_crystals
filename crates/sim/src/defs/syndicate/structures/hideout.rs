@@ -44,6 +44,7 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
                     frames: secs(15.0),
                     requires: &[],
                     supplies: 0,
+                    flux: 0,
                 },
                 Recipe {
                     kind: ObjectKind::Guard,
@@ -51,6 +52,7 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
                     frames: secs(10.0),
                     requires: &[ObjectKind::OpticsLab],
                     supplies: 0,
+                    flux: 0,
                 },
                 Recipe {
                     kind: ObjectKind::Grenadier,
@@ -58,6 +60,7 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
                     frames: secs(10.0),
                     requires: &[ObjectKind::ChemicalPlant],
                     supplies: 0,
+                    flux: 0,
                 },
             ],
             recruitment: None,

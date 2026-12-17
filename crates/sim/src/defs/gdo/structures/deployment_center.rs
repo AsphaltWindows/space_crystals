@@ -37,6 +37,7 @@ pub(crate) const DEPLOYMENT_CENTER: ObjectDef = ObjectDef {
                 frames: secs(15.0),
                 requires: &[],
                 supplies: 0,
+                flux: 0,
             },
             Recipe {
                 kind: ObjectKind::Barracks,
@@ -44,6 +45,7 @@ pub(crate) const DEPLOYMENT_CENTER: ObjectDef = ObjectDef {
                 frames: secs(10.0),
                 requires: &[],
                 supplies: 0,
+                flux: 0,
             },
             Recipe {
                 kind: ObjectKind::ExtractionFacility,
@@ -51,6 +53,7 @@ pub(crate) const DEPLOYMENT_CENTER: ObjectDef = ObjectDef {
                 frames: secs(20.0),
                 requires: &[],
                 supplies: 0,
+                flux: 0,
             },
             supply_tower::RECIPE,
             Recipe {
@@ -59,6 +62,7 @@ pub(crate) const DEPLOYMENT_CENTER: ObjectDef = ObjectDef {
                 frames: secs(20.0),
                 requires: &[],
                 supplies: 0,
+                flux: 0,
             },
             Recipe {
                 kind: ObjectKind::CareerCampus,
@@ -66,6 +70,7 @@ pub(crate) const DEPLOYMENT_CENTER: ObjectDef = ObjectDef {
                 frames: secs(20.0),
                 requires: &[],
                 supplies: 0,
+                flux: 0,
             },
             factory::RECIPE,
             radar_station::RECIPE,
@@ -112,6 +117,7 @@ mod tests {
             frames,
             requires: &[],
             supplies: 0,
+            flux: 0,
         };
         assert_eq!(
             structure.constructs,

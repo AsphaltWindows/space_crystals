@@ -16,6 +16,7 @@ pub const BEACON_DEPLOYMENT: Recipe = Recipe {
     frames: secs(3.0), // `factions/colonists/economy.md > Deployment Duration`
     requires: &[],
     supplies: 0,
+    flux: 0,
 };
 
 /// `factions/colonists/units/drone.md`: the worker, unarmed. It moves by DragMovement (`movement::drag`): it thrusts up

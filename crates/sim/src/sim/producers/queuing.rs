@@ -19,10 +19,11 @@ struct Candidate {
     /// The work it has queued (`Production::remaining_work`), by which it is served.
     work: u64,
     id: ObjectId,
-    /// The entry's price there: its Space Crystals and its Supplies (`QueueEntry::cost`,
-    /// `QueueEntry::supplies`).
+    /// The entry's price there: its Space Crystals, its Supplies and its Flux (`QueueEntry::cost`,
+    /// `QueueEntry::supplies`, `QueueEntry::flux`).
     crystals: u32,
     supplies: u32,
+    flux: u32,
     /// Why it can't take the entry whatever the bank.
     passed_over: Option<Refusal>,
     /// The units the entry would reserve.
@@ -40,13 +41,15 @@ impl Sim {
     ///   recipe, or only a Recruitment Hall, which trains nothing on command: `sim/recruitment.rs`),
     ///   [`Reject::Requires`] (the player owns none of a type its entry requires: `core/tech_and_research.md > Tech
     ///   Prerequisites > Unit Prerequisites`, `crate::tech`; a unit already queued goes on whatever is lost later),
-    ///   [`Reject::InsufficientCrystals`], [`Reject::InsufficientSupplies`], [`Reject::QueueFull`] or
+    ///   [`Reject::InsufficientCrystals`], [`Reject::InsufficientSupplies`], [`Reject::InsufficientFlux`],
+    ///   [`Reject::QueueFull`] or
     ///   [`Reject::AirfieldFull`], an aircraft at an Airfield without room for it (`crate::aircraft`), passed over as a
     ///   full queue. Queuing needs a free queue slot and its Space Crystals, paid then, and reserves no Unit Control
     ///   (`factions/gdo/overview.md > GDOResources > Unit Control > Reserved when production starts`; the Colonists'
     ///   Beacon Capacity alike): the army cap is checked when production starts (`producers/step.rs`). A recipe with
     ///   Supplies (`Recipe::supplies`) needs them too, paid with its crystals (a recipe's Supplies and its Space
-    ///   Crystals are both required). The producers are served by the work they have queued, least first, ties by id,
+    ///   Crystals are both required), and one with Flux (`Recipe::flux`; `factions/colonists/overview.md > Flux`) needs
+    ///   it as well, paid with them. The producers are served by the work they have queued, least first, ties by id,
     ///   each check counting what the ones before it in this command took, until the crystal check fails (the army cap
     ///   is no longer considered); a full queue is passed over. A pool producer (`producers/pool.rs`) takes no `Train`:
     ///   its units are of a kind.
@@ -207,6 +210,7 @@ impl Sim {
                     id,
                     crystals: recipe.cost,
                     supplies: recipe.supplies,
+                    flux: recipe.flux,
                     passed_over,
                     units,
                 })
@@ -264,6 +268,7 @@ impl Sim {
                     id,
                     crystals: recipe.cost,
                     supplies: 0,
+                    flux: 0,
                     passed_over,
                     units,
                 })
@@ -278,9 +283,10 @@ impl Sim {
     /// The serving of `able`, the producers that may queue `entry` for `player`, which may take units of kind `from`
     /// ([`Sim::plan_training`], [`Sim::plan_augment`]): by the work they have queued, least first, ties by id, each
     /// paying out of what the ones before it in this command left, **until the check of the bank fails**: its Space
-    /// Crystals, then its Supplies, both paid when the entry is queued (`systems/controls/selection.md > Group
-    /// production with limited resources`). One passed over refuses it whatever the bank. If none takes it, the first
-    /// reason: the bank's before a passed over one's, the crystals' before the Supplies' when both are short.
+    /// Crystals, then its Supplies, then its Flux, all paid when the entry is queued
+    /// (`systems/controls/selection.md > Group production with limited resources`). One passed over refuses it whatever
+    /// the bank. If none takes it, the first reason: the bank's before a passed over one's, the crystals' before the
+    /// Supplies', the Supplies' before the Flux's when several are short.
     fn serve(
         &self,
         player: PlayerId,
@@ -292,6 +298,7 @@ impl Sim {
         let bank = self.player(player);
         let mut crystals = bank.map_or(0, |p| p.crystals);
         let mut supplies = bank.map_or(0, |p| p.supplies);
+        let mut flux = bank.map_or(0, |p| p.flux);
         let (mut accepted, mut refused) = (Vec::new(), Vec::new());
         let (mut stopped, mut passed): (Option<Refusal>, Option<Refusal>) = (None, None);
         for candidate in able {
@@ -307,11 +314,15 @@ impl Sim {
             if stopped.is_none() && supplies < candidate.supplies {
                 stopped = Some(Refusal::Supplies);
             }
+            if stopped.is_none() && flux < candidate.flux {
+                stopped = Some(Refusal::Flux);
+            }
             match stopped {
                 Some(reason) => refused.push((id, reason)),
                 None => {
                     crystals -= candidate.crystals;
                     supplies -= candidate.supplies;
+                    flux -= candidate.flux;
                     accepted.push((id, candidate.units));
                 }
             }
@@ -320,6 +331,7 @@ impl Sim {
             return Err(match stopped.or(passed) {
                 Some(Refusal::Crystals) => Reject::InsufficientCrystals,
                 Some(Refusal::Supplies) => Reject::InsufficientSupplies,
+                Some(Refusal::Flux) => Reject::InsufficientFlux,
                 Some(Refusal::NoRecruit) => from.map_or(Reject::QueueFull, Reject::NoRecruit),
                 Some(Refusal::AirfieldFull) => Reject::AirfieldFull,
                 Some(Refusal::QueueFull) | None => Reject::QueueFull,

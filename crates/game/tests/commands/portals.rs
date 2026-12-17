@@ -8,11 +8,14 @@ use sc_sim::testing::ScenarioBuilder;
 use sc_sim::{
     Command, DebugCommand, Faction, ObjectId, ObjectKind, PlayerId, ProductionCommand, Rally, SpawnAt, UpgradeCommand,
 };
+use space_crystals::command_ui::feedback::NO_FLUX_TEXT;
 use space_crystals::command_ui::{ButtonLook, PanelButton, PanelCommand};
 use space_crystals::hud::command_panel::CommandButton;
+use space_crystals::hud::info_panel::hint::CommandHint;
 
+use super::armory::feedback;
 use super::*;
-use KeyCode::{KeyC, KeyQ, KeyV, KeyW, KeyX};
+use KeyCode::{KeyC, KeyE, KeyQ, KeyV, KeyW, KeyX};
 
 const P1: PlayerId = PlayerId(1);
 
@@ -53,11 +56,12 @@ fn buttons(app: &mut App) -> Vec<(CommandSlot, PanelButton, ButtonLook, &'static
     shown
 }
 
-/// `factions/colonists/structures/robo_portal.md > Produces` and `factions/colonists/structures/bio_portal.md >
-/// Produces`, in the production panel, with the units not in the game yet unavailable in their slots (the Bio Portal's
-/// W Slinger and E Psion; the Robo Portal's W Observer is greyed without a Relay Array): Q queues the unit and pays, X takes it off the queue and
-/// refunds it, C then a click sets the rally point, and so does a right-click (`systems/controls/interface.md >
-/// Production Building Default Right-Click`).
+/// `factions/colonists/structures/robo_portal.md > Produces` and
+/// `factions/colonists/structures/bio_portal.md > Produces`, in the production panel, with the units not in the game
+/// yet unavailable in their slots and the others greyed without what they require (the Robo Portal's W Observer without
+/// a Relay Array, the Bio Portal's W Slinger without an Exophysics Engine and its E Psion without a Psionic Amplifier):
+/// Q queues the unit and pays, X takes it off the queue and refunds it, C then a click sets the rally point, and so
+/// does a right-click (`systems/controls/interface.md > Production Building Default Right-Click`).
 #[test]
 fn a_portal_trains_in_q_cancels_in_x_and_rallies_in_c() {
     use ButtonLook::{Common, Disabled};
@@ -197,6 +201,54 @@ fn the_robo_portals_w_is_the_observer_once_a_relay_array_stands() {
     assert_eq!(look(slot(1, 1)), Some((Common, "Patrol")));
     assert_eq!(look(slot(1, 0)), None, "no Attack");
     assert_eq!(look(slot(1, 2)), None, "no Attack Ground");
+}
+
+/// The Bio Portal's E is the Psion, priced in Space Crystals and Flux
+/// (`factions/colonists/units/psion.md > Placeholder stats`): with a Psionic Amplifier, 50 Space Crystals and 149 Flux
+/// it is greyed, E queues nothing and says why, and its hint gives both prices.
+#[test]
+fn the_bio_portals_e_is_greyed_for_want_of_the_psions_flux() {
+    let builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
+        .faction(P1, Faction::Colonists)
+        .spawn(ObjectKind::BioPortal, Some(P1), SpawnAt::Tile(TilePos::new(24, 12)))
+        .spawn(
+            ObjectKind::PsionicAmplifier,
+            Some(P1),
+            SpawnAt::Tile(TilePos::new(40, 30)),
+        );
+    let mut app = game_of(builder.build());
+    let set = DebugCommand::SetResources {
+        player: P1,
+        crystals: 50,
+        supplies: 0,
+        alloys: 0,
+        essence: 0,
+        flux: 149,
+    };
+    submit(&mut app, P1, Command::Debug(set));
+    app.update();
+    click(&mut app, BIO_PORTAL_AT, &[]);
+    let psion = PanelButton::Command(PanelCommand::Train(ObjectKind::Psion));
+    assert_eq!(
+        button_at(&mut app, slot(0, 2)),
+        Some((psion, ButtonLook::Disabled, "PSI"))
+    );
+    tap(&mut app, &[], KeyE);
+    assert_eq!((productions(&app), feedback(&app)), (vec![], Some(NO_FLUX_TEXT)));
+    assert_eq!(
+        hint_over(&mut app, slot(0, 2)).as_deref(),
+        Some("E: Train Psion (50 Space Crystals + 150 Flux)")
+    );
+}
+
+/// The hint shown with the pointer over `slot`'s button, if any.
+fn hint_over(app: &mut App, slot: CommandSlot) -> Option<String> {
+    let surface = app.world().resource::<SurfaceSize>().logical();
+    input(app).cursor = Some(CommandGrid::on(surface).slot_rect(slot).center());
+    app.update();
+    let mut query = app.world_mut().query_filtered::<(&Text, &Node), With<CommandHint>>();
+    let (text, node) = query.single(app.world()).expect("one hint");
+    (node.display != Display::None).then(|| text.0.clone())
 }
 
 /// The Bio Portals in [`upgrade_game`], with the Heavy Portal, and where they are drawn: the first, the second below

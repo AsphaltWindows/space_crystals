@@ -143,6 +143,12 @@ pub struct Recipe {
     /// for none. The GDO's units that cost Supplies and aren't in the game yet keep their recipes held
     /// (`crate::defs::PLANNED_RECIPES`).
     pub supplies: u32,
+    /// Flux on top of the Space Crystals (`factions/colonists/overview.md > Flux`), such as the Psion's: paid and
+    /// refunded with them, as `supplies` are, when the unit is queued and cancelled (`QueueEntry::flux`). Only a
+    /// producer's Produces list prices any: construction, Warp In, a stage upgrade and a deploy don't read it, so a
+    /// recipe of theirs sets none (`defs::tests`). 0 for none; optional in files (0).
+    #[serde(default)]
+    pub flux: u32,
 }
 
 /// One of the orders an Altar takes (`ProductionDef::augment`; `factions/cults/augmentation.md > Altar > Augmentation

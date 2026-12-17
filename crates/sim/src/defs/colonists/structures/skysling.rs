@@ -47,6 +47,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     frames: secs(25.0),
     requires: &[ObjectKind::ExophysicsEngine],
     supplies: 0,
+    flux: 0,
 };
 
 /// `factions/colonists/structures/skysling.md > AttackAttributes`: five homing missiles at one aircraft.

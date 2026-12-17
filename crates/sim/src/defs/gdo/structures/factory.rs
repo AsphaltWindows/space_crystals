@@ -66,6 +66,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     frames: secs(30.0),
     requires: &[],
     supplies: 0,
+    flux: 0,
 };
 
 #[cfg(test)]
@@ -98,6 +99,7 @@ mod tests {
             frames,
             requires: &[],
             supplies,
+            flux: 0,
         };
         let prospector = Recipe {
             requires: &[ObjectKind::AdvancedMechanics],
