@@ -161,3 +161,5 @@
 - The user: "Let's save the leg updates we made as the new canon at least": recorded in the style guide, insights and tracker, and saved as `previews/syndicate/legs.jpg`.
 - Design changes 0797 to 0803 read: play only (the Guard's price, the Drone's speed, the economy tests, the Recruit's mining time 1 s).
 - Next free codes: S6-?-AG34, S6-?-GR34, S6-?-GU14.
+- The user: "Ok let's go C-AG32": the Agent's pickaxe on the right shoulder; S6-C-AG32 is the Agent's concept (`previews/agent/concept.jpg` and `concept_64px.png` replaced; the 64 px recipe, `review.tile`, gives the old file back exactly).
+- The user: "For grenadier can we make the attachment point something you stick your arm into like for the Guard's laser": edits of C-GR33 (`prompts_syn6/sl_*`): a long sleeve, a short squared housing, and OpenAI shown the Guard (S6-C-GU13) as a reference.
