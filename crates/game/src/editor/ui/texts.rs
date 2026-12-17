@@ -1,16 +1,18 @@
 //! The UI's texts that follow the editor's state: the status line, the height level, the map's fixed type and
 //! symmetry, the file, the selection, the problem count, the play-test's game options, the creation dialog's
-//! verdict, and the overlays (the F1 help and the creation dialog). Each is updated only when what it shows changed
-//! (review finding: the status line compared whole maps every frame).
+//! verdict, an Arena setup's sides, and the overlays (the F1 help and the creation dialog). Each is updated only when
+//! what it shows changed (review finding: the status line compared whole maps every frame).
 
 use bevy::prelude::*;
-use sc_sim::{SpawnAt, TilePos, TilePresetId};
+use sc_sim::{PlayerId, SpawnAt, TilePos, TilePresetId};
 
 use crate::editor::layouts::{layout, layout_name};
 use crate::editor::orientation;
 
 use super::{ERROR_TEXT, OK_TEXT, TEXT, WARN_TEXT};
 use crate::ClientMode;
+use crate::editor::arena::fight::ArenaFight;
+use crate::editor::arena::placing::side_index;
 use crate::editor::creation::NewMapDialog;
 use crate::editor::doc::EditorDoc;
 use crate::editor::files;
@@ -44,6 +46,8 @@ pub enum PanelText {
     NewMapVerdict,
     /// How the structures the Place and Layout tools place are turned.
     Orientation,
+    /// What an Arena setup's side has: how many objects placed and technologies researched.
+    Side(PlayerId),
 }
 
 #[derive(Component)]
@@ -97,6 +101,47 @@ asks twice."
         .into()
 }
 
+/// An Arena setup's F1 help (`core/arena.md > Setup`): the map editor's terrain tools, the sides and the fight.
+pub fn arena_help_text() -> String {
+    "\
+MOUSE
+  Left           use the tool: drag to paint or shape the ground
+  Right          pick the tile's preset and height
+  Wheel          zoom at the cursor
+  Middle drag    grab and pan; arrow keys and screen edge pan too
+
+TOOLS
+  V Select   B Paint   H Height   F Fill   O Place
+  [ ]  brush size      E  height mode         + -  height level
+  G    grid            K  slopes              Home  whole ground
+
+PLACING A STRUCTURE (Place tool)
+  R  turn 90 clockwise         Shift+R  turn 90 counter-clockwise
+  F  flip left/right           Shift+F  flip top/bottom
+  (F chooses the Fill tool when no structure is being placed)
+
+The Height tool sets the corners of the brush's tiles; the slopes around
+them follow, and stop at cliffs. Plane and Rugged need ground at most
+1 level steep.
+
+SIDES
+Each side has a faction, and lists the units and defensive structures it
+can place: pick one, then click the ground to place it. The Select tool
+picks a placed one; Delete removes it. Changing a side's faction clears
+its units, structures and research; Ctrl+Z brings them back.
+
+FIGHT
+You play the side chosen under Fight; the combat AI plays the other,
+attack-moving at your army or holding where its units stand. Nothing
+moves until the fight starts.
+
+EDIT
+  Delete  delete the selection   Esc  cancel / deselect
+  Ctrl+Z  undo    Ctrl+Y  redo   F1   this help
+  Main Menu leaves the setup at once"
+        .into()
+}
+
 /// Changes the text only when it differs, so unchanged text isn't marked changed and laid out again.
 fn set_text(text: &mut Mut<Text>, value: String) {
     if text.0 != value {
@@ -106,8 +151,8 @@ fn set_text(text: &mut Mut<Text>, value: String) {
 
 /// The status line's description of the cursor, the tool and the file: the tile under the cursor with the height
 /// there (interpolated, `core/map.md > Elevation > Terrain height at a point`), its level, whether the tile is flat
-/// or sloped, and whether it is in the locked part.
-pub fn status_info(doc: &EditorDoc, tools: &EditorTools, cursor: &EditorCursor) -> String {
+/// or sloped, and whether it is in the locked part. An Arena setup, which has no file, says who plays which side.
+pub fn status_info(doc: &EditorDoc, tools: &EditorTools, cursor: &EditorCursor, fight: &ArenaFight) -> String {
     let map = doc.map();
     let terrain = &map.terrain;
     // Never indexes: the tools may hold a preset of the map before (review finding).
@@ -144,6 +189,7 @@ pub fn status_info(doc: &EditorDoc, tools: &EditorTools, cursor: &EditorCursor) 
             mode => format!("Height: {}, brush {}", mode.label().to_lowercase(), tools.brush),
         },
         Tool::Fill => format!("Fill with {}", preset_name(tools.preset)),
+        Tool::Place if doc.arena().is_some() => format!("Place {} for side {}", tools.kind.def().name, tools.side.0),
         Tool::Place => {
             let owner = tools.owner.map_or("neutral".into(), |s| format!("S{}", s.0));
             format!("Place {} ({owner})", tools.kind.def().name)
@@ -164,6 +210,9 @@ pub fn status_info(doc: &EditorDoc, tools: &EditorTools, cursor: &EditorCursor) 
             )
         }
     };
+    if doc.arena().is_some() {
+        return format!("{at}  |  {tool}  |  {}", fight.describe());
+    }
     // The file name only: the properties panel shows where it is.
     let file = match doc.path().and_then(|p| p.file_name()) {
         Some(name) => name.to_string_lossy().into_owned(),
@@ -178,15 +227,17 @@ pub fn update_status_line(
     tools: Res<EditorTools>,
     cursor: Res<EditorCursor>,
     status: Res<EditorStatus>,
+    fight: Res<ArenaFight>,
     mut texts: Query<(Ref<StatusText>, &mut Text, &mut TextColor)>,
 ) {
-    let changed = doc.is_changed() || tools.is_changed() || cursor.is_changed() || status.is_changed();
+    let changed =
+        doc.is_changed() || tools.is_changed() || cursor.is_changed() || status.is_changed() || fight.is_changed();
     for (which, mut text, mut color) in &mut texts {
         if !changed && !which.is_added() {
             continue;
         }
         match *which {
-            StatusText::Info => set_text(&mut text, status_info(&doc, &tools, &cursor)),
+            StatusText::Info => set_text(&mut text, status_info(&doc, &tools, &cursor, &fight)),
             StatusText::Message => {
                 set_text(&mut text, status.message.clone());
                 let wanted = match status.level {
@@ -236,6 +287,22 @@ pub fn selection_text(doc: &EditorDoc, selection: &EditorSelection) -> String {
             }
             None => String::new(),
         },
+        Some(Selection::ArenaObject { side, index }) => {
+            let side_objects = doc.arena().and_then(|a| a.sides.get(side_index(side)));
+            match side_objects.and_then(|s| s.objects.get(index)) {
+                Some(object) => {
+                    let at = match object.at {
+                        SpawnAt::Tile(t) => format!("tile {}, {}", t.x, t.y),
+                        SpawnAt::Point(p) => format!("point {:.0}, {:.0}", p.x, p.y),
+                    };
+                    format!("{} of side {} at {at}", object.kind.def().name, side.0)
+                }
+                None => String::new(),
+            }
+        }
+        None if doc.arena().is_some() => {
+            "Nothing. The Select tool (V) picks a side's object; Delete removes it.".into()
+        }
         None => "Nothing. The Select tool (V) picks objects and markers; drag to move them.".into(),
     }
 }
@@ -304,6 +371,13 @@ pub fn update_panel_texts(
                 };
                 set_text(&mut text, verdict);
                 color.set_if_neq(TextColor(wanted));
+            }
+            PanelText::Side(side) => {
+                let index = usize::from(side.0).wrapping_sub(1);
+                let value = doc.arena().and_then(|a| a.sides.get(index)).map_or(String::new(), |s| {
+                    format!("{} placed, {} researched", s.objects.len(), s.techs.len())
+                });
+                set_text(&mut text, value);
             }
         }
     }

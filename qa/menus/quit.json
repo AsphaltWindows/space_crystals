@@ -1,5 +1,5 @@
 [
-  {"tick": 0, "cursor": [640, 279], "tap": ["MouseLeft"]},
+  {"tick": 0, "cursor": [640, 252], "tap": ["MouseLeft"]},
   {"tick": 0, "cursor": [468, 230], "tap": ["MouseLeft"]},
   {"tick": 0, "cursor": [899, 640], "tap": ["MouseLeft"]},
   {"tick": 4, "tap": ["F10"], "screenshot": "target/qa-menus/quit_playtest_menu.png"},

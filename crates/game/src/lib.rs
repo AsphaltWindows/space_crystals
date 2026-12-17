@@ -359,6 +359,7 @@ pub fn build_app(config: AppConfig) -> App {
                 scenario: config.scenario,
                 player: config.player,
                 ai: config.ai,
+                combat: Vec::new(),
                 recording: config.record.map(|path| (path, config.recording_names)),
                 restarts: 0,
             },

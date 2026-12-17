@@ -1,0 +1,128 @@
+//! Placing an Arena setup's objects (`core/arena.md > Setup`, Placement by hand): each side's palette of what its
+//! faction can place, the Place tool's choice of a side and a kind, a click that places one, and selecting and
+//! removing them. Each change is one undo step.
+
+use bevy::prelude::*;
+use sc_sim::scenario::arena::placeable;
+use sc_sim::{ArenaObject, ArenaProblem, ArenaStart, Faction, ObjectKind, PlayerId, Scenario, ScenarioProblem};
+
+use crate::editor::actions::Editor;
+use crate::editor::objects;
+use crate::editor::state::Selection;
+use crate::editor::tools::Tool;
+
+/// The index of `side` in `ArenaStart::sides`: side 1 is the first.
+pub fn side_index(side: PlayerId) -> usize {
+    usize::from(side.0).wrapping_sub(1)
+}
+
+/// What a side of `faction` can place (`core/arena.md > Setup`, What can be placed): its faction's units and
+/// defensive structures ([`placeable`]), in `ObjectKind::ALL`'s order.
+pub fn side_kinds(faction: Faction) -> impl Iterator<Item = ObjectKind> {
+    (ObjectKind::ALL.iter().copied()).filter(move |&kind| placeable(kind) && kind.def().faction == Some(faction))
+}
+
+/// The side's object drawn at `pos`, as its side and index: of those whose area contains it, the frontmost one (the
+/// southernmost, as southern objects draw in front, then the latest), as `objects::spawn_at_point` picks a map's.
+pub fn arena_object_at(start: &ArenaStart, pos: Vec2) -> Option<(PlayerId, usize)> {
+    (start.sides.iter().enumerate())
+        .flat_map(|(s, side)| side.objects.iter().enumerate().map(move |(i, o)| ((s, i), o)))
+        .map(|(key, o)| (key, objects::spawn_rect(o.kind, o.at, o.orientation)))
+        .filter(|(_, area)| area.contains(pos))
+        .max_by(|(a, a_area), (b, b_area)| a_area.center().y.total_cmp(&b_area.center().y).then(a.cmp(b)))
+        .map(|((s, i), _)| (PlayerId(s as u8 + 1), i))
+}
+
+/// Why a side of `faction` can't place `kind`, if it can't: not a unit or a defensive structure, or of another
+/// faction.
+fn refusal(faction: Faction, kind: ObjectKind) -> Option<ArenaProblem> {
+    if !placeable(kind) {
+        Some(ArenaProblem::NotPlaceable)
+    } else if kind.def().faction != Some(faction) {
+        Some(ArenaProblem::Faction(kind.def().faction))
+    } else {
+        None
+    }
+}
+
+impl Editor<'_> {
+    /// Chooses `kind` for the Place tool to place for `side`, and the Place tool, if the side's faction can place it.
+    pub(in crate::editor) fn set_side_kind(&mut self, side: PlayerId, kind: ObjectKind) {
+        let Some(current) = self.doc.arena().and_then(|a| a.sides.get(side_index(side))) else {
+            self.status.warn(format!("There is no side {}", side.0));
+            return;
+        };
+        if let Some(problem) = refusal(current.faction, kind) {
+            let name = kind.def().name;
+            self.status
+                .warn(format!("Side {} can't place the {name}: {problem}", side.0));
+            return;
+        }
+        self.tools.side = side;
+        self.tools.kind = kind;
+        self.tools.tool = Tool::Place;
+    }
+
+    /// The Place tool's press at `pos`: adds an object of the chosen kind for the chosen side where the map editor
+    /// would place it (`objects::snap_spawn`, the point kept on the ground). Refused, with its reason in the status
+    /// line, when the setup with it has a problem it hadn't: one of the new object's, or an overlap, which is the
+    /// later object's and so may be the other side's.
+    pub(in crate::editor) fn place_arena_object(&mut self, pos: Vec2) {
+        let (side, kind) = (self.tools.side, self.tools.kind);
+        let index = side_index(side);
+        let Some(start) = self.doc.arena() else {
+            return;
+        };
+        let Some(placed) = start.sides.get(index).map(|s| s.objects.len()) else {
+            self.status.warn(format!("There is no side {}", side.0));
+            return;
+        };
+        let orientation = self.tools.placed_orientation();
+        let ground = self.doc.map();
+        let at = objects::snap_spawn(kind, orientation, objects::clamp_to_map(&ground.terrain, pos));
+        let object = ArenaObject {
+            orientation,
+            ..ArenaObject::new(kind, at)
+        };
+        let mut with = start.clone();
+        with.sides[index].objects.push(object.clone());
+        let before = Scenario::arena(ground.clone(), start.clone()).validate();
+        let after = Scenario::arena(ground.clone(), with).validate();
+        let new: Vec<&ScenarioProblem> = after.iter().filter(|p| !before.contains(p)).collect();
+        let own = new.iter().find(|p| p.arena_object() == Some((side, placed)));
+        let name = kind.def().name;
+        if let Some(&problem) = own.or(new.first()) {
+            let reason = match problem {
+                ScenarioProblem::ArenaObject { problem, .. } => problem.to_string(),
+                other => other.to_string(),
+            };
+            self.status.warn(format!("Can't place the {name} there: {reason}"));
+            return;
+        }
+        self.doc.edit_arena(|start| start.sides[index].objects.push(object));
+        self.status.info(format!("Placed a {name} for side {}", side.0));
+    }
+
+    /// The Select tool's press at `pos`: selects the side's object drawn there, else clears the selection.
+    pub(in crate::editor) fn select_arena_object(&mut self, pos: Vec2) {
+        let hit = self.doc.arena().and_then(|start| arena_object_at(start, pos));
+        self.selection.0 = hit.map(|(side, index)| Selection::ArenaObject { side, index });
+    }
+
+    /// Removes object `index` of `side`.
+    pub(in crate::editor) fn delete_arena_object(&mut self, side: PlayerId, index: usize) {
+        let i = side_index(side);
+        let object = self
+            .doc
+            .arena()
+            .and_then(|a| a.sides.get(i))
+            .and_then(|s| s.objects.get(index));
+        let Some(kind) = object.map(|o| o.kind) else {
+            return;
+        };
+        self.selection.0 = None;
+        self.doc.edit_arena(|start| start.sides[i].objects.remove(index));
+        self.status
+            .info(format!("Deleted the {} of side {}", kind.def().name, side.0));
+    }
+}

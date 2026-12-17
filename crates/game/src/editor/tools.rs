@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 use sc_sim::map::MAX_ELEVATION;
-use sc_sim::{BuildingOrientation, Faction, ObjectKind, SlotId, Symmetry, TilePresetId};
+use sc_sim::{BuildingOrientation, Faction, ObjectKind, PlayerId, SlotId, Symmetry, TilePresetId};
 use serde::{Deserialize, Serialize};
 
 /// What a click on the map does.
@@ -122,6 +122,8 @@ pub struct EditorTools {
     pub elevation: u8,
     /// The object type that Place places.
     pub kind: ObjectKind,
+    /// The side of an Arena setup that Place places for (`core/arena.md > Setup`, Placement by hand).
+    pub side: PlayerId,
     /// The owner of placed objects: neutral or a player slot. Resources are always placed neutral, and Skirmish
     /// Default maps take neutral objects only (`core/map_editor.md > Map Types`).
     pub owner: Option<SlotId>,
@@ -146,6 +148,7 @@ impl Default for EditorTools {
             elevation_mode: ElevationMode::Set,
             elevation: 1,
             kind: ObjectKind::ALL[0],
+            side: PlayerId(1),
             owner: None,
             slot: SlotId(1),
             faction: Faction::Gdo,

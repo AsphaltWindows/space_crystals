@@ -1,5 +1,5 @@
 [
-  {"tick": 0, "cursor": [640, 333], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/editor_open.png"},
+  {"tick": 0, "cursor": [640, 360], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/editor_open.png"},
   {"tick": 0, "tap": ["KeyH"]},
   {"tick": 0, "cursor": [640, 360], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/editor_changed.png"},
   {"tick": 0, "cursor": [1240, 18], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/editor_leave_dialog.png"},

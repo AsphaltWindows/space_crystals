@@ -99,6 +99,16 @@ impl AiPlayers {
             })
             .collect()
     }
+
+    /// The combat AIs' slots, in their slots' order ([`AiPlayers::fight`]).
+    pub fn combat_slots(&self) -> Vec<CombatSlot> {
+        (self.combat.iter())
+            .map(|ai| CombatSlot {
+                player: ai.player(),
+                mode: ai.mode(),
+            })
+            .collect()
+    }
 }
 
 /// Plays a game's computer players (module docs): those of the [`AiPlayers`] its launch inserts

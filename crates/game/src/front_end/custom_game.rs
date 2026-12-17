@@ -318,6 +318,7 @@ pub fn build_launch(
             player: PlayerId(2),
             profile,
         }],
+        combat: Vec::new(),
         recording: recordings.map(|dir| (dir.to_path_buf(), RecordingNames::Saved)),
         restarts: 0,
     })

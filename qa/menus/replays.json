@@ -1,5 +1,5 @@
 [
-  {"tick": 0, "cursor": [640, 387], "tap": ["MouseLeft"]},
+  {"tick": 0, "cursor": [640, 414], "tap": ["MouseLeft"]},
   {"tick": 0, "cursor": [640, 106], "screenshot": "target/qa-menus/replays_list.png"},
   {"tick": 0, "tap": ["MouseLeft"]},
   {"tick": 2, "screenshot": "target/qa-menus/replays_viewer_first.png"},

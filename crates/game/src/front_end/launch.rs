@@ -14,7 +14,8 @@
 //!   factions, the seed and the game options (`SimConfig::start_explored`); the scenario loaded; the local player, the
 //!   launch's (the debug player switch, F2, may have changed it); the pending and recorded inputs; the pause; the
 //!   camera: the local player's start view, the zoom, a middle-button grab under way; the minimap's press; the
-//!   computer players, new ones of the launch's slots and profiles ([`AiPlayers::start`]); the recording, the previous
+//!   computer players, new ones of the launch's slots and profiles ([`AiPlayers::start`]), or an Arena fight's combat
+//!   AIs, of its combat slots ([`AiPlayers::fight`]); the recording, the previous
 //!   game's written one last time and stopped, and the new game's started (`crate::replay::record`); the playtest
 //!   menu, closed, with the input it held; and the launch itself, which the playtest menu's Restart starts again.
 //! - **By the new sim's generation** (`SimRes::generation`), as for a play-test, or its game (`SimRes::game`) for the
@@ -49,8 +50,9 @@ use bevy::prelude::*;
 use sc_sim::{Command, PlayerCommand, PlayerId, ReplayInfo, ReplayPlayer, Scenario, Sim};
 
 use super::{AppScreen, idle_scenario};
-use crate::ai_players::{AiPlayers, AiSlot};
+use crate::ai_players::{AiPlayers, AiSlot, CombatSlot};
 use crate::camera::{CameraView, CameraZoom, GrabPan, start_view};
+use crate::editor::arena::fight::mode_label;
 use crate::fog::FogOfWar;
 use crate::hud::minimap::MinimapPointer;
 use crate::input::Modal;
@@ -73,6 +75,9 @@ pub struct Launch {
     pub player: PlayerId,
     /// The computer players, with their profiles (`--ai`).
     pub ai: Vec<AiSlot>,
+    /// An Arena fight's combat AIs, with their modes (`crate::editor::arena::start`). A launch with any has no
+    /// computer players of `ai`: the combat AIs play in their place.
+    pub combat: Vec<CombatSlot>,
     /// The launch's recording, if the game is recorded: its file, and how the restarts' are named.
     pub recording: Option<(PathBuf, RecordingNames)>,
     /// How many times the game was restarted.
@@ -100,7 +105,12 @@ impl Launch {
                 faction: player.faction,
                 computer: (self.ai.iter())
                     .find(|slot| PlayerId::from_index(i) == Some(slot.player))
-                    .map(|slot| slot.profile.name().to_string()),
+                    .map(|slot| slot.profile.name().to_string())
+                    .or_else(|| {
+                        (self.combat.iter())
+                            .find(|slot| PlayerId::from_index(i) == Some(slot.player))
+                            .map(|slot| format!("Combat AI ({})", mode_label(slot.mode).to_lowercase()))
+                    }),
                 result: None,
             })
             .collect();
@@ -122,7 +132,10 @@ pub fn start_game(world: &mut World, launch: Launch) {
     reset_inputs(world);
     world.resource_mut::<LocalPlayer>().0 = launch.player;
     reset_camera(world, &scenario, launch.player);
-    let players = AiPlayers::start(&launch.ai, &scenario, world.resource::<SimRes>());
+    let players = match launch.combat.as_slice() {
+        [] => AiPlayers::start(&launch.ai, &scenario, world.resource::<SimRes>()),
+        combat => AiPlayers::fight(combat),
+    };
     world.insert_resource(players);
     let started = local_now();
     if let Some(path) = launch.recording_path(&started) {
@@ -185,7 +198,8 @@ pub(crate) fn leave_game(world: &mut World) {
         return;
     };
     let player = world.resource::<LocalPlayer>().0;
-    if launch.ai.iter().any(|slot| slot.player == player) {
+    let computer = launch.ai.iter().any(|slot| slot.player == player);
+    if computer || launch.combat.iter().any(|slot| slot.player == player) {
         return;
     }
     let leave = PlayerCommand {

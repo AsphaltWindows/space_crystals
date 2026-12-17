@@ -3,18 +3,17 @@
 
 use bevy::prelude::*;
 use sc_sim::scenario::arena;
-use sc_sim::{ArenaObject, ObjectKind, PlayerId, SpawnAt, TilePos, TilePresetId};
+use sc_sim::{ObjectKind, PlayerId, TilePos, TilePresetId};
 use space_crystals::ClientMode;
 use space_crystals::editor::actions::{EditorAction as A, PlayTestRequest};
 use space_crystals::editor::creation::NewMapDialog;
-use space_crystals::editor::doc::EditorDoc;
 use space_crystals::editor::tools::Tool;
 use space_crystals::front_end::AppScreen;
 use space_crystals::map_render::MapView;
 use space_crystals::object_render::ObjectVisual;
 use space_crystals::sim_driver::LoadedScenario;
 
-use super::{act, arena_setup, at, editor_doc, mode, shown, sides, sim, tap, tile, tools};
+use super::{act, arena_setup, at, editor_doc, mode, place, shown, sides, sim, tap, tile, tools};
 
 fn level(app: &App, x: i32, y: i32) -> Option<u8> {
     editor_doc(app).map().terrain.tile_level(TilePos::new(x, y))
@@ -23,17 +22,6 @@ fn level(app: &App, x: i32, y: i32) -> Option<u8> {
 fn visual_count(app: &mut App) -> usize {
     let world = app.world_mut();
     world.query::<&ObjectVisual>().iter(world).count()
-}
-
-/// Adds a `kind` at `pos` to side `side` (an index) as one edit, and runs a frame.
-fn place(app: &mut App, side: usize, kind: ObjectKind, pos: Vec2) {
-    let mut doc = app.world_mut().resource_mut::<EditorDoc>();
-    doc.edit_arena(|start| {
-        let object = ArenaObject::new(kind, SpawnAt::Point(pos));
-        start.sides[side].objects.push(object);
-    })
-    .expect("an Arena setup");
-    app.update();
 }
 
 /// The owner the sim shows the one `kind` with.
@@ -125,11 +113,9 @@ fn the_maps_own_actions_change_nothing() {
     act(
         &mut app,
         [
-            A::SetTool(Tool::Place),
             A::SetTool(Tool::Start),
             A::SetTool(Tool::CameraStart),
             A::SetTool(Tool::Layout),
-            A::SetKind(ObjectKind::Rocketman),
             A::SetName("Renamed".into()),
             A::Resize { width: 32, height: 32 },
             A::AddSlots,

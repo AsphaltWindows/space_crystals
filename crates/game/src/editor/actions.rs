@@ -7,9 +7,13 @@ use std::path::PathBuf;
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
-use sc_sim::{Faction, MapType, ObjectKind, SlotId, SpawnSettings, TileLook, TilePos, TilePresetId};
+use sc_ai::CombatMode;
+use sc_sim::{Faction, MapType, ObjectKind, PlayerId, SlotId, SpawnSettings, TileLook, TilePos, TilePresetId};
 use serde::{Deserialize, Serialize};
 
+use super::arena::fight::{ArenaFight, CombatModeDef};
+use super::arena::placing::side_index;
+use super::arena::start::FightRequest;
 use super::creation::{NewMapDialog, NewMapField};
 use super::doc::{DocKind, EditorDoc};
 use super::gesture::{Gesture, GestureKind};
@@ -121,6 +125,21 @@ pub enum EditorAction {
     SetPlayTestSlot(SlotId),
     SetPlayTestSeed(u64),
 
+    // --- An Arena setup's sides and fight (`core/arena.md`) ---
+    /// A side's faction (`core/arena.md > Setup`, Two sides): one undo step, which also clears what the side has
+    /// placed and researched.
+    SetSideFaction(PlayerId, Faction),
+    /// Chooses a side and the object type to place for it (switching to Place): one its faction can place
+    /// (`core/arena.md > Setup`, What can be placed).
+    SetSideKind(PlayerId, ObjectKind),
+    /// The side the player plays (`core/arena.md > The fight`); the combat AI plays the other. Not part of the
+    /// setup's document.
+    SetPlayedSide(PlayerId),
+    /// How the combat AI fights (`core/arena.md > The fight`, Combat AI modes). Not part of the setup's document.
+    SetCombatMode(#[serde(with = "CombatModeDef")] CombatMode),
+    /// Starts the fight as set up (`core/arena.md > The fight`, Starting).
+    StartFight,
+
     // --- The view ---
     /// Shows `factor` times as much map, keeping the point `at` under the cursor where it is.
     Zoom {
@@ -183,15 +202,14 @@ impl EditorAction {
     }
 
     /// Whether the action is a map's only, which changes nothing in an Arena setup (`core/arena.md > Setup`, Tools: its
-    /// ground is shaped with the terrain tools): the tools that place a map's objects, slots and cameras or edit its
-    /// layouts, the map's settings, its files, a new map, play-tests, and the leave dialog (an Arena setup leaves at
-    /// once). Presets are terrain, and stay.
+    /// ground is shaped with the terrain tools, and Place places its sides' objects): the tools that place a map's
+    /// slots and cameras or edit its layouts, objects' owners, the map's settings, its files, a new map, play-tests,
+    /// and the leave dialog (an Arena setup leaves at once). Presets are terrain, and stay.
     pub fn map_only(&self) -> bool {
         use EditorAction as A;
         matches!(
             self,
-            A::SetTool(Tool::Place | Tool::Start | Tool::CameraStart | Tool::Layout)
-                | A::SetKind(_)
+            A::SetTool(Tool::Start | Tool::CameraStart | Tool::Layout)
                 | A::SetOwner(_)
                 | A::SelectSlot(_)
                 | A::SetLayoutFaction(_)
@@ -219,6 +237,24 @@ impl EditorAction {
                 | A::LeaveDiscard
                 | A::LeaveCancel
         )
+    }
+
+    /// Whether the action is an Arena setup's only, which changes nothing in a map: its sides and its fight.
+    pub fn arena_only(&self) -> bool {
+        use EditorAction as A;
+        matches!(
+            self,
+            A::SetSideFaction(..) | A::SetSideKind(..) | A::SetPlayedSide(_) | A::SetCombatMode(_) | A::StartFight
+        )
+    }
+
+    /// Whether the action applies to a document of this kind ([`EditorAction::map_only`],
+    /// [`EditorAction::arena_only`]).
+    pub fn fits(&self, kind: DocKind) -> bool {
+        match kind {
+            DocKind::Map => !self.arena_only(),
+            DocKind::Arena => !self.map_only(),
+        }
     }
 
     /// Whether the action may apply while the leave dialog is open: its own choices (Escape is Cancel) and the
@@ -265,6 +301,7 @@ pub struct Editor<'w> {
     pub confirm: ResMut<'w, PendingConfirmation>,
     pub dialog: ResMut<'w, NewMapDialog>,
     pub playtest: ResMut<'w, PlayTestSetup>,
+    pub fight: ResMut<'w, ArenaFight>,
     pub view: ResMut<'w, CameraView>,
     pub zoom: ResMut<'w, CameraZoom>,
     pub size: Res<'w, SurfaceSize>,
@@ -279,17 +316,26 @@ pub struct Editor<'w> {
 
 /// Applies the queued actions in order, generating the locked part of a symmetric map after each one that changed
 /// the map. A play-test request stops the queue for this frame, so that the actions after it apply once the switch
-/// is done. While a play-test runs, only the requests to end it or to quit apply.
+/// is done. While a play-test runs, only the requests to end it or to quit apply. An Arena setup's Start, if the setup
+/// can start its fight, asks for it and stops the queue: the screen is left for the fight (`super::arena::start`).
 pub fn apply_editor_actions(
     mut queue: ResMut<EditorActions>,
     mode: Res<ClientMode>,
     mut play: ResMut<PlayTestRequest>,
+    mut fight: ResMut<FightRequest>,
     mut editor: Editor,
 ) {
     if queue.0.is_empty() {
         return;
     }
     while let Some(action) = queue.0.pop_front() {
+        if action == EditorAction::StartFight {
+            if editor.fits_doc(&action) && editor.fight_ready() {
+                fight.0 = true;
+                break;
+            }
+            continue;
+        }
         if action == EditorAction::PlayTest {
             if editor.dialog.open {
                 editor.status.warn("Create or cancel the new map first");
@@ -311,9 +357,9 @@ pub fn apply_editor_actions(
 }
 
 impl Editor<'_> {
-    /// Whether the action applies to the document's kind: a map's only actions change nothing in an Arena setup.
+    /// Whether the action applies to the document's kind ([`EditorAction::fits`]).
     fn fits_doc(&self, action: &EditorAction) -> bool {
-        !action.map_only() || self.doc.kind() == DocKind::Map
+        action.fits(self.doc.kind())
     }
 
     pub fn apply(&mut self, action: EditorAction) {
@@ -362,6 +408,9 @@ impl Editor<'_> {
             }
             EditorAction::SetElevation(level) => self.set_elevation(i32::from(level)),
             EditorAction::StepElevation(step) => self.set_elevation(i32::from(self.tools.elevation) + step),
+            EditorAction::SetKind(kind) if self.doc.kind() == DocKind::Arena => {
+                self.set_side_kind(self.tools.side, kind)
+            }
             EditorAction::SetKind(kind) => {
                 self.tools.kind = kind;
                 self.tools.tool = Tool::Place;
@@ -404,6 +453,10 @@ impl Editor<'_> {
                     self.playtest.seed = seed;
                 }
             }
+            EditorAction::SetSideFaction(side, faction) => self.set_side_faction(side, faction),
+            EditorAction::SetSideKind(side, kind) => self.set_side_kind(side, kind),
+            EditorAction::SetPlayedSide(side) => self.set_played_side(side),
+            EditorAction::SetCombatMode(mode) => self.set_combat_mode(mode),
             EditorAction::Zoom { factor, at } => self.zoom_by(factor, at),
             EditorAction::FitMap => self.fit_map(),
             EditorAction::CenterOn(pos) if pos.is_finite() => self.center_on(pos),
@@ -419,7 +472,7 @@ impl Editor<'_> {
             EditorAction::LeaveDiscard => self.leave_discard(),
             EditorAction::LeaveCancel => self.ui.leave_asked = false,
             // Handled by `apply_editor_actions`.
-            EditorAction::PlayTest => {}
+            EditorAction::PlayTest | EditorAction::StartFight => {}
         }
         self.keep_references_valid();
     }
@@ -479,6 +532,9 @@ impl Editor<'_> {
             Some(Selection::CameraStart(s)) => {
                 map.slot(s).is_some_and(|slot| slot.camera_start.is_some()) && map.is_slot_editable(s)
             }
+            Some(Selection::ArenaObject { side, index }) => (self.doc.arena())
+                .and_then(|a| a.sides.get(side_index(side)))
+                .is_some_and(|s| index < s.objects.len()),
             // Checked with the Layout tool's references, below.
             Some(Selection::LayoutObject { .. }) | None => true,
         };

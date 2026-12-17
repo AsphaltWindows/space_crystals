@@ -194,7 +194,11 @@ impl Plugin for EditorPlugin {
                     (input::editor_keys, input::editor_pointer, input::close_requests)
                         .chain()
                         .in_set(EditorSystems::Input),
-                    (apply_editor_actions, playtest::switch_play_test.run_if(on_map.clone()))
+                    (
+                        apply_editor_actions,
+                        playtest::switch_play_test.run_if(on_map.clone()),
+                        arena::start::start_fight.run_if(in_state(AppScreen::ArenaSetup)),
+                    )
                         .chain()
                         .in_set(EditorSystems::Apply),
                     (
@@ -229,13 +233,15 @@ fn lifecycle<R: Resource + FromWorld>() -> Lifecycle {
 }
 
 /// The editor's resources besides its document, each fresh on entering a screen that edits ground ([`open_editing`])
-/// and removed on leaving it ([`close_editing`]). Those of maps only stay at their defaults in an Arena setup, where
-/// the systems that take them run too.
-fn editor_resources() -> [Lifecycle; 15] {
+/// and removed on leaving it ([`close_editing`]). Those of maps only stay at their defaults in an Arena setup, and
+/// those of an Arena setup only in a map, where the systems that take them run too.
+fn editor_resources() -> [Lifecycle; 17] {
     [
         lifecycle::<EditorTools>(),
         lifecycle::<EditorStatus>(),
         lifecycle::<PlayTestSetup>(),
+        lifecycle::<arena::fight::ArenaFight>(),
+        lifecycle::<arena::start::FightRequest>(),
         lifecycle::<EditorFiles>(),
         lifecycle::<EditorProblems>(),
         lifecycle::<EditorActions>(),
@@ -306,7 +312,8 @@ pub(crate) fn enter_editor(world: &mut World) {
 /// On leaving a screen that edits ground (for the main menu), tears the editor down: its resources removed (the
 /// document's revision kept for the next one to follow), the window's close the client's own again,
 /// `ClientMode::Game`, the game's viewport insets, and the sim back to the empty one of before any game. Its UI and
-/// overlay are despawned (`DespawnOnExit`). A running play-test ends with it.
+/// overlay are despawned (`DespawnOnExit`). A running play-test ends with it. Leaving an Arena setup for its fight
+/// runs after the fight has started (`arena::start`): the fight's sim, which a [`launch::Launch`] runs, stays.
 fn close_editing(world: &mut World) {
     if let Some(doc) = world.remove_resource::<EditorDoc>() {
         world.resource_mut::<EditorEntry>().revision = doc.revision();
@@ -317,7 +324,9 @@ fn close_editing(world: &mut World) {
     world.remove_resource::<ConfirmClose>();
     world.insert_resource(ClientMode::Game);
     world.insert_resource(HUD_INSETS);
-    launch::idle_sim(world);
+    if !world.contains_resource::<launch::Launch>() {
+        launch::idle_sim(world);
+    }
 }
 
 /// What the editor's preview was last brought up to date with: the document's revision, and the faction whose

@@ -31,6 +31,7 @@ fn launch_of(config: &AppConfig) -> Launch {
         scenario: config.scenario.clone(),
         player: config.player,
         ai: config.ai.clone(),
+        combat: Vec::new(),
         recording: config.record.clone().map(|path| (path, config.recording_names)),
         restarts: 0,
     }

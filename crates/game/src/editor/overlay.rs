@@ -285,6 +285,8 @@ fn draw_overlay(
             .get(i)
             .map(|s| objects::spawn_rect(s.kind, s.at, s.orientation)),
         Some(Selection::LayoutObject { .. }) => layouts::selected(map, selection.0),
+        // The panel names it; its outline is drawn with the setup's own outlines.
+        Some(Selection::ArenaObject { .. }) => None,
         Some(Selection::Start(s)) => map.slot(s).map(|slot| tile_rect(slot.start)),
         Some(Selection::CameraStart(s)) => {
             if let Some(c) = map.slot(s).and_then(|slot| slot.camera_start).filter(|c| c.is_finite()) {

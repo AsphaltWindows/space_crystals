@@ -26,13 +26,14 @@ use sc_sim::MapSettings;
 
 use super::EditorSystems;
 use super::actions::{EditorAction, EditorActions};
+use super::arena::fight::ArenaFight;
 use super::creation::{NewMapDialog, NewMapField};
 use super::doc::EditorDoc;
 use super::playtest::PlayTestSetup;
 use super::state::{EditorSelection, EditorUi};
 use super::tools::{EditorTools, Tool};
 use crate::camera::ViewportInsets;
-use crate::front_end::AppScreen;
+use crate::front_end::{AppScreen, editing};
 use crate::map_render::MapView;
 use crate::{ClientMode, ClientSystems};
 
@@ -84,6 +85,9 @@ pub struct UiAction(pub EditorAction);
 #[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
 pub struct ShownIn(pub ClientMode);
 
+/// The UI of both screens that edit ground (`AppScreen::edits_ground`): the map editor's ([`layout`]) and an Arena
+/// setup's (`super::arena::layout`), which share the buttons, the terrain's lists, the texts and the overlays. The
+/// lists of a map's own panels are rebuilt on the map editor's screen only.
 pub struct EditorUiPlugin;
 
 impl Plugin for EditorUiPlugin {
@@ -93,13 +97,15 @@ impl Plugin for EditorUiPlugin {
                 OnEnter(AppScreen::Editor),
                 layout::spawn_editor_ui.after(super::enter_editor),
             )
+            .add_systems(
+                OnEnter(AppScreen::ArenaSetup),
+                super::arena::layout::spawn_arena_ui.after(super::arena::enter_arena),
+            )
             // Review finding: fields commit before the frame's actions apply and before any list is rebuilt, so
             // that neither a click elsewhere nor a rebuild loses the text.
             .add_systems(
                 Update,
-                fields::commit_fields
-                    .in_set(EditorSystems::Input)
-                    .run_if(in_state(AppScreen::Editor)),
+                fields::commit_fields.in_set(EditorSystems::Input).run_if(editing),
             )
             .add_systems(
                 Update,
@@ -107,14 +113,18 @@ impl Plugin for EditorUiPlugin {
                     (
                         lists::rebuild_presets,
                         lists::rebuild_preset_editor,
-                        lists::rebuild_owners,
-                        lists::rebuild_slots,
-                        lists::rebuild_play_test,
-                        lists::rebuild_files,
-                        lists::rebuild_problems,
-                        lists::rebuild_spawn_fields,
-                        starting::rebuild_layout_panel,
-                        starting::reveal_section,
+                        super::arena::layout::rebuild_side_kinds.run_if(in_state(AppScreen::ArenaSetup)),
+                        (
+                            lists::rebuild_owners,
+                            lists::rebuild_slots,
+                            lists::rebuild_play_test,
+                            lists::rebuild_files,
+                            lists::rebuild_problems,
+                            lists::rebuild_spawn_fields,
+                            starting::rebuild_layout_panel,
+                            starting::reveal_section,
+                        )
+                            .run_if(in_state(AppScreen::Editor)),
                     ),
                     fields::refresh_fields,
                     (
@@ -126,7 +136,7 @@ impl Plugin for EditorUiPlugin {
                 )
                     .chain()
                     .in_set(ClientSystems::Present)
-                    .run_if(in_state(AppScreen::Editor)),
+                    .run_if(editing),
             );
     }
 }
@@ -147,6 +157,7 @@ pub struct UiState<'w> {
     pub map_view: Res<'w, MapView>,
     pub dialog: Res<'w, NewMapDialog>,
     pub playtest: Res<'w, PlayTestSetup>,
+    pub fight: Res<'w, ArenaFight>,
 }
 
 impl UiState<'_> {
@@ -158,6 +169,7 @@ impl UiState<'_> {
             || self.map_view.is_changed()
             || self.dialog.is_changed()
             || self.playtest.is_changed()
+            || self.fight.is_changed()
     }
 
     /// Whether a button's action is the current choice (its button lights up).
@@ -179,6 +191,16 @@ impl UiState<'_> {
             EditorAction::TogglePresetFlag(id, flag) => preset(id).is_some_and(|p| flag.get(p)),
             EditorAction::SetPresetLook(id, look) => preset(id).is_some_and(|p| p.look == *look),
             EditorAction::SetPlayTestSlot(slot) => self.playtest.slot == *slot,
+            EditorAction::SetSideFaction(side, faction) => {
+                let index = usize::from(side.0).wrapping_sub(1);
+                let side = self.doc.arena().and_then(|a| a.sides.get(index));
+                side.is_some_and(|s| s.faction == *faction)
+            }
+            EditorAction::SetSideKind(side, kind) => {
+                tools.tool == Tool::Place && tools.side == *side && tools.kind == *kind
+            }
+            EditorAction::SetPlayedSide(side) => self.fight.played == *side,
+            EditorAction::SetCombatMode(mode) => self.fight.mode == *mode,
             EditorAction::Open(path) => self.doc.path() == Some(path.as_path()),
             EditorAction::EditNewMap(NewMapField::Type(t)) => settings.map_type == *t,
             EditorAction::EditNewMap(NewMapField::Symmetry(s)) => settings.symmetry == *s,
@@ -190,10 +212,18 @@ impl UiState<'_> {
         }
     }
 
-    /// Whether a button's action can do anything now.
+    /// Whether a button's action can do anything now: none that doesn't fit the document's kind
+    /// ([`EditorAction::fits`]).
     pub fn is_enabled(&self, action: &EditorAction) -> bool {
+        if !action.fits(self.doc.kind()) {
+            return false;
+        }
         let settings = &self.dialog.settings;
         match action {
+            // The fight starts only from a setup with no problem (`crate::editor::arena::start`).
+            EditorAction::StartFight => {
+                crate::editor::arena::start::fight_scenario(&self.doc).is_some_and(|fight| fight.validate().is_empty())
+            }
             EditorAction::Undo => self.doc.can_undo(),
             EditorAction::Redo => self.doc.can_redo(),
             EditorAction::DeleteSelected => self.selection.0.is_some(),

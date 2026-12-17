@@ -1,15 +1,18 @@
 //! Headless tests of an Arena setup's screen (`AppScreen::ArenaSetup`; `core/arena.md > Setup`): the map editor's
 //! terrain tools on the fight's blank ground, each side's objects kept in the editor's document and shown by the sim,
-//! the map's own actions refused, and leaving the screen (`docs/architecture/map-editor.md > Map editor`). They enter
-//! the screen through `NextState<AppScreen>`, and drive it through the editor's action layer (`EditorActions`) and
-//! the shared input layer's virtual keyboard (`InjectedInput`).
+//! the map's own actions refused, leaving the screen, and starting the fight
+//! (`docs/architecture/map-editor.md > Map editor`). They enter the screen through `NextState<AppScreen>`, and drive it
+//! through the editor's action layer (`EditorActions`) and the shared input layer's virtual keyboard (`InjectedInput`).
 
+mod entry;
 mod ground;
+mod placement;
+mod start;
 
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use sc_sim::scenario::arena;
-use sc_sim::{ArenaStart, Sim, Tile, TilePos, TilePresetId};
+use sc_sim::{ArenaObject, ArenaStart, ObjectKind, Sim, SpawnAt, Tile, TilePos, TilePresetId};
 use space_crystals::editor::actions::{EditorAction, EditorActions};
 use space_crystals::editor::doc::{DocKind, EditorDoc};
 use space_crystals::editor::files;
@@ -80,6 +83,17 @@ fn sim(app: &App) -> &Sim {
 
 fn tools(app: &App) -> &EditorTools {
     app.world().resource::<EditorTools>()
+}
+
+/// Adds a `kind` at `pos` to side `side` (an index) as one edit, and runs a frame.
+fn place(app: &mut App, side: usize, kind: ObjectKind, pos: Vec2) {
+    let mut doc = app.world_mut().resource_mut::<EditorDoc>();
+    doc.edit_arena(|start| {
+        let object = ArenaObject::new(kind, SpawnAt::Point(pos));
+        start.sides[side].objects.push(object);
+    })
+    .expect("an Arena setup");
+    app.update();
 }
 
 /// The center of tile (`x`, `y`) in sim space units.

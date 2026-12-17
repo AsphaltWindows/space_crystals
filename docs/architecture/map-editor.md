@@ -35,17 +35,39 @@ and `editor/`). It edits a map
   gets `files::path_for_new_map`) and leaves, or on a failed save closes the dialog to show the error; `LeaveDiscard`
   leaves; `LeaveCancel` and Escape close it. While it is open only those, Escape and the window's close apply; no
   button but Cancel has a key.
-- **An Arena setup's screen** (`AppScreen::ArenaSetup`, `editor/arena.rs`; `core/arena.md > Setup`): the fight's
-  ground, shaped with the editor's terrain tools. `arena::enter_arena` opens the editor (`open_editing`) on a new
-  setup (`EditorDoc::arena_setup`): the blank ground (`sc_sim::scenario::arena::ground`) and two sides with nothing
-  placed, side 1 the local player's. The map's own resources stay at their defaults, since the systems that take them
-  run on both screens, and closing the window asks nothing. It reuses `ClientMode::Editor` (the editor's input, no
-  HUD, no fog): the screen and the document's `DocKind` tell the two apart. The systems of maps only run on the
-  editor's screen alone (the play-test switch, the problems, the layout preview, the settings fields' commits, the
-  slot labels); the actions of maps only (`EditorAction::map_only`: the Place, Start, CameraStart and Layout tools,
-  the map's settings and slots, its files, a new map, play-tests and the leave dialog) change nothing in a setup
-  (`Editor::fits_doc`), and its slot markers are neither drawn nor grabbed. The editor's UI (`EditorUiPlugin`) is the
-  map editor's only, and no menu entry leads to the screen yet. Tests: `crates/game/tests/arena/`.
+- **An Arena setup's screen** (`AppScreen::ArenaSetup`, `editor/arena.rs` and `editor/arena/`; `core/arena.md > Setup`
+  and `core/arena.md > The fight`): the fight's ground, the two sides and the choices for the fight.
+  - *Entry*: the main menu's Arena button (`MainMenuButton::Arena`, `front_end/main_menu.rs`) sets the screen;
+    `arena::enter_arena` opens the editor (`open_editing`) on a new setup (`EditorDoc::arena_setup`): the blank ground
+    (`sc_sim::scenario::arena::ground`) and two sides with nothing placed. It reuses `ClientMode::Editor` (the editor's
+    input, no HUD, no fog); the screen and the document's `DocKind` tell the two apart. The map's own resources stay at
+    their defaults, and closing the window asks nothing. The systems of maps only run on the map screen; the actions of
+    maps only (`EditorAction::map_only`: CameraStart, Layout, the map's settings and slots, its files, play-tests and
+    the leave dialog) change nothing in a setup (`Editor::fits_doc`).
+  - *The screen* (`arena/layout.rs`, `spawn_arena_ui`): a toolbar (Select, Paint, Height, Fill, Place, Undo, Redo,
+    Start, Main Menu); a left panel with the Terrain and Height sections, built by the code the map editor's palette
+    shares (`ui/layout.rs`' `spawn_side_panel`, `spawn_status_line`); a right panel with, per side, its faction and its
+    palette of kinds (`SideKinds`, `rebuild_side_kinds`; `placing::side_kinds`: the `placeable` kinds of the side's
+    faction), and the Fight section. The buttons are the editor's (`ui::button`, `UiAction`, lit by `UiState::is_lit`);
+    the help and status line say the Arena's words (`ui/texts.rs`). A side's faction is an undoable document edit that
+    clears that side's objects and research in the same step.
+  - *`ArenaFight`* (`arena/fight.rs`): the side played and the combat AI's mode (`CombatMode`), in a resource outside
+    the document (as `PlayTestSetup` is); side 1 and attack-move until chosen.
+  - *Placing* (`arena/placing.rs`): `EditorTools::side` is the side being placed; with Place, a click adds the selected
+    kind (units and defensive structures) at the snapped point. The candidate `ArenaStart` is validated by
+    `Scenario::arena(..).validate()`; any problem the new object adds to the setup refuses it (its own named first, so
+    an overlap with the other side's object counts too), with a message naming the problem in the status line, otherwise
+    `edit_arena` adds it as one undo step. Select picks the object under the pointer (`arena_object_at`;
+    `Selection::ArenaObject { side, index }`), Delete removes it, one undo step.
+  - *Start* (`arena/start.rs`): enabled only while the setup validates with no problem (`fight_scenario`); the
+    `StartFight` action reports the problem in the status line or sets `FightRequest`, and the exclusive `start_fight`
+    calls `start_game` with `KeptArena::launch`: a `Launch` whose `combat: Vec<CombatSlot>` names the AI side and mode.
+    A launch with combat slots runs only those AIs (`AiPlayers::fight`, `AiPlayers::combat_slots`); the replay's info
+    names the combat AI and its mode and `leave_game` skips combat seats.
+  - *`KeptArena`* (`arena/start.rs`) holds the ground, the start and the fight choices across the game, for Edit to come
+    back to; entering from the main menu still gives a blank setup. `close_editing` (`editor.rs`) runs on leaving the
+    screen after `start_game` has set the fight's sim up, so it leaves that sim alone while a `Launch` exists.
+  - Tests: `crates/game/tests/arena/`.
 - **Files**: maps live in `maps/` at the repository root (`editor::files::default_maps_dir`), and new maps are saved
   as `maps/<name>.json`. Saves are atomic: `files::save` writes a hidden temporary file next to the target (named
   after the process too, so that two processes writing one file never write into each other's), flushes it and

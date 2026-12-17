@@ -1,6 +1,6 @@
 //! The main menu (`core/game_flow.md > Main Menu`): a column of buttons in a panel centred on the surface, over a
 //! background that covers it all, in the colours of the HUD's bars and sections; the button under the cursor lights
-//! up. Custom Game, Map Editor and Load Replay open their screens, Exit closes the game.
+//! up. Custom Game, Arena, Map Editor and Load Replay open their screens, Exit closes the game.
 //!
 //! The options are [`widgets`] buttons; [`MainMenuLayout`] says where they are, for the tests that click them.
 
@@ -27,6 +27,8 @@ const SCREEN_Z: i32 = i32::MAX;
 #[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
 pub enum MainMenuButton {
     CustomGame,
+    /// An Arena setup (`core/arena.md`).
+    Arena,
     MapEditor,
     LoadReplay,
     Exit,
@@ -34,8 +36,9 @@ pub enum MainMenuButton {
 
 impl MainMenuButton {
     /// The buttons, top down.
-    pub const ALL: [MainMenuButton; 4] = [
+    pub const ALL: [MainMenuButton; 5] = [
         MainMenuButton::CustomGame,
+        MainMenuButton::Arena,
         MainMenuButton::MapEditor,
         MainMenuButton::LoadReplay,
         MainMenuButton::Exit,
@@ -44,6 +47,7 @@ impl MainMenuButton {
     pub fn label(self) -> &'static str {
         match self {
             MainMenuButton::CustomGame => "Custom Game",
+            MainMenuButton::Arena => "Arena",
             MainMenuButton::MapEditor => "Map Editor",
             MainMenuButton::LoadReplay => "Load Replay",
             MainMenuButton::Exit => "Exit",
@@ -162,8 +166,9 @@ fn spawn_main_menu(mut commands: Commands) {
         });
 }
 
-/// Does what a click on an option says: Custom Game, Map Editor (on a new default map: `crate::editor::enter_editor`)
-/// and Load Replay open their screens, Exit closes the game at once.
+/// Does what a click on an option says: Custom Game, Arena (on a new setup: `crate::editor::arena::enter_arena`), Map
+/// Editor (on a new default map: `crate::editor::enter_editor`) and Load Replay open their screens, Exit closes the
+/// game at once.
 fn use_main_menu(
     mut events: MessageReader<WidgetEvent>,
     buttons: Query<&MainMenuButton>,
@@ -174,6 +179,7 @@ fn use_main_menu(
         let WidgetEvent::Clicked(entity) = event else { continue };
         match buttons.get(*entity) {
             Ok(MainMenuButton::CustomGame) => next.set(AppScreen::CustomGame),
+            Ok(MainMenuButton::Arena) => next.set(AppScreen::ArenaSetup),
             Ok(MainMenuButton::MapEditor) => next.set(AppScreen::Editor),
             Ok(MainMenuButton::LoadReplay) => next.set(AppScreen::ReplayList),
             Ok(MainMenuButton::Exit) => {

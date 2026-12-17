@@ -68,7 +68,9 @@ impl Editor<'_> {
             self.refuse_locked("that tile");
             return;
         }
+        let arena = self.doc.kind() == DocKind::Arena;
         match tool {
+            Tool::Select if arena => self.select_arena_object(pos),
             Tool::Select => self.select_at(pos),
             Tool::Paint | Tool::Elevation => {
                 self.doc.begin_edit();
@@ -91,6 +93,7 @@ impl Editor<'_> {
                     self.status.info("Nothing to fill: the region already has that preset");
                 }
             }
+            Tool::Place if arena => self.place_arena_object(pos),
             Tool::Place => {
                 self.doc.begin_edit();
                 let at = objects::snap_spawn(self.tools.kind, self.tools.placed_orientation(), pos);
@@ -257,6 +260,7 @@ impl Editor<'_> {
                 self.set_camera_start(slot, None);
             }
             Selection::LayoutObject { slot, faction, index } => self.delete_layout_object(slot, faction, index),
+            Selection::ArenaObject { side, index } => self.delete_arena_object(side, index),
         }
     }
 
@@ -408,7 +412,7 @@ impl Editor<'_> {
         let (slot, start) = match marker {
             Selection::Start(slot) => (slot, true),
             Selection::CameraStart(slot) => (slot, false),
-            Selection::Spawn(_) | Selection::LayoutObject { .. } => return,
+            Selection::Spawn(_) | Selection::LayoutObject { .. } | Selection::ArenaObject { .. } => return,
         };
         let Some(current) = map.slot(slot) else {
             return;

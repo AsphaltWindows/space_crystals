@@ -10,7 +10,7 @@ cargo run
 
 ## The main menu
 
-Four buttons: **Custom Game**, **Map Editor**, **Load Replay**, **Exit**. Try:
+Five buttons: **Custom Game**, **Arena**, **Map Editor**, **Load Replay**, **Exit**. Try:
 
 - Hover and click each; a button you click does what its name says and nothing else.
 - **Exit** closes the game at once, with no question.
@@ -69,6 +69,24 @@ A replay starts in **full vision**, playing at 1x. Try:
   and watch it again.
 - **Leave** returns to the main menu. Open a second replay after it: nothing of the first (fog, selection, pace)
   stays.
+
+## The Arena from the menu
+
+**Arena** opens a setup screen: blank ground, two sides, a toolbar on top. Try:
+
+- Shape the ground with Paint, Height and Fill, as in the map editor; Undo and Redo take each step back and forward.
+- Pick each side's faction in the right panel. Changing it clears what that side had placed.
+- Pick a side's unit or defensive structure from its palette and click the ground (Place) to put it there. A placement
+  that breaks a rule (on blocked ground, too close to something) is refused, and the status line says it can't place the
+  object there, and why.
+- Select picks a placed object; Delete removes it; Undo brings it back.
+- Choose the side you play and the AI's mode for the other side.
+- **Start** is off until the setup has no problem; a click there while it is off says why. Start begins the fight with
+  nothing moving until then; the other side is played by the combat AI in the mode chosen.
+- **Main Menu** leaves at once, asking nothing.
+
+Not there yet: moving and turning placed objects, the results, Restart, Edit, saving and loading setups, research,
+prices.
 
 ## The Map Editor from the menu
 

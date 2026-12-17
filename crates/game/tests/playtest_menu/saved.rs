@@ -45,6 +45,7 @@ fn start_duel(app: &mut App, dir: &Path) {
             player: P2,
             profile: Profile::Passive,
         }],
+        combat: Vec::new(),
         recording: Some((dir.to_path_buf(), RecordingNames::Saved)),
         restarts: 0,
     };
