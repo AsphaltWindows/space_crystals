@@ -1,0 +1,5 @@
+This is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+Make one change, and keep everything else in the image exactly as it is: the camera and framing; the figure, its pose, the gun at its right shoulder with its violet muzzle glow; the helmet and its blue eyes; the armour of the body and arms and its colours; the tail; the missile launcher standing behind the left shoulder with its dark grip; the other leg; both knees, shins and boots; the light, the ground and the shadows. Add no other objects or figures, no text, no frame and no interface.
+
+The thigh of the leg on the image's left, the leg nearer the tail, is covered by one large pale plate. Make that thigh like the thigh of his other leg: the dark suit, with one narrow pale plate down the front of the thigh, over the same outline. Keep the leg's shape and pose and the tail behind it exactly as they are.

@@ -1,5 +1,7 @@
 """Study 0005 Colonists review page: the Slinger, as a pair (missile form and rifle form).
 
+Round 15 (normalize_col15.py, edits prompts_col15e/), on top: the user, on the Legionnaire and Slinger side by
+side: the Legionnaire's eye glow and leg plating for the Slinger, and one launcher handle in both forms.
 Round 14 (grip_col14.py, edits prompts_col14e/), on top: the user, on round 13's pair: the grips differ in colour
 and in distance from the band; the upright one's dark grip and slimmer barrels liked. The raised painting edited by
 Nano Banana 2 (grip dark, barrels slimmer), the upright one's grip moved down the barrels by hand.
@@ -35,6 +37,40 @@ from review_r2 import card, shot
 from review import uri
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+# Round 15: the user, 2026-12-16, on the side-by-side page (sheet_colonists.py): "Can we give the slinger legionnaire's
+# eye glow and normalize their leg platings", then "Also the missile launcher handle for the slinger".
+F15 = lambda c: f'col15f/{c}.jpg'
+PAIR15 = [('L10-P-SM30', 'Raised: L10-P-SM30'), ('L5-N-LG52', 'Upright: L5-N-LG52')]
+RAISED15 = [('L10-P-SM24', 'col14f/L10-P-SM24.jpg', 'Before: pale cyan eyes'),
+            ('L10-P-SM27', F15('L10-P-SM27'), 'NB2: blue eyes, but plated legs'),
+            ('L10-P-SM28', F15('L10-P-SM28'), 'A second sample: reframed'),
+            ('L10-P-SM29', F15('L10-P-SM29'), 'A third: blue eyes, legs kept'),
+            ('L10-P-SM30', F15('L10-P-SM30'), 'Its visor toned to the Legionnaire\'s')]
+UPRIGHT15 = [('L5-N-LG44', 'col14f/L5-N-LG44.jpg', 'Before: the arm-and-bar grip'),
+             ('L5-N-LG45', F15('L5-N-LG45'), 'NB2: the raised grip\'s shape'),
+             ('L5-N-LG46', F15('L5-N-LG46'), 'A second sample, the simplest'),
+             ('L5-N-LG47', F15('L5-N-LG47'), 'A third'),
+             ('L5-N-LG48', F15('L5-N-LG48'), 'LG46: handle up 22 px; LG7\'s legs and eyes'),
+             ('L5-N-LG49', F15('L5-N-LG49'), 'NB2: the left thigh'),
+             ('L5-N-LG50', F15('L5-N-LG50'), 'A second sample'),
+             ('L5-N-LG51', F15('L5-N-LG51'), 'A third'),
+             ('L5-N-LG52', F15('L5-N-LG52'), 'LG48 with LG50\'s left thigh')]
+NOTES15 = [
+    '<b>The eyes</b> now glow as the Legionnaire\'s do: soft blue eyes in a dark slate visor, where the Slinger\'s were '
+    'large and pale cyan. The upright one has the Legionnaire (Rifle)\'s own visor: that painting is LG7 moved down '
+    'the frame, so its pixels still lie over LG7\'s and could be copied in. On the raised one Nano Banana 2 painted '
+    'the eyes (SM29), and I toned its visor from royal blue to the Legionnaire\'s slate (SM30).',
+    '<b>The legs</b> now have the Legionnaire\'s plating: dark suit, a narrow pale plate down the front of each thigh '
+    'and a pale strip down each shin. The upright one had large pale thigh plates; its legs are now copied from '
+    'LG7. The exception is the left thigh, where LG7\'s sheathed sabre lies, so Nano Banana 2 repainted that one to '
+    'match (LG50). The raised one\'s legs already matched; the edit kept them.',
+    '<b>The handle</b> is one shape in both forms: a short dark rail along the barrels with a handle standing out '
+    'from it. Raised, his hand holds that handle under the barrels. Stowed, it stands out to the front, at the same '
+    'distance behind the band. The upright one took the raised one\'s shape from Nano Banana 2 (LG46), and I moved '
+    'the handle up 22 px to the hand\'s distance (LG48).',
+]
+ASK15 = 'is this pair the Slinger? If so, I\'ll record it as approved and save it as the concept.'
 
 # Round 14: the user, 2026-12-16, on the pair L10-P-SM19 + L5-N-LG43: "The handles are a different color and somewhat
 # differently distances from the player color band. Otherwise its very good. I like the dark handle. And the slightly
@@ -332,6 +368,28 @@ def main(out):
     upright14 = ''.join(step_fig(L(f), c, lab + (' · in the pair' if c == PAIR14[1][0] else ''), BOX11)
                         for c, f, lab in UPRIGHT14)
     notes14 = ''.join(f'<li>{n}</li>' for n in NOTES14)
+    # Round 15: the Legionnaire's eyes and legs, one handle.
+    pair15 = [(c, L(F15(c)), lab) for c, lab in PAIR15]
+    pair15_cards = ''.join(mine(card(im, lab, missile_t if i == 0 else rifle_t, pick=True, label_code=c))
+                           for i, (c, im, lab) in enumerate(pair15))
+    lin15 = lineup([(legion[0][0], legion[0][1], 'Legionnaire, sabre'), (legion[1][0], legion[1][1], 'Legionnaire, rifle'),
+                    (pair15[0][0], pair15[0][1], 'Slinger, raised'),
+                    (pair15[1][0], pair15[1][1], 'Slinger, upright')], 'Beside the Legionnaire')
+    HEAD_L, HEAD_S = (453, 94, 603, 244), (459, 169, 609, 319)
+    LEGS_L, LEGS_S = (400, 330, 640, 666), (400, 426, 640, 762)
+    four = [(legion[0][0], legion[0][1], 'Legionnaire, sabre', HEAD_L, LEGS_L),
+            (legion[1][0], legion[1][1], 'Legionnaire, rifle', (453, 80, 603, 230), LEGS_L),
+            (pair15[0][0], pair15[0][1], 'Slinger, raised', HEAD_S, LEGS_S),
+            (pair15[1][0], pair15[1][1], 'Slinger, upright', HEAD_S, LEGS_S)]
+    eyes15 = ''.join(step_fig(im, c, lab, hb, w=255) for c, im, lab, hb, _lb in four)
+    legs15 = ''.join(step_fig(im, c, lab, lb, w=255) for c, im, lab, _hb, lb in four)
+    grips15 = (step_fig(up_raised(pair15[0][1]), pair15[0][0], 'Raised (turned upright)', UPBOX, w=255)
+               + step_fig(up_upright(pair15[1][1]), pair15[1][0], 'Upright', UPBOX, w=255))
+    raised15 = ''.join(step_fig(L(f), c, lab + (' · in the pair' if c == PAIR15[0][0] else ''), BOX11)
+                       for c, f, lab in RAISED15)
+    upright15 = ''.join(step_fig(L(f), c, lab + (' · in the pair' if c == PAIR15[1][0] else ''), BOX11)
+                        for c, f, lab in UPRIGHT15)
+    notes15 = ''.join(f'<li>{n}</li>' for n in NOTES15)
     # Round 13: the pair, made to match.
     pair13 = [(c, L(F13(c)), lab) for c, lab in PAIR13]
     pair13_cards = ''.join(mine(card(im, lab, missile_t if i == 0 else rifle_t, pick=True, label_code=c))
@@ -367,18 +425,55 @@ section h3 {{ margin-top: 8px }}
 </style>
 <main>
   <div class="intro">
-    <p class="eyebrow">Study 0005 · Colonists · the Slinger, round 14</p>
+    <p class="eyebrow">Study 0005 · Colonists · the Slinger, round 15</p>
     <h1>Colonists Slinger Concepts</h1>
     <div class="introrow">
       <div class="introtext">
-        <p>On round 13's pair: "The handles are a different color and somewhat differently distances from the player color band. Otherwise its very good." You liked the upright one's dark grip and its slimmer barrels. Now both have the dark grip and the slim barrels, with the grip the same distance behind the band: <b>{PAIR14[0][0]}</b>, raised to fire, and <b>{PAIR14[1][0]}</b>, stowed while he holds the gun.</p>
-        <p class="muted">Every image has a code in its corner. L10-P-SM24 is an edit of round 13's raised painting, L10-P-SM19, by way of SM21. L5-N-LG44 is round 13's upright painting, L5-N-LG43, with its grip moved by hand. NB2 marks an edit by Nano Banana 2.</p>
-        <p class="ask"><b>To answer:</b> {ASK14}</p>
+        <p>On the Legionnaire and the Slinger side by side: "Can we give the slinger legionnaire's eye glow and normalize their leg platings", and "Also the missile launcher handle for the slinger". Now the Slinger has the Legionnaire's eyes and leg plates, and its launcher one handle in both forms: <b>{PAIR15[0][0]}</b>, raised to fire, and <b>{PAIR15[1][0]}</b>, stowed while he holds the gun.</p>
+        <p class="muted">Every image has a code in its corner. L10-P-SM30 is an edit of round 14's raised painting, L10-P-SM24; L5-N-LG52 of round 14's upright one, L5-N-LG44. NB2 marks an edit by Nano Banana 2.</p>
+        <p class="ask"><b>To answer:</b> {ASK15}</p>
       </div>
       <figure class="ref">
         {ref}
         <figcaption>The look it follows: your Legionnaire (Rifle), L5-N-LG7</figcaption>
       </figure>
+    </div>
+  </div>
+  <section aria-labelledby="pair15">
+    <h2 id="pair15">The pair</h2>
+    <div class="duo">{pair15_cards}</div>
+    <div class="lineups">{lin15}</div>
+  </section>
+  <section aria-labelledby="close15">
+    <h2 id="close15">Up close, beside the Legionnaire</h2>
+    <h3>The eyes</h3>
+    <div class="headrow edits">{eyes15}</div>
+    <h3>The legs</h3>
+    <div class="headrow edits">{legs15}</div>
+    <h3>The handle, both launchers standing upright</h3>
+    <div class="headrow edits">{grips15}</div>
+  </section>
+  <section aria-labelledby="notes15">
+    <h2 id="notes15">What changed</h2>
+    <ul>{notes15}</ul>
+  </section>
+  <section aria-labelledby="steps15">
+    <h2 id="steps15">How the pair was made</h2>
+    <h3>Raised</h3>
+    <div class="headrow edits">{raised15}</div>
+    <h3>Upright</h3>
+    <div class="headrow edits">{upright15}</div>
+  </section>
+  <details class="round">
+    <summary>Round 14: one grip colour and distance, slim barrels</summary>
+    <div>
+  <div class="intro r14">
+        <div class="introrow">
+      <div class="introtext">
+        <p>On round 13's pair: "The handles are a different color and somewhat differently distances from the player color band. Otherwise its very good." You liked the upright one's dark grip and its slimmer barrels. Now both have the dark grip and the slim barrels, with the grip the same distance behind the band: <b>{PAIR14[0][0]}</b>, raised to fire, and <b>{PAIR14[1][0]}</b>, stowed while he holds the gun.</p>
+        <p class="muted">Every image has a code in its corner. L10-P-SM24 is an edit of round 13's raised painting, L10-P-SM19, by way of SM21. L5-N-LG44 is round 13's upright painting, L5-N-LG43, with its grip moved by hand. NB2 marks an edit by Nano Banana 2.</p>
+        <p class="desc">Seen side by side with the Legionnaire, you asked for its eye glow and leg plating, and one handle in both forms.</p>
+      </div>
     </div>
   </div>
   <section aria-labelledby="pair14">
@@ -403,6 +498,8 @@ section h3 {{ margin-top: 8px }}
     <h3>Upright</h3>
     <div class="headrow edits">{upright14}</div>
   </section>
+    </div>
+  </details>
   <details class="round">
     <summary>Round 13: the cage, one launcher in both forms</summary>
     <div>
@@ -523,7 +620,7 @@ section h3 {{ margin-top: 8px }}
     </div>
   </details>
   <footer>
-    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (round 14: <code>grip_col14.py</code>, edits <code>prompts_col14e/</code>; round 13: <code>figures_col13.py</code>, <code>composite_col13.py</code>, edits <code>prompts_col12n/</code> and <code>prompts_col13e/</code>; round 12: <code>figures_col12.py</code>, edits <code>prompts_col12e/</code> by Pro and <code>prompts_col12n/</code> by Nano Banana 2; round 11: <code>figures_col11.py</code>, edits <code>prompts_col11e/</code>; round 10: <code>figures_col10.py</code>, <code>prompts_col10/</code>, edits <code>prompts_col10e/</code>). Sizes are placeholders until the design settles them. The Legionnaire: <a href="https://claude.ai/artifact/1SnsXxrS6dLruT3JMW4CSw">Colonists Infantry Concepts</a>.</p>
+    <p>Concept images are reference only and never ship in the game. Made 2026-12-16 with <code>gemini-3-pro-image</code> and <code>gemini-3.1-flash-image</code> over Blender block-outs; scripts and prompts in <code>art/studies/0005_infantry/</code> (round 15: <code>normalize_col15.py</code>, edits <code>prompts_col15e/</code>; round 14: <code>grip_col14.py</code>, edits <code>prompts_col14e/</code>; round 13: <code>figures_col13.py</code>, <code>composite_col13.py</code>, edits <code>prompts_col12n/</code> and <code>prompts_col13e/</code>; round 12: <code>figures_col12.py</code>, edits <code>prompts_col12e/</code> by Pro and <code>prompts_col12n/</code> by Nano Banana 2; round 11: <code>figures_col11.py</code>, edits <code>prompts_col11e/</code>; round 10: <code>figures_col10.py</code>, <code>prompts_col10/</code>, edits <code>prompts_col10e/</code>). Sizes are placeholders until the design settles them. The Legionnaire: <a href="https://claude.ai/artifact/1SnsXxrS6dLruT3JMW4CSw">Colonists Infantry Concepts</a>.</p>
   </footer>
 </main>
 '''

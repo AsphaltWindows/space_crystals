@@ -103,3 +103,10 @@
 - `figures_col13.py` now follows the paintings: barrels r 0.53 (from 0.65), grip 4.45 behind the mouths (from 3.7), band r 1.28.
 - Pair L10-P-SM24 + L5-N-LG44; page version 5 (round 13 folded). Codes in $S/col14f/CODES.txt; next free L10-P-SM27, L5-N-LG45, round col15.
 - Side-by-side page of the Colonists concept paintings, as the user asked ("the agreed on Legionnaire and slinger next to each other only the concept art pieces"): `sheet_colonists.py` crops L3-N-LC28, L5-N-LG7, L10-P-SM24 and L5-N-LG44 with one box (one scale, feet on one line); https://claude.ai/artifact/QnJv4Zfsy6pibCQ25ChECa. The Slinger is marked round 14, in review.
+
+## 2026-12-16 — Slinger round 15: the Legionnaire's eyes and legs, one handle
+- The user, on the side-by-side page: "Can we give the slinger legionnaire's eye glow and normalize their leg platings", then "Also the missile launcher handle for the slinger".
+- Found: the Slinger's eyes large and pale cyan (the Legionnaire's soft blue in a slate visor); the upright one's thighs had large pale plates; the two grips differed in shape (upright: arm and bar; raised: a rail with a handle).
+- Raised: NB2 on SM24 with LC28 as the reference (prompts_col15e/ey): SM27 plated the legs, SM28 reframed, SM29 kept the legs; its royal-blue visor toned to the Legionnaire's (`normalize_col15.py visor`): SM30.
+- Upright: NB2 on LG44 with a close-up of SM24's grip (hd): LG45-47, LG46 the simplest; its handle moved up 22 px to the raised hand's distance and LG7's legs (but the left thigh, under LG7's sabre) and visor copied in, tone-fitted (LG48); NB2 repainted the left thigh (lt: LG49-51), LG50's set in: LG52.
+- Pair L10-P-SM30 + L5-N-LG52; review page version 6 (round 14 folded), side-by-side page version 2. Codes in $S/col15f/CODES.txt; next free L10-P-SM31, L5-N-LG53, round col16.
