@@ -9,8 +9,11 @@ Decided with the user 2026-11-23 (answering Director question Q0001). The game i
 Sprites are **pre-rendered from 3D models**: each unit and building is modeled in 3D, then rendered from the fixed game camera angle into pixel-art sprites. This is what makes the orientation and facing counts below affordable: an extra orientation or facing is just another render of the same model, so all orientations stay consistent with each other.
 
 ## Native Pixel Scale
-- **NativePixelsPerTile - 32** (1 native pixel = 2 space units).
-- The camera shows 28 grid units across (core/camera.md > Zoom), so native art is scaled up on screen: about 2.1× at 1920 px wide, 2.9× at 2560 px, 4.3× at 3840 px. At every common resolution the pixels stay visible, which keeps the pixel-art look. (The scaling method is a technical choice.)
+- **NativePixelsPerTile - 64** (1 native pixel = 1 space unit) (user, 2026-12-16: "I think we should go with 64px regardless"; A0001 part 3, A0002; was 32).
+- **Why**: twice the art pixels along each side of a tile, so small parts read: wheels, weapons, and the slimmer, realistic infantry.
+- **On screen**: the camera shows 28 grid units across (core/camera.md > Zoom), so native art is scaled about **1.07× at 1920 px wide, 1.43× at 2560 px, 2.14× at 3840 px**. At 1920 the pixels no longer show as chunky pixels, so the look moves **from pixel art toward crisp pre-rendered sprites**; the user accepted this ("regardless"). (The scaling method is a technical choice.)
+- **Memory**: sprite memory is about 4× that of 32 px per tile; whether it fits is the Director's to confirm.
+
 
 ## Drawn Size
 (user, 2026-12-16; A0001 part 2, the Art Director's recommendation) How a unit's drawing relates to its Silhouette (the shape that collides and that range is measured to):

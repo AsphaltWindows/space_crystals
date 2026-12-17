@@ -27,8 +27,7 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- **A0002–A0004 (Art Director, unread)**: pixel scale 64, Syndicate forearm weapons/exoskeleton, Colonists species look/helmet. Read and handle after the ranges thread.
-- **A0001 (Art Director)**: (1) vehicle sizes **deferred** (0695); (2) drawn size **answered** (0720, AD's option a); (3) native pixel scale: **the user is settling it directly with the Art Director** (2026-12-16) — don't raise it; when decided, update core/art_direction.md > Native Pixel Scale (I'm its sole writer) and close A0001.
+- **A0003, A0004 (Art Director, open)**: Syndicate forearm weapons/exoskeleton; Colonists species look/helmet. A0002 + A0001 closed (0784). Going one at a time with the user.
 
 
 
