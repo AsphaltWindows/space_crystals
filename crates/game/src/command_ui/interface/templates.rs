@@ -95,8 +95,9 @@ pub enum InterfaceTemplate {
     /// Its own: two menus, every building of the design's Warp In menus in them ([`menu_grid`]).
     Beacon,
     /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: Q Upgrade,
-    /// W Expand, E Eject, which opens the EjectMenu, and X Cancel ([`syndicate::tunnel`]). No right-click: the Tunnel
-    /// produces no units.
+    /// W Expand, E Eject, which opens the EjectMenu, C Set Rally Point and X Cancel ([`syndicate::tunnel`]). A
+    /// right-click sets its rally point, as a production building's
+    /// (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState > Rally point`).
     /// Its own: a menu of tiles, its EjectMenu, and its ExpandMenu ([`state_grid`]).
     Tunnel,
     /// A pool building's panel, built from its `ProductionDef`: the Armory's ([`cults::armory`]). Its DefaultState

@@ -12,6 +12,11 @@
 //!
 //! **Buffed** ([`Sim::leave_network`], `network::services`): a unit whose Null Chamber turn is done comes out
 //! of either lane with the Null Chamber exit buff, while its owner owns a chamber.
+//!
+//! **The Tunnel's rally point** ([`Sim::exit_order`], `factions/syndicate/tunnel_menus.md > Tunnel
+//! ObjectInterfaceState`, Rally point): a unit a player's Eject brings out takes its order on the Tunnel's rally point
+//! as it comes out, of either lane, as a newly produced unit takes its producer's; a unit an expansion produced keeps
+//! the order of that expansion's rally point (`sim/network/produced.rs`).
 
 use glam::Vec2;
 
@@ -73,7 +78,11 @@ impl Sim {
             return;
         }
         if let Some(state) = self.objects.get_mut(&tunnel).and_then(|o| o.tunnel.as_mut()) {
-            state.eject.push(Eject { unit, order });
+            state.eject.push(Eject {
+                unit,
+                order,
+                order_dropped: false,
+            });
         }
     }
 
@@ -123,10 +132,11 @@ impl Sim {
     /// lane waits: no other spot is tried. While it waits, an idle unit of its owner over the spot is asked to step off
     /// it (`movement::clear_spot`): following units nudge idle ones aside, and the one held inside is the following
     /// unit (`factions/syndicate/tunnel_menus.md`). The unit appears facing out of Side A (`SimEvent::LeftNetwork`) and
-    /// gets its order: its rally's, or, with no rally point, a short Move straight out of Side A to the path's end
-    /// (`network::Paths::walk_out`); a wheeled or tracked vehicle's goes on to its stop point clear of the path
-    /// (`factions/syndicate/tunnels.md > Tunnel Structure Sides > Side A`; `network::Paths::vehicle_stop`), and it
-    /// parks round that if it is taken (`sim/producers/park.rs`). One unit a tick at most: the next would stand on it.
+    /// gets its order ([`Sim::exit_order`]): its rally's, or, with no rally point, a short Move straight out of Side A
+    /// to the path's end (`network::Paths::walk_out`); a wheeled or tracked vehicle's goes on to its stop point clear
+    /// of the path (`factions/syndicate/tunnels.md > Tunnel Structure Sides > Side A`; `network::Paths::vehicle_stop`),
+    /// and it parks round that if it is taken (`sim/producers/park.rs`). One unit a tick at most: the next would stand
+    /// on it.
     ///
     /// Its box is the one it has where it appears ([`exit_half`]: Syndicate vehicles
     /// out of a Tier 2+ Tunnel's Side A exit path): a vehicle's Silhouette turned to face out of Side A, so that
@@ -178,7 +188,7 @@ impl Sim {
             return;
         }
         self.events.push(SimEvent::LeftNetwork { unit, tunnel });
-        if let Some(order) = entry.order {
+        if let Some(order) = self.exit_order(tunnel, entry) {
             self.give_order(&[unit], order, false);
             return;
         }
@@ -266,9 +276,20 @@ impl Sim {
             }
         }
         self.events.push(SimEvent::LeftNetwork { unit, tunnel });
-        if let Some(order) = entry.order {
+        if let Some(order) = self.exit_order(tunnel, entry) {
             self.give_order(&[unit], order, false);
         }
+    }
+
+    /// The order the unit of `entry`, just out of `tunnel`, gets (module docs): a produced unit's, the one its
+    /// expansion's rally point gave it ([`Eject::order`]), or none once that was dropped; a player's Eject's, its
+    /// default order on the Tunnel's rally point as it is now ([`Sim::rally_order`]), or none with no rally point.
+    fn exit_order(&self, tunnel: ObjectId, entry: Eject) -> Option<OrderKind> {
+        if entry.order.is_some() || entry.order_dropped {
+            return entry.order;
+        }
+        let rally = self.objects.get(&tunnel)?.rally()?;
+        self.rally_order(entry.unit, rally)
     }
 
     /// Held unit `unit` comes out of the network at `pos`, facing along `facing` ([`Sim::put_on_map`]), and

@@ -290,6 +290,28 @@ fn a_tunnel_shows_the_tier_it_upgrades_to_and_its_progress() {
     assert_eq!(shown(t.sim()), Vec::<String>::new(), "cancelled");
 }
 
+/// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState > Rally point`: player 1's Tunnel (1) shows its
+/// rally point as a producer does, none at first, and nothing once a rally point on the Tunnel itself clears it.
+#[test]
+fn a_tunnel_shows_its_rally_point() {
+    let tunnel = ObjectId(1);
+    let mut t = ScenarioBuilder::new(&vec![".".repeat(24); 16].join("\n"))
+        .faction(P1, Faction::Syndicate)
+        .spawn(ObjectKind::Tunnel, Some(P1), tile(8, 6))
+        .start();
+    assert_eq!(lines_of(t.sim(), tunnel), Vec::<String>::new(), "none at first");
+    let rally = |target| Command::Production {
+        objects: vec![tunnel],
+        command: ProductionCommand::SetRally(target),
+    };
+    t.at(1, P1, rally(Target::Point(Vec2::new(1200.0, 400.0))));
+    t.run_until(1);
+    assert_eq!(lines_of(t.sim(), tunnel), ["Rally point: ground"]);
+    t.at(2, P1, rally(Target::Object(tunnel)));
+    t.run_until(2);
+    assert_eq!(lines_of(t.sim(), tunnel), Vec::<String>::new(), "cleared");
+}
+
 /// Placeholder wording; `factions/cults/structures/recruitment_hall.md > RecruitmentHallInstanceState`:
 /// player 1's Recruitment Hall in the map's top right corner, its side B open, claims the 49 tiles of its area on the
 /// map, so 49% and a capacity of 9.8, 9 (the part of its area beyond the map edge yields no Recruitable tiles, but

@@ -356,7 +356,8 @@ fn a_drone_resolves_a_right_click_by_its_own_table() {
 /// Objects without a right-click: the Beacon, and an object that transforms (a Beacon deploying, an Egress Node under
 /// Warp In), which gets neither a template nor abilities. But an unfinished building that will produce or release
 /// units, under Warp In or under construction, sets its rally point on what was right-clicked, as on the finished
-/// building: every type that has one.
+/// building: every type that has one but the Tunnel, whose site resolves nothing, taking no command but Cancel
+/// (`factions/syndicate/units/agent.md > While the Tunnel is under construction`).
 #[test]
 fn the_beacon_and_a_transforming_object_resolve_nothing() {
     let modes = Modes::default().with_transforming([id(2)]);
@@ -368,11 +369,8 @@ fn the_beacon_and_a_transforming_object_resolve_nothing() {
         .filter(|&&kind| sc_sim::production::takes_rally(kind))
     {
         let unfinished = UnitCapabilities::of(id(2), kind, &modes);
-        assert_eq!(
-            object_right_click(unfinished, &MapTarget::ground(P)),
-            Some(Resolved::Rally(Target::Point(P))),
-            "{kind:?}"
-        );
+        let rally = (kind != ObjectKind::Tunnel).then_some(Resolved::Rally(Target::Point(P)));
+        assert_eq!(object_right_click(unfinished, &MapTarget::ground(P)), rally, "{kind:?}");
         assert_eq!(unfinished.abilities, None, "{kind:?}");
     }
     for kind in [ObjectKind::EgressNode, ObjectKind::Beacon] {

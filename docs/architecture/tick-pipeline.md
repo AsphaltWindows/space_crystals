@@ -233,7 +233,9 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      (`Sim::check_unit_fits`, the rule of every unit put on the map), else the queue waits: no other spot, no minimum
      gap, one unit a tick at most. The unit keeps its id (`Sim::put_on_map`,
      `SimEvent::LeftNetwork`; buffed if its turn is done, `Sim::leave_network`) and gets its order through
-     `Sim::give_order`: its rally's, or a Move 1 grid unit straight out. After the producers, so that a unit finished
+     `Sim::give_order` (`Sim::exit_order`): a produced unit's, its expansion's rally order; a player's Eject's, on the
+     Tunnel's rally point as it is then (*Production > Rally points*); else a Move 1 grid unit straight out. After the
+     producers, so that a unit finished
      in the tick with a surface rally comes out in it; the turns before the queues, so that a unit whose turn is done
      in a tick leaves buffed in it; after 5d, so that it never moves in the tick it appears; before 5f, which sees it.
      **Old ids come back**: nothing after this step may take `first_new` for every id that arrived this tick.

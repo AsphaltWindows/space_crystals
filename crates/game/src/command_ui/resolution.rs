@@ -38,7 +38,7 @@ use sc_sim::combat::Threat;
 use sc_sim::defs::{Domain, OnUnitEffect, Transit};
 use sc_sim::hp_restoration::repair::repairs;
 use sc_sim::orders::resolution::{Abilities, Aim, Aimed, resolve};
-use sc_sim::production::takes_rally;
+use sc_sim::production::takes_rally_unfinished;
 use sc_sim::{
     Ability, AbilityArea, AreaAbility, Command, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Sim, Target,
     TargetView, vehicle_deploy,
@@ -187,15 +187,16 @@ pub struct UnitCapabilities {
 impl UnitCapabilities {
     /// Those of the selected object `id`, of type `kind`, whose mode and load are in `modes`. An object that isn't in
     /// operation yet resolves nothing (`factions/colonists/economy.md > Beacon Deployment > While transforming: only
-    /// Cancel`), but a building that takes rally points, whose right-click sets its rally point as on the
-    /// finished building. A unit that deploys resolves as the type it becomes ([`Modes::becomes`]): it holds the order,
-    /// the first thing it tries once its deploy is done (`factions/gdo/units/artillery_rig.md > Modes`), so that the
-    /// mobile Rig, deploying, holds an Attack on the enemy right-clicked.
+    /// Cancel`), but a building that takes rally points unfinished (`sc_sim::production::takes_rally_unfinished`: not a
+    /// Tunnel's site), whose right-click sets its rally point as on the finished building. A unit that deploys resolves
+    /// as the type it becomes ([`Modes::becomes`]): it holds the order, the first thing it tries once its deploy is
+    /// done (`factions/gdo/units/artillery_rig.md > Modes`), so that the mobile Rig, deploying, holds an Attack on the
+    /// enemy right-clicked.
     pub fn of(id: ObjectId, kind: ObjectKind, modes: &Modes) -> Self {
         let kind = modes.becomes(id, kind);
         let transforming = modes.transforming(id);
         Self {
-            template: InterfaceTemplate::of(kind).filter(|_| !transforming || takes_rally(kind)),
+            template: InterfaceTemplate::of(kind).filter(|_| !transforming || takes_rally_unfinished(kind)),
             abilities: (kind.def().unit.as_ref())
                 .filter(|_| !transforming)
                 .map(|unit| Abilities {
@@ -262,26 +263,26 @@ pub enum Resolved {
 }
 
 /// `systems/controls/interface.md > RightClickResolution` for one selected object: a unit's order
-/// ([`unit_right_click`]), or, for a producing structure, its rally point on what is under the cursor
+/// ([`unit_right_click`]), or, for a producing structure or a Tunnel, its rally point on what is under the cursor
 /// (`systems/controls/interface.md > Production Building Default Right-Click`). Nothing for a constructor (it produces
 /// no units), nor for any other object that isn't a unit.
 pub fn object_right_click(object: UnitCapabilities, target: &MapTarget) -> Option<Resolved> {
     match object.template {
-        // A pool building's too (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory] > Right-click
-        // resolution`), and the Altar's (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`).
-        Some(InterfaceTemplate::Production | InterfaceTemplate::PoolProducer | InterfaceTemplate::Altar) => {
-            Some(Resolved::Rally(rally_target(target)))
-        }
-        // A constructor produces no units, and the Beacon and the Tunnel have no right-click, nor has a structure of the
+        // A pool building's too
+        // (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory] > Right-click resolution`), the Altar's
+        // (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar]`), and the Tunnel's, for the units it
+        // ejects (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState > Rally point`).
+        Some(
+            InterfaceTemplate::Production
+            | InterfaceTemplate::PoolProducer
+            | InterfaceTemplate::Altar
+            | InterfaceTemplate::Tunnel,
+        ) => Some(Resolved::Rally(rally_target(target))),
+        // A constructor produces no units, and the Beacon has no right-click, nor has a structure of the
         // Structure base: the Egress Node, the Garrison (`factions/cults/structures/garrison.md > Placeholder stats >
         // Panel`), the Temple, which researches and has no rally point either, the Shrine, which casts and has none
         // either, the Radar Station, which scans, and the Extraction Facility and the Defense System, constructors.
-        Some(
-            InterfaceTemplate::DeploymentCenter
-            | InterfaceTemplate::Structure
-            | InterfaceTemplate::Beacon
-            | InterfaceTemplate::Tunnel,
-        ) => None,
+        Some(InterfaceTemplate::DeploymentCenter | InterfaceTemplate::Structure | InterfaceTemplate::Beacon) => None,
         // A unit's default command, by the sim's one rule: the BasicCombatUnit's table, and that of a unit with a panel
         // of its own: the Drone's (`factions/colonists/units/drone.md > Right-Click Resolution`), the Agent's
         // (`factions/syndicate/units/agent.md > Right-Click Resolution`), the Recruit's

@@ -218,7 +218,8 @@ fn a_rally_on_an_object_that_is_gone_is_cleared() {
 /// The types that have a RallyPoint, which an unfinished building of theirs takes too: those that train, recruit or
 /// augment units and let them out, the Hideout and the Vehicle Assembly and the Aerospace Assembly into the Tunnel
 /// Network, the Airstrip off its runway, the Junkyard, the Factory, the Airfield over its pads, the Supply Tower
-/// (`factions/gdo/economy.md > SupplyTower > ObjectInterfaceState[SupplyTower]`); not the Temple, which researches, nor
+/// (`factions/gdo/economy.md > SupplyTower > ObjectInterfaceState[SupplyTower]`), and the Tunnel, for the units it
+/// ejects (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`); not the Temple, which researches, nor
 /// the Garrison, which lets its units out but has no rally point
 /// (`factions/cults/structures/garrison.md > Placeholder stats > Panel`), nor any other structure or unit.
 #[test]
@@ -245,14 +246,21 @@ fn the_types_that_produce_or_release_units_take_a_rally_point() {
         Factory,
         Airfield,
         SupplyTower,
+        Tunnel,
     ];
     expected.sort_unstable();
     assert_eq!(taking, expected);
     for kind in [
-        Temple, Garrison, Shrine, Storage, Generator, EgressNode, Beacon, Tunnel, Recruit,
+        Temple, Garrison, Shrine, Storage, Generator, EgressNode, Beacon, Recruit,
     ] {
         assert!(!takes_rally(kind), "{kind:?}");
     }
+    // Unfinished, all but the Tunnel, whose site takes no command but Cancel.
+    let unfinished: Vec<ObjectKind> = (ObjectKind::ALL.iter().copied())
+        .filter(|&kind| takes_rally_unfinished(kind))
+        .collect();
+    expected.retain(|&kind| kind != Tunnel);
+    assert_eq!(unfinished, expected);
 }
 
 /// The Armory's training, as a pool building's entries have it: 20 Space Crystals and 32 frames for a

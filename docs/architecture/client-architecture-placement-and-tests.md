@@ -28,7 +28,8 @@ Read this when you touch the panel's visuals, placement, Bevy code conventions, 
   sees it, around its record (last-known position and footprint) while the player remembers it, wherever the object
   really is (a Beacon whose deployment was cancelled walks away as a Drone) and whether it still exists, and nothing
   while the player knows nothing of it (a unit out of sight). `marker_ring` is where a marker is drawn; the rally lines
-  end at it. The selected own producers' rally points (`indicators/rally.rs`) show a marker, green on the ground and
+  end at it. The selected own producers' and Tunnels' rally points (`indicators/rally.rs`, `sc_sim::Object::rally`;
+  `systems/controls/hud.md > CommandIndicators`, Rally points) show a marker, green on the ground and
   around an own or neutral object, red around an enemy (the sim turns an enemy rally point it loses sight of into a
   ground one, so the marker turns green there), and a solid line from the footprint's edge to it; nothing while the
   producer isn't selected or has none; a portal rallied on a patch rings the patch in green. The InfoPanel's rally line

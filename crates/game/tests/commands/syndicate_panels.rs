@@ -7,7 +7,7 @@ use bevy::prelude::*;
 use sc_sim::defs::TRANSIT_DELAY_TICKS;
 use sc_sim::nav::TileRect;
 use sc_sim::testing::ScenarioBuilder;
-use sc_sim::{Command, Faction, ObjectId, ObjectKind, OrderKind, PlayerId, Rally, SpawnAt};
+use sc_sim::{Command, Faction, ObjectId, ObjectKind, OrderKind, PlayerId, Rally, SpawnAt, Target};
 use space_crystals::camera::CameraView;
 use space_crystals::command_ui::feedback::TargetFeedback;
 use space_crystals::command_ui::indicators::{Indicator, MOVE_COLOR, RallyIndicator, rally_indicators};
@@ -162,10 +162,10 @@ fn until(app: &mut App, frames: usize, done: impl Fn(&App) -> bool) {
     assert!(done(app), "not within {frames} frames");
 }
 
-/// The rally point of producer `id`.
+/// The rally point of building `id`, a producer's or a Tunnel's (`sc_sim::Object::rally`).
 fn rally(app: &App, id: u32) -> Option<Rally> {
     let sim = app.world().resource::<SimRes>();
-    sim.object(ObjectId(id))?.production.as_ref()?.rally
+    sim.object(ObjectId(id))?.rally()
 }
 
 /// The rally markers shown.
@@ -177,14 +177,16 @@ fn rally_markers(app: &App) -> Vec<RallyIndicator> {
 
 /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: Q Upgrade Tunnel, greyed while the bank can't
 /// pay it (`tunnel_upgrade`), W Expand Tunnel, which opens the ExpandMenu (`expansions`), E Eject, X Cancel, greyed
-/// while there is no operation to cancel. A greyed button says why. E opens the EjectMenu, the Agent's, the Guard's and
-/// the Grenadier's tiles in that order, each there with a count of 0 and greyed while the network has none of its type,
-/// saying so; Z goes back, as Escape does, and a right-click, the Tunnel's, does nothing and leaves the menu open.
+/// while there is no operation to cancel, C Set Rally Point. A greyed button says why. E opens the EjectMenu, the
+/// Agent's, the Guard's and the Grenadier's tiles in that order, each there with a count of 0 and greyed while the
+/// network has none of its type, saying so; Z goes back, as Escape does, and a right-click, the Tunnel's, sets its
+/// rally point and leaves the menu open
+/// (`systems/controls/interface.md > CommandPanel > Standard Slot Assignments > Right-click in multi-stage menus`).
 /// While the Tunnel is selected its area shows, and it hides with the selection.
 #[test]
 fn the_tunnel_has_its_letters_and_e_opens_the_eject_menu() {
     use ButtonLook::{Common, Disabled};
-    use PanelCommand::{CancelOperation, Eject, EjectMenu, ExpandMenu, UpgradeTunnel};
+    use PanelCommand::{CancelOperation, Eject, EjectMenu, ExpandMenu, SetRallyPoint, UpgradeTunnel};
     let mut app = syndicate_game();
     let overlay = |app: &App| {
         let overlay = app.world().resource::<TunnelAreaOverlay>();
@@ -204,6 +206,7 @@ fn the_tunnel_has_its_letters_and_e_opens_the_eject_menu() {
             (slot(0, 1), c(ExpandMenu), Common, None),
             (slot(0, 2), c(EjectMenu), Common, None),
             (CommandSlot::CANCEL_PRODUCTION, c(CancelOperation), Disabled, None),
+            (CommandSlot::RALLY_POINT, c(SetRallyPoint), Common, None),
         ]
     );
     let area = TileRect::new(TilePos::new(14, 13), 8, 8);
@@ -238,18 +241,72 @@ fn the_tunnel_has_its_letters_and_e_opens_the_eject_menu() {
     assert_eq!(interface(&app), InterfaceState::EjectMenu);
     tap(&mut app, &[], KeyZ);
     assert_eq!(interface(&app), InterfaceState::DefaultState);
-    // Escape goes back too; a right-click leaves the menu open.
+    // Escape goes back too; a right-click sets the rally point and leaves the menu open.
     tap(&mut app, &[], KeyE);
     tap(&mut app, &[], Escape);
     assert_eq!(interface(&app), InterfaceState::DefaultState);
     tap(&mut app, &[], KeyE);
+    assert_eq!(rally(&app, TUNNEL), None);
     right_click(&mut app, GROUND, &[]);
     assert_eq!(interface(&app), InterfaceState::EjectMenu);
+    assert!(
+        matches!(rally(&app, TUNNEL), Some(Rally::Point(p)) if near(p, GROUND)),
+        "{:?}",
+        rally(&app, TUNNEL)
+    );
+    assert!(orders(&app).is_empty());
     assert_eq!(selected(&app), [TUNNEL]);
 
     click(&mut app, GROUND, &[]);
     assert!(selected(&app).is_empty());
     assert!(!overlay(&app).0, "the overlay hides with the Tunnel's selection");
+}
+
+/// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState` (DefaultState commands, Rally point): with the
+/// Tunnel selected, a right-click on the ground or on an object sets its rally point there, as a production
+/// building's, and one on the Tunnel itself clears it; the pointer shows Move (`systems/controls/hud.md`, the cursor
+/// with a Tunnel selected), and its rally point shows while it is selected. No unit gets an order.
+#[test]
+fn a_right_click_sets_the_tunnels_rally_point_and_on_the_tunnel_clears_it() {
+    use super::rally::rallies_since;
+    let mut app = syndicate_game();
+    click(&mut app, TUNNEL_AT, &[]);
+    assert_eq!(selected(&app), [TUNNEL]);
+    for over in [GROUND, HIDEOUT_AT] {
+        assert_eq!(pointer_over(&mut app, over), Some(PointerDisplay::Move), "{over}");
+    }
+    let from = productions(&app).len();
+    right_click(&mut app, GROUND, &[]);
+    let given = rallies_since(&app, from);
+    assert!(
+        matches!(given[..], [(ref producers, Target::Point(p))] if producers == &[TUNNEL] && near(p, GROUND)),
+        "{given:?}"
+    );
+    assert!(
+        matches!(rally(&app, TUNNEL), Some(Rally::Point(p)) if near(p, GROUND)),
+        "{:?}",
+        rally(&app, TUNNEL)
+    );
+    assert!(
+        matches!(rally_markers(&app)[..], [RallyIndicator { producer, marker: Indicator::Location { .. } }]
+        if producer == ObjectId(TUNNEL))
+    );
+
+    right_click(&mut app, HIDEOUT_AT, &[]);
+    assert_eq!(
+        rallies_since(&app, from + 1),
+        [(vec![TUNNEL], Target::Object(ObjectId(HIDEOUT)))]
+    );
+    assert!(matches!(rally(&app, TUNNEL), Some(Rally::Object { id, .. }) if id == ObjectId(HIDEOUT)));
+    right_click(&mut app, TUNNEL_AT, &[]);
+    assert_eq!(
+        rallies_since(&app, from + 2),
+        [(vec![TUNNEL], Target::Object(ObjectId(TUNNEL)))]
+    );
+    assert_eq!(rally(&app, TUNNEL), None, "cleared");
+    assert!(rally_markers(&app).is_empty());
+    assert!(orders(&app).is_empty());
+    assert_eq!(interface(&app), InterfaceState::DefaultState);
 }
 
 /// `factions/syndicate/tunnel_menus.md > EjectMenu`: each tile counts the units of its type in the network, the Agents

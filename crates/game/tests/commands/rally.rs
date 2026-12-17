@@ -34,7 +34,7 @@ fn rallies_at(rally: Option<Rally>, point: Vec2) -> bool {
 }
 
 /// The SetRally commands given since the first `from` production commands: producers and target.
-fn rallies_since(app: &App, from: usize) -> Vec<(Vec<u32>, Target)> {
+pub(super) fn rallies_since(app: &App, from: usize) -> Vec<(Vec<u32>, Target)> {
     productions(app)[from..]
         .iter()
         .map(|(player, producers, command)| {

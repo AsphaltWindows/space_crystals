@@ -54,7 +54,9 @@ is doing; another player's (or a neutral one) its owner and HP only. The activit
 `hud/info_panel/activity.rs::lines`, the one extension point for them: each structure capability adds its lines there
 (construction, production), and nothing else of the panel changes. A producer's (`activity::production`) are the unit in
 production and its progress from `Sim::production_status` (100% while it waits at the doorway), the queue against
-`Production::queue_limit`, and the rally point (placeholder wordings). A constructor's (`activity::construction`) are
+`Production::queue_limit`, and the rally point (placeholder wordings); a Tunnel's rally point shows as one, under its
+other lines (`activity::tunnel_rally`; `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`). A
+constructor's (`activity::construction`) are
 the building under construction and its progress (frames done of its recipe's, whole percent rounded down), or the
 building ready to place. A Recruitment Hall's (`activity::recruitment`, `Sim::hall_state`) are its Effectiveness with
 its claimed tiles, `Effectiveness: 49% (49/100 tiles)`, and its `Unit Control: usage / capacity` rounded down, before

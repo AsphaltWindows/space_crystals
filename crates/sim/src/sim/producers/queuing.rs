@@ -8,6 +8,7 @@ use crate::augmentation::{AugmentOrder, RecruitKind};
 use crate::defs::ObjectKind;
 use crate::holding;
 use crate::ids::{ObjectId, PlayerId};
+use crate::network;
 use crate::orders::Target;
 use crate::production::{ProductionCommand, QueueEntry, Refusal, takes_rally};
 use crate::sim::gate::Checked;
@@ -66,9 +67,12 @@ impl Sim {
     ///   rally. Never a research structure, which has no RallyPoint (`factions/cults/structures/temple.md > Placeholder
     ///   stats`: its panel has no Set Rally Point), its staff walking straight out of its exit side and stopping there
     ///   (`core/entities.md > Structure Type > Exit Doorway` 2): **Placeholder (not in the design: where a Temple's
-    ///   staff go)**. Its producers are the player's buildings of a type that has a RallyPoint ([`takes_rally`]),
-    ///   finished or not: an unfinished one takes it too (a producing or releasing building can have its RallyPoint set
-    ///   under construction or transformation); [`Reject::NoProducers`] if there is none.
+    ///   staff go)**. Its producers are the player's buildings of a type that has a RallyPoint ([`takes_rally`]), a
+    ///   Tunnel among them, finished or not: an unfinished one takes it too (a producing or releasing building can have
+    ///   its RallyPoint set under construction or transformation), but a Tunnel only in operation, as its other
+    ///   commands (`factions/syndicate/units/agent.md > While the Tunnel is under construction`: a site does nothing
+    ///   but Cancel), dropped from the producers, and [`Reject::NotATunnel`] if they are all such sites;
+    ///   [`Reject::NoProducers`] if there is none.
     /// - A building upgrading in place (`sim/stage_upgrades.rs`) takes every command but SetRally as if it produced
     ///   nothing, and [`Reject::Upgrading`] if all the producers upgrade.
     ///
@@ -82,7 +86,18 @@ impl Sim {
         command: ProductionCommand,
     ) -> Result<Checked, Reject> {
         let producers = match command {
-            ProductionCommand::SetRally(_) => self.own_units(player, objects, |o| takes_rally(o.kind))?,
+            ProductionCommand::SetRally(_) => {
+                let mut producers = self.own_units(player, objects, |o| takes_rally(o.kind))?;
+                // A Tunnel site takes no rally point, as it takes no Enter, Eject or Expand (`network::is_exit`).
+                let site = |id: &ObjectId| self.objects[id].tunnel.is_some() && !network::is_exit(&self.objects[id]);
+                if let Some(&first) = producers.iter().find(|id| site(id))
+                    && producers.iter().all(site)
+                {
+                    return Err(Reject::NotATunnel(first));
+                }
+                producers.retain(|id| !site(id));
+                producers
+            }
             _ => {
                 let mut producers = self.own_units(player, objects, |o| o.is_operational() && producer(o).is_some())?;
                 // A building upgrading in place takes no production command but Set Rally (`sim/stage_upgrades.rs`).

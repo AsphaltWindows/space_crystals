@@ -121,6 +121,7 @@ pub enum Reject {
     /// The target of an Enter order is neither a Tunnel in operation nor a building that holds units
     /// (`systems/controls/commands.md > Enter`), or the target of a Tunnel command isn't a Tunnel in operation. Or the target
     /// of an Enter is a carrier that doesn't load now (`crate::carry::loads`: the Subterranean Transport underground).
+    /// Or a Set Rally Point names no building but Tunnels not in operation (`Sim::check_production`).
     NotATunnel(ObjectId),
     /// The target of an Enter, or a carrier an Unload All names, is a Docked carrier that isn't docked
     /// (`crate::carry::docked`; `systems/mechanics/carrying.md > Docked carrier`: it loads and unloads only while

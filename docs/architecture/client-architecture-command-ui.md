@@ -63,8 +63,9 @@ Drones, through one command flow.
   unit (a shielded Peacekeeper follows an enemy; a right-click on a selected unit makes it stop and the others follow
   it); the ground a Move. A Drone (`InterfaceTemplate::Drone`) resolves by the same rule (see Gathering below); the
   Beacon and the Egress Node have no right-click, nor has an object that transforms (no template, no abilities); objects
-  without commands do nothing. A producer's right-click sets its rally point (`object_right_click` gives a
-  `Resolved::Rally` beside the units' `Resolved::Order`s; so a mixed selection does both; `rally_target`: the object
+  without commands do nothing. A producer's right-click sets its rally point, and so does a Tunnel's
+  (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`, DefaultState commands; `object_right_click` gives
+  a `Resolved::Rally` beside the units' `Resolved::Order`s; so a mixed selection does both; `rally_target`: the object
   under the cursor; else the ground point; the producer itself clears it); Set Rally Point's targeting click resolves
   the same way (`target_resolution`), and the pointer shows Move for a rally point. `group_orders` makes one order per
   distinct order, so units sent to one location go as one group (the magic box). A left-click while a target is awaited
@@ -256,20 +257,26 @@ Drones, through one command flow.
   node's `Sim::returning_drones` (`Conditions::returning`, asked for the ActiveGroup's node: `instance_only`); the
   button shows only while there are some (`Conditions::shows`). Its label, "Drones", keeps the full label size at 720p.
 - **The Syndicate's panels** (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`;
-  `factions/syndicate/tunnel_menus.md > EjectMenu`; `factions/syndicate/structures/hideout.md >
-  ObjectInterfaceState[Hideout]`): `command_ui/interface/templates/syndicate/` has `tunnel.rs`
-  (`InterfaceTemplate::Tunnel`, no right-click: W `PanelCommand::ExpandMenu`, E `PanelCommand::EjectMenu`, X
-  `PanelCommand::CancelOperation`; Q `PanelCommand::UpgradeTunnel`: greyed by `Sim::can_upgrade` with the gate's reason,
-  `Something blocks the upgrade`, never saying what, its price in the hint, `Q: Upgrade Tunnel (2 Supplies)`,
-  `Conditions::price`), `hideout.rs` (the Production grid: W trains the Guard; greyed `"Requires an Optics Lab"` by the
-  gate until the player owns one; E the Grenadier; greyed `"Requires a Chemical Plant"` alike), `eject_menu.rs` and
-  `expand_menu.rs`. **A placeholder entry** (`templates/planned.rs`, `Planned`) holds its slot greyed with its reason
-  (`Conditions::planned`): `"Requires an Optics Lab"` while the player owns no structure of the type its unit or
-  building will require (`Planned::requires`; `Conditions::of` keeps the types owned), `"Not available yet"` otherwise,
-  until the slice that brings its command replaces it. An entry in the game asks the gate, and **a prerequisite is the
-  gate's** (`Reject::Requires`, *Tech prerequisites*): no template names one. **A menu's order is the sim's data**
-  (`sc_sim::defs::EJECT_MENU_ORDER`, the design's order of the units from Agent on; `sc_sim::defs::EXPAND_MENU`): a slice
-  that adds a unit or an expansion adds it there, not in the client. E enters `InterfaceState::EjectMenu`, a
+  `factions/syndicate/tunnel_menus.md > EjectMenu`;
+  `factions/syndicate/structures/hideout.md > ObjectInterfaceState[Hideout]`):
+  `command_ui/interface/templates/syndicate/` has `tunnel.rs` (`InterfaceTemplate::Tunnel`: W
+  `PanelCommand::ExpandMenu`, E `PanelCommand::EjectMenu`, X `PanelCommand::CancelOperation`, C
+  `PanelCommand::SetRallyPoint` and the right-click, which set its rally point as a producer's, the pointer Move, in the
+  EjectMenu too (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState > Rally point`;
+  `systems/controls/interface.md > CommandPanel > Standard Slot Assignments > Right-click in multi-stage menus`), its
+  site X alone (`sc_sim::production::takes_rally_unfinished`:
+  `factions/syndicate/units/agent.md > While the Tunnel is under construction`); Q `PanelCommand::UpgradeTunnel`: greyed
+  by `Sim::can_upgrade` with the gate's reason, `Something blocks the upgrade`, never saying what, its price in the
+  hint, `Q: Upgrade Tunnel (2 Supplies)`, `Conditions::price`), `hideout.rs` (the Production grid: W trains the Guard;
+  greyed `"Requires an Optics Lab"` by the gate until the player owns one; E the Grenadier; greyed
+  `"Requires a Chemical Plant"` alike), `eject_menu.rs` and `expand_menu.rs`. **A placeholder entry**
+  (`templates/planned.rs`, `Planned`) holds its slot greyed with its reason (`Conditions::planned`):
+  `"Requires an Optics Lab"` while the player owns no structure of the type its unit or building will require
+  (`Planned::requires`; `Conditions::of` keeps the types owned), `"Not available yet"` otherwise, until the slice that
+  brings its command replaces it. An entry in the game asks the gate, and **a prerequisite is the gate's**
+  (`Reject::Requires`, *Tech prerequisites*): no template names one. **A menu's order is the sim's data**
+  (`sc_sim::defs::EJECT_MENU_ORDER`, the design's order of the units from Agent on; `sc_sim::defs::EXPAND_MENU`): a
+  slice that adds a unit or an expansion adds it there, not in the client. E enters `InterfaceState::EjectMenu`, a
   StateOnlyTransition (`SlotPress::OpenEjectMenu`): a `PanelCommand::Eject(kind)` tile per kind of that list, from Q on,
   every slot but Z; each is greyed by the gate's answer to its `Command::Tunnel` (`Reject::NotInNetwork`, `InTransit`
   for the transit delay, `NoTransit` for the tier, each with its message) and carries the network's count
@@ -319,8 +326,10 @@ Drones, through one command flow.
   ReturnResources; on a site, Move. **A site's panel** (`templates/site.rs`, `SITE_GRID`) is X `CancelConstruction`
   alone, for any site (`Conditions::site`: `Object::is_site`, never its kind), which reuses, a turret's site among its
   expansions': an unfinished `GroupType` offers both Cancels (`offers::UNFINISHED`), and the gate takes the one that
-  fits. **An unfinished building of a type with a rally point** (`sc_sim::production::takes_rally`, *Production > Rally
-  points*) adds C `SetRallyPoint` next to its X, a site's or a transform's (`site::unfinished_grid`): `"Its unfinished
+  fits. **An unfinished building of a type with a rally point** (`sc_sim::production::takes_rally_unfinished`,
+  *Production > Rally points*: all but a Tunnel, whose site does nothing but Cancel,
+  `factions/syndicate/units/agent.md > While the Tunnel is under construction`) adds C `SetRallyPoint` next to its X, a
+  site's or a transform's (`site::unfinished_grid`): `"Its unfinished
   panel adds **C: Set Rally Point**, next to` `Cancel"`. `offers` gives it to that type's unfinished group, a common
   command (the Cancels stay instance only), so it goes to all of the group, or to the Tabbed one of a pool building's,
   as on the finished one (`one_building`); the resolution gives the warping portal its template (`Modes::transforming`),

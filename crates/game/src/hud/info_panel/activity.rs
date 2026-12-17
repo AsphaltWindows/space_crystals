@@ -18,7 +18,7 @@
 //!   no queue to fill; a pool building's entries by name, of its capacity; a Temple's research, of its research
 //!   queue), and the rally point;
 //! - a Tunnel's operation ([`operation`]): the expansion it builds and its progress, or the tier it
-//!   upgrades to and its progress.
+//!   upgrades to and its progress; then its rally point ([`tunnel_rally`]).
 //!
 //! Lines read only the sim, the structure and what the player knows of the objects it names (its sight), so a test
 //! can check them without the UI. Their wording is a placeholder until the panel's layout exists.
@@ -40,6 +40,7 @@ pub fn lines(sim: &Sim, sight: &Sight, structure: &Object) -> Vec<String> {
     lines.extend(holding(sim, structure));
     lines.extend(production(sim, sight, structure));
     lines.extend(operation(sim, structure));
+    lines.extend(tunnel_rally(sim, sight, structure));
     lines
 }
 
@@ -241,6 +242,17 @@ pub fn operation(sim: &Sim, structure: &Object) -> Vec<String> {
         Operation::Upgrading { to, .. } => format!("Upgrading to Tier {to}"),
     };
     vec![format!("{doing}: {}%", progress.percent())]
+}
+
+/// A Tunnel's RallyPoint, while it has one
+/// (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState > Rally point`), as a producer's ([`production`])
+/// under its other lines. Nothing for another structure.
+pub fn tunnel_rally(sim: &Sim, sight: &Sight, structure: &Object) -> Vec<String> {
+    let rally = structure.tunnel.as_ref().and_then(|tunnel| tunnel.rally);
+    rally
+        .map(|rally| rally_line(sim, sight, structure.owner, rally))
+        .into_iter()
+        .collect()
 }
 
 /// The RallyPoint of a producer of `owner`: the ground, or the object it is on by its type's name, marked

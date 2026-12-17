@@ -28,13 +28,14 @@ fn why_text(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
 }
 
 /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`. Q sends the Upgrade and names its price; W opens
-/// the ExpandMenu and E the EjectMenu; X cancels the Tunnel's operation, greyed while it performs none
-/// (`Reject::NoOperation`), and sends the Cancel once it does (`factions/syndicate/tunnel_menus.md > Expansions under
-/// construction`), an upgrade's too. A greyed-out button does nothing and says why.
+/// the ExpandMenu and E the EjectMenu; C awaits the rally point's target ([`the_tunnels_c_awaits_its_rally_point`]); X
+/// cancels the Tunnel's operation, greyed while it performs none (`Reject::NoOperation`), and sends the Cancel once it
+/// does (`factions/syndicate/tunnel_menus.md > Expansions under construction`), an upgrade's too. A greyed-out button
+/// does nothing and says why.
 #[test]
-fn the_tunnel_has_q_upgrade_w_expand_e_eject_and_x_cancel() {
+fn the_tunnel_has_q_upgrade_w_expand_e_eject_c_rally_and_x_cancel() {
     use ButtonLook::{Common, Disabled};
-    use PanelCommand::{CancelOperation, EjectMenu, ExpandMenu, UpgradeTunnel};
+    use PanelCommand::{CancelOperation, EjectMenu, ExpandMenu, SetRallyPoint, UpgradeTunnel};
     let tunnel = Selection::new([(id(1), TUNNEL)]);
     let conditions = (Conditions::default().refusing(CancelOperation, Reject::NoOperation(id(1))))
         .pricing(UpgradeTunnel, BuildPrice::supplies(2));
@@ -47,15 +48,25 @@ fn the_tunnel_has_q_upgrade_w_expand_e_eject_and_x_cancel() {
             (slot(0, 1), c(ExpandMenu), Common),
             (slot(0, 2), c(EjectMenu), Common),
             (CommandSlot::CANCEL_PRODUCTION, c(CancelOperation), Disabled),
+            (CommandSlot::RALLY_POINT, c(SetRallyPoint), Common),
         ]
     );
     let labels: Vec<&str> = shown_panel.slots().filter_map(|(_, s)| s.map(|s| s.label())).collect();
-    assert_eq!(labels, ["Upgr.", "Expand", "Eject", "Cancel"]);
+    assert_eq!(labels, ["Upgr.", "Expand", "Eject", "Cancel", "Rally"]);
     let names: Vec<String> = shown_panel
         .slots()
         .filter_map(|(slot, _)| shown_panel.name(slot))
         .collect();
-    assert_eq!(names, ["Upgrade Tunnel", "Expand Tunnel", "Eject", "Cancel Operation"]);
+    assert_eq!(
+        names,
+        [
+            "Upgrade Tunnel",
+            "Expand Tunnel",
+            "Eject",
+            "Cancel Operation",
+            "Set Rally Point"
+        ]
+    );
     assert_eq!(
         shown_panel.get(slot(0, 0)).and_then(|s| s.price),
         Some(BuildPrice::supplies(2))
@@ -81,6 +92,38 @@ fn the_tunnel_has_q_upgrade_w_expand_e_eject_and_x_cancel() {
         press(&building, CommandSlot::CANCEL_PRODUCTION),
         SlotPress::Tunnel(CancelOperation, TunnelCommand::Cancel)
     );
+}
+
+/// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState > Rally point`: the Tunnel's C, Set Rally Point,
+/// enters AwaitingTarget\[SetRallyPoint\] as a production building's does: the panel marks it and greys the rest, Z is
+/// Back, and the state holds while the Tunnel is selected, not for units.
+#[test]
+fn the_tunnels_c_awaits_its_rally_point() {
+    use ButtonLook::{Back, Disabled, Pending};
+    use PanelCommand::{CancelOperation, EjectMenu, ExpandMenu, SetRallyPoint, UpgradeTunnel};
+    let tunnel = Selection::new([(id(1), TUNNEL)]);
+    let default = panel(&tunnel, InterfaceState::DefaultState, &Conditions::default());
+    let c = CommandSlot::RALLY_POINT;
+    assert_eq!(press(&default, c), SlotPress::AwaitTarget(SetRallyPoint));
+    let rally = InterfaceState::awaiting(SetRallyPoint);
+    let awaiting = panel(&tunnel, rally, &Conditions::default());
+    let command = PanelButton::Command;
+    assert_eq!(
+        shown(&awaiting),
+        [
+            (slot(0, 0), command(UpgradeTunnel), Disabled),
+            (slot(0, 1), command(ExpandMenu), Disabled),
+            (slot(0, 2), command(EjectMenu), Disabled),
+            (CommandSlot::BACK, PanelButton::Back, Back),
+            (CommandSlot::CANCEL_PRODUCTION, command(CancelOperation), Disabled),
+            (c, command(SetRallyPoint), Pending),
+        ]
+    );
+    assert_eq!(press(&awaiting, slot(0, 0)), SlotPress::Nothing, "waits");
+    assert_eq!(press(&awaiting, CommandSlot::BACK), SlotPress::Back);
+    assert!(still_valid(rally, &tunnel, true, &Conditions::default()));
+    let units = Selection::new([(id(2), AGENT)]);
+    assert!(!still_valid(rally, &units, true, &Conditions::default()));
 }
 
 /// The Tunnel's Q is greyed while the gate refuses its Upgrade (`Sim::can_upgrade`), with the gate's reason: already at

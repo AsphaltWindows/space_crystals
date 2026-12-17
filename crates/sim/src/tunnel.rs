@@ -31,6 +31,7 @@ pub use crate::economy::drop_off::{Resource, hatch_square};
 use crate::hash::{StateHash, StateHasher};
 use crate::network::Eject;
 use crate::object::Object;
+use crate::production::Rally;
 use crate::transform::follow_max;
 use crate::units::Tick;
 
@@ -38,7 +39,7 @@ use crate::units::Tick;
 pub const BASE_TIER: u8 = 1;
 
 /// A Tunnel's state: its tier, from 1 to the number of its table's tiers (3), its eject queue,
-/// its one operation and when an aircraft last passed each of its air doors.
+/// its one operation, when an aircraft last passed each of its air doors, and its rally point.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TunnelState {
     pub tier: u8,
@@ -63,10 +64,17 @@ pub struct TunnelState {
     /// and of the hash while `None`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub air_in: Option<Tick>,
+    /// The rally point of the units it ejects (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`,
+    /// Rally point): none at first; set and kept as a production building's (`production::rally`,
+    /// [`Object::rally`]); each unit a player's Eject brings out takes its order on it as it comes out
+    /// (`Sim::eject_next`). Left out of files and of the hash while `None`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rally: Option<Rally>,
 }
 
 impl TunnelState {
-    /// A Tunnel at `tier` with nothing queued to come out, no operation, and no aircraft through its doors yet.
+    /// A Tunnel at `tier` with nothing queued to come out, no operation, no aircraft through its doors yet, and no
+    /// rally point.
     pub fn at(tier: u8) -> Self {
         Self {
             tier,
@@ -74,6 +82,7 @@ impl TunnelState {
             operation: None,
             air_out: None,
             air_in: None,
+            rally: None,
         }
     }
 
@@ -149,6 +158,7 @@ impl StateHash for TunnelState {
             operation,
             air_out,
             air_in,
+            rally,
         } = self;
         tier.hash(h);
         // Only while something is queued, so that a Tunnel without a queue hashes as before the queue existed.
@@ -170,6 +180,11 @@ impl StateHash for TunnelState {
         if let Some(tick) = air_in {
             h.tag(4);
             tick.hash(h);
+        }
+        // And for the rally point: a Tunnel without one hashes as before it could have one.
+        if let Some(rally) = rally {
+            h.tag(5);
+            rally.hash(h);
         }
     }
 }
@@ -198,7 +213,8 @@ impl cap::Capability for TunnelCapability {
     }
 
     /// A Tunnel's eject queue (`crate::network`): a queued unit that is gone leaves it, and a rally order on an
-    /// object that is gone goes, so that the unit walks straight out and idles.
+    /// object that is gone goes, so that the unit walks straight out and idles (`Eject::order_dropped`). Its rally
+    /// point on an object that is gone resets as a producer's does (`production::ProductionCapability`'s).
     fn forget(&self, o: &mut cap::Object, gone: &cap::Gone) {
         if let Some(tunnel) = &mut o.tunnel {
             tunnel.eject.retain(|entry| !gone.is(entry.unit));
@@ -209,8 +225,10 @@ impl cap::Capability for TunnelCapability {
                     .is_some_and(|id| gone.is(id))
                 {
                     entry.order = None;
+                    entry.order_dropped = true;
                 }
             }
+            crate::production::rally::forget(&mut tunnel.rally, |id| gone.is(id) && !(gone.remembered)(id));
             // The expansion it was building is gone, cancelled or destroyed: its operation ends
             // (`sim/expansions.rs`).
             if (tunnel.operation).is_some_and(|operation| operation.site().is_some_and(|id| gone.is(id))) {
@@ -314,6 +332,7 @@ mod tests {
             eject: vec![Eject {
                 unit: ObjectId(7),
                 order: None,
+                order_dropped: false,
             }],
             ..TunnelState::at(1)
         };
@@ -412,5 +431,44 @@ mod tests {
             serde_json::json!({ "Upgrading": { "progress": { "progress": 5, "total": 480 }, "to": 2 } })
         );
         assert_eq!(serde_json::from_value::<Object>(json).unwrap(), t);
+    }
+
+    /// The rally point (`TunnelState::rally`): a Tunnel without one hashes and saves as before it could have one, its
+    /// file with no `rally` key, and such a file loads with none; one with one hashes apart, by its rally point, and
+    /// saves it.
+    #[test]
+    fn the_rally_point_is_hashed_and_saved_only_while_set() {
+        let hash = |state: &TunnelState| {
+            let mut h = StateHasher::new();
+            state.hash(&mut h);
+            h.finish()
+        };
+        let none = TunnelState::at(1);
+        let with = |rally| TunnelState {
+            rally: Some(rally),
+            ..TunnelState::at(1)
+        };
+        let at = glam::Vec2::new(500.0, 300.0);
+        let (point, object) = (with(Rally::Point(at)), with(Rally::Object { id: ObjectId(7), at }));
+        assert_ne!(hash(&point), hash(&none));
+        assert_ne!(hash(&point), hash(&with(Rally::Point(at + glam::Vec2::X))));
+        assert_ne!(hash(&object), hash(&point));
+        // Cleared, it hashes as one never set.
+        assert_eq!(
+            hash(&TunnelState {
+                rally: None,
+                ..point.clone()
+            }),
+            hash(&none)
+        );
+        // A file written before the rally point existed (no `rally` key) loads with none, and none saves so.
+        let loaded = serde_json::from_value::<TunnelState>(serde_json::json!({ "tier": 1 })).unwrap();
+        assert_eq!(loaded, none);
+        assert_eq!(serde_json::to_value(&none).unwrap(), serde_json::json!({ "tier": 1 }));
+        for state in [point, object] {
+            let json = serde_json::to_value(&state).unwrap();
+            assert!(json.get("rally").is_some(), "{json}");
+            assert_eq!(serde_json::from_value::<TunnelState>(json).unwrap(), state);
+        }
     }
 }

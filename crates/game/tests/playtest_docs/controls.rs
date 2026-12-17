@@ -395,18 +395,25 @@ fn table(rows: &[Row]) -> String {
 }
 
 /// A building's right-click (`systems/controls/interface.md > CommandPanel > Production Building Default
-/// Right-Click`), as the game resolves it: its rally point, if it has one. A unit's is the keys'.
+/// Right-Click`), as the game resolves it: its rally point, if it has one. A unit's is the keys'. A Tunnel's is also
+/// its EjectMenu's, and the units it ejects are the ones that go there (`factions/syndicate/tunnel_menus.md > Tunnel
+/// ObjectInterfaceState > Rally point`).
 fn right_click(kind: ObjectKind) -> Option<String> {
-    kind.def().structure.as_ref()?;
+    let tunnel = kind.def().structure.as_ref()?.tunnel.is_some();
     let capabilities = UnitCapabilities::of(OBJECT, kind, &Modes::default());
     match object_right_click(capabilities, &MapTarget::ground(Vec2::ZERO))? {
         Resolved::Rally(_) => Some(
             "**Right-click** sets its rally point, on the ground or on an object; on the building itself, it clears it."
-                .to_owned(),
+                .to_owned() + if tunnel { EJECTED_UNITS_RALLY } else { "" },
         ),
         _ => None,
     }
 }
+
+/// What a Tunnel's right-click adds: the same in its EjectMenu, and where the units it ejects go.
+const EJECTED_UNITS_RALLY: &str = " In the Eject menu too, which stays open. Each unit you eject goes there once out, \
+    as a new unit goes to its building's rally point; with none, it walks a grid unit out and waits. A unit an \
+    expansion trains follows that expansion's rally point instead.";
 
 /// A constructor's panel while it builds its first building and once that is ready (`Constructor`): the buttons it
 /// doesn't show while idle, the building named generically.

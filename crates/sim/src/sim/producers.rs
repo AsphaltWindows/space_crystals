@@ -52,9 +52,12 @@ fn producer(o: &Object) -> Option<(&Production, &'static ProductionDef)> {
 /// point (RallyPoint state must exist from the start of construction): until then a production
 /// of its own holds the rally point alone, nothing queued, which its completion keeps (`Sim::start_functions`), and it
 /// has none while it has no rally point, so that the states of games that set no such rally point are as they were
-/// before (the goldens).
+/// before (the goldens). A Tunnel, which produces nothing, holds it on its `TunnelState`, which it has from the start
+/// of its construction (`TunnelState::rally`).
 fn set_rally(o: &mut Object, rally: Option<Rally>) {
-    if o.is_operational() {
+    if let Some(tunnel) = &mut o.tunnel {
+        tunnel.rally = rally;
+    } else if o.is_operational() {
         if let Some(production) = &mut o.production {
             production.rally = rally;
         }

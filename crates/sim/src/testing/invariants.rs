@@ -655,10 +655,6 @@ fn floats_finite(o: &Object) -> bool {
             .chain(&orders.queue)
             .all(|order| order.slot.is_none_or(Vec2::is_finite) && order.kind.point().is_none_or(Vec2::is_finite))
     });
-    let rally = o
-        .production
-        .as_ref()
-        .and_then(|production| production.rally)
-        .is_none_or(|rally| rally.point().is_finite());
+    let rally = o.rally().is_none_or(|rally| rally.point().is_finite());
     core && mover && orders && rally
 }

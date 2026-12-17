@@ -5,6 +5,8 @@
 //!   Failure rule) and the units inside;
 //! - `eject`: the Eject command and the exit path;
 //! - `production`: the Hideout's units and their rally points;
+//! - `rally`: the Tunnel's rally point, through the gate, for the units a player's Eject brings out, and an
+//!   expansion's units, which follow their own;
 //! - `crowds`: lines and crowds at Side A, a single file and 40 Guards;
 //! - `saves`: a game with units inside replayed, saved and loaded, and the hash.
 //!
@@ -15,6 +17,7 @@ mod crowds;
 mod eject;
 mod enter;
 mod production;
+mod rally;
 mod saves;
 mod sides;
 

@@ -99,7 +99,10 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   Recruitment Hall has something queued, else `NothingQueued`; `SetRally` with a point on the
   map (`OffMap`) or an object the
   player sees or remembers, as for an order's target (`UnknownObject`, `NotVisible`; the producer itself
-  always). `Sim::validate` gives the interface the same answers for its buttons.
+  always), for the player's buildings that take a rally point (`production::takes_rally`), a Tunnel among them
+  (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`) but only in operation: a Tunnel site is dropped,
+  and `NotATunnel` if all are (`factions/syndicate/units/agent.md > While the Tunnel is under construction`).
+  `Sim::validate` gives the interface the same answers for its buttons.
 - **`Command::Construction { objects, command }`** (`construction.rs`, `sim/construction.rs`): the player's constructors
   carry out a `ConstructionCommand`: `Construct(kind)`, `CancelConstruction`, `CancelReady` or `Place { origin,
   orientation }` (the top-left tile of the turned footprint; the orientation optional in files, as for a debug spawn).
@@ -134,7 +137,8 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   in the player's network is free to leave: not reserved on a queue already (`NotInNetwork`) and past its transit delay
   (`InTransit`: **a reading**, the design's 2 s during which it can't be ejected anywhere refuses the click rather than
   queueing the unit). The gate picks the one inside longest (`Sim::next_out`, ties by id) and the command reserves it at
-  the end of the Tunnel's queue. The queue can't be cancelled, and goes with its Tunnel, its units staying in the
+  the end of the Tunnel's queue, with no order: it takes the Tunnel's rally point's as it comes out (*Production > Rally
+  points*). The queue can't be cancelled, and goes with its Tunnel, its units staying in the
   network. **`Upgrade`**: `Sim::can_upgrade` (*Tunnel upgrades*); **`Cancel`** ends the Tunnel's operation, an expansion
   or an upgrade (`NoOperation`).
 - **`Command::Holding { objects, command }`** (`HoldCommand`; *Object model > Buildings that hold

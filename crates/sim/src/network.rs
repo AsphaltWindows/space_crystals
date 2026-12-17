@@ -260,10 +260,16 @@ pub struct Eject {
     /// The reserved unit, held in the Tunnel owner's network.
     pub unit: ObjectId,
     /// The order it gets as it comes out: a produced unit's default command on its producer's rally point
-    /// (`factions/syndicate/structures/README.md > Rally Point Behavior`). `None` for a
-    /// player's Eject, and for a rally order whose target left the game meanwhile: the unit then walks straight out
-    /// and idles.
+    /// (`factions/syndicate/structures/README.md > Rally Point Behavior`). `None` for a player's Eject, whose unit
+    /// takes the Tunnel's rally point's order as it comes out (`TunnelState::rally`), and for a rally order whose
+    /// target left the game meanwhile ([`Eject::order_dropped`]).
     pub order: Option<crate::orders::OrderKind>,
+    /// Whether `order` was a produced unit's rally order whose target left the game meanwhile: the unit walks straight
+    /// out and idles, as with no rally point, rather than taking the Tunnel's, which is not for the units an expansion
+    /// produces (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`, Rally point). Left out of files
+    /// and of the hash while false.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub order_dropped: bool,
 }
 
 impl StateHash for Place {
@@ -323,9 +329,17 @@ impl StateHash for Held {
 
 impl StateHash for Eject {
     fn hash(&self, h: &mut StateHasher) {
-        let Eject { unit, order } = self;
+        let Eject {
+            unit,
+            order,
+            order_dropped,
+        } = self;
         unit.hash(h);
         order.hash(h);
+        // Only while set, under a tag of its own: the entries that could exist before it hash as they did.
+        if *order_dropped {
+            h.tag(1);
+        }
     }
 }
 
@@ -384,5 +398,49 @@ mod tests {
         held.object.hp = Some(119.99);
         held.regenerate(Research::NONE);
         assert_eq!(held.object.hp, Some(120.0));
+    }
+
+    /// [`Eject::order_dropped`]: an entry without the mark hashes and saves as before it could have it, its file with
+    /// no `order_dropped` key, and such a file loads unmarked; a marked one hashes apart from a player's Eject's entry,
+    /// which has no order either, and saves the mark.
+    #[test]
+    fn a_dropped_order_is_hashed_and_saved_only_while_set() {
+        let hash = |entry: Eject| {
+            let mut h = StateHasher::new();
+            entry.hash(&mut h);
+            h.finish()
+        };
+        let entry = Eject {
+            unit: ObjectId(7),
+            order: None,
+            order_dropped: false,
+        };
+        let dropped = Eject {
+            order_dropped: true,
+            ..entry
+        };
+        let to = crate::orders::Target::Point(Vec2::new(500.0, 300.0));
+        let ordered = Eject {
+            order: Some(crate::orders::OrderKind::Move(to)),
+            ..entry
+        };
+        assert_ne!(hash(dropped), hash(entry));
+        assert_ne!(hash(ordered), hash(entry));
+        assert_ne!(hash(ordered), hash(dropped));
+        // Unmarked, it hashes as an entry that never had the mark.
+        assert_eq!(
+            hash(Eject {
+                order_dropped: false,
+                ..dropped
+            }),
+            hash(entry)
+        );
+        // A file written before the mark existed (no `order_dropped` key) loads unmarked, and unmarked saves so.
+        let loaded = serde_json::from_value::<Eject>(serde_json::json!({ "unit": 7, "order": null })).unwrap();
+        assert_eq!(loaded, entry);
+        let json = serde_json::to_value(entry).unwrap();
+        assert!(json.get("order_dropped").is_none(), "{json}");
+        let json = serde_json::to_value(dropped).unwrap();
+        assert_eq!(serde_json::from_value::<Eject>(json).unwrap(), dropped);
     }
 }

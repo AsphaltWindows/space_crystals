@@ -543,7 +543,14 @@ Portals > Portal Exits (energy doorway)`).
   tick `rally::follow` (`Sim::follow_targets`) notes where the owner sees the object: an **enemy unit** leaving its
   sight turns the rally into a ground rally at its last-seen position, so an enemy dying in the fog changes nothing; a
   **structure** or a resource stays the rally out of sight, at its last-known position, until the owner sees its place
-  without it, and a rally may be set on one the owner only remembers.
+  without it, and a rally may be set on one the owner only remembers. **A Tunnel** takes one too, for the units it
+  ejects (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`, Rally point), set by the same
+  `SetRally`; it produces nothing, so it holds it on its `TunnelState::rally`, hashed and saved only while set
+  (`Object::rally` and `rally_mut` give a building's wherever it is held, for `rally::follow`, the removal's forget and
+  the indicator). A unit a player's Eject brings out takes its default command on it as it comes out
+  (`Sim::exit_order`, on either lane), with none a Move 1 grid unit straight out; a unit an expansion produces keeps its
+  expansion's (`factions/syndicate/structures/README.md > Rally Point Behavior`), and walks out and idles once that
+  target left the game (`Eject::order_dropped`). Tests: `tests/tunnel_network/rally.rs`.
 - **On an unfinished building** (the rally point can be set on a building under construction or transformation, for
   every faction): a type takes one if it has one finished (`production::takes_rally`: a `ProductionDef` and no
   `ResearchDef`, so the Barracks, the portals, the Hideout, the Recruitment Hall, the Armory, the Altar, the Cathedral,
@@ -551,8 +558,10 @@ Portals > Portal Exits (energy doorway)`).
   expansion's included, or under Warp In. Its functions held back (`Object::production` is `None`), it holds a
   `Production` with the rally alone while one is set, and `None` again once it is cleared, so a game that sets none
   keeps its hashes (the goldens'), but for a vehicle building's site, which holds its default one from its placement
-  (below). The gate's `SetRally` takes the player's buildings of such a type, finished or not; its other production
-  commands only producers at work (`Object::is_operational`), so a Train to the site is `NoProducers`.
+  (below). The gate's `SetRally` takes the player's buildings of such a type, finished or not, but a Tunnel only in
+  operation, as its other commands (`factions/syndicate/units/agent.md > While the Tunnel is under construction`): a
+  Tunnel site is dropped, and `NotATunnel` if all are (`production::takes_rally_unfinished`, the panel's rule); its
+  other production commands only producers at work (`Object::is_operational`), so a Train to the site is `NoProducers`.
   `Sim::start_functions` keeps the rally as the functions start (the rally point is kept when the building completes); a
   cancelled Warp In takes it away with the portal. Tests: `tests/cults_construction/rally.rs` (Verification in the sim,
   a Storage's and a Garrison's sites), `tests/warp_in/rally.rs` (a portal kept through completion and lost with a

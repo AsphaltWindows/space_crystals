@@ -228,8 +228,8 @@ fn forget_seen_gone(o: &mut Object, gone: &[ObjectId]) {
         }
         orders.queue.retain(|order| !ends(order, None));
     }
-    if let Some(production) = &mut o.production {
-        production.forget(is_gone);
+    if let Some(rally) = o.rally_mut() {
+        production::rally::forget(rally, is_gone);
     }
 }
 

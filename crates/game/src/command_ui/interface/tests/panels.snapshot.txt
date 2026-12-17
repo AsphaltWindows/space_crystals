@@ -200,8 +200,9 @@ DefaultState
   W ExpandMenu [Expand] "Expand Tunnel" Common -> OpenExpandMenu
   E EjectMenu [Eject] "Eject" Common -> OpenEjectMenu
   X CancelOperation [Cancel] "Cancel Operation" Disabled why=Refused(NoOperation(ObjectId(1))) -> Nothing
-  offers [EjectMenu, Eject(Guard), Eject(Agent), Eject(Grenadier), Eject(AssaultBike), Eject(Shadebringer), Eject(LaserBattery), Eject(SubterraneanTransport), Eject(Phantom), Eject(Specter), Eject(Prism), ExpandMenu, Expand(Hideout), Expand(OpticsLab), Expand(ChemicalPlant), Expand(LaserTurret), Expand(Vault), Expand(VehicleAssembly), Expand(Forge), Expand(NullChamber), Expand(AerospaceAssembly), Expand(OrbitalCommand), CancelOperation, UpgradeTunnel]
-  right-click None
+  C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)
+  offers [SetRallyPoint, EjectMenu, Eject(Guard), Eject(Agent), Eject(Grenadier), Eject(AssaultBike), Eject(Shadebringer), Eject(LaserBattery), Eject(SubterraneanTransport), Eject(Phantom), Eject(Specter), Eject(Prism), ExpandMenu, Expand(Hideout), Expand(OpticsLab), Expand(ChemicalPlant), Expand(LaserTurret), Expand(Vault), Expand(VehicleAssembly), Expand(Forge), Expand(NullChamber), Expand(AerospaceAssembly), Expand(OrbitalCommand), CancelOperation, UpgradeTunnel]
+  right-click Some(Rally(Point(Vec2(100.0, 100.0))))
 ExpandMenu
   Q Expand(Hideout) [HI] "Build Hideout" Disabled why=Refused(InsufficientCrystals) -> Nothing
   W Expand(OpticsLab) [OL] "Build Optics Lab" Disabled why=Refused(InsufficientCrystals) -> Nothing

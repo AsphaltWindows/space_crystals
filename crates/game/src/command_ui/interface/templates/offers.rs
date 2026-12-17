@@ -1,7 +1,7 @@
 //! What a type offers (`systems/controls/interface.md > ObjectInterfaceState[ObjectEnum]`): every command its
 //! panel may show ([`commands`]), and whether it offers a command ([`offers`]).
 
-use sc_sim::production::takes_rally;
+use sc_sim::production::takes_rally_unfinished;
 use sc_sim::{RecruitKind, ResearchDef, construction, transform};
 
 use super::{BuildMenu, PanelCommand, constructs, cults, grid, menu_grid, place_slot, syndicate};
@@ -16,9 +16,9 @@ const UNFINISHED: [PanelCommand; 3] = [
 ];
 
 /// Whether an unfinished building of type `kind` offers `command` ([`UNFINISHED`]): its Cancels, and its C if it will
-/// produce or release units (`sc_sim::production::takes_rally`, the gate's rule).
+/// produce or release units (`sc_sim::production::takes_rally_unfinished`, the gate's rule: not a Tunnel's site).
 fn unfinished_offers(kind: sc_sim::ObjectKind, command: PanelCommand) -> bool {
-    UNFINISHED.contains(&command) && (command != PanelCommand::SetRallyPoint || takes_rally(kind))
+    UNFINISHED.contains(&command) && (command != PanelCommand::SetRallyPoint || takes_rally_unfinished(kind))
 }
 
 /// Every command objects of type `ty` (a kind: a finished one) may show, in any state ([`state_grid`]): an unfinished

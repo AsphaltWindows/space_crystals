@@ -13,6 +13,9 @@
 //! - **A vehicle building's default**: a building whose type says so (`ProductionDef::default_rally`: the Junkyard's,
 //!   the Factory's) starts with a rally point straight out of its exit side, its site from its placement on; an
 //!   ordinary rally point, which the rally commands move or clear.
+//! - **A Tunnel's** (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`, Rally point): a Tunnel
+//!   produces nothing, so it holds its rally point on its `TunnelState`, not a `Production`; [`Object::rally`] reads a
+//!   building's wherever it is held. The units it ejects take it as they come out (`Sim::eject_next`).
 
 use std::collections::BTreeMap;
 
@@ -50,13 +53,52 @@ impl Rally {
 /// Whether a building of `kind` has a RallyPoint (`factions/gdo/structures/barracks.md > BarracksInstanceState`): one
 /// that produces or releases units, by its type's `ProductionDef`, but not a research structure, whose staff walk
 /// straight out of its exit side (`factions/cults/structures/temple.md > Placeholder stats`: its panel has no Set Rally
-/// Point). It has one from the start of its construction or transformation (`systems/controls/selection.md >
+/// Point); and a Tunnel, for the units it ejects (`factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`,
+/// Rally point). It has one from the start of its construction or transformation (`systems/controls/selection.md >
 /// SelectionGroup`), so the gate takes its `SetRally` then too
-/// (`Sim::check_production`), and the interface offers it. A building that never produces nor releases units has none,
-/// unfinished or not: a Storage, and the Garrison, which lets its units out but has no rally point
-/// (`factions/cults/structures/garrison.md > Placeholder stats > Panel`).
+/// (`Sim::check_production`), and the interface offers it, but a Tunnel's ([`takes_rally_unfinished`]). A building that
+/// never produces nor releases units has none, unfinished or not: a Storage, and the Garrison, which lets its units out
+/// but has no rally point (`factions/cults/structures/garrison.md > Placeholder stats > Panel`).
 pub fn takes_rally(kind: ObjectKind) -> bool {
-    (kind.def().structure.as_ref()).is_some_and(|s| s.production.is_some() && s.research.is_none())
+    (kind.def().structure.as_ref())
+        .is_some_and(|s| (s.production.is_some() && s.research.is_none()) || s.tunnel.is_some())
+}
+
+/// Whether an unfinished building of `kind` (a site, or transforming) takes a rally point: one that [`takes_rally`],
+/// but a Tunnel, whose site takes no command but Cancel
+/// (`factions/syndicate/units/agent.md > While the Tunnel is under construction`), the gate refusing it as its Enter,
+/// Eject and Expand (`Sim::check_production`).
+pub fn takes_rally_unfinished(kind: ObjectKind) -> bool {
+    takes_rally(kind) && kind.def().structure.as_ref().is_some_and(|s| s.tunnel.is_none())
+}
+
+impl Object {
+    /// The building's RallyPoint, wherever it is held: a Tunnel's on its `TunnelState`, any other's on its
+    /// `Production` (module docs).
+    pub fn rally(&self) -> Option<Rally> {
+        match &self.tunnel {
+            Some(tunnel) => tunnel.rally,
+            None => self.production.as_ref().and_then(|production| production.rally),
+        }
+    }
+
+    /// Where [`Object::rally`] is held, to change it; `None` for an object that holds none (an unfinished producer
+    /// holds one only once it is given one: `Sim`'s `set_rally`).
+    pub(crate) fn rally_mut(&mut self) -> Option<&mut Option<Rally>> {
+        match &mut self.tunnel {
+            Some(tunnel) => Some(&mut tunnel.rally),
+            None => self.production.as_mut().map(|production| &mut production.rally),
+        }
+    }
+}
+
+/// Drops `rally` if it is on an object that is gone (`factions/gdo/structures/barracks.md > RallyPoint behavior`).
+pub(crate) fn forget(rally: &mut Option<Rally>, is_gone: impl Fn(ObjectId) -> bool) {
+    if let Some(Rally::Object { id, .. }) = *rally
+        && is_gone(id)
+    {
+        *rally = None;
+    }
 }
 
 /// The RallyPoint `building` starts with as it comes into the game (`Sim::new_object`), a site from the start of its
@@ -93,7 +135,7 @@ pub fn is_enemy(player: Option<PlayerId>, target: &Object) -> bool {
 pub(crate) fn follow(objects: &mut BTreeMap<ObjectId, Object>, vision: &Vision) {
     let mut changed: Vec<(ObjectId, Option<Rally>)> = Vec::new();
     for o in objects.values() {
-        let Some(Rally::Object { id, at }) = o.production.as_ref().and_then(|p| p.rally) else {
+        let Some(Rally::Object { id, at }) = o.rally() else {
             continue;
         };
         let Some(target) = objects.get(&id) else {
@@ -113,9 +155,9 @@ pub(crate) fn follow(objects: &mut BTreeMap<ObjectId, Object>, vision: &Vision) 
             changed.push((o.id, rally));
         }
     }
-    for (producer, rally) in changed {
-        if let Some(production) = objects.get_mut(&producer).and_then(|o| o.production.as_mut()) {
-            production.rally = rally;
+    for (building, rally) in changed {
+        if let Some(slot) = objects.get_mut(&building).and_then(Object::rally_mut) {
+            *slot = rally;
         }
     }
 }

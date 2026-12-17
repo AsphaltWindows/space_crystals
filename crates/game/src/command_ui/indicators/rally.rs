@@ -37,11 +37,12 @@ pub struct RallyIndicator {
 }
 
 /// The rally points of the selected producers of the player whose `sight` this is, in the producers' id order: one
-/// for each that has one. Several producers on one rally point each have theirs, each with its line.
+/// for each that has one, a Tunnel's too (`> Indicator assignments`, Rally points). Several producers on one rally
+/// point each have theirs, each with its line.
 pub fn rally_indicators(sim: &Sim, sight: &Sight, states: &ControlStates) -> Vec<RallyIndicator> {
     own_selected(sim, states, sight.player())
         .filter_map(|producer| {
-            let rally = producer.production.as_ref()?.rally?;
+            let rally = producer.rally()?;
             Some(RallyIndicator {
                 producer: producer.id,
                 marker: rally_marker(sim, sight, rally)?,
@@ -121,9 +122,51 @@ fn footprint_exit(producer: &Object, to: Vec2) -> Option<Vec2> {
 #[cfg(test)]
 mod tests {
     use sc_sim::testing::ScenarioBuilder;
-    use sc_sim::{ObjectKind, PlayerId, SpawnAt, TilePos};
+    use sc_sim::{Command, Faction, ObjectKind, PlayerId, ProductionCommand, SpawnAt, Target, TilePos};
 
     use super::*;
+    use crate::selection::Selection;
+
+    /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState > Rally point`: a selected Tunnel's rally
+    /// point is listed, its line leaving the Tunnel's footprint, a Tier 1 Tunnel on tiles (8, 4) to (11, 7), x
+    /// 512..768 and y 256..512; nothing while the Tunnel isn't selected.
+    #[test]
+    fn a_selected_tunnels_rally_point_is_listed_with_its_line() {
+        let p1 = PlayerId(1);
+        let mut t = ScenarioBuilder::new(&vec![".".repeat(30); 16].join("\n"))
+            .faction(p1, Faction::Syndicate)
+            .spawn(ObjectKind::Tunnel, Some(p1), SpawnAt::Tile(TilePos::new(8, 4)))
+            .start();
+        let tunnel = ObjectId(1);
+        let at = Vec2::new(1600.0, 384.0);
+        let command = ProductionCommand::SetRally(Target::Point(at));
+        t.at(
+            1,
+            p1,
+            Command::Production {
+                objects: vec![tunnel],
+                command,
+            },
+        );
+        t.run_until(1);
+        let sim = t.sim();
+        let sight = Sight::new(sim, p1, false);
+        let mut states = ControlStates::default();
+        assert!(rally_indicators(sim, &sight, &states).is_empty(), "not selected");
+        states.of_mut(p1).selection = Selection::new([(tunnel, ObjectKind::Tunnel)]);
+        let marker = Indicator::Location { at, color: MOVE_COLOR };
+        assert_eq!(
+            rally_indicators(sim, &sight, &states),
+            [RallyIndicator {
+                producer: tunnel,
+                marker
+            }]
+        );
+        assert_eq!(
+            footprint_exit(sim.object(tunnel).unwrap(), at),
+            Some(Vec2::new(768.0, 384.0))
+        );
+    }
 
     /// The line starts where it leaves the producer's footprint: a Barracks on tiles (8, 4) to (10, 5), x 512..704
     /// and y 256..384.

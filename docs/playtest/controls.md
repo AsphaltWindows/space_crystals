@@ -641,6 +641,9 @@ No commands: Generator (GN), Extraction Plate (EP), Industrial Powerplant (IP), 
 | E → X | SPR | Eject Specter |  |
 | E → C | PRM | Eject Prism |  |
 | X | Cancel | Cancel Operation |  |
+| C | Rally | Set Rally Point | click a target |
+
+**Right-click** sets its rally point, on the ground or on an object; on the building itself, it clears it. In the Eject menu too, which stays open. Each unit you eject goes there once out, as a new unit goes to its building's rally point; with none, it walks a grid unit out and waits. A unit an expansion trains follows that expansion's rally point instead.
 
 **Before it is finished:** X Cancel Construction.
 
