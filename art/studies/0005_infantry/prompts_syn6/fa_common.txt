@@ -1,0 +1,8 @@
+Three images are attached. The first is concept art of one infantry unit for a real-time strategy game, seen from the game's fixed camera, looking down at about 53 degrees, orthographic, the unit facing toward the lower right and standing on plain dirt. The second is a rough 3D block-out of the same unit in the same view, showing how its right forearm and launcher should be arranged. The third is a close-up of the same unit's right forearm and launcher seen from its side, showing the look they should have.
+
+Edit the first image: change only the right arm's launcher and the way the right forearm holds it, arranged as in the block-out and looking like the third image:
+- the right forearm held level, inside a closed, faceted sleeve of dark machined steel, the hand inside it;
+- under the sleeve, by the elbow, a short upright strut; at its foot a squared receiver block with one small amber light strip on its side;
+- from the receiver, a short, wide launcher tube in a flat-sided, squared housing, tilted up about 20 degrees, passing through a collar under the sleeve's front edge, its muzzle a short plain ring just past the front of the sleeve;
+- on the sleeve's outer side a small graduated arc with a pointer, and a folding ladder sight on its top.
+Remove the old launcher, its round drum and its barrel, entirely. Keep everything else exactly as it is: the head, the body, the harness and the bandolier, the backpack, the left arm, the legs and their stilts, the colours, the ground, the framing, and the figure's size and place in the frame; where the old launcher was, paint what it hid. Never crop and never zoom in. No brass, no copper, no leather, no wood, no text.

@@ -198,25 +198,23 @@ def module(body, M, foot, collar, u, n, w, inner, span):
     Returns the muzzle's back."""
     r0, r1 = -0.95, 1.05                             # the receiver along the barrel from the hinge: back, front
     rc = add(foot, mul(n, -0.12))                    # its centre line, a little under the barrel's
-    seg('recv', add(rc, mul(u, r0)), add(rc, mul(u, r1)), 1.25, 1.55, M['frame'], body)
+    seg('recv', add(rc, mul(u, r0)), add(rc, mul(u, r1)), 1.55, 1.75, M['frame'], body)
     seg('recv_rail', add(add(rc, mul(u, r0 + 0.1)), mul(n, 0.82)), add(add(rc, mul(u, r1 - 0.1)), mul(n, 0.82)),
         0.7, 0.14, M['worn'], body)
-    seg('recv_light', add(add(rc, mul(u, r0 + 0.35)), add(mul(w, 0.63), mul(n, 0.3))),
-        add(add(rc, mul(u, r0 + 1.05)), add(mul(w, 0.63), mul(n, 0.3))), 0.08, 0.2, M['glow'], body)
-    seg('recv_latch', add(add(rc, mul(u, r1 - 0.45)), add(mul(w, 0.66), mul(n, -0.35))),
-        add(add(rc, mul(u, r1 - 0.05)), add(mul(w, 0.66), mul(n, -0.35))), 0.12, 0.32, M['worn'], body)
+    seg('recv_light', add(add(rc, mul(u, r0 + 0.35)), add(mul(w, 0.78), mul(n, 0.3))),
+        add(add(rc, mul(u, r0 + 1.05)), add(mul(w, 0.78), mul(n, 0.3))), 0.08, 0.2, M['glow'], body)
+    seg('recv_latch', add(add(rc, mul(u, r1 - 0.45)), add(mul(w, 0.81), mul(n, -0.35))),
+        add(add(rc, mul(u, r1 - 0.05)), add(mul(w, 0.81), mul(n, -0.35))), 0.12, 0.32, M['worn'], body)
     hp = add(add(foot, mul(u, r1 - 0.05)), mul(inner, 0.66))    # the tube's hinge, on the inner side
     rod('barrel_hinge', add(hp, mul(n, -0.55)), add(hp, mul(n, 0.55)), 0.13, M['worn'], body, verts=8)
     b1 = add(collar, mul(u, span * MOD_BEYOND))
-    rod('barrel', add(foot, mul(u, r1)), b1, MOD_R, M['steel'], body, verts=18)
-    g1 = r1 + (length(sub(b1, foot)) - r1) * 0.5     # the ribbed guard over the tube's rear half
-    rod('barrel_guard', add(foot, mul(u, r1)), add(foot, mul(u, g1)), MOD_R + 0.07, M['frame'], body, verts=18)
-    for i in range(4):
-        k = r1 + 0.3 + (g1 - r1 - 0.6) * i / 3
-        rod(f'barrel_rib{i}', add(foot, mul(u, k - 0.07)), add(foot, mul(u, k + 0.07)), MOD_R + 0.13, M['worn'], body,
-            verts=18)
-    rod('muzzle', b1, add(b1, mul(u, 0.3)), MOD_R + 0.07, M['worn'], body, verts=18)
-    rod('collar_ring', add(collar, mul(u, -0.35)), add(collar, mul(u, 0.35)), MOD_R + 0.28, M['worn'], body, verts=16)
+    # the tube in a flat-sided, squared housing, only the muzzle ring round (S6-C-GR159, picked 2026-12-17; the round
+    # tube with a ribbed guard of the first paint-overs, S6-B-GR138/139, read too much like the drum launchers)
+    hw = 2 * MOD_R + 0.25
+    seg('barrel', add(foot, mul(u, r1 - 0.1)), add(b1, mul(u, -0.05)), hw, hw, M['steel'], body)
+    rod('muzzle', add(b1, mul(u, -0.1)), add(b1, mul(u, 0.35)), MOD_R + 0.02, M['worn'], body, verts=18)
+    rod('muzzle_bore', add(b1, mul(u, 0.3)), add(b1, mul(u, 0.37)), MOD_R - 0.18, M['rubber'], body, verts=14)
+    seg('collar_ring', add(collar, mul(u, -0.35)), add(collar, mul(u, 0.35)), hw + 0.35, hw + 0.35, M['worn'], body)
     return b1
 
 
