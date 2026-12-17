@@ -116,3 +116,10 @@
 - Found on L10-P-SM30: round 15's NB2 edit had given the leg on the image's right (his left) a bulky pale knee pad and a wide shin plate; the other thigh kept a pale strip beside the holstered gun.
 - Its legs lie exactly over the Legionnaire (Sabre)'s, LC28 moved 96 px down (same block-out pose). `legs_col16.py` copies LC28's right leg from the knee down and its left leg below the hand, tone-fitted: L10-P-SM35. A first pass (SM31, lower legs only) with NB2 thigh repaints (prompts_col16e/th, SM32-34) wasn't used.
 - Side-by-side page version 3: Legionnaire LC28 + LG7, Slinger SM35 + LG52. Codes in $S/col16f/CODES.txt; next free L10-P-SM36, L5-N-LG53, round col17.
+
+## 2026-12-16 — Slinger round 17: the Legionnaire (Rifle)'s left thigh on both
+- The user: "Aaaa... Just copy the thighs from the legionnaire holding the gun to the slinger holding the gun. And for the slinger holding the launcher's left thigh copy the left thigh from legionnaire holding the gun".
+- All three legs line up with LG7 moved 96 px (no shift at knees, shins, boots). The upright one's right thigh was LG7's already; its left thigh was round 15's repaint (a longer, wider plate).
+- LG7's sabre covers the top third of its left thigh (hilt, pale scabbard, a dark holder). A first try filled that by blending neighbouring suit colours: flat patches and a dark wedge; not used. NB2 took the sabre off LG7 (prompts_col17e/sb: LG53-55); LG55 kept the rest within 3-5 levels.
+- `thighs_col17.py`: LG55's left thigh, aligned and tone-matched, into LG52 (hip to knee): L5-N-LG56; and into SM35 round the hand and the holstered gun: L10-P-SM36.
+- Side-by-side page version 4. Codes in $S/col17f/CODES.txt; next free L10-P-SM37, L5-N-LG57, round col18.

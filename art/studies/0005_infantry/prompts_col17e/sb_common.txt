@@ -1,0 +1,5 @@
+This is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+Make one change, and keep everything else in the image exactly as it is: the camera and framing; the figure, its pose, its arms and hands; the helmet and its eyes; the rifle in his hands; the armour and its colours; both legs, their plates, knees, shins and boots; the tail; the light, the ground and the shadows. Add no other objects or figures, no text, no frame and no interface.
+
+The change: remove the sheathed sword that hangs at his hip on the image's left: its hilt, its pale curved scabbard that runs back over the tail, and the dark holder that hangs from the hilt down the front of his thigh. Where they were, show what was behind them: the tail, and his thigh as it looks without the sword, in the same dark suit as the rest of the leg, with the narrow pale plate down the front of the thigh, and the thigh's outline. Keep the thigh's shape and pose exactly as they are.
