@@ -77,6 +77,6 @@ Numbers: see Placeholder stats below.
 ## AttackAttributes - None (placeholder: no weapon; for Augmentation it is **armed**, i.e. it gets only the MaxHP and speed parts of increments. To confirm with the user.)
 ## Energy - MaxEnergy 200 (**250** with Fervor, Temple one-off, user 2026-12-14: factions/cults/structures/temple.md > Fervor); starts at 50; regenerates 0.5 per second (**0.625** with Fervor (user, 2026-12-16: max-energy upgrades raise regeneration by the same 25%: systems/mechanics/energy_and_effects.md > Energy pools))
 ## Shroud numbers - cloud radius **3 grid units** around the Disciple; drains **5 energy per second**; its **own regeneration continues while channelling** (user, 2026-11-26; Q0113), so the net drain is 4.5/s, about 44 s from full; needs at least **10 energy** to start; hotkey **R** (R starts the channel; Stop or another order cancels it; Q0112: R, as the other units that add an ability to the combat panel; Q stays Move)
-## Cost - Cathedral: 1 Recruit, 75 Space Crystals, 320 frames
+## Cost - Cathedral: 1 Recruit, 75 Space Crystals, **5 s** (user, 2026-12-17; was 320 frames, 20 s; the price is kept for playtesting)
 ## Mirage numbers - **25 energy** (user, 2026-12-16; was 50, designer placeholder); illusions appear **1 grid unit** from the Disciple's centre (centre to centre); hotkey **F** (designer placeholders, 2026-11-27; W is the panel's Reverse slot)
 ## ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **R: Shroud** and **F: Mirage**

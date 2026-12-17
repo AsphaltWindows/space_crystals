@@ -3208,3 +3208,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Grenadier cost kept 150 / 10 s (0807).
 - Militant cost kept (final): 20 + Recruit, 2 s (0808).
 - Gunner cost kept for playtesting: 40 + Recruit, 2 s (0809).
+- 2026-12-17: Disciple training 5 s (0810), price 75 + Recruit kept.
