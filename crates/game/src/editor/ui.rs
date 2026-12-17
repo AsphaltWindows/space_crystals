@@ -119,6 +119,7 @@ impl Plugin for EditorUiPlugin {
                         (
                             super::arena::layout::rebuild_side_kinds,
                             super::arena::layout::rebuild_side_research,
+                            super::arena::layout::update_side_totals,
                             super::arena::layout::show_side_parts,
                         )
                             .run_if(in_state(AppScreen::ArenaSetup)),

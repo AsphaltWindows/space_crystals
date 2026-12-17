@@ -11,6 +11,7 @@ mod ground;
 mod placement;
 mod research;
 mod start;
+mod totals;
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};

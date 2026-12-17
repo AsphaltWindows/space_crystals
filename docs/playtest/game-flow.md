@@ -84,6 +84,11 @@ A replay starts in **full vision**, playing at 1x. Try:
   level line (weapon and armour upgrades) has a button per level from 0, the side's level lit, and each one-off research
   a button of its own, lit while it is on. Level 2 gives the side levels 1 and 2 of that line, 0 none of them; Undo and
   Redo take each change back and forward. The side's line under its faction counts the research it has.
+- Under each side's faction, two lines total what the side would cost: its army (the units and structures placed) and,
+  apart, its research; they stay in view under Units and under Research alike. Each reads Space Crystals, then
+  Supplies, Flux and Recruits where something costs them: six Peacekeepers read 420 Space Crystals, a Colonists'
+  Psion adds its Flux, a Cults' Disciple its Recruit, and a research level shows on the research line only. Placing,
+  deleting, a research change, a faction change, Undo and Redo change them at once.
 - Choose the side you play and the AI's mode for the other side.
 - **Start** is off until the setup has no problem; a click there while it is off says why. Start begins the fight with
   nothing moving until then; the other side is played by the combat AI in the mode chosen.
@@ -109,8 +114,8 @@ In the fight, **F10** opens the playtest menu: **Resume**, **Restart**, **Edit**
   Quit.
 - **Quit** returns to the main menu; its **Arena** then opens a blank setup again.
 
-Not there yet: moving and turning placed objects, each Cults unit's own augmentation (Enhanced Constitution and Improved
-Metabolism on or off), prices.
+Not there yet: moving and turning placed objects, and each object's own settings: a structure's occupants, a caster's
+energy, each Cults unit's augmentation (Enhanced Constitution and Improved Metabolism on or off).
 
 ## The Map Editor from the menu
 

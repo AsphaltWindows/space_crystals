@@ -1,9 +1,11 @@
-//! An Arena setup's screen's fixed structure (`core/arena.md > Setup`), spawned on entering the screen and despawned
-//! on leaving it: the toolbar, the setup's name and the saved setups (`core/arena.md > After a fight`) and the ground's
-//! tools on the left, each side's faction and the fight's choices on the right, the status line, the F1 help and the
-//! leave dialog. The texts that follow the setup are [`crate::editor::ui::texts`]'.
+//! An Arena setup's screen's fixed structure (`core/arena.md > Setup`), spawned on entering the screen and despawned on
+//! leaving it: the toolbar, the setup's name and the saved setups (`core/arena.md > After a fight`) and the ground's
+//! tools on the left, each side's faction, running cost totals and objects and research, and the fight's choices on the
+//! right, the status line, the F1 help and the leave dialog. The texts that follow the setup are
+//! [`crate::editor::ui::texts`]'.
 
 use bevy::prelude::*;
+use sc_sim::economy::Price;
 use sc_sim::{Faction, PlayerId};
 
 use super::fight::{MODES, mode_label};
@@ -96,6 +98,9 @@ fn spawn_sides(panel: &mut ChildSpawnerCommands) {
             }
         });
         panel.spawn((PanelText::Side(side), label("", SMALL_VH, TEXT)));
+        for research in [false, true] {
+            panel.spawn((SideTotals { side, research }, label("", SMALL_VH, TEXT)));
+        }
         panel.spawn(row()).with_children(|r| {
             r.spawn(small_button("Units", EditorAction::ShowSideResearch(side, false)));
             r.spawn(small_button("Research", EditorAction::ShowSideResearch(side, true)));
@@ -231,6 +236,59 @@ pub fn rebuild_side_research(
             }
         });
     }
+}
+
+/// A side's running cost totals (`core/arena.md > Setup > Running cost totals`), under its faction whichever of its
+/// parts is shown: its army's, or its research's, on a line of its own.
+#[derive(Component)]
+pub struct SideTotals {
+    pub side: PlayerId,
+    pub research: bool,
+}
+
+/// Writes each side's totals anew from `sc_sim::ArenaSide::totals` when the document changed (one spawned since
+/// shows none), as [`rebuild_side_kinds`] fills its palette.
+pub fn update_side_totals(doc: Res<EditorDoc>, mut texts: Query<(Ref<SideTotals>, &mut Text)>) {
+    let Some(start) = doc.arena() else {
+        return;
+    };
+    for (totals, mut text) in &mut texts {
+        if !doc.is_changed() && !totals.is_added() {
+            continue;
+        }
+        let Some(side) = start.sides.get(side_index(totals.side)) else {
+            continue;
+        };
+        let all = side.totals();
+        let value = if totals.research {
+            format!("Research: {}", figures(all.research))
+        } else {
+            format!("Army: {}", figures(all.army))
+        };
+        if text.0 != value {
+            text.0 = value;
+        }
+    }
+}
+
+/// A price's figures, its resources named as the HUD names them (`crate::hud::resources`): its Space Crystals, then
+/// its Supplies, Flux and Recruits, each where it isn't zero.
+fn figures(price: Price) -> String {
+    let mut figures = vec![format!("{} Space Crystals", price.crystals)];
+    match price.supplies {
+        0 => {}
+        1 => figures.push("1 Supply".into()),
+        n => figures.push(format!("{n} Supplies")),
+    }
+    if price.flux > 0 {
+        figures.push(format!("{} Flux", price.flux));
+    }
+    match price.recruits {
+        0 => {}
+        1 => figures.push("1 Recruit".into()),
+        n => figures.push(format!("{n} Recruits")),
+    }
+    figures.join(", ")
 }
 
 /// Shows each side's part its switch shows, and hides the other (`EditorUi::side_research`).
