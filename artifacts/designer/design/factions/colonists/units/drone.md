@@ -23,13 +23,14 @@ The Colonists' worker unit. Gathers Space Crystals and deploys into Beacons (see
 With 5 BeaconCapacity per Beacon and the Drone's own 1 freed when it starts deploying, each Beacon is a net +6: beyond the starting 10 BeaconCapacity, roughly every 6th Drone must deploy as a Beacon to keep Drone production going.
 
 ## UnitBaseAttributes[HoverVehicle]:
-- TurnRate: 45 degrees/frame
-- ForwardAcceleration: 0.9 space units/frame squared
-- OmniDirectionalAcceleration: 0.3 space units/frame squared
-- DragRatio: 0.15 per frame
+- **Top speed 192 su/s** (3 grid units per second; user, 2026-12-16: **as fast as the Agent**, the Syndicate worker; was 8 su/frame at 16 fps, 128 su/s). Reached **as quickly as before** (designer reading, to confirm: thrust ×1.5, drag unchanged, so the time to top speed stays the same).
+- TurnRate: 45 degrees/frame (at 16 fps)
+- ForwardAcceleration: **1.35** space units/frame squared (at 16 fps; was 0.9)
+- OmniDirectionalAcceleration: **0.45** space units/frame squared (at 16 fps; was 0.3)
+- DragRatio: 0.15 per frame (at 16 fps)
 
-MaxSpeed equilibrium = (ForwardAcceleration + OmniDirectionalAcceleration) / DragRatio = (0.9 + 0.3) / 0.15 = 8 space units/frame.
-- **Low-Latency Control** (Relay Array one-off, user 2026-12-14): +20% top speed and acceleration (9.6 su/frame) (factions/colonists/structures/relay_array.md > Research).
+MaxSpeed equilibrium = (ForwardAcceleration + OmniDirectionalAcceleration) / DragRatio = (1.35 + 0.45) / 0.15 = 12 space units/frame at 16 fps = **192 su/s**.
+- **Low-Latency Control** (Relay Array one-off, user 2026-12-14): +20% top speed and acceleration (**about 230 su/s**) (factions/colonists/structures/relay_array.md > Research).
 
 (User, 2026-11-25: thrust and drag raised ×1.5 from 0.6 / 0.2 / 0.1, keeping top speed 8 but reaching it faster: ~65% after ~7 frames, near top speed after ~20 frames, instead of 10 and ~30. Snappier starts, stops and turns. Tried while re-measuring the Colonists economy, Q0055.)
 

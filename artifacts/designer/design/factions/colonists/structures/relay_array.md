@@ -13,7 +13,7 @@ A surface-to-surface communications facility. Carries control signals and data b
 ## Research
 ### Low-Latency Control
 (user, 2026-12-14; named by the user) A **one-off**: the remotely operated machines move faster: **Observer, Transporter and Drone**, **+20% top speed** (user's placeholder, "we'll adjust the numbers later").
-- How (designer reading): ForwardAcceleration and OmniDirectionalAcceleration **×1.2**, DragRatio unchanged, so top speed and acceleration both rise 20% and they handle the same; TurnRate unchanged. Observer 7 → 8.4 su/frame, Transporter 8 → 9.6, Drone 8 → 9.6.
+- How (designer reading): ForwardAcceleration and OmniDirectionalAcceleration **×1.2**, DragRatio unchanged, so top speed and acceleration both rise 20% and they handle the same; TurnRate unchanged. Observer 7 → 8.4 su/frame, Transporter 8 → 9.6, Drone 12 → 14.4 (192 → about 230 su/s; the Drone's top speed since 2026-12-16).
 - **The Drone is included knowingly** (user, 2026-12-14): faster Drones don't raise a patch's maximum output (one Drone mines a patch at a time) but **lower the number of Drones needed to saturate it** (with Plasma Drills and Compact Storage, below the original number), speed up refinery feeding and hauling, and speed up Beacon deployment.
 - Requires nothing; placeholder cost: factions/colonists/structures/README.md > Upgrade Layout.
 

@@ -3197,3 +3197,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Guard build time 10 s (0796); price 125 not yet reviewed.
 - Guard price kept 125 (0797).
 - Q0298 answered (0798): design the Drone, re-run economy tests with the new numbers, then retune workers' gathering.
+- Drone top speed 192 su/s (0799), thrust x1.5 (designer reading).
