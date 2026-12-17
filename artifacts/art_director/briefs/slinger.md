@@ -1,7 +1,7 @@
 # Brief: the Slinger (Missile and Rifle)
 
 - **Design**: `factions/colonists/units/slinger_missile.md`, `factions/colonists/units/slinger_rifle.md`, `factions/colonists/units/weapon_conversion.md`, `factions/colonists/overview.md > Look (species)`.
-- **Kinds**: the Slinger (Missile) and the Slinger (Rifle), two forms of one unit, not in the sim yet: `art/assets/missile_slinger/` and `art/assets/rifle_slinger/` (named as `sabre_legionnaire`/`rifle_legionnaire`; renamed when the sim adds the kinds). One model in `art/kit/colonists.py` (`slinger('missile')`, `slinger('rifle')`), on the Legionnaire's kit (`art/kit/legionnaire.py`: the figure, the gun, the holds, the tail's swing), unchanged.
+- **Kinds**: the Slinger (Missile) and the Slinger (Rifle), two forms of one unit, `SlingerMissile` and `SlingerRifle` in the sim: `art/assets/slinger_missile/` and `art/assets/slinger_rifle/`. One model in `art/kit/colonists.py` (`slinger('missile')`, `slinger('rifle')`), on the Legionnaire's kit (`art/kit/legionnaire.py`: the figure, the gun, the holds, the tail's swing), unchanged.
 - **Method**: a Blender Python script (as the Legionnaire): primitives hung on the shared biped rig (`art/kit/biped.py`), posed by two-segment IK.
 - **Look**: the concepts the user chose on 2026-12-16, L10-P-SM37 (missile form) and L5-N-LG56 (rifle form), `previews/slinger/`; `style_guide.md > Colonists > The Slinger`. One unit family wears one kit (the user, 2026-12-16): the Legionnaire's armour, helmet, eyes, legs, tail and gun exactly; no sabre.
 

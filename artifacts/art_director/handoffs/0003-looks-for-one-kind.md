@@ -24,10 +24,10 @@
    Improved Metabolism changes MaxSpeed with the research level; the looks' runs are drawn at the unit's base MaxSpeed
    (the stride's frames follow the distance anyway).
 
-2. **Kinds not yet in the sim.** I'm modelling the other infantry the design names, in folders named as the sim would
-   name them by the Legionnaire's pattern: `drone_operator`, `missile_slinger` (`slinger_missile.md`),
-   `rifle_slinger` (`slinger_rifle.md`), `psion`. If the sim's names come out different, tell me and I'll rename
-   the folders.
+2. ~~Kinds not yet in the sim.~~ **Correction (2026-12-17, same night)**: I misread the kind registry; every infantry
+   kind is already in the sim (`DroneOperator`, `SlingerMissile`, `SlingerRifle`, `Psion` among them). The folders
+   follow the sim's names: `art/assets/drone_operator/`, `slinger_missile/`, `slinger_rifle/`, `psion/`. Nothing to do
+   for you on this item.
 
 ## Notes for integration
 Nothing is delivered with this entry. The infantry models come to you as deliveries once the user approves them;

@@ -97,10 +97,11 @@ def figure(sk, M):
     sk.attach(geo.tube('tail', [p(q) for q in tail], s_(0.95), s_(0.38), M['skin'], segs=10, power=0.9), 'tail')
 
 
-def rifle(M, frame, muzzle_point):
-    """The gun (the same in both forms): short, thick and boxy, a blunt muzzle glowing violet. Built along +X
-    (muzzle forward), its grip down, the origin at the top of the grip, then placed by `frame` (a 4x4 matrix in base
-    su). With `muzzle_point`, an empty `muzzle` at the muzzle's face (the contract's point: where shots start)."""
+def rifle(M, frame, muzzle_point, lit=True):
+    """The gun (the same in both forms): short, thick and boxy, a blunt muzzle glowing violet (`lit`), or dark when
+    holstered (style_guide.md > Colonists: "muzzle dark", as in L3-N-LC5). Built along +X (muzzle forward), its grip
+    down, the origin at the top of the grip, then placed by `frame` (a 4x4 matrix in base su). With `muzzle_point`,
+    an empty `muzzle` at the muzzle's face (the contract's point: where shots start)."""
     s_ = U.s
     parts = [
         ('stock', (-2.7, 0, 0.55), (3.2, 1.1, 1.7), 0.25),
@@ -117,7 +118,7 @@ def rifle(M, frame, muzzle_point):
         o = geo.rbox(f'rifle_{name}', Vector(at) * U.k, tuple(s_(v) for v in size), M['gun'], bevel=s_(bevel))
         objs.append(o)
     objs.append(geo.ellipsoid('rifle_muzzle', Vector((7.9, 0, 1.05)) * U.k, (s_(0.4), s_(0.85), s_(0.85)),
-                              M['muzzle'], segs=12, rings=8))
+                              M['muzzle'] if lit else M['visor'], segs=12, rings=8))
     for o in objs:
         o.data.transform(place)
     if muzzle_point:
@@ -194,7 +195,7 @@ def build(form):
     def attach():
         if form == 'sabre':
             sabre(sk, M)
-            for o in rifle(M, holstered_rifle_frame(), muzzle_point=False):
+            for o in rifle(M, holstered_rifle_frame(), muzzle_point=False, lit=False):
                 sk.attach_posed(o, 'pelvis')
         else:
             for o in rifle(M, held_rifle_frame(), muzzle_point=True):

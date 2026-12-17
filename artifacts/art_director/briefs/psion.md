@@ -1,7 +1,7 @@
 # Brief: the Psion
 
 - **Design**: `factions/colonists/units/psion.md`, `factions/colonists/overview.md > Look (species)`.
-- **Kind**: the Psion, not in the sim yet: `art/assets/psion/` (renamed if the sim's kind differs). The model in `art/kit/colonists.py` (`psion()`), on the shared biped rig and the Legionnaire's materials, skeleton, tail and tail swing (`art/kit/legionnaire.py`, unchanged).
+- **Kind**: the Psion, `Psion` in the sim: `art/assets/psion/`. The model in `art/kit/colonists.py` (`psion()`), on the shared biped rig and the Legionnaire's materials, skeleton, tail and tail swing (`art/kit/legionnaire.py`, unchanged).
 - **Method**: a Blender Python script (as the Legionnaire): primitives hung on the biped rig, posed by two-segment IK.
 - **Look**: the concept the user chose on 2026-12-16, L3-N-PS22, `previews/psion/`; `style_guide.md > Colonists > The Psion`. The Legionnaire's species, faction and colours in an elite fighter's own armour ("His armor can look different since he's more of an elite fighter"). The painting is an edit of the Legionnaire (Sabre) L3-N-LC28, so the stance and proportions are the Legionnaire's.
 

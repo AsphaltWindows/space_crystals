@@ -1,5 +1,5 @@
 """The Colonists' infantry after the Legionnaire, on its kit (kit.legionnaire: one unit family wears one kit, the user
-2026-12-16): the Slinger in its two forms, art/assets/missile_slinger (the missile form) and art/assets/rifle_slinger
+2026-12-16): the Slinger in its two forms, art/assets/slinger_missile (the missile form) and art/assets/slinger_rifle
 (the rifle form), and the Psion, art/assets/psion. Front +X, the figure's left +Y, places in base su (the humans'
 35 su), drawn x1.1 (`legionnaire.U`). The skeleton, the stance and the run are the shared biped's.
 

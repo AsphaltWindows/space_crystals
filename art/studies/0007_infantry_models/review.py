@@ -49,13 +49,27 @@ FACTIONS = {
     'colonists': dict(name='Colonists', units=[
         ('sabre_legionnaire', 'Legionnaire (Sabre)', 'legionnaire/concept', 'L3-N-LC28', 176),
         ('rifle_legionnaire', 'Legionnaire (Rifle)', 'legionnaire/concept_rifle', 'L5-N-LG7', 176),
-        ('missile_slinger', 'Slinger (Missile)', 'slinger/concept', 'L10-P-SM37', 176),
-        ('rifle_slinger', 'Slinger (Rifle)', 'slinger/concept_rifle', 'L5-N-LG56', 176),
+        ('slinger_missile', 'Slinger (Missile)', 'slinger/concept', 'L10-P-SM37', 176),
+        ('slinger_rifle', 'Slinger (Rifle)', 'slinger/concept_rifle', 'L5-N-LG56', 176),
         ('psion', 'Psion', 'psion/concept', 'L3-N-PS22', 192)]),
 }
 
 # Filled from the modellers' reports and my own review: per faction the page's notes and ask, per kind its notes.
 NOTES = {
+    'gdo': [
+        'Five models on the shared kit (<code>art/kit/gdo.py</code>): one scale, one palette, and a silhouette of its '
+        'own for each: the shield, the long launcher, the toolbox, the drone\'s rotor rings.',
+        'Player colour sits on parts that show from every side, as you asked of the concepts: the shield\'s rim and '
+        'band, the launcher\'s bands, the toolbox, the trims on the pauldrons, the vest piping, the drone\'s strap.',
+        'Brightness matched to the concepts at game size. The highlights come out a little cooler and bluer than in '
+        'the paintings (the stage\'s bluish fill light); the base colours are warmed partway to make up for it.',
+        'Each run is drawn for the unit\'s speed in the design (144 su/s; the Rocketman 128; the Peacekeeper with its '
+        'shield up 72, with shorter steps), so the feet stay planted.',
+        'The game\'s player blue is brighter and more saturated than the concepts\' painted blue; that colour is the '
+        'game\'s.',
+        'Not made yet: attacks, deaths, and the Peacekeeper raising and lowering its shield (6 frames in the design). '
+        'The game doesn\'t draw them yet.',
+    ],
     'colonists': [
         'One unit family, one kit: the Slinger wears the Legionnaire\'s armour and shares its skeleton and run (your '
         'rule: one unit family wears one kit). The Psion, the elite, has its own: dreadlocks under a forehead guard, '
@@ -78,19 +92,40 @@ NOTES = {
     ],
 }
 ASKS = {
+    'gdo': '<b>To answer:</b> which of the five are ready for the Director? And is the raised shield clear enough, or '
+           'should it be held higher and centred, or the carbine slung on the back?',
     'colonists': '<b>To answer:</b> can the Legionnaire\'s two forms go to the Director as the pipeline test\'s '
                  'infantry unit? And anything to change on the Slinger or the Psion?',
 }
 UNIT_NOTES = {
+    'peacekeeper': [
+        'The carbine, a bullpup made prominent as you asked, is held one-handed at the waist; the left hand holds the '
+        'shield\'s grip, which the painting hides. The shield faces square to the front, as painted.'],
+    'peacekeeper_shielded': [
+        'No painting shows the shield up, so this pose is mine: the same shield raised square in front, its top above '
+        'the helmet and its window at eye level, the carbine lowered along the right thigh. No muzzle point: it '
+        'cannot attack.',
+        'It reads clearly from the south, north, east and west, but only subtly from the south-east and north-west, '
+        'where the shield\'s height is the only difference.'],
+    'rocketman': [
+        'Slimmer than the others and without armour plates, as you asked. The rest is as painted: wide bands on the '
+        'launcher, goggles on the helmet, two spare missiles in the pack.'],
+    'field_engineer': [
+        'The toolbox rides his left shoulder as painted, a little bigger as you asked, held by the left hand. The '
+        'hard-hat lamp and the torch\'s pilot flame glow the same for every player.'],
+    'drone_operator': [
+        'A woman\'s build: a narrower waist, slightly wider hips, a ponytail (too small to see at game size). The drone '
+        'rides her back, light grey with a player-colour strap. She always carries it; whether she should look '
+        'different once it is launched is a design question.'],
     'sabre_legionnaire': [
         'At game size my first armour came out a fifth brighter than the painting; the armour and the suit are '
         'darkened to match (the figure further down).'],
     'rifle_legionnaire': ['The same model as the sabre form, the gun at the shoulder and the sabre sheathed.'],
-    'missile_slinger': [
+    'slinger_missile': [
         'The launcher rides the left shoulder, swung up in a plane turned 45° to its left, as both paintings show it.',
         'Its barrels\' tips glow violet at rest, as painted. Should they glow only when it fires? Your call.',
         'Three muzzle points, one per barrel: a salvo is three missiles.'],
-    'rifle_slinger': [
+    'slinger_rifle': [
         'The launcher stands upright behind the left shoulder and rises about 4 su above the helmet; nothing else '
         'rises past the shoulders. From the west and north-west its violet core shows behind the back.'],
     'psion': [
