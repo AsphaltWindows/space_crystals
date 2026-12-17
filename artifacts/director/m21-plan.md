@@ -1,6 +1,6 @@
 # M21 — the Arena
 
-The plan for `core/arena.md` (change entries 0814 and 0815). The Director adopted it on 2026-12-17 from two read-only surveys of the code, one of the sim's side and one of the client's. The open design points are in Q0299. Each has an assumed reading, so nothing waits on the answer.
+The plan for `core/arena.md` (change entries 0814 and 0815). The Director adopted it on 2026-12-17 from two read-only surveys of the code, one of the sim's side and one of the client's. The open design points went to the Designer as Q0299, answered by 0817: the Arena has no map (an open arena instead), and every other reading was confirmed.
 
 ## Decisions (technical, the Director's)
 
@@ -18,7 +18,7 @@ The plan for `core/arena.md` (change entries 0814 and 0815). The Director adopte
   - a caster's energy;
   - a Cults unit's augmentations.
 - It also holds the side's research: the techs completed, with each line's lower levels included.
-- The map gives the terrain and its neutral objects. Its Starting Layouts and any owned objects don't apply (Q0299 5).
+- **The ground** is the Arena's own (0817, `core/arena.md > Setup`, No map): a flat, open map of 64 by 64 tiles with no objects and two slots, made by the sim. `Scenario::arena(start)` makes the whole scenario: the ground, the two sides' factions, the Arena part, and (from S2) the rules.
 
 ### The rules are `SimConfig` flags
 - The precedent is `start_explored`, hashed only while on. Each flag works on its own:
@@ -60,7 +60,8 @@ One build slot. Each phase has a single goal, in this order (S3 is needed only b
 
 1. **S1** (Opus, sim): the Arena part and the start it gives. Its pieces:
    - the types and the `Scenario` field;
-   - the start objects in place of the Starting Layouts, without the map's owned objects;
+   - the ground, and `Scenario::arena`;
+   - the start objects (no Starting Layouts);
    - the techs set before any object is inserted;
    - after insertion: facing, energy, augmentation and occupants;
    - the validation problems.
@@ -82,7 +83,7 @@ One build slot. Each phase has a single goal, in this order (S3 is needed only b
      - it never commands the other side.
 4. **C1** (Opus, client): the first slice the user can play.
    - the main menu's Arena entry (second, `core/game_flow.md > Main Menu`), with the QA scripts' positions;
-   - `AppScreen::ArenaSetup`: the map picker, each side's faction, the side the player plays, the AI's mode;
+   - `AppScreen::ArenaSetup` on the open ground (no map picker): each side's faction, the side the player plays, the AI's mode;
    - the placement controller: place from a palette of the side's units and defensive structures (Q0299 1), select, drag, turn and delete, the sim as checker, with ghosts and refusal reasons;
    - Start, which launches the fight.
 5. **C2** (Opus, client): after the fight.
