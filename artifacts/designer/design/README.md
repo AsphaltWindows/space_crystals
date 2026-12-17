@@ -17,7 +17,7 @@ Index of the design docs. Paths are relative to this folder.
 | `core/lore.md` | Space Crystals lore, faction lore |
 | `core/camera.md` | Zoom, panning, starting position, HUD layout |
 | `core/art_direction.md` | 2.5D pixel art: square grid + 3/4 view, sprites pre-rendered from 3D models, 64 px per tile, building orientations, unit facings (16/32), elevation display |
-| `core/arena.md` | Arena: test mode for fights; place two armies and defences by hand on a map, set research per side, running cost totals, play one side against a combat AI (attack-move / hold position), restart, edit, save and load setups |
+| `core/arena.md` | Arena: test mode for fights; place two armies and defences by hand on an open arena (no map), set research per side, running cost totals, play one side against a combat AI (attack-move / hold position), restart, edit, save and load setups |
 | `core/game_flow.md` | Game flow and menus: main menu (Custom Game, Arena, Map Editor, Load Replay, Exit), Custom Game setup (2 players, factions incl. Random, computer profile, map list, random start positions), replays (always saved, viewer: vision modes, speeds, progress bar); everything returns to the main menu |
 | `core/game_rules.md` | Defeat Condition (shared across factions); computer players (playtest tool) |
 | `core/entities.md` | Entity hierarchy: Faction, Player, Object Type, Structure Type, Placement Validation (incl. Worker-Built Structures), instances; UpgradesPerLevel stat |
