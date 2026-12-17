@@ -24,7 +24,8 @@ The detailed look of Space Crystals, consistent with `artifacts/designer/design/
 Study 0001 (2026-12-15) offers three directions per faction on its fast light vehicle; the user's picks will be recorded here.
 
 ### GDO
-*Vehicles not chosen yet.* Infantry concepts picked by the user 2026-12-16 (study 0005 rounds 2-5): `previews/{peacekeeper,rocketman,field_engineer,drone_operator}/concept.jpg`; the decisions are in `insights.md`.
+*Vehicles not chosen yet.* Infantry concepts picked by the user 2026-12-16 (study 0005 rounds 2-5; player colour settled in round 7, the infantry review): `previews/{peacekeeper,rocketman,field_engineer,drone_operator}/concept.jpg`; the decisions are in `insights.md`.
+- **Player colour** (the user, 2026-12-16): blue on edges and bands that show from many angles: the Peacekeeper's shoulder-plate trim and broad shield rim, the Rocketman's two wide launcher bands and goggles lining, the Field Engineer's toolbox and vest stripes, the Drone Operator's vest piping; blue shoulder pads on all four. No blue helmet ("the weirdest part"), no whole sleeves or vests recoloured. About 10 to 25% of each figure. The faction's blue: about hue 154, saturation 175, brightness 132 to 150 on PIL's 0-255 HSV scale (the game's shade will come from the team-colour mask).
 
 ### Syndicate
 Infantry look picked by the user 2026-12-16 (study 0005 Syndicate rounds 2-5 and edits). References: `previews/{agent,grenadier,guard}/concept.jpg` (S5-N-AG2, S5-P-GR9, S5-N-GU4).

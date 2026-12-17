@@ -1,0 +1,5 @@
+This is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right.
+
+Make one change, in colour only, and keep everything else exactly as it is: the camera and framing; the figure's size, place and pose; his face and the shape of every part of his clothes, armour and gear; every other colour; the light, the ground and the shadows (the shadow on the ground stays as dark and colourless as it is now). Add no other objects or figures, no text, no frame and no interface.
+
+The change: 

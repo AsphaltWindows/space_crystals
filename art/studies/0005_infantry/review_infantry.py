@@ -1,0 +1,394 @@
+"""The infantry concepts, reviewed faction by faction: one page, a faction added at a time.
+
+The user, 2026-12-16: "Can we do a faction by faction review of the infantry concepts 1 at a time". Each faction's
+chosen concepts (the saved previews, artifacts/art_director/previews/<unit>/) side by side at one scale: the GDO's
+previews are close-ups of their tile (review.CLOSE, three quarters of it), the other factions' the whole tile, so the
+whole-tile ones are cut to the same close-up here, and the feet stand on one line. Then each at game size (the saved
+64 px tile, always the whole tile) in its own blue and recoloured to red, as a second player would see it, with the
+share of the figure in player colour; the faction together at true size; and my notes.
+
+GDO player colour (the user on this page: "maybe not enough player color in general on some of those models"; see
+gdo_colour.py): round 6, one rule for all four, was dropped; round 7, the user's own change per unit, each painted by
+Nano Banana 2 and by OpenAI's gpt-image-2.6-sunburst, is shown from the working folder.
+
+python3 review_infantry.py OUT_PATH WORK_DIR   (run from the repository root; writes OUT_PATH, the page, and
+WORK_DIR/gdo7f/ with coded close-ups and CODES.txt)
+"""
+import base64
+import io
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+PREVIEWS = 'artifacts/art_director/previews'
+CLOSE = (128, 0, 896, 768)      # review.CLOSE: the close-up of a 1024 px tile
+TEAM_HUE, TEAM_HALF = 155, 18   # the player-colour blue, on PIL's 0-255 hue scale (about 218 degrees), measured
+RED_HUE = 0
+TRUE_PX = 69                    # one 64 px tile at true size: a 1920 px screen shows 28 tiles across
+
+GDO_NAMES = {'pk': 'Peacekeeper', 'rm': 'Rocketman', 'fe': 'Field Engineer', 'do': 'Drone Operator'}
+GDO_TILE_BOX = (20, 0, 56, 40)  # the figure's part of a 64 px tile (the line-up's box, in tile pixels)
+GDO_ROUND7 = [  # (unit, the change, [(option, code, path in WORK_DIR)], the pick, whose: 'me' or 'you')
+    ('pk', 'The blue trim on his shoulder plates and the blue rim of his shield, thicker. You liked OpenAI\'s rim, '
+           'but found its blue too bright, so I brought it down; you chose the four units\' blue.',
+     [('As chosen', 'G4-P-PK1', 'r4/gun_1_0.jpg'), ('Nano Banana 2', 'G7-N-PK1', 'gdo7/pk_1_0.jpg'),
+      ('OpenAI', 'G7-O-PK1', 'gdo7_oai/pk_1_0.png'), ('OpenAI, in his own blue', 'G7-O-PK2', 'gdo7/pk_2_0.png'),
+      ('OpenAI, in the four units\' blue', 'G7-O-PK3', 'gdo7/pk_3_0.png')], 'G7-O-PK3', 'you'),
+    ('rm', 'A second blue band on the launcher, at its rear end; and a blue lining on his goggles.',
+     [('As chosen', 'G2-P-RM', 'r2/gemini-3-pro-image_rocketman_0.jpg'),
+      ('Band, Nano Banana 2', 'G7-N-RM1', 'gdo7/rm_1_0.jpg'), ('Band, OpenAI', 'G7-O-RM1', 'gdo7_oai/rm_1_0.png'),
+      ('Goggles, Nano Banana 2', 'G7-N-RM2', 'gdo7/rm_2_0.jpg'), ('Goggles, OpenAI', 'G7-O-RM2', 'gdo7_oai/rm_2_0.png'),
+      ('Both: G7-N-RM1 and RM2 together', 'G7-N-RM3', 'gdo7/rm_3_0.png')], None, 'me'),
+    ('rm', 'Still not enough, you said; so on G7-N-RM3, a blue stripe along the launcher and blue piping on his vest. '
+           'You dropped the stripe.',
+     [('Band and goggles', 'G7-N-RM3', 'gdo7/rm_3_0.png'),
+      ('Stripe, Nano Banana 2', 'G7-N-RM4', 'gdo7/rm_4_0.jpg'), ('Stripe, OpenAI', 'G7-O-RM4', 'gdo7_oai/rm_4_0.png'),
+      ('Piping, Nano Banana 2', 'G7-N-RM5', 'gdo7/rm_5_0.jpg'), ('Piping, OpenAI', 'G7-O-RM5', 'gdo7_oai/rm_5_0.png'),
+      ('Both: G7-N-RM4 and RM5 together', 'G7-N-RM6', 'gdo7/rm_6_0.png')], None, 'me'),
+    ('rm', 'Instead of the stripe, the two bands thicker. You chose Nano Banana 2\'s.',
+     [('Band and goggles', 'G7-N-RM3', 'gdo7/rm_3_0.png'),
+      ('Wider, Nano Banana 2', 'G7-N-RM7', 'gdo7/rm_7_0.jpg'), ('Wider, OpenAI', 'G7-O-RM7', 'gdo7_oai/rm_7_0.png'),
+      ('Wider, OpenAI, in the four units\' blue', 'G7-O-RM8', 'gdo7/rm_8_0.png')], 'G7-N-RM7', 'you'),
+    ('fe', 'Kept as chosen: you said it looks mostly fine.',
+     [('As chosen', 'G3-P-FE', 'r3/gemini-3-pro-image_field_engineer_0.jpg')], 'G3-P-FE', 'you'),
+    ('do', 'More blue on the drone, or some on the chest. You chose Nano Banana 2\'s chest.',
+     [('As chosen', 'G5-P-DO2', 'r5/woman_2_0.jpg'), ('Drone, Nano Banana 2', 'G7-N-DO1', 'gdo7/do_1_0.jpg'),
+      ('Drone, OpenAI', 'G7-O-DO1', 'gdo7_oai/do_1_0.png'), ('Chest, Nano Banana 2', 'G7-N-DO2', 'gdo7/do_2_0.jpg'),
+      ('Chest, OpenAI', 'G7-O-DO2', 'gdo7_oai/do_2_0.png')], 'G7-N-DO2', 'you'),
+]
+GDO_ROUND7_NOTES = [  # {code} with - as _: that painting's share of player colour
+    'The Peacekeeper: OpenAI made the trim and the rim about as wide as asked (twice and three times); Nano Banana 2 '
+    'widened them only a little. Your pick, G7-O-PK3, is OpenAI\'s with its blue brought to the four units\' (brightness '
+    '133 of 255, from OpenAI\'s 174; his own is 96, the darkest of the four), its shading kept. He goes from {G4_P_PK1} '
+    'to {G7_O_PK3} of the figure.',
+    'The Rocketman: the second band and the goggles\' lining (G7-N-RM3, Nano Banana 2\'s goggles on its band) took him '
+    'from {G2_P_RM} to {G7_N_RM3} of the figure; your pick, G7-N-RM7, Nano Banana 2\'s wider bands (the rear one now '
+    'reaches almost to his helmet), to {G7_N_RM7}. He stays the least blue of the four, but the launcher, his biggest shape, now '
+    'shows player colour at both ends from every side.',
+    'The Drone Operator: your pick keeps her colour on her, which also holds while her drone is out. The flying drone, '
+    'a unit of its own, will need player colour too; that is for its own asset.',
+    'Nano Banana 2 against OpenAI: OpenAI followed the sizes better and left the ground alone, but it brightens the '
+    'blue; Nano Banana 2 keeps the painting\'s own. OpenAI takes about 35 s an edit and costs about $0.06 (1,756 '
+    'output tokens at $30 a million); Nano Banana 2 takes about 8 s.',
+]
+
+FACTIONS = [
+    dict(key='gdo', name='GDO', status='Settled', box=(130, 10, 512, 425),
+         units=[('Peacekeeper', 'Armour, rifle and shield', [('', 'peacekeeper/concept')]),
+                ('Rocketman', 'Heavy launcher, little armour', [('', 'rocketman/concept')]),
+                ('Field Engineer', 'Repairs and builds; no weapon', [('', 'field_engineer/concept')]),
+                ('Drone Operator', 'Flies a suicide drone; no weapon', [('', 'drone_operator/concept')])],
+         codes={'peacekeeper/concept': 'G4-P-PK1', 'rocketman/concept': 'G2-P-RM',
+                'field_engineer/concept': 'G3-P-FE', 'drone_operator/concept': 'G5-P-DO2'},
+         codes_final={'peacekeeper/concept': 'G7-O-PK3', 'rocketman/concept': 'G7-N-RM7',
+                      'field_engineer/concept': 'G3-P-FE', 'drone_operator/concept': 'G7-N-DO2'},
+         notes=['They read as one faction: dark uniforms and gunmetal, blue on the shoulders of all four, the same '
+                'white triangle badge, and the same height.',
+                'They read apart at game size by what each carries (the shield, the long tube, the blue toolbox, the '
+                'drone on the back) and by what each wears over the chest (armour plates, webbing, a work vest with '
+                'stripes, an armour vest).',
+                'Player colour, after your changes: about {field_engineer/concept} of the Field Engineer, '
+                '{peacekeeper/concept} of the Peacekeeper, {drone_operator/concept} of the Drone Operator and '
+                '{rocketman/concept} of the Rocketman, on parts that show from many sides: the shield\'s rim, the '
+                'launcher\'s bands, the toolbox, the vest piping. At first the Drone Operator and the Rocketman showed it '
+                'in red only as a spot on a shoulder.',
+                'The grounds differ: the Field Engineer\'s is greyer, with a dark stain, and the Drone Operator\'s has '
+                'a smudge. Only the paintings have them; the game draws the models on its own terrain.'],
+         round7=GDO_ROUND7, round7_notes=GDO_ROUND7_NOTES,
+         settled='Settled on 16 Dec: the Peacekeeper G7-O-PK3, the Rocketman G7-N-RM7, the Field Engineer as chosen '
+                 '(G3-P-FE) and the Drone Operator G7-N-DO2, now their saved concepts.'),
+    dict(key='syndicate', name='Syndicate', status='In review', box=(130, 10, 512, 425),
+         units=[('Agent', 'Worker: gathers and builds; a pistol', [('', 'agent/concept')]),
+                ('Guard', 'Basic laser infantry, hits ground and air', [('', 'guard/concept')]),
+                ('Grenadier', 'Grenade launcher; the fastest infantry', [('', 'grenadier/concept')])],
+         codes={'agent/concept': 'S5-N-AG2', 'guard/concept': 'S5-N-GU4', 'grenadier/concept': 'S5-P-GR9'},
+         notes=['They read as one faction: black jumpsuits and hoods, the green eye light, dark steel exoskeletons '
+                'on long legs, blue shoulders and upper sleeves, amber lights. They stand about a fifth taller than '
+                'GDO\'s infantry: heavy infantry, 41 su across against 27.',
+                'At game size the Guard reads by its red laser and the Agent by the amber glow of its pickaxe. The '
+                'Grenadier\'s drum launcher is dark against its dark body, so it looks like an Agent without a '
+                'pickaxe: a fighter that can pass for a worker.',
+                'Player colour is even: about {agent/concept} of the Agent, {guard/concept} of the Guard and '
+                '{grenadier/concept} of the Grenadier, on the shoulders and upper sleeves you chose. In red it reads '
+                'as clearly as GDO\'s. I\'d keep it.',
+                'The grounds match, unlike GDO\'s.'],
+         ask='Should the Grenadier get a mark of its own at game size? I\'d make its launcher read: the drum in '
+             'lighter steel with amber-lit grenade windows. Anything else on the Syndicate?'),
+    dict(key='cults', name='Cults', status='Later'),
+    dict(key='colonists', name='Colonists', status='Later'),
+]
+
+
+def uri(im, fmt='JPEG'):
+    buf = io.BytesIO()
+    im.save(buf, fmt, **({'quality': 86, 'optimize': True} if fmt == 'JPEG' else {}))
+    return f'data:image/{fmt.lower()};base64,' + base64.b64encode(buf.getvalue()).decode()
+
+
+def team_weight(im):
+    """How much each pixel is player colour: the blue's hue, saturated and not too dark."""
+    h, s, v = (np.asarray(c).astype(float) for c in im.convert('HSV').split())
+    d = np.abs((h - TEAM_HUE + 128) % 256 - 128)
+    return np.clip((TEAM_HALF - d) / 6, 0, 1) * np.clip((s - 60) / 50, 0, 1) * np.clip((v - 30) / 30, 0, 1)
+
+
+def recolour(im):
+    """The player colour turned to red, as a second player would see it."""
+    h, s, v = (np.asarray(c).astype(float) for c in im.convert('HSV').split())
+    w = team_weight(im)[..., None]
+    red = Image.merge('HSV', [Image.fromarray(x.astype(np.uint8)) for x in ((h + RED_HUE - TEAM_HUE) % 256, s, v)])
+    a, b = np.asarray(im.convert('RGB')).astype(float), np.asarray(red.convert('RGB')).astype(float)
+    return Image.fromarray((a * (1 - w) + b * w).astype(np.uint8))
+
+
+def team_share(im):
+    """The share of the figure in player colour: the figure is what differs from the ground, shadows left out."""
+    a = np.asarray(im.convert('RGB')).astype(float)
+    g = np.median(a[int(a.shape[0] * 0.86):].reshape(-1, 3), axis=0)
+    chroma = a / (a.sum(axis=2, keepdims=True) + 1)
+    shadow = (np.abs(chroma - g / (g.sum() + 1)).sum(axis=2) < 0.05) & (a.sum(axis=2) < g.sum())
+    fig = (np.linalg.norm(a - g, axis=2) > 45) & ~shadow
+    return team_weight(im)[fig].sum() / max(fig.sum(), 1)
+
+
+def tile64(im):
+    """A 1024 px tile at 64 px per tile."""
+    return im.resize((64, 64), Image.BOX)
+
+
+def close_preview(stem):
+    """A saved preview at the close-up scale (512 px across three quarters of the tile), and its 64 px tile."""
+    im = Image.open(os.path.join(PREVIEWS, stem + '.jpg')).convert('RGB')
+    t = Image.open(os.path.join(PREVIEWS, stem + '_64px.png')).convert('RGB')
+    T = np.asarray(t).astype(float)
+    full = np.abs(np.asarray(im.resize((64, 64), Image.BOX)).astype(float) - T).mean()
+    close = np.abs(np.asarray(im.resize((48, 48), Image.BOX)).astype(float) - T[0:48, 8:56]).mean()
+    if full < close:  # the whole tile: cut out the close-up
+        im = im.crop(tuple(v // 2 for v in CLOSE)).resize((512, 512), Image.LANCZOS)
+    return im, t
+
+
+def as_saved(im):
+    """im as a saved preview stores it (JPEG, quality 88): JPEG spreads the blue at thin edges and raises its share by
+    up to 2 points, so the working paintings are measured this way too, to match the line-up."""
+    buf = io.BytesIO()
+    im.save(buf, 'JPEG', quality=88)
+    buf.seek(0)
+    return Image.open(buf).convert('RGB')
+
+
+def close_painting(path):
+    """A 1024 px painting at the close-up scale, as a saved preview would hold it, and its 64 px tile."""
+    im = Image.open(path).convert('RGB')
+    if im.size != (1024, 1024):
+        im = im.resize((1024, 1024), Image.LANCZOS)
+    return as_saved(im.crop(CLOSE).resize((512, 512), Image.LANCZOS)), tile64(im)
+
+
+def squad(tiles, scale, alt, cls='sq'):
+    w = 64 * scale
+    return ''.join(f'<img class="px {cls}" src="{uri(t, "PNG")}" width="{w}" height="{w}" alt="{alt[i]}">'
+                   for i, t in enumerate(tiles))
+
+
+def strip(tiles, scale, cls, names):
+    """The tiles in blue, then in red."""
+    return (f'<div>{squad(tiles, scale, [n + ", blue" for n in names], cls)}</div>'
+            f'<div>{squad([recolour(t) for t in tiles], scale, [n + ", red" for n in names], cls)}</div>')
+
+
+def option_card(f, k, label, code, path, mine, whose='me'):
+    """One option: the close-up, and the figure at game size in blue and red, three times enlarged."""
+    c, t = close_painting(path)
+    s = round(100 * team_share(c))
+    crop = c.crop(f['box']).resize((256, 278), Image.LANCZOS)
+    small = t.crop(GDO_TILE_BOX)
+    w, h = small.width * 3, small.height * 3
+    tb, tr = small.resize((w, h), Image.NEAREST), recolour(small).resize((w, h), Image.NEAREST)
+    name = f'{GDO_NAMES[k]}, {label}'
+    html = (f'<figure class="opt{" mine" if mine else ""}">'
+            f'<img src="{uri(crop)}" width="256" height="278" alt="{name}">'
+            f'<div class="two"><img class="px" src="{uri(tb, "PNG")}" width="{w}" height="{h}" '
+            f'alt="{name}, at game size in blue, three times enlarged">'
+            f'<img class="px" src="{uri(tr, "PNG")}" width="{w}" height="{h}" '
+            f'alt="{name}, at game size in red, three times enlarged"></div>'
+            f'<figcaption><span class="name">{label}</span><span class="meta"><code>{code}</code>'
+            f'<span class="share">{s}%</span>'
+            f'{"<span class=chip>" + ("My pick" if whose == "me" else "Your pick") + "</span>" if mine else ""}</span>'
+            f'</figcaption></figure>')
+    return html, c, t, s
+
+
+def round7_html(f, work):
+    """Round 7: for each unit, the options side by side; then my picks together against the chosen ones."""
+    out = os.path.join(work, 'gdo7f')
+    os.makedirs(out, exist_ok=True)
+    rows, chosen, picks, shares = '', [], [], {}
+    with open(os.path.join(out, 'CODES.txt'), 'w') as codes:
+        for k, change, options, pick, whose in f['round7']:
+            cards = ''
+            for label, code, p in options:
+                html, c, t, s = option_card(f, k, label, code, os.path.join(work, p), code == pick and len(options) > 1,
+                                            whose)
+                cards += html
+                c.save(os.path.join(out, code + '.jpg'), quality=92)
+                codes.write(f'{code}\t{p}\t{GDO_NAMES[k]}, {label}\n')
+                shares[code.replace('-', '_')] = f'{s}%'
+                if label == 'As chosen':
+                    chosen.append(t)
+                if code == pick:
+                    picks.append(t)
+            rows += (f'<div class="rule"><div class="rhead"><h4>{GDO_NAMES[k]}</h4><p class="muted">{change}</p></div>'
+                     f'<div class="opts">{cards}</div></div>')
+    names = list(dict.fromkeys(GDO_NAMES[k] for k, *_ in f['round7']))  # a unit may have more than one row
+    notes = ''.join(f'<li>{n.format(**shares)}</li>' for n in f['round7_notes'])
+    return f'''<div class="block"><h3>Your changes, painted</h3>
+    <p class="muted">Each painted by Nano Banana 2 and by OpenAI. Under each, the unit at game size, enlarged three times, in blue and in red; the number is the share of the figure in player colour. The helmet, shoulder and chest rules I painted first are dropped.</p>
+    {rows}</div>
+  <div class="block"><h3>The picks together</h3><p class="muted">As chosen, then the picks (yours and mine): at true size, then twice enlarged, in blue and in red.</p>
+    <div class="cmp"><p class="lbl">As chosen</p><div class="squad">{strip(chosen, 1, "true", names)}</div>
+      <p class="lbl">The picks</p><div class="squad">{strip(picks, 1, "true", names)}</div>
+      <p class="lbl">As chosen</p><div class="squad">{strip(chosen, 2, "sq", names)}</div>
+      <p class="lbl">The picks</p><div class="squad">{strip(picks, 2, "sq", names)}</div></div></div>
+  <div class="block notes"><h3>Notes on your changes</h3><ul>{notes}</ul></div>'''
+
+
+def faction_html(f, work):
+    if 'units' not in f:
+        return ''
+    looks = [(u, role, label, stem) for u, role, ls in f['units'] for label, stem in ls]
+    shares, lineup, tiles, squad_t = {}, '', '', []
+    for unit, role, label, stem in looks:
+        im, t = close_preview(stem)
+        shares[stem] = f'{round(100 * team_share(im))}%'
+        name = unit + (f' ({label})' if label else '')
+        code = f.get('codes_final', f.get('codes', {})).get(stem)
+        c = im.crop(f['box'])
+        lineup += (f'<figure><img src="{uri(c)}" width="{c.width}" height="{c.height}" alt="{name}, concept painting">'
+                   f'<figcaption><span class="name">{name}</span><span class="role">{role}</span>'
+                   f'{f"<code>{code}</code>" if code else ""}</figcaption></figure>')
+        tb, tr = t.resize((192, 192), Image.NEAREST), recolour(t).resize((192, 192), Image.NEAREST)
+        tiles += (f'<figure><div class="two"><img class="px" src="{uri(tb, "PNG")}" width="192" height="192" '
+                  f'alt="{name} at game size in blue, three times enlarged"><img class="px" src="{uri(tr, "PNG")}" '
+                  f'width="192" height="192" alt="{name} at game size in red, three times enlarged"></div>'
+                  f'<figcaption><span class="name">{name}</span><span class="share">player colour '
+                  f'{shares[stem]} of the figure</span></figcaption></figure>')
+        squad_t.append(t)
+    names = [u for u, _, _, _ in looks]
+    notes = ''.join(f'<li>{n.format(**shares)}</li>' for n in f['notes'])
+    k = f['key']
+    extra = round7_html(f, work) if 'round7' in f else ''
+    if extra and 'settled' in f:
+        extra = (f'<details class="history"><summary>How {f["name"]}\'s player colour was settled</summary>'
+                 f'<div class="hist">{extra}</div></details>')
+    closing = (f'<p class="ask"><b>To answer:</b> {f["ask"]}</p>' if 'ask' in f
+               else f'<p class="ask settled">{f.get("settled", "")}</p>')
+    return f'''<section class="faction" aria-labelledby="{k}">
+  <header class="fhead"><h2 id="{k}">{f['name']}</h2><span class="chip">{f['status']}</span></header>
+  <div class="block"><h3>The line-up</h3><p class="muted">The chosen concept paintings at one scale.</p>
+    <div class="lineup">{lineup}</div></div>
+  <div class="block"><h3>At game size, in two players' colours</h3><p class="muted">The 64 px tile, enlarged three times: in blue, and with the blue turned to red.</p>
+    <div class="tiles">{tiles}</div></div>
+  <div class="block"><h3>Together at true size</h3><p class="muted">One tile each, at the size a 1920 px screen shows it.</p>
+    <div class="squad">{strip(squad_t, 1, "true", names)}</div></div>
+  <div class="block notes"><h3>My notes</h3><ul>{notes}</ul></div>
+  {extra}
+  {closing}
+</section>'''
+
+
+def main(path, work):
+    progress = ''.join(f'<li><a href="#{f["key"]}">{f["name"]}</a><span class="chip">{f["status"]}</span></li>'
+                       if 'units' in f else f'<li><span>{f["name"]}</span><span class="chip dim">{f["status"]}</span></li>'
+                       for f in FACTIONS)
+    body = ''.join(faction_html(f, work) for f in FACTIONS)
+    html = f'''<title>Infantry Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* A review sheet, one faction at a time: the line-up at one scale, the tiles in two colours, the squad, my notes. */
+:root {{
+  --bg: #eef0ee; --panel: #ffffff; --fg: #1d2321; --muted: #5d6763; --line: #d3d8d5; --accent: #2b6f62;
+  --display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+}}
+@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{
+  --bg: #151a19; --panel: #1d2422; --fg: #e3e8e5; --muted: #98a39e; --line: #2e3835; --accent: #6cc3b0; color-scheme: dark }} }}
+:root[data-theme="dark"] {{ --bg: #151a19; --panel: #1d2422; --fg: #e3e8e5; --muted: #98a39e; --line: #2e3835; --accent: #6cc3b0; color-scheme: dark }}
+body {{ background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.5; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 48px }}
+main {{ max-width: 1440px; margin: 0 auto; display: grid; gap: 28px }}
+.intro {{ display: grid; gap: 8px; max-width: 75ch }}
+.eyebrow {{ margin: 0; font: 500 .78rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }}
+h1, h2, h3, h4 {{ font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: .01em; text-wrap: balance }}
+h1 {{ font-size: 1.9rem }}
+h2 {{ font-size: 1.5rem }}
+h3 {{ font-size: 1.05rem }}
+h4 {{ font-size: .95rem }}
+p {{ margin: 0 }}
+.muted {{ color: var(--muted) }}
+a {{ color: var(--accent) }}
+a:focus-visible {{ outline: 2px solid var(--accent); outline-offset: 2px }}
+code {{ font: .72rem var(--mono); color: var(--muted) }}
+.progress {{ list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px }}
+.progress li {{ display: flex; align-items: baseline; gap: 8px; font-weight: 500 }}
+.chip {{ font: 500 .72rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 999px; padding: 1px 8px }}
+.chip.dim {{ color: var(--muted); border-color: var(--line) }}
+.faction {{ display: grid; gap: 22px }}
+.fhead {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; border-bottom: 1px solid var(--line); padding-bottom: 6px }}
+.block {{ display: grid; gap: 10px }}
+.lineup, .tiles {{ display: grid; gap: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)) }}
+figure {{ margin: 0; display: grid; gap: 6px; min-width: 0; align-content: start }}
+figure img {{ display: block; width: 100%; max-width: 100%; height: auto; border-radius: 4px }}
+figcaption {{ display: grid; gap: 0 }}
+.name {{ font-weight: 500 }}
+.role, .share {{ font-size: .85rem; color: var(--muted) }}
+.share {{ font-family: var(--mono); font-size: .78rem; font-variant-numeric: tabular-nums }}
+.two {{ display: flex; gap: 6px }}
+.two img {{ width: calc(50% - 3px) }}
+.px {{ image-rendering: pixelated; border-radius: 0 }}
+.squad {{ display: flex; flex-wrap: wrap; gap: 16px }}
+.squad div {{ display: flex }}
+.squad img.true {{ width: {TRUE_PX}px; height: {TRUE_PX}px; border-radius: 0 }}
+.squad img.sq {{ width: min(128px, 21vw); height: auto; border-radius: 0 }}
+.rule {{ display: grid; gap: 8px; padding-block: 10px; border-top: 1px solid var(--line) }}
+.rhead {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px }}
+.opts {{ display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) }}
+.opt {{ padding: 6px; border: 1px solid transparent; border-radius: 6px }}
+.opt.mine {{ border-color: var(--accent) }}
+.meta {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px }}
+.cmp {{ display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; align-items: center }}
+.lbl {{ font-weight: 500; font-size: .9rem }}
+.notes ul {{ margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; max-width: 80ch }}
+.ask {{ background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; max-width: 80ch }}
+.ask.settled {{ border-color: var(--accent) }}
+.history {{ border-top: 1px solid var(--line); padding-top: 10px }}
+.history summary {{ cursor: pointer; font-family: var(--display); font-weight: 600; font-size: 1.05rem }}
+.history summary:focus-visible {{ outline: 2px solid var(--accent); outline-offset: 2px }}
+.hist {{ display: grid; gap: 22px; margin-top: 12px }}
+@media (max-width: 900px) {{ .lineup, .tiles {{ grid-template-columns: repeat(2, minmax(0, 1fr)) }} }}
+@media (max-width: 600px) {{ .cmp {{ grid-template-columns: 1fr }} }}
+@media (max-width: 380px) {{ .squad img.true {{ width: 60px; height: 60px }} }}
+</style>
+<main>
+  <div class="intro">
+    <p class="eyebrow">Space Crystals · infantry concepts · one faction at a time</p>
+    <h1>Infantry Review</h1>
+    <p>Each faction's chosen infantry concepts together, to check that they belong to one faction and that they can be told apart in a fight. The paintings are shown at one scale, their feet on one line.</p>
+    <ul class="progress" aria-label="Factions">{progress}</ul>
+  </div>
+  {body}
+  <p class="muted">Built by <code>art/studies/0005_infantry/review_infantry.py</code> from the saved previews in <code>artifacts/art_director/previews/</code> and the working paintings. The red is the blue turned in hue, so the player colour may differ a little from the game's. Shares count the figure without its shadow. Codes: G = GDO, the round, then the maker (P Nano Banana Pro, N Nano Banana 2, O OpenAI), then the unit.</p>
+</main>
+'''
+    open(path, 'w').write(html)
+    print(path, f'{len(html) // 1024} KB')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1], sys.argv[2])
