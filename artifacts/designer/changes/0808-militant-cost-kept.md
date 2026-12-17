@@ -5,7 +5,7 @@
 - **Docs**: `factions/cults/structures/armory.md` (Trains)
 
 ## What changed and why
-The user kept the Militant's price as final (the user's "for now" meant "finalize it"; clarified the same day): **20 Space Crystals plus 1 Recruit, trained in 2 s**. This follows the user's rule that it is crystal-cheap but Recruit-expensive.
+The user kept the Militant's price as final until playtesting (the user's "for now" meant "finalize it, until playtesting"): **20 Space Crystals plus 1 Recruit, trained in 2 s**. This follows the user's rule that it is crystal-cheap but Recruit-expensive.
 
 ## Implementation impact
 None.

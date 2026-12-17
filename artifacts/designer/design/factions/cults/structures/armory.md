@@ -29,7 +29,7 @@ Uses **Unit Production, Pool producer** (systems/mechanics/production.md). Its r
 Training is queueable and serial — orders are processed one at a time, in the order queued. Queuing an order immediately deducts its Space Crystals cost from the player and reserves one Recruit from StoredRecruits (removing it from the internal pool for the duration it sits in the queue). Only the front of the queue actively trains; queued-but-not-yet-started orders wait with their Recruit and Space Crystals already committed. When an order finishes training, its reserved Recruit is consumed and the trained unit exits from the exit side. The trained unit inherits the Recruit's AugmentationState unchanged (see Augmentation) — Augmentation and Armory training can happen in either order with the same result. **Which unit** (user, 2026-11-26; Q0105/Q0114/Q0121): an order reserves the matching unit(s) that **entered the building first** (first in, first trained). **HP**: infantry trained from a Recruit **keep the Recruit's damage** (the missing HP carries over); vehicles and aircraft come out at full HP.
 
 Available unit types:
-- **Militant** (SpaceCrystalsCost: 20, TrainingTime: 2 s; consumes 1 Recruit) (user, 2026-12-16: kept, final)
+- **Militant** (SpaceCrystalsCost: 20, TrainingTime: 2 s; consumes 1 Recruit) (user, 2026-12-16: kept, final until playtesting)
 - **Gunner** (SpaceCrystalsCost: 40, TrainingTime: 32 frames). TechPrerequisite: player owns at least one Gunworks.
 
 ## ArmoryInstanceState:
