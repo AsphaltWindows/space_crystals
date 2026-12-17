@@ -103,19 +103,25 @@ FACTIONS = [
          units=[('Agent', 'Worker: gathers and builds; a pistol', [('', 'agent/concept')]),
                 ('Guard', 'Basic laser infantry, hits ground and air', [('', 'guard/concept')]),
                 ('Grenadier', 'Grenade launcher; the fastest infantry', [('', 'grenadier/concept')])],
-         codes={'agent/concept': 'S5-N-AG2', 'guard/concept': 'S5-N-GU4', 'grenadier/concept': 'S5-P-GR9'},
+         codes={'agent/concept': 'S6-C-AG32', 'guard/concept': 'S5-N-GU4', 'grenadier/concept': 'S6-C-GR159'},
          notes=['They read as one faction: black jumpsuits and hoods, the green eye light, dark steel exoskeletons '
                 'on long legs, blue shoulders and upper sleeves, amber lights. They stand about a fifth taller than '
                 'GDO\'s infantry: heavy infantry, 41 su across against 27.',
-                'At game size the Guard reads by its red laser and the Agent by the amber glow of its pickaxe. The '
-                'Grenadier\'s drum launcher is dark against its dark body, so it looks like an Agent without a '
-                'pickaxe: a fighter that can pass for a worker.',
+                'At game size the Agent reads by the pickaxe on its shoulder and the Guard by its red laser, held '
+                'level under the forearm. The Grenadier is now drawn from its side, where its mount shows: an '
+                'under-barrel launcher (the design\'s reference), a squared housing with a short, wide muzzle, '
+                'tilted up about 20 degrees for its lobbed shot by a strut under the forearm, a graduated arc on the '
+                'sleeve and one amber light on the receiver. At game size it is a block tilted up from the waist, '
+                'unlike the Guard\'s level laser. I picked it, as you asked, from six (S6-C-GR148 to GR159): nothing '
+                'long and nothing round, after the drum and barrel launchers read wrongly.',
                 'Player colour is even: about {agent/concept} of the Agent, {guard/concept} of the Guard and '
                 '{grenadier/concept} of the Grenadier, on the shoulders and upper sleeves you chose. In red it reads '
                 'as clearly as GDO\'s. I\'d keep it.',
                 'The grounds match, unlike GDO\'s.'],
-         ask='Should the Grenadier get a mark of its own at game size? I\'d make its launcher read: the drum in '
-             'lighter steel with amber-lit grenade windows. Anything else on the Syndicate?'),
+         ask='The Agent (S6-C-AG32) and the Grenadier (S6-C-GR159) stand on the canon legs. Should the Guard\'s '
+             'concept become N-GU7 (S6-C-GU13), the legs you chose for everyone? The design calls the Grenadier '
+             'and the Agent the longer-legged ones, so the Guard could keep shorter legs. Anything else on the '
+             'Syndicate?'),
     dict(key='cults', name='Cults', status='Later'),
     dict(key='colonists', name='Colonists', status='Later'),
 ]
