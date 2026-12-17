@@ -1,0 +1,6 @@
+This is concept art of an infantry unit for a real-time strategy game, seen from the game's fixed top-down three-quarter camera: orthographic, looking down at about 53 degrees, the figure facing the lower right on plain dirt, its shadow to the back-right. The second image is an earlier version of the same painting, in the same pose: the reference for the tail only.
+
+Make two changes to the first image, and keep everything else in it exactly as it is: the camera and framing; the figure's size, position and pose; its left hand on the launcher's handle; the launcher's place, angle, length and thickness, its open cage with the glowing violet core at the rear and its three barrels with their glowing violet mouths; the holstered gun; the helmet and its glowing eyes; the armour and its colours; the light, the ground and the shadow. Add no other objects or figures, no text, no frame and no interface.
+
+1. The bright blue band round the launcher's three barrels sits in their middle, just in front of the hand. Move it forward to just behind the three glowing mouths: the same narrow blue band, close to the front end.
+2. The tail is pale, smooth and nearly straight. Make it exactly the tail in the second image: the dusky grey-blue of the neck with a fine scale-like grain, slim, arcing out from behind the seat and curving down to a thin tip on the ground.
