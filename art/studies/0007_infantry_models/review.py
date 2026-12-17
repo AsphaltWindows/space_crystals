@@ -57,27 +57,31 @@ FACTIONS = {
 # Filled from the modellers' reports and my own review: per faction the page's notes and ask, per kind its notes.
 NOTES = {
     'cults': [
-        'A fidelity pass, as you asked: each of the sixteen models set beside its painting at the painting\'s own '
-        'scale and reworked part by part. Under each: the painting, last night\'s model and the model now at that '
-        'scale, then the same at game size. The plain looks stand on the ground at the top; each augmented look '
-        'follows its unit, in one player\'s colours.',
-        'What changed in all of them: a face under the wrap (brow, eye sockets, nose, cheekbones, stubble) and a '
-        'neck; shirt sleeves under the sleeveless tunic with a ragged armhole; cloth-wrapped forearms and hands with '
-        'fingers (claws with Metabolism); baggy trousers with folds, a rip and a flat ragged patch; one wide sash '
-        'with a knot and hanging ends. The Gunner wears its bandolier of big rounds; the Disciple a rounded hood and '
-        'a long ragged shawl.',
-        'Not there yet, and first on the next round\'s list: the head wraps stand much too tall and push the faces '
-        'down and small, where the paintings wear a snug wrap over a big weathered face; the Disciple\'s hood is a '
-        'stiff tall cone where the painting drapes a soft hood with the face lit inside; the tunics hang to the knee '
-        'where the paintings\' stop at the upper thigh.',
+        'Two critical rounds against the paintings, as you asked. Under each unit, at the painting\'s own scale: the '
+        'painting, last night\'s model, the model after the first round (on this page this morning), and now; then '
+        'the same at game size. The plain looks stand on the ground at the top; each augmented look follows its '
+        'unit, in one player\'s colours.',
+        'When comparing: the paintings stand their figures about two game pixels higher in the frame than the models, '
+        'and a little taller, so the models\' heads look a touch low beside them.',
+        'The second round: the head wraps snug to the skull, the faces bigger and higher under them, with hollow '
+        'cheeks, a moustache and stubble; thinner, softer scarf rolls; the Disciple\'s hood rebuilt as draped cloth '
+        'over a lit face with glowing eyes; the tunics shorter, to mid-thigh, ragged and greyer; the bandana\'s '
+        'tails two separate ribbons; the crystals sharper prisms with glowing aqua edges; in the run, the free arm no '
+        'longer swings up behind the head.',
+        'The first round: faces and necks, shirt sleeves, wrapped forearms and hands with fingers (claws with '
+        'Metabolism); baggy trousers with folds, a rip and a patch; one wide sash with a knot; the Gunner\'s '
+        'bandolier.',
+        '<b>Not there yet</b>, and next: the Disciple\'s shawl hangs to the sash, where the paintings stop it at '
+        'mid-chest (a short capelet to the upper chest in the Constitution and Both looks); the bandana\'s tails came '
+        'out too thin to show at game size; the Constitution crystals are smaller than painted; crouched, the near '
+        'side of the Disciple\'s hood still hides part of his face.',
         'Player colour on the cloth, as settled: the wrap, the scarf, the sash, the trouser patch, the Disciple\'s '
         'hood and shawl. The game\'s player blue is brighter than the paintings\' navy; it shows most on the '
         'Disciple.',
         'Each run is drawn at the unit\'s base speed (the Recruit, the Militant and the Disciple 144 su/s, the Gunner '
         '128); Improved Metabolism plays the same steps faster, so the feet stay planted at every research level.',
         'Only the plain looks can go to the Director for now: the game draws one sprite per kind, and I\'ve asked the '
-        'Director for looks (request 0003). A second critical round on every unit is under way, as you asked. Not '
-        'made yet: attacks, deaths and the Disciple\'s illusions.',
+        'Director for looks (request 0003). Not made yet: attacks, deaths and the Disciple\'s illusions.',
     ],
     'syndicate': [
         'Two critical rounds against the paintings, as you asked. Under each unit, at the painting\'s own scale: the '
@@ -170,7 +174,8 @@ UNIT_NOTES = {
         'need a change to how the game tints player colour, which is yours to decide. The glowing eyes are modelled '
         'the size they are painted, so they show at game size.'],
     'disciple_constitution': [
-        'The long shawl in every look, as decided, the crystal-studded arms bare below it.'],
+        'The hood and shawl in every look (one painting had shrunk the shawl to a scarf); the next round shortens it '
+        'to the capelet this painting shows, the crystal-studded arms bare below it.'],
     'guard': [
         'The laser, back to front as painted: the receiver with its amber cells, seven flat soft-edged fins, a plain '
         'block, a ribbed collar and the big round red lens; under the fins a thinner, pinker red tube with metal end '
@@ -254,7 +259,7 @@ TEXT = {
     'cults': dict(
         title='Cults Infantry Models', h1='The Cults\' infantry, closer to the paintings',
         lede='The Recruit, the Militant, the Gunner and the Disciple, each plain and in its three augmented looks, '
-             'after a pass for fidelity to the paintings you chose: each model set beside its painting at the '
+             'after two critical rounds against the paintings you chose: each model set beside its painting at the '
              'painting\'s own scale and reworked part by part, then rendered by the Director\'s render tool the way '
              'the game draws sprites: the player colour tinted in, the ground shadow, 16 facings, the standing pose '
              'and the run on the stride. Last night\'s model stands beside each, so you can see what changed.'),
