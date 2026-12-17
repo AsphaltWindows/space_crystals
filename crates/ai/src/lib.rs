@@ -10,12 +10,15 @@
 //!   the bank still pays), [`build`] (where a building goes), [`army`] (the staging point, the waves and the defense),
 //!   and each faction's own module behind [`FactionAi`] ([`factions`]), which says what to build and train and which
 //!   units fight. The numbers are all in [`tuning`].
+//! - **The combat AI** ([`CombatAi`], [`combat`]): an Arena fight's computer side, which only fights with what was
+//!   placed for it (`core/arena.md > The fight`), thinking through the same [`View`] and [`Turn`].
 //! - **Deterministic**, like the sim: the same game gives the same commands on every machine. No hash containers, no
 //!   clock, no randomness of its own, ties broken by `ObjectId`, floats compared with `total_cmp` (`clippy.toml`).
 //! - **Never panics**, whatever the game's state: an assumption that fails skips the action.
 
 pub mod army;
 pub mod build;
+pub mod combat;
 pub mod factions;
 pub mod profile;
 pub mod tuning;
@@ -27,6 +30,7 @@ use std::fmt;
 use sc_sim::{Faction, PlayerCommand, PlayerId, Scenario, Sim};
 
 pub use army::Army;
+pub use combat::{CombatAi, CombatMode};
 pub use factions::FactionAi;
 pub use profile::Profile;
 pub use turn::Turn;

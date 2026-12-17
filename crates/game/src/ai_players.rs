@@ -2,6 +2,10 @@
 //! `docs/architecture/computer-players.md > Computer players`): `--ai 2`, `--ai 1,2:passive`.
 //!
 //! - [`AiPlayers`]: one `sc_ai::Ai` for each player of `--ai`, made from the game as it starts.
+//! - **An Arena fight's combat AI** (`core/arena.md > The fight`; `sc_ai::CombatAi`): [`AiPlayers`] keeps the
+//!   combat AIs in a second list beside the full computer players, each made from a [`CombatSlot`] (its player and
+//!   its `sc_ai::CombatMode`) by [`AiPlayers::fight`]; a game's [`AiPlayers::start`] makes none. They think as the
+//!   full ones do, after them, and their players are computer players' as theirs are ([`AiPlayers::controls`]).
 //! - **Thinking**: in `FixedUpdate`, before the step (and after QA's `--commands`), each computer player
 //!   gives its commands for the coming tick into [`PendingCommands`], once for each tick the sim steps:
 //!   none while it is paused or held, and none once its player is defeated or the game is over
@@ -19,7 +23,7 @@
 //!   (`crate::hud::TopBarNote::Computer`).
 
 use bevy::prelude::*;
-use sc_ai::{Ai, Profile};
+use sc_ai::{Ai, CombatAi, CombatMode, Profile};
 use sc_sim::{PlayerId, Scenario};
 
 use crate::command_ui::CommandUiSystems;
@@ -33,10 +37,19 @@ pub struct AiSlot {
     pub profile: Profile,
 }
 
-/// The game's computer players (module docs), in `--ai`'s order.
+/// One combat AI of an Arena fight (module docs): the player it plays, and in which mode.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct CombatSlot {
+    pub player: PlayerId,
+    pub mode: CombatMode,
+}
+
+/// The game's computer players (module docs), in `--ai`'s order, and an Arena fight's combat AIs.
 #[derive(Resource, Debug, Default)]
 pub struct AiPlayers {
     players: Vec<Ai>,
+    /// The combat AIs ([`AiPlayers::fight`]), in their slots' order.
+    combat: Vec<CombatAi>,
 }
 
 impl AiPlayers {
@@ -51,12 +64,25 @@ impl AiPlayers {
                 Err(error) => error!("--ai: {error}"),
             }
         }
-        Self { players }
+        Self {
+            players,
+            combat: Vec::new(),
+        }
     }
 
-    /// Whether a computer player plays `player`.
+    /// A combat AI for each of `slots`, for an Arena fight from its start (module docs); no full computer player.
+    pub fn fight(slots: &[CombatSlot]) -> Self {
+        Self {
+            players: Vec::new(),
+            combat: (slots.iter())
+                .map(|slot| CombatAi::new(slot.player, slot.mode))
+                .collect(),
+        }
+    }
+
+    /// Whether a computer player, a full one or a combat AI, plays `player`.
     pub fn controls(&self, player: PlayerId) -> bool {
-        self.get(player).is_some()
+        self.get(player).is_some() || self.combat.iter().any(|ai| ai.player() == player)
     }
 
     /// The computer player that plays `player`, if one does.
@@ -103,6 +129,9 @@ fn think(mut ais: ResMut<AiPlayers>, sim: Res<SimRes>, control: Res<SimControl>,
         return;
     }
     for ai in &mut ais.players {
+        pending.0.extend(ai.think(&sim));
+    }
+    for ai in &mut ais.combat {
         pending.0.extend(ai.think(&sim));
     }
 }

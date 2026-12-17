@@ -285,14 +285,14 @@ impl Army {
 }
 
 /// Whether `o` has nothing to do: no order, and not fighting or returning by itself.
-fn at_rest(o: &Object) -> bool {
+pub(crate) fn at_rest(o: &Object) -> bool {
     let idle =
         (o.orders.as_ref()).is_none_or(|orders| orders.is_idle() && matches!(orders.auto, Auto::Watching { .. }));
     idle && o.attack.as_ref().is_none_or(|attack| attack.target.is_none())
 }
 
 /// Gives `units` an Attack Move to `to`, if there are any.
-fn attack_move(turn: &mut Turn<'_, '_>, units: &[ObjectId], to: Vec2) {
+pub(crate) fn attack_move(turn: &mut Turn<'_, '_>, units: &[ObjectId], to: Vec2) {
     if !units.is_empty() {
         turn.give(Command::Order {
             units: units.to_vec(),

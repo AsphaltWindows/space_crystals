@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-396 marks.
+397 marks.
 
 ## GDO (6)
 
@@ -560,6 +560,10 @@ data files). Regenerate it before a playtest:
 - `DEPLOY_PATIENCE_TICKS = secs(20.0)`: Placeholder (not in the design: a Drone sent to deploy that hasn't begun its deployment this long after its order is stopped, its Deploy failed), ticks (20 seconds: a walk across the Beacon sites' reach takes 10). (`crates/ai/src/tuning.rs`)
 - `FAILED_DEPLOY_TICKS = secs(60.0)`: Placeholder (not in the design: a Drone whose Deploy failed, and that Deploy's site, are left out of the next Deploys this long), ticks (1 minute). (`crates/ai/src/tuning.rs`)
 - **Q0147** `RUSH_WAVE = 6`: Placeholder (Q0147 point 2's rush: "a small early army and an early first attack"; slice A2d): the Legionnaires of the rush's first wave, Sabres its Bio Portal trains before the Robo Portal's Drones (half of them convert into Rifles, `RIFLE_EVERY`), which leave as soon as they wait at staging (`FactionAi::waves`). (`crates/ai/src/tuning.rs`)
+
+### Combat (1)
+
+- `RESEND_GU = 1.0`: Placeholder (not in the design: a unit at rest is sent again when its target is more than this far from where it was last sent, so that one at rest beside a target it can't reach isn't ordered again each tick), grid units. (`crates/ai/src/tuning.rs`)
 
 ### Cults (20)
 

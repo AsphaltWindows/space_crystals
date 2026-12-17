@@ -75,6 +75,27 @@ It never panics, whatever the game's state: an assumption that fails skips the a
   (`tests/playtest_menu/restart.rs`: an AI-against-AI game restarted at tick 600 has, 1200 ticks later, a fresh
   launch's hash; and a rush and a passive player stay so).
 
+### The combat AI
+
+`sc_ai::CombatAi` (`crates/ai/src/combat.rs`) is the computer side of an Arena fight (`core/arena.md > The fight`): it
+fights with what was placed for it, with no economy, faction module, building, training or research. It thinks as `Ai`
+does (`View`, `Turn`, once a tick before the step) and is as deterministic: its commands depend on the sim's state, each
+unit's target and where it was sent, and whether it has held. Its `CombatMode`:
+- **Hold**: its first think gives every own unit on the map one Hold order; then nothing. Units held in a structure
+  fire by themselves.
+- **AttackMove**: each unit has its own target, the enemy object nearest the centroid of the player's army on the map
+  that the unit can hit (the gate's test for an Attack, by the domain the player knows the enemy is in), ties broken by
+  the lower `ObjectId`; the nearest of all when it can hit none. A unit keeps its target while the target is known and
+  still one it would aim at. So ground units go for the ground army, not an aircraft hovering over them.
+- **When a unit is sent** (`Command::Order` of `OrderKind::AttackMove` at its target's position, shared by the units
+  sent to one target): when its target changes and, at rest, when its target is more than `tuning::combat::RESEND_GU`
+  from where it was last sent, so a unit at rest beside a target it can't reach isn't ordered again each tick.
+
+The client holds it in `AiPlayers` (`crates/game/src/ai_players.rs`) in a second list, `combat`, beside the full AIs'
+(empty from `start`). `AiPlayers::fight(&[CombatSlot { player, mode }])` builds an `AiPlayers` of combat AIs only;
+`controls` checks both lists and `think` runs both. How a fight chooses its combat AI is the Arena's setup screen's.
+Not in `Profile::ALL`, Custom Game, `--ai` or a replay's info.
+
 ### Tests
 
 - **The View's fog rule**: `crates/ai/src/view/tests.rs`. **The seam** (a computer player only for a faction that has

@@ -68,6 +68,13 @@ pub mod build {
     pub const PRODUCER_SHARE: f32 = 0.5;
 }
 
+/// The combat AI (`crate::combat`).
+pub mod combat {
+    /// Placeholder (not in the design: a unit at rest is sent again when its target is more than this far from where
+    /// it was last sent, so that one at rest beside a target it can't reach isn't ordered again each tick), grid units.
+    pub const RESEND_GU: f32 = 1.0;
+}
+
 /// The GDO's computer player (`crate::factions::gdo`).
 pub mod gdo {
     use sc_sim::ObjectKind;

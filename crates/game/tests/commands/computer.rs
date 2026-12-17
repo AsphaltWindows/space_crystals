@@ -3,8 +3,9 @@
 //! dropped, mouse, keys and the panel alike, though the selection still works, and the top bar says "(AI)" after the
 //! player's name. The debug player switch (F2) still changes the local player, and a human player's commands go as ever.
 
-use sc_ai::Profile;
-use space_crystals::ai_players::{AiPlayers, AiSlot};
+use sc_ai::{CombatMode, Profile};
+use space_crystals::ai_players::{AiPlayers, AiSlot, CombatSlot};
+use space_crystals::sim_driver::SimRes;
 
 use super::*;
 use crate::hud::notes;
@@ -90,4 +91,28 @@ fn a_computer_players_player_takes_no_commands_from_the_client() {
         1,
         "back on the computer's player: its keys give nothing again"
     );
+}
+
+/// A fight's combat computer on Hold (`core/arena.md > The fight`): its first think gives each of its units on the map
+/// one Hold order, and no other.
+#[test]
+fn a_combat_computer_on_hold_holds_each_of_its_units_once() {
+    let mut app = game();
+    app.insert_resource(AiPlayers::fight(&[CombatSlot {
+        player: P2,
+        mode: CombatMode::Hold,
+    }]));
+    updates(&mut app, 4);
+    let mut units: Vec<u32> = (app.world().resource::<SimRes>().sim().objects())
+        .filter(|o| o.owner == Some(P2) && o.orders.is_some())
+        .map(|o| o.id.0)
+        .collect();
+    units.sort();
+    assert!(!units.is_empty(), "player 2 has units on the map");
+    let given = orders(&app);
+    for unit in units {
+        let own: Vec<_> = given.iter().filter(|o| o.units.contains(&unit)).collect();
+        assert_eq!(own.len(), 1, "unit {unit}: {own:?}");
+        assert_eq!((own[0].player, own[0].kind), (P2, OrderKind::Hold));
+    }
 }
