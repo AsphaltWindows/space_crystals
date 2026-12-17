@@ -48,33 +48,38 @@ JOBS = {  # base: {code: (path in OUT_DIR, what it is)}
 CHOSEN = ('syn5e/S5-N-AG2.png', 'syn5e/S5-N-GU4.png', 'syn5e/S5-P-GR9.png')
 
 
+def lay_over(out, base_path, edits, blue):
+    """Each edit (code: (path in OUT_DIR, what)) laid over the base and saved as OUT_DIR/syn6c/<code>.png."""
+    base = load(out, base_path)
+    g = base.mean(axis=2)
+    fig, sh = masks(base)
+    zone = np.zeros(g.shape, bool)
+    zone[HIPS:, LEGS_X[0]:LEGS_X[1]] = True
+    legs = (grow(fig & zone, 9) | grow(sh & zone, 9)) & zone
+    name = os.path.basename(base_path)[3:-4]
+    for code, (p, what) in edits.items():
+        e = load(out, p)
+        ge = e.mean(axis=2)
+        sc = [(ncc(ge[470 + dy:640 + dy, 400 + dx:680 + dx], g[470:640, 400:680]), dx, dy)
+              for dy in range(-10, 11) for dx in range(-10, 11)]
+        _, dx, dy = max(sc)
+        e = shift(e, -dx, -dy, ground(e))
+        dirt = ~fig & ~sh
+        e = e * (base[dirt].mean(axis=0) / np.maximum(e[dirt].mean(axis=0), 1))
+        e = match_blue(Image.fromarray(np.clip(e, 0, 255).round().astype(np.uint8)), blue)
+        diff = (np.abs(e - base).mean(axis=2) > 50).astype(np.uint8) * 255
+        new = np.asarray(Image.fromarray(diff).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MaxFilter(13))) > 0
+        keep = feather(legs & ~new, 3)[..., None]          # where the base's legs stay
+        res = base * keep + e * (1 - keep)
+        Image.fromarray(np.clip(res, 0, 255).round().astype(np.uint8)).save(os.path.join(out, 'syn6c', code + '.png'))
+        print(f'{code}: {what}; laid over {name} by ({dx:+d}, {dy:+d}); new object over the legs: '
+              f'{int((legs & new).sum())} px')
+
+
 def main(out):
     blue = blue_of(*(Image.open(os.path.join(out, p)).convert('RGB') for p in CHOSEN))
     for base_path, edits in JOBS.items():
-        base = load(out, base_path)
-        g = base.mean(axis=2)
-        fig, sh = masks(base)
-        zone = np.zeros(g.shape, bool)
-        zone[HIPS:, LEGS_X[0]:LEGS_X[1]] = True
-        legs = (grow(fig & zone, 9) | grow(sh & zone, 9)) & zone
-        name = os.path.basename(base_path)[3:-4]
-        for code, (p, what) in edits.items():
-            e = load(out, p)
-            ge = e.mean(axis=2)
-            sc = [(ncc(ge[470 + dy:640 + dy, 400 + dx:680 + dx], g[470:640, 400:680]), dx, dy)
-                  for dy in range(-10, 11) for dx in range(-10, 11)]
-            _, dx, dy = max(sc)
-            e = shift(e, -dx, -dy, ground(e))
-            dirt = ~fig & ~sh
-            e = e * (base[dirt].mean(axis=0) / np.maximum(e[dirt].mean(axis=0), 1))
-            e = match_blue(Image.fromarray(np.clip(e, 0, 255).round().astype(np.uint8)), blue)
-            diff = (np.abs(e - base).mean(axis=2) > 50).astype(np.uint8) * 255
-            new = np.asarray(Image.fromarray(diff).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MaxFilter(13))) > 0
-            keep = feather(legs & ~new, 3)[..., None]          # where the base's legs stay
-            res = base * keep + e * (1 - keep)
-            Image.fromarray(np.clip(res, 0, 255).round().astype(np.uint8)).save(os.path.join(out, 'syn6c', code + '.png'))
-            print(f'{code}: {what}; laid over {name} by ({dx:+d}, {dy:+d}); new object over the legs: '
-                  f'{int((legs & new).sum())} px')
+        lay_over(out, base_path, edits, blue)
 
 
 if __name__ == '__main__':
