@@ -336,6 +336,7 @@ fn explored_rows_round_trip() {
         [&scout, &foe],
         &Patches::default(),
         &TechEffects::NONE,
+        false,
     )
     .unwrap();
     assert_eq!(loaded, vision);
@@ -353,6 +354,7 @@ fn explored_rows_round_trip() {
         [&scout, &foe],
         &Patches::default(),
         &TechEffects::NONE,
+        false,
     )
     .unwrap();
     assert_eq!(loaded, vision);
@@ -371,6 +373,7 @@ fn explored_rows_round_trip() {
         [&scout, &foe],
         &Patches::default(),
         &TechEffects::NONE,
+        false,
     )
     .unwrap();
     assert_eq!(loaded.state(P1, TilePos::new(20, 12)), VisibilityState::Visible);
@@ -387,6 +390,7 @@ fn explored_rows_round_trip() {
         [&scout, &foe],
         &Patches::default(),
         &TechEffects::NONE,
+        false,
     )
     .unwrap();
     assert!(!loaded.player(P1).unwrap().lingers(tile));
@@ -401,6 +405,7 @@ fn explored_rows_round_trip() {
             [&scout, &foe],
             &Patches::default(),
             &TechEffects::NONE,
+            false,
         )
         .unwrap_err()
     };
@@ -435,7 +440,8 @@ fn explored_rows_round_trip() {
             10,
             [&scout, &foe],
             &Patches::default(),
-            &TechEffects::NONE
+            &TechEffects::NONE,
+            false
         )
         .is_err(),
         "players out of order"
@@ -448,7 +454,8 @@ fn explored_rows_round_trip() {
             10,
             [&scout, &foe],
             &Patches::default(),
-            &TechEffects::NONE
+            &TechEffects::NONE,
+            false
         )
         .is_err(),
         "a player too many"
@@ -463,7 +470,8 @@ fn explored_rows_round_trip() {
             10,
             [&scout, &foe],
             &Patches::default(),
-            &TechEffects::NONE
+            &TechEffects::NONE,
+            false
         )
         .is_err()
     );
@@ -477,7 +485,8 @@ fn explored_rows_round_trip() {
             10,
             [&scout, &foe],
             &Patches::default(),
-            &TechEffects::NONE
+            &TechEffects::NONE,
+            false
         )
         .is_err()
     );

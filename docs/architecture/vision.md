@@ -63,6 +63,11 @@ or `Visible` for each player, and each player remembers the structures and resou
   `Vision::seed` gives every player a record of each object without an owner (the crystal patches, the Supply
   Delivery Stations), `seen` 0, before the first sight; the players' Starting Layouts are never pre-known, and an
   object that appears later is unknown until seen.
+- **Full vision** (`core/arena.md > Vision and energy`): `SimConfig::full_vision` gives every player a permanent +1
+  on every tile (`Vision::see_all`, called by `Sim::settle_start`, by `vision::load` and by the V1 rebuild in
+  `vision/check.rs`), so every tile is Visible and Explored from the start to the end and records form as in a game.
+  Objects that hide by their own rule (underground, burrowed, cloaked, mines) stay capped at Explored in
+  `vision/player.rs`: only detection reveals them (`core/arena.md > The fight`).
 - **The map explored from the start** (`core/vision.md > Starting exploration`): a game option,
   `SimConfig::start_explored`, that starts every tile Explored for every player. With it on, `Sim::settle_start` turns
   every tile Explored for every player (`Vision::explore_all`) before the first sight, beside the neutral objects'

@@ -1,15 +1,20 @@
-//! Defeat and the end of the game: `core/game_rules.md > Defeat Condition`, `> On Defeat` and `> End of Game`, and the
-//! draw.
+//! Defeat and the end of the game: `core/game_rules.md > Defeat Condition`, `core/game_rules.md > On Defeat` and
+//! `core/game_rules.md > End of Game`, and the draw.
 //!
-//! - **Defeat** (T8): a player is defeated in the tick their owned-structure count drops to 0. Every structure
-//!   counts, plates included (`> Defeat Condition`). A player who never owned a structure is never defeated, which
-//!   keeps the sandboxes, the tests and the goldens alive. The count is compared between ticks: the players who
-//!   own a structure as a tick starts ([`structure_owners`], before its commands) against those who still own one
-//!   at the end of its economy phase ([`step`], T5 step 5), after the debug removals of the commands and the deaths
-//!   of phase 5e. So a structure that comes and goes within one tick (a debug Spawn and Remove in the same tick)
-//!   never counted, and a player who loses their last structure and gains one in the same tick isn't defeated. The
-//!   defeat is recorded in hashed state (`Player::defeated_at`) with a [`SimEvent::PlayerDefeated`], and the gate
-//!   refuses every command from that player from then on (`Reject::Defeated`).
+//! - **Defeat** (T8): a player is defeated in the tick their owned-structure count drops to 0. Every structure counts,
+//!   plates included (`core/game_rules.md > Defeat Condition`). A player who never owned a structure is never defeated,
+//!   which keeps the sandboxes, the tests and the goldens alive. The count is compared between ticks: the players who
+//!   own a structure as a tick starts ([`owners`], before its commands) against those who still own one at the end of
+//!   its economy phase ([`step`], T5 step 5), after the debug removals of the commands and the deaths of phase 5e. So a
+//!   structure that comes and goes within one tick (a debug Spawn and Remove in the same tick) never counted, and a
+//!   player who loses their last structure and gains one in the same tick isn't defeated. The defeat is recorded in
+//!   hashed state (`Player::defeated_at`) with a [`SimEvent::PlayerDefeated`], and the gate refuses every command from
+//!   that player from then on (`Reject::Defeated`).
+//! - **When nothing is left** (`SimConfig::defeat_when_nothing_left`; `core/arena.md > After a fight`, When it ends):
+//!   in place of the last structure, a player is defeated in the tick they own nothing that counts ([`counts`]): no
+//!   unit and no structure, on the map or held off it (`Sim::held`: inside a building, a Tunnel Network, or building a
+//!   site), a Mirage illusion, a launched drone or a mine counting for nothing. The same comparison between ticks, so
+//!   a player who never owned anything that counts is never defeated, and the same defeat, events and end.
 //! - **Leaving** (`core/game_rules.md > End of Game`, leaving a game is a defeat): a player whose `Command::Leave` the
 //!   gate accepts is defeated by the same check in the same tick, whether they own a structure or not, and whether or
 //!   not they ever owned one. The leave lives only within its tick (the commands phase hands [`step`] its leavers), so
@@ -30,6 +35,7 @@ use crate::defs::{Category, ResearchLine};
 use crate::events::SimEvent;
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::{ObjectId, PlayerId};
+use crate::network::Held;
 use crate::object::Object;
 use crate::orders::Orders;
 use crate::player::Player;
@@ -83,27 +89,46 @@ pub fn allied(a: PlayerId, b: PlayerId) -> bool {
     a == b
 }
 
-/// The players still in the game (not defeated) who own at least one structure, in id order: what [`step`]
-/// compares with at the end of the tick. Taken as a tick starts, before its commands. Nobody, once the game is over:
-/// no one is defeated after the end.
-pub(crate) fn structure_owners(
+/// The players still in the game (not defeated) who own at least one object that counts ([`counts`]: a structure, or
+/// with `nothing_left` a unit too, on the map among `objects` or `held` off it), in id order: what [`step`] compares
+/// with at the end of the tick. Taken as a tick starts, before its commands. Nobody, once the game is over: no one is
+/// defeated after the end.
+pub(crate) fn owners(
     objects: &BTreeMap<ObjectId, Object>,
+    held: &BTreeMap<ObjectId, Held>,
     players: &[Player],
     outcome: Option<&Outcome>,
+    nothing_left: bool,
 ) -> Vec<PlayerId> {
     if outcome.is_some() {
         return Vec::new();
     }
-    let mut owners = owners_now(objects);
+    let mut owners = owners_now(objects, held, nothing_left);
     owners.retain(|&id| players.iter().any(|p| p.id == id && !p.is_defeated()));
     owners
 }
 
-/// Every player who owns at least one structure, in id order.
-fn owners_now(objects: &BTreeMap<ObjectId, Object>) -> Vec<PlayerId> {
-    let mut owners: Vec<PlayerId> = objects
-        .values()
-        .filter(|o| o.def().category == Category::Structure)
+/// Whether `o` keeps its owner in the game (module docs): a structure, any; with `nothing_left`
+/// (`SimConfig::defeat_when_nothing_left`) a unit too, but a Mirage illusion (`Object::illusion_of`) and a launched
+/// drone (`Object::tether`), which can't win alone (`core/arena.md > After a fight`). Never a mine or a resource.
+fn counts(o: &Object, nothing_left: bool) -> bool {
+    match o.def().category {
+        Category::Structure => true,
+        Category::Unit => nothing_left && o.illusion_of.is_none() && o.tether.is_none(),
+        Category::Resource | Category::Mine => false,
+    }
+}
+
+/// Every player who owns at least one object that counts ([`counts`]), in id order: among `objects`, and with
+/// `nothing_left` among the units `held` off the map too.
+fn owners_now(
+    objects: &BTreeMap<ObjectId, Object>,
+    held: &BTreeMap<ObjectId, Held>,
+    nothing_left: bool,
+) -> Vec<PlayerId> {
+    let held = (nothing_left.then_some(held).into_iter()).flat_map(|held| held.values().map(|h| &h.object));
+    let mut owners: Vec<PlayerId> = (objects.values().chain(held))
+        .filter(|o| counts(o, nothing_left))
         .filter_map(|o| o.owner)
         .collect();
     owners.sort_unstable();
@@ -111,9 +136,10 @@ fn owners_now(objects: &BTreeMap<ObjectId, Object>) -> Vec<PlayerId> {
     owners
 }
 
-/// The defeat check, the last step of the economy phase: each player of `owned_before` (who owned a structure as the
-/// tick started, [`structure_owners`]) who owns none now, and each of `leavers` (whose leave the gate accepted in this
-/// tick's commands), is defeated in this tick, in id order: `Player::defeated_at`, a [`SimEvent::PlayerDefeated`],
+/// The defeat check, the last step of the economy phase: each player of `owned_before` (who owned an object that counts
+/// as the tick started, [`owners`]: a structure, or with `nothing_left` a unit too, on the map or `held` off it) who
+/// owns none now, and each of `leavers` (whose leave the gate accepted in this tick's commands), is defeated in this
+/// tick, in id order: `Player::defeated_at`, a [`SimEvent::PlayerDefeated`],
 /// and their units become neutral ([`to_neutral`]); a leaver's buildings follow right after (`Sim::abandon_buildings`). Then, if at most one side is left
 /// with a player who isn't defeated, the game ends in this tick ([`Outcome`], with a [`SimEvent::GameOver`] after the
 /// defeats). Only a tick with a defeat can end the game, so a game that starts with a single side (a sandbox with one
@@ -121,19 +147,25 @@ fn owners_now(objects: &BTreeMap<ObjectId, Object>) -> Vec<PlayerId> {
 ///
 /// Before phase 5f, so that the transferred units' vision is gone in the tick of the defeat; before the path
 /// knowledge, so that the grids of a player left without walkers go in the same tick (`paths::sync_known`).
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the defeat check's state, in the parts of the sim it reads and writes"
+)]
 pub(crate) fn step(
     objects: &mut BTreeMap<ObjectId, Object>,
+    held: &BTreeMap<ObjectId, Held>,
     players: &mut [Player],
     outcome: &mut Option<Outcome>,
     owned_before: &[PlayerId],
     leavers: &[PlayerId],
+    nothing_left: bool,
     tick: Tick,
     events: &mut Vec<SimEvent>,
 ) {
     if (owned_before.is_empty() && leavers.is_empty()) || outcome.is_some() {
         return;
     }
-    let owned_now = owners_now(objects);
+    let owned_now = owners_now(objects, held, nothing_left);
     let mut defeated: Vec<PlayerId> = owned_before
         .iter()
         .copied()
@@ -278,5 +310,80 @@ mod tests {
         assert!(draw.is_draw());
         assert!((1..=3).all(|i| !draw.is_winner(PlayerId(i))));
         assert!(allied(PlayerId(1), PlayerId(1)) && !allied(PlayerId(1), PlayerId(2)));
+    }
+
+    fn unit_of(id: u32, owner: u8) -> Object {
+        Object::new(
+            ObjectId(id),
+            crate::defs::ObjectKind::Peacekeeper,
+            Some(PlayerId(owner)),
+            glam::Vec2::ZERO,
+        )
+    }
+
+    fn map_of(objects: Vec<Object>) -> BTreeMap<ObjectId, Object> {
+        objects.into_iter().map(|o| (o.id, o)).collect()
+    }
+
+    fn held_in_bunker(object: Object) -> (ObjectId, Held) {
+        let held = Held {
+            object,
+            place: crate::network::Place::Building(ObjectId(99)),
+            since: 0,
+            entered: true,
+            leaving: None,
+            service: Default::default(),
+            charge: Default::default(),
+        };
+        (held.object.id, held)
+    }
+
+    /// With `nothing_left` a unit keeps its owner in the game; without it only a structure does
+    /// (`core/arena.md > After a fight`, When it ends).
+    #[test]
+    fn a_unit_counts_only_with_the_rule_on() {
+        let objects = map_of(vec![unit_of(1, 1)]);
+        let none = BTreeMap::new();
+        assert_eq!(owners_now(&objects, &none, true), [PlayerId(1)]);
+        assert_eq!(owners_now(&objects, &none, false), []);
+    }
+
+    /// An illusion, a launched drone and a mine can't keep a player in (`core/arena.md > After a fight`).
+    #[test]
+    fn an_illusion_a_launched_drone_and_a_mine_do_not_count() {
+        let illusion = Object {
+            illusion_of: Some(ObjectId(50)),
+            ..unit_of(1, 1)
+        };
+        let drone = Object {
+            tether: Some(crate::tether::Tether {
+                operator: ObjectId(50),
+                battery_until: 100,
+            }),
+            ..unit_of(2, 1)
+        };
+        let mine = Object::new(
+            ObjectId(3),
+            crate::defs::ObjectKind::Mine,
+            Some(PlayerId(1)),
+            glam::Vec2::ZERO,
+        );
+        let none = BTreeMap::new();
+        for o in [illusion, drone, mine] {
+            let id = o.id;
+            assert_eq!(owners_now(&map_of(vec![o]), &none, true), [], "#{id:?}");
+        }
+        // A real unit beside them counts.
+        let objects = map_of(vec![unit_of(4, 1)]);
+        assert_eq!(owners_now(&objects, &none, true), [PlayerId(1)]);
+    }
+
+    /// A unit held off the map (in a building) counts while the rule is on, and only then.
+    #[test]
+    fn a_held_unit_counts_with_the_rule_on() {
+        let objects = BTreeMap::new();
+        let held: BTreeMap<_, _> = [held_in_bunker(unit_of(1, 2))].into();
+        assert_eq!(owners_now(&objects, &held, true), [PlayerId(2)]);
+        assert_eq!(owners_now(&objects, &held, false), []);
     }
 }

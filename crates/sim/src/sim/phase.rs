@@ -103,9 +103,15 @@ impl Sim {
         // `docs/architecture/tick-pipeline.md > Tick pipeline`: objects that commands create during this tick are first updated in
         // the next one. Ids only grow, so they are exactly the ids from here on.
         let first_new = ObjectId(self.next_id);
-        // The defeat check compares with the structures each player owns as the tick starts (`economy::defeat`).
+        // The defeat check compares with what each player owns as the tick starts (`economy::defeat`).
         observe(Phase::DefeatOwners);
-        let owned_before = defeat::structure_owners(&self.objects, &self.players, self.outcome.as_ref());
+        let owned_before = defeat::owners(
+            &self.objects,
+            &self.held,
+            &self.players,
+            self.outcome.as_ref(),
+            self.config.defeat_when_nothing_left,
+        );
         observe(Phase::Commands);
         // The players whose leave the gate accepted, defeated in the defeat check (`economy::defeat`).
         let mut leavers = Vec::new();
@@ -266,6 +272,7 @@ impl Sim {
             first_new,
             self.tick,
             self.auto_targeting,
+            self.config.power_free,
             Research::new(&self.players),
             &mut self.clouds,
             &mut emptied,
@@ -323,7 +330,13 @@ impl Sim {
         // The economy: after 5e, so that the buildings destroyed this tick count for nothing in
         // it; before 5f, so that what it brings into the game is seen in its own tick.
         observe(Phase::Economy);
-        let depleted = economy::step(&mut self.objects, &mut self.players, first_new, &mut self.events);
+        let depleted = economy::step(
+            &mut self.objects,
+            &mut self.players,
+            first_new,
+            self.config.power_free,
+            &mut self.events,
+        );
         // The held units' ability cooldowns run on off the map (`crate::ability_cooldown`, Off the map too).
         crate::ability_cooldown::step(self.held.values_mut().map(|held| &mut held.object));
         // `core/map.md > SpaceCrystalsPatch`: the patches the workers emptied disappear, and their tiles open,
@@ -398,10 +411,12 @@ impl Sim {
         observe(Phase::Defeat);
         defeat::step(
             &mut self.objects,
+            &self.held,
             &mut self.players,
             &mut self.outcome,
             &owned_before,
             &leavers,
+            self.config.defeat_when_nothing_left,
             self.tick,
             &mut self.events,
         );

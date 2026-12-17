@@ -49,6 +49,23 @@ pub struct SimConfig {
     /// and of the hash while off.
     #[serde(default, skip_serializing_if = "is_false")]
     pub start_explored: bool,
+    /// Every player sees every tile from the start to the end (`core/arena.md > Vision and energy`): a permanent
+    /// source on each tile (`Vision::see_all`), so each is Visible and Explored, and the records form as in any game.
+    /// The hidden objects stay hidden but to detection (`core/arena.md > The fight`). Off by default; left out of
+    /// files and of the hash while off.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub full_vision: bool,
+    /// Every structure works without Power and without a parent Tunnel (`core/arena.md > Setup`, What can be placed):
+    /// the consumers count for nothing in the Power totals, so every Power ratio is full (`economy::power`), and a
+    /// pop-up turret is active without a Tunnel (`popup::is_active`). Off by default; left out of files and of the hash
+    /// while off.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub power_free: bool,
+    /// A player is defeated once they own nothing that can fight on (`core/arena.md > After a fight`, When it ends),
+    /// instead of with their last structure (`economy::defeat`). Off by default; left out of files and of the hash
+    /// while off.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub defeat_when_nothing_left: bool,
 }
 
 impl SimConfig {
@@ -56,6 +73,9 @@ impl SimConfig {
     pub const DEBUG: SimConfig = SimConfig {
         debug: true,
         start_explored: false,
+        full_vision: false,
+        power_free: false,
+        defeat_when_nothing_left: false,
     };
 }
 

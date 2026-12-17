@@ -56,6 +56,7 @@ pub(crate) fn step(
     first_new: ObjectId,
     tick: Tick,
     auto_targeting: bool,
+    power_free: bool,
     research: Research,
     clouds: &mut Clouds,
     emptied: &mut Vec<ObjectId>,
@@ -93,7 +94,7 @@ pub(crate) fn step(
     let shrouded = !clouds.list().is_empty();
     let mut volley = phases::Volley::new(tick, shrouded);
     // The owners' Power, which slows a consumer structure's weapon (`power`), only while one attacks.
-    let powered = power::summaries(objects, first_new);
+    let powered = power::summaries(objects, first_new, power_free);
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
         // `factions/colonists/units/weapon_conversion.md`: a unit converting its weapon attacks nothing; what it
         // engages waits for the new weapon (`conversion`).

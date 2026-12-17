@@ -3,6 +3,10 @@
 //!
 //! Derived from the objects, never stored: a structure counts while it is among the objects. The tick of its placement
 //! counts and the tick of its destruction doesn't: the economy phase runs after the tick's commands and deaths.
+//!
+//! In a game where every structure works without Power (`SimConfig::power_free`, `core/arena.md > Setup`), the
+//! consumers draw nothing: every player's ratio is full, and whatever reads it (production, construction, the
+//! cooldowns, the consumers' weapons, the HUD) works at full speed.
 
 use std::collections::BTreeMap;
 
@@ -24,18 +28,18 @@ pub struct PowerSummary {
 }
 
 impl PowerSummary {
-    /// Counts a structure of Power `power`.
-    fn add(&mut self, power: i32) {
+    /// Counts a structure of Power `power`: a consumer draws nothing if `free` (module docs).
+    fn add(&mut self, power: i32, free: bool) {
         if power > 0 {
             self.generated = self.generated.saturating_add(power.unsigned_abs());
-        } else {
+        } else if !free {
             self.consumed = self.consumed.saturating_add(power.unsigned_abs());
         }
     }
 
-    /// `> Power > Speed ratio`, in [`RATIO_ONE`]s: `RATIO_ONE` without consumers, 0 with nothing generated. Rounded up,
-    /// so that a ratio given exactly takes the exact number of ticks: a 48-tick cycle at 30/51 ends in tick 82 (48 ×
-    /// 51/30 = 81.6), five of them in tick 408.
+    /// `factions/gdo/overview.md > GDOResources > Power`, Speed ratio, in [`RATIO_ONE`]s: `RATIO_ONE` without
+    /// consumers, 0 with nothing generated. Rounded up, so that a ratio given exactly takes the exact number of ticks:
+    /// a 48-tick cycle at 30/51 ends in tick 82 (48 × 51/30 = 81.6), five of them in tick 408.
     pub fn ratio(&self) -> u32 {
         if self.consumed == 0 {
             return RATIO_ONE;
@@ -63,26 +67,30 @@ impl PowerSummary {
     }
 }
 
-/// `player`'s power: the structures among `objects` that the player owns.
-pub(crate) fn summary<'a>(objects: impl IntoIterator<Item = &'a Object>, player: PlayerId) -> PowerSummary {
+/// `player`'s power: the structures among `objects` that the player owns, the consumers drawing nothing if `free`
+/// (module docs).
+pub(crate) fn summary<'a>(objects: impl IntoIterator<Item = &'a Object>, player: PlayerId, free: bool) -> PowerSummary {
     let mut summary = PowerSummary::default();
     for o in objects {
         if o.owner == Some(player)
             && let Some(structure) = &o.def().structure
         {
-            summary.add(structure.power);
+            summary.add(structure.power, free);
         }
     }
     summary
 }
 
-/// Every owner's power, in one pass over `objects`. A player who owns no structure isn't listed: the default,
-/// nothing generated and nothing consumed, is theirs.
-pub(crate) fn summaries<'a>(objects: impl IntoIterator<Item = &'a Object>) -> BTreeMap<PlayerId, PowerSummary> {
+/// Every owner's power, in one pass over `objects`, the consumers drawing nothing if `free` (module docs). A player who
+/// owns no structure isn't listed: the default, nothing generated and nothing consumed, is theirs.
+pub(crate) fn summaries<'a>(
+    objects: impl IntoIterator<Item = &'a Object>,
+    free: bool,
+) -> BTreeMap<PlayerId, PowerSummary> {
     let mut summaries: BTreeMap<PlayerId, PowerSummary> = BTreeMap::new();
     for o in objects {
         if let (Some(owner), Some(structure)) = (o.owner, &o.def().structure) {
-            summaries.entry(owner).or_default().add(structure.power);
+            summaries.entry(owner).or_default().add(structure.power, free);
         }
     }
     summaries
@@ -96,7 +104,8 @@ mod tests {
         PowerSummary { generated, consumed }
     }
 
-    /// `> Power > Speed ratio`: generated ÷ consumed, capped at 100%, rounded up in 1/65536.
+    /// `factions/gdo/overview.md > GDOResources > Power`, Speed ratio: generated ÷ consumed, capped at 100%, rounded up
+    /// in 1/65536.
     #[test]
     fn the_ratio_is_generated_over_consumed_capped_and_rounded_up() {
         // The opening baseline's all-in Barracks: 30 generated, 51 consumed, ≈ 59%.
@@ -134,12 +143,27 @@ mod tests {
     fn structures_add_up_by_sign() {
         let mut summary = PowerSummary::default();
         for p in [30, -15, -3, -3, 0, 20] {
-            summary.add(p);
+            summary.add(p, false);
         }
         assert_eq!(summary, power(50, 21));
-        summary.add(i32::MIN);
-        summary.add(i32::MIN);
-        summary.add(i32::MIN);
+        summary.add(i32::MIN, false);
+        summary.add(i32::MIN, false);
+        summary.add(i32::MIN, false);
         assert_eq!(summary.consumed, u32::MAX, "saturates");
+    }
+
+    #[test]
+    fn free_consumers_draw_nothing() {
+        let mut summary = PowerSummary::default();
+        for p in [-15, -3, 20, -40] {
+            summary.add(p, true);
+        }
+        assert_eq!(summary, power(20, 0));
+        assert_eq!(summary.ratio(), RATIO_ONE);
+        assert_eq!(
+            PowerSummary::default().ratio(),
+            RATIO_ONE,
+            "nothing generated, nothing drawn"
+        );
     }
 }

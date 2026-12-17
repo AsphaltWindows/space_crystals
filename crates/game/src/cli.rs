@@ -232,6 +232,7 @@ pub fn into_config(mut options: CliOptions) -> Result<AppConfig, String> {
         scenario.setup.config = SimConfig {
             debug: options.debug,
             start_explored: !options.unexplored,
+            ..scenario.setup.config
         };
     }
     if options.windowed && options.headless {

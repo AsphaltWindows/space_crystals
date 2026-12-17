@@ -11,7 +11,7 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
    become the current ones, so that the whole tick reads one generation (*Tunables > Generations*).
 2. **Advance the tick** (`tick += 1`).
 3. **Snapshot** `pos`/`facing` into `prev_pos`/`prev_facing` for every object (the client interpolates from these),
-   and note who owns a structure as the tick starts (`economy::defeat::structure_owners`, for the defeat check).
+   and note who owns a structure as the tick starts (`economy::defeat::owners`, for the defeat check).
 4. **Commands**: apply each `PlayerCommand` in `TickInputs` order (`apply_command`). Each passes the gate against
    the state the commands before it left, so a cost is paid from the bank as they left it and a Place is checked
    with the footprints they placed (see *Economy > Construction*). A `Command::Cast` pays its energy and gives

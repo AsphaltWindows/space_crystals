@@ -172,6 +172,9 @@ pub struct Vision {
     /// The detectors in the world, as phase 5f last found them ([`detection`]): the objects', then the scans'. Derived
     /// from the objects and the scans.
     detectors: Vec<detection::Detector>,
+    /// Every player sees every tile ([`Vision::see_all`]), so that a vision built afresh sees them too
+    /// ([`Vision::check`]). Derived from the game's options (`SimConfig::full_vision`).
+    all_seen: bool,
 }
 
 impl Vision {
@@ -199,6 +202,7 @@ impl Vision {
             footprints: Footprints::new(width, height),
             smoke: Smoke::new(width, height),
             detectors: Vec::new(),
+            all_seen: false,
         }
     }
 
@@ -361,6 +365,22 @@ impl Vision {
     pub(crate) fn explore_all(&mut self) {
         for player in &mut self.players {
             player.explore_all();
+        }
+    }
+
+    /// `core/arena.md > Vision and energy`: every player sees every tile, from now to the end of the game
+    /// (`SimConfig::full_vision`), as if a source of theirs saw each tile and never left it. Each tile is Visible, so
+    /// Explored, and the memory looks at each as at any tile that becomes Visible, so the records form as in any game.
+    /// The objects hidden from a player stay hidden from them but to detection (`core/arena.md > The fight`,
+    /// [`PlayerVision::object_box_state`]). The sim calls it at the start of such a game (`Sim::settle_start`), before
+    /// the first look; a vision built afresh gets it again ([`load`], [`Vision::check`]).
+    pub(crate) fn see_all(&mut self) {
+        self.all_seen = true;
+        let tiles = self.width * self.height;
+        for player in &mut self.players {
+            for i in 0..tiles {
+                player.see(i);
+            }
         }
     }
 
@@ -529,7 +549,8 @@ impl fmt::Debug for Vision {
 
 impl StateHash for Vision {
     /// The history only: each player's ([`PlayerVision`]'s hash). The sight sources and the counts follow from the
-    /// objects, which are hashed, the smoke from the patches, which are too, and the rest from the map.
+    /// objects, which are hashed, the smoke from the patches, which are too, full vision from the game's options, which
+    /// are too, and the rest from the map.
     fn hash(&self, h: &mut StateHasher) {
         let Vision {
             width: _,
@@ -543,6 +564,7 @@ impl StateHash for Vision {
             footprints: _,
             smoke: _,
             detectors: _,
+            all_seen: _,
         } = self;
         h.len(players.len());
         for p in players {

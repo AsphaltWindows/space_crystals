@@ -209,7 +209,16 @@ impl TryFrom<SimState> for Sim {
             return Err(format!("winner {} is not in the game", winner.0));
         }
         let effects = crate::tech_effects::TechEffects::of(&players);
-        let vision = vision::load(&map, &ids, saved, tick, objects.values(), &patches, &effects)?;
+        let vision = vision::load(
+            &map,
+            &ids,
+            saved,
+            tick,
+            objects.values(),
+            &patches,
+            &effects,
+            config.full_vision,
+        )?;
         // Between ticks the true grids match the objects and each player's what it knows (`paths`), so rebuilding
         // them gives the running game's.
         path_knowledge.check(&ids, &map)?;

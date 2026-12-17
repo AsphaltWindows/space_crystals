@@ -301,6 +301,14 @@ section of its own.
     counts, plates included): `defeat::step` compares the owners of structures as the tick started with those as it
     ends, so a player who never owned a structure (a sandbox's) is never defeated, and nobody is once the game is
     over. `Player::defeated_at` (hashed, `#[serde(default)]`), `SimEvent::PlayerDefeated`.
+  - **The Arena's rule** (`core/arena.md > After a fight`): with `SimConfig::defeat_when_nothing_left` a player is
+    defeated when they own no unit and no structure, counting those on the map and those held (`Sim::held`:
+    in a Bunker, an Armory or a Tunnel Network); Mirage illusions, launched drones and mines don't count. The owners at
+    tick start and `defeat::step` count this way; the outcome and events are unchanged.
+  - **Power-free** (`core/arena.md > Setup`): with `SimConfig::power_free`, `economy::power::summary` and `summaries`
+    count every consumer as 0 and every ratio is full, so structures, turrets (`combat/power.rs`), production and
+    `Sim::power` work with no Generator; a Syndicate structure that needs a parent Tunnel is active without one
+    (`popup::is_active`, `active_in`), the Laser Turret being the only defensive one. Off by default.
   - **Leaving** (`core/game_rules.md > End of Game`, leaving a game is a defeat): `Command::Leave`, which the gate
     accepts from a player in the game, not defeated, while it isn't over. The commands phase hands its leavers to
     `defeat::step`, which defeats them with the players whose structures are gone, in the same tick, structures or not:

@@ -4,11 +4,14 @@
 use sc_sim::scenario::arena;
 use sc_sim::testing::TestSim;
 use sc_sim::{
-    ArenaObject, ArenaSide, ArenaStart, Faction, Object, ObjectId, ObjectKind, PlayerId, Scenario, Sim, SpawnAt,
-    TilePos, Vec2,
+    ArenaObject, ArenaSide, ArenaStart, Faction, Object, ObjectId, ObjectKind, PlayerId, Scenario, Sim, SimConfig,
+    SpawnAt, TilePos, Vec2,
 };
 
+mod full_vision;
+mod nothing_left;
 mod placeable;
+mod power_free;
 mod start;
 mod types;
 mod validation;
@@ -46,6 +49,21 @@ fn id_of(sim: &Sim, kind: ObjectKind) -> ObjectId {
     of_kind(sim, kind).id
 }
 
+/// The scenario started with its own rules (the Arena's three flags on), debug commands allowed.
 fn started(scenario: Scenario) -> TestSim {
-    TestSim::new(scenario)
+    let config = SimConfig {
+        debug: true,
+        ..scenario.setup.config
+    };
+    TestSim::with_config(scenario, config)
+}
+
+/// The scenario started with its own rules, then `change` applied to the config (a flag turned off).
+fn started_without(scenario: Scenario, change: impl FnOnce(&mut SimConfig)) -> TestSim {
+    let mut config = SimConfig {
+        debug: true,
+        ..scenario.setup.config
+    };
+    change(&mut config);
+    TestSim::with_config(scenario, config)
 }

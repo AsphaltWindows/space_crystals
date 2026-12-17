@@ -43,7 +43,11 @@ impl Sim {
     /// `factions/syndicate/structures/laser_turret.md`: whether `o` is an active turret now (`popup::is_active`): a turret in operation inside the
     /// current Tunnel Area of one of its owner's Tunnels in operation, its parent. Derived, never stored.
     pub fn is_active_turret(&self, o: &Object) -> bool {
-        popup::is_active(o, self.objects.values().filter(|t| t.tunnel.is_some()))
+        popup::is_active(
+            o,
+            self.objects.values().filter(|t| t.tunnel.is_some()),
+            self.config.power_free,
+        )
     }
 
     /// The pop-up turrets' step (module docs): each turret in operation from before this tick (`first_new`), in id
@@ -81,7 +85,8 @@ impl Sim {
                 !(units.iter()).any(|&(pos, half)| box_overlaps_rect(pos, half, footprint))
             };
             let state = o.popup.unwrap_or(PopUp::LOWERED);
-            let after = Some(popup::step(state, def, popup::active_in(o, &areas), target, clear));
+            let active = popup::active_in(o, &areas, self.config.power_free);
+            let after = Some(popup::step(state, def, active, target, clear));
             if after == o.popup {
                 continue;
             }

@@ -154,7 +154,9 @@ pub enum SimEvent {
         problems: PlacementCheck,
     },
     /// `player` was defeated in this tick: they own no structure any more (`core/game_rules.md > Defeat Condition`),
-    /// and their remaining units became neutral (`core/game_rules.md > On Defeat`).
+    /// and their remaining units became neutral (`core/game_rules.md > On Defeat`). Under
+    /// `SimConfig::defeat_when_nothing_left` (the Arena's) they own no unit either, held ones included, and illusions,
+    /// launched drones and mines don't count (`core/arena.md > After a fight`).
     PlayerDefeated {
         player: PlayerId,
     },

@@ -74,7 +74,7 @@ impl Sim {
         if busy.is_empty() {
             return;
         }
-        let power = economy::power::summaries(self.objects.values());
+        let power = economy::power::summaries(self.objects.values(), self.config.power_free);
         let mut room = Room::default();
         for id in busy {
             if !self.may_start(id, &mut room) {

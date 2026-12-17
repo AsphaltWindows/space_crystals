@@ -120,7 +120,8 @@ fn debug_commands_are_rejected_while_debug_is_off() {
         off.sim().config(),
         SimConfig {
             debug: false,
-            start_explored: false
+            start_explored: false,
+            ..SimConfig::default()
         }
     );
     // The option is part of the state.

@@ -41,6 +41,9 @@ impl Vision {
         }
         // The smoke as this tick's phase 5f took it, with its revisions, so that the eyes compare.
         fresh.smoke = self.smoke.clone();
+        if self.all_seen {
+            fresh.see_all();
+        }
         fresh.update(map, objects.values().copied(), tick, effects);
         fresh.remember(tick, |id| objects.get(&id).copied());
         for have in &self.players {

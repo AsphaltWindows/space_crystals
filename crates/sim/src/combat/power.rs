@@ -21,15 +21,18 @@ use crate::ids::{ObjectId, PlayerId};
 use crate::object::Object;
 
 /// Every owner's Power, if one of the objects before `first_new` is a structure of negative Power with an attack: the
-/// weapons it slows (module docs). `None` otherwise, which costs no look at the structures' Power.
+/// weapons it slows (module docs). `None` otherwise, which costs no look at the structures' Power, and where every
+/// structure works without Power (`power_free`, `SimConfig::power_free`): nothing is slowed then.
 pub(super) fn summaries(
     objects: &BTreeMap<ObjectId, Object>,
     first_new: ObjectId,
+    power_free: bool,
 ) -> Option<BTreeMap<PlayerId, PowerSummary>> {
     let consumer = |o: &Object| {
         o.attack.is_some() && (o.def().structure.as_ref()).is_some_and(|s| s.power < 0 && s.attack.is_some())
     };
-    (objects.range(..first_new).any(|(_, o)| consumer(o))).then(|| power::summaries(objects.values()))
+    let slowed = !power_free && objects.range(..first_new).any(|(_, o)| consumer(o));
+    slowed.then(|| power::summaries(objects.values(), power_free))
 }
 
 /// The share of each tick `o`'s attack sequence gets, in [`RATIO_ONE`]s (module docs): its owner's Power ratio in

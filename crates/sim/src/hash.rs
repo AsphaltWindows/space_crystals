@@ -296,11 +296,24 @@ impl StateHash for ResourceState {
 
 impl StateHash for SimConfig {
     fn hash(&self, h: &mut StateHasher) {
-        let SimConfig { debug, start_explored } = self;
+        let SimConfig {
+            debug,
+            start_explored,
+            full_vision,
+            power_free,
+            defeat_when_nothing_left,
+        } = self;
         debug.hash(h);
-        // Only while it is on, under a tag of its own, so that the games without it hash as they did.
-        if *start_explored {
-            h.tag(1);
+        // Each only while it is on, under a tag of its own, so that the games without it hash as they did.
+        for (tag, on) in [
+            (1, start_explored),
+            (2, full_vision),
+            (3, power_free),
+            (4, defeat_when_nothing_left),
+        ] {
+            if *on {
+                h.tag(tag);
+            }
         }
     }
 }
@@ -353,6 +366,43 @@ mod tests {
         let mut h = StateHasher::new();
         v.hash(&mut h);
         h.finish()
+    }
+
+    /// The Arena's rules are hashed only while on (`core/arena.md > Setup`): a config with them off hashes as the
+    /// `debug` flag alone, and each one on makes a different hash.
+    #[test]
+    fn a_config_flag_is_hashed_only_while_it_is_on() {
+        let mut alone = StateHasher::new();
+        true.hash(&mut alone);
+        let off = SimConfig {
+            debug: true,
+            ..SimConfig::default()
+        };
+        assert_eq!(hash_of(&off), alone.finish());
+        let ons = [
+            SimConfig {
+                full_vision: true,
+                ..off
+            },
+            SimConfig {
+                power_free: true,
+                ..off
+            },
+            SimConfig {
+                defeat_when_nothing_left: true,
+                ..off
+            },
+            SimConfig {
+                start_explored: true,
+                ..off
+            },
+        ];
+        let mut seen = vec![hash_of(&off)];
+        for on in ons {
+            let h = hash_of(&on);
+            assert!(!seen.contains(&h), "{on:?} hashes as another config");
+            seen.push(h);
+        }
     }
 
     /// Published FNV-1a 64 test vectors.

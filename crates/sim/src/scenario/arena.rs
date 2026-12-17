@@ -179,8 +179,10 @@ pub fn ground() -> MapDef {
 
 impl Scenario {
     /// A fight on `ground` (`core/arena.md`): side `n` of `start` is player `n` at slot `n`, of the side's faction,
-    /// with the default seed and game options. A ground with fewer slots than `start` has sides leaves the others
-    /// without a player, which validation reports.
+    /// with the default seed, and the fight's own rules among the game options: everyone sees everything
+    /// (`SimConfig::full_vision`), the structures work without Power or a Tunnel (`SimConfig::power_free`), and a
+    /// side is defeated once it has nothing left (`SimConfig::defeat_when_nothing_left`). A ground with fewer slots
+    /// than `start` has sides leaves the others without a player, which validation reports.
     pub fn arena(ground: MapDef, start: ArenaStart) -> Scenario {
         let players = (ground.slot_ids().zip(&start.sides).enumerate())
             .map(|(i, (slot, side))| PlayerSetup {
@@ -192,7 +194,12 @@ impl Scenario {
         let setup = GameSetup {
             players,
             seed: DEFAULT_SEED,
-            config: SimConfig::default(),
+            config: SimConfig {
+                full_vision: true,
+                power_free: true,
+                defeat_when_nothing_left: true,
+                ..SimConfig::default()
+            },
         };
         Scenario {
             map: ground,

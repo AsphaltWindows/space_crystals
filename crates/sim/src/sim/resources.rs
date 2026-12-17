@@ -12,7 +12,7 @@ impl Sim {
     /// generate and consume, and the speed ratio of their consumers. Nothing generated and nothing consumed for a
     /// player who owns no structure, or isn't in the game.
     pub fn power(&self, player: PlayerId) -> PowerSummary {
-        economy::power::summary(self.objects.values(), player)
+        economy::power::summary(self.objects.values(), player, self.config.power_free)
     }
 
     /// `player`'s army cap at the end of the latest tick (`economy::army`): what their units and

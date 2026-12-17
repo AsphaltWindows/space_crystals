@@ -65,8 +65,12 @@ energy, augmentation), a caster's energy in points and a Cults unit's augmentati
   at 0 before any object is inserted, so creation-time effects follow; objects are created complete and in operation, as
   spawns are. After the insertion and before `settle_start`: each unit's facing, each caster's energy, each
   augmentation, and each structure's occupants, taken in through the entry path's checks (admitted, room, a
-  Peacekeeper's shield lowered). An aircraft starts in the air, fully armed. The fight's own rules (vision, power, the
-  end) are not part of this: a turret needs a Generator's Power as in any game.
+  Peacekeeper's shield lowered). An aircraft starts in the air, fully armed. The fight's own rules are three `SimConfig`
+  flags that `Scenario::arena` turns on (each off by default, hashed only while on; `core/arena.md > Vision and
+  energy`, `core/arena.md > Setup`, `core/arena.md > After a fight`): `full_vision` (every tile Visible to every
+  player for the whole game), `power_free` (every structure works with no power, and a Tunnel-bound Laser Turret
+  without a Tunnel) and `defeat_when_nothing_left` (a player is defeated when they own no unit and no structure).
+  Each works alone in any scenario; see the vision and economy documents.
   - **Validation** (`Scenario::validate`): `ArenaSides`, `ArenaFaction`, `ArenaForeignTech`, `ArenaTechMissing`, and
   `ArenaObject { side, index, occupant, kind, problem }` with an `ArenaProblem` (`Spawn`, `Overlap`, `Faction`,
   `NotPlaceable`, `NotAdmitted`, `NoRoom`, `NoEnergyPool`, `TooMuchEnergy`, `NotAugmentable`);

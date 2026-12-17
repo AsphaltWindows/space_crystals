@@ -427,6 +427,7 @@ fn playback_switches_the_player_and_the_fog_even_without_debug_commands() {
         let config = SimConfig {
             debug,
             start_explored: false,
+            ..SimConfig::default()
         };
         scenario.setup.config = config;
         let mut app = playback(sim_recording(scenario, 50));

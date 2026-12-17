@@ -69,9 +69,10 @@ pub(crate) fn step(
     objects: &mut BTreeMap<ObjectId, Object>,
     players: &mut [Player],
     first_new: ObjectId,
+    power_free: bool,
     events: &mut Vec<SimEvent>,
 ) -> Vec<ObjectId> {
-    let power = power::summaries(objects.values());
+    let power = power::summaries(objects.values(), power_free);
     crate::construction::step(objects, &power, first_new, events);
     crate::cooldown::step(objects, &power);
     crate::ability_cooldown::step(objects.values_mut());

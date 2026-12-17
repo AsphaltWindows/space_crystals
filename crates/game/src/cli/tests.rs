@@ -8,6 +8,7 @@ fn args(s: &str) -> Vec<String> {
 const DEFAULT_OPTIONS: SimConfig = SimConfig {
     debug: true,
     start_explored: true,
+    ..SimConfig::DEBUG
 };
 
 #[test]
@@ -67,7 +68,8 @@ fn unexplored_starts_the_map_unexplored() {
         config("--unexplored --no-debug"),
         SimConfig {
             debug: false,
-            start_explored: false
+            start_explored: false,
+            ..SimConfig::default()
         }
     );
     assert!(
@@ -424,6 +426,7 @@ fn a_replay_plays_back_with_its_own_scenario_and_options() {
     scenario.setup.config = SimConfig {
         debug: false,
         start_explored: false,
+        ..SimConfig::default()
     };
     let mut recorded = sc_sim::Replay::new(scenario);
     let mut sim = recorded.start();

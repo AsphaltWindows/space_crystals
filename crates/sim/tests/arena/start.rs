@@ -203,16 +203,6 @@ fn a_raised_patch_gives_a_turret_the_reach_of_higher_ground() {
         ));
         let peacekeeper = id_of(t.sim(), ObjectKind::Peacekeeper);
         t.order_at(1, P2, &[peacekeeper], OrderKind::Hold, false);
-        // The fight's own rules (power) are a later phase's: a Generator makes the turret's Power, as a debug spawn.
-        t.debug_at(
-            1,
-            sc_sim::DebugCommand::Spawn {
-                kind: ObjectKind::Generator,
-                owner: Some(P1),
-                at: SpawnAt::Tile(TilePos::new(10, 10)),
-                orientation: Default::default(),
-            },
-        );
         for _ in 0..120 {
             t.step();
         }
@@ -260,4 +250,52 @@ fn a_fight_replays_to_the_same_hashes() {
     assert_eq!(replay.run().state_hash(), t.sim().state_hash());
     let again = started(scenario()).run(300).sim().state_hash();
     assert_eq!(again, t.sim().state_hash(), "the same scenario twice");
+}
+
+/// The design's check from below (`core/vision.md > ElevationModifier`): a Peacekeeper on the low ground, on Hold and
+/// ordered to attack the turret on the raised patch, fires from (its Range minus 1) grid units from the turret's edge,
+/// and not 1 su further.
+#[test]
+fn a_raised_patch_costs_a_peacekeeper_below_a_grid_unit_of_reach() {
+    use std::collections::BTreeMap;
+    let range = ObjectKind::Peacekeeper
+        .def()
+        .unit
+        .as_ref()
+        .unwrap()
+        .attack
+        .as_ref()
+        .unwrap()
+        .range;
+    let plateau: BTreeMap<_, _> = (28..=33)
+        .flat_map(|x| (28..=37).map(move |y| (sc_sim::CornerPos::new(x, y), 1u8)))
+        .collect();
+    let build = |x: f32| {
+        let mut ground = arena::ground();
+        ground.terrain.set_corner_heights(&plateau);
+        Scenario::arena(
+            ground,
+            ArenaStart {
+                sides: vec![
+                    side(Faction::Gdo, vec![structure(ObjectKind::MissileTurret, 32, 32)]),
+                    side(Faction::Gdo, vec![unit(ObjectKind::Peacekeeper, x, 32.5 * 64.0)]),
+                ],
+            },
+        )
+    };
+    let probe = started(build(3000.0));
+    let edge = combat::object_box(of_kind(probe.sim(), ObjectKind::MissileTurret)).1.x;
+    let fires = |extra: f32| {
+        let mut t = started(build(edge + (range - 1.0) * 64.0 + extra));
+        let turret = id_of(t.sim(), ObjectKind::MissileTurret);
+        let peacekeeper = id_of(t.sim(), ObjectKind::Peacekeeper);
+        t.order_at(1, P2, &[peacekeeper], OrderKind::Hold, false);
+        t.order_at(2, P2, &[peacekeeper], OrderKind::Attack(turret), true);
+        t.run_until(120);
+        t.events().iter().any(
+            |(_, e)| matches!(e, SimEvent::Attacked { attacker, .. } | SimEvent::Hit { attacker, .. } if *attacker == peacekeeper),
+        )
+    };
+    assert!(fires(0.0), "at Range minus 1");
+    assert!(!fires(1.0), "1 su further");
 }

@@ -110,7 +110,12 @@ impl Serialize for Vision {
 /// end, after `tick`. The rest is derived from `objects` (all of the sim's), as at the end of the tick: tiles Visible
 /// now count as Explored even if the save forgot them, a tile a source sees no longer lingers, and the records of the
 /// objects in sight take their current state; the smoke is `patches`' (`super::smoke`); the eyes see as far as the
-/// running game's, with the players' research (`effects`, `crate::tech_effects`).
+/// running game's, with the players' research (`effects`, `crate::tech_effects`); and in a game where everyone sees
+/// everything (`all_seen`, `SimConfig::full_vision`), every tile is seen again ([`Vision::see_all`]).
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the parts of a save the vision is rebuilt from"
+)]
 pub(crate) fn load<'a>(
     map: &Map,
     players: &[PlayerId],
@@ -119,6 +124,7 @@ pub(crate) fn load<'a>(
     objects: impl IntoIterator<Item = &'a Object>,
     patches: &Patches,
     effects: &TechEffects,
+    all_seen: bool,
 ) -> Result<Vision, String> {
     let saved_ids: Vec<PlayerId> = saved.iter().map(|s| s.player).collect();
     if saved_ids != players {
@@ -136,6 +142,9 @@ pub(crate) fn load<'a>(
         player.set_records(s.last_known);
         player.restore(lingering, revealed);
         player.scans.restore(s.scans);
+    }
+    if all_seen {
+        vision.see_all();
     }
     let objects: BTreeMap<ObjectId, &Object> = objects.into_iter().map(|o| (o.id, o)).collect();
     vision.see_smoke(patches);

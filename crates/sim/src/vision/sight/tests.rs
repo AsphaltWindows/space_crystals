@@ -100,8 +100,19 @@ fn a_load_with_the_effects_sees_as_the_running_vision() {
     let unit = engineer(1, Some(P1));
     let mut vision = Vision::new(&map, [P1]);
     vision.update(&map, [&unit], 0, &effects);
-    let loaded =
-        |effects: &TechEffects| load(&map, &[P1], vision.saved(), 0, [&unit], &Patches::default(), effects).unwrap();
+    let loaded = |effects: &TechEffects| {
+        load(
+            &map,
+            &[P1],
+            vision.saved(),
+            0,
+            [&unit],
+            &Patches::default(),
+            effects,
+            false,
+        )
+        .unwrap()
+    };
     let hash = |vision: &Vision| {
         let mut h = StateHasher::new();
         vision.hash(&mut h);
