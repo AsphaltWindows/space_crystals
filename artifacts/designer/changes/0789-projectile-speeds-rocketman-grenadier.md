@@ -26,4 +26,6 @@ Reference points the designer gave:
 
 ## Verification
 - A Grenadier throwing at 5 grid units: the grenade lands 0.625 s after it leaves.
-- A light infantry unit that starts walking straight away from the target point the moment the grenade is thrown escapes the 48 su blast only if it gets 61.5 su clear in that time plus Firing. At 144 su/s it can't fully; at 192 su/s it nearly can. Most of the dodge has to come from moving during Aim.
+- A light infantry unit at 144 su/s that is already walking away from the target point escapes the blast entirely. The escape window is Firing + flight: 0.72 s for the grenade at 5 GU, enough to walk 103 su against the 61.5 su needed.
+- If it starts moving only about 0.3 s after the throw (a player reacting), it just about escapes at max range: grenade 60 of 61.5 su, Rocketman missile 48 of 45.5 su. At shorter ranges it is caught.
+- Moving during Aim doesn't help, because the target point is locked at the end of Aim.
