@@ -228,3 +228,9 @@
 - Caches: every superseded worktree's `target/` deleted after its successor copied it. Kept: M19-Fc's (master's code before M19-G), R2's, CS1's, M19-Gd's.
 - One bare `cd` slip; recovered with an absolute `cd` back.
 - **Lesson** (in insights): a numbers change with wide fallout takes three or four agents; brief them as a chain from the start.
+
+## 2026-12-17, small hours to morning (after a context compaction)
+- M19-G's chain finished: M19-Gm (Opus: reach_inset's two tests back; the range table started), M19-Gn (Opus: the design's two checks green; Q0301 filed on the Demolisher's sight of a structure, non-blocking), M19-Go (Sonnet: the programs whole, most goldens; left three guesses in failing scenes), M19-Gp (Opus: the guesses edited back, the Shrine traced), M19-Gq (Sonnet: the last three scenes, the goldens whole, the docs, the checks). No fault found in the chain.
+- The Director's review fixed about 30 comment lines by hand (history wording, split citations, long lines, two stale "outranges" claims, a wrong claim about the Twister) and rewrote the commit message; gate green (4784 tests, fmt, clippy, seed sweep, AI games); merged `754628aa3`. 0816, 0764, 0790, 0819 done; 0762's and 0763's checks done.
+- AI games: four Colonists mirror games now end without a winner at 20:00 (the rush used to win); noted as a playtest signal, no AI work.
+- M21-S1 (the Arena's start) launched on Opus, seeded from M19-G's worktree; the pre-M19-G seed's cache deleted. The second build slot stays held for the user's call on R2.
