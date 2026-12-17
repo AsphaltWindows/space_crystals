@@ -4345,6 +4345,7 @@ Next in the build slot after M19-G (merged 2026-12-17), one phase at a time:
 | Q0302 | Can the First Aid Tent be placed in the Arena? It heals infantry in a fight, but has no weapon, occupants or energy | **open** (non-blocking: out, as built) |
 | Q0303 | May a Drone Operator's drones or a Twister's mines be placed alone in the Arena, and does a placed drone count? | **open** (non-blocking: as built, any unit kind is placeable and an untethered drone counts) |
 | Q0304 | What happens to a side's placed objects when its faction changes in the Arena's setup? | **open** (non-blocking: as built in C1a, they and the side's research are cleared in the same step, which Undo brings back) |
+| Q0305 | Does the Arena protect an unsaved setup as the map editor protects a map? | **open** (non-blocking: C2b proceeds as the map editor does: Load and closing the window asked twice, Main Menu's Save, Discard or Cancel; the fight choices count) |
 
 ## Design change entries
 Last triaged: 0610.
