@@ -3201,3 +3201,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - 0800: Recruits may mine much faster than others; balance via the Recruit economy (supply), not mining speed.
 - Recruit mining 1 s (0801): ~1.23 SC/s at 1 tile; match GDO with 22 Recruits (~3:12 one Hall).
 - Recruit mining back to 0.5 s (0802, reverts 0801); Recruit strength concern left open.
+- Recruit mining 1 s final (0803, replaces 0802); re-test to include Syndicate 2-3 Tunnels.
