@@ -1,0 +1,186 @@
+# M21 — the Arena
+
+The plan for `core/arena.md` (change entries 0814 and 0815). The Director adopted it on 2026-12-17 from two read-only surveys of the code, one of the sim's side and one of the client's. The open design points are in Q0299. Each has an assumed reading, so nothing waits on the answer.
+
+## Decisions (technical, the Director's)
+
+### A fight is an ordinary game
+- It is built from a `Scenario` with an Arena part: `Scenario { map, setup, arena: Option<ArenaStart> }`.
+- The part has a serde default and is left out when `None`, so old replays and goldens stand.
+- Replays, Restart (`playtest_menu::restart`), the recorder and the computer players work unchanged.
+
+### The Arena part
+- Per side it holds the side's objects:
+  - the kind;
+  - a unit's point and facing;
+  - a structure's tile and orientation;
+  - a structure's occupants;
+  - a caster's energy;
+  - a Cults unit's augmentations.
+- It also holds the side's research: the techs completed, with each line's lower levels included.
+- The map gives the terrain and its neutral objects. Its Starting Layouts and any owned objects don't apply (Q0299 5).
+
+### The rules are `SimConfig` flags
+- The precedent is `start_explored`, hashed only while on. Each flag works on its own:
+  - **`full_vision`**: every tile is visible to every player. Hidden objects stay hidden (Q0299 7).
+  - **`power_free`**: structures work with no power, and a Syndicate expansion works with no parent Tunnel (Q0299 2).
+  - **`defeat_when_nothing_left`**: a side with no units and no structures left loses, counting those on the map and those held (Q0299 6). This replaces the rule "the last structure lost".
+- An Arena scenario sets all three.
+- Army size limits need no rule, since they act only on production.
+
+### Placement is checked by the sim
+- The Arena part's validation reports each object's problems:
+  - blocked ground, overlaps and footprints;
+  - occupants that the structure doesn't admit, or more than it has room for;
+  - energy above the maximum, or for a kind without a pool;
+  - augmentation on a unit that can't be augmented;
+  - techs from another faction.
+- The setup screen asks the sim, as the map editor's Layout tool does (`crates/game/src/editor/layouts/check.rs:184-244`).
+
+### Prices
+- A public lookup gives a kind's price in Space Crystals, Supplies, Flux and Recruits. It generalises `hp_restoration/repair.rs:82-89`'s `recipe_of` with sites and expansions.
+- Research prices come from `TechDef::cost`/`supplies`. Augmentation orders come from `augment_recipe` (Q0299 4).
+- The Arena part's totals give the army and the research apart.
+
+### The combat AI
+- It is `sc_ai::CombatAi { player, mode }`, with no economy and no faction hook.
+- It has `think(&Sim) -> Vec<PlayerCommand>` through View and Turn.
+- The client's `AiPlayers` holds it beside `Ai`.
+- **Hold**: one Hold order to every own unit on the map at the start. Units held in a structure fire by themselves.
+- **Attack-move**: the AI's idle units attack-move at the enemy object nearest the AI army's centroid, ties broken by `ObjectId`. They are re-aimed when that object is gone.
+
+### The client
+- A world screen, `AppScreen::ArenaSetup`, shows a paused preview sim of the setup, using the editor's `sync_preview` pattern.
+- The setup lives in a resource that leaving a game keeps, so Edit returns to it unchanged.
+- The fight is a `Launch` on `AppScreen::InGame`. Its scenario is the setup's; its player is the side the player plays; its AI is the combat AI in the chosen mode.
+- Setups are saved as pretty JSON with a version and the map embedded, in `arena/<slug>.json` at the repository root. That folder is git-ignored, as `replays/` is.
+
+## Phases
+One build slot. Each phase has a single goal, in this order.
+
+1. **S1** (Opus, sim): the Arena part and the start it gives. Its pieces:
+   - the types and the `Scenario` field;
+   - the start objects in place of the Starting Layouts, without the map's owned objects;
+   - the techs set before any object is inserted;
+   - after insertion: facing, energy, augmentation and occupants;
+   - the validation problems.
+
+   Its tests: each piece; a scenario saved and loaded; an Arena game's replay playing back; a Disciple placed at 200 energy starting at 200.
+2. **S2** (Opus, sim): the three rules and the prices.
+   - The rules:
+     - full vision, re-applied where vision is rebuilt;
+     - free power, plus the Syndicate turret's Tunnel;
+     - the end rule.
+   - The price lookup, and the Arena part's totals.
+   - Its tests: a Rocketman fires at 7 GU with no other unit near; a lone Missile Turret fires with no power plant; each end case; 6 Peacekeepers total 420 and 4 Guards 500, with Laser Weapons level 2 listed apart.
+3. **AI** (Opus, `crates/ai` and the client's `ai_players.rs`): `CombatAi` and its two modes, with `AiPlayers` holding it.
+   - Its tests:
+     - attack-move closes in and wins against a weaker placed army;
+     - hold keeps the units where they are, firing;
+     - the same sim gives the same commands;
+     - it never commands the other side.
+4. **C1** (Opus, client): the first slice the user can play.
+   - the main menu's Arena entry (second, `core/game_flow.md > Main Menu`), with the QA scripts' positions;
+   - `AppScreen::ArenaSetup`: the map picker, each side's faction, the side the player plays, the AI's mode;
+   - the placement controller: place from a palette of the side's units and defensive structures (Q0299 1), select, drag, turn and delete, the sim as checker, with ghosts and refusal reasons;
+   - Start, which launches the fight.
+5. **C2** (Opus, client): after the fight.
+   - The results: the winner, each side's survivors with HP, and the time.
+   - Restart, and Edit back to the setup with everything kept, also from the game menu during a fight (Q0299 8).
+   - Save and Load by name.
+6. **C3** (Opus, client): the rest of the setup.
+   - The research panel: each level line at 0 to 3 and each one-off on or off, per side, from the faction's structures' research lists.
+   - The cost totals: the army in Space Crystals, Supplies, Flux and Recruits, and the research apart.
+   - A caster's energy (Q0299 9), a structure's occupants, and a Cults unit's augmentations.
+7. **D** (Sonnet): the architecture doc, the playtest guide's Arena section, a QA scene, and the controls doc regenerated.
+
+## The surveys' maps (2026-12-17; line numbers drift)
+Path prefixes: `S/` is `crates/sim/src/`, `A/` is `crates/ai/src/`, `G/` is `crates/game/src/`.
+
+### For S1
+- **The start**:
+  - `Sim::try_new` (`S/sim.rs:153-166`) takes `Scenario::start_objects` (`S/scenario/validate/start.rs:45-142`).
+  - These are the map's `Spawn`s (`S/scenario/mapdef.rs:200-211`), then each player's Starting Layout (`start.rs:92-122`; a layout's Cults units get their Hall's lineage, 152-161).
+  - Then come `insert_object`/`new_object` (`S/sim.rs:420-485`) and `settle_start` (`S/sim/navigation.rs:34-49`).
+  - Each player needs a slot of its own (`start.rs:52-58`).
+  - `Scenario`, `GameSetup` and `SimConfig` derive serde with `deny_unknown_fields` (`S/scenario.rs:61-66`; `S/scenario/setup.rs:18-26`).
+  - A replay is the scenario and the inputs (`S/replay.rs:41-62, 217-219`).
+- **What blocks the map's own spawns**:
+  - `OwnedOnSkirmishMap` (`S/scenario/validate.rs:198-200`);
+  - symmetry, against each spawn's images (57-61);
+  - complete Starting Layouts on Skirmish maps.
+
+  The Arena's objects are a list of their own, so none of these apply to them.
+- **Structures and units**:
+  - Structures come out complete and in operation (`S/sim/capabilities.rs:133-147`).
+  - Units are checked by `paths::misplaced` (`S/paths/misplaced.rs:21-70`).
+  - A unit is created facing east (`S/object.rs:316-324`). Setting `facing` and `prev_facing` is enough (a turret's aim is relative, `S/combat/turret.rs:53-55`). See `put_on_map` (`S/sim/network.rs:168-181`) and `TestSim::face` (`S/testing.rs:256-267`).
+- **Occupants**:
+  - They are held in `Sim::held` as `Held { object, place: Place::Building(b), since, entered, .. }` (`S/network.rs:68-112`).
+  - Entering is `room(b) > 0`, then `lower_shield_to_fire`, then `take_off_map(unit, Place::Building(b), true)` (`S/sim/network/entries.rs:286-311`).
+  - `take_off_map` (`S/sim/network.rs:115-159`) is `pub(super)`. The checks are `holding::admits` (`S/holding.rs:70-81`) and `Sim::room` (`S/sim/holding.rs:86`).
+  - The structures are the Bunker (GDO infantry, 4) and the Garrison (Recruit, Militant, Gunner, Disciple; 4).
+  - A test puts a unit in a Bunker: `S/sim/tests/healing.rs:200-212`.
+- **Research**:
+  - `Player::techs: BTreeSet<Tech>` (`S/player.rs:73-74`). A line's levels are separate techs (`S/defs/research.rs:25-126`; `ResearchLine::techs` 439-508; `LineLevels::of`, `S/augmentation/levels.rs:113-123`).
+  - Fill `techs` in `Sim::empty` (`S/sim.rs:175-180`) before any object is inserted, and the creation-time effects follow (`S/sim.rs:463-478`; `S/energy.rs:216-219`; `Fresh::players`).
+  - `give_tech` (`S/sim/producers/research.rs:152-200`) is for completion mid-game.
+  - Techs have no faction: a side's list comes from its faction's structures' `StructureDef::research.techs` (`S/defs/structures/research.rs:16-27`).
+- **Energy**: `Object::energy: Option<u32>` in `energy::ONE` units (`S/object.rs:141-152`); `energy::start`, `max_of` and `units` (`S/energy.rs:50-64`).
+- **Augmentation**: `Object::augmentation: Augmentation { constitution, metabolism }` (`S/object.rs:139-140`; `S/augmentation.rs:85-93`); `augmentation::set(o, aug, research)` (`S/augmentation/stats.rs:342-351`, `pub(crate)`); `is_augmentable` (68-70).
+- **Debug commands** (`S/command.rs:265-338`): `Spawn`, `SetAugmentation` and `CompleteResearch` exist; nothing sets energy, facing or occupants. Reuse the functions, not the commands: `place_spawn` (`S/scenario/validate.rs:207-225`).
+
+### For S2
+- **Vision**:
+  - `Vision::update` (`S/vision.rs:285-342`, phase 5f) and `settle_start`. A tile is Visible while `seers > 0` (`S/vision/player.rs:146-148`).
+  - Add `Vision::see_all` beside `explore_all` (`S/vision.rs:361-365`): a permanent +1 on every tile. Re-apply it in `vision::load` (`S/vision/save.rs:114-145`) and the V1 check (`S/vision/check.rs:27-45`).
+  - Hidden objects stay capped at Explored (`player.rs:254-255`).
+  - Acquisition reach is already max(sight − inset, Range) (`S/orders/world/scan.rs:60-87`).
+- **Power**:
+  - Only GDO structures have power. It is derived in `economy::power::summary`/`summaries` (`S/economy/power.rs:67-89`; `ratio`, 39-45).
+  - Its readers are turrets (`S/combat/power.rs:25-44`), the economy (`S/economy.rs:74`), the producers (`S/sim/producers/step.rs:77`) and `Sim::power` (`S/sim/resources.rs:14-16`).
+  - The Syndicate Laser Turret's activity: `popup::is_active`/`active_in` (`S/popup.rs:123-132`; `S/sim/popups.rs:45, 84`; `S/combat/targeting.rs:181-182`).
+- **The end**:
+  - `S/economy/defeat.rs:89-161` (structure owners at tick start, `S/sim/phase.rs:108`; `defeat::step`, 399-407).
+  - Defeated units turn neutral (186-206). `Outcome { tick, winners }` (47-55). The events are `PlayerDefeated` and `GameOver` (`S/events.rs:158-166`).
+  - `Sim::held` is not passed to `defeat` today.
+- **Prices**:
+  - `Recipe` (`S/defs/structures/production.rs:129-146`). The makers' lists: `ProductionDef::recipes`, `construction::recipe` (`S/construction.rs:167-174`) and `warp_in` (`S/defs/structures.rs:48-54`).
+  - Sites: `SiteDef::price` (`structures.rs:73, 290`). Expansions: `ExpansionDef::cost` (261-266). Research: `TechDef::cost`/`supplies` (`research.rs:581-585`). Augmentation: `augment_recipe` (`production.rs:53, 151-157`).
+  - Recruits: `ArmyResource::CultsUnitControl.cost_of(kind).max(1)` (`S/production/queue.rs:89-95`).
+  - The private model to generalise: `recipe_of` (`S/hp_restoration/repair.rs:82-89`).
+
+### For AI
+- The commands: `Command::Order { units, kind: OrderKind::AttackMove(Vec2) | OrderKind::Hold, queue }` (`S/command.rs:26-30`; `S/orders/registry.rs:280-285`).
+- Idle units engage whatever their acquisition reach finds, so Hold needs an explicit order.
+- `Ai` (`A/lib.rs:37-44, 92-133`). `View` (`A/view.rs:135-380`; `known`, 257-278). `Turn::give` (`A/turn.rs:63-72`). `army::attack_move`, private (`A/army.rs:295-303`). `Profile` (`A/profile.rs:9-24`).
+- The client side:
+  - `AiSlot { player, profile }` and `AiPlayers { Vec<Ai> }` (`G/ai_players.rs:30-55`). `think` runs before `StepSim` (82-108).
+  - `Profile::ALL` also feeds Custom Game's dropdown (`G/front_end/custom_game.rs:247`), `--ai` and the replay's info (`G/front_end/launch.rs:101-103`).
+
+### For C1 to C3
+- **The main menu**:
+  - `MainMenuButton` and `ALL` (`G/front_end/main_menu.rs:27-51`); `use_main_menu` (167-186); `AppScreen` and `shows_world` (`G/front_end.rs:27-50`).
+  - The QA scripts `qa/menus/*.json` click at fixed pixels: with five buttons the panel re-centres to y 252, 306, 360, 414, 468.
+  - "Four" appears in `main_menu.rs:3,165`, `tests/front_end.rs:1,58` and `docs/playtest/game-flow.md:13`.
+- **Launch**:
+  - `build_launch` (`G/front_end/custom_game.rs:294-320`); `Launch` and `start_game` (`G/front_end/launch.rs:68-138`).
+  - `quit_to_menu`, `leave_game` and `end_game` (165-226; `end_game` and `show` are private).
+  - `SimControl::paused` (`G/sim_driver.rs:128-148`).
+  - Maps: `scan_maps` (`G/front_end/custom_game.rs:111-144`), which greys a map out on `Scenario::validate` problems the Arena may not care about. `MapChoice::row` is private.
+- **The `ClientMode` trap**: `is_game()` is `self != Editor` (`G/lib.rs:137-139`), so a new mode counts as a game in about 20 checks.
+- **The editor**:
+  - Helpers usable as they are: `snap_spawn`, `dragged_spawn`, `clamp_to_map`, `spawn_rect` and `footprint_tiles` (`G/editor/objects.rs:37-100`); `orientation::Turn` (`G/editor/orientation.rs:14-60`); `sync_preview` and `Sim::preview` (`G/editor.rs:301-328`).
+  - Bound to its document: `check_placement` and `spawn_at_point` (symmetry and Skirmish rules, `G/editor/objects/placement.rs:82-120`); `EditorDoc` (`G/editor/doc.rs:22-39`); actions (`G/editor/actions.rs`); the side panels (`G/editor/ui/layout.rs:104-168`); buttons (`G/editor/ui.rs:159-353`); text fields (`G/editor/ui/fields.rs:278-307`); dialogs (`G/editor/ui/dialog.rs`).
+  - The overlay's shapes (`G/editor/overlay/shapes.rs:14-95`) and ghosts (`G/editor/overlay/markers.rs:40-80`).
+- **The menus' widgets** (`G/front_end/widgets.rs`): `menu_button`, `dropdown` and `select_list`. They take clicks only while `Modal` is on, so a world screen handles its own (`G/front_end/replay_viewer.rs:245, 312`).
+- **The game's end**:
+  - The `Banner` (`G/hud/outcome.rs:43-90`).
+  - `PlaytestMenu::GameEnd` with Restart and Quit (`G/playtest_menu.rs:49-77`; `G/playtest_menu/panel.rs:38-80`).
+  - `hud::results`, shown only for a side defeated before the end (`G/hud/results.rs:45`; `game_time` 124-127). The model to follow is `ReplayResult::of` (`G/front_end/replay_viewer/result.rs:31-79`).
+- **Files**: `list_maps`, `write_atomically`, `slug` and `path_for_new_map` (`G/editor/files.rs:23-116`). The folder is a resource, as `CustomGameMaps` is (`custom_game.rs:78-85`), so tests can use a temp folder.
+- **Tests**:
+  - Menu flows: `tests/front_end.rs:25-50` and `tests/front_end/custom_game.rs:21-74`.
+  - Actions: `tests/front_end/map_editor.rs:49-77` and `tests/editor/main.rs:45-55`. Fields: `tests/editor/review.rs:59-99`.
+  - Restart: `tests/playtest_menu/restart.rs`. The end menu: `tests/game_end/menu.rs`. The AI side: `tests/commands/computer.rs`.
+  - Every client test is a module of `tests/game.rs`.
