@@ -76,8 +76,10 @@ NOTES = {
         'band, the launcher\'s bands, the toolbox, the trims on the pauldrons, the vest piping, the drone\'s strap.',
         'Brightness matched to the concepts at game size. The highlights come out a little cooler and bluer than in '
         'the paintings (the stage\'s bluish fill light); the base colours are warmed partway to make up for it.',
-        'Each run is drawn for the unit\'s speed in the design (144 su/s; the Rocketman 128; the Peacekeeper with its '
-        'shield up 72, with shorter steps), so the feet stay planted.',
+        'Each run is drawn for the unit\'s speed, so the feet stay planted: the Peacekeeper 144 su/s (72 with the '
+        'shield up, shorter steps), the Rocketman 128. The Field Engineer and the Drone Operator are drawn at 144 too, '
+        '"as the Peacekeeper", but their docs still give the old 64 su/s; I\'ve asked the Designer (A0005). Another '
+        'answer means a re-render of the steps, not a new look.',
         'The game\'s player blue is brighter and more saturated than the concepts\' painted blue; that colour is the '
         'game\'s.',
         'Not made yet: attacks, deaths, and the Peacekeeper raising and lowering its shield (6 frames in the design). '
@@ -141,7 +143,9 @@ UNIT_NOTES = {
         'launcher, goggles on the helmet, two spare missiles in the pack.'],
     'field_engineer': [
         'The toolbox rides his left shoulder as painted, a little bigger as you asked, held by the left hand. The '
-        'hard-hat lamp and the torch\'s pilot flame glow the same for every player.'],
+        'hard-hat lamp and the torch\'s pilot flame glow the same for every player.',
+        'No shoulder pads, as in the painting you chose, though the style guide gives blue pads to all four GDO units. '
+        'Say if you want them added.'],
     'drone_operator': [
         'A woman\'s build: a narrower waist, slightly wider hips, a ponytail (too small to see at game size). The drone '
         'rides her back, light grey with a player-colour strap. She always carries it; whether she should look '
