@@ -11,6 +11,7 @@ Combat statistics for a unit that can attack. Only present on units that can att
 ### Range - number
 ### MinRange - number
 ### ProjectileSpeed - number (HeadDisjointed / DoublyDisjointed only)
+**Travel time depends on distance** (user, 2026-12-16): a projectile flies at its ProjectileSpeed, so its **travel time is distance ÷ speed**, never a fixed flight time. This matters most for projectiles that **can miss** (DoublyDisjointed): **a shot from farther away arrives later and is easier to dodge**; one fired up close gives the target little time.
 ### AimDuration - number
 ### FiringDuration - number
 ### CooldownDuration - number

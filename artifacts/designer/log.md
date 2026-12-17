@@ -3179,3 +3179,4 @@ User accepted placeholders: radius 4, lasts the whole buff. null_chamber.md, ste
 - Q0294 answered (0778): Recruit reach 4 su for everything (no weapon or implement); two rows fit in a 1-tile gap; trip ~24 frames est.
 - Range order ends {Sabre, Psion} > Recruit (0779).
 - Psion weapon (0780): a psionic glaive.
+- Projectile travel time = distance / speed, stated explicitly (0781).
