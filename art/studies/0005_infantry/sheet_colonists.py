@@ -5,7 +5,7 @@ pieces". All four are cropped from their 1024 px frames (one tile across) with t
 and the feet stand on one line. The Slinger's paintings sit 96 px lower in their frame (render.py --lift 8), so the
 Legionnaire's box is 96 px higher, its top edge extended with mirrored dirt.
 
-python3 sheet_colonists.py OUT_DIR   (reads OUT_DIR/col9e, col8e, col17f; writes OUT_DIR/legionnaire_slinger.html)
+python3 sheet_colonists.py OUT_DIR   (reads OUT_DIR/col9e, col8e, col17f, col18f; writes OUT_DIR/legionnaire_slinger.html)
 """
 import base64
 import io
@@ -20,7 +20,7 @@ BOX = (240, 24, 800, 750)    # in the Slinger's frame: the stowed launcher's top
 UNITS = [
     ('Legionnaire', 'Chosen 16 Dec', [('Sabre', 'L3-N-LC28', 'col9e/L3-N-LC28.jpg', 0),
                                       ('Rifle', 'L5-N-LG7', 'col8e/L5-N-LG7.jpg', 0)]),
-    ('Slinger', 'Round 17 · in review', [('Missile', 'L10-P-SM36', 'col17f/L10-P-SM36.jpg', LIFT),
+    ('Slinger', 'Round 18 · in review', [('Missile', 'L10-P-SM37', 'col18f/L10-P-SM37.jpg', LIFT),
                                          ('Rifle', 'L5-N-LG56', 'col17f/L5-N-LG56.jpg', LIFT)]),
 ]
 

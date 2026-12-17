@@ -123,3 +123,8 @@
 - LG7's sabre covers the top third of its left thigh (hilt, pale scabbard, a dark holder). A first try filled that by blending neighbouring suit colours: flat patches and a dark wedge; not used. NB2 took the sabre off LG7 (prompts_col17e/sb: LG53-55); LG55 kept the rest within 3-5 levels.
 - `thighs_col17.py`: LG55's left thigh, aligned and tone-matched, into LG52 (hip to knee): L5-N-LG56; and into SM35 round the hand and the holstered gun: L10-P-SM36.
 - Side-by-side page version 4. Codes in $S/col17f/CODES.txt; next free L10-P-SM37, L5-N-LG57, round col18.
+
+## 2026-12-16 — Slinger round 18: his own left thigh
+- The user: "I was talking about his own left", then "But what you did is good too, but it was just less of a blatant problem". Round 17's change (his right thigh, beside the holstered gun) stays.
+- His own left thigh (the image's right) on SM36 was still round 15's repaint: a long pale plate, and above the knee the top of the bulky pad round 16 cut off at the knee. LG7 moved 96 px lies over it (no shift at the knee); nothing covers it in either painting.
+- `thigh_col18.py`: LG7's own left thigh, hip to the top of the knee, tone-matched: L10-P-SM37. Pair L10-P-SM37 + L5-N-LG56; side-by-side page version 5. Next free L10-P-SM38, L5-N-LG57, round col19.
