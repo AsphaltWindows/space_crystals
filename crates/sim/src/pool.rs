@@ -13,10 +13,10 @@
 //!   hash and the saves write as they are: the energy its level (`Object::energy`), the tank how much of it is used
 //!   (`patches::Tank::used`, 0 full); each makes a [`Pool`] of it to fill, spend or drain it.
 //! - **Regeneration** ([`Pool::regenerate`]): the one step of both, a tick's refill up to the maximum, with what each
-//!   use adds as its parameters ([`Regen`]): the units inside a structure, the network's service, and the timed
-//!   effects' boost (`crate::buffs::energy_bonus`).
+//!   use adds as its parameters ([`Regen`]): the units inside a structure, the network's service, the factor research
+//!   gives its own rate (`crate::energy::rate_factor`), and the timed effects' boost (`crate::buffs::energy_bonus`).
 
-use crate::defs::{PoolDef, PoolStart, Refill};
+use crate::defs::{PoolDef, PoolStart, Ratio, Refill};
 use crate::economy::RATIO_ONE;
 use crate::units::per_sec;
 
@@ -56,6 +56,9 @@ pub struct Regen<F> {
     pub inside: F,
     /// Whether a service of its owner's network serves it this tick (`Refill::Service`: a Vault's, of a tank).
     pub serviced: bool,
+    /// What its own rate a tick (for one that refills by the units inside, each one's) is multiplied by, rounded down,
+    /// before the boost: 1, or what research gives an energy pool (`crate::energy::rate_factor`).
+    pub factor: Ratio,
     /// What its timed effects add a tick, fixed point (`crate::buffs::energy_bonus`).
     pub boost: u32,
 }
@@ -113,17 +116,28 @@ impl Pool {
     }
 }
 
-/// What a pool that refills by `refill` gains in a tick, fixed point, with `by` (module docs): its rate (for each unit
-/// inside, for one that refills by them; while its owner's network serves it, at least 1, for one that refills by a
-/// service), and its timed effects' boost.
+/// What a pool that refills by `refill` gains in a tick, fixed point, with `by` (module docs): its rate by its factor
+/// (for each unit inside, for one that refills by them; while its owner's network serves it, at least 1, for one that
+/// refills by a service), and its timed effects' boost.
 pub fn gain(refill: Refill, by: Regen<impl FnOnce() -> u32>) -> u32 {
+    let factor = by.factor;
+    let own = |rate: f32| times(per_tick(rate), factor);
     let rate = match refill {
-        Refill::PerSecond(rate) => per_tick(rate),
-        Refill::PerUnitInside(rate) => per_tick(rate).saturating_mul((by.inside)()),
-        Refill::Service(rate) if by.serviced => per_tick(rate).max(1),
+        Refill::PerSecond(rate) => own(rate),
+        Refill::PerUnitInside(rate) => own(rate).saturating_mul((by.inside)()),
+        Refill::Service(rate) if by.serviced => own(rate).max(1),
         Refill::Service(_) => 0,
     };
     rate.saturating_add(by.boost)
+}
+
+/// `rate` × `factor`, rounded down: `rate` itself at 1.
+fn times(rate: u32, factor: Ratio) -> u32 {
+    if factor.is_one() || factor.den == 0 {
+        return rate;
+    }
+    let scaled = u64::from(rate) * u64::from(factor.num) / u64::from(factor.den);
+    scaled.min(u64::from(u32::MAX)) as u32
 }
 
 #[cfg(test)]
@@ -137,6 +151,7 @@ mod tests {
         let by = |inside: u32, serviced, boost| Regen {
             inside: move || inside,
             serviced,
+            factor: Ratio::ONE,
             boost,
         };
         assert_eq!(gain(Refill::PerSecond(0.5), by(3, true, 0)), 2048);
@@ -149,6 +164,25 @@ mod tests {
         let mut pool = Pool { level: 99, max: 100 };
         pool.regenerate(Refill::PerSecond(0.5), by(0, false, 0));
         assert_eq!(pool, Pool { level: 100, max: 100 }, "never above the maximum");
+    }
+
+    /// A factor scales its own rate, each unit's for one that refills by the units inside, rounded down, and never the
+    /// boost.
+    #[test]
+    fn a_factor_scales_the_own_rate_and_not_the_boost() {
+        let by = |inside: u32, boost, factor| Regen {
+            inside: move || inside,
+            serviced: false,
+            factor,
+            boost,
+        };
+        let quarter = Ratio::new(5, 4);
+        assert_eq!(gain(Refill::PerSecond(0.5), by(0, 0, quarter)), 2560);
+        assert_eq!(gain(Refill::PerSecond(0.75), by(0, 0, quarter)), 3840);
+        assert_eq!(gain(Refill::PerSecond(0.5), by(0, 4096, quarter)), 2560 + 4096);
+        assert_eq!(gain(Refill::PerUnitInside(0.25), by(3, 0, quarter)), 3 * 1280);
+        let third = Ratio::new(1, 3);
+        assert_eq!(gain(Refill::PerSecond(0.5), by(0, 0, third)), 682, "rounded down");
     }
 
     /// Spending is all of a cost or nothing; draining stops at empty.

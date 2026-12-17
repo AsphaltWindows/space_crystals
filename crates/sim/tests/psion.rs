@@ -296,6 +296,25 @@ fn psionic_resonance_raises_the_psions_energy_to_250_empty() {
     assert_eq!(energy_of(&t, 4), (50.0, 250.0), "a new one");
 }
 
+/// Psionic Resonance raises the Psion's regeneration with its maximum
+/// (`systems/mechanics/energy_and_effects.md > Energy pools`): 0.75 a second before it, 0.9375 after, exactly in units
+/// over a second.
+#[test]
+fn psionic_resonance_raises_the_psions_regeneration_to_0_9375() {
+    let mut t = caster();
+    let a_second = |t: &mut TestSim| {
+        let level = |t: &TestSim| t.sim().object(id(1)).unwrap().energy.expect("a pool");
+        let before = level(t);
+        t.run_until(t.sim().tick() + TICKS_PER_SECOND as Tick);
+        level(t) - before
+    };
+    assert_eq!(a_second(&mut t), energy::ONE * 3 / 4, "0.75 a second before it");
+    let tick = t.sim().tick() + 1;
+    t.grant_at(tick, P1, Tech::PsionicResonance);
+    t.run_until(tick);
+    assert_eq!(a_second(&mut t), energy::ONE * 15 / 16, "0.9375 a second after it");
+}
+
 /// A Shift-queued Disable that finds too little energy at its turn is dropped (`SimEvent::OrderDropped`).
 #[test]
 fn a_queued_disable_without_the_energy_at_its_turn_is_dropped() {

@@ -55,6 +55,18 @@ fn high_density_batteries_raise_the_battery_to_120_empty_and_new_ones_start_full
     assert_eq!(pool(&t, 5), Some((100.0, 100.0)), "the other player's new one");
 }
 
+/// High-Density Batteries' 20 are no quarter of the Battery's 100: its charge rate stays at 5 a second after it
+/// (`systems/mechanics/energy_and_effects.md > Energy pools`), exactly in units over a second.
+#[test]
+fn high_density_batteries_leave_the_charge_rate_at_5_a_second() {
+    let mut t = field(BATTERY, |b| b);
+    grant(&mut t, P1, Tech::HighDensityBatteries);
+    let level = |t: &TestSim| object(t, ObjectId(1)).energy.expect("a battery");
+    let before = level(&t);
+    t.run_until(t.sim().tick() + TICKS_PER_SECOND as Tick);
+    assert_eq!(level(&t) - before, 5 * energy::ONE);
+}
+
 /// Amplify from a full 120: its surge spends all of it, 4 × 120^(2/3).
 #[test]
 fn amplify_from_full_spends_the_whole_120() {

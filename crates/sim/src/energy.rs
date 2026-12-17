@@ -19,15 +19,17 @@
 //!   start at that maximum ([`raised`], the capability's `fresh`); the objects on the map at the research's completion
 //!   gain it empty (`sim/producers/research.rs`, `give_tech`). It is kept across a change of kind into a type with a
 //!   pool ([`after_change`]: the Laser Battery's two forms, as it deploys and packs up). Hashed only while not 0.
-//! - **Regeneration** (`step`): every tick, right after the Shields' (`docs/architecture/tick-pipeline.md > Tick
-//!   pipeline`): after 5e's dead have left the game, so that they never regenerate, and before the economy, whose new
-//!   units start at their start in their first tick. Up to the maximum, whoever owns the object, as the Shields.
-//!   Wherever the unit is: a unit inside a building (a Disciple in a Garrison) regenerates too. Placeholder (not in the
-//!   design: the natural regeneration names no exception). An object that comes into the game in a tick regenerates
-//!   from the next, wherever in the tick it came; one that gets its pool by a change of kind regenerates from the next
-//!   energy step: the tick after for a unit the economy trains, that tick for a unit trained as its building is
-//!   destroyed (the evacuation, in 5e's deaths or a debug removal), which ends it a tick's regeneration above its
-//!   start.
+//! - **Regeneration** (`step`): every tick, right after the Shields'
+//!   (`docs/architecture/tick-pipeline.md > Tick pipeline`): after 5e's dead have left the game, so that they never
+//!   regenerate, and before the economy, whose new units start at their start in their first tick. Up to the maximum,
+//!   whoever owns the object, as the Shields. Its rate rises with its room from research ([`rate_factor`],
+//!   `systems/mechanics/energy_and_effects.md > Energy pools`), for every energy user alike: its own rate, not its
+//!   buffs' boost. Wherever the unit is: a unit inside a building (a Disciple in a Garrison) regenerates too.
+//!   Placeholder (not in the design: the natural regeneration names no exception). An object that comes into the game
+//!   in a tick regenerates from the next, wherever in the tick it came; one that gets its pool by a change of kind
+//!   regenerates from the next energy step: the tick after for a unit the economy trains, that tick for a unit trained
+//!   as its building is destroyed (the evacuation, in 5e's deaths or a debug removal), which ends it a tick's
+//!   regeneration above its start.
 //! - **Spending** is the spells' (Shroud's drain, the Shrine's casts), each from its own
 //!   order or command, through [`spend`]: all of a cost or nothing, never below 0. What a spell needs to start, [`has`]
 //!   tells (`defs::SpellDef::needs`).
@@ -35,7 +37,7 @@
 use crate::sim::capabilities as cap;
 use std::collections::BTreeMap;
 
-use crate::defs::{ObjectKind, PoolUse};
+use crate::defs::{ObjectKind, PoolUse, Ratio};
 use crate::ids::{ObjectId, PlayerId};
 use crate::network::{Held, Place};
 use crate::object::Object;
@@ -140,22 +142,36 @@ fn inside(held: &BTreeMap<ObjectId, Held>) -> BTreeMap<ObjectId, u32> {
     counts
 }
 
-/// One tick of `o`'s regeneration, if it has energy ([`Pool::regenerate`]): its type's rate, by the units inside it
-/// for a pool that regenerates by them (`inside`, asked only then), and its buffs' (`crate::buffs::energy_bonus`: a
-/// Disciple's Empowerment, +1 per second for 20 seconds, `factions/cults/structures/shrine.md > Placeholder
-/// stats`).
+/// What research multiplies the own rate of an energy pool by
+/// (`systems/mechanics/energy_and_effects.md > Energy pools`), from its type's maximum `max` and its room from research
+/// `raised` (`Object::energy_raised`), both in fixed point: 5/4 for a pool whose room is a quarter of its type's
+/// maximum, 1 for any other (none, or another share: High-Density Batteries',
+/// `factions/syndicate/units/laser_battery.md > Placeholder stats`).
+pub(crate) fn rate_factor(max: u32, raised: u32) -> Ratio {
+    match raised > 0 && u64::from(raised) * 4 == u64::from(max) {
+        true => Ratio::new(5, 4),
+        false => Ratio::ONE,
+    }
+}
+
+/// One tick of `o`'s regeneration, if it has energy ([`Pool::regenerate`]): its type's rate by its factor from
+/// research ([`rate_factor`]), by the units inside it for a pool that regenerates by them (`inside`, asked only then),
+/// and its buffs' (`crate::buffs::energy_bonus`: a Disciple's Empowerment, +1 per second for 20 seconds,
+/// `factions/cults/structures/shrine.md > Placeholder stats`).
 fn regenerate_object(o: &mut Object, inside: impl FnOnce(ObjectId) -> u32) {
     let (Some(level), Some(def)) = (o.energy, o.def().energy) else {
         return;
     };
+    let max = units(def.max);
     let mut pool = Pool {
         level,
-        max: units(def.max).saturating_add(o.energy_raised),
+        max: max.saturating_add(o.energy_raised),
     };
     let id = o.id;
     let by = Regen {
         inside: || inside(id),
         serviced: false,
+        factor: rate_factor(max, o.energy_raised),
         boost: crate::buffs::energy_bonus(o),
     };
     pool.regenerate(def.refill, by);

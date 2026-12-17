@@ -51,8 +51,9 @@ fn pools() -> TestSim {
 }
 
 /// Power Cells (`factions/colonists/structures/fusion_core.md > Power Cells`): full pools read 200 of 250 after it and
-/// regenerate to 250 at their own rate; the Psion's and the other player's stay as they were; a new Battery or
-/// Transporter starts 50 of 250.
+/// regenerate to 250 at their rate raised with it, 0.9375 a second, exactly in units over a second
+/// (`systems/mechanics/energy_and_effects.md > Energy pools`); the Psion's and the other player's stay as they were; a
+/// new Battery or Transporter starts 50 of 250.
 #[test]
 fn power_cells_raise_the_transporters_and_the_batteries_energy_to_250() {
     let mut t = pools();
@@ -75,6 +76,11 @@ fn power_cells_raise_the_transporters_and_the_batteries_energy_to_250() {
     t.run_until(now + 1);
     assert_eq!(energy_of(&t, 5), (50.0, 250.0), "a new Battery");
     assert_eq!(energy_of(&t, 6), (50.0, 250.0), "a new Transporter");
+    let level = |t: &TestSim, n| t.sim().object(id(n)).unwrap().energy.expect("a pool");
+    let before = [1, 2].map(|n| level(&t, n));
+    t.run_until(now + 1 + seconds(1));
+    let gained = [1, 2].map(|n| level(&t, n) - before[n as usize - 1]);
+    assert_eq!(gained, [energy::ONE * 15 / 16; 2], "0.9375 a second");
     t.run_until(now + seconds(70));
     for n in [1, 2] {
         assert_eq!(energy_of(&t, n), (250.0, 250.0), "regenerated: {n}");

@@ -46,6 +46,27 @@ fn w_adds_1_a_second_to_the_disciples_in_the_circle_for_20_s() {
     assert_eq!(energy(&t, disciple) - after, OWN, "its own again");
 }
 
+/// After Fervor W adds its 1 a second to the Disciple's own rate, which Fervor raised, unraised itself
+/// (`systems/mechanics/energy_and_effects.md > Energy pools`): 0.625 + 1, 1.625 a second, exactly in units over a
+/// second.
+#[test]
+fn after_fervor_w_adds_1_a_second_to_the_disciple_s_0_625() {
+    let (mut t, _) = manned(8);
+    let disciple = spawn(&mut t, DISCIPLE, P1, Vec2::new(900.0, 640.0));
+    let tick = t.sim().tick() + 1;
+    t.grant_at(tick, P1, Tech::Fervor);
+    run_checked(&mut t, tick);
+    charge(&mut t, 50);
+    let c = t.sim().tick() + 1;
+    t.at(c, P1, cast(&[S1], W, AT));
+    let before = energy(&t, disciple);
+    run_checked(&mut t, c + 15);
+    assert_eq!(buffs(&t, disciple), buff(W, c + W_TICKS));
+    let own = OWN * 5 / 4;
+    assert_eq!(energy(&t, disciple) - before, 16 * (own + BONUS));
+    assert_eq!(16 * (own + BONUS), ONE * 13 / 8, "1.625 a second");
+}
+
 /// The coordinator's case: a Disciple channelling Shroud under W nets 0.5 + 1 − 5 a second, −14,336 units a tick,
 /// 3.5 points a second; one channelling outside the circle nets 0.5 − 5, 4.5 a second.
 #[test]

@@ -21,7 +21,7 @@ mod tests;
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
-use crate::defs::{ObjectKind, PatchKind, TankDef, ToggleDef};
+use crate::defs::{ObjectKind, PatchKind, Ratio, TankDef, ToggleDef};
 use crate::hash::{StateHash, StateHasher};
 use crate::object::Object;
 use crate::pool::{self, Pool, Regen};
@@ -273,6 +273,7 @@ fn served() -> Regen<fn() -> u32> {
     Regen {
         inside: || 0,
         serviced: true,
+        factor: Ratio::ONE,
         boost: 0,
     }
 }

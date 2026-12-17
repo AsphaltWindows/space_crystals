@@ -32,15 +32,26 @@ fn w_is_refused_without_the_research_and_q_casts() {
     assert_eq!(validate(&t, cast(&[S1], W, CENTRE)), Ok(()), "taken once researched");
 }
 
-/// After Fervor a Shrine fills to 250 at its Recruit-driven rate (8 Recruits, 2 a second), not 200.
+/// After Fervor a Shrine fills to 250, not 200, at its Recruit-driven rate raised with its maximum
+/// (`systems/mechanics/energy_and_effects.md > Energy pools`): 8 Recruits inside, 0.25 a second each before it (2 a
+/// second) and 0.3125 after (2.5), exactly in units over a second.
 #[test]
 fn after_fervor_a_shrine_fills_to_250() {
     let (mut t, _) = manned(8);
+    let a_second = |t: &mut TestSim| {
+        let before = energy(t, S1);
+        for _ in 0..sc_sim::TICKS_PER_SECOND {
+            step_checked(t);
+        }
+        energy(t, S1) - before
+    };
+    assert_eq!(a_second(&mut t), 8 * ONE / 4, "0.25 a Recruit before it");
     let tick = t.sim().tick() + 1;
     t.grant_at(tick, P1, Tech::Fervor);
     run_checked(&mut t, tick);
     let max = |t: &TestSim| sc_sim::energy::max_of(t.sim().object(S1).unwrap()).unwrap();
     assert_eq!(max(&t), 250 * ONE);
+    assert_eq!(a_second(&mut t), 8 * ONE * 5 / 16, "0.3125 a Recruit after it");
     let from = t.sim().tick();
     while energy(&t, S1) < 250 * ONE {
         assert!(t.sim().tick() < from + 3000, "filled to {}", energy(&t, S1) / ONE);
