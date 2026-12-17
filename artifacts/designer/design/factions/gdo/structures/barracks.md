@@ -28,7 +28,7 @@ When a unit finishes production and spawns, if RallyPoint is set, it is issued i
 
 ## Produces:
 - Peacekeeper: **70 Space Crystals, 7 seconds** (user, 2026-12-16; was 50, 5 s: in the last playtests GDO overran every computer player and was hard for the user to deal with. A Barracks building them nonstop still spends 10 Space Crystals per second, three Extraction Plates' output)
-- Rocketman: 100 Space Crystals, 160 frames (10 seconds) (placeholder). Requires: player owns at least one Arsenal.
+- Rocketman: **100 Space Crystals, 10 seconds** (user, 2026-12-16: kept from the placeholder). Requires: player owns at least one Arsenal.
 - Drone Operator: 100 Space Crystals, 160 frames (10 seconds) (placeholder). Requires: player owns at least one Career Campus.
 - Field Engineer: 75 Space Crystals, 160 frames (10 seconds) (placeholder). Requires: player owns at least one Career Campus.
 
@@ -42,7 +42,7 @@ Right-click resolution:
 
 Immediate commands (CommandIssuingTransition):
 - **Q: Build Peacekeeper**: deducts 70 Space Crystals from player, adds Peacekeeper to BuildQueue. Only available if BuildQueue has fewer than 20 entries and player has sufficient Space Crystals (Unit Control is checked when production starts: factions/gdo/overview.md > Unit Control).
-- **W: Build Rocketman** (hotkey tentative): deducts the Rocketman's Space Crystals cost (100, placeholder) from player, adds Rocketman to BuildQueue. Only available if the player owns at least one Arsenal, BuildQueue has fewer than 20 entries, and player has sufficient Space Crystals (Unit Control is checked when production starts: factions/gdo/overview.md > Unit Control).
+- **W: Build Rocketman** (hotkey tentative): deducts the Rocketman's Space Crystals cost (100) from player, adds Rocketman to BuildQueue. Only available if the player owns at least one Arsenal, BuildQueue has fewer than 20 entries, and player has sufficient Space Crystals (Unit Control is checked when production starts: factions/gdo/overview.md > Unit Control).
 - **E: Build Field Engineer** (placeholder letter): deducts 75 Space Crystals and 1 Supply (Q0169), adds a Field Engineer to BuildQueue. Only available if the player owns at least one Career Campus, BuildQueue has fewer than 20 entries and the player has sufficient Space Crystals and Supplies (Unit Control is checked when production starts, as for Q and W: factions/gdo/overview.md > Unit Control).
 - **R: Build Drone Operator** (placeholder letter, designer 2026-11-26; Q0155): deducts 100 Space Crystals and 1 Supply (Q0169; user, 2026-11-26), adds a Drone Operator to BuildQueue. Only available if the player owns at least one Career Campus, BuildQueue has fewer than 20 entries and the player has sufficient Space Crystals and Supplies (Unit Control is checked when production starts, as for Q, W and E).
 - **X: Cancel Production**: removes last entry from BuildQueue, refunds full cost to player. Only available if BuildQueue is not empty.
