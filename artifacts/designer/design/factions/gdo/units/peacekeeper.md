@@ -21,7 +21,7 @@ Role intent: in the early game the Peacekeeper should feel like a great all-roun
 ## MaxHP - 75 (**settled**, user, 2026-12-16; was 50: systems/units.md > Infantry relationships > Toughness)
 ## PointArmor - 1 (**settled**, user, 2026-12-16: Peacekeepers and Guards get 1 armour; systems/units.md > Infantry relationships > Toughness)
 ## FullArmor - 1 (**settled**, user, 2026-12-16)
-## Upgrades per level - +1 Damage (Barrel Weapons); +1 / +1 armour (Field Armor), both forms (designer placeholders, 2026-12-13)
+## Upgrades per level - +1 Damage (Barrel Weapons); +1 / +1 armour (Field Armor), both forms (designer placeholders, 2026-12-13; **confirmed by the user, 2026-12-16**: +1 kept, not +2, so at level 3 a Peacekeeper's 11 per second is about level with a fully upgraded Militant's 11.2, designer arithmetic)
 ## SightRange - 5 grid units
 ## Destructible - true
 ## Groupable - true
