@@ -234,3 +234,11 @@
 - The Director's review fixed about 30 comment lines by hand (history wording, split citations, long lines, two stale "outranges" claims, a wrong claim about the Twister) and rewrote the commit message; gate green (4784 tests, fmt, clippy, seed sweep, AI games); merged `754628aa3`. 0816, 0764, 0790, 0819 done; 0762's and 0763's checks done.
 - AI games: four Colonists mirror games now end without a winner at 20:00 (the rush used to win); noted as a playtest signal, no AI work.
 - M21-S1 (the Arena's start) launched on Opus, seeded from M19-G's worktree; the pre-M19-G seed's cache deleted. The second build slot stays held for the user's call on R2.
+
+## 2026-12-17, morning (M21: S2 and AI merged, C0 under way)
+- **M21-S2** (the Arena's rules: full vision, power-free, defeat when nothing is left) in three batches (S2 Opus, S2b Opus, S2c Sonnet). S2b found that the Arena tests' helper put the debug config in place of the scenario's, so S1's tests had run with the flags off; S2c fixed the helper (48 tests green with the flags on). The review sent back two design checks the batch had split or left out (the Bunker of Rocketmen against the Laser Turret as one fight; the elevation check from below). Merged `25d2bd64e`; gate 4839 tests, the AI games unchanged.
+- **Q0303** filed (non-blocking): may a Drone Operator's drones or a Twister's mines be placed alone in the Arena, and does a placed drone count.
+- **M21-AI** (the combat AI) in three batches (AI Opus, AIb Opus, AIc Sonnet). AI's one target for the whole army sent ground units at an aircraft above them and re-ordered a unit at rest every tick; the Director's rule since: each unit's target among the enemies it can hit, re-sent at rest only when its target moved more than a grid unit. Merged `f9d62d247`; gate 4854 tests, the AI games unchanged.
+- **The editor survey** (read-only, Opus): C0 is needed (the gestures and undo reach the ground only through `EditorDoc`); its map went into C0's brief, C1's into `m21-plan.md` > For C1.
+- **M21-C0** (the editor's Arena document, nothing the player sees) at WIP after one batch; C0b launched 09:19.
+- Open with the user: whether to resume R2 (the second build slot held for it).
