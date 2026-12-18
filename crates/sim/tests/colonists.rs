@@ -176,7 +176,7 @@ fn each_kind_sees_with_its_sight_range() {
 /// `factions/colonists/units/legionnaire_sabre.md`: a melee attack (`systems/combat.md > FullyConnected > Melee`),
 /// at contact: the reach of 8 space units of the placeholder. Ordered to attack a Peacekeeper
 /// 200 su away, a Sabre Legionnaire closes in and strikes only once the gap between their edges is at most 8 su;
-/// six hits of 14 (Damage 15 less the Peacekeeper's PointArmor 1) destroy its 75 HP. The Peacekeeper doesn't shoot
+/// seven hits of 11 (Damage 12 less the Peacekeeper's PointArmor 1) destroy its 75 HP. The Peacekeeper doesn't shoot
 /// back: auto-targeting is off.
 #[test]
 fn a_sabre_legionnaire_kills_a_peacekeeper_at_contact() {
@@ -204,7 +204,7 @@ fn a_sabre_legionnaire_kills_a_peacekeeper_at_contact() {
             _ => None,
         })
         .collect();
-    assert_eq!((strikes, hits), (6, vec![14.0; 6]));
+    assert_eq!((strikes, hits), (7, vec![11.0; 7]));
     assert!(t.sim().object(ObjectId(2)).is_none(), "destroyed");
     assert!(
         t.events()

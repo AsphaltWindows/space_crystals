@@ -115,8 +115,8 @@ fn the_bio_portal_trains_a_slinger_only_with_an_exophysics_engine() {
     assert_eq!(slingers(&t), 1, "trained");
 }
 
-/// A Slinger (Missile) at an aircraft launches three homing missiles 2 frames apart, a salvo every 24 frames; each does
-/// 6 less the Dragonfly's PointArmor 1.
+/// A Slinger (Missile) at an aircraft launches three homing missiles a tick apart, a salvo every 32 ticks; each does
+/// 5 less the Dragonfly's PointArmor 1.
 #[test]
 fn a_salvo_is_three_missiles_two_frames_apart_every_24_frames() {
     let mut t = anti_air();
@@ -126,13 +126,13 @@ fn a_salvo_is_three_missiles_two_frames_apart_every_24_frames() {
     assert!(l.len() >= 6, "{l:?}");
     assert_eq!(
         [l[1] - l[0], l[2] - l[1], l[4] - l[3], l[5] - l[4]],
-        [4, 4, 4, 4],
+        [1, 1, 1, 1],
         "{l:?}"
     );
-    assert_eq!(l[3] - l[0], 48, "{l:?}");
+    assert_eq!(l[3] - l[0], 32, "{l:?}");
     let hits = hits_by(&t, 1);
     assert!(hits.len() >= 6);
-    assert!(hits.iter().all(|&(_, damage)| damage == 5.0), "{hits:?}");
+    assert!(hits.iter().all(|&(_, damage)| damage == 4.0), "{hits:?}");
     let homing = t
         .events()
         .iter()
@@ -140,15 +140,15 @@ fn a_salvo_is_three_missiles_two_frames_apart_every_24_frames() {
     assert!(homing);
 }
 
-/// A Dragonfly's 100 HP take 20 missiles of 5: the 20th, the second of the seventh salvo, kills it, and the rest of
-/// that salvo is wasted, so exactly 20 hit.
+/// A Dragonfly's 100 HP take 25 missiles of 4: the 25th, the first of the ninth salvo, kills it, and the rest of
+/// that salvo is wasted, so exactly 25 hit.
 #[test]
 fn the_rest_of_a_salvo_is_wasted_on_a_dead_target() {
     let mut t = anti_air();
     t.order_at(2, P1, &[id(1)], OrderKind::Attack(id(2)), false);
     t.run(600);
     assert!(t.sim().object(id(2)).is_none(), "down");
-    assert_eq!(hits_by(&t, 1).len(), 20, "no hit after it fell");
+    assert_eq!(hits_by(&t, 1).len(), 25, "no hit after it fell");
 }
 
 /// A Slinger (Missile) doesn't take a ground unit as a target, by order or by itself; a Slinger (Rifle) doesn't take an
@@ -205,7 +205,8 @@ fn a_converted_slinger_shoots_like_a_rifle_legionnaire() {
     assert!(slinger.iter().all(|&(_, d)| (9.0..=10.0).contains(&d)), "{slinger:?}");
 }
 
-/// A salvo, then R twice quickly: back in Missile form it doesn't fire until 14 frames after the salvo's reload began.
+/// A salvo, then R twice quickly: back in Missile form it doesn't fire before the salvo's reload (22 ticks) and its Aim
+/// (3) are over.
 #[test]
 fn each_weapon_keeps_its_own_reload() {
     let mut t = anti_air();
@@ -223,7 +224,7 @@ fn each_weapon_keeps_its_own_reload() {
     let l = launches(&t, 1);
     assert!(l.len() > first, "it fires again");
     assert!(
-        l[first] >= began + 28,
+        l[first] >= began + 25,
         "launch {} against a reload that began at {began}",
         l[first]
     );

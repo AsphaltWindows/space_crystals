@@ -43,19 +43,19 @@ pub(crate) const GUNNER: ObjectDef = ObjectDef {
             attack_type: AttackType::TailDisjointed,
             target_domain: TargetDomain::Ground,
             target_type: TargetType::SingleTarget,
-            damage: 16.0,
+            damage: 14.0,
             range: 5.0,
             min_range: 2.0,
             // No projectile: visually still an instant gunshot (`systems/combat.md > AttackType`).
             projectile_speed: None,
-            aim_ticks: secs(0.25),
-            firing_ticks: secs(0.25),
-            cooldown_ticks: secs(0.375),
-            reload_ticks: secs(0.5),
+            aim_ticks: secs(18.0 / 32.0),
+            firing_ticks: secs(2.0 / 32.0),
+            cooldown_ticks: secs(14.0 / 32.0),
+            reload_ticks: secs(14.0 / 32.0),
             // `factions/cults/structures/gunworks.md > Gun Tuning`.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::GunTuning,
-                per_level: 2e+00,
+                per_level: 3.0,
             }),
             ..AttackAttrs::BASE
         }),
@@ -78,8 +78,8 @@ mod tests {
     use crate::defs::cults::tests::{assert_infantry, timings};
 
     /// The Militant's body (LightInfantry, 24×24, MaxHP 45, no armour, SightRange 7, MaxSpeed 4) with its gun:
-    /// TailDisjointed, so it can target the ground, ground only, single target, 16 damage from 2 to 5 grid units, no
-    /// projectile, one shot every 22 frames (Aim 4, Fire 4, Cooldown 6, Reload 8); Unit Control 1.
+    /// TailDisjointed, so it can target the ground, ground only, single target, 14 damage from 2 to 5 grid units, no
+    /// projectile, one shot every 48 frames (Aim 18, Fire 2, Cooldown 14, Reload 14); Unit Control 1.
     #[test]
     fn the_gunner_follows_the_design() {
         let attack = assert_infantry(ObjectKind::Gunner);
@@ -91,7 +91,7 @@ mod tests {
         assert!(can_target_ground(attack.attack_type), "CanTargetGround: true (derived)");
         assert_eq!(
             (attack.target_domain, attack.target_type, attack.damage),
-            (TargetDomain::Ground, TargetType::SingleTarget, 16.0)
+            (TargetDomain::Ground, TargetType::SingleTarget, 14.0)
         );
         assert!(domain_allows(attack.target_domain, Domain::Ground));
         assert!(!domain_allows(attack.target_domain, Domain::Air), "ground only");
@@ -99,7 +99,7 @@ mod tests {
             (attack.range, attack.min_range, attack.projectile_speed),
             (5.0, 2.0, None)
         );
-        assert_eq!(timings(&attack), ((8, 8, 12, 16), 44), "one shot every 22 frames");
+        assert_eq!(timings(&attack), ((18, 2, 14, 14), 48), "one shot every 48 frames");
         assert_eq!(ObjectKind::Gunner.def().name, "Gunner");
     }
 

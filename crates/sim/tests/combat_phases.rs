@@ -64,12 +64,12 @@ fn may_move(t: &TestSim, id: ObjectId) -> bool {
     combat::may_move(t.sim().object(id).expect("exists"))
 }
 
-/// `factions/gdo/units/peacekeeper.md`: Aim 4, Firing 2, Cooldown 4, Reload 24, a period of 34 ticks. Ordered in
-/// tick 2, it aims in ticks 2–5, fires in 6–7 (the hit lands at its end), cools down in 8–11 and reloads in 12–35; the
-/// next sequence starts in 36. The target is a Field Engineer, which carries no weapon: within the Peacekeeper's
+/// `factions/gdo/units/peacekeeper.md`: Aim 4, Firing 2, Cooldown 4, Reload 22, a period of 32 ticks. Ordered in
+/// tick 2, it aims in ticks 2–5, fires in 6–7 (the hit lands at its end), cools down in 8–11 and reloads in 12–33; the
+/// next sequence starts in 34. The target is a Field Engineer, which carries no weapon: within the Peacekeeper's
 /// Range (3 grid units), a Guard would have it in its own Range of 4 and shoot back. Its 50 HP outlast the four shots.
 #[test]
-fn peacekeeper_attacks_every_34_ticks() {
+fn peacekeeper_attacks_every_32_ticks() {
     let mut t = engage(
         ObjectKind::Peacekeeper,
         ObjectKind::FieldEngineer,
@@ -83,42 +83,45 @@ fn peacekeeper_attacks_every_34_ticks() {
         (7, Some(AttackPhase::Cooldown), 0),
         (10, Some(AttackPhase::Cooldown), 3),
         (11, Some(AttackPhase::Reloading), 0),
-        (34, Some(AttackPhase::Reloading), 23),
-        (35, None, 0),
-        (36, Some(AttackPhase::Aiming { target: TARGET }), 1),
+        (32, Some(AttackPhase::Reloading), 21),
+        (33, None, 0),
+        (34, Some(AttackPhase::Aiming { target: TARGET }), 1),
     ];
     for (tick, phase_after, elapsed) in expected {
         t.run_until(tick);
         assert_eq!(phase(&t, ATTACKER), (phase_after, elapsed), "after tick {tick}");
     }
     t.run_until(120);
-    assert_eq!(attack_ticks(&t, ATTACKER), [7, 41, 75, 109]);
+    assert_eq!(attack_ticks(&t, ATTACKER), [7, 39, 71, 103]);
 }
 
-/// `factions/syndicate/units/guard.md`, its laser rifle: a period of 48 ticks. Ordered in tick 2, it aims in ticks 2–9,
-/// fires in 10–11, cools down in 12–17 and reloads in 18–49; the next sequence starts in 50. Its third hit of 17 kills
-/// the Peacekeeper (50 HP, PointArmor 1).
+/// `factions/syndicate/units/guard.md`, its laser rifle: Aim 3, Firing 2, Cooldown 7, Reload 12, a period of 24 ticks.
+/// Ordered in tick 2, it aims in ticks 2–4, fires in 5–6, cools down in 7–13 and reloads in 14–25; the next sequence
+/// starts in 26. Its 11th hit of 7 (8, less the PointArmor 1) kills the Peacekeeper (75 HP).
 #[test]
-fn guard_attacks_every_48_ticks() {
+fn guard_attacks_every_24_ticks() {
     let mut t = engage(ObjectKind::Guard, ObjectKind::Peacekeeper, Vec2::new(350.0, 250.0));
     let expected = [
         (2, Some(AttackPhase::Aiming { target: TARGET }), 1),
-        (8, Some(AttackPhase::Aiming { target: TARGET }), 7),
-        (9, Some(AttackPhase::Firing { target: Some(TARGET) }), 0),
-        (10, Some(AttackPhase::Firing { target: Some(TARGET) }), 1),
-        (11, Some(AttackPhase::Cooldown), 0),
-        (16, Some(AttackPhase::Cooldown), 5),
-        (17, Some(AttackPhase::Reloading), 0),
-        (48, Some(AttackPhase::Reloading), 31),
-        (49, None, 0),
-        (50, Some(AttackPhase::Aiming { target: TARGET }), 1),
+        (3, Some(AttackPhase::Aiming { target: TARGET }), 2),
+        (4, Some(AttackPhase::Firing { target: Some(TARGET) }), 0),
+        (5, Some(AttackPhase::Firing { target: Some(TARGET) }), 1),
+        (6, Some(AttackPhase::Cooldown), 0),
+        (12, Some(AttackPhase::Cooldown), 6),
+        (13, Some(AttackPhase::Reloading), 0),
+        (24, Some(AttackPhase::Reloading), 11),
+        (25, None, 0),
+        (26, Some(AttackPhase::Aiming { target: TARGET }), 1),
     ];
     for (tick, phase_after, elapsed) in expected {
         t.run_until(tick);
         assert_eq!(phase(&t, ATTACKER), (phase_after, elapsed), "after tick {tick}");
     }
-    t.run_until(220);
-    assert_eq!(attack_ticks(&t, ATTACKER), [11, 59, 107, 155, 203]);
+    t.run_until(260);
+    assert_eq!(
+        attack_ticks(&t, ATTACKER),
+        [6, 30, 54, 78, 102, 126, 150, 174, 198, 222, 246]
+    );
     assert!(t.sim().object(TARGET).is_none(), "dead");
 }
 
@@ -145,13 +148,13 @@ fn the_unit_turns_to_face_its_target_while_aiming() {
             pos: Vec2::new(300.0, 150.0),
         },
     );
-    t.run_until(41);
+    t.run_until(39);
     let facing = t.sim().object(ATTACKER).unwrap().facing;
     assert!(
         (facing - math::vector_angle(Vec2::new(100.0, -100.0))).abs() < 1e-6,
         "{facing}"
     );
-    assert_eq!(attack_ticks(&t, ATTACKER), [7, 41]);
+    assert_eq!(attack_ticks(&t, ATTACKER), [7, 39]);
 }
 
 /// `systems/combat.md > Aiming > Interruptible - true`: another command cancels the attack before anything is
@@ -243,7 +246,7 @@ fn an_interrupted_reload_keeps_counting() {
     t.run_until(17);
     assert_eq!(phase(&t, ATTACKER), (Some(AttackPhase::Reloading), 6));
     t.run_until(80);
-    assert_eq!(attack_ticks(&t, ATTACKER), [7, 41, 75]);
+    assert_eq!(attack_ticks(&t, ATTACKER), [7, 39, 71]);
 }
 
 /// `systems/combat.md > Aiming`: the target must stay valid throughout; one that leaves the range cancels the aim.
@@ -272,8 +275,8 @@ fn a_target_leaving_range_cancels_the_aim_and_the_unit_goes_after_it() {
         unit.orders.as_ref().unwrap().current.as_ref().map(|a| a.order.kind),
         Some(OrderKind::Attack(TARGET)),
     );
-    // Its next shot lands in tick 85.
-    assert_eq!(attack_ticks(&t, ATTACKER), [51]);
+    // Its next shot lands in tick 83, a period of 32 later.
+    assert_eq!(attack_ticks(&t, ATTACKER), [51, 83]);
 }
 
 /// Out of range from the start (`systems/controls/command_behaviors.md > AttackingObject` 1): the unit approaches until
@@ -289,9 +292,9 @@ fn out_of_range_the_unit_closes_in_and_in_range_it_attacks() {
     let unit = far.sim().object(ATTACKER).unwrap();
     // Its strides, 16 su every eight steps: 38 steps, 78.40625 su, close the gap to under 192 su.
     assert_eq!(unit.pos, Vec2::new(278.40625, 250.0), "38 steps close the gap");
-    // It moves in ticks 2 to 39; its hit lands 6 ticks (Aiming 4, Firing 2) after the tick before; a shot every 34
+    // It moves in ticks 2 to 39; its hit lands 6 ticks (Aiming 4, Firing 2) after the tick before; a shot every 32
     // ticks.
-    assert_eq!(attack_ticks(&far, ATTACKER), [44, 78]);
+    assert_eq!(attack_ticks(&far, ATTACKER), [44, 76]);
     assert!(!unit.orders.as_ref().unwrap().is_idle());
 
     let mut near = engage(
@@ -300,7 +303,7 @@ fn out_of_range_the_unit_closes_in_and_in_range_it_attacks() {
         Vec2::new(200.0 + gu(3.0), 250.0),
     );
     near.run_until(100);
-    assert_eq!(attack_ticks(&near, ATTACKER), [7, 41, 75]);
+    assert_eq!(attack_ticks(&near, ATTACKER), [7, 39, 71]);
     assert_eq!(near.sim().object(ATTACKER).unwrap().pos, Vec2::new(200.0, 250.0));
 }
 

@@ -333,11 +333,11 @@ fn a_neutral_hideout_is_visible() {
     );
 }
 
-/// `factions/syndicate/units/agent.md > Attack`: the pistol, one shot every 40 frames, Range 2 grid units, edge to
-/// edge. On Hold Position, an Agent's first hit on an enemy Peacekeeper lands after its Aim of 6 frames, in tick 9, and
-/// then every 40 ticks, at 128 su off the Peacekeeper's edge; 1 su further, never.
+/// `factions/syndicate/units/agent.md > Attack`: the pistol, one shot every 28 ticks, Range 2 grid units, edge to
+/// edge. On Hold Position, an Agent's first hit on an enemy Peacekeeper lands after its Aim of 3 ticks, in tick 6, and
+/// then every 28 ticks, at 128 su off the Peacekeeper's edge; 1 su further, never.
 #[test]
-fn an_agent_shoots_an_enemy_peacekeeper_every_40_ticks_up_to_2_gu() {
+fn an_agent_shoots_an_enemy_peacekeeper_every_28_ticks_up_to_2_gu() {
     let run = |gap: f32| {
         let mut t = syndicate(&flat(12, 3)).start();
         t.spawn_unit_at(1, AGENT, P1, Vec2::new(100.0, 96.0))
@@ -348,9 +348,9 @@ fn an_agent_shoots_an_enemy_peacekeeper_every_40_ticks_up_to_2_gu() {
         t
     };
     let t = run(gu(2.0));
-    assert_eq!(attacks(&t, 1), [9, 49, 89, 129, 169]);
-    // 5 Damage less the Peacekeeper's PointArmor 1, five times.
-    assert_eq!(object(&t, 2).hp, Some(75.0 - 5.0 * 4.0));
+    assert_eq!(attacks(&t, 1), [6, 34, 62, 90, 118, 146, 174]);
+    // 5 Damage less the Peacekeeper's PointArmor 1, seven times.
+    assert_eq!(object(&t, 2).hp, Some(75.0 - 7.0 * 4.0));
     assert_eq!(attacks(&run(gu(2.0) + 1.0), 1), [] as [Tick; 0]);
 }
 

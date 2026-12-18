@@ -37,7 +37,7 @@ fn hurt_and_inside(t: &mut TestSim, unit: ObjectId, attacker: ObjectId, kind: Re
 
 /// The trained Disciple keeps its Recruit's damage and augmentation, and gets only
 /// its MaxHP and speed parts, through the Cathedral. A Recruit with both Augmentations (+1 Constitution, +1 Metabolism
-/// at no research: MaxHP 55, Damage 4, FiringDuration 14 ticks, MaxSpeed 2.3 a tick,
+/// at no research: MaxHP 55, Damage 4, FiringDuration 4 ticks, MaxSpeed 2.3 a tick,
 /// `factions/cults/augmentation.md > Increments`)
 /// hit once, trained in KindMenu\[Both\]: the Disciple keeps the 3 HP it lost of the same MaxHP 55 (45, +10) and its
 /// MaxSpeed 2.3 a tick (4, +15%), and has no weapon to take the damage and firing parts; at Level 2 of both lines (+3/+3) it
@@ -54,7 +54,7 @@ fn a_disciple_keeps_its_recruit_s_damage_and_gets_only_the_max_hp_and_speed_part
     assert_eq!(hp, 52.0, "55, less a blow of 3");
     let recruit_weapon =
         (t.sim().held_unit(recruit)).and_then(|held| combat::cycling_weapon(&held.object, t.sim().research()));
-    assert_eq!(recruit_weapon.map(|w| (w.damage, w.firing_ticks)), Some((4.0, 14)));
+    assert_eq!(recruit_weapon.map(|w| (w.damage, w.firing_ticks)), Some((4.0, 4)));
     assert_eq!(t.sim().pool_counts(C1), [0, 0, 0, 1]);
     let start = t.sim().tick() + 1;
     t.at(start, P1, train(&[C1], RecruitKind::Both));

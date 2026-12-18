@@ -23,6 +23,7 @@ mod command_gate;
 mod default_order;
 mod detectors;
 mod fog_delay;
+mod infantry_damage;
 mod infantry_toughness;
 mod known_from_the_start;
 #[path = "radar/main.rs"]

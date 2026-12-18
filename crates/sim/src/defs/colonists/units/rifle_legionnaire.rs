@@ -20,10 +20,10 @@ pub(crate) const RIFLE_WEAPON: AttackAttrs = AttackAttrs {
     target_type: TargetType::SingleTarget,
     damage: 10.0,
     range: 4.0,
-    aim_ticks: secs(0.1875),
-    firing_ticks: secs(0.125),
-    cooldown_ticks: secs(0.4375),
-    reload_ticks: secs(0.25),
+    aim_ticks: secs(10.0 / 32.0),
+    firing_ticks: secs(2.0 / 32.0),
+    cooldown_ticks: secs(14.0 / 32.0),
+    reload_ticks: secs(14.0 / 32.0),
     // `factions/colonists/units/legionnaire_rifle.md`: Energy Weapons (`factions/colonists/structures/fusion_core.md >
     // Research`).
     upgrade: Some(WeaponUpgrade {
@@ -89,10 +89,10 @@ mod tests {
                 target_type: TargetType::SingleTarget,
                 damage: 10.0,
                 range: 4.0,
-                aim_ticks: 6,
-                firing_ticks: 4,
+                aim_ticks: 10,
+                firing_ticks: 2,
                 cooldown_ticks: 14,
-                reload_ticks: 8,
+                reload_ticks: 14,
                 // `factions/colonists/units/legionnaire_rifle.md`: Energy Weapons
                 // (`factions/colonists/structures/fusion_core.md > Research`).
                 upgrade: Some(WeaponUpgrade {

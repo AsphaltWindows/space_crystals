@@ -88,7 +88,7 @@ fn order_lock(t: &mut TestSim, tick: Tick, target: ObjectId) {
 
 /// Its order starts the lock, which counts a tick each phase 5e and is locked in the 48th, the Rocketman standing all
 /// the while and firing nothing; then its first missile leaves at the end of
-/// the first sequence that starts then (Aim 12, Firing 4), and hits; the next one a cycle (64 ticks) later.
+/// the first sequence that starts then (Aim 8, Firing 3), and hits; the next one a cycle (80 ticks) later.
 #[test]
 fn a_lock_takes_lock_on_duration_then_fires_homing_missiles() {
     let mut t = scene(320.0, None);
@@ -114,14 +114,14 @@ fn a_lock_takes_lock_on_duration_then_fires_homing_missiles() {
             locked: true
         })
     );
-    let first = 2 + LOCK_ON - 1 + 12 + 4 - 1;
+    let first = 2 + LOCK_ON - 1 + 8 + 3 - 1;
     t.run_until(first - 1);
     assert_eq!(launches(&t), [], "nothing while locking and aiming");
     assert_eq!(t.pos(1), AT, "it stands");
     t.step();
     assert_eq!(launches(&t), [(first, true)]);
-    t.run_until(first + 64);
-    assert_eq!(launches(&t), [(first, true), (first + 64, true)]);
+    t.run_until(first + 80);
+    assert_eq!(launches(&t), [(first, true), (first + 80, true)]);
     assert!(!hits_on(&t, TARGET).is_empty(), "the first one hit");
     assert_eq!(t.pos(1), AT, "it stands");
     assert_eq!(
@@ -140,7 +140,7 @@ fn locked_missiles_ignore_min_range_and_reach_lock_range() {
         let mut t = scene(east, spotter);
         order_lock(&mut t, 2, TARGET);
         t.run_until(2 + LOCK_ON + 16);
-        assert_eq!(launches(&t), [(2 + LOCK_ON + 14, true)], "{east}");
+        assert_eq!(launches(&t), [(2 + LOCK_ON + 9, true)], "{east}");
         t.run_until(2 + LOCK_ON + 120);
         assert!(!hits_on(&t, TARGET).is_empty(), "{east}");
         assert_eq!(t.pos(1), AT, "it stands: {east}");
@@ -281,7 +281,7 @@ fn a_queued_lock_starts_after_the_order_before_it() {
 fn a_locked_missile_in_firing_is_launched_homing_though_the_lock_breaks() {
     let mut t = scene(320.0, None);
     order_lock(&mut t, 2, TARGET);
-    let first = 2 + LOCK_ON - 1 + 12 + 4 - 1;
+    let first = 2 + LOCK_ON - 1 + 8 + 3 - 1;
     t.order_at(first, P1, &[ROCKETMAN], OrderKind::Stop, false)
         .run_until(first);
     assert_eq!(lock(&t), None);
@@ -299,7 +299,7 @@ fn a_lock_on_a_structure_hits_it() {
     order_lock(&mut t, 2, TARGET);
     t.run_until(2 + LOCK_ON + 120);
     assert!(lock(&t).is_some_and(|lock| lock.locked));
-    assert_eq!(launches(&t).first(), Some(&(2 + LOCK_ON + 14, true)));
+    assert_eq!(launches(&t).first(), Some(&(2 + LOCK_ON + 9, true)));
     assert!(!hits_on(&t, TARGET).is_empty());
 }
 

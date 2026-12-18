@@ -336,7 +336,7 @@ fn r_mid_attack_switches_the_group_at_once_and_r_again_drops_the_waiting_convers
     let orders = object_orders(&app, 3);
     let attacking = Some(OrderKind::Attack(ObjectId(GENERATOR)));
     assert_eq!(orders.current.map(|a| a.order.kind), attacking);
-    assert!(!shots_by_3(&mut app, 16).is_empty(), "it fights on");
+    assert!(!shots_by_3(&mut app, 40).is_empty(), "it fights on");
 }
 
 /// The damage of each hit Rifle 3 lands in the next `n` ticks.

@@ -20,7 +20,7 @@ const GUARD: ObjectId = ObjectId(2);
 const FLYER: ObjectId = ObjectId(3);
 
 /// Player 1's Agent and Guard on Hold, player 2's flying Peacekeeper 64 su from the Agent's edge (within its Range of 2
-/// grid units) and the Guard's: the Guard shoots it from tick 11 on (its Aim of 0.25 s, 8 ticks), every 48 ticks; the
+/// grid units) and the Guard's: the Guard shoots it from tick 6 on (its Aim of 3 ticks and Firing of 2), every 24 ticks; the
 /// Agent never.
 #[test]
 fn an_agent_never_shoots_an_air_unit() {
@@ -48,5 +48,5 @@ fn an_agent_never_shoots_an_air_unit() {
         hits.map(|&(tick, _)| tick).collect()
     };
     assert_eq!(shots(AGENT), [] as [u32; 0]);
-    assert_eq!(shots(GUARD), [11, 59]);
+    assert_eq!(shots(GUARD), [6, 30, 54]);
 }

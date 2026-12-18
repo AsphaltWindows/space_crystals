@@ -4,9 +4,9 @@
 //! which keeps firing at the location until another order (`systems/controls/command_behaviors.md >
 //! AttackingLocation`).
 //!
-//! Its Firing lasts 0.25 seconds (8 frames): a Peacekeeper walking across the line of fire, 16 su in that time against its
-//! Silhouette's 12 su half-width, is missed, and a target that stands still is hit by every shot. The other tests take
-//! the target off the spot at once, with a debug teleport. Its MinRange against a location is in
+//! Its Firing lasts 2/32 of a second (2 frames): a Peacekeeper walking across the line of fire moves less than its
+//! Silhouette's 12 su half-width in that time and is hit, as is a target that stands still. The other tests take the
+//! target off the spot at once, with a debug teleport. Its MinRange against a location is in
 //! `tests/cults_combat.rs`.
 //!
 //! Every test runs under the invariants of `TestSim`.
@@ -21,12 +21,13 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const GUNNER: ObjectId = ObjectId(1);
 const TARGET: ObjectId = ObjectId(2);
-/// `factions/cults/units/gunner.md > AttackAttributes`: "Damage: 16".
-const DAMAGE: f32 = 16.0;
+/// `factions/cults/units/gunner.md > AttackAttributes`: "Damage: 14".
+const DAMAGE: f32 = 14.0;
 /// `factions/cults/units/gunner.md > AttackAttributes`.
-const FIRING: Tick = secs(0.25);
-/// `factions/cults/units/gunner.md > AttackAttributes`: one shot every Aim 0.25 + Firing 0.25 + Cooldown 0.375 + Reload 0.5 seconds.
-const CYCLE: Tick = secs(1.375);
+const FIRING: Tick = secs(2.0 / 32.0);
+/// `factions/cults/units/gunner.md > AttackAttributes`: one shot every Aim 18 + Firing 2 + Cooldown 14 + Reload 14
+/// 32nds of a second.
+const CYCLE: Tick = secs(1.5);
 /// Half a LightInfantry's 24 su Silhouette: the Gunner's, the Militant's and the Peacekeeper's.
 const HALF: f32 = 12.0;
 
@@ -132,8 +133,8 @@ fn duel() -> (TestSim, Vec2) {
 }
 
 /// Acceptance, a Gunner's shot hits a target that stands still: the spot is locked where the Peacekeeper stands, and
-/// the shot lands there 0.25 seconds on, on the Peacekeeper still there: 16 less its PointArmor 1. Its event runs from
-/// the Gunner to the spot. One shot a cycle.
+/// the shot lands there 2/32 of a second on, on the Peacekeeper still there: 14 less its PointArmor 1. Its event runs
+/// from the Gunner to the spot. One shot a cycle.
 #[test]
 fn a_shot_at_a_target_that_stands_still_hits_it() {
     let (mut t, there) = duel();
@@ -159,7 +160,7 @@ fn a_shot_at_a_target_that_stands_still_hits_it() {
     assert_eq!(shots(&t, Some(TARGET)), [hit, next], "the next shot a cycle later");
 }
 
-/// Acceptance, it misses a target that leaves the locked spot during Firing (16 damage not dealt): the Peacekeeper is
+/// Acceptance, it misses a target that leaves the locked spot during Firing (14 damage not dealt): the Peacekeeper is
 /// taken two tiles south in the first frame of Firing. The shot lands on the spot all the same, empty now: a
 /// `SimEvent::Missed`, drawn to the spot, and no damage to anyone; the Peacekeeper has its 75 HP. The Attack goes on,
 /// and the next shot, aimed where the Peacekeeper stands now, hits it there.
@@ -178,7 +179,7 @@ fn a_target_that_leaves_the_spot_during_firing_is_missed() {
         to: at,
     };
     assert_eq!(shots(&t, Some(TARGET)), [miss]);
-    assert!(hits_on(&t, TARGET).is_empty(), "16 damage not dealt");
+    assert!(hits_on(&t, TARGET).is_empty(), "14 damage not dealt");
     assert!(
         !t.events().iter().any(|(_, e)| matches!(e, SimEvent::Hit { .. })),
         "to anyone"
@@ -200,14 +201,14 @@ fn a_target_that_leaves_the_spot_during_firing_is_missed() {
     assert_eq!(hits_on(&t, TARGET), [(next.tick, DAMAGE - 1.0)]);
 }
 
-/// A Peacekeeper walking across a Gunner's line is sometimes missed: the tracer ends on empty ground. Player 2's
-/// Peacekeeper, 3 grid units east of the Gunner's edge and 3 tiles north of its line of fire, walks due south across
-/// the line, 6 tiles at its 2 su a frame without stopping, while the Gunner attacks it (within its band of 2 to 5 grid
-/// units all the way). Each spot is locked where the Peacekeeper is at the end of Aiming; in the 8 frames of Firing it
-/// walks 16 su on, past its Silhouette's 12 su half-height, so every shot of its walk lands on empty ground: a
-/// `SimEvent::Missed` to the spot, which no object's shape covers then, and no damage.
+/// A Peacekeeper walking across a Gunner's line is not missed: its Firing is 2 frames, in which a walking, unaugmented
+/// infantry unit moves well within its Silhouette's 12 su half-height, so it cannot dodge
+/// (`factions/cults/units/gunner.md > AttackAttributes`). Player 2's Peacekeeper, 3 grid units east of the Gunner's
+/// edge and 3 tiles north of its line of fire, walks due south across the line while the Gunner attacks it (within its
+/// band of 2 to 5 grid units all the way): every shot of its walk lands on it, whether it is the locked spot or its own
+/// place, and none is a `SimEvent::Missed`.
 #[test]
-fn a_peacekeeper_walking_across_the_line_of_fire_is_missed() {
+fn a_peacekeeper_walking_across_the_line_of_fire_is_hit() {
     let from = Vec2::new(300.0, 320.0);
     let x = from.x + 2.0 * HALF + gu(3.0);
     let (start, end) = (Vec2::new(x, from.y - gu(3.0)), Vec2::new(x, from.y + gu(3.0)));
@@ -218,35 +219,25 @@ fn a_peacekeeper_walking_across_the_line_of_fire_is_missed() {
         .order_at(2, P2, &[TARGET], OrderKind::Move(Target::Point(end)), false)
         .order_at(2, P1, &[GUNNER], OrderKind::Attack(TARGET), false)
         .run_until(2);
-    let covered = |t: &TestSim, at: Vec2| {
-        t.sim().objects().any(|o| {
-            let half = o.def().half_extents().expect("units");
-            (at - o.pos).abs().cmple(half).all()
-        })
-    };
-    let mut seen = 0;
     while t.sim().object(TARGET).expect("alive").pos != end {
         assert!(t.sim().tick() < 400, "it never arrived\n{}", t.ascii(None));
         t.step();
-        let all = shots(&t, Some(TARGET));
-        for shot in &all[seen..] {
-            assert_eq!((shot.struck, shot.from), (None, from), "tick {}: a miss", shot.tick);
-            assert!(
-                !covered(&t, shot.to),
-                "tick {}: the spot {} is empty ground",
-                shot.tick,
-                shot.to
-            );
-        }
-        seen = all.len();
     }
-    assert!(seen >= 3, "it fired {seen} times across the walk");
-    assert!(hits_on(&t, TARGET).is_empty(), "16 damage never dealt");
-    assert_eq!(t.sim().object(TARGET).unwrap().hp, Some(75.0));
+    let all = shots(&t, Some(TARGET));
+    assert!(all.len() >= 3, "it fired {} times across the walk", all.len());
+    for shot in &all {
+        assert_eq!(
+            (shot.struck, shot.from),
+            (Some(TARGET), from),
+            "tick {}: a hit",
+            shot.tick
+        );
+    }
+    assert_eq!(hits_on(&t, TARGET).len(), all.len(), "every shot hit");
 }
 
 /// A standing target is always hit: the Peacekeeper of [`duel`] stands still, and each of the Gunner's first three
-/// shots lands at the spot locked where it stands, on it, a cycle apart: three hits of 16 less its PointArmor 1, and no
+/// shots lands at the spot locked where it stands, on it, a cycle apart: three hits of 14 less its PointArmor 1, and no
 /// miss.
 #[test]
 fn a_standing_target_is_hit_by_every_shot() {
@@ -266,7 +257,7 @@ fn a_standing_target_is_hit_by_every_shot() {
 
 /// Acceptance, it hits whatever other unit, of any owner, stands on the spot at the end of Firing: in the first frame
 /// of Firing the Peacekeeper is taken off the spot and one of the Gunner's own side, a Militant of player 1, put on it.
-/// The shot strikes the Militant (16, no armour), and the Peacekeeper takes nothing.
+/// The shot strikes the Militant (14, no armour), and the Peacekeeper takes nothing.
 #[test]
 fn whatever_stands_on_the_spot_is_hit_in_its_place_its_own_side_too() {
     let militant = ObjectId(3);
@@ -292,7 +283,7 @@ fn whatever_stands_on_the_spot_is_hit_in_its_place_its_own_side_too() {
 
 /// A structure stands still as well: the Gunner ordered to attack player 2's Generator, a 2x2
 /// (`factions/gdo/economy.md > Generator`), locks the spot at its centre, and the shot lands there, on its footprint:
-/// 16 less its PointArmor 1. What stands at the spot is any object's shape there, a footprint as well as a Silhouette,
+/// 14 less its PointArmor 1. What stands at the spot is any object's shape there, a footprint as well as a Silhouette,
 /// or a Gunner could never damage a building (it hits whichever unit stands at the spot).
 #[test]
 fn a_shot_at_a_structure_hits_it() {

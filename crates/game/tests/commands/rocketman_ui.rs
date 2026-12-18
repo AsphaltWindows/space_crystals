@@ -147,7 +147,7 @@ fn shift_r_after_a_move_queues_a_lock_on_a_structure() {
 }
 
 /// A Rocketman locking a building, then a Shift+right-click on the ground: the lock continues, and when the building
-/// dies it moves there. Player 2's Generator has 40 HP left, a few locked missiles' worth, and player 2 a second
+/// dies it moves there. Player 2's Generator has 150 HP left, two locked missiles' worth, and player 2 a second
 /// Generator far off, which keeps it in the game (losing its last structure would defeat it and end this one).
 /// Rocketman 1 locks onto the Generator, and a Shift+right-click on the ground queues a Move behind the lock, which
 /// goes on: the Rocketman stands, locks and hits until the Generator dies, and then walks to the point clicked.
@@ -155,7 +155,7 @@ fn shift_r_after_a_move_queues_a_lock_on_a_structure() {
 fn a_shift_right_click_on_the_ground_waits_behind_a_lock_on_a_building() {
     let far = SpawnAt::Tile(TilePos::new(56, 40));
     let mut app = game_of(rocketman_scenario().spawn(ObjectKind::Generator, Some(P2), far).build());
-    set_hp(&mut app, GENERATOR, 40.0);
+    set_hp(&mut app, GENERATOR, 150.0);
     let rocketman = ROCKETMEN[0];
     select_units(&mut app, &[rocketman]);
     tap(&mut app, &[], KeyR);

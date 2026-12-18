@@ -20,7 +20,7 @@ const MAP: &str = "
 ";
 
 /// A Guard's Damage, `factions/syndicate/units/guard.md`.
-const GUARD_DAMAGE: f32 = 18.0;
+const GUARD_DAMAGE: f32 = 8.0;
 
 /// The unit's HP and Shields, spawned fresh.
 fn fresh(kind: ObjectKind) -> (Option<f32>, Option<f32>) {

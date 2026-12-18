@@ -165,7 +165,7 @@ fn a_sides_techs_act_on_its_units_from_the_start() {
             .expect("a weapon")
             .damage
     };
-    assert_eq!(damage(&[Tech::MissileWeaponsL1]), damage(&[]) + 4.0);
+    assert_eq!(damage(&[Tech::MissileWeaponsL1]), damage(&[]) + 20.0);
 }
 
 #[test]

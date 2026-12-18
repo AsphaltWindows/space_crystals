@@ -54,20 +54,20 @@ pub(crate) const GRENADIER: ObjectDef = ObjectDef {
             target_domain: TargetDomain::Ground,
             // `systems/combat.md > AoEDamage`.
             target_type: TargetType::AoE {
-                radius: 40.0 / SU_PER_GU,
+                radius: 48.0 / SU_PER_GU,
                 blast: BlastDomain::Attack,
             },
-            damage: 100.0,
+            damage: 75.0,
             range: 5.0,
             projectile_speed: Some(per_sec(512.0)),
-            aim_ticks: secs(0.375),
-            firing_ticks: secs(0.125),
-            cooldown_ticks: secs(0.25),
-            reload_ticks: secs(1.75),
+            aim_ticks: secs(4.0 / 32.0),
+            firing_ticks: secs(3.0 / 32.0),
+            cooldown_ticks: secs(17.0 / 32.0),
+            reload_ticks: secs(24.0 / 32.0),
             // `factions/syndicate/structures/chemical_plant.md > Research > Explosive Weapons`.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::ExplosiveWeapons,
-                per_level: 10.0,
+                per_level: 15.0,
             }),
             ..AttackAttrs::BASE
         }),
@@ -148,7 +148,7 @@ mod tests {
     /// `> AttackAttributes`: a DoublyDisjointed Ground attack of Damage 100 over a circle of 40 space units, 0.625 grid
     /// units, at a Range of 5 grid units and no MinRange; its projectile flies 512 space units a second (32 a frame,
     /// `systems/units.md > Infantry relationships > Projectile speeds`), so a 5 GU throw takes 0.625 s (10 frames) and
-    /// a 4 GU one 8; one grenade per 40 frames (Aim 6, Firing 2, Cooldown 4, Reload 28). It targets ground units, not
+    /// a 4 GU one 8; one grenade per 48 frames (Aim 4, Firing 3, Cooldown 17, Reload 24). It targets ground units, not
     /// air ones, and its blast hits the ground and the underground objects under it (`systems/combat.md > AoEDamage`),
     /// not the air; and it can target the ground.
     #[test]
@@ -159,18 +159,18 @@ mod tests {
         assert_eq!(
             attack.target_type,
             TargetType::AoE {
-                radius: 0.625,
+                radius: 0.75,
                 blast: BlastDomain::Attack
             }
         );
-        assert_eq!(0.625 * SU_PER_GU, 40.0, "40 space units");
-        assert_eq!((attack.damage, attack.range, attack.min_range), (100.0, 5.0, 0.0));
+        assert_eq!(0.75 * SU_PER_GU, 48.0, "48 space units");
+        assert_eq!((attack.damage, attack.range, attack.min_range), (75.0, 5.0, 0.0));
         assert_eq!(attack.projectile_speed, Some(16.0));
         let four_gu = flight_ticks(Vec2::ZERO, Vec2::new(4.0 * SU_PER_GU, 0.0), attack.projectile_speed);
         assert_eq!(four_gu, 16, "0.5 seconds at 16 frames a second");
         let five_gu = flight_ticks(Vec2::ZERO, Vec2::new(5.0 * SU_PER_GU, 0.0), attack.projectile_speed);
         assert_eq!(five_gu, 20, "0.625 seconds");
-        assert_eq!(timings(&attack), ((12, 4, 8, 56), 80), "one grenade per 40 frames");
+        assert_eq!(timings(&attack), ((4, 3, 17, 24), 48), "one grenade per 48 frames");
         assert!(can_target_ground(attack.attack_type));
         let domain = attack.target_domain;
         assert!(domain_allows(domain, Domain::Ground) && !domain_allows(domain, Domain::Air));

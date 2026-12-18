@@ -229,13 +229,13 @@ fn hits_take_the_point_armor_off_and_a_destroyed_generator_frees_its_tiles() {
     )
     .order_at(1, P1, &[ObjectId(6)], OrderKind::Attack(ObjectId(3)), false);
     let version = t.sim().nav_version();
-    t.run_until(800);
+    t.run_until(1200);
     let (generator, plate) = (hits_on(&t, 1), hits_on(&t, 3));
-    // 350 HP at 9 a hit: 39 hits, or 40 if both Peacekeepers hit in its last tick (a tick's hits land together).
-    assert!(generator.iter().all(|&d| d == 9.0), "{generator:?}");
-    assert!((39..=40).contains(&generator.len()), "{}", generator.len());
-    // 85 HP at 8 a hit: 11 hits.
-    assert_eq!(plate, [8.0; 11]);
+    // 350 HP at 7 a hit: 50 hits, or 51 if both Peacekeepers hit in its last tick (a tick's hits land together).
+    assert!(generator.iter().all(|&d| d == 7.0), "{generator:?}");
+    assert!((50..=51).contains(&generator.len()), "{}", generator.len());
+    // 85 HP at 6 a hit: 15 hits.
+    assert_eq!(plate, [6.0; 15]);
     let died: Vec<(ObjectKind, Option<PlayerId>)> = t
         .events()
         .iter()

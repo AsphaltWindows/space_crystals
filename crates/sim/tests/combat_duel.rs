@@ -49,14 +49,14 @@ fn duel() -> TestSim {
     t
 }
 
-/// The Guard wins: it takes the Peacekeeper's 75 HP in five hits of 17, one every 48 ticks from tick 11 (the last in
-/// tick 203; its laser rifle), while the Peacekeeper lands six hits of 9 in that time (120 - 54 = 66 HP left), one
-/// every 34 ticks from tick 7. Two runs agree tick by tick, and the replay ends in the same state.
+/// The Guard wins: it takes the Peacekeeper's 75 HP in eleven hits of 7, one every 24 ticks from tick 7 (the last in
+/// tick 247; its laser rifle), while the Peacekeeper lands eight hits of 7 in that time (120 - 56 = 64 HP left), one
+/// every 32 ticks from tick 7. Two runs agree tick by tick, and the replay ends in the same state.
 #[test]
 fn peacekeeper_against_guard_ends_the_same_way_every_time() {
     let run = || {
         let mut t = duel();
-        let hashes: Vec<u64> = (0..240).map(|_| t.step().sim().state_hash()).collect();
+        let hashes: Vec<u64> = (0..260).map(|_| t.step().sim().state_hash()).collect();
         (t, hashes)
     };
     let (first, first_hashes) = run();
@@ -64,9 +64,9 @@ fn peacekeeper_against_guard_ends_the_same_way_every_time() {
     assert_eq!(first_hashes, second_hashes);
     assert_eq!(first.events(), second.events());
     assert_eq!(first.sim(), second.sim());
-    assert_eq!(died(&first), [(203, ObjectId(1))]);
+    assert_eq!(died(&first), [(247, ObjectId(1))]);
     let guard = first.sim().object(ObjectId(2)).unwrap();
-    assert_eq!(guard.hp, Some(66.0));
+    assert_eq!(guard.hp, Some(64.0));
     assert!(
         guard.orders.as_ref().unwrap().is_idle(),
         "its order completed with the kill"
@@ -97,13 +97,14 @@ fn three_on_three() -> TestSim {
     t
 }
 
-/// Saved in tick 58, with the Guards about to fire and the Peacekeepers reloading, the game loads into the same
-/// state and runs on tick by tick as the original does, events included, to the end of the fight: the middle Guard
-/// falls in tick 143, Peacekeepers 1 and 3 in 203 and the last one in 251 (75 HP on hits of 17, 120 HP on hits of 9).
+/// Saved in tick 53, with the Guards about to fire and the Peacekeepers reloading, the game loads into the same state
+/// and runs on tick by tick as the original does, events included, to the end of the fight: the middle Guard falls in
+/// tick 167 (120 HP on hits of 7, six volleys of three), Peacekeepers 1 and 3 in 247 (75 HP on hits of 7, eleven from a
+/// Guard every 24 ticks) and the last one in 295 (the two Guards left finish its remaining 26 in four hits).
 #[test]
 fn a_fight_saved_mid_way_continues_the_same_after_loading() {
     let mut t = three_on_three();
-    t.run_until(58);
+    t.run_until(53);
     let phase = |sim: &Sim, id: u32| sim.object(ObjectId(id)).unwrap().attack.clone().unwrap().phase;
     assert_eq!(
         phase(t.sim(), 4),
@@ -129,9 +130,9 @@ fn a_fight_saved_mid_way_continues_the_same_after_loading() {
             _ => None,
         }));
     }
-    assert_eq!(deaths, [(143, 5), (203, 1), (203, 3), (251, 2)]);
+    assert_eq!(deaths, [(167, 5), (247, 1), (247, 3), (295, 2)]);
     let hp = |id: u32| loaded.object(ObjectId(id)).and_then(|o| o.hp);
-    assert_eq!((hp(4), hp(6)), (Some(75.0), Some(120.0)));
+    assert_eq!((hp(4), hp(6)), (Some(64.0), Some(120.0)));
 }
 
 /// A random brawl: two jittered columns of eight Peacekeepers and eight Guards, 120 su apart, given random attack

@@ -515,7 +515,7 @@ mod tests {
         };
         let tuning = |per_level: f32| Some((ResearchLine::GunTuning, per_level));
         assert_eq!(amount(ObjectKind::Militant), tuning(1.0));
-        assert_eq!(amount(ObjectKind::Gunner), tuning(2.0));
+        assert_eq!(amount(ObjectKind::Gunner), tuning(3.0));
         assert_eq!(amount(ObjectKind::Seeker), tuning(1.0));
         assert_eq!(amount(ObjectKind::Sparrow), tuning(1.0));
         assert_eq!(amount(ObjectKind::HandOfHeaven), None);

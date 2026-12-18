@@ -67,8 +67,8 @@ fn hits_on(t: &TestSim, n: u32) -> Vec<(Tick, ObjectId, f32, f32)> {
 }
 
 /// The design's first case in a game (`> Shield Damage Resolution`), with the Legionnaire's settled 15 Shields: a Sabre
-/// Legionnaire's strike of 15 on 15 Shields (armour 0) takes them all and no HP. Regeneration isn't gated by damage
-/// (`> ShieldRegenRate`): the tick of the strike ends with 0.25 of them back. Every later strike takes what Shields
+/// Legionnaire's strike of 12 on 15 Shields (armour 0) takes 12 of them and no HP. Regeneration isn't gated by damage
+/// (`> ShieldRegenRate`): the tick of the strike ends with a little of them back. Every later strike takes what Shields
 /// have come back, and its overflow from the HP.
 #[test]
 fn a_sabre_strike_takes_a_legionnaires_shields_and_no_hp() {
@@ -85,21 +85,24 @@ fn a_sabre_strike_takes_a_legionnaires_shields_and_no_hp() {
     let (_, attacker, shields, hp) = hits_on(&t, 2)[0];
     assert_eq!(
         (attacker, shields, hp),
-        (id(1), 15.0, 0.0),
-        "the strike of 15 on 15 Shields"
+        (id(1), 12.0, 0.0),
+        "the strike of 12 on 15 Shields"
     );
     let rifle = object(t.sim(), 2);
-    assert_eq!((rifle.shields, rifle.hp), (Some(SHIELD_REGEN_PER_TICK), Some(80.0)));
+    assert_eq!(
+        (rifle.shields, rifle.hp),
+        (Some(3.0 + SHIELD_REGEN_PER_TICK), Some(80.0))
+    );
     t.run(40);
     for &(tick, _, shields, hp) in &hits_on(&t, 2)[1..] {
-        assert!(shields > 0.0 && shields < 15.0, "tick {tick}: what came back");
-        assert_eq!(shields + hp, 15.0, "tick {tick}: the overflow on armour 0");
+        assert!(shields > 0.0 && shields < 12.0, "tick {tick}: what came back");
+        assert_eq!(shields + hp, 12.0, "tick {tick}: the overflow on armour 0");
     }
 }
 
 /// The design's fourth case in a game: Shields that take a whole hit leave the HP alone, and armour is never
-/// consulted, so the MinimumDamage doesn't apply either. A Guard's 18 on a Robo Portal's 20
-/// Shields (PointArmor 1) takes 18 Shields and no HP.
+/// consulted, so the MinimumDamage doesn't apply either. A Guard's 8 on a Robo Portal's 20
+/// Shields (PointArmor 1) takes 8 Shields and no HP.
 #[test]
 fn shields_that_take_a_whole_hit_leave_the_hp_alone() {
     let mut t = colonists(ScenarioBuilder::new(&flat(16, 10)))
@@ -113,17 +116,17 @@ fn shields_that_take_a_whole_hit_leave_the_hp_alone() {
         t.step();
     }
     let (_, _, shields, hp) = hits_on(&t, 1)[0];
-    assert_eq!((shields, hp), (18.0, 0.0));
+    assert_eq!((shields, hp), (8.0, 0.0));
     let portal = object(t.sim(), 1);
     assert_eq!(
         (portal.shields, portal.hp),
-        (Some(2.0 + SHIELD_REGEN_PER_TICK), Some(600.0))
+        (Some(12.0 + SHIELD_REGEN_PER_TICK), Some(600.0))
     );
 }
 
 /// The design's overflow case in a game (`systems/combat.md > Shields`): a hit above the Shields takes them whole and
-/// the rest goes to the HP through armour. A Guard's 18 on a fresh Rifle Legionnaire (15 Shields over 80 HP, armour 0)
-/// takes 15 Shields and 3 HP.
+/// the rest goes to the HP through armour. A Psion's 25 on a fresh Rifle Legionnaire (15 Shields over 80 HP, armour 0)
+/// takes 15 Shields and 10 HP.
 #[test]
 fn a_hit_above_the_shields_overflows_to_the_hp() {
     let mut t = colonists(ScenarioBuilder::new(&flat(16, 10)))
@@ -132,23 +135,23 @@ fn a_hit_above_the_shields_overflows_to_the_hp() {
             Some(P1),
             SpawnAt::Point(Vec2::new(200.0, 320.0)),
         ) // 1
-        .spawn(ObjectKind::Guard, Some(P2), SpawnAt::Point(Vec2::new(360.0, 320.0))) // 2
+        .spawn(ObjectKind::Psion, Some(P2), SpawnAt::Point(Vec2::new(240.0, 320.0))) // 2
         .start();
     t.without_auto_targeting()
         .order_at(2, P2, &[id(2)], OrderKind::Attack(id(1)), false);
     while hits_on(&t, 1).is_empty() {
-        assert!(t.sim().tick() < 60, "the Guard shoots");
+        assert!(t.sim().tick() < 60, "the Psion strikes");
         t.step();
     }
     let (_, _, shields, hp) = hits_on(&t, 1)[0];
-    assert_eq!((shields, hp), (15.0, 3.0));
+    assert_eq!((shields, hp), (15.0, 10.0));
     let rifle = object(t.sim(), 1);
-    assert_eq!((rifle.shields, rifle.hp), (Some(SHIELD_REGEN_PER_TICK), Some(77.0)));
+    assert_eq!((rifle.shields, rifle.hp), (Some(SHIELD_REGEN_PER_TICK), Some(70.0)));
 }
 
 /// In a game, the hits of a tick are resolved as the list is applied, so the second meets the Shields the first left.
 /// Player 2's Peacekeepers 2 and 3, placed alike on either side of player 1's Rifle Legionnaire 1, shoot it in the same
-/// tick: Peacekeeper 2's 10 takes 10 of its 15 Shields, Peacekeeper 3's 10 then takes the last 5 and 5 of its 80 HP.
+/// tick: Peacekeeper 2's 8 takes 8 of its 15 Shields, Peacekeeper 3's 8 then takes the last 7 and 1 of its 80 HP.
 #[test]
 fn the_second_hit_of_a_tick_meets_the_shields_the_first_left() {
     let mut t = colonists(ScenarioBuilder::new(&flat(16, 10)))
@@ -173,18 +176,18 @@ fn the_second_hit_of_a_tick_meets_the_shields_the_first_left() {
     let tick = t.sim().tick();
     assert_eq!(
         hits_on(&t, 1),
-        [(tick, id(2), 10.0, 0.0), (tick, id(3), 5.0, 5.0)],
+        [(tick, id(2), 8.0, 0.0), (tick, id(3), 7.0, 1.0)],
         "both in one tick, in attacker id order"
     );
     let rifle = object(t.sim(), 1);
-    assert_eq!((rifle.shields, rifle.hp), (Some(SHIELD_REGEN_PER_TICK), Some(75.0)));
+    assert_eq!((rifle.shields, rifle.hp), (Some(SHIELD_REGEN_PER_TICK), Some(79.0)));
 }
 
 /// Hit a shielded Drone from behind for less than its Shields: Shields lose exactly the damage. Hit it for more: only
 /// the overflow gets the rear × 1.25 (after armor). Player 2's Peacekeeper shoots player 1's Drone from behind (×
-/// 1.25): its first 10 take the Drone's 10 Shields and nothing else, where 12.5 would have broken through. The second,
-/// 34 ticks later (the Peacekeeper's phases twice those at 16 frames a second), meets
-/// the 4.25 Shields that came back (34 regenerations of 0.125), and its overflow of 5.75 takes 5.75 × 1.25 HP.
+/// 1.25): its first 8 take 8 of the Drone's 10 Shields and nothing else, where the rear's 10 would have taken them all.
+/// The second, 32 ticks later (the Peacekeeper's 1 s cycle), meets the 6 Shields that are there (2 left, and 32
+/// regenerations of 0.125 back), and its overflow of 2 takes 2 × 1.25 HP.
 #[test]
 fn directional_armour_touches_the_overflow_only() {
     let mut t = colonists(ScenarioBuilder::new(&flat(16, 10)))
@@ -202,10 +205,10 @@ fn directional_armour_touches_the_overflow_only() {
         t.step();
     }
     let hits = hits_on(&t, 1);
-    assert_eq!(hits[1].0 - hits[0].0, 34);
-    assert_eq!((hits[0].2, hits[0].3), (10.0, 0.0));
-    assert_eq!((hits[1].2, hits[1].3), (4.25, 5.75 * 1.25));
-    assert_eq!(object(t.sim(), 1).hp, Some(20.0 - 7.1875));
+    assert_eq!(hits[1].0 - hits[0].0, 32);
+    assert_eq!((hits[0].2, hits[0].3), (8.0, 0.0));
+    assert_eq!((hits[1].2, hits[1].3), (6.0, 2.0 * 1.25));
+    assert_eq!(object(t.sim(), 1).hp, Some(20.0 - 2.5));
 }
 
 /// `> ShieldRegenRate`: 0.125 a tick, so 0 to 15 in 120 ticks, and never above the maximum. A neutral object's Shields

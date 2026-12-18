@@ -78,7 +78,7 @@ fn peacekeepers_mid_shot_r_then_r_again_before_the_shot_ends_none_raise() {
     assert_eq!(ups[T as usize - 1], [0, 0, 0], "tick {}: 7 down", 15 + T - 1);
     assert_eq!(
         hits_on(&t, 6)[..4],
-        [(9, 4.0), (11, 4.0), (13, 4.0), (15, 4.0)],
+        [(9, 3.0), (11, 3.0), (13, 3.0), (15, 3.0)],
         "the shots under way land"
     );
     for unit in 1..=5 {

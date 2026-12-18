@@ -306,7 +306,7 @@ fn orders_stay_and_the_unit_carries_on_with_its_other_weapon() {
         SimEvent::Hit { attacker, damage, .. } if *attacker == id(1) => Some(*damage),
         _ => None,
     });
-    assert_eq!(strike, Some(14.0), "a Sabre's strike");
+    assert_eq!(strike, Some(11.0), "a Sabre's strike");
 }
 
 /// The new weapon starts ready (`factions/colonists/units/weapon_conversion.md > Orders are kept`): a Rifle fires,

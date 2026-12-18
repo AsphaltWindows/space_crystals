@@ -50,7 +50,7 @@ fn complete(t: &mut TestSim, tech: Tech) -> Tick {
 /// Augment a Recruit, then complete Enhanced Constitution L1: the existing Recruit's MaxHP rises from +20 to +40, and
 /// its HP rises by 20. Two Enhanced Constitution Recruits on the map, one hurt and one at full HP, 65 MaxHP (45, and +2
 /// Constitution): in the tick Level 1 completes they go to 85, +4 Constitution, their HP 20 up, so the hurt one keeps
-/// its damage and the other stays full; their melee Damage from 5 to 7, their FiringDuration 2 frames longer and their
+/// its damage and the other stays full; their melee Damage from 5 to 7, their FiringDuration 1 tick longer and their
 /// MaxSpeed 1.4 (−2 Metabolism for −1, `systems/combat.md > AttackSpeed`), as an unarmed unit's. A Plain Recruit doesn't change.
 #[test]
 fn level_1_raises_an_enhanced_constitution_recruits_max_hp_from_plus_20_to_plus_40_and_its_hp_by_20() {
@@ -76,7 +76,7 @@ fn level_1_raises_an_enhanced_constitution_recruits_max_hp_from_plus_20_to_plus_
     assert_eq!(completed(&t), [(now + L1_FRAMES / 6 - 1, T1, EC1)]);
     assert_eq!(hp(&t, hurt_one), (left + 20.0, 85.0), "at once, its HP 20 up");
     assert_eq!(hp(&t, full), (85.0, 85.0), "full, it stays full");
-    assert_eq!(stats(&t, full), (7.0, firing + 3, 1.4));
+    assert_eq!(stats(&t, full), (7.0, firing + 1, 1.4));
     assert_eq!(hp(&t, plain), (45.0, 45.0));
     assert_eq!(stats(&t, plain), plain_stats, "no Augmentation, no change");
 }

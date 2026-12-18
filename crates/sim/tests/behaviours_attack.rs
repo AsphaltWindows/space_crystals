@@ -169,8 +169,8 @@ fn an_attacker_chases_a_moving_target_until_it_is_destroyed() {
         "it followed around the corner: {hunter}"
     );
     assert!(is_idle(&t, 1), "the target is destroyed: the behaviour is complete");
-    // Five hits of 17 take the Peacekeeper's 75 HP (four leave 7).
-    assert_eq!(attack_ticks(&t, 1).len(), 5, "{:?}", attack_ticks(&t, 1));
+    // Eleven hits of 7 take the Peacekeeper's 75 HP (ten leave 5).
+    assert_eq!(attack_ticks(&t, 1).len(), 11, "{:?}", attack_ticks(&t, 1));
 }
 
 /// A Peacekeeper attacking a fleeing enemy that walks out of sight stops right there, with no walk into the fog.
@@ -347,8 +347,8 @@ const CORRIDOR: &str = "
 /// has the cases with room, and more without.)
 ///
 /// Two Guards attack a Peacekeeper down a corridor; the second can't get into range past the first, which fights for
-/// longer than the 104 ticks after which a stuck move gives up (on Rugged ground the Peacekeeper takes 8 a hit, 18 ×
-/// 0.5 − 1: seven hits, one every 24 ticks). Auto-targeting is off, so the target doesn't fight back, the scout that
+/// longer than the 104 ticks after which a stuck move gives up (on Rugged ground the Peacekeeper takes 3 a hit, 8 × 0.5
+/// − 1: twenty-five hits, one every 24 ticks). Auto-targeting is off, so the target doesn't fight back, the scout that
 /// sees it doesn't join in, and the second Guard, idle, doesn't take the target up again: it stays where it gave up.
 /// When the target is destroyed, the first Guard's order completes.
 #[test]
@@ -364,7 +364,7 @@ fn an_attacker_blocked_behind_its_owners_attacker_of_the_same_target_gives_up() 
     assert_eq!(current(&t, 2), Some(OrderKind::Attack(id(3))));
     let (mut blocked, mut failed, mut stood) = (None, None, None);
     loop {
-        assert!(t.sim().tick() < 600, "the fight never ends\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 1000, "the fight never ends\n{}", t.ascii(None));
         t.step();
         let tick = t.sim().tick();
         // The order's own two paths are planned in tick 2, and none after it: the attempts at a way round ask for

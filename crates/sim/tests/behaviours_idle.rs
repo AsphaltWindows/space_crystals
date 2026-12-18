@@ -190,7 +190,7 @@ fn a_unit_on_hold_attacks_what_it_reaches_and_never_moves() {
     t.run_until(81);
     assert_eq!(target(&t, 1), Some(id(2)));
     t.run_until(120);
-    assert_eq!(attack_ticks(&t, 1), [86, 120]);
+    assert_eq!(attack_ticks(&t, 1), [86, 118]);
     let unit = t.sim().object(id(1)).unwrap();
     assert!(
         (unit.facing - std::f32::consts::FRAC_PI_2).abs() < 1e-6,
@@ -202,7 +202,7 @@ fn a_unit_on_hold_attacks_what_it_reaches_and_never_moves() {
     t.run_until(121);
     assert_eq!(target(&t, 1), None, "disengaged in the same tick");
     t.run_until(400);
-    assert_eq!(attack_ticks(&t, 1), [86, 120]);
+    assert_eq!(attack_ticks(&t, 1), [86, 118]);
     assert_eq!(pos(&t, 1), at, "it never moved");
     assert_eq!(
         pos(&t, 2),
@@ -330,8 +330,9 @@ fn the_debug_switch_turns_auto_targeting_off_and_on() {
     t.debug_at(111, DebugCommand::SetAutoTargeting { on: true })
         .run_until(140);
     assert!(t.sim().auto_targeting());
-    // The Guard's AimDuration is 8 ticks, the Peacekeeper's 4.
-    assert_eq!(attack_ticks(&t, 2), [120], "now it does");
+    // The Peacekeeper's aim is 4 ticks; the Guard's is 3, but it turns half a circle to face west, at 45 degrees a
+    // tick: 4 ticks as well. Its second shot follows its 24-tick cycle.
+    assert_eq!(attack_ticks(&t, 2), [116, 140], "now it does");
     assert_eq!(attack_ticks(&t, 3), [116], "and so does the unit on Hold");
 
     // A debug command like the others: a game without them ignores it.

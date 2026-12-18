@@ -26,9 +26,9 @@ fn energy(sim: &Sim) -> u32 {
 }
 
 /// The Disciple (1) under its own cloud, shot by player 2's Militant (2) from outside it, takes the releases' shares
-/// and channels on; a Move ends its channel in the tick it is given. The Militant fires every 16 ticks, so a shot lands
-/// in each release's tick, before it, and goes with it: a release every 32 ticks, two shots in each. The cloud lingers
-/// where it was as the Disciple walks off, and vanishes 48 ticks after the Move.
+/// and channels on; a Move ends its channel in the tick it is given. The Militant fires every 20 ticks, and a release
+/// comes 16 ticks after the shot it carries, before the next: a release every 20 ticks, one shot in each. The cloud
+/// lingers where it was as the Disciple walks off, and vanishes 48 ticks after the Move.
 #[test]
 fn damage_doesnt_end_the_channel_and_a_new_order_does() {
     let mut t = quiet(
@@ -50,7 +50,7 @@ fn damage_doesnt_end_the_channel_and_a_new_order_does() {
     let (first, second) = (releases(&t)[0].clone(), releases(&t)[1].clone());
     assert_eq!(
         (second.0 - first.0, first.2, second.2),
-        (32, 8.0, 8.0),
+        (20, 4.0, 4.0),
         "{:?}",
         releases(&t)
     );

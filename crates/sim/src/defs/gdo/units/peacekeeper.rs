@@ -104,12 +104,12 @@ const PEACEKEEPER_UNIT: UnitDef = UnitDef {
         attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
         target_domain: TargetDomain::Ground,
         target_type: TargetType::SingleTarget,
-        damage: 10.0,
+        damage: 8.0,
         range: 3.0,
-        aim_ticks: secs(0.125),
-        firing_ticks: secs(0.0625),
-        cooldown_ticks: secs(0.125),
-        reload_ticks: secs(0.75),
+        aim_ticks: secs(4.0 / 32.0),
+        firing_ticks: secs(2.0 / 32.0),
+        cooldown_ticks: secs(4.0 / 32.0),
+        reload_ticks: secs(22.0 / 32.0),
         // `factions/gdo/structures/arsenal.md > Research`: Barrel Weapons.
         upgrade: Some(WeaponUpgrade {
             line: ResearchLine::BarrelWeapons,
@@ -145,7 +145,7 @@ mod tests {
         assert_eq!(turn_rate, PI / 4.0);
         assert_eq!(pk.movement.max_speed(), 2.0);
         let attack = pk.attack.unwrap();
-        assert_eq!((attack.damage, attack.range, attack.reload_ticks), (10.0, 3.0, 24));
+        assert_eq!((attack.damage, attack.range, attack.reload_ticks), (8.0, 3.0, 22));
         let shield = pk.mode_toggle.unwrap();
         assert_eq!(shield.at[1].damage_factor, 0.5);
         assert!(shield.ticks < 16, "under half a second (16 ticks)");

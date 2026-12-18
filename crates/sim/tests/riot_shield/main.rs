@@ -219,10 +219,10 @@ fn a_raised_shield_halves_the_speed() {
 }
 
 /// `> Riot Shield` (step 1 of `systems/combat.md > DamageModifierOrder`), from all directions. A Peacekeeper's hit
-/// (Damage 10) on a Peacekeeper (PointArmor 1) takes 9; on a raised shield 10 × 0.5 − 1 = 4, from either side; on a
-/// raised shield on Rugged ground 10 × 0.5 × 0.5 − 1 = 1.5. Ordered in tick 10, the attackers hit in ticks 15 and 49 (a
-/// cycle is 34 ticks). A shield on its way up doesn't protect yet, only once it is fully up: raised in tick 11, unit 6
-/// takes 9 in tick 12 and 4 a cycle later.
+/// (Damage 8) on a Peacekeeper (PointArmor 1) takes 7; on a raised shield 8 × 0.5 − 1 = 3, from either side; on a
+/// raised shield on Rugged ground 8 × 0.5 × 0.5 − 1 = 1. Ordered in tick 10, the attackers hit in ticks 15 and 47 (a
+/// cycle is 32 ticks). A shield on its way up doesn't protect yet, only once it is fully up: raised in tick 11, unit 6
+/// takes 7 in tick 15 and 3 a cycle later.
 #[test]
 fn a_raised_shield_halves_the_damage_before_the_armor() {
     let mut t = spawned(
@@ -246,11 +246,11 @@ fn a_raised_shield_halves_the_damage_before_the_armor() {
     t.run_until(60);
     assert_eq!(
         hits_on(&t, 1),
-        [(15, 4.0), (15, 4.0), (49, 4.0), (49, 4.0)],
+        [(15, 3.0), (15, 3.0), (47, 3.0), (47, 3.0)],
         "halved before the armor, from both sides"
     );
-    assert_eq!(hits_on(&t, 3), [(15, 1.5), (49, 1.5)], "with the Rugged bonus");
-    assert_eq!(hits_on(&t, 6), [(15, 9.0), (49, 4.0)], "only once it is up");
+    assert_eq!(hits_on(&t, 3), [(15, 1.0), (47, 1.0)], "with the Rugged bonus");
+    assert_eq!(hits_on(&t, 6), [(15, 7.0), (47, 3.0)], "only once it is up");
 }
 
 /// `> Riot Shield`. The gate takes no Attack order for a Peacekeeper (Shielded), its shield up or on its way up, queued

@@ -108,12 +108,12 @@ fn effects_visible(app: &mut App) -> bool {
     *query.single(app.world()).unwrap() != Visibility::Hidden
 }
 
-/// A Peacekeeper and a Guard, 160 su apart, attack each other: the Peacekeeper's first shot lands 6 ticks after the
-/// orders (Aim 4, Firing 2), the Guard's 10 (Aim 8, Firing 2, its laser rifle), and each leaves a tracer for
-/// `FeedbackTuning::tracer_ticks`; the hits leave HP bars; the Guard's fifth hit of 17 kills the Peacekeeper, which
-/// leaves a marker for `FeedbackTuning::death_marker_ticks`. A selected unit shows its HP bar even at full HP. A second
-/// Peacekeeper of player 1 stands by, so that player 1 still sees the Guard once the first is dead; with auto-targeting
-/// off (a debug command), it only watches.
+/// A Peacekeeper and a Guard, 160 su apart, attack each other: both first shots land 6 ticks after the orders (the
+/// Peacekeeper's Aim 4, Firing 2; the Guard's laser rifle, Aim 3, Firing 2, landing with it), and each leaves a tracer
+/// for `FeedbackTuning::tracer_ticks`; the hits leave HP bars; the Guard's eleventh hit of 7 kills the Peacekeeper,
+/// which leaves a marker for `FeedbackTuning::death_marker_ticks`. A selected unit shows its HP bar even at full HP. A
+/// second Peacekeeper of player 1 stands by, so that player 1 still sees the Guard once the first is dead; with
+/// auto-targeting off (a debug command), it only watches.
 #[test]
 fn shots_hits_and_deaths_show_for_their_ticks() {
     let mut app = headless_app();
@@ -136,40 +136,29 @@ fn shots_hits_and_deaths_show_for_their_ticks() {
 
     attack(&mut app, P1, PEACEKEEPER, GUARD);
     attack(&mut app, P2, GUARD, PEACEKEEPER);
-    let first_shot = spawned + 6;
+    let guard_shot = spawned + 6;
+    let first_shot = guard_shot;
     run_until(&mut app, first_shot);
     let tracers = &effects(&app).tracers;
-    assert_eq!(tracers.len(), 1, "{tracers:?}");
-    let shot = &tracers[0];
-    assert_eq!(
-        (shot.tick, shot.owner, shot.from, shot.to),
-        (first_shot, Some(P1), Vec2::new(300.0, 300.0), Vec2::new(460.0, 300.0))
-    );
-    let fractions: Vec<f32> = bars(&app).iter().map(|bar| bar.fraction).collect();
-    assert_eq!(fractions, [111.0 / 120.0], "the Guard's");
-    assert!(effects_visible(&mut app));
-
-    let guard_shot = spawned + 10;
-    run_until(&mut app, guard_shot);
-    let tracers = &effects(&app).tracers;
     assert_eq!(tracers.len(), 2, "{tracers:?}");
-    let shot = tracers.iter().find(|t| t.owner == Some(P2)).unwrap();
+    let shot = tracers.iter().find(|t| t.owner == Some(P1)).unwrap();
     assert_eq!(
         (shot.tick, shot.from, shot.to),
-        (guard_shot, Vec2::new(460.0, 300.0), Vec2::new(300.0, 300.0))
+        (first_shot, Vec2::new(300.0, 300.0), Vec2::new(460.0, 300.0))
     );
     let mut fractions: Vec<f32> = bars(&app).iter().map(|bar| bar.fraction).collect();
     fractions.sort_by(f32::total_cmp);
-    assert_eq!(fractions, [58.0 / 75.0, 111.0 / 120.0]);
+    assert_eq!(fractions, [68.0 / 75.0, 113.0 / 120.0]);
 
     run_until(
         &mut app,
-        guard_shot + space_crystals::tuning::feedback::BUILTIN.tracer_ticks,
+        first_shot + space_crystals::tuning::feedback::BUILTIN.tracer_ticks,
     );
     assert!(effects(&app).tracers.is_empty(), "faded");
 
-    // Five hits of 17, one every 48 ticks; meanwhile the Peacekeeper lands six of 9.
-    let death = guard_shot + 4 * 48;
+    // Eleven hits of 7 (8 less the 1 of armor), one every 24 ticks, the eleventh kills the Peacekeeper's 75 HP;
+    // meanwhile the Peacekeeper, one shot every 32 ticks, lands eight of 7.
+    let death = guard_shot + 10 * 24;
     run_until(&mut app, death);
     assert_eq!(
         effects(&app).deaths,
@@ -183,7 +172,7 @@ fn shots_hits_and_deaths_show_for_their_ticks() {
     );
     let guard_bars = bars(&app);
     assert_eq!(guard_bars.len(), 1, "the Guard's");
-    assert_eq!(guard_bars[0].fraction, 66.0 / 120.0);
+    assert_eq!(guard_bars[0].fraction, 64.0 / 120.0);
 
     run_until(
         &mut app,
@@ -195,11 +184,11 @@ fn shots_hits_and_deaths_show_for_their_ticks() {
 
 /// The shield bar (`systems/combat.md > Shields > Display`): an object that has Shields gets a shield bar with its HP
 /// bar, filled with the share of its MaxShields it has left, and shows them while its Shields alone are short; one
-/// without Shields has no shield bar. Player 2's Peacekeeper shoots player 1's Sabre Legionnaire, 160 su off: its 10
-/// leave 5 of the Sabre's 15 Shields and no HP, so the Sabre's bars show with its HP full, and 0.125 of the Shields
+/// without Shields has no shield bar. Player 2's Peacekeeper shoots player 1's Sabre Legionnaire, 160 su off: its 8
+/// leave 7 of the Sabre's 15 Shields and no HP, so the Sabre's bars show with its HP full, and 0.125 of the Shields
 /// back by the end of the tick (`systems/combat.md > ShieldRegenRate`). Once the Peacekeeper stops, the Shields
 /// regenerate to full and the bars go; player 2's Guard, which stands by, selected, shows its HP bar alone. (A Guard's
-/// 18, would take HP too.)
+/// 8, would take HP too.)
 #[test]
 fn an_object_with_shields_shows_a_shield_bar_above_its_hp_bar() {
     const SABRE: ObjectId = ObjectId(1);
@@ -220,7 +209,7 @@ fn an_object_with_shields_shows_a_shield_bar_above_its_hp_bar() {
     attack(&mut app, P2, SHOOTER, SABRE);
     run_until(&mut app, spawned + 6);
     let shown: Vec<(f32, Option<f32>)> = bars(&app).iter().map(|bar| (bar.fraction, bar.shields)).collect();
-    assert_eq!(shown, [(1.0, Some(5.125 / 15.0))], "the Sabre's, its HP full");
+    assert_eq!(shown, [(1.0, Some(7.125 / 15.0))], "the Sabre's, its HP full");
 
     let stop = Command::Order {
         units: vec![SHOOTER],
@@ -483,7 +472,7 @@ fn a_grenadiers_grenade_flies_as_a_grenade_and_blasts_where_it_lands() {
     assert!(effects.flights.is_empty(), "landed");
     assert!(effects.tracers.is_empty(), "no shot");
     let blast = effects.blasts.first().expect("the blast");
-    assert_eq!((blast.tick, blast.at, blast.radius), (flight.lands_at, at, 40.0));
+    assert_eq!((blast.tick, blast.at, blast.radius), (flight.lands_at, at, 48.0));
     assert_eq!((blast.weapon, blast.owner), (Some(ObjectKind::Grenadier), Some(P1)));
     assert_eq!(
         ring_color(blast),

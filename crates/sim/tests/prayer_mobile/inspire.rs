@@ -152,7 +152,7 @@ fn a_militant_moves_and_attacks_faster_too_and_a_recast_restarts_the_10_s() {
     );
     assert_eq!(
         (plain_before.0, cycle(&plain_before.1), plain_before.1.firing_ticks),
-        (2.0, 24, 16)
+        (2.0, 24, 4)
     );
 
     let first = cast_now(&mut t, pm, INSPIRE);
@@ -167,7 +167,7 @@ fn a_militant_moves_and_attacks_faster_too_and_a_recast_restarts_the_10_s() {
         let militant_now = weapon(t, militant);
         assert_eq!(
             (cycle(&militant_before.1), cycle(&militant_now)),
-            (16, 13),
+            (20, 16),
             "a Militant's cycle ÷ 1.25, rounded"
         );
         assert_eq!(
@@ -183,9 +183,9 @@ fn a_militant_moves_and_attacks_faster_too_and_a_recast_restarts_the_10_s() {
         assert_eq!(
             AttackAttrs {
                 aim_ticks: 3,
-                firing_ticks: 13,
-                cooldown_ticks: 2,
-                reload_ticks: 1,
+                firing_ticks: 3,
+                cooldown_ticks: 10,
+                reload_ticks: 3,
                 ..plain_before.1
             },
             plain_now,

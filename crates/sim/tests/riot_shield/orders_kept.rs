@@ -17,7 +17,7 @@ fn orders_of(t: &TestSim, id: u32) -> (Option<OrderKind>, Vec<OrderKind>) {
 /// lowered in tick 600, it engages the Guard again and hits it.
 #[test]
 fn an_attack_behind_a_raised_shield_follows_the_target_and_resumes_once_lowered() {
-    for (raised, early) in [(4, vec![]), (16, vec![(7, 9.0)])] {
+    for (raised, early) in [(4, vec![]), (16, vec![(7, 7.0)])] {
         let mut t = spawned(
             &[
                 (PK, P1, Vec2::new(300.0, 300.0)),    // 1

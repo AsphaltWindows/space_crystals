@@ -33,11 +33,12 @@ fn a_beacon_under_deployment_keeps_its_owner_in_the_game_until_cancelled() {
     assert_eq!(object(&t, 2).owner, None, "its units become neutral (`> On Defeat`)");
 }
 
-/// `factions/colonists/economy.md > Vulnerability`
+/// `factions/colonists/economy.md > Vulnerability`. Eight Peacekeepers (8 damage a shot) bring the Beacon's 120 HP
+/// down in two volleys, inside its deployment.
 #[test]
 fn a_deployment_destroyed_midway_loses_the_one_object() {
     let mut builder = at_capacity();
-    for (x, y) in [(6, 9), (11, 9), (8, 7), (9, 12)] {
+    for (x, y) in [(6, 9), (11, 9), (8, 7), (9, 12), (4, 11), (13, 11), (11, 7), (6, 13)] {
         builder = builder.spawn(Peacekeeper, Some(P2), point(x, y));
     }
     let mut t = builder.start();
@@ -48,7 +49,7 @@ fn a_deployment_destroyed_midway_loses_the_one_object() {
     t.order_at(
         start + 1,
         P2,
-        &[id(14), id(15), id(16), id(17)],
+        &[id(14), id(15), id(16), id(17), id(18), id(19), id(20), id(21)],
         OrderKind::Attack(id(2)),
         false,
     );

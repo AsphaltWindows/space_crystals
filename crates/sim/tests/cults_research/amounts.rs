@@ -34,14 +34,14 @@ fn first_hit(attacker: ObjectKind, techs: &[Tech]) -> f32 {
     hits_on(&t, target)[0].1
 }
 
-/// After Level 1 a Militant hits for 5 (4 before), a Gunner for its base Damage plus 2, a Seeker and a Sparrow for
+/// After Level 1 a Militant hits for 5 (4 before), a Gunner for its base Damage plus 3, a Seeker and a Sparrow for
 /// theirs plus 1, and a Hand of Heaven for what it did.
 #[test]
 fn level_1_raises_each_units_hit_by_its_amount() {
     use ObjectKind::{Gunner, HandOfHeaven, Militant, Seeker, Sparrow};
     assert_eq!(first_hit(Militant, &[]), 4.0);
     assert_eq!(first_hit(Militant, &[GT1]), 5.0);
-    for (kind, amount) in [(Gunner, 2.0), (Seeker, 1.0), (Sparrow, 1.0)] {
+    for (kind, amount) in [(Gunner, 3.0), (Seeker, 1.0), (Sparrow, 1.0)] {
         let base = base_damage(kind);
         assert_eq!(first_hit(kind, &[]), base, "{kind:?} before");
         assert_eq!(first_hit(kind, &[GT1]), base + amount, "{kind:?} after");

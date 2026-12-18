@@ -198,7 +198,7 @@ fn a_psion_has_the_designs_stats() {
     assert_eq!((def.groupable, def.sight_range), (false, 7.0));
     let attack = def.unit.as_ref().unwrap().attack.unwrap();
     let sabre = SabreLegionnaire.def().unit.as_ref().unwrap().attack.unwrap();
-    assert_eq!((attack.damage, attack.range), (30.0, sabre.range));
+    assert_eq!((attack.damage, attack.range), (25.0, sabre.range));
 }
 
 /// A `kind` of player 1 (1) ordered to attack a Militant (2) of player 2 some way off, which it walks up to and
@@ -229,10 +229,10 @@ fn it_walks_up_and_strikes_once_every_16_frames() {
         assert_eq!(pair[1].0 - pair[0].0, 32, "{shots:?}");
     }
     let armour = Militant.def().armor;
-    assert_eq!(shots[0].3, 30.0 - armour.point, "30 less the Militant's point armour");
+    assert_eq!(shots[0].3, 25.0 - armour.point, "25 less the Militant's point armour");
 }
 
-/// Beside a Legionnaire (Sabre) it hits harder and slower: 30 every 16 frames against 15 every 12.
+/// Beside a Legionnaire (Sabre) it hits harder and slower: 25 every 32 ticks against 12 every 28.
 #[test]
 fn it_is_slower_but_harder_hitting_than_the_sabre_legionnaire() {
     let mut psion = duel(Psion);
@@ -244,7 +244,7 @@ fn it_is_slower_but_harder_hitting_than_the_sabre_legionnaire() {
         (shots[1].0 - shots[0].0, shots[0].3)
     };
     let ((psion_gap, psion_hit), (sabre_gap, sabre_hit)) = (shape(&psion), shape(&sabre));
-    assert_eq!((psion_gap, sabre_gap), (32, 24));
+    assert_eq!((psion_gap, sabre_gap), (32, 28));
     assert!(psion_hit > sabre_hit, "{psion_hit} {sabre_hit}");
 }
 

@@ -80,7 +80,7 @@ fn an_absorbed_shot_reveals_its_unseen_attacker_for_1_5_s() {
     let shot = t.sim().tick();
     assert_eq!(
         (hp(&t, VICTIM), hits_on(&t, VICTIM), buffer(&t, DISCIPLE_ID)),
-        (45.0, vec![], 16.0),
+        (45.0, vec![], 14.0),
         "the Gunner's Damage, buffered"
     );
     order(&mut t, shot + 1, P2, &[ATTACKER], OrderKind::Stop);

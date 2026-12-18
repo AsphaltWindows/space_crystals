@@ -26,7 +26,7 @@ fn outcomes(t: &TestSim, target: u32) -> (usize, usize, usize) {
 /// Rocketmen can shoot down a Sparrow: player 1's three Rocketmen (1 to 3), on a column 60 su apart, and player 2's two
 /// Sparrows (4, 5), spawned directly 280 su east of them and 180 su apart, which circle where they came into the game,
 /// in sight; auto-targeting off, so that nobody fights but on orders. In tick 2 all three lock onto Sparrow 4 and,
-/// Shift-queued, onto Sparrow 5 (a queued order waits behind the lock). Sparrow 4 falls to three locked missiles, each
+/// Shift-queued, onto Sparrow 5 (a queued order waits behind the lock). Sparrow 4 falls to two locked missiles, each
 /// a whole burst on its centre ([`BURST`]); then the locks on Sparrow 5 start, LockOnDuration again, and it falls too,
 /// the other Sparrow too far off for a burst to reach. Every missile they fire is a locked one, every hit a whole
 /// burst, and the Rocketmen end idle.
@@ -60,7 +60,7 @@ fn locked_rocketmen_shoot_down_two_circling_sparrows() {
             "all locked, none before the lock: {missiles:?}"
         );
         let hits = hits_on(&t, sparrow);
-        assert_eq!(hits.len(), 3, "three hits bring it down: {hits:?}");
+        assert_eq!(hits.len(), 2, "two hits bring it down: {hits:?}");
         for &(_, attacker, damage) in &hits {
             assert!((1..=3).contains(&attacker));
             assert!(whole_burst(damage), "a whole burst: {damage}");
@@ -68,9 +68,9 @@ fn locked_rocketmen_shoot_down_two_circling_sparrows() {
         let taken: f32 = hits.iter().map(|&(.., damage)| damage).sum();
         assert!(
             taken >= SPARROW_HP && taken - BURST < SPARROW_HP,
-            "the third one: {taken}"
+            "the second one: {taken}"
         );
-        assert_eq!(outcomes(&t, sparrow), (0, 0, 3));
+        assert_eq!(outcomes(&t, sparrow), (0, 0, 2));
     }
     for rocketman in 1..=3 {
         assert!(alive(&t, rocketman));
@@ -102,7 +102,7 @@ fn a_circling_sparrow_cannot_dodge_the_normal_missile_and_a_locked_one_never_mis
     assert!(missiles_at(&t, 2).iter().all(|m| !m.homing && m.shooter == 1));
     let (hit, missed, locked) = outcomes(&t, 2);
     assert!(
-        hit >= 3 && missed == 0,
+        hit >= 2 && missed == 0,
         "every normal missile hits: {hit} hit, {missed} missed"
     );
     assert_eq!(locked, 0);
@@ -115,8 +115,8 @@ fn a_circling_sparrow_cannot_dodge_the_normal_missile_and_a_locked_one_never_mis
     }
     let missiles = missiles_at(&t, 2);
     assert!(missiles.iter().all(|m| m.homing && m.shooter == 1), "{missiles:?}");
-    assert_eq!(missiles.len(), 3, "one a cycle, each landing before the next leaves");
-    assert_eq!(outcomes(&t, 2), (0, 0, 3), "every locked missile hits");
+    assert_eq!(missiles.len(), 2, "one a cycle, each landing before the next leaves");
+    assert_eq!(outcomes(&t, 2), (0, 0, 2), "every locked missile hits");
 }
 
 /// Rocketmen can shoot down a Sparrow that fights back: player 2's Sparrow (4), spawned directly 300 su east of player

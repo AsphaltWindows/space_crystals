@@ -75,8 +75,10 @@ fn a_unit_fights_back_at_an_enemy_beyond_its_leash_within_its_range() {
         .order_at(2, P1, &[UNIT], OrderKind::AttackMove(TO), false)
         .run_until(2);
     let mut fought = None;
+    // The Guard's 7 on the Peacekeeper (HP 75, armour 1) takes 11 hits, 24 ticks apart, after the walk to it.
+    let kill_by = 11 * 24 + 400;
     while t.sim().object(ENEMY).is_some() {
-        assert!(t.sim().tick() < 400, "the Peacekeeper lives\n{}", t.ascii(None));
+        assert!(t.sim().tick() < kill_by, "the Peacekeeper lives\n{}", t.ascii(None));
         t.step();
         if fought.is_none() && engaged(&t) == Some(ENEMY) {
             fought = Some(t.pos(1));

@@ -58,7 +58,7 @@ fn a_hideout_regenerates_under_fire() {
     t.at(3, P2, throw);
     let (mut blasts, mut regenerated) = (0, 0);
     let mut last = hp(t.sim(), HIDEOUT);
-    for _ in 0..320 {
+    for _ in 0..200 {
         t.step();
         let now = hp(t.sim(), HIDEOUT);
         if now < last {

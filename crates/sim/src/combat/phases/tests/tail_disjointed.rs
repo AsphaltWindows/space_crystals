@@ -1,5 +1,6 @@
 //! `systems/combat.md > TailDisjointed`: what a shot strikes at the spot it locked ([`at_the_spot`]); and,
-//! through the whole sim, a target walking off the spot in the Gunner's Firing of 4 frames, and,
+//! through the whole sim, a target walking off the spot during a Firing of a quarter of a second (the Gunner given a
+//! weapon with it: its own is shorter, `crates/sim/tests/gunner.rs`), and,
 //! with the Gunner given other numbers (`defs::test_defs`) where its own can't show a rule, an area attack's blast at
 //! the spot (the GDO's Artillery Rig's, which isn't built). The Gunner is played in `crates/sim/tests/gunner.rs`.
 
@@ -15,7 +16,8 @@ use crate::units::{SU_PER_GU, Tick, gu, secs};
 
 const P2: PlayerId = PlayerId(2);
 const GUNNER: ObjectId = ObjectId(1);
-/// `factions/cults/units/gunner.md > AttackAttributes`.
+/// The Firing the test attackers are given, long enough for a walking unit to leave the spot (the Gunner's own is
+/// 1/16 s, `systems/units.md > Infantry relationships > Phase splits`: walking light infantry can't dodge it).
 const FIRING: Tick = secs(0.25);
 
 /// 16 × 10 open tiles.
@@ -97,7 +99,7 @@ fn a_shot_strikes_what_stands_at_the_spot_the_object_aimed_at_first() {
     assert_eq!(struck(0.0, None), None, "nor the shooter itself");
 }
 
-/// `systems/combat.md > TailDisjointed`. The Gunner, whose Firing lasts a quarter of a second, attacks a Peacekeeper of player 2
+/// `systems/combat.md > TailDisjointed`. The Gunner, given a Firing of a quarter of a second, attacks a Peacekeeper of player 2
 /// standing 3 grid units off; in the frame after the spot is locked, the Peacekeeper, turned north, sets off north in
 /// its strides (`systems/units.md > StrideMovement`): 16 su in its first quarter of a second, 6.40625 of them in the
 /// first two ticks. Walking all through Firing, it is their 16 su off the spot when the shot lands, clear of it (its Silhouette
@@ -105,6 +107,9 @@ fn a_shot_strikes_what_stands_at_the_spot_the_object_aimed_at_first() {
 /// is hit (after its first two, 12.796875 su off, it would be clear).
 #[test]
 fn a_target_that_walks_off_the_spot_during_firing_dodges() {
+    let _long_firing = TestDef::unit(ObjectKind::Gunner, |unit| {
+        unit.attack.as_mut().unwrap().firing_ticks = FIRING
+    });
     let peacekeeper = ObjectId(2);
     let run = |walk: Tick| {
         let from = Vec2::new(300.0, 320.0);
@@ -133,7 +138,7 @@ fn a_target_that_walks_off_the_spot_during_firing_dodges() {
         (off, missed, hits_on(&t, peacekeeper))
     };
     assert_eq!(run(FIRING), (16.0, true, vec![]), "walking all the while: dodged");
-    assert_eq!(run(2), (6.40625, false, vec![15.0]), "stopped on the spot: hit");
+    assert_eq!(run(2), (6.40625, false, vec![13.0]), "stopped on the spot: hit");
 }
 
 /// `factions/gdo/units/artillery_rig.md > AttackAttributes`, the GDO's Artillery Rig's TailDisjointed area attack. The
@@ -150,6 +155,7 @@ fn an_area_attack_blasts_the_spot_at_the_end_of_firing() {
             blast: BlastDomain::Attack,
         };
         attack.damage = 100.0;
+        attack.firing_ticks = FIRING;
     });
     let (peacekeeper, militant) = (ObjectId(2), ObjectId(3));
     let from = Vec2::new(300.0, 320.0);

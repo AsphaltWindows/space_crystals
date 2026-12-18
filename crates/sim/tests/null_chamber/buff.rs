@@ -26,10 +26,10 @@ const GUARD_SIGHT: f32 = 7.0;
 const BONUS: f32 = 2.0;
 /// The Phantom's SightRange (`factions/syndicate/units/phantom.md`).
 const PHANTOM_SIGHT: f32 = 8.0;
-/// A Peacekeeper's hit (`factions/gdo/units/peacekeeper.md`: Damage 10), less a Guard's PointArmor 1; 10 × 0.8 − 1 on a
+/// A Peacekeeper's hit (`factions/gdo/units/peacekeeper.md`: Damage 8), less a Guard's PointArmor 1; 8 × 0.8 − 1 on a
 /// buffed Guard (damage taken = Attack Damage × (1 − reduction) − armor).
-const PLAIN_HIT: f32 = 9.0;
-const BUFFED_HIT: f32 = 7.0;
+const PLAIN_HIT: f32 = 7.0;
+const BUFFED_HIT: f32 = 5.4;
 
 /// Asserts that unit `id`'s eye sees as far as `radius` grid units and no farther: in a vision of its own
 /// (`Vision::update` on a copy, with no other object; flat ground, so no ElevationModifier), each tile whose sight
@@ -101,9 +101,9 @@ fn hits_since(t: &TestSim, target: ObjectId, since: Tick) -> Vec<f32> {
         .collect()
 }
 
-/// A Guard that spent 2 s in the network with a chamber leaves buffed: a hit of 10 deals 10 × 0.8 − armour. Out in the
+/// A Guard that spent 2 s in the network with a chamber leaves buffed: a hit of 8 deals 8 × 0.8 − armour. Out in the
 /// first tick it may leave, it holds the buff for 20 s; its eye sees 9 grid units (the Guard's SightRange is 7) from
-/// that tick, where a Guard that never went in sees 7; and a Peacekeeper's hit of 10 takes 7 HP of it, 9 of the other.
+/// that tick, where a Guard that never went in sees 7; and a Peacekeeper's hit of 8 takes 5.4 HP of it, 7 of the other.
 #[test]
 fn a_guard_2_s_inside_with_a_chamber_leaves_seeing_farther_and_taking_less_before_armour() {
     let (mut t, guard, out) = buffed_guard();
@@ -124,13 +124,13 @@ fn a_guard_2_s_inside_with_a_chamber_leaves_seeing_farther_and_taking_less_befor
         !hits_on(t, guard).is_empty()
     });
     assert_eq!(hits_on(&t, guard)[0].1, pk);
-    assert_eq!(hits_since(&t, guard, 0), [BUFFED_HIT], "10 × 0.8 − 1");
+    assert_eq!(hits_since(&t, guard, 0), [BUFFED_HIT], "8 × 0.8 − 1");
     let now = t.sim().tick();
     t.at(now + 1, P2, order(&[pk], OrderKind::Attack(plain)));
     step_until(&mut t, 80, "the Peacekeeper hits the other", |t| {
         !hits_on(t, plain).is_empty()
     });
-    assert_eq!(hits_since(&t, plain, 0), [PLAIN_HIT], "10 − 1");
+    assert_eq!(hits_since(&t, plain, 0), [PLAIN_HIT], "8 − 1");
     assert!(t.sim().tick() < out + DURATION, "all while the buff lasts");
 }
 
@@ -238,7 +238,7 @@ fn engagement(spotted: bool) -> (Tick, f32) {
 /// The buff ends at once, 20 s after the unit leaves. Held until 20 s from the tick its unit came out in, it works in
 /// the 639th tick after's hits, which come before the buffs' step, and is dropped in that step, before the tick's
 /// vision (`crate::buffs`): at the end of the 638th the Guard's eye sees 9 grid units and its pre-armour multiplier is
-/// 0.8, at the end of the 639th 7 and 1. A Peacekeeper firing on it across the end takes 7 HP a hit until then, and 9
+/// 0.8, at the end of the 639th 7 and 1. A Peacekeeper firing on it across the end takes 5.4 HP a hit until then, and 7
 /// after.
 #[test]
 fn the_buff_ends_at_once_20_s_after_the_unit_came_out() {
@@ -390,7 +390,7 @@ fn a_buffed_guard_reveals_mines_within_4_gu_for_the_whole_buff() {
 
 /// Without Premonition (`factions/syndicate/structures/null_chamber.md > Insight (the Null Chamber exit buff)`): a
 /// Guard out of the network with a chamber of its owner's detects within 4 grid units and sees 2 farther, but a
-/// Peacekeeper's hit of 10 takes the full 9 HP of it; once Premonition completes, in the buff, its next hit takes 7
+/// Peacekeeper's hit of 8 takes the full 7 HP of it; once Premonition completes, in the buff, its next hit takes 5.4
 /// (`core/tech_and_research.md > Research > Shared Rules`: the running buff gains the reduction at once).
 #[test]
 fn without_premonition_insight_detects_and_sees_farther_and_gains_the_reduction_when_it_completes() {
@@ -406,14 +406,14 @@ fn without_premonition_insight_detects_and_sees_farther_and_gains_the_reduction_
     step_until(&mut t, 80, "the Peacekeeper hits the Guard", |t| {
         !hits_on(t, guard).is_empty()
     });
-    assert_eq!(hits_since(&t, guard, 0), [PLAIN_HIT], "10 − 1");
+    assert_eq!(hits_since(&t, guard, 0), [PLAIN_HIT], "8 − 1");
     let granted = t.sim().tick() + 1;
     t.grant_at(granted, P1, Tech::Premonition);
     run_checked(&mut t, granted);
     let research = t.sim().research();
     assert_eq!(pre_armor_multiplier(t.sim().map(), object(&t, guard), research), 0.8);
     step_until(&mut t, 80, "its next hit", |t| hits_since(t, guard, granted).len() == 1);
-    assert_eq!(hits_since(&t, guard, granted), [BUFFED_HIT], "10 × 0.8 − 1");
+    assert_eq!(hits_since(&t, guard, granted), [BUFFED_HIT], "8 × 0.8 − 1");
     assert!(t.sim().tick() < out + DURATION, "all while the buff lasts");
 }
 

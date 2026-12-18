@@ -102,11 +102,12 @@ fn shot(t: &TestSim) -> bool {
 }
 
 /// An enemy on unseen high ground that shoots your unit is visible to you for `REVEAL_TICKS` ticks after each shot;
-/// continuous fire keeps it visible, and it disappears that long after the last shot. Player 2's Gunner fires at
-/// player 1's Guard from the fog, every few ticks; after its fourth shot it stops. Tick by tick, player 1 sees it
-/// exactly while a shot landed within the last `REVEAL_TICKS` ticks, the shot's own included: all through the firing,
-/// as the shots come closer together than that, and until `REVEAL_TICKS` after the last. Its tile stays unseen, and an
-/// Attack on it is taken exactly while it is seen. Auto-targeting is off: the Guard doesn't react.
+/// continuous fire keeps it visible, and it disappears that long after the last shot. Player 2's Gunner fires at player
+/// 1's Guard from the fog, every few ticks; after its fourth shot it stops. Tick by tick, player 1 sees it exactly
+/// while a shot landed within the last `REVEAL_TICKS` ticks, the shot's own included: all through the firing, as the
+/// shots come no farther apart than that (the Gunner's 48-tick cycle is just that), and until `REVEAL_TICKS` after the
+/// last. Its tile stays unseen, and an Attack on it is taken exactly while it is seen. Auto-targeting is off: the Guard
+/// doesn't react.
 #[test]
 fn an_attacker_on_unseen_high_ground_is_revealed_after_each_shot() {
     let mut t = step(ObjectKind::Guard, below(), false);
@@ -151,7 +152,7 @@ fn an_attacker_on_unseen_high_ground_is_revealed_after_each_shot() {
     }
     assert_eq!(shots.len(), 4, "none after the Stop");
     assert!(
-        shots.windows(2).all(|pair| pair[1] - pair[0] < REVEAL_TICKS),
+        shots.windows(2).all(|pair| pair[1] - pair[0] <= REVEAL_TICKS),
         "continuous fire: {shots:?}"
     );
     assert!(t.sim().object(ObjectId(VICTIM)).is_some(), "the Guard took it");

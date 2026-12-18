@@ -11,8 +11,8 @@ const ROCKETMAN: ObjectKind = ObjectKind::Rocketman;
 const RECRUIT: ObjectKind = ObjectKind::Recruit;
 
 /// The Rocketman's total (`defs/gdo/units/rocketman.rs`) and its level's bonus.
-const ROCKET_TOTAL: f32 = 40.0;
-const ROCKET_BONUS: f32 = 4.0;
+const ROCKET_TOTAL: f32 = 100.0;
+const ROCKET_BONUS: f32 = 20.0;
 
 /// The shooter's spot and its target's, 300 su east of it, in range and in sight of it.
 const FROM: Vec2 = Vec2::new(1000.0, 1200.0);
@@ -228,7 +228,7 @@ fn a_missile_in_flight_when_a_level_completes_lands_with_the_damage_it_was_launc
     run_checked(&mut t, start);
     let done = start + L1_FRAMES - 1;
     let target = spawn(&mut t, RECRUIT, P2, TO);
-    run_checked(&mut t, done - 24);
+    run_checked(&mut t, done - 14);
     assert_eq!(completed(&t), [], "not yet");
     let now = t.sim().tick() + 1;
     t.order_at(now, P1, &[rocketman], OrderKind::Attack(target), false);

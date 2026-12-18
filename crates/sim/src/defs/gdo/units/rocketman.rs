@@ -52,18 +52,18 @@ pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
                 blast: BlastDomain::Target,
             },
             // The damage is a total over the AoERadius (designer placeholder).
-            damage: 40.0,
+            damage: 100.0,
             range: 7.0,
             min_range: 2.0,
             projectile_speed: Some(per_sec(832.0)),
-            aim_ticks: secs(0.375),
-            firing_ticks: secs(0.125),
-            cooldown_ticks: secs(1.0),
-            reload_ticks: secs(0.5),
+            aim_ticks: secs(8.0 / 32.0),
+            firing_ticks: secs(3.0 / 32.0),
+            cooldown_ticks: secs(8.0 / 32.0),
+            reload_ticks: secs(61.0 / 32.0),
             // `factions/gdo/structures/arsenal.md > Research`: Missile Weapons.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::MissileWeapons,
-                per_level: 4e+00,
+                per_level: 20.0,
             }),
             ..AttackAttrs::BASE
         }),
@@ -125,10 +125,10 @@ mod tests {
         assert_eq!(0.5 * SU_PER_GU, 32.0, "an AoERadius of 32 su");
         assert_eq!(
             (attack.damage, attack.range, attack.min_range, attack.projectile_speed),
-            (40.0, 7.0, 2.0, Some(26.0))
+            (100.0, 7.0, 2.0, Some(26.0))
         );
         let cycle = attack.aim_ticks + attack.firing_ticks + attack.cooldown_ticks + attack.reload_ticks;
-        assert_eq!(cycle, 64, "one missile every 32 frames");
+        assert_eq!(cycle, 80, "one missile every 80 frames");
         // `systems/units.md > Infantry relationships > Projectile speeds`: 832 su/s, 52 su a frame.
         let flight =
             |gu: f32| crate::combat::flight_ticks(Vec2::ZERO, Vec2::new(gu * SU_PER_GU, 0.0), attack.projectile_speed);
@@ -166,8 +166,8 @@ mod tests {
     }
 
     /// The area damage shares by the area code's exact overlap (`crate::combat::overlap`;
-    /// `systems/combat.md > AoEDamage`) of a burst on the centre of each: 7.16 to the Rocketman's own 24 × 24, 19.9 to
-    /// the Sparrow's 40 × 40 (its corners 28.3 su out), 29.6 to the Hand of Heaven's 64 × 40, whose ends the circle
+    /// `systems/combat.md > AoEDamage`) of a burst on the centre of each: 17.9 to the Rocketman's own 24 × 24, 49.7 to
+    /// the Sparrow's 40 × 40 (its corners 28.3 su out), 74.0 to the Hand of Heaven's 64 × 40, whose ends the circle
     /// just touches.
     #[test]
     fn a_burst_deals_the_designs_shares_before_armour() {
@@ -182,11 +182,11 @@ mod tests {
         };
         let near = |share: f32, expected: f32| (share - expected).abs() < 0.05;
         let infantry = share(ObjectKind::Rocketman);
-        assert!(near(infantry, 7.16), "about 7 to a 24x24 infantry unit: {infantry}");
+        assert!(near(infantry, 17.9), "about 18 to a 24x24 infantry unit: {infantry}");
         let sparrow = share(ObjectKind::Sparrow);
-        assert!(near(sparrow, 19.89), "about 20 to a 40x40 Sparrow: {sparrow}");
+        assert!(near(sparrow, 49.73), "about 50 to a 40x40 Sparrow: {sparrow}");
         let vehicle = share(ObjectKind::HandOfHeaven);
-        assert!(near(vehicle, 29.61), "about 30 to a 64x40 vehicle square-on: {vehicle}");
+        assert!(near(vehicle, 74.03), "about 74 to a 64x40 vehicle square-on: {vehicle}");
     }
 
     /// The Rocketman is the one type with a Target Lock, and its own missiles fire at the location locked: a Firing at

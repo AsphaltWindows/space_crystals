@@ -81,7 +81,7 @@ fn range_runs_from_the_attackers_centre_to_the_targets_edge() {
 
 /// An attacker's own size doesn't change its range, which runs from its centre: the wide Guard (Range 4, 36 su) starts
 /// firing when the target's edge comes within 256 su of its centre, as the narrow Peacekeeper (Range 3, 24 su) does
-/// at 192 su (above). (The Guard aims for 8 ticks: its first hit lands in tick 11.)
+/// at 192 su (above). (The Guard aims for 3 ticks: its first hit lands in tick 6.)
 #[test]
 fn an_attackers_own_size_doesnt_change_its_range() {
     let flat = RAMP.split("\n\n").next().unwrap();
@@ -89,7 +89,7 @@ fn an_attackers_own_size_doesnt_change_its_range() {
     let guard = (ObjectKind::Guard, Vec2::new(100.0, 96.0));
     let pk_at = |reach: f32| (ObjectKind::Peacekeeper, Vec2::new(100.0 + reach + 12.0, 96.0));
     let (_, ticks) = attacks(flat, guard, pk_at(256.0));
-    assert_eq!(ticks, [11], "Range 4 from its centre");
+    assert_eq!(ticks, [6], "Range 4 from its centre");
     let (_, ticks) = attacks(flat, guard, pk_at(257.0));
     assert_eq!(ticks, [] as [Tick; 0]);
 }
@@ -160,13 +160,13 @@ fn higher_ground_adds_one_grid_unit_from_the_exact_level() {
 
 /// The other way round: a Guard (Range 4) on level 0 reaches a Peacekeeper on the ramp, its edge 223 su (3.5 grid
 /// units) from the Guard's centre, while it is on level 0, and not once it stands on level 1 (3 grid units). (Its hit
-/// lands after its Aim of 8 ticks.)
+/// lands after its Aim of 3 ticks.)
 #[test]
 fn lower_ground_takes_one_grid_unit_off_from_the_exact_level() {
     let guard = (ObjectKind::Guard, Vec2::new(512.0 - 12.0 - 224.0, 96.0));
     let at = |x: f32| (ObjectKind::Peacekeeper, Vec2::new(x, 96.0));
     let (_, ticks) = attacks(RAMP, guard, at(511.0));
-    assert_eq!(ticks, [11], "equal levels: 4 grid units");
+    assert_eq!(ticks, [6], "equal levels: 4 grid units");
     let (t, ticks) = attacks(RAMP, guard, at(512.0));
     assert!(!can_attack_now(&t));
     assert_eq!(ticks, [] as [Tick; 0], "uphill: 3 grid units");

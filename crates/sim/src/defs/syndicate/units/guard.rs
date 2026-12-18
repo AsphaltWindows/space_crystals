@@ -45,19 +45,19 @@ pub(crate) const GUARD: ObjectDef = ObjectDef {
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
-        // The laser rifle: one shot every 48 ticks, instant hit; the numbers are placeholders.
+        // The laser rifle: one shot every 24 ticks, instant hit (`systems/units.md > Infantry relationships > Phase splits`).
         attack: Some(AttackAttrs {
             // FullyConnected (laser; instant hit, cannot miss); its Range of 4 grid units makes it the Ranged subtype
             // (`systems/combat.md > FullyConnected > Melee` is adjacent contact).
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
             target_domain: TargetDomain::Universal,
             target_type: TargetType::SingleTarget,
-            damage: 18.0,
+            damage: 8.0,
             range: 4.0,
-            aim_ticks: secs(0.25),
-            firing_ticks: secs(0.0625),
-            cooldown_ticks: secs(0.1875),
-            reload_ticks: secs(1.0),
+            aim_ticks: secs(3.0 / 32.0),
+            firing_ticks: secs(2.0 / 32.0),
+            cooldown_ticks: secs(7.0 / 32.0),
+            reload_ticks: secs(12.0 / 32.0),
             // `factions/syndicate/structures/optics_lab.md > Research > Laser Weapons`.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::LaserWeapons,
@@ -150,14 +150,14 @@ mod tests {
         assert_eq!(turn_rate, PI / 4.0);
         assert_eq!(unit.movement.max_speed(), 2.5);
         let attack = unit.attack.unwrap();
-        assert_eq!((attack.damage, attack.range, attack.reload_ticks), (18.0, 4.0, 32));
+        assert_eq!((attack.damage, attack.range, attack.reload_ticks), (8.0, 4.0, 12));
         assert_eq!(unit.tunnel_space_cost, Some(1));
     }
 
-    /// `> AttackAttributes`: the Guard's laser rifle hits ground and air (TargetDomain Universal), instantly, for 18
-    /// damage, one shot every 48 ticks (Aim 4, Fire 1, Cooldown 3, Reload 16; placeholders).
+    /// `> AttackAttributes`: the Guard's laser rifle hits ground and air (TargetDomain Universal), instantly, for 8
+    /// damage, one shot every 24 ticks (Aim 3, Fire 2, Cooldown 7, Reload 12).
     #[test]
-    fn the_guards_laser_rifle_hits_ground_and_air_every_48_ticks() {
+    fn the_guards_laser_rifle_hits_ground_and_air_every_24_ticks() {
         let guard = ObjectKind::Guard.def();
         let attack = guard.unit.as_ref().unwrap().attack.unwrap();
         assert_eq!(attack.target_domain, TargetDomain::Universal);
@@ -170,8 +170,8 @@ mod tests {
             "instant hit: it can't miss"
         );
         assert_eq!(attack.projectile_speed, None);
-        assert_eq!((attack.target_type, attack.damage), (TargetType::SingleTarget, 18.0));
-        assert_eq!(timings(&attack), ((8, 2, 6, 32), 48), "one shot every 48 ticks");
+        assert_eq!((attack.target_type, attack.damage), (TargetType::SingleTarget, 8.0));
+        assert_eq!(timings(&attack), ((3, 2, 7, 12), 24), "one shot every 24 ticks");
         assert_eq!((attack.range, attack.min_range), (4.0, 0.0));
         assert_eq!((guard.max_hp, guard.sight_range), (Some(120.0), 7.0));
     }

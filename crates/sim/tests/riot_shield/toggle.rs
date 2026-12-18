@@ -119,9 +119,9 @@ fn while_the_shield_goes_up_or_down_the_unit_is_slow_and_does_not_attack() {
 }
 
 /// Hits during the raise and the lowering: full damage while the shield isn't fully up. Ordered in tick 10, the
-/// attackers hit in ticks 15 and 49 (Damage 10 on PointArmor 1: 9 in full, 4 behind a raised shield). Unit 1, raised in
-/// tick 11, is on its way up in tick 15 (9) and up in tick 49 (4); unit 3, raised in tick 2 and lowered in tick 40, is
-/// up in tick 15 (4) and on its way down in tick 49 (9).
+/// attackers hit in ticks 15 and 47 (Damage 8 on PointArmor 1: 7 in full, 3 behind a raised shield). Unit 1, raised in
+/// tick 11, is on its way up in tick 15 (7) and up in tick 47 (3); unit 3, raised in tick 2 and lowered in tick 40, is
+/// up in tick 15 (3) and on its way down in tick 47 (7).
 #[test]
 fn a_hit_mid_toggle_takes_full_damage() {
     let mut t = spawned(
@@ -140,8 +140,8 @@ fn a_hit_mid_toggle_takes_full_damage() {
         t.at(10, P2, attack_order(&[attacker], target, false).command);
     }
     t.run_until(60);
-    assert_eq!(hits_on(&t, 1), [(15, 9.0), (49, 4.0)], "mid-raise, then up");
-    assert_eq!(hits_on(&t, 3), [(15, 4.0), (49, 9.0)], "up, then mid-lowering");
+    assert_eq!(hits_on(&t, 1), [(15, 7.0), (47, 3.0)], "mid-raise, then up");
+    assert_eq!(hits_on(&t, 3), [(15, 3.0), (47, 7.0)], "up, then mid-lowering");
 }
 
 /// Press again halfway: lowering takes half the toggle time. Raised in tick 3, the shield is half-way up at the end of
@@ -230,7 +230,7 @@ fn fighting_peacekeepers_all_raise_some_a_few_frames_later() {
     );
     assert_eq!(
         hits_on(&t, 6),
-        [(9, 4.0), (11, 4.0), (13, 4.0), (15, 4.0)],
+        [(9, 3.0), (11, 3.0), (13, 3.0), (15, 3.0)],
         "each one lands"
     );
     for unit in 1..=5 {

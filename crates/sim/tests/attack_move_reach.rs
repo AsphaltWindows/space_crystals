@@ -246,7 +246,7 @@ fn an_enemy_is_judged_again_when_the_known_obstacles_change() {
     );
     let through = walk(&mut t, 2, |t| engaged(t, 1) == Some(id(2)));
     assert_eq!(through.paths, 1, "judged again, by one path");
-    walk(&mut t, 300, |t| t.sim().object(id(2)).is_none());
+    walk(&mut t, 450, |t| t.sim().object(id(2)).is_none());
     assert!(!attack_ticks(&t, 1).is_empty());
 }
 

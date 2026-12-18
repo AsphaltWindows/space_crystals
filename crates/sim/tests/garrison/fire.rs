@@ -140,7 +140,7 @@ fn a_militant_inside_reaches_its_range_plus_2_from_the_centre_to_a_targets_edge(
 /// `factions/cults/structures/garrison.md > Garrisoning > Weapons`: a Recruit inside attacks with the Militant's
 /// AttackAttributes, at the Militant's Range of 3 grid units with the Recruits' bonus of 1 (4 from the centre), and
 /// augmentations don't change the borrowed attack: a Recruit with both augmentations deals the Militant's 4 a hit (its
-/// own blow is 3), a shot every 16 ticks (Aim 4, Firing 4, Cooldown 2, Reload 6), on a target 2.9 grid units off the
+/// own blow is 3), a shot every 20 ticks (Aim 4, Firing 2, Cooldown 4, Reload 10), on a target 2.9 grid units off the
 /// footprint (3.9 from the centre), and never on one 3.1 off it. No longer a Disciple, which fires nothing
 /// ([`disciples_inside_dont_fire_and_a_recruit_with_them_does`]).
 #[test]
@@ -177,8 +177,8 @@ fn a_recruit_inside_fires_the_militants_attack_unchanged() {
         );
         let gaps: Vec<Tick> = hits.windows(2).map(|w| w[1].0 - w[0].0).collect();
         assert!(
-            gaps.iter().all(|&gap| gap == 16),
-            "{kind:?}: a shot every 16 ticks: {gaps:?}"
+            gaps.iter().all(|&gap| gap == 20),
+            "{kind:?}: a shot every 20 ticks: {gaps:?}"
         );
         assert_eq!(hits_on(&t, far), [], "{kind:?}: beyond the Militant's Range");
     }
@@ -187,8 +187,8 @@ fn a_recruit_inside_fires_the_militants_attack_unchanged() {
 /// `factions/cults/units/prayer_mobile.md > Placeholder stats`: Inspire speeds up whatever attack an infantry unit
 /// fires, the Militant's that a Recruit borrows inside included. Player 1's Prayer-mobile (2) inspires the Recruit
 /// beside it, holding position by the door, which then goes in, and fires at player 2's Storage (3), 1 grid unit east
-/// of the footprint: a shot every 13 ticks while its buff lasts (the Militant's cycle of 16 ÷ 1.25, rounded,
-/// `systems/combat.md > AttackSpeed`), and every 16 once it is over.
+/// of the footprint: a shot every 16 ticks while its buff lasts (the Militant's cycle of 20 ÷ 1.25,
+/// `systems/combat.md > AttackSpeed`), and every 20 once it is over.
 #[test]
 fn an_inspired_recruit_inside_fires_the_militants_attack_faster_until_its_buff_ends() {
     let mut t = base()
@@ -245,11 +245,11 @@ fn an_inspired_recruit_inside_fires_the_militants_attack_faster_until_its_buff_e
     };
     let (inspired, plain) = (gaps(cast, until), gaps(until + 8, until + 240));
     assert!(
-        inspired.len() >= 10 && inspired.iter().all(|&gap| gap == 13),
+        inspired.len() >= 10 && inspired.iter().all(|&gap| gap == 16),
         "inspired: {hits:?}"
     );
     assert!(
-        plain.len() >= 10 && plain.iter().all(|&gap| gap == 16),
+        plain.len() >= 10 && plain.iter().all(|&gap| gap == 20),
         "after: {hits:?}"
     );
 }
@@ -258,7 +258,7 @@ fn an_inspired_recruit_inside_fires_the_militants_attack_faster_until_its_buff_e
 /// AttackAttributes, the Gunner's TailDisjointed shot
 /// (`factions/cults/units/gunner.md`: Range 5, MinRange 2), with the bonus (Range 7), measured from the Garrison's
 /// centre (the footprint's edge is 1 grid unit off it), MinRange too: a target 5.9 grid units off the footprint (6.9
-/// off the centre) is hit, 16 a shot, its shots leaving from the footprint's edge nearest it; one 0.9 off the footprint
+/// off the centre) is hit, 14 a shot, its shots leaving from the footprint's edge nearest it; one 0.9 off the footprint
 /// (1.9 off the centre: too close) and one 6.1 off it (7.1: too far), both seen, never.
 #[test]
 fn a_gunner_inside_fires_its_own_shots_from_the_footprint() {
@@ -272,10 +272,10 @@ fn a_gunner_inside_fires_its_own_shots_from_the_footprint() {
     };
     run_for(&mut t, 200);
     let hits = hits_on(&t, near);
-    assert!(hits.len() >= 3 && died(&t, near), "40 HP at 16 a shot: {hits:?}");
+    assert!(hits.len() >= 3 && died(&t, near), "40 HP at 14 a shot: {hits:?}");
     assert!(
         hits.iter()
-            .all(|&(_, attacker, damage)| attacker == gunner && damage == 16.0)
+            .all(|&(_, attacker, damage)| attacker == gunner && damage == 14.0)
     );
     assert_eq!((hits_on(&t, close), hits_on(&t, far)), (vec![], vec![]));
     for id in [close, far] {

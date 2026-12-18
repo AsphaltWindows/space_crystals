@@ -47,7 +47,7 @@ fn each_objects_own_line_and_amounts_are_as_its_design_has_them() {
     let rows: [(ObjectKind, WeaponLine, ArmourLine); 12] = [
         (K::Agent, None, Some((SUITS, plus(1.0, 1.0)))),
         (K::Guard, Some((LASER, 2.0)), Some((SUITS, plus(1.0, 1.0)))),
-        (K::Grenadier, Some((EXPLOSIVE, 10.0)), Some((SUITS, plus(1.0, 1.0)))),
+        (K::Grenadier, Some((EXPLOSIVE, 15.0)), Some((SUITS, plus(1.0, 1.0)))),
         (K::AssaultBike, Some((EXPLOSIVE, 12.0)), Some((CHASSIS, plus(1.0, 1.0)))),
         (K::Shadebringer, None, Some((CHASSIS, plus(1.0, 1.0)))),
         // The Laser Battery's on its base damage (`laser_battery.rs`, beside this file).
@@ -153,8 +153,8 @@ fn before_and_after(kind: ObjectKind, tech: Tech) -> (f32, f32) {
 }
 
 #[test]
-fn laser_weapons_1_raises_a_guards_shot_from_18_to_20() {
-    assert_eq!(before_and_after(ObjectKind::Guard, Tech::LaserWeaponsL1), (18.0, 20.0));
+fn laser_weapons_1_raises_a_guards_shot_from_8_to_10() {
+    assert_eq!(before_and_after(ObjectKind::Guard, Tech::LaserWeaponsL1), (8.0, 10.0));
 }
 
 /// A full Laser Battery's normal surge, its base damage, on a target without armour: 18.6 before research, its bits as
@@ -214,11 +214,11 @@ fn laser_weapons_1_raises_a_laser_turrets_shot_by_2() {
 }
 
 #[test]
-fn explosive_weapons_1_raises_a_grenadiers_grenade_to_110_in_total() {
+fn explosive_weapons_1_raises_a_grenadiers_grenade_to_90_in_total() {
     let (before, after) = before_and_after(ObjectKind::Grenadier, Tech::ExplosiveWeaponsL1);
     assert!(before > 0.0, "{before}");
     let ratio = after / before;
-    assert!((ratio - 1.1).abs() < 0.01, "{before} then {after}: {ratio}");
+    assert!((ratio - 1.2).abs() < 0.01, "{before} then {after}: {ratio}");
 }
 
 #[test]

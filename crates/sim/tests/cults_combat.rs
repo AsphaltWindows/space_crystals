@@ -63,8 +63,8 @@ fn current(t: &TestSim, id: ObjectId) -> Option<OrderKind> {
 
 /// A debug-spawned Militant fights a Peacekeeper to a result. Player 1's Militant and player
 /// 2's Peacekeeper, debug-spawned 3 grid units apart, within both their Ranges of 4, take each other by auto-targeting.
-/// The Militant's 4 damage loses 1 to the Peacekeeper's PointArmor, 3 a shot, one every 16 ticks; the Peacekeeper's 10
-/// meet no armour, one shot every 34 ticks, and its fifth takes the Militant's 45 HP. The Militant dies; the
+/// The Militant's 4 damage loses 1 to the Peacekeeper's PointArmor, 3 a shot, one every 20 ticks; the Peacekeeper's 8
+/// meet no armour, one shot every 32 ticks, and its sixth takes the Militant's 45 HP. The Militant dies; the
 /// Peacekeeper stands, with 50 HP less what the Militant's shots took, and nothing else hit it.
 #[test]
 fn a_militant_fights_a_peacekeeper_to_a_result() {
@@ -86,7 +86,7 @@ fn a_militant_fights_a_peacekeeper_to_a_result() {
         })
         .collect();
     assert_eq!(died, [(militant, ObjectKind::Militant)]);
-    assert_eq!(hits_on(&t, militant), [10.0; 5], "five shots of 10, no armour");
+    assert_eq!(hits_on(&t, militant), [8.0; 6], "six shots of 8, no armour");
     let taken = hits_on(&t, peacekeeper);
     assert!(
         taken.len() >= 4 && taken.iter().all(|&damage| damage == 3.0),
@@ -99,8 +99,12 @@ fn a_militant_fights_a_peacekeeper_to_a_result() {
 /// The Gunner ordered to attack a Peacekeeper of player 2 that hugs it, 16 su off (auto-targeting off: the Peacekeeper
 /// doesn't fight back). `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`: it walks
 /// straight away from the Peacekeeper, never firing while it is within 2 grid units, its Attack order running all the
-/// while; then it stops within its Range and fires, and its shot takes 16 less the Peacekeeper's PointArmor 1. It
-/// stands while it attacks. It fires from MinRange + 1 grid unit, 3 grid units off.
+/// while; then it stops within its Range and fires, and its shot takes 14 less the Peacekeeper's PointArmor 1. It
+/// fires from MinRange + 1 grid unit, 3 grid units off. Its order engages the Peacekeeper again in the tick after its
+/// last step (the order step runs before the movement step), and its attack sequence starts then: its hit lands at the
+/// end of its Firing, Aim 18 + Firing 2 ticks on (`factions/cults/units/gunner.md > AttackAttributes`,
+/// `systems/combat.md > AttackPhase`). It stands while it attacks, one shot every Aim + Firing + Cooldown 14 +
+/// Reload 14, 48 ticks.
 #[test]
 fn a_gunner_backs_off_from_a_target_inside_its_min_range_then_fires() {
     let (gunner, target) = (ObjectId(1), ObjectId(2));
@@ -117,10 +121,15 @@ fn a_gunner_backs_off_from_a_target_inside_its_min_range_then_fires() {
         .order_at(2, P1, &[gunner], OrderKind::Attack(target), false)
         .run_until(2);
     assert!(distance(&t, gunner, target) < gu(MIN_RANGE_GU));
+    let mut last_step = 0;
     while attacks(&t, gunner, target).is_empty() {
         assert!(t.sim().tick() < 240, "it never fired\n{}", t.ascii(None));
         let before = distance(&t, gunner, target);
+        let was = t.sim().object(gunner).unwrap().pos;
         t.step();
+        if t.sim().object(gunner).unwrap().pos != was {
+            last_step = t.sim().tick();
+        }
         assert_eq!(
             current(&t, gunner),
             Some(OrderKind::Attack(target)),
@@ -143,10 +152,16 @@ fn a_gunner_backs_off_from_a_target_inside_its_min_range_then_fires() {
     );
     let stood = t.sim().object(gunner).unwrap().pos;
     assert!(stood.x < start.x && stood.y == start.y, "straight back: {stood}");
-    assert_eq!(hits_on(&t, target), [15.0], "16 less PointArmor 1");
+    assert_eq!(hits_on(&t, target), [13.0], "14 less PointArmor 1");
+    let first = last_step + 18 + 2;
+    assert_eq!(attacks(&t, gunner, target), [first], "Aim + Firing after its last step");
     t.run(120);
     assert_eq!(t.sim().object(gunner).unwrap().pos, stood, "it stands while it attacks");
-    assert!(attacks(&t, gunner, target).len() >= 2);
+    assert_eq!(
+        attacks(&t, gunner, target),
+        [first, first + 48, first + 96],
+        "one shot every 48 ticks"
+    );
 }
 
 /// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`. The Gunner stands with its back

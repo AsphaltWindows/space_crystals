@@ -6,19 +6,19 @@ use super::*;
 
 const RS1: Tech = Tech::ReinforcedStructuresL1;
 
-/// A 2x2 Arsenal reads 1 / 4 and a Peacekeeper's 10-damage shot (single-target, PointArmor) does 9 to it; Reinforced
-/// Structures 1 completes at Advanced Mechanics, and it reads 2 / 8 and the shot does 8.
+/// A 2x2 Arsenal reads 1 / 4 and a Peacekeeper's 8-damage shot (single-target, PointArmor) does 7 to it; Reinforced
+/// Structures 1 completes at Advanced Mechanics, and it reads 2 / 8 and the shot does 6.
 #[test]
 fn reinforced_structures_1_raises_a_2x2_arsenal_to_2_and_8_and_takes_1_off_a_shot() {
     let mut t = started(gdo());
     let arsenal = spawn(&mut t, ObjectKind::Arsenal, P1, tile(20, 12));
     assert_eq!(armor(&t, arsenal), Armor { point: 1.0, full: 4.0 });
-    assert_eq!(next_hit(&mut t, ObjectKind::Peacekeeper, arsenal), 9.0);
+    assert_eq!(next_hit(&mut t, ObjectKind::Peacekeeper, arsenal), 7.0);
 
     research_to_completion(&mut t, RS1, L1_FRAMES);
     assert_eq!(techs(&t), [RS1]);
     assert_eq!(armor(&t, arsenal), Armor { point: 2.0, full: 8.0 });
-    assert_eq!(next_hit(&mut t, ObjectKind::Peacekeeper, arsenal), 8.0);
+    assert_eq!(next_hit(&mut t, ObjectKind::Peacekeeper, arsenal), 6.0);
 }
 
 /// With Reinforced Structures 1 completed, a 1x1 Extraction Plate reads 3 / 3 (was 2 / 2), and a Bunker's site reads

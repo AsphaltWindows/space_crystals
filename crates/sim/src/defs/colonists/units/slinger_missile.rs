@@ -61,15 +61,15 @@ pub(crate) const MISSILE_SALVO: AttackAttrs = AttackAttrs {
     attack_type: AttackType::HeadDisjointed,
     target_domain: TargetDomain::Air,
     target_type: TargetType::SingleTarget,
-    damage: 6.0,
+    damage: 5.0,
     range: 6.0,
     projectile_speed: Some(per_sec(256.0)),
-    aim_ticks: secs(0.125),
-    firing_ticks: secs(0.375),
-    cooldown_ticks: secs(0.125),
-    reload_ticks: secs(0.875),
+    aim_ticks: secs(3.0 / 32.0),
+    firing_ticks: secs(3.0 / 32.0),
+    cooldown_ticks: secs(4.0 / 32.0),
+    reload_ticks: secs(22.0 / 32.0),
     hit_count: 3,
-    hit_interval: secs(0.125) as u8,
+    hit_interval: secs(1.0 / 32.0) as u8,
     // `factions/colonists/units/slinger_missile.md`: Antimatter Generators
     // (`factions/colonists/structures/exophysics_engine.md > Research`).
     upgrade: Some(WeaponUpgrade {
@@ -139,14 +139,14 @@ mod tests {
                 salvo.hit_count,
                 salvo.hit_interval
             ),
-            (AttackType::HeadDisjointed, TargetDomain::Air, 3, 4)
+            (AttackType::HeadDisjointed, TargetDomain::Air, 3, 1)
         );
         assert_eq!(
             (salvo.damage, salvo.range, salvo.projectile_speed),
-            (6.0, 6.0, Some(8.0))
+            (5.0, 6.0, Some(8.0))
         );
         let cycle = salvo.aim_ticks + salvo.firing_ticks + salvo.cooldown_ticks + salvo.reload_ticks;
-        assert_eq!(cycle, 48);
+        assert_eq!(cycle, 32);
         let rifle = ObjectKind::SlingerRifle.def().unit.as_ref().unwrap().attack;
         assert_eq!(rifle, ObjectKind::RifleLegionnaire.def().unit.as_ref().unwrap().attack);
         assert_eq!(

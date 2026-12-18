@@ -61,7 +61,7 @@ fn w_q_q_gives_the_first_militant_in_enhanced_constitution_for_25_space_crystals
     );
     assert!(in_the_exit(militant.pos), "in the doorway of side C: {}", militant.pos);
     assert_eq!(hp(&t, order[0]), (65.0, 65.0));
-    assert_eq!(stats(&t, order[0]), (Some(65.0), 4.0, 4, 1.7));
+    assert_eq!(stats(&t, order[0]), (Some(65.0), 4.0, 2, 1.7));
     assert!(!(t.events().iter()).any(|(_, e)| matches!(e, SimEvent::KindChanged { .. })));
     assert!(exits(&t).is_empty(), "augmented, not let out");
     assert_eq!((inside(&t, A1), reserved(&t, A1)), (order[1..].to_vec(), Vec::new()));
@@ -117,7 +117,7 @@ fn both_gives_a_recruit_55_max_hp_4_damage_a_speed_of_2_3_and_14_ticks_of_firing
         (recruit.kind, recruit.augmentation),
         (RECRUIT, Augmentation::of(RecruitKind::Both))
     );
-    assert_eq!(stats(&t, order[0]), (Some(55.0), 4.0, 14, 2.3));
+    assert_eq!(stats(&t, order[0]), (Some(55.0), 4.0, 4, 2.3));
     assert_eq!(hp(&t, order[0]), (55.0, 55.0));
     assert_eq!(inside(&t, A1), [order[1]]);
     assert_eq!(t.sim().pool_counts_of(A1, RECRUIT), [1, 0, 0, 0]);
@@ -145,7 +145,7 @@ fn improved_metabolism_caps_a_hurt_recruit_s_hp_and_never_kills() {
     assert_eq!(hp(&t, scratched), (35.0, 35.0), "capped");
     assert_eq!(hp(&t, wounded), (below, 35.0), "unchanged");
     for unit in [scratched, wounded] {
-        assert_eq!(stats(&t, unit), (Some(35.0), 2.0, 12, 2.6));
+        assert_eq!(stats(&t, unit), (Some(35.0), 2.0, 3, 2.6));
     }
     assert!(!(t.events().iter()).any(|(_, e)| matches!(e, SimEvent::Died { .. })));
 }

@@ -43,10 +43,10 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 3.0,
             range: MELEE_CONTACT_GU,
-            aim_ticks: secs(0.125),
-            firing_ticks: secs(0.5),
-            cooldown_ticks: secs(0.0625),
-            reload_ticks: secs(0.0625),
+            aim_ticks: secs(4.0 / 32.0),
+            firing_ticks: secs(4.0 / 32.0),
+            cooldown_ticks: secs(12.0 / 32.0),
+            reload_ticks: secs(4.0 / 32.0),
             ..AttackAttrs::BASE
         }),
         // `factions/cults/overview.md > CultsResources > Unit Control`: every Cults unit counts against its originating
@@ -126,7 +126,7 @@ mod tests {
             (attack.range, attack.min_range, attack.projectile_speed),
             (MELEE_CONTACT_GU, 0.0, None)
         );
-        assert_eq!(timings(&attack), ((4, 16, 2, 2), 24), "one blow every 12 frames");
+        assert_eq!(timings(&attack), ((4, 4, 12, 4), 24), "one blow every 24 frames");
         let def = ObjectKind::Recruit.def();
         assert_eq!(def.name, "Recruit");
         let worker = def.unit.as_ref().unwrap().worker.expect("a worker");

@@ -43,17 +43,17 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
-        // The pistol: one shot every 20 frames, a third of a Guard's damage per second (the numbers are placeholders).
+        // The pistol: one shot every 28 frames (`systems/units.md > Infantry relationships > Phase splits`).
         attack: Some(AttackAttrs {
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
             target_domain: TargetDomain::Ground,
             target_type: TargetType::SingleTarget,
             damage: 5.0,
             range: 2.0,
-            aim_ticks: secs(0.1875),
-            firing_ticks: secs(0.0625),
-            cooldown_ticks: secs(0.125),
-            reload_ticks: secs(0.875),
+            aim_ticks: secs(3.0 / 32.0),
+            firing_ticks: secs(2.0 / 32.0),
+            cooldown_ticks: secs(2.0 / 32.0),
+            reload_ticks: secs(21.0 / 32.0),
             ..AttackAttrs::BASE
         }),
         tunnel_space_cost: Some(1),
@@ -165,6 +165,6 @@ mod tests {
             (attack.range, attack.min_range, attack.projectile_speed),
             (2.0, 0.0, None)
         );
-        assert_eq!(timings(&attack), ((6, 2, 4, 28), 40), "one shot every 20 frames");
+        assert_eq!(timings(&attack), ((3, 2, 2, 21), 28), "one shot every 28 frames");
     }
 }

@@ -168,7 +168,7 @@ ticks spent in it. Hashed and serialized like all state.
   counts, including those on a unit another hit has killed and those of a unit that dies in the same tick.
   `hit_damage` follows `systems/combat.md > SingleTargetDamage` and `systems/combat.md > DamageModifierOrder` (pre-armor
   multipliers, PointArmor, directional multiplier, MinimumDamage); HP is fractional, nothing is rounded. PointArmor is
-  the target's `ObjectDef::armor`, a structure's too: a Peacekeeper's 10 damage takes 9 HP off a Generator and 8 off a
+  the target's `ObjectDef::armor`, a structure's too: a Peacekeeper's 8 damage takes 7 HP off a Generator and 6 off a
   plate. An object at 0 HP or less dies; a structure that dies frees its tiles (the navigation grids are rebuilt).
 - **Shields** (`shields.rs`; `combat/damage.rs`; `systems/combat.md > Shields`): an
   object whose kind has MaxShields (the Colonists') has `Object::shields`, full when it is inserted (and when a save

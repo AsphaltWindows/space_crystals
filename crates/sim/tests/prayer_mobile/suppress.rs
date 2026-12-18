@@ -154,7 +154,7 @@ fn a_suppressed_rocketman_keeps_its_lock_and_fires_once_the_4_s_are_over() {
     assert_eq!(locked_suppressed, locked, "the locking goes on as it would");
     assert_eq!(
         fired_suppressed,
-        c + SUPPRESS_TICKS + 12 + 4 - 1,
+        c + SUPPRESS_TICKS + 8 + 3 - 1,
         "aimed and fired once the 4 s are over"
     );
 }

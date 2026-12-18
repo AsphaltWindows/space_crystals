@@ -51,12 +51,12 @@ pub(crate) const SABRE_LEGIONNAIRE: ObjectDef = ObjectDef {
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Melee),
             target_domain: TargetDomain::Ground,
             target_type: TargetType::SingleTarget,
-            damage: 15.0,
+            damage: 12.0,
             range: MELEE_CONTACT_GU,
-            aim_ticks: secs(0.1875),
-            firing_ticks: secs(0.1875),
-            cooldown_ticks: secs(0.0625),
-            reload_ticks: secs(0.3125),
+            aim_ticks: secs(5.0 / 32.0),
+            firing_ticks: secs(4.0 / 32.0),
+            cooldown_ticks: secs(14.0 / 32.0),
+            reload_ticks: secs(5.0 / 32.0),
             // `factions/colonists/units/legionnaire_sabre.md`: Energy Weapons
             // (`factions/colonists/structures/fusion_core.md > Research`).
             upgrade: Some(WeaponUpgrade {
@@ -87,12 +87,12 @@ mod tests {
                 attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Melee),
                 target_domain: TargetDomain::Ground,
                 target_type: TargetType::SingleTarget,
-                damage: 15.0,
+                damage: 12.0,
                 range: MELEE_CONTACT_GU,
-                aim_ticks: 6,
-                firing_ticks: 6,
-                cooldown_ticks: 2,
-                reload_ticks: 10,
+                aim_ticks: 5,
+                firing_ticks: 4,
+                cooldown_ticks: 14,
+                reload_ticks: 5,
                 // `factions/colonists/units/legionnaire_sabre.md`: Energy Weapons
                 // (`factions/colonists/structures/fusion_core.md > Research`).
                 upgrade: Some(WeaponUpgrade {

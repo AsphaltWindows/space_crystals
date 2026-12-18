@@ -150,7 +150,7 @@ fn assert_speeds(t: &TestSim, id: ObjectId, expected: (f32, u32)) {
 /// A throw at a clump of player 2's infantry 240 su away: a Grenadier (2) and a Guard (3), heavy infantry, 20 su
 /// either side of the point. The thrower doesn't move: its grenade leaves in the tick of the command, from where it
 /// stands, at its grenade's 16 su a tick, and bursts 15 ticks later, without a blast. From then on both move at 60% of
-/// their speed and fire 1.5 times slower (the Grenadier's cycle of 80 is 120), until 160 frames on; then they recover.
+/// their speed and fire 1.5 times slower (the Grenadier's cycle of 48 is 72), until 160 frames on; then they recover.
 #[test]
 fn a_burst_slows_a_clump_of_enemy_infantry_for_160_frames() {
     let (grenadier, guard) = (ObjectId(2), ObjectId(3));
@@ -159,7 +159,7 @@ fn a_burst_slows_a_clump_of_enemy_infantry_for_160_frames() {
         (GUARD, P2, AT + Vec2::new(20.0, 0.0)),
     ]);
     let bare = [speeds(&t, grenadier), speeds(&t, guard)];
-    assert_eq!(bare[0].1, 80);
+    assert_eq!(bare[0].1, 48);
     t.at(2, P1, throw(&[THROWER], AT));
     let burst = until_burst(&mut t);
     assert_eq!(launches(&t), [(2, THROWER, FROM, AT, 2 + 15)], "15 ticks at 16 su");
@@ -171,7 +171,7 @@ fn a_burst_slows_a_clump_of_enemy_infantry_for_160_frames() {
         assert_eq!(buffs(&t, unit), slowed(until), "{unit:?}");
         assert_speeds(&t, unit, slow(bare));
     }
-    assert_eq!(slow(bare[0]).1, 120);
+    assert_eq!(slow(bare[0]).1, 72);
     // The burst's tick is the first of its 160 and `until - 1` the last: the slow ends after it, as Inspire's does.
     t.run_until(until - 2);
     for (unit, bare) in [grenadier, guard].into_iter().zip(bare) {

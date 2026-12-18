@@ -290,7 +290,7 @@ fn a_directory_refused_at_the_start_leaves_the_built_in_rules() {
         app.update();
     }
     assert_eq!(set_rules_ticks(&app), Vec::<Tick>::new());
-    assert_eq!(damage(&app), 10.0);
+    assert_eq!(damage(&app), 8.0);
     let _ = fs::remove_dir_all(&dir);
 }
 

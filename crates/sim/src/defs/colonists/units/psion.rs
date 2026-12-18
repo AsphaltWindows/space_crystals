@@ -57,17 +57,17 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Melee),
             target_domain: TargetDomain::Ground,
             target_type: TargetType::SingleTarget,
-            damage: 30.0,
+            damage: 25.0,
             range: MELEE_CONTACT_GU,
-            aim_ticks: secs(0.25),
-            firing_ticks: secs(0.25),
-            cooldown_ticks: secs(0.125),
-            reload_ticks: secs(0.375),
+            aim_ticks: secs(5.0 / 32.0),
+            firing_ticks: secs(4.0 / 32.0),
+            cooldown_ticks: secs(10.0 / 32.0),
+            reload_ticks: secs(13.0 / 32.0),
             // `factions/colonists/units/psion.md`: Energy Weapons (`factions/colonists/structures/fusion_core.md >
             // Research`).
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::EnergyWeapons,
-                per_level: 3.0,
+                per_level: 4.0,
             }),
             ..AttackAttrs::BASE
         }),
@@ -162,7 +162,7 @@ mod tests {
             attack.attack_type,
             AttackType::FullyConnected(FullyConnectedSubtype::Melee)
         );
-        assert_eq!((attack.target_domain, attack.damage), (TargetDomain::Ground, 30.0));
+        assert_eq!((attack.target_domain, attack.damage), (TargetDomain::Ground, 25.0));
         assert_eq!(
             (
                 attack.aim_ticks,
@@ -170,7 +170,7 @@ mod tests {
                 attack.cooldown_ticks,
                 attack.reload_ticks
             ),
-            (8, 8, 4, 12)
+            (5, 4, 10, 13)
         );
         let disable = unit
             .spells

@@ -43,10 +43,10 @@ pub(crate) const MILITANT: ObjectDef = ObjectDef {
             target_type: TargetType::SingleTarget,
             damage: 4.0,
             range: 3.0,
-            aim_ticks: secs(0.125),
-            firing_ticks: secs(0.125),
-            cooldown_ticks: secs(0.0625),
-            reload_ticks: secs(0.1875),
+            aim_ticks: secs(4.0 / 32.0),
+            firing_ticks: secs(2.0 / 32.0),
+            cooldown_ticks: secs(4.0 / 32.0),
+            reload_ticks: secs(10.0 / 32.0),
             // `factions/cults/structures/gunworks.md > Gun Tuning`.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::GunTuning,
@@ -93,7 +93,7 @@ mod tests {
             (attack.range, attack.min_range, attack.projectile_speed),
             (3.0, 0.0, None)
         );
-        assert_eq!(timings(&attack), ((4, 4, 2, 6), 16), "one shot every 8 frames");
+        assert_eq!(timings(&attack), ((4, 2, 4, 10), 20), "one shot every 20 frames");
         assert_eq!(ObjectKind::Militant.def().name, "Militant");
     }
 }

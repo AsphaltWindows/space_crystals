@@ -205,7 +205,7 @@ fn two_transporters_transport_each_other() {
 fn a_transporter_pushed_by_one_shot_down_in_the_tick_moves_without_a_goal() {
     let mut t = field()
         .spawn(Transporter, Some(P1), point(700.0, 500.0))
-        .spawn(Transporter, Some(P1), point(560.0, 500.0))
+        .spawn(Transporter, Some(P1), point(640.0, 500.0))
         .spawn(Rocketman, Some(P2), point(600.0, 680.0))
         .spawn(Rocketman, Some(P2), point(640.0, 680.0))
         .spawn(Rocketman, Some(P2), point(680.0, 680.0))

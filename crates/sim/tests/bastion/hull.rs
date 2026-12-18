@@ -41,6 +41,6 @@ fn hits_on_its_front_do_less_than_hits_on_its_rear() {
     let rear = shot_from(Vec2::new(-3.0 * GU, 0.0));
     let tuning = &sc_sim::tuning::combat::BUILTIN;
     assert!(front < rear, "front {front}, rear {rear}");
-    assert_eq!(front, (16.0 - 3.0) * tuning.directional_front);
-    assert_eq!(rear, (16.0 - 3.0) * tuning.directional_rear);
+    assert_eq!(front, (14.0 - 3.0) * tuning.directional_front);
+    assert_eq!(rear, (14.0 - 3.0) * tuning.directional_rear);
 }

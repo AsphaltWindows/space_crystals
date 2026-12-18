@@ -63,9 +63,9 @@ fn a_militant_with_enhanced_constitution_has_65_max_hp_and_105_at_level_2() {
     assert_eq!((o.max_hp(), o.max_hp_with(Research::NONE)), (Some(45.0), Some(65.0)));
 }
 
-/// Both at no research are +1 Constitution / +1 Metabolism: a Recruit of MaxHP 55, Damage 4, FiringDuration 14 (its
-/// cycle 21) and MaxSpeed 2.3 (a Plain one's 45, 3, 16 and 2). With Improved Metabolism at Level 2 instead (+6
-/// Metabolism / −3 Constitution), MaxHP 15, Damage 0, FiringDuration 9 (its cycle 13) and MaxSpeed 3.8: there are no
+/// Both at no research are +1 Constitution / +1 Metabolism: a Recruit of MaxHP 55, Damage 4, FiringDuration 4 (its
+/// cycle) and MaxSpeed 2.3 (a Plain one's 45, 3, 4 and 2). With Improved Metabolism at Level 2 instead (+6
+/// Metabolism / −3 Constitution), MaxHP 15, Damage 0, FiringDuration 2 and MaxSpeed 3.8: there are no
 /// floors on the results.
 #[test]
 fn a_recruit_s_amounts_follow_its_augmentations() {
@@ -73,11 +73,11 @@ fn a_recruit_s_amounts_follow_its_augmentations() {
     augment(&mut t, RECRUIT, RecruitKind::Both);
     let research = t.sim().research();
     assert_eq!(object(&t, RECRUIT).increments(research), Increments::new(1, 1));
-    assert_eq!(recruit_stats(object(&t, RECRUIT), research), (Some(55.0), 4.0, 14, 2.3));
-    assert_eq!(recruit_stats(object(&t, PLAIN), research), (Some(45.0), 3.0, 16, 2.0));
+    assert_eq!(recruit_stats(object(&t, RECRUIT), research), (Some(55.0), 4.0, 4, 2.3));
+    assert_eq!(recruit_stats(object(&t, PLAIN), research), (Some(45.0), 3.0, 4, 2.0));
     augment(&mut t, PLAIN, RecruitKind::Metabolism);
     let l2 = levels(Level::NoResearch, Level::L2);
-    assert_eq!(recruit_stats(object(&t, PLAIN), l2), (Some(15.0), 0.0, 9, 3.8));
+    assert_eq!(recruit_stats(object(&t, PLAIN), l2), (Some(15.0), 0.0, 2, 3.8));
     assert_eq!(hp(&t, PLAIN), (35.0, 35.0), "at no research, −1 Constitution increment");
 }
 

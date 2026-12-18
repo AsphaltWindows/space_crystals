@@ -76,7 +76,7 @@ fn fire_from_under_the_same_cloud_hits_in_full() {
 
 /// For a projectile, that is judged by its position at launch. Player 2's Grenadier (3) throws from under player 1's
 /// cloud at player 1's Militant (2) there and walks out of the cloud while the grenade flies: its blast hits in full,
-/// its share of 100 over its 40-su circle on the Militant's 24x24 box. A second one (4) throws from outside: its blast
+/// its share of 75 over its 48-su circle on the Militant's 24x24 box. A second one (4) throws from outside: its blast
 /// goes into the buffer. The thrower stands 3 su inside the cloud's edge: its grenade flies 512 su a second,
 /// so it lands before a walk of more than a few su can take the thrower out.
 #[test]
@@ -107,7 +107,7 @@ fn a_grenade_is_judged_by_where_it_was_thrown_from() {
         thrower.distance(Vec2::new(400.0, 400.0)) > RADIUS,
         "out of the cloud as it lands: {thrower}"
     );
-    let share = 100.0 * (576.0 / (std::f32::consts::PI * 40.0 * 40.0));
+    let share = 75.0 * (576.0 / (std::f32::consts::PI * 48.0 * 48.0));
     let (_, attacker, damage) = hits_on(&t, 2)[0];
     assert_eq!(attacker, 3);
     assert!((damage - share).abs() < 0.01, "in full: {damage} for {share}");
@@ -167,7 +167,7 @@ fn a_release_has_no_direction() {
 }
 
 /// A lowered pop-up turret under a cloud. Player 1's pop-up Laser Turret, lowered in its Tunnel's area, takes a grenade
-/// of player 2's without a cloud, its share of the 100 less its underground armour (6 by the part of it in the blast);
+/// of player 2's without a cloud, its share of the 75 less its underground armour (6 by the part of it in the blast);
 /// under one, nothing at the blast, its share whole in the buffer, and the area minimum at the release.
 #[test]
 fn a_lowered_turret_is_protected_and_takes_its_share() {
@@ -194,12 +194,12 @@ fn a_lowered_turret_is_protected_and_takes_its_share() {
     };
     let open = game(false);
     let taken = 300.0 - hp(&open, turret);
-    assert!(taken > 50.0, "hit hard: {taken}");
+    assert!(taken > 30.0, "hit hard: {taken}");
     let mut t = game(true);
     let absorbed = buffer(&t, 4);
     assert_eq!(hp(&t, turret), 300.0, "protected");
     assert!(
-        absorbed > taken && absorbed < 100.0,
+        absorbed > taken && absorbed < 75.0,
         "its share, armour and all, into the buffer: {absorbed}"
     );
     step_until(&mut t, 18, "the release", |t| !releases(t).is_empty());

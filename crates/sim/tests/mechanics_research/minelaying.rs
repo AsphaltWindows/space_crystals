@@ -31,12 +31,19 @@ fn grant(t: &mut TestSim, tech: Tech) {
     assert!(techs(t).contains(&tech));
 }
 
-/// A mine laid before the research reads 12 / 12 and takes 6 of a Guard's 18; Advanced Minelaying completes, and it
-/// reads 16 / 16 and takes 2.
+/// A mine laid before the research reads 12 / 12 and takes 13 of a Psion's 25; Advanced Minelaying completes, and it
+/// reads 16 / 16 and takes 9. A Psion's strike sets the mine off, so the second reading is on a second mine,
+/// laid before the research too.
 #[test]
 fn advanced_minelaying_raises_a_laid_mines_armour_to_16_and_16() {
     let mut t = started(gdo());
     let mine = mine_in_sight(&mut t);
+    let other = spawn(
+        &mut t,
+        ObjectKind::Mine,
+        P1,
+        SpawnAt::Point(Vec2::new(MINE_AT.x, MINE_AT.y + 170.0)),
+    );
     assert_eq!(
         armor(&t, mine),
         Armor {
@@ -44,17 +51,17 @@ fn advanced_minelaying_raises_a_laid_mines_armour_to_16_and_16() {
             full: 12.0
         }
     );
-    assert_eq!(next_hit(&mut t, ObjectKind::Guard, mine), 6.0);
+    assert_eq!(next_hit(&mut t, ObjectKind::Psion, mine), 13.0);
 
     grant(&mut t, MINELAYING);
     assert_eq!(
-        armor(&t, mine),
+        armor(&t, other),
         Armor {
             point: 16.0,
             full: 16.0
         }
     );
-    assert_eq!(next_hit(&mut t, ObjectKind::Guard, mine), 2.0);
+    assert_eq!(next_hit(&mut t, ObjectKind::Psion, other), 9.0);
 }
 
 /// A defeated player's mine turns neutral and keeps Advanced Minelaying's armour, 16 / 16.

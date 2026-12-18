@@ -398,7 +398,7 @@ mod tests {
                 Some((AdaptivePlating, 1.0, 1.0)),
             ),
             (ShieldBattery, vec![], Some((AdaptivePlating, 1.0, 2.0))),
-            (Psion, vec![(EnergyWeapons, 3.0)], Some((AdaptiveSuits, 1.0, 1.0))),
+            (Psion, vec![(EnergyWeapons, 4.0)], Some((AdaptiveSuits, 1.0, 1.0))),
             (Carrier, vec![], Some((AdaptiveSpaceframes, 1.0, 2.0))),
         ];
         assert_eq!(actual, expected);

@@ -73,13 +73,13 @@ fn the_increments_are_the_table_s_at_each_line_s_level() {
 /// `factions/cults/augmentation.md > Increments`, at explicit levels: +10 MaxHP per Constitution increment for every
 /// augmentable unit, +1 melee Damage per increment for an unarmed one, and +15% movement speed per Metabolism
 /// increment, and for an unarmed one +15% attack speed (`systems/combat.md > AttackSpeed`). The Recruit (MaxHP 45,
-/// Damage 3, cycle 24 with FiringDuration 16, MaxSpeed 64/s): Enhanced Constitution at Level 2 is +6/−3 (MaxHP 105,
-/// Damage 9, cycle 44 with FiringDuration 29, MaxSpeed 35.2/s); Improved Metabolism at Level 2 is −3/+6 (MaxHP 15,
-/// Damage 0, cycle 13 with FiringDuration 9, MaxSpeed 121.6/s); both at no research, +1/+1 (MaxHP 55, Damage 4, cycle
-/// 21 with FiringDuration 14, MaxSpeed 73.6/s). At Level 3 (`> Increments`' example): Improved Metabolism is −4/+8
-/// (MaxHP 5, Damage −1, so each hit does the minimum, cycle 11 with FiringDuration 7, MaxSpeed 140.8/s, 2.2 times its
-/// own); Enhanced Constitution +8/−4 (MaxHP 125, Damage 11, cycle 60 with FiringDuration 40, MaxSpeed 25.6/s, 40% of
-/// its own); both sum them, +4/+4 (MaxHP 85, Damage 7, cycle 15 with FiringDuration 10, MaxSpeed 102.4/s).
+/// Damage 3, cycle 24 ticks with FiringDuration 4, MaxSpeed 64/s): Enhanced Constitution at Level 2 is +6/−3 (MaxHP 105,
+/// Damage 9, cycle 44 with FiringDuration 7, MaxSpeed 35.2/s); Improved Metabolism at Level 2 is −3/+6 (MaxHP 15,
+/// Damage 0, cycle 13 with FiringDuration 2, MaxSpeed 121.6/s); both at no research, +1/+1 (MaxHP 55, Damage 4, cycle
+/// 21 with FiringDuration 4, MaxSpeed 73.6/s). At Level 3 (`> Increments`' example): Improved Metabolism is −4/+8
+/// (MaxHP 5, Damage −1, so each hit does the minimum, cycle 11 with FiringDuration 2, MaxSpeed 140.8/s, 2.2 times its
+/// own); Enhanced Constitution +8/−4 (MaxHP 125, Damage 11, cycle 60 with FiringDuration 10, MaxSpeed 25.6/s, 40% of
+/// its own); both sum them, +4/+4 (MaxHP 85, Damage 7, cycle 15 with FiringDuration 3, MaxSpeed 102.4/s).
 #[test]
 fn a_recruit_s_stats_at_explicit_levels() {
     let recruit = ObjectKind::Recruit.def();
@@ -98,34 +98,31 @@ fn a_recruit_s_stats_at_explicit_levels() {
     let l2 = levels(Level::L2, Level::L2);
     assert_eq!(
         stats(RecruitKind::Plain, l2),
-        (45.0, 3.0, (24, 16), per_sec(64.0)),
+        (45.0, 3.0, (24, 4), per_sec(64.0)),
         "nothing without an Augmentation"
     );
     assert_eq!(
         stats(RecruitKind::Constitution, l2),
-        (105.0, 9.0, (44, 29), per_sec(35.2))
+        (105.0, 9.0, (44, 7), per_sec(35.2))
     );
-    assert_eq!(stats(RecruitKind::Metabolism, l2), (15.0, 0.0, (13, 9), per_sec(121.6)));
+    assert_eq!(stats(RecruitKind::Metabolism, l2), (15.0, 0.0, (13, 2), per_sec(121.6)));
     assert_eq!(
         stats(RecruitKind::Both, Levels::NONE),
-        (55.0, 4.0, (21, 14), per_sec(73.6))
+        (55.0, 4.0, (21, 4), per_sec(73.6))
     );
     let l1 = levels(Level::L1, Level::L1);
     assert_eq!(
         stats(RecruitKind::Constitution, l1),
-        (85.0, 7.0, (34, 22), per_sec(44.8))
+        (85.0, 7.0, (34, 6), per_sec(44.8))
     );
-    assert_eq!(
-        stats(RecruitKind::Metabolism, l1),
-        (25.0, 1.0, (15, 10), per_sec(102.4))
-    );
+    assert_eq!(stats(RecruitKind::Metabolism, l1), (25.0, 1.0, (15, 3), per_sec(102.4)));
     let l3 = levels(Level::L3, Level::L3);
-    assert_eq!(stats(RecruitKind::Metabolism, l3), (5.0, -1.0, (11, 7), per_sec(140.8)));
+    assert_eq!(stats(RecruitKind::Metabolism, l3), (5.0, -1.0, (11, 2), per_sec(140.8)));
     assert_eq!(
         stats(RecruitKind::Constitution, l3),
-        (125.0, 11.0, (60, 40), per_sec(25.6))
+        (125.0, 11.0, (60, 10), per_sec(25.6))
     );
-    assert_eq!(stats(RecruitKind::Both, l3), (85.0, 7.0, (15, 10), per_sec(102.4)));
+    assert_eq!(stats(RecruitKind::Both, l3), (85.0, 7.0, (15, 3), per_sec(102.4)));
 }
 
 /// A weapon's attack cycle: Aim + Firing + Cooldown + Reload, frames.
