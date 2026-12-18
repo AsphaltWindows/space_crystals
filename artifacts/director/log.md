@@ -255,3 +255,8 @@
   panel), since research changes a fight's outcome and 0814's check 2 needs it.
 - C3b (the totals) running; C3c (a caster's energy, a Cults unit's augmentation) briefed; C3d (occupants) next.
 - R2 still paused, awaiting the user; one build slot in use.
+
+## 2026-12-17 evening (session resumed after a restart)
+- M21-D had stalled for hours: its QA run never exited (a run that leaves its game never ends), and the restart left it unreported. M21-D2 finished it (the guide, two client tests, the answered marks of Q0304 and Q0305); the Director stopped both hung game processes and the woken duplicate, dropped the script's hanging Edit step, repaired the guide's wrapping (`reflow_md.py` breaks list items) and merged it (`8a56f7b93`, 4962 passed). 0814, 0815, 0817, 0818, 0824, 0825 done.
+- Triaged 0820 to 0830: V1 (objects seen by their edge, with 0828 and 0829), M21-E (Tent, drones, mines), F (Tunnels, with 0830), G (free purchases), the QA hang (item 12), 0826 and 0827 into M19-C. Answered the Art Director's hand-off 0003 (looks per kind: note 0006, A1 queued).
+- The user: the 32 fps first, then everything ready. M17-S3 (Opus) switched the rate (finished by the Director: reflows, fmt, clippy, docs checks; `23c492b63`): 1539 tests fail, sliced by target into T1 to T10 (Sonnet, two at a time, both build slots) and G. T1 (defs by script) and T2 (three modules by hand) each stopped at the context limit after 8 to 19 minutes; T1b and T2b continue. A rule added to every brief: an amount that halves means a run half as long; re-time the run, never the amount.
