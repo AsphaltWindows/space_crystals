@@ -142,9 +142,12 @@ fn a_destroyed_airfield_leaves_its_aircraft_unassigned() {
     let home = order(&hornets[..1], OrderKind::ReturnToBase);
     next(&mut t, P1, home.clone());
     assert_eq!(doing(t.sim(), hornets[0]), Some(OrderKind::ReturnToBase));
-    t.run(secs(1.0));
+    // From the Rebase on it turns from east to its way home at its TurnRate (128° a second): its omni-directional
+    // thrust alone takes it to Omni ÷ DragRatio (16 su a second) at most, and its forward thrust adds once it has
+    // turned about a quarter turn (0.7 s).
+    t.run(secs(0.75));
     assert!(
-        t.mover(hornets[0]).velocity.length() > 0.5,
+        t.mover(hornets[0]).velocity.length() > sc_sim::units::per_sec(16.0),
         "on its way home: {}",
         t.mover(hornets[0]).velocity
     );

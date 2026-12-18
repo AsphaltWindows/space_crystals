@@ -354,10 +354,11 @@ fn these_are_the_hornet_s_numbers_and_its_base_brakes_by_drag() {
     assert!((hornet(true).top - 4.5).abs() < 1e-4);
 }
 
-/// `systems/units.md > DragMovement`. From top speed a Hornet without a goal drifts to rest by its drag alone, `v ← 0.95
-/// v`, about as far as its DragRatio gives (`v × keep / (1 − keep)`, 85.5 su): 85 su in 101 ticks, until a tick's thrust
-/// holds it still. Braking with its thrust, as a ground hover unit does (`v ← 0.95 v − 0.025`), it would stop within 63 su
-/// in 44 ticks; and the Drone still does, within 29 su in 20 ticks.
+/// `systems/units.md > DragMovement`. From top speed a Hornet without a goal drifts to rest by its drag alone, `v ←
+/// 0.95 v`, about as far as its DragRatio gives (`v × keep / (1 − keep)`, 85.5 su): 84.5 su in 87 ticks, until a
+/// frame's thrust at the design's 16 frames a second, 0.05 su a tick (`super::super::creep_speed`), holds it still.
+/// Braking with its thrust, as a ground hover unit does (`v ← 0.95 v − 0.025`), it would stop within 63 su in 44 ticks;
+/// and the Drone still does, within 29 su in 20 ticks.
 #[test]
 fn an_air_hovercraft_drifts_to_rest_by_drag_alone() {
     let model = hornet(true);
@@ -367,7 +368,12 @@ fn an_air_hovercraft_drifts_to_rest_by_drag_alone() {
         (84.0..=86.0).contains(&dist) && dist <= by_drag,
         "{dist} su in {ticks} ticks"
     );
-    assert_eq!(ticks, 101, "{dist} su");
+    // It moves while what its drag leaves is more than that thrust takes.
+    let hold = super::super::creep_speed(model.omni);
+    let moving = std::iter::successors(Some(4.5 * model.keep), |v| Some(v * model.keep))
+        .take_while(|&v| v > hold)
+        .count();
+    assert_eq!((ticks, moving), (87, 87), "{dist} su");
     let (thrust_dist, thrust_ticks) = drift(&hornet(false), 4.5);
     assert!(
         (62.0..=64.0).contains(&thrust_dist) && thrust_ticks == 44,
@@ -380,11 +386,12 @@ fn an_air_hovercraft_drifts_to_rest_by_drag_alone() {
     );
 }
 
-/// Its approach plans the same braking: no thrust against its motion, then the tick that holds it still. It
-/// begins to slow about 89 su before its goal, where braking with its thrust would begin some 68 su before; following
-/// the plan down from top speed, every tick's wish is what its drag keeps of its speed, or more, and it lands exactly
-/// on the goal at a speed one tick's thrust holds still. A goal nearer than that is overrun from top speed, but not
-/// from rest.
+/// Its approach plans the same braking: no thrust against its motion, then the frame's thrust that holds it still
+/// ([`Drag::braking`]), which lands it ([`Drag::lands`]). It begins to slow about 89 su before its goal, where braking
+/// with its thrust would begin some 68 su before; following the plan down from top speed, every tick's wish is what
+/// its drag keeps of its speed, or more, and it lands exactly on the goal at a speed a frame's thrust holds still,
+/// after as many ticks of slowing as its drift takes to rest, give or take two (89 and 87): its last crawl lasts as
+/// long a second at any rate of ticks. A goal nearer than that is overrun from top speed, but not from rest.
 #[test]
 fn braking_by_drag_alone_plans_no_thrust_against_the_motion() {
     let model = hornet(true);
@@ -392,9 +399,11 @@ fn braking_by_drag_alone_plans_no_thrust_against_the_motion() {
     assert!((88.0..=90.0).contains(&at), "{at}");
     let by_thrust = brakes_at(&hornet(false));
     assert!((66.0..=70.0).contains(&by_thrust), "{by_thrust}");
+    let a_frame_s = super::super::creep_speed(model.omni);
+    let (_, drifting) = drift(&model, model.top);
     for goal in [3.0_f32, 30.0, 89.9, 120.0, 400.0] {
         let mut v = if goal > at { model.top } else { 0.0 };
-        let (mut pos, mut ticks) = (0.0_f32, 0);
+        let (mut pos, mut ticks, mut slowing) = (0.0_f32, 0, 0_u32);
         while pos != goal {
             let want = model.approach(goal - pos);
             assert!(want <= model.top && pos < goal, "goal {goal}: at {pos} with {v}");
@@ -404,19 +413,30 @@ fn braking_by_drag_alone_plans_no_thrust_against_the_motion() {
                     "goal {goal} at {pos}: {v} to {want}, braking by thrust"
                 );
             }
-            let (thrust, reached) = model.thrust(Vec2::new(want - v * model.keep, 0.0), Vec2::X);
+            let change = Vec2::new(want - v * model.keep, 0.0);
+            let (thrust, reached) = model.thrust(change, Vec2::X);
+            let reached = reached || model.lands(Vec2::new(want, 0.0), change, Vec2::X);
             v = if reached { want } else { v * model.keep + thrust.x };
             pos = if reached && want == goal - pos { goal } else { pos + v };
             ticks += 1;
+            if v < model.top {
+                slowing += 1;
+            }
             assert!(ticks < 200, "goal {goal}: at {pos} with {v}");
         }
         assert!(
-            v <= model.omni / model.keep + 1e-5,
-            "goal {goal}: one tick's thrust holds it still at {v}"
+            v <= a_frame_s / model.keep + 1e-5,
+            "goal {goal}: a frame's thrust holds it still at {v}"
         );
+        if goal > at {
+            assert!(
+                slowing.abs_diff(drifting) <= 2,
+                "goal {goal}: {slowing} ticks of slowing, {drifting} of drift"
+            );
+        }
     }
-    // The plan of the thrust braking, with no braking thrust: its last step, and the drag alone.
-    let hold = model.omni * PLANNED_BRAKE;
+    // The plan of the thrust braking, with no braking thrust: its last step, at a frame's thrust, and the drag alone.
+    let hold = super::super::creep_speed(model.omni) * PLANNED_BRAKE;
     assert_eq!(
         model.approach(200.0),
         braking_approach(200.0, model.keep, 0.0, hold, model.top)

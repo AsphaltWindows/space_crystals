@@ -252,7 +252,7 @@ pub(crate) fn gdo_supplies() -> Game {
                 // The deliveries: the far station's every 1920 frames from the start, the near one's 1600 frames after
                 // the second chopper emptied it.
                 let (far_every, near_every) = (secs(60.0), secs(50.0));
-                let emptied = 1651;
+                let emptied = 1625;
                 let arrivals = [(far_every, FAR), (emptied + near_every - 1, NEAR), (2 * far_every, FAR)];
                 assert_eq!(seen.arrivals, arrivals);
                 // Each load is taken in the tick after its delivery came, bar the second chopper's first (the 2
@@ -267,15 +267,15 @@ pub(crate) fn gdo_supplies() -> Game {
                 // Each delivery taken in the tick after it came, the landing on the station begun 32 frames before
                 // the touch-down; the second chopper's first landing there in the run it began at once.
                 let landings = [
-                    (1174, SECOND, TOWER_B),
-                    (1619, SECOND, NEAR),
+                    (1161, SECOND, TOWER_B),
+                    (1593, SECOND, NEAR),
                     (1889, FIRST, FAR),
-                    (2081, SECOND, TOWER_B),
-                    (2512, FIRST, TOWER_A),
-                    (3219, SECOND, NEAR),
-                    (3681, SECOND, TOWER_B),
+                    (2042, SECOND, TOWER_B),
+                    (2499, FIRST, TOWER_A),
+                    (3193, SECOND, NEAR),
+                    (3642, SECOND, TOWER_B),
                     (3809, FIRST, FAR),
-                    (4432, FIRST, TOWER_A),
+                    (4418, FIRST, TOWER_A),
                 ];
                 assert_eq!(seen.landings, landings);
                 for &(tick, chopper, at) in &seen.landings {
@@ -289,11 +289,11 @@ pub(crate) fn gdo_supplies() -> Game {
                 let paid = [
                     (666, AGENT, TUNNEL, 1),
                     (1520, AGENT, TUNNEL, 1),
-                    (2113, SECOND, TOWER_B, 2),
-                    (2544, FIRST, TOWER_A, 4),
-                    (3713, SECOND, TOWER_B, 3),
-                    (3773, AGENT, TUNNEL, 1),
-                    (4464, FIRST, TOWER_A, 4),
+                    (2074, SECOND, TOWER_B, 2),
+                    (2531, FIRST, TOWER_A, 4),
+                    (3674, SECOND, TOWER_B, 3),
+                    (3747, AGENT, TUNNEL, 1),
+                    (4450, FIRST, TOWER_A, 4),
                 ];
                 assert_eq!(seen.paid, paid);
             });

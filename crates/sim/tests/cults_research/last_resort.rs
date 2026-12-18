@@ -6,7 +6,7 @@ use super::*;
 use sc_sim::defs::{AreaAbility, OnUnitEffect};
 use sc_sim::shape::Shape;
 use sc_sim::suicide_charge::CONTACT_SU;
-use sc_sim::{Ability, Target, stasis};
+use sc_sim::{Ability, Target, secs, stasis};
 
 const LR: Tech = Tech::LastResort;
 const SEEKER: ObjectKind = ObjectKind::Seeker;
@@ -179,27 +179,32 @@ fn three_seekers_explode_on_the_wall_they_touch() {
 
 /// A Sparrow chasing player 2's Pilgrim flying off ahead of it catches it and explodes on contact: the Pilgrim is hit,
 /// and none of player 1's Recruits, in two rows along the flight that keep the Pilgrim in its sight and one under the
-/// contact, is (an area hit's friendly fire, of the Air domain only).
+/// contact, is (an area hit's friendly fire, of the Air domain only). Each circles from its spawn until its order (a
+/// spawn or an order takes a tick): the Pilgrim, spawned 1/16 s after the Sparrow, is sent east 2.625 s after its
+/// spawn, when its circle has it heading west, and the Sparrow's charge comes 1/16 s after that.
 #[test]
-#[ignore = "fails at 32 frames a second: the Sparrow now catches the Pilgrim at (1527, 1166), not near (400, 975), 71 su from the nearest Recruit; the chase's turning or acceleration looks still at 16"]
 fn a_sparrow_catches_a_moving_aircraft_and_hits_air_only() {
     let mut t = researched();
     let sparrow = spawn(&mut t, SPARROW, P1, at(300.0, 1100.0));
+    run_for(&mut t, secs(1.0 / 16.0) - 1);
     let pilgrim = spawn(&mut t, PILGRIM, P2, at(560.0, 1100.0));
+    let spawned = t.sim().tick();
     let spots = [1100.0, 1350.0].map(|y| (0..20).map(move |i| at(300.0 + 80.0 * i as f32, y)));
     let mut row: Vec<ObjectId> = spots
         .into_iter()
         .flatten()
         .map(|at| spawn(&mut t, RECRUIT, P1, at))
         .collect();
-    // Under where the Pilgrim, turning back from its spawn heading, is caught.
+    // Under where the Pilgrim, turning back east, is caught.
     row.push(spawn(&mut t, RECRUIT, P1, at(400.0, 975.0)));
     let away = Command::Order {
         units: vec![pilgrim],
         kind: OrderKind::Move(Target::Point(Vec2::new(1880.0, 1100.0))),
         queue: false,
     };
+    run_checked(&mut t, spawned + secs(2.625) - 1);
     give(&mut t, P2, away);
+    run_for(&mut t, secs(1.0 / 16.0) - 1);
     give(&mut t, P1, charge(&[sparrow], pilgrim, false));
     let (tick, _) = until_dead(&mut t, sparrow, 1200);
     let blasts = blasts_of(&t, sparrow);

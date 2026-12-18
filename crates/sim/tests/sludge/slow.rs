@@ -65,10 +65,12 @@ fn a_peacekeeper_crossing_the_trail_moves_at_0_6_of_its_speed_in_it_and_for_2_s_
 
 /// The Shadebringer on its own sludge: it drives east to (1000, 800) laying its trail, its Sludge switched off once it
 /// has parked, and backs up over its trail (`OrderKind::Reverse`) to (700, 800). From the tick its centre is in the
-/// trail it holds the slow, and backs up at 0.9 su a tick at most, 0.6 of its ReverseMaxSpeed of 1.5; past the patches
-/// that have gone, and 2 s on, at 1.5. In the same game with its Sludge never on it backs up at 1.5 all the way.
+/// trail it holds the slow, and backs up at 0.9 su a tick at most, 0.6 of its ReverseMaxSpeed of 1.5, once it has
+/// braked to it by its Deceleration of 0.25 su a tick^2 (`movement/wheeled.rs`): parked, it lays its last disc again,
+/// up to the patches' spacing behind its rear edge (`patches`), so it can reach 1.5 before its centre is in the trail
+/// (here 28 su back, then 1.25 and 1.0). Past the patches that have gone, and 2 s on, at 1.5. In the same game with
+/// its Sludge never on it backs up at 1.5 all the way.
 #[test]
-#[ignore = "fails at 32 frames a second: backing into its own trail at the ReverseMaxSpeed of 1.5 su a tick, tick 225 moves 1.25 su, above the slowed cap of 0.9 (the slow does not cap the speed at once)"]
 fn the_shadebringer_is_slowed_backing_up_over_its_own_trail() {
     let run = |sludge_on: bool| {
         let mut t = started(field().spawn(SHADEBRINGER, Some(P1), point(320.0, 800.0)));
@@ -85,16 +87,18 @@ fn the_shadebringer_is_slowed_backing_up_over_its_own_trail() {
     };
     let mut slowed = 0;
     let mut held = false;
+    let mut last = 0.0_f32;
     for (tick, _, until, speed) in run(true) {
-        // Slowed in a tick that ends its slow too.
+        // Slowed in a tick that ends its slow too; faster than its slowed top, it brakes by its Deceleration.
         let top = if until.is_some() || held {
-            REVERSE_TOP * SLOWED
+            (REVERSE_TOP * SLOWED).max(last - 0.25)
         } else {
             REVERSE_TOP
         };
         assert!(speed <= top + 1e-4, "tick {tick}: {speed} su");
         slowed += u32::from(until.is_some());
         held = until.is_some();
+        last = speed;
     }
     assert!(slowed >= 160, "slowed for {slowed} ticks");
     let unslowed = run(false);
@@ -105,8 +109,8 @@ fn the_shadebringer_is_slowed_backing_up_over_its_own_trail() {
 
 /// A Shadebringer crossing another's trail at its ForwardMaxSpeed of 4 su a tick (`movement/wheeled.rs`: never above
 /// ForwardMaxSpeed, and towards the speed the unit wants by at most Deceleration down): from the tick its centre is in
-/// the trail it holds the slow, and brakes by its Deceleration of 0.25 su a tick^2, to 2.4 su, 0.6 of its top speed, which
-/// it keeps until 2 s after it left the trail; then it speeds up to 4 again.
+/// the trail it holds the slow, and brakes by its Deceleration of 0.25 su a tick^2, to 2.4 su, 0.6 of its top speed,
+/// which it keeps until 2 s after it left the trail; then it speeds up to 4 again.
 #[test]
 fn a_shadebringer_crossing_another_s_trail_brakes_to_0_6_of_its_top_speed_and_keeps_it_2_s() {
     let mut t = laying(trail(Faction::Gdo).spawn(SHADEBRINGER, Some(P1), point(600.0, 300.0)));

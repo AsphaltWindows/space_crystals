@@ -41,12 +41,14 @@
 //! **Braking by drag alone** ([`Terms::drag_only`]): the air HoverCraft (`UnitBaseDef::brakes_by_drag`;
 //! `systems/units.md > DragMovement`; `systems/units.md > HoverCraft`) never thrust against their motion to brake.
 //! Without a goal such a unit drifts, its velocity kept by the drag alone, `v ← v × (1 − DragRatio)`, and **Placeholder
-//! (not in the design: how a unit braking by drag alone comes to rest)**: it holds still once a tick's thrust takes all
-//! its drag leaves (the HoverCraft). From top speed the Hornet (9 su a tick, DragRatio 0.1) drifts 80 su in 42 ticks,
-//! about the `v × keep / (1 − keep)` of 81 su its DragRatio gives, where braking with its thrust would stop it within
-//! 60 su in 21 ticks ([`tests`]). Its approach plans the same braking ([`braking_approach`]: no thrust against its
-//! motion, then the tick that holds it still), so it begins to slow about 89 su before its goal, and lands on it. On
-//! its way it still thrusts towards the step it wants: that steers it, round a corner or back to a goal it has passed.
+//! (not in the design: how a unit braking by drag alone comes to rest)**: it holds still once a frame's thrust at the
+//! design's 16 frames a second takes all its drag leaves (the HoverCraft; [`Drag::braking`]), so as soon a second at
+//! any rate of ticks. From top speed the Hornet (4.5 su a tick, DragRatio 0.05) drifts 84.5 su in 87 ticks, about the
+//! `v × keep / (1 − keep)` of 85.5 su its DragRatio gives, where braking with its thrust would stop it within 63 su in
+//! 44 ticks ([`tests`]). Its approach plans the same braking ([`braking_approach`]: no thrust against its
+//! motion, then the frame's thrust that holds it still, which lands it: [`Drag::lands`]), so it begins to slow about
+//! 89 su before its goal, and lands on it after as many ticks of slowing as its drift takes. On its way it still
+//! thrusts towards the step it wants: that steers it, round a corner or back to a goal it has passed.
 //!
 //! Float rules (`docs/movement.md > 7`): `+ − × ÷` and `sqrt` only, but for the facing's unit vector, which goes
 //! through `sc_sim::math`. Every position is committed through the same predicates as any other move
@@ -145,23 +147,43 @@ impl Drag {
     /// (`super::creep_speed`), as fast a second whatever the rate of ticks; else the model itself.
     fn starting(&self, momentum: Vec2) -> Self {
         if self.pressed && momentum == Vec2::ZERO {
-            Self {
-                forward: super::creep_speed(self.forward),
-                omni: super::creep_speed(self.omni),
-                ..*self
-            }
+            self.a_frame_s()
         } else {
             *self
         }
     }
 
+    /// The model whose thrust is a frame's at the design's 16 frames a second (`super::creep_speed`), as much a
+    /// second at any rate of ticks: the un-sticking creep's ([`Drag::starting`]), and what holds still and lands a
+    /// unit braking by its drag alone ([`Drag::braking`], [`Drag::lands`]).
+    fn a_frame_s(&self) -> Self {
+        Self {
+            forward: super::creep_speed(self.forward),
+            omni: super::creep_speed(self.omni),
+            ..*self
+        }
+    }
+
     /// The speed the unit approaches a goal `dist` space units away at ([`braking_approach`]), braking with
-    /// [`PLANNED_BRAKE`] of its omni-directional thrust, or by its drag alone, and holding still with as
-    /// much of it.
+    /// [`PLANNED_BRAKE`] of its omni-directional thrust and holding still with as much of it; or, braking by its drag
+    /// alone, holding still with as much of a frame's ([`Drag::braking`]), which lands it ([`Drag::lands`]).
     pub(super) fn approach(&self, dist: f32) -> f32 {
-        let hold = self.omni * PLANNED_BRAKE;
-        let brake = if self.drag_only { 0.0 } else { hold };
+        let (brake, hold) = if self.drag_only {
+            (0.0, self.a_frame_s().omni * PLANNED_BRAKE)
+        } else {
+            (self.omni * PLANNED_BRAKE, self.omni * PLANNED_BRAKE)
+        };
         braking_approach(dist, self.keep, brake, hold, self.top)
+    }
+
+    /// Whether a unit braking by its drag alone lands its step `step`, the change `change` from what its drag keeps
+    /// of its velocity, facing along the unit vector `facing`: a step its approach lands on its goal with, no longer
+    /// than its last ([`braking_approach`]: `hold / keep`), reached by the frame's thrust that holds it still.
+    fn lands(&self, step: Vec2, change: Vec2, facing: Vec2) -> bool {
+        let a_frame_s = self.a_frame_s();
+        self.drag_only
+            && step.length() * self.keep <= a_frame_s.omni * PLANNED_BRAKE
+            && a_frame_s.thrust(change, facing).1
     }
 
     /// Step 3 of the scheme: the thrust nearest to `want`, the change of velocity the unit would like, with the
@@ -213,10 +235,9 @@ impl Drag {
         } else {
             math::turn_toward(facing, math::wrap_angle(math::vector_angle(step)), turn_rate).angle
         };
-        let kept = mover.momentum * self.keep;
-        let (thrust, reached) = self
-            .starting(mover.momentum)
-            .thrust(step - kept, math::facing_vector(*facing));
+        let (kept, ahead) = (mover.momentum * self.keep, math::facing_vector(*facing));
+        let (thrust, reached) = self.starting(mover.momentum).thrust(step - kept, ahead);
+        let reached = reached || self.lands(step, step - kept, ahead);
         if reached && !probe.slid {
             mover.momentum = step;
             return (probe, turned);
@@ -277,24 +298,24 @@ impl Drag {
     }
 
     /// The velocity of a tick's braking off `momentum`, facing `facing` ([`Drag::coast`] before what blocks it), and
-    /// whether it stops.
+    /// whether it stops. A unit braking by its drag alone holds still once a frame's thrust at the design's 16 frames
+    /// a second (`super::creep_speed`) takes all its drag leaves (module docs), as soon a second at any rate of ticks.
     pub(super) fn braking(&self, momentum: Vec2, facing: f32) -> (Vec2, bool) {
         let kept = momentum * self.keep;
-        let (thrust, stopped) = self.thrust(-kept, math::facing_vector(facing));
-        let velocity = if stopped {
-            Vec2::ZERO
-        } else if self.drag_only {
-            kept
-        } else {
-            kept + thrust
-        };
-        (velocity, stopped)
+        let facing = math::facing_vector(facing);
+        if self.drag_only {
+            let stopped = self.a_frame_s().thrust(-kept, facing).1;
+            return (if stopped { Vec2::ZERO } else { kept }, stopped);
+        }
+        let (thrust, stopped) = self.thrust(-kept, facing);
+        (if stopped { Vec2::ZERO } else { kept + thrust }, stopped)
     }
 
     /// Steps 2 to 4 for a unit that isn't steering this tick (no goal, no path yet, held by its attack) and still has
     /// momentum: it brakes, thrusting against its motion, or by its drag alone (module docs), and moves by what is
-    /// left, as far as tiles and units allow. It stands once a tick's thrust takes all that the drag left, or when it
-    /// meets a tile or a unit. The facing stays as it is.
+    /// left, as far as tiles and units allow. It stands once a tick's thrust takes all that the drag left (by its drag
+    /// alone, a frame's at 16 frames a second: [`Drag::braking`]), or when it meets a tile or a unit. The facing stays
+    /// as it is.
     pub(super) fn coast(
         &self,
         pos: &mut Vec2,

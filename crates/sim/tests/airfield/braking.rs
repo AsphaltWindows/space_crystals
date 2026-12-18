@@ -36,9 +36,10 @@ fn stop_after(t: &mut TestSim, n: u32, ticks: u32, keep_at_least: f32) -> (f32, 
 }
 
 /// A Hornet near its top speed of 4.5 su a frame, ordered to Stop, drifts to rest by drag alone (`v ← 0.95 v` a frame),
-/// about the `v × keep / (1 − keep)` its DragRatio gives: 85 su in 102 frames, of 85.5; braking with its thrust it
-/// would slow to 4 su in the first. A Colonists Drone, a ground hover unit (HoverVehicle), still brakes with its thrust
-/// and stops well short of what its drag alone would give.
+/// about the `v × keep / (1 − keep)` its DragRatio gives: 84.5 su of 85.5, in 88 frames (2.75 s), until a frame's
+/// OmniDirectionalAcceleration at the design's 16 frames a second (1.6 su a second) takes what its drag leaves and
+/// holds it still; braking with its thrust it would slow to 4 su in the first. A Colonists Drone, a ground hover unit
+/// (HoverVehicle), still brakes with its thrust and stops well short of what its drag alone would give.
 #[test]
 fn a_hornet_drifts_to_rest_by_drag_alone_and_a_ground_hover_unit_brakes() {
     let mut t = field(|builder| {
@@ -54,7 +55,12 @@ fn a_hornet_drifts_to_rest_by_drag_alone_and_a_ground_hover_unit_brakes() {
         drift > by_drag - 2.0 && drift <= by_drag + 1e-3,
         "{drift} su from {speed} ({by_drag})"
     );
-    assert!((100..=104).contains(&ticks), "{ticks} ticks");
+    // It moves while its drag leaves more than that thrust takes, and holds still in the tick after.
+    let hold = sc_sim::units::per_sec(25.6 / 16.0);
+    let drifting = std::iter::successors(Some(speed * keep), |v| Some(v * keep))
+        .take_while(|&v| v > hold)
+        .count();
+    assert_eq!((ticks, drifting + 1), (88, 88), "{drift} su from {speed}");
 
     let (speed, drift, _) = stop_after(&mut t, 8, secs(3.75), 0.0);
     let keep = 1.0 - drone_drag_ratio();
