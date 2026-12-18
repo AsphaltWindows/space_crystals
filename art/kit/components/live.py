@@ -34,6 +34,12 @@ VIEWS = {                      # direction from the figure to the eye, and the i
     'left': ((0, 1, 0), (0, 0, 1)),
     'top': ((0, 0, 1), (-1, 0, 0)),           # the figure's front toward the bottom of the image
 }
+GAME_ELEVATION = 53.13       # the game camera's (core/art_direction.md > Projection)
+for _n, _az in (('g_front', 0), ('g_fl', 45), ('g_left', 90), ('g_bl', 135), ('g_back', 180), ('g_br', 225),
+                ('g_right', 270), ('g_fr', 315)):     # eight of the game's facings, the camera's azimuth round the figure
+    _e, _a = math.radians(GAME_ELEVATION), math.radians(_az)
+    VIEWS[_n] = ((math.cos(_e) * math.cos(_a), math.cos(_e) * math.sin(_a), math.sin(_e)),
+                 (-math.sin(_e) * math.cos(_a), -math.sin(_e) * math.sin(_a), math.cos(_e)))
 
 
 def _reload(names):

@@ -9,6 +9,8 @@ which the body's three trunk segments take at the waist; the head turns as the c
 
 Places in base su at the biped's rest pose: front +X, the figure's left +Y.
 """
+import math
+
 import bpy
 from mathutils import Matrix, Vector
 
@@ -39,16 +41,26 @@ def holstered_rifle_frame():
 
 # -- the sabre ----------------------------------------------------------------------------------------------------
 
+SABRE_LIFT, SABRE_SWING = 12.0, 10.0     # degrees: the sabre turned up and toward the figure's left on its fists
+
+
 def sabre_frame():
-    """The sabre at the ready (L3-N-LC28): its guard where the old kit's was, the hilt along the old hilt's line, the
-    blade curving up toward the old blade's tip."""
+    """The sabre at the ready (L3-N-LC28): the hilt along the old hilt's line, its guard where the old kit's was, then
+    the whole turned on the fists' midpoint, up SABRE_LIFT and toward the figure's left SABRE_SWING: the component's
+    blade runs straight for its first third, so on the old line its tip fell 2.9 su below the old tip and the blade
+    lay along the front-left facings' line of sight (3.6 native px there). Turned, it stands at about the painting's
+    55-60 degrees on screen at the concept's facing (assembly review, Opus)."""
     x = L.HILT_DIR.normalized()
     z = L.TIP_DIR - L.TIP_DIR.dot(x) * x
     z.normalize()
     y = z.cross(x)
     m = Matrix((x, y, z)).transposed().to_4x4()
     m.translation = L.GUARD
-    return m
+    mid = m @ ((Vector(colonist_sabre.FISTS[0]) + Vector(colonist_sabre.FISTS[1])) / 2)
+    hx = m.to_3x3() @ Vector((1.0, 0.0, 0.0))
+    side = Vector((-hx.y, hx.x, 0.0)).normalized()
+    r = Matrix.Rotation(math.radians(SABRE_SWING), 4, 'Z') @ Matrix.Rotation(math.radians(-SABRE_LIFT), 4, side)
+    return Matrix.Translation(mid) @ r @ Matrix.Translation(-mid) @ m
 
 
 SHEATH_MOUTH = Vector((0.9, -3.4, 19.4))         # the scabbard's mouth at the right hip (the old kit's, L5-N-LG7)
@@ -79,7 +91,7 @@ def sheathed_sabre(sk, M):
             data = o.data
             bpy.data.objects.remove(o, do_unlink=True)
             bpy.data.meshes.remove(data)
-    keep.append(geo.tube('scabbard', [U.p(q) for q in [SHEATH_MOUTH] + SCABBARD], U.s(0.72), U.s(0.22),
+    keep.append(geo.tube('scabbard', [U.p(q) for q in [SHEATH_MOUTH] + SCABBARD], U.s(0.95), U.s(0.3),
                          M['scabbard'], segs=10, flat=0.5, up=(0.3, 0.0, 1.0)))
     return keep
 
@@ -88,11 +100,16 @@ def sheathed_sabre(sk, M):
 
 TAIL_AXIS = Vector((-0.83, 0.55, 0.0)).normalized()   # square to the tail's reach in plan (colonist_tail)
 TAIL_LIFT = 3.0                                       # degrees per su of the hips' drop: a small lift (colonist_tail)
+TAIL_BACK = 4.0      # degrees per su the right foot swings back past 5.5 su: the tail clears the trailing leg
+HEAD_TURN = {'sabre': -10.0, 'rifle': 24.0}    # the rifle's visor on the sights (L.HEAD_TURN is the old kit's)
 
 
 def tail_swing(sk, k, yaw):
-    """The run's tail: lifted a little as the hips drop, swinging against the hips."""
+    """The run's tail: lifted a little as the hips drop, pitched back as the right foot swings back behind the hips
+    (4, 26 and 12 degrees at k0-k2: otherwise it goes through the trailing thigh and calf at k1), swinging against
+    the hips."""
     sk.turn('tail', tuple(TAIL_AXIS), TAIL_LIFT * biped.DROP[k])
+    sk.turn('tail', (0, 1, 0), TAIL_BACK * max(0.0, -biped.FOOT[k][0] - 5.5))
     sk.turn('tail', (0, 0, 1), -1.2 * yaw)
 
 
@@ -117,7 +134,7 @@ def build(sk, M, unit='legionnaire', form='sabre', animate=False):
     hold = L.fist_hold(sk, chest, holds(form))
 
     def attach():
-        L.pose_head(sk, L.HEAD_TURN[form], L.HEAD_PITCH[form])
+        L.pose_head(sk, HEAD_TURN[form], L.HEAD_PITCH[form])
         if form == 'sabre':
             held, held_on = colonist_sabre.sabre(sk, M, sabre_frame()), 'wrist_r'
             away = colonist_rifle.gun(sk, M, holstered_rifle_frame(), lit=False, muzzle_point=False)
@@ -132,7 +149,7 @@ def build(sk, M, unit='legionnaire', form='sabre', animate=False):
 
     if animate:
         biped.animate(sk, U, hold, chest, attach=attach,
-                      extra=L.head_turn(L.HEAD_TURN[form], L.HEAD_PITCH[form], tail_swing), speed=SPEED)
+                      extra=L.head_turn(HEAD_TURN[form], L.HEAD_PITCH[form], tail_swing), speed=SPEED)
     else:
         biped.stance(sk)
         sk.turn('chest', (0, 0, 1), chest)
