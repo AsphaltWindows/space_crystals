@@ -21,119 +21,15 @@ Places in base su at the biped's rest pose (art/kit/biped.py): front +X, the fig
 """
 import math
 
-import bmesh
-import bpy
-from mathutils import Euler, Matrix, Vector
-from mathutils.bvhtree import BVHTree
+from mathutils import Vector
 
 from kit import biped
-from kit.biped import ANKLE_Z, CHEST, KNEE_Z, NECK, PELVIS
-
-F = 0.575      # a lone metaball's visible radius per unit radius (stiffness 2, threshold 0.6)
-RES = 0.11     # base su: the metaball surface's resolution
-UP = 20.0      # metaballs are built this much larger, then shrunk: their resolution has a floor of 0.005 units
+from kit.components.forms import around, cap, cut, ell, field, lerp, mesh, paint, panel, ramp, surface
 
 SUIT, PEARL, SKIN = 0, 1, 2       # the suit meshes' material slots
 
 WAIST_CUT = (19.7, 20.7)          # the torso's cut (z): the pelvis keeps what is below the top, the chest above the bottom
 LIMB_OVERLAP = 0.5                # su each side of the elbow and the knee
-
-
-# -- metaballs ------------------------------------------------------------------------------------------------------
-
-def ell(c, r, rot=None):
-    """An ellipsoid element: centre, visible radii (su), turned by Euler degrees."""
-    return ('ELLIPSOID', Vector(c), Vector(r), rot)
-
-
-def cap(a, b, r):
-    """A capsule element from a to b, visible radius r (su)."""
-    return ('CAPSULE', (Vector(a), Vector(b)), r, None)
-
-
-def lerp(a, b, t):
-    return Vector(a).lerp(Vector(b), t)
-
-
-def field(U, name, elems):
-    """The smooth surface through metaball elements, as a BMesh in base su."""
-    k = U.k
-    mb = bpy.data.metaballs.new('mb_' + name)
-    mb.resolution = mb.render_resolution = UP * RES * k
-    mb.threshold = 0.6
-    for kind, co, r, rot in elems:
-        e = mb.elements.new()
-        e.stiffness = 2.0
-        if kind == 'ELLIPSOID':
-            e.type = 'ELLIPSOID'
-            e.co = UP * k * co
-            e.radius = UP * k
-            e.size_x, e.size_y, e.size_z = (v / F for v in r)
-            if rot:
-                e.rotation = Euler([math.radians(a) for a in rot]).to_quaternion()
-        else:
-            a, b = co
-            d = b - a
-            e.type = 'CAPSULE'
-            e.co = UP * k * (a + b) / 2
-            e.radius = UP * k * r / F
-            e.size_x = UP * k * d.length / 2
-            e.rotation = Vector((1, 0, 0)).rotation_difference(d.normalized())
-    ob = bpy.data.objects.new('mb_' + name, mb)
-    bpy.context.scene.collection.objects.link(ob)
-    me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    bpy.data.objects.remove(ob)
-    bpy.data.metaballs.remove(mb)
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bpy.data.meshes.remove(me)
-    bmesh.ops.scale(bm, vec=Vector((1, 1, 1)) / (UP * k), verts=bm.verts)
-    return bm
-
-
-def paint(bm, rule):
-    """Sets each face's material slot by `rule(centre, normal)` (base su)."""
-    for f in bm.faces:
-        f.material_index = rule(f.calc_center_median(), f.normal)
-
-
-def cut(bm, keep):
-    """A copy of `bm` with only the faces whose centre `keep` accepts."""
-    c = bm.copy()
-    bmesh.ops.delete(c, geom=[f for f in c.faces if not keep(f.calc_center_median())], context='FACES')
-    return c
-
-
-def mesh(U, name, bm, mats, smooth=True):
-    """An object from a BMesh in base su: its vertices where they stand (Blender units), the object at the origin."""
-    bm = bm.copy()
-    bmesh.ops.scale(bm, vec=Vector((U.k, U.k, U.k)), verts=bm.verts)
-    me = bpy.data.meshes.new(name)
-    bm.to_mesh(me)
-    bm.free()
-    for p in me.polygons:
-        p.use_smooth = smooth
-    for m in mats:
-        me.materials.append(m)
-    o = bpy.data.objects.new(name, me)
-    bpy.context.scene.collection.objects.link(o)
-    return o
-
-
-def around(c, axis_x, axis_y, s):
-    """The angle (degrees) of a point round a vertical limb at (axis_x, axis_y): 0 the front, 90 its outside (side
-    s: +1 left, -1 right), 180 the back, -90 the inside."""
-    return math.degrees(math.atan2(s * (c.y - axis_y), c.x - axis_x))
-
-
-def ramp(z, table):
-    """Linear interpolation in [(z, value), ...] (z rising), held at the ends."""
-    if z <= table[0][0]:
-        return table[0][1]
-    for (z0, v0), (z1, v1) in zip(table, table[1:]):
-        if z <= z1:
-            return v0 + (v1 - v0) * (z - z0) / (z1 - z0)
-    return table[-1][1]
 
 
 # -- the forms ------------------------------------------------------------------------------------------------------
@@ -287,35 +183,6 @@ def paint_leg(side):
             return PEARL                                # the shin's panels, front and outside, and behind
         return SUIT
     return rule
-
-
-def surface(bm):
-    """A ray caster on a BMesh (base su): (point, normal) where a ray from `origin` along `d` first meets it."""
-    tree = BVHTree.FromBMesh(bm)
-
-    def hit(origin, d):
-        p, nrm, _, _ = tree.ray_cast(Vector(origin), Vector(d).normalized())
-        return p, nrm
-    return hit
-
-
-def panel(name, at, normal, w_top, w_bottom, h, t, bevel):
-    """A plate lying on a surface: `t` thick along `normal`, `h` tall, `w_top` wide at its top and `w_bottom` at its
-    bottom, its edges rounded. A BMesh in base su."""
-    bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
-    for v in bm.verts:                                 # x: thickness, y: width, z: height
-        v.co.x *= t
-        v.co.z *= h
-        v.co.y *= w_top if v.co.z > 0 else w_bottom
-    bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, offset_type='OFFSET', segments=3, profile=0.5,
-                    affect='EDGES', clamp_overlap=True)
-    n = Vector(normal).normalized()
-    up = Vector((0, 0, 1))
-    up = (up - up.dot(n) * n).normalized()
-    rot = Matrix((n, up.cross(n), up)).transposed()
-    bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(at)) @ rot.to_4x4(), verts=bm.verts)
-    return bm
 
 
 # -- the body -------------------------------------------------------------------------------------------------------

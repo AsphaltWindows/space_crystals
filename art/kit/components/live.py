@@ -115,6 +115,9 @@ def show(name, faction='colonist', pose='views', at=(0.0, 0.0, 0.0), **opts):
     geo, biped = sys.modules['kit.geo'], sys.modules['kit.biped']
     scn = scene()
     clear(name)
+    for o in list(scn.collection.objects):              # what a failed build left behind
+        if not o.name.startswith('view_'):
+            bpy.data.objects.remove(o, do_unlink=True)
     coll = bpy.data.collections.new('cmp_' + name)
     scn.collection.children.link(coll)
     before = set(bpy.data.objects)
@@ -152,7 +155,8 @@ def compare(name, views, out, px_per_su=14.0, height_su=35.0, centre=(0.45, 0.0)
     scn.render.image_settings.color_mode = 'RGBA'
     scn.camera = cam
     os.makedirs(out, exist_ok=True)
-    mid = Vector((centre[0], centre[1], height_su / 2)) * k
+    root = bpy.data.objects['cmp_' + name]
+    mid = root.location + Vector((centre[0], centre[1], height_su / 2)) * k
     hidden = {c: c.hide_render for c in scn.collection.children}
     for c in hidden:
         c.hide_render = c.name != 'cmp_' + name
