@@ -557,3 +557,4 @@
 - **A data phase can run beside the gathering** (M19-B beside GA, on the same chain) when the gathering touches only tests and docs; its commit goes on top afterwards. The goldens wait for both.
 - **`cargo fmt --all` in one worktree reformats files of earlier commits** that weren't fmt-clean: check each batch commit with `cargo fmt --all -- --check` before it joins the chain, and keep the agent's fmt of its own files.
 - **Never `cd` in a compound command**: `cd <dir> && …` moved this session's shell; use `( cd <dir> && … )`, `git -C` or absolute paths.
+- **Never give `git cherry-pick` a range and a commit from another worktree's history together** (`A..B C`): it walks C's ancestors too, the other worktree's picks among them. It came out right once only because git skipped the duplicates; write `git cherry-pick A..B && git cherry-pick C`.
