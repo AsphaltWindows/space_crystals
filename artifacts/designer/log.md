@@ -3238,3 +3238,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0832: Assault Bike unguided rockets vs ground and air (AoE/single-target open). Q0307–Q0309 logged.
 - 0833: Bike rocket blast smaller than the Grenadier's (40 su placeholder).
 - 0834: Bike rockets 896 su/s (about the Rocketman's, a little faster).
+- Q0307 answered (0835): turn in place, once begun, finished in place.
