@@ -1,6 +1,6 @@
 # 0004 — A crisper shrink in the render tool
 
-- **Date**: 2026-12-17T22:05:00-05:00
+- **Date**: 2026-12-17T21:55:00-05:00
 - **Kind**: request
 - **Assets**: — (every sprite the tool renders)
 - **Approved**: — (a request; the look it gives, "G3", was approved by the user on 2026-12-17: "Lets go with G3")
