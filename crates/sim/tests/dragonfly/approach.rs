@@ -30,8 +30,8 @@ fn lands_from(start: Vec2, first: Option<(Vec2, Tick)>) -> Frame {
     let click = right_click(t.sim(), &[n], Target::Object(id(B)));
     next(&mut t, P1, click);
     assert_eq!(doing(t.sim(), n), Some(OrderKind::Rebase(id(B))));
-    let frames = fly_down(&mut t, n, 600);
-    lands_on(&frames, B_SLOTS[0], 8)
+    let frames = fly_down(&mut t, n, 1200);
+    lands_on(&frames, B_SLOTS[0], 16)
 }
 
 /// It lands from any heading: a Dragonfly starting in each of eight directions from [`B`]'s first slot, near (inside
@@ -56,7 +56,7 @@ fn it_lands_from_any_heading_never_stopping_in_the_air() {
         (Vec2::new(816.0, 400.0), Vec2::new(816.0, 2400.0)),
     ];
     for (start, to) in moving {
-        let arrival = lands_from(start, Some((to, 40)));
+        let arrival = lands_from(start, Some((to, 80)));
         octants.insert(octant(arrival.facing));
     }
     assert!(octants.len() >= 6, "from many headings: {octants:?}");
@@ -81,7 +81,7 @@ fn three_at_once_land_side_by_side() {
         assert!(t.pos(n).distance(slot) <= 8.0, "#{n} at {}, its slot {slot}", t.pos(n));
     }
     let held: Vec<Vec2> = ids.iter().map(|&n| t.pos(n)).collect();
-    t.run(64);
+    t.run(128);
     let after: Vec<Vec2> = ids.iter().map(|&n| t.pos(n)).collect();
     assert_eq!(after, held, "landed, they don't move");
 }
@@ -117,7 +117,7 @@ fn with_no_slot_free_it_flies_on_to_the_centre_until_one_is() {
         flies_or_is_held(frame(t.sim(), fifth));
     }
     assert_eq!(waited, LANDING - 1, "while the other rises");
-    let frames = fly_down(&mut t, fifth, 600);
+    let frames = fly_down(&mut t, fifth, 1200);
     let arrival = frames.iter().find(|f| f.over).expect("its approach");
     assert!(arrival.pos.distance(freed) <= 8.0, "on the slot freed: {arrival:?}");
 }

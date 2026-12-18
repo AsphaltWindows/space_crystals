@@ -47,7 +47,7 @@ fn a_drone_walks_to_the_centre_of_its_site_and_deploys_on_arrival() {
         ),
         (Drone, None, DEPLOYMENT_FRAMES, 0, 0)
     );
-    assert_eq!(DEPLOYMENT_FRAMES, 48);
+    assert_eq!(DEPLOYMENT_FRAMES, 96);
     assert_eq!(capacity(&t, P1), (9, 10), "the Drone's 1 freed, the Beacon's 5 not yet");
     assert_eq!(
         pending_deploys(t.sim(), P1),
@@ -58,7 +58,7 @@ fn a_drone_walks_to_the_centre_of_its_site_and_deploys_on_arrival() {
         t.run_until(start + frames - 1);
         let o = object(&t, 2);
         assert_eq!(o.transform.as_ref().unwrap().frames_done(), frames);
-        let max = 20.0 + 100.0 * frames as f32 / 48.0;
+        let max = 20.0 + 100.0 * frames as f32 / DEPLOYMENT_FRAMES as f32;
         assert_eq!(
             (o.max_hp(), o.hp, o.max_shields()),
             (Some(max), Some(max), Some(10.0)),
@@ -68,7 +68,7 @@ fn a_drone_walks_to_the_centre_of_its_site_and_deploys_on_arrival() {
     }
     assert_eq!(completions(&t), []);
     t.step();
-    assert_eq!(completions(&t), [(start + 47, 2, Beacon)]);
+    assert_eq!(completions(&t), [(start + 95, 2, Beacon)]);
     let o = object(&t, 2);
     assert!(!o.is_transforming() && !o.is_deploying());
     assert_eq!((o.kind, o.hp, o.max_hp()), (Beacon, Some(120.0), Some(120.0)));

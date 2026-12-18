@@ -107,7 +107,7 @@ fn each_building_needs_the_one_before_it() {
 /// never slowed by Power).
 #[test]
 fn they_take_their_frames() {
-    for (kind, frames) in [(FACTORY, 480), (MECHANICS, 400), (POWERPLANT, 480)] {
+    for (kind, frames) in [(FACTORY, 960), (MECHANICS, 800), (POWERPLANT, 960)] {
         let mut t = started(
             base()
                 .spawn(FACTORY, Some(P1), tile(16, 10))
@@ -139,7 +139,7 @@ fn the_industrial_powerplant_adds_60_to_the_power_summary() {
     assert_eq!(t.sim().power(P1), summary(90, 80));
     next(&mut t, construct(POWERPLANT));
     while constructor(&t).ready().is_none() {
-        assert!(t.sim().tick() < 600, "{:?}", constructor(&t));
+        assert!(t.sim().tick() < 1200, "{:?}", constructor(&t));
         t.step();
     }
     let place = ConstructionCommand::Place {

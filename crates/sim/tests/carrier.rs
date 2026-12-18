@@ -130,7 +130,7 @@ fn loaded(n: u32, extra: impl FnOnce(ScenarioBuilder) -> ScenarioBuilder) -> Tes
     let mut t = quiet(extra(b).start());
     t.step();
     for (k, &talon) in talons(n).iter().enumerate() {
-        t.at(2 + 4 * k as Tick, P1, order(&[talon], OrderKind::Enter(CARRIER)));
+        t.at(4 + 8 * k as Tick, P1, order(&[talon], OrderKind::Enter(CARRIER)));
     }
     step_until(&mut t, 600, "all board", |t| aboard(t).len() == n as usize);
     assert_eq!(aboard(&t), talons(n), "longest aboard first");
@@ -231,9 +231,9 @@ fn the_star_portal_trains_a_carrier_only_with_a_navigation_spire() {
     t.step().step();
     assert_eq!(t.sim().player(P1).unwrap().crystals, 1000 - 400);
     let carriers = |t: &TestSim| t.sim().objects().filter(|o| o.kind == Carrier).count();
-    t.run_until(at + 950);
+    t.run_until(at + 1900);
     assert_eq!(carriers(&t), 0, "not yet");
-    t.run_until(at + 960 + 20);
+    t.run_until(at + 1920 + 40);
     assert_eq!(carriers(&t), 1, "trained");
 }
 
@@ -298,7 +298,7 @@ fn a_talon_at_the_full_carrier_keeps_its_enter_and_follows_it() {
     assert!(!(t.events().iter()).any(|(_, e)| matches!(*e, SimEvent::EnterFailed { unit, .. } if unit == seventh)));
     let at = t.sim().tick() + 1;
     t.at(at, P1, launch(&[CARRIER], Target::Point(Vec2::new(2400.0, 640.0))));
-    step_until(&mut t, 200, "it boards a freed place", |t| aboard(t) == [seventh]);
+    step_until(&mut t, 400, "it boards a freed place", |t| aboard(t) == [seventh]);
 }
 
 /// No Unload All on it: Launch is its only way out.
@@ -307,7 +307,7 @@ fn unload_all_is_refused() {
     let mut t = hangar(1);
     let at = t.sim().tick() + 1;
     t.at(at, P1, order(&talons(1), OrderKind::Enter(CARRIER)));
-    step_until(&mut t, 400, "it boards", |t| aboard(t).len() == 1);
+    step_until(&mut t, 800, "it boards", |t| aboard(t).len() == 1);
     assert_eq!(
         validate(&t, order(&[CARRIER], OrderKind::UnloadAll)),
         Err(Reject::LacksAbility)
@@ -327,7 +327,7 @@ fn a_talon_waits_out_its_stasis_then_boards() {
     let battery = id(3);
     t.grant_at(1, P1, sc_sim::Tech::StasisShield);
     // 100 energy, from 50 at three quarters a second.
-    t.run_until(1100);
+    t.run_until(2200);
     let cast = Command::Ability {
         units: vec![battery],
         ability: Ability::CastOn {
@@ -335,12 +335,12 @@ fn a_talon_waits_out_its_stasis_then_boards() {
             target: CARRIER,
         },
     };
-    t.at(1101, P1, cast);
-    t.run_until(1103);
+    t.at(2202, P1, cast);
+    t.run_until(2206);
     assert!(stasis::holds(t.sim().object(CARRIER).unwrap()));
     let talon = id(2);
-    t.at(1104, P1, order(&[talon], OrderKind::Enter(CARRIER)));
-    t.run_until(1101 + 120);
+    t.at(2208, P1, order(&[talon], OrderKind::Enter(CARRIER)));
+    t.run_until(2202 + 240);
     assert!(stasis::holds(t.sim().object(CARRIER).unwrap()), "still in stasis");
     assert!(aboard(&t).is_empty(), "nothing boards it in stasis");
     assert!(following(&t, talon), "still its Enter");
@@ -349,7 +349,7 @@ fn a_talon_waits_out_its_stasis_then_boards() {
         "circling it: {}",
         distance(&t, talon, CARRIER)
     );
-    step_until(&mut t, 200, "it boards after the stasis", |t| aboard(t) == [talon]);
+    step_until(&mut t, 400, "it boards after the stasis", |t| aboard(t) == [talon]);
 }
 
 /// Destroyed with six aboard: the six come out alive where it was, idle in the air, each with a `ThrownOut`, and
@@ -360,7 +360,7 @@ fn destroyed_it_throws_its_talons_out_alive() {
     let talons = talons(6);
     let at = t.sim().tick() + 1;
     t.at(at, P1, order(&talons, OrderKind::Enter(CARRIER)));
-    step_until(&mut t, 600, "six board", |t| aboard(t).len() == 6);
+    step_until(&mut t, 1200, "six board", |t| aboard(t).len() == 6);
     let fell = t.sim().tick() + 1;
     let pos = t.sim().object(CARRIER).unwrap().pos;
     t.debug_at(fell, DebugCommand::Remove { id: CARRIER });
@@ -391,7 +391,7 @@ fn destroyed_it_throws_its_talons_out_alive() {
             "{unit:?} where it was"
         );
     }
-    t.run(16);
+    t.run(32);
     for (k, &a) in talons.iter().enumerate() {
         for &b in &talons[k + 1..] {
             assert!(
@@ -410,11 +410,11 @@ fn a_talon_following_it_idles_when_it_is_gone() {
     let talons = talons(7);
     let at = t.sim().tick() + 1;
     t.at(at, P1, order(&talons[..6], OrderKind::Enter(CARRIER)));
-    step_until(&mut t, 600, "six board", |t| aboard(t).len() == 6);
+    step_until(&mut t, 1200, "six board", |t| aboard(t).len() == 6);
     let seventh = talons[6];
     let at = t.sim().tick() + 1;
     t.at(at, P1, order(&[seventh], OrderKind::Enter(CARRIER)));
-    t.run(200);
+    t.run(400);
     assert!(following(&t, seventh));
     let fell = t.sim().tick() + 1;
     t.debug_at(fell, DebugCommand::Remove { id: CARRIER });
@@ -431,13 +431,13 @@ fn a_game_with_talons_aboard_and_one_following_goes_on_alike_after_a_save_and_in
     let talons = talons(7);
     let first = t.sim().tick() + 1;
     t.at(first, P1, order(&talons[..6], OrderKind::Enter(CARRIER)));
-    t.at(first + 40, P1, order(&talons[6..], OrderKind::Enter(CARRIER)));
+    t.at(first + 80, P1, order(&talons[6..], OrderKind::Enter(CARRIER)));
     t.at(
-        first + 60,
+        first + 120,
         P1,
         order(&[CARRIER], OrderKind::Move(Target::Point(Vec2::new(3000.0, 1200.0)))),
     );
-    let mut stages: Vec<Tick> = vec![first + 30];
+    let mut stages: Vec<Tick> = vec![first + 60];
     let mut saves: Vec<(Tick, Sim)> = Vec::new();
     let mut step = |t: &mut TestSim, stages: &[Tick]| {
         let tick = t.sim().tick();
@@ -460,10 +460,10 @@ fn a_game_with_talons_aboard_and_one_following_goes_on_alike_after_a_save_and_in
     };
     while aboard(&t).len() < 6 {
         step(&mut t, &stages);
-        assert!(t.sim().tick() < 600, "six board");
+        assert!(t.sim().tick() < 1200, "six board");
     }
-    stages.push(t.sim().tick() + 20);
-    let end = t.sim().tick() + 80;
+    stages.push(t.sim().tick() + 40);
+    let end = t.sim().tick() + 160;
     while t.sim().tick() < end {
         step(&mut t, &stages);
     }
@@ -474,7 +474,7 @@ fn a_game_with_talons_aboard_and_one_following_goes_on_alike_after_a_save_and_in
 }
 
 /// Launch Talons on an enemy unit it sees: the six aboard leave longest aboard first, the first at once and then one
-/// every 8 frames, each at the Carrier with an Attack on it and a `TalonLaunched`; the Carrier stays put and the order
+/// every half second, each at the Carrier with an Attack on it and a `TalonLaunched`; the Carrier stays put and the order
 /// ends with the last.
 #[test]
 fn launch_talons_on_an_enemy_sends_one_every_8_frames_each_with_an_attack() {
@@ -484,9 +484,9 @@ fn launch_talons_on_an_enemy_sends_one_every_8_frames_each_with_an_attack() {
     let mut launches = run_launches(&mut t, launch(&[CARRIER], Target::Object(enemy)), 1);
     assert_eq!(units_of(&launches), [id(2)], "the first at once");
     assert!(distance(&t, id(2), CARRIER) < 100.0, "at the Carrier");
-    launches.extend(step_launches(&mut t, 59));
+    launches.extend(step_launches(&mut t, 119));
     assert_eq!(units_of(&launches), talons(6));
-    assert_eq!(ticks_of(&launches), (0..6).map(|k| at + 8 * k).collect::<Vec<_>>());
+    assert_eq!(ticks_of(&launches), (0..6).map(|k| at + 16 * k).collect::<Vec<_>>());
     for &(_, unit, carrier, order) in &launches {
         assert_eq!((carrier, order), (CARRIER, Some(OrderKind::Attack(enemy))), "{unit:?}");
     }
@@ -502,7 +502,7 @@ fn launch_talons_on_an_enemy_sends_one_every_8_frames_each_with_an_attack() {
 fn launch_talons_on_a_point_attack_moves_each_to_it() {
     let mut t = loaded(3, |b| b);
     let to = Vec2::new(2400.0, 900.0);
-    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Point(to)), 30);
+    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Point(to)), 60);
     assert_eq!(units_of(&launches), talons(3));
     assert!(
         launches.iter().all(|l| l.3 == Some(OrderKind::AttackMove(to))),
@@ -536,9 +536,9 @@ fn a_launch_queued_behind_a_move_starts_on_arrival() {
         kind: OrderKind::LaunchTalons(Target::Point(Vec2::new(2400.0, 640.0))),
         queue: true,
     };
-    let launches = run_launches(&mut t, queued, 300);
+    let launches = run_launches(&mut t, queued, 600);
     assert_eq!(units_of(&launches), talons(2));
-    assert!(launches[0].0 > at + 10, "not before it moves: {launches:?}");
+    assert!(launches[0].0 > at + 20, "not before it moves: {launches:?}");
     assert!(
         t.sim().object(CARRIER).unwrap().pos.distance(to) < 40.0,
         "it arrived first"
@@ -556,12 +556,12 @@ fn two_carriers_in_one_command_each_launch_their_own() {
     let second = id(5);
     let at = t.sim().tick() + 1;
     t.at(at, P1, order(&[id(6), id(7)], OrderKind::Enter(second)));
-    step_until(&mut t, 400, "two board the second", |t| {
+    step_until(&mut t, 800, "two board the second", |t| {
         t.sim().passengers(second).len() == 2
     });
     let inside: Vec<ObjectId> = t.sim().passengers(second).iter().map(|held| held.object.id).collect();
     let both = launch(&[CARRIER, second], Target::Point(Vec2::new(2400.0, 900.0)));
-    let launches = run_launches(&mut t, both, 40);
+    let launches = run_launches(&mut t, both, 80);
     let from =
         |carrier: ObjectId| -> Vec<ObjectId> { launches.iter().filter(|l| l.2 == carrier).map(|l| l.1).collect() };
     assert_eq!(from(CARRIER), talons(3));
@@ -573,9 +573,9 @@ fn two_carriers_in_one_command_each_launch_their_own() {
 #[test]
 fn a_new_order_mid_stream_leaves_the_rest_aboard() {
     let mut t = loaded(6, |b| b);
-    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Point(Vec2::new(2400.0, 900.0))), 10);
+    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Point(Vec2::new(2400.0, 900.0))), 20);
     assert_eq!(launches.len(), 2);
-    let launches = run_launches(&mut t, order(&[CARRIER], OrderKind::Stop), 80);
+    let launches = run_launches(&mut t, order(&[CARRIER], OrderKind::Stop), 160);
     assert!(launches.is_empty(), "{launches:?}");
     assert_eq!(aboard(&t), talons(6)[2..]);
 }
@@ -588,7 +588,7 @@ fn a_stasis_mid_stream_drops_it_and_is_refused_in_stasis() {
     let now = t.sim().tick();
     t.grant_at(now + 1, P1, sc_sim::Tech::StasisShield);
     // 100 energy, from 50 at three quarters a second.
-    t.run_until(1089);
+    t.run_until(2178);
     let to = Target::Point(Vec2::new(2400.0, 900.0));
     let cast = Command::Ability {
         units: vec![battery],
@@ -597,8 +597,8 @@ fn a_stasis_mid_stream_drops_it_and_is_refused_in_stasis() {
             target: CARRIER,
         },
     };
-    t.at(1101, P1, cast);
-    let launches = run_launches(&mut t, launch(&[CARRIER], to), 40);
+    t.at(2202, P1, cast);
+    let launches = run_launches(&mut t, launch(&[CARRIER], to), 80);
     assert!(stasis::holds(t.sim().object(CARRIER).unwrap()));
     assert_eq!(units_of(&launches), talons(2));
     assert!(launch_over(&t, CARRIER));
@@ -617,7 +617,7 @@ fn only_the_talons_aboard_at_the_press_leave() {
     let followers = [id(8), id(9)];
     let at = t.sim().tick() + 1;
     t.at(at, P1, order(&followers, OrderKind::Enter(CARRIER)));
-    t.run(120);
+    t.run(240);
     assert!(followers.iter().all(|&f| following(&t, f)));
     let launches = run_launches(&mut t, launch(&[CARRIER], Target::Point(Vec2::new(2400.0, 900.0))), 200);
     assert_eq!(units_of(&launches), talons(6));
@@ -631,10 +631,10 @@ fn only_the_talons_aboard_at_the_press_leave() {
 #[test]
 fn the_enemy_dying_mid_stream_stops_it() {
     let (mut t, enemy) = facing_an_enemy(6);
-    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Object(enemy)), 10);
+    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Object(enemy)), 20);
     assert_eq!(launches.len(), 2);
     t.debug_at(t.sim().tick() + 1, DebugCommand::Remove { id: enemy });
-    let launches = step_launches(&mut t, 80);
+    let launches = step_launches(&mut t, 160);
     assert!(launches.is_empty(), "{launches:?}");
     assert!(launch_over(&t, CARRIER));
     assert_eq!(aboard(&t), talons(6)[2..]);
@@ -644,11 +644,11 @@ fn the_enemy_dying_mid_stream_stops_it() {
 #[test]
 fn the_enemy_leaving_sight_mid_stream_stops_it() {
     let (mut t, enemy) = facing_an_enemy(6);
-    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Object(enemy)), 10);
+    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Object(enemy)), 20);
     assert_eq!(launches.len(), 2);
     let away = Vec2::new(3600.0, 1800.0);
     t.debug_at(t.sim().tick() + 1, DebugCommand::SetPosition { id: enemy, pos: away });
-    let launches = step_launches(&mut t, 80);
+    let launches = step_launches(&mut t, 160);
     assert!(launches.is_empty(), "{launches:?}");
     assert!(launch_over(&t, CARRIER));
     assert_eq!(aboard(&t), talons(6)[2..]);
@@ -673,7 +673,7 @@ fn a_launch_queued_on_an_enemy_talon_that_boards_its_own_carrier_is_dropped_at_i
     };
     t.at(at + 1, P1, queued);
     t.at(at + 1, P2, order(&[enemy], OrderKind::Enter(theirs)));
-    step_until(&mut t, 600, "the enemy Talon boards its Carrier", |t| {
+    step_until(&mut t, 1200, "the enemy Talon boards its Carrier", |t| {
         t.sim().passengers(theirs).iter().any(|held| held.object.id == enemy)
     });
     assert!(!on_map(&t, enemy));
@@ -687,7 +687,7 @@ fn a_launch_queued_on_an_enemy_talon_that_boards_its_own_carrier_is_dropped_at_i
     assert!(referenced_ids(carrier).contains(&enemy));
     assert!(!binding_references(t.sim(), carrier).contains(&enemy));
     assert_eq!(dangling_references(t.sim()), []);
-    step_until(&mut t, 1200, "its orders end", |t| launch_over(t, CARRIER));
+    step_until(&mut t, 2400, "its orders end", |t| launch_over(t, CARRIER));
     let launched = (t.events().iter()).any(|(_, e)| matches!(e, SimEvent::TalonLaunched { .. }));
     assert!(!launched, "nothing launched");
     assert!(
@@ -709,10 +709,10 @@ fn a_launch_on_a_remembered_enemy_structure_attacks_it() {
     });
     let (generator, spotter) = (id(5), id(6));
     t.debug_at(t.sim().tick() + 1, DebugCommand::Remove { id: spotter });
-    step_until(&mut t, 200, "remembered", |t| {
+    step_until(&mut t, 400, "remembered", |t| {
         matches!(t.sim().target_view(P1, generator), TargetView::Remembered { .. })
     });
-    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Object(generator)), 30);
+    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Object(generator)), 60);
     assert_eq!(units_of(&launches), talons(3));
     assert!(
         launches.iter().all(|l| l.3 == Some(OrderKind::Attack(generator))),
@@ -734,17 +734,17 @@ fn remembered_structure_gone_mid_stream(seen_dead: bool) {
     let near = Vec2::new(3200.0, 1450.0);
     let away = Vec2::new(200.0, 1800.0);
     t.debug_at(t.sim().tick() + 1, DebugCommand::SetPosition { id: spotter, pos: away });
-    step_until(&mut t, 200, "remembered", |t| {
+    step_until(&mut t, 400, "remembered", |t| {
         matches!(t.sim().target_view(P1, generator), TargetView::Remembered { .. })
     });
-    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Object(generator)), 10);
+    let launches = run_launches(&mut t, launch(&[CARRIER], Target::Object(generator)), 20);
     assert_eq!(launches.len(), 2);
     let place = |t: &mut TestSim, id, pos| {
         t.debug_at(t.sim().tick() + 1, DebugCommand::SetPosition { id, pos });
     };
     if seen_dead {
         place(&mut t, spotter, near);
-        step_until(&mut t, 20, "seen again", |t| {
+        step_until(&mut t, 40, "seen again", |t| {
             !matches!(t.sim().target_view(P1, generator), TargetView::Remembered { .. })
         });
         t.debug_at(t.sim().tick() + 1, DebugCommand::Remove { id: generator });
@@ -754,10 +754,10 @@ fn remembered_structure_gone_mid_stream(seen_dead: bool) {
         place(&mut t, spotter, near);
     }
     // Whichever the tick it takes the stream to learn of it, the Talons still aboard then stay aboard.
-    step_launches(&mut t, 4);
+    step_launches(&mut t, 8);
     let kept = aboard(&t);
     assert!(!kept.is_empty() && kept.len() <= 4, "{kept:?}");
-    let launches = step_launches(&mut t, 80);
+    let launches = step_launches(&mut t, 160);
     assert!(launches.is_empty(), "{launches:?}");
     assert!(launch_over(&t, CARRIER));
     assert_eq!(aboard(&t), kept);
@@ -780,9 +780,9 @@ fn a_game_mid_launch_goes_on_alike_after_a_save_and_in_a_replay() {
     let (mut t, enemy) = facing_an_enemy(6);
     let first = t.sim().tick() + 1;
     t.at(first, P1, launch(&[CARRIER], Target::Object(enemy)));
-    let stages: Vec<Tick> = vec![first, first + 1, first + 12];
+    let stages: Vec<Tick> = vec![first, first + 1, first + 24];
     let mut saves: Vec<(Tick, Sim)> = Vec::new();
-    while t.sim().tick() < first + 60 {
+    while t.sim().tick() < first + 120 {
         let tick = t.sim().tick();
         if stages.contains(&tick) {
             let saved = serde_json::to_string(t.sim()).unwrap();
@@ -874,7 +874,7 @@ fn a_star_portal_rallied_on_the_carrier_sends_its_talon_aboard_from_across_the_m
     assert!(distance(&t, portal, CARRIER) > 900.0, "across the map");
     let used = |t: &TestSim| t.sim().army_cap(P1).unwrap().used;
     let before = used(&t);
-    let (talon, at) = train(&mut t, portal, Talon, 500);
+    let (talon, at) = train(&mut t, portal, Talon, 1000);
     assert_eq!(aboard(&t), [talon]);
     assert!(!on_map(&t, talon));
     assert_eq!(boarded_at(&t, talon), Some(at), "boarded as it is produced");
@@ -887,19 +887,19 @@ fn a_star_portal_rallied_on_the_carrier_sends_its_talon_aboard_from_across_the_m
 #[test]
 fn a_star_portal_rallied_on_the_full_carrier_sends_its_talon_out_to_follow_it() {
     let (mut t, portal) = rallied(6, StarPortal, |b| b);
-    let (talon, _) = train(&mut t, portal, Talon, 500);
+    let (talon, _) = train(&mut t, portal, Talon, 1000);
     assert!(on_map(&t, talon), "out at the portal");
     assert!(distance(&t, talon, portal) < 200.0, "at the portal");
     assert!(following(&t, talon), "its rally gives it an Enter on the Carrier");
-    step_until(&mut t, 600, "it flies to the Carrier", |t| {
+    step_until(&mut t, 1200, "it flies to the Carrier", |t| {
         distance(t, talon, CARRIER) < 400.0
     });
-    t.run(100);
+    t.run(200);
     assert!(following(&t, talon), "still its Enter, circling it");
     assert_eq!(aboard(&t).len(), 6);
     let at = t.sim().tick() + 1;
     t.at(at, P1, launch(&[CARRIER], Target::Point(Vec2::new(1800.0, 640.0))));
-    step_until(&mut t, 200, "it boards a freed place", |t| aboard(t).contains(&talon));
+    step_until(&mut t, 400, "it boards a freed place", |t| aboard(t).contains(&talon));
 }
 
 /// The Carrier in stasis takes no one in: the Talon comes out at the portal as if it were full, and boards once the
@@ -912,9 +912,9 @@ fn a_star_portal_rallied_on_the_carrier_in_stasis_sends_its_talon_out() {
     let battery = id(8);
     let now = t.sim().tick();
     t.grant_at(now + 1, P1, sc_sim::Tech::StasisShield);
-    // Queued so that it is done some 60 ticks into the stasis cast at 1101 (100 energy, from 50 at three quarters a
+    // Queued so that it is done some 120 ticks into the stasis cast at 2202 (100 energy, from 50 at three quarters a
     // second).
-    t.run_until(760);
+    t.run_until(1520);
     let cast = Command::Ability {
         units: vec![battery],
         ability: Ability::CastOn {
@@ -922,8 +922,8 @@ fn a_star_portal_rallied_on_the_carrier_in_stasis_sends_its_talon_out() {
             target: CARRIER,
         },
     };
-    t.at(1101, P1, cast);
-    let (talon, _) = train(&mut t, portal, Talon, 500);
+    t.at(2202, P1, cast);
+    let (talon, _) = train(&mut t, portal, Talon, 1000);
     assert!(
         stasis::holds(t.sim().object(CARRIER).unwrap()),
         "produced in the stasis"
@@ -931,14 +931,14 @@ fn a_star_portal_rallied_on_the_carrier_in_stasis_sends_its_talon_out() {
     assert!(aboard(&t).is_empty());
     assert!(on_map(&t, talon), "out at the portal");
     assert!(following(&t, talon), "its rally gives it an Enter on the Carrier");
-    step_until(&mut t, 600, "it boards after the stasis", |t| aboard(t) == [talon]);
+    step_until(&mut t, 1200, "it boards after the stasis", |t| aboard(t) == [talon]);
 }
 
 /// A Bio Portal rallied on the Carrier: its unit can't board it, and gets its default right-click on it.
 #[test]
 fn a_bio_portal_rallied_on_the_carrier_gives_its_unit_its_default_right_click() {
     let (mut t, portal) = rallied(0, BioPortal, |b| b);
-    let (unit, _) = train(&mut t, portal, SabreLegionnaire, 300);
+    let (unit, _) = train(&mut t, portal, SabreLegionnaire, 600);
     assert!(on_map(&t, unit));
     assert!(aboard(&t).is_empty());
     let default = t.sim().default_order(unit, Target::Object(CARRIER));
@@ -968,12 +968,12 @@ fn a_barracks_rallied_on_a_supply_chopper_sends_its_infantry_to_walk_in() {
         production(barracks.0, ProductionCommand::SetRally(Target::Object(chopper))),
     );
     t.run_until(3);
-    let (unit, at) = train(&mut t, barracks, Peacekeeper, 300);
+    let (unit, at) = train(&mut t, barracks, Peacekeeper, 600);
     assert!(on_map(&t, unit), "out of the doorway");
     assert_eq!(first_order(&t, unit), Some(OrderKind::Enter(chopper)));
     let inside = |t: &TestSim| t.sim().passengers(chopper).iter().any(|held| held.object.id == unit);
-    step_until(&mut t, 1500, "it walks in", inside);
-    assert!(boarded_at(&t, unit).is_some_and(|tick| tick > at + 20), "not at once");
+    step_until(&mut t, 3000, "it walks in", inside);
+    assert!(boarded_at(&t, unit).is_some_and(|tick| tick > at + 40), "not at once");
 }
 
 /// The Carrier gone: the rally points on it clear, as on any own object gone, and the next Talon comes out.
@@ -985,7 +985,7 @@ fn the_carrier_gone_clears_the_rally_points_on_it() {
     t.run_until(at + 1);
     let production = t.sim().object(portal).unwrap().production.as_ref().unwrap();
     assert_eq!(production.rally, None);
-    let (talon, _) = train(&mut t, portal, Talon, 500);
+    let (talon, _) = train(&mut t, portal, Talon, 1000);
     assert!(on_map(&t, talon));
     assert!(boarded_at(&t, talon).is_none());
 }

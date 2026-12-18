@@ -32,12 +32,12 @@ struct Tech {
 
 #[rustfmt::skip]
 const TECH: [Tech; 6] = [
-    Tech { kind: ExophysicsEngine, cost: 150, frames: 640, size: 3, hp: 450.0, shields: 50.0, sight: 4.0 },
-    Tech { kind: FusionCore, cost: 150, frames: 640, size: 3, hp: 500.0, shields: 100.0, sight: 4.0 },
-    Tech { kind: RelayArray, cost: 125, frames: 480, size: 2, hp: 300.0, shields: 50.0, sight: 6.0 },
-    Tech { kind: NavigationSpire, cost: 150, frames: 640, size: 2, hp: 300.0, shields: 50.0, sight: 6.0 },
-    Tech { kind: PsionicAmplifier, cost: 200, frames: 800, size: 3, hp: 450.0, shields: 50.0, sight: 4.0 },
-    Tech { kind: StructuralAnalyzer, cost: 150, frames: 640, size: 3, hp: 450.0, shields: 50.0, sight: 4.0 },
+    Tech { kind: ExophysicsEngine, cost: 150, frames: 1280, size: 3, hp: 450.0, shields: 50.0, sight: 4.0 },
+    Tech { kind: FusionCore, cost: 150, frames: 1280, size: 3, hp: 500.0, shields: 100.0, sight: 4.0 },
+    Tech { kind: RelayArray, cost: 125, frames: 960, size: 2, hp: 300.0, shields: 50.0, sight: 6.0 },
+    Tech { kind: NavigationSpire, cost: 150, frames: 1280, size: 2, hp: 300.0, shields: 50.0, sight: 6.0 },
+    Tech { kind: PsionicAmplifier, cost: 200, frames: 1600, size: 3, hp: 450.0, shields: 50.0, sight: 4.0 },
+    Tech { kind: StructuralAnalyzer, cost: 150, frames: 1280, size: 3, hp: 450.0, shields: 50.0, sight: 4.0 },
 ];
 
 /// Player 1's established Beacon 1 on tiles (8, 6) to (9, 7), and player 2's, on a flat map.

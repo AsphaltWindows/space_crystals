@@ -30,7 +30,7 @@ const MW2: Tech = Tech::MissileWeaponsL2;
 
 /// `factions/gdo/structures/arsenal.md > Research > Costs`: levels 1 and 2.
 const L1_PRICE: u32 = 100;
-const L1_FRAMES: Tick = 960;
+const L1_FRAMES: Tick = 1920;
 const L2_PRICE: u32 = 175;
 const L2_SUPPLIES: u32 = 4;
 

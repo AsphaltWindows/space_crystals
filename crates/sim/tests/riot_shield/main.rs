@@ -138,14 +138,14 @@ fn raising_and_lowering_take_the_toggle_time() {
     let mut t = spawned(&[(PK, P1, Vec2::new(300.0, 300.0))], false);
     let mode = |t: &TestSim| (shield(t, 1), kind(t, 1), speed(t, 1));
     t.run(2);
-    assert_eq!(mode(&t), (ShieldMode::Lowered, PK, 4.0));
+    assert_eq!(mode(&t), (ShieldMode::Lowered, PK, 2.0));
 
     t.ability_at(3, P1, &ids(&[1]), RAISE);
     let raising: Vec<_> = (0..T).map(|_| mode(t.step())).collect();
     let expected: Vec<_> = (1..T)
         .rev()
-        .map(|left| (ShieldMode::Raising { left }, SHIELDED, 2.0))
-        .chain([(ShieldMode::Raised, SHIELDED, 2.0)])
+        .map(|left| (ShieldMode::Raising { left }, SHIELDED, 1.0))
+        .chain([(ShieldMode::Raised, SHIELDED, 1.0)])
         .collect();
     assert_eq!(raising, expected, "up at the end of tick 3 + T − 1");
 
@@ -158,18 +158,18 @@ fn raising_and_lowering_take_the_toggle_time() {
     let lowering: Vec<_> = (0..T).map(|_| mode(t.step())).collect();
     let expected: Vec<_> = (1..T)
         .rev()
-        .map(|left| (ShieldMode::Lowering { left }, PK, 2.0))
-        .chain([(ShieldMode::Lowered, PK, 4.0)])
+        .map(|left| (ShieldMode::Lowering { left }, PK, 1.0))
+        .chain([(ShieldMode::Lowered, PK, 2.0)])
         .collect();
     assert_eq!(lowering, expected, "down at the end of tick 20 + T − 1, and fast again");
 
     // Two ticks up, then lowered: two ticks down.
-    t.ability_at(30, P1, &ids(&[1]), RAISE)
-        .ability_at(32, P1, &ids(&[1]), LOWER)
-        .run_until(31);
+    t.ability_at(40, P1, &ids(&[1]), RAISE)
+        .ability_at(42, P1, &ids(&[1]), LOWER)
+        .run_until(41);
     assert_eq!(shield(&t, 1), ShieldMode::Raising { left: T - 2 });
-    assert_eq!(mode(t.step()), (ShieldMode::Lowering { left: 1 }, PK, 2.0));
-    assert_eq!(mode(t.step()), (ShieldMode::Lowered, PK, 4.0));
+    assert_eq!(mode(t.step()), (ShieldMode::Lowering { left: 1 }, PK, 1.0));
+    assert_eq!(mode(t.step()), (ShieldMode::Lowered, PK, 2.0));
 }
 
 /// `> Riot Shield`: the slowdown, 4 → 2 space units/frame. Raised in the tick its move is ordered, a Peacekeeper walks
@@ -181,10 +181,10 @@ fn a_raised_shield_halves_the_speed() {
     let to = Vec2::new(900.0, 300.0);
     t.order_at(2, P1, &ids(&[1]), OrderKind::Move(Target::Point(to)), false)
         .ability_at(2, P1, &ids(&[1]), RAISE)
-        .ability_at(12, P1, &ids(&[1]), LOWER)
+        .ability_at(24, P1, &ids(&[1]), LOWER)
         .run(1);
     let mut steps = Vec::new();
-    for _ in 2..=20 {
+    for _ in 2..=44 {
         let before = t.pos(1);
         t.step();
         steps.push(t.pos(1).distance(before));
@@ -192,16 +192,25 @@ fn a_raised_shield_halves_the_speed() {
     // Its strides (`systems/units.md > StrideMovement`): at half speed each quarter of its cycle takes four ticks,
     // 3.2 su a tick in a long quarter and 0.8 in a short one, to a grain; from tick 12 + T − 1 on, full strides, half a
     // tick out of step with the quarters (4 su across a long and a short one's boundary).
-    let slow = (12 + T - 1 - 2) as usize;
-    let long_short = [3.203125, 3.203125, 0.796875, 0.796875];
+    let slow = (24 + T - 1 - 2) as usize;
+    let long = [1.59375, 1.609375, 1.59375, 1.609375];
+    let short = [0.390625, 0.40625, 0.390625, 0.40625];
     let expected = [
-        &long_short[..],
-        &long_short,
-        &[3.203125, 3.203125, 0.796875, 0.8125, 0.796875, 0.796875, 3.203125],
+        &long[..],
+        &short,
+        &long,
+        &short,
+        &long,
+        &short,
+        &short[..2],
+        &[1.59375, 1.609375, 1.59375, 1.609375, 1.59375, 1.59375, 1.609375],
     ]
     .concat();
     assert_eq!(expected.len(), slow);
-    assert_eq!(steps, [expected, vec![6.390625, 4.0, 1.609375, 4.0]].concat());
+    let full = vec![
+        2.0, 0.796875, 0.796875, 0.796875, 2.0, 3.203125, 3.203125, 3.203125, 2.0, 0.796875,
+    ];
+    assert_eq!(steps, [expected, full].concat());
     let orders = t.sim().object(ObjectId(1)).unwrap().orders.clone().unwrap();
     assert_eq!(
         orders.current.map(|active| active.order.kind),
@@ -211,8 +220,8 @@ fn a_raised_shield_halves_the_speed() {
 
 /// `> Riot Shield` (step 1 of `systems/combat.md > DamageModifierOrder`), from all directions. A Peacekeeper's hit
 /// (Damage 10) on a Peacekeeper (PointArmor 1) takes 9; on a raised shield 10 × 0.5 − 1 = 4, from either side; on a
-/// raised shield on Rugged ground 10 × 0.5 × 0.5 − 1 = 1.5. Ordered in tick 10, the attackers hit in ticks 12 and 29 (a
-/// cycle is 17 ticks). A shield on its way up doesn't protect yet, only once it is fully up: raised in tick 11, unit 6
+/// raised shield on Rugged ground 10 × 0.5 × 0.5 − 1 = 1.5. Ordered in tick 10, the attackers hit in ticks 15 and 49 (a
+/// cycle is 34 ticks). A shield on its way up doesn't protect yet, only once it is fully up: raised in tick 11, unit 6
 /// takes 9 in tick 12 and 4 a cycle later.
 #[test]
 fn a_raised_shield_halves_the_damage_before_the_armor() {
@@ -234,14 +243,14 @@ fn a_raised_shield_halves_the_damage_before_the_armor() {
         let order = attack_order(attackers, target, false);
         t.at(10, P2, order.command);
     }
-    t.run_until(30);
+    t.run_until(60);
     assert_eq!(
         hits_on(&t, 1),
-        [(12, 4.0), (12, 4.0), (29, 4.0), (29, 4.0)],
+        [(15, 4.0), (15, 4.0), (49, 4.0), (49, 4.0)],
         "halved before the armor, from both sides"
     );
-    assert_eq!(hits_on(&t, 3), [(12, 1.5), (29, 1.5)], "with the Rugged bonus");
-    assert_eq!(hits_on(&t, 6), [(12, 9.0), (29, 4.0)], "only once it is up");
+    assert_eq!(hits_on(&t, 3), [(15, 1.5), (49, 1.5)], "with the Rugged bonus");
+    assert_eq!(hits_on(&t, 6), [(15, 9.0), (49, 4.0)], "only once it is up");
 }
 
 /// `> Riot Shield`. The gate takes no Attack order for a Peacekeeper (Shielded), its shield up or on its way up, queued
@@ -289,10 +298,10 @@ fn no_attack_orders_with_the_shield_up() {
         (None, Some(OrderKind::Attack(ObjectId(3))))
     );
     // Lowering: yes, as once it is down.
-    t.ability_at(10, P1, &ids(&[1]), LOWER).run_until(10);
+    t.ability_at(20, P1, &ids(&[1]), LOWER).run_until(20);
     assert_eq!(shield(&t, 1), ShieldMode::Lowering { left: T - 1 });
     assert_eq!(validate(&t, &attack_order(&[1], 3, false)), Ok(()));
-    t.run_until(10 + T - 1);
+    t.run_until(20 + T - 1);
     assert_eq!(shield(&t, 1), ShieldMode::Lowered);
     assert_eq!(validate(&t, &attack_order(&[1], 3, false)), Ok(()));
 }
@@ -314,7 +323,7 @@ fn no_auto_targeting_with_the_shield_up() {
     t.ability_at(1, P1, &ids(&[1, 3]), RAISE)
         .ability_at(1, P2, &ids(&[2]), RAISE)
         .order_at(2, P1, &ids(&[3]), OrderKind::Hold, false)
-        .run_until(60);
+        .run_until(120);
     assert_eq!(
         t.events()
             .iter()
@@ -326,10 +335,10 @@ fn no_auto_targeting_with_the_shield_up() {
         let attack = t.sim().object(ObjectId(id)).unwrap().attack.clone().unwrap();
         assert_eq!((attack.target, attack.phase), (None, None), "#{id}");
     }
-    t.ability_at(61, P1, &ids(&[1, 3]), LOWER).run_until(80);
-    let down = 61 + T - 1;
-    assert_eq!(attacks_by(&t, 1).first(), Some(&(down + 2)));
-    assert_eq!(attacks_by(&t, 3).first(), Some(&(down + 2)));
+    t.ability_at(121, P1, &ids(&[1, 3]), LOWER).run_until(160);
+    let down = 121 + T - 1;
+    assert_eq!(attacks_by(&t, 1).first(), Some(&(down + 5)));
+    assert_eq!(attacks_by(&t, 3).first(), Some(&(down + 5)));
     assert_eq!(attacks_by(&t, 2), Vec::<Tick>::new());
 }
 

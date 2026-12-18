@@ -39,19 +39,19 @@ const BANK: u32 = 1000;
 /// And its Supplies: a Field Engineer costs 1 (`factions/gdo/units/field_engineer.md > Placeholder stats`).
 const SUPPLIES: u32 = 10;
 
-/// `factions/gdo/structures/barracks.md > Produces`: the Field Engineer's price, 75 Space Crystals, 160 frames (10
+/// `factions/gdo/structures/barracks.md > Produces`: the Field Engineer's price, 75 Space Crystals, 320 frames (10
 /// seconds), a placeholder.
 const FIELD_ENGINEER_COST: u32 = 75;
-const FIELD_ENGINEER_TICKS: u32 = 160;
+const FIELD_ENGINEER_TICKS: u32 = 320;
 /// `factions/gdo/structures/deployment_center.md > Constructs`: the Career Campus's price, 150 Space Crystals, 320
 /// frames (20 seconds), a placeholder.
 const CAREER_CAMPUS_COST: u32 = 150;
 
 /// What a Field Engineer at work on the Barracks restores in a tick, by the repairers' terms (`sc_sim::hp_restoration::repair::terms`):
 /// its 300 HP in half its 160 frames.
-const BARRACKS_RATE: f32 = 3.75;
+const BARRACKS_RATE: f32 = 1.875;
 /// The longest walk, training or repair in these tests, ticks.
-const LONGEST: u32 = 1000;
+const LONGEST: u32 = 2000;
 
 fn flat(w: usize, h: usize) -> String {
     vec![".".repeat(w); h].join("\n")

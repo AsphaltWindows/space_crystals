@@ -71,7 +71,7 @@ fn the_warp_in_needs_an_exophysics_engine_and_takes_400_frames() {
     t.step();
     assert_eq!(t.sim().player(P1).unwrap().crystals, 500 - 150);
     assert!(t.sim().object(id(1)).unwrap().is_transforming());
-    t.run_until(200);
+    t.run_until(400);
     let o = t.sim().object(id(1)).unwrap();
     assert!(o.is_transforming());
     assert_eq!(
@@ -79,7 +79,7 @@ fn the_warp_in_needs_an_exophysics_engine_and_takes_400_frames() {
         (Some(160.0), Some(30.0)),
         "halfway from 120 and 10"
     );
-    t.run_until(400);
+    t.run_until(800);
     let o = t.sim().object(id(1)).unwrap();
     assert!(!o.is_transforming(), "done at its WarpInTime");
     assert_eq!(o.kind, Skysling);
@@ -123,7 +123,7 @@ fn a_salvo_is_five_missiles_two_frames_apart_every_32_frames_at_the_nearest_airc
         .spawn(Dragonfly, Some(P2), at(16, 6))
         .spawn(Dragonfly, Some(P2), at(25, 6))
         .start();
-    t.run(100);
+    t.run(200);
     let l = launches(&t);
     assert!(l.len() >= 10, "{l:?}");
     let ticks: Vec<Tick> = l.iter().map(|&(tick, _)| tick).collect();
@@ -134,10 +134,10 @@ fn a_salvo_is_five_missiles_two_frames_apart_every_32_frames_at_the_nearest_airc
             ticks[3] - ticks[2],
             ticks[4] - ticks[3]
         ],
-        [2, 2, 2, 2],
+        [4, 4, 4, 4],
         "{ticks:?}"
     );
-    assert_eq!(ticks[5] - ticks[0], 32, "{ticks:?}");
+    assert_eq!(ticks[5] - ticks[0], 64, "{ticks:?}");
     assert!(l.iter().all(|&(_, target)| target == Some(id(2))), "{l:?}");
     let hits: Vec<f32> = (t.events().iter())
         .filter_map(|(_, e)| match e {
@@ -164,7 +164,7 @@ fn it_ignores_ground_units_and_aircraft_out_of_range() {
         .spawn(Peacekeeper, Some(P2), at(12, 6))
         .spawn(Dragonfly, Some(P2), at(22, 6))
         .start();
-    t.run(120);
+    t.run(240);
     assert!(launches(&t).is_empty());
     assert!(
         t.events()

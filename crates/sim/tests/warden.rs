@@ -106,9 +106,9 @@ fn the_heavy_portal_trains_it_for_175_crystals_in_400_frames_needing_an_exophysi
     let start = t.sim().tick();
     assert_eq!(crystals(&t), before - 175);
     let count = |t: &TestSim| t.sim().objects().filter(|o| o.kind == Warden).count();
-    t.run_until(start + 390);
+    t.run_until(start + 780);
     assert_eq!(count(&t), 0, "not yet");
-    t.run_until(start + 420);
+    t.run_until(start + 840);
     assert_eq!(count(&t), 1);
 }
 
@@ -127,7 +127,7 @@ fn a_warden_has_the_designs_stats() {
             missiles.hit_interval,
             missiles.range
         ),
-        (8.0, 4, 2, 6.0)
+        (8.0, 4, 4, 6.0)
     );
     let torpedoes = unit.second_attack.unwrap();
     assert_eq!(
@@ -158,13 +158,13 @@ fn it_starts_and_stops_almost_at_once() {
         OrderKind::Move(Target::Point(Vec2::new(2400.0, 448.0))),
         false,
     );
-    t.run_until(14);
-    assert!(speed(&t) > 6.5, "top speed within a dozen frames: {}", speed(&t));
-    t.run_until(40);
-    assert!(speed(&t) < 7.05, "at most its MaxSpeed of 7: {}", speed(&t));
-    t.order_at(41, P1, &[WARDEN], OrderKind::Stop, false);
-    t.run_until(52);
-    assert!(speed(&t) < 0.7, "stopped within a dozen frames: {}", speed(&t));
+    t.run_until(28);
+    assert!(speed(&t) > 3.25, "top speed within a dozen frames: {}", speed(&t));
+    t.run_until(80);
+    assert!(speed(&t) < 3.525, "at most its MaxSpeed of 3.5 a tick: {}", speed(&t));
+    t.order_at(81, P1, &[WARDEN], OrderKind::Stop, false);
+    t.run_until(104);
+    assert!(speed(&t) < 0.35, "stopped within a dozen frames: {}", speed(&t));
 }
 
 fn turn_between(a: f32, b: f32) -> f32 {
@@ -187,17 +187,17 @@ fn the_hull_turns_slowly() {
     let start = facing(&t);
     let mut steps = Vec::new();
     let mut last = start;
-    for _ in 0..40 {
+    for _ in 0..80 {
         t.step();
         steps.push(turn_between(last, facing(&t)));
         last = facing(&t);
     }
     assert!(
-        steps.iter().all(|&s| s < 8.05),
-        "never faster than 8° a frame: {steps:?}"
+        steps.iter().all(|&s| s < 4.025),
+        "never faster than 4° a tick: {steps:?}"
     );
-    assert!(steps.iter().any(|&s| s > 7.9), "8° a frame: {steps:?}");
-    assert!(turn_between(start, last) > 170.0, "round to the west within 40 frames");
+    assert!(steps.iter().any(|&s| s > 3.95), "4° a tick: {steps:?}");
+    assert!(turn_between(start, last) > 170.0, "round to the west within 80 frames");
 }
 
 /// The turret turns about 8° a frame too, with a 360° arc: a target behind it needs no hull turn.
@@ -208,16 +208,16 @@ fn the_turret_turns_slowly_through_a_full_circle() {
     let aim = |t: &TestSim| turret_facing(t.sim().object(WARDEN).unwrap()).unwrap();
     let mut last = aim(&t);
     let mut steps = Vec::new();
-    for _ in 0..40 {
+    for _ in 0..80 {
         t.step();
         steps.push(turn_between(last, aim(&t)));
         last = aim(&t);
     }
     assert!(
-        steps.iter().all(|&s| s < 8.05),
-        "never faster than 8° a frame: {steps:?}"
+        steps.iter().all(|&s| s < 4.025),
+        "never faster than 4° a tick: {steps:?}"
     );
-    assert!(steps.iter().any(|&s| s > 7.9), "8° a frame: {steps:?}");
+    assert!(steps.iter().any(|&s| s > 3.95), "4° a tick: {steps:?}");
     assert!(turn_between(last, std::f32::consts::PI) < 1.0, "it ended facing west");
 }
 
@@ -277,13 +277,13 @@ fn hit_ids(t: &TestSim) -> Vec<(Tick, ObjectId)> {
 fn four_homing_missiles_fly_at_an_aircraft() {
     let mut t = field().spawn(Sparrow, Some(P2), east(4.0, 0.0)).start();
     t.order_at(1, P1, &[WARDEN], OrderKind::Attack(id(2)), false);
-    t.run(40);
+    t.run(80);
     let shots = launches(&t);
     assert!(shots.len() >= 4, "{shots:?}");
     let salvo = &shots[..4];
     assert!(salvo.iter().all(|s| s.homing && s.target == Some(id(2))), "{salvo:?}");
-    assert!(salvo.windows(2).all(|p| p[1].at == p[0].at + 2), "{salvo:?}");
-    t.run(10);
+    assert!(salvo.windows(2).all(|p| p[1].at == p[0].at + 4), "{salvo:?}");
+    t.run(20);
     let hits = hit_ids(&t).iter().filter(|&&(_, o)| o == id(2)).count();
     assert!(hits >= 4, "four hits of the salvo: {hits}");
 }
@@ -299,13 +299,13 @@ fn a_torpedo_blasts_48_su_round_where_it_lands() {
         .start();
     t.order_at(1, P1, &[WARDEN], OrderKind::Hold, false);
     t.order_at(2, P1, &[WARDEN], OrderKind::Attack(id(2)), false);
-    t.run(120);
+    t.run(240);
     let torpedo = launches(&t)[0];
     assert!(!torpedo.homing);
     assert_eq!(torpedo.target, Some(id(2)));
     // 5 grid units at 6 su a frame: some fifty frames of flight.
     let flight = torpedo.lands_at - torpedo.at;
-    assert!((45..=60).contains(&flight), "a slow flight: {flight}");
+    assert!((90..=120).contains(&flight), "a slow flight: {flight}");
     let (tick, at, radius) = blasts(&t)[0];
     assert_eq!((tick, radius), (torpedo.lands_at, 48.0));
     assert!(at.distance(torpedo.to) < 1.0);
@@ -343,7 +343,7 @@ fn attack_ground_fires_a_torpedo_at_a_point() {
     let spot = Vec2::new(400.0 + 4.0 * GU, 600.0);
     let mut t = field().start();
     t.order_at(2, P1, &[WARDEN], OrderKind::AttackGround(spot), false);
-    t.run(100);
+    t.run(200);
     let torpedo = launches(&t)[0];
     assert_eq!(torpedo.target, None);
     assert!(!torpedo.homing && torpedo.to.distance(spot) < 1.0, "{torpedo:?}");
@@ -368,7 +368,7 @@ fn the_target_picks_the_weapon_and_each_weapon_keeps_its_reload() {
         sc_sim::math::atan2(d.y, d.x)
     };
     t.order_at(2, P1, &[WARDEN], OrderKind::Attack(id(2)), false);
-    t.run(30);
+    t.run(60);
     let salvo = launches(&t);
     assert_eq!(salvo.len(), 4, "{salvo:?}");
     assert_eq!(weapon(&t), 0);
@@ -380,7 +380,7 @@ fn the_target_picks_the_weapon_and_each_weapon_keeps_its_reload() {
     let first = salvo[0].at;
     let now = t.sim().tick();
     t.order_at(now + 1, P1, &[WARDEN], OrderKind::Attack(id(3)), false);
-    t.run(60);
+    t.run(120);
     assert_eq!(weapon(&t), 1, "the torpedoes for the ground unit");
     assert!(
         turn_between(aim(&t), bearing(&t, 3)) < 3.0,
@@ -390,7 +390,7 @@ fn the_target_picks_the_weapon_and_each_weapon_keeps_its_reload() {
     assert!(!torpedoes.is_empty());
     let now = t.sim().tick();
     t.order_at(now + 1, P1, &[WARDEN], OrderKind::Attack(id(2)), false);
-    t.run(14);
+    t.run(28);
     assert_eq!(weapon(&t), 0, "the missiles again for the aircraft");
     let next = launches(&t)
         .into_iter()
@@ -398,7 +398,7 @@ fn the_target_picks_the_weapon_and_each_weapon_keeps_its_reload() {
         .nth(4)
         .expect("a second salvo");
     assert!(
-        next.at >= first + 30,
+        next.at >= first + 60,
         "the missiles' own reload was kept: {} after {first}",
         next.at
     );

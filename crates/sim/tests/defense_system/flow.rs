@@ -25,7 +25,7 @@ fn cancellations(t: &TestSim) -> Vec<(u32, ObjectKind, u32)> {
 /// same for a Missile Turret at the Defense System: the Defense
 /// System starts a turret for 100, from its command's tick; it constructs nothing else, and nothing more while busy
 /// (`Reject::ConstructorBusy`), and no one else constructs a turret. Cancelled, it gives the 100 back; started again it
-/// is ready at the end of its 240th tick; cancelled ready, it gives 75 back. Ready a third time, it can't be placed
+/// is ready at the end of its 480th tick; cancelled ready, it gives 75 back. Ready a third time, it can't be placed
 /// outside the GDO build area (`WholeProblem::OutsideBuildArea`), and stays ready; placed inside it, it is a Missile
 /// Turret of player 1's, complete, and the Defense System is idle again.
 #[test]
@@ -46,7 +46,7 @@ fn the_defense_system_builds_one_turret_at_a_time_as_the_extraction_facility_doe
     }
     let by_dc = construction(DC, Construct(TURRET));
     assert_eq!(gate(&t, P1, by_dc), Err(Reject::CannotConstruct(TURRET)));
-    t.run_until(started_at + 20);
+    t.run_until(started_at + 40);
     next(&mut t, ds(CancelConstruction));
     assert_eq!(cancellations(&t), [(DS, TURRET, TURRET_COST)], "a full refund");
     assert_eq!((state(&t, DS), bank(&t)), (Constructor::Idle, 1000));
@@ -88,8 +88,8 @@ fn the_defense_system_builds_one_turret_at_a_time_as_the_extraction_facility_doe
 
 /// Under the penalty: the Defense System is a consumer (Power −20), so at 30 generated for 51
 /// consumed it constructs at the ratio, as the Extraction Facility: a turret ordered in tick 2 is
-/// ready at the end of tick 409, `⌈240 × 65536 / 38551⌉` = 408 ticks, while the Deployment Center builds a Generator at
-/// full speed, in 240.
+/// ready at the end of tick 817, `⌈480 × 65536 / 38551⌉` = 816 ticks, while the Deployment Center builds a Generator at
+/// full speed, in 480.
 #[test]
 fn at_low_power_its_construction_slows_by_the_ratio() {
     let mut t = started(super::turret::short());
@@ -98,13 +98,13 @@ fn at_low_power_its_construction_slows_by_the_ratio() {
     let c = t.sim().tick() + 1;
     t.at(c, P1, construction(super::turret::SHORT_DS, Construct(TURRET)))
         .at(c, P1, construction(3, Construct(ObjectKind::Generator)))
-        .run_until(c + 500);
+        .run_until(c + 1000);
     let ticks = (u64::from(TURRET_TICKS) * 65_536).div_ceil(38_551) as Tick;
-    assert_eq!(ticks, 408);
+    assert_eq!(ticks, 816);
     assert_eq!(
         completions(&t),
         [
-            (c + 239, 3, ObjectKind::Generator),
+            (c + 479, 3, ObjectKind::Generator),
             (c + ticks - 1, super::turret::SHORT_DS, TURRET)
         ]
     );

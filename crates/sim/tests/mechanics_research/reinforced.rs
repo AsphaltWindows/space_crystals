@@ -46,7 +46,7 @@ fn an_extraction_plate_and_a_site_have_the_bonus() {
     t.order_at(now, P1, &[engineer], build, false);
     let site = |t: &TestSim| t.sim().objects().find(|o| o.is_site()).map(|o| o.id);
     while site(&t).is_none() {
-        assert!(t.sim().tick() < now + 400, "the Bunker's site never started");
+        assert!(t.sim().tick() < now + 800, "the Bunker's site never started");
         step_checked(&mut t);
     }
     let site = site(&t).expect("started");

@@ -3,7 +3,7 @@
 //!   queued and refunded with a cancel and with the Barracks; refused without the Supply, a Peacekeeper still needing
 //!   none; the operator comes out with its one drone;
 //! - `stock`: Build Drone (F) refused while the stock is full, while the drone is out and while a purchase runs; once
-//!   the drone has ended it buys one for 50 Space Crystals in 160 frames, and the stock never passes 1;
+//!   the drone has ended it buys one for 50 Space Crystals in 320 frames, and the stock never passes 1;
 //! - `launch`: Launch Drone (R) puts the drone over the operator, which refuses every order that would move it
 //!   (`Reject::DroneOut`) and holds still until the drone is gone; a queued Launch waits its turn;
 //! - `explosion`: the drone's attack on a Peacekeeper group, 150 over 48 su by the area rule, own units included, and
@@ -36,11 +36,11 @@ const PK: ObjectKind = ObjectKind::Peacekeeper;
 
 /// `factions/gdo/units/drone_operator.md > Placeholder stats`: the leash range, in space units.
 const LEASH: f32 = 8.0 * SU_PER_GU;
-/// Battery 20 s (320 frames).
+/// Battery 320 frames.
 const BATTERY: Tick = 320;
 /// Build Drone's price.
 const DRONE_PRICE: u32 = 50;
-const DRONE_FRAMES: Tick = 160;
+const DRONE_FRAMES: Tick = 320;
 /// Explosion: AoE, Damage 150 total, AoERadius 48 su.
 const EXPLOSION: f32 = 150.0;
 const RADIUS: f32 = 48.0;

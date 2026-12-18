@@ -36,7 +36,7 @@ fn an_egress_node_being_warped_in_takes_no_drop_off() {
     assert_eq!(t.sim().validate(&drop_off), Err(Reject::NotDropOff(id(1))));
     assert_eq!(t.sim().validate(&assign), Err(Reject::NotDropOff(id(1))));
     t.order_at(2, P1, &drone, OrderKind::Gather(id(7)), false);
-    t.run_until(200);
+    t.run_until(400);
     let o = object(&t, 6);
     let worker = o.worker.unwrap();
     assert_eq!(
@@ -45,11 +45,11 @@ fn an_egress_node_being_warped_in_takes_no_drop_off() {
         "a load, and nowhere to take it"
     );
     assert!(o.orders.as_ref().unwrap().current.is_none(), "idle");
-    t.run_until(320);
+    t.run_until(640);
     assert!(!object(&t, 1).is_transforming());
     assert_eq!(t.sim().validate(&assign), Ok(()));
     next(&mut t, drop_off.command);
-    t.run(200);
+    t.run(400);
     let delivered = t
         .events()
         .iter()
@@ -69,16 +69,16 @@ fn a_building_being_warped_in_keeps_providing_beacon_capacity() {
         .at(2, P1, construction(&[1], warp(RoboPortal)));
     t.step();
     assert_eq!(available(&t), Some(10), "two Beacons");
-    while t.sim().tick() < 700 {
+    while t.sim().tick() < 1400 {
         t.step();
         assert_eq!(available(&t), Some(10), "tick {}", t.sim().tick());
     }
-    assert_eq!(completions(&t), [(641, 1, RoboPortal)]);
+    assert_eq!(completions(&t), [(1281, 1, RoboPortal)]);
     let mut t = base().start();
     t.debug_at(1, fund(P1, 1000))
         .at(1, P1, construction(&[1], warp(BioPortal)))
-        .debug_at(100, DebugCommand::Remove { id: id(1) });
-    t.run_until(99);
+        .debug_at(200, DebugCommand::Remove { id: id(1) });
+    t.run_until(199);
     assert_eq!(available(&t), Some(10));
     t.step();
     assert_eq!(available(&t), Some(5), "destroyed mid-Warp-In: 5 fewer");
@@ -95,11 +95,11 @@ fn a_building_being_warped_in_keeps_its_owner_undefeated() {
         .start();
     t.debug_at(1, fund(P1, 75))
         .at(1, P1, construction(&[1], warp(EgressNode)));
-    for _ in 0..400 {
+    for _ in 0..800 {
         t.step();
         assert!(!t.sim().player(P1).unwrap().is_defeated(), "tick {}", t.sim().tick());
     }
-    assert_eq!(completions(&t), [(320, 1, EgressNode)]);
+    assert_eq!(completions(&t), [(640, 1, EgressNode)]);
     assert_eq!(t.sim().outcome(), None);
 }
 
@@ -109,7 +109,7 @@ fn a_building_being_warped_in_keeps_its_owner_undefeated() {
 /// left it, and no refund event is sent.
 #[test]
 fn a_portal_destroyed_mid_warp_in_refunds_nothing() {
-    for (kind, cost, frames) in [(RoboPortal, 250, 640), (BioPortal, 150, 480)] {
+    for (kind, cost, frames) in [(RoboPortal, 250, 1280), (BioPortal, 150, 960)] {
         let mut builder = colonists(ScenarioBuilder::new(&flat(24, 16)))
             .spawn(Beacon, Some(P1), tile(8, 6)) // 1
             .spawn(Generator, Some(P1), tile(1, 1)) // 2: player 1 stays in the game

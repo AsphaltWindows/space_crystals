@@ -309,7 +309,7 @@ fn the_whole_footprint_is_solid_from_the_first_frame() {
         let (lo, hi) = (origin.corner(), origin.corner() + Vec2::splat(size as f32 * SU_PER_GU));
         // A Peacekeeper's box is 24 space units across.
         let on_footprint = |p: Vec2| p.x + 12.0 > lo.x && p.x - 12.0 < hi.x && p.y + 12.0 > lo.y && p.y - 12.0 < hi.y;
-        for _ in 0..240 {
+        for _ in 0..480 {
             t.step();
             assert!(
                 !on_footprint(t.pos(6)),

@@ -42,7 +42,7 @@ fn a_dragonfly_is_an_air_target_landing_and_taking_off_and_a_ground_target_down(
     let cannot = Err(Reject::CannotHit(id(n)));
 
     // Landing: the Twister hits it until it is down.
-    step_until(&mut t, 300, "landing", |sim| landing_of(sim, n).is_some());
+    step_until(&mut t, 600, "landing", |sim| landing_of(sim, n).is_some());
     let began = t.sim().tick();
     assert_eq!(
         gate(t.sim(), P2, &attack(&[PEACEKEEPER], n)),
@@ -63,10 +63,10 @@ fn a_dragonfly_is_an_air_target_landing_and_taking_off_and_a_ground_target_down(
     // Down: a ground target.
     assert_eq!(gate(t.sim(), P2, &attack(&[TWISTER], n)), cannot, "down");
     assert_eq!(gate(t.sim(), P2, &attack(&[PEACEKEEPER], n)), Ok(()));
-    t.run(32);
+    t.run(64);
     assert_eq!(hit_ticks(&t, TWISTER, n), hits, "the Twister no more");
     next(&mut t, P2, attack(&[PEACEKEEPER], n));
-    let until = t.sim().tick() + 32;
+    let until = t.sim().tick() + 64;
     while hit_ticks(&t, PEACEKEEPER, n).is_empty() {
         assert!(t.sim().tick() < until, "the Peacekeeper hits it down");
         t.step();
@@ -122,7 +122,7 @@ fn an_airfield_destroyed_takes_its_parked_dragonflies_along_and_one_taking_off_e
     assert_eq!(died(&t, leaving), None);
     assert_eq!(base(t.sim(), leaving), None, "unassigned");
     assert_eq!(doing(t.sim(), leaving), Some(OrderKind::Move(Target::Point(to))));
-    step_until(&mut t, 400, "circling its point", |sim| {
+    step_until(&mut t, 800, "circling its point", |sim| {
         mover(sim, leaving).orbit == Some(to)
     });
 }
@@ -139,7 +139,7 @@ fn one_still_landing_counts_as_landed_and_one_on_its_approach_flies_on_unassigne
     t.step();
     let (landing, flying) = (7, 8);
     next(&mut t, P1, order(&[landing, flying], OrderKind::Rebase(id(A))));
-    step_until(&mut t, 300, "landing", |sim| landing_of(sim, landing).is_some());
+    step_until(&mut t, 600, "landing", |sim| landing_of(sim, landing).is_some());
     t.step();
     let frames = landing_of(t.sim(), landing).expect("landing").descent.ticks_done();
     assert_eq!(frames, 1);
@@ -157,7 +157,7 @@ fn one_still_landing_counts_as_landed_and_one_on_its_approach_flies_on_unassigne
     t.step();
     assert_eq!(doing(t.sim(), flying), None, "its flight home over");
     assert_eq!(mover(t.sim(), flying).approach, None);
-    for _ in 0..80 {
+    for _ in 0..160 {
         t.step();
         flies_or_is_held(frame(t.sim(), flying));
         assert!(!frame(t.sim(), flying).over);
@@ -172,7 +172,7 @@ fn an_order_during_its_rearm_lifts_it_off_with_the_ammo_rearmed_so_far() {
     let n = 8;
     one_landed(&mut t, n);
     shoots_down(&mut t, n, 7);
-    fly_down(&mut t, n, 600);
+    fly_down(&mut t, n, 1200);
     let down_at = t.sim().tick();
     // Its round begun in the frame it came down.
     t.run(REARM / 2 - 1);
@@ -185,7 +185,7 @@ fn an_order_during_its_rearm_lifts_it_off_with_the_ammo_rearmed_so_far() {
     assert_eq!(ammo(t.sim(), n), 0, "none rearmed");
 
     next(&mut t, P1, order(&[n], OrderKind::ReturnToBase));
-    fly_down(&mut t, n, 600);
+    fly_down(&mut t, n, 1200);
     let down_again = t.sim().tick();
     step_until(&mut t, 2 * REARM, "rearmed", |sim| ammo(sim, n) == AMMO);
     assert_eq!(t.sim().tick() - down_again + 1, REARM, "64 frames from the start");

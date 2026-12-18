@@ -33,7 +33,7 @@ fn a_raptor_repositions_from_a_target_inside_its_turning_circle_and_kills_it() {
         t.run_until(2);
         let mut east = 0.0_f32;
         while died(&t, PK_ID).is_none() {
-            assert!(t.sim().tick() < 300, "{degrees}°, {far} su: it kills the Peacekeeper");
+            assert!(t.sim().tick() < 600, "{degrees}°, {far} su: it kills the Peacekeeper");
             assert_eq!(
                 current(&t, RAPTOR_ID),
                 Some(OrderKind::Attack(PK_ID)),

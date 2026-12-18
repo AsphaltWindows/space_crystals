@@ -33,7 +33,7 @@ const RIG: ObjectKind = ObjectKind::ArtilleryRig;
 const DEPLOYED: ObjectKind = ObjectKind::ArtilleryRigDeployed;
 const PK: ObjectKind = ObjectKind::Peacekeeper;
 /// `factions/gdo/units/artillery_rig.md > Placeholder stats`: the deploy and undeploy frames.
-const FRAMES: Tick = 48;
+const FRAMES: Tick = 96;
 /// [`field`]'s unit, the first object.
 const UNIT: ObjectId = ObjectId(1);
 /// Where [`field`]'s unit stands: the centre of tile (10, 15).
@@ -70,7 +70,7 @@ fn field(kind: ObjectKind, more: impl FnOnce(ScenarioBuilder) -> ScenarioBuilder
     t
 }
 
-/// [`field`]'s Rig deployed by its order, with `more`: deployed in tick 2 + 48, which has run.
+/// [`field`]'s Rig deployed by its order, with `more`: deployed in tick 2 + 96, which has run.
 fn deployed(more: impl FnOnce(ScenarioBuilder) -> ScenarioBuilder) -> TestSim {
     let mut t = field(RIG, more);
     let given = give(&mut t, &[UNIT], deploy(), false);

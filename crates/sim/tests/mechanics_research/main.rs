@@ -29,7 +29,7 @@ const P2: PlayerId = PlayerId(2);
 const MECHANICS: ObjectKind = ObjectKind::AdvancedMechanics;
 
 /// `factions/gdo/structures/advanced_mechanics.md > Research > Costs and values`: Level 1's time.
-const L1_FRAMES: Tick = 960;
+const L1_FRAMES: Tick = sc_sim::units::secs(60.0);
 
 const BANK: u32 = 1000;
 

@@ -13,10 +13,10 @@ const LABS: ObjectKind = ObjectKind::PropulsionLabs;
 /// The Dragonfly's price and its training (module docs).
 const COST: u32 = 175;
 const SUPPLIES: u32 = 4;
-const FRAMES: Tick = 320;
+const FRAMES: Tick = 640;
 /// Propulsion Labs' price and its construction (module docs).
 const LABS_COST: u32 = 200;
-const LABS_FRAMES: Tick = 400;
+const LABS_FRAMES: Tick = 800;
 
 /// The bank of [`labs`]: plenty of Space Crystals and Supplies.
 const BANK: u32 = 5000;
@@ -112,7 +112,7 @@ fn the_deployment_centers_propulsion_labs_unlocks_the_airfields_dragonfly() {
     step_until(&mut t, LABS_FRAMES + 2, "Propulsion Labs", |sim| {
         constructor(sim).ready().is_some()
     });
-    assert_eq!(t.sim().tick() - began + 1, LABS_FRAMES, "400 frames");
+    assert_eq!(t.sim().tick() - began + 1, LABS_FRAMES, "800 ticks");
     assert_eq!(constructor(t.sim()), Constructor::Ready { kind: LABS });
     assert_eq!(gate(t.sim(), P1, &train(A)), requires, "not placed yet");
     let place = ConstructionCommand::Place {
@@ -155,7 +155,7 @@ fn a_new_dragonfly_appears_landed_and_takes_off_straight_up_for_its_rally_point(
     next(&mut t, P1, train(A));
     let queued_at = t.sim().tick();
     let (tick, first) = until_produced(&mut t, A);
-    assert_eq!(tick, queued_at + FRAMES - 1, "320 frames");
+    assert_eq!(tick, queued_at + FRAMES - 1, "640 ticks");
     let o = object(t.sim(), first);
     assert_eq!(
         (o.kind, o.owner, o.pos),
@@ -174,7 +174,7 @@ fn a_new_dragonfly_appears_landed_and_takes_off_straight_up_for_its_rally_point(
         ),
         "landed, full"
     );
-    for _ in 0..40 {
+    for _ in 0..80 {
         t.step();
         let f = frame(t.sim(), first);
         assert_eq!(
@@ -206,10 +206,10 @@ fn a_new_dragonfly_appears_landed_and_takes_off_straight_up_for_its_rally_point(
     // Its rally point's order lifts it off in its first tick.
     t.step();
     rises_off(&mut t, second, A_SLOTS[1]);
-    step_until(&mut t, 400, "circling its rally point", |sim| {
+    step_until(&mut t, 800, "circling its rally point", |sim| {
         mover(sim, second).orbit == Some(rally)
     });
-    for _ in 0..64 {
+    for _ in 0..128 {
         t.step();
         flies_or_is_held(frame(t.sim(), second));
         assert!(

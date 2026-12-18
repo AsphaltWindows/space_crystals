@@ -6,7 +6,7 @@ use super::*;
 /// F's whole cycle for operator 1: refused with its stock full (`Reject::StockFull`); after R, refused while the drone
 /// is out (`Reject::DroneOut`); once the drone has ended, accepted, paid at the press (50 Space Crystals, the
 /// operator's orders kept), and refused again while the purchase runs (`Reject::PurchaseUnderWay`), R finding nothing
-/// to launch (`Reject::StockEmpty`). The drone is in stock 160 frames after the press (`SimEvent::StockBought`), the
+/// to launch (`Reject::StockEmpty`). The drone is in stock 320 frames after the press (`SimEvent::StockBought`), the
 /// press's own frame the first, and the stock is full again: it never passes 1.
 #[test]
 fn build_drone_waits_for_the_drone_to_end() {
@@ -115,7 +115,7 @@ fn a_build_drone_cancelled_or_lost_with_its_operator_is_refunded() {
     assert_eq!(gate(t.sim(), P1, cancel(&[1])), Err(Reject::NothingQueued));
     next(&mut t, P1, buy(&[1]));
     assert_eq!(crystals(t.sim()), 1000 - DRONE_PRICE);
-    t.run(20);
+    t.run(40);
     next(&mut t, P1, cancel(&[1]));
     assert_eq!(crystals(t.sim()), 1000, "refunded");
     assert_eq!(
@@ -131,7 +131,7 @@ fn a_build_drone_cancelled_or_lost_with_its_operator_is_refunded() {
 
     next(&mut t, P1, buy(&[1]));
     assert_eq!(crystals(t.sim()), 1000 - DRONE_PRICE);
-    t.run(20);
+    t.run(40);
     next(&mut t, P1, Command::Debug(DebugCommand::Remove { id: id(1) }));
     assert!(t.sim().object(id(1)).is_none());
     assert_eq!(crystals(t.sim()), 1000, "refunded with its operator gone");

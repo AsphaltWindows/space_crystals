@@ -21,9 +21,9 @@ fn kind_changes(t: &TestSim) -> Vec<(Tick, u32, ObjectKind, ObjectKind)> {
 }
 
 /// The unit's type at the press (`> Two unit types`). A walking Peacekeeper raised in tick 3 is a Peacekeeper
-/// (Shielded) from that tick on, its shield on its way up; lowered in tick 12, a Peacekeeper again from that tick, its
-/// shield on its way down. It stays the same unit: its id, HP and orders, and its walk goes on: 4 su in tick 2, 2 a
-/// tick from the raise to the end of the lowering (ticks 3 to 12 + T − 2), and 4 again from then on. Player 1's Unit
+/// (Shielded) from that tick on, its shield on its way up; lowered in tick 24, a Peacekeeper again from that tick, its
+/// shield on its way down. It stays the same unit: its id, HP and orders, and its walk goes on: 2 su in tick 2, 1 a
+/// tick from the raise to the end of the lowering (ticks 3 to 24 + T − 2), and 2 again from then on. Player 1's Unit
 /// Control stays 1 all along.
 #[test]
 fn the_type_switches_at_the_press() {
@@ -31,11 +31,11 @@ fn the_type_switches_at_the_press() {
     let to = OrderKind::Move(Target::Point(Vec2::new(900.0, 300.0)));
     t.order_at(2, P1, &ids(&[1]), to, false)
         .ability_at(3, P1, &ids(&[1]), RAISE)
-        .ability_at(12, P1, &ids(&[1]), LOWER)
+        .ability_at(24, P1, &ids(&[1]), LOWER)
         .run_until(2);
     let hp = t.sim().object(ObjectId(1)).unwrap().hp;
     let mut seen = Vec::new();
-    for tick in 3..=20 {
+    for tick in 3..=42 {
         t.run_until(tick);
         let unit = t.sim().object(ObjectId(1)).unwrap();
         let current = unit
@@ -54,19 +54,22 @@ fn the_type_switches_at_the_press() {
         (3, SHIELDED, ShieldMode::Raising { left: T - 1 }),
         "the tick of the raise"
     );
-    assert_eq!(seen[8], (11, SHIELDED, ShieldMode::Raised));
+    assert_eq!(seen[20], (23, SHIELDED, ShieldMode::Raised));
     assert_eq!(
-        seen[9],
-        (12, PK, ShieldMode::Lowering { left: T - 1 }),
+        seen[21],
+        (24, PK, ShieldMode::Lowering { left: T - 1 }),
         "the tick of the lowering"
     );
     assert_eq!(
         kind_changes(&t),
-        [(3, 1, PK, SHIELDED), (12, 1, SHIELDED, PK)],
+        [(3, 1, PK, SHIELDED), (24, 1, SHIELDED, PK)],
         "once each way, at each press"
     );
-    let slow = 12 + T - 2 - 3 + 1;
-    let walked = 4.0 + 2.0 * slow as f32 + 4.0 * (20.0 - (12 + T - 2) as f32);
+    // Its strides (`systems/units.md > StrideMovement`): tick 2 is a long full-speed step, 3.203125; the 32 slow ticks
+    // are three whole cycles of 8 su, then two short steps (0.796875) and six long ones (9.609375) of the next; the 8
+    // full-speed ticks after them cover 16 su, whatever their place in the cycle.
+    assert_eq!(24 + T - 2 - 3 + 1, 32);
+    let walked = 3.203125 + 24.0 + 0.796875 + 9.609375 + 16.0;
     // Within 1/64 su: a stride's steps are rounded to it (`sc_sim::defs::STRIDE_STEP_GRAIN`), and the slow ticks
     // leave it mid-cycle.
     let off = t.pos(1) - Vec2::new(100.0 + walked, 300.0);
@@ -74,9 +77,9 @@ fn the_type_switches_at_the_press() {
 }
 
 /// The slowdown and the ban on attacks while toggling (`> During the toggle`). A walking Peacekeeper raised in tick 3
-/// and lowered in tick 12 walks at half speed from tick 3 to the end of the lowering, tick 12 + T − 1, and at full
+/// and lowered in tick 24 walks at half speed from tick 3 to the end of the lowering, tick 24 + T − 1, and at full
 /// speed from then on; it never fires. Its strides (`systems/units.md > StrideMovement`) vary step by step: at half
-/// speed none is longer than half a long step, 3.203125 su; at full speed four ticks, half a cycle, cover 16 su,
+/// speed none is longer than half a long step, 1.609375 su; at full speed eight ticks, half a cycle, cover 16 su,
 /// whatever its place in the cycle. The gate takes no Attack order for it while it is a Peacekeeper (Shielded)
 /// (`Reject::CannotAttack`), and takes one from the lowering on, its shield on its way down.
 #[test]
@@ -91,11 +94,11 @@ fn while_the_shield_goes_up_or_down_the_unit_is_slow_and_does_not_attack() {
     let to = OrderKind::Move(Target::Point(Vec2::new(900.0, 300.0)));
     t.order_at(2, P1, &ids(&[1]), to, false)
         .ability_at(3, P1, &ids(&[1]), RAISE)
-        .ability_at(12, P1, &ids(&[1]), LOWER)
+        .ability_at(24, P1, &ids(&[1]), LOWER)
         .run_until(2);
-    let down = 12 + T - 1;
+    let down = 24 + T - 1;
     let mut fast = 0.0;
-    for tick in 3..=down + 3 {
+    for tick in 3..=down + 7 {
         let before = t.pos(1);
         t.run_until(tick);
         let attack = t.sim().validate(&attack_order(&[1], 2, false));
@@ -104,11 +107,11 @@ fn while_the_shield_goes_up_or_down_the_unit_is_slow_and_does_not_attack() {
         }
         let step = t.pos(1).distance(before);
         if tick < down {
-            assert!(step > 0.0 && step <= 3.203125, "tick {tick}: {step}");
+            assert!(step > 0.0 && step <= 1.609375, "tick {tick}: {step}");
         } else {
             fast += step;
         }
-        let takes = if tick < 12 { Err(Reject::CannotAttack) } else { Ok(()) };
+        let takes = if tick < 24 { Err(Reject::CannotAttack) } else { Ok(()) };
         assert_eq!(attack, takes, "tick {tick}");
     }
     assert!((fast - 16.0_f32).abs() <= 1.0 / 32.0, "{fast}");
@@ -116,9 +119,9 @@ fn while_the_shield_goes_up_or_down_the_unit_is_slow_and_does_not_attack() {
 }
 
 /// Hits during the raise and the lowering: full damage while the shield isn't fully up. Ordered in tick 10, the
-/// attackers hit in ticks 12 and 29 (Damage 10 on PointArmor 1: 9 in full, 4 behind a raised shield). Unit 1, raised in
-/// tick 11, is on its way up in tick 12 (9) and up in tick 29 (4); unit 3, raised in tick 2 and lowered in tick 28, is
-/// up in tick 12 (4) and on its way down in tick 29 (9).
+/// attackers hit in ticks 15 and 49 (Damage 10 on PointArmor 1: 9 in full, 4 behind a raised shield). Unit 1, raised in
+/// tick 11, is on its way up in tick 15 (9) and up in tick 49 (4); unit 3, raised in tick 2 and lowered in tick 40, is
+/// up in tick 15 (4) and on its way down in tick 49 (9).
 #[test]
 fn a_hit_mid_toggle_takes_full_damage() {
     let mut t = spawned(
@@ -132,13 +135,13 @@ fn a_hit_mid_toggle_takes_full_damage() {
     );
     t.ability_at(11, P1, &ids(&[1]), RAISE)
         .ability_at(2, P1, &ids(&[3]), RAISE)
-        .ability_at(28, P1, &ids(&[3]), LOWER);
+        .ability_at(40, P1, &ids(&[3]), LOWER);
     for (attacker, target) in [(2, 1), (4, 3)] {
         t.at(10, P2, attack_order(&[attacker], target, false).command);
     }
-    t.run_until(30);
-    assert_eq!(hits_on(&t, 1), [(12, 9.0), (29, 4.0)], "mid-raise, then up");
-    assert_eq!(hits_on(&t, 3), [(12, 4.0), (29, 9.0)], "up, then mid-lowering");
+    t.run_until(60);
+    assert_eq!(hits_on(&t, 1), [(15, 9.0), (49, 4.0)], "mid-raise, then up");
+    assert_eq!(hits_on(&t, 3), [(15, 4.0), (49, 9.0)], "up, then mid-lowering");
 }
 
 /// Press again halfway: lowering takes half the toggle time. Raised in tick 3, the shield is half-way up at the end of
@@ -161,12 +164,12 @@ fn a_press_mid_way_turns_back_from_where_the_shield_is() {
     assert_eq!(down, lowered + HALF - 1, "down after T/2 ticks");
 
     // Up all the way, then down half-way, then up again: T/2 ticks to the top.
-    t.ability_at(20, P1, &ids(&[1]), RAISE)
-        .ability_at(30, P1, &ids(&[1]), LOWER)
-        .ability_at(30 + HALF, P1, &ids(&[1]), RAISE)
-        .run_until(30 + HALF - 1);
+    t.ability_at(40, P1, &ids(&[1]), RAISE)
+        .ability_at(60, P1, &ids(&[1]), LOWER)
+        .ability_at(60 + HALF, P1, &ids(&[1]), RAISE)
+        .run_until(60 + HALF - 1);
     assert_eq!(shield(&t, 1), ShieldMode::Lowering { left: HALF }, "half-way down");
-    t.run_until(30 + HALF + HALF - 2);
+    t.run_until(60 + HALF + HALF - 2);
     assert_eq!(shield(&t, 1), ShieldMode::Raising { left: 1 });
     assert_eq!(shield(t.step(), 1), ShieldMode::Raised, "up after T/2 ticks");
 }
@@ -193,25 +196,25 @@ fn fighting_peacekeepers_all_raise_some_a_few_frames_later() {
         false,
     );
     for unit in 1..=5 {
-        t.at(unit + 1, P1, attack_order(&[unit], 6, false).command);
+        t.at(unit * 2 + 2, P1, attack_order(&[unit], 6, false).command);
     }
-    t.ability_at(7, P1, &ids(&[1, 2, 3, 4, 5]), RAISE).run_until(6);
+    t.ability_at(14, P1, &ids(&[1, 2, 3, 4, 5]), RAISE).run_until(12);
     let mut raised: Vec<(Tick, u32)> = Vec::new();
-    while t.sim().tick() < 40 {
+    while t.sim().tick() < 80 {
         t.step();
         for unit in 1..=5 {
             let up = t.sim().object(ObjectId(unit)).unwrap().riot_shield().unwrap().up;
             if up > 0 && !raised.iter().any(|&(_, id)| id == unit) {
                 raised.push((t.sim().tick(), unit));
             }
-            if t.sim().tick() >= 7 {
+            if t.sim().tick() >= 14 {
                 assert_eq!(kind(&t, unit), SHIELDED, "#{unit} in tick {}", t.sim().tick());
             }
         }
     }
-    assert_eq!(raised, [(7, 1), (7, 5), (8, 2), (9, 3), (10, 4)], "off the ground");
+    assert_eq!(raised, [(14, 1), (14, 5), (16, 2), (18, 3), (20, 4)], "off the ground");
     let switched: Vec<(Tick, u32)> = kind_changes(&t).iter().map(|&(tick, id, _, _)| (tick, id)).collect();
-    assert_eq!(switched, [(7, 1), (7, 2), (7, 3), (7, 4), (7, 5)], "at the press");
+    assert_eq!(switched, [(14, 1), (14, 2), (14, 3), (14, 4), (14, 5)], "at the press");
     let fired: Vec<(Tick, u32)> = t
         .events()
         .iter()
@@ -222,12 +225,12 @@ fn fighting_peacekeepers_all_raise_some_a_few_frames_later() {
         .collect();
     assert_eq!(
         fired,
-        [(4, 1), (5, 2), (6, 3), (7, 4)],
+        [(9, 1), (11, 2), (13, 3), (15, 4)],
         "the shots under way, and no other"
     );
     assert_eq!(
         hits_on(&t, 6),
-        [(4, 4.0), (5, 4.0), (6, 4.0), (7, 4.0)],
+        [(9, 4.0), (11, 4.0), (13, 4.0), (15, 4.0)],
         "each one lands"
     );
     for unit in 1..=5 {
@@ -275,7 +278,7 @@ fn the_barracks_trains_the_peacekeeper() {
         command: train(SHIELDED),
     };
     assert_eq!(t.sim().validate(&refused), Err(Reject::CannotProduce(SHIELDED)));
-    t.run_until(112);
+    t.run_until(224);
     let trained = t
         .events()
         .iter()
@@ -286,6 +289,6 @@ fn the_barracks_trains_the_peacekeeper() {
         .expect("a unit trained");
     assert_eq!((kind(&t, trained), shield(&t, trained)), (PK, ShieldMode::Lowered));
     assert_eq!(t.sim().unit_control(P1), 1);
-    t.ability_at(113, P1, &ids(&[trained]), RAISE).run_until(113);
+    t.ability_at(225, P1, &ids(&[trained]), RAISE).run_until(225);
     assert_eq!((kind(&t, trained), t.sim().unit_control(P1)), (SHIELDED, 1));
 }

@@ -33,7 +33,7 @@ const UNIT: ObjectId = ObjectId(1);
 const HOME: Vec2 = Vec2::new(672.0, 992.0);
 /// `factions/gdo/units/artillery_rig.md > Placeholder stats`: AimDuration and FiringDuration; Firing is the shell's
 /// flight, the gap in which a target can leave the locked area.
-const FIRING: Tick = 16;
+const FIRING: Tick = 32;
 /// AoERadius 64 su (1 GU).
 const RADIUS: f32 = 64.0;
 
@@ -148,7 +148,7 @@ fn ever_attacked(t: &TestSim, attacker: ObjectId) -> bool {
 
 /// Runs until the deployed Rig's Aiming ends, and returns the tick and the spot it locked (`AttackPhase::FiringAt`).
 fn until_locked(t: &mut TestSim) -> (Tick, Vec2) {
-    let until = t.sim().tick() + 300;
+    let until = t.sim().tick() + 600;
     loop {
         assert!(t.sim().tick() < until, "it never locked a spot\n{}", t.ascii(None));
         t.step();

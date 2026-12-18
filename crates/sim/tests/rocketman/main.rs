@@ -43,8 +43,8 @@ const SPARROW_HP: f32 = 50.0;
 fn whole_burst(damage: f32) -> bool {
     (damage - BURST).abs() < 1e-3
 }
-/// `factions/gdo/units/rocketman.md > Target Lock`: LockOnDuration 48 frames.
-const LOCK_ON: Tick = 48;
+/// `factions/gdo/units/rocketman.md > Target Lock`: LockOnDuration 96 frames.
+const LOCK_ON: Tick = 96;
 
 /// A flat `w` × `h` map of open tiles.
 fn flat(w: usize, h: usize) -> String {

@@ -71,7 +71,7 @@ fn the_warp_in_needs_a_fusion_core_and_takes_400_frames() {
     t.step();
     assert_eq!(t.sim().player(P1).unwrap().crystals, 500 - 150);
     assert!(t.sim().object(id(1)).unwrap().is_transforming());
-    t.run_until(400);
+    t.run_until(800);
     let o = t.sim().object(id(1)).unwrap();
     assert!(!o.is_transforming(), "done at its WarpInTime");
     assert_eq!(o.kind, PlasmaTurret);
@@ -118,11 +118,11 @@ fn it_hits_the_nearest_ground_unit_every_20_frames() {
         .spawn(Peacekeeper, Some(P2), at(14, 6))
         .spawn(Peacekeeper, Some(P2), at(27, 6))
         .start();
-    t.run(110);
+    t.run(220);
     let h = hits(&t);
     assert_eq!(h.len(), 6, "{h:?}");
-    assert_eq!(h[0].0, 6, "{h:?}");
-    assert!(h.windows(2).all(|w| w[1].0 - w[0].0 == 20), "{h:?}");
+    assert_eq!(h[0].0, 12, "{h:?}");
+    assert!(h.windows(2).all(|w| w[1].0 - w[0].0 == 40), "{h:?}");
     let armour = Peacekeeper.def().armor.point;
     assert!(h.iter().all(|&(_, _, lost)| lost == 20.0 - armour), "{h:?}");
     let targets: Vec<ObjectId> = h.iter().map(|&(_, target, _)| target).collect();
@@ -145,7 +145,7 @@ fn it_keeps_its_target_while_a_nearer_one_comes() {
         false,
     );
     let mut nearer = None;
-    for tick in 1..=200 {
+    for tick in 1..=400 {
         t.run_until(tick);
         if nearer.is_none() && t.pos(3).distance(t.pos(1)) < t.pos(2).distance(t.pos(1)) {
             nearer = Some(tick);
@@ -165,6 +165,6 @@ fn it_ignores_aircraft_and_ground_units_out_of_range() {
         .spawn(Dragonfly, Some(P2), at(12, 6))
         .spawn(Peacekeeper, Some(P2), at(26, 6))
         .start();
-    t.run(120);
+    t.run(240);
     assert!(hits(&t).is_empty());
 }

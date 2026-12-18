@@ -60,7 +60,7 @@ fn the_normal_attack_backs_off_out_of_min_range_and_a_lock_fires_where_it_stands
     order(&mut t, 2, P1, &[1], OrderKind::Attack(id(2)), false);
     t.run_until(2);
     while launches(&t, 1).is_empty() {
-        assert!(t.sim().tick() < 16 * 10, "it fires once out of MinRange");
+        assert!(t.sim().tick() < 32 * 10, "it fires once out of MinRange");
         assert_eq!(
             current(&t, 1),
             Some(OrderKind::Attack(id(2))),
@@ -74,7 +74,7 @@ fn the_normal_attack_backs_off_out_of_min_range_and_a_lock_fires_where_it_stands
         "fired from {} off",
         gap(first, target)
     );
-    t.run_until(16 * 10);
+    t.run_until(32 * 10);
     let fired = launches(&t, 1);
     for &(from, aimed) in &fired {
         assert_eq!(aimed, Some(id(2)));
@@ -84,7 +84,7 @@ fn the_normal_attack_backs_off_out_of_min_range_and_a_lock_fires_where_it_stands
     let mut t = hugged();
     let at = t.pos(1);
     order(&mut t, 2, P1, &[1], OrderKind::TargetLock(id(2)), false);
-    t.run_until(2 + LOCK_ON + 16);
+    t.run_until(2 + LOCK_ON + 32);
     let fired = launches(&t, 1);
     assert!(!fired.is_empty(), "it fires once locked");
     for &(from, aimed) in &fired {

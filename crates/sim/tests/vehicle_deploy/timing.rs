@@ -4,7 +4,7 @@
 use super::*;
 
 /// It takes 48 ticks, during which the Rig neither moves nor attacks, and stays an Artillery Rig until the last tick,
-/// then becomes the Deployed kind: a Deploy given in tick `t` starts at once, none of its 48 frames done, and takes one
+/// then becomes the Deployed kind: a Deploy given in tick `t` starts at once, none of its 96 frames done, and takes one
 /// a tick: the Rig is an Artillery Rig through tick `t + 47`, 47 frames done; in tick `t + 48` it is an Artillery Rig
 /// (Deployed), with its `SimEvent::KindChanged`, idle, its deploy done. It stands on its spot, facing as it did,
 /// throughout.
@@ -28,25 +28,25 @@ fn a_deploy_takes_48_frames_and_the_rig_stays_mobile_until_the_last() {
     assert_eq!((progress(&t, UNIT), current(&t, UNIT)), (None, None));
     assert!(queued(&t, UNIT).is_empty() && dropped(&t).is_empty());
     assert_eq!(place(&t, UNIT), at);
-    t.run(100);
+    t.run(200);
     assert_eq!((kind_of(&t, UNIT), place(&t, UNIT)), (DEPLOYED, at), "and stays so");
 }
 
 /// A Rig driving at full speed when its Deploy comes first brakes to a complete stop, as at any order that stops it
 /// (`Mover::stop`: its Deceleration of 1 su a frame, from 4 su a frame), driving nowhere, none of its frames done
-/// meanwhile (`systems/mechanics/modes.md > Archetype: Deploy (an order)`). Its 48 frames start in the tick its
+/// meanwhile (`systems/mechanics/modes.md > Archetype: Deploy (an order)`). Its 96 frames start in the tick its
 /// momentum reaches zero, and it deploys where it stopped, standing there throughout: the deploy takes its braking
-/// time and 48 frames from the order.
+/// time and 96 frames from the order.
 #[test]
 fn a_driving_rig_stops_before_its_frames_run() {
     let mut t = field(RIG, |b| b);
     give(&mut t, &[UNIT], move_to(from_home(gu(10.0), 0.0)), false);
-    t.run(40);
-    assert!(t.mover(UNIT.0).momentum.length() > 3.9, "at full speed");
+    t.run(80);
+    assert!(t.mover(UNIT.0).momentum.length() > 1.9, "at full speed");
     let given = give(&mut t, &[UNIT], deploy(), false);
     while t.mover(UNIT.0).momentum.length() > 0.0 {
         let tick = t.sim().tick();
-        assert!(tick < given + 4, "it stops in four frames");
+        assert!(tick < given + 8, "it stops in eight frames");
         assert_eq!(current(&t, UNIT), Some(deploy()), "tick {tick}");
         assert_eq!(
             progress(&t, UNIT),
@@ -72,7 +72,7 @@ fn a_driving_rig_stops_before_its_frames_run() {
     assert_eq!(
         kind_changes(&t),
         [(given + braking + FRAMES, UNIT, DEPLOYED)],
-        "braking time and 48 frames"
+        "braking time and 96 frames"
     );
 }
 
@@ -82,18 +82,18 @@ fn a_driving_rig_stops_before_its_frames_run() {
 fn stop_doesnt_interrupt_a_deploy() {
     let mut t = field(RIG, |b| b);
     let given = give(&mut t, &[UNIT], deploy(), false);
-    t.run(20);
+    t.run(40);
     give(&mut t, &[UNIT], OrderKind::Stop, false);
     assert_eq!(current(&t, UNIT), Some(deploy()));
     assert_eq!(queued(&t, UNIT), [OrderKind::Stop]);
-    assert_eq!(progress(&t, UNIT), Some((DEPLOYED, 21, FRAMES)), "it goes on");
+    assert_eq!(progress(&t, UNIT), Some((DEPLOYED, 41, FRAMES)), "it goes on");
     t.run_until(given + FRAMES);
     assert_eq!(kind_changes(&t), [(given + FRAMES, UNIT, DEPLOYED)]);
     assert_eq!((current(&t, UNIT), queued(&t, UNIT)), (None, vec![]));
     assert!(dropped(&t).is_empty());
 }
 
-/// Undeploying is symmetric: the deployed Rig's Undeploy takes 48 frames, a deployed Rig until the last, and Stop
+/// Undeploying is symmetric: the deployed Rig's Undeploy takes 96 frames, a deployed Rig until the last, and Stop
 /// doesn't interrupt it either; then it is an Artillery Rig, which drives again.
 #[test]
 fn undeploying_takes_48_frames_too() {
@@ -110,7 +110,7 @@ fn undeploying_takes_48_frames_too() {
     assert_eq!(kind_changes(&t).last(), Some(&(given + FRAMES, UNIT, RIG)));
     let goal = from_home(gu(4.0), 0.0);
     give(&mut t, &[UNIT], move_to(goal), false);
-    t.run(200);
+    t.run(400);
     assert!(t.pos(UNIT.0).distance(goal) < 8.0, "it drives: {}", t.pos(UNIT.0));
 }
 
@@ -123,16 +123,16 @@ fn a_rig_that_undeploys_fires_no_new_shell() {
     let mut t = deployed(|b| b.spawn(PK, Some(P2), SpawnAt::Point(east_of_rig(4.0))));
     let on = t.sim().tick() + 1;
     t.debug_at(on, DebugCommand::SetAutoTargeting { on: true });
-    t.run(60);
+    t.run(120);
     let first = blasts_by(&t, UNIT);
     assert_eq!(first.len(), 1, "one shell so far: {first:?}");
-    // Its next aim, of 16 frames, starts after its Cooldown of 8 and its Reload of 64.
-    t.run_until(first[0] + 8 + 64 + 8);
+    // Its next aim, of 32 frames, starts after its Cooldown of 16 and its Reload of 128.
+    t.run_until(first[0] + 16 + 128 + 16);
     let given = give(&mut t, &[UNIT], undeploy(), false);
     t.run_until(given + FRAMES);
     assert_eq!(kind_of(&t, UNIT), RIG);
     assert!(object(&t, UNIT).attack.is_none(), "mobile, no attack");
-    t.run(100);
+    t.run(200);
     assert_eq!(blasts_by(&t, UNIT), first, "no shell after the first");
     assert!(t.sim().object(id(2)).is_some(), "the Peacekeeper lives, in range");
 }

@@ -28,10 +28,10 @@ const P2: PlayerId = PlayerId(2);
 const DEFENSE: ObjectKind = ObjectKind::DefenseSystem;
 const TURRET: ObjectKind = ObjectKind::MissileTurret;
 
-/// `factions/gdo/structures/defense_system.md > Constructs`: the Missile Turret's price, 100 Space Crystals, 240 frames
+/// `factions/gdo/structures/defense_system.md > Constructs`: the Missile Turret's price, 100 Space Crystals, 480 frames
 /// (15 seconds), a placeholder.
 const TURRET_COST: u32 = 100;
-const TURRET_TICKS: Tick = 240;
+const TURRET_TICKS: Tick = 480;
 
 /// [`base`]'s Deployment Center and Defense System.
 const DC: u32 = 1;

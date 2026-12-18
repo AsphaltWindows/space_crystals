@@ -25,7 +25,7 @@ const P2: PlayerId = PlayerId(2);
 const LABS: ObjectKind = ObjectKind::PropulsionLabs;
 
 /// `factions/gdo/structures/propulsion_labs.md > Research > Costs`: a one-off's time.
-const ONE_OFF_FRAMES: Tick = 960;
+const ONE_OFF_FRAMES: Tick = sc_sim::units::secs(60.0);
 
 const BANK: u32 = 1000;
 

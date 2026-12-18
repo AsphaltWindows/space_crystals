@@ -14,10 +14,10 @@ fn orders_of(t: &TestSim, id: u32) -> (Option<OrderKind>, Vec<OrderKind>) {
 /// Raising the shield keeps an explicit Attack (`> Riot Shield > Orders are kept`). Raised while still aiming, nothing
 /// is fired (`systems/combat.md > Aiming`: interruptible); raised while reloading, the shot fired before stays the only
 /// one. The Guard walks past it, and the Peacekeeper follows it with the Attack still its order and nothing engaged;
-/// lowered in tick 300, it engages the Guard again and hits it.
+/// lowered in tick 600, it engages the Guard again and hits it.
 #[test]
 fn an_attack_behind_a_raised_shield_follows_the_target_and_resumes_once_lowered() {
-    for (raised, early) in [(3, vec![]), (8, vec![(4, 9.0)])] {
+    for (raised, early) in [(4, vec![]), (16, vec![(7, 9.0)])] {
         let mut t = spawned(
             &[
                 (PK, P1, Vec2::new(300.0, 300.0)),    // 1
@@ -29,11 +29,11 @@ fn an_attack_behind_a_raised_shield_follows_the_target_and_resumes_once_lowered(
         let away = OrderKind::Move(Target::Point(Vec2::new(420.0, 420.0)));
         t.at(2, P1, order.command)
             .ability_at(raised, P1, &ids(&[1]), RAISE)
-            .order_at(20, P2, &ids(&[2]), away, false)
+            .order_at(40, P2, &ids(&[2]), away, false)
             .run_until(raised);
         let attack = OrderKind::Attack(ObjectId(2));
         assert_eq!(orders_of(&t, 1), (Some(attack), vec![]), "raised in tick {raised}");
-        for tick in raised..300 {
+        for tick in raised..600 {
             t.run_until(tick);
             let unit = t.sim().object(ObjectId(1)).unwrap();
             assert_eq!(orders_of(&t, 1).0, Some(attack), "tick {tick}");
@@ -53,13 +53,13 @@ fn an_attack_behind_a_raised_shield_follows_the_target_and_resumes_once_lowered(
             "it followed the Guard: {unit}"
         );
 
-        t.ability_at(300, P1, &ids(&[1]), LOWER).run_until(370);
+        t.ability_at(600, P1, &ids(&[1]), LOWER).run_until(740);
         let later: Vec<(Tick, f32)> = hits_on(&t, 2).into_iter().filter(|&(tick, _)| tick > 300).collect();
         assert!(
             !later.is_empty(),
             "it shoots that target again (raised in tick {raised})"
         );
-        assert!(later[0].0 >= 300 + T - 1, "only once the shield is down: {later:?}");
+        assert!(later[0].0 >= 600 + T - 1, "only once the shield is down: {later:?}");
         assert_eq!(orders_of(&t, 1).0, Some(attack));
     }
 }
@@ -80,14 +80,14 @@ fn an_attack_move_behind_a_raised_shield_only_moves_and_engages_once_lowered() {
     t.ability_at(1, P1, &ids(&[1]), RAISE)
         .order_at(1, P2, &ids(&[2]), OrderKind::Hold, false)
         .order_at(2, P1, &ids(&[1]), OrderKind::AttackMove(destination), false)
-        .run_until(119);
+        .run_until(239);
     assert_eq!(attacks_by(&t, 1), Vec::<Tick>::new());
     assert!(t.pos(1).x > 300.0, "it walked on: {}", t.pos(1));
     assert_eq!(orders_of(&t, 1).0, Some(OrderKind::AttackMove(destination)));
-    t.ability_at(120, P1, &ids(&[1]), LOWER).run_until(200);
+    t.ability_at(240, P1, &ids(&[1]), LOWER).run_until(400);
     let fired = attacks_by(&t, 1);
     assert!(!fired.is_empty(), "it engages along the way again");
-    assert!(fired[0] >= 120 + T - 1, "{fired:?}");
+    assert!(fired[0] >= 240 + T - 1, "{fired:?}");
     assert!(!hits_on(&t, 2).is_empty());
     assert_eq!(orders_of(&t, 1).0, Some(OrderKind::AttackMove(destination)));
 }

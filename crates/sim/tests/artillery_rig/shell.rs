@@ -20,12 +20,12 @@ fn an_attack_inside_min_range_fails_too_close() {
     };
     assert!(t.events().iter().any(too_close), "Target too close");
     assert_eq!(current(&t, UNIT), None);
-    t.run(200);
+    t.run(400);
     assert!(!ever_attacked(&t, UNIT));
 }
 
 /// Auto-targeting never picks such an enemy: with auto-targeting on, the deployed Rig leaves alone a Disciple (which
-/// has no attack, so it never fires back) 2.5 grid units off, for 400 frames; one 4.5 grid units off it picks and
+/// has no attack, so it never fires back) 2.5 grid units off, for 800 frames; one 4.5 grid units off it picks and
 /// shells.
 #[test]
 fn auto_targeting_never_picks_an_enemy_inside_min_range() {
@@ -42,10 +42,10 @@ fn auto_targeting_never_picks_an_enemy_inside_min_range() {
         t
     };
     let mut near = scene(2.5);
-    near.run(400);
+    near.run(800);
     assert!(!ever_attacked(&near, UNIT), "inside MinRange");
     let mut far = scene(4.5);
-    far.run(100);
+    far.run(200);
     assert!(
         !blasts_by(&far, UNIT).is_empty(),
         "it shells the one 4.5 grid units off"
@@ -71,7 +71,7 @@ fn shells_the_peacekeeper(t: &mut TestSim) {
     let pk = id(2);
     let at = object(t, UNIT).pos;
     give(t, P1, order(&[UNIT], OrderKind::Attack(pk)));
-    t.run(80);
+    t.run(160);
     let blasts = blasts_by(t, UNIT);
     assert_eq!(blasts.len(), 1, "{blasts:?}");
     let (tick, centre, radius) = blasts[0];
@@ -119,9 +119,9 @@ fn agent(from: Vec2, walks: bool) -> TestSim {
     t
 }
 
-/// A target that moves 1.5 GU during the 16-frame Firing is missed (`systems/combat.md > TailDisjointed`): an Agent
+/// A target that moves 1.5 GU during the 32-frame Firing is missed (`systems/combat.md > TailDisjointed`): an Agent
 /// walking south across the Rig's line of fire, 4.5 grid units off, at its 6 su a frame, is
-/// locked where it is as the Rig's Aiming ends; 16 frames on, the blast lands there, the Agent 96 su (1.5 grid units)
+/// locked where it is as the Rig's Aiming ends; 32 frames on, the blast lands there, the Agent 96 su (1.5 grid units)
 /// on, its 36 su Silhouette well out of the 64 su circle, and hurts no one.
 #[test]
 fn a_target_that_walks_1_5_grid_units_during_firing_is_missed() {
@@ -142,7 +142,7 @@ fn a_target_that_walks_1_5_grid_units_during_firing_is_missed() {
     );
 }
 
-/// The same Agent standing still where the walking one was locked: the blast lands on it, 16 frames after the end of
+/// The same Agent standing still where the walking one was locked: the blast lands on it, 32 frames after the end of
 /// the Aiming, and hurts it.
 #[test]
 fn a_target_that_stands_still_is_hit() {
@@ -177,7 +177,7 @@ fn own_units_in_the_blast_are_hurt() {
             .spawn(PK, Some(P1), SpawnAt::Point(there + Vec2::new(0.0, 30.0)))
     });
     give(&mut t, P1, order(&[UNIT], OrderKind::Attack(enemy)));
-    t.run(80);
+    t.run(160);
     let blasts = blasts_by(&t, UNIT);
     assert_eq!(blasts.len(), 1, "{blasts:?}");
     let blast = blasts[0].0;
@@ -194,21 +194,21 @@ fn own_units_in_the_blast_are_hurt() {
 
 /// Attack Ground works (`systems/controls/command_behaviors.md > AttackingLocation`): the deployed Rig
 /// fires at a point 6 grid units east, where player 2's Peacekeeper stands, each blast centred there, and keeps firing
-/// at it, a shell every 104 frames, each hurting the Peacekeeper.
+/// at it, a shell every 208 frames, each hurting the Peacekeeper.
 #[test]
 fn attack_ground_shells_the_spot() {
     let pk = id(2);
     let spot = east_of_rig(6.0, 0.0, 0.0);
     let mut t = field(DEPLOYED, |b| b.spawn(PK, Some(P2), SpawnAt::Point(spot)));
     give(&mut t, P1, order(&[UNIT], OrderKind::AttackGround(spot)));
-    t.run(150);
+    t.run(300);
     let blasts = blasts_by(&t, UNIT);
     assert_eq!(blasts.len(), 2, "{blasts:?}");
     assert!(
         blasts.iter().all(|&(_, at, radius)| (at, radius) == (spot, RADIUS)),
         "{blasts:?}"
     );
-    assert_eq!(blasts[1].0 - blasts[0].0, 104, "a shell every 104 frames");
+    assert_eq!(blasts[1].0 - blasts[0].0, 208, "a shell every 208 frames");
     let hit = hits_on(&t, pk);
     let ticks: Vec<Tick> = hit
         .iter()

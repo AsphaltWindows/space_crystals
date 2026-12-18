@@ -95,10 +95,10 @@ fn crystals(t: &TestSim) -> u32 {
     t.sim().player(P1).unwrap().crystals
 }
 
-/// R trains a Demolisher for 250 Space Crystals in 560 frames, with a Structural Analyzer standing; without one the
+/// R trains a Demolisher for 250 Space Crystals in 1120 frames, with a Structural Analyzer standing; without one the
 /// order is refused.
 #[test]
-fn the_heavy_portal_trains_it_for_250_crystals_in_560_frames_needing_a_structural_analyzer() {
+fn the_heavy_portal_trains_it_for_250_crystals_in_1120_frames_needing_a_structural_analyzer() {
     let t = portal(false);
     assert_eq!(
         validate(&t, production(1, ProductionCommand::Train(Demolisher))),
@@ -119,9 +119,9 @@ fn the_heavy_portal_trains_it_for_250_crystals_in_560_frames_needing_a_structura
     let start = t.sim().tick();
     assert_eq!(crystals(&t), before - 250);
     let count = |t: &TestSim| t.sim().objects().filter(|o| o.kind == Demolisher).count();
-    t.run_until(start + 550);
+    t.run_until(start + 1100);
     assert_eq!(count(&t), 0, "not yet");
-    t.run_until(start + 580);
+    t.run_until(start + 1160);
     assert_eq!(count(&t), 1);
 }
 

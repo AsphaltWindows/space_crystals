@@ -4,7 +4,7 @@ use super::*;
 
 /// Player 1's mine (1) at [`HOME`], a Peacekeeper of its owner's (2) 40 su south, an enemy Drone (3) 40 su north and an
 /// enemy Sparrow (4) over the mine. The Drone, a hover unit, drives across the mine and back: nothing happens. Then an
-/// enemy Recruit (5) walks in from 200 su west: the mine's fuse is set, and 8 ticks later it blasts, 64 su round its
+/// enemy Recruit (5) walks in from 200 su west: the mine's fuse is set, and 16 ticks later it blasts, 64 su round its
 /// centre, and is gone; the Drone and the own Peacekeeper are hit, the Sparrow isn't.
 #[test]
 fn a_hover_drone_passes_and_a_recruit_sets_it_off() {
@@ -16,7 +16,7 @@ fn a_hover_drone_passes_and_a_recruit_sets_it_off() {
     });
     next(&mut t, P2, move_to(&[3], from_home(200.0, 0.0), false));
     next(&mut t, P2, move_to(&[3], from_home(0.0, -40.0), true));
-    t.run(150);
+    t.run(300);
     assert!(
         blasts(&t).is_empty() && object(t.sim(), 1).fuse.is_none(),
         "the Drone passes over"
@@ -29,16 +29,16 @@ fn a_hover_drone_passes_and_a_recruit_sets_it_off() {
 
     next(&mut t, P2, move_to(&[5], HOME, false));
     while object(t.sim(), 1).fuse.is_none() {
-        assert!(t.sim().tick() < 600, "never set off");
+        assert!(t.sim().tick() < 1200, "never set off");
         t.step();
     }
     let set = t.sim().tick();
-    assert_eq!(object(t.sim(), 1).fuse, Some(set + 8));
-    t.run(7);
+    assert_eq!(object(t.sim(), 1).fuse, Some(set + 16));
+    t.run(15);
     assert!(blasts(&t).is_empty() && t.sim().object(id(1)).is_some(), "not yet");
     t.step();
-    assert_eq!(blasts(&t), [(set + 8, HOME, 64.0, Some(id(1)))]);
-    assert_eq!(died(&t, 1), Some(set + 8));
+    assert_eq!(blasts(&t), [(set + 16, HOME, 64.0, Some(id(1)))]);
+    assert_eq!(died(&t, 1), Some(set + 16));
     t.step();
     assert!(t.sim().object(id(1)).is_none(), "gone");
     for (n, hit) in [(2, true), (3, true), (4, false)] {
@@ -95,7 +95,7 @@ fn a_burrowed_transport_passes_and_a_surfaced_one_sets_it_off() {
     });
     next(&mut t, P2, move_to(&[2], from_home(200.0, 0.0), false));
     next(&mut t, P2, move_to(&[2], from_home(-200.0, 0.0), true));
-    t.run(400);
+    t.run(800);
     assert!(
         t.pos(2).distance(from_home(-200.0, 0.0)) < 32.0,
         "the burrowed Transport is back: {}",
@@ -108,7 +108,7 @@ fn a_burrowed_transport_passes_and_a_surfaced_one_sets_it_off() {
 
     next(&mut t, P2, move_to(&[3], HOME, false));
     while object(t.sim(), 1).fuse.is_none() {
-        assert!(t.sim().tick() < 1200, "never set off");
+        assert!(t.sim().tick() < 2400, "never set off");
         t.step();
     }
     assert!(t.pos(3).distance(HOME) <= 32.0, "by its centre: {}", t.pos(3));
@@ -130,13 +130,13 @@ fn grenadiers_destroy_a_mine_with_no_blast() {
     let throwers: Vec<u32> = (2..2 + GRENADIERS).collect();
     next(&mut t, P2, order(&throwers, OrderKind::AttackGround(HOME), false));
     while died(&t, 1).is_none() {
-        assert!(t.sim().tick() < 2000, "never destroyed");
+        assert!(t.sim().tick() < 4000, "never destroyed");
         t.step();
     }
     let hits = hits_on(&t, 1);
     assert_eq!(hits.len(), 80, "{hits:?}");
     assert!(hits.iter().all(|&(_, _, damage)| damage == 0.5), "{hits:?}");
-    t.run(20);
+    t.run(40);
     assert!(t.sim().object(id(1)).is_none(), "gone");
     let own = blasts(&t).into_iter().filter(|&(_, _, _, by)| by == Some(id(1)));
     assert_eq!(own.count(), 0, "no blast");
@@ -164,7 +164,7 @@ fn the_owner_sees_round_its_mine_and_the_enemy_never_sees_it() {
     assert_eq!(state(&t, P2, 10, 15), VisibilityState::Visible);
     assert!(unseen(&t), "by it");
     next(&mut t, P2, move_to(&[2], from_home(-600.0, 0.0), false));
-    for _ in 0..200 {
+    for _ in 0..400 {
         t.step();
         assert!(unseen(&t), "tick {}", t.sim().tick());
     }

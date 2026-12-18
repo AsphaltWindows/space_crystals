@@ -35,7 +35,7 @@ fn the_deployment_center_constructs_a_defense_system_with_a_radar_station_and_an
     let ordered = next(&mut t, construct());
     assert_eq!(before - bank(&t), 150);
     until_ready(&mut t, DC);
-    assert_eq!(completions(&t), [(ordered + 319, DC, DEFENSE)], "320 frames");
+    assert_eq!(completions(&t), [(ordered + 639, DC, DEFENSE)], "640 frames");
     next(&mut t, construction(DC, place(TilePos::new(8, 8))));
     let placed = t.sim().object(id(6)).expect("placed");
     assert_eq!(placed.kind, DEFENSE);

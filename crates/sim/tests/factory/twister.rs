@@ -31,9 +31,9 @@ fn field(kind: ObjectKind, at: Vec2) -> TestSim {
 
 /// The Twister hits a Sparrow: player 2's Sparrow, on Hold, circles 200 su behind the Twister, which faces east;
 /// ordered in tick 3 to attack it, the Twister never moves nor turns its hull: its turret, which turns all the way
-/// round, swings onto the Sparrow behind it at its 12° a frame and fires from there, more than 150° off the hull's
-/// facing at every hit. Each hit takes the machine gun's 4 (the Sparrow has no armour), one every 4 frames once it is
-/// on the Sparrow (its Aim, Firing, Cooldown and Reload of 1 frame each), and the thirteenth kills it.
+/// round, swings onto the Sparrow behind it at its 6° a frame and fires from there, more than 150° off the hull's
+/// facing at every hit. Each hit takes the machine gun's 4 (the Sparrow has no armour), one every 8 frames once it is
+/// on the Sparrow (its Aim, Firing, Cooldown and Reload of 2 frames each), and the thirteenth kills it.
 #[test]
 fn its_machine_gun_hits_a_sparrow_behind_it_its_turret_turning_round() {
     let mut t = field(SPARROW, STAND + Vec2::new(-200.0, 0.0));
@@ -41,7 +41,7 @@ fn its_machine_gun_hits_a_sparrow_behind_it_its_turret_turning_round() {
     t.at(3, P1, order(&[TWISTER_ID], OrderKind::Attack(OTHER)));
     let mut seen = 0;
     while t.sim().object(OTHER).is_some() {
-        assert!(t.sim().tick() < 300, "the Sparrow shot down");
+        assert!(t.sim().tick() < 600, "the Sparrow shot down");
         t.step();
         let twister = object(&t, TWISTER_ID);
         assert_eq!(
@@ -64,9 +64,9 @@ fn its_machine_gun_hits_a_sparrow_behind_it_its_turret_turning_round() {
     }
     let hits = hits_on(&t, OTHER);
     assert_eq!(hits.len(), 13, "{hits:?}");
-    assert!((14..=18).contains(&hits[0].0), "its turret swung round first: {hits:?}");
+    assert!((28..=36).contains(&hits[0].0), "its turret swung round first: {hits:?}");
     for pair in hits.windows(2) {
-        assert_eq!(pair[1].0 - pair[0].0, 4, "one every 4 frames: {pair:?}");
+        assert_eq!(pair[1].0 - pair[0].0, 8, "one every 8 frames: {pair:?}");
     }
     assert!(
         hits.iter().all(|&(_, by, damage)| by == TWISTER_ID && damage == 4.0),

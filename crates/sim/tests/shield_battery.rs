@@ -100,7 +100,7 @@ fn portal(core: bool, analyzer: bool) -> TestSim {
 /// W trains a Shield Battery for 150 Space Crystals in 480 frames, with a Fusion Core and a Structural Analyzer
 /// standing; with only one of them the order is refused.
 #[test]
-fn the_heavy_portal_trains_it_for_150_crystals_in_480_frames_needing_a_fusion_core_and_a_structural_analyzer() {
+fn the_heavy_portal_trains_it_for_150_crystals_in_960_frames_needing_a_fusion_core_and_a_structural_analyzer() {
     let train = || production(1, ProductionCommand::Train(ShieldBattery));
     assert_eq!(
         validate(&portal(true, false), train()),
@@ -118,9 +118,9 @@ fn the_heavy_portal_trains_it_for_150_crystals_in_480_frames_needing_a_fusion_co
     let start = t.sim().tick();
     assert_eq!(crystals(&t), before - 150);
     let count = |t: &TestSim| t.sim().objects().filter(|o| o.kind == ShieldBattery).count();
-    t.run_until(start + 470);
+    t.run_until(start + 940);
     assert_eq!(count(&t), 0, "not yet");
-    t.run_until(start + 500);
+    t.run_until(start + 1000);
     assert_eq!(count(&t), 1);
 }
 
@@ -167,10 +167,10 @@ fn a_shield_battery_has_the_designs_stats_and_energy() {
     assert!((gained - 15.0).abs() < 0.5, "{gained}");
 }
 
-/// Overcharge on an own unit in range costs 50 and gives +50 MaxShields and Shields for 320 frames, then they drop back.
+/// Overcharge on an own unit in range costs 50 and gives +50 MaxShields and Shields for 640 frames, then they drop back.
 #[test]
-fn an_overcharge_gives_50_shields_for_320_frames_for_50_energy() {
-    assert_eq!(overcharge::longest(), 320);
+fn an_overcharge_gives_50_shields_for_640_frames_for_50_energy() {
+    assert_eq!(overcharge::longest(), 640);
     let mut t = game().start();
     t.without_auto_targeting();
     t.step().step();
@@ -181,9 +181,9 @@ fn an_overcharge_gives_50_shields_for_320_frames_for_50_energy() {
     assert_eq!((max_shields(&t, NEAR), shields(&t, NEAR)), (base + 50.0, base + 50.0));
     let spent = 50.0 + 0.75 * 5.0 / TICKS_PER_SECOND as f32 - energy_of(&t, BATTERY);
     assert!((spent - 50.0).abs() < 0.5, "{spent}");
-    t.run_until(3 + 310);
+    t.run_until(3 + 620);
     assert_eq!(max_shields(&t, NEAR), base + 50.0, "still raised");
-    t.run_until(3 + 330);
+    t.run_until(3 + 660);
     assert_eq!((max_shields(&t, NEAR), shields(&t, NEAR)), (base, base));
     assert_eq!(
         validate(&t, cast(OnUnitEffect::Overcharge, ENEMY)).err(),
@@ -230,7 +230,7 @@ fn the_field_adds_2_shields_a_second_round_it_for_nothing() {
     while shields(&t, NEAR) > 2.0 {
         t.step();
         guard += 1;
-        assert!(guard < 400, "the enemy never hit it");
+        assert!(guard < 800, "the enemy never hit it");
     }
     let enemy = t
         .sim()
@@ -241,34 +241,34 @@ fn the_field_adds_2_shields_a_second_round_it_for_nothing() {
     let tick = t.sim().tick();
     t.debug_at(tick + 1, DebugCommand::Remove { id: enemy });
     t.run_until(tick + 2);
-    // Over four ticks, 6 a second is 1.5.
+    // Over eight ticks, 6 a second is 1.5.
     let low = shields(&t, NEAR);
     let energy_from = energy_of(&t, BATTERY);
-    t.run(4);
+    t.run(8);
     let on = shields(&t, NEAR) - low;
     assert!((on - 1.5).abs() < 0.01, "{on}");
-    t.run(TICKS_PER_SECOND - 4);
+    t.run(TICKS_PER_SECOND - 8);
     let gained = energy_of(&t, BATTERY) - energy_from;
     assert!((gained - 0.75).abs() < 0.2, "its regeneration alone: {gained}");
 }
 
-/// Stasis on an enemy unit: 100 energy, 128 frames. Refused on a building and on a unit already in stasis, nothing
+/// Stasis on an enemy unit: 100 energy, 256 frames. Refused on a building and on a unit already in stasis, nothing
 /// spent.
 #[test]
-fn a_stasis_shield_holds_an_enemy_for_128_frames_never_a_building_nor_a_held_unit() {
+fn a_stasis_shield_holds_an_enemy_for_256_frames_never_a_building_nor_a_held_unit() {
     let mut t = game().start();
     t.grant_at(1, P1, sc_sim::Tech::StasisShield);
     t.without_auto_targeting();
     // 100 energy: from 50 at three quarters a second.
-    t.run_until(1100);
+    t.run_until(2200);
     assert!(energy_of(&t, BATTERY) >= 100.0, "{}", energy_of(&t, BATTERY));
     assert_eq!(
         validate(&t, cast(OnUnitEffect::Stasis, BUILDING)).err(),
         Some(Reject::InvalidCastTarget)
     );
     let before = energy_of(&t, BATTERY);
-    t.at(1101, P1, cast(OnUnitEffect::Stasis, ENEMY));
-    t.run_until(1103);
+    t.at(2201, P1, cast(OnUnitEffect::Stasis, ENEMY));
+    t.run_until(2203);
     assert!(stasis::holds(t.sim().object(ENEMY).unwrap()));
     let spent = before - energy_of(&t, BATTERY);
     assert!((spent - 100.0).abs() < 0.5, "{spent}");
@@ -276,8 +276,8 @@ fn a_stasis_shield_holds_an_enemy_for_128_frames_never_a_building_nor_a_held_uni
         validate(&t, cast(OnUnitEffect::Stasis, ENEMY)).err(),
         Some(Reject::TargetInStasis)
     );
-    t.run_until(1101 + 120);
+    t.run_until(2201 + 240);
     assert!(stasis::holds(t.sim().object(ENEMY).unwrap()), "still held");
-    t.run_until(1101 + 135);
+    t.run_until(2201 + 270);
     assert!(!stasis::holds(t.sim().object(ENEMY).unwrap()), "released");
 }

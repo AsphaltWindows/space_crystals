@@ -223,21 +223,21 @@ const BUILDINGS: [Building; 3] = [
         kind: EgressNode,
         origin: (8, 6),
         cost: 75,
-        frames: 320,
+        frames: 640,
         unit: None,
     },
     Building {
         kind: RoboPortal,
         origin: (7, 5),
         cost: 250,
-        frames: 640,
+        frames: 1280,
         unit: Some(Drone),
     },
     Building {
         kind: BioPortal,
         origin: (8, 6),
         cost: 150,
-        frames: 480,
+        frames: 960,
         unit: Some(ObjectKind::SabreLegionnaire),
     },
 ];
@@ -250,7 +250,7 @@ fn shot_at() -> TestSim {
         .debug_at(1, fund(P1, 1000))
         .at(1, P1, construction(&[1], warp(RoboPortal)))
         .spawn_unit_at(1, Peacekeeper, P2, at(12, 7).center())
-        .order_at(100, P2, &[id(6)], OrderKind::Attack(id(1)), false)
-        .order_at(130, P2, &[id(6)], OrderKind::Stop, false);
+        .order_at(200, P2, &[id(6)], OrderKind::Attack(id(1)), false)
+        .order_at(260, P2, &[id(6)], OrderKind::Stop, false);
     t
 }

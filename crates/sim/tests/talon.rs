@@ -95,15 +95,15 @@ fn a_heavy_portal_upgrades_to_a_star_portal_for_200_crystals_in_640_frames() {
     t.at(t.sim().tick() + 1, P1, upgrade(1, UpgradeCommand::Start));
     t.step();
     assert_eq!(crystals(&t), 800);
-    t.run(300);
+    t.run(600);
     assert_eq!(kind(&t, 1), HeavyPortal);
     assert!(matches!(
         validate(&t, production(1, ProductionCommand::Train(Lancer))),
         Err(Reject::Upgrading(_))
     ));
-    t.run(338);
+    t.run(676);
     assert_eq!(kind(&t, 1), HeavyPortal, "still a Heavy Portal a frame before the end");
-    t.run(3);
+    t.run(6);
     let o = t.sim().object(id(1)).unwrap();
     assert_eq!(o.kind, StarPortal);
     assert_eq!((o.max_hp(), o.max_shields()), (Some(450.0), Some(35.0)));
@@ -151,18 +151,18 @@ fn the_star_portal_trains_a_talon_for_175_crystals_in_400_frames_and_it_leaves_f
     t.step().step().step();
     assert_eq!(crystals(&t), 500 - 175);
     let talons = |t: &TestSim| t.sim().objects().filter(|o| o.kind == Talon).count();
-    t.run_until(2 + 390);
+    t.run_until(2 + 780);
     assert_eq!(talons(&t), 0, "not yet");
-    t.run_until(2 + 400 + 20);
+    t.run_until(2 + 800 + 40);
     assert_eq!(talons(&t), 1, "trained");
     let def = Talon.def().unit.as_ref().unwrap();
     assert_eq!(def.base_def().domain, Domain::Air);
     assert_eq!(def.beacon_capacity_cost, Some(3));
     let speed = t.mover(3).momentum.length();
-    assert!(speed >= 5.0 - 1e-3, "it flies, never at rest: {speed}");
-    t.run(300);
+    assert!(speed >= 2.5 - 1e-3, "it flies, never at rest: {speed}");
+    t.run(600);
     let speed = t.mover(3).momentum.length();
-    assert!((speed - 5.0).abs() < 1e-3, "it circles at IdleSpeed: {speed}");
+    assert!((speed - 2.5).abs() < 1e-3, "it circles at IdleSpeed: {speed}");
 }
 
 /// Every hit so far: its tick, its attacker, its target and the HP it took.
@@ -197,7 +197,7 @@ fn duel(target: ObjectKind) -> TestSim {
 #[test]
 fn it_shoots_a_ground_unit_a_bolt_every_10_frames_and_never_misses() {
     let mut t = duel(Recruit);
-    t.run(100);
+    t.run(200);
     let shots = hits(&t);
     assert!(shots.len() >= 3, "{shots:?}");
     assert!(
@@ -206,8 +206,8 @@ fn it_shoots_a_ground_unit_a_bolt_every_10_frames_and_never_misses() {
             .all(|&(_, attacker, target, damage)| (attacker, target, damage) == (1, 2, 8.0))
     );
     let gaps: Vec<Tick> = shots.windows(2).map(|w| w[1].0 - w[0].0).collect();
-    assert!(gaps.iter().all(|&gap| gap >= 10), "{gaps:?}");
-    assert!(gaps.iter().all(|&gap| gap == 10), "{gaps:?}");
+    assert!(gaps.iter().all(|&gap| gap >= 20), "{gaps:?}");
+    assert!(gaps.iter().all(|&gap| gap == 20), "{gaps:?}");
     assert!(
         t.sim()
             .object(id(2))
@@ -250,8 +250,8 @@ fn its_full_speed_turn_has_a_radius_of_about_300_su() {
         OrderKind::Move(Target::Point(Vec2::new(5000.0, 1000.0))),
         false,
     );
-    t.run(60);
-    assert!((t.mover(1).momentum.length() - 11.0).abs() < 1e-3);
+    t.run(120);
+    assert!((t.mover(1).momentum.length() - 5.5).abs() < 1e-3);
     let y = t.pos(1).y;
     let tick = t.sim().tick() + 1;
     t.order_at(
@@ -262,9 +262,9 @@ fn its_full_speed_turn_has_a_radius_of_about_300_su() {
         false,
     );
     let mut widest: f32 = 0.0;
-    for _ in 0..100 {
+    for _ in 0..200 {
         t.step();
-        assert!((t.mover(1).momentum.length() - 11.0).abs() < 1e-3);
+        assert!((t.mover(1).momentum.length() - 5.5).abs() < 1e-3);
         widest = widest.max(t.pos(1).y - y);
     }
     assert!((widest / 2.0 - 302.5).abs() < 3.0, "{widest}");
@@ -282,16 +282,16 @@ fn on_hold_it_circles_there_and_fires_only_at_what_comes_into_range() {
         OrderKind::Move(Target::Point(Vec2::new(3800.0, 960.0))),
         false,
     );
-    t.run(60);
+    t.run(120);
     let at = t.pos(1);
     t.order_at(t.sim().tick() + 1, P1, &[id(1)], OrderKind::Hold, false);
-    t.run(16 * 15);
+    t.run(32 * 15);
     assert_eq!(t.mover(1).orbit, Some(at));
     let tick = t.sim().tick() + 1;
     t.debug_at(tick, DebugCommand::SetAutoTargeting { on: true })
         .spawn_unit_at(tick, Recruit, P2, at + Vec2::new(0.0, -500.0))
         .spawn_unit_at(tick, Recruit, P2, at + Vec2::new(0.0, 100.0));
-    t.run(16 * 30);
+    t.run(32 * 30);
     let shot: Vec<u32> = hits(&t).into_iter().map(|(_, _, target, _)| target).collect();
     assert!(shot.contains(&3), "it shoots the Recruit in range: {shot:?}");
     assert!(!shot.contains(&2), "never the one out of range: {shot:?}");
@@ -315,10 +315,10 @@ fn idle_it_circles_at_96_su_from_its_orbit() {
             .spawn(Sparrow, Some(P1), point(900.0, 1500.0))
             .start(),
     );
-    t.run(400);
+    t.run(800);
     for (n, radius) in [(1, 96.0), (2, 64.0)] {
         let orbit = t.mover(n).orbit.expect("an orbit");
-        for _ in 0..200 {
+        for _ in 0..400 {
             t.step();
             let off = (t.pos(n) - orbit).length();
             assert!((off - radius).abs() < 4.0, "#{n}: {off} su from its orbit");
@@ -397,7 +397,7 @@ fn a_dragonfly_on_attack_move_among_sparrows_fires_and_hits() {
         .spawn(Sparrow, Some(P2), point(992.0, 1696.0))
         .start();
     t.order_at(1, P1, &[id(1)], OrderKind::AttackMove(AMONG), false);
-    t.run(800);
+    t.run(1600);
     assert!(hits(&t).iter().any(|&(_, attacker, _, _)| attacker == 1));
 }
 

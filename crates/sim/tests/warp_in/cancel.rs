@@ -44,7 +44,7 @@ fn a_cancel_refunds_75_percent_and_the_beacon_returns() {
 #[test]
 fn a_cancel_keeps_the_fraction_of_hp() {
     let mut t = shot_at();
-    t.run_until(299);
+    t.run_until(599);
     let o = object(&t, 1);
     let fraction = o.hp.unwrap() / o.max_hp().unwrap();
     assert!(fraction < 1.0, "damaged through its Shields: {fraction}");
@@ -62,7 +62,7 @@ fn a_cancel_at_half_hp_leaves_a_beacon_at_60_and_a_nearly_dead_one_alive() {
     let mut t = base().start();
     t.debug_at(1, fund(P1, 1000))
         .at(1, P1, construction(&[1], warp(RoboPortal)));
-    t.run_until(160);
+    t.run_until(320);
     assert_eq!(object(&t, 1).max_hp(), Some(240.0));
     let cancel = TickInputs {
         commands: vec![PlayerCommand {

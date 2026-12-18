@@ -24,7 +24,7 @@ const DEGREE: f32 = math::PI / 180.0;
 const RANGE: f32 = 6.0 * 64.0;
 /// Pursuit braking's margin inside the Range (`systems/controls/command_behaviors.md > AttackingObject > Algorithm`
 /// step 4): one frame of the Raptor's top speed, 10 su a tick (`tuning::orders::Orders::pursuit_margin_ticks`).
-const MARGIN: f32 = 10.0;
+const MARGIN: f32 = 5.0;
 /// How far ahead of its average pace of 4 su a tick a running Peacekeeper gets in its two long steps in a row, 6.40625
 /// and 6.390625 su (`systems/units.md > StrideMovement`): the distance at a launch that lands after the two runs over
 /// the band an even pace gives by up to as much, still inside the Range (as the first launch at a Peacekeeper running
@@ -114,7 +114,7 @@ fn chase(start: f32, run: f32) -> (TestSim, Vec<Moment>) {
     t.at(2, P1, order(&[RAPTOR_ID], OrderKind::Attack(PK_ID)));
     let mut moments = Vec::new();
     while died(&t, PK_ID).is_none() {
-        assert!(t.sim().tick() < 300, "the Peacekeeper killed\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 600, "the Peacekeeper killed\n{}", t.ascii(None));
         let before = launches(&t).len();
         t.step();
         if t.sim().object(PK_ID).is_some() {
@@ -139,13 +139,13 @@ fn chase(start: f32, run: f32) -> (TestSim, Vec<Moment>) {
 fn it_hits_a_running_peacekeeper_from_range_6_every_32_frames() {
     let (t, moments) = chase(0.0, 10.0);
     let launched: Vec<Tick> = launches(&t).iter().map(|&(tick, _)| tick).collect();
-    assert_eq!(launched[..4], [7, 39, 71, 103], "one every 32 frames");
+    assert_eq!(launched[..4], [13, 77, 141, 205], "one every 32 frames");
     assert_eq!(
         hits_on(&t, PK_ID),
-        [46, 77, 110, 142, 174, 207].map(|tick| (tick, RAPTOR_ID, HIT)),
-        "39, 38, 39, 39, 39 and 39 frames after each launch"
+        [91, 154, 219, 283, 347, 411].map(|tick| (tick, RAPTOR_ID, HIT)),
+        "78, 77, 78, 78, 78 and 78 frames after each launch"
     );
-    assert_eq!(died(&t, PK_ID), Some(207), "the sixth kills it");
+    assert_eq!(died(&t, PK_ID), Some(411), "the sixth kills it");
     for moment in moments.iter().filter(|moment| moment.launched) {
         assert!(
             (RANGE - MARGIN - 4.0..=RANGE - MARGIN + 4.0 + STRIDE_AHEAD).contains(&moment.distance),
@@ -169,11 +169,11 @@ fn it_hits_a_running_peacekeeper_from_range_6_every_32_frames() {
             moment.off_target.to_degrees()
         );
     }
-    assert!(moments.iter().any(|moment| moment.speed >= 5.0), "it drove");
+    assert!(moments.iter().any(|moment| moment.speed >= 2.5), "it drove");
 }
 
 /// Its turret, tracking while the hull drives: the Peacekeeper 20° north of the Raptor's facing, 372 su off, runs off
-/// 45° north of east, facing its way. The Raptor's turret turns the 20° onto it at its 10° a tick; the Raptor sets off
+/// 45° north of east, facing its way. The Raptor's turret turns the 20° onto it at its 5° a tick; the Raptor sets off
 /// after it as soon as braking would let it run past the Range less the [`MARGIN`] (pursuit braking), and the first
 /// missile leaves as it rolls at 1 su a tick (it sets off a tick later than at the Peacekeeper's old even pace: its
 /// strides, `systems/units.md > StrideMovement`, vary its run), its hull still facing east, its turret 20° off it,
@@ -182,7 +182,7 @@ fn it_hits_a_running_peacekeeper_from_range_6_every_32_frames() {
 /// is 2° or more off its hull and on the Peacekeeper (2.7° at 7 su a tick in tick 13). Only Firing and Cooldown hold
 /// the turret where it is on the hull (`systems/combat.md > AttackPhase`), from the tick before each launch to the
 /// fourth after it: the hull, turning under it then, swings it off the Peacekeeper (about 9° by the end of the first
-/// launch's Cooldown), and it turns back onto it at its 10° a tick. (At the Peacekeeper's old even pace the Raptor
+/// launch's Cooldown), and it turns back onto it at its 5° a tick. (At the Peacekeeper's old even pace the Raptor
 /// slowed to 4 or 5 su a tick after that Cooldown and its hull, turning the faster the faster it drives, lagged the
 /// bearing by 5° or more for three ticks with the turret on; in its strides, its two long steps in ticks 10 and 11
 /// carry the distance near the Range, the Raptor speeds up to 7 su a tick and its hull all but catches up in tick 13,
@@ -193,22 +193,22 @@ fn it_hits_a_running_peacekeeper_from_range_6_every_32_frames() {
 fn its_turret_holds_its_target_while_the_hull_drives_and_turns_under_it() {
     let (t, moments) = chase(20.0, 45.0);
     let first = moments.iter().find(|moment| moment.launched).expect("a launch");
-    assert_eq!(first.tick, 7);
+    assert_eq!(first.tick, 13);
     assert!(
         near(first.off_hull, -20.0 * DEGREE, 2.0 * DEGREE) && first.off_hull.abs() <= HALF_ARC,
         "its turret {}° off its hull",
         first.off_hull.to_degrees()
     );
-    assert!(near(first.speed, 1.0, 0.01), "at 1 su a tick: {}", first.speed);
+    assert!(near(first.speed, 0.75, 0.01), "at 0.75 su a tick: {}", first.speed);
     let launch_ticks: Vec<Tick> = (moments.iter())
         .filter(|moment| moment.launched)
         .map(|moment| moment.tick)
         .collect();
-    // Firing 2 and Cooldown 4: the phases that hold the turret, the tick before a launch to the fourth after it.
+    // Firing 4 and Cooldown 8: the phases that hold the turret, the third tick before a launch to the eighth after it.
     let held = |tick: Tick| {
         launch_ticks
             .iter()
-            .any(|&launch| (launch - 1..=launch + 4).contains(&tick))
+            .any(|&launch| (launch - 3..=launch + 8).contains(&tick))
     };
     for pair in moments.windows(2) {
         let (before, moment) = (&pair[0], &pair[1]);
@@ -218,7 +218,15 @@ fn its_turret_holds_its_target_while_the_hull_drives_and_turns_under_it() {
                 "tick {}: its turret held on its hull: {pair:?}",
                 moment.tick
             );
-        } else if held(before.tick) {
+        } else if moment.tick <= 5 {
+            // Turning onto it from 20° off at its 5° a tick, in ticks 2 to 5.
+            assert!(
+                moment.off_target.abs() < before.off_target.abs(),
+                "tick {}: its turret turns onto the Peacekeeper: {pair:?}",
+                moment.tick
+            );
+        } else if (0..=2).any(|back| held(before.tick - back)) {
+            // At its 5° a tick, the turn back takes up to three ticks.
             assert!(
                 moment.off_target.abs() < before.off_target.abs().max(DEGREE),
                 "tick {}: its turret turns back onto the Peacekeeper: {pair:?}",
@@ -246,7 +254,7 @@ fn its_turret_holds_its_target_while_the_hull_drives_and_turns_under_it() {
     assert!(launched[1].speed > 0.0, "the second on the move: {:?}", launched[1]);
     for pair in launched.windows(2) {
         let apart = pair[1].tick - pair[0].tick;
-        assert!((32..=33).contains(&apart), "{pair:?}");
+        assert!((64..=65).contains(&apart), "{pair:?}");
     }
     for moment in &launched {
         assert!(

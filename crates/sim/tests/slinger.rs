@@ -109,9 +109,9 @@ fn the_bio_portal_trains_a_slinger_only_with_an_exophysics_engine() {
     t.step().step().step();
     assert_eq!(t.sim().player(P1).unwrap().crystals, 500 - 100);
     let slingers = |t: &TestSim| t.sim().objects().filter(|o| o.kind == SlingerMissile).count();
-    t.run_until(240);
+    t.run_until(480);
     assert_eq!(slingers(&t), 0, "not yet");
-    t.run_until(241);
+    t.run_until(481);
     assert_eq!(slingers(&t), 1, "trained");
 }
 
@@ -121,15 +121,15 @@ fn the_bio_portal_trains_a_slinger_only_with_an_exophysics_engine() {
 fn a_salvo_is_three_missiles_two_frames_apart_every_24_frames() {
     let mut t = anti_air();
     t.order_at(2, P1, &[id(1)], OrderKind::Attack(id(2)), false);
-    t.run(120);
+    t.run(240);
     let l = launches(&t, 1);
     assert!(l.len() >= 6, "{l:?}");
     assert_eq!(
         [l[1] - l[0], l[2] - l[1], l[4] - l[3], l[5] - l[4]],
-        [2, 2, 2, 2],
+        [4, 4, 4, 4],
         "{l:?}"
     );
-    assert_eq!(l[3] - l[0], 24, "{l:?}");
+    assert_eq!(l[3] - l[0], 48, "{l:?}");
     let hits = hits_by(&t, 1);
     assert!(hits.len() >= 6);
     assert!(hits.iter().all(|&(_, damage)| damage == 5.0), "{hits:?}");
@@ -146,7 +146,7 @@ fn a_salvo_is_three_missiles_two_frames_apart_every_24_frames() {
 fn the_rest_of_a_salvo_is_wasted_on_a_dead_target() {
     let mut t = anti_air();
     t.order_at(2, P1, &[id(1)], OrderKind::Attack(id(2)), false);
-    t.run(300);
+    t.run(600);
     assert!(t.sim().object(id(2)).is_none(), "down");
     assert_eq!(hits_by(&t, 1).len(), 20, "no hit after it fell");
 }
@@ -172,7 +172,7 @@ fn each_form_takes_only_its_own_targets() {
     t.step().step();
     assert!(t.sim().validate(&attack(1, 2)).is_err(), "missiles at a ground unit");
     assert!(t.sim().validate(&attack(3, 4)).is_err(), "a rifle at an aircraft");
-    t.run(120);
+    t.run(240);
     assert!(
         t.events()
             .iter()
@@ -192,11 +192,11 @@ fn a_converted_slinger_shoots_like_a_rifle_legionnaire() {
         .spawn(Peacekeeper, Some(P2), point(480.0, 700.0))
         .start();
     t.ability_at(2, P1, &[id(1)], Ability::Convert);
-    t.run_until(2 + 4);
-    assert_eq!(toggle::form(t.sim().object(id(1)).unwrap()), SlingerRifle, "4 frames");
-    t.order_at(8, P1, &[id(1)], OrderKind::Attack(id(2)), false);
-    t.order_at(8, P1, &[id(3)], OrderKind::Attack(id(4)), false);
-    t.run(100);
+    t.run_until(2 + 8);
+    assert_eq!(toggle::form(t.sim().object(id(1)).unwrap()), SlingerRifle, "8 ticks");
+    t.order_at(16, P1, &[id(1)], OrderKind::Attack(id(2)), false);
+    t.order_at(16, P1, &[id(3)], OrderKind::Attack(id(4)), false);
+    t.run(200);
     let (slinger, legionnaire) = (hits_by(&t, 1), hits_by(&t, 3));
     assert!(slinger.len() >= 5, "{slinger:?}");
     let shape =
@@ -212,18 +212,18 @@ fn each_weapon_keeps_its_own_reload() {
     t.order_at(2, P1, &[id(1)], OrderKind::Attack(id(2)), false);
     let phase = |t: &TestSim| t.sim().object(id(1)).unwrap().attack.as_ref().and_then(|a| a.phase);
     while !matches!(phase(&t), Some(AttackPhase::Reloading)) {
-        assert!(t.sim().tick() < 60, "a salvo");
+        assert!(t.sim().tick() < 120, "a salvo");
         t.step();
     }
     let began = t.sim().tick();
     let first = launches(&t, 1).len();
     t.ability_at(began + 1, P1, &[id(1)], Ability::Convert);
     t.ability_at(began + 2, P1, &[id(1)], Ability::Convert);
-    t.run(80);
+    t.run(160);
     let l = launches(&t, 1);
     assert!(l.len() > first, "it fires again");
     assert!(
-        l[first] >= began + 14,
+        l[first] >= began + 28,
         "launch {} against a reload that began at {began}",
         l[first]
     );

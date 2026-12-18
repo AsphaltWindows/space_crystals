@@ -1,5 +1,5 @@
 //! The Lancer (`factions/colonists/units/lancer.md`): the Heavy Portal's hover vehicle, trained for 125 Space Crystals
-//! over 240 frames. Its beam is FullyConnected at ground targets only, MaxDamage 9 falling to MinDamage 3 over its Range
+//! over 480 frames. Its beam is FullyConnected at ground targets only, MaxDamage 9 falling to MinDamage 3 over its Range
 //! of 4 grid units (`systems/mechanics/damage_by_distance.md`); it stops in range like every unit
 //! (`systems/controls/command_behaviors.md > AttackingObject`), turning its hull to its target when it is outside its
 //! narrow turret arc, and it moves on DragMovement at up to 10 su a frame, half that on Rugged ground.
@@ -26,7 +26,7 @@ const TOUCHING: f32 = 36.0;
 const RECRUIT_HALF: f32 = 12.0;
 /// The Lancer's turret arc, ±15°, and its hull's TurnRate, 45° a frame, radians.
 const HALF_ARC: f32 = 15.0 * std::f32::consts::PI / 180.0;
-const HULL_TURN: f32 = 45.0 * std::f32::consts::PI / 180.0;
+const HULL_TURN: f32 = 22.5 * std::f32::consts::PI / 180.0;
 
 fn id(n: u32) -> ObjectId {
     ObjectId(n)
@@ -85,7 +85,7 @@ fn validate(t: &TestSim, command: Command) -> Result<(), Reject> {
 /// A Heavy Portal (1) and an Egress Node for Beacon Capacity, with 500 Space Crystals: Q trains a Lancer for 125 over 240
 /// frames.
 #[test]
-fn the_heavy_portal_trains_a_lancer_for_125_crystals_in_240_frames() {
+fn the_heavy_portal_trains_a_lancer_for_125_crystals_in_480_frames() {
     let mut t = field(&open())
         .spawn(HeavyPortal, Some(P1), SpawnAt::Tile(TilePos::new(12, 6)))
         .spawn(EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(1, 1)))
@@ -112,9 +112,9 @@ fn the_heavy_portal_trains_a_lancer_for_125_crystals_in_240_frames() {
     t.step().step().step();
     assert_eq!(t.sim().player(P1).unwrap().crystals, 500 - 125);
     let lancers = |t: &TestSim| t.sim().objects().filter(|o| o.kind == Lancer).count();
-    t.run_until(2 + 230);
+    t.run_until(2 + 460);
     assert_eq!(lancers(&t), 0, "not yet");
-    t.run_until(2 + 240 + 20);
+    t.run_until(2 + 480 + 40);
     assert_eq!(lancers(&t), 1, "trained");
     let def = Lancer.def().unit.as_ref().unwrap();
     assert_eq!(def.beacon_capacity_cost, Some(2));
@@ -248,9 +248,9 @@ fn a_sliding_lancer_turns_while_it_slides_and_fires() {
         OrderKind::Move(Target::Point(Vec2::new(1400.0, 320.0))),
         false,
     );
-    t.run_until(30);
-    assert!(t.mover(1).velocity.x > 9.0, "at speed: {}", t.mover(1).velocity);
-    attack(&mut t, 31, 2);
+    t.run_until(60);
+    assert!(t.mover(1).velocity.x > 4.5, "at speed: {}", t.mover(1).velocity);
+    attack(&mut t, 61, 2);
     let from = t.pos(1);
     // Each tick until the first hit: its velocity and how far its hull turned.
     let mut ticks = Vec::new();
@@ -258,12 +258,12 @@ fn a_sliding_lancer_turns_while_it_slides_and_fires() {
         let was = facing(&t, 1);
         t.step();
         ticks.push((t.mover(1).velocity, sc_sim::math::wrap_angle(facing(&t, 1) - was)));
-        assert!(t.sim().tick() < 60, "never hit: {ticks:?}");
+        assert!(t.sim().tick() < 120, "never hit: {ticks:?}");
     }
     let (velocity, _) = *ticks.last().unwrap();
-    assert!(velocity.x > 0.5, "it fired while it slid: {ticks:?}");
+    assert!(velocity.x > 0.25, "it fired while it slid: {ticks:?}");
     assert!(
-        ticks.iter().any(|&(v, turn)| v.x > 1.0 && turn.abs() > 0.1),
+        ticks.iter().any(|&(v, turn)| v.x > 0.5 && turn.abs() > 0.05),
         "its hull turned while it slid: {ticks:?}"
     );
     assert!(
@@ -281,10 +281,10 @@ fn a_sliding_lancer_turns_while_it_slides_and_fires() {
 
 /// Open ground: up to about 10 su a frame; Rugged ground: half.
 #[test]
-fn its_top_speed_is_10_su_a_frame_and_half_that_on_rugged_ground() {
+fn its_top_speed_is_5_su_a_frame_and_half_that_on_rugged_ground() {
     for (row, expected) in [
-        ("........................................", 10.0),
-        ("rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr", 5.0),
+        ("........................................", 5.0),
+        ("rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr", 2.5),
     ] {
         // The Storage stands on open ground, in the top rows.
         let mut rows = vec![open()[0]; 3];
@@ -301,7 +301,7 @@ fn its_top_speed_is_10_su_a_frame_and_half_that_on_rugged_ground() {
             false,
         );
         let mut fastest: f32 = 0.0;
-        for _ in 0..120 {
+        for _ in 0..240 {
             let from = t.pos(1);
             fastest = fastest.max(t.step().pos(1).distance(from));
         }
@@ -325,7 +325,7 @@ fn attack_from_afar() -> (f32, Vec<(Tick, f32)>) {
         .start();
     t.without_auto_targeting();
     attack(&mut t, 1, 2);
-    t.run_until(80);
+    t.run_until(160);
     assert_eq!(t.mover(1).velocity, Vec2::ZERO, "at rest");
     let gap = (t.pos(2).x - t.pos(1).x - RECRUIT_HALF) / SU_PER_GU;
     (gap, hits_on(&t, 2))
@@ -362,13 +362,13 @@ fn moved_next_to_its_target_it_fires_from_there_for_9() {
     let mut t = duel(Recruit, target);
     let next_to = Vec2::new(target.x - TOUCHING - 4.0, 320.0);
     t.order_at(1, P1, &[id(1)], OrderKind::Move(Target::Point(next_to)), false);
-    t.run_until(80);
+    t.run_until(160);
     let rest = t.pos(1);
     assert_eq!(t.mover(1).velocity, Vec2::ZERO, "at rest");
     assert!(rest.distance(next_to) < 2.0, "next to it: {rest}");
     assert!(hits_on(&t, 2).is_empty());
-    attack(&mut t, 81, 2);
-    t.run(30);
+    attack(&mut t, 161, 2);
+    t.run(60);
     let hits = hits_on(&t, 2);
     assert!(hits.len() >= 2, "{hits:?}");
     assert!(

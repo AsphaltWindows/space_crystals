@@ -45,12 +45,12 @@ const RAPTOR: ObjectKind = ObjectKind::Raptor;
 const TWISTER: ObjectKind = ObjectKind::Twister;
 const PK: ObjectKind = ObjectKind::Peacekeeper;
 
-/// `factions/gdo/structures/factory.md > Produces`: the Raptor's cost (100 Space Crystals, 240 frames, a placeholder),
-/// the Twister's (125 Space Crystals, 320 frames, a placeholder), and its 1 Supply.
+/// `factions/gdo/structures/factory.md > Produces`: the Raptor's cost (100 Space Crystals, 15 s, a placeholder),
+/// the Twister's (125 Space Crystals, 20 s, a placeholder), and its 1 Supply.
 const RAPTOR_PRICE: u32 = 100;
-const RAPTOR_FRAMES: Tick = 240;
+const RAPTOR_FRAMES: Tick = 480;
 const TWISTER_PRICE: u32 = 125;
-const TWISTER_FRAMES: Tick = 320;
+const TWISTER_FRAMES: Tick = 640;
 
 /// 3 grid units (`core/entities.md > Entrance and exit > Exit Doorway` point 7, a placeholder distance), space units.
 const RALLY_OUT: f32 = 3.0 * 64.0;

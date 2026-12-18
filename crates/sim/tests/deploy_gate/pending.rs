@@ -130,7 +130,7 @@ fn pending_sites_block_no_one() {
     t.order_at(tick, P1, &[id(4)], OrderKind::Move(Target::Point(goal)), false);
     let mut crossed = false;
     while t.pos(4) != goal {
-        assert!(t.sim().tick() < 200, "the Peacekeeper gets there");
+        assert!(t.sim().tick() < 400, "the Peacekeeper gets there");
         assert_eq!(pending_deploys(t.sim(), P1), [(id(2), site)]);
         // A Peacekeeper's box is 24 across.
         crossed |= TilePos::new(30, 8).corner().x < t.pos(4).x + 12.0 && t.pos(4).x - 12.0 < 32.0 * 64.0;

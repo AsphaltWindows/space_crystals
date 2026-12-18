@@ -73,13 +73,13 @@ fn run_to(t: &mut TestSim, limit: Tick, what: &str, done: impl Fn(&TestSim) -> b
 
 /// The tick worker `n`, not mining now, next begins to mine in.
 fn begins(t: &mut TestSim, n: u32) -> Tick {
-    run_to(t, 600, "it mines", |t| is_mining(t, n))
+    run_to(t, 1200, "it mines", |t| is_mining(t, n))
 }
 
 /// The load worker `n` is mining since `began`, as it ends: its frames, the one it began in included (the recipe
 /// timing: `economy::gathering`), and its size.
 fn ends(t: &mut TestSim, n: u32, began: Tick) -> (Tick, u32) {
-    let end = run_to(t, 200, "its load", |t| !is_mining(t, n));
+    let end = run_to(t, 400, "its load", |t| !is_mining(t, n));
     let load = t.sim().object(id(n)).and_then(|o| o.worker).expect("a worker").load;
     (end - began + 1, load)
 }
@@ -102,19 +102,20 @@ fn delivered(t: &TestSim, n: u32) -> Vec<u32> {
 
 /// Runs until worker `n` has delivered `loads` loads, and returns them.
 fn deliveries(t: &mut TestSim, n: u32, loads: usize) -> Vec<u32> {
-    run_to(t, 400, "its deliveries", |t| delivered(t, n).len() >= loads);
+    run_to(t, 800, "its deliveries", |t| delivered(t, n).len() >= loads);
     delivered(t, n)
 }
 
-/// `factions/colonists/units/drone.md > Gathering`, the change's Verification: 8 in 32 frames; 8 in 25 after Plasma
-/// Drills; 10 in 40 after Compact Storage alone; 10 in 32 with both. Each trip delivers its load.
+/// `factions/colonists/units/drone.md > Gathering`, the change's Verification, at 32 frames a second: 8 in 64 frames;
+/// 8 in 50 after Plasma Drills; 10 in 80 after Compact Storage alone; 10 in 63 with both (6.25 frames a resource, 62.5
+/// rounded up to whole frames). Each trip delivers its load.
 #[test]
 fn a_drone_mines_8_in_32_frames_25_with_plasma_drills_and_10_in_40_with_compact_storage_32_with_both() {
     let cases: [(&[Tech], (Tick, u32)); 4] = [
-        (&[], (32, 8)),
-        (&[PlasmaDrills], (25, 8)),
-        (&[CompactStorage], (40, 10)),
-        (&[PlasmaDrills, CompactStorage], (32, 10)),
+        (&[], (64, 8)),
+        (&[PlasmaDrills], (50, 8)),
+        (&[CompactStorage], (80, 10)),
+        (&[PlasmaDrills, CompactStorage], (63, 10)),
     ];
     for (techs, load) in cases {
         let mut t = drone_with(1500, techs);
@@ -130,10 +131,10 @@ fn a_drone_mines_8_in_32_frames_25_with_plasma_drills_and_10_in_40_with_compact_
 fn a_load_being_mined_as_the_research_completes_keeps_its_size_and_time() {
     let mut t = drone_with(1500, &[]);
     let began = begins(&mut t, 3);
-    t.grant_at(began + 10, P1, PlasmaDrills);
-    t.grant_at(began + 10, P1, CompactStorage);
-    assert_eq!(ends(&mut t, 3, began), (32, 8), "the load under way");
-    assert_eq!(next_load(&mut t, 3), (32, 10), "the next");
+    t.grant_at(began + 20, P1, PlasmaDrills);
+    t.grant_at(began + 20, P1, CompactStorage);
+    assert_eq!(ends(&mut t, 3, began), (64, 8), "the load under way");
+    assert_eq!(next_load(&mut t, 3), (63, 10), "the next");
     assert_eq!(deliveries(&mut t, 3, 2), [8, 10]);
 }
 
@@ -144,10 +145,10 @@ fn a_load_being_mined_as_the_research_completes_keeps_its_size_and_time() {
 #[test]
 fn a_patch_with_3_left_gives_a_load_of_3_in_a_full_loads_32_25_40_and_32_frames() {
     let cases: [(&[Tech], Tick); 4] = [
-        (&[], 32),
-        (&[PlasmaDrills], 25),
-        (&[CompactStorage], 40),
-        (&[PlasmaDrills, CompactStorage], 32),
+        (&[], 64),
+        (&[PlasmaDrills], 50),
+        (&[CompactStorage], 80),
+        (&[PlasmaDrills, CompactStorage], 63),
     ];
     for (techs, ticks) in cases {
         let mut t = drone_with(3, techs);
@@ -168,7 +169,7 @@ fn the_other_players_drones_mine_as_before() {
     t.grant_at(1, P1, CompactStorage);
     t.order_at(1, P1, &[id(3)], OrderKind::Gather(id(1)), false);
     t.order_at(1, P2, &[id(6)], OrderKind::Gather(id(4)), false);
-    assert_eq!(next_load(&mut t, 6), (32, 8));
+    assert_eq!(next_load(&mut t, 6), (64, 8));
     assert_eq!(deliveries(&mut t, 6, 1), [8]);
     assert_eq!(delivered(&t, 3)[0], 10, "player 1's");
 }
@@ -179,8 +180,8 @@ fn the_other_players_drones_mine_as_before() {
 #[test]
 fn a_recruits_and_an_agents_loads_stay_as_they_were() {
     let cases = [
-        (Faction::Cults, Recruit, Storage, (8, 2)),
-        (Faction::Syndicate, Agent, Tunnel, (64, 50)),
+        (Faction::Cults, Recruit, Storage, (16, 2)),
+        (Faction::Syndicate, Agent, Tunnel, (128, 50)),
     ];
     for (faction, worker, drop_off, load) in cases {
         // Player 2's patch (4), drop-off (5) and worker (6), in `tests/recruit_gathering`' and `tests/agent_gathering`'

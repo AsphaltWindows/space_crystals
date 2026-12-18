@@ -1,6 +1,7 @@
 //! The Missile Turret (`factions/gdo/structures/missile_turret.md > Placeholder stats`): its attack figures, and the
 //! targeting as the Laser Turret's. And low Power: the turret's whole attack cycle takes longer by the ratio.
 
+use sc_sim::TICKS_PER_SECOND;
 use sc_sim::economy::RATIO_ONE;
 
 use super::*;
@@ -63,7 +64,7 @@ fn every_missile_hits_a_circling_sparrow() {
     order(&mut t, 1, P2, &[3], OrderKind::Hold);
     let mut flying = 0;
     while died(&t, 3).is_none() {
-        assert!(t.sim().tick() < 16 * 20, "down in 20 seconds");
+        assert!(t.sim().tick() < TICKS_PER_SECOND * 20, "down in 20 seconds");
         t.step();
         if let Some(sparrow) = t.sim().object(id(3)) {
             assert!(sparrow.pos.distance(at) < 72.0, "circling: {}", sparrow.pos);
@@ -75,7 +76,7 @@ fn every_missile_hits_a_circling_sparrow() {
         }
     }
     let launched: Vec<Tick> = launches(&t, 1).iter().map(|&(tick, ..)| tick).collect();
-    assert_eq!(&launched[..3], [6, 30, 54], "from its first tick, every 24");
+    assert_eq!(&launched[..3], [12, 60, 108], "from its first tick, every 48");
     let hits = never_missed(&t, 1, 3, flying);
     assert_eq!(hits.len(), 3, "{hits:?}");
     assert!(hits.iter().all(|&(.., damage)| damage == 18.0));
@@ -84,7 +85,7 @@ fn every_missile_hits_a_circling_sparrow() {
 
 /// The turret hits a running Peacekeeper and never misses: player 2's Peacekeeper 3 runs east, 200 su south of the
 /// turret's centre, across its Range in its full strides (`systems/units.md > StrideMovement`), on a Move, which no
-/// attack stops. The turret fires at it once it sees it in Range, every 24 ticks, and each missile hits it, running,
+/// attack stops. The turret fires at it once it sees it in Range, every 48 ticks, and each missile hits it, running,
 /// for 17 (its PointArmor 1): the fifth brings it down (MaxHP 75).
 #[test]
 fn every_missile_hits_a_running_peacekeeper() {
@@ -101,7 +102,7 @@ fn every_missile_hits_a_running_peacekeeper() {
     let mut flying = 0;
     let mut running_at_hits = Vec::new();
     while died(&t, 3).is_none() {
-        assert!(t.sim().tick() < 16 * 30, "down in 30 seconds");
+        assert!(t.sim().tick() < TICKS_PER_SECOND * 30, "down in 30 seconds");
         let before = hits_by(&t, 1).len();
         t.step();
         match t.sim().object(id(3)) {
@@ -120,17 +121,17 @@ fn every_missile_hits_a_running_peacekeeper() {
     assert!(
         running_at_hits
             .iter()
-            .all(|step| [6.40625, 6.390625, 1.609375, 1.59375].contains(step)),
+            .all(|step| [3.203125, 3.1953125, 0.8046875, 0.796875].contains(step)),
         "{running_at_hits:?}"
     );
     let launched: Vec<Tick> = launches(&t, 1).iter().map(|&(tick, ..)| tick).collect();
-    assert!(launched.windows(2).all(|w| w[1] - w[0] == 24), "{launched:?}");
+    assert!(launched.windows(2).all(|w| w[1] - w[0] == 48), "{launched:?}");
 }
 
 /// It fires from its first tick (GDO buildings are placed complete): player 2's Peacekeeper
 /// 7 holds 320 su east of where the Defense System's turret goes, which player 1 doesn't see, within the turret's Range
 /// and sight. The turret placed in tick `p` sees it at the end of tick `p`, aims from tick `p + 1`, its first, and
-/// fires at the end of tick `p + 6`.
+/// fires at the end of tick `p + 12`.
 #[test]
 fn a_placed_turret_fires_from_its_first_tick() {
     let spot = TilePos::new(14, 9); // its centre (928, 608)
@@ -156,11 +157,11 @@ fn a_placed_turret_fires_from_its_first_tick() {
         Some(AttackPhase::Aiming { target: id(7) }),
         "aiming in its first tick"
     );
-    t.run_until(p + 20);
-    assert_eq!(launches(&t, turret).first(), Some(&(p + 6, Some(7), true)));
+    t.run_until(p + 40);
+    assert_eq!(launches(&t, turret).first(), Some(&(p + 12, Some(7), true)));
 }
 
-/// Run Power to about 59% (e.g. 30 generated, 51 consumed): a Missile Turret fires about every 41 frames; build a
+/// Run Power to about 59% (e.g. 30 generated, 51 consumed): a Missile Turret fires about every 82 frames; build a
 /// Generator back to positive: all return to full speed at once. The turret of [`short`] fires at player 2's Deployment
 /// Center 9, 4 grid units east of it: at 38 551 of 65 536 a tick its cycle of 24 ticks takes `⌈24 × 65536 / 38551⌉` =
 /// 41, its first missile at the 11th tick of each, `⌈6 × 65536 / 38551⌉`, from tick 11 on. The Deployment Center places
@@ -195,8 +196,8 @@ fn at_30_generated_for_51_consumed_the_turret_fires_every_41_ticks_and_a_generat
         placed.push(tick);
     }
     let [first, second] = placed[..] else { unreachable!() };
-    assert_eq!((first, second), (242, 482));
-    while t.sim().tick() < second + 24 * 6 {
+    assert_eq!((first, second), (482, 962));
+    while t.sim().tick() < second + 48 * 6 {
         t.step();
         if t.sim().tick() >= second {
             carries.push(carry(&t));
@@ -214,7 +215,7 @@ fn at_30_generated_for_51_consumed_the_turret_fires_every_41_ticks_and_a_generat
             .all(|&(_, at, homing)| at == Some(9) && homing)
     );
     let slow: Vec<Tick> = launched.iter().copied().filter(|&tick| tick < first).collect();
-    assert_eq!(slow, [11, 52, 93, 134, 175, 216], "every 41 ticks");
+    assert_eq!(slow, [21, 103, 185, 267, 349, 431], "every 82 ticks");
     let gaps = |from: Tick, to: Tick| -> Vec<Tick> {
         let within: Vec<Tick> = launched
             .iter()
@@ -226,13 +227,13 @@ fn at_30_generated_for_51_consumed_the_turret_fires_every_41_ticks_and_a_generat
     // The cycles that start and end at 50/51: those after the first launch from tick 242 on.
     let middle = gaps(first, second);
     assert!(
-        middle.len() >= 5 && middle[1..].iter().all(|&gap| gap == 25),
+        middle.len() >= 5 && middle[1..].iter().all(|&gap| gap == 49),
         "{middle:?}"
     );
     let after: Vec<Tick> = launched.iter().copied().filter(|&tick| tick >= second).collect();
     assert!(
-        after[0] <= second + 24,
+        after[0] <= second + 48,
         "the cycle under way at full speed at once: {after:?}"
     );
-    assert!(gaps(second, Tick::MAX).iter().all(|&gap| gap == 24), "{after:?}");
+    assert!(gaps(second, Tick::MAX).iter().all(|&gap| gap == 48), "{after:?}");
 }

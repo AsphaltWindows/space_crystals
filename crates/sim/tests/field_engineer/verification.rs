@@ -76,11 +76,11 @@ fn at_work(sim: &Sim, units: &[ObjectId], hp: f32) -> Sim {
 /// (`factions/gdo/structures/career_campus.md`: Power −20, 50 consumed of the 50 the Deployment Center and the
 /// Generator make). Then the Barracks takes E: two Field Engineers for 75 each, which take their Unit Control as their
 /// production starts, one after the other (`factions/gdo/overview.md > GDOResources > Unit Control`), and come out, the
-/// first 160 frames after its Train (`docs/architecture/economy.md > Economy >
+/// first 320 frames after its Train (`docs/architecture/economy.md > Economy >
 /// Recipe timing`). The Barracks damaged to 150 of its 300 HP, a right-click on it
 /// gives a Field Engineer a Repair (`Sim::default_order`, the client's rule), and by the repairers' terms
-/// (`repair::terms`: half of its 160 frames and of its 200 Space Crystals) one Field Engineer repairs it to full in 40
-/// frames, 3.75 HP a frame, paying a crystal for every 3 HP, 50 in all, and stops there; the two together in 20 frames,
+/// (`repair::terms`: half of its 320 frames and of its 200 Space Crystals) one Field Engineer repairs it to full in 80
+/// frames, 1.875 HP a frame, paying a crystal for every 3 HP, 50 in all, and stops there; the two together in 40 frames,
 /// for the same 50.
 #[test]
 fn a_field_engineer_from_a_barracks_with_a_career_campus_repairs_it_for_crystals() {
@@ -117,7 +117,7 @@ fn a_field_engineer_from_a_barracks_with_a_career_campus_repairs_it_for_crystals
     let paid = CAREER_CAMPUS_COST + 2 * FIELD_ENGINEER_COST;
     assert_eq!(crystals(t.sim()), BANK - paid);
     let (out, _) = until_produced(&mut t, 1)[0];
-    assert_eq!(out, trained + FIELD_ENGINEER_TICKS - 1, "160 frames");
+    assert_eq!(out, trained + FIELD_ENGINEER_TICKS - 1, "320 frames");
     t.step();
     assert_eq!(
         t.sim().unit_control(P1),
@@ -139,18 +139,18 @@ fn a_field_engineer_from_a_barracks_with_a_career_campus_repairs_it_for_crystals
         "a right-click on the damaged Barracks"
     );
     let terms = repair::terms(ObjectKind::Barracks).expect("the Deployment Center builds it");
-    assert_eq!((terms.frames, terms.price), (80.0, Some(100.0)));
+    assert_eq!((terms.frames, terms.price), (160.0, Some(100.0)));
     assert_eq!(300.0 / terms.frames, BARRACKS_RATE);
 
     let mut one = at_work(&sim, &engineers[..1], 150.0);
     let bank = crystals(&one);
-    assert_eq!(restored_to(&mut one, 300.0, BARRACKS_RATE), 40);
+    assert_eq!(restored_to(&mut one, 300.0, BARRACKS_RATE), 80);
     assert_eq!(bank - crystals(&one), 50, "a crystal for every 3 HP");
     step(&mut one, Vec::new());
     assert_eq!(current(&one, engineers[0]), None, "it stops at full HP");
 
     let mut two = at_work(&sim, &engineers, 150.0);
     let bank = crystals(&two);
-    assert_eq!(restored_to(&mut two, 300.0, 2.0 * BARRACKS_RATE), 20, "twice as fast");
+    assert_eq!(restored_to(&mut two, 300.0, 2.0 * BARRACKS_RATE), 40, "twice as fast");
     assert_eq!(bank - crystals(&two), 50, "for the same price");
 }

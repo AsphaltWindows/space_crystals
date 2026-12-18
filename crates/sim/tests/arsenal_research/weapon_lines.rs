@@ -46,7 +46,7 @@ fn spawn(t: &mut TestSim, kind: ObjectKind, owner: PlayerId, at: Vec2) -> Object
 fn first_hit_on(t: &mut TestSim, target: ObjectId) -> f32 {
     let from = t.sim().tick();
     while hits_on(t, target).is_empty() {
-        assert!(t.sim().tick() < from + 400, "{target:?} was never hit");
+        assert!(t.sim().tick() < from + 800, "{target:?} was never hit");
         step_checked(t);
     }
     hits_on(t, target)[0]
@@ -57,7 +57,7 @@ fn clear(t: &mut TestSim, object: ObjectId) {
     let now = t.sim().tick() + 1;
     t.debug_at(now, DebugCommand::Remove { id: object });
     run_checked(t, now);
-    run_for(t, 120);
+    run_for(t, 240);
 }
 
 /// Player 2's `target_kind` at `at`, shot at by `shooter` with `order(target)` in the next tick: the damage of the
@@ -174,7 +174,7 @@ fn volley(t: &mut TestSim, row: u32) -> (f32, f32, f32) {
     );
     run_checked(t, now);
     let mine = first_hit_on(t, walker);
-    run_for(t, 60);
+    run_for(t, 120);
 
     let operator = spawn(t, OPERATOR, P1, Vec2::new(1000.0, y + 200.0));
     let victim = spawn(t, RECRUIT, P2, Vec2::new(1256.0, y + 200.0));
@@ -189,14 +189,14 @@ fn volley(t: &mut TestSim, row: u32) -> (f32, f32, f32) {
         if let Some(drone) = launched {
             break drone;
         }
-        assert!(t.sim().tick() < now + 100, "no drone launched");
+        assert!(t.sim().tick() < now + 200, "no drone launched");
         step_checked(t);
     };
     let now = t.sim().tick() + 1;
     t.order_at(now, P1, &[drone], OrderKind::Attack(victim), false);
     run_checked(t, now);
     let blast = first_hit_on(t, victim);
-    run_for(t, 60);
+    run_for(t, 120);
     (gun, mine, blast)
 }
 
@@ -228,7 +228,7 @@ fn a_missile_in_flight_when_a_level_completes_lands_with_the_damage_it_was_launc
     run_checked(&mut t, start);
     let done = start + L1_FRAMES - 1;
     let target = spawn(&mut t, RECRUIT, P2, TO);
-    run_checked(&mut t, done - 12);
+    run_checked(&mut t, done - 24);
     assert_eq!(completed(&t), [], "not yet");
     let now = t.sim().tick() + 1;
     t.order_at(now, P1, &[rocketman], OrderKind::Attack(target), false);
@@ -243,7 +243,7 @@ fn a_missile_in_flight_when_a_level_completes_lands_with_the_damage_it_was_launc
         if let Some(launch) = launch {
             break launch;
         }
-        assert!(t.sim().tick() < now + 60, "no missile launched");
+        assert!(t.sim().tick() < now + 120, "no missile launched");
         step_checked(&mut t);
     };
     assert!(
@@ -282,7 +282,7 @@ fn a_rocketman_inside_a_bunker_fires_with_the_bonus() {
     t.order_at(now, P1, &[rocketman], OrderKind::Enter(bunker), false);
     run_checked(&mut t, now);
     while t.sim().held_in(bunker).is_empty() {
-        assert!(t.sim().tick() < now + 300, "never went in");
+        assert!(t.sim().tick() < now + 600, "never went in");
         step_checked(&mut t);
     }
     let at = Vec2::new(896.0 + 300.0, 704.0);

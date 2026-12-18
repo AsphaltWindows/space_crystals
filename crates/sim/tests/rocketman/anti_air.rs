@@ -82,7 +82,7 @@ fn locked_rocketmen_shoot_down_two_circling_sparrows() {
 /// Rocketman and player 2's Sparrow, spawned directly 280 su east of it, circling where it came into the game: within
 /// the Rocketman's Range of 7 grid units and outside its MinRange of 2 all round its circle, and in its sight;
 /// auto-targeting off. The missile flies 832 su/s (`systems/units.md > Infantry relationships > Projectile speeds`):
-/// across 280 su it takes about 6 frames from the end of Aiming to the landing,
+/// across 280 su it takes about 12 frames from the end of Aiming to the landing,
 /// and in them the Sparrow flies too short a way round its circle to leave the burst. Ordered to attack it, the
 /// Rocketman fires normal missiles, and every one hits. Ordered instead to lock onto it, the Rocketman fires locked
 /// missiles, and every one hits, the third bringing it down.

@@ -18,7 +18,7 @@ fn convert_is_taken_in_every_phase_and_waits_in_firing_or_cooldown() {
     assert_eq!(check(t.sim(), &[1]), Ok(()), "idle");
     let mut seen = Vec::new();
     while seen.len() < 4 {
-        assert!(t.sim().tick() < 40, "a whole sequence: {seen:?}");
+        assert!(t.sim().tick() < 80, "a whole sequence: {seen:?}");
         t.step();
         let Some(phase) = phase(t.sim(), 1) else {
             continue;
@@ -59,7 +59,7 @@ fn a_rifle_sent_a_convert_while_firing_converts_after_its_cooldown() {
     t.without_auto_targeting()
         .order_at(2, P1, &[id(1)], OrderKind::Attack(id(2)), false);
     while !matches!(phase(t.sim(), 1), Some(AttackPhase::Firing { .. })) {
-        assert!(t.sim().tick() < 40, "the Rifle should fire by now");
+        assert!(t.sim().tick() < 80, "the Rifle should fire by now");
         t.step();
     }
     let rifle = RIFLE.def().unit.as_ref().unwrap().attack.as_ref().unwrap();
@@ -121,7 +121,7 @@ fn a_rifle_sent_a_convert_while_firing_converts_after_its_cooldown() {
 /// that their attack sequences don't keep step. Once each has struck, R goes to all ten in a tick when some of them
 /// are mid-swing (Firing or in Cooldown) and some aren't. All ten are of the Rifle's type from the press, so one
 /// group; those that aren't mid-swing have their rifles 4 ticks after it, each of the others as
-/// many ticks later as it had Firing and Cooldown ticks left (1 to 4: a Sabre fires 3, cools down 1).
+/// many ticks later as it had Firing and Cooldown ticks left (a Sabre fires 6, cools down 2).
 #[test]
 fn ten_sabres_fighting_all_convert_on_one_press_the_mid_swing_ones_a_little_later() {
     // Two Deployment Centers (1, 2) on tiles (4, 4) to (7, 7) and (14, 4) to (17, 7); five Sabres by each, a step
@@ -171,7 +171,7 @@ fn ten_sabres_fighting_all_convert_on_one_press_the_mid_swing_ones_a_little_late
     // With automatic targeting on. Each Sabre closes on its own stretch of its building's edge: the test is about
     // the conversion of Sabres fighting, not about a crowd at one corner.
     while !sabres.iter().all(|&n| struck(&t, n)) {
-        assert!(t.sim().tick() < 240, "the Sabres should all fight by now");
+        assert!(t.sim().tick() < 480, "the Sabres should all fight by now");
         t.step();
     }
     let mid_swing = |t: &TestSim| -> Vec<u32> {
@@ -180,11 +180,12 @@ fn ten_sabres_fighting_all_convert_on_one_press_the_mid_swing_ones_a_little_late
             .collect()
     };
     while !(2..=8).contains(&mid_swing(&t).len()) {
-        assert!(t.sim().tick() < 190, "some mid-swing, some not");
+        assert!(t.sim().tick() < 380, "some mid-swing, some not");
         t.step();
     }
     // The ticks each one's conversion waits: its Firing and Cooldown ticks left.
     let sabre = SABRE.def().unit.as_ref().unwrap().attack.as_ref().unwrap();
+    let longest = sabre.firing_ticks + sabre.cooldown_ticks;
     let wait = |n: u32| {
         let attack = object(t.sim(), n).attack.as_ref().unwrap();
         match attack.phase {
@@ -198,10 +199,13 @@ fn ten_sabres_fighting_all_convert_on_one_press_the_mid_swing_ones_a_little_late
         .map(|&n| (id(n), press + CONVERT_TICKS + wait(n)))
         .collect();
     let late: Vec<Tick> = (sabres.iter()).map(|&n| wait(n)).filter(|&w| w > 0).collect();
-    assert!(late.len() >= 2 && late.iter().all(|w| (1..=4).contains(w)), "{late:?}");
+    assert!(
+        late.len() >= 2 && late.iter().all(|w| (1..=longest).contains(w)),
+        "{late:?}"
+    );
     t.at(press, P1, convert(&sabres));
     let mut armed: Vec<(ObjectId, Tick)> = Vec::new();
-    while t.sim().tick() < press + CONVERT_TICKS + 4 {
+    while t.sim().tick() < press + CONVERT_TICKS + longest {
         t.step();
         for &n in &sabres {
             let o = object(t.sim(), n);

@@ -56,7 +56,7 @@ fn next_hit(t: &mut TestSim, attacker: ObjectKind, victim: ObjectId) -> f32 {
     t.order_at(now, P2, &[shooter], sc_sim::OrderKind::Attack(victim), false);
     run_checked(t, now);
     while hits_on(t, victim).len() == seen {
-        assert!(t.sim().tick() < now + 400, "{attacker:?} never hit {victim:?}");
+        assert!(t.sim().tick() < now + 800, "{attacker:?} never hit {victim:?}");
         step_checked(t);
     }
     let damage = hits_on(t, victim)[seen];
@@ -64,7 +64,7 @@ fn next_hit(t: &mut TestSim, attacker: ObjectKind, victim: ObjectId) -> f32 {
     t.at(now, P2, Command::Debug(DebugCommand::Remove { id: shooter }));
     run_checked(t, now);
     // Let what it launched land, so that the next call counts its own hit.
-    run_for(t, 120);
+    run_for(t, 240);
     damage
 }
 

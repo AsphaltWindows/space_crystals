@@ -9,7 +9,7 @@ use super::*;
 fn a_cancel_turns_it_back_into_the_drone_with_the_fraction_of_its_hp() {
     let mut t = base().start();
     let start = deployed(&mut t);
-    t.run_until(start + 23);
+    t.run_until(start + 47);
     let o = object(&t, 2);
     assert_eq!((o.max_hp(), o.hp), (Some(70.0), Some(70.0)), "halfway");
     assert_eq!(capacity(&t, P1), (0, 5));
@@ -67,9 +67,9 @@ fn a_cancel_turns_it_back_into_the_drone_with_the_fraction_of_its_hp() {
 /// The Shields of a deployment (`crate::shields`; `factions/colonists/economy.md > HP/Shields Interpolation`: Shields
 /// stay at 10, the Drone's MaxShields and the Beacon's). Drone 2, its Shields set to 0 a tile from its site's centre
 /// (edited into a save, as no command deals an exact amount), begins deploying with what it had, not the Beacon's full
-/// 10, and they go on regenerating, 0.25 a frame up to the maximum now (`systems/combat.md > Shields >
+/// 10, and they go on regenerating, 0.125 a frame up to the maximum now (`systems/combat.md > Shields >
 /// ShieldRegenRate`). Shields scale by the same fraction (no minimum needed): cancelled halfway with 4 of its 10, it is
-/// a Drone with 4 of its 10, and with none, a Drone with none, unlike the HP's 1. Each is 0.25 more at the end of the
+/// a Drone with 4 of its 10, and with none, a Drone with none, unlike the HP's 1. Each is 0.125 more at the end of the
 /// cancel's tick, as Shields regenerate after the commands.
 #[test]
 fn a_deployment_keeps_the_shields_and_a_cancel_their_fraction() {
@@ -91,17 +91,17 @@ fn a_deployment_keeps_the_shields_and_a_cancel_their_fraction() {
         sim.step(&TickInputs::default());
     }
     assert!(
-        before < 9.75,
+        before < 9.875,
         "the walk is shorter than the Shields take to come back: {before}"
     );
-    assert_eq!(shields(&sim), before + 0.25, "kept, and regenerating");
+    assert_eq!(shields(&sim), before + 0.125, "kept, and regenerating");
     sim.step(&TickInputs::default());
-    assert_eq!(shields(&sim), before + 0.5);
+    assert_eq!(shields(&sim), before + 0.25);
     assert_eq!(sim.object(id(2)).unwrap().max_shields(), Some(10.0));
 
     let mut t = base().start();
     let start = deployed(&mut t);
-    t.run_until(start + 23);
+    t.run_until(start + 47);
     let o = object(&t, 2);
     assert_eq!((o.max_shields(), o.shields), (Some(10.0), Some(10.0)), "halfway");
     for (beacon, drone) in [(4.0, 4.0), (0.0, 0.0)] {
@@ -114,7 +114,7 @@ fn a_deployment_keeps_the_shields_and_a_cancel_their_fraction() {
         let o = sim.object(id(2)).unwrap();
         assert_eq!(
             (o.kind, o.shields, o.max_shields()),
-            (Drone, Some(drone + 0.25), Some(10.0)),
+            (Drone, Some(drone + 0.125), Some(10.0)),
             "from {beacon}"
         );
     }

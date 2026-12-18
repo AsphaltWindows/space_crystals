@@ -120,7 +120,7 @@ fn a_sabre_becomes_a_rifle_in_four_ticks_keeping_its_hp_and_shields() {
     let mut sim = edited(&sim, 1, "shields", serde_json::json!(3.0));
     let at = object(&sim, 1).pos;
     assert_eq!(check(&sim, &[1]), Ok(()));
-    for tick in 2..=6 {
+    for tick in 2..=2 + CONVERT_TICKS {
         step(&mut sim, if tick == 2 { vec![convert(&[1])] } else { Vec::new() });
         let o = object(&sim, 1);
         let frames = tick - 1;
@@ -166,7 +166,7 @@ fn a_moving_legionnaire_may_convert() {
     let mut t = builder().spawn(SABRE, Some(P1), point(100.0, 192.0)).start();
     let to = Vec2::new(900.0, 192.0);
     t.order_at(2, P1, &[id(1)], OrderKind::Move(Target::Point(to)), false)
-        .run_until(5);
+        .run_until(10);
     assert_ne!(t.pos(1), Vec2::new(100.0, 192.0), "on its way");
     assert_eq!(check(t.sim(), &[1]), Ok(()));
 }
@@ -219,7 +219,7 @@ fn a_conversion_cannot_be_cancelled_and_the_unit_stays_attackable() {
         t
     };
     let mut dry = game();
-    dry.run_until(60);
+    dry.run_until(120);
     let landed: Vec<Tick> = hits(&dry).iter().map(|&(tick, ..)| tick).collect();
     assert!(landed.len() >= 2, "the Peacekeeper shoots: {landed:?}");
     let start = landed[1] - 2;
@@ -251,10 +251,10 @@ fn orders_stay_and_the_unit_carries_on_with_its_other_weapon() {
     let to = Vec2::new(900.0, 100.0);
     let mut t = builder().spawn(SABRE, Some(P1), point(100.0, 100.0)).start();
     t.order_at(2, P1, &[id(1)], OrderKind::Move(Target::Point(to)), false)
-        .run_until(9);
+        .run_until(39);
     let stood = t.pos(1);
-    t.at(10, P1, convert(&[1]));
-    for tick in 10..=13 {
+    t.at(40, P1, convert(&[1]));
+    for tick in 40..40 + CONVERT_TICKS {
         t.step();
         assert_eq!(t.pos(1), stood, "tick {tick}: holds still");
         let order = object(t.sim(), 1)
@@ -270,7 +270,7 @@ fn orders_stay_and_the_unit_carries_on_with_its_other_weapon() {
     assert_eq!(toggle::form(object(t.sim(), 1)), RIFLE);
     assert_ne!(t.pos(1), stood, "walks on");
     while t.pos(1) != to {
-        assert!(t.sim().tick() < 400, "arrives");
+        assert!(t.sim().tick() < 1600, "arrives");
         t.step();
     }
 
@@ -282,7 +282,7 @@ fn orders_stay_and_the_unit_carries_on_with_its_other_weapon() {
     t.without_auto_targeting()
         .order_at(2, P1, &[id(1)], OrderKind::Attack(id(2)), false);
     while phase(t.sim(), 1) != Some(AttackPhase::Reloading) {
-        assert!(t.sim().tick() < 60, "the Rifle shoots and reloads");
+        assert!(t.sim().tick() < 240, "the Rifle shoots and reloads");
         t.step();
     }
     let rifle_hits = hits(&t).len();
@@ -299,7 +299,7 @@ fn orders_stay_and_the_unit_carries_on_with_its_other_weapon() {
         .map(|a| a.order.kind);
     assert_eq!(order, Some(OrderKind::Attack(id(2))), "the same order");
     while hits(&t).len() == rifle_hits {
-        assert!(t.sim().tick() < tick + 80, "the Sabre strikes");
+        assert!(t.sim().tick() < tick + 160, "the Sabre strikes");
         t.step();
     }
     let strike = t.events().iter().rev().find_map(|(_, e)| match e {
@@ -323,7 +323,7 @@ fn the_new_weapon_starts_ready() {
     t.without_auto_targeting()
         .order_at(2, P1, &[id(1)], OrderKind::Attack(id(2)), false);
     while phase(t.sim(), 1) != Some(AttackPhase::Reloading) {
-        assert!(t.sim().tick() < 60, "the Rifle shoots and reloads");
+        assert!(t.sim().tick() < 240, "the Rifle shoots and reloads");
         t.step();
     }
     let tick = t.sim().tick() + 1;

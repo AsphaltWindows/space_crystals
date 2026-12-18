@@ -41,7 +41,7 @@ fn it_trains_the_prospector_with_advanced_mechanics() {
     t.at(2, P1, train());
     t.run_until(2);
     assert_eq!(bank(&t), (5000 - 300, 0));
-    t.run_until(2 + 479);
+    t.run_until(2 + 959);
     let made: Vec<_> = (t.events().iter())
         .filter_map(|(tick, e)| match *e {
             sc_sim::SimEvent::UnitProduced { producer, unit } if producer == FACTORY => Some((*tick, unit)),
@@ -51,7 +51,7 @@ fn it_trains_the_prospector_with_advanced_mechanics() {
     let [(tick, unit)] = made[..] else {
         panic!("one Prospector: {made:?}");
     };
-    assert_eq!(tick, 2 + 479);
+    assert_eq!(tick, 2 + 959);
     let o = t.sim().object(unit).expect("out");
     assert_eq!((o.kind, o.owner), (PROSPECTOR, Some(P1)));
 }

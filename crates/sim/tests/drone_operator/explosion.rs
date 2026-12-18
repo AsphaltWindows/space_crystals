@@ -33,7 +33,7 @@ fn a_drone_explodes_on_a_peacekeeper_group() {
     next(&mut t, P1, launch(&[1]));
     next(&mut t, P1, order(&[drone], OrderKind::Attack(id(2))));
     while died(&t, drone).is_none() {
-        assert!(t.sim().tick() < 200, "no explosion\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 400, "no explosion\n{}", t.ascii(None));
         t.step();
     }
     let gone = died(&t, drone).expect("spent");
@@ -74,7 +74,7 @@ fn a_drone_explodes_on_a_peacekeeper_group() {
     assert_eq!(object(t.sim(), 1).drone, None, "the operator is free");
     assert_eq!(gate(t.sim(), P1, buy(&[1])), Ok(()));
     next(&mut t, P1, move_to(&[1], from_home(-200.0, 0.0)));
-    t.run(20);
+    t.run(40);
     assert!(t.pos(1).x < HOME.x - 40.0, "it walks: {}", t.pos(1));
 }
 
@@ -92,7 +92,7 @@ fn the_drone_attacks_no_air_unit() {
     let drone = 3;
     next(&mut t, P1, launch(&[1]));
     next(&mut t, P1, order(&[drone], OrderKind::Attack(id(2))));
-    t.run(100);
+    t.run(200);
     assert_eq!(blasts(&t), [], "no explosion");
     assert_eq!(hits_on(&t, 2), []);
     assert_eq!(object(t.sim(), 2).hp, Some(150.0));
@@ -111,7 +111,7 @@ fn rocketmen_shoot_the_drone_down_and_peacekeepers_cant() {
     let drone = 6;
     next(&mut t, P1, launch(&[1]));
     next(&mut t, P2, order(&[2], OrderKind::Attack(id(drone))));
-    t.run(80);
+    t.run(160);
     assert_eq!(hits_on(&t, drone), [], "the Peacekeeper's rifle doesn't reach the air");
     assert_eq!(object(t.sim(), drone).hp, Some(30.0));
 

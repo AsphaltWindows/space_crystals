@@ -47,7 +47,7 @@ fn site(t: &TestSim) -> Option<ObjectId> {
 fn started(kind: ObjectKind, from: Vec2) -> (TestSim, ObjectId) {
     let mut t = engineers(from);
     t.at(2, P1, build(&[id(3)], kind));
-    step_until(&mut t, 300, "the site starts", |t| site(t).is_some());
+    step_until(&mut t, 600, "the site starts", |t| site(t).is_some());
     let site = site(&t).expect("started");
     (t, site)
 }
@@ -107,7 +107,7 @@ fn the_engineer_builds_from_inside_out_of_reach_and_the_site_starts_at_10_percen
 #[test]
 fn the_bunkers_engineer_comes_out_through_its_door_and_idles() {
     let (mut t, site) = started(BUNKER, EAST);
-    step_until(&mut t, 400, "the Bunker completes and lets it out", |t| {
+    step_until(&mut t, 800, "the Bunker completes and lets it out", |t| {
         t.sim().object(id(3)).is_some()
     });
     assert!(t.sim().object(site).is_some_and(|o| !o.is_site()), "complete");
@@ -116,7 +116,7 @@ fn the_bunkers_engineer_comes_out_through_its_door_and_idles() {
         pos.x <= LO.x && (pos.y - DOOR.y).abs() < GU,
         "through the door on the west: {pos}"
     );
-    run_for(&mut t, 40);
+    run_for(&mut t, 80);
     assert_eq!(inside(&t, site), [], "not an occupant");
     assert!(idle(&t, id(3)));
 }
@@ -127,7 +127,7 @@ fn the_bunkers_engineer_comes_out_through_its_door_and_idles() {
 fn the_tents_engineer_comes_out_at_its_edge_on_the_side_it_came_from() {
     for from in [WEST, EAST] {
         let (mut t, site) = started(TENT, from);
-        step_until(&mut t, 400, "the Tent completes and lets it out", |t| {
+        step_until(&mut t, 800, "the Tent completes and lets it out", |t| {
             t.sim().object(id(3)).is_some()
         });
         assert!(t.sim().object(site).is_some_and(|o| !o.is_site()), "complete");

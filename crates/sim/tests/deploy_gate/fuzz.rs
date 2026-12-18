@@ -124,7 +124,7 @@ fn random_command(rng: &mut Rng, sim: &Sim) -> PlayerCommand {
     PlayerCommand { player, command }
 }
 
-/// 3000 ticks of one random command each, on a 24 × 16 map with four Drones a player and a patch: what happened, the
+/// 6000 ticks, a random command every other one, on a 24 × 16 map with four Drones a player and a patch: what happened, the
 /// state hash of every tick, and the replay.
 fn deploy_fuzz(seed: u64) -> (Counts, Vec<u64>, Replay) {
     let mut builder = colonists(ScenarioBuilder::new(&flat(24, 16)))
@@ -155,46 +155,52 @@ fn deploy_fuzz(seed: u64) -> (Counts, Vec<u64>, Replay) {
                 assert_eq!(t.sim().events(), without.events(), "{cmd:?}: {reason}");
             }
         }
-        for e in t.sim().events() {
-            match e {
-                SimEvent::KindChanged {
-                    from: Drone,
-                    to: Beacon,
-                    ..
-                } => counts.started += 1,
-                SimEvent::DeployFailed { .. } => counts.failed += 1,
-                SimEvent::TransformCompleted { .. } => counts.completed += 1,
-                SimEvent::TransformCancelled { .. } => counts.cancelled += 1,
-                _ => {}
+        // One random command every other tick: 16 a second.
+        for second in [false, true] {
+            if second {
+                t.step();
             }
-        }
-        let sim = t.sim();
-        for o in sim.objects().filter(|o| o.is_transforming()) {
-            let deploying = o.transform.as_ref().unwrap();
-            let site = o.placement.expect("a structure");
-            assert_eq!(
-                (
-                    o.kind,
-                    deploying.from,
-                    deploying.from_placement,
-                    deploying.progress.total,
-                    deploying.paid
-                ),
-                (Beacon, Drone, None, 48, 0),
-                "#{}",
-                o.id.0
-            );
-            assert_eq!((site.w, site.h, o.pos), (2, 2, site.center()), "#{}", o.id.0);
-            assert!(o.orders.is_none() && o.mover.is_none() && o.worker.is_none() && o.production.is_none());
-        }
-        for player in [P1, P2] {
-            for (drone, _) in pending_deploys(sim, player) {
-                let o = sim.object(drone).expect("a pending Deploy's Drone exists");
-                assert_eq!((o.kind, o.owner), (Drone, Some(player)));
+            for e in t.sim().events() {
+                match e {
+                    SimEvent::KindChanged {
+                        from: Drone,
+                        to: Beacon,
+                        ..
+                    } => counts.started += 1,
+                    SimEvent::DeployFailed { .. } => counts.failed += 1,
+                    SimEvent::TransformCompleted { .. } => counts.completed += 1,
+                    SimEvent::TransformCancelled { .. } => counts.cancelled += 1,
+                    _ => {}
+                }
             }
+            let sim = t.sim();
+            for o in sim.objects().filter(|o| o.is_transforming()) {
+                let deploying = o.transform.as_ref().unwrap();
+                let site = o.placement.expect("a structure");
+                assert_eq!(
+                    (
+                        o.kind,
+                        deploying.from,
+                        deploying.from_placement,
+                        deploying.progress.total,
+                        deploying.paid
+                    ),
+                    (Beacon, Drone, None, 96, 0),
+                    "#{}",
+                    o.id.0
+                );
+                assert_eq!((site.w, site.h, o.pos), (2, 2, site.center()), "#{}", o.id.0);
+                assert!(o.orders.is_none() && o.mover.is_none() && o.worker.is_none() && o.production.is_none());
+            }
+            for player in [P1, P2] {
+                for (drone, _) in pending_deploys(sim, player) {
+                    let o = sim.object(drone).expect("a pending Deploy's Drone exists");
+                    assert_eq!((o.kind, o.owner), (Drone, Some(player)));
+                }
+            }
+            assert_eq!(dangling_references(sim), []);
+            hashes.push(sim.state_hash());
         }
-        assert_eq!(dangling_references(sim), []);
-        hashes.push(sim.state_hash());
     }
     (counts, hashes, t.replay().clone())
 }

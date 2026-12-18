@@ -84,6 +84,6 @@ fn a_unit_that_cant_move_takes_no_order_that_moves_it() {
     give(&mut t, &[UNIT, pk], move_to(there), false);
     assert_eq!(current(&t, UNIT), None, "the Rig ignores it");
     assert_eq!(current(&t, pk), Some(move_to(there)));
-    t.run(100);
+    t.run(200);
     assert_eq!(place(&t, UNIT), at);
 }

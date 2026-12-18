@@ -16,11 +16,11 @@ const OPERATOR: ObjectKind = ObjectKind::DroneOperator;
 
 /// The Bunker's construction time in frames, and two thirds of it, to the nearest frame
 /// (`factions/gdo/structures/bunker.md`).
-const BUNKER_FRAMES: (Tick, Tick) = (320, 213);
+const BUNKER_FRAMES: (Tick, Tick) = (640, 427);
 /// Build Drone's time in frames, and two thirds of it, to the nearest frame.
-const DRONE_FRAMES: (Tick, Tick) = (160, 107);
+const DRONE_FRAMES: (Tick, Tick) = (320, 213);
 /// Buy Mine's two thirds of its 80 frames, to the nearest frame.
-const MINE_FRAMES: Tick = 53;
+const MINE_FRAMES: Tick = 107;
 
 /// Where [`bunker_frames`]' Bunker stands: tiles (16, 10) to (17, 11).
 const BUNKER_AT: TilePos = TilePos::new(16, 10);
@@ -46,26 +46,26 @@ fn bunker_frames(expertise: bool) -> Tick {
             _ => None,
         })
     };
-    step_until(&mut t, 300, "the site starts", |t| started(t).is_some());
+    step_until(&mut t, 600, "the site starts", |t| started(t).is_some());
     let (start, site) = started(&t).expect("started");
     assert_eq!(techs(&t), if expertise { vec![ME] } else { vec![] });
-    step_until(&mut t, 400, "the Bunker completes", |t| {
+    step_until(&mut t, 800, "the Bunker completes", |t| {
         !t.sim().object(site).expect("the site stands").is_site()
     });
     t.sim().tick() - start
 }
 
-/// The same Bunker by the same Field Engineer takes 213 ticks with Mechanical Expertise, 107 fewer than its 320
+/// The same Bunker by the same Field Engineer takes 427 ticks with Mechanical Expertise, 213 fewer than its 640
 /// without.
 #[test]
 fn with_mechanical_expertise_a_bunker_completes_107_frames_sooner() {
     let (without, with) = (bunker_frames(false), bunker_frames(true));
     assert_eq!((without, with), BUNKER_FRAMES);
-    assert_eq!(without - with, 107);
+    assert_eq!(without - with, 213);
 }
 
-/// With Mechanical Expertise, a Twister's Buy Mine takes 53 frames and a Drone Operator's Build Drone 107: pressed
-/// together, the mine arrives 52 ticks after the press and the drone 106, counting the press's own tick. The Twister
+/// With Mechanical Expertise, a Twister's Buy Mine takes 107 frames and a Drone Operator's Build Drone 213: pressed
+/// together, the mine arrives 106 ticks after the press and the drone 212, counting the press's own tick. The Twister
 /// starts with its 3 mines, so it lays one first; the operator's drone is launched and removed.
 #[test]
 fn with_mechanical_expertise_buy_mine_takes_53_frames_and_build_drone_107() {
@@ -79,7 +79,7 @@ fn with_mechanical_expertise_buy_mine_takes_53_frames_and_build_drone_107() {
     t.grant_at(2, P1, ME);
     t.at(2, P1, order(&[6], OrderKind::LayMine(east_of(12, 15, 0.0))));
     t.at(2, P1, order(&[7], OrderKind::Launch));
-    step_until(&mut t, 300, "a mine laid", |t| stock(t, 6).count == 2);
+    step_until(&mut t, 600, "a mine laid", |t| stock(t, 6).count == 2);
     assert_eq!(techs(&t), [ME]);
     let [drone] = launched(&t)[..] else {
         panic!("one launch: {:?}", launched(&t));
@@ -94,7 +94,7 @@ fn with_mechanical_expertise_buy_mine_takes_53_frames_and_build_drone_107() {
     t.at(pressed, P1, buy(&[7]));
     let bank = BANK - 25 - 50;
     let mut arrived = [None; 2];
-    for _ in 0..200 {
+    for _ in 0..400 {
         step_checked(&mut t);
         assert_eq!(bank_crystals(&t), bank, "paid at the presses, once");
         for (n, at) in [6, 7].into_iter().zip(&mut arrived) {
@@ -108,7 +108,7 @@ fn with_mechanical_expertise_buy_mine_takes_53_frames_and_build_drone_107() {
 }
 
 /// A Build Drone under way when Mechanical Expertise completes speeds up from that tick: its work in progress grows by
-/// a tick of 160 frames' work at two thirds of the time, ceil(`RATIO_ONE` × 160 / 107), instead of `RATIO_ONE`, and
+/// a tick of 320 frames' work at two thirds of the time, ceil(`RATIO_ONE` × 160 / 107), instead of `RATIO_ONE`, and
 /// the drone arrives when the work left runs out at that pace.
 #[test]
 fn a_build_drone_under_way_speeds_up_as_mechanical_expertise_completes() {
@@ -122,7 +122,7 @@ fn a_build_drone_under_way_speeds_up_as_mechanical_expertise_completes() {
     };
     t.debug_at(3, DebugCommand::Remove { id: drone });
     t.at(4, P1, buy(&[6]));
-    let granted = 64;
+    let granted = 128;
     t.grant_at(granted, P1, ME);
     let elapsed = |t: &TestSim| stock(t, 6).buying.expect("under way").elapsed;
 
@@ -138,7 +138,7 @@ fn a_build_drone_under_way_speeds_up_as_mechanical_expertise_completes() {
 
     let left = DRONE_FRAMES.0 * RATIO_ONE - elapsed(&t);
     let due = granted + left.div_ceil(fast);
-    step_until(&mut t, 200, "the drone bought", |t| stock(t, 6).count == 1);
+    step_until(&mut t, 400, "the drone bought", |t| stock(t, 6).count == 1);
     assert_eq!(t.sim().tick(), due);
 }
 
@@ -148,10 +148,10 @@ fn bank_crystals(t: &TestSim) -> u32 {
 }
 
 /// [`repair_scene`]'s Barracks, its MaxHP, and its repair's HP a tick without the technology: its MaxHP over half
-/// its 160 frames (`systems/mechanics/hp_restoration.md > Archetype: Repair`).
+/// its 320 frames (`systems/mechanics/hp_restoration.md > Archetype: Repair`).
 const BARRACKS: u32 = 6;
 const BARRACKS_HP: f32 = 300.0;
-const RATE: f32 = 3.75;
+const RATE: f32 = 1.875;
 /// Its repairers: a Field Engineer, and a Recruit, which repairs and is not named by the technology.
 const FIELD_ENGINEER: u32 = 7;
 const RECRUIT: u32 = 8;
@@ -208,7 +208,7 @@ fn at_work(sim: &Sim, unit: u32, rate: f32, hp_then: f32) -> Sim {
     let mut sim = damaged(sim, BARRACKS, 1.0);
     let repair = OrderKind::Repair(id(BARRACKS));
     step(&mut sim, vec![order(&[unit], repair)]);
-    for _ in 0..300 {
+    for _ in 0..600 {
         let before = hp(&sim);
         step(&mut sim, Vec::new());
         if about(hp(&sim) - before, rate) {
@@ -222,7 +222,7 @@ fn at_work(sim: &Sim, unit: u32, rate: f32, hp_then: f32) -> Sim {
 /// MaxHP: the ticks it took and the Space Crystals spent.
 fn restored(sim: &mut Sim, rate: f32) -> (u32, u32) {
     let bank = crystals(sim);
-    for ticks in 1..=300 {
+    for ticks in 1..=600 {
         let before = hp(sim);
         step(sim, Vec::new());
         let now = hp(sim);
@@ -236,24 +236,24 @@ fn restored(sim: &mut Sim, rate: f32) -> (u32, u32) {
     panic!("the Barracks never got back to full: {}", hp(sim));
 }
 
-/// With Mechanical Expertise, a Field Engineer repairs the Barracks from 150 to its 300 HP at 5.625 HP a tick, 1.5
-/// times the 3.75 of the repairers' terms, in 27 ticks; it spends 33 Space Crystals where the terms ask 50 (half the
+/// With Mechanical Expertise, a Field Engineer repairs the Barracks from 150 to its 300 HP at 2.8125 HP a tick, 1.5
+/// times the 1.875 of the repairers' terms, in 54 ticks; it spends 33 Space Crystals where the terms ask 50 (half the
 /// Barracks' 200 for the half restored), two thirds of it, in two thirds of the time: the same spend per second.
 #[test]
 fn with_mechanical_expertise_a_field_engineer_repairs_half_again_as_fast_for_two_thirds_of_the_price() {
     let t = repair_scene();
     let mut sim = at_work(t.sim(), FIELD_ENGINEER, 1.5 * RATE, 150.0);
     let (ticks, spent) = restored(&mut sim, 1.5 * RATE);
-    assert_eq!(ticks, 27, "150 HP at 5.625 a tick");
+    assert_eq!(ticks, 54, "150 HP at 2.8125 a tick");
     assert_eq!(spent, 33, "a third of the Barracks' price, not a half");
 }
 
 /// The same player's Recruit, which also repairs (`Job::done_by`) but which Mechanical Expertise doesn't name,
-/// repairs the same Barracks at the old pace and price: 3.75 HP a tick, 40 ticks and 50 Space Crystals from 150 to
+/// repairs the same Barracks at the old pace and price: 1.875 HP a tick, 80 ticks and 50 Space Crystals from 150 to
 /// 300.
 #[test]
 fn a_repairer_the_technology_doesnt_name_keeps_its_pace() {
     let t = repair_scene();
     let mut sim = at_work(t.sim(), RECRUIT, RATE, 150.0);
-    assert_eq!(restored(&mut sim, RATE), (40, 50));
+    assert_eq!(restored(&mut sim, RATE), (80, 50));
 }

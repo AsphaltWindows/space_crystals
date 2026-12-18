@@ -49,7 +49,7 @@ fn first_hit(t: &mut TestSim, raptor: ObjectId, at: Vec2) -> f32 {
     t.order_at(now, P1, &[raptor], sc_sim::OrderKind::Attack(target), false);
     run_checked(t, now);
     while hits_on(t, target).is_empty() {
-        assert!(t.sim().tick() < now + 300, "{raptor:?} never hit {target:?}");
+        assert!(t.sim().tick() < now + 600, "{raptor:?} never hit {target:?}");
         step_checked(t);
     }
     hits_on(t, target)[0]
@@ -64,7 +64,7 @@ fn missile_weapons_1_raises_an_existing_raptors_hit_and_a_new_ones_from_14_to_16
     let raptor = spawn(&mut t, RAPTOR, P1, RAPTOR_AT);
     assert_eq!(first_hit(&mut t, raptor, TARGET_AT), BASE_HIT, "no research yet");
     // Let the first target die, so that no missile launched before the research is still in the air.
-    run_for(&mut t, 200);
+    run_for(&mut t, 400);
 
     assert_eq!(research_to_completion(&mut t, arsenal, MW1, L1_FRAMES), L1_FRAMES);
     assert_eq!(techs(&t), [MW1]);

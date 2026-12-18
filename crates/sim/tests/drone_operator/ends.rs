@@ -23,7 +23,7 @@ fn past_its_leash_the_drone_falls_and_explodes() {
     next(&mut t, P1, launch(&[1]));
     next(&mut t, P1, move_to(&[drone], from_home(9.0 * SU_PER_GU + 12.0, 0.0)));
     while falls(&t).is_empty() {
-        assert!(t.sim().tick() < 200, "no fall\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 400, "no fall\n{}", t.ascii(None));
         t.step();
     }
     let fell_at = t.sim().tick();

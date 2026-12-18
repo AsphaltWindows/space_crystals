@@ -64,7 +64,7 @@ fn a_missile_into_a_clump_of_infantry_hits_several_and_own_infantry_too() {
         .start();
     t.without_auto_targeting();
     order(&mut t, 2, P1, &[1, 2], OrderKind::Attack(id(3)), false);
-    t.run_until(80);
+    t.run_until(160);
     let landed = bursts(&t);
     assert!(landed.len() >= 4, "two missiles each: {landed:?}");
     for &(tick, shooter, at) in &landed {

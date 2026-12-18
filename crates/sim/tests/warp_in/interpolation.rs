@@ -40,7 +40,7 @@ fn hp_and_shields_interpolate_by_the_formulas() {
     let mut t = base().start();
     t.debug_at(1, fund(P1, 1000))
         .at(1, P1, construction(&[1], warp(RoboPortal)));
-    t.run_until(320);
+    t.run_until(640);
     let o = object(&t, 1);
     assert_eq!(
         (o.hp, o.max_shields()),
@@ -51,22 +51,22 @@ fn hp_and_shields_interpolate_by_the_formulas() {
 
 /// With damage taken in between, the current values follow the default (current += (newMax − oldMax) each frame; never
 /// a fraction-of-max rescale): the maximum still follows the formula, and the HP rises by what it rises, so the damage
-/// taken stays taken, exactly, to the end: player 2's Peacekeeper 6 shoots the warping Robo Portal from tick 100 to
-/// 130, and the HP its hits take, what gets through the portal's Shields less its PointArmor 1 (`systems/combat.md >
+/// taken stays taken, exactly, to the end: player 2's Peacekeeper 6 shoots the warping Robo Portal from tick 200 to
+/// 260, and the HP its hits take, what gets through the portal's Shields less its PointArmor 1 (`systems/combat.md >
 /// Shields > Shield Damage Resolution`), is what it stays short of its maximum. Every value is a whole number of 64ths
 /// (HP 0.75 and Shields 1/64 a frame, regeneration 0.25), so the f32 arithmetic is exact.
 #[test]
 fn damage_taken_while_warping_in_stays_taken() {
     let mut t = shot_at();
-    t.run_until(135);
+    t.run_until(270);
     let o = object(&t, 1);
     let deficit = o.max_hp().unwrap() - o.hp.unwrap();
     assert!(deficit > 0.0, "the Peacekeeper broke through the Shields: {deficit}");
     assert_eq!(deficit, hp_lost(&t, 1), "what its hits took");
-    for tick in [200, 320, 639] {
+    for tick in [400, 640, 1279] {
         t.run_until(tick);
         let o = object(&t, 1);
-        let max = 120.0 + 480.0 * tick as f32 / 640.0;
+        let max = 120.0 + 480.0 * tick as f32 / 1280.0;
         assert_eq!((o.max_hp(), o.hp), (Some(max), Some(max - deficit)), "tick {tick}");
     }
     t.step();
@@ -86,7 +86,7 @@ fn a_damaged_beacon_keeps_its_deficit_through_the_warp_in() {
         .spawn_unit_at(1, Peacekeeper, P2, at(12, 7).center())
         .order_at(2, P2, &[id(6)], OrderKind::Attack(id(1)), false);
     while object(&t, 1).hp > Some(80.0) {
-        assert!(t.sim().tick() < 300, "the Peacekeeper shoots the Beacon");
+        assert!(t.sim().tick() < 600, "the Peacekeeper shoots the Beacon");
         t.step();
     }
     let tick = t.sim().tick();
@@ -96,10 +96,10 @@ fn a_damaged_beacon_keeps_its_deficit_through_the_warp_in() {
     assert_eq!(deficit, hp_lost(&t, 1), "what its hits took");
     let start = tick + 2;
     t.at(start, P1, construction(&[1], warp(RoboPortal)));
-    for frames in [1, 160, 320, 639, 640] {
+    for frames in [1, 320, 640, 1279, 1280] {
         t.run_until(start + frames - 1);
         let o = object(&t, 1);
-        let max = 120.0 + 480.0 * frames as f32 / 640.0;
+        let max = 120.0 + 480.0 * frames as f32 / 1280.0;
         assert_eq!((o.max_hp(), o.hp), (Some(max), Some(max - deficit)), "{frames} frames");
     }
     assert!(!object(&t, 1).is_transforming());

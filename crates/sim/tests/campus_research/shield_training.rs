@@ -5,10 +5,10 @@ use super::*;
 
 /// `factions/gdo/structures/career_campus.md > Research > Shield Training`.
 const PRICE: (u32, u32) = (150, 4);
-const FRAMES: Tick = 960;
+const FRAMES: Tick = 1920;
 
 /// Shield Training queues at the Career Campus for 150 Space Crystals and 4 Supplies, both taken at once; X gives
-/// both back. Queued again, it completes in its 960 frames, counting the tick it was queued, and not a tick sooner.
+/// both back. Queued again, it completes in its 1920 frames (60 s), counting the tick it was queued, and not a tick sooner.
 #[test]
 fn shield_training_costs_150_and_4_supplies_x_refunds_them_and_it_takes_960_frames() {
     let (mut t, campus) = campus(PRICE.1);

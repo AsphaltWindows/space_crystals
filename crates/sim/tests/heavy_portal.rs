@@ -97,7 +97,7 @@ fn v_needs_an_empty_queue_and_costs_150() {
 fn during_the_upgrade_it_trains_nothing_and_x_refunds() {
     let mut t = game(1, 1000);
     t.at(t.sim().tick() + 1, P1, upgrade(&[id(1)], UpgradeCommand::Start));
-    t.run(240);
+    t.run(480);
     assert!(matches!(
         validate(&t, production(1, train())),
         Err(Reject::Upgrading(_))
@@ -129,7 +129,7 @@ fn the_upgrade_keeps_the_damage_the_rally_point_and_the_place() {
     t.spawn_unit_at(tick, Rocketman, P2, TilePos::new(2, 8).center());
     t.step();
     t.order_at(t.sim().tick() + 1, P2, &[id(2)], OrderKind::Attack(id(1)), false);
-    for _ in 0..600 {
+    for _ in 0..1200 {
         t.step();
         let o = t.sim().object(id(1)).unwrap();
         if o.hp.unwrap() < 250.0 {
@@ -145,7 +145,7 @@ fn the_upgrade_keeps_the_damage_the_rally_point_and_the_place() {
     let rally_before = o.production.as_ref().unwrap().rally;
 
     t.at(t.sim().tick() + 1, P1, upgrade(&[id(1)], UpgradeCommand::Start));
-    t.run(479);
+    t.run(959);
     assert_eq!(kind(&t, 1), BioPortal, "still a Bio Portal a frame before the end");
     t.run(3);
     let o = t.sim().object(id(1)).unwrap();

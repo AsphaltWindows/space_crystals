@@ -1,5 +1,5 @@
 //! The Transporter (`factions/colonists/units/transporter.md`): the Robo Portal trains it for 125 Space Crystals over
-//! 400 frames once a Relay Array stands; its energy and its Transport, with the real def.
+//! 800 frames once a Relay Array stands; its energy and its Transport, with the real def.
 
 use sc_sim::defs::OnUnitEffect;
 use sc_sim::energy;
@@ -71,7 +71,7 @@ fn energy_of(t: &TestSim, id: ObjectId) -> f32 {
 }
 
 /// Without a Relay Array the Robo Portal refuses the Transporter; with one it trains it for 125 Space Crystals over
-/// 400 frames, 2 Beacon Capacity.
+/// 800 frames, 2 Beacon Capacity.
 #[test]
 fn the_robo_portal_trains_a_transporter_only_with_a_relay_array() {
     let mut t = portal(false);
@@ -86,9 +86,9 @@ fn the_robo_portal_trains_a_transporter_only_with_a_relay_array() {
     t.at(2, P1, train());
     t.step().step().step();
     assert_eq!(t.sim().player(P1).unwrap().crystals, 500 - 125);
-    t.run_until(2 + 380);
+    t.run_until(2 + 760);
     assert!(transporters(&t).is_empty(), "not yet");
-    t.run_until(2 + 400 + 20);
+    t.run_until(2 + 800 + 40);
     let found = transporters(&t);
     assert_eq!(found.len(), 1, "trained");
     let o = t.sim().object(found[0]).unwrap();
@@ -144,9 +144,9 @@ fn a_transporter_has_200_energy_starting_at_50_and_gaining_three_quarters_a_seco
     assert!((gained - 15.0).abs() < 0.5, "{gained}");
 }
 
-/// A Drone costs 25 and is frozen 16 ticks, then arrives beside the Transporter.
+/// A Drone costs 25 and is frozen 32 ticks, then arrives beside the Transporter.
 #[test]
-fn a_transport_of_a_drone_costs_25_and_brings_it_after_16_ticks() {
+fn a_transport_of_a_drone_costs_25_and_brings_it_after_32_ticks() {
     let mut t = game();
     cast(&mut t, 3, 1, 3);
     t.run_until(2);
@@ -155,16 +155,16 @@ fn a_transport_of_a_drone_costs_25_and_brings_it_after_16_ticks() {
     t.run_until(4);
     let paid = before - energy_of(&t, id(1));
     assert!((paid - 25.0).abs() < 0.5, "{paid}");
-    t.run_until(3 + 14);
+    t.run_until(3 + 30);
     assert_eq!(t.sim().object(id(3)).unwrap().pos, at, "frozen");
     assert!(arrivals(&t).is_empty());
-    t.run_until(3 + 20);
+    t.run_until(3 + 40);
     let arrived = arrivals(&t);
     assert_eq!(arrived.len(), 1);
     assert_eq!(arrived[0].1, id(3));
     assert!(
-        (3 + 16..=3 + 18).contains(&arrived[0].0),
-        "16 ticks after the cast: {}",
+        (3 + 32..=3 + 34).contains(&arrived[0].0),
+        "32 ticks after the cast: {}",
         arrived[0].0
     );
     let (drone, caster) = (t.sim().object(id(3)).unwrap().pos, t.sim().object(id(1)).unwrap().pos);
@@ -190,8 +190,8 @@ fn a_target_costing_50_is_refused_at_40_energy() {
 fn two_transporters_transport_each_other() {
     let mut t = game();
     cast(&mut t, 3, 1, 2);
-    cast(&mut t, 30, 2, 1);
-    t.run_until(60);
+    cast(&mut t, 60, 2, 1);
+    t.run_until(120);
     let mut moved: Vec<ObjectId> = arrivals(&t).into_iter().map(|(_, unit)| unit).collect();
     moved.sort();
     assert_eq!(moved, [id(1), id(2)]);
@@ -243,7 +243,7 @@ fn a_transporter_in_a_transports_delay_is_not_pushed_by_another_aircraft() {
         .start();
     cast(&mut t, 1, 1, 2);
     let cast_on = t.pos(2);
-    while arrivals(&t).is_empty() && t.sim().tick() < 30 {
+    while arrivals(&t).is_empty() && t.sim().tick() < 60 {
         t.step();
         if arrivals(&t).is_empty() {
             assert_eq!(

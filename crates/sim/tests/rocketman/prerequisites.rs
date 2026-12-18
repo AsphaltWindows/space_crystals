@@ -16,10 +16,10 @@ const DC: u32 = 1;
 const BARRACKS: u32 = 3;
 /// Player 1's bank in [`gdo`], Space Crystals.
 const BANK: u32 = 1000;
-/// `factions/gdo/structures/barracks.md > Produces`: a Rocketman costs 100 Space Crystals and 112 frames (7 seconds),
+/// `factions/gdo/structures/barracks.md > Produces`: a Rocketman costs 100 Space Crystals and 224 frames (7 seconds),
 /// a placeholder.
 const ROCKETMAN_COST: u32 = 100;
-/// `factions/gdo/structures/deployment_center.md > Constructs`: an Arsenal costs 150 Space Crystals and 320 frames (20
+/// `factions/gdo/structures/deployment_center.md > Constructs`: an Arsenal costs 150 Space Crystals and 640 frames (20
 /// seconds), a placeholder.
 const ARSENAL_COST: u32 = 150;
 /// The longest training in these tests, ticks.
@@ -143,7 +143,7 @@ fn the_rocketman_requires_an_arsenal_of_its_owner() {
     assert_eq!(crystals(t.sim()), BANK - ROCKETMAN_COST);
 }
 
-/// `factions/gdo/structures/barracks.md > Produces`: a Rocketman takes 7 seconds, 112 frames, from the tick its Train
+/// `factions/gdo/structures/barracks.md > Produces`: a Rocketman takes 7 seconds, 224 frames, from the tick its Train
 /// is accepted (progress counts in that tick, as a Peacekeeper's does in `tests/production/queue.rs`).
 #[test]
 fn a_rocketman_comes_out_seven_seconds_after_it_is_queued() {
@@ -151,7 +151,7 @@ fn a_rocketman_comes_out_seven_seconds_after_it_is_queued() {
     next(&mut t, train());
     let queued = t.sim().tick();
     let produced = until_produced(&mut t, 1);
-    assert_eq!(produced[0].0, queued + 112 - 1, "112 frames");
+    assert_eq!(produced[0].0, queued + 224 - 1, "224 frames");
 }
 
 /// Losing a prerequisite (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`). Two Rocketmen queued,

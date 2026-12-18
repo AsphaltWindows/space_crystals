@@ -13,7 +13,7 @@ fn a_move_given_while_it_deploys_is_held_then_dropped() {
     let at = place(&t, UNIT);
     let given = give(&mut t, &[UNIT], deploy(), false);
     let goal = move_to(from_home(gu(6.0), 0.0));
-    t.run(10);
+    t.run(20);
     give(&mut t, &[UNIT], goal, false);
     assert_eq!((current(&t, UNIT), queued(&t, UNIT)), (Some(deploy()), vec![goal]));
     t.run_until(given + FRAMES - 1);
@@ -34,7 +34,7 @@ fn a_move_given_while_it_deploys_is_held_then_dropped() {
         "{events:?}"
     );
     assert_eq!((current(&t, UNIT), queued(&t, UNIT)), (None, vec![]));
-    t.run(100);
+    t.run(200);
     assert_eq!((kind_of(&t, UNIT), place(&t, UNIT)), (DEPLOYED, at));
 }
 
@@ -48,7 +48,7 @@ fn an_attack_given_while_it_deploys_runs_once_deployed() {
     let attack = OrderKind::Attack(target);
     assert_eq!(gate(&t, &[UNIT], attack, false), Err(Reject::CannotAttack));
     let given = give(&mut t, &[UNIT], deploy(), false);
-    t.run(20);
+    t.run(40);
     give(&mut t, &[UNIT], attack, false);
     assert_eq!(queued(&t, UNIT), [attack]);
     t.run_until(given + FRAMES);
@@ -58,7 +58,7 @@ fn an_attack_given_while_it_deploys_runs_once_deployed() {
         (DEPLOYED, Some(attack)),
         "its held order first"
     );
-    t.run(80);
+    t.run(160);
     let blasts = blasts_by(&t, UNIT);
     assert_eq!(blasts.len(), 1, "{blasts:?}");
     assert!(
@@ -83,7 +83,7 @@ fn the_last_order_given_is_the_one_held() {
     assert_eq!(queued(&t, UNIT), [goal]);
     t.run_until(given + FRAMES);
     assert_eq!(dropped(&t), [(given + FRAMES, UNIT, goal)]);
-    t.run(150);
+    t.run(300);
     assert!(blasts_by(&t, UNIT).is_empty(), "the Attack was replaced");
 }
 

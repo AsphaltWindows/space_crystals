@@ -81,13 +81,13 @@ fn production_ticks(t: &mut TestSim) -> Tick {
             _ => None,
         })
     };
-    for _ in 0..600 {
+    for _ in 0..1200 {
         if let Some(out) = tick_of(t, true) {
             return out - tick_of(t, false).expect("its ProductionQueued") + 1;
         }
         t.step();
     }
-    panic!("no unit out of the Bio Portal in 600 ticks");
+    panic!("no unit out of the Bio Portal in 1200 ticks");
 }
 
 /// Every hit so far: its tick, its attacker, its target and the HP and Shields it took together.
@@ -126,7 +126,7 @@ fn the_bio_portal_trains_it_for_50_crystals_and_150_flux_in_240_frames_needing_a
     let mut t = portal(false, 100, 0);
     t.at(t.sim().tick() + 1, P1, train_command(SabreLegionnaire));
     let legionnaire = production_ticks(&mut t);
-    assert_eq!((psion, legionnaire), (240, 240));
+    assert_eq!((psion, legionnaire), (480, 480));
 }
 
 /// With 149 Flux the Bio Portal refuses the Psion (`Reject::InsufficientFlux`): nothing is queued or paid.
@@ -221,12 +221,12 @@ fn strikes(t: &TestSim) -> Vec<(Tick, u32, u32, f32)> {
 #[test]
 fn it_walks_up_and_strikes_once_every_16_frames() {
     let mut t = duel(Psion);
-    t.run(200);
+    t.run(400);
     let shots = strikes(&t);
     assert!(shots.len() >= 2, "{shots:?}");
-    assert!(shots[0].0 > 40, "it had to walk: {shots:?}");
+    assert!(shots[0].0 > 80, "it had to walk: {shots:?}");
     for pair in shots.windows(2) {
-        assert_eq!(pair[1].0 - pair[0].0, 16, "{shots:?}");
+        assert_eq!(pair[1].0 - pair[0].0, 32, "{shots:?}");
     }
     let armour = Militant.def().armor;
     assert_eq!(shots[0].3, 30.0 - armour.point, "30 less the Militant's point armour");
@@ -237,14 +237,14 @@ fn it_walks_up_and_strikes_once_every_16_frames() {
 fn it_is_slower_but_harder_hitting_than_the_sabre_legionnaire() {
     let mut psion = duel(Psion);
     let mut sabre = duel(SabreLegionnaire);
-    psion.run(200);
-    sabre.run(200);
+    psion.run(400);
+    sabre.run(400);
     let shape = |t: &TestSim| {
         let shots = strikes(t);
         (shots[1].0 - shots[0].0, shots[0].3)
     };
     let ((psion_gap, psion_hit), (sabre_gap, sabre_hit)) = (shape(&psion), shape(&sabre));
-    assert_eq!((psion_gap, sabre_gap), (16, 12));
+    assert_eq!((psion_gap, sabre_gap), (32, 24));
     assert!(psion_hit > sabre_hit, "{psion_hit} {sabre_hit}");
 }
 
@@ -256,7 +256,7 @@ fn it_cannot_attack_aircraft() {
         .spawn(Sparrow, Some(P2), point(430.0, 448.0))
         .start();
     t.order_at(10, P1, &[id(1)], OrderKind::Attack(id(2)), false);
-    t.run(120);
+    t.run(240);
     assert_eq!(hits(&t).iter().filter(|&&(_, a, tg, _)| (a, tg) == (1, 2)).count(), 0);
 }
 

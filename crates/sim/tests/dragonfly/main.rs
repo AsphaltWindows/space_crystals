@@ -36,14 +36,14 @@ const P2: PlayerId = PlayerId(2);
 const DRAGONFLY: ObjectKind = ObjectKind::Dragonfly;
 
 /// `factions/gdo/units/dragonfly.md > Placeholder stats`: the Dragonfly's speeds, Ammo and rearm time.
-const IDLE: f32 = 6.0;
-const MAX: f32 = 14.0;
-const ACCELERATION: f32 = 0.6;
+const IDLE: f32 = 3.0;
+const MAX: f32 = 7.0;
+const ACCELERATION: f32 = 0.15;
 const AMMO: u32 = 1;
-const REARM: Tick = 64;
+const REARM: Tick = 128;
 /// `systems/mechanics/aircraft_landing.md > Assigned base`: landing and take-off take 16 frames (1 s) each
 /// (placeholder).
-const LANDING: Tick = 16;
+const LANDING: Tick = 32;
 /// The rounding a speed may carry (a Glider's flight is its facing's unit vector times its speed).
 const SPEED_TOLERANCE: f32 = 1e-3;
 

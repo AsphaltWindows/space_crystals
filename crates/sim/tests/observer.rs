@@ -83,9 +83,9 @@ fn the_robo_portal_trains_an_observer_only_with_a_relay_array() {
     t.at(2, P1, train(Observer));
     t.step().step().step();
     assert_eq!(t.sim().player(P1).unwrap().crystals, 500 - 75);
-    t.run_until(2 + 300);
+    t.run_until(2 + 600);
     assert!(observers(&t).is_empty(), "not yet");
-    t.run_until(2 + 320 + 20);
+    t.run_until(2 + 640 + 40);
     let found = observers(&t);
     assert_eq!(found.len(), 1, "trained");
     let o = t.sim().object(found[0]).unwrap();
@@ -97,7 +97,7 @@ fn the_robo_portal_trains_an_observer_only_with_a_relay_array() {
     t.at(2, P1, train(Drone));
     t.step().step().step();
     assert_eq!(t.sim().player(P1).unwrap().crystals, 500 - 50);
-    t.run_until(2 + 160 + 20);
+    t.run_until(2 + 320 + 40);
     assert_eq!(
         t.sim().objects().filter(|o| o.kind == Drone).count(),
         1,
@@ -119,7 +119,7 @@ fn an_observer_leaves_the_portal_and_flies_to_the_rally_point() {
         },
     );
     t.at(3, P1, train(Observer));
-    t.run_until(3 + 320 + 5);
+    t.run_until(3 + 640 + 5);
     let observer = observers(&t)[0];
     assert_eq!(Observer.def().unit.as_ref().unwrap().domain(), Domain::Air);
     assert_eq!(
@@ -131,7 +131,7 @@ fn an_observer_leaves_the_portal_and_flies_to_the_rally_point() {
         t.sim().object(observer).unwrap().pos.distance(rally) > 100.0,
         "just out"
     );
-    t.run(400);
+    t.run(800);
     let o = t.sim().object(observer).unwrap();
     assert!(o.pos.distance(rally) < 40.0, "at the rally point: {}", o.pos);
 }
@@ -144,7 +144,7 @@ fn the_enemy_can_neither_select_nor_target_an_observer() {
         .spawn(Peacekeeper, Some(P1), point(640.0, 640.0))
         .spawn(Observer, Some(P2), point(770.0, 640.0))
         .start();
-    t.run(40);
+    t.run(80);
     let o = t.sim().object(id(2)).unwrap();
     let tile = TilePos::containing(o.pos);
     assert_eq!(
@@ -195,7 +195,7 @@ fn an_observer_over_a_mine_reveals_it_and_loses_it_when_it_leaves() {
     assert!(attack(&t).is_err(), "not targetable");
 
     t.order_at(11, P1, &[id(3)], OrderKind::Move(Target::Point(near(5.0))), false);
-    t.run(300);
+    t.run(600);
     assert!(
         !t.sim().hidden_from(t.sim().object(mine).unwrap(), P1),
         "revealed within 7 grid units: {}",
@@ -221,7 +221,7 @@ fn an_observer_over_a_mine_reveals_it_and_loses_it_when_it_leaves() {
 
     let tick = t.sim().tick() + 1;
     t.order_at(tick, P1, &[id(3)], OrderKind::Move(Target::Point(near(20.0))), false);
-    t.run(300);
+    t.run(600);
     assert!(t.sim().hidden_from(t.sim().object(mine).unwrap(), P1), "hidden again");
     assert!(
         (t.sim().object(id(2)).unwrap().orders.as_ref()).is_none_or(|o| o.is_idle()),

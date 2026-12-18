@@ -5,7 +5,7 @@
 use super::*;
 
 /// Move, then Shift-Deploy: it deploys where the move ends. The Rig drives 6 grid units east, an Artillery Rig all the
-/// way; its deploy starts as the Move completes, where the Rig stopped, and 48 frames later it is deployed there.
+/// way; its deploy starts as the Move completes, where the Rig stopped, and 96 frames later it is deployed there.
 #[test]
 fn a_shift_deploy_after_a_move_deploys_where_the_move_ends() {
     let mut t = field(RIG, |b| b);
@@ -14,7 +14,7 @@ fn a_shift_deploy_after_a_move_deploys_where_the_move_ends() {
     give(&mut t, &[UNIT], deploy(), true);
     assert_eq!(queued(&t, UNIT), [deploy()]);
     let started = loop {
-        assert!(t.sim().tick() < 400, "it never started its deploy");
+        assert!(t.sim().tick() < 800, "it never started its deploy");
         assert_eq!(kind_of(&t, UNIT), RIG);
         t.step();
         if current(&t, UNIT) == Some(deploy()) {
@@ -36,11 +36,11 @@ fn a_shift_deploy_after_a_move_deploys_where_the_move_ends() {
 fn a_deploy_without_shift_replaces_the_move() {
     let mut t = field(RIG, |b| b);
     give(&mut t, &[UNIT], move_to(from_home(gu(10.0), 0.0)), false);
-    t.run(20);
+    t.run(40);
     let given = give(&mut t, &[UNIT], deploy(), false);
     assert_eq!((current(&t, UNIT), queued(&t, UNIT)), (Some(deploy()), vec![]));
     while t.mover(UNIT.0).momentum.length() > 0.0 {
-        assert!(t.sim().tick() < given + 10, "it stops");
+        assert!(t.sim().tick() < given + 20, "it stops");
         t.step();
     }
     let rest = t.sim().tick();
@@ -68,7 +68,7 @@ fn a_move_shift_queued_behind_an_undeploy_runs_once_it_is_mobile() {
     );
     t.run_until(tick + FRAMES);
     assert_eq!((kind_of(&t, UNIT), current(&t, UNIT)), (RIG, Some(move_to(goal))));
-    t.run(600);
+    t.run(1200);
     assert!(
         place(&t, UNIT).0.distance(goal) < 8.0,
         "it drove there: {:?}",
@@ -144,7 +144,7 @@ fn a_move_behind_a_deploy_and_an_undeploy_runs() {
     give(&mut t, &[UNIT], undeploy(), true);
     give(&mut t, &[UNIT], move_to(second), true);
     assert_eq!(queued(&t, UNIT), [deploy(), undeploy(), move_to(second)]);
-    t.run(800);
+    t.run(1600);
     let changes: Vec<ObjectKind> = kind_changes(&t).iter().map(|&(_, _, to)| to).collect();
     assert_eq!((kind_of(&t, UNIT), changes), (RIG, vec![DEPLOYED, RIG]));
     assert!(dropped(&t).is_empty(), "{:?}", dropped(&t));

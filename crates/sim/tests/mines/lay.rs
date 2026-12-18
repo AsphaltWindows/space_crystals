@@ -2,7 +2,7 @@
 
 use super::*;
 
-/// The Twister (1) starts with 3 mines. R 5 tiles east in tick 2: it drives there, stops, and 16 ticks after it
+/// The Twister (1) starts with 3 mines. R 5 tiles east in tick 2: it drives there, stops, and 32 ticks after it
 /// stopped a mine of player 1's (2) stands where it stands, by the point, and its stock holds 2; the Move queued
 /// behind the Lay Mine then takes it on.
 #[test]
@@ -15,7 +15,7 @@ fn the_twister_drives_to_the_point_stops_and_lays_a_mine() {
     next(&mut t, P1, move_to(&[1], on, true));
     let mut track = Vec::new();
     while mines(t.sim()).is_empty() {
-        assert!(t.sim().tick() < 300, "no mine by tick 300");
+        assert!(t.sim().tick() < 600, "no mine by tick 600");
         track.push(t.pos(1));
         t.step();
     }
@@ -27,13 +27,13 @@ fn the_twister_drives_to_the_point_stops_and_lays_a_mine() {
     assert_eq!(at, t.pos(1), "where the Twister stands");
     assert!(at.distance(point) < 32.0, "by the point: {at}");
     assert_eq!(stock(t.sim(), 1).count, 2);
-    let stood = &track[track.len() - 16..];
+    let stood = &track[track.len() - 32..];
     assert!(
         stood.iter().all(|&pos| pos == at),
-        "stopped for 16 ticks before tick {laid}"
+        "stopped for 32 ticks before tick {laid}"
     );
-    assert_ne!(track[track.len() - 18], at, "it drove there");
-    t.run(80);
+    assert_ne!(track[track.len() - 34], at, "it drove there");
+    t.run(160);
     assert!(
         t.pos(1).distance(on) < t.pos(1).distance(at),
         "the queued Move went on: {}",
@@ -43,7 +43,7 @@ fn the_twister_drives_to_the_point_stops_and_lays_a_mine() {
 
 /// Three queued Lay Mines empty the stock, and a fourth is refused (`Reject::StockEmpty`); one queued past the stock
 /// ends with no lay. Then F three times in one tick, from none: 25 Space Crystals each, paid at the presses, and the
-/// mines come 80, 160 and 240 frames on (5, 10 and 15 s), one after another; a fourth press is refused
+/// mines come 160, 320 and 480 frames on (5, 10 and 15 s), one after another; a fourth press is refused
 /// (`Reject::StockFull`).
 #[test]
 fn three_presses_from_none_buy_three_mines_one_after_another() {
@@ -52,7 +52,7 @@ fn three_presses_from_none_buy_three_mines_one_after_another() {
     for dx in [256.0, 384.0, 512.0] {
         next(&mut t, P1, lay(&[1], from_home(dx, 0.0), true));
     }
-    t.run(400);
+    t.run(800);
     assert_eq!(mines(t.sim()).len(), 3, "the fourth had no mine left");
     assert_eq!(stock(t.sim(), 1).count, 0);
     assert_eq!(gate(t.sim(), P1, lay(&[1], HOME, false)), Err(Reject::StockEmpty));
@@ -66,7 +66,7 @@ fn three_presses_from_none_buy_three_mines_one_after_another() {
     assert_eq!(crystals(t.sim()), before - 75, "paid at the presses");
     assert_eq!(gate(t.sim(), P1, buy(&[1])), Err(Reject::StockFull(MINE)));
     let mut arrived = Vec::new();
-    for _ in 0..260 {
+    for _ in 0..520 {
         let count = stock(t.sim(), 1).count;
         t.step();
         if stock(t.sim(), 1).count > count {
@@ -75,7 +75,7 @@ fn three_presses_from_none_buy_three_mines_one_after_another() {
     }
     assert_eq!(
         arrived,
-        [79, 159, 239],
+        [159, 319, 479],
         "5, 10 and 15 s, counting the press's own frame"
     );
     assert_eq!(stock(t.sim(), 1).count, 3);
@@ -116,7 +116,7 @@ fn lay_destination(sim: &Sim, n: u32) -> Option<Vec2> {
 fn laid_by(t: &mut TestSim, layers: &[u32], count: usize) -> Vec<Vec2> {
     let mut seen = mines(t.sim()).len();
     while mines(t.sim()).len() < count {
-        assert!(t.sim().tick() < 1200, "{} mines by tick 1200", mines(t.sim()).len());
+        assert!(t.sim().tick() < 2400, "{} mines by tick 2400", mines(t.sim()).len());
         t.step();
         let now = mines(t.sim());
         for &(_, _, at) in &now[seen..] {
@@ -162,7 +162,7 @@ fn a_group_clicked_among_itself_lays_where_a_move_stops_it() {
     let click = from_home(0.0, 96.0);
     let mut moved = three_in_a_line();
     next(&mut moved, P1, move_to(&[1, 2, 3], click, false));
-    moved.run(300);
+    moved.run(600);
     let stops: Vec<Vec2> = (1..=3).map(|n| moved.pos(n)).collect();
 
     let mut t = three_in_a_line();
@@ -200,7 +200,7 @@ fn a_twister_with_no_mine_left_takes_no_part() {
     next(&mut t, P1, lay(&[1, 2, 3], from_home(640.0, 96.0), false));
     assert_eq!(lay_destination(t.sim(), 3), None, "no Lay Mine for 3");
     laid_by(&mut t, &[1, 2], 5);
-    t.run(40);
+    t.run(80);
     assert_eq!(mines(t.sim()).len(), 5);
     assert_eq!(t.pos(3), start, "it stayed put");
     assert_eq!((stock(t.sim(), 1).count, stock(t.sim(), 2).count), (2, 2));
@@ -215,7 +215,7 @@ fn cancel_and_death_refund_the_queued_mines() {
     for dx in [128.0, 256.0, 384.0] {
         next(&mut t, P1, lay(&[1], from_home(dx, 0.0), true));
     }
-    t.run(300);
+    t.run(600);
     assert_eq!(stock(t.sim(), 1).count, 0);
     assert_eq!(gate(t.sim(), P1, cancel(&[1])), Err(Reject::NothingQueued));
 

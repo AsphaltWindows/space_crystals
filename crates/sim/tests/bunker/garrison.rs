@@ -51,7 +51,7 @@ fn failed(t: &TestSim) -> Vec<(ObjectId, bool)> {
 fn fill(t: &mut TestSim, units: &[ObjectId]) {
     let now = t.sim().tick() + 1;
     t.at(now, P1, enter(units));
-    step_until(t, 300, "all in", |t| inside(t, B).len() == units.len());
+    step_until(t, 600, "all in", |t| inside(t, B).len() == units.len());
 }
 
 /// Player 2's Peacekeeper at `at`, holding, and player 1's spotter, an unarmed Field Engineer, 2 grid units beyond it
@@ -109,7 +109,7 @@ fn four_peacekeepers_go_in_through_the_door_and_a_fifth_and_a_guard_are_refused(
     );
     assert!(validate(&t, P1, enter(&[guard])).is_err());
     t.at(2, P1, enter(&units));
-    step_until(&mut t, 300, "the fifth is refused", |t| !failed(t).is_empty());
+    step_until(&mut t, 600, "the fifth is refused", |t| !failed(t).is_empty());
     assert_eq!(inside(&t, B), units[..4], "the first four, in the order they came");
     assert_eq!(failed(&t), [(units[4], true)], "for want of room");
     for &unit in &units[..4] {
@@ -126,13 +126,13 @@ fn four_peacekeepers_go_in_through_the_door_and_a_fifth_and_a_guard_are_refused(
 /// 160 su north of it to 32 south, the northmost shielded, and an idle Field Engineer on the door's stand spot (the
 /// Bunker golden's spots), ordered in in one tick: all go in, none giving up, the Engineer making way.
 ///
-/// Each one's tick is measured (in at 84, 104, 122 and 157, #8 first, #5 last) and bounded by its walk, checked by
+/// Each one's tick is measured (in at 157, 181, 195 and 312, #7 first, #5 last) and bounded by its walk, checked by
 /// hand: straight from where it stands to where its box is within the entry reach of the door's spot
-/// (`Tunnel::entry_reach_su`), at its MaxSpeed from the order at tick 2: #7 and #8 270 su at 4 su a tick, 68 ticks; #6
-/// 284 su, 72; #5, shielded, 311 su at 2 su a tick, 156. None is in before its walk is over (two ticks' grace: its
+/// (`Tunnel::entry_reach_su`), at its MaxSpeed from the order at tick 2: #7 and #8 270 su at 2 su a tick, 136 ticks; #6
+/// 284 su, 144; #5, shielded, 311 su at 1 su a tick, 312. None is in before its walk is over (four ticks' grace: its
 /// stride's first part runs ahead of its average speed). Each one ahead of it at the door, the Engineer on it and then
-/// each that goes in first, costs it at most 24 ticks: a step round it and back, two of its widths at 4 su a tick, with
-/// its turns; #5 has none, the others in before its walk is over, and two ticks' grace for its turn.
+/// each that goes in first, costs it at most 48 ticks: a step round it and back, two of its widths at 2 su a tick, with
+/// its turns; #5 has none, the others in before its walk is over, and four ticks' grace for its turn.
 #[test]
 fn four_peacekeepers_side_by_side_ordered_in_together_all_go_in() {
     let mut t = bunker(false, |s| {
@@ -147,7 +147,7 @@ fn four_peacekeepers_side_by_side_ordered_in_together_all_go_in() {
         .ability_at(2, P1, &units[..1], Ability::RiotShield { raise: true });
     t.at(2, P1, enter(&units));
     run_for(&mut t, 3);
-    step_until(&mut t, 300, "each one in, or standing", |t| {
+    step_until(&mut t, 600, "each one in, or standing", |t| {
         (units.iter()).all(|&unit| t.sim().held_unit(unit).is_some() || idle(t, unit))
     });
     let went_in: Vec<(ObjectId, Tick)> = (t.events().iter())
@@ -163,12 +163,12 @@ fn four_peacekeepers_side_by_side_ordered_in_together_all_go_in() {
     assert_eq!(short, [], "each one in; in: {went_in:?}");
     // Each one's walk in ticks and the units ahead of it at the door (the test's doc).
     for (unit, walk, ahead) in [
-        (units[3], 68, 1),
-        (units[2], 68, 2),
-        (units[1], 72, 3),
-        (units[0], 156, 0),
+        (units[3], 136, 1),
+        (units[2], 136, 2),
+        (units[1], 144, 3),
+        (units[0], 312, 0),
     ] {
-        let bounds = walk..=2 + walk + 2 + 24 * ahead;
+        let bounds = walk..=4 + walk + 4 + 48 * ahead;
         let tick = (went_in.iter()).find(|&&(u, _)| u == unit).map(|&(_, tick)| tick);
         assert!(
             tick.is_some_and(|tick| bounds.contains(&tick)),
@@ -186,23 +186,23 @@ fn a_shielded_peacekeeper_lowers_its_shield_inside_fires_and_comes_out_unshielde
     // `factions/gdo/units/peacekeeper.md > Riot Shield`: its Tech gate.
     t.grant_at(2, P1, sc_sim::Tech::ShieldTraining)
         .ability_at(2, P1, &[pk], Ability::RiotShield { raise: true });
-    step_until(&mut t, 60, "raised", |t| {
+    step_until(&mut t, 120, "raised", |t| {
         t.sim().object(pk).is_some_and(|o| shield_up(o) > 0)
     });
-    run_for(&mut t, 20);
+    run_for(&mut t, 40);
     let raised = shield_up(t.sim().object(pk).expect("out"));
     assert!(raised > 1, "raised: {raised}");
     fill(&mut t, &[pk]);
     let held_up = |t: &TestSim| shield_up(&t.sim().held_unit(pk).expect("inside").object);
     let entered = t.sim().tick();
-    step_until(&mut t, 60, "lowered inside", |t| held_up(t) == 0);
+    step_until(&mut t, 120, "lowered inside", |t| held_up(t) == 0);
     assert!(
         t.sim().tick() - entered + 1 >= raised,
         "the toggle's frames, not at once"
     );
     let now = t.sim().tick() + 1;
     let enemy = target(&mut t, now, Vec2::new(HI.x + 3.0 * GU + HALF.x, DOOR.y), 0);
-    step_until(&mut t, 200, "it fires from inside", |t| !shots_at(t, enemy).is_empty());
+    step_until(&mut t, 400, "it fires from inside", |t| !shots_at(t, enemy).is_empty());
     assert_eq!(inside(&t, B), [pk]);
     let now = t.sim().tick() + 1;
     t.at(
@@ -213,8 +213,8 @@ fn a_shielded_peacekeeper_lowers_its_shield_inside_fires_and_comes_out_unshielde
             command: HoldCommand::EjectAll,
         },
     );
-    step_until(&mut t, 10, "out", |t| t.sim().object(pk).is_some());
-    run_for(&mut t, 10);
+    step_until(&mut t, 20, "out", |t| t.sim().object(pk).is_some());
+    run_for(&mut t, 20);
     assert_eq!(shield_up(t.sim().object(pk).expect("out")), 0, "unshielded");
 }
 
@@ -236,7 +236,7 @@ fn the_occupants_fire_their_own_weapons_with_the_bunkers_range_bonus_from_its_ce
         2,
     );
     let far = id(near.0 + 2);
-    run_for(&mut t, 200);
+    run_for(&mut t, 400);
     let shots = shots_at(&t, near);
     assert!(!shots.is_empty(), "the near one is shot");
     for (attacker, from) in shots {

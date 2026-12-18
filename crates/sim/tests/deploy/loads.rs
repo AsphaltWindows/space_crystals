@@ -37,8 +37,8 @@ fn a_load_deployed_with_is_lost_at_completion() {
         8,
         "kept while it deploys"
     );
-    t.run_until(start + 47);
-    assert_eq!(completions(&t), [(start + 47, 2, Beacon)]);
+    t.run_until(start + 95);
+    assert_eq!(completions(&t), [(start + 95, 2, Beacon)]);
     assert!(
         object(&t, 2).transform.is_none() && object(&t, 2).worker.is_none(),
         "the load is gone"

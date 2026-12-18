@@ -28,7 +28,7 @@ fn rally_of(t: &TestSim, n: u32) -> Option<Option<Rally>> {
 }
 
 /// A rally point through a transformation: a Robo Portal warping in on Beacon 1 takes a rally point on the ground (a
-/// Train still goes to no producer: it doesn't work yet), keeps it when its Warp In is complete at the end of tick 640,
+/// Train still goes to no producer: it doesn't work yet), keeps it when its Warp In is complete at the end of tick 1280,
 /// and the Drone it then trains walks there, its default command on the ground.
 #[test]
 fn a_portal_warping_in_takes_a_rally_point_and_keeps_it() {
@@ -46,13 +46,13 @@ fn a_portal_warping_in_takes_a_rally_point_and_keeps_it() {
         Err(Reject::NoProducers),
         "not at work yet"
     );
-    t.run_until(640);
-    assert_eq!(completions(&t), [(640, 1, RoboPortal)]);
+    t.run_until(1280);
+    assert_eq!(completions(&t), [(1280, 1, RoboPortal)]);
     assert_eq!(rally_of(&t, 1), Some(Some(Rally::Point(rally_point()))), "kept");
     next(&mut t, train(&[1], Drone));
     let drone_at_rally =
         |t: &TestSim| (t.sim().objects()).any(|o| o.kind == Drone && o.pos.distance(rally_point()) < 40.0);
-    for _ in 0..600 {
+    for _ in 0..1200 {
         if drone_at_rally(&t) {
             return;
         }
@@ -83,8 +83,8 @@ fn a_cancelled_warp_in_loses_its_rally_point_and_an_egress_node_takes_none() {
     assert_eq!(object(&t, 1).kind, Beacon);
     assert_eq!(rally_of(&t, 1), None, "a Beacon has no RallyPoint");
     assert_eq!(validate(&t, ground()), Err(Reject::NoProducers));
-    t.run_until(330);
-    assert_eq!(completions(&t), [(320, 2, EgressNode)]);
+    t.run_until(660);
+    assert_eq!(completions(&t), [(640, 2, EgressNode)]);
     assert_eq!(
         validate(&t, rally(&[2], Target::Point(rally_point()))),
         Err(Reject::NoProducers),

@@ -12,7 +12,7 @@ fn the_mobile_rig_never_fires() {
         b.spawn(PK, Some(P2), SpawnAt::Point(east_of_rig(4.0, half(PK), 0.0)))
     });
     auto_targeting(&mut t);
-    t.run(200);
+    t.run(400);
     assert!(!ever_attacked(&t, UNIT), "it never fired");
     assert!(ever_attacked(&t, pk), "the Peacekeeper fired at it");
     assert_eq!(
@@ -23,6 +23,6 @@ fn the_mobile_rig_never_fires() {
     assert_eq!(gate(&t, P1, order(&[UNIT], ground)), Err(Reject::CannotTargetGround));
     let goal = from_home(0.0, gu(5.0));
     give(&mut t, P1, order(&[UNIT], OrderKind::Move(Target::Point(goal))));
-    t.run(200);
+    t.run(400);
     assert!(object(&t, UNIT).pos.distance(goal) < 8.0, "it drives");
 }

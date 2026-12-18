@@ -4,15 +4,20 @@
 //! (`TestSim::grant_at`).
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
+use sc_sim::units::per_sec;
 use sc_sim::{Faction, ObjectId, ObjectKind, OrderKind, SpawnAt, Target, Tech, Tick, Vec2};
 
 use ObjectKind::{Carrier, Drone, Observer, Transporter};
 
 use super::{P1, P2};
 
-/// The three kinds, with their top speeds in space units a tick without and with it
+/// The three kinds, with their top speeds in space units a tick (written per second) without and with it
 /// (`factions/colonists/structures/relay_array.md > Research > Low-Latency Control`).
-const KINDS: [(ObjectKind, f32, f32); 3] = [(Drone, 8.0, 9.6), (Observer, 7.0, 8.4), (Transporter, 8.0, 9.6)];
+const KINDS: [(ObjectKind, f32, f32); 3] = [
+    (Drone, per_sec(128.0), per_sec(153.6)),
+    (Observer, per_sec(112.0), per_sec(134.4)),
+    (Transporter, per_sec(128.0), per_sec(153.6)),
+];
 /// Where the racers start, and how far east they go.
 const START_X: f32 = 100.0;
 const RUN: f32 = 1600.0;
@@ -39,7 +44,7 @@ fn top_speed(t: &TestSim, n: u32) -> f32 {
     t.sim().object(ObjectId(n)).unwrap().max_speed(t.sim().research())
 }
 
-/// The ticks each of `ids` takes from `now` to go [`RUN`] east of [`START_X`], ordered at `now`; at most 1000.
+/// The ticks each of `ids` takes from `now` to go [`RUN`] east of [`START_X`], ordered at `now`; at most 2000.
 fn race(t: &mut TestSim, now: Tick, ids: &[u32]) -> Vec<u32> {
     for &n in ids {
         let y = t.sim().object(ObjectId(n)).unwrap().pos.y;
@@ -54,7 +59,7 @@ fn race(t: &mut TestSim, now: Tick, ids: &[u32]) -> Vec<u32> {
     }
     t.run_until(now);
     let mut arrived = vec![None; ids.len()];
-    for tick in 0..1000 {
+    for tick in 0..2000 {
         for (i, &n) in ids.iter().enumerate() {
             if arrived[i].is_none() && t.sim().object(ObjectId(n)).unwrap().pos.x >= START_X + RUN {
                 arrived[i] = Some(tick);
@@ -66,12 +71,12 @@ fn race(t: &mut TestSim, now: Tick, ids: &[u32]) -> Vec<u32> {
         t.step();
     }
     (arrived.into_iter().zip(ids))
-        .map(|(tick, n)| tick.unwrap_or_else(|| panic!("{n} goes {RUN} su within 1000 ticks")))
+        .map(|(tick, n)| tick.unwrap_or_else(|| panic!("{n} goes {RUN} su within 2000 ticks")))
         .collect()
 }
 
 /// With Low-Latency Control, player 1's Drone, Observer and Transporter, made before it, have top speeds 9.6, 8.4 and
-/// 9.6, and go a fixed distance about a fifth faster than player 2's, which keep 8, 7 and 8; player 1's Carrier keeps
+/// 9.6 (per 1/16 s), and go a fixed distance about a fifth faster than player 2's, which keep 8, 7 and 8; player 1's Carrier keeps
 /// its own, and a Drone made after it has the higher one.
 #[test]
 fn low_latency_control_raises_the_three_kinds_top_speeds_a_fifth() {
@@ -106,5 +111,8 @@ fn low_latency_control_raises_the_three_kinds_top_speeds_a_fifth() {
     let now = t.sim().tick() + 1;
     t.spawn_unit_at(now, Drone, P1, Vec2::new(2200.0, 150.0));
     t.run_until(now);
-    assert!((top_speed(&t, 8) - 9.6).abs() < 1e-4, "a Drone made after it");
+    assert!(
+        (top_speed(&t, 8) - per_sec(153.6)).abs() < 1e-4,
+        "a Drone made after it"
+    );
 }

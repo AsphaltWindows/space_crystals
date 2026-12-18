@@ -31,14 +31,14 @@ fn fighting() -> TestSim {
         false,
     );
     for unit in 1..=5 {
-        t.at(unit + 1, P1, attack_order(&[unit], 6, false).command);
+        t.at(unit * 2 + 2, P1, attack_order(&[unit], 6, false).command);
     }
     t
 }
 
 /// Peacekeepers mid-shot: press R. The panel shows Lower Shield at once. Press R again before the shot ends: none
-/// raise. R in tick 7 raises the five (the Peacekeepers' ActiveGroup), all of them Peacekeepers (Shielded) from that
-/// press, so the panel is the Shielded type's; R again in tick 8 lowers the merged group, unit 7 included: a second
+/// raise. R in tick 14 raises the five (the Peacekeepers' ActiveGroup), all of them Peacekeepers (Shielded) from that
+/// press, so the panel is the Shielded type's; R again in tick 15 lowers the merged group, unit 7 included: a second
 /// press therefore reaches everyone, original members included. Per unit (`> Two unit types`): units 2 to 4, whose
 /// raise waited for their shot, take the new target and never raise (the shield never starts rising), their shots
 /// landing; units 1 and 5, a tick up, turn back from there; unit 7, all the way up, lowers. All six end as
@@ -46,9 +46,9 @@ fn fighting() -> TestSim {
 #[test]
 fn peacekeepers_mid_shot_r_then_r_again_before_the_shot_ends_none_raise() {
     let mut t = fighting();
-    t.ability_at(7, P1, &ids(&[1, 2, 3, 4, 5]), RAISE)
-        .ability_at(8, P1, &ids(&[1, 2, 3, 4, 5, 7]), LOWER)
-        .run_until(6);
+    t.ability_at(14, P1, &ids(&[1, 2, 3, 4, 5]), RAISE)
+        .ability_at(15, P1, &ids(&[1, 2, 3, 4, 5, 7]), LOWER)
+        .run_until(13);
     t.step();
     let mid_shot = [2, 3, 4];
     for unit in 1..=5 {
@@ -62,7 +62,7 @@ fn peacekeepers_mid_shot_r_then_r_again_before_the_shot_ends_none_raise() {
     assert_eq!(shield(&t, 4), ShieldMode::Deferred, "#4 cools down");
     assert_eq!([up(&t, 1), up(&t, 5)], [1, 1], "off the ground at once");
     let mut ups = Vec::new();
-    for _ in 8..=8 + T {
+    for _ in 15..=15 + T {
         t.step();
         for unit in 1..=7 {
             if unit != 6 {
@@ -74,20 +74,20 @@ fn peacekeepers_mid_shot_r_then_r_again_before_the_shot_ends_none_raise() {
         }
         ups.push([1, 5, 7].map(|unit| up(&t, unit)));
     }
-    assert_eq!(ups[0], [0, 0, T - 1], "tick 8: 1 and 5 back down, 7 on its way");
-    assert_eq!(ups[T as usize - 1], [0, 0, 0], "tick {}: 7 down", 8 + T - 1);
+    assert_eq!(ups[0], [0, 0, T - 1], "tick 15: 1 and 5 back down, 7 on its way");
+    assert_eq!(ups[T as usize - 1], [0, 0, 0], "tick {}: 7 down", 15 + T - 1);
     assert_eq!(
         hits_on(&t, 6)[..4],
-        [(4, 4.0), (5, 4.0), (6, 4.0), (7, 4.0)],
+        [(9, 4.0), (11, 4.0), (13, 4.0), (15, 4.0)],
         "the shots under way land"
     );
     for unit in 1..=5 {
         assert_eq!(shield(&t, unit), ShieldMode::Lowered, "#{unit}");
         assert_eq!(current(&t, unit), Some(OrderKind::Attack(ObjectId(6))), "#{unit}");
     }
-    t.run_until(40);
+    t.run_until(160);
     for unit in 1..=5 {
-        assert!(attacks_by(&t, unit).iter().any(|&tick| tick > 8), "#{unit} fights on");
+        assert!(attacks_by(&t, unit).iter().any(|&tick| tick > 15), "#{unit} fights on");
     }
 }
 
@@ -97,7 +97,10 @@ fn peacekeepers_mid_shot_r_then_r_again_before_the_shot_ends_none_raise() {
 /// theirs are all up after an odd count of presses, all down after an even one.
 #[test]
 fn spam_r_on_fighting_peacekeepers_all_end_in_the_state_of_the_presses_parity() {
-    for presses in [[7, 7, 8, 10, 11, 11, 12].as_slice(), [7, 8, 8, 9, 12, 13].as_slice()] {
+    for presses in [
+        [14, 14, 16, 20, 22, 22, 24].as_slice(),
+        [14, 16, 16, 18, 24, 26].as_slice(),
+    ] {
         let mut t = fighting();
         let five = ids(&[1, 2, 3, 4, 5]);
         for (n, &tick) in presses.iter().enumerate() {
@@ -105,7 +108,7 @@ fn spam_r_on_fighting_peacekeepers_all_end_in_the_state_of_the_presses_parity() 
             t.ability_at(tick, P1, &five, ability);
         }
         let last = *presses.last().unwrap();
-        while t.sim().tick() < last + 2 * T + 4 {
+        while t.sim().tick() < last + 2 * T + 8 {
             t.step();
             let types = [1, 2, 3, 4, 5].map(|unit| kind(&t, unit));
             assert!(
@@ -195,7 +198,7 @@ fn raising_takes_no_attack_and_a_right_click_follows() {
     let follow = OrderKind::Move(Target::Object(enemy));
     assert_eq!(t.sim().default_order(ObjectId(1), Target::Object(enemy)), Some(follow));
     let start = t.pos(1);
-    t.order_at(6, P1, &ids(&[1]), follow, false).run_until(40);
+    t.order_at(6, P1, &ids(&[1]), follow, false).run_until(80);
     assert_eq!(current(&t, 1), Some(follow));
     assert!(t.pos(1).x > start.x + 40.0, "it follows: {}", t.pos(1));
     assert_eq!(attacks_by(&t, 1), Vec::<Tick>::new());

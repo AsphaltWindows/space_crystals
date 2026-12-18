@@ -141,13 +141,13 @@ fn hits_on(t: &TestSim, target: ObjectId) -> Vec<(Tick, f32)> {
         .collect()
 }
 
-/// Adaptive Suits Level 1 at the Structural Analyzer: queued, 100 Space Crystals paid, complete in 960 frames.
+/// Adaptive Suits Level 1 at the Structural Analyzer: queued, 100 Space Crystals paid, complete in 1920 frames at 32 a second.
 #[test]
 fn adaptive_suits_1_costs_100_and_takes_960_frames_at_a_structural_analyzer() {
     let mut t = colonists();
     let before = crystals(&t);
-    let frames = research_to_completion(&mut t, ANALYZER, Tech::AdaptiveSuitsL1, 1000);
-    assert_eq!(frames, 960);
+    let frames = research_to_completion(&mut t, ANALYZER, Tech::AdaptiveSuitsL1, 2000);
+    assert_eq!(frames, 1920);
     assert_eq!(crystals(&t), before - 100);
     assert_eq!(techs(&t), [Tech::AdaptiveSuitsL1]);
 }
@@ -162,12 +162,12 @@ fn level_2_is_refused_until_level_1_completes_and_needs_no_building() {
         validate(&t, level_2()),
         Err(Reject::RequiresTech(Tech::AdaptiveSuitsL1))
     );
-    research_to_completion(&mut t, ANALYZER, Tech::AdaptiveSuitsL1, 1000);
+    research_to_completion(&mut t, ANALYZER, Tech::AdaptiveSuitsL1, 2000);
     assert_eq!(validate(&t, level_2()), Ok(()));
     let before = crystals(&t);
     assert_eq!(
-        research_to_completion(&mut t, ANALYZER, Tech::AdaptiveSuitsL2, 1300),
-        1200
+        research_to_completion(&mut t, ANALYZER, Tech::AdaptiveSuitsL2, 2600),
+        2400
     );
     assert_eq!(crystals(&t), before - 175);
 }
@@ -183,7 +183,7 @@ fn adaptive_plating_1_raises_the_drones_armour_by_1_and_1_and_the_demolishers_by
         spawn(&mut t, Demolisher, P1, at(1.0)),
     );
     let (d0, m0) = (armor(&t, drone), armor(&t, demolisher));
-    research_to_completion(&mut t, ANALYZER, Tech::AdaptivePlatingL1, 1000);
+    research_to_completion(&mut t, ANALYZER, Tech::AdaptivePlatingL1, 2000);
     let (new_drone, new_demolisher) = (
         spawn(&mut t, Drone, P1, at(2.0)),
         spawn(&mut t, Demolisher, P1, at(3.0)),
@@ -198,12 +198,12 @@ fn adaptive_plating_1_raises_the_drones_armour_by_1_and_1_and_the_demolishers_by
     }
 }
 
-/// The Demolisher's beam at `target` for 400 frames from now: (its first hit, its greatest) of the new hits.
+/// The Demolisher's beam at `target` for 800 frames from now: (its first hit, its greatest) of the new hits.
 fn demolisher_beam(t: &mut TestSim, demolisher: ObjectId, target: ObjectId) -> (f32, f32) {
     let seen = hits_on(t, target).len();
     let now = t.sim().tick() + 1;
     t.order_at(now, P1, &[demolisher], OrderKind::Attack(target), false);
-    t.run_until(now + 400);
+    t.run_until(now + 800);
     let hits = &hits_on(t, target)[seen..];
     (hits[0].1, hits.iter().map(|h| h.1).fold(0.0, f32::max))
 }
@@ -221,7 +221,7 @@ fn energy_weapons_1_gives_a_demolisher_7_a_hit_and_21_at_full_ramp() {
     // The Hall's armour takes its share off each hit: 6 and 18 raw, point and full, before the armour's point value.
     assert_eq!(before, (6.0 - point, 18.0 - point), "before the level");
     t.order_at(t.sim().tick() + 1, P1, &[old], OrderKind::Stop, false);
-    research_to_completion(&mut t, FUSION_CORE, Tech::EnergyWeaponsL1, 1000);
+    research_to_completion(&mut t, FUSION_CORE, Tech::EnergyWeaponsL1, 2000);
     let after = demolisher_beam(&mut t, old, target);
     assert_eq!(after, (7.0 - point, 21.0 - point), "the Demolisher made before it");
 }
@@ -236,13 +236,13 @@ fn energy_weapons_1_adds_1_to_a_lancers_hit_at_its_nearest_and_farthest_distance
         for gap in [24.0 / 64.0, 4.0] {
             let mut t = colonists();
             if researched {
-                research_to_completion(&mut t, FUSION_CORE, Tech::EnergyWeaponsL1, 1000);
+                research_to_completion(&mut t, FUSION_CORE, Tech::EnergyWeaponsL1, 2000);
             }
             let lancer = spawn(&mut t, Lancer, P1, Vec2::new(200.0, 1000.0));
             let victim = spawn(&mut t, Recruit, P2, Vec2::new(200.0 + 12.0 + gap * 64.0, 1000.0));
             let now = t.sim().tick() + 1;
             t.order_at(now, P1, &[lancer], OrderKind::Attack(victim), false);
-            t.run_until(now + 20);
+            t.run_until(now + 40);
             hits.push(hits_on(&t, victim).first().expect("a hit").1);
         }
     }

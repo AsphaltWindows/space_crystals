@@ -13,7 +13,7 @@ const BANK: u32 = 5000;
 /// 250 Space Crystals, 5 Supplies, 480 frames.
 const PRICE: u32 = 250;
 const SUPPLIES: u32 = 5;
-const FRAMES: Tick = 480;
+const FRAMES: Tick = 960;
 
 fn tile(x: i32, y: i32) -> SpawnAt {
     SpawnAt::Tile(TilePos::new(x, y))
@@ -99,7 +99,7 @@ fn a_rig_needs_its_5_supplies_and_advanced_mechanics() {
 /// "480 frames": queued in tick `t`, the Rig comes out of the Factory in tick `t + 479`, the recipes' timing, an
 /// Artillery Rig, mobile, with its Unit Control of 3 reserved from the start of its production.
 #[test]
-fn the_factory_trains_a_rig_in_480_frames() {
+fn the_factory_trains_a_rig_in_960_frames() {
     let mut t = works(SUPPLIES);
     let control = |t: &TestSim| t.sim().army_cap(P1).expect("player 1's").used;
     let before = control(&t);

@@ -186,7 +186,7 @@ fn a_sabre_legionnaire_kills_a_peacekeeper_at_contact() {
         .start();
     t.without_auto_targeting()
         .order_at(2, P1, &[ObjectId(1)], OrderKind::Attack(ObjectId(2)), false)
-        .run_until(150);
+        .run_until(300);
     let mut strikes = 0;
     for (tick, e) in t.events() {
         if let SimEvent::Attacked { attacker, from, to, .. } = e {
@@ -228,7 +228,7 @@ const RAMP: &str = "
 ";
 
 /// `attacker` (player 1, id 1) at `attacker_x` and a Peacekeeper (player 2, id 2) at `target_x`, both on row y = 96
-/// of `RAMP`, spawned in tick 1 and ordered to hold their position in tick 2; the game runs to tick 12. The ticks of
+/// of `RAMP`, spawned in tick 1 and ordered to hold their position in tick 2; the game runs to tick 24. The ticks of
 /// the attacker's attacks.
 fn attacks(attacker: ObjectKind, attacker_x: f32, target_x: f32) -> Vec<Tick> {
     let mut t = ScenarioBuilder::new(RAMP).start();
@@ -236,7 +236,7 @@ fn attacks(attacker: ObjectKind, attacker_x: f32, target_x: f32) -> Vec<Tick> {
         .spawn_unit_at(1, PK, P2, Vec2::new(target_x, 96.0))
         .order_at(2, P1, &[ObjectId(1)], OrderKind::Hold, false)
         .order_at(2, P2, &[ObjectId(2)], OrderKind::Hold, false)
-        .run_until(12);
+        .run_until(24);
     assert!(t.sim().object(ObjectId(2)).is_some(), "both spawned");
     t.events()
         .iter()
@@ -289,17 +289,17 @@ fn a_rifle_legionnaire_fires_at_four_grid_units_with_the_elevation_modifier() {
 }
 
 /// `factions/colonists/units/drone.md`: it moves by DragMovement (`tests/movement_drag/` has the model's own tests).
-/// From rest it gains 1.2 space units/frame in its first frame and approaches its equilibrium speed, 8 space
-/// units/frame, without ever passing it; a Peacekeeper moves 4 from its first frame.
+/// From rest it gains 0.3 space units/frame in its first frame and approaches its equilibrium speed, 8 space
+/// units/frame, without ever passing it; a Peacekeeper moves 2 from its first frame.
 #[test]
-fn a_drone_accelerates_to_eight_space_units_a_frame() {
+fn a_drone_accelerates_to_four_space_units_a_frame() {
     let mut t = ScenarioBuilder::new(&flat(24, 5))
         .spawn(ObjectKind::Drone, Some(P1), SpawnAt::Point(centre(1, 2))) // 1: (96, 160), facing east
         .start();
     let goal = centre(20, 2); // 1216 su east
     t.order_at(1, P1, &[ObjectId(1)], OrderKind::Move(Target::Point(goal)), false);
     let mut steps = Vec::new();
-    for _ in 0..200 {
+    for _ in 0..400 {
         let from = t.pos(1);
         let to = t.step().pos(1);
         if to != from {
@@ -309,11 +309,11 @@ fn a_drone_accelerates_to_eight_space_units_a_frame() {
     assert_eq!(t.status(1), MoveStatus::Arrived);
     assert_eq!(t.pos(1), goal);
     assert!(
-        (steps[0] - 1.2).abs() < 1e-3 && (steps[1] - 2.22).abs() < 1e-3,
+        (steps[0] - 0.3).abs() < 1e-3 && (steps[1] - 0.5775).abs() < 1e-3,
         "{steps:?}"
     );
     let fastest = steps.iter().copied().fold(0.0, f32::max);
-    assert!((7.92..=8.0).contains(&fastest), "{fastest}");
+    assert!((3.96..=4.0).contains(&fastest), "{fastest}");
 }
 
 /// `systems/units.md > UnitCollision > Ground Collision`: a Drone walks around a Robo Portal (4 × 4 tiles) in its way,
@@ -327,7 +327,7 @@ fn a_drone_paths_around_a_robo_portal() {
     let goal = centre(16, 5);
     t.order_at(1, P1, &[ObjectId(2)], OrderKind::Move(Target::Point(goal)), false);
     let (lo, hi) = (Vec2::new(8.0, 3.0) * 64.0, Vec2::new(12.0, 7.0) * 64.0);
-    for _ in 0..200 {
+    for _ in 0..400 {
         let p = t.step().pos(2);
         let overlaps = p.x + 18.0 > lo.x && p.x - 18.0 < hi.x && p.y + 18.0 > lo.y && p.y - 18.0 < hi.y;
         assert!(!overlaps, "over the Robo Portal at {p} in tick {}", t.sim().tick());

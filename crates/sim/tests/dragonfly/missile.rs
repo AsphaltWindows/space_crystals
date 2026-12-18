@@ -35,8 +35,8 @@ fn one_missile_shoots_down_a_sparrow_then_it_flies_home_lands_in_16_and_rearms_i
     assert_eq!(ammo(t.sim(), n), 0, "its one missile fired");
     assert_eq!(doing(t.sim(), n), Some(OrderKind::ReturnToBase), "home by itself");
 
-    let frames = fly_down(&mut t, n, 600);
-    lands_on(&frames, A_SLOTS[0], 10);
+    let frames = fly_down(&mut t, n, 1200);
+    lands_on(&frames, A_SLOTS[0], 20);
     let down_at = t.sim().tick();
     assert_eq!(ammo(t.sim(), n), 0);
     while ammo(t.sim(), n) < AMMO {
@@ -47,7 +47,7 @@ fn one_missile_shoots_down_a_sparrow_then_it_flies_home_lands_in_16_and_rearms_i
     }
     assert_eq!(t.sim().tick() - down_at + 1, REARM, "its missile rearmed in 64 ticks");
     assert!(home(t.sim(), n));
-    for _ in 0..100 {
+    for _ in 0..200 {
         t.step();
         assert_eq!((t.pos(n), speed(t.sim(), n)), (A_SLOTS[0], 0.0), "it stays landed");
     }
@@ -112,7 +112,7 @@ fn on_a_move_hornets_and_dragonflies_fire_nothing_and_on_an_attack_move_they_eng
     debug(&mut t, DebugCommand::SetAutoTargeting { on: true });
     let east = Vec2::new(2600.0, LINE);
     next(&mut t, P1, move_to(&all, east));
-    step_until(&mut t, 900, "past them all", |sim| {
+    step_until(&mut t, 1800, "past them all", |sim| {
         all.iter().all(|&n| object(sim, n).pos.x > 2200.0)
     });
     for n in all {
@@ -121,7 +121,7 @@ fn on_a_move_hornets_and_dragonflies_fire_nothing_and_on_an_attack_move_they_eng
     let west = Vec2::new(300.0, LINE);
     next(&mut t, P1, order(&all, OrderKind::AttackMove(west)));
     let engaged = |t: &TestSim, units: &[u32]| units.iter().filter(|&&n| !launches(t, n).is_empty()).count();
-    let until = t.sim().tick() + 900;
+    let until = t.sim().tick() + 1800;
     while engaged(&t, &hornets) < hornets.len() || engaged(&t, &dragonflies) == 0 {
         assert!(t.sim().tick() < until, "both kinds engage: not by tick {until}");
         t.step();
@@ -138,7 +138,7 @@ fn a_dragonfly_attacking_a_circling_sparrow_launches_within_two_passes() {
     assert_eq!(object(t.sim(), n).kind, DRAGONFLY);
     next(&mut t, P1, order(&[n], OrderKind::Attack(id(SPARROW))));
     let (mut runs, mut closest, mut was_run) = (0, Vec::<f32>::new(), false);
-    let until = t.sim().tick() + 800;
+    let until = t.sim().tick() + 1600;
     while launches(&t, n).is_empty() {
         assert!(
             t.sim().tick() < until,

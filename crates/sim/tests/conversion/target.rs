@@ -77,7 +77,7 @@ fn a_press_on_a_waiting_a_converting_and_a_converted_unit() {
         .order_at(2, P1, &[id(1)], OrderKind::Attack(id(2)), false)
         .at(2, P1, convert(&[4]));
     while !(matches!(phase(t.sim(), 1), Some(AttackPhase::Firing { .. })) && t.sim().tick() > 2 + CONVERT_TICKS) {
-        assert!(t.sim().tick() < 60, "the Rifle should fire by now");
+        assert!(t.sim().tick() < 120, "the Rifle should fire by now");
         t.step();
     }
     assert_eq!((forms(t.sim(), &[4]), kinds(t.sim(), &[4])), (vec![RIFLE], vec![RIFLE]));
@@ -142,7 +142,7 @@ fn a_press_on_a_waiting_a_converting_and_a_converted_unit() {
 /// presses, the Sabre's after an even one, and they still attack the same Deployment Centers.
 #[test]
 fn spam_r_on_a_fighting_group_all_end_in_the_form_of_the_presses_parity() {
-    for presses in [[0, 0, 1, 3, 4, 4, 5].as_slice(), [0, 1, 1, 2, 5, 6].as_slice()] {
+    for presses in [[0, 0, 2, 6, 8, 8, 10].as_slice(), [0, 2, 2, 4, 10, 12].as_slice()] {
         let mut builder = ScenarioBuilder::new(&flat(24, 12))
             .faction(P1, Faction::Colonists)
             .spawn(
@@ -179,7 +179,7 @@ fn spam_r_on_a_fighting_group_all_end_in_the_form_of_the_presses_parity() {
         // as arrived behind it, out of reach, and its Attack ends (`systems/controls/command_behaviors.md >
         // AttackingObject > Failure`); idle, it takes the building up again by itself and gets to it.
         while !sabres.iter().all(|&n| struck(&t, n)) {
-            assert!(t.sim().tick() < 240, "the Sabres should all fight by now");
+            assert!(t.sim().tick() < 480, "the Sabres should all fight by now");
             t.step();
         }
         let first = t.sim().tick() + 1;
@@ -188,7 +188,7 @@ fn spam_r_on_a_fighting_group_all_end_in_the_form_of_the_presses_parity() {
         }
         let last = first + presses.iter().max().unwrap();
         while t.sim().tick() < last || sabres.iter().any(|&n| object(t.sim(), n).conversion().is_some()) {
-            assert!(t.sim().tick() < last + 40, "the conversions should be over by now");
+            assert!(t.sim().tick() < last + 80, "the conversions should be over by now");
             t.step();
             let types = kinds(t.sim(), &sabres);
             assert!(

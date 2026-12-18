@@ -42,7 +42,7 @@ fn the_drone_comes_out_over_its_operator_which_holds_still() {
     assert_eq!(gate(t.sim(), P1, order(&[operator], OrderKind::Hold)), Ok(()));
     next(&mut t, P1, move_to(&[operator, 2], away));
     next(&mut t, P1, move_to(&[drone], from_home(200.0, 0.0)));
-    t.run(60);
+    t.run(120);
     assert_eq!(t.pos(operator), HOME, "it holds still");
     assert!(t.pos(2).x < HOME.x - 100.0, "the Peacekeeper walked: {}", t.pos(2));
     assert!(t.pos(drone).x > HOME.x + 150.0, "the drone flew: {}", t.pos(drone));
@@ -57,7 +57,7 @@ fn the_drone_comes_out_over_its_operator_which_holds_still() {
     next(&mut t, P1, Command::Debug(DebugCommand::Remove { id: id(drone) }));
     assert_eq!(object(t.sim(), operator).drone, None);
     next(&mut t, P1, move_to(&[operator], away));
-    t.run(30);
+    t.run(60);
     assert!(t.pos(operator).x < HOME.x - 50.0, "free again: {}", t.pos(operator));
 }
 
@@ -77,7 +77,7 @@ fn a_queued_launch_comes_after_the_walk() {
     };
     next(&mut t, P1, queued);
     while launches(&t).is_empty() {
-        assert!(t.sim().tick() < 200, "no launch\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 400, "no launch\n{}", t.ascii(None));
         t.step();
     }
     let [(_, operator, drone)] = launches(&t)[..] else {

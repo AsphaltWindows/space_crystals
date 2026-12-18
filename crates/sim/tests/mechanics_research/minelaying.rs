@@ -111,7 +111,7 @@ fn ticks_stopped_to_lay(researched: bool) -> usize {
     let mines = |t: &TestSim| t.sim().objects().filter(|o| o.kind == ObjectKind::Mine).count();
     let mut track = Vec::new();
     while mines(&t) == 0 {
-        assert!(t.sim().tick() < now + 300, "no mine by tick {}", now + 300);
+        assert!(t.sim().tick() < now + 600, "no mine by tick {}", now + 300);
         track.push(t.sim().object(twister).expect("the Twister").pos);
         step_checked(&mut t);
     }
@@ -121,13 +121,13 @@ fn ticks_stopped_to_lay(researched: bool) -> usize {
     stood
 }
 
-/// The Twister's stop to lay a mine is 8 ticks shorter with Advanced Minelaying (16 frames to 8).
+/// The Twister's stop to lay a mine is 16 ticks shorter with Advanced Minelaying (32 frames to 16).
 #[test]
-fn advanced_minelaying_shortens_the_stop_to_lay_by_8_ticks() {
+fn advanced_minelaying_shortens_the_stop_to_lay_by_16_ticks() {
     let (plain, researched) = (ticks_stopped_to_lay(false), ticks_stopped_to_lay(true));
     assert_eq!(
         plain - researched,
-        8,
+        16,
         "stood {plain} ticks plain, {researched} researched"
     );
 }

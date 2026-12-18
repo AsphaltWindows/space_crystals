@@ -220,7 +220,7 @@ fn warp_in_fuzz(seed: u64) -> (Counts, Vec<u64>, Replay) {
     let mut rng = Rng::from_seed(seed);
     let mut counts = Counts::default();
     let mut hashes = Vec::new();
-    for _ in 0..4000 {
+    for _ in 0..8000 {
         let cmd = random_command(&mut rng, &sim);
         let verdict = sim.validate(&cmd);
         let mut without = sim.clone();

@@ -1,4 +1,4 @@
-//! The Barracks' Drone Operator (`factions/gdo/structures/barracks.md > Produces`): 100 Space Crystals, 160 frames
+//! The Barracks' Drone Operator (`factions/gdo/structures/barracks.md > Produces`): 100 Space Crystals, 320 frames
 //! (placeholder), requiring the player to own at least one Career Campus, and its Supply: the first unit with a Supply
 //! cost, paid with the crystals as it is queued, both required, refunded with them on a cancel and with its Barracks.
 
@@ -17,7 +17,7 @@ const CAMPUS: u32 = 4;
 const BANK: u32 = 1000;
 /// `> Produces`: the operator's price and time.
 const COST: u32 = 100;
-const FRAMES: Tick = 160;
+const FRAMES: Tick = 320;
 
 fn tile(x: i32, y: i32) -> SpawnAt {
     SpawnAt::Tile(TilePos::new(x, y))
@@ -67,7 +67,7 @@ fn produced(t: &TestSim) -> Vec<(Tick, ObjectId, ObjectId)> {
 /// R: Build Drone Operator deducts 100 Space Crystals and 1 Supply, and is greyed without it: with no Supply the gate
 /// refuses R (`Reject::InsufficientSupplies`, the client's greyed button and its feedback line) and the bank keeps
 /// everything, while a Peacekeeper, which needs none, still trains. With 1 Supply the Barracks takes it with the 100
-/// Space Crystals as it queues the operator, and a second R finds no Supply. The operator comes out 160 frames later
+/// Space Crystals as it queues the operator, and a second R finds no Supply. The operator comes out 320 frames later
 /// with its one drone in stock and none out (`factions/gdo/units/drone_operator.md > Drone Stock`).
 #[test]
 fn the_drone_operator_costs_100_crystals_and_a_supply() {
@@ -96,7 +96,7 @@ fn the_drone_operator_costs_100_crystals_and_a_supply() {
     let [(tick, producer, unit)] = produced(&t)[..] else {
         panic!("one unit: {:?}", produced(&t));
     };
-    assert_eq!((tick, producer), (queued_at + FRAMES - 1, id(BARRACKS)), "160 frames");
+    assert_eq!((tick, producer), (queued_at + FRAMES - 1, id(BARRACKS)), "320 frames");
     let operator = t.sim().object(unit).expect("out of the Barracks");
     assert_eq!(
         (operator.kind, operator.owner, operator.drone),

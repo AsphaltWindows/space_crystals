@@ -64,7 +64,7 @@ fn five_raptors_come_out_of_side_b_facing_out_and_never_stall_it() {
     };
     let mut seen = 0;
     let last = 1 + 5 * RAPTOR_FRAMES;
-    while t.sim().tick() < last + 150 {
+    while t.sim().tick() < last + 300 {
         t.step();
         let tick = t.sim().tick();
         let stalled = t.sim().production_status(WORKS).is_some_and(|status| status.waiting);
