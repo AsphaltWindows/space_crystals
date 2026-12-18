@@ -563,3 +563,13 @@
 - **An agent's docs grep misses phrasings**: after a values phase, grep `docs/` for each unit's name near `hits for|damage|deals|shot` and a number (python, not ugrep: ugrep refuses long `.{0,n}` patterns).
 - **Check an agent's "fault" against the engine's counting first**: a Guard's first shot at spawn + 6 (Aim 3 + Firing 2) was its turn to face its target, which outlasts its Aim.
 - **Smoke-test a re-recording before launching it**: the golden harness writes its own JSON and dropped a field the replay format had gained (`ticks_per_second`), harmless until the rate changed; both goldens agents stopped on their first bless. Bless one golden yourself on the base before launching the agents that re-record them all.
+
+## Lessons from the goldens and the merge of 32 frames a second (M17-G, 2026-12-18)
+- **An agent can sit idle for hours with its wake-up lost**: M17-G1c waited from 03:41 to 09:34 on a background run that had ended; only its watcher's six-hour expiry showed it. Watch with `tools/watch_agent.sh` (context, and idleness: its transcript unchanged for 15 minutes with no cargo in its worktree); resume an idle agent with a message telling it its state.
+- **Sonnet agents hand back after their first run**: G1b and G1c stopped at 55k and 46k with every goal left; a message sent them on. Briefs now say: hand back only when every goal is done or when the context message comes.
+- **Hand an agent's leftovers on with their state, not their plan**: an Opus agent spent its whole context mapping the start jitter's code and wrote none; its map made the successor's brief. An Opus brief for a mechanic names the files and functions so the agent reads less.
+- **Two agents editing one long md list item conflict at adjacent lines**: G1's airlift sentence and G2's transport sentence; `git merge-file` on the three versions, the conflict resolved by hand, the tree written with `GIT_INDEX_FILE` and `commit-tree`.
+- **A design answer can land after the re-recording it changes** (0835: a turn in place finished in place, after every golden was re-recorded with the other choice): merge what's done, then re-record what the answer moves.
+- **Never `cd` into a worktree in a compound command**: the session's working directory follows it. Use a subshell, `( cd <worktree> && cargo … )`.
+- **The history check read a decimal's fraction (`0.0625`) as a change entry's number**: fixed in the check (`M17-GF`), with a test.
+- **Split a half that falls behind**: G2's air games went to their own agent as a commit on the sixteenth (seeded from the sibling's cache) while G2d finished the Syndicate's: the half finished in one round instead of two.
