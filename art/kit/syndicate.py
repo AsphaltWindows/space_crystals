@@ -57,7 +57,8 @@ def materials():
     """Matched at 64 px to the concepts (art/tools/concept_match.py): a dark figure, the lit parts no brighter than
     the paintings' dark steel; the helmet and the Guard's plate a cool, glossy dark steel as painted."""
     return {
-        'suit': geo.material('suit', '#2d2c2a', rough=0.55),                 # the true-black jumpsuit
+        'suit': geo.material('suit', '#2d2c2a', rough=0.78),                 # the true-black jumpsuit, matte as the
+        # views paint it (0.55 put a satin stripe down the thighs at game size: the legs' Opus review, 2026-12-18)
         'helmet': geo.material('helmet', '#3b3f46', rough=0.3, metal=0.3, coat=0.35),   # the glossy helmet
         'mask': geo.material('mask', '#242423', rough=0.6),                  # the respirator, the goggle band
         'web': geo.material('webbing', '#2a2927', rough=0.7),                 # vest, harness, belt, pouches
@@ -72,7 +73,8 @@ def materials():
         'glove': geo.material('glove', '#373634', rough=0.42, metal=0.05, coat=0.2),   # the big gloves, a sheen
         'pick': geo.material('pick', '#4c4a47', rough=0.28, metal=0.7),      # the pick's points: dark steel, a sheen
         'rubber': geo.material('rubber', '#1c1b1a', rough=0.85),             # soles, pads, cables
-        'boot': geo.material('boot', '#272624', rough=0.28, coat=0.45),      # the boots: glossy black leather
+        'boot': geo.material('boot', '#272624', rough=0.5, coat=0.12),       # the boots: black leather, a low sheen
+        # (0.28 / coat 0.45 lit 1-px toe-cap glints far brighter than anything else at game size: the same review)
         'leaf': geo.material('leaf_steel', '#3f3d3a', rough=0.28, metal=0.65),  # leaf springs, leg struts: bright edges
         'glass': geo.material('glass', '#0e1113', rough=0.12, metal=0.3),     # the dark goggle lens
         'gun': geo.material('gun', '#605d59', rough=0.4, metal=0.5),          # the Grenadier's launcher, lighter
