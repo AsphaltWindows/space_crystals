@@ -30,7 +30,7 @@ Work module by module, largest first: `air_doors` 17, `air` 16, `transport` 14, 
 Another phase of this switch re-times another target's tests in its own worktree, on the same switch: edit no file outside your targets. The goldens (`crates/sim/tests/golden/`, `sim_golden`) are a later phase's. The Art Director's session commits its own files to master (`art/`, `artifacts/art_director/`).
 
 ## Commit
-One commit, subject `M17-T8: the air tests at 32 frames a second`, on top of the switch's (never amend the switch's own commit). Its message ends with:
+One commit of your own, subject `M17-T8: the air tests at 32 frames a second`, on top of the four commits of your base (never amend those): make it once your first module is green, then amend it after each module (`git commit --amend`: amending your own commit is allowed and expected; never a new commit). Its message ends with:
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01Qrai5JsHnms2jUmmNysW69
 When the Director's context message comes, amend what you have, `WIP ` at the start of the subject, and report what is left, as a map for the next agent: the modules green, the module in progress (its tests done and not), the modules not started.
