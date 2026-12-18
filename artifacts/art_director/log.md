@@ -247,3 +247,11 @@
 - Crispness: the proposal (less ambient, a linear sharpen, a darker edge) was crisper but "too much black"; P4 (milder light, sRGB sharpen, a floor) "still a little too black"; G1 to G3 stepped greyer; the user approved G3. Hand-off 0004 (request) asks the Director to add G3's step to the reduce; values in `art/stage.toml > [reduce]`; approved comparisons in `previews/crispness/`.
 - Note 0006 (looks for one kind) processed: the layout is decided; look sources stay in `art/variants/` until A1 is merged.
 - The Legionnaire's delivery draft (scratch) takes the next hand-off number when sent (0005 or later).
+
+## 2026-12-18 (overnight, continuing the 2026-12-17 session)
+- Answered the user's Google plan question; asked about NB2 against Codex for the 52 hands-down views; the user moved on to the Blender MCP.
+- The Blender MCP (`mcp-for-blender` 2.6.7): reviewed its code (anonymous usage telemetry on by default, consent for prompts, code and screenshots off by default, update checks), installed the server in its own venv with telemetry off and the add-on in Blender 5.3, config for this session only (`--mcp-config`). The user restarted the session; Blender opened with the add-on connected.
+- Smooth-body study of the Colonist in the live Blender (metaballs, panels by region), compared close up and at game size.
+- At the user's word, the clean Colonist reference (round 1 without the gun) moved first in the 03:07 Codex queue.
+- 03:08–03:47 Codex: 3 Colonist edits, 48 hands-down body views (12 units), 7 item views, no refusals; one Field Engineer front redone. Items overview rebuilt.
+- Design changes 0820–0831 read: 0826 answers A0005 (144 su/s; the runs stand); the rest change only play or the Arena.
