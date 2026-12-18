@@ -4355,6 +4355,7 @@ Next in the build slot after M19-G (merged 2026-12-17), one phase at a time:
 | Q0306 | Does a blocked unit's creep keep its speed at 32 frames a second? | **answered** by 0831 (A, as built in M17-N1) |
 | Q0307 | At 32 frames a second, does a walker sent straight behind still turn on the spot? | open, not blocking (proceeding on A: the quickest arrival, as computed; the tests pinning a turn on the spot ignored, in TR3) |
 | Q0308 | Start jitter: which orders count as given by the player? | open, not blocking (proceeding on A: any player's command that sets a unit off at once; not a queued order reached later); for M17-J |
+| Q0309 | Start jitter: what does a unit that is already walking do while it waits? | open, not blocking (proceeding on A: it carries on as it was for the wait, then takes its new path); for M17-J |
 
 ## Design change entries
 Last triaged: 0610.
