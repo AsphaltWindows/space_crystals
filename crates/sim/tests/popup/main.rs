@@ -2,8 +2,8 @@
 //! `factions/syndicate/structures/laser_turret.md > Pop-up rules`,
 //! `factions/syndicate/structures/laser_turret.md > When its Tunnel is lost`,
 //! `factions/syndicate/structures/laser_turret.md > Construction`), through the gate, one test binary:
-//! - `cycle`: lowered from its first tick, 8 frames up at an enemy in range, firing only while raised, 32 frames after
-//!   its last target 8 frames down, and a target seen while it retracts;
+//! - `cycle`: lowered from its first tick, 16 frames up at an enemy in range, firing only while raised, 64 frames after
+//!   its last target 16 frames down, and a target seen while it retracts;
 //! - `blocking`: a raised turret blocks a walker and a lowered one doesn't; a unit over it keeps it down; its owner's
 //!   idle unit is pushed off, and it rises;
 //! - `hidden`: what the other player sees of it lowered, nothing, and its two armours;

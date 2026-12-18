@@ -34,7 +34,7 @@ fn the_click_pays_and_takes_tunnel_space() {
 /// `factions/syndicate/structures/hideout.md`; `factions/syndicate/structures/README.md > Tunnel Expansions > Rally
 /// Point Behavior`
 #[test]
-fn a_hideout_is_built_in_400_ticks_keeping_its_damage_then_trains() {
+fn a_hideout_is_built_in_800_ticks_keeping_its_damage_then_trains() {
     let scenario = base().spawn(ObjectKind::Peacekeeper, Some(P1), point(2, 2)); // 4
     let mut t = started(scenario, 1000);
     next(&mut t, P1, expand(2, 6));
@@ -60,7 +60,7 @@ fn a_hideout_is_built_in_400_ticks_keeping_its_damage_then_trains() {
         s.max_hp().expect("a maximum") - s.hp.expect("HP")
     };
     while damage(&t) < 4.0 {
-        assert!(t.sim().tick() < 60, "the Peacekeeper hits the site");
+        assert!(t.sim().tick() < 120, "the Peacekeeper hits the site");
         t.step();
     }
     let stop = Command::Order {
@@ -71,7 +71,7 @@ fn a_hideout_is_built_in_400_ticks_keeping_its_damage_then_trains() {
     next(&mut t, P1, stop);
     let taken = damage(&t);
     let mut last_max = object(&t, site).max_hp();
-    while t.sim().tick() < 401 {
+    while t.sim().tick() < 801 {
         t.step();
         let max = object(&t, site).max_hp();
         assert!(max > last_max, "tick {}: {max:?} after {last_max:?}", t.sim().tick());
@@ -88,7 +88,7 @@ fn a_hideout_is_built_in_400_ticks_keeping_its_damage_then_trains() {
     );
     t.step();
     let s = object(&t, site);
-    assert_eq!((t.sim().tick(), s.is_site(), s.max_hp()), (402, false, Some(400.0)));
+    assert_eq!((t.sim().tick(), s.is_site(), s.max_hp()), (802, false, Some(400.0)));
     assert!((s.hp.expect("HP") - (400.0 - taken)).abs() < 0.05);
     assert_eq!(operation(&t), None);
     let completed = events(&t, |e| match *e {
@@ -96,11 +96,11 @@ fn a_hideout_is_built_in_400_ticks_keeping_its_damage_then_trains() {
         _ => None,
     });
     assert_eq!(completed, [(T1, site)]);
-    // At work: it trains an Agent into the network in its 240 frames.
+    // At work: it trains an Agent into the network in its 480 frames.
     assert_eq!(gate(&t, P1, train.clone()), Ok(()));
     next(&mut t, P1, train);
     assert_eq!(inside(&t, P1), []);
-    t.run(245);
+    t.run(490);
     assert_eq!(inside(&t, P1).len(), 1, "the Agent is in the Tunnel Network");
     assert_eq!(gate(&t, P1, expand(6, 12)), Ok(()), "the Tunnel is free");
 }
@@ -121,7 +121,7 @@ fn a_hideout_under_construction_takes_a_rally_point_its_agents_go_to() {
     let rally_of = |t: &TestSim| object(t, site).production.as_ref().map(|p| p.rally);
     assert_eq!(rally_of(&t), Some(Some(Rally::Point(to))));
     while object(&t, site).is_site() {
-        assert!(t.sim().tick() < 410, "complete at the end of tick 402");
+        assert!(t.sim().tick() < 810, "complete at the end of tick 802");
         t.step();
     }
     assert_eq!(rally_of(&t), Some(Some(Rally::Point(to))), "kept");
@@ -133,7 +133,7 @@ fn a_hideout_under_construction_takes_a_rally_point_its_agents_go_to() {
     let at_rally =
         |t: &TestSim| (t.sim().objects()).any(|o| o.kind == AGENT && o.id != AGENT_1 && o.pos.distance(to) < 40.0);
     while !at_rally(&t) {
-        assert!(t.sim().tick() < 1300, "the Agent walks to the rally point");
+        assert!(t.sim().tick() < 2600, "the Agent walks to the rally point");
         t.step();
     }
 }
@@ -151,16 +151,16 @@ fn eject_works_during_construction() {
     };
     next(&mut t, P1, enter);
     while inside(&t, P1).is_empty() {
-        assert!(t.sim().tick() < 300, "the Agent walks in");
+        assert!(t.sim().tick() < 600, "the Agent walks in");
         t.step();
     }
     t.run(sc_sim::defs::TRANSIT_DELAY_TICKS + 1);
     next(&mut t, P1, expand(2, 6));
     let site = building(&t);
-    t.run(100);
+    t.run(200);
     let (current, progress) = t.sim().operation_progress(T1).expect("an operation");
     assert_eq!(current, Operation::Building(site));
-    assert_eq!((progress.ticks_done(), progress.total), (100, 400));
+    assert_eq!((progress.ticks_done(), progress.total), (200, 800));
     let eject = Command::Tunnel {
         tunnel: T1,
         command: TunnelCommand::Eject { kind: AGENT },

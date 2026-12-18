@@ -355,7 +355,7 @@ fn the_books_balance_whatever_the_orders() {
                 let tick = t.sim().tick() + 1;
                 t.at(tick, P1, command);
             }
-            for _ in 0..=rng.below(64) {
+            for _ in 0..=rng.below(128) {
                 let (crystals, supplies_paid) = std::mem::take(&mut paying);
                 let books = Books::open(t.sim(), P1);
                 let supply_books = SupplyBooks::open(t.sim(), P1);

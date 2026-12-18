@@ -45,7 +45,7 @@ fn launched() -> (TestSim, ObjectId) {
     };
     assert_eq!(gate(&t, train.clone()), Ok(()));
     t.at(2, P1, train);
-    step_until(&mut t, 600, "the Prism is trained", |t| {
+    step_until(&mut t, 1200, "the Prism is trained", |t| {
         t.sim().network(P1).any(|held| held.object.kind == PRISM)
     });
     let eject = Command::Tunnel {
@@ -54,7 +54,7 @@ fn launched() -> (TestSim, ObjectId) {
     };
     let next = t.sim().tick() + 1;
     t.at(next, P1, eject);
-    step_until(&mut t, 60, "the Prism is out", |t| {
+    step_until(&mut t, 120, "the Prism is out", |t| {
         t.sim().objects().any(|o| o.kind == PRISM)
     });
     let prism = t.sim().objects().find(|o| o.kind == PRISM).unwrap().id;
@@ -81,7 +81,7 @@ fn a_thrust_given_while_it_launches_is_held_and_runs_once_it_has_unfolded() {
         [OrderKind::Thrust(Vec2::new(from.x + 640.0, from.y))],
         "the last one wins"
     );
-    step_until(&mut t, 80, "the Prism has unfolded", |t| !t.mover(prism.0).launching());
+    step_until(&mut t, 160, "the Prism has unfolded", |t| !t.mover(prism.0).launching());
     assert_eq!(
         (t.pos(prism.0), charges(&t, prism)),
         (from, CHARGES),

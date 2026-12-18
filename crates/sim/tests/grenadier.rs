@@ -24,7 +24,7 @@ const GRENADIER: ObjectKind = ObjectKind::Grenadier;
 /// `> AttackAttributes`.
 const RADIUS: f32 = 40.0;
 /// `> AttackAttributes`.
-const CYCLE: Tick = 40;
+const CYCLE: Tick = 80;
 
 /// 16 × 10 open tiles.
 fn open() -> String {
@@ -79,7 +79,7 @@ fn hits_on(t: &TestSim, id: ObjectId) -> Vec<(Tick, f32)> {
 /// Runs until the first launch, and returns its tick.
 fn until_launched(t: &mut TestSim) -> Tick {
     while launches(t).is_empty() {
-        assert!(t.sim().tick() < 100, "nothing was thrown\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 200, "nothing was thrown\n{}", t.ascii(None));
         t.step();
     }
     t.sim().tick()
@@ -89,7 +89,7 @@ fn until_launched(t: &mut TestSim) -> Tick {
 /// `systems/units.md > Infantry relationships > Projectile speeds`), with the real kind on both sides: player 1's
 /// Grenadier attacks player 2's, 4 grid units east.
 /// The grenade leaves at the end of the thrower's Firing for where the target stood at the end of its Aiming, and lands
-/// 8 ticks later. A target that stands takes its share of the blast (its FullArmor is 0), the whole of it inside the
+/// 16 ticks later. A target that stands takes its share of the blast (its FullArmor is 0), the whole of it inside the
 /// 40 su circle.
 #[test]
 fn a_grenade_takes_half_a_second_over_four_grid_units() {
@@ -102,11 +102,11 @@ fn a_grenade_takes_half_a_second_over_four_grid_units() {
         .spawn_unit_at(1, GRENADIER, P2, stood)
         .order_at(2, P1, &[thrower], OrderKind::Attack(target), false);
     let launched = until_launched(&mut t);
-    let lands_at = launched + 8;
-    assert_eq!(launches(&t), [(launched, thrower, from, stood, lands_at)], "8 ticks");
+    let lands_at = launched + 16;
+    assert_eq!(launches(&t), [(launched, thrower, from, stood, lands_at)], "16 ticks");
     assert_eq!(
-        flight_ticks(from, from + Vec2::new(320.0, 0.0), Some(32.0)),
-        10,
+        flight_ticks(from, from + Vec2::new(320.0, 0.0), Some(16.0)),
+        20,
         "5 grid units: 0.625 s"
     );
     t.run_until(lands_at - 1);
@@ -123,9 +123,9 @@ fn a_grenade_takes_half_a_second_over_four_grid_units() {
 }
 
 /// `> AttackAttributes`. At a Peacekeeper of player 2's that stands 3 grid units off, player 1's Grenadier throws a
-/// grenade every 40 ticks, each landing on it 6 ticks after it leaves (192 su at 32 su a tick).
+/// grenade every 80 ticks, each landing on it 12 ticks after it leaves (192 su at 16 su a tick).
 #[test]
-fn it_throws_a_grenade_every_40_ticks_at_a_target_that_stands() {
+fn it_throws_a_grenade_every_80_ticks_at_a_target_that_stands() {
     let from = Vec2::new(200.0, 320.0);
     let at = from + Vec2::new(192.0, 0.0);
     let (thrower, target) = (ObjectId(1), ObjectId(2));
@@ -135,12 +135,12 @@ fn it_throws_a_grenade_every_40_ticks_at_a_target_that_stands() {
         .spawn_unit_at(1, ObjectKind::Peacekeeper, P2, at)
         .order_at(2, P1, &[thrower], OrderKind::Attack(target), false);
     let first = until_launched(&mut t);
-    assert_eq!(flight_ticks(from, at, Some(32.0)), 6);
-    t.run_until(first + 3 * CYCLE + 6);
+    assert_eq!(flight_ticks(from, at, Some(16.0)), 12);
+    t.run_until(first + 3 * CYCLE + 12);
     let thrown: Vec<Tick> = launches(&t).iter().map(|launch| launch.0).collect();
     assert_eq!(thrown, [0, 1, 2, 3].map(|n| first + n * CYCLE));
     let landed: Vec<Tick> = hits_on(&t, target).iter().map(|hit| hit.0).collect();
-    assert_eq!(landed, thrown.iter().map(|tick| tick + 6).collect::<Vec<_>>());
+    assert_eq!(landed, thrown.iter().map(|tick| tick + 12).collect::<Vec<_>>());
     assert_eq!(CYCLE as f32 / TICKS_PER_SECOND as f32, 2.5, "2.5 s");
     assert!(
         t.sim().object(target).is_some(),
@@ -180,7 +180,7 @@ fn a_blast_over_a_hidden_hideout_does_about_93_and_tells_its_thrower_nothing() {
     assert_eq!(validate(&t, P2, throw.clone()), Ok(()));
     t.at(2, P2, throw);
     let launched = until_launched(&mut t);
-    let lands_at = launched + flight_ticks(from, centre, Some(32.0));
+    let lands_at = launched + flight_ticks(from, centre, Some(16.0));
     assert_eq!(launches(&t), [(launched, thrower, from, centre, lands_at)]);
     let revealed = |t: &TestSim| t.sim().vision().player(P1).unwrap().is_revealed(thrower);
     t.run_until(lands_at - 1);
@@ -272,6 +272,6 @@ fn concussive_charges_leave_the_normal_grenade_as_it_was() {
         )
         .order_at(2, P1, &[ObjectId(1)], OrderKind::Attack(ObjectId(2)), false);
     let launched = until_launched(&mut t);
-    t.run_until(launched + 8);
-    assert_eq!(blasts(&t), [(launched + 8, stood, RADIUS)]);
+    t.run_until(launched + 16);
+    assert_eq!(blasts(&t), [(launched + 16, stood, RADIUS)]);
 }

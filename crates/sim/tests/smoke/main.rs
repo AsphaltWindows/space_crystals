@@ -23,7 +23,7 @@ const BATTERY: ObjectId = ObjectId(2);
 /// Player 2's Shadebringer north of the wall, 350 su from the Battery: within its SightRange of 6 grid units.
 const EYE: ObjectId = ObjectId(4);
 /// `core/vision.md > Attacks from outside vision`: 1.5 s.
-const REVEAL_TICKS: Tick = 24;
+const REVEAL_TICKS: Tick = 48;
 
 /// The wall's line, and where the Battery and the eye stand across it.
 const WALL_Y: f32 = 768.0;
@@ -82,17 +82,17 @@ fn state(t: &TestSim, player: PlayerId, at: Vec2) -> VisibilityState {
 /// Runs until the layer has driven past x = 1100, its wall laid from its start to there.
 fn walled(t: &mut TestSim) {
     while t.sim().object(LAYER).unwrap().pos.x < 1100.0 {
-        assert!(t.sim().tick() < 300, "the layer drives east");
+        assert!(t.sim().tick() < 600, "the layer drives east");
         t.step();
     }
 }
 
-/// Runs until the layer has parked at its goal, near it and at rest for 5 ticks (its move order stays on it once it
+/// Runs until the layer has parked at its goal, near it and at rest for 10 ticks (its move order stays on it once it
 /// arrives), and gives that tick.
 fn park(t: &mut TestSim) -> Tick {
     let mut still = 0;
-    while still < 5 {
-        assert!(t.sim().tick() < 400, "the layer parks");
+    while still < 10 {
+        assert!(t.sim().tick() < 800, "the layer parks");
         t.step();
         let o = t.sim().object(LAYER).unwrap();
         still = if o.pos.x > 1500.0 && o.pos == o.prev_pos {
@@ -124,7 +124,7 @@ fn a_unit_behind_a_wall_of_smoke_is_unseen_until_it_clears() {
         VisibilityState::Visible,
         "this side"
     );
-    t.run_until(laid + 200);
+    t.run_until(laid + 400);
     assert!(sees(&t, P2, BATTERY), "seen again once the wall clears");
 }
 
@@ -139,12 +139,12 @@ fn a_unit_inside_smoke_sees_nothing() {
         t.sim().patches().covers(sc_sim::defs::PatchKind::Smoke, at),
         "in its smoke"
     );
-    t.run_until(parked + 20);
+    t.run_until(parked + 40);
     for dx in [-128.0, 0.0, 128.0] {
         assert_eq!(state(&t, P1, at + Vec2::new(dx, 0.0)), VisibilityState::Explored);
     }
-    t.at(parked + 21, P1, press(LAYER, Ability::Cover { on: false }));
-    t.run_until(parked + 21 + 200);
+    t.at(parked + 41, P1, press(LAYER, Ability::Cover { on: false }));
+    t.run_until(parked + 41 + 400);
     assert_eq!(
         state(&t, P1, at),
         VisibilityState::Visible,
@@ -201,7 +201,7 @@ fn a_unit_with_its_centre_just_inside_the_smoke_is_seen_by_a_clear_tile_under_it
     let north_eye = SpawnAt::Point(Vec2::new(1600.0, 568.0));
     let mut t = field(|b| b.spawn(ObjectKind::Shadebringer, Some(P2), north_eye));
     let parked = park(&mut t);
-    t.run_until(parked + 5);
+    t.run_until(parked + 10);
     let at = t.sim().object(LAYER).unwrap().pos;
     let smoke = |p: Vec2| t.sim().patches().covers(PatchKind::Smoke, p);
     assert!(smoke(at), "its centre in its smoke");
@@ -237,7 +237,7 @@ fn a_laser_battery_firing_from_behind_smoke_is_revealed_after_each_hit() {
     let start = t.sim().tick();
     t.at(start + 1, P1, order(BATTERY, OrderKind::Attack(EYE)));
     let mut hits: Vec<Tick> = Vec::new();
-    for tick in start + 1..start + 120 {
+    for tick in start + 1..start + 240 {
         t.step();
         hits = (t.events().iter())
             .filter_map(|(at, e)| matches!(*e, SimEvent::Hit { attacker, .. } if attacker == BATTERY).then_some(*at))
@@ -252,8 +252,8 @@ fn a_laser_battery_firing_from_behind_smoke_is_revealed_after_each_hit() {
 /// A wall across the whole map with a one-tile gap, its smoke laid over the gap by a Shadebringer of player 2's that
 /// drives through it, and then a Missile Turret of player 2's put in the gap, which no unit of player 1 sees: a Militant
 /// of player 1's ordered through the gap bumps into the turret, learns nothing from that, plans straight through it again
-/// and bumps again until its re-plans run out, and its Move fails, 104 ticks after its first bump (measured here from the
-/// order, which the first bump follows by about 20 ticks: 125 in all). Its box never overlaps the turret's tile
+/// and bumps again until its re-plans run out, and its Move fails, 208 ticks after its first bump (measured here from the
+/// order, which the first bump follows by about 40 ticks: 250 in all). Its box never overlaps the turret's tile
 /// (`systems/controls/behaviors.md > PathKnowledge`).
 ///
 /// The Militant sent is the one put 100 su west of the gap with the turret, the fourth object; the one the scenario
@@ -292,7 +292,7 @@ fn a_unit_bumping_into_a_structure_it_cannot_see_replans_into_it_and_its_move_fa
     t.at(2, P2, order(layer, move_to(wall_x + 300.0, row_y)));
     t.run_until(2);
     while t.sim().object(layer).unwrap().pos.x < wall_x + 150.0 {
-        assert!(t.sim().tick() < 400, "the layer drives through the gap");
+        assert!(t.sim().tick() < 800, "the layer drives through the gap");
         t.step();
     }
     // The turret and a Militant of player 1's appear in the smoke, and the Militant is sent through at once.
@@ -339,7 +339,7 @@ fn a_unit_bumping_into_a_structure_it_cannot_see_replans_into_it_and_its_move_fa
         .half_extents()
         .expect("a unit has a box");
     let mut failed = None;
-    for tick in ordered..ordered + 500 {
+    for tick in ordered..ordered + 1000 {
         t.step();
         let p = t.sim().object(militant).unwrap().pos;
         assert!(
@@ -362,8 +362,8 @@ fn a_unit_bumping_into_a_structure_it_cannot_see_replans_into_it_and_its_move_fa
     }
     let failed = failed.expect("its Move fails");
     assert!(
-        (90..=130).contains(&(failed - ordered)),
-        "about 104 ticks: {}",
+        (180..=260).contains(&(failed - ordered)),
+        "about 208 ticks: {}",
         failed - ordered
     );
 }
@@ -418,7 +418,7 @@ fn smoke_out_of_a_players_sight_is_not_in_their_haze() {
 fn the_owner_sees_the_haze_round_its_shadebringer_parked_in_its_smoke() {
     let mut t = field(|b| b);
     let parked = park(&mut t);
-    t.run_until(parked + 20);
+    t.run_until(parked + 40);
     let at = t.sim().object(LAYER).unwrap().pos;
     for dx in [-256.0, -128.0, 0.0] {
         let tile = at + Vec2::new(dx, 0.0);

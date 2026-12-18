@@ -8,7 +8,7 @@
 //!   doesn't: the owner's lingering ghost, whose build then fails on arrival;
 //! - `during`: the reserved area against the owner's ghosts and builds and against an enemy's, the old tier's transit,
 //!   exits and Tunnel Space, a cancel, the Tunnel destroyed;
-//! - `completion`: the 480 frames, the HP, Tunnel Space, a neutral expansion reclaimed, and a game
+//! - `completion`: the 960 frames, the HP, Tunnel Space, a neutral expansion reclaimed, and a game
 //!   saved mid-upgrade.
 //!
 //! Every test runs under the invariants of `TestSim`, the operation invariant O1 among them (an upgrading Tunnel is in
@@ -35,9 +35,9 @@ const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 /// (1, 5) to (10, 14).
 const T1: ObjectId = ObjectId(1);
 
-/// An upgrade's frames, to Tier 2 and to Tier 3 (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: 480
+/// An upgrade's frames, to Tier 2 and to Tier 3 (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`: 960
 /// frames, 30 seconds).
-const FRAMES: Tick = 480;
+const FRAMES: Tick = 960;
 
 fn flat(w: usize, h: usize) -> String {
     vec![".".repeat(w); h].join("\n")

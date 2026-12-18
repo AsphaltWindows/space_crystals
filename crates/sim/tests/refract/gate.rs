@@ -20,10 +20,10 @@ fn refused_without_its_technology() {
     assert!(starts(&t).is_empty() && !hidden(&t, UNIT));
 }
 
-/// Cast in tick 2, Refract is refused while its cooldown runs (`Reject::CoolingDown`), through tick 481 (480 frames
-/// from the cast, its time over long since), a press in tick 481 doing nothing; a press in tick 482 refracts again.
+/// Cast in tick 2, Refract is refused while its cooldown runs (`Reject::CoolingDown`), through tick 961 (960 frames
+/// from the cast, its time over long since), a press in tick 961 doing nothing; a press in tick 962 refracts again.
 #[test]
-fn refused_while_cooling_down_then_allowed_480_frames_from_the_cast() {
+fn refused_while_cooling_down_then_allowed_960_frames_from_the_cast() {
     let mut t = game(&[(BIKE, P1, AT)], true, false);
     t.ability_at(2, P1, &[UNIT], REFRACT).run_until(2);
     assert_eq!(validate(&t, P1, cast(&[UNIT])), Err(Reject::CoolingDown));
@@ -32,18 +32,18 @@ fn refused_while_cooling_down_then_allowed_480_frames_from_the_cast() {
     assert_eq!(
         validate(&t, P1, cast(&[UNIT])),
         Err(Reject::CoolingDown),
-        "for tick 481"
+        "for tick 961"
     );
     t.ability_at(2 + COOLDOWN - 1, P1, &[UNIT], REFRACT)
         .run_until(2 + COOLDOWN - 1);
-    assert_eq!(validate(&t, P1, cast(&[UNIT])), Ok(()), "for tick 482");
+    assert_eq!(validate(&t, P1, cast(&[UNIT])), Ok(()), "for tick 962");
     t.ability_at(2 + COOLDOWN, P1, &[UNIT], REFRACT).run_until(2 + COOLDOWN);
     assert_eq!(starts(&t), [(2, UNIT), (2 + COOLDOWN, UNIT)]);
 }
 
 /// Player 1's bike refracts in tick 1095; player 1's Shield Battery, with its 100 energy at tick 1100, holds it in
-/// stasis from tick 1101 for the Stasis Shield's time `s`: its Refract and its cooldown stand still meanwhile, so the
-/// Refract ends `s` ticks later than it would have (tick 1174), and the cast is allowed again `s` ticks later than 480
+/// stasis from tick 2201 for the Stasis Shield's time `s`: its Refract and its cooldown stand still meanwhile, so the
+/// Refract ends `s` ticks later than it would have (tick 2374), and the cast is allowed again `s` ticks later than 960
 /// frames from the cast.
 #[test]
 fn stasis_pauses_its_time_and_its_cooldown() {
@@ -63,16 +63,16 @@ fn stasis_pauses_its_time_and_its_cooldown() {
         .find_map(|s| s.on_unit(OnUnitEffect::Stasis))
         .expect("its Stasis Shield");
     let s = stasis.time;
-    let cast_at = 1095;
+    let cast_at = 2189;
     t.ability_at(cast_at, P1, &[UNIT], REFRACT);
     let shield = Ability::CastOn {
         spell: OnUnitEffect::Stasis,
         target: UNIT,
     };
-    t.ability_at(1101, P1, &[battery], shield).run_until(1101);
+    t.ability_at(2201, P1, &[battery], shield).run_until(2201);
     assert!(sc_sim::stasis::holds(t.sim().object(UNIT).expect("alive")), "in stasis");
     let left = refract::left(t.sim().object(UNIT).expect("alive"));
-    t.run_until(1101 + s - 2);
+    t.run_until(2201 + s - 2);
     assert!(
         sc_sim::stasis::holds(t.sim().object(UNIT).expect("alive")),
         "still in stasis"

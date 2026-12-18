@@ -14,7 +14,7 @@ use sc_sim::{
 };
 
 /// An upgrade's frames (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`).
-const FRAMES: Tick = 480;
+const FRAMES: Tick = 960;
 
 /// The skirmish's opening line without the Optics Lab, its starting Tunnel upgrading once the Supplies cover it: the
 /// starting Supply builds the second Tunnel, and its builder's first two Supplies pay for the upgrade
@@ -35,7 +35,7 @@ fn the_line_upgrades_its_starting_tunnel_with_the_supplies_its_agent_gathers() {
         .map(|o| o.id)
         .expect("the starting Tunnel");
     let (mut supplied, mut started, mut completed) = (Vec::new(), None, None);
-    while completed.is_none() && sim.tick() < 4 * 960 {
+    while completed.is_none() && sim.tick() < 8 * 960 {
         let tick = sim.tick() + 1;
         let commands = line.commands(&sim);
         for c in &commands {
@@ -83,7 +83,7 @@ fn the_line_upgrades_its_starting_tunnel_with_the_supplies_its_agent_gathers() {
     assert_eq!(
         completed,
         Some((ordered + FRAMES - 1, first, 2)),
-        "and completes 480 frames later"
+        "and completes 960 frames later"
     );
     let tunnel = sim.object(first).expect("the starting Tunnel");
     assert_eq!(tunnel.max_hp(), Some(800.0), "Tier 2: HP 800");

@@ -19,9 +19,9 @@ fn ends(t: &TestSim, id: ObjectId) -> BTreeMap<(i64, i64), Tick> {
 /// A Shadebringer driving east from (320, 800) to (1700, 800) with its Sludge on from tick 2 lays its trail behind it,
 /// on its way: each new patch at its rear edge (its centre less half its 56 su length, along its facing) where the
 /// tick's move left it, a disc 48 su across, the next once that edge is 24 su from it (the trail's discs 24 to 32 su
-/// apart at its top speed of 8 su a tick), the last laid again until then; it is never in the sludge it lays, and never
+/// apart at its top speed of 4 su a tick), the last laid again until then; it is never in the sludge it lays, and never
 /// slowed. Every patch is on the ground for 10 s from the tick it was last laid, and gone in the tick after; its tank
-/// empty in tick 161, 10 s on, the trail ends there, the last patch gone 10 s later.
+/// empty in tick 641, 20 s on, the trail ends there, the last patch gone 10 s later.
 #[test]
 fn the_trail_is_laid_behind_a_driving_shadebringer_48_su_wide_each_patch_lasting_10_s() {
     let mut t = started(field().spawn(SHADEBRINGER, Some(P1), point(320.0, 800.0)));
@@ -77,7 +77,7 @@ fn the_trail_is_laid_behind_a_driving_shadebringer_48_su_wide_each_patch_lasting
     }
     assert!(t.sim().patches().is_empty(), "all gone");
     assert!(centres.len() >= 40, "{} patches", centres.len());
-    assert_eq!(centres[0], Vec2::new(321.0 - HALF_LENGTH, 800.0), "its first move's");
+    assert_eq!(centres[0], Vec2::new(320.25 - HALF_LENGTH, 800.0), "its first move's");
 }
 
 /// Backing up (`systems/controls/commands.md > Reverse`), the Shadebringer lays its trail at its front, behind its
@@ -88,11 +88,11 @@ fn backing_up_the_shadebringer_lays_its_trail_at_its_front() {
     let mut t = started(field().spawn(SHADEBRINGER, Some(P1), point(1200.0, 800.0)));
     let sb = id(1);
     t.at(2, P1, order(&[sb], OrderKind::Reverse(Vec2::new(700.0, 800.0))));
-    t.at(10, P1, press(&[sb], sludge(true)));
-    run_until(&mut t, 9);
+    t.at(20, P1, press(&[sb], sludge(true)));
+    run_until(&mut t, 19);
     assert!(object(&t, sb).pos.x < 1200.0, "backing up");
     let mut fronts = 0;
-    while t.sim().tick() < 120 {
+    while t.sim().tick() < 240 {
         let before = ends(&t, sb);
         t.step();
         let o = object(&t, sb);

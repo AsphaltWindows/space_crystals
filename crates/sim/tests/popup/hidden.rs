@@ -35,7 +35,7 @@ fn lowered_the_enemy_doesnt_see_it_and_rising_it_does() {
             .record(POPUP)
             .is_some()
     };
-    for _ in 0..20 {
+    for _ in 0..40 {
         let o = object(&t, POPUP);
         assert_eq!(o.popup, Some(PopUp::LOWERED));
         assert!(t.sim().hidden_from(o, P2) && !t.sim().hidden_from(o, P1));
@@ -61,10 +61,10 @@ fn lowered_the_enemy_doesnt_see_it_and_rising_it_does() {
     assert!(!t.sim().hidden_from(o, P2) && t.sim().is_visible(P2, o));
     assert!(record(&t), "remembered like any structure seen");
     assert_eq!(gate(&t, P2, attack()), Ok(()));
-    // With auto-targeting off again it lets its target go, stands its 32 frames and goes down: hidden again, and
+    // With auto-targeting off again it lets its target go, stands its 64 frames and goes down: hidden again, and
     // player 2, which still sees the tile, drops its record.
     next_debug(&mut t, DebugCommand::SetAutoTargeting { on: false });
-    t.run(8 + 32 + 8);
+    t.run(16 + 64 + 16);
     let o = object(&t, POPUP);
     assert_eq!(o.popup, Some(PopUp::LOWERED));
     assert_eq!(t.sim().visibility(P2, SPOT), VisibilityState::Visible);
@@ -81,7 +81,7 @@ fn lowered_the_enemy_doesnt_see_it_and_rising_it_does() {
 fn its_armour_is_the_underground_one_only_while_fully_lowered() {
     let (raised, underground) = (Armor { point: 1.0, full: 1.0 }, Armor { point: 6.0, full: 6.0 });
     let mut t = with_turret().start();
-    for tick in 0..10 {
+    for tick in 0..20 {
         assert_eq!(
             object(&t, POPUP).armor(),
             underground,
@@ -94,7 +94,7 @@ fn its_armour_is_the_underground_one_only_while_fully_lowered() {
     assert!(matches!(popup(&t, POPUP), Some(PopUp::Rising(_))));
     assert_eq!(object(&t, POPUP).armor(), raised, "from the first rising frame");
     next(&mut t, P2, order(guard, OrderKind::Hold));
-    t.run(7);
+    t.run(15);
     assert!(matches!(popup(&t, POPUP), Some(PopUp::Raised { .. })));
     next_debug(&mut t, DebugCommand::Remove { id: guard });
     let mut retracted = false;

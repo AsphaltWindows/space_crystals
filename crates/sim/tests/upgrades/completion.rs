@@ -1,4 +1,4 @@
-//! Completion (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`): after 480 frames the Tunnel is at the
+//! Completion (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`): after 960 frames the Tunnel is at the
 //! target tier, its HP rising with its MaxHP, its Tunnel Space the tier's; it takes back a neutral expansion its new
 //! area now covers; and a game saved mid-upgrade goes on alike.
 
@@ -13,12 +13,12 @@ fn hp(t: &TestSim, tunnel: ObjectId) -> (Option<f32>, Option<f32>) {
 }
 
 /// A Tunnel upgrade takes 30 s. Ordered in tick 2, [`T1`]'s upgrade does a frame a tick from then, as a recipe
-/// (`docs/architecture/economy.md > Economy > Recipe timing`): the Tunnel is at Tier 1 through tick 480 and at Tier 2
-/// at the end of tick 481, the 480th; its MaxHP and HP rise together, 600/600 to 800/800
+/// (`docs/architecture/economy.md > Economy > Recipe timing`): the Tunnel is at Tier 1 through tick 960 and at Tier 2
+/// at the end of tick 961, the 960th; its MaxHP and HP rise together, 600/600 to 800/800
 /// (`factions/syndicate/tunnels.md > Tunnel > Tiers`), and its Tunnel Space by 9 (its region from 48 cells to 84, a
 /// quarter each). The same again to Tier 3: 1000/1000, and 32.
 #[test]
-fn an_upgrade_takes_480_frames_and_the_hp_and_tunnel_space_rise() {
+fn an_upgrade_takes_960_frames_and_the_hp_and_tunnel_space_rise() {
     let mut t = started(base(), 20);
     assert_eq!(
         (hp(&t, T1), tunnel_space(&t, P1)),
@@ -34,7 +34,7 @@ fn an_upgrade_takes_480_frames_and_the_hp_and_tunnel_space_rise() {
         t.step();
     }
     assert_eq!((tier(&t, T1), upgrading(&t, T1)), (2, None));
-    assert_eq!(completions(&t), [(481, T1, 2)]);
+    assert_eq!(completions(&t), [(961, T1, 2)]);
     assert_eq!(
         (hp(&t, T1), tunnel_space(&t, P1)),
         ((Some(800.0), Some(800.0)), (0, 21))
@@ -43,7 +43,7 @@ fn an_upgrade_takes_480_frames_and_the_hp_and_tunnel_space_rise() {
     next(&mut t, P1, upgrade(T1));
     assert_eq!(starts(&t)[1], (T1, 3, 3));
     t.run(FRAMES);
-    assert_eq!(completions(&t)[1], (482 + FRAMES - 1, T1, 3));
+    assert_eq!(completions(&t)[1], (962 + FRAMES - 1, T1, 3));
     assert_eq!(
         (hp(&t, T1), tunnel_space(&t, P1)),
         ((Some(1000.0), Some(1000.0)), (0, 32))
@@ -65,7 +65,7 @@ fn the_damage_stays_through_the_upgrade() {
         queue: false,
     };
     next(&mut t, P2, attack);
-    step_until(&mut t, 400, "the Guard hits the Tunnel", |t| {
+    step_until(&mut t, 800, "the Guard hits the Tunnel", |t| {
         object(t, T1).hp.is_some_and(|hp| hp < 560.0)
     });
     next(&mut t, P2, remove(id(2)));
@@ -121,10 +121,10 @@ fn a_game_saved_mid_upgrade_goes_on_alike_and_replays() {
     let mut t = started(base().spawn(TUNNEL, Some(P1), tile(24, 8)), 20);
     t.at(2, P1, upgrade(T1))
         .at(2, P1, upgrade(id(2)))
-        .at(200, P1, cancel(id(2)));
+        .at(400, P1, cancel(id(2)));
     let mut saves: Vec<(Tick, Sim)> = Vec::new();
-    while t.sim().tick() < 500 {
-        if [1, 2, 150, 200, 480].contains(&t.sim().tick()) {
+    while t.sim().tick() < 1000 {
+        if [1, 2, 300, 400, 960].contains(&t.sim().tick()) {
             let saved = serde_json::to_string(t.sim()).expect("saved");
             let loaded: Sim = serde_json::from_str(&saved).expect("loaded");
             assert_eq!(&loaded, t.sim(), "tick {}", t.sim().tick());
@@ -141,7 +141,7 @@ fn a_game_saved_mid_upgrade_goes_on_alike_and_replays() {
             );
         }
     }
-    assert_eq!(completions(&t), [(481, T1, 2)]);
+    assert_eq!(completions(&t), [(961, T1, 2)]);
     assert_eq!(cancels(&t), [(id(2), 2, 4)]);
     let json = serde_json::to_string(t.replay()).expect("saved");
     let replay: Replay = serde_json::from_str(&json).expect("loaded");

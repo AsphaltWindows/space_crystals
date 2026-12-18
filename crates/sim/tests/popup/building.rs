@@ -7,8 +7,8 @@ use sc_sim::{ConstructionCommand, PlacementProblem, TileProblem, WholeProblem};
 
 use super::*;
 
-/// Build time: 320 frames (20 s).
-const FRAMES: u32 = 320;
+/// Build time: 640 frames (20 s).
+const FRAMES: u32 = 640;
 
 /// [`base`] started, player 1 with `crystals` Space Crystals from tick 1, which has run.
 fn started(scenario: ScenarioBuilder, crystals: u32) -> TestSim {
@@ -97,13 +97,13 @@ fn the_tunnel_builds_it_behind_an_optics_lab_inside_its_area() {
     );
 }
 
-/// A turret from the ExpandMenu inside the area costs 100 SC at placement and takes 320 ticks; while a Tunnel builds a
+/// A turret from the ExpandMenu inside the area costs 100 SC at placement and takes 640 ticks; while a Tunnel builds a
 /// Laser Turret, its Expand and Upgrade are unavailable. The site is the Tunnel's one operation, underground and hidden
 /// from its first frame (`factions/syndicate/structures/laser_turret.md > Construction`), at the ConstructionHP rule's
-/// 10%; it completes at the end of its 320th tick, a lowered turret, active in its Tunnel's area, and the slot is free
+/// 10%; it completes at the end of its 640th tick, a lowered turret, active in its Tunnel's area, and the slot is free
 /// again.
 #[test]
-fn it_takes_the_operation_slot_100_crystals_and_320_frames() {
+fn it_takes_the_operation_slot_100_crystals_and_640_frames() {
     let mut t = started(base().spawn(GUARD, Some(P2), SpawnAt::Point(at(11, 8).center())), 1000);
     t.at(2, P2, order(ObjectId(3), OrderKind::Hold));
     t.run_until(10);
@@ -141,7 +141,7 @@ fn it_takes_the_operation_slot_100_crystals_and_320_frames() {
     // Supplies aside, the Upgrade is no longer refused for the slot.
     assert_ne!(gate(&t, P1, upgrade), Err(Reject::OperationUnderWay(T1)));
     // Complete, it rises at the Guard, 3 tiles away.
-    t.run(9);
+    t.run(17);
     assert!(matches!(popup(&t, site), Some(PopUp::Raised { .. })));
     assert_eq!(crystals(&t, P1), 900);
 }
@@ -156,7 +156,7 @@ fn cancelling_its_site_refunds_75() {
         tunnel: T1,
         command: TunnelCommand::Cancel,
     };
-    t.run(50);
+    t.run(100);
     next(&mut t, P1, cancel);
     assert_eq!(crystals(&t, P1), 975);
     assert_eq!(object(&t, T1).tunnel.as_ref().and_then(|state| state.operation), None);

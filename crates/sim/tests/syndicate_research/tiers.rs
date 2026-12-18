@@ -35,7 +35,7 @@ fn laser_weapons_2_wants_a_finished_tier_2_tunnel() {
     );
     let lab = of_kind(&t, ObjectKind::OpticsLab);
     next(&mut t, research(lab, Tech::LaserWeaponsL2));
-    t.run_until(t.sim().tick() + LEVEL_2_FRAMES + 8);
+    t.run_until(t.sim().tick() + LEVEL_2_FRAMES + 16);
     assert_eq!(completed(&t), vec![(lab, Tech::LaserWeaponsL2)]);
 }
 
@@ -118,6 +118,6 @@ fn losing_the_tunnel_after_level_2_is_queued_cancels_nothing() {
     next(&mut t, Command::Debug(DebugCommand::Remove { id: T2 }));
     assert!(t.sim().object(T2).is_none(), "T2 gone");
     assert!(!t.sim().owns_tunnel_tier(P1, 2), "no Tier 2 Tunnel");
-    t.run_until(t.sim().tick() + LEVEL_2_FRAMES + 8);
+    t.run_until(t.sim().tick() + LEVEL_2_FRAMES + 16);
     assert_eq!(completed(&t), vec![(lab, Tech::LaserWeaponsL2)]);
 }

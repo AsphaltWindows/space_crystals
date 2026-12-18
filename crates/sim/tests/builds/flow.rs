@@ -40,7 +40,7 @@ fn load(t: &TestSim, n: u32) -> u32 {
 /// order pays the price at once (1 Supply, for Tunnel 1) and leaves a ghost, its owner's only, which counts for the
 /// price. On arrival the site appears with the Agent inside, at 60 HP, 10% of the Tunnel's 600 (`core/entities.md >
 /// ConstructionHP Rule`), the ghost gone and nothing refunded. Its maximum grows a frame a tick while the damage it
-/// took stays taken, and 480 ticks later (`factions/syndicate/tunnels.md > Cost Scaling > Construction Time`) it is a
+/// took stays taken, and 960 ticks later (`factions/syndicate/tunnels.md > Cost Scaling > Construction Time`) it is a
 /// Tunnel in operation at 600 less that damage: it gives Tunnel Space, and the Agent is in the network, free to leave
 /// at once: a finished Tunnel's builder is ejected with no delay, in the tick after the Tunnel's completion and out in
 /// that tick, where a unit that walked in would wait out its 2 s transit delay (`factions/syndicate/tunnels.md >
@@ -75,7 +75,7 @@ fn the_order_pays_at_once_and_the_site_grows_into_a_tunnel() {
     // Player 2's Guard hits it once or twice, and stops.
     next(&mut t, P2, order(&[3], OrderKind::Attack(site), false));
     let hurt = |t: &TestSim| object(t, site).hp < object(t, site).max_hp();
-    step_until(&mut t, 100, "the Guard hits the site", hurt);
+    step_until(&mut t, 200, "the Guard hits the site", hurt);
     next(&mut t, P2, order(&[3], OrderKind::Stop, false));
     let damage = |t: &TestSim| {
         let s = object(t, site);
@@ -83,8 +83,8 @@ fn the_order_pays_at_once_and_the_site_grows_into_a_tunnel() {
     };
     let taken = damage(&t);
     assert!(taken > 0.0);
-    while t.sim().tick() < started + 480 {
-        assert!(object(&t, site).is_site(), "complete before tick {}", started + 480);
+    while t.sim().tick() < started + 960 {
+        assert!(object(&t, site).is_site(), "complete before tick {}", started + 960);
         assert_eq!(tunnel_space(&t, P1), 12, "a site gives no Tunnel Space");
         step(&mut t);
         assert!(
@@ -101,7 +101,7 @@ fn the_order_pays_at_once_and_the_site_grows_into_a_tunnel() {
         SimEvent::SiteCompleted { site: done, worker } => Some((*tick, done, worker)),
         _ => None,
     });
-    assert_eq!(completed, Some((started + 480, site, id(2))));
+    assert_eq!(completed, Some((started + 960, site, id(2))));
     assert_eq!(inside(&t, P1), [id(2)]);
     assert_eq!(tunnel_space(&t, P1), 24);
     assert_eq!((supplies(&t, P1), price(&t, P1)), (4, 2));
@@ -109,7 +109,7 @@ fn the_order_pays_at_once_and_the_site_grows_into_a_tunnel() {
     let held = t.sim().held_unit(id(2)).expect("inside");
     assert_eq!(
         (held.place, held.since, held.entered),
-        (Place::Network, started + 480, false)
+        (Place::Network, started + 960, false)
     );
     assert_eq!(gate(&t, P1, eject(site)), Ok(()));
     next(&mut t, P1, eject(site));
@@ -120,7 +120,7 @@ fn the_order_pays_at_once_and_the_site_grows_into_a_tunnel() {
         };
         (*e == out).then_some(*tick)
     });
-    assert_eq!(left, Some(started + 481), "out in the tick of the Eject");
+    assert_eq!(left, Some(started + 961), "out in the tick of the Eject");
     assert!(t.sim().object(id(2)).is_some(), "on the map");
 }
 
@@ -150,7 +150,7 @@ fn the_site_does_nothing_but_cancel() {
     let drop_off = order(&[4], OrderKind::DropOff(T1), false);
     assert_eq!(gate(&t, P1, drop_off), Err(Reject::NothingToDeliver));
 
-    run_until(&mut t, started + 480);
+    run_until(&mut t, started + 960);
     assert!(object(&t, site).is_operational());
     assert_eq!(gate(&t, P1, order(&[4], OrderKind::Enter(site), false)), Ok(()));
     let drop_off = order(&[4], OrderKind::DropOff(site), false);
@@ -171,7 +171,7 @@ fn the_agent_inside_keeps_its_load_and_is_out_of_reach() {
     t.without_auto_targeting().debug_at(1, supplies_of(P1, 5));
     step(&mut t);
     next(&mut t, P1, order(&[2], OrderKind::Gather(id(5)), false));
-    step_until(&mut t, 300, "Agent 2 mines a load", |t| load(t, 2) > 0);
+    step_until(&mut t, 600, "Agent 2 mines a load", |t| load(t, 2) > 0);
     let carried = load(&t, 2);
     next(&mut t, P1, build(&[2], SITE, false));
     let (started, site) = until_started(&mut t, 2);
@@ -183,11 +183,11 @@ fn the_agent_inside_keeps_its_load_and_is_out_of_reach() {
         Err(Reject::UnknownObject(id(2)))
     );
 
-    run_until(&mut t, started + 480);
+    run_until(&mut t, started + 960);
     assert_eq!(inside(&t, P1), [id(2)]);
     assert_eq!(load(&t, 2), carried);
     next(&mut t, P1, eject(site));
-    step_until(&mut t, 100, "the Agent comes out", |t| t.sim().object(id(2)).is_some());
+    step_until(&mut t, 200, "the Agent comes out", |t| t.sim().object(id(2)).is_some());
     assert_eq!(load(&t, 2), carried);
 }
 
@@ -196,7 +196,7 @@ fn the_agent_inside_keeps_its_load_and_is_out_of_reach() {
 fn a_site_in_the_fog_is_remembered_at_the_progress_last_seen() {
     let mut t = field();
     let (started, site) = with_site(&mut t);
-    run_until(&mut t, started + 100);
+    run_until(&mut t, started + 200);
     let record = |t: &TestSim| (t.sim().vision().player(P2)?.record(site)).cloned();
     let guard_to = |x, y| DebugCommand::SetPosition {
         id: id(3),
@@ -222,7 +222,7 @@ fn a_site_in_the_fog_is_remembered_at_the_progress_last_seen() {
     assert!(progress.ratio() > 0.2 && progress.ratio() < 0.5, "{progress:?}");
     assert_eq!((remembered.hp, remembered.max_hp()), (hp, max_hp));
 
-    run_until(&mut t, started + 480);
+    run_until(&mut t, started + 960);
     assert!(!object(&t, site).is_site(), "finished out of sight");
     let still = record(&t).expect("remembered");
     assert_eq!((still.seen, still.site, still.hp), (tick, Some(progress), hp));
@@ -273,7 +273,7 @@ fn a_destroyed_site_loses_its_supplies_and_lets_the_agent_out() {
     step(&mut t);
     let guards: Vec<u32> = (site.0 + 1..=site.0 + 6).collect();
     next(&mut t, P2, order(&guards, OrderKind::Attack(site), false));
-    step_until(&mut t, 400, "the Guards destroy the site", |t| {
+    step_until(&mut t, 800, "the Guards destroy the site", |t| {
         t.sim().object(site).is_none()
     });
     let died = t
@@ -342,7 +342,7 @@ fn an_enemy_unit_sent_across_a_site_goes_round_it() {
     let lo = Vec2::new(p.origin.x as f32, p.origin.y as f32) * 64.0;
     let hi = lo + Vec2::new(p.w as f32, p.h as f32) * 64.0;
     let half = GUARD.def().half_extents().expect("a unit");
-    // Shorter than its 480 ticks of construction, so it is a site all the way.
+    // Shorter than its 960 ticks of construction, so it is a site all the way.
     for _ in 0..400 {
         let pos = object(&t, id(3)).pos;
         let over = pos.x - half.x < hi.x && pos.x + half.x > lo.x && pos.y - half.y < hi.y && pos.y + half.y > lo.y;

@@ -1,5 +1,5 @@
-//! The surge's cycle (`factions/syndicate/units/laser_battery.md > Attack: constant beam with surges`): Aim 2 +
-//! Firing 2 + Cooldown 2 + Reload 10, 16 frames.
+//! The surge's cycle (`factions/syndicate/units/laser_battery.md > Attack: constant beam with surges`): Aim 4 +
+//! Firing 4 + Cooldown 4 + Reload 20, 32 frames.
 
 use sc_sim::AttackPhase;
 
@@ -10,16 +10,16 @@ fn phase(t: &TestSim) -> Option<AttackPhase> {
     object(t, UNIT).attack.as_ref().and_then(|a| a.phase)
 }
 
-/// Held on one target, a surge every 16 frames, each after an aim of its own; a new Battery starts full, and its
+/// Held on one target, a surge every 32 frames, each after an aim of its own; a new Battery starts full, and its
 /// surges are full ones from the first.
 #[test]
-fn held_on_one_target_it_surges_every_16_frames_each_after_its_aim() {
+fn held_on_one_target_it_surges_every_32_frames_each_after_its_aim() {
     let mut t = against_a_factory(BATTERY);
     assert_eq!(charge(&t), 100.0, "a new Battery is full");
     give(&mut t, order(attack(TARGET), false));
     let mut aiming = Vec::new();
     while surges_on(&t, TARGET, ARMOR).len() < 6 {
-        assert!(t.sim().tick() < 400, "{:?}", surges_on(&t, TARGET, ARMOR));
+        assert!(t.sim().tick() < 800, "{:?}", surges_on(&t, TARGET, ARMOR));
         t.step();
         if matches!(phase(&t), Some(AttackPhase::Aiming { .. })) {
             aiming.push(t.sim().tick());
@@ -31,7 +31,7 @@ fn held_on_one_target_it_surges_every_16_frames_each_after_its_aim() {
         "full surges: {surges:?}"
     );
     for pair in surges.windows(2) {
-        assert_eq!(pair[1].0 - pair[0].0, 16, "a surge every 16 frames: {pair:?}");
+        assert_eq!(pair[1].0 - pair[0].0, 32, "a surge every 32 frames: {pair:?}");
         assert!(
             aiming.iter().any(|&tick| pair[0].0 < tick && tick < pair[1].0),
             "an aim between {pair:?}: {aiming:?}"
@@ -40,9 +40,9 @@ fn held_on_one_target_it_surges_every_16_frames_each_after_its_aim() {
 }
 
 /// The target killed, with another enemy in the arc: the first surge at it comes one cycle after the last at the
-/// dead one, 16 frames.
+/// dead one, 32 frames.
 #[test]
-fn after_a_kill_the_next_target_is_surged_16_frames_after_the_last() {
+fn after_a_kill_the_next_target_is_surged_32_frames_after_the_last() {
     let other = ObjectId(3);
     let mut t = field(BATTERY, |b| {
         let pk = |b: ScenarioBuilder, dy: f32| {
@@ -61,12 +61,12 @@ fn after_a_kill_the_next_target_is_surged_16_frames_after_the_last() {
         if !hits.is_empty() {
             break hits;
         }
-        assert!(t.sim().tick() < 400, "no surge at the other");
+        assert!(t.sim().tick() < 800, "no surge at the other");
         t.step();
     };
     assert!(t.sim().object(TARGET).is_none(), "the first is dead");
     let last = *surges_on(&t, TARGET, 1.0).last().unwrap();
-    assert_eq!(on_other[0].0 - last.0, 16, "{last:?}, then {on_other:?}");
+    assert_eq!(on_other[0].0 - last.0, 32, "{last:?}, then {on_other:?}");
 }
 
 /// Aiming is interruptible, as every weapon's: a Stop during the aim fires no surge and spends no charge.
@@ -75,11 +75,11 @@ fn a_stop_during_the_aim_fires_no_surge_and_spends_no_charge() {
     let mut t = against_a_factory(BATTERY);
     give(&mut t, order(attack(TARGET), false));
     while !matches!(phase(&t), Some(AttackPhase::Aiming { .. })) {
-        assert!(t.sim().tick() < 60, "it aims");
+        assert!(t.sim().tick() < 120, "it aims");
         t.step();
     }
     give(&mut t, order(OrderKind::Stop, false));
-    t.run(40);
+    t.run(80);
     assert_eq!(surges_on(&t, TARGET, ARMOR), [], "no surge");
     assert_eq!(charge(&t), 100.0, "no charge spent");
 }

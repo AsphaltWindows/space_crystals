@@ -6,10 +6,10 @@ use sc_sim::defs::Armor;
 
 use super::*;
 
-/// The decay of a neutral turret from full HP, `ticks` ticks of it: its 300 HP over 1600 ticks, 1% of its MaxHP a
+/// The decay of a neutral turret from full HP, `ticks` ticks of it: its 300 HP over 100 s, 1% of its MaxHP a
 /// second (`sc_sim::tuning::tunnel::Tunnel::decay_percent_per_second`), 3 HP a second.
 fn decayed(ticks: u32) -> f32 {
-    300.0 - 300.0 * ticks as f32 / 1600.0
+    300.0 - 3.0 * ticks as f32 / sc_sim::units::TICKS_PER_SECOND as f32
 }
 
 /// Whether `hp` is `expected`, to a thousandth of an HP.
@@ -49,7 +49,7 @@ fn its_tunnel_lost_it_drops_neutral_for_all_never_fires_and_decays_until_a_new_t
     next_debug(&mut t, spawn(GUARD, P2, east(4.0)));
     let guard = newest(&t);
     next(&mut t, P2, order(guard, OrderKind::Hold));
-    t.run_until(20);
+    t.run_until(40);
     assert_eq!(shots(&t, POPUP).len(), 1);
     assert!(matches!(popup(&t, POPUP), Some(PopUp::Raised { .. })));
     assert!(blocked(&t));
@@ -76,13 +76,13 @@ fn its_tunnel_lost_it_drops_neutral_for_all_never_fires_and_decays_until_a_new_t
         assert_eq!(record.map(|r| (r.kind, r.owner)), Some((TURRET, None)), "{player:?}");
     }
     assert!(about(hp(&t), decayed(1)), "{}", hp(&t));
-    t.run_until(fell + 16);
-    let a_second_in = hp(&t);
-    assert!(about(a_second_in, decayed(17)), "{a_second_in}");
     t.run_until(fell + 32);
+    let a_second_in = hp(&t);
+    assert!(about(a_second_in, decayed(33)), "{a_second_in}");
+    t.run_until(fell + 64);
     assert!(about(a_second_in - hp(&t), 3.0), "3 HP a second");
-    t.run_until(fell + 160);
-    assert!(about(hp(&t), decayed(161)), "{}", hp(&t));
+    t.run_until(fell + 320);
+    assert!(about(hp(&t), decayed(321)), "{}", hp(&t));
     assert_eq!(shots(&t, POPUP).len(), 1, "it never fired again");
     assert_eq!(popup(&t, POPUP), Some(PopUp::LOWERED));
     assert!(t.sim().object(guard).is_some_and(|o| o.owner == Some(P2)));
@@ -97,7 +97,7 @@ fn its_tunnel_lost_it_drops_neutral_for_all_never_fires_and_decays_until_a_new_t
     let completed =
         |t: &TestSim| (t.events().iter()).any(|(_, e)| matches!(e, SimEvent::SiteCompleted { site, .. } if site.0 > 6));
     while !completed(&t) {
-        assert!(t.sim().tick() < fell + 1500, "the new Tunnel completes");
+        assert!(t.sim().tick() < fell + 3000, "the new Tunnel completes");
         assert_eq!(object(&t, POPUP).owner, None, "neutral while the Tunnel is a site");
         t.step();
     }
@@ -115,7 +115,7 @@ fn its_tunnel_lost_it_drops_neutral_for_all_never_fires_and_decays_until_a_new_t
         about(left, decayed(back - fell)),
         "{left}: no decay in the tick it is taken back"
     );
-    t.run(30);
+    t.run(60);
     assert!(shots(&t, POPUP).iter().any(|&tick| tick > back), "it fires again");
     assert_eq!(hp(&t), left, "no more decay");
 }
@@ -133,7 +133,7 @@ fn a_turret_outside_its_owners_tunnel_areas_stays_down_and_never_fires() {
         .spawn(DRONE, Some(P2), SpawnAt::Point(Vec2::new(23.0 * 64.0, CENTRE.y))); // 6: by turret 4
     let mut t = scenario.start();
     let turrets = [ObjectId(3), ObjectId(4)];
-    for _ in 0..100 {
+    for _ in 0..200 {
         for id in turrets {
             let o = object(&t, id);
             assert!(!t.sim().is_active_turret(o), "{id:?}");
@@ -150,7 +150,7 @@ fn a_turret_outside_its_owners_tunnel_areas_stays_down_and_never_fires() {
 /// An own Tunnel's area that comes to cover a turret makes it active, here a higher tier's (a debug one: an upgrade's
 /// area is the new tier's once it completes). Player 1's turret on (11, 10) is outside [`T1`]'s area at Tiers 1 and 2
 /// (x up to 9 and 10) and inside it at Tier 3 (x up to 11), with player 2's Drone in its range: inactive, it stays down
-/// and takes no cell; at Tier 3 it rises at the Drone in that tick and fires 13 ticks later, and takes a cell of the
+/// and takes no cell; at Tier 3 it rises at the Drone in that tick and fires 26 ticks later, and takes a cell of the
 /// region (128 less the Optics Lab's 4 and its own: 123 cells, 30).
 #[test]
 fn an_area_that_comes_to_cover_it_makes_it_active() {
@@ -158,12 +158,12 @@ fn an_area_that_comes_to_cover_it_makes_it_active() {
         .spawn(TURRET, Some(P1), tile(11, 10)) // 3
         .spawn(DRONE, Some(P2), SpawnAt::Point(at(14, 10).center())) // 4
         .start();
-    t.run(100);
+    t.run(200);
     assert!(!t.sim().is_active_turret(object(&t, POPUP)));
     assert_eq!(popup(&t, POPUP), Some(PopUp::LOWERED));
     assert_eq!(tunnel_space(&t, P1), (0, 11));
     next_debug(&mut t, DebugCommand::SetTier { id: T1, tier: 2 });
-    t.run(50);
+    t.run(100);
     assert_eq!(
         popup(&t, POPUP),
         Some(PopUp::LOWERED),
@@ -176,12 +176,12 @@ fn an_area_that_comes_to_cover_it_makes_it_active() {
     assert!(t.sim().is_active_turret(object(&t, POPUP)));
     assert_eq!(
         popup(&t, POPUP),
-        Some(PopUp::Rising(frames(0, 8))),
+        Some(PopUp::Rising(frames(0, 16))),
         "it rises at the Drone at once"
     );
     assert_eq!(tunnel_space(&t, P1), (0, 30), "123 cells: it occupies one");
-    t.run_until(covered + 13);
-    assert_eq!(shots(&t, POPUP), [covered + 13]);
+    t.run_until(covered + 26);
+    assert_eq!(shots(&t, POPUP), [covered + 26]);
 }
 
 /// Kill a Tunnel while an enemy tank sits on its lowered turret: the turret appears to all, takes little damage, and
@@ -196,7 +196,7 @@ fn its_tunnel_lost_under_an_enemy_it_shows_takes_little_damage_and_stays_down_on
     next_debug(&mut t, spawn(GUARD, P2, CENTRE));
     let guard = newest(&t);
     next(&mut t, P2, order(guard, OrderKind::Hold));
-    t.run(10);
+    t.run(20);
     assert_eq!(popup(&t, POPUP), Some(PopUp::Lowered { blocked: true }));
     assert!(!t.sim().is_visible(P2, object(&t, POPUP)));
 
@@ -224,7 +224,7 @@ fn its_tunnel_lost_under_an_enemy_it_shows_takes_little_damage_and_stays_down_on
     };
     let start = t.sim().tick();
     while hits(&t).is_empty() {
-        assert!(t.sim().tick() < start + 64, "the Guard hits it");
+        assert!(t.sim().tick() < start + 128, "the Guard hits it");
         t.step();
     }
     assert_eq!(hits(&t), [18.0 - 6.0], "little damage: its underground armour");
@@ -236,8 +236,8 @@ fn its_tunnel_lost_under_an_enemy_it_shows_takes_little_damage_and_stays_down_on
         t.step();
     }
     let clear = t.sim().tick();
-    t.run(100);
-    assert!(t.sim().tick() >= clear + 100);
+    t.run(200);
+    assert!(t.sim().tick() >= clear + 200);
     assert_eq!(popup(&t, POPUP), Some(PopUp::LOWERED), "neutral, it stays down");
     assert_eq!(shots(&t, POPUP), Vec::<Tick>::new(), "and never fires");
     assert!(

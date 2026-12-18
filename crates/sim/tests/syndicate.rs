@@ -221,7 +221,7 @@ fn units_walk_across_a_hideout() {
     let hideout = object(&t, 1).placement.unwrap();
     let (lo, hi) = (hideout.origin.corner(), hideout.origin.corner() + Vec2::splat(128.0));
     let mut over = [false, false];
-    for _ in 0..200 {
+    for _ in 0..400 {
         t.step();
         for (i, id) in [3, 2].into_iter().enumerate() {
             let at = t.pos(id);
@@ -333,22 +333,22 @@ fn a_neutral_hideout_is_visible() {
     );
 }
 
-/// `factions/syndicate/units/agent.md > Attack`: the pistol, one shot every 20 frames, Range 2 grid units, edge to
-/// edge. On Hold Position, an Agent's first hit on an enemy Peacekeeper lands after its Aim of 3 frames, in tick 5, and
-/// then every 20 ticks, at 128 su off the Peacekeeper's edge; 1 su further, never.
+/// `factions/syndicate/units/agent.md > Attack`: the pistol, one shot every 40 frames, Range 2 grid units, edge to
+/// edge. On Hold Position, an Agent's first hit on an enemy Peacekeeper lands after its Aim of 6 frames, in tick 9, and
+/// then every 40 ticks, at 128 su off the Peacekeeper's edge; 1 su further, never.
 #[test]
-fn an_agent_shoots_an_enemy_peacekeeper_every_20_ticks_up_to_2_gu() {
+fn an_agent_shoots_an_enemy_peacekeeper_every_40_ticks_up_to_2_gu() {
     let run = |gap: f32| {
         let mut t = syndicate(&flat(12, 3)).start();
         t.spawn_unit_at(1, AGENT, P1, Vec2::new(100.0, 96.0))
             .spawn_unit_at(1, PK, P2, Vec2::new(100.0 + gap + 12.0, 96.0))
             .order_at(2, P1, &[ObjectId(1)], OrderKind::Hold, false)
             .order_at(2, P2, &[ObjectId(2)], OrderKind::Hold, false)
-            .run_until(90);
+            .run_until(180);
         t
     };
     let t = run(gu(2.0));
-    assert_eq!(attacks(&t, 1), [5, 25, 45, 65, 85]);
+    assert_eq!(attacks(&t, 1), [9, 49, 89, 129, 169]);
     // 5 Damage less the Peacekeeper's PointArmor 1, five times.
     assert_eq!(object(&t, 2).hp, Some(75.0 - 5.0 * 4.0));
     assert_eq!(attacks(&run(gu(2.0) + 1.0), 1), [] as [Tick; 0]);
@@ -363,10 +363,10 @@ fn a_tunnels_tier_sets_its_max_hp() {
         .spawn(TUNNEL, Some(P1), tile(4, 3)) // 1: (4, 3) to (7, 6)
         .spawn(HIDEOUT, Some(P1), tile(12, 2)) // 2
         .start();
-    // An enemy Agent east of the Tunnel, on Hold: its first hit lands in tick 5, its next in tick 25.
+    // An enemy Agent east of the Tunnel, on Hold: its first hit lands in tick 9, its next in tick 49.
     t.spawn_unit_at(1, AGENT, P2, Vec2::new(8.0 * 64.0 + 18.0 + 32.0, 5.0 * 64.0)) // 3
         .order_at(2, P2, &[ObjectId(3)], OrderKind::Hold, false)
-        .run_until(5);
+        .run_until(9);
     let hp = |t: &TestSim| (object(t, 1).hp, object(t, 1).max_hp(), object(t, 1).tunnel.clone());
     let tier = |tier| Some(TunnelState::at(tier));
     assert_eq!(hp(&t), (Some(596.0), Some(600.0), tier(1)));
@@ -377,7 +377,7 @@ fn a_tunnels_tier_sets_its_max_hp() {
     };
     assert_eq!(record(&t), Some((tier(1), Some(600.0))));
 
-    t.debug_at(6, set_tier(1, 2)).run_until(6);
+    t.debug_at(10, set_tier(1, 2)).run_until(10);
     assert_eq!(hp(&t), (Some(796.0), Some(800.0), tier(2)));
     assert_eq!(record(&t), Some((tier(2), Some(800.0))), "seen at Tier 2");
     let rejected = |t: &TestSim, id, tier| t.sim().validate(&command(P1, Command::Debug(set_tier(id, tier))));
@@ -404,9 +404,9 @@ fn a_tunnels_tier_sets_its_max_hp() {
         id: ObjectId(3),
         pos: centre(26, 8),
     };
-    t.debug_at(7, away).run_until(7 + FOG_DELAY_TICKS);
-    t.debug_at(8 + FOG_DELAY_TICKS, set_tier(1, 3))
-        .run_until(8 + FOG_DELAY_TICKS);
+    t.debug_at(11, away).run_until(11 + FOG_DELAY_TICKS);
+    t.debug_at(12 + FOG_DELAY_TICKS, set_tier(1, 3))
+        .run_until(12 + FOG_DELAY_TICKS);
     assert_eq!(hp(&t), (Some(996.0), Some(1000.0), tier(3)));
     let remembered = vision(&t, P2)
         .remembered_record(ObjectId(1))

@@ -2,7 +2,7 @@
 //! from the tick it comes in, four at a time for each chamber, first come first served in the order the units came in,
 //! a unit trained inside from its production, and a turn done kept while the unit stays.
 
-use sc_sim::Target;
+use sc_sim::{TICKS_PER_SECOND, Target};
 
 use super::*;
 
@@ -32,7 +32,7 @@ fn six_guards() -> (TestSim, Vec<ObjectId>, Tick) {
 }
 
 /// A Guard that walked in takes a tick of its turn in each tick from the one it went in (the services' step comes
-/// after the units' entries, `Sim::step_network`), and is done 2 s later, in its 32nd tick inside: the tick before it
+/// after the units' entries, `Sim::step_network`), and is done 2 s later, in its 64th tick inside: the tick before it
 /// may leave. Done, it keeps its turn while it stays, however long, and takes no slot.
 #[test]
 fn a_guard_takes_its_turn_from_the_tick_it_goes_in_and_is_done_2_s_later() {
@@ -84,7 +84,7 @@ fn six_guards_with_one_chamber_four_are_done_after_2_s_and_all_six_after_4_s() {
 #[test]
 fn six_guards_ejected_at_3_s_four_leave_buffed_and_two_unbuffed() {
     let (mut t, guards, came_in) = six_guards();
-    let out = came_in + 3 * 16;
+    let out = came_in + 3 * TICKS_PER_SECOND;
     for k in 0..6 {
         t.at(out, P1, eject(row_tunnel(k), GUARD));
     }
@@ -176,17 +176,17 @@ fn a_unit_trained_into_the_network_queues_from_the_tick_it_is_finished() {
         t.spawn_unit_at(2, GUARD, P1, before_row(k, 42.0));
     }
     t.at(2, P1, train(ROW_HIDEOUT, GUARD));
-    // The four in a tick apart, from tick 135 on; the fifth sent in once the Guard is trained.
+    // The four in a tick apart, from tick 270 on; the fifth sent in once the Guard is trained.
     let finished = 2 + GUARD_FRAMES - 1;
     for k in 0..4 {
         t.at(
-            135 + k,
+            270 + k,
             P1,
             order(&[walkers[k as usize]], OrderKind::Enter(row_tunnel(k))),
         );
     }
     t.at(finished + 1, P1, order(&[walkers[4]], OrderKind::Enter(row_tunnel(4))));
-    step_until(&mut t, 240, "all five in", |t| {
+    step_until(&mut t, 480, "all five in", |t| {
         walkers.iter().all(|&walker| t.sim().held_unit(walker).is_some())
     });
     let [(tick, trained)] = produced(&t, ROW_HIDEOUT)[..] else {

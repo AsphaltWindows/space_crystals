@@ -24,7 +24,7 @@ fn the_owners_ghost_over_the_reserved_area_is_red_and_its_build_refused() {
     assert_eq!(gate(&t, P1, build(agent, over)), refused);
     assert_eq!(ghost(&t, agent, beside), PlacementCheck::default());
     assert_eq!(gate(&t, P1, build(agent, beside)), Ok(()));
-    t.run(300);
+    t.run(600);
     assert_eq!(ghost(&t, agent, over).whole, [overlap], "all along");
     next(&mut t, P1, cancel(T1));
     assert_eq!(ghost(&t, agent, over), PlacementCheck::default());
@@ -44,7 +44,7 @@ fn an_enemys_ghost_judges_by_the_tier_it_sees_and_its_arrival_by_the_truth() {
     assert_eq!(ghost(&t, theirs, at(12, 8)), PlacementCheck::default());
     assert_eq!(gate(&t, P2, build(theirs, at(12, 8))), Ok(()));
     next(&mut t, P2, build(theirs, at(12, 8)));
-    step_until(&mut t, 600, "the Build ends", |t| !failures(t).is_empty());
+    step_until(&mut t, 1200, "the Build ends", |t| !failures(t).is_empty());
     assert_eq!(failures(&t), [(theirs, vec![WholeProblem::TunnelAreaOverlap])]);
     assert_eq!(upgrading(&t, T1), Some(2));
     assert!(t.sim().objects().all(|o| !o.is_site()), "no site");
@@ -82,7 +82,7 @@ fn transit_exits_and_tunnel_space_keep_the_old_tier_until_complete() {
     let (other, outside, inside) = (id(2), id(3), id(4));
     next(&mut t, P1, set_tier(other, 2));
     next(&mut t, P1, enter(&[inside], other));
-    step_until(&mut t, 300, "the Drone walks in", |t| t.sim().object(inside).is_none());
+    step_until(&mut t, 600, "the Drone walks in", |t| t.sim().object(inside).is_none());
     t.run(TRANSIT_DELAY_TICKS);
     let before = tunnel_space(&t, P1);
 
@@ -93,7 +93,7 @@ fn transit_exits_and_tunnel_space_keep_the_old_tier_until_complete() {
         tunnel: T1,
         kind: Some(ObjectKind::Drone),
     });
-    for tick in [ordered + 100, ordered + FRAMES - 2] {
+    for tick in [ordered + 200, ordered + FRAMES - 2] {
         t.run_until(tick);
         assert_eq!(upgrading(&t, T1), Some(2));
         assert_eq!(gate(&t, P1, enter(&[outside], T1)), no_entry, "tick {tick}");
@@ -139,7 +139,7 @@ fn the_tunnels_x_frees_the_slot_with_the_refund() {
     next(&mut t, P1, upgrade(T1));
     assert_eq!(supplies(&t, P1), 18);
     assert_eq!(gate(&t, P1, expand.clone()), Err(Reject::OperationUnderWay(T1)));
-    t.run(200);
+    t.run(400);
     next(&mut t, P1, cancel(T1));
     assert_eq!(cancels(&t), [(T1, 2, 2)]);
     assert_eq!((supplies(&t, P1), tier(&t, T1), upgrading(&t, T1)), (20, 1, None));
@@ -156,7 +156,7 @@ fn destroyed_mid_upgrade_the_supplies_are_lost() {
     let other = id(2);
     next_all(&mut t, vec![(P1, upgrade(T1)), (P1, upgrade(other))]);
     assert_eq!(supplies(&t, P1), 14);
-    t.run(100);
+    t.run(200);
     assert_eq!(price(&t, other), Some(4));
     next(&mut t, P1, remove(T1));
     assert!(t.sim().object(T1).is_none());

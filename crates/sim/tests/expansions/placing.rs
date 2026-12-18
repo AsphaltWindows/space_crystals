@@ -196,7 +196,7 @@ fn refused_while_the_tunnel_builds() {
     let busy = Err(Reject::OperationUnderWay(T1));
     assert_eq!(gate(&t, P1, expand(6, 12)), busy);
     assert_eq!(t.sim().can_expand(P1, T1, HIDEOUT), busy);
-    t.run(400);
+    t.run(800);
     assert_eq!(operation(&t), None, "done");
     assert_eq!(gate(&t, P1, expand(6, 12)), Ok(()));
 }

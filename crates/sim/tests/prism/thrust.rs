@@ -1,7 +1,7 @@
 use super::*;
 
 /// R, click a point 10 GU away: it thrusts 3 GU toward it, and as far for a point 1 grid unit away: fired in its tick's
-/// orders phase, the burst moves the Prism 12 su a tick for 16 ticks, the order ends in the tick after, and the Prism
+/// orders phase, the burst moves the Prism 6 su a tick for 32 ticks, the order ends in the tick after, and the Prism
 /// stays where the burst left it, at rest, nothing of the burst in its velocity or momentum.
 #[test]
 fn a_thrust_moves_it_three_grid_units_toward_its_point_whatever_its_distance() {
@@ -11,7 +11,7 @@ fn a_thrust_moves_it_three_grid_units_toward_its_point_whatever_its_distance() {
         assert_eq!(charges(&t, prism), CHARGES);
         t.at(2, P1, thrust(&[prism], Vec2::new(640.0 + 64.0 * far, 640.0), false));
         t.run_until(2);
-        assert_eq!(t.pos(1), Vec2::new(652.0, 640.0), "{far} GU: its first tick");
+        assert_eq!(t.pos(1), Vec2::new(646.0, 640.0), "{far} GU: its first tick");
         assert_eq!(charges(&t, prism), CHARGES - 1, "spent as it starts");
         t.run_until(1 + THRUST_TICKS);
         assert_eq!(t.pos(1), Vec2::new(640.0 + THRUST_SU, 640.0), "{far} GU away");
@@ -24,7 +24,7 @@ fn a_thrust_moves_it_three_grid_units_toward_its_point_whatever_its_distance() {
             object(&t, prism).orders.as_ref().unwrap().is_idle(),
             "the order ends after its burst"
         );
-        t.run(32);
+        t.run(64);
         assert_eq!(t.pos(1), Vec2::new(640.0 + THRUST_SU, 640.0), "where the burst left it");
         let mover = t.mover(1);
         assert_eq!((mover.velocity, mover.momentum), (Vec2::ZERO, Vec2::ZERO));
@@ -45,8 +45,8 @@ fn the_drift_during_and_after_a_thrust_is_its_movement_s_own() {
             OrderKind::Move(sc_sim::Target::Point(Vec2::new(1600.0, 640.0))),
             false,
         );
-        t.run_until(40);
-        assert!(t.mover(1).momentum.x > 0.5, "under way: {:?}", t.mover(1).momentum);
+        t.run_until(80);
+        assert!(t.mover(1).momentum.x > 0.25, "under way: {:?}", t.mover(1).momentum);
         let at = t.pos(1);
         let command = match thrusts {
             true => thrust(&[id(1)], Vec2::new(at.x, at.y - 640.0), false),
@@ -56,9 +56,9 @@ fn the_drift_during_and_after_a_thrust_is_its_movement_s_own() {
                 queue: false,
             },
         };
-        t.at(41, P1, command);
+        t.at(81, P1, command);
         let mut seen = Vec::new();
-        for _ in 0..(THRUST_TICKS + 30) {
+        for _ in 0..(THRUST_TICKS + 60) {
             t.step();
             let mover = t.mover(1);
             seen.push((t.pos(1), mover.velocity, mover.momentum));
@@ -71,10 +71,10 @@ fn the_drift_during_and_after_a_thrust_is_its_movement_s_own() {
             (with.1, with.2),
             (without.1, without.2),
             "tick {}: its drift",
-            41 + tick
+            81 + tick
         );
-        let north = (tick as f32 + 1.0).min(THRUST_TICKS as f32) * 12.0;
-        assert_eq!(without.0 - with.0, Vec2::new(0.0, north), "tick {}", 41 + tick);
+        let north = (tick as f32 + 1.0).min(THRUST_TICKS as f32) * 6.0;
+        assert_eq!(without.0 - with.0, Vec2::new(0.0, north), "tick {}", 81 + tick);
     }
 }
 
@@ -107,7 +107,7 @@ fn three_thrusts_spend_the_three_charges_and_the_gate_then_refuses_one() {
         "queued too"
     );
     assert_eq!(gate(&t, thrust(&[guard, prism], east, false)), Err(Reject::NoCharges));
-    t.run(200);
+    t.run(400);
     assert_eq!(charges(&t, prism), 0, "never coming back");
 }
 
@@ -201,8 +201,8 @@ fn a_thrust_given_mid_burst_starts_when_the_burst_ends() {
     let mut t = started(field().spawn(PRISM, Some(P1), point(640.0, 640.0)));
     let prism = id(1);
     t.at(2, P1, thrust(&[prism], Vec2::new(1280.0, 640.0), false));
-    t.at(10, P1, thrust(&[prism], Vec2::new(832.0, 1280.0), false));
-    t.run_until(10);
+    t.at(20, P1, thrust(&[prism], Vec2::new(832.0, 1280.0), false));
+    t.run_until(20);
     assert_eq!((charges(&t, prism), unclaimed(&t, prism)), (2, 1), "claimed, unspent");
     t.run_until(2 + THRUST_TICKS - 1);
     assert_eq!(

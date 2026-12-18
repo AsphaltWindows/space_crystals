@@ -33,12 +33,12 @@ fn a_game_with_units_inside_goes_on_alike_after_a_save_and_in_a_replay() {
     }
     t.at(2, P1, enter(&guards, T1));
     // Ejects while some are still in transit (refused), then once they may leave.
-    for tick in [20, 30, 60, 61, 62, 100] {
+    for tick in [40, 60, 120, 122, 124, 200] {
         t.at(tick, P1, eject(T1, GUARD));
     }
     let mut saves: Vec<(Tick, Sim)> = Vec::new();
-    while t.sim().tick() < 300 {
-        if [10, 25, 61, 63, 241].contains(&t.sim().tick()) {
+    while t.sim().tick() < 600 {
+        if [20, 50, 122, 126, 482].contains(&t.sim().tick()) {
             let saved = serde_json::to_string(t.sim()).unwrap();
             let loaded: Sim = serde_json::from_str(&saved).unwrap();
             assert_eq!(&loaded, t.sim(), "tick {}", t.sim().tick());
@@ -58,7 +58,7 @@ fn a_game_with_units_inside_goes_on_alike_after_a_save_and_in_a_replay() {
     // The game had every stage: units inside at a save, a queue at a save, an auto-ejected Agent.
     assert_eq!(entries(&t).len(), 6);
     assert_eq!(exits(&t, T1).len(), 5, "four Guards and the Agent");
-    assert!(saves.len() == 5 && entries(&t)[5].0 + TRANSIT_DELAY_TICKS > 61);
+    assert!(saves.len() == 5 && entries(&t)[5].0 + TRANSIT_DELAY_TICKS > 122);
     let replay: Replay = serde_json::from_str(&serde_json::to_string(t.replay()).unwrap()).unwrap();
     assert_eq!(replay.run().state_hash(), t.sim().state_hash());
 }

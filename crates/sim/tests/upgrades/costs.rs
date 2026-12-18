@@ -185,7 +185,7 @@ fn the_books_balance_whatever_the_order_of_starts_and_cancels() {
             }
             let tick = t.sim().tick() + 1;
             t.at(tick, P1, command);
-            for _ in 0..=rng.below(96) {
+            for _ in 0..=rng.below(192) {
                 t.step();
                 let (n2, n3) = counts(t.sim());
                 let spent = START - supplies(&t, P1);

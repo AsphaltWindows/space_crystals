@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use super::*;
 
 /// One Shadebringer's life in a game with a Vault: laying its trail east along y = 200 from tick 2, across which
-/// player 2's Peacekeeper walks, slowed; parked, its tank empty in tick 161 and its last patch gone 10 s later; driven
+/// player 2's Peacekeeper walks, slowed; parked, its tank empty in tick 641 and its last patch gone 10 s later; driven
 /// into the network, its tank filling at the Vault. It goes on alike after a save at each stage (laying, the
 /// Peacekeeper slowed, empty, its last patch's last tick, gone, in, filling, full), tick by tick, and its replay plays
 /// back to the same state.
@@ -19,9 +19,9 @@ fn a_game_with_a_trail_a_slowed_unit_and_a_tank_filling_goes_on_alike_after_a_sa
     t.at(2, P1, press(&[sb], sludge(true)));
     t.at(2, P1, order(&[sb], move_to(1300.0, 200.0)));
     t.debug_at(2, spawn(ObjectKind::Peacekeeper, P2, point(700.0, 60.0)));
-    t.at(30, P2, order(&[pk], move_to(700.0, 400.0)));
-    t.at(170, P1, order(&[sb], OrderKind::Enter(T1)));
-    let mut stages = vec![40, 161, 320, 321];
+    t.at(60, P2, order(&[pk], move_to(700.0, 400.0)));
+    t.at(340, P1, order(&[sb], OrderKind::Enter(T1)));
+    let mut stages = vec![80, 322, 640, 641];
     let mut saves: Vec<(Tick, Sim)> = Vec::new();
     let mut slowed_seen = false;
     let mut came_in = None;
@@ -33,7 +33,7 @@ fn a_game_with_a_trail_a_slowed_unit_and_a_tank_filling_goes_on_alike_after_a_sa
         }
         if came_in.is_none() && t.sim().held_unit(sb).is_some() {
             came_in = Some(tick);
-            stages.extend([tick, tick + 100, tick + FULL_FILL]);
+            stages.extend([tick, tick + 200, tick + FULL_FILL]);
         }
         if stages.contains(&tick) {
             let saved = serde_json::to_string(t.sim()).unwrap();

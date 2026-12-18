@@ -16,7 +16,7 @@ fn a_game_with_units_taking_their_turns_goes_on_alike_after_a_save_and_in_a_repl
     let mut t = started(rows(6, 1), 1);
     let guards = row_guards(&mut t, &[42.0; 6]);
     let came_in = entered(&t, guards[0]);
-    let out = came_in + 3 * 16;
+    let out = came_in + 3 * sc_sim::TICKS_PER_SECOND;
     for k in 0..4 {
         t.at(out, P1, eject(row_tunnel(k), GUARD));
     }

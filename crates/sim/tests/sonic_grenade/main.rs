@@ -29,7 +29,7 @@ const GUARD: ObjectKind = ObjectKind::Guard;
 const SHADEBRINGER: ObjectKind = ObjectKind::Shadebringer;
 const SONIC: AreaAbility = AreaAbility::SonicGrenade;
 /// `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`: its slow's time, frames.
-const SLOW: Tick = 80;
+const SLOW: Tick = 160;
 /// Player 1's thrower, at [`FROM`].
 const THROWER: ObjectId = ObjectId(1);
 const FROM: Vec2 = Vec2::new(200.0, 320.0);
@@ -98,16 +98,16 @@ fn bursts(t: &TestSim) -> Vec<(Tick, ObjectId, Vec2)> {
     t.events().iter().filter_map(burst).collect()
 }
 
-/// Runs until the next grenade lands, at most 200 ticks, and returns the tick it burst in.
+/// Runs until the next grenade lands, at most 400 ticks, and returns the tick it burst in.
 fn until_burst(t: &mut TestSim) -> Tick {
     let before = bursts(t).len();
-    for _ in 0..200 {
+    for _ in 0..400 {
         t.step();
         if let Some(&(tick, _, _)) = bursts(t).get(before) {
             return tick;
         }
     }
-    panic!("no burst in 200 ticks\n{}", t.ascii(None));
+    panic!("no burst in 400 ticks\n{}", t.ascii(None));
 }
 
 /// Unit `id`'s buffs: (kind, the first tick it no longer works in).
@@ -149,30 +149,30 @@ fn assert_speeds(t: &TestSim, id: ObjectId, expected: (f32, u32)) {
 
 /// A throw at a clump of player 2's infantry 240 su away: a Grenadier (2) and a Guard (3), heavy infantry, 20 su
 /// either side of the point. The thrower doesn't move: its grenade leaves in the tick of the command, from where it
-/// stands, at its grenade's 32 su a tick, and bursts 8 ticks later, without a blast. From then on both move at 60% of
-/// their speed and fire 1.5 times slower (the Grenadier's cycle of 40 is 60), until 80 frames on; then they recover.
+/// stands, at its grenade's 16 su a tick, and bursts 15 ticks later, without a blast. From then on both move at 60% of
+/// their speed and fire 1.5 times slower (the Grenadier's cycle of 80 is 120), until 160 frames on; then they recover.
 #[test]
-fn a_burst_slows_a_clump_of_enemy_infantry_for_80_frames() {
+fn a_burst_slows_a_clump_of_enemy_infantry_for_160_frames() {
     let (grenadier, guard) = (ObjectId(2), ObjectId(3));
     let mut t = game(&[
         (GRENADIER, P2, AT - Vec2::new(20.0, 0.0)),
         (GUARD, P2, AT + Vec2::new(20.0, 0.0)),
     ]);
     let bare = [speeds(&t, grenadier), speeds(&t, guard)];
-    assert_eq!(bare[0].1, 40);
+    assert_eq!(bare[0].1, 80);
     t.at(2, P1, throw(&[THROWER], AT));
     let burst = until_burst(&mut t);
-    assert_eq!(launches(&t), [(2, THROWER, FROM, AT, 2 + 8)], "8 ticks at 32 su");
+    assert_eq!(launches(&t), [(2, THROWER, FROM, AT, 2 + 15)], "15 ticks at 16 su");
     assert_eq!(bursts(&t), [(burst, THROWER, AT)]);
-    assert_eq!(burst, 10);
+    assert_eq!(burst, 17);
     assert!(!(t.events().iter()).any(|(_, e)| matches!(e, SimEvent::Blast { .. } | SimEvent::Hit { .. })));
     let until = burst + SLOW;
     for (unit, bare) in [grenadier, guard].into_iter().zip(bare) {
         assert_eq!(buffs(&t, unit), slowed(until), "{unit:?}");
         assert_speeds(&t, unit, slow(bare));
     }
-    assert_eq!(slow(bare[0]).1, 60);
-    // The burst's tick is the first of its 80 and `until - 1` the last: the slow ends after it, as Inspire's does.
+    assert_eq!(slow(bare[0]).1, 120);
+    // The burst's tick is the first of its 160 and `until - 1` the last: the slow ends after it, as Inspire's does.
     t.run_until(until - 2);
     for (unit, bare) in [grenadier, guard].into_iter().zip(bare) {
         assert_speeds(&t, unit, slow(bare));
@@ -186,7 +186,7 @@ fn a_burst_slows_a_clump_of_enemy_infantry_for_80_frames() {
 
 /// The circle's units, whoever owns them, and only infantry: player 2's Shadebringer, a vehicle (2), at the point,
 /// isn't slowed; player 1's own Grenadier (3) beside it is, the thrower being one more unit to it; player 2's Guard
-/// (4), 60 su north of it (inside the circle by 4: the grenade bursts 8 ticks after it leaves, so a walk out must be
+/// (4), 60 su north of it (inside the circle by 4: the grenade bursts 15 ticks after it leaves, so a walk out must be
 /// short), walks off east as the grenade leaves and is clear of the 64 su circle when it bursts: not slowed. The
 /// thrower, far from its burst, isn't.
 #[test]
@@ -209,8 +209,8 @@ fn vehicles_are_spared_own_infantry_slowed_and_a_walker_out_escapes() {
     assert_eq!(buffs(&t, THROWER), []);
 }
 
-/// Two bursts on the same unit: player 1's second Grenadier (2), beside the first, throws its own 40 ticks after the
-/// first at the same point, where player 2's Guard (3) stands. Its burst restarts the slow, 80 frames from it, one
+/// Two bursts on the same unit: player 1's second Grenadier (2), beside the first, throws its own 80 ticks after the
+/// first at the same point, where player 2's Guard (3) stands. Its burst restarts the slow, 160 frames from it, one
 /// slow still, its speed 60% of its own, not 36%.
 #[test]
 fn a_second_burst_restarts_the_slow_and_never_deepens_it() {
@@ -218,11 +218,11 @@ fn a_second_burst_restarts_the_slow_and_never_deepens_it() {
     let mut t = game(&[(GRENADIER, P1, FROM + Vec2::new(0.0, 40.0)), (GUARD, P2, AT)]);
     let bare = speeds(&t, guard);
     t.at(2, P1, throw(&[THROWER], AT));
-    t.at(42, P1, throw(&[second], AT));
+    t.at(82, P1, throw(&[second], AT));
     let first = until_burst(&mut t);
     assert_eq!(buffs(&t, guard), slowed(first + SLOW));
     let again = until_burst(&mut t);
-    assert!(again > first + 30 && again < first + SLOW, "{first} then {again}");
+    assert!(again > first + 60 && again < first + SLOW, "{first} then {again}");
     assert_eq!(buffs(&t, guard), slowed(again + SLOW), "restarted, one slow");
     assert_speeds(&t, guard, slow(bare));
     t.run_until(first + SLOW);
@@ -241,7 +241,7 @@ fn out_of_range_the_grenadier_walks_into_range_then_throws() {
         panic!("one launch: {:?}", launches(&t));
     };
     assert_eq!((thrower, to, lands_at), (THROWER, at, burst));
-    assert!(tick > 2 + 30, "it walked first: {tick}");
+    assert!(tick > 2 + 60, "it walked first: {tick}");
     // Range from the thrower's edge to the point (`systems/combat.md > Range Measurement`).
     let gap = Shape::silhouette(GRENADIER, from, 0.0).distance_to(at);
     assert!(
@@ -250,7 +250,7 @@ fn out_of_range_the_grenadier_walks_into_range_then_throws() {
     );
     assert_eq!(bursts(&t), [(burst, THROWER, at)]);
     let stood = t.sim().object(THROWER).expect("alive").pos;
-    t.run(10);
+    t.run(20);
     assert_eq!(t.sim().object(THROWER).expect("alive").pos, stood, "stopped");
 }
 
@@ -269,7 +269,7 @@ fn concussive(t: &mut TestSim, tick: Tick) {
 #[test]
 fn concussive_charges_widen_the_circle_to_96_su_at_the_burst() {
     let guard = ObjectId(2);
-    for (tech_at, throw_at, slowed_at_burst) in [(None, 3, false), (Some(2), 3, true), (Some(6), 2, true)] {
+    for (tech_at, throw_at, slowed_at_burst) in [(None, 3, false), (Some(2), 3, true), (Some(12), 2, true)] {
         let mut t = game(&[(GUARD, P2, AT + Vec2::new(90.0, 0.0))]);
         if let Some(tick) = tech_at {
             concussive(&mut t, tick);

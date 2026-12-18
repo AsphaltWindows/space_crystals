@@ -21,11 +21,11 @@ fn a_game_saved_mid_burst_goes_on_alike() {
     let mut t = started(field().spawn(PRISM, Some(P1), point(640.0, 640.0)));
     t.at(2, P1, thrust(&[id(1)], Vec2::new(1280.0, 640.0), false));
     t.at(2, P1, thrust(&[id(1)], Vec2::new(832.0, 1280.0), true));
-    t.run_until(8);
+    t.run_until(16);
     let saved = serde_json::to_string(t.sim()).unwrap();
     let mut loaded: Sim = serde_json::from_str(&saved).unwrap();
     assert_eq!(&loaded, t.sim());
-    while t.sim().tick() < 50 {
+    while t.sim().tick() < 100 {
         t.step();
         loaded.step(t.replay().inputs.last().unwrap());
         assert_eq!(loaded.state_hash(), t.sim().state_hash(), "tick {}", t.sim().tick());
@@ -56,7 +56,7 @@ fn the_thrusts_are_in_the_save_and_the_hash_only_while_a_unit_has_them() {
     t.at(2, P1, thrust(&[id(1)], Vec2::new(1280.0, 640.0), false));
     t.run_until(2);
     let mut json = serde_json::to_value(t.sim()).unwrap();
-    let thrusts = json!({ "used": 1, "burst": { "step": [12.0, 0.0], "left": THRUST_TICKS - 1 } });
+    let thrusts = json!({ "used": 1, "burst": { "step": [6.0, 0.0], "left": THRUST_TICKS - 1 } });
     assert_eq!(object_json(&mut json, 1)["thrust"], thrusts);
     assert_eq!(hash(&json), t.sim().state_hash());
     let mut unspent = json.clone();

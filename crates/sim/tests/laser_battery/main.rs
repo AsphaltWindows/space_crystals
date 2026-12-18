@@ -4,10 +4,10 @@
 //!   after about 20 s and each surge then deals 11.7; Amplify, pressed before a surge, makes it deal 86 from full and
 //!   empties the battery, and pressed between two surges it spends what the battery holds;
 //! - `domains`: mobile it takes only ground targets, deployed only air ones;
-//! - `deploy`: the switch's 48 frames each way, the battery charging through it, the orders held and dropped, and the
+//! - `deploy`: the switch's 96 frames each way, the battery charging through it, the orders held and dropped, and the
 //!   gate's judgement of an order Shift-queued behind a switch;
 //! - `amplify`: Amplify neither fires nor drops the orders, and the gate refuses it to a unit without a surge;
-//! - `training`: the Vehicle Assembly's E, behind an Optics Lab, for 200 Space Crystals and 400 frames.
+//! - `training`: the Vehicle Assembly's E, behind an Optics Lab, for 200 Space Crystals and 800 frames.
 //!
 //! Auto-targeting is off but where a test turns it on, so that only orders fight.
 
@@ -29,8 +29,8 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const BATTERY: ObjectKind = ObjectKind::LaserBattery;
 const DEPLOYED: ObjectKind = ObjectKind::LaserBatteryDeployed;
-/// `factions/syndicate/units/laser_battery.md > Placeholder stats`: Deploy/Undeploy take 48 frames each.
-const FRAMES: Tick = 48;
+/// `factions/syndicate/units/laser_battery.md > Placeholder stats`: Deploy/Undeploy take 96 frames each.
+const FRAMES: Tick = 96;
 /// [`field`]'s Battery, the first object, and its target, the second.
 const UNIT: ObjectId = ObjectId(1);
 const TARGET: ObjectId = ObjectId(2);
@@ -157,7 +157,7 @@ fn until_surges(t: &mut TestSim, target: ObjectId, armor: f32, n: usize) -> Vec<
         if hits.len() >= n {
             return hits;
         }
-        assert!(t.sim().tick() < start + 1500, "only {} surges: {hits:?}", hits.len());
+        assert!(t.sim().tick() < start + 3000, "only {} surges: {hits:?}", hits.len());
         t.step();
     }
 }

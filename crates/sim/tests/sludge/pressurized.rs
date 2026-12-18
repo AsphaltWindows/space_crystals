@@ -9,7 +9,7 @@ use super::*;
 /// The tank's capacity with the tech, in fixed point.
 const RAISED: u32 = 250 << 16;
 /// The ticks a tank lasts with one toggle on, with the tech: 25 s.
-const RAISED_USE: Tick = 400;
+const RAISED_USE: Tick = 800;
 
 /// Player 1 completes Pressurized Tanks in the next tick.
 fn give(t: &mut TestSim) {

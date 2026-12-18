@@ -14,7 +14,7 @@ fn parked() -> TestSim {
 /// Park a Shadebringer with its toggle on: the effect keeps appearing on its spot until the tank empties, then the
 /// toggle turns off by itself and the effect clears 12 s later (here with its Sludge): switched on in tick 2, the
 /// parked Shadebringer lays its patch at its rear edge, where it stands, and lays it again every tick, its 10 s
-/// starting over, while its tank drains 10 a second, a 320th of it a tick; in the 320th tick, 20 s on, the tank is empty and
+/// starting over, while its tank drains 10 a second, a 640th of it a tick; in the 640th tick, 20 s on, the tank is empty and
 /// the toggle goes off by itself; its patch lasts 10 s more and is gone in the tick after, and the tank, empty, drains
 /// no more. A press to switch it on again is refused ([`Reject::TankEmpty`]), and, sent anyway, changes nothing.
 #[test]
@@ -63,7 +63,7 @@ fn a_parked_shadebringer_lays_where_it_stands_until_its_tank_is_empty_and_its_pa
     );
 }
 
-/// Switching on with a charge left, and off at any press: switched on in tick 2 and off in tick 319, the tank has 3
+/// Switching on with a charge left, and off at any press: switched on in tick 2 and off in tick 639, the tank has 3
 /// ticks of its charge left, with which the press switches it on again, where it stands: its patch there is laid again,
 /// not a second; 3 ticks on it is empty, and off. A press to switch it on goes to the units of a group with a charge
 /// left, refused for the group if none has ([`Reject::TankEmpty`]); one to switch it off goes to every unit with the
@@ -78,23 +78,23 @@ fn the_toggle_switches_on_with_any_charge_left_and_off_at_any_press() {
     );
     let (sb, full, guard) = (id(1), id(2), id(3));
     t.at(2, P1, press(&[sb], sludge(true)));
-    t.at(319, P1, press(&[sb], sludge(false)));
-    run_until(&mut t, 319);
-    let left = CAPACITY - 317 * DRAIN;
+    t.at(639, P1, press(&[sb], sludge(false)));
+    run_until(&mut t, 639);
+    let left = CAPACITY - 637 * DRAIN;
     assert_eq!(
         (tank(&t, sb).on, tank(&t, sb).laid, CAPACITY - tank(&t, sb).used),
         (false, None, left)
     );
     assert_eq!(left, 3 * DRAIN, "3 ticks of charge");
     assert_eq!(gate(&t, P1, press(&[sb], sludge(true))), Ok(()), "any charge");
-    t.at(330, P1, press(&[sb], sludge(true)));
-    run_until(&mut t, 330);
+    t.at(650, P1, press(&[sb], sludge(true)));
+    run_until(&mut t, 650);
     assert!(tank(&t, sb).on, "on again");
     let [patch] = laid_by(&t, sb)[..] else {
         panic!("one patch: {:?}", laid_by(&t, sb));
     };
-    assert_eq!(patch.until, 330 + LIFE, "laid again where it stands");
-    run_until(&mut t, 332);
+    assert_eq!(patch.until, 650 + LIFE, "laid again where it stands");
+    run_until(&mut t, 652);
     assert_eq!((tank(&t, sb).on, tank(&t, sb).used), (false, CAPACITY), "empty, off");
     assert_eq!(laid_by(&t, sb).len(), 1);
 
@@ -105,11 +105,11 @@ fn the_toggle_switches_on_with_any_charge_left_and_off_at_any_press() {
         "the charged one"
     );
     assert_eq!(gate(&t, P1, press(&[sb], sludge(false))), Ok(()), "off, empty or not");
-    t.at(333, P1, press(&[sb, full], sludge(true)));
-    run_until(&mut t, 333);
+    t.at(653, P1, press(&[sb, full], sludge(true)));
+    run_until(&mut t, 653);
     assert_eq!((tank(&t, sb).on, tank(&t, full).on), (false, true));
-    t.at(334, P1, press(&[sb, full], sludge(false)));
-    run_until(&mut t, 334);
+    t.at(654, P1, press(&[sb, full], sludge(false)));
+    run_until(&mut t, 654);
     assert_eq!(
         (tank(&t, full).on, tank(&t, full).used),
         (false, DRAIN),
@@ -132,17 +132,17 @@ fn the_toggle_keeps_the_shadebringer_s_orders() {
     let sb = id(1);
     let goal = Vec2::new(1300.0, 800.0);
     t.at(2, P1, order(&[sb], move_to(goal.x, goal.y)));
-    t.at(20, P1, press(&[sb], sludge(true)));
-    t.at(60, P1, press(&[sb], sludge(false)));
+    t.at(40, P1, press(&[sb], sludge(true)));
+    t.at(120, P1, press(&[sb], sludge(false)));
     let current = |t: &TestSim| {
         let orders = object(t, sb).orders.as_ref().expect("a unit's orders");
         (orders.current.as_ref()).map(|active| (active.order.kind, active.since))
     };
-    run_until(&mut t, 19);
+    run_until(&mut t, 39);
     let before = current(&t);
     assert_eq!(before, Some((move_to(goal.x, goal.y), 2)));
     let mut x = object(&t, sb).pos.x;
-    while t.sim().tick() < 70 {
+    while t.sim().tick() < 130 {
         t.step();
         assert_eq!(current(&t), before, "tick {}: the same Move", t.sim().tick());
         assert!(object(&t, sb).pos.x > x, "tick {}: on its way", t.sim().tick());
@@ -151,9 +151,9 @@ fn the_toggle_keeps_the_shadebringer_s_orders() {
     let laid = laid_by(&t, sb);
     assert!(laid.len() >= 10, "{laid:?}");
     assert!(
-        laid.iter().all(|p| (20 + LIFE..60 + LIFE).contains(&p.until)),
+        laid.iter().all(|p| (40 + LIFE..120 + LIFE).contains(&p.until)),
         "{laid:?}"
     );
-    step_until(&mut t, 200, "it arrives", |t| object(t, sb).pos == goal);
+    step_until(&mut t, 400, "it arrives", |t| object(t, sb).pos == goal);
     assert_eq!(laid_by(&t, sb), laid, "nothing laid once off");
 }

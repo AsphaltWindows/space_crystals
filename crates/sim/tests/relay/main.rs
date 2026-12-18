@@ -238,20 +238,20 @@ fn the_armed_prism_fires_the_sum_of_the_batteries_surges() {
     assert_eq!(gate(&t, order(&[A, B], OrderKind::Hold)), Err(Reject::Relaying));
     assert_eq!(gate(&t, relay_to(PRISM_2)), Ok(()));
     let (a, b) = (charge(&t, A), charge(&t, B));
-    let damage = next_hit(&mut t, 40);
+    let damage = next_hit(&mut t, 80);
     let armor = 1.0;
     assert!((damage - (surge(a) + surge(b) - armor)).abs() < 0.05, "{damage}");
     assert!(charge(&t, A) < a && charge(&t, B) < b, "each Battery's charge falls");
     let first = t.sim().tick();
-    let damage = next_hit(&mut t, 20);
+    let damage = next_hit(&mut t, 40);
     assert!(
         (damage - (2.0 * surge(10.0) - armor)).abs() < 0.05,
-        "the next surge, 16 frames on: {damage}"
+        "the next surge, 32 frames on: {damage}"
     );
     assert_eq!(
         t.sim().tick() - first,
-        16,
-        "the Batteries' cycle, a surge every 16 frames"
+        32,
+        "the Batteries' cycle, a surge every 32 frames"
     );
     give(&mut t, order(&[A, B], OrderKind::Stop));
     t.step();
@@ -276,13 +276,13 @@ fn the_armed_prism_carries_its_batteries_laser_weapons() {
     give(&mut t, relay_to(PRISM_3));
     let armor = 1.0;
     let full = 18.566_355;
-    let damage = next_hit(&mut t, 40);
+    let damage = next_hit(&mut t, 80);
     assert!(
         (damage - (2.0 * full - armor)).abs() < 1e-4,
         "as without research: {damage}"
     );
     grant(&mut t, P1, Tech::LaserWeaponsL1);
-    let damage = next_hit(&mut t, 20);
+    let damage = next_hit(&mut t, 40);
     assert!(
         (damage - (2.0 * (full + 2.0) - armor)).abs() < 1e-4,
         "2 more each: {damage}"
@@ -299,10 +299,10 @@ fn amplify_needs_the_armed_prism_to_have_a_target() {
         "nothing within 6 GU of the middle Prism"
     );
     give(&mut t, relay_to(PRISM_3));
-    next_hit(&mut t, 40);
+    next_hit(&mut t, 80);
     let (a, b) = (charge(&t, A), charge(&t, B));
     give(&mut t, amplify());
-    let damage = next_hit(&mut t, 20);
+    let damage = next_hit(&mut t, 40);
     let whole = |charge: f32| 4.0 * libm::powf(charge, 2.0 / 3.0);
     assert!(
         damage > whole(a) + whole(b) - 3.0,
@@ -331,7 +331,7 @@ fn a_broken_chain_ends_the_relay() {
     give(&mut t, relay_to(PRISM_3));
     let north = Vec2::new(1440.0, Y - gu(10.0));
     give(&mut t, order(&[PRISM_2], OrderKind::Thrust(north)));
-    for _ in 0..20 {
+    for _ in 0..40 {
         t.step();
     }
     assert_eq!((lock(&t, A), lock(&t, PRISM_3)), (None, None));
@@ -356,5 +356,5 @@ fn an_attack_directs_the_armed_prism_and_one_unarmed_refuses_it() {
         .current
         .clone();
     assert_eq!(current.map(|active| active.order.kind), Some(OrderKind::Attack(PK)));
-    assert!(next_hit(&mut t, 40) > 0.0, "it fires at the target it was given");
+    assert!(next_hit(&mut t, 80) > 0.0, "it fires at the target it was given");
 }

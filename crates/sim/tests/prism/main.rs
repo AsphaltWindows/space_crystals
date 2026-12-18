@@ -32,9 +32,9 @@ use sc_sim::{Tick, Vec2};
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const PRISM: ObjectKind = ObjectKind::Prism;
-/// `factions/syndicate/units/prism.md > Placeholder stats`: the thrust's distance, 192 su over 16 ticks, 12 a tick.
+/// `factions/syndicate/units/prism.md > Placeholder stats`: the thrust's distance, 192 su over 32 ticks, 6 a tick.
 const THRUST_SU: f32 = 192.0;
-const THRUST_TICKS: Tick = 16;
+const THRUST_TICKS: Tick = 32;
 /// Thrust charges: 3.
 const CHARGES: u32 = 3;
 

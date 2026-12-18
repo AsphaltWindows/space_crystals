@@ -1,7 +1,7 @@
 //! A Tunnel builds the Vault (`factions/syndicate/structures/vault.md`: Tier Requirement 1, a Hideout anywhere in the
-//! Tunnel Network as TechPrerequisite, 2x2, MaxHP 400, 150 Space Crystals, 400 frames (25 seconds);
+//! Tunnel Network as TechPrerequisite, 2x2, MaxHP 400, 150 Space Crystals, 800 frames (25 seconds);
 //! `factions/syndicate/tunnel_menus.md > Expansions under construction`), and the Vehicle Assembly trains the
-//! Shadebringer (`factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: 150 SC, 320 f, 2; W
+//! Shadebringer (`factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: 150 SC, 640 f, 2; W
 //! Shadebringer, greyed until its prerequisites are owned; it requires a Vault).
 
 use sc_sim::network::Place;
@@ -35,11 +35,11 @@ fn train(producer: ObjectId) -> Command {
 
 /// A Tunnel builds it (Tier 1, with a Hideout): without a Hideout a Tier 1 Tunnel is refused the Vault for it
 /// ([`Reject::Requires`]), with one it takes it. At Tier 2, with a Shadebringer emptied and driven into the network,
-/// the Vault is built for 150 Space Crystals, paid at the click, in 400 frames, from 40 of its 400 HP; the
+/// the Vault is built for 150 Space Crystals, paid at the click, in 800 frames, from 40 of its 400 HP; the
 /// Shadebringer's tank stays empty while it is a site (the Vault must be in operation, as the Null Chamber's,
 /// `Object::is_operational`), and fills from the tick it is finished, 10 a second.
 #[test]
-fn a_tunnel_with_a_hideout_builds_the_vault_for_150_in_400_frames_which_serves_once_finished() {
+fn a_tunnel_with_a_hideout_builds_the_vault_for_150_in_800_frames_which_serves_once_finished() {
     let (no_hideout, _) = network_at(1, &[], 0);
     assert_eq!(
         gate(&no_hideout, P1, expand_vault()),
@@ -80,7 +80,7 @@ fn a_tunnel_with_a_hideout_builds_the_vault_for_150_in_400_frames_which_serves_o
     let o = object(&t, site);
     assert_eq!(
         (t.sim().tick(), o.hp, o.max_hp()),
-        (click + 400, Some(400.0), Some(400.0))
+        (click + 800, Some(400.0), Some(400.0))
     );
     assert_eq!(t.sim().parent_tunnel(site), Some(T1));
     assert_eq!(tank(&t, sb).used, CAPACITY - REFILL, "from the tick it is finished");
@@ -88,11 +88,11 @@ fn a_tunnel_with_a_hideout_builds_the_vault_for_150_in_400_frames_which_serves_o
 }
 
 /// The Vehicle Assembly trains it (W, with a Vault): without a Vault the Train is refused for it
-/// ([`Reject::Requires`]); with one, paid at the click, the Shadebringer comes into the game 320 frames on inside the
+/// ([`Reject::Requires`]); with one, paid at the click, the Shadebringer comes into the game 640 frames on inside the
 /// network (Syndicate vehicles go into the network), its Tunnel Space of 2 taken, and its tanks full and off
 /// (**Placeholder (not in the design: a new Shadebringer's charges)**). Ejected, it switches its Sludge on at once.
 #[test]
-fn the_vehicle_assembly_trains_the_shadebringer_behind_a_vault_for_150_in_320_frames() {
+fn the_vehicle_assembly_trains_the_shadebringer_behind_a_vault_for_150_in_640_frames() {
     let assembly = (ObjectKind::VehicleAssembly, ASSEMBLY_AT);
     let (no_vault, _) = network(&[assembly], 0);
     let va = id(2);
@@ -109,9 +109,9 @@ fn the_vehicle_assembly_trains_the_shadebringer_behind_a_vault_for_150_in_320_fr
     );
     let cap = |t: &TestSim| t.sim().army_cap(P1).expect("a Syndicate player").used;
     assert_eq!(cap(&t), 2, "its Tunnel Space, from the start");
-    step_until(&mut t, 400, "it is trained", |t| !inside(t).is_empty());
+    step_until(&mut t, 800, "it is trained", |t| !inside(t).is_empty());
     let done = t.sim().tick();
-    assert_eq!(done, 2 + 320 - 1, "320 frames");
+    assert_eq!(done, 2 + 640 - 1, "640 frames");
     let [sb] = inside(&t)[..] else {
         panic!("one unit inside: {:?}", inside(&t));
     };

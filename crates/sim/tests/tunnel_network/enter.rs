@@ -3,6 +3,7 @@
 
 use sc_sim::defs::TRANSIT_DELAY_TICKS;
 use sc_sim::network::Place;
+use sc_sim::units::secs;
 use sc_sim::{ArmyResource, MoveStatus, PlayerCommand, Reject, Target};
 
 use super::*;
@@ -101,7 +102,7 @@ fn entering_clears_the_orders_queued_ones_included() {
     let held = t.sim().held_unit(id(2)).expect("inside");
     assert!(held.object.orders.as_ref().unwrap().is_idle());
     t.at(entered + TRANSIT_DELAY_TICKS, P1, eject(T1, GUARD));
-    run_checked(&mut t, entered + TRANSIT_DELAY_TICKS + 40);
+    run_checked(&mut t, entered + TRANSIT_DELAY_TICKS + 80);
     // It walked 1 grid unit out from the exit spot, and idles there.
     assert_eq!(t.pos(2), EXIT + Vec2::new(0.0, -64.0));
     assert!(t.sim().object(id(2)).unwrap().orders.as_ref().unwrap().is_idle());
@@ -284,7 +285,7 @@ fn units_inside_regenerate_a_hundredth_of_their_max_hp_a_second() {
     // Shots of 17 (18 less the armour) take the Guard to about half.
     let hp = |t: &TestSim, unit: u32| t.sim().object(id(unit)).unwrap().hp.unwrap();
     while hp(&t, 2) > 60.0 {
-        assert!(t.sim().tick() < 200);
+        assert!(t.sim().tick() < 400);
         step_checked(&mut t);
     }
     let tick = t.sim().tick();
@@ -294,14 +295,14 @@ fn units_inside_regenerate_a_hundredth_of_their_max_hp_a_second() {
     let before = hp(&t, 2);
     assert!((40.0..=60.0).contains(&before), "{before}");
     while entries(&t).len() < 2 {
-        assert!(t.sim().tick() < tick + 200);
+        assert!(t.sim().tick() < tick + 400);
         step_checked(&mut t);
     }
     let entered = entries(&t).iter().find(|(_, unit)| *unit == id(2)).unwrap().0;
-    // 10 s inside: it went in during tick `entered`, whose regeneration it has; it comes out in tick `entered + 160`
+    // 10 s inside: it went in during tick `entered`, whose regeneration it has; it comes out in tick `entered + secs(10.0)`
     // after that tick's.
-    t.at(entered + 160, P1, eject(T1, GUARD));
-    run_checked(&mut t, entered + 160);
+    t.at(entered + secs(10.0), P1, eject(T1, GUARD));
+    run_checked(&mut t, entered + secs(10.0));
     assert_eq!(exits(&t, T1).len(), 1);
     let (out, gained) = (exits(&t, T1)[0].1, hp(&t, 2) - before);
     assert_eq!(out, id(2), "the one inside longest");
@@ -403,6 +404,6 @@ fn an_agent_keeps_its_load_through_the_network() {
     assert_eq!(crystals(&t), banked, "nothing was delivered");
     let entered = t.sim().tick();
     t.at(entered + TRANSIT_DELAY_TICKS, P1, eject(T1, AGENT));
-    run_checked(&mut t, entered + TRANSIT_DELAY_TICKS + 5);
+    run_checked(&mut t, entered + TRANSIT_DELAY_TICKS + 10);
     assert_eq!(load(&t), carried, "out again");
 }

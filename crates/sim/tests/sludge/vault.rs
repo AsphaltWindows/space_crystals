@@ -81,7 +81,7 @@ fn an_empty_shadebringer_comes_out_full_and_buffed_20_s_after_it_went_in_served_
     emptied(&mut t, &sbs);
     let came_in = drive_in(&mut t, sb);
     let turn = |t: &TestSim| (t.sim().held_unit(sb)).and_then(|held| held.service.chamber.map(|p| p.ticks_done()));
-    for k in 0..32 {
+    for k in 0..64 {
         assert_eq!(turn(&t), Some(k + 1), "tick {}: the chamber's turn", t.sim().tick());
         assert_eq!(
             tank(&t, sb).used,

@@ -1,14 +1,14 @@
 //! Deploying and undeploying (`factions/syndicate/units/laser_battery.md > Deploy (ability)`, `systems/mechanics/
-//! modes.md > Archetype: Deploy (an order)`), on the vehicle deploy model (`tests/vehicle_deploy/`): 48 frames each
+//! modes.md > Archetype: Deploy (an order)`), on the vehicle deploy model (`tests/vehicle_deploy/`): 96 frames each
 //! way, the held order, the battery charging through the switch, and the orders Shift-queued behind a switch.
 
 use super::*;
 
-/// Deploy takes 48 frames, the unit its mobile type until the last, then the deployed one where it stood, and
-/// Undeploy 48 more back. The battery, emptied by an Amplified surge first, charges 5 a second the whole time: in the
+/// Deploy takes 96 frames, the unit its mobile type until the last, then the deployed one where it stood, and
+/// Undeploy 96 more back. The battery, emptied by an Amplified surge first, charges 5 a second the whole time: in the
 /// mobile type, through each switch and in the deployed type.
 #[test]
-fn the_battery_charges_through_the_48_frames_each_way() {
+fn the_battery_charges_through_the_96_frames_each_way() {
     let mut t = against_a_factory(BATTERY);
     give(&mut t, amplify());
     give(&mut t, order(attack(TARGET), false));
@@ -21,7 +21,10 @@ fn the_battery_charges_through_the_48_frames_each_way() {
         t.step();
         let now = charge(&t);
         assert!(now > last, "charging at {tick}: {last} to {now}");
-        assert!((now - last - 5.0 / 16.0).abs() < 1e-3, "5 a second: {last} to {now}");
+        assert!(
+            (now - last - 5.0 / sc_sim::units::TICKS_PER_SECOND as f32).abs() < 1e-3,
+            "5 a second: {last} to {now}"
+        );
         last = now;
         let kind = object(&t, UNIT).kind;
         assert_eq!(
@@ -54,7 +57,7 @@ fn an_attack_on_an_aircraft_given_while_it_deploys_is_held_and_runs_once_deploye
     });
     let hornet = ObjectId(2);
     let given = give(&mut t, order(deploy(), false));
-    t.run(10);
+    t.run(20);
     give(&mut t, order(attack(hornet), false));
     assert_eq!(object(&t, UNIT).kind, BATTERY, "still switching");
     t.run_until(given + FRAMES);
@@ -76,7 +79,7 @@ fn a_held_attack_on_a_ground_unit_is_dropped_as_it_deploys() {
     assert_eq!(object(&t, UNIT).kind, DEPLOYED);
     assert_eq!(dropped(&t), [(given + FRAMES, attack(TARGET))]);
     assert_eq!(current(&t), None);
-    t.run(40);
+    t.run(80);
     assert!(surges_on(&t, TARGET, ARMOR).is_empty(), "nothing fired at the ground");
 }
 
@@ -99,7 +102,7 @@ fn a_move_queued_behind_an_undeploy_runs_once_it_is_mobile() {
     assert_eq!((current(&t), queued(&t)), (Some(undeploy()), vec![move_to(goal)]));
     t.run_until(tick + FRAMES);
     assert_eq!((object(&t, UNIT).kind, current(&t)), (BATTERY, Some(move_to(goal))));
-    t.run(300);
+    t.run(600);
     assert!(object(&t, UNIT).pos.distance(goal) < 8.0, "it drove there");
     assert!(dropped(&t).is_empty());
 }
@@ -130,7 +133,7 @@ fn an_attack_queued_behind_a_deploy_is_judged_by_the_deployed_weapon() {
         "now, as mobile"
     );
     give(&mut t, order(attack(hornet), true));
-    t.run(200);
+    t.run(400);
     assert_eq!(object(&t, UNIT).kind, DEPLOYED);
     assert!(
         !surges_on(&t, hornet, HORNET_ARMOR).is_empty(),

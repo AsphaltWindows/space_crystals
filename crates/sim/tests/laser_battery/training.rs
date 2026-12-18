@@ -10,7 +10,7 @@ use super::*;
 const TUNNEL: ObjectId = ObjectId(1);
 const ASSEMBLY: ObjectId = ObjectId(3);
 const PRICE: u32 = 200;
-const TRAINING: Tick = 400;
+const TRAINING: Tick = 800;
 const BANK: u32 = 5000;
 
 fn train() -> Command {
@@ -52,7 +52,7 @@ fn base(lab: bool) -> TestSim {
 }
 
 /// Without an Optics Lab the gate refuses E (`Reject::Requires`); with one it takes it, the 200 paid at the click and
-/// the 3 Tunnel Space reserved, and 400 frames on the Battery comes into the network, at full HP and a full battery.
+/// the 3 Tunnel Space reserved, and 800 frames on the Battery comes into the network, at full HP and a full battery.
 #[test]
 fn the_vehicle_assembly_trains_a_battery_behind_an_optics_lab() {
     let t = base(false);
@@ -74,7 +74,7 @@ fn the_vehicle_assembly_trains_a_battery_behind_an_optics_lab() {
             })
             .collect::<Vec<_>>()
     };
-    assert!(produced(&t).is_empty(), "not before its 400 frames");
+    assert!(produced(&t).is_empty(), "not before its 800 frames");
     t.step();
     let [(tick, unit)] = produced(&t)[..] else {
         panic!("one Battery: {:?}", produced(&t));

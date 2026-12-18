@@ -38,7 +38,7 @@ fn with_both_toggles_on_a_full_tank_lasts_10_s_and_then_both_go_off() {
         let [smoke] = smoke_by(&t, sb)[..] else {
             panic!("tick {tick}: one smoke patch");
         };
-        assert_eq!((smoke.centre, smoke.radius, smoke.until), (spot, 32.0, tick + 192));
+        assert_eq!((smoke.centre, smoke.radius, smoke.until), (spot, 32.0, tick + 384));
     }
     assert_eq!(object(&t, sb).tanks.unwrap().used, CAPACITY);
     assert_eq!(gate(&t, P1, press(&[sb], cover(true))), Err(Reject::TankEmpty));
@@ -53,10 +53,10 @@ fn a_stationary_shadebringer_with_cover_on_lays_where_it_stands() {
     let sb = id(1);
     t.at(2, P1, press(&[sb], cover(true)));
     t.at(2, P1, order(&[sb], move_to(900.0, 800.0)));
-    // Parked: near its goal and at rest for 5 ticks (its move order stays on it once it arrives).
+    // Parked: near its goal and at rest for 10 ticks (its move order stays on it once it arrives).
     let mut still = 0;
-    while still < 5 {
-        assert!(t.sim().tick() < 400, "parks at its goal");
+    while still < 10 {
+        assert!(t.sim().tick() < 800, "parks at its goal");
         t.step();
         let o = object(&t, sb);
         still = if o.pos.x > 800.0 && o.pos == o.prev_pos {
@@ -71,7 +71,7 @@ fn a_stationary_shadebringer_with_cover_on_lays_where_it_stands() {
     let rear = sc_sim::patches::trail_point(object(&t, sb));
     let last = object(&t, sb).tanks.unwrap().smoke.laid.expect("a patch laid");
     let count = wall.len();
-    for _ in 0..30 {
+    for _ in 0..60 {
         t.step();
         let here: Vec<Patch> = (smoke_by(&t, sb).into_iter()).filter(|p| p.centre == last).collect();
         let [patch] = here[..] else {
@@ -81,7 +81,7 @@ fn a_stationary_shadebringer_with_cover_on_lays_where_it_stands() {
             patch.centre.distance(rear) <= patch.radius,
             "{patch:?} covers its rear edge {rear}"
         );
-        assert_eq!(patch.until, t.sim().tick() + 192, "laid again each tick");
+        assert_eq!(patch.until, t.sim().tick() + 384, "laid again each tick");
         assert_eq!(smoke_by(&t, sb).len(), count, "and no other");
     }
     assert!(object(&t, sb).tanks.unwrap().smoke.on);

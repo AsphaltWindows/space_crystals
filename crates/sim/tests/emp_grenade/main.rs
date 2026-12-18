@@ -29,8 +29,8 @@ const EMP: AreaAbility = AreaAbility::EmpGrenade;
 const SONIC: AreaAbility = AreaAbility::SonicGrenade;
 const VAULT: ObjectKind = ObjectKind::Vault;
 /// `factions/syndicate/units/guard.md > EMP Grenade placeholders`: the disable's time and the Vault rearm, frames.
-const DISABLE: Tick = 64;
-const REARM: Tick = 80;
+const DISABLE: Tick = 128;
+const REARM: Tick = 160;
 /// Player 1's thrower, at [`FROM`].
 const THROWER: ObjectId = ObjectId(1);
 const FROM: Vec2 = Vec2::new(200.0, 320.0);
@@ -88,16 +88,16 @@ fn launches(t: &TestSim) -> Vec<Tick> {
     t.events().iter().filter_map(launch).collect()
 }
 
-/// Runs until the next EMP bursts, at most 100 ticks, and returns the tick it burst in.
+/// Runs until the next EMP bursts, at most 200 ticks, and returns the tick it burst in.
 fn until_burst(t: &mut TestSim) -> Tick {
     let before = bursts(t).len();
-    for _ in 0..100 {
+    for _ in 0..200 {
         t.step();
         if let Some(&(tick, _)) = bursts(t).get(before) {
             return tick;
         }
     }
-    panic!("no burst in 100 ticks\n{}", t.ascii(None));
+    panic!("no burst in 200 ticks\n{}", t.ascii(None));
 }
 
 /// The tick unit `id` is released in, if disabled.
@@ -107,11 +107,11 @@ fn until(t: &TestSim, id: ObjectId) -> Option<Tick> {
 
 /// A Guard's EMP thrown at a group of player 2's vehicles 3 grid units off: those whose centres are within 1 grid unit
 /// of the point, a Raptor attacking player 1's Shadebringer, an Artillery Rig deploying and player 1's own Assault
-/// Bike, are disabled for 64 frames from the burst. Meanwhile the Raptor stays put and its turret holds though its
+/// Bike, are disabled for 128 frames from the burst. Meanwhile the Raptor stays put and its turret holds though its
 /// target drives off, and the Rig's deploy holds its frame; released, the Raptor's turret turns after its target and
 /// the deploy goes on. Player 2's Guard and Dragonfly in the circle and its Raptor 110 su off are untouched.
 #[test]
-fn a_burst_disables_every_ground_vehicle_in_its_circle_for_64_frames() {
+fn a_burst_disables_every_ground_vehicle_in_its_circle_for_128_frames() {
     let [raptor, rig, bike, guard, dragonfly, far, target] = [2, 3, 4, 5, 6, 7, 8].map(ObjectId);
     let mut t = game(&[
         (RAPTOR, P2, AT),
@@ -162,25 +162,25 @@ fn a_burst_disables_every_ground_vehicle_in_its_circle_for_64_frames() {
     // Still in the Raptor owner's sight: an Attack on a unit that leaves its sight ends (`orders::engage`, step 6).
     let seen = t.sim().object(target).unwrap();
     assert!(t.sim().is_visible(P2, seen), "the target still in sight");
-    t.run(10);
+    t.run(20);
     assert_ne!(raptor_at(&t).1, held.1, "the Raptor attacks again");
     assert!(deploying(&t).is_some_and(|(now, _)| now > done), "the deploy goes on");
 }
 
-/// A Raptor disabled by a Psion's tether (80 frames) while an EMP flies at it keeps the later end, the tether's, the
+/// A Raptor disabled by a Psion's tether (160 frames) while an EMP flies at it keeps the later end, the tether's, the
 /// EMP's time running beside it (`systems/mechanics/disabled.md > Duration and overlap`).
 #[test]
 fn a_vehicle_already_disabled_keeps_the_later_end() {
     let (raptor, psion) = (ObjectId(2), ObjectId(3));
     let mut t = game(&[(RAPTOR, P2, AT), (ObjectKind::Psion, P1, AT + Vec2::new(0.0, 200.0))]);
     t.at(2, P1, throw(&[THROWER], EMP, AT));
-    for _ in 0..40 {
+    for _ in 0..80 {
         if !launches(&t).is_empty() {
             break;
         }
         t.step();
     }
-    let cast = launches(&t).first().expect("launched in 40 ticks") + 14;
+    let cast = launches(&t).first().expect("launched in 80 ticks") + 28;
     let spell = OnUnitEffect::Disable;
     t.ability_at(cast, P1, &[psion], Ability::CastOn { spell, target: raptor });
     t.run_until(cast);
@@ -216,13 +216,13 @@ fn a_grenade_in_flight_when_the_last_vault_is_lost_still_bursts() {
     let (raptor, vault) = (ObjectId(2), ObjectId(3));
     let mut t = game(&[(RAPTOR, P2, AT)]);
     t.at(2, P1, throw(&[THROWER], EMP, AT));
-    for _ in 0..20 {
+    for _ in 0..40 {
         if !launches(&t).is_empty() {
             break;
         }
         t.step();
     }
-    let lost = launches(&t).first().expect("launched in 20 ticks") + 1;
+    let lost = launches(&t).first().expect("launched in 40 ticks") + 1;
     t.debug_at(lost, DebugCommand::Remove { id: vault }).run_until(lost);
     assert!(t.sim().object(vault).is_none());
     let burst = until_burst(&mut t);
@@ -248,10 +248,10 @@ fn network(structures: &[(ObjectKind, TilePos)]) -> TestSim {
 /// Where a 36 × 36 unit stands on the Tunnel's entry path: its spot (866, 640), the box against Side A.
 const ENTRY: Vec2 = Vec2::new(866.0, 640.0 - 18.0 - 1.0 / 64.0);
 
-/// After its throw, a Guard that enters a Tunnel with player 1's Vault (2) carries its grenade again in its 80th tick
+/// After its throw, a Guard that enters a Tunnel with player 1's Vault (2) carries its grenade again in its 160th tick
 /// inside (from the tick it came in); ejected after the transit delay, its R passes the gate.
 #[test]
-fn a_guard_inside_with_a_vault_is_rearmed_in_80_frames() {
+fn a_guard_inside_with_a_vault_is_rearmed_in_160_frames() {
     let (tunnel, guard) = (ObjectId(1), ObjectId(3));
     let mut t = network(&[(VAULT, TilePos::new(16, 14))]);
     let from = ENTRY - Vec2::new(0.0, 42.0);
@@ -261,20 +261,20 @@ fn a_guard_inside_with_a_vault_is_rearmed_in_80_frames() {
     t.order_at(3, P1, &[guard], OrderKind::Enter(tunnel), false);
     t.run_until(3);
     assert_eq!(validate(&t, throw(&[guard], EMP, at)), Err(Reject::NoEmpGrenade));
-    for _ in 0..300 {
+    for _ in 0..600 {
         if t.sim().held_unit(guard).is_some() {
             break;
         }
         t.step();
     }
-    let held = t.sim().held_unit(guard).expect("in within 300 ticks");
+    let held = t.sim().held_unit(guard).expect("in within 600 ticks");
     assert_eq!(held.place, Place::Network);
     let came = held.since;
     let armed = |t: &TestSim| carries(&t.sim().held_unit(guard).expect("inside").object);
     t.run_until(came + REARM - 2);
     assert!(!armed(&t), "still empty");
     t.step();
-    assert!(armed(&t), "rearmed in its 80th tick inside");
+    assert!(armed(&t), "rearmed in its 160th tick inside");
     let eject = Command::Tunnel {
         tunnel,
         command: TunnelCommand::Eject { kind: GUARD },
@@ -343,7 +343,7 @@ fn without_a_finished_vault_both_grenades_are_refused() {
         t.sim().object(vault).is_some_and(|o| o.kind == VAULT && o.is_site()),
         "a site"
     );
-    for _ in 0..500 {
+    for _ in 0..1000 {
         if !t.sim().object(vault).unwrap().is_site() {
             break;
         }
@@ -355,7 +355,7 @@ fn without_a_finished_vault_both_grenades_are_refused() {
         );
         t.step();
     }
-    assert!(!t.sim().object(vault).unwrap().is_site(), "finished in 500 ticks");
+    assert!(!t.sim().object(vault).unwrap().is_site(), "finished in 1000 ticks");
     assert_eq!(verdicts(&t, guard, grenadier), [Ok(()); 3], "finished");
     let now = t.sim().tick();
     let at = t.pos(guard.0) - Vec2::new(0.0, 150.0);
@@ -391,7 +391,7 @@ fn concussive(t: &mut TestSim, tick: Tick) {
 #[test]
 fn concussive_charges_widen_the_circle_to_96_su_at_the_burst() {
     let raptor = ObjectId(2);
-    for (tech_at, throw_at, disabled) in [(None, 3, false), (Some(2), 3, true), (Some(10), 2, true)] {
+    for (tech_at, throw_at, disabled) in [(None, 3, false), (Some(2), 3, true), (Some(20), 2, true)] {
         let mut t = game(&[(RAPTOR, P2, AT + Vec2::new(90.0, 0.0))]);
         if let Some(tick) = tech_at {
             concussive(&mut t, tick);

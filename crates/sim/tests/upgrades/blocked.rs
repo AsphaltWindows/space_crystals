@@ -47,12 +47,12 @@ fn an_enemy_tunnel_blocks_it_by_the_truth() {
         next(&mut t, P2, Command::Debug(supplies_of(P2, 20)));
         assert_eq!(gate(&t, P2, upgrade(theirs)), Ok(()));
         next(&mut t, P1, build(id(3), at(x, 8)));
-        step_until(&mut t, 600, "the site starts", |t| {
+        step_until(&mut t, 1200, "the site starts", |t| {
             t.sim().objects().any(Object::is_site)
         });
         assert_eq!(gate(&t, P2, upgrade(theirs)), verdict, "a site at x = {x}");
         let site = (t.sim().objects()).find(|o| o.is_site()).map(|o| o.id).expect("a site");
-        step_until(&mut t, 600, "the site completes", |t| !object(t, site).is_site());
+        step_until(&mut t, 1200, "the site completes", |t| !object(t, site).is_site());
         assert_eq!(gate(&t, P2, upgrade(theirs)), verdict, "a Tunnel at x = {x}");
         if verdict.is_err() {
             next(&mut t, P2, upgrade(theirs));
@@ -220,7 +220,7 @@ fn the_owners_lingering_ghost_doesnt_block_it_and_its_build_fails_on_arrival() {
     next(&mut t, P1, upgrade(T1));
     assert_eq!(upgrading(&t, T1), Some(2));
     assert_eq!(ghost(&t, agent, site).whole, [sc_sim::WholeProblem::TunnelAreaOverlap]);
-    step_until(&mut t, 600, "the Build ends", |t| !failures(t).is_empty());
+    step_until(&mut t, 1200, "the Build ends", |t| !failures(t).is_empty());
     assert_eq!(failures(&t), [(agent, vec![sc_sim::WholeProblem::TunnelAreaOverlap])]);
     assert_eq!(supplies(&t, P1), 18, "the Build's price back; the upgrade's 2 paid");
     assert_eq!(upgrading(&t, T1), Some(2), "the upgrade goes on");

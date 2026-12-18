@@ -23,7 +23,7 @@ fn production(producer: ObjectId, command: ProductionCommand) -> Command {
 }
 
 /// Starts `scenario` with 1000 Space Crystals for player 1, no auto-targeting, and an Agent trained at `H1` in tick
-/// 3, which is finished in tick 242 (240 frames).
+/// 3, which is finished in tick 482 (480 frames).
 fn training(scenario: ScenarioBuilder) -> TestSim {
     let mut t = scenario.start();
     t.without_auto_targeting()
@@ -42,7 +42,7 @@ fn training(scenario: ScenarioBuilder) -> TestSim {
     t
 }
 
-const DONE: Tick = 242;
+const DONE: Tick = 482;
 
 fn produced(t: &TestSim) -> Vec<(Tick, ObjectId)> {
     let events = t.events().iter();
@@ -55,7 +55,7 @@ fn produced(t: &TestSim) -> Vec<(Tick, ObjectId)> {
 }
 
 /// With no rally, a trained Agent appears in the network, and can be ejected at once. The Agent costs 100 Space
-/// Crystals and takes 240 frames; it never appears at the Hideout.
+/// Crystals and takes 480 frames; it never appears at the Hideout.
 #[test]
 fn a_trained_agent_appears_in_the_network_and_can_exit_at_once() {
     let mut t = training(hideout_base());
@@ -119,7 +119,7 @@ fn a_surface_rally_sends_the_unit_out_of_the_parent_tunnel() {
     assert_eq!(exits(&t, T1), [(DONE, agent)]);
     assert_eq!(t.pos(3), EXIT, "on the exit spot of the parent Tunnel");
     assert!(inside(&t).is_empty());
-    run_checked(&mut t, DONE + 120);
+    run_checked(&mut t, DONE + 240);
     assert_eq!(t.pos(3), rally);
     assert!(t.sim().object(agent).unwrap().orders.as_ref().unwrap().is_idle());
 }
@@ -173,7 +173,7 @@ fn a_rally_on_an_expansion_is_the_surface_spot_above_it() {
         order.order.kind,
         OrderKind::Move(Target::Point(Vec2::new(704.0, 960.0)))
     );
-    run_checked(&mut t, DONE + 160);
+    run_checked(&mut t, DONE + 320);
     assert_eq!(t.pos(4), Vec2::new(704.0, 960.0), "it stands over the other Hideout");
 }
 
@@ -186,9 +186,9 @@ fn auto_ejected_units_share_the_exit_queue_with_manual_ejects() {
         // A Guard goes in early, and a unit of player 2's blocks the exit spot before the Agent is finished.
         .spawn_unit_at(1, GUARD, P1, Vec2::new(866.0, 560.0)) // 3
         .at(2, P1, enter(&[id(3)], T1))
-        .spawn_unit_at(200, GUARD, P2, EXIT) // 4
+        .spawn_unit_at(400, GUARD, P2, EXIT) // 4
         .at(DONE - 2, P1, eject(T1, GUARD));
-    run_checked(&mut t, DONE + 20);
+    run_checked(&mut t, DONE + 40);
     let (guard, agent) = (id(3), id(5));
     let queue: Vec<ObjectId> = (t.sim().object(T1).unwrap().tunnel.as_ref().unwrap().eject.iter())
         .map(|entry| entry.unit)
@@ -199,11 +199,11 @@ fn auto_ejected_units_share_the_exit_queue_with_manual_ejects() {
     assert!(t.sim().network_counts(P1).is_empty(), "neither shows in the EjectMenu");
     // The blocker leaves: the Guard comes out first, then the Agent, which walks to the rally point.
     let away = OrderKind::Move(Target::Point(Vec2::new(1400.0, 500.0)));
-    t.order_at(DONE + 21, P2, &[id(4)], away, false);
-    run_checked(&mut t, DONE + 60);
+    t.order_at(DONE + 41, P2, &[id(4)], away, false);
+    run_checked(&mut t, DONE + 120);
     let out: Vec<ObjectId> = exits(&t, T1).iter().map(|&(_, unit)| unit).collect();
     assert_eq!(out, [guard, agent]);
-    run_checked(&mut t, DONE + 200);
+    run_checked(&mut t, DONE + 400);
     assert_eq!(t.pos(agent.0), rally);
     assert_eq!(
         t.pos(guard.0),
@@ -260,7 +260,7 @@ fn an_agent_rallied_on_a_patch_comes_out_and_gathers() {
             .count()
     };
     while delivered(&t) == 0 {
-        assert!(t.sim().tick() < DONE + 600, "it gathers and delivers");
+        assert!(t.sim().tick() < DONE + 1200, "it gathers and delivers");
         step_checked(&mut t);
     }
     assert_eq!(t.sim().player(P1).unwrap().crystals, 900 + 50);

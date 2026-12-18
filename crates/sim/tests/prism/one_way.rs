@@ -68,7 +68,7 @@ fn a_prism_is_not_let_back_in() {
     t.at(2, P1, order);
     assert_eq!(gate(&t, enter(&[prism, guard])), Ok(()));
     t.at(3, P1, enter(&[prism, guard]));
-    step_until(&mut t, 200, "the Guard is in", |t| t.sim().held_unit(guard).is_some());
+    step_until(&mut t, 400, "the Guard is in", |t| t.sim().held_unit(guard).is_some());
     let orders = object(&t, prism).orders.as_ref().expect("a unit");
     assert_eq!(orders.current.as_ref().map(|active| active.order.kind), Some(away));
 }
@@ -92,7 +92,7 @@ fn a_prism_trained_with_a_null_chamber_stays_unmanned() {
         command: ProductionCommand::Train(PRISM),
     };
     t.at(3, P1, train);
-    step_until(&mut t, 600, "the Prism is trained", |t| {
+    step_until(&mut t, 1200, "the Prism is trained", |t| {
         t.sim().network(P1).any(|held| held.object.kind == PRISM)
     });
     let prism = t
@@ -117,7 +117,7 @@ fn a_prism_trained_with_a_null_chamber_stays_unmanned() {
     };
     let next = t.sim().tick() + 1;
     t.at(next, P1, eject);
-    step_until(&mut t, 60, "the Prism is out", |t| t.sim().object(prism).is_some());
+    step_until(&mut t, 120, "the Prism is out", |t| t.sim().object(prism).is_some());
     let buffs = &object(&t, prism).buffs;
     assert!(
         buffs.iter().all(|buff| buff.ability != BuffKind::NullChamber),

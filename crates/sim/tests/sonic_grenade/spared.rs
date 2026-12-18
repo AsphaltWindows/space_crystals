@@ -8,8 +8,8 @@ use sc_sim::{Ability, Faction, SpawnAt, TilePos};
 
 use super::*;
 
-/// Player 1's Shield Battery (4), with its 100 energy at tick 1100, holds player 2's Guard (2) at the point in stasis
-/// in tick 1101; the burst of a grenade thrown at the point in tick 1102 spares it, and slows player 2's Grenadier (3)
+/// Player 1's Shield Battery (4), with its 100 energy at tick 2200, holds player 2's Guard (2) at the point in stasis
+/// in tick 2201; the burst of a grenade thrown at the point in tick 2202 spares it, and slows player 2's Grenadier (3)
 /// beside it.
 #[test]
 fn a_unit_in_stasis_is_spared() {
@@ -27,8 +27,8 @@ fn a_unit_in_stasis_is_spared() {
             target: guard,
         },
     };
-    t.at(1101, P1, stasis).at(1102, P1, throw(&[THROWER], AT));
-    t.run_until(1101);
+    t.at(2201, P1, stasis).at(2202, P1, throw(&[THROWER], AT));
+    t.run_until(2201);
     assert!(
         sc_sim::stasis::holds(t.sim().object(guard).expect("alive")),
         "in stasis"
@@ -62,13 +62,13 @@ fn a_unit_inside_the_tunnel_network_is_spared() {
         .debug_at(1, vault(TilePos::new(0, 0)))
         .order_at(2, P1, &[inside], OrderKind::Enter(tunnel), false);
     t.run_until(2);
-    for _ in 0..100 {
+    for _ in 0..200 {
         if t.sim().held_unit(inside).is_some() {
             break;
         }
         t.step();
     }
-    let held = t.sim().held_unit(inside).expect("walked in in 100 ticks");
+    let held = t.sim().held_unit(inside).expect("walked in in 200 ticks");
     assert_eq!(held.place, Place::Network);
     let next = t.sim().tick() + 1;
     t.at(next, P1, throw(&[thrower], spot));

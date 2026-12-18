@@ -162,7 +162,7 @@ fn no_building_trains_the_burrowed_transport() {
     }
 }
 
-/// `factions/syndicate/structures/hideout.md > Produces`: a Guard is trained in 10 seconds, 160 frames, from the tick
+/// `factions/syndicate/structures/hideout.md > Produces`: a Guard is trained in 10 seconds, 320 frames, from the tick
 /// its Train is accepted (progress counts in that tick, as a Peacekeeper's does in `tests/production/queue.rs`).
 #[test]
 fn a_guard_comes_out_of_a_hideout_ten_seconds_after_it_is_queued() {
@@ -183,10 +183,10 @@ fn a_guard_comes_out_of_a_hideout_ten_seconds_after_it_is_queued() {
         };
         t.events().iter().filter_map(from_h1).collect::<Vec<_>>()
     };
-    t.run_until(queued + 158);
+    t.run_until(queued + 318);
     assert_eq!(produced(&t), Vec::<u32>::new(), "not yet");
-    t.run_until(queued + 170);
-    assert_eq!(produced(&t), [queued + 160 - 1], "160 frames");
+    t.run_until(queued + 330);
+    assert_eq!(produced(&t), [queued + 320 - 1], "320 frames");
 }
 
 /// "Eject" (`factions/syndicate/tunnel_menus.md > EjectMenu`): no Tunnel ejects a burrowed Transport, none being in the

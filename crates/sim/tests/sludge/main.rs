@@ -45,23 +45,23 @@ const VAULT: ObjectKind = ObjectKind::Vault;
 /// `factions/syndicate/units/shadebringer.md > Placeholder stats`, in fixed point (`sc_sim::patches`, 65 536 to a unit
 /// of charge): the tank's capacity, a toggle's drain and the refill, a tick's of each.
 const CAPACITY: u32 = 200 << 16;
-const DRAIN: u32 = (10 << 16) / 16;
-const REFILL: u32 = (10 << 16) / 16;
+const DRAIN: u32 = (10 << 16) / 32;
+const REFILL: u32 = (10 << 16) / 32;
 /// The ticks a full tank lasts with one toggle on, and fills from empty: 20 s and 20 s.
-const FULL_USE: Tick = 320;
-const FULL_FILL: Tick = 320;
+const FULL_USE: Tick = 640;
+const FULL_FILL: Tick = 640;
 /// Each patch's life in ticks; the trail's width, 48 su, which is the radius of its discs; the slow's share of speed
 /// left and its ticks after leaving the trail.
-const LIFE: Tick = 160;
+const LIFE: Tick = 320;
 const RADIUS: f32 = 24.0;
 const SLOWED: f32 = 0.6;
-const AFTER: Tick = 32;
+const AFTER: Tick = 64;
 /// Silhouette 56x40 space units, along its facing: its rear edge, where it lays its trail, half its length behind its
 /// centre.
 const HALF_LENGTH: f32 = 28.0;
-/// ForwardMaxSpeed 8 su/frame, ReverseMaxSpeed 3, Deceleration 1.
-const TOP: f32 = 8.0;
-const REVERSE_TOP: f32 = 3.0;
+/// ForwardMaxSpeed 8 su/frame at 16 a second (4 a tick at 32), ReverseMaxSpeed 3 (1.5), Deceleration 1 (0.25 a tick^2).
+const TOP: f32 = 4.0;
+const REVERSE_TOP: f32 = 1.5;
 
 fn flat(w: usize, h: usize) -> String {
     vec![".".repeat(w); h].join("\n")
@@ -287,7 +287,7 @@ fn emptied(t: &mut TestSim, units: &[ObjectId]) {
 fn drive_in(t: &mut TestSim, unit: ObjectId) -> Tick {
     let tick = t.sim().tick() + 1;
     t.at(tick, P1, order(&[unit], OrderKind::Enter(T1)));
-    step_until(t, 400, "it drives in", |t| t.sim().held_unit(unit).is_some());
+    step_until(t, 800, "it drives in", |t| t.sim().held_unit(unit).is_some());
     entered(t, unit)
 }
 
@@ -297,7 +297,7 @@ fn eject_out(t: &mut TestSim) -> Tick {
     let tick = t.sim().tick() + 1;
     let before = t.sim().objects().count();
     t.at(tick, P1, eject(T1, SHADEBRINGER));
-    step_until(t, 60, "a Shadebringer comes out", |t| {
+    step_until(t, 120, "a Shadebringer comes out", |t| {
         t.sim().objects().count() > before
     });
     let out = t.sim().tick();

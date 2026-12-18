@@ -12,7 +12,7 @@ use sc_sim::{Faction, PlayerCommand, Reject, SpawnAt, TilePos, TunnelCommand};
 use super::*;
 
 /// `factions/syndicate/units/grenadier.md > Sonic Grenade placeholders`: the Vault rearm, frames.
-const REARM: Tick = 80;
+const REARM: Tick = 160;
 /// Player 1's Tunnel.
 const TUNNEL: ObjectId = ObjectId(1);
 /// Player 1's Vault.
@@ -52,7 +52,7 @@ fn inside(vault: bool, count: u32, throwing: &[u32]) -> (TestSim, Vec<ObjectId>)
     t.run_until(3);
     assert_eq!(launches(&t).len(), throwers.len(), "each thrower threw");
     while !units.iter().all(|&id| t.sim().held_unit(id).is_some()) {
-        assert!(t.sim().tick() < 300, "they file in\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 600, "they file in\n{}", t.ascii(None));
         t.step();
     }
     (t, units)
@@ -95,11 +95,11 @@ fn rearmed(t: &mut TestSim, units: &[ObjectId], by: Tick) -> Vec<Tick> {
     at.into_iter().flatten().collect()
 }
 
-/// After its throw, a Grenadier that enters a Tunnel with player 1's Vault carries its grenade again in its 80th
+/// After its throw, a Grenadier that enters a Tunnel with player 1's Vault carries its grenade again in its 160th
 /// tick inside (from the tick it came in), its turn then over; ejected after the transit delay, its R passes the gate
 /// and it throws again.
 #[test]
-fn a_grenadier_inside_with_a_vault_is_rearmed_in_80_frames_and_throws_again() {
+fn a_grenadier_inside_with_a_vault_is_rearmed_in_160_frames_and_throws_again() {
     let (mut t, units) = inside(true, 1, &[0]);
     let unit = units[0];
     let came = since(&t, unit);
@@ -149,7 +149,7 @@ fn without_a_vault_it_stays_empty() {
 }
 
 /// Three Grenadiers in without their grenades, one Vault's two places: the first two in are served from the tick each
-/// came in, and the third waits, its turn not begun, until the first's is over, then takes its place: rearmed 80
+/// came in, and the third waits, its turn not begun, until the first's is over, then takes its place: rearmed 160
 /// ticks after the first.
 #[test]
 fn with_both_places_taken_the_third_waits_its_turn() {
@@ -175,7 +175,7 @@ fn with_both_places_taken_the_third_waits_its_turn() {
 }
 
 /// A Grenadier that still carries its grenade, in first, takes no place: the two after it without theirs are served
-/// at once, both rearmed in their 80th tick inside, and it never has a turn.
+/// at once, both rearmed in their 160th tick inside, and it never has a turn.
 #[test]
 fn one_that_carries_its_grenade_takes_no_place() {
     let (mut t, units) = inside(true, 3, &[1, 2]);

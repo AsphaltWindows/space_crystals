@@ -54,7 +54,7 @@ fn the_enemy_never_sees_it() {
             Some((1, None))
         );
     };
-    for _ in 0..420 {
+    for _ in 0..840 {
         unseen(&t);
         t.step();
     }

@@ -28,8 +28,8 @@ const REFRACT: Ability = Ability::CastSelf {
 };
 /// `factions/syndicate/units/assault_bike.md > Refract (ability)` (the Shadebringer's the same): its time and its
 /// cooldown, frames, placeholders.
-const TIME: Tick = 80;
-const COOLDOWN: Tick = 480;
+const TIME: Tick = 160;
+const COOLDOWN: Tick = 960;
 /// Player 1's first unit, at [`AT`].
 const UNIT: ObjectId = ObjectId(1);
 const AT: Vec2 = Vec2::new(400.0, 320.0);
@@ -101,10 +101,10 @@ fn ends(t: &TestSim) -> Vec<(Tick, ObjectId, RefractEnd)> {
     t.events().iter().filter_map(end).collect()
 }
 
-/// An Assault Bike refracted in tick 2 is hidden from player 2 through tick 80 (ticks 2 to 81, its time ending in tick
-/// 81's economy phase): player 2's bike's Attack on it is refused, and allowed again once it ends.
+/// An Assault Bike refracted in tick 2 is hidden from player 2 through tick 160 (ticks 2 to 161, its time ending in tick
+/// 161's economy phase): player 2's bike's Attack on it is refused, and allowed again once it ends.
 #[test]
-fn a_refracted_bike_is_hidden_and_untargetable_for_80_frames() {
+fn a_refracted_bike_is_hidden_and_untargetable_for_160_frames() {
     let enemy = ObjectId(2);
     let mut t = game(&[(BIKE, P1, AT), (BIKE, P2, EAST)], true, false);
     assert_eq!(validate(&t, P2, attack(enemy, UNIT)), Ok(()), "seen before");
@@ -139,7 +139,7 @@ fn auto_targeting_passes_a_refracted_unit_by() {
     assert_eq!(hp(&t), full, "untouched while refracted");
     let seen = t.sim().tick() + 1;
     while hp(&t) == full {
-        assert!(t.sim().tick() < seen + 200, "attacked once seen\n{}", t.ascii(None));
+        assert!(t.sim().tick() < seen + 400, "attacked once seen\n{}", t.ascii(None));
         t.step();
     }
     assert!(!refracted(&t, UNIT));

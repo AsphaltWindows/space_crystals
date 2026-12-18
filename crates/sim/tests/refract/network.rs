@@ -65,15 +65,15 @@ fn a_refracted_bike_driven_through_a_tunnel_comes_out_visible() {
     assert!(!refracted(&t, RIDER) && !hidden(&t, RIDER), "out visible");
 }
 
-/// An Assault Bike refracted in tick 2, then inside the network to tick 481: its cooldown ran out inside (the cast's
-/// tick and 479 more), so out in tick 481, it may refract again in tick 482, at once.
+/// An Assault Bike refracted in tick 2, then inside the network to tick 961: its cooldown ran out inside (the cast's
+/// tick and 959 more), so out in tick 961, it may refract again in tick 962, at once.
 #[test]
 fn its_cooldown_runs_out_inside_the_network() {
     let mut t = game();
     t.ability_at(2, P1, &[RIDER], REFRACT);
     let came = drive_in(&mut t, 3);
     eject(&mut t, came, 2 + COOLDOWN - 1);
-    assert_eq!(t.sim().tick(), 2 + COOLDOWN - 1, "out in tick 481");
+    assert_eq!(t.sim().tick(), 2 + COOLDOWN - 1, "out in tick 961");
     assert_eq!(
         validate(&t, P1, cast(&[RIDER])),
         Ok(()),

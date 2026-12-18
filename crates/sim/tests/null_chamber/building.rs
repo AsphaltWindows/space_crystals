@@ -33,7 +33,7 @@ fn building(t: &TestSim, tunnel: ObjectId) -> ObjectId {
 /// Train there finds no recipe). A Guard inside all the while takes no turn while it is a site (the buff needs a Null
 /// Chamber in operation, `Object::is_operational`), and takes its first tick in the tick the chamber is finished.
 #[test]
-fn a_tier_2_tunnel_with_a_hideout_builds_the_null_chamber_for_200_in_480_frames() {
+fn a_tier_2_tunnel_with_a_hideout_builds_the_null_chamber_for_200_in_960_frames() {
     let tier_1 = started(with_hideout(true), 1);
     let refused = Reject::TierRequirement { kind: CHAMBER, tier: 2 };
     let command = expand(T1, CHAMBER, CHAMBER_FREE);
@@ -64,7 +64,7 @@ fn a_tier_2_tunnel_with_a_hideout_builds_the_null_chamber_for_200_in_480_frames(
     let o = object(&t, site);
     assert_eq!(
         (t.sim().tick(), o.hp, o.max_hp()),
-        (click + 480, Some(400.0), Some(400.0))
+        (click + 960, Some(400.0), Some(400.0))
     );
     let completed = SimEvent::ExpansionCompleted { tunnel: T1, site };
     assert!(t.events().iter().any(|(_, e)| *e == completed));

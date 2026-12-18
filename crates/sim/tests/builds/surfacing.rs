@@ -10,7 +10,7 @@ use super::*;
 const TRANSPORT: ObjectKind = ObjectKind::SubterraneanTransport;
 const BURROWED: ObjectKind = ObjectKind::SubterraneanTransportBurrowed;
 /// `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: Surface's frames.
-const FRAMES: Tick = 48;
+const FRAMES: Tick = 96;
 
 fn reserves(t: &TestSim, n: u32) -> bool {
     underground::reserves(object(t, id(n)))

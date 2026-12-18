@@ -88,7 +88,7 @@ fn reserve_boosters_gives_5_charges_to_the_prisms_whose_production_completes_aft
         },
     );
     next(&mut t, train());
-    step_until(&mut t, 600, "the first Prism is trained", |t| !held(t).is_empty());
+    step_until(&mut t, 1200, "the first Prism is trained", |t| !held(t).is_empty());
     let trained = held(&t);
     let [(first, 3)] = trained[..] else {
         panic!("one Prism of 3 charges: {trained:?}");
@@ -99,16 +99,16 @@ fn reserve_boosters_gives_5_charges_to_the_prisms_whose_production_completes_aft
         command: TunnelCommand::Eject { kind: PRISM },
     };
     next(&mut t, eject);
-    step_until(&mut t, 60, "the first Prism is out", |t| {
+    step_until(&mut t, 120, "the first Prism is out", |t| {
         t.sim().object(first).is_some()
     });
     // The second starts some 400 ticks before the research completes, and so is under way then.
     next(&mut t, train());
-    step_until(&mut t, 600, "Reserve Boosters completes", boosted);
+    step_until(&mut t, 1200, "Reserve Boosters completes", boosted);
     assert!(held(&t).is_empty(), "the second Prism is still in production");
     assert_eq!(sc_sim::thrust::charges(object(&t, first)), 3, "the first keeps its 3");
     next(&mut t, train());
-    step_until(&mut t, 1200, "the second and the third Prisms are trained", |t| {
+    step_until(&mut t, 2400, "the second and the third Prisms are trained", |t| {
         held(t).len() == 2
     });
     assert!(held(&t).iter().all(|&(_, charges)| charges == 5), "{:?}", held(&t));
@@ -120,7 +120,7 @@ fn reserve_boosters_gives_5_charges_to_the_prisms_whose_production_completes_aft
             command: TunnelCommand::Eject { kind: PRISM },
         },
     );
-    step_until(&mut t, 60, "the second Prism is out", |t| {
+    step_until(&mut t, 120, "the second Prism is out", |t| {
         t.sim().object(second).is_some()
     });
     assert_eq!(charges(&t, second), 5, "kept out of the network");

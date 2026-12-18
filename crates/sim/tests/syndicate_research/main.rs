@@ -61,10 +61,10 @@ const SPOTS: [(i32, i32); 8] = [
 ];
 
 /// An upgrade's frames (`factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`).
-const UPGRADE_FRAMES: Tick = 480;
+const UPGRADE_FRAMES: Tick = 960;
 /// A level 2's research time, the longest a test waits on (`factions/syndicate/structures/optics_lab.md > Research >
 /// Costs`).
-const LEVEL_2_FRAMES: Tick = 1200;
+const LEVEL_2_FRAMES: Tick = 2400;
 const BANK: u32 = 10_000;
 const SUPPLIES: u32 = 100;
 
@@ -171,11 +171,11 @@ fn upgrade_t2(t: &mut TestSim, check_during: impl Fn(&TestSim)) {
     };
     next(t, upgrade);
     let started = t.sim().tick();
-    t.run_until(started + 10);
+    t.run_until(started + 20);
     assert_eq!(tier(t), to - 1, "upgrading");
     check_during(t);
     while tier(t) < to {
-        assert!(t.sim().tick() < started + UPGRADE_FRAMES + 32, "T2 not at Tier {to}");
+        assert!(t.sim().tick() < started + UPGRADE_FRAMES + 64, "T2 not at Tier {to}");
         t.step();
     }
 }
