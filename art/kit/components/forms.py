@@ -138,3 +138,39 @@ def panel(name, at, normal, w_top, w_bottom, h, t, bevel):
     rot = Matrix((n, up.cross(n), up)).transposed()
     bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(at)) @ rot.to_4x4(), verts=bm.verts)
     return bm
+
+
+def prism(profile, width, bevel=0.0, y=0.0, segs=2):
+    """A hard-surface block: the polygon `profile` [(x, z), ...] (counter-clockwise seen from +Y, base su) made
+    `width` thick across Y, centred at `y`, its edges rounded by `bevel`. A BMesh in base su."""
+    bm = bmesh.new()
+    verts = [bm.verts.new((x, y - width / 2, z)) for x, z in profile]
+    face = bm.faces.new(verts)
+    face.normal_update()
+    if face.normal.y > 0:
+        face.normal_flip()
+    ext = bmesh.ops.extrude_face_region(bm, geom=[face])
+    moved = [v for v in ext['geom'] if isinstance(v, bmesh.types.BMVert)]
+    bmesh.ops.translate(bm, vec=Vector((0, width, 0)), verts=moved)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bevel > 0:
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, offset_type='OFFSET', segments=segs, profile=0.5,
+                        affect='EDGES', clamp_overlap=True)
+    return bm
+
+
+def box(x0, x1, z0, z1, width, bevel=0.0, y=0.0, segs=2):
+    """`prism` of a rectangle."""
+    return prism([(x0, z0), (x1, z0), (x1, z1), (x0, z1)], width, bevel, y, segs)
+
+
+def merge(*bms):
+    """One BMesh from several (each keeps its faces' material slots)."""
+    out = bmesh.new()
+    for b in bms:
+        me = bpy.data.meshes.new('_merge')
+        b.to_mesh(me)
+        out.from_mesh(me)
+        bpy.data.meshes.remove(me)
+        b.free()
+    return out

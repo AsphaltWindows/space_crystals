@@ -20,6 +20,13 @@ from mathutils import Matrix, Vector
 
 SCENE = 'components'
 FACTIONS = {'colonist': ('kit.legionnaire', 1.1, 'kit.components.colonist_tail')}   # materials, scale, extra joints from
+ITEM_VIEWS = {                 # a weapon in its own frame (+X the muzzle or tip): direction to the eye, image's up
+    'side': ((0, -1, 0), (0, 0, 1)),          # the muzzle to the right
+    'otherside': ((0, 1, 0), (0, 0, 1)),
+    'top': ((0, 0, 1), (1, 0, 0)),            # the muzzle to the top of the image
+    'front': ((1, 0, 0), (0, 0, 1)),          # end-on from the muzzle
+    'back': ((-1, 0, 0), (0, 0, 1)),          # end-on from the butt
+}
 VIEWS = {                      # direction from the figure to the eye, and the image's up
     'front': ((1, 0, 0), (0, 0, 1)),
     'right': ((0, -1, 0), (0, 0, 1)),
@@ -139,8 +146,9 @@ def show(name, faction='colonist', pose='views', at=(0.0, 0.0, 0.0), **opts):
     return root
 
 
-def compare(name, views, out, px_per_su=14.0, height_su=35.0, centre=(0.45, 0.0)):
-    """Renders component `name` from each of `views` (names in VIEWS) at `px_per_su` pixels per base su,
+def compare(name, views, out, px_per_su=14.0, height_su=35.0, centre=(0.45, 0.0), item=None, size=44.0):
+    """Renders component `name` from each of `views` (names in VIEWS, or ITEM_VIEWS round the point `item` for a
+    weapon in its own frame) at `px_per_su` pixels per base su, `size` su across,
     with a transparent background, to `out`/<view>.png (laid beside and over the approved views outside Blender:
     the views are scaled so the figure, the helmet's top to the soles, is `height_su` tall)."""
     geo = sys.modules['kit.geo']
@@ -148,7 +156,6 @@ def compare(name, views, out, px_per_su=14.0, height_su=35.0, centre=(0.45, 0.0)
     k = geo.SU * 1.1
     cam = scn.objects['view_cam']
     cam.data.type = 'ORTHO'
-    size = 44.0                                     # su across the frame
     cam.data.ortho_scale = size * k
     scn.render.resolution_x = scn.render.resolution_y = int(size * px_per_su)
     scn.render.film_transparent = True
@@ -157,12 +164,13 @@ def compare(name, views, out, px_per_su=14.0, height_su=35.0, centre=(0.45, 0.0)
     scn.camera = cam
     os.makedirs(out, exist_ok=True)
     root = bpy.data.objects['cmp_' + name]
-    mid = root.location + Vector((centre[0], centre[1], height_su / 2)) * k
+    mid = root.location + (Vector(item) if item else Vector((centre[0], centre[1], height_su / 2))) * k
+    table = ITEM_VIEWS if item else VIEWS
     hidden = {c: c.hide_render for c in scn.collection.children}
     for c in hidden:
         c.hide_render = c.name != 'cmp_' + name
     for view in views:
-        d, up = (Vector(v) for v in VIEWS[view])
+        d, up = (Vector(v) for v in table[view])
         x = up.cross(d)
         cam.location = mid + d * 60 * k
         cam.rotation_euler = Matrix((x, up, d)).transposed().to_euler()
