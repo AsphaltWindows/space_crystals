@@ -257,3 +257,54 @@ def offset_region(bm, faces, depth, axis=None, wall=None):
         moves.append((v, n))
     for v, n in moves:
         v.co += n * depth
+
+
+def side_prism(profile, half=6.0, slot=0):
+    """A closed prism across Y (from -half to +half) on a polygon in the side view, [(x, z), ...] (base su), its faces
+    in `slot`: a cutter."""
+    bm = bmesh.new()
+    a = [bm.verts.new((x, -half, z)) for x, z in profile]
+    b = [bm.verts.new((x, half, z)) for x, z in profile]
+    n = len(profile)
+    bm.faces.new(a)
+    bm.faces.new(list(reversed(b)))
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((a[i], b[i], b[j], a[j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        f.material_index = slot
+    return bm
+
+
+def subtract(bm, cutter):
+    """`bm` minus the closed mesh `cutter`, in place, by Blender's exact boolean: the cut is closed by flat caps from
+    the cutter's faces, which keep the cutter's slot (base su; temporary objects removed)."""
+    scn = bpy.context.scene
+    me, cme = bpy.data.meshes.new('_sub'), bpy.data.meshes.new('_cut')
+    bm.to_mesh(me)
+    cutter.to_mesh(cme)
+    n = 1 + max([f.material_index for f in bm.faces] + [f.material_index for f in cutter.faces])
+    slots = [bpy.data.materials.new(f'_slot{i}') for i in range(n)]   # the solver keeps indices only into real slots
+    for m in (me, cme):
+        for x in slots:
+            m.materials.append(x)
+    o, c = bpy.data.objects.new('_sub', me), bpy.data.objects.new('_cut', cme)
+    scn.collection.objects.link(o)
+    scn.collection.objects.link(c)
+    mod = o.modifiers.new('sub', 'BOOLEAN')
+    mod.operation, mod.solver, mod.object = 'DIFFERENCE', 'EXACT', c
+    dg = bpy.context.evaluated_depsgraph_get()
+    res = bmesh.new()
+    res.from_object(o.evaluated_get(dg), dg)
+    out = bpy.data.meshes.new('_res')
+    res.to_mesh(out)
+    res.free()
+    bm.clear()
+    bm.from_mesh(out)
+    for x in (o, c):
+        bpy.data.objects.remove(x, do_unlink=True)
+    for m in (me, cme, out):
+        bpy.data.meshes.remove(m)
+    for x in slots:
+        bpy.data.materials.remove(x)
