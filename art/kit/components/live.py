@@ -19,7 +19,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 SCENE = 'components'
-FACTIONS = {'colonist': ('kit.legionnaire', 1.1, [('tail', (-1.6, 0.0, 15.6), 'pelvis')])}
+FACTIONS = {'colonist': ('kit.legionnaire', 1.1, 'kit.components.colonist_tail')}   # materials, scale, extra joints from
 VIEWS = {                      # direction from the figure to the eye, and the image's up
     'front': ((1, 0, 0), (0, 0, 1)),
     'right': ((0, -1, 0), (0, 0, 1)),
@@ -110,8 +110,9 @@ def show(name, faction='colonist', pose='views', at=(0.0, 0.0, 0.0), **opts):
     art = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     if art not in sys.path:
         sys.path.insert(0, art)
-    mod_name, scale, extra = FACTIONS[faction]
-    _reload(['kit.geo', 'kit.rig', 'kit.biped', mod_name, 'kit.components.' + name])
+    mod_name, scale, joints_from = FACTIONS[faction]
+    _reload(['kit.geo', 'kit.rig', 'kit.biped', 'kit.components.forms', mod_name, joints_from, 'kit.components.' + name])
+    extra = sys.modules[joints_from].JOINTS
     geo, biped = sys.modules['kit.geo'], sys.modules['kit.biped']
     scn = scene()
     clear(name)
