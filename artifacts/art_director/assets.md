@@ -130,6 +130,17 @@ Infantry review (2026-12-17): the Legionnaire's and the Slinger's two forms and 
 | Body (Psion) | `psion_body.py` (draft in scratch) | 7 findings and 4 lower (2026-12-18), being applied: the skirt halves follow the thighs 1:1 past 17.5 degrees (the thighs went through it in the run), the lower chest narrowed as the view (it read as a bust), the trunk armour up 0.4 (the stance's drop), the guards closed and laced as the views, the front flap hanging lowest mid, the belt on the body; from the head's review: the back plate in, the collar up, a thicker neck | | builder started 2026-12-18; reuses the Colonist anatomy where his views agree; all blue is player colour |
 | Head (Psion) | `psion_head.py` (draft in scratch) | 8 findings (2026-12-18), being applied: lifted 0.4 (built in the rest frame), a stern male face (wider jaw, cheekbones, brow; no mask rim), the eyes' glow spilling onto the lid and cheek (the game camera never sees the eyes), the locks trimmed and closed, large pointed ears, the plate in the faction's pearl | | builder started 2026-12-18; facing straight ahead as the user asked |
 
+**Syndicate components** (the workflow's step 3, 2026-12-18; drafts in scratch, built in the live Blender with `faction='syndicate'`: its own skeleton, materials `cmp:syndicate:*`), on the views approved 2026-12-18.
+
+| Component | Script | Opus review | Fable review | Notes |
+|---|---|---|---|---|
+| Legs (all three infantry) | `syndicate_legs.py` | 7 findings (2026-12-18), being applied: the springs read from behind as the views' (a lighter spring steel, 0.95 wide), the boots' inner bar, a clean toe cap, `_holster_mount`; the suit made matte and the boots a low sheen in the kit (333dfe56e) | | the views fit the skeleton at 40.6 su tall; k 0.95 / 1.05 / 0.92 |
+| Agent body | `agent_body.py` | in review | | |
+| Agent head | `agent_head.py` | in review | | |
+| Agent pickaxe | `agent_pickaxe.py` | in review | | the painting sets the size (the head the views' x1.25, the haft 11.24 su and 1.0 thick, the grip 3.8 from the butt), the views the shape |
+| Guard laser | `guard_laser.py` | in review | | one red tube, seven stepped fins |
+| Grenadier launcher | `grenadier_launcher.py` | | | builder started 2026-12-18; the metal colour one material, the views' warm grey and the painting's blue-grey to be shown side by side at game size |
+
 | Asset | Kind | Design | Size | Status | Approved | Notes |
 |---|---|---|---|---|---|---|
 | Drone | HoverVehicle | colonists/units/drone.md | 36x36 su (placeholder) | planned | | worker; deploys into Beacons; one base frame with the Observer and Transporter (0723) |
