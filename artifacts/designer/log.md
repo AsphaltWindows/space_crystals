@@ -3242,3 +3242,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Q0308 answered (0836): jitter for all players' commands; queued orders as in BW (checked in OpenBW).
 - Q0309 answered (0837): walking unit carries on during jitter.
 - 0838: Lancer beam ramps up over time (replaces damage by distance); details open.
+- 0839: Lancer ramp resets on any break; numbers later.

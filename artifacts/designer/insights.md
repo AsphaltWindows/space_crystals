@@ -45,7 +45,7 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
     - **Decided (0832, 0833)**: unguided (dodgeable) rockets against ground AND air, small blast < Grenadier (40 su placeholder). Open: numbers. Watch: unguided shots rarely hit moving aircraft, so the Syndicate's AA gap may remain.
   - **Designer ideas prepared for next session (suggestions only, nothing decided):**
     - Raptor → ground-only anti-vehicle striker: homing, high damage per missile, slow reload, longest range (6), narrow arc. This drops GDO's surplus anti-air (concern 1) and contrasts with the Seeker's steady low damage.
-    - Lancer → **decided (0838): beam ramps up on one target**, replacing damage by distance. Open: reset rules, ramp size and speed.
+    - Lancer → **decided (0838): beam ramps up on one target**, replacing damage by distance. Any break resets (0839). Open: ramp size and speed (numbers later).
     - Warden → split later (e.g. make it switch modes, or drop one weapon).
     - Resulting square: Seeker generalist, Raptor anti-vehicle, Bike raider plus AA, Lancer sustained duelist.
   - **Speed flag to raise**: vehicle speeds were never re-tiered after the infantry speed-up, and they still read in su/frame at 16 fps. Seeker 8 = 128 su/s, Raptor/Lancer 10 = 160, Bike 12 = 192. So the light vehicles are now **no faster than infantry** (Grenadier/Agent 192; Rocketman/Gunner 128).
