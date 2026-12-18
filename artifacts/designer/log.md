@@ -3233,3 +3233,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0828: edge-seen units drawn in full (confirmed).
 - 0829: fog delay for edge-seen objects (confirmed).
 - 0830: Arena Tunnel tier and occupants confirmed.
+- Infantry on-screen size: left as is until playtesting (options B/C noted in insights).
