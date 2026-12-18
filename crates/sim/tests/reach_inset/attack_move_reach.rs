@@ -32,7 +32,7 @@ const CORRIDOR: &str = "
 /// first stops in range of the Deployment Center and fires; the three behind can't get past it, and their chases fail
 /// by the Failure rule. A chase given up by the Failure rule puts the enemy in the reach rule's rejected set: each of
 /// them takes the building once, keeps a rejection of it from then on, and never takes it again while the first stands
-/// (a retry every 32 ticks would send each round a lap of 116 ticks for good). Their AttackMoves end. When the first
+/// (a retry every 64 ticks would send each round a lap of 232 ticks for good). Their AttackMoves end. When the first
 /// unit leaves, the next one walks up and fires: within weapon range an enemy is always fought.
 #[test]
 fn in_a_corridor_the_units_behind_give_up_their_chase_once() {

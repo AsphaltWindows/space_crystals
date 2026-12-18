@@ -45,7 +45,7 @@ fn a_scan_shows_the_disc_round_its_point_for_128_ticks_then_the_fog_delay() {
     t.run_until(cast + SCAN_TICKS + FOG_DELAY_TICKS);
     assert!(all_seen(&t, P1, &tiles, Explored, false));
     assert_eq!(visible(&t, P1), before, "only the buildings' sight");
-    t.run(100);
+    t.run(200);
     assert!(all_seen(&t, P1, &tiles, Explored, false), "for good");
     assert!(
         all_seen(&t, P2, &tiles, Unexplored, false),
@@ -123,7 +123,7 @@ fn in_the_circle_the_enemy_is_seen_and_an_underground_expansion_revealed() {
         queue: false,
     };
     let cast = next(&mut t, scan(&[S1], FAR));
-    for tick in [cast, cast + 60, cast + SCAN_TICKS - 1] {
+    for tick in [cast, cast + 120, cast + SCAN_TICKS - 1] {
         t.run_until(tick);
         let vision = t.sim().vision().player(P1).unwrap();
         for n in [tunnel, agent, hideout] {
@@ -205,9 +205,9 @@ fn two_overlapping_scans_each_end_on_their_own() {
         .collect();
     assert!(!both.is_empty() && !first_only.is_empty());
     let a = next(&mut t, scan(&[S1], FAR));
-    t.run_until(a + 49);
+    t.run_until(a + 99);
     let b = next(&mut t, scan(&[S2], second));
-    assert_eq!(b, a + 50);
+    assert_eq!(b, a + 100);
     let ends = |t: &TestSim| scans(t, P1).iter().map(|scan| scan.until).collect::<Vec<_>>();
     assert_eq!(ends(&t), [a + SCAN_TICKS, b + SCAN_TICKS]);
     t.run_until(a + SCAN_TICKS);

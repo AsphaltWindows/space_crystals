@@ -49,14 +49,14 @@ fn duel() -> TestSim {
     t
 }
 
-/// The Guard wins: it takes the Peacekeeper's 50 HP in three hits of 17, one every 24 ticks (the last in tick 54;
-/// its laser rifle), while the Peacekeeper lands six hits of 9 in that time (120 - 54 = 66 HP left), one every 17
-/// ticks. Two runs agree tick by tick, and the replay ends in the same state.
+/// The Guard wins: it takes the Peacekeeper's 75 HP in five hits of 17, one every 48 ticks from tick 11 (the last in
+/// tick 203; its laser rifle), while the Peacekeeper lands six hits of 9 in that time (120 - 54 = 66 HP left), one
+/// every 34 ticks from tick 7. Two runs agree tick by tick, and the replay ends in the same state.
 #[test]
 fn peacekeeper_against_guard_ends_the_same_way_every_time() {
     let run = || {
         let mut t = duel();
-        let hashes: Vec<u64> = (0..120).map(|_| t.step().sim().state_hash()).collect();
+        let hashes: Vec<u64> = (0..240).map(|_| t.step().sim().state_hash()).collect();
         (t, hashes)
     };
     let (first, first_hashes) = run();
@@ -64,7 +64,7 @@ fn peacekeeper_against_guard_ends_the_same_way_every_time() {
     assert_eq!(first_hashes, second_hashes);
     assert_eq!(first.events(), second.events());
     assert_eq!(first.sim(), second.sim());
-    assert_eq!(died(&first), [(102, ObjectId(1))]);
+    assert_eq!(died(&first), [(203, ObjectId(1))]);
     let guard = first.sim().object(ObjectId(2)).unwrap();
     assert_eq!(guard.hp, Some(66.0));
     assert!(
@@ -97,13 +97,13 @@ fn three_on_three() -> TestSim {
     t
 }
 
-/// Saved in tick 29, with the Guards about to fire and the Peacekeepers reloading, the game loads into the same
+/// Saved in tick 58, with the Guards about to fire and the Peacekeepers reloading, the game loads into the same
 /// state and runs on tick by tick as the original does, events included, to the end of the fight: the middle Guard
-/// falls in tick 72, Peacekeepers 1 and 3 in 102 and the last one in 126 (75 HP on hits of 17, 120 HP on hits of 9).
+/// falls in tick 143, Peacekeepers 1 and 3 in 203 and the last one in 251 (75 HP on hits of 17, 120 HP on hits of 9).
 #[test]
 fn a_fight_saved_mid_way_continues_the_same_after_loading() {
     let mut t = three_on_three();
-    t.run_until(29);
+    t.run_until(58);
     let phase = |sim: &Sim, id: u32| sim.object(ObjectId(id)).unwrap().attack.clone().unwrap().phase;
     assert_eq!(
         phase(t.sim(), 4),
@@ -119,7 +119,7 @@ fn a_fight_saved_mid_way_continues_the_same_after_loading() {
     assert_eq!(loaded.state_hash(), t.sim().state_hash());
     let mut running = t.sim().clone();
     let mut deaths = Vec::new();
-    for _ in 0..150 {
+    for _ in 0..300 {
         running.step(&TickInputs::default());
         loaded.step(&TickInputs::default());
         assert_eq!(loaded.state_hash(), running.state_hash(), "tick {}", running.tick());
@@ -129,7 +129,7 @@ fn a_fight_saved_mid_way_continues_the_same_after_loading() {
             _ => None,
         }));
     }
-    assert_eq!(deaths, [(72, 5), (102, 1), (102, 3), (126, 2)]);
+    assert_eq!(deaths, [(143, 5), (203, 1), (203, 3), (251, 2)]);
     let hp = |id: u32| loaded.object(ObjectId(id)).and_then(|o| o.hp);
     assert_eq!((hp(4), hp(6)), (Some(75.0), Some(120.0)));
 }
@@ -162,9 +162,10 @@ fn random_brawls_keep_the_state_consistent_and_deterministic() {
         }
         let mut hashes = Vec::new();
         let mut deaths = 0;
-        for tick in 2..=600 {
-            // A command every third tick or so, so that attacks often run their course.
-            if rng.below(3) == 0
+        for tick in 2..=1200 {
+            // A command every sixth tick or so (every third at 16 frames a second), so that attacks often run their
+            // course.
+            if rng.below(6) == 0
                 && let Some((player, command)) = random_command(&mut rng, t.sim())
             {
                 t.at(tick, player, command);

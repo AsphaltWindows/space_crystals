@@ -8,11 +8,11 @@ use super::*;
 
 /// A lone Militant under one cloud, shot once for 4 from outside, takes 0.5 at the next release, the area minimum,
 /// instead of 4. The rest is lost: player 1's Militant (2), 80 su from its Disciple (1), shot once by player 2's (3)
-/// from 300 su off: nothing at the shot, the shot's whole Damage in the buffer, and 8 ticks later (after the first hit
+/// from 300 su off: nothing at the shot, the shot's whole Damage in the buffer, and 16 ticks later (after the first hit
 /// it absorbs) a release of 4 that takes 0.5 from each of the two under the cloud, wholly under it, by the Disciple,
 /// and nothing from the shooter outside it. Then nothing more: the next release waits for the next absorbed hit.
 #[test]
-fn a_lone_militant_shot_once_from_outside_takes_the_area_minimum_8_ticks_later() {
+fn a_lone_militant_shot_once_from_outside_takes_the_area_minimum_16_ticks_later() {
     let mut t = quiet(
         flat(30, 12)
             .spawn(DISCIPLE, Some(P1), point(400.0, 400.0))
@@ -22,25 +22,28 @@ fn a_lone_militant_shot_once_from_outside_takes_the_area_minimum_8_ticks_later()
     );
     order(&mut t, 1, P1, &[1], OrderKind::Shroud);
     order(&mut t, 2, P2, &[3], OrderKind::Attack(ObjectId(2)));
-    step_until(&mut t, 60, "the shot absorbed", |t| {
+    step_until(&mut t, 120, "the shot absorbed", |t| {
         (t.sim().clouds().list().first()).is_some_and(|c| c.buffer > 0.0)
     });
     let shot = t.sim().tick();
     assert_eq!(buffer(&t, 1), 4.0, "the Militant's Damage, whole");
-    assert_eq!(t.sim().clouds().list()[0].release_at, Some(shot + 8));
+    assert_eq!(t.sim().clouds().list()[0].release_at, Some(shot + RELEASE_DELAY));
     assert_eq!((hp(&t, 2), hits_on(&t, 2)), (45.0, vec![]), "absorbed");
     order(&mut t, shot + 1, P2, &[3], OrderKind::Stop);
-    t.run_until(shot + 7);
+    t.run_until(shot + RELEASE_DELAY - 1);
     assert_eq!((hp(&t, 2), releases(&t).len()), (45.0, 0), "not yet");
     t.step();
-    assert_eq!(releases(&t), [(shot + 8, vec![Vec2::new(400.0, 400.0)], 4.0)]);
+    assert_eq!(
+        releases(&t),
+        [(shot + RELEASE_DELAY, vec![Vec2::new(400.0, 400.0)], 4.0)]
+    );
     assert_eq!(
         hits_on(&t, 2),
-        [(shot + 8, 1, 0.5)],
+        [(shot + RELEASE_DELAY, 1, 0.5)],
         "the area minimum, by the cloud's Disciple"
     );
     assert_eq!((hp(&t, 1), hp(&t, 2), hp(&t, 3)), (44.5, 44.5, 45.0));
-    t.run(40);
+    t.run(secs(2.5));
     assert_eq!(releases(&t).len(), 1, "no hit, no release");
     assert_eq!((buffer(&t, 1), t.sim().clouds().list()[0].release_at), (0.0, None));
 }
@@ -60,13 +63,13 @@ fn fire_from_under_the_same_cloud_hits_in_full() {
     );
     order(&mut t, 1, P1, &[1], OrderKind::Shroud);
     order(&mut t, 2, P2, &[3], OrderKind::Attack(ObjectId(2)));
-    step_until(&mut t, 60, "the inside shot", |t| !hits_on(t, 2).is_empty());
+    step_until(&mut t, 120, "the inside shot", |t| !hits_on(t, 2).is_empty());
     let shot = t.sim().tick();
     assert_eq!(hits_on(&t, 2), [(shot, 3, 4.0)], "in full");
     assert_eq!((hp(&t, 2), buffer(&t, 1)), (41.0, 0.0));
     order(&mut t, shot + 1, P2, &[3], OrderKind::Stop);
     order(&mut t, shot + 1, P2, &[4], OrderKind::Attack(ObjectId(2)));
-    step_until(&mut t, 60, "the outside shot absorbed", |t| buffer(t, 1) > 0.0);
+    step_until(&mut t, 120, "the outside shot absorbed", |t| buffer(t, 1) > 0.0);
     assert_eq!((hp(&t, 2), buffer(&t, 1)), (41.0, 4.0), "into the buffer");
     assert_eq!(hits_on(&t, 2).len(), 1);
 }
@@ -94,11 +97,11 @@ fn a_grenade_is_judged_by_where_it_was_thrown_from() {
     };
     order(&mut t, 1, P1, &[1], OrderKind::Shroud);
     order(&mut t, 2, P2, &[3], OrderKind::Attack(ObjectId(2)));
-    step_until(&mut t, 60, "the first throw", |t| launched(t, 3).is_some());
+    step_until(&mut t, 120, "the first throw", |t| launched(t, 3).is_some());
     let away = Vec2::new(400.0, 900.0);
     let next = t.sim().tick() + 1;
     order(&mut t, next, P2, &[3], OrderKind::Move(Target::Point(away)));
-    step_until(&mut t, 80, "the first blast", |t| !hits_on(t, 2).is_empty());
+    step_until(&mut t, 160, "the first blast", |t| !hits_on(t, 2).is_empty());
     let thrower = t.sim().object(ObjectId(3)).unwrap().pos;
     assert!(
         thrower.distance(Vec2::new(400.0, 400.0)) > RADIUS,
@@ -112,7 +115,7 @@ fn a_grenade_is_judged_by_where_it_was_thrown_from() {
     let before = hp(&t, 2);
     let next = t.sim().tick() + 1;
     order(&mut t, next, P2, &[4], OrderKind::Attack(ObjectId(2)));
-    step_until(&mut t, 80, "the second blast absorbed", |t| buffer(t, 1) > 0.0);
+    step_until(&mut t, 160, "the second blast absorbed", |t| buffer(t, 1) > 0.0);
     assert!(launched(&t, 4).is_some());
     assert!(
         (buffer(&t, 1) - share).abs() < 0.01,
@@ -140,7 +143,7 @@ fn a_release_has_no_direction() {
     );
     order(&mut t, 1, P1, &[2], OrderKind::Shroud);
     order(&mut t, 2, P2, &[4], OrderKind::AttackGround(Vec2::new(736.0, 352.0)));
-    step_until(&mut t, 400, "the missile absorbed", |t| buffer(t, 2) > 0.0);
+    step_until(&mut t, 800, "the missile absorbed", |t| buffer(t, 2) > 0.0);
     assert_eq!(hp(&t, hangar), 450.0, "absorbed");
     let absorbed = buffer(&t, 2);
     assert!(
@@ -149,7 +152,7 @@ fn a_release_has_no_direction() {
     );
     let (points, inside) = areas(&t, 2, 3);
     assert_eq!(inside, 140.0, "the Prayer-mobile's 56x40, wholly under the cloud");
-    step_until(&mut t, 9, "the release", |t| !releases(t).is_empty());
+    step_until(&mut t, 18, "the release", |t| !releases(t).is_empty());
     let share = absorbed * (inside / points);
     let expected = ((share - 1.0) * 1.0).max(0.5);
     let (_, attacker, damage) = hits_on(&t, 3)[0];
@@ -185,7 +188,7 @@ fn a_lowered_turret_is_protected_and_takes_its_share() {
         }
         order(&mut t, 2, P2, &[5], OrderKind::AttackGround(centre));
         let landed = |t: &TestSim| (t.events().iter()).any(|(_, e)| matches!(e, SimEvent::Blast { .. }));
-        step_until(&mut t, 80, "the blast", landed);
+        step_until(&mut t, 160, "the blast", landed);
         assert_eq!(t.sim().object(ObjectId(turret)).unwrap().popup, Some(PopUp::LOWERED));
         t
     };
@@ -199,7 +202,7 @@ fn a_lowered_turret_is_protected_and_takes_its_share() {
         absorbed > taken && absorbed < 100.0,
         "its share, armour and all, into the buffer: {absorbed}"
     );
-    step_until(&mut t, 9, "the release", |t| !releases(t).is_empty());
+    step_until(&mut t, 18, "the release", |t| !releases(t).is_empty());
     let (_, attacker, damage) = hits_on(&t, turret)[0];
     assert_eq!(
         (attacker, damage),

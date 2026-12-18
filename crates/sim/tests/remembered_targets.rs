@@ -132,7 +132,7 @@ fn peacekeepers_walk_to_a_remembered_building_and_attack_it_if_it_stands() {
     let mut t = remembered();
     ordered(&mut t);
     let mut seen = None;
-    for tick in ORDERED + 1..900 {
+    for tick in ORDERED + 1..1800 {
         t.step();
         if t.sim().is_visible(P1, t.sim().object(GENERATOR).unwrap()) {
             seen = Some(tick);
@@ -149,7 +149,7 @@ fn peacekeepers_walk_to_a_remembered_building_and_attack_it_if_it_stands() {
         }
     }
     let seen = seen.expect("they come in sight of it");
-    t.run_until(seen + 200);
+    t.run_until(seen + 400);
     for n in ATTACKERS {
         assert_eq!(current(&t, n), Some(OrderKind::Attack(GENERATOR)), "#{n}");
         let shots = t.events().iter().filter(|(tick, e)| {
@@ -192,7 +192,7 @@ fn the_walk_to_a_remembered_building_is_the_same_whether_or_not_it_stands() {
         },
     };
     let mut seen_gone = None;
-    for tick in ORDERED + 1..900 {
+    for tick in ORDERED + 1..1800 {
         standing.step();
         gone.step();
         assert_eq!(dangling_references(gone.sim()), [], "tick {tick}");
@@ -249,19 +249,19 @@ fn the_walk_to_a_remembered_building_is_the_same_whether_or_not_it_stands() {
         "its queued Move is next"
     );
     let stood: Vec<Vec2> = [2, MOVER].iter().map(|&n| unit(gone, n).pos).collect();
-    gone.run(30);
+    gone.run(60);
     assert_eq!(current(gone, 1), Some(OrderKind::Move(Target::Point(BACK))));
     let now: Vec<Vec2> = [2, MOVER].iter().map(|&n| unit(gone, n).pos).collect();
     // They stand where they saw the place; at most unit 1, walking back through them on its queued Move, shoves one a
-    // little aside (measured: with Sight 7 they stop farther out, bunched near unit 1's way back; in ticks 401 to 410
-    // it shoves unit 2 by 24.0 su, from (1764.8, 411.7) to (1780.8, 429.6), and the Mover stays put: under a body).
+    // little aside (with Sight 7 they stop farther out, bunched near unit 1's way back, and it shoves unit 2 by up to
+    // 24 su; the Mover stays put: under a body).
     for (a, b) in now.iter().zip(&stood) {
         assert!(
             a.distance(*b) <= 25.0,
             "they stand where they saw the place (tick {seen_gone}): {a} from {b}"
         );
     }
-    standing.run(30);
+    standing.run(60);
     assert_eq!(
         current(standing, 2),
         Some(OrderKind::Attack(GENERATOR)),

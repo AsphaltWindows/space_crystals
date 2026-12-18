@@ -39,11 +39,16 @@ fn a_station_scans_again_960_ticks_after_its_scan_and_another_meanwhile() {
         gate(&t, P1, scan(&[S1], other)),
         Err(Reject::CoolingDown),
         "in tick {}",
-        c + 959
+        c + COOLDOWN_TICKS - 1
     );
     t.run_until(c + COOLDOWN_TICKS - 1);
     assert_eq!(cooldown(&t, S1), None, "over");
-    assert_eq!(gate(&t, P1, scan(&[S1], other)), Ok(()), "in tick {}", c + 960);
+    assert_eq!(
+        gate(&t, P1, scan(&[S1], other)),
+        Ok(()),
+        "in tick {}",
+        c + COOLDOWN_TICKS
+    );
     assert_eq!(casts(&t).len(), 2, "every press between refused");
     let again = next(&mut t, scan(&[S1], other));
     assert_eq!(again, c + COOLDOWN_TICKS);
@@ -53,13 +58,13 @@ fn a_station_scans_again_960_ticks_after_its_scan_and_another_meanwhile() {
 
 /// A press that names both stations (**Placeholder (not in the design: a command naming several casters)**, as the
 /// Shrine's): it scans from the first in id order that is ready, once. Station 4 scans in tick 2, then a press for both
-/// in tick 102 scans from station 3, one in tick 103 is refused, both cooling down, and one in tick 962 scans from
+/// in tick 202 scans from station 3, one in tick 203 is refused, both cooling down, and one in tick 1922 scans from
 /// station 4, its cooldown over and station 3's not.
 #[test]
 fn a_press_for_both_scans_from_the_first_one_ready() {
     let mut t = started(base());
     let a = next(&mut t, scan(&[S2], FAR));
-    t.run_until(a + 99);
+    t.run_until(a + 199);
     let b = next(&mut t, scan(&[S1, S2], FAR));
     assert_eq!(casts(&t), [(a, S2, FAR), (b, S1, FAR)]);
     assert_eq!(gate(&t, P1, scan(&[S1, S2], FAR)), Err(Reject::CoolingDown));

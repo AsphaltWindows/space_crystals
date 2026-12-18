@@ -1,6 +1,7 @@
-//! Saves, replays and the hash (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): the scans under way are history, each
-//! player's (`sc_sim::vision::scans`), and the cooldowns are the stations' state (`Object::cooldown`); a save leaves
-//! out both while there are none, so that the games without a Scan save, and hash, as they did before them.
+//! Saves, replays and the hash (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): the
+//! scans under way are history, each player's (`sc_sim::vision::scans`), and the cooldowns are the stations' state
+//! (`Object::cooldown`); a save leaves out both while there are none, so that the games without a Scan save, and hash,
+//! as they did before them.
 
 use sc_sim::{Replay, Sim};
 
@@ -71,9 +72,9 @@ fn a_game_with_scans_and_cooldowns_goes_on_alike_after_a_save_and_in_its_replay(
         scans,
         Some(serde_json::json!([{"at": [FAR.x, FAR.y], "radius": 6.0, "until": until}]))
     );
-    assert_eq!(cooldown, Some(serde_json::json!({"progress": 65_536, "total": 960})));
+    assert_eq!(cooldown, Some(serde_json::json!({"progress": 65_536, "total": 1920})));
     game.save(); // One scan.
-    game.run_until(a + 40);
+    game.run_until(a + 80);
     let b = game.t.sim().tick() + 1;
     game.t.at(b, P1, scan(&[S2], Vec2::new(40.0 * 64.0, 8.0 * 64.0)));
     game.step();
@@ -89,7 +90,7 @@ fn a_game_with_scans_and_cooldowns_goes_on_alike_after_a_save_and_in_its_replay(
     game.t.at(c, P1, scan(&[S1], Vec2::new(20.0 * 64.0, 28.0 * 64.0)));
     game.step();
     game.save(); // The first station's second.
-    game.run_until(c + 40);
+    game.run_until(c + 80);
     assert_eq!(casts(&game.t).len(), 3);
     assert_eq!(game.saves.len(), 6);
     let replay: Replay = serde_json::from_str(&serde_json::to_string(game.t.replay()).unwrap()).unwrap();
@@ -102,7 +103,7 @@ fn a_game_with_scans_and_cooldowns_goes_on_alike_after_a_save_and_in_its_replay(
 fn a_save_with_a_scan_off_the_map_or_over_is_refused() {
     let mut t = started(base());
     let a = next(&mut t, scan(&[S1], FAR));
-    t.run_until(a + 10);
+    t.run_until(a + 20);
     let b = next(&mut t, scan(&[S2], Vec2::new(40.0 * 64.0, 8.0 * 64.0)));
     let json = serde_json::to_value(t.sim()).unwrap();
     assert!(serde_json::from_value::<Sim>(json.clone()).is_ok());

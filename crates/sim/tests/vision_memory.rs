@@ -27,13 +27,13 @@ fn centre(x: i32, y: i32) -> Vec2 {
 }
 
 /// A flat 40 × 12 map with a patch of 777 crystals on tile (14, 5), a station on (13, 8)–(14, 9) that delivers 5
-/// supplies every 20 ticks, starting empty, and a patch on (27, 8). Player 1's scout (a Peacekeeper, SightRange 5)
+/// supplies every 40 ticks, starting empty, and a patch on (27, 8). Player 1's scout (a Peacekeeper, SightRange 5)
 /// on (10, 5) sees the first two; player 2's on (25, 5) sees the third.
 fn world() -> TestSim {
     let station = SpawnSettings::SupplyDeliveryStation {
         starting_supplies: 0,
         delivery_size: 5,
-        delivery_interval: 20,
+        delivery_interval: sc_sim::units::secs(1.25),
     };
     let mut t = ScenarioBuilder::new(&vec![".".repeat(40); 12].join("\n"))
         .spawn_with(
@@ -73,7 +73,7 @@ fn resource(t: &TestSim, id: u32) -> ResourceState {
 
 /// A record holds the object as the player last saw it: refreshed every tick in sight, the station's countdown
 /// included, and kept out of sight while the station takes a delivery the player doesn't see. The scout leaves in
-/// tick 6; the station's tiles stay Visible for the fog delay, through tick 13.
+/// tick 6; the station's tiles stay Visible for the fog delay, through tick 21.
 #[test]
 fn records_keep_the_last_state_seen() {
     let mut t = world();
@@ -96,7 +96,7 @@ fn records_keep_the_last_state_seen() {
         last,
         "in sight for the fog delay"
     );
-    t.run_until(30);
+    t.run_until(60);
     assert!(matches!(
         resource(&t, STATION),
         ResourceState::SupplyStation {
@@ -120,10 +120,10 @@ fn records_keep_the_last_state_seen() {
         "the far one known from the start"
     );
 
-    scout_to(&mut t, 31, 10, 5);
-    t.run_until(31);
+    scout_to(&mut t, 61, 10, 5);
+    t.run_until(61);
     let station = record(&t, P1, STATION).unwrap();
-    assert_eq!((station.seen, station.resource), (31, Some(resource(&t, STATION))));
+    assert_eq!((station.seen, station.resource), (61, Some(resource(&t, STATION))));
     assert_eq!(remembered(&t), [FAR_PATCH]);
     assert_eq!(record(&t, P1, FAR_PATCH).map(|r| r.seen), Some(0), "never seen");
 }
@@ -135,8 +135,8 @@ fn records_keep_the_last_state_seen() {
 fn a_removed_object_is_remembered_until_its_place_is_seen() {
     let mut t = world();
     scout_to(&mut t, 6, 34, 5);
-    t.debug_at(16, DebugCommand::Remove { id: ObjectId(PATCH) })
-        .run_until(18);
+    t.debug_at(32, DebugCommand::Remove { id: ObjectId(PATCH) })
+        .run_until(34);
     assert!(t.sim().object(ObjectId(PATCH)).is_none());
     let patch = record(&t, P1, PATCH).unwrap();
     assert_eq!((patch.seen, patch.pos()), (6 + FOG_DELAY_TICKS - 1, centre(14, 5)));
@@ -152,13 +152,13 @@ fn a_removed_object_is_remembered_until_its_place_is_seen() {
     assert_eq!(&loaded, t.sim());
     assert_eq!(loaded.state_hash(), t.sim().state_hash());
 
-    scout_to(&mut t, 21, 10, 5);
-    for _ in 0..5 {
+    scout_to(&mut t, 42, 10, 5);
+    for _ in 0..10 {
         t.step();
         assert!(t.replay().step(&mut loaded));
         assert_eq!(loaded.state_hash(), t.sim().state_hash(), "tick {}", t.sim().tick());
     }
-    assert_eq!(record(&t, P1, PATCH), None, "seen gone at tick 21");
+    assert_eq!(record(&t, P1, PATCH), None, "seen gone at tick 42");
     assert_eq!(ids(t.sim(), P1), [STATION, FAR_PATCH]);
     assert_eq!(ids(&loaded, P1), [STATION, FAR_PATCH]);
     assert_eq!(t.replay().run().state_hash(), t.sim().state_hash());
@@ -171,7 +171,7 @@ fn an_object_placed_in_the_fog_stays_unknown() {
     scout_to(&mut t, 6, 34, 5);
     let at = SpawnAt::Tile(TilePos::new(12, 3));
     t.debug_at(
-        16,
+        32,
         DebugCommand::Spawn {
             kind: ObjectKind::CrystalPatch,
             owner: None,
@@ -179,14 +179,14 @@ fn an_object_placed_in_the_fog_stays_unknown() {
             orientation: Default::default(),
         },
     )
-    .run_until(18);
+    .run_until(34);
     let placed = 6;
     assert!(t.sim().object(ObjectId(placed)).is_some());
     assert_eq!(t.sim().visibility(P1, TilePos::new(12, 3)), VisibilityState::Explored);
     assert_eq!(record(&t, P1, placed), None);
-    scout_to(&mut t, 21, 10, 5);
-    t.run_until(21);
-    assert_eq!(record(&t, P1, placed).map(|r| r.seen), Some(21));
+    scout_to(&mut t, 42, 10, 5);
+    t.run_until(42);
+    assert_eq!(record(&t, P1, placed).map(|r| r.seen), Some(42));
 }
 
 /// Each player remembers what it saw itself: the map's objects, which both know from the start,
@@ -219,10 +219,10 @@ fn the_records_are_hashed() {
         let mut t = world();
         scout_to(&mut t, 6, 34, 5);
         t.debug_at(removed_at, DebugCommand::Remove { id: ObjectId(PATCH) })
-            .run_until(18);
+            .run_until(34);
         t
     };
-    let (seen, unseen) = (game(16), game(1));
+    let (seen, unseen) = (game(32), game(1));
     let objects = |t: &TestSim| t.sim().objects().cloned().collect::<Vec<_>>();
     assert_eq!(objects(&seen), objects(&unseen));
     let tiles = |t: &TestSim| t.sim().vision().player(P1).unwrap().states().collect::<Vec<_>>();

@@ -1,12 +1,12 @@
 //! The Radar Station and its Scan (`factions/gdo/structures/radar_station.md`), through the gate, one test binary:
 //! - `building`: the Deployment Center constructs a Radar Station only for a player with a Generator, and places it
 //!   complete: it scans from its first tick;
-//! - `scans`: a Scan at an unexplored point shows the disc of 6 grid units round it for exactly 128 ticks, which then
+//! - `scans`: a Scan at an unexplored point shows the disc of 6 grid units round it for exactly 256 ticks, which then
 //!   turns Explored after the fog delay; at any point of the map, seen or not, and nowhere off it; the enemy's units
 //!   and buildings in it are seen, an underground expansion and mines revealed for its duration; two scans overlap;
-//! - `cooldown`: the station's next Scan is refused for 960 ticks, while another station scans (each press names the
+//! - `cooldown`: the station's next Scan is refused for 1920 ticks, while another station scans (each press names the
 //!   ActiveGroup's one station);
-//! - `power`: at 30 generated for 51 consumed the cooldown takes 1632 ticks, about 102 s, and Generators that bring the
+//! - `power`: at 30 generated for 51 consumed the cooldown takes 3264 ticks, about 102 s, and Generators that bring the
 //!   Power back to positive give it full speed at once;
 //! - `saves`: a game with scans and cooldowns under way goes on alike after a save and in its replay, and a save with a
 //!   scan off the map or over is refused.
@@ -35,8 +35,8 @@ const GENERATOR: ObjectKind = ObjectKind::Generator;
 
 /// `factions/gdo/structures/radar_station.md > Placeholder stats`: the Scan's radius and duration, and the cooldown.
 const RADIUS: i32 = 6;
-const SCAN_TICKS: Tick = 128;
-const COOLDOWN_TICKS: Tick = 960;
+const SCAN_TICKS: Tick = sc_sim::units::secs(8.0);
+const COOLDOWN_TICKS: Tick = sc_sim::units::secs(60.0);
 const FOG_DELAY_TICKS: Tick = sc_sim::tuning::vision::BUILTIN.fog_delay_ticks;
 
 /// [`base`]'s Deployment Center, Generator and Radar Stations.

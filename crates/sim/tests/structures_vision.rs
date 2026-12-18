@@ -315,7 +315,7 @@ fn an_attack_move_takes_the_defender_first_then_the_buildings() {
         OrderKind::AttackMove(destination),
         false,
     );
-    t.run_until(1000);
+    t.run_until(2000);
     let died = |id: u32| {
         let tick = t.events().iter().find_map(|(tick, e)| match e {
             SimEvent::Died { id: dead, .. } if *dead == ObjectId(id) => Some(*tick),

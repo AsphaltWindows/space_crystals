@@ -77,7 +77,7 @@ fn after_a_fight_the_leash_still_measures_from_the_route_planned_at_the_start() 
         .spawn_unit_at(1, DRONE, P2, v(800.0, 820.0))
         .order_at(2, P1, &[id(1)], OrderKind::AttackMove(to), false)
         .order_at(
-            80,
+            160,
             P2,
             &[id(2)],
             OrderKind::Move(Target::Point(v(700.0, 1500.0))),
@@ -89,7 +89,7 @@ fn after_a_fight_the_leash_still_measures_from_the_route_planned_at_the_start() 
     let (mut taken, mut was) = (0, false);
     t.run_until(2);
     while !is_idle(&t, 1) {
-        assert!(t.sim().tick() < 900, "it never arrives\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 1800, "it never arrives\n{}", t.ascii(None));
         t.step();
         assert_ne!(
             engaged(&t, 1),

@@ -88,7 +88,7 @@ fn a_patrol_cycles_and_engages() {
         .order_at(2, P1, &[id(1)], OrderKind::Patrol(b), false);
     let mut ends = Vec::new();
     t.run_until(2);
-    while t.sim().tick() < 2 + 6 * 101 {
+    while t.sim().tick() < 2 + 6 * 203 {
         t.step();
         let at = pos(&t, 1);
         if at == a || at == b {
@@ -96,11 +96,11 @@ fn a_patrol_cycles_and_engages() {
         }
         assert_eq!(current(&t, 1), Some(OrderKind::Patrol(b)));
     }
-    // In strides (`systems/units.md > StrideMovement`): the first leg's 400 su are 12.5 cycles of 32 su, 100 ticks.
+    // In strides (`systems/units.md > StrideMovement`): the first leg's 400 su are 12.5 cycles of 32 su, 200 ticks.
     // Standing at the end facing away, a unit turns about in place (`systems/units.md > StrideMovement > Rules`,
-    // Turning): it is still at the end in the next tick (102), then walks the 400 su of the leg in 100 ticks (202), and
-    // later legs take 101, as measured.
-    let expected: Vec<(Tick, Vec2)> = [101, 102, 202, 304, 405, 506, 607]
+    // Turning): it is still at the end in the next tick (202), then walks the 400 su of the leg in 200 ticks and the
+    // turn's two (404), and later legs take 203, as measured.
+    let expected: Vec<(Tick, Vec2)> = [201, 202, 404, 607, 810, 1013, 1216]
         .into_iter()
         .zip([b, b, a, b, a, b, a])
         .collect();
@@ -114,7 +114,7 @@ fn a_patrol_cycles_and_engages() {
         .order_at(now + 2, P2, &[id(2)], OrderKind::Hold, false);
     t.run_until(now + 2);
     while exists(&t, 2) {
-        assert!(t.sim().tick() < now + 600, "the Agent outlasts it\n{}", t.ascii(None));
+        assert!(t.sim().tick() < now + 1200, "the Agent outlasts it\n{}", t.ascii(None));
         t.step();
     }
     assert!(attack_ticks(&t, 1).len() >= 9, "{:?}", attack_ticks(&t, 1));
@@ -125,7 +125,7 @@ fn a_patrol_cycles_and_engages() {
     let (mut at_a, mut at_b) = (false, false);
     while !(at_a && at_b) {
         assert!(
-            t.sim().tick() < killed + 400,
+            t.sim().tick() < killed + 800,
             "the patrol didn't go on\n{}",
             t.ascii(None)
         );
@@ -144,16 +144,17 @@ fn a_queued_patrol_starts_from_where_the_order_before_it_ended() {
     t.spawn_unit_at(1, PK, P1, start)
         .order_at(2, P1, &[id(1)], move_to(x), false)
         .order_at(2, P1, &[id(1)], OrderKind::Patrol(y), true);
-    // 100 strides (12 cycles of 32 su and 4 steps, 16 su): the move ordered in tick 2 arrives in tick 101, and the
-    // Patrol starts in 102.
-    t.run_until(101);
+    // 200 strides (12 cycles of 32 su and 8 steps, 16 su): the move ordered in tick 2 arrives in tick 201, and the
+    // Patrol starts in 202.
+    t.run_until(201);
     assert_eq!((current(&t, 1), pos(&t, 1)), (Some(move_to(x)), x));
     let mut ends = Vec::new();
-    // Five legs of 100 strides, and a tick or two more for each turn at an end (walked as a curve).
-    while t.sim().tick() < 101 + 520 {
+    // Five legs of 200 strides, and a tick or two more for each turn at an end (walked as a curve).
+    while t.sim().tick() < 201 + 1040 {
         t.step();
         let at = pos(&t, 1);
-        if at == x || at == y {
+        // At an end it may stand a tick turning about (the first, in place), so each end counts once.
+        if (at == x || at == y) && ends.last() != Some(&at) {
             ends.push(at);
         }
         // Less a step's slack: its turn north at X may be walked as a curve, a fraction of a su back west.
@@ -178,7 +179,7 @@ fn a_failed_patrol_leg_counts_as_arrived_and_the_unit_turns_around() {
         .order_at(2, P1, &[id(1)], OrderKind::Patrol(far), false);
     let mut back_at_origin = Vec::new();
     t.run_until(2);
-    while t.sim().tick() < 1200 {
+    while t.sim().tick() < 2400 {
         t.step();
         if pos(&t, 1) == origin {
             back_at_origin.push(t.sim().tick());
@@ -202,14 +203,14 @@ fn two_failed_patrol_legs_in_a_row_end_the_patrol() {
     t.spawn_unit_at(1, PK, P1, origin)
         .order_at(2, P1, &[id(1)], OrderKind::Patrol(far), false);
     // When it is in the middle, 700 su on, Guards on Hold plug the corridor on both sides of it.
-    t.spawn_unit_at(176, GUARD, P1, v(600.0, 96.0))
-        .spawn_unit_at(176, GUARD, P1, v(1000.0, 96.0))
-        .order_at(177, P1, &ids(2..=3), OrderKind::Hold, false);
-    t.run_until(176);
-    // 175 strides: 21 cycles of 32 su and 7 steps (30.40625 su).
-    assert_eq!(pos(&t, 1), v(100.0 + 32.0 * 21.0 + 30.40625, 96.0));
+    t.spawn_unit_at(352, GUARD, P1, v(600.0, 96.0))
+        .spawn_unit_at(352, GUARD, P1, v(1000.0, 96.0))
+        .order_at(353, P1, &ids(2..=3), OrderKind::Hold, false);
+    t.run_until(352);
+    // 351 strides (ticks 2 to 352): 21 cycles of 32 su and 15 steps.
+    assert_eq!(pos(&t, 1), v(100.0 + 32.0 * 21.0 + 31.2031, 96.0));
     while !is_idle(&t, 1) {
-        assert!(t.sim().tick() < 800, "the patrol never ends\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 1600, "the patrol never ends\n{}", t.ascii(None));
         t.step();
     }
     let failed = failed_moves(&t, 1);

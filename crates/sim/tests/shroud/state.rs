@@ -10,9 +10,9 @@ use super::*;
 /// Four Disciples of player 1's in a row, 3.5 grid units apart (1–4), with a Militant of player 1's under each (5–8)
 /// that one of player 2's shoots from outside the clouds (9–12). 1 and 3, 7 grid units apart, channel apart; 2, between
 /// them, joins them at [`JOIN`]; 4 joins the three; 2's Stop splits the cloud in two; 3 walks off, which ends its
-/// channel; 1 runs dry in tick 178, its 50 energy spent; 3 channels again farther on, which joins it to 4 again; and
-/// 4's Stop leaves 3's cloud alone. Each channel that ends leaves its circle 24 ticks where it was, so that each change
-/// comes 24 ticks after the end: 2's circle holds the cloud together until tick 124.
+/// channel; 1 runs dry in tick 356, its 50 energy spent; 3 channels again farther on, which joins it to 4 again; and
+/// 4's Stop leaves 3's cloud alone. Each channel that ends leaves its circle 48 ticks where it was, so that each change
+/// comes 48 ticks after the end: 2's circle holds the cloud together until tick 248.
 fn splits_and_merges() -> TestSim {
     let mut builder = flat(32, 14);
     for row in [400.0, 480.0, 700.0] {
@@ -28,17 +28,17 @@ fn splits_and_merges() -> TestSim {
         order(&mut t, 2, P2, &[shooter], OrderKind::Attack(ObjectId(target)));
     }
     order(&mut t, JOIN, P1, &[2], OrderKind::Shroud);
-    order(&mut t, 60, P1, &[4], OrderKind::Shroud);
-    order(&mut t, 100, P1, &[2], OrderKind::Stop);
+    order(&mut t, 120, P1, &[4], OrderKind::Shroud);
+    order(&mut t, 200, P1, &[2], OrderKind::Stop);
     order(
         &mut t,
-        130,
+        260,
         P1,
         &[3],
         OrderKind::Move(Target::Point(Vec2::new(748.0, 250.0))),
     );
-    order(&mut t, 190, P1, &[3], OrderKind::Shroud);
-    order(&mut t, 220, P1, &[4], OrderKind::Stop);
+    order(&mut t, 380, P1, &[3], OrderKind::Shroud);
+    order(&mut t, 440, P1, &[4], OrderKind::Stop);
     t.run_until(JOIN - 1);
     assert_eq!(clouds(&t), [vec![1], vec![3]]);
     let holding = [1, 3].iter().filter(|&&first| buffer(&t, first) > 0.0).count();
@@ -47,27 +47,27 @@ fn splits_and_merges() -> TestSim {
     let at = |t: &TestSim, tick: Tick| releases(t).into_iter().filter(|r| r.0 == tick).count();
     assert_eq!(at(&t, JOIN), holding, "each with a buffer releases it");
     for (tick, expected) in [
-        (60, vec![vec![1, 2, 3, 4]]),
-        (100, vec![vec![1, 2, 3, 4]]),
-        (123, vec![vec![1, 2, 3, 4]]),
-        (124, vec![vec![1], vec![3, 4]]),
-        (130, vec![vec![1], vec![3, 4]]),
-        (154, vec![vec![1], vec![4]]),
-        (178, vec![vec![1], vec![4]]),
-        (190, vec![vec![1], vec![3, 4]]),
-        (202, vec![vec![3, 4]]),
-        (220, vec![vec![3, 4]]),
-        (244, vec![vec![3]]),
+        (120, vec![vec![1, 2, 3, 4]]),
+        (200, vec![vec![1, 2, 3, 4]]),
+        (247, vec![vec![1, 2, 3, 4]]),
+        (248, vec![vec![1], vec![3, 4]]),
+        (260, vec![vec![1], vec![3, 4]]),
+        (308, vec![vec![1], vec![4]]),
+        (356, vec![vec![1], vec![4]]),
+        (380, vec![vec![1], vec![3, 4]]),
+        (404, vec![vec![3, 4]]),
+        (440, vec![vec![3, 4]]),
+        (488, vec![vec![3]]),
     ] {
         t.run_until(tick);
         assert_eq!(clouds(&t), expected, "tick {tick}");
     }
-    t.run_until(260);
+    t.run_until(520);
     t
 }
 
 /// [`splits_and_merges`]: Disciple 2 channels between 1 and 3 in this tick.
-const JOIN: Tick = 30;
+const JOIN: Tick = 60;
 
 /// A replay with clouds splitting and merging reproduces the hash: the game joins and splits its clouds as it says, and
 /// its replay, played back and through a JSON round trip, ends in the same state.
@@ -100,7 +100,7 @@ fn the_clouds_are_saved_and_loaded_and_left_out_while_there_are_none() {
     order(&mut t, 2, P2, &[2], OrderKind::Attack(ObjectId(1)));
     let file = |sim: &Sim| serde_json::to_value(sim).unwrap();
     assert_eq!(file(t.sim()).get("clouds"), None, "none before");
-    step_until(&mut t, 60, "a buffer", |t| buffer(t, 1) > 0.0);
+    step_until(&mut t, 120, "a buffer", |t| buffer(t, 1) > 0.0);
     let json = file(t.sim());
     assert!(
         json["clouds"]["clouds"][0]["buffer"].as_f64().is_some_and(|b| b > 0.0),
@@ -111,7 +111,7 @@ fn the_clouds_are_saved_and_loaded_and_left_out_while_there_are_none() {
     assert_eq!(channelling.get("until"), None, "{channelling}");
     let mut loaded: Sim = serde_json::from_value(json.clone()).unwrap();
     assert_eq!(&loaded, t.sim());
-    for _ in 0..40 {
+    for _ in 0..secs(2.5) {
         t.step();
         loaded.step(t.replay().inputs.last().unwrap());
         assert_eq!(loaded.state_hash(), t.sim().state_hash(), "tick {}", t.sim().tick());

@@ -49,8 +49,8 @@ fn at_30_generated_for_51_consumed_the_cooldown_takes_1632_ticks() {
         .run_until(c);
     assert_eq!(elapsed(&t), 38_551, "the cast's tick at the ratio");
     let ticks = (u64::from(COOLDOWN_TICKS) * u64::from(RATIO_ONE)).div_ceil(38_551) as Tick;
-    assert_eq!(ticks, 1632);
-    assert_eq!(ticks * 1000 / 16, 102_000, "102 s");
+    assert_eq!(ticks, 3264);
+    assert_eq!(ticks * 1000 / 32, 102_000, "102 s");
     t.run_until(c + ticks - 2);
     assert_eq!(elapsed(&t), (ticks - 1) * 38_551);
     assert_eq!(gate(&t, P1, scan(&[STATION], FAR)), Err(Reject::CoolingDown));
@@ -62,7 +62,7 @@ fn at_30_generated_for_51_consumed_the_cooldown_takes_1632_ticks() {
         SimEvent::ConstructionCompleted { kind: GENERATOR, .. } => Some(*tick),
         _ => None,
     });
-    assert_eq!(generator, Some(c + 239), "the Deployment Center at full speed");
+    assert_eq!(generator, Some(c + 479), "the Deployment Center at full speed");
 }
 
 /// Build a Generator back to positive: all return to full speed at once. The station scans in tick 2, at 30/51, while
@@ -104,9 +104,9 @@ fn generators_that_bring_the_power_back_give_the_cooldown_full_speed_at_once() {
     let [first, second] = placed[..] else { unreachable!() };
     assert_eq!(
         first,
-        c + 240,
+        c + 480,
         "the first Generator ready at the end of tick {}",
-        c + 239
+        c + 479
     );
     let power = t.sim().power(P1);
     assert_eq!((power.generated, power.consumed, power.ratio()), (70, 51, RATIO_ONE));

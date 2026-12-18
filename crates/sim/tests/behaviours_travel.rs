@@ -16,8 +16,8 @@ use sc_sim::{
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 3, Sight 7
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 4, Sight 7
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 2 su per tick, Range 3, Sight 7
+const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 2.5 su per tick, Range 4, Sight 7
 
 /// 32 × 24 open tiles: 2048 × 1536 su.
 fn open() -> String {
@@ -115,7 +115,7 @@ fn a_move_to_a_unit_follows_it() {
     t.spawn_unit_at(1, PK, P1, v(200.0, 300.0)) // A
         .spawn_unit_at(1, PK, P1, v(600.0, 300.0)) // B
         .order_at(2, P1, &[id(1)], follow(2), false);
-    t.run_until(150);
+    t.run_until(300);
     let waiting = gap(&t, 1, 2);
     assert!(waiting <= PROXIMITY_SU && waiting > PROXIMITY_SU - 4.0, "{waiting}");
     assert_eq!(t.status(1), MoveStatus::Idle, "it stopped and waits");
@@ -127,22 +127,22 @@ fn a_move_to_a_unit_follows_it() {
     assert_eq!(pos(&t, 2), v(600.0, 300.0), "B wasn't asked to make way");
 
     // B walks off, around a corner; A keeps up, a few steps behind, and closes up when B stops.
-    t.order_at(151, P1, &[id(2)], move_to(v(1200.0, 300.0)), false)
-        .order_at(151, P1, &[id(2)], move_to(v(1200.0, 900.0)), true);
+    t.order_at(301, P1, &[id(2)], move_to(v(1200.0, 300.0)), false)
+        .order_at(301, P1, &[id(2)], move_to(v(1200.0, 900.0)), true);
     let mut farthest = 0.0_f32;
-    t.run_until(151);
+    t.run_until(301);
     while !is_idle(&t, 2) {
-        assert!(t.sim().tick() < 800);
+        assert!(t.sim().tick() < 1600);
         t.step();
         farthest = farthest.max(gap(&t, 1, 2));
         assert_eq!(current(&t, 1), Some(follow(2)));
     }
     assert!(farthest <= PROXIMITY_SU + 8.0, "A fell {farthest} su behind");
     assert_eq!(pos(&t, 2), v(1200.0, 900.0));
-    t.run(10);
+    t.run(20);
     assert!(gap(&t, 1, 2) <= PROXIMITY_SU);
     assert!(pos(&t, 1).distance(v(1200.0, 900.0)) < 60.0, "{}", pos(&t, 1));
-    t.run(200);
+    t.run(400);
     assert_eq!(
         current(&t, 1),
         Some(follow(2)),
@@ -153,10 +153,10 @@ fn a_move_to_a_unit_follows_it() {
     // Orders queued behind a follow wait (like a Patrol) until the follow ends: B dies.
     let next = t.sim().tick() + 1;
     t.order_at(next, P1, &[id(1)], move_to(v(1000.0, 900.0)), true)
-        .debug_at(next + 5, DebugCommand::Remove { id: id(2) });
-    t.run_until(next + 4);
+        .debug_at(next + 10, DebugCommand::Remove { id: id(2) });
+    t.run_until(next + 9);
     assert_eq!(current(&t, 1), Some(follow(2)));
-    t.run_until(next + 6);
+    t.run_until(next + 11);
     assert_eq!(
         current(&t, 1),
         Some(move_to(v(1000.0, 900.0))),
@@ -225,15 +225,15 @@ fn a_static_object_behind_a_crowd_counts_as_reached_within_two_grid_units() {
     assert_eq!(current(&t, 10), Some(follow(1)));
     let mut completed = None;
     while completed.is_none() {
-        assert!(t.sim().tick() < 300, "the order never completes\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 600, "the order never completes\n{}", t.ascii(None));
         t.step();
         if is_idle(&t, 10) {
             completed = Some(t.sim().tick());
         }
     }
-    // 47 steps to the ring, then stuck there for 24 ticks at most.
+    // 94 steps (2 su each) to the ring, then stuck there for 48 ticks at most.
     let completed = completed.unwrap();
-    assert!(completed <= 2 + 47 + 24 + 2, "completed in tick {completed}");
+    assert!(completed <= 2 + 94 + 48 + 2, "completed in tick {completed}");
     let reached = gap(&t, 10, 1);
     assert!(
         reached > PROXIMITY_SU && reached <= gu(2.0),
@@ -332,7 +332,7 @@ fn an_attack_move_group_engages_on_the_way_and_resumes() {
     // They meet: everyone has a target, and nobody walks on past the Agents.
     let mut engaged_at = None;
     while (7..=9).any(|agent| exists(&t, agent)) {
-        assert!(t.sim().tick() < 900, "the Agents outlast them\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 1800, "the Agents outlast them\n{}", t.ascii(None));
         t.step();
         let engaged = |n| matches!(behaviour(&t, n), Some(Behaviour::AttackMove(leg)) if leg.engaged.is_some());
         if engaged_at.is_none() && (1..=6).all(engaged) {
@@ -364,7 +364,7 @@ fn an_attack_move_group_engages_on_the_way_and_resumes() {
     assert!(matches!(behaviour(&t, 1), Some(Behaviour::AttackMove(leg)) if leg.engaged.is_none() && leg.marching));
     while (1..=6).any(|unit| !is_idle(&t, unit)) {
         assert!(
-            t.sim().tick() < fight_over + 400,
+            t.sim().tick() < fight_over + 800,
             "they never arrive\n{}",
             t.ascii(None)
         );
@@ -398,12 +398,12 @@ fn an_attack_move_breaks_off_at_its_leash_and_goes_on() {
     t.spawn_unit_at(1, PK, P1, from)
         .spawn_unit_at(1, PK, P2, v(700.0, 430.0))
         .order_at(2, P1, &[id(1)], OrderKind::AttackMove(to), false)
-        .order_at(80, P2, &[id(2)], move_to(v(700.0, 1500.0)), false);
+        .order_at(160, P2, &[id(2)], move_to(v(700.0, 1500.0)), false);
     let mut farthest = 0.0_f32;
     let mut chased = false;
     t.run_until(2);
     while !is_idle(&t, 1) {
-        assert!(t.sim().tick() < 900, "it never arrives\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 1800, "it never arrives\n{}", t.ascii(None));
         t.step();
         farthest = farthest.max(pos(&t, 1).y - from.y);
         chased |= matches!(behaviour(&t, 1), Some(Behaviour::AttackMove(leg)) if leg.engaged.is_some());
@@ -441,7 +441,7 @@ fn skirmish() -> TestSim {
 #[test]
 fn an_attack_move_fight_replays_and_survives_a_save_in_its_middle() {
     let mut t = skirmish();
-    t.run_until(140);
+    t.run_until(280);
     // In the middle of it: both sides have taken losses or damage, and units are engaged.
     let sim = t.sim();
     let hurt = sim.objects().filter(|o| o.hp.is_some_and(|hp| hp < 50.0)).count();
@@ -465,9 +465,8 @@ fn an_attack_move_fight_replays_and_survives_a_save_in_its_middle() {
     assert_eq!(loaded.state_hash(), t.sim().state_hash());
     assert_eq!(&loaded, t.sim());
     let mut hashes = Vec::new();
-    // 600 ticks: with sight 7 and Range 3 the fight is long (measured: one side holds the field from tick 484, and the
-    // survivors are all idle only at tick 617, 477 ticks into this loop).
-    for _ in 0..600 {
+    // 1200 ticks: with sight 7 and Range 3 the fight is long (the survivors are all idle well before the loop ends).
+    for _ in 0..1200 {
         t.step();
         loaded.step(&TickInputs::default());
         assert_eq!(loaded.state_hash(), t.sim().state_hash(), "tick {}", t.sim().tick());
@@ -484,11 +483,11 @@ fn an_attack_move_fight_replays_and_survives_a_save_in_its_middle() {
 
     // The same again from the start, and from the recorded replay.
     let mut again = skirmish();
-    again.run_until(140 + 600);
+    again.run_until(280 + 1200);
     assert_eq!(again.sim().state_hash(), t.sim().state_hash());
     let replay = t.replay().clone();
     let json = serde_json::to_string(&replay).unwrap();
     let replayed: sc_sim::Replay = serde_json::from_str(&json).unwrap();
     assert_eq!(replayed.run().state_hash(), t.sim().state_hash());
-    assert_eq!(hashes.len(), 600);
+    assert_eq!(hashes.len(), 1200);
 }

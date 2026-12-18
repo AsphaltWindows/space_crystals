@@ -64,12 +64,12 @@ fn may_move(t: &TestSim, id: ObjectId) -> bool {
     combat::may_move(t.sim().object(id).expect("exists"))
 }
 
-/// `factions/gdo/units/peacekeeper.md`: Aim 2, Firing 1, Cooldown 2, Reload 12, a period of 17 ticks. Ordered in
-/// tick 2, it aims in ticks 2–3, fires in 4 (the hit lands at its end), cools down in 5–6 and reloads in 7–18; the
-/// next sequence starts in 19. The target is a Field Engineer, which carries no weapon: within the Peacekeeper's
+/// `factions/gdo/units/peacekeeper.md`: Aim 4, Firing 2, Cooldown 4, Reload 24, a period of 34 ticks. Ordered in
+/// tick 2, it aims in ticks 2–5, fires in 6–7 (the hit lands at its end), cools down in 8–11 and reloads in 12–35; the
+/// next sequence starts in 36. The target is a Field Engineer, which carries no weapon: within the Peacekeeper's
 /// Range (3 grid units), a Guard would have it in its own Range of 4 and shoot back. Its 50 HP outlast the four shots.
 #[test]
-fn peacekeeper_attacks_every_17_ticks() {
+fn peacekeeper_attacks_every_34_ticks() {
     let mut t = engage(
         ObjectKind::Peacekeeper,
         ObjectKind::FieldEngineer,
@@ -77,78 +77,81 @@ fn peacekeeper_attacks_every_17_ticks() {
     );
     let expected = [
         (2, Some(AttackPhase::Aiming { target: TARGET }), 1),
-        (3, Some(AttackPhase::Firing { target: Some(TARGET) }), 0),
-        (4, Some(AttackPhase::Cooldown), 0),
-        (5, Some(AttackPhase::Cooldown), 1),
-        (6, Some(AttackPhase::Reloading), 0),
-        (17, Some(AttackPhase::Reloading), 11),
-        (18, None, 0),
-        (19, Some(AttackPhase::Aiming { target: TARGET }), 1),
+        (4, Some(AttackPhase::Aiming { target: TARGET }), 3),
+        (5, Some(AttackPhase::Firing { target: Some(TARGET) }), 0),
+        (6, Some(AttackPhase::Firing { target: Some(TARGET) }), 1),
+        (7, Some(AttackPhase::Cooldown), 0),
+        (10, Some(AttackPhase::Cooldown), 3),
+        (11, Some(AttackPhase::Reloading), 0),
+        (34, Some(AttackPhase::Reloading), 23),
+        (35, None, 0),
+        (36, Some(AttackPhase::Aiming { target: TARGET }), 1),
     ];
     for (tick, phase_after, elapsed) in expected {
         t.run_until(tick);
         assert_eq!(phase(&t, ATTACKER), (phase_after, elapsed), "after tick {tick}");
     }
-    t.run_until(60);
-    assert_eq!(attack_ticks(&t, ATTACKER), [4, 21, 38, 55]);
+    t.run_until(120);
+    assert_eq!(attack_ticks(&t, ATTACKER), [7, 41, 75, 109]);
 }
 
-/// `factions/syndicate/units/guard.md`, its laser rifle: a period of 24 ticks. Ordered in tick 2, it aims in ticks 2–5,
-/// fires in 6, cools down in 7–9 and reloads in 10–25; the next sequence starts in 26. Its third hit of 17 kills the
-/// Peacekeeper (50 HP, PointArmor 1).
+/// `factions/syndicate/units/guard.md`, its laser rifle: a period of 48 ticks. Ordered in tick 2, it aims in ticks 2–9,
+/// fires in 10–11, cools down in 12–17 and reloads in 18–49; the next sequence starts in 50. Its third hit of 17 kills
+/// the Peacekeeper (50 HP, PointArmor 1).
 #[test]
-fn guard_attacks_every_24_ticks() {
+fn guard_attacks_every_48_ticks() {
     let mut t = engage(ObjectKind::Guard, ObjectKind::Peacekeeper, Vec2::new(350.0, 250.0));
     let expected = [
         (2, Some(AttackPhase::Aiming { target: TARGET }), 1),
-        (4, Some(AttackPhase::Aiming { target: TARGET }), 3),
-        (5, Some(AttackPhase::Firing { target: Some(TARGET) }), 0),
-        (6, Some(AttackPhase::Cooldown), 0),
-        (8, Some(AttackPhase::Cooldown), 2),
-        (9, Some(AttackPhase::Reloading), 0),
-        (24, Some(AttackPhase::Reloading), 15),
-        (25, None, 0),
-        (26, Some(AttackPhase::Aiming { target: TARGET }), 1),
+        (8, Some(AttackPhase::Aiming { target: TARGET }), 7),
+        (9, Some(AttackPhase::Firing { target: Some(TARGET) }), 0),
+        (10, Some(AttackPhase::Firing { target: Some(TARGET) }), 1),
+        (11, Some(AttackPhase::Cooldown), 0),
+        (16, Some(AttackPhase::Cooldown), 5),
+        (17, Some(AttackPhase::Reloading), 0),
+        (48, Some(AttackPhase::Reloading), 31),
+        (49, None, 0),
+        (50, Some(AttackPhase::Aiming { target: TARGET }), 1),
     ];
     for (tick, phase_after, elapsed) in expected {
         t.run_until(tick);
         assert_eq!(phase(&t, ATTACKER), (phase_after, elapsed), "after tick {tick}");
     }
-    t.run_until(110);
-    assert_eq!(attack_ticks(&t, ATTACKER), [6, 30, 54, 78, 102]);
+    t.run_until(220);
+    assert_eq!(attack_ticks(&t, ATTACKER), [11, 59, 107, 155, 203]);
     assert!(t.sim().object(TARGET).is_none(), "dead");
 }
 
 /// `systems/controls/command_behaviors.md > AttackingObject` 2: a unit attacking from its base turns to face its target
-/// while it aims (at its TurnRate, 90° a tick for infantry: `systems/units.md > StrideMovement`), and fires facing it.
+/// while it aims (at its TurnRate, 45° a tick for infantry: `systems/units.md > StrideMovement`), and fires facing it.
 #[test]
 fn the_unit_turns_to_face_its_target_while_aiming() {
-    // Due west of a unit facing east: half a turn, two ticks of it.
+    // Due west of a unit facing east: half a turn, four ticks of it.
     let mut t = engage(ObjectKind::Peacekeeper, ObjectKind::Guard, Vec2::new(60.0, 250.0));
     t.run_until(2);
     let unit = t.sim().object(ATTACKER).unwrap();
     assert_eq!(
         (unit.prev_facing, unit.facing),
-        (0.0, math::PI / 2.0),
+        (0.0, math::PI / 4.0),
         "one tick's turn"
     );
-    t.run_until(4);
-    assert_eq!(attack_ticks(&t, ATTACKER), [4]);
+    t.run_until(7);
+    assert_eq!(attack_ticks(&t, ATTACKER), [7]);
     // North-east: it turns back and fires facing it.
     t.debug_at(
-        10,
+        20,
         DebugCommand::SetPosition {
             id: TARGET,
             pos: Vec2::new(300.0, 150.0),
         },
     );
-    t.run_until(21);
+    t.run_until(41);
     let facing = t.sim().object(ATTACKER).unwrap().facing;
     assert!(
         (facing - math::vector_angle(Vec2::new(100.0, -100.0))).abs() < 1e-6,
         "{facing}"
     );
-    assert_eq!(attack_ticks(&t, ATTACKER), [4, 21]);
+    assert_eq!(attack_ticks(&t, ATTACKER), [7, 41]);
 }
 
 /// `systems/combat.md > Aiming > Interruptible - true`: another command cancels the attack before anything is
@@ -162,7 +165,7 @@ fn a_new_order_interrupts_aiming() {
     t.order_at(3, P1, &[ATTACKER], away, false);
     t.run_until(3);
     assert_eq!(phase(&t, ATTACKER), (None, 0));
-    t.run_until(40);
+    t.run_until(80);
     assert_eq!(attack_ticks(&t, ATTACKER), [] as [Tick; 0]);
     assert_eq!(t.sim().object(ATTACKER).unwrap().attack.as_ref().unwrap().target, None);
 
@@ -176,7 +179,7 @@ fn a_new_order_interrupts_aiming() {
         "a new aim, begun in the tick of the Stop"
     );
     t.run_until(10);
-    assert_eq!(attack_ticks(&t, ATTACKER), [5]);
+    assert_eq!(attack_ticks(&t, ATTACKER), [8]);
 }
 
 /// `systems/combat.md > Firing`, `systems/combat.md > Cooldown`: neither can be interrupted. A Stop given in the tick
@@ -186,9 +189,9 @@ fn a_new_order_interrupts_aiming() {
 #[test]
 fn firing_and_cooldown_run_on_through_a_new_order() {
     let mut t = engage(ObjectKind::Peacekeeper, ObjectKind::Guard, Vec2::new(350.0, 250.0));
-    t.order_at(4, P1, &[ATTACKER], OrderKind::Stop, false);
+    t.order_at(7, P1, &[ATTACKER], OrderKind::Stop, false);
     t.order_at(
-        5,
+        8,
         P1,
         &[ATTACKER],
         OrderKind::Move(Target::Point(Vec2::new(900.0, 450.0))),
@@ -196,37 +199,37 @@ fn firing_and_cooldown_run_on_through_a_new_order() {
     );
     t.run_until(2);
     assert!(!may_move(&t, ATTACKER), "aiming");
-    t.run_until(3);
+    t.run_until(5);
     assert_eq!(
         phase(&t, ATTACKER).0,
         Some(AttackPhase::Firing { target: Some(TARGET) })
     );
     assert!(!may_move(&t, ATTACKER), "firing next");
-    t.run_until(4);
-    assert_eq!(attack_ticks(&t, ATTACKER), [4], "the shot lands");
+    t.run_until(7);
+    assert_eq!(attack_ticks(&t, ATTACKER), [7], "the shot lands");
     assert_eq!(phase(&t, ATTACKER), (Some(AttackPhase::Cooldown), 0));
     assert!(!may_move(&t, ATTACKER) && !combat::may_turn(t.sim().object(ATTACKER).unwrap()));
     let start = Vec2::new(200.0, 250.0);
     let pos = |t: &TestSim| t.sim().object(ATTACKER).unwrap().pos;
-    t.run_until(5);
+    t.run_until(8);
     assert_eq!(
         phase(&t, ATTACKER),
         (Some(AttackPhase::Cooldown), 1),
         "the move order doesn't cut it short"
     );
     assert_eq!(pos(&t), start, "held in place");
-    t.run_until(6);
+    t.run_until(11);
     assert_eq!(phase(&t, ATTACKER), (Some(AttackPhase::Reloading), 0));
     assert!(may_move(&t, ATTACKER), "free while reloading");
     assert_eq!(pos(&t), start, "held in place");
     let mover = t.sim().object(ATTACKER).unwrap().mover.as_ref().unwrap();
     assert_eq!(mover.goal, MoveGoal::Point(Vec2::new(900.0, 450.0)), "the move waits");
-    t.run_until(7);
+    t.run_until(12);
     assert!(pos(&t).x > start.x, "it leaves once it reloads: {}", pos(&t));
     // Three periods: no sequence followed. (Not much longer: the Guard on Hold, which it walks past, shoots it with its
     // hits of 17.)
-    t.run_until(53);
-    assert_eq!(attack_ticks(&t, ATTACKER), [4], "disengaged");
+    t.run_until(107);
+    assert_eq!(attack_ticks(&t, ATTACKER), [7], "disengaged");
     assert_eq!(t.sim().object(ATTACKER).unwrap().attack.as_ref().unwrap().target, None);
 }
 
@@ -235,12 +238,12 @@ fn firing_and_cooldown_run_on_through_a_new_order() {
 #[test]
 fn an_interrupted_reload_keeps_counting() {
     let mut t = engage(ObjectKind::Peacekeeper, ObjectKind::Guard, Vec2::new(350.0, 250.0));
-    t.order_at(8, P1, &[ATTACKER], OrderKind::Stop, false);
-    t.order_at(10, P1, &[ATTACKER], OrderKind::Attack(TARGET), false);
-    t.run_until(9);
-    assert_eq!(phase(&t, ATTACKER), (Some(AttackPhase::Reloading), 3));
-    t.run_until(40);
-    assert_eq!(attack_ticks(&t, ATTACKER), [4, 21, 38]);
+    t.order_at(16, P1, &[ATTACKER], OrderKind::Stop, false);
+    t.order_at(20, P1, &[ATTACKER], OrderKind::Attack(TARGET), false);
+    t.run_until(17);
+    assert_eq!(phase(&t, ATTACKER), (Some(AttackPhase::Reloading), 6));
+    t.run_until(80);
+    assert_eq!(attack_ticks(&t, ATTACKER), [7, 41, 75]);
 }
 
 /// `systems/combat.md > Aiming`: the target must stay valid throughout; one that leaves the range cancels the aim.
@@ -255,21 +258,22 @@ fn a_target_leaving_range_cancels_the_aim_and_the_unit_goes_after_it() {
     t.run_until(3);
     assert_eq!(phase(&t, ATTACKER), (None, 0), "the aim is cancelled");
     assert_eq!(t.sim().object(ATTACKER).unwrap().pos, Vec2::new(200.0, 250.0));
-    t.run_until(40);
+    t.run_until(84);
     let unit = t.sim().object(ATTACKER).unwrap();
-    // The Peacekeeper's strides from tick 4 on (in tick 3 it was still aiming), 16 su every four steps: its 22nd
-    // step, in tick 25, takes it 92.796875 su on, the gap under 192, and it aims at once, in ticks 25 and 26.
+    // The Peacekeeper's strides from tick 4 on (in tick 3 it was still aiming), 16 su every eight steps: its 43rd step,
+    // in tick 46, takes it 89.59375 su on, the gap under 192; its hit lands 6 ticks (Aiming 4, Firing 2) after the tick
+    // before.
     assert_eq!(
         unit.pos,
-        Vec2::new(200.0 + 92.796875, 250.0),
+        Vec2::new(200.0 + 89.59375, 250.0),
         "it stops as soon as it is in range"
     );
     assert_eq!(
         unit.orders.as_ref().unwrap().current.as_ref().map(|a| a.order.kind),
         Some(OrderKind::Attack(TARGET)),
     );
-    // Its next shot would land in tick 44.
-    assert_eq!(attack_ticks(&t, ATTACKER), [27]);
+    // Its next shot lands in tick 85.
+    assert_eq!(attack_ticks(&t, ATTACKER), [51]);
 }
 
 /// Out of range from the start (`systems/controls/command_behaviors.md > AttackingObject` 1): the unit approaches until
@@ -281,12 +285,13 @@ fn out_of_range_the_unit_closes_in_and_in_range_it_attacks() {
         ObjectKind::Guard,
         Vec2::new(200.0 + 270.0 + 18.0, 250.0),
     );
-    far.run_until(50);
+    far.run_until(100);
     let unit = far.sim().object(ATTACKER).unwrap();
-    // Its strides, 16 su every four steps: nineteen steps, 78.40625 su, close the gap to under 192 su.
-    assert_eq!(unit.pos, Vec2::new(278.40625, 250.0), "nineteen steps close the gap");
-    // It moves in ticks 2 to 20 and aims in the tick it comes into range.
-    assert_eq!(attack_ticks(&far, ATTACKER), [22, 39]);
+    // Its strides, 16 su every eight steps: 38 steps, 78.40625 su, close the gap to under 192 su.
+    assert_eq!(unit.pos, Vec2::new(278.40625, 250.0), "38 steps close the gap");
+    // It moves in ticks 2 to 39; its hit lands 6 ticks (Aiming 4, Firing 2) after the tick before; a shot every 34
+    // ticks.
+    assert_eq!(attack_ticks(&far, ATTACKER), [44, 78]);
     assert!(!unit.orders.as_ref().unwrap().is_idle());
 
     let mut near = engage(
@@ -294,8 +299,8 @@ fn out_of_range_the_unit_closes_in_and_in_range_it_attacks() {
         ObjectKind::Guard,
         Vec2::new(200.0 + gu(3.0), 250.0),
     );
-    near.run_until(50);
-    assert_eq!(attack_ticks(&near, ATTACKER), [4, 21, 38]);
+    near.run_until(100);
+    assert_eq!(attack_ticks(&near, ATTACKER), [7, 41, 75]);
     assert_eq!(near.sim().object(ATTACKER).unwrap().pos, Vec2::new(200.0, 250.0));
 }
 
@@ -311,5 +316,5 @@ fn a_unit_ordered_to_attack_itself_drops_the_order() {
     assert!(unit.orders.as_ref().unwrap().is_idle());
     // Without an order it picks the Guard again by itself, and its shot lands two ticks late.
     t.run_until(10);
-    assert_eq!(attack_ticks(&t, ATTACKER), [6]);
+    assert_eq!(attack_ticks(&t, ATTACKER), [9]);
 }

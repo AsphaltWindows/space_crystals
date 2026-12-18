@@ -75,9 +75,9 @@ fn lost(t: &TestSim, n: u32) -> bool {
     }
 }
 
-/// The acceptance's a scout walks past hidden enemies, and they stay visible (selectable, targetable) for 8 ticks after
-/// its sight leaves them, then not. Player 1's Peacekeeper walks east along row 5; player 2's units stand 4 rows off
-/// its way, in the fog. Each is Visible from the first tick the scout's sight reaches its tile to the
+/// The acceptance's a scout walks past hidden enemies, and they stay visible (selectable, targetable) for 16 ticks
+/// after its sight leaves them, then not. Player 1's Peacekeeper walks east along row 5; player 2's units stand 4 rows
+/// off its way, in the fog. Each is Visible from the first tick the scout's sight reaches its tile to the
 /// `FOG_DELAY_TICKS`-th after it left, and only then: `Sim::is_visible`, which the client's selection asks, and the
 /// gate's verdict on an Attack on it agree tick by tick. Auto-targeting is off: nobody shoots.
 #[test]
@@ -98,7 +98,7 @@ fn a_scout_walking_past_leaves_them_visible_for_the_fog_delay() {
     let mut last_in_sight: [Option<Tick>; 3] = [None; 3];
     let mut delayed = [0; 3];
     while t.status(1) == MoveStatus::Moving {
-        assert!(t.sim().tick() < 1000, "the scout never arrived");
+        assert!(t.sim().tick() < 2000, "the scout never arrived");
         t.step();
         let tick = t.sim().tick();
         for (i, &enemy) in enemies.iter().enumerate() {
@@ -136,7 +136,7 @@ struct Handover {
 
 /// Player 2's Guard (1) stands on (20, 5). Player 1's scout (2) on (14, 3) sees it at the edge of its sight and walks
 /// away west from tick 2; player 1's Peacekeeper (3), `distance` su west of the Guard, is ordered after it (`order`)
-/// in tick 2 and closes in, and its own sight takes the Guard over. Run to tick 80.
+/// in tick 2 and closes in, and its own sight takes the Guard over. Run to tick 160.
 fn handover(distance: f32, order: OrderKind) -> Handover {
     let mut t = ScenarioBuilder::new(&open(40, 12)).start();
     let guard = centre(20, 5);
@@ -152,7 +152,7 @@ fn handover(distance: f32, order: OrderKind) -> Handover {
         lost: None,
     };
     let mut stopped = None;
-    while t.sim().tick() < 80 {
+    while t.sim().tick() < 160 {
         t.step();
         let tick = t.sim().tick();
         if !in_sight(&t, P1, 1) {
@@ -173,7 +173,7 @@ fn handover(distance: f32, order: OrderKind) -> Handover {
 /// sight leaving the Guard's tile and the chaser's own reaching it runs from none to more than the delay. While it
 /// lasts at most `FOG_DELAY_TICKS`, the Guard stays Visible all through it, and neither an Attack nor a Follow loses
 /// it: with no delay, each of those gaps would have ended the order. A longer gap keeps the Guard the target for the
-/// delay's 8 ticks, and loses it in the tick after: the order ends there, and the chaser stops where it is.
+/// delay's 16 ticks, and loses it in the tick after: the order ends there, and the chaser stops where it is.
 #[test]
 fn a_short_gap_in_sight_keeps_the_attack_and_the_follow() {
     let (mut shortest, mut longest) = (Tick::MAX, 0);
@@ -230,7 +230,7 @@ fn a_target_stepping_onto_a_tile_never_seen_is_lost_at_once() {
         .order_at(2, P2, &[ObjectId(2)], move_to(centre(46, 5)), false)
         .run_until(2);
     while is_visible(&t, P1, 2) {
-        assert!(t.sim().tick() < 200, "never out of sight");
+        assert!(t.sim().tick() < 400, "never out of sight");
         assert!(in_sight(&t, P1, 2), "no tile under it lingers");
         t.step();
     }
@@ -241,6 +241,6 @@ fn a_target_stepping_onto_a_tile_never_seen_is_lost_at_once() {
     t.step();
     assert!(lost(&t, 1));
     let stopped = t.pos(1);
-    t.run(20);
+    t.run(40);
     assert_eq!(t.pos(1), stopped, "no walk into the fog");
 }

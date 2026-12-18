@@ -70,7 +70,7 @@ fn game() -> TestSim {
         .grant_at(1, P1, Tech::ShieldTraining)
         .ability_at(1, P1, &[ObjectId(6)], Ability::RiotShield { raise: true })
         .debug_at(2, DebugCommand::Remove { id: ObjectId(17) })
-        .run(12);
+        .run(24);
     let sim = t.sim();
     for n in [
         OWN_UNIT,

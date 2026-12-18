@@ -29,6 +29,7 @@ mod state;
 
 use sc_sim::shroud::{Cloud, lattice::Union};
 use sc_sim::testing::{ScenarioBuilder, TestSim};
+use sc_sim::units::secs;
 use sc_sim::{Faction, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, SpawnAt, Tick, Vec2};
 
 const P1: PlayerId = PlayerId(1);
@@ -38,7 +39,9 @@ const MILITANT: ObjectKind = ObjectKind::Militant;
 /// A cloud's radius, space units: 3 grid units around the Disciple.
 const RADIUS: f32 = 192.0;
 /// How long a channel's circle stays once it ends, ticks (`sc_sim::tuning::spells`' `linger`).
-const LINGER: Tick = 24;
+const LINGER: Tick = secs(1.5);
+/// From the first absorbed hit to the release.
+const RELEASE_DELAY: Tick = secs(0.5);
 
 fn point(x: f32, y: f32) -> SpawnAt {
     SpawnAt::Point(Vec2::new(x, y))

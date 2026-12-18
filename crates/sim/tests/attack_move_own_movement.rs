@@ -153,7 +153,7 @@ fn a_peacekeeper_that_rounds_the_wall_attacks_the_building_as_a_fresh_one_would(
     let mut t = l_wall(centre(2, 2));
     let mut judged_north = Vec::new();
     while engaged(&t, 1).is_none() {
-        assert!(t.sim().tick() < 1000, "never took it\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 2000, "never took it\n{}", t.ascii(None));
         t.step();
         if let Some(judged) = rejection(&t, 1, 2)
             && judged_north.last() != Some(&judged)
@@ -180,7 +180,7 @@ fn a_peacekeeper_that_rounds_the_wall_attacks_the_building_as_a_fresh_one_would(
     let last = judged_north.last().unwrap().from.unwrap();
     assert!(last.distance(at) >= REJUDGE_SELF_SU, "far from where it last judged it");
     while attack_ticks(&t, 1, 2).is_empty() {
-        assert!(t.sim().tick() < took + 100, "never attacked\n{}", t.ascii(None));
+        assert!(t.sim().tick() < took + 200, "never attacked\n{}", t.ascii(None));
         t.step();
     }
 
@@ -191,7 +191,7 @@ fn a_peacekeeper_that_rounds_the_wall_attacks_the_building_as_a_fresh_one_would(
     assert!(rejection(&fresh, 1, 2).is_none());
     assert!(gap(&fresh, 1, 2) > RANGE_SU, "out of its Range");
     while attack_ticks(&fresh, 1, 2).is_empty() {
-        assert!(fresh.sim().tick() < 100, "never attacked\n{}", fresh.ascii(None));
+        assert!(fresh.sim().tick() < 200, "never attacked\n{}", fresh.ascii(None));
         fresh.step();
     }
 }

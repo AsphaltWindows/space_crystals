@@ -71,12 +71,12 @@ fn shot_into_the_cloud() -> TestSim {
 /// An unseen enemy shoots a unit standing under a Shroud cloud: the defender sees the attacker for 1.5 s, although the
 /// damage is buffered. The Gunner fires once at the Militant and is stopped: its shot goes whole into the buffer,
 /// the Militant untouched, and player 1 sees the Gunner, revealed, at the end of the shot's tick and the
-/// `REVEAL_TICKS` − 1 after it, and then not: the release 8 ticks after the shot doesn't renew the reveal.
+/// `REVEAL_TICKS` − 1 after it, and then not: the release 16 ticks after the shot doesn't renew the reveal.
 #[test]
 fn an_absorbed_shot_reveals_its_unseen_attacker_for_1_5_s() {
     let mut t = shot_into_the_cloud();
     order(&mut t, 2, P2, &[ATTACKER], OrderKind::Attack(ObjectId(VICTIM)));
-    step_until(&mut t, 60, "the shot absorbed", |t| buffer(t, DISCIPLE_ID) > 0.0);
+    step_until(&mut t, 120, "the shot absorbed", |t| buffer(t, DISCIPLE_ID) > 0.0);
     let shot = t.sim().tick();
     assert_eq!(
         (hp(&t, VICTIM), hits_on(&t, VICTIM), buffer(&t, DISCIPLE_ID)),
@@ -90,8 +90,8 @@ fn an_absorbed_shot_reveals_its_unseen_attacker_for_1_5_s() {
         assert_eq!(sees(&t, P1, ATTACKER), (revealed, revealed), "tick {tick}, shot {shot}");
         t.step();
     }
-    assert_eq!(releases(&t).len(), 1, "one release, at {}", shot + 8);
-    assert_eq!(hits_on(&t, VICTIM), [(shot + 8, DISCIPLE_ID, 0.5)]);
+    assert_eq!(releases(&t).len(), 1, "one release, at {}", shot + RELEASE_DELAY);
+    assert_eq!(hits_on(&t, VICTIM), [(shot + RELEASE_DELAY, DISCIPLE_ID, 0.5)]);
 }
 
 /// The cloud's later release reveals nobody. Its hits are the cloud's first member's, the Disciple's: player 2's plate
@@ -102,15 +102,15 @@ fn the_release_reveals_nobody() {
     let plate = 5;
     let mut t = shot_into_the_cloud();
     order(&mut t, 2, P2, &[ATTACKER], OrderKind::Attack(ObjectId(VICTIM)));
-    step_until(&mut t, 60, "the shot absorbed", |t| buffer(t, DISCIPLE_ID) > 0.0);
+    step_until(&mut t, 120, "the shot absorbed", |t| buffer(t, DISCIPLE_ID) > 0.0);
     let shot = t.sim().tick();
     order(&mut t, shot + 1, P2, &[ATTACKER], OrderKind::Stop);
-    t.run_until(shot + 8);
+    t.run_until(shot + RELEASE_DELAY);
     assert_eq!(releases(&t).len(), 1);
     let [(tick, attacker, _)] = hits_on(&t, plate)[..] else {
         panic!("the plate's share: {:?}", hits_on(&t, plate));
     };
-    assert_eq!((tick, attacker), (shot + 8, DISCIPLE_ID), "by the Disciple");
+    assert_eq!((tick, attacker), (shot + RELEASE_DELAY, DISCIPLE_ID), "by the Disciple");
     for _ in 0..REVEAL_TICKS {
         assert_eq!(sees(&t, P2, DISCIPLE_ID), (false, false), "tick {}", t.sim().tick());
         t.step();
@@ -138,7 +138,7 @@ fn an_absorbed_blast_reveals_its_unseen_attacker_as_it_lands() {
         (t.events().iter())
             .any(|(_, e)| matches!(e, SimEvent::ProjectileLaunched { shooter, .. } if *shooter == ObjectId(ATTACKER)))
     };
-    step_until(&mut t, 400, "the launch", launched);
+    step_until(&mut t, 800, "the launch", launched);
     let next = t.sim().tick() + 1;
     order(&mut t, next, P2, &[ATTACKER], OrderKind::Stop);
     while buffer(&t, DISCIPLE_ID) == 0.0 {

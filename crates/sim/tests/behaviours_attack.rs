@@ -83,14 +83,14 @@ fn approach(attacker: ObjectKind) -> TestSim {
 /// (`systems/combat.md > Range Measurement`): not when its own edge is, so a wider attacker's body adds nothing to its
 /// range. The Peacekeeper (Range 3) stops 3 grid units from the Guard's edge, the Guard (Range 4) 4 from its target's:
 /// the gap between the edges is that less its half-width. (Two Guards in range of each other trade hits of 17 until
-/// both fall, shortly before tick 200: tick 150 sees them fighting.)
+/// both fall, shortly before tick 400: tick 300 sees them fighting.)
 #[test]
 fn an_attacker_stops_when_its_centre_is_its_range_from_the_targets_edge() {
-    for (attacker, range, speed) in [(PK, 3.0, 4.0), (GUARD, 4.0, 5.0)] {
-        // Its longest step: 0.4 of its stride's cycle of 8 ticks in 2 ticks.
+    for (attacker, range, speed) in [(PK, 3.0, 2.0), (GUARD, 4.0, 2.5)] {
+        // Its longest step: 0.1 of its stride's cycle of 16 ticks.
         let step = 1.6 * speed;
         let mut t = approach(attacker);
-        t.run_until(150);
+        t.run_until(300);
         let half = t.sim().object(id(1)).unwrap().kind.def().half_extents().unwrap().x;
         let stopped = gap(&t, 1, 2) + half;
         assert!(
@@ -102,23 +102,29 @@ fn an_attacker_stops_when_its_centre_is_its_range_from_the_targets_edge() {
         assert_eq!(current(&t, 1), Some(OrderKind::Attack(id(2))));
         let shots = attack_ticks(&t, 1);
         assert!(!shots.is_empty(), "and attacks from there");
-        // It aims in the tick it comes into range: the first hit lands its AimDuration after its last step (2 ticks
-        // for the Peacekeeper, 4 for the Guard).
+        // The first hit lands after the attack's Aiming and Firing (for the Peacekeeper 4 + 2 ticks),
+        // counted from the tick before its last step.
         let arrival = stride_ticks(reach_at_start() - gu(range), speed) + 1;
-        let aim = attacker.def().unit.as_ref().unwrap().attack.unwrap().aim_ticks;
-        assert_eq!(shots[0], arrival + Tick::from(aim), "{attacker:?}");
+        let attack = attacker.def().unit.as_ref().unwrap().attack.unwrap();
+        assert_eq!(
+            shots[0],
+            arrival - 1 + Tick::from(attack.aim_ticks) + Tick::from(attack.firing_ticks),
+            "{attacker:?}"
+        );
         assert_eq!(pos(&t, 2), v(900.0, 300.0), "the Guard on Hold never moved");
     }
 }
 
 /// The ticks a walker of `speed` su a tick (its MaxSpeed) takes to walk `distance` su from the start of its stride
-/// (`systems/units.md > StrideMovement`, the default stride: a cycle of 8 ticks covering 8 × `speed`, its ticks
-/// 0.2, 0.2, 0.05, 0.05, 0.2, 0.2, 0.05 and 0.05 of it).
+/// (`systems/units.md > StrideMovement`, the default stride: a cycle of 16 ticks covering 16 × `speed`, its ticks
+/// 0.1 (four of them), 0.025 (four), 0.1 (four) and 0.025 (four) of it).
 fn stride_ticks(distance: f32, speed: f32) -> Tick {
-    const SHARES: [f32; 8] = [0.2, 0.2, 0.05, 0.05, 0.2, 0.2, 0.05, 0.05];
+    const SHARES: [f32; 16] = [
+        0.1, 0.1, 0.1, 0.1, 0.025, 0.025, 0.025, 0.025, 0.1, 0.1, 0.1, 0.1, 0.025, 0.025, 0.025, 0.025,
+    ];
     let mut walked = 0.0;
     for tick in 1..10_000 {
-        walked += 8.0 * speed * SHARES[(tick - 1) as usize % 8];
+        walked += 16.0 * speed * SHARES[(tick - 1) as usize % 16];
         if walked >= distance - 1.0 / 64.0 {
             return tick;
         }

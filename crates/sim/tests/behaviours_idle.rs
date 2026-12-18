@@ -110,22 +110,34 @@ fn an_idle_unit_chases_within_its_leash_and_returns() {
     assert!(is_idle(&t, 1), "it has no order all the while");
     let mut farthest = 0.0_f32;
     let mut turned_at = None;
+    let mut crossed_at = None;
     while t.status(1) != MoveStatus::Arrived {
         assert!(t.sim().tick() < 400, "it never came back\n{}", t.ascii(None));
         t.step();
         farthest = farthest.max((pos(&t, 1).x - origin.x).abs());
+        if crossed_at.is_none() && farthest > gu(IDLE_LEASH_GU) {
+            crossed_at = Some(t.sim().tick());
+        }
         if turned_at.is_none() && auto(&t, 1) == Auto::Returning {
             turned_at = Some(t.sim().tick());
             assert_eq!(target(&t, 1), None, "disengaged");
         }
     }
-    // A Guard's strides, 8, 8, 2 and 2 su: 51 steps take it 258 su east, past 256 su, and the next tick turns it
-    // around. Measured east only: how it turns round (a curve or on the spot) is not this test's point.
-    assert_eq!(farthest, gu(IDLE_LEASH_GU) + 2.0);
-    assert_eq!(turned_at, Some(2 + 51));
+    // A Guard walks 2.5 su a tick (80 su a second): the step that takes it past 256 su east is followed by the tick
+    // that turns it around. Measured east only: how it turns round (a curve or on the spot) is not this test's point.
+    assert!(
+        farthest > gu(IDLE_LEASH_GU) && farthest <= gu(IDLE_LEASH_GU) + 2.5,
+        "one step past the leash: {farthest}"
+    );
+    assert_eq!(
+        turned_at,
+        crossed_at.map(|tick| tick + 1),
+        "the tick after it is past the leash it turns"
+    );
     assert_eq!(pos(&t, 1), origin, "back on its IdleOrigin");
-    // The tick that turns it around is its first step back.
-    assert_eq!(t.sim().tick(), 2 + 52 + 51);
+    // The tick that turns it around is its first step back: the way back takes as many ticks as its length in steps.
+    let back = (farthest / sc_sim::units::per_sec(80.0)).ceil() as Tick;
+    assert_eq!(t.sim().tick(), turned_at.unwrap() + back);
     assert_eq!(attack_ticks(&t, 1), [] as [Tick; 0], "the enemy was never in range");
     t.run(50);
     assert_eq!(pos(&t, 1), origin, "the enemy is out of sight by now");
@@ -169,16 +181,16 @@ fn a_unit_on_hold_attacks_what_it_reaches_and_never_moves() {
         .spawn_unit_at(1, PK, P2, enemy_at(206.0))
         .order_at(2, P1, &[id(1)], OrderKind::Hold, false)
         .order_at(2, P2, &[id(2)], OrderKind::Hold, false);
-    t.run_until(40);
+    t.run_until(80);
     assert!(t.sim().is_visible(P1, t.sim().object(id(2)).unwrap()));
     assert_eq!(target(&t, 1), None, "in sight, out of range: nothing to do");
     assert_eq!(attack_ticks(&t, 1), [] as [Tick; 0]);
     // In range: it turns south and fires.
-    teleport(&mut t, 41, 2, enemy_at(186.0));
-    t.run_until(41);
+    teleport(&mut t, 81, 2, enemy_at(186.0));
+    t.run_until(81);
     assert_eq!(target(&t, 1), Some(id(2)));
-    t.run_until(60);
-    assert_eq!(attack_ticks(&t, 1), [43, 60]);
+    t.run_until(120);
+    assert_eq!(attack_ticks(&t, 1), [86, 120]);
     let unit = t.sim().object(id(1)).unwrap();
     assert!(
         (unit.facing - std::f32::consts::FRAC_PI_2).abs() < 1e-6,
@@ -186,11 +198,11 @@ fn a_unit_on_hold_attacks_what_it_reaches_and_never_moves() {
         unit.facing
     );
     // Out of range again: it lets go, and stays.
-    teleport(&mut t, 61, 2, enemy_at(198.0));
-    t.run_until(61);
+    teleport(&mut t, 121, 2, enemy_at(198.0));
+    t.run_until(121);
     assert_eq!(target(&t, 1), None, "disengaged in the same tick");
-    t.run_until(200);
-    assert_eq!(attack_ticks(&t, 1), [43, 60]);
+    t.run_until(400);
+    assert_eq!(attack_ticks(&t, 1), [86, 120]);
     assert_eq!(pos(&t, 1), at, "it never moved");
     assert_eq!(
         pos(&t, 2),
@@ -302,7 +314,7 @@ fn the_debug_switch_turns_auto_targeting_off_and_on() {
         .spawn_unit_at(1, GUARD, P2, v(450.0, 500.0))
         .spawn_unit_at(1, PK, P1, v(300.0, 600.0))
         .order_at(2, P1, &[id(3)], OrderKind::Hold, false);
-    t.run_until(50);
+    t.run_until(100);
     assert!(!t.sim().auto_targeting());
     assert_eq!(
         t.events()
@@ -311,16 +323,16 @@ fn the_debug_switch_turns_auto_targeting_off_and_on() {
             .count(),
         0
     );
-    t.order_at(51, P1, &[id(1)], OrderKind::Attack(id(2)), false)
-        .run_until(60);
-    assert_eq!(attack_ticks(&t, 1), [53]);
+    t.order_at(101, P1, &[id(1)], OrderKind::Attack(id(2)), false)
+        .run_until(110);
+    assert_eq!(attack_ticks(&t, 1), [106]);
     assert_eq!(attack_ticks(&t, 2), [] as [Tick; 0], "the Guard doesn't fight back");
-    t.debug_at(61, DebugCommand::SetAutoTargeting { on: true })
-        .run_until(70);
+    t.debug_at(111, DebugCommand::SetAutoTargeting { on: true })
+        .run_until(140);
     assert!(t.sim().auto_targeting());
-    // The Guard's AimDuration is 4 ticks, the Peacekeeper's 2.
-    assert_eq!(attack_ticks(&t, 2), [65], "now it does");
-    assert_eq!(attack_ticks(&t, 3), [63], "and so does the unit on Hold");
+    // The Guard's AimDuration is 8 ticks, the Peacekeeper's 4.
+    assert_eq!(attack_ticks(&t, 2), [120], "now it does");
+    assert_eq!(attack_ticks(&t, 3), [116], "and so does the unit on Hold");
 
     // A debug command like the others: a game without them ignores it.
     let real = TestSim::with_config(ScenarioBuilder::new(OPEN).build(), SimConfig::default());

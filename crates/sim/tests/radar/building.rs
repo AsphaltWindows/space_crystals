@@ -14,7 +14,7 @@ fn the_deployment_center_constructs_a_radar_station_once_the_player_has_a_genera
     let construct = |kind| construction(DC, ConstructionCommand::Construct(kind));
     assert_eq!(gate(&t, P1, construct(RADAR)), Err(Reject::Requires(GENERATOR)));
     next(&mut t, construct(GENERATOR));
-    t.run(240);
+    t.run(480);
     next(&mut t, construction(DC, place(TilePos::new(8, 2))));
     let generator = t.sim().object(id(2)).expect("placed");
     assert_eq!(generator.kind, GENERATOR);
@@ -27,11 +27,11 @@ fn the_deployment_center_constructs_a_radar_station_once_the_player_has_a_genera
             _ => None,
         })
     };
-    t.run_until(ordered + 400);
+    t.run_until(ordered + 800);
     assert_eq!(
         completed(&t),
-        Some(ordered + 319),
-        "320 frames, the command's own tick the first"
+        Some(ordered + 639),
+        "640 frames, the command's own tick the first"
     );
     let placed = next(&mut t, construction(DC, place(TilePos::new(2, 8))));
     let station = t.sim().object(id(3)).expect("placed");

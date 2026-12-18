@@ -107,7 +107,7 @@ fn teleport(t: &mut TestSim, tick: Tick, n: u32, to: Vec2) {
 /// Steps until player 1 no longer sees object `n`: the tick it left sight, and where unit 1 stood then.
 fn until_lost(t: &mut TestSim, n: u32) -> (Tick, Vec2) {
     while seen(t, n) {
-        assert!(t.sim().tick() < 600, "#{n} never left sight\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 1200, "#{n} never left sight\n{}", t.ascii(None));
         t.step();
     }
     (t.sim().tick(), pos(t, 1))
@@ -148,7 +148,7 @@ fn after_an_attack_lost_in_the_fog_the_unit_goes_on_to_its_queued_move() {
     let to = v(300.0, 900.0);
     let (mut t, there) = chase_then(OrderKind::Attack(id(2)), to);
     assert!(there.x > 200.0, "it went after the Guard: {there}");
-    t.run(300);
+    t.run(600);
     assert_eq!((pos(&t, 1), t.status(1)), (to, MoveStatus::Arrived));
     assert!(is_idle(&t, 1));
     assert_eq!(attack_ticks(&t, 1), [] as [Tick; 0], "the Guard was never in range");
@@ -160,7 +160,7 @@ fn after_an_attack_lost_in_the_fog_the_unit_goes_on_to_its_queued_move() {
 fn after_a_follow_lost_in_the_fog_the_unit_goes_on_to_its_queued_order() {
     let to = v(300.0, 900.0);
     let (mut t, _) = chase_then(OrderKind::Move(Target::Object(id(2))), to);
-    t.run(300);
+    t.run(600);
     assert_eq!((pos(&t, 1), t.status(1)), (to, MoveStatus::Arrived));
     assert!(is_idle(&t, 1));
 }
@@ -181,8 +181,8 @@ fn an_attack_on_a_structure_the_fog_covers_ends_and_may_be_ordered_again() {
     let generator = id(3);
     t.without_auto_targeting()
         .order_at(2, P1, &[id(1)], OrderKind::Attack(generator), false)
-        .debug_at(10, DebugCommand::Remove { id: id(2) })
-        .run_until(10);
+        .debug_at(20, DebugCommand::Remove { id: id(2) })
+        .run_until(20);
     assert_eq!(t.status(1), MoveStatus::Moving, "on its way");
     let (lost, there) = until_lost(&mut t, 3);
     assert!(matches!(
@@ -193,7 +193,7 @@ fn an_attack_on_a_structure_the_fog_covers_ends_and_may_be_ordered_again() {
     t.step();
     assert!(is_idle(&t, 1), "the Attack ended in tick {}", lost + 1);
     assert_eq!(pos(&t, 1), there, "where it stood");
-    t.run(50);
+    t.run(100);
     assert_eq!(
         (pos(&t, 1), t.status(1)),
         (there, MoveStatus::Idle),
@@ -210,7 +210,7 @@ fn an_attack_on_a_structure_the_fog_covers_ends_and_may_be_ordered_again() {
     };
     assert_eq!(t.sim().validate(&again), Ok(()));
     let tick = t.sim().tick() + 1;
-    t.at(tick, P1, again.command).run(600);
+    t.at(tick, P1, again.command).run(1200);
     assert!(
         attack_ticks(&t, 1).first().is_some_and(|&first| first > tick),
         "it attacked the Generator: {:?}",
@@ -233,7 +233,7 @@ fn an_attack_move_resumes_its_leg_and_takes_the_target_again_in_range() {
         .order_at(2, P1, &[id(1)], OrderKind::AttackMove(to), false)
         .run_until(2);
     while engaged(&t, 1).is_none() {
-        assert!(t.sim().tick() < 200, "it never went for the Drone");
+        assert!(t.sim().tick() < 400, "it never went for the Drone");
         t.step();
     }
     assert_eq!(engaged(&t, 1), Some(id(2)));
@@ -251,7 +251,7 @@ fn an_attack_move_resumes_its_leg_and_takes_the_target_again_in_range() {
     );
     assert_eq!(t.mover(1).goal, MoveGoal::Point(to), "it resumes its leg");
     let from = pos(&t, 1);
-    t.run(20);
+    t.run(40);
     assert!(pos(&t, 1).x > from.x + 60.0, "and walks on: {}", pos(&t, 1));
     // Back on its way, within its Range: taken again, and fought.
     let (tick, ahead) = (t.sim().tick(), pos(&t, 1) + v(18.0 + 150.0 + 18.0, 0.0));
@@ -259,11 +259,11 @@ fn an_attack_move_resumes_its_leg_and_takes_the_target_again_in_range() {
     t.run(2);
     assert_eq!(engaged(&t, 1), Some(id(2)), "taken again");
     while t.sim().object(id(2)).is_some() {
-        assert!(t.sim().tick() < tick + 300, "the Drone should be destroyed by now");
+        assert!(t.sim().tick() < tick + 600, "the Drone should be destroyed by now");
         t.step();
     }
     assert!(attack_ticks(&t, 1).first().is_some_and(|&first| first > tick));
-    t.run(600);
+    t.run(1200);
     assert_eq!((pos(&t, 1), t.status(1)), (to, MoveStatus::Arrived));
     assert!(is_idle(&t, 1));
 }
@@ -287,12 +287,12 @@ fn an_idle_unit_stops_where_its_target_left_sight_and_takes_it_again_within_its_
     assert!(
         matches!(auto(&t, 1), Auto::Engaging { pursuit, origin: at, .. } if pursuit.target == id(2) && at == origin)
     );
-    teleport(&mut t, 20, 2, v(2900.0, 1400.0));
-    t.run_until(21);
+    teleport(&mut t, 40, 2, v(2900.0, 1400.0));
+    t.run_until(41);
     let stopped = pos(&t, 1);
     assert_eq!((target(&t, 1), auto(&t, 1)), (None, Auto::default()), "back to idle");
     assert!(stopped.x > origin.x + 40.0, "it had gone after the enemy: {stopped}");
-    t.run(30);
+    t.run(60);
     assert_eq!(
         (pos(&t, 1), t.status(1)),
         (stopped, MoveStatus::Idle),
@@ -310,7 +310,7 @@ fn an_idle_unit_stops_where_its_target_left_sight_and_takes_it_again_within_its_
     let mut farthest = 0.0_f32;
     let mut returned = false;
     while !(returned && t.status(1) == MoveStatus::Arrived) {
-        assert!(t.sim().tick() < tick + 400, "it never came back\n{}", t.ascii(None));
+        assert!(t.sim().tick() < tick + 800, "it never came back\n{}", t.ascii(None));
         t.step();
         farthest = farthest.max(pos(&t, 1).distance(stopped));
         returned |= auto(&t, 1) == Auto::Returning;
@@ -370,7 +370,7 @@ fn a_target_lost_in_the_fog_ends_a_detour_round_friends_where_the_unit_is() {
         "it stopped, its detour gone"
     );
     assert_eq!(pos(&t, 3), there, "where it was");
-    t.run(60);
+    t.run(120);
     assert_eq!(pos(&t, 3), there, "and it stays");
     assert_eq!(attack_ticks(&t, 3), [] as [Tick; 0], "it never got into range");
 }

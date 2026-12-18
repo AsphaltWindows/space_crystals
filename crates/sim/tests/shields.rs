@@ -183,8 +183,8 @@ fn the_second_hit_of_a_tick_meets_the_shields_the_first_left() {
 /// Hit a shielded Drone from behind for less than its Shields: Shields lose exactly the damage. Hit it for more: only
 /// the overflow gets the rear × 1.25 (after armor). Player 2's Peacekeeper shoots player 1's Drone from behind (×
 /// 1.25): its first 10 take the Drone's 10 Shields and nothing else, where 12.5 would have broken through. The second,
-/// 17 ticks later (the Peacekeeper's AimDuration 2, FiringDuration 1, CooldownDuration 2 and ReloadDuration 12), meets
-/// the 4.25 Shields that came back, and its overflow of 5.75 takes 5.75 × 1.25 HP.
+/// 34 ticks later (the Peacekeeper's phases twice those at 16 frames a second), meets
+/// the 4.25 Shields that came back (34 regenerations of 0.125), and its overflow of 5.75 takes 5.75 × 1.25 HP.
 #[test]
 fn directional_armour_touches_the_overflow_only() {
     let mut t = colonists(ScenarioBuilder::new(&flat(16, 10)))
@@ -198,32 +198,32 @@ fn directional_armour_touches_the_overflow_only() {
     t.without_auto_targeting()
         .order_at(2, P2, &[id(2)], OrderKind::Attack(id(1)), false);
     while hits_on(&t, 1).len() < 2 {
-        assert!(t.sim().tick() < 80, "the Peacekeeper shoots twice");
+        assert!(t.sim().tick() < 160, "the Peacekeeper shoots twice");
         t.step();
     }
     let hits = hits_on(&t, 1);
-    assert_eq!(hits[1].0 - hits[0].0, 17);
+    assert_eq!(hits[1].0 - hits[0].0, 34);
     assert_eq!((hits[0].2, hits[0].3), (10.0, 0.0));
     assert_eq!((hits[1].2, hits[1].3), (4.25, 5.75 * 1.25));
     assert_eq!(object(t.sim(), 1).hp, Some(20.0 - 7.1875));
 }
 
-/// `> ShieldRegenRate`: 0.25 a tick, so 0 to 15 in 60 ticks, and never above the maximum. A neutral object's Shields
+/// `> ShieldRegenRate`: 0.125 a tick, so 0 to 15 in 120 ticks, and never above the maximum. A neutral object's Shields
 /// regenerate too (a defeated player's objects become no one's, `core/game_rules.md > On Defeat`).
 #[test]
-fn shields_regenerate_from_nothing_to_full_in_60_ticks() {
+fn shields_regenerate_from_nothing_to_full_in_120_ticks() {
     let t = colonists(ScenarioBuilder::new(&flat(12, 6)))
         .spawn(SABRE, Some(P1), SpawnAt::Point(Vec2::new(200.0, 192.0))) // 1
         .spawn(RIFLE, None, SpawnAt::Point(Vec2::new(500.0, 192.0))) // 2, no one's
         .start();
     let mut sim = edited(t.sim(), 1, "shields", serde_json::json!(0.0));
     sim = edited(&sim, 2, "shields", serde_json::json!(0.0));
-    for tick in 1..=60 {
+    for tick in 1..=120 {
         step(&mut sim, P1, Vec::new());
         let expected = Some(tick as f32 * SHIELD_REGEN_PER_TICK);
         assert_eq!((object(&sim, 1).shields, object(&sim, 2).shields), (expected, expected));
     }
-    assert_eq!(object(&sim, 1).shields, Some(15.0), "full after 60 ticks");
+    assert_eq!(object(&sim, 1).shields, Some(15.0), "full after 120 ticks");
     step(&mut sim, P1, Vec::new());
     assert_eq!(object(&sim, 1).shields, Some(15.0), "and no more");
 }
@@ -260,8 +260,8 @@ fn the_dead_are_gone_before_the_shields_regenerate() {
     assert!(hits_on(&t, 1).iter().all(|&(at, ..)| at <= tick));
 }
 
-/// `Object::shields` is state: hashed (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`) and saved. A state saved before
-/// Shields existed, without the field, loads with full Shields; a GDO unit has none.
+/// `Object::shields` is state: hashed (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`)
+/// and saved. A state saved before Shields existed, without the field, loads with full Shields; a GDO unit has none.
 #[test]
 fn shields_are_hashed_saved_and_full_in_an_older_save() {
     let mut t = colonists(ScenarioBuilder::new(&flat(12, 6)))
@@ -324,25 +324,25 @@ fn warping_portal() -> TestSim {
 
 /// Shields during a transformation: they regenerate, and the current value moves with the maximum's change each frame:
 /// undamaged, the portal's Shields are its interpolated maximum all the way, 15 at 50%, 20 at the end. Emptied at 50%,
-/// each tick they regenerate 0.25, up to the maximum then, and follow its rise of 1/64 a frame, so they gain 17/64 a
-/// tick until they meet it, 60 ticks on, and from then on stay exactly at it, never above. Every value is a whole
-/// number of 64ths, so the arithmetic is exact.
+/// each tick they regenerate 0.125, up to the maximum then, and follow its rise of 1/128 a frame, so they gain 17/128 a
+/// tick until they meet it, 120 ticks on, and from then on stay exactly at it, never above. Every value is a whole
+/// number of 128ths, so the arithmetic is exact.
 #[test]
 fn shields_follow_their_maximum_through_a_warp_in_and_regenerate_up_to_it() {
     let mut t = warping_portal();
-    for tick in [1, 160, 320] {
+    for tick in [1, 320, 640] {
         t.run_until(tick);
         let o = object(t.sim(), 1);
-        let max = 10.0 + 10.0 * tick as f32 / 640.0;
+        let max = 10.0 + 10.0 * tick as f32 / 1280.0;
         assert_eq!((o.max_shields(), o.shields), (Some(max), Some(max)), "tick {tick}");
     }
     assert_eq!(object(t.sim(), 1).shields, Some(15.0), "50% of the max Shields");
     let mut sim = edited(t.sim(), 1, "shields", serde_json::json!(0.0));
-    for k in 1..=320 {
+    for k in 1..=640 {
         step(&mut sim, P1, Vec::new());
         let o = object(&sim, 1);
-        let max = 15.0 + k as f32 / 64.0;
-        let expected = (k as f32 * 17.0 / 64.0).min(max);
+        let max = 15.0 + k as f32 / 128.0;
+        let expected = (k as f32 * 17.0 / 128.0).min(max);
         assert_eq!(
             (o.max_shields(), o.shields),
             (Some(max), Some(expected)),
@@ -357,11 +357,11 @@ fn shields_follow_their_maximum_through_a_warp_in_and_regenerate_up_to_it() {
 /// Cancelling a Warp In at 50% HP leaves a Beacon at 60/120, and Shields go back by the same fraction (no minimum
 /// needed): the Robo Portal half warped in has 360 HP and 15 Shields at most. With 180 HP and 7.5 Shields it goes back
 /// to a Beacon of 60 HP and 5 Shields; with 0.75 Shields, to 0.5, below the 1 HP keeps; with none, to none. The tick of
-/// the cancel then regenerates 0.25.
+/// the cancel then regenerates 0.125.
 #[test]
 fn a_cancel_keeps_the_fraction_of_the_shields() {
     let mut t = warping_portal();
-    t.run_until(320);
+    t.run_until(640);
     let o = object(t.sim(), 1);
     assert_eq!((o.max_hp(), o.max_shields()), (Some(360.0), Some(15.0)));
     let cancel = Command::Construction {

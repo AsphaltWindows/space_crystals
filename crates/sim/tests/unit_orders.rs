@@ -237,15 +237,15 @@ fn an_order_replaces_the_queue_and_a_queued_one_waits_its_turn() {
         let mut t = ScenarioBuilder::new(MAP).start();
         t.spawn_unit_at(1, ObjectKind::Peacekeeper, P1, a)
             .order_at(2, P1, &[ObjectId(1)], move_to(b), false)
-            .order_at(10, P1, &[ObjectId(1)], move_to(c), queue);
-        t.run(10);
+            .order_at(20, P1, &[ObjectId(1)], move_to(c), queue);
+        t.run(20);
         let mut reached_b = false;
         let mut previous = pos(&t, 1);
         if !queue {
             // The new order acts in its own tick: the unit turned north at once.
             assert!(previous.y < a.y, "{previous}");
         }
-        for _ in 0..400 {
+        for _ in 0..800 {
             t.step();
             reached_b |= pos(&t, 1) == b;
             previous = pos(&t, 1);
@@ -264,11 +264,15 @@ fn stop_halts_the_unit_where_it_is() {
     let mut t = ScenarioBuilder::new(MAP).start();
     t.spawn_unit_at(1, ObjectKind::Peacekeeper, P1, v(96.0, 352.0))
         .order_at(2, P1, &[ObjectId(1)], move_to(v(608.0, 352.0)), false)
-        .order_at(10, P1, &[ObjectId(1)], OrderKind::Stop, false);
-    t.run(9);
+        .order_at(20, P1, &[ObjectId(1)], OrderKind::Stop, false);
+    t.run(19);
     let stopped_at = pos(&t, 1);
-    assert_eq!(stopped_at, v(96.0 + 8.0 * 4.0, 352.0), "8 steps of 4 su");
-    for _ in 0..50 {
+    assert_eq!(
+        stopped_at,
+        v(96.0 + 32.0 + 6.40625, 352.0),
+        "a cycle of 32 su (16 steps) and 2 more of its strides"
+    );
+    for _ in 0..100 {
         t.step();
         assert_eq!(pos(&t, 1), stopped_at);
     }
@@ -286,14 +290,14 @@ fn hold_stays_put_until_a_new_order_replaces_it() {
     t.spawn_unit_at(1, ObjectKind::Peacekeeper, P1, start)
         .order_at(2, P1, &[ObjectId(1)], OrderKind::Hold, false)
         .order_at(3, P1, &[ObjectId(1)], move_to(v(608.0, 352.0)), true);
-    for _ in 0..120 {
+    for _ in 0..240 {
         t.step();
         assert_eq!(pos(&t, 1), start);
     }
     let orders = t.sim().object(ObjectId(1)).unwrap().orders.clone().unwrap();
     assert_eq!(orders.current.map(|a| a.order.kind), Some(OrderKind::Hold));
     assert_eq!(orders.queue.len(), 1, "the queued move waits behind Hold");
-    t.order_at(121, P1, &[ObjectId(1)], move_to(v(96.0, 96.0)), false)
+    t.order_at(241, P1, &[ObjectId(1)], move_to(v(96.0, 96.0)), false)
         .step();
     assert_ne!(pos(&t, 1), start, "a new order ends Hold");
 }

@@ -78,8 +78,8 @@ fn died(t: &TestSim) -> Vec<(Tick, ObjectId)> {
 /// least 0.5. A Peacekeeper (Damage 10) takes 9 from a Guard's 120 HP (PointArmor 1); a Guard (Damage 18) takes 17 from
 /// a Peacekeeper's 75, and on Rugged ground the Peacekeeper's RuggedTerrainDefenseBonus halves the damage before the
 /// armor: 18 × 0.5 − 1 = 8. The Guard, heavy infantry, has no such bonus. (Guard 5, with no order, fights back at the
-/// Peacekeeper on the Rugged ground too. The Peacekeepers' hits land in tick 4, after their Aim of 2 ticks; the Guards'
-/// in tick 6, after their 4.)
+/// Peacekeeper on the Rugged ground too. The Peacekeepers' hits land in tick 7, after their Aim of 4 ticks; the Guards'
+/// in tick 11, after their 8.)
 #[test]
 fn armor_and_the_rugged_terrain_bonus() {
     let mut t = spawned(&[
@@ -93,18 +93,22 @@ fn armor_and_the_rugged_terrain_bonus() {
     attack(&mut t, 2, P2, &[2], 1, false);
     attack(&mut t, 2, P2, &[4], 3, false);
     attack(&mut t, 2, P1, &[3], 5, false);
-    t.run_until(6);
-    assert_eq!(hits_on(&t, 2), [(4, 9.0)]);
-    assert_eq!(hits_on(&t, 1), [(6, 17.0)]);
-    assert_eq!(hits_on(&t, 3), [(6, 8.0), (6, 8.0)], "rugged: halved before the armor");
-    assert_eq!(hits_on(&t, 5), [(4, 9.0)], "heavy infantry: no bonus");
+    t.run_until(11);
+    assert_eq!(hits_on(&t, 2), [(7, 9.0)]);
+    assert_eq!(hits_on(&t, 1), [(11, 17.0)]);
+    assert_eq!(
+        hits_on(&t, 3),
+        [(11, 8.0), (11, 8.0)],
+        "rugged: halved before the armor"
+    );
+    assert_eq!(hits_on(&t, 5), [(7, 9.0)], "heavy infantry: no bonus");
     assert_eq!(
         [hp(&t, 1), hp(&t, 2), hp(&t, 3), hp(&t, 5)],
         [Some(58.0), Some(111.0), Some(59.0), Some(111.0)]
     );
     // The attack event carries both positions, for the client's tracer.
     assert!(t.events().contains(&(
-        4,
+        7,
         SimEvent::Attacked {
             attacker: ObjectId(1),
             target: ObjectId(2),
@@ -124,7 +128,7 @@ fn a_slinger_on_rugged_ground_takes_the_same_hit_as_on_open_ground() {
     let first_hit = |kind: ObjectKind, pos: Vec2| {
         let mut t = spawned(&[(kind, P1, pos), (ObjectKind::Guard, P2, pos + Vec2::new(0.0, 180.0))]);
         attack(&mut t, 2, P2, &[2], 1, false);
-        t.run_until(8);
+        t.run_until(16);
         hits_on(&t, 1)
             .first()
             .map(|&(_, damage)| damage)
@@ -160,7 +164,7 @@ fn minimum_damage_and_directional_armor() {
 }
 
 /// A Peacekeeper's hit (10 on an Agent, which has no armour) and eight more from another bring an Agent's 100 HP to
-/// exactly 0, the last in tick 140: that is death. (No one unit's hits add up to the MaxHP of a Guard or a Peacekeeper:
+/// exactly 0, the last in tick 279: that is death. (No one unit's hits add up to the MaxHP of a Guard or a Peacekeeper:
 /// the first Peacekeeper stops after its first hit. With auto-targeting off, the target doesn't fight back.)
 #[test]
 fn zero_hp_is_death() {
@@ -171,18 +175,18 @@ fn zero_hp_is_death() {
     ]);
     t.without_auto_targeting();
     attack(&mut t, 2, P2, &[1, 2], 3, false);
-    t.order_at(10, P2, &ids(&[1]), OrderKind::Stop, false);
-    t.run_until(139);
+    t.order_at(20, P2, &ids(&[1]), OrderKind::Stop, false);
+    t.run_until(278);
     assert_eq!(hits_on(&t, 3).len(), 9);
     assert_eq!(hp(&t, 3), Some(10.0));
-    t.run_until(140);
+    t.run_until(279);
     assert_eq!(hits_on(&t, 3).len(), 10);
-    assert_eq!(died(&t), [(140, ObjectId(3))]);
+    assert_eq!(died(&t), [(279, ObjectId(3))]);
     assert!(t.sim().object(ObjectId(3)).is_none());
     let last: Vec<&SimEvent> = t
         .events()
         .iter()
-        .filter(|(tick, _)| *tick == 140)
+        .filter(|(tick, _)| *tick == 279)
         .map(|(_, e)| e)
         .collect();
     assert_eq!(
@@ -223,16 +227,16 @@ fn hits_in_one_tick_all_count() {
     ]);
     t.order_at(2, P2, &ids(&[2]), OrderKind::Hold, false);
     attack(&mut t, 2, P1, &[1], 2, false);
-    // Unit 1 hits in ticks 4, 21, 38 (3 hits: 30 of its 50 HP) and 55; unit 3 arrives in tick 52 and, ordered in 53,
-    // hits in 55 too.
-    t.spawn_unit_at(52, ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 400.0));
-    attack(&mut t, 53, P1, &[3], 2, false);
-    t.run_until(54);
+    // Unit 1 hits in ticks 7, 41, 75 (3 hits: 30 of its 50 HP) and 109; unit 3 arrives in tick 103 and, ordered in 104,
+    // hits in 109 too.
+    t.spawn_unit_at(103, ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 400.0));
+    attack(&mut t, 104, P1, &[3], 2, false);
+    t.run_until(108);
     assert_eq!(hp(&t, 2), Some(20.0));
-    t.run_until(55);
-    let last: Vec<(Tick, f32)> = hits_on(&t, 2).into_iter().filter(|&(tick, _)| tick == 55).collect();
-    assert_eq!(last, [(55, 10.0), (55, 10.0)]);
-    assert_eq!(died(&t), [(55, ObjectId(2))]);
+    t.run_until(109);
+    let last: Vec<(Tick, f32)> = hits_on(&t, 2).into_iter().filter(|&(tick, _)| tick == 109).collect();
+    assert_eq!(last, [(109, 10.0), (109, 10.0)]);
+    assert_eq!(died(&t), [(109, ObjectId(2))]);
 
     let mut duel = spawned(&[
         (ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 300.0)),
@@ -240,9 +244,9 @@ fn hits_in_one_tick_all_count() {
     ]);
     attack(&mut duel, 2, P1, &[1], 2, false);
     attack(&mut duel, 2, P2, &[2], 1, false);
-    duel.run_until(150);
-    // 9 per hit on 75 HP: the ninth, in tick 4 + 8 × 17, is fatal to both.
-    assert_eq!(died(&duel), [(140, ObjectId(1)), (140, ObjectId(2))]);
+    duel.run_until(300);
+    // 9 per hit on 75 HP: the ninth, in tick 7 + 8 × 34, is fatal to both.
+    assert_eq!(died(&duel), [(279, ObjectId(1)), (279, ObjectId(2))]);
     assert_eq!(duel.sim().objects().count(), 0);
 }
 
@@ -270,9 +274,9 @@ fn death_removes_the_object_and_every_reference_to_it() {
         (ObjectKind::FieldEngineer, P2, Vec2::new(560.0, 330.0)), // 6
     ]);
     t.order_at(2, P2, &ids(&[5, 6]), OrderKind::Hold, false);
-    t.spawn_unit_at(19, ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 140.0)); // 7
-    t.spawn_unit_at(20, ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 80.0)); // 8
-    // 1–3 attack Field Engineer 5 (30 a volley on its 50 HP: dead on the second, in tick 21); 2 then attacks 6.
+    t.spawn_unit_at(36, ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 140.0)); // 7
+    t.spawn_unit_at(40, ObjectKind::Peacekeeper, P1, Vec2::new(400.0, 80.0)); // 8
+    // 1–3 attack Field Engineer 5 (30 a volley on its 50 HP: dead on the second, in tick 41); 2 then attacks 6.
     attack(&mut t, 2, P1, &[1, 2, 3], 5, false);
     attack(&mut t, 2, P1, &[2], 6, true);
     attack(&mut t, 2, P1, &[2], 5, true);
@@ -287,12 +291,12 @@ fn death_removes_the_object_and_every_reference_to_it() {
         true,
     );
     // When 5 dies, 7 is about to fire at it and 8 has just begun to aim.
-    attack(&mut t, 20, P1, &[7], 5, false);
-    attack(&mut t, 21, P1, &[8], 5, false);
-    t.run_until(20);
+    attack(&mut t, 37, P1, &[7], 5, false);
+    attack(&mut t, 41, P1, &[8], 5, false);
+    t.run_until(40);
     assert_eq!(references_to(t.sim(), ObjectId(5)), ids(&[1, 2, 3, 4, 7]));
-    t.run_until(21);
-    assert_eq!(died(&t), [(21, ObjectId(5))]);
+    t.run_until(41);
+    assert_eq!(died(&t), [(41, ObjectId(5))]);
     assert!(t.sim().object(ObjectId(5)).is_none());
     assert_eq!(references_to(t.sim(), ObjectId(5)), []);
     assert_eq!(testing::dangling_references(t.sim()), []);
@@ -312,12 +316,13 @@ fn death_removes_the_object_and_every_reference_to_it() {
     );
     assert_eq!(orders(&t, 4).queue.len(), 0);
     assert_eq!(orders(&t, 4).current.map(|a| a.order.kind), Some(OrderKind::Hold));
-    t.run_until(22);
+    t.run_until(42);
     assert_eq!(
         t.sim().object(ObjectId(2)).unwrap().attack.as_ref().unwrap().target,
         Some(ObjectId(6)),
         "unit 2 engages its next target"
     );
+    t.run_until(43);
     assert_eq!(phase(&t, 7), Some(AttackPhase::Cooldown));
     let shots_by_7 = t
         .events()
@@ -326,11 +331,11 @@ fn death_removes_the_object_and_every_reference_to_it() {
         .count();
     assert_eq!(shots_by_7, 0);
 
-    t.debug_at(28, DebugCommand::Remove { id: ObjectId(6) });
-    t.run_until(28);
+    t.debug_at(56, DebugCommand::Remove { id: ObjectId(6) });
+    t.run_until(56);
     assert!(t.sim().object(ObjectId(6)).is_none());
     assert_eq!(references_to(t.sim(), ObjectId(6)), []);
     assert!(orders(&t, 2).is_idle());
-    assert_eq!(died(&t), [(21, ObjectId(5))], "a removal is not a death");
-    assert!(t.events().contains(&(28, SimEvent::Removed(ObjectId(6)))));
+    assert_eq!(died(&t), [(41, ObjectId(5))], "a removal is not a death");
+    assert!(t.events().contains(&(56, SimEvent::Removed(ObjectId(6)))));
 }

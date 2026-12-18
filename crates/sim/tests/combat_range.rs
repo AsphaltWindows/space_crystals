@@ -30,7 +30,7 @@ const RAMP: &str = "
 ";
 
 /// `attacker` (player 1, id 1) at `attacker_at` and `target` (player 2, id 2) at `target_at`, spawned in tick 1;
-/// both are ordered to hold their position in tick 2, and the game runs to tick 10. The ticks of the attacker's
+/// both are ordered to hold their position in tick 2, and the game runs to tick 20. The ticks of the attacker's
 /// attacks.
 fn attacks(map: &str, attacker: (ObjectKind, Vec2), target: (ObjectKind, Vec2)) -> (TestSim, Vec<Tick>) {
     let mut t = ScenarioBuilder::new(map).start();
@@ -38,7 +38,7 @@ fn attacks(map: &str, attacker: (ObjectKind, Vec2), target: (ObjectKind, Vec2)) 
         .spawn_unit_at(1, target.0, P2, target.1)
         .order_at(2, P1, &[ATTACKER], OrderKind::Hold, false)
         .order_at(2, P2, &[TARGET], OrderKind::Hold, false)
-        .run_until(10);
+        .run_until(20);
     assert!(t.sim().object(TARGET).is_some(), "both spawned");
     let ticks = t
         .events()
@@ -69,7 +69,7 @@ fn range_runs_from_the_attackers_centre_to_the_targets_edge() {
     // The Guard on Hold fires back (Range 4), which changes nothing here.
     let (t, ticks) = attacks(flat, pk, guard_at(192.0));
     assert!(can_attack_now(&t));
-    assert_eq!(ticks, [4]);
+    assert_eq!(ticks, [7]);
     let (t, ticks) = attacks(flat, pk, guard_at(193.0));
     assert!(!can_attack_now(&t));
     assert_eq!(ticks, [] as [Tick; 0]);
@@ -81,7 +81,7 @@ fn range_runs_from_the_attackers_centre_to_the_targets_edge() {
 
 /// An attacker's own size doesn't change its range, which runs from its centre: the wide Guard (Range 4, 36 su) starts
 /// firing when the target's edge comes within 256 su of its centre, as the narrow Peacekeeper (Range 3, 24 su) does
-/// at 192 su (above). (The Guard aims for 4 ticks: its first hit lands in tick 6.)
+/// at 192 su (above). (The Guard aims for 8 ticks: its first hit lands in tick 11.)
 #[test]
 fn an_attackers_own_size_doesnt_change_its_range() {
     let flat = RAMP.split("\n\n").next().unwrap();
@@ -89,7 +89,7 @@ fn an_attackers_own_size_doesnt_change_its_range() {
     let guard = (ObjectKind::Guard, Vec2::new(100.0, 96.0));
     let pk_at = |reach: f32| (ObjectKind::Peacekeeper, Vec2::new(100.0 + reach + 12.0, 96.0));
     let (_, ticks) = attacks(flat, guard, pk_at(256.0));
-    assert_eq!(ticks, [6], "Range 4 from its centre");
+    assert_eq!(ticks, [11], "Range 4 from its centre");
     let (_, ticks) = attacks(flat, guard, pk_at(257.0));
     assert_eq!(ticks, [] as [Tick; 0]);
 }
@@ -153,20 +153,20 @@ fn higher_ground_adds_one_grid_unit_from_the_exact_level() {
     let (t, ticks) = attacks(RAMP, at(512.0), guard);
     assert_eq!(t.sim().map().elevation_level(Vec2::new(512.0, 96.0)), 1);
     assert!(can_attack_now(&t));
-    assert_eq!(ticks, [4], "level 1: 4 grid units");
+    assert_eq!(ticks, [7], "level 1: 4 grid units");
     let (_, ticks) = attacks(RAMP, at(513.0), guard);
-    assert_eq!(ticks, [4]);
+    assert_eq!(ticks, [7]);
 }
 
 /// The other way round: a Guard (Range 4) on level 0 reaches a Peacekeeper on the ramp, its edge 223 su (3.5 grid
 /// units) from the Guard's centre, while it is on level 0, and not once it stands on level 1 (3 grid units). (Its hit
-/// lands after its Aim of 4 ticks.)
+/// lands after its Aim of 8 ticks.)
 #[test]
 fn lower_ground_takes_one_grid_unit_off_from_the_exact_level() {
     let guard = (ObjectKind::Guard, Vec2::new(512.0 - 12.0 - 224.0, 96.0));
     let at = |x: f32| (ObjectKind::Peacekeeper, Vec2::new(x, 96.0));
     let (_, ticks) = attacks(RAMP, guard, at(511.0));
-    assert_eq!(ticks, [6], "equal levels: 4 grid units");
+    assert_eq!(ticks, [11], "equal levels: 4 grid units");
     let (t, ticks) = attacks(RAMP, guard, at(512.0));
     assert!(!can_attack_now(&t));
     assert_eq!(ticks, [] as [Tick; 0], "uphill: 3 grid units");
@@ -188,7 +188,7 @@ fn melee_ignores_elevation() {
 }
 
 /// How often `attacker`, player 1's at (96, 96), a tile's centre, attacks or launches at `target`, player 2's, whose
-/// edge is `reach` su east of that centre, in 64 ticks: both on Hold, each player of its unit's faction, and player 1
+/// edge is `reach` su east of that centre, in 128 ticks: both on Hold, each player of its unit's faction, and player 1
 /// given `techs` in tick 1. Asserts that player 1 sees the target and that neither unit leaves its spot, so that only
 /// the range decides.
 fn opens_fire(attacker: ObjectKind, techs: &[Tech], target: ObjectKind, reach: f32) -> usize {
@@ -218,7 +218,7 @@ fn opens_fire(attacker: ObjectKind, techs: &[Tech], target: ObjectKind, reach: f
         t.sim().vision().sees(P1, target_now),
         "{attacker:?} sees the {target:?} {reach} su away"
     );
-    while t.sim().tick() < 64 {
+    while t.sim().tick() < 128 {
         t.step();
         for (id, spot) in [(ATTACKER, at), (TARGET, target_at)] {
             if let Some(unit) = t.sim().object(id) {

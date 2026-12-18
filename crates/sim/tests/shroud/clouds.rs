@@ -23,11 +23,11 @@ fn two_disciples_5_gu_apart_share_one_buffer_and_a_third_8_gu_away_doesnt() {
     order(&mut t, 2, P2, &[6], OrderKind::Attack(ObjectId(4)));
     t.run(1);
     assert_eq!(clouds(&t), [vec![1, 2], vec![3]]);
-    step_until(&mut t, 60, "the shot absorbed", |t| buffer(t, 1) > 0.0);
+    step_until(&mut t, 120, "the shot absorbed", |t| buffer(t, 1) > 0.0);
     assert_eq!((buffer(&t, 1), buffer(&t, 3)), (4.0, 0.0));
     let next = t.sim().tick() + 1;
     order(&mut t, next, P2, &[6], OrderKind::Stop);
-    step_until(&mut t, 9, "the release", |t| !releases(t).is_empty());
+    step_until(&mut t, 18, "the release", |t| !releases(t).is_empty());
     let (_, circles, damage) = &releases(&t)[0];
     assert_eq!(
         (circles, *damage),
@@ -64,7 +64,7 @@ fn a_disciple_channelling_between_two_clouds_makes_both_release_at_once_then_the
     order(&mut t, 1, P1, &[1, 2], OrderKind::Shroud);
     order(&mut t, 2, P2, &[6], OrderKind::Attack(ObjectId(4)));
     order(&mut t, 2, P2, &[7], OrderKind::Attack(ObjectId(5)));
-    step_until(&mut t, 60, "both shots absorbed", |t| {
+    step_until(&mut t, 120, "both shots absorbed", |t| {
         buffer(t, 1) > 0.0 && buffer(t, 2) > 0.0
     });
     assert_eq!(clouds(&t), [vec![1], vec![2]]);
@@ -79,7 +79,7 @@ fn a_disciple_channelling_between_two_clouds_makes_both_release_at_once_then_the
         (join, vec![Vec2::new(748.0, 400.0)], two),
     ];
     assert_eq!(at_join, each, "both at once, each over its own circle");
-    step_until(&mut t, 40, "the joined cloud's release", |t| releases(t).len() > 2);
+    step_until(&mut t, 80, "the joined cloud's release", |t| releases(t).len() > 2);
     let (_, circles, _) = &releases(&t)[2];
     let all = [
         Vec2::new(300.0, 400.0),
@@ -91,9 +91,9 @@ fn a_disciple_channelling_between_two_clouds_makes_both_release_at_once_then_the
 
 /// Stop on one of a joined pair releases the shared buffer at once over both circles. Disciples 1 and 2, 5 GU apart,
 /// are one cloud, and player 2's Militant (4) shoots player 1's (3) under 1's circle once, in tick `shot` (a first
-/// game, without the Stop, finds it). A Stop to 2, 20 ticks before the shot, ends its channel; its circle lingers where
-/// it was, the cloud as it was, and the shot is absorbed as without the Stop. 2's circle vanishes 4 ticks after the
-/// shot, and the shared buffer goes in that tick, over both circles, not 8 ticks after the shot. The cloud of 1 alone
+/// game, without the Stop, finds it). A Stop to 2, 40 ticks before the shot, ends its channel; its circle lingers where
+/// it was, the cloud as it was, and the shot is absorbed as without the Stop. 2's circle vanishes 8 ticks after the
+/// shot, and the shared buffer goes in that tick, over both circles, not 16 ticks after the shot. The cloud of 1 alone
 /// goes on, empty.
 #[test]
 fn stop_on_one_of_a_joined_pair_releases_the_shared_buffer_over_both_circles_as_its_circle_vanishes() {
@@ -111,13 +111,13 @@ fn stop_on_one_of_a_joined_pair_releases_the_shared_buffer_over_both_circles_as_
         if let Some(stop) = stop {
             order(&mut t, stop, P1, &[2], OrderKind::Stop);
         }
-        step_until(&mut t, 100, "the shot absorbed", |t| buffer(t, 1) > 0.0);
+        step_until(&mut t, 200, "the shot absorbed", |t| buffer(t, 1) > 0.0);
         let shot = t.sim().tick();
         order(&mut t, shot + 1, P2, &[4], OrderKind::Stop);
         (t, shot)
     };
     let (_, shot) = game(None);
-    let stop = shot - 20;
+    let stop = shot - secs(1.25);
     assert!(stop > 1, "the Stop after the channel started: shot in tick {shot}");
     let (mut t, again) = game(Some(stop));
     assert_eq!(again, shot, "absorbed as without the Stop");
@@ -138,6 +138,6 @@ fn stop_on_one_of_a_joined_pair_releases_the_shared_buffer_over_both_circles_as_
         "at once as it vanishes, over the cloud as it was"
     );
     assert_eq!((clouds(&t), buffer(&t, 1)), (vec![vec![1]], 0.0));
-    t.run(20);
+    t.run(secs(1.25));
     assert_eq!(releases(&t).len(), 1);
 }
