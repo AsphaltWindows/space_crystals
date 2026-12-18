@@ -41,9 +41,10 @@ fn f_selects_the_drones_returning_to_its_node_in_every_phase_of_their_gather() {
         }),
     ];
     for (what, phase) in phases {
+        pause(&mut app);
         click(&mut app, home(NODE), &[]);
         assert_eq!(selected(&app), [NODE], "{what}");
-        run_until(&mut app, 400, what, |app| {
+        run_until(&mut app, 800, what, |app| {
             in_phase(app, A, phase) || in_phase(app, B, phase)
         });
         assert!(shows_f(&mut app), "{what}");

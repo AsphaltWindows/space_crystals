@@ -224,15 +224,15 @@ fn a_remembered_site_shows_as_a_site_at_the_progress_last_seen() {
         sim.objects().find(|o| o.is_site()).map(|o| (o.id, tick(app)))
     };
     let mut started = None;
-    for _ in 0..200 {
+    for _ in 0..400 {
         app.update();
         started = site_of(&app);
         if started.is_some() {
             break;
         }
     }
-    let (site, started) = started.expect("a site within 200 ticks");
-    run_until(&mut app, started + 120);
+    let (site, started) = started.expect("a site within 400 ticks");
+    run_until(&mut app, started + 240);
     let mesh = |app: &App, entity| app.world().get::<Mesh2d>(entity).unwrap().0.clone();
     let live = |app: &App| app.world().resource::<ObjectVisuals>().by_id[&site];
     let site_mesh = mesh(&app, live(&app));
@@ -264,7 +264,7 @@ fn a_remembered_site_shows_as_a_site_at_the_progress_last_seen() {
     assert_eq!(shown, last_seen, "the progress last seen");
     assert!(now > last_seen, "the site grows on out of sight");
 
-    run_until(&mut app, started + 500);
+    run_until(&mut app, started + 1000);
     let finished = |app: &App| {
         app.world()
             .resource::<SimRes>()

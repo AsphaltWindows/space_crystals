@@ -71,6 +71,7 @@ pub(crate) fn bank(app: &App) -> u32 {
 /// it (`systems/controls/selection.md > BoxSelection > Shift + box (add)`; a box selects one structure at a
 /// time).
 pub(crate) fn select_barracks(app: &mut App, ids: &[u32]) {
+    pause(app);
     click(app, barracks_at(ids[0]), &[]);
     for &id in &ids[1..] {
         add_box(app, barracks_at(id));

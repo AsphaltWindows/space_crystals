@@ -251,10 +251,10 @@ fn the_speeds_and_the_pause() {
 /// The bar shows the share played and the game time against the length; its toggle hides and shows it.
 #[test]
 fn the_progress_bar_and_its_toggle() {
-    let at = ReplayProgress::at(160, 400);
+    let at = ReplayProgress::at(320, 800);
     assert_eq!(at.share, 0.4);
     assert_eq!(at.text(), "0:10 / 0:25");
-    assert_eq!(ReplayProgress::at(500, 400).share, 1.0);
+    assert_eq!(ReplayProgress::at(1000, 800).share, 1.0);
 
     let mut app = viewer(replay(400, &[]));
     click(&mut app, ReplayViewerButton::Pause);

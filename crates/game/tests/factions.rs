@@ -255,7 +255,7 @@ fn a_recorded_colonists_game_plays_back_with_its_factions() {
         .resource_mut::<PendingCommands>()
         .0
         .push(train_drone(&[portal]));
-    run_until(&mut app, 200);
+    run_until(&mut app, 400);
     app.world_mut().write_message(AppExit::Success);
     app.update();
     let (end, last) = (tick(&app), hash(&app));

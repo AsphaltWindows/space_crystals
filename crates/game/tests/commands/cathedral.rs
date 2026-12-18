@@ -119,7 +119,7 @@ fn q_q_trains_a_disciple_that_comes_out_with_its_energy() {
     assert_eq!(bank(&app), 1000 - 75);
     assert_eq!(interface(&app), InterfaceState::KindMenu(Plain), "the menu stays open");
 
-    until(&mut app, 330, |app| kind_of(app, first_in) == Some(DISCIPLE));
+    until(&mut app, 660, |app| kind_of(app, first_in) == Some(DISCIPLE));
     let out = (app.world().resource::<SimRes>().object(ObjectId(first_in)).cloned()).expect("out");
     assert!(out.pos.x <= 1024.0, "out of side C, its west edge: {}", out.pos);
     assert_eq!(sc_sim::energy::of(&out), Some((50.0, 200.0)));

@@ -39,8 +39,8 @@ fn marks(t: &TestSim, viewer: PlayerId) -> Vec<LockMark> {
 }
 
 /// From the tick its order starts, the lock shows the Rocketman's owner a reticle round the Peacekeeper's body, its
-/// aiming line from the Rocketman: a 48th of it filled in its first tick (`sc_sim::combat::target_lock`: the lock
-/// counts the order's ticks), half of it 23 ticks on, and all of it, locked, in the 48th; player 2, whose unit is the
+/// aiming line from the Rocketman: a 96th of it filled in its first tick (`sc_sim::combat::target_lock`: the lock
+/// counts the order's ticks), half of it 47 ticks on, and all of it, locked, in the 96th; player 2, whose unit is the
 /// target, sees none. Once a Stop ends the lock, it is gone.
 #[test]
 fn a_lock_shows_its_owner_a_reticle_that_fills_then_locks() {
@@ -53,23 +53,23 @@ fn a_lock_shows_its_owner_a_reticle_that_fills_then_locks() {
         center: PEACEKEEPER_AT,
         radius,
         from: ROCKETMAN_AT,
-        progress: 1.0 / 48.0,
+        progress: 1.0 / 96.0,
         locked: false,
     };
     assert_eq!(marks(&t, P1), [first]);
     assert_eq!(marks(&t, P2), [], "the lock's owner's alone");
-    t.run_until(25);
-    assert_eq!(marks(&t, P1)[0].progress, 0.5);
-    t.run_until(48);
-    assert!(!marks(&t, P1)[0].locked);
     t.run_until(49);
+    assert_eq!(marks(&t, P1)[0].progress, 0.5);
+    t.run_until(96);
+    assert!(!marks(&t, P1)[0].locked);
+    t.run_until(97);
     let locked = LockMark {
         progress: 1.0,
         locked: true,
         ..first
     };
     assert_eq!(marks(&t, P1), [locked]);
-    t.order_at(51, P1, &[ROCKETMAN], OrderKind::Stop, false);
-    t.run_until(51);
+    t.order_at(99, P1, &[ROCKETMAN], OrderKind::Stop, false);
+    t.run_until(99);
     assert_eq!(marks(&t, P1), [], "the lock ended");
 }

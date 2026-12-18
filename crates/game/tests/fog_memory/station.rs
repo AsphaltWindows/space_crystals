@@ -162,7 +162,7 @@ fn empty_station(app: &mut App) {
 /// all along. (Other factions can't select it there: `other_factions_cannot_select_a_remembered_station`.)
 #[test]
 fn a_gdo_player_sees_a_remembered_stations_real_delivery_timer() {
-    const INTERVAL: u32 = 64;
+    const INTERVAL: u32 = sc_sim::units::secs(4.0);
     let station = SpawnSettings::SupplyDeliveryStation {
         starting_supplies: 4,
         delivery_size: 4,
@@ -179,7 +179,7 @@ fn a_gdo_player_sees_a_remembered_stations_real_delivery_timer() {
 
     scout_to(&mut app, 20, 7);
     let left = tick(&app);
-    run_until(&mut app, left + 20);
+    run_until(&mut app, left + 40);
     assert_eq!(remembered(&app), [PATCH, STATION]);
     assert_eq!(remembered_info(&mut app), stocked);
 

@@ -74,7 +74,7 @@ fn mesh_colors(app: &App, entity: Entity) -> Vec<[f32; 4]> {
 /// visual, under the same id, with its new kind's mesh, size and tag. While it transforms its colours are tinted
 /// (`object_render::transforming_color`, a placeholder); complete, it is drawn as any other of its kind. Player 1's
 /// Beacon 1 warps in a Robo Portal (4 × 4), which is cancelled: the Beacon is drawn as before, with the very same
-/// mesh. Beacon 2 warps in an Egress Node (2 × 2, the Beacon's own size), which completes after its 320 frames.
+/// mesh. Beacon 2 warps in an Egress Node (2 × 2, the Beacon's own size), which completes after its 640 frames.
 /// Player 1's Robo Portal 3 and Egress Node 4, complete from the start, are drawn as their kinds are.
 #[test]
 fn a_kind_change_rebuilds_the_visual() {
@@ -156,7 +156,7 @@ fn a_kind_change_rebuilds_the_visual() {
             .unwrap()
             .is_transforming()
     };
-    for _ in 0..320 {
+    for _ in 0..640 {
         if !transforming(&app) {
             break;
         }

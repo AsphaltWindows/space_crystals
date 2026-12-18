@@ -161,7 +161,7 @@ fn a_raptor_s_hull_shows_its_heading() {
         OrderKind::Move(Target::Point(Vec2::new(100.0, 300.0))),
     );
     // Long enough to finish its turn: its heading no longer moves between ticks.
-    updates(&mut app, 48);
+    updates(&mut app, 96);
     let facing = app.world().resource::<SimRes>().object(raptor).unwrap().facing;
     let after = row(&mut app, raptor, 0);
     assert_eq!(after, nearest_row(facing, FACINGS), "facing {facing}");

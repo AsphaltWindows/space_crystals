@@ -200,14 +200,14 @@ fn the_upgrade_completes_and_the_area_grows() {
     tap(&mut app, &[], KeyQ);
     updates(&mut app, 2);
     assert_eq!(overlay(&app), Some(vec![(TUNNEL, 1, TIER_1_AREA)]));
-    // The exact frame is the sim's to test (`crates/sim/tests/upgrades`); here, about 480 updates, one tick each.
+    // The exact frame is the sim's to test (`crates/sim/tests/upgrades`); here, about 960 updates, one tick each.
     let mut ticks = 2;
     while tier(&app) == 1 {
-        assert!(ticks < 482, "the upgrade is over in 480 frames");
+        assert!(ticks < 962, "the upgrade is over in 960 frames");
         app.update();
         ticks += 1;
     }
-    assert!(ticks > 470, "not before: {ticks}");
+    assert!(ticks > 950, "not before: {ticks}");
     app.update();
     assert_eq!(overlay(&app), Some(vec![(TUNNEL, 2, TIER_2_AREA)]));
     assert_eq!(activity(&mut app), None, "complete");

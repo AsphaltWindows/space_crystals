@@ -69,20 +69,20 @@ fn each_sludge_patch_is_a_disc_over_the_viewer_s_visible_tiles() {
     assert_eq!(unfogged, expected, "the fog off");
 }
 
-/// A patch shows whole until its last `sludge_fade_ticks` (32), then shrinks, by the sim's ticks plus the render
+/// A patch shows whole until its last `sludge_fade_ticks` (64), then shrinks, by the sim's ticks plus the render
 /// alpha, to 0.4 of its radius at its last tick's end, the one before its `until`; with no fade, whole to its end.
 #[test]
 fn a_patch_shrinks_over_its_last_ticks() {
     let fade = LOOK.sludge_fade_ticks;
-    assert_eq!(fade, 32);
+    assert_eq!(fade, 64);
     let until = 200;
     let share = |tick, alpha| shown_share(tick, alpha, until, fade);
     let near = |share: f32, expected: f32| (share - expected).abs() < 1e-6;
-    assert_eq!(share(150, 1.0), 1.0);
-    assert_eq!(share(until - 1 - 32, 1.0), 1.0, "32 ticks left");
-    assert!(near(share(until - 1 - 16, 1.0), 0.7), "halfway");
+    assert_eq!(share(100, 1.0), 1.0);
+    assert_eq!(share(until - 1 - 64, 1.0), 1.0, "64 ticks left");
+    assert!(near(share(until - 1 - 32, 1.0), 0.7), "halfway");
     assert!(
-        near(share(until - 1 - 16, 0.5), 0.4 + 0.6 * 16.5 / 32.0),
+        near(share(until - 1 - 32, 0.5), 0.4 + 0.6 * 32.5 / 64.0),
         "half a tick more left"
     );
     assert!(near(share(until - 1, 1.0), SHRUNK), "its last tick's end");
@@ -191,7 +191,7 @@ fn walled(off: u32, until: u32) -> TestSim {
 /// them, the sludge's none (no sludge laid), and none once it has cleared.
 #[test]
 fn smoke_draws_over_visible_tiles_only_and_clears() {
-    let t = walled(40, 60);
+    let t = walled(79, 119);
     let sim = t.sim();
     let patches: Vec<_> = sim.patches().iter().copied().collect();
     assert!(patches.len() > 5, "a wall: {patches:?}");
@@ -220,14 +220,14 @@ fn smoke_draws_over_visible_tiles_only_and_clears() {
 /// player and the enemy there is not seen (so not drawn); before the wall it is seen.
 #[test]
 fn a_wall_of_smoke_fogs_the_tiles_behind_it() {
-    let before = walled(40, 3);
+    let before = walled(79, 5);
     let enemy = |t: &TestSim| t.sim().object(sc_sim::ObjectId(3)).expect("the enemy").clone();
     let behind = TilePos::containing(Vec2::new(1150.0, 300.0));
     let sight = Sight::new(before.sim(), P1, true);
     assert_eq!(sight.tile(behind), VisibilityState::Visible, "in sight before the wall");
     assert!(sight.sees(&enemy(&before)));
 
-    let t = walled(40, 60);
+    let t = walled(79, 119);
     let sight = Sight::new(t.sim(), P1, true);
     assert_ne!(sight.tile(behind), VisibilityState::Visible, "behind the wall");
     // An object is seen by any one of its tiles (`Sight::object`), so the Guard's footprint may still catch a lit
@@ -244,7 +244,7 @@ fn a_wall_of_smoke_fogs_the_tiles_behind_it() {
 /// The Shadebringer inside its own smoke: its owner still sees it and the smoke.
 #[test]
 fn the_owner_still_sees_its_own_units_in_the_smoke() {
-    let t = walled(40, 60);
+    let t = walled(79, 119);
     let sight = Sight::new(t.sim(), P2, true);
     let shade = t.sim().object(sc_sim::ObjectId(1)).expect("Shadebringer").clone();
     assert!(sight.sees(&shade));
@@ -255,7 +255,7 @@ fn the_owner_still_sees_its_own_units_in_the_smoke() {
 /// neither sees those tiles; the sludge's rule stays the Visible tiles.
 #[test]
 fn both_sides_see_the_smoke_where_their_sight_meets_it() {
-    let t = walled(40, 60);
+    let t = walled(79, 119);
     // The piece of the wall level with the Guards.
     let piece = t
         .sim()
@@ -280,7 +280,7 @@ fn both_sides_see_the_smoke_where_their_sight_meets_it() {
 /// whose sight is far off, sees none of that smoke.
 #[test]
 fn the_smoke_shows_to_its_owner_round_its_parked_shadebringer_and_not_out_of_sight() {
-    let t = walled(200, 150);
+    let t = walled(399, 299);
     let at = t.sim().object(sc_sim::ObjectId(1)).expect("Shadebringer").pos;
     assert!(at.y > 900.0, "parked at the far end: {at}");
     let tile = TilePos::containing(at);

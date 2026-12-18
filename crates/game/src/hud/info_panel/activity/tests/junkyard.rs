@@ -56,7 +56,7 @@ fn a_junkyard_s_queue_counts_the_recruits_its_seekers_reserve() {
     };
     t.at(start, P1, train.clone());
     t.at(start, P1, train);
-    t.run_until(start + 32);
+    t.run_until(start + 64);
     assert_eq!(
         lines_of(t.sim(), JUNKYARD),
         [

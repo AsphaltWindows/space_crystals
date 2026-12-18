@@ -80,7 +80,7 @@ fn qa_commands_apply_at_their_ticks_and_the_overlay_shows_the_paths() {
         ..Default::default()
     };
     let mut app = headless(config);
-    while tick(&app) < 12 {
+    while tick(&app) < 23 {
         app.update();
     }
     let recorded = &app.world().resource::<RecordedInputs>().ticks;
@@ -93,10 +93,10 @@ fn qa_commands_apply_at_their_ticks_and_the_overlay_shows_the_paths() {
     assert_eq!(recorded[2].commands, [from_1(order)]);
     let sim = app.world().resource::<SimRes>();
     // On the way to its slot near the click, in strides (`systems/units.md > StrideMovement`): this tick's step is one
-    // of a Peacekeeper's, 32 su a cycle of 8 ticks.
+    // of a Peacekeeper's, 32 su a cycle of 16 ticks.
     let unit = sim.object(ObjectId(5)).unwrap();
     let step = (unit.pos - unit.prev_pos).length();
-    let strides = [6.40625, 6.390625, 1.609375, 1.59375];
+    let strides = [3.203125, 3.1953125, 0.8046875, 0.796875];
     assert!(strides.iter().any(|&stride| (step - stride).abs() < 1e-4), "{step}");
     assert!(unit.pos.x > 100.0 + 9.0 * 3.9, "{}", unit.pos);
 

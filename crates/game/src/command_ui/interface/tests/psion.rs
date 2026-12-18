@@ -131,7 +131,7 @@ fn f_is_phase_shift_while_the_anchor_flies() {
     assert_eq!(button.cooldown, None);
     assert_eq!(button.label(), "Shift");
     assert_eq!(press(&shown, f), SlotPress::UseAbility(PhaseShift, Ability::PhaseShift));
-    t.run_until(40);
+    t.run_until(79);
     let shown = panel_of(&t);
     let button = shown.get(f).unwrap();
     assert_eq!(button.button, PanelButton::Command(PhaseAnchor));

@@ -189,7 +189,7 @@ fn a_portal_whose_warp_in_completes_joins_the_finished_group() {
     tap(&mut app, &[], KeyC);
     let awaiting = InterfaceState::awaiting(SetRallyPoint);
     assert_eq!(interface(&app), awaiting);
-    run_until(&mut app, 600, "the Warp In completes", |app| {
+    run_until(&mut app, 1200, "the Warp In completes", |app| {
         !object(app, BEACON_1).is_transforming()
     });
     app.update();
@@ -222,7 +222,7 @@ fn the_unfinished_group_stays_active_until_its_last_portal_completes() {
     let c = PanelButton::Command;
     let cancel = (X, c(CancelTransform), ButtonLook::Group, "Cancel");
     let rally = (CommandSlot::RALLY_POINT, c(SetRallyPoint), ButtonLook::Common, "Rally");
-    run_until(&mut app, 600, "the first Warp In completes", |app| {
+    run_until(&mut app, 1200, "the first Warp In completes", |app| {
         !object(app, BEACON_1).is_transforming()
     });
     app.update();
@@ -235,7 +235,7 @@ fn the_unfinished_group_stays_active_until_its_last_portal_completes() {
         ]
     );
     assert_eq!(buttons(&mut app), [cancel, rally]);
-    run_until(&mut app, 600, "the second Warp In completes", |app| {
+    run_until(&mut app, 1200, "the second Warp In completes", |app| {
         !object(app, BEACON_2).is_transforming()
     });
     app.update();
@@ -318,7 +318,7 @@ fn a_building_under_construction_active_completes_and_the_merged_group_is_active
             (BioPortal, true, vec![BEACON_1], true),
         ]
     );
-    run_until(&mut app, 600, "the Warp In completes", |app| {
+    run_until(&mut app, 1200, "the Warp In completes", |app| {
         !object(app, BEACON_1).is_transforming()
     });
     app.update();

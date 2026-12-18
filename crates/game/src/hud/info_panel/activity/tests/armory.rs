@@ -84,7 +84,7 @@ fn an_armory_shows_who_is_inside_and_its_training_queue() {
         P1,
         production(ProductionCommand::Release(RecruitKind::Constitution)),
     );
-    t.run_until(start + 15);
+    t.run_until(start + 31);
     assert_eq!(
         shown(t.sim()),
         [
@@ -96,7 +96,7 @@ fn an_armory_shows_who_is_inside_and_its_training_queue() {
     );
     // The Militant out, the Release under way: its Recruit is named.
     let mut releasing = None;
-    for _ in 0..40 {
+    for _ in 0..80 {
         t.step();
         let lines = shown(t.sim());
         if lines.iter().any(|line| line.starts_with("Releasing")) {
@@ -112,7 +112,7 @@ fn an_armory_shows_who_is_inside_and_its_training_queue() {
     assert!(releasing[2].starts_with("Releasing Recruit: "), "{releasing:?}");
     assert_eq!(releasing[3], "Queue: Release (1 / 10)");
     let now = t.sim().tick();
-    t.run_until(now + 40);
+    t.run_until(now + 80);
     assert_eq!(
         shown(t.sim()),
         ["Inside: 1 / 10", "Free: Plain 1, Constitution 0, Metabolism 0, Both 0"]
@@ -123,7 +123,7 @@ fn an_armory_shows_who_is_inside_and_its_training_queue() {
     };
     let now = t.sim().tick() + 1;
     t.at(now, P1, eject);
-    t.run_until(now + 40);
+    t.run_until(now + 80);
     assert_eq!(
         shown(t.sim()),
         ["Inside: 0 / 10", "Free: Plain 0, Constitution 0, Metabolism 0, Both 0"]

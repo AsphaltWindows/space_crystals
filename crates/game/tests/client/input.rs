@@ -55,14 +55,14 @@ fn control_group_keys_resolve_by_their_modifiers_and_double_taps() {
     let mut app = headless_app(small_scenario());
     updates(&mut app, 2);
     assert_eq!(tap(&mut app, &[], Digit1), [InputAction::RecallGroup(group(1))]);
-    // The next press of 1, a frame (1/16 s) later, completes a double tap; a third one starts over.
+    // The next press of 1, a frame (1/32 s) later, completes a double tap; a third one starts over.
     assert_eq!(
         tap(&mut app, &[], Digit1),
         [InputAction::RecallAndCenterGroup(group(1))]
     );
     assert_eq!(tap(&mut app, &[], Digit1), [InputAction::RecallGroup(group(1))]);
     // Too slow (over half a second later), or another key in between: single presses.
-    updates(&mut app, 8);
+    updates(&mut app, 16);
     assert_eq!(tap(&mut app, &[], Digit1), [InputAction::RecallGroup(group(1))]);
     assert_eq!(tap(&mut app, &[], Digit2), [InputAction::RecallGroup(group(2))]);
     assert_eq!(tap(&mut app, &[], Digit1), [InputAction::RecallGroup(group(1))]);

@@ -8,7 +8,7 @@ use sc_sim::AttackPhase;
 use super::*;
 
 /// Player 1's Gunner attacks player 2's Peacekeeper, 3 grid units east of its edge. In the first frame of its Firing
-/// the Peacekeeper is taken two tiles south (a debug teleport, at once, within its 4 frames of Firing; the sim's
+/// the Peacekeeper is taken two tiles south (a debug teleport, at once, within its 8 frames of Firing; the sim's
 /// `tests/gunner.rs` plays its walk off the spot). The shot misses: a tracer in the Gunner's style from the Gunner to
 /// the spot it locked, where the Peacekeeper stood at the end of Aiming, not to where it is, naming no object hit. Its
 /// next shot hits the Peacekeeper where it stands now: a tracer to it there.
@@ -34,7 +34,7 @@ fn a_gunners_miss_is_drawn_to_the_spot_it_locked() {
         matches!(o.attack.as_ref().unwrap().phase, Some(AttackPhase::FiringAt { .. }))
     };
     while !locked(&app) {
-        assert!(tick(&app) < ordered + 20, "it never locked a spot");
+        assert!(tick(&app) < ordered + 40, "it never locked a spot");
         app.update();
     }
     let away = at + Vec2::new(0.0, 2.0 * SU_PER_GU);
@@ -44,7 +44,7 @@ fn a_gunners_miss_is_drawn_to_the_spot_it_locked() {
         Command::Debug(DebugCommand::SetPosition { id: target, pos: away }),
     );
     while effects(&app).tracers.is_empty() {
-        assert!(tick(&app) < ordered + 20, "it never fired");
+        assert!(tick(&app) < ordered + 40, "it never fired");
         app.update();
     }
     let shot = effects(&app).tracers[0].clone();
@@ -58,7 +58,7 @@ fn a_gunners_miss_is_drawn_to_the_spot_it_locked() {
     assert_eq!(pos, away, "not where the Peacekeeper is");
 
     while effects(&app).tracers.iter().all(|t| t.target.is_none()) {
-        assert!(tick(&app) < shot.tick + 30, "it never fired again");
+        assert!(tick(&app) < shot.tick + 60, "it never fired again");
         app.update();
     }
     let hit = effects(&app).tracers.iter().find(|t| t.target.is_some()).unwrap();

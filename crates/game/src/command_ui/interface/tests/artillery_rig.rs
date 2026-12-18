@@ -127,9 +127,9 @@ fn while_it_deploys_its_r_is_greyed_with_the_progress_on_its_bar_and_it_is_judge
     let (q, r, a) = (slot(0, 0), slot(0, 3), slot(1, 0));
     let look = |panel: &Panel, at| panel.get(at).map(|shown| shown.look);
     deploy(&mut t, 1, DEPLOYED);
-    t.run(20);
+    t.run(40);
     let progress = vehicle_deploy::under_way(t.sim().object(id(1)).unwrap()).map(|(_, progress)| progress);
-    assert_eq!(progress.map(|p| p.ticks_done()), Some(20), "20 of its 48 frames");
+    assert_eq!(progress.map(|p| p.ticks_done()), Some(40), "40 of its 96 frames");
     let mobile = Selection::new([(id(1), RIG)]);
     let deploying = panel_of(&t, &mobile);
     assert_eq!(look(&deploying, r), Some(Disabled));
@@ -143,7 +143,7 @@ fn while_it_deploys_its_r_is_greyed_with_the_progress_on_its_bar_and_it_is_judge
     let conditions = Conditions::of(t.sim(), P1, &mobile);
     assert!(UnitCapabilities::of(id(1), RIG, &conditions.modes).may_attack());
 
-    t.run(28);
+    t.run(56);
     assert_eq!(t.sim().object(id(1)).map(|o| o.kind), Some(DEPLOYED), "deployed");
     let deployed = Selection::new([(id(1), DEPLOYED)]);
     let done = panel_of(&t, &deployed);

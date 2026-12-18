@@ -124,7 +124,7 @@ fn hp_of(app: &App, id: u32) -> (f32, f32) {
 /// Exceptions > Cults — research is staffed by Recruits`. The Temple's DefaultState shows Q and W each line's Level 1,
 /// A/S/D/F its staff of each kind, greyed where it has none, X greyed with nothing to cancel and V Eject All; the
 /// InfoPanel its staff. Q queues Enhanced Constitution Level 1 for 100 Space Crystals; its key shows Level 2, greyed,
-/// and says `Requires Enhanced Constitution Level 1` when pressed, while W stays; the InfoPanel shows the research. 320
+/// and says `Requires Enhanced Constitution Level 1` when pressed, while W stays; the InfoPanel shows the research. 640
 /// frames later it completes: the Militant with Enhanced Constitution goes from 65 to 85 MaxHP at once, its HP with it,
 /// and so does the Recruit inside; Q shows Level 2, greyed Requires a Cathedral.
 #[test]
@@ -194,8 +194,8 @@ fn q_researches_enhanced_constitution_in_progress_then_level_2() {
     );
 
     let queued = tick(&app);
-    until(&mut app, 330, |app| hp_of(app, MILITANT).1 == 85.0);
-    assert!(tick(&app) <= queued + 320, "a third of 960 frames with three Recruits");
+    until(&mut app, 1320, |app| hp_of(app, MILITANT).1 == 85.0);
+    assert!(tick(&app) <= queued + 640, "a third of 1920 frames with three Recruits");
     assert_eq!(hp_of(&app, MILITANT), (85.0, 85.0), "its HP rises by 20");
     assert_eq!(
         hp_of(&app, CONSTITUTION_RECRUIT),

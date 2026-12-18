@@ -71,13 +71,13 @@ fn its_panel_has_no_attack_commands_and_casts_inspire_with_r_and_suppress_with_f
     assert_eq!([why(&start, r), why(&start, f)], [Some(NOT_ENOUGH_ENERGY_TEXT); 2]);
     assert_eq!([press(&start, r), press(&start, f)], [SlotPress::Nothing; 2], "greyed");
 
-    t.run_until(800);
+    t.run_until(1600);
     let inspired = shown_in(&t);
     let looks = [r, f].map(|at| inspired.get(at).map(|shown| shown.look));
     assert_eq!(looks, [Some(Common), Some(Disabled)], "75 energy");
     assert_eq!(press(&inspired, r), SlotPress::Cast(INSPIRE, AreaAbility::Inspire));
     assert_eq!(why(&inspired, f), Some(NOT_ENOUGH_ENERGY_TEXT));
-    t.run_until(1600);
+    t.run_until(3200);
     let both = shown_in(&t);
     assert_eq!(why(&both, f), None, "100 energy");
     assert_eq!(press(&both, f), SlotPress::AwaitTarget(SUPPRESS), "F awaits a point");

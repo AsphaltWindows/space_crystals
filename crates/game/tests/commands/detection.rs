@@ -177,7 +177,7 @@ fn out_of_sight_nothing_is_drawn() {
     assert!(!shown(&mut app, 2));
     assert!(!on_minimap(&app, 2));
     send(&mut app, P2, 2, ROCKETMAN_AT + Vec2::new(150.0, 0.0));
-    updates(&mut app, 400);
+    updates(&mut app, 800);
     assert_eq!(refractions(&mut app), [2]);
 }
 

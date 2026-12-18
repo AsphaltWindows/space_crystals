@@ -26,7 +26,7 @@ fn game() -> TestSim {
         .start();
     t.without_auto_targeting();
     t.grant_at(1, P1, sc_sim::Tech::StasisShield);
-    t.run_until(1100);
+    t.run_until(2200);
     t
 }
 
@@ -38,7 +38,7 @@ fn ability(t: &mut TestSim, ability: Ability) {
     let units = vec![id_of(t, ObjectKind::ShieldBattery)];
     let at = t.sim().tick() + 1;
     t.at(at, P1, Command::Ability { units, ability });
-    t.run_until(at + 2);
+    t.run_until(at + 4);
 }
 
 fn shells(t: &TestSim, player: PlayerId) -> usize {
@@ -64,7 +64,7 @@ fn a_unit_in_stasis_shows_a_shell_to_whoever_sees_it() {
     assert_eq!(shells(&t, P1), 1, "the caster's side");
     assert_eq!(shells(&t, P2), 1, "the held unit's own");
     assert_eq!(shells(&t, PlayerId(3)), 0, "hidden by the fog");
-    t.run_until(t.sim().tick() + 200);
+    t.run_until(t.sim().tick() + 400);
     assert_eq!(shells(&t, P1), 0, "stasis over");
 }
 
@@ -91,6 +91,6 @@ fn a_field_that_gives_shows_a_ring_of_its_radius() {
     ability(&mut t, Ability::CastOn { spell, target });
     assert!(sc_sim::stasis::holds(t.sim().object(target).unwrap()));
     assert!(rings(&t, P1).is_empty(), "held");
-    t.run_until(t.sim().tick() + 200);
+    t.run_until(t.sim().tick() + 400);
     assert_eq!(rings(&t, P1).len(), 1, "released");
 }

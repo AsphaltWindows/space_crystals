@@ -197,7 +197,7 @@ fn top_bar(app: &mut App) -> String {
     texts.single(app.world()).unwrap().0.clone()
 }
 
-/// The client writes the recording when the game starts, every 160 ticks, and when the app exits, each time with a
+/// The client writes the recording when the game starts, every 320 ticks, and when the app exits, each time with a
 /// checkpoint of the latest tick; the file is the game as the sim played it.
 #[test]
 fn games_are_recorded_as_they_run_and_when_the_app_exits() {
@@ -207,24 +207,24 @@ fn games_are_recorded_as_they_run_and_when_the_app_exits() {
     let mut app = headless(config);
     let start = load_replay(&path).expect("written when the game starts");
     assert_eq!((start.end_tick(), start.checkpoints.len()), (0, 1));
-    while tick(&app) < 170 {
+    while tick(&app) < 330 {
         let next = tick(&app) + 1;
         app.world_mut().resource_mut::<PendingCommands>().0.extend(script(next));
         app.update();
-        if tick(&app) == 160 {
+        if tick(&app) == 320 {
             let saved = load_replay(&path).unwrap();
-            assert_eq!(saved.end_tick(), 160, "written at tick 160");
-            assert_eq!(saved.checkpoint_at(160).map(|c| c.hash), Some(hash(&app)));
+            assert_eq!(saved.end_tick(), 320, "written at tick 320");
+            assert_eq!(saved.checkpoint_at(320).map(|c| c.hash), Some(hash(&app)));
         }
     }
-    assert_eq!(load_replay(&path).unwrap().end_tick(), 160, "not yet again");
+    assert_eq!(load_replay(&path).unwrap().end_tick(), 320, "not yet again");
     let last = exit(&mut app);
     let saved = load_replay(&path).unwrap();
     std::fs::remove_dir_all(path.parent().unwrap()).unwrap();
     assert_eq!(&saved, app.world().resource::<Recorder>().replay());
     assert_eq!(saved.end_tick(), last);
     let ticks: Vec<Tick> = saved.checkpoints.iter().map(|c| c.tick).collect();
-    assert_eq!(ticks, [0, 64, 128, 160, last]);
+    assert_eq!(ticks, [0, 64, 128, 192, 256, 320, last]);
     assert_eq!(saved.inputs, app.world().resource::<RecordedInputs>().ticks);
     assert_eq!(saved.run_checked().map(|sim| sim.state_hash()), Ok(hash(&app)));
 }
@@ -379,7 +379,7 @@ fn set_pace(mut set: ResMut<SetPace>, mut pace: ResMut<Pace>) {
 
 /// Leaving the fastest pace runs no burst of ticks. Changed in `Update`, as the playback keys change it, the new
 /// pace holds from the next frame on; changed between frames, the frame whose time was still taken at the fastest
-/// pace runs at most a frame's worth of ticks at the new one (250 ms: five ticks).
+/// pace runs at most a frame's worth of ticks at the new one (250 ms: eight ticks, and one more for the rounding).
 #[test]
 fn leaving_the_fastest_pace_runs_no_burst_of_ticks() {
     let mut config = AppConfig::new(skirmish());
@@ -394,7 +394,7 @@ fn leaving_the_fastest_pace_runs_no_burst_of_ticks() {
     app.update();
     let (ran, took) = (tick(&app) - before, started.elapsed());
     assert!(
-        ran > 16 || took >= FAST_FRAME_BUDGET,
+        ran > sc_sim::TICKS_PER_SECOND || took >= FAST_FRAME_BUDGET,
         "as fast as it can: {ran} ticks in {took:?}"
     );
 
@@ -410,7 +410,7 @@ fn leaving_the_fastest_pace_runs_no_burst_of_ticks() {
     *app.world_mut().resource_mut::<Pace>() = Pace::Scaled(1.0);
     let before = tick(&app);
     app.update();
-    assert!(tick(&app) <= before + 5, "{} ticks in a frame", tick(&app) - before);
+    assert!(tick(&app) <= before + 9, "{} ticks in a frame", tick(&app) - before);
     let before = tick(&app);
     app.update();
     assert_eq!(tick(&app), before + 1);

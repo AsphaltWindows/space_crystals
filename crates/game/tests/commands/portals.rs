@@ -458,7 +458,7 @@ fn an_upgrading_portal_shows_its_progress_in_the_info_panel() {
     let mut app = upgrade_game(1000);
     click(&mut app, BIO_A_AT, &[]);
     tap(&mut app, &[], KeyV);
-    updates(&mut app, 240);
+    updates(&mut app, 480);
     let sim = app.world().resource::<SimRes>();
     let upgrade = sim
         .object(ObjectId(BIO_A))
@@ -470,7 +470,7 @@ fn an_upgrading_portal_shows_its_progress_in_the_info_panel() {
     let line = format!("Upgrading to Heavy Portal: {percent}%");
     assert!(lines(&mut app).contains(&line), "{line}: {:?}", lines(&mut app));
 
-    updates(&mut app, 400);
+    updates(&mut app, 800);
     let sim = app.world().resource::<SimRes>();
     assert_eq!(
         sim.object(ObjectId(BIO_A)).expect("in the game").kind,

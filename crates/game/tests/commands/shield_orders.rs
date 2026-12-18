@@ -137,7 +137,7 @@ fn shielded_peacekeepers_follow_an_enemy_that_the_guards_attack() {
         "after player 2's walk"
     );
 
-    let events = run_collecting(&mut app, 120);
+    let events = run_collecting(&mut app, 240);
     let enemy_at = pos(&app, ENEMY);
     assert!(enemy_at.x > 1740.0, "it stopped where it walked to: {enemy_at}");
     for id in PKS {
@@ -150,7 +150,7 @@ fn shielded_peacekeepers_follow_an_enemy_that_the_guards_attack() {
     }
     assert!(fired(&events, &GUARDS).is_empty(), "the Guards are still on their way");
 
-    let events = run_collecting(&mut app, 200);
+    let events = run_collecting(&mut app, 400);
     assert!(!fired(&events, &GUARDS).is_empty(), "the Guards attack it");
     assert!(fired(&events, &PKS).is_empty());
 }
@@ -180,7 +180,7 @@ fn shielded_peacekeepers_move_to_a_structure_and_stop_by_it() {
     right_click(&mut app, at(STATION), &[]);
     assert_eq!(orders(&app), [given(&units, follow(STATION), false)]);
 
-    let events = run_collecting(&mut app, 300);
+    let events = run_collecting(&mut app, 600);
     for id in units {
         assert_eq!(object_orders(&app, id).current, None, "{id} arrived");
         // Within 3 grid units of the 2 × 2 station, edge to edge (`systems/controls/command_behaviors.md >
@@ -203,7 +203,7 @@ fn lowered_shields_attack_on_a_right_click_again() {
     assert_eq!(pointer_over(&mut app, at(ENEMY_PK)), Some(PointerDisplay::Attack));
     right_click(&mut app, at(ENEMY_PK), &[]);
     assert_eq!(orders(&app), [given(&[1, 2], attack(ENEMY_PK), false)]);
-    let events = run_collecting(&mut app, 400);
+    let events = run_collecting(&mut app, 800);
     assert!(!fired(&events, &[1, 2]).is_empty(), "they attack");
 }
 
@@ -244,7 +244,7 @@ fn an_attack_sends_shielded_peacekeepers_to_the_target() {
         assert_eq!(following, follow(ENEMY), "{id}");
     }
     let before = PKS.map(|id| pos(&app, id).distance(enemy_at));
-    let events = run_collecting(&mut app, 120);
+    let events = run_collecting(&mut app, 240);
     for (id, before) in PKS.into_iter().zip(before) {
         let distance = pos(&app, id).distance(enemy_at);
         assert!(
@@ -323,7 +323,7 @@ fn an_attack_move_takes_shielded_peacekeepers_past_the_enemies() {
         order.destination().unwrap()
     });
 
-    let events = run_collecting(&mut app, 450);
+    let events = run_collecting(&mut app, 900);
     assert!(!fired(&events, &GUARDS).is_empty(), "the Guards fight");
     assert!(fired(&events, &PKS).is_empty(), "the Peacekeepers never fire");
     // The last one in may find the others of its order standing in its way, and has then arrived where they stopped it,

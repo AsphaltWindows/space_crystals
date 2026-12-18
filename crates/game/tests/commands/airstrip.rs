@@ -129,7 +129,7 @@ fn q_q_builds_a_sparrow_that_takes_off_along_the_runway() {
     assert_eq!(bank(&app), 1000 - 75);
     assert_eq!(interface(&app), InterfaceState::KindMenu(Plain), "the menu stays open");
 
-    until(&mut app, 330, |app| object(app, first_in).is_some());
+    until(&mut app, 660, |app| object(app, first_in).is_some());
     let out = object(&app, first_in).expect("out");
     assert_eq!(out.kind, SPARROW);
     assert_eq!(

@@ -166,7 +166,7 @@ fn space(app: &mut App) {
 /// Updates until the next ping, at most 200 ticks on, and returns it.
 fn next_ping(app: &mut App) -> Ping {
     let made = alerts(app).made;
-    run_until(app, 200, |app| alerts(app).made > made);
+    run_until(app, 400, |app| alerts(app).made > made);
     *alerts(app).pings().last().unwrap()
 }
 
@@ -178,7 +178,7 @@ fn a_hit_off_screen_pings_there_and_one_on_screen_doesnt() {
     let mut app = game();
     attack(&mut app, EAST_ATTACKER, EAST_GENERATOR);
     let full = hp(&app, EAST_GENERATOR);
-    run_until(&mut app, 200, |app| hp(app, EAST_GENERATOR) < full);
+    run_until(&mut app, 400, |app| hp(app, EAST_GENERATOR) < full);
     let at = pos(&app, EAST_GENERATOR);
     let expected = Ping {
         player: P1,
@@ -198,8 +198,8 @@ fn a_hit_off_screen_pings_there_and_one_on_screen_doesnt() {
     let view = centred_on(&app, pos(&app, EAST_GENERATOR));
     look_at(&mut app, view);
     attack(&mut app, EAST_ATTACKER, EAST_GENERATOR);
-    run_until(&mut app, 200, |app| hp(app, EAST_GENERATOR) < full);
-    for _ in 0..60 {
+    run_until(&mut app, 400, |app| hp(app, EAST_GENERATOR) < full);
+    for _ in 0..120 {
         app.update();
     }
     assert!(hp(&app, EAST_GENERATOR) < full - 10.0, "hit again since");
@@ -219,7 +219,7 @@ fn a_fight_pings_once_every_ten_seconds_and_two_fights_far_apart_each_ping() {
     let mut made: Vec<Ping> = Vec::new();
     let mut hits = Vec::new();
     let mut east_hp = hp(&app, EAST_GENERATOR);
-    for _ in 0..(2 * space_crystals::tuning::feedback::BUILTIN.ping_throttle_ticks + 100) {
+    for _ in 0..(2 * space_crystals::tuning::feedback::BUILTIN.ping_throttle_ticks + 200) {
         app.update();
         if hp(&app, EAST_GENERATOR) < east_hp {
             hits.push(tick(&app));
@@ -360,7 +360,7 @@ fn a_crush_off_screen_pings_nothing() {
     };
     submit(&mut app, P2, order);
     let crushed = |app: &App| app.world().resource::<SimRes>().object(peacekeeper).is_none();
-    run_until(&mut app, 300, crushed);
+    run_until(&mut app, 600, crushed);
     for _ in 0..20 {
         app.update();
     }

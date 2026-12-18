@@ -350,7 +350,7 @@ mod tests {
             .iter()
             .any(|p| p.homing.is_some_and(|h| h.pos != h.prev))
         {
-            assert!(t.sim().tick() < 100, "a locked missile in flight by now");
+            assert!(t.sim().tick() < 200, "a locked missile in flight by now");
             t.step();
         }
         let sim = t.sim();

@@ -322,8 +322,8 @@ fn the_eject_menu_counts_the_network_and_q_ejects_the_oldest_agent() {
     let mut app = syndicate_game();
     let oldest = spawn(&mut app, AGENT, Some(P1), NORTH);
     enter(&mut app, &[oldest]);
-    until(&mut app, 200, |app| inside(app) == [oldest]);
-    updates(&mut app, 40);
+    until(&mut app, 400, |app| inside(app) == [oldest]);
+    updates(&mut app, 80);
     click(&mut app, TUNNEL_AT, &[]);
     tap(&mut app, &[], KeyE);
     let c = PanelButton::Command;
@@ -340,7 +340,7 @@ fn the_eject_menu_counts_the_network_and_q_ejects_the_oldest_agent() {
     // it walked in until its transit delay is over, 2 s later; W says why and queues nothing.
     let newer = spawn(&mut app, AGENT, Some(P1), NORTH);
     enter(&mut app, &[newer, GUARDS[0]]);
-    until(&mut app, 300, |app| inside(app).len() == 3);
+    until(&mut app, 600, |app| inside(app).len() == 3);
     let walked_in = {
         let sim = app.world().resource::<SimRes>();
         let held = sim.network(P1).find(|held| held.object.id == ObjectId(GUARDS[0]));
@@ -369,7 +369,7 @@ fn the_eject_menu_counts_the_network_and_q_ejects_the_oldest_agent() {
     assert_eq!(interface(&app), InterfaceState::EjectMenu);
     assert_eq!(buttons(&mut app)[0].3, Some(1), "the count drops at the press");
     assert_eq!(counts_drawn(&mut app), eject_counts(["1", "1", "0"]));
-    until(&mut app, 100, |app| on_map(app, oldest));
+    until(&mut app, 200, |app| on_map(app, oldest));
     assert_eq!(inside(&app), [GUARDS[0], newer]);
     tap(&mut app, &[], KeyZ);
     assert_eq!(interface(&app), InterfaceState::DefaultState);
@@ -422,9 +422,9 @@ fn the_hideout_has_its_letters_and_rallies_on_a_hideout_or_a_tunnel() {
     );
     tap(&mut app, &[], KeyQ);
     let agent = GUARDS[1] + 1;
-    until(&mut app, 300, |app| on_map(app, agent));
+    until(&mut app, 600, |app| on_map(app, agent));
     assert!(inside(&app).is_empty());
-    until(&mut app, 400, |app| pos(app, agent) == OTHER_HIDEOUT_AT);
+    until(&mut app, 800, |app| pos(app, agent) == OTHER_HIDEOUT_AT);
 
     // On the Tunnel, the next one stays inside.
     right_click(&mut app, TUNNEL_AT, &[]);
@@ -434,8 +434,8 @@ fn the_hideout_has_its_letters_and_rallies_on_a_hideout_or_a_tunnel() {
         if id == ObjectId(TUNNEL) && color == MOVE_COLOR)
     );
     tap(&mut app, &[], KeyQ);
-    until(&mut app, 300, |app| inside(app) == [agent + 1]);
-    updates(&mut app, 30);
+    until(&mut app, 600, |app| inside(app) == [agent + 1]);
+    updates(&mut app, 60);
     assert!(!on_map(&app, agent + 1));
 }
 
@@ -449,7 +449,7 @@ fn a_group_all_inside_the_network_recalls_nothing() {
     tap(&mut app, &[ControlLeft], Digit1);
     pause(&mut app);
     enter(&mut app, &GUARDS);
-    until(&mut app, 300, |app| inside(app) == GUARDS);
+    until(&mut app, 600, |app| inside(app) == GUARDS);
     app.update();
     assert!(selected(&app).is_empty());
     let group = ControlGroup::new(1).unwrap();
@@ -480,9 +480,9 @@ fn a_group_all_inside_the_network_recalls_nothing() {
     );
 
     // A Guard comes out: the recall selects it.
-    updates(&mut app, 40);
+    updates(&mut app, 80);
     tap(&mut app, &[], KeyW);
-    until(&mut app, 100, |app| inside(app).len() == 1);
+    until(&mut app, 200, |app| inside(app).len() == 1);
     pause(&mut app);
     tap(&mut app, &[], Digit1);
     let out: Vec<u32> = GUARDS.into_iter().filter(|&id| on_map(&app, id)).collect();

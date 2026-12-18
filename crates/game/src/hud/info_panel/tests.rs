@@ -10,7 +10,7 @@ const P2: PlayerId = PlayerId(2);
 
 #[test]
 fn seconds_round_up() {
-    assert_eq!(seconds(960), "60 s");
+    assert_eq!(seconds(sc_sim::units::secs(60.0)), "60 s");
     assert_eq!(seconds(1), "1 s");
     assert_eq!(seconds(0), "0 s");
 }
@@ -160,7 +160,7 @@ fn an_overcharged_unit_shows_its_raised_shields() {
     let objects = state["objects"].as_array_mut().unwrap();
     let drone = objects.iter_mut().find(|o| o["id"] == 1).unwrap();
     drone["shields"] = serde_json::json!(60.0);
-    drone["buffs"] = serde_json::json!([{ "ability": "Overcharge", "until": 320, "max_shields": 50.0 }]);
+    drone["buffs"] = serde_json::json!([{ "ability": "Overcharge", "until": 640, "max_shields": 50.0 }]);
     let sim: Sim = serde_json::from_value(state).unwrap();
     assert_eq!(panel(&sim, P1, 1).body[2], "Shields 60 / 60");
 }
@@ -238,7 +238,7 @@ fn a_warp_in_shows_its_new_type_and_its_maximum_so_far() {
             command: warp_in,
         },
     );
-    t.run_until(288);
+    t.run_until(576);
     let mut own = content("Robo Portal", &["HP 336 / 336", "Shields 15 / 15"]);
     own.activity = vec!["Warping in: Robo Portal 45%".to_string()];
     assert_eq!(panel(t.sim(), P1, 1), own);
@@ -276,8 +276,8 @@ fn an_object_with_shields_shows_them_under_its_hp() {
 
 /// `factions/cults/units/disciple.md > Placeholder stats`. A unit with an energy pool shows it on the
 /// line after its HP, rounded down, to every player who sees it (Placeholder, module docs); one without
-/// (a Militant) shows none. Player 1's Disciple (1) comes into the game with 50, and after 31 ticks has
-/// 50.97, still "50"; the 32nd makes it 51.
+/// (a Militant) shows none. Player 1's Disciple (1) comes into the game with 50, and after 62 ticks has
+/// 50.97, still "50"; the 64th makes it 51.
 #[test]
 fn a_unit_with_an_energy_pool_shows_its_energy_under_its_hp() {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(16); 8].join("\n"))
@@ -290,10 +290,10 @@ fn a_unit_with_an_energy_pool_shows_its_energy_under_its_hp() {
     assert_eq!(panel(t.sim(), P1, 1).body, disciple);
     assert_eq!(panel(t.sim(), P2, 1).body, disciple);
     assert_eq!(panel(t.sim(), P1, 2).body, ["Player 2", "HP 45 / 45"]);
-    t.run(31);
-    assert_eq!(energy(t.sim()), Some((50.0 + 31.0 / 32.0, 200.0)));
+    t.run(62);
+    assert_eq!(energy(t.sim()), Some((50.0 + 62.0 / 64.0, 200.0)));
     assert_eq!(panel(t.sim(), P1, 1).body[2], "Energy 50 / 200");
-    t.run(1);
+    t.run(2);
     assert_eq!(panel(t.sim(), P1, 1).body[2], "Energy 51 / 200");
 }
 

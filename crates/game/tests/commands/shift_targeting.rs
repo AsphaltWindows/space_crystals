@@ -74,7 +74,7 @@ fn shift_clicks_queue_attacks_until_shift_is_let_go() {
 
     // Nobody fights back (auto-targeting is off): the first shot of the Peacekeepers at each target, in order.
     let mut first_shots = Vec::new();
-    for event in run_collecting(&mut app, 900) {
+    for event in run_collecting(&mut app, 1800) {
         if let SimEvent::Attacked { attacker, target, .. } = event
             && [1, 2].contains(&attacker.0)
             && !first_shots.contains(&target.0)

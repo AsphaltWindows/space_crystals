@@ -51,7 +51,7 @@ fn the_bar_follows_a_burrow_and_a_surface() {
     ] {
         let mut t = start(kind);
         let mut shares = Vec::new();
-        for _ in 0..80 {
+        for _ in 0..160 {
             t.step();
             if let Some(share) = burrow_done(transport(&t)) {
                 shares.push(share);

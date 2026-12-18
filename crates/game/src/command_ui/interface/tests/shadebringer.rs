@@ -168,7 +168,7 @@ fn r_switches_off_once_every_shadebringer_has_its_sludge_on_and_is_greyed_with_t
         press(&half, sludge),
         SlotPress::UseAbility(ON, Ability::Sludge { on: true })
     );
-    t.run_until(2 + 320);
+    t.run_until(2 + 640);
     let tanks = t.sim().object(id(1)).and_then(|o| o.tanks).expect("its tanks");
     assert!(!tanks.sludge.on, "off by itself");
     let empty = panel_of(&t, &one);

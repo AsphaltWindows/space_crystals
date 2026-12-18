@@ -163,7 +163,7 @@ fn q_q_builds_a_seeker_of_two_recruits_which_drives_out_of_side_c() {
     assert_eq!(productions(&app).len(), 1, "nothing given");
 
     let (first, second) = (order_in[0], order_in[1]);
-    until(&mut app, 330, |app| object(app, first).is_some());
+    until(&mut app, 660, |app| object(app, first).is_some());
     let out = object(&app, first).expect("out");
     assert_eq!((out.kind, out.pos), (SEEKER, EXIT), "half inside side C");
     let facing = sc_sim::math::facing_vector(out.facing);
@@ -173,7 +173,7 @@ fn q_q_builds_a_seeker_of_two_recruits_which_drives_out_of_side_c() {
         "gone into it"
     );
     assert_eq!(inside(&app, JUNKYARD), [order_in[2]], "the third Recruit stays");
-    until(&mut app, 120, |app| {
+    until(&mut app, 240, |app| {
         let o = object(app, first).expect("out");
         o.mover.as_ref().is_some_and(|mover| mover.exit.is_none()) && o.pos.x <= EXIT.x - 28.0
     });
@@ -212,7 +212,7 @@ fn q_q_builds_a_seeker_of_two_recruits_which_drives_out_of_side_c() {
 /// standing. With 100 Space Crystals in the bank W is greyed, as the gate refuses it (`Reject::InsufficientCrystals`),
 /// while Q, the Seeker's 75, isn't, and W says why when pressed, giving nothing. With 1000 W queues one for 150,
 /// reserving all three Recruits, the menu staying open; then Q, W and A Release are greyed, none free, and W says so.
-/// The Recruit that went in first comes out 480 frames after the queue a Hand of Heaven, half inside the middle of side
+/// The Recruit that went in first comes out 960 frames after the queue a Hand of Heaven, half inside the middle of side
 /// C, facing west, the other two gone into it, and drives out. Its panel is the BasicCombatUnit's, with W Reverse and D
 /// Attack Ground (its CanTargetGround), which awaits a point of the ground; a click there orders it.
 #[test]
@@ -271,7 +271,7 @@ fn w_builds_a_hand_of_heaven_of_three_recruits_which_attacks_the_ground() {
     assert_eq!(productions(&app).len(), 1, "nothing more given");
 
     let first = order_in[0];
-    until(&mut app, 500, |app| object(app, first).is_some());
+    until(&mut app, 1000, |app| object(app, first).is_some());
     let out = object(&app, first).expect("out");
     assert_eq!((out.kind, out.pos), (HAND, EXIT), "half inside side C");
     let facing = sc_sim::math::facing_vector(out.facing);
@@ -282,7 +282,7 @@ fn w_builds_a_hand_of_heaven_of_three_recruits_which_attacks_the_ground() {
             "{gone} gone into it"
         );
     }
-    until(&mut app, 160, |app| {
+    until(&mut app, 320, |app| {
         let o = object(app, first).expect("out");
         o.mover.as_ref().is_some_and(|mover| mover.exit.is_none()) && o.pos.x <= EXIT.x - 40.0
     });
@@ -365,11 +365,11 @@ fn e_is_greyed_until_a_temple_stands_and_then_builds_a_prayer_mobile() {
     updates(&mut app, 2);
     assert_eq!(bank(&app), 1000 - 125);
 
-    until(&mut app, 420, |app| object(app, first).is_some());
+    until(&mut app, 840, |app| object(app, first).is_some());
     let out = object(&app, first).expect("out");
     assert_eq!((out.kind, out.pos), (PRAYER_MOBILE, EXIT), "half inside side C");
     assert_eq!(out.energy, Some(50 * 65_536), "its 50 energy");
-    until(&mut app, 120, |app| {
+    until(&mut app, 240, |app| {
         let o = object(app, first).expect("out");
         o.mover.as_ref().is_some_and(|mover| mover.exit.is_none()) && o.pos.x <= EXIT.x - 28.0
     });

@@ -208,9 +208,9 @@ fn the_bar_shows_the_gdo_resources_and_the_first_payout() {
         bar(&mut app),
         ["Space Crystals 100", "Supplies 1", "Power 21/30", "Unit Control 0/200"]
     );
-    run_until(&mut app, 47);
+    run_until(&mut app, 95);
     assert_eq!(bar(&mut app)[0], "Space Crystals 100");
-    run_until(&mut app, 48);
+    run_until(&mut app, 96);
     assert_eq!(
         bar(&mut app),
         ["Space Crystals 120", "Supplies 1", "Power 21/30", "Unit Control 0/200"],
@@ -379,7 +379,7 @@ fn only_its_owner_sees_the_crystals_left_under_a_plate() {
         info(&mut app),
         panel("Extraction Plate", "HP 85 / 85\nSpace Crystals: 1500")
     );
-    run_until(&mut app, 48);
+    run_until(&mut app, 96);
     assert_eq!(
         info(&mut app),
         panel("Extraction Plate", "HP 85 / 85\nSpace Crystals: 1490")

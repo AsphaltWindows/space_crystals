@@ -191,7 +191,7 @@ fn shoot(app: &mut App, player: PlayerId, attacker: ObjectId, target: ObjectId) 
     let ordered = tick(app);
     loop {
         app.update();
-        assert!(tick(app) < ordered + 30, "{attacker:?} never fired at {target:?}");
+        assert!(tick(app) < ordered + 60, "{attacker:?} never fired at {target:?}");
         let tracers = &app.world().resource::<CombatEffects>().tracers;
         let shot = |t: &&Tracer| t.attacker == attacker && t.target == Some(target) && t.tick > ordered;
         if let Some(tracer) = tracers.iter().find(shot) {

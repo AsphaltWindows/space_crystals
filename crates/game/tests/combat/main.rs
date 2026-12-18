@@ -108,8 +108,8 @@ fn effects_visible(app: &mut App) -> bool {
     *query.single(app.world()).unwrap() != Visibility::Hidden
 }
 
-/// A Peacekeeper and a Guard, 160 su apart, attack each other: the Peacekeeper's first shot lands 2 ticks after the
-/// orders (Aim 2, Firing 1), the Guard's 4 (Aim 4, its laser rifle), and each leaves a tracer for
+/// A Peacekeeper and a Guard, 160 su apart, attack each other: the Peacekeeper's first shot lands 6 ticks after the
+/// orders (Aim 4, Firing 2), the Guard's 10 (Aim 8, Firing 2, its laser rifle), and each leaves a tracer for
 /// `FeedbackTuning::tracer_ticks`; the hits leave HP bars; the Guard's fifth hit of 17 kills the Peacekeeper, which
 /// leaves a marker for `FeedbackTuning::death_marker_ticks`. A selected unit shows its HP bar even at full HP. A second
 /// Peacekeeper of player 1 stands by, so that player 1 still sees the Guard once the first is dead; with auto-targeting
@@ -136,7 +136,7 @@ fn shots_hits_and_deaths_show_for_their_ticks() {
 
     attack(&mut app, P1, PEACEKEEPER, GUARD);
     attack(&mut app, P2, GUARD, PEACEKEEPER);
-    let first_shot = spawned + 3;
+    let first_shot = spawned + 6;
     run_until(&mut app, first_shot);
     let tracers = &effects(&app).tracers;
     assert_eq!(tracers.len(), 1, "{tracers:?}");
@@ -149,7 +149,7 @@ fn shots_hits_and_deaths_show_for_their_ticks() {
     assert_eq!(fractions, [111.0 / 120.0], "the Guard's");
     assert!(effects_visible(&mut app));
 
-    let guard_shot = spawned + 5;
+    let guard_shot = spawned + 10;
     run_until(&mut app, guard_shot);
     let tracers = &effects(&app).tracers;
     assert_eq!(tracers.len(), 2, "{tracers:?}");
@@ -168,8 +168,8 @@ fn shots_hits_and_deaths_show_for_their_ticks() {
     );
     assert!(effects(&app).tracers.is_empty(), "faded");
 
-    // Five hits of 17, one every 24 ticks; meanwhile the Peacekeeper lands six of 9.
-    let death = guard_shot + 4 * 24;
+    // Five hits of 17, one every 48 ticks; meanwhile the Peacekeeper lands six of 9.
+    let death = guard_shot + 4 * 48;
     run_until(&mut app, death);
     assert_eq!(
         effects(&app).deaths,
@@ -196,10 +196,10 @@ fn shots_hits_and_deaths_show_for_their_ticks() {
 /// The shield bar (`systems/combat.md > Shields > Display`): an object that has Shields gets a shield bar with its HP
 /// bar, filled with the share of its MaxShields it has left, and shows them while its Shields alone are short; one
 /// without Shields has no shield bar. Player 2's Peacekeeper shoots player 1's Sabre Legionnaire, 160 su off: its 10
-/// leave 5 of the Sabre's 15 Shields and no HP, so the Sabre's bars show with its HP full, and 0.25 of the Shields back
-/// by the end of the tick (`systems/combat.md > ShieldRegenRate`). Once the Peacekeeper stops, the Shields regenerate
-/// to full and the bars go; player 2's Guard, which stands by, selected, shows its HP bar alone. (A Guard's 18, would
-/// take HP too.)
+/// leave 5 of the Sabre's 15 Shields and no HP, so the Sabre's bars show with its HP full, and 0.125 of the Shields
+/// back by the end of the tick (`systems/combat.md > ShieldRegenRate`). Once the Peacekeeper stops, the Shields
+/// regenerate to full and the bars go; player 2's Guard, which stands by, selected, shows its HP bar alone. (A Guard's
+/// 18, would take HP too.)
 #[test]
 fn an_object_with_shields_shows_a_shield_bar_above_its_hp_bar() {
     const SABRE: ObjectId = ObjectId(1);
@@ -218,9 +218,9 @@ fn an_object_with_shields_shows_a_shield_bar_above_its_hp_bar() {
     let spawned = tick(&app);
     assert!(bars(&app).is_empty(), "full HP and Shields");
     attack(&mut app, P2, SHOOTER, SABRE);
-    run_until(&mut app, spawned + 3);
+    run_until(&mut app, spawned + 6);
     let shown: Vec<(f32, Option<f32>)> = bars(&app).iter().map(|bar| (bar.fraction, bar.shields)).collect();
-    assert_eq!(shown, [(1.0, Some(5.25 / 15.0))], "the Sabre's, its HP full");
+    assert_eq!(shown, [(1.0, Some(5.125 / 15.0))], "the Sabre's, its HP full");
 
     let stop = Command::Order {
         units: vec![SHOOTER],
@@ -228,7 +228,7 @@ fn an_object_with_shields_shows_a_shield_bar_above_its_hp_bar() {
         queue: false,
     };
     submit(&mut app, P2, stop);
-    run_until(&mut app, spawned + 3 + 40);
+    run_until(&mut app, spawned + 6 + 80);
     assert!(bars(&app).is_empty(), "the Shields are full again");
     app.world_mut().resource_mut::<ControlStates>().of_mut(P1).selection = Selection::new([(GUARD, ObjectKind::Guard)]);
     let shown: Vec<(f32, Option<f32>)> = bars(&app).iter().map(|bar| (bar.fraction, bar.shields)).collect();
@@ -255,7 +255,7 @@ fn a_disciple_shows_an_energy_bar_under_its_hp_bar() {
     let shown =
         |app: &App| -> Vec<(f32, Option<f32>)> { bars(app).iter().map(|bar| (bar.fraction, bar.energy)).collect() };
     assert_eq!(shown(&app), [(1.0, Some(50.0 / 200.0)), (1.0, None)]);
-    run_until(&mut app, spawned + 16);
+    run_until(&mut app, spawned + 32);
     assert_eq!(shown(&app), [(1.0, Some(50.5 / 200.0)), (1.0, None)]);
 }
 
@@ -379,7 +379,7 @@ fn a_structure_shows_its_bar_along_the_top_of_its_footprint() {
 
 /// Every Syndicate laser is drawn red, whoever fires it, and other shots as tracers in their
 /// shooter's colour. Player 1 (blue) has a Guard and an Agent; both attack player 2's Peacekeeper. The Guard's laser
-/// rifle is a red laser, drawn red; the Agent's pistol, its first shot 4 ticks after the order (Aim 3, Fire 1), is a
+/// rifle is a red laser, drawn red; the Agent's pistol, its first shot 8 ticks after the order (Aim 6, Fire 2), is a
 /// tracer like the Peacekeeper's. The Laser Turret's laser is red too.
 #[test]
 fn a_guards_laser_is_drawn_red() {
@@ -398,7 +398,7 @@ fn a_guards_laser_is_drawn_red() {
     app.update();
     let spawned = tick(&app);
     attack(&mut app, P1, agent, target);
-    run_until(&mut app, spawned + 4);
+    run_until(&mut app, spawned + 8);
     let red = |app: &mut App| {
         let mut query = app.world_mut().query_filtered::<&Mesh2d, With<CombatEffectsMesh>>();
         let mesh = query.single(app.world()).unwrap().0.clone();
@@ -419,7 +419,7 @@ fn a_guards_laser_is_drawn_red() {
     assert!(!red(&mut app), "player 1's blue");
 
     attack(&mut app, P1, shooter, target);
-    run_until(&mut app, spawned + 4 + 5);
+    run_until(&mut app, spawned + 8 + 10);
     let tracers = &effects(&app).tracers;
     let shot = tracers
         .iter()
@@ -458,7 +458,7 @@ fn a_grenadiers_grenade_flies_as_a_grenade_and_blasts_where_it_lands() {
     attack(&mut app, P1, thrower, target);
     let ordered = tick(&app);
     while effects(&app).flights.is_empty() {
-        assert!(tick(&app) < ordered + 20, "no grenade was thrown");
+        assert!(tick(&app) < ordered + 40, "no grenade was thrown");
         app.update();
     }
     let flight = effects(&app).flights[0].clone();
@@ -466,9 +466,9 @@ fn a_grenadiers_grenade_flies_as_a_grenade_and_blasts_where_it_lands() {
         (flight.shooter, flight.weapon, flight.owner, flight.target),
         (thrower, Some(ObjectKind::Grenadier), Some(P1), Some(target))
     );
-    assert_eq!((flight.from, flight.to, flight.lands_at), (from, at, flight.tick + 5));
+    assert_eq!((flight.from, flight.to, flight.lands_at), (from, at, flight.tick + 10));
     assert_eq!(ShotStyle::of(flight.weapon), ShotStyle::Grenade);
-    run_until(&mut app, flight.tick + 4);
+    run_until(&mut app, flight.tick + 8);
     {
         let world = app.world();
         let sim = world.resource::<SimRes>();
@@ -509,7 +509,7 @@ fn drawn_in(app: &mut App, color: Color) -> bool {
 
 /// The Rocketman's missiles burst as area damage (`factions/gdo/units/rocketman.md`), each burst the grenade's blast at
 /// that radius, its ring in its shooter's colour. Player
-/// 1's Rocketman attacks player 2's Peacekeeper, 256 su east: its missile flies 5 ticks (52 su a tick) and bursts
+/// 1's Rocketman attacks player 2's Peacekeeper, 256 su east: its missile flies 10 ticks (26 su a tick) and bursts
 /// there, on the ground, a ring in player 1's blue. Then it locks onto player 2's Sparrow, circling far off: its locked
 /// missile, whose flight the client keeps none of (it homes), bursts on the Sparrow, in the air at its flight, in the
 /// shooter's blue again.
@@ -531,12 +531,12 @@ fn a_rocketmans_missile_bursts_in_a_ring_of_its_shooters_colour() {
     attack(&mut app, P1, shooter, target);
     let ordered = tick(&app);
     while effects(&app).flights.is_empty() {
-        assert!(tick(&app) < ordered + 20, "no missile was fired");
+        assert!(tick(&app) < ordered + 40, "no missile was fired");
         app.update();
     }
     let flight = effects(&app).flights[0].clone();
     assert_eq!(ShotStyle::of(flight.weapon), ShotStyle::Missile);
-    assert_eq!((flight.to, flight.lands_at), (at, flight.tick + 5));
+    assert_eq!((flight.to, flight.lands_at), (at, flight.tick + 10));
     run_until(&mut app, flight.lands_at);
     let blast = effects(&app).blasts.first().cloned().expect("the burst");
     assert_eq!((blast.tick, blast.at, blast.radius), (flight.lands_at, at, 32.0));
@@ -561,7 +561,7 @@ fn a_rocketmans_missile_bursts_in_a_ring_of_its_shooters_colour() {
     let locked = tick(&app);
     let burst = |app: &App| (effects(app).blasts.iter()).find(|b| b.tick > flight.lands_at).cloned();
     while burst(&app).is_none() {
-        assert!(tick(&app) < locked + 120, "no locked missile burst");
+        assert!(tick(&app) < locked + 240, "no locked missile burst");
         app.update();
     }
     let blast = burst(&app).unwrap();

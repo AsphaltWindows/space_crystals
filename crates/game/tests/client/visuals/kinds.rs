@@ -244,7 +244,7 @@ fn a_popup_turret_is_an_outline_while_lowered_and_its_barrel_comes_out_as_it_ris
             SpawnAt::Point(Vec2::new(736.0 + 224.0, 480.0)),
         ),
     );
-    updates(&mut app, 4);
+    updates(&mut app, 8);
     assert!(
         matches!(state(&app), Some(sc_sim::popup::PopUp::Rising(_))),
         "{:?}",
@@ -265,7 +265,7 @@ fn a_popup_turret_is_an_outline_while_lowered_and_its_barrel_comes_out_as_it_ris
         "part of the way out: {}",
         transform.scale.x
     );
-    updates(&mut app, 8);
+    updates(&mut app, 16);
     assert!(matches!(state(&app), Some(sc_sim::popup::PopUp::Raised { .. })));
     assert_eq!(barrels(&mut app)[0].1.scale, Vec3::ONE, "all the way out");
     assert_eq!(

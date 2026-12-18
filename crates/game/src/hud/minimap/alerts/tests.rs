@@ -46,7 +46,10 @@ fn an_area_pings_once_every_ten_seconds() {
     assert!(alerts.alert(P1, SPOT, 100 + F.ping_throttle_ticks, &F), "10 s on");
     assert_eq!(alerts.made, 4);
     let pings: Vec<_> = alerts.pings().iter().map(|p| (p.player, p.tick)).collect();
-    assert_eq!(pings, [(P1, 100), (P2, 101), (P1, 102), (P1, 260)]);
+    assert_eq!(
+        pings,
+        [(P1, 100), (P2, 101), (P1, 102), (P1, 100 + F.ping_throttle_ticks)]
+    );
 }
 
 /// The pings are kept for the throttle for 10 s, and forgotten then: they neither show nor throttle any more.
@@ -96,7 +99,7 @@ fn the_ring_shrinks_and_fades_for_two_seconds() {
     assert!(size > RING_END_PX && size < RING_END_PX + 1.0 && alpha < 0.02);
     assert_eq!(ring_at(F.ping_ticks as f32, F.ping_ticks), None);
     assert_eq!(ring_at(F.ping_ticks as f32 * 3.0, F.ping_ticks), None);
-    assert_eq!(F.ping_ticks, 32, "2 s at 16 ticks a second");
+    assert_eq!(F.ping_ticks, 64, "2 s at 32 ticks a second");
 }
 
 /// A new sim (a restart, a play-test) starts with no pings and no latest alert; the same sim keeps them.

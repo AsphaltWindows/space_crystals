@@ -68,9 +68,9 @@ fn the_defense_systems_q_builds_then_places_a_missile_turret() {
     assert_eq!(button(&mut app, q()), Some((c(PlaceReady(TURRET)), Disabled, "Place")));
     assert_eq!(button(&mut app, X), Some((c(CancelConstruction), Common, "Cancel")));
     let (_, first) = bar(&mut app, q()).expect("a progress bar");
-    updates(&mut app, 60);
+    updates(&mut app, 120);
     let (_, later) = bar(&mut app, q()).expect("a progress bar");
-    assert!(later > first + 0.2, "{first} then {later}: 60 of 240 frames");
+    assert!(later > first + 0.2, "{first} then {later}: 120 of 480 frames");
     tap(&mut app, &[], KeyQ);
     assert_eq!(feedback(&app), Some("Still under construction"));
     tap(&mut app, &[], KeyX);

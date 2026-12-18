@@ -66,13 +66,13 @@ fn altar_game() -> App {
         orders(&app).last(),
         Some(&given(&units, OrderKind::Enter(ObjectId(ALTAR)), false))
     );
-    until(&mut app, 300, |app| inside(app, ALTAR).len() == units.len());
+    until(&mut app, 600, |app| inside(app, ALTAR).len() == units.len());
     app
 }
 
 /// Enhanced Constitution queued on a Recruit in the Altar: it exits augmented about 3 s later. A Recruit right-clicked
 /// into the Altar; with the Altar selected, Q, Q, Q (AugmentMenu\[Recruit\], its Unaugmented tile, Enhanced
-/// Constitution) queues the order for 25 Space Crystals, and the Recruit comes out 48 frames later, 3 s at 16 a second,
+/// Constitution) queues the order for 25 Space Crystals, and the Recruit comes out 96 frames later, 3 s at 32 a second,
 /// with Enhanced Constitution, at 65 MaxHP and full (`factions/cults/augmentation.md > Constitution and Metabolism`).
 #[test]
 fn q_q_q_gives_a_recruit_enhanced_constitution_3_s_later() {
@@ -85,7 +85,7 @@ fn q_q_q_gives_a_recruit_enhanced_constitution_3_s_later() {
     set_crystals(&mut app, 1000);
     select_units(&mut app, &[RECRUIT_ID]);
     right_click(&mut app, ALTAR_AT, &[]);
-    until(&mut app, 300, |app| inside(app, ALTAR) == [RECRUIT_ID]);
+    until(&mut app, 600, |app| inside(app, ALTAR) == [RECRUIT_ID]);
     click(&mut app, ALTAR_AT, &[]);
     tap(&mut app, &[], KeyQ);
     tap(&mut app, &[], KeyQ);
@@ -94,11 +94,11 @@ fn q_q_q_gives_a_recruit_enhanced_constitution_3_s_later() {
     input(&mut app).tap_key(KeyQ);
     let mut frames = 0;
     while !on_map(&app, RECRUIT_ID) {
-        assert!(frames < 100, "out within 100 frames");
+        assert!(frames < 400, "out within 400 frames");
         app.update();
         frames += 1;
     }
-    assert_eq!(frames, 1 + 48, "the press's frame, which sends it, then 3 s");
+    assert_eq!(frames, 1 + 96, "the press's frame, which sends it, then 3 s");
     assert_eq!(bank(&app), 1000 - 25);
     let augmented = Augmentation::of(Constitution);
     assert_eq!(out(&app, RECRUIT_ID), (RECRUIT, augmented, Some(65.0), Some(65.0)));
@@ -138,12 +138,12 @@ fn out(app: &App, id: u32) -> (ObjectKind, Augmentation, Option<f32>, Option<f32
     (o.kind, o.augmentation, o.hp, o.max_hp_with(sim.research()))
 }
 
-/// One augmentation (`> Altar > Augmentation Orders`: 25 Space Crystals, 48 frames, a placeholder), by keys: the
+/// One augmentation (`> Altar > Augmentation Orders`: 25 Space Crystals, 96 frames, a placeholder), by keys: the
 /// DefaultState shows each type with its count, the Recruit's and the Gunner's greyed, saying so, and X greyed with
 /// nothing to cancel; W opens AugmentMenu\[Militant\], its Unaugmented tile 3 and the others 0; Q opens
 /// AugmentMenu\[Militant, Unaugmented\]: the augment tiles, A Release, Z Back. Q
 /// queues one order for 25 Space Crystals, the menu staying open, and the InfoPanel shows it under way and the queue;
-/// the Militant that went in first comes out of side C 48 frames later with Enhanced Constitution, MaxHP 65
+/// the Militant that went in first comes out of side C 96 frames later with Enhanced Constitution, MaxHP 65
 /// (`factions/cults/augmentation.md > Constitution and Metabolism`), and walks to the rally point the right-click set.
 /// Z goes back a stage at a time, the counts following.
 #[test]
@@ -228,7 +228,7 @@ fn w_q_q_augments_a_militant_which_walks_to_the_rally_point() {
     let mut events = Vec::new();
     let mut frames = 0;
     while !on_map(&app, first_in) {
-        assert!(frames < 200, "out within 200 frames");
+        assert!(frames < 400, "out within 400 frames");
         app.update();
         frames += 1;
         let sim = app.world().resource::<SimRes>();
@@ -239,7 +239,7 @@ fn w_q_q_augments_a_militant_which_walks_to_the_rally_point() {
             let lines = [
                 "Inside: 4 / 10",
                 "Free: Recruit 0, Militant 2, Gunner 0, Disciple 1",
-                "Augmenting Militant (Enhanced Constitution): 2%", // 1 frame of 48
+                "Augmenting Militant (Enhanced Constitution): 1%", // 1 frame of 96
                 "Queue: Enhanced Constitution (1 / 10)",
                 "Rally point: ground",
             ];
@@ -264,13 +264,13 @@ fn w_q_q_augments_a_militant_which_walks_to_the_rally_point() {
     let produced = (events.iter()).find_map(|(at, e)| (*e == produced).then_some(*at));
     assert_eq!(
         produced.zip(queued).map(|(out, queued)| out - queued),
-        Some(47),
-        "out in the 48th tick of its order: 3 s"
+        Some(95),
+        "out in the 96th tick of its order: 3 s"
     );
     assert_eq!(
         frames,
-        1 + 48,
-        "the press's frame, which sends it, then the order's 48 frames"
+        1 + 96,
+        "the press's frame, which sends it, then the order's 96 frames"
     );
     let augmented = Augmentation::of(Constitution);
     assert_eq!(out(&app, first_in), (MILITANT, augmented, Some(65.0), Some(65.0)));
@@ -279,7 +279,7 @@ fn w_q_q_augments_a_militant_which_walks_to_the_rally_point() {
         "out of side C: {}",
         pos(&app, first_in)
     );
-    until(&mut app, 200, |app| pos(app, first_in).distance(RALLY_AT) < 40.0);
+    until(&mut app, 400, |app| pos(app, first_in).distance(RALLY_AT) < 40.0);
 
     assert_eq!(interface(&app), menu, "still open");
     tap(&mut app, &[], KeyZ);
@@ -322,11 +322,11 @@ fn r_releases_the_fully_augmented_x_refunds_and_a_ejects_the_free_units() {
     input(&mut app).tap_key(KeyA);
     let mut frames = 0;
     while !on_map(&app, FULLY_AUGMENTED) {
-        assert!(frames < 16, "out within a second");
+        assert!(frames < 32, "out within a second");
         app.update();
         frames += 1;
     }
-    assert_eq!(frames, 1 + 4, "the press's frame, then the Release's 4 frames: ¼ s");
+    assert_eq!(frames, 1 + 8, "the press's frame, then the Release's 8 frames: ¼ s");
     assert_eq!(bank(&app), 1000, "free");
     let (kind, augmentation, ..) = out(&app, FULLY_AUGMENTED);
     assert_eq!((kind, augmentation), (DISCIPLE, Augmentation::of(Both)), "unchanged");

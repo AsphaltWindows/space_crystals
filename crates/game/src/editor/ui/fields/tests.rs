@@ -131,7 +131,7 @@ fn spawn_value_fields_show_and_commit_the_spawns_values() {
         SpawnSettings::SupplyDeliveryStation {
             starting_supplies: sc_sim::scenario::DEFAULT_STARTING_SUPPLIES,
             delivery_size: sc_sim::scenario::DEFAULT_DELIVERY_SIZE,
-            delivery_interval: 120,
+            delivery_interval: 240,
         }
     );
     assert_eq!(SpawnValue::DeliveryInterval.get(settings), Some("7.5".into()));

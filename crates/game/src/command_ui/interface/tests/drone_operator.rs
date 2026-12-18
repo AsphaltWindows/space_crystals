@@ -173,12 +173,12 @@ fn while_its_drone_is_out_the_operator_holds_still_and_f_waits_for_its_end() {
         },
     );
     let bought = t.sim().tick();
-    t.run(80);
+    t.run(160);
     let buying = panel_of(&t, &one);
     assert_eq!(look(&buying, f), Some(Disabled));
     assert_eq!(why(&buying, f), Some(PURCHASE_UNDER_WAY_TEXT));
     let bar = buying.get(f).and_then(|shown| shown.progress).expect("a bar");
-    assert_eq!((bar.total, bar.ticks_done()), (160, 81));
+    assert_eq!((bar.total, bar.ticks_done()), (320, 161));
     // V, Cancel Purchase, shows only while the drone is bought.
     let v = slot(2, 3);
     assert!(ended.get(v).is_none(), "nothing bought");
@@ -187,7 +187,7 @@ fn while_its_drone_is_out_the_operator_holds_still_and_f_waits_for_its_end() {
         SlotPress::UseAbility(PanelCommand::CancelPurchase, Ability::CancelPurchase)
     );
     assert_eq!(buying.name(v), Some("Cancel Purchase".into()));
-    t.run_until(bought + 159);
+    t.run_until(bought + 319);
     let stocked = panel_of(&t, &one);
     assert_eq!(why(&stocked, f), Some(STOCK_FULL_TEXT));
     assert_eq!(stocked.get(f).and_then(|shown| shown.progress), None);

@@ -66,9 +66,9 @@ fn sight_of(app: &App, player: PlayerId) -> Vec<TilePos> {
 /// Player 1's Disciple channels at the centre of tile (5, 6), its cloud 3 grid units round it; player 2's Militant
 /// stands 9 grid units east, its sight of 7 reaching the cloud's east edge. Player 1 sees the whole cloud; player 2,
 /// shown the game as the local player, sees its edge alone, over the tiles Visible to it. Another Militant of player
-/// 2's, 3.2 grid units east of the Disciple, shoots it from outside the cloud, which releases 8 ticks after its first
+/// 2's, 3.2 grid units east of the Disciple, shoots it from outside the cloud, which releases 16 ticks after its first
 /// hit (`sc_sim::shroud`) and flashes for `LookTuning::release_ticks`. With the channel stopped, the circle lingers
-/// where it was, shown as it was, for `shroud::linger` ticks (a placeholder of 24 frames), then vanishes; its flash
+/// where it was, shown as it was, for `shroud::linger` ticks (a placeholder of 48 frames), then vanishes; its flash
 /// faded, the layer hides.
 #[test]
 fn a_cloud_shows_over_each_player_s_visible_tiles_and_a_release_flashes() {
@@ -139,7 +139,7 @@ fn a_cloud_shows_over_each_player_s_visible_tiles_and_a_release_flashes() {
         }
     }
     let released = released.expect("a release");
-    assert!(released > 8, "8 ticks after the first hit");
+    assert!(released > 16, "16 ticks after the first hit");
     let view = app.world().resource::<ShroudView>();
     assert!(view.texture_writes > writes + 1, "the flash fades tick by tick");
 

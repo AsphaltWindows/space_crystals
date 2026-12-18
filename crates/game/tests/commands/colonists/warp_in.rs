@@ -432,7 +432,7 @@ fn pressing_a_greyed_out_button_says_why() {
     tap(&mut app, &[], KeyW);
     assert!(placing(&app).is_some());
     set_crystals(&mut app, 0);
-    updates(&mut app, 32);
+    updates(&mut app, 64);
     assert_eq!(feedback(&app), None);
     click(&mut app, GROUND, &[]);
     assert_eq!(feedback(&app), Some("Not enough Space Crystals"));

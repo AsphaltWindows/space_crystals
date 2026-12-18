@@ -111,7 +111,7 @@ fn updates(app: &mut App, n: usize) {
 
 /// Long enough (half a second) that the next click or key press doesn't make a double-click or a double tap.
 fn pause(app: &mut App) {
-    updates(app, 8);
+    updates(app, sc_sim::units::secs(0.5) as usize);
 }
 
 /// The virtual keyboard and mouse.

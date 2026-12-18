@@ -68,7 +68,7 @@ fn armory_game() -> App {
     app.update();
     enter(&mut app, &[PLAIN[0], PLAIN[1], CONSTITUTION], ARMORY_1);
     enter(&mut app, &[OTHER_PLAIN], ARMORY_2);
-    until(&mut app, 300, |app| {
+    until(&mut app, 600, |app| {
         inside(app, ARMORY_1).len() == 3 && inside(app, ARMORY_2).len() == 1
     });
     app
@@ -184,7 +184,7 @@ pub(super) fn tick(app: &App) -> Tick {
 /// greyed with nothing to cancel. W opens KindMenu\[Constitution\]: Q Train Militant, W Train Gunner, greyed with no
 /// Gunworks (the gate's refusal, `Requires a Gunworks`), A Release, Z Back. The first A sends one Release, free, the
 /// menu staying open; the second finds no Constitution Recruit left and says so, sending nothing. The Recruit comes out
-/// in the fourth tick of its Release (4 frames, ¼ s at 16 a second), unchanged, and walks to the rally point C set; Z
+/// in the eighth tick of its Release (8 frames, ¼ s at 32 a second), unchanged, and walks to the rally point C set; Z
 /// goes back.
 #[test]
 fn w_shows_one_and_a_releases_the_constitution_recruit_after_a_quarter_second() {
@@ -241,7 +241,7 @@ fn w_shows_one_and_a_releases_the_constitution_recruit_after_a_quarter_second() 
     let mut events = Vec::new();
     let mut frames = 0;
     while !on_map(&app, CONSTITUTION) {
-        assert!(frames < 16, "out within a second");
+        assert!(frames < 32, "out within a second");
         app.update();
         frames += 1;
         events.extend(
@@ -266,11 +266,11 @@ fn w_shows_one_and_a_releases_the_constitution_recruit_after_a_quarter_second() 
     };
     let at = |wanted: &SimEvent| events.iter().find(|(_, e)| e == wanted).map(|(tick, _)| *tick);
     let (queued_at, left_at) = (at(&queued).expect("queued"), at(&left).expect("out"));
-    assert_eq!(left_at - queued_at, 3, "the fourth tick of its Release: ¼ s");
+    assert_eq!(left_at - queued_at, 7, "the eighth tick of its Release: ¼ s");
     assert_eq!(
         frames,
-        1 + 4,
-        "the press's frame, which sends it, then the Release's 4 frames: ¼ s"
+        1 + 8,
+        "the press's frame, which sends it, then the Release's 8 frames: ¼ s"
     );
     let releases = |app: &App| {
         (productions(app).into_iter())

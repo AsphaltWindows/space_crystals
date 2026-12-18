@@ -27,9 +27,9 @@ pub(super) fn bar(app: &mut App, slot: CommandSlot) -> Option<(Entity, f32)> {
         .map(|(fill, shown, _)| (fill, shown.0))
 }
 
-/// The share of its 240 frames the Deployment Center's Generator has done, as the sim counts it.
+/// The share of its 480 frames the Deployment Center's Generator has done, as the sim counts it.
 fn generator_done(app: &App) -> f32 {
-    constructor(app, DC).frames_done().expect("constructing") as f32 / 240.0
+    constructor(app, DC).frames_done().expect("constructing") as f32 / 480.0
 }
 
 /// Order a Generator and stay in DefaultState: E shows a greyed Generator with a filling bar. When it completes, E
@@ -48,12 +48,12 @@ fn e_places_the_generator_without_opening_basic_construction() {
     let e_place = PanelButton::Command(Place(GENERATOR));
     assert_eq!(button(&mut app, e()), Some((e_place, Disabled, "GN")));
     let (fill, first) = bar(&mut app, e()).expect("a progress bar");
-    assert!((first - generator_done(&app)).abs() <= 1.0 / 240.0, "{first}");
-    updates(&mut app, 60);
+    assert!((first - generator_done(&app)).abs() <= 1.0 / 480.0, "{first}");
+    updates(&mut app, 120);
     let (moved, later) = bar(&mut app, e()).expect("a progress bar");
     assert_eq!(moved, fill, "the bar moves on in place");
     assert!(later > first + 0.15, "{first} then {later}");
-    assert!((later - generator_done(&app)).abs() <= 1.0 / 240.0, "{later}");
+    assert!((later - generator_done(&app)).abs() <= 1.0 / 480.0, "{later}");
     tap(&mut app, &[], KeyE);
     assert_eq!(interface(&app), InterfaceState::DefaultState);
     assert_eq!(feedback(&app), Some("Still under construction"));
@@ -102,9 +102,9 @@ fn the_extraction_facilitys_q_fills_then_lights_up() {
     let place = PanelButton::Command(PanelCommand::PlaceReady(PLATE_KIND));
     assert_eq!(button(&mut app, q()), Some((place, Disabled, "Place")));
     let (_, first) = bar(&mut app, q()).expect("a progress bar");
-    updates(&mut app, 100);
+    updates(&mut app, 200);
     let (_, later) = bar(&mut app, q()).expect("a progress bar");
-    assert!(later > first + 0.2, "{first} then {later}: 100 of 400 frames");
+    assert!(later > first + 0.2, "{first} then {later}: 200 of 800 frames");
     run_until_ready(&mut app, EF);
     assert_eq!(button(&mut app, q()), Some((place, Common, "Place")));
     assert_eq!(bar(&mut app, q()), None);

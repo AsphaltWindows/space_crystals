@@ -258,9 +258,9 @@ mod tests {
     #[test]
     fn game_time_counts_whole_seconds() {
         assert_eq!(game_time(0), "0:00");
-        assert_eq!(game_time(15), "0:00");
-        assert_eq!(game_time(16), "0:01");
-        assert_eq!(game_time(960), "1:00");
-        assert_eq!(game_time(16 * 754), "12:34");
+        assert_eq!(game_time(31), "0:00");
+        assert_eq!(game_time(32), "0:01");
+        assert_eq!(game_time(1920), "1:00");
+        assert_eq!(game_time(32 * 754), "12:34");
     }
 }

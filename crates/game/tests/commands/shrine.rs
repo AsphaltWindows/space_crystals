@@ -74,7 +74,7 @@ fn shrine_game(energy: u32, hp: f32) -> App {
     right_click(&mut app, SHRINE_AT, &[]);
     let enter = sc_sim::OrderKind::Enter(ObjectId(SHRINE));
     assert_eq!(orders(&app).last(), Some(&given(&RECRUITS, enter, false)));
-    until(&mut app, 600, |app| inside(app, SHRINE).len() == RECRUITS.len());
+    until(&mut app, 1200, |app| inside(app, SHRINE).len() == RECRUITS.len());
     set_energy(&mut app, SHRINE, energy);
     set_hp(&mut app, MILITANT, hp);
     app
@@ -174,18 +174,18 @@ fn recruits_charge_the_shrine_and_q_heals_at_a_point_in_vision() {
     assert_eq!(said(&app), Some(NOT_ENOUGH_ENERGY_TEXT));
     assert_eq!(interface(&app), InterfaceState::DefaultState);
     let (from, since) = (energy(&app, SHRINE), tick(&app));
-    updates(&mut app, 16);
+    updates(&mut app, 32);
     let ticks = tick(&app) - since;
     assert_eq!(
         energy(&app, SHRINE) - from,
-        ticks as u32 * 8 * ONE / 64,
+        ticks as u32 * 8 * ONE / (4 * sc_sim::units::TICKS_PER_SECOND),
         "8 × 0.25 a second"
     );
     app.update();
     let shown = format!("Energy {} / 200", energy(&app, SHRINE) / ONE);
     assert!(info_lines(&mut app).contains(&shown), "{shown}");
 
-    until(&mut app, 400, |app| energy(app, SHRINE) >= 75 * ONE);
+    until(&mut app, 800, |app| energy(app, SHRINE) >= 75 * ONE);
     app.update();
     assert_eq!(keys(&mut app), [(c(heal), Common), (c(boost), Common)]);
     tap(&mut app, &[], KeyQ);
@@ -219,7 +219,7 @@ fn recruits_charge_the_shrine_and_q_heals_at_a_point_in_vision() {
     assert_eq!(shown, [(MILITANT, Perseverance), (DISCIPLE, Perseverance)]);
     let healed = hp(&app, MILITANT).unwrap();
     assert!(healed > 20.0 && healed < 23.0, "{healed}");
-    updates(&mut app, 16);
+    updates(&mut app, 32);
     let after = hp(&app, MILITANT).unwrap();
     assert!(
         (after - healed - 2.0).abs() < 0.2,
@@ -245,11 +245,11 @@ fn w_boosts_the_disciples_energy_and_a_and_v_let_the_participants_out() {
     assert_eq!(buffs(&app, DISCIPLE), [Empowerment]);
     assert_eq!(buffs(&app, MILITANT), [], "not a Disciple");
     let (from, since) = (energy(&app, DISCIPLE), tick(&app));
-    updates(&mut app, 16);
+    updates(&mut app, 32);
     let ticks = tick(&app) - since;
     assert_eq!(
         energy(&app, DISCIPLE) - from,
-        ticks as u32 * 3 * ONE / 32,
+        ticks as u32 * 3 * ONE / (2 * sc_sim::units::TICKS_PER_SECOND),
         "1.5 a second"
     );
     let heal = PanelCommand::Cast(Perseverance);
@@ -260,7 +260,7 @@ fn w_boosts_the_disciples_energy_and_a_and_v_let_the_participants_out() {
     tap(&mut app, &[], KeyA);
     let release = HoldCommand::ReleaseOne(RecruitKind::Plain);
     assert_eq!(holdings(&app).last(), Some(&(P1, vec![SHRINE], release)));
-    until(&mut app, 60, |app| inside(app, SHRINE).len() == 7);
+    until(&mut app, 120, |app| inside(app, SHRINE).len() == 7);
     let out = *RECRUITS
         .iter()
         .find(|&&id| !inside(&app, SHRINE).contains(&id))
@@ -273,7 +273,7 @@ fn w_boosts_the_disciples_energy_and_a_and_v_let_the_participants_out() {
     );
     tap(&mut app, &[], KeyV);
     assert_eq!(holdings(&app).last(), Some(&(P1, vec![SHRINE], HoldCommand::EjectAll)));
-    until(&mut app, 200, |app| inside(app, SHRINE).is_empty());
+    until(&mut app, 400, |app| inside(app, SHRINE).is_empty());
     let lines = super::temple::lines_of(&mut app, InfoText::Activity);
     assert!(lines.iter().any(|line| line == "Participants: 0 / 8"), "{lines:?}");
 }

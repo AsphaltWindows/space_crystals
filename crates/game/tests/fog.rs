@@ -345,8 +345,8 @@ fn combat_in_the_fog_shows_nothing() {
 
     order(&mut app, P2, 2, OrderKind::Attack(ObjectId(3)));
     let ordered = tick(&app);
-    // The Guard's shot lands after its Aim of 4 ticks.
-    run_until(&mut app, ordered + 6);
+    // The Guard's shot lands after its Aim of 8 ticks.
+    run_until(&mut app, ordered + 10);
     assert!(
         !app.world().resource::<CombatEffects>().tracers.is_empty(),
         "they fight"

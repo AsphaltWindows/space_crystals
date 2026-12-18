@@ -29,10 +29,10 @@ fn constructing(kind: ObjectKind, frames: u32) -> Constructor {
 }
 
 /// The Deployment Center's DefaultState shows E: Place, with the building's icon (its tag, `GN`, the label standing for
-/// it), beside Q and W. While the Generator (240 frames) is constructed E is greyed, with its progress (60 frames done:
-/// a quarter), and says why when pressed; once it is ready E is enabled, without a bar, and enters AwaitingPlacement.
-/// It is hidden while the Deployment Center is idle, and the build menu keeps its slot of the building: Basic's Q still
-/// places it.
+/// it), beside Q and W. While the Generator (480 frames) is constructed E is greyed, with its progress (120 frames
+/// done: a quarter), and says why when pressed; once it is ready E is enabled, without a bar, and enters
+/// AwaitingPlacement. It is hidden while the Deployment Center is idle, and the build menu keeps its slot of the
+/// building: Basic's Q still places it.
 #[test]
 fn the_deployment_centers_e_shows_its_construction_then_places_it() {
     use ButtonLook::{Common, Disabled};
@@ -43,7 +43,7 @@ fn the_deployment_centers_e_shows_its_construction_then_places_it() {
     let idle = panel(&dc, InterfaceState::DefaultState, &with(Constructor::Idle));
     assert_eq!(idle.get(e), None, "hidden while idle");
 
-    let building = panel(&dc, InterfaceState::DefaultState, &with(constructing(GENERATOR, 60)));
+    let building = panel(&dc, InterfaceState::DefaultState, &with(constructing(GENERATOR, 120)));
     assert_eq!(
         shown(&building),
         [
@@ -62,8 +62,8 @@ fn the_deployment_centers_e_shows_its_construction_then_places_it() {
     assert_eq!(
         progress,
         Progress {
-            elapsed: 60 * RATIO_ONE + RATIO_ONE / 4,
-            total: 240
+            elapsed: 120 * RATIO_ONE + RATIO_ONE / 4,
+            total: 480
         }
     );
     assert_eq!(progress.ratio(), 0.25);
@@ -130,20 +130,20 @@ fn a_placement_entered_with_e_goes_back_to_default_state() {
     assert!(!still_valid(placing, &two, true, &ready), "another Deployment Center");
 }
 
-/// The Extraction Facility's Q shows the plate's progress (400 frames: 30 done), then places it, without a bar.
+/// The Extraction Facility's Q shows the plate's progress (800 frames: 60 done), then places it, without a bar.
 #[test]
 fn the_extraction_facilitys_q_shows_its_plates_progress() {
     use ButtonLook::{Common, Disabled};
     use PanelCommand::PlaceReady;
     let ef = Selection::new([(id(3), EF)]);
     let q = slot(0, 0);
-    let building = panel(&ef, InterfaceState::DefaultState, &with(constructing(PLATE, 30)));
+    let building = panel(&ef, InterfaceState::DefaultState, &with(constructing(PLATE, 60)));
     let place = building.get(q).unwrap();
     assert_eq!(
         (place.button, place.look, place.label()),
         (PanelButton::Command(PlaceReady(PLATE)), Disabled, "Place")
     );
-    assert_eq!(place.progress.map(|p| (p.ticks_done(), p.total)), Some((30, 400)));
+    assert_eq!(place.progress.map(|p| (p.ticks_done(), p.total)), Some((60, 800)));
     let ready = panel(
         &ef,
         InterfaceState::DefaultState,

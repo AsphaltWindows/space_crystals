@@ -73,7 +73,7 @@ fn bars(app: &App) -> Vec<f32> {
 }
 
 /// Player 1's scout sees the Hideout's tiles but not the Hideout, hidden while player 2 owns it. Its Tunnel removed,
-/// the Hideout is neutral: player 1 sees it, in the neutral colour, with an HP bar that falls by a quarter of an HP a
+/// the Hideout is neutral: player 1 sees it, in the neutral colour, with an HP bar that falls by an eighth of an HP a
 /// tick (4 a second, of 400). The scout gone, its record shows instead.
 #[test]
 fn a_neutral_hideout_shows_to_everyone_in_the_neutral_colour_its_hp_bar_falling() {
@@ -93,9 +93,9 @@ fn a_neutral_hideout_shows_to_everyone_in_the_neutral_colour_its_hp_bar_falling(
     assert_eq!(owner, None);
     assert!(drawn(&app, HIDEOUT), "player 1 sees it now");
     assert_eq!(rim(&app, HIDEOUT), rgb(None), "in the neutral colour");
-    assert_eq!(bars(&app), [399.75 / 400.0], "a tick of decay");
-    run_until(&mut app, fell + 16);
-    assert_eq!(bars(&app), [395.75 / 400.0], "4 HP a second");
+    assert_eq!(bars(&app), [399.875 / 400.0], "a tick of decay");
+    run_until(&mut app, fell + 32);
+    assert_eq!(bars(&app), [395.875 / 400.0], "4 HP a second");
 
     move_to(&mut app, ObjectId(WATCHER), 20, 12);
     assert!(!drawn(&app, HIDEOUT));
@@ -122,8 +122,8 @@ fn barrels(app: &mut App) -> usize {
 /// (`factions/syndicate/structures/laser_turret.md > When its Tunnel is lost`): [`lost_world_with`] player 2's Laser
 /// Turret on (9, 5), in the Tunnel's area, lowered (auto-targeting is off: it picks no target) and hidden from player
 /// 1, whose scout sees its tile. The Tunnel removed, player 1 sees the turret, an underground outline in the neutral
-/// colour with no barrel, and an HP bar that falls by 0.1875 HP a tick (3 a second, of 300). The scout gone, its record
-/// shows, drawn as the live turret was, lowered: the same mesh (`sc_sim::popup::remembered_lowered`).
+/// colour with no barrel, and an HP bar that falls by 0.09375 HP a tick (3 a second, of 300). The scout gone, its
+/// record shows, drawn as the live turret was, lowered: the same mesh (`sc_sim::popup::remembered_lowered`).
 #[test]
 fn a_neutral_turret_shows_to_everyone_lowered_and_is_remembered_so() {
     let mut app = lost_world_with(ObjectKind::LaserTurret, TilePos::new(9, 5));
@@ -143,9 +143,9 @@ fn a_neutral_turret_shows_to_everyone_lowered_and_is_remembered_so() {
     assert!(drawn(&app, TURRET), "player 1 sees it now");
     assert_eq!(rim(&app, TURRET), rgb(None), "an outline in the neutral colour");
     assert_eq!(barrels(&mut app), 0, "no barrel: it is down");
-    assert_eq!(bars(&app), [299.8125 / 300.0], "a tick of decay");
-    run_until(&mut app, fell + 16);
-    assert_eq!(bars(&app), [296.8125 / 300.0], "3 HP a second");
+    assert_eq!(bars(&app), [299.90625 / 300.0], "a tick of decay");
+    run_until(&mut app, fell + 32);
+    assert_eq!(bars(&app), [296.90625 / 300.0], "3 HP a second");
     let live = mesh_of(&app, TURRET, false);
 
     move_to(&mut app, ObjectId(WATCHER), 20, 12);

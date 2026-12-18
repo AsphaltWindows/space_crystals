@@ -215,7 +215,7 @@ fn the_cults_bar_reads_their_bank_and_unit_control() {
     let figures: Vec<ResourceFigure> = resource_bar(t.sim(), PlayerId(2)).into_iter().map(|(f, _)| f).collect();
     assert_eq!(figures, [SpaceCrystals, CultsUnitControl]);
     assert_eq!(texts(t.sim(), PlayerId(2)), ["Space Crystals 0", "Unit Control 2/20"]);
-    t.run_until(191);
+    t.run_until(383);
     assert_eq!(
         texts(t.sim(), PlayerId(2))[1],
         "Unit Control 3/20",
@@ -228,7 +228,7 @@ fn the_cults_bar_reads_their_bank_and_unit_control() {
         "one out, the next in production"
     );
     t.debug_at(
-        193,
+        385,
         sc_sim::DebugCommand::Remove {
             id: sc_sim::ObjectId(1),
         },
@@ -238,7 +238,7 @@ fn the_cults_bar_reads_their_bank_and_unit_control() {
     assert!(texts(t.sim(), PlayerId(3)).is_empty());
 }
 
-/// A Hall on open Plane has made 19 Recruits by tick 3648, when its 20th starts: at 19/20 with a Recruit in
+/// A Hall on open Plane has made 19 Recruits by tick 7296, when its 20th starts: at 19/20 with a Recruit in
 /// production the HUD shows 20/20, and the bar reads 20/20, as it does once that one is out.
 #[test]
 fn at_19_with_a_recruit_in_production_the_bar_reads_20_of_20() {
@@ -247,7 +247,7 @@ fn at_19_with_a_recruit_in_production_the_bar_reads_20_of_20() {
         .faction(PlayerId(2), Faction::Cults)
         .spawn(ObjectKind::RecruitmentHall, Some(PlayerId(2)), tile(10, 8))
         .start();
-    t.run_until(19 * 192 - 1);
+    t.run_until(19 * 384 - 1);
     assert_eq!(
         (recruits(&t), texts(t.sim(), PlayerId(2))[1].as_str()),
         (18, "Unit Control 19/20")
@@ -257,7 +257,7 @@ fn at_19_with_a_recruit_in_production_the_bar_reads_20_of_20() {
         (recruits(&t), texts(t.sim(), PlayerId(2))[1].as_str()),
         (19, "Unit Control 20/20")
     );
-    t.run_until(20 * 192);
+    t.run_until(20 * 384);
     assert_eq!(
         (recruits(&t), texts(t.sim(), PlayerId(2))[1].as_str()),
         (20, "Unit Control 20/20")

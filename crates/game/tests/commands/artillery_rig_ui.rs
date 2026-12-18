@@ -1,6 +1,6 @@
 //! The Artillery Rig's UI in the client (`factions/gdo/units/artillery_rig.md`, the vehicle deploy model): the
 //! Factory's R, greyed for want of its 5 Supplies, then paid in both resources and refunded; the mobile Rig's R,
-//! Deploy, greyed while it deploys with the progress on its bar and in the InfoPanel, and the Rig, deployed 48 frames
+//! Deploy, greyed while it deploys with the progress on its bar and in the InfoPanel, and the Rig, deployed 96 frames
 //! on, in its new SelectionGroup, which is active, with R Undeploy; an Attack right-clicked while it deploys, held, and
 //! a Shift-Move dropped as it ends, with feedback; and the deployed Rig's refusal to move, with feedback, until it
 //! undeploys. The panels as plain data are `command_ui::interface::tests::artillery_rig`'s.
@@ -20,7 +20,7 @@ const MOBILE: ObjectKind = ObjectKind::ArtilleryRig;
 const DEPLOYED: ObjectKind = ObjectKind::ArtilleryRigDeployed;
 const DEPLOY: PanelCommand = PanelCommand::VehicleDeploy(DEPLOYED);
 const UNDEPLOY: PanelCommand = PanelCommand::VehicleDeploy(MOBILE);
-const FRAMES: Tick = 48;
+const FRAMES: Tick = 96;
 
 // The objects of [`rig_game`], by id.
 /// Player 1's Artillery Rig, facing east, and its Peacekeeper south of it.
@@ -149,7 +149,7 @@ fn lines(app: &mut App) -> Vec<String> {
 
 /// The group switch (`factions/gdo/units/artillery_rig.md > Modes`): with the Rig and a Peacekeeper selected and the
 /// Rig's group active, its R, "Deploy", a group command, gives it a vehicle deploy order, unqueued. It stays a mobile
-/// Rig for the deploy's 48 frames and is the deployed one from the 48th tick after the one that applied the order; its
+/// Rig for the deploy's 96 frames and is the deployed one from the 96th tick after the one that applied the order; its
 /// group gone, the group it joined is active, not the Peacekeeper's, and R is Undeploy, "Undep.".
 #[test]
 fn r_deploys_the_rig_and_the_group_it_joins_becomes_active_with_r_undeploy() {
@@ -165,7 +165,7 @@ fn r_deploys_the_rig_and_the_group_it_joins_becomes_active_with_r_undeploy() {
     assert_eq!(orders(&app), [given(&[RIG], deploy, false)]);
     let given_in = deploy_given(&app);
     let deployed = until_kind(&mut app, RIG, DEPLOYED);
-    assert_eq!(deployed, given_in + FRAMES, "48 frames");
+    assert_eq!(deployed, given_in + FRAMES, "96 frames");
     app.update();
     assert_eq!(selected(&app), [RIG, PK]);
     assert_eq!(
@@ -195,9 +195,9 @@ fn while_the_rig_deploys_r_is_greyed_and_the_info_panel_shows_the_progress() {
         (PanelButton::Command(DEPLOY), ButtonLook::Disabled)
     );
     let bar = r_bar(&app).expect("a bar");
-    assert_eq!((bar.total, bar.ticks_done()), (48, 24));
+    assert_eq!((bar.total, bar.ticks_done()), (96, 48));
     app.update();
-    let progress = format!("Deploying: {}%", 25 * 100 / 48);
+    let progress = format!("Deploying: {}%", 49 * 100 / 96);
     assert!(lines(&mut app).contains(&progress), "{progress}: {:?}", lines(&mut app));
     tap(&mut app, &[], KeyR);
     assert_eq!(said(&app).map(|(text, _)| text), Some(DEPLOYING_TEXT));
@@ -246,7 +246,7 @@ fn an_attack_right_clicked_while_it_deploys_is_held_and_a_shift_move_dropped_wit
 /// A deployed Rig cannot move (`factions/gdo/units/artillery_rig.md > Modes`). Selected, the deployed Rig's Move is
 /// greyed, `Cannot move while deployed` when pressed, and a right-click on the ground gives no order and says so. Its
 /// R, "Undep.", undeploys it: meanwhile a right-click on the ground gives a Move, held, which the Rig carries out once
-/// it is mobile again, 48 frames on.
+/// it is mobile again, 96 frames on.
 #[test]
 fn the_deployed_rig_refuses_to_move_with_feedback_until_it_undeploys() {
     let mut app = rig_game();
@@ -282,7 +282,7 @@ fn the_deployed_rig_refuses_to_move_with_feedback_until_it_undeploys() {
     let undeployed = until_kind(&mut app, rig, MOBILE);
     assert_eq!(undeployed, deploy_given(&app) + FRAMES);
     assert_eq!(pos(&app, rig), at, "it stood while it undeployed");
-    updates(&mut app, 40);
+    updates(&mut app, 80);
     assert!(pos(&app, rig).distance(at) > 20.0, "it drives off: {}", pos(&app, rig));
 }
 

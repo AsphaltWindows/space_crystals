@@ -64,31 +64,31 @@ fn a_barracks_shows_its_unit_queue_and_rally_point() {
     for _ in 0..3 {
         t.at(2, P1, production(ProductionCommand::Train(PK)));
     }
-    t.run_until(57);
+    t.run_until(113);
     assert_eq!(shown(t.sim()), ["Training Peacekeeper: 50%", "Queue: 3 / 20"]);
     t.at(
-        58,
+        114,
         P1,
         production(ProductionCommand::SetRally(Target::Point(Vec2::new(900.0, 320.0)))),
     );
-    t.run_until(58);
+    t.run_until(114);
     assert_eq!(
         shown(t.sim()),
         ["Training Peacekeeper: 50%", "Queue: 3 / 20", "Rally point: ground"]
     );
     t.at(
-        59,
+        115,
         P1,
         production(ProductionCommand::SetRally(Target::Object(ObjectId(4)))),
     );
-    t.run_until(59);
+    t.run_until(115);
     assert_eq!(shown(t.sim())[2], "Rally point: Peacekeeper (enemy)");
     t.at(
-        60,
+        116,
         P1,
         production(ProductionCommand::SetRally(Target::Object(ObjectId(1)))),
     );
-    t.run_until(230);
+    t.run_until(460);
     let status = t.sim().production_status(BARRACKS).unwrap();
     assert!(status.waiting, "the first one blocks the doorway");
     assert_eq!(
@@ -101,11 +101,11 @@ fn a_barracks_shows_its_unit_queue_and_rally_point() {
     );
     // The building itself clears the rally point.
     t.at(
-        231,
+        461,
         P1,
         production(ProductionCommand::SetRally(Target::Object(BARRACKS))),
     );
-    t.run_until(231);
+    t.run_until(461);
     assert_eq!(shown(t.sim()), ["Training Peacekeeper: 100%", "Queue: 2 / 20"]);
     let generator = ObjectId(3);
     assert_eq!(
@@ -117,7 +117,7 @@ fn a_barracks_shows_its_unit_queue_and_rally_point() {
 
 /// A Barracks whose Peacekeeper waits at 0% for Unit Control says so under the unit, until it starts.
 /// Player 1's Deployment Center (1) and Barracks (2) with 200 Peacekeepers (3 to 202), the cap, far off;
-/// one of them removed gives the room, two frames later at 112 frames to train (the first one is 1% done then).
+/// one of them removed gives the room, two frames later at 224 frames to train (the first one is 1% done then).
 #[test]
 fn a_waiting_barracks_says_what_it_waits_for() {
     let mut builder = ScenarioBuilder::new(&vec![".".repeat(30); 16].join("\n"))
@@ -147,13 +147,13 @@ fn a_waiting_barracks_says_what_it_waits_for() {
         ["Training Peacekeeper: 0%", "Waiting for Unit Control", "Queue: 2 / 20"]
     );
     t.debug_at(12, DebugCommand::Remove { id: ObjectId(3) });
-    t.run_until(13);
+    t.run_until(15);
     assert_eq!(shown(t.sim()), ["Training Peacekeeper: 1%", "Queue: 2 / 20"]);
 }
 
 /// An own constructor shows its construction and its progress, then the building ready to place. Player
-/// 1's Deployment Center (1) constructs a Generator (240 frames at full power: its own +30 power covers
-/// it), which is ready after 240 frames.
+/// 1's Deployment Center (1) constructs a Generator (480 frames at full power: its own +30 power covers
+/// it), which is ready after 480 frames.
 #[test]
 fn a_constructor_shows_its_construction_then_its_ready_building() {
     let dc = ObjectId(1);
@@ -172,17 +172,17 @@ fn a_constructor_shows_its_construction_then_its_ready_building() {
     );
     t.run_until(1);
     assert_eq!(shown(t.sim()), ["Constructing Generator: 0%"]);
-    t.run_until(121);
+    t.run_until(241);
     assert_eq!(shown(t.sim()), ["Constructing Generator: 50%"]);
-    t.run_until(400);
+    t.run_until(800);
     assert_eq!(shown(t.sim()), ["Generator ready to place"]);
 }
 
 /// A Beacon warping in a building shows the building and the Warp In's progress
 /// (`factions/colonists/economy.md > Warp In > HP/Shields Interpolation`) in whole percent rounded down,
 /// and nothing else (functions start at completion); cancelled, a Beacon again, it shows nothing. Player
-/// 1's Beacon (1) warps in a Robo Portal (4 × 4 tiles centred on it, WarpInTime 640 frames) ordered in
-/// tick 1: at the end of tick 288, 288 frames are done, 45%.
+/// 1's Beacon (1) warps in a Robo Portal (4 × 4 tiles centred on it, WarpInTime 1280 frames) ordered in
+/// tick 1: at the end of tick 576, 576 frames are done, 45%.
 #[test]
 fn a_warp_in_shows_its_building_and_its_progress() {
     let beacon = ObjectId(1);
@@ -213,17 +213,17 @@ fn a_warp_in_shows_its_building_and_its_progress() {
     t.at(1, P1, construction(warp_in));
     t.run_until(1);
     assert_eq!(shown(t.sim()), ["Warping in: Robo Portal 0%"]);
-    t.run_until(288);
+    t.run_until(576);
     assert_eq!(shown(t.sim()), ["Warping in: Robo Portal 45%"]);
-    t.at(289, P1, construction(ConstructionCommand::CancelTransform));
-    t.run_until(289);
+    t.at(577, P1, construction(ConstructionCommand::CancelTransform));
+    t.run_until(577);
     assert_eq!(t.sim().object(beacon).unwrap().kind, ObjectKind::Beacon);
     assert_eq!(shown(t.sim()), Vec::<String>::new(), "a Beacon again");
 }
 
 /// `factions/syndicate/tunnel_menus.md > Expansions under construction`. Player 1's Tunnel (1) builds a
-/// Hideout (400 frames) in its area from tick 1: its line names the expansion and its site's progress, a
-/// quarter after 100 frames, until the Tunnel's X cancels it.
+/// Hideout (800 frames) in its area from tick 1: its line names the expansion and its site's progress, a
+/// quarter after 200 frames, until the Tunnel's X cancels it.
 #[test]
 fn a_tunnel_shows_the_expansion_it_builds_and_its_progress() {
     let tunnel = ObjectId(1);
@@ -253,15 +253,15 @@ fn a_tunnel_shows_the_expansion_it_builds_and_its_progress() {
     t.at(1, P1, command(expand));
     t.run_until(1);
     assert_eq!(shown(t.sim()), ["Building Hideout: 0%"]);
-    t.run_until(101);
+    t.run_until(201);
     assert_eq!(shown(t.sim()), ["Building Hideout: 25%"]);
-    t.at(102, P1, command(TunnelCommand::Cancel));
-    t.run_until(102);
+    t.at(202, P1, command(TunnelCommand::Cancel));
+    t.run_until(202);
     assert_eq!(shown(t.sim()), Vec::<String>::new(), "cancelled");
 }
 
-/// Placeholder wording: Player 1's Tunnel (1) upgrades to Tier 2 (480 frames) from tick 1; its line
-/// names the tier and the progress, a quarter after 120 frames, until the Tunnel's X cancels it.
+/// Placeholder wording: Player 1's Tunnel (1) upgrades to Tier 2 (960 frames) from tick 1; its line
+/// names the tier and the progress, a quarter after 240 frames, until the Tunnel's X cancels it.
 #[test]
 fn a_tunnel_shows_the_tier_it_upgrades_to_and_its_progress() {
     let tunnel = ObjectId(1);
@@ -283,10 +283,10 @@ fn a_tunnel_shows_the_tier_it_upgrades_to_and_its_progress() {
     t.at(1, P1, command(TunnelCommand::Upgrade));
     t.run_until(1);
     assert_eq!(shown(t.sim()), ["Upgrading to Tier 2: 0%"]);
-    t.run_until(121);
+    t.run_until(241);
     assert_eq!(shown(t.sim()), ["Upgrading to Tier 2: 25%"]);
-    t.at(122, P1, command(TunnelCommand::Cancel));
-    t.run_until(122);
+    t.at(242, P1, command(TunnelCommand::Cancel));
+    t.run_until(242);
     assert_eq!(shown(t.sim()), Vec::<String>::new(), "cancelled");
 }
 
@@ -316,7 +316,7 @@ fn a_tunnel_shows_its_rally_point() {
 /// player 1's Recruitment Hall in the map's top right corner, its side B open, claims the 49 tiles of its area on the
 /// map, so 49% and a capacity of 9.8, 9 (the part of its area beyond the map edge yields no Recruitable tiles, but
 /// Effectiveness still divides by the full 100, and capacity is rounded down). From its first step its Recruit is in
-/// production at 49 tiles a frame, and counts; out at 392 frames (192 × 100 / 49, rounded up), when its next Recruit
+/// production at 49 tiles a frame, and counts; out at 784 frames (384 × 100 / 49, rounded up), when its next Recruit
 /// starts at once: the Hall's usage is 2. No queue line: a Hall has none to fill.
 #[test]
 fn a_recruitment_hall_shows_its_effectiveness_unit_control_and_recruit() {
@@ -330,7 +330,7 @@ fn a_recruitment_hall_shows_its_effectiveness_unit_control_and_recruit() {
         shown(t.sim()),
         ["Effectiveness: 49% (49/100 tiles)", "Unit Control: 0 / 9"]
     );
-    t.run_until(196);
+    t.run_until(392);
     assert_eq!(
         shown(t.sim()),
         [
@@ -341,14 +341,14 @@ fn a_recruitment_hall_shows_its_effectiveness_unit_control_and_recruit() {
     );
     let rally = ProductionCommand::SetRally(Target::Point(Vec2::new(900.0, 900.0)));
     t.at(
-        197,
+        393,
         P1,
         Command::Production {
             objects: vec![hall],
             command: rally,
         },
     );
-    t.run_until(392);
+    t.run_until(784);
     assert_eq!(
         shown(t.sim()),
         [

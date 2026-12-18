@@ -86,7 +86,7 @@ fn peacekeepers_mid_shot_r_shows_lower_shield_at_once_and_r_again_before_the_sho
         sim.object(ObjectId(n)).unwrap().attack.as_ref().and_then(|a| a.phase)
     };
     let firing = |app: &App| [1, 2].map(|n| matches!(phase(app, n), Some(AttackPhase::Firing { .. })));
-    for _ in 0..40 {
+    for _ in 0..80 {
         if firing(&app) == [true; 2] {
             break;
         }
@@ -98,7 +98,7 @@ fn peacekeepers_mid_shot_r_shows_lower_shield_at_once_and_r_again_before_the_sho
         (events.iter()).any(|e| matches!(e, SimEvent::Attacked { attacker, .. } if *attacker == ObjectId(n)))
     };
     input(&mut app).tap_key(KeyR);
-    let shots = run_collecting(&mut app, 1);
+    let shots = run_collecting(&mut app, 3);
     assert!(landed(&shots, 1) && landed(&shots, 2), "their shots land");
     let cooling = [1, 2].map(|n| phase(&app, n));
     assert_eq!(cooling, [Some(AttackPhase::Cooldown); 2], "mid-shot");
@@ -120,7 +120,7 @@ fn peacekeepers_mid_shot_r_shows_lower_shield_at_once_and_r_again_before_the_sho
             [(PEACEKEEPER, ShieldMode::Lowered); 2]
         );
     }
-    let later = run_collecting(&mut app, 20);
+    let later = run_collecting(&mut app, 40);
     assert!(landed(&later, 1) && landed(&later, 2), "they fight on");
     for n in [1, 2] {
         let current = object_orders(&app, n).current.map(|active| active.order.kind);
@@ -192,7 +192,7 @@ fn the_attack_button_while_lowering_goes_to_every_peacekeeper() {
     click(&mut app, at, &[]);
     let attack = OrderKind::Attack(ObjectId(enemy));
     assert_eq!(orders(&app), [given(&[1, 2], attack, false)]);
-    let (attacks, down) = attacks_and_downs(&mut app, &[1, 2], 2 * T as usize);
+    let (attacks, down) = attacks_and_downs(&mut app, &[1, 2], 4 * T as usize);
     for (n, (attacks, down)) in [1, 2].into_iter().zip(attacks.iter().zip(&down)) {
         assert!(!attacks.is_empty(), "#{n} attacks");
         assert!(

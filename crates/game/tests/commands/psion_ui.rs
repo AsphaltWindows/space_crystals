@@ -35,8 +35,8 @@ const LANCER: u32 = 4;
 pub(super) const GROUND: Vec2 = Vec2::new(1200.0, 1200.0);
 
 /// The ticks [`psion_game`] runs before it hands the game over: the Psion's energy regenerates from its 50 to 125
-/// (0.75 a second), a Disable and a Preservation.
-const CHARGE_TICKS: usize = 1600;
+/// (0.75 a second, 100 s), a Disable and a Preservation.
+const CHARGE_TICKS: usize = sc_sim::units::secs(100.0) as usize;
 
 /// A game of the Colonists against the Syndicate on a flat 64 × 48 map, as [`game`] sets it up, with the Psion
 /// selected, Preservation researched and the Psion charged for a Disable and a Preservation.
@@ -205,7 +205,7 @@ fn r_draws_no_cooldown_and_says_why_it_is_greyed() {
     tap(&mut app, &[], KeyR);
     assert_eq!(feedback(&app), Some(IN_STASIS_TEXT));
     let in_stasis = |app: &App| app.world().resource::<SimRes>().stasis_of(ObjectId(PSION)).is_some();
-    for _ in 0..40 {
+    for _ in 0..80 {
         if !in_stasis(&app) {
             break;
         }

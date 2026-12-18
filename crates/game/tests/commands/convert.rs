@@ -151,7 +151,7 @@ fn press_r(app: &mut App) {
 
 /// Runs ticks until Rifle 3's phase is `wanted`'s, which it must be within a whole sequence.
 fn until(app: &mut App, wanted: fn(Option<AttackPhase>) -> bool) {
-    for _ in 0..20 {
+    for _ in 0..40 {
         if wanted(phase(app, 3)) {
             return;
         }
@@ -258,8 +258,8 @@ fn four_sabres_and_six_rifles_r_gives_ten_rifles_and_r_again_ten_sabres() {
 
 /// Pressed during Firing or Cooldown, Convert is deferred, not rejected
 /// (`factions/colonists/units/weapon_conversion.md > Eligibility`), and the unit's type switches at the press all the
-/// same. Rifle 3, alone selected, shoots Generator 4: through a whole attack sequence (Aim 3, Firing 2, Cooldown 7,
-/// Reload 4 frames), R stays available. With Sabre 1 selected too, Tabbed to the Rifle, R pressed while the Rifle is
+/// same. Rifle 3, alone selected, shoots Generator 4: through a whole attack sequence (Aim 6, Firing 4, Cooldown 14,
+/// Reload 8 frames), R stays available. With Sabre 1 selected too, Tabbed to the Rifle, R pressed while the Rifle is
 /// Firing goes to it alone, and at once it is in the Sabres' group, the ActiveGroup, with the panel's R available,
 /// while it keeps its rifle and is drawn as a Rifle: its shot lands, a rifle's as before (the shot already under way
 /// still finishes), and it waits for its Cooldown. R again before that goes to both: the Sabre converts, and the Rifle,
@@ -276,7 +276,7 @@ fn r_mid_attack_switches_the_group_at_once_and_r_again_drops_the_waiting_convers
     submit(&mut app, P1, attack);
     let mut mid_attack = Vec::new();
     let mut rifle_shots = Vec::new();
-    for _ in 0..20 {
+    for _ in 0..40 {
         rifle_shots.extend(shots_by_3(&mut app, 1));
         let phase = phase(&app, 3);
         assert_eq!(look(&mut app), Some(ButtonLook::Common), "{phase:?}");
@@ -302,7 +302,7 @@ fn r_mid_attack_switches_the_group_at_once_and_r_again_drops_the_waiting_convers
     assert_eq!(abilities(&app), [converted(&[3])], "the ActiveGroup alone");
     assert_eq!(groups(&app), [(SABRE, vec![1, 3], true)], "at the press");
     assert_eq!(
-        shots_by_3(&mut app, 1),
+        shots_by_3(&mut app, 3),
         [rifle_shots[0]],
         "its shot lands, with its rifle"
     );

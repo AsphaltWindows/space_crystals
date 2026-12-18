@@ -84,8 +84,8 @@ fn a_unit_walking_out_of_a_portal_is_drawn_and_picked_above_it() {
         let objects = portal.clone();
         submit(&mut app, Command::Production { objects, command });
     }
-    // Trained in 160 frames, it materializes at the portal's centre and heads north.
-    for _ in 0..200 {
+    // Trained in 320 frames, it materializes at the portal's centre and heads north.
+    for _ in 0..400 {
         if drone(&app).is_some_and(|d| d.pos.y < PORTAL_AT.y - 40.0) {
             break;
         }
@@ -187,13 +187,13 @@ fn a_unit_stuck_half_out_of_a_portal_is_picked_by_a_click() {
         let sabre = sim.objects().find(|o| o.kind == ObjectKind::SabreLegionnaire)?;
         Some((sabre.id, sabre.pos, sabre.mover.as_ref()?.exit))
     };
-    for _ in 0..300 {
+    for _ in 0..600 {
         if sabre(&app).is_some_and(|(_, pos, _)| pos == HALF_OUT) {
             break;
         }
         app.update();
     }
-    updates(&mut app, 10);
+    updates(&mut app, 20);
     let (id, pos, exit) = sabre(&app).expect("trained");
     assert_eq!((pos, exit), (HALF_OUT, Some(ObjectId(PORTAL))), "stuck half out");
     assert!(

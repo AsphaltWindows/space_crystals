@@ -78,7 +78,11 @@ fn orders_flash_and_mark_their_targets_while_selected() {
     app.update();
     assert!(drawn_vertices(&mut app) > plain);
     release_keys(&mut app, &[ShiftLeft]);
-    app.update();
+    // The queued click's flash fades first.
+    updates(
+        &mut app,
+        space_crystals::tuning::feedback::BUILTIN.flash_ticks as usize + 1,
+    );
     assert_eq!(drawn_vertices(&mut app), plain);
 
     click(&mut app, at(5), &[]);

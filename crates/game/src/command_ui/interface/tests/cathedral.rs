@@ -160,7 +160,7 @@ fn the_disciple_greys_its_attack_commands_and_shrouds_with_r() {
     tabbed.cycle(true);
     assert_eq!(recipients(&tabbed, Shroud), [id(2)], "Tab to the next");
     t.order_at(1, player, &[id(1)], OrderKind::Shroud, false);
-    t.run(180);
+    t.run(360);
     let dry = Conditions::of(t.sim(), player, &one);
     let default = panel(&one, InterfaceState::DefaultState, &dry);
     assert_eq!(default.get(slot(0, 3)).map(|shown| shown.look), Some(Disabled));

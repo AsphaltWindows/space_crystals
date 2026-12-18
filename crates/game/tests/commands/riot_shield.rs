@@ -138,13 +138,13 @@ fn shield_visual(app: &mut App, id: u32) -> Option<(Visibility, f32, Entity)> {
         .map(|(_, visibility, transform, parent)| (*visibility, transform.scale.x, parent.parent()))
 }
 
-/// R on Peacekeepers raises shields in 6 ticks, and R on Peacekeeper (Shielded) lowers them (`> Riot Shield > Hotkey`).
-/// The Peacekeepers' R is Raise Shield, labelled `Raise`, next to their Attack; it turns them into Peacekeepers
-/// (Shielded) at the press, their group with them, the sim in the toggle's first tick, and the shield is all the way up
-/// in its sixth. Their panel has Lower Shield, `Lower`, in R and no Attack, and its R turns them back the same way. By
-/// hotkey or by button: an ability, not an order, so no order is given and Shift queues nothing.
+/// R on Peacekeepers raises shields in 12 ticks, and R on Peacekeeper (Shielded) lowers them (`> Riot Shield >
+/// Hotkey`). The Peacekeepers' R is Raise Shield, labelled `Raise`, next to their Attack; it turns them into
+/// Peacekeepers (Shielded) at the press, their group with them, the sim in the toggle's first tick, and the shield is
+/// all the way up in its twelfth. Their panel has Lower Shield, `Lower`, in R and no Attack, and its R turns them back
+/// the same way. By hotkey or by button: an ability, not an order, so no order is given and Shift queues nothing.
 #[test]
-fn r_raises_the_shields_in_six_ticks_and_lowers_them() {
+fn r_raises_the_shields_in_twelve_ticks_and_lowers_them() {
     let mut app = game();
     select_box(&mut app, &[1, 2]);
     let shown = button(&mut app, r()).expect("a button in R");
@@ -170,7 +170,7 @@ fn r_raises_the_shields_in_six_ticks_and_lowers_them() {
         .map(|mode| (SHIELDED, mode, Some(SHIELDED)))
         .collect();
     assert_eq!(up, expected);
-    assert_eq!(up.len(), 6, "up in 6 ticks");
+    assert_eq!(up.len(), 12, "up in 12 ticks");
     assert_eq!(state(&app, 2), (SHIELDED, ShieldMode::Raised));
     assert_eq!(groups(&app), [(SHIELDED, vec![1, 2], true)]);
 
@@ -319,7 +319,7 @@ fn a_mixed_selection_attacks_with_the_units_that_can() {
 }
 
 /// The shield is drawn with its unit's visual while it isn't down, growing to its full size as it goes up, tick by
-/// tick (from the toggle's first, when the unit becomes a Peacekeeper (Shielded), to its sixth, when it is all the
+/// tick (from the toggle's first, when the unit becomes a Peacekeeper (Shielded), to its twelfth, when it is all the
 /// way up); a Guard has none. It is never `Visible` itself, so the fog that hides its unit hides it too (`fog.rs`).
 #[test]
 fn a_shield_is_drawn_while_it_is_not_down() {
