@@ -86,6 +86,7 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
   7. **The user's sign-off** on the animations; then the delivery to the Director.
   - **Sources stay scripts**: every component is a Python script in `art/` run in the live Blender, so it can be reviewed and re-run in git and needs no Git LFS. The render tool remains the judge of game size.
   - **First unit**: the Colonist body (the Legionnaire), whose isometric painting is approved and whose clean round-1 views exist.
+  - **Pipelined** (user, 2026-12-18: "Maybe we can pipeline this process"): a views lane (Codex makes the next units' step-2 views in the background), a model lane (I build the current unit in the live Blender), and the reviewers working on what is built while I build the next part. The user reviews in batches: the next units' views together with the current unit's sign-off.
 
 ## The user's taste and preferences
 
