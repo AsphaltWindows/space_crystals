@@ -20,6 +20,7 @@ Pass the flags with `cargo run -- <flags>`; `cargo run -- --help` lists them. Th
 | `--fast` | Runs as many ticks per frame as fit in 50 ms instead of 16 per second. Screenshots are unchanged. |
 | `--no-debug` | Runs the game with debug commands off (the setup's `SimConfig`), as a real match will; they are on by default. |
 | `--unexplored` | Starts the map unexplored (`SimConfig::start_explored` off); by default a game and an editor play-test start with every tile explored (*Vision*). Not with `--replay` (a replay records its options). |
+| `--no-jitter` | Starts with the infantry's start jitter off (`SimConfig::start_jitter` off): infantry ordered together set off together. By default a game and an editor play-test start with it on, each StrideMovement unit waiting 0 to 2 ticks when a command's order sets it off (*Movement and collision*). Not with `--replay` (a replay records its options). |
 | `--screenshot <tick>:<path>` | Saves a PNG of exactly that tick. Repeatable, in any order; creates parent dirs. |
 | `--exit-at-tick <n>` | Exits at tick `n`, after its screenshots. Windowless runs default to the last screenshot's, or else to the `--replay`'s end; with an `--input-script`, they also end once the script is over (see its row). With `--menu` and a script, `n` counts the ticks of the first game the script starts (the menus stay at tick 0), so `--exit-at-tick 0` exits as soon as that game starts. |
 | `--dump-state <path>` | Writes the state as JSON when the run ends (fields below). |

@@ -1,4 +1,4 @@
-//! Golden hashes (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): sixty-one small
+//! Golden hashes (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`): sixty-eight small
 //! games, defined below and in
 //! `colonists.rs`, `syndicate.rs`, `cults.rs` and the others and recorded as replays in `tests/golden/`, each with the
 //! state hash at tick 0, every 32 ticks and at its end (`harness.rs`). A run must give the blessed hashes: a change
@@ -55,7 +55,9 @@
 //! trained, four Dragonflies landing on its slots by their landing approach, a raid on four Sparrows with a missile
 //! each, home by themselves to land and rearm, and a sortie), `supplies.rs` (a Supply Tower's free chopper on its
 //! schedule, a trained one attached to a Tower without one, sharing a station with a Syndicate Agent, and the GDO's
-//! Supplies spent) and below (the Riot Shield game), and every test is below.
+//! Supplies spent), `start_jitter.rs` (twelve Peacekeepers sent across a small map with the start jitter on,
+//! setting off over three ticks, and redirected while walking, each walking on for its wait) and below (the Riot
+//! Shield game), and every test is below.
 
 mod air;
 mod airfield;
@@ -87,6 +89,7 @@ mod prayer_mobile;
 mod research;
 mod shrine;
 mod shroud;
+mod start_jitter;
 mod supplies;
 mod syndicate;
 mod syndicate_air;
@@ -564,4 +567,9 @@ fn golden_colonists_psion() {
 #[test]
 fn golden_colonists_carrier() {
     golden("colonists_carrier", colonists::carrier);
+}
+
+#[test]
+fn golden_start_jitter() {
+    golden("start_jitter", start_jitter::start_jitter);
 }

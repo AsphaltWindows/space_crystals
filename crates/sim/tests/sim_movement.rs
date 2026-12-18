@@ -22,6 +22,7 @@ mod oriented;
 #[path = "path_knowledge/main.rs"]
 mod path_knowledge;
 mod queued_group_destinations;
+mod start_jitter;
 mod stride;
 #[path = "tracked/main.rs"]
 mod tracked;

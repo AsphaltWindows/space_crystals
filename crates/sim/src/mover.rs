@@ -54,29 +54,37 @@ impl cap::Capability for MoverCapability {
     }
 
     fn forget(&self, o: &mut cap::Object, gone: &cap::Gone) {
-        // There is no walk to where the target was last seen (it went on there without an order: `behaviours_soak`'s
-        // seed 17); a walk to a remembered target outlives the target, as its order does. A back-off from a
-        // target inside the unit's MinRange, the one walk to a point left, ends at the unit's next turn in 5a, as any
-        // move left over from an order (`orders::engage::idle`, or the start of its next order).
-        if let Some(mover) = &mut o.mover
-            && let MoveGoal::Object { id, .. } = mover.goal
-            && gone.is(id)
-        {
-            mover.finish(MoveStatus::TargetLost);
-        }
-        // The building whose doorway a unit stood in: nothing is left to overlap, nor to leave along. `core/entities.md >
-        // Structure Type > Exit Doorway` says the unit walks out toward its rally point, or straight out of the exit side
-        // with none, but not what happens when the building
-        // goes meanwhile. The Director's reading: one walking out without a goal stands where it is, as one
-        // that has walked out does (`movement`), and one walking out toward its rally point goes on there.
-        if let Some(mover) = &mut o.mover
-            && mover.exit.is_some_and(|id| gone.is(id))
-        {
-            mover.exit = None;
-            mover.exit_heading = None;
-            if mover.goal == MoveGoal::None && mover.sidestep.is_none() && mover.momentum == glam::Vec2::ZERO {
-                crate::movement::stand(mover);
+        if let Some(mover) = &mut o.mover {
+            // The walk of a unit waiting to set off forgets as the unit does (`crate::jitter`).
+            if let Some(wait) = &mut mover.jitter.wait {
+                forget(&mut wait.walk, gone);
             }
+            forget(mover, gone);
+        }
+    }
+}
+
+/// The capability's `forget` for one mover: a unit's own, or the walk it carries on with while it waits to set off.
+fn forget(mover: &mut Mover, gone: &cap::Gone) {
+    // There is no walk to where the target was last seen (it went on there without an order: `behaviours_soak`'s
+    // seed 17); a walk to a remembered target outlives the target, as its order does. A back-off from a
+    // target inside the unit's MinRange, the one walk to a point left, ends at the unit's next turn in 5a, as any
+    // move left over from an order (`orders::engage::idle`, or the start of its next order).
+    if let MoveGoal::Object { id, .. } = mover.goal
+        && gone.is(id)
+    {
+        mover.finish(MoveStatus::TargetLost);
+    }
+    // The building whose doorway a unit stood in: nothing is left to overlap, nor to leave along. `core/entities.md >
+    // Structure Type > Exit Doorway` says the unit walks out toward its rally point, or straight out of the exit side
+    // with none, but not what happens when the building
+    // goes meanwhile. The Director's reading: one walking out without a goal stands where it is, as one
+    // that has walked out does (`movement`), and one walking out toward its rally point goes on there.
+    if mover.exit.is_some_and(|id| gone.is(id)) {
+        mover.exit = None;
+        mover.exit_heading = None;
+        if mover.goal == MoveGoal::None && mover.sidestep.is_none() && mover.momentum == glam::Vec2::ZERO {
+            crate::movement::stand(mover);
         }
     }
 }
@@ -96,6 +104,7 @@ use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
 use crate::ids::ObjectId;
+use crate::jitter::Jitter;
 use crate::nav::PathGroup;
 use crate::progress::Progress;
 use crate::ruleset::rules;
@@ -370,6 +379,10 @@ pub struct Mover {
     /// leg and a stop end it. Left out of files and of the hash while unset (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "is_false")]
     pub through: bool,
+    /// The start jitter's mark and wait of a StrideMovement unit (`crate::jitter`). Clear unless the game's option
+    /// is on; left out of files and of the hash while clear (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "Jitter::is_clear")]
+    pub jitter: Jitter,
     /// A point its behaviour asks the unit to turn toward in place in this tick, standing: the OrientationChannel's
     /// Turning (`systems/controls/action_channels.md > OrientationChannel`). A unit whose turret's arc is less than a
     /// full turn so turns to the heading of its way to a firing position, where that way turns where it stands
@@ -465,6 +478,7 @@ impl Default for Mover {
             creep_to: None,
             brake: false,
             field: None,
+            jitter: Jitter::default(),
         }
     }
 }
@@ -494,6 +508,10 @@ impl Mover {
         self.reverses = false;
         self.approach = None;
         self.through = false;
+        // The first leg of an order begun while marked is the unit's set-off (`crate::jitter`).
+        if self.jitter.fresh {
+            self.jitter.went = true;
+        }
     }
 
     /// The leg that just began ([`Mover::go_to`]) never counts as arrived behind standing units
@@ -528,6 +546,8 @@ impl Mover {
         self.locomotion = Locomotion::Stationary;
         self.orientation = Orientation::Maintaining;
         self.stride = 0.0;
+        // A stopped unit has nothing to carry on with (`crate::jitter`).
+        self.jitter.wait = None;
     }
 
     /// The current goal ends with `status` (`Arrived`, `Failed` or `TargetLost`): no goal, no path, standing still.

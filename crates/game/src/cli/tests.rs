@@ -4,10 +4,12 @@ fn args(s: &str) -> Vec<String> {
     s.split_whitespace().map(str::to_string).collect()
 }
 
-/// The game's options without flags: debug commands on, and the map explored from the start.
+/// The game's options without flags: debug commands on, the map explored from the start, and the infantry's start
+/// jitter.
 const DEFAULT_OPTIONS: SimConfig = SimConfig {
     debug: true,
     start_explored: true,
+    start_jitter: true,
     ..SimConfig::DEBUG
 };
 
@@ -69,6 +71,7 @@ fn unexplored_starts_the_map_unexplored() {
         SimConfig {
             debug: false,
             start_explored: false,
+            start_jitter: true,
             ..SimConfig::default()
         }
     );
@@ -77,6 +80,23 @@ fn unexplored_starts_the_map_unexplored() {
         "the play-tests follow the game's default"
     );
     assert!(!config("--editor --unexplored").start_explored);
+}
+
+/// The client starts its games with the infantry's start jitter (`systems/units.md > StrideMovement > Rules`), and
+/// `--no-jitter` turns it off, in a game and in the editor's play-tests alike; a replay keeps its recorded options
+/// (`a_replay_plays_back_with_its_own_scenario_and_options`).
+#[test]
+fn no_jitter_turns_the_start_jitter_off() {
+    let config = |flags: &str| into_config(parse(&args(flags)).unwrap()).unwrap().scenario.setup.config;
+    assert!(config("").start_jitter && config("--editor").start_jitter);
+    assert!(!config("--no-jitter").start_jitter && !config("--editor --no-jitter").start_jitter);
+    assert_eq!(
+        config("--no-jitter --unexplored"),
+        SimConfig {
+            debug: true,
+            ..SimConfig::default()
+        }
+    );
 }
 
 #[test]
@@ -452,6 +472,7 @@ fn a_replay_plays_back_with_its_own_scenario_and_options() {
         "--editor",
         "--no-debug",
         "--unexplored",
+        "--no-jitter",
         "--commands c.json",
         "--record r.json",
         "--headless --exit-at-tick 11",

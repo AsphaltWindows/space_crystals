@@ -302,6 +302,7 @@ impl StateHash for SimConfig {
             full_vision,
             power_free,
             defeat_when_nothing_left,
+            start_jitter,
         } = self;
         debug.hash(h);
         // Each only while it is on, under a tag of its own, so that the games without it hash as they did.
@@ -310,6 +311,7 @@ impl StateHash for SimConfig {
             (2, full_vision),
             (3, power_free),
             (4, defeat_when_nothing_left),
+            (5, start_jitter),
         ] {
             if *on {
                 h.tag(tag);
@@ -394,6 +396,10 @@ mod tests {
             },
             SimConfig {
                 start_explored: true,
+                ..off
+            },
+            SimConfig {
+                start_jitter: true,
                 ..off
             },
         ];

@@ -54,6 +54,8 @@ pub struct CliOptions {
     /// `--unexplored`: the map starts unexplored, not Explored for every player (design,
     /// `SimConfig::start_explored`).
     pub unexplored: bool,
+    /// `--no-jitter`: the infantry set off together, without the start jitter (design, `SimConfig::start_jitter`).
+    pub no_jitter: bool,
     pub screenshots: Vec<ScreenshotRequest>,
     pub exit_at_tick: Option<Tick>,
     pub dump_state: Option<PathBuf>,
@@ -104,6 +106,7 @@ impl Default for CliOptions {
             fast: false,
             debug: true,
             unexplored: false,
+            no_jitter: false,
             screenshots: Vec::new(),
             exit_at_tick: None,
             dump_state: None,
@@ -154,6 +157,7 @@ pub fn parse(args: &[String]) -> Result<CliOptions, String> {
             "--fast" => options.fast = true,
             "--no-debug" => options.debug = false,
             "--unexplored" => options.unexplored = true,
+            "--no-jitter" => options.no_jitter = true,
             "--screenshot" => options.screenshots.push(parse_screenshot(&value()?)?),
             "--exit-at-tick" => options.exit_at_tick = Some(parse_tick(&value()?)?),
             "--dump-state" => options.dump_state = Some(value()?.into()),
@@ -227,11 +231,12 @@ pub fn into_config(mut options: CliOptions) -> Result<AppConfig, String> {
     }
     if playback.is_none() {
         // A replay keeps the recorded game's options: only with them does it play out the same. The client starts its
-        // games with the map explored, unless `--unexplored`; the editor's play-tests take the
-        // options too.
+        // games with the map explored, unless `--unexplored`, and with the infantry's start jitter, unless
+        // `--no-jitter`; the editor's play-tests take the options too.
         scenario.setup.config = SimConfig {
             debug: options.debug,
             start_explored: !options.unexplored,
+            start_jitter: !options.no_jitter,
             ..scenario.setup.config
         };
     }
@@ -439,6 +444,7 @@ fn playback_source(options: &CliOptions, path: &Path) -> Result<PlaybackSource, 
         (options.factions.is_some(), "--factions"),
         (!options.debug, "--no-debug"),
         (options.unexplored, "--unexplored"),
+        (options.no_jitter, "--no-jitter"),
         (options.commands.is_some(), "--commands"),
         (!options.ai.is_empty(), "--ai"),
     ];

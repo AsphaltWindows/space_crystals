@@ -300,6 +300,10 @@ pub fn build_launch(
 ) -> Result<Launch, String> {
     let map = choice.map.clone().ok_or("the map can't be read")?;
     let mut setup = GameSetup::skirmish(&map, &factions, seed).map_err(|e| e.to_string())?;
+    // The map explored (`core/vision.md > Starting exploration`: on by default) and the infantry's start jitter, on
+    // in every game the client launches (`SimConfig::start_explored`, `SimConfig::start_jitter`).
+    setup.config.start_explored = true;
+    setup.config.start_jitter = true;
     for (player, name) in setup.players.iter_mut().zip(player_names(profile)) {
         player.name = name;
     }

@@ -62,8 +62,8 @@ as its error.
   `air.rs`, `anti_air.rs`, `vehicles.rs`, `hand_of_heaven.rs`, `prayer_mobile.rs`, `syndicate_vehicles.rs`, `drones.rs`,
   `defense.rs`, `factory.rs`, `syndicate_air.rs`, `artillery.rs`, `syndicate_null_chamber.rs`, `mirage.rs`,
   `airfield.rs`, `syndicate_sludge.rs`, `syndicate_smoke.rs`, `syndicate_transport.rs`, `syndicate_burrow.rs`,
-  `syndicate_specter.rs`, `dragonflies.rs`, `supplies.rs` and `main.rs`, the recording and the comparison in
-  `harness.rs`): sixty-four games, a 3v3 duel, a 40-unit AttackMove battle, a 12-unit group move through a choke, a
+  `syndicate_specter.rs`, `dragonflies.rs`, `supplies.rs`, `start_jitter.rs` and `main.rs`, the recording and the comparison in
+  `harness.rs`): sixty-eight games, a 3v3 duel, a 40-unit AttackMove battle, a 12-unit group move through a choke, a
   patrol that meets an enemy, a chase lost in the fog, three Peacekeepers that raise their Riot Shields
   (`Command::Ability`; one turns back half-way), walk up to a Guard under fire and lower them to kill it, and
   `gdo_opening` (`dev_skirmish` from its real start, to 2:45; player 1 plays the fastest clean Barracks and rallies ten
@@ -77,7 +77,7 @@ as its error.
   `gdo_artillery` (below), `syndicate_null_chamber` (below), `cults_mirage` (below), `gdo_air` (below),
   `syndicate_sludge` (below), `syndicate_transport` (below), `syndicate_burrow`, `syndicate_specter`, `gdo_dragonflies`
   (below), `gdo_supplies` (below), `gdo_research` (below), `gdo_labs` (below), `syndicate_research`, `cults_research`,
-  `colonists_research` (below) and `syndicate_grenade` (below), are
+  `colonists_research` (below), `syndicate_grenade` (below) and `start_jitter` (below), are
   blessed as replays with a checkpoint every 32 ticks and at the end, in `crates/sim/tests/golden/<name>.json`. Another,
   `area_attacks`, is a unit test (`combat/projectiles/golden.rs`), as it plays test throwers (`combat::testing`):
   grenades in flight, blasts over a hidden Hideout and a group, an Attack Ground. Its file is
@@ -331,7 +331,7 @@ as its error.
   the Guards in its circle for exactly 160 frames and never the vehicle, R is refused with `Reject::NoSonicGrenade`
   after
   the throw, and the first Grenadier, in the Tunnel Network with a Vault (`factions/syndicate/structures/vault.md`),
-  comes out carrying its grenade and throws it again (`during`, `expect`). The ignored `tests/skirmish_soak.rs` plays
+  comes out carrying its grenade and throws it again (`during`, `expect`). In `start_jitter` (to 0:20, the option `SimConfig::start_jitter` on, seed 7) twelve Peacekeepers are ordered as one group to a point due east at tick 4 and re-ordered while walking to a point to the north-east at tick 44 (`systems/units.md > StrideMovement > Rules`, Start jitter): the draws of both orders include waits of 0, 1 and 2 ticks, each unit stands until tick 4 plus its wait and sets off then, from tick 44 each walks on along its old path for its wait without turning and then turns, each new order is the unit's at once, and at the end all stand idle within 2 tiles of the point. The ignored `tests/skirmish_soak.rs` plays
   the Colonists' two players for 10 minutes, twice, until player 1's field runs out: the movement invariants and the
   books every tick, no dangling id, no order stuck in one step beyond a bound (a waiting Drone re-checks within 1 s
   once its patch is free), the field's 12000 crystals all delivered, no game end, and the hash every 64 ticks equal over

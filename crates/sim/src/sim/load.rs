@@ -94,6 +94,9 @@ pub(super) struct SimState {
     next_id: u32,
     rng: Rng,
     config: SimConfig,
+    /// Optional, so that states saved before the start jitter still load, and those of games without it.
+    #[serde(default)]
+    jitter_seed: Option<u64>,
     next_group: u32,
     nav_version: u32,
     auto_targeting: bool,
@@ -128,6 +131,7 @@ impl TryFrom<SimState> for Sim {
             next_id,
             rng,
             config,
+            jitter_seed,
             next_group,
             nav_version,
             auto_targeting,
@@ -240,6 +244,7 @@ impl TryFrom<SimState> for Sim {
             next_id,
             rng,
             config,
+            jitter_seed,
             next_group,
             nav_version,
             auto_targeting,

@@ -10,6 +10,8 @@ use super::steps::Run;
 use super::world::{Unit, World};
 use super::{ActiveOrder, Order, OrderGroup, OrderKind, Orders, engage, gather, target_lock, turret};
 use crate::ids::ObjectId;
+use crate::jitter::{self, Jitter, Wait};
+use crate::mover::Mover;
 use crate::object::Object;
 use crate::shroud::{self, Member};
 use crate::{aircraft, combat, tether, toggle};
@@ -84,6 +86,11 @@ pub(crate) fn update(
         if mover.launching() || falling {
             continue;
         }
+        // The start jitter (`crate::jitter`): the walk a marked unit carries on with if it sets off in this turn, a new
+        // order to start or the one it began while marked still to set off on.
+        mover.jitter.went = false;
+        let walk =
+            (mover.jitter.marked && (mover.jitter.fresh || !orders.queue.is_empty())).then(|| Jitter::snapshot(mover));
         let mut unit = Unit {
             id: o.id,
             owner: o.owner,
@@ -110,6 +117,7 @@ pub(crate) fn update(
         };
         reach.begin_unit();
         update_unit(orders, &mut unit, world, &mut claims, reach);
+        set_off(unit.mover, unit.id, walk, world);
         let backs_off = orders.current.as_ref().and_then(engage::backing_off_from);
         turret::run(&mut unit, backs_off, world);
         dropped.extend(unit.dropped.drain(..).map(|kind| (unit.id, kind)));
@@ -117,6 +125,25 @@ pub(crate) fn update(
         channelling.extend(shroud::member(o));
     }
     (channelling, dropped)
+}
+
+/// The start jitter at the end of a unit's turn (`crate::jitter`): a unit that set off on an order in it
+/// (`Mover::go_to` while `Jitter::fresh`) loses its mark and draws its wait; it carries on with `walk`, its movement as
+/// the turn found it, until the wait ends.
+fn set_off(mover: &mut Mover, id: ObjectId, walk: Option<Mover>, world: &World) {
+    let state = &mut mover.jitter;
+    if !std::mem::take(&mut state.went) {
+        return;
+    }
+    state.marked = false;
+    state.fresh = false;
+    let wait = world.jitter_seed.map_or(0, |seed| jitter::draw(seed, world.tick, id));
+    state.wait = walk.filter(|_| wait > 0).map(|walk| {
+        Box::new(Wait {
+            until: world.tick + wait,
+            walk,
+        })
+    });
 }
 
 pub(super) fn update_unit(
@@ -138,6 +165,8 @@ pub(super) fn update_unit(
             // No order left: the unit keeps its last move's outcome, and looks after itself. A Target Lock left
             // without its order ends (`target_lock`).
             unit.end_target_lock();
+            // Its moves of its own are no set-off on an order (`crate::jitter`).
+            unit.mover.jitter.fresh = false;
             // An armed Prism picks its own targets in phase 5e, as a structure does (`crate::relay`).
             if !unit.picks_own {
                 engage::idle(unit, &mut orders.auto, world);
@@ -145,6 +174,8 @@ pub(super) fn update_unit(
             return;
         };
         orders.auto = Auto::default();
+        // An order begun while marked: its first leg is the unit's set-off (`crate::jitter`).
+        unit.mover.jitter.fresh = unit.mover.jitter.marked;
         let state = start(&order, unit, world);
         orders.current = Some(ActiveOrder {
             order,

@@ -275,7 +275,8 @@ and `editor/`). It edits a map
   the game's zoom, and its top bar says `"Play-test (F5)"` (`hud::TopBarNote::PlayTest`). Only F5 returns
   (Esc is the game's Cancel), to the editor with the document, its history and the view unchanged. A play-test has no
   playtest menu (F10; *Client architecture > Playtest menu*), and starts with the map explored as a game does, unless
-  `--unexplored` (`cli::into_config` sets the scenario's game options, which the play-test setup keeps).
+  `--unexplored` (`cli::into_config` sets the scenario's game options, which the play-test setup keeps), and with the
+  infantry's start jitter, unless `--no-jitter`.
 - **Unsaved changes**: New, Open, Quit and the window's close button (`WindowCloseRequested`, through
   `editor/input.rs::close_requests`; `platform::ConfirmClose` keeps the platform from exiting by itself) ask once with
   a status warning and go ahead when asked again, also during a play-test.

@@ -6,6 +6,7 @@ use super::{
     Takeoff,
 };
 use crate::hash::{StateHash, StateHasher};
+use crate::jitter::{Jitter, Wait};
 use crate::nav::PathGroup;
 
 impl StateHash for MoveGoal {
@@ -119,6 +120,7 @@ impl StateHash for Mover {
             approach,
             way,
             through,
+            jitter,
             // Set in phase 5a and taken in 5d of the same tick: never set between ticks.
             turn_to: _,
             creep_to: _,
@@ -252,6 +254,41 @@ impl StateHash for Mover {
         if *pressed {
             h.tag(22);
         }
+        // Likewise only while the game's start jitter is on and the unit is marked or waits to set off
+        // (`crate::jitter`): games with the option off hash as before the field existed.
+        if !jitter.is_clear() {
+            h.tag(24);
+            jitter.hash(h);
+        }
+    }
+}
+
+impl StateHash for Jitter {
+    fn hash(&self, h: &mut StateHasher) {
+        // `went` is set only within a unit's turn of phase 5a.
+        let Jitter {
+            marked,
+            fresh,
+            went: _,
+            wait,
+        } = self;
+        marked.hash(h);
+        fresh.hash(h);
+        match wait {
+            None => h.tag(0),
+            Some(wait) => {
+                h.tag(1);
+                wait.hash(h);
+            }
+        }
+    }
+}
+
+impl StateHash for Wait {
+    fn hash(&self, h: &mut StateHasher) {
+        let Wait { until, walk } = self;
+        until.hash(h);
+        walk.hash(h);
     }
 }
 

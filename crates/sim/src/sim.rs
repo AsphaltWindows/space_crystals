@@ -66,6 +66,13 @@ pub struct SimConfig {
     /// while off.
     #[serde(default, skip_serializing_if = "is_false")]
     pub defeat_when_nothing_left: bool,
+    /// The infantry's start jitter (`systems/units.md > StrideMovement > Rules`, Start jitter): a command giving a
+    /// StrideMovement unit an order marks the unit; its first set-off on an order after that is delayed by 0, 1 or 2
+    /// ticks, drawn from the game's seed, its id and the tick (`orders::run`), walking on as it was meanwhile. Off
+    /// here, and in files that don't have it (the replays recorded before it existed, which then replay as
+    /// recorded); the client turns it on for the games it launches. Left out of files and of the hash while off.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub start_jitter: bool,
 }
 
 impl SimConfig {
@@ -76,6 +83,7 @@ impl SimConfig {
         full_vision: false,
         power_free: false,
         defeat_when_nothing_left: false,
+        start_jitter: false,
     };
 }
 
@@ -124,6 +132,11 @@ pub struct Sim {
     /// `GameSetup::seed`.
     rng: Rng,
     config: SimConfig,
+    /// The game's seed (`GameSetup::seed`) while the infantry's start jitter is on (`SimConfig::start_jitter`): its
+    /// waits are drawn from it (`crate::jitter`), not from `rng`, whose draws they leave alone. Left out of files
+    /// and of the hash while the option is off.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    jitter_seed: Option<u64>,
     /// The next order command's group (`docs/movement.md > 3`, `OrderGroup`).
     next_group: u32,
     /// Bumped by every rebuild of the navigation grids (phase 5b): paths planned on an older version are stale.
@@ -220,6 +233,7 @@ impl Sim {
             next_id: 1,
             rng: Rng::from_seed(scenario.setup.seed),
             config: scenario.setup.config,
+            jitter_seed: (scenario.setup.config.start_jitter).then_some(scenario.setup.seed),
             next_group: 0,
             nav_version: 0,
             auto_targeting: true,
@@ -359,9 +373,9 @@ impl Sim {
     /// FNV-1a 64 hash of the whole state: tick, map, players, the outcome, objects in id order, next id,
     /// PRNG state, config, next order group, nav version, each player's Explored tiles and records and its path
     /// knowledge, the held units, the projectiles in flight, the clouds and the patches while there are
-    /// any (`f32` by its bits; encoding in `hash.rs`). Events are output, and the grids and the Visible tiles
-    /// derived data, so they are left out. Equal states give equal hashes on every machine, so
-    /// comparing hashes checks determinism.
+    /// any, the start jitter's seed while it is on (`f32` by its bits; encoding in `hash.rs`). Events are
+    /// output, and the grids and the Visible tiles derived data, so they are left out. Equal states give equal
+    /// hashes on every machine, so comparing hashes checks determinism.
     pub fn state_hash(&self) -> u64 {
         // Destructured without `..`: a new field fails to compile here until it is hashed.
         let Sim {
@@ -378,6 +392,7 @@ impl Sim {
             next_id,
             rng,
             config,
+            jitter_seed,
             next_group,
             nav_version,
             auto_targeting,
@@ -438,6 +453,11 @@ impl Sim {
         if !blights.is_empty() {
             h.tag(5);
             blights.hash(&mut h);
+        }
+        // The start jitter's seed, the same way, under a tag of its own.
+        if let Some(seed) = jitter_seed {
+            h.tag(6);
+            seed.hash(&mut h);
         }
         h.finish()
     }

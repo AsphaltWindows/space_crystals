@@ -88,6 +88,11 @@ fn a_game_left_is_saved_with_its_info() {
     let info = read_info(&saved[0]).unwrap().expect("info");
     let replay = load_replay(&saved[0]).unwrap();
     assert_eq!(replay.info.as_ref(), Some(&info));
+    let config = &replay.scenario.setup.config;
+    assert!(
+        config.start_explored && config.start_jitter,
+        "a Custom Game starts with the map explored and the start jitter"
+    );
     assert_eq!(info.end_tick, replay.end_tick());
     assert_eq!(info.end_tick, 31, "the leave's tick");
     assert_eq!(info.map, replay.scenario.name());
@@ -119,6 +124,7 @@ fn a_restarted_game_records_into_its_own_file() {
     run_until(&mut app, 30);
     f10(&mut app);
     click(&mut app, MenuButton::Restart);
+    assert!(sim(&app).config().start_jitter, "a restart keeps the launch's options");
     run_until(&mut app, 10);
     quit_to_menu(app.world_mut());
     let saved = files(&dir);

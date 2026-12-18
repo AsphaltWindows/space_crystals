@@ -41,6 +41,8 @@ Game (each flag below, and --game, starts a game directly instead of the main me
   --unexplored                Start with the map unexplored. By default every tile starts explored for
                               every player, who remembers the terrain and the neutral objects as at the
                               start (no player's objects; the fog of war stays on)
+  --no-jitter                 Infantry ordered together set off together. By default each waits 0 to 2
+                              frames when an order sets it off, so a group doesn't step in lockstep
   --tuning <dir>              Play with the data files of <dir> (docs/tuning.md): each .json file
                               there changes the built-in rules or the client's feel; read before the
                               first tick, then every 0.5 s while the game runs. A refused file keeps

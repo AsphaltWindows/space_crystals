@@ -7,6 +7,7 @@ use super::gate::Checked;
 use crate::aircraft;
 use crate::augmentation::{self, Research};
 use crate::command::{Command, DebugCommand, PlayerCommand};
+use crate::defs::MovementAttrs;
 use crate::ids::{ObjectId, PlayerId};
 use crate::orders::{Order, OrderGroup, OrderKind, destinations};
 
@@ -34,6 +35,20 @@ impl Sim {
                     }
                 }
                 self.give_order(&units, kind, queue);
+                // `systems/units.md > StrideMovement > Rules` (Start jitter): each command marks the StrideMovement
+                // units it is given to, immediate or queued, for a wait at their next set-off on an order
+                // (`crate::jitter`). Only a command: the orders the sim gives a unit itself never mark it.
+                if self.jitter_seed.is_some() {
+                    let research = Research::new(&self.players);
+                    for id in &units {
+                        if let Some(o) = self.objects.get_mut(id)
+                            && matches!(o.movement(research), Some(MovementAttrs::Stride { .. }))
+                            && let Some(mover) = &mut o.mover
+                        {
+                            mover.jitter.marked = true;
+                        }
+                    }
+                }
             }
             Checked::Ability { units, ability } => self.use_ability(&units, ability),
             Checked::Spawn {

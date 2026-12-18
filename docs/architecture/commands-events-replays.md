@@ -196,7 +196,13 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   `SimConfig::default()` and `SimConfig::DEBUG`, so the sim's tests, the goldens and the client's test harness
   (`AppConfig::new`) start unexplored as before, and in a replay recorded before it existed (`#[serde(default)]`, hashed
   only while on); the command line turns it on for every game and play-test it launches (`cli::into_config`),
-  `--unexplored` off.
+  `--unexplored` off. `start_jitter` (*Movement and collision*: the infantry's start jitter) has a StrideMovement unit
+  wait 0 to 2 ticks when it sets off on an order after a command: off in `SimConfig::default()` and `SimConfig::DEBUG`,
+  so the sim's tests, the goldens (but the one that shows it, `start_jitter`) and the client's test harness play
+  without it, as does a replay recorded before it existed (`#[serde(default)]`, left out of files and of the hash
+  while off); while on, the `Sim` keeps the scenario's seed to draw the waits from (`Sim::jitter_seed`, saved and
+  hashed). The command line (`cli::into_config`) and the Custom Game (`custom_game::build_launch`, which also starts
+  the map explored) turn it on for every game and play-test they launch, `--no-jitter` off.
 - `Command::Debug(DebugCommand::…)` covers `Spawn`, `Remove`, `SetPosition`, `SetAutoTargeting` (see *Behaviours*),
   `SetResources` (any player's banks, see *Economy*; the gate checks that the player it names is in the game,
   `UnknownPlayer`) and `SetTier` (a Tunnel's tier, `NoSuchTier` for a tier it has no row for or an object without tiers;

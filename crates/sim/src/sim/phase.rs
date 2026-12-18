@@ -8,7 +8,7 @@ use crate::economy::defeat;
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
 use crate::regeneration_aura::Auras;
-use crate::{buffs, combat, economy, energy, hp_restoration, movement, orders, patches, paths, shields};
+use crate::{buffs, combat, economy, energy, hp_restoration, jitter, movement, orders, patches, paths, shields};
 
 /// The parts of a tick, in the order [`Sim::step`](super::Sim::step) runs them (`docs/architecture/tick-pipeline.md > Tick pipeline`):
 /// [`Sim::step_observed`](super::Sim::step_observed) marks each as it starts, then [`Phase::End`] when the tick is
@@ -143,6 +143,7 @@ impl Sim {
         )
         .with_knowledge(&self.path_knowledge, self.nav_version)
         .with_research(Research::new(&self.players))
+        .with_jitter(self.jitter_seed)
         .with_paces(&self.objects)
         .with_occupants(&combat::Threats::of(&self.objects, &self.held));
         let (channelling, dropped) = orders::update(&mut self.objects, first_new, &world, &mut reach);
@@ -215,6 +216,12 @@ impl Sim {
         // The units in sludge, where the last tick left them, are slowed from this tick on
         // (`patches::slow`): before they move, by top speeds that their slow lowers.
         patches::slow(&mut self.objects, &self.patches, first_new, self.tick);
+        // The units waiting to set off carry on as they were (`crate::jitter`).
+        let aside = if self.jitter_seed.is_some() {
+            jitter::swap_in(&mut self.objects, self.tick)
+        } else {
+            Vec::new()
+        };
         let (nav, scratch) = self.nav.for_movement();
         let crushed = movement::step(
             &mut self.objects,
@@ -227,6 +234,7 @@ impl Sim {
             &self.vision,
             &mut self.events,
         );
+        jitter::swap_back(&mut self.objects, aside, self.tick);
         // The crushed die in 5d, before 5e (`movement::crush`): they leave through the removal path, the grids
         // follow as after 5e's deaths, and a Disciple's Shroud ends with its death (`shroud::Clouds::settle`), its
         // circle lingering from there (with no linger, its buffer released in this tick's 5e).

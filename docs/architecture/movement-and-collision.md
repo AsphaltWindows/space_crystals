@@ -217,6 +217,31 @@ The design is `docs/movement.md > 6` (binding), and the code is
   with the 8 ticks' grace (`no_room.rs`). **Never give a queueing unit a path request for the row**: no grid shows it. A
   melee unit behind its owner's attackers is within `Movement::occupied_arrival_gu` of its target, so the
   occupied-target rule comes first and its approach ends there: it gives the target up (as built).
+- **The start jitter** (`jitter.rs`; `systems/units.md > StrideMovement > Rules`, Start jitter; `core/scale.md >
+  FramesPerSecond`): while the game's option is on (`SimConfig::start_jitter`: off by default, on in the client's
+  games unless `--no-jitter`), a StrideMovement unit waits 0, 1 or 2 ticks the next time it sets off on an order after
+  a command, so a group ordered together doesn't step in lockstep. **The mark**: each `Command::Order` the sim takes
+  (`sim/commands.rs`; any player's, a computer player's too, immediate or Shift-queued) marks the StrideMovement units
+  it is given to (`Jitter::marked`). **The set-off and the draw**: in phase 5a (`orders::run`), a unit whose current
+  order began while it was marked (`Jitter::fresh`) and that the order sends somewhere in its turn (`Mover::go_to`,
+  noted in `Jitter::went`) loses its mark and draws its wait (`jitter::draw`: the scenario's seed, kept in
+  `Sim::jitter_seed` while the option is on, the unit's id and the tick; a stream of its own, never the game's `Rng`,
+  so the option leaves the game's other draws as they are). A queued order the unit reaches later waits only if a
+  command marked it since it last set off, so a command costs at most one wait, taken at its first set-off. Movement
+  no command starts (a chase of a target the unit acquired, a produced unit's way to its rally point, a push or a
+  sidestep) is
+  never a set-off and leaves the mark; nor is a Stop or a Hold, which stops the unit in its tick; vehicles are never
+  marked. A set-off on an order the game gives the unit (an eject, a supply run) uses a mark a command left. **What
+  waits is the switch to the new path, nothing else**: the order is the unit's at once (its marker, its target, all
+  that reads `Orders::current`); the movement the unit had when it set off is stashed (`Jitter::snapshot`, `Wait {
+  until, walk }`), and phase 5d steps it in place of the unit's own (`jitter::swap_in` before the movement step,
+  `swap_back` after it, the unit's own new leg held aside meanwhile) until the tick the wait ends, when the new path
+  starts: a walker walks on along its old path, a standing unit stands, a turning one turns, and a wait of 0 changes
+  nothing. While held aside, the new leg's stuck clock doesn't run and what its behaviour asked of the tick (a turn, a
+  brake) lapses. **A stop during the wait**: a `stop()` or `finish()` of the unit's own movement (a failed path, a
+  lost target, a halt) drops the wait, and the unit stops at once. `Mover::jitter` is saved and hashed (tag 24) only
+  while not clear, so a game without the option saves and hashes as before; a save mid-wait and a replay play on as
+  the game they came from (`tests/start_jitter.rs` in `sim_movement`, the golden `start_jitter`).
 - **Movement models** (`movement/follow.rs`, `movement/drag.rs`, `movement/wheeled.rs`, `movement/tracked.rs`;
   `docs/movement.md > 6.7`, `docs/movement.md > 6.11`, `docs/movement.md > 6.12`): path following, lane seeking, the
   rules after the sweep, yielding and the stuck clock are shared (`follow`), and a model (`movement/model.rs`,

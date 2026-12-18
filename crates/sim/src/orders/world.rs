@@ -318,6 +318,9 @@ pub(crate) struct World<'a> {
     /// Every player's research, which the units' stats follow (`augmentation::Research`): their weapons and
     /// top speeds (`orders::update`).
     pub research: Research<'a>,
+    /// The game's jitter seed while its start jitter is on (`Sim::jitter_seed`): the waits of the units that set off
+    /// are drawn from it (`crate::jitter`). `None`: no unit waits.
+    pub jitter_seed: Option<u64>,
 }
 
 impl<'a> World<'a> {
@@ -373,6 +376,7 @@ impl<'a> World<'a> {
                 .filter_map(|o| Some((o.id, EntryPath::of_object(o)?)))
                 .collect(),
             research: Research::NONE,
+            jitter_seed: None,
         };
         // A counting sort by cell keeps the id order within each cell.
         let is_candidate = |v: &View| v.destructible && v.owner.is_some();
@@ -399,6 +403,12 @@ impl<'a> World<'a> {
     /// top speeds follow. Without this, everyone's levels are "No research".
     pub(crate) fn with_research(mut self, research: Research<'a>) -> Self {
         self.research = research;
+        self
+    }
+
+    /// The snapshot with the game's jitter seed (`Sim::jitter_seed`), while its start jitter is on.
+    pub(crate) fn with_jitter(mut self, seed: Option<u64>) -> Self {
+        self.jitter_seed = seed;
         self
     }
 
