@@ -27,7 +27,9 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- None open (Q0299–Q0305 answered 2026-12-17).
+- Q0307 (non-blocking): at 32 fps, does a walker sent straight behind still turn on the spot?
+- Q0308 (non-blocking): start jitter: which orders count as given by the player?
+- Q0309 (non-blocking): start jitter: what does an already walking unit do while it waits?
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
@@ -42,10 +44,9 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
   - Bike thread so far:
     - The user wants the Bike to keep a ground weapon (vehicle skirmishes).
     - Homing on the fastest unit is obnoxious (chases down anything, escapes anything).
-    - Designer option A: missiles home only on aircraft and are dodgeable against ground; maybe a single-target ground shot instead of AoE. Not yet answered.
+    - **Decided (0832)**: unguided (dodgeable) rockets against ground AND air. Open: AoE or single target; numbers. Watch: unguided shots rarely hit moving aircraft, so the Syndicate's AA gap may remain.
   - **Designer ideas prepared for next session (suggestions only, nothing decided):**
     - Raptor → ground-only anti-vehicle striker: homing, high damage per missile, slow reload, longest range (6), narrow arc. This drops GDO's surplus anti-air (concern 1) and contrasts with the Seeker's steady low damage.
-    - Bike → option A, the fastest raider: dodgeable single-target rockets against ground, homing against air. It becomes the Syndicate's early anti-air (concerns 2 and 3).
     - Lancer → swap damage-by-distance for a **beam that ramps up the longer it stays on one target** (resets on retarget); or keep distance damage and add a short thrust "charge" ability (fits the name).
     - Warden → split later (e.g. make it switch modes, or drop one weapon).
     - Resulting square: Seeker generalist, Raptor anti-vehicle, Bike raider plus AA, Lancer sustained duelist.
