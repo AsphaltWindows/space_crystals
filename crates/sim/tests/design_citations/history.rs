@@ -159,7 +159,8 @@ fn history_marks(text: &str, quotes: bool) -> Vec<(usize, String)> {
         if matches!(w, "phase" | "Phase" | "phases" | "Phases") && next_word.is_some_and(is_phase_id) {
             add(s, next_end, "a phase name");
         }
-        if w.len() == 4 && w.starts_with('0') && all_digits(w) {
+        // A decimal's fraction (`0.0625`) is a number, not an entry's.
+        if w.len() == 4 && w.starts_with('0') && all_digits(w) && !text[..s].ends_with('.') {
             add(s, e, "a change entry's number");
         }
         if w.len() == 5 && w.starts_with('Q') && all_digits(&w[1..]) {
@@ -482,6 +483,14 @@ fn a_change_entry_path_is_named_in_a_code_span_or_not() {
             (1, "a change entry's number `0625`".to_string()),
         ]
     );
+}
+
+/// A decimal's fraction is not a change entry's number; the same digits after a space or a slash are.
+#[test]
+fn a_decimal_fraction_is_not_an_entry_number() {
+    let text = "// Healed 0.0625 HP a tick, as entry 0625 says.\n";
+    let found: Vec<_> = marks_in(text, true, false);
+    assert_eq!(found, [(1, "a change entry's number `0625`".to_string())]);
 }
 
 #[test]
