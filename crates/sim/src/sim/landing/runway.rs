@@ -124,9 +124,9 @@ mod tests {
     use crate::orders::{OrderKind, Target};
     use crate::production::Runway;
     use crate::scenario::SpawnAt;
-    use crate::units::secs;
     use crate::testing::{ScenarioBuilder, TestSim};
     use crate::units::TilePos;
+    use crate::units::secs;
 
     const P1: PlayerId = PlayerId(1);
     const AIRSTRIP: ObjectId = ObjectId(1);

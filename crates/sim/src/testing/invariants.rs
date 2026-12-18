@@ -514,7 +514,7 @@ impl Invariants {
             // A unit that turned in place toward its aim in this tick without a goal
             // (`movement::turn_in_place`, the hull aim: its Orientation Turning, which a unit without a goal has from
             // nothing else, as the step stands every other one) may creep out of the contact of a spin cut short, by at
-            // most one tick's Acceleration (`momentum::spin_creep`). So may one a defeat made neutral in this
+            // most the un-sticking creep's speed (`momentum::spin_creep`). So may one a defeat made neutral in this
             // tick: the defeat check ends the economy phase, after 5d, and stops it (`economy::defeat`, `Mover::stop`),
             // its Orientation Maintaining as the tick ends whatever its turn in 5d was.
             let neutralized = before.is_some_and(|b| b.owned) && o.owner.is_none();

@@ -438,7 +438,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   (`tech_effects::bails_out`, `Sim::bail_outs`), lets its passengers out before it goes (`Sim::bail_out`, in
   `sim/holding/drops.rs`), all at once, each with a `SimEvent::Unloaded`, so that the client shows them as it shows a
   Drop's: in flight each jumps as in its Drop (`Sim::jump`: the nearest spot below where it fits, falling its
-  `ParadropDef::fall` frames, an air target with its orders held); landed, landing or on its take-off run
+  `ParadropDef::fall` (the Pilgrim's 3 s), an air target with its orders held); landed, landing or on its take-off run
   (`Object::landing`, `Mover::takeoff`) they come out as its Unload All puts them (`Sim::unload`), one with no free spot
   round it landing as a jump does without the fall. The Pilgrim's Second Chance is the one such effect. **No firing
   out**: a held unit fires nothing; only a building's occupants fire from

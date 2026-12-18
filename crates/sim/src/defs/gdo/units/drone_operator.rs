@@ -110,7 +110,7 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
         // `> Drone limits — how a drone ends` and `> Placeholder stats`.
         tether: Some(TetherDef {
             leash: 8.0,
-            battery: 320,
+            battery: secs(20.0),
         }),
         ..UnitDef::NONE
     }),
@@ -180,7 +180,7 @@ mod tests {
     /// The drone's: a HoverCraft in the air, 24×24, named "Drone", MaxHP 30, no armour,
     /// SightRange 5, Groupable, Unit Control 0; DragMovement to a top speed of 10 su a frame, turning 10° a frame, as the
     /// Supply Chopper's; a SeparationRadius of 32 su, more than its Silhouette. Its explosion, a melee attack
-    /// on the ground of 150 over 48 su; its leash of 8 GU and its battery of 320 frames; no stock of its own.
+    /// on the ground of 150 over 48 su; its leash of 8 GU and its battery of 20 s; no stock of its own.
     #[test]
     fn the_operators_drone_follows_the_design() {
         let unit = super::super::assert_stat_block(
@@ -218,7 +218,7 @@ mod tests {
             unit.tether,
             Some(TetherDef {
                 leash: 8.0,
-                battery: 320
+                battery: secs(20.0)
             })
         );
         assert_ne!(

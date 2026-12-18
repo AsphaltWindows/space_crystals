@@ -80,7 +80,7 @@ use crate::paths;
 use crate::popup;
 use crate::production::ExitDoor;
 use crate::shape::Shape;
-use crate::units::{SU_PER_GU, Tick, TilePos};
+use crate::units::{SU_PER_GU, TICKS_PER_SECOND, Tick, TilePos, secs};
 
 use collide::World;
 pub(crate) use drag::flight_ticks;
@@ -130,7 +130,8 @@ fn tracked_turn_noted(movement: &MovementAttrs, turned: f32, momentum: Vec2) -> 
     (turned + taken).min(spin)
 }
 
-/// What only DragMovement asks of a unit of `movement` whose base is `base`, at `pos` (`drag::Terms`).
+/// What only DragMovement asks of a unit of `movement` whose base is `base`, at `pos` (`drag::Terms`), not pressed
+/// against anything (the moving tick takes that from the mover).
 fn terms_at(movement: &MovementAttrs, base: &UnitBaseDef, pos: Vec2, map: &Map) -> drag::Terms {
     drag::Terms {
         rugged: matches!(*movement, MovementAttrs::Drag { .. })
@@ -138,7 +139,16 @@ fn terms_at(movement: &MovementAttrs, base: &UnitBaseDef, pos: Vec2, map: &Map) 
                 .tile_preset(TilePos::containing(pos))
                 .is_some_and(|preset| preset.rugged),
         drag_only: base.brakes_by_drag,
+        pressed: false,
     }
+}
+
+/// The speed, in space units a tick, a unit of acceleration `accel` (space units a tick²) restarts at from rest when
+/// its last move met an obstacle (`Mover::pressed`): the un-sticking creep
+/// (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`), a frame's acceleration at the design's
+/// 16 frames a second (`core/scale.md > Units in the design docs`), so as fast a second at any rate of ticks.
+pub(crate) fn creep_speed(accel: f32) -> f32 {
+    accel * TICKS_PER_SECOND as f32 / 16.0
 }
 
 /// The step a unit of the type `unit`, moving by `movement` (its Augmentations'), would make in its next tick if it
@@ -207,8 +217,8 @@ pub(crate) fn stopping(
     stop(STOPPING_TICKS, drift)
 }
 
-/// The most ticks [`stopping`] follows a unit's braking for: every model stops well within it.
-const STOPPING_TICKS: u32 = 256;
+/// The most ticks [`stopping`] follows a unit's braking for, 16 s: every model stops well within it.
+const STOPPING_TICKS: u32 = secs(16.0);
 
 /// A tick of a unit of the type `unit`, moving by `movement` (its Augmentations') at `speed_factor` (`Mover`'s), at
 /// `pos` facing `facing` with `momentum`, driving at the point `to` with nothing in its way: its model's open tick, as
@@ -395,7 +405,11 @@ pub(crate) fn step(
         // A unit with momentum brakes it off before anything else (`drag`), and its drag is doubled on
         // Rugged terrain: the tile under its centre (`systems/units.md > Which tile counts`).
         // An air HoverCraft brakes by its drag alone (`UnitBaseDef::brakes_by_drag`, `drag`).
-        let terms = terms_at(movement, base, o.pos, map);
+        // A unit whose last move met an obstacle restarts pressed against it, in this tick only (`creep_speed`).
+        let terms = drag::Terms {
+            pressed: std::mem::take(&mut mover.pressed),
+            ..terms_at(movement, base, o.pos, map)
+        };
         let coasting = mover.momentum != Vec2::ZERO;
         let failed = if let Some(glider) = Glider::of(movement) {
             if approach::stale(mover, ordered) {
@@ -487,6 +501,7 @@ pub(crate) fn step(
                 &mut turned,
                 mover,
                 movement,
+                terms.pressed,
                 &door,
                 &mut world,
                 &mut scratch.touched,

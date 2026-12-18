@@ -563,10 +563,11 @@ fn an_attack_s_lock_is_kept_through_the_back_off_from_its_target_and_another_ene
 /// on an Attack on A the unit backs off from the order's first tick, tick 2
 /// (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`), its turret locked on A from
 /// then (`systems/controls/commands.md > TurretCommandState > When a lock ends`). By hand: the base turns in place, 5°
-/// a tick, from east to west in ticks 2 to 37, then drives west at 5 su a tick, A 52 + 5 × (tick − 37) su off at each
-/// tick's end, up to (192, 320), 160 su off (MinRange + 1 grid unit), at tick 59's end; the back-off ends in tick 60. A
-/// is clear of MinRange in tick 46 (97 su; 92 at tick 45's end), and the turret fires on it in that tick (phase 5e runs
-/// after the tick's movement, and the gun has fired nothing yet), then every 4 ticks (`GUN`).
+/// a tick, from east to west in ticks 2 to 37, and drives west at 5 su a tick from tick 37 on (phase 5d turns it first
+/// in the tick, and its last 5° are within that tick's budget), A 52 + 5 × (tick − 36) su off at each tick's end, up to
+/// (192, 320), 160 su off (MinRange + 1 grid unit), at tick 58's end; the back-off ends in tick 59. A is clear of
+/// MinRange in tick 45 (97 su; 92 at tick 44's end), and the turret fires on it in that tick (phase 5e runs after the
+/// tick's movement, and the gun has fired nothing yet), then every 4 ticks (`GUN`).
 #[test]
 fn a_unit_whose_attack_s_target_is_inside_min_range_from_the_start_backs_off_its_turret_locked_on_it() {
     let a = ObjectId(2);
@@ -582,10 +583,10 @@ fn a_unit_whose_attack_s_target_is_inside_min_range_from_the_start_backs_off_its
     while t.sim().tick() < 70 {
         t.step();
         let tick = t.sim().tick();
-        let driven = (5 * tick.saturating_sub(37)).min(108) as f32;
+        let driven = (5 * tick.saturating_sub(36)).min(108) as f32;
         let facing = (5 * (tick - 1)).min(180) as f32;
         assert_eq!(locked(&t, UNIT), Some(a), "tick {tick}");
-        assert_eq!(backing_off(&t), tick < 60, "tick {tick}");
+        assert_eq!(backing_off(&t), tick < 59, "tick {tick}");
         let turned = facing_degrees(&t, UNIT);
         assert!((turned - facing).abs() < 1e-3, "tick {tick}: facing {turned}°");
         let at = t.pos(1);
@@ -595,8 +596,8 @@ fn a_unit_whose_attack_s_target_is_inside_min_range_from_the_start_backs_off_its
         );
         let gap = distance(&t, UNIT, a);
         assert!((gap - (52.0 + driven)).abs() < 1e-3, "tick {tick}: A {gap} off");
-        assert_eq!(inside_min_range(&gun, gap), tick < 46, "tick {tick}: A {gap} off");
+        assert_eq!(inside_min_range(&gun, gap), tick < 45, "tick {tick}: A {gap} off");
     }
-    let expected: Vec<(Tick, ObjectId)> = (46..=70).step_by(4).map(|tick| (tick, a)).collect();
+    let expected: Vec<(Tick, ObjectId)> = (45..=70).step_by(4).map(|tick| (tick, a)).collect();
     assert_eq!(shots(&t, UNIT), expected);
 }

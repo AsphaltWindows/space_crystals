@@ -62,7 +62,10 @@ pub(crate) const DEMOLISHER: ObjectDef = ObjectDef {
             firing_ticks: secs(0.0625),
             cooldown_ticks: secs(0.0625),
             reload_ticks: secs(0.25),
-            ramp: Some(RampDef { time: 80, cap: 3.0 }),
+            ramp: Some(RampDef {
+                time: secs(5.0),
+                cap: 3.0,
+            }),
             // `factions/colonists/units/demolisher.md`: Energy Weapons (`factions/colonists/structures/fusion_core.md >
             // Research`).
             upgrade: Some(WeaponUpgrade {
@@ -126,7 +129,13 @@ mod tests {
             ),
             (4, 2, 2, 8)
         );
-        assert_eq!(attack.ramp, Some(RampDef { time: 80, cap: 3.0 }));
+        assert_eq!(
+            attack.ramp,
+            Some(RampDef {
+                time: secs(5.0),
+                cap: 3.0
+            })
+        );
         let heavy = ObjectKind::HeavyPortal.def().structure.as_ref().unwrap();
         assert_eq!(
             heavy.production.and_then(|p| p.recipe(ObjectKind::Demolisher)),

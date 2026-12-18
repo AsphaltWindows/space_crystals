@@ -19,13 +19,14 @@
 //!    Deceleration down, never above MaxSpeed (ReverseMaxSpeed backing up), each times the mover's `speed_factor`.
 //!    Moving the other way from its leg, it brakes to rest first.
 //! 2. **Turn**: towards the step it heads along, by at most the law's rate at this tick's speed, so it turns as soon as
-//!    it is below MaxSpeed, while still braking. At rest that is a spin in place. A Silhouette turns as far as it
-//!    stays free (`World::turn`). A turn cut short is made all the same, as a WheeledVehicle's is, backing off by what
-//!    its corners sweep (`World::back_off`), but by no more than the unit moves in the tick: its speed, or at rest one
-//!    tick's acceleration, away from its way. As a last resort, stuck (`Mover::is_stuck`) against tiles or a structure,
-//!    a turn that sweeps its corners farther than that, as a spin at rest does, is made as far as backing off the way
-//!    it came so frees it (`World::back_off_turn`), the rest dropped; unlike a WheeledVehicle it never backs off
-//!    another way. Otherwise the turn backs off the way it came, whole, or not at all. Else it **stops at contact**.
+//!    it is below MaxSpeed, while still braking. At rest that is a spin in place. A Silhouette turns as far as it stays
+//!    free (`World::turn`). A turn cut short is made all the same, as a WheeledVehicle's is, backing off by what its
+//!    corners sweep (`World::back_off`), but by no more than the unit moves in the tick: its speed, or at rest the
+//!    un-sticking creep's speed (`super::creep_speed`), away from its way. As a last resort, stuck (`Mover::is_stuck`)
+//!    against tiles or a structure, a turn that sweeps its corners farther than that, as a spin at rest does, is made
+//!    as far as backing off the way it came so frees it (`World::back_off_turn`), the rest dropped; unlike a
+//!    WheeledVehicle it never backs off another way. Otherwise the turn backs off the way it came, whole, or not at
+//!    all. Else it **stops at contact**.
 //! 3. **Displacement**: the speed along the heading halfway through the tick's turn, as far as tiles and units allow
 //!    (`World::shuffle`).
 //! 4. **Blocked**: a move that met something, or a turn cut short (even one made in part by backing off), leaves no
@@ -73,6 +74,9 @@ pub(super) struct Tracked {
     top: f32,
     /// Acceleration, either way.
     accel: f32,
+    /// What it gains from rest in a tick: `accel`, or restarting pressed against an obstacle the un-sticking creep's
+    /// speed ([`Tracked::pressed`]).
+    start: f32,
     /// Deceleration, either way.
     decel: f32,
 }
@@ -128,8 +132,20 @@ impl Tracked {
             reverses: back.is_some(),
             top: top * mover.speed_factor,
             accel: acceleration.unwrap_or(f32::INFINITY),
+            start: acceleration.unwrap_or(f32::INFINITY),
             decel: deceleration.unwrap_or(f32::INFINITY),
         })
+    }
+
+    /// The model of a unit whose move in its last tick met an obstacle if `pressed` (`Mover::pressed`): from rest it
+    /// restarts at the un-sticking creep's speed (`super::creep_speed`), as fast a second whatever the rate of ticks.
+    pub(super) fn pressed(self, pressed: bool) -> Self {
+        let start = if pressed {
+            super::creep_speed(self.accel)
+        } else {
+            self.accel
+        };
+        Self { start, ..self }
     }
 
     /// The speed the unit approaches a goal `dist` space units along its path at: the highest from which braking by
@@ -147,9 +163,9 @@ impl Tracked {
     /// Step 2 at rest alone, for a unit that turns in place toward the direction `dir` and doesn't drive
     /// (`super::turn_in_place`, the hull aim): it spins by the law's rate at rest, its SpinRate, as far as its
     /// Silhouette stays free (`World::turn`); a spin cut short is made all the same if backing off by what its corners
-    /// sweep, at most one tick's acceleration, backwards along its heading, frees the whole of it
-    /// (`World::back_off_turn`): without a goal it has no stuck clock, and takes no last resort. One of which backing
-    /// off frees nothing stops at contact and creeps one tick's acceleration along `creep` (toward its mark, which
+    /// sweep, at most the un-sticking creep's speed (`super::creep_speed`), backwards along its heading, frees the
+    /// whole of it (`World::back_off_turn`): without a goal it has no stuck clock, and takes no last resort. One of
+    /// which backing off frees nothing stops at contact and creeps at that speed along `creep` (toward its mark, which
     /// `dir` needn't point at: `super::turn_in_place`), as far as its Silhouette lies free where the spin stopped
     /// (`World::clear`, `World::shuffle`): as a spin at rest cut on a path takes the rules' step along its way (module
     /// docs), since blocked units creep and turn out of the contact rather than freeze. A hull 64 × 40 centred on a
@@ -171,7 +187,7 @@ impl Tracked {
         if !turned.cut {
             return (from, None);
         }
-        let most = self.accel.min(self.top);
+        let most = super::creep_speed(self.accel).min(self.top);
         if let Some((reached, at, _)) =
             world.back_off_turn(from, start, *facing, -self.travel(start), most, most, false)
         {
@@ -204,7 +220,9 @@ impl Tracked {
             (along + self.decel).min(0.0)
         } else {
             let want = want.min(self.top);
-            if along < want {
+            if along == 0.0 {
+                self.start.min(want)
+            } else if along < want {
                 (along + self.accel).min(want)
             } else {
                 (along - self.decel).max(want)
@@ -283,14 +301,14 @@ impl Tracked {
         let mut drives = true;
         if turned.cut {
             // A turn cut short is made all the same, as a wheeled unit's is, backing off the way it came by what its
-            // corners sweep, but by no more than it moves in the tick: its speed, or from rest one tick's acceleration,
+            // corners sweep, but by no more than it moves in the tick: its speed, or from rest the un-sticking creep's,
             // backing away from its way. Slow, the law turns it far more than a wheeled unit's speed does, and its
             // corners sweep farther than it moves: stuck and cut by tiles or a structure, it turns as far as backing
             // off the way it came frees it, never another way (`World::back_off_turn`). Else it stops at contact.
             let (most, back) = if speed != 0.0 {
                 (speed.abs(), math::facing_vector(start) * -speed.signum())
             } else {
-                (self.accel.min(self.top), -travel)
+                (super::creep_speed(self.accel).min(self.top), -travel)
             };
             match world.back_off_turn(from, start, *facing, back, most, 0.0, stuck && turned.blocker.is_none()) {
                 Some((reached, at, came)) => (*facing, set_off, drives) = (reached, at, came),
@@ -307,6 +325,7 @@ impl Tracked {
                     world.shuffle(from, step, touched)
                 };
                 mover.momentum = Vec2::ZERO;
+                mover.pressed = true;
                 return Driven {
                     moved: Moved {
                         pos,
@@ -354,12 +373,9 @@ impl Tracked {
         } else {
             set_off
         };
-        // The whole move, or it met something: then it has no velocity left.
-        mover.momentum = if pos == from + velocity && !turned.cut {
-            pos - from
-        } else {
-            Vec2::ZERO
-        };
+        // The whole move, or it met something: then it has no velocity left, and restarts pressed against it.
+        mover.pressed = pos != from + velocity || turned.cut;
+        mover.momentum = if mover.pressed { Vec2::ZERO } else { pos - from };
         let moved = Moved {
             pos,
             // Getting on is the rules' word, as long as the unit moved at all.

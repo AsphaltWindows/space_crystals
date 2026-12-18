@@ -54,11 +54,11 @@ fn past_its_leash_the_drone_falls_and_explodes() {
     assert_eq!(gate(t.sim(), P1, move_to(&[1], from_home(0.0, 200.0))), Ok(()));
 }
 
-/// A drone left hovering falls 320 ticks after its launch, in its battery's tick (`Fall::Battery`), without exploding:
+/// A drone left hovering falls 20 s after its launch, in its battery's tick (`Fall::Battery`), without exploding:
 /// player 1's Peacekeeper (2) under it takes nothing. A drone moved past the leash by a debug teleport falls in that
 /// tick, and explodes.
 #[test]
-fn the_battery_runs_out_320_ticks_after_the_launch() {
+fn the_battery_runs_out_20_s_after_the_launch() {
     let mut t = field(|builder| builder.spawn(PK, Some(P1), SpawnAt::Point(from_home(60.0, 0.0))));
     let drone = 3;
     next(&mut t, P1, launch(&[1]));

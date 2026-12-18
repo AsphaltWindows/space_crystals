@@ -103,6 +103,7 @@ impl StateHash for Mover {
             sidestep,
             exit,
             momentum,
+            pressed,
             stride,
             exit_heading,
             detour_end,
@@ -246,6 +247,10 @@ impl StateHash for Mover {
         // Likewise only on a leg driven through its end.
         if *through {
             h.tag(21);
+        }
+        // Likewise only in the tick after a move that met an obstacle.
+        if *pressed {
+            h.tag(22);
         }
     }
 }

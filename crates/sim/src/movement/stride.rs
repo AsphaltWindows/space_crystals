@@ -17,10 +17,10 @@ use crate::defs::MovementAttrs;
 use crate::defs::STRIDE_STEP_GRAIN as STEP_GRAIN;
 use crate::math;
 use crate::mover::Mover;
-use crate::units::TICKS_PER_SECOND;
+use crate::units::{TICKS_PER_SECOND, secs};
 
-/// The most ticks of a curve [`walks_curve`] rolls out. Placeholder (not in the design: a bound on the reckoning).
-const MAX_ROLLOUT: f32 = 64.0;
+/// The most ticks of a curve [`walks_curve`] rolls out, 4 s. Placeholder (not in the design: a bound on the reckoning).
+const MAX_ROLLOUT: f32 = secs(4.0) as f32;
 
 /// A StrideMovement unit's stride: the distance of a whole cycle and the ticks it takes at its own pace.
 #[derive(Copy, Clone, Debug)]

@@ -15,7 +15,7 @@ use crate::orders::state::Behaviour;
 use crate::player::Faction;
 use crate::scenario::SpawnAt;
 use crate::testing::{ScenarioBuilder, TestSim};
-use crate::units::{secs, Tick, TilePos};
+use crate::units::{Tick, TilePos, secs};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -340,7 +340,6 @@ fn with_no_vault_it_waits_inside_until_one_is_built() {
 /// A Vault of one slot: a Shadebringer in first, its tank 100 short, takes the slot until it is full; the Specter in
 /// after it waits, then is rearmed. Both are in the one queue, first come first served.
 #[test]
-#[ignore = "fails at 32 frames a second: the Shadebringer never enters the Tunnel"]
 fn a_shadebringer_and_the_specter_share_the_vaults_slots_in_arrival_order() {
     let _specter = specter(3);
     let _vault = TestDef::structure(ObjectKind::Vault, |s| s.vault = Some(VaultDef { slots: 1 }));

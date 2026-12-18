@@ -104,10 +104,10 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   a passed-over producer), and both are refunded on a cancel or the producer's loss. Later kinds reuse it as data, a
   `Recipe::supplies` and nothing more. **Its stock** (`UnitDef::stock`, a `StockDef` of item, max, start, price and
   frames; `stock.rs`) holds its drones, at most 1, 1 at the start; `Ability::Buy` (its F) buys one for 50 Space Crystals
-  paid at the press, in 160 frames counted in the economy phase whatever the Power (`SimEvent::StockBought`), only once
+  paid at the press, in 10 s counted in the economy phase whatever the Power (`SimEvent::StockBought`), only once
   its drone has ended (`Reject::DroneOut`, `StockFull`, `PurchaseUnderWay`). **Its launch** (`OrderKind::Launch`, its R;
   `orders/launch.rs`) spends one, right after 5a: the drone, an `OperatorDrone` (a HoverCraft, air), comes out over the
-  operator with a `Tether` (`UnitDef::tether`, a `TetherDef`: leash 8 grid units, battery 320 frames;
+  operator with a `Tether` (`UnitDef::tether`, a `TetherDef`: leash 8 grid units, battery 20 s;
   `SimEvent::DroneLaunched`; `Reject::StockEmpty` with none in stock, `DroneOut` with one out). While its drone is out
   the operator holds still (`tether::holds`): `combat::may_move` keeps it where it is, and the gate refuses it every
   order that would move it (`tether::allows`; `Reject::DroneOut` when no unit of the command takes it). **The tether's

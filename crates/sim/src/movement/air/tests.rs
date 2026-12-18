@@ -65,8 +65,8 @@ fn two_idle_air_units_part_by_at_most_32_su_a_second_each_to_their_separation_ra
     }
     // In the game from the start, they part from tick 1 on.
     let want = [
-        12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 30.0, 32.0, 32.0, 32.0, 32.0, 32.0, 32.0, 32.0,
-        32.0, 32.0, 32.0,
+        12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 30.0, 32.0, 32.0, 32.0, 32.0, 32.0, 32.0, 32.0, 32.0,
+        32.0, 32.0,
     ];
     assert_eq!(gaps, want, "{gaps:?}");
     assert_eq!(t.pos(1).x + t.pos(2).x, 1010.0, "each by as much");
@@ -75,8 +75,9 @@ fn two_idle_air_units_part_by_at_most_32_su_a_second_each_to_their_separation_ra
 
 /// Gliders push apart slowly, with a third of the HoverCraft repulsion.
 /// Two idle units of the Glider base 10 su apart part by a third of what two HoverCraft would: a third of a
-/// space unit a tick each while the pair lacks 2 su or more, then a third of half of what it lacks, so that the last
-/// few su close by a third each tick and the pair comes ever nearer its SeparationRadius without a last step onto it.
+/// space unit a tick each, a third of the cap, while their share of half of what the pair lacks (`share_a_tick`) is
+/// more, then that share, so that the last few su close by a third every sixteenth of a second and the pair comes ever
+/// nearer its SeparationRadius without a last step onto it.
 #[test]
 fn two_idle_units_of_the_glider_base_part_by_a_third_of_the_push() {
     let _glider = glider_based();
@@ -87,9 +88,11 @@ fn two_idle_units_of_the_glider_base_part_by_a_third_of_the_push() {
         gaps.push(t.pos(2).x - t.pos(1).x);
         assert_eq!(t.mover(1).velocity, Vec2::ZERO);
     }
-    // 2/3 su a tick from 10 to 30, then two thirds of what the pair lacks of 32 left each tick.
-    let mut want: Vec<f32> = (1..=30).map(|n| 10.0 + 2.0 * n as f32 / 3.0).collect();
-    want.extend([30.667, 31.111, 31.407, 31.605, 31.737, 31.825]);
+    // 2/3 su a tick from 10 to 28 2/3, lacking 3 1/3 su (each unit's share of half of it, 1 - √(2/3) of 5/3, is less
+    // than the cap's third of a space unit from there on); then √(2/3) of what the pair lacks of 32 left each tick, two
+    // thirds every two ticks.
+    let mut want: Vec<f32> = (1..=28).map(|n| 10.0 + 2.0 * n as f32 / 3.0).collect();
+    want.extend([29.2783, 29.7778, 30.1856, 30.5185, 30.7904, 31.0123, 31.1936, 31.3416]);
     for (gap, want) in gaps.iter().zip(&want) {
         assert!((gap - want).abs() < 0.001, "{gap} su, not {want}: {gaps:?}");
     }
@@ -97,6 +100,23 @@ fn two_idle_units_of_the_glider_base_part_by_a_third_of_the_push() {
     t.run(80);
     let gap = t.pos(2).x - t.pos(1).x;
     assert!((31.99..=32.0).contains(&gap), "{gap}");
+}
+
+/// `core/scale.md > Units in the design docs`: two units of the Glider base close a third of what they lack of their
+/// SeparationRadius in a sixteenth of a second, a frame at the design's 16 frames a second, at any rate of ticks: each
+/// tick, the share that comes to a third over a sixteenth of a second (`share_a_tick`). They lack 2 su, so neither
+/// push reaches its cap.
+#[test]
+fn a_glider_pair_closes_a_third_of_what_it_lacks_in_a_sixteenth_of_a_second() {
+    let _glider = glider_based();
+    let mut t = field(ObjectKind::Guard, &[Vec2::new(500.0, 500.0), Vec2::new(530.0, 500.0)]);
+    t.run(crate::units::secs(1.0 / 16.0));
+    let lacks = 32.0 - (t.pos(2).x - t.pos(1).x);
+    assert!((lacks - 2.0 * 2.0 / 3.0).abs() < 1e-4, "{lacks}");
+    assert!((t.pos(1).x + t.pos(2).x - 1030.0).abs() < 1e-4, "each by as much");
+    t.run(crate::units::secs(1.0 / 16.0));
+    let lacks = 32.0 - (t.pos(2).x - t.pos(1).x);
+    assert!((lacks - 2.0 * 4.0 / 9.0).abs() < 1e-4, "{lacks}");
 }
 
 /// Each unit of a pair takes its own base's share of the push: a HoverCraft and a unit of the Glider base 10 su

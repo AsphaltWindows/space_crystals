@@ -65,7 +65,7 @@ use crate::mover::{Locomotion, Mover};
 /// come back. With a sixteenth in hand it stays on its plan to the last step and lands exactly.
 const PLANNED_BRAKE: f32 = 15.0 / 16.0;
 
-/// What a DragMovement unit's tick asks of where it is and what it is, besides its movement numbers ([`Drag::of`]).
+/// What a unit's tick asks of where it is and what it is, besides its movement numbers ([`Drag::of`]).
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct Terms {
     /// The tile under the unit's centre is Rugged terrain (`systems/units.md > HoverVehicle > RuggedTerrain`): its
@@ -73,6 +73,9 @@ pub(super) struct Terms {
     pub rugged: bool,
     /// Its base brakes by its drag alone (`UnitBaseDef::brakes_by_drag`: the HoverCraft's; module docs).
     pub drag_only: bool,
+    /// Its move in its last tick met an obstacle (`Mover::pressed`): restarting from rest, a unit of any model gains
+    /// the un-sticking creep's speed (`super::creep_speed`) rather than a tick's acceleration.
+    pub pressed: bool,
 }
 
 /// One unit's DragMovement numbers for this tick, in space units and ticks.
@@ -88,6 +91,8 @@ pub(super) struct Drag {
     top: f32,
     /// It brakes by its drag alone ([`Terms::drag_only`]).
     drag_only: bool,
+    /// It restarts pressed against an obstacle ([`Terms::pressed`]).
+    pressed: bool,
 }
 
 impl Drag {
@@ -116,6 +121,7 @@ impl Drag {
             omni,
             top: (forward + omni) / drag,
             drag_only: false,
+            pressed: false,
         })
     }
 
@@ -127,7 +133,26 @@ impl Drag {
 
     /// The model of a unit of these terms ([`Terms`]): [`Drag::of`], braking by drag alone if its base does.
     pub(super) fn with(movement: &MovementAttrs, speed_factor: f32, terms: Terms) -> Option<Self> {
-        Some(Self::of(movement, speed_factor, terms.rugged)?.braking_by_drag(terms.drag_only))
+        let drag = Self::of(movement, speed_factor, terms.rugged)?.braking_by_drag(terms.drag_only);
+        Some(Self {
+            pressed: terms.pressed,
+            ..drag
+        })
+    }
+
+    /// The model whose thrust brings the unit's velocity from `momentum` this tick: restarting from rest pressed
+    /// against an obstacle ([`Terms::pressed`]), its thrust gives the un-sticking creep's speed
+    /// (`super::creep_speed`), as fast a second whatever the rate of ticks; else the model itself.
+    fn starting(&self, momentum: Vec2) -> Self {
+        if self.pressed && momentum == Vec2::ZERO {
+            Self {
+                forward: super::creep_speed(self.forward),
+                omni: super::creep_speed(self.omni),
+                ..*self
+            }
+        } else {
+            *self
+        }
     }
 
     /// The speed the unit approaches a goal `dist` space units away at ([`braking_approach`]), braking with
@@ -189,7 +214,9 @@ impl Drag {
             math::turn_toward(facing, math::wrap_angle(math::vector_angle(step)), turn_rate).angle
         };
         let kept = mover.momentum * self.keep;
-        let (thrust, reached) = self.thrust(step - kept, math::facing_vector(*facing));
+        let (thrust, reached) = self
+            .starting(mover.momentum)
+            .thrust(step - kept, math::facing_vector(*facing));
         if reached && !probe.slid {
             mover.momentum = step;
             return (probe, turned);
@@ -197,8 +224,9 @@ impl Drag {
         let velocity = if reached { step } else { kept + thrust };
         touched.clear();
         let pos = world.shuffle(from, velocity, touched);
-        // The whole move, or it met something: then it has no velocity left.
-        mover.momentum = if pos == from + velocity { pos - from } else { Vec2::ZERO };
+        // The whole move, or it met something: then it has no velocity left, and restarts pressed against it.
+        mover.pressed = pos != from + velocity;
+        mover.momentum = if mover.pressed { Vec2::ZERO } else { pos - from };
         let moved = Moved {
             pos,
             // Getting on is the rules' word, as long as the unit moved at all.
@@ -217,7 +245,9 @@ impl Drag {
     pub(super) fn along(&self, dir: Vec2, want: f32, facing: &mut f32, turn_rate: f32, momentum: Vec2) -> (f32, f32) {
         let turned = math::turn_toward(facing, math::wrap_angle(math::vector_angle(dir)), turn_rate).angle;
         let kept = momentum * self.keep;
-        let (thrust, reached) = self.thrust(dir * want - kept, math::facing_vector(*facing));
+        let (thrust, reached) = self
+            .starting(momentum)
+            .thrust(dir * want - kept, math::facing_vector(*facing));
         let speed = if reached {
             want
         } else {
@@ -240,7 +270,9 @@ impl Drag {
             math::turn_toward(facing, math::wrap_angle(math::vector_angle(step)), turn_rate);
         }
         let kept = momentum * self.keep;
-        let (thrust, reached) = self.thrust(step - kept, math::facing_vector(*facing));
+        let (thrust, reached) = self
+            .starting(momentum)
+            .thrust(step - kept, math::facing_vector(*facing));
         if reached { step } else { kept + thrust }
     }
 
@@ -325,6 +357,7 @@ pub(crate) fn flight_ticks(
         let terms = Terms {
             rugged: rugged(from + dir * flown),
             drag_only,
+            pressed: false,
         };
         let model = Drag::with(movement, 1.0, terms)?;
         let left = dist - flown;

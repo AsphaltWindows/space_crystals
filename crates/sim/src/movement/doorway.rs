@@ -28,7 +28,8 @@ const CLEAR_SU: f32 = 1.0 / 64.0;
 ///
 /// A unit with momentum walks out by its model (`super::model`): a wheeled one, which can't turn at rest, drives
 /// straight out from where it was released, facing out, speeding up and braking to rest just clear of the building.
-/// Its speed carries from tick to tick, and a move that met something leaves it none.
+/// Its speed carries from tick to tick, and a move that met something leaves it none, restarting from rest pressed
+/// against it (`Terms::pressed`: `pressed`, taken from the mover for this tick).
 #[expect(
     clippy::too_many_arguments,
     reason = "the unit's state, split into the borrows the step holds"
@@ -39,6 +40,7 @@ pub(super) fn leave(
     turned: &mut f32,
     mover: &mut Mover,
     movement: &MovementAttrs,
+    pressed: bool,
     door: &Doorway,
     world: &mut World,
     touched: &mut Vec<usize>,
@@ -55,7 +57,14 @@ pub(super) fn leave(
     }
     let from = *facing;
     // How far it goes out this tick: a step, or a unit with momentum its speed out, braking to rest where it is out.
-    let model = Model::of(movement, mover, Terms::default());
+    let model = Model::of(
+        movement,
+        mover,
+        Terms {
+            pressed,
+            ..Terms::default()
+        },
+    );
     let (step, done) = match &model {
         None => {
             let turn = math::turn_toward(facing, math::wrap_angle(math::vector_angle(to)), turn_rate(movement));
@@ -129,9 +138,10 @@ pub(super) fn leave(
         mover.blocked_ticks.saturating_add(1)
     };
     // What a unit with momentum carries into the next tick: all of a whole move short of where it is out,
-    // nothing after it landed there or met something, or its turn was cut.
+    // nothing after it landed there or met something, or its turn was cut: then it restarts pressed against it.
     if model.is_some() {
         let whole = moved.forward && dist > step && !turn_made.cut;
+        mover.pressed = !moved.forward || turn_made.cut;
         mover.momentum = if whole { mover.velocity } else { Vec2::ZERO };
     }
 }
@@ -276,8 +286,9 @@ pub(super) fn emerge(
         mover.blocked_ticks.saturating_add(1)
     };
     // What it carries into the next tick: all of a whole move, nothing after a landing or a move that met
-    // something.
+    // something, which restarts it pressed against what it met.
     if model.is_some() {
+        mover.pressed = !whole;
         mover.momentum = if whole && !lands { mover.velocity } else { Vec2::ZERO };
     }
     if on_its_way {

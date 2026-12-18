@@ -15,8 +15,8 @@ use crate::scenario::{Scenario, ScenarioProblem};
 use crate::sim::Sim;
 use crate::units::{TICKS_PER_SECOND, Tick};
 
-/// How often a recording notes the state hash ([`Replay::record_checked`]): every this many ticks, 4 s of game
-/// time, so playback finds a desync within 4 s of where it began. A QA setting, not a design number.
+/// How often a recording notes the state hash ([`Replay::record_checked`]): every this many ticks, 2 s of game
+/// time, so playback finds a desync within 2 s of where it began. A QA setting, not a design number.
 pub const CHECKPOINT_INTERVAL: Tick = 64;
 
 /// The simulation rate of a replay that doesn't say its own ([`Replay::ticks_per_second`]): every replay saved

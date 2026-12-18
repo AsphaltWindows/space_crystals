@@ -236,7 +236,7 @@ The design is `docs/movement.md > 6` (binding), and the code is
     tick: `systems/units.md > StrideMovement`). **A change of direction takes the fastest sequence**
     (`stride::walks_curve`, `walk_to`; `systems/units.md > StrideMovement > Rules`, Turning): the unit walks the curve,
     turning up to its TurnRate each tick and then stepping, or stops at once, turns in place without stepping and sets
-    off with its stride at its first step; the two are rolled out (at most `MAX_ROLLOUT` ticks) and the one that gets
+    off with its stride at its first step; the two are rolled out (at most `MAX_ROLLOUT`, 4 s) and the one that gets
     there first is taken, so a unit standing facing away turns in place and a sharp corner is taken by whichever is
     quicker. Near its goal its last step is trimmed to end there; its contact step and its walk out of a doorway are
     its stride's. **The unordered moves are walked too**: the make-way sidestep (`movement/yielding.rs`) and the
@@ -271,10 +271,11 @@ The design is `docs/movement.md > 6` (binding), and the code is
   - **Blocked means from rest** (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`): a move that
     runs into a tile or a unit goes as far as it can, and the unit's **whole velocity is then 0**, not only the part
     into the obstacle. Where the rules' step is a slide along tiles (`Moved::slid`), the unit thrusts at the step it
-    asked for, into the tile, and meets it every tick: it creeps along the wall at single-tick acceleration (1.2 su for
-    the Drone) until its way is free, then accelerates normally. That creep is progress for the stuck clock wherever it
-    gets closer (`movement/follow/tests.rs`). A wall it only touches, a unit it passes through (`space::blocks`) and a
-    unit it moves off are no obstacles. A debug teleport zeroes the velocity too.
+    asked for, into the tile, and meets it every tick (`Mover::pressed`): it creeps along the wall at the speed a
+    sixteenth of a second of its acceleration gives (`movement::creep_speed`, 19.2 su a second for the Drone) until
+    its way is free, then accelerates normally. That creep is progress for the stuck clock wherever it gets closer
+    (`movement/follow/tests.rs`). A wall it only touches, a unit it passes through (`space::blocks`) and a unit it
+    moves off are no obstacles. A debug teleport zeroes the velocity too.
   - **`Mover::momentum`** is the velocity carried into the next tick: the displacement the unit made, or zero if it was
     blocked. It is hashed and serialized **only while it isn't zero**, so states of games without such a unit hash and
     load as before the field existed. `Mover::stop` and `finish` leave it: a unit without a goal that still has some
@@ -316,11 +317,11 @@ The design is `docs/movement.md > 6` (binding), and the code is
     (`Tracked::arc_fits`), else a stop and spin; for the turn now and, braking in time, for the corner at its steering
     waypoint (`Tracked::ahead`). A turn cut short backs off by what its corners sweep, at most what the unit moves in
     the tick; stuck and cut by tiles or a structure, it is made as far as that frees it, backing off only the way it
-    came (`World::back_off_turn`): a spin at rest sweeps its corners farther than one tick's acceleration, and turns by
-    part of it; at rest it takes a glance off a unit and a cut spin's step as they are, its facing kept, and a spin runs
-    the stuck rules. Its contact step is taken as it is, a turned Silhouette's straight along the face it met; an idle
-    one doesn't yield. Phase 5e's aim has its SpinRate, less what its speed takes (`movement::turn_rate`,
-    `tracked_turn_noted`). Invariant S1: it turns by the law at its speed.
+    came (`World::back_off_turn`): a spin at rest sweeps its corners farther than the un-sticking creep's speed
+    (`movement::creep_speed`), and turns by part of it; at rest it takes a glance off a unit and a cut spin's step as
+    they are, its facing kept, and a spin runs the stuck rules. Its contact step is taken as it is, a turned
+    Silhouette's straight along the face it met; an idle one doesn't yield. Phase 5e's aim has its SpinRate, less what
+    its speed takes (`movement::turn_rate`, `tracked_turn_noted`). Invariant S1: it turns by the law at its speed.
 - **GliderMovement** (`movement/glider.rs`; `Glider::fly`; `docs/movement.md > 6.9`): a Glider (the Sparrow) flies
   instead of following a path, and collides with nothing. Its speed is `Mover::momentum`'s length, always between
   IdleSpeed and MaxSpeed, its turn in a tick at most `MaxCentripetalAcceleration / v`, and its Locomotion always Moving.
@@ -362,30 +363,32 @@ The design is `docs/movement.md > 6` (binding), and the code is
   snapshot (`orders::world::View`) and path serving read `map_pos`. **Read `pos` only for where the object is drawn
   and moves from**; anything that asks where it is in the game asks `map_pos`. For every object on the map the two are
   the same.
-- **Air units keep apart softly** (`movement/air.rs`; `air::separate`; `docs/movement.md > 6.10`): after every unit has
-  moved and yielded in 5d, each pair of air units with a SeparationRadius (`UnitDef::separation_radius`: the Sparrow's
-  48 su, was 32) nearer than the larger radius is pushed apart, each by half of what the pair lacks, a unit's whole push
-  in a tick capped at `tuning::air::Air::separation_push_su` (2 su, a placeholder). Each unit takes its own base's share
-  of its pushes and of the cap (`UnitBaseDef::separation_strength`): a HoverCraft all of it, a Glider a third (a quarter
-  from the design: Gliders push apart slowly). The pairs come from a `space::Layer` of the air units, in id order,
-  and the pushes are summed and applied together; nothing blocks them. A HoverCraft is kept on the map, a Glider isn't.
-  So is a HoverCraft's own move (`movement::step`: the edge stops it as an obstacle does), the end of its straight path
+- **Air units keep apart softly** (`movement/air.rs`; `air::separate`; `docs/movement.md > 6.10`): after every unit
+  has moved and yielded in 5d, each pair of air units with a SeparationRadius (`UnitDef::separation_radius`: the
+  Sparrow's 48 su, was 32) nearer than the larger radius is pushed apart, each unit by a share of half of what the
+  pair lacks, its whole push in a tick capped at its base's share (`UnitBaseDef::separation_strength`) of
+  `tuning::air::Air::separation_push_su` (32 su a second, a placeholder). A base's share is a frame's at the design's
+  16 frames a second, a HoverCraft's all of it, a Glider's a third (a quarter from the design: Gliders push apart
+  slowly), and its share of a push in a tick `air::share_a_tick` of that, so that a pair closes as much of its gap a
+  second at any rate of ticks. The pairs come from a `space::Layer` of the air units, in id order, and the pushes are
+  summed and applied together; nothing blocks them. A HoverCraft is kept on the map, a Glider isn't. So is a
+  HoverCraft's own move (`movement::step`: the edge stops it as an obstacle does), the end of its straight path
   (`paths::serve`, so that it arrives at a corner or an edge) and where the gate puts it (`Sim::check_unit_fits`,
   Blocked), all by `Map::clamp_box`. A thrust's burst (`crate::thrust`, the Prism's) is added after that clamp, which
   writes the unit's own move into its `velocity`: the burst goes through `World::shuffle` and, for a HoverCraft,
   `Map::clamp_box`, but never into `velocity` or `momentum`, so that the drift after it is the unit's own; none while
   the unit rises out of an air door. I3 and I5/I7 allow a tick's burst step (`thrust::burst_moved`). A push is no part
-  of the unit's own move: `velocity` and `momentum` stay its movement's, and a unit at rest stays at rest. Units spawned
-  in the tick are pushed against but not pushed. An aircraft on an Airfield's slot, landing or down (`landing::at`), is
-  out of the separation, neither pushed nor pushing, so that it stays on its slot while others fly in beside it or over
-  it (**placeholder**; *Production > The Airfield*).
+  of the unit's own move: `velocity` and `momentum` stay its movement's, and a unit at rest stays at rest. Units
+  spawned in the tick are pushed against but not pushed. An aircraft on an Airfield's slot, landing or down
+  (`landing::at`), is out of the separation, neither pushed nor pushing, so that it stays on its slot while others fly
+  in beside it or over it (**placeholder**; *Production > The Airfield*).
 - **Idle units that overlap move apart** (`movement/separate.rs`; it amends an earlier rule of the design that nothing
   is pushed apart): in its turn, a unit that yields (`yielding::can_yield`: no command at all) and is at rest takes a
-  step off the lowest-id unit its box overlaps, along the axis it is out soonest, at `Movement::separate_speed_su` (2 su
-  a tick, a placeholder), no farther than to where the boxes touch. Where two centres coincide the lower id goes west or
-  north. Units with a command are never moved (Hold, a Gather, any order). The step goes through `World::shuffle`, so it
-  never enters a unit it doesn't already overlap; `n` units stacked on one point are apart within `18 × (n − 1)` ticks
-  for Drones.
+  step off the lowest-id unit its box overlaps, along the axis it is out soonest, at `Movement::separate_speed_su` (32
+  su a second, a placeholder), no farther than to where the boxes touch. Where two centres coincide the lower id goes
+  west or north. Units with a command are never moved (Hold, a Gather, any order). The step goes through
+  `World::shuffle`, so it never enters a unit it doesn't already overlap; `n` units stacked on one point are apart
+  within `18 × (n − 1)` ticks for Drones.
 - **Counters**: `Sim::move_counters()` (sweeps, box tests and lane tests of the latest tick) and `Sim::nav_counters()` are
   output, not state. Tests assert them; `cargo test -p sc_sim --release --test perf movement_perf -- --ignored
   --nocapture` prints timings.
@@ -446,19 +449,19 @@ The design is `docs/movement.md > 6` (binding), and the code is
   is on only with a charge left and its trail's newest patch on the ground where it says, a held unit's toggles are off,
   and every patch on the ground is of a kind a type lays, a disc, and not yet gone; U1 (`carriers`): a passenger is
   aboard a carrier in the game, on the map or held, not itself, of a type that carries, its own owner's, and of a base
-  its hold takes; W1 (`momentum`): a FixedTurnRadiusMovement unit turns in a tick by at most the speed it can have in it
-  (its momentum and one tick's acceleration) over its MinimumTurnRadius, never in place; S1 (`momentum`): a
-  SpeedTurnRadiusMovement unit turns in a tick by at most the tread law's rate at the slowest speed it can have in it
-  (its momentum less one tick's acceleration or braking). The abilities' tick-to-tick invariants, each described in its
-  module's doc with its design location: C2 (`cooldowns`), V3 (`disables`), A2 (`anchors`), X2 (`frozen`), E2
-  (`energy`), O2 (`casts`) and U3 (`detection`), each with a negative test in its module, most by editing a saved
-  state (`edits`); and the Tech gate invariant T2 (`gates`; `core/tech_and_research.md > Tech Gates`): a unit in the
-  game at two checks whose type changed into the form its toggle's gate guards belongs to a player with the gate's
-  technology, a unit new at the second check exempt, with its negative test in `tests/invariants_state.rs`, on an edited
-  saved state. A `TestSim` checks them after every tick and panics with a
-  picture of the map (`TestSim::ascii`: units as letters, with a legend). The check is on by default;
-  `check_invariants(false)` turns it off for timing runs. A test that steps a bare `Sim` keeps its own `Invariants` and
-  calls `check` after each step, as the golden games do (`tests/golden/harness.rs`). The fuzz's games
+  its hold takes; W1 (`momentum`): a FixedTurnRadiusMovement unit turns in a tick by at most the speed it can have in
+  it (its momentum and one tick's acceleration, or from rest the un-sticking creep's, `movement::creep_speed`) over
+  its MinimumTurnRadius, never in place; S1 (`momentum`): a SpeedTurnRadiusMovement unit turns in a tick by at most
+  the tread law's rate at the slowest speed it can have in it (its momentum less one tick's acceleration or braking).
+  The abilities' tick-to-tick invariants, each described in its module's doc with its design location: C2
+  (`cooldowns`), V3 (`disables`), A2 (`anchors`), X2 (`frozen`), E2 (`energy`), O2 (`casts`) and U3 (`detection`),
+  each with a negative test in its module, most by editing a saved state (`edits`); and the Tech gate invariant T2
+  (`gates`; `core/tech_and_research.md > Tech Gates`): a unit in the game at two checks whose type changed into the
+  form its toggle's gate guards belongs to a player with the gate's technology, a unit new at the second check exempt,
+  with its negative test in `tests/invariants_state.rs`, on an edited saved state. A `TestSim` checks them after every
+  tick and panics with a picture of the map (`TestSim::ascii`: units as letters, with a legend). The check is on by
+  default; `check_invariants(false)` turns it off for timing runs. A test that steps a bare `Sim` keeps its own
+  `Invariants` and calls `check` after each step, as the golden games do (`tests/golden/harness.rs`). The fuzz's games
   (`tests/robustness.rs`, the seed sweep's) check the rules' invariants alone, `Invariants::check_rules` (P1, O1, R1,
   H1, B1, A1, E1, C1, F1, M1, L1, N1, U1): V1 and K1, which rebuild the vision and the planning grids, would take the
   sweep from 5 s to 26 s.

@@ -43,6 +43,11 @@ pub fn cbrt(x: f32) -> f32 {
     libm::cbrtf(x)
 }
 
+/// `x` to the power `y`, through `libm` like the rest of this module.
+pub fn pow(x: f32, y: f32) -> f32 {
+    libm::powf(x, y)
+}
+
 pub fn degrees_to_radians(deg: f32) -> f32 {
     deg * (PI / 180.0)
 }
@@ -69,20 +74,27 @@ pub fn vector_angle(v: Vec2) -> f32 {
 /// One turn towards a direction ([`turn_toward`]).
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Turn {
-    /// The angle turned, radians: at most the budget.
+    /// The angle turned, radians: at most the budget (a turn completed over it by a rounding counts the budget).
     pub angle: f32,
     /// Whether the facing is now the wanted direction, else it turned the whole budget and has further to go.
     pub done: bool,
 }
 
+/// How far a turn's remainder may be over the tick's budget and still complete, radians: the rounding the turn's
+/// earlier ticks left in the facing. Four quarter-pi steps sum a hair short of pi, so without it a U-turn at pi/4 a
+/// tick would take a fifth tick. The error is absolute, from angles up to pi (an f32's step there is 2.4e-7) and from
+/// each tick's sum, so it does not shrink with a slow turner's budget; 1e-5 covers a long turn's and is far below any
+/// turn a tick.
+const TURN_ROUNDING: f32 = 1e-5;
+
 /// Turns `facing` towards `wanted` (both in `(-PI, PI]`) the shorter way, by at most `budget` radians (`f32::INFINITY`
-/// for no limit): exactly onto `wanted` when it is within the budget.
+/// for no limit): exactly onto `wanted` when it is within the budget, or over it by no more than [`TURN_ROUNDING`].
 pub fn turn_toward(facing: &mut f32, wanted: f32, budget: f32) -> Turn {
     let turn = wrap_angle(wanted - *facing);
-    if turn.abs() <= budget {
+    if turn.abs() <= budget + TURN_ROUNDING {
         *facing = wanted;
         Turn {
-            angle: turn.abs(),
+            angle: turn.abs().min(budget),
             done: true,
         }
     } else {
@@ -93,3 +105,6 @@ pub fn turn_toward(facing: &mut f32, wanted: f32, budget: f32) -> Turn {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

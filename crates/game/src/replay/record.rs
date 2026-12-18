@@ -26,14 +26,14 @@ use std::time::SystemTime;
 
 use bevy::prelude::*;
 use bevy::window::ExitSystems;
-use sc_sim::{GameResult, PlayerId, Replay, ReplayInfo, Scenario, Tick};
+use sc_sim::{GameResult, PlayerId, Replay, ReplayInfo, Scenario, Tick, secs};
 
 use super::{recording_path, save_replay, saved_path};
 use crate::sim_driver::{RecordedInputs, SimRes, StepSim};
 
 /// How often the recording is written while the game runs: every this many ticks of game time (10 s). A QA setting,
 /// not a design number.
-pub const AUTOSAVE_TICKS: Tick = 160;
+pub const AUTOSAVE_TICKS: Tick = secs(10.0);
 
 /// How the recordings of restarted games are named (module docs).
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]

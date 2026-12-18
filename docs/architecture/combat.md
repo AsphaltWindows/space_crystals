@@ -134,9 +134,11 @@ ticks spent in it. Hashed and serialized like all state.
   start a chase only when `may_move` holds.
 - **One turn budget per tick**: a unit turns at most its TurnRate per tick in all. Phase 5d turns it first and notes
   the angle (`movement::Turns`, in the movement scratch); the aim in 5e turns it only by what is left
-  (`Shooter::turn_left`). Both turn through `math::turn_toward`. It matters in the tick a unit that moved comes into
-  range and begins to aim. The record is transient: 5d writes it afresh and 5e of the same tick reads it, so it is
-  neither hashed nor saved; it follows from the state the tick began with and the tick's inputs.
+  (`Shooter::turn_left`). Both turn through `math::turn_toward`, which completes a turn whose remainder is over the
+  budget by no more than a float's rounding (`TURN_ROUNDING`, so that the rounding a turn's earlier ticks left in the
+  facing costs it no extra tick), the angle it notes then the budget. It matters in the tick a unit that moved comes
+  into range and begins to aim. The record is transient: 5d writes it afresh and 5e of the same tick reads it, so it
+  is neither hashed nor saved; it follows from the state the tick began with and the tick's inputs.
 - **Range** (`shape.rs`; `combat/targeting.rs`; `systems/combat.md > Range Measurement`): **from the attacker's centre
   to the target's shape**, so the attacker's own size adds nothing to its reach; acquisition reach, ground points, the
   casts, the garrisons' occupants (their Range plus the garrison's bonus by kind, from the garrison's centre;

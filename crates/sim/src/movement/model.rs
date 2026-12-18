@@ -24,13 +24,14 @@ pub(super) enum Model {
 
 impl Model {
     /// The model of a unit with these movement numbers and this mover, `None` for one that stops within the tick.
-    /// `terms` are what only DragMovement asks: whether the tile under its centre is Rugged terrain
-    /// (`systems/units.md > HoverVehicle > RuggedTerrain`), and whether its base brakes by drag alone.
+    /// `terms` are mostly what only DragMovement asks: whether the tile under its centre is Rugged terrain
+    /// (`systems/units.md > HoverVehicle > RuggedTerrain`), and whether its base brakes by drag alone; and, for every
+    /// model, whether it restarts pressed against an obstacle (`Terms::pressed`).
     pub(super) fn of(movement: &MovementAttrs, mover: &Mover, terms: Terms) -> Option<Self> {
         Drag::with(movement, mover.speed_factor, terms)
             .map(Model::Drag)
-            .or_else(|| Wheeled::of(movement, mover).map(Model::Wheeled))
-            .or_else(|| Tracked::of(movement, mover).map(Model::Tracked))
+            .or_else(|| Wheeled::of(movement, mover).map(|model| Model::Wheeled(model.pressed(terms.pressed))))
+            .or_else(|| Tracked::of(movement, mover).map(|model| Model::Tracked(model.pressed(terms.pressed))))
     }
 
     /// The speed the unit approaches a goal `dist` space units along its path at, from which it stops on it.

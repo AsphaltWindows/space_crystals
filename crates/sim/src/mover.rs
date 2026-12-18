@@ -264,6 +264,12 @@ pub struct Mover {
     /// zero (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "is_zero")]
     pub momentum: Vec2,
+    /// Its move in its last tick met a tile or a unit, and it restarts from rest pressed against it, at the un-sticking
+    /// creep's speed (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`; `movement::creep_speed`).
+    /// Set by the move that met it and taken by the unit's next moving tick, so it lasts one tick. Left out of files
+    /// and of the hash while unset (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub pressed: bool,
     /// Where a StrideMovement unit is in its stride cycle, as a share of the cycle, from 0 up to 1
     /// (`systems/units.md > StrideMovement`, `movement::stride`): each tick of walking moves it on, and it is back at
     /// the cycle's start whenever the unit stands. Always zero for the other models. Left out of files and of the
@@ -439,6 +445,7 @@ impl Default for Mover {
             sidestep: None,
             exit: None,
             momentum: Vec2::ZERO,
+            pressed: false,
             stride: 0.0,
             exit_heading: None,
             detour_end: 0,

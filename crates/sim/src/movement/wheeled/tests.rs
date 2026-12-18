@@ -39,6 +39,7 @@ fn these_are_the_seeker_s_numbers() {
             reverses: false,
             top: 4.0,
             accel: 0.25,
+            start: 0.25,
             decel: 0.25
         }
     );
@@ -70,6 +71,23 @@ fn from_rest_it_is_at_full_speed_in_its_sixteenth_tick_and_stops_in_sixteen() {
     let want_down: Vec<f32> = (0..16).rev().map(|n| 0.25 * n as f32).collect();
     assert_eq!(down, want_down);
     assert_eq!(down.iter().sum::<f32>(), 30.0);
+}
+
+/// `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: a unit whose move met an obstacle restarts
+/// from rest at the speed a frame's acceleration gives at the design's 16 frames a second
+/// (`core/scale.md > Units in the design docs`): the Seeker's Acceleration, 256 su a second², a sixteenth of a second
+/// long, 16 su a second at any rate of ticks. Unpressed, or pressed but already moving, it gains a tick's acceleration.
+#[test]
+fn a_blocked_unit_creeps_at_16_su_a_second_at_any_rate_of_ticks() {
+    let ticks = crate::units::TICKS_PER_SECOND as f32;
+    let accel = crate::units::per_sec2(256.0);
+    let pressed = seeker(false).pressed(true);
+    assert_eq!(pressed.next_speed(0.0, f32::MAX) * ticks, 16.0);
+    assert_eq!(pressed.next_speed(0.0, f32::MAX), accel * ticks / 16.0);
+    assert_eq!(seeker(false).pressed(false).next_speed(0.0, f32::MAX), accel);
+    assert_eq!(pressed.next_speed(accel, f32::MAX), 2.0 * accel);
+    // Never faster than it wants, nor than its top speed.
+    assert_eq!(pressed.next_speed(0.0, 0.1), 0.1);
 }
 
 /// The approach speed is the highest from which braking by Deceleration stops the unit on the goal: from full speed
@@ -108,7 +126,10 @@ fn the_approach_speed_brakes_in_time_and_lands_on_the_goal() {
 #[test]
 fn backing_up_tops_at_reverse_max_speed_and_first_brakes_off_a_forward_speed() {
     let model = seeker(true);
-    assert_eq!(speeds(&model, 0.0, f32::MAX), (1..=12).map(|n| -0.125 * n as f32).collect::<Vec<_>>());
+    assert_eq!(
+        speeds(&model, 0.0, f32::MAX),
+        (1..=12).map(|n| -0.125 * n as f32).collect::<Vec<_>>()
+    );
     assert_eq!(
         speeds(&model, 1.25, f32::MAX),
         [1.0, 0.75, 0.5, 0.25, 0.0]
@@ -117,7 +138,10 @@ fn backing_up_tops_at_reverse_max_speed_and_first_brakes_off_a_forward_speed() {
             .collect::<Vec<_>>()
     );
     // And forward, a unit still backing up brakes first.
-    assert_eq!(speeds(&seeker(false), -0.75, 1.0), [-0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]);
+    assert_eq!(
+        speeds(&seeker(false), -0.75, 1.0),
+        [-0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+    );
 }
 
 #[test]

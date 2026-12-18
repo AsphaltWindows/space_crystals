@@ -36,7 +36,7 @@ Game (each flag below, and --game, starts a game directly instead of the main me
   --windowed                  Start in a window instead of borderless full screen. F11 or Alt+Enter
                               switches between the two (placeholder keys); the cursor stays in the
                               window while it is the active window
-  --fast                      Run as many ticks per frame as possible instead of 16 per second
+  --fast                      Run as many ticks per frame as possible instead of {rate} per second
   --no-debug                  Reject debug commands, as a real match does (they are on by default)
   --unexplored                Start with the map unexplored. By default every tile starts explored for
                               every player, who remembers the terrain and the neutral objects as at the
@@ -99,6 +99,7 @@ QA (any of these makes the run reproducible: keyboard and mouse are ignored, fra
         names = scenarios::NAMES.join(", "),
         profiles = profile_names(),
         default_profile = Profile::default(),
+        rate = sc_sim::TICKS_PER_SECOND,
         with_ai = factions::with_ai()
             .into_iter()
             .map(factions::name)

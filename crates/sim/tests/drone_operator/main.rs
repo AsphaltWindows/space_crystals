@@ -9,7 +9,7 @@
 //! - `explosion`: the drone's attack on a Peacekeeper group, 150 over 48 su by the area rule, own units included, and
 //!   then the drone is gone and the operator free; the domains: the drone attacks no air unit, and Rocketmen shoot it
 //!   down where Peacekeepers can't;
-//! - `ends`: ordered 9 grid units out, it falls and explodes at the leash's edge; its battery runs out 320 ticks after
+//! - `ends`: ordered 9 grid units out, it falls and explodes at the leash's edge; its battery runs out 20 s after
 //!   the launch, and its operator's death drops it, both without an explosion.
 //!
 //! Auto-targeting is off in the drone's tests (`TestSim::without_auto_targeting`), so that only orders fight.
@@ -25,7 +25,7 @@ use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::tether::Fall;
 use sc_sim::{
     Ability, Command, DebugCommand, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject, SU_PER_GU, Sim,
-    SimEvent, SpawnAt, Target, Tick, Vec2,
+    SimEvent, SpawnAt, Target, Tick, Vec2, secs,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -36,8 +36,8 @@ const PK: ObjectKind = ObjectKind::Peacekeeper;
 
 /// `factions/gdo/units/drone_operator.md > Placeholder stats`: the leash range, in space units.
 const LEASH: f32 = 8.0 * SU_PER_GU;
-/// Battery 320 frames.
-const BATTERY: Tick = 320;
+/// Battery 20 s.
+const BATTERY: Tick = secs(20.0);
 /// Build Drone's price.
 const DRONE_PRICE: u32 = 50;
 const DRONE_FRAMES: Tick = 320;

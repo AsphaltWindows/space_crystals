@@ -41,6 +41,8 @@
 //!   attack's Damage (`AttackAttrs::upgrade`) adds no less than 0 a level, and one of a type's armour
 //!   (`ObjectDef::armor_upgrade`) no less than 0 to either armour.
 
+use std::sync::LazyLock;
+
 use super::structure::{Skeleton, variant_name};
 use super::{RuleField, Ruleset};
 use crate::combat::{Threat, can_target_ground};
@@ -50,10 +52,19 @@ use crate::defs::{
 };
 use crate::economy::RATIO_ONE;
 use crate::landing::LANDING_SLOTS;
-use crate::units::{SU_PER_GU, seconds};
+use crate::units::{SU_PER_GU, TICKS_PER_SECOND, seconds};
 
 /// The longest recipe or research, ticks: its progress, `frames × RATIO_ONE` (`crate::construction`), fits a `u32`.
 const LONGEST_RECIPE: u32 = u32::MAX / RATIO_ONE;
+
+/// Why a Null Chamber's turn longer than [`LONGEST_RECIPE`] ticks is refused, with the whole seconds that is at
+/// [`TICKS_PER_SECOND`].
+static LONGEST_TURN: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "must be at most {LONGEST_RECIPE} ticks ({} s)",
+        LONGEST_RECIPE / TICKS_PER_SECOND
+    )
+});
 
 /// The largest tank, units of charge (`TankDef::pool`'s `PoolDef::max`): its charge in fixed point,
 /// `capacity × RATIO_ONE` (`crate::patches`), fits a `u32`.
@@ -529,7 +540,7 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
     // And so does a unit's turn in a Null Chamber, of its seconds in ticks.
     let chamber = def.structure.as_ref().and_then(|structure| structure.chamber);
     if chamber.is_some_and(|chamber| seconds(chamber.turn) > LONGEST_RECIPE) {
-        return invalid("turn", "must be at most 65535 ticks (4095 s)");
+        return invalid("turn", LONGEST_TURN.as_str());
     }
     // So does a vehicle deploy (`crate::vehicle_deploy`).
     let deploy = def.unit.as_ref().and_then(|unit| unit.vehicle_deploy);

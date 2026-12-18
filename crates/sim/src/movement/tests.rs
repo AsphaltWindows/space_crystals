@@ -245,27 +245,23 @@ const STRIDER: MovementAttrs = MovementAttrs::Stride {
     stride_pattern: crate::defs::DEFAULT_STRIDE_PATTERN,
 };
 
-/// `systems/units.md > StrideMovement > Rules` (Turning): a path east to a corner at (100, 0), then to (80, 120), a
-/// turn of more than a quarter, two ticks of the walker's TurnRate. Within a step of the corner it steers at the goal
+/// `systems/units.md > StrideMovement > Rules` (Turning): a path east to a corner at (100, 0), then to (120, 120), a
+/// turn of more than an eighth, two ticks of the walker's TurnRate. Within a step of the corner it steers at the goal
 /// and takes the quicker sequence by their times to it ([`stride::walks_curve`]), which hang on where in its stride
 /// it is there:
-/// - from x 64, it is 4 su short of the corner at its cycle's start, its next steps 6.4 and 6.4 su: by the curve it
-///   arrives in 29.1 ticks, by a turn in place in 31.3: it walks the curve, a quarter turn's step south;
-/// - from x 54, it is 1.2 su short of it 2/8 into its cycle, its next steps 1.6 and 1.6 su: 31.6 ticks by the curve,
-///   31.4 by a turn in place: it stops, turns in place, and sets off at its stride's first step.
+/// - from x 64, it is 0.8 su short of the corner 1/16 into its cycle, its next steps 3.2 and 3.2 su: by the curve it
+///   arrives in 60.0 ticks, by a turn in place in 61.9: it walks the curve, an eighth of a turn's step south-east;
+/// - from x 54, it is 0.4 su short of it 5/16 into its cycle, its next steps 0.8 and 0.8 su: 62.1 ticks by the curve,
+///   61.9 by a turn in place: it stops, turns in place, and sets off at its stride's first step.
 ///
 /// The path is made by hand, and only `follow` moves the steering on: in a game, the staggered check of phase 5c may
 /// move it on to the goal before the corner, as soon as the walker sees the goal (`paths::checks`).
 #[test]
-#[ignore = "fails at 32 frames a second: from x 54 the walker walks the curve, never turning in place; the turn in place of the second case is no longer the quicker anywhere along this path"]
 fn a_sharp_corner_is_taken_by_the_quicker_sequence() {
-    use crate::defs::STRIDE_STEP_GRAIN;
-    use core::f32::consts::{FRAC_1_SQRT_2, FRAC_PI_2};
-    let (corner, goal) = (Vec2::new(100.0, 0.0), Vec2::new(80.0, 120.0));
+    use core::f32::consts::{FRAC_1_SQRT_2, FRAC_PI_4};
+    let (corner, goal) = (Vec2::new(100.0, 0.0), Vec2::new(120.0, 120.0));
     let first_step = 205.0 / 64.0;
-    // The curve: three steps at the heading before, half and all of the quarter turn (an eighth of a turn a tick).
-    let curve = Vec2::splat(1.0 + FRAC_1_SQRT_2) * first_step;
-    for (from, ticks, at, phase) in [(64.0, 16, 96.0, 0.0), (54.0, 20, 98.796875, 0.25)] {
+    for (from, ticks, at, phase, curves) in [(64.0, 17, 99.203125, 0.0625, true), (54.0, 21, 99.59375, 0.3125, false)] {
         let path = [Vec2::new(from, 0.0), corner, goal];
         let mut mover = walking(&path);
         let (mut pos, mut facing) = (path[0], 0.0);
@@ -279,18 +275,16 @@ fn a_sharp_corner_is_taken_by_the_quicker_sequence() {
         }
         let at = Vec2::new(at, 0.0);
         assert_eq!((pos, mover.stride, mover.next), (at, phase, 1), "from x {from}");
-        for _ in 0..3 {
-            step(&mut pos, &mut facing, &mut mover);
-        }
+        step(&mut pos, &mut facing, &mut mover);
         assert_eq!(
             (mover.next, facing),
-            (2, FRAC_PI_2),
-            "from x {from}: a quarter turn towards the goal"
+            (2, FRAC_PI_4),
+            "from x {from}: an eighth of a turn towards the goal"
         );
-        if phase == 0.0 {
+        if curves {
             assert!(
-                pos.distance(at + curve) <= 2.0 * STRIDE_STEP_GRAIN,
-                "the curve, a step south: {pos}"
+                pos.distance(at + Vec2::splat(FRAC_1_SQRT_2) * first_step) < 1e-4,
+                "the curve, a step south-east: {pos}"
             );
         } else {
             assert_eq!((pos, mover.stride), (at, 0.0), "it stands, turning in place");

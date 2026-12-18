@@ -17,7 +17,10 @@ fn moving_and_aiming_share_the_turn_rate_of_a_tick() {
     let mut sim = Sim::new(&scenario);
     let start = Vec2::new(500.0, 300.0);
     let walker = insert_unit(&mut sim, start);
-    let enemy = insert_unit(&mut sim, start + Vec2::from_angle(0.375 * PI) * (100.0 * 2.0_f32.sqrt()));
+    let enemy = insert_unit(
+        &mut sim,
+        start + Vec2::from_angle(0.375 * PI) * (100.0 * 2.0_f32.sqrt()),
+    );
     for id in [walker, enemy] {
         let o = obj(&mut sim, id.0);
         (o.facing, o.prev_facing, o.orders) = (0.0, 0.0, None);
@@ -32,7 +35,10 @@ fn moving_and_aiming_share_the_turn_rate_of_a_tick() {
 
     sim.step(&TickInputs::default());
     let moved = sim.nav.turns().angle(walker);
-    assert!((moved - 0.125 * PI).abs() < 1e-6, "5d turned it east-south-east: {moved}");
+    assert!(
+        (moved - 0.125 * PI).abs() < 1e-6,
+        "5d turned it east-south-east: {moved}"
+    );
     let o = &sim.objects[&walker];
     assert_ne!(o.pos, start, "and it walked");
     assert_eq!(
@@ -41,7 +47,11 @@ fn moving_and_aiming_share_the_turn_rate_of_a_tick() {
     );
     // The aim turned it by the rest of the budget, the same way: 45° in all.
     assert_eq!(o.facing, math::wrap_angle(moved + ((PI / 4.0) - moved)));
-    assert!((o.facing - (PI / 4.0)).abs() < 1e-6, "it faces south-east: {}", o.facing);
+    assert!(
+        (o.facing - (PI / 4.0)).abs() < 1e-6,
+        "it faces south-east: {}",
+        o.facing
+    );
     let bearing = |sim: &Sim| {
         let (o, e) = (&sim.objects[&walker], &sim.objects[&enemy]);
         math::wrap_angle(math::vector_angle(e.pos - o.pos))

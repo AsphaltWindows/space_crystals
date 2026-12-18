@@ -17,18 +17,18 @@ use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
 use bevy::prelude::*;
-use sc_sim::{Sim, Tick};
+use sc_sim::{Sim, Tick, secs};
 
 use super::Playback;
 use crate::qa::QaState;
 use crate::sim_driver::{PendingCommands, RecordedInputs, SimControl, SimRes};
 
-/// Ticks between two kept states: a multiple of the checkpoints' interval (`sc_sim::replay::CHECKPOINT_INTERVAL`),
-/// so a kept state is a verified one. Placeholder (not in the design: a clone of a computer-against-computer game of
-/// up to about 130 objects measured at about 300 KB, so a 60-minute game's 225 states take about 70 MB, under 200 MB
-/// with room for larger games; the test build steps 10 to 25 ticks a millisecond, so a jump steps at most about
-/// 25 ms past its kept state).
-pub const KEEP_INTERVAL: Tick = 256;
+/// Ticks between two kept states, 16 s: a multiple of the checkpoints' interval
+/// (`sc_sim::replay::CHECKPOINT_INTERVAL`), so a kept state is a verified one. Placeholder (not in the design: a clone
+/// of a computer-against-computer game of up to about 130 objects measured at about 300 KB, so a 60-minute game's 225
+/// states take about 70 MB, under 200 MB with room for larger games; the test build steps 10 to 25 ticks a millisecond,
+/// so a jump steps at most about 50 ms past its kept state).
+pub const KEEP_INTERVAL: Tick = secs(16.0);
 
 /// The longest a frame steps a seek, unless it is the frame's first step: the window keeps drawing meanwhile.
 /// Placeholder (not in the design: a frame at 20 per second).

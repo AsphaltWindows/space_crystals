@@ -186,7 +186,8 @@ pub const FAST_FRAME_BUDGET: Duration = Duration::from_millis(50);
 pub struct SimDriverPlugin {
     pub scenario: Scenario,
     pub player: PlayerId,
-    /// Start at [`Pace::Max`]: as many ticks per frame as fit in [`FAST_FRAME_BUDGET`] instead of 16 per second.
+    /// Start at [`Pace::Max`]: as many ticks per frame as fit in [`FAST_FRAME_BUDGET`] instead of
+    /// [`TICKS_PER_SECOND`] per second.
     pub fast: bool,
     /// Map editor: show the scenario even if it is invalid ([`Sim::preview`]), paused at tick 0. Otherwise the
     /// scenario must be valid.

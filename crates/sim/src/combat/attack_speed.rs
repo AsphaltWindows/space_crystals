@@ -198,7 +198,14 @@ mod tests {
             (4, [3, 10, 1, 1], [2, 8, 1, 1]),
             (6, [2, 9, 1, 1], [2, 6, 1, 1]),
         ];
-        let cycles = [(-3, 44, 35), (-1, 28, 23), (0, 24, 19), (2, 18, 15), (4, 15, 12), (6, 13, 10)];
+        let cycles = [
+            (-3, 44, 35),
+            (-1, 28, 23),
+            (0, 24, 19),
+            (2, 18, 15),
+            (4, 15, 12),
+            (6, 13, 10),
+        ];
         for ((metabolism, plain, inspired), (_, plain_cycle, inspired_cycle)) in rows.into_iter().zip(cycles) {
             for (inspire, expected, cycle) in [(false, plain, plain_cycle), (true, inspired, inspired_cycle)] {
                 let attrs = frames(&recruit(), factor(metabolism, inspire));

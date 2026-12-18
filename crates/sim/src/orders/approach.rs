@@ -177,7 +177,7 @@ use crate::mover::{MoveGoal, MoveStatus, Mover};
 use crate::nav::{self, NEIGHBOURS, NavGrid};
 use crate::ruleset::rules;
 use crate::shape::Shape;
-use crate::units::{SU_PER_GU, TilePos, gu};
+use crate::units::{SU_PER_GU, TilePos, gu, secs};
 
 /// The unit that plans, as [`plan`] reads it: its type, where it stands and faces, and how it moves.
 #[derive(Copy, Clone, Debug)]
@@ -399,10 +399,10 @@ pub(super) fn way(unit: &Unit, attack: &AttackAttrs, target: &Target, leash: Lea
 /// a tick apart don't flip between two ways as soon as each other, the unit dithering (module docs).
 const KEEP_TICKS: f32 = 1.0;
 
-/// The most ticks a chase is rolled out for (module docs), whatever its caller's bound: an Attack's own is far less
-/// ([`way`]). A technical number: it bounds the roll-out's work for a caller whose bound is larger, never what an
+/// The most ticks a chase is rolled out for, 64 s (module docs), whatever its caller's bound: an Attack's own is far
+/// less ([`way`]). A technical number: it bounds the roll-out's work for a caller whose bound is larger, never what an
 /// Attack plans.
-const CHASE_TICKS: f32 = 1024.0;
+const CHASE_TICKS: f32 = secs(64.0) as f32;
 
 /// A chase's tile index ([`Candidate`]), past every tile's: as soon as another candidate, it loses to it. A technical
 /// number: it orders ties, never what a plan takes.
@@ -522,9 +522,9 @@ impl Drive {
     }
 }
 
-/// The most ticks [`Drive`] follows a unit getting up to speed for: every unit gets there well within it. A technical
-/// number: it bounds the roll-out's work, never what a plan takes.
-const DRIVE_TICKS: u32 = 64;
+/// The most ticks [`Drive`] follows a unit getting up to speed for, 4 s: every unit gets there well within it. A
+/// technical number: it bounds the roll-out's work, never what a plan takes.
+const DRIVE_TICKS: u32 = secs(4.0);
 
 /// How far off the point [`Drive`] drives a unit at is, su: farther than any unit slides braking from its MaxSpeed, so
 /// that it never brakes for it. A technical number, never what a plan takes.

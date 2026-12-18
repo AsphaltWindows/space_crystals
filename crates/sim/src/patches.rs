@@ -14,8 +14,8 @@
 //!   then the last disc is laid again, its life starting over, as is the disc where it stands when switched on again: a
 //!   parked Shadebringer with a toggle on keeps laying and draining until its tank is empty, and its last patch lasts
 //!   its life after that. A patch lasts its field's `FieldDef::life`: laid in a tick, it is on the ground at the end of
-//!   that tick and of the 159 after it, and gone in the next one's step. Each toggle on drains its own rate from the
-//!   one tank ([`tank`]).
+//!   that tick and of the `life(def)` − 1 after it, and gone in the next one's step. Each toggle on drains its own rate
+//!   from the one tank ([`tank`]).
 //! - **The slow** ([`slow`], in phase 5d before the units move): a unit of a base sludge slows (`SlowDef::bases`), on
 //!   the ground by its type's Domain (`UnitDef::domain()`: a Drill Unit's base is underground, and the Subterranean
 //!   Transport above ground has its own, Ground, its burrowed type its base's), whose centre is in a sludge patch where
@@ -55,7 +55,7 @@ pub(crate) use tank::{TanksCapability, refill_tanks, switch};
 /// changes how many patches a lookup reads, never what it finds.
 pub const CELL: f32 = 128.0;
 
-/// How many ticks a piece of the field `def` lasts: 10 s, 160, at least 1.
+/// How many ticks a piece of the field `def` lasts: 10 s, 320 ticks, at least 1.
 pub fn life(def: &FieldDef) -> Tick {
     seconds(def.life).max(1)
 }

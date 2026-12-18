@@ -21,7 +21,8 @@
 //!    Seeker's 64 su at 8 su a tick, a circle 0.04 su wider). As far as tiles and units allow, the two axes one after
 //!    the other where the whole move isn't free (`World::shuffle`).
 //! 4. **Blocked**: if the move or the turn met a tile or a unit: the unit starts again from rest in its next tick.
-//!    Pressed against an obstacle it moves one tick's acceleration a tick (the Seeker 1 su) and turns as far as that
+//!    Pressed against an obstacle it moves at the speed a sixteenth of a second of acceleration gives, a frame's at
+//!    the design's 16 frames a second (`super::creep_speed`; the Seeker 16 su a second), and turns as far as that
 //!    takes it, so it creeps and turns out of the contact. A turn cut where a corner meets what it is pressed against
 //!    is made all the same, its blocked part dropped: the unit backs off the way it came by the least that frees it, at
 //!    most what its corners sweep in (`World::back_off`), so that nose first against a wall it pivots about the corner
@@ -85,6 +86,9 @@ pub(super) struct Wheeled {
     top: f32,
     /// ForwardAcceleration, or ReverseAcceleration backing up.
     accel: f32,
+    /// What it gains from rest in a tick: `accel`, or restarting pressed against an obstacle the un-sticking creep's
+    /// speed ([`Wheeled::pressed`]).
+    start: f32,
     /// Deceleration, either way.
     decel: f32,
 }
@@ -135,8 +139,20 @@ impl Wheeled {
             reverses: back.is_some(),
             top: top * mover.speed_factor,
             accel: accel.unwrap_or(f32::INFINITY),
+            start: accel.unwrap_or(f32::INFINITY),
             decel: deceleration.unwrap_or(f32::INFINITY),
         })
+    }
+
+    /// The model of a unit whose move in its last tick met an obstacle if `pressed` (`Mover::pressed`): from rest it
+    /// restarts at the un-sticking creep's speed (`super::creep_speed`), as fast a second whatever the rate of ticks.
+    pub(super) fn pressed(self, pressed: bool) -> Self {
+        let start = if pressed {
+            super::creep_speed(self.accel)
+        } else {
+            self.accel
+        };
+        Self { start, ..self }
     }
 
     /// The speed the unit approaches a goal `dist` space units along its path at: the highest from which braking by
@@ -189,7 +205,9 @@ impl Wheeled {
             (along + self.decel).min(0.0)
         } else {
             let want = want.min(self.top);
-            if along < want {
+            if along == 0.0 {
+                self.start.min(want)
+            } else if along < want {
                 (along + self.accel).min(want)
             } else {
                 (along - self.decel).max(want)
@@ -296,12 +314,9 @@ impl Wheeled {
         } else {
             set_off
         };
-        // The whole move, or it met something: then it has no velocity left.
-        mover.momentum = if pos == from + velocity && !turned.cut {
-            pos - from
-        } else {
-            Vec2::ZERO
-        };
+        // The whole move, or it met something: then it has no velocity left, and restarts pressed against it.
+        mover.pressed = pos != from + velocity || turned.cut;
+        mover.momentum = if mover.pressed { Vec2::ZERO } else { pos - from };
         let moved = Moved {
             pos,
             // Getting on is the rules' word, as long as the unit moved at all.

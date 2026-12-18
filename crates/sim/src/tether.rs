@@ -19,7 +19,7 @@
 //!      explosion, its attack's blast (`combat::Projectile::dropped`), lands where it fell, in this tick's phase 5e, at
 //!      the leash's edge, give or take a tick's flight: on the ground units there, whoever owns them
 //!      (`systems/combat.md > AoEDamage`, friendly fire), never on air units (the explosion targets ground units only).
-//!   3. **The battery** ([`Fall::Battery`]): its type's frames after the launch (20 s, 320 frames), it falls
+//!   3. **The battery** ([`Fall::Battery`]): its type's frames after the launch (20 s), it falls
 //!      without exploding, in the tick [`Tether::battery_until`].
 //!
 //!   Falling is instant: the drone leaves the game in the tick its end comes,

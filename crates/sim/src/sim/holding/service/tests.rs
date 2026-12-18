@@ -19,7 +19,7 @@ use crate::scenario::SpawnAt;
 use crate::service_aboard::{self, Charge};
 use crate::sim::Sim;
 use crate::testing::{ScenarioBuilder, TestSim};
-use crate::units::{secs, Tick, TICKS_PER_SECOND};
+use crate::units::{TICKS_PER_SECOND, Tick, secs};
 
 const P1: PlayerId = PlayerId(1);
 const CARRIER: ObjectId = ObjectId(1);

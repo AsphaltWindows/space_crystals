@@ -21,8 +21,8 @@ as its error.
   checkpoint that differs and the one before it, which matched: the game diverged in between.
 - **Recording** (`crates/game/src/replay/record.rs`): every game the client plays is recorded, not the map editor, its
   play-tests or a playback. The file is `--record`'s, else `replays/<UTC date>_<time>_<map>.json` under the working
-  directory (git-ignored; `_2`, `_3`, … when taken). It is written when the game starts, every `AUTOSAVE_TICKS` (160)
-  ticks, at the end of the game (complete, with a checkpoint of its last tick: `Recorder::is_finished`,
+  directory (git-ignored; `_2`, `_3`, … when taken). It is written when the game starts, every `AUTOSAVE_TICKS` (10 s)
+  of game time, at the end of the game (complete, with a checkpoint of its last tick: `Recorder::is_finished`,
   `core/game_rules.md > End of Game`) and when the app exits (window closed, Ctrl+C, a QA run's end), atomically
   (`files::write_atomically`), so a crash loses a few seconds at most. QA runs record only with `--record`;
   `--no-record` turns recording off. Should the sim be replaced (`SimRes::generation`), the recording ends there.

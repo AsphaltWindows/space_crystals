@@ -20,8 +20,8 @@ tunables! {
     /// Read as a cap on each unit's whole push in a tick, whatever the number of pairs it is in, so that a unit never
     /// moves more than its speed and this in a tick (invariant I3, `docs/movement.md > 8`). Space units per tick.
     /// Placeholder (Q0120 point 1: the design gives the radius, not the strength of the push). It is the full push, a
-    /// HoverCraft's: each air base takes its share of it (`UnitBaseDef::separation_strength`), a Glider a third, two
-    /// thirds of a space unit a tick.
+    /// HoverCraft's: each air base takes its share of it (`UnitBaseDef::separation_strength`), a Glider a third, 32/3
+    /// space units a second.
     separation_push_su: f32 = per_sec(32.0),
 
     /// `factions/cults/units/sparrow.md > Placeholder stats`: how far past the middle of a runway's `toward` end, along

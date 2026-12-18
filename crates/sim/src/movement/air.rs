@@ -4,7 +4,10 @@
 //! SeparationRadii (`UnitDef::separation_radius`), centre to centre, is pushed apart along the line between them, each
 //! unit by half of what the pair lacks, at most `Air::separation_push_su`; a unit's pushes from all its pairs together
 //! are capped at that too. A unit takes its base's share of each push and of the cap
-//! (`UnitBaseDef::separation_strength`): a HoverCraft all of it, a Glider a third. The pushes are summed from where the
+//! (`UnitBaseDef::separation_strength`): a HoverCraft all of it, a Glider a third. That share is a frame's at the
+//! design's 16 frames a second (`core/scale.md > Units in the design docs`): a tick takes of each push the share with
+//! which a pair closes as much of its gap a second (`share_a_tick`), and of the cap the share itself, the cap being a
+//! speed already (`Air::separation_push_su`). The pushes are summed from where the
 //! moves left the units, pair by pair in id order, and applied together, so that no unit's push depends on another's.
 //! Nothing blocks: a push moves the unit whatever is there (air units collide with nothing). Two units on the very same
 //! point part along the x axis, the lower id to the west. A Glider may be pushed past the map's edge, as it may fly
@@ -30,8 +33,10 @@ use super::space::Layer;
 use crate::defs::{Domain, UnitDef};
 use crate::ids::ObjectId;
 use crate::map::Map;
+use crate::math;
 use crate::object::Object;
 use crate::ruleset::rules;
+use crate::units::TICKS_PER_SECOND;
 
 /// An air unit with a SeparationRadius, as the moves left it.
 #[derive(Copy, Clone, Debug)]
@@ -40,8 +45,10 @@ struct Flyer {
     pos: Vec2,
     /// Its SeparationRadius, space units.
     radius: f32,
-    /// Its base's share of each push (`UnitBaseDef::separation_strength`).
+    /// Its base's share of the cap on its pushes (`UnitBaseDef::separation_strength`).
     strength: f32,
+    /// Its share of each push in a tick (`share_a_tick`).
+    share: f32,
     /// It moves in this tick: it wasn't spawned in it.
     moves: bool,
 }
@@ -86,6 +93,7 @@ pub(super) fn separate(
                 pos: o.pos,
                 radius,
                 strength,
+                share: share_a_tick(strength),
                 // One that can't act, in stasis or in a Transport's delay, pushes the others, but isn't pushed
                 // (module docs; `crate::acts::can_act`).
                 moves: o.id < first_new && crate::acts::can_act(o),
@@ -123,9 +131,9 @@ pub(super) fn separate(
             }
             let distance = distance_squared.sqrt();
             let away = if distance > 0.0 { off / distance } else { Vec2::NEG_X };
-            let push = away * ((apart - distance) / 2.0).min(tuning.separation_push_su);
-            pushes[i] += push * a.strength;
-            pushes[j as usize] -= push * b.strength;
+            let lacks = (apart - distance) / 2.0;
+            pushes[i] += away * (lacks * a.share).min(tuning.separation_push_su * a.strength);
+            pushes[j as usize] -= away * (lacks * b.share).min(tuning.separation_push_su * b.strength);
         }
     }
     for (flyer, push) in flyers.iter().zip(pushes.iter()) {
@@ -142,6 +150,13 @@ pub(super) fn separate(
         }
         o.pos = to;
     }
+}
+
+/// A unit's share of each push in a tick, for its base's share `strength` of it in a frame at the design's 16 frames a
+/// second (`core/scale.md > Units in the design docs`): `1 − (1 − strength)^(16 ÷ TICKS_PER_SECOND)`, so that a pair
+/// of such units closes as much of its gap a second at any rate of ticks; a HoverCraft's whole push stays whole.
+fn share_a_tick(strength: f32) -> f32 {
+    1.0 - math::pow(1.0 - strength, 16.0 / TICKS_PER_SECOND as f32)
 }
 
 #[cfg(test)]

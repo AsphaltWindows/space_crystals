@@ -31,7 +31,6 @@ fn release_all(t: &mut TestSim, count: usize, settle: Tick) -> Vec<ObjectId> {
 /// as many of them stand beyond the point, farther out of side B, as on the Factory's side of it. All ten are out of
 /// the doorway, stopped, idle, no two boxes overlapping.
 #[test]
-#[ignore = "fails at 32 frames a second: the Factory reports waiting (stalled) in the tick its tenth unit, a Twister, comes out (tick 5601); the other nine park and the tenth's mover shows blocked 626"]
 fn five_raptors_and_five_twisters_park_round_the_default_rally_point() {
     let mut t = works(5);
     for kind in [RAPTOR; 5].into_iter().chain([TWISTER; 5]) {

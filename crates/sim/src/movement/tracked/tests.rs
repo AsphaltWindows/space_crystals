@@ -33,6 +33,7 @@ fn these_are_the_hand_of_heaven_s_numbers() {
             reverses: false,
             top: 2.5,
             accel: 0.125,
+            start: 0.125,
             decel: 0.25
         }
     );
