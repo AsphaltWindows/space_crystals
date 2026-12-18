@@ -1,0 +1,1 @@
+- Q0306 answered from the docs (0831): creep speed = 1/16 s of acceleration at any rate.

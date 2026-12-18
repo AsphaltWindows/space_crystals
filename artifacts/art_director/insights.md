@@ -232,7 +232,7 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 - Syndicate lasers are red by design, and red is also a common player colour; vision.md says shots are drawn in the shooter's player colour. Check how this reads once the effects are briefed.
 - The Guard's leg length: N-GU7's stilts on all three make the Guard as long-legged as the Grenadier and the Agent, whose shared chassis the design calls "longer-legged" (grenadier.md, agent.md). The user wants the one leg model on everyone (2026-12-17); shorter stilts for the Guard stay possible if they want the difference shown. Don't press it.
 - Where the Agent's pickaxe goes while it fights, its pistol clipped to the right forearm (on its back frame?): settle in its brief.
-- **The Field Engineer's and Drone Operator's MaxSpeed**: A0005 (2026-12-17). Their runs are drawn at 144 su/s until answered.
+- ~~**The Field Engineer's and Drone Operator's MaxSpeed**: A0005~~ answered by change 0826 (2026-12-17): 144 su/s, as the Peacekeeper; their runs, drawn at 144 su/s, stand.
 - **The Field Engineer's shoulder pads**: the style guide gives blue pads to all four GDO units; the painting the user chose (G3-P-FE) has none and the model follows it. Asked on the GDO models page (2026-12-17).
 - **The Syndicate's bulk above the waist**: the paintings are about a fifth bigger there than the block-outs, which the models keep. Asked on the Syndicate models page (2026-12-17).
 - **The player colour on large cloth areas**: the client tints a fixed mid-grey by the light, so the Disciple's hood and shawl (half the figure) come out bright player blue where the paintings shade them navy. A darker cloth shade would be a render-tool and contract feature. Asked on the Cults models page (2026-12-17).
