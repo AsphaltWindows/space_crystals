@@ -111,7 +111,7 @@ use sc_sim::testing::build_order::{Books, BuildOrder, Order};
 use sc_sim::{
     Ability, Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId,
     ProductionCommand, SU_PER_GU, Scenario, ShieldMode, Sim, SimConfig, SimEvent, SpawnAt, Target, Tech, Tick, TilePos,
-    Vec2, riot_shield, scenarios,
+    Vec2, riot_shield, scenarios, secs,
 };
 
 use gdo::gdo_opening;
@@ -183,7 +183,8 @@ fn units_of(sim: &Sim, player: PlayerId) -> Vec<&sc_sim::Object> {
 /// walks them, at half speed, up to a Guard (player 2, id 4), which shoots at them: behind their shields they don't
 /// shoot back. On the way #3 lowers its shield and raises it again before it is down. At tick [`SHIELDS_DOWN`] all
 /// three lower their shields, and then they kill the Guard; with its Range of 4 the Guard still shoots as they
-/// come in, and takes #2 with it.
+/// come in, and takes #2 with it. With the Peacekeepers' damage and attack phases (`systems/units.md > Infantry
+/// relationships`) the Guard takes longer to kill than it once did, so the game runs to 20 s.
 fn riot_shield() -> Game {
     let mut builder = ScenarioBuilder::new(&open(16, 10)).config(SimConfig::DEBUG);
     for y in [4, 5, 6] {
@@ -196,12 +197,12 @@ fn riot_shield() -> Game {
             (1, grant(P1, Tech::ShieldTraining)),
             (1, shield(1..=3, true)),
             (1, order(P1, 1..=3, OrderKind::Move(Target::Point(point(8, 5))))),
-            (30, shield([3], false)),
-            (32, shield([3], true)),
+            (secs(1.875), shield([3], false)),
+            (secs(2.0), shield([3], true)),
             (SHIELDS_DOWN, shield(1..=3, false)),
         ],
         script: None,
-        end: 240,
+        end: secs(20.0),
         during: |tick, sim| {
             if tick == SHIELDS_DOWN - 1 {
                 let guard = sim.object(ObjectId(4)).expect("the Guard lives");
@@ -228,7 +229,7 @@ fn riot_shield() -> Game {
 }
 
 /// [`riot_shield`]: the Peacekeepers lower their shields in this tick.
-const SHIELDS_DOWN: Tick = 120;
+const SHIELDS_DOWN: Tick = secs(7.5);
 
 #[test]
 fn golden_gdo_opening() {

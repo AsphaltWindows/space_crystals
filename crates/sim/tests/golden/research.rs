@@ -7,7 +7,7 @@
 
 use std::cell::RefCell;
 
-use sc_sim::Reject;
+use sc_sim::{Reject, secs};
 
 use super::*;
 
@@ -17,11 +17,11 @@ const ARSENAL: ObjectId = ObjectId(5);
 const CAMPUS: ObjectId = ObjectId(6);
 const RAPTOR: ObjectId = ObjectId(7);
 const PEACEKEEPER: ObjectId = ObjectId(8);
-/// Both researches take 960 frames (`factions/gdo/structures/arsenal.md > Research > Costs`,
+/// Both researches take 1920 frames (`factions/gdo/structures/arsenal.md > Research > Costs`,
 /// `factions/gdo/structures/career_campus.md > Research`); this tick is past
 /// them, and the second pair of Disciples and the Raise come in it.
-const LATER: Tick = 1000;
-const END: Tick = 1200;
+const LATER: Tick = secs(62.5);
+const END: Tick = secs(75.0);
 
 type Hit = (Tick, f32);
 
@@ -100,7 +100,7 @@ pub(crate) fn gdo_research() -> Game {
                 SEEN.set(Seen::default());
                 assert_eq!(bank(sim), (750, 4), "both researches were paid");
             }
-            if tick == 500 {
+            if tick == secs(31.25) {
                 let raise = sim.validate(&shield([PEACEKEEPER.0], true));
                 assert_eq!(raise, Err(Reject::RequiresTech(Tech::ShieldTraining)), "Raise refused");
             }

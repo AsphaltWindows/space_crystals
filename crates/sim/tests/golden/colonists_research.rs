@@ -7,8 +7,8 @@
 
 use std::cell::RefCell;
 
-use sc_sim::Reject;
 use sc_sim::defs::OnUnitEffect;
+use sc_sim::{Reject, secs};
 
 use super::*;
 
@@ -20,16 +20,16 @@ const LEGIONNAIRE: ObjectId = ObjectId(3);
 const BATTERY: ObjectId = ObjectId(4);
 const LANCER: ObjectId = ObjectId(5);
 /// A level's research is queued in its tick (the one before it completed, with the previous level's Disciples dead).
-const LEVEL_2: Tick = 1100;
-const LEVEL_3: Tick = 2400;
+const LEVEL_2: Tick = secs(68.75);
+const LEVEL_3: Tick = secs(150.0);
 /// The Stasis Shield is queued once the Battery's energy is up (its 100 take a minute and more).
-const STASIS_QUEUED: Tick = 1300;
-/// The Disciples come in these ticks: before Level 1 completes (960 frames), then after each level (1200, 1440).
-const WAVES: [Tick; 4] = [500, 1500, 2700, 4000];
+const STASIS_QUEUED: Tick = secs(81.25);
+/// The Disciples come in these ticks: before Level 1 completes (1920 frames), then after each level (2400, 2880).
+const WAVES: [Tick; 4] = [secs(31.25), secs(93.75), secs(168.75), secs(250.0)];
 /// The Stasis Shield's press is refused here, and cast in [`CAST`].
-const REFUSED: Tick = 2000;
-const CAST: Tick = 2500;
-const END: Tick = 4200;
+const REFUSED: Tick = secs(125.0);
+const CAST: Tick = secs(156.25);
+const END: Tick = secs(262.5);
 
 #[derive(Default, Debug)]
 struct Seen {
@@ -120,7 +120,7 @@ pub(crate) fn colonists_research() -> Game {
                 SEEN.set(Seen::default());
             }
             let level = |tech| sim.validate(&research(ENERGY_CORE, tech));
-            if tick == 500 {
+            if tick == WAVES[0] {
                 let refused = |tech| Err(Reject::RequiresTech(tech));
                 assert_eq!(
                     level(Tech::EnergyWeaponsL2),

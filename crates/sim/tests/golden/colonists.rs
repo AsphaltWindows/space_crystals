@@ -19,14 +19,15 @@ use sc_sim::{
 
 use super::harness::{Game, Script};
 use super::{P1, grant, open, order, units_of};
+use sc_sim::{per_sec, secs};
 
 use ObjectKind::{Beacon, BioPortal, Drone, RifleLegionnaire as Rifle, SabreLegionnaire as Sabre};
 
-/// [`opening`]'s last tick, 2:00: the Bio Portal has trained two Sabres, and the first has converted. A Sabre takes 240
-/// frames, so the second comes out in tick 1904.
-const OPENING_END: Tick = 1920;
+/// [`opening`]'s last tick, 2:00: the Bio Portal has trained two Sabres, and the first has converted. A Sabre takes 480
+/// frames (15 s), so the second comes out at about 30 s.
+const OPENING_END: Tick = secs(120.0);
 /// [`versus_gdo`]'s last tick, 3:00.
-const VERSUS_END: Tick = 2880;
+const VERSUS_END: Tick = secs(180.0);
 /// [`opening`]'s camera starts over this tile: player 1's base, its field and its Bio Portal.
 const OPENING_CAMERA: TilePos = TilePos::new(13, 7);
 /// [`versus_gdo`]'s: player 1's base and where the fight is.
@@ -271,7 +272,7 @@ impl Script for Players {
 }
 
 /// [`tech_buildings`]'s last tick, 0:55: the longest Warp In, the Psionic Amplifier's 800 frames, is done.
-const TECH_END: Tick = 880;
+const TECH_END: Tick = secs(55.0);
 
 /// The Colonists' six tech buildings (`factions/colonists/economy.md > Warp In > Constructs List`): player 1, with 1000
 /// Space Crystals set by a debug command, warps in one of each from six Beacons in tick 2, while four Drones gather
@@ -347,13 +348,13 @@ pub(crate) fn tech_buildings() -> Game {
 }
 
 /// [`slinger`]'s last tick, 0:56.
-const SLINGER_END: Tick = 900;
+const SLINGER_END: Tick = secs(56.25);
 
 /// The Slinger in its two forms (`factions/colonists/units/slinger_missile.md`): player 1, with an Exophysics Engine
 /// standing and 500 Space Crystals set by a debug command, has its Bio Portal (1) train two Slingers (Missile) in tick
-/// 2, 240 frames each: they come out in ticks 241 and 481. The second, Slinger 7, converts to a Slinger (Rifle) in tick
-/// 496 and shoots player 2's Peacekeeper, while the first fires its salvos at player 2's Dragonfly. At the end both
-/// have hit what they were sent at.
+/// 4, 480 frames (15 s) each: they come out at about 15 s and 30 s. The second, Slinger 7, converts to a Slinger
+/// (Rifle) a second after it comes out and shoots player 2's Peacekeeper, while the first fires its salvos at player
+/// 2's Dragonfly. At the end both have hit what they were sent at.
 pub(crate) fn slinger() -> Game {
     use ObjectKind::{Dragonfly, EgressNode, ExophysicsEngine, Peacekeeper, SlingerMissile, SlingerRifle};
     use sc_sim::testing::ScenarioBuilder;
@@ -397,15 +398,15 @@ pub(crate) fn slinger() -> Game {
         ),
         (2, train()),
         (2, train()),
-        (496, order(P1, 6..=6, OrderKind::Attack(ObjectId(5)))),
+        (secs(31.0), order(P1, 6..=6, OrderKind::Attack(ObjectId(5)))),
         (
-            496,
+            secs(31.0),
             player(Command::Ability {
                 units: vec![ObjectId(7)],
                 ability: Ability::Convert,
             }),
         ),
-        (506, order(P1, 7..=7, OrderKind::Attack(ObjectId(4)))),
+        (secs(31.625), order(P1, 7..=7, OrderKind::Attack(ObjectId(4)))),
     ];
     Game {
         scenario: builder.config(SimConfig::DEBUG).build(),
@@ -426,11 +427,11 @@ pub(crate) fn slinger() -> Game {
 }
 
 /// [`skysling`]'s last tick, 1:20.
-const SKYSLING_END: Tick = 1280;
+const SKYSLING_END: Tick = secs(80.0);
 
 /// The Skysling (`factions/colonists/structures/skysling.md`): player 1, with 500 Space Crystals set by a debug
 /// command, has Beacon 1 warp in an Exophysics Engine in tick 2 and, once it stands, Beacon 2 warp in a Skysling in
-/// tick 700; player 2's Dragonfly (3) hovers within the Skysling's range. At the end the Skysling stands and the
+/// tick 1400; player 2's Dragonfly (3) hovers within the Skysling's range. At the end the Skysling stands and the
 /// Dragonfly is shot down.
 pub(crate) fn skysling() -> Game {
     use ObjectKind::{Dragonfly, ExophysicsEngine, Skysling};
@@ -469,7 +470,7 @@ pub(crate) fn skysling() -> Game {
             })),
         ),
         (2, warp(1, ExophysicsEngine)),
-        (700, warp(2, Skysling)),
+        (secs(43.75), warp(2, Skysling)),
     ];
     Game {
         scenario: builder.config(SimConfig::DEBUG).build(),
@@ -488,11 +489,11 @@ pub(crate) fn skysling() -> Game {
 }
 
 /// [`plasma_turret`]'s last tick, 1:53.
-const PLASMA_TURRET_END: Tick = 1440;
+const PLASMA_TURRET_END: Tick = secs(90.0);
 
 /// The Plasma Turret (`factions/colonists/structures/plasma_turret.md`): player 1, with 500 Space Crystals set by a
 /// debug command, has Beacon 1 warp in a Fusion Core in tick 2 and, once it stands, Beacon 2 warp in a Plasma Turret in
-/// tick 700; in tick 1100, with the turret standing, player 2's Peacekeeper (3) is ordered to walk into its range. At
+/// tick 1400; in tick 2200, with the turret standing, player 2's Peacekeeper (3) is ordered to walk into its range. At
 /// the end the turret stands and the Peacekeeper is dead.
 pub(crate) fn plasma_turret() -> Game {
     use ObjectKind::{FusionCore, Peacekeeper, PlasmaTurret};
@@ -531,9 +532,9 @@ pub(crate) fn plasma_turret() -> Game {
             })),
         ),
         (2, warp(1, FusionCore)),
-        (700, warp(2, PlasmaTurret)),
+        (secs(43.75), warp(2, PlasmaTurret)),
         (
-            1100,
+            secs(68.75),
             order(
                 PlayerId(2),
                 3..=3,
@@ -558,11 +559,11 @@ pub(crate) fn plasma_turret() -> Game {
 }
 
 /// [`observer`]'s last tick, 1:20.
-const OBSERVER_END: Tick = 1280;
+const OBSERVER_END: Tick = secs(80.0);
 
 /// The Observer (`factions/colonists/units/observer.md`): player 1, with 500 Space Crystals set by a debug command and
 /// a Relay Array standing, has its Robo Portal (1) train an Observer in tick 3, rallied beside player 2's hidden mine
-/// (4). Once the Observer is there, in tick 700, the Rifle Legionnaire (5) is ordered to attack the mine, which it can
+/// (4). Once the Observer is there, in tick 1400, the Rifle Legionnaire (5) is ordered to attack the mine, which it can
 /// only do because the Observer reveals it. At the end the mine is hurt or gone.
 pub(crate) fn observer() -> Game {
     use ObjectKind::{EgressNode, Mine, Observer, RelayArray, RoboPortal};
@@ -603,7 +604,7 @@ pub(crate) fn observer() -> Game {
             ))),
         ),
         (3, production(ProductionCommand::Train(Observer))),
-        (700, order(P1, 5..=5, OrderKind::Attack(ObjectId(4)))),
+        (secs(43.75), order(P1, 5..=5, OrderKind::Attack(ObjectId(4)))),
     ];
     Game {
         scenario: builder.config(SimConfig::DEBUG).build(),
@@ -622,10 +623,10 @@ pub(crate) fn observer() -> Game {
 }
 
 /// [`heavy_portal`]'s last tick, 0:40.
-const HEAVY_PORTAL_END: Tick = 720;
+const HEAVY_PORTAL_END: Tick = secs(45.0);
 
 /// The Heavy Portal (`factions/colonists/structures/heavy_portal.md`): player 1, with 500 Space Crystals set by a debug
-/// command, has its Bio Portal (1) upgrade in tick 3, cancel it in tick 100 and upgrade again in tick 200. At the end
+/// command, has its Bio Portal (1) upgrade in tick 3, cancel it in tick 200 and upgrade again in tick 400. At the end
 /// it is a Heavy Portal.
 pub(crate) fn heavy_portal() -> Game {
     use ObjectKind::{BioPortal, HeavyPortal};
@@ -654,8 +655,8 @@ pub(crate) fn heavy_portal() -> Game {
             })),
         ),
         (3, upgrade(UpgradeCommand::Start)),
-        (100, upgrade(UpgradeCommand::Cancel)),
-        (200, upgrade(UpgradeCommand::Start)),
+        (secs(6.25), upgrade(UpgradeCommand::Cancel)),
+        (secs(12.5), upgrade(UpgradeCommand::Start)),
     ];
     Game {
         scenario: builder.config(SimConfig::DEBUG).build(),
@@ -673,11 +674,11 @@ pub(crate) fn heavy_portal() -> Game {
 }
 
 /// [`lancer`]'s last tick, 0:50.
-const LANCER_END: Tick = 800;
+const LANCER_END: Tick = secs(50.0);
 
 /// The Lancer (`factions/colonists/units/lancer.md`): player 1, with 500 Space Crystals set by a debug command, has its
 /// Heavy Portal (1) train a Lancer (5) in tick 3, rallied 8 grid units short of player 2's Cults Seeker (3). Once it is
-/// there, in tick 400, it is moved in next to the Seeker, closing the gap, and in tick 430 it attacks it. At the end
+/// there, in tick 800, it is moved in next to the Seeker, closing the gap, and in tick 860 it attacks it. At the end
 /// the Seeker is hurt or gone.
 pub(crate) fn lancer() -> Game {
     use ObjectKind::{EgressNode, HeavyPortal, Lancer, Seeker, Storage};
@@ -718,14 +719,14 @@ pub(crate) fn lancer() -> Game {
         ),
         (3, production(ProductionCommand::Train(Lancer))),
         (
-            400,
+            secs(25.0),
             order(
                 P1,
                 5..=5,
                 OrderKind::Move(Target::Point(seeker_at - Vec2::new(70.0, 0.0))),
             ),
         ),
-        (430, order(P1, 5..=5, OrderKind::Attack(ObjectId(3)))),
+        (secs(26.875), order(P1, 5..=5, OrderKind::Attack(ObjectId(3)))),
     ];
     Game {
         scenario: builder.config(SimConfig::DEBUG).build(),
@@ -748,11 +749,11 @@ pub(crate) fn lancer() -> Game {
 }
 
 /// [`transporter`]'s last tick, 1:15.
-const TRANSPORTER_END: Tick = 1200;
+const TRANSPORTER_END: Tick = secs(75.0);
 
 /// The Transporter (`factions/colonists/units/transporter.md`): player 1, with 500 Space Crystals set by a debug
-/// command and a Relay Array standing, has its Robo Portal (1) train a Transporter (7) in tick 3. In tick 600 it is
-/// moved on, with a Transport on the Lancer (5), far off, Shift-queued after the move; in tick 1040, its energy built
+/// command and a Relay Array standing, has its Robo Portal (1) train a Transporter (7) in tick 3. In tick 1200 it is
+/// moved on, with a Transport on the Lancer (5), far off, Shift-queued after the move; in tick 2080, its energy built
 /// up again, it casts a Transport on the Drone (4) at once. At the end both have arrived beside it.
 pub(crate) fn transporter() -> Game {
     use ObjectKind::{EgressNode, Lancer, RelayArray, RoboPortal, Storage, Transporter};
@@ -798,11 +799,11 @@ pub(crate) fn transporter() -> Game {
         ),
         (3, production(ProductionCommand::Train(Transporter))),
         (
-            600,
+            secs(37.5),
             order(P1, 7..=7, OrderKind::Move(Target::Point(Vec2::new(1800.0, 1100.0)))),
         ),
         (
-            601,
+            secs(37.5) + 1,
             player(Command::Order {
                 units: vec![transporter],
                 kind: transport(lancer),
@@ -810,7 +811,7 @@ pub(crate) fn transporter() -> Game {
             }),
         ),
         (
-            1040,
+            secs(65.0),
             player(Command::Ability {
                 units: vec![transporter],
                 ability: Ability::CastOn {
@@ -844,12 +845,13 @@ pub(crate) fn transporter() -> Game {
 }
 
 /// [`star_portal`]'s last tick, 2:42.
-const STAR_PORTAL_END: Tick = 2600;
+const STAR_PORTAL_END: Tick = secs(162.5);
 
 /// The Star Portal (`factions/colonists/structures/star_portal.md`) and the Talon
 /// (`factions/colonists/units/talon.md`): player 1, with 500 Space Crystals set by a debug command, has its Heavy
-/// Portal (1) upgrade in tick 3 and, once it is a Star Portal, train a Talon (4) in tick 700; in tick 1100 and every 80
-/// frames after, with the Talon out, it is ordered to attack player 2's Dragonfly (3), which hovers east of the portal.
+/// Portal (1) upgrade in tick 3 and, once it is a Star Portal, train a Talon (4) in tick 1400; in tick 2200 and
+/// every 160 frames (5 s) after, with the Talon out, it is ordered to attack player 2's Dragonfly (3), which hovers
+/// east of the portal.
 /// At the end the Star Portal stands, the Talon is flying and the Dragonfly is shot down.
 pub(crate) fn star_portal() -> Game {
     use ObjectKind::{Dragonfly, EgressNode, HeavyPortal, StarPortal, Talon};
@@ -886,17 +888,18 @@ pub(crate) fn star_portal() -> Game {
             }),
         ),
         (
-            700,
+            secs(43.75),
             player(Command::Production {
                 objects: vec![ObjectId(1)],
                 command: ProductionCommand::Train(Talon),
             }),
         ),
     ];
-    // The Talon loses sight of its target past each pass and its order ends: it is ordered again every 80 frames.
+    // The Talon loses sight of its target past each pass and its order ends: it is ordered again every 160 frames
+    // (5 s).
     let mut commands = commands;
     let again = (0..16)
-        .map(|n| 1100 + 80 * n)
+        .map(|n| 2200 + 160 * n)
         .take_while(|&tick| tick < STAR_PORTAL_END);
     commands.extend(again.map(|tick| (tick, order(P1, 4..=4, OrderKind::Attack(ObjectId(3))))));
     Game {
@@ -916,11 +919,11 @@ pub(crate) fn star_portal() -> Game {
 }
 
 /// [`demolisher`]'s last tick, 2:05.
-const DEMOLISHER_END: Tick = 2000;
+const DEMOLISHER_END: Tick = secs(125.0);
 
 /// The Demolisher (`factions/colonists/units/demolisher.md`): player 1, with a Heavy Portal (1), a Structural Analyzer
-/// (3) and 500 Space Crystals set by a debug command, trains one in tick 3 and, once it is out, sends it in tick 640
-/// east to within sight of player 2's Missile Turret (2) and in tick 1000 orders it to attack it, from beyond the
+/// (3) and 500 Space Crystals set by a debug command, trains one in tick 3 and, once it is out, sends it in tick 1280
+/// east to within sight of player 2's Missile Turret (2) and in tick 2000 orders it to attack it, from beyond the
 /// turret's Range. A second turret (5) far off keeps player 2 in the game. At the end the Demolisher (6) stands whole
 /// and the turret is destroyed.
 pub(crate) fn demolisher() -> Game {
@@ -956,10 +959,10 @@ pub(crate) fn demolisher() -> Game {
             }),
         ),
         (
-            640,
+            secs(40.0),
             order(P1, 6..=6, OrderKind::Move(Target::Point(super::point(18, 9)))),
         ),
-        (1000, order(P1, 6..=6, OrderKind::Attack(ObjectId(2)))),
+        (secs(62.5), order(P1, 6..=6, OrderKind::Attack(ObjectId(2)))),
     ];
     Game {
         scenario: builder.config(SimConfig::DEBUG).build(),
@@ -979,12 +982,12 @@ pub(crate) fn demolisher() -> Game {
 }
 
 /// [`warden`]'s last tick, 1:53.
-const WARDEN_END: Tick = 1800;
+const WARDEN_END: Tick = secs(112.5);
 
 /// The Warden (`factions/colonists/units/warden.md`): player 1, with a Heavy Portal (1), an Exophysics Engine (2), an
 /// Egress Node (3) and 500 Space Crystals set by a debug command, trains one in tick 3 and, once it is out, sends it in
-/// tick 420 east to within sight of player 2's units, then orders it in tick 600 to attack the Dragonfly (4) and in
-/// tick 900 the Peacekeeper (5): the missiles shoot the aircraft down, and a torpedo kills the Peacekeeper. A Missile
+/// tick 840 east to within sight of player 2's units, then orders it in tick 1200 to attack the Dragonfly (4) and in
+/// tick 1800 the Peacekeeper (5): the missiles shoot the aircraft down, and a torpedo kills the Peacekeeper. A Missile
 /// Turret (6) far off keeps player 2 in the game. At the end the Warden (7) stands and the two are destroyed. There is
 /// one Peacekeeper, not two: at 75 MaxHP (`systems/units.md > Infantry relationships > Toughness`) two of them outlast
 /// the torpedo's blast long enough to shoot the Warden down first, so the one is the least setup that keeps the point.
@@ -1024,11 +1027,11 @@ pub(crate) fn warden() -> Game {
             }),
         ),
         (
-            420,
+            secs(26.25),
             order(P1, 7..=7, OrderKind::Move(Target::Point(TilePos::new(9, 9).center()))),
         ),
-        (600, order(P1, 7..=7, OrderKind::Attack(ObjectId(4)))),
-        (900, order(P1, 7..=7, OrderKind::Attack(ObjectId(5)))),
+        (secs(37.5), order(P1, 7..=7, OrderKind::Attack(ObjectId(4)))),
+        (secs(56.25), order(P1, 7..=7, OrderKind::Attack(ObjectId(5)))),
     ];
     Game {
         scenario: builder.config(SimConfig::DEBUG).build(),
@@ -1052,15 +1055,15 @@ pub(crate) fn warden() -> Game {
 }
 
 /// [`shield_battery`]'s last tick, 4:03.
-const SHIELD_BATTERY_END: Tick = 3900;
+const SHIELD_BATTERY_END: Tick = secs(243.75);
 
 /// The Shield Battery (`factions/colonists/units/shield_battery.md`): player 1, with a Heavy Portal (1), a Fusion Core
 /// (2), a Structural Analyzer (3), an Egress Node (4), a Lancer (5) and 500 Space Crystals set by a debug command,
 /// trains one (9) in tick 3. Player 2's Peacekeeper (6) fires on the Lancer from the start. Once the Battery is out it
-/// Overcharges the Lancer in tick 520; its Regeneration Field, passive, speeds the Shields round it throughout. In tick
-/// 3800 it holds player 2's other Peacekeeper (7) in stasis; that one stands 5 grid units south of the Heavy Portal,
-/// beyond the Lancer's reach (which runs from its centre), so the Lancer, done with the first, leaves it alive. A
-/// Missile Turret (8) far off keeps player 2 in the game.
+/// Overcharges the Lancer in tick 1040; its Regeneration Field, passive, speeds the Shields round it throughout. In
+/// tick 3800 it holds player 2's other Peacekeeper (7) in stasis; that one stands 5 grid units south of the Heavy
+/// Portal, beyond the Lancer's reach (which runs from its centre), so the Lancer, done with the first, leaves it
+/// alive. A Missile Turret (8) far off keeps player 2 in the game.
 pub(crate) fn shield_battery() -> Game {
     use ObjectKind::{
         EgressNode, FusionCore, HeavyPortal, Lancer, MissileTurret, Peacekeeper, ShieldBattery, StructuralAnalyzer,
@@ -1114,8 +1117,8 @@ pub(crate) fn shield_battery() -> Game {
                 command: ProductionCommand::Train(ShieldBattery),
             }),
         ),
-        cast(520, OnUnitEffect::Overcharge, 5),
-        cast(3800, OnUnitEffect::Stasis, 7),
+        cast(secs(32.5), OnUnitEffect::Overcharge, 5),
+        cast(secs(237.5), OnUnitEffect::Stasis, 7),
     ];
     Game {
         scenario: builder.config(SimConfig::DEBUG).build(),
@@ -1135,14 +1138,14 @@ pub(crate) fn shield_battery() -> Game {
     }
 }
 
-/// [`psion`]'s last tick, 1:30.
-const PSION_END: Tick = 5400;
+/// [`psion`]'s last tick, 5:37.5.
+const PSION_END: Tick = secs(337.5);
 
 /// The Psion (`factions/colonists/units/psion.md`): player 1, with a Bio Portal (1), an Egress Node (2), a Psionic
 /// Amplifier (3), and 500 Space Crystals and the 150 Flux its price needs set by a debug command, trains one (7) in
 /// tick 3. Player 2's Raptor (4) and Peacekeeper (5) stand in its way, and a Missile Turret (6) far off keeps player 2
 /// in the game. The Psion Disables the Raptor, launches a Phase Anchor and Shifts to it, then Preservations itself
-/// with a Move queued before the cast and another behind it (the stasis drops it; 75 energy takes 1600 ticks to come
+/// with a Move queued before the cast and another behind it (the stasis drops it; 75 energy takes 3200 ticks to come
 /// back after the Disable), and fights the Peacekeeper in melee.
 pub(crate) fn psion() -> Game {
     use ObjectKind::{EgressNode, MissileTurret, Peacekeeper, Psion, PsionicAmplifier, Raptor};
@@ -1201,29 +1204,29 @@ pub(crate) fn psion() -> Game {
             }),
         ),
         ability(
-            440,
+            secs(27.5),
             Ability::CastOn {
                 spell: OnUnitEffect::Disable,
                 target: ObjectId(4),
             },
         ),
         ability(
-            700,
+            secs(43.75),
             Ability::PhaseAnchor {
                 at: TilePos::new(11, 8).center(),
             },
         ),
-        ability(712, Ability::PhaseShift),
-        queued(2060, go(20, 12)),
+        ability(secs(44.5), Ability::PhaseShift),
+        queued(secs(128.75), go(20, 12)),
         queued(
-            2061,
+            secs(128.75) + 1,
             OrderKind::CastSelf {
                 spell: OnSelfEffect::Stasis,
             },
         ),
-        queued(2062, go(22, 12)),
+        queued(secs(128.75) + 2, go(22, 12)),
         (
-            2560,
+            secs(160.0),
             player(Command::Order {
                 units: vec![ObjectId(7)],
                 kind: OrderKind::Attack(ObjectId(5)),
@@ -1248,7 +1251,7 @@ pub(crate) fn psion() -> Game {
 }
 
 /// [`carrier`]'s last tick.
-const CARRIER_END: Tick = 3600;
+const CARRIER_END: Tick = secs(225.0);
 
 /// What [`carrier`]'s `during` saw, for its `expect`.
 #[derive(Debug, Default)]
@@ -1290,7 +1293,7 @@ thread_local! {
 }
 
 /// The tick [`carrier`] checks its stopped launch.
-const CARRIER_STOPPED: Tick = 2560;
+const CARRIER_STOPPED: Tick = secs(160.0);
 
 /// The Carrier (`factions/colonists/units/carrier.md`): two Talons delivered aboard by the rally and two that Enter it,
 /// charged and repaired aboard; Launch Talons on a Raptor, the re-entry, and a launch on a Peacekeeper that stops as it
@@ -1352,30 +1355,30 @@ pub(crate) fn carrier() -> Game {
         train(5, Talon),
         (5, order(PlayerId(2), [8], OrderKind::Attack(ObjectId(6)))),
         (5, order(P1, [6, 7], OrderKind::Attack(ObjectId(8)))),
-        (200, order(P1, [6], OrderKind::Move(to(5, 11)))),
-        (200, order(P1, [7], OrderKind::Move(to(7, 12)))),
+        (secs(12.5), order(P1, [6], OrderKind::Move(to(5, 11)))),
+        (secs(12.5), order(P1, [7], OrderKind::Move(to(7, 12)))),
         (
-            1000,
+            secs(62.5),
             p1(Command::Production {
                 objects: vec![ObjectId(1)],
                 command: ProductionCommand::SetRally(Target::Object(ObjectId(14))),
             }),
         ),
-        (1420, order(P1, [6], OrderKind::Enter(ObjectId(14)))),
-        (1430, order(P1, [7], OrderKind::Enter(ObjectId(14)))),
-        (1550, order(P1, [14], OrderKind::Move(to(22, 8)))),
+        (secs(88.75), order(P1, [6], OrderKind::Enter(ObjectId(14)))),
+        (secs(89.375), order(P1, [7], OrderKind::Enter(ObjectId(14)))),
+        (secs(96.875), order(P1, [14], OrderKind::Move(to(22, 8)))),
         (
-            1850,
+            secs(115.625),
             order(P1, [14], OrderKind::LaunchTalons(Target::Object(ObjectId(9)))),
         ),
-        (1880, order(P1, [14], OrderKind::Move(to(20, 8)))),
-        (2150, order(P1, [6, 7, 15, 16], OrderKind::Move(to(20, 9)))),
-        (2250, order(P1, [6, 7, 15, 16], OrderKind::Enter(ObjectId(14)))),
+        (secs(117.5), order(P1, [14], OrderKind::Move(to(20, 8)))),
+        (secs(134.375), order(P1, [6, 7, 15, 16], OrderKind::Move(to(20, 9)))),
+        (secs(140.625), order(P1, [6, 7, 15, 16], OrderKind::Enter(ObjectId(14)))),
         // 2395: setting off then, the Peacekeeper, walking in strides, is out of P1's sight between the stream's second
         // Talon and its third; setting off at 2400, it would still be in sight for the third.
-        (2395, order(PlayerId(2), [10], OrderKind::Move(to(37, 6)))),
+        (secs(149.6875), order(PlayerId(2), [10], OrderKind::Move(to(37, 6)))),
         (
-            2396,
+            secs(149.6875) + 1,
             p2(Command::Order {
                 units: vec![ObjectId(10)],
                 kind: OrderKind::Move(to(37, 16)),
@@ -1383,10 +1386,10 @@ pub(crate) fn carrier() -> Game {
             }),
         ),
         (
-            2522,
+            secs(157.625),
             order(P1, [14], OrderKind::LaunchTalons(Target::Object(ObjectId(10)))),
         ),
-        (2600, order(P1, [14], OrderKind::Move(to(15, 20)))),
+        (secs(162.5), order(P1, [14], OrderKind::Move(to(15, 20)))),
     ];
     Game {
         scenario: builder.config(SimConfig::DEBUG).build(),
@@ -1449,8 +1452,8 @@ pub(crate) fn carrier() -> Game {
                         continue;
                     }
                     match d < 5.5 {
-                        true if (gain - 0.375).abs() < 1e-4 => log.inside += 1,
-                        false if (gain - 0.25).abs() < 1e-4 => log.outside += 1,
+                        true if (gain - per_sec(6.0)).abs() < 1e-4 => log.inside += 1,
+                        false if (gain - per_sec(4.0)).abs() < 1e-4 => log.outside += 1,
                         _ if o.max_shields().is_some_and(|max| (max - now).abs() < 1e-4) => {}
                         _ => log.odd.push((tick, o.id.0, gain, d)),
                     }
@@ -1462,7 +1465,10 @@ pub(crate) fn carrier() -> Game {
             CARRIER_LOG.with_borrow(|log| {
                 // Delivered aboard: the two Talons trained with the rally on the Carrier board it in the tick they are
                 // produced (`factions/colonists/units/carrier.md > Rally into the Carrier`).
-                for delivered in [(1362, 15), (1762, 16)] {
+                // The Carrier (ordered in tick 3) takes 60 s, then each Talon 25 s (`CARRIER` and `TALON` defs'
+                // `frames`): the first Talon is out 2 ticks past the two builds, the second a build later.
+                let first_talon = 3 + secs(60.0) + secs(25.0) - 1;
+                for delivered in [(first_talon, 15), (first_talon + secs(25.0), 16)] {
                     assert!(
                         log.produced.contains(&delivered),
                         "{delivered:?} produced: {:?}",
@@ -1471,67 +1477,70 @@ pub(crate) fn carrier() -> Game {
                 }
                 // Boarding: Talons A and B Enter it; the re-entry's order is set by where the Raptor's stop after its
                 // first shot leaves the Talons. The Raptor, the only unit here that plans its way to a firing position
-                // (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4), fires at 6 in tick 109,
-                // moves to a spot straight ahead as 6 is inside its turning circles
-                // (`systems/controls/command_behaviors.md > AttackingObject > Can't aim from where it stands`) and
-                // chases it from tick 128. In tick 140, 6 is 392.9 su off, past its acquisition reach (384 su), and the
-                // Raptor 250.4 su from where it went idle, inside its leash (256 su): it goes idle where it stands
-                // (`systems/controls/behaviors.md > BaseAutoTargeting`), at rest at (1555.8, 548.8) in tick 149. From
-                // there its next target is the Carrier, acquired in tick 1769 and fired at from 1775 to 2031: it never
-                // fires at a Talon again. At the Enter (tick 2250), 6 is 102.9 su off the Carrier, heading at it, 16 is
-                // 119.5 su off, 7 179.4 and 15 247.6, heading away; all four fly to it and board on reaching it
-                // (`factions/colonists/units/carrier.md > Carrying Talons`), each once, in that order.
+                // (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4), fires at 6 and then
+                // chases it, goes idle past its acquisition reach and its leash, and later acquires the Carrier. At the
+                // Enter (tick 4500), 6 is already aboard, 15 is 130.8 su off, 16 129.9 su and 7 364 su: all four fly
+                // to it and board on reaching it (`factions/colonists/units/carrier.md > Carrying Talons`), each once,
+                // in the order of their distances: 6, 15, 16, 7.
                 let boarded = [
-                    (1362, 15),
-                    (1465, 6),
-                    (1507, 7),
-                    (1762, 16),
-                    (2251, 6),
-                    (2265, 16),
-                    (2277, 7),
-                    (2332, 15),
+                    (2722, 15),
+                    (2925, 6),
+                    (3063, 7),
+                    (3522, 16),
+                    (4500, 6),
+                    (4505, 15),
+                    (4600, 16),
+                    (4778, 7),
                 ];
                 assert_eq!(log.boarded, boarded);
                 // Charged one at a time, in the order they boarded (`... > Service aboard`): 15, 6 and 7, then after
-                // the re-entry 6, 16, 7 and 15.
+                // the re-entry 6, 15, 16 and 7, each 256 ticks (8 s) after the one before.
+                // The charge takes the Carrier's `charge_frames` of 8 s; the first, 15, starts on boarding.
+                let charge = secs(8.0);
                 let charged = [
-                    (1490, 15),
-                    (1618, 6),
-                    (1746, 7),
-                    (2378, 6),
-                    (2506, 16),
-                    (2634, 7),
-                    (2762, 15),
+                    (first_talon + charge, 15),
+                    (first_talon + 2 * charge, 6),
+                    (first_talon + 3 * charge, 7),
+                    (4755, 6),
+                    (4755 + charge, 15),
+                    (4755 + 2 * charge, 16),
+                    (4755 + 3 * charge, 7),
                 ];
                 assert_eq!(log.charged, charged);
                 // Repair aboard: none is seen, as 15 never loses HP: once the Carrier exists the Raptor fires only at
-                // it, and no Talon loses even Shields while the Carrier exists.
+                // it, and no Talon loses HP.
                 assert_eq!((log.hurt, log.repaired), (false, None));
                 // The launches (`... > Launch Talons`): on the Raptor, every Talon in a stream, the Charged ones
-                // overcharged and 16, mid-charge, not; on the Peacekeeper, 6 and 16, both Charged, in the order they
+                // overcharged and 16, mid-charge, not; on the Peacekeeper, 6 and 15, both Charged, in the order they
                 // boarded, and the stream stops as the Peacekeeper leaves P1's sight.
+                // The first stream starts at its order's tick (115.625 s), one Talon per `launch_interval` of 0.5 s;
+                // the second at its order's (157.625 s).
+                let (stream, gap) = (secs(115.625), secs(0.5));
+                let second = secs(157.625);
                 let launched = [
-                    (1850, 15, true),
-                    (1858, 6, true),
-                    (1866, 7, true),
-                    (1874, 16, false),
-                    (2522, 6, true),
-                    (2530, 16, true),
+                    (stream, 15, true),
+                    (stream + gap, 6, true),
+                    (stream + 2 * gap, 7, true),
+                    (stream + 3 * gap, 16, false),
+                    (second, 6, true),
+                    (second + gap, 15, true),
                 ];
                 assert_eq!(log.launched, launched);
-                // The stopped launch: 7 and 15 stay aboard; the Peacekeeper lives, out of P1's sight.
-                assert_eq!(log.stopped, Some((vec![7, 15], true, false)));
-                // The Raptor dies to the first stream; the Carrier dies (in tick 3092: the Rocketmen see it at their
-                // sight of 7 and shoot it from their Range of 7) over the Rocketmen and throws out 7 and 15,
+                // The stopped launch: 7 and 16 stay aboard; the Peacekeeper lives, out of P1's sight.
+                assert_eq!(log.stopped, Some((vec![7, 16], true, false)));
+                // The Raptor dies to the first stream; the Carrier dies (in tick 5862: the Rocketmen see it at their
+                // sight of 7 and shoot it from their Range of 7) over the Rocketmen and throws out 16 and 7,
                 // both Charged by then, so overcharged (`... > Destroyed`).
-                assert!(log.died.contains(&(2053, 9)), "the Raptor: {:?}", log.died);
-                assert!(log.died.contains(&(3092, 14)), "the Carrier: {:?}", log.died);
-                assert_eq!(log.thrown, [(3092, 7, true), (3092, 15, true)]);
-                // The aura (`factions/colonists/units/carrier.md > Shield Regeneration Aura`): no Talon loses Shields
-                // while the Carrier exists here, so none regains any, inside it or outside; its gain to a Talon short
-                // of Shields is the lib test
+                assert!(log.died.contains(&(4103, 9)), "the Raptor: {:?}", log.died);
+                assert!(log.died.contains(&(5862, 14)), "the Carrier: {:?}", log.died);
+                assert_eq!(log.thrown, [(5862, 16, true), (5862, 7, true)]);
+                // The aura (`factions/colonists/units/carrier.md > Shield Regeneration Aura`): the Raptor's hit on 6
+                // (tick 225) is before the Carrier exists, but Dragonfly 8 hits 16 in tick 4046 while it does, so 16
+                // and 6 regain Shields over some ticks while it exists: 164 Talon-ticks at the aura's gain inside it
+                // and 163 at the natural one outside it, none other; its gain to a Talon short of Shields is the lib
+                // test
                 // `sim::holding::service::tests::the_aura_speeds_its_air_units_and_itself_not_a_ground_unit`'s.
-                assert_eq!((log.inside, log.outside, log.odd.as_slice()), (0, 0, &[][..]));
+                assert_eq!((log.inside, log.outside, log.odd.as_slice()), (164, 163, &[][..]));
             });
         },
     }

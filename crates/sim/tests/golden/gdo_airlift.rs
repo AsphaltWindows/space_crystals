@@ -17,9 +17,9 @@ const SQUAD: [ObjectId; 4] = [ObjectId(4), ObjectId(5), ObjectId(6), ObjectId(7)
 const HOVER: Vec2 = Vec2::new(500.0, 700.0);
 /// The Peacekeepers are sent onto the Chopper in this tick, and its Unload All is aimed at [`FAR`] in [`UNLOAD`].
 const BOARD: Tick = 2;
-const UNLOAD: Tick = 400;
+const UNLOAD: Tick = 800;
 const FAR: Vec2 = Vec2::new(2100.0, 1100.0);
-const END: Tick = 1300;
+const END: Tick = 2600;
 
 #[derive(Default)]
 struct Seen {

@@ -216,13 +216,13 @@ as its error.
   Sparrows holding to the east, and a Defense System, which builds two Missile Turrets; the second takes player 1 to 70
   generated for 80 consumed as the Sparrows raid the base, so that the turrets fire slowed, banking a share of each
   tick, and the station's cooldown runs slow, until a third Generator placed mid-fight brings both back to full speed;
-  the turrets' homing missiles bring the three down without a miss, and the station scans again in tick 1300, its
-  cooldown over at the end of 1297, a second later than at full Power. In `gdo_vehicles` (to 1:40, debug commands on for
+  the turrets' homing missiles bring the three down without a miss, and the station scans again in tick 2600, its
+  cooldown over at the end of 2594, a second later than at full Power. In `gdo_vehicles` (to 1:40, debug commands on for
   player 1's Space Crystals and 2 Supplies) a Factory trains two Raptors and two Twisters, which drive out of side B and
   park round its default rally point, the first on it and each other at the free spot nearest it, then attack-move onto
   four Recruits and two Sparrows: the Raptors' missiles kill the Recruits, the Twisters' machine guns, which hit air
-  alone, the Sparrows, all six down by 1:34 (by 1:33 before the design, whose repositioning backs a Raptor up from a
-  Recruit inside the circles it turns on). In `syndicate_air` (to 1:33.75, on an open test map, debug commands on for
+  alone, the Sparrows, all six down by 1:33 (the design's repositioning backs a Raptor up from a Recruit
+  inside the circles it turns on). In `syndicate_air` (to 1:33.75, on an open test map, debug commands on for
   player 1's Tier 3 and its 725 Space Crystals) a Tunnel expands a Forge behind its Vehicle Assembly while its Aerospace
   Assembly, behind an Optics Lab, trains three Phantoms into the Tunnel Network: the first two, with no rally point, are
   ejected together and come out over the air exit door 16 ticks apart, rising there for 32 ticks, the two at once for
@@ -233,11 +233,11 @@ as its error.
   the air entry door and descends into it for 32 ticks, the door letting one down every 16 at most, two at once, and all
   three end inside. In `gdo_artillery` (to 1:43.125, on an open test map, debug commands on for player 1's 250 Space
   Crystals and 5 Supplies) a Factory, with Advanced Mechanics, trains an Artillery Rig, which drives to a point on a
-  Move and deploys there on a Shift-Deploy, in tick 708; an Attack given while it deploys is held, and a Shift-Move
+  Move and deploys there on a Shift-Deploy, in tick 1416; an Attack given while it deploys is held, and a Shift-Move
   queued behind it dropped as it deploys (`SimEvent::OrderDropped`). Deployed, it shells three Militants on Hold 10 grid
-  units off, out of its own sight, which a Peacekeeper on Hold spots: five shells, 104 frames apart, kill the first (its
+  units off, out of its own sight, which a Peacekeeper on Hold spots: five shells, 208 frames apart, kill the first (its
   Attack) and the third, which it picks by itself; the second, out of the Peacekeeper's sight, it never fires at. It
-  undeploys in tick 1400, holds a Move given meanwhile, mobile again 48 frames on, and drives off on it. In
+  undeploys in tick 2800, holds a Move given meanwhile, mobile again 96 frames on, and drives off on it. In
   `syndicate_null_chamber` (to 1:02.6, on an open test map, debug commands on for player 1's Tier 2 and its 200 Space
   Crystals, auto-targeting off) a Tunnel expands a Null Chamber behind its Hideout while five Guards walk in; finished
   at tick 482, it serves them four at a time (none done before it, four 2 s after it, the fifth 2 s later), and the
@@ -264,10 +264,10 @@ as its error.
   move, puts the four out round it in one tick; two board it again, it drives into the Tunnel with them (`during`: the
   EjectMenu lists it alone) and is ejected again, loaded, once its transit delay is over; six Peacekeepers kill it in
   tick 1338, and its two passengers die with it, in its tick, where it was (`expect`: player 1's Tunnel Space in use 4,
-  then 7 from the Train on, then 2, the two Guards left). In `gdo_airlift` (to 1:23, on an open test map, auto-targeting
-  off) four of the GDO's Peacekeepers sent onto a hovering Supply Chopper make it land where it hovers (tick 18), board
-  in ticks 19 and 20 and see it take off by itself in tick 20; an Unload All at a point across the map (tick 400) flies
-  it there, and in tick 625 it lands, puts all four out round it and takes off in the same tick (`expect`). In
+  then 7 from the Train on, then 2, the two Guards left). In `gdo_airlift` (to 1:21, on an open test map, auto-targeting
+  off) four of the GDO's Peacekeepers sent onto a hovering Supply Chopper make it land where it hovers (tick 34), board
+  in ticks 35 and 37 and see it take off by itself in tick 37; an Unload All at a point across the map (tick 800) flies
+  it there, and in tick 1266 it lands, puts all four out round it and takes off in the same tick (`expect`). In
   `gdo_bunker` (on an open test map, debug commands on for player 1's 100 Space Crystals, and a Generator of player 1's
   far off, so that the Bunker's fall doesn't defeat it) a Field Engineer builds a Bunker from inside its site and comes
   out through its door; four Peacekeepers go in, the one with its shield raised lowering it, fire on four Agents that
@@ -291,7 +291,7 @@ as its error.
   `Reject::RequiresTech` until the second does, and goes up after (`during`, `expect`). In `gdo_labs` (to 2:36, debug
   commands on) the Propulsion Labs queues Automated Rearming and Expanded Cargo Bay, both paid
   (`factions/gdo/structures/propulsion_labs.md > Research`): a Hornet that has emptied its five missiles on a raid
-  rearms at the Airfield in 160 frames before the first completes and 80 after, and a Supply Chopper takes four
+  rearms at the Airfield in 320 frames before the first completes and 160 after, and a Supply Chopper takes four
   Peacekeepers of nine before the second completes, another eight after, a ninth staying outside
   (`factions/gdo/units/supply_chopper.md > Cargo`). In `syndicate_research` (to 1300 ticks, debug commands on) two
   Optics Labs queue Laser Weapons 1 and Refract, paid (`factions/syndicate/structures/optics_lab.md > Research`): a

@@ -19,7 +19,7 @@ pub(crate) fn duel_3v3() -> Game {
         scenario: syndicate_p2(builder),
         commands: vec![(1, order(P1, 1..=3, OrderKind::Attack(ObjectId(5))))],
         script: None,
-        end: 240,
+        end: secs(15.0),
         during: |_, _| {},
         expect: |sim| {
             let (p1, p2) = (units_of(sim, P1).len(), units_of(sim, P2).len());
@@ -47,7 +47,7 @@ pub(crate) fn attack_move_battle() -> Game {
             (1, order(P2, 21..=40, OrderKind::AttackMove(point(4, 8)))),
         ],
         script: None,
-        end: 480,
+        end: secs(30.0),
         during: |_, _| {},
         expect: |sim| {
             let left = sim.objects().count();
@@ -75,7 +75,7 @@ pub(crate) fn choke_group_move() -> Game {
         scenario: builder.build(),
         commands: vec![(1, order(P1, 1..=12, OrderKind::Move(Target::Point(point(26, 8)))))],
         script: None,
-        end: 480,
+        end: secs(30.0),
         during: |_, _| {},
         expect: |sim| {
             let wall_east = 16.0 * SU_PER_GU;
@@ -103,7 +103,7 @@ pub(crate) fn patrol() -> Game {
         scenario: syndicate_p2(builder),
         commands: vec![(1, order(P1, 1..=3, OrderKind::Patrol(point(18, 5))))],
         script: None,
-        end: 640,
+        end: secs(40.0),
         during: |_, _| {},
         expect: |sim| {
             assert!(sim.object(ObjectId(4)).is_none(), "the Guard is dead");
@@ -135,7 +135,7 @@ pub(crate) fn fog_chase() -> Game {
             (1, order(P1, [1], OrderKind::Attack(ObjectId(2)))),
         ],
         script: None,
-        end: 400,
+        end: secs(25.0),
         during: |_, _| {},
         expect: |sim| {
             let (chaser, runner) = (sim.object(ObjectId(1)).unwrap(), sim.object(ObjectId(2)).unwrap());

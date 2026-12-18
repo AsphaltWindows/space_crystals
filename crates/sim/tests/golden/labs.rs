@@ -1,19 +1,19 @@
 //! The GDO's Propulsion Labs golden game (`factions/gdo/structures/propulsion_labs.md > Research`,
 //! `factions/gdo/units/supply_chopper.md > Cargo`, `factions/gdo/structures/airfield.md`): player 1, with power and
 //! resources, queues Automated Rearming and then Expanded Cargo Bay at its Propulsion Labs in tick 1, both paid. A
-//! Hornet that has emptied its five missiles on a target rearms at its Airfield in 160 frames before Automated
-//! Rearming completes and in 80 after; a Supply Chopper takes four Peacekeepers before Expanded Cargo Bay completes
+//! Hornet that has emptied its five missiles on a target rearms at its Airfield in 320 frames before Automated
+//! Rearming completes and in 160 after; a Supply Chopper takes four Peacekeepers before Expanded Cargo Bay completes
 //! and eight after, a ninth staying outside.
 
 use std::cell::RefCell;
 
-use sc_sim::Reject;
+use sc_sim::{Reject, secs};
 
 use super::*;
 
-// The objects, by id: 1 to 3 player 1's Generators, 4 its Airfield, 5 its Propulsion Labs, 6 player 2's Deployment Center
-// (the Hornet's target, which also keeps player 2 in the game), 7 the Hornet, 8 and 9 the Supply Choppers, 10 to 18 the
-// nine Peacekeepers of the first Chopper, 19 to 27 the nine of the second.
+// The objects, by id: 1 to 3 player 1's Generators, 4 its Airfield, 5 its Propulsion Labs, 6 player 2's Deployment
+// Center (the Hornet's target, which also keeps player 2 in the game), 7 the Hornet, 8 and 9 the Supply Choppers, 10 to
+// 18 the nine Peacekeepers of the first Chopper, 19 to 27 the nine of the second.
 const LABS: ObjectId = ObjectId(5);
 const AIRFIELD: ObjectId = ObjectId(4);
 const ONTO: Vec2 = Vec2::new(2400.0, 260.0);
@@ -24,15 +24,15 @@ const EARLY_PKS: [u32; 9] = [10, 11, 12, 13, 14, 15, 16, 17, 18];
 const LATE_PKS: [u32; 9] = [19, 20, 21, 22, 23, 24, 25, 26, 27];
 /// The Hornet's missiles.
 const AMMO: u32 = 5;
-/// The first raid, before Automated Rearming completes (960 frames,
+/// The first raid, before Automated Rearming completes (1920 frames,
 /// `factions/gdo/structures/propulsion_labs.md > Research`), and the second, after.
-const RAID_1: Tick = 160;
-const RAID_2: Tick = 1100;
-/// The first nine Peacekeepers are sent onto the first Chopper before Expanded Cargo Bay completes (a second 960
+const RAID_1: Tick = secs(10.0);
+const RAID_2: Tick = secs(68.75);
+/// The first nine Peacekeepers are sent onto the first Chopper before Expanded Cargo Bay completes (a second 1920
 /// frames behind the first), the second nine onto the second after.
-const BOARD_1: Tick = 300;
-const BOARD_2: Tick = 2000;
-const END: Tick = 2500;
+const BOARD_1: Tick = secs(18.75);
+const BOARD_2: Tick = secs(125.0);
+const END: Tick = secs(156.25);
 
 #[derive(Default, Debug)]
 struct Seen {
@@ -74,9 +74,11 @@ fn outside(sim: &Sim, pks: [u32; 9]) -> usize {
 
 /// Player 1 plays the GDO with Generators, an Airfield and Propulsion Labs, and has 1000 Space Crystals and 8
 /// Supplies by a debug command; player 2's Deployment Center stands 25 grid units east. In tick 1 the Labs queues
-/// Automated Rearming, then Expanded Cargo Bay: both are paid at once (150 and 4 each), and complete one after the other.
-/// The Hornet, rebased onto the Airfield, attack-moves past the Deployment Center at [`RAID_1`], fires its five missiles, flies
-/// home by itself and rearms in 160 frames; at [`RAID_2`], after Automated Rearming, it does so again and rearms in 80.
+/// Automated Rearming, then Expanded Cargo Bay: both are paid at once (150 and 4 each), and complete one after the
+/// other.
+/// The Hornet, rebased onto the Airfield, attack-moves past the Deployment Center at [`RAID_1`], fires its five
+/// missiles, flies home by itself and rearms in 320 frames; at [`RAID_2`], after Automated Rearming, it does so again
+/// and rearms in 160.
 /// At [`BOARD_1`] nine Peacekeepers are sent onto the first Supply Chopper: four board, five stay outside; at
 /// [`BOARD_2`], after Expanded Cargo Bay, nine onto the second: eight board, and a ninth stays outside.
 pub(crate) fn gdo_labs() -> Game {
@@ -175,7 +177,7 @@ pub(crate) fn gdo_labs() -> Game {
                 );
                 assert!(cargo > BOARD_1 && cargo < BOARD_2, "{:?}", seen.done);
                 let frames: Vec<Tick> = seen.rearms.iter().map(|r| r.0).collect();
-                assert_eq!(frames, [160, 80], "rearm frames before and after: {:?}", seen.rearms);
+                assert_eq!(frames, [320, 160], "rearm frames before and after: {:?}", seen.rearms);
                 assert!(
                     seen.rearms[0].1 < rearming && seen.rearms[1].1 > rearming,
                     "{:?}",

@@ -10,8 +10,8 @@ const RECRUIT: u32 = 4;
 /// The tile the Twister lays its mine on.
 const LAY: (i32, i32) = (14, 8);
 /// When the Recruit sets off, long after the mine is down.
-const WALK: Tick = 240;
-const END: Tick = 900;
+const WALK: Tick = secs(15.0);
+const END: Tick = secs(56.25);
 
 /// What the game saw: the mine and the tick it came into the game, and its blasts (tick, centre, radius).
 #[derive(Default)]
@@ -26,8 +26,8 @@ thread_local! {
 
 /// Player 1 has a Deployment Center and a Twister, which starts with three mines; player 2 has a Barracks and a
 /// Recruit, 14 tiles east of the Twister's point. At tick 1 the Twister lays a mine (R) at [`LAY`], then drives north
-/// (Shift-Move). At [`WALK`] the Recruit walks west across the mine: it sets it off, and the mine blasts 8 frames later
-/// and is gone. The Twister's stock holds two mines.
+/// (Shift-Move). At [`WALK`] the Recruit walks west across the mine: it sets it off, and the mine blasts 16 frames
+/// later and is gone. The Twister's stock holds two mines.
 pub(crate) fn gdo_mines() -> Game {
     let builder = ScenarioBuilder::new(&open(30, 16))
         .spawn(

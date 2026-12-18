@@ -62,7 +62,7 @@ const GENERATOR: ObjectKind = ObjectKind::Generator;
 const BARRACKS: ObjectKind = ObjectKind::Barracks;
 /// [`gdo_opening`]'s last tick, 2:45: the Peacekeepers have destroyed four plates, and the Deployment Center, which
 /// they shoot next, still stands.
-const GDO_OPENING_END: Tick = 2640;
+const GDO_OPENING_END: Tick = secs(165.0);
 /// [`gdo_opening`]: player 1's rally point, on open ground at the south-east corner of player 2's crystal field
 /// (`dev_skirmish`'s field of the second slot: patches (56, 45) to (59, 45), (60, 44), (61, 40) to (61, 42)).
 const RALLY: TilePos = TilePos::new(60, 46);
@@ -177,7 +177,7 @@ impl Script for Opening {
             panic!("player 1 destroyed none of player 2's plates");
         };
         // Player 2's income: the 9 seconds (3 cycles) before the first plate was lost, and the last 9.
-        let window = |end: Tick| -> u32 { self.mined[(end - 144) as usize..end as usize].iter().sum() };
+        let window = |end: Tick| -> u32 { self.mined[(end - secs(9.0)) as usize..end as usize].iter().sum() };
         let (before, last) = (window(first - 1), window(sim.tick()));
         assert!(
             last < before,

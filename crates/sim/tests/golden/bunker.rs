@@ -2,7 +2,7 @@
 //! a Field Engineer builds it, and four Peacekeepers inside it fire on Agents until it falls.
 
 use sc_sim::network::Place;
-use sc_sim::{BuildingOrientation, DebugCommand, SimConfig};
+use sc_sim::{BuildingOrientation, DebugCommand, SimConfig, secs};
 
 use super::*;
 
@@ -16,9 +16,9 @@ const BUNKER: ObjectId = ObjectId(11);
 const ORIGIN: TilePos = TilePos::new(8, 5);
 /// The four go in from this tick, the Bunker built; player 2's Agents attack from [`ATTACK`]; a debug command removes
 /// the Bunker at [`FALL`].
-const ENTER: Tick = 420;
-const ATTACK: Tick = 620;
-const FALL: Tick = 820;
+const ENTER: Tick = secs(26.25);
+const ATTACK: Tick = secs(38.75);
+const FALL: Tick = secs(51.25);
 
 /// Player 1 plays the GDO, player 2 the Syndicate, with debug commands on: one gives player 1 the Bunker's price, so
 /// that the game is about the Bunker, not about mining.
@@ -72,7 +72,7 @@ pub(crate) fn gdo_bunker() -> Game {
             (FALL, fall),
         ],
         script: None,
-        end: FALL + 40,
+        end: FALL + 80,
         during: |tick, sim| {
             for held in sim.held() {
                 let unit = &held.object;

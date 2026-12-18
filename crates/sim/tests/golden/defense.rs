@@ -9,7 +9,7 @@
 use std::cell::RefCell;
 
 use sc_sim::economy::RATIO_ONE;
-use sc_sim::{AreaAbility, BuildingOrientation, ConstructionCommand, DebugCommand, Reject, SimConfig};
+use sc_sim::{AreaAbility, BuildingOrientation, ConstructionCommand, DebugCommand, Reject, SimConfig, secs};
 
 use super::*;
 
@@ -24,26 +24,26 @@ const SPARROWS: [u32; 3] = [5, 6, 7];
 const STATION: ObjectId = ObjectId(9);
 const DEFENSE: ObjectId = ObjectId(10);
 const TURRETS: [u32; 2] = [11, 12];
-/// The Radar Station is ready at the end of this tick, 320 frames from its Construct in tick 1, and placed in the next,
+/// The Radar Station is ready at the end of this tick, 640 frames from its Construct in tick 1, and placed in the next,
 /// where the Defense System's construction starts, the station standing.
-const STATION_READY: Tick = 320;
+const STATION_READY: Tick = secs(20.0);
 /// The station scans the Sparrows' holding point.
 const FIRST_SCAN: Tick = STATION_READY + 2;
-/// The Defense System is placed, 320 frames after its Construct, and the Deployment Center starts the third Generator.
-const DEFENSE_PLACED: Tick = STATION_READY + 1 + 320;
-/// The turrets are placed, 240 frames apart, the second's Construct in the tick the first is placed.
-const TURRETS_PLACED: [Tick; 2] = [DEFENSE_PLACED + 1 + 240, DEFENSE_PLACED + 1 + 480];
+/// The Defense System is placed, 640 frames after its Construct, and the Deployment Center starts the third Generator.
+const DEFENSE_PLACED: Tick = STATION_READY + 1 + 640;
+/// The turrets are placed, 480 frames apart, the second's Construct in the tick the first is placed.
+const TURRETS_PLACED: [Tick; 2] = [DEFENSE_PLACED + 1 + 480, DEFENSE_PLACED + 1 + 960];
 /// The Sparrows AttackMove onto the base.
 const RAID: Tick = TURRETS_PLACED[1] + 1;
 /// The third Generator is placed, mid-fight.
-const GENERATOR_PLACED: Tick = 1250;
-/// The station's cooldown, from [`FIRST_SCAN`]: 800 ticks at full Power, 128 at 70/80 (57 344 of 65 536 a tick, 112
-/// ticks' worth), and the 48 ticks left at full Power from [`GENERATOR_PLACED`], over at the end of tick 1297, 16
+const GENERATOR_PLACED: Tick = secs(78.125);
+/// The station's cooldown, from [`FIRST_SCAN`]: 1600 ticks at full Power, 256 at 70/80 (57 344 of 65 536 a tick, 224
+/// ticks' worth), and the 96 ticks left at full Power from [`GENERATOR_PLACED`], over at the end of tick 2594, 32
 /// ticks later than at full Power all along.
-const COOLDOWN_OVER: Tick = 1297;
-const SECOND_SCAN: Tick = 1300;
+const COOLDOWN_OVER: Tick = secs(81.0625);
+const SECOND_SCAN: Tick = secs(81.25);
 /// The game's last tick, a few seconds after the last Sparrow fell.
-const END: Tick = 1500;
+const END: Tick = secs(93.75);
 
 /// Where the station scans first: the Sparrows' holding point; and where it scans again, the way they came.
 const HOLD_AT: (i32, i32) = (30, 10);
@@ -85,12 +85,12 @@ fn scan((x, y): (i32, i32)) -> Command {
 /// Player 2's Sparrows hold over their spots from tick 1, circling. Player 1's Deployment Center constructs a Radar
 /// Station from tick 1 and places it at [`STATION_READY`] + 1, starting the Defense System in that tick (it requires
 /// the station, just placed, and the Arsenal); the station scans the Sparrows at [`FIRST_SCAN`], and player 1 sees them
-/// for 128 ticks. The Defense System, placed at [`DEFENSE_PLACED`], builds a Missile Turret and then another, placed at
+/// for 256 ticks. The Defense System, placed at [`DEFENSE_PLACED`], builds a Missile Turret and then another, placed at
 /// [`TURRETS_PLACED`]: the second takes player 1 to 70 generated for 80 consumed. At [`RAID`] the Sparrows
 /// AttackMove onto the base; the turrets fire at them as they come in range, at 70/80, banking a share of each tick,
 /// until the Deployment Center places a third Generator at [`GENERATOR_PLACED`], 90/80, and then at full speed. Every
 /// missile is a homing one, at a Sparrow, and none misses; the three fall, and the turrets stand. The station's
-/// cooldown, slowed for 128 ticks, is over at the end of [`COOLDOWN_OVER`], and it scans again at [`SECOND_SCAN`].
+/// cooldown, slowed for 256 ticks, is over at the end of [`COOLDOWN_OVER`], and it scans again at [`SECOND_SCAN`].
 pub(crate) fn gdo_defense() -> Game {
     let builder = ScenarioBuilder::new(&open(40, 20))
         .spawn(

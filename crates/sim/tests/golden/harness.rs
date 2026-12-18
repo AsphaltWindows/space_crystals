@@ -78,8 +78,8 @@ fn record(game: &Game, mut script: Option<Box<dyn Script>>) -> (Replay, Sim) {
     (replay, sim)
 }
 
-/// A golden file: the replay's JSON with the scenario pretty-printed (the map one line per row) and one line per
-/// tick's inputs and per checkpoint, so that a re-bless shows as a short diff.
+/// A golden file: the replay's JSON, its rate first, with the scenario pretty-printed (the map one line per row) and
+/// one line per tick's inputs and per checkpoint, so that a re-bless shows as a short diff.
 fn golden_json(replay: &Replay) -> String {
     let scenario = serde_json::to_string_pretty(&replay.scenario)
         .unwrap()
@@ -96,7 +96,9 @@ fn golden_json(replay: &Replay) -> String {
         .map(|c| serde_json::to_string(c).unwrap())
         .collect();
     format!(
-        "{{\n  \"scenario\": {scenario},\n  \"inputs\": [\n    {}\n  ],\n  \"checkpoints\": [\n    {}\n  ]\n}}\n",
+        "{{\n  \"ticks_per_second\": {},\n  \"scenario\": {scenario},\n  \"inputs\": [\n    {}\n  ],\n  \
+         \"checkpoints\": [\n    {}\n  ]\n}}\n",
+        replay.ticks_per_second,
         lines(inputs),
         lines(checkpoints)
     )

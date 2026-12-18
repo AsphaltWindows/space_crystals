@@ -1,7 +1,7 @@
 //! The golden game `gdo_outpost` (`factions/gdo/units/prospector.md`, `factions/gdo/structures/outpost.md`): a
 //! Prospector deploys into an Outpost at a site, and a Generator is placed in the build area it adds.
 
-use sc_sim::{BuildingOrientation, ConstructionCommand};
+use sc_sim::{BuildingOrientation, ConstructionCommand, secs};
 
 use super::*;
 
@@ -12,8 +12,8 @@ const SITE: TilePos = TilePos::new(30, 20);
 /// Where the Generator goes: 2 grid units beyond the Outposts east edge, in the sight it gives.
 const GENERATOR_AT: TilePos = TilePos::new(35, 20);
 /// The Generator's Place, long after the Outpost stands.
-const PLACE: Tick = 700;
-const END: Tick = 760;
+const PLACE: Tick = secs(43.75);
+const END: Tick = secs(47.5);
 
 /// Player 1 plays the GDO with a Deployment Center and a Prospector; player 2 has a Barracks far off. At tick 1 the
 /// Deployment Center constructs a Generator and the Prospector is ordered to deploy at [`SITE`]: it drives there and

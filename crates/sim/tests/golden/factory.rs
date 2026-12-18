@@ -7,7 +7,7 @@
 use std::cell::RefCell;
 
 use sc_sim::shape::Shape;
-use sc_sim::{DebugCommand, Object, SimConfig};
+use sc_sim::{DebugCommand, Object, SimConfig, secs};
 
 use super::*;
 
@@ -33,15 +33,15 @@ const KINDS: [ObjectKind; 4] = [
     ObjectKind::Raptor,
     ObjectKind::Twister,
 ];
-/// The tick each comes out in: a Raptor 240 frames after the start of its production, a Twister 320
+/// The tick each comes out in: a Raptor 480 frames after the start of its production, a Twister 640
 /// (`factions/gdo/structures/factory.md > Produces`), each started in the tick after the one before came out.
-const OUT: [Tick; 4] = [240, 560, 800, 1120];
+const OUT: [Tick; 4] = [480, 1120, 1600, 2240];
 /// The four attack-move onto player 2's units from this tick on, parked by then.
-const ATTACK: Tick = 1160;
+const ATTACK: Tick = secs(72.5);
 /// Where they attack-move to: past player 2's Recruits.
 const ONTO: (i32, i32) = (33, 9);
 /// The game's last tick.
-const END: Tick = 1600;
+const END: Tick = secs(100.0);
 /// Player 2's Recruits stand this far west of their tiles' centres: a quarter grid unit.
 const WEST: Vec2 = Vec2::new(16.0, 0.0);
 
@@ -75,7 +75,7 @@ fn p1(command: Command) -> PlayerCommand {
 /// tick of [`OUT`], half inside the middle of side B and facing east, and drives to the default rally point; the first
 /// stops on it, and each of the others, the point taken, parks at the free spot nearest it. At
 /// [`ATTACK`] the four attack-move east: the Raptors' missiles kill the Recruits, the Twisters' machine guns, which hit
-/// air alone, the Sparrows, and all six of player 2's units fall, the last at 1:33 (tick 1496): a Raptor whose Recruit
+/// air alone, the Sparrows, and all six of player 2's units fall, the last at 1:33 (tick 2992): a Raptor whose Recruit
 /// runs in inside the circles it turns on drives straight on to come round onto it (`orders::aim`).
 pub(crate) fn gdo_vehicles() -> Game {
     let builder = ScenarioBuilder::new(&open(40, 20))

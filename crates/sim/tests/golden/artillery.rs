@@ -6,7 +6,7 @@
 
 use std::cell::RefCell;
 
-use sc_sim::{DebugCommand, SimConfig};
+use sc_sim::{DebugCommand, SimConfig, secs};
 
 use super::*;
 
@@ -19,24 +19,24 @@ const FACTORY: ObjectId = ObjectId(2);
 const MILITANTS: [u32; 3] = [6, 7, 8];
 const SPOTTER: u32 = 9;
 const RIG: ObjectId = ObjectId(10);
-/// The Rig comes out of the Factory 480 frames after its production starts, in tick 1.
-const OUT: Tick = 480;
+/// The Rig comes out of the Factory 960 frames after its production starts, in tick 1.
+const OUT: Tick = secs(30.0);
 /// The tick of the Rig's Move to [`DEPLOY_AT`] and its Shift-Deploy, parked on its rally point by then.
-const DRIVE: Tick = 560;
+const DRIVE: Tick = secs(35.0);
 /// Where it deploys: 10 grid units west of the Militants, edge to edge, beyond its sight of 6 and within its Range of
 /// 12.
 const DEPLOY_AT: Vec2 = Vec2::new(1270.0, 608.0);
 /// While it deploys: its Attack on the first Militant, held, and a Shift-Move behind it, which it can't carry out
 /// deployed.
-const HOLD_ATTACK: Tick = 700;
-const SHIFT_MOVE: Tick = 701;
+const HOLD_ATTACK: Tick = secs(43.75);
+const SHIFT_MOVE: Tick = HOLD_ATTACK + 1;
 /// Its Undeploy, and the Move it holds while it undeploys.
-const UNDEPLOY: Tick = 1400;
-const HOLD_MOVE: Tick = 1410;
+const UNDEPLOY: Tick = secs(87.5);
+const HOLD_MOVE: Tick = secs(88.125);
 /// Where that Move takes it.
 const BACK_TO: (i32, i32) = (14, 12);
 /// The game's last tick.
-const END: Tick = 1650;
+const END: Tick = secs(103.125);
 
 /// What the game did, from its events: the Rig's changes of type, its dropped orders, its blasts, and the hits of its
 /// shells, by target.
@@ -167,8 +167,8 @@ pub(crate) fn gdo_artillery() -> Game {
                 );
             }
         },
-        // As the game played when it was made: it deployed in tick 708, its deploy started as its Move ended in 660;
-        // its six shells, 104 frames apart, killed the first Militant (the Attack) and then the third, which it picked
+        // As the game plays: it deployed in tick 1416, its deploy started as its Move ended in 1320;
+        // its six shells, 208 frames apart, killed the first Militant (the Attack) and then the third, which it picked
         // by itself; the second, out of the Peacekeeper's sight of 7 grid units, it never fired at.
         expect: |sim| {
             let rig = sim.object(RIG).expect("the Rig stands");
@@ -189,14 +189,14 @@ pub(crate) fn gdo_artillery() -> Game {
                     log.kinds,
                     [
                         (deployed, ObjectKind::ArtilleryRigDeployed),
-                        (UNDEPLOY + 48, ObjectKind::ArtilleryRig)
+                        (UNDEPLOY + 96, ObjectKind::ArtilleryRig)
                     ]
                 );
-                assert!(deployed < HOLD_ATTACK + 48, "deploying as the Attack came: {deployed}");
+                assert!(deployed < HOLD_ATTACK + 96, "deploying as the Attack came: {deployed}");
                 assert_eq!(log.dropped, [(deployed, OrderKind::Move(Target::Point(point(20, 3))))]);
                 assert_eq!(log.blasts.len(), 6, "{:?}", log.blasts);
                 assert!(
-                    log.blasts.windows(2).all(|pair| pair[1] - pair[0] == 104),
+                    log.blasts.windows(2).all(|pair| pair[1] - pair[0] == 208),
                     "{:?}",
                     log.blasts
                 );
