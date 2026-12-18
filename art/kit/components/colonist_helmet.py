@@ -7,7 +7,7 @@ su, the figure 35 tall): the dome's top at 35.0, widest (1.8 each side, the fins
 round the front at 32.0 to 33.0 with the brow dipping to it in the middle, the eyes small and bright pale cyan, the
 snout tapering to a rounded point at 30.4, the cheek guards narrowing to an angled jaw at 30.3; from the side the
 cranium runs from 2.0 behind the head's axis, the face juts to 2.8 in front of it, and the back stops at 31.7 above
-the nape, where the neck shows. A faint seam runs over the dome from the brow to the nape.
+the nape, where the neck shows. A faint seam runs over the crown and down the back (the back view; the front has none).
 
 All of it hangs on the `head` joint. Places in base su at the biped's rest pose: front +X, the figure's left +Y.
 """
@@ -27,8 +27,8 @@ def shell_elems():
     """The helmet's shell: the cranium, the face jutting forward under the brow, the cheek guards narrowing to an
     angled jaw. The back stops above the nape, where the neck shows."""
     e = [
-        ell((-0.1, 0, 33.0), (1.95, 1.78, 2.0)),          # cranium
-        ell((1.3, 0, 32.4), (1.5, 1.35, 1.05)),           # the face, under the brow
+        ell((0.3, 0, 32.95), (2.3, 1.75, 2.05)),          # cranium, reaching forward over the brow in one curve
+        ell((1.4, 0, 32.3), (1.4, 1.3, 1.0)),             # the face, under the brow
         ell((2.0, 0, 30.7), (0.38, 0.4, 0.34)),           # the jaw's point
         ell((1.95, 0, 31.45), (0.62, 0.5, 0.95), (0, -10, 0)),   # the snout, blended into the face
     ]
@@ -46,8 +46,8 @@ def paint_shell(c, n):
             return VISOR
         if c.x > 1.4 and n.x > 0.2 and c.z < lo and abs(c.y) < ramp(c.z, SNOUT):
             return SKIN                                     # the snout, between the cheek guards
-    if abs(c.y) < 0.045 and c.z > 32.3 and c.x < 1.3:
-        return SEAM                                         # the seam over the dome, brow to nape
+    if abs(c.y) < 0.045 and c.z > 32.3 and c.x < 0.6:
+        return SEAM                                         # the seam over the crown and down the back
     return PEARL
 
 
