@@ -2,9 +2,9 @@
 
 use super::*;
 
-/// Two Recruits repair an Armory from 150 to 300 HP in 60 frames, one in 120; crystals drop one per 3 HP, 50 in total;
-/// and the rate is linear up to four (the Armory's 480 frames and 200 Space Crystals: 240 frames and 100 from 0 to full
-/// with one). From 150 HP with all of them at work, `n` Recruits restore `n` × 1.25 HP a tick, so the 150 HP take 120 /
+/// Two Recruits repair an Armory from 150 to 300 HP in 120 frames, one in 240; crystals drop one per 3 HP, 50 in total;
+/// and the rate is linear up to four (the Armory's 960 frames and 200 Space Crystals: 480 frames and 100 from 0 to full
+/// with one). From 150 HP with all of them at work, `n` Recruits restore `n` × 0.625 HP a tick, so the 150 HP take 240 /
 /// `n` ticks; the bank pays the crystal of every 3 HP as it is entered, 50 in all whoever repairs. At full HP they
 /// stop, and it stays at full, nothing more paid.
 #[test]
@@ -22,18 +22,18 @@ fn one_to_four_recruits_repair_an_armory_linearly_for_a_crystal_every_3_hp() {
             );
         };
         let ticks = restored_to(&mut sim, ARMORY, 300.0, rate, paid);
-        assert_eq!(ticks, 120 / n as u32, "{n} Recruits");
+        assert_eq!(ticks, 240 / n as u32, "{n} Recruits");
         assert_eq!(bank - crystals(&sim), 50, "{n} Recruits");
         for recruit in &RECRUITS[..n] {
             assert_eq!(current(&sim, *recruit), None, "{n}: {recruit} stopped at full HP");
         }
-        run(&mut sim, 16);
+        run(&mut sim, 32);
         assert_eq!((hp(&sim, ARMORY), bank - crystals(&sim)), (300.0, 50), "{n} Recruits");
     }
 }
 
-/// Each object is repaired by its own terms: the Storage's build is 100 Space Crystals and 320 frames
-/// (`factions/cults/units/recruit.md > Constructs`), so 50 crystals and 160 frames from 0 to full, a crystal for every
+/// Each object is repaired by its own terms: the Storage's build is 100 Space Crystals and 640 frames
+/// (`factions/cults/units/recruit.md > Constructs`), so 50 crystals and 320 frames from 0 to full, a crystal for every
 /// 5 of its 250 HP. Two Recruits repair the Armory from 150 HP and two the Storage from 125 at once: 50 crystals for
 /// the one and 25 for the other, and all four stop.
 #[test]

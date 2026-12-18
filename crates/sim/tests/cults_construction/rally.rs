@@ -57,7 +57,7 @@ fn an_armory_under_construction_takes_a_rally_point_and_its_militants_go_there()
     next(&mut t, rally(&[site], Target::Object(site)));
     assert_eq!(held_rally(&t, site), None, "cleared");
     next(&mut t, ground);
-    run_to(&mut t, 1000, "the Armory is built", |t| !built(t).is_empty());
+    run_to(&mut t, 1000 * 2, "the Armory is built", |t| !built(t).is_empty());
     assert!(!object(&t, site).is_site());
     assert_eq!(held_rally(&t, site), Some((Some(Rally::Point(RALLY)), 0)), "kept");
     next(&mut t, order(&[2], OrderKind::Enter(site), false));
@@ -68,7 +68,12 @@ fn an_armory_under_construction_takes_a_rally_point_and_its_militants_go_there()
     next(&mut t, train);
     let militant_at_rally =
         |t: &TestSim| (t.sim().objects()).any(|o| o.kind == ObjectKind::Militant && o.pos.distance(RALLY) < 40.0);
-    run_to(&mut t, 600, "the Militant walks to the rally point", militant_at_rally);
+    run_to(
+        &mut t,
+        600 * 2,
+        "the Militant walks to the rally point",
+        militant_at_rally,
+    );
 }
 
 /// A building that never produces nor releases units takes no rally point unfinished, as it takes none finished

@@ -25,7 +25,7 @@ fn halls_built_at_the_map_edge_follow_their_effectiveness() {
     t.at(2, P1, build(&[6, 7, 8, 9], HALL, corner, false));
     run(&mut t, 2);
     assert_eq!(crystals(&t), BANK - 600, "both Builds taken");
-    run_to(&mut t, 1500, "both Halls are complete", |t| built(t).len() == 2);
+    run_to(&mut t, 1500 * 2, "both Halls are complete", |t| built(t).len() == 2);
     let hall_at = |t: &TestSim, origin| building_at(t, origin).expect("built");
     let (edge_hall, corner_hall) = (hall_at(&t, edge), hall_at(&t, corner));
     let now = t.sim().tick() + 1;
@@ -52,11 +52,11 @@ fn halls_built_at_the_map_edge_follow_their_effectiveness() {
             "{hall:?}: on the map"
         );
     }
-    run_to(&mut t, 15 * 275, "the edge Hall makes 14", |t| {
+    run_to(&mut t, 15 * 549, "the edge Hall makes 14", |t| {
         made_by(t, edge_hall).len() == 14
     });
-    run(&mut t, 2 * 392);
-    for (hall, every, capacity) in [(edge_hall, 275, 14), (corner_hall, 392, 9)] {
+    run(&mut t, 2 * 784);
+    for (hall, every, capacity) in [(edge_hall, 549, 14), (corner_hall, 784, 9)] {
         let made = made_by(&t, hall);
         assert_eq!(made.len(), capacity, "{hall:?}: as many as its capacity, then none");
         let ticks: Vec<Tick> = made.iter().map(|&(tick, _)| tick).collect();
@@ -70,7 +70,7 @@ fn halls_built_at_the_map_edge_follow_their_effectiveness() {
     }
 }
 
-/// Four Recruits build a Recruitment Hall (300 Space Crystals, 1440 frames with one): once complete it claims the
+/// Four Recruits build a Recruitment Hall (300 Space Crystals, 2880 frames with one): once complete it claims the
 /// tiles of its area, and makes Recruits whose lineage is that Hall.
 #[test]
 fn a_hall_the_recruits_build_makes_recruits_of_its_lineage() {
@@ -78,7 +78,7 @@ fn a_hall_the_recruits_build_makes_recruits_of_its_lineage() {
     t.at(2, P1, build(&recruits(4), HALL, SITE, false));
     run(&mut t, 2);
     assert_eq!(crystals(&t), BANK - 300);
-    let done = run_to(&mut t, 1000, "the Hall is complete", |t| !built(t).is_empty());
+    let done = run_to(&mut t, 1000 * 2, "the Hall is complete", |t| !built(t).is_empty());
     let hall = built(&t)[0].1;
     assert_eq!(object(&t, hall).kind, HALL);
     step(&mut t);
@@ -90,7 +90,7 @@ fn a_hall_the_recruits_build_makes_recruits_of_its_lineage() {
             _ => None,
         })
     };
-    run_to(&mut t, 400, "the Hall makes a Recruit", |t| !made(t).is_empty());
+    run_to(&mut t, 400 * 2, "the Hall makes a Recruit", |t| !made(t).is_empty());
     let (tick, recruit) = made(&t)[0];
     println!("complete at {done}, first Recruit at {tick}");
     assert_eq!(object(&t, recruit).kind, RECRUIT);
@@ -134,7 +134,7 @@ fn gatherers_taken_off_to_build_and_sent_back_gather_on() {
             _ => None,
         })
     };
-    run_to(&mut t, 600, "each delivers", |t| deliveries(t).len() >= 8);
+    run_to(&mut t, 600 * 2, "each delivers", |t| deliveries(t).len() >= 8);
     let new = TilePos::new(9, 2);
     let now = t.sim().tick() + 1;
     let bank = crystals(&t);
@@ -145,7 +145,7 @@ fn gatherers_taken_off_to_build_and_sent_back_gather_on() {
         .iter()
         .map(|&n| object(&t, id(n)).worker.expect("a worker").load)
         .sum();
-    run_to(&mut t, 600, "the Storage is complete", |t| !built(t).is_empty());
+    run_to(&mut t, 600 * 2, "the Storage is complete", |t| !built(t).is_empty());
     let storage = built(&t)[0].1;
     let back = t.sim().tick() + 1;
     let after_build = deliveries(&t).len();
@@ -157,7 +157,7 @@ fn gatherers_taken_off_to_build_and_sent_back_gather_on() {
     t.at(back, P1, gather(&group));
     // Each delivers again, in a crowd round one face where each gets in the others' way: every one of the group has
     // delivered by then.
-    run_to(&mut t, 900, "each delivers again", |t| {
+    run_to(&mut t, 900 * 2, "each delivers again", |t| {
         let since = &deliveries(t)[after_build..];
         group
             .iter()

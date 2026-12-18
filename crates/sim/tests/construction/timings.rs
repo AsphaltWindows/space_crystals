@@ -4,8 +4,8 @@
 use super::*;
 
 /// Times at full power (`docs/architecture/economy.md > Economy > Recipe timing`): ordered in tick 1, a
-/// Barracks is ready at the end of tick 160, a Generator of tick 240, an Extraction Facility of 320, a plate of 400
-/// (160, 240, 320 and 400 frames, the command's own tick the first), and each can be placed from the next tick on.
+/// Barracks is ready at the end of tick 320, a Generator of tick 480, an Extraction Facility of 640, a plate of 800
+/// (320, 480, 640 and 800 frames, the command's own tick the first), and each can be placed from the next tick on.
 /// Each cost is paid when the command applies.
 #[test]
 fn constructions_take_their_frames_at_full_power() {
@@ -28,25 +28,25 @@ fn constructions_take_their_frames_at_full_power() {
         Some(1),
         "the command's own tick is the first frame"
     );
-    t.run_until(120);
-    assert_eq!(state(&t, 1).frames_done(), Some(120));
-    // The Generator is ready at the end of tick 240: a Place can't apply in tick 240, and can in tick 241.
+    t.run_until(240);
+    assert_eq!(state(&t, 1).frames_done(), Some(240));
+    // The Generator is ready at the end of tick 480: a Place can't apply in tick 480, and can in tick 481.
     let place = PlayerCommand {
         player: P1,
         command: construction(&[1], place(1, 6)),
     };
-    t.run_until(239);
+    t.run_until(479);
     assert_eq!(t.sim().validate(&place), Err(Reject::NothingReady));
-    t.run_until(240);
+    t.run_until(480);
     assert_eq!(t.sim().validate(&place), Ok(()));
-    t.run_until(500);
+    t.run_until(1000);
     assert_eq!(
         completions(&t),
         [
-            (160, 2, Barracks),
-            (240, 1, Generator),
-            (320, 3, ExtractionFacility),
-            (400, 4, ExtractionPlate)
+            (320, 2, Barracks),
+            (480, 1, Generator),
+            (640, 3, ExtractionFacility),
+            (800, 4, ExtractionPlate)
         ]
     );
     for (n, kind) in [
@@ -61,9 +61,9 @@ fn constructions_take_their_frames_at_full_power() {
 }
 
 /// Under the power penalty: at 30 generated and 51 consumed
-/// (the all-in Barracks), the Extraction Facility builds a plate at 30/51, in exactly 680 ticks (400 × 51/30), while
-/// the Deployment Center builds a Generator at full speed, in 240: ordered in tick 1, ready at the end of ticks 680
-/// and 240.
+/// (the all-in Barracks), the Extraction Facility builds a plate at 30/51, in exactly 1360 ticks (800 × 51/30), while
+/// the Deployment Center builds a Generator at full speed, in 480: ordered in tick 1, ready at the end of ticks 1360
+/// and 480.
 #[test]
 fn negative_power_slows_the_facility_and_not_the_center() {
     let mut t = ScenarioBuilder::new(&flat(16, 10))
@@ -82,6 +82,6 @@ fn negative_power_slows_the_facility_and_not_the_center() {
     t.debug_at(1, fund(P1, 1000))
         .at(1, P1, construction(&[4], Construct(ExtractionPlate)))
         .at(1, P1, construction(&[3], Construct(Generator)))
-        .run_until(1000);
-    assert_eq!(completions(&t), [(240, 3, Generator), (680, 4, ExtractionPlate)]);
+        .run_until(2000);
+    assert_eq!(completions(&t), [(480, 3, Generator), (1360, 4, ExtractionPlate)]);
 }

@@ -92,7 +92,7 @@ fn the_site_waits_for_a_recruit_of_the_order_to_step_off_the_footprint() {
     let mut t = scenario.start();
     t.debug_at(1, crystals_of(P1, BANK));
     t.at(2, P1, build(&[2, 3], STORAGE, SITE, false));
-    let arrived = run_to(&mut t, 20, "#2 is at its spot", |t| walk_over(t, 2));
+    let arrived = run_to(&mut t, 20 * 2, "#2 is at its spot", |t| walk_over(t, 2));
     assert!(
         on_footprint(&t, 3, STORAGE, SITE),
         "#3 still on the footprint at tick {arrived}"
@@ -165,7 +165,7 @@ fn a_recruit_holding_the_order_queued_holds_the_site_back_until_it_walks_off() {
     let mut t = scenario.start();
     t.debug_at(1, crystals_of(P1, BANK));
     t.at(2, P1, build(&[2], STORAGE, SITE, false));
-    let tick = run_to(&mut t, 20, "the first site starts", |t| started(t).len() == 1);
+    let tick = run_to(&mut t, 20 * 2, "the first site starts", |t| started(t).len() == 1);
     let (_, (first, _)) = started(&t)[0];
     t.at(tick + 1, P1, build(&[2, 3], STORAGE, SITE_WEST, true));
     let beside = run_to(&mut t, WALK, "#3 is beside the second footprint", |t| walk_over(t, 3));
@@ -174,7 +174,7 @@ fn a_recruit_holding_the_order_queued_holds_the_site_back_until_it_walks_off() {
         "#2's spot on the second footprint"
     );
     assert_eq!(current(&t, 2), Some(OrderKind::Assist(first)));
-    run(&mut t, 50);
+    run(&mut t, 100);
     assert_eq!(started(&t).len(), 1, "the second site waits from tick {beside}");
     assert!(failures(&t).is_empty());
     let done = run_to(&mut t, STORAGE_FRAMES, "the first is built", |t| !built(t).is_empty());
@@ -197,10 +197,9 @@ const HALL_WEST: TilePos = TilePos::new(16, 13);
 /// [`HALL_WEST`], whose footprint holds #2's spot and touches #3's. Once the Storage is built, #3 is soon beside the
 /// Hall while #2 still stands on its footprint, and the site waits for #2 to walk off to a spot of its own; then it
 /// starts. #2's spot, east of the footprint, has its 24-su box touch the footprint's edge (x 1280), and #2 walks east
-/// to it in strides (`systems/units.md > StrideMovement`): from x 1284.9 a step of 6.4 su takes it to 1291.3, its box
-/// still 0.7 su over the edge, and the next ends the move at its spot,
-/// 1296. So it leaves the footprint by the step that ends its walk, and in the arrivals' step after it both walks are
-/// over within reach: the site starts at the holder with the lowest id, #2, after 28 ticks of waiting. No failure, and
+/// to it in strides (`systems/units.md > StrideMovement`), which at 32 frames a second are shorter: it leaves the
+/// footprint a step or two before its walk is over, so the site starts at #3, already beside the Hall, and #2 is not yet
+/// at its spot. No failure, and
 /// each building paid once.
 #[test]
 fn a_hall_shift_placed_over_a_builders_spot_waits_for_it_to_step_off() {
@@ -245,7 +244,11 @@ fn a_hall_shift_placed_over_a_builders_spot_waits_for_it_to_step_off() {
     });
     assert!(waited.get() > 0, "the site waits for #2");
     let (_, (site, by)) = started(&t)[1];
-    assert_eq!(by, id(2), "#2, its walk over as it steps off, with the lower id");
+    assert_eq!(by, id(3), "#3, beside the Hall: #2's walk is not over as it steps off");
+    assert!(
+        !walk_over(&t, 2),
+        "#2 has left the footprint a step or two before its walk ends"
+    );
     assert!(!on_footprint(&t, 2, HALL, HALL_WEST), "#2 has left the footprint");
     assert_eq!(building_at(&t, HALL_WEST), Some(site));
     assert!(failures(&t).is_empty() && refunds(&t).is_empty());

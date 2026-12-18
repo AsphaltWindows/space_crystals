@@ -5,9 +5,9 @@ use sc_sim::popup::PopUp;
 
 use super::*;
 
-/// What an Agent at work on a Laser Turret restores in a tick: its 300 HP in half its build's 320 frames (the Tunnel's
-/// ExpandMenu's: 100 Space Crystals and 320 frames).
-const TURRET_RATE: f32 = 1.875;
+/// What an Agent at work on a Laser Turret restores in a tick: its 300 HP in half its build's 640 frames (the Tunnel's
+/// ExpandMenu's: 100 Space Crystals and 640 frames).
+const TURRET_RATE: f32 = 0.9375;
 
 /// The turret's pop-up state.
 fn popup(sim: &Sim) -> PopUp {
@@ -24,17 +24,17 @@ fn bank(sim: &Sim) -> (u32, u32) {
 }
 
 /// Tunnels are repaired for free (`factions/syndicate/units/agent.md > Repair`), at a rate that uses the Tunnel's
-/// construction time, 480 frames, at every Tier. At Tier 1, 600 HP, an Agent at work restores 2.5 HP a tick, half the
-/// Tunnel's HP in 120 ticks, neither bank moving, and stops at full HP; at Tier 2, 800 HP, a third more: 800 / 240 a
+/// construction time, 960 frames, at every Tier. At Tier 1, 600 HP, an Agent at work restores 1.25 HP a tick, half the
+/// Tunnel's HP in 240 ticks, neither bank moving, and stops at full HP; at Tier 2, 800 HP, a third more: 800 / 480 a
 /// tick.
 #[test]
 fn an_agent_repairs_its_tunnel_for_free_at_its_constructions_rate_at_every_tier() {
     let mut sim = damaged(syndicate().sim(), T1, 1.0);
     step(&mut sim, vec![repair(&[AGENT], T1)]);
-    until_gaining(&mut sim, T1, 600.0 / 240.0, |_| {});
+    until_gaining(&mut sim, T1, 600.0 / 480.0, |_| {});
     let mut sim = damaged(&sim, T1, 300.0);
     let free = bank(&sim);
-    assert_eq!(restored_to(&mut sim, T1, 600.0, 2.5, |_| {}), 120);
+    assert_eq!(restored_to(&mut sim, T1, 600.0, 1.25, |_| {}), 240);
     assert_eq!(bank(&sim), free, "nothing paid");
     assert_eq!(current(&sim, AGENT), None, "it stops at full HP");
 
@@ -44,19 +44,19 @@ fn an_agent_repairs_its_tunnel_for_free_at_its_constructions_rate_at_every_tier(
     );
     let mut sim = damaged(&sim, T1, 400.0);
     step(&mut sim, vec![repair(&[AGENT], T1)]);
-    until_gaining(&mut sim, T1, 800.0 / 240.0, |_| {});
+    until_gaining(&mut sim, T1, 800.0 / 480.0, |_| {});
     let before = hp(&sim, T1);
-    run(&mut sim, 30);
+    run(&mut sim, 60);
     assert!(
         about(hp(&sim, T1) - before, 100.0),
-        "30 ticks of 800 / 240: {}",
+        "60 ticks of 800 / 480: {}",
         hp(&sim, T1)
     );
     assert_eq!(bank(&sim), free, "nothing paid");
 }
 
-/// An Agent repairs a Laser Turret from 150 to 300 in 80 frames for 25 SC, raised or lowered; the repair doesn't raise
-/// it. Half its build's 100 Space Crystals and 320 frames from 0 to full, a crystal every 6 HP. Lowered, with no enemy
+/// An Agent repairs a Laser Turret from 150 to 300 in 160 frames for 25 SC, raised or lowered; the repair doesn't raise
+/// it. Half its build's 100 Space Crystals and 640 frames from 0 to full, a crystal every 6 HP. Lowered, with no enemy
 /// about: it stays down all along, and the Agent stops at full HP.
 #[test]
 fn an_agent_repairs_a_lowered_turret_for_crystals_and_it_stays_down() {
@@ -66,16 +66,16 @@ fn an_agent_repairs_a_lowered_turret_for_crystals_and_it_stays_down() {
     until_gaining(&mut sim, TURRET, TURRET_RATE, lowered);
     let mut sim = damaged(&sim, TURRET, 150.0);
     let (crystals, _) = bank(&sim);
-    assert_eq!(restored_to(&mut sim, TURRET, 300.0, TURRET_RATE, lowered), 80);
+    assert_eq!(restored_to(&mut sim, TURRET, 300.0, TURRET_RATE, lowered), 160);
     assert_eq!(crystals - bank(&sim).0, 25);
     assert_eq!(current(&sim, AGENT), None, "it stops at full HP");
-    run(&mut sim, 16);
+    run(&mut sim, 32);
     lowered(&sim);
 }
 
 /// The same raised: player 2's Guard, on Hold 4 grid units east of the turret, within the turret's Range of 5 and
-/// beyond its own of 3, makes it rise at it and fire (`tests/popup`'s cycle: up 8 frames after, down 32 frames after
-/// its last target). The Agent at work on it from before, the turret up, from 150 to 300 HP it takes 80 frames and 25
+/// beyond its own of 3, makes it rise at it and fire (`tests/popup`'s cycle: up 16 frames after, down 64 frames after
+/// its last target). The Agent at work on it from before, the turret up, from 150 to 300 HP it takes 160 frames and 25
 /// crystals all the same, the turret up all along.
 #[test]
 fn an_agent_repairs_a_raised_turret_all_the_same() {
@@ -114,7 +114,7 @@ fn an_agent_repairs_a_raised_turret_all_the_same() {
     let up = |sim: &Sim| assert!(matches!(popup(sim), PopUp::Raised { .. }), "{:?}", popup(sim));
     let mut sim = damaged(&sim, TURRET, 150.0);
     let (crystals, _) = bank(&sim);
-    assert_eq!(restored_to(&mut sim, TURRET, 300.0, TURRET_RATE, up), 80);
+    assert_eq!(restored_to(&mut sim, TURRET, 300.0, TURRET_RATE, up), 160);
     assert_eq!(crystals - bank(&sim).0, 25);
 }
 
@@ -131,7 +131,7 @@ fn a_turret_whose_tunnel_is_lost_is_repaired_no_more() {
     assert_eq!(sim.object(id(TURRET)).expect("on the map").owner, None, "neutral");
     assert_eq!(current(&sim, AGENT), None, "the Repair ended");
     let before = hp(&sim, TURRET);
-    run(&mut sim, 16);
+    run(&mut sim, 32);
     assert!(hp(&sim, TURRET) < before, "it decays, unrepaired");
     assert_eq!(
         gate(&sim, repair(&[AGENT], TURRET)),

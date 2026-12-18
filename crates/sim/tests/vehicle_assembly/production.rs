@@ -8,7 +8,7 @@ use super::*;
 
 /// It is produced into the network, reserving Tunnel Space 2 at the start: the Train pays its 125 Space Crystals at the
 /// click, and production starts at once, taking the Bike's Tunnel Space of 2 from that tick
-/// (`factions/syndicate/overview.md > SyndicateResources > Tunnel Space`). 240 frames on, the Bike comes into the game
+/// (`factions/syndicate/overview.md > SyndicateResources > Tunnel Space`). 480 frames on, the Bike comes into the game
 /// inside the network, at its full 100 HP, nowhere on the map, produced, not walked in, and keeps its 2: an Eject in
 /// the next tick takes it out.
 #[test]
@@ -26,7 +26,7 @@ fn the_vehicle_assembly_trains_a_bike_into_the_network() {
     assert_eq!((status.entry.unit(), status.blocked), (Some(BIKE), None));
     let objects = t.sim().objects().count();
     run_checked(&mut t, start + BIKE_FRAMES - 2);
-    assert!(produced(&t, VA).is_empty(), "not before its 240 frames");
+    assert!(produced(&t, VA).is_empty(), "not before its 480 frames");
     step_checked(&mut t);
     let done = start + BIKE_FRAMES - 1;
     let [(tick, bike)] = produced(&t, VA)[..] else {
@@ -50,7 +50,7 @@ fn the_vehicle_assembly_trains_a_bike_into_the_network() {
 
 /// Tunnel Space is checked and reserved when production starts, not at the queuing. With player 1's units on the map
 /// using all of their Tunnel Space but 1, the Bike is queued and paid for, and waits at 0% for Tunnel Space
-/// (`ProductionStatus::blocked`); one Agent gone, it starts, and is finished 240 frames later.
+/// (`ProductionStatus::blocked`); one Agent gone, it starts, and is finished 480 frames later.
 #[test]
 fn a_bike_starts_only_when_its_tunnel_space_of_2_fits() {
     let mut t = assembly();
@@ -61,7 +61,7 @@ fn a_bike_starts_only_when_its_tunnel_space_of_2_fits() {
         t.spawn_unit_at(2, ObjectKind::Agent, P1, at);
     }
     t.at(3, P1, train_bike(VA));
-    run_checked(&mut t, 40);
+    run_checked(&mut t, 80);
     assert_eq!(tunnel_space(&t, P1), (available - 1, available));
     assert_eq!(bank(&t, P1), BANK - BIKE_PRICE, "queued and paid");
     let status = t.sim().production_status(VA).expect("a producer");
@@ -69,10 +69,10 @@ fn a_bike_starts_only_when_its_tunnel_space_of_2_fits() {
         (status.entry.unit(), status.progress, status.blocked),
         (Some(BIKE), 0, Some(ArmyResource::TunnelSpace))
     );
-    t.debug_at(41, DebugCommand::Remove { id: id(first) });
-    run_checked(&mut t, 41);
+    t.debug_at(81, DebugCommand::Remove { id: id(first) });
+    run_checked(&mut t, 81);
     assert_eq!(tunnel_space(&t, P1), (available, available), "the Bike's 2 reserved");
-    run_checked(&mut t, 41 + BIKE_FRAMES);
+    run_checked(&mut t, 81 + BIKE_FRAMES);
     assert_eq!(produced(&t, VA).len(), 1);
 }
 
@@ -121,7 +121,7 @@ fn the_bikes_rally_point_keeps_it_inside_or_sends_it_out() {
                 run_checked(&mut t, done + 1);
                 let current = object(&t, bike).orders.clone().unwrap().current.unwrap();
                 assert_eq!(current.order.kind, OrderKind::Move(Target::Point(to)), "{target:?}");
-                step_until(&mut t, 400, "the Bike stops", |t| {
+                step_until(&mut t, 800, "the Bike stops", |t| {
                     t.status(bike.0) != MoveStatus::Moving && t.sim().tick() > done + 2
                 });
                 let o = object(&t, bike);

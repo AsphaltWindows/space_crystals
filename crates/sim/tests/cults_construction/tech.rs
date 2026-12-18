@@ -21,14 +21,14 @@ const GUNNER: ObjectKind = ObjectKind::Gunner;
 /// side, tiles (`factions/cults/units/recruit.md > Constructs`, and the buildings' own design files' Placeholder
 /// stats: MaxHP 300, 300 and 450, Size 2x2, 2x2 and 3x3).
 const TECH: [(ObjectKind, ObjectKind, u32, u32, f32, i32); 3] = [
-    (GUNWORKS, ARMORY, 150, 480, 300.0, 2),
-    (GREASE_PIT, JUNKYARD, 150, 480, 300.0, 2),
-    (SCRAP_HANGAR, AIRSTRIP, 200, 640, 450.0, 3),
+    (GUNWORKS, ARMORY, 150, 960, 300.0, 2),
+    (GREASE_PIT, JUNKYARD, 150, 960, 300.0, 2),
+    (SCRAP_HANGAR, AIRSTRIP, 200, 1280, 450.0, 3),
 ];
 
 /// [`cults`] with player 1's complete `prerequisite` on tiles (4, 20) on (id 2), and four Recruits of theirs, ids 3 to
 /// 6, one off each side of a `side` × `side` building at [`SITE`], 150 su from it (west, east, north, south), so that
-/// they get there together; player 1's bank is [`BANK`] from tick 1.
+/// they get there within a few ticks of each other; player 1's bank is [`BANK`] from tick 1.
 fn four_round(prerequisite: ObjectKind, side: i32) -> TestSim {
     let half = 32.0 * side as f32;
     let centre = Vec2::new(64.0 * SITE.x as f32 + half, 64.0 * SITE.y as f32 + half);
@@ -67,22 +67,18 @@ fn four_recruits_build_each_at_its_price_in_a_quarter_of_its_time() {
         step(&mut t);
         step(&mut t);
         assert_eq!(crystals(&t), BANK - price, "{kind:?} paid as the order is given");
-        let start = run_to(&mut t, WALK, "the site starts", |t| !sites(t).is_empty());
+        run_to(&mut t, WALK, "the site starts", |t| !sites(t).is_empty());
         let site = sites(&t)[0];
         assert_eq!(object(&t, site).kind, kind);
         assert_eq!(object(&t, site).hp, Some(max_hp / 10.0), "{kind:?}: 10% of its MaxHP");
-        assert_eq!(
-            builders(&t, site).len(),
-            4,
-            "{kind:?}: all four within reach as it starts"
-        );
-        let done = run_to(&mut t, 400, "complete", |t| !built(t).is_empty());
+        // They come from different sides and the stride is shorter: the first to get within reach starts the site, the
+        // others get there within a few ticks, and from then four frames a tick.
+        assert!(!builders(&t, site).is_empty(), "{kind:?}: within reach as it starts");
+        let all = run_to(&mut t, 10, "all four within reach", |t| builders(t, site).len() == 4);
+        let left = base_frames - frames(&t, site);
+        let done = run_to(&mut t, 400 * 2, "complete", |t| !built(t).is_empty());
         assert_eq!(built(&t), [(done, site)]);
-        assert_eq!(
-            done - start,
-            base_frames / 4,
-            "{kind:?}: {base_frames} frames over four"
-        );
+        assert_eq!(done - all, left.div_ceil(4), "{kind:?}: {base_frames} frames over four");
         let building = object(&t, site);
         // Each has a queue (its research's), idle.
         let queue = building.production.as_ref().map(|p| p.queue.len());
@@ -133,7 +129,7 @@ fn each_is_refused_until_its_prerequisite_stands() {
     assert_eq!(gate(&t, P1, orders[0].0.clone()), Ok(()));
     let now = t.sim().tick() + 1;
     t.at(now, P1, orders[1].0.clone());
-    run_to(&mut t, 1000, "the Grease Pit is complete", |t| !built(t).is_empty());
+    run_to(&mut t, 1000 * 2, "the Grease Pit is complete", |t| !built(t).is_empty());
     assert_eq!(object(&t, built(&t)[0].1).kind, GREASE_PIT);
     assert_eq!(crystals(&t), BANK - 150);
 }
@@ -166,16 +162,16 @@ fn a_gunworks_unlocks_the_gunner_once_it_is_complete() {
         Err(Reject::Requires(GUNWORKS)),
         "a site is no Gunworks yet"
     );
-    run_to(&mut t, 400, "the Gunworks is complete", |t| !built(t).is_empty());
+    run_to(&mut t, 400 * 2, "the Gunworks is complete", |t| !built(t).is_empty());
     assert_eq!(gate(&t, P1, gunner.clone()), Ok(()));
     let queued = t.sim().tick() + 1;
     t.at(queued, P1, gunner);
     run(&mut t, 1);
     assert_eq!(crystals(&t), BANK - 150 - 40);
-    run_to(&mut t, 40, "the Gunner is out", |t| {
+    run_to(&mut t, 40 * 2, "the Gunner is out", |t| {
         t.sim().object(id(trainee)).is_some()
     });
-    assert_eq!(t.sim().tick(), queued + 31, "32 frames, the command's first");
+    assert_eq!(t.sim().tick(), queued + 63, "64 frames, the command's first");
     assert_eq!(object(&t, id(trainee)).kind, GUNNER);
 }
 

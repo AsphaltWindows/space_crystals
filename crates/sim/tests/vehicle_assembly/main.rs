@@ -1,9 +1,9 @@
 //! The Vehicle Assembly and the Assault Bike (`factions/syndicate/structures/vehicle_assembly.md`,
 //! `factions/syndicate/units/assault_bike.md`), through the gate, one test binary:
 //! - `building`: a Tier 2 Tunnel builds it behind a Chemical Plant (refused at Tier 1 and without one), for 250 Space
-//!   Crystals in 480 frames, from 10% of its HP; its armour is the expansions' 6 / 54, and it regenerates 1% of its
+//!   Crystals in 960 frames, from 10% of its HP; its armour is the expansions' 6 / 54, and it regenerates 1% of its
 //!   MaxHP a second;
-//! - `production`: it trains the Assault Bike into the Tunnel Network for 125 Space Crystals in 240 frames, Tunnel
+//! - `production`: it trains the Assault Bike into the Tunnel Network for 125 Space Crystals in 480 frames, Tunnel
 //!   Space 2 reserved as production starts; its rally points (`factions/syndicate/structures/README.md > Tunnel
 //!   Expansions > Rally Point Behavior`): on the surface the Bike is auto-ejected, on a Tunnel it stays inside, on an
 //!   expansion it goes to the spot above;
@@ -45,7 +45,7 @@ const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 
 /// `factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`.
 const BIKE_PRICE: u32 = 125;
-const BIKE_FRAMES: Tick = 240;
+const BIKE_FRAMES: Tick = 480;
 /// `factions/syndicate/units/assault_bike.md > Placeholder stats`.
 const BIKE_LENGTH: f32 = 56.0;
 const BIKE_WIDTH: f32 = 32.0;

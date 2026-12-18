@@ -23,7 +23,7 @@ fn five_units_appear_half_inside_the_exit_side_and_walk_out() {
     rally(&mut t, 1, BARRACKS, point);
     let mut out = Vec::new();
     let mut left_after = Vec::new();
-    for tick in 1..=800 {
+    for tick in 1..=1600 {
         step_checked(&mut t, &mut out);
         if let Some(&(made, unit)) = produced(&t).last() {
             if made == tick {
@@ -42,12 +42,12 @@ fn five_units_appear_half_inside_the_exit_side_and_walk_out() {
     let made = produced(&t);
     assert_eq!(
         made.iter().map(|m| m.0).collect::<Vec<_>>(),
-        [112, 224, 336, 448, 560],
+        [224, 448, 672, 896, 1120],
         "the doorway is free again long before the next unit: production never pauses"
     );
-    // 12 su out in strides of 6.40625 and 6.390625 su from a standing start (`systems/units.md > StrideMovement`), the
-    // second already towards the rally point: clear of the footprint in the second tick after it appears.
-    assert_eq!(left_after, [2; 5]);
+    // 12 su out in strides from a standing start (`systems/units.md > StrideMovement`), the later ones already towards
+    // the rally point: clear of the footprint in the fourth tick after it appears.
+    assert_eq!(left_after, [4; 5]);
     for (_, unit) in made {
         assert_eq!(t.status(unit.0), MoveStatus::Arrived, "#{}", unit.0);
         assert!(
@@ -93,16 +93,16 @@ fn units_leave_through_side_b_in_all_eight_orientations() {
             if let Some(point) = rally_point {
                 rally(&mut t, 1, BARRACKS, point);
             }
-            run_checked(&mut t, 112);
+            run_checked(&mut t, 224);
             let (_, unit) = produced(&t)[0];
             let o = t.sim().object(unit).unwrap();
             assert_eq!(o.pos, middle, "{what}");
             assert_eq!(math::facing_vector(o.facing).round(), outward, "{what}");
             assert_eq!(exit_of(t.sim(), unit), Some(BARRACKS), "{what}");
             // Out within a few ticks, whichever way the rally point lies.
-            run_checked(&mut t, 132);
+            run_checked(&mut t, 264);
             assert_eq!(exit_of(t.sim(), unit), None, "{what}: {}", t.ascii(Some(middle)));
-            run_checked(&mut t, 700);
+            run_checked(&mut t, 1400);
             match rally_point {
                 None => {
                     assert_eq!(t.pos(unit.0), middle + outward * 12.0, "{what}");
@@ -123,12 +123,12 @@ fn units_leave_through_side_b_in_all_eight_orientations() {
 fn a_crowd_of_idle_units_in_front_of_the_doorway_makes_way() {
     let mut t = base().start();
     queue(&mut t, BARRACKS, 14);
-    run_checked(&mut t, 14 * 112 + 40);
+    run_checked(&mut t, 14 * 224 + 80);
     let made = produced(&t);
     assert_eq!(made.len(), 14);
     assert_eq!(
         made.iter().map(|m| m.0).collect::<Vec<_>>(),
-        (1..=14).map(|k| k * 112).collect::<Vec<_>>(),
+        (1..=14).map(|k| k * 224).collect::<Vec<_>>(),
         "the idle units step aside, so production never pauses"
     );
     for &(_, unit) in &made {
@@ -150,13 +150,13 @@ fn an_own_idle_unit_in_front_of_the_doorway_steps_aside() {
     let mut t = base().spawn(PK, Some(P1), at(716.0, 320.0)).start();
     let idle = ObjectId(3);
     queue(&mut t, BARRACKS, 1);
-    run_checked(&mut t, 112);
+    run_checked(&mut t, 224);
     let (_, unit) = produced(&t)[0];
     // Something stands flush against the exit side: the unit appears fully inside, against that side.
     let pos = t.pos(unit.0);
     assert!(pos.y == 320.0 && pos.x < 692.0 && pos.x > 691.9, "{pos}");
     assert_eq!(t.pos(idle.0), OUTSIDE, "it hasn't moved yet");
-    run_checked(&mut t, 132);
+    run_checked(&mut t, 264);
     assert_ne!(t.pos(idle.0), OUTSIDE, "it stepped aside");
     assert_eq!((t.pos(unit.0), exit_of(t.sim(), unit)), (OUTSIDE, None));
 }
@@ -169,9 +169,9 @@ fn an_enemy_in_front_of_the_doorway_is_shot_from_inside_it() {
     let enemy = ObjectId(3);
     t.order_at(1, P2, &[enemy], OrderKind::Hold, false);
     queue(&mut t, BARRACKS, 2);
-    run_checked(&mut t, 112);
+    run_checked(&mut t, 224);
     let (tick, unit) = produced(&t)[0];
-    assert_eq!(tick, 112, "the spawn spot can't be blocked from outside");
+    assert_eq!(tick, 224, "the spawn spot can't be blocked from outside");
     assert_eq!(exit_of(t.sim(), unit), Some(BARRACKS));
     assert!(
         t.pos(unit.0).x < 692.0,
@@ -179,7 +179,7 @@ fn an_enemy_in_front_of_the_doorway_is_shot_from_inside_it() {
         t.pos(unit.0)
     );
     let mut out = Vec::new();
-    let killed = (113..3000).find(|_| {
+    let killed = (225..6000).find(|_| {
         step_checked(&mut t, &mut out);
         t.sim().object(enemy).is_none() || t.sim().object(unit).is_none()
     });
@@ -191,7 +191,7 @@ fn an_enemy_in_front_of_the_doorway_is_shot_from_inside_it() {
         "the unit in the doorway attacks the blocker"
     );
     // Whoever won the duel, the second unit follows and the doorway empties.
-    run_checked(&mut t, 4000);
+    run_checked(&mut t, 8000);
     assert_eq!(produced(&t).len(), 2);
     assert!(t.sim().object(enemy).is_none(), "two against one");
     assert!(
@@ -210,17 +210,17 @@ fn a_unit_comes_out_beside_a_half_blocked_exit() {
     queue(&mut t, BARRACKS, 2);
     let point = Vec2::new(1300.0, 200.0);
     rally(&mut t, 1, BARRACKS, point);
-    run_checked(&mut t, 112);
+    run_checked(&mut t, 224);
     let (_, first) = produced(&t)[0];
     assert_eq!(
         t.pos(first.0),
         Vec2::new(692.0, 320.0),
         "the patch's tile is in the way of half inside"
     );
-    run_checked(&mut t, 132);
+    run_checked(&mut t, 264);
     assert_eq!(exit_of(t.sim(), first), None);
-    run_checked(&mut t, 500);
-    assert_eq!(produced(&t).iter().map(|m| m.0).collect::<Vec<_>>(), [112, 224]);
+    run_checked(&mut t, 1000);
+    assert_eq!(produced(&t).iter().map(|m| m.0).collect::<Vec<_>>(), [224, 448]);
     // Both reach the rally point: the first, idle there, makes way for the second.
     for (_, unit) in produced(&t) {
         assert!(t.pos(unit.0).distance(point) < 130.0, "{}", t.pos(unit.0));
@@ -247,7 +247,7 @@ fn a_unit_plans_its_way_out_of_the_footprint_to_a_rally_point_behind_the_buildin
         let mut t = TestSim::new(scenario);
         queue(&mut t, BARRACKS, 1);
         rally(&mut t, 1, BARRACKS, behind);
-        run_checked(&mut t, 113);
+        run_checked(&mut t, 226);
         let (_, unit) = produced(&t)[0];
         let mover = t.mover(unit.0);
         let door = door_of(t.sim(), BARRACKS);
@@ -257,7 +257,7 @@ fn a_unit_plans_its_way_out_of_the_footprint_to_a_rally_point_behind_the_buildin
             door.spot(12.0),
             "{rotation:?}: which starts just outside the doorway"
         );
-        run_checked(&mut t, 400);
+        run_checked(&mut t, 800);
         assert_eq!(t.pos(unit.0), behind, "{rotation:?}");
         assert_eq!(t.status(unit.0), MoveStatus::Arrived);
     }
@@ -269,18 +269,18 @@ fn a_unit_plans_its_way_out_of_the_footprint_to_a_rally_point_behind_the_buildin
 fn a_unit_that_is_out_cannot_go_back_in() {
     let mut t = base().start();
     queue(&mut t, BARRACKS, 1);
-    run_checked(&mut t, 132);
+    run_checked(&mut t, 264);
     let (_, unit) = produced(&t)[0];
     assert_eq!((t.pos(unit.0), exit_of(t.sim(), unit)), (OUTSIDE, None));
     // Onto the Barracks: it goes to a point beside it (`run_checked` sees that it never overlaps the footprint).
     t.order_at(
-        133,
+        265,
         P1,
         &[unit],
         OrderKind::Move(Target::Point(Vec2::new(650.0, 320.0))),
         false,
     );
-    run_checked(&mut t, 232);
+    run_checked(&mut t, 464);
     assert!(
         t.pos(unit.0).x >= 716.0 && t.pos(unit.0).distance(OUTSIDE) < 80.0,
         "{}",
@@ -289,28 +289,28 @@ fn a_unit_that_is_out_cannot_go_back_in() {
     assert!(t.sim().object(unit).unwrap().orders.as_ref().unwrap().is_idle());
     // To the other side of it.
     t.order_at(
-        233,
+        465,
         P1,
         &[unit],
         OrderKind::Move(Target::Point(Vec2::new(480.0, 320.0))),
         false,
     );
-    run_checked(&mut t, 432);
+    run_checked(&mut t, 864);
     assert_eq!(t.pos(unit.0), Vec2::new(480.0, 320.0));
     // A debug teleport takes a unit out of a doorway, and the exception with it.
     let mut t = base().spawn(ObjectKind::Generator, Some(P1), tile(11, 4)).start();
     queue(&mut t, BARRACKS, 2);
-    run_checked(&mut t, 120);
+    run_checked(&mut t, 240);
     let (_, unit) = produced(&t)[0];
     assert_eq!(exit_of(t.sim(), unit), Some(BARRACKS));
     t.debug_at(
-        121,
+        241,
         DebugCommand::SetPosition {
             id: unit,
             pos: Vec2::new(1000.0, 700.0),
         },
     );
-    run_checked(&mut t, 270);
+    run_checked(&mut t, 540);
     assert_eq!(
         (t.pos(unit.0), exit_of(t.sim(), unit)),
         (Vec2::new(1000.0, 700.0), None)
@@ -319,7 +319,7 @@ fn a_unit_that_is_out_cannot_go_back_in() {
 }
 
 /// [`base`] with six of player 2's Peacekeepers south of the Barracks (3 to 8), in range of its wall, which take an
-/// Attack on it in tick 50, so that it outlives the 112 frames of a Peacekeeper in production and destroy it in combat.
+/// Attack on it in tick 100, so that it outlives the 224 frames of a Peacekeeper in production and destroy it in combat.
 /// Auto-targeting is off: nothing else fights.
 fn under_fire() -> TestSim {
     let mut builder = base();
@@ -329,14 +329,14 @@ fn under_fire() -> TestSim {
     let mut t = builder.start();
     t.without_auto_targeting();
     let attackers: Vec<ObjectId> = (3..9).map(ObjectId).collect();
-    t.order_at(50, P2, &attackers, OrderKind::Attack(BARRACKS), false);
+    t.order_at(100, P2, &attackers, OrderKind::Attack(BARRACKS), false);
     t
 }
 
 /// The tick in which [`under_fire`]'s Barracks is destroyed, with nothing in production.
 fn destroyed_in() -> Tick {
     let mut t = under_fire();
-    let gone = (1..3000).find(|_| {
+    let gone = (1..6000).find(|_| {
         t.step();
         t.sim().object(BARRACKS).is_none()
     });
@@ -345,7 +345,7 @@ fn destroyed_in() -> Tick {
 
 /// [`under_fire`], with a Peacekeeper trained so that it appears in the doorway the tick before the Barracks goes,
 /// rallied to `rally_point` if there is one: it is still walking out when the Barracks is destroyed, in combat, after
-/// the tick's movement (phase 5e), its first stride, 6.40625 su, taken (`systems/units.md > StrideMovement`). Two
+/// the tick's movement (phase 5e), its first stride taken (`systems/units.md > StrideMovement`). Four
 /// strides take it the 12 su out. Runs the game to the end of that tick, and returns it with the unit.
 fn destroyed_while_walking_out(rally_point: Option<Vec2>) -> (TestSim, ObjectId, Tick) {
     let gone = destroyed_in();
@@ -354,8 +354,8 @@ fn destroyed_while_walking_out(rally_point: Option<Vec2>) -> (TestSim, ObjectId,
     if let Some(point) = rally_point {
         rally(&mut t, 1, BARRACKS, point);
     }
-    // 112 ticks in production.
-    t.at(gone - 112, P1, production(&[BARRACKS], ProductionCommand::Train(PK)));
+    // 224 ticks in production.
+    t.at(gone - 224, P1, production(&[BARRACKS], ProductionCommand::Train(PK)));
     run_checked(&mut t, gone - 1);
     let made = produced(&t);
     assert_eq!(made.len(), 1);
@@ -371,7 +371,7 @@ fn destroyed_while_walking_out(rally_point: Option<Vec2>) -> (TestSim, ObjectId,
 
 /// `> Exit Doorway`. The design doesn't say what happens when the building is destroyed meanwhile; the reading built: a
 /// unit walking out with no goal stands where it is, as one that has walked out does. A unit with no rally point, whose
-/// Barracks is destroyed as it walks out, comes to rest in that tick, part way out, and stays there, idle, for the 100
+/// Barracks is destroyed as it walks out, comes to rest in that tick, part way out, and stays there, idle, for the 200
 /// ticks after, every invariant holding in each (I7: a unit without a goal is at rest).
 #[test]
 fn a_unit_walking_out_with_no_rally_point_stands_when_its_barracks_is_destroyed() {
@@ -387,7 +387,7 @@ fn a_unit_walking_out_with_no_rally_point_stands_when_its_barracks_is_destroyed(
         pos.y == DOOR.y && pos.x > DOOR.x && pos.x < OUTSIDE.x,
         "part way out: {pos}"
     );
-    run_checked(&mut t, gone + 100);
+    run_checked(&mut t, gone + 200);
     assert_eq!(state(&t), at_rest);
     assert_eq!(t.pos(unit.0), pos, "where it stopped");
     assert!(t.sim().object(unit).unwrap().orders.as_ref().unwrap().is_idle());
@@ -404,7 +404,7 @@ fn a_unit_walking_out_to_its_rally_point_goes_on_there_when_its_barracks_is_dest
         (mover.goal, mover.locomotion, mover.exit),
         (MoveGoal::Point(point), Locomotion::Moving, None)
     );
-    run_checked(&mut t, gone + 300);
+    run_checked(&mut t, gone + 600);
     assert_eq!(t.pos(unit.0), point);
     assert_eq!(t.status(unit.0), MoveStatus::Arrived);
 }

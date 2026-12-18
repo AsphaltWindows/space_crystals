@@ -163,21 +163,21 @@ fn peacekeepers_past_the_cap_all_queue_and_the_last_waits_at_the_front() {
         "198 alive, 2 in production"
     );
     assert_eq!(waits(&t), [(2, b4, UC)]);
-    t.run_until(30);
+    t.run_until(60);
     assert_eq!(front(t.sim(), b4), (0, Some(UC)), "it waits");
     assert_eq!(waits(&t).len(), 1, "notified once");
 
-    t.debug_at(31, DebugCommand::Remove { id: ObjectId(8) });
-    t.run_until(31);
+    t.debug_at(61, DebugCommand::Remove { id: ObjectId(8) });
+    t.run_until(61);
     assert_eq!(front(t.sim(), b4), (1, None), "it starts in the tick there is room");
     assert_eq!(t.sim().unit_control(P1), unit_control_cap());
 
-    // The first two come out after their 112 frames, and the units behind them wait in the next tick.
-    t.run_until(114);
-    assert_eq!(made(&t), [(113, 2), (113, 3)]);
-    assert_eq!(&waits(&t)[1..], [(114, b2, UC), (114, b3, UC)]);
-    t.debug_at(122, DebugCommand::Remove { id: ObjectId(9) });
-    t.run_until(122);
+    // The first two come out after their 224 frames, and the units behind them wait in the next tick.
+    t.run_until(226);
+    assert_eq!(made(&t), [(225, 2), (225, 3)]);
+    assert_eq!(&waits(&t)[1..], [(226, b2, UC), (226, b3, UC)]);
+    t.debug_at(244, DebugCommand::Remove { id: ObjectId(9) });
+    t.run_until(244);
     assert_eq!(
         [b2, b3].map(|b| front(t.sim(), b)),
         [(1, None), (0, Some(UC))],
@@ -187,7 +187,7 @@ fn peacekeepers_past_the_cap_all_queue_and_the_last_waits_at_the_front() {
 }
 
 /// Destroy a Beacon while a Drone is at 60%: it finishes (over capacity shown red); the next one waits. At 9 of 10 a
-/// Drone starts (10/10); at 96 of its 160 frames the Beacon is removed (a debug removal for the destruction): 10 used
+/// Drone starts (10/10); at 192 of its 320 frames the Beacon is removed (a debug removal for the destruction): 10 used
 /// of 5, and the Drone comes out all the same; the one behind it waits at 0%.
 #[test]
 fn a_drone_in_production_finishes_when_the_beacon_is_destroyed() {
@@ -195,17 +195,17 @@ fn a_drone_in_production_finishes_when_the_beacon_is_destroyed() {
     train_drones(&mut t, 2, PORTAL, 2);
     t.run_until(2);
     assert_eq!((front(t.sim(), PORTAL), capacity(&t)), ((1, None), (10, 10)));
-    t.run_until(97);
-    assert_eq!(front(t.sim(), PORTAL), (96, None), "60% of 160 frames");
-    t.debug_at(98, DebugCommand::Remove { id: ObjectId(2) });
-    t.run_until(98);
+    t.run_until(193);
+    assert_eq!(front(t.sim(), PORTAL), (192, None), "60% of 320 frames");
+    t.debug_at(194, DebugCommand::Remove { id: ObjectId(2) });
+    t.run_until(194);
     assert_eq!(capacity(&t), (10, 5), "over capacity");
-    t.run_until(161);
-    assert_eq!(made(&t), [(161, 1)], "it finishes");
-    t.run_until(162);
+    t.run_until(321);
+    assert_eq!(made(&t), [(321, 1)], "it finishes");
+    t.run_until(322);
     assert_eq!((front(t.sim(), PORTAL), capacity(&t)), ((0, Some(BC)), (10, 5)));
-    assert_eq!(waits(&t), [(162, PORTAL, BC)]);
-    t.run_until(400);
+    assert_eq!(waits(&t), [(322, PORTAL, BC)]);
+    t.run_until(800);
     assert_eq!(
         (front(t.sim(), PORTAL), made(&t).len()),
         ((0, Some(BC)), 1),
@@ -268,14 +268,14 @@ fn a_cancelled_deployment_holds_the_portal_until_a_beacon_completes() {
         command: ConstructionCommand::CancelTransform,
     };
     assert_eq!(validate(t.sim(), P1, cancel.clone()), Ok(()));
-    t.at(began + 5, P1, cancel);
-    t.run_until(began + 5);
+    t.at(began + 10, P1, cancel);
+    t.run_until(began + 10);
     assert_eq!(t.sim().object(ObjectId(3)).unwrap().kind, DRONE);
     assert_eq!(capacity(&t), (11, 10), "over capacity");
-    t.run_until(began + 160);
-    assert_eq!(made(&t), [(began + 159, 1)], "the Drone in production finishes");
+    t.run_until(began + 320);
+    assert_eq!(made(&t), [(began + 319, 1)], "the Drone in production finishes");
     assert_eq!((front(t.sim(), PORTAL), capacity(&t)), ((0, Some(BC)), (11, 10)));
-    assert_eq!(waits(&t), [(2, PORTAL, BC), (began + 160, PORTAL, BC)]);
+    assert_eq!(waits(&t), [(2, PORTAL, BC), (began + 320, PORTAL, BC)]);
     let again = deploy(&mut t, ObjectId(3), SITE);
     assert_eq!(capacity(&t), (10, 10));
     while t.sim().object(ObjectId(3)).unwrap().is_deploying() {
@@ -303,22 +303,22 @@ fn an_over_capacity_portal_finishes_its_drone_and_waits_for_room() {
     );
     let train_one = production(&[PORTAL], ProductionCommand::Train(DRONE));
     assert_eq!(validate(t.sim(), P1, train_one), Ok(()), "queuing doesn't check it");
-    t.run_until(400);
-    assert_eq!(made(&t), [(161, 1)], "the Drone in production finishes");
+    t.run_until(800);
+    assert_eq!(made(&t), [(321, 1)], "the Drone in production finishes");
     assert_eq!(
         (front(t.sim(), PORTAL), capacity(&t)),
         ((0, Some(BC)), (8, 5)),
         "the next waits"
     );
-    assert_eq!(waits(&t), [(162, PORTAL, BC)]);
+    assert_eq!(waits(&t), [(322, PORTAL, BC)]);
     // Four Drones gone: 4 used of 5, and the portal starts at once.
     for id in 4..8 {
-        t.debug_at(401, DebugCommand::Remove { id: ObjectId(id) });
+        t.debug_at(801, DebugCommand::Remove { id: ObjectId(id) });
     }
-    t.run_until(401);
+    t.run_until(801);
     assert_eq!((front(t.sim(), PORTAL), capacity(&t)), ((1, None), (5, 5)));
-    t.run_until(560);
-    assert_eq!(made(&t), [(161, 1), (560, 1)], "trained");
+    t.run_until(1120);
+    assert_eq!(made(&t), [(321, 1), (1120, 1)], "trained");
     assert_eq!(capacity(&t), (5, 5));
 }
 
@@ -426,26 +426,26 @@ fn a_game_with_waiting_producers_replays_and_saves() {
     let mut t = three_barracks_and(198);
     let all = [BARRACKS, ObjectId(3), ObjectId(4)];
     t.at(2, P1, train(&all)).at(2, P1, train(&all));
-    t.debug_at(31, DebugCommand::Remove { id: ObjectId(8) });
-    t.debug_at(122, DebugCommand::Remove { id: ObjectId(9) });
-    t.run_until(20);
+    t.debug_at(61, DebugCommand::Remove { id: ObjectId(8) });
+    t.debug_at(244, DebugCommand::Remove { id: ObjectId(9) });
+    t.run_until(40);
     let json = serde_json::to_string(t.sim()).unwrap();
     assert_eq!(json.matches("\"blocked\":true").count(), 1, "the waiting Barracks");
     let saved: Sim = serde_json::from_str(&json).unwrap();
     assert_eq!(&saved, t.sim());
     assert_eq!(saved.state_hash(), t.sim().state_hash());
-    t.run_until(200);
+    t.run_until(400);
     let (b2, b3, b4) = (BARRACKS, ObjectId(3), ObjectId(4));
     assert_eq!(
         waits(&t),
-        [(2, b4, UC), (114, b2, UC), (114, b3, UC), (143, b4, UC)],
-        "the first, as in the Verification, then B4's second after its first came out in tick 142"
+        [(2, b4, UC), (226, b2, UC), (226, b3, UC), (285, b4, UC)],
+        "the first, as in the Verification, then B4's second after its first came out in tick 284"
     );
     let replayed = t.replay().run();
     assert_eq!(replayed.state_hash(), t.sim().state_hash());
     assert_eq!(&replayed, t.sim());
     let mut resumed = saved;
-    for inputs in &t.replay().inputs[20..] {
+    for inputs in &t.replay().inputs[40..] {
         resumed.step(inputs);
     }
     assert_eq!(resumed.state_hash(), t.sim().state_hash());

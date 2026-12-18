@@ -10,9 +10,9 @@ use super::*;
 
 /// `factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: the price and the build time.
 const PRICE: u32 = 250;
-const FRAMES: Tick = 480;
-/// What the Vehicle Assembly regenerates in a tick: 1% of its 600 HP a second, of 16 ticks.
-const REGEN: f32 = 0.375;
+const FRAMES: Tick = 960;
+/// What the Vehicle Assembly regenerates in a tick: 1% of its 600 HP a second, of 32 ticks.
+const REGEN: f32 = 0.1875;
 
 /// The site `tunnel` builds; panics if it builds none.
 fn building(t: &TestSim, tunnel: ObjectId) -> ObjectId {
@@ -56,12 +56,12 @@ fn the_expand_is_refused_at_tier_1_and_without_a_chemical_plant() {
     assert_eq!(gate(&t, P1, expand(T1, VA_AT)), Err(Reject::InsufficientCrystals));
 }
 
-/// At Tier 2 it builds at 250/480 (`factions/syndicate/tunnel_menus.md > Expansions under construction`): the click pays 250
+/// At Tier 2 it builds at 250/960 (`factions/syndicate/tunnel_menus.md > Expansions under construction`): the click pays 250
 /// Space Crystals and starts the site, player 1's, at 60 of its HP; its maximum grows every tick, and the site is
-/// complete 480 ticks after the click, at its 600 HP, the Tunnel free again. Until then it takes no Train (its
+/// complete 960 ticks after the click, at its 600 HP, the Tunnel free again. Until then it takes no Train (its
 /// production held back, [`Reject::NoProducers`]); then it trains a Bike.
 #[test]
-fn a_tier_2_tunnel_builds_it_for_250_in_480_frames() {
+fn a_tier_2_tunnel_builds_it_for_250_in_960_frames() {
     let mut t = started(plant(), 2);
     t.at(2, P1, expand(T1, VA_AT));
     run_checked(&mut t, 2);
@@ -83,7 +83,7 @@ fn a_tier_2_tunnel_builds_it_for_250_in_480_frames() {
         assert!(max > last, "tick {}: {max:?} after {last:?}", t.sim().tick());
         last = max;
     }
-    assert!(object(&t, site).is_site(), "not before its 480 frames");
+    assert!(object(&t, site).is_site(), "not before its 960 frames");
     step_checked(&mut t);
     let o = object(&t, site);
     assert_eq!(
@@ -105,7 +105,7 @@ fn a_tier_2_tunnel_builds_it_for_250_in_480_frames() {
 /// Assembly, which player 2 can't see (an Attack Ground). Each round, its 48 su circle wholly over the 3 × 3, does its
 /// 120 less the FullArmor of 54 scaled by the share of the Assembly the circle covers (`systems/combat.md > AoEDamage`:
 /// FullArmor × (unit overlap area / unit total area)), 120 − 54 × 7238.2 / 36864, about 109.4; and in every tick
-/// without a blast the Assembly regains 0.375 HP, 1% of its 600 a second, under fire too. Its thrower called off, it
+/// without a blast the Assembly regains 0.1875 HP, 1% of its 600 a second, under fire too. Its thrower called off, it
 /// climbs back to its full 600.
 #[test]
 fn it_takes_its_armours_share_of_a_blast_and_regenerates_1_percent_a_second() {
@@ -121,7 +121,7 @@ fn it_takes_its_armours_share_of_a_blast_and_regenerates_1_percent_a_second() {
     let (mut blasts, mut regenerated) = (0, 0);
     let mut last = hp(&t, VA);
     run_checked(&mut t, 3);
-    for _ in 0..200 {
+    for _ in 0..400 {
         step_checked(&mut t);
         let now = hp(&t, VA);
         if now < last {
@@ -137,12 +137,12 @@ fn it_takes_its_armours_share_of_a_blast_and_regenerates_1_percent_a_second() {
         last = now;
     }
     assert!(
-        blasts >= 3 && regenerated >= 100,
+        blasts >= 3 && regenerated >= 200,
         "{blasts} blasts, {regenerated} ticks regenerating"
     );
     // Called off; a round already on its way lands all the same.
     t.at(t.sim().tick() + 1, P2, order(&[thrower], OrderKind::Stop));
-    run_for(&mut t, 60);
+    run_for(&mut t, 120);
     let missing = 600.0 - hp(&t, VA);
     run_for(&mut t, (missing / REGEN).ceil() as Tick + 1);
     assert_eq!(hp(&t, VA), 600.0, "back to full");

@@ -1,7 +1,7 @@
 //! The Temple and research (`factions/cults/structures/temple.md`, `core/tech_and_research.md > Research`,
 //! `factions/cults/augmentation.md > Research applies to everyone`): Recruits staff a Temple, which researches the two
 //! augmentation lines on its queue, paid as they are queued, through the gate, one test binary:
-//! - `staffing`: Enhanced Constitution Level 1 in 960 ticks with one Recruit inside, a third of that with three; no
+//! - `staffing`: Enhanced Constitution Level 1 in 1920 ticks with one Recruit inside, a third of that with three; no
 //!   progress without staff, and none lost; a second research waits for the first; a Recruit on its way out no longer
 //!   staffs;
 //! - `queue`: 100 Space Crystals at queue, X gives the last research's back in full, and a Temple destroyed refunds
@@ -51,11 +51,11 @@ const IM1: Tech = Tech::ImprovedMetabolismL1;
 const IM2: Tech = Tech::ImprovedMetabolismL2;
 
 /// `factions/cults/structures/temple.md > Recruit Staffing`: the prices and times of the levels, at BaseResearchTime
-/// (1 Recruit): L1 of each line costs 100 SC and 960 frames, L2 150 SC and 1440 frames.
+/// (1 Recruit): L1 of each line costs 100 SC and 1920 frames, L2 150 SC and 2880 frames.
 const L1_PRICE: u32 = 100;
-const L1_FRAMES: Tick = 960;
+const L1_FRAMES: Tick = 1920;
 const L2_PRICE: u32 = 150;
-const L2_FRAMES: Tick = 1440;
+const L2_FRAMES: Tick = 2880;
 
 /// The Temple of [`base`].
 const T1: ObjectId = ObjectId(1);
@@ -121,11 +121,11 @@ fn staffed_with(scenario: ScenarioBuilder, kinds: &[RecruitKind]) -> (TestSim, V
     (t, order)
 }
 
-/// Runs until `building` holds `count` units, within 300 ticks.
+/// Runs until `building` holds `count` units, within 600 ticks.
 fn fill(t: &mut TestSim, building: ObjectId, count: usize) {
     let start = t.sim().tick();
     while inside(t, building).len() < count {
-        assert!(t.sim().tick() < start + 300, "{} are in", inside(t, building).len());
+        assert!(t.sim().tick() < start + 600, "{} are in", inside(t, building).len());
         step_checked(t);
     }
 }

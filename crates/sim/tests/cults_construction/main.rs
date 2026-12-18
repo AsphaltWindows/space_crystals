@@ -68,13 +68,13 @@ const SITE_3: TilePos = TilePos::new(20, 18);
 
 /// `factions/cults/units/recruit.md > Constructs`: the Storage's price and BaseConstructionTime (with 1 Recruit).
 const STORAGE_PRICE: u32 = 100;
-const STORAGE_FRAMES: u32 = 320;
+const STORAGE_FRAMES: u32 = 640;
 /// The starting bank of [`world`].
 const BANK: u32 = 1000;
 /// `tuning::construction::Construction::build_reach_su`: within 8 su of the edge.
 const REACH: f32 = 8.0;
 /// The longest walk to a site in these tests, ticks.
-const WALK: Tick = 400;
+const WALK: Tick = 800;
 
 fn flat(w: usize, h: usize) -> String {
     vec![".".repeat(w); h].join("\n")

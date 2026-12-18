@@ -153,10 +153,10 @@ pub(super) fn rng_of(t: &TestSim) -> serde_json::Value {
 }
 
 /// Robo Portal rallied northeast: Drones emerge from the centre heading northeast; and the timing: a Drone is paid for
-/// at queue (50 SC); ordered tick t, it appears at end of t+159 and acts from t+160 (`factions/colonists/structures/
-/// robo_portal.md > Produces`: 160 frames, 10 seconds). With a rally point nothing is drawn.
+/// at queue (50 SC); ordered tick t, it appears at end of t+319 and acts from t+320 (`factions/colonists/structures/
+/// robo_portal.md > Produces`: 320 frames, 10 seconds). With a rally point nothing is drawn.
 #[test]
-fn a_drone_takes_160_frames_and_emerges_from_the_centre_heading_for_its_rally_point() {
+fn a_drone_takes_320_frames_and_emerges_from_the_centre_heading_for_its_rally_point() {
     let mut t = robo_portal().start();
     let point = ROBO + Vec2::new(400.0, -400.0);
     t.debug_at(1, crystals(P1, 120));
@@ -170,20 +170,20 @@ fn a_drone_takes_160_frames_and_emerges_from_the_centre_heading_for_its_rally_po
         "50 paid when queued, and its Beacon Capacity taken as its production starts \
          (`factions/gdo/overview.md > Unit Control`)"
     );
-    assert_eq!(run_exits(&mut t, 163), []);
-    let exits = run_exits(&mut t, 164);
+    assert_eq!(run_exits(&mut t, 323), []);
+    let exits = run_exits(&mut t, 324);
     assert_eq!(exits.len(), 1);
     let exit = exits[0];
-    assert_eq!((exit.tick, exit.heading), (164, (point - ROBO).normalize()));
+    assert_eq!((exit.tick, exit.heading), (324, (point - ROBO).normalize()));
     assert_eq!(order_of(&t, exit.unit), Some(OrderKind::Move(Target::Point(point))));
     assert_eq!(rng_of(&t), rng, "no draw");
     // It acts from the next tick, along its heading, and keeps to it until it is out.
-    run_exits(&mut t, 165);
+    run_exits(&mut t, 325);
     let moved = t.pos(exit.unit.0) - ROBO;
     assert!(moved.length() > 0.0, "it acts from the next tick");
-    run_exits(&mut t, 220);
+    run_exits(&mut t, 440);
     assert_eq!(exit_of(t.sim(), exit.unit), None, "out");
-    t.run_until(400);
+    t.run_until(800);
     assert_eq!(t.pos(exit.unit.0), point);
 }
 
@@ -205,7 +205,7 @@ fn each_drone_heads_straight_for_its_rally_point() {
         t.debug_at(1, crystals(P1, 50));
         set_rally(&mut t, 1, target);
         train(&mut t, 1, DRONE, 1);
-        let exits = run_exits(&mut t, 160);
+        let exits = run_exits(&mut t, 320);
         let point = match target {
             Target::Point(point) => point,
             Target::Object(_) => Vec2::new(128.0, 128.0),
@@ -219,7 +219,7 @@ fn each_drone_heads_straight_for_its_rally_point() {
 /// direction (toward the arc end) and walk around. Its arc runs from the north-west corner round to the south-east one,
 /// both 90° from south-west: the clockwise one, north-west, goes first (the reading built). Out there, the Sabre walks
 /// round the portal's west side to the point.
-/// The Sabre takes 240 frames: it is out by tick 280 and at the point by 680.
+/// The Sabre takes 480 frames: it is out by tick 560 and at the point by 1360.
 #[test]
 fn a_bio_portal_rallied_behind_it_sends_its_units_round_by_the_nearer_end_of_its_arc() {
     let mut t = bio_portal(Rotation::R0, false, |b| b);
@@ -228,7 +228,7 @@ fn a_bio_portal_rallied_behind_it_sends_its_units_round_by_the_nearer_end_of_its
     set_rally(&mut t, 1, Target::Point(point));
     train(&mut t, 1, SABRE, 1);
     let rng = rng_of(&t);
-    let exits = run_exits(&mut t, 280);
+    let exits = run_exits(&mut t, 560);
     assert_eq!(exits.len(), 1);
     let north_west = Vec2::new(-1.0, -1.0).normalize();
     assert!(exits[0].heading.distance(north_west) < 1e-6, "{}", exits[0].heading);
@@ -237,7 +237,7 @@ fn a_bio_portal_rallied_behind_it_sends_its_units_round_by_the_nearer_end_of_its
     // Out at the north-west corner, x 768 and y 384 less its half: then down the west side.
     assert_eq!(exit_of(t.sim(), exits[0].unit), None);
     let mut beside = false;
-    while t.sim().tick() < 680 {
+    while t.sim().tick() < 1360 {
         t.step();
         let pos = t.pos(unit);
         beside |= pos.x <= 750.0 && (384.0..576.0).contains(&pos.y);
@@ -261,9 +261,9 @@ fn nearer_end(d: Vec2, towards: Vec2) -> Vec2 {
 /// The Bio Portal's arc in all 8 orientations (`factions/colonists/structures/bio_portal.md > Exit Behavior`; units
 /// leave by the top and right sides when unturned, and those turn with it): towards a rally point in an open direction,
 /// else by the nearer end of the arc (the clockwise one of two as near); with none, an open direction. Each Sabre walks
-/// out through an open side (invariant I2 holds it to the arc every tick) at 5 su a tick, and is clear of the portal
-/// within 33 ticks: 114 su from its centre straight across, √2 times as far along a diagonal.
-/// Trained at tick 1, a Sabre (240 frames) comes out at tick 240, so each is clear by 273.
+/// out through an open side (invariant I2 holds it to the arc every tick) at 2.5 su a tick, and is clear of the portal
+/// within 66 ticks: 114 su from its centre straight across, √2 times as far along a diagonal.
+/// Trained at tick 1, a Sabre (480 frames) comes out at tick 480, so each is clear by 546.
 #[test]
 fn the_bio_portal_releases_its_units_only_through_its_a_sides_in_all_eight_orientations() {
     let (n, e, s, w) = (Vec2::NEG_Y, Vec2::X, Vec2::Y, Vec2::NEG_X);
@@ -298,7 +298,7 @@ fn the_bio_portal_releases_its_units_only_through_its_a_sides_in_all_eight_orien
                 set_rally(&mut t, 1, Target::Point(BIO + direction * 400.0));
             }
             train(&mut t, 1, SABRE, 1);
-            let exits = run_exits(&mut t, 273);
+            let exits = run_exits(&mut t, 546);
             assert_eq!(exits.len(), 1, "{what}");
             let heading = exits[0].heading;
             assert!(towards.dot(heading) >= -1e-6, "{what}: {heading}");
@@ -326,10 +326,10 @@ fn with_no_rally_point_the_heading_is_random_by_the_seed() {
         t.debug_at(1, crystals(P1, 1000));
         train(&mut t, 1, DRONE, 8);
         let rng = rng_of(&t);
-        let exits = run_exits(&mut t, 1300);
+        let exits = run_exits(&mut t, 2600);
         assert_eq!(
             exits.iter().map(|exit| exit.tick).collect::<Vec<_>>(),
-            [160, 320, 480, 640, 800, 960, 1120, 1280]
+            [320, 640, 960, 1280, 1600, 1920, 2240, 2560]
         );
         assert_ne!(rng_of(&t), rng, "drawn");
         let portal = EnergyDoorway::of(t.sim().object(PORTAL).unwrap()).unwrap();
@@ -365,10 +365,10 @@ fn a_drone_goes_round_by_the_nearest_free_direction_when_its_way_is_walled_off()
     set_rally(&mut t, 1, Target::Point(point));
     train(&mut t, 1, DRONE, 2);
     let rng = rng_of(&t);
-    let exits = run_exits(&mut t, 330);
+    let exits = run_exits(&mut t, 660);
     assert_eq!(headings(&exits), [HEADINGS[5]; 2]);
     assert_eq!(rng_of(&t), rng, "no draw");
-    t.run_until(900);
+    t.run_until(1800);
     for exit in exits {
         let pos = t.pos(exit.unit.0);
         assert!(pos.x > 1152.0 && pos.distance(point) < 100.0, "{pos}");
@@ -376,12 +376,12 @@ fn a_drone_goes_round_by_the_nearest_free_direction_when_its_way_is_walled_off()
     }
 }
 
-/// The Bio Portal's Sabre (100 Space Crystals, 240 frames), towards the rally point due east. A Sabre walks in strides
-/// (`systems/units.md > StrideMovement`, 40 su a cycle of 8 ticks): from a standing start it steps 8, 8, 2, 2, 8, 8, 2
-/// and 2 su along its heading, and is clear of the portal (x 768..960) once its centre is past x 978, 114 su out: on
-/// its 22nd step, two cycles and six steps, 116 su, which takes it the rest of the way on along its heading.
+/// The Bio Portal's Sabre (100 Space Crystals, 480 frames), towards the rally point due east. A Sabre walks in strides
+/// (`systems/units.md > StrideMovement`, 40 su a cycle of 16 ticks): from a standing start it steps 4, 4, 4, 4, 1, 1, 1
+/// and 1 su along its heading, and is clear of the portal (x 768..960) once its centre is past x 978, 114 su out: on
+/// its 44th step, two cycles and twelve steps, 116 su, which takes it the rest of the way on along its heading.
 #[test]
-fn a_sabre_takes_240_frames_at_the_bio_portal_and_walks_straight_out() {
+fn a_sabre_takes_480_frames_at_the_bio_portal_and_walks_straight_out() {
     let mut t = bio_portal(Rotation::R0, false, |b| b);
     let point = BIO + Vec2::new(512.0, 0.0);
     t.debug_at(1, crystals(P1, 250));
@@ -389,21 +389,21 @@ fn a_sabre_takes_240_frames_at_the_bio_portal_and_walks_straight_out() {
     train(&mut t, 3, SABRE, 1);
     t.run_until(3);
     assert_eq!((bank(t.sim(), P1), t.sim().army_cap(P1)), (150, beacon_capacity(2, 15)));
-    assert_eq!(run_exits(&mut t, 241), []);
-    let exits = run_exits(&mut t, 242);
-    assert_eq!((exits.len(), exits[0].tick, exits[0].heading), (1, 242, Vec2::X));
+    assert_eq!(run_exits(&mut t, 481), []);
+    let exits = run_exits(&mut t, 482);
+    assert_eq!((exits.len(), exits[0].tick, exits[0].heading), (1, 482, Vec2::X));
     assert_eq!(order_of(&t, exits[0].unit), Some(OrderKind::Move(Target::Point(point))));
     let unit = exits[0].unit;
-    run_exits(&mut t, 243);
-    assert_eq!(t.pos(unit.0), BIO + Vec2::new(8.0, 0.0), "it acts from the next tick");
-    run_exits(&mut t, 263);
+    run_exits(&mut t, 483);
+    assert_eq!(t.pos(unit.0), BIO + Vec2::new(4.0, 0.0), "it acts from the next tick");
+    run_exits(&mut t, 525);
     assert_eq!(
         (t.pos(unit.0), exit_of(t.sim(), unit)),
-        (Vec2::new(972.0, 480.0), Some(PORTAL))
+        (Vec2::new(976.0, 480.0), Some(PORTAL))
     );
-    run_exits(&mut t, 264);
+    run_exits(&mut t, 526);
     assert_eq!((t.pos(unit.0), exit_of(t.sim(), unit)), (Vec2::new(980.0, 480.0), None));
-    t.run_until(380);
+    t.run_until(760);
     assert_eq!((t.pos(unit.0), t.status(unit.0)), (point, MoveStatus::Arrived));
 }
 
@@ -411,7 +411,7 @@ fn a_sabre_takes_240_frames_at_the_bio_portal_and_walks_straight_out() {
 /// makes a new unit do`): the Drone, unarmed, a Move to the enemy structure (`factions/colonists/units/drone.md >
 /// Right-Click Resolution`), the Bio Portal's Sabre an Attack; both head for where the enemy was seen. The enemy is a
 /// GDO Generator east of the portal, which a Drone of player 1 keeps in sight.
-/// The Sabre takes 240 frames: it is out by tick 241.
+/// The Sabre takes 480 frames: it is out by tick 481.
 #[test]
 fn a_drone_rallied_on_an_enemy_moves_to_it_and_a_sabre_attacks_it() {
     // The Generator on tiles (18, 7) to (19, 8): its centre (1216, 512). The Drone south of it.
@@ -426,7 +426,7 @@ fn a_drone_rallied_on_an_enemy_moves_to_it_and_a_sabre_attacks_it() {
     t.debug_at(1, crystals(P1, 50));
     set_rally(&mut t, 2, Target::Object(enemy));
     train(&mut t, 2, DRONE, 1);
-    let exits = run_exits(&mut t, 161);
+    let exits = run_exits(&mut t, 321);
     assert_eq!(
         rally_of(t.sim(), PORTAL),
         Some(Rally::Object {
@@ -444,7 +444,7 @@ fn a_drone_rallied_on_an_enemy_moves_to_it_and_a_sabre_attacks_it() {
     t.debug_at(1, crystals(P1, 100));
     set_rally(&mut t, 2, Target::Object(enemy));
     train(&mut t, 2, SABRE, 1);
-    let exits = run_exits(&mut t, 241);
+    let exits = run_exits(&mut t, 481);
     assert_eq!(headings(&exits), [(generator - BIO).normalize()]);
     assert_eq!(order_of(&t, exits[0].unit), Some(OrderKind::Attack(enemy)));
 }
@@ -459,8 +459,8 @@ fn a_destroyed_portal_refunds_its_queue_and_frees_its_capacity() {
     train(&mut t, 1, DRONE, 3);
     t.run(2);
     assert_eq!((bank(t.sim(), P1), t.sim().army_cap(P1)), (0, beacon_capacity(1, 15)));
-    t.debug_at(100, DebugCommand::Remove { id: PORTAL });
-    t.run_until(100);
+    t.debug_at(200, DebugCommand::Remove { id: PORTAL });
+    t.run_until(200);
     assert_eq!((bank(t.sim(), P1), t.sim().army_cap(P1)), (150, beacon_capacity(0, 10)));
     let refunds = t
         .events()
@@ -478,8 +478,8 @@ fn a_game_with_random_headings_replays_and_saves() {
     let mut t = robo_portal().seed(11).start();
     t.debug_at(1, crystals(P1, 1000));
     train(&mut t, 1, DRONE, 6);
-    t.at(700, P1, production(&[PORTAL], ProductionCommand::Train(DRONE)));
-    let mut exits = run_exits(&mut t, 330);
+    t.at(1400, P1, production(&[PORTAL], ProductionCommand::Train(DRONE)));
+    let mut exits = run_exits(&mut t, 660);
     let walking = t.sim().object(exits[1].unit).unwrap().mover.as_ref().unwrap();
     assert_eq!(
         (walking.exit, walking.exit_heading),
@@ -487,13 +487,13 @@ fn a_game_with_random_headings_replays_and_saves() {
     );
     let saved: Sim = serde_json::from_str(&serde_json::to_string(t.sim()).unwrap()).unwrap();
     assert_eq!(&saved, t.sim());
-    exits.extend(run_exits(&mut t, 1300));
+    exits.extend(run_exits(&mut t, 2600));
     assert_eq!(exits.len(), 7);
     let replayed = t.replay().run();
     assert_eq!(replayed.state_hash(), t.sim().state_hash());
     assert_eq!(&replayed, t.sim());
     let mut resumed = saved;
-    for inputs in &t.replay().inputs[330..] {
+    for inputs in &t.replay().inputs[660..] {
         resumed.step(inputs);
     }
     assert_eq!(resumed.state_hash(), t.sim().state_hash());

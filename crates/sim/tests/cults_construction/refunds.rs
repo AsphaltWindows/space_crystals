@@ -125,7 +125,7 @@ fn after_a_cancel_the_group_goes_on_to_its_queued_building() {
     let now = t.sim().tick() + 1;
     t.at(now, P1, cancel(&[first]));
     run_to(&mut t, WALK, "the second site starts", |t| started(t).len() == 2);
-    run_to(&mut t, 600, "the second is complete", |t| !built(t).is_empty());
+    run_to(&mut t, 600 * 2, "the second is complete", |t| !built(t).is_empty());
     assert_eq!(building_at(&t, SITE_2), Some(built(&t)[0].1));
     assert_eq!(crystals(&t), BANK - 2 * STORAGE_PRICE + 75);
     assert!(refunds(&t).is_empty());

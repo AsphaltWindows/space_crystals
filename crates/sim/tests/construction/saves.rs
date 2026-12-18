@@ -12,7 +12,7 @@ fn constructions_go_on_alike_after_a_save_and_in_a_replay() {
         .at(1, P1, construction(&[1], Construct(Generator)))
         .at(1, P1, construction(&[2], Construct(ExtractionPlate)))
         .at(
-            250,
+            500,
             P1,
             construction(
                 &[1],
@@ -26,17 +26,17 @@ fn constructions_go_on_alike_after_a_save_and_in_a_replay() {
                 },
             ),
         )
-        .at(251, P1, construction(&[1], Construct(Barracks)))
-        .at(300, P1, construction(&[1], CancelConstruction))
-        .at(301, P1, construction(&[1], Construct(Generator)))
-        .at(420, P1, construction(&[2], place(5, 7)))
-        .at(421, P1, construction(&[2], Construct(ExtractionPlate)));
-    t.run_until(200);
+        .at(501, P1, construction(&[1], Construct(Barracks)))
+        .at(600, P1, construction(&[1], CancelConstruction))
+        .at(601, P1, construction(&[1], Construct(Generator)))
+        .at(840, P1, construction(&[2], place(5, 7)))
+        .at(841, P1, construction(&[2], Construct(ExtractionPlate)));
+    t.run_until(400);
     let saved = serde_json::to_string(t.sim()).unwrap();
     let mut loaded: Sim = serde_json::from_str(&saved).unwrap();
     assert_eq!(loaded.state_hash(), t.sim().state_hash());
-    assert_eq!(state(&t, 1).frames_done(), Some(200));
-    while t.sim().tick() < 1000 {
+    assert_eq!(state(&t, 1).frames_done(), Some(400));
+    while t.sim().tick() < 2000 {
         t.step();
         loaded.step(t.replay().inputs.last().unwrap());
         assert_eq!(loaded.state_hash(), t.sim().state_hash(), "tick {}", t.sim().tick());
@@ -44,10 +44,10 @@ fn constructions_go_on_alike_after_a_save_and_in_a_replay() {
     assert_eq!(
         completions(&t),
         [
-            (240, 1, Generator),
-            (400, 2, ExtractionPlate),
-            (540, 1, Generator),
-            (820, 2, ExtractionPlate)
+            (480, 1, Generator),
+            (800, 2, ExtractionPlate),
+            (1080, 1, Generator),
+            (1640, 2, ExtractionPlate)
         ]
     );
     let replay: Replay = serde_json::from_str(&serde_json::to_string(t.replay()).unwrap()).unwrap();

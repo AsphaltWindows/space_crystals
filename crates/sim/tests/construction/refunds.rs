@@ -106,11 +106,11 @@ fn a_destroyed_constructor_refunds_as_if_cancelled() {
         refund
     };
     let refunds = [
-        removal(&mut t, 100, 1, Some(Generator)),
-        removal(&mut t, 101, 3, Some(ExtractionPlate)),
-        removal(&mut t, 300, 2, Some(Generator)),
-        removal(&mut t, 450, 4, Some(ExtractionPlate)),
-        removal(&mut t, 451, 5, None),
+        removal(&mut t, 200, 1, Some(Generator)),
+        removal(&mut t, 201, 3, Some(ExtractionPlate)),
+        removal(&mut t, 600, 2, Some(Generator)),
+        removal(&mut t, 900, 4, Some(ExtractionPlate)),
+        removal(&mut t, 901, 5, None),
     ];
     assert_eq!(refunds, [100, 75, Refund::Ready.of(100), Refund::Ready.of(75), 0]);
     assert_eq!(refunds[2..4], [75, 56]);

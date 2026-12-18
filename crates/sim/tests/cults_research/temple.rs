@@ -28,14 +28,14 @@ fn point(x: i32, y: i32) -> SpawnAt {
     SpawnAt::Point(TilePos::new(x, y).center())
 }
 
-/// Fervor and Empowerment are one-offs for 150 Space Crystals in 960 frames, on the Temple's panel after its six;
+/// Fervor and Empowerment are one-offs for 150 Space Crystals in 1920 frames, on the Temple's panel after its six;
 /// Empowerment needs a Shrine, Fervor nothing beyond the Temple.
 #[test]
 fn the_temple_one_offs_follow_the_design() {
     for tech in [FERVOR, Tech::Empowerment] {
         let def = tech.def();
         assert_eq!((def.line, def.level), (None, 0), "{tech:?}: a one-off");
-        assert_eq!((def.cost, def.supplies, def.frames), (150, 0, 960), "{tech:?}");
+        assert_eq!((def.cost, def.supplies, def.frames), (150, 0, 1920), "{tech:?}");
         assert_eq!(def.requires, None, "{tech:?}");
     }
     assert_eq!(FERVOR.def().requires_structures, &[][..]);

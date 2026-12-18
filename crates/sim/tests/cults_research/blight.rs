@@ -94,9 +94,9 @@ fn launched(t: &TestSim, hand: ObjectId) -> Vec<(Vec2, Tick)> {
         .collect()
 }
 
-/// Runs until `hand` has launched `n` missiles in all, at most 400 ticks more: the last one's landing point and tick.
+/// Runs until `hand` has launched `n` missiles in all, at most 800 ticks more: the last one's landing point and tick.
 fn until_launched(t: &mut TestSim, hand: ObjectId, n: usize) -> (Vec2, Tick) {
-    let limit = t.sim().tick() + 400;
+    let limit = t.sim().tick() + 800;
     while launched(t, hand).len() < n {
         assert!(
             t.sim().tick() < limit,
@@ -226,18 +226,18 @@ fn timer(t: &TestSim, o: ObjectId) -> f32 {
     t.sim().object(o).unwrap().blight.map_or(0.0, |b| b.ticks())
 }
 
-/// Runs until `o`'s timer is out, at most 1000 ticks more: the HP it lost meanwhile.
+/// Runs until `o`'s timer is out, at most 2000 ticks more: the HP it lost meanwhile.
 fn lost_until_clean(t: &mut TestSim, o: ObjectId) -> f32 {
-    let (limit, hp) = (t.sim().tick() + 1000, hp_of(t, o));
+    let (limit, hp) = (t.sim().tick() + 2000, hp_of(t, o));
     while timer(t, o) > 0.0 {
-        assert!(t.sim().tick() < limit, "{o:?} poisoned for 1000 ticks");
+        assert!(t.sim().tick() < limit, "{o:?} poisoned for 2000 ticks");
         step_checked(t);
     }
     hp - hp_of(t, o)
 }
 
 /// A Militant in the circle at the landing is poisoned for its cells' share of the patch's lifetime
-/// (`systems/mechanics/blight.md > Picking it up`): its 9 cells give 9/64 of 12 s, 27 ticks of the 16 a second, less
+/// (`systems/mechanics/blight.md > Picking it up`): its 9 cells give 9/64 of 12 s, 54 ticks of the 32 a second, less
 /// the landing tick's; it loses 3 HP a second meanwhile, 5 HP in all. A Colonists unit with Shields beside it
 /// (`systems/combat.md > Shields`) keeps its Shields while its HP drops.
 #[test]
@@ -256,14 +256,14 @@ fn a_unit_in_the_circle_at_the_landing_is_poisoned_for_its_cells_share() {
     run_checked(&mut t, lands_at);
     assert_eq!(hits_on(&t, militant), [], "no hit");
     let left = timer(&t, militant);
-    assert!((left - 26.0).abs() < 1.0, "9/64 of 12 s, a tick gone: {left} ticks");
+    assert!((left - 53.0).abs() < 1.0, "9/64 of 12 s, a tick gone: {left} ticks");
     assert!(timer(&t, sabre) > 0.0, "the Sabre Legionnaire is poisoned too");
     let lost = lost_until_clean(&mut t, militant);
     assert!(
-        (lost - 3.0 * 27.0 / 16.0).abs() < 0.3,
-        "3 HP a second for 27 ticks: {lost}"
+        (lost - 3.0 * 54.0 / 32.0).abs() < 0.3,
+        "3 HP a second for 54 ticks: {lost}"
     );
-    run_for(&mut t, 400);
+    run_for(&mut t, 800);
     let o = t.sim().object(sabre).unwrap();
     assert_eq!(o.shields, Some(shields), "Shields kept");
     assert!(o.hp.unwrap() < sabre_hp, "HP lost: {sabre_hp} to {}", o.hp.unwrap());
@@ -281,7 +281,7 @@ fn walk(t: &mut TestSim, from: Vec2, to: Vec2) -> (ObjectId, f32) {
         queue: false,
     };
     t.at(now, P2, go);
-    let limit = now + 300;
+    let limit = now + 600;
     let mut ticks = 0.0;
     loop {
         step_checked(t);
@@ -312,29 +312,29 @@ fn a_walker_picks_up_cleaned_ground_once() {
     let (_, third) = walk(&mut t, from - off * 2.0, to - off * 2.0);
     eprintln!(
         "poisoned for {} s, {} s, {} s",
-        first / 16.0,
-        second / 16.0,
-        third / 16.0
+        first / 32.0,
+        second / 32.0,
+        third / 32.0
     );
     assert!(
-        (8.0..13.5).contains(&(first / 16.0)),
+        (8.0..13.5).contains(&(first / 32.0)),
         "about 10 s of a chord 48 su off the centre: {} s",
-        first / 16.0
+        first / 32.0
     );
     assert!(
-        second <= 3.0,
-        "the second finds the track clean but for one edge cell (3 ticks at most): {second}"
+        second <= 6.0,
+        "the second finds the track clean but for one edge cell (6 ticks at most): {second}"
     );
     assert!(
-        third / 16.0 > 3.0,
+        third / 32.0 > 3.0,
         "the third, beside the track, picks up (the patch older): {} s",
-        third / 16.0
+        third / 32.0
     );
 }
 
 /// An aircraft over the patch is untouched, and a building in the circle at the landing is poisoned for its
 /// footprint's share (`systems/mechanics/blight.md > Picking it up`): a Sparrow hovering at the landing point is never
-/// poisoned and loses no HP, while a Storage the Hand fires at has a timer many times a Militant's 27 ticks and loses
+/// poisoned and loses no HP, while a Storage the Hand fires at has a timer many times a Militant's 54 ticks and loses
 /// HP meanwhile.
 #[test]
 fn aircraft_are_untouched_and_a_building_is_poisoned_for_its_footprint() {
@@ -352,10 +352,10 @@ fn aircraft_are_untouched_and_a_building_is_poisoned_for_its_footprint() {
     let left = timer(&t, storage);
     assert!(
         left > 100.0,
-        "the footprint's share, far over a unit's 27 ticks: {left}"
+        "the footprint's share, far over a unit's 54 ticks: {left}"
     );
     assert_eq!(timer(&t, sparrow), 0.0, "the aircraft is not poisoned");
-    run_for(&mut t, 400);
+    run_for(&mut t, 800);
     assert_eq!(timer(&t, sparrow), 0.0, "nor later, over the patch");
     assert_eq!(hp_of(&t, sparrow), sparrow_hp, "no HP lost");
     assert!(
@@ -401,8 +401,8 @@ fn a_walker_through_the_centre_is_poisoned_for_about_13_seconds() {
     assert_eq!(timer(&t, target), 0.0, "the target picked nothing up");
     let (from, to) = (TARGET_AT - Vec2::new(96.0, 0.0), TARGET_AT + Vec2::new(96.0, 0.0));
     let (_, ticks) = walk(&mut t, from, to);
-    eprintln!("through the centre: poisoned for {} s", ticks / 16.0);
-    assert!((11.5..14.5).contains(&(ticks / 16.0)), "about 13 s: {} s", ticks / 16.0);
+    eprintln!("through the centre: poisoned for {} s", ticks / 32.0);
+    assert!((11.5..14.5).contains(&(ticks / 32.0)), "about 13 s: {} s", ticks / 32.0);
 }
 
 /// The ticks of blight time `passenger`, held in `carrier`, has left.
@@ -412,9 +412,9 @@ fn held_timer(t: &TestSim, carrier: ObjectId, passenger: ObjectId) -> f32 {
     held.object.blight.map_or(0.0, |b| b.ticks())
 }
 
-/// Runs until `passenger` is aboard `carrier`, at most 300 ticks more.
+/// Runs until `passenger` is aboard `carrier`, at most 600 ticks more.
 fn until_aboard(t: &mut TestSim, carrier: ObjectId, passenger: ObjectId) {
-    let limit = t.sim().tick() + 300;
+    let limit = t.sim().tick() + 600;
     while !t.sim().passengers(carrier).iter().any(|h| h.object.id == passenger) {
         assert!(t.sim().tick() < limit, "{passenger:?} never boarded");
         step_checked(t);
@@ -434,7 +434,7 @@ fn a_unit_in_stasis_underground_or_aboard_a_carrier_picks_up_nothing() {
     let (mut t, hand) = researched_with(|s| s.spawn(ObjectKind::ShieldBattery, Some(P2), at(battery_at)));
     let now = t.sim().tick() + 1;
     t.grant_at(now, P2, Tech::StasisShield);
-    run_checked(&mut t, 1110);
+    run_checked(&mut t, 2220);
     let battery = first_of(&t, ObjectKind::ShieldBattery);
     let target = spawn(&mut t, MILITANT, P2, at(TARGET_AT));
     let frozen = spawn(&mut t, MILITANT, P2, at(TARGET_AT + Vec2::new(0.0, 56.0)));
@@ -484,7 +484,7 @@ fn a_unit_in_stasis_underground_or_aboard_a_carrier_picks_up_nothing() {
     assert_eq!(timer(&t, mole), 0.0, "none underground");
     assert_eq!(held_timer(&t, bastion, rider), 0.0, "none aboard");
     assert!(timer(&t, bastion) > 0.0, "the carrier is poisoned itself");
-    run_for(&mut t, 20);
+    run_for(&mut t, 40);
     assert_eq!(held_timer(&t, bastion, rider), 0.0, "nor later");
 }
 
@@ -505,8 +505,8 @@ fn a_poisoned_unit_aboard_a_carrier_keeps_losing_hp() {
         queue: false,
     };
     t.at(now, P2, go);
-    run_checked(&mut t, now + 40);
-    assert!(timer(&t, walker) > 100.0, "a long timer: {}", timer(&t, walker));
+    run_checked(&mut t, now + 80);
+    assert!(timer(&t, walker) > 200.0, "a long timer: {}", timer(&t, walker));
     let now = t.sim().tick() + 1;
     t.at(now, P2, enter(&[walker], bastion));
     until_aboard(&mut t, bastion, walker);
@@ -514,8 +514,8 @@ fn a_poisoned_unit_aboard_a_carrier_keeps_losing_hp() {
         held_timer(&t, bastion, walker),
         t.sim().passengers(bastion)[0].object.hp.unwrap(),
     );
-    assert!(left > 10.0, "still poisoned as it boards: {left} ticks");
-    run_for(&mut t, 10);
+    assert!(left > 20.0, "still poisoned as it boards: {left} ticks");
+    run_for(&mut t, 40);
     let aboard = t.sim().passengers(bastion)[0].object.clone();
     assert!(
         aboard.hp.unwrap() < hp,
@@ -537,7 +537,7 @@ fn overlapping_patches_expire_separately_and_their_amounts_add() {
     let (_, first) = until_launched(&mut t, hand, 1);
     run_checked(&mut t, first);
     let one = timer(&t, storage);
-    assert!(one > 100.0, "a building's footprint: {one}");
+    assert!(one > 200.0, "a building's footprint: {one}");
     let (_, second) = until_launched(&mut t, hand, 2);
     give(
         &mut t,
@@ -547,7 +547,7 @@ fn overlapping_patches_expire_separately_and_their_amounts_add() {
             queue: false,
         },
     );
-    let life = 12 * 16;
+    let life = 12 * 32;
     assert!(
         second < first + life,
         "the second lands while the first lasts: {first} {second}"
@@ -558,7 +558,7 @@ fn overlapping_patches_expire_separately_and_their_amounts_add() {
     assert_eq!(t.sim().blights().patches.len(), 2);
     let added = timer(&t, storage) - before;
     assert!(
-        (added - one).abs() < 3.0,
+        (added - one).abs() < 6.0,
         "the second's pickup adds about the first's: {added} and {one}"
     );
     run_checked(&mut t, first + life);

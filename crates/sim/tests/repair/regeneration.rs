@@ -2,16 +2,16 @@
 
 use super::*;
 
-/// What a Hideout regenerates in a tick: 1% of its 400 HP a second, of 16 ticks.
-const HIDEOUT_REGEN: f32 = 0.25;
+/// What a Hideout regenerates in a tick: 1% of its 400 HP a second, of 32 ticks.
+const HIDEOUT_REGEN: f32 = 0.125;
 
-/// A damaged Hideout climbs back to full in about 100 s. At half its HP it is back to full in 800 ticks, 50 seconds,
-/// 0.25 HP every tick, so from nothing in 100; and stays there.
+/// A damaged Hideout climbs back to full in about 100 s. At half its HP it is back to full in 1600 ticks, 50 seconds,
+/// 0.125 HP every tick, so from nothing in 100; and stays there.
 #[test]
 fn a_damaged_hideout_climbs_back_to_full_in_100_seconds() {
     let mut sim = damaged(syndicate().sim(), HIDEOUT, 200.0);
-    assert_eq!(restored_to(&mut sim, HIDEOUT, 400.0, HIDEOUT_REGEN, |_| {}), 800);
-    run(&mut sim, 16);
+    assert_eq!(restored_to(&mut sim, HIDEOUT, 400.0, HIDEOUT_REGEN, |_| {}), 1600);
+    run(&mut sim, 32);
     assert_eq!(hp(&sim, HIDEOUT), 400.0);
 }
 
@@ -23,7 +23,7 @@ fn a_hideout_regenerates_no_more_once_its_tunnel_is_gone() {
     step(&mut sim, vec![Command::Debug(DebugCommand::Remove { id: id(T1) })]);
     assert_eq!(sim.object(id(HIDEOUT)).expect("on the map").owner, None, "neutral");
     let mut last = hp(&sim, HIDEOUT);
-    for _ in 0..64 {
+    for _ in 0..128 {
         run(&mut sim, 1);
         let now = hp(&sim, HIDEOUT);
         assert!(now < last, "it decays and regains nothing: {last} to {now}");
@@ -58,7 +58,7 @@ fn a_hideout_regenerates_under_fire() {
     t.at(3, P2, throw);
     let (mut blasts, mut regenerated) = (0, 0);
     let mut last = hp(t.sim(), HIDEOUT);
-    for _ in 0..160 {
+    for _ in 0..320 {
         t.step();
         let now = hp(t.sim(), HIDEOUT);
         if now < last {
@@ -72,7 +72,7 @@ fn a_hideout_regenerates_under_fire() {
         last = now;
     }
     assert!(
-        blasts >= 2 && regenerated >= 60,
+        blasts >= 2 && regenerated >= 120,
         "{blasts} blasts, {regenerated} ticks regenerating"
     );
 }
@@ -83,6 +83,6 @@ fn a_hideout_regenerates_under_fire() {
 #[test]
 fn a_laser_turret_regenerates_nothing() {
     let mut sim = damaged(syndicate().sim(), TURRET, 150.0);
-    run(&mut sim, 64);
+    run(&mut sim, 128);
     assert_eq!(hp(&sim, TURRET), 150.0);
 }

@@ -102,7 +102,7 @@ fn next(t: &mut TestSim, command: Command) -> &mut TestSim {
 
 /// Runs until constructor `n` holds a building ready to place.
 fn until_ready(t: &mut TestSim, n: u32) -> ObjectKind {
-    for _ in 0..2000 {
+    for _ in 0..4000 {
         if let Some(kind) = state(t, n).ready() {
             return kind;
         }

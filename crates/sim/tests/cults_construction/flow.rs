@@ -4,12 +4,12 @@
 use super::*;
 
 /// Four Recruits build a Storage, paid once as the order is given. One off each of its sides,
-/// they get there together: its site starts as they get within reach of its footprint, at 10% of its MaxHP, gains four
-/// frames a tick from the next, and is complete 80 ticks later (320 frames over 4). They stand round it, each on its
+/// they get there within a few ticks of each other: its site starts as they get within reach of its footprint, at 10% of its MaxHP, gains four
+/// frames a tick from the next, and is complete 160 ticks later (640 frames over 4). They stand round it, each on its
 /// own spot, never on it, and are idle and on the map once it is complete. Coming from one side, they get there one
 /// after the other, and the site gains a frame a tick for each that has.
 #[test]
-fn four_recruits_build_a_storage_in_about_80_frames_paid_once() {
+fn four_recruits_build_a_storage_in_about_160_frames_paid_once() {
     let mut t = four_round();
     let group = recruits(4);
     t.at(2, P1, build(&group, STORAGE, SITE, false));
@@ -20,7 +20,7 @@ fn four_recruits_build_a_storage_in_about_80_frames_paid_once() {
     assert_eq!(ghosts.len(), 1, "one ghost for the group: {ghosts:?}");
     assert_eq!((ghosts[0].worker, ghosts[0].site.origin), (id(2), SITE));
 
-    let start = run_to(&mut t, WALK, "the site starts", |t| !sites(t).is_empty());
+    run_to(&mut t, WALK, "the site starts", |t| !sites(t).is_empty());
     let site = sites(&t)[0];
     assert_eq!(object(&t, site).owner, Some(P1));
     assert_eq!(object(&t, site).hp, Some(25.0), "10% of 250");
@@ -40,10 +40,14 @@ fn four_recruits_build_a_storage_in_about_80_frames_paid_once() {
         }
     }
 
-    assert_eq!(builders(&t, site).len(), 4, "all four within reach as it starts");
-    let done = run_to(&mut t, 200, "the Storage is complete", |t| !built(t).is_empty());
+    // They come from different sides and the stride is shorter: the first to get within reach starts the site, the
+    // others get there within a few ticks, and from then four frames a tick.
+    assert!(!builders(&t, site).is_empty(), "within reach as it starts");
+    let all = run_to(&mut t, 10, "all four within reach", |t| builders(t, site).len() == 4);
+    let left = STORAGE_FRAMES - frames(&t, site);
+    let done = run_to(&mut t, 200 * 2, "the Storage is complete", |t| !built(t).is_empty());
     assert_eq!(built(&t), [(done, site)]);
-    assert_eq!(done - start, STORAGE_FRAMES / 4, "80 frames with four");
+    assert_eq!(done - all, left.div_ceil(4), "four frames a tick");
 
     let storage = object(&t, site);
     assert!(!storage.is_site() && storage.is_operational());
@@ -133,7 +137,7 @@ fn a_single_recruit_builds_alone() {
     let site = sites(&t)[0];
     let there = run_to(&mut t, WALK, "within reach", |t| builders(t, site).len() == 1);
     let from = frames(&t, site);
-    let done = run_to(&mut t, 400, "complete", |t| !built(t).is_empty());
+    let done = run_to(&mut t, 400 * 2, "complete", |t| !built(t).is_empty());
     assert_eq!(done - there, STORAGE_FRAMES - from);
     assert!(idle(&t, 2));
 }
@@ -150,13 +154,13 @@ fn a_shift_chain_of_two_is_built_one_after_the_other() {
     run(&mut t, 3);
     assert_eq!(crystals(&t), BANK - 2 * STORAGE_PRICE, "each paid as it is given");
     assert_eq!(t.sim().pending_builds(P1).len(), 2, "a ghost for each");
-    let first = run_to(&mut t, 600, "the first is complete", |t| built(t).len() == 1);
+    let first = run_to(&mut t, 600 * 2, "the first is complete", |t| built(t).len() == 1);
     assert_eq!(building_at(&t, SITE), Some(built(&t)[0].1));
     assert_eq!(building_at(&t, SITE_2), None, "the second waits for the first");
     assert_eq!(t.sim().pending_builds(P1).len(), 1);
     let second = run_to(&mut t, WALK, "the second starts", |t| started(t).len() == 2);
     assert!(second > first);
-    run_to(&mut t, 600, "the second is complete", |t| built(t).len() == 2);
+    run_to(&mut t, 600 * 2, "the second is complete", |t| built(t).len() == 2);
     assert_eq!(building_at(&t, SITE_2), Some(built(&t)[1].1));
     assert_eq!(crystals(&t), BANK - 2 * STORAGE_PRICE, "paid once each");
     step(&mut t);
@@ -191,7 +195,7 @@ fn builders_pulled_off_slow_or_stall_the_site_and_assist_brings_them_back() {
         stalled < STORAGE_FRAMES && hp.is_some_and(|hp| hp > 25.0),
         "{stalled} frames, {hp:?} HP"
     );
-    run(&mut t, 100);
+    run(&mut t, 200);
     assert!(builders(&t, site).is_empty());
     assert_eq!(
         (frames(&t, site), object(&t, site).hp),

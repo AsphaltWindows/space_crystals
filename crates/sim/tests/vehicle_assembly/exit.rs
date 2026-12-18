@@ -75,7 +75,7 @@ fn a_bike_comes_out_of_side_a_facing_out_whichever_way_the_tunnel_faces() {
             "{rotation:?}: clear of the Tunnel"
         );
         assert!(shape(&t, bike).gap(&footprint) < 0.1, "{rotation:?}: against the wall");
-        run_for(&mut t, 100);
+        run_for(&mut t, 200);
         let o = object(&t, bike);
         let parked = out + paths.outward * (4.0 * sc_sim::SU_PER_GU);
         assert!(
@@ -123,7 +123,7 @@ fn only_a_tier_2_tunnel_lets_a_bike_out() {
     assert_eq!(gate(&t, P1, eject(T1, BIKE)), Ok(()), "the Tier 2 Tunnel lets it out");
     let start = t.sim().tick() + 1;
     t.at(start, P1, eject(tier_1, BIKE));
-    run_for(&mut t, 20);
+    run_for(&mut t, 40);
     assert_eq!(
         (exits(&t, tier_1), inside(&t)),
         (vec![], vec![bike]),
@@ -172,7 +172,7 @@ fn five_bikes_trained_with_a_surface_rally_come_out_one_by_one() {
     assert_eq!(out, finished, "each out in the tick it is finished");
     let ticks: Vec<Tick> = out.iter().map(|&(tick, _)| tick).collect();
     assert_eq!(ticks, [1, 2, 3, 4, 5].map(|n| start + n * BIKE_FRAMES - 1));
-    run_for(&mut t, 300);
+    run_for(&mut t, 600);
     assert!(inside(&t).is_empty() && queued(&t, T1).is_empty());
     for &(_, bike) in &out {
         let o = object(&t, bike);
@@ -194,7 +194,7 @@ fn five_ejected_bikes_come_out_one_by_one_as_each_is_sent_on() {
     }
     let mut out: Vec<(Tick, ObjectId)> = Vec::new();
     while out.len() < 5 {
-        assert!(t.sim().tick() < start + 200, "{out:?}\n{}", t.ascii(None));
+        assert!(t.sim().tick() < start + 400, "{out:?}\n{}", t.ascii(None));
         step_checked(&mut t);
         let now = exits(&t, T1);
         if now.len() > out.len() {
@@ -228,7 +228,7 @@ fn five_bikes_ejected_with_no_order_drive_clear_of_the_exit_path() {
     for _ in 0..5 {
         t.at(start, P1, eject(T1, BIKE));
     }
-    run_for(&mut t, 600);
+    run_for(&mut t, 1200);
     let out: Vec<ObjectId> = exits(&t, T1).iter().map(|&(_, bike)| bike).collect();
     assert_eq!(out, bikes, "all five come out");
     assert_eq!((queued(&t, T1), inside(&t)), (Vec::new(), Vec::new()));
@@ -272,7 +272,7 @@ fn a_bike_drives_into_a_tier_2_tunnel_through_the_entry_path() {
     run_checked(&mut t, 2);
     assert_eq!(gate(&t, P1, order(&[bike], OrderKind::Enter(T1))), Ok(()));
     t.at(3, P1, order(&[bike], OrderKind::Enter(T1)));
-    step_until(&mut t, 200, "the Bike drives in", |t| t.sim().held_unit(bike).is_some());
+    step_until(&mut t, 400, "the Bike drives in", |t| t.sim().held_unit(bike).is_some());
     let entered = (t.events().iter()).any(|(_, e)| *e == SimEvent::EnteredNetwork { unit: bike, tunnel: T1 });
     assert!(entered);
     assert!(!(t.events().iter()).any(|(_, e)| matches!(e, SimEvent::EnterFailed { .. })));

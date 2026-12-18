@@ -7,11 +7,11 @@ use sc_sim::ResearchLine;
 use super::*;
 
 /// Level 2 needs L1 complete and a complete Cathedral (`Reject::Requires`); losing the Cathedral after queuing cancels
-/// nothing. With six Recruits inside, Level 1 takes 160 ticks: until it completes, Level 2 is refused for it
+/// nothing. With six Recruits inside, Level 1 takes 320 ticks: until it completes, Level 2 is refused for it
 /// (`Reject::RequiresTech`), and Level 1 itself, queued, is under way (`Reject::ResearchUnderWay`, the key's `In
 /// progress`). Once it is done it is `Reject::Researched`, and Level 2 wants a Cathedral (`Reject::Requires`); with
 /// one, spawned complete, it is taken and paid, 150 Space Crystals; the Cathedral destroyed 10 ticks later cancels
-/// nothing, and Level 2 completes in its 1440 frames over six, 240 ticks. The line's next level is then its Level 3
+/// nothing, and Level 2 completes in its 2880 frames over six, 480 ticks. The line's next level is then its Level 3
 /// (`Sim::next_tech`), and the other line is still at its Level 1.
 #[test]
 fn level_2_waits_for_level_1_to_complete_then_wants_a_cathedral_at_queue_only() {

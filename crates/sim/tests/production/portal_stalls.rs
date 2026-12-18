@@ -63,7 +63,7 @@ fn ringed(n: usize) -> TestSim {
 /// Portal surrounded by units: the first unit stops half out; the next reaches 100% and waits; it appears after the
 /// first moves away. The first Drone, rallied east, finds no free way out and leaves along the rally's direction all
 /// the same: it stops against the ring with its centre on the east side, its order failing in time, and stays there, in
-/// the doorway. The second is finished at tick 320 and waits. Two Peacekeepers taken away: the first walks on out, and
+/// the doorway. The second is finished at tick 640 and waits. Two Peacekeepers taken away: the first walks on out, and
 /// the second appears at once. It asks the first aside (`systems/units.md > UnitCollision > Ground Collision`,
 /// Friendly yielding): in the 48 su gap the two left, the first's sidestep north-east runs into the Peacekeeper at
 /// (1054, 474) and slides east along its box (`UnitCollision > Collision Response`), 25.46 su, to the gap's mouth;
@@ -71,7 +71,7 @@ fn ringed(n: usize) -> TestSim {
 #[test]
 fn a_portal_surrounded_by_units_holds_its_next_unit_until_the_first_is_out() {
     let mut t = ringed(2);
-    let exits = run_exits(&mut t, 399);
+    let exits = run_exits(&mut t, 798);
     assert_eq!(exits.len(), 1);
     let first = exits[0].unit;
     assert_eq!(exits[0].heading, (EAST - ROBO).normalize());
@@ -91,13 +91,13 @@ fn a_portal_surrounded_by_units_holds_its_next_unit_until_the_first_is_out() {
     assert_eq!(queue(t.sim(), PORTAL), 1);
 
     for id in east_of_the_middle() {
-        t.debug_at(400, DebugCommand::Remove { id });
+        t.debug_at(800, DebugCommand::Remove { id });
     }
-    let after = run_exits(&mut t, 440);
+    let after = run_exits(&mut t, 880);
     assert_eq!(after.len(), 1);
     let second = after[0].unit;
     assert!(
-        after[0].tick > 400 && after[0].tick <= 420,
+        after[0].tick > 800 && after[0].tick <= 840,
         "at once: {}",
         after[0].tick
     );
@@ -106,7 +106,7 @@ fn a_portal_surrounded_by_units_holds_its_next_unit_until_the_first_is_out() {
     // The second goes the same way, the first making way for it (an idle unit of its owner, `core/entities.md > Exit
     // Doorway` point 4), out through the gap and on to the rally point.
     assert_eq!(after[0].heading, exits[0].heading);
-    t.run_until(700);
+    t.run_until(1400);
     assert_eq!(exit_of(t.sim(), second), None);
     assert!(t.pos(second.0).distance(EAST) < 100.0, "{}", t.pos(second.0));
 }
@@ -118,12 +118,12 @@ fn a_portal_surrounded_by_units_holds_its_next_unit_until_the_first_is_out() {
 #[test]
 fn a_destroyed_portal_refunds_the_unit_waiting_at_100_percent() {
     let mut t = ringed(3);
-    let exits = run_exits(&mut t, 330);
+    let exits = run_exits(&mut t, 660);
     assert_eq!(exits.len(), 1);
     assert!(waiting(t.sim(), PORTAL));
     assert_eq!((bank(t.sim(), P1), t.sim().army_cap(P1)), (0, beacon_capacity(2, 15)));
-    t.debug_at(331, DebugCommand::Remove { id: PORTAL });
-    t.run_until(340);
+    t.debug_at(661, DebugCommand::Remove { id: PORTAL });
+    t.run_until(680);
     assert_eq!((bank(t.sim(), P1), t.sim().army_cap(P1)), (100, beacon_capacity(1, 10)));
     let refunds = t
         .events()
@@ -139,8 +139,8 @@ fn a_destroyed_portal_refunds_the_unit_waiting_at_100_percent() {
     );
     assert_eq!(dangling_references(t.sim()), []);
     // Where the portal stood is open ground now.
-    t.order_at(341, P1, &[first], OrderKind::Move(Target::Point(ROBO)), false);
-    t.run_until(450);
+    t.order_at(681, P1, &[first], OrderKind::Move(Target::Point(ROBO)), false);
+    t.run_until(900);
     assert_eq!(t.pos(first.0), ROBO);
 }
 
@@ -187,7 +187,7 @@ fn breaks_i1_or_i2(before: &Sim, after: &Sim, inputs: &TickInputs) -> bool {
 #[test]
 fn a_unit_in_an_energy_doorway_that_overlaps_another_unit_breaks_i1() {
     let mut t = ringed(1);
-    let exits = run_exits(&mut t, 330);
+    let exits = run_exits(&mut t, 660);
     let (first, before) = (exits[0].unit, t.sim().clone());
     assert_eq!(t.pos(first.0), Vec2::new(1024.0, 512.0));
     // Put where it stands, it breaks nothing.
@@ -205,7 +205,7 @@ fn a_unit_in_an_energy_doorway_that_overlaps_another_unit_breaks_i1() {
 fn an_energy_doorway_unit_that_goes_back_in_or_off_the_arc_or_an_outside_unit_in_it_breaks_i2() {
     // Back towards the centre, as a move.
     let mut t = ringed(1);
-    let exits = run_exits(&mut t, 330);
+    let exits = run_exits(&mut t, 660);
     let (first, before) = (exits[0].unit, t.sim().clone());
     let back = Vec2::new(1000.0, 512.0);
     let after = edited(&before, first, back, back, None);
@@ -217,13 +217,13 @@ fn an_energy_doorway_unit_that_goes_back_in_or_off_the_arc_or_an_outside_unit_in
     let after = edited(&before, outsider, from, inside, Some(PORTAL));
     assert_eq!(broken(&before, &after, &TickInputs::default()), Some("I2"));
 
-    // Off the arc: a Bio Portal unturned, open north and east only (x 768..960, y 384..576), its Sabre (240 frames,
-    // out in tick 240) a tick out of the centre, put south-west of the centre, in the footprint: through a closed side.
+    // Off the arc: a Bio Portal unturned, open north and east only (x 768..960, y 384..576), its Sabre (480 frames,
+    // out in tick 480) a tick out of the centre, put south-west of the centre, in the footprint: through a closed side.
     let mut t = bio_portal(Rotation::R0, false, |b| b);
     t.debug_at(1, crystals(P1, 100));
     set_rally(&mut t, 1, Target::Point(Vec2::new(1500.0, 480.0)));
     train(&mut t, 1, SABRE, 1);
-    let exits = run_exits(&mut t, 241);
+    let exits = run_exits(&mut t, 481);
     let (sabre, before) = (exits[0].unit, t.sim().clone());
     let centre = Vec2::new(864.0, 480.0);
     let off = centre + Vec2::new(-14.0, 20.0);

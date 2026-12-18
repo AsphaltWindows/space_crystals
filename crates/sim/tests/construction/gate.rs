@@ -246,7 +246,7 @@ fn random_construction(rng: &mut Rng, sim: &Sim) -> PlayerCommand {
     }
 }
 
-/// 6000 ticks of one random construction command each, after a first tick that fills both banks: what happened,
+/// 24000 ticks of one random construction command each, after a first tick that fills both banks: what happened,
 /// the state hash of every tick, and the replay.
 fn construction_fuzz(seed: u64) -> (Counts, Vec<u64>, Replay) {
     let scenario = fuzz_base().build();
@@ -265,7 +265,7 @@ fn construction_fuzz(seed: u64) -> (Counts, Vec<u64>, Replay) {
     let mut rng = Rng::from_seed(seed);
     let mut counts = Counts::default();
     let mut hashes = Vec::new();
-    for _ in 0..6000 {
+    for _ in 0..24000 {
         let cmd = random_construction(&mut rng, &sim);
         let verdict = sim.validate(&cmd);
         let mut without = sim.clone();

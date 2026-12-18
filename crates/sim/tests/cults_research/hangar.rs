@@ -31,14 +31,14 @@ fn hp(t: &TestSim, id: ObjectId) -> (Option<f32>, Option<f32>) {
 /// `factions/cults/structures/scrap_hangar.md > Second Chance`,
 /// `factions/cults/structures/scrap_hangar.md > Reliable Frames` and
 /// `factions/cults/structures/scrap_hangar.md > Placeholder stats`: each a
-/// one-off for 150 Space Crystals in 960 frames, needing nothing beyond the Scrap Hangar; the Scrap Hangar holds 4
+/// one-off for 150 Space Crystals in 1920 frames, needing nothing beyond the Scrap Hangar; the Scrap Hangar holds 4
 /// Recruits, entering by B and leaving by C (ABAC), and researches the two on a queue of 5.
 #[test]
 fn the_scrap_hangar_and_its_one_offs_follow_the_design() {
     for tech in [SECOND_CHANCE, RELIABLE_FRAMES] {
         let def = tech.def();
         assert_eq!((def.line, def.level), (None, 0), "{tech:?}: a one-off");
-        assert_eq!((def.cost, def.supplies, def.frames), (150, 0, 960), "{tech:?}");
+        assert_eq!((def.cost, def.supplies, def.frames), (150, 0, 1920), "{tech:?}");
         assert_eq!((def.requires, def.requires_structures), (None, &[][..]), "{tech:?}");
     }
     assert_eq!(SECOND_CHANCE.def().name, "Second Chance");
@@ -88,7 +88,7 @@ fn recruits_enter_an_own_scrap_hangar_and_research_each_one_off() {
     let crystals = t.sim().player(P1).expect("in the game").crystals;
     assert_eq!(crystals, BANK - 300, "both paid as they are queued");
     while completed(&t).len() < 2 {
-        assert!(t.sim().tick() < start + 2 * 960, "not done: {:?}", completed(&t));
+        assert!(t.sim().tick() < start + 2 * 1920, "not done: {:?}", completed(&t));
         assert_eq!(hp(&t, sparrow), (Some(50.0), Some(50.0)), "before Reliable Frames");
         step_checked(&mut t);
     }

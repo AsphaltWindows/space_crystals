@@ -44,10 +44,10 @@ fn walled_in(more: fn(ScenarioBuilder) -> ScenarioBuilder) -> TestSim {
     t
 }
 
-/// Runs [`walled_in`]'s game to tick 280 (its Sabre takes 240 frames): the Sabre, out of production and heading due
+/// Runs [`walled_in`]'s game to tick 560 (its Sabre takes 480 frames): the Sabre, out of production and heading due
 /// east, stands half out, still trying to reach its rally point. Returns the Sabre.
 fn stopped(t: &mut TestSim) -> ObjectId {
-    let exits = run_exits(t, 280);
+    let exits = run_exits(t, 560);
     assert_eq!(exits.len(), 1);
     let sabre = exits[0].unit;
     assert!(
@@ -73,7 +73,7 @@ fn failed(t: &TestSim, unit: ObjectId) -> Option<Tick> {
 fn stuck(t: &mut TestSim) -> (ObjectId, Tick) {
     let sabre = stopped(t);
     while failed(t, sabre).is_none() {
-        assert!(t.sim().tick() < 480, "its order never failed");
+        assert!(t.sim().tick() < 960, "its order never failed");
         run_exits(t, t.sim().tick() + 1);
     }
     (sabre, failed(t, sabre).unwrap())
@@ -115,7 +115,7 @@ fn still_half_out(t: &TestSim, sabre: ObjectId) {
 fn a_unit_half_out_of_a_portal_auto_targets_an_enemy_in_reach_and_hits_it() {
     let mut t = walled_in(|b| b);
     let (sabre, idle) = stuck(&mut t);
-    run_exits(&mut t, idle + 40);
+    run_exits(&mut t, idle + 80);
     let dealt = IN_REACH.map(|drone| hits(&t, sabre, drone, idle));
     assert!(dealt.iter().sum::<usize>() >= 2, "{dealt:?}");
     still_half_out(&t, sabre);
@@ -131,20 +131,20 @@ fn a_unit_half_out_of_a_portal_carries_out_an_attack_on_an_enemy_in_reach() {
     let sabre = stopped(&mut t);
     let attack = OrderKind::Attack;
     assert_eq!(t.sim().validate(&order(P1, sabre, attack(IN_REACH[0]))), Ok(()));
-    t.order_at(281, P1, &[sabre], attack(IN_REACH[0]), false);
-    run_exits(&mut t, 320);
-    assert!(hits(&t, sabre, IN_REACH[0], 280) >= 2);
-    assert_eq!(hits(&t, sabre, IN_REACH[1], 280), 0);
+    t.order_at(561, P1, &[sabre], attack(IN_REACH[0]), false);
+    run_exits(&mut t, 640);
+    assert!(hits(&t, sabre, IN_REACH[0], 560) >= 2);
+    assert_eq!(hits(&t, sabre, IN_REACH[1], 560), 0);
     assert_eq!(failed(&t, sabre), None, "the move gave way to the Attack");
     still_half_out(&t, sabre);
 
     let mut t = walled_in(|b| b);
     t.without_auto_targeting();
     let (sabre, idle) = stuck(&mut t);
-    run_exits(&mut t, idle + 10);
+    run_exits(&mut t, idle + 20);
     assert_eq!(hits(&t, sabre, IN_REACH[1], idle), 0, "holding its fire");
-    t.order_at(idle + 11, P1, &[sabre], attack(IN_REACH[1]), false);
-    run_exits(&mut t, idle + 50);
+    t.order_at(idle + 21, P1, &[sabre], attack(IN_REACH[1]), false);
+    run_exits(&mut t, idle + 100);
     assert!(hits(&t, sabre, IN_REACH[1], idle) >= 2);
     assert_eq!(hits(&t, sabre, IN_REACH[0], idle), 0);
     still_half_out(&t, sabre);
@@ -160,7 +160,7 @@ fn a_unit_half_out_of_a_portal_can_be_attacked() {
     let rifle = ObjectId(10);
     assert_eq!(t.sim().validate(&order(P2, rifle, OrderKind::Attack(sabre))), Ok(()));
     t.order_at(idle + 1, P2, &[rifle], OrderKind::Attack(sabre), false);
-    run_exits(&mut t, idle + 40);
+    run_exits(&mut t, idle + 80);
     assert!(hits(&t, rifle, sabre, idle) >= 1);
     still_half_out(&t, sabre);
 }

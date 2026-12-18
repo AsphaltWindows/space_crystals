@@ -182,7 +182,7 @@ fn a_peacekeeper_walks_around_a_generator() {
     let goal = centre(12, 4);
     t.order_at(1, P1, &[ObjectId(2)], OrderKind::Move(Target::Point(goal)), false);
     let (lo, hi) = (Vec2::new(7.0, 3.0) * 64.0, Vec2::new(9.0, 5.0) * 64.0);
-    for _ in 0..200 {
+    for _ in 0..400 {
         let p = t.step().pos(2);
         let overlaps = p.x + 12.0 > lo.x && p.x - 12.0 < hi.x && p.y + 12.0 > lo.y && p.y - 12.0 < hi.y;
         assert!(!overlaps, "over the Generator at {p} in tick {}", t.sim().tick());
@@ -229,7 +229,7 @@ fn hits_take_the_point_armor_off_and_a_destroyed_generator_frees_its_tiles() {
     )
     .order_at(1, P1, &[ObjectId(6)], OrderKind::Attack(ObjectId(3)), false);
     let version = t.sim().nav_version();
-    t.run_until(400);
+    t.run_until(800);
     let (generator, plate) = (hits_on(&t, 1), hits_on(&t, 3));
     // 350 HP at 9 a hit: 39 hits, or 40 if both Peacekeepers hit in its last tick (a tick's hits land together).
     assert!(generator.iter().all(|&d| d == 9.0), "{generator:?}");

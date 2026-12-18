@@ -45,7 +45,7 @@ const GT3: Tech = Tech::GunTuningL3;
 const BARRELS: Tech = Tech::LongBarrels;
 
 /// `factions/cults/structures/gunworks.md > Costs`: Gun Tuning Level 1's time, at one Recruit.
-const GT1_FRAMES: Tick = 960;
+const GT1_FRAMES: Tick = 1920;
 const BANK: u32 = 1000;
 /// Player 1's Gunworks in [`base`].
 const G1: ObjectId = ObjectId(1);

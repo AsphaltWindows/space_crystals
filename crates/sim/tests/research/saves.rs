@@ -77,7 +77,7 @@ fn a_game_with_research_goes_on_alike_after_a_save_and_in_a_replay() {
     game.t.at(start + 6, P1, research(&[T1], IM1));
     game.until(10, "queued", |t| t.sim().tick() == start + 6);
     game.save(); // Both queued, one of them again.
-    game.until(100, "under way", |t| t.sim().tick() == start + 100);
+    game.until(200, "under way", |t| t.sim().tick() == start + 200);
     game.save(); // In progress.
     game.until(L1_FRAMES, "Enhanced Constitution Level 1", |t| !completed(t).is_empty());
     assert_eq!(hp(&game.t, recruit), (85.0, 85.0));
@@ -88,18 +88,18 @@ fn a_game_with_research_goes_on_alike_after_a_save_and_in_a_replay() {
     game.save(); // Completed, the next one under way.
     let out = game.t.sim().tick() + 1;
     game.t.at(out, P1, eject_all(&[T1]));
-    game.until(100, "the staff out", |t| exits(t).len() == 3);
+    game.until(200, "the staff out", |t| exits(t).len() == 3);
     game.save(); // The staff out, the research paused.
     let back = game.t.sim().tick() + 1;
     game.t.at(back, P1, enter(&staff, T1));
-    game.until(300, "the staff back", |t| t.sim().staff(T1) == 3);
+    game.until(600, "the staff back", |t| t.sim().staff(T1) == 3);
     game.save(); // Back at it.
     game.step();
     let gone = game.t.sim().tick() + 1;
     remove_at(&mut game.t, gone, T1);
     game.step();
     game.save(); // Destroyed: refunded, the staff evacuated.
-    for _ in 0..32 {
+    for _ in 0..64 {
         game.step();
     }
     assert_eq!(game.saves.len(), 7);

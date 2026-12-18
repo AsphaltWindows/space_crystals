@@ -11,9 +11,9 @@ const P3: PlayerId = PlayerId(3);
 /// Militant keeps its MaxHP (+40) and HP. The game has three players so that the defeat doesn't end it: player 2's
 /// Temple (1), six Recruits of theirs inside, completes Enhanced Constitution Level 1 and Improved Metabolism Level 1,
 /// and their Enhanced Constitution Militant, at full HP, goes from 65/65 to 85/85 (+4 Constitution), their Improved
-/// Metabolism one from 35/35 to 25/25 (−2), walking at 6.4 su a frame. Their Temple, their last structure, destroyed,
+/// Metabolism one from 35/35 to 25/25 (−2), walking at 3.2 su a tick. Their Temple, their last structure, destroyed,
 /// they are defeated in that tick, and their units turn neutral with the research they had: the first Militant stays at
-/// 85/85, the second at 25/25 and 6 su a frame, stopped where it walked in that tick; the Plain Recruits evacuated from
+/// 85/85, the second at 25/25 and 3.2 su a tick, stopped where it walked in that tick; the Plain Recruits evacuated from
 /// the Temple, which no research changes, keep none. A save of the game loads with it. Players 1 and 3, each with a
 /// Storage, play on.
 #[test]
@@ -62,19 +62,19 @@ fn a_defeated_players_units_keep_their_research_when_they_turn_neutral() {
     assert_eq!(hp(&t, walker), (25.0, 25.0));
     let walk = OrderKind::Move(Target::Point(Vec2::new(1850.0, 1300.0)));
     t.order_at(start + L1_FRAMES / 3, P2, &[walker], walk, false);
-    let gone = start + L1_FRAMES / 3 + 10;
+    let gone = start + L1_FRAMES / 3 + 20;
     remove_at(&mut t, gone, T1);
     run_checked(&mut t, gone - 1);
     let speed = |t: &TestSim| t.sim().object(walker).unwrap().max_speed(t.sim().research());
-    assert_eq!(speed(&t), 6.4, "+4 Metabolism");
+    assert_eq!(speed(&t), 3.2, "+4 Metabolism");
     let was = t.sim().object(walker).unwrap().pos;
     run_checked(&mut t, gone);
     assert_eq!(t.sim().player(P2).unwrap().defeated_at, Some(gone));
     let moved = t.sim().object(walker).unwrap().pos.distance(was);
-    // Its stride plays at its speed over its def's, 1.6 times, a fifth of its 32 su cycle a tick
-    // (`systems/units.md > StrideMovement`): this tick, the 11th of its walk, starts its third cycle and covers 0.32 of
-    // it, 655 sixty-fourths of a su. At its def's speed the tick would cover 0.05 of the cycle, 1.6 su.
-    assert_eq!(moved, 655.0 / 64.0, "it walked at its speed");
+    // Its stride plays at its speed over its def's, 1.6 times, a tenth of its 32 su cycle a tick
+    // (`systems/units.md > StrideMovement`): this tick, the 21st of its walk, starts its third cycle and covers 0.16 of
+    // it, 328 sixty-fourths of a su. At its def's speed the tick would cover 0.025 of the cycle, 0.8 su.
+    assert_eq!(moved, 328.0 / 64.0, "it walked at its speed");
     for unit in [militant, walker] {
         let o = t.sim().object(unit).expect("on the map");
         assert_eq!(
@@ -85,7 +85,7 @@ fn a_defeated_players_units_keep_their_research_when_they_turn_neutral() {
     }
     assert_eq!(hp(&t, militant), (85.0, 85.0), "it keeps its MaxHP (+40) and HP");
     assert_eq!(hp(&t, walker), (25.0, 25.0));
-    assert_eq!(speed(&t), 6.4, "and its speed");
+    assert_eq!(speed(&t), 3.2, "and its speed");
     let o = t.sim().object(walker).unwrap();
     assert!(
         o.orders.as_ref().is_some_and(|orders| orders.current.is_none()),
@@ -111,10 +111,10 @@ fn a_defeated_players_units_keep_their_research_when_they_turn_neutral() {
     assert_eq!((p1, p3), (None, None));
 }
 
-/// In a 3-player game of the Colonists, player 2 is granted Low-Latency Control: their Drone's top speed goes from 8
-/// to 9.6 su a tick (`factions/colonists/structures/relay_array.md > Research > Low-Latency Control`), player 1's
-/// stays at 8. Their Storage, their last structure, removed, they are defeated, and their Drone turns neutral with
-/// their research and keeps 9.6; player 1's stays at 8.
+/// In a 3-player game of the Colonists, player 2 is granted Low-Latency Control: their Drone's top speed goes from 4
+/// to 4.8 su a tick (`factions/colonists/structures/relay_array.md > Research > Low-Latency Control`), player 1's
+/// stays at 4. Their Storage, their last structure, removed, they are defeated, and their Drone turns neutral with
+/// their research and keeps 4.8; player 1's stays at 4.
 #[test]
 fn a_defeated_players_drone_keeps_low_latency_control_when_it_turns_neutral() {
     let builder = ScenarioBuilder::new(&flat(30, 22))
@@ -144,11 +144,11 @@ fn a_defeated_players_drone_keeps_low_latency_control_when_it_turns_neutral() {
     run_checked(&mut t, 2);
     let speed = |t: &TestSim, unit| t.sim().object(unit).unwrap().max_speed(t.sim().research());
     assert!(
-        (speed(&t, theirs) - 9.6).abs() < 1e-4,
+        (speed(&t, theirs) - 4.8).abs() < 1e-4,
         "player 2's: {}",
         speed(&t, theirs)
     );
-    assert_eq!(speed(&t, mine), 8.0, "player 1's");
+    assert_eq!(speed(&t, mine), 4.0, "player 1's");
     remove_at(&mut t, 3, id(1));
     run_checked(&mut t, 3);
     assert_eq!(t.sim().player(P2).unwrap().defeated_at, Some(3));
@@ -159,11 +159,11 @@ fn a_defeated_players_drone_keeps_low_latency_control_when_it_turns_neutral() {
         "neutral, with player 2's research"
     );
     assert!(
-        (speed(&t, theirs) - 9.6).abs() < 1e-4,
+        (speed(&t, theirs) - 4.8).abs() < 1e-4,
         "it keeps its speed: {}",
         speed(&t, theirs)
     );
-    assert_eq!(speed(&t, mine), 8.0, "player 1's as it was");
+    assert_eq!(speed(&t, mine), 4.0, "player 1's as it was");
 }
 
 /// In a 3-player game of the Colonists, player 2 is granted Shield Generators 1 and 2 (`factions/colonists/structures/
@@ -202,7 +202,7 @@ fn a_defeated_players_unit_keeps_shield_generators_when_it_turns_neutral() {
     t.order_at(3, P1, &[guard], OrderKind::Attack(rifle), false);
     let shields = |t: &TestSim| t.sim().object(rifle).unwrap().shields.unwrap();
     while shields(&t) > 3.0 {
-        assert!(t.sim().tick() < 300, "the Guard shoots it down");
+        assert!(t.sim().tick() < 600, "the Guard shoots it down");
         step_checked(&mut t);
     }
     let gone = t.sim().tick() + 1;
@@ -217,7 +217,7 @@ fn a_defeated_players_unit_keeps_shield_generators_when_it_turns_neutral() {
         "neutral, with their research"
     );
     let before = shields(&t);
-    run_for(&mut t, 8);
+    run_for(&mut t, 16);
     let per_second = 2.0 * (shields(&t) - before);
     assert!((per_second - 6.0).abs() < 0.01, "{per_second} Shields a second");
 }

@@ -33,9 +33,9 @@ fn the_repairs_end_when_the_bank_runs_out_and_the_queued_orders_go_on() {
         ticks += 1;
         assert!(crystals(&sim) <= bank, "the bank only goes down");
         bank = crystals(&sim);
-        assert!(ticks < 20, "the bank pays for 12 ticks of two");
+        assert!(ticks < 40, "the bank pays for 24 ticks of two");
     }
-    assert_eq!(ticks, 13, "12 ticks of 2.5 HP, then the crystal it can't pay");
+    assert_eq!(ticks, 25, "24 ticks of 1.25 HP, then the crystal it can't pay");
     assert_eq!((hp(&sim, ARMORY), crystals(&sim)), (180.0, 0));
     for n in [a, b, FAR_RECRUIT] {
         assert!(!repairing(&sim, n), "{n}'s Repair ended");
@@ -49,7 +49,7 @@ fn the_repairs_end_when_the_bank_runs_out_and_the_queued_orders_go_on() {
         assert!(matches!(current(&sim, n), Some(OrderKind::Move(_))), "{n} goes on");
     }
     assert_eq!(current(&sim, FAR_RECRUIT), None);
-    run(&mut sim, 32);
+    run(&mut sim, 64);
     assert_eq!((hp(&sim, ARMORY), crystals(&sim)), (180.0, 0));
 }
 

@@ -37,14 +37,14 @@ const NORTH_WEST: TilePos = TilePos::new(2, 6);
 /// Another, its south-west corner, (2, 12) to (3, 13).
 const SOUTH_WEST: TilePos = TilePos::new(2, 12);
 
-/// `factions/syndicate/structures/hideout.md > Produces`: a Guard costs 125 Space Crystals and 160 frames (10
+/// `factions/syndicate/structures/hideout.md > Produces`: a Guard costs 125 Space Crystals and 320 frames (10
 /// seconds).
 const GUARD_COST: u32 = 125;
-const GUARD_TICKS: u32 = 160;
-/// `factions/syndicate/structures/hideout.md > Produces`: a Grenadier costs 150 Space Crystals and 160 frames (10
+const GUARD_TICKS: u32 = 320;
+/// `factions/syndicate/structures/hideout.md > Produces`: a Grenadier costs 150 Space Crystals and 320 frames (10
 /// seconds), a placeholder.
 const GRENADIER_COST: u32 = 150;
-const GRENADIER_TICKS: u32 = 160;
+const GRENADIER_TICKS: u32 = 320;
 
 fn flat(w: usize, h: usize) -> String {
     vec![".".repeat(w); h].join("\n")
@@ -201,15 +201,15 @@ fn completed(t: &TestSim) -> Vec<ObjectId> {
 }
 
 /// Building an Optics Lab takes 25 s and then enables Guards at the Hideout
-/// (`factions/syndicate/structures/optics_lab.md`: 150 Space Crystals, no Supplies, 400 frames, HP 400). Before it, the
+/// (`factions/syndicate/structures/optics_lab.md`: 150 Space Crystals, no Supplies, 800 frames, HP 400). Before it, the
 /// gate refuses the Hideout's Guard for want of one (`Reject::Requires`, the client's `Requires an Optics Lab`).
 /// Ordered at the Tunnel in tick 2, it pays 150 Space Crystals and no Supply, and stands as a site of 40 HP (the
 /// ConstructionHP Rule), which doesn't count (`core/tech_and_research.md > Tech Prerequisites > Counting Rule`): the
-/// Guard is still refused at the end of tick 401. At the end of tick 402 the lab is complete at 400 HP and the Tunnel
-/// free, and the Hideout takes the Guard, which it trains into the Tunnel Network in its 160 frames for 125 Space
+/// Guard is still refused at the end of tick 801. At the end of tick 802 the lab is complete at 400 HP and the Tunnel
+/// free, and the Hideout takes the Guard, which it trains into the Tunnel Network in its 320 frames for 125 Space
 /// Crystals.
 #[test]
-fn an_optics_lab_takes_400_ticks_then_the_hideout_trains_guards() {
+fn an_optics_lab_takes_800_ticks_then_the_hideout_trains_guards() {
     let mut t = started(base(), 1000);
     let refused = Err(Reject::Requires(OPTICS_LAB));
     assert_eq!(gate(&t, P1, train_guard(H1)), refused);
@@ -219,13 +219,13 @@ fn an_optics_lab_takes_400_ticks_then_the_hideout_trains_guards() {
     let o = object(&t, lab);
     assert_eq!((o.kind, o.owner, o.is_site()), (OPTICS_LAB, Some(P1), true));
     assert_eq!((o.hp, o.max_hp()), (Some(40.0), Some(40.0)));
-    t.run_until(401);
-    assert!(object(&t, lab).is_site(), "a site until the end of tick 402");
+    t.run_until(801);
+    assert!(object(&t, lab).is_site(), "a site until the end of tick 802");
     assert!(!t.sim().requirement_met(P1, OPTICS_LAB));
     assert_eq!(gate(&t, P1, train_guard(H1)), refused, "a site doesn't count");
     t.step();
     let o = object(&t, lab);
-    assert_eq!((t.sim().tick(), o.is_site(), o.hp), (402, false, Some(400.0)));
+    assert_eq!((t.sim().tick(), o.is_site(), o.hp), (802, false, Some(400.0)));
     assert_eq!((operation(&t), completed(&t)), (None, vec![lab]));
     assert!(t.sim().requirement_met(P1, OPTICS_LAB));
     assert_eq!(gate(&t, P1, train_guard(H1)), Ok(()));
@@ -288,7 +288,7 @@ fn a_lab_left_neutral_by_its_fallen_tunnel_no_longer_counts() {
 }
 
 /// The Chemical Plant (`factions/syndicate/structures/chemical_plant.md`), the ExpandMenu's E: it is built as the
-/// Optics Lab is, 150 Space Crystals and no Supply at the click, complete at the end of tick 402 at 400 HP, and from
+/// Optics Lab is, 150 Space Crystals and no Supply at the click, complete at the end of tick 802 at 400 HP, and from
 /// then on it counts (for the Grenadier it enables: [`the_hideout_trains_grenadiers_once_a_chemical_plant_stands`]).
 /// Each expansion takes a Tunnel Space for good (`factions/syndicate/tunnel_area_and_space.md > Tunnel Space`), from
 /// the click: from the start's 1/11, 1/10 with the Chemical Plant, and 1/9 with an Optics Lab beside it.
@@ -302,7 +302,7 @@ fn a_chemical_plant_is_built_alike_and_each_takes_a_tunnel_space() {
     let o = object(&t, plant);
     assert_eq!((o.kind, o.owner, o.is_site()), (CHEMICAL_PLANT, Some(P1), true));
     assert_eq!((o.hp, o.max_hp()), (Some(40.0), Some(40.0)));
-    t.run_until(401);
+    t.run_until(801);
     assert!(object(&t, plant).is_site() && !t.sim().requirement_met(P1, CHEMICAL_PLANT));
     t.step();
     let o = object(&t, plant);
@@ -317,10 +317,10 @@ fn a_chemical_plant_is_built_alike_and_each_takes_a_tunnel_space() {
 /// `factions/syndicate/structures/hideout.md > Produces`). Without a Chemical Plant the gate refuses the Grenadier for
 /// want of it (`Reject::Requires`, the client's `Requires a Chemical Plant`), and while it is a site too
 /// (`core/tech_and_research.md > Tech Prerequisites > Counting Rule`). Ordered at the Tunnel in tick 2, the plant is
-/// complete at the end of tick 402, and the Hideout takes the Grenadier: 150 Space Crystals at the click, and 160 ticks
+/// complete at the end of tick 802, and the Hideout takes the Grenadier: 150 Space Crystals at the click, and 320 ticks
 /// later the Grenadier is in the Tunnel Network, never on the map
 /// (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point Behavior`), as a second one queued
-/// behind it is 160 ticks after that. The plant lost meanwhile, a third is refused, and the two queued are trained
+/// behind it is 320 ticks after that. The plant lost meanwhile, a third is refused, and the two queued are trained
 /// (`core/tech_and_research.md > Tech Prerequisites > Unit Prerequisites`). Each takes its TunnelSpaceCost of 1.
 #[test]
 fn the_hideout_trains_grenadiers_once_a_chemical_plant_stands() {
@@ -330,7 +330,7 @@ fn the_hideout_trains_grenadiers_once_a_chemical_plant_stands() {
     next(&mut t, P1, expand(CHEMICAL_PLANT, NORTH_WEST));
     let plant = building(&t);
     assert_eq!((t.sim().tick(), bank(&t)), (2, (850, 10)));
-    t.run_until(401);
+    t.run_until(801);
     assert!(object(&t, plant).is_site());
     assert_eq!(gate(&t, P1, train_grenadier(H1)), refused, "a site doesn't count");
     t.step();
@@ -352,7 +352,7 @@ fn the_hideout_trains_grenadiers_once_a_chemical_plant_stands() {
     let [(tick, first)] = produced(&t)[..] else {
         panic!("one Grenadier: {:?}", produced(&t));
     };
-    assert_eq!(tick, first_done, "160 ticks from tick {queued} on");
+    assert_eq!(tick, first_done, "320 ticks from tick {queued} on");
     assert!(t.sim().object(first).is_none(), "not on the map");
     let held = t.sim().held_unit(first).expect("in the Tunnel Network");
     assert_eq!(
@@ -365,7 +365,7 @@ fn the_hideout_trains_grenadiers_once_a_chemical_plant_stands() {
     assert_eq!(
         ticks,
         [first_done, first_done + GRENADIER_TICKS],
-        "the second 160 ticks later"
+        "the second 320 ticks later"
     );
     let inside = t.sim().network(P1).filter(|held| held.object.kind == GRENADIER);
     assert_eq!(inside.count(), 2);

@@ -18,29 +18,29 @@ fn a_game_with_bikes_in_training_inside_queued_and_driving_out_goes_on_alike_aft
         t.at(2, P1, train_bike(VA));
     }
     let (first, others) = (id(5), [id(6), id(7)]);
-    t.at(250, P1, eject(T1, BIKE));
+    t.at(500, P1, eject(T1, BIKE));
     t.order_at(
-        300,
+        600,
         P1,
         &[first],
         OrderKind::Move(Target::Point(Vec2::new(926.0, 160.0))),
         false,
     );
-    for tick in [722, 722] {
+    for tick in [1442, 1442] {
         t.at(tick, P1, eject(T1, BIKE));
     }
     t.order_at(
-        760,
+        1520,
         P1,
         &others,
         OrderKind::Move(Target::Point(Vec2::new(1200.0, 160.0))),
         false,
     );
-    t.at(761, P1, rally(VA, Target::Point(Vec2::new(400.0, 300.0))));
-    t.at(761, P1, train_bike(VA));
+    t.at(1522, P1, rally(VA, Target::Point(Vec2::new(400.0, 300.0))));
+    t.at(1522, P1, train_bike(VA));
     let mut saves: Vec<(Tick, Sim)> = Vec::new();
-    while t.sim().tick() < 1100 {
-        if [100, 245, 251, 723, 1001].contains(&t.sim().tick()) {
+    while t.sim().tick() < 2200 {
+        if [200, 490, 502, 1444, 2002].contains(&t.sim().tick()) {
             let saved = serde_json::to_string(t.sim()).unwrap();
             let loaded: Sim = serde_json::from_str(&saved).unwrap();
             assert_eq!(&loaded, t.sim(), "tick {}", t.sim().tick());
@@ -67,7 +67,7 @@ fn a_game_with_bikes_in_training_inside_queued_and_driving_out_goes_on_alike_aft
     assert_eq!(out.len(), 4, "{out:?}");
     assert_eq!(
         (out[0], out[1].0, out[3]),
-        ((250, first), 722, (1000, id(8))),
+        ((500, first), 1442, (2001, id(8))),
         "{out:?}"
     );
     assert!(inside(&t).is_empty() && queued(&t, T1).is_empty());

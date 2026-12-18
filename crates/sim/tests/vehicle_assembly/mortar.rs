@@ -134,8 +134,8 @@ fn a_round_hits_a_group_by_the_area_rule() {
         t.spawn_unit_at(1, GUARD, P2, spot);
     }
     t.at(2, P1, order(&[bike], OrderKind::Attack(middle)));
-    let launch = until_launched(&mut t, 40);
-    let lands_at = launch.tick + 32;
+    let launch = until_launched(&mut t, 80);
+    let lands_at = launch.tick + 64;
     assert_eq!(
         (launch.shooter, launch.from, launch.to, launch.lands_at),
         (bike, from, at, lands_at)
@@ -184,7 +184,7 @@ fn a_bike_that_drives_off_as_the_round_is_fired_dodges_it() {
             let phase = object(t, bike).attack.as_ref().and_then(|attack| attack.phase);
             matches!(phase, Some(AttackPhase::FiringAt { .. }))
         };
-        step_until(&mut t, 40, "the Firing", firing);
+        step_until(&mut t, 80, "the Firing", firing);
         let Some(AttackPhase::FiringAt { at, .. }) = object(&t, bike).attack.as_ref().and_then(|a| a.phase) else {
             unreachable!()
         };
@@ -219,7 +219,7 @@ fn a_bike_that_drives_off_as_the_round_is_fired_dodges_it() {
 /// domain is the attack's TargetDomain, Ground, which hits Ground and surfaced Underground units, not Air ones, and
 /// friendly fire applies, whoever owns them): player 1's Bike fires at a spot of the open field 4 grid units east,
 /// where player 1's own Guard stands under player 2's Phantom (a HoverCraft, of the Air domain), and keeps firing
-/// there, one round every 48 ticks. Each round's blast hits the Guard, its own player's, wholly inside the circle, for
+/// there, one round every 96 ticks. Each round's blast hits the Guard, its own player's, wholly inside the circle, for
 /// its 20.5; the Phantom above it, never. In another game, an Attack on the Phantom itself finds no target
 /// (`systems/combat.md > ValidTarget`: its TargetDomain, Ground, doesn't reach the air): the Bike never fires at it.
 #[test]
@@ -235,16 +235,16 @@ fn it_attacks_the_ground_and_its_blast_hits_ground_units_only() {
     assert_eq!(gate(&t, P1, order(&[bike], OrderKind::AttackGround(at))), Ok(()));
     assert_eq!(object(&t, phantom).pos, at, "over the Guard");
     t.at(2, P1, order(&[bike], OrderKind::AttackGround(at)));
-    let first = until_launched(&mut t, 40);
-    run_checked(&mut t, first.tick + 48 + 32);
+    let first = until_launched(&mut t, 80);
+    run_checked(&mut t, first.tick + 96 + 64);
     let thrown: Vec<(Tick, Vec2)> = launches(&t).iter().map(|launch| (launch.tick, launch.to)).collect();
     assert_eq!(
         thrown,
-        [(first.tick, at), (first.tick + 48, at)],
-        "one round per 48 frames"
+        [(first.tick, at), (first.tick + 96, at)],
+        "one round per 96 frames"
     );
     let landed: Vec<Tick> = blasts(&t).iter().map(|&(tick, _)| tick).collect();
-    assert_eq!(landed, [first.lands_at, first.lands_at + 48]);
+    assert_eq!(landed, [first.lands_at, first.lands_at + 96]);
     let taken: Vec<f32> = hits_on(&t, guard).iter().map(|&(_, damage)| damage).collect();
     let whole = expected(GUARD_AREA, GUARD_AREA, 1.0, 1.0);
     assert!(
@@ -262,7 +262,7 @@ fn it_attacks_the_ground_and_its_blast_hits_ground_units_only() {
     t.spawn_unit_at(1, BIKE, P1, from)
         .spawn_unit_at(1, ObjectKind::Phantom, P2, at);
     t.at(2, P1, order(&[id(1)], OrderKind::Attack(id(2))));
-    run_checked(&mut t, 100);
+    run_checked(&mut t, 200);
     assert_eq!(launches(&t), [], "never fired at the air unit");
 }
 
@@ -339,7 +339,7 @@ fn it_fires_from_its_40_degree_turret_once_its_hull_points_the_target_into_the_a
     for degrees in [60.0, 90.0, 120.0] {
         let (mut t, at) = bearing_game(degrees, 400.0);
         let aimed = |t: &TestSim| matches!(phase(t, bike), Some(AttackPhase::FiringAt { .. }));
-        step_until(&mut t, 200, "the Aiming ends", aimed);
+        step_until(&mut t, 400, "the Aiming ends", aimed);
         let (off, turret) = off_facing(&t, bike, at);
         assert_eq!(
             aimed_at_guard(&t, bike),
@@ -416,7 +416,7 @@ fn a_bike_drives_on_until_a_target_in_range_far_out_of_its_arc_stays_in_it_at_re
             math::wrap_angle(o.facing).abs() > HALF_ARC,
             "{degrees}°: its hull turned"
         );
-        run_for(&mut t, 30);
+        run_for(&mut t, 60);
         let hp = |t: &TestSim, of| t.sim().object(of).and_then(|o| o.hp);
         assert!(hp(&t, id(2)) < Some(100.0), "{degrees}°: the round hits the Guard");
         assert_eq!(hp(&t, bike), Some(100.0), "{degrees}°: its own blast misses it");
@@ -447,7 +447,7 @@ fn a_bike_repositions_from_a_target_inside_its_turning_circle_and_fires() {
         };
         assert_eq!((launch.shooter, launch.to), (bike, at), "{degrees}°");
         assert!(east > 64.0, "{degrees}°: it drove straight on first, {east} su");
-        run_for(&mut t, 40);
+        run_for(&mut t, 80);
         let hp = |t: &TestSim, of| t.sim().object(of).and_then(|o| o.hp);
         assert!(hp(&t, id(2)) < Some(100.0), "{degrees}°: the round hits the Guard");
         assert_eq!(hp(&t, bike), Some(100.0), "{degrees}°: its own blast misses it");
@@ -455,7 +455,7 @@ fn a_bike_repositions_from_a_target_inside_its_turning_circle_and_fires() {
 }
 
 /// A grid of close targets, every one in the Bike's range and out of its arc ([`bearing_game`]: the Guard 168 to 224 su
-/// off, every 8, and 50° to 130° north of its facing, every 5°): it fires in every one, within 120 ticks, its Attack
+/// off, every 8, and 50° to 130° north of its facing, every 5°): it fires in every one, within 240 ticks, its Attack
 /// never given up, from 96 to 160 su off the Guard, measured from its centre to the Guard's edge
 /// (`systems/combat.md > Range Measurement`), beyond its mortar's MinRange of 1.5 grid units: it plans its way to a
 /// firing position (`systems/controls/command_behaviors.md > AttackingObject > Algorithm`, Approach to a firing
@@ -475,7 +475,7 @@ fn it_fires_at_every_close_target_of_the_grid_beyond_its_own_blast() {
                 }
                 let current = (object(&t, bike).orders.as_ref()).and_then(|orders| orders.current.as_ref());
                 assert!(current.is_some(), "{far} su, {degrees}°: the Attack goes on");
-                assert!(t.sim().tick() < 120, "{far} su, {degrees}°: it fires");
+                assert!(t.sim().tick() < 240, "{far} su, {degrees}°: it fires");
             };
             assert_eq!(launch.to, at, "{far} su, {degrees}°");
             let off = shape(&t, bike).range_to(&shape(&t, id(2)));
@@ -483,7 +483,7 @@ fn it_fires_at_every_close_target_of_the_grid_beyond_its_own_blast() {
                 (96.0..=160.0).contains(&off),
                 "{far} su, {degrees}°: fired from {off} su off"
             );
-            run_for(&mut t, 40);
+            run_for(&mut t, 80);
             assert_eq!(
                 object(&t, bike).hp,
                 Some(100.0),
@@ -498,7 +498,7 @@ fn it_fires_at_every_close_target_of_the_grid_beyond_its_own_blast() {
 /// grid units (`factions/syndicate/units/assault_bike.md > Placeholder stats`), so not inside it and no back-off
 /// (`systems/controls/command_behaviors.md > Target inside MinRange`). It plans its way to a firing position
 /// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm`, Approach to a firing position): it loops
-/// round, its hull pointing the Guard into its arc, and fires within 86 ticks (the time driving straight at the Guard
+/// round, its hull pointing the Guard into its arc, and fires within 172 ticks (the time driving straight at the Guard
 /// takes), from beyond MinRange, round after round until the Guard falls, its own HP whole.
 #[test]
 fn ordered_onto_a_target_at_its_min_range_beside_it_the_bike_loops_round_and_fires_from_beyond_it() {
@@ -516,7 +516,7 @@ fn ordered_onto_a_target_at_its_min_range_beside_it_the_bike_loops_round_and_fir
         if let Some(&launch) = launches(&t).first() {
             break launch;
         }
-        assert!(t.sim().tick() <= 86, "it fires no later than tick 86");
+        assert!(t.sim().tick() <= 172, "it fires no later than tick 172");
     };
     assert_eq!((first.shooter, first.to), (bike, at));
     let off = shape(&t, bike).range_to(&shape(&t, guard));
@@ -529,8 +529,8 @@ fn ordered_onto_a_target_at_its_min_range_beside_it_the_bike_loops_round_and_fir
         off.to_degrees(),
         turret.to_degrees()
     );
-    step_until(&mut t, 600, "the Guard falls", |t| t.sim().object(guard).is_none());
-    run_for(&mut t, 40);
+    step_until(&mut t, 1200, "the Guard falls", |t| t.sim().object(guard).is_none());
+    run_for(&mut t, 80);
     assert!(launches(&t).len() > 1, "round after round");
     assert_eq!(object(&t, bike).hp, Some(100.0), "its own rounds never hit it");
 }
@@ -553,7 +553,7 @@ fn ground_game(degrees: f32, far: f32) -> (TestSim, Vec2) {
 /// to 256 su off, every 32, and 30° to 150° north of its facing, every 15°. In every one it plans its way to a firing
 /// position (`systems/controls/command_behaviors.md > AttackingLocation > Algorithm`), fires at the spot within 200
 /// ticks from beyond its MinRange of 1.5 grid units, measured from its centre
-/// (`systems/combat.md > Range Measurement`), and goes on, from where it stopped, one round every 48 frames, the order
+/// (`systems/combat.md > Range Measurement`), and goes on, from where it stopped, one round every 96 frames, the order
 /// running. A Bike still moving as its round lands may drive into the blast and take its share
 /// (`factions/syndicate/units/assault_bike.md > Placeholder stats`): its HP is not this test's.
 #[test]
@@ -567,18 +567,18 @@ fn attacking_the_ground_out_of_its_arc_it_repositions_and_keeps_shelling_the_spo
                 if let Some(&launch) = launches(&t).first() {
                     break launch;
                 }
-                assert!(t.sim().tick() < 200, "{far} su, {degrees}°: it fires");
+                assert!(t.sim().tick() < 400, "{far} su, {degrees}°: it fires");
             };
             let off = object(&t, bike).pos.distance(at);
             assert!(
                 off >= 96.0,
                 "{far} su, {degrees}°: it fires from {off} su off, beyond its MinRange"
             );
-            run_checked(&mut t, first.tick + 4 * 48 + 8);
+            run_checked(&mut t, first.tick + 4 * 96 + 16);
             let thrown: Vec<(Tick, Vec2)> = launches(&t).iter().map(|launch| (launch.tick, launch.to)).collect();
-            let every: Vec<(Tick, Vec2)> = (0..5).map(|n| (first.tick + 48 * n, at)).collect();
-            assert_eq!(thrown, every, "{far} su, {degrees}°: one round per 48 frames");
-            run_for(&mut t, 40);
+            let every: Vec<(Tick, Vec2)> = (0..5).map(|n| (first.tick + 96 * n, at)).collect();
+            assert_eq!(thrown, every, "{far} su, {degrees}°: one round per 96 frames");
+            run_for(&mut t, 80);
             let current = (object(&t, bike).orders.as_ref()).and_then(|orders| orders.current.as_ref());
             assert!(current.is_some(), "{far} su, {degrees}°: the order goes on");
         }
@@ -604,8 +604,8 @@ fn a_bike_at_rest_attacking_the_ground_at_its_min_range_is_clear_of_its_own_blas
         run_checked(&mut t, 1);
         // Turned outside the rules: the invariant checks start again from the turned Bike.
         t.face(1, facing).check_invariants(true);
-        let first = until_launched(&mut t, 40);
-        run_checked(&mut t, first.tick + 3 * 48 + 40);
+        let first = until_launched(&mut t, 80);
+        run_checked(&mut t, first.tick + 3 * 96 + 80);
         let landed: Vec<(Tick, Vec2)> = launches(&t).iter().map(|launch| (launch.lands_at, launch.to)).collect();
         assert_eq!(blasts(&t), landed, "{degrees}°: each round lands");
         assert_eq!(landed.len(), 4, "{degrees}°: round after round");
@@ -626,8 +626,8 @@ fn a_bike_at_rest_attacking_the_ground_at_its_min_range_is_clear_of_its_own_blas
 /// `systems/combat.md > AoEDamage`: the blast hits every object in its domain, its firer too). Player 1's Bike, at rest
 /// and facing east, attacks the ground 1.5 grid units straight ahead (96 su from its centre and a thousandth: in its
 /// arc, not inside its MinRange); as its round's Firing begins, its round committed, it is ordered on east, past the
-/// spot. It drives off a tick later, a su a tick faster each tick up to its 12; its round leaves after the Firing's 2
-/// ticks, 93 su off the spot, and lands 12 ticks later (8 su a tick), as the Bike, 14 ticks and 102 su on, is 6 su past
+/// spot. It drives off a tick later, a quarter su a tick faster each tick up to its 6; its round leaves after the Firing's 4
+/// ticks, 93.5 su off the spot, and lands 24 ticks later (4 su a tick), as the Bike, 28 ticks and 99 su on, is 3 su past
 /// the spot: its 56 × 32 box wholly inside the 48 su circle (its corners within 38 su of the centre), it takes the
 /// whole of its box's share of the 120 less its FullArmor of 1, times its rear's 1.25
 /// (`systems/combat.md > DirectionalArmor`: the circle's centre behind it).
@@ -640,7 +640,7 @@ fn a_bike_that_drives_into_its_own_blast_takes_its_share() {
     t.spawn_unit_at(1, BIKE, P1, from);
     t.at(2, P1, order(&[bike], OrderKind::AttackGround(at)));
     run_checked(&mut t, 1);
-    step_until(&mut t, 40, "the Firing", |t| {
+    step_until(&mut t, 80, "the Firing", |t| {
         matches!(phase(t, bike), Some(AttackPhase::FiringAt { .. }))
     });
     assert_eq!(object(&t, bike).pos, from, "it fires from where it stands");
@@ -652,8 +652,8 @@ fn a_bike_that_drives_into_its_own_blast_takes_its_share() {
     assert_eq!(blasts(&t), [(launch.lands_at, at)]);
     let on = object(&t, bike).pos;
     assert!(
-        on.distance(from + Vec2::new(102.0, 0.0)) < 1e-3,
-        "102 su on, 6 su past the spot: at {on}"
+        on.distance(from + Vec2::new(99.0, 0.0)) < 1e-3,
+        "99 su on, 3 su past the spot: at {on}"
     );
     let whole = BIKE_LENGTH * BIKE_WIDTH;
     assert_eq!(inside(&t, bike, at), whole, "wholly inside");
@@ -681,7 +681,7 @@ fn attacking_the_ground_at_its_min_range_beside_it_it_loops_round_and_fires_from
     assert_eq!(first.to, at);
     let off = object(&t, bike).pos.distance(at);
     assert!(off >= 96.0, "it fires from {off} su off, beyond MinRange");
-    run_checked(&mut t, first.tick + 2 * 48 + 40);
+    run_checked(&mut t, first.tick + 2 * 96 + 80);
     assert_eq!(launches(&t).len(), 3, "round after round");
 }
 
@@ -702,8 +702,8 @@ fn attacking_the_ground_inside_its_min_range_it_backs_off_and_fires_clear_of_its
             .map(|active| &active.state);
         matches!(state, Some(Behaviour::AttackGround(s)) if s.backing_off.is_some())
     };
-    step_until(&mut t, 10, "the back-off", backing_off);
-    step_until(&mut t, 200, "the back-off's end", |t| !backing_off(t));
+    step_until(&mut t, 20, "the back-off", backing_off);
+    step_until(&mut t, 400, "the back-off's end", |t| !backing_off(t));
     assert!(launches(&t).is_empty(), "nothing fired in the back-off");
     let first = until_launched(&mut t, 400);
     assert_eq!(first.to, at);
@@ -712,7 +712,7 @@ fn attacking_the_ground_inside_its_min_range_it_backs_off_and_fires_clear_of_its
         (off - 160.0).abs() < 2.0,
         "it fires from {off} su off, MinRange + 1 grid unit"
     );
-    run_checked(&mut t, first.tick + 2 * 48 + 40);
+    run_checked(&mut t, first.tick + 2 * 96 + 80);
     assert_eq!(launches(&t).len(), 3, "round after round");
     assert_eq!(object(&t, bike).hp, Some(100.0), "its own blast never hits it");
 }
@@ -737,7 +737,7 @@ fn an_idle_bike_never_takes_an_enemy_inside_its_min_range_for_a_target() {
             .spawn_unit_at(1, ObjectKind::Shadebringer, P2, at);
         run_checked(&mut t, 1);
         assert!((shape(&t, bike).range_to(&shape(&t, id(2))) - gap).abs() < 1e-3);
-        run_checked(&mut t, 200);
+        run_checked(&mut t, 400);
         assert_eq!(!launches(&t).is_empty(), fires, "{gap} su off");
         if !fires {
             let o = object(&t, bike);
@@ -774,7 +774,7 @@ fn it_crushes_nothing() {
     let goal = Vec2::new(1600.0, 384.0);
     t.at(2, P1, order(&[bike], OrderKind::Move(Target::Point(goal))));
     run_checked(&mut t, 1);
-    step_until(&mut t, 400, "the Bike gets there", |t| {
+    step_until(&mut t, 800, "the Bike gets there", |t| {
         object(t, bike).pos.distance(goal) < 64.0
     });
     let crushed = (t.events().iter()).any(|(_, e)| matches!(e, SimEvent::Crushed { .. }));

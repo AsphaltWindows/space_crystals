@@ -36,11 +36,11 @@ fn the_armory_needs_a_complete_storage() {
         Err(Reject::Requires(STORAGE)),
         "a site is no Storage yet"
     );
-    run_to(&mut t, 400, "the Storage is complete", |t| !built(t).is_empty());
+    run_to(&mut t, 400 * 2, "the Storage is complete", |t| !built(t).is_empty());
     assert_eq!(gate(&t, P1, armory.clone()), Ok(()));
     let now = t.sim().tick() + 1;
     t.at(now, P1, armory);
-    run_to(&mut t, 800, "the Armory is complete", |t| built(t).len() == 2);
+    run_to(&mut t, 800 * 2, "the Armory is complete", |t| built(t).len() == 2);
     assert_eq!(object(&t, built(&t)[1].1).kind, ARMORY);
     assert_eq!(crystals(&t), BANK - STORAGE_PRICE - 200);
 }

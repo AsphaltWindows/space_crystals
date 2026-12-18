@@ -28,7 +28,7 @@ fn the_staff_go_in_at_b_and_eject_all_lets_them_out_of_c_one_by_one() {
     run_checked(&mut t, start);
     assert_eq!(t.sim().staff(T1), 0, "all on their way out");
     while exits(&t).len() < 3 {
-        assert!(t.sim().tick() < start + 200, "they come out");
+        assert!(t.sim().tick() < start + 400, "they come out");
         let before = exits(&t).len();
         step_checked(&mut t);
         if exits(&t).len() > before {

@@ -129,7 +129,7 @@ fn a_placed_building_is_on_the_map_in_its_orientation() {
 /// An invalid Place, for each problem of the placement check (`crate::placement`): the
 /// command is refused, the building stays ready, and the event lists the problems. The check's
 /// `NotAStructure` never comes up: a ready building is a structure. Then a valid Place of each: the plate goes onto
-/// the patch and mines it, 48 ticks after its placement.
+/// the patch and mines it, 96 ticks after its placement.
 #[test]
 fn a_refused_place_keeps_the_building_ready_and_says_why() {
     use PlacementProblem::{Tile, Whole};
@@ -178,11 +178,11 @@ fn a_refused_place_keeps_the_building_ready_and_says_why() {
     let power = t.sim().power(P1);
     assert_eq!((power.generated, power.consumed), (50, 18));
     assert_eq!(bank(&t, P1), bank_before);
-    t.run(48);
+    t.run(96);
     assert_eq!(
         bank(&t, P1),
         bank_before + 10,
-        "first load 48 ticks after tick {placed}"
+        "first load 96 ticks after tick {placed}"
     );
 }
 

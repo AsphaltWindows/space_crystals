@@ -2,19 +2,19 @@
 //! expansions' regeneration (`factions/syndicate/structures/README.md > Tunnel Expansions`), through the gate. No
 //! command deals damage on demand: a test damages its target in a state dump of the game ([`damaged`]) and plays on
 //! from it, a tick at a time ([`step`]). One test binary:
-//! - `rates`: one to four Recruits repair an Armory from 150 to 300 HP in 120, 60, 40 and 30 frames, a crystal for
+//! - `rates`: one to four Recruits repair an Armory from 150 to 300 HP in 240, 120, 80 and 60 frames, a crystal for
 //!   every 3 HP, 50 in all, and stop at full HP;
 //! - `bank`: the bank running out ends the Repairs, those of the Recruits on their way too, the bank at 0 and the HP
 //!   where its last crystal took it, and the queued orders go on; a Repair given with no crystals ends at work,
 //!   restoring nothing;
 //! - `agents`: an Agent repairs its Tunnel for free at its construction's rate, at Tier 1 and Tier 2, and a Laser
-//!   Turret from 150 to 300 HP in 80 frames for 25 crystals, lowered or raised, the repair never raising it; a turret
+//!   Turret from 150 to 300 HP in 160 frames for 25 crystals, lowered or raised, the repair never raising it; a turret
 //!   whose Tunnel is lost, neutral, no more;
 //! - `refusals`: the gate's: a building at full HP, a site, an enemy's building, infantry, a unit that repairs nothing,
 //!   an expansion; of a group, each unit that repairs the target takes the order, the others keep theirs;
 //! - `regeneration`: a damaged Hideout back to full at 1% of its MaxHP a second, under fire too, and not once its
 //!   Tunnel is gone; the Laser Turret, which is repaired, regenerates nothing;
-//! - `vehicles`: one Recruit repairs a Seeker from 60 to 120 HP in 80 frames and two in 40, 19 Space
+//! - `vehicles`: one Recruit repairs a Seeker from 60 to 120 HP in 160 frames and two in 80, 19 Space
 //!   Crystals either way, by the Junkyard's recipe.
 //!
 //! The repairers following a vehicle as it drives off, and a glider's refusal by its movement, are the crate's own
@@ -36,9 +36,9 @@ use sc_sim::{
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 /// The longest walk to a target in these tests, ticks.
-const WALK: u32 = 400;
+const WALK: u32 = 800;
 /// The longest repair or regeneration in these tests, ticks.
-const LONGEST: u32 = 2000;
+const LONGEST: u32 = 4000;
 
 // The objects of [`cults`], by id.
 /// Player 1's Storage on tiles (2, 2) to (4, 3), and their Armory on (10, 10) to (12, 11): x 640..832, y 640..768.
@@ -52,9 +52,9 @@ const MILITANT: u32 = 8;
 const ENEMY_ARMORY: u32 = 9;
 /// Player 1's bank in [`cults`], Space Crystals.
 const BANK: u32 = 1000;
-/// What a Recruit at work on an Armory restores in a tick: its 300 HP in half its 480 frames (two Recruits repair an
-/// Armory from 150 to 300 HP in 60 frames).
-const ARMORY_RATE: f32 = 1.25;
+/// What a Recruit at work on an Armory restores in a tick: its 300 HP in half its 960 frames (two Recruits repair an
+/// Armory from 150 to 300 HP in 120 frames).
+const ARMORY_RATE: f32 = 0.625;
 
 // The objects of [`syndicate`], by id.
 /// Player 1's Tunnel on tiles (4, 8) to (7, 11), its Tier 1 area (2, 6) to (9, 13); its Hideout on (8, 8) to

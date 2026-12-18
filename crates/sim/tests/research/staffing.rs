@@ -28,12 +28,12 @@ fn time_with(staff: usize) -> Tick {
     done - start + 1
 }
 
-/// With one Recruit inside, Enhanced Constitution L1 takes 960 frames; with three, 320. With 1 Recruit inside, the
-/// BaseResearchTime, 960 frames; 2 halve it, 3 make it a third, and 6, the Temple's staffing capacity
+/// With one Recruit inside, Enhanced Constitution L1 takes 1920 frames; with three, 640. With 1 Recruit inside, the
+/// BaseResearchTime, 1920 frames; 2 halve it, 3 make it a third, and 6, the Temple's staffing capacity
 /// (`factions/cults/structures/temple.md > Recruit Staffing`), a sixth, each exact in whole frames
 /// (`sim/producers/research.rs`: a `RATIO_ONE` a frame for each Recruit).
 #[test]
-fn level_1_takes_960_ticks_with_one_recruit_inside_and_a_third_of_that_with_three() {
+fn level_1_takes_1920_ticks_with_one_recruit_inside_and_a_third_of_that_with_three() {
     assert_eq!(time_with(1), L1_FRAMES);
     assert_eq!(time_with(2), L1_FRAMES / 2);
     assert_eq!(time_with(3), L1_FRAMES / 3);
@@ -41,9 +41,9 @@ fn level_1_takes_960_ticks_with_one_recruit_inside_and_a_third_of_that_with_thre
 }
 
 /// Research pauses when empty: with two Recruits inside, Enhanced Constitution Level 1 makes two frames of progress a
-/// tick; Eject All 100 ticks in stops it in its own tick, the Recruits on their way out staffing no more, and it stays
-/// at 200 frames while they walk out one at a time and wait outside (no decay). Sent back in, they restart it where it
-/// stopped, a frame a tick for the first one in and two for both, and it completes once the 960 frames are made up.
+/// tick; Eject All 200 ticks in stops it in its own tick, the Recruits on their way out staffing no more, and it stays
+/// at 400 frames while they walk out one at a time and wait outside (no decay). Sent back in, they restart it where it
+/// stopped, a frame a tick for the first one in and two for both, and it completes once the 1920 frames are made up.
 /// Every tick its progress grows by as many frames as Recruits staff the Temple at its end (`Sim::staff`).
 #[test]
 fn research_pauses_without_staff_and_resumes_where_it_stopped() {
@@ -62,34 +62,34 @@ fn research_pauses_without_staff_and_resumes_where_it_stopped() {
         }
     };
     run_checked(&mut t, start);
-    check(&mut t, start + 99);
-    assert_eq!(progress(&t, T1), (200, true), "two frames a tick");
-    t.at(start + 100, P1, eject_all(&[T1]));
-    run_checked(&mut t, start + 100);
+    check(&mut t, start + 199);
+    assert_eq!(progress(&t, T1), (400, true), "two frames a tick");
+    t.at(start + 200, P1, eject_all(&[T1]));
+    run_checked(&mut t, start + 200);
     assert_eq!(t.sim().staff(T1), 0, "on their way out");
-    assert_eq!(progress(&t, T1), (200, true), "stopped in the Eject All's tick");
+    assert_eq!(progress(&t, T1), (400, true), "stopped in the Eject All's tick");
     while !inside(&t, T1).is_empty() {
         let next = t.sim().tick() + 1;
-        assert!(next <= start + 200, "they come out");
+        assert!(next <= start + 400, "they come out");
         check(&mut t, next);
     }
     let out: Vec<Tick> = exits(&t).iter().map(|&(tick, _)| tick).collect();
     assert_eq!(out.len(), 2);
     assert!(out[0] < out[1], "one at a time: {out:?}");
-    run_for(&mut t, 50);
-    assert_eq!(progress(&t, T1), (200, true), "no decay");
+    run_for(&mut t, 100);
+    assert_eq!(progress(&t, T1), (400, true), "no decay");
     assert_eq!(queue(&t, T1), [EC1], "still queued");
     let back = t.sim().tick() + 1;
     t.at(back, P1, enter(&order, T1));
-    check(&mut t, back + 300);
+    check(&mut t, back + 600);
     assert_eq!(inside(&t, T1).len(), 2, "both back in");
-    check(&mut t, back + 1000);
+    check(&mut t, back + 2000);
     let [(done, ..)] = completed(&t)[..] else {
         panic!("{:?}", completed(&t));
     };
     assert!(
-        done > back + 380,
-        "760 frames left, at two a tick at most: done in {}",
+        done > back + 760,
+        "1520 frames left, at two a tick at most: done in {}",
         done - back
     );
     assert_eq!(techs(&t, P1), [EC1]);
@@ -97,7 +97,7 @@ fn research_pauses_without_staff_and_resumes_where_it_stopped() {
 
 /// Queued research waits likewise and is processed in queue order: Improved Metabolism Level 1, queued behind Enhanced
 /// Constitution Level 1, makes no progress while it waits, and starts in the tick after the first completes, taking its
-/// own 960 frames with the one Recruit inside. Both were paid as they were queued.
+/// own 1920 frames with the one Recruit inside. Both were paid as they were queued.
 #[test]
 fn a_research_queued_behind_another_waits_for_it() {
     let (mut t, _) = staffed(1);

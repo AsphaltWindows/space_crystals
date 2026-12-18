@@ -18,18 +18,18 @@ fn a_building_against_the_exit_side_stalls_production_until_it_is_gone() {
     let generator = ObjectId(3);
     queue(&mut t, BARRACKS, 3);
     rally(&mut t, 1, BARRACKS, Vec2::new(1300.0, 320.0));
-    run_checked(&mut t, 112);
+    run_checked(&mut t, 224);
     let (_, first) = produced(&t)[0];
     let inside = t.pos(first.0);
     assert_eq!(inside, Vec2::new(692.0, 320.0), "in the doorway, fully inside");
-    run_checked(&mut t, 500);
+    run_checked(&mut t, 1000);
     assert_eq!(
         (t.pos(first.0), exit_of(t.sim(), first)),
         (inside, Some(BARRACKS)),
         "it stays there"
     );
     assert_eq!(produced(&t).len(), 1, "the next unit waits");
-    // Finished and held at 100% since tick 224; the queue behind it hasn't moved.
+    // Finished and held at 100% since tick 448; the queue behind it hasn't moved.
     let status = t.sim().production_status(BARRACKS).unwrap();
     assert!(status.waiting && status.progress == status.total);
     assert_eq!(
@@ -51,23 +51,23 @@ fn a_building_against_the_exit_side_stalls_production_until_it_is_gone() {
          (`factions/gdo/overview.md > Unit Control`)"
     );
 
-    t.debug_at(501, DebugCommand::Remove { id: generator });
-    run_checked(&mut t, 520);
+    t.debug_at(1001, DebugCommand::Remove { id: generator });
+    run_checked(&mut t, 1040);
     assert_eq!(exit_of(t.sim(), first), None, "it walks out");
     let made = produced(&t);
     assert_eq!(made.len(), 2, "production resumes");
     assert!(
-        made[1].0 > 501 && made[1].0 <= 506,
+        made[1].0 > 1001 && made[1].0 <= 1011,
         "as soon as the doorway is free: tick {}",
         made[1].0
     );
-    run_checked(&mut t, 700);
+    run_checked(&mut t, 1400);
     let made = produced(&t);
     assert_eq!(made.len(), 3);
     assert_eq!(
         made[2].0,
-        made[1].0 + 112,
-        "the third unit takes its 112 ticks from then"
+        made[1].0 + 224,
+        "the third unit takes its 224 ticks from then"
     );
     // Its move order had failed in the doorway, so it only walked out, and then made way for the others.
     assert!(t.sim().object(first).unwrap().orders.as_ref().unwrap().is_idle());
@@ -85,13 +85,13 @@ fn a_building_against_the_exit_side_stalls_production_until_it_is_gone() {
 fn a_finished_unit_waiting_inside_is_refunded_with_the_queue() {
     let mut t = base().spawn(ObjectKind::Generator, Some(P1), tile(11, 4)).start();
     queue(&mut t, BARRACKS, 4);
-    run_checked(&mut t, 264);
+    run_checked(&mut t, 528);
     let (_, first) = produced(&t)[0];
     assert!(waiting(t.sim(), BARRACKS));
     let bank = t.sim().player(P1).unwrap().crystals;
     assert_eq!(bank, 10_000 - 280);
-    t.debug_at(265, DebugCommand::Remove { id: BARRACKS });
-    run_checked(&mut t, 295);
+    t.debug_at(529, DebugCommand::Remove { id: BARRACKS });
+    run_checked(&mut t, 590);
     assert_eq!(
         t.sim().player(P1).unwrap().crystals,
         bank + 210,
@@ -103,13 +103,13 @@ fn a_finished_unit_waiting_inside_is_refunded_with_the_queue() {
     assert_eq!((o.pos, exit_of(t.sim(), first)), (Vec2::new(692.0, 320.0), None));
     assert_eq!(dangling_references(t.sim()), []);
     t.order_at(
-        296,
+        591,
         P1,
         &[first],
         OrderKind::Move(Target::Point(Vec2::new(600.0, 600.0))),
         false,
     );
-    run_checked(&mut t, 395);
+    run_checked(&mut t, 790);
     assert_eq!(t.pos(first.0), Vec2::new(600.0, 600.0));
 }
 
@@ -126,7 +126,7 @@ fn a_wall_of_units_stalls_production_until_it_moves_away() {
     let wall: Vec<ObjectId> = (3..9).map(ObjectId).collect();
     t.order_at(1, P1, &wall, OrderKind::Hold, false);
     queue(&mut t, BARRACKS, 3);
-    run_checked(&mut t, 600);
+    run_checked(&mut t, 1200);
     let made = produced(&t);
     assert_eq!(made.len(), 1);
     let first = made[0].1;
@@ -145,16 +145,16 @@ fn a_wall_of_units_stalls_production_until_it_moves_away() {
     assert_eq!(replayed.state_hash(), t.sim().state_hash());
 
     t.order_at(
-        601,
+        1201,
         P1,
         &wall,
         OrderKind::Move(Target::Point(Vec2::new(1300.0, 800.0))),
         false,
     );
-    run_checked(&mut t, 900);
+    run_checked(&mut t, 1800);
     let made = produced(&t);
     assert_eq!(made.len(), 3, "the doorway was freed");
-    assert!(made[1].0 < 640 && made[2].0 == made[1].0 + 112, "{made:?}");
+    assert!(made[1].0 < 1280 && made[2].0 == made[1].0 + 224, "{made:?}");
     for (_, unit) in made {
         assert_eq!(exit_of(t.sim(), unit), None);
     }
@@ -168,8 +168,8 @@ fn a_save_in_the_middle_of_an_exit_plays_on_alike() {
         .spawn(PK, Some(P1), at(716.0, 344.0))
         .start();
     queue(&mut t, BARRACKS, 4);
-    rally(&mut t, 200, BARRACKS, Vec2::new(1200.0, 900.0));
-    for save_at in [113, 225, 337] {
+    rally(&mut t, 400, BARRACKS, Vec2::new(1200.0, 900.0));
+    for save_at in [225, 449, 673] {
         t.run_until(save_at);
         let saved: Sim = serde_json::from_str(&serde_json::to_string(t.sim()).unwrap()).unwrap();
         assert_eq!(&saved, t.sim());
@@ -181,13 +181,13 @@ fn a_save_in_the_middle_of_an_exit_plays_on_alike() {
         );
         let mut resumed = saved;
         let mut game = t.sim().clone();
-        for _ in 0..120 {
+        for _ in 0..240 {
             resumed.step(&Default::default());
             game.step(&Default::default());
             assert_eq!(resumed.state_hash(), game.state_hash());
         }
     }
-    t.run_until(500);
+    t.run_until(1000);
     assert_eq!(produced(&t).len(), 4);
     assert_eq!(t.replay().run().state_hash(), t.sim().state_hash());
 }

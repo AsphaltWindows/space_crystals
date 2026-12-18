@@ -4,7 +4,7 @@
 use super::*;
 
 /// `count` Plain Recruits of player 1's, ordered into the Gunworks in the next tick: the game and their ids, once they
-/// are all inside (within 300 ticks).
+/// are all inside (within 600 ticks).
 fn staffed(count: usize) -> (TestSim, Vec<ObjectId>) {
     let mut t = started(base());
     let first = next_id(&t);
@@ -17,7 +17,7 @@ fn staffed(count: usize) -> (TestSim, Vec<ObjectId>) {
     t.at(tick + 1, P1, enter(&recruits, G1));
     run_checked(&mut t, tick + 1);
     while inside(&t, G1).len() < count {
-        assert!(t.sim().tick() < tick + 300, "{} are in", inside(&t, G1).len());
+        assert!(t.sim().tick() < tick + 600, "{} are in", inside(&t, G1).len());
         step_checked(&mut t);
     }
     (t, recruits)
@@ -57,7 +57,7 @@ fn time_with(staff: usize) -> Tick {
     done - start + 1
 }
 
-/// With one Recruit inside Gun Tuning Level 1 takes 960 frames, with two half of that and with three a third.
+/// With one Recruit inside Gun Tuning Level 1 takes 1920 frames, with two half of that and with three a third.
 #[test]
 fn gun_tuning_1_goes_faster_with_more_recruits_inside() {
     assert_eq!(time_with(1), GT1_FRAMES);
