@@ -21,21 +21,21 @@ const OPERATOR: ObjectId = ObjectId(9);
 const DRONES: [u32; 4] = [10, 11, 12, 13];
 /// Where the operator stands, the Barracks' rally point.
 const SPOT: (i32, i32) = (16, 10);
-/// The operator comes out of the Barracks 160 frames after its R in tick 1 (`factions/gdo/structures/barracks.md >
+/// The operator comes out of the Barracks 320 frames after its R in tick 1 (`factions/gdo/structures/barracks.md >
 /// Produces`).
-const PRODUCED: Tick = 160;
+const PRODUCED: Tick = 320;
 /// The four launches (R); the first drone attack-moves onto the Peacekeepers, the second is sent past its leash of 8
 /// grid units, the third left hovering, and the fourth held over its operator, which player 2's Peacekeepers then
 /// attack.
-const LAUNCHES: [Tick; 4] = [280, 600, 880, 1380];
-/// The three Build Drones (F), each once the drone before has ended: 50 Space Crystals, 160 frames.
-const BUYS: [Tick; 3] = [400, 700, 1210];
-/// `factions/gdo/units/drone_operator.md > Placeholder stats`: battery 20 s (320 frames).
-const BATTERY: Tick = 320;
+const LAUNCHES: [Tick; 4] = [560, 1200, 1760, 2760];
+/// The three Build Drones (F), each once the drone before has ended: 50 Space Crystals, 320 frames.
+const BUYS: [Tick; 3] = [800, 1400, 2420];
+/// `factions/gdo/units/drone_operator.md > Placeholder stats`: battery 20 s (640 frames).
+const BATTERY: Tick = 640;
 /// Player 2's Peacekeepers attack-move onto the operator's spot, out of their sight until then.
-const ASSAULT: Tick = 1382;
+const ASSAULT: Tick = 2764;
 /// The game's last tick, a few seconds after the operator fell.
-const END: Tick = 1520;
+const END: Tick = 3040;
 
 /// What the drones did: (tick, drone) of each launch, (tick, drone, why) of each fall, (tick, drone, targets hit) of
 /// each blast, the ticks of the purchases, and the tick the operator died.
@@ -65,11 +65,11 @@ fn p1(command: Command) -> PlayerCommand {
 ///    su), hurting those round it; a Move given to the operator while it is out is refused (`Reject::DroneOut`);
 /// 2. the second, sent 10 grid units east over the Peacekeepers, falls past its leash, at 8 grid units edge to edge,
 ///    and explodes there, on the Peacekeepers under it;
-/// 3. the third hovers over the operator until its battery runs out, 320 ticks on, and falls without exploding;
+/// 3. the third hovers over the operator until its battery runs out, 640 ticks on, and falls without exploding;
 /// 4. the fourth holds over the operator, which player 2's Peacekeepers attack-move onto and shoot down: the drone
 ///    falls with it, without exploding.
 ///
-/// Each Build Drone (F) comes after the drone before has ended, and the drone is in stock 160 frames later.
+/// Each Build Drone (F) comes after the drone before has ended, and the drone is in stock 320 frames later.
 pub(crate) fn gdo_drones() -> Game {
     let builder = ScenarioBuilder::new(&open(40, 20))
         .spawn(
@@ -206,7 +206,7 @@ pub(crate) fn gdo_drones() -> Game {
             LOG.with_borrow(|log| {
                 let launched: Vec<(Tick, u32)> = LAUNCHES.into_iter().zip(DRONES).collect();
                 assert_eq!(log.launched, launched);
-                assert_eq!(log.bought, BUYS.map(|tick| tick + 159));
+                assert_eq!(log.bought, BUYS.map(|tick| tick + 319));
                 let died = log.operator_died.expect("the operator died");
                 assert!(died > ASSAULT, "{died}");
                 let [
@@ -217,7 +217,7 @@ pub(crate) fn gdo_drones() -> Game {
                 else {
                     panic!("the falls: {:?}", log.fell);
                 };
-                assert!(leash > LAUNCHES[1] && leash < LAUNCHES[1] + 100, "{leash}");
+                assert!(leash > LAUNCHES[1] && leash < LAUNCHES[1] + 200, "{leash}");
                 assert_eq!((battery, with), (LAUNCHES[2] + BATTERY, died));
                 let [(_, 10, on_peacekeepers), (at_leash, 11, under_it)] = &log.blasts[..] else {
                     panic!("the blasts: {:?}", log.blasts);

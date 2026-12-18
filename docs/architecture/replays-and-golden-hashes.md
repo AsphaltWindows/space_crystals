@@ -185,12 +185,13 @@ as its error.
   Syndicate: the two infantry that hit air), and strafe them: they kill the Militant, which hits them back, and hit the
   Guard; all three fall, the last in tick 3447; every hit of the game is a Sparrow's on them or theirs on a Sparrow.
   In `gdo_anti_air` (to
-  1:15, on a test map, debug commands on for player 1's 450 Space Crystals) the Deployment Center constructs an Arsenal
+  1:27.5, on a test map, debug commands on for player 1's 450 Space Crystals) the Deployment Center builds an Arsenal
   and places it as it is ready, the Barracks refusing W until then, and the Barracks trains three Rocketmen, each out in
-  its tick (`during`); at tick 820 they walk within range of two Sparrows of player 2's, spawned on Hold, circling, and
-  fire normal missiles, which the Sparrows dodge, all but one, whose burst in the air grazes a Sparrow's corner for 0.34
-  HP (re-blessed for the design's bursts of 40 over 32 su); at tick 1000 the three lock onto one Sparrow and,
-  Shift-queued, onto the other, and each falls to three locked missiles, each a whole burst of 19.9 on its centre; every
+  its tick (`during`); at tick 1640 they walk within range of two Sparrows of player 2's, spawned on Hold, circling, and
+  fire normal missiles, whose bursts each hurt a Sparrow for 9.6 to 11.5 of its 40 HP (re-blessed for the design's
+  bursts of 100 over 32 su); at tick 1886 the three walk on, lock onto one Sparrow and,
+  Shift-queued, onto the other, and each falls to the first of three locked missiles, each a whole burst of 49.7 on its
+  centre, the second landing in the same frame and the third on nothing; every
   missile of the game is a Rocketman's at a Sparrow, normal before the locks and locked after, and no burst, all in the
   air, hits the Rocketmen under them. In `cults_vehicles` (to 1:06.1, on a test map, debug commands on for the two
   Seekers' 150 Space Crystals) four Recruits go into a Junkyard, which queues two Seekers, each of the two Recruits
@@ -264,7 +265,7 @@ as its error.
   Airfield trains a fourth, which appears landed on the last and stays there, with no rally point (`during`: on its
   slot, down). The four lift off together and AttackMove onto twelve of the Cults' Recruits on Hold, which can't hit
   air, and their missiles' bursts hit up to six at once; out of ammo, each flies home by itself, lands on the first slot
-  free in id order, rearms its five missiles in 160 ticks and stays landed (`during`: all four home, full and idle, the
+  free in id order, rearms its five missiles in 320 ticks and stays landed (`during`: all four home, full and idle, the
   tick before each raid). The second raid kills the rest; sent home (F), all four end landed and rearmed, every landing
   and take-off counted (`expect`). In `syndicate_sludge` (to 0:51.25, on an open test map, a debug command on for
   player
@@ -291,11 +292,11 @@ as its error.
   out through its door; four Peacekeepers go in, the one with its shield raised lowering it, fire on four Agents that
   AttackMove onto it, and come out alive inside its footprint when a debug command removes it (`during`, `expect`). In
   `gdo_dragonflies` (to 1:46, on an open test map, debug commands on for player 1's 375 Space Crystals and 4 Supplies)
-  the Deployment Center constructs Propulsion Labs and places it at tick 401, and the Airfield, its W refused until
+  the Deployment Center constructs Propulsion Labs and places it at tick 801, and the Airfield, its W refused until
   then, trains a Dragonfly, which appears landed on the last slot (`during`: down, there); three Dragonflies rebased
   onto it land on the others by their landing approach. The four lift off straight up and AttackMove head on at four of
-  the Cults' Sparrows, which hit back: a missile each, three Sparrows down; out of ammo, each flies home by itself,
-  lands and rearms in 64 frames (`during`: all four home, full and idle, before each lift-off). A sortie lifts them off
+  the Cults' Sparrows, which hit back: a missile each, two Sparrows down; out of ammo, each flies home by itself,
+  lands and rearms in 128 frames (`during`: all four home, full and idle, before each lift-off). A sortie lifts them off
   to circle a point in the north-west; sent home (F), they land from there, every landing and take-off counted
   (`expect`). In `gdo_supplies` (to 2:20, on an open test map, debug commands on for player 1's 3000 Space Crystals,
   their starting Supply kept) the GDO's starting Supply trains a Field Engineer; the Deployment Center constructs a

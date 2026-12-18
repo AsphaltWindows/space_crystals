@@ -4,7 +4,7 @@
 //! three Dragonflies rebased onto the Airfield land on its slots by their landing approach, stopping over each in the
 //! air and landing vertically, and the one it trains appears landed on the last. A raid on player 2's Sparrows: each
 //! Dragonfly's one homing missile, fired along its heading, shoots at one, and the Sparrows' guns hit back; out of
-//! ammo, each flies home by itself, lands and rearms in 64 frames, and stays landed. A sortie lifts the four off
+//! ammo, each flies home by itself, lands and rearms in 128 frames, and stays landed. A sortie lifts the four off
 //! straight up to circle a point together; sent home (F), they land once more, from another way.
 
 use std::cell::RefCell;
@@ -41,21 +41,21 @@ const SPARROWS_AT: [Vec2; 4] = [
 /// Player 1's Dragonflies: three in the air south of the Airfield, unassigned, and the one the Airfield trains.
 const DRAGONFLIES: [u32; 4] = [9, 10, 11, 13];
 const TRAINED: u32 = 13;
-/// Propulsion Labs, constructed from tick 1 (400 frames), placed at [`PLACED`] on tiles (5, 12) to (6, 13); the
-/// Airfield's W in the tick after, the Dragonfly out 320 frames on, at [`OUT`].
+/// Propulsion Labs, constructed from tick 1 (800 frames), placed at [`PLACED`] on tiles (5, 12) to (6, 13); the
+/// Airfield's W in the tick after, the Dragonfly out 640 frames on, at [`OUT`].
 const LABS: ObjectId = ObjectId(12);
-const PLACED: Tick = 401;
-const OUT: Tick = PLACED + 320;
+const PLACED: Tick = 801;
+const OUT: Tick = PLACED + 640;
 /// The raid, an AttackMove of the four onto a point past the Sparrows.
-const RAID: Tick = 772;
+const RAID: Tick = 1544;
 const ONTO: Vec2 = Vec2::new(1856.0, 544.0);
 /// The sortie, a Move of the four onto a point north-west, away from the Sparrows left.
-const SORTIE: Tick = 1300;
+const SORTIE: Tick = 2600;
 const SORTIE_AT: Vec2 = Vec2::new(320.0, 192.0);
 /// The four are sent home (F).
-const HOME: Tick = 1400;
+const HOME: Tick = 2800;
 /// The game's last tick.
-const END: Tick = 1700;
+const END: Tick = 3400;
 
 /// The game's events of interest so far.
 #[derive(Default)]
@@ -109,16 +109,17 @@ fn all_home(sim: &Sim) {
 /// Propulsion Labs' 200 Space Crystals and a Dragonfly's 175 and 4 Supplies; player 2 the Cults, whose four Sparrows
 /// circle 17 grid units east. In tick 1 the Deployment Center begins Propulsion Labs (R), and the three Dragonflies in
 /// the air are rebased onto the Airfield (`OrderKind::Rebase`, a right-click on it): each flies its landing approach to
-/// the first slot free in id order, the last of it at IdleSpeed, stops over the slot in the air, and lands there in 16
+/// the first slot free in id order, the last of it at IdleSpeed, stops over the slot in the air, and lands there in 32
 /// frames (`movement::approach`). Propulsion Labs is placed at [`PLACED`], and the Airfield's W, refused until then,
 /// trains a Dragonfly, which appears at [`OUT`] landed on the last slot, south-east, and with no rally point stays
 /// there. At [`RAID`] the four lift off straight up and AttackMove east, head on at the
 /// line of Sparrows: each takes a Sparrow within AttackMoveLeashDistance of its route and keeps it, its leash measured
 /// on the target (`systems/controls/command_behaviors.md > AttackMovingToLocation`, GliderMovement exception), and
 /// fires its one missile along its heading at it once a strafing run brings it within its Range; the missile homes in
-/// (Damage 90 on MaxHP 50). The four missiles killed three Sparrows (two Dragonflies, 9 and 11, took the same one,
-/// and the second missile found it dead), and the Sparrows' guns hit Dragonflies in passing. Out of ammo, each flies
-/// home by itself (the automatic return), lands on the first slot free in id order and rearms in 64 frames, and stays
+/// (Damage 90 on MaxHP 50). The four missiles, three of the Dragonflies taking the same Sparrow (the one nearest
+/// their route, 5) and the trained one another (6), killed two Sparrows: 6 falls to its one missile and 5 before the
+/// last of its three has landed, and the Sparrows' guns hit Dragonflies in passing. Out of ammo, each flies
+/// home by itself (the automatic return), lands on the first slot free in id order and rearms in 128 frames, and stays
 /// landed. At [`SORTIE`] a Move lifts the four off again, to circle a point in the north-west together; at [`HOME`]
 /// they are sent home (F) and land once more, coming in from the north-west. No Dragonfly is lost.
 pub(crate) fn gdo_dragonflies() -> Game {
@@ -254,13 +255,13 @@ pub(crate) fn gdo_dragonflies() -> Game {
             all_home(sim);
             assert!(sim.object(ObjectId(4)).is_some(), "player 2's Storage stands");
             SEEN.with_borrow(|seen| {
-                // The raid: a missile each, three Sparrows down, and the Sparrows' guns hitting back, the hit ones' HP
+                // The raid: a missile each, two Sparrows down, and the Sparrows' guns hitting back, the hit ones' HP
                 // short of their MaxHP.
                 let mut fired: Vec<u32> = seen.launches.iter().map(|&(_, n)| n).collect();
                 fired.sort();
                 assert_eq!(fired, DRAGONFLIES, "{:?}", seen.launches);
                 assert!(seen.launches.iter().all(|&(tick, _)| tick > RAID && tick < SORTIE));
-                assert_eq!(seen.deaths.len(), 3, "{:?}", seen.deaths);
+                assert_eq!(seen.deaths.len(), 2, "{:?}", seen.deaths);
                 let mut gunned: Vec<u32> = seen.gunned.iter().map(|&(_, n)| n).collect();
                 gunned.dedup();
                 assert!(!gunned.is_empty(), "the Sparrows hit back");

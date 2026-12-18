@@ -30,12 +30,16 @@ const PLACE: Tick = READY + 1;
 /// before (`factions/gdo/structures/barracks.md > Produces`).
 const TRAIN: Tick = PLACE + 1;
 const PRODUCED: [Tick; 3] = [TRAIN + 223, TRAIN + 447, TRAIN + 671];
-/// The Rocketmen walk from the rally point to within their Range of both Sparrows, and fire normal missiles once there.
+/// The Rocketmen walk from the rally point, west of their Range of both Sparrows (a Rocketman's missile does 100 area
+/// damage, and one in range fires at once: from a rally point within their Range the Sparrow would fall before this
+/// tick), to within their Range of both, and fire normal missiles once there.
 const MOVE: Tick = 1640;
-/// All three lock onto Sparrow 4, and, Shift-queued, onto Sparrow 5.
-const LOCK: Tick = 1830;
+/// All three, 8 frames after their first volley, walk on to within their LockRange of both Sparrows and, Shift-queued,
+/// lock onto Sparrow 4, then onto Sparrow 5. Later than this, the normal missiles hurt Sparrow 4 enough to fall
+/// to the second volley, and the locks would not be the game's point.
+const LOCK: Tick = 1886;
 /// The game's last tick, a few seconds after the second Sparrow fell.
-const END: Tick = 2400;
+const END: Tick = 2800;
 
 /// What the missiles did: the normal missiles fired at the Sparrows (shooter, landing tick), their hits and the HP
 /// those took; the locked ones, their hits and the HP each took.
@@ -49,10 +53,10 @@ struct Missiles {
     locked_taken: Vec<f32>,
 }
 
-/// A missile's burst on a Sparrow's centre, as a locked one lands: its Damage of 40 over its AoERadius of 32 su
+/// A missile's burst on a Sparrow's centre, as a locked one lands: its Damage of 100 over its AoERadius of 32 su
 /// (`factions/gdo/units/rocketman.md > AttackAttributes (normal attack)`), all of the Sparrow's 40 ×
-/// 40 Silhouette inside the circle (its corners 28.3 su out), no armour: 40 × 1600 / (π × 32²) ≈ 19.9.
-const LOCKED_BURST: f32 = 40.0 * 1600.0 / (std::f32::consts::PI * 32.0 * 32.0);
+/// 40 Silhouette inside the circle (its corners 28.3 su out), no armour: 100 × 1600 / (π × 32²) ≈ 49.7.
+const LOCKED_BURST: f32 = 100.0 * 1600.0 / (std::f32::consts::PI * 32.0 * 32.0);
 
 thread_local! {
     static MISSILES: RefCell<Missiles> = RefCell::new(Missiles::default());
@@ -81,13 +85,14 @@ fn train() -> Command {
 /// and places it at [`PLACE`], the Barracks refusing W until then (it requires an Arsenal); at [`TRAIN`] the Barracks
 /// queues three Rocketmen, all the bank, with a rally point east of it. At [`MOVE`] the three walk east, within their
 /// Range of both Sparrows and in sight of them, and fire normal missiles, which hit the circling Sparrows (a missile
-/// crosses the 280 su of the Range in 11 frames, too fast for a circling Sparrow to be elsewhere); the Sparrows' guns,
-/// which hit a Rocketman only when they circle within range, are not asserted on. At [`LOCK`], 4 frames after the first
-/// volley of the three, they lock onto Sparrow 4 and, Shift-queued, onto Sparrow 5 (a queued order waits behind the
-/// lock): after LockOnDuration each fires locked missiles, which can't miss, and Sparrow 4 falls to the first two of
-/// three, each bursting on its centre ([`LOCKED_BURST`]); the locks on Sparrow 5 start at once, and it falls to the
-/// first two of three more. Every burst is in the air, fired at an aircraft, and none hits the Rocketmen under it. The
-/// Rocketmen all stand.
+/// crosses the 448 su of the Range in 18 frames, too fast for a circling Sparrow to be elsewhere), each for a part of
+/// its 100 area damage, the Sparrow's 40 HP being hurt, not felled; the Sparrows' guns,
+/// which hit a Rocketman only when they circle within range, are not asserted on. At [`LOCK`], 8 frames after the
+/// volley of the three, they walk on within their LockRange and, Shift-queued, lock onto Sparrow 4 and then onto
+/// Sparrow 5 (a queued order waits behind the lock): after LockOnDuration each fires locked missiles, which can't miss,
+/// and Sparrow 4 falls to the first burst, on its centre ([`LOCKED_BURST`], 100 over the circle, more than its HP), the
+/// second landing in the same frame; the locks on Sparrow 5 start then, and it falls the same way. Every burst is in
+/// the air, fired at an aircraft, and none hits the Rocketmen under it. The Rocketmen all stand.
 pub(crate) fn gdo_anti_air() -> Game {
     let builder = ScenarioBuilder::new(&open(40, 18))
         .spawn(
@@ -121,12 +126,15 @@ pub(crate) fn gdo_anti_air() -> Game {
     };
     let rally = p1(Command::Production {
         objects: vec![BARRACKS],
-        command: ProductionCommand::SetRally(Target::Point(point(15, 9))),
+        command: ProductionCommand::SetRally(Target::Point(point(12, 9))),
     });
-    let mut lock_next = order(P1, ROCKETMEN, OrderKind::TargetLock(ObjectId(5)));
-    if let Command::Order { queue, .. } = &mut lock_next.command {
-        *queue = true;
-    }
+    let queued = |target| {
+        let mut lock = order(P1, ROCKETMEN, OrderKind::TargetLock(ObjectId(target)));
+        if let Command::Order { queue, .. } = &mut lock.command {
+            *queue = true;
+        }
+        lock
+    };
     let commands = vec![
         (1, bank),
         (1, construction(ConstructionCommand::Construct(ObjectKind::Arsenal))),
@@ -136,9 +144,10 @@ pub(crate) fn gdo_anti_air() -> Game {
         (TRAIN, p1(train())),
         (TRAIN, p1(train())),
         (TRAIN, p1(train())),
-        (MOVE, order(P1, ROCKETMEN, OrderKind::Move(Target::Point(point(19, 9))))),
-        (LOCK, order(P1, ROCKETMEN, OrderKind::TargetLock(ObjectId(4)))),
-        (LOCK, lock_next),
+        (MOVE, order(P1, ROCKETMEN, OrderKind::Move(Target::Point(point(15, 9))))),
+        (LOCK, order(P1, ROCKETMEN, OrderKind::Move(Target::Point(point(19, 9))))),
+        (LOCK, queued(4)),
+        (LOCK, queued(5)),
     ];
     Game {
         scenario: gdo_p1_cults_p2(builder),
@@ -241,10 +250,9 @@ pub(crate) fn gdo_anti_air() -> Game {
                     missiles.normal_hits,
                     missiles.normal_taken
                 );
-                // Six are fired, three at each Sparrow, and none misses: a Sparrow already hurt by the normal missiles
-                // falls to the second burst of a volley, and the third lands on nothing: of the six, the four on a
-                // Sparrow still standing hit, with the Rocketman's Range and sight of 7 (its LockRange equals its
-                // Range).
+                // Six are fired, three at each Sparrow, and none misses: a Sparrow falls to the first burst of a volley
+                // (the second lands in the same frame, the third on nothing): of the six, the two on each Sparrow
+                // still standing hit, with the Rocketman's Range and sight of 7 (its LockRange equals its Range).
                 assert_eq!(missiles.locked, 6, "three locked missiles a Sparrow");
                 assert_eq!(
                     missiles.locked_hits, 4,
