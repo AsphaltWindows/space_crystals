@@ -1,8 +1,8 @@
 # Q0307 — At 32 frames a second, does a walker sent straight behind still turn on the spot?
 
 - **Date**: 2026-12-18T06:25:00Z
-- **Blocking**: no. Proceeding on option A: the quickest arrival, as computed. The tests that pin a turn on the spot stay
-  ignored until the answer.
+- **Blocking**: no. Proceeding on option A: the quickest arrival, as computed. The tests that pin a turn on the spot
+  stay ignored until the answer.
 - **Docs**: `systems/units.md > StrideMovement > Rules` (Turning: the fastest sequence), `systems/units.md >
   StrideMovement` (the default stride's TurnRate), `core/scale.md > Units in the design docs`
 
@@ -30,7 +30,7 @@ stood facing the wrong way curves instead of turning on the spot.
 - **A. The quickest arrival, as computed** (proceeding on this): at 32 a U-turn is partly turned in place and partly
   walked as a curve. Implementation: none; the tests are re-derived.
 - **B. A turn in place, once begun, is finished in place**: the sequence chosen when a turn starts holds until the unit
-  faces its way. A walker sent behind turns on the spot, as at 16. Implementation: the choice is kept for the rest of the
-  turn; the tests stand as they are.
+  faces its way. A walker sent behind turns on the spot, as at 16. Implementation: the choice is kept for the rest of
+  the turn; the tests stand as they are.
 - **C. An angle threshold**: turns larger than a given angle are always turned in place. This departs from "no angle
   threshold". Implementation: one constant.
