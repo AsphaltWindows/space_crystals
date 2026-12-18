@@ -80,7 +80,7 @@ mod tests {
             structure
                 .upgrade
                 .map(|upgrade| (upgrade.kind, upgrade.cost, upgrade.frames)),
-            Some((ObjectKind::StarPortal, 200, 640))
+            Some((ObjectKind::StarPortal, 200, 1280))
         );
         assert_eq!(
             structure.production.unwrap().recipes,

@@ -100,12 +100,12 @@ mod tests {
         );
         assert_eq!(
             (a.damage, a.range, a.min_range, a.projectile_speed),
-            (18.0, 6.0, 0.0, Some(16.0))
+            (18.0, 6.0, 0.0, Some(8.0))
         );
         let cycle = (a.aim_ticks, a.firing_ticks, a.cooldown_ticks, a.reload_ticks);
-        assert_eq!(cycle, (4, 2, 4, 14));
-        assert_eq!(cycle.0 + cycle.1 + cycle.2 + cycle.3, 24, "one missile per 24 frames");
-        assert_eq!(RECIPE, super::super::held(ObjectKind::MissileTurret, 100, 240));
+        assert_eq!(cycle, (8, 4, 8, 28));
+        assert_eq!(cycle.0 + cycle.1 + cycle.2 + cycle.3, 48, "one missile per 24 frames");
+        assert_eq!(RECIPE, super::super::held(ObjectKind::MissileTurret, 100, 480));
         let ds = ObjectKind::DefenseSystem.def().structure.as_ref().unwrap();
         assert_eq!(ds.constructs, [RECIPE]);
     }

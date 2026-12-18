@@ -108,11 +108,11 @@ mod tests {
         );
         assert_eq!(unit.base_def().domain, Domain::Air);
         let glider = MovementAttrs::Glider {
-            idle_speed: 6.0,
-            max_speed: 14.0,
-            acceleration: Some(0.6),
-            deceleration: Some(0.6),
-            max_centripetal_acceleration: 0.6,
+            idle_speed: 3.0,
+            max_speed: 7.0,
+            acceleration: Some(0.15),
+            deceleration: Some(0.15),
+            max_centripetal_acceleration: 0.15,
             idle_circle_gu: None,
         };
         assert_eq!((unit.movement, unit.turret), (glider, None));
@@ -123,22 +123,22 @@ mod tests {
         );
         assert_eq!(
             (attack.damage, attack.range, attack.projectile_speed),
-            (90.0, 6.0, Some(20.0))
+            (90.0, 6.0, Some(10.0))
         );
-        assert_eq!(super::super::cycle(&attack), ((2, 2, 4, 0), 8));
+        assert_eq!(super::super::cycle(&attack), ((4, 4, 8, 0), 16));
         assert_eq!(unit.separation_radius, Some(48.0));
         assert_eq!(
             unit.ammo,
             Some(AmmoDef {
                 max: 1,
-                rearm_ticks_per_ammo: 64,
+                rearm_ticks_per_ammo: 128,
                 rearm: Rearm::Assigned
             })
         );
         let recipe = Recipe {
             kind: ObjectKind::Dragonfly,
             cost: 175,
-            frames: 320,
+            frames: 640,
             requires: &[ObjectKind::PropulsionLabs],
             supplies: 4,
             flux: 0,

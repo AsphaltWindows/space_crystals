@@ -48,7 +48,7 @@ fn enter() -> PlayerCommand {
 fn the_eject_mark_is_hashed_and_saved_only_while_set() {
     let mut t = base();
     t.at(2, P1, enter().command);
-    t.run(60);
+    t.run(120);
     assert_eq!(t.sim().held_in(ARMORY).len(), 1, "the Recruit is inside");
     assert_eq!((t.sim().room(ARMORY), t.sim().room(RECRUIT)), (9, 0));
     let unmarked = t.sim().state_hash();

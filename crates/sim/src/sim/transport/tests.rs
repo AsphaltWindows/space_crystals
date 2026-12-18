@@ -14,7 +14,7 @@ use crate::scenario::SpawnAt;
 use crate::sim::Reject;
 use crate::testing::ScenarioBuilder;
 use crate::testing::invariants::Invariants;
-use crate::units::TilePos;
+use crate::units::{TilePos, secs};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -26,7 +26,7 @@ const DRONE: ObjectId = ObjectId(2);
 const RIFLE: ObjectId = ObjectId(3);
 /// Player 1's second Hornet with the cast, an aircraft.
 const OTHER: ObjectId = ObjectId(4);
-const DELAY: u32 = 16;
+const DELAY: u32 = secs(1.0);
 
 /// The game of the module docs, its casters with `energy` points, one tick in.
 fn game(energy: f32) -> (Vec<TestDef>, Sim) {
@@ -273,7 +273,7 @@ fn queued_transports_are_paid_at_their_turns_back_to_back_and_the_caster_flies_o
     step(&mut sim, commands);
     assert!(energy_of(&sim, CASTER) > 99.0, "nothing paid when queued");
     let (mut events, mut before) = (Vec::new(), 0.0);
-    for _ in 0..400 {
+    for _ in 0..800 {
         if sim.transport_of(DRONE).is_some() {
             break;
         }

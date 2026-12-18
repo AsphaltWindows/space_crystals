@@ -126,7 +126,7 @@ mod tests {
             (unit.base, unit.beacon_capacity_cost, unit.attack),
             (UnitBase::TrackedVehicle, Some(3), None)
         );
-        assert!((unit.movement.max_speed() - 4.0).abs() < 1e-4);
+        assert!((unit.movement.max_speed() - 2.0).abs() < 1e-4);
         assert_eq!(def.energy.unwrap().max, 200.0);
         assert_eq!(unit.spells.len(), 2, "Overcharge and the Stasis Shield");
         assert_eq!(

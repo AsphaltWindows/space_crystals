@@ -72,7 +72,7 @@ mod tests {
         let expansion = ExpansionDef {
             tier: 3,
             cost: 250,
-            frames: 640,
+            frames: 1280,
             start_hp: 0.1,
         };
         let requires = [ObjectKind::AerospaceAssembly];

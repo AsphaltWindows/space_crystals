@@ -75,7 +75,7 @@ mod tests {
                 mine.damage,
                 mine.radius
             ),
-            (16, 32.0, 8, 200.0, 64.0)
+            (32, 32.0, 16, 200.0, 64.0)
         );
         assert_eq!(mine.passed_by, [UnitBase::HoverVehicle, UnitBase::HoverCraft]);
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, true));

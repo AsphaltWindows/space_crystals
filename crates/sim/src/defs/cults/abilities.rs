@@ -312,10 +312,10 @@ mod tests {
         assert_eq!(
             AreaAbility::CULTS.map(row),
             [
-                ("Perseverance", 75.0, 4.0, 15.0, 240),
-                ("Empowerment", 50.0, 4.0, 20.0, 320),
-                ("Inspire", 75.0, 4.0, 10.0, 160),
-                ("Suppress", 100.0, 5.0, 4.0, 64),
+                ("Perseverance", 75.0, 4.0, 15.0, 480),
+                ("Empowerment", 50.0, 4.0, 20.0, 640),
+                ("Inspire", 75.0, 4.0, 10.0, 320),
+                ("Suppress", 100.0, 5.0, 4.0, 128),
             ]
         );
         // The Cults' have no cooldowns (Scan's is `defs::gdo::structures::radar_station`'s test's).
@@ -338,8 +338,8 @@ mod tests {
         assert_eq!(energy_regeneration.def().gate, Some(crate::defs::Tech::Empowerment));
         assert!(!energy_regeneration.affects(ObjectKind::Recruit));
         assert_eq!(energy_regeneration.def().effect, BuffEffect::Energy { per_second: 1.0 });
-        assert_eq!(energy::per_tick(1.0), 4096);
-        assert_eq!(energy::per_tick(1.0) * 320, energy::units(20.0), "20 points, exactly");
+        assert_eq!(energy::per_tick(1.0), 2048);
+        assert_eq!(energy::per_tick(1.0) * 640, energy::units(20.0), "20 points, exactly");
         for shrine in [health, energy_regeneration] {
             assert_eq!(shrine.def().area, AbilityArea::AtPoint, "{shrine:?}");
             assert!(shrine.def().affects.own_only());

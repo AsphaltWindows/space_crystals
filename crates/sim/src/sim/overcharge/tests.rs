@@ -17,7 +17,7 @@ use crate::scenario::SpawnAt;
 use crate::shape::Shape;
 use crate::sim::Reject;
 use crate::testing::ScenarioBuilder;
-use crate::units::{SU_PER_GU, TilePos};
+use crate::units::{SU_PER_GU, TilePos, secs};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -37,7 +37,7 @@ const DRONE: ObjectId = ObjectId(6);
 const ENEMY: ObjectId = ObjectId(7);
 const BASE: f32 = 40.0;
 const AMOUNT: f32 = 50.0;
-const TIME: u32 = 320;
+const TIME: u32 = secs(20.0);
 
 /// The game of the module docs, its caster with `energy` points, one tick in.
 fn game(energy: f32) -> (Vec<TestDef>, Sim) {
@@ -139,7 +139,7 @@ fn cast_now(sim: &mut Sim, target: ObjectId) {
 }
 
 /// `factions/colonists/units/shield_battery.md > Overcharge`'s case: 40/40 to 90/90; a hit of 60 to 30/90,
-/// regenerating toward 90; 320 frames after the cast, 40 at most of 40.
+/// regenerating toward 90; 20 seconds after the cast, 40 at most of 40.
 #[test]
 fn shields_rise_to_the_raised_maximum_regenerate_to_it_and_are_cut_at_the_wear_off() {
     let (_defs, mut sim) = game(50.0);
@@ -148,16 +148,16 @@ fn shields_rise_to_the_raised_maximum_regenerate_to_it_and_are_cut_at_the_wear_o
     assert_eq!(shields(&sim, TARGET), (90.0, 90.0));
     hit(&mut sim, TARGET, 60.0);
     assert_eq!(shields(&sim, TARGET), (30.0, 90.0));
-    run(&mut sim, 40);
+    run(&mut sim, 80);
     assert!(
         near(shields(&sim, TARGET).0, 40.0),
-        "0.25 a frame: {:?}",
+        "0.125 a tick: {:?}",
         shields(&sim, TARGET)
     );
-    run(&mut sim, 200);
+    run(&mut sim, 400);
     assert_eq!(shields(&sim, TARGET), (90.0, 90.0), "regenerated to the raised maximum");
     // The cast's frame and 318 more: still raised; the 320th, worn off.
-    run(&mut sim, TIME - 2 - 240);
+    run(&mut sim, TIME - 2 - 480);
     assert_eq!(shields(&sim, TARGET), (90.0, 90.0));
     run(&mut sim, 1);
     assert_eq!(shields(&sim, TARGET), (BASE, BASE));
@@ -171,12 +171,12 @@ fn shields_rise_to_the_raised_maximum_regenerate_to_it_and_are_cut_at_the_wear_o
 fn a_recast_restarts_the_time_and_raises_the_shields_again_up_to_the_maximum() {
     let (_defs, mut sim) = game(200.0);
     cast_now(&mut sim, TARGET);
-    run(&mut sim, 100);
+    run(&mut sim, 200);
     hit(&mut sim, TARGET, 60.0);
     cast_now(&mut sim, TARGET);
     assert!(
-        near(shields(&sim, TARGET).0, 80.25),
-        "30, 50 and the tick's 0.25: {:?}",
+        near(shields(&sim, TARGET).0, 80.125),
+        "30, 50 and the tick's 0.125: {:?}",
         shields(&sim, TARGET)
     );
     cast_now(&mut sim, TARGET);
@@ -199,7 +199,7 @@ fn a_wear_off_leaves_shields_below_the_base_maximum() {
     run(&mut sim, 9);
     let (left, max) = shields(&sim, TARGET);
     assert_eq!(max, BASE);
-    assert!(near(left, 5.0 + 0.25 * 9.0), "{left}");
+    assert!(near(left, 5.0 + 0.125 * 9.0), "{left}");
 }
 
 /// The gate refuses a caster short of energy, an enemy, an own unit without Shields and a structure; out of range,

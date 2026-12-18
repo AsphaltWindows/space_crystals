@@ -139,11 +139,11 @@ mod tests {
         assert_eq!(unit.base, UnitBase::WheeledVehicle);
         let movement = MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 80.0,
-            forward_acceleration: Some(1.0),
-            forward_max_speed: 8.0,
-            reverse_acceleration: Some(0.5),
-            reverse_max_speed: 3.0,
-            deceleration: Some(1.0),
+            forward_acceleration: Some(0.25),
+            forward_max_speed: 4.0,
+            reverse_acceleration: Some(0.125),
+            reverse_max_speed: 1.5,
+            deceleration: Some(0.25),
         };
         assert_eq!(unit.movement, movement);
         assert_eq!((unit.turret, unit.attack), (None, None), "no attack and no turret");

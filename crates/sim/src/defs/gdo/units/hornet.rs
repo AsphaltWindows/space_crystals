@@ -110,8 +110,8 @@ mod tests {
             2,
         );
         assert_eq!(unit.base_def().domain, Domain::Air);
-        assert!((unit.movement.max_speed() - 9.0).abs() < 1e-4, "top speed 9 su/frame");
-        assert!((unit.movement.turn_rate().unwrap().to_degrees() - 8.0).abs() < 1e-4);
+        assert!((unit.movement.max_speed() - 4.5).abs() < 1e-4, "top speed 9 su/tick");
+        assert!((unit.movement.turn_rate().unwrap().to_degrees() - 4.0).abs() < 1e-4);
         assert_eq!(unit.turret, None);
         let attack = unit.attack.expect("its missiles");
         assert_eq!(
@@ -127,22 +127,22 @@ mod tests {
         );
         assert_eq!(
             (attack.damage, attack.range, attack.projectile_speed),
-            (45.0, 5.0, Some(14.0))
+            (45.0, 5.0, Some(7.0))
         );
-        assert_eq!(super::super::cycle(&attack), ((2, 2, 4, 22), 30));
+        assert_eq!(super::super::cycle(&attack), ((4, 4, 8, 44), 60));
         assert_eq!(unit.separation_radius, Some(56.0));
         assert_eq!(
             unit.ammo,
             Some(AmmoDef {
                 max: 5,
-                rearm_ticks_per_ammo: 32,
+                rearm_ticks_per_ammo: 64,
                 rearm: Rearm::Assigned
             })
         );
         let recipe = Recipe {
             kind: ObjectKind::Hornet,
             cost: 150,
-            frames: 320,
+            frames: 640,
             requires: &[],
             supplies: 2,
             flux: 0,

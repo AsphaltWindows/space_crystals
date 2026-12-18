@@ -162,14 +162,14 @@ mod tests {
             max: 1,
             start: 1,
             price: 50,
-            frames: 160,
+            frames: 320,
             purchase: PurchaseRule::OnceEnded,
         };
         assert_eq!(unit.stock, Some(stock));
         let recipe = Recipe {
             kind: ObjectKind::DroneOperator,
             cost: 100,
-            frames: 160,
+            frames: 320,
             requires: &[ObjectKind::CareerCampus],
             supplies: 1,
             flux: 0,
@@ -194,7 +194,7 @@ mod tests {
             0,
         );
         assert_eq!(unit.base_def().domain, Domain::Air);
-        assert!((unit.movement.max_speed() - 10.0).abs() < 1e-4, "top speed 10 su/frame");
+        assert!((unit.movement.max_speed() - 5.0).abs() < 1e-4, "top speed 10 su/tick");
         let chopper = ObjectKind::SupplyChopper.def().unit.as_ref().unwrap();
         assert_eq!(unit.movement, chopper.movement, "as the Supply Chopper");
         assert_eq!(

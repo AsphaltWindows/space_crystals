@@ -115,11 +115,11 @@ mod tests {
         assert_eq!(unit.base, UnitBase::WheeledVehicle);
         let movement = MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 128.0,
-            forward_acceleration: Some(1.0),
-            forward_max_speed: 12.0,
-            reverse_acceleration: Some(0.5),
-            reverse_max_speed: 3.0,
-            deceleration: Some(1.0),
+            forward_acceleration: Some(0.25),
+            forward_max_speed: 6.0,
+            reverse_acceleration: Some(0.125),
+            reverse_max_speed: 1.5,
+            deceleration: Some(0.25),
         };
         assert_eq!(unit.movement, movement);
         let fastest = (ObjectKind::ALL.iter())
@@ -127,10 +127,10 @@ mod tests {
             .filter(|unit| unit.base == UnitBase::WheeledVehicle)
             .map(|unit| unit.movement.max_speed())
             .fold(0.0, f32::max);
-        assert_eq!(fastest, 12.0, "the fastest wheeled vehicle in the game");
+        assert_eq!(fastest, 6.0, "the fastest wheeled vehicle in the game");
         let turret = unit.turret.expect("a turret");
         assert!((turret.turn_angle.to_degrees() - 40.0).abs() < 1e-4, "a 40° cone");
-        assert!((turret.turn_rate.to_degrees() - 8.0).abs() < 1e-4, "8° a frame");
+        assert!((turret.turn_rate.to_degrees() - 4.0).abs() < 1e-4, "8° a tick");
         let attack = unit.attack.expect("its mortar");
         assert_eq!(
             (attack.attack_type, attack.target_domain),
@@ -144,9 +144,9 @@ mod tests {
         assert_eq!(0.75 * SU_PER_GU, 48.0, "48 space units");
         assert_eq!(
             (attack.range, attack.min_range, attack.projectile_speed),
-            (6.0, 1.5, Some(8.0))
+            (6.0, 1.5, Some(4.0))
         );
-        assert_eq!(timings(&attack), ((8, 2, 4, 34), 48), "one round per 48 frames");
+        assert_eq!(timings(&attack), ((16, 4, 8, 68), 96), "one round per 48 frames");
         assert!(can_target_ground(attack.attack_type));
         assert_eq!(
             (

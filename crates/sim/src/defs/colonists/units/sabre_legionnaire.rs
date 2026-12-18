@@ -89,10 +89,10 @@ mod tests {
                 target_type: TargetType::SingleTarget,
                 damage: 15.0,
                 range: MELEE_CONTACT_GU,
-                aim_ticks: 3,
-                firing_ticks: 3,
-                cooldown_ticks: 1,
-                reload_ticks: 5,
+                aim_ticks: 6,
+                firing_ticks: 6,
+                cooldown_ticks: 2,
+                reload_ticks: 10,
                 // `factions/colonists/units/legionnaire_sabre.md`: Energy Weapons
                 // (`factions/colonists/structures/fusion_core.md > Research`).
                 upgrade: Some(WeaponUpgrade {

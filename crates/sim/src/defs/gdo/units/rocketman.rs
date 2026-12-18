@@ -108,7 +108,7 @@ mod tests {
             ),
             "as the Peacekeeper"
         );
-        assert_eq!(unit.movement.max_speed(), 3.0, "heavier kit");
+        assert_eq!(unit.movement.max_speed(), 1.5, "heavier kit");
         assert_eq!(unit.unit_control_cost, Some(1));
         let attack = unit.attack.unwrap();
         assert_eq!(
@@ -125,18 +125,18 @@ mod tests {
         assert_eq!(0.5 * SU_PER_GU, 32.0, "an AoERadius of 32 su");
         assert_eq!(
             (attack.damage, attack.range, attack.min_range, attack.projectile_speed),
-            (40.0, 7.0, 2.0, Some(52.0))
+            (40.0, 7.0, 2.0, Some(26.0))
         );
         let cycle = attack.aim_ticks + attack.firing_ticks + attack.cooldown_ticks + attack.reload_ticks;
-        assert_eq!(cycle, 32, "one missile every 32 frames");
+        assert_eq!(cycle, 64, "one missile every 32 frames");
         // `systems/units.md > Infantry relationships > Projectile speeds`: 832 su/s, 52 su a frame.
         let flight =
             |gu: f32| crate::combat::flight_ticks(Vec2::ZERO, Vec2::new(gu * SU_PER_GU, 0.0), attack.projectile_speed);
-        assert_eq!(flight(attack.range), 9, "a missile over its Range of 7 grid units");
+        assert_eq!(flight(attack.range), 18, "a missile over its Range of 7 grid units");
         let lock = unit.target_lock.unwrap();
         assert_eq!(
             flight(lock.lock_range),
-            9,
+            18,
             "a Target Lock missile over its LockRange of 7"
         );
         assert!(
@@ -151,7 +151,7 @@ mod tests {
     fn the_rocketmans_target_lock_follows_the_design() {
         let unit = ObjectKind::Rocketman.def().unit.as_ref().unwrap();
         let lock = unit.target_lock.expect("a Target Lock");
-        assert_eq!((lock.lock_on_ticks, lock.lock_range), (48, 7.0));
+        assert_eq!((lock.lock_on_ticks, lock.lock_range), (96, 7.0));
         let normal = unit.attack.unwrap();
         assert_eq!(lock.lock_range, normal.range, "its LockRange is its Range");
         let locked = crate::combat::target_lock::attrs(&normal, &lock);

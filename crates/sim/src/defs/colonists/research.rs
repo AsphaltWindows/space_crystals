@@ -273,7 +273,7 @@ mod tests {
             let mut previous = None;
             for (i, &tech) in line.techs().iter().enumerate() {
                 let def = tech.def();
-                let (cost, frames) = [(100, 960), (175, 1200), (250, 1440)][i];
+                let (cost, frames) = [(100, 1920), (175, 2400), (250, 2880)][i];
                 assert_eq!(
                     (def.name, def.line, def.level, def.requires, def.requires_structures),
                     (
@@ -295,7 +295,7 @@ mod tests {
         }
     }
 
-    /// The eleven one-offs: no line, nothing required, 150 SC and 960 frames.
+    /// The eleven one-offs: no line, nothing required, 150 SC and 1920 frames.
     #[test]
     fn the_one_offs_follow_the_design() {
         let one_offs = [
@@ -325,7 +325,7 @@ mod tests {
                 (name, None, 0, None, &[][..], 0),
                 "{tech:?}"
             );
-            assert_eq!((def.cost, def.supplies, def.frames), (150, 0, 960), "{tech:?}");
+            assert_eq!((def.cost, def.supplies, def.frames), (150, 0, 1920), "{tech:?}");
         }
     }
 

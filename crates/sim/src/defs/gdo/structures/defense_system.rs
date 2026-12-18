@@ -72,7 +72,7 @@ mod tests {
         assert_eq!(structure.requires, [ObjectKind::RadarStation, ObjectKind::Arsenal]);
         assert_eq!(structure.constructs, [missile_turret::RECIPE]);
         assert!(structure.production.is_none());
-        assert_eq!(RECIPE, super::super::held(ObjectKind::DefenseSystem, 150, 320));
+        assert_eq!(RECIPE, super::super::held(ObjectKind::DefenseSystem, 150, 640));
         let dc = ObjectKind::DeploymentCenter.def().structure.as_ref().unwrap();
         assert!(dc.constructs.contains(&RECIPE));
     }

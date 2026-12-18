@@ -87,7 +87,7 @@ mod tests {
             Some(Recipe {
                 kind: ObjectKind::HeavyPortal,
                 cost: 150,
-                frames: 480,
+                frames: 960,
                 requires: &[],
                 supplies: 0,
                 flux: 0,
@@ -102,7 +102,7 @@ mod tests {
                     Recipe {
                         kind: ObjectKind::SabreLegionnaire,
                         cost: 100,
-                        frames: 240,
+                        frames: 480,
                         requires: &[],
                         supplies: 0,
                         flux: 0,
@@ -110,7 +110,7 @@ mod tests {
                     Recipe {
                         kind: ObjectKind::SlingerMissile,
                         cost: 100,
-                        frames: 240,
+                        frames: 480,
                         requires: &[ObjectKind::ExophysicsEngine],
                         supplies: 0,
                         flux: 0,
@@ -118,7 +118,7 @@ mod tests {
                     Recipe {
                         kind: ObjectKind::Psion,
                         cost: 50,
-                        frames: 240,
+                        frames: 480,
                         requires: &[ObjectKind::PsionicAmplifier],
                         supplies: 0,
                         flux: 150,

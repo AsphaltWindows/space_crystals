@@ -125,8 +125,8 @@ mod tests {
     /// 3×3, ABAC, MaxHP 450, PointArmor 1, FullArmor 9 (the building armour rule's n = 1), SightRange 4, not Groupable,
     /// behind an Armory. Its pool: Recruits walk in at side B and come out of side C, 10 of them,
     /// reserved ones counted. It trains the Seeker of two Recruits for 75 Space Crystals in 320 frames, the
-    /// Hand of Heaven of three for 150 in 480 and the Prayer-mobile of two for 125 in 400 once a Temple
-    /// stands, and the Bastion of four for 250 in 480 once a Grease Pit stands, in that order, out of side C. Recruits build it from outside for 200 Space Crystals in 640 frames with
+    /// Hand of Heaven of three for 150 in 960 and the Prayer-mobile of two for 125 in 800 once a Temple
+    /// stands, and the Bastion of four for 250 in 960 once a Grease Pit stands, in that order, out of side C. Recruits build it from outside for 200 Space Crystals in 1280 frames with
     /// one of them, from 10% HP.
     #[test]
     fn the_junkyard_follows_the_design() {
@@ -150,7 +150,7 @@ mod tests {
                 Recipe {
                     kind: ObjectKind::Seeker,
                     cost: 75,
-                    frames: 320,
+                    frames: 640,
                     requires: &[],
                     supplies: 0,
                     flux: 0,
@@ -158,7 +158,7 @@ mod tests {
                 Recipe {
                     kind: ObjectKind::HandOfHeaven,
                     cost: 150,
-                    frames: 480,
+                    frames: 960,
                     requires: &[],
                     supplies: 0,
                     flux: 0,
@@ -166,7 +166,7 @@ mod tests {
                 Recipe {
                     kind: ObjectKind::PrayerMobile,
                     cost: 125,
-                    frames: 400,
+                    frames: 800,
                     requires: &[ObjectKind::Temple],
                     supplies: 0,
                     flux: 0,
@@ -174,7 +174,7 @@ mod tests {
                 Recipe {
                     kind: ObjectKind::Bastion,
                     cost: 250,
-                    frames: 480,
+                    frames: 960,
                     requires: &[ObjectKind::GreasePit],
                     supplies: 0,
                     flux: 0,
@@ -196,7 +196,7 @@ mod tests {
         let site = structure.site.expect("Recruits build it");
         assert_eq!(
             (site.price, site.frames, site.start_hp, site.builder_goes),
-            (SitePrice::Crystals(200), 640, 0.1, BuilderGoes::Outside)
+            (SitePrice::Crystals(200), 1280, 0.1, BuilderGoes::Outside)
         );
     }
 }

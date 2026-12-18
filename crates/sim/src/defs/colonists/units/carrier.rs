@@ -133,12 +133,12 @@ mod tests {
         };
         assert_eq!(
             (forward_acceleration, omni_directional_acceleration, drag_ratio),
-            (0.3, 0.1, 0.1)
+            (0.075, 0.025, 0.05)
         );
-        assert!((turn_rate.to_degrees() - 4.0).abs() < 1e-4);
+        assert!((turn_rate.to_degrees() - 2.0).abs() < 1e-4);
         // Top speed: its two accelerations over its DragRatio (`systems/units.md > DragMovement`).
         assert!(
-            (unit.movement.max_speed() - 4.0).abs() < 1e-3,
+            (unit.movement.max_speed() - 2.0).abs() < 1e-3,
             "{}",
             unit.movement.max_speed()
         );
@@ -150,7 +150,7 @@ mod tests {
         assert_eq!(
             hold.archetype,
             CarrierArchetype::Hangar {
-                launch_interval: 8,
+                launch_interval: 16,
                 passengers_survive: true
             }
         );
@@ -167,7 +167,7 @@ mod tests {
             unit.service_aboard,
             Some(ServiceAboardDef {
                 repair_per_second: 10.0,
-                charge_frames: 128,
+                charge_frames: 256,
                 overcharge: ObjectKind::ShieldBattery
             })
         );
@@ -175,7 +175,7 @@ mod tests {
         assert!(crate::service_aboard::overcharge(unit.service_aboard.as_ref().unwrap()).is_some());
         assert_eq!(
             (RECIPE.cost, RECIPE.frames, RECIPE.requires),
-            (400, 960, &[ObjectKind::NavigationSpire][..])
+            (400, 1920, &[ObjectKind::NavigationSpire][..])
         );
     }
 }

@@ -190,9 +190,9 @@ fn a_3x3_building_wholly_under_one_circle_takes_about_32_percent_of_a_release() 
     clouds.update(vec![member], 1, &mut events);
     clouds.absorb(0, 600.0, 3);
     let mut hits = Vec::new();
-    release(&mut clouds, &targets, 10, &mut hits, &mut events);
-    assert!(hits.is_empty(), "not due before tick 11");
-    release(&mut clouds, &targets, 11, &mut hits, &mut events);
+    release(&mut clouds, &targets, 18, &mut hits, &mut events);
+    assert!(hits.is_empty(), "not due before tick 19");
+    release(&mut clouds, &targets, 19, &mut hits, &mut events);
     let points = Union::of(&[member]).count() as f32;
     assert!((points - 7_238.2).abs() < 72.0, "within 1% of its exact area: {points}");
     let share = 600.0 * (2_304.0 / points);

@@ -122,13 +122,13 @@ mod tests {
         };
         assert_eq!(
             (forward_acceleration, omni_directional_acceleration, drag_ratio),
-            (0.78, 0.3, 0.12)
+            (0.195, 0.075, 0.06)
         );
-        assert!((turn_rate.to_degrees() - 10.0).abs() < 1e-4, "10° a frame");
-        assert!((unit.movement.max_speed() - 9.0).abs() < 1e-4, "top speed 9 su/frame");
+        assert!((turn_rate.to_degrees() - 5.0).abs() < 1e-4, "10° a tick");
+        assert!((unit.movement.max_speed() - 4.5).abs() < 1e-4, "top speed 9 su/tick");
         let turret = unit.turret.expect("a turret");
         assert!((turret.turn_angle.to_degrees() - 75.0).abs() < 1e-4, "a 75° cone");
-        assert!((turret.turn_rate.to_degrees() - 8.0).abs() < 1e-4, "8° a frame");
+        assert!((turret.turn_rate.to_degrees() - 4.0).abs() < 1e-4, "8° a tick");
         let attack = unit.attack.expect("its laser");
         assert_eq!(
             attack.attack_type,
@@ -142,7 +142,7 @@ mod tests {
             (attack.range, attack.min_range, attack.projectile_speed),
             (5.0, 0.0, None)
         );
-        assert_eq!(timings(&attack), ((2, 1, 3, 10), 16), "12 damage a second");
+        assert_eq!(timings(&attack), ((4, 2, 6, 20), 32), "12 damage a second");
         assert_eq!(
             unit.separation_radius,
             Some(52.0),
@@ -150,7 +150,7 @@ mod tests {
         );
         assert!(52.0 > def.silhouette().unwrap().max_element());
         assert_eq!(
-            unit.air_door_ticks, 16,
+            unit.air_door_ticks, 32,
             "`factions/syndicate/units/phantom.md > Placeholder stats`"
         );
         assert_eq!(

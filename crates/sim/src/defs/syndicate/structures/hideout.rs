@@ -132,9 +132,9 @@ mod tests {
         assert_eq!(
             recipes,
             [
-                (ObjectKind::Agent, 100, 240, &[][..]),
-                (ObjectKind::Guard, 125, 160, optics_lab),
-                (ObjectKind::Grenadier, 150, 160, chemical_plant),
+                (ObjectKind::Agent, 100, 480, &[][..]),
+                (ObjectKind::Guard, 125, 320, optics_lab),
+                (ObjectKind::Grenadier, 150, 320, chemical_plant),
             ]
         );
         assert_eq!(structure.requires, []);
@@ -148,7 +148,7 @@ mod tests {
         let expected = ExpansionDef {
             tier: 1,
             cost: 200,
-            frames: 400,
+            frames: 800,
             start_hp: 0.1,
         };
         assert_eq!((structure.expansion, structure.site), (Some(expected), None));

@@ -110,10 +110,10 @@ mod tests {
         assert_eq!(
             unit.movement,
             MovementAttrs::Drag {
-                forward_acceleration: 0.6,
-                omni_directional_acceleration: 0.2,
-                drag_ratio: 0.1,
-                turn_rate: 12.0 * PI / 180.0,
+                forward_acceleration: 0.15,
+                omni_directional_acceleration: 0.05,
+                drag_ratio: 0.05,
+                turn_rate: 6.0 * PI / 180.0,
             }
         );
         let energy = def.energy.unwrap();
@@ -124,12 +124,12 @@ mod tests {
         let transport = unit.spells[0].on_unit(OnUnitEffect::Transport).unwrap();
         assert_eq!(
             (transport.cost, transport.range, transport.targets, transport.time),
-            (CastCost::PerCapacity(25.0), None, CastTargets::Own, 16)
+            (CastCost::PerCapacity(25.0), None, CastTargets::Own, 32)
         );
         assert_eq!(unit.spells.len(), 1);
         assert_eq!(
             (RECIPE.cost, RECIPE.frames, RECIPE.requires),
-            (125, 400, &[ObjectKind::RelayArray][..])
+            (125, 800, &[ObjectKind::RelayArray][..])
         );
     }
 }

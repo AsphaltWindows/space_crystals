@@ -123,7 +123,7 @@ fn its_shields_dont_regenerate_in_stasis_though_in_a_field() {
     sim.object_mut(SHIELDED).unwrap().shields = Some(0.0);
     frozen(&mut sim, CASTER, SHIELDED, |sim| shields(sim, SHIELDED));
     step(&mut sim, Vec::new());
-    assert_eq!(shields(&sim, SHIELDED), 0.375);
+    assert_eq!(shields(&sim, SHIELDED), 0.1875);
 }
 
 /// Nor does its HP heal within a Healing area (`crate::hp_restoration::healing`).

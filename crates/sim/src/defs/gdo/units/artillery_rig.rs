@@ -151,7 +151,7 @@ mod tests {
             6.0,
             3,
         );
-        assert_eq!(mobile.movement.max_speed(), 4.0);
+        assert_eq!(mobile.movement.max_speed(), 2.0);
         assert_eq!((mobile.attack, mobile.turret), (None, None));
         let deployed = super::super::assert_stat_block(
             ObjectKind::ArtilleryRigDeployed,
@@ -168,7 +168,7 @@ mod tests {
         assert_eq!((still, back), ((0.0, Some(0.0)), Some(0.0)), "it cannot move");
         let turret = deployed.turret.expect("its gun");
         assert_eq!(turret.turn_angle, 2.0 * PI);
-        assert!((turret.turn_rate.to_degrees() - 3.0).abs() < 1e-4);
+        assert!((turret.turn_rate.to_degrees() - 1.5).abs() < 1e-4);
         let attack = deployed.attack.expect("its shell");
         let area = TargetType::AoE {
             radius: 1.0,
@@ -181,12 +181,12 @@ mod tests {
         assert_eq!((attack.damage, attack.range, attack.min_range), (300.0, 12.0, 3.0));
         assert_eq!(
             (attack.projectile_speed, cycle(&attack)),
-            (None, ((16, 16, 8, 64), 104))
+            (None, ((32, 32, 16, 128), 208))
         );
         let recipe = Recipe {
             kind: ObjectKind::ArtilleryRig,
             cost: 250,
-            frames: 480,
+            frames: 960,
             requires: &[ObjectKind::AdvancedMechanics],
             supplies: 5,
             flux: 0,
@@ -195,7 +195,7 @@ mod tests {
         let deploy = |into| {
             Some(VehicleDeploy {
                 into,
-                frames: 48,
+                frames: 96,
                 targeted: false,
             })
         };

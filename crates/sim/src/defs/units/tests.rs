@@ -1,6 +1,6 @@
 use super::*;
 use crate::nav::NavClass;
-use crate::units::per_sec;
+use crate::units::{per_sec, per_sec2};
 
 #[test]
 fn every_base_has_its_def() {
@@ -70,12 +70,12 @@ fn nav_classes_follow_domain_and_rugged_terrain() {
 #[test]
 fn drag_top_speed_balances_thrust_and_drag() {
     let drag = MovementAttrs::Drag {
-        forward_acceleration: 0.3,
-        omni_directional_acceleration: 0.6,
+        forward_acceleration: per_sec2(76.8),
+        omni_directional_acceleration: per_sec2(153.6),
         drag_ratio: per_sec(1.6),
-        turn_rate: 0.5,
+        turn_rate: per_sec(8.0),
     };
-    assert!((drag.max_speed() - 9.0).abs() < 1e-5);
-    assert_eq!(drag.turn_rate(), Some(0.5));
+    assert!((drag.max_speed() - per_sec(144.0)).abs() < 1e-5);
+    assert_eq!(drag.turn_rate(), Some(per_sec(8.0)));
     assert_eq!(drag.model(), MovementModel::Drag);
 }

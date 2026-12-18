@@ -40,7 +40,7 @@ fn infantry_and_ground_vehicles_set_mines_off() {
 }
 
 /// A mine (1) of player 1's: an own Peacekeeper on it sets nothing off, nor an enemy one whose centre is 33 su from its
-/// centre, its shape well within the radius; at 31 su, the step sets its fuse 8 ticks on, and it is due in that tick, not before, wherever the
+/// centre, its shape well within the radius; at 31 su, the step sets its fuse 16 ticks on, and it is due in that tick, not before, wherever the
 /// Peacekeeper went.
 #[test]
 fn an_enemy_within_the_radius_sets_the_fuse() {
@@ -55,14 +55,14 @@ fn an_enemy_within_the_radius_sets_the_fuse() {
     assert_eq!(objects[&ObjectId(1)].fuse, None, "an own unit, and an enemy 33 su away");
     objects.get_mut(&ObjectId(3)).unwrap().pos.x = 31.0;
     assert_eq!(step(&mut objects, ObjectId(9), 10), []);
-    assert_eq!(objects[&ObjectId(1)].fuse, Some(18));
+    assert_eq!(objects[&ObjectId(1)].fuse, Some(26));
     objects.get_mut(&ObjectId(3)).unwrap().pos.x = 500.0;
-    assert_eq!(step(&mut objects, ObjectId(9), 17), []);
-    assert_eq!(step(&mut objects, ObjectId(9), 18), [ObjectId(1)]);
-    let blast = blast(&objects[&ObjectId(1)], &mine(), 18);
+    assert_eq!(step(&mut objects, ObjectId(9), 25), []);
+    assert_eq!(step(&mut objects, ObjectId(9), 26), [ObjectId(1)]);
+    let blast = blast(&objects[&ObjectId(1)], &mine(), 26);
     assert_eq!(
         (blast.to, blast.damage, blast.radius, blast.domain, blast.lands_at),
-        (Vec2::ZERO, 200.0, 64.0, TargetDomain::Ground, 18)
+        (Vec2::ZERO, 200.0, 64.0, TargetDomain::Ground, 26)
     );
 }
 

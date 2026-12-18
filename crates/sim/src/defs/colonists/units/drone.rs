@@ -106,15 +106,15 @@ mod tests {
         assert_eq!(
             unit.movement,
             MovementAttrs::Drag {
-                forward_acceleration: 0.9,
-                omni_directional_acceleration: 0.3,
-                drag_ratio: 0.15,
-                turn_rate: PI / 4.0,
+                forward_acceleration: 0.225,
+                omni_directional_acceleration: 0.075,
+                drag_ratio: 0.075,
+                turn_rate: PI / 8.0,
             }
         );
         assert_eq!(unit.movement.model(), MovementModel::Drag);
-        assert_eq!(unit.movement.max_speed(), 8.0);
-        assert_eq!(unit.movement.turn_rate(), Some(PI / 4.0));
+        assert_eq!(unit.movement.max_speed(), 4.0);
+        assert_eq!(unit.movement.turn_rate(), Some(PI / 8.0));
         assert_eq!((unit.turret, unit.attack), (None, None));
         assert!(def.structure.is_none());
     }

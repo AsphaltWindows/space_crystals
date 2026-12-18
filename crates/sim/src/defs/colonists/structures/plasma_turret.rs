@@ -97,10 +97,10 @@ mod tests {
             )
         );
         assert_eq!((a.damage, a.range, a.min_range), (20.0, 6.0, 0.0));
-        assert_eq!(a.aim_ticks + a.firing_ticks + a.cooldown_ticks + a.reload_ticks, 20);
+        assert_eq!(a.aim_ticks + a.firing_ticks + a.cooldown_ticks + a.reload_ticks, 40);
         assert_eq!(
             (RECIPE.cost, RECIPE.frames, RECIPE.requires),
-            (150, 400, &[ObjectKind::FusionCore][..])
+            (150, 800, &[ObjectKind::FusionCore][..])
         );
     }
 }

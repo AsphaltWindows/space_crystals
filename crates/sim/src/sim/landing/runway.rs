@@ -124,6 +124,7 @@ mod tests {
     use crate::orders::{OrderKind, Target};
     use crate::production::Runway;
     use crate::scenario::SpawnAt;
+    use crate::units::secs;
     use crate::testing::{ScenarioBuilder, TestSim};
     use crate::units::TilePos;
 
@@ -188,8 +189,8 @@ mod tests {
         t
     }
 
-    /// `factions/cults/units/pilgrim.md > On the runway`: it flies to that Airstrip and lands along its runway (32
-    /// frames, an air target meanwhile); then a ground target that holds fire (`systems/mechanics/aircraft_landing.md >
+    /// `factions/cults/units/pilgrim.md > On the runway`: it flies to that Airstrip and lands along its runway (2
+    /// seconds, an air target meanwhile); then a ground target that holds fire (`systems/mechanics/aircraft_landing.md >
     /// Landed aircraft (every archetype)`).
     #[test]
     fn ordered_onto_its_airstrip_a_pilgrim_lines_up_and_lands_along_the_runway_in_32_frames() {
@@ -205,7 +206,7 @@ mod tests {
             "lined up, facing C"
         );
         let mut last = o.pos;
-        for frame in 1..32 {
+        for frame in 1..secs(2.0) {
             t.step();
             let o = t.sim().object(PILGRIM).unwrap();
             assert!(!landing::down(o), "frame {frame}");
@@ -223,7 +224,7 @@ mod tests {
         t.step();
         let o = t.sim().object(PILGRIM).unwrap();
         let half = ObjectKind::Pilgrim.def().half_extents().unwrap();
-        assert!(landing::down(o), "down in 32 frames");
+        assert!(landing::down(o), "down in 2 seconds");
         assert_eq!(o.pos, runway.start(half), "where a new one appears");
         assert_eq!(object_domain(o), Domain::Ground, "a ground target");
         assert!(!crate::aircraft::may_fire(o), "it holds fire");

@@ -107,7 +107,7 @@ mod tests {
         let expansion = ExpansionDef {
             tier: 3,
             cost: 300,
-            frames: 640,
+            frames: 1280,
             start_hp: 0.1,
         };
         let kind = ObjectKind::AerospaceAssembly;
@@ -120,9 +120,9 @@ mod tests {
         assert_eq!(
             rows,
             [
-                (ObjectKind::Phantom, 175, 320, &[ObjectKind::OpticsLab][..]),
-                (ObjectKind::Specter, 200, 400, &specter[..]),
-                (ObjectKind::Prism, 250, 480, &[ObjectKind::OrbitalCommand][..]),
+                (ObjectKind::Phantom, 175, 640, &[ObjectKind::OpticsLab][..]),
+                (ObjectKind::Specter, 200, 800, &specter[..]),
+                (ObjectKind::Prism, 250, 960, &[ObjectKind::OrbitalCommand][..]),
             ]
         );
         let tunnel_space = recipes.map(|r| r.kind.def().unit.as_ref().and_then(|unit| unit.tunnel_space_cost));

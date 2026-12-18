@@ -98,7 +98,7 @@ mod tests {
         let site = structure.site.unwrap();
         assert_eq!(
             (site.price, site.frames, site.start_hp, site.builder_goes),
-            (SitePrice::Crystals(100), 320, 0.1, BuilderGoes::ThroughDoor)
+            (SitePrice::Crystals(100), 640, 0.1, BuilderGoes::ThroughDoor)
         );
         let hold = BUNKER.hold.unwrap();
         let doors = hold.doors.unwrap();

@@ -96,7 +96,7 @@ mod tests {
         assert_eq!(production.recipes, [hornet::RECIPE, dragonfly::RECIPE]);
         let support = AirfieldDef {
             capacity: 4,
-            landing_ticks: 16,
+            landing_ticks: 32,
             slot_offset_su: 48.0,
         };
         assert_eq!(structure.airfield, Some(support));
@@ -111,6 +111,6 @@ mod tests {
             "apart from the next"
         );
         assert!(AIRFIELD.doors().is_none() && structure.constructs.is_empty());
-        assert_eq!(RECIPE, super::super::held(ObjectKind::Airfield, 250, 480));
+        assert_eq!(RECIPE, super::super::held(ObjectKind::Airfield, 250, 960));
     }
 }

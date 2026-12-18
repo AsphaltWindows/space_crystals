@@ -187,24 +187,24 @@ mod tests {
     }
 
     /// Straight in at MaxSpeed from 20 grid units: it flies at MaxSpeed, slows to IdleSpeed by `Air::approach_gu` and
-    /// the 0.6 su/frame² of its Deceleration, and flies the rest at IdleSpeed, stopping on its spot within a tick's
+    /// the 0.15 su/frame² of its Deceleration, and flies the rest at IdleSpeed, stopping on its spot within a tick's
     /// flight of IdleSpeed, never slower than IdleSpeed nor faster than MaxSpeed.
     #[test]
     fn straight_in_it_slows_to_idle_speed_and_stops_over_its_spot() {
         let spot = Vec2::new(2000.0, 1000.0);
-        let (ticks, speeds, facing) = fly_in(spot - Vec2::new(1280.0, 0.0), 0.0, 14.0, spot, 400).unwrap();
+        let (ticks, speeds, facing) = fly_in(spot - Vec2::new(1280.0, 0.0), 0.0, 7.0, spot, 800).unwrap();
         assert!(
-            speeds.iter().all(|&v| (6.0 - 1e-4..=14.0 + 1e-4).contains(&v)),
+            speeds.iter().all(|&v| (3.0 - 1e-4..=7.0 + 1e-4).contains(&v)),
             "{speeds:?}"
         );
-        let idle = speeds.iter().rev().take_while(|&&v| v <= 6.0 + 1e-4).count();
+        let idle = speeds.iter().rev().take_while(|&&v| v <= 3.0 + 1e-4).count();
         assert!(
-            (15..=25).contains(&idle),
+            (30..=50).contains(&idle),
             "its last {idle} ticks at IdleSpeed: {speeds:?}"
         );
-        assert_eq!(speeds.first(), Some(&14.0));
+        assert_eq!(speeds.first(), Some(&7.0));
         assert!(facing.abs() < 1e-4, "it came in heading east: {facing}");
-        assert!(ticks < 120, "{ticks}");
+        assert!(ticks < 240, "{ticks}");
     }
 
     /// From every heading, in steps of 15°, and from either side and behind, near and far, at IdleSpeed and MaxSpeed:
@@ -213,19 +213,19 @@ mod tests {
     fn it_lands_from_any_heading() {
         let spot = Vec2::new(3000.0, 3000.0);
         for (from, speed) in [
-            (Vec2::new(-600.0, 0.0), 14.0),
-            (Vec2::new(0.0, 90.0), 6.0),
-            (Vec2::new(20.0, 10.0), 14.0),
+            (Vec2::new(-600.0, 0.0), 7.0),
+            (Vec2::new(0.0, 90.0), 3.0),
+            (Vec2::new(20.0, 10.0), 7.0),
         ] {
             for step in 0..24 {
                 let facing = math::wrap_angle(step as f32 * math::PI / 12.0);
-                let arrival = fly_in(spot + from, facing, speed, spot, 600);
+                let arrival = fly_in(spot + from, facing, speed, spot, 1200);
                 let (ticks, speeds, _) = arrival.unwrap_or_else(|| panic!("from {from}, facing {facing}: never"));
                 assert!(
-                    speeds.last().is_none_or(|&v| v <= 6.0 + 1e-4),
+                    speeds.last().is_none_or(|&v| v <= 3.0 + 1e-4),
                     "at IdleSpeed: {speeds:?}"
                 );
-                assert!(ticks <= 300, "from {from}, facing {facing}: {ticks} ticks");
+                assert!(ticks <= 600, "from {from}, facing {facing}: {ticks} ticks");
             }
         }
     }

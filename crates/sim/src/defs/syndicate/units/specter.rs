@@ -125,11 +125,11 @@ mod tests {
         let unit = def.unit.as_ref().unwrap();
         assert_eq!((unit.base, unit.base_def().domain), (UnitBase::Glider, Domain::Air));
         let glider = MovementAttrs::Glider {
-            idle_speed: 6.0,
-            max_speed: 11.0,
-            acceleration: Some(0.5),
-            deceleration: Some(0.5),
-            max_centripetal_acceleration: 0.5,
+            idle_speed: 3.0,
+            max_speed: 5.5,
+            acceleration: Some(0.125),
+            deceleration: Some(0.125),
+            max_centripetal_acceleration: 0.125,
             idle_circle_gu: None,
         };
         assert_eq!(unit.movement, glider);
@@ -146,20 +146,20 @@ mod tests {
         assert_eq!((attack.target_type, attack.damage), (blast, 400.0));
         assert_eq!(1.25 * SU_PER_GU, 80.0, "80 space units");
         assert_eq!((attack.range, attack.min_range), (1.0, 0.0));
-        assert_eq!((attack.projectile_speed, attack.fall_ticks), (None, Some(24)));
+        assert_eq!((attack.projectile_speed, attack.fall_ticks), (None, Some(48)));
         for to in [Vec2::new(SU_PER_GU, 0.0), Vec2::new(SU_PER_GU / 2.0, 0.0), Vec2::ZERO] {
-            assert_eq!(flight_of(&attack, Vec2::ZERO, to), 24, "a 24-frame fall to {to}");
+            assert_eq!(flight_of(&attack, Vec2::ZERO, to), 48, "a 48-frame fall to {to}");
         }
         assert!(can_target_ground(attack.attack_type));
-        assert_eq!(timings(&attack).0, (2, 2, 4, 0));
+        assert_eq!(timings(&attack).0, (4, 4, 8, 0));
         let ammo = AmmoDef {
             max: 1,
-            rearm_ticks_per_ammo: 160,
+            rearm_ticks_per_ammo: 320,
             rearm: Rearm::Network {
                 service: ObjectKind::Vault,
             },
         };
-        assert_eq!((unit.ammo, unit.air_door_ticks), (Some(ammo), 24));
+        assert_eq!((unit.ammo, unit.air_door_ticks), (Some(ammo), 48));
         assert_eq!(unit.separation_radius, Some(64.0));
         assert!(64.0 > def.silhouette().unwrap().max_element());
         assert_eq!(

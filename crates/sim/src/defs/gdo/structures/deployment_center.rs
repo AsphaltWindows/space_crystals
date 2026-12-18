@@ -122,19 +122,19 @@ mod tests {
         assert_eq!(
             structure.constructs,
             [
-                recipe(ObjectKind::Generator, 100, 240),
-                recipe(ObjectKind::Barracks, 200, 160),
-                recipe(ObjectKind::ExtractionFacility, 200, 320),
-                recipe(ObjectKind::SupplyTower, 150, 320),
-                recipe(ObjectKind::Arsenal, 150, 320),
-                recipe(ObjectKind::CareerCampus, 150, 320),
-                recipe(ObjectKind::Factory, 250, 480),
-                recipe(ObjectKind::RadarStation, 150, 320),
-                recipe(ObjectKind::AdvancedMechanics, 200, 400),
-                recipe(ObjectKind::Airfield, 250, 480),
-                recipe(ObjectKind::PropulsionLabs, 200, 400),
-                recipe(ObjectKind::IndustrialPowerplant, 250, 480),
-                recipe(ObjectKind::DefenseSystem, 150, 320),
+                recipe(ObjectKind::Generator, 100, 480),
+                recipe(ObjectKind::Barracks, 200, 320),
+                recipe(ObjectKind::ExtractionFacility, 200, 640),
+                recipe(ObjectKind::SupplyTower, 150, 640),
+                recipe(ObjectKind::Arsenal, 150, 640),
+                recipe(ObjectKind::CareerCampus, 150, 640),
+                recipe(ObjectKind::Factory, 250, 960),
+                recipe(ObjectKind::RadarStation, 150, 640),
+                recipe(ObjectKind::AdvancedMechanics, 200, 800),
+                recipe(ObjectKind::Airfield, 250, 960),
+                recipe(ObjectKind::PropulsionLabs, 200, 800),
+                recipe(ObjectKind::IndustrialPowerplant, 250, 960),
+                recipe(ObjectKind::DefenseSystem, 150, 640),
             ]
         );
         let requires = |i: usize| crate::tech::recipe_requires(&structure.constructs[i]).collect::<Vec<_>>();

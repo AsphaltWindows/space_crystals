@@ -70,7 +70,7 @@ mod tests {
         let recipe = Recipe {
             kind: ObjectKind::IndustrialPowerplant,
             cost: 250,
-            frames: 480,
+            frames: 960,
             requires: &[],
             supplies: 0,
             flux: 0,

@@ -18,7 +18,7 @@ use crate::progress::Progress;
 use crate::scenario::SpawnAt;
 use crate::sim::Sim;
 use crate::testing::ScenarioBuilder;
-use crate::units::TilePos;
+use crate::units::{TilePos, per_sec};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -29,7 +29,7 @@ const GU: f32 = 64.0;
 /// The HP the damaged units start the tick with.
 const HP: f32 = 10.0;
 /// The Tent's 2 HP a second, a tick: exact in an `f32`.
-const TENT_TICK: f32 = 0.125;
+const TENT_TICK: f32 = per_sec(2.0);
 
 /// A game of two GDO players on a 24 × 24 map, with `spawns` (each `(kind, owner, offset from AT)`, from id 1), every
 /// unit damaged to [`HP`], after its first tick.

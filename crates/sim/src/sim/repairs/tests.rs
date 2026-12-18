@@ -90,7 +90,7 @@ fn gap(sim: &Sim, id: ObjectId) -> f32 {
 
 /// `factions/cults/units/recruit.md > Repair`: Recruits repair their own buildings and vehicles, and two of them
 /// repair a vehicle and follow it when it drives off. A Seeker at a quarter of its
-/// 120 HP: the two walk to it and repair it, 0.75 HP a tick each (its 120 HP in half its recipe's 320 frames); it
+/// 120 HP: the two walk to it and repair it, 0.375 HP a tick each (its 120 HP in half its recipe's 640 ticks); it
 /// drives 800 su east, and they follow it, their Repairs on all the way; once it stops they catch up, within reach of
 /// it, and repair it to full, and stop. Its price is half the recipe's 75 Space Crystals, a crystal every 3.2 HP: 28
 /// from 30 HP to 120, however the work was split.
@@ -107,11 +107,11 @@ fn two_recruits_repair_a_vehicle_and_follow_it_when_it_drives_off() {
     );
     let mut before = hp(&sim, VEHICLE);
     let mut at_work = false;
-    for _ in 0..200 {
+    for _ in 0..400 {
         step(&mut sim, &mut invariants, Vec::new());
         let gained = hp(&sim, VEHICLE) - before;
         before = hp(&sim, VEHICLE);
-        if (gained - 1.5).abs() < 1e-4 {
+        if (gained - 0.75).abs() < 1e-4 {
             at_work = true;
             break;
         }
@@ -132,7 +132,7 @@ fn two_recruits_repair_a_vehicle_and_follow_it_when_it_drives_off() {
     {
         step(&mut sim, &mut invariants, Vec::new());
         ticks += 1;
-        assert!(ticks < 400, "it gets there");
+        assert!(ticks < 800, "it gets there");
         for recruit in RECRUITS {
             assert!(
                 repairs_it(&sim, recruit),
@@ -147,7 +147,7 @@ fn two_recruits_repair_a_vehicle_and_follow_it_when_it_drives_off() {
     while hp(&sim, VEHICLE) < max {
         step(&mut sim, &mut invariants, Vec::new());
         ticks += 1;
-        assert!(ticks < 800, "repaired to full: {}", hp(&sim, VEHICLE));
+        assert!(ticks < 1600, "repaired to full: {}", hp(&sim, VEHICLE));
     }
     assert!(sim.objects[&VEHICLE].pos.distance(driven) < 16.0, "it stood");
     for recruit in RECRUITS {
@@ -164,7 +164,7 @@ fn two_recruits_repair_a_vehicle_and_follow_it_when_it_drives_off() {
 
 /// Gliders can't be repaired, as they can't stop: told by the movement (`repair::is_vehicle`),
 /// not by the name nor by what builds it. A damaged Sparrow, a glider, with its recipe (the Airstrip's: 75 Space
-/// Crystals and 320 frames, as the Seeker's at the Junkyard) is refused by the gate; so is the Seeker once it glides
+/// Crystals and 640 ticks, as the Seeker's at the Junkyard) is refused by the gate; so is the Seeker once it glides
 /// (a test def with the Sparrow's movement), and a driving Seeker is taken.
 #[test]
 fn the_gate_refuses_a_glider_by_its_movement() {

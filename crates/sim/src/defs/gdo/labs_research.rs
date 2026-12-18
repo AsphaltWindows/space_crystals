@@ -89,7 +89,7 @@ mod tests {
         for tech in [Tech::AutomatedRearming, Tech::ExpandedCargoBay] {
             let def = tech.def();
             assert_eq!((def.line, def.level, def.requires), (None, 0, None), "{tech:?}");
-            assert_eq!((def.cost, def.supplies, def.frames), (150, 4, 960), "{tech:?}");
+            assert_eq!((def.cost, def.supplies, def.frames), (150, 4, 1920), "{tech:?}");
             assert!(def.requires_structures.is_empty(), "{tech:?}");
             assert!(offered().offers(tech), "{tech:?}");
         }
@@ -101,7 +101,7 @@ mod tests {
         let halved = kinds.iter().map(|&kind| (kind, time.frames(rearm(kind))));
         assert_eq!(
             halved.collect::<Vec<_>>(),
-            [(ObjectKind::Hornet, 16), (ObjectKind::Dragonfly, 32)]
+            [(ObjectKind::Hornet, 32), (ObjectKind::Dragonfly, 64)]
         );
         let &[Effect::Places { kinds, places }] = Tech::ExpandedCargoBay.def().effects else {
             panic!("more places");
@@ -132,7 +132,7 @@ mod tests {
             assert!(def.name.starts_with(line.name()), "{tech:?}");
             (def.cost, def.supplies, def.frames)
         });
-        assert_eq!(prices, [(100, 0, 960), (175, 4, 1200), (250, 8, 1440)]);
+        assert_eq!(prices, [(100, 0, 1920), (175, 4, 2400), (250, 8, 2880)]);
         assert_eq!(
             [l1, l2, l3].map(|tech| tech.def().requires_structures),
             [&[][..], &[ObjectKind::SupplyTower], &[ObjectKind::IndustrialPowerplant]]

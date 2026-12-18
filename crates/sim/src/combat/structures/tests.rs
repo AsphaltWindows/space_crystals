@@ -1,8 +1,8 @@
-//! The turret's fire, through the whole sim: its rate (one shot per 24 ticks, 16 damage a
+//! The turret's fire, through the whole sim: its rate (one shot per 48 ticks, 16 damage a
 //! second against armour 0) and its Universal domain against a test air unit (`defs::test_defs`); and its own pick:
 //! threatening targets first, the one it engages kept, ties by id, nothing of its own side, neutral or while
 //! auto-targeting is off, a manned Garrison as a threat; and its barrel. The turret stands in its Tunnel's area, where
-//! it is active: it rises at its first target, 8 ticks before it aims.
+//! it is active: it rises at its first target, 16 ticks before it aims.
 
 use glam::Vec2;
 
@@ -113,19 +113,19 @@ fn died(t: &TestSim, id: ObjectId) -> Option<Tick> {
         .find_map(|(tick, e)| matches!(e, SimEvent::Died { id: dead, .. } if *dead == id).then_some(*tick))
 }
 
-/// 24 − 1 = 23 a shot against its 120 HP and PointArmor 1 (six shots: 120 over 23 is 5.2), one shot every 24 ticks :
+/// 24 − 1 = 23 a shot against its 120 HP and PointArmor 1 (six shots: 120 over 23 is 5.2), one shot every 48 ticks:
 /// each a red laser from the turret's centre to the Guard's.
 #[test]
 fn a_turret_kills_a_guard_in_six_shots() {
     let guard = ObjectId(2);
     let at = east(ObjectKind::Guard, 4.0);
     let mut t = field(&[(ObjectKind::Guard, Some(P2), at)]);
-    t.run(150);
+    t.run(300);
     let hits = hits_on(&t, guard);
     let first = hits.first().expect("hit").0;
-    let expected: Vec<(Tick, f32)> = (0..6).map(|i| (first + 24 * i, 23.0)).collect();
+    let expected: Vec<(Tick, f32)> = (0..6).map(|i| (first + 48 * i, 23.0)).collect();
     assert_eq!(hits, expected);
-    assert_eq!(died(&t, guard), Some(first + 120), "the sixth shot kills");
+    assert_eq!(died(&t, guard), Some(first + 240), "the sixth shot kills");
     let lasers = (t.events().iter()).filter(|(_, e)| {
         *e == SimEvent::Attacked {
             attacker: TURRET,
@@ -139,7 +139,7 @@ fn a_turret_kills_a_guard_in_six_shots() {
 }
 
 /// The firing rate against armour 0 (a Guard given none, and HP enough to last, at the far end of the turret's Range:
-/// its near edge 5 grid units from the turret's centre): 10 shots of 24 in 240 ticks, 15 seconds at 16 ticks a second.
+/// its near edge 5 grid units from the turret's centre): 10 shots of 24 in 480 ticks, 15 seconds at 32 ticks a second.
 #[test]
 fn it_deals_16_damage_a_second_against_armour_0() {
     let _bare = TestDef::set(ObjectDef {
@@ -149,11 +149,11 @@ fn it_deals_16_damage_a_second_against_armour_0() {
     });
     let guard = ObjectId(2);
     let mut t = field(&[(ObjectKind::Guard, Some(P2), east(ObjectKind::Guard, 4.5))]);
-    t.run(300);
+    t.run(600);
     let hits = hits_on(&t, guard);
     let first = hits.first().expect("hit").0;
     let window: Vec<f32> = (hits.iter())
-        .filter(|(tick, _)| (first..first + 240).contains(tick))
+        .filter(|(tick, _)| (first..first + 480).contains(tick))
         .map(|&(_, damage)| damage)
         .collect();
     assert_eq!(window, [24.0; 10]);
@@ -167,7 +167,7 @@ fn its_universal_laser_hits_an_air_unit() {
     let _flyer = TestDef::unit(ObjectKind::Peacekeeper, |unit| unit.base = UnitBase::HoverCraft);
     let flyer = ObjectId(2);
     let mut t = field(&[(ObjectKind::Peacekeeper, Some(P2), east(ObjectKind::Peacekeeper, 3.0))]);
-    t.run(60);
+    t.run(120);
     assert_eq!(shots(&t).first().map(|&(_, target)| target), Some(flyer));
     assert!(hits_on(&t, flyer).iter().any(|&(_, damage)| damage > 0.0));
 }
@@ -181,7 +181,7 @@ fn it_shoots_what_threatens_it_first() {
         (ObjectKind::Drone, Some(P2), east(ObjectKind::Drone, 1.0)),
         (ObjectKind::Guard, Some(P2), south(ObjectKind::Guard, 4.0)),
     ]);
-    t.run(200);
+    t.run(400);
     let targets: Vec<ObjectId> = shots(&t).into_iter().map(|(_, target)| target).collect();
     assert_eq!(
         targets[..7],
@@ -212,11 +212,11 @@ fn it_shoots_a_manned_garrison_before_a_nearer_harmless_unit() {
         t.run_until(1);
         assert_eq!(t.sim().object(garrison).map(|o| o.kind), Some(ObjectKind::Garrison));
         while manned && t.sim().held_in(garrison).is_empty() {
-            assert!(t.sim().tick() < 100, "the Militant walks in");
+            assert!(t.sim().tick() < 200, "the Militant walks in");
             t.step();
         }
         let on = t.sim().tick() + 1;
-        t.debug_at(on, DebugCommand::SetAutoTargeting { on: true }).run(40);
+        t.debug_at(on, DebugCommand::SetAutoTargeting { on: true }).run(80);
         let expected = if manned { garrison } else { drone };
         assert_eq!(
             shots(&t).first().map(|&(_, target)| target),
@@ -236,12 +236,12 @@ fn it_keeps_its_target_and_breaks_ties_by_id() {
         (ObjectKind::Guard, Some(P2), east(ObjectKind::Guard, 4.0)),
         (ObjectKind::Guard, Some(P2), south(ObjectKind::Guard, 4.0)),
     ]);
-    t.run(20);
+    t.run(40);
     assert_eq!(shots(&t).first().map(|&(_, target)| target), Some(east_guard));
     let near = Vec2::new(CENTRE.x, NEAR_EDGE - gu(0.5) - 18.0);
-    t.spawn_unit_at(21, ObjectKind::Guard, P2, near)
-        .order_at(22, P2, &[late], OrderKind::Hold, false);
-    t.run(330);
+    t.spawn_unit_at(42, ObjectKind::Guard, P2, near)
+        .order_at(44, P2, &[late], OrderKind::Hold, false);
+    t.run(660);
     let targets: Vec<ObjectId> = shots(&t).into_iter().map(|(_, target)| target).collect();
     assert_eq!(
         targets[..6],
@@ -261,19 +261,19 @@ fn it_shoots_neither_friends_nor_neutrals_nor_without_auto_targeting() {
         (ObjectKind::Guard, Some(P1), east(ObjectKind::Guard, 1.0)),
         (ObjectKind::Guard, None, south(ObjectKind::Guard, 1.0)),
     ]);
-    t.run(100);
+    t.run(200);
     assert_eq!(shots(&t), []);
     let mut t = field(&[(ObjectKind::Guard, Some(P2), east(ObjectKind::Guard, 4.0))]);
-    t.without_auto_targeting().run(100);
+    t.without_auto_targeting().run(200);
     assert_eq!(shots(&t), []);
 }
 
 /// Its barrel, the facing the client draws, points at what it fires at: south at a Guard south of it. (It rises from
-/// tick 2, aims from tick 11 and fires in tick 15.)
+/// tick 2, aims from tick 19 and fires in tick 28.)
 #[test]
 fn its_barrel_faces_its_target() {
     let mut t = field(&[(ObjectKind::Guard, Some(P2), south(ObjectKind::Guard, 2.0))]);
-    t.run(20);
+    t.run(40);
     assert_eq!(shots(&t).len(), 1);
     let facing = t.sim().object(TURRET).expect("standing").facing;
     assert!((facing - PI / 2.0).abs() < 1e-6, "{facing}");

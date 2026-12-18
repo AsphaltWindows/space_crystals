@@ -123,12 +123,12 @@ mod tests {
                 (unit.base, unit.beacon_capacity_cost),
                 (UnitBase::HeavyInfantry, Some(2))
             );
-            assert!(matches!(unit.movement, MovementAttrs::Stride { max_speed, .. } if max_speed == 4.5));
+            assert!(matches!(unit.movement, MovementAttrs::Stride { max_speed, .. } if max_speed == 2.25));
             assert_eq!(unit.rugged_terrain_defense_bonus, None, "{kind:?}");
             let toggle = unit.mode_toggle.unwrap();
             assert_eq!(
                 (toggle.forms, toggle.ticks, toggle.keeps_reloads),
-                ([ObjectKind::SlingerMissile, ObjectKind::SlingerRifle], 4, true)
+                ([ObjectKind::SlingerMissile, ObjectKind::SlingerRifle], 8, true)
             );
         }
         let salvo = ObjectKind::SlingerMissile.def().unit.as_ref().unwrap().attack.unwrap();
@@ -139,19 +139,19 @@ mod tests {
                 salvo.hit_count,
                 salvo.hit_interval
             ),
-            (AttackType::HeadDisjointed, TargetDomain::Air, 3, 2)
+            (AttackType::HeadDisjointed, TargetDomain::Air, 3, 4)
         );
         assert_eq!(
             (salvo.damage, salvo.range, salvo.projectile_speed),
-            (6.0, 6.0, Some(16.0))
+            (6.0, 6.0, Some(8.0))
         );
         let cycle = salvo.aim_ticks + salvo.firing_ticks + salvo.cooldown_ticks + salvo.reload_ticks;
-        assert_eq!(cycle, 24);
+        assert_eq!(cycle, 48);
         let rifle = ObjectKind::SlingerRifle.def().unit.as_ref().unwrap().attack;
         assert_eq!(rifle, ObjectKind::RifleLegionnaire.def().unit.as_ref().unwrap().attack);
         assert_eq!(
             (RECIPE.cost, RECIPE.frames, RECIPE.requires),
-            (100, 240, &[ObjectKind::ExophysicsEngine][..])
+            (100, 480, &[ObjectKind::ExophysicsEngine][..])
         );
     }
 }

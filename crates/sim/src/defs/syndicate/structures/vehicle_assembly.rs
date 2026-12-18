@@ -124,7 +124,7 @@ mod tests {
         let expansion = ExpansionDef {
             tier: 2,
             cost: 250,
-            frames: 480,
+            frames: 960,
             start_hp: 0.1,
         };
         let kind = ObjectKind::VehicleAssembly;
@@ -161,10 +161,10 @@ mod tests {
         assert_eq!(
             rows,
             [
-                (ObjectKind::AssaultBike, 125, 240, &[][..]),
-                (ObjectKind::Shadebringer, 150, 320, &[ObjectKind::Vault][..]),
-                (ObjectKind::LaserBattery, 200, 400, &[ObjectKind::OpticsLab][..]),
-                (ObjectKind::SubterraneanTransport, 200, 400, &[ObjectKind::Forge][..]),
+                (ObjectKind::AssaultBike, 125, 480, &[][..]),
+                (ObjectKind::Shadebringer, 150, 640, &[ObjectKind::Vault][..]),
+                (ObjectKind::LaserBattery, 200, 800, &[ObjectKind::OpticsLab][..]),
+                (ObjectKind::SubterraneanTransport, 200, 800, &[ObjectKind::Forge][..]),
             ]
         );
         let tunnel_space = recipes.map(|r| r.kind.def().unit.as_ref().and_then(|unit| unit.tunnel_space_cost));

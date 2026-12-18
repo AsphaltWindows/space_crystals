@@ -61,7 +61,7 @@ fn armory(recruits: &[(f32, &[ObjectId])]) -> (Sim, Invariants) {
             command: enter,
         }],
     );
-    for _ in 0..60 {
+    for _ in 0..120 {
         step(&mut sim, &mut invariants, Vec::new());
     }
     assert_eq!(sim.held_in(ARMORY).len(), recruits.len(), "all inside");
@@ -162,7 +162,7 @@ fn a_vehicle_comes_out_at_full_hp_without_the_augmentations() {
         }],
     );
     assert_eq!(queued(&sim), 1, "of a Constitution Recruit");
-    for _ in 0..60 {
+    for _ in 0..120 {
         step(&mut sim, &mut invariants, Vec::new());
     }
     let out = sim.object(recruit).expect("out");
@@ -181,7 +181,7 @@ fn a_vehicle_comes_out_at_full_hp_without_the_augmentations() {
             command: command(RecruitKind::Constitution),
         }],
     );
-    for _ in 0..60 {
+    for _ in 0..120 {
         step(&mut sim, &mut invariants, Vec::new());
     }
     let out = sim.object(recruit).expect("out");

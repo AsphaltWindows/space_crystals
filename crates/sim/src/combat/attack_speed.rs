@@ -189,16 +189,16 @@ mod tests {
     /// (module docs), which sum to the cycle.
     #[test]
     fn the_recruit_s_cycle_at_each_metabolism_plain_and_inspired() {
-        assert_eq!(phases(&recruit()), [2, 8, 1, 1]);
+        assert_eq!(phases(&recruit()), [4, 16, 2, 2]);
         let rows: [(i64, [u32; 4], [u32; 4]); 6] = [
-            (-3, [4, 14, 2, 2], [3, 11, 2, 1]),
-            (-1, [3, 9, 1, 1], [2, 7, 1, 1]),
-            (0, [2, 8, 1, 1], [2, 6, 1, 1]),
-            (2, [1, 6, 1, 1], [1, 4, 1, 1]),
-            (4, [1, 5, 1, 1], [1, 3, 1, 1]),
-            (6, [1, 3, 1, 1], [1, 2, 1, 1]),
+            (-3, [7, 29, 4, 4], [6, 23, 3, 3]),
+            (-1, [5, 19, 2, 2], [4, 15, 2, 2]),
+            (0, [4, 16, 2, 2], [3, 13, 2, 1]),
+            (2, [3, 12, 2, 1], [3, 10, 1, 1]),
+            (4, [3, 10, 1, 1], [2, 8, 1, 1]),
+            (6, [2, 9, 1, 1], [2, 6, 1, 1]),
         ];
-        let cycles = [(-3, 22, 17), (-1, 14, 11), (0, 12, 10), (2, 9, 7), (4, 8, 6), (6, 6, 5)];
+        let cycles = [(-3, 44, 35), (-1, 28, 23), (0, 24, 19), (2, 18, 15), (4, 15, 12), (6, 13, 10)];
         for ((metabolism, plain, inspired), (_, plain_cycle, inspired_cycle)) in rows.into_iter().zip(cycles) {
             for (inspire, expected, cycle) in [(false, plain, plain_cycle), (true, inspired, inspired_cycle)] {
                 let attrs = frames(&recruit(), factor(metabolism, inspire));
@@ -213,15 +213,15 @@ mod tests {
         }
     }
 
-    /// No cycle is shorter than the minimums' sum (`systems/combat.md > AttackSpeed`), 4 frames at 16, every phase at
-    /// 1: each minimum is a time rounded to whole frames at the rate, and FiringDuration's 1/16 s is 1 frame at 16, as
-    /// is the others' 1/32 s. A factor of 1 changes nothing; and a top speed takes the factor unrounded: +90% and
-    /// Inspire's ×1.25 on 4 su a tick.
+    /// No cycle is shorter than the minimums' sum (`systems/combat.md > AttackSpeed`), 5 frames at 32, the Firing at 2
+    /// and every other phase at 1: each minimum is a time rounded to whole frames at the rate, FiringDuration's 1/16 s
+    /// being 2 frames at 32 and the others' 1/32 s 1 frame. A factor of 1 changes nothing; and a top speed takes the
+    /// factor unrounded: +90% and Inspire's ×1.25 on 2 su a tick.
     #[test]
-    fn the_shortest_cycle_is_four_frames() {
-        assert_eq!(phases(&frames(&recruit(), SpeedFactor::percent(900))), [1, 1, 1, 1]);
+    fn the_shortest_cycle_is_five_frames() {
+        assert_eq!(phases(&frames(&recruit(), SpeedFactor::percent(900))), [1, 2, 1, 1]);
         assert_eq!(frames(&recruit(), SpeedFactor::ONE), recruit());
-        assert_eq!(SpeedFactor::percent(90).times(SpeedFactor::percent(25)).of(4.0), 9.5);
+        assert_eq!(SpeedFactor::percent(90).times(SpeedFactor::percent(25)).of(2.0), 4.75);
     }
 
     /// A multi-hit attack's HitInterval scales with its cycle (`systems/mechanics/multi_hit_attacks.md`): 3 hits 4

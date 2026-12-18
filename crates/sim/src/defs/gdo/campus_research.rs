@@ -97,7 +97,7 @@ mod tests {
         for tech in techs {
             let def = tech.def();
             assert_eq!((def.line, def.level, def.requires), (None, 0, None), "{tech:?}");
-            assert_eq!((def.cost, def.supplies, def.frames), (150, 4, 960), "{tech:?}");
+            assert_eq!((def.cost, def.supplies, def.frames), (150, 4, 1920), "{tech:?}");
             assert!(def.requires_structures.is_empty(), "{tech:?}");
         }
         assert!(Tech::ShieldTraining.def().effects.is_empty());

@@ -111,20 +111,20 @@ mod tests {
         let unit = def.unit.as_ref().unwrap();
         assert_eq!((unit.base, unit.base_def().domain), (UnitBase::Glider, Domain::Air));
         let glider = MovementAttrs::Glider {
-            idle_speed: 4.0,
-            max_speed: 10.0,
-            acceleration: Some(0.5),
-            deceleration: Some(0.5),
-            max_centripetal_acceleration: 0.5,
+            idle_speed: 2.0,
+            max_speed: 5.0,
+            acceleration: Some(0.125),
+            deceleration: Some(0.125),
+            max_centripetal_acceleration: 0.125,
             idle_circle_gu: None,
         };
         assert_eq!(
             unit.movement, glider,
-            "MaxCentripetalAcceleration 0.5 (`factions/cults/units/sparrow.md > Placeholder stats`)"
+            "MaxCentripetalAcceleration 0.125 (`factions/cults/units/sparrow.md > Placeholder stats`)"
         );
         let turret = unit.turret.expect("a turret");
         assert!((turret.turn_angle.to_degrees() - 45.0).abs() < 1e-4, "a 45° cone");
-        assert!((turret.turn_rate.to_degrees() - 8.0).abs() < 1e-4, "8° a frame");
+        assert!((turret.turn_rate.to_degrees() - 4.0).abs() < 1e-4, "8° a tick");
         let attack = unit.attack.expect("its machine gun");
         assert_eq!(
             attack.attack_type,
@@ -138,7 +138,7 @@ mod tests {
             (attack.range, attack.min_range, attack.projectile_speed),
             (3.0, 0.0, None)
         );
-        assert_eq!(timings(&attack), ((1, 1, 1, 1), 4), "12 damage a second");
+        assert_eq!(timings(&attack), ((2, 2, 2, 2), 8), "12 damage a second");
         assert_eq!((unit.rugged_terrain_defense_bonus, unit.worker), (None, None));
         // SeparationRadius 48 su: it must exceed the 40 su Silhouette.
         assert_eq!(

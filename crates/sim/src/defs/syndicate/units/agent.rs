@@ -139,8 +139,8 @@ mod tests {
         let unit = agent.unit.as_ref().unwrap();
         assert_eq!(unit.base, UnitBase::HeavyInfantry);
         let movement = MovementAttrs::Stride {
-            max_speed: 6.0,
-            turn_rate: PI / 2.0,
+            max_speed: 3.0,
+            turn_rate: PI / 4.0,
             stride_cycle: crate::defs::DEFAULT_STRIDE_CYCLE,
             stride_pattern: crate::defs::DEFAULT_STRIDE_PATTERN,
         };
@@ -165,6 +165,6 @@ mod tests {
             (attack.range, attack.min_range, attack.projectile_speed),
             (2.0, 0.0, None)
         );
-        assert_eq!(timings(&attack), ((3, 1, 2, 14), 20), "one shot every 20 frames");
+        assert_eq!(timings(&attack), ((6, 2, 4, 28), 40), "one shot every 20 frames");
     }
 }

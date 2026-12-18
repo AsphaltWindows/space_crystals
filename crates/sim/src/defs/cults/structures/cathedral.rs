@@ -113,7 +113,7 @@ mod tests {
         let recipes: Vec<_> = (production.recipes.iter())
             .map(|r| (r.kind, r.cost, r.frames, r.requires))
             .collect();
-        assert_eq!(recipes, [(ObjectKind::Disciple, 75, 80, &[][..])]);
+        assert_eq!(recipes, [(ObjectKind::Disciple, 75, 160, &[][..])]);
         assert_eq!(production.recruitment, None);
         let holds = CATHEDRAL.doors().expect("its pool");
         assert_eq!(
@@ -124,7 +124,7 @@ mod tests {
         let site = structure.site.expect("Recruits build it");
         assert_eq!(
             (site.price, site.frames, site.start_hp, site.builder_goes),
-            (SitePrice::Crystals(250), 640, 0.1, BuilderGoes::Outside)
+            (SitePrice::Crystals(250), 1280, 0.1, BuilderGoes::Outside)
         );
     }
 }

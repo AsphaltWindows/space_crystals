@@ -127,7 +127,7 @@ fn a_legionnaire_changes_its_weapon_and_carries_on_with_its_order() {
 
     // Within the rifle's 4 grid units, it stops and shoots.
     let mut shots = Vec::new();
-    for _ in 0..16 {
+    for _ in 0..32 {
         step(&mut sim, &mut invariants, Vec::new());
         shots.extend(sim.events().iter().filter_map(|e| match e {
             SimEvent::Hit {
@@ -294,7 +294,7 @@ fn a_drone_becomes_a_beacon_in_place_and_back() {
         queue: false,
     };
     step(&mut sim, &mut invariants, vec![command(P1, go)]);
-    for _ in 0..20 {
+    for _ in 0..40 {
         step(&mut sim, &mut invariants, Vec::new());
     }
     assert!(object(&sim, 1).pos.x > 400.0, "it moved off: {}", object(&sim, 1).pos);

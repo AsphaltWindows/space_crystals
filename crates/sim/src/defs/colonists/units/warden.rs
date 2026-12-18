@@ -140,15 +140,15 @@ mod tests {
             (unit.base, unit.beacon_capacity_cost),
             (UnitBase::HoverVehicle, Some(3))
         );
-        assert!((unit.movement.max_speed() - 7.0).abs() < 1e-4);
+        assert!((unit.movement.max_speed() - 3.5).abs() < 1e-4);
         let turret = unit.turret.expect("its turret");
         assert!((turret.turn_angle - 2.0 * PI).abs() < 1e-6, "360°");
-        assert!((turret.turn_rate.to_degrees() - 8.0).abs() < 1e-4);
+        assert!((turret.turn_rate.to_degrees() - 4.0).abs() < 1e-4);
         let missiles = unit.attack.expect("its missiles");
         assert_eq!(missiles.target_domain, TargetDomain::Air);
         assert_eq!(
             (missiles.damage, missiles.hit_count, missiles.hit_interval),
-            (8.0, 4, 2)
+            (8.0, 4, 4)
         );
         let torpedoes = unit.second_attack.expect("its torpedoes");
         assert_eq!(torpedoes.target_domain, TargetDomain::Ground);

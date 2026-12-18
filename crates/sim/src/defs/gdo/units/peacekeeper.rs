@@ -142,13 +142,13 @@ mod tests {
         let MovementAttrs::Stride { turn_rate, .. } = pk.movement else {
             panic!("{:?} is not StrideMovement", pk.base);
         };
-        assert_eq!(turn_rate, PI / 2.0);
-        assert_eq!(pk.movement.max_speed(), 4.0);
+        assert_eq!(turn_rate, PI / 4.0);
+        assert_eq!(pk.movement.max_speed(), 2.0);
         let attack = pk.attack.unwrap();
-        assert_eq!((attack.damage, attack.range, attack.reload_ticks), (10.0, 3.0, 12));
+        assert_eq!((attack.damage, attack.range, attack.reload_ticks), (10.0, 3.0, 24));
         let shield = pk.mode_toggle.unwrap();
         assert_eq!(shield.at[1].damage_factor, 0.5);
-        assert!(shield.ticks < 8, "under half a second (8 ticks)");
+        assert!(shield.ticks < 16, "under half a second (16 ticks)");
         assert_eq!(pk.unit_control_cost, Some(1));
     }
 
@@ -165,7 +165,7 @@ mod tests {
             (K::PeacekeeperShielded, "Peacekeeper (Shielded)")
         );
         let (pk, sh) = (peacekeeper.unit.as_ref().unwrap(), shielded.unit.as_ref().unwrap());
-        assert_eq!((pk.movement.max_speed(), sh.movement.max_speed()), (4.0, 2.0));
+        assert_eq!((pk.movement.max_speed(), sh.movement.max_speed()), (2.0, 1.0));
         let unit = UnitDef {
             movement: pk.movement,
             ..sh.clone()

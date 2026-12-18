@@ -119,9 +119,9 @@ mod tests {
         );
         assert_eq!(
             (grenade.duration(), grenade.cooldown(), def.cost, def.gate, def.requires),
-            (64, 0, 0.0, None, Some(ObjectKind::Vault))
+            (128, 0, 0.0, None, Some(ObjectKind::Vault))
         );
-        assert_eq!((crate::units::seconds(def.rearm), def.projectile_speed), (80, 8.0));
+        assert_eq!((crate::units::seconds(def.rearm), def.projectile_speed), (160, 4.0));
         for (kind, reached) in [
             (ObjectKind::AssaultBike, true),
             (ObjectKind::Guard, false),
@@ -147,10 +147,10 @@ mod tests {
         let MovementAttrs::Stride { turn_rate, .. } = unit.movement else {
             panic!("{:?} is not StrideMovement", unit.base);
         };
-        assert_eq!(turn_rate, PI / 2.0);
-        assert_eq!(unit.movement.max_speed(), 5.0);
+        assert_eq!(turn_rate, PI / 4.0);
+        assert_eq!(unit.movement.max_speed(), 2.5);
         let attack = unit.attack.unwrap();
-        assert_eq!((attack.damage, attack.range, attack.reload_ticks), (18.0, 4.0, 16));
+        assert_eq!((attack.damage, attack.range, attack.reload_ticks), (18.0, 4.0, 32));
         assert_eq!(unit.tunnel_space_cost, Some(1));
     }
 
@@ -171,7 +171,7 @@ mod tests {
         );
         assert_eq!(attack.projectile_speed, None);
         assert_eq!((attack.target_type, attack.damage), (TargetType::SingleTarget, 18.0));
-        assert_eq!(timings(&attack), ((4, 1, 3, 16), 24), "one shot every 24 frames");
+        assert_eq!(timings(&attack), ((8, 2, 6, 32), 48), "one shot every 24 frames");
         assert_eq!((attack.range, attack.min_range), (4.0, 0.0));
         assert_eq!((guard.max_hp, guard.sight_range), (Some(120.0), 7.0));
     }

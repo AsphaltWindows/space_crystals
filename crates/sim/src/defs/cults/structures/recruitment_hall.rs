@@ -88,7 +88,7 @@ mod tests {
         let production = structure.production.expect("it produces");
         assert_eq!(production.exits, ExitRule::Side(SideLetter::B));
         let recipe = |kind| production.recipe(kind).map(|r| (r.cost, r.frames, r.requires));
-        assert_eq!(recipe(ObjectKind::Recruit), Some((0, 192, &[][..])));
+        assert_eq!(recipe(ObjectKind::Recruit), Some((0, 384, &[][..])));
         assert_eq!(production.recipes.len(), 1);
         let recruitment = production.recruitment.expect("it recruits");
         assert_eq!(
@@ -99,7 +99,7 @@ mod tests {
         let site = structure.site.expect("Recruits build it");
         assert_eq!(
             (site.price, site.frames, site.start_hp),
-            (SitePrice::Crystals(300), 1440, 0.1)
+            (SitePrice::Crystals(300), 2880, 0.1)
         );
         assert_eq!(site.builder_goes, BuilderGoes::Outside);
     }

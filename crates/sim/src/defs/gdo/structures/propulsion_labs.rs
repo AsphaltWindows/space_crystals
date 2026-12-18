@@ -91,6 +91,6 @@ mod tests {
             structure.production.as_ref().expect("a queue").recipes.is_empty(),
             "it makes no unit"
         );
-        assert_eq!(RECIPE, super::super::held(ObjectKind::PropulsionLabs, 200, 400));
+        assert_eq!(RECIPE, super::super::held(ObjectKind::PropulsionLabs, 200, 800));
     }
 }

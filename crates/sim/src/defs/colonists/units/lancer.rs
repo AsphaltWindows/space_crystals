@@ -111,11 +111,11 @@ mod tests {
             (UnitBase::HoverVehicle, Some(2))
         );
         assert_eq!(unit.movement.model(), MovementModel::Drag);
-        assert!((unit.movement.max_speed() - 10.0).abs() < 1e-4);
-        assert_eq!(unit.movement.turn_rate(), Some(PI / 4.0));
+        assert!((unit.movement.max_speed() - 5.0).abs() < 1e-4);
+        assert_eq!(unit.movement.turn_rate(), Some(PI / 8.0));
         let turret = unit.turret.expect("its beam's turret");
         assert!((turret.turn_angle.to_degrees() - 30.0).abs() < 1e-4);
-        assert!((turret.turn_rate.to_degrees() - 12.0).abs() < 1e-4);
+        assert!((turret.turn_rate.to_degrees() - 6.0).abs() < 1e-4);
         let attack = unit.attack.expect("its beam");
         assert_eq!(
             (attack.attack_type, attack.target_domain, attack.target_type),
@@ -136,7 +136,7 @@ mod tests {
                 attack.cooldown_ticks,
                 attack.reload_ticks
             ),
-            (1, 1, 1, 5)
+            (2, 2, 2, 10)
         );
         let heavy = ObjectKind::HeavyPortal.def().structure.as_ref().unwrap();
         assert_eq!(

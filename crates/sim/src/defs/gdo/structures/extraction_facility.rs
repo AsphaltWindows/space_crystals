@@ -61,7 +61,7 @@ mod tests {
         let plate = Recipe {
             kind: ObjectKind::ExtractionPlate,
             cost: 75,
-            frames: 400,
+            frames: 800,
             requires: &[],
             supplies: 0,
             flux: 0,

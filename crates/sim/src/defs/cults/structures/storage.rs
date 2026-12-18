@@ -76,7 +76,7 @@ mod tests {
         let site = structure.site.expect("Recruits build it");
         assert_eq!(
             (site.price, site.frames, site.start_hp),
-            (SitePrice::Crystals(100), 320, 0.1)
+            (SitePrice::Crystals(100), 640, 0.1)
         );
         assert_eq!(site.builder_goes, BuilderGoes::Outside);
     }

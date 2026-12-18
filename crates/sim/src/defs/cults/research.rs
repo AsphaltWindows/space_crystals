@@ -390,33 +390,33 @@ mod tests {
             ]
             .map(row),
             [
-                ("Enhanced Constitution Level 1", 100, 960, None, &[][..]),
+                ("Enhanced Constitution Level 1", 100, 1920, None, &[][..]),
                 (
                     "Enhanced Constitution Level 2",
                     150,
-                    1440,
+                    2880,
                     Some(Tech::EnhancedConstitutionL1),
                     cathedral
                 ),
-                ("Improved Metabolism Level 1", 100, 960, None, &[][..]),
+                ("Improved Metabolism Level 1", 100, 1920, None, &[][..]),
                 (
                     "Improved Metabolism Level 2",
                     150,
-                    1440,
+                    2880,
                     Some(Tech::ImprovedMetabolismL1),
                     cathedral
                 ),
                 (
                     "Enhanced Constitution Level 3",
                     200,
-                    1920,
+                    3840,
                     Some(Tech::EnhancedConstitutionL2),
                     shrine
                 ),
                 (
                     "Improved Metabolism Level 3",
                     200,
-                    1920,
+                    3840,
                     Some(Tech::ImprovedMetabolismL2),
                     shrine
                 ),
@@ -478,22 +478,22 @@ mod tests {
             ]
             .map(row),
             [
-                ("Gun Tuning Level 1", 100, 960, None, &[][..]),
+                ("Gun Tuning Level 1", 100, 1920, None, &[][..]),
                 (
                     "Gun Tuning Level 2",
                     175,
-                    1200,
+                    2400,
                     Some(Tech::GunTuningL1),
                     &[ObjectKind::Junkyard][..]
                 ),
                 (
                     "Gun Tuning Level 3",
                     250,
-                    1440,
+                    2880,
                     Some(Tech::GunTuningL2),
                     &[ObjectKind::GreasePit][..]
                 ),
-                ("Long Barrels", 150, 960, None, &[][..]),
+                ("Long Barrels", 150, 1920, None, &[][..]),
             ]
         );
         assert_eq!(
@@ -523,7 +523,7 @@ mod tests {
     }
 
     /// `factions/cults/structures/grease_pit.md > Costs` and `factions/cults/structures/grease_pit.md > Level
-    /// requirements`: each line's three levels for 100, 175 and 250 Space Crystals in 960, 1200 and 1440 frames, each
+    /// requirements`: each line's three levels for 100, 175 and 250 Space Crystals in 1920, 2400 and 2880 frames, each
     /// behind the one before; Aircraft Plating's Levels 2 and 3 also behind a Scrap Hangar. Its units' amounts
     /// (`factions/cults/units/{seeker,hand_of_heaven,prayer_mobile,bastion,sparrow,pilgrim}.md`, Upgrades per level): +1 / +1 for the Seeker, the Hand of Heaven, the
     /// Prayer-mobile and the Sparrow, +1 / +2 for the Bastion and the Pilgrim.
@@ -555,13 +555,13 @@ mod tests {
             ]
             .map(row),
             [
-                ("Welded Armor Level 1", welded, 1, 100, 960, None, &[][..]),
+                ("Welded Armor Level 1", welded, 1, 100, 1920, None, &[][..]),
                 (
                     "Welded Armor Level 2",
                     welded,
                     2,
                     175,
-                    1200,
+                    2400,
                     Some(Tech::WeldedArmorL1),
                     &[][..]
                 ),
@@ -570,17 +570,17 @@ mod tests {
                     welded,
                     3,
                     250,
-                    1440,
+                    2880,
                     Some(Tech::WeldedArmorL2),
                     &[][..]
                 ),
-                ("Aircraft Plating Level 1", plating, 1, 100, 960, None, &[][..]),
+                ("Aircraft Plating Level 1", plating, 1, 100, 1920, None, &[][..]),
                 (
                     "Aircraft Plating Level 2",
                     plating,
                     2,
                     175,
-                    1200,
+                    2400,
                     Some(Tech::AircraftPlatingL1),
                     hangar
                 ),
@@ -589,7 +589,7 @@ mod tests {
                     plating,
                     3,
                     250,
-                    1440,
+                    2880,
                     Some(Tech::AircraftPlatingL2),
                     hangar
                 ),

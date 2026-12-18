@@ -125,7 +125,7 @@ mod tests {
         let expected = ExpansionDef {
             tier: 1,
             cost: 150,
-            frames: 400,
+            frames: 800,
             start_hp: 0.1,
         };
         assert_eq!((structure.expansion, structure.site), (Some(expected), None));

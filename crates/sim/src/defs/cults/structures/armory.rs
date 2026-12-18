@@ -113,10 +113,10 @@ mod tests {
         let production = structure.production.expect("it trains");
         assert_eq!(production.exits, ExitRule::Side(SideLetter::C));
         let recipe = |kind| production.recipe(kind).map(|r| (r.cost, r.frames, r.requires));
-        assert_eq!(recipe(ObjectKind::Militant), Some((20, 32, &[][..])));
+        assert_eq!(recipe(ObjectKind::Militant), Some((20, 64, &[][..])));
         assert_eq!(
             recipe(ObjectKind::Gunner),
-            Some((40, 32, &[ObjectKind::Gunworks][..])),
+            Some((40, 64, &[ObjectKind::Gunworks][..])),
             "TechPrerequisite: a Gunworks"
         );
         let kinds: Vec<ObjectKind> = production.recipes.iter().map(|r| r.kind).collect();
@@ -125,7 +125,7 @@ mod tests {
         let site = structure.site.expect("Recruits build it");
         assert_eq!(
             (site.price, site.frames, site.start_hp),
-            (SitePrice::Crystals(200), 480, 0.1)
+            (SitePrice::Crystals(200), 960, 0.1)
         );
         assert_eq!(site.builder_goes, BuilderGoes::Outside);
         let holds = ARMORY.doors().expect("the Armory holds Recruits");

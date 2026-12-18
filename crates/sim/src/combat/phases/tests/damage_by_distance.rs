@@ -162,15 +162,15 @@ fn beyond_its_base_range_a_hit_deals_min_damage() {
     assert_eq!(damage, 3.0);
 }
 
-/// 3 hits 6 ticks apart at a Peacekeeper that runs east from point-blank as they land: each hit by its own distance as
+/// 3 hits 12 ticks apart at a Peacekeeper that runs east from point-blank as they land: each hit by its own distance as
 /// it is delivered.
 #[test]
 fn each_hit_of_a_multi_hit_attack_takes_its_own_distance() {
-    let attack = falloff(3, 6);
+    let attack = falloff(3, 12);
     let _defs = defs(attack, 0.0);
     let mut t = scene(OPEN, TOUCHING);
     let away = FROM + Vec2::new(gu(12.0), 0.0);
-    t.order_at(3, P2, &[TARGET], OrderKind::Move(Target::Point(away)), false);
+    t.order_at(6, P2, &[TARGET], OrderKind::Move(Target::Point(away)), false);
     let hits: Vec<(Tick, f32, f32)> = (0..3)
         .map(|_| {
             let (damage, at) = next_hit(&mut t);

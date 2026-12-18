@@ -329,6 +329,7 @@ impl cap::Capability for DecayCapability {
 mod tests {
     use super::*;
     use crate::defs::test_defs::TestDef;
+    use crate::units::TICKS_PER_SECOND;
 
     /// The Tier Requirement a reclaiming Tunnel must meet is the expansion's def's: the Hideout's 1, the
     /// Laser Turret's 1 (Tier 1 suffices), a test kind's 2, and the base tier for a kind no
@@ -345,7 +346,7 @@ mod tests {
     }
 
     /// The decay's arithmetic (module docs): from full HP the HP is the share left, 4 HP a second off a Hideout's 400
-    /// (a quarter a tick), down to 0 in the 1600th tick and not before; a damaged one falls by as much each tick.
+    /// (an eighth a tick), down to 0 in the 3200th tick and not before; a damaged one falls by as much each tick.
     #[test]
     fn full_hp_lasts_the_whole_decay_and_damage_falls_by_as_much() {
         let max = 400.0;
@@ -356,18 +357,18 @@ mod tests {
             decay.step(rules().tuning.tunnel.decay_percent_per_second * RATIO_ONE);
             full = decayed(full, max, &before, &decay);
             hurt = decayed(hurt, max, &before, &decay);
-            if tick == 16 {
+            if tick == TICKS_PER_SECOND {
                 assert_eq!((full, hurt), (396.0, 246.0), "4 HP a second");
             }
             if tick < DECAY_TICKS {
                 assert!(full > 0.0, "alive after tick {tick}");
             }
-            if tick == 600 {
+            if tick == 1200 {
                 assert_eq!(hurt, 100.0);
             }
         }
         assert!(decay.done());
-        assert!(full <= 0.0, "gone in the 1600th tick: {full}");
+        assert!(full <= 0.0, "gone in the 3200th tick: {full}");
         assert!(hurt <= 0.0);
     }
 }

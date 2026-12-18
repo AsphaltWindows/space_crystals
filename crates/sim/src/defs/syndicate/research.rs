@@ -256,7 +256,7 @@ mod tests {
         for (tech, structures, tier) in table {
             let def = tech.def();
             assert_eq!((def.line, def.level, def.requires), (None, 0, None), "{tech:?}");
-            assert_eq!((def.cost, def.supplies, def.frames), (150, 2, 960), "{tech:?}");
+            assert_eq!((def.cost, def.supplies, def.frames), (150, 2, 1920), "{tech:?}");
             assert_eq!(
                 (def.requires_structures, def.requires_tunnel_tier),
                 (structures, tier),

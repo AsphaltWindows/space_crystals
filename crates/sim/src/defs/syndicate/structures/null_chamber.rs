@@ -90,7 +90,7 @@ mod tests {
         let expansion = ExpansionDef {
             tier: 2,
             cost: 200,
-            frames: 480,
+            frames: 960,
             start_hp: 0.1,
         };
         assert_expansion(

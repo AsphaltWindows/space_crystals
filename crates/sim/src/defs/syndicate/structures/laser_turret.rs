@@ -134,14 +134,14 @@ mod tests {
         let by_a_tunnel = ExpansionDef {
             tier: 1,
             cost: 100,
-            frames: 320,
+            frames: 640,
             start_hp: 0.1,
         };
         assert_eq!(structure.expansion, Some(by_a_tunnel));
         let popup = PopUpDef {
-            rise_frames: 8,
-            idle_frames: 32,
-            retract_frames: 8,
+            rise_frames: 16,
+            idle_frames: 64,
+            retract_frames: 16,
             lowered_armor: Armor { point: 6.0, full: 6.0 },
         };
         assert_eq!(structure.popup, Some(popup));
@@ -164,11 +164,11 @@ mod tests {
             attack.cooldown_ticks,
             attack.reload_ticks,
         ];
-        assert_eq!(cycle, [4, 1, 3, 16]);
-        assert_eq!(cycle.iter().sum::<u32>(), 24, "one shot per 24 frames");
+        assert_eq!(cycle, [8, 2, 6, 32]);
+        assert_eq!(cycle.iter().sum::<u32>(), 48, "one shot per 24 frames");
         // 24 damage in 24 frames at 16 frames a second, against no armour.
         let per_second = attack.damage * crate::units::TICKS_PER_SECOND as f32 / 24.0;
-        assert_eq!(per_second, 16.0, "16 damage per second");
+        assert_eq!(per_second, 32.0, "16 damage per second");
         assert_eq!(structure.site, None, "only Tunnels build it");
         let agent = ObjectKind::Agent.def().unit.as_ref().unwrap();
         assert!(

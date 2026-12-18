@@ -170,7 +170,7 @@ mod tests {
                 attack.cooldown_ticks,
                 attack.reload_ticks
             ),
-            (4, 4, 2, 6)
+            (8, 8, 4, 12)
         );
         let disable = unit
             .spells
@@ -186,14 +186,14 @@ mod tests {
                 disable.cooldown,
                 disable.leash
             ),
-            (CastCost::Fixed(50.0), Some(5.0), CastTargets::Enemy, 80, 0, Some(8.0))
+            (CastCost::Fixed(50.0), Some(5.0), CastTargets::Enemy, 160, 0, Some(8.0))
         );
         assert_eq!((disable.bases.len(), disable.queueable), (5, true));
         assert!(!disable.bases.contains(&UnitBase::HeavyInfantry));
         let anchor = unit.spells.iter().find_map(SpellDef::anchor).unwrap();
         assert_eq!(
             (anchor.speed, anchor.max_distance, anchor.cost, anchor.cooldown),
-            (16.0, 8.0, CastCost::Free, 240)
+            (8.0, 8.0, CastCost::Free, 480)
         );
         let preservation = unit
             .spells
@@ -207,7 +207,7 @@ mod tests {
                 preservation.cooldown,
                 preservation.gate
             ),
-            (CastCost::Fixed(75.0), 48, 0, Some(Tech::Preservation))
+            (CastCost::Fixed(75.0), 96, 0, Some(Tech::Preservation))
         );
         let energy = def.energy.expect("its pool");
         assert_eq!(
@@ -216,7 +216,7 @@ mod tests {
         );
         assert_eq!(
             (RECIPE.cost, RECIPE.flux, RECIPE.frames, RECIPE.requires),
-            (50, 150, 240, &[ObjectKind::PsionicAmplifier][..])
+            (50, 150, 480, &[ObjectKind::PsionicAmplifier][..])
         );
     }
 }

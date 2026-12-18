@@ -115,9 +115,9 @@ mod tests {
         assert_eq!(production.exits, ExitRule::Side(SideLetter::C));
         assert_eq!((production.recipes, production.recruitment), (&[][..], None));
         let recipe = |order| production.augment_recipe(order).map(|r| (r.cost, r.frames));
-        assert_eq!(recipe(AugmentOrder::EnhancedConstitution), Some((25, 48)), "3 s");
-        assert_eq!(recipe(AugmentOrder::ImprovedMetabolism), Some((25, 48)), "3 s");
-        assert_eq!(recipe(AugmentOrder::Both), Some((50, 96)), "the sum, 6 s");
+        assert_eq!(recipe(AugmentOrder::EnhancedConstitution), Some((25, 96)), "3 s");
+        assert_eq!(recipe(AugmentOrder::ImprovedMetabolism), Some((25, 96)), "3 s");
+        assert_eq!(recipe(AugmentOrder::Both), Some((50, 192)), "the sum, 6 s");
         let orders: Vec<AugmentOrder> = production.augment.iter().map(|r| r.order).collect();
         assert_eq!(orders, AugmentOrder::ALL);
         let holds = ALTAR.doors().expect("the Altar holds Cults infantry");
@@ -138,7 +138,7 @@ mod tests {
         let site = structure.site.expect("Recruits build it");
         assert_eq!(
             (site.price, site.frames, site.start_hp, site.builder_goes),
-            (SitePrice::Crystals(150), 480, 0.1, BuilderGoes::Outside)
+            (SitePrice::Crystals(150), 960, 0.1, BuilderGoes::Outside)
         );
     }
 }

@@ -51,8 +51,8 @@ pub(super) fn assert_infantry(kind: ObjectKind) -> AttackAttrs {
     );
     let unit = def.unit.as_ref().unwrap();
     let movement = MovementAttrs::Stride {
-        max_speed: 4.0,
-        turn_rate: PI / 2.0,
+        max_speed: 2.0,
+        turn_rate: PI / 4.0,
         stride_cycle: crate::defs::DEFAULT_STRIDE_CYCLE,
         stride_pattern: crate::defs::DEFAULT_STRIDE_PATTERN,
     };

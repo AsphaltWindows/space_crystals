@@ -105,6 +105,6 @@ mod tests {
                 spot_offset_su: [0.0, 0.0],
             })
         );
-        assert_eq!(RECIPE, super::super::held(ObjectKind::SupplyTower, 150, 320));
+        assert_eq!(RECIPE, super::super::held(ObjectKind::SupplyTower, 150, 640));
     }
 }

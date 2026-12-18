@@ -110,7 +110,7 @@ fn an_air_unit_passes_only_at_tier_3_by_the_air_doors() {
         })
     };
     while went_in(&t, flyer).is_none() || went_in(&t, guard).is_none() {
-        assert!(t.sim().tick() < 400, "both go in");
+        assert!(t.sim().tick() < 800, "both go in");
         t.step();
     }
     let inside: Vec<ObjectId> = t.sim().network(P1).map(|held| held.object.id).collect();
@@ -121,7 +121,7 @@ fn an_air_unit_passes_only_at_tier_3_by_the_air_doors() {
         "in by the air entry door, from {last}"
     );
     // Out again, past the transit delay: each of its own lane, in the same tick.
-    let out = t.sim().tick() + 40;
+    let out = t.sim().tick() + 80;
     t.at(out, P1, eject(ObjectKind::Peacekeeper));
     t.at(out, P1, eject(ObjectKind::Guard));
     t.run_until(out);
@@ -271,7 +271,7 @@ fn a_72_by_48_vehicle_comes_out_of_side_a_facing_out_its_box_turned_with_it() {
             command: ProductionCommand::Train(bike),
         };
         t.at(2, P1, train);
-        t.run_until(241);
+        t.run_until(481);
         let unit = ObjectId(4);
         assert!(
             t.sim().held_unit(unit).is_some(),
@@ -282,7 +282,7 @@ fn a_72_by_48_vehicle_comes_out_of_side_a_facing_out_its_box_turned_with_it() {
             command: TunnelCommand::Eject { kind: bike },
         };
         assert_eq!(validate(&t, eject.clone()), Ok(()));
-        t.at(242, P1, eject).run_until(242);
+        t.at(482, P1, eject).run_until(482);
         let tunnel = t.sim().object(TUNNEL).unwrap();
         let paths = Paths::of_object(tunnel).unwrap();
         let footprint = Shape::footprint(tunnel.placement.as_ref().unwrap());

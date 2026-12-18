@@ -74,10 +74,10 @@ mod tests {
     use super::*;
 
     /// The placeholder stat block, ABAC, and its TechPrerequisite: a Barracks. Its Deployment Center entry, 250 Space
-    /// Crystals and 480 frames, is live. It constructs nothing, and produces as the Barracks does, out of side
+    /// Crystals and 960 frames, is live. It constructs nothing, and produces as the Barracks does, out of side
     /// B: the Raptor for 100 Space Crystals in 240 frames, then the Twister for 125 and 1 Supply in 320, each with no
-    /// prerequisite of its own, then the Prospector for 300 and 8 Supplies in 480 and the Artillery Rig for 250 and 5
-    /// Supplies in 480, both behind Advanced Mechanics; with a default rally point 3 grid units out.
+    /// prerequisite of its own, then the Prospector for 300 and 8 Supplies in 960 and the Artillery Rig for 250 and 5
+    /// Supplies in 960, both behind Advanced Mechanics; with a default rally point 3 grid units out.
     #[test]
     fn the_factory_follows_the_design() {
         let structure = super::super::assert_stat_block(
@@ -103,13 +103,13 @@ mod tests {
         };
         let prospector = Recipe {
             requires: &[ObjectKind::AdvancedMechanics],
-            ..recipe(ObjectKind::Prospector, 300, 480, 8)
+            ..recipe(ObjectKind::Prospector, 300, 960, 8)
         };
         let rig = Recipe {
             requires: &[ObjectKind::AdvancedMechanics],
-            ..recipe(ObjectKind::ArtilleryRig, 250, 480, 5)
+            ..recipe(ObjectKind::ArtilleryRig, 250, 960, 5)
         };
-        assert_eq!(RECIPE, recipe(ObjectKind::Factory, 250, 480, 0));
+        assert_eq!(RECIPE, recipe(ObjectKind::Factory, 250, 960, 0));
         let dc = ObjectKind::DeploymentCenter.def().structure.as_ref().unwrap();
         assert!(dc.constructs.contains(&RECIPE), "the Deployment Center constructs it");
         let production = structure.production.expect("a producer");
@@ -124,8 +124,8 @@ mod tests {
         assert_eq!(
             production.recipes,
             [
-                recipe(ObjectKind::Raptor, 100, 240, 0),
-                recipe(ObjectKind::Twister, 125, 320, 1),
+                recipe(ObjectKind::Raptor, 100, 480, 0),
+                recipe(ObjectKind::Twister, 125, 640, 1),
                 prospector,
                 rig
             ]

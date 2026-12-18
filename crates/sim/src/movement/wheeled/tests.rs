@@ -37,15 +37,15 @@ fn these_are_the_seeker_s_numbers() {
         Wheeled {
             radius: 64.0,
             reverses: false,
-            top: 8.0,
-            accel: 1.0,
-            decel: 1.0
+            top: 4.0,
+            accel: 0.25,
+            decel: 0.25
         }
     );
-    // Backing up: ReverseMaxSpeed 3, ReverseAcceleration 0.5; Deceleration either way.
+    // Backing up: ReverseMaxSpeed 1.5, ReverseAcceleration 0.125; Deceleration either way.
     assert_eq!(
         (seeker(true).top, seeker(true).accel, seeker(true).decel),
-        (3.0, 0.5, 1.0)
+        (1.5, 0.125, 0.25)
     );
     // The other models have none.
     let walker = MovementAttrs::TurnRate {
@@ -57,62 +57,67 @@ fn these_are_the_seeker_s_numbers() {
     assert_eq!(Wheeled::of(&walker, &Mover::default()), None);
 }
 
-/// Acceptance (Speed). The speed comes before the move by it (module docs): 1, 2 … 8 su in the first eight ticks, 36 su
-/// in all; braking, 7, 6 … 0, at rest in the 8th tick, 28 su on.
+/// Acceptance (Speed). The speed comes before the move by it (module docs): 0.25, 0.5 … 4 su in the first sixteen ticks, 34 su
+/// in all; braking, 3.75, 3.5 … 0, at rest in the 16th tick, 30 su on.
 #[test]
-fn from_rest_it_is_at_full_speed_in_its_eighth_tick_and_stops_in_eight() {
+fn from_rest_it_is_at_full_speed_in_its_sixteenth_tick_and_stops_in_sixteen() {
     let model = seeker(false);
     let up = speeds(&model, 0.0, f32::MAX);
-    assert_eq!(up, [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]);
-    assert_eq!(up.iter().sum::<f32>(), 36.0);
-    let down = speeds(&model, 8.0, 0.0);
-    assert_eq!(down, [7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0, 0.0]);
-    assert_eq!(down.iter().sum::<f32>(), 28.0);
+    let want_up: Vec<f32> = (1..=16).map(|n| 0.25 * n as f32).collect();
+    assert_eq!(up, want_up);
+    assert_eq!(up.iter().sum::<f32>(), 34.0);
+    let down = speeds(&model, 4.0, 0.0);
+    let want_down: Vec<f32> = (0..16).rev().map(|n| 0.25 * n as f32).collect();
+    assert_eq!(down, want_down);
+    assert_eq!(down.iter().sum::<f32>(), 30.0);
 }
 
 /// The approach speed is the highest from which braking by Deceleration stops the unit on the goal: from full speed
-/// it brakes 36 su out (its step at full speed, then 7 + 6 + … + 1 = 28 su), and its last step, at most 1 su, lands
+/// it brakes 34 su out (its step at full speed, then 3.75 + 3.5 + … + 0.25 = 30 su), and its last step, at most 0.25 su, lands
 /// on the goal.
 #[test]
 fn the_approach_speed_brakes_in_time_and_lands_on_the_goal() {
     let model = seeker(false);
-    assert_eq!(model.approach(1000.0), 8.0);
-    assert_eq!(model.approach(36.0), 8.0);
-    assert!(model.approach(35.0) < 8.0);
-    assert_eq!(model.approach(28.0), 7.0);
-    assert_eq!(model.approach(1.0), 1.0);
+    assert_eq!(model.approach(1000.0), 4.0);
+    assert_eq!(model.approach(34.0), 4.0);
+    assert!(model.approach(33.0) < 4.0);
+    assert_eq!(model.approach(30.0), 3.75);
     assert_eq!(model.approach(0.25), 0.25);
-    // Braking along it from 36 su out: one tick less of speed each tick, landing exactly.
-    let (mut left, mut speed, mut ticks) = (36.0_f32, 8.0_f32, 0);
+    assert_eq!(model.approach(0.0625), 0.0625);
+    // Braking along it from 34 su out: one tick less of speed each tick, landing exactly.
+    let (mut left, mut speed, mut ticks) = (34.0_f32, 4.0_f32, 0);
     while left > 0.0 {
         speed = model.next_speed(speed, model.approach(left));
         assert!(speed <= left + 1e-4, "it never passes the goal");
         left -= speed.min(left);
         ticks += 1;
-        assert!(ticks < 20);
+        assert!(ticks < 40);
     }
-    assert_eq!(ticks, 8);
+    assert_eq!(ticks, 16);
     // From any distance it falls by at most Deceleration a tick.
     let mut dist = 200.0_f32;
     while dist > 0.0 {
         let next = (dist - model.approach(dist)).max(0.0);
-        assert!(model.approach(dist) - model.approach(next) <= 1.0 + 1e-4, "at {dist}");
+        assert!(model.approach(dist) - model.approach(next) <= 0.25 + 1e-4, "at {dist}");
         dist = next;
     }
 }
 
-/// Acceptance (Reverse): the reverse speed goes down by ReverseAcceleration a tick to -3. A unit still rolling forward
+/// Acceptance (Reverse): the reverse speed goes down by ReverseAcceleration a tick to -1.5. A unit still rolling forward
 /// when a Reverse begins brakes to rest first.
 #[test]
 fn backing_up_tops_at_reverse_max_speed_and_first_brakes_off_a_forward_speed() {
     let model = seeker(true);
-    assert_eq!(speeds(&model, 0.0, f32::MAX), [-0.5, -1.0, -1.5, -2.0, -2.5, -3.0]);
+    assert_eq!(speeds(&model, 0.0, f32::MAX), (1..=12).map(|n| -0.125 * n as f32).collect::<Vec<_>>());
     assert_eq!(
-        speeds(&model, 2.5, f32::MAX),
-        [1.5, 0.5, 0.0, -0.5, -1.0, -1.5, -2.0, -2.5, -3.0]
+        speeds(&model, 1.25, f32::MAX),
+        [1.0, 0.75, 0.5, 0.25, 0.0]
+            .into_iter()
+            .chain((1..=12).map(|n| -0.125 * n as f32))
+            .collect::<Vec<_>>()
     );
     // And forward, a unit still backing up brakes first.
-    assert_eq!(speeds(&seeker(false), -1.5, 2.0), [-0.5, 0.0, 1.0, 2.0]);
+    assert_eq!(speeds(&seeker(false), -0.75, 1.0), [-0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]);
 }
 
 #[test]

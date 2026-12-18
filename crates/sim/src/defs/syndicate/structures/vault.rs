@@ -64,7 +64,7 @@ mod tests {
         let expansion = ExpansionDef {
             tier: 1,
             cost: 150,
-            frames: 400,
+            frames: 800,
             start_hp: 0.1,
         };
         assert_expansion(ObjectKind::Vault, "Vault", 2, 400.0, &[ObjectKind::Hideout]);

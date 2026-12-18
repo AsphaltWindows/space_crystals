@@ -128,7 +128,7 @@ fn a_vehicle_deploy_holds_its_frame_in_stasis() {
         into: ObjectKind::ArtilleryRigDeployed,
     };
     step(&mut sim, vec![order(P1, vec![FIRST], deploy)]);
-    ticks_until(&mut sim, 60, |sim| deploying(sim).is_some_and(|done| done >= 10));
+    ticks_until(&mut sim, 120, |sim| deploying(sim).is_some_and(|done| done >= 10));
     let done = deploying(&sim).unwrap();
     paused(&mut sim, FIRST, false, |sim| {
         let o = sim.object(FIRST).unwrap();
@@ -136,7 +136,7 @@ fn a_vehicle_deploy_holds_its_frame_in_stasis() {
     });
     step(&mut sim, Vec::new());
     assert_eq!(deploying(&sim), Some(done + 1), "goes on");
-    ticks_until(&mut sim, 60, |sim| {
+    ticks_until(&mut sim, 120, |sim| {
         sim.object(FIRST).unwrap().kind == ObjectKind::ArtilleryRigDeployed
     });
 }

@@ -112,10 +112,10 @@ mod tests {
             (unit.beacon_capacity_cost, unit.separation_radius),
             (Some(3), Some(56.0))
         );
-        assert!((unit.movement.max_speed() - 11.0).abs() < 1e-4);
+        assert!((unit.movement.max_speed() - 5.5).abs() < 1e-4);
         let turret = unit.turret.expect("a turret");
         assert!((turret.turn_angle.to_degrees() - 60.0).abs() < 1e-4);
-        assert!((turret.turn_rate.to_degrees() - 8.0).abs() < 1e-4);
+        assert!((turret.turn_rate.to_degrees() - 4.0).abs() < 1e-4);
         let attack = unit.attack.expect("its bolt");
         assert_eq!(
             (attack.attack_type, attack.target_domain, attack.damage, attack.range),
@@ -133,8 +133,8 @@ mod tests {
                 attack.cooldown_ticks,
                 attack.reload_ticks
             ),
-            (2, 1, 2, 5)
+            (4, 2, 4, 10)
         );
-        assert_eq!((RECIPE.cost, RECIPE.frames, RECIPE.requires), (175, 400, &[][..]));
+        assert_eq!((RECIPE.cost, RECIPE.frames, RECIPE.requires), (175, 800, &[][..]));
     }
 }

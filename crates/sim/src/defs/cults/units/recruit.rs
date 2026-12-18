@@ -126,14 +126,14 @@ mod tests {
             (attack.range, attack.min_range, attack.projectile_speed),
             (MELEE_CONTACT_GU, 0.0, None)
         );
-        assert_eq!(timings(&attack), ((2, 8, 1, 1), 12), "one blow every 12 frames");
+        assert_eq!(timings(&attack), ((4, 16, 2, 2), 24), "one blow every 12 frames");
         let def = ObjectKind::Recruit.def();
         assert_eq!(def.name, "Recruit");
         let worker = def.unit.as_ref().unwrap().worker.expect("a worker");
         let crystals = LoadDef {
             carry_capacity: 2,
-            pick_up_ticks: 8,
-            drop_off_ticks: 2,
+            pick_up_ticks: 16,
+            drop_off_ticks: 4,
             pick_up_reach: 8.0,
             drop_off_reach: 8.0,
             per_resource: false,

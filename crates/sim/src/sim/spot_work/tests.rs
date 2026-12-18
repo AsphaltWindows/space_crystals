@@ -168,11 +168,11 @@ fn those_who_wait_further_out_move_in_as_room_frees() {
     let _slow = slow_storage();
     let mut t = recruits(28);
     build(&mut t, 28, Rotation::R0);
-    run_to(&mut t, 400, "the site starts", |t| site(t).is_some());
+    run_to(&mut t, 800, "the site starts", |t| site(t).is_some());
     let full = |t: &TestSim| builders(t, site(t).unwrap()).len() == ROOM_ROUND;
-    run_to(&mut t, 900, "the wall is full", full);
+    run_to(&mut t, 1800, "the wall is full", full);
     let settled = |t: &TestSim| (t.sim().objects()).all(|o| o.mover.as_ref().is_none_or(|m| m.status != Moving));
-    run_to(&mut t, 600, "everyone stands", settled);
+    run_to(&mut t, 1200, "everyone stands", settled);
     let s = site(&t).unwrap().clone();
     let builders_now = builders(&t, &s);
     assert_eq!(builders_now.len(), ROOM_ROUND);
@@ -190,7 +190,7 @@ fn those_who_wait_further_out_move_in_as_room_frees() {
     step(&mut t);
     assert_eq!(builders(&t, &s).len(), ROOM_ROUND - 2);
     let start = t.sim().tick();
-    run_to(&mut t, RESPOT_TICKS + 60, "two move in", full);
+    run_to(&mut t, RESPOT_TICKS + 120, "two move in", full);
     println!("the wall full again {} ticks after", t.sim().tick() - start);
     let moved_in = builders(&t, &s).iter().filter(|id| waiting.contains(id)).count();
     assert_eq!(moved_in, 2);

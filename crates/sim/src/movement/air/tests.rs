@@ -50,55 +50,58 @@ fn field_of(units: &[(ObjectKind, Vec2)]) -> TestSim {
 /// `SEPARATION_PUSH_SU` a tick, the last step by half of what the pair lacks, until they are their SeparationRadius
 /// apart; then they stand. Pushed, an idle unit has neither a goal nor a velocity (the checks of every tick pass).
 #[test]
-fn two_idle_air_units_part_by_at_most_2_su_a_tick_each_to_their_separation_radius() {
+fn two_idle_air_units_part_by_at_most_32_su_a_second_each_to_their_separation_radius() {
     let _air = hovercraft();
     let mut t = field(
         ObjectKind::Peacekeeper,
         &[Vec2::new(500.0, 500.0), Vec2::new(510.0, 500.0)],
     );
     let mut gaps = Vec::new();
-    for _ in 0..10 {
+    for _ in 0..20 {
         t.step();
         gaps.push(t.pos(2).x - t.pos(1).x);
         assert_eq!(t.pos(1).y, 500.0);
         assert_eq!(t.mover(1).velocity, Vec2::ZERO);
     }
     // In the game from the start, they part from tick 1 on.
-    let want = [14.0, 18.0, 22.0, 26.0, 30.0, 32.0, 32.0, 32.0, 32.0, 32.0];
+    let want = [
+        12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 30.0, 32.0, 32.0, 32.0, 32.0, 32.0, 32.0, 32.0,
+        32.0, 32.0, 32.0,
+    ];
     assert_eq!(gaps, want, "{gaps:?}");
     assert_eq!(t.pos(1).x + t.pos(2).x, 1010.0, "each by as much");
-    assert_eq!(SEPARATION_PUSH_SU, 2.0);
+    assert_eq!(SEPARATION_PUSH_SU, crate::units::per_sec(32.0));
 }
 
 /// Gliders push apart slowly, with a third of the HoverCraft repulsion.
-/// Two idle units of the Glider base 10 su apart part by a third of what two HoverCraft would: two thirds of a
-/// space unit a tick each while the pair lacks 4 su or more, then a third of half of what it lacks, so that the last
+/// Two idle units of the Glider base 10 su apart part by a third of what two HoverCraft would: a third of a
+/// space unit a tick each while the pair lacks 2 su or more, then a third of half of what it lacks, so that the last
 /// few su close by a third each tick and the pair comes ever nearer its SeparationRadius without a last step onto it.
 #[test]
 fn two_idle_units_of_the_glider_base_part_by_a_third_of_the_push() {
     let _glider = glider_based();
     let mut t = field(ObjectKind::Guard, &[Vec2::new(500.0, 500.0), Vec2::new(510.0, 500.0)]);
     let mut gaps = Vec::new();
-    for _ in 0..21 {
+    for _ in 0..36 {
         t.step();
         gaps.push(t.pos(2).x - t.pos(1).x);
         assert_eq!(t.mover(1).velocity, Vec2::ZERO);
     }
-    // 4/3 su a tick from 10 to 28.667, then two thirds of what the pair lacks of 32 left each tick.
-    let mut want: Vec<f32> = (1..=14).map(|n| 10.0 + 4.0 * n as f32 / 3.0).collect();
-    want.extend([29.778, 30.519, 31.012, 31.342, 31.561, 31.707, 31.805]);
+    // 2/3 su a tick from 10 to 30, then two thirds of what the pair lacks of 32 left each tick.
+    let mut want: Vec<f32> = (1..=30).map(|n| 10.0 + 2.0 * n as f32 / 3.0).collect();
+    want.extend([30.667, 31.111, 31.407, 31.605, 31.737, 31.825]);
     for (gap, want) in gaps.iter().zip(&want) {
         assert!((gap - want).abs() < 0.001, "{gap} su, not {want}: {gaps:?}");
     }
     assert!((t.pos(1).x + t.pos(2).x - 1010.0).abs() < 0.001, "each by as much");
-    t.run(40);
+    t.run(80);
     let gap = t.pos(2).x - t.pos(1).x;
     assert!((31.99..=32.0).contains(&gap), "{gap}");
 }
 
 /// Each unit of a pair takes its own base's share of the push: a HoverCraft and a unit of the Glider base 10 su
-/// apart part by 2 su a tick and two thirds of a space unit, until the pair lacks less than
-/// 4 su.
+/// apart part by 1 su a tick and a third of a space unit, until the pair lacks less than
+/// 2 su.
 #[test]
 fn a_hovercraft_and_a_glider_take_each_its_own_share_of_the_push() {
     let (_air, _glider) = (hovercraft(), glider_based());
@@ -106,11 +109,11 @@ fn a_hovercraft_and_a_glider_take_each_its_own_share_of_the_push() {
         (ObjectKind::Peacekeeper, Vec2::new(500.0, 500.0)),
         (ObjectKind::Guard, Vec2::new(510.0, 500.0)),
     ]);
-    for n in 1..=7 {
+    for n in 1..=14 {
         t.step();
         let n = n as f32;
-        assert_eq!(t.pos(1).x, 500.0 - 2.0 * n);
-        assert!((t.pos(2).x - (510.0 + 2.0 * n / 3.0)).abs() < 0.001, "{}", t.pos(2).x);
+        assert_eq!(t.pos(1).x, 500.0 - n);
+        assert!((t.pos(2).x - (510.0 + n / 3.0)).abs() < 0.001, "{}", t.pos(2).x);
     }
 }
 
@@ -123,7 +126,7 @@ fn air_units_on_one_point_part_west_and_east() {
         &[Vec2::new(500.0, 500.0), Vec2::new(500.0, 500.0)],
     );
     t.run(1);
-    assert_eq!((t.pos(1), t.pos(2)), (Vec2::new(498.0, 500.0), Vec2::new(502.0, 500.0)));
+    assert_eq!((t.pos(1), t.pos(2)), (Vec2::new(499.0, 500.0), Vec2::new(501.0, 500.0)));
 }
 
 /// A HoverCraft stays on the map, pushed or not, its box inside it; a Glider may be pushed off it, as it may fly there
@@ -137,7 +140,7 @@ fn a_hovercraft_is_pushed_no_further_than_the_map_s_edge() {
         ObjectKind::Peacekeeper,
         &[Vec2::new(half.x, 500.0), Vec2::new(half.x + 4.0, 500.0)],
     );
-    t.run(20);
+    t.run(40);
     assert_eq!(t.pos(1).x, half.x);
     let gap = t.pos(2).x - t.pos(1).x;
     assert!((31.9..32.0).contains(&gap), "{gap}");
@@ -158,7 +161,7 @@ fn only_air_units_within_their_separation_radius_are_pushed() {
     ];
     let mut t = field(ObjectKind::Peacekeeper, &points);
     t.run(1);
-    assert_eq!((t.pos(1).x, t.pos(2).x), (498.0, 522.0));
+    assert_eq!((t.pos(1).x, t.pos(2).x), (499.0, 521.0));
     assert_eq!((t.pos(3), t.pos(4)), (points[2], points[3]));
     assert_eq!(t.sim().object(ObjectId(4)).map(|o| o.pos), Some(points[3]));
 }

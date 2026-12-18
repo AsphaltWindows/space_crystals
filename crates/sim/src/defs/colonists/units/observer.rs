@@ -91,7 +91,7 @@ mod tests {
         );
         assert_eq!(
             (RECIPE.cost, RECIPE.frames, RECIPE.requires),
-            (75, 320, &[ObjectKind::RelayArray][..])
+            (75, 640, &[ObjectKind::RelayArray][..])
         );
     }
 }

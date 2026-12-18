@@ -177,17 +177,17 @@ mod tests {
         assert_eq!(unit.base, UnitBase::TrackedVehicle);
         let movement = MovementAttrs::SpeedTurnRadius {
             track_width: 33.0,
-            acceleration: Some(0.4),
-            deceleration: Some(1.0),
-            max_speed: 4.5,
-            reverse_max_speed: 2.25,
+            acceleration: Some(0.1),
+            deceleration: Some(0.25),
+            max_speed: 2.25,
+            reverse_max_speed: 1.125,
         };
         assert_eq!(unit.movement, movement);
         let spin = unit.movement.spin_rate().expect("a tracked spin").to_degrees();
-        assert!((spin - 15.6).abs() < 0.05, "spins about 15.6° a frame: {spin}");
+        assert!((spin - 7.8).abs() < 0.05, "spins about 15.6° a tick: {spin}");
         let turret = unit.turret.expect("a turret");
         assert!((turret.turn_angle.to_degrees() - 30.0).abs() < 1e-4, "a 30° cone");
-        assert!((turret.turn_rate.to_degrees() - 6.0).abs() < 1e-4, "6° a frame");
+        assert!((turret.turn_rate.to_degrees() - 3.0).abs() < 1e-4, "6° a tick");
         let attack = unit.attack.expect("its laser");
         assert_eq!(
             attack.attack_type,
@@ -224,7 +224,7 @@ mod tests {
         let ((aim, firing, cooldown, reload), _) = timings(&attack);
         assert_eq!(
             (aim, firing, cooldown, reload),
-            (2, 2, 2, 10),
+            (4, 4, 4, 20),
             "one surge interval of 16 frames: Aim 2, Firing 2, Cooldown 2, Reload 10"
         );
         assert_eq!(

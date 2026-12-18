@@ -80,19 +80,19 @@ mod tests {
             6.0,
             2,
         );
-        assert_eq!(unit.movement.max_speed(), 4.0);
-        assert!((unit.movement.spin_rate().unwrap().to_degrees() - 12.7).abs() < 0.05);
+        assert_eq!(unit.movement.max_speed(), 2.0);
+        assert!((unit.movement.spin_rate().unwrap().to_degrees() - 6.35).abs() < 0.05);
         assert_eq!((unit.attack, unit.turret, unit.deploy), (None, None, None));
         let row = VehicleDeploy {
             into: ObjectKind::Outpost,
-            frames: 64,
+            frames: 128,
             targeted: true,
         };
         assert_eq!(unit.vehicle_deploy, Some(row));
         let recipe = Recipe {
             kind: ObjectKind::Prospector,
             cost: 300,
-            frames: 480,
+            frames: 960,
             requires: &[ObjectKind::AdvancedMechanics],
             supplies: 8,
             flux: 0,

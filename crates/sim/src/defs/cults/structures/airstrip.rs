@@ -149,7 +149,7 @@ mod tests {
                 Recipe {
                     kind: ObjectKind::Sparrow,
                     cost: 75,
-                    frames: 320,
+                    frames: 640,
                     requires: &[],
                     supplies: 0,
                     flux: 0,
@@ -157,7 +157,7 @@ mod tests {
                 Recipe {
                     kind: ObjectKind::Pilgrim,
                     cost: 300,
-                    frames: 960,
+                    frames: 1920,
                     requires: &[ObjectKind::ScrapHangar],
                     supplies: 0,
                     flux: 0,
@@ -192,7 +192,7 @@ mod tests {
         let site = structure.site.expect("Recruits build it");
         assert_eq!(
             (site.price, site.frames, site.start_hp, site.builder_goes),
-            (SitePrice::Crystals(250), 640, 0.1, BuilderGoes::Outside)
+            (SitePrice::Crystals(250), 1280, 0.1, BuilderGoes::Outside)
         );
     }
 }

@@ -67,13 +67,18 @@ const TORPEDOES: AttackAttrs = AttackAttrs {
 
 /// While the guard lives, the Guard holds `missiles` and `torpedoes` on its turret.
 fn two_weapons(missiles: AttackAttrs, torpedoes: AttackAttrs) -> TestDef {
+    two_weapons_at(missiles, torpedoes, 5.0)
+}
+
+/// [`two_weapons`] with the unit's own MaxSpeed, su a tick.
+fn two_weapons_at(missiles: AttackAttrs, torpedoes: AttackAttrs, max_speed: f32) -> TestDef {
     TestDef::unit(TURRET_UNIT, |unit| {
         unit.base = UnitBase::Mech;
         unit.movement = MovementAttrs::TurnRate {
             turn_rate: math::degrees_to_radians(5.0),
             acceleration: None,
             deceleration: None,
-            max_speed: 5.0,
+            max_speed,
         };
         unit.turret = Some(turret(360.0, 8.0));
         unit.attack = Some(missiles);
@@ -392,29 +397,35 @@ fn each_weapon_takes_its_research_from_its_own_attributes() {
 }
 
 /// The torpedo (DoublyDisjointed) flies to where its target stood at the end of its Aiming: a ground unit that drives
-/// off is missed, the torpedo landing behind it. A slower torpedo here, so that the Drone is well clear of the blast.
+/// off is missed, the torpedo landing behind it. A slower torpedo here (and its phases doubled, as the Drone's pace is halved a tick), so that the Drone is well clear of the blast.
 #[test]
 fn a_torpedo_misses_a_target_that_drives_off() {
-    let _def = two_weapons(
+    let _def = two_weapons_at(
         MISSILES,
         AttackAttrs {
-            projectile_speed: Some(2.0),
+            projectile_speed: Some(1.0),
+            aim_ticks: 8,
+            firing_ticks: 4,
+            cooldown_ticks: 8,
+            reload_ticks: 60,
             ..TORPEDOES
         },
+        // Slower with the Drone, which it would overtake as it drove off.
+        2.5,
     );
     let mut w = watched(10.0 * SU_PER_GU, 3.0 * SU_PER_GU);
     w.order(TANK);
     let away = toward(AT, 45.0, 12.0 * SU_PER_GU);
-    w.t.order_at(3, P2, &[TANK], OrderKind::Move(Target::Point(away)), false);
+    w.t.order_at(6, P2, &[TANK], OrderKind::Move(Target::Point(away)), false);
     let drone = |w: &Watched| w.t.sim().object(TANK).unwrap().clone();
     let mut stood = drone(&w).pos;
-    w.until(40, |w| matches!(w.phase(), Some(AttackPhase::Aiming { .. })));
+    w.until(80, |w| matches!(w.phase(), Some(AttackPhase::Aiming { .. })));
     while matches!(w.phase(), Some(AttackPhase::Aiming { .. })) {
         stood = drone(&w).pos;
         w.step();
     }
     assert_eq!(attack(&w.t).weapon, 1);
-    w.until(10, |w| !w.launched(TargetDomain::Ground).is_empty());
+    w.until(20, |w| !w.launched(TargetDomain::Ground).is_empty());
     let torpedo =
         w.t.sim()
             .projectiles()
@@ -425,7 +436,7 @@ fn a_torpedo_misses_a_target_that_drives_off() {
     // `stood` is where the Drone was a step before the Aiming ended: at most a frame's travel (8 su) off.
     assert!(torpedo.to.distance(stood) <= 8.5, "{torpedo:?} {stood}");
     let hp = drone(&w).hp;
-    w.until(200, |w| in_flight(&w.t, TargetDomain::Ground) == 0);
+    w.until(600, |w| in_flight(&w.t, TargetDomain::Ground) == 0);
     assert_eq!(drone(&w).hp, hp, "missed");
     assert!(
         drone(&w).pos.distance(torpedo.to) > SU_PER_GU,

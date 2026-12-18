@@ -89,11 +89,11 @@ mod tests {
         let scan = AreaAbility::Scan;
         assert_eq!(scan.def(), &SCAN);
         assert_eq!((scan.def().name, scan.def().radius), ("Scan", 6.0));
-        assert_eq!((scan.duration(), scan.cooldown()), (128, 960));
+        assert_eq!((scan.duration(), scan.cooldown()), (256, 1920));
         assert_eq!((scan.def().cost, scan.def().area), (0.0, AbilityArea::AnyPoint));
         assert_eq!(scan.def().effect, BuffEffect::Sight);
         assert!(ObjectKind::ALL.iter().all(|&kind| !scan.affects(kind)), "no buff");
-        assert_eq!(RECIPE, super::super::held(ObjectKind::RadarStation, 150, 320));
+        assert_eq!(RECIPE, super::super::held(ObjectKind::RadarStation, 150, 640));
         let dc = ObjectKind::DeploymentCenter.def().structure.as_ref().unwrap();
         assert!(dc.constructs.contains(&RECIPE));
     }

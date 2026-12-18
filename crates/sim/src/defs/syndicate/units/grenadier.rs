@@ -132,8 +132,8 @@ mod tests {
         else {
             panic!("{:?} is not StrideMovement", unit.movement);
         };
-        assert_eq!(turn_rate, PI / 2.0);
-        assert_eq!(max_speed, 5.0);
+        assert_eq!(turn_rate, PI / 4.0);
+        assert_eq!(max_speed, 2.5);
         assert_eq!((unit.turret, unit.worker), (None, None));
         assert_eq!(
             (
@@ -165,12 +165,12 @@ mod tests {
         );
         assert_eq!(0.625 * SU_PER_GU, 40.0, "40 space units");
         assert_eq!((attack.damage, attack.range, attack.min_range), (100.0, 5.0, 0.0));
-        assert_eq!(attack.projectile_speed, Some(32.0));
+        assert_eq!(attack.projectile_speed, Some(16.0));
         let four_gu = flight_ticks(Vec2::ZERO, Vec2::new(4.0 * SU_PER_GU, 0.0), attack.projectile_speed);
-        assert_eq!(four_gu, 8, "0.5 seconds at 16 frames a second");
+        assert_eq!(four_gu, 16, "0.5 seconds at 16 frames a second");
         let five_gu = flight_ticks(Vec2::ZERO, Vec2::new(5.0 * SU_PER_GU, 0.0), attack.projectile_speed);
-        assert_eq!(five_gu, 10, "0.625 seconds");
-        assert_eq!(timings(&attack), ((6, 2, 4, 28), 40), "one grenade per 40 frames");
+        assert_eq!(five_gu, 20, "0.625 seconds");
+        assert_eq!(timings(&attack), ((12, 4, 8, 56), 80), "one grenade per 40 frames");
         assert!(can_target_ground(attack.attack_type));
         let domain = attack.target_domain;
         assert!(domain_allows(domain, Domain::Ground) && !domain_allows(domain, Domain::Air));
@@ -200,11 +200,11 @@ mod tests {
         );
         assert_eq!(
             (grenade.duration(), grenade.cooldown(), def.cost, def.gate),
-            (80, 0, 0.0, None)
+            (160, 0, 0.0, None)
         );
-        assert_eq!((def.requires, def.projectile_speed), (Some(ObjectKind::Vault), 32.0));
+        assert_eq!((def.requires, def.projectile_speed), (Some(ObjectKind::Vault), 16.0));
         // Its Vault rearm, frames.
-        assert_eq!(crate::units::seconds(def.rearm), 80);
+        assert_eq!(crate::units::seconds(def.rearm), 160);
         for (kind, slowed) in [
             (ObjectKind::Grenadier, true),
             (ObjectKind::Guard, true),

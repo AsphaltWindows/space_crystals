@@ -168,14 +168,14 @@ mod tests {
         );
         let movement = MovementAttrs::SpeedTurnRadius {
             track_width: 36.0,
-            acceleration: Some(0.4),
-            deceleration: Some(1.0),
-            max_speed: 4.5,
-            reverse_max_speed: 2.25,
+            acceleration: Some(0.1),
+            deceleration: Some(0.25),
+            max_speed: 2.25,
+            reverse_max_speed: 1.125,
         };
         assert_eq!(unit.movement, movement);
         let spin = unit.movement.spin_rate().expect("a tracked spin").to_degrees();
-        assert!((spin - 14.3).abs() < 0.05, "spins about 14.3° a frame: {spin}");
+        assert!((spin - 7.15).abs() < 0.05, "spins about 7.15° a tick: {spin}");
         assert_eq!((unit.turret, unit.attack), (None, None), "AttackAttributes - none");
         assert_eq!(
             (
@@ -188,10 +188,10 @@ mod tests {
         assert_eq!((unit.worker, unit.deploy, unit.separation_radius), (None, None, None));
         let burrow = VehicleDeploy {
             into: ObjectKind::SubterraneanTransportBurrowed,
-            frames: 48,
+            frames: 96,
             targeted: false,
         };
-        assert_eq!(unit.vehicle_deploy, Some(burrow), "Burrow: 48 frames");
+        assert_eq!(unit.vehicle_deploy, Some(burrow), "Burrow: 96 frames");
     }
 
     /// `> Placeholder stats`: the underground MaxSpeed, the above-ground type's in all else.
@@ -214,10 +214,10 @@ mod tests {
         let (surfaced, burrowed) = (surfaced.unit.as_ref().unwrap(), burrowed.unit.as_ref().unwrap());
         let underground = MovementAttrs::SpeedTurnRadius {
             track_width: 36.0,
-            acceleration: Some(0.4),
-            deceleration: Some(1.0),
-            max_speed: 3.5,
-            reverse_max_speed: 2.25,
+            acceleration: Some(0.1),
+            deceleration: Some(0.25),
+            max_speed: 1.75,
+            reverse_max_speed: 1.125,
         };
         assert_eq!(burrowed.movement, underground);
         // Its base's Domain, crushing and yielding, its hold the surfaced type's.
@@ -225,10 +225,10 @@ mod tests {
         assert_eq!((burrowed.crushes(), burrowed.yields()), (false, true));
         let surface = VehicleDeploy {
             into: ObjectKind::SubterraneanTransport,
-            frames: 48,
+            frames: 96,
             targeted: false,
         };
-        assert_eq!(burrowed.vehicle_deploy, Some(surface), "Surface: 48 frames");
+        assert_eq!(burrowed.vehicle_deploy, Some(surface), "Surface: 96 frames");
         assert_eq!(
             UnitDef {
                 movement: surfaced.movement,

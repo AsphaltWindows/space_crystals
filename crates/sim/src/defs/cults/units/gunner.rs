@@ -99,7 +99,7 @@ mod tests {
             (attack.range, attack.min_range, attack.projectile_speed),
             (5.0, 2.0, None)
         );
-        assert_eq!(timings(&attack), ((4, 4, 6, 8), 22), "one shot every 22 frames");
+        assert_eq!(timings(&attack), ((8, 8, 12, 16), 44), "one shot every 22 frames");
         assert_eq!(ObjectKind::Gunner.def().name, "Gunner");
     }
 

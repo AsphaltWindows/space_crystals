@@ -89,10 +89,10 @@ mod tests {
                 target_type: TargetType::SingleTarget,
                 damage: 10.0,
                 range: 4.0,
-                aim_ticks: 3,
-                firing_ticks: 2,
-                cooldown_ticks: 7,
-                reload_ticks: 4,
+                aim_ticks: 6,
+                firing_ticks: 4,
+                cooldown_ticks: 14,
+                reload_ticks: 8,
                 // `factions/colonists/units/legionnaire_rifle.md`: Energy Weapons
                 // (`factions/colonists/structures/fusion_core.md > Research`).
                 upgrade: Some(WeaponUpgrade {

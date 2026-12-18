@@ -28,17 +28,17 @@ fn these_are_the_hand_of_heaven_s_numbers() {
     assert_eq!(
         model,
         Tracked {
-            spin: 1.0 / 3.0,
-            max: 5.0,
+            spin: 1.0 / 6.0,
+            max: 2.5,
             reverses: false,
-            top: 5.0,
-            accel: 0.5,
-            decel: 1.0
+            top: 2.5,
+            accel: 0.125,
+            decel: 0.25
         }
     );
-    // Backing up: ReverseMaxSpeed 2.5, the same Acceleration and Deceleration, the same law.
+    // Backing up: ReverseMaxSpeed 1.25, the same Acceleration and Deceleration, the same law.
     let back = hand_of_heaven(true);
-    assert_eq!((back.top, back.accel, back.decel, back.max), (2.5, 0.5, 1.0, 5.0));
+    assert_eq!((back.top, back.accel, back.decel, back.max), (1.25, 0.125, 0.25, 2.5));
     let walker = MovementAttrs::TurnRate {
         turn_rate: 1.0,
         acceleration: None,
@@ -53,14 +53,14 @@ fn these_are_the_hand_of_heaven_s_numbers() {
 fn the_tread_law_turns_it_less_the_faster_it_goes() {
     let model = hand_of_heaven(false);
     let degrees = |v: f32| model.rate(v) * 180.0 / PI;
-    assert!((degrees(0.0) - 19.1).abs() < 0.05);
-    assert!((degrees(2.5) - 9.55).abs() < 0.05 && (radius(&model, 2.5) - 15.0).abs() < 1e-4);
-    assert!((degrees(4.0) - 3.82).abs() < 0.05 && (radius(&model, 4.0) - 60.0).abs() < 1e-3);
-    assert!((degrees(4.5) - 1.91).abs() < 0.05 && (radius(&model, 4.5) - 135.0).abs() < 1e-2);
-    assert_eq!(model.rate(5.0), 0.0);
-    assert_eq!(model.rate(-2.5), model.rate(2.5));
-    // 90° at SpinRate: in its fifth tick.
-    assert_eq!((PI / 2.0 / model.rate(0.0)).ceil(), 5.0);
+    assert!((degrees(0.0) - 9.55).abs() < 0.05);
+    assert!((degrees(1.25) - 4.775).abs() < 0.05 && (radius(&model, 1.25) - 15.0).abs() < 1e-4);
+    assert!((degrees(2.0) - 1.91).abs() < 0.05 && (radius(&model, 2.0) - 60.0).abs() < 1e-3);
+    assert!((degrees(2.25) - 0.955).abs() < 0.05 && (radius(&model, 2.25) - 135.0).abs() < 1e-2);
+    assert_eq!(model.rate(2.5), 0.0);
+    assert_eq!(model.rate(-1.25), model.rate(1.25));
+    // 90° at SpinRate: in its tenth tick.
+    assert_eq!((PI / 2.0 / model.rate(0.0)).ceil(), 10.0);
 }
 
 /// The speed carries from tick to tick: up by Acceleration, down by Deceleration, backing up no faster than
@@ -68,13 +68,13 @@ fn the_tread_law_turns_it_less_the_faster_it_goes() {
 #[test]
 fn it_speeds_up_by_acceleration_and_brakes_by_deceleration() {
     let model = hand_of_heaven(false);
-    assert_eq!(model.next_speed(0.0, 9.0), 0.5);
-    assert_eq!(model.next_speed(4.8, 9.0), 5.0);
-    assert_eq!(model.next_speed(5.0, 2.5), 4.0);
-    assert_eq!(model.next_speed(-1.5, 5.0), -0.5, "it brakes to rest first");
+    assert_eq!(model.next_speed(0.0, 9.0), 0.125);
+    assert_eq!(model.next_speed(2.4, 9.0), 2.5);
+    assert_eq!(model.next_speed(2.5, 1.25), 2.25);
+    assert_eq!(model.next_speed(-0.75, 2.5), -0.5, "it brakes to rest first");
     let back = hand_of_heaven(true);
-    assert_eq!(back.next_speed(-2.2, 9.0), -2.5);
-    assert_eq!(back.next_speed(3.0, 9.0), 2.0, "moving forward, it brakes first");
+    assert_eq!(back.next_speed(-1.15, 9.0), -1.25);
+    assert_eq!(back.next_speed(1.5, 9.0), 1.25, "moving forward, it brakes first");
 }
 
 /// Braking to a corner's speed: from the speed it allows now, Deceleration each tick brings the unit to the corner's
@@ -83,13 +83,13 @@ fn it_speeds_up_by_acceleration_and_brakes_by_deceleration() {
 fn it_brakes_in_time_for_a_corner() {
     let model = hand_of_heaven(false);
     for (room, corner) in [
-        (0.0, 2.5),
-        (3.0, 2.5),
-        (10.0, 2.5),
-        (12.0, 2.5),
+        (0.0, 1.25),
+        (3.0, 1.25),
+        (10.0, 1.25),
+        (12.0, 1.25),
         (30.0, 0.0),
         (7.0, 0.0),
-        (100.0, 3.0),
+        (100.0, 1.5),
     ] {
         let first = model.brake_to(room, corner);
         // Braking every tick from it: the moves until it is at the corner's speed.
@@ -116,8 +116,8 @@ fn it_brakes_in_time_for_a_corner() {
             );
         }
     }
-    assert_eq!(model.brake_to(0.0, 2.5), 2.5);
-    assert_eq!(model.brake_to(1000.0, 0.0), 5.0);
+    assert_eq!(model.brake_to(0.0, 1.25), 1.25);
+    assert_eq!(model.brake_to(1000.0, 0.0), 2.5);
 }
 
 /// The speed the corner choice takes a turn at, where its arc fits (module docs): the one that makes the turn
@@ -130,24 +130,24 @@ fn the_corner_choice_slows_the_more_the_sharper_the_turn() {
         |from: f32, degrees: f32| model.top * model.soonest(from, degrees * PI / 180.0) as f32 / CORNER_SPEEDS as f32;
     let from_full: Vec<f32> = [5.0, 15.0, 30.0, 45.0, 90.0, 135.0, 180.0]
         .iter()
-        .map(|&d| at(5.0, d))
+        .map(|&d| at(2.5, d))
         .collect();
     println!("from full speed, 5° to 180°: {from_full:?}");
     assert!(from_full.windows(2).all(|pair| pair[0] >= pair[1]), "{from_full:?}");
     assert!(
-        from_full[1] >= 4.5,
+        from_full[1] >= 2.25,
         "a gentle curve within 10% of MaxSpeed: {from_full:?}"
     );
     assert!(
-        (2.0..=3.0).contains(&from_full[4]),
+        (1.0..=1.5).contains(&from_full[4]),
         "a right angle at about half speed: {from_full:?}"
     );
-    assert!(from_full[6] <= 1.0, "a turn about almost stopped: {from_full:?}");
+    assert!(from_full[6] <= 0.5, "a turn about almost stopped: {from_full:?}");
     for degrees in [10.0, 90.0, 180.0] {
         assert_eq!(at(0.0, degrees), 0.0, "from rest it spins first, {degrees}°");
     }
     // Backing up, the same law at its reverse speed.
     let back = hand_of_heaven(true);
-    let backing = back.top * back.soonest(2.5, PI / 2.0) as f32 / CORNER_SPEEDS as f32;
-    assert!(backing > 0.0 && backing <= 2.5, "{backing}");
+    let backing = back.top * back.soonest(1.25, PI / 2.0) as f32 / CORNER_SPEEDS as f32;
+    assert!(backing > 0.0 && backing <= 1.25, "{backing}");
 }

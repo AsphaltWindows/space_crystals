@@ -74,18 +74,26 @@ fn a_homing_missile_at_a_target_that_stands_still_flies_straight_at_it() {
     assert_eq!(launches(&t).len(), 1, "stopped");
 }
 
-/// The Peacekeeper walks east as the missile leaves, at 4 su a tick to the missile's 8, and the missile follows it and
+/// The Peacekeeper walks east as the missile leaves, at 2 su a tick to the missile's 4 (the test missile slowed, and its phases doubled, to keep that ratio), and the missile follows it and
 /// lands on it, wherever it has got to, later than the straight flight would (the blast at its centre then), though the
 /// target has left its shooter's sight by then, which ended the shooter's Attack.
 #[test]
 fn a_homing_missile_follows_a_target_that_walks_off_and_hits_it() {
-    let _missile = grenadier(MISSILE);
+    let missile = crate::defs::AttackAttrs {
+        projectile_speed: Some(4.0),
+        aim_ticks: 12,
+        firing_ticks: 4,
+        cooldown_ticks: 32,
+        reload_ticks: 16,
+        ..MISSILE
+    };
+    let _missile = grenadier(missile);
     let (mut t, launched) = launched_at_a_peacekeeper();
     let away = Target::Point(Vec2::new(1000.0, 320.0));
     t.order_at(launched + 1, P2, &[TARGET], OrderKind::Move(away), false)
         .run_until(launched + 1);
     assert_eq!(phase(&t), Some(AttackPhase::Cooldown));
-    t.run_until(launched + MISSILE.cooldown_ticks + 2);
+    t.run_until(launched + missile.cooldown_ticks + 2);
     assert_eq!(phase(&t), Some(AttackPhase::Reloading));
     assert_eq!(t.sim().projectiles().len(), 1, "while it flies");
     while hits_on(&t, TARGET).is_empty() {
@@ -93,7 +101,7 @@ fn a_homing_missile_follows_a_target_that_walks_off_and_hits_it() {
         t.step();
     }
     let (hit, _) = hits_on(&t, TARGET)[0];
-    assert!(hit > launched + 32, "later than at a still target: {hit}");
+    assert!(hit > launched + 64, "later than at a still target: {hit}");
     let landed = blasts(&t)[0];
     assert_eq!((landed.0, landed.2), (hit, 0.0));
     assert_eq!(landed.1, t.pos(2), "where the target walked to");

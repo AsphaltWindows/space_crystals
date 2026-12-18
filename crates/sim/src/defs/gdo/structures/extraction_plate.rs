@@ -60,7 +60,7 @@ mod tests {
         let mining = MiningDef {
             load: 10,
             residual: 1,
-            cycle_ticks: 48,
+            cycle_ticks: 96,
         };
         assert_eq!(structure.mining, Some(mining));
         for &kind in ObjectKind::ALL {

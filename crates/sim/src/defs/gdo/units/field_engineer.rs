@@ -85,7 +85,7 @@ mod tests {
             (peacekeeper.movement, peacekeeper.rugged_terrain_defense_bonus),
             "as the Peacekeeper"
         );
-        assert_eq!(unit.movement.max_speed(), 4.0);
+        assert_eq!(unit.movement.max_speed(), 2.0);
         assert_eq!((unit.turret, unit.attack, unit.worker), (None, None, None));
         assert_eq!(unit.unit_control_cost, Some(1));
         let recruit = ObjectKind::Recruit.def().unit.as_ref().unwrap();

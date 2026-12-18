@@ -114,10 +114,10 @@ mod tests {
             2,
         );
         let raptor = ObjectKind::Raptor.def().unit.as_ref().unwrap();
-        assert!(unit.movement.max_speed() == 8.0 && unit.movement.max_speed() < raptor.movement.max_speed());
+        assert!(unit.movement.max_speed() == 4.0 && unit.movement.max_speed() < raptor.movement.max_speed());
         let turret = unit.turret.expect("its machine gun's turret");
         assert_eq!(turret.turn_angle, 2.0 * PI);
-        assert!((turret.turn_rate.to_degrees() - 12.0).abs() < 1e-4);
+        assert!((turret.turn_rate.to_degrees() - 6.0).abs() < 1e-4);
         let attack = unit.attack.expect("its machine gun");
         assert_eq!(
             (attack.attack_type, attack.target_domain, attack.target_type),
@@ -129,25 +129,25 @@ mod tests {
         );
         assert_eq!(
             (attack.damage, attack.range, cycle(&attack)),
-            (4.0, 6.0, ((1, 1, 1, 1), 4))
+            (4.0, 6.0, ((2, 2, 2, 2), 8))
         );
         let stock = StockDef {
             item: ObjectKind::Mine,
             max: 3,
             start: 3,
             price: 25,
-            frames: 80,
+            frames: 160,
             purchase: PurchaseRule::Queued,
         };
         assert_eq!(
             unit.stock,
             Some(stock),
-            "3 mines, the first 3 free, 25 SC and 80 frames each, queued"
+            "3 mines, the first 3 free, 25 SC and 160 frames each, queued"
         );
         let recipe = Recipe {
             kind: ObjectKind::Twister,
             cost: 125,
-            frames: 320,
+            frames: 640,
             requires: &[],
             supplies: 1,
             flux: 0,

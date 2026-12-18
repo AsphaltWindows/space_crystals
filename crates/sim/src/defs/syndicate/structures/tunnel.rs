@@ -155,7 +155,7 @@ mod tests {
         );
         // `> Tunnel Network`: the transit delay and the regeneration.
         let network = structure.tunnel.unwrap();
-        assert_eq!((network.transit_delay, network.regen_per_second), (32, 0.01));
+        assert_eq!((network.transit_delay, network.regen_per_second), (64, 0.01));
         // Crystals at the hatch on Side B, Supplies at the one on Side D.
         let expected = StructureDef {
             symmetry: SymmetryType::ABCD,
@@ -182,7 +182,7 @@ mod tests {
             site,
             SiteDef {
                 price: SitePrice::SuppliesPerOwned,
-                frames: 480,
+                frames: 960,
                 start_hp: 0.1,
                 builder_goes: BuilderGoes::Network,
             }
@@ -228,6 +228,6 @@ mod tests {
         let upgrades: Vec<Option<(u32, u32, u32)>> = (TUNNEL_DEF.tiers.iter())
             .map(|tier| tier.upgrade.map(|u| (u.frames, u.base, u.per_tunnel)))
             .collect();
-        assert_eq!(upgrades, [None, Some((480, 2, 2)), Some((480, 3, 3))]);
+        assert_eq!(upgrades, [None, Some((960, 2, 2)), Some((960, 3, 3))]);
     }
 }

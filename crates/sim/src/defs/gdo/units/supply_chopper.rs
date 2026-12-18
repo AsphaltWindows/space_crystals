@@ -123,8 +123,8 @@ mod tests {
             2,
         );
         assert_eq!(unit.base_def().domain, Domain::Air);
-        assert!((unit.movement.max_speed() - 10.0).abs() < 1e-4);
-        assert!((unit.movement.turn_rate().unwrap().to_degrees() - 10.0).abs() < 1e-4);
+        assert!((unit.movement.max_speed() - 5.0).abs() < 1e-4);
+        assert!((unit.movement.turn_rate().unwrap().to_degrees() - 5.0).abs() < 1e-4);
         assert_eq!(
             (unit.attack, unit.turret, unit.separation_radius),
             (None, None, Some(68.0))
@@ -132,7 +132,7 @@ mod tests {
         let recipe = Recipe {
             kind: ObjectKind::SupplyChopper,
             cost: 100,
-            frames: 160,
+            frames: 320,
             requires: &[],
             supplies: 0,
             flux: 0,
@@ -140,8 +140,8 @@ mod tests {
         assert_eq!(RECIPE, recipe);
         assert_eq!(unit.supply_chopper, Some(SupplyChopperDef {}));
         let lands = LandingDef {
-            landing_ticks: 16,
-            takeoff_ticks: 16,
+            landing_ticks: 32,
+            takeoff_ticks: 32,
             runway: false,
         };
         assert_eq!(unit.landing, Some(lands));

@@ -144,7 +144,7 @@ mod tests {
             } => MovementAttrs::FixedTurnRadius {
                 minimum_turn_radius,
                 forward_acceleration,
-                forward_max_speed: 6.0,
+                forward_max_speed: 3.0,
                 reverse_acceleration,
                 reverse_max_speed,
                 deceleration,

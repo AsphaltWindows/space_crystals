@@ -77,7 +77,7 @@ mod tests {
         let site = structure.site.unwrap();
         assert_eq!(
             (site.price, site.frames, site.start_hp, site.builder_goes),
-            (SitePrice::Crystals(75), 240, 0.1, BuilderGoes::AtEdge)
+            (SitePrice::Crystals(75), 480, 0.1, BuilderGoes::AtEdge)
         );
     }
 

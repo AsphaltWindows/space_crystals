@@ -137,10 +137,10 @@ mod tests {
         };
         assert_eq!(
             (forward_acceleration, omni_directional_acceleration, drag_ratio),
-            (0.05, 0.05, 0.1)
+            (0.0125, 0.0125, 0.05)
         );
-        assert!((turn_rate.to_degrees() - 4.0).abs() < 1e-4, "4° a frame");
-        assert!((unit.movement.max_speed() - 1.0).abs() < 1e-5, "top speed 1 su/frame");
+        assert!((turn_rate.to_degrees() - 2.0).abs() < 1e-4, "4° a tick");
+        assert!((unit.movement.max_speed() - 0.5).abs() < 1e-5, "top speed 1 su/tick");
         assert_eq!((unit.turret, unit.attack), (None, None));
         assert_eq!(unit.separation_radius, Some(48.0), "factions/syndicate/units/prism.md");
         assert!(48.0 > def.silhouette().unwrap().max_element());
@@ -155,13 +155,13 @@ mod tests {
         assert_eq!((unit.satellite, unit.one_way), (true, true));
         assert_eq!(
             (unit.air_door_ticks, unit.unfold_ticks),
-            (32, 32),
+            (64, 64),
             "launch and transform"
         );
         let thrust = ThrustDef {
             charges: 3,
             distance: 3.0,
-            frames: 16,
+            frames: 32,
         };
         assert_eq!((unit.thrust, PRISM_THRUST), (Some(thrust), thrust));
         // Every other type: not a satellite, both ways, no unfold, no thrust.

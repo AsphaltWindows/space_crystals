@@ -97,7 +97,7 @@ mod tests {
         let recipe = Recipe {
             kind: ObjectKind::AdvancedMechanics,
             cost: 200,
-            frames: 400,
+            frames: 800,
             requires: &[],
             supplies: 0,
             flux: 0,

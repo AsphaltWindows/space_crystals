@@ -102,10 +102,10 @@ mod tests {
             7.0,
             2,
         );
-        assert_eq!((unit.movement.max_speed(), unit.can_reverse()), (10.0, true));
+        assert_eq!((unit.movement.max_speed(), unit.can_reverse()), (5.0, true));
         let turret = unit.turret.expect("its launcher");
         assert!(
-            (turret.turn_angle.to_degrees() - 60.0).abs() < 1e-4 && (turret.turn_rate.to_degrees() - 10.0).abs() < 1e-4
+            (turret.turn_angle.to_degrees() - 60.0).abs() < 1e-4 && (turret.turn_rate.to_degrees() - 5.0).abs() < 1e-4
         );
         let attack = unit.attack.expect("its missile");
         assert_eq!(
@@ -118,13 +118,13 @@ mod tests {
         );
         assert_eq!(
             (attack.damage, attack.range, attack.projectile_speed),
-            (14.0, 6.0, Some(14.0))
+            (14.0, 6.0, Some(7.0))
         );
-        assert_eq!(cycle(&attack), ((4, 2, 4, 22), 32));
+        assert_eq!(cycle(&attack), ((8, 4, 8, 44), 64));
         let recipe = Recipe {
             kind: ObjectKind::Raptor,
             cost: 100,
-            frames: 240,
+            frames: 480,
             requires: &[],
             supplies: 0,
             flux: 0,

@@ -14,7 +14,7 @@ use crate::scenario::SpawnAt;
 use crate::sim::Reject;
 use crate::targets::TargetView;
 use crate::testing::{ScenarioBuilder, TestSim};
-use crate::units::{Tick, TilePos, gu};
+use crate::units::{Tick, TilePos, gu, secs};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -25,7 +25,7 @@ const SPOTTER: ObjectId = ObjectId(3);
 /// Where the Rocketman stands.
 const AT: Vec2 = Vec2::new(200.0, 320.0);
 /// LockOnDuration, ticks.
-const LOCK_ON: Tick = 48;
+const LOCK_ON: Tick = secs(3.0);
 
 /// 16 × 10 open tiles.
 fn open() -> String {
@@ -88,7 +88,7 @@ fn order_lock(t: &mut TestSim, tick: Tick, target: ObjectId) {
 
 /// Its order starts the lock, which counts a tick each phase 5e and is locked in the 48th, the Rocketman standing all
 /// the while and firing nothing; then its first missile leaves at the end of
-/// the first sequence that starts then (Aim 6, Firing 2), and hits; the next one a cycle (32 ticks) later.
+/// the first sequence that starts then (Aim 12, Firing 4), and hits; the next one a cycle (64 ticks) later.
 #[test]
 fn a_lock_takes_lock_on_duration_then_fires_homing_missiles() {
     let mut t = scene(320.0, None);
@@ -110,18 +110,18 @@ fn a_lock_takes_lock_on_duration_then_fires_homing_missiles() {
         lock(&t),
         Some(TargetLock {
             target: TARGET,
-            elapsed: 48,
+            elapsed: LOCK_ON,
             locked: true
         })
     );
-    let first = 2 + LOCK_ON - 1 + 6 + 2 - 1;
+    let first = 2 + LOCK_ON - 1 + 12 + 4 - 1;
     t.run_until(first - 1);
     assert_eq!(launches(&t), [], "nothing while locking and aiming");
     assert_eq!(t.pos(1), AT, "it stands");
     t.step();
     assert_eq!(launches(&t), [(first, true)]);
-    t.run_until(first + 32);
-    assert_eq!(launches(&t), [(first, true), (first + 32, true)]);
+    t.run_until(first + 64);
+    assert_eq!(launches(&t), [(first, true), (first + 64, true)]);
     assert!(!hits_on(&t, TARGET).is_empty(), "the first one hit");
     assert_eq!(t.pos(1), AT, "it stands");
     assert_eq!(
@@ -139,9 +139,9 @@ fn locked_missiles_ignore_min_range_and_reach_lock_range() {
     for (east, spotter) in [(24.0 + gu(1.0), None), (12.0 + gu(7.0), Some(Vec2::new(700.0, 448.0)))] {
         let mut t = scene(east, spotter);
         order_lock(&mut t, 2, TARGET);
-        t.run_until(2 + LOCK_ON + 8);
-        assert_eq!(launches(&t), [(2 + LOCK_ON + 6, true)], "{east}");
-        t.run_until(2 + LOCK_ON + 60);
+        t.run_until(2 + LOCK_ON + 16);
+        assert_eq!(launches(&t), [(2 + LOCK_ON + 14, true)], "{east}");
+        t.run_until(2 + LOCK_ON + 120);
         assert!(!hits_on(&t, TARGET).is_empty(), "{east}");
         assert_eq!(t.pos(1), AT, "it stands: {east}");
     }
@@ -155,12 +155,12 @@ fn the_lock_breaks_when_the_target_leaves_lock_range() {
     let mut t = scene(320.0, Some(Vec2::new(800.0, 512.0)));
     order_lock(&mut t, 2, TARGET);
     let away = OrderKind::Move(Target::Point(Vec2::new(900.0, 320.0)));
-    t.order_at(2 + LOCK_ON + 10, P2, &[TARGET], away, false);
+    t.order_at(2 + LOCK_ON + 20, P2, &[TARGET], away, false);
     let distance = |t: &TestSim| (t.pos(2).x - 12.0) - AT.x;
     t.run_until(2);
     while lock(&t).is_some() {
         assert!(distance(&t) <= gu(7.0), "held beyond LockRange: {}", distance(&t));
-        assert!(t.sim().tick() < 400, "the lock never broke\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 800, "the lock never broke\n{}", t.ascii(None));
         t.step();
     }
     assert!(distance(&t) > gu(7.0), "broke within LockRange: {}", distance(&t));
@@ -185,9 +185,9 @@ fn the_lock_breaks_when_its_owner_loses_sight_of_the_target() {
     let east = 24.0 + gu(6.75);
     let mut t = scene(east, Some(Vec2::new(700.0, 448.0)));
     order_lock(&mut t, 2, TARGET);
-    t.run_until(2 + LOCK_ON + 20);
+    t.run_until(2 + LOCK_ON + 40);
     assert!(lock(&t).is_some_and(|lock| lock.locked));
-    let blinded = 2 + LOCK_ON + 21;
+    let blinded = 2 + LOCK_ON + 42;
     t.debug_at(blinded, DebugCommand::Remove { id: SPOTTER });
     let seen = |t: &TestSim| t.sim().target_view(P1, TARGET) == TargetView::Visible;
     loop {
@@ -198,7 +198,7 @@ fn the_lock_breaks_when_its_owner_loses_sight_of_the_target() {
             break;
         }
         assert!(was_seen, "held unseen");
-        assert!(t.sim().tick() < blinded + 30, "the lock never broke");
+        assert!(t.sim().tick() < blinded + 60, "the lock never broke");
     }
     assert!(t.sim().tick() > blinded + crate::tuning::vision::BUILTIN.fog_delay_ticks);
     assert_eq!(t.pos(2), AT + Vec2::new(east, 0.0), "where it stood, within LockRange");
@@ -213,20 +213,20 @@ fn any_order_breaks_the_lock() {
     let mut t = scene(320.0, None);
     order_lock(&mut t, 2, TARGET);
     let walk = OrderKind::Move(Target::Point(Vec2::new(200.0, 500.0)));
-    t.order_at(20, P1, &[ROCKETMAN], walk, false).run_until(19);
+    t.order_at(40, P1, &[ROCKETMAN], walk, false).run_until(39);
     assert!(lock(&t).is_some());
     t.step();
     assert_eq!(lock(&t), None);
     assert_eq!(current(&t), Some(walk));
-    t.run_until(30);
+    t.run_until(60);
     assert!(t.pos(1).y > AT.y, "it walks");
     assert_eq!(launches(&t), []);
 
     let mut t = scene(320.0, None);
     order_lock(&mut t, 2, TARGET);
-    t.run_until(30);
-    order_lock(&mut t, 31, TARGET);
-    t.run_until(31);
+    t.run_until(60);
+    order_lock(&mut t, 61, TARGET);
+    t.run_until(61);
     assert_eq!(
         lock(&t),
         Some(TargetLock {
@@ -245,14 +245,14 @@ fn a_queued_order_waits_behind_the_lock_until_its_target_dies() {
     let mut t = scene(320.0, None);
     order_lock(&mut t, 2, TARGET);
     let walk = OrderKind::Move(Target::Point(Vec2::new(200.0, 500.0)));
-    t.order_at(10, P1, &[ROCKETMAN], walk, true);
-    t.run_until(2 + LOCK_ON + 20);
+    t.order_at(20, P1, &[ROCKETMAN], walk, true);
+    t.run_until(2 + LOCK_ON + 40);
     assert!(lock(&t).is_some_and(|lock| lock.locked), "the queued order waits");
     assert_eq!(t.pos(1), AT);
-    let dies = 2 + LOCK_ON + 21;
+    let dies = 2 + LOCK_ON + 42;
     t.debug_at(dies, DebugCommand::Remove { id: TARGET }).run_until(dies);
     assert_eq!(lock(&t), None, "the target died");
-    t.run_until(dies + 10);
+    t.run_until(dies + 20);
     assert_eq!(current(&t), Some(walk));
     assert!(t.pos(1).y > AT.y, "it walks");
 }
@@ -264,10 +264,10 @@ fn a_queued_lock_starts_after_the_order_before_it() {
     let walk = OrderKind::Move(Target::Point(Vec2::new(200.0, 448.0)));
     t.order_at(2, P1, &[ROCKETMAN], walk, false);
     t.order_at(2, P1, &[ROCKETMAN], OrderKind::TargetLock(TARGET), true);
-    t.run_until(10);
+    t.run_until(20);
     assert_eq!(lock(&t), None, "not yet");
     while current(&t) == Some(walk) {
-        assert!(t.sim().tick() < 200);
+        assert!(t.sim().tick() < 400);
         t.step();
     }
     assert_eq!(current(&t), Some(OrderKind::TargetLock(TARGET)));
@@ -281,7 +281,7 @@ fn a_queued_lock_starts_after_the_order_before_it() {
 fn a_locked_missile_in_firing_is_launched_homing_though_the_lock_breaks() {
     let mut t = scene(320.0, None);
     order_lock(&mut t, 2, TARGET);
-    let first = 2 + LOCK_ON - 1 + 6 + 2 - 1;
+    let first = 2 + LOCK_ON - 1 + 12 + 4 - 1;
     t.order_at(first, P1, &[ROCKETMAN], OrderKind::Stop, false)
         .run_until(first);
     assert_eq!(lock(&t), None);
@@ -297,9 +297,9 @@ fn a_lock_on_a_structure_hits_it() {
         .start();
     t.without_auto_targeting();
     order_lock(&mut t, 2, TARGET);
-    t.run_until(2 + LOCK_ON + 60);
+    t.run_until(2 + LOCK_ON + 120);
     assert!(lock(&t).is_some_and(|lock| lock.locked));
-    assert_eq!(launches(&t).first(), Some(&(2 + LOCK_ON + 6, true)));
+    assert_eq!(launches(&t).first(), Some(&(2 + LOCK_ON + 14, true)));
     assert!(!hits_on(&t, TARGET).is_empty());
 }
 

@@ -99,12 +99,12 @@ mod tests {
         );
         assert_eq!(
             (a.damage, a.range, a.projectile_speed, a.hit_count, a.hit_interval),
-            (8.0, 7.0, Some(18.0), 5, 2)
+            (8.0, 7.0, Some(9.0), 5, 4)
         );
-        assert_eq!(a.aim_ticks + a.firing_ticks + a.cooldown_ticks + a.reload_ticks, 32);
+        assert_eq!(a.aim_ticks + a.firing_ticks + a.cooldown_ticks + a.reload_ticks, 64);
         assert_eq!(
             (RECIPE.cost, RECIPE.frames, RECIPE.requires),
-            (150, 400, &[ObjectKind::ExophysicsEngine][..])
+            (150, 800, &[ObjectKind::ExophysicsEngine][..])
         );
     }
 }

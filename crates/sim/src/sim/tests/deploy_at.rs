@@ -1,5 +1,5 @@
 //! The targeted vehicle deploy (`crate::vehicle_deploy`, the targeted form; `systems/mechanics/modes.md > Archetype:
-//! Deploy (an order)`): the Prospector, which deploys at a site into the Outpost (3×3, MaxHP 600), in 64 frames.
+//! Deploy (an order)`): the Prospector, which deploys at a site into the Outpost (3×3, MaxHP 600), in 4 seconds.
 
 use glam::Vec2;
 
@@ -15,13 +15,13 @@ use crate::placement::{PlacementProblem, TileProblem};
 use crate::scenario::{BuildingOrientation, SpawnAt};
 use crate::sim::Reject;
 use crate::testing::{ScenarioBuilder, TestSim};
-use crate::units::{SU_PER_GU, TilePos};
+use crate::units::{SU_PER_GU, TilePos, secs};
 use crate::vehicle_deploy;
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const UNIT: ObjectId = ObjectId(1);
-const FRAMES: u32 = 64;
+const FRAMES: u32 = secs(4.0);
 /// The site: the Outpost's footprint at tiles 10 to 12 by 4 to 6, its centre at (736, 352).
 const ORIGIN: TilePos = TilePos::new(10, 4);
 const DEPLOY: OrderKind = OrderKind::VehicleDeployAt {
@@ -122,11 +122,11 @@ fn a_unit_that_arrives_still_moving_stops_before_its_frames_start() {
     assert!(until_deploying(&mut t), "it reached the site");
     let arrived = t.sim().tick();
     let momentum = |t: &TestSim| t.sim().object(UNIT).unwrap().mover.as_ref().unwrap().momentum;
-    (t.sim_mut().objects.get_mut(&UNIT).unwrap().mover.as_mut().unwrap()).momentum = Vec2::new(3.0, 0.0);
+    (t.sim_mut().objects.get_mut(&UNIT).unwrap().mover.as_mut().unwrap()).momentum = Vec2::new(1.5, 0.0);
     let frames_done =
         |t: &TestSim| vehicle_deploy::under_way(t.sim().object(UNIT).unwrap()).map(|(_, p)| p.ticks_done());
     while momentum(&t) != Vec2::ZERO {
-        assert!(t.sim().tick() < arrived + 10, "it stops");
+        assert!(t.sim().tick() < arrived + 20, "it stops");
         assert!(!vehicle_deploy::switching(t.sim().object(UNIT).unwrap()));
         assert_eq!(frames_done(&t), Some(0), "it brakes, no frame done");
         t.step();
@@ -303,7 +303,7 @@ fn while_it_deploys_it_holds_its_orders_and_its_site_blocks() {
     let across = Vec2::new(18.0 * SU_PER_GU, 5.5 * SU_PER_GU);
     order(&mut t, &[ObjectId(2)], OrderKind::Move(Target::Point(across)), false);
     let half = ObjectKind::Peacekeeper.def().half_extents().unwrap();
-    for _ in 0..600 {
+    for _ in 0..1200 {
         assert!(!box_overlaps_rect(t.pos(2), half, site_rect()), "around the site");
         t.step();
     }
@@ -373,7 +373,7 @@ fn an_enemy_vehicle_driven_across_the_deploying_site_goes_around_it() {
     t.order_at(tick, P2, &[ObjectId(2)], OrderKind::Move(Target::Point(across)), false);
     let half = ObjectKind::Twister.def().half_extents().unwrap();
     let mut ticks = 0;
-    for _ in 0..600 {
+    for _ in 0..1200 {
         assert!(!box_overlaps_rect(t.pos(2), half, site_rect()), "around the site");
         if kind(&t) == ObjectKind::Prospector {
             ticks += 1;

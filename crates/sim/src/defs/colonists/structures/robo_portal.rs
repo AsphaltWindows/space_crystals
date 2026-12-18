@@ -82,7 +82,7 @@ mod tests {
                     Recipe {
                         kind: ObjectKind::Drone,
                         cost: 50,
-                        frames: 160,
+                        frames: 320,
                         requires: &[],
                         supplies: 0,
                         flux: 0,

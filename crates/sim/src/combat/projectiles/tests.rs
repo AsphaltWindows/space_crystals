@@ -144,7 +144,10 @@ fn a_blast_over_a_hidden_hideout_reveals_the_thrower_to_its_owner() {
     t.without_auto_targeting()
         .spawn_unit_at(1, ObjectKind::Guard, P2, centre - Vec2::new(64.0 + 180.0, 0.0))
         .order_at(2, P2, &[shooter], OrderKind::AttackGround(centre), false);
-    until_launched(&mut t);
+    // Stopped as it throws: the test grenade's cycle (40 ticks) is shorter than the reveal (48), and a second throw
+    // would reveal it again.
+    let launched = until_launched(&mut t);
+    t.order_at(launched + 1, P2, &[shooter], OrderKind::Stop, false);
     let revealed = |t: &TestSim| t.sim().vision().player(P1).unwrap().is_revealed(shooter);
     t.run_until(t.sim().projectiles()[0].lands_at - 1);
     assert!(!revealed(&t), "not before the blast");
@@ -157,8 +160,8 @@ fn a_blast_over_a_hidden_hideout_reveals_the_thrower_to_its_owner() {
     assert!(revealed(&t), "revealed at the blast");
     let hideout_object = t.sim().object(hideout).unwrap().clone();
     assert!(!t.sim().is_visible(P2, &hideout_object));
-    t.run(24);
-    assert!(!revealed(&t), "for 24 ticks");
+    t.run(48);
+    assert!(!revealed(&t), "for 48 ticks");
 }
 
 /// The thrower is removed as its grenade flies: the blast still hits the Peacekeeper, and reveals no one.

@@ -117,15 +117,15 @@ mod tests {
         assert_eq!(unit.base, UnitBase::TrackedVehicle);
         let tracked = MovementAttrs::SpeedTurnRadius {
             track_width: 30.0,
-            acceleration: Some(0.5),
-            deceleration: Some(1.0),
-            max_speed: 5.0,
-            reverse_max_speed: 2.5,
+            acceleration: Some(0.125),
+            deceleration: Some(0.25),
+            max_speed: 2.5,
+            reverse_max_speed: 1.25,
         };
         assert_eq!(unit.movement, tracked);
         assert!(
-            (unit.movement.spin_rate().unwrap().to_degrees() - 19.1).abs() < 0.05,
-            "about 19° a frame"
+            (unit.movement.spin_rate().unwrap().to_degrees() - 9.55).abs() < 0.05,
+            "about 19° a tick"
         );
         assert!(
             unit.can_reverse(),
@@ -133,7 +133,7 @@ mod tests {
         );
         let turret = unit.turret.expect("its launcher");
         assert!((turret.turn_angle.to_degrees() - 20.0).abs() < 1e-4, "20° in all");
-        assert!((turret.turn_rate.to_degrees() - 4.0).abs() < 1e-4, "4° a frame");
+        assert!((turret.turn_rate.to_degrees() - 2.0).abs() < 1e-4, "4° a tick");
         let attack = unit.attack.expect("its missile");
         assert_eq!(attack.attack_type, AttackType::DoublyDisjointed, "no homing");
         assert!(can_target_ground(attack.attack_type), "CanTargetGround");
@@ -152,9 +152,9 @@ mod tests {
         assert!(!domain_allows(attack.target_domain, Domain::Air), "ground only");
         assert_eq!(
             (attack.range, attack.min_range, attack.projectile_speed),
-            (14.0, 4.0, Some(8.0))
+            (14.0, 4.0, Some(4.0))
         );
-        assert_eq!(timings(&attack), ((48, 2, 4, 96), 150), "one missile per 150 frames");
+        assert_eq!(timings(&attack), ((96, 4, 8, 192), 300), "one missile per 150 frames");
         assert_eq!((unit.deploy, unit.worker), (None, None), "it never deploys");
         assert_eq!(
             (

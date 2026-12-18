@@ -110,10 +110,10 @@ mod tests {
             (unit.base, unit.beacon_capacity_cost),
             (UnitBase::TrackedVehicle, Some(4))
         );
-        assert!((unit.movement.max_speed() - 3.5).abs() < 1e-4);
+        assert!((unit.movement.max_speed() - 1.75).abs() < 1e-4);
         let turret = unit.turret.expect("its turret");
         assert!((turret.turn_angle.to_degrees() - 60.0).abs() < 1e-4);
-        assert!((turret.turn_rate.to_degrees() - 4.0).abs() < 1e-4);
+        assert!((turret.turn_rate.to_degrees() - 2.0).abs() < 1e-4);
         let attack = unit.attack.expect("its beam");
         assert_eq!(attack.target_domain, TargetDomain::Ground);
         assert_eq!((attack.damage, attack.range, attack.min_range), (6.0, 8.0, 0.0));
@@ -124,7 +124,7 @@ mod tests {
                 attack.cooldown_ticks,
                 attack.reload_ticks
             ),
-            (2, 1, 1, 4)
+            (4, 2, 2, 8)
         );
         assert_eq!(attack.ramp, Some(RampDef { time: 80, cap: 3.0 }));
         let heavy = ObjectKind::HeavyPortal.def().structure.as_ref().unwrap();

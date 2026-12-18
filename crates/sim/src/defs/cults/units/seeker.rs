@@ -117,15 +117,15 @@ mod tests {
         };
         assert_eq!(
             (minimum_turn_radius, forward_max_speed, reverse_max_speed),
-            (64.0, 8.0, 3.0)
+            (64.0, 4.0, 1.5)
         );
         assert_eq!(
             (forward_acceleration, reverse_acceleration, deceleration),
-            (Some(1.0), Some(0.5), Some(1.0))
+            (Some(0.25), Some(0.125), Some(0.25))
         );
         let turret = unit.turret.expect("a turret");
         assert!((turret.turn_angle - 2.0 * PI).abs() < 1e-6, "360°");
-        assert!((turret.turn_rate.to_degrees() - 12.0).abs() < 1e-4, "12° a frame");
+        assert!((turret.turn_rate.to_degrees() - 6.0).abs() < 1e-4, "6° a tick");
         let attack = unit.attack.expect("its machine gun");
         assert_eq!(
             attack.attack_type,
@@ -139,7 +139,7 @@ mod tests {
             (attack.range, attack.min_range, attack.projectile_speed),
             (4.0, 0.0, None)
         );
-        assert_eq!(timings(&attack), ((1, 1, 1, 1), 4), "one shot every 4 frames");
+        assert_eq!(timings(&attack), ((2, 2, 2, 2), 8), "one shot every 4 frames");
         assert_eq!((unit.rugged_terrain_defense_bonus, unit.worker), (None, None));
         assert_eq!(
             (

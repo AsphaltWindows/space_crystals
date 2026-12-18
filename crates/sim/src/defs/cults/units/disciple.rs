@@ -129,7 +129,7 @@ mod tests {
         );
         assert_eq!(
             (CLOUD.radius, CLOUD.linger, crate::shroud::linger()),
-            (192.0, Some(1.5), 24)
+            (192.0, Some(1.5), 48)
         );
         let shroud = ShroudDef {
             drain: 5.0,

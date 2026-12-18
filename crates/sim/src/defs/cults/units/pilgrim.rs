@@ -104,11 +104,11 @@ mod tests {
         let unit = def.unit.as_ref().unwrap();
         assert_eq!((unit.base, unit.base_def().domain), (UnitBase::Glider, Domain::Air));
         let glider = MovementAttrs::Glider {
-            idle_speed: 3.0,
-            max_speed: 7.0,
-            acceleration: Some(0.3),
-            deceleration: Some(0.3),
-            max_centripetal_acceleration: 0.25,
+            idle_speed: 1.5,
+            max_speed: 3.5,
+            acceleration: Some(0.075),
+            deceleration: Some(0.075),
+            max_centripetal_acceleration: 0.0625,
             idle_circle_gu: None,
         };
         assert_eq!(unit.movement, glider);
@@ -116,7 +116,7 @@ mod tests {
         assert_eq!((unit.unit_control_cost, unit.separation_radius), (Some(2), Some(104.0)));
         assert!(104.0 > def.silhouette().unwrap().max_element());
         let landing = unit.landing.expect("it lands");
-        assert_eq!((landing.landing_ticks, landing.runway), (32, true));
+        assert_eq!((landing.landing_ticks, landing.runway), (64, true));
         assert!(crate::landing::lands_on_runways(ObjectKind::Pilgrim));
         assert!(
             !crate::landing::lands_on_runways(ObjectKind::Sparrow),

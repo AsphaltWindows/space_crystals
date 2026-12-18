@@ -262,12 +262,12 @@ fn a_unit_in_stasis_in_a_friends_way_stays_and_the_friend_goes_round() {
         (ObjectKind::RifleLegionnaire, P1, Vec2::new(300.0, 700.0)),
     ];
     let (_defs, mut sim) = game(Faction::Colonists, &units);
-    freeze(&mut sim, FIRST, 120);
+    freeze(&mut sim, FIRST, 240);
     let still = pos(&sim, FIRST);
     step(&mut sim, vec![move_to(NEXT, B, false)]);
     until(
         &mut sim,
-        500,
+        1000,
         |sim| at(sim, NEXT, B),
         |sim| assert_eq!(pos(sim, FIRST), still, "tick {}", sim.tick),
     );

@@ -246,11 +246,11 @@ mod tests {
     use crate::sim::SimConfig;
     use crate::testing::ScenarioBuilder;
     use crate::testing::invariants::Invariants;
-    use crate::units::TilePos;
+    use crate::units::{TilePos, secs};
 
     /// A Tunnel at 500/600 HP upgraded to Tier 2 ends at 700/800, through the
-    /// gate and the 480 frames, its HP set as no command can: 500/600 through the frames, 700/800 at the end of the
-    /// 480th.
+    /// gate and the 30 seconds, its HP set as no command can: 500/600 through the time, 700/800 at the end of the
+    /// last tick.
     #[test]
     fn a_tunnel_at_500_of_600_ends_its_upgrade_at_700_of_800() {
         let (player, tunnel) = (PlayerId(1), ObjectId(1));
@@ -288,7 +288,7 @@ mod tests {
         };
         step(&mut sim, Some(upgrade));
         assert_eq!(sim.player(player).map(|p| p.supplies), Some(0), "paid when ordered");
-        for _ in 1..480 {
+        for _ in 1..secs(30.0) {
             assert_eq!(hp(&sim), (Some(500.0), Some(600.0)), "tick {}", sim.tick());
             step(&mut sim, None);
         }

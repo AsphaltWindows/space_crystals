@@ -130,7 +130,7 @@ mod tests {
         for tech in [Tech::ReinforcedBarrels, Tech::AdvancedMinelaying] {
             let def = tech.def();
             assert_eq!((def.line, def.level, def.requires), (None, 0, None), "{tech:?}");
-            assert_eq!((def.cost, def.supplies, def.frames), (150, 4, 960), "{tech:?}");
+            assert_eq!((def.cost, def.supplies, def.frames), (150, 4, 1920), "{tech:?}");
             assert!(def.requires_structures.is_empty(), "{tech:?}");
             assert!(offered.offers(tech), "{tech:?}");
         }
@@ -157,7 +157,7 @@ mod tests {
             (mine.armor.point + armor.point, mine.armor.full + armor.full),
             (16.0, 16.0)
         );
-        assert_eq!(time.frames(mine.mine.unwrap().lay_frames), 8);
+        assert_eq!(time.frames(mine.mine.unwrap().lay_frames), 16);
     }
 
     /// `factions/gdo/structures/advanced_mechanics.md > Research > Costs and values` and `> Level requirements`: the
@@ -174,7 +174,7 @@ mod tests {
                 assert!(def.name.starts_with(line.name()), "{tech:?}");
                 (def.cost, def.supplies, def.frames)
             });
-            assert_eq!(prices, [(100, 0, 960), (175, 4, 1200), (250, 8, 1440)], "{line:?}");
+            assert_eq!(prices, [(100, 0, 1920), (175, 4, 2400), (250, 8, 2880)], "{line:?}");
             assert_eq!(
                 [l1, l2, l3].map(|tech| tech.def().requires_structures),
                 [&[][..], &[ObjectKind::SupplyTower], &[ObjectKind::IndustrialPowerplant]],
