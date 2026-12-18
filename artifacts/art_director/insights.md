@@ -74,6 +74,19 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 - **The Colonists' shoulders, round 2** (user, 2026-12-17): "Our model makes the shoulder pads look like socks [socket] joints try generating how you think the shoulders would look like without the pads", and of the domes moved onto the joints: "They mostly make the natural shoulders thicker on the sides not the top". Without its pads our model's shoulder is the corner of a box with a ball for the joint. My proposal (scratch kit, `SHOULDERS`, `PADBONE`): a trapezius sloping from the neck to the shoulder's point and a deltoid rounding over each joint, in the suit; the pads on the outside of the deltoids, moving with the arm, widening the shoulders at the sides. Waiting for the user's word, with the pads perhaps a little bigger, like round 1's.
 - **The Psion, a man with a front flap** (user, 2026-12-17): "Psion still has a feminine physique and missing the front flap of the samurai-like armor. Let's redo the concept angles". The brief and my prompts said the skirt was open at the front; the painting has a front flap. Brief corrected; the scratch model adds the flap (`FLAP`) and a man's trunk (`BEEF`: hips less flared, waist thicker, chest wider), and his views take every plate's shape from the painting.
 
+- **The asset workflow** (user, 2026-12-18: "Let's define our workflow being as..."), per unit, each step finished before the next:
+  1. **The isometric view**: the concept painting, made in discussion with the user.
+  2. **The views**: Codex makes front, back, top, left and right views of the unit's body and of each mobile object (weapons, drones, carried items). The user reviews them for inconsistencies and approves them.
+  3. **The components**: I build each component in Blender through the MCP (the body, the helmet or head, each weapon or item).
+     - Two rounds of independent critical review, each followed by my updates: first an Opus reviewer, then a Fable reviewer.
+     - Each reviewer is a fresh subagent. It gets the approved views and inspects the live Blender through the MCP, without changing anything.
+  4. **The assembly**: the components combined into the unit, then two more review rounds (Opus, then Fable), each followed by updates.
+  5. **The user's sign-off** on the model.
+  6. **The animations.**
+  7. **The user's sign-off** on the animations; then the delivery to the Director.
+  - **Sources stay scripts**: every component is a Python script in `art/` run in the live Blender, so it can be reviewed and re-run in git and needs no Git LFS. The render tool remains the judge of game size.
+  - **First unit**: the Colonist body (the Legionnaire), whose isometric painting is approved and whose clean round-1 views exist.
+
 ## The user's taste and preferences
 
 - **The clean Colonist reference** (user, 2026-12-18): "That fact that the gun is already on the hip probably really makes things worse with this image. Maybe we can do a better example and do the colonists once we have the openai token reset to clean this stuff up". Round 1's own painted views (front, back, right) edited by Codex: the gun and holster removed, a little more muscle, nothing else changed (`views/colonist_r1edit/`, scratch). This is the Colonist body's reference now; the views anchored on my shoulder proposal were dropped.
