@@ -119,11 +119,11 @@ Infantry review (2026-12-17): the Legionnaire's and the Slinger's two forms and 
 
 | Component | Script | Opus review | Fable review | Notes |
 |---|---|---|---|---|
-| Body | `colonist_body.py` | 22 findings, applied (efc894c25) | running | deferred, close-up only: relief on the panels, smooth paint edges, the chest's flattening |
-| Helmet | `colonist_helmet.py` | 13 findings, applied: rebuilt as plates (cbd522992) | running | the visor's side tip stops at x 0.9 where the side view has 0.5 (keeps the front view's width) |
-| Tail | `colonist_tail.py` | applied (bf63d929b) | running | the run must lift it as the hips drop (animation); its tip's thickness at game size is the user's call |
-| Rifle | `colonist_rifle.py` | applied (bf63d929b) | running | the painted gun is darker and nearly neutral (about #4a4c45, its dark parts #3f3d44) against the shared olive: the user's call |
-| Sabre | `colonist_sabre.py` | applied (bf63d929b) | running | |
+| Body | `colonist_body.py` | 22 findings, applied (efc894c25) | 15 findings, applied (2026-12-18): pads the front-most thing at the shoulders, a collar, the neck 2.2 across and up inside the helmet, the suit violet (`suit_violet`), arm plates on the outer half, the elbow cap its own mesh, the trunk in three (the twist at the waist's narrowest), wider thighs, longer boots, turned hands, the knee pad on the thigh | deferred, close-up only: relief on the panels, smooth paint edges, the chest's flattening, the waist ledge; the shin panel kept between the front and side views; the suit's colour judged again under the stage light |
+| Helmet | `colonist_helmet.py` | 13 findings, applied: rebuilt as plates (cbd522992) | applied (0b2b879a8): the forehead within 0.05 of the side views, the snout proud, the visor's lines, flat eye discs, teardrop fins, the underside cut by a boolean | the visor's side tip stops at x 1.15 where the side views have about 0.75 (keeps the front view's width); the underside's dark caps show from behind until the body's neck fills them (assembly) |
+| Tail | `colonist_tail.py` | applied (bf63d929b) | applied: the root up to z 19.7 in a thin pearl ring, the upper third further back | a small lift in the run (the tip may sink under half a pixel); the trailing right thigh near it in the run's first frames: check at native size; its tip's thickness at game size is the user's call |
+| Rifle | `colonist_rifle.py` | applied (bf63d929b) | applied: the receiver's lower frame, the grip's frame, the collar chamfered and a deeper violet (`rifle_halo`), end-on a dark rim round a glowing face, 1.65 wide | the painted gun is darker and nearly neutral (about #4a4c45, its dark parts #3f3d44) against the shared olive: the user's call |
+| Sabre | `colonist_sabre.py` | applied (bf63d929b) | applied: the blade paler (`sabre_blade`) and wider, its white a third of the width with a white tip, the hilt 0.3 shorter, a thicker guard, guard and pommel a lighter steel (`sabre_steel`) | |
 
 | Asset | Kind | Design | Size | Status | Approved | Notes |
 |---|---|---|---|---|---|---|

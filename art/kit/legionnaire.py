@@ -49,6 +49,8 @@ def materials():
         'pearl': pearl_material('pearl', PEARL),
         'suit': geo.material('suit', '#17132a', rough=0.55),
         'glove': geo.material('glove', '#1e1a2c', rough=0.5),
+        'suit_violet': geo.material('suit_violet', '#2a2146', rough=0.55),   # the component body's suit (the views)
+        'glove_violet': geo.material('glove_violet', '#2e2744', rough=0.5),
         'skin': geo.material('skin', '#5d6480', rough=0.45),
         'snout': geo.material('snout', '#868eb4', rough=0.45),    # the face below the visor, lighter than the neck
         'scabbard': pearl_material('scabbard', '#cbc6e4'),       # the sheathed sabre's pale scabbard
@@ -70,6 +72,9 @@ def materials():
         'muzzle': geo.light_material('muzzle_light', '#b48cff'),
         'muzzle_glow': glow_material('muzzle_glow', '#ffffff', '#a070ff', edges=((0.0, 0.0), (0.2, 0.3), (0.55, 1.0))),
         'muzzle_halo': geo.light_material('muzzle_halo', '#8e58f0'),
+        'rifle_halo': geo.light_material('rifle_halo', '#7a3ca8'),      # the component rifle's collar (the views)
+        'sabre_blade': geo.light_material('sabre_blade', '#d2a8f8'),    # the component sabre's blade (the views)
+        'sabre_steel': geo.material('sabre_steel', '#6e6c7c', rough=0.38, metal=0.45),   # its guard and pommel
     }
 
 
