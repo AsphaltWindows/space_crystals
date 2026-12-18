@@ -114,26 +114,31 @@ def views_pose(sk, arms=(11.0, 12.0), legs=(5.0, 3.0)):
         sk.turn('hip_' + side, (0, 1, 0), legs[1])
 
 
-def show(name, faction='colonist', pose='views', at=(0.0, 0.0, 0.0), **opts):
-    """Builds component `name` (kit.components.<name>) into its collection; returns the root empty."""
+def show(name, faction='colonist', pose='views', at=(0.0, 0.0, 0.0), tag=None, **opts):
+    """Builds component `name` (kit.components.<name>) into its collection, `cmp_<tag or name>` (a tag shows one
+    module built two ways side by side: a unit's two forms); returns the root empty."""
+    key = tag or name
     art = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     if art not in sys.path:
         sys.path.insert(0, art)
     mod_name, scale, joints_from = FACTIONS[faction]
-    _reload(['kit.geo', 'kit.rig', 'kit.biped', 'kit.components.forms', mod_name, joints_from, 'kit.components.' + name])
+    others = sorted(n for n in sys.modules if n.startswith('kit.components.') and n not in
+                    ('kit.components.live', 'kit.components.forms', 'kit.components.' + name, joints_from))
+    _reload(['kit.geo', 'kit.rig', 'kit.biped', 'kit.components.forms', mod_name, joints_from] + others +
+            ['kit.components.' + name])     # the components a unit is built of, before the unit
     extra = sys.modules[joints_from].JOINTS
     geo, biped = sys.modules['kit.geo'], sys.modules['kit.biped']
     scn = scene()
-    clear(name)
+    clear(key)
     for o in list(scn.collection.objects):              # what a failed build left behind
         if not o.name.startswith('view_'):
             bpy.data.objects.remove(o, do_unlink=True)
-    coll = bpy.data.collections.new('cmp_' + name)
+    coll = bpy.data.collections.new('cmp_' + key)
     scn.collection.children.link(coll)
     before = set(bpy.data.objects)
     M = _materials(sys.modules[mod_name])
-    root = geo.empty('cmp_' + name)
-    body = geo.empty('cmp_' + name + '_body', parent=root)
+    root = geo.empty('cmp_' + key)
+    body = geo.empty('cmp_' + key + '_body', parent=root)
     sk = biped.skeleton(body, geo.Units(scale), extra=extra)
     sys.modules['kit.components.' + name].build(sk, M, **opts)
     if pose == 'views':
