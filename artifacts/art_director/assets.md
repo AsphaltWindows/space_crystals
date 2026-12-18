@@ -124,6 +124,11 @@ Infantry review (2026-12-17): the Legionnaire's and the Slinger's two forms and 
 | Tail | `colonist_tail.py` | applied (bf63d929b) | applied: the root up to z 19.7 in a thin pearl ring, the upper third further back | a small lift in the run (the tip may sink under half a pixel); the trailing right thigh near it in the run's first frames: check at native size; its tip's thickness at game size is the user's call |
 | Rifle | `colonist_rifle.py` | applied (bf63d929b) | applied: the receiver's lower frame, the grip's frame, the collar chamfered and a deeper violet (`rifle_halo`), end-on a dark rim round a glowing face, 1.65 wide | the painted gun is darker and nearly neutral (about #4a4c45, its dark parts #3f3d44) against the shared olive: the user's call |
 | Sabre | `colonist_sabre.py` | applied (bf63d929b) | applied: the blade paler (`sabre_blade`) and wider, its white a third of the width with a white tip, the hilt 0.3 shorter, a thicker guard, guard and pommel a lighter steel (`sabre_steel`) | |
+| Assembly: Legionnaire | `colonist_unit.py` | 8 findings (2026-12-18), applied (1a9c1a702): the sabre turned up 12 and toward the left 10 degrees on its fists (it lay along the front-left facings' line of sight), the tail pitched back as the right foot swings back (it went through the trailing leg at run frame 3), the scabbard wider (0.95/0.3), the rifle form's head 24 degrees (on the sights) | running | for the user: the holstered gun is the sabre form's biggest dark mass (it can hang 1-1.5 su lower); the scabbard's pale colour is the concept's, a dark throat would make it read better at game size |
+| Launcher (Slinger) | `slinger_launcher.py` (draft in scratch) | | | builder started 2026-12-18 |
+| Glaive (Psion) | `psion_glaive.py` (draft in scratch) | | | builder started 2026-12-18 |
+| Body (Psion) | `psion_body.py` (draft in scratch) | | | builder started 2026-12-18; reuses the Colonist anatomy where his views agree |
+| Head (Psion) | `psion_head.py` (draft in scratch) | | | builder started 2026-12-18 |
 
 | Asset | Kind | Design | Size | Status | Approved | Notes |
 |---|---|---|---|---|---|---|
