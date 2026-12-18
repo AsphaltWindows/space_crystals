@@ -81,15 +81,16 @@ def cut(bm, keep):
     return c
 
 
-def mesh(U, name, bm, mats, smooth=True):
-    """An object from a BMesh in base su: its vertices where they stand (Blender units), the object at the origin."""
+def mesh(U, name, bm, mats, smooth=True, flat=()):
+    """An object from a BMesh in base su: its vertices where they stand (Blender units), the object at the origin.
+    Faces of the slots in `flat` are shaded flat (a glossy pane, no highlight smeared along its creases)."""
     bm = bm.copy()
     bmesh.ops.scale(bm, vec=Vector((U.k, U.k, U.k)), verts=bm.verts)
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
     for p in me.polygons:
-        p.use_smooth = smooth
+        p.use_smooth = smooth and p.material_index not in flat
     for m in mats:
         me.materials.append(m)
     o = bpy.data.objects.new(name, me)
@@ -176,3 +177,83 @@ def merge(*bms):
         bpy.data.meshes.remove(me)
         b.free()
     return out
+
+
+def slice_plane(bm, co, no, where=lambda c: True):
+    """Cut every face the plane (a point `co`, a normal `no`; base su) crosses, among those whose centre `where`
+    accepts, so that each lies wholly on one side of it: a colour boundary along the plane comes out as a clean line,
+    not a stair of whole faces."""
+    faces = [f for f in bm.faces if where(f.calc_center_median())]
+    verts = list({v for f in faces for v in f.verts})
+    edges = list({e for f in faces for e in f.edges})
+    bmesh.ops.bisect_plane(bm, geom=verts + edges + faces, dist=1e-5, plane_co=Vector(co),
+                           plane_no=Vector(no).normalized())
+
+
+def slice_line(bm, table, s, where=lambda c: True):
+    """Slice along a line drawn on the front view, [(|y|, z), ...] on side s: each segment a plane along X."""
+    for (y0, z0), (y1, z1) in zip(table, table[1:]):
+        slice_plane(bm, (0.0, s * y0, z0), (0.0, -s * (z1 - z0), y1 - y0), where)
+
+
+def trim(bm, co, no, where=lambda c: True):
+    """A flat cut: remove what lies beyond the plane (the side `no` points to) among the faces whose centre `where`
+    accepts, and close the opening with a flat face, so the edge is crisp."""
+    faces = [f for f in bm.faces if where(f.calc_center_median())]
+    verts = list({v for f in faces for v in f.verts})
+    edges = list({e for f in faces for e in f.edges})
+    bmesh.ops.bisect_plane(bm, geom=verts + edges + faces, dist=1e-5, plane_co=Vector(co),
+                           plane_no=Vector(no).normalized(), clear_outer=True)
+    holes = [e for e in bm.edges if e.is_boundary]
+    if holes:
+        bmesh.ops.holes_fill(bm, edges=holes, sides=0)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+
+
+def plane3(a, b, c, up=(0, 0, 1)):
+    """The plane through three points (base su): (a point, its normal turned toward `up`)."""
+    a, b, c = Vector(a), Vector(b), Vector(c)
+    n = (b - a).cross(c - a).normalized()
+    if n.dot(Vector(up)) < 0:
+        n = -n
+    return a, n
+
+
+def slice_side_line(bm, table, where=lambda c: True):
+    """Slice along a line drawn on the side view, [(x, z), ...]: each segment a plane along Y."""
+    for (x0, z0), (x1, z1) in zip(table, table[1:]):
+        slice_plane(bm, (x0, 0.0, z0), (-(z1 - z0), 0.0, x1 - x0), where)
+
+
+def offset_region(bm, faces, depth, axis=None, wall=None):
+    """Extrude the region `faces` and move it `depth` su (negative: set in), so it stands proud of, or is set into,
+    the faces round it, with walls along its boundary: a plate's crisp edge. It moves along its own normals, or, given
+    `axis` (x, y) of a vertical axis, away from that axis in plan: on a sharp convex crease (a prow) the normals would
+    cross and fold the region, the axis's directions don't. The walls take the slot `wall` if given (else the
+    region's)."""
+    faces = list(faces)
+    if not faces:
+        return
+    slot = faces[0].material_index
+    ret = bmesh.ops.extrude_face_region(bm, geom=faces)
+    made = [f for f in ret['geom'] if isinstance(f, bmesh.types.BMFace)]
+    bmesh.ops.delete(bm, geom=faces, context='FACES')            # the extrusion copies the region: drop the old one
+    verts = [v for v in ret['geom'] if isinstance(v, bmesh.types.BMVert)]
+    moved = set(verts)
+    top = set()
+    for f in set(made) | {f for v in verts for f in v.link_faces}:     # the result lists the region, not its walls
+        if all(v in moved for v in f.verts):
+            top.add(f)
+            f.material_index = slot
+        else:
+            f.material_index = slot if wall is None else wall    # a wall: from the old boundary to the moved one
+    bm.normal_update()
+    moves = []
+    for v in verts:
+        if axis is None:
+            n = sum(([f.normal for f in v.link_faces if f in top] or [v.normal]), Vector()).normalized()
+        else:
+            n = Vector((v.co.x - axis[0], v.co.y - axis[1], 0.0)).normalized()
+        moves.append((v, n))
+    for v, n in moves:
+        v.co += n * depth

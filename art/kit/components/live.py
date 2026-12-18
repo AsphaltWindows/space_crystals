@@ -78,12 +78,14 @@ def scene():
 
 
 def _materials(module):
-    """The faction's materials, made once per session and shared by its components (named `cmp:<key>`)."""
-    keys = [m.name[4:] for m in bpy.data.materials if m.name.startswith('cmp:')]
-    if keys:
-        return {k: bpy.data.materials['cmp:' + k] for k in keys}
+    """The faction's materials, shared by its components (named `cmp:<key>`); made afresh on every build, the old ones'
+    users moved onto the new, so a change to a material shows on every component in the scene."""
     M = module.materials()
     for k, m in M.items():
+        old = bpy.data.materials.get('cmp:' + k)
+        if old is not None:
+            old.user_remap(m)
+            bpy.data.materials.remove(old)
         m.name = 'cmp:' + k
     team = next(n for n in M['team'].node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
     team.inputs['Base Color'].default_value = (0.03, 0.09, 0.6, 1.0)    # a player's blue (the render tool sets its own)

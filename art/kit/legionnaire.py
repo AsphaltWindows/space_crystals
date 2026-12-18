@@ -50,8 +50,10 @@ def materials():
         'suit': geo.material('suit', '#17132a', rough=0.55),
         'glove': geo.material('glove', '#1e1a2c', rough=0.5),
         'skin': geo.material('skin', '#5d6480', rough=0.45),
+        'snout': geo.material('snout', '#646c8e', rough=0.45),    # the face below the visor, lighter than the neck
         'scabbard': pearl_material('scabbard', '#cbc6e4'),       # the sheathed sabre's pale scabbard
         'visor': geo.material('visor', '#10142c', rough=0.12, metal=0.5),
+        'visor_rim': geo.material('visor_rim', '#0c0e1c', rough=0.7),    # the walls round a recessed visor
         'gun': geo.material('gun', '#4d4e50', rough=0.38, metal=0.45),
         'gun_dark': geo.material('gun_dark', '#2a2b2f', rough=0.45, metal=0.3),
         # The rifle's own gunmetal, olive-dark as painted (L5-N-LG7, L3-N-LC28).
@@ -60,6 +62,8 @@ def materials():
         'team': geo.team_material(rough=0.3),
         'eyes': geo.light_material('eyes', '#c8f4ff'),             # small, bright, pale cyan (style_guide.md)
         'eye_halo': geo.light_material('eye_halo', '#2f7fa8'),    # the eyes' faint halo in the visor (same for all)
+        'eye_ring': geo.light_material('eye_ring', '#2c4870'),    # the component helmet's eye glow, its outer ring
+        'eye_glow': geo.light_material('eye_glow', '#5a86bc'),    # and nearer the eye (the views: 71-90, 105-116, 147-149)
         'blade': geo.light_material('blade', '#b58df0'),
         'blade_core': geo.light_material('blade_core', '#f3eaff'),
         'muzzle': geo.light_material('muzzle_light', '#b48cff'),
