@@ -19,7 +19,11 @@ import bpy
 from mathutils import Matrix, Vector
 
 SCENE = 'components'
-FACTIONS = {'colonist': ('kit.legionnaire', 1.1, 'kit.components.colonist_tail')}   # materials, scale, extra joints from
+FACTIONS = {   # the materials' module, the scale, the module whose JOINTS are extra joints (or None), and whether the
+               # materials' module has its own `skeleton(body)` (the Syndicate's legs don't fit the biped's places)
+    'colonist': ('kit.legionnaire', 1.1, 'kit.components.colonist_tail', False),
+    'syndicate': ('kit.syndicate', 1.0, None, True),
+}
 ITEM_VIEWS = {                 # a weapon in its own frame (+X the muzzle or tip): direction to the eye, image's up
     'side': ((0, -1, 0), (0, 0, 1)),          # the muzzle to the right
     'otherside': ((0, 1, 0), (0, 0, 1)),
@@ -83,19 +87,21 @@ def scene():
     return scn
 
 
-def _materials(module, component=None):
+def _materials(module, component=None, prefix='cmp:'):
     """The faction's materials, shared by its components (named `cmp:<key>`), with the component's own if it has a
     `materials()` (keys prefixed with its name); made afresh on every build, the old ones' users moved onto the new,
-    so a change to a material shows on every component in the scene."""
+    so a change to a material shows on every component in the scene. A faction other than the Colonists names its
+    own `cmp:<faction>:<key>` (`prefix`), so the factions' like-named keys (team, gun, suit, glove) don't remap
+    each other's."""
     M = module.materials()
     if component is not None and hasattr(component, 'materials'):
         M.update(component.materials())
     for k, m in M.items():
-        old = bpy.data.materials.get('cmp:' + k)
+        old = bpy.data.materials.get(prefix + k)
         if old is not None:
             old.user_remap(m)
             bpy.data.materials.remove(old)
-        m.name = 'cmp:' + k
+        m.name = prefix + k
     team = next(n for n in M['team'].node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
     team.inputs['Base Color'].default_value = (0.03, 0.09, 0.6, 1.0)    # a player's blue (the render tool sets its own)
     return M
@@ -131,12 +137,13 @@ def show(name, faction='colonist', pose='views', at=(0.0, 0.0, 0.0), tag=None, s
     art = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     if art not in sys.path:
         sys.path.insert(0, art)
-    mod_name, scale, joints_from = FACTIONS[faction]
+    mod_name, scale, joints_from, own_skeleton = FACTIONS[faction]
     here = os.path.dirname(os.path.abspath(__file__))
     others = sorted(n for n in sys.modules if n.startswith('kit.components.') and n not in
-                    ('kit.components.live', 'kit.components.forms', 'kit.components.' + name, joints_from)
+                    ('kit.components.live', 'kit.components.forms', 'kit.components.' + name, joints_from or '')
                     and os.path.dirname(os.path.abspath(getattr(sys.modules[n], '__file__', '') or '')) == here)
-    _reload(['kit.geo', 'kit.rig', 'kit.biped', 'kit.components.forms', mod_name, joints_from] + others +
+    _reload(['kit.geo', 'kit.rig', 'kit.biped', 'kit.components.forms', mod_name] + ([joints_from] if joints_from else [])
+            + others +
             ([] if src else ['kit.components.' + name]))     # the components a unit is built of, before the unit
     if src:         # a helper's draft (outside the package): executed afresh, after what it builds on
         import importlib.util
@@ -144,17 +151,23 @@ def show(name, faction='colonist', pose='views', at=(0.0, 0.0, 0.0), tag=None, s
         mod = importlib.util.module_from_spec(spec)
         sys.modules['kit.components.' + name] = mod
         spec.loader.exec_module(mod)
-    extra = sys.modules[joints_from].JOINTS
+    extra = sys.modules[joints_from].JOINTS if joints_from else []
     geo, biped = sys.modules['kit.geo'], sys.modules['kit.biped']
     scn = scene()
     clear(key)
     coll = bpy.data.collections.new('cmp_' + key)
     scn.collection.children.link(coll)
     before = set(bpy.data.objects)
-    M = _materials(sys.modules[mod_name], sys.modules['kit.components.' + name])
+    M = _materials(sys.modules[mod_name], sys.modules['kit.components.' + name],
+                   'cmp:' if faction == 'colonist' else f'cmp:{faction}:')
     root = geo.empty('cmp_' + key)
     body = geo.empty('cmp_' + key + '_body', parent=root)
-    sk = biped.skeleton(body, geo.Units(scale), extra=extra)
+    if own_skeleton:
+        sk = sys.modules[mod_name].skeleton(body)
+        for j, at, parent in extra:
+            sk.joint(j, at, parent)
+    else:
+        sk = biped.skeleton(body, geo.Units(scale), extra=extra)
     try:
         sys.modules['kit.components.' + name].build(sk, M, **opts)
     except Exception:   # what the failed build made goes with it (nothing else is touched: others share the scene)
