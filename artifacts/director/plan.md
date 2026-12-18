@@ -4356,6 +4356,7 @@ Next in the build slot after M19-G (merged 2026-12-17), one phase at a time:
 | Q0307 | At 32 frames a second, does a walker sent straight behind still turn on the spot? | **answered** by 0835 (B, not as proceeding: a turn in place, once begun, is finished in place; **M17-TT**) |
 | Q0308 | Start jitter: which orders count as given by the player? | **answered** by 0836 (any player's commands, as proceeding; but queued orders wait too, as in Brood War: each command marks the unit, the wait at its next set-off; folded into M17-J before its launch) |
 | Q0309 | Start jitter: what does a unit that is already walking do while it waits? | **answered** by 0837 (A, as briefed for M17-J) |
+| Q0310 | Start jitter: Hold, then Shift-Move, can't happen while Hold never completes | **open** (non-blocking: proceeding on A, the example read with Stop; the tests of queued orders use Stop, then Shift-Move) |
 
 ## Design change entries
 Last triaged: 0610.
