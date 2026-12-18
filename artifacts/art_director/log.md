@@ -232,3 +232,10 @@
   - the Cults' head and crouch heights, the crouched scarf's length and the crouched Militant's magazine;
   - the Grenadier's darker launcher (still lighter than the suit at game size) and its shells.
 - Astra is still paused on its usage limit; the watcher resumes it at 22:09.
+
+## 2026-12-17 (evening, later still): Astra stopped; crispness; angle views
+
+- The user doubted the modelling was going well. Every unit beside its painting at game size (2× native, as a 4K screen shows them; the zoom is fixed) showed most models hard to tell from their paintings: the gap the user felt is mostly in the 8× close-ups. My advice: judge at game size and in every facing, get one unit into the game, make the look crisper, and get views of the units' other sides.
+- The user wants front, side and back views (maybe top) for every unit in the paintings' style, then one more pass per model. The user suggested Midjourney (no API; its terms forbid automation) and asked for options that a subscription covers and that can be scripted (Nano Banana has been expensive). Codex's built-in image generation on the user's Plus plan fits; Nano Banana 2 or batch mode is cheaper when paying per image. A one-unit test (the Guard) is proposed.
+- The user chose not to spend the Codex allowance on Astra's modelling ("it doesn't seem like it's much better if at all than what we can do with opus and a little bit of fable"): the limit watcher stopped, Astra's runs marked ended (page v16).
+- A crispness prototype by a helper on four units (scratch `crisp/`, nothing in the repo): less ambient light, a material pass, a sharper shrink. Only the shrink is clearly visible at game size; the material pass is invisible and adds sparkles. Now rendering the proposed combination (the light plus a brightness-only sharpen and a soft edge) against the current look, with a run animation.
