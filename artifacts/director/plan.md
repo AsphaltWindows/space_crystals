@@ -4352,6 +4352,9 @@ Next in the build slot after M19-G (merged 2026-12-17), one phase at a time:
 | Q0303 | May a Drone Operator's drones or a Twister's mines be placed alone in the Arena, and does a placed drone count? | **answered** by 0822 (drones only from their operator; mines alone yes; queued in **M21-E**) |
 | Q0304 | What happens to a side's placed objects when its faction changes in the Arena's setup? | **answered** by 0824 (A, as built) |
 | Q0305 | Does the Arena protect an unsaved setup as the map editor protects a map? | **answered** by 0825 (A, as built) |
+| Q0306 | Does a blocked unit's creep keep its speed at 32 frames a second? | **answered** by 0831 (A, as built in M17-N1) |
+| Q0307 | At 32 frames a second, does a walker sent straight behind still turn on the spot? | open, not blocking (proceeding on A: the quickest arrival, as computed; the tests pinning a turn on the spot ignored, in TR3) |
+| Q0308 | Start jitter: which orders count as given by the player? | open, not blocking (proceeding on A: any player's command that sets a unit off at once; not a queued order reached later); for M17-J |
 
 ## Design change entries
 Last triaged: 0610.
