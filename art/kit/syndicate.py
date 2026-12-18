@@ -62,7 +62,9 @@ def materials():
         'helmet': geo.material('helmet', '#3b3f46', rough=0.3, metal=0.3, coat=0.35),   # the glossy helmet
         'mask': geo.material('mask', '#242423', rough=0.6),                  # the respirator, the goggle band
         'web': geo.material('webbing', '#2a2927', rough=0.7),                 # vest, harness, belt, pouches
-        'frame': geo.material('frame', '#4d4b48', rough=0.5, metal=0.45),    # the machined exoskeleton
+        'frame': geo.material('frame', '#5c5a56', rough=0.5, metal=0.4),     # the machined exoskeleton: lighter than
+        # the cloth, as the views paint it (was #4d4b48 / 0.45: at native the struts came out darker than the suit;
+        # the legs' Fable review, 2026-12-18: frame 63, the legs' p95 84 against the concepts' tiles' 79)
         'steel': geo.material('steel', '#413f3c', rough=0.45, metal=0.45),    # packs, weapons
         'dark': geo.material('dark_steel', '#2b2a28', rough=0.4, metal=0.5),  # the laser's core and lug
         'plate': geo.material('plate', '#464a51', rough=0.34, metal=0.3),     # the Guard's chest armour
