@@ -1,0 +1,35 @@
+# Task M17-TTm: how far a crowd scatters with a turn in place kept, over eight variants of one scene (a measurement; nothing committed)
+
+Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only: its rules on reading, tests, comments, context and handoff apply (**launch no agents of your own; don't survey**). Don't read `ARCHITECTURE.md`, the plans or other briefs. **The map below is checked against the code: every line number and name in it was checked by the agent before you. Don't verify it and don't survey: open only the crowd test (about 130–170 of `movement_crowds.rs`) and the lines you change. Write your scratch test from your first calls.** Read only the lines each edit needs (`grep -n`, then `sed -n 'A,Bp'`, 20 lines at a time), never a whole file; cut long lines (`| cut -c1-200`); never open a golden's `.json`; grep a run's output, never read it whole. **Run every cargo command with run_in_background**, one at a time, waiting for its notification before the next, its output filtered (`grep -E '^error|^warning|panicked|FAILED|test result' -A7 | head -50`); single tests by name while you work. **Always pass `--workspace`** (`cargo test --workspace --test <target> <filter>`, `cargo test --workspace --lib <filter>`): `-p` resolves features otherwise and rebuilds everything. One cargo command at a time, never two, **each under the machine's build lock** so that another agent's builds and yours take turns: `flock /tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/build.lock cargo …` (the lock file exists; flock only opens it; a run can wait a while for the lock, end your turn as for any cargo run). Your builds are capped at 4 parallel jobs: don't pass `-j` or set `CARGO_BUILD_JOBS`. If the system stops a cargo run for low memory, don't start it again: report at once. While a cargo run is going, end your turn without any hand-back: its notification wakes you. Start no timers or sleeps of your own. Write files only by paths inside your own worktree.
+
+**Hand back only when every goal of yours is done, or when the Director's context message comes; never after your first run alone.**
+
+## Your first command
+Your worktree starts at origin/master; its root is the directory your shell starts in (`pwd`), and every path you write starts with it. Take the turn-in-place work (one commit; you change nothing in it) and seed your build cache from the last agent's worktree (built for that commit); then run the crowd test, in the background:
+`git cherry-pick 84823dad8 && cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a70ac5a79f5604a76/target target && flock /tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/build.lock cargo test --workspace --test sim_movement movement_crowds::eighteen_walk_through_eighteen_idle 2>&1 | grep -E '^error|panicked|left|right|test result' -A2 | head -20`
+
+## The design (cite locations, never quote)
+`systems/units.md > StrideMovement > Rules`, Turning: the fastest sequence, its Details and the sub-rule that a turn in place, once begun, is finished in place: an infantry unit still takes the quicker of walking the curve and turning in place, but a unit that starts turning in place keeps turning in place until it faces its way, then steps (in that frame, as the Details say), even where the curve would become quicker partway; a turn that starts as a curve is walked as before; a new order or destination makes a new choice. `core/scale.md`: a behaviour must not change with the simulation's rate. The TurnRate is the Placeholder's 1440 degrees a second (45 a tick).
+**When the choice is made again**: the design names a new order and a new destination, nothing else. A new path to the same destination (a repath after a teleport or a change of the map, a detour, a chase re-aiming at the same object) and an attack's hold are neither: the unit goes on turning in place until it faces its way, whatever its way is now. (The briefs before yours said "a new path" for a new destination: that was the Director's gloss, not the design.)
+
+## What is known (checked)
+- The commit keeps a StrideMovement unit's turn in place, once begun, until it faces its way, unless a new order or destination makes a new choice (`Mover::turns_in_place`, `Mover::goes_on_turning_in_place` in `crates/sim/src/mover.rs` about 534).
+- The crowd test `movement_crowds::eighteen_walk_through_eighteen_idle` (`crates/sim/tests/movement_crowds.rs`, about 130–170: eighteen walkers sent through eighteen idle units; it measures how far the idle units end from where they stood, the mean and the farthest) gives mean 41.3 su and farthest 101.9 with the kept turn; 25.7 and 93.4 with the turn chosen afresh each tick (`goes_on_turning_in_place` made to end the state and return false). The two games part at tick 139 over one idle unit's sidestep, and from there the crowd goes another way.
+- **The question you answer**: is the kept turn's wider scatter a property of the rule (it scatters more in most variants of the scene), or this one scene's luck (in some variants it scatters more, in others less)?
+
+## Your goals
+1. **A scratch test** (in your worktree only, never committed): the crowd test's setup and measure, run for eight variants, each the same scene with the idle units' block moved 0, 1, 2, … 7 su along x (if the setup rejects a move, the walkers' destination moved instead); it prints one line per variant: the variant, the mean, the farthest, and the number of sidesteps.
+2. **Run it with the kept turn**; then make `Mover::goes_on_turning_in_place` end the state and return false, run it again, and put the function back (`git diff -- crates/sim/src/mover.rs` empty).
+3. **Leave the tree as you found it**: the scratch test deleted (`git status --porcelain` empty), no commit.
+
+## Running beside you
+Two other agents work in their own worktrees (one on the same commit: the tests the kept turn breaks; one on vehicles and aircraft). Your cargo runs wait for the lock while their builds run.
+
+## Don't
+- **Any change you keep**: everything you write is scratch, deleted at the end. **Any value or rule**, the goldens, the design, the computer players' code.
+- **Paths:** don't write into the main checkout or any other worktree, `/tmp` and the scratchpad included (redirect output only into your worktree's `target/`), or edit anything under `artifacts/`.
+- **Git:** no `reset` of any kind, `checkout --`, `restore`, `clean` or `stash`, no commit beyond the one you take. To undo a change, edit it back. No interactive git.
+- **Processes:** don't kill any (yours included: let a cargo run finish), and don't leave cargo runs going when you report.
+
+## Report
+At most 12 lines: the 8 by 2 table (variant: kept mean, farthest, sidesteps | afresh mean, farthest, sidesteps); in how many variants the kept turn scatters more (mean; farthest); the averages of each column; your reading (the rule's property, or the scene's luck) in one line.
