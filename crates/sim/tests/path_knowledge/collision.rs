@@ -59,12 +59,12 @@ fn a_structure_appearing_in_front_of_a_unit_stops_it_at_once() {
     t.without_auto_targeting();
     let goal = at(20.5, 6.0);
     t.order_at(1, P1, &[ObjectId(1)], OrderKind::Move(Target::Point(goal)), false);
-    t.run(19);
-    // In strides (`systems/units.md > StrideMovement`): 78.40625 su by now, mid-cycle, where an even 4 su a tick
+    t.run(38);
+    // In strides (`systems/units.md > StrideMovement`): 78.40625 su by now, mid-cycle, where an even 2 su a tick
     // would give 76.
     assert_eq!(t.pos(1), at(4.5, 6.0) + Vec2::new(78.40625, 0.0), "in strides");
     t.debug_at(
-        20,
+        40,
         DebugCommand::Spawn {
             kind: ObjectKind::Generator,
             owner: Some(P2),

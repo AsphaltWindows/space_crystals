@@ -19,7 +19,7 @@ use super::{P1, P2};
 
 const SIDE: i32 = 32;
 const UNITS: u32 = 96;
-const TICKS: u32 = 1500;
+const TICKS: u32 = 3000;
 
 /// A 32 × 32 map: scattered cliff and water tiles, three walls with gaps of two tiles, a patch of Rugged Terrain
 /// (which the Seeker, a WheeledVehicle, goes round).
@@ -93,7 +93,7 @@ fn soak(seed: u64) -> (TestSim, [Vec<ObjectId>; 2]) {
     let of = |kind: ObjectKind| t.sim().objects().filter(|o| o.kind == kind).map(|o| o.id).collect();
     let vehicles = [of(ObjectKind::Seeker), of(ObjectKind::HandOfHeaven)];
     let mut tick = 2;
-    while tick < TICKS - 200 {
+    while tick < TICKS - 400 {
         let player = [P1, P2][rng.below(2) as usize];
         let own: Vec<ObjectId> = units.iter().filter(|u| u.1 == player).map(|u| u.0).collect();
         let count = [1, 1, 3, 8, own.len()][rng.below(5) as usize].min(own.len());
@@ -108,11 +108,11 @@ fn soak(seed: u64) -> (TestSim, [Vec<ObjectId>; 2]) {
                 t.order_at(tick, player, group, OrderKind::Move(target), queue)
             }
         };
-        tick += 1 + rng.below(10);
+        tick += 2 * (1 + rng.below(10));
     }
     for player in [P1, P2] {
         let own: Vec<ObjectId> = units.iter().filter(|u| u.1 == player).map(|u| u.0).collect();
-        t.order_at(TICKS - 10, player, &own, OrderKind::Stop, false);
+        t.order_at(TICKS - 20, player, &own, OrderKind::Stop, false);
     }
     (t, vehicles)
 }
@@ -183,7 +183,7 @@ fn seeker_outcomes_over_eight_seeds() {
 ///
 /// With 24 Hands of Heaven added, 96 units. Tracked, a Hand of Heaven spins where a Seeker's turn is cut, and it
 /// doesn't yield when idle either; it jams where its spin is cut and backing off by one tick's acceleration doesn't
-/// free it. Slower than a Seeker (5 su a tick to its 8), fewer of its moves end before the next order replaces them:
+/// free it. Slower than a Seeker (2.5 su a tick to its 4), fewer of its moves end before the next order replaces them:
 /// the bound asks for 4 of them arrived in each seed, which seed 1 just makes (4 of the 12 that end).
 ///
 /// The Hands of Heaven crush the other player's Peacekeepers (`tests/crushing/`), which sends the games another way.

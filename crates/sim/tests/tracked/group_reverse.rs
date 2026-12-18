@@ -36,7 +36,7 @@ fn slot(t: &TestSim, id: u32) -> Option<Vec2> {
     orders.current.as_ref().expect("an order").order.slot
 }
 
-/// Steps until none of the three moves, checking in every tick that each moves 2.5 su at most, and, if `straight`,
+/// Steps until none of the three moves, checking in every tick that each moves 1.25 su at most, and, if `straight`,
 /// backwards whenever it moves (a turn that a neighbour cuts while it backs up is made by backing off the way it came,
 /// forwards: `movement/tracked.rs`), and calling `each_tick`; then that none of them failed.
 fn back_up(t: &mut TestSim, straight: bool, mut each_tick: impl FnMut(&TestSim)) {
@@ -57,7 +57,7 @@ fn back_up(t: &mut TestSim, straight: bool, mut each_tick: impl FnMut(&TestSim))
             );
         }
         each_tick(t);
-        assert!(t.sim().tick() < 600, "{}", t.ascii(None));
+        assert!(t.sim().tick() < 1200, "{}", t.ascii(None));
     }
     let failed: Vec<_> = t
         .events()

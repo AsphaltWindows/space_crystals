@@ -7,7 +7,7 @@
 
 use sc_sim::mover::Locomotion;
 use sc_sim::testing::TestSim;
-use sc_sim::{MoveStatus, ObjectId, OrderKind, SpawnAt, Tick, Vec2};
+use sc_sim::{MoveStatus, ObjectId, OrderKind, SpawnAt, Tick, Vec2, per_sec, secs};
 
 use super::{HAND, HAND_HALF, INFANTRY_HALF, P1, P2, PEACEKEEPER, alive, any_died, centre, crushes, flat, move_to};
 
@@ -55,7 +55,7 @@ fn a_tank_sent_onto_a_spot_covered_by_enemy_infantry_crushes_those_it_overlaps_a
         .start();
     t.without_auto_targeting();
     move_to(&mut t, 1, P1, 1, spot);
-    let noted = until_at_rest(&mut t, 300);
+    let noted = until_at_rest(&mut t, 600);
     assert_eq!((t.status(1), t.pos(1)), (MoveStatus::Arrived, spot));
     let mut victims: Vec<u32> = noted.iter().map(|&(_, id, _)| id.0).collect();
     victims.sort_unstable();
@@ -71,7 +71,7 @@ fn a_tank_sent_onto_a_spot_covered_by_enemy_infantry_crushes_those_it_overlaps_a
     move_to(&mut t, tick, P2, survivor, centre(12, 2) + Vec2::new(-56.0, 0.0));
     while t.sim().tick() <= tick || t.status(survivor) == MoveStatus::Moving {
         t.step();
-        assert!(t.sim().tick() < tick + 300, "it gets round");
+        assert!(t.sim().tick() < tick + 600, "it gets round");
     }
     assert_eq!(t.status(survivor), MoveStatus::Arrived);
     assert_eq!(crushes(&t).len(), 9, "at rest, it crushes nothing");
@@ -79,10 +79,10 @@ fn a_tank_sent_onto_a_spot_covered_by_enemy_infantry_crushes_those_it_overlaps_a
     assert!(!any_died(&t));
 }
 
-/// Press Stop just before it reaches them: player 2's Peacekeeper stands on (9, 4), on the way of a Hand of Heaven
-/// sent east from (2, 4) at full speed (5 su a tick), and a second on (12, 4), beyond. Stop comes as the tank's front
-/// is a tick's move from the first: it coasts to rest (Stopping, braking by its Deceleration, 1 su a tick, so some
-/// 10 su), its front into the Peacekeeper, which it crushes as it brakes. It stops short of the second, which stands.
+/// Press Stop just before it reaches them: player 2's Peacekeeper stands on (9, 4), on the way of a Hand of Heaven sent
+/// east from (2, 4) at full speed (80 su a second), and a second on (12, 4), beyond. Stop comes as the tank's front is
+/// a tick's move from the first: it coasts to rest (Stopping, braking by its Deceleration, 256 su a second², so some 10
+/// su), its front into the Peacekeeper, which it crushes as it brakes. It stops short of the second, which stands.
 #[test]
 fn a_tank_given_stop_just_before_enemy_infantry_coasts_into_it_and_crushes_it() {
     let mut t = (flat(16, 9))
@@ -92,17 +92,18 @@ fn a_tank_given_stop_just_before_enemy_infantry_coasts_into_it_and_crushes_it() 
         .start();
     t.without_auto_targeting();
     move_to(&mut t, 1, P1, 1, centre(14, 4));
+    let speed = per_sec(80.0);
     // Its front's gap to the first Peacekeeper's back.
     let gap = |t: &TestSim| t.pos(2).x - INFANTRY_HALF - (t.pos(1).x + HAND_HALF.x);
-    while gap(&t) > 5.0 {
+    while gap(&t) > speed {
         t.step();
-        assert!(t.sim().tick() < 200, "it nears the Peacekeeper");
+        assert!(t.sim().tick() < 2 * 200, "it nears the Peacekeeper");
     }
-    assert_eq!(drive(&t), (Locomotion::Moving, 5.0), "at full speed");
+    assert_eq!(drive(&t), (Locomotion::Moving, speed), "at full speed");
     assert!(gap(&t) > 0.0);
     let stop = t.sim().tick() + 1;
     t.order_at(stop, P1, &[ObjectId(1)], OrderKind::Stop, false);
-    let noted = until_at_rest(&mut t, 40);
+    let noted = until_at_rest(&mut t, secs(2.5));
     assert_eq!(
         noted
             .iter()
@@ -130,23 +131,24 @@ fn a_tank_braking_to_set_off_the_other_way_crushes_what_it_brakes_into() {
         .start();
     t.without_auto_targeting();
     move_to(&mut t, 1, P1, 1, centre(14, 4));
+    let speed = per_sec(80.0);
     let gap = |t: &TestSim| t.pos(2).x - INFANTRY_HALF - (t.pos(1).x + HAND_HALF.x);
-    while gap(&t) > 5.0 {
+    while gap(&t) > speed {
         t.step();
-        assert!(t.sim().tick() < 200, "it nears the Peacekeeper");
+        assert!(t.sim().tick() < 2 * 200, "it nears the Peacekeeper");
     }
     let back = t.sim().tick() + 1;
     t.order_at(back, P1, &[ObjectId(1)], OrderKind::Reverse(centre(2, 4)), false);
     while crushes(&t).is_empty() {
         t.step();
-        assert!(t.sim().tick() < back + 10, "it crushes it as it brakes");
+        assert!(t.sim().tick() < back + 20, "it crushes it as it brakes");
     }
     assert_eq!(drive(&t).0, Locomotion::Stopping, "crushed as it brakes");
     let crushed: Vec<ObjectId> = crushes(&t).iter().map(|&(_, id, _)| id).collect();
     assert_eq!(crushed, [ObjectId(2)]);
     while t.status(1) == MoveStatus::Moving {
         t.step();
-        assert!(t.sim().tick() < back + 400, "it gets back");
+        assert!(t.sim().tick() < back + 800, "it gets back");
     }
     assert_eq!((t.status(1), t.pos(1)), (MoveStatus::Arrived, centre(2, 4)));
     assert!(!any_died(&t));

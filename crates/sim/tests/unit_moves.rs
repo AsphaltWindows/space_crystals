@@ -11,8 +11,8 @@ use sc_sim::{
 };
 
 pub(crate) const P1: PlayerId = PlayerId(1);
-pub(crate) const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick
+pub(crate) const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 2 su per tick
+const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 2.5 su per tick
 
 /// 16 × 12 open tiles: 1024 × 768 su.
 pub(crate) const OPEN: &str = "
@@ -84,9 +84,9 @@ pub(crate) fn run_to_arrival(t: &mut TestSim, id: u32, max_ticks: u32) -> u32 {
 }
 
 /// `docs/movement.md > 6.1`: a unit spawned in tick 1 and ordered in tick 2 moves in ticks 2, 3, …, in a straight
-/// line by its stride's steps (`systems/units.md > StrideMovement`: the default stride, 8 ticks covering 8 × MaxSpeed,
-/// each half of it in steps of 1.6, 1.6, 0.4 and 0.4 × MaxSpeed, each step the difference of the distances covered from
-/// the cycle's start rounded to 1/64 su: a Peacekeeper's 6.40625, 6.390625, 1.609375 and 1.59375 su), and stops
+/// line by its stride's steps (`systems/units.md > StrideMovement`: the default stride, 16 ticks covering 16 × MaxSpeed,
+/// each half of it in four steps of 1.6 and four of 0.4 × MaxSpeed, each step the difference of the distances covered from
+/// the cycle's start rounded to 1/64 su: a Peacekeeper's 3.203125, 3.203125, 3.1875 and 3.203125 su, then 0.796875, 0.8125, 0.796875 and 0.796875), and stops
 /// exactly on the goal in the tick its steps first sum to the distance, facing the way it went. Each is turned toward
 /// its goal first ([`TestSim::face`]).
 #[test]
@@ -101,14 +101,14 @@ fn a_straight_move_takes_ceil_distance_over_speed_ticks() {
     t.face(2, libm::atan2f(233.0, 300.0)).run(1);
     assert_eq!(
         pos(&t, 1),
-        v(106.40625, 100.0),
+        v(103.203125, 100.0),
         "the order acts in its own tick, its stride's first step"
     );
-    assert!((mover(&t, 1).velocity - v(6.40625, 0.0)).length() < 1e-4);
-    // 400 su in cycles of 32 su: 12 cycles in ticks 2 to 97, 384 su, then 6.40625, 6.390625, 1.609375 and the last
-    // 1.59375 in tick 101.
-    t.run_until(100);
-    assert!((pos(&t, 1) - v(498.40625, 100.0)).length() < 1e-3, "{}", pos(&t, 1));
+    assert!((mover(&t, 1).velocity - v(3.203125, 0.0)).length() < 1e-4);
+    // 400 su in cycles of 32 su: 12 cycles in ticks 2 to 193, 384 su, then the cycle's steps up to the seventh, 15.203125
+    // su, and the last 0.796875 in tick 201.
+    t.run_until(200);
+    assert!((pos(&t, 1) - v(499.203_12, 100.0)).length() < 1e-3, "{}", pos(&t, 1));
     assert_eq!(mover(&t, 1).status, MoveStatus::Moving);
     t.step();
     assert_eq!((pos(&t, 1), mover(&t, 1).status), (pk_goal, MoveStatus::Arrived));
@@ -116,13 +116,13 @@ fn a_straight_move_takes_ceil_distance_over_speed_ticks() {
     t.step();
     assert!(t.sim().object(ObjectId(1)).unwrap().orders.as_ref().unwrap().is_idle());
 
-    // The Guard: 379.85 su in cycles of 40 su (steps of 8, 8, 2, 2): 9 cycles in ticks 2 to 73, 360 su, then 8, 8, 2
-    // and the last 2 trimmed to 1.85 in tick 77.
+    // The Guard: 379.85 su in cycles of 40 su (steps of 4 four times, then 1 four times, twice): 9 cycles in ticks 2 to
+    // 145, 360 su, then 4 four times and 1 three times, 19 su, and the last 1 trimmed to 0.85 in tick 153.
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, GUARD, P1, v(100.0, 300.0))
         .order_at(2, P1, &[ObjectId(1)], move_to(guard_goal), false);
     t.run(1);
-    t.face(1, libm::atan2f(233.0, 300.0)).run_until(76);
+    t.face(1, libm::atan2f(233.0, 300.0)).run_until(152);
     assert_eq!(mover(&t, 1).status, MoveStatus::Moving);
     t.step();
     let guard = t.sim().object(ObjectId(1)).unwrap();
@@ -130,7 +130,7 @@ fn a_straight_move_takes_ceil_distance_over_speed_ticks() {
         (guard.pos, guard.mover.as_ref().unwrap().status),
         (guard_goal, MoveStatus::Arrived)
     );
-    // Facing the way of its last step, 1.85 su from where its float steps left it: within 1e-4 radians of the line.
+    // Facing the way of its last step, 0.85 su from where its float steps left it: within 1e-4 radians of the line.
     let expected = libm::atan2f(233.0, 300.0);
     assert!((guard.facing - expected).abs() < 1e-4, "{} vs {expected}", guard.facing);
     t.run(20);
@@ -160,7 +160,7 @@ fn moves_go_around_walls() {
     assert!(mover(&t, 1).path.len() > 2, "{:?}", mover(&t, 1).path);
     let mut passed_below = false;
     while mover(&t, 1).status != MoveStatus::Arrived {
-        assert!(t.sim().tick() < 400, "no arrival: {:?}", mover(&t, 1));
+        assert!(t.sim().tick() < 800, "no arrival: {:?}", mover(&t, 1));
         t.step();
         assert_on_open_ground(t.sim());
         let p = pos(&t, 1);
@@ -207,7 +207,7 @@ fn moves_climb_the_plateau_through_its_entrance() {
         .run(1);
     let mut through_ramp = false;
     while mover(&t, 1).status != MoveStatus::Arrived {
-        assert!(t.sim().tick() < 600, "no arrival: {:?}", mover(&t, 1));
+        assert!(t.sim().tick() < 1200, "no arrival: {:?}", mover(&t, 1));
         t.step();
         assert_on_open_ground(t.sim());
         through_ramp |= TilePos::containing(pos(&t, 1)) == TilePos::new(4, 5);
@@ -230,7 +230,7 @@ fn queued_moves_are_visited_in_order() {
     t.run(1);
     let mut reached = Vec::new();
     let mut previous = pos(&t, 1);
-    for _ in 0..400 {
+    for _ in 0..800 {
         t.step();
         let p = pos(&t, 1);
         if let Some(i) = stops.iter().position(|s| *s == p)
@@ -245,10 +245,12 @@ fn queued_moves_are_visited_in_order() {
         previous = p;
     }
     assert_eq!(reached, [0, 1, 2]);
-    // From tick 2, a Peacekeeper's strides, 32 su a cycle of 8 ticks (6.40625, 6.390625, 1.609375 and 1.59375 su,
-    // twice): 300 su in 9 cycles, 288 su, then 6.40625 and the last 5.59375, 74 ticks; 400 su in 12 cycles and a half,
-    // 100 ticks; 300 su in 74 again. 248 ticks, two fewer than at an even 4 su a tick.
-    assert_eq!(t.sim().tick(), 1 + 248);
+    // From tick 2, a Peacekeeper's strides, 32 su a cycle of 16 ticks (3.203125, 3.203125, 3.1875 and 3.203125 su, then
+    // 0.796875, 0.8125, 0.796875 and 0.796875, twice): 300 su in 9 cycles, 288 su, then the cycle's first four steps, the
+    // last trimmed to 12 su, 148 ticks; 400 su in 12 cycles and a half, 200 ticks; 300 su in 148 again. 496 ticks, four
+    // fewer than at an even 2 su a tick, and a tick more for each of the two turns of 90°: the unit walks them as
+    // curves (`movement::stride::walks_curve`), a few su longer than the straight legs at a tick's 22.5° as at 45°.
+    assert_eq!(t.sim().tick(), 1 + 498);
 }
 
 /// `docs/movement.md > 6.4` (`systems/controls/commands.md > Group Destinations (Magic Box)`): units ordered
@@ -275,7 +277,7 @@ fn a_group_keeps_its_shape_around_the_click() {
     // The box is x 100..140, y 100..140, its centre (120, 120).
     let shift = click - v(120.0, 120.0);
     assert_eq!(slots, starts.map(|p| Some(p + shift)));
-    t.run(200);
+    t.run(400);
     let ends: Vec<Vec2> = (1..=4).map(|id| pos(&t, id)).collect();
     for (i, a) in ends.iter().enumerate() {
         assert_eq!(mover(&t, i as u32 + 1).status, MoveStatus::Arrived);
@@ -325,7 +327,7 @@ fn a_goal_on_a_plateau_without_a_ramp_ends_at_the_closest_spot_below() {
     let goal = v(608.0, 416.0); // tile (9, 6), on top, two tiles from the ground south of the cliff
     t.spawn_unit_at(1, PK, P1, v(100.0, 100.0))
         .order_at(2, P1, &[ObjectId(1)], move_to(goal), false);
-    run_to_arrival(&mut t, 1, 400);
+    run_to_arrival(&mut t, 1, 800);
     // Straight below the goal, south of the cliff ring: the centre of tile (9, 8).
     assert_eq!(pos(&t, 1), TilePos::new(9, 8).center());
     assert_eq!(t.sim().map().height_at(pos(&t, 1)), 0.0);
@@ -374,7 +376,7 @@ fn a_new_footprint_on_the_route_makes_the_unit_replan() {
     t.spawn_unit_at(1, PK, P1, v(96.0, 224.0))
         .order_at(2, P1, &[ObjectId(1)], move_to(goal), false)
         .debug_at(
-            10,
+            20,
             DebugCommand::Spawn {
                 kind: ObjectKind::SupplyDeliveryStation,
                 owner: None,
@@ -382,7 +384,7 @@ fn a_new_footprint_on_the_route_makes_the_unit_replan() {
                 orientation: Default::default(),
             },
         );
-    t.run(9);
+    t.run(19);
     assert_eq!((t.sim().nav_version(), mover(&t, 1).path.len()), (0, 2));
     t.step();
     assert_eq!(t.sim().objects().count(), 2, "the station");
@@ -391,7 +393,7 @@ fn a_new_footprint_on_the_route_makes_the_unit_replan() {
     let known = |t: &TestSim| t.sim().path_knowledge().version(P1).unwrap();
     assert_eq!(known(&t), 0);
     while known(&t) == 0 {
-        assert!(t.sim().tick() < 200);
+        assert!(t.sim().tick() < 400);
         assert_eq!((mover(&t, 1).nav_version, mover(&t, 1).path.len()), (0, 2));
         t.step();
     }
@@ -400,13 +402,13 @@ fn a_new_footprint_on_the_route_makes_the_unit_replan() {
         seen_from.x < 704.0 - 6.0 * 64.0 && seen_from.x > 704.0 - 8.0 * 64.0,
         "{seen_from}"
     );
-    // Unit 1 checks in the ticks where `(tick + 1) % 4 == 0`: within 4 ticks.
+    // Unit 1 checks in the ticks where `(tick + 1) % 8 == 0`: within 8 ticks.
     assert_eq!((mover(&t, 1).nav_version, mover(&t, 1).path.len()), (0, 2));
-    t.run(4);
+    t.run(8);
     let replanned = mover(&t, 1);
     assert_eq!(replanned.nav_version, 1);
     assert!(replanned.path.len() > 2, "{:?}", replanned.path);
-    run_to_arrival(&mut t, 1, 400);
+    run_to_arrival(&mut t, 1, 800);
     assert_eq!(pos(&t, 1), goal);
 }
 
@@ -423,10 +425,10 @@ fn busy() -> TestSim {
     t.spawn_unit_at(1, PK, PlayerId(2), v(900.0, 700.0));
     let group = [ObjectId(1), ObjectId(2), ObjectId(3)];
     t.order_at(2, P1, &group, move_to(v(700.0, 600.0)), false)
-        .order_at(3, P1, &group[..1], move_to(v(200.0, 650.0)), true)
-        .order_at(5, PlayerId(2), &[ObjectId(4)], move_to(v(150.0, 150.0)), false)
-        .order_at(40, PlayerId(2), &[ObjectId(4)], OrderKind::Stop, false)
-        .order_at(45, PlayerId(2), &[ObjectId(4)], move_to(v(500.0, 50.0)), true);
+        .order_at(4, P1, &group[..1], move_to(v(200.0, 650.0)), true)
+        .order_at(10, PlayerId(2), &[ObjectId(4)], move_to(v(150.0, 150.0)), false)
+        .order_at(80, PlayerId(2), &[ObjectId(4)], OrderKind::Stop, false)
+        .order_at(90, PlayerId(2), &[ObjectId(4)], move_to(v(500.0, 50.0)), true);
     t
 }
 
@@ -434,13 +436,13 @@ fn busy() -> TestSim {
 #[test]
 fn a_save_mid_move_continues_identically() {
     let mut t = busy();
-    t.run(30);
+    t.run(60);
     assert!((1..=4).all(|id| mover(&t, id).status == MoveStatus::Moving));
     let json = serde_json::to_string(t.sim()).unwrap();
     let mut loaded: Sim = serde_json::from_str(&json).unwrap();
     assert_eq!(&loaded, t.sim());
     assert_eq!(loaded.state_hash(), t.sim().state_hash());
-    for _ in 0..300 {
+    for _ in 0..600 {
         let tick = t.sim().tick() + 1;
         t.step();
         let inputs: &TickInputs = &t.replay().inputs[tick as usize - 1];
@@ -455,7 +457,7 @@ fn a_save_mid_move_continues_identically() {
 #[test]
 fn two_runs_give_equal_hashes_every_tick() {
     let (mut a, mut b) = (busy(), busy());
-    for _ in 0..300 {
+    for _ in 0..600 {
         a.step();
         b.step();
         assert_eq!(a.sim().state_hash(), b.sim().state_hash(), "tick {}", a.sim().tick());

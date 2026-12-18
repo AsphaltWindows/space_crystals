@@ -22,9 +22,9 @@ fn a_save_in_full_flight_continues_identically() {
         OrderKind::Move(Target::Point(centre(22, 5))),
         false,
     );
-    t.order_at(30, P1, &[ObjectId(2)], OrderKind::Stop, false);
-    t.run_until(33);
-    assert!(t.mover(1).momentum.x > 7.0 && t.mover(2).momentum.x > 3.0);
+    t.order_at(60, P1, &[ObjectId(2)], OrderKind::Stop, false);
+    t.run_until(66);
+    assert!(t.mover(1).momentum.x > 3.5 && t.mover(2).momentum.x > 1.5);
     assert_eq!(t.mover(2).goal, MoveGoal::None);
     let json = serde_json::to_string(t.sim()).unwrap();
     assert!(json.contains("momentum"));
@@ -35,7 +35,7 @@ fn a_save_in_full_flight_continues_identically() {
     if let Ok(stripped) = serde_json::from_str::<Sim>(&without) {
         assert_ne!(stripped.state_hash(), t.sim().state_hash());
     }
-    for _ in 0..200 {
+    for _ in 0..400 {
         t.step();
         loaded.step(&TickInputs::default());
         assert_eq!(loaded.state_hash(), t.sim().state_hash(), "tick {}", t.sim().tick());
@@ -84,8 +84,8 @@ fn only_a_braking_drag_unit_moves_without_a_goal() {
         OrderKind::Move(Target::Point(centre(22, 5))),
         false,
     );
-    t.order_at(40, P1, &[ObjectId(3)], OrderKind::Stop, false);
-    t.run_until(42);
+    t.order_at(80, P1, &[ObjectId(3)], OrderKind::Stop, false);
+    t.run_until(82);
     let before = t.sim().clone();
     t.step();
     let after = t.sim();
@@ -132,11 +132,11 @@ fn only_a_braking_drag_unit_moves_without_a_goal() {
 fn a_teleported_drone_starts_again_from_rest() {
     let mut t = flat(24, 8).spawn(DRONE, Some(P1), SpawnAt::Point(centre(1, 2))).start();
     move_to(&mut t, 1, centre(22, 2));
-    t.run_until(40);
-    assert!(t.mover(1).momentum.x > 7.0);
+    t.run_until(80);
+    assert!(t.mover(1).momentum.x > 3.5);
     let to = centre(3, 5);
     t.debug_at(
-        41,
+        81,
         sc_sim::DebugCommand::SetPosition {
             id: ObjectId(1),
             pos: to,
@@ -146,7 +146,7 @@ fn a_teleported_drone_starts_again_from_rest() {
     let step = t.pos(1) - to;
     assert!(step.length() <= THRUST + 1e-3, "from rest: {step}");
     assert_eq!(t.mover(1).momentum, step);
-    for _ in 0..300 {
+    for _ in 0..600 {
         t.step();
     }
     assert_eq!((t.status(1), t.pos(1)), (MoveStatus::Arrived, centre(22, 2)));

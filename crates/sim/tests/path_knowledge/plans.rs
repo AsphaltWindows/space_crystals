@@ -31,7 +31,7 @@ fn a_unit_heads_for_a_hidden_wall_sees_it_and_re_routes() {
     let mut track = Vec::new();
     // Until its owner sees the Generator, the unit walks straight at the gap, on the one straight leg it planned.
     while version(t.sim(), P1) == 0 {
-        assert!(t.sim().tick() < 400);
+        assert!(t.sim().tick() < 800);
         track.push(t.step().pos(2));
         assert_eq!(t.mover(2).path, [at(5.5, 7.0), goal], "tick {}", t.sim().tick());
         assert_eq!(t.pos(2).y, at(0.0, 7.0).y, "straight at the gap");
@@ -44,7 +44,7 @@ fn a_unit_heads_for_a_hidden_wall_sees_it_and_re_routes() {
     assert!((6.9..=7.0).contains(&reach), "seen from {seen_from}, {reach} GU away");
     assert!(known_blocked(t.sim(), P1, WALL, GAP));
     // Within its next staggered check it plans again, around the wall's south end, and gets there.
-    t.run(4);
+    t.run(8);
     assert!(t.mover(2).path.len() > 2, "{:?}", t.mover(2).path);
     track.extend(walk(&mut t, 2));
     assert_eq!((t.status(2), t.pos(2)), (MoveStatus::Arrived, goal));

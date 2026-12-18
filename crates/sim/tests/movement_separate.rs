@@ -41,7 +41,7 @@ fn one_inside_the_other() -> TestSim {
     let at_rest = |t: &TestSim| t.mover(3).momentum == Vec2::ZERO && t.mover(4).momentum == Vec2::ZERO;
     while !(is_mining(&t, 3) && at_rest(&t)) {
         t.step();
-        assert!(t.sim().tick() < 40, "{}", t.ascii(None));
+        assert!(t.sim().tick() < 80, "{}", t.ascii(None));
     }
     assert!(overlap(&t, 3, 4), "{} and {}", t.pos(3), t.pos(4));
     t
@@ -66,7 +66,7 @@ fn two_idle_drones_inside_each_other_drift_apart() {
             "tick {}: farther apart every tick",
             t.sim().tick()
         );
-        assert!(ticks <= 18, "{}", t.ascii(None));
+        assert!(ticks <= 36, "{}", t.ascii(None));
     }
     let (a, b) = (t.pos(3), t.pos(4));
     assert!(a != first && b != second, "both moved: {a} and {b}");
@@ -76,7 +76,7 @@ fn two_idle_drones_inside_each_other_drift_apart() {
         d.max_element() >= 2.0 * HALF && d.max_element() < 2.0 * HALF + 0.01,
         "{d}"
     );
-    for _ in 0..40 {
+    for _ in 0..80 {
         t.step();
         assert_eq!((t.pos(3), t.pos(4)), (a, b), "tick {}: they stand", t.sim().tick());
     }
@@ -104,12 +104,12 @@ fn a_drone_stopped_inside_a_mining_drone_moves_off_alone() {
                 t.sim().tick()
             );
         }
-        assert!(ticks <= 18, "{}", t.ascii(None));
+        assert!(ticks <= 36, "{}", t.ascii(None));
     }
     let off = t.pos(4);
     assert!(off != waiter && off.distance(waiter) <= 36.0, "{waiter} to {off}");
     // Apart, they collide like any two units, and never overlap again (I1, every tick).
-    for _ in 0..300 {
+    for _ in 0..600 {
         t.step();
         assert!(!overlap(&t, 3, 4), "tick {}\n{}", t.sim().tick(), t.ascii(Some(off)));
     }
@@ -132,9 +132,9 @@ fn a_unit_with_a_command_is_never_moved_off() {
         t.step();
         assert_eq!((t.pos(3), t.pos(4)), (miner, waiter), "tick {}", t.sim().tick());
     }
-    assert!(t.sim().tick() > now + 10);
+    assert!(t.sim().tick() > now + 20);
     // The miner leaves through it for the node; the Drone on Hold never moves.
-    for _ in 0..200 {
+    for _ in 0..400 {
         t.step();
         assert_eq!(t.pos(4), waiter, "tick {}: on Hold", t.sim().tick());
     }
@@ -178,19 +178,19 @@ fn separates_within(sim: &mut Sim, half: f32, limit: Tick) -> Tick {
 }
 
 /// Units never stay stacked indefinitely: 2, 3, 5 and 8 idle Drones on one point come apart within the documented bound
-/// of `movement::separate`, 18 ticks for each unit but the first (36 su at 2 su a tick), without ever entering a unit
+/// of `movement::separate`, 36 ticks for each unit but the first (36 su at 1 su a tick), without ever entering a unit
 /// they didn't overlap (I1), and then stand. Peacekeepers too, 24 su wide, which walk off in their stride's steps
-/// (`systems/units.md > StrideMovement > Rules`, Unordered moves are walked too): 7 ticks each, a tick to turn in place
-/// and 6 to stride 24 su from their stride's start.
+/// (`systems/units.md > StrideMovement > Rules`, Unordered moves are walked too): 13 ticks each, two ticks to turn in
+/// place and 11 to stride 24 su from their stride's start.
 #[test]
 fn a_stack_of_idle_units_on_one_point_separates_within_the_bound() {
-    for (kind, half, each) in [(DRONE, HALF, 18), (ObjectKind::Peacekeeper, 12.0, 7)] {
+    for (kind, half, each) in [(DRONE, HALF, 36), (ObjectKind::Peacekeeper, 12.0, 13)] {
         for count in [2, 3, 5, 8] {
             let mut sim = stack(kind, count, Vec2::new(500.0, 400.0));
             let ticks = separates_within(&mut sim, half, each * (count - 1));
             assert!(ticks >= each / 2, "{kind:?} × {count}: {ticks} ticks");
             let at: Vec<Vec2> = sim.objects().map(|o| o.pos).collect();
-            for _ in 0..30 {
+            for _ in 0..60 {
                 sim.step(&TickInputs::default());
             }
             let after: Vec<Vec2> = sim.objects().map(|o| o.pos).collect();
@@ -204,7 +204,7 @@ fn a_stack_of_idle_units_on_one_point_separates_within_the_bound() {
 #[test]
 fn a_stack_in_a_corner_separates_too() {
     let mut sim = stack(DRONE, 4, Vec2::new(HALF, HALF));
-    separates_within(&mut sim, HALF, 18 * 3 * 2);
+    separates_within(&mut sim, HALF, 36 * 3 * 2);
 }
 
 /// **Negative test** of I5/I7's exception for separating units (`docs/movement.md > 8`): it is for a unit without a

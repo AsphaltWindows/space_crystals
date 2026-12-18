@@ -28,7 +28,7 @@ fn a_wall_of_hold_units_doesnt_budge_and_a_unit_sent_far_behind_it_gives_up() {
         .run(2);
     let mut repaths = Vec::new();
     while t.status(9) == MoveStatus::Moving {
-        assert!(t.sim().tick() < 2 + 94 + 3 * GIVE_UP_TICKS, "{}", t.ascii(None));
+        assert!(t.sim().tick() < 2 + 188 + 3 * GIVE_UP_TICKS, "{}", t.ascii(None));
         let left = t.mover(9).repaths_left;
         t.step();
         if t.mover(9).repaths_left < left {
@@ -60,12 +60,12 @@ fn a_unit_stopped_within_two_grid_units_behind_units_that_wont_move_has_arrived(
     let mut t = hold_wall();
     let goal = v(600.0, 160.0);
     t.order_at(2, P1, &[ObjectId(9)], move_to(goal), false);
-    // It reaches the wall after 376 su, 94 ticks.
-    let done = run_until_done(&mut t, &[ObjectId(9)], 2 + 94 + STUCK_TICKS + REPATH_WAITS[0]);
+    // It reaches the wall after 376 su, 188 ticks.
+    let done = run_until_done(&mut t, &[ObjectId(9)], 2 + 188 + STUCK_TICKS + REPATH_WAITS[0]);
     assert_eq!(t.status(9), MoveStatus::Arrived, "{}", t.ascii(None));
     assert_eq!(t.mover(9).repaths_left, MAX_REPATHS, "no re-route attempt");
     assert!(t.pos(9).distance(goal) <= gu(OCCUPIED_ARRIVAL_GU) && t.pos(9).x <= 476.0);
-    assert!(done < 2 + 94 + STUCK_TICKS, "straight away: tick {done}");
+    assert!(done < 2 + 188 + STUCK_TICKS, "straight away: tick {done}");
     assert_eq!(failures(&t), 0);
     for i in 0..8 {
         assert_eq!(t.pos(i + 1), v(500.0, 76.0 + 24.0 * i as f32));
@@ -97,11 +97,11 @@ fn a_unit_blocked_two_and_a_half_grid_units_short_by_idle_units_has_arrived() {
     let (mut t, wall, walker) = idle_enemy_wall(ScenarioBuilder::new(PASSAGE));
     let goal = v(476.0 + gu(2.5), 160.0);
     t.order_at(2, P1, &[walker], move_to(goal), false);
-    // It reaches the wall after 376 su, 94 ticks.
-    let done = run_until_done(&mut t, &[walker], 2 + 94 + STUCK_TICKS + REPATH_WAITS[0]);
+    // It reaches the wall after 376 su, 188 ticks.
+    let done = run_until_done(&mut t, &[walker], 2 + 188 + STUCK_TICKS + REPATH_WAITS[0]);
     assert_eq!(t.status(walker.0), MoveStatus::Arrived, "{}", t.ascii(None));
     assert_eq!(t.mover(walker.0).repaths_left, MAX_REPATHS, "no re-route attempt");
-    assert!(done < 2 + 94 + STUCK_TICKS, "straight away: tick {done}");
+    assert!(done < 2 + 188 + STUCK_TICKS, "straight away: tick {done}");
     let short = t.pos(walker.0).distance(goal);
     assert!(
         short > gu(2.0) && short <= gu(OCCUPIED_ARRIVAL_GU),
@@ -127,10 +127,10 @@ fn a_move_to_a_structure_blocked_within_three_grid_units_of_it_is_complete() {
     let generator = ObjectId(1);
     let to_generator = OrderKind::Move(Target::Object(generator));
     t.order_at(2, P1, &[walker], to_generator, false);
-    let done = run_until_done(&mut t, &[walker], 2 + 94 + STUCK_TICKS + REPATH_WAITS[0]);
+    let done = run_until_done(&mut t, &[walker], 2 + 188 + STUCK_TICKS + REPATH_WAITS[0]);
     assert_eq!(t.status(walker.0), MoveStatus::Arrived, "{}", t.ascii(None));
     assert_eq!(t.mover(walker.0).repaths_left, MAX_REPATHS, "no re-route attempt");
-    assert!(done < 2 + 94 + STUCK_TICKS, "straight away: tick {done}");
+    assert!(done < 2 + 188 + STUCK_TICKS, "straight away: tick {done}");
     let walker_shape = Shape::of(t.sim().object(walker).unwrap());
     let gap = walker_shape.gap(&Shape::of(t.sim().object(generator).unwrap()));
     assert!(

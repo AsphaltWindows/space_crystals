@@ -28,7 +28,7 @@ fn a_goal_on_a_cliff_and_an_enclosed_unit_end_at_the_nearest_point() {
         .order_at(2, P1, &[ObjectId(2)], move_to(outside), false);
     t.run(2);
     assert!(t.sim().nav_counters().expansions < 40, "{:?}", t.sim().nav_counters());
-    run_until_done(&mut t, &ids(1..=2), 200);
+    run_until_done(&mut t, &ids(1..=2), 400);
     assert_eq!((t.status(1), t.status(2)), (MoveStatus::Arrived, MoveStatus::Arrived));
     // The cliff's nearest open tile is two tiles from its middle.
     assert_eq!(t.pos(1).distance(cliff), 128.0);
@@ -68,10 +68,10 @@ fn an_object_spawned_on_the_path_forces_exactly_one_repath() {
     let goal = v(928.0, 96.0);
     t.spawn_unit_at(1, PK, P1, v(96.0, 96.0))
         .order_at(2, P1, &[ObjectId(1)], move_to(goal), false)
-        .debug_at(10, station(TilePos::new(8, 10))) // far south of the route, beyond a sight of 7 GU
-        .debug_at(30, station(TilePos::new(11, 0))); // across it: x 704..832, y 0..128, beyond a sight of 7 GU
-    assert_eq!(searches(&mut t, 9), 1, "the order's path");
-    assert_eq!(searches(&mut t, 20), 0, "the first station is off the path");
+        .debug_at(40, station(TilePos::new(8, 10))) // far south of the route, beyond a sight of 7 GU
+        .debug_at(96, station(TilePos::new(11, 0))); // across it: x 704..832, y 0..128, beyond a sight of 7 GU
+    assert_eq!(searches(&mut t, 39), 1, "the order's path");
+    assert_eq!(searches(&mut t, 56), 0, "the first station is off the path");
     // The true grids follow at once; the unit's owner knows of a station only once the unit sees it, 7 GU away.
     let known = |t: &TestSim| t.sim().path_knowledge().version(P1).unwrap();
     assert_eq!((t.sim().nav_version(), known(&t), t.mover(1).nav_version), (1, 0, 0));
@@ -84,17 +84,17 @@ fn an_object_spawned_on_the_path_forces_exactly_one_repath() {
     );
     // The one across the path comes into sight first, straight ahead.
     while known(&t) == 0 {
-        assert!(t.sim().tick() < 200);
+        assert!(t.sim().tick() < 800);
         assert_eq!(searches(&mut t, 1), 0);
     }
     assert_eq!(t.mover(1).path.len(), 2, "not replanned before its next check");
-    assert_eq!(searches(&mut t, 4), 1, "it cuts the path");
+    assert_eq!(searches(&mut t, 8), 1, "it cuts the path");
     assert_eq!(t.mover(1).nav_version, 1);
     assert!(t.mover(1).path.len() > 2);
     assert_eq!(t.mover(1).repaths_left, MAX_REPATHS, "not counted against the cap");
     let mut rest = 0;
     while t.status(1) == MoveStatus::Moving {
-        assert!(t.sim().tick() < 400);
+        assert!(t.sim().tick() < 1600);
         rest += searches(&mut t, 1);
     }
     assert_eq!(rest, 0);
@@ -116,9 +116,9 @@ fn queued_waypoints_are_visited_in_order_under_collision() {
     for (i, stop) in stops.into_iter().enumerate() {
         t.order_at(2, P1, &[ObjectId(1)], move_to(stop), i > 0);
     }
-    t.order_at(150, P2, &[ObjectId(4)], move_to(v(300.0, 300.0)), false);
+    t.order_at(300, P2, &[ObjectId(4)], move_to(v(300.0, 300.0)), false);
     let mut reached = Vec::new();
-    for _ in 0..400 {
+    for _ in 0..800 {
         t.step();
         if let Some(i) = stops.iter().position(|s| *s == t.pos(1))
             && reached.last() != Some(&i)
@@ -150,7 +150,7 @@ fn a_group_move_costs_one_field_and_bounded_sweeps() {
     assert_eq!((nav.fields, nav.searches), (1, 0));
     assert!(nav.expansions <= 16 * 12);
     while (1..=n).any(|id| t.status(id) == MoveStatus::Moving) {
-        assert!(t.sim().tick() < 500, "{}", t.ascii(None));
+        assert!(t.sim().tick() < 1000, "{}", t.ascii(None));
         let moves = t.sim().move_counters();
         assert!(moves.steered <= n);
         // The move itself, a glance, two sidesteps on each side, and the closing-up: at most 8 sweeps of each

@@ -28,7 +28,7 @@ fn a_hand_of_heaven_turned_thirty_degrees_steps_straight_sideways_by_its_own_wid
     while t.mover(1).step_aside.is_none() {
         before = t.pos(1);
         t.step();
-        assert!(t.sim().tick() < 100, "{}", t.ascii(Some(t.pos(1))));
+        assert!(t.sim().tick() < 200, "{}", t.ascii(Some(t.pos(1))));
     }
     let turned = facing(&t, 1);
     assert!(
@@ -51,7 +51,7 @@ fn a_hand_of_heaven_turned_thirty_degrees_steps_straight_sideways_by_its_own_wid
         assert_eq!(facing(&t, 1), turned, "it keeps its facing");
         assert!((t.pos(1) - was).dot(heading).abs() < 1e-3, "nothing forward");
         ticks += 1;
-        assert!(ticks < 20);
+        assert!(ticks < 40);
     }
     assert!(
         (t.pos(1) - end).length() < 1e-3,
@@ -61,7 +61,7 @@ fn a_hand_of_heaven_turned_thirty_degrees_steps_straight_sideways_by_its_own_wid
     assert_eq!(t.pos(2), blocker, "the idle Hand of Heaven stood");
     while !done(&t, 1) {
         t.step();
-        assert!(t.sim().tick() < 600, "{}", t.ascii(Some(t.pos(1))));
+        assert!(t.sim().tick() < 1200, "{}", t.ascii(Some(t.pos(1))));
     }
     assert_eq!((t.status(1), t.pos(1)), (MoveStatus::Arrived, goal));
     assert_eq!(t.pos(2), blocker);

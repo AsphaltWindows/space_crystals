@@ -17,6 +17,7 @@ mod paths;
 
 use sc_sim::mover::Locomotion;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
+use sc_sim::units::TICKS_PER_SECOND;
 const GIVE_UP_TICKS: sc_sim::Tick = sc_sim::tuning::movement::BUILTIN.give_up_ticks();
 const MAX_REPATHS: u8 = sc_sim::tuning::movement::BUILTIN.max_repaths;
 use sc_sim::{

@@ -26,7 +26,7 @@ fn driving_through_five_enemy_peacekeepers_crushes_them_all_on_a_straight_path()
             "tick {}: straight on",
             t.sim().tick()
         );
-        assert!(t.sim().tick() < 300, "it gets there");
+        assert!(t.sim().tick() < 2 * 300, "it gets there");
     }
     assert_eq!((t.status(1), t.pos(1)), (MoveStatus::Arrived, centre(20, 4)));
     let crushed: Vec<(ObjectId, ObjectId)> = crushes(&t).into_iter().map(|(_, id, by)| (id, by)).collect();
@@ -55,7 +55,7 @@ fn backing_up_through_an_enemy_peacekeeper_crushes_it() {
             "tick {}: straight back",
             t.sim().tick()
         );
-        assert!(t.sim().tick() < 400, "it gets there");
+        assert!(t.sim().tick() < 2 * 400, "it gets there");
     }
     assert_eq!((t.status(1), t.pos(1)), (MoveStatus::Arrived, centre(2, 4)));
     let crushed: Vec<(ObjectId, ObjectId)> = crushes(&t).into_iter().map(|(_, id, by)| (id, by)).collect();
@@ -75,7 +75,7 @@ fn a_guard_is_never_crushed() {
     move_to(&mut t, 1, P1, 1, centre(13, 4));
     while t.sim().tick() < 2 || t.status(1) == MoveStatus::Moving {
         t.step();
-        assert!(t.sim().tick() < 400, "it gets round");
+        assert!(t.sim().tick() < 2 * 400, "it gets round");
     }
     assert_eq!((t.status(1), t.pos(1)), (MoveStatus::Arrived, centre(13, 4)));
     assert!(alive(&t, 2) && crushes(&t).is_empty() && !any_died(&t));

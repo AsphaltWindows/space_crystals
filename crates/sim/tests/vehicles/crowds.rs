@@ -15,7 +15,7 @@ fn in_the_field(i: u32) -> Vec2 {
 /// Eight Seekers in two columns on the west of a field, and 24 idle Militants of their owner standing close together
 /// in the middle of it, across their way ([`in_the_field`]). The Seekers are sent east across it as a group: the
 /// Militants in their way step aside, and all eight arrive (each on its own spot of the group's, the magic box)
-/// within 600 ticks.
+/// within 1200 ticks.
 #[test]
 fn eight_seekers_cross_a_field_of_idle_own_infantry() {
     let mut builder = flat(48, 24);
@@ -31,7 +31,7 @@ fn eight_seekers_cross_a_field_of_idle_own_infantry() {
     move_to(&mut t, 1, &seekers, Vec2::new(2600.0, 700.0));
     while seekers.iter().any(|&id| !done(&t, id)) {
         t.step();
-        assert!(t.sim().tick() < 600, "{}", t.ascii(None));
+        assert!(t.sim().tick() < 1200, "{}", t.ascii(None));
     }
     for &id in &seekers {
         assert_eq!(t.status(id), MoveStatus::Arrived, "Seeker {id}");
@@ -63,7 +63,7 @@ fn idle_infantry_in_a_seeker_s_path_step_aside() {
     while !done(&t, 1) {
         t.step();
         widest = widest.max((t.pos(1).y - line).abs());
-        assert!(t.sim().tick() < 300, "{:?}\n{}", t.mover(1), t.ascii(None));
+        assert!(t.sim().tick() < 600, "{:?}\n{}", t.mover(1), t.ascii(None));
     }
     assert_eq!(t.status(1), MoveStatus::Arrived, "{}", t.ascii(None));
     assert_eq!(t.pos(1), goal);
@@ -95,7 +95,7 @@ fn an_idle_seeker_bumped_by_infantry_stays_put() {
     while [2, 3, 4].iter().any(|&id| !done(&t, id)) {
         t.step();
         assert_eq!(t.pos(1), seeker_at, "tick {}: the Seeker moved", t.sim().tick());
-        assert!(t.sim().tick() < 400, "{}", t.ascii(None));
+        assert!(t.sim().tick() < 800, "{}", t.ascii(None));
     }
     assert_eq!(facing(&t, 1), facing_was);
     for id in 2..=4 {

@@ -55,20 +55,20 @@ fn it_takes_a_right_angled_bend_of_a_corridor_without_touching_the_walls() {
         }
         turned_at_top |= about(speed, TOP) && turns(turned);
         nearest = nearest.min(gap_to_walls(&t, 1, &solid));
-        assert!(t.sim().tick() < 500, "{}", t.ascii(Some(t.pos(1))));
+        assert!(t.sim().tick() < 1000, "{}", t.ascii(Some(t.pos(1))));
     }
     println!("a bend of a corridor two tiles wide: full speed {fastest}, slowest at the bend {slowest_after}");
     println!("nearest a wall: {nearest} su");
     assert_eq!((t.status(1), t.pos(1)), (MoveStatus::Arrived, goal));
     assert!(about(fastest, TOP), "it was at full speed: {fastest}");
-    assert!(slowest_after < 4.0, "it slowed for the bend: {slowest_after}");
+    assert!(slowest_after < 2.0, "it slowed for the bend: {slowest_after}");
     assert!(!turned_at_top, "it never turned at MaxSpeed");
     assert!(nearest > 0.0, "it never touched a wall: {nearest}");
 }
 
 /// A gentle curve keeps it within 10% of MaxSpeed. A wall across the way, three tiles long, bends its path by about 10°
 /// round its end. From the moment it first reaches full speed until it brakes for its goal it never goes slower than
-/// 4.5 su a tick.
+/// 2.25 su a tick.
 #[test]
 fn a_gentle_curve_keeps_it_within_a_tenth_of_its_top_speed() {
     let mut rows = vec![".".repeat(48); 14];
@@ -87,7 +87,7 @@ fn a_gentle_curve_keeps_it_within_a_tenth_of_its_top_speed() {
         let (moved, turned) = step(&mut t, 1);
         speeds.push(moved.length());
         curve += turned.abs();
-        assert!(t.sim().tick() < 800);
+        assert!(t.sim().tick() < 1600);
     }
     assert_eq!((t.status(1), t.pos(1)), (MoveStatus::Arrived, goal));
     let first_full = speeds.iter().position(|&speed| about(speed, TOP)).expect("full speed");
@@ -120,7 +120,7 @@ fn its_path_goes_round_rugged_terrain() {
     while !done(&t, 1) {
         t.step();
         lowest = lowest.max(t.pos(1).y);
-        assert!(t.sim().tick() < 800);
+        assert!(t.sim().tick() < 1600);
     }
     assert_eq!((t.status(1), t.pos(1)), (MoveStatus::Arrived, goal));
     assert!(lowest > 8.0 * 64.0, "it went round through the gap: {lowest}");

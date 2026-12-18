@@ -13,8 +13,8 @@ use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
 use sc_sim::{DebugCommand, MoveGoal, MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, Target, Vec2};
 
 const P1: PlayerId = PlayerId(1);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 2 su per tick
+const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 2.5 su per tick
 
 /// 16 × 12 open tiles: 1024 × 768 su.
 const OPEN: &str = "
@@ -134,7 +134,7 @@ fn a_line_queued_far_north_and_back_returns_as_the_same_line() {
         );
     }
     let mut went_north = [false; 4];
-    run_until_idle(&mut t, &[1, 2, 3, 4], 2 + 2 * 125 + 20, |t| {
+    run_until_idle(&mut t, &[1, 2, 3, 4], 2 + 2 * 250 + 40, |t| {
         for (i, &(_, start)) in line.iter().enumerate() {
             went_north[i] |= t.pos(i as u32 + 1) == start - v(0.0, 500.0);
         }
@@ -168,7 +168,7 @@ fn a_queued_converge_then_a_far_queued_click_moves_the_blob_as_a_blob() {
         // to the far click itself, the blob it will be, and not to its place in the line.
         assert_eq!(slot(&t, id, far), Some(far), "#{id}");
     }
-    run_until_idle(&mut t, &[1, 2, 3, 4], 400, |_| {});
+    run_until_idle(&mut t, &[1, 2, 3, 4], 800, |_| {});
     assert_nobody_failed(&t);
     // They bunch up round the far click, as after a converge (the occupied target rule, `docs/movement.md > 6.5`):
     // each unit within 1.5 GU of it. Kept as the line, the end units would stand 120 su from it.
@@ -185,7 +185,7 @@ fn a_queued_converge_then_a_far_queued_click_moves_the_blob_as_a_blob() {
 /// for the spot resolved at the click: nothing recomputes it then (as a group of one, it would converge on the click).
 #[test]
 fn a_mixed_line_queued_north_and_back_turns_at_different_times_and_ends_in_its_line() {
-    // Peacekeepers (4 su per tick on average, in strides) and Guards (5): the box is x 88..358 (the second Guard
+    // Peacekeepers (2 su per tick on average, in strides) and Guards (2.5): the box is x 88..358 (the second Guard
     // reaches 18 su east of its centre), y 632..668, its centre (223, 650). Both clicks come in one tick.
     let line = line(true);
     let (north, back) = (v(223.0, 150.0), v(223.0, 650.0));
@@ -197,7 +197,7 @@ fn a_mixed_line_queued_north_and_back_turns_at_different_times_and_ends_in_its_l
     assert_eq!(resolved, line.iter().map(|&(_, start)| Some(start)).collect::<Vec<_>>());
     // The tick each unit turned back: its leg back started, from its spot in the north, for its resolved spot.
     let mut turned = [None; 4];
-    run_until_idle(&mut t, &[1, 2, 3, 4], 2 + 2 * 125 + 20, |t| {
+    run_until_idle(&mut t, &[1, 2, 3, 4], 2 + 2 * 250 + 40, |t| {
         for (i, &(_, start)) in line.iter().enumerate() {
             let id = i as u32 + 1;
             let Some(order) = running(t, id).filter(|order| order.kind == move_to(back)) else {
@@ -212,9 +212,9 @@ fn a_mixed_line_queued_north_and_back_turns_at_different_times_and_ends_in_its_l
             }
         }
     });
-    // 500 su from tick 2: the Guards arrive in tick 101 and the Peacekeepers in tick 126 (`t − 1 + ⌈d / speed⌉`),
+    // 500 su from tick 2: the Guards arrive in tick 201 (a tick later, 202, for the curve they walk as they turn from east to north) and the Peacekeepers in tick 251 (`t − 1 + ⌈d / speed⌉`),
     // and each turns in the next tick.
-    assert_eq!(turned, [Some(127), Some(102), Some(127), Some(102)]);
+    assert_eq!(turned, [Some(252), Some(203), Some(252), Some(203)]);
     assert_nobody_failed(&t);
     for (id, &(_, start)) in (1..=4).zip(&line) {
         assert_eq!(
@@ -224,9 +224,10 @@ fn a_mixed_line_queued_north_and_back_turns_at_different_times_and_ends_in_its_l
             t.ascii(None)
         );
     }
-    // A tick later than 500 su straight back would take: each unit stands at its arrival, so it turns round in place
-    // (`systems/units.md > StrideMovement > Rules`, Turning), and its stride sets off at its first step.
-    assert_eq!(t.sim().tick(), 253, "the Peacekeepers arrived last, in tick 252");
+    // Two ticks later than 500 su straight back would take: each unit stands at its arrival, so it turns round in place
+    // (`systems/units.md > StrideMovement > Rules`, Turning), a half turn taking two ticks at 32 frames a second (one
+    // at 16), and its stride sets off at its first step.
+    assert_eq!(t.sim().tick(), 504, "the Peacekeepers arrived last, in tick 503");
     assert_eq!(t.replay().run().state_hash(), t.sim().state_hash());
 }
 
@@ -239,14 +240,14 @@ fn a_unit_killed_mid_route_leaves_the_others_spots_unchanged() {
     let (north, back) = (v(220.0, 150.0), v(220.0, 650.0));
     let mut t = spawned(&line);
     t.order_at(2, P1, &four(), move_to(north), true)
-        .order_at(6, P1, &four(), move_to(back), true)
-        .debug_at(60, DebugCommand::Remove { id: ObjectId(1) })
-        .run_until(6);
+        .order_at(12, P1, &four(), move_to(back), true)
+        .debug_at(120, DebugCommand::Remove { id: ObjectId(1) })
+        .run_until(12);
     let resolved: Vec<Vec<Order>> = (2..=4).map(|id| orders(&t, id)).collect();
     for (id, &(_, start)) in (2..=4).zip(&line[1..]) {
         assert_eq!(slot(&t, id, back), Some(start), "#{id}");
     }
-    t.run_until(60);
+    t.run_until(120);
     assert!(t.sim().object(ObjectId(1)).is_none());
     assert!(dangling_references(t.sim()).is_empty());
     assert_eq!(
@@ -254,7 +255,7 @@ fn a_unit_killed_mid_route_leaves_the_others_spots_unchanged() {
         resolved,
         "the others' orders are as given"
     );
-    run_until_idle(&mut t, &[2, 3, 4], 2 + 2 * 125 + 20, |_| {});
+    run_until_idle(&mut t, &[2, 3, 4], 2 + 2 * 250 + 40, |_| {});
     assert_nobody_failed(&t);
     for (id, &(_, start)) in (2..=4).zip(&line[1..]) {
         assert_eq!(

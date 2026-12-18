@@ -32,16 +32,16 @@ fn a_converging_group_settles_without_shuffling_or_re_routing() {
     let mut t = converging();
     t.run(2);
     let mut arrived_at: Vec<Option<Vec2>> = vec![None; 12];
-    // The farthest unit starts 108 su from the point: 27 ticks. A unit stopped by the blob takes the contact step round
-    // the unit in its way, a whole width in six ticks, and walks at the point again: it never stands `JAMMED_TICKS` in
-    // a row, so it has arrived when its stuck clock says so, `STUCK_TICKS` after it last got nearer, where a unit
+    // The farthest unit starts 108 su from the point: 54 ticks. A unit stopped by the blob takes the contact step round
+    // the unit in its way, a whole width in twelve ticks, and walks at the point again: it never stands `JAMMED_TICKS`
+    // in a row, so it has arrived when its stuck clock says so, `STUCK_TICKS` after it last got nearer, where a unit
     // shuffling a step along its blocker would arrive sooner. A walker closes to contact before it goes round
     // (`systems/units.md > StrideMovement > Rules`), so each time it walks at the point again it gets a little nearer
-    // and its clock starts again: the group has settled in tick 164. Still without a re-route, nobody moving once
+    // and its clock starts again: the group has settled in about 10 s. Still without a re-route, nobody moving once
     // arrived, all within the radius.
     while arrived_at.iter().any(Option::is_none) {
         assert!(
-            t.sim().tick() < 2 + 27 + 6 * STUCK_TICKS,
+            t.sim().tick() < 2 + 54 + 6 * STUCK_TICKS,
             "not settled\n{}",
             t.ascii(None)
         );
@@ -75,13 +75,13 @@ fn a_converging_group_settles_without_shuffling_or_re_routing() {
 #[test]
 fn a_settled_group_steps_aside_for_another_unit_of_its_owner() {
     let mut t = converging();
-    run_until_done(&mut t, &ids(1..=12), 170);
+    run_until_done(&mut t, &ids(1..=12), 340);
     let settled: Vec<Vec2> = (1..=12).map(|id| t.pos(id)).collect();
     let goal = v(700.0, 260.0);
     let from = t.sim().tick() + 1;
     t.order_at(from, P1, &[ObjectId(13)], move_to(goal), false).run(1);
-    // 600 su: 150 ticks.
-    run_until_done(&mut t, &[ObjectId(13)], from + 150 + 60);
+    // 600 su: 300 ticks.
+    run_until_done(&mut t, &[ObjectId(13)], from + 300 + 120);
     assert_eq!(
         (t.pos(13), t.status(13)),
         (goal, MoveStatus::Arrived),

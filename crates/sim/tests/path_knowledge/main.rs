@@ -84,7 +84,7 @@ fn overlaps(pos: Vec2, (x, y, w, h): (i32, i32, i32, i32)) -> bool {
 fn walk(t: &mut TestSim, id: u32) -> Vec<Vec2> {
     let mut track = vec![t.step().pos(id)];
     while t.status(id) == MoveStatus::Moving {
-        assert!(track.len() < 2000, "still moving after 2000 ticks");
+        assert!(track.len() < 4000, "still moving after 4000 ticks");
         track.push(t.step().pos(id));
     }
     track

@@ -34,7 +34,7 @@ fn a_90_degree_turn_at_full_speed_follows_its_64_su_circle() {
         .spawn(SEEKER, Some(P1), SpawnAt::Point(centre(2, 36)))
         .start();
     move_to(&mut t, 1, &[1], centre(38, 36));
-    t.run_until(16);
+    t.run_until(40);
     assert_eq!(step(&mut t, 1).0, Vec2::new(TOP, 0.0), "at full speed");
     let at = t.pos(1);
     let centre_of_turn = at + Vec2::new(0.0, -RADIUS);
@@ -49,7 +49,7 @@ fn a_90_degree_turn_at_full_speed_follows_its_64_su_circle() {
         let off = (t.pos(1).distance(centre_of_turn) - RADIUS).abs();
         assert!(off <= 2.0, "tick {}: {off} su off the circle", t.sim().tick());
         assert!(turn <= 0.0, "left only");
-        assert!(speeds.len() < 40, "{turned}");
+        assert!(speeds.len() < 80, "{turned}");
     }
     assert!(speeds.iter().filter(|&&s| s < TOP - 0.01).count() <= 2, "{speeds:?}");
     let ahead = ahead(&t, 1);
@@ -64,7 +64,7 @@ fn ordered_to_a_point_behind_it_a_seeker_loops_forward() {
     let mut t = flat(20, 20).spawn(SEEKER, Some(P1), SpawnAt::Point(start)).start();
     let goal = start - Vec2::new(100.0, 0.0);
     move_to(&mut t, 1, &[1], goal);
-    let path = drive_forward(&mut t, 400);
+    let path = drive_forward(&mut t, 800);
     assert_eq!(t.status(1), MoveStatus::Arrived);
     assert!(t.pos(1).distance(goal) < 1.0, "{}", t.pos(1));
     let farthest = path.iter().map(|p| p.distance(start)).fold(0.0, f32::max);
@@ -81,7 +81,7 @@ fn a_seeker_ordered_just_behind_itself_or_inside_its_circle_loops_forward() {
         let mut t = flat(20, 20).spawn(SEEKER, Some(P1), SpawnAt::Point(start)).start();
         let goal = start + goal_from_start;
         move_to(&mut t, 1, &[1], goal);
-        let path = drive_forward(&mut t, 400);
+        let path = drive_forward(&mut t, 800);
         assert_eq!(t.status(1), MoveStatus::Arrived, "{goal_from_start}");
         assert!(t.pos(1).distance(goal) < 1.0, "{goal_from_start}: {}", t.pos(1));
         let farthest = path.iter().map(|p| p.distance(goal)).fold(0.0, f32::max);

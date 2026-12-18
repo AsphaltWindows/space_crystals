@@ -31,10 +31,10 @@ fn face(t: &mut TestSim, id: u32, angle: f32) -> f32 {
     // Until it faces it, or as near as it came by its arrival.
     while turn_between(facing(t, id), angle).abs() > 0.03 && !done(t, id) {
         t.step();
-        assert!(t.sim().tick() < 200, "{:?}", t.mover(id));
+        assert!(t.sim().tick() < 400, "{:?}", t.mover(id));
     }
     let tick = t.sim().tick() + 1;
-    t.order_at(tick, P1, &[ObjectId(id)], OrderKind::Stop, false).run(16);
+    t.order_at(tick, P1, &[ObjectId(id)], OrderKind::Stop, false).run(32);
     facing(t, id)
 }
 
@@ -64,7 +64,7 @@ fn put_and_send(t: &mut TestSim, id: u32, at: Vec2, goal: Vec2, bound: u32) {
         last = t.pos(id);
         let ticks = t.sim().tick() - start;
         assert!(
-            still < 48 && ticks < bound,
+            still < 96 && ticks < bound,
             "stuck at {last} after {ticks} ticks\n{}",
             t.ascii(Some(last))
         );
@@ -96,7 +96,7 @@ fn a_seeker_wedged_between_a_cliff_and_an_outside_corner_scrapes_free() {
     // Its front right corner 0.01 su above y = 896, its left side 0.01 su off the corner at (832, 832).
     let y = 896.0 - (28.0 * s + 20.0 * c) - 0.01;
     let x = 832.0 - (20.01 + c * (832.0 - y)) / s;
-    put_and_send(&mut t, 1, Vec2::new(x, y), Vec2::new(635.8, 652.5), 600);
+    put_and_send(&mut t, 1, Vec2::new(x, y), Vec2::new(635.8, 652.5), 1200);
 }
 
 /// The playtest's LaserBattery: its nose against a cliff, a little off square to it, sent to a point a quarter of a su
@@ -135,11 +135,11 @@ fn a_tracked_vehicle_against_a_cliff_beside_its_goal_arrives() {
     t.step();
     while !done(&t, 1) {
         t.step();
-        assert!(t.sim().tick() - start < 200, "still {:?} at {}", t.mover(1), t.pos(1));
+        assert!(t.sim().tick() - start < 400, "still {:?} at {}", t.mover(1), t.pos(1));
     }
     assert_eq!(t.status(1), MoveStatus::Arrived, "{:?} at {}", t.mover(1), t.pos(1));
     assert!(
-        t.sim().tick() - start <= 24,
+        t.sim().tick() - start <= 48,
         "arrived after {} ticks",
         t.sim().tick() - start
     );
@@ -161,7 +161,7 @@ fn a_tracked_vehicle_wedged_at_a_passage_mouth_spins_free_and_goes_down_it() {
     // Its front left corner 0.01 su west of x = 1088, its right side 0.01 su off the corner at (1024, 704).
     let x = 1088.0 - (32.0 * c + 20.0 * s) - 0.01;
     let y = 704.0 - (20.01 - s * (1024.0 - x)) / c;
-    put_and_send(&mut t, 1, Vec2::new(x, y), Vec2::new(1056.0, 900.0), 600);
+    put_and_send(&mut t, 1, Vec2::new(x, y), Vec2::new(1056.0, 900.0), 1200);
 }
 
 /// The sweep: the Seeker, the HandOfHeaven and the Bastion, pressed against a straight cliff at 0° to 80° from its
@@ -194,7 +194,7 @@ fn ground_vehicles_scrape_free_of_walls_and_corners_at_every_angle() {
                     1,
                     Vec2::new(x, 576.0 - below - 0.5),
                     Vec2::new(500.0, 300.0),
-                    640,
+                    1280,
                 );
             }
         }
@@ -236,7 +236,7 @@ fn outside_corners(structure: bool) {
                         half.x * s.abs() + half.y * c.abs(),
                     );
                     let at = Vec2::new(corner.x + side * off - low.x, corner.y - low.y - 0.5);
-                    put_and_send(&mut t, 1, at, goal, 640);
+                    put_and_send(&mut t, 1, at, goal, 1280);
                 }
             }
         }

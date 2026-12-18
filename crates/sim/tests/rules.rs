@@ -33,7 +33,7 @@ const PEACEKEEPER: ObjectId = ObjectId(1);
 const GUARD: ObjectId = ObjectId(2);
 
 /// The ticks a game here runs: past the end of the duel on the built-in rules.
-const TICKS: Tick = 120;
+const TICKS: Tick = 240;
 
 /// 12 × 8 tiles of open ground.
 const MAP: &str = "
@@ -142,8 +142,8 @@ fn a_new_damage_counts_from_the_tick_after_the_command() {
     let (builtin, builtin_hashes) = run(duel(None));
     let landed = hits(&builtin, PEACEKEEPER);
     assert_eq!(landed.iter().map(|&(_, hp)| hp).collect::<Vec<f32>>(), [9.0; 6]);
-    assert_eq!(died(&builtin), [(102, PEACEKEEPER)]);
-    assert!(landed[2].0 < 102, "{landed:?}");
+    assert_eq!(died(&builtin), [(203, PEACEKEEPER)]);
+    assert!(landed[2].0 < 203, "{landed:?}");
     assert!(changed(&builtin).is_empty());
 
     let rules = deadly_peacekeeper();
@@ -362,7 +362,7 @@ fn rules_that_change_more_than_numbers_are_refused() {
 /// 1's two Tier 3 Tunnels on a 40 × 24 map, unturned: one against the east edge, its air exit door (towards Side B) at
 /// x = 2632, past the edge at 2560, and one against the west edge, its air entry door (towards Side D) at x = -72. A
 /// Phantom right-clicks the west one: it flies to the entry door's spot, its half of 22 su from the edge, descends
-/// there for its 16 frames and goes in; ejected at the east one once its transit is over, it comes out at the exit
+/// there for its 32 frames and goes in; ejected at the east one once its transit is over, it comes out at the exit
 /// door's spot, 22 su from the east edge, and rises there. Its box is on the map in every tick.
 #[test]
 fn air_doors_tuned_past_the_map_s_edge_keep_the_aircraft_on_the_map() {
@@ -412,7 +412,7 @@ fn air_doors_tuned_past_the_map_s_edge_keep_the_aircraft_on_the_map() {
         at.distance(Vec2::new(22.0, 768.0)) <= 24.0,
         "over the door's spot: {at}"
     );
-    assert_eq!(t.sim().tick(), began + 16, "16 frames down");
+    assert_eq!(t.sim().tick(), began + 32, "32 frames down");
     let out = t.sim().tick() + network::rules().transit_delay + 1;
     let eject = Command::Tunnel {
         tunnel: east,
@@ -423,7 +423,7 @@ fn air_doors_tuned_past_the_map_s_edge_keep_the_aircraft_on_the_map() {
     t.at(out, P1, eject).run_until(out);
     let o = t.sim().object(phantom).expect("out");
     assert_eq!(o.pos, Vec2::new(2538.0, 768.0), "its box against the east edge");
-    for _ in 0..16 {
+    for _ in 0..32 {
         let o = t.sim().object(phantom).expect("out");
         assert!(o.mover.as_ref().is_some_and(|mover| mover.rise.is_some()), "rising");
         assert!(
@@ -461,12 +461,12 @@ fn a_raised_shields_rate_keeps_the_field_s_bonus_flat() {
         .order_at(2, P2, &[shooters[1]], OrderKind::Attack(without), false);
     let shields = |t: &TestSim, id: ObjectId| t.sim().object(id).and_then(|o| o.shields).expect("Shields");
     t.run_until(2);
-    while (shields(&t, within) > 20.0 || shields(&t, without) > 20.0) && t.sim().tick() < 600 {
+    while (shields(&t, within) > 20.0 || shields(&t, without) > 20.0) && t.sim().tick() < 1200 {
         t.step();
     }
     let at = t.sim().tick() + 1;
     let mut rules = Ruleset::builtin();
-    rules.tuning.shields.shield_regen_per_tick = 0.5;
+    rules.tuning.shields.shield_regen_per_tick = sc_sim::per_sec(8.0);
     for id in shooters {
         t.debug_at(at, DebugCommand::Remove { id });
     }
@@ -476,7 +476,7 @@ fn a_raised_shields_rate_keeps_the_field_s_bonus_flat() {
     ));
     let before = [shields(&t, within), shields(&t, without)];
     assert!(before.iter().all(|&s| s < 30.0), "shot down: {before:?}");
-    t.run(8);
+    t.run(sc_sim::secs(0.5));
     let gained = [shields(&t, within) - before[0], shields(&t, without) - before[1]];
     assert_eq!(gained, [5.0, 4.0], "half a second: 10 and 8 a second");
 }

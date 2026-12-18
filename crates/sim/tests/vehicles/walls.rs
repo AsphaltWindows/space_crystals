@@ -8,7 +8,10 @@ use super::*;
 
 /// The fastest a unit pressed against a wall moves in a tick: from rest, one tick's acceleration, and what it backs
 /// off by as it turns, its corners' sweep (`movement/collide/turn.rs`, `World::back_off`).
-const CREEP: f32 = 1.0 + 1.0 / RADIUS * 35.0;
+const CREEP: f32 = CREEP_STEP + CREEP_STEP / RADIUS * 35.0;
+/// The un-sticking creep's step (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`): a frame's
+/// acceleration at the design's 16 frames a second, so as fast a second at any rate (as `movement_drag/terrain.rs`).
+const CREEP_STEP: f32 = ACCEL * sc_sim::units::TICKS_PER_SECOND as f32 / 16.0;
 
 /// Drive a Seeker nose-first into a wall, then order it to a point behind it to the right: it creeps, turns while
 /// scraping along the wall, then drives off at normal acceleration. The Seeker stands with its nose on a wall to its
@@ -32,16 +35,16 @@ fn nose_first_against_a_wall_a_seeker_scrapes_round_and_drives_off() {
         assert!(turn >= -1e-4, "tick {}: it turns right, {turn}", t.sim().tick());
         turned += turn;
         moves.push((d.length(), turned));
-        assert!(moves.len() < 400, "{:?}\n{}", t.mover(1), t.ascii(None));
+        assert!(moves.len() < 800, "{:?}\n{}", t.mover(1), t.ascii(None));
     }
     assert_eq!(t.status(1), MoveStatus::Arrived, "{}", t.ascii(None));
     // It creeps as it scrapes: until it has turned away from the wall, no tick's move is more than a creep.
     let free_from = moves.iter().position(|&(_, turned)| turned > 0.7).expect("it turned");
-    assert!(free_from > 10, "it scraped for {free_from} ticks");
+    assert!(free_from > 20, "it scraped for {free_from} ticks");
     assert!(moves[..free_from].iter().all(|&(d, _)| d <= CREEP), "{moves:?}");
     // Then it drives off at normal acceleration.
     let fastest = moves.iter().map(|&(d, _)| d).fold(0.0, f32::max);
-    assert!(fastest >= 6.0, "{moves:?}");
+    assert!(fastest >= 3.0, "{moves:?}");
 }
 
 /// Pressed against a wall at an angle: a Seeker that turned about 30° to its right as it set off, and stopped, is put
@@ -61,10 +64,10 @@ fn pressed_against_a_wall_at_an_angle_a_seeker_scrapes_along_it_and_gets_free() 
     move_to(&mut t, 1, &[1], Vec2::new(800.0, 530.0));
     while facing(&t, 1) < 0.5 {
         t.step();
-        assert!(t.sim().tick() < 100, "{:?}", t.mover(1));
+        assert!(t.sim().tick() < 200, "{:?}", t.mover(1));
     }
     let tick = t.sim().tick() + 1;
-    t.order_at(tick, P1, &[ObjectId(1)], OrderKind::Stop, false).run(12);
+    t.order_at(tick, P1, &[ObjectId(1)], OrderKind::Stop, false).run(24);
     assert_eq!(t.mover(1).momentum, Vec2::ZERO);
     let angle = facing(&t, 1);
     // Its lowest point, its front right corner.
@@ -100,10 +103,10 @@ fn pressed_against_a_wall_at_an_angle_a_seeker_scrapes_along_it_and_gets_free() 
         } else if !pressed.is_empty() {
             fastest = fastest.max(d.length());
         }
-        assert!(tick < 600, "{:?}\n{}", t.mover(1), t.ascii(None));
+        assert!(tick < 1200, "{:?}\n{}", t.mover(1), t.ascii(None));
     }
     assert_eq!(t.status(1), MoveStatus::Arrived, "{}", t.ascii(None));
-    assert!(pressed.len() > 10, "pressed for {} ticks", pressed.len());
+    assert!(pressed.len() > 20, "pressed for {} ticks", pressed.len());
     assert!(pressed[0] > 0.3, "at an angle: {pressed:?}");
     assert!(fastest >= TOP - 0.01, "then free at full speed: {fastest}");
 }
@@ -131,7 +134,7 @@ fn a_seeker_goes_round_rugged_terrain() {
         if (9.0 * 64.0..11.0 * 64.0).contains(&t.pos(1).x) {
             deepest = deepest.max(t.pos(1).y);
         }
-        assert!(t.sim().tick() < 800, "{:?}\n{}", t.mover(1), t.ascii(None));
+        assert!(t.sim().tick() < 1600, "{:?}\n{}", t.mover(1), t.ascii(None));
     }
     assert_eq!(t.status(1), MoveStatus::Arrived);
     assert!(deepest > 9.0 * 64.0, "it crossed through the opening, at y {deepest}");

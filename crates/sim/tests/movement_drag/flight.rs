@@ -3,10 +3,10 @@
 
 use super::*;
 
-/// Speed and Stopping and arrival: from rest and facing its way, the Drone's speed follows the scheme `v ← v + 1.2 −
-/// 0.15 v` (1.2, 2.22, 3.087, …, `8 × (1 − 0.85ⁿ)`), comes within 1 % of 8 space units per tick and never passes it. It
-/// begins to brake when its stopping distance reaches the path that is left, loses speed in every tick from there, and
-/// lands exactly on its goal: no overshoot, no step back.
+/// Speed and Stopping and arrival: from rest and facing its way, the Drone's speed follows the scheme `v ← v + 0.3 −
+/// 0.075 v` (0.3, 0.5775, 0.834, …, `4 × (1 − 0.925ⁿ)`), comes within 1 % of 4 space units per tick and never passes
+/// it. It begins to brake when its stopping distance reaches the path that is left, loses speed in every tick from
+/// there, and lands exactly on its goal: no overshoot, no step back.
 #[test]
 fn a_drone_accelerates_to_eight_brakes_and_lands_on_its_goal() {
     let mut t = flat(24, 5).spawn(DRONE, Some(P1), SpawnAt::Point(centre(1, 2))).start();
@@ -22,14 +22,14 @@ fn a_drone_accelerates_to_eight_brakes_and_lands_on_its_goal() {
         );
         assert!(t.pos(1).x <= goal.x, "tick {}: past its goal", t.sim().tick());
         speeds.push(d.x);
-        assert!(speeds.len() < 400, "{}", t.ascii(None));
+        assert!(speeds.len() < 800, "{}", t.ascii(None));
     }
     assert_eq!(t.pos(1), goal, "exactly on it");
     assert_eq!(t.mover(1).momentum, Vec2::ZERO, "at rest");
     assert_eq!(t.mover(1).locomotion, Locomotion::Stationary);
     // The scheme, to the precision of positions around x = 100.
     let mut power = 1.0;
-    for (n, &speed) in speeds.iter().take(60).enumerate() {
+    for (n, &speed) in speeds.iter().take(120).enumerate() {
         power *= KEEP;
         assert!((speed - TOP * (1.0 - power)).abs() < 2e-3, "tick {}: {speed}", n + 1);
     }
@@ -48,32 +48,32 @@ fn a_drone_accelerates_to_eight_brakes_and_lands_on_its_goal() {
     for _ in 0..20 {
         assert_eq!(step(&mut t), Vec2::ZERO);
     }
-    // 152 ticks at a constant 8 would be faster. Measured: 164 ticks.
-    assert!((160..=168).contains(&speeds.len()), "{} ticks", speeds.len());
+    // 304 ticks at a constant 4 would be faster. Measured: 328 ticks.
+    assert!((324..=332).contains(&speeds.len()), "{} ticks", speeds.len());
 }
 
 /// A Drone starting from rest visibly reaches full speed in about 1.25 s. In a game, from rest and facing its way,
-/// measured: 67.9 % of its top speed after 7 ticks, 96.1 % after 20, 1.25 s, and within 1 % of it from the 29th
+/// measured: 65 % of its top speed after 14 ticks, 96 % after 40, 1.25 s, and within 1 % of it from the 60th
 /// (`movement/drag/tests.rs` works out the curve).
 #[test]
 fn a_drone_gets_close_to_its_top_speed_in_a_second_and_a_quarter() {
     let mut t = flat(24, 5).spawn(DRONE, Some(P1), SpawnAt::Point(centre(1, 2))).start();
     move_to(&mut t, 1, centre(20, 2));
-    let speeds: Vec<f32> = (0..30).map(|_| step(&mut t).x).collect();
+    let speeds: Vec<f32> = (0..62).map(|_| step(&mut t).x).collect();
     let share = |tick: usize| speeds[tick - 1] / TOP;
     assert!(
-        (0.65..=0.70).contains(&share(7)),
-        "about 65 % after 7 ticks: {speeds:?}"
+        (0.65..=0.70).contains(&share(14)),
+        "about 65 % after 14 ticks: {speeds:?}"
     );
-    assert!(share(20) >= 0.96, "close to its top speed after 20 ticks: {speeds:?}");
+    assert!(share(40) >= 0.955, "close to its top speed after 40 ticks: {speeds:?}");
     assert!(
-        share(28) < 0.99 && share(29) >= 0.99,
-        "within 1 % from the 29th: {speeds:?}"
+        share(59) < 0.99 && share(60) >= 0.99,
+        "within 1 % from the 60th: {speeds:?}"
     );
 }
 
 /// A Drone doesn't stand to turn (`systems/combat.md > LocomotionOrientationConstraints[DragMovement]`: it turns at
-/// its TurnRate, 45° a tick, whatever it does): ordered behind itself, it thrusts from the first tick, turns as it
+/// its TurnRate, 22.5° a tick, whatever it does): ordered behind itself, it thrusts from the first tick, turns as it
 /// goes, and arrives exactly.
 #[test]
 fn a_drone_turns_as_it_moves() {
@@ -83,19 +83,19 @@ fn a_drone_turns_as_it_moves() {
     let goal = centre(2, 2); // west; the Drone faces east
     move_to(&mut t, 1, goal);
     let mut facings = Vec::new();
-    for _ in 0..5 {
+    for _ in 0..9 {
         let d = step(&mut t);
         assert!(d.x < 0.0, "it moves in its first tick: {d}");
         facings.push(t.sim().object(ObjectId(1)).unwrap().facing);
     }
-    let quarter = core::f32::consts::FRAC_PI_4;
-    for (n, facing) in facings.iter().take(4).enumerate() {
+    let quarter = core::f32::consts::FRAC_PI_8;
+    for (n, facing) in facings.iter().take(8).enumerate() {
         assert!((facing.abs() - quarter * (n + 1) as f32).abs() < 1e-4, "{facings:?}");
     }
     // West, give or take the sideways speed its thrust gave it while it turned, which it is still taking back.
     let west = |facing: f32| core::f32::consts::PI - facing.abs() < 0.01;
-    assert!(west(facings[3]) && west(facings[4]), "{facings:?}");
-    for _ in 0..200 {
+    assert!(west(facings[7]) && west(facings[8]), "{facings:?}");
+    for _ in 0..400 {
         t.step();
     }
     assert_eq!((t.status(1), t.pos(1)), (MoveStatus::Arrived, goal));
@@ -104,15 +104,15 @@ fn a_drone_turns_as_it_moves() {
 /// Invariants I5 and I7, amended: a Drone stopped in full flight has no goal and brakes to a stop, within the
 /// documented bound. It is `Stopping` and slower every tick, then `Stationary` for good.
 ///
-/// It stops with little drift: measured, it comes to rest 25.5 su on, after 9 ticks of braking.
+/// It stops with little drift: measured, it comes to rest 28.7 su on, after 20 ticks of braking.
 #[test]
 fn a_drone_stopped_in_full_flight_brakes_to_a_stop() {
     let mut t = flat(24, 5).spawn(DRONE, Some(P1), SpawnAt::Point(centre(1, 2))).start();
     move_to(&mut t, 1, centre(22, 2));
-    t.run_until(60);
+    t.run_until(120);
     let fast = t.mover(1).momentum.length();
-    assert!(fast > 7.9, "{fast}");
-    t.order_at(61, P1, &[ObjectId(1)], OrderKind::Stop, false);
+    assert!(fast > 3.95, "{fast}");
+    t.order_at(121, P1, &[ObjectId(1)], OrderKind::Stop, false);
     let from = t.pos(1);
     let (mut last, mut ticks) = (fast, 0);
     loop {
@@ -134,7 +134,7 @@ fn a_drone_stopped_in_full_flight_brakes_to_a_stop() {
     }
     let stopped_in = t.pos(1).x - from.x;
     assert!(
-        (25.0..=STOPS_WITHIN).contains(&stopped_in) && ticks <= STOPS_IN,
+        (28.0..=STOPS_WITHIN).contains(&stopped_in) && ticks <= STOPS_IN,
         "{stopped_in} su in {ticks} ticks"
     );
     let (drifted, took) = WEAKER_DRONE_STOPS;
@@ -172,9 +172,9 @@ fn a_drone_comes_to_rest_within_reach_of_its_patch_and_its_node() {
     let (patch_edge, node_edge) = (3.0 * 64.0 + HALF, 5.0 * 64.0 - HALF);
     let (mut mined, mut unloaded) = (0, 0);
     // Whether it has set off on the leg it is on: a leg begins with the last of the braking of the one before,
-    // since unloading takes 2 ticks and stopping more.
+    // since unloading takes 4 ticks and stopping more.
     let mut under_way = false;
-    for _ in 0..480 {
+    for _ in 0..960 {
         let before = phase(&t);
         let d = step(&mut t);
         let (y, now) = (t.pos(1).y, phase(&t));
@@ -206,7 +206,7 @@ fn a_drone_comes_to_rest_within_reach_of_its_patch_and_its_node() {
             Some(GatherPhase::Mining { .. }) => {
                 // It begins to mine as it comes within reach, with the last of its braking still to do.
                 assert!(y - patch_edge <= 8.0, "within MiningReach: {}", y - patch_edge);
-                if matches!(before, Some(GatherPhase::Mining { done, .. }) if done >= 10) {
+                if matches!(before, Some(GatherPhase::Mining { done, .. }) if done >= 20) {
                     assert_eq!(d, Vec2::ZERO, "tick {}: at rest while it mines", t.sim().tick());
                 }
                 mined += u32::from(!matches!(before, Some(GatherPhase::Mining { .. })));

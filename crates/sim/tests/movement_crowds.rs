@@ -7,8 +7,8 @@ use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, Target, Vec2
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 2 su per tick
+const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 2.5 su per tick
 
 /// 16 × 12 open tiles: 1024 × 768 su.
 const OPEN: &str = "
@@ -76,7 +76,7 @@ const EIGHTEEN: (u32, u32) = (3, 6);
 
 /// How the moves of units `1..=n` ended: (arrived, failed, the tick the last one ended).
 fn outcome(t: &mut TestSim, n: u32) -> (u32, u32, u32) {
-    let done = run_until_done(t, &ids(1..=n), 1200);
+    let done = run_until_done(t, &ids(1..=n), 2400);
     let count = |s: MoveStatus| (1..=n).filter(|&id| t.status(id) == s).count() as u32;
     (count(MoveStatus::Arrived), count(MoveStatus::Failed), done)
 }
@@ -116,8 +116,8 @@ fn eighteen_meet_eighteen_head_on() {
                 assert_eq!(failed, 0);
             }
             assert!(failed <= 2, "{failed} of 36 gave up\n{}", t.ascii(None));
-            // Nobody takes much longer than the walk itself: 624 su at 4 su per tick is 156 ticks.
-            assert!(done <= 2 + 156 + 120, "done in tick {done}");
+            // Nobody takes much longer than the walk itself: 624 su at 2 su per tick is 312 ticks.
+            assert!(done <= 2 + 312 + 240, "done in tick {done}");
             assert_eq!(t.replay().run().state_hash(), t.sim().state_hash());
         }
     }

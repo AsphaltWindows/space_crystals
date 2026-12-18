@@ -4,7 +4,7 @@
 //! test here holds [`one_at_a_time`] for all of its games, so that no two games on different rules step at once.
 //!
 //! Headless, one tick per update at the normal speed, as in `replay.rs`; the first update only starts the clock, and
-//! each update is a sixteenth of a second of the app's real time, so the poll (every half second) looks every 8th
+//! each update is a thirty-second of a second of the app's real time, so the poll (every half second) looks every 16th
 //! update, no sleep. One fight throughout: a Peacekeeper (id 1, player 1) and a Guard (id 2, player 2), 3 tiles apart,
 //! attacking each other on their own. On the built-in rules the Guard wins; with the Peacekeeper's Damage at 100
 //! (`qa/tuning/peacekeeper_damage/`), its first shot after the change kills the Guard.
@@ -196,7 +196,7 @@ fn a_change_mid_game_changes_the_fight_from_its_tick_on() {
     write(&dir, PEACEKEEPER_FILE, DAMAGE_100);
     let mut hashes = Vec::new();
     while set_rules_ticks(&tuned).is_empty() {
-        assert!(tick(&tuned) < 30, "the poll looks every half second, 8 ticks");
+        assert!(tick(&tuned) < 40, "the poll looks every half second, 16 ticks");
         tuned.update();
         plain.update();
         hashes.push((tick(&tuned), hash(&tuned), hash(&plain)));
@@ -209,7 +209,7 @@ fn a_change_mid_game_changes_the_fight_from_its_tick_on() {
         }
     }
     assert_eq!(notes(&mut tuned).iter().filter(|n| *n == "Tuned: 1 file").count(), 1);
-    while tick(&plain) < 120 {
+    while tick(&plain) < 240 {
         tuned.update();
         plain.update();
     }

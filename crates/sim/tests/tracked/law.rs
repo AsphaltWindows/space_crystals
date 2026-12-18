@@ -6,10 +6,10 @@ use sc_sim::{MoveStatus, SpawnAt, Vec2};
 use super::{BACK, HAND, P1, TOP, about, centre, done, facing, flat, move_to, rate, reverse_to, step, turns};
 
 /// At full speed, ordered to a point 90° to its side, it first slows, then turns; it never turns while at MaxSpeed. At
-/// half speed its tightest circle has a radius of about 15 su; at 4 su/frame about 60 su. Driving east at 5 su a tick,
+/// half speed its tightest circle has a radius of about 15 su; at 2 su a tick about 60 su. Driving east at 2.5 su a tick,
 /// it is sent to a point 640 su due south of where it is. It brakes, and turns from its first tick below MaxSpeed, by
-/// the law at each tick's speed: at full lock its moves lie on the law's circle for their speed, `15 × v ÷ (5 − v)` su,
-/// 60 su at 4 su a tick (and 15 at half speed, 2.5 su a tick, which a turn from full speed doesn't slow to:
+/// the law at each tick's speed: at full lock its moves lie on the law's circle for their speed, `15 × v ÷ (2.5 − v)` su,
+/// 60 su at 2 su a tick (and 15 at half speed, 1.25 su a tick, which a turn from full speed doesn't slow to:
 /// `movement/tracked/tests.rs`). It never turns at MaxSpeed, and gets there.
 #[test]
 fn at_full_speed_sent_to_its_side_it_slows_then_turns_on_the_law_s_circles() {
@@ -17,9 +17,9 @@ fn at_full_speed_sent_to_its_side_it_slows_then_turns_on_the_law_s_circles() {
     move_to(&mut t, 1, &[1], centre(39, 4));
     while t.mover(1).momentum.length() < TOP {
         t.step();
-        assert!(t.sim().tick() < 40);
+        assert!(t.sim().tick() < 80);
     }
-    t.run(4);
+    t.run(8);
     let side = t.pos(1) + Vec2::new(0.0, 640.0);
     let tick = t.sim().tick() + 1;
     move_to(&mut t, tick, &[1], side);
@@ -27,7 +27,7 @@ fn at_full_speed_sent_to_its_side_it_slows_then_turns_on_the_law_s_circles() {
     while !done(&t, 1) {
         let (moved, turned) = step(&mut t, 1);
         ticks.push((moved.length(), turned));
-        assert!(t.sim().tick() < 600);
+        assert!(t.sim().tick() < 1200);
     }
     assert_eq!((t.status(1), t.pos(1)), (MoveStatus::Arrived, side));
     let first_turn = ticks.iter().position(|&(_, turned)| turned != 0.0).expect("it turned");
@@ -53,11 +53,11 @@ fn at_full_speed_sent_to_its_side_it_slows_then_turns_on_the_law_s_circles() {
     // heading by the rate, so the circle's radius is `|v| ÷ (2 sin(rate ÷ 2))`, nearly `|v| ÷ rate`.
     let circles: Vec<(f32, f32)> = ticks
         .iter()
-        .filter(|&&(speed, turned)| speed > 0.5 && turns(turned) && (turned.abs() - rate(speed)).abs() < 1e-4)
+        .filter(|&&(speed, turned)| speed > 0.25 && turns(turned) && (turned.abs() - rate(speed)).abs() < 1e-4)
         .map(|&(speed, turned)| (speed, speed / (2.0 * sc_sim::math::sin(turned.abs() / 2.0))))
         .collect();
     for &(speed, radius) in &circles {
-        let law = 15.0 * speed / (TOP - speed);
+        let law = 15.0 * speed / (TOP - speed) * (TOP / 2.5);
         assert!(
             (radius - law).abs() < 0.01 * law + 0.1,
             "at {speed} su a tick on {radius} su, not {law}"
@@ -65,8 +65,8 @@ fn at_full_speed_sent_to_its_side_it_slows_then_turns_on_the_law_s_circles() {
     }
     let at_four = circles
         .iter()
-        .find(|&&(speed, _)| about(speed, 4.0))
-        .expect("a tick at full lock at 4 su a tick");
+        .find(|&&(speed, _)| about(speed, 2.0))
+        .expect("a tick at full lock at 2 su a tick");
     assert!((at_four.1 - 60.0).abs() < 0.1, "{at_four:?}");
     let slowest = ticks[first_turn..]
         .iter()
@@ -78,7 +78,7 @@ fn at_full_speed_sent_to_its_side_it_slows_then_turns_on_the_law_s_circles() {
     );
 }
 
-/// Reverse order: it backs up at no more than 2.5 su/frame and turns by the same law (`systems/controls/commands.md >
+/// Reverse order: it backs up at no more than 1.25 su/tick and turns by the same law (`systems/controls/commands.md >
 /// Reverse`). Facing east, reversed to a point behind it and to its side, it backs up, its back leading, speeding up by
 /// its Acceleration to ReverseMaxSpeed and no faster, turning by at most the law's rate at each tick's speed, and gets
 /// there facing roughly away from it.
@@ -95,7 +95,7 @@ fn reversed_it_backs_up_at_two_and_a_half_at_most_and_turns_by_the_same_law() {
         let (moved, turned) = step(&mut t, 1);
         assert!(moved.dot(ahead) <= 1e-4, "it backs up: {moved} facing {ahead}");
         ticks.push((moved.length(), turned));
-        assert!(t.sim().tick() < 800);
+        assert!(t.sim().tick() < 1600);
     }
     assert_eq!((t.status(1), t.pos(1)), (MoveStatus::Arrived, goal));
     let fastest = ticks.iter().map(|&(speed, _)| speed).fold(0.0, f32::max);

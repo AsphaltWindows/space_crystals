@@ -6,9 +6,9 @@
 //! vehicle turns at most by the speed it has, never in place.
 //!
 //! One test binary:
-//! - `speed`: from rest to full speed in its 8th tick, a Stop's 8 ticks and 28 su, braking onto its goal;
+//! - `speed`: from rest to full speed in its 16th tick, a Stop's 16 ticks and 30 su, braking onto its goal;
 //! - `turning`: a 90° turn at full speed on its 64 su circle; the forward loop to a point just behind it;
-//! - `reverse`: the Reverse order (W): backing up at 3 su a tick at most, turning at |v| / r; who takes it;
+//! - `reverse`: the Reverse order (W): backing up at 1.5 su a tick at most, turning at |v| / r; who takes it;
 //! - `walls`: pressed against a wall at an angle, and nose first, it scrapes free; Rugged terrain is no ground for it;
 //! - `scrape`: wedged between two walls it scrapes free; a sweep of the ground vehicles against walls and corners;
 //! - `crowds`: eight Seekers through a field of idle own infantry, which steps aside, and an idle Seeker that stays
@@ -22,15 +22,21 @@ mod turning;
 mod walls;
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
+use sc_sim::units::{per_sec, per_sec2};
 use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SpawnAt, Target, TilePos, Vec2, math};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const SEEKER: ObjectKind = ObjectKind::Seeker;
-/// The Seeker's MinimumTurnRadius, ForwardMaxSpeed and ReverseMaxSpeed.
+/// The Seeker's MinimumTurnRadius, ForwardMaxSpeed and ReverseMaxSpeed (8 and 3 su a tick at 16 ticks a second).
 const RADIUS: f32 = 64.0;
-const TOP: f32 = 8.0;
-const BACK: f32 = 3.0;
+const TOP: f32 = per_sec(128.0);
+const BACK: f32 = per_sec(48.0);
+/// Its forward acceleration and deceleration (1 su a tick² at 16 ticks a second), and its reverse acceleration (0.5).
+const ACCEL: f32 = per_sec2(256.0);
+const BACK_ACCEL: f32 = per_sec2(128.0);
+/// The ticks from rest to full speed: 16.
+const RAMP: usize = 16;
 
 /// An open map `w` × `h` tiles.
 fn flat(w: usize, h: usize) -> ScenarioBuilder {

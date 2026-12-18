@@ -34,8 +34,8 @@ fn twenty_units_go_through_a_choke() {
     }
     let click = v(1056.0, 288.0);
     t.order_at(2, P1, &ids(1..=n), move_to(click), false);
-    // The farthest unit walks about 1000 su: 250 ticks alone.
-    let done = run_until_done(&mut t, &ids(1..=n), 2 + 2 * 250 + 60);
+    // The farthest unit walks about 1000 su: 500 ticks alone.
+    let done = run_until_done(&mut t, &ids(1..=n), 2 + 2 * 500 + 120);
     for id in 1..=n {
         assert_eq!(t.status(id), MoveStatus::Arrived, "#{id}:\n{}", t.ascii(None));
         assert!(t.pos(id).x > 704.0, "#{id} is through the choke");
@@ -51,11 +51,11 @@ fn twenty_units_go_through_a_choke() {
             .all(|(_, e)| !matches!(e, SimEvent::MoveFailed { .. }))
     );
     println!("20 units through a choke: all arrived, done in tick {done}");
-    assert!(done > 250);
+    assert!(done > 500);
 }
 
 /// `docs/movement.md > 8`: a mixed group arrives in its own shape (the magic box, `> 6.4`), every unit is
-/// Stationary, and stays so for 100 ticks (nothing oscillates once it has arrived, `> 6.5`).
+/// Stationary, and stays so for 200 ticks (nothing oscillates once it has arrived, `> 6.5`).
 #[test]
 fn a_group_arrives_and_stands_still() {
     let mut t = ScenarioBuilder::new(OPEN).start();
@@ -71,7 +71,7 @@ fn a_group_arrives_and_stands_still() {
     t.order_at(2, P1, &ids(1..=n), move_to(v(760.0, 560.0)), false);
     t.run(2);
     let goals: Vec<MoveGoal> = (1..=n).map(|id| t.mover(id).goal).collect();
-    run_until_done(&mut t, &ids(1..=n), 400);
+    run_until_done(&mut t, &ids(1..=n), 800);
     let at: Vec<Vec2> = (1..=n).map(|id| t.pos(id)).collect();
     // The click is outside the group's box, so the units keep their places, 48 su apart: nothing walls in another's
     // destination, and each stands exactly on its own, its start moved by the box's centre (152, 128) to the click.
@@ -83,7 +83,7 @@ fn a_group_arrives_and_stands_still() {
         assert_eq!(goals[id as usize - 1], MoveGoal::Point(destination));
         assert_eq!(t.pos(id), destination, "#{id}");
     }
-    for _ in 0..100 {
+    for _ in 0..200 {
         t.step();
         for id in 1..=n {
             assert_eq!(t.pos(id), at[id as usize - 1]);
@@ -146,7 +146,7 @@ fn units_dont_oscillate() {
         if (1..=n).all(|id| t.status(id) != MoveStatus::Moving) {
             break;
         }
-        assert!(t.sim().tick() < 600, "{}", t.ascii(None));
+        assert!(t.sim().tick() < 1200, "{}", t.ascii(None));
         t.step();
     }
     for id in 1..=n {
@@ -184,14 +184,14 @@ fn a_save_in_a_crowd_continues_identically() {
         t
     };
     let mut t = crowd();
-    for k in [60, 100, 130] {
+    for k in [120, 200, 260] {
         t.run_until(k);
         let json = serde_json::to_string(t.sim()).unwrap();
         let mut loaded: sc_sim::Sim = serde_json::from_str(&json).unwrap();
         assert_eq!(&loaded, t.sim());
         let mut twin = crowd();
         twin.run_until(k);
-        for _ in 0..150 {
+        for _ in 0..300 {
             twin.step();
             loaded.step(&twin.replay().inputs[twin.sim().tick() as usize - 1]);
             assert_eq!(
@@ -204,7 +204,7 @@ fn a_save_in_a_crowd_continues_identically() {
         assert_eq!(&loaded, twin.sim());
     }
     // The crowd did meet: somebody was blocked.
-    t.run_until(400);
+    t.run_until(800);
     assert!(
         (1..=8).all(|id| t.status(id) != MoveStatus::Moving),
         "{}",

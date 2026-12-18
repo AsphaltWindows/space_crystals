@@ -26,7 +26,7 @@ fn own_infantry_on_its_way_stop_it_and_it_goes_round_them() {
         t.step();
         // Stopped by them: a tick it made no way east, with the first Recruit right ahead.
         stopped |= t.pos(1).x <= was.x && t.pos(1).x < recruits[0].x;
-        assert!(t.sim().tick() < 400, "it gets round");
+        assert!(t.sim().tick() < 800, "it gets round");
     }
     assert!(stopped, "the Recruits stopped it");
     assert_eq!((t.status(1), t.pos(1)), (MoveStatus::Arrived, centre(13, 4)));

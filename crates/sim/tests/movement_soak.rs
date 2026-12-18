@@ -1,4 +1,4 @@
-//! Soak (`docs/movement.md > 8`): 200 units on random maps under seeded random orders for 2 000 ticks. The
+//! Soak (`docs/movement.md > 8`): 200 units on random maps under seeded random orders for 4 000 ticks. The
 //! invariants I1–I7 hold after every tick (`TestSim` checks them), nothing panics, every move ends within a bounded
 //! time of its last progress, most moves arrive, and the run is deterministic.
 
@@ -12,7 +12,7 @@ use sc_sim::{
 
 const SIDE: i32 = 48;
 const UNITS: u32 = 200;
-const TICKS: u32 = 2000;
+const TICKS: u32 = 4000;
 /// Of the moves that end in one seed's run, at most this share ends `Failed`.
 const MAX_FAILED_SHARE: f32 = 0.6;
 /// The same over all seeds.
@@ -118,12 +118,12 @@ fn soak(seed: u64) -> TestSim {
                 t.order_at(tick, player, group, OrderKind::Move(target), queue)
             }
         };
-        tick += 1 + rng.below(12);
+        tick += 2 * (1 + rng.below(12));
     }
     // Everybody stops at the end, so no move is cut off by the end of the run.
     for player in [PlayerId(1), PlayerId(2)] {
         let own: Vec<ObjectId> = units.iter().filter(|u| u.1 == player).map(|u| u.0).collect();
-        t.order_at(TICKS - 10, player, &own, OrderKind::Stop, false);
+        t.order_at(TICKS - 20, player, &own, OrderKind::Stop, false);
     }
     t
 }

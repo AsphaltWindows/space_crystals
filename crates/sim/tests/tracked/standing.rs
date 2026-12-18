@@ -27,7 +27,7 @@ fn walk_through(kind: ObjectKind) -> (sc_sim::testing::TestSim, bool) {
     while (2..=4).any(|id| !done(&t, id)) {
         t.step();
         budged |= t.pos(1) != STANDS || facing(&t, 1) != facing_was;
-        assert!(t.sim().tick() < 400, "{}", t.ascii(Some(STANDS)));
+        assert!(t.sim().tick() < 800, "{}", t.ascii(Some(STANDS)));
     }
     for id in 2..=4 {
         assert_eq!(

@@ -4,8 +4,8 @@
 //!   one short sidestep for a blocked unit of its owner; enemies, units on Hold, busy units and units that can't move
 //!   never do; a unit that arrived doesn't yield to the rest of its own group order;
 //! - the give-up schedule and occupied targets (`systems/controls/command_behaviors.md > MovingToLocation > Failure`,
-//!   `systems/controls/command_behaviors.md > Occupied target location`): stuck after 24 ticks, three re-route attempts
-//!   after waits of 8, 16 and 32 ticks, then give up; arrived when stuck within 3 grid units of the destination behind
+//!   `systems/controls/command_behaviors.md > Occupied target location`): stuck after 1.5 s, three re-route attempts
+//!   after waits of 0.5, 1 and 2 s, then give up; arrived when stuck within 3 grid units of the destination behind
 //!   units that aren't moving.
 //!
 //! Every `TestSim` checks the invariants I1–I7 after each tick (`docs/movement.md > 8`): collision stays hard while
@@ -36,8 +36,8 @@ const P1: PlayerId = PlayerId(1);
 
 const P2: PlayerId = PlayerId(2);
 
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 2 su per tick
+const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 2.5 su per tick
 
 /// 16 × 12 open tiles: 1024 × 768 su.
 const OPEN: &str = "
