@@ -1,5 +1,7 @@
 # Mechanic: Damage by Distance
 
+**Unused since 2026-12-18** (user): its only user, the Lancer, now has a beam that ramps up over time (factions/colonists/units/lancer.md). Kept in case a later unit needs it.
+
 (Mechanics doc, 2026-12-06: moved from systems/combat.md > Range Measurement, no rule changed. Defined independently of any unit.)
 
 (user, 2026-12-01; first user: the Colonists Lancer) An attack whose damage **depends on how close the target is**: more damage the closer it is.

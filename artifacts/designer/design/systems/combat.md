@@ -30,7 +30,7 @@ Range and MinRange are measured **from the attacker's centre to the target's edg
 - ElevationModifier adds to Range as before (core/vision.md > ElevationModifier).
 
 ### Damage by distance
-An attack whose damage depends on how close the target is: defined in **systems/mechanics/damage_by_distance.md** (moved there 2026-12-06).
+An attack whose damage depends on how close the target is: defined in **systems/mechanics/damage_by_distance.md** (moved there 2026-12-06). **No unit uses it since 2026-12-18** (its only user, the Lancer, now ramps up over time instead); kept in case a later unit needs it.
 
 ## AttackPhase
 An attack sequence consists of four phases executed in order. Each phase has a duration and determines what actions the attacking unit or turret may perform.
