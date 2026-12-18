@@ -3237,3 +3237,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-18: light vehicles review opened. User concerns 1-5 recorded in insights; Seeker = standard; Raptor/Bike/Lancer open. Designer ideas and a vehicle-speed flag prepared. No doc changes.
 - 0832: Assault Bike unguided rockets vs ground and air (AoE/single-target open). Q0307–Q0309 logged.
 - 0833: Bike rocket blast smaller than the Grenadier's (40 su placeholder).
+- 0834: Bike rockets 896 su/s (about the Rocketman's, a little faster).
