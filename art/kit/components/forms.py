@@ -168,13 +168,22 @@ def box(x0, x1, z0, z1, width, bevel=0.0, y=0.0, segs=2):
 
 
 def merge(*bms):
-    """One BMesh from several (each keeps its faces' material slots)."""
+    """One BMesh from several (each keeps its faces' material slots and smooth flags, its edges' smooth and seam
+    flags), copied element by element: no temporary mesh datablocks (making and removing them by the hundred in the
+    live Blender, which other helpers share, is the pattern behind its crash on 2026-12-18; checked equal to the old
+    to_mesh/from_mesh copy). The kit's meshes carry no other layers."""
     out = bmesh.new()
     for b in bms:
-        me = bpy.data.meshes.new('_merge')
-        b.to_mesh(me)
-        out.from_mesh(me)
-        bpy.data.meshes.remove(me)
+        vmap = {v: out.verts.new(v.co) for v in b.verts}
+        for e in b.edges:
+            ne = out.edges.new((vmap[e.verts[0]], vmap[e.verts[1]]))
+            ne.smooth, ne.seam = e.smooth, e.seam
+        for f in b.faces:
+            try:
+                nf = out.faces.new([vmap[v] for v in f.verts])
+            except ValueError:          # a duplicate face within one input: keep one
+                continue
+            nf.material_index, nf.smooth = f.material_index, f.smooth
         b.free()
     return out
 
