@@ -147,6 +147,13 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 - A block-out vehicle renders in about 1 s per frame.
 
 ## Lessons
+- **Hard-surface plates on a smooth form** (2026-12-18, the Colonist's helmet). What worked:
+  - Shape the base form with metaballs. Flatten it by clamping one coordinate (x, or |y|), never by pressing along a plane's normal: at a crease two presses carry vertices across it and fold the faces.
+  - Slice the mesh along the views' lines (planes), so the colour edges are exact lines.
+  - Then extrude each recessed region toward a vertical axis, not along its normals, which cross at a crease. `extrude_face_region` copies the region: delete the old faces with their loose edges (context `FACES`). Its result lists the region but not its walls: find the walls as the faces linking moved and unmoved vertices, and give them a matte material, or a glossy one streaks them.
+  - Lines drawn on the front view (|y|, z) can't describe a part that wraps round the side, and switching between two rules by face centre gives a ragged edge. Close the part where the front lines can reach.
+- **A light material shows only its surface** (2026-12-18, the sabre): a brighter core inside the light-material blade can't be seen from the side. Paint the core's colour on the blade's own faces (a band along the edge).
+- **Read a diff before changing a shared material** (2026-12-18): `eye_halo` is used by the older whole-unit models too. A component that needs another shade gets its own key (`eye_ring`, `eye_glow`).
 - **Side words must be per view** (2026-12-18): the Field Engineer's prompts all said of his bottle "seen from behind, it is on the viewer's right"; in the front view Codex then drew it on the viewer's right, his left. Say for each view where the item shows (front: hidden, or above his right shoulder, on the viewer's left).
 - **Judge a modelling technique at game size before polishing it** (2026-12-18): the smooth body looked far nearer the painting close up and barely different at 40 px. Render both through the render tool early.
 - **A usage limit is not a refusal; say so to helpers** (2026-12-17): when Codex's 5-hour window ran out, the item helper's queue fell back to Nano Banana 2 on any failure and made four images before my stop reached it; none kept. Tell every helper running image tools: only a refusal goes to Nano Banana 2; on a usage limit, stop and report. Codex images with reference images cost about 1% of the Plus plan's 5-hour window each (59 images took it from 71% to the limit with the helper's), not the 0.4% I had estimated.

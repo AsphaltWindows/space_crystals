@@ -115,6 +115,16 @@ Infantry review (2026-12-17): the sixteen looks together, a line per unit (the u
 
 Infantry review (2026-12-17): the Legionnaire's and the Slinger's two forms and the Psion together (page v8, v9). The eyes keep one colour for every player, not player colour (the user: "They shouldn't follow the player color"); player colour 8 to 17% of the figure. Settled by the user 2026-12-17 ("Looks good"; page v10).
 
+**Colonist components** (the workflow's step 3, 2026-12-18; scripts in `art/kit/components/`, built in the live Blender, each on the views approved 2026-12-18). Shared by the Legionnaire and the Slinger (the Slinger adds a shoulder launcher, whose views await the user).
+
+| Component | Script | Opus review | Fable review | Notes |
+|---|---|---|---|---|
+| Body | `colonist_body.py` | 22 findings, applied (efc894c25) | running | deferred, close-up only: relief on the panels, smooth paint edges, the chest's flattening |
+| Helmet | `colonist_helmet.py` | 13 findings, applied: rebuilt as plates (cbd522992) | running | the visor's side tip stops at x 0.9 where the side view has 0.5 (keeps the front view's width) |
+| Tail | `colonist_tail.py` | applied (bf63d929b) | running | the run must lift it as the hips drop (animation); its tip's thickness at game size is the user's call |
+| Rifle | `colonist_rifle.py` | applied (bf63d929b) | running | the painted gun is darker and nearly neutral (about #4a4c45, its dark parts #3f3d44) against the shared olive: the user's call |
+| Sabre | `colonist_sabre.py` | applied (bf63d929b) | running | |
+
 | Asset | Kind | Design | Size | Status | Approved | Notes |
 |---|---|---|---|---|---|---|
 | Drone | HoverVehicle | colonists/units/drone.md | 36x36 su (placeholder) | planned | | worker; deploys into Beacons; one base frame with the Observer and Transporter (0723) |
