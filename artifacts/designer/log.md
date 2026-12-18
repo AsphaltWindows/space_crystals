@@ -3232,3 +3232,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Field Engineer / Drone Operator sight 7 (0827).
 - 0828: edge-seen units drawn in full (confirmed).
 - 0829: fog delay for edge-seen objects (confirmed).
+- 0830: Arena Tunnel tier and occupants confirmed.
