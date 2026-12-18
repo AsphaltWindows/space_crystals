@@ -63,6 +63,8 @@ def field(U, name, elems, res=RES):
     bm.from_mesh(me)
     bpy.data.meshes.remove(me)
     bmesh.ops.scale(bm, vec=Vector((1, 1, 1)) / (UP * k), verts=bm.verts)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.1 * res)         # no duplicate points or sliver faces
+    bmesh.ops.dissolve_degenerate(bm, dist=0.1 * res, edges=bm.edges)
     return bm
 
 
