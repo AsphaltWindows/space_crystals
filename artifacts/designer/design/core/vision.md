@@ -38,7 +38,7 @@ The tile is currently within the SightRange of one of the player's units or stru
 - **It is not revealed whole** (user): the screen still draws by tiles, so a **structure's** parts on tiles that aren't Visible keep their fogged look (Explored: last-known state).
 - **Units are drawn in full** (user, 2026-12-17, the designer's recommendation): a seen enemy unit is drawn live and whole, even over tiles that aren't Visible. Why: what is shot is on screen and can be clicked, and it never looks like a cloaked unit (being shot by something unseen means stealth). Accepted cost: at the fog's edge a unit pokes out over fogged tiles, showing up to one unit's width beyond the lit area.
 - Hidden objects (underground, burrowed, cloaked, mines) still need detection.
-- Designer reading: the **Fog delay** below applies to it too: an object stays seen for 0.5 s after its edge leaves every eye's sight.
+- **The Fog delay applies too** (user, 2026-12-17, confirming the designer reading): an object stays seen for **0.5 s** after its edge leaves every eye's sight, so a target at the limit doesn't blink in and out.
 - Tiles are unchanged: a tile is Visible when its centre is within a SightRange.
 
 ### Fog delay
