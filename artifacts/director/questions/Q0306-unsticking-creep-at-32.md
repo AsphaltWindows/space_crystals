@@ -1,9 +1,10 @@
 # Q0306 — Does a blocked unit's creep keep its speed at 32 frames a second?
 
 - **Date**: 2026-12-17T22:40:00Z
-- **Blocking**: no. Proceeding on: yes. The creep keeps the speed it had at 16 frames a second: each frame, a pressed unit
-  restarts at the speed that 1/16 s of acceleration gives (one frame at 16), not one frame at 32.
-- **Docs**: `systems/units.md > UnitCollision > Collision Response (Un-sticking)`, `core/scale.md > Units in the design docs`
+- **Blocking**: no. Proceeding on: yes. The creep keeps the speed it had at 16 frames a second: each frame, a pressed
+  unit restarts at the speed that 1/16 s of acceleration gives (one frame at 16), not one frame at 32.
+- **Docs**: `systems/units.md > UnitCollision > Collision Response (Un-sticking)`, `core/scale.md > Units in the design
+  docs`
 
 ## Question
 At 32 frames a second, should a unit pressed against an obstacle still creep at the speed it had at 16 (the speed 1/16 s
