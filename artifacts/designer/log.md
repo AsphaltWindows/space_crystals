@@ -3230,3 +3230,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Q0305 answered (0825): Arena unsaved guards as map editor. All Director questions answered.
 - A0005 answered (0826): Field Engineer and Drone Operator 144 su/s.
 - Field Engineer / Drone Operator sight 7 (0827).
+- 0828: edge-seen units drawn in full (confirmed).
