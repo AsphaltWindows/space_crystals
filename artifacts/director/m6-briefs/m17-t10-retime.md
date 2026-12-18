@@ -4,7 +4,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master; its root is the directory your shell starts in (`pwd`), and every path you write starts with it (a write refused: check the path is inside it, then report at once if refused again). Take the switch and the work so far (four commits: the switch, the sim at 32 frames a second, so that every test written in ticks at 16 fails until re-timed; two test targets re-timed, not yours; the values the switch missed, converted), seed your build cache from the worktree that built them and run your targets, in the background:
-`git cherry-pick 23c492b63 bca4da538 cace9ef9a f99aed1c9 && cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a049494f94def32f5/target target && cargo test --workspace --test game --lib --no-fail-fast 2>&1 | grep -E '^test .* FAILED|^test result' > target/first_run.txt; grep -c FAILED target/first_run.txt`
+`git cherry-pick 23c492b63 bca4da538 cace9ef9a 81597766a && cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a79f4eb7d01e35318/target target && cargo test --workspace --test game --lib --no-fail-fast 2>&1 | grep -E '^test .* FAILED|^test result' > target/first_run.txt; grep -c FAILED target/first_run.txt`
 
 ## The design (cite locations, never quote)
 `core/scale.md > SimulationFrame`: the simulation runs at 32 frames a second, not 16. Every time in the design is in seconds and every rate per second (`> Units in the design docs`), so a test that checks a time checks the same seconds at 32.
