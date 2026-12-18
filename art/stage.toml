@@ -16,3 +16,12 @@ angle_deg = 3
 [world]                  # the ambient
 color = "#9aa7b8"        # sRGB
 strength = 0.5
+
+[reduce]                 # the shrink from the 4x render to native pixels. The keys below are proposed in hand-off 0004
+                         # (the user approved this look, "G3", on 2026-12-17); the render tool ignores them until it
+                         # reads them, and the Director may rename them.
+sharpen_sigma = 0.7      # native px: the Gaussian of an unsharp mask on the sRGB luma, among opaque pixels only
+sharpen_amount = 0.6     # the brightening it adds: c + amount * (c - blur)
+sharpen_dark = 0.5       # the share of its darkening kept (0.5: half), so shadows stay grey
+floor_knee = 56          # sRGB 0-255: each channel below this is eased up, x + lift * (1 - x / knee)^2,
+floor_lift = 32          # so 0 becomes 32 and the curve meets the knee smoothly: nothing near-black
