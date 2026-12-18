@@ -21,7 +21,7 @@ fn hurt(t: &mut TestSim, tick: Tick, unit: ObjectId, attacker: ObjectId) {
     run_checked(t, tick);
     let max = t.sim().object(unit).and_then(|o| o.max_hp_with(t.sim().research()));
     while t.sim().object(unit).and_then(|o| o.hp) == max {
-        assert!(t.sim().tick() < tick + 60, "a blow lands");
+        assert!(t.sim().tick() < tick + 120, "a blow lands");
         step_checked(t);
     }
     let removed = t.sim().tick() + 1;
@@ -92,7 +92,7 @@ fn two_halls() -> (TestSim, [ObjectId; 2]) {
     t.debug_at(1, crystals(P1, BANK));
     let mut sent = Vec::new();
     while sent.len() < 2 {
-        assert!(t.sim().tick() < 400, "the Halls' first Recruits");
+        assert!(t.sim().tick() < 800, "the Halls' first Recruits");
         step_checked(&mut t);
         for (_, hall, recruit) in produced(&t) {
             if [H1, H2].contains(&hall) && !sent.iter().any(|&(h, _)| h == hall) {

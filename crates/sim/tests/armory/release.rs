@@ -1,4 +1,4 @@
-//! Release (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`): a placeholder 4 frames,
+//! Release (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`): a placeholder 8 ticks,
 //! queued like any order; the reserved unit then walks out unchanged to the RallyPoint. And its place in the queue.
 
 use super::*;
@@ -25,7 +25,7 @@ fn two_plain_and_one_constitution() -> (TestSim, Vec<ObjectId>, ObjectId) {
 /// An Armory with 2 Plain and 1 Constitution Recruit: W shows 1. Pressing W, A, A queues one Release; the second press
 /// is greyed. The Constitution Recruit walks out after ¼ s. This is the sim's half (the panel's half is the client's,
 /// `crates/game/tests/commands/armory.rs`). The pool counts
-/// one Constitution Recruit; a Release of one costs nothing and reserves it, so a second has none left; 4 ticks later,
+/// one Constitution Recruit; a Release of one costs nothing and reserves it, so a second has none left; 8 ticks later,
 /// the command's counting, it comes out of side C a Recruit with its augmentation, the same unit
 /// (`SimEvent::LeftBuilding`), and walks to the rally point. The Plain Recruits stay inside.
 #[test]
@@ -50,10 +50,10 @@ fn a_release_lets_the_constitution_recruit_out_after_a_quarter_second() {
         Err(Reject::NoRecruit(RecruitKind::Constitution)),
         "greyed"
     );
-    run_checked(&mut t, start + 2);
+    run_checked(&mut t, start + 6);
     assert!(exits(&t).is_empty() && t.sim().object(constitution).is_none());
     step_checked(&mut t);
-    assert_eq!(exits(&t), [(start + 3, constitution)], "4 ticks: ¼ s at 16 a second");
+    assert_eq!(exits(&t), [(start + 7, constitution)], "8 ticks: ¼ s");
     let o = t.sim().object(constitution).expect("out");
     assert_eq!(
         (o.kind, o.augmentation),
@@ -62,7 +62,7 @@ fn a_release_lets_the_constitution_recruit_out_after_a_quarter_second() {
     assert!(o.pos.x < EXIT.x + 12.5, "out of side C: {}", o.pos);
     assert_eq!(produced(&t), [], "nothing trained");
     assert_eq!((inside(&t, A1), reserved(&t, A1)), (plain, Vec::new()));
-    run_for(&mut t, 160);
+    run_for(&mut t, 320);
     let o = t.sim().object(constitution).expect("out");
     assert!(o.pos.distance(RALLY) < 40.0, "at the rally point: {}", o.pos);
 }
@@ -84,7 +84,7 @@ fn x_takes_back_a_release() {
     assert!(t.events().iter().any(|(tick, e)| *tick == start + 1 && *e == cancelled));
     assert_eq!((bank(&t, P1), reserved(&t, A1)), (BANK, Vec::new()));
     assert_eq!(t.sim().pool_counts(A1), [2, 1, 0, 0]);
-    run_for(&mut t, 16);
+    run_for(&mut t, 32);
     assert_eq!((exits(&t), inside(&t, A1)), (Vec::new(), order));
 }
 
@@ -99,7 +99,7 @@ fn a_release_is_queued_like_any_order() {
     run_checked(&mut t, start);
     assert_eq!(reserved(&t, A1), [[plain[0]], [constitution], [plain[1]]]);
     assert_eq!(bank(&t, P1), BANK - 40);
-    run_for(&mut t, 120);
+    run_for(&mut t, 240);
     let trained: Vec<(Tick, ObjectId)> = produced(&t).iter().map(|&(tick, _, unit)| (tick, unit)).collect();
     let [(first, militant), (second, last)] = trained[..] else {
         panic!("two Militants: {trained:?}");
@@ -108,14 +108,14 @@ fn a_release_is_queued_like_any_order() {
         panic!("one Release: {:?}", exits(&t));
     };
     assert_eq!((militant, recruit, last), (plain[0], constitution, plain[1]));
-    assert_eq!(first, start + 31);
+    assert_eq!(first, start + 63);
     assert!(
-        released >= first + 4 && released <= first + 20,
-        "its 4 ticks, then the doorway: {released}"
+        released >= first + 8 && released <= first + 40,
+        "its 8 ticks, then the doorway: {released}"
     );
     assert_eq!(
         second,
-        released + 32,
+        released + 64,
         "the next starts once the Release's Recruit is out"
     );
     assert!(inside(&t, A1).is_empty());

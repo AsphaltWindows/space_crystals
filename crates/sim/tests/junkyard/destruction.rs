@@ -25,11 +25,11 @@ fn a_destroyed_junkyard_evacuates_its_recruits_and_a_finished_seeker_as_a_seeker
         [vec![order[0]], vec![order[1], order[2]], vec![order[3], order[4]]]
     );
     while exits(&t).is_empty() {
-        assert!(t.sim().tick() < start + 40, "the Release");
+        assert!(t.sim().tick() < start + 80, "the Release");
         step_checked(&mut t);
     }
     assert_eq!(exits(&t)[0].1, order[0]);
-    run_for(&mut t, FRAMES + 40);
+    run_for(&mut t, FRAMES + 80);
     assert_eq!(produced(&t), [], "the first Seeker waits");
     assert_eq!(t.mover(order[0].0).exit, Some(CS), "the Recruit stands in the doorway");
     let status = t.sim().production_status(CS).expect("a producer");
@@ -76,5 +76,5 @@ fn a_destroyed_junkyard_evacuates_its_recruits_and_a_finished_seeker_as_a_seeker
         "the second's Space Crystals back, the first's not"
     );
     assert!(t.sim().held().next().is_none(), "no one left inside");
-    run_for(&mut t, 60);
+    run_for(&mut t, 120);
 }

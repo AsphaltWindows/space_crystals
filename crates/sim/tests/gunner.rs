@@ -4,7 +4,7 @@
 //! which keeps firing at the location until another order (`systems/controls/command_behaviors.md >
 //! AttackingLocation`).
 //!
-//! Its Firing lasts 4 frames: a Peacekeeper walking across the line of fire, 16 su in those frames against its
+//! Its Firing lasts 0.25 seconds (8 frames): a Peacekeeper walking across the line of fire, 16 su in that time against its
 //! Silhouette's 12 su half-width, is missed, and a target that stands still is hit by every shot. The other tests take
 //! the target off the spot at once, with a debug teleport. Its MinRange against a location is in
 //! `tests/cults_combat.rs`.
@@ -14,7 +14,7 @@
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     AttackPhase, DebugCommand, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, SpawnAt, Target, Tick, TilePos,
-    Vec2, gu,
+    Vec2, gu, secs,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -24,9 +24,9 @@ const TARGET: ObjectId = ObjectId(2);
 /// `factions/cults/units/gunner.md > AttackAttributes`: "Damage: 16".
 const DAMAGE: f32 = 16.0;
 /// `factions/cults/units/gunner.md > AttackAttributes`.
-const FIRING: Tick = 4;
-/// `factions/cults/units/gunner.md > AttackAttributes`: one shot every Aim 4 + Firing 4 + Cooldown 6 + Reload 8 frames.
-const CYCLE: Tick = 22;
+const FIRING: Tick = secs(0.25);
+/// `factions/cults/units/gunner.md > AttackAttributes`: one shot every Aim 0.25 + Firing 0.25 + Cooldown 0.375 + Reload 0.5 seconds.
+const CYCLE: Tick = secs(1.375);
 /// Half a LightInfantry's 24 su Silhouette: the Gunner's, the Militant's and the Peacekeeper's.
 const HALF: f32 = 12.0;
 
@@ -100,7 +100,7 @@ fn queued(t: &TestSim, id: ObjectId) -> Vec<OrderKind> {
 /// Runs until the Gunner's Aiming ends, and returns the tick and the spot it locked (`AttackPhase::FiringAt`).
 fn until_locked(t: &mut TestSim) -> (Tick, Vec2) {
     loop {
-        assert!(t.sim().tick() < 300, "it never locked a spot\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 600, "it never locked a spot\n{}", t.ascii(None));
         t.step();
         let attack = t
             .sim()
@@ -132,7 +132,7 @@ fn duel() -> (TestSim, Vec2) {
 }
 
 /// Acceptance, a Gunner's shot hits a target that stands still: the spot is locked where the Peacekeeper stands, and
-/// the shot lands there four frames on, on the Peacekeeper still there: 16 less its PointArmor 1. Its event runs from
+/// the shot lands there 0.25 seconds on, on the Peacekeeper still there: 16 less its PointArmor 1. Its event runs from
 /// the Gunner to the spot. One shot a cycle.
 #[test]
 fn a_shot_at_a_target_that_stands_still_hits_it() {
@@ -202,8 +202,8 @@ fn a_target_that_leaves_the_spot_during_firing_is_missed() {
 
 /// A Peacekeeper walking across a Gunner's line is sometimes missed: the tracer ends on empty ground. Player 2's
 /// Peacekeeper, 3 grid units east of the Gunner's edge and 3 tiles north of its line of fire, walks due south across
-/// the line, 6 tiles at its 4 su a frame without stopping, while the Gunner attacks it (within its band of 2 to 5 grid
-/// units all the way). Each spot is locked where the Peacekeeper is at the end of Aiming; in the 4 frames of Firing it
+/// the line, 6 tiles at its 2 su a frame without stopping, while the Gunner attacks it (within its band of 2 to 5 grid
+/// units all the way). Each spot is locked where the Peacekeeper is at the end of Aiming; in the 8 frames of Firing it
 /// walks 16 su on, past its Silhouette's 12 su half-height, so every shot of its walk lands on empty ground: a
 /// `SimEvent::Missed` to the spot, which no object's shape covers then, and no damage.
 #[test]
@@ -226,7 +226,7 @@ fn a_peacekeeper_walking_across_the_line_of_fire_is_missed() {
     };
     let mut seen = 0;
     while t.sim().object(TARGET).expect("alive").pos != end {
-        assert!(t.sim().tick() < 200, "it never arrived\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 400, "it never arrived\n{}", t.ascii(None));
         t.step();
         let all = shots(&t, Some(TARGET));
         for shot in &all[seen..] {

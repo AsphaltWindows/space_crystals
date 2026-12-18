@@ -65,7 +65,7 @@ fn a_game_with_casts_goes_on_alike_after_a_save_and_in_a_replay() {
     wound(&mut t, &[(militant, 12.0)]);
     let mut game = Game { t, saves: Vec::new() };
     game.save(); // Manned, charging.
-    game.until(1000, "charged", |t| energy(t, S1) >= 125 * ONE);
+    game.until(2000, "charged", |t| energy(t, S1) >= 125 * ONE);
     assert_eq!(saved_buffs(&game.t, militant), None, "none, not saved");
     let c = game.t.sim().tick() + 1;
     game.t.at(c, P1, cast(&[S1], Q, AT));
@@ -80,12 +80,12 @@ fn a_game_with_casts_goes_on_alike_after_a_save_and_in_a_replay() {
     game.save(); // Both under way.
     let out = game.t.sim().tick() + 1;
     game.t.at(out, P1, eject_all(&[S1]));
-    game.until(200, "the participants out", |t| exits(t).len() == 8);
+    game.until(400, "the participants out", |t| exits(t).len() == 8);
     game.save(); // Out, the energy kept.
     let back = game.t.sim().tick() + 1;
     game.t.at(back, P1, enter(&participants, S1));
-    game.until(300, "the participants back", |t| inside(t, S1).len() == 8);
-    game.until(1000, "charged again", |t| energy(t, S1) >= 75 * ONE);
+    game.until(600, "the participants back", |t| inside(t, S1).len() == 8);
+    game.until(2000, "charged again", |t| energy(t, S1) >= 75 * ONE);
     let recast = game.t.sim().tick() + 1;
     game.t.at(recast, P1, cast(&[S1], Q, AT));
     game.step();
@@ -97,7 +97,7 @@ fn a_game_with_casts_goes_on_alike_after_a_save_and_in_a_replay() {
     remove_at(&mut game.t, gone, S1);
     game.step();
     game.save(); // Destroyed: its participants evacuated, its energy gone.
-    for _ in 0..32 {
+    for _ in 0..64 {
         game.step();
     }
     assert_eq!(game.saves.len(), 6);

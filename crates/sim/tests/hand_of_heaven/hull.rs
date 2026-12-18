@@ -17,8 +17,8 @@ use sc_sim::{DebugCommand, Sim, TickInputs};
 
 use super::*;
 
-/// The Hand of Heaven's SpinRate (2 × 5 ÷ 30 radians a tick) and its launcher's half arc.
-const SPIN: f32 = 1.0 / 3.0;
+/// The Hand of Heaven's SpinRate (2 × 5 ÷ 30 radians a tick at 16 a second) and its launcher's half arc.
+const SPIN: f32 = sc_sim::units::per_sec(16.0 / 3.0);
 const HALF_ARC: f32 = 10.0 * PI / 180.0;
 
 /// Player 1's Hand of Heaven (1) at the centre of tile (10, 4), facing east, and player 2's Junkyard (2) on tiles (9,
@@ -58,12 +58,12 @@ fn footprint_in_arc(t: &TestSim, n: u32, at: Vec2, tiles: f32) -> bool {
 
 /// A stopped Hand of Heaven facing 90° away from a building in range turns its hull, then aims, then fires. Ordered to
 /// attack the Junkyard due south, a quarter turn off its heading, in range, the Hand of Heaven stands, and phase 5d
-/// spins its hull at its SpinRate (`movement::turn_in_place`), three full ticks and a part of a fourth, not a space
+/// spins its hull at its SpinRate (`movement::turn_in_place`), seven full ticks and a part of an eighth, not a space
 /// unit moved: it turns only as far as a heading from which part of the Junkyard is inside its launcher's ±10°, not
 /// squarely at it (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach to a firing
 /// position), so its last tick's turn is short. The Junkyard's near corner is then at the edge of the arc though its
-/// centre is more than 10° off (any part of it counts, `AttackingObject` 2): it starts aiming in tick 4, its hull
-/// turning no further, for 48 ticks, and fires: the missile leaves from where it stood at the order.
+/// centre is more than 10° off (any part of it counts, `AttackingObject` 2): it starts aiming in tick 8, its hull
+/// turning no further, for 3 s, and fires: the missile leaves from where it stood at the order.
 #[test]
 fn facing_90_degrees_away_it_spins_its_hull_then_aims_then_fires() {
     let mut t = south();
@@ -80,10 +80,10 @@ fn facing_90_degrees_away_it_spins_its_hull_then_aims_then_fires() {
         if matches!(phase(&t, 1), Some(AttackPhase::Aiming { .. })) {
             aiming_from = Some(t.sim().tick());
         }
-        assert!(t.sim().tick() < 30, "turned {turned:?}, {:?}", phase(&t, 1));
+        assert!(t.sim().tick() < 30 * 2, "turned {turned:?}, {:?}", phase(&t, 1));
     }
     let aiming_from = aiming_from.unwrap();
-    assert_eq!(aiming_from, 4, "turned {turned:?}");
+    assert_eq!(aiming_from, 8, "turned {turned:?}");
     assert!(
         footprint_in_arc(&t, 1, at, 3.0),
         "a part of it within the arc once aiming"
@@ -99,11 +99,11 @@ fn facing_90_degrees_away_it_spins_its_hull_then_aims_then_fires() {
         "clockwise, SpinRate a tick, the last short: {turned:?}"
     );
     assert_eq!(t.pos(1), start, "on the spot");
-    until(&mut t, 80, "the launch", |t| !launches(t).is_empty());
+    until(&mut t, 80 * 2, "the launch", |t| !launches(t).is_empty());
     let [launch] = launches(&t)[..] else {
         panic!("one missile: {:?}", launches(&t));
     };
-    assert_eq!(launch.tick, aiming_from + AIM + FIRING - 1, "48 ticks aimed, 2 fired");
+    assert_eq!(launch.tick, aiming_from + AIM + FIRING - 1, "3 s aimed, 0.125 s fired");
     assert_eq!((launch.from, launch.to), (start, at));
     assert!(
         (facing(&t, 1) - turned.iter().sum::<f32>()).abs() < 1e-5,
@@ -137,12 +137,12 @@ fn a_building_behind_it_off_its_path_it_turns_to_on_the_spot_and_fires_never_dri
             assert!(off.abs() > HALF_ARC, "the centre outside the arc: {off}");
             assert!(footprint_in_arc(&t, 3, at, 4.0), "a part of it within the arc: {off}");
         }
-        assert!(t.sim().tick() < 80, "{:?}", phase(&t, 3));
+        assert!(t.sim().tick() < 80 * 2, "{:?}", phase(&t, 3));
     }
     let aiming_from = aiming_from.expect("it aimed");
     assert!(
-        aiming_from <= 4 + 8,
-        "π less the half arc at 19.1° a tick: aiming from {aiming_from}"
+        aiming_from <= 8 + 16,
+        "π less the half arc at 9.55° a tick: aiming from {aiming_from}"
     );
     let [launch] = launches(&t)[..] else {
         panic!("one missile: {:?}", launches(&t));
@@ -174,10 +174,10 @@ fn beside_a_wall() -> TestSim {
 
 /// `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: its spin to the heading its way plans
 /// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, part of the Junkyard in the arc, some 68°)
-/// is cut at 26°, and it creeps 0.5 su a tick toward the Junkyard (`Unit::turn_hull`'s mark), square off the wall,
+/// is cut at 26°, and it creeps 0.125 su a tick toward the Junkyard (`Unit::turn_hull`'s mark), square off the wall,
 /// spinning on as far as each tick's creep lets it. Its spin is free once its centre is its half diagonal, 37.7 su,
-/// from the wall's face, 5.7 su off it: 12 ticks' creep, and it aims in tick 14. A creep along that heading, 22° off
-/// the Junkyard, gets off the wall by 0.46 su a tick: 13 ticks, aiming in tick 15.
+/// from the wall's face, 5.7 su off it: 46 ticks' creep, 5.75 su, and it aims in tick 50. A creep along that heading, 22° off
+/// the Junkyard, gets off the wall by 0.115 su a tick: 52 ticks, aiming in tick 54.
 #[test]
 fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires() {
     let mut t = beside_a_wall();
@@ -196,12 +196,12 @@ fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires(
         if matches!(phase(&t, 1), Some(AttackPhase::Aiming { .. })) {
             aiming_from = Some(t.sim().tick());
         }
-        assert!(t.sim().tick() < 60, "{}", t.ascii(Some(t.pos(1))));
+        assert!(t.sim().tick() < 60 * 2, "{}", t.ascii(Some(t.pos(1))));
     }
-    assert_eq!(aiming_from, Some(14));
+    assert_eq!(aiming_from, Some(50));
     assert_eq!(
         t.pos(1) - at,
-        Vec2::new(0.0, 6.0),
+        Vec2::new(0.0, 5.75),
         "crept toward it, square off the wall"
     );
     assert!(
@@ -214,7 +214,7 @@ fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires(
         off_heading(&t, target)
     );
     let from = t.pos(1);
-    until(&mut t, 80, "the launch", |t| !launches(t).is_empty());
+    until(&mut t, 80 * 2, "the launch", |t| !launches(t).is_empty());
     let [launch] = launches(&t)[..] else {
         panic!("one missile: {:?}", launches(&t));
     };
@@ -223,19 +223,19 @@ fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires(
 
 /// **Negative test** of I5/I7's exception for the hull aim (`docs/movement.md > 8`): a unit without a goal that turned
 /// in place toward its aim in a tick, its Orientation Turning, may move in it by one tick's Acceleration at most. The
-/// Hand of Heaven beside the wall creeps 0.5 su in tick 2, its first spin cut short, and the invariants hold; edited
+/// Hand of Heaven beside the wall creeps 0.125 su in tick 3, its spin cut short, and the invariants hold; edited
 /// to have moved 1 su, or to be Maintaining its facing, it breaks I5/I7. The state is edited, as in
 /// `movement_separate.rs`: the movement step never does this.
 #[test]
 fn only_a_unit_turning_to_its_aim_creeps_and_only_by_its_acceleration() {
     let mut t = beside_a_wall();
-    t.run_until(1);
+    t.run_until(2);
     let (before, at) = (t.sim().clone(), t.pos(1));
     t.step();
     assert_eq!(
         t.pos(1) - at,
-        Vec2::new(0.0, 0.5),
-        "it creeps in tick 2, toward the Junkyard"
+        Vec2::new(0.0, 0.125),
+        "it creeps in tick 3, toward the Junkyard"
     );
     let edited = |edit: fn(&mut serde_json::Value)| {
         let mut json = serde_json::to_value(t.sim()).expect("a state serializes");
@@ -251,7 +251,7 @@ fn only_a_unit_turning_to_its_aim_creeps_and_only_by_its_acceleration() {
     };
     assert_eq!(edited(|_| {}), None, "as the step left it");
     assert_eq!(
-        edited(|hand| hand["pos"][1] = (hand["pos"][1].as_f64().unwrap() + 0.5).into()),
+        edited(|hand| hand["pos"][1] = (hand["pos"][1].as_f64().unwrap() + 0.125).into()),
         Some("I5/I7"),
         "twice its Acceleration"
     );
@@ -297,7 +297,7 @@ fn along_a_cliff_with_its_target_across_it_it_moves_clear_turns_and_fires() {
     let (start, target) = (t.pos(1), t.pos(2));
     assert_eq!(start - target, Vec2::new(0.0, 7.0 * SU_PER_GU));
     order(&mut t, 1, P1, &[1], OrderKind::Attack(id(2)));
-    until(&mut t, 120, "the launch", |t| !launches(t).is_empty());
+    until(&mut t, 120 * 2, "the launch", |t| !launches(t).is_empty());
     let [launch] = launches(&t)[..] else {
         panic!("one missile: {:?}", launches(&t));
     };
@@ -320,7 +320,7 @@ fn ordered_from_a_corridor_with_no_room_to_turn_near_it_goes_round_to_a_spot_and
     let (start, target) = (t.pos(1), t.pos(2));
     order(&mut t, 1, P1, &[1], OrderKind::Attack(id(2)));
     t.run_until(2);
-    until(&mut t, 600, "the launch", |t| {
+    until(&mut t, 600 * 2, "the launch", |t| {
         let current = t.sim().object(id(1)).and_then(|o| o.orders.as_ref()?.current.as_ref());
         assert!(current.is_some(), "tick {}: the Attack goes on", t.sim().tick());
         !launches(t).is_empty()
@@ -346,7 +346,7 @@ fn ordered_from_a_corridor_with_no_room_to_turn_near_it_goes_round_to_a_spot_and
 fn idle_along_a_cliff_it_repositions_within_its_leash_or_disengages() {
     let mut t = along_a_cliff(0, false);
     let (start, target) = (t.pos(1), t.pos(2));
-    until(&mut t, 120, "the launch", |t| !launches(t).is_empty());
+    until(&mut t, 120 * 2, "the launch", |t| !launches(t).is_empty());
     let [launch] = launches(&t)[..] else {
         panic!("one missile: {:?}", launches(&t));
     };
@@ -387,20 +387,20 @@ fn a_unit_that_creeps_in_the_tick_its_owner_is_defeated_keeps_the_invariants() {
         .start();
     t.without_auto_targeting();
     order(&mut t, 1, P1, &[1], OrderKind::Attack(id(2)));
-    t.debug_at(2, DebugCommand::Remove { id: id(5) });
-    t.run_until(1);
+    t.debug_at(3, DebugCommand::Remove { id: id(5) });
+    t.run_until(2);
     let at = t.pos(1);
     t.step();
     assert!(
         t.sim().player(P1).is_some_and(|p| p.is_defeated()),
-        "player 1 is defeated in tick 2"
+        "player 1 is defeated in tick 3"
     );
     let hand = t.sim().object(id(1)).expect("the Hand of Heaven stays");
     assert_eq!(hand.owner, None, "neutral");
     assert_eq!(
         t.pos(1) - at,
-        Vec2::new(0.0, 0.5),
-        "it crept in tick 2, as it does with an owner"
+        Vec2::new(0.0, 0.125),
+        "it crept in tick 3, as it does with an owner"
     );
     let mover = hand.mover.as_ref().expect("a unit moves");
     assert_eq!(
@@ -438,15 +438,15 @@ fn crushes(t: &TestSim) -> Vec<(Tick, ObjectId, ObjectId)> {
 
 /// Its hull's spin crushes (`systems/units.md > UnitCollision > Crushing`: Silhouette overlap while Moving, Reversing
 /// or Stationary + Turning): the turn that aims it is a turn in place. Player 2's Militant (5), idle against its south
-/// side, dies in its first tick of turning toward the Junkyard and doesn't stop it: it aims from tick 4, as in the
+/// side, dies in its first tick of turning toward the Junkyard and doesn't stop it: it aims from tick 8, as in the
 /// open.
 #[test]
 fn turning_its_hull_to_aim_it_crushes_an_enemy_infantryman_its_hull_swings_into() {
     let mut t = beside(ObjectKind::Militant, P2);
-    until(&mut t, 10, "aiming", |t| {
+    until(&mut t, 10 * 2, "aiming", |t| {
         matches!(phase(t, 1), Some(AttackPhase::Aiming { .. }))
     });
-    assert_eq!(t.sim().tick(), 4);
+    assert_eq!(t.sim().tick(), 8);
     assert_eq!(crushes(&t), [(1, id(5), id(1))]);
 }
 
@@ -454,7 +454,7 @@ fn turning_its_hull_to_aim_it_crushes_an_enemy_infantryman_its_hull_swings_into(
 /// and is asked to make way as one a turn on a path meets is
 /// (`systems/units.md > Ground Collision > Friendly yielding`). Player 1's idle Recruit (5), where the Militant above
 /// stood, steps aside, east and a little south (its yielding step, measured 21 and 11 su), and the Hand of Heaven turns
-/// on and aims from tick 8 (it turns only to a heading from which part of the Junkyard is in its arc,
+/// on and aims from tick 15 (it turns only to a heading from which part of the Junkyard is in its arc,
 /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4), nobody crushed.
 #[test]
 fn its_own_infantryman_in_the_way_of_its_hull_stops_it_then_steps_aside() {
@@ -462,10 +462,10 @@ fn its_own_infantryman_in_the_way_of_its_hull_stops_it_then_steps_aside() {
     let at = t.pos(5);
     t.step();
     assert!(facing(&t, 1) < SPIN / 4.0, "cut at contact: {}", facing(&t, 1));
-    until(&mut t, 60, "aiming", |t| {
+    until(&mut t, 60 * 2, "aiming", |t| {
         matches!(phase(t, 1), Some(AttackPhase::Aiming { .. }))
     });
-    assert_eq!(t.sim().tick(), 8);
+    assert_eq!(t.sim().tick(), 15);
     let moved = t.pos(5) - at;
     assert!(
         moved.x > 20.0 && moved.y > 0.0,
@@ -484,14 +484,14 @@ fn idle_it_turns_its_hull_to_an_enemy_its_auto_targeting_acquires_and_fires() {
         .start();
     order(&mut t, 1, P2, &[2], OrderKind::Hold);
     let target = t.pos(2);
-    until(&mut t, 80, "a launch", |t| !launches(t).is_empty());
+    until(&mut t, 80 * 2, "a launch", |t| !launches(t).is_empty());
     let [launch] = launches(&t)[..] else {
         panic!("one missile: {:?}", launches(&t));
     };
     assert_eq!((launch.target, launch.from, launch.to), (Some(id(2)), at, target));
     assert!(
-        launch.tick <= 1 + 5 + AIM + FIRING,
-        "a quarter turn, then 48 aimed: {}",
+        launch.tick <= 1 + 10 + AIM + FIRING,
+        "a quarter turn, then 3 s aimed: {}",
         launch.tick
     );
     // Part of it in the arc, not squarely: its centre off the heading by at most the half arc and the angle its radius
@@ -526,7 +526,7 @@ fn on_hold_its_hull_stays_put_as_its_target_walks_out_of_the_arc() {
         OrderKind::Move(sc_sim::Target::Point(centre(16, 2))),
     );
     let mut edge = false;
-    while t.sim().tick() < 80 {
+    while t.sim().tick() < 160 {
         t.step();
         let tick = t.sim().tick();
         assert_eq!((t.pos(1), facing(&t, 1)), (at, 0.0), "tick {tick}: the hull stays put");
@@ -551,10 +551,10 @@ fn an_attack_ground_behind_it_spins_it_round_then_it_fires_there_again_and_again
     t.without_auto_targeting();
     let ground = at - Vec2::new(10.0 * SU_PER_GU, 0.0);
     order(&mut t, 1, P1, &[1], OrderKind::AttackGround(ground));
-    t.run_until(1 + 12 + 2 * (AIM + FIRING + COOLDOWN + RELOAD));
+    t.run_until(1 + 24 + 2 * (AIM + FIRING + COOLDOWN + RELOAD));
     let fired = launches(&t);
     assert!(fired.len() >= 2, "again and again: {fired:?}");
-    assert!(fired[0].tick < 1 + 10 + AIM + FIRING, "{fired:?}");
+    assert!(fired[0].tick < 1 + 20 + AIM + FIRING, "{fired:?}");
     for launch in &fired {
         assert_eq!((launch.target, launch.from, launch.to), (None, at, ground));
     }
@@ -562,6 +562,6 @@ fn an_attack_ground_behind_it_spins_it_round_then_it_fires_there_again_and_again
     assert_eq!(
         fired[1].tick - fired[0].tick,
         AIM + FIRING + COOLDOWN + RELOAD,
-        "one every 150 ticks"
+        "one every 9.375 s"
     );
 }

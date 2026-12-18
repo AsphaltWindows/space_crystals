@@ -21,19 +21,19 @@ fn rally(hall: ObjectId, target: Target) -> Command {
 
 /// No cancel: Recruit production can't be cancelled (`factions/cults/structures/recruitment_hall.md >
 /// ObjectInterfaceState[RecruitmentHall]`): a `CancelProduction` finds nothing to cancel at a Hall, before its first
-/// step or with its Recruit in production, and one sent anyway changes nothing: the Recruit comes out in tick 192, as
+/// step or with its Recruit in production, and one sent anyway changes nothing: the Recruit comes out in tick 384, as
 /// without it.
 #[test]
 fn a_hall_refuses_a_cancel() {
     let hall = ObjectId(1);
     let mut t = flat(40, 40).spawn(HALL, Some(P1), tile(18, 18)).start();
     assert_eq!(validate(&t, cancel(hall)), Err(Reject::NothingQueued));
-    t.at(100, P1, cancel(hall));
-    t.run_until(99);
-    assert_eq!(progress(&t, hall), Some(99 * 100));
+    t.at(200, P1, cancel(hall));
+    t.run_until(199);
+    assert_eq!(progress(&t, hall), Some(199 * 100));
     assert_eq!(validate(&t, cancel(hall)), Err(Reject::NothingQueued));
     t.run(1);
-    assert_eq!(progress(&t, hall), Some(100 * 100), "not cancelled");
+    assert_eq!(progress(&t, hall), Some(200 * 100), "not cancelled");
     let cancelled = (t.events().iter()).any(|(_, e)| matches!(e, SimEvent::ProductionCancelled { .. }));
     assert!(!cancelled);
     t.run_until(FRAMES);
@@ -82,14 +82,14 @@ fn the_recruits_walk_to_the_rally_point() {
     };
     assert_eq!(order(&t), Some(OrderKind::Move(Target::Point(point))));
     // Out of side B, the west one, and round the Hall to the east, where it arrives before the next one can.
-    for _ in 0..600 {
+    for _ in 0..1200 {
         if t.pos(unit.0) == point {
             break;
         }
         t.step();
     }
     assert_eq!(t.pos(unit.0), point);
-    assert!(t.sim().tick() < 2 * FRAMES + 300, "in tick {}", t.sim().tick());
+    assert!(t.sim().tick() < 2 * FRAMES + 600, "in tick {}", t.sim().tick());
 }
 
 /// A rally point on a Space Crystals patch: each new Recruit gathers from it (`factions/cults/units/recruit.md >
@@ -111,7 +111,7 @@ fn a_rally_on_a_patch_makes_new_recruits_gather() {
         let next = orders.queue.front().map(|order| order.kind);
         assert_eq!(current.or(next), Some(OrderKind::Gather(patch)), "Recruit {}", unit.0);
     }
-    t.run_until(2 * FRAMES + 600);
+    t.run_until(2 * FRAMES + 1200);
     let delivered = (t.events().iter()).any(|(_, e)| {
         matches!(e, SimEvent::ResourcesDelivered { worker, .. } if made(&t, hall).iter().any(|&(_, u)| u == *worker))
     });
@@ -133,8 +133,8 @@ fn a_game_with_halls_replays_and_saves() {
             orientation: Default::default(),
         },
     );
-    t.at(120, P1, rally(first, Target::Point(Vec2::new(1500.0, 300.0))));
-    t.run_until(150);
+    t.at(240, P1, rally(first, Target::Point(Vec2::new(1500.0, 300.0))));
+    t.run_until(300);
     assert_eq!(
         t.sim()
             .object(late)
@@ -148,13 +148,13 @@ fn a_game_with_halls_replays_and_saves() {
     let saved: Sim = serde_json::from_str(&json).expect("loads");
     assert_eq!(&saved, t.sim());
     assert_eq!(saved.state_hash(), t.sim().state_hash());
-    t.run_until(700);
+    t.run_until(1400);
     assert!(made(&t, first).len() >= 2 && made(&t, late).len() >= 2);
     let replayed = t.replay().run();
     assert_eq!(replayed.state_hash(), t.sim().state_hash());
     assert_eq!(&replayed, t.sim());
     let mut resumed = saved;
-    for inputs in &t.replay().inputs[150..] {
+    for inputs in &t.replay().inputs[300..] {
         resumed.step(inputs);
     }
     assert_eq!(resumed.state_hash(), t.sim().state_hash());

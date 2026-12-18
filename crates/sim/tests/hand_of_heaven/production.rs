@@ -11,7 +11,7 @@ const JUNKYARD: ObjectKind = ObjectKind::Junkyard;
 /// The Junkyard of [`workshop`].
 const CS: ObjectId = ObjectId(1);
 const PRICE: u32 = 150;
-const FRAMES: Tick = 480;
+const FRAMES: Tick = sc_sim::units::secs(30.0);
 /// The Hand of Heaven's MaxHP (`factions/cults/units/hand_of_heaven.md > Placeholder stats`: "MaxHP 200").
 const MAX_HP: f32 = 200.0;
 /// The middle of [`workshop`]'s Junkyard's exit side, C, facing west.
@@ -36,7 +36,7 @@ fn workshop(count: u32) -> (TestSim, Vec<ObjectId>) {
         t.spawn_unit_at(1, ObjectKind::Recruit, P1, at);
     }
     t.at(2, P1, enter(&recruits));
-    until(&mut t, 300, "the Recruits are in", |t| {
+    until(&mut t, 600, "the Recruits are in", |t| {
         inside(t).len() == count as usize
     });
     let order = inside(&t);
@@ -104,7 +104,7 @@ fn produced(t: &TestSim) -> Vec<(Tick, ObjectId)> {
 }
 
 #[test]
-fn w_takes_three_recruits_and_150_and_a_hand_of_heaven_comes_out_480_ticks_later() {
+fn w_takes_three_recruits_and_150_and_a_hand_of_heaven_comes_out_960_ticks_later() {
     let (mut t, order) = workshop(4);
     let unit_control = t.sim().unit_control(P1);
     let start = t.sim().tick() + 1;
@@ -123,7 +123,7 @@ fn w_takes_three_recruits_and_150_and_a_hand_of_heaven_comes_out_480_ticks_later
     assert_eq!(produced(&t), [], "training");
     t.step();
     let out = start + FRAMES - 1;
-    assert_eq!(produced(&t), [(out, order[0])], "480 ticks, the command's first");
+    assert_eq!(produced(&t), [(out, order[0])], "30 seconds, the command's first");
     let hand = t.sim().object(order[0]).expect("out");
     assert_eq!((hand.kind, hand.hp, hand.pos), (HAND, Some(MAX_HP), EXIT));
     assert!(
@@ -143,7 +143,7 @@ fn w_takes_three_recruits_and_150_and_a_hand_of_heaven_comes_out_480_ticks_later
         "3 Recruits' Unit Control, now the Hand of Heaven's"
     );
     let rally = EXIT - Vec2::new(3.0 * SU_PER_GU, 0.0);
-    until(&mut t, 200, "at the rally point", |t| {
+    until(&mut t, 400, "at the rally point", |t| {
         t.status(order[0].0) == MoveStatus::Arrived
     });
     assert!(t.pos(order[0].0).distance(rally) < 32.0, "at {}", t.pos(order[0].0));
@@ -177,16 +177,16 @@ fn x_refunds_the_150_and_returns_the_three_recruits() {
     let (mut t, order) = workshop(3);
     let start = t.sim().tick() + 1;
     t.at(start, P1, build(RecruitKind::Plain));
-    t.at(start + 100, P1, production(ProductionCommand::CancelProduction));
+    t.at(start + 200, P1, production(ProductionCommand::CancelProduction));
     t.run_until(start);
     assert_eq!((bank(&t), t.sim().pool_counts(CS)), (BANK - PRICE, [0; 4]));
-    t.run_until(start + 100);
+    t.run_until(start + 200);
     assert_eq!(bank(&t), BANK, "refunded in full");
     assert_eq!(
         (reserved(&t), t.sim().free_units(CS, RecruitKind::Plain)),
         (Vec::new(), order.clone())
     );
-    t.run_until(start + FRAMES + 10);
+    t.run_until(start + FRAMES + 20);
     assert_eq!(produced(&t), []);
     assert_eq!(inside(&t), order);
 }

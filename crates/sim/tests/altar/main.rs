@@ -1,12 +1,12 @@
 //! The Altar (`factions/cults/augmentation.md > Altar`, `factions/cults/structures/README.md > Choosing Recruits,
 //! Release and Eject All`, `factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`): Cults
 //! infantry go in and are augmented there, by a serial queue paid as it is queued, through the gate, one test binary:
-//! - `orders`: Enhanced Constitution on a Militant, 25 Space Crystals and 48 ticks, out of side C
-//!   at 60 MaxHP with its damage; Both on a Recruit, 50 and 96; Improved Metabolism on a hurt Recruit; the unit of the
+//! - `orders`: Enhanced Constitution on a Militant, 25 Space Crystals and 96 ticks, out of side C
+//!   at 60 MaxHP with its damage; Both on a Recruit, 50 and 192; Improved Metabolism on a hurt Recruit; the unit of the
 //!   type and state that entered first first;
 //! - `refusals`: an Augmentation the unit has, no such unit, a full queue, too few Space Crystals, a building that
 //!   takes no order;
-//! - `release`: a Release, free, lets a unit of a type and a state out unchanged 4 ticks later, a fully augmented one
+//! - `release`: a Release, free, lets a unit of a type and a state out unchanged 8 ticks later, a fully augmented one
 //!   too, and Eject All the units no order reserves;
 //! - `cancel`: X gives the last order's Space Crystals back and its unit to the pool;
 //! - `destruction`: everyone comes out, unaugmented mid-augmentation, every order refunded;
@@ -116,7 +116,7 @@ fn filled(kinds: &[ObjectKind], augmented: &[(usize, RecruitKind)]) -> (TestSim,
 fn fill(t: &mut TestSim, building: ObjectId, count: usize) {
     let start = t.sim().tick();
     while inside(t, building).len() < count {
-        assert!(t.sim().tick() < start + 200, "{} are in", inside(t, building).len());
+        assert!(t.sim().tick() < start + 400, "{} are in", inside(t, building).len());
         step_checked(t);
     }
 }
@@ -312,7 +312,7 @@ fn hurt(t: &mut TestSim, unit: ObjectId, below: f32) -> f32 {
     t.order_at(now + 1, P2, &[raider], OrderKind::Attack(unit), false);
     run_checked(t, now + 1);
     while hp(t, unit).0 > below {
-        assert!(t.sim().tick() < now + 300, "never hit enough");
+        assert!(t.sim().tick() < now + 600, "never hit enough");
         step_checked(t);
     }
     remove_at(t, t.sim().tick() + 1, raider);

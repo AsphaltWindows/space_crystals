@@ -90,7 +90,7 @@ fn driving_north_it_screeches_north_east_at_once_and_drives_on() {
     let facing = |t: &TestSim| t.sim().object(pm).expect("driving").facing;
     let mut last = facing(&t);
     loop {
-        assert!(t.sim().tick() < start + 200, "it turns north");
+        assert!(t.sim().tick() < start + 400, "it turns north");
         t.step();
         let now = facing(&t);
         if (now - NORTH).abs() < degrees_to_radians(3.0) && now == last {
@@ -101,7 +101,7 @@ fn driving_north_it_screeches_north_east_at_once_and_drives_on() {
     let heading = last;
     // Two ticks on, as it drives on north: the Recruits come in in the next, the cast is the one after.
     let here = t.sim().object(pm).expect("driving").pos;
-    let then = |degrees: f32, distance: f32| off(here + 12.0 * facing_vector(heading), heading, degrees, distance);
+    let then = |degrees: f32, distance: f32| off(here + 6.0 * facing_vector(heading), heading, degrees, distance);
     let tick = t.sim().tick() + 1;
     for (degrees, distance) in [(20.0, 200.0), (60.0, 250.0), (-30.0, 150.0)] {
         t.spawn_unit_at(tick, RECRUIT, P2, then(degrees, distance));
@@ -135,7 +135,7 @@ fn driving_north_it_screeches_north_east_at_once_and_drives_on() {
         [OrderKind::Move(Target::Point(Vec2::new(700.0, 100.0)))],
         "its Move kept"
     );
-    t.run_until(c + 10);
+    t.run_until(c + 20);
     let o = t.sim().object(pm).expect("driving");
     assert!(
         o.pos.y < pos.y - 30.0 && (o.facing - heading).abs() < 0.01,
@@ -165,7 +165,7 @@ fn a_point_behind_it_curves_it_round_to_screech_then_it_stands() {
     );
     let mut track: Vec<(Tick, Vec2, f32, u32)> = vec![];
     while screeches(&t).is_empty() {
-        assert!(t.sim().tick() < c + 400, "it comes round");
+        assert!(t.sim().tick() < c + 800, "it comes round");
         let o = t.sim().object(pm).expect("on the map");
         track.push((t.sim().tick(), o.pos, o.facing, energy(&t, pm)));
         t.step();
@@ -178,7 +178,7 @@ fn a_point_behind_it_curves_it_round_to_screech_then_it_stands() {
     assert!(turned > std::f32::consts::FRAC_PI_2, "turned {turned}");
     assert!(track.windows(2).any(|w| w[0].1 != w[1].1), "it drove");
     let moving_and_turning = track.windows(2).filter(|w| w[0].1 != w[1].1 && w[0].2 != w[1].2);
-    assert!(moving_and_turning.count() > 10, "it turns as it drives");
+    assert!(moving_and_turning.count() > 20, "it turns as it drives");
     // The screech came as the direction came within 45° of its facing, not before.
     let off = |pos: Vec2, facing: f32| wrap_angle(vector_angle(at - pos) - facing).abs();
     assert!(off(pos, last_facing) <= HALF_ARC, "within its arc then");
@@ -193,9 +193,9 @@ fn a_point_behind_it_curves_it_round_to_screech_then_it_stands() {
     assert_eq!(energy(&t, pm) + 100 * ONE, charged + A_TICK, "spent at the screech");
     // It stands, its order over.
     assert_eq!(orders(&t, pm), [], "no order left");
-    t.run_until(tick + 30);
+    t.run_until(tick + 60);
     let stopped = t.sim().object(pm).expect("on the map").pos;
-    t.run_until(tick + 40);
+    t.run_until(tick + 80);
     assert_eq!(t.sim().object(pm).expect("on the map").pos, stopped, "standing");
     assert_eq!(orders(&t, pm), []);
     assert_eq!(screeches(&t).len(), 1, "once");
@@ -245,7 +245,7 @@ fn the_order_is_dropped_when_its_energy_is_gone_before_its_turn() {
             .collect::<Vec<_>>()
     };
     while dropped(&t).is_empty() {
-        assert!(t.sim().tick() < c + 400, "it comes round");
+        assert!(t.sim().tick() < c + 800, "it comes round");
         t.step();
     }
     let tick = dropped(&t)[0];

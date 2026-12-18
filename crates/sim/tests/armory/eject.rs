@@ -16,13 +16,13 @@ fn eject_all_leaves_the_reserved_recruits_inside() {
     t.at(start + 1, P1, eject_all(&[A1]));
     run_checked(&mut t, start + 1);
     assert_eq!(reserved(&t, A1), [[order[0]], [order[1]]]);
-    run_for(&mut t, 24);
+    run_for(&mut t, 48);
     let ejected: Vec<ObjectId> = exits(&t).iter().map(|&(_, unit)| unit).collect();
     assert_eq!(ejected, order[2..]);
     assert_eq!(inside(&t, A1), order[..2]);
     assert_eq!(produced(&t), [], "still training");
     assert_eq!(validate(&t, eject_all(&[A1])), Err(Reject::NothingInside));
-    run_for(&mut t, 64);
+    run_for(&mut t, 128);
     let trained: Vec<ObjectId> = produced(&t).iter().map(|&(_, _, unit)| unit).collect();
     assert_eq!(trained, order[..2]);
     assert!(inside(&t, A1).is_empty());
@@ -33,10 +33,10 @@ fn a_trained_unit_waits_for_the_units_ready_before_it() {
     let (mut t, order) = filled(10);
     let start = t.sim().tick() + 1;
     t.at(start, P1, train(&[A1], RecruitKind::Plain));
-    t.at(start + 25, P1, eject_all(&[A1]));
-    run_checked(&mut t, start + 25);
+    t.at(start + 50, P1, eject_all(&[A1]));
+    run_checked(&mut t, start + 50);
     while produced(&t).is_empty() {
-        assert!(t.sim().tick() < start + 300, "{} are out", exits(&t).len());
+        assert!(t.sim().tick() < start + 600, "{} are out", exits(&t).len());
         step_checked(&mut t);
     }
     let ejected: Vec<ObjectId> = exits(&t).iter().map(|&(_, unit)| unit).collect();
@@ -45,6 +45,6 @@ fn a_trained_unit_waits_for_the_units_ready_before_it() {
         panic!("one Militant: {:?}", produced(&t));
     };
     assert_eq!(militant, order[0]);
-    assert!(trained > start + 31, "it waited for the doorway: {trained}");
+    assert!(trained > start + 63, "it waited for the doorway: {trained}");
     assert!(exits(&t).iter().all(|&(tick, _)| tick < trained));
 }

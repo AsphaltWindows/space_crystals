@@ -99,7 +99,7 @@ fn its_site_has_its_rally_point_from_its_placement_and_keeps_it() {
 }
 
 /// Build three Seekers without touching the rally: each drives to the rally point area; the doorway never stalls.
-/// Six Recruits inside queue three Seekers at once: each comes out 320 frames after the one before, never held back
+/// Six Recruits inside queue three Seekers at once: each comes out 640 ticks after the one before, never held back
 /// by its doorway (the building never waits, `ProductionStatus::waiting`), and drives to its default rally point:
 /// the first stops on it; the second and third, the point taken, park at the free spot nearest it
 /// (`parking.rs`), all out of the doorway (measured: beside the first, 55 su north and south of it and 8
@@ -125,7 +125,7 @@ fn three_seekers_drive_to_the_rally_point_area_and_the_doorway_never_stalls() {
         [ticks[0], ticks[0] + FRAMES, ticks[0] + 2 * FRAMES],
         "one after the other"
     );
-    run_for(&mut t, 120);
+    run_for(&mut t, 240);
     assert_eq!(t.sim().production_status(CS), None, "its queue done");
     for (i, &(_, seeker)) in seekers.iter().enumerate() {
         let o = t.sim().object(seeker).expect("on the map");

@@ -2,7 +2,7 @@
 //! Armory's pool path as data, whose trained vehicle is two
 //! Recruits and drives out of the doorway of side C on its FixedTurnRadiusMovement, one test binary:
 //! - `training`: Q needs two free Recruits of its kind, pays 75 Space Crystals and
-//!   reserves the two inside the longest; 320 ticks later the first comes out a Seeker, the second gone into it, and
+//!   reserves the two inside the longest; 640 ticks later the first comes out a Seeker, the second gone into it, and
 //!   drives to the rally point; ten Recruits queue five Seekers and a sixth is refused; X gives both Recruits and the
 //!   Space Crystals back; a Release lets a Recruit out as at the Airstrip; a right-click on it is a Recruit's Enter;
 //! - `exit`: the Seeker appears half inside the middle of side C, facing out, its box turned with it whichever way the
@@ -53,11 +53,11 @@ const JUNKYARD: ObjectKind = ObjectKind::Junkyard;
 
 /// `factions/cults/structures/junkyard.md > Placeholder stats`: the Seeker's price.
 const PRICE: u32 = 75;
-const FRAMES: Tick = 320;
+const FRAMES: Tick = sc_sim::units::secs(20.0);
 
 /// The Seeker's MaxHP and ForwardMaxSpeed (`factions/cults/units/seeker.md > Placeholder stats`).
 const SEEKER_HP: f32 = 120.0;
-const TOP: f32 = 8.0;
+const TOP: f32 = sc_sim::units::per_sec(128.0);
 
 /// The Junkyard of [`base`].
 const CS: ObjectId = ObjectId(1);
@@ -126,7 +126,7 @@ fn filled(count: u32) -> (TestSim, Vec<ObjectId>) {
 fn fill(t: &mut TestSim, building: ObjectId, count: usize) {
     let start = t.sim().tick();
     while inside(t, building).len() < count {
-        assert!(t.sim().tick() < start + 300, "{} are in", inside(t, building).len());
+        assert!(t.sim().tick() < start + 2 * 300, "{} are in", inside(t, building).len());
         step_checked(t);
     }
 }

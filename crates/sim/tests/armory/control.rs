@@ -15,7 +15,7 @@ const ARMORY_2: ObjectId = ObjectId(2);
 /// Player 1's Recruitment Hall (1) at tiles (4, 4) to (7, 7), its exit on the west side, and an Armory (2) at tiles
 /// (1, 9) to (3, 10), its entrance, B, facing east, on a 30 × 22 map, with a Storage (3), which keeps player 1 in the
 /// game when the others go, and [`BANK`] Space Crystals. The Hall's first Recruit is ordered into the Armory as it
-/// comes out; this returns it once it is inside, still the Hall's only Recruit (the next one comes 192 ticks after the
+/// comes out; this returns it once it is inside, still the Hall's only Recruit (the next one comes 384 ticks after the
 /// first, and is in production meanwhile).
 fn hall_and_armory() -> (TestSim, ObjectId) {
     let mut t = cults(&flat(30, 22))
@@ -26,7 +26,7 @@ fn hall_and_armory() -> (TestSim, ObjectId) {
     t.without_auto_targeting();
     t.debug_at(1, crystals(P1, BANK));
     while produced(&t).is_empty() {
-        assert!(t.sim().tick() < 250, "the Hall's first Recruit");
+        assert!(t.sim().tick() < 500, "the Hall's first Recruit");
         step_checked(&mut t);
     }
     let [(_, HALL, recruit)] = produced(&t)[..] else {
@@ -61,7 +61,7 @@ fn unit_control_is_unchanged_through_training() {
     let start = t.sim().tick() + 1;
     t.at(start, P1, train(&[ARMORY_2], RecruitKind::Plain));
     while !produced(&t).iter().any(|&(_, producer, _)| producer == ARMORY_2) {
-        assert!(t.sim().tick() < start + 40, "training");
+        assert!(t.sim().tick() < start + 80, "training");
         step_checked(&mut t);
         assert_eq!(
             (hall(&t).usage, unit_control(&t, P1)),
@@ -72,7 +72,7 @@ fn unit_control_is_unchanged_through_training() {
     }
     let o = t.sim().object(recruit).expect("out");
     assert_eq!((o.kind, &o.lineage[..]), (MILITANT, &[HALL][..]));
-    run_for(&mut t, 16);
+    run_for(&mut t, 32);
     assert_eq!((hall(&t).usage, unit_control(&t, P1)), before);
 }
 
@@ -88,8 +88,8 @@ fn a_militant_trained_of_a_destroyed_halls_recruit_is_an_orphan() {
     assert_eq!(unit_control(&t, P1), (1, 0));
     let start = gone + 1;
     t.at(start, P1, train(&[ARMORY_2], RecruitKind::Plain));
-    run_checked(&mut t, start + 31);
-    assert_eq!(produced(&t).last(), Some(&(start + 31, ARMORY_2, recruit)));
+    run_checked(&mut t, start + 63);
+    assert_eq!(produced(&t).last(), Some(&(start + 63, ARMORY_2, recruit)));
     let o = t.sim().object(recruit).expect("out");
     assert_eq!(
         (o.kind, &o.lineage[..]),

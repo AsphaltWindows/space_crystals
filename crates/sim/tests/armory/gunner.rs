@@ -35,12 +35,12 @@ fn gunworks_of(t: &TestSim, player: PlayerId) -> Vec<ObjectId> {
 }
 
 /// W stays greyed until a Gunworks is complete. Then a Gunner
-/// costs 40 Space Crystals and 32 frames. With three Recruits pooled and no Gunworks, the gate refuses W and a W sent
+/// costs 40 Space Crystals and 2 s. With three Recruits pooled and no Gunworks, the gate refuses W and a W sent
 /// anyway changes nothing; another player's Gunworks doesn't count. Once player 1's stands, W pays 40 Space Crystals
-/// and reserves the Recruit that entered first; it comes out of side C as a Gunner 32 ticks later, the same unit
+/// and reserves the Recruit that entered first; it comes out of side C as a Gunner 2 s later, the same unit
 /// (`SimEvent::KindChanged`).
 #[test]
-fn w_trains_a_gunner_in_32_ticks_once_a_gunworks_stands() {
+fn w_trains_a_gunner_in_2_seconds_once_a_gunworks_stands() {
     let (mut t, order) = filled(3);
     let w = || train_gunner(&[A1], RecruitKind::Plain);
     assert_eq!(validate(&t, w()), Err(Reject::Requires(GUNWORKS)));
@@ -67,14 +67,10 @@ fn w_trains_a_gunner_in_32_ticks_once_a_gunworks_stands() {
         kind: GUNNER,
     };
     assert!(t.events().iter().any(|(tick, e)| *tick == start && *e == queued));
-    run_checked(&mut t, start + 30);
+    run_checked(&mut t, start + 62);
     assert_eq!(produced(&t), [], "training");
     step_checked(&mut t);
-    assert_eq!(
-        produced(&t),
-        [(start + 31, A1, order[0])],
-        "32 ticks, the command's first"
-    );
+    assert_eq!(produced(&t), [(start + 63, A1, order[0])], "2 s, the command's first");
     let gunner = t.sim().object(order[0]).expect("out");
     assert_eq!(gunner.kind, GUNNER);
     assert!(
@@ -87,7 +83,7 @@ fn w_trains_a_gunner_in_32_ticks_once_a_gunworks_stands() {
         from: RECRUIT,
         to: GUNNER,
     };
-    assert!(t.events().iter().any(|(tick, e)| *tick == start + 31 && *e == changed));
+    assert!(t.events().iter().any(|(tick, e)| *tick == start + 63 && *e == changed));
     assert_eq!(inside(&t, A1), order[1..]);
     assert_eq!(bank(&t, P1), BANK - 40);
 }
@@ -112,15 +108,15 @@ fn losing_the_last_gunworks_keeps_the_queued_gunners() {
     assert_eq!(reserved(&t, A1), [[order[0]], [order[1]]]);
     assert_eq!(bank(&t, P1), BANK - 80);
 
-    remove_at(&mut t, start + 5, works[0]);
-    run_checked(&mut t, start + 5);
+    remove_at(&mut t, start + 10, works[0]);
+    run_checked(&mut t, start + 10);
     assert_eq!(
         validate(&t, train_gunner(&[A1], RecruitKind::Plain)),
         Ok(()),
         "the other counts"
     );
-    remove_at(&mut t, start + 10, works[1]);
-    run_checked(&mut t, start + 10);
+    remove_at(&mut t, start + 20, works[1]);
+    run_checked(&mut t, start + 20);
     assert!(!t.sim().requirement_met(P1, GUNWORKS));
     assert_eq!(
         validate(&t, train_gunner(&[A1], RecruitKind::Plain)),
@@ -131,14 +127,14 @@ fn losing_the_last_gunworks_keeps_the_queued_gunners() {
         Ok(()),
         "a Militant needs none"
     );
-    t.at(start + 11, P1, train_gunner(&[A1], RecruitKind::Plain));
-    run_checked(&mut t, start + 11);
+    t.at(start + 22, P1, train_gunner(&[A1], RecruitKind::Plain));
+    run_checked(&mut t, start + 22);
     assert_eq!(reserved(&t, A1).len(), 2, "the third refused");
     assert_eq!(bank(&t, P1), BANK - 80, "nothing refunded");
     let cancelled = (t.events().iter()).any(|(_, e)| matches!(e, SimEvent::ProductionCancelled { .. }));
     assert!(!cancelled, "nothing cancelled");
 
-    run_for(&mut t, 100);
+    run_for(&mut t, 200);
     let out: Vec<ObjectId> = produced(&t).iter().map(|&(_, _, unit)| unit).collect();
     assert_eq!(out, order[..2], "both queued Gunners trained, in order");
     for &unit in &order[..2] {

@@ -3,13 +3,13 @@
 
 use super::*;
 use sc_sim::buffs::Buff;
-use sc_sim::{AreaAbility, Target};
+use sc_sim::{AreaAbility, Target, secs};
 
 /// `factions/cults/units/prayer_mobile.md > Placeholder stats`: Inspire's 75 energy, and its 10 s in ticks.
 const INSPIRE_COST: u32 = 75;
-const INSPIRE_TICKS: Tick = 160;
+const INSPIRE_TICKS: Tick = secs(10.0);
 /// 4 s, in ticks.
-const FOUR_S: Tick = 64;
+const FOUR_S: Tick = secs(4.0);
 
 /// Unit `id`'s buffs.
 fn buffs(t: &TestSim, id: u32) -> Vec<Buff> {
@@ -62,7 +62,7 @@ fn an_inspired_disciple_s_illusions_move_at_its_speed_and_lose_the_buff_with_it(
     let charged = |t: &TestSim| {
         (t.sim().object(ObjectId(2)).and_then(sc_sim::energy::of)).is_some_and(|e| e.0 >= INSPIRE_COST as f32)
     };
-    step_until(&mut t, 4800, "the vehicle charged", charged);
+    step_until(&mut t, 9600, "the vehicle charged", charged);
     let c = t.sim().tick() + 1;
     let inspire = Command::Cast {
         casters: ids(&[2]),
@@ -130,7 +130,7 @@ fn a_move_then_shift_f_casts_mirage_on_arrival() {
     let to = Vec2::new(AT.x + 6.0 * GU, AT.y);
     order(&mut t, 1, P1, &[1], move_to(to.x, to.y));
     queue_mirage(&mut t, 1, &[1]);
-    step_until(&mut t, 600, "the queued Mirage", |t| !mirages(t).is_empty());
+    step_until(&mut t, 1200, "the queued Mirage", |t| !mirages(t).is_empty());
     let cast = mirages(&t);
     let [(tick, disciple, made)] = &cast[..] else {
         panic!("one Mirage: {cast:?}");
@@ -164,7 +164,7 @@ fn a_queued_mirage_without_the_energy_is_dropped_with_the_refusal_feedback() {
         "the gate leaves the energy to its turn"
     );
     queue_mirage(&mut t, 2, &[1]);
-    step_until(&mut t, 600, "the Mirage dropped", |t| !dropped(t).is_empty());
+    step_until(&mut t, 1200, "the Mirage dropped", |t| !dropped(t).is_empty());
     let [(tick, unit, kind)] = dropped(&t)[..].try_into().expect("one dropped");
     assert_eq!((unit, kind), (1, OrderKind::Mirage));
     assert!(t.pos(1).distance(to) < 1.0, "on arrival, tick {tick}");

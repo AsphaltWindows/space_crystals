@@ -2,7 +2,7 @@
 //! illusions go, what they start with, what the gate asks of it, and a recast.
 
 use super::*;
-use sc_sim::{Augmentation, DebugCommand};
+use sc_sim::{Augmentation, DebugCommand, secs};
 
 /// Select a Disciple with at least 50 energy and press F: four illusions appear north, east, south and west of it, and
 /// energy drops by 50, as far as the sim goes. The Disciple starts at its 50 (`> Placeholder stats`) and casts in
@@ -83,7 +83,7 @@ fn an_illusion_starts_with_its_parent_s_hp_max_hp_and_speed_augmentations_includ
     t.run(1);
     let full = max_hp(&t, 1).expect("destructible");
     assert!(full > 40.0, "EnhancedConstitution's MaxHP: {full}");
-    step_until(&mut t, 100, "two hits", |t| hits_on(t, 1).len() == 2);
+    step_until(&mut t, 200, "two hits", |t| hits_on(t, 1).len() == 2);
     let now = t.sim().tick();
     order(&mut t, now + 1, P2, &[2], OrderKind::Stop);
     cast(&mut t, now + 2, &[1]);
@@ -186,7 +186,7 @@ fn f_while_channelling_ends_the_channel_and_replaces_the_set() {
     let lingering = t.sim().clouds().list()[0].members[0];
     assert_eq!(
         (lingering.id, lingering.until),
-        (ObjectId(1), Some(recast + 24)),
+        (ObjectId(1), Some(recast + secs(1.5))),
         "its cloud lingers"
     );
     assert!(!stands(&t, 1), "the Disciple idles");

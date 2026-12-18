@@ -30,7 +30,7 @@ fn the_recruits_go_in_at_b_and_eject_all_lets_them_out_of_c_one_by_one() {
     let start = t.sim().tick() + 1;
     t.at(start, P1, eject_all(&[S1]));
     while exits(&t).len() < 3 {
-        assert!(t.sim().tick() < start + 200, "they come out");
+        assert!(t.sim().tick() < start + 400, "they come out");
         let before = exits(&t).len();
         step_checked(&mut t);
         if exits(&t).len() > before {
@@ -47,7 +47,7 @@ fn the_recruits_go_in_at_b_and_eject_all_lets_them_out_of_c_one_by_one() {
         "one at a time: {out:?}"
     );
     assert!(inside(&t, S1).is_empty());
-    run_for(&mut t, 60);
+    run_for(&mut t, 120);
     for unit in order {
         let o = t.sim().object(unit).expect("on the map");
         assert!(o.pos.x < EXIT.x, "{unit:?} stopped west of side C, at {}", o.pos);
@@ -78,13 +78,13 @@ fn a_release_sends_out_one_recruit_of_its_kind_the_first_in_first() {
     run_checked(&mut t, start);
     assert_eq!(exits(&t), [(start, plain[0])], "the first in, out at once");
     assert!(in_the_exit(t.sim().object(plain[0]).unwrap().pos));
-    run_for(&mut t, 30);
+    run_for(&mut t, 60);
     let again = t.sim().tick() + 1;
     t.at(again, P1, release_one(&[S1], Plain));
     run_checked(&mut t, again);
     assert_eq!(exits(&t)[1..], [(again, plain[1])]);
     assert_eq!(validate(&t, release_one(&[S1], Plain)), Err(Reject::NoRecruit(Plain)));
-    run_for(&mut t, 30);
+    run_for(&mut t, 60);
     let third = t.sim().tick() + 1;
     t.at(third, P1, release_one(&[S1], Constitution));
     run_checked(&mut t, third);
@@ -94,7 +94,7 @@ fn a_release_sends_out_one_recruit_of_its_kind_the_first_in_first() {
     assert_eq!(left, [Metabolism]);
     let before = energy(&t, S1);
     step_checked(&mut t);
-    assert_eq!(energy(&t, S1) - before, 1024, "one inside");
+    assert_eq!(energy(&t, S1) - before, ONE / 4 / TPS, "one inside");
 }
 
 /// Only Recruits can participate, and the Recruit capacity is 8: a Militant's Enter is refused (`Reject::NotAccepted`),
@@ -136,8 +136,8 @@ fn its_destruction_lets_the_recruits_out_and_its_energy_goes_with_it() {
     charge(&mut t, 80);
     let c = t.sim().tick() + 1;
     t.at(c, P1, cast(&[S1], Q, AT));
-    remove_at(&mut t, c + 10, S1);
-    run_checked(&mut t, c + 10);
+    remove_at(&mut t, c + 20, S1);
+    run_checked(&mut t, c + 20);
     assert!(t.sim().object(S1).is_none(), "destroyed");
     let mut evacuated: Vec<ObjectId> = (t.events().iter())
         .filter_map(|(_, e)| match *e {
@@ -155,7 +155,7 @@ fn its_destruction_lets_the_recruits_out_and_its_energy_goes_with_it() {
     }
     assert_eq!(buffs(&t, healing), buff(Q, c + Q_TICKS), "kept");
     let hp_then = hp(&t, healing).0;
-    run_for(&mut t, 16);
+    run_for(&mut t, TPS);
     assert_eq!(hp(&t, healing).0, hp_then + 2.0, "2 HP a second still");
     let again = spawn_structure(&mut t, SHRINE, P1, tile(20, 14));
     assert_eq!(energy(&t, again), 0, "the energy went with the Shrine");

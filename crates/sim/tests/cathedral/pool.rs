@@ -10,7 +10,7 @@ const FOOTPRINT: (Vec2, Vec2) = (Vec2::new(768.0, 640.0), Vec2::new(960.0, 768.0
 
 /// `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`
 #[test]
-fn a_release_lets_a_recruit_out_unchanged_after_4_ticks() {
+fn a_release_lets_a_recruit_out_unchanged_after_8_ticks() {
     let mut t = base().start();
     t.without_auto_targeting();
     t.debug_at(1, crystals(P1, BANK));
@@ -34,10 +34,10 @@ fn a_release_lets_a_recruit_out_unchanged_after_4_ticks() {
         Err(Reject::NoRecruit(RecruitKind::Constitution)),
         "the second press is greyed"
     );
-    run_checked(&mut t, start + 2);
+    run_checked(&mut t, start + 6);
     assert!(exits(&t).is_empty());
     step_checked(&mut t);
-    assert_eq!(exits(&t), [(start + 3, constitution)], "4 ticks");
+    assert_eq!(exits(&t), [(start + 7, constitution)], "8 ticks: ¼ s");
     let o = t.sim().object(constitution).expect("out");
     assert_eq!(
         (o.kind, o.augmentation, o.energy),
@@ -58,7 +58,7 @@ fn eject_all_leaves_the_reserved_recruits_inside() {
     t.at(start + 1, P1, eject_all(&[C1]));
     run_checked(&mut t, start + 1);
     assert_eq!(reserved(&t, C1), [[order[0]], [order[1]]]);
-    run_for(&mut t, 24);
+    run_for(&mut t, 48);
     let ejected: Vec<ObjectId> = exits(&t).iter().map(|&(_, unit)| unit).collect();
     assert_eq!(ejected, order[2..]);
     assert_eq!(inside(&t, C1), order[..2]);
@@ -100,7 +100,7 @@ fn ten_queued_fill_the_cathedral_and_an_eleventh_recruit_is_refused() {
         })
     };
     while !failed(&t) {
-        assert!(t.sim().tick() < start + 60, "the eleventh's Enter fails");
+        assert!(t.sim().tick() < start + 120, "the eleventh's Enter fails");
         step_checked(&mut t);
     }
     assert!(
@@ -141,10 +141,10 @@ fn a_cathedral_destroyed_lets_everyone_out_a_trained_disciple_a_disciple() {
         status.is_some_and(|status| status.waiting && status.entry == sc_sim::QueueEntry::Unit(DISCIPLE))
     };
     while !waiting(&t) {
-        assert!(t.sim().tick() < start + FRAMES + 40, "the first Disciple training");
+        assert!(t.sim().tick() < start + FRAMES + 80, "the first Disciple training");
         step_checked(&mut t);
     }
-    run_for(&mut t, 8);
+    run_for(&mut t, 16);
     assert_eq!(
         exits(&t).iter().map(|&(_, unit)| unit).collect::<Vec<_>>(),
         [in_doorway]
@@ -168,8 +168,8 @@ fn a_cathedral_destroyed_lets_everyone_out_a_trained_disciple_a_disciple() {
     );
     assert_eq!(
         energy(&t, trained),
-        Some(50.031_25),
-        "its start and a tick's 0.5 / 16: trained before the energy step (`sc_sim::energy`)"
+        Some(50.015_625),
+        "its start and a tick's 0.5 / 32: trained before the energy step (`sc_sim::energy`)"
     );
     for unit in [training, free] {
         let o = t.sim().object(unit).expect("evacuated");
@@ -201,7 +201,7 @@ fn a_cathedral_destroyed_lets_everyone_out_a_trained_disciple_a_disciple() {
         .map(|(_, e)| e)
         .collect();
     assert_eq!(cancellations, [&cancelled]);
-    run_for(&mut t, 64);
+    run_for(&mut t, 128);
     assert!(produced(&t).is_empty(), "evacuated, not produced");
     assert!(!t.events().iter().any(|(_, e)| matches!(e, SimEvent::Died { .. })));
     assert!(t.sim().held().next().is_none());
@@ -231,7 +231,7 @@ fn a_right_click_on_the_cathedral_is_enter_for_a_recruit_damaged_or_not() {
     );
     let damaged = |t: &TestSim| t.sim().object(C1).is_some_and(|o| o.hp < o.max_hp());
     while !damaged(&t) {
-        assert!(t.sim().tick() < 120, "the enemy Recruit hits the Cathedral");
+        assert!(t.sim().tick() < 240, "the enemy Recruit hits the Cathedral");
         step_checked(&mut t);
     }
     assert_eq!(

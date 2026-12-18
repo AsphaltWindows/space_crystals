@@ -60,7 +60,7 @@ fn the_illusions_mirror_the_channel_without_a_cloud_and_stop_alone_or_with_it() 
     let south = t.sim().tick() + 1;
     let away = AT + Vec2::new(0.0, 5.0 * GU);
     order(&mut t, south, P1, &[4], OrderKind::Move(Target::Point(away)));
-    t.run(40);
+    t.run(80);
     assert!(t.pos(4).y > AT.y + 2.0 * GU, "its own walk: {}", t.pos(4));
 }
 
@@ -83,7 +83,7 @@ fn the_five_show_the_parent_s_energy_draining_and_regenerating_together() {
     };
     assert_eq!(five(&t), A_TICK, "the cast's");
     let mut last = five(&t);
-    for _ in 0..20 {
+    for _ in 0..40 {
         step_checked(&mut t);
         let now = five(&t);
         assert_eq!(now - last, A_TICK, "regenerating");
@@ -94,12 +94,12 @@ fn the_five_show_the_parent_s_energy_draining_and_regenerating_together() {
     order(&mut t, channel, P1, &[1], OrderKind::Shroud);
     t.run_until(channel - 1);
     let mut last = five(&t);
-    for _ in 0..20 {
+    for _ in 0..40 {
         step_checked(&mut t);
         let now = five(&t);
         assert!(now < last, "draining together: {last} to {now}");
         assert!(
-            (last - now - (5.0 - 0.5) / 16.0).abs() < 1e-4,
+            (last - now - (5.0 - 0.5) / sc_sim::TICKS_PER_SECOND as f32).abs() < 1e-4,
             "a tick's drain: {}",
             last - now
         );
@@ -110,7 +110,7 @@ fn the_five_show_the_parent_s_energy_draining_and_regenerating_together() {
     order(&mut t, stop, P1, &[1], OrderKind::Stop);
     t.run_until(stop);
     let mut last = five(&t);
-    for _ in 0..20 {
+    for _ in 0..40 {
         step_checked(&mut t);
         let now = five(&t);
         assert_eq!(now - last, A_TICK, "regenerating together");

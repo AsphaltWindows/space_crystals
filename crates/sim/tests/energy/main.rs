@@ -17,7 +17,7 @@ const DISCIPLE: ObjectKind = ObjectKind::Disciple;
 
 /// A point of energy in `Object::energy`'s units, and what 0.5 a second adds in a tick.
 const ONE: u32 = sc_sim::energy::ONE;
-const A_TICK: u32 = 2048;
+const A_TICK: u32 = ONE / (2 * sc_sim::units::TICKS_PER_SECOND);
 
 fn point(x: f32, y: f32) -> SpawnAt {
     SpawnAt::Point(Vec2::new(x, y))

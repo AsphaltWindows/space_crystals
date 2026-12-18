@@ -75,7 +75,7 @@ fn an_armory_destroyed_mid_training_lets_its_recruits_out_and_refunds_every_entr
     assert_eq!(bank(&t, P1), BANK - 40);
     let pool: Vec<ObjectId> = order.iter().copied().filter(|&unit| unit != constitution).collect();
     assert_eq!(reserved(&t, A1), [[pool[0]], [constitution], [pool[1]]]);
-    let gone = start + 10;
+    let gone = start + 20;
     remove_at(&mut t, gone, A1);
     run_checked(&mut t, gone);
     assert_eq!(
@@ -114,7 +114,7 @@ fn an_armory_destroyed_mid_training_lets_its_recruits_out_and_refunds_every_entr
             },
         ]
     );
-    run_for(&mut t, 64);
+    run_for(&mut t, 128);
     assert!(produced(&t).is_empty() && exits(&t).is_empty());
     assert!(!t.events().iter().any(|(_, e)| matches!(e, SimEvent::Died { .. })));
     assert!(t.sim().held().next().is_none());
@@ -168,10 +168,10 @@ fn a_trained_militant_waiting_for_the_doorway_comes_out_a_militant_the_rest_refu
         status.is_some_and(|status| status.waiting && status.entry == sc_sim::QueueEntry::Unit(MILITANT))
     };
     while !waiting(&t) {
-        assert!(t.sim().tick() < start + 100, "the first Militant training");
+        assert!(t.sim().tick() < start + 200, "the first Militant training");
         step_checked(&mut t);
     }
-    run_for(&mut t, 8);
+    run_for(&mut t, 16);
     assert_eq!(
         exits(&t).iter().map(|&(_, unit)| unit).collect::<Vec<_>>(),
         [in_doorway]
@@ -241,7 +241,7 @@ fn a_trained_militant_waiting_for_the_doorway_comes_out_a_militant_the_rest_refu
         (o.kind, o.pos, o.mover.as_ref().unwrap().exit),
         (RECRUIT, doorway, None)
     );
-    run_for(&mut t, 64);
+    run_for(&mut t, 128);
     assert!(produced(&t).is_empty(), "evacuated, not produced");
     assert!(!t.events().iter().any(|(_, e)| matches!(e, SimEvent::Died { .. })));
     assert!(t.sim().held().next().is_none());

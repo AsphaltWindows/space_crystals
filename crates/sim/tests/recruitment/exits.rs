@@ -15,7 +15,7 @@ const WEST: Vec2 = Vec2::new(512.0, 640.0);
 /// side's middle) and which way it faced.
 fn next_spot(t: &mut TestSim) -> (Vec2, f32) {
     let before = made(t, HALL_ID).len();
-    for _ in 0..2000 {
+    for _ in 0..4000 {
         t.step();
         if let Some(&(_, unit)) = made(t, HALL_ID).get(before) {
             let o = t.sim().object(unit).expect("alive");
@@ -38,7 +38,7 @@ fn in_doorway(spot: Vec2) -> bool {
     (spot - WEST).perp_dot(inward) == 0.0 && (0.0..=12.5).contains(&depth)
 }
 
-/// Recruits always appear on side B: without a rally point the first leaves by it facing west, in tick 192, walks
+/// Recruits always appear on side B: without a rally point the first leaves by it facing west, in tick 384, walks
 /// straight out and stops there (`core/entities.md > Structure Type > Exit Doorway`), so the next one appears in the
 /// same doorway as far out as there is room.
 #[test]
@@ -81,11 +81,11 @@ fn the_hall_pauses_while_its_doorway_is_occupied() {
     let map = with_water(30, 20, |x, y| x == 7 && (8..=11).contains(&y));
     let mut t = cults(&map).spawn(HALL, Some(P1), tile(8, 8)).start();
     t.run(1);
-    // 96 tiles of its area are Recruitable: 200 ticks a Recruit.
+    // 96 tiles of its area are Recruitable: 400 ticks a Recruit.
     assert_eq!(hall_state(&t, HALL_ID).claimed, 96);
     let (first, _) = next_spot(&mut t);
     assert_eq!((first.y, first.x - WEST.x), (WEST.y, 12.0), "fully inside: {first}");
-    t.run(3 * 200);
+    t.run(3 * 400);
     assert_eq!(made(&t, HALL_ID).len(), 1, "one at a time");
     let status = t.sim().production_status(HALL_ID).expect("in production");
     assert!(status.waiting && status.progress == status.total, "{status:?}");

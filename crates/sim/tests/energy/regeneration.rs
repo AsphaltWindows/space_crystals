@@ -1,14 +1,14 @@
-//! Regeneration (`sc_sim::energy`): 0.5 a second, 2048 of `Object::energy`'s units a tick, from the start up to
+//! Regeneration (`sc_sim::energy`): 0.5 a second, `A_TICK` of `Object::energy`'s units a tick, from the start up to
 //! MaxEnergy, every tick after the one the unit came into the game in.
 
-use sc_sim::{Command, OrderKind};
+use sc_sim::{Command, OrderKind, secs};
 
 use super::*;
 
 /// Energy: start, cap and regeneration, exact in integers: a Disciple of the map's starts at
-/// 50, and each tick adds 2048 exactly; one spawned in tick 1 has its start at that tick's end, as an object a command
+/// 50, and each tick adds `A_TICK` exactly; one spawned in tick 1 has its start at that tick's end, as an object a command
 /// brings in regenerates from the next tick (`docs/architecture/tick-pipeline.md > Tick pipeline`). 150 points to go
-/// take each 4800 ticks, 300 s, to the tick, and then the energy stays at 200.
+/// take each 300 s, to the tick, and then the energy stays at 200.
 #[test]
 fn a_disciple_regenerates_from_50_to_200_in_300_seconds_exactly() {
     let mut t = cults().spawn(DISCIPLE, Some(P1), point(300.0, 300.0)).start();
@@ -26,7 +26,7 @@ fn a_disciple_regenerates_from_50_to_200_in_300_seconds_exactly() {
         t.step();
         assert_eq!(raw(&t, first), Some(50 * ONE + tick * A_TICK), "tick {tick}");
     }
-    t.run_until(4800);
+    t.run_until(secs(300.0));
     assert_eq!(raw(&t, first), Some(200 * ONE), "300 s after the start");
     assert_eq!(raw(&t, spawned), Some(200 * ONE - A_TICK), "a tick behind");
     t.step();
@@ -58,11 +58,15 @@ fn a_disciple_inside_a_garrison_regenerates_too() {
         },
     );
     while t.sim().held_unit(disciple).is_none() {
-        assert!(t.sim().tick() < 200, "it goes in");
+        assert!(t.sim().tick() < 400, "it goes in");
         t.step();
     }
     let entered = raw(&t, disciple).unwrap();
-    t.run(160);
+    t.run(secs(10.0));
     assert!(t.sim().held_unit(disciple).is_some(), "inside");
-    assert_eq!(raw(&t, disciple), Some(entered + 160 * A_TICK), "10 s inside: 5 points");
+    assert_eq!(
+        raw(&t, disciple),
+        Some(entered + secs(10.0) * A_TICK),
+        "10 s inside: 5 points"
+    );
 }

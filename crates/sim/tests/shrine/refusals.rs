@@ -37,7 +37,7 @@ fn a_point_out_of_sight_or_off_the_map_is_refused() {
     let gone = t.sim().tick() + 1;
     remove_at(&mut t, gone, scout);
     while sees(&t, far) {
-        assert!(t.sim().tick() < gone + 100, "out of sight");
+        assert!(t.sim().tick() < gone + 200, "out of sight");
         step_checked(&mut t);
     }
     assert_eq!(
@@ -115,7 +115,7 @@ fn a_cast_naming_two_shrines_casts_from_one() {
     run_checked(&mut t, now + 1);
     fill(&mut t, s2, 8);
     while energy(&t, s2) < 75 * ONE {
-        assert!(t.sim().tick() < now + 1000, "both charged");
+        assert!(t.sim().tick() < now + 2000, "both charged");
         step_checked(&mut t);
     }
     let c = t.sim().tick() + 1;
@@ -128,7 +128,7 @@ fn a_cast_naming_two_shrines_casts_from_one() {
     assert_eq!(energy(&t, s2), two - 75 * ONE + 2 * FULL, "then the second");
 }
 
-/// `factions/cults/units/recruit.md > Constructs`: a Shrine costs 200 Space Crystals and 480 frames (30 seconds)
+/// `factions/cults/units/recruit.md > Constructs`: a Shrine costs 200 Space Crystals and 30 seconds
 /// BaseConstructionTime (a placeholder), and requires a Temple. A Recruit's Build of a Shrine is refused while its
 /// player owns no Temple (`Reject::Requires`); once one stands it is taken, paid 200, and the site, under construction,
 /// casts nothing (`Reject::UnderConstruction`). Built, the Shrine starts at 0 energy.
@@ -161,7 +161,7 @@ fn recruits_build_a_shrine_with_a_temple_and_its_site_casts_nothing() {
             .map(|o| o.id)
     };
     while site(&t).is_none() {
-        assert!(t.sim().tick() < 300, "the site is laid");
+        assert!(t.sim().tick() < 600, "the site is laid");
         step_checked(&mut t);
     }
     let new = site(&t).unwrap();
@@ -171,7 +171,7 @@ fn recruits_build_a_shrine_with_a_temple_and_its_site_casts_nothing() {
         Err(Reject::UnderConstruction(new))
     );
     while !t.sim().object(new).unwrap().is_operational() {
-        assert!(t.sim().tick() < 1200, "built");
+        assert!(t.sim().tick() < 2400, "built");
         step_checked(&mut t);
     }
     assert_eq!(energy(&t, new), 0, "it starts at 0");

@@ -54,7 +54,7 @@ fn after_fervor_a_shrine_fills_to_250() {
     assert_eq!(a_second(&mut t), 8 * ONE * 5 / 16, "0.3125 a Recruit after it");
     let from = t.sim().tick();
     while energy(&t, S1) < 250 * ONE {
-        assert!(t.sim().tick() < from + 3000, "filled to {}", energy(&t, S1) / ONE);
+        assert!(t.sim().tick() < from + 6000, "filled to {}", energy(&t, S1) / ONE);
         step_checked(&mut t);
     }
     step_checked(&mut t);

@@ -33,7 +33,7 @@ fn illusions_use_no_unit_control_and_reveal_the_map_as_a_disciple_does() {
             2
         };
         order(&mut t, 2, P1, &[walker], OrderKind::Move(Target::Point(goal)));
-        for _ in 0..600 {
+        for _ in 0..1200 {
             step_checked(&mut t);
         }
         assert!(t.pos(walker).distance(goal) < 1.0, "#{walker} at {}", t.pos(walker));
@@ -73,7 +73,7 @@ fn an_illusion_takes_double_damage_a_release_s_share_too() {
     cast(&mut t, 1, &[1]);
     order(&mut t, 2, P2, &[2], OrderKind::Attack(ObjectId(1)));
     order(&mut t, 2, P2, &[3], OrderKind::Attack(ObjectId(5)));
-    step_until(&mut t, 100, "a hit on each", |t| {
+    step_until(&mut t, 200, "a hit on each", |t| {
         !hits_on(t, 1).is_empty() && !hits_on(t, 5).is_empty()
     });
     let now = t.sim().tick();
@@ -91,7 +91,7 @@ fn an_illusion_takes_double_damage_a_release_s_share_too() {
     order(&mut t, channel, P1, &[1], OrderKind::Shroud);
     order(&mut t, channel + 1, P2, &[2], OrderKind::Attack(ObjectId(1)));
     let released = |t: &TestSim| hits_on(t, 1).iter().any(|hit| hit.1 == 1);
-    step_until(&mut t, 100, "a release", released);
+    step_until(&mut t, 200, "a release", released);
     let release = t.sim().tick();
     let share = |t: &TestSim, id: u32| -> Vec<f32> {
         (hits_on(t, id).iter())
@@ -133,7 +133,7 @@ fn the_altar_refuses_illusions() {
     let all = [2, 3, 4, 5, 6];
     assert_eq!(validate(&t, P1, enter(&all)), Ok(()));
     t.at(2, P1, enter(&all));
-    step_until(&mut t, 300, "the Disciple in", |t| !t.sim().held_in(altar).is_empty());
+    step_until(&mut t, 600, "the Disciple in", |t| !t.sim().held_in(altar).is_empty());
     t.run(20);
     let inside: Vec<u32> = t.sim().held_in(altar).iter().map(|held| held.object.id.0).collect();
     assert_eq!(inside, [2], "the Disciple alone");
@@ -172,7 +172,7 @@ fn the_shrine_heals_illusions() {
     };
     t.at(2, P1, enter);
     order(&mut t, 2, P2, &[3], OrderKind::Attack(ObjectId(2)));
-    step_until(&mut t, 100, "two hits", |t| hits_on(t, 2).len() == 2);
+    step_until(&mut t, 200, "two hits", |t| hits_on(t, 2).len() == 2);
     let now = t.sim().tick();
     order(&mut t, now + 1, P2, &[3], OrderKind::Stop);
     cast(&mut t, now + 2, &[2]);
@@ -183,12 +183,12 @@ fn the_shrine_heals_illusions() {
         [12, 13, 14, 15].iter().all(|&id| hp(&t, id) == 37.0),
         "the parent's current HP"
     );
-    step_until(&mut t, 300, "the Shrine manned", |t| t.sim().held_in(shrine).len() == 8);
+    step_until(&mut t, 600, "the Shrine manned", |t| t.sim().held_in(shrine).len() == 8);
     let charged = |t: &TestSim| {
         let o = t.sim().object(shrine).expect("the Shrine");
         sc_sim::energy::of(o).is_some_and(|(energy, _)| energy >= 75.0)
     };
-    step_until(&mut t, 2000, "the Shrine charged", charged);
+    step_until(&mut t, 4000, "the Shrine charged", charged);
     let q = t.sim().tick() + 1;
     let heal = Command::Cast {
         casters: vec![shrine],
@@ -202,9 +202,13 @@ fn the_shrine_heals_illusions() {
         let o = t.sim().object(ObjectId(id)).expect("on the map");
         let kinds: Vec<BuffKind> = o.buffs.iter().map(|buff| buff.ability).collect();
         assert_eq!(kinds, [BuffKind::Area(AreaAbility::Perseverance)], "#{id}");
-        assert_eq!(hp(&t, id), 37.125, "#{id}: healed in the cast's tick");
+        assert_eq!(
+            hp(&t, id),
+            37.0 + 2.0 / sc_sim::TICKS_PER_SECOND as f32,
+            "#{id}: healed in the cast's tick"
+        );
     }
-    for _ in 0..80 {
+    for _ in 0..160 {
         step_checked(&mut t);
         let parent = hp(&t, 2);
         assert!(healed.iter().all(|&id| hp(&t, id) == parent), "tick {}", t.sim().tick());
@@ -229,7 +233,7 @@ fn an_illusion_dies_alone_and_its_parent_s_death_takes_the_rest() {
     order(&mut t, 2, P2, &[2, 3], OrderKind::Attack(ObjectId(5)));
     step_checked(&mut t);
     assert_eq!(illusions(&t, 1), [4, 5, 6, 7]);
-    step_until(&mut t, 200, "the east illusion dies", |t| {
+    step_until(&mut t, 400, "the east illusion dies", |t| {
         t.sim().object(ObjectId(5)).is_none()
     });
     let first = t.sim().tick();
@@ -246,7 +250,7 @@ fn an_illusion_dies_alone_and_its_parent_s_death_takes_the_rest() {
     );
     assert_eq!(illusions(&t, 1), [4, 6, 7], "the others stay");
     order(&mut t, first + 1, P2, &[2, 3], OrderKind::Attack(ObjectId(1)));
-    step_until(&mut t, 300, "the Disciple dies", |t| {
+    step_until(&mut t, 600, "the Disciple dies", |t| {
         t.sim().object(ObjectId(1)).is_none()
     });
     let death = t.sim().tick();

@@ -41,9 +41,8 @@ const GU: f32 = 64.0;
 const AT: Vec2 = Vec2::new(672.0, 672.0);
 /// `factions/cults/units/disciple.md > Placeholder stats > Mirage numbers`: Cost 50 energy.
 const COST: f32 = 50.0;
-/// The Disciple's regeneration in a tick, points: 0.5 energy per second (`> Placeholder stats`), 2,048 units of
-/// `sc_sim::energy::ONE`.
-const A_TICK: f32 = 1.0 / 32.0;
+/// The Disciple's regeneration in a tick, points: 0.5 energy per second (`> Placeholder stats`).
+const A_TICK: f32 = 0.5 / sc_sim::TICKS_PER_SECOND as f32;
 
 fn point(x: f32, y: f32) -> SpawnAt {
     SpawnAt::Point(Vec2::new(x, y))
@@ -226,8 +225,8 @@ fn step_until(t: &mut TestSim, ticks: u32, what: &str, done: impl Fn(&TestSim) -
     assert!(done(t), "{what} within {ticks} ticks");
 }
 
-/// Runs until Disciple `id` has `points` of energy: 32 ticks a point from its regeneration alone.
+/// Runs until Disciple `id` has `points` of energy: 0.5 points a second from its regeneration alone.
 fn regenerate(t: &mut TestSim, id: u32, points: f32) {
-    let ticks = ((points - energy(t, id)).max(0.0) * 32.0) as u32 + 2;
+    let ticks = ((points - energy(t, id)).max(0.0) / A_TICK) as u32 + 2;
     step_until(t, ticks, "the energy back", |t| energy(t, id) >= points);
 }

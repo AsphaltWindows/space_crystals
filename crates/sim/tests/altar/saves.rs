@@ -69,21 +69,21 @@ fn a_game_with_augmentation_orders_goes_on_alike_after_a_save_and_in_a_replay() 
     for command in commands {
         game.t.at(start, P1, command);
     }
-    game.t.at(start + 2, P1, cancel(&[A1]));
+    game.t.at(start + 4, P1, cancel(&[A1]));
     game.step();
     game.save(); // Four orders reserving their units.
-    game.until(100, "augmenting", |t| t.sim().tick() == start + 50);
+    game.until(200, "augmenting", |t| t.sim().tick() == start + 100);
     game.save(); // Mid-order, one cancelled.
-    game.until(400, "the Recruit out", |t| !produced(t).is_empty());
+    game.until(800, "the Recruit out", |t| !produced(t).is_empty());
     game.save(); // Augmented and out.
-    game.until(40, "the Gunner out", |t| !exits(t).is_empty());
+    game.until(80, "the Gunner out", |t| !exits(t).is_empty());
     game.save(); // Released.
-    game.until(100, "the Disciple under way", |t| t.sim().tick() == start + 120);
+    game.until(200, "the Disciple under way", |t| t.sim().tick() == start + 240);
     let gone = game.t.sim().tick() + 1;
     remove_at(&mut game.t, gone, A1);
     game.step();
     game.save(); // Evacuated, the last order refunded.
-    for _ in 0..32 {
+    for _ in 0..64 {
         game.step();
     }
     assert_eq!(game.saves.len(), 6);

@@ -1,18 +1,18 @@
 //! Release at the Altar (`factions/cults/augmentation.md > Altar > ObjectInterfaceState[Altar] > AugmentMenu[UnitType,
-//! State]`): in every state A is a Release, a placeholder 4 frames, the unit walking out unchanged
+//! State]`): in every state A is a Release, a placeholder 8 ticks, the unit walking out unchanged
 //! (`factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`), whatever its type and state
 //! (`ProductionCommand::ReleaseOf`), a fully augmented one's too. And Eject All
 //! (`factions/cults/augmentation.md > Altar > Eject All`), which leaves units reserved by a queued order inside.
 
 use super::*;
 
-/// Release: free, 4 frames; the unit comes out unchanged, to the rally. Of a Militant and a Gunner with Improved
+/// Release: free, 8 ticks; the unit comes out unchanged, to the rally. Of a Militant and a Gunner with Improved
 /// Metabolism and a Plain Militant, AugmentMenu\[Militant, Improved Metabolism only\]'s A reserves the Metabolism
-/// Militant, and costs nothing; a second has no Metabolism Militant left, the Gunner being of another type. 4 ticks
+/// Militant, and costs nothing; a second has no Metabolism Militant left, the Gunner being of another type. 8 ticks
 /// later, the command's counting, the Militant comes out of side C as it went in (`SimEvent::LeftBuilding`, nothing
 /// augmented) and walks to the rally point.
 #[test]
-fn a_release_lets_a_unit_of_the_type_and_state_out_unchanged_4_ticks_later() {
+fn a_release_lets_a_unit_of_the_type_and_state_out_unchanged_8_ticks_later() {
     let metabolism = RecruitKind::Metabolism;
     let (mut t, order) = filled(&[MILITANT, GUNNER, MILITANT], &[(0, metabolism), (1, metabolism)]);
     let [militant] = inside_of(&t, A1, MILITANT, metabolism)[..] else {
@@ -36,10 +36,10 @@ fn a_release_lets_a_unit_of_the_type_and_state_out_unchanged_4_ticks_later() {
         Err(Reject::NoRecruit(metabolism)),
         "the Gunner isn't a Militant"
     );
-    run_checked(&mut t, start + 2);
+    run_checked(&mut t, start + 6);
     assert!(exits(&t).is_empty() && t.sim().object(militant).is_none());
     step_checked(&mut t);
-    assert_eq!(exits(&t), [(start + 3, militant)], "4 ticks: ¼ s at 16 a second");
+    assert_eq!(exits(&t), [(start + 7, militant)], "8 ticks: ¼ s");
     let o = t.sim().object(militant).expect("out");
     assert!(in_the_exit(o.pos), "in the doorway of side C: {}", o.pos);
     assert_eq!(
@@ -50,7 +50,7 @@ fn a_release_lets_a_unit_of_the_type_and_state_out_unchanged_4_ticks_later() {
     assert_eq!(produced(&t), [], "nothing augmented");
     let left: Vec<ObjectId> = order.iter().copied().filter(|&unit| unit != militant).collect();
     assert_eq!((inside(&t, A1), reserved(&t, A1)), (left, Vec::new()));
-    run_for(&mut t, 160);
+    run_for(&mut t, 320);
     let o = t.sim().object(militant).expect("out");
     assert!(o.pos.distance(RALLY) < 40.0, "at the rally point: {}", o.pos);
 }
@@ -68,12 +68,12 @@ fn a_fully_augmented_unit_goes_in_and_a_release_or_eject_all_brings_it_out() {
     }
     let start = t.sim().tick() + 1;
     t.at(start, P1, release(&[A1], DISCIPLE, both));
-    run_checked(&mut t, start + 3);
-    assert_eq!(exits(&t), [(start + 3, order[0])]);
+    run_checked(&mut t, start + 7);
+    assert_eq!(exits(&t), [(start + 7, order[0])]);
     assert_eq!(augmentation(&t, order[0]), Augmentation::of(both));
-    let eject = start + 30;
+    let eject = start + 60;
     t.at(eject, P1, eject_all(&[A1]));
-    run_checked(&mut t, eject + 30);
+    run_checked(&mut t, eject + 60);
     let out: Vec<ObjectId> = exits(&t).iter().map(|&(_, unit)| unit).collect();
     assert_eq!(out, order);
     assert_eq!(augmentation(&t, order[1]), Augmentation::of(both));
@@ -94,7 +94,7 @@ fn eject_all_leaves_the_unit_an_order_reserved_inside() {
     let enhanced = AugmentOrder::EnhancedConstitution;
     t.at(start, P1, augment(&[A1], GUNNER, RecruitKind::Plain, enhanced));
     t.at(start + 1, P1, eject_all(&[A1]));
-    run_checked(&mut t, start + 46);
+    run_checked(&mut t, start + 94);
     let out: Vec<ObjectId> = exits(&t).iter().map(|&(_, unit)| unit).collect();
     let others: Vec<ObjectId> = order.iter().copied().filter(|&unit| unit != gunner).collect();
     assert_eq!(out, others);
@@ -102,7 +102,7 @@ fn eject_all_leaves_the_unit_an_order_reserved_inside() {
         assert_eq!(augmentation(&t, unit), Augmentation::default(), "{unit:?} unchanged");
     }
     assert_eq!((inside(&t, A1), reserved(&t, A1)), (vec![gunner], vec![vec![gunner]]));
-    run_checked(&mut t, start + 47);
-    assert_eq!(produced(&t), [(start + 47, A1, gunner)], "its 48 ticks");
+    run_checked(&mut t, start + 95);
+    assert_eq!(produced(&t), [(start + 95, A1, gunner)], "its 96 ticks");
     assert_eq!(augmentation(&t, gunner), Augmentation::of(RecruitKind::Constitution));
 }

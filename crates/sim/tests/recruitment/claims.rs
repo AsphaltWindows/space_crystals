@@ -9,7 +9,7 @@ use super::*;
 /// Overlapping Halls: the second takes the freed tiles in the same tick, and its capacity rises
 /// (`factions/cults/structures/recruitment_hall.md > TileClaiming`). Hall 1's area is tiles (5, 5) to (14, 14), Hall
 /// 2's (11, 5) to (20, 14): Hall 1, completed first (Hall 2 is a debug spawn's of tick 1, which recruits from tick 2),
-/// has the 40 they share. Hall 1 gone in tick 50, Hall 2's Recruit gains 100 tiles in tick 50 already. Each Hall's
+/// has the 40 they share. Hall 1 gone in tick 100, Hall 2's Recruit gains 100 tiles in tick 100 already. Each Hall's
 /// Recruit in production counts, and Hall 1's goes with it.
 #[test]
 fn the_second_hall_takes_the_freed_tiles_in_the_same_tick() {
@@ -24,29 +24,29 @@ fn the_second_hall_takes_the_freed_tiles_in_the_same_tick() {
             orientation: Default::default(),
         },
     );
-    t.debug_at(50, DebugCommand::Remove { id: first });
-    t.run_until(49);
+    t.debug_at(100, DebugCommand::Remove { id: first });
+    t.run_until(99);
     assert_eq!(
         (hall_state(&t, first).claimed, hall_state(&t, second).claimed),
         (100, 60)
     );
     assert_eq!(hall_state(&t, second).capacity.floor(), 12);
-    assert_eq!(progress(&t, second), Some(48 * 60));
+    assert_eq!(progress(&t, second), Some(98 * 60));
     assert_eq!(unit_control(&t, P1), (2, 32));
     t.run(1);
     assert_eq!(hall_state(&t, second).claimed, 100);
     assert_eq!(hall_state(&t, second).capacity.floor(), 20);
     assert_eq!(
         progress(&t, second),
-        Some(48 * 60 + 100),
-        "the freed tiles count in tick 50"
+        Some(98 * 60 + 100),
+        "the freed tiles count in tick 100"
     );
     assert_eq!(unit_control(&t, P1), (1, 20));
 }
 
 /// The tie rule on a map: two Halls completed in the same tick, a map's, split the 40 tiles they share by the nearer
 /// centre, 2 columns each (`factions/cults/structures/recruitment_hall.md > TileClaiming`), whoever owns them; and each
-/// recruits at its 80 tiles, 240 ticks a Recruit.
+/// recruits at its 80 tiles, 480 ticks a Recruit.
 #[test]
 fn halls_completed_together_split_the_shared_tiles() {
     let (first, second) = (ObjectId(1), ObjectId(2));
@@ -54,13 +54,13 @@ fn halls_completed_together_split_the_shared_tiles() {
         .spawn(HALL, Some(P1), tile(8, 8))
         .spawn(HALL, Some(P2), tile(14, 8))
         .start();
-    t.run_until(240);
+    t.run_until(480);
     assert_eq!(
         (hall_state(&t, first).claimed, hall_state(&t, second).claimed),
         (80, 80)
     );
     assert_eq!((unit_control(&t, P1), unit_control(&t, P2)), ((2, 16), (2, 16)));
-    assert_eq!((ticks(&t, first), ticks(&t, second)), (vec![240], vec![240]));
+    assert_eq!((ticks(&t, first), ticks(&t, second)), (vec![480], vec![480]));
 }
 
 /// A destroyed Hall: its units still in used, its capacity out of available

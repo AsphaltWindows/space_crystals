@@ -59,13 +59,13 @@ fn a_recruit_trained_into_infantry_keeps_its_augmentations() {
     };
     t.at(next(&t), P1, enter);
     while t.sim().held_in(id(1)).len() < 2 {
-        assert!(t.sim().tick() < 300, "never went in");
+        assert!(t.sim().tick() < 600, "never went in");
         t.step();
     }
     t.at(next(&t), P1, train(ObjectKind::Militant, RecruitKind::Constitution));
     t.at(next(&t), P1, train(ObjectKind::Gunner, RecruitKind::Both));
     while of_kind(&t, ObjectKind::Militant).len() + of_kind(&t, ObjectKind::Gunner).len() < 2 {
-        assert!(t.sim().tick() < 600, "never trained");
+        assert!(t.sim().tick() < 1200, "never trained");
         t.step();
     }
     let research = t.sim().research();
@@ -80,7 +80,7 @@ fn a_recruit_trained_into_infantry_keeps_its_augmentations() {
         (gunner.kind, gunner.augmentation.kind()),
         (ObjectKind::Gunner, RecruitKind::Both)
     );
-    assert_eq!((hp(&t, both), gunner.max_speed(research)), ((55.0, 55.0), 4.6));
+    assert_eq!((hp(&t, both), gunner.max_speed(research)), ((55.0, 55.0), 2.3));
     let own = ObjectKind::Gunner.def().unit.as_ref().unwrap().attack;
     assert_eq!(sc_sim::combat::cycling_weapon(gunner, Research::NONE), own);
 }

@@ -48,10 +48,10 @@ const SUPPRESS: AreaAbility = AreaAbility::Suppress;
 /// A point of energy in `Object::energy`'s units.
 const ONE: u32 = sc_sim::energy::ONE;
 /// `> Placeholder stats`: Inspire's 10 s and Suppress's 4 s, in ticks.
-const INSPIRE_TICKS: Tick = 160;
-const SUPPRESS_TICKS: Tick = 64;
-/// The vehicle's 0.5 energy a second, in a tick: 1/32 of a point.
-const A_TICK: u32 = ONE / 32;
+const INSPIRE_TICKS: Tick = sc_sim::units::secs(10.0);
+const SUPPRESS_TICKS: Tick = sc_sim::units::secs(4.0);
+/// The vehicle's 0.5 energy a second, in a tick: 1/64 of a point.
+const A_TICK: u32 = ONE / (2 * sc_sim::units::TICKS_PER_SECOND);
 
 fn flat(w: usize, h: usize) -> String {
     vec![".".repeat(w); h].join("\n")
@@ -105,7 +105,7 @@ fn energy(t: &TestSim, id: ObjectId) -> u32 {
 fn charge(t: &mut TestSim, caster: ObjectId, points: u32) {
     let start = t.sim().tick();
     while energy(t, caster) < points * ONE {
-        assert!(t.sim().tick() < start + 4800, "charged to {}", energy(t, caster) / ONE);
+        assert!(t.sim().tick() < start + 9600, "charged to {}", energy(t, caster) / ONE);
         t.step();
     }
 }

@@ -3,10 +3,10 @@
 //! Choosing Recruits, Release and Eject All`), through the gate, one test
 //! binary:
 //! - `training`: Q pays 20 Space Crystals and reserves the Recruit that entered first, a Militant comes out of side C
-//!   32 ticks later toward the rally point, X gives the Recruit and the Space Crystals back, and the refusals;
-//! - `gunner`: W, refused while its player owns no Gunworks, trains a Gunner for 40 Space Crystals in 32 ticks once one
+//!   2 s later toward the rally point, X gives the Recruit and the Space Crystals back, and the refusals;
+//! - `gunner`: W, refused while its player owns no Gunworks, trains a Gunner for 40 Space Crystals in 2 s once one
 //!   stands, and the Gunners queued as the last Gunworks is lost complete;
-//! - `release`: a Release lets a Recruit of a kind out unchanged, 4 ticks after it is queued;
+//! - `release`: a Release lets a Recruit of a kind out unchanged, 8 ticks after it is queued;
 //! - `eject`: Eject All leaves the reserved Recruits inside;
 //! - `capacity`: the capacity counts the reserved Recruits too, and a trained unit drops its load; a right-click
 //!   on a full damaged Armory is a Repair;
@@ -89,11 +89,11 @@ fn filled(count: u32) -> (TestSim, Vec<ObjectId>) {
     (t, order)
 }
 
-/// Runs until `building` holds `count` units, within 200 ticks.
+/// Runs until `building` holds `count` units, within 400 ticks.
 fn fill(t: &mut TestSim, building: ObjectId, count: usize) {
     let start = t.sim().tick();
     while inside(t, building).len() < count {
-        assert!(t.sim().tick() < start + 200, "{} are in", inside(t, building).len());
+        assert!(t.sim().tick() < start + 400, "{} are in", inside(t, building).len());
         step_checked(t);
     }
 }

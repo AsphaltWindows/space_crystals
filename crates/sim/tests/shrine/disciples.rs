@@ -10,12 +10,12 @@ use super::*;
 
 /// What a Disciple's own regeneration adds in a tick (0.5 a second), what W adds to it (1 a second), and Shroud's
 /// drain (5 a second), in `Object::energy`'s units.
-const OWN: u32 = 2048;
-const BONUS: u32 = 4096;
-const DRAIN: u32 = 20_480;
+const OWN: u32 = ONE / 2 / TPS;
+const BONUS: u32 = ONE / TPS;
+const DRAIN: u32 = 5 * ONE / TPS;
 
 /// W adds 1 energy a second to Disciples for 20 s. A Disciple in the circle regenerates 1.5 a second from the cast's
-/// tick for 320 ticks, 30 points in all, then its own 0.5 again; one outside it, player 2's in it and a Recruit in it
+/// tick for 20 s, 30 points in all, then its own 0.5 again; one outside it, player 2's in it and a Recruit in it
 /// get nothing.
 #[test]
 fn w_adds_1_a_second_to_the_disciples_in_the_circle_for_20_s() {
@@ -60,11 +60,11 @@ fn after_fervor_w_adds_1_a_second_to_the_disciple_s_0_625() {
     let c = t.sim().tick() + 1;
     t.at(c, P1, cast(&[S1], W, AT));
     let before = energy(&t, disciple);
-    run_checked(&mut t, c + 15);
+    run_checked(&mut t, c + TPS - 1);
     assert_eq!(buffs(&t, disciple), buff(W, c + W_TICKS));
     let own = OWN * 5 / 4;
-    assert_eq!(energy(&t, disciple) - before, 16 * (own + BONUS));
-    assert_eq!(16 * (own + BONUS), ONE * 13 / 8, "1.625 a second");
+    assert_eq!(energy(&t, disciple) - before, TPS * (own + BONUS));
+    assert_eq!(TPS * (own + BONUS), ONE * 13 / 8, "1.625 a second");
 }
 
 /// The coordinator's case: a Disciple channelling Shroud under W nets 0.5 + 1 − 5 a second, −14,336 units a tick,
@@ -80,11 +80,15 @@ fn a_disciple_channelling_shroud_under_w_nets_0_5_plus_1_minus_5_a_second() {
     t.at(c, P1, cast(&[S1], W, AT));
     t.order_at(c, P1, &[disciple, outside], OrderKind::Shroud, false);
     let (before, outside_before) = (energy(&t, disciple), energy(&t, outside));
-    run_checked(&mut t, c + 15);
+    run_checked(&mut t, c + TPS - 1);
     assert_eq!(t.sim().clouds().list().len(), 2, "both channel");
-    assert_eq!(before - energy(&t, disciple), 16 * (DRAIN - OWN - BONUS));
-    assert_eq!(16 * (DRAIN - OWN - BONUS), 7 * ONE / 2, "3.5 points in a second");
-    assert_eq!(outside_before - energy(&t, outside), 16 * (DRAIN - OWN), "4.5 a second");
+    assert_eq!(before - energy(&t, disciple), TPS * (DRAIN - OWN - BONUS));
+    assert_eq!(TPS * (DRAIN - OWN - BONUS), 7 * ONE / 2, "3.5 points in a second");
+    assert_eq!(
+        outside_before - energy(&t, outside),
+        TPS * (DRAIN - OWN),
+        "4.5 a second"
+    );
 }
 
 /// Empowerment goes up to MaxEnergy. A Disciple 3,000 units below its 200 (a save edited to it, and its

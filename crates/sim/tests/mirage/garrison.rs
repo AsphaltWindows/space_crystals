@@ -26,7 +26,7 @@ fn garrisoned(auto_targeting: bool) -> TestSim {
         queue: false,
     };
     t.at(2, P1, enter);
-    step_until(&mut t, 300, "the four in", |t| t.sim().held_in(GARRISON).len() == 4);
+    step_until(&mut t, 600, "the four in", |t| t.sim().held_in(GARRISON).len() == 4);
     assert_eq!(held_illusions(&t, 2), [3, 4, 5, 6], "the illusions inside");
     assert!(t.sim().object(ObjectId(2)).is_some(), "the Disciple outside");
     t
@@ -34,7 +34,7 @@ fn garrisoned(auto_targeting: bool) -> TestSim {
 
 /// Put a Disciple's illusions inside instead: the Garrison doesn't fire. The Disciple's four illusions go in, a full
 /// Garrison; player 2's Recruit (7) 1 grid unit east of the footprint, in the occupants' reach, and player 1's Recruit
-/// (8) beyond it, which keeps it in sight, both holding (unarmed, they fire nothing): in 100 ticks with auto-targeting
+/// (8) beyond it, which keeps it in sight, both holding (unarmed, they fire nothing): in 200 ticks with auto-targeting
 /// on, nothing fires. The same test with Disciples is `tests/garrison`'s (`fire`).
 #[test]
 fn illusions_go_into_a_garrison_and_fire_nothing_from_it() {
@@ -48,7 +48,7 @@ fn illusions_go_into_a_garrison_and_fire_nothing_from_it() {
     t.run_until(now + 1);
     let kinds = [7, 8].map(|id| t.sim().object(ObjectId(id)).map(|o| (o.kind, o.owner)));
     assert_eq!(kinds, [Some((RECRUIT, Some(P2))), Some((RECRUIT, Some(P1)))]);
-    for _ in 0..100 {
+    for _ in 0..200 {
         step_checked(&mut t);
     }
     let shots: Vec<&(Tick, SimEvent)> = (t.events().iter())
@@ -68,7 +68,7 @@ fn illusions_inside_vanish_with_their_parent() {
     let from = t.pos(2) + Vec2::new(-3.0 * GU, 2.0 * GU);
     t.spawn_unit_at(now, MILITANT, P2, from);
     order(&mut t, now + 1, P2, &[7], OrderKind::Attack(ObjectId(2)));
-    step_until(&mut t, 300, "the Disciple dies", |t| {
+    step_until(&mut t, 600, "the Disciple dies", |t| {
         t.sim().object(ObjectId(2)).is_none()
     });
     let death = t.sim().tick();

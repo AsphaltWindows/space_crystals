@@ -69,7 +69,7 @@ fn an_altar_destroyed_mid_augmentation_lets_everyone_out_unaugmented_and_refunds
     run_checked(&mut t, start);
     assert_eq!(bank(&t, P1), BANK - 75);
     assert_eq!(reserved(&t, A1), [[recruit], [militant], [gunner]]);
-    let gone = start + 50;
+    let gone = start + 100;
     remove_at(&mut t, gone, A1);
     run_checked(&mut t, gone);
     assert_eq!(
@@ -106,7 +106,7 @@ fn an_altar_destroyed_mid_augmentation_lets_everyone_out_unaugmented_and_refunds
             },
         ]
     );
-    run_for(&mut t, 400);
+    run_for(&mut t, 800);
     assert!(produced(&t).is_empty() && exits(&t).is_empty());
     assert!(!t.events().iter().any(|(_, e)| matches!(e, SimEvent::Died { .. })));
     assert!(t.sim().held().next().is_none());
@@ -149,10 +149,10 @@ fn a_unit_whose_augmentation_is_done_comes_out_augmented_and_unrefunded() {
         status.is_some_and(|status| status.waiting && status.entry == QueueEntry::Augment { order: enhanced })
     };
     while !waiting(&t) {
-        assert!(t.sim().tick() < start + 200, "the first order under way");
+        assert!(t.sim().tick() < start + 400, "the first order under way");
         step_checked(&mut t);
     }
-    run_for(&mut t, 8);
+    run_for(&mut t, 16);
     let out: Vec<ObjectId> = exits(&t).iter().map(|&(_, unit)| unit).collect();
     assert_eq!(out, [recruit], "in the doorway");
     let doorway = t.sim().object(recruit).expect("in the doorway").pos;

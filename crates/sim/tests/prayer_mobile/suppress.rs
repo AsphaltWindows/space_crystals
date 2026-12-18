@@ -32,8 +32,8 @@ fn attacks(t: &TestSim, units: &[ObjectId]) -> Vec<Tick> {
 /// (1), facing east, charges its 100 in 100 s; then three of player 1's Militants (2–4) and, 120 su beyond them, three
 /// of player 2's Peacekeepers (5–7) come into the game ahead of it, all within 5 grid units and 17° of its facing, and
 /// they fight. Once both sides have fired, it casts Suppress: all six can't attack until 4 s on, and the vehicle itself
-/// has nothing. No shot of theirs takes effect from 2 ticks after the cast (a Firing begun before it lands, its 2
-/// frames at most) to the end of the 4 s; then both sides fire again within a cycle.
+/// has nothing. No shot of theirs takes effect from 4 ticks after the cast (a Firing begun before it lands, its 4
+/// ticks at most) to the end of the 4 s; then both sides fire again within a cycle.
 #[test]
 fn suppress_facing_peacekeepers_and_your_own_militants_neither_side_fires_for_4_s() {
     let mut t = vehicle(Faction::Gdo, |b| b);
@@ -47,7 +47,7 @@ fn suppress_facing_peacekeepers_and_your_own_militants_neither_side_fires_for_4_
         .to_vec();
     let start = t.sim().tick();
     while attacks(&t, &militants).is_empty() || attacks(&t, &peacekeepers).is_empty() {
-        assert!(t.sim().tick() < start + 40, "they fight");
+        assert!(t.sim().tick() < start + 80, "they fight");
         t.step();
     }
     let c = cast_now(&mut t, pm, SUPPRESS);
@@ -55,8 +55,8 @@ fn suppress_facing_peacekeepers_and_your_own_militants_neither_side_fires_for_4_
         assert_eq!(buffs(&t, unit), buff(SUPPRESS, c, SUPPRESS_TICKS), "{unit:?}");
     }
     assert_eq!(buffs(&t, pm), [], "not the vehicle");
-    t.run_until(c + SUPPRESS_TICKS + 24);
-    let silent = c + 2..c + SUPPRESS_TICKS;
+    t.run_until(c + SUPPRESS_TICKS + 48);
+    let silent = c + 4..c + SUPPRESS_TICKS;
     for side in [&militants, &peacekeepers] {
         let fired = attacks(&t, side);
         assert!(fired.iter().all(|tick| !silent.contains(tick)), "{side:?}: {fired:?}");
@@ -116,9 +116,9 @@ fn launches(t: &TestSim, shooter: ObjectId) -> Vec<Tick> {
 
 /// A Rocketman's Target Lock under Suppress. Player 2's Rocketman (2), 200 su ahead of player 1's vehicle, locks onto
 /// player 1's Recruit (3) 300 su beyond it, in its LockRange of 7 grid units and in sight; auto-targeting off.
-/// Unsuppressed, it is locked LockOnDuration (48 ticks) after the order and fires its first missile soon after.
-/// Suppressed 10 ticks into the locking, it locks in the same tick, its lock on the Recruit all the while, and fires
-/// nothing until the 4 s are over: its first missile leaves once they are, its aim's 6 frames and its Firing's 2 later.
+/// Unsuppressed, it is locked LockOnDuration (96 ticks) after the order and fires its first missile soon after.
+/// Suppressed 20 ticks into the locking, it locks in the same tick, its lock on the Recruit all the while, and fires
+/// nothing until the 4 s are over: its first missile leaves once they are, its aim's 12 ticks and its Firing's 4 later.
 #[test]
 fn a_suppressed_rocketman_keeps_its_lock_and_fires_once_the_4_s_are_over() {
     let game = |suppressed: bool| {
@@ -131,11 +131,11 @@ fn a_suppressed_rocketman_keeps_its_lock_and_fires_once_the_4_s_are_over() {
         charge(&mut t, pm, 100);
         let ordered = t.sim().tick() + 1;
         t.order_at(ordered, P2, &[rocketman], OrderKind::TargetLock(recruit), false);
-        t.run_until(ordered + 9);
+        t.run_until(ordered + 19);
         let c = suppressed.then(|| cast_now(&mut t, pm, SUPPRESS));
         let mut locked = None;
         while launches(&t, rocketman).is_empty() {
-            assert!(t.sim().tick() < ordered + 200, "it fires");
+            assert!(t.sim().tick() < ordered + 400, "it fires");
             t.step();
             let now = lock(&t, rocketman).expect("its lock holds");
             assert_eq!(now.target, recruit);
@@ -147,14 +147,14 @@ fn a_suppressed_rocketman_keeps_its_lock_and_fires_once_the_4_s_are_over() {
         (c.map(|c| c - ordered), locked.expect("locked"), fired - ordered)
     };
     let (_, locked, fired) = game(false);
-    assert!(locked >= 47 && fired > locked, "locked in {locked}, fired {fired}");
+    assert!(locked >= 95 && fired > locked, "locked in {locked}, fired {fired}");
     let (c, locked_suppressed, fired_suppressed) = game(true);
     let c = c.expect("cast");
-    assert_eq!(c, 10);
+    assert_eq!(c, 20);
     assert_eq!(locked_suppressed, locked, "the locking goes on as it would");
     assert_eq!(
         fired_suppressed,
-        c + SUPPRESS_TICKS + 6 + 2 - 1,
+        c + SUPPRESS_TICKS + 12 + 4 - 1,
         "aimed and fired once the 4 s are over"
     );
 }
@@ -172,11 +172,11 @@ fn a_suppressed_disciple_goes_on_channelling_shroud() {
     charge(&mut t, pm, 100);
     let channel = t.sim().tick() + 1;
     t.order_at(channel, P1, &[disciple], OrderKind::Shroud, false);
-    t.run_until(channel + 9);
+    t.run_until(channel + 19);
     let before = energy(&t, disciple);
     let c = cast_now(&mut t, pm, SUPPRESS);
     assert_eq!(buffs(&t, disciple), buff(SUPPRESS, c, SUPPRESS_TICKS));
-    while t.sim().tick() < c + SUPPRESS_TICKS + 16 {
+    while t.sim().tick() < c + SUPPRESS_TICKS + 32 {
         let members: Vec<ObjectId> = (t.sim().clouds().list().iter())
             .flat_map(|cloud| cloud.members.iter().map(|m| m.id))
             .collect();
@@ -193,7 +193,7 @@ fn a_suppressed_disciple_goes_on_channelling_shroud() {
     let ticks = t.sim().tick() - c + 1;
     assert_eq!(
         before - energy(&t, disciple),
-        ticks * (5 * ONE / 16 - A_TICK),
+        ticks * (5 * ONE / 32 - A_TICK),
         "4.5 a second"
     );
 }

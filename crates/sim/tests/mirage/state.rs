@@ -55,7 +55,7 @@ fn a_game_with_illusions_saves_loads_and_replays_alike() {
     first["illusion_of"] = serde_json::json!(99);
     let other: Sim = serde_json::from_value(edited).unwrap();
     assert_ne!(other.state_hash(), t.sim().state_hash(), "the hash sees the link");
-    for _ in 0..300 {
+    for _ in 0..600 {
         step_checked(&mut t);
         loaded.step(&TickInputs {
             commands: Vec::<PlayerCommand>::new(),

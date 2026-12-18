@@ -62,7 +62,7 @@ fn a_game_with_disciples_goes_on_alike_after_a_save_and_in_a_replay() {
     game.until(FRAMES, "the first Disciple out", |t| !produced(t).is_empty());
     assert_eq!(energy(&game.t, order[0]), Some(50.0));
     game.save(); // A Disciple at its start.
-    game.until(FRAMES, "regenerating", |t| t.sim().tick() == start + FRAMES + 40);
+    game.until(FRAMES, "regenerating", |t| t.sim().tick() == start + FRAMES + 80);
     game.save(); // Mid-training, a Disciple regenerating.
     let saved = energy(&game.t, order[0]).unwrap();
     assert!(saved > 50.0 && saved < 200.0, "{saved}");

@@ -5,6 +5,7 @@
 use sc_sim::gu;
 
 use super::*;
+use sc_sim::units::secs;
 
 /// Player 1's Hand of Heaven (1) at the centre of tile (6, 12), facing east, and player 2's Junkyard (2) on tiles
 /// (17, 11) to (19, 13), whose centre is 12 tiles due east of the Hand of Heaven's: the gap between them, edge to edge,
@@ -23,10 +24,10 @@ pub(super) fn shooting_range() -> TestSim {
 }
 
 /// Fire at a building 12 tiles away: it aims for 3 s, launches, and can drive off at once. The missile lands about 6 s
-/// later. Facing it, the Hand of Heaven aims at the Junkyard from the order's tick for its AimDuration, 48 ticks (3
-/// s), and fires for its FiringDuration, 2: the missile leaves at the end of tick 1 + 48 + 2 − 1, from its centre to
-/// the Junkyard's, where it lands 768 / 8 = 96 ticks (6 s) later. A Move given in the next tick turns it at once, its
-/// attack's Cooldown of 4 and Reload of 96 running on to their ends; it is driving well before the Reload is over,
+/// later. Facing it, the Hand of Heaven aims at the Junkyard from the order's tick for its AimDuration, 96 ticks (3
+/// s), and fires for its FiringDuration, 4: the missile leaves at the end of tick 1 + 96 + 4 − 1, from its centre to
+/// the Junkyard's, where it lands 768 / 4 = 192 ticks (6 s) later. A Move given in the next tick turns it at once, its
+/// attack's Cooldown of 8 and Reload of 192 running on to their ends; it is driving well before the Reload is over,
 /// and then aims at nothing.
 #[test]
 fn fired_at_a_building_12_tiles_away_it_aims_3_s_launches_and_drives_off_at_once() {
@@ -41,7 +42,7 @@ fn fired_at_a_building_12_tiles_away_it_aims_3_s_launches_and_drives_off_at_once
         "aiming at once"
     );
     let launch_tick = 1 + AIM + FIRING - 1;
-    until(&mut t, 80, "the launch", |t| !launches(t).is_empty());
+    until(&mut t, 160, "the launch", |t| !launches(t).is_empty());
     let [launch] = launches(&t)[..] else {
         panic!("one missile: {:?}", launches(&t));
     };
@@ -53,11 +54,11 @@ fn fired_at_a_building_12_tiles_away_it_aims_3_s_launches_and_drives_off_at_once
             target: Some(id(2)),
             from,
             to: at,
-            lands_at: launch_tick + 96,
+            lands_at: launch_tick + 192,
         },
-        "48 ticks aimed and 2 fired; 768 su at 8 su a tick"
+        "3 s aimed and 0.125 s fired; 768 su at 128 su a second"
     );
-    assert_eq!((TWELVE_TILES / SPEED) as Tick, 96);
+    assert_eq!((TWELVE_TILES / SPEED) as Tick, 192);
     assert_eq!(phase(&t, 1), Some(AttackPhase::Cooldown));
     assert_eq!(t.pos(1), from, "it stood to fire");
 
@@ -82,7 +83,7 @@ fn fired_at_a_building_12_tiles_away_it_aims_3_s_launches_and_drives_off_at_once
         if moving.is_none() && t.pos(1) != from {
             moving = Some(tick);
         }
-        // Each phase lasts its duration: the Cooldown takes ticks 51 to 54, the Reload 55 to 150.
+        // Each phase lasts its duration: the Cooldown takes the first COOLDOWN ticks after the launch, then the Reload.
         let expected = if tick < launch_tick + COOLDOWN {
             AttackPhase::Cooldown
         } else {
@@ -91,10 +92,7 @@ fn fired_at_a_building_12_tiles_away_it_aims_3_s_launches_and_drives_off_at_once
         assert_eq!(phase(&t, 1), Some(expected), "tick {tick}");
     }
     let moving = moving.expect("it drove off");
-    assert!(
-        moving <= launch_tick + 8,
-        "driving from tick {moving}, a spin of 5 first"
-    );
+    assert!(moving <= launch_tick + 16, "driving from tick {moving}, a spin first");
     assert!(t.pos(1).y < from.y - 128.0, "well on its way north: {}", t.pos(1));
     t.step();
     assert_eq!(
@@ -104,12 +102,12 @@ fn fired_at_a_building_12_tiles_away_it_aims_3_s_launches_and_drives_off_at_once
         t.sim().tick()
     );
 
-    until(&mut t, 50, "the landing", |t| !blasts(t).is_empty());
-    assert_eq!(blasts(&t), [(launch_tick + 96, Some(id(1)), at)]);
+    until(&mut t, 100, "the landing", |t| !blasts(t).is_empty());
+    assert_eq!(blasts(&t), [(launch_tick + 192, Some(id(1)), at)]);
     let [(tick, attacker, _)] = hits_on(&t, 2)[..] else {
         panic!("one hit: {:?}", hits_on(&t, 2));
     };
-    assert_eq!((tick, attacker), (launch_tick + 96, id(1)), "6 s after the launch");
+    assert_eq!((tick, attacker), (launch_tick + 192, id(1)), "6 s after the launch");
 }
 
 /// Player 1's Hand of Heaven (1) at the centre of tile (10, 6), facing east, and player 2's Militant (2) `off` grid
@@ -152,7 +150,7 @@ fn a_unit_inside_4_tiles_is_never_fired_at() {
     let target = t.pos(2);
     assert!(gap(t.pos(1), target) < gu(MIN_RANGE));
     order(&mut t, 1, P1, &[1], OrderKind::Attack(id(2)));
-    t.run_until(16 * 20);
+    t.run_until(secs(20.0));
     let fired = launches(&t);
     assert!(!fired.is_empty(), "it fires once out of MinRange");
     for launch in &fired {
@@ -163,7 +161,7 @@ fn a_unit_inside_4_tiles_is_never_fired_at() {
 
     let mut t = hugged(3.0, false);
     order(&mut t, 1, P2, &[2], OrderKind::Hold);
-    t.run_until(16 * 10);
+    t.run_until(secs(10.0));
     assert!(!hits_on(&t, 1).is_empty(), "the Militant fires at it");
     assert_eq!(launches(&t), [], "it never fires at the Militant");
 }
@@ -177,7 +175,7 @@ fn alone_it_backs_off_to_5_grid_units_keeps_the_target_in_sight_and_fires() {
     assert!((gap(t.pos(1), target) - gu(2.0)).abs() < 1e-3);
     order(&mut t, 1, P1, &[1], OrderKind::Attack(id(2)));
     while launches(&t).is_empty() {
-        assert!(t.sim().tick() < 16 * 20, "it fires");
+        assert!(t.sim().tick() < secs(20.0), "it fires");
         t.step();
         let o = t.sim().object(id(1)).expect("the Hand of Heaven");
         let current = o.orders.as_ref().and_then(|orders| orders.current.as_ref());

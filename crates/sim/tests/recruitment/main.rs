@@ -1,7 +1,7 @@
 //! The Recruitment Halls (`factions/cults/structures/recruitment_hall.md`): the tiles they claim, the Recruits they
 //! make for nothing up to their capacity, the Unit Control of their lineages, and the HUD's figures. One test binary,
 //! in modules by topic:
-//! - `timing`: a Hall at 100% fills 6 → 20 in 2688 ticks and then makes none, its Recruit in production counted from
+//! - `timing`: a Hall at 100% fills 6 → 20 in 5376 ticks and then makes none, its Recruit in production counted from
 //!   the start; at 50 tiles, capacity 10 and 384 ticks a Recruit; at 33, 6 and no more; Water lowers the
 //!   effectiveness, buildings don't;
 //! - `claims`: overlapping Halls, the freed tiles taken in the tick the first Hall is gone, the units of a destroyed
@@ -27,7 +27,7 @@ const P2: PlayerId = PlayerId(2);
 const HALL: ObjectKind = ObjectKind::RecruitmentHall;
 const RECRUIT: ObjectKind = ObjectKind::Recruit;
 /// `factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime - 12 seconds (192 frames) per Recruit`.
-const FRAMES: Tick = 192;
+const FRAMES: Tick = sc_sim::units::secs(12.0);
 
 /// A flat `w` × `h` map on which players 1 and 2 play the Cults.
 fn flat(w: usize, h: usize) -> ScenarioBuilder {

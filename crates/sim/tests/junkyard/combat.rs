@@ -15,7 +15,7 @@ use super::*;
 /// It kills a Militant while driving past. Player 1's Seeker is sent east along
 /// row 6 of an open map, past player 2's Militant, which stands 86 su off its way, both with auto-targeting on. The
 /// Seeker never stops for it: its turret fires on the move (every one of its hits lands while it drives) and kills the
-/// Militant, a 3-damage shot every 4 ticks on 40 HP and no armour, and the Seeker drives on to its goal. The Militant
+/// Militant, a 3-damage shot per cycle on 40 HP and no armour, and the Seeker drives on to its goal. The Militant
 /// fires back: its hits take (4 − PointArmor 1) times the multiplier of the Seeker's side it stands on.
 #[test]
 fn it_kills_a_militant_while_driving_past() {

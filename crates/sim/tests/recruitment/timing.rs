@@ -6,12 +6,12 @@ use sc_sim::{DebugCommand, ObjectId, Target, Vec2};
 
 use super::*;
 
-/// At 100% a Hall goes from 6 to 20 Recruits in 2688 ticks, then makes none
+/// At 100% a Hall goes from 6 to 20 Recruits in 5376 ticks, then makes none
 /// (`factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime - 12 seconds (192 frames) per Recruit`).
-/// A Hall on open Plane claims its 100 tiles and makes a Recruit every 192 ticks from tick 1, the k-th in tick 192 k,
+/// A Hall on open Plane claims its 100 tiles and makes a Recruit every 384 ticks from tick 1, the k-th in tick 384 k,
 /// each of its lineage; at 20 it stops, nothing in production, and the HUD shows 20/20.
 #[test]
-fn a_full_hall_fills_from_6_to_20_in_2688_ticks_then_stops() {
+fn a_full_hall_fills_from_6_to_20_in_5376_ticks_then_stops() {
     let hall = ObjectId(1);
     let mut t = flat(40, 40).spawn(HALL, Some(P1), tile(18, 18)).start();
     assert_eq!(
@@ -21,11 +21,11 @@ fn a_full_hall_fills_from_6_to_20_in_2688_ticks_then_stops() {
     );
     t.run_until(FRAMES - 1);
     assert_eq!(unit_control(&t, P1), (1, 20), "the Recruit in production counts");
-    assert_eq!(progress(&t, hall), Some(100 * (FRAMES - 1)), "100 tiles a frame");
-    t.run_until(5000);
+    assert_eq!(progress(&t, hall), Some(100 * (FRAMES - 1)), "100 tiles a tick");
+    t.run_until(10_000);
     let ticks = ticks(&t, hall);
     assert_eq!(ticks, (1..=20).map(|k| FRAMES * k).collect::<Vec<_>>());
-    assert_eq!(ticks[19] - ticks[5], 2688, "6 → 20: 14 × 12 s");
+    assert_eq!(ticks[19] - ticks[5], 5376, "6 → 20: 14 × 12 s");
     for (_, unit) in made(&t, hall) {
         let o = t.sim().object(unit).expect("alive");
         assert_eq!(
@@ -42,8 +42,8 @@ fn a_full_hall_fills_from_6_to_20_in_2688_ticks_then_stops() {
     assert_eq!(unit_control(&t, P1), (20, 20));
 }
 
-/// The HUD's used figure climbs by one each 192 ticks, as each Recruit starts (a Recruit in production counts from the
-/// start of its production): the k-th in production from tick 192 (k − 1), counted from then; out in tick 192 k, when
+/// The HUD's used figure climbs by one each 384 ticks, as each Recruit starts (a Recruit in production counts from the
+/// start of its production): the k-th in production from tick 384 (k − 1), counted from then; out in tick 384 k, when
 /// the next starts, and none after the 20th.
 #[test]
 fn the_hud_counts_each_recruit_from_the_start_of_its_production() {
@@ -60,7 +60,7 @@ fn the_hud_counts_each_recruit_from_the_start_of_its_production() {
     }
 }
 
-/// At 19/20 with a Recruit in production, the HUD shows 20/20. The Hall's 19th Recruit is out in tick 3648 and its 20th
+/// At 19/20 with a Recruit in production, the HUD shows 20/20. The Hall's 19th Recruit is out in tick 7296 and its 20th
 /// starts: 20/20 until it is out, and after.
 #[test]
 fn at_19_with_a_recruit_in_production_the_hud_shows_20_of_20() {
@@ -86,12 +86,12 @@ fn half_water(x: i32, y: i32) -> bool {
     rows || west || east
 }
 
-/// At 50 tiles: capacity 10, 384 ticks a Recruit (`factions/cults/structures/recruitment_hall.md >
+/// At 50 tiles: capacity 10, 768 ticks a Recruit (`factions/cults/structures/recruitment_hall.md >
 /// BaseUnitControlCapacity - 20`: at 50% effectiveness, capacity = 10; `factions/cults/structures/recruitment_hall.md >
 /// RecruitmentHallInstanceState`: CurrentProductionTime is BaseRecruitProductionTime / Effectiveness). Water isn't
 /// Recruitable, so it lowers the effectiveness.
 #[test]
-fn a_hall_at_fifty_tiles_makes_ten_at_384_ticks_each() {
+fn a_hall_at_fifty_tiles_makes_ten_at_768_ticks_each() {
     let hall = ObjectId(1);
     let mut t = cults(&with_water(24, 20, half_water))
         .spawn(HALL, Some(P1), tile(8, 8))
@@ -103,15 +103,15 @@ fn a_hall_at_fifty_tiles_makes_ten_at_384_ticks_each() {
         (50, 100, 50)
     );
     assert_eq!(state.capacity.floor(), 10);
-    assert_eq!(progress(&t, hall), Some(50), "50 tiles a frame");
-    t.run_until(5000);
+    assert_eq!(progress(&t, hall), Some(50), "50 tiles a tick");
+    t.run_until(10_000);
     assert_eq!(ticks(&t, hall), (1..=10).map(|k| 2 * FRAMES * k).collect::<Vec<_>>());
     assert_eq!(unit_control(&t, P1), (10, 10));
     assert_eq!(progress(&t, hall), None);
 }
 
 /// Buildings do not affect recruitability (`factions/cults/structures/recruitment_hall.md > TileClaiming`). Storages of
-/// its own and another player's Hall's footprint in its area leave it 100 tiles, and it recruits at 192 ticks; the
+/// its own and another player's Hall's footprint in its area leave it 100 tiles, and it recruits at 384 ticks; the
 /// other Hall, completed later (a debug spawn's, in tick 1), claims what is left of its own area (the Hall completed
 /// first wins; different players' Halls compete for tiles).
 #[test]
@@ -149,7 +149,7 @@ fn a_third_water(x: i32, y: i32) -> bool {
 }
 
 /// A Hall with 33 claimed tiles stops at 6 Recruits, and the HUD shows 6
-/// (`factions/cults/structures/recruitment_hall.md > TileClaiming`). Its Recruits take 582 ticks each, ⌈19200 / 33⌉,
+/// (`factions/cults/structures/recruitment_hall.md > TileClaiming`). Its Recruits take 1164 ticks each, ⌈38400 / 33⌉,
 /// and walk off west to the rally point.
 #[test]
 fn a_hall_with_33_tiles_stops_at_6_and_the_hud_shows_6() {
@@ -164,7 +164,7 @@ fn a_hall_with_33_tiles_stops_at_6_and_the_hud_shows_6() {
     assert_eq!((state.claimed, state.capacity.floor()), (33, 6));
     assert_eq!(unit_control(&t, P1), (1, 6));
     t.run_until(10_000);
-    assert_eq!(ticks(&t, hall), (1..=6).map(|k| 582 * k).collect::<Vec<_>>());
+    assert_eq!(ticks(&t, hall), (1..=6).map(|k| 1164 * k).collect::<Vec<_>>());
     assert_eq!(progress(&t, hall), None, "no 7th");
     assert_eq!(hall_state(&t, hall).usage, 6);
     assert_eq!(unit_control(&t, P1), (6, 6));

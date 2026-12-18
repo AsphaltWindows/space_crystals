@@ -13,7 +13,7 @@ fn seen(t: &TestSim, player: PlayerId, n: u32) -> (bool, bool) {
 
 /// Player 2's Junkyard sees 4 grid units, and the Hand of Heaven fires at it from 10, with player 1's Recruit for a
 /// spotter: player 2 doesn't see the Hand of Heaven as it aims, nor as the missile leaves, nor while it flies; the
-/// missile lands in tick `launch + 96`, and from that tick on player 2 sees the Hand of Heaven, revealed (for 1.5 s,
+/// missile lands in tick `launch + 192`, and from that tick on player 2 sees the Hand of Heaven, revealed (for 1.5 s,
 /// `tuning::vision::Vision::reveal_ticks`).
 #[test]
 fn fired_from_beyond_the_target_s_owner_s_sight_it_is_revealed_when_the_missile_lands() {
@@ -22,7 +22,7 @@ fn fired_from_beyond_the_target_s_owner_s_sight_it_is_revealed_when_the_missile_
     assert_eq!(seen(&t, P2, 1), (false, false), "out of player 2's sight");
     assert!(t.sim().is_visible(P1, t.sim().object(id(2)).unwrap()), "the spotter's");
     order(&mut t, 2, P1, &[1], OrderKind::Attack(id(2)));
-    until(&mut t, 80, "the launch", |t| {
+    until(&mut t, 160, "the launch", |t| {
         assert_eq!(
             seen(t, P2, 1),
             (false, false),

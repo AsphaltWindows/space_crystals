@@ -1,5 +1,5 @@
 //! Its production (`factions/cults/units/prayer_mobile.md > Placeholder stats`, `> TechPrerequisite - player owns at
-//! least one **Temple**`): the Junkyard trains it from 2 Recruits, for 125 Space Crystals and 400 frames (25 s), and
+//! least one **Temple**`): the Junkyard trains it from 2 Recruits, for 125 Space Crystals and 800 ticks (25 s), and
 //! the button is greyed until a Temple stands. It goes down the Junkyard's pool path as the Seeker's
 //! (`tests/junkyard/training.rs`).
 
@@ -33,14 +33,14 @@ fn produced(t: &TestSim) -> Vec<(Tick, ObjectId, ObjectId)> {
         .collect()
 }
 
-/// Refused without a Temple; with one, 2 Recruits become a Prayer-mobile after 400 ticks. Player 1's Junkyard (1) and
+/// Refused without a Temple; with one, 2 Recruits become a Prayer-mobile after 800 ticks. Player 1's Junkyard (1) and
 /// Armory (2), its TechPrerequisite, and two of their Recruits inside the Junkyard: E is refused for want of a Temple
 /// (`Reject::Requires`), the Space Crystals and the Recruits there. A Temple of theirs is spawned, and E is taken: it
-/// pays 125 and reserves the two. 400 ticks of training, the command's tick counting, and the one that went in first
+/// pays 125 and reserves the two. 800 ticks of training, the command's tick counting, and the one that went in first
 /// comes out a Prayer-mobile, the other gone into it: at its full 150 HP, with its pool's 50 energy, no augmentation
 /// and no buff.
 #[test]
-fn e_is_refused_without_a_temple_and_with_one_two_recruits_come_out_a_prayer_mobile_400_ticks_later() {
+fn e_is_refused_without_a_temple_and_with_one_two_recruits_come_out_a_prayer_mobile_800_ticks_later() {
     let mut t = versus(Faction::Cults, 30, 22)
         .spawn(ObjectKind::Junkyard, Some(P1), SpawnAt::Tile(TilePos::new(12, 10)))
         .spawn(ObjectKind::Armory, Some(P1), SpawnAt::Tile(TilePos::new(2, 2)))
@@ -62,7 +62,7 @@ fn e_is_refused_without_a_temple_and_with_one_two_recruits_come_out_a_prayer_mob
     );
     t.order_at(2, P1, &walk_in, OrderKind::Enter(CS), false);
     while t.sim().held_in(CS).len() < 2 {
-        assert!(t.sim().tick() < 300, "they go in");
+        assert!(t.sim().tick() < 600, "they go in");
         t.step();
     }
     let recruits: Vec<ObjectId> = t.sim().held_in(CS).iter().map(|held| held.object.id).collect();
@@ -91,16 +91,16 @@ fn e_is_refused_without_a_temple_and_with_one_two_recruits_come_out_a_prayer_mob
         .and_then(|o| o.production.as_ref())
         .map(|p| p.reserved.clone());
     assert_eq!(reserved, Some(vec![recruits.clone()]), "both reserved");
-    t.run_until(start + 398);
+    t.run_until(start + 798);
     assert_eq!(produced(&t), [], "training");
-    t.run_until(start + 399);
+    t.run_until(start + 799);
     let [(tick, producer, unit)] = produced(&t)[..] else {
         panic!("{:?}", produced(&t))
     };
     assert_eq!(
         (tick, producer, unit),
-        (start + 399, CS, recruits[0]),
-        "400 ticks, its tick the first"
+        (start + 799, CS, recruits[0]),
+        "800 ticks, its tick the first"
     );
     let o = t.sim().object(unit).expect("out");
     assert_eq!(o.kind, PRAYER_MOBILE);

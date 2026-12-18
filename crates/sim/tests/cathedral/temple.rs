@@ -51,7 +51,7 @@ fn recruits_build_a_cathedral_only_while_their_player_owns_a_temple() {
         })
     };
     while built(&t).is_none() {
-        assert!(t.sim().tick() < 1200, "the Cathedral is built\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 2400, "the Cathedral is built\n{}", t.ascii(None));
         step_checked(&mut t);
     }
     let (_, cathedral) = built(&t).unwrap();
@@ -77,13 +77,13 @@ fn losing_the_temple_cancels_no_disciple() {
     let start = t.sim().tick() + 1;
     t.at(start, P1, train(&[C1], RecruitKind::Plain));
     t.at(start, P1, train(&[C1], RecruitKind::Plain));
-    remove_at(&mut t, start + 10, T1);
-    run_checked(&mut t, start + 10);
+    remove_at(&mut t, start + 20, T1);
+    run_checked(&mut t, start + 20);
     assert!(!t.sim().requirement_met(P1, TEMPLE), "the Temple is gone");
     assert_eq!(reserved(&t, C1), [[order[0]], [order[1]]], "nothing cancelled");
     assert!(!(t.events().iter()).any(|(_, e)| matches!(e, SimEvent::ProductionCancelled { .. })));
     assert_eq!(validate(&t, train(&[C1], RecruitKind::Plain)), Ok(()), "not disabled");
-    t.at(start + 11, P1, train(&[C1], RecruitKind::Plain));
+    t.at(start + 22, P1, train(&[C1], RecruitKind::Plain));
     run_for(&mut t, 3 * FRAMES);
     let out: Vec<(Tick, ObjectId)> = produced(&t).iter().map(|&(tick, _, unit)| (tick, unit)).collect();
     assert_eq!(
@@ -126,7 +126,7 @@ fn a_cathedral_ordered_before_the_temple_is_lost_is_built() {
         })
     };
     while built(&t).is_none() {
-        assert!(t.sim().tick() < 1200, "the Cathedral is built\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 2400, "the Cathedral is built\n{}", t.ascii(None));
         step_checked(&mut t);
     }
     let cathedral = built(&t).unwrap();

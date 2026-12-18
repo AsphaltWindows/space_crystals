@@ -1,7 +1,7 @@
 //! `factions/cults/units/bastion.md > Produced at`, `> TechPrerequisite`: the Junkyard makes it of 4 Recruits for
-//! 250 Space Crystals in 480 frames, once its player owns a Grease Pit.
+//! 250 Space Crystals in 30 seconds, once its player owns a Grease Pit.
 
-use sc_sim::{BuildingOrientation, DebugCommand, ProductionCommand, RecruitKind, TilePos};
+use sc_sim::{BuildingOrientation, DebugCommand, ProductionCommand, RecruitKind, TilePos, secs};
 
 use super::*;
 
@@ -16,6 +16,9 @@ fn train() -> Command {
         },
     }
 }
+
+/// `factions/cults/units/bastion.md > Produced at`: 30 seconds.
+const BUILD: Tick = secs(30.0);
 
 /// Player 1's Junkyard (1) and Armory (2), with `recruits` Recruits inside the Junkyard and 1000 Space Crystals.
 fn scene(recruits: u32) -> TestSim {
@@ -44,7 +47,7 @@ fn scene(recruits: u32) -> TestSim {
     );
     let walk_in: Vec<ObjectId> = (0..recruits).map(|i| id(3 + i)).collect();
     t.order_at(2, P1, &walk_in, OrderKind::Enter(CS), false);
-    step_to(&mut t, 400, "they go in", |t| {
+    step_to(&mut t, 800, "they go in", |t| {
         t.sim().held_in(CS).len() as u32 == recruits
     });
     t
@@ -77,9 +80,9 @@ fn produced(t: &TestSim) -> Vec<(Tick, ObjectId)> {
         .collect()
 }
 
-/// R is refused without a Grease Pit, and with one the 4 Recruits become a Bastion 480 ticks later.
+/// R is refused without a Grease Pit, and with one the 4 Recruits become a Bastion 30 seconds later.
 #[test]
-fn r_needs_a_grease_pit_and_four_recruits_become_a_bastion_480_ticks_later() {
+fn r_needs_a_grease_pit_and_four_recruits_become_a_bastion_30_seconds_later() {
     let mut t = scene(4);
     assert_eq!(validate(&t, P1, train()), Err(Reject::Requires(ObjectKind::GreasePit)));
     grease_pit(&mut t);
@@ -88,13 +91,13 @@ fn r_needs_a_grease_pit_and_four_recruits_become_a_bastion_480_ticks_later() {
     t.at(start, P1, train());
     t.run_until(start);
     assert_eq!(t.sim().player(P1).map(|p| p.crystals), Some(1000 - 250), "paid");
-    t.run_until(start + 478);
+    t.run_until(start + BUILD - 2);
     assert_eq!(produced(&t), []);
-    t.run_until(start + 479);
+    t.run_until(start + BUILD - 1);
     let [(tick, unit)] = produced(&t)[..] else {
         panic!("{:?}", produced(&t))
     };
-    assert_eq!(tick, start + 479);
+    assert_eq!(tick, start + BUILD - 1);
     let o = t.sim().object(unit).expect("out");
     assert_eq!((o.kind, o.hp), (BASTION, Some(600.0)));
     assert_eq!(t.sim().held_in(CS).len(), 0, "all four Recruits went into it");
@@ -116,6 +119,6 @@ fn a_queued_bastion_finishes_without_the_grease_pit() {
     let tick = t.sim().tick() + 1;
     t.at(tick, P1, train());
     t.debug_at(tick + 1, DebugCommand::Remove { id: shop });
-    t.run_until(tick + 600);
+    t.run_until(tick + 1200);
     assert_eq!(produced(&t).len(), 1);
 }

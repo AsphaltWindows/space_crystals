@@ -27,7 +27,7 @@ fn augmented(t: &TestSim) -> Vec<(Tick, ObjectId)> {
 
 /// `factions/cults/augmentation.md > Augmentation Effects`
 #[test]
-fn w_q_q_gives_the_first_militant_in_enhanced_constitution_for_25_space_crystals_in_48_ticks() {
+fn w_q_q_gives_the_first_militant_in_enhanced_constitution_for_25_space_crystals_in_96_ticks() {
     let (mut t, order) = filled(&[MILITANT; 3], &[]);
     let start = t.sim().tick() + 1;
     t.at(start, P1, rally(&[A1], RALLY));
@@ -45,14 +45,14 @@ fn w_q_q_gives_the_first_militant_in_enhanced_constitution_for_25_space_crystals
         order: constitution,
     };
     assert!(t.events().iter().any(|(tick, e)| *tick == start && *e == queued));
-    run_checked(&mut t, start + 46);
+    run_checked(&mut t, start + 94);
     assert_eq!(produced(&t), [], "augmenting");
     assert_eq!(augmentation(&t, order[0]), Augmentation::default(), "not yet");
     step_checked(&mut t);
     assert_eq!(
         produced(&t),
-        [(start + 47, A1, order[0])],
-        "48 ticks, the command's first"
+        [(start + 95, A1, order[0])],
+        "96 ticks, the command's first"
     );
     let militant = t.sim().object(order[0]).expect("out");
     assert_eq!(
@@ -61,12 +61,12 @@ fn w_q_q_gives_the_first_militant_in_enhanced_constitution_for_25_space_crystals
     );
     assert!(in_the_exit(militant.pos), "in the doorway of side C: {}", militant.pos);
     assert_eq!(hp(&t, order[0]), (65.0, 65.0));
-    assert_eq!(stats(&t, order[0]), (Some(65.0), 4.0, 2, 3.4));
+    assert_eq!(stats(&t, order[0]), (Some(65.0), 4.0, 4, 1.7));
     assert!(!(t.events().iter()).any(|(_, e)| matches!(e, SimEvent::KindChanged { .. })));
     assert!(exits(&t).is_empty(), "augmented, not let out");
     assert_eq!((inside(&t, A1), reserved(&t, A1)), (order[1..].to_vec(), Vec::new()));
     assert_eq!(t.sim().pool_counts_of(A1, MILITANT), [2, 0, 0, 0]);
-    run_for(&mut t, 160);
+    run_for(&mut t, 320);
     let militant = t.sim().object(order[0]).expect("out");
     assert!(
         militant.pos.distance(RALLY) < 40.0,
@@ -86,18 +86,18 @@ fn a_hurt_militant_keeps_the_damage_it_took() {
     let start = t.sim().tick() + 1;
     let constitution = AugmentOrder::EnhancedConstitution;
     t.at(start, P1, augment(&[A1], MILITANT, RecruitKind::Plain, constitution));
-    run_checked(&mut t, start + 47);
-    assert_eq!(augmented(&t), [(start + 47, units[0])]);
+    run_checked(&mut t, start + 95);
+    assert_eq!(augmented(&t), [(start + 95, units[0])]);
     assert_eq!(hp(&t, units[0]), (left + 20.0, 65.0), "the damage stays");
 }
 
-/// Both, on a Recruit: 50 Space Crystals and 96 frames. Result: MaxHP 55, Damage 4, speed 4.6,
-/// FiringDuration 6 (`factions/cults/augmentation.md > Augmentation Effects`: both at no research are +1 Constitution /
+/// Both, on a Recruit: 50 Space Crystals and 192 ticks. Result: MaxHP 55, Damage 4, speed 2.3 a tick,
+/// FiringDuration 14 (`factions/cults/augmentation.md > Augmentation Effects`: both at no research are +1 Constitution /
 /// +1 Metabolism; a Plain Recruit's are 45, 3, 4 and 8, and the Recruit is unarmed, so it gets +1 melee Damage and +15%
-/// attack speed, `systems/combat.md > AttackSpeed`). One order, applying both, for the Recruit that entered first: out after 96 ticks (6 s),
+/// attack speed, `systems/combat.md > AttackSpeed`). One order, applying both, for the Recruit that entered first: out after 192 ticks (6 s),
 /// full.
 #[test]
-fn both_gives_a_recruit_55_max_hp_4_damage_a_speed_of_4_6_and_6_frames_of_firing_for_50_space_crystals() {
+fn both_gives_a_recruit_55_max_hp_4_damage_a_speed_of_2_3_and_14_ticks_of_firing_for_50_space_crystals() {
     let (mut t, order) = filled(&[RECRUIT; 2], &[]);
     let start = t.sim().tick() + 1;
     t.at(
@@ -108,16 +108,16 @@ fn both_gives_a_recruit_55_max_hp_4_damage_a_speed_of_4_6_and_6_frames_of_firing
     run_checked(&mut t, start);
     assert_eq!(bank(&t, P1), BANK - 50);
     assert_eq!(reserved(&t, A1), [[order[0]]]);
-    run_checked(&mut t, start + 94);
+    run_checked(&mut t, start + 190);
     assert_eq!(produced(&t), [], "augmenting");
     step_checked(&mut t);
-    assert_eq!(augmented(&t), [(start + 95, order[0])], "96 ticks");
+    assert_eq!(augmented(&t), [(start + 191, order[0])], "192 ticks");
     let recruit = t.sim().object(order[0]).expect("out");
     assert_eq!(
         (recruit.kind, recruit.augmentation),
         (RECRUIT, Augmentation::of(RecruitKind::Both))
     );
-    assert_eq!(stats(&t, order[0]), (Some(55.0), 4.0, 6, 4.6));
+    assert_eq!(stats(&t, order[0]), (Some(55.0), 4.0, 14, 2.3));
     assert_eq!(hp(&t, order[0]), (55.0, 55.0));
     assert_eq!(inside(&t, A1), [order[1]]);
     assert_eq!(t.sim().pool_counts_of(A1, RECRUIT), [1, 0, 0, 0]);
@@ -140,12 +140,12 @@ fn improved_metabolism_caps_a_hurt_recruit_s_hp_and_never_kills() {
     t.at(start, P1, augment(&[A1], RECRUIT, RecruitKind::Plain, metabolism));
     run_checked(&mut t, start);
     assert_eq!(reserved(&t, A1), [[scratched], [wounded]]);
-    run_checked(&mut t, start + 95);
-    assert_eq!(augmented(&t), [(start + 47, scratched), (start + 95, wounded)]);
+    run_checked(&mut t, start + 191);
+    assert_eq!(augmented(&t), [(start + 95, scratched), (start + 191, wounded)]);
     assert_eq!(hp(&t, scratched), (35.0, 35.0), "capped");
     assert_eq!(hp(&t, wounded), (below, 35.0), "unchanged");
     for unit in [scratched, wounded] {
-        assert_eq!(stats(&t, unit), (Some(35.0), 2.0, 6, 5.2));
+        assert_eq!(stats(&t, unit), (Some(35.0), 2.0, 12, 2.6));
     }
     assert!(!(t.events().iter()).any(|(_, e)| matches!(e, SimEvent::Died { .. })));
 }
@@ -174,13 +174,13 @@ fn the_unit_of_the_type_and_state_that_entered_first_is_augmented_first() {
     assert_eq!(reserved(&t, A1), [[plain[0]], [constitution[0]], [plain[1]]]);
     assert_eq!(t.sim().free_units_of(A1, MILITANT, RecruitKind::Plain), [plain[2]]);
     assert_eq!(t.sim().pool_counts_of(A1, RECRUIT), [2, 0, 0, 0]);
-    run_for(&mut t, 150);
+    run_for(&mut t, 300);
     assert_eq!(
         augmented(&t),
         [
-            (start + 47, plain[0]),
-            (start + 95, constitution[0]),
-            (start + 143, plain[1])
+            (start + 95, plain[0]),
+            (start + 191, constitution[0]),
+            (start + 287, plain[1])
         ]
     );
     let out = [plain[0], constitution[0], plain[1]];

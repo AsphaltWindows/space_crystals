@@ -45,14 +45,16 @@ const TEMPLE: ObjectKind = ObjectKind::Temple;
 const Q: AreaAbility = AreaAbility::Perseverance;
 const W: AreaAbility = AreaAbility::Empowerment;
 
+/// Ticks a second.
+const TPS: u32 = sc_sim::units::TICKS_PER_SECOND;
 /// A point of energy in `Object::energy`'s units.
 const ONE: u32 = sc_sim::energy::ONE;
 /// What eight Recruits inside add in a tick: 0.25 a second each, 2 a second (`> Placeholder stats`: 2 per second when
 /// full).
-const FULL: u32 = 8192;
+const FULL: u32 = 2 * ONE / TPS;
 /// A buff's 15 s and 20 s, in ticks.
-const Q_TICKS: Tick = 240;
-const W_TICKS: Tick = 320;
+const Q_TICKS: Tick = sc_sim::units::secs(15.0);
+const W_TICKS: Tick = sc_sim::units::secs(20.0);
 
 /// The Shrine of [`base`].
 const S1: ObjectId = ObjectId(1);
@@ -135,16 +137,16 @@ fn manned_as(scenario: ScenarioBuilder, kinds: &[RecruitKind], unresearched: boo
 fn fill(t: &mut TestSim, building: ObjectId, count: usize) {
     let start = t.sim().tick();
     while inside(t, building).len() < count {
-        assert!(t.sim().tick() < start + 300, "{} are in", inside(t, building).len());
+        assert!(t.sim().tick() < start + 600, "{} are in", inside(t, building).len());
         step_checked(t);
     }
 }
 
-/// Runs until [`S1`] has `points` of energy, within 2000 ticks.
+/// Runs until [`S1`] has `points` of energy, within 4000 ticks.
 fn charge(t: &mut TestSim, points: u32) {
     let start = t.sim().tick();
     while energy(t, S1) < points * ONE {
-        assert!(t.sim().tick() < start + 2000, "charged to {}", energy(t, S1) / ONE);
+        assert!(t.sim().tick() < start + 4000, "charged to {}", energy(t, S1) / ONE);
         step_checked(t);
     }
 }

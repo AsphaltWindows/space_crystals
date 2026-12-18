@@ -74,15 +74,15 @@ fn a_game_with_training_goes_on_alike_after_a_save_and_in_a_replay() {
     game.t.at(start + 2, P1, cancel(&[A1]));
     game.step();
     game.save(); // Four entries reserving their Recruits.
-    game.until(10, "training", |t| t.sim().tick() == start + 10);
+    game.until(20, "training", |t| t.sim().tick() == start + 20);
     game.save(); // Mid-training, one cancelled.
-    game.t.at(start + 25, P1, eject_all(&[A1]));
-    game.until(30, "a Militant ready", |t| t.sim().tick() == start + 31);
+    game.t.at(start + 50, P1, eject_all(&[A1]));
+    game.until(60, "a Militant ready", |t| t.sim().tick() == start + 63);
     assert!(game.t.sim().held_unit(first).is_some_and(|held| held.leaving.is_some()));
     game.save(); // A trained Recruit waiting for the doorway, Eject All's stream under way.
-    game.until(200, "the Militant out", |t| !produced(t).is_empty());
+    game.until(400, "the Militant out", |t| !produced(t).is_empty());
     game.save();
-    game.until(200, "the Release's Recruit out", |t| {
+    game.until(400, "the Release's Recruit out", |t| {
         exits(t).iter().any(|&(_, unit)| unit == recruits[7])
     });
     game.save();
@@ -90,7 +90,7 @@ fn a_game_with_training_goes_on_alike_after_a_save_and_in_a_replay() {
     remove_at(&mut game.t, gone, A1);
     game.step();
     game.save(); // Evacuated, the last training refunded.
-    for _ in 0..32 {
+    for _ in 0..64 {
         game.step();
     }
     assert_eq!(game.saves.len(), 7);

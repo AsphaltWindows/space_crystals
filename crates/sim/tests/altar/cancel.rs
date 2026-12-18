@@ -5,7 +5,7 @@ use super::*;
 
 /// Cancel: X refunds the last order and returns its unit. Enhanced Constitution for a Recruit
 /// and Both for a Militant: X takes the Both back, its 50 Space Crystals and its Militant free again
-/// (`SimEvent::AugmentCancelled`); a second X the order under way, 30 of its 48 ticks in, its
+/// (`SimEvent::AugmentCancelled`); a second X the order under way, 60 of its 96 ticks in, its
 /// progress lost. All 75 back, every unit free and as it went in, nothing comes out; a third X has nothing to take.
 #[test]
 fn x_refunds_the_last_order_and_returns_its_unit() {
@@ -27,8 +27,8 @@ fn x_refunds_the_last_order_and_returns_its_unit() {
             .map(|(_, e)| e.clone())
             .collect()
     };
-    t.at(start + 10, P1, cancel(&[A1]));
-    run_checked(&mut t, start + 10);
+    t.at(start + 20, P1, cancel(&[A1]));
+    run_checked(&mut t, start + 20);
     assert_eq!(bank(&t, P1), BANK - 25);
     assert_eq!(reserved(&t, A1), [[recruits[0]]]);
     assert_eq!(t.sim().free_units_of(A1, MILITANT, RecruitKind::Plain), [militant]);
@@ -38,9 +38,9 @@ fn x_refunds_the_last_order_and_returns_its_unit() {
         order: both,
         refund: 50,
     };
-    assert_eq!(cancelled_in(&t, start + 10), [last]);
-    t.at(start + 30, P1, cancel(&[A1]));
-    run_checked(&mut t, start + 30);
+    assert_eq!(cancelled_in(&t, start + 20), [last]);
+    t.at(start + 60, P1, cancel(&[A1]));
+    run_checked(&mut t, start + 60);
     assert_eq!(bank(&t, P1), BANK);
     assert_eq!(reserved(&t, A1), Vec::<Vec<ObjectId>>::new());
     let under_way = SimEvent::AugmentCancelled {
@@ -49,9 +49,9 @@ fn x_refunds_the_last_order_and_returns_its_unit() {
         order: enhanced,
         refund: 25,
     };
-    assert_eq!(cancelled_in(&t, start + 30), [under_way]);
+    assert_eq!(cancelled_in(&t, start + 60), [under_way]);
     assert_eq!(validate(&t, cancel(&[A1])), Err(Reject::NothingQueued));
-    run_for(&mut t, 200);
+    run_for(&mut t, 400);
     assert_eq!((produced(&t), inside(&t, A1)), (Vec::new(), order));
     assert!((t.sim().held_in(A1).iter()).all(|held| held.object.augmentation == Augmentation::default()));
     assert!((t.sim().held_in(A1).iter()).all(|held| held.leaving.is_none()));

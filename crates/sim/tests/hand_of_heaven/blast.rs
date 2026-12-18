@@ -22,7 +22,7 @@ const INFANTRY: f32 = DAMAGE * 24.0 * 24.0 / CIRCLE;
 fn a_3x3_building_takes_all_600_less_its_armour() {
     let mut t = shooting_range();
     order(&mut t, 1, P1, &[1], OrderKind::Attack(id(2)));
-    until(&mut t, 200, "the landing", |t| !blasts(t).is_empty());
+    until(&mut t, 400, "the landing", |t| !blasts(t).is_empty());
     let [(_, _, taken)] = hits_on(&t, 2)[..] else {
         panic!("one hit: {:?}", hits_on(&t, 2));
     };
@@ -47,7 +47,7 @@ fn a_lone_infantry_takes_about_12_and_own_units_in_the_circle_are_hit_too() {
         .start();
     t.without_auto_targeting();
     order(&mut t, 1, P1, &[1], OrderKind::Attack(id(2)));
-    until(&mut t, 200, "the landing", |t| !blasts(t).is_empty());
+    until(&mut t, 400, "the landing", |t| !blasts(t).is_empty());
     assert!((INFANTRY - 11.94).abs() < 5e-3, "{INFANTRY}");
     for n in [2, 3] {
         let [(_, attacker, taken)] = hits_on(&t, n)[..] else {
@@ -70,7 +70,7 @@ fn a_target_that_walks_off_in_the_flight_dodges_the_missile() {
         .start();
     t.without_auto_targeting();
     order(&mut t, 1, P1, &[1], OrderKind::Attack(id(2)));
-    until(&mut t, 80, "the launch", |t| !launches(t).is_empty());
+    until(&mut t, 160, "the launch", |t| !launches(t).is_empty());
     let launch = launches(&t)[0];
     assert_eq!(launch.to, target);
     order(
@@ -80,7 +80,7 @@ fn a_target_that_walks_off_in_the_flight_dodges_the_missile() {
         &[2],
         OrderKind::Move(sc_sim::Target::Point(centre(18, 2))),
     );
-    until(&mut t, 100, "the landing", |t| !blasts(t).is_empty());
+    until(&mut t, 200, "the landing", |t| !blasts(t).is_empty());
     assert_eq!(blasts(&t), [(launch.lands_at, Some(id(1)), target)]);
     assert!(
         t.pos(2).distance(target) > RADIUS + 12.0,

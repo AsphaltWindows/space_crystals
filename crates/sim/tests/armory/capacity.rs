@@ -43,7 +43,7 @@ fn an_armory_with_ten_inside_and_ten_queued_refuses_an_eleventh_recruit() {
     };
     while !failed(&t) {
         assert!(
-            t.sim().tick() < start + 30,
+            t.sim().tick() < start + 60,
             "the eleventh's Enter fails before a Militant is out"
         );
         step_checked(&mut t);
@@ -56,7 +56,7 @@ fn an_armory_with_ten_inside_and_ten_queued_refuses_an_eleventh_recruit() {
         "by the entrance: {}",
         o.pos
     );
-    run_checked(&mut t, start + 31);
+    run_checked(&mut t, start + 63);
     assert_eq!(produced(&t).len(), 1);
     assert_eq!(t.sim().room(A1), 1);
     let again = t.sim().tick() + 1;
@@ -81,7 +81,7 @@ fn a_full_damaged_armory_is_repaired_on_a_right_click_its_reserved_recruits_coun
     t.order_at(now + 1, P2, &[raider], OrderKind::Attack(A1), false);
     let max = t.sim().object(A1).and_then(|o| o.max_hp()).expect("it has HP");
     while t.sim().object(A1).and_then(|o| o.hp) == Some(max) {
-        assert!(t.sim().tick() < now + 100, "the raider hits it");
+        assert!(t.sim().tick() < now + 200, "the raider hits it");
         step_checked(&mut t);
     }
     let start = t.sim().tick() + 1;
@@ -100,7 +100,7 @@ fn a_full_damaged_armory_is_repaired_on_a_right_click_its_reserved_recruits_coun
         "all reserved, and full"
     );
     assert_eq!(right_click(&t), Some(OrderKind::Repair(A1)));
-    run_checked(&mut t, start + 31);
+    run_checked(&mut t, start + 63);
     assert_eq!(produced(&t).len(), 1);
     assert_eq!(t.sim().room(A1), 1);
     assert!(t.sim().object(A1).and_then(|o| o.hp) < Some(max), "still damaged");
@@ -131,7 +131,7 @@ fn a_trained_recruit_loses_its_load_and_a_released_one_keeps_it() {
     // Each goes in once it carries a full load.
     for unit in recruits {
         while load(&t, unit) < Some(2) {
-            assert!(t.sim().tick() < 600, "mining\n{}", t.ascii(None));
+            assert!(t.sim().tick() < 1200, "mining\n{}", t.ascii(None));
             step_checked(&mut t);
         }
         let carrying = t.sim().tick() + 1;
@@ -145,7 +145,7 @@ fn a_trained_recruit_loses_its_load_and_a_released_one_keeps_it() {
     let start = t.sim().tick() + 1;
     t.at(start, P1, train(&[A1], RecruitKind::Plain));
     t.at(start, P1, release(&[A1], RecruitKind::Plain));
-    run_for(&mut t, 64);
+    run_for(&mut t, 128);
     assert_eq!(
         produced(&t).iter().map(|&(_, _, unit)| unit).collect::<Vec<_>>(),
         [order[0]]

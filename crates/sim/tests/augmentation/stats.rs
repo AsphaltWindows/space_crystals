@@ -63,9 +63,9 @@ fn a_militant_with_enhanced_constitution_has_65_max_hp_and_105_at_level_2() {
     assert_eq!((o.max_hp(), o.max_hp_with(Research::NONE)), (Some(45.0), Some(65.0)));
 }
 
-/// Both at no research are +1 Constitution / +1 Metabolism: a Recruit of MaxHP 55, Damage 4, FiringDuration 6 (its
-/// cycle 10) and MaxSpeed 4.6 (a Plain one's 45, 3, 8 and 4). With Improved Metabolism at Level 2 instead (+6
-/// Metabolism / −3 Constitution), MaxHP 15, Damage 0, FiringDuration 3 (its cycle 6) and MaxSpeed 7.6: there are no
+/// Both at no research are +1 Constitution / +1 Metabolism: a Recruit of MaxHP 55, Damage 4, FiringDuration 14 (its
+/// cycle 21) and MaxSpeed 2.3 (a Plain one's 45, 3, 16 and 2). With Improved Metabolism at Level 2 instead (+6
+/// Metabolism / −3 Constitution), MaxHP 15, Damage 0, FiringDuration 9 (its cycle 13) and MaxSpeed 3.8: there are no
 /// floors on the results.
 #[test]
 fn a_recruit_s_amounts_follow_its_augmentations() {
@@ -73,11 +73,11 @@ fn a_recruit_s_amounts_follow_its_augmentations() {
     augment(&mut t, RECRUIT, RecruitKind::Both);
     let research = t.sim().research();
     assert_eq!(object(&t, RECRUIT).increments(research), Increments::new(1, 1));
-    assert_eq!(recruit_stats(object(&t, RECRUIT), research), (Some(55.0), 4.0, 6, 4.6));
-    assert_eq!(recruit_stats(object(&t, PLAIN), research), (Some(45.0), 3.0, 8, 4.0));
+    assert_eq!(recruit_stats(object(&t, RECRUIT), research), (Some(55.0), 4.0, 14, 2.3));
+    assert_eq!(recruit_stats(object(&t, PLAIN), research), (Some(45.0), 3.0, 16, 2.0));
     augment(&mut t, PLAIN, RecruitKind::Metabolism);
     let l2 = levels(Level::NoResearch, Level::L2);
-    assert_eq!(recruit_stats(object(&t, PLAIN), l2), (Some(15.0), 0.0, 3, 7.6));
+    assert_eq!(recruit_stats(object(&t, PLAIN), l2), (Some(15.0), 0.0, 9, 3.8));
     assert_eq!(hp(&t, PLAIN), (35.0, 35.0), "at no research, −1 Constitution increment");
 }
 
@@ -92,15 +92,15 @@ fn armed_infantry_get_only_the_max_hp_and_the_speed() {
     for unit in [MILITANT, GUNNER, DISCIPLE] {
         let o = object(&t, unit);
         let own = o.def().unit.as_ref().expect("a unit").attack;
-        assert_eq!((o.max_hp_with(l2), o.max_speed(l2)), (Some(75.0), 5.8), "{:?}", o.kind);
+        assert_eq!((o.max_hp_with(l2), o.max_speed(l2)), (Some(75.0), 2.9), "{:?}", o.kind);
         assert_eq!(combat::cycling_weapon(o, l2), own, "{:?}", o.kind);
     }
 }
 
 /// Phase 5d moves a unit at its top speed with its Augmentations': a Recruit with Improved Metabolism at no research
-/// (+2 Metabolism increments) walks 5.2 space units a tick, a Plain one 4. They walk in strides
+/// (+2 Metabolism increments) walks 2.6 space units a tick, a Plain one 2. They walk in strides
 /// (`systems/units.md > StrideMovement`), each part of a cycle covering the same share of it, the faster in less time:
-/// measured over 40 ticks, five of a Plain one's cycles and six and a half of the other's (a whole number of their
+/// measured over 80 ticks, five of a Plain one's cycles and six and a half of the other's (a whole number of their
 /// half cycles, which their patterns repeat), to a grain, each facing its goal from the start, clear of the row.
 #[test]
 fn a_recruit_with_improved_metabolism_walks_faster() {
@@ -114,19 +114,19 @@ fn a_recruit_with_improved_metabolism_walks_faster() {
     }
     let start = object(&t, PLAIN).pos;
     while object(&t, PLAIN).pos == start {
-        assert!(t.sim().tick() < 20, "it never set off");
+        assert!(t.sim().tick() < 40, "it never set off");
         t.step();
     }
     let mut walked = [RECRUIT, PLAIN].map(|unit| object(&t, unit).pos.distance(object(&t, unit).prev_pos));
-    for _ in 1..40 {
+    for _ in 1..80 {
         t.step();
         for (sum, unit) in walked.iter_mut().zip([RECRUIT, PLAIN]) {
             *sum += object(&t, unit).pos.distance(object(&t, unit).prev_pos);
         }
     }
-    let speeds = walked.map(|sum| sum / 40.0);
+    let speeds = walked.map(|sum| sum / 80.0);
     assert!(
-        (speeds[0] - 5.2).abs() < 1e-2 && (speeds[1] - 4.0).abs() < 1e-3,
+        (speeds[0] - 2.6).abs() < 1e-2 && (speeds[1] - 2.0).abs() < 1e-3,
         "{speeds:?}"
     );
 }
@@ -147,9 +147,9 @@ fn blows(t: &TestSim, attacker: ObjectId) -> (Vec<f32>, Vec<Tick>) {
 }
 
 /// Phase 5e strikes with the weapon as the Augmentations make it: a Recruit with both at no research hits for 4 where
-/// a Plain one, in the same place against the same kind of target, hits for 3, and strikes every 10 ticks rather
-/// than every 12 (+15% attack speed, `systems/combat.md > AttackSpeed`; `factions/cults/units/recruit.md >
-/// AttackAttributes`: Aim 2, Fire 8, Cooldown 1, Reload 1).
+/// a Plain one, in the same place against the same kind of target, hits for 3, and strikes every 21 ticks rather
+/// than every 24 (+15% attack speed, `systems/combat.md > AttackSpeed`; `factions/cults/units/recruit.md >
+/// AttackAttributes`: Aim 4, Fire 16, Cooldown 2, Reload 2).
 #[test]
 fn a_recruit_with_both_strikes_harder_and_faster() {
     let mut t = cults(20, 12)
@@ -162,7 +162,7 @@ fn a_recruit_with_both_strikes_harder_and_faster() {
     augment(&mut t, id(1), RecruitKind::Both);
     t.at(next(&t), P1, attack(&[id(1)], id(2)));
     t.at(next(&t), P1, attack(&[id(3)], id(4)));
-    t.run(60);
+    t.run(120);
     let ((both, both_at), (plain, plain_at)) = (blows(&t, id(1)), blows(&t, id(3)));
     assert!(both.len() >= 3 && plain.len() >= 3, "{both:?} {plain:?}");
     assert!(
@@ -170,6 +170,6 @@ fn a_recruit_with_both_strikes_harder_and_faster() {
         "{both:?} {plain:?}"
     );
     assert!(plain.iter().all(|&d| d == plain[0]), "{plain:?}");
-    assert!(both_at.windows(2).all(|w| w[1] - w[0] == 10), "{both_at:?}");
-    assert!(plain_at.windows(2).all(|w| w[1] - w[0] == 12), "{plain_at:?}");
+    assert!(both_at.windows(2).all(|w| w[1] - w[0] == 21), "{both_at:?}");
+    assert!(plain_at.windows(2).all(|w| w[1] - w[0] == 24), "{plain_at:?}");
 }

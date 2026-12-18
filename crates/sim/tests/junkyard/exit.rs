@@ -154,7 +154,7 @@ fn a_second_seeker_with_no_rally_point_stands_in_the_doorway_behind_the_first() 
         "fully inside, touching the first: {}",
         pos(&t, second)
     );
-    run_for(&mut t, FRAMES + 40);
+    run_for(&mut t, FRAMES + 80);
     assert_eq!(pos(&t, first), EXIT - Vec2::new(28.0, 0.0), "the first never makes way");
     assert_eq!(t.mover(second.0).exit, Some(CS), "the second still in the doorway");
     assert_eq!(produced(&t).len(), 2, "the third waits inside");
@@ -167,6 +167,6 @@ fn a_second_seeker_with_no_rally_point_stands_in_the_doorway_behind_the_first() 
         OrderKind::Move(Target::Point(RALLY)),
         false,
     );
-    let (_, third) = until_produced(&mut t, CS, 120);
+    let (_, third) = until_produced(&mut t, CS, 240);
     assert!(![first, second].contains(&third));
 }

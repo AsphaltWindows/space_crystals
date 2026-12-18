@@ -15,7 +15,7 @@ const RADIUS: f32 = 3.0 * 64.0;
 const DEFAULT: Vec2 = Vec2::new(EXIT.x - RADIUS, EXIT.y);
 
 /// Runs `t` until the Junkyard has released `count` vehicles, at most `limit` ticks, checking every tick that it never
-/// waits for its doorway (`ProductionStatus::waiting`) and calling `each` after every tick; then 200 ticks more for the
+/// waits for its doorway (`ProductionStatus::waiting`) and calling `each` after every tick; then 400 ticks more for the
 /// last to park. Returns the vehicles, in the order they came out.
 fn release_all(t: &mut TestSim, count: usize, limit: Tick, mut each: impl FnMut(&mut TestSim)) -> Vec<ObjectId> {
     let end = t.sim().tick() + limit;
@@ -27,7 +27,7 @@ fn release_all(t: &mut TestSim, count: usize, limit: Tick, mut each: impl FnMut(
         assert!(!stalled, "tick {}: stalled\n{}", t.sim().tick(), t.ascii(None));
         each(t);
     }
-    run_for(t, 200);
+    run_for(t, 400);
     out(t)
 }
 
@@ -74,7 +74,7 @@ fn assert_cluster(t: &TestSim, vehicles: &[ObjectId], point: Vec2) {
 
 /// A Junkyard keeps its default rally point, with five Seekers queued. They cluster around the
 /// point, and all five leave without the door stalling. Ten Recruits inside queue five Seekers at once: each comes out
-/// 320 frames after the one before, the doorway never holding one back, and they park round the point.
+/// 640 ticks after the one before, the doorway never holding one back, and they park round the point.
 #[test]
 fn five_seekers_cluster_round_the_default_rally_point_and_never_stall_the_doorway() {
     let (mut t, _) = filled(10);
@@ -89,7 +89,7 @@ fn five_seekers_cluster_round_the_default_rally_point_and_never_stall_the_doorwa
     assert_cluster(&t, &seekers, DEFAULT);
 }
 
-/// The same with Hands of Heaven (tracked, three Recruits each, 480 frames;
+/// The same with Hands of Heaven (tracked, three Recruits each, 960 ticks;
 /// `factions/cults/units/hand_of_heaven.md`). The Junkyard holds ten Recruits, so the player keeps it going: ten
 /// inside queue three Hands at once, and as each comes out, three more of player 1's Recruits, waiting outside, go in,
 /// and a fourth and a fifth are queued as soon as they can be. All five park round the default rally point, the
@@ -114,7 +114,7 @@ fn five_hands_of_heaven_cluster_round_the_default_rally_point_and_never_stall_th
         hand(&mut t);
     }
     let (mut queued, mut sent, mut seen) = (3, 0, 0);
-    let hands = release_all(&mut t, 5, 5 * 480 + 600, |t| {
+    let hands = release_all(&mut t, 5, 5 * 960 + 1200, |t| {
         let out = produced(t).len();
         if out > seen && sent < waiting.len() {
             let tick = t.sim().tick() + 1;

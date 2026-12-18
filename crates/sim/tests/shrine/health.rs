@@ -4,7 +4,7 @@ use super::*;
 
 /// Q heals each own Cults infantry unit inside the circle by 30 HP over 15 s, and it doesn't heal enemies, other
 /// factions' units, or units that arrive after the cast. Player 1's Recruit, Militant, Gunner and Disciple, each at 13
-/// HP of 45 in the circle, get the buff from the cast's tick for 240 ticks, and 0.125 HP a tick: 43 HP 15 s on, and no
+/// HP of 45 in the circle, get the buff from the cast's tick for 480 ticks, and 0.0625 HP a tick: 43 HP 15 s on, and no
 /// more after. Player 2's Militant in the circle, player 1's Peacekeeper (a GDO type) and Seeker (no infantry) in it,
 /// and player 1's Recruit that walks into it after the cast get nothing.
 #[test]
@@ -34,14 +34,18 @@ fn q_heals_own_cults_infantry_in_the_circle_30_hp_over_15_s_and_no_one_else() {
     assert_eq!(casts(&t), [(c, S1, Q, AT)]);
     for unit in infantry {
         assert_eq!(buffs(&t, unit), buff(Q, c + Q_TICKS), "{unit:?}");
-        assert_eq!(hp(&t, unit).0, 13.125, "{unit:?}: healed in the cast's tick");
+        assert_eq!(
+            hp(&t, unit).0,
+            13.0 + 2.0 / TPS as f32,
+            "{unit:?}: healed in the cast's tick"
+        );
     }
     for unit in [enemy, gdo, seeker, late] {
         assert_eq!(buffs(&t, unit), [], "{unit:?}");
     }
     run_checked(&mut t, c + Q_TICKS - 1);
     for unit in infantry {
-        assert_eq!(hp(&t, unit), (43.0, 45.0), "{unit:?}: 30 HP in 240 ticks");
+        assert_eq!(hp(&t, unit), (43.0, 45.0), "{unit:?}: 30 HP in 15 s");
         assert_eq!(buffs(&t, unit), [], "{unit:?}: over");
     }
     let late_pos = t.sim().object(late).unwrap().pos;
@@ -55,7 +59,7 @@ fn q_heals_own_cults_infantry_in_the_circle_30_hp_over_15_s_and_no_one_else() {
         "arrived after the cast"
     );
     assert_eq!((hp(&t, enemy).0, hp(&t, gdo).0), (enemy_hp, gdo_hp));
-    run_for(&mut t, 60);
+    run_for(&mut t, 120);
     assert!(
         infantry.iter().all(|&unit| hp(&t, unit) == (43.0, 45.0)),
         "no more after"
@@ -85,8 +89,8 @@ fn the_heal_stops_at_the_max_hp_with_augmentations_and_leaving_the_circle_keeps_
     t.at(c, P1, cast(&[S1], Q, AT));
     t.at(c + 1, P1, walk(&[leaver], Vec2::new(900.0, 1150.0)));
     t.at(c + 1, P1, enter(&[goer], S1));
-    run_checked(&mut t, c + 64);
-    assert_eq!(hp(&t, augmented), (max, max), "8 HP in 64 ticks, to its MaxHP");
+    run_checked(&mut t, c + 128);
+    assert_eq!(hp(&t, augmented), (max, max), "8 HP in 128 ticks, to its MaxHP");
     run_checked(&mut t, c + Q_TICKS - 1);
     assert_eq!(hp(&t, augmented), (max, max), "no further");
     let pos = t.sim().object(leaver).expect("on the map").pos;
@@ -97,8 +101,8 @@ fn the_heal_stops_at_the_max_hp_with_augmentations_and_leaving_the_circle_keeps_
     assert_eq!((buffs(&t, leaver), buffs(&t, goer)), (vec![], vec![]));
 }
 
-/// A recast on units that already have the effect: a second Q 40 ticks after the first, on a Recruit at 5 HP, restarts
-/// its buff, which ends 240 ticks after the recast; it heals 0.125 a tick all along, never twice that, 35 HP in all.
+/// A recast on units that already have the effect: a second Q 80 ticks after the first, on a Recruit at 5 HP, restarts
+/// its buff, which ends 15 s after the recast; it heals 2 HP a second all along, never twice that, 35 HP in all.
 #[test]
 fn a_recast_restarts_the_buff_and_the_rates_never_add() {
     let (mut t, _) = manned(8);
@@ -108,20 +112,20 @@ fn a_recast_restarts_the_buff_and_the_rates_never_add() {
     charge(&mut t, 150);
     let c = t.sim().tick() + 1;
     t.at(c, P1, cast(&[S1], Q, AT));
-    t.at(c + 40, P1, cast(&[S1], Q, AT));
+    t.at(c + 80, P1, cast(&[S1], Q, AT));
     run_checked(&mut t, c);
     assert_eq!(buffs(&t, recruit), buff(Q, c + Q_TICKS));
     let mut gains = Vec::new();
-    while t.sim().tick() < c + 40 + Q_TICKS + 10 {
+    while t.sim().tick() < c + 80 + Q_TICKS + 20 {
         let before = hp(&t, recruit).0;
         step_checked(&mut t);
         gains.push(hp(&t, recruit).0 - before);
-        if t.sim().tick() == c + 40 {
-            assert_eq!(buffs(&t, recruit), buff(Q, c + 40 + Q_TICKS), "restarted, one buff");
+        if t.sim().tick() == c + 80 {
+            assert_eq!(buffs(&t, recruit), buff(Q, c + 80 + Q_TICKS), "restarted, one buff");
         }
     }
-    let (healing, after) = gains.split_at(40 + Q_TICKS as usize - 1);
-    assert!(healing.iter().all(|&gain| gain == 0.125), "{healing:?}");
+    let (healing, after) = gains.split_at(80 + Q_TICKS as usize - 1);
+    assert!(healing.iter().all(|&gain| gain == 2.0 / TPS as f32), "{healing:?}");
     assert!(after.iter().all(|&gain| gain == 0.0), "{after:?}");
-    assert_eq!(hp(&t, recruit).0, 40.0, "35 HP in 280 ticks");
+    assert_eq!(hp(&t, recruit).0, 40.0, "35 HP in 20 s");
 }

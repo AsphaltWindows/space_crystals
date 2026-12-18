@@ -18,8 +18,8 @@ fn a_recruit_augmented_here_and_trained_at_the_armory_keeps_its_augmentation() {
     t.at(start, P1, rally(&[A1], Vec2::new(600.0, 704.0)));
     let enhanced = AugmentOrder::EnhancedConstitution;
     t.at(start, P1, augment(&[A1], RECRUIT, RecruitKind::Plain, enhanced));
-    run_checked(&mut t, start + 47);
-    assert_eq!(produced(&t), [(start + 47, A1, recruit)], "48 ticks");
+    run_checked(&mut t, start + 95);
+    assert_eq!(produced(&t), [(start + 95, A1, recruit)], "96 ticks");
     assert_eq!(augmentation(&t, recruit), Augmentation::of(RecruitKind::Constitution));
     assert_eq!(hp(&t, recruit), (65.0, 65.0));
     let now = t.sim().tick() + 1;
@@ -33,8 +33,8 @@ fn a_recruit_augmented_here_and_trained_at_the_armory_keeps_its_augmentation() {
         from: RecruitKind::Constitution,
     };
     t.at(now, P1, production(&[armory], train));
-    run_checked(&mut t, now + 31);
-    assert_eq!(produced(&t).last(), Some(&(now + 31, armory, recruit)));
+    run_checked(&mut t, now + 63);
+    assert_eq!(produced(&t).last(), Some(&(now + 63, armory, recruit)));
     let militant = t.sim().object(recruit).expect("out");
     assert_eq!(
         (militant.kind, militant.augmentation),

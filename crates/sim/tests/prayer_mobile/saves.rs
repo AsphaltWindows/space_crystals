@@ -89,7 +89,7 @@ fn a_game_with_inspire_and_suppress_goes_on_alike_after_a_save_and_in_a_replay()
         .order_at(c, P2, &[peacekeeper], OrderKind::Attack(militant), false);
     let suppress = cast(&game.t, pm, SUPPRESS);
     game.t.at(c + 1, P1, suppress);
-    game.until(c + 5);
+    game.until(c + 10);
     assert_eq!(
         saved_buffs(&game.t, recruits[0]),
         Some(serde_json::json!([{"ability": "Inspire", "until": c + INSPIRE_TICKS}]))
@@ -106,7 +106,7 @@ fn a_game_with_inspire_and_suppress_goes_on_alike_after_a_save_and_in_a_replay()
     game.until(c + INSPIRE_TICKS);
     assert_eq!(saved_buffs(&game.t, recruits[1]), None, "over, not saved");
     game.save(); // Inspire over.
-    game.until(c + INSPIRE_TICKS + 32);
+    game.until(c + INSPIRE_TICKS + 64);
     assert_eq!(game.saves.len(), 4);
     let replay: Replay = serde_json::from_str(&serde_json::to_string(game.t.replay()).unwrap()).unwrap();
     assert_eq!(replay.run().state_hash(), game.t.sim().state_hash());

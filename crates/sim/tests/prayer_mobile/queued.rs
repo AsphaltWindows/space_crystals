@@ -75,7 +75,7 @@ fn a_queued_suppress_drives_to_its_move_end_then_aims_and_casts() {
     );
     let mut closest = f32::MAX;
     while screeches(&t).is_empty() {
-        assert!(t.sim().tick() < c + 1200, "cast");
+        assert!(t.sim().tick() < c + 2400, "cast");
         closest = closest.min(t.sim().object(pm).unwrap().pos.distance(A));
         t.step();
     }
@@ -95,7 +95,7 @@ fn a_queued_inspire_is_cast_round_where_its_move_ended() {
     let pm = id(1);
     let c = move_then(&mut t, &[(INSPIRE, START)]);
     while inspires(&t).is_empty() {
-        assert!(t.sim().tick() < c + 1200, "cast");
+        assert!(t.sim().tick() < c + 2400, "cast");
         t.step();
     }
     let (_, centre) = inspires(&t)[0];
@@ -130,7 +130,7 @@ fn queued_casts_short_of_energy_at_their_turn_are_dropped_with_nothing_paid() {
             .collect()
     };
     while dropped(&t).len() < 2 {
-        assert!(t.sim().tick() < c + 1200, "both dropped: {:?}", dropped(&t));
+        assert!(t.sim().tick() < c + 2400, "both dropped: {:?}", dropped(&t));
         t.step();
     }
     assert_eq!(dropped(&t), [suppress, inspire]);
@@ -149,7 +149,7 @@ fn queued_casts_go_on_alike_after_a_save() {
     let mut loaded: Sim = serde_json::from_str(&serde_json::to_string(t.sim()).unwrap()).unwrap();
     assert_eq!(&loaded, t.sim());
     assert_eq!(loaded.state_hash(), t.sim().state_hash());
-    for _ in 0..600 {
+    for _ in 0..1200 {
         t.step();
         loaded.step(t.replay().inputs.last().unwrap());
         assert_eq!(loaded.state_hash(), t.sim().state_hash(), "tick {}", t.sim().tick());

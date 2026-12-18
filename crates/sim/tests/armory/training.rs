@@ -6,13 +6,13 @@
 use super::*;
 
 /// With three Recruits pooled, Q pays 20 Space Crystals and reserves; a Militant
-/// comes out of side C 32 ticks later. The Recruit that entered first is reserved at once (first
-/// in, first trained), and is no longer free: the pool counts two Plain Recruits. 32 ticks of training, the command's
+/// comes out of side C 2 s later. The Recruit that entered first is reserved at once (first
+/// in, first trained), and is no longer free: the pool counts two Plain Recruits. 2 s of training, the command's
 /// tick counting as a producer's (`tests/production/queue.rs`), and it comes out into the doorway of side C as a
 /// Militant, the same unit (`SimEvent::KindChanged`, no `Spawned`), and walks to the rally point; the room in the
 /// Armory is one more.
 #[test]
-fn q_pays_20_space_crystals_and_a_militant_comes_out_32_ticks_later() {
+fn q_pays_20_space_crystals_and_a_militant_comes_out_2_seconds_later() {
     let (mut t, order) = filled(3);
     let start = t.sim().tick() + 1;
     t.at(start, P1, rally(&[A1], RALLY));
@@ -32,15 +32,11 @@ fn q_pays_20_space_crystals_and_a_militant_comes_out_32_ticks_later() {
                 }
     });
     assert!(queued, "{:?}", t.events());
-    run_checked(&mut t, start + 30);
+    run_checked(&mut t, start + 62);
     assert_eq!(produced(&t), [], "training");
     assert_eq!(inside(&t, A1), order);
     step_checked(&mut t);
-    assert_eq!(
-        produced(&t),
-        [(start + 31, A1, order[0])],
-        "32 ticks, the command's first"
-    );
+    assert_eq!(produced(&t), [(start + 63, A1, order[0])], "2 s, the command's first");
     let militant = t.sim().object(order[0]).expect("out");
     assert_eq!(militant.kind, MILITANT);
     assert!(
@@ -53,7 +49,7 @@ fn q_pays_20_space_crystals_and_a_militant_comes_out_32_ticks_later() {
         from: RECRUIT,
         to: MILITANT,
     };
-    assert!(t.events().iter().any(|(tick, e)| *tick == start + 31 && *e == changed));
+    assert!(t.events().iter().any(|(tick, e)| *tick == start + 63 && *e == changed));
     assert!(
         !t.events()
             .iter()
@@ -62,7 +58,7 @@ fn q_pays_20_space_crystals_and_a_militant_comes_out_32_ticks_later() {
     assert!(exits(&t).is_empty(), "trained, not let out");
     assert_eq!((inside(&t, A1), reserved(&t, A1)), (order[1..].to_vec(), Vec::new()));
     assert_eq!(t.sim().room(A1), 8);
-    run_for(&mut t, 160);
+    run_for(&mut t, 320);
     let militant = t.sim().object(order[0]).expect("out");
     assert!(
         militant.pos.distance(RALLY) < 40.0,
@@ -83,9 +79,9 @@ fn the_recruits_that_entered_first_are_trained_first() {
     assert_eq!(bank(&t, P1), BANK - 40);
     assert_eq!(reserved(&t, A1), [[order[0]], [order[1]]]);
     assert_eq!(t.sim().free_units(A1, RecruitKind::Plain), [order[2]]);
-    run_for(&mut t, 80);
+    run_for(&mut t, 160);
     let out: Vec<(Tick, ObjectId)> = produced(&t).iter().map(|&(tick, _, unit)| (tick, unit)).collect();
-    assert_eq!(out, [(start + 31, order[0]), (start + 63, order[1])]);
+    assert_eq!(out, [(start + 63, order[0]), (start + 127, order[1])]);
     assert_eq!(inside(&t, A1), [order[2]]);
 }
 
@@ -96,8 +92,8 @@ fn x_gives_back_the_recruit_and_the_20_space_crystals() {
     let start = t.sim().tick() + 1;
     t.at(start, P1, train(&[A1], RecruitKind::Plain));
     t.at(start, P1, train(&[A1], RecruitKind::Plain));
-    t.at(start + 10, P1, cancel(&[A1]));
-    run_checked(&mut t, start + 10);
+    t.at(start + 20, P1, cancel(&[A1]));
+    run_checked(&mut t, start + 20);
     assert_eq!(bank(&t, P1), BANK - 20);
     assert_eq!(reserved(&t, A1), [[order[0]]], "the last entry's Recruit is free again");
     assert_eq!(t.sim().free_units(A1, RecruitKind::Plain), order[1..]);
@@ -109,15 +105,15 @@ fn x_gives_back_the_recruit_and_the_20_space_crystals() {
     assert!(
         t.events()
             .iter()
-            .any(|(tick, e)| *tick == start + 10 && *e == cancelled)
+            .any(|(tick, e)| *tick == start + 20 && *e == cancelled)
     );
-    t.at(start + 20, P1, cancel(&[A1]));
-    run_checked(&mut t, start + 20);
+    t.at(start + 40, P1, cancel(&[A1]));
+    run_checked(&mut t, start + 40);
     assert_eq!(bank(&t, P1), BANK);
     assert_eq!(reserved(&t, A1), Vec::<Vec<ObjectId>>::new());
     assert_eq!(t.sim().free_units(A1, RecruitKind::Plain), order);
     assert_eq!(validate(&t, cancel(&[A1])), Err(Reject::NothingQueued));
-    run_for(&mut t, 64);
+    run_for(&mut t, 128);
     assert_eq!((produced(&t), inside(&t, A1)), (Vec::new(), order.clone()));
     assert!((t.sim().held_in(A1).iter()).all(|held| held.object.kind == RECRUIT && held.leaving.is_none()));
 }
@@ -221,7 +217,7 @@ fn group_q_trains_at_three_armories() {
     run_checked(&mut t, start + 1);
     assert_eq!(bank(&t, P1), 80, "only the third has a Recruit free");
     assert_eq!(reserved(&t, id(3)), [[recruits[2]]]);
-    run_for(&mut t, 40);
+    run_for(&mut t, 80);
     let mut out: Vec<(ObjectId, ObjectId)> = produced(&t)
         .iter()
         .map(|&(_, producer, unit)| (producer, unit))

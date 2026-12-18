@@ -5,12 +5,12 @@
 use super::*;
 
 /// With a Temple owned and a Recruit inside, KindMenu\[Plain\] Q costs 75 Space Crystals and
-/// takes 80 frames. A Disciple leaves through C with 50 energy. The Recruit that entered first is reserved at once
-/// and no longer free; 80 ticks of training, the command's tick counting as a producer's, and it comes out into the
+/// takes 160 ticks. A Disciple leaves through C with 50 energy. The Recruit that entered first is reserved at once
+/// and no longer free; 160 ticks of training, the command's tick counting as a producer's, and it comes out into the
 /// doorway of side C as a Disciple, the same unit (`SimEvent::KindChanged`, no `Spawned`), its energy its type's start,
 /// and walks to the rally point, regenerating on the way.
 #[test]
-fn q_pays_75_space_crystals_and_a_disciple_comes_out_80_ticks_later_with_50_energy() {
+fn q_pays_75_space_crystals_and_a_disciple_comes_out_5_seconds_later_with_50_energy() {
     let (mut t, order) = filled(3);
     assert!(t.sim().requirement_met(P1, TEMPLE), "a Temple owned");
     let start = t.sim().tick() + 1;
@@ -33,7 +33,7 @@ fn q_pays_75_space_crystals_and_a_disciple_comes_out_80_ticks_later_with_50_ener
     assert_eq!(inside(&t, C1), order);
     step_checked(&mut t);
     let out = start + FRAMES - 1;
-    assert_eq!(produced(&t), [(out, C1, order[0])], "80 ticks, the command's first");
+    assert_eq!(produced(&t), [(out, C1, order[0])], "160 ticks, the command's first");
     let disciple = t.sim().object(order[0]).expect("out");
     assert_eq!(disciple.kind, DISCIPLE);
     assert!(
@@ -56,7 +56,7 @@ fn q_pays_75_space_crystals_and_a_disciple_comes_out_80_ticks_later_with_50_ener
     assert!(exits(&t).is_empty(), "trained, not let out");
     assert_eq!((inside(&t, C1), reserved(&t, C1)), (order[1..].to_vec(), Vec::new()));
     assert_eq!(t.sim().room(C1), 8);
-    run_for(&mut t, 160);
+    run_for(&mut t, 320);
     let disciple = t.sim().object(order[0]).expect("out");
     assert!(
         disciple.pos.distance(RALLY) < 40.0,
@@ -67,8 +67,8 @@ fn q_pays_75_space_crystals_and_a_disciple_comes_out_80_ticks_later_with_50_ener
     assert_eq!(bank(&t, P1), BANK - PRICE);
 }
 
-/// The Disciple reaches 200 energy after 300 s. At 0.5 a second, 2048 of `Object::energy`'s units a
-/// tick, the 150 points from its start take 4800 ticks to the tick: below 200 a tick before, at
+/// The Disciple reaches 200 energy after 300 s. At 0.5 a second, 1024 of `Object::energy`'s units a
+/// tick, the 150 points from its start take 9600 ticks to the tick: below 200 a tick before, at
 /// 200 then, and there it stays.
 #[test]
 fn the_disciple_trained_reaches_200_energy_300_seconds_after_it_comes_out() {
@@ -82,12 +82,12 @@ fn the_disciple_trained_reaches_200_energy_300_seconds_after_it_comes_out() {
     assert_eq!((out, disciple), (start + FRAMES - 1, order[0]));
     let raw = |t: &TestSim| t.sim().object(disciple).expect("on the map").energy;
     assert_eq!(raw(&t), Some(50 * sc_sim::energy::ONE));
-    run_checked(&mut t, out + 4799);
-    assert_eq!(raw(&t), Some(200 * sc_sim::energy::ONE - 2048), "a tick short of 300 s");
-    assert_eq!(energy(&t, disciple), Some(199.968_75));
+    run_checked(&mut t, out + 9599);
+    assert_eq!(raw(&t), Some(200 * sc_sim::energy::ONE - 1024), "a tick short of 300 s");
+    assert_eq!(energy(&t, disciple), Some(200.0 - 1.0 / 64.0));
     step_checked(&mut t);
     assert_eq!(raw(&t), Some(200 * sc_sim::energy::ONE), "300 s: MaxEnergy");
-    run_for(&mut t, 16);
+    run_for(&mut t, 32);
     assert_eq!(energy(&t, disciple), Some(200.0), "never above it");
 }
 
@@ -114,7 +114,7 @@ fn the_recruits_that_entered_first_are_trained_first() {
 }
 
 /// X: Cancel Production (`factions/cults/structures/cathedral.md > Placeholder stats`), as the Armory's: the last entry
-/// goes, its Space Crystals back and its Recruit free again; the one in training then (50 ticks into its 80), its
+/// goes, its Space Crystals back and its Recruit free again; the one in training then (50 ticks into its 160), its
 /// progress lost. Nothing comes out, and the three are Recruits still.
 #[test]
 fn x_gives_back_the_recruit_and_the_75_space_crystals() {

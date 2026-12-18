@@ -2,8 +2,8 @@
 //! Cults' tracked missile platform, built at the Junkyard of three Recruits (`factions/cults/structures/junkyard.md >
 //! Production`), which aims by turning its hull, its launcher
 //! barely turning (20° in all), and fires a slow DoublyDisjointed area missile out to 14 grid units. One test binary:
-//! - `verification`: fired at a building 12 tiles away, it aims for 3 s (48 ticks),
-//!   launches, and drives off at once on a Move, its Reload counting on; the missile lands 96 ticks later, about 6 s;
+//! - `verification`: fired at a building 12 tiles away, it aims for 3 s (96 ticks),
+//!   launches, and drives off at once on a Move, its Reload counting on; the missile lands 192 ticks later, about 6 s;
 //!   a unit inside its MinRange of 4 tiles is never fired at: it backs off first;
 //! - `hull`: stopped and facing 90° away from a building in range, it spins its hull until the building is within its
 //!   launcher's arc, then aims, then fires; so it does for an Attack Ground at a point behind it;
@@ -12,7 +12,7 @@
 //!   missile's flight dodges it;
 //! - `reveal`: fired from beyond the target's owner's sight, with a spotter, it is revealed to that owner when the
 //!   missile lands, not at the launch;
-//! - `production`: W at the Junkyard takes three free Recruits of the kind and 150 Space Crystals, and 480 ticks later
+//! - `production`: W at the Junkyard takes three free Recruits of the kind and 150 Space Crystals, and 960 ticks later
 //!   one comes out a Hand of Heaven at full HP, the other two gone into it; with two inside W is refused; X refunds.
 //!
 //! Every `TestSim` game runs under the invariants, the tracked invariant S1 among them. Units are spawned directly,
@@ -34,16 +34,16 @@ const HAND: ObjectKind = ObjectKind::HandOfHeaven;
 
 /// `factions/cults/units/hand_of_heaven.md > Placeholder stats`: the launcher's timings, projectile speed, blast
 /// radius, damage and ranges.
-const AIM: Tick = 48;
-const FIRING: Tick = 2;
-const COOLDOWN: Tick = 4;
-const RELOAD: Tick = 96;
-const SPEED: f32 = 8.0;
+const AIM: Tick = sc_sim::units::secs(3.0);
+const FIRING: Tick = sc_sim::units::secs(0.125);
+const COOLDOWN: Tick = sc_sim::units::secs(0.25);
+const RELOAD: Tick = sc_sim::units::secs(6.0);
+const SPEED: f32 = sc_sim::units::per_sec(128.0);
 const RADIUS: f32 = 96.0;
 const DAMAGE: f32 = 600.0;
 const MIN_RANGE: f32 = 4.0;
 
-/// Twelve tiles, in space units: a shot at a point this far flies 768 / 8 = 96 ticks.
+/// Twelve tiles, in space units: a shot at a point this far flies 768 / 4 = 192 ticks.
 const TWELVE_TILES: f32 = 12.0 * SU_PER_GU;
 
 /// A flat `w` × `h` map of open tiles.

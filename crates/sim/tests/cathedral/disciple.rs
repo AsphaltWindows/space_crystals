@@ -24,7 +24,7 @@ fn hurt_and_inside(t: &mut TestSim, unit: ObjectId, attacker: ObjectId, kind: Re
     run_checked(t, 3);
     let max = t.sim().object(unit).and_then(|o| o.max_hp_with(t.sim().research()));
     while t.sim().object(unit).and_then(|o| o.hp) == max {
-        assert!(t.sim().tick() < 60, "a blow lands");
+        assert!(t.sim().tick() < 120, "a blow lands");
         step_checked(t);
     }
     let removed = t.sim().tick() + 1;
@@ -37,10 +37,11 @@ fn hurt_and_inside(t: &mut TestSim, unit: ObjectId, attacker: ObjectId, kind: Re
 
 /// The trained Disciple keeps its Recruit's damage and augmentation, and gets only
 /// its MaxHP and speed parts, through the Cathedral. A Recruit with both Augmentations (+1 Constitution, +1 Metabolism
-/// at no research: MaxHP 55, Damage 4, FiringDuration 6, MaxSpeed 4.6, `factions/cults/augmentation.md > Increments`)
+/// at no research: MaxHP 55, Damage 4, FiringDuration 14 ticks, MaxSpeed 2.3 a tick,
+/// `factions/cults/augmentation.md > Increments`)
 /// hit once, trained in KindMenu\[Both\]: the Disciple keeps the 3 HP it lost of the same MaxHP 55 (45, +10) and its
-/// MaxSpeed 4.6 (4, +15%), and has no weapon to take the damage and firing parts; at Level 2 of both lines (+3/+3) it
-/// would have MaxHP 75 and MaxSpeed 5.8. Its augmentations stay its own.
+/// MaxSpeed 2.3 a tick (4, +15%), and has no weapon to take the damage and firing parts; at Level 2 of both lines (+3/+3) it
+/// would have MaxHP 75 and MaxSpeed 2.9 a tick. Its augmentations stay its own.
 #[test]
 fn a_disciple_keeps_its_recruit_s_damage_and_gets_only_the_max_hp_and_speed_parts() {
     let mut t = base().start();
@@ -53,7 +54,7 @@ fn a_disciple_keeps_its_recruit_s_damage_and_gets_only_the_max_hp_and_speed_part
     assert_eq!(hp, 52.0, "55, less a blow of 3");
     let recruit_weapon =
         (t.sim().held_unit(recruit)).and_then(|held| combat::cycling_weapon(&held.object, t.sim().research()));
-    assert_eq!(recruit_weapon.map(|w| (w.damage, w.firing_ticks)), Some((4.0, 6)));
+    assert_eq!(recruit_weapon.map(|w| (w.damage, w.firing_ticks)), Some((4.0, 14)));
     assert_eq!(t.sim().pool_counts(C1), [0, 0, 0, 1]);
     let start = t.sim().tick() + 1;
     t.at(start, P1, train(&[C1], RecruitKind::Both));
@@ -71,7 +72,7 @@ fn a_disciple_keeps_its_recruit_s_damage_and_gets_only_the_max_hp_and_speed_part
         (Some(52.0), Some(55.0)),
         "the damage kept"
     );
-    assert_eq!(o.max_speed(research), 4.6);
+    assert_eq!(o.max_speed(research), 2.3);
     assert_eq!(
         combat::cycling_weapon(o, research),
         None,
@@ -81,7 +82,7 @@ fn a_disciple_keeps_its_recruit_s_damage_and_gets_only_the_max_hp_and_speed_part
         constitution: Level::L2,
         metabolism: Level::L2,
     });
-    assert_eq!((o.max_hp_with(l2), o.max_speed(l2)), (Some(75.0), 5.8));
+    assert_eq!((o.max_hp_with(l2), o.max_speed(l2)), (Some(75.0), 2.9));
 }
 
 /// A Disciple never auto-targets, and a right-click on an enemy moves it. With auto-targeting
@@ -109,7 +110,7 @@ fn a_disciple_never_attacks_and_a_right_click_on_an_enemy_moves_it() {
     run_checked(&mut t, start + FRAMES - 1);
     let disciple = recruit;
     assert_eq!(t.sim().object(disciple).map(|o| o.kind), Some(DISCIPLE));
-    run_for(&mut t, 120);
+    run_for(&mut t, 240);
     let o = t.sim().object(disciple).expect("out");
     assert!(
         o.pos.distance(Vec2::new(560.0, 700.0)) < 40.0,
@@ -118,7 +119,7 @@ fn a_disciple_never_attacks_and_a_right_click_on_an_enemy_moves_it() {
     );
     assert!(o.attack.is_none(), "no attack to carry out");
     let at = o.pos;
-    run_for(&mut t, 64);
+    run_for(&mut t, 128);
     let o = t.sim().object(disciple).unwrap();
     assert_eq!(o.pos, at, "it stays where it is");
     assert!(o.orders.as_ref().unwrap().is_idle());
@@ -142,13 +143,13 @@ fn a_disciple_never_attacks_and_a_right_click_on_an_enemy_moves_it() {
     }
     let now = t.sim().tick() + 1;
     t.order_at(now, P1, &[disciple], OrderKind::Move(Target::Object(enemy)), false);
-    run_for(&mut t, 48);
+    run_for(&mut t, 96);
     let (o, them) = (t.sim().object(disciple).unwrap(), t.sim().object(enemy).unwrap());
     assert!(o.pos.distance(them.pos) < 64.0, "up to it: {} and {}", o.pos, them.pos);
     let beyond = Vec2::new(250.0, 1000.0);
     let now = t.sim().tick() + 1;
     t.order_at(now, P1, &[disciple], OrderKind::AttackMove(beyond), false);
-    run_for(&mut t, 160);
+    run_for(&mut t, 320);
     let o = t.sim().object(disciple).unwrap();
     assert!(o.pos.distance(beyond) < 40.0, "at the point: {}", o.pos);
     assert!(!attacked_by(&t, disciple), "it never attacks");
@@ -178,7 +179,7 @@ fn a_disciple_ignores_an_attack_order_a_militant_beside_it_takes() {
     let away = Vec2::new(300.0, 1000.0);
     t.order_at(2, P1, &[disciple], OrderKind::Move(Target::Point(away)), false);
     t.at(3, P1, attack(&[disciple, militant]));
-    run_for(&mut t, 40);
+    run_for(&mut t, 80);
     let current = |t: &TestSim, unit: ObjectId| {
         let orders = t.sim().object(unit).expect("on the map").orders.as_ref()?;
         orders.current.as_ref().map(|active| active.order.kind)
