@@ -214,9 +214,9 @@ mod breaks {
         t.step();
         assert_eq!(lock(&t, 1), chain(&[3, 4]));
         assert_eq!(lock(&t, 4), armed_by(&[1]));
-        assert!(hits(&mut t, 4, 40) >= 2, "the surges keep landing");
+        assert!(hits(&mut t, 4, 80) >= 2, "the surges keep landing");
         assert_eq!(t.sim().stasis_of(ObjectId(2)), None, "the stasis is over");
-        assert!(hits(&mut t, 4, 20) >= 1);
+        assert!(hits(&mut t, 4, 40) >= 1);
         assert_eq!(lock(&t, 1), chain(&[3, 4]), "no switch back");
     }
 
@@ -299,7 +299,7 @@ mod breaks {
         relay(&mut t, &[1], 4);
         remove(&mut t, 2);
         assert_eq!(lock(&t, 1), chain(&[3, 4]), "destroyed");
-        assert!(hits(&mut t, 4, 40) >= 2);
+        assert!(hits(&mut t, 4, 80) >= 2);
 
         let (_pk, mut t) = field(&[A], &[B, C, T]);
         relay(&mut t, &[1], 4);
@@ -311,14 +311,14 @@ mod breaks {
                 queue: false,
             },
         );
-        t.run(20);
+        t.run(40);
         let b = t.sim().object(ObjectId(2)).unwrap().pos;
         assert!(
             b.distance(T) > gu(8.0) && b.distance(A) <= gu(8.0),
             "out of link range: {b}"
         );
         assert_eq!(lock(&t, 1), chain(&[3, 4]), "out of range");
-        assert!(hits(&mut t, 4, 40) >= 2);
+        assert!(hits(&mut t, 4, 80) >= 2);
 
         let (_pk, mut t) = field(&[A], &[B, C, T]);
         relay(&mut t, &[1], 4);

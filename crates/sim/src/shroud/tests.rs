@@ -18,8 +18,8 @@ fn ids(cloud: &Cloud) -> Vec<u32> {
     cloud.members.iter().map(|m| m.id.0).collect()
 }
 
-/// The built-in linger: 24 frames (`super::linger`).
-const LINGER: Tick = 24;
+/// The built-in linger: 48 frames (`super::linger`).
+const LINGER: Tick = crate::units::secs(1.5);
 
 /// 5 GU apart (320 su) one cloud, touching (384 su) one cloud, a hair beyond apart; and the components in id order,
 /// whatever the order along the map.
@@ -51,26 +51,26 @@ fn circles_that_touch_or_overlap_are_one_cloud() {
     assert_eq!(clouds.over(Vec2::new(1000.0, 693.0)), None);
 }
 
-/// The buffer and its timer: the first absorbed hit starts it, the release 8 frames after takes the buffer, and the next
-/// absorbed hit starts it again; a cloud that goes on as it was keeps both.
+/// The buffer and its timer: the first absorbed hit starts it, the release 16 frames after takes the buffer, and the
+/// next absorbed hit starts it again; a cloud that goes on as it was keeps both.
 #[test]
-fn a_cloud_releases_8_frames_after_its_first_absorbed_hit() {
+fn a_cloud_releases_16_frames_after_its_first_absorbed_hit() {
     let mut clouds = Clouds::default();
     let mut events = Vec::new();
     clouds.update(vec![at(1, 100.0)], 1, &mut events);
     clouds.absorb(0, 4.0, 10);
     clouds.absorb(0, 6.0, 12);
-    assert_eq!((clouds.list()[0].buffer, clouds.list()[0].release_at), (10.0, Some(18)));
+    assert_eq!((clouds.list()[0].buffer, clouds.list()[0].release_at), (10.0, Some(26)));
     clouds.update(vec![at(1, 100.0)], 13, &mut events);
-    assert_eq!(clouds.list()[0].release_at, Some(18), "the same cloud goes on");
-    assert!(!clouds.due(17) && clouds.due(18));
-    assert!(clouds.take_releases(17).is_empty());
-    let released = clouds.take_releases(18);
+    assert_eq!(clouds.list()[0].release_at, Some(26), "the same cloud goes on");
+    assert!(!clouds.due(25) && clouds.due(26));
+    assert!(clouds.take_releases(25).is_empty());
+    let released = clouds.take_releases(26);
     assert_eq!((released.len(), released[0].buffer), (1, 10.0));
     assert_eq!((clouds.list()[0].buffer, clouds.list()[0].release_at), (0.0, None));
-    assert!(!clouds.due(26), "it waits for its next absorbed hit");
+    assert!(!clouds.due(42), "it waits for its next absorbed hit");
     clouds.absorb(0, 1.0, 30);
-    assert_eq!(clouds.list()[0].release_at, Some(38));
+    assert_eq!(clouds.list()[0].release_at, Some(46));
 }
 
 /// When clouds join, each joining cloud releases its buffer at once over its own area, and the joined cloud starts a
@@ -145,10 +145,10 @@ fn with_no_linger_joins_splits_and_ends_release_the_buffers_as_the_clouds_were()
 }
 
 /// When the channel ends, the cloud goes on, its buffer and its timer
-/// with it, absorbing and releasing on its timer, until the update 24 ticks after the end, which drops it, its buffer
+/// with it, absorbing and releasing on its timer, until the update 48 ticks after the end, which drops it, its buffer
 /// released over its circle as it was.
 #[test]
-fn a_cloud_lingers_24_frames_after_its_channel_ends_absorbing_as_usual() {
+fn a_cloud_lingers_48_frames_after_its_channel_ends_absorbing_as_usual() {
     let mut clouds = Clouds::default();
     let mut events = Vec::new();
     clouds.update(vec![at(1, 100.0)], 1, &mut events);
@@ -164,32 +164,32 @@ fn a_cloud_lingers_24_frames_after_its_channel_ends_absorbing_as_usual() {
     assert_eq!(clouds.list()[0].members, [lingering]);
     assert_eq!(
         (clouds.list()[0].buffer, clouds.list()[0].release_at),
-        (4.0, Some(13)),
+        (4.0, Some(21)),
         "its buffer and its timer go on"
     );
     assert!(clouds.ended().is_empty());
     // It releases on its timer, and absorbs again.
-    assert_eq!(clouds.take_releases(13)[0].buffer, 4.0);
+    assert_eq!(clouds.take_releases(21)[0].buffer, 4.0);
     assert_eq!(clouds.over(Vec2::new(100.0, 600.0)), Some(0), "still over its circle");
-    clouds.absorb(0, 3.0, 30);
+    clouds.absorb(0, 3.0, 52);
     // The same as it goes on: an update with nothing new changes nothing, nor does the end of a tick.
     let (before, mut quiet) = (clouds.clone(), Vec::new());
-    clouds.update(Vec::new(), 33, &mut quiet);
-    clouds.settle(|_| None, 33, &mut quiet);
+    clouds.update(Vec::new(), 55, &mut quiet);
+    clouds.settle(|_| None, 55, &mut quiet);
     assert_eq!((&clouds, quiet.as_slice()), (&before, &[][..]));
-    // 24 ticks after the end, it vanishes, and its buffer waits for this tick's release over its circle as it was.
-    clouds.update(Vec::new(), 34, &mut events);
+    // 48 ticks after the end, it vanishes, and its buffer waits for this tick's release over its circle as it was.
+    clouds.update(Vec::new(), 10 + LINGER, &mut events);
     assert!(clouds.list().is_empty());
     let ended: Vec<(Vec<Member>, f32)> = clouds.ended().iter().map(|c| (c.members.clone(), c.buffer)).collect();
     assert_eq!(ended, [(vec![lingering], 3.0)]);
-    assert!(clouds.due(34));
-    clouds.take_releases(34);
+    assert!(clouds.due(10 + LINGER));
+    clouds.take_releases(10 + LINGER);
     assert!(clouds.is_empty());
     assert_eq!(events.len(), 1, "no more events: {events:?}");
 }
 
 /// The linger at the end of a tick (`Clouds::settle`): a channel that ends there, its unit gone, lingers from
-/// that tick, and vanishes at the first update 24 ticks after, in 5a or at the end of a tick.
+/// that tick, and vanishes at the first update 48 ticks after, in 5a or at the end of a tick.
 #[test]
 fn a_channel_that_ends_with_its_unit_lingers_from_the_end_of_its_tick() {
     let mut clouds = Clouds::default();
@@ -224,7 +224,7 @@ fn a_lingering_cloud_joins_and_splits_as_any_other() {
     let ended: Vec<(Vec<u32>, f32)> = clouds.ended().iter().map(|c| (ids(c), c.buffer)).collect();
     assert_eq!(ended, [(vec![1], 2.0)], "the lingering cloud released as it joined");
     clouds.take_releases(12);
-    clouds.absorb(0, 5.0, 30);
+    clouds.absorb(0, 5.0, 52);
     // Its circle vanishes: the cloud loses a member, and releases over both circles.
     clouds.update(vec![two], 10 + LINGER, &mut events);
     let ended: Vec<(Vec<u32>, f32)> = clouds.ended().iter().map(|c| (ids(c), c.buffer)).collect();
@@ -233,9 +233,9 @@ fn a_lingering_cloud_joins_and_splits_as_any_other() {
     assert_eq!(list, [(vec![2], 0.0)]);
     clouds.take_releases(10 + LINGER);
     // Disciple 2 channels again where it stood: its old circle lingers beside its new channel's, one cloud.
-    let again = Member { since: 40, ..two };
+    let again = Member { since: 70, ..two };
     events.clear();
-    clouds.update(vec![again], 40, &mut events);
+    clouds.update(vec![again], 70, &mut events);
     assert_eq!(
         events,
         [
@@ -247,12 +247,12 @@ fn a_lingering_cloud_joins_and_splits_as_any_other() {
         ]
     );
     let lingering = Member {
-        until: Some(40 + LINGER),
+        until: Some(70 + LINGER),
         ..two
     };
     assert_eq!(clouds.list().len(), 1);
     assert_eq!(clouds.list()[0].members, [lingering, again]);
-    clouds.update(vec![again], 40 + LINGER, &mut events);
+    clouds.update(vec![again], 70 + LINGER, &mut events);
     assert_eq!(clouds.list()[0].members, [again], "the old circle gone");
 }
 

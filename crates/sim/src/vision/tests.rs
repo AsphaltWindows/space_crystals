@@ -297,7 +297,10 @@ fn the_check_finds_drift() {
         .check(&map, [&scout, &foe], 2 + REVEAL_TICKS, &TechEffects::NONE)
         .unwrap_err();
     assert_eq!(at, foe.pos);
-    assert!(message.contains("#2 is revealed until tick 26"), "{message}");
+    assert!(
+        message.contains(&format!("#2 is revealed until tick {}", 2 + REVEAL_TICKS)),
+        "{message}"
+    );
 }
 
 /// A save keeps each player's Explored tiles as rows of symbols, and its tiles that linger and its reveals as
@@ -319,13 +322,13 @@ fn explored_rows_round_trip() {
         saved[0]
             .lingering
             .iter()
-            .any(|l| l.tile == TilePos::new(6, 6) && l.ends == 10)
+            .any(|l| l.tile == TilePos::new(6, 6) && l.ends == 2 + FOG_DELAY_TICKS)
     );
     assert_eq!(
         saved[0].revealed,
         [save::SavedReveal {
             id: ObjectId(2),
-            ends: 26
+            ends: 2 + REVEAL_TICKS
         }]
     );
     let loaded = load(
@@ -343,14 +346,15 @@ fn explored_rows_round_trip() {
     assert_eq!(loaded.state(P1, TilePos::new(6, 6)), VisibilityState::Visible);
     assert!(loaded.sees(P1, &foe), "revealed");
     loaded.check(&map, [&scout, &foe], 2, &TechEffects::NONE).unwrap();
-    // Once the delay is over, in a save of tick 10.
-    vision.update(&map, [&scout, &foe], 10, &TechEffects::NONE);
+    // Once the delay is over, in a save of that tick.
+    let at_delay = 2 + FOG_DELAY_TICKS;
+    vision.update(&map, [&scout, &foe], at_delay, &TechEffects::NONE);
     let later = vision.saved();
     let loaded = load(
         &map,
         &[P1, P2],
         later.clone(),
-        10,
+        at_delay,
         [&scout, &foe],
         &Patches::default(),
         &TechEffects::NONE,
@@ -360,7 +364,9 @@ fn explored_rows_round_trip() {
     assert_eq!(loaded, vision);
     assert_eq!(loaded.state(P1, TilePos::new(6, 6)), VisibilityState::Explored);
     assert_eq!(loaded.state(P1, TilePos::new(20, 12)), VisibilityState::Visible);
-    loaded.check(&map, [&scout, &foe], 10, &TechEffects::NONE).unwrap();
+    loaded
+        .check(&map, [&scout, &foe], at_delay, &TechEffects::NONE)
+        .unwrap();
 
     // Tiles Visible now are Explored, even if the save forgot them.
     let mut forgetful = later.clone();
@@ -369,7 +375,7 @@ fn explored_rows_round_trip() {
         &map,
         &[P1, P2],
         forgetful,
-        10,
+        at_delay,
         [&scout, &foe],
         &Patches::default(),
         &TechEffects::NONE,
@@ -377,16 +383,21 @@ fn explored_rows_round_trip() {
     )
     .unwrap();
     assert_eq!(loaded.state(P1, TilePos::new(20, 12)), VisibilityState::Visible);
-    loaded.check(&map, [&scout, &foe], 10, &TechEffects::NONE).unwrap();
+    loaded
+        .check(&map, [&scout, &foe], at_delay, &TechEffects::NONE)
+        .unwrap();
     // A tile a source sees no longer lingers.
     let mut seen = later.clone();
     let tile = TilePos::new(20, 12);
-    seen[0].lingering = vec![save::SavedLinger { tile, ends: 12 }];
+    seen[0].lingering = vec![save::SavedLinger {
+        tile,
+        ends: at_delay + 2,
+    }];
     let loaded = load(
         &map,
         &[P1, P2],
         seen,
-        10,
+        at_delay,
         [&scout, &foe],
         &Patches::default(),
         &TechEffects::NONE,
@@ -394,7 +405,9 @@ fn explored_rows_round_trip() {
     )
     .unwrap();
     assert!(!loaded.player(P1).unwrap().lingers(tile));
-    loaded.check(&map, [&scout, &foe], 10, &TechEffects::NONE).unwrap();
+    loaded
+        .check(&map, [&scout, &foe], at_delay, &TechEffects::NONE)
+        .unwrap();
 
     let fails = |saved: Vec<SavedVision>, tick| {
         load(
@@ -410,11 +423,11 @@ fn explored_rows_round_trip() {
         .unwrap_err()
     };
     assert!(
-        fails(saved.clone(), 10).contains("lingers until tick 10"),
+        fails(saved.clone(), at_delay).contains(&format!("lingers until tick {at_delay}")),
         "a delay over"
     );
     assert!(
-        fails(saved.clone(), 0).contains("outside the 8 ticks"),
+        fails(saved.clone(), 0).contains(&format!("outside the {FOG_DELAY_TICKS} ticks")),
         "a delay too long"
     );
     let mut twice = saved.clone();
@@ -425,19 +438,19 @@ fn explored_rows_round_trip() {
     off[0].lingering[0].tile = TilePos::new(30, 0);
     assert!(fails(off, 2).contains("off the map"));
     assert!(
-        fails(later.clone(), 26).contains("reveal of #2 ends at tick 26"),
+        fails(later.clone(), 2 + REVEAL_TICKS).contains(&format!("reveal of #2 ends at tick {}", 2 + REVEAL_TICKS)),
         "a reveal over"
     );
     let mut again = later.clone();
     let reveal = again[0].revealed[0].clone();
     again[0].revealed.push(reveal);
-    assert!(fails(again, 10).contains("out of order, or twice"));
+    assert!(fails(again, at_delay).contains("out of order, or twice"));
     assert!(
         load(
             &map,
             &[P2, P1],
             later.clone(),
-            10,
+            at_delay,
             [&scout, &foe],
             &Patches::default(),
             &TechEffects::NONE,

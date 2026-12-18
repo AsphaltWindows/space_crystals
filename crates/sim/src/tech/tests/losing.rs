@@ -28,7 +28,7 @@ const LASER_TURRET: ObjectKind = ObjectKind::LaserTurret;
 const GUNWORKS: ObjectKind = ObjectKind::Gunworks;
 
 /// The ticks a case's work may take after the loss.
-const WITHIN: Tick = 1000;
+const WITHIN: Tick = 2000;
 
 /// One case: work behind a prerequisite, and when its player loses it.
 struct Case {
@@ -55,7 +55,7 @@ fn play(case: &Case) {
     let Game(mut t, prerequisite, _defs) = (case.game)();
     let kind = t.sim().object(prerequisite).map(|o| o.kind).expect("the prerequisite");
     while !(case.lost_when)(&t) {
-        assert!(t.sim().tick() < 600, "{name}: the time to lose it never came");
+        assert!(t.sim().tick() < 1200, "{name}: the time to lose it never came");
         t.step();
     }
     assert!(t.sim().requirement_met(P1, kind), "{name}: the {kind:?} counts");

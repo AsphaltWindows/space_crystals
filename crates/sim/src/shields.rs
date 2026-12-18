@@ -92,13 +92,14 @@ pub(crate) fn step(
 mod tests {
     use super::*;
 
-    /// `systems/combat.md > ShieldRegenRate`: 0.25 a tick, so 0 to 10 in 40 ticks, exactly, and never past the maximum.
+    /// `systems/combat.md > ShieldRegenRate`: 0.125 a tick, so 0 to 10 in 80 ticks, exactly, and never past the
+    /// maximum.
     #[test]
-    fn shields_regenerate_a_quarter_a_tick_up_to_the_maximum() {
+    fn shields_regenerate_an_eighth_a_tick_up_to_the_maximum() {
         let mut shields = 0.0;
-        for tick in 1..=40 {
+        for tick in 1..=80 {
             shields = regenerate(shields, 10.0);
-            assert_eq!(shields, tick as f32 * 0.25);
+            assert_eq!(shields, tick as f32 * 0.125);
         }
         assert_eq!(shields, 10.0);
         assert_eq!(regenerate(shields, 10.0), 10.0, "never above the maximum");

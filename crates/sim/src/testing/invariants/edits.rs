@@ -63,7 +63,7 @@ pub(super) fn broken(before: &Value, edit: impl Fn(&mut Value), invariant: &str,
 }
 
 /// Player 1's Psion (1), with 100 ticks left of its anchor's cooldown and its Disable holding player 2's Prospector (2)
-/// beside it until tick 50, its Psion (3), whose anchor flies from where it stands 4 gu along x, landing at tick 20,
+/// beside it until tick 50, its Psion (3), whose anchor flies from where it stands 4 gu along x, landing at tick 40,
 /// with 200 ticks left of its launch, and its Psion (4), idle: as saved at tick 0.
 pub(super) fn psions() -> Value {
     use crate::ability_cooldown::AbilityCooldown;
@@ -84,7 +84,7 @@ pub(super) fn psions() -> Value {
         from,
         to: from + Vec2::new(gu(4.0), 0.0),
         launched: 0,
-        lands_at: 20,
+        lands_at: 40,
     };
     object(&mut json, 3)["anchor"] = serde_json::to_value(anchor).expect("an anchor serializes");
     object(&mut json, 3)["ability_cooldowns"] = timer(SpellKey::Anchor, 200);

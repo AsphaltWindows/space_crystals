@@ -192,8 +192,8 @@ mod tests {
             object(json, 1)["ability_cooldowns"][0]["left"] = json!(100);
         };
         assert_eq!(a_tick_on(&before, in_stasis), Ok(()), "stood still in stasis");
-        assert_eq!(a_tick_on(&before, |json| launched(json, 239)), Ok(()), "a launch");
-        let past = |json: &mut Value| object(json, 1)["ability_cooldowns"][0]["left"] = json!(321);
+        assert_eq!(a_tick_on(&before, |json| launched(json, 479)), Ok(()), "a launch");
+        let past = |json: &mut Value| object(json, 1)["ability_cooldowns"][0]["left"] = json!(481);
         broken(&before, past, "C2", "whose Cooldown is");
         let stood = |json: &mut Value| {
             ticked(json);
@@ -206,10 +206,10 @@ mod tests {
         };
         broken(&before, fell_in_stasis, "C2", "held in stasis: true");
         let no_cast = |json: &mut Value| {
-            launched(json, 239);
+            launched(json, 479);
             json["events"] = json!([]);
         };
         broken(&before, no_cast, "C2", "with no cast");
-        broken(&before, |json| launched(json, 240), "C2", "at 240 ticks, not 239");
+        broken(&before, |json| launched(json, 480), "C2", "at 480 ticks, not 479");
     }
 }

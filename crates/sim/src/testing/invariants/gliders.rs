@@ -200,8 +200,8 @@ mod tests {
         Invariants::new(&sim).check_rules(&sim, &TickInputs::default())
     }
 
-    /// The negative test: a Sparrow edited to fly faster than its MaxSpeed of 10 su a tick, slower than its IdleSpeed
-    /// of 4, not at all, or by another move than its flight, breaks G1, which the state as saved keeps.
+    /// The negative test: a Sparrow edited to fly faster than its MaxSpeed of 5 su a tick, slower than its IdleSpeed
+    /// of 2, not at all, or by another move than its flight, breaks G1, which the state as saved keeps.
     #[test]
     fn a_glider_out_of_its_speeds_or_not_flying_breaks_g1() {
         let json = saved();
@@ -209,8 +209,8 @@ mod tests {
         assert_eq!(Invariants::new(&sim).check_rules(&sim, &TickInputs::default()), Ok(()));
         let momentum = json["objects"][0]["mover"]["momentum"].clone();
         for (field, value, problem) in [
-            ("momentum", json!([0.0, 12.0]), "faster than its MaxSpeed"),
-            ("momentum", json!([0.0, 3.0]), "slower than its IdleSpeed"),
+            ("momentum", json!([0.0, 6.0]), "faster than its MaxSpeed"),
+            ("momentum", json!([0.0, 1.5]), "slower than its IdleSpeed"),
             ("locomotion", json!("Stationary"), "isn't flying"),
             ("velocity", json!([0.0, 0.0]), "in its own flight"),
         ] {
@@ -234,7 +234,7 @@ mod tests {
         ];
         let json = saved();
         assert_eq!(check_with(json.clone(), &stopped), Ok(()));
-        let slow = [stopped.as_slice(), &[("momentum", json!([0.0, 3.0]))]].concat();
+        let slow = [stopped.as_slice(), &[("momentum", json!([0.0, 1.5]))]].concat();
         let broken = check_with(json.clone(), &slow).unwrap_err();
         assert!(broken.message.contains("slower than its IdleSpeed"), "{broken:?}");
         let circling = [&stopped[..1], &stopped[2..]].concat();
@@ -265,7 +265,7 @@ mod tests {
             ("approach", json!("Over")),
             ("goal", json!("None")),
             ("orbit", Value::Null),
-            ("momentum", json!([6.0, 0.0])),
+            ("momentum", json!([3.0, 0.0])),
             ("velocity", json!([0.0, 0.0])),
             ("locomotion", json!("Stationary")),
         ];

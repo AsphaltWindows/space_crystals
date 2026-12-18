@@ -126,7 +126,7 @@ mod tests {
                 assert_eq!(settings.check(), Ok(()), "{kind:?}");
             }
         }
-        assert_eq!(DEFAULT_DELIVERY_INTERVAL, 960);
+        assert_eq!(DEFAULT_DELIVERY_INTERVAL, 1920);
     }
 
     #[test]
@@ -165,7 +165,7 @@ mod tests {
             empty.starting_resource(),
             ResourceState::SupplyStation {
                 current_supplies: 0,
-                next_delivery_in: Some(960),
+                next_delivery_in: Some(1920),
                 ..
             }
         ));

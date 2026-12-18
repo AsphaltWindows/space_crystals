@@ -154,13 +154,13 @@ mod tests {
             factor: Ratio::ONE,
             boost,
         };
-        assert_eq!(gain(Refill::PerSecond(0.5), by(3, true, 0)), 2048);
-        assert_eq!(gain(Refill::PerUnitInside(0.25), by(3, false, 0)), 3 * 1024);
+        assert_eq!(gain(Refill::PerSecond(0.5), by(3, true, 0)), 1024);
+        assert_eq!(gain(Refill::PerUnitInside(0.25), by(3, false, 0)), 3 * 512);
         assert_eq!(gain(Refill::PerUnitInside(0.25), by(0, false, 0)), 0);
-        assert_eq!(gain(Refill::Service(10.0), by(0, true, 0)), 40_960);
+        assert_eq!(gain(Refill::Service(10.0), by(0, true, 0)), 20_480);
         assert_eq!(gain(Refill::Service(10.0), by(0, false, 0)), 0);
         assert_eq!(gain(Refill::Service(1e-9), by(0, true, 0)), 1, "at least 1");
-        assert_eq!(gain(Refill::PerSecond(0.5), by(0, false, 4096)), 2048 + 4096);
+        assert_eq!(gain(Refill::PerSecond(0.5), by(0, false, 4096)), 1024 + 4096);
         let mut pool = Pool { level: 99, max: 100 };
         pool.regenerate(Refill::PerSecond(0.5), by(0, false, 0));
         assert_eq!(pool, Pool { level: 100, max: 100 }, "never above the maximum");
@@ -177,12 +177,12 @@ mod tests {
             boost,
         };
         let quarter = Ratio::new(5, 4);
-        assert_eq!(gain(Refill::PerSecond(0.5), by(0, 0, quarter)), 2560);
-        assert_eq!(gain(Refill::PerSecond(0.75), by(0, 0, quarter)), 3840);
-        assert_eq!(gain(Refill::PerSecond(0.5), by(0, 4096, quarter)), 2560 + 4096);
-        assert_eq!(gain(Refill::PerUnitInside(0.25), by(3, 0, quarter)), 3 * 1280);
+        assert_eq!(gain(Refill::PerSecond(0.5), by(0, 0, quarter)), 1280);
+        assert_eq!(gain(Refill::PerSecond(0.75), by(0, 0, quarter)), 1920);
+        assert_eq!(gain(Refill::PerSecond(0.5), by(0, 4096, quarter)), 1280 + 4096);
+        assert_eq!(gain(Refill::PerUnitInside(0.25), by(3, 0, quarter)), 3 * 640);
         let third = Ratio::new(1, 3);
-        assert_eq!(gain(Refill::PerSecond(0.5), by(0, 0, third)), 682, "rounded down");
+        assert_eq!(gain(Refill::PerSecond(0.5), by(0, 0, third)), 341, "rounded down");
     }
 
     /// Spending is all of a cost or nothing; draining stops at empty.

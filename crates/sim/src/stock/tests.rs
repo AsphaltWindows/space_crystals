@@ -81,7 +81,7 @@ fn a_purchase_adds_its_item_after_its_frames_and_never_past_the_max() {
     let id = operator.id;
     let mut objects = BTreeMap::from([(id, operator)]);
     let frames = def_of(ObjectKind::DroneOperator).expect("a stock").frames;
-    assert_eq!(frames, 160);
+    assert_eq!(frames, 320);
     for frame in 1..frames {
         assert_eq!(
             step(&mut objects, ObjectId(u32::MAX), &TechEffects::NONE),
@@ -102,8 +102,8 @@ fn a_purchase_adds_its_item_after_its_frames_and_never_past_the_max() {
     full.stock = Some(Stock {
         count: 1,
         buying: Some(Progress {
-            elapsed: 159 * RATIO_ONE,
-            total: 160,
+            elapsed: 319 * RATIO_ONE,
+            total: 320,
         }),
         queued: 0,
     });

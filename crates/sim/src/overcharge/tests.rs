@@ -62,7 +62,7 @@ fn units_with_shields_are_its_targets_and_objects_with_them_hold_it() {
     assert!(!holds(ObjectKind::Recruit));
     assert_eq!(
         longest(),
-        320,
+        640,
         "the Shield Battery's Overcharge is the longest of any built-in type"
     );
 }

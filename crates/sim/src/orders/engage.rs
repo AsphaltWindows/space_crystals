@@ -942,7 +942,7 @@ mod tests {
         let bike = ObjectKind::AssaultBike.def().unit.as_ref().and_then(brakes_into_arc);
         assert_eq!(
             bike.map(|(decel, turret)| (decel, turret.turn_angle)),
-            Some((1.0, 40.0 * math::PI / 180.0))
+            Some((crate::units::per_sec2(256.0), 40.0 * math::PI / 180.0))
         );
     }
 }

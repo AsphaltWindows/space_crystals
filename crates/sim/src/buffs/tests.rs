@@ -7,6 +7,7 @@ use crate::defs::ObjectKind;
 use crate::player::Faction;
 use crate::scenario::SpawnAt;
 use crate::testing::ScenarioBuilder;
+use crate::units::secs;
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -69,26 +70,26 @@ fn a_cast_reaches_its_owner_s_units_of_its_types_in_the_circle_and_a_recast_rest
     let health = |until| vec![Buff::new(HEALTH.into(), until)];
     assert_eq!(
         [1, 2, 3].map(|id| buffs(&objects, id)),
-        [health(250), health(250), health(250)]
+        [health(490), health(490), health(490)]
     );
     assert!([4, 5, 6].iter().all(|&id| buffs(&objects, id).is_empty()));
     // Empowerment reaches the Disciple alone, and its buffs keep the abilities' order.
     assert_eq!(give(&mut objects, SHRINE, P1, ENERGY, (AT, 0.0, 0.0), 20), 1);
-    let both = vec![Buff::new(HEALTH.into(), 250), Buff::new(ENERGY.into(), 340)];
+    let both = vec![Buff::new(HEALTH.into(), 490), Buff::new(ENERGY.into(), 660)];
     assert_eq!(buffs(&objects, 3), both);
-    assert_eq!(buffs(&objects, 1), health(250));
+    assert_eq!(buffs(&objects, 1), health(490));
     // A recast restarts it, one buff still.
     assert_eq!(give(&mut objects, SHRINE, P1, HEALTH, (AT, 0.0, 0.0), 100), 3);
-    assert_eq!(buffs(&objects, 1), health(340));
-    assert_eq!(buffs(&objects, 3)[0], Buff::new(HEALTH.into(), 340));
+    assert_eq!(buffs(&objects, 1), health(580));
+    assert_eq!(buffs(&objects, 3)[0], Buff::new(HEALTH.into(), 580));
     // Player 2's cast reaches theirs alone.
     assert_eq!(give(&mut objects, SHRINE, P2, HEALTH, (AT, 0.0, 0.0), 100), 1);
-    assert_eq!(buffs(&objects, 4), health(340));
+    assert_eq!(buffs(&objects, 4), health(580));
 }
 
-/// Perseverance's 0.125 HP a tick, every tick before its end and not after, up to the MaxHP with the unit's
+/// Perseverance's 0.0625 HP a tick, every tick before its end and not after, up to the MaxHP with the unit's
 /// Augmentations (an Enhanced Constitution Recruit's at Level 1, above its 40), never above it, and never lowering HP
-/// above it; Empowerment's 4096 a tick ([`energy_bonus`]), for the energy's own step to add.
+/// above it; Empowerment's 2048 a tick ([`energy_bonus`]), for the energy's own step to add.
 #[test]
 fn a_buff_works_every_tick_before_its_end() {
     let mut objects = objects(&[
@@ -99,11 +100,11 @@ fn a_buff_works_every_tick_before_its_end() {
     give(&mut objects, SHRINE, P1, ENERGY, (AT, 0.0, 0.0), 10);
     let recruit = objects.get_mut(&ObjectId(1)).unwrap();
     recruit.hp = Some(10.0);
-    for tick in 10..250 {
+    for tick in 10..490 {
         step_object(recruit, Research::NONE, tick);
-        assert_eq!(recruit.buffs.is_empty(), tick == 249, "tick {tick}");
+        assert_eq!(recruit.buffs.is_empty(), tick == 489, "tick {tick}");
     }
-    assert_eq!(recruit.hp, Some(40.0), "30 HP in 240 ticks, to the MaxHP");
+    assert_eq!(recruit.hp, Some(40.0), "30 HP in 480 ticks, to the MaxHP");
     // Up to the MaxHP with the Augmentations, at the research's levels.
     let constitution = Augmentation {
         constitution: true,
@@ -116,7 +117,7 @@ fn a_buff_works_every_tick_before_its_end() {
         metabolism: Level::NoResearch,
     };
     let max = recruit.max_hp_with(Research::at(levels)).unwrap();
-    recruit.hp = Some(max - 0.1);
+    recruit.hp = Some(max - 0.01);
     step_object(recruit, Research::at(levels), 260);
     assert_eq!(recruit.hp, Some(max), "capped");
     assert!(max > 40.0, "{max}");
@@ -124,7 +125,7 @@ fn a_buff_works_every_tick_before_its_end() {
     step_object(recruit, Research::at(levels), 261);
     assert_eq!(recruit.hp, Some(max + 1.0), "never lowered");
     let disciple = &objects[&ObjectId(2)];
-    assert_eq!(energy_bonus(disciple), 4096);
+    assert_eq!(energy_bonus(disciple), 2048);
     assert_eq!(energy_bonus(&objects[&ObjectId(1)]), 0);
 }
 
@@ -158,7 +159,7 @@ fn a_buff_kind_hashes_and_saves_as_its_ability_did() {
     assert_eq!(saved, serde_json::json!("NullChamber"));
     assert_eq!(serde_json::from_value::<BuffKind>(saved).unwrap(), chamber);
     assert_eq!((chamber.ability(), chamber.effect()), (None, None));
-    assert_eq!(chamber.duration(), 320, "20 s");
+    assert_eq!(chamber.duration(), secs(20.0), "20 s");
     let buff = Buff::new(HEALTH.into(), 240);
     let file = serde_json::json!({ "ability": "Perseverance", "until": 240 });
     assert_eq!(serde_json::to_value(buff).unwrap(), file);

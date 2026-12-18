@@ -101,7 +101,9 @@ fn deploy_held(from: ObjectKind, into: ObjectKind, direct: bool) -> Sim {
         &mut sim,
         vec![order(P2, vec![FIRST], OrderKind::VehicleDeploy { into })],
     );
-    ticks_until(&mut sim, 60, |sim| deploying(sim).is_some_and(|(done, _)| done >= 10));
+    ticks_until(&mut sim, 2 * 60, |sim| {
+        deploying(sim).is_some_and(|(done, _)| done >= 10)
+    });
     let (done, total) = deploying(&sim).unwrap();
     paused(&mut sim, FIRST, direct, Vec::new(), |sim| {
         (deploying(sim), sim.object(FIRST).unwrap().kind)
@@ -135,14 +137,16 @@ fn a_drill_unit_disabled_mid_burrow_stays_on_the_surface_and_is_attacked() {
         &mut sim,
         vec![order(P2, vec![FIRST], OrderKind::VehicleDeploy { into })],
     );
-    ticks_until(&mut sim, 60, |sim| deploying(sim).is_some_and(|(done, _)| done >= 10));
+    ticks_until(&mut sim, 2 * 60, |sim| {
+        deploying(sim).is_some_and(|(done, _)| done >= 10)
+    });
     let hp = sim.object(FIRST).unwrap().hp;
     let attack = order(P1, vec![rifle], OrderKind::Attack(FIRST));
     paused(&mut sim, FIRST, false, vec![attack], |sim| {
         (deploying(sim), sim.object(FIRST).unwrap().kind)
     });
     assert!(sim.object(FIRST).unwrap().hp < hp, "attacked on the surface");
-    ticks_until(&mut sim, 60, |sim| sim.object(FIRST).unwrap().kind == into);
+    ticks_until(&mut sim, 2 * 60, |sim| sim.object(FIRST).unwrap().kind == into);
 }
 
 /// A burrowed Subterranean Transport is no target, but one surfacing is on the surface (`crate::underground::reserves`;
@@ -161,13 +165,17 @@ fn a_drill_unit_surfacing_is_a_target_and_its_surface_waits() {
         &mut sim,
         vec![order(P2, vec![FIRST], OrderKind::VehicleDeploy { into })],
     );
-    ticks_until(&mut sim, 60, |sim| deploying(sim).is_some_and(|(done, _)| done >= 1));
+    ticks_until(&mut sim, 2 * 60, |sim| {
+        deploying(sim).is_some_and(|(done, _)| done >= 1)
+    });
     assert_eq!(
         sim.validate(&cast(P1, CASTER, FIRST, false)),
         Ok(()),
         "its first frame done"
     );
-    ticks_until(&mut sim, 60, |sim| deploying(sim).is_some_and(|(done, _)| done >= 10));
+    ticks_until(&mut sim, 2 * 60, |sim| {
+        deploying(sim).is_some_and(|(done, _)| done >= 10)
+    });
     let (done, total) = deploying(&sim).unwrap();
     paused(&mut sim, FIRST, false, Vec::new(), |sim| {
         let o = sim.object(FIRST).unwrap();
@@ -190,7 +198,9 @@ fn a_transformation_holds_its_frame_while_disabled() {
         let t = sim.object(FIRST).unwrap().transform.as_ref()?;
         Some((t.frames_done(), t.progress.total))
     };
-    ticks_until(&mut sim, 60, |sim| transformed(sim).is_some_and(|(done, _)| done >= 10));
+    ticks_until(&mut sim, 2 * 60, |sim| {
+        transformed(sim).is_some_and(|(done, _)| done >= 10)
+    });
     let (done, total) = transformed(&sim).unwrap();
     paused(&mut sim, FIRST, true, Vec::new(), transformed);
     let rest = ticks_until(&mut sim, total, |sim| transformed(sim).is_none());
@@ -219,7 +229,7 @@ fn a_disabled_carrier_takes_no_one_in() {
     let (_defs, mut sim) = carrier_game();
     let enter = order(P2, GUARDS.to_vec(), OrderKind::Enter(FIRST));
     paused(&mut sim, FIRST, false, vec![enter], aboard);
-    ticks_until(&mut sim, 100, |sim| aboard(sim) == 2);
+    ticks_until(&mut sim, 2 * 100, |sim| aboard(sim) == 2);
 }
 
 /// A carrier disabled on its Unload All lets no one out, its passengers staying aboard, then unloads once released.
@@ -227,10 +237,10 @@ fn a_disabled_carrier_takes_no_one_in() {
 fn a_disabled_carrier_lets_no_one_out_until_released() {
     let (_defs, mut sim) = carrier_game();
     step(&mut sim, vec![order(P2, GUARDS.to_vec(), OrderKind::Enter(FIRST))]);
-    ticks_until(&mut sim, 300, |sim| aboard(sim) == 2);
+    ticks_until(&mut sim, 2 * 300, |sim| aboard(sim) == 2);
     let unload = order(P2, vec![FIRST], OrderKind::UnloadAll);
     paused(&mut sim, FIRST, false, vec![unload], aboard);
-    ticks_until(&mut sim, 10, |sim| aboard(sim) == 0);
+    ticks_until(&mut sim, 2 * 10, |sim| aboard(sim) == 0);
 }
 
 /// A disabled vehicle isn't in stasis: its attack's cooldown or reload, its abilities' cooldowns and its buffs run on
@@ -245,7 +255,7 @@ fn a_disabled_vehicles_clocks_run_on() {
         let attack = sim.object(BIKE).unwrap().attack.as_ref()?;
         matches!(attack.phase, Some(AttackPhase::Cooldown | AttackPhase::Reloading)).then_some(attack.elapsed)
     };
-    ticks_until(&mut sim, 200, |sim| phase(sim) == Some(0));
+    ticks_until(&mut sim, 2 * 200, |sim| phase(sim) == Some(0));
     let mut elapsed = phase(&sim);
     cast_now(&mut sim, CASTER, BIKE);
     let until = sim.tick() + 20;

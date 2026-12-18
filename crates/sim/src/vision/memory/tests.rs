@@ -329,7 +329,7 @@ fn a_sites_record_keeps_the_progress_last_seen() {
     tunnel.placement = Some(placement);
     let def = site_def(ObjectKind::Tunnel).unwrap();
     let mut site = Construction::new(def, Builder::Held(ObjectId(3)));
-    site.progress.step(240 * RATIO_ONE);
+    site.progress.step((site.progress.total / 2) * RATIO_ONE);
     tunnel.construction = Some(site);
     tunnel.hp = Some(200.0);
     end_tick(&mut vision, &map, 1, &[&eye, &tunnel]);

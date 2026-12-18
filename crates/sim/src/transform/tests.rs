@@ -41,17 +41,17 @@ fn the_beacon_warps_in_its_buildings() {
     assert_eq!(
         list,
         [
-            (EgressNode, 75, 320),
-            (RoboPortal, 250, 640),
-            (BioPortal, 150, 480),
-            (ObjectKind::ExophysicsEngine, 150, 640),
-            (ObjectKind::FusionCore, 150, 640),
-            (ObjectKind::RelayArray, 125, 480),
-            (ObjectKind::NavigationSpire, 150, 640),
-            (ObjectKind::PsionicAmplifier, 200, 800),
-            (ObjectKind::StructuralAnalyzer, 150, 640),
-            (ObjectKind::Skysling, 150, 400),
-            (ObjectKind::PlasmaTurret, 150, 400),
+            (EgressNode, 75, 640),
+            (RoboPortal, 250, 1280),
+            (BioPortal, 150, 960),
+            (ObjectKind::ExophysicsEngine, 150, 1280),
+            (ObjectKind::FusionCore, 150, 1280),
+            (ObjectKind::RelayArray, 125, 960),
+            (ObjectKind::NavigationSpire, 150, 1280),
+            (ObjectKind::PsionicAmplifier, 200, 1600),
+            (ObjectKind::StructuralAnalyzer, 150, 1280),
+            (ObjectKind::Skysling, 150, 800),
+            (ObjectKind::PlasmaTurret, 150, 800),
         ]
     );
     assert_eq!(warp_in_recipe(Beacon, ObjectKind::Barracks), None);
@@ -67,26 +67,26 @@ fn the_beacon_warps_in_its_buildings() {
 #[test]
 fn progress_counts_whole_frames_up_to_the_warp_in_time() {
     let mut t = warping(EgressNode);
-    assert_eq!((t.from, t.paid, t.progress.total), (Beacon, 75, 320));
+    assert_eq!((t.from, t.paid, t.progress.total), (Beacon, 75, 640));
     assert_eq!((t.frames_done(), t.percent(), t.ratio()), (0, 0, 0.0));
     assert!(!t.advance(RATIO_ONE / 2));
     assert_eq!(t.frames_done(), 0, "half a frame isn't one");
     assert!(!t.advance(RATIO_ONE / 2));
     assert_eq!(t.frames_done(), 1);
-    for _ in 1..319 {
+    for _ in 1..639 {
         assert!(!t.advance(RATIO_ONE));
     }
     assert_eq!(
         (t.frames_done(), t.percent()),
-        (319, 99),
+        (639, 99),
         "rounded down: 100% only once complete"
     );
     assert!(t.advance(RATIO_ONE));
-    assert_eq!((t.frames_done(), t.percent(), t.ratio()), (320, 100, 1.0));
+    assert_eq!((t.frames_done(), t.percent(), t.ratio()), (640, 100, 1.0));
     assert!(t.is_complete());
     // A hand-edited save's progress saturates.
     t.progress.elapsed = u32::MAX - 1;
-    assert!(t.advance(RATIO_ONE) && t.progress.elapsed == u32::MAX && t.frames_done() == 320);
+    assert!(t.advance(RATIO_ONE) && t.progress.elapsed == u32::MAX && t.frames_done() == 640);
 }
 
 /// `factions/colonists/economy.md > HP/Shields Interpolation`, the same for Shields, at 0, 25, 50 and 100% of each
@@ -129,7 +129,7 @@ fn the_current_value_follows_its_maximum() {
     // Frame by frame, undamaged, a Robo Portal stays at exactly its interpolated maximum.
     let mut t = warping(RoboPortal);
     let mut hp = 120.0;
-    for _ in 0..640 {
+    for _ in 0..1280 {
         let before = t.interpolate(120.0, 600.0);
         t.advance(RATIO_ONE);
         hp = follow_max(hp, before, t.interpolate(120.0, 600.0));
@@ -150,7 +150,7 @@ fn follow(t: &mut Transform, (from, to): (f32, f32), mut hp: f32, frames: u32) -
 }
 
 /// A Drone at 10/20 HP deploys undisturbed and completes at 110/120; a deploying Beacon hit for 30 at 50% shows 40/70
-/// and completes at 90/120 (a deployment of 48 frames, `factions/colonists/economy.md > Beacon Deployment`: 3
+/// and completes at 90/120 (a deployment of 96 frames, `factions/colonists/economy.md > Beacon Deployment`: 3
 /// seconds). The same arithmetic holds for a Warp In: a Beacon 40 short of its 120 is 40 short of each building's
 /// MaxHP once warped in, exactly.
 #[test]
@@ -158,16 +158,16 @@ fn damage_is_carried_through_unchanged() {
     let deploying = || Transform {
         from: ObjectKind::Drone,
         from_placement: None,
-        progress: Progress::new(48),
+        progress: Progress::new(96),
         paid: 0,
         load: 0,
     };
     let drone_to_beacon = (20.0, 120.0);
-    assert_eq!(follow(&mut deploying(), drone_to_beacon, 10.0, 48), 110.0);
+    assert_eq!(follow(&mut deploying(), drone_to_beacon, 10.0, 96), 110.0);
     let mut t = deploying();
-    let hp = follow(&mut t, drone_to_beacon, 20.0, 24);
+    let hp = follow(&mut t, drone_to_beacon, 20.0, 48);
     assert_eq!((hp, t.interpolate(20.0, 120.0)), (70.0, 70.0), "at 50%");
-    assert_eq!(follow(&mut t, drone_to_beacon, hp - 30.0, 24), 90.0);
+    assert_eq!(follow(&mut t, drone_to_beacon, hp - 30.0, 48), 90.0);
     for (kind, to) in [(EgressNode, 200.0), (RoboPortal, 600.0), (BioPortal, 250.0)] {
         let mut t = warping(kind);
         let frames = t.progress.total;

@@ -162,16 +162,16 @@ mod tests {
         assert_eq!(before.check(&sim), Ok(()), "the regeneration and one field's bonus");
         before = Regenerated::of(&sim);
         let own = sim.object_mut(ObjectId(2)).unwrap();
-        *own.shields.as_mut().unwrap() += 0.25 + 0.25;
+        *own.shields.as_mut().unwrap() += 0.125 + 0.125;
         let twice = before.check(&sim).unwrap_err();
         assert_eq!(twice.invariant, "N2", "{twice:?}");
         assert!(twice.message.contains("#2"), "{twice:?}");
-        *sim.object_mut(ObjectId(2)).unwrap().shields.as_mut().unwrap() -= 0.5;
-        *sim.object_mut(ObjectId(3)).unwrap().shields.as_mut().unwrap() += 0.25 + 0.125;
+        *sim.object_mut(ObjectId(2)).unwrap().shields.as_mut().unwrap() -= 0.25;
+        *sim.object_mut(ObjectId(3)).unwrap().shields.as_mut().unwrap() += 0.125 + 0.0625;
         let enemy = before.check(&sim).unwrap_err();
         assert!(enemy.message.contains("#3"), "{enemy:?}");
-        *sim.object_mut(ObjectId(3)).unwrap().shields.as_mut().unwrap() -= 0.375;
-        *sim.object_mut(ObjectId(4)).unwrap().shields.as_mut().unwrap() += 0.25 + 0.125;
+        *sim.object_mut(ObjectId(3)).unwrap().shields.as_mut().unwrap() -= 0.1875;
+        *sim.object_mut(ObjectId(4)).unwrap().shields.as_mut().unwrap() += 0.125 + 0.0625;
         let aircraft = before.check(&sim).unwrap_err();
         assert!(aircraft.message.contains("#4"), "{aircraft:?}");
     }
@@ -186,7 +186,7 @@ mod tests {
         let before = Regenerated::of(&sim);
         sim.step(&TickInputs::default());
         assert_eq!(before.check(&sim), Ok(()), "the regeneration alone");
-        *sim.object_mut(ObjectId(2)).unwrap().shields.as_mut().unwrap() += 0.25;
+        *sim.object_mut(ObjectId(2)).unwrap().shields.as_mut().unwrap() += 0.125;
         let held = before.check(&sim).unwrap_err();
         assert_eq!(held.invariant, "N2", "{held:?}");
         assert!(held.message.contains("#2"), "{held:?}");
@@ -208,7 +208,7 @@ mod tests {
         sim.step(&TickInputs { commands: vec![leave] });
         let lancer = sim.object(ObjectId(2)).unwrap();
         assert_eq!(lancer.owner, None, "neutral by the check");
-        assert_eq!(lancer.shields, Some(was + 0.25 + 0.125), "the field's bonus");
+        assert_eq!(lancer.shields, Some(was + 0.125 + 0.0625), "the field's bonus");
         assert_eq!(before.check(&sim), Ok(()));
     }
 
@@ -260,7 +260,7 @@ mod tests {
         let gained = sim.object(lancer).unwrap().shields.unwrap();
         assert!((gained - base).abs() < SLACK, "the regeneration alone: {gained}");
         assert_eq!(before.check(&sim), Ok(()));
-        *sim.object_mut(lancer).unwrap().shields.as_mut().unwrap() += 0.25;
+        *sim.object_mut(lancer).unwrap().shields.as_mut().unwrap() += 0.125;
         let held = before.check(&sim).unwrap_err();
         assert_eq!(held.invariant, "N2", "{held:?}");
         assert!(held.message.contains("#3"), "{held:?}");

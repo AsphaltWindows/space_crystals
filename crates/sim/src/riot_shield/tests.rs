@@ -33,14 +33,14 @@ fn unit(kind: ObjectKind, up: u32) -> Object {
 }
 
 /// The two types share one shield, which names them; the Peacekeeper starts with it down, the Peacekeeper (Shielded)
-/// with it up. `factions/gdo/units/peacekeeper.md > Toggle time`: 6 frames, a placeholder under half a second.
+/// with it up. `factions/gdo/units/peacekeeper.md > Toggle time`: 12 frames, a placeholder under half a second.
 #[test]
 fn both_types_carry_the_one_shield() {
     let def = |kind: ObjectKind| *kind.def().unit.as_ref().unwrap().mode_toggle.as_ref().unwrap();
     assert_eq!(def(PK), def(SHIELDED));
     let shield = def(PK);
     assert_eq!(shield.forms, [PK, SHIELDED]);
-    assert_eq!((shield.at[1].damage_factor, shield.ticks), (0.5, 6));
+    assert_eq!((shield.at[1].damage_factor, shield.ticks), (0.5, 12));
     const { assert!(T > 1 && T < crate::units::TICKS_PER_SECOND / 2) };
     assert_eq!(ModeToggle::at_rest(PK, &shield), ModeToggle { from: PK, done: 0 });
     assert_eq!(ModeToggle::at_rest(SHIELDED, &shield), ModeToggle { from: PK, done: T });
@@ -129,12 +129,12 @@ fn the_effects_follow_the_mode() {
     assert_eq!(
         effects,
         [
-            (ShieldMode::Lowered, true, 4.0, 1.0),
-            (ShieldMode::Raising { left: T - 1 }, false, 2.0, 1.0),
-            (ShieldMode::Raised, false, 2.0, 0.5),
-            (ShieldMode::Lowering { left: 1 }, false, 2.0, 1.0),
-            (ShieldMode::Lowering { left: T }, false, 2.0, 1.0),
-            (ShieldMode::Deferred, false, 4.0, 1.0),
+            (ShieldMode::Lowered, true, 2.0, 1.0),
+            (ShieldMode::Raising { left: T - 1 }, false, 1.0, 1.0),
+            (ShieldMode::Raised, false, 1.0, 0.5),
+            (ShieldMode::Lowering { left: 1 }, false, 1.0, 1.0),
+            (ShieldMode::Lowering { left: T }, false, 1.0, 1.0),
+            (ShieldMode::Deferred, false, 2.0, 1.0),
         ]
     );
     let going_up = cases.map(|(kind, up)| {

@@ -21,18 +21,18 @@ use crate::units::TilePos;
 
 const P1: PlayerId = PlayerId(1);
 
-/// Every rate is exact: 0.25/s → 1024 a tick, 0.5/s → 2048, 1/s → 4096, 5/s → 20480, and the thresholds (10, 50, 75)
+/// Every rate is exact: 0.25/s → 512 a tick, 0.5/s → 1024, 1/s → 2048, 5/s → 10240, and the thresholds (10, 50, 75)
 /// compare exactly; a point is `RATIO_ONE`.
 #[test]
 fn the_design_s_rates_and_amounts_are_exact() {
     assert_eq!(ONE, 65_536);
-    assert_eq!([0.25, 0.5, 1.0, 5.0].map(per_tick), [1024, 2048, 4096, 20_480]);
+    assert_eq!([0.25, 0.5, 1.0, 5.0].map(per_tick), [512, 1024, 2048, 10_240]);
     assert_eq!(
         [10.0, 50.0, 75.0, 200.0].map(units),
         [655_360, 3_276_800, 4_915_200, 13_107_200]
     );
     assert_eq!(points(units(50.0)), 50.0);
-    assert_eq!(points(3_276_800 + 2048), 50.031_25, "a tick at 0.5 a second");
+    assert_eq!(points(3_276_800 + 1024), 50.015_625, "a tick at 0.5 a second");
     assert_eq!(units(-1.0), 0, "none below 0");
 }
 
@@ -135,12 +135,12 @@ fn energy_regenerates_up_to_the_maximum() {
 fn spending_is_all_or_nothing_and_the_need_compares_exactly() {
     let mut energy = units(10.0);
     assert!(spend(&mut energy, per_tick(5.0)));
-    assert_eq!(energy, units(10.0) - 20_480);
-    let mut short = 20_479;
-    assert!(!spend(&mut short, 20_480), "a tick's drain it can't pay");
-    assert_eq!(short, 20_479, "nothing spent");
-    let mut exact = 20_480;
-    assert!(spend(&mut exact, 20_480) && exact == 0);
+    assert_eq!(energy, units(10.0) - 10_240);
+    let mut short = 10_239;
+    assert!(!spend(&mut short, 10_240), "a tick's drain it can't pay");
+    assert_eq!(short, 10_239, "nothing spent");
+    let mut exact = 10_240;
+    assert!(spend(&mut exact, 10_240) && exact == 0);
     let builder = ScenarioBuilder::new(&"..........\n".repeat(4)).spawn(
         ObjectKind::Disciple,
         Some(P1),
@@ -182,7 +182,7 @@ fn a_change_of_kind_keeps_the_energy_within_the_new_pool() {
 
 /// An Armory a test def gives a pool that regenerates by the units inside it (`Refill::PerUnitInside`, the
 /// Shrine's rate per Recruit inside, `factions/cults/structures/shrine.md > Placeholder stats`), starting at 0: nothing
-/// while its Recruits walk to it, 1024 a tick for each of them once inside, 2048 with both, and nothing again once they
+/// while its Recruits walk to it, 512 a tick for each of them once inside, 1024 with both, and nothing again once they
 /// are out (Eject All).
 #[test]
 fn a_pool_that_regenerates_by_the_units_inside_counts_them_each_tick() {
@@ -223,15 +223,15 @@ fn a_pool_that_regenerates_by_the_units_inside_counts_them_each_tick() {
         }],
     );
     let mut gains = Vec::new();
-    for _ in 0..80 {
+    for _ in 0..160 {
         let before = energy(&sim).unwrap();
         step(&mut sim, Vec::new());
         let inside = sim.held_in(armory).len() as u32;
         gains.push((inside, energy(&sim).unwrap() - before));
     }
-    assert!(gains.iter().all(|&(inside, gain)| gain == 1024 * inside), "{gains:?}");
+    assert!(gains.iter().all(|&(inside, gain)| gain == 512 * inside), "{gains:?}");
     assert_eq!(gains.first(), Some(&(0, 0)), "none inside yet");
-    assert_eq!(gains.last(), Some(&(2, 2048)), "both inside");
+    assert_eq!(gains.last(), Some(&(2, 1024)), "both inside");
     assert!(gains.iter().any(|&(inside, _)| inside == 1), "one in before the other");
     let eject = Command::Holding {
         objects: vec![armory],

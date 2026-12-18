@@ -146,12 +146,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn time_units_at_16() {
-        assert_eq!(secs(0.25), 4);
-        assert_eq!(secs(1.0), 16);
+    fn time_units_at_32() {
+        assert_eq!(secs(0.25), 8);
+        assert_eq!(secs(1.0), 32);
         assert_eq!(secs(0.0), 0);
-        assert_eq!(per_sec(80.0).to_bits(), 5.0f32.to_bits());
-        assert_eq!(per_sec2(32.0).to_bits(), 0.125f32.to_bits());
+        assert_eq!(per_sec(80.0).to_bits(), 2.5f32.to_bits());
+        assert_eq!(per_sec2(32.0).to_bits(), 0.031_25f32.to_bits());
     }
 
     /// `systems/combat.md > AttackSpeed`: the phases' minimums at 16 and at 32 ticks a second, 1/32 s in 1 and 1, 1/16

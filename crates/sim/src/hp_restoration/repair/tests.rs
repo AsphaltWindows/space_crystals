@@ -13,17 +13,17 @@ fn of(kind: ObjectKind) -> Option<(f32, Option<f32>)> {
 /// (`factions/cults/units/recruit.md > Repair`), by what built it: a site, an expansion's build, a recipe.
 #[test]
 fn a_repair_takes_half_the_build_time_and_costs_half_the_price() {
-    // The example: the Armory (480 frames, 200 Space Crystals) from 0 to full in 240 frames for 100.
-    assert_eq!(of(ObjectKind::Armory), Some((240.0, Some(100.0))));
-    assert_eq!(of(ObjectKind::Storage), Some((160.0, Some(50.0))));
-    assert_eq!(of(ObjectKind::RecruitmentHall), Some((720.0, Some(150.0))));
-    // A Tunnel's rate uses its 480-frame construction time at every Tier; its price is in Supplies, so no repairer
+    // The example: the Armory (960 frames, 200 Space Crystals) from 0 to full in 480 frames for 100.
+    assert_eq!(of(ObjectKind::Armory), Some((480.0, Some(100.0))));
+    assert_eq!(of(ObjectKind::Storage), Some((320.0, Some(50.0))));
+    assert_eq!(of(ObjectKind::RecruitmentHall), Some((1440.0, Some(150.0))));
+    // A Tunnel's rate uses its 960-frame construction time at every Tier; its price is in Supplies, so no repairer
     // that pays repairs it.
-    assert_eq!(of(ObjectKind::Tunnel), Some((240.0, None)));
-    // The Laser Turret by its Tunnel's build of it: 320 frames, 100 Space Crystals.
-    assert_eq!(of(ObjectKind::LaserTurret), Some((160.0, Some(50.0))));
+    assert_eq!(of(ObjectKind::Tunnel), Some((480.0, None)));
+    // The Laser Turret by its Tunnel's build of it: 640 frames, 100 Space Crystals.
+    assert_eq!(of(ObjectKind::LaserTurret), Some((320.0, Some(50.0))));
     // A vehicle by its recipe: the Seeker by the Junkyard's.
-    assert_eq!(of(ObjectKind::Seeker), Some((160.0, Some(37.5))));
+    assert_eq!(of(ObjectKind::Seeker), Some((320.0, Some(37.5))));
 }
 
 /// Who repairs what (`UnitDef::repairs`): the Recruit its owner's buildings and vehicles, for Space Crystals; the

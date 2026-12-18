@@ -148,8 +148,8 @@ fn the_wait_is_hashed_and_saved_only_while_it_lasts() {
 }
 
 /// A Recruitment Hall's completion tick is hashed only while it isn't 0 (the goldens stand), and left out of files
-/// while it is, so that a state saved before it existed loads. Its Recruit's total is 192 frames of its area's 100
-/// tiles: 192 ticks at 100 tiles a frame, 384 at 50.
+/// while it is, so that a state saved before it existed loads. Its Recruit's total is 384 frames of its area's 100
+/// tiles: 384 ticks at 100 tiles a frame, 768 at 50.
 #[test]
 fn a_completion_tick_is_hashed_and_saved_only_while_it_is_set() {
     let hash = |p: &Production| {
@@ -174,12 +174,12 @@ fn a_completion_tick_is_hashed_and_saved_only_while_it_is_set() {
         .as_ref()
         .and_then(|s| s.production.as_ref())
         .unwrap();
-    assert_eq!(total_of(hall, 192), 19_200);
+    assert_eq!(total_of(hall, 384), 38_400);
     let (mut full, mut half) = (Production::default(), Production::default());
     full.push(QueueEntry::Unit(ObjectKind::Recruit), Vec::new());
     half.push(QueueEntry::Unit(ObjectKind::Recruit), Vec::new());
-    assert_eq!((1..=192).filter(|_| full.advance(hall, 100)).count(), 1);
-    assert_eq!((1..=384).position(|_| half.advance(hall, 50)), Some(383));
+    assert_eq!((1..=384).filter(|_| full.advance(hall, 100)).count(), 1);
+    assert_eq!((1..=768).position(|_| half.advance(hall, 50)), Some(767));
 }
 
 /// The work queued is the time still ahead, the unit in production counted by what is left of it.

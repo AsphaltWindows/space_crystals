@@ -49,7 +49,7 @@ fn a_queued_disable_runs_after_the_move_approaching_first() {
     step(&mut sim, vec![cast(P1, CASTER, FAR, true)]);
     let mut closest = f32::MAX;
     let mut events = Vec::new();
-    for _ in 0..600 {
+    for _ in 0..1200 {
         events = step(&mut sim, Vec::new());
         if sim.disabled_of(FAR).is_some() {
             break;
@@ -86,7 +86,7 @@ fn a_queued_disable_cooling_down_at_its_turn_is_dropped() {
     );
     step(&mut sim, vec![cast(P1, CASTER, FAR, true)]);
     let mut dropped = Vec::new();
-    for _ in 0..1000 {
+    for _ in 0..2000 {
         let events = step(&mut sim, Vec::new());
         dropped.extend(events.iter().filter_map(|e| match *e {
             SimEvent::OrderDropped { unit: CASTER, order } => Some(order),

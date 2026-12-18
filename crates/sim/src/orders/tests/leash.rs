@@ -106,7 +106,7 @@ fn a_unit_fights_back_at_an_enemy_beyond_its_leash_within_its_range() {
         .order_at(2, P1, &[UNIT], OrderKind::AttackMove(TO), false)
         .run_until(2);
     while engaged(&t) != Some(ENEMY) {
-        assert!(t.sim().tick() < 400, "it never fought\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 800, "it never fought\n{}", t.ascii(None));
         t.step();
     }
     let beyond = Vec2::new(t.pos(1).x, FROM.y + off);
@@ -116,7 +116,7 @@ fn a_unit_fights_back_at_an_enemy_beyond_its_leash_within_its_range() {
     assert!(beyond.y - FROM.y > gu(ATTACK_MOVE_LEASH_GU));
     let before = attacks(&t, UNIT).len();
     while t.sim().object(ENEMY).is_some() {
-        assert!(t.sim().tick() < now + 200, "it stopped fighting\n{}", t.ascii(None));
+        assert!(t.sim().tick() < now + 400, "it stopped fighting\n{}", t.ascii(None));
         t.step();
         if t.sim().object(ENEMY).is_some() {
             assert_eq!(engaged(&t), Some(ENEMY), "tick {}: it let go", t.sim().tick());
@@ -151,7 +151,7 @@ fn outranging_artillery_far_off_the_route_is_left_alone() {
         .run_until(2);
     let mut seen = false;
     while !is_idle(&t, UNIT) {
-        assert!(t.sim().tick() < 800, "it never arrives\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 1600, "it never arrives\n{}", t.ascii(None));
         t.step();
         assert_eq!(engaged(&t), None, "tick {}: it went for the artillery", t.sim().tick());
         assert_eq!(t.pos(1).y, FROM.y, "tick {}: never off its route", t.sim().tick());

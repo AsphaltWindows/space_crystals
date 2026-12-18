@@ -116,11 +116,11 @@ fn flee_at(t: &mut TestSim, at: u32) {
     t.order_at(at, P2, &[PREY], OrderKind::Move(Target::Point(far)), false);
 }
 
-/// Steps until the prey is in the chaser's Range, at most 400 ticks.
+/// Steps until the prey is in the chaser's Range, at most 800 ticks.
 fn close(t: &mut TestSim, chaser: ObjectKind, factor: f32) {
     while distance(t.sim()) > range(chaser) {
         assert!(
-            t.sim().tick() < 400,
+            t.sim().tick() < 800,
             "{chaser:?} never came into Range\n{}",
             t.ascii(None)
         );
@@ -148,7 +148,7 @@ fn follows(chaser: ObjectKind) {
 /// tick 3, its sight over the prey's way.
 fn follows_from(chaser: ObjectKind, centres: f32, spotter: Option<Vec2>) {
     let mut t = caught_up(chaser, centres, spotter.as_slice());
-    let ticks = 100;
+    let ticks = 200;
     let shots: usize = (0..ticks).map(|_| following(&mut t, chaser)).sum();
     let standing = standing_shots(chaser, ticks);
     assert!(
@@ -166,7 +166,7 @@ fn caught_up(chaser: ObjectKind, centres: f32, spotters: &[Vec2]) -> TestSim {
         t.spawn_unit_at(3, ObjectKind::Seeker, P1, at);
     }
     loop {
-        assert!(t.sim().tick() < 400, "{chaser:?} never caught up\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 800, "{chaser:?} never caught up\n{}", t.ascii(None));
         let prey = t.pos(PREY.0);
         let (step, _) = tick(&mut t, half_speed_of(chaser));
         if distance(t.sim()) <= range(chaser) && step >= t.pos(PREY.0).distance(prey) {
@@ -212,7 +212,7 @@ fn the_hand_of_heaven_follows_a_fleeing_target_without_stopping() {
     let mut t = caught_up(chaser, 400.0, &spotters);
     let aiming = |t: &TestSim| matches!(phase(t), Some(AttackPhase::Aiming { .. }));
     let (mut aims, mut shots) = (0, 0);
-    for _ in 0..200 {
+    for _ in 0..400 {
         let was = aiming(&t);
         shots += following(&mut t, chaser);
         let at = t.sim().tick();
@@ -283,7 +283,7 @@ fn out_of_arc(chaser: ObjectKind, centres: f32) -> bool {
     let mut went = false;
     loop {
         assert!(
-            t.sim().tick() < 200,
+            t.sim().tick() < 400,
             "{chaser:?} never brought the prey into its arc\n{}",
             t.ascii(None)
         );
@@ -301,7 +301,7 @@ fn out_of_arc(chaser: ObjectKind, centres: f32) -> bool {
     }
     let mut shots = 0;
     while shots == 0 {
-        assert!(t.sim().tick() < 400, "{chaser:?} never fired\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 800, "{chaser:?} never fired\n{}", t.ascii(None));
         shots += tick(&mut t, 1.0).1;
     }
     went
@@ -354,7 +354,7 @@ fn a_laser_battery_alongside_a_building_turns_its_hull_to_it_and_fires() {
     assert!(distance(t.sim()) <= range(chaser), "in Range");
     let mut shots = 0;
     while shots == 0 {
-        assert!(t.sim().tick() < 300, "it never fired\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 600, "it never fired\n{}", t.ascii(None));
         let events = t.events().len();
         t.step();
         assert!(
@@ -483,14 +483,15 @@ fn a_seeker_stops_a_little_inside_its_range_of_a_standing_target() {
     let chaser = ObjectKind::Seeker;
     let mut t = chase(chaser, beyond(chaser), false);
     let mut still = 0;
-    while still < 10 {
-        assert!(t.sim().tick() < 300, "it never stopped\n{}", t.ascii(None));
+    while still < 20 {
+        assert!(t.sim().tick() < 600, "it never stopped\n{}", t.ascii(None));
         let (step, _) = tick(&mut t, 1.0);
         still = if step == 0.0 { still + 1 } else { 0 };
     }
     let speed = top_speed(chaser);
     let margin = speed * rules().tuning.orders.pursuit_margin_ticks as f32;
-    let braking = speed * (speed + 1.0) / 2.0;
+    let decel = crate::units::per_sec2(256.0);
+    let braking = speed * (speed / decel + 1.0) / 2.0;
     let distance = distance(t.sim());
     assert!(distance <= range(chaser), "out of Range: {distance}");
     assert!(
@@ -507,8 +508,8 @@ fn a_seeker_after_a_target_that_stops_stops_within_range() {
     let there = START + Vec2::new(beyond(chaser) + 400.0, 0.0);
     let mut t = chase_to(chaser, beyond(chaser), Some(there));
     let mut still = 0;
-    while still < 10 {
-        assert!(t.sim().tick() < 500, "it never stopped\n{}", t.ascii(None));
+    while still < 20 {
+        assert!(t.sim().tick() < 1000, "it never stopped\n{}", t.ascii(None));
         let (step, _) = tick(&mut t, factor);
         let prey_still = t.mover(PREY.0).velocity == Vec2::ZERO;
         still = if step == 0.0 && prey_still { still + 1 } else { 0 };
@@ -574,7 +575,7 @@ fn a_pursuer_whose_way_bends_does_not_alternate_setting_off_and_halting() {
     t.order_at(fled, P2, &[PREY], OrderKind::Move(Target::Point(away)), false);
     let mut moving = false;
     let mut changes: Vec<u32> = Vec::new();
-    for _ in 0..200 {
+    for _ in 0..400 {
         tick(&mut t, factor);
         let now = t.mover(CHASER.0).goal != MoveGoal::None;
         if now != moving {

@@ -17,7 +17,7 @@ use crate::scenario::SpawnAt;
 use crate::sim::{Sim, SimConfig};
 use crate::testing::ScenarioBuilder;
 use crate::testing::invariants::Invariants;
-use crate::units::{TilePos, gu};
+use crate::units::{TilePos, gu, secs};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -28,8 +28,8 @@ const SECOND: ObjectId = ObjectId(2);
 const BIKE: ObjectId = ObjectId(3);
 /// Player 1's Assault Bike, which player 2's Bike may disable.
 const OWN_BIKE: ObjectId = ObjectId(6);
-const TIME: u32 = 80;
-const COOLDOWN: u32 = 320;
+const TIME: u32 = secs(5.0);
+const COOLDOWN: u32 = secs(20.0);
 const DISABLE: SpellKey = SpellKey::OnUnit(OnUnitEffect::Disable);
 const A: Vec2 = Vec2::new(600.0, 1100.0);
 const B: Vec2 = Vec2::new(1000.0, 700.0);
@@ -375,7 +375,7 @@ fn a_disabled_vehicle_stops_dead_and_fires_at_nothing_for_exactly_its_time_but_t
         matches!(phase, Some(AttackPhase::Aiming { .. }))
     };
     let mut again = aiming(&sim);
-    for _ in 0..16 {
+    for _ in 0..32 {
         step(&mut sim, Vec::new());
         again |= aiming(&sim);
     }
@@ -388,7 +388,7 @@ fn a_disabled_vehicle_stops_dead_and_fires_at_nothing_for_exactly_its_time_but_t
 fn an_order_given_to_a_disabled_unit_is_held_and_runs_after() {
     let (_defs, mut sim) = bike_game();
     step(&mut sim, vec![move_to(P2, BIKE, A)]);
-    run(&mut sim, 6);
+    run(&mut sim, 12);
     cast_now(&mut sim, CASTER, BIKE);
     let still = pos(&sim, BIKE);
     step(&mut sim, vec![move_to(P2, BIKE, B)]);
@@ -426,7 +426,7 @@ fn a_disabled_unit_has_no_ability() {
 fn a_disabled_vehicle_in_a_friends_way_stays_and_the_friend_goes_round() {
     let (_defs, mut sim) = game(&[
         (ObjectKind::AssaultBike, P2, at(600.0, 700.0)),
-        (ObjectKind::AssaultBike, P2, at(450.0, 715.0)),
+        (ObjectKind::AssaultBike, P2, at(470.0, 715.0)),
     ]);
     let (first, friend) = (ObjectId(1), ObjectId(2));
     let until_tick = sim.tick() + 1 + TIME;
@@ -442,7 +442,7 @@ fn a_disabled_vehicle_in_a_friends_way_stays_and_the_friend_goes_round() {
     step(&mut sim, vec![move_to(P2, friend, B)]);
     until(
         &mut sim,
-        280,
+        560,
         |sim| pos(sim, friend).x > pos(sim, first).x + gu(2.0),
         |sim| assert_eq!(pos(sim, first), still, "tick {}", sim.tick()),
     );

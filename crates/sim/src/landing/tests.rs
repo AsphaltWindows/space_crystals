@@ -268,7 +268,7 @@ fn a_chopper_takes_off_by_the_same_rule() {
 
 /// Rearming an aircraft takes RearmTimePerAmmo × its missing ammo (`systems/mechanics/aircraft_landing.md > Assigned
 /// base`, `factions/gdo/units/hornet.md`), from the frame it is down, at its Airfield's speed: at full Power a round
-/// every 32 frames, 3 rounds in 96; at 30 of 51 a full rearm of 5 in 272 frames, about 17 s, what a frame has left
+/// every 64 frames, 3 rounds in 192; at 30 of 51 a full rearm of 5 in 544 frames, about 17 s, what a frame has left
 /// over going on to the next round. Full, it rearms no more; one still landing, not down, rearms nothing yet.
 #[test]
 fn a_round_every_rearm_time_at_its_airfields_speed() {
@@ -281,15 +281,15 @@ fn a_round_every_rearm_time_at_its_airfields_speed() {
         while state(objects, 2).ammo < 5 {
             rearm(objects, power, &TechEffects::NONE);
             frames += 1;
-            assert!(frames <= 400, "rearmed");
+            assert!(frames <= 800, "rearmed");
             let landing = landing_of(objects, 2).expect("landed");
             assert_eq!(
                 landing.rearm.is_some(),
                 state(objects, 2).ammo < 5,
                 "a round under way until full"
             );
-            if frames == 32 && power == &full {
-                assert_eq!(state(objects, 2).ammo, 3, "a round in 32 frames");
+            if frames == 64 && power == &full {
+                assert_eq!(state(objects, 2).ammo, 3, "a round in 64 frames");
             }
         }
         frames
@@ -309,12 +309,12 @@ fn a_round_every_rearm_time_at_its_airfields_speed() {
         "not down yet"
     );
     *landing_of(&mut objects, 2) = Some(down_on(AIRFIELD, 16));
-    assert_eq!(until_full(&mut objects, &full), 96, "3 missing, 96 frames");
+    assert_eq!(until_full(&mut objects, &full), 192, "3 missing, 192 frames");
     rearm(&mut objects, &full, &TechEffects::NONE);
     assert_eq!(state(&mut objects, 2).ammo, 5, "full, it stays so");
 
     state(&mut objects, 2).ammo = 0;
-    assert_eq!(until_full(&mut objects, &low), 272, "about 17 s at 59%");
+    assert_eq!(until_full(&mut objects, &low), 544, "about 17 s at 59%");
 }
 
 /// `player`'s Automated Rearming (`factions/gdo/structures/propulsion_labs.md > Research > Automated Rearming`).
@@ -335,7 +335,7 @@ fn full_power() -> BTreeMap<PlayerId, PowerSummary> {
 }
 
 /// #2, made a `kind`, down on the Airfield with `ammo` and no round begun, rearms at full Power under `research` until
-/// full, within 1000 frames: the frames it took.
+/// full, within 2000 frames: the frames it took.
 fn frames_to_full(kind: ObjectKind, ammo: u32, research: &TechEffects) -> u32 {
     let mut objects = objects();
     objects.get_mut(&ObjectId(2)).expect("#2").kind = kind;
@@ -346,35 +346,35 @@ fn frames_to_full(kind: ObjectKind, ammo: u32, research: &TechEffects) -> u32 {
     while state(&mut objects, 2).ammo < max {
         rearm(&mut objects, &full_power(), research);
         frames += 1;
-        assert!(frames <= 1000, "{kind:?} not rearmed in 1000 frames");
+        assert!(frames <= 2000, "{kind:?} not rearmed in 2000 frames");
     }
     frames
 }
 
 /// Automated Rearming halves the Hornet's and the Dragonfly's time per round (`factions/gdo/structures/
-/// propulsion_labs.md > Research > Automated Rearming`): an emptied Hornet is full in 80 frames, not 160, a Dragonfly in
-/// half its time; another player's research changes nothing.
+/// propulsion_labs.md > Research > Automated Rearming`): an emptied Hornet is full in 160 frames, not 320, a Dragonfly
+/// in half its time; another player's research changes nothing.
 #[test]
 fn automated_rearming_halves_each_round() {
     let research = automated_rearming(PlayerId(1));
-    assert_eq!(frames_to_full(ObjectKind::Hornet, 0, &TechEffects::NONE), 160);
-    assert_eq!(frames_to_full(ObjectKind::Hornet, 0, &research), 80);
+    assert_eq!(frames_to_full(ObjectKind::Hornet, 0, &TechEffects::NONE), 320);
+    assert_eq!(frames_to_full(ObjectKind::Hornet, 0, &research), 160);
     let dragonfly = aircraft::def_of(ObjectKind::Dragonfly).expect("ammo");
     let before = frames_to_full(ObjectKind::Dragonfly, 0, &TechEffects::NONE);
     assert_eq!(before, dragonfly.max * dragonfly.rearm_ticks_per_ammo);
     assert_eq!(frames_to_full(ObjectKind::Dragonfly, 0, &research), before / 2);
     let theirs = automated_rearming(PlayerId(2));
-    assert_eq!(frames_to_full(ObjectKind::Hornet, 0, &theirs), 160, "another player's");
+    assert_eq!(frames_to_full(ObjectKind::Hornet, 0, &theirs), 320, "another player's");
 }
 
 /// A round under way when the research completes goes on at the new step (`factions/gdo/structures/propulsion_labs.md >
-/// Research > Automated Rearming`): a Hornet's last round, half done in 16 frames, takes 8 more, not 16.
+/// Research > Automated Rearming`): a Hornet's last round, half done in 32 frames, takes 16 more, not 32.
 #[test]
 fn a_round_under_way_speeds_up_at_once() {
     let mut objects = objects();
     state(&mut objects, 2).ammo = 4;
     *landing_of(&mut objects, 2) = Some(down_on(AIRFIELD, 16));
-    for _ in 0..16 {
+    for _ in 0..32 {
         rearm(&mut objects, &full_power(), &TechEffects::NONE);
     }
     assert_eq!(state(&mut objects, 2).ammo, 4, "half a round");
@@ -383,7 +383,7 @@ fn a_round_under_way_speeds_up_at_once() {
     while state(&mut objects, 2).ammo < 5 {
         rearm(&mut objects, &full_power(), &research);
         frames += 1;
-        assert!(frames <= 100, "rearmed");
+        assert!(frames <= 200, "rearmed");
     }
-    assert_eq!(frames, 8);
+    assert_eq!(frames, 16);
 }

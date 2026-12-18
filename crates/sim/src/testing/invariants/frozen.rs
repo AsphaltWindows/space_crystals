@@ -311,7 +311,7 @@ mod tests {
         };
         assert_eq!(check(start), Ok(()), "moved as its stasis starts");
         broken(|json| object(json, 4)["stasis"] = json!(50), "X1", "not a unit");
-        broken(|json| object(json, 1)["stasis"] = json!(last + 1), "X1", "by tick 128");
+        broken(|json| object(json, 1)["stasis"] = json!(last + 1), "X1", "by tick 256");
         broken(|json| object(json, 1)["stasis"] = json!(1), "X1", "not after tick 1");
         broken(
             |json| object(json, 1)["transport"] = json!({ "caster": 3, "arrives": 10 }),
@@ -335,9 +335,9 @@ mod tests {
             "gained Overcharge",
         );
         broken(
-            |json| object(json, 2)["transport"] = json!({ "caster": 3, "arrives": 17 }),
+            |json| object(json, 2)["transport"] = json!({ "caster": 3, "arrives": 33 }),
             "Y2",
-            "by tick 16",
+            "by tick 32",
         );
         broken(
             |json| object(json, 2)["transport"] = json!({ "caster": 3, "arrives": 0 }),

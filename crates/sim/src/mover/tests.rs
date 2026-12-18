@@ -156,7 +156,7 @@ fn a_glider_s_takeoff_run_is_kept_only_while_set_and_outlasts_new_legs() {
     assert_eq!(mover.takeoff, Some(run));
 }
 
-/// `docs/movement.md > 5.6`: three repaths per leg, after waits of 8, 16 and 32 ticks.
+/// `docs/movement.md > 5.6`: three repaths per leg, after waits of 16, 32 and 64 ticks (0.5, 1 and 2 s).
 #[test]
 fn counted_repaths_are_capped_and_wait() {
     let mut mover = Mover::default();
@@ -176,43 +176,43 @@ fn counted_repaths_are_capped_and_wait() {
     }
     assert_eq!(
         at,
-        [18, 34, 66],
-        "8, 16 and 32 ticks after the leg began or the repath before"
+        [26, 58, 122],
+        "16, 32 and 64 ticks after the leg began or the repath before"
     );
-    assert_eq!((mover.last_repath, mover.stuck_clock()), (66, 66));
+    assert_eq!((mover.last_repath, mover.stuck_clock()), (122, 122));
     mover.follow(vec![Vec2::ZERO, Vec2::ONE], Vec2::ONE, 0);
-    assert!(!mover.is_held_up(66 + HALF_STUCK_TICKS - 1) && mover.is_held_up(66 + HALF_STUCK_TICKS));
-    mover.last_progress = 70;
-    assert_eq!(mover.stuck_clock(), 70);
+    assert!(!mover.is_held_up(122 + HALF_STUCK_TICKS - 1) && mover.is_held_up(122 + HALF_STUCK_TICKS));
+    mover.last_progress = 126;
+    assert_eq!(mover.stuck_clock(), 126);
     assert_eq!(mover.repaths_left, 0);
     // A new leg starts afresh.
-    mover.go_to(MoveGoal::Point(Vec2::ONE), None, 200);
-    assert_eq!((mover.repaths_left, mover.may_repath(208)), (MAX_REPATHS, true));
-    assert_eq!(mover.stuck_clock(), 200);
+    mover.go_to(MoveGoal::Point(Vec2::ONE), None, 400);
+    assert_eq!((mover.repaths_left, mover.may_repath(416)), (MAX_REPATHS, true));
+    assert_eq!(mover.stuck_clock(), 400);
 }
 
-/// A unit is stuck after 24 ticks without getting closer; it takes another route after waits of 8, 16 and 32 ticks;
-/// then it gives up, 104 ticks (6.5 s) after its last progress.
+/// A unit is stuck after 48 ticks without getting closer; it takes another route after waits of 16, 32 and 64 ticks;
+/// then it gives up, 208 ticks (6.5 s) after its last progress.
 #[test]
 fn a_unit_that_never_gets_on_gives_up_on_the_stuck_schedule() {
     let mut mover = Mover::default();
     mover.go_to(MoveGoal::Point(Vec2::ONE), None, 100);
-    assert!(!mover.is_stuck(123) && mover.is_stuck(124));
+    assert!(!mover.is_stuck(147) && mover.is_stuck(148));
     let mut due = Vec::new();
     for _ in 0..MAX_REPATHS {
         let tick = mover.recovery_due();
         assert!(mover.counted_repath(tick));
         due.push(tick - 100);
     }
-    assert_eq!(due, [32, 48, 80]);
+    assert_eq!(due, [64, 96, 160]);
     assert_eq!(mover.recovery_due() - 100, GIVE_UP_TICKS);
-    assert_eq!(GIVE_UP_TICKS, 104);
-    // Progress in between: stuck again 24 ticks later, and the next attempt waits from then.
+    assert_eq!(GIVE_UP_TICKS, 208);
+    // Progress in between: stuck again 48 ticks later, and the next attempt waits from then.
     let mut mover = Mover::default();
     mover.go_to(MoveGoal::Point(Vec2::ONE), None, 100);
-    assert!(mover.counted_repath(132));
-    mover.last_progress = 150;
-    assert_eq!(mover.recovery_due(), 150 + 24 + 16);
+    assert!(mover.counted_repath(164));
+    mover.last_progress = 300;
+    assert_eq!(mover.recovery_due(), 300 + 48 + 32);
 }
 
 /// Modes that slow a unit leave it able to move; a unit that can't move is the hook's `false`.
@@ -254,23 +254,23 @@ fn a_detour_goes_in_front_of_the_path_and_counts_like_a_repath() {
     mover.go_to(MoveGoal::Point(v(400.0, 0.0)), None, 10);
     mover.follow(vec![v(0.0, 0.0), v(200.0, 0.0), v(400.0, 0.0)], v(400.0, 0.0), 0);
     let at = v(100.0, 0.0);
-    // The wait before a leg's first attempt is 8 ticks.
-    assert!(!mover.go_round(at, &[v(100.0, 30.0)], 17, false));
-    assert!(mover.go_round(at, &[v(100.0, 30.0), v(150.0, 30.0)], 18, false));
+    // The wait before a leg's first attempt is 16 ticks.
+    assert!(!mover.go_round(at, &[v(100.0, 30.0)], 25, false));
+    assert!(mover.go_round(at, &[v(100.0, 30.0), v(150.0, 30.0)], 26, false));
     assert_eq!(
         mover.path,
         [at, v(100.0, 30.0), v(150.0, 30.0), v(200.0, 0.0), v(400.0, 0.0)]
     );
     assert_eq!((mover.next, mover.detour_end), (1, 3));
-    assert_eq!((mover.repaths_left, mover.last_repath), (MAX_REPATHS - 1, 18));
+    assert_eq!((mover.repaths_left, mover.last_repath), (MAX_REPATHS - 1, 26));
     assert_eq!(mover.path_state, PathState::Ready, "no path is asked for");
     assert_eq!(mover.best_remaining, f32::MAX, "progress is measured afresh");
     // A free one, at the first waypoint of that detour: the rest of the old detour goes, and no attempt is used.
     assert!(
-        !mover.go_round(v(100.0, 30.0), &[v(90.0, 60.0)], 33, true),
-        "the wait is 16 ticks now"
+        !mover.go_round(v(100.0, 30.0), &[v(90.0, 60.0)], 57, true),
+        "the wait is 32 ticks now"
     );
-    assert!(mover.go_round(v(100.0, 30.0), &[v(90.0, 60.0)], 34, true));
+    assert!(mover.go_round(v(100.0, 30.0), &[v(90.0, 60.0)], 58, true));
     assert_eq!(
         mover.path,
         [v(100.0, 30.0), v(90.0, 60.0), v(200.0, 0.0), v(400.0, 0.0)]
@@ -280,14 +280,14 @@ fn a_detour_goes_in_front_of_the_path_and_counts_like_a_repath() {
         (1, 2, MAX_REPATHS - 1)
     );
     // With nothing to go round by, only the attempt is counted.
-    assert!(mover.go_round(v(100.0, 30.0), &[], 50, false));
+    assert!(mover.go_round(v(100.0, 30.0), &[], 90, false));
     assert_eq!(
         (mover.path.len(), mover.repaths_left, mover.last_repath),
-        (4, MAX_REPATHS - 2, 50)
+        (4, MAX_REPATHS - 2, 90)
     );
     // The last one; then only a free attempt is left.
-    assert!(mover.go_round(v(100.0, 30.0), &[], 82, false));
-    assert!(!mover.may_go_round(200, false) && mover.may_go_round(200, true));
+    assert!(mover.go_round(v(100.0, 30.0), &[], 154, false));
+    assert!(!mover.may_go_round(300, false) && mover.may_go_round(300, true));
     // A new path has no detour.
     mover.follow(vec![v(0.0, 0.0), v(400.0, 0.0)], v(400.0, 0.0), 0);
     assert_eq!(mover.detour_end, 0);

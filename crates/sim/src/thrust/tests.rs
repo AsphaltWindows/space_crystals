@@ -17,8 +17,8 @@ fn a_type_with_thrusts_starts_with_every_charge() {
     assert_eq!(fresh(ObjectKind::Phantom), None);
 }
 
-/// A thrust spends a charge as it starts and moves the full distance toward its point, 3 grid units over 16 ticks
-/// (12 su a tick), whether the point is 10 grid units away or 1; its order ends once the burst is over.
+/// A thrust spends a charge as it starts and moves the full distance toward its point, 3 grid units over 32 ticks
+/// (6 su a tick), whether the point is 10 grid units away or 1; its order ends once the burst is over.
 #[test]
 fn a_thrust_moves_its_full_distance_toward_the_point_whatever_its_distance() {
     let from = Vec2::new(640.0, 640.0);
@@ -29,8 +29,8 @@ fn a_thrust_moves_its_full_distance_toward_the_point_whatever_its_distance() {
         assert!(!run(Some(&mut thrust), PRISM, from, 0.0, at, &mut fired));
         assert!(fired);
         let burst = Burst {
-            step: Vec2::new(12.0, 0.0),
-            left: 16,
+            step: Vec2::new(6.0, 0.0),
+            left: 32,
         };
         assert_eq!(
             thrust,
@@ -43,7 +43,7 @@ fn a_thrust_moves_its_full_distance_toward_the_point_whatever_its_distance() {
         );
         let mut slot = Some(thrust);
         let mut moved = Vec2::ZERO;
-        for tick in 0..16 {
+        for tick in 0..32 {
             assert!(
                 !run(slot.as_mut(), PRISM, from + moved, 0.0, at, &mut fired),
                 "tick {tick}"
@@ -147,7 +147,7 @@ fn a_burst_moved_the_unit_only_in_its_ticks() {
     );
     assert_eq!(
         burst_moved(PRISM, Some(&Thrust::default()), Some(&idle)),
-        Some(12.0),
+        Some(6.0),
         "a tick's burst"
     );
     assert_eq!(burst_moved(ObjectKind::Guard, None, None), None);

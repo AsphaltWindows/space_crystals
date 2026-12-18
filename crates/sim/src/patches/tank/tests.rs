@@ -56,8 +56,8 @@ fn tank_of(objects: &BTreeMap<ObjectId, Object>) -> Tank {
     objects[&ObjectId(1)].tanks.expect("its tank")
 }
 
-/// The Shadebringer's tank in fixed point (module docs): 200 is 13 107 200; a toggle drains 40 960 a tick and a Vault
-/// fills as much, so that one toggle on lasts 320 ticks from full, two 160, and an empty tank fills in 320. A tank
+/// The Shadebringer's tank in fixed point (module docs): 200 is 13 107 200; a toggle drains 20 480 a tick and a Vault
+/// fills as much, so that one toggle on lasts 640 ticks from full, two 320, and an empty tank fills in 640. A tank
 /// never takes a step of nothing, however small its numbers.
 #[test]
 fn the_tank_s_numbers_in_fixed_point_follow_the_design() {
@@ -65,9 +65,9 @@ fn the_tank_s_numbers_in_fixed_point_follow_the_design() {
     let sludge = toggle_def(ObjectKind::Shadebringer, PatchKind::Sludge).expect("its Sludge");
     assert_eq!(
         (capacity(def), drain(sludge), refill(def)),
-        (13_107_200, 40_960, 40_960)
+        (13_107_200, 20_480, 20_480)
     );
-    assert_eq!((capacity(def) / drain(sludge), capacity(def) / refill(def)), (320, 320));
+    assert_eq!((capacity(def) / drain(sludge), capacity(def) / refill(def)), (640, 640));
     assert_eq!(
         capacity(def) % drain(sludge) + capacity(def) % refill(def),
         0,
@@ -143,15 +143,15 @@ fn a_tank_full_and_off_is_left_out() {
     assert!(back.sludge.on && !back.smoke.on);
 }
 
-/// With only Sludge on, a full tank lasts 20 s: on for 319 ticks of laying, and off, empty, in the 320th.
+/// With only Sludge on, a full tank lasts 20 s: on for 639 ticks of laying, and off, empty, in the 640th.
 #[test]
 fn one_toggle_on_empties_a_full_tank_in_20_s() {
     let mut objects = shadebringer();
     switch(objects.get_mut(&ObjectId(1)).unwrap(), PatchKind::Sludge, true);
-    lay_for(&mut objects, 319);
+    lay_for(&mut objects, 639);
     let tank = tank_of(&objects);
     assert!(tank.sludge.on);
-    assert_eq!(tank.used, 319 * 40_960);
+    assert_eq!(tank.used, 639 * 20_480);
     lay_for(&mut objects, 1);
     let tank = tank_of(&objects);
     assert!(!tank.sludge.on && tank.sludge.laid.is_none(), "{tank:?}");
@@ -166,10 +166,10 @@ fn two_toggles_on_empty_it_in_10_s_and_both_go_off() {
     let o = objects.get_mut(&ObjectId(1)).unwrap();
     switch(o, PatchKind::Sludge, true);
     switch(o, PatchKind::Smoke, true);
-    lay_for(&mut objects, 159);
+    lay_for(&mut objects, 319);
     let tank = tank_of(&objects);
     assert!(tank.sludge.on && tank.smoke.on);
-    assert_eq!(tank.used, 159 * 2 * 40_960);
+    assert_eq!(tank.used, 319 * 2 * 20_480);
     lay_for(&mut objects, 1);
     let tank = tank_of(&objects);
     assert!(!tank.any_on(), "{tank:?}");
@@ -179,24 +179,24 @@ fn two_toggles_on_empty_it_in_10_s_and_both_go_off() {
     let o = objects.get_mut(&ObjectId(1)).unwrap();
     switch(o, PatchKind::Sludge, true);
     switch(o, PatchKind::Smoke, true);
-    lay_for(&mut objects, 80);
+    lay_for(&mut objects, 160);
     switch(objects.get_mut(&ObjectId(1)).unwrap(), PatchKind::Smoke, false);
-    lay_for(&mut objects, 159);
+    lay_for(&mut objects, 319);
     assert!(tank_of(&objects).sludge.on);
     lay_for(&mut objects, 1);
     assert!(!tank_of(&objects).any_on());
 }
 
-/// Inside the network with a Vault, an empty tank refills in 20 s: 320 of the Vault's ticks.
+/// Inside the network with a Vault, an empty tank refills in 20 s: 640 of the Vault's ticks.
 #[test]
 fn a_vault_refills_an_empty_tank_in_20_s() {
     let mut objects = shadebringer();
     let o = objects.get_mut(&ObjectId(1)).unwrap();
     o.tanks.as_mut().unwrap().used = 13_107_200;
-    for _ in 0..319 {
+    for _ in 0..639 {
         refill_tanks(o);
     }
-    assert_eq!(o.tanks.unwrap().used, 40_960);
+    assert_eq!(o.tanks.unwrap().used, 20_480);
     refill_tanks(o);
     assert_eq!(o.tanks, Some(Tank::default()), "full");
 }

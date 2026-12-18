@@ -130,7 +130,7 @@ fn a_grid_built_with_the_first_vehicle_is_the_one_built_from_the_start() {
             .iter()
             .all(|nav| nav.grid(VEHICLES.0, VEHICLES.1).is_some())
     );
-    while t.sim().tick() < 600 {
+    while t.sim().tick() < 1200 {
         t.step();
         let tick = t.sim().tick();
         eager.step(&t.replay().inputs[tick as usize - 1]);
@@ -151,7 +151,11 @@ fn a_grid_built_with_the_first_vehicle_is_the_one_built_from_the_start() {
         }
     }
     assert_eq!(t.status(VEHICLE.0), MoveStatus::Arrived);
-    assert_eq!(t.pos(VEHICLE.0), GOAL.center());
+    assert!(
+        t.pos(VEHICLE.0).distance(GOAL.center()) < 0.01,
+        "at the goal, to a float's rounding: {}",
+        t.pos(VEHICLE.0)
+    );
     assert!(
         t.sim().path_knowledge().version(P1) > Some(0),
         "player 1 saw the Generator"
@@ -201,7 +205,7 @@ fn a_produced_vehicle_has_its_grid_from_its_queueing_on() {
     let mut eager = t.replay().start();
     eager.build_every_grid();
     let mut produced = None;
-    while t.sim().tick() < 900 {
+    while t.sim().tick() < 1800 {
         t.step();
         let tick = t.sim().tick();
         eager.step(&t.replay().inputs[tick as usize - 1]);

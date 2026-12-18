@@ -127,7 +127,7 @@ fn the_battery_charges_through_a_change_of_kind_and_in_the_network() {
     let battery = ObjectId(1);
     let energy = |sim: &Sim| sim.object(battery).and_then(|o| o.energy).expect("a battery");
     let a_tick = energy::per_tick(5.0);
-    assert_eq!((energy(&sim), a_tick), (units(100.0), 20480), "full; 5 a second");
+    assert_eq!((energy(&sim), a_tick), (units(100.0), 10240), "full; 5 a second");
     let give = |command| PlayerCommand { player: P1, command };
     let amplify = Command::Ability {
         units: vec![battery],
@@ -142,7 +142,7 @@ fn the_battery_charges_through_a_change_of_kind_and_in_the_network() {
     sim.step(&TickInputs {
         commands: vec![give(amplify.clone()), give(attack)],
     });
-    for _ in 0..40 {
+    for _ in 0..80 {
         if energy(&sim) <= a_tick {
             break;
         }

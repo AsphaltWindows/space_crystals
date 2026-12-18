@@ -357,7 +357,7 @@ mod tests {
         t.sim().objects().next().expect("the Guard").clone()
     }
 
-    /// A unit that walked in may leave 32 frames later, a produced one at once.
+    /// A unit that walked in may leave 64 frames later, a produced one at once.
     #[test]
     fn the_transit_delay_is_for_units_that_walked_in() {
         let object = guard();
@@ -370,7 +370,7 @@ mod tests {
             service: Service::default(),
             charge: Default::default(),
         };
-        assert!(!held(true).may_exit(10) && !held(true).may_exit(41) && held(true).may_exit(42));
+        assert!(!held(true).may_exit(10) && !held(true).may_exit(73) && held(true).may_exit(74));
         assert!(held(false).may_exit(10));
     }
 
@@ -387,7 +387,7 @@ mod tests {
             charge: Default::default(),
         };
         held.object.hp = Some(60.0);
-        for _ in 0..160 {
+        for _ in 0..320 {
             held.regenerate(Research::NONE);
         }
         let hp = held.object.hp.unwrap();

@@ -19,8 +19,9 @@ const AGENT: ObjectId = ObjectId(1);
 const GUARD: ObjectId = ObjectId(2);
 const FLYER: ObjectId = ObjectId(3);
 
-/// Player 1's Agent and Guard on Hold, player 2's flying Peacekeeper 64 su from the Agent's edge (within its Range of
-/// 2 grid units) and the Guard's: the Guard shoots it from tick 6 on (its Aim of 4 frames), every 24 ticks; the Agent never.
+/// Player 1's Agent and Guard on Hold, player 2's flying Peacekeeper 64 su from the Agent's edge (within its Range of 2
+/// grid units) and the Guard's: the Guard shoots it from tick 11 on (its Aim of 0.25 s, 8 ticks), every 48 ticks; the
+/// Agent never.
 #[test]
 fn an_agent_never_shoots_an_air_unit() {
     let _flyer = TestDef::unit(ObjectKind::Peacekeeper, |unit| unit.base = UnitBase::HoverCraft);
@@ -35,7 +36,7 @@ fn an_agent_never_shoots_an_air_unit() {
         )
         .order_at(2, P1, &[AGENT, GUARD], OrderKind::Hold, false)
         .order_at(2, P2, &[FLYER], OrderKind::Hold, false)
-        .run_until(30);
+        .run_until(60);
     let sim = t.sim();
     let (agent, guard, flyer) = [AGENT, GUARD, FLYER].map(|id| sim.object(id).expect("exists")).into();
     assert_eq!(combat::object_domain(flyer), Domain::Air, "the test's flyer");
@@ -47,5 +48,5 @@ fn an_agent_never_shoots_an_air_unit() {
         hits.map(|&(tick, _)| tick).collect()
     };
     assert_eq!(shots(AGENT), [] as [u32; 0]);
-    assert_eq!(shots(GUARD), [6, 30]);
+    assert_eq!(shots(GUARD), [11, 59]);
 }

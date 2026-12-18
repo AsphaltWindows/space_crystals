@@ -449,7 +449,7 @@ fn ticks_to_charged(t: &mut TestSim, id: ObjectId, ticks: u32) -> u32 {
 /// `factions/colonists/structures/navigation_spire.md > Charge Accelerators`: with it, a Talon boarding the Carrier is
 /// Charged 5 seconds after its charge starts, not 8.
 #[test]
-fn with_charge_accelerators_a_talon_is_charged_in_80_ticks() {
+fn with_charge_accelerators_a_talon_is_charged_in_5_seconds() {
     let mut t = game(1, &[]);
     grant(&mut t, Tech::ChargeAccelerators);
     board(&mut t, &[talon(1)]);
@@ -459,7 +459,7 @@ fn with_charge_accelerators_a_talon_is_charged_in_80_ticks() {
 /// `factions/colonists/structures/navigation_spire.md > Charge Accelerators`: a charge half done as it completes keeps
 /// its half and does the rest at the new rate, in 2.5 seconds rather than 4.
 #[test]
-fn a_charge_half_done_at_charge_accelerators_ends_40_ticks_later() {
+fn a_charge_half_done_at_charge_accelerators_ends_2_5_seconds_later() {
     let mut t = game(1, &[]);
     board(&mut t, &[talon(1)]);
     t.run(CHARGE / 2);
@@ -472,7 +472,7 @@ fn a_charge_half_done_at_charge_accelerators_ends_40_ticks_later() {
 /// `factions/colonists/structures/navigation_spire.md > Hangar Fabricators`: a Talon at 40 of its 100 HP is whole 6
 /// seconds after it boards, and 4 with it (15 HP a second, not 10).
 #[test]
-fn with_hangar_fabricators_a_talon_at_40_hp_is_whole_in_64_ticks_not_96() {
+fn with_hangar_fabricators_a_talon_at_40_hp_is_whole_in_4_seconds_not_6() {
     for (tech, ticks) in [(None, secs(6.0)), (Some(Tech::HangarFabricators), secs(4.0))] {
         let mut t = game(1, &[]);
         if let Some(tech) = tech {

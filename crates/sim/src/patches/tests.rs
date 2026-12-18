@@ -14,7 +14,7 @@ fn patch(kind: PatchKind, centre: Vec2, until: Tick) -> Patch {
 }
 
 /// The fields' table (`Ruleset::fields`): a row of each kind, the built-in rules' the Shadebringer's design's. A piece
-/// of sludge lasts 160 ticks, and its slow 32 after the last tick in it, 33 in all; smoke's lasts 192 and slows no one.
+/// of sludge lasts 320 ticks, and its slow 64 after the last tick in it, 65 in all; smoke's lasts 384 and slows no one.
 /// A piece never lasts no tick, however short its life.
 #[test]
 fn each_kind_of_field_has_its_row() {
@@ -28,12 +28,12 @@ fn each_kind_of_field_has_its_row() {
         );
     }
     let sludge = PatchKind::Sludge.def();
-    assert_eq!(life(sludge), 160);
+    assert_eq!(life(sludge), 320);
     let slow = sludge.slow.expect("sludge slows");
-    assert_eq!((slow_after(&slow), slow_duration()), (32, 33));
-    assert_eq!(BuffKind::Sludge.duration(), 33);
+    assert_eq!((slow_after(&slow), slow_duration()), (64, 65));
+    assert_eq!(BuffKind::Sludge.duration(), 65);
     let smoke = PatchKind::Smoke.def();
-    assert_eq!((life(smoke), smoke.radius, smoke.slow), (192, 32.0, None));
+    assert_eq!((life(smoke), smoke.radius, smoke.slow), (384, 32.0, None));
     let tiny = FieldDef { life: 1e-9, ..*sludge };
     assert_eq!(life(&tiny), 1);
 }

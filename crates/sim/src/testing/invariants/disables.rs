@@ -192,9 +192,9 @@ mod tests {
         );
         broken(
             &before,
-            edited(|json| object(json, 2)["disabled"]["until"] = json!(82)),
+            edited(|json| object(json, 2)["disabled"]["until"] = json!(162)),
             "V3",
-            "by tick 81",
+            "by tick 161",
         );
         broken(
             &before,

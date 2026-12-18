@@ -102,9 +102,9 @@ fn a_construction_starts_on_the_list_when_idle_and_paid_for() {
     let barracks = &objects[&ObjectId(3)];
     assert_eq!(
         can_start(&dc, GENERATOR, 100).map(|r| (r.cost, r.frames)),
-        Ok((100, 240))
+        Ok((100, 480))
     );
-    assert_eq!(can_start(&ef, PLATE, 75).map(|r| (r.cost, r.frames)), Ok((75, 400)));
+    assert_eq!(can_start(&ef, PLATE, 75).map(|r| (r.cost, r.frames)), Ok((75, 800)));
     assert_eq!(can_start(&dc, GENERATOR, 99), Err(Reject::InsufficientCrystals));
     assert_eq!(can_start(&dc, PLATE, 1000), Err(Reject::CannotConstruct(PLATE)));
     assert_eq!(can_start(&ef, GENERATOR, 1000), Err(Reject::CannotConstruct(GENERATOR)));
@@ -159,26 +159,26 @@ fn a_refund_follows_the_state() {
     );
 }
 
-/// `factions/gdo/economy.md > Generator`: 240 frames. Ordered in tick 10, a construction does its first frame in tick
+/// `factions/gdo/economy.md > Generator`: 480 frames. Ordered in tick 10, a construction does its first frame in tick
 /// 10 (the command applies before the economy phase; `docs/architecture/economy.md > Economy > Recipe timing`) and is ready at the
-/// end of tick 249, with one event.
+/// end of tick 489, with one event.
 #[test]
 fn a_construction_is_ready_after_its_frames() {
     let mut objects = objects();
     objects.get_mut(&ObjectId(1)).unwrap().constructor = constructing(GENERATOR);
     let power = power(30, 21);
-    assert_eq!(run(&mut objects, &power, 10..=248), []);
-    assert_eq!(objects[&ObjectId(1)].constructor.unwrap().frames_done(), Some(239));
-    assert_eq!(run(&mut objects, &power, 249..=1000), [(249, completed(1, GENERATOR))]);
+    assert_eq!(run(&mut objects, &power, 10..=488), []);
+    assert_eq!(objects[&ObjectId(1)].constructor.unwrap().frames_done(), Some(479));
+    assert_eq!(run(&mut objects, &power, 489..=1000), [(489, completed(1, GENERATOR))]);
     assert_eq!(
         objects[&ObjectId(1)].constructor,
         Some(Constructor::Ready { kind: GENERATOR })
     );
 }
 
-/// At negative power the Extraction Facility builds at the ratio, 400 frames at 30/51 taking exactly 680 ticks; the
+/// At negative power the Extraction Facility builds at the ratio, 800 frames at 30/51 taking exactly 1360 ticks; the
 /// Deployment Center at full speed; with nothing generated, the facility stands still. Both ordered in tick 1: ready at
-/// the end of ticks 240 and 680.
+/// the end of ticks 480 and 1360.
 #[test]
 fn the_facility_is_slowed_by_negative_power_and_the_center_is_not() {
     let mut objects = objects();
@@ -187,17 +187,17 @@ fn the_facility_is_slowed_by_negative_power_and_the_center_is_not() {
     let mut slowed = objects.clone();
     assert_eq!(
         run(&mut slowed, &power(30, 51), 1..=2000),
-        [(240, completed(1, GENERATOR)), (680, completed(2, PLATE))]
+        [(480, completed(1, GENERATOR)), (1360, completed(2, PLATE))]
     );
     let mut halted = objects.clone();
     assert_eq!(
         run(&mut halted, &power(0, 15), 1..=5000),
-        [(240, completed(1, GENERATOR))]
+        [(480, completed(1, GENERATOR))]
     );
     assert_eq!(halted[&ObjectId(2)].constructor, constructing(PLATE));
     assert_eq!(
         run(&mut objects, &power(30, 21), 1..=2000),
-        [(240, completed(1, GENERATOR)), (400, completed(2, PLATE))]
+        [(480, completed(1, GENERATOR)), (800, completed(2, PLATE))]
     );
 }
 

@@ -43,7 +43,7 @@ fn a_ruleset_reads_back_as_it_was_written() {
     assert_eq!(json["bases"]["Glider"]["base"], "Glider");
     assert_eq!(json["factions"]["gdo"]["unit_control_cap"], 200);
     assert_eq!(json["techs"]["EnhancedConstitutionL1"]["cost"], 100);
-    assert_eq!(json["tuning"]["movement"]["stuck_ticks"], 24);
+    assert_eq!(json["tuning"]["movement"]["stuck_ticks"], 48);
     let back: Ruleset = serde_json::from_value(json.clone()).unwrap();
     assert_eq!(back, builtin);
 

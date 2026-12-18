@@ -45,7 +45,7 @@ pub(crate) const GUARD: ObjectDef = ObjectDef {
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
-        // The laser rifle: one shot every 24 frames, instant hit; the numbers are placeholders.
+        // The laser rifle: one shot every 48 ticks, instant hit; the numbers are placeholders.
         attack: Some(AttackAttrs {
             // FullyConnected (laser; instant hit, cannot miss); its Range of 4 grid units makes it the Ranged subtype
             // (`systems/combat.md > FullyConnected > Melee` is adjacent contact).
@@ -155,9 +155,9 @@ mod tests {
     }
 
     /// `> AttackAttributes`: the Guard's laser rifle hits ground and air (TargetDomain Universal), instantly, for 18
-    /// damage, one shot every 24 frames (Aim 4, Fire 1, Cooldown 3, Reload 16; placeholders).
+    /// damage, one shot every 48 ticks (Aim 4, Fire 1, Cooldown 3, Reload 16; placeholders).
     #[test]
-    fn the_guards_laser_rifle_hits_ground_and_air_every_24_frames() {
+    fn the_guards_laser_rifle_hits_ground_and_air_every_48_ticks() {
         let guard = ObjectKind::Guard.def();
         let attack = guard.unit.as_ref().unwrap().attack.unwrap();
         assert_eq!(attack.target_domain, TargetDomain::Universal);
@@ -171,7 +171,7 @@ mod tests {
         );
         assert_eq!(attack.projectile_speed, None);
         assert_eq!((attack.target_type, attack.damage), (TargetType::SingleTarget, 18.0));
-        assert_eq!(timings(&attack), ((8, 2, 6, 32), 48), "one shot every 24 frames");
+        assert_eq!(timings(&attack), ((8, 2, 6, 32), 48), "one shot every 48 ticks");
         assert_eq!((attack.range, attack.min_range), (4.0, 0.0));
         assert_eq!((guard.max_hp, guard.sight_range), (Some(120.0), 7.0));
     }

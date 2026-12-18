@@ -271,13 +271,13 @@ mod tests {
     }
 
     /// `factions/syndicate/structures/laser_turret.md`: the rise, idle and retract times. A lowered pop-up that gets a
-    /// target in tick 0 is raised at the end of tick 8; its last target in tick `t`, it starts to retract in `t + 32`
-    /// and is down at the end of `t + 40`.
+    /// target in tick 0 is raised at the end of tick 16; its last target in tick `t`, it starts to retract in `t + 64`
+    /// and is down at the end of `t + 80`.
     #[test]
-    fn a_popup_rises_in_8_frames_and_retracts_32_frames_after_its_last_target_in_8() {
+    fn a_popup_rises_in_16_frames_and_retracts_64_frames_after_its_last_target_in_16() {
         let mut state = tick(PopUp::LOWERED, true);
-        assert_eq!(state, PopUp::Rising(Progress::new(8)));
-        for frame in 1..=8 {
+        assert_eq!(state, PopUp::Rising(Progress::new(16)));
+        for frame in 1..=16 {
             assert!(matches!(state, PopUp::Rising(_)), "frame {frame}");
             state = tick(state, true);
         }
@@ -287,12 +287,12 @@ mod tests {
             state = tick(state, true);
         }
         assert_eq!(state, PopUp::raised(def()));
-        for idle in 1..=32 {
+        for idle in 1..=64 {
             assert!(matches!(state, PopUp::Raised { .. }), "idle tick {idle}");
             state = tick(state, false);
         }
-        assert_eq!(state, PopUp::Retracting(Progress::new(8)));
-        for frame in 1..=8 {
+        assert_eq!(state, PopUp::Retracting(Progress::new(16)));
+        for frame in 1..=16 {
             assert!(matches!(state, PopUp::Retracting(_)), "frame {frame}");
             state = tick(state, false);
         }
@@ -305,22 +305,22 @@ mod tests {
     #[test]
     fn a_target_resets_the_idle_count_and_a_retracting_turret_goes_down_first() {
         let mut state = PopUp::raised(def());
-        for _ in 0..31 {
+        for _ in 0..63 {
             state = tick(state, false);
         }
         state = tick(state, true);
         assert_eq!(state, PopUp::raised(def()));
-        for _ in 0..32 {
+        for _ in 0..64 {
             state = tick(state, false);
         }
         assert!(matches!(state, PopUp::Retracting(_)));
-        for _ in 0..7 {
+        for _ in 0..15 {
             state = tick(state, true);
             assert!(matches!(state, PopUp::Retracting(_)));
         }
         // No unit can be over it: the footprint blocked all along, so `clear` isn't asked.
         let risen = step(state, def(), true, true, || unreachable!("blocked until now"));
-        assert_eq!(risen, PopUp::Rising(Progress::new(8)));
+        assert_eq!(risen, PopUp::Rising(Progress::new(16)));
     }
 
     /// A turret with a unit over its footprint stays lowered, noting it, and rises in the tick the footprint is clear;
@@ -331,21 +331,21 @@ mod tests {
         assert_eq!(blocked, PopUp::Lowered { blocked: true });
         assert_eq!(step(blocked, def(), true, true, || false), blocked);
         assert_eq!(tick(blocked, false), PopUp::LOWERED);
-        assert_eq!(tick(blocked, true), PopUp::Rising(Progress::new(8)));
+        assert_eq!(tick(blocked, true), PopUp::Rising(Progress::new(16)));
     }
 
     /// An inactive turret (module docs) is down at once from every state, whatever it sees, and
     /// stays down, asking nothing of its footprint; active again, it follows its cycle from there.
     #[test]
     fn an_inactive_turret_is_down_at_once_and_stays_down() {
-        let mut rising = Progress::new(8);
+        let mut rising = Progress::new(16);
         rising.step(RATIO_ONE);
         let states = [
             PopUp::LOWERED,
             PopUp::Lowered { blocked: true },
             PopUp::Rising(rising),
             PopUp::raised(def()),
-            PopUp::Retracting(Progress::new(8)),
+            PopUp::Retracting(Progress::new(16)),
         ];
         for state in states {
             for target in [false, true] {
@@ -355,7 +355,7 @@ mod tests {
         }
         assert_eq!(
             tick(PopUp::LOWERED, true),
-            PopUp::Rising(Progress::new(8)),
+            PopUp::Rising(Progress::new(16)),
             "active again"
         );
     }
@@ -368,23 +368,23 @@ mod tests {
             state.hash(&mut h);
             h.finish()
         };
-        let mut started = Progress::new(8);
+        let mut started = Progress::new(16);
         started.step(RATIO_ONE);
         let states = [
             PopUp::LOWERED,
             PopUp::Lowered { blocked: true },
-            PopUp::Rising(Progress::new(8)),
+            PopUp::Rising(Progress::new(16)),
             PopUp::Rising(started),
             PopUp::Raised {
-                idle: Progress::new(32),
+                idle: Progress::new(64),
             },
-            PopUp::Retracting(Progress::new(8)),
+            PopUp::Retracting(Progress::new(16)),
         ];
         for (i, a) in states.iter().enumerate() {
             for b in &states[i + 1..] {
                 assert_ne!(hash(*a), hash(*b), "{a:?} {b:?}");
             }
         }
-        assert_eq!(states.map(|state| state.height()), [0.0, 0.0, 0.0, 0.125, 1.0, 1.0]);
+        assert_eq!(states.map(|state| state.height()), [0.0, 0.0, 0.0, 0.0625, 1.0, 1.0]);
     }
 }

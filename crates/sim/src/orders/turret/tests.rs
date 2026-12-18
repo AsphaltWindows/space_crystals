@@ -448,8 +448,9 @@ fn min_range_scene(with_b: bool, order: OrderKind) -> (TestSim, AttackAttrs) {
 /// `systems/controls/commands.md > TurretCommandState > When a lock ends`). The unit drives east on a Move, its scan
 /// locks A as A walks into its reach (a 360° turret, so every enemy is in the arc), and A walks on into its MinRange.
 /// A tick's scan sees the positions the previous tick ended with, so the lock goes in the tick after the one that
-/// ends with A inside MinRange (tick 23: A is 101 su off at tick 21's end, 93 at 22's); in that tick the turret locks
-/// B if there is one (in reach and beyond MinRange: by hand, about 180 su off at tick 22's end), and nothing if not.
+/// ends with A inside MinRange (tick 32, the first that sees A less than MinRange off: A is a Drone, which ramps up to
+/// its speed by DragMovement, so the tick is the walk's, not twice the 16 frames' 23); in that tick the turret locks
+/// B if there is one (in reach and beyond MinRange), and nothing if not.
 #[test]
 fn a_move_s_own_lock_is_dropped_the_tick_the_enemy_is_inside_min_range() {
     let order = OrderKind::Move(Target::Point(Vec2::new(1500.0, 320.0)));
@@ -458,7 +459,7 @@ fn a_move_s_own_lock_is_dropped_the_tick_the_enemy_is_inside_min_range() {
         let _def = turret_unit(turret(360.0, 12.0), AttackAttrs { min_range: 1.5, ..GUN });
         let (mut t, gun) = min_range_scene(with_b, order);
         let (reach, mut locked_a, mut dropped) = (gu(gun.range), false, None);
-        while t.sim().tick() < 30 {
+        while t.sim().tick() < 40 {
             let before = distance(&t, UNIT, a);
             t.step();
             let tick = t.sim().tick();
@@ -477,7 +478,7 @@ fn a_move_s_own_lock_is_dropped_the_tick_the_enemy_is_inside_min_range() {
             }
         }
         assert!(locked_a);
-        assert_eq!(dropped, Some(23), "with_b {with_b}");
+        assert_eq!(dropped, Some(32), "with_b {with_b}");
         assert_eq!(current(&t, UNIT), Some(order), "the base drives on");
     }
 }
@@ -494,10 +495,10 @@ fn backing_off(t: &TestSim) -> bool {
 /// (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`), and its turret keeps the lock
 /// on A through the back-off, ignoring C as C crosses its arc (360°) in reach and beyond MinRange
 /// (`systems/controls/commands.md > TurretCommandState > When a lock ends`); every shot is at A, from beyond MinRange,
-/// and the first after the back-off starts is from at most MinRange + 1 grid unit. By hand: A is 92.6 su off at tick
-/// 28's end, so the back-off starts in tick 29; the base turns in place (5° a tick) until tick 61 and then drives,
-/// while A walks on west round it; C is in reach from tick 31's end to tick 66's; A is clear of MinRange at tick 70's
-/// end (96.1 su) and the turret fires on it in that tick; the back-off ends in tick 74.
+/// and the first after the back-off starts is from at most MinRange + 1 grid unit. The unit drives east at 5 su a tick
+/// from tick 2 to (380, 320), in range of A, and A, a Drone ramping up by DragMovement and swerving round the unit,
+/// walks in: the back-off starts in tick 51, the first tick that sees A inside MinRange (A 95.4 su off at tick 50's
+/// end).
 #[test]
 fn an_attack_s_lock_is_kept_through_the_back_off_from_its_target_and_another_enemy_in_reach_is_ignored() {
     let (a, c) = (ObjectId(2), ObjectId(3));
@@ -513,7 +514,7 @@ fn an_attack_s_lock_is_kept_through_the_back_off_from_its_target_and_another_ene
     );
     let (reach, min) = (gu(gun.range), gu(gun.min_range));
     let (mut start, mut end, mut first_shot, mut c_in_reach) = (None, None, None, vec![]);
-    while t.sim().tick() < 100 {
+    while t.sim().tick() < 200 {
         let before = distance(&t, UNIT, a);
         t.step();
         let tick = t.sim().tick();
@@ -546,7 +547,7 @@ fn an_attack_s_lock_is_kept_through_the_back_off_from_its_target_and_another_ene
         }
     }
     let ((first, from), last) = (start.expect("it backs off"), end.expect("it backs off"));
-    assert_eq!(first, 29, "the first tick that sees A inside MinRange");
+    assert_eq!(first, 51, "the first tick that sees A inside MinRange");
     assert!(
         c_in_reach.first() > Some(&first) && c_in_reach.last() < Some(&last),
         "C is in reach only during the back-off, ticks {first} to {last}: {c_in_reach:?}"

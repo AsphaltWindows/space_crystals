@@ -136,7 +136,7 @@ fn only_a_complete_one_of_the_players_own_counts() {
     next(&mut t, P1, expand(ObjectId(1), OPTICS_LAB, 2, 2));
     let site = site_of(&t, ObjectId(1));
     assert_eq!(met(&t), [false, true], "a site counts for no one");
-    complete(&mut t, site, 401);
+    complete(&mut t, site, 801);
     assert_eq!(met(&t), [true, true]);
     next_debug(&mut t, remove(site));
     next_debug(&mut t, remove(ObjectId(2)));
@@ -169,7 +169,7 @@ fn an_expansion_requires_one_anywhere_in_the_network() {
     next(&mut t, P1, expand(ObjectId(2), HIDEOUT, 18, 2));
     let site = site_of(&t, ObjectId(2));
     assert_eq!(t.sim().can_expand(P1, ObjectId(1), CHEMICAL_PLANT), refused, "a site");
-    complete(&mut t, site, 401);
+    complete(&mut t, site, 801);
     assert_eq!(t.sim().can_expand(P1, ObjectId(1), CHEMICAL_PLANT), Ok(()));
     next(&mut t, P1, expand(ObjectId(1), CHEMICAL_PLANT, 2, 2));
     let plant = site_of(&t, ObjectId(1));
@@ -214,7 +214,7 @@ fn a_gdo_unit_requires_a_placed_building() {
     next(&mut t, P1, construct);
     let ready = |t: &TestSim| t.sim().object(ObjectId(1)).and_then(|o| o.constructor?.ready());
     while ready(&t).is_none() {
-        assert!(t.sim().tick() < 400, "the Generator is ready");
+        assert!(t.sim().tick() < 800, "the Generator is ready");
         t.step();
     }
     assert_eq!(gate(&t, P1, both.clone()), refused, "ready, not placed");
@@ -269,7 +269,7 @@ fn a_gdo_building_requires_a_placed_building() {
     assert_eq!(gate(&t, P1, construct(1)), refused);
     let ready = |t: &TestSim| t.sim().object(ObjectId(1)).and_then(|o| o.constructor?.ready());
     while ready(&t).is_none() {
-        assert!(t.sim().tick() < 400, "the Barracks is ready");
+        assert!(t.sim().tick() < 800, "the Barracks is ready");
         t.step();
     }
     let place = Command::Construction {
@@ -314,7 +314,7 @@ fn a_warp_in_requires_a_complete_building() {
         "mid-transformation"
     );
     while t.sim().object(ObjectId(2)).is_some_and(|o| o.is_transforming()) {
-        assert!(t.sim().tick() < 400, "the Egress Node warps in");
+        assert!(t.sim().tick() < 800, "the Egress Node warps in");
         t.step();
     }
     assert_eq!(gate(&t, P1, warp_in(1, ObjectKind::RoboPortal)), Ok(()));

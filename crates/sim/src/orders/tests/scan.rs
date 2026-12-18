@@ -372,7 +372,7 @@ fn an_idle_unit_drops_a_target_no_longer_seen() {
     );
     assert!(holds(&t), "acquired");
     t.debug_at(4, DebugCommand::Remove { id: SPOTTER });
-    t.run_until(20);
+    t.run_until(40);
     assert!(
         !t.sim().is_visible(P1, t.sim().object(TARGET).unwrap()),
         "no longer seen"

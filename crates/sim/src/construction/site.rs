@@ -326,20 +326,20 @@ mod tests {
     use crate::economy::RATIO_ONE;
 
     /// `core/entities.md > ConstructionHP Rule`: a Tunnel site's maximum is 10% of the Tunnel's 600 as it starts, and
-    /// grows linearly to the whole over its 480 frames.
+    /// grows linearly to the whole over its 960 frames.
     #[test]
     fn the_maximum_grows_from_a_tenth_to_the_whole() {
         let def = site_def(ObjectKind::Tunnel).unwrap();
         let mut site = Construction::new(def, Builder::Held(ObjectId(7)));
         assert_eq!(site.max_hp(def, 600.0), 60.0);
-        assert!(!site.progress.step(240 * RATIO_ONE));
+        assert!(!site.progress.step(480 * RATIO_ONE));
         assert!((site.max_hp(def, 600.0) - 330.0).abs() < 1e-3);
-        assert!(site.progress.step(240 * RATIO_ONE));
+        assert!(site.progress.step(480 * RATIO_ONE));
         assert_eq!(site.max_hp(def, 600.0), 600.0);
     }
 
     /// `factions/syndicate/structures/hideout.md` ("HP - 400") and a Hideout a Tunnel builds has a maximum of 40 as it
-    /// starts, 220 halfway and 400 once its 400 frames are done. The builder picks the def: as a worker's site the
+    /// starts, 220 halfway and 400 once its 800 frames are done. The builder picks the def: as a worker's site the
     /// Hideout has none.
     #[test]
     fn an_expansion_grows_from_a_tenth_too() {
@@ -347,9 +347,9 @@ mod tests {
         let mut site = Construction::expansion(def, ObjectId(3));
         assert_eq!(site.builder, Builder::Tunnel(ObjectId(3)));
         assert_eq!(site.max_hp_of(ObjectKind::Hideout, 400.0), Some(40.0));
-        assert!(!site.progress.step(200 * RATIO_ONE));
+        assert!(!site.progress.step(400 * RATIO_ONE));
         assert!((site.max_hp_of(ObjectKind::Hideout, 400.0).unwrap() - 220.0).abs() < 1e-3);
-        assert!(site.progress.step(200 * RATIO_ONE));
+        assert!(site.progress.step(400 * RATIO_ONE));
         assert_eq!(site.max_hp_of(ObjectKind::Hideout, 400.0), Some(400.0));
         let held = Construction {
             builder: Builder::Held(ObjectId(4)),

@@ -619,7 +619,7 @@ fn a_target_standing_still_gets_the_same_plan_as_without_its_velocity() {
 
 /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, turning in place part of the same
 /// reckoning: a Hand of Heaven driving at its top speed after a target going on ahead of it and away, inside its
-/// Range less Pursuit braking's margin by what the target goes on in two ticks and 4° out of its arc (a point, for
+/// Range less Pursuit braking's margin by what the target goes on in 4 ticks and 4° out of its arc (a point, for
 /// exact numbers), would lose Range while it stopped to turn there, so it drives nearer first: from where its plan
 /// ends, the target is in Range and arc when the turn there ends. At rest it turns where it stands, the turn alone its
 /// price, in whole ticks. A wall halfway across its line to the target walls off a chase
@@ -633,9 +633,9 @@ fn a_moving_unit_that_would_lose_range_while_it_stops_drives_nearer_first() {
     let (pos, facing) = (at(10, 30), 0.0);
     let ground = |at: Vec2| Elevation::ground(&map, at);
     let off = turret.turn_angle / 2.0 + 4f32.to_radians();
-    let motion = Vec2::new(3.5, 0.0);
+    let motion = Vec2::new(crate::units::per_sec(56.0), 0.0);
     let at_rest = base(kind, pos, facing);
-    let distance = max_range(&attack, ground(pos), ground(pos)) - at_rest.margin - 2.0 * motion.x;
+    let distance = max_range(&attack, ground(pos), ground(pos)) - at_rest.margin - 4.0 * motion.x;
     let shape = Shape::point(pos + Vec2::from_angle(off) * distance);
     let standing = planned_moving(&at_rest, shape, motion, &map).expect("a plan").plan;
     let rate = movement::turn_rate(&at_rest.moves_by);
@@ -697,7 +697,7 @@ fn a_moving_unit_doesn_t_stop_for_a_target_moving_away_beyond_range_less_the_mar
     assert!(moving.margin > 0.0, "{moving:?}");
     let rest = pos + stopping.drift;
     let off = turret.turn_angle / 2.0 + 4f32.to_radians();
-    let motion = Vec2::from_angle(off) * 3.5;
+    let motion = Vec2::from_angle(off) * crate::units::per_sec(56.0);
     // Its stop, then its turn, in whole ticks.
     let turned = stopping.ticks as f32 + (4f32.to_radians() / movement::turn_rate(&moving.moves_by)).ceil();
     let range = max_range(&attack, ground(rest), ground(rest));
@@ -824,7 +824,7 @@ fn a_moving_unit_s_stop_and_turn_are_priced_at_the_tick_a_scene_first_has_its_ta
 
 /// The unit of `t` ([`at_top_speed`]), a Hand of Heaven, as the planner reads it, and its target, object 2, a
 /// Demolisher set down for a chase: its centre 4° out of the unit's arc and its near edge 4 su beyond its Range,
-/// driving straight away from it at 3.5 su a tick, faster than the unit sets off again from a stop. It keeps the
+/// driving straight away from it at 56 su a second, faster than the unit sets off again from a stop. It keeps the
 /// facing it stood with: the sim allows no turn to its way in a tick.
 fn fleeing(t: &mut crate::testing::TestSim) -> (Base, Target) {
     use crate::ids::ObjectId;
@@ -855,7 +855,7 @@ fn fleeing(t: &mut crate::testing::TestSim) -> (Base, Target) {
         id: Some(ObjectId(2)),
         shape: Shape::silhouette(ObjectKind::Demolisher, centre, stands),
         elevation: ground,
-        motion: Vec2::from_angle(off) * 3.5,
+        motion: Vec2::from_angle(off) * crate::units::per_sec(56.0),
     };
     assert!(
         !reaches(&attack, &attacker, ground, &target.shape, ground),
@@ -886,7 +886,7 @@ fn a_unit_at_its_top_speed_chases_a_target_driving_away_and_has_it_in_range_and_
     let now = t.sim().tick();
     let order = OrderKind::Move(Goal::Object(ObjectId(2)));
     t.order_at(now + 1, PlayerId(1), &[ObjectId(1)], order, false);
-    for ticks in 1..=64 {
+    for ticks in 1..=128 {
         t.step();
         let then = target.ahead(ticks as f32);
         // It goes on as foreseen, set down outside the movement step: the checks start again from there.

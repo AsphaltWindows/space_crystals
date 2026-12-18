@@ -12,7 +12,7 @@ use crate::player::Faction;
 use crate::scenario::SpawnAt;
 use crate::sim::Reject;
 use crate::testing::{ScenarioBuilder, TestSim};
-use crate::units::TilePos;
+use crate::units::{TICKS_PER_SECOND, TilePos};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -79,9 +79,9 @@ fn gains(t: &mut TestSim, ids: &[ObjectId], ticks: u32) -> Vec<f32> {
         .collect()
 }
 
-/// What `id`'s Shields gain over a second (16 ticks) from now.
+/// What `id`'s Shields gain over a second from now.
 fn gain_in_a_second(t: &mut TestSim, id: ObjectId) -> f32 {
-    gains(t, &[id], 16)[0]
+    gains(t, &[id], TICKS_PER_SECOND)[0]
 }
 
 /// The distance from the Battery's centre to `id`'s, space units.
@@ -99,7 +99,7 @@ fn distance(t: &TestSim, id: ObjectId) -> f32 {
 fn an_own_unit_within_regains_6_a_second_one_outside_or_an_enemy_s_4() {
     let mut t = game(false);
     assert_eq!((distance(&t, EDGE_IN), distance(&t, EDGE_OUT)), (319.0, 321.0));
-    let gained = gains(&mut t, &[NEAR, EDGE_IN, EDGE_OUT, ENEMY], 16);
+    let gained = gains(&mut t, &[NEAR, EDGE_IN, EDGE_OUT, ENEMY], TICKS_PER_SECOND);
     assert_eq!(
         gained,
         vec![6.0, 6.0, 4.0, 4.0],
@@ -113,14 +113,14 @@ fn an_own_unit_within_regains_6_a_second_one_outside_or_an_enemy_s_4() {
 fn an_own_building_and_the_battery_itself_regain_6_a_second_an_own_aircraft_4() {
     let mut t = game(false);
     assert!(distance(&t, BEACON) < 320.0, "{}", distance(&t, BEACON));
-    let gained = gains(&mut t, &[BEACON, BATTERY], 8);
+    let gained = gains(&mut t, &[BEACON, BATTERY], TICKS_PER_SECOND / 2);
     assert_eq!(gained, vec![3.0, 3.0], "half a second");
     // The Talon glides on: by the tick, while it is within.
-    for _ in 0..16 {
+    for _ in 0..TICKS_PER_SECOND {
         let before = shields(&t, TALON);
         t.step();
         assert!(distance(&t, TALON) < 300.0, "{}", distance(&t, TALON));
-        assert_eq!(shields(&t, TALON) - before, 0.25);
+        assert_eq!(shields(&t, TALON) - before, 0.125);
     }
 }
 
@@ -149,26 +149,26 @@ fn two_fields_add_their_bonus_once() {
 fn a_held_battery_gives_nothing_until_it_is_released() {
     let mut t = game(false);
     let tick = t.sim().tick();
-    t.sim_mut().object_mut(BATTERY).unwrap().stasis = Some(tick + 32);
+    t.sim_mut().object_mut(BATTERY).unwrap().stasis = Some(tick + 2 * TICKS_PER_SECOND);
     assert!(!gives(t.sim().object(BATTERY).unwrap()));
     assert_eq!(gain_in_a_second(&mut t, NEAR), 4.0, "in stasis");
-    t.run(17);
+    t.run(TICKS_PER_SECOND + 1);
     assert!(gives(t.sim().object(BATTERY).unwrap()), "released");
     assert_eq!(gain_in_a_second(&mut t, NEAR), 6.0, "after the stasis");
     t.sim_mut().object_mut(NEAR).unwrap().shields = Some(0.0);
     let tick = t.sim().tick();
     let mut lancer = ObjectKind::Lancer.def().clone();
-    lancer.unit.as_mut().unwrap().spells = crate::disable::any_disable(32);
+    lancer.unit.as_mut().unwrap().spells = crate::disable::any_disable(2 * TICKS_PER_SECOND);
     let _lancer = crate::defs::test_defs::TestDef::set(lancer);
     t.sim_mut().object_mut(BATTERY).unwrap().disabled = Some(
         crate::disable::Tether {
             caster: ENEMY,
-            until: tick + 32,
+            until: tick + 2 * TICKS_PER_SECOND,
         }
         .into(),
     );
     assert_eq!(gain_in_a_second(&mut t, NEAR), 4.0, "disabled");
-    t.run(17);
+    t.run(TICKS_PER_SECOND + 1);
     assert!(gives(t.sim().object(BATTERY).unwrap()), "released");
     assert_eq!(gain_in_a_second(&mut t, NEAR), 6.0, "after the Disable");
 }
@@ -180,7 +180,7 @@ fn the_field_spends_no_energy_and_no_command_switches_it() {
     let mut t = game(false);
     let energy = |t: &TestSim| crate::energy::points(t.sim().object(BATTERY).unwrap().energy.unwrap());
     let before = energy(&t);
-    t.run(16 * 4);
+    t.run(TICKS_PER_SECOND * 4);
     assert!(
         (energy(&t) - before - 3.0).abs() < 0.01,
         "0.75 a second: {} to {}",
@@ -211,10 +211,10 @@ fn an_overcharged_unit_regenerates_to_its_raised_maximum() {
     let mut t = game(false);
     let tick = t.sim().tick();
     let o = t.sim_mut().object_mut(NEAR).unwrap();
-    crate::overcharge::give(o, 50.0, tick + 300);
+    crate::overcharge::give(o, 50.0, tick + 600);
     o.shields = Some(0.0);
     assert_eq!(gain_in_a_second(&mut t, NEAR), 6.0);
-    t.run(16 * 15);
+    t.run(TICKS_PER_SECOND * 15);
     assert_eq!(shields(&t, NEAR), 90.0, "its 40 and the Overcharge's 50");
 }
 
@@ -227,10 +227,10 @@ fn a_loaded_game_s_fields_give() {
     let mut loaded: crate::sim::Sim = serde_json::from_str(&json).unwrap();
     assert_eq!(loaded.state_hash(), t.sim().state_hash());
     let before = loaded.object(NEAR).unwrap().shields.unwrap();
-    for _ in 0..16 {
+    for _ in 0..TICKS_PER_SECOND {
         loaded.step(&crate::command::TickInputs::default());
     }
     assert_eq!(loaded.object(NEAR).unwrap().shields.unwrap() - before, 6.0);
-    t.run(16);
+    t.run(TICKS_PER_SECOND);
     assert_eq!(loaded.state_hash(), t.sim().state_hash());
 }

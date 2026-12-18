@@ -7,6 +7,7 @@ use super::*;
 use crate::combat::attack_speed::frames;
 use crate::defs::{MovementAttrs, ObjectKind};
 use crate::transform;
+use crate::units::per_sec;
 const AUGMENTATION: crate::defs::AugmentationTable = crate::defs::AUGMENTATION;
 
 fn levels(constitution: Level, metabolism: Level) -> Levels {
@@ -72,13 +73,13 @@ fn the_increments_are_the_table_s_at_each_line_s_level() {
 /// `factions/cults/augmentation.md > Increments`, at explicit levels: +10 MaxHP per Constitution increment for every
 /// augmentable unit, +1 melee Damage per increment for an unarmed one, and +15% movement speed per Metabolism
 /// increment, and for an unarmed one +15% attack speed (`systems/combat.md > AttackSpeed`). The Recruit (MaxHP 45,
-/// Damage 3, cycle 12 with FiringDuration 8, MaxSpeed 4): Enhanced Constitution at Level 2 is +6/−3 (MaxHP 105, Damage
-/// 9, cycle 22 with FiringDuration 14, MaxSpeed 2.2); Improved Metabolism at Level 2 is −3/+6 (MaxHP 15, Damage 0,
-/// cycle 6 with FiringDuration 3, MaxSpeed 7.6); both at no research, +1/+1 (MaxHP 55, Damage 4, cycle 10 with
-/// FiringDuration 6, MaxSpeed 4.6). At Level 3 (`> Increments`' example): Improved Metabolism is −4/+8 (MaxHP 5, Damage
-/// −1, so each hit does the minimum, cycle 5 with FiringDuration 2, MaxSpeed 8.8, 2.2 times its own); Enhanced
-/// Constitution +8/−4 (MaxHP 125, Damage 11, cycle 30 with FiringDuration 20, MaxSpeed 1.6, 40% of its own); both sum
-/// them, +4/+4 (MaxHP 85, Damage 7, cycle 8 with FiringDuration 5, MaxSpeed 6.4).
+/// Damage 3, cycle 24 with FiringDuration 16, MaxSpeed 64/s): Enhanced Constitution at Level 2 is +6/−3 (MaxHP 105,
+/// Damage 9, cycle 44 with FiringDuration 29, MaxSpeed 35.2/s); Improved Metabolism at Level 2 is −3/+6 (MaxHP 15,
+/// Damage 0, cycle 13 with FiringDuration 9, MaxSpeed 121.6/s); both at no research, +1/+1 (MaxHP 55, Damage 4, cycle
+/// 21 with FiringDuration 14, MaxSpeed 73.6/s). At Level 3 (`> Increments`' example): Improved Metabolism is −4/+8
+/// (MaxHP 5, Damage −1, so each hit does the minimum, cycle 11 with FiringDuration 7, MaxSpeed 140.8/s, 2.2 times its
+/// own); Enhanced Constitution +8/−4 (MaxHP 125, Damage 11, cycle 60 with FiringDuration 40, MaxSpeed 25.6/s, 40% of
+/// its own); both sum them, +4/+4 (MaxHP 85, Damage 7, cycle 15 with FiringDuration 10, MaxSpeed 102.4/s).
 #[test]
 fn a_recruit_s_stats_at_explicit_levels() {
     let recruit = ObjectKind::Recruit.def();
@@ -97,19 +98,34 @@ fn a_recruit_s_stats_at_explicit_levels() {
     let l2 = levels(Level::L2, Level::L2);
     assert_eq!(
         stats(RecruitKind::Plain, l2),
-        (45.0, 3.0, (12, 8), 4.0),
+        (45.0, 3.0, (24, 16), per_sec(64.0)),
         "nothing without an Augmentation"
     );
-    assert_eq!(stats(RecruitKind::Constitution, l2), (105.0, 9.0, (22, 14), 2.2));
-    assert_eq!(stats(RecruitKind::Metabolism, l2), (15.0, 0.0, (6, 3), 7.6));
-    assert_eq!(stats(RecruitKind::Both, Levels::NONE), (55.0, 4.0, (10, 6), 4.6));
+    assert_eq!(
+        stats(RecruitKind::Constitution, l2),
+        (105.0, 9.0, (44, 29), per_sec(35.2))
+    );
+    assert_eq!(stats(RecruitKind::Metabolism, l2), (15.0, 0.0, (13, 9), per_sec(121.6)));
+    assert_eq!(
+        stats(RecruitKind::Both, Levels::NONE),
+        (55.0, 4.0, (21, 14), per_sec(73.6))
+    );
     let l1 = levels(Level::L1, Level::L1);
-    assert_eq!(stats(RecruitKind::Constitution, l1), (85.0, 7.0, (17, 11), 2.8));
-    assert_eq!(stats(RecruitKind::Metabolism, l1), (25.0, 1.0, (8, 5), 6.4));
+    assert_eq!(
+        stats(RecruitKind::Constitution, l1),
+        (85.0, 7.0, (34, 22), per_sec(44.8))
+    );
+    assert_eq!(
+        stats(RecruitKind::Metabolism, l1),
+        (25.0, 1.0, (15, 10), per_sec(102.4))
+    );
     let l3 = levels(Level::L3, Level::L3);
-    assert_eq!(stats(RecruitKind::Metabolism, l3), (5.0, -1.0, (5, 2), 8.8));
-    assert_eq!(stats(RecruitKind::Constitution, l3), (125.0, 11.0, (30, 20), 1.6));
-    assert_eq!(stats(RecruitKind::Both, l3), (85.0, 7.0, (8, 5), 6.4));
+    assert_eq!(stats(RecruitKind::Metabolism, l3), (5.0, -1.0, (11, 7), per_sec(140.8)));
+    assert_eq!(
+        stats(RecruitKind::Constitution, l3),
+        (125.0, 11.0, (60, 40), per_sec(25.6))
+    );
+    assert_eq!(stats(RecruitKind::Both, l3), (85.0, 7.0, (15, 10), per_sec(102.4)));
 }
 
 /// A weapon's attack cycle: Aim + Firing + Cooldown + Reload, frames.

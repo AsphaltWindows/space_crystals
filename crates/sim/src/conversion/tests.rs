@@ -176,7 +176,7 @@ fn a_conversion_takes_four_frames_then_completes() {
 }
 
 /// `factions/colonists/units/weapon_conversion.md > Completion`: the Modes step that completes it starts the conversion
-/// back, 8 frames in all, and the unit ends in the form it started in.
+/// back, twice its frames in all, and the unit ends in the form it started in.
 #[test]
 fn a_conversion_whose_target_flipped_back_runs_on_then_converts_back() {
     let mut objects = BTreeMap::from([(ObjectId(1), unit(SabreLegionnaire, None))]);
@@ -197,15 +197,10 @@ fn a_conversion_whose_target_flipped_back_runs_on_then_converts_back() {
     }
     assert_eq!(
         seen,
-        [
-            Some((SabreLegionnaire, Some(2))),
-            Some((SabreLegionnaire, Some(3))),
-            Some((SabreLegionnaire, Some(4))),
-            Some((RifleLegionnaire, Some(1))),
-            Some((RifleLegionnaire, Some(2))),
-            Some((RifleLegionnaire, Some(3))),
-            Some((RifleLegionnaire, Some(4))),
-        ],
+        (2..=CONVERT_TICKS)
+            .map(|frame| Some((SabreLegionnaire, Some(frame))))
+            .chain((1..=CONVERT_TICKS).map(|frame| Some((RifleLegionnaire, Some(frame)))))
+            .collect::<Vec<_>>(),
         "the Modes step that completes it starts it back"
     );
     step(&mut objects, ObjectId(2), Clock::START);

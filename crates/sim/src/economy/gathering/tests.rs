@@ -1,6 +1,7 @@
 //! The worker's state and the worker kinds (`super`).
 
 use super::*;
+use crate::units::secs;
 
 fn hash_of(worker: &Worker) -> u64 {
     let mut h = StateHasher::new();
@@ -97,8 +98,8 @@ fn the_drone_the_agent_and_the_recruit_are_the_workers() {
     let def = worker_def(ObjectKind::Drone).expect("a worker");
     let crystals = LoadDef {
         carry_capacity: 8,
-        pick_up_ticks: 32,
-        drop_off_ticks: 2,
+        pick_up_ticks: secs(2.0),
+        drop_off_ticks: secs(0.125),
         pick_up_reach: 8.0,
         drop_off_reach: 8.0,
         per_resource: true,
@@ -106,22 +107,22 @@ fn the_drone_the_agent_and_the_recruit_are_the_workers() {
     assert_eq!((def.crystals, def.supplies), (crystals, None));
     assert_eq!(def.search_radius, 6.0, "> Patch Occupancy > Search radius");
     assert!(def.pass_through && def.drop_off == DropOffChoice::Assigned && !def.shares_patches);
-    // `factions/syndicate/units/agent.md > Gathering > Space Crystals`: 50 a load, 64 frames of mining, 64 of
-    // unloading, reaches of 8 su; `factions/syndicate/units/agent.md > Supplies`: 1 a trip, 48 frames each way, the
+    // `factions/syndicate/units/agent.md > Gathering > Space Crystals`: 50 a load, 4 s of mining, 4 s of
+    // unloading, reaches of 8 su; `factions/syndicate/units/agent.md > Supplies`: 1 a trip, 3 s each way, the
     // same reaches; patches are shared, with no Set Drop-off; Drones pass through each other.
     let def = worker_def(ObjectKind::Agent).expect("a worker");
     let crystals = LoadDef {
         carry_capacity: 50,
-        pick_up_ticks: 64,
-        drop_off_ticks: 64,
+        pick_up_ticks: secs(4.0),
+        drop_off_ticks: secs(4.0),
         pick_up_reach: 8.0,
         drop_off_reach: 8.0,
         per_resource: false,
     };
     let supplies = LoadDef {
         carry_capacity: 1,
-        pick_up_ticks: 48,
-        drop_off_ticks: 48,
+        pick_up_ticks: secs(3.0),
+        drop_off_ticks: secs(3.0),
         pick_up_reach: 8.0,
         drop_off_reach: 8.0,
         per_resource: false,

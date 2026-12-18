@@ -171,7 +171,7 @@ fn numbers_stay_within_the_defs_bounds() {
 }
 
 /// A Null Chamber turn's seconds, of a ruleset whose Null Chamber's turn is `turn`: as long as a recipe at most,
-/// in ticks (4095.9 s round to 65534, 4096 to 65536), and positive by the sign's rule.
+/// in ticks (2047.9 s round to 65532, 2048 to 65536, at 32 ticks a second), and positive by the sign's rule.
 #[test]
 fn a_null_chamber_turn_stays_within_a_recipe_s_bound() {
     let turn = |turn: f32| {
@@ -181,10 +181,10 @@ fn a_null_chamber_turn_stays_within_a_recipe_s_bound() {
         }
     };
     assert_eq!(
-        checked(&turn(4096.0)),
-        Some(("NullChamber", "turn", "must be at most 65535 ticks (4095 s)"))
+        checked(&turn(2048.0)),
+        Some(("NullChamber", "turn", "must be at most 65535 ticks (2047 s)"))
     );
-    assert_eq!(checked(&turn(4095.9)), None);
+    assert_eq!(checked(&turn(2047.9)), None);
     assert_eq!(checked(&turn(0.0)), Some(("NullChamber", "turn", "must be positive")));
 }
 

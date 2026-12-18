@@ -143,7 +143,7 @@ mod tests {
     /// Tier Requirement 1, built by a Tunnel from 10% of its HP
     /// (`factions/syndicate/tunnel_menus.md > Expansions under construction`).
     #[test]
-    fn a_tunnel_builds_it_for_200_crystals_in_400_frames() {
+    fn a_tunnel_builds_it_for_200_crystals_in_800_ticks() {
         let structure = ObjectKind::Hideout.def().structure.as_ref().unwrap();
         let expected = ExpansionDef {
             tier: 1,

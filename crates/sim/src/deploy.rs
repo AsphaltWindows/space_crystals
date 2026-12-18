@@ -1,5 +1,5 @@
 //! Beacon Deployment (`factions/colonists/economy.md > Beacon Deployment`): a Drone walks to a site and transforms in
-//! place into a Beacon, over 48 frames.
+//! place into a Beacon, over 96 frames.
 //!
 //! - **The order** (`OrderKind::Deploy { origin }`): the Beacon's 2 × 2 footprint with its top-left tile at
 //!   `origin` ([`site`]; the Beacon's SymmetryType is AAAA, so it is never turned). It goes to one Drone: a Drone
@@ -50,7 +50,7 @@ use crate::object::{Object, Placement};
 use crate::paths::box_overlaps_rect;
 use crate::units::TilePos;
 
-/// `factions/colonists/economy.md > Beacon Deployment > Deployment Duration`, as the Drone's def gives it (48 frames,
+/// `factions/colonists/economy.md > Beacon Deployment > Deployment Duration`, as the Drone's def gives it (96 frames,
 /// 3 seconds): its name for the tests that count the frames of a deployment.
 pub const DEPLOYMENT_FRAMES: u32 = BEACON_DEPLOYMENT.frames;
 
@@ -99,10 +99,10 @@ mod tests {
     /// `factions/colonists/economy.md > Deployment Duration` and `factions/colonists/economy.md > Beacon > Size - 2x2
     /// grid units`: the recipe and the site; only the Drone deploys.
     #[test]
-    fn a_drone_deploys_into_a_two_by_two_beacon_in_48_frames() {
+    fn a_drone_deploys_into_a_two_by_two_beacon_in_3_seconds() {
         assert_eq!(
             (BEACON_DEPLOYMENT.kind, BEACON_DEPLOYMENT.cost, BEACON_DEPLOYMENT.frames),
-            (ObjectKind::Beacon, 0, 48)
+            (ObjectKind::Beacon, 0, crate::units::secs(3.0))
         );
         for &kind in ObjectKind::ALL {
             assert_eq!(deploys(kind), kind == ObjectKind::Drone, "{kind:?}");

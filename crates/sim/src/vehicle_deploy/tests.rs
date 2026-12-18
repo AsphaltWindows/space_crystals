@@ -2,14 +2,14 @@ use super::*;
 use crate::ids::ObjectId;
 use crate::orders::Target;
 
-/// The Artillery Rig's pair (`factions/gdo/units/artillery_rig.md > Modes`): each type deploys into the other, in 48
+/// The Artillery Rig's pair (`factions/gdo/units/artillery_rig.md > Modes`): each type deploys into the other, in 96
 /// frames, and only the deployed one can't move. A type with no row deploys into nothing and takes no frames.
 #[test]
 fn the_rigs_types_deploy_into_each_other() {
     let (mobile, deployed) = (ObjectKind::ArtilleryRig, ObjectKind::ArtilleryRigDeployed);
     assert!(deploys_into(mobile, deployed) && deploys_into(deployed, mobile));
     assert!(!deploys_into(mobile, mobile) && !deploys_into(ObjectKind::Peacekeeper, deployed));
-    assert_eq!((begin(mobile), begin(deployed)), (Progress::new(48), Progress::new(48)));
+    assert_eq!((begin(mobile), begin(deployed)), (Progress::new(96), Progress::new(96)));
     assert_eq!(begin(ObjectKind::Peacekeeper), Progress::new(0));
     assert!(immobile(deployed) && !immobile(mobile) && !immobile(ObjectKind::Peacekeeper));
     assert!(!immobile(ObjectKind::Factory), "a structure is no unit");

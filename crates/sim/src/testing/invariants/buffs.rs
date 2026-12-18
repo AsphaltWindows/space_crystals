@@ -85,15 +85,15 @@ mod tests {
     #[test]
     fn two_buffs_of_an_ability_too_long_a_buff_or_one_of_another_kind_breaks_f1() {
         let (health, energy) = (AreaAbility::Perseverance, AreaAbility::Empowerment);
-        let both = json!([buff(health, 240), buff(energy, 320)]);
+        let both = json!([buff(health, 480), buff(energy, 640)]);
         assert_eq!(check_with(saved(), 1, both), Ok(()), "a cast's, in tick 0");
         assert_eq!(check_with(saved(), 2, json!([buff(health, 2)])), Ok(()), "a tick more");
         let twice = check_with(saved(), 1, json!([buff(health, 100), buff(health, 200)])).unwrap_err();
         assert_eq!(twice.invariant, "F1", "{twice:?}");
         assert!(twice.message.contains("twice"), "{twice:?}");
-        let long = check_with(saved(), 2, json!([buff(health, 241)])).unwrap_err();
+        let long = check_with(saved(), 2, json!([buff(health, 481)])).unwrap_err();
         assert_eq!(long.invariant, "F1", "{long:?}");
-        assert!(long.message.contains("by tick 240"), "{long:?}");
+        assert!(long.message.contains("by tick 480"), "{long:?}");
         let over = check_with(saved(), 2, json!([buff(health, 1)])).unwrap_err();
         assert_eq!(over.invariant, "F1", "{over:?}");
         let recruit = check_with(saved(), 2, json!([buff(energy, 100)])).unwrap_err();

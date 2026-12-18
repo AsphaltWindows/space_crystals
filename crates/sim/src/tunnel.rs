@@ -377,13 +377,14 @@ mod tests {
     }
 
     /// The air entry door has the exit door's interval: a door an aircraft passed in tick 40
-    /// lets the next through from tick 48; one none has passed, at once.
+    /// lets the next through from that tick plus the interval; one none has passed, at once.
     #[test]
-    fn an_air_door_lets_one_aircraft_through_every_8_frames() {
+    fn an_air_door_lets_one_aircraft_through_every_interval() {
+        let interval = crate::ruleset::rules().tuning.tunnel.air_door_interval_ticks;
         assert!(TunnelState::door_free(None, 0));
         assert!(!TunnelState::door_free(Some(40), 40));
-        assert!(!TunnelState::door_free(Some(40), 47));
-        assert!(TunnelState::door_free(Some(40), 48));
+        assert!(!TunnelState::door_free(Some(40), 40 + interval - 1));
+        assert!(TunnelState::door_free(Some(40), 40 + interval));
         assert!(
             TunnelState::door_free(Some(u32::MAX - 1), u32::MAX),
             "no overflow at the last tick"

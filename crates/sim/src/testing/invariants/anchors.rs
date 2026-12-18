@@ -232,16 +232,16 @@ mod tests {
         );
         broken(
             &before,
-            edited(|json| object(json, 3)["anchor"]["lands_at"] = json!(33)),
+            edited(|json| object(json, 3)["anchor"]["lands_at"] = json!(65)),
             "A2",
-            "landing at tick 33",
+            "landing at tick 65",
         );
         let moved = |json: &mut Value| object(json, 3)["anchor"]["to"][0] = json!(1100.0 + gu(5.0));
         broken(&before, edited(moved), "A2", "replaced in flight");
         let new = |json: &mut Value| {
             let mut anchor = anchor(json);
             anchor.launched = 1;
-            anchor.lands_at = 21;
+            anchor.lands_at = 41;
             object(json, 1)["anchor"] = serde_json::to_value(anchor).expect("an anchor serializes");
         };
         broken(&before, edited(new), "A2", "with no launch");

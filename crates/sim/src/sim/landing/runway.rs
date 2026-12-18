@@ -193,7 +193,7 @@ mod tests {
     /// seconds, an air target meanwhile); then a ground target that holds fire (`systems/mechanics/aircraft_landing.md >
     /// Landed aircraft (every archetype)`).
     #[test]
-    fn ordered_onto_its_airstrip_a_pilgrim_lines_up_and_lands_along_the_runway_in_32_frames() {
+    fn ordered_onto_its_airstrip_a_pilgrim_lines_up_and_lands_along_the_runway_in_64_ticks() {
         let mut t = game();
         let runway = runway(&t);
         order(&mut t, PILGRIM, OrderKind::Land(AIRSTRIP));

@@ -217,7 +217,7 @@ mod tests {
         );
     }
 
-    /// [`saved`] a tick on, Disciple 2 stopped in tick 2: its circle lingers until tick 26.
+    /// [`saved`] a tick on, Disciple 2 stopped in tick 2: its circle lingers until tick 50 (the linger is 48 ticks).
     fn lingering() -> serde_json::Value {
         let mut sim: Sim = serde_json::from_value(saved()).expect("it loads");
         let stop = Command::Order {
@@ -234,7 +234,7 @@ mod tests {
         sim.step(&inputs);
         Invariants::new(&sim).check(&sim, &inputs).expect("lingering, C1 holds");
         let members = &sim.clouds().list()[0].members;
-        assert_eq!(members[1].until, Some(26), "{members:?}");
+        assert_eq!(members[1].until, Some(50), "{members:?}");
         serde_json::to_value(&sim).expect("a state serializes")
     }
 
@@ -246,15 +246,15 @@ mod tests {
         let until = |value: u32| {
             move |json: &mut serde_json::Value| json["clouds"]["clouds"][0]["members"][1]["until"] = value.into()
         };
-        broken(check_with(lingering(), until(27)), "lingers until tick 27, at tick 2");
+        broken(check_with(lingering(), until(51)), "lingers until tick 51, at tick 2");
         broken(check_with(lingering(), until(2)), "lingers until tick 2, at tick 2");
         let sim: Sim = serde_json::from_value(lingering()).expect("it loads");
         let mut moved = lingering();
-        until(25)(&mut moved);
+        until(49)(&mut moved);
         let moved: Sim = serde_json::from_value(moved).expect("the edited state loads");
         broken(
             Invariants::new(&sim).check_rules(&moved, &TickInputs::default()),
-            "lingered until tick 26, now 25",
+            "lingered until tick 50, now 49",
         );
     }
 }
