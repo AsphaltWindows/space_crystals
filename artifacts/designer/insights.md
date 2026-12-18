@@ -44,7 +44,7 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
   - Bike thread so far:
     - The user wants the Bike to keep a ground weapon (vehicle skirmishes).
     - Homing on the fastest unit is obnoxious (chases down anything, escapes anything).
-    - **Decided (0832)**: unguided (dodgeable) rockets against ground AND air. Open: AoE or single target; numbers. Watch: unguided shots rarely hit moving aircraft, so the Syndicate's AA gap may remain.
+    - **Decided (0832, 0833)**: unguided (dodgeable) rockets against ground AND air, small blast < Grenadier (40 su placeholder). Open: numbers. Watch: unguided shots rarely hit moving aircraft, so the Syndicate's AA gap may remain.
   - **Designer ideas prepared for next session (suggestions only, nothing decided):**
     - Raptor → ground-only anti-vehicle striker: homing, high damage per missile, slow reload, longest range (6), narrow arc. This drops GDO's surplus anti-air (concern 1) and contrasts with the Seeker's steady low damage.
     - Lancer → swap damage-by-distance for a **beam that ramps up the longer it stays on one target** (resets on retarget); or keep distance damage and add a short thrust "charge" ability (fits the name).
