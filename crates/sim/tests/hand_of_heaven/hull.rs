@@ -19,6 +19,8 @@ use super::*;
 
 /// The Hand of Heaven's SpinRate (2 × 5 ÷ 30 radians a tick at 16 a second) and its launcher's half arc.
 const SPIN: f32 = sc_sim::units::per_sec(16.0 / 3.0);
+/// Its un-sticking creep a tick from rest (`movement::creep_speed`): 8 su a second.
+const CREEP: f32 = sc_sim::units::per_sec(8.0);
 const HALF_ARC: f32 = 10.0 * PI / 180.0;
 
 /// Player 1's Hand of Heaven (1) at the centre of tile (10, 4), facing east, and player 2's Junkyard (2) on tiles (9,
@@ -174,10 +176,11 @@ fn beside_a_wall() -> TestSim {
 
 /// `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: its spin to the heading its way plans
 /// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, part of the Junkyard in the arc, some 68°)
-/// is cut at 26°, and it creeps 0.125 su a tick toward the Junkyard (`Unit::turn_hull`'s mark), square off the wall,
-/// spinning on as far as each tick's creep lets it. Its spin is free once its centre is its half diagonal, 37.7 su,
-/// from the wall's face, 5.7 su off it: 46 ticks' creep, 5.75 su, and it aims in tick 50. A creep along that heading, 22° off
-/// the Junkyard, gets off the wall by 0.115 su a tick: 52 ticks, aiming in tick 54.
+/// is cut at 26°, in tick 3, and it creeps 0.25 su a tick toward the Junkyard (`Unit::turn_hull`'s mark), square off
+/// the wall, spinning on as far as each tick's creep lets it. Its spin is free once its centre is its half diagonal,
+/// 37.7 su, from the wall's face, 5.7 su off it: 23 ticks' creep, 5.75 su, the last in tick 25, which leaves its hull
+/// at 61°, more than a tick's spin (9.55°) short of 68°: its spin ends in tick 26, and it aims in tick 27. A creep
+/// along that heading, 22° off the Junkyard, gets off the wall by 0.23 su a tick: 25 ticks, aiming in tick 29.
 #[test]
 fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires() {
     let mut t = beside_a_wall();
@@ -198,10 +201,10 @@ fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires(
         }
         assert!(t.sim().tick() < 60 * 2, "{}", t.ascii(Some(t.pos(1))));
     }
-    assert_eq!(aiming_from, Some(50));
+    assert_eq!(aiming_from, Some(27));
     assert_eq!(
         t.pos(1) - at,
-        Vec2::new(0.0, 5.75),
+        Vec2::new(0.0, 23.0 * CREEP),
         "crept toward it, square off the wall"
     );
     assert!(
@@ -222,10 +225,10 @@ fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires(
 }
 
 /// **Negative test** of I5/I7's exception for the hull aim (`docs/movement.md > 8`): a unit without a goal that turned
-/// in place toward its aim in a tick, its Orientation Turning, may move in it by one tick's Acceleration at most. The
-/// Hand of Heaven beside the wall creeps 0.125 su in tick 3, its spin cut short, and the invariants hold; edited
-/// to have moved 1 su, or to be Maintaining its facing, it breaks I5/I7. The state is edited, as in
-/// `movement_separate.rs`: the movement step never does this.
+/// in place toward its aim in a tick, its Orientation Turning, may move in it by the un-sticking creep's speed at most
+/// (`movement::creep_speed`). The Hand of Heaven beside the wall creeps 0.25 su in tick 3, its spin cut short, and
+/// the invariants hold; edited to have moved 0.5 su, or to be Maintaining its facing, it breaks I5/I7. The state is
+/// edited, as in `movement_separate.rs`: the movement step never does this.
 #[test]
 fn only_a_unit_turning_to_its_aim_creeps_and_only_by_its_acceleration() {
     let mut t = beside_a_wall();
@@ -234,7 +237,7 @@ fn only_a_unit_turning_to_its_aim_creeps_and_only_by_its_acceleration() {
     t.step();
     assert_eq!(
         t.pos(1) - at,
-        Vec2::new(0.0, 0.125),
+        Vec2::new(0.0, CREEP),
         "it creeps in tick 3, toward the Junkyard"
     );
     let edited = |edit: fn(&mut serde_json::Value)| {
@@ -251,9 +254,9 @@ fn only_a_unit_turning_to_its_aim_creeps_and_only_by_its_acceleration() {
     };
     assert_eq!(edited(|_| {}), None, "as the step left it");
     assert_eq!(
-        edited(|hand| hand["pos"][1] = (hand["pos"][1].as_f64().unwrap() + 0.125).into()),
+        edited(|hand| hand["pos"][1] = (hand["pos"][1].as_f64().unwrap() + f64::from(CREEP)).into()),
         Some("I5/I7"),
-        "twice its Acceleration"
+        "twice its creep"
     );
     assert_eq!(
         edited(|hand| hand["mover"]["orientation"] = "Maintaining".into()),
@@ -399,7 +402,7 @@ fn a_unit_that_creeps_in_the_tick_its_owner_is_defeated_keeps_the_invariants() {
     assert_eq!(hand.owner, None, "neutral");
     assert_eq!(
         t.pos(1) - at,
-        Vec2::new(0.0, 0.125),
+        Vec2::new(0.0, CREEP),
         "it crept in tick 3, as it does with an owner"
     );
     let mover = hand.mover.as_ref().expect("a unit moves");

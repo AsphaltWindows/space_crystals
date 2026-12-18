@@ -27,8 +27,10 @@ const TECH: [(ObjectKind, ObjectKind, u32, u32, f32, i32); 3] = [
 ];
 
 /// [`cults`] with player 1's complete `prerequisite` on tiles (4, 20) on (id 2), and four Recruits of theirs, ids 3 to
-/// 6, one off each side of a `side` × `side` building at [`SITE`], 150 su from it (west, east, north, south), so that
-/// they get there within a few ticks of each other; player 1's bank is [`BANK`] from tick 1.
+/// 6, one off each side of a `side` × `side` building at [`SITE`], 150 su from it (west, east, north, south); player
+/// 1's bank is [`BANK`] from tick 1. Each walks 134 su to its spot, as those of [`super::four_round`] do, and their
+/// walks end as theirs: #3's, facing its way, first, and the site starts in the next tick, as those of #5 and #6, a
+/// quarter turn off, end; #4's, turned about, 2 ticks after the start.
 fn four_round(prerequisite: ObjectKind, side: i32) -> TestSim {
     let half = 32.0 * side as f32;
     let centre = Vec2::new(64.0 * SITE.x as f32 + half, 64.0 * SITE.y as f32 + half);
@@ -55,9 +57,11 @@ fn spawn(t: &mut TestSim, tick: Tick, kind: ObjectKind, owner: PlayerId, origin:
 
 /// Four Recruits build each simple building from the Construct menu, at its cost
 /// and time, scaled by the group rule. Each, its prerequisite standing, is paid once as the order is given; its site
-/// starts at 10% of its MaxHP as the four get to it (`factions/cults/economy.md > Cults Building Mechanics`), and it is
-/// complete a quarter of its BaseConstructionTime later
-/// (`factions/cults/economy.md > BaseConstructionTime Scaling`), at its MaxHP, holding no one and producing nothing.
+/// starts at 10% of its MaxHP as the first of the four gets to it (`factions/cults/economy.md > Cults Building
+/// Mechanics`), three of them at work and the fourth 2 ticks later ([`four_round`]), and once all four are there it
+/// gains four frames a tick, a quarter of its BaseConstructionTime's
+/// (`factions/cults/economy.md > BaseConstructionTime Scaling`), until it is complete, at its MaxHP, holding no one
+/// and producing nothing.
 #[test]
 fn four_recruits_build_each_at_its_price_in_a_quarter_of_its_time() {
     for (kind, prerequisite, price, base_frames, max_hp, side) in TECH {
@@ -67,14 +71,15 @@ fn four_recruits_build_each_at_its_price_in_a_quarter_of_its_time() {
         step(&mut t);
         step(&mut t);
         assert_eq!(crystals(&t), BANK - price, "{kind:?} paid as the order is given");
-        run_to(&mut t, WALK, "the site starts", |t| !sites(t).is_empty());
+        let start = run_to(&mut t, WALK, "the site starts", |t| !sites(t).is_empty());
         let site = sites(&t)[0];
         assert_eq!(object(&t, site).kind, kind);
         assert_eq!(object(&t, site).hp, Some(max_hp / 10.0), "{kind:?}: 10% of its MaxHP");
-        // They come from different sides and the stride is shorter: the first to get within reach starts the site, the
-        // others get there within a few ticks, and from then four frames a tick.
-        assert!(!builders(&t, site).is_empty(), "{kind:?}: within reach as it starts");
-        let all = run_to(&mut t, 10, "all four within reach", |t| builders(t, site).len() == 4);
+        // Their walks' ends ([`four_round`]); from the last, four frames a tick.
+        let ahead = [id(3), id(5), id(6)];
+        assert_eq!(builders(&t, site), ahead, "{kind:?}: within reach as it starts");
+        let all = run_to(&mut t, 2, "all four within reach", |t| builders(t, site).len() == 4);
+        assert_eq!(all, start + 2, "{kind:?}: #4, turned about, 2 ticks after the start");
         let left = base_frames - frames(&t, site);
         let done = run_to(&mut t, 400 * 2, "complete", |t| !built(t).is_empty());
         assert_eq!(built(&t), [(done, site)]);

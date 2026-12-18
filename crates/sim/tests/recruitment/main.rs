@@ -2,7 +2,7 @@
 //! make for nothing up to their capacity, the Unit Control of their lineages, and the HUD's figures. One test binary,
 //! in modules by topic:
 //! - `timing`: a Hall at 100% fills 6 → 20 in 5376 ticks and then makes none, its Recruit in production counted from
-//!   the start; at 50 tiles, capacity 10 and 384 ticks a Recruit; at 33, 6 and no more; Water lowers the
+//!   the start; at 50 tiles, capacity 10 and 768 ticks a Recruit; at 33, 6 and no more; Water lowers the
 //!   effectiveness, buildings don't;
 //! - `claims`: overlapping Halls, the freed tiles taken in the tick the first Hall is gone, the units of a destroyed
 //!   Hall still used and its capacity gone, a unit's death restarting production from 0, the HUD's figures;
@@ -26,7 +26,7 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const HALL: ObjectKind = ObjectKind::RecruitmentHall;
 const RECRUIT: ObjectKind = ObjectKind::Recruit;
-/// `factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime - 12 seconds (192 frames) per Recruit`.
+/// `factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime`.
 const FRAMES: Tick = sc_sim::units::secs(12.0);
 
 /// A flat `w` × `h` map on which players 1 and 2 play the Cults.

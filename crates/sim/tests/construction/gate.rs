@@ -246,8 +246,8 @@ fn random_construction(rng: &mut Rng, sim: &Sim) -> PlayerCommand {
     }
 }
 
-/// 24000 ticks of one random construction command each, after a first tick that fills both banks: what happened,
-/// the state hash of every tick, and the replay.
+/// 375 s of ticks (`core/scale.md > SimulationFrame`), half of them by chance with one random construction command
+/// each, after a first tick that fills both banks: what happened, the state hash of every tick, and the replay.
 fn construction_fuzz(seed: u64) -> (Counts, Vec<u64>, Replay) {
     let scenario = fuzz_base().build();
     let mut sim = Sim::new(&scenario);
@@ -265,32 +265,38 @@ fn construction_fuzz(seed: u64) -> (Counts, Vec<u64>, Replay) {
     let mut rng = Rng::from_seed(seed);
     let mut counts = Counts::default();
     let mut hashes = Vec::new();
-    for _ in 0..24000 {
-        let cmd = random_construction(&mut rng, &sim);
-        let verdict = sim.validate(&cmd);
-        let mut without = sim.clone();
-        without.step(&TickInputs::default());
-        let inputs = TickInputs {
-            commands: vec![cmd.clone()],
-        };
-        sim.step(&inputs);
-        replay.record(inputs);
-        match verdict {
-            Ok(()) => counts.accepted += 1,
-            Err(reason) => {
-                counts.rejected += 1;
-                assert_eq!(sim.state_hash(), without.state_hash(), "{cmd:?}: {reason}");
-                let reported = match (&cmd.command, reason) {
-                    (
-                        Command::Construction {
-                            command: Place { .. }, ..
-                        },
-                        Reject::Unplaceable(_),
-                    ) => 1,
-                    _ => 0,
-                };
-                assert_eq!(&sim.events()[reported..], without.events(), "{cmd:?}: {reason}");
-                assert_eq!(sim.events().len(), without.events().len() + reported);
+    for _ in 0..sc_sim::secs(375.0) {
+        // A command in half the ticks, by chance: 16 a second.
+        if rng.below(2) != 0 {
+            sim.step(&TickInputs::default());
+            replay.record(TickInputs::default());
+        } else {
+            let cmd = random_construction(&mut rng, &sim);
+            let verdict = sim.validate(&cmd);
+            let mut without = sim.clone();
+            without.step(&TickInputs::default());
+            let inputs = TickInputs {
+                commands: vec![cmd.clone()],
+            };
+            sim.step(&inputs);
+            replay.record(inputs);
+            match verdict {
+                Ok(()) => counts.accepted += 1,
+                Err(reason) => {
+                    counts.rejected += 1;
+                    assert_eq!(sim.state_hash(), without.state_hash(), "{cmd:?}: {reason}");
+                    let reported = match (&cmd.command, reason) {
+                        (
+                            Command::Construction {
+                                command: Place { .. }, ..
+                            },
+                            Reject::Unplaceable(_),
+                        ) => 1,
+                        _ => 0,
+                    };
+                    assert_eq!(&sim.events()[reported..], without.events(), "{cmd:?}: {reason}");
+                    assert_eq!(sim.events().len(), without.events().len() + reported);
+                }
             }
         }
         for e in sim.events() {

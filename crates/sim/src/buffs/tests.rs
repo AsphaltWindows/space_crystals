@@ -87,7 +87,7 @@ fn a_cast_reaches_its_owner_s_units_of_its_types_in_the_circle_and_a_recast_rest
     assert_eq!(buffs(&objects, 4), health(580));
 }
 
-/// Perseverance's 0.0625 HP a tick, every tick before its end and not after, up to the MaxHP with the unit's
+/// Perseverance's 1/16 HP a tick, every tick before its end and not after, up to the MaxHP with the unit's
 /// Augmentations (an Enhanced Constitution Recruit's at Level 1, above its 40), never above it, and never lowering HP
 /// above it; Empowerment's 2048 a tick ([`energy_bonus`]), for the energy's own step to add.
 #[test]

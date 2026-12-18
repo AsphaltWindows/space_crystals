@@ -118,8 +118,16 @@ fn world(count: u32) -> TestSim {
 }
 
 /// [`cults`] with four Recruits of player 1's, ids 2 to 5, one off each side of [`SITE`], 150 su from its edge, in
-/// line with its middle (west, east, north, south), so that they get there together; player 1's bank is [`BANK`] from
-/// tick 1.
+/// line with its middle (west, east, north, south); player 1's bank is [`BANK`] from tick 1.
+///
+/// Sent to build there, each walks the 134 su to its spot on the builders' wall (16 su off the edge: half its 24 su
+/// and the 4 su standoff) in strides (`systems/units.md > StrideMovement`): 32 su a cycle of 16 ticks, its long steps
+/// 3.2 su. A unit spawns facing east. #2, facing its way, walks four cycles and two long steps: its walk ends in its
+/// 66th tick, its last step 0.4 su longer than it needed, and the site starts in the arrivals' step of the next tick.
+/// #4 and #5 turn a quarter turn at the TurnRate, π/4 a tick: their first step curves 45° off their way, leaving them
+/// 0.96 su behind #2, and their walks end a tick after its, as the site starts. #3 turns about: it stands a tick
+/// turning, then curves round, 4.3 su behind #2 at the same point of its stride, a tick later: its walk ends 3 ticks
+/// after #2's, 2 after the site starts.
 fn four_round() -> TestSim {
     // The footprint's middle, and its half extents: 3 tiles across, 2 down.
     let (centre, half) = (Vec2::new(1376.0, 960.0), Vec2::new(96.0, 64.0));

@@ -4,7 +4,7 @@ use super::*;
 
 /// Q heals each own Cults infantry unit inside the circle by 30 HP over 15 s, and it doesn't heal enemies, other
 /// factions' units, or units that arrive after the cast. Player 1's Recruit, Militant, Gunner and Disciple, each at 13
-/// HP of 45 in the circle, get the buff from the cast's tick for 480 ticks, and 0.0625 HP a tick: 43 HP 15 s on, and no
+/// HP of 45 in the circle, get the buff from the cast's tick for 480 ticks, and 1/16 HP a tick: 43 HP 15 s on, and no
 /// more after. Player 2's Militant in the circle, player 1's Peacekeeper (a GDO type) and Seeker (no infantry) in it,
 /// and player 1's Recruit that walks into it after the cast get nothing.
 #[test]

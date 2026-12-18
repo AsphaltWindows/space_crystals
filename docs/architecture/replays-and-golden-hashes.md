@@ -217,7 +217,7 @@ as its error.
   generated for 80 consumed as the Sparrows raid the base, so that the turrets fire slowed, banking a share of each
   tick, and the station's cooldown runs slow, until a third Generator placed mid-fight brings both back to full speed;
   the turrets' homing missiles bring the three down without a miss, and the station scans again in tick 1300, its
-  cooldown over at the end of 1297, 16 ticks later than at full Power. In `gdo_vehicles` (to 1:40, debug commands on for
+  cooldown over at the end of 1297, a second later than at full Power. In `gdo_vehicles` (to 1:40, debug commands on for
   player 1's Space Crystals and 2 Supplies) a Factory trains two Raptors and two Twisters, which drive out of side B and
   park round its default rally point, the first on it and each other at the free spot nearest it, then attack-move onto
   four Recruits and two Sparrows: the Raptors' missiles kill the Recruits, the Twisters' machine guns, which hit air
@@ -225,11 +225,12 @@ as its error.
   Recruit inside the circles it turns on). In `syndicate_air` (to 1:33.75, on an open test map, debug commands on for
   player 1's Tier 3 and its 725 Space Crystals) a Tunnel expands a Forge behind its Vehicle Assembly while its Aerospace
   Assembly, behind an Optics Lab, trains three Phantoms into the Tunnel Network: the first two, with no rally point, are
-  ejected together and come out over the air exit door 8 ticks apart, rising there for 16 ticks, the two at once for 8;
-  a surface rally point set then auto-ejects the third in the tick it is finished (`during`: each out over the door, its
+  ejected together and come out over the air exit door 16 ticks apart, rising there for 32 ticks, the two at once for
+  16; a surface rally point set then auto-ejects the third in the tick it is finished (`during`: each out over the door,
+  its
   rise begun). They AttackMove onto two of the GDO's Peacekeepers on Hold, whose attacks can't reach them, and a
   Sparrow, which lands the only hit on them, and kill all three with their Universal lasers; sent home, each flies to
-  the air entry door and descends into it for 16 ticks, the door letting one down every 8 at most, two at once, and all
+  the air entry door and descends into it for 32 ticks, the door letting one down every 16 at most, two at once, and all
   three end inside. In `gdo_artillery` (to 1:43.125, on an open test map, debug commands on for player 1's 250 Space
   Crystals and 5 Supplies) a Factory, with Advanced Mechanics, trains an Artillery Rig, which drives to a point on a
   Move and deploys there on a Shift-Deploy, in tick 708; an Attack given while it deploys is held, and a Shift-Move

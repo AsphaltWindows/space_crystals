@@ -3,11 +3,12 @@
 
 use super::*;
 
-/// Four Recruits build a Storage, paid once as the order is given. One off each of its sides,
-/// they get there within a few ticks of each other: its site starts as they get within reach of its footprint, at 10% of its MaxHP, gains four
-/// frames a tick from the next, and is complete 160 ticks later (640 frames over 4). They stand round it, each on its
-/// own spot, never on it, and are idle and on the map once it is complete. Coming from one side, they get there one
-/// after the other, and the site gains a frame a tick for each that has.
+/// Four Recruits build a Storage, paid once as the order is given. One off each of its sides ([`four_round`]), they get
+/// there within 3 ticks of each other: its site starts as the first gets within reach of its footprint, at 10% of its
+/// MaxHP, three of them at work and the fourth 2 ticks later, gains a frame a tick for each, and is complete about 160
+/// ticks later (640 frames over 4). They stand round it, each on its own spot, never on it, and are idle and on the map
+/// once it is complete. Coming from one side, they get there one after the other, and the site gains a frame a tick
+/// for each that has.
 #[test]
 fn four_recruits_build_a_storage_in_about_160_frames_paid_once() {
     let mut t = four_round();
@@ -20,7 +21,7 @@ fn four_recruits_build_a_storage_in_about_160_frames_paid_once() {
     assert_eq!(ghosts.len(), 1, "one ghost for the group: {ghosts:?}");
     assert_eq!((ghosts[0].worker, ghosts[0].site.origin), (id(2), SITE));
 
-    run_to(&mut t, WALK, "the site starts", |t| !sites(t).is_empty());
+    let start = run_to(&mut t, WALK, "the site starts", |t| !sites(t).is_empty());
     let site = sites(&t)[0];
     assert_eq!(object(&t, site).owner, Some(P1));
     assert_eq!(object(&t, site).hp, Some(25.0), "10% of 250");
@@ -40,10 +41,11 @@ fn four_recruits_build_a_storage_in_about_160_frames_paid_once() {
         }
     }
 
-    // They come from different sides and the stride is shorter: the first to get within reach starts the site, the
-    // others get there within a few ticks, and from then four frames a tick.
-    assert!(!builders(&t, site).is_empty(), "within reach as it starts");
-    let all = run_to(&mut t, 10, "all four within reach", |t| builders(t, site).len() == 4);
+    // Their walks' ends ([`four_round`]): #2's first, and the site starts in the next tick, as #4's and #5's end; #3's
+    // 2 ticks after the start. From then, four frames a tick.
+    assert_eq!(builders(&t, site), [id(2), id(4), id(5)], "within reach as it starts");
+    let all = run_to(&mut t, 2, "all four within reach", |t| builders(t, site).len() == 4);
+    assert_eq!(all, start + 2, "#3, turned about, 2 ticks after the start");
     let left = STORAGE_FRAMES - frames(&t, site);
     let done = run_to(&mut t, 200 * 2, "the Storage is complete", |t| !built(t).is_empty());
     assert_eq!(built(&t), [(done, site)]);

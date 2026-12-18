@@ -102,7 +102,6 @@ fn a_militant_fights_a_peacekeeper_to_a_result() {
 /// while; then it stops within its Range and fires, and its shot takes 16 less the Peacekeeper's PointArmor 1. It
 /// stands while it attacks. It fires from MinRange + 1 grid unit, 3 grid units off.
 #[test]
-#[ignore = "fails at 32 frames a second: at tick 3 the Gunner is about 2.3 su toward its target instead of backing off"]
 fn a_gunner_backs_off_from_a_target_inside_its_min_range_then_fires() {
     let (gunner, target) = (ObjectId(1), ObjectId(2));
     let start = Vec2::new(400.0, 320.0);
@@ -245,7 +244,6 @@ fn reach(t: &TestSim, id: ObjectId, at: Vec2) -> f32 {
 /// does, its order running all the while; then it fires at the point from MinRange + 1 grid unit, 3 grid units off, and
 /// stands there firing again and again.
 #[test]
-#[ignore = "fails at 32 frames a second: at tick 3 the Gunner is about 2.3 su toward its target instead of backing off"]
 fn a_gunner_backs_off_from_a_location_inside_its_min_range_then_fires() {
     let gunner = ObjectId(1);
     let start = Vec2::new(400.0, 320.0);

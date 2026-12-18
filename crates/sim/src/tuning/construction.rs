@@ -36,7 +36,8 @@ tunables! {
     /// **Placeholder (not in the design: how finely a builder looks along the wall for room)**, space units: the
     /// wall-hug (`placement::Wall::hug`) tries the points of the wall this far apart, from the part of the footprint
     /// closest to the builder, so that a builder stands within this of the room the one beside it keeps
-    /// ([`Construction::build_standoff_su`]). A Recruit's step in a tick.
+    /// ([`Construction::build_standoff_su`]): a little over a Recruit's longest step, 205/64 su
+    /// (`systems/units.md > StrideMovement`).
     hug_step_su: f32 = 4.0,
 
     /// **Placeholder (not in the design: how soon a builder that couldn't get within reach looks again)**: in the ticks

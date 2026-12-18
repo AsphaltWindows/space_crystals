@@ -1,13 +1,13 @@
 //! How fast a Hall recruits, and up to what (`factions/cults/structures/recruitment_hall.md > Effectiveness`,
 //! `factions/cults/structures/recruitment_hall.md > BaseUnitControlCapacity - 20`,
-//! `factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime - 12 seconds (192 frames) per Recruit`).
+//! `factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime`).
 
 use sc_sim::{DebugCommand, ObjectId, Target, Vec2};
 
 use super::*;
 
 /// At 100% a Hall goes from 6 to 20 Recruits in 5376 ticks, then makes none
-/// (`factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime - 12 seconds (192 frames) per Recruit`).
+/// (`factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime`).
 /// A Hall on open Plane claims its 100 tiles and makes a Recruit every 384 ticks from tick 1, the k-th in tick 384 k,
 /// each of its lineage; at 20 it stops, nothing in production, and the HUD shows 20/20.
 #[test]
