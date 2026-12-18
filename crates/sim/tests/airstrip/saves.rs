@@ -66,7 +66,7 @@ fn a_game_with_a_sparrow_on_its_takeoff_run_goes_on_alike_after_a_save_and_in_a_
         OrderKind::Move(Target::Point(Vec2::new(200.0, 1300.0))),
         false,
     );
-    for _ in 0..8 {
+    for _ in 0..16 {
         game.step();
     }
     assert!(
@@ -78,12 +78,12 @@ fn a_game_with_a_sparrow_on_its_takeoff_run_goes_on_alike_after_a_save_and_in_a_
         assert!(game.t.sim().tick() < start + 2 * FRAMES + 2, "the second Sparrow out");
         game.step();
     }
-    for _ in 0..6 {
+    for _ in 0..12 {
         game.step();
     }
     assert!(game.t.mover(order[1].0).takeoff.is_some());
     game.save(); // The second on its run.
-    for _ in 0..48 {
+    for _ in 0..96 {
         game.step();
     }
     assert_eq!(game.saves.len(), 4);

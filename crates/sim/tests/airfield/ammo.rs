@@ -12,8 +12,8 @@ const RALLY: Vec2 = Vec2::new(A_AT.x + 640.0, A_AT.y);
 const TARGET_AT: Vec2 = Vec2::new(RALLY.x, RALLY.y + 192.0);
 /// A Prospector of player 2's (300 HP), which stands still and fights nothing.
 const TARGET: ObjectKind = ObjectKind::Prospector;
-/// Its attack's cycle, a launch every 30 frames (`factions/gdo/units/hornet.md > Placeholder stats`).
-const CYCLE: Tick = 30;
+/// Its attack's cycle, a launch every 60 frames (`factions/gdo/units/hornet.md > Placeholder stats`).
+const CYCLE: Tick = secs(1.875);
 
 /// The Hornet's missiles so far.
 fn missiles(t: &TestSim, hornet: u32) -> Vec<(Tick, ObjectId, Option<ObjectId>, Vec2, Tick)> {
@@ -41,13 +41,13 @@ fn emptied() -> TestSim {
     let state = aircraft(t.sim(), 8);
     assert_eq!((state.ammo, state.base), (AMMO, Some(id(A))));
     assert!(state.landing.is_some(), "landed on a slot");
-    step_until(&mut t, 400, "at its rally point", |sim| {
+    step_until(&mut t, 800, "at its rally point", |sim| {
         at_rest(sim, 8) && sim.object(id(8)).is_some_and(|o| o.pos.distance(RALLY) < 2.0)
     });
     next(&mut t, P1, order(&[8], OrderKind::Attack(id(7))));
     let mut fired = 0;
     while fired < AMMO as usize {
-        assert!(t.sim().tick() < 2000, "five missiles");
+        assert!(t.sim().tick() < 4000, "five missiles");
         t.step();
         let now = missiles(&t, 8).len();
         if now > fired {
@@ -58,7 +58,7 @@ fn emptied() -> TestSim {
     t
 }
 
-/// Five shots: five missiles, one every 30 frames, each bursting on the spot its target stood on, 32 su across, and
+/// Five shots: five missiles, one every 60 frames, each bursting on the spot its target stood on, 32 su across, and
 /// hitting it for its share of the 45 less its share of the target's armour (`systems/combat.md > AoEDamage`). Then the
 /// attack is unavailable (`Reject::OutOfAmmo`, for an Attack and an Attack Ground alike; its right-click on an enemy no
 /// longer attacks), and the aircraft automatically flies back to its assigned Airfield, lands and rearms: on the
@@ -115,7 +115,7 @@ fn five_missiles_then_it_flies_home_lands_and_rearms() {
 
     step_until(&mut t, 600, "home", |sim| doing(sim, 8).is_none());
     assert_eq!(aircraft(t.sim(), 8).ammo, 0, "its flight over as it is down");
-    step_until(&mut t, 200, "rearmed", |sim| aircraft(sim, 8).ammo == AMMO);
+    step_until(&mut t, 400, "rearmed", |sim| aircraft(sim, 8).ammo == AMMO);
     assert!(t.pos(8).distance(A_SLOT) < 8.0, "on its first slot: {}", t.pos(8));
     let state = aircraft(t.sim(), 8);
     assert_eq!((state.ammo, state.base), (AMMO, Some(id(A))), "full");
@@ -131,8 +131,8 @@ fn five_missiles_then_it_flies_home_lands_and_rearms() {
 }
 
 /// Automated Rearming halves the Hornet's time per round (`factions/gdo/structures/propulsion_labs.md > Research >
-/// Automated Rearming`): [`emptied`]'s Hornet, home and down, is full again in 160 frames without it and in 80 with it,
-/// granted while it flies home.
+/// Automated Rearming`): [`emptied`]'s Hornet, home and down, is full again in 320 frames without it and in 160 with
+/// it, granted while it flies home.
 #[test]
 fn automated_rearming_halves_the_rearm_on_the_airfield() {
     // The frames it rearms, from the tick its first round begins to the tick it is full, both counted.
@@ -142,15 +142,15 @@ fn automated_rearming_halves_the_rearm_on_the_airfield() {
             let now = t.sim().tick() + 1;
             t.grant_at(now, P1, sc_sim::Tech::AutomatedRearming);
         }
-        step_until(&mut t, 600, "a round begun", |sim| {
+        step_until(&mut t, 1200, "a round begun", |sim| {
             aircraft(sim, 8).landing.is_some_and(|landing| landing.rearm.is_some())
         });
         let begun = t.sim().tick();
-        step_until(&mut t, 200, "rearmed", |sim| aircraft(sim, 8).ammo == AMMO);
+        step_until(&mut t, 400, "rearmed", |sim| aircraft(sim, 8).ammo == AMMO);
         t.sim().tick() - begun + 1
     };
-    assert_eq!(rearm(false), 160);
-    assert_eq!(rearm(true), 80);
+    assert_eq!(rearm(false), 320);
+    assert_eq!(rearm(true), 160);
 }
 
 /// The automatic return can be interrupted by giving the aircraft any other order: a Move takes it elsewhere,

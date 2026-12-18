@@ -1,17 +1,17 @@
 //! Out of the air exit door (`factions/syndicate/tunnel_menus.md > EjectMenu`): the door has its own exit rate, and air
 //! kinds release on their own lane beside the ground lane, each lane keeping its queue order. And the rise out of it:
-//! a Phantom rises over 16 frames (1 s) and can be hit during it; at the doors' rate up to two Phantoms rise at once.
+//! a Phantom rises over 1 s and can be hit during it; at the doors' rate up to two Phantoms rise at once.
 
 use super::*;
 
-/// Five Phantoms come out one every 8 ticks, while Guards walk out of Side A at the same time:
-/// five Phantoms and three Guards trained into the network, all eight ejected in one tick, the Phantoms first in the
-/// queue. The air lane lets the first Phantom out in that tick, over the air exit door, and each of the others 8 ticks
-/// after the one before, in the queue's order; Side A's ground lane lets the first Guard out in that tick too, on the
-/// exit path's spot (`Paths::exit_stand`), never waiting for the Phantoms ahead of it in the queue, and the others as
-/// the spot clears, in the queue's order, the last before the last Phantom.
+/// Five Phantoms come out one every 0.5 s, while Guards walk out of Side A at the same time: five Phantoms and three
+/// Guards trained into the network, all eight ejected in one tick, the Phantoms first in the queue. The air lane lets
+/// the first Phantom out in that tick, over the air exit door, and each of the others half a second after the one
+/// before, in the queue's order; Side A's ground lane lets the first Guard out in that tick too, on the exit path's
+/// spot (`Paths::exit_stand`), never waiting for the Phantoms ahead of it in the queue, and the others as the spot
+/// clears, in the queue's order, the last before the last Phantom.
 #[test]
-fn five_phantoms_come_out_one_every_8_ticks_while_guards_walk_out_of_side_a() {
+fn five_phantoms_come_out_one_every_half_a_second_while_guards_walk_out_of_side_a() {
     let mut t = hangar();
     for _ in 0..3 {
         t.at(2, P1, train(HIDEOUT, GUARD));
@@ -48,7 +48,7 @@ fn five_phantoms_come_out_one_every_8_ticks_while_guards_walk_out_of_side_a() {
     let expected: Vec<(Tick, ObjectId)> = (phantoms.iter().enumerate())
         .map(|(i, &unit)| (out + DOOR_RATE * i as Tick, unit))
         .collect();
-    assert_eq!(air, expected, "one every 8 ticks, in the queue's order");
+    assert_eq!(air, expected, "one every 0.5 s, in the queue's order");
     let order: Vec<ObjectId> = ground.iter().map(|&(_, unit)| unit).collect();
     assert_eq!(order, guards, "in the queue's order");
     assert!(
@@ -58,14 +58,14 @@ fn five_phantoms_come_out_one_every_8_ticks_while_guards_walk_out_of_side_a() {
     assert!(queued(&t, T1).is_empty() && inside(&t).is_empty());
 }
 
-/// Up to two Phantoms rise at once: two Phantoms ejected together, the second 8 ticks after
-/// the first by the door's rate. Each appears over the air exit door with its rise at 0 of 16 ticks, the second while
-/// the first has done 8; from then until the first's rise ends both are rising, 8 ticks, the first ahead of the second
-/// by 8; the first's ends 16 ticks after it came out, the second's 16 after it did. Neither has an order: each stays
-/// near the door once risen, pushed apart by the air units' separation (Placeholder (not in the design: an aircraft
-/// out of the air doors with no rally point)).
+/// Up to two Phantoms rise at once: two Phantoms ejected together, the second half a second after the first by the
+/// door's rate. Each appears over the air exit door with its rise at 0 of 1 s, the second while the first has done half
+/// of it; from then until the first's rise ends both are rising, half a second, the first ahead of the second by half a
+/// second; the first's ends 1 s after it came out, the second's 1 s after it did. Neither has an order: each stays near
+/// the door once risen, pushed apart by the air units' separation (Placeholder (not in the design: an aircraft out of
+/// the air doors with no rally point)).
 #[test]
-fn two_phantoms_ejected_8_frames_apart_are_both_rising_at_once() {
+fn two_phantoms_ejected_half_a_second_apart_are_both_rising_at_once() {
     let mut t = hangar();
     let [first, second] = trained_inside(&mut t, AA, PHANTOM, 2)[..] else {
         panic!("two Phantoms");
@@ -102,12 +102,8 @@ fn two_phantoms_ejected_8_frames_apart_are_both_rising_at_once() {
             both += 1;
         }
     }
-    assert_eq!(both, DOOR_RATE, "both rising for 8 ticks");
-    assert_eq!(
-        rising(&t, second),
-        None,
-        "the second's rise over 16 ticks after it came out"
-    );
+    assert_eq!(both, DOOR_RATE, "both rising for half a second");
+    assert_eq!(rising(&t, second), None, "the second's rise over 1 s after it came out");
     assert_eq!(exits(&t, T1), [(out, first), (out + DOOR_RATE, second)]);
 }
 
@@ -159,7 +155,7 @@ fn a_rising_phantom_is_an_air_target() {
     assert!(hit_rising >= 1, "the Guard hits it during its rise");
     let hp = object(&t, phantom).hp.expect("destructible");
     assert!(hp < 70.0, "{hp}");
-    run_for(&mut t, 64);
+    run_for(&mut t, 128);
     assert!(
         hits_on(&t, phantom).iter().all(|&(_, by, _)| by != peacekeeper),
         "never the Peacekeeper"

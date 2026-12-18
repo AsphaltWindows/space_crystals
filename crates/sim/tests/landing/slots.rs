@@ -1,5 +1,5 @@
 //! The landing slots (`factions/gdo/structures/airfield.md > Aircraft Support`): an Airfield has 4 landing slots, one
-//! per possible assignment, and landing and take-off take 16 frames each; and the flight home that ends there
+//! per possible assignment, and landing and take-off take 32 frames each; and the flight home that ends there
 //! (`systems/mechanics/aircraft_landing.md > Assigned base`: Return to Base, hotkey F, or a right-click on its own
 //! Airfield).
 
@@ -25,7 +25,7 @@ fn four_hornets_out_of_ammo_land_on_the_four_slots() {
     for &n in &hornets {
         assert_eq!(landing_of(t.sim(), n), None, "#{n} lifted off");
     }
-    step_until(&mut t, 600, "out of ammo", |sim| {
+    step_until(&mut t, 1200, "out of ammo", |sim| {
         hornets.iter().all(|&n| ammo(sim, n) == 0)
     });
     for &n in &hornets {
@@ -35,27 +35,27 @@ fn four_hornets_out_of_ammo_land_on_the_four_slots() {
             "#{n} flies home by itself"
         );
     }
-    step_until(&mut t, 800, "home, rearmed", |sim| {
+    step_until(&mut t, 1600, "home, rearmed", |sim| {
         hornets.iter().all(|&n| home(sim, n))
     });
     let mut slots: Vec<Option<usize>> = hornets.iter().map(|&n| slot_of(t.pos(n))).collect();
     slots.sort();
     assert_eq!(slots, [Some(0), Some(1), Some(2), Some(3)], "on the 4 slots, one each");
-    t.run(64);
+    t.run(128);
     assert!(hornets.iter().all(|&n| home(t.sim(), n)), "they stay landed");
 }
 
-/// Landing and take-off take 16 frames (1 s) each: a Hornet assigned to [`A`] flies to its first slot, comes to rest
-/// over it (a HoverCraft brakes to a stop over its pad), and lands there in 16 ticks, holding still; its flight home
+/// Landing and take-off take 32 frames (1 s) each: a Hornet assigned to [`A`] flies to its first slot, comes to rest
+/// over it (a HoverCraft brakes to a stop over its pad), and lands there in 32 ticks, holding still; its flight home
 /// ends once it is down (it is full).
 #[test]
-fn a_hornet_lands_on_its_slot_in_16_ticks_holding_still() {
+fn a_hornet_lands_on_its_slot_in_32_ticks_holding_still() {
     let mut t = field(|builder| builder);
     t.spawn_unit_at(2, HORNET, P1, Vec2::new(864.0, 760.0));
     t.step();
     next(&mut t, P1, order(&[7], OrderKind::Rebase(id(A))));
     let mut prev = None;
-    let until = t.sim().tick() + 200;
+    let until = t.sim().tick() + 400;
     let began = loop {
         if landing_of(t.sim(), 7).is_some() {
             break t.sim().tick();
@@ -74,7 +74,7 @@ fn a_hornet_lands_on_its_slot_in_16_ticks_holding_still() {
         assert_eq!(t.pos(7), at, "it holds still");
     }
     assert_eq!(t.sim().tick(), began + LANDING);
-    assert!(down(t.sim(), 7), "down, 16 ticks on");
+    assert!(down(t.sim(), 7), "down, 32 ticks on");
     t.step();
     assert!(home(t.sim(), 7), "its flight home over");
     assert_eq!(t.pos(7), at);
@@ -92,28 +92,28 @@ fn f_from_anywhere_flies_it_home_to_land_and_rearm_and_so_does_a_right_click() {
         P1,
         order(&[7], OrderKind::AttackGround(Vec2::new(864.0, 900.0))),
     );
-    until_launched(&mut t, 7, 2, 300);
+    until_launched(&mut t, 7, 2, 600);
     let far = Vec2::new(3200.0, 2200.0);
     next(&mut t, P1, order(&[7], OrderKind::Move(Target::Point(far))));
-    step_until(&mut t, 600, "far off", |sim| {
+    step_until(&mut t, 1200, "far off", |sim| {
         let o = sim.object(id(7)).unwrap();
         o.pos.distance(far) < 2.0 && doing(sim, 7).is_none()
     });
     assert_eq!(ammo(t.sim(), 7), AMMO - 2);
     next(&mut t, P1, order(&[7], OrderKind::ReturnToBase));
-    until_down(&mut t, 7, 600);
+    until_down(&mut t, 7, 1200);
     step_until(&mut t, 4 * REARM, "rearmed", |sim| home(sim, 7));
     assert_eq!(slot_of(t.pos(7)), Some(0), "on its slot");
 
     // A right-click on its own Airfield: its Return to Base (`Sim::default_order`).
     next(&mut t, P1, order(&[7], OrderKind::Move(Target::Point(far))));
-    step_until(&mut t, 600, "far off", |sim| {
+    step_until(&mut t, 1200, "far off", |sim| {
         sim.object(id(7)).unwrap().pos.distance(far) < 2.0
     });
     let click = right_click(t.sim(), &[7], Target::Object(id(A)));
     assert_eq!(click, order(&[7], OrderKind::ReturnToBase));
     next(&mut t, P1, click);
-    until_down(&mut t, 7, 600);
+    until_down(&mut t, 7, 1200);
     step_until(&mut t, 2, "home", |sim| home(sim, 7));
 
     // Landed there already: it stays, and the order is over.
@@ -141,7 +141,7 @@ fn a_right_click_on_another_own_airfield_reassigns_it_and_it_lands_there() {
     next(&mut t, P1, click);
     assert_eq!(base(t.sim(), hornet), Some(other), "reassigned");
     assert_eq!(landing_of(t.sim(), hornet), None, "it takes off");
-    until_down(&mut t, hornet, 400);
+    until_down(&mut t, hornet, 800);
     assert_eq!(
         landing_of(t.sim(), hornet).map(|landing| landing.at),
         Some(sc_sim::landing::Spot::Structure(id(other)))
@@ -171,7 +171,7 @@ fn a_hornet_down_on_its_slot_stays_there_while_another_flies_over_it() {
     let to = Vec2::new(at.x + 400.0, line);
     next(&mut t, P1, order(&[8], OrderKind::Move(Target::Point(to))));
     let mut nearest = f32::MAX;
-    for _ in 0..150 {
+    for _ in 0..300 {
         t.step();
         let tick = t.sim().tick();
         assert_eq!(t.pos(7), at, "tick {tick}: on its slot");

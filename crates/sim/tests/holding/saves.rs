@@ -55,26 +55,26 @@ fn a_game_with_units_inside_goes_on_alike_after_a_save_and_in_a_replay() {
     let recruits = block(&mut t, 1, 10, 5, Vec2::new(1150.0, 704.0));
     t.at(2, P1, enter(&recruits, A1));
     let mut game = Game { t, saves: Vec::new() };
-    game.until(200, "some are in", |t| !inside(t, A1).is_empty());
+    game.until(400, "some are in", |t| !inside(t, A1).is_empty());
     game.save(); // Some inside, some walking in.
-    game.until(200, "all are in", |t| inside(t, A1).len() == 10);
+    game.until(400, "all are in", |t| inside(t, A1).len() == 10);
     game.save();
     let eject = game.t.sim().tick() + 1;
     game.t.at(eject, P1, eject_all(&[A1]));
     game.step();
     game.save(); // One in the doorway, nine marked.
-    game.until(200, "some are out", |t| exits(t).len() == 4);
+    game.until(400, "some are out", |t| exits(t).len() == 4);
     game.save();
-    game.until(200, "all are out", |t| exits(t).len() == 10);
+    game.until(400, "all are out", |t| exits(t).len() == 10);
     let back = game.t.sim().tick() + 1;
     game.t.at(back, P1, enter(&recruits[..5], A1));
-    game.until(200, "five are back in", |t| inside(t, A1).len() == 5);
+    game.until(400, "five are back in", |t| inside(t, A1).len() == 5);
     game.save();
     let gone = game.t.sim().tick() + 1;
     remove_at(&mut game.t, gone, A1);
     game.step();
     game.save(); // Evacuated.
-    for _ in 0..32 {
+    for _ in 0..64 {
         game.step();
     }
     let evacuated = (game.t.events().iter())

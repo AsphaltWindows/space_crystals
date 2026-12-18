@@ -13,7 +13,7 @@ fn filled() -> (TestSim, Vec<ObjectId>) {
     t.at(2, P1, enter(&recruits, A1));
     run_checked(&mut t, 2);
     while inside(&t, A1).len() < 10 {
-        assert!(t.sim().tick() < 200, "{} are in", inside(&t, A1).len());
+        assert!(t.sim().tick() < 400, "{} are in", inside(&t, A1).len());
         step_checked(&mut t);
     }
     let order = inside(&t, A1);
@@ -37,7 +37,7 @@ fn eject_all_streams_the_pool_out_of_side_c_one_at_a_time() {
     let mut out: Vec<(Tick, ObjectId, Vec2)> = Vec::new();
     while out.len() < 10 {
         assert!(
-            t.sim().tick() < start + 200,
+            t.sim().tick() < start + 400,
             "{} are out\n{}",
             out.len(),
             t.ascii(Some(EXIT))
@@ -73,9 +73,9 @@ fn eject_all_streams_the_pool_out_of_side_c_one_at_a_time() {
     // about 15 ticks a unit. One whose own side is taken (one stepping there counts where it is going) steps to its
     // other side, back across the way, and the next waits for it: measured, gaps of 2, 10, 14, 17, 18, 23, 13, 17
     // and 23 ticks, 137 in all. So never a hold of more than 1.5 s, and the ten out within 9 s.
-    assert!(gaps.iter().all(|&gap| gap <= 24), "a stream, no jam: {gaps:?}");
-    assert!(ticks[9] - ticks[0] <= 9 * 16, "one after another: {ticks:?}");
-    run_for(&mut t, 64);
+    assert!(gaps.iter().all(|&gap| gap <= 48), "a stream, no jam: {gaps:?}");
+    assert!(ticks[9] - ticks[0] <= 9 * 32, "one after another: {ticks:?}");
+    run_for(&mut t, 128);
     assert!(inside(&t, A1).is_empty());
     assert_eq!(t.sim().room(A1), 10);
     for &unit in &order {
@@ -97,7 +97,7 @@ fn a_recruit_that_goes_in_during_the_stream_stays() {
     t.at(start, P1, eject_all(&[A1]));
     t.at(start + 1, P1, enter(&[late], A1));
     while exits(&t).len() < 10 {
-        assert!(t.sim().tick() < start + 200, "{} are out", exits(&t).len());
+        assert!(t.sim().tick() < start + 400, "{} are out", exits(&t).len());
         step_checked(&mut t);
     }
     let went_in = entries(&t)
@@ -111,7 +111,7 @@ fn a_recruit_that_goes_in_during_the_stream_stays() {
     );
     let ejected: Vec<ObjectId> = exits(&t).iter().map(|&(_, unit)| unit).collect();
     assert_eq!(ejected, order);
-    run_for(&mut t, 16);
+    run_for(&mut t, 32);
     assert_eq!(inside(&t, A1), [late]);
     let again = t.sim().tick() + 1;
     t.at(again, P1, eject_all(&[A1]));
@@ -133,7 +133,7 @@ fn the_gate_takes_eject_all_only_with_someone_inside() {
     assert_eq!(validate(&t, eject_all(&[id(3)])), Err(Reject::NoHolders));
     assert_eq!(validate(&t, eject_all(&[A1, id(2)])), Err(Reject::NotOwned(id(2))));
     t.at(2, P1, enter(&[id(3)], A1));
-    run_checked(&mut t, 60);
+    run_checked(&mut t, 120);
     assert_eq!(inside(&t, A1), [id(3)]);
     assert_eq!(validate(&t, eject_all(&[A1])), Ok(()));
     assert_eq!(validate(&t, eject_all(&[id(4), A1])), Ok(()));

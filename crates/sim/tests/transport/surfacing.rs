@@ -48,16 +48,16 @@ fn while_it_surfaces_its_spot_holds_a_guard_back_until_it_is_up() {
         closest = closest.min(gap);
         t.step();
     }
-    assert_eq!(t.sim().tick(), given + FRAMES, "up after its 48 frames");
+    assert_eq!(t.sim().tick(), given + FRAMES, "up after its 3 s");
     assert!(
         closest < HALF.x + GUARD_HALF + 4.0,
         "it got to the edge: {closest} su off"
     );
     assert!(!reserves(&t, id(1)), "up: a ground unit");
     // Its move ended at the edge, its goal taken; sent again, it gets there.
-    t.run(30);
+    t.run(60);
     give(&mut t, order(&[id(2)], OrderKind::Move(Target::Point(spot))));
-    step_until(&mut t, 200, "the Guard gets onto the spot", |t| {
+    step_until(&mut t, 400, "the Guard gets onto the spot", |t| {
         object(t, id(2)).pos.distance(spot) < 8.0
     });
     assert!(
@@ -93,7 +93,7 @@ fn a_reserved_spot_is_an_obstacle_from_the_same_tick() {
         if gate(&t, P1, order(&[id(1)], surface())).is_ok() {
             last = Some(t.sim().tick());
         }
-        assert!(t.sim().tick() < 400, "the Guard gets onto the spot without a Surface");
+        assert!(t.sim().tick() < 800, "the Guard gets onto the spot without a Surface");
         t.step();
     }
     let overlapping = t.sim().tick();
@@ -121,7 +121,7 @@ fn a_reserved_spot_is_an_obstacle_from_the_same_tick() {
     );
     while object(&t, id(1)).kind == BURROWED {
         let tick = t.sim().tick();
-        assert!(tick < reserved + FRAMES + 20, "up by tick {}", reserved + FRAMES + 20);
+        assert!(tick < reserved + FRAMES + 40, "up by tick {}", reserved + FRAMES + 40);
         assert!(reserves(&t, id(1)), "tick {tick}: reserved");
         assert!(!overlaps(&t, spot), "tick {tick}: the Guard over the reserved spot");
         t.step();
@@ -144,11 +144,11 @@ fn an_enter_while_burrowed_surfaces_it_where_it_is_then_it_drives_in() {
     let queue: Vec<OrderKind> = orders.queue.iter().map(|order| order.kind).collect();
     assert_eq!((current, queue), (Some(surface()), vec![OrderKind::Enter(T1)]));
     t.run_until(entering + FRAMES - 1);
-    assert_eq!(object(&t, transport).kind, BURROWED, "48 frames");
+    assert_eq!(object(&t, transport).kind, BURROWED, "3 s");
     t.step();
     assert_eq!(object(&t, transport).kind, TRANSPORT, "surfaced");
     assert_eq!(object(&t, transport).pos, at, "where it was");
-    step_until(&mut t, 400, "it drives in", |t| inside(t).contains(&transport));
+    step_until(&mut t, 800, "it drives in", |t| inside(t).contains(&transport));
     assert_eq!(sorted_aboard(&t, transport), guards, "loaded");
     assert!(dropped(&t, transport.0).is_empty());
 }
@@ -182,7 +182,7 @@ fn an_enter_under_a_building_surfaces_at_the_first_open_ground_on_the_way_then_d
     let entering = give(&mut t, order(&[transport], OrderKind::Enter(T1)));
     let mut driven = 0.0f32;
     while object(&t, transport).kind == BURROWED {
-        assert!(t.sim().tick() < entering + 400, "it surfaces\n{}", t.ascii(None));
+        assert!(t.sim().tick() < entering + 800, "it surfaces\n{}", t.ascii(None));
         assert!(dropped(&t, transport.0).is_empty(), "nothing dropped");
         driven = driven.max(object(&t, transport).pos.distance(at));
         t.step();
@@ -193,7 +193,7 @@ fn an_enter_under_a_building_surfaces_at_the_first_open_ground_on_the_way_then_d
         up.distance(at) < 260.0,
         "at the first open ground, not by the Tunnel: {up}"
     );
-    step_until(&mut t, 600, "it drives in", |t| inside(t).contains(&transport));
+    step_until(&mut t, 1200, "it drives in", |t| inside(t).contains(&transport));
     assert!(dropped(&t, transport.0).is_empty());
 }
 
@@ -215,13 +215,13 @@ fn a_spot_taken_before_it_surfaces_there_sends_it_on_to_the_next_one() {
         }
     };
     give(&mut t, order(&[transport], OrderKind::Enter(T1)));
-    step_until(&mut t, 100, "it drives off to a spot", |t| heading(t).is_some());
+    step_until(&mut t, 200, "it drives off to a spot", |t| heading(t).is_some());
     let first = heading(&t).expect("a spot");
     let taken = t.sim().tick() + 1;
     t.debug_at(taken, spawn(ObjectKind::Peacekeeper, P2, SpawnAt::Point(first)));
     t.run_until(taken);
     assert_eq!(object(&t, transport).kind, BURROWED, "taken before it surfaces");
-    step_until(&mut t, 300, "it drives on to a next spot", |t| {
+    step_until(&mut t, 600, "it drives on to a next spot", |t| {
         heading(t).is_some_and(|spot| spot != first)
     });
     let next = heading(&t).expect("a next spot");
@@ -229,10 +229,10 @@ fn a_spot_taken_before_it_surfaces_there_sends_it_on_to_the_next_one() {
         next.distance(at) > first.distance(at),
         "further along: {first} then {next}"
     );
-    step_until(&mut t, 400, "it surfaces", |t| object(t, transport).kind == TRANSPORT);
+    step_until(&mut t, 800, "it surfaces", |t| object(t, transport).kind == TRANSPORT);
     let up = object(&t, transport).pos;
     assert!(up.distance(first) >= 64.0, "not on the taken spot: {up}");
-    step_until(&mut t, 600, "it drives in", |t| inside(t).contains(&transport));
+    step_until(&mut t, 1200, "it drives in", |t| inside(t).contains(&transport));
     assert!(dropped(&t, transport.0).is_empty());
 }
 
@@ -247,7 +247,7 @@ fn an_enter_with_no_spot_to_surface_on_the_way_is_dropped_and_it_stays_undergrou
     let mut t = burrowed_by_a_tunnel(&rows.join("\n"), 600.0, 300.0, |b| b);
     let at = object(&t, transport).pos;
     give(&mut t, order(&[transport], OrderKind::Enter(T1)));
-    for _ in 0..FRAMES + 60 {
+    for _ in 0..FRAMES + 120 {
         assert!(!reserves(&t, transport), "tick {}: nothing reserved", t.sim().tick());
         t.step();
     }
@@ -274,7 +274,7 @@ fn an_unload_held_while_it_burrows_is_dropped_and_one_held_while_it_surfaces_run
     give(&mut t, order(&[id(1)], OrderKind::UnloadAll));
     t.run_until(surfacing + FRAMES - 1);
     assert_eq!(sorted_aboard(&t, id(1)), guards, "aboard while it surfaces");
-    step_until(&mut t, 60, "they come out", |t| aboard(t, id(1)).is_empty());
+    step_until(&mut t, 120, "they come out", |t| aboard(t, id(1)).is_empty());
     assert_eq!(object(&t, id(1)).kind, TRANSPORT);
     assert_eq!(unloaded(&t, id(1)).len(), 2);
     assert_eq!(dropped(&t, 1), [OrderKind::UnloadAll], "the second ran");

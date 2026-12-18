@@ -28,7 +28,7 @@ mod training;
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
 use sc_sim::{
     Augmentation, Command, DebugCommand, Faction, HoldCommand, ObjectId, ObjectKind, OrderKind, PlayerId,
-    ProductionCommand, RecruitKind, SimEvent, SpawnAt, Target, Tick, TilePos, Vec2, math,
+    ProductionCommand, RecruitKind, SimEvent, SpawnAt, Target, Tick, TilePos, Vec2, math, per_sec, per_sec2, secs,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -39,12 +39,12 @@ const AIRSTRIP: ObjectKind = ObjectKind::Airstrip;
 
 /// `factions/cults/structures/airstrip.md > Placeholder stats`: the Sparrow's price.
 const PRICE: u32 = 75;
-const FRAMES: Tick = 320;
+const FRAMES: Tick = secs(20.0);
 
 /// The Sparrow's GliderMovement (`factions/cults/units/sparrow.md`): IdleSpeed and MaxSpeed, su a tick; its idle
 /// circle's radius, 1 grid unit.
-const IDLE_SPEED: f32 = 4.0;
-const MAX_SPEED: f32 = 10.0;
+const IDLE_SPEED: f32 = per_sec(64.0);
+const MAX_SPEED: f32 = per_sec(160.0);
 const IDLE_RADIUS: f32 = 64.0;
 
 /// The Airstrip of [`base`].
@@ -113,11 +113,11 @@ fn filled(count: u32) -> (TestSim, Vec<ObjectId>) {
     filled_on(base(), count)
 }
 
-/// Runs until `building` holds `count` units, within 200 ticks.
+/// Runs until `building` holds `count` units, within 400 ticks.
 fn fill(t: &mut TestSim, building: ObjectId, count: usize) {
     let start = t.sim().tick();
     while inside(t, building).len() < count {
-        assert!(t.sim().tick() < start + 200, "{} are in", inside(t, building).len());
+        assert!(t.sim().tick() < start + 400, "{} are in", inside(t, building).len());
         step_checked(t);
     }
 }

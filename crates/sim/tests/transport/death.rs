@@ -24,7 +24,7 @@ fn with_three_aboard_all_three_die_with_it_and_their_tunnel_space_is_free() {
         t.debug_at(now + 1, spawn(ObjectKind::Peacekeeper, P2, SpawnAt::Point(at)));
     }
     t.at(now + 2, P2, order(&pks, OrderKind::Attack(transport)));
-    step_until(&mut t, 900, "the Transport dies", |t| {
+    step_until(&mut t, 1800, "the Transport dies", |t| {
         t.sim().object(transport).is_none()
     });
     let fell = t.sim().tick();
@@ -58,7 +58,7 @@ fn stranded_in_the_network_its_passengers_go_with_it() {
     drive_in(&mut t, transport, T1);
     let tick = t.sim().tick() + 1;
     t.at(tick, P1, order(&[alone], OrderKind::Enter(T1)));
-    step_until(&mut t, 300, "the Guard goes in", |t| inside(t).contains(&alone));
+    step_until(&mut t, 600, "the Guard goes in", |t| inside(t).contains(&alone));
     assert_eq!(inside(&t), [transport, alone]);
     assert_eq!(space_used(&t, P1), TRANSPORT_SPACE + 3 * GUARD_SPACE);
     let fell = t.sim().tick() + 1;

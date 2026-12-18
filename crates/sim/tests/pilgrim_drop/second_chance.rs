@@ -93,7 +93,7 @@ fn shot_down_in_flight_all_bail_out_at_once_where_it_was_and_fall_as_in_a_drop()
     let mut ticks = 0;
     while sc_sim::paradrop::falling(object(&t, unit)) {
         assert_eq!(object(&t, unit).pos, at, "it doesn't act while it falls");
-        assert!(ticks < 48, "lands within its 48 frames");
+        assert!(ticks < 96, "lands within its 96 frames");
         t.step();
         ticks += 1;
     }

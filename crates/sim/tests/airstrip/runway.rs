@@ -19,15 +19,15 @@ fn while_a_pilgrim_is_landed_on_the_runway_a_finished_sparrow_waits_inside() {
     t.at(tick + 1, P1, land);
     run_checked(&mut t, tick + 1);
     while !t.sim().object(pilgrim).is_some_and(sc_sim::landing::down) {
-        assert!(t.sim().tick() < tick + 3000, "it lands");
+        assert!(t.sim().tick() < tick + 6000, "it lands");
         step_checked(&mut t);
     }
     let start = t.sim().tick() + 1;
     t.at(start, P1, train(&[A1], RecruitKind::Plain));
-    run_checked(&mut t, start + FRAMES + 60);
+    run_checked(&mut t, start + FRAMES + 120);
     assert!(produced(&t).is_empty(), "the finished Sparrow waits");
     assert_eq!(inside(&t, A1), recruits, "inside, at 100%");
-    let away = start + FRAMES + 61;
+    let away = start + FRAMES + 121;
     let mv = Command::Order {
         units: vec![pilgrim],
         kind: OrderKind::Move(Target::Point(Vec2::new(300.0, 300.0))),

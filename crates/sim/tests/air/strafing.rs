@@ -66,14 +66,14 @@ fn an_attack_makes_pass_after_pass_over_a_stationary_target() {
     let mut passes: Vec<(Tick, Tick, f32, f32)> = Vec::new();
     let mut widest = 0.0_f32;
     let mut before = geometry(&t, 1, 2);
-    for _ in 0..16 * 80 {
+    for _ in 0..secs(80.0) {
         t.step();
         let tick = t.sim().tick();
         let (gap, off, in_cone) = before;
         before = geometry(&t, 1, 2);
         let distance = t.pos(1).distance(t.pos(2));
         widest = widest.max(before.0);
-        if tick > 13 {
+        if tick > 26 {
             assert!(near(speed(&t, 1), MAX_SPEED, 1e-3), "tick {tick}: {}", speed(&t, 1));
         }
         let shots = hits(&t);
@@ -82,7 +82,7 @@ fn an_attack_makes_pass_after_pass_over_a_stationary_target() {
             assert!(gap <= RANGE + 1e-3, "tick {}: fired from {gap} su", tick - 1);
             assert!(in_cone, "tick {}: fired, its centre {off}° off its facing", tick - 1);
             match passes.last_mut() {
-                Some(pass) if tick - pass.1 <= 32 => pass.1 = tick,
+                Some(pass) if tick - pass.1 <= secs(2.0) => pass.1 = tick,
                 _ => {
                     passes.push((tick, tick, distance, widest));
                     widest = 0.0;
@@ -91,7 +91,7 @@ fn an_attack_makes_pass_after_pass_over_a_stationary_target() {
         }
         seen = shots.len();
         if let Some(pass) = passes.last_mut()
-            && tick - pass.1 <= 32
+            && tick - pass.1 <= secs(2.0)
         {
             pass.2 = pass.2.min(distance);
         }
@@ -136,7 +136,7 @@ fn a_lone_sparrow_makes_pass_after_pass_until_its_target_dies() {
         for &(at, attacker, target, _) in &shots[seen..] {
             assert_eq!((at, attacker, target), (tick, 1, 2));
             match passes.last_mut() {
-                Some(pass) if tick - pass.0 <= 32 => pass.0 = tick,
+                Some(pass) if tick - pass.0 <= secs(2.0) => pass.0 = tick,
                 _ => passes.push((tick, std::mem::take(&mut farthest))),
             }
         }
@@ -144,7 +144,7 @@ fn a_lone_sparrow_makes_pass_after_pass_until_its_target_dies() {
         if t.sim().object(ObjectId(2)).is_none() {
             break;
         }
-        assert!(tick < 24 * 60, "the target lives on: {passes:?}");
+        assert!(tick < secs(90.0), "the target lives on: {passes:?}");
         assert_eq!(
             current(&t, 1),
             Some(OrderKind::Attack(ObjectId(2))),

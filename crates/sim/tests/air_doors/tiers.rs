@@ -70,7 +70,7 @@ fn each_tier_lets_its_units_through_and_refuses_the_others_for_the_tier() {
 
 /// A Tunnel being upgraded to Tier 3 admits no air unit (it keeps the tier it had before): a Tier
 /// 2 Tunnel upgrading to Tier 3, paid in Supplies, refuses a Phantom's Enter and its Eject for the tier throughout the
-/// upgrade's 480 frames, its right-click there a Move; the Guard's and the Bike's are taken. The upgrade complete, the
+/// upgrade's 30 s, its right-click there a Move; the Guard's and the Bike's are taken. The upgrade complete, the
 /// Phantom's Enter is taken and it flies in by the air entry door.
 #[test]
 fn a_tunnel_upgrading_to_tier_3_admits_no_air_unit_until_it_completes() {
@@ -106,9 +106,9 @@ fn a_tunnel_upgrading_to_tier_3_admits_no_air_unit_until_it_completes() {
         }
         step_checked(&mut t);
         checked += 1;
-        assert!(checked <= 480, "the upgrade completes");
+        assert!(checked <= secs(30.0), "the upgrade completes");
     }
-    assert!(checked >= 479, "{checked} ticks of the upgrade");
+    assert!(checked + 1 >= secs(30.0), "{checked} ticks of the upgrade");
     assert_eq!(object(&t, T1).tunnel.as_ref().unwrap().tier, 3);
     assert_eq!(gate(&t, P1, order(&[phantom], OrderKind::Enter(T1))), Ok(()));
     t.at(t.sim().tick() + 1, P1, order(&[phantom], OrderKind::Enter(T1)));

@@ -33,7 +33,7 @@ fn burst_hits(t: &TestSim, shooter: u32, tick: Tick) -> Vec<(u32, f32)> {
 }
 
 /// Order a Hornet to attack a moving Raptor. If the Raptor has left the spot, the missile bursts there and does at most
-/// partial damage. Player 2's Raptor (8) drives off east at its 10 su a frame as player 1's Hornet (7) is ordered to
+/// partial damage. Player 2's Raptor (8) drives off east at its 5 su a frame as player 1's Hornet (7) is ordered to
 /// attack it: the missile flies to the spot the Raptor stood on as it was launched (it is not homing, so it can be
 /// dodged) and bursts there, the Raptor long gone from the circle, unharmed.
 #[test]

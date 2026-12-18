@@ -41,7 +41,7 @@ fn a_destroyed_airstrip_evacuates_its_recruits_and_leaves_its_sparrows_in_the_ai
     let (_, first) = until_produced(&mut t, FRAMES + 2);
     let (_, second) = until_produced(&mut t, FRAMES + 2);
     assert_eq!((first, second), (order[0], order[1]));
-    run_for(&mut t, 5);
+    run_for(&mut t, 10);
     assert!(t.mover(second.0).takeoff.is_some(), "on its run");
     assert_eq!(bank(&t, P1), BANK - 3 * PRICE);
     let (circling, run) = (pos(&t, first), pos(&t, second));
@@ -75,7 +75,7 @@ fn a_destroyed_airstrip_evacuates_its_recruits_and_leaves_its_sparrows_in_the_ai
         pos(&t, second).x < run.x && near(pos(&t, second).y, run.y, 1e-3),
         "on along it"
     );
-    for _ in 0..16 * 20 {
+    for _ in 0..secs(20.0) {
         step_checked(&mut t);
         for sparrow in [first, second] {
             let o = t.sim().object(sparrow).expect("in the air");
@@ -94,14 +94,14 @@ fn a_destroyed_airstrip_evacuates_its_recruits_and_leaves_its_sparrows_in_the_ai
 }
 
 /// The Airstrip destroyed with its rally point set while its Sparrow is on its takeoff run (the coordinator's case for
-/// slice A2a's fix, module docs): in the tick after the Sparrow appears, and in another game 12 ticks into its run of
+/// slice A2a's fix, module docs): in the tick after the Sparrow appears, and in another game 24 ticks into its run of
 /// 28. Each tick after its takeoff, the Sparrow flies, at its IdleSpeed or more; it goes on along the runway,
 /// straight, until its run is over, after the destruction, then to the rally point, south-west of the Airstrip, with
 /// the Move its rally gave it, which it reaches and circles, idle.
 #[test]
 fn a_sparrow_on_its_takeoff_run_flies_on_to_its_rally_point_when_the_airstrip_goes() {
     const RALLY_POINT: Vec2 = Vec2::new(400.0, 1000.0);
-    for after in [1, 12] {
+    for after in [1, 24] {
         let (mut t, order) = filled(1);
         let start = t.sim().tick() + 1;
         t.at(start, P1, rally(&[A1], RALLY_POINT));
@@ -116,7 +116,7 @@ fn a_sparrow_on_its_takeoff_run_flies_on_to_its_rally_point_when_the_airstrip_go
         let gone = took_off + after;
         remove_at(&mut t, gone, A1);
         let mut run_over = None;
-        while t.sim().tick() < took_off + 16 * 20 {
+        while t.sim().tick() < took_off + secs(20.0) {
             step_checked(&mut t);
             let tick = t.sim().tick();
             assert_eq!(t.sim().object(A1).is_none(), tick >= gone, "{after}: tick {tick}");

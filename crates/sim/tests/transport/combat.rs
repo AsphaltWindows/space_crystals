@@ -49,7 +49,7 @@ fn a_loaded_transport_next_to_enemies_fires_no_shots() {
     t.debug_at(now + 1, spawn(PEACEKEEPER, P2, point(750.0, 560.0)));
     t.debug_at(now + 1, spawn(PEACEKEEPER, P2, point(750.0, 640.0)));
     t.at(now + 2, P2, order(&pks, OrderKind::Hold));
-    t.run_until(now + 160);
+    t.run_until(now + 320);
     assert!(
         pks.iter()
             .any(|&pk| attacks_by(&t, pk).iter().any(|&(_, target)| target == transport)),
@@ -61,7 +61,7 @@ fn a_loaded_transport_next_to_enemies_fires_no_shots() {
     assert_eq!(aboard(&t, transport).len(), CAPACITY, "all aboard still");
     let tick = t.sim().tick() + 1;
     t.at(tick, P1, order(&[transport], OrderKind::UnloadAll));
-    step_until(&mut t, 60, "an unloaded Guard fires", |t| {
+    step_until(&mut t, 120, "an unloaded Guard fires", |t| {
         guards.iter().any(|&guard| !attacks_by(t, guard).is_empty())
     });
 }
@@ -85,7 +85,7 @@ fn a_peacekeeper_may_attack_it_and_a_twister_may_not() {
         Err(Reject::CannotHit(transport))
     );
     t.at(4, P2, order(&[pk], attack));
-    step_until(&mut t, 120, "the Peacekeeper hits it", |t| {
+    step_until(&mut t, 240, "the Peacekeeper hits it", |t| {
         object(t, transport).hp < Some(MAX_HP)
     });
 }
@@ -113,7 +113,7 @@ fn it_collides_with_ground_units_and_goes_round_them() {
     while t.sim().tick() < 2 || object(&t, transport).pos.distance(goal) >= 1.0 {
         t.step();
         nearest = nearest.min(object(&t, transport).pos.distance(object(&t, twister).pos));
-        assert!(t.sim().tick() < 500, "it gets there");
+        assert!(t.sim().tick() < 1000, "it gets there");
     }
     assert!(nearest >= apart, "it kept clear of the Twister: {nearest} su");
     assert!(crushes(&t).is_empty() && deaths(&t).is_empty());
@@ -132,7 +132,7 @@ fn driven_through_enemy_recruits_it_crushes_them() {
     let mut t = started(scenario);
     let goal = TilePos::new(22, 9).center();
     t.at(2, P1, order(&[id(1)], move_to(goal.x, goal.y)));
-    step_until(&mut t, 400, "it gets there", |t| {
+    step_until(&mut t, 800, "it gets there", |t| {
         object(t, id(1)).pos.distance(goal) < 1.0
     });
     let crushed: Vec<(ObjectId, ObjectId)> = crushes(&t).into_iter().map(|(_, unit, by)| (unit, by)).collect();
@@ -163,7 +163,7 @@ fn its_own_infantry_on_its_way_stop_it_and_it_goes_round_them() {
         let now = object(&t, id(1)).pos;
         // Stopped by them: a tick it made no way east, with the first Recruit right ahead.
         stopped |= t.sim().tick() > 2 && now.x <= was.x && now.x < held[0].x;
-        assert!(t.sim().tick() < 500, "it gets round");
+        assert!(t.sim().tick() < 1000, "it gets round");
     }
     assert!(stopped, "the Recruits stopped it");
     assert_eq!(crushes(&t), [], "no friendly crushing");
@@ -189,12 +189,12 @@ fn an_enemy_recruit_against_its_side_dies_as_it_turns_to_face_it() {
     let mut t = started(scenario);
     let goal = TilePos::new(6, 10).center();
     t.at(2, P1, order(&[id(1)], move_to(goal.x, goal.y)));
-    step_until(&mut t, 12, "the Recruit is crushed", |t| {
+    step_until(&mut t, 24, "the Recruit is crushed", |t| {
         t.sim().object(id(2)).is_none()
     });
     assert_eq!(crushes(&t).len(), 1);
     assert_eq!(object(&t, id(1)).pos, at, "in place");
-    step_until(&mut t, 300, "it gets there", |t| {
+    step_until(&mut t, 600, "it gets there", |t| {
         object(t, id(1)).pos.distance(goal) < 1.0
     });
 }

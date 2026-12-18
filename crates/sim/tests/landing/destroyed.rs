@@ -37,7 +37,7 @@ fn an_airfield_destroyed_takes_its_parked_hornets_along_and_one_taking_off_escap
     assert_eq!(died(&t, leaving), None);
     assert_eq!(base(t.sim(), leaving), None, "unassigned");
     assert_eq!(doing(t.sim(), leaving), Some(OrderKind::Move(Target::Point(to))));
-    step_until(&mut t, 300, "there", |sim| {
+    step_until(&mut t, 600, "there", |sim| {
         sim.object(id(leaving)).unwrap().pos.distance(to) < 2.0
     });
 }
@@ -53,7 +53,7 @@ fn one_still_landing_counts_as_landed_and_one_flying_home_flies_on_unassigned() 
     t.step();
     let (landing, flying) = (7, 8);
     next(&mut t, P1, order(&[landing, flying], OrderKind::Rebase(id(A))));
-    step_until(&mut t, 200, "landing", |sim| landing_of(sim, landing).is_some());
+    step_until(&mut t, 400, "landing", |sim| landing_of(sim, landing).is_some());
     t.step();
     let frames = landing_of(t.sim(), landing).expect("landing").descent.ticks_done();
     assert_eq!(frames, 1);

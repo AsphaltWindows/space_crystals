@@ -33,7 +33,7 @@ fn a_carrying_recruit_keeps_its_load_inside_and_out_again() {
     t.order_at(2, P1, &[recruit], OrderKind::Gather(patch), false);
     run_checked(&mut t, 2);
     while load(&t, recruit) < 2 {
-        assert!(t.sim().tick() < 300, "mining\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 600, "mining\n{}", t.ascii(None));
         step_checked(&mut t);
     }
     let carrying = t.sim().tick() + 1;
@@ -41,13 +41,13 @@ fn a_carrying_recruit_keeps_its_load_inside_and_out_again() {
     assert_eq!(right_click, Some(OrderKind::Enter(A1)));
     t.order_at(carrying, P1, &[recruit], OrderKind::Enter(A1), false);
     while inside(&t, A1).is_empty() {
-        assert!(t.sim().tick() < carrying + 300, "walking in\n{}", t.ascii(None));
+        assert!(t.sim().tick() < carrying + 600, "walking in\n{}", t.ascii(None));
         step_checked(&mut t);
     }
     assert_eq!(load(&t, recruit), 2, "inside");
     let bank = |t: &TestSim| t.sim().player(P1).expect("in the game").crystals;
     let banked = bank(&t);
-    run_for(&mut t, 32);
+    run_for(&mut t, 64);
     assert_eq!(
         (load(&t, recruit), bank(&t)),
         (2, banked),
@@ -55,7 +55,7 @@ fn a_carrying_recruit_keeps_its_load_inside_and_out_again() {
     );
     let eject = t.sim().tick() + 1;
     t.at(eject, P1, eject_all(&[A1]));
-    run_checked(&mut t, eject + 16);
+    run_checked(&mut t, eject + 32);
     let o = t.sim().object(recruit).expect("out again");
     assert!(o.orders.as_ref().unwrap().is_idle());
     assert_eq!(load(&t, recruit), 2, "out again");
@@ -66,7 +66,7 @@ fn a_carrying_recruit_keeps_its_load_inside_and_out_again() {
     );
     t.order_at(deliver, P1, &[recruit], OrderKind::DropOff(storage), false);
     while load(&t, recruit) > 0 {
-        assert!(t.sim().tick() < deliver + 400, "delivering\n{}", t.ascii(None));
+        assert!(t.sim().tick() < deliver + 800, "delivering\n{}", t.ascii(None));
         step_checked(&mut t);
     }
     assert_eq!(bank(&t), banked + 2);
@@ -88,13 +88,13 @@ fn an_evacuated_recruit_keeps_its_load() {
     t.order_at(2, P1, &[recruit], OrderKind::Gather(id(2)), false);
     run_checked(&mut t, 2);
     while load(&t, recruit) < 2 {
-        assert!(t.sim().tick() < 300, "mining");
+        assert!(t.sim().tick() < 600, "mining");
         step_checked(&mut t);
     }
     let carrying = t.sim().tick() + 1;
     t.order_at(carrying, P1, &[recruit], OrderKind::Enter(A1), false);
     while inside(&t, A1).is_empty() {
-        assert!(t.sim().tick() < carrying + 300, "walking in");
+        assert!(t.sim().tick() < carrying + 600, "walking in");
         step_checked(&mut t);
     }
     let gone = t.sim().tick() + 1;

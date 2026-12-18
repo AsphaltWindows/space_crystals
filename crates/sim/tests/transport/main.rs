@@ -10,7 +10,7 @@
 //!   throughout, and it comes out loaded; it regenerates and takes its Null Chamber turn, and its passengers don't;
 //! - `combat`: a ground unit: no shots from its passengers, a Peacekeeper's target and not a Twister's
 //!   (`Reject::CannotHit`), colliding with ground units, crushing enemy Recruits and stopped by its own infantry;
-//! - `burrowing`: Burrow and Surface, 48 frames each; underground it is hidden from the enemy, hurt by a blast and
+//! - `burrowing`: Burrow and Surface, 3 s each; underground it is hidden from the enemy, hurt by a blast and
 //!   no target, and drives under buildings and cliffs and through expansions and its own; Surface is refused over a
 //!   building, Rugged ground and a unit, at the gate or as it starts, and allowed over an expansion and on a plateau;
 //! - `surfacing`: its spot reserved while it surfaces, a Guard held back at its edge; an Enter while burrowed surfaces
@@ -40,7 +40,7 @@ use sc_sim::buffs::BuffKind;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Command, DebugCommand, Faction, Object, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject, SimEvent,
-    SpawnAt, Target, Tick, TilePos, TunnelCommand, Vec2,
+    SpawnAt, Target, Tick, TilePos, TunnelCommand, Vec2, per_sec, secs,
 };
 
 const P1: PlayerId = PlayerId(1);

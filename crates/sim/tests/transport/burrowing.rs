@@ -4,8 +4,8 @@
 
 use super::*;
 
-/// `> Placeholder stats`: Burrow and Surface take 48 frames each.
-pub(super) const FRAMES: Tick = 48;
+/// `> Placeholder stats`: Burrow and Surface take 3 s each.
+pub(super) const FRAMES: Tick = secs(3.0);
 
 pub(super) fn burrow() -> OrderKind {
     OrderKind::VehicleDeploy { into: BURROWED }
@@ -58,13 +58,13 @@ fn burrowed_it_is_hidden_from_the_enemy_and_only_a_blast_hurts_it() {
     );
     assert!(t.sim().is_visible(P2, object(&t, id(1))), "seen above ground");
     let given = give(&mut t, order(&[id(1)], burrow()));
-    t.run(10);
+    t.run(20);
     give(&mut t, order(&[id(1)], OrderKind::Stop));
     t.run_until(given + FRAMES - 1);
     assert_eq!(kind(&t, 1), TRANSPORT, "the frames are not done");
     t.step();
     assert_eq!(kind(&t, 1), BURROWED, "a Stop doesn't cancel it");
-    t.run(5);
+    t.run(10);
     assert!(unknown_to(&t, P2, 1), "hidden from the enemy");
     assert!(t.sim().is_visible(P1, object(&t, id(1))), "its owner sees it");
     let attack = order(&[id(2)], OrderKind::Attack(id(1)));
@@ -74,7 +74,7 @@ fn burrowed_it_is_hidden_from_the_enemy_and_only_a_blast_hurts_it() {
     assert_eq!(gate(&t, P2, blast.clone()), Ok(()));
     let tick = t.sim().tick() + 1;
     t.at(tick, P2, blast);
-    t.run(200);
+    t.run(400);
     let hp = object(&t, id(1)).hp.expect("destructible");
     assert!(hp < MAX_HP, "a blast hurts it: {hp}");
     assert!(unknown_to(&t, P2, 1), "and it stays hidden");
@@ -104,7 +104,7 @@ fn underground_it_drives_under_buildings_and_cliffs_and_through_expansions_and_i
     let goal = Vec2::new(2600.0, 608.0);
     give(&mut t, order(&[id(1)], OrderKind::Move(Target::Point(goal))));
     let mut lowest = f32::MAX;
-    for _ in 0..900 {
+    for _ in 0..1800 {
         t.step();
         lowest = lowest.min((object(&t, id(1)).pos.y - 608.0).abs());
         if object(&t, id(1)).pos.distance(goal) < 8.0 {
@@ -162,7 +162,7 @@ fn surface_is_refused_over_a_building_rugged_ground_and_a_unit() {
     });
     give(&mut away, order(&[id(1)], OrderKind::Move(Target::Point(under))));
     give(&mut away, queued(&[id(1)], surface()));
-    away.run(400);
+    away.run(800);
     assert_eq!(dropped(&away, 1), [surface()], "dropped");
     assert_eq!(kind(&away, 1), BURROWED, "it stays underground");
     assert!(object(&away, id(1)).pos.distance(under) < 8.0, "where it stopped");
@@ -199,7 +199,7 @@ fn it_surfaces_over_an_expansion_and_on_a_plateau_as_a_ground_unit() {
     let top = Vec2::new(1500.0, 736.0);
     give(&mut p, order(&[id(1)], OrderKind::Move(Target::Point(top))));
     give(&mut p, queued(&[id(1)], surface()));
-    p.run(400 + FRAMES);
+    p.run(800 + FRAMES);
     assert_eq!(kind(&p, 1), TRANSPORT, "on the plateau");
     assert!(object(&p, id(1)).pos.distance(top) < 8.0);
     let unit = object(&p, id(1)).def().unit.as_ref().expect("a unit");
@@ -213,6 +213,6 @@ fn it_surfaces_over_an_expansion_and_on_a_plateau_as_a_ground_unit() {
     g.run_until(given + FRAMES);
     assert_eq!(kind(&g, 1), TRANSPORT);
     give(&mut g, order(&[id(2)], OrderKind::Enter(id(1))));
-    g.run(150);
+    g.run(300);
     assert_eq!(g.sim().passengers(id(1)).len(), 1, "it carries");
 }

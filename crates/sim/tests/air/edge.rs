@@ -13,10 +13,10 @@ fn a_click_past_the_edge_sends_it_to_the_edge() {
     order(&mut t, 1, P1, &[1], move_to(-500.0, 640.0));
     t.step();
     assert_eq!(current(&t, 1), Some(move_to(0.0, 640.0)));
-    t.run(16 * 30);
+    t.run(secs(30.0));
     assert_eq!(t.mover(1).orbit, Some(Vec2::new(0.0, 640.0)));
     let mut west: f32 = 0.0;
-    for _ in 0..16 * 5 {
+    for _ in 0..secs(5.0) {
         t.step();
         west = west.min(t.pos(1).x);
         assert!(near(t.pos(1).distance(Vec2::new(0.0, 640.0)), IDLE_RADIUS, 1.0));
@@ -39,9 +39,9 @@ fn past_the_edge_it_stays_visible_and_attackable_as_at_the_nearest_edge_tile() {
             .spawn(ObjectKind::Militant, Some(P2), SpawnAt::Point(militant))
             .start(),
     );
-    t.run(16 * 10);
+    t.run(secs(10.0));
     let (mut off, mut seen_off) = (0, 0);
-    for _ in 0..16 * 10 {
+    for _ in 0..secs(10.0) {
         t.step();
         let sparrow = t.sim().object(ObjectId(1)).expect("the Sparrow lives");
         if !t.sim().map().contains_point(sparrow.pos) {
@@ -53,7 +53,7 @@ fn past_the_edge_it_stays_visible_and_attackable_as_at_the_nearest_edge_tile() {
             }
         }
     }
-    assert!(off > 16 * 3, "off the map {off} of {} ticks", 16 * 10);
+    assert!(off > secs(3.0), "off the map {off} of {} ticks", secs(10.0));
     assert_eq!(seen_off, off, "seen whenever it is off the map");
     while t.sim().map().contains_point(t.pos(1)) {
         t.step();
@@ -70,7 +70,7 @@ fn past_the_edge_it_stays_visible_and_attackable_as_at_the_nearest_edge_tile() {
     let tick = t.sim().tick() + 1;
     t.at(tick, P2, attack.command);
     let mut hit_off = 0;
-    for _ in 0..16 * 10 {
+    for _ in 0..secs(10.0) {
         let before = hits(&t).len();
         t.step();
         let shot = hits(&t)[before..]
@@ -160,7 +160,7 @@ fn a_hovercraft_turning_at_the_edge_is_held_inside_the_map() {
     let mut t = quiet(flat(20, 12).spawn(HORNET, Some(P1), point(edge, 700.0)).start());
     order(&mut t, 1, P1, &[1], OrderKind::Move(Target::Point(goal)));
     let mut held = 0;
-    for _ in 0..16 * 30 {
+    for _ in 0..secs(30.0) {
         t.step();
         let (pos, mover) = (t.pos(1), t.mover(1));
         assert!(pos.x <= edge, "its box past the edge at {pos}");
@@ -198,7 +198,11 @@ fn a_hovercraft_sent_to_the_corner_or_the_edge_arrives_with_its_box_on_the_map()
         let repaths = t.mover(1).repaths_left;
         while current(&t, 1).is_some() {
             t.step();
-            assert!(t.sim().tick() < 16 * 30, "still on its way to {asked} at {}", t.pos(1));
+            assert!(
+                t.sim().tick() < secs(30.0),
+                "still on its way to {asked} at {}",
+                t.pos(1)
+            );
         }
         let (unit, mover) = (t.sim().object(ObjectId(1)).unwrap(), t.mover(1));
         assert_eq!(unit.pos, end, "sent to {asked}");

@@ -31,7 +31,7 @@ fn the_aerospace_assembly_trains_a_phantom_into_the_network() {
     assert_eq!(tunnel_space(&t, P1), (2, available), "reserved as production starts");
     let objects = t.sim().objects().count();
     run_checked(&mut t, start + PHANTOM_FRAMES - 2);
-    assert!(produced(&t, AA).is_empty(), "not before its 320 frames");
+    assert!(produced(&t, AA).is_empty(), "not before its 20 s");
     step_checked(&mut t);
     let done = start + PHANTOM_FRAMES - 1;
     let [(tick, phantom)] = produced(&t, AA)[..] else {

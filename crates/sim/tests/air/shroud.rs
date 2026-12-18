@@ -22,7 +22,7 @@ fn a_glider_under_a_cloud_takes_an_anti_air_attack_s_hits_in_full() {
     order(&mut t, 1, P2, &[3], OrderKind::Hold);
     let mut seen = 0;
     let mut landed = Vec::new();
-    for _ in 0..16 * 20 {
+    for _ in 0..secs(20.0) {
         t.step();
         let clouds: Vec<&Cloud> = t.sim().clouds().list().iter().collect();
         assert_eq!(clouds.len(), 1, "the Disciple's cloud");

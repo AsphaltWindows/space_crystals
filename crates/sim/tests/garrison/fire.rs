@@ -7,6 +7,7 @@
 //! is decided by their range, not by the Garrison's SightRange of 6 grid units.
 
 use sc_sim::Augmentation;
+use sc_sim::units::secs;
 
 use super::*;
 
@@ -129,7 +130,7 @@ fn a_militant_inside_reaches_its_range_plus_2_from_the_centre_to_a_targets_edge(
     let [near, far] = targets(&mut t, now, &[east(3.99), south(4.01)])[..] else {
         unreachable!()
     };
-    run_for(&mut t, 120);
+    run_for(&mut t, 240);
     let hits = hits_on(&t, near);
     assert!(!hits.is_empty(), "just inside: shot");
     assert!(hits.iter().all(|&(_, attacker, _)| attacker == militant));
@@ -139,7 +140,7 @@ fn a_militant_inside_reaches_its_range_plus_2_from_the_centre_to_a_targets_edge(
 /// `factions/cults/structures/garrison.md > Garrisoning > Weapons`: a Recruit inside attacks with the Militant's
 /// AttackAttributes, at the Militant's Range of 3 grid units with the Recruits' bonus of 1 (4 from the centre), and
 /// augmentations don't change the borrowed attack: a Recruit with both augmentations deals the Militant's 4 a hit (its
-/// own blow is 3), a shot every 8 ticks (Aim 2, Firing 2, Cooldown 1, Reload 3), on a target 2.9 grid units off the
+/// own blow is 3), a shot every 16 ticks (Aim 4, Firing 4, Cooldown 2, Reload 6), on a target 2.9 grid units off the
 /// footprint (3.9 from the centre), and never on one 3.1 off it. No longer a Disciple, which fires nothing
 /// ([`disciples_inside_dont_fire_and_a_recruit_with_them_does`]).
 #[test]
@@ -157,7 +158,7 @@ fn a_recruit_inside_fires_the_militants_attack_unchanged() {
         t.debug_at(2, DebugCommand::SetAugmentation { id: unit, augmentation });
         t.at(3, P1, enter(&[unit], G1));
         while inside(&t, G1).is_empty() {
-            assert!(t.sim().tick() < 100, "{kind:?} going in");
+            assert!(t.sim().tick() < 200, "{kind:?} going in");
             step_checked(&mut t);
         }
         let augmented = t.sim().held_unit(unit).expect("inside").object.augmentation;
@@ -166,7 +167,7 @@ fn a_recruit_inside_fires_the_militants_attack_unchanged() {
         let [near, far] = targets(&mut t, now, &[east(2.9), south(3.1)])[..] else {
             unreachable!()
         };
-        run_for(&mut t, 120);
+        run_for(&mut t, 240);
         let hits = hits_on(&t, near);
         assert!(hits.len() >= 10, "{kind:?}: {hits:?}");
         assert!(
@@ -176,8 +177,8 @@ fn a_recruit_inside_fires_the_militants_attack_unchanged() {
         );
         let gaps: Vec<Tick> = hits.windows(2).map(|w| w[1].0 - w[0].0).collect();
         assert!(
-            gaps.iter().all(|&gap| gap == 8),
-            "{kind:?}: a shot every 8 ticks: {gaps:?}"
+            gaps.iter().all(|&gap| gap == 16),
+            "{kind:?}: a shot every 16 ticks: {gaps:?}"
         );
         assert_eq!(hits_on(&t, far), [], "{kind:?}: beyond the Militant's Range");
     }
@@ -186,8 +187,8 @@ fn a_recruit_inside_fires_the_militants_attack_unchanged() {
 /// `factions/cults/units/prayer_mobile.md > Placeholder stats`: Inspire speeds up whatever attack an infantry unit
 /// fires, the Militant's that a Recruit borrows inside included. Player 1's Prayer-mobile (2) inspires the Recruit
 /// beside it, holding position by the door, which then goes in, and fires at player 2's Storage (3), 1 grid unit east
-/// of the footprint: a shot every 6 ticks while its buff lasts (the Militant's cycle of 8 ÷ 1.25, rounded,
-/// `systems/combat.md > AttackSpeed`), and every 8 once it is over.
+/// of the footprint: a shot every 13 ticks while its buff lasts (the Militant's cycle of 16 ÷ 1.25, rounded,
+/// `systems/combat.md > AttackSpeed`), and every 16 once it is over.
 #[test]
 fn an_inspired_recruit_inside_fires_the_militants_attack_faster_until_its_buff_ends() {
     let mut t = base()
@@ -205,7 +206,7 @@ fn an_inspired_recruit_inside_fires_the_militants_attack_faster_until_its_buff_e
     t.order_at(2, P1, &[unit], OrderKind::Hold, false);
     let pool = |t: &TestSim| t.sim().object(pm).and_then(|o| o.energy).expect("a pool");
     while pool(&t) < 75 * sc_sim::energy::ONE {
-        assert!(t.sim().tick() < 4800, "charging");
+        assert!(t.sim().tick() < 9600, "charging");
         t.step();
     }
     let cast = t.sim().tick() + 1;
@@ -221,7 +222,7 @@ fn an_inspired_recruit_inside_fires_the_militants_attack_faster_until_its_buff_e
         },
     );
     t.run_until(cast);
-    let until = cast + 160;
+    let until = cast + secs(10.0);
     let buffs = |t: &TestSim| {
         t.sim()
             .object(unit)
@@ -230,10 +231,10 @@ fn an_inspired_recruit_inside_fires_the_militants_attack_faster_until_its_buff_e
     assert_eq!(buffs(&t), Some(vec![until]), "inspired for 10 s");
     t.at(cast + 1, P1, enter(&[unit], G1));
     while inside(&t, G1).is_empty() {
-        assert!(t.sim().tick() < cast + 60, "going in");
+        assert!(t.sim().tick() < cast + 120, "going in");
         step_checked(&mut t);
     }
-    run_checked(&mut t, until + 120);
+    run_checked(&mut t, until + 240);
     let hits: Vec<Tick> = (hits_on(&t, storage).into_iter())
         .filter(|&(_, attacker, _)| attacker == unit)
         .map(|(tick, ..)| tick)
@@ -242,13 +243,13 @@ fn an_inspired_recruit_inside_fires_the_militants_attack_faster_until_its_buff_e
         let within: Vec<Tick> = hits.iter().copied().filter(|tick| (from..to).contains(tick)).collect();
         within.windows(2).map(|w| w[1] - w[0]).collect()
     };
-    let (inspired, plain) = (gaps(cast, until), gaps(until + 8, until + 120));
+    let (inspired, plain) = (gaps(cast, until), gaps(until + 8, until + 240));
     assert!(
-        inspired.len() >= 10 && inspired.iter().all(|&gap| gap == 6),
+        inspired.len() >= 10 && inspired.iter().all(|&gap| gap == 13),
         "inspired: {hits:?}"
     );
     assert!(
-        plain.len() >= 10 && plain.iter().all(|&gap| gap == 8),
+        plain.len() >= 10 && plain.iter().all(|&gap| gap == 16),
         "after: {hits:?}"
     );
 }

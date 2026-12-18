@@ -14,7 +14,7 @@ fn a_game_with_passengers_aboard_goes_on_alike_after_a_save_and_in_a_replay() {
     let (mut t, transport, guards) = network(&[], 3, 2);
     let first = t.sim().tick() + 1;
     t.at(first, P1, order(&guards[..1], OrderKind::Enter(transport)));
-    t.at(first + 20, P1, order(&guards[1..2], OrderKind::Enter(transport)));
+    t.at(first + 40, P1, order(&guards[1..2], OrderKind::Enter(transport)));
     let mut stages: Vec<Tick> = Vec::new();
     let mut saves: Vec<(Tick, Sim)> = Vec::new();
     let mut step = |t: &mut TestSim, stages: &[Tick]| {
@@ -38,27 +38,27 @@ fn a_game_with_passengers_aboard_goes_on_alike_after_a_save_and_in_a_replay() {
     };
     while aboard(&t, transport).is_empty() {
         step(&mut t, &stages);
-        assert!(t.sim().tick() < 300, "the first boards");
+        assert!(t.sim().tick() < 600, "the first boards");
     }
     stages.push(t.sim().tick());
     while aboard(&t, transport).len() < 2 {
         step(&mut t, &stages);
-        assert!(t.sim().tick() < 400, "the second boards");
+        assert!(t.sim().tick() < 800, "the second boards");
     }
     let drive = t.sim().tick() + 1;
     t.at(drive, P1, order(&[transport], OrderKind::Enter(T1)));
     stages.push(drive + 5);
     while !inside(&t).contains(&transport) {
         step(&mut t, &stages);
-        assert!(t.sim().tick() < drive + 400, "it drives in");
+        assert!(t.sim().tick() < drive + 800, "it drives in");
     }
     let came_in = t.sim().tick();
     stages.push(came_in);
-    let ejected = came_in + 40;
+    let ejected = came_in + 80;
     t.at(ejected, P1, eject(T1, TRANSPORT));
     while left(&t, transport).is_none() {
         step(&mut t, &stages);
-        assert!(t.sim().tick() < ejected + 120, "it comes out");
+        assert!(t.sim().tick() < ejected + 240, "it comes out");
     }
     let out = t.sim().tick();
     stages.push(out);
@@ -66,7 +66,7 @@ fn a_game_with_passengers_aboard_goes_on_alike_after_a_save_and_in_a_replay() {
     t.at(unload, P1, order(&[transport], OrderKind::UnloadAll));
     t.at(unload, P1, order(&guards[2..], OrderKind::Enter(transport)));
     stages.push(unload);
-    while t.sim().tick() < unload + 200 {
+    while t.sim().tick() < unload + 400 {
         step(&mut t, &stages);
     }
     assert_eq!(aboard(&t, transport), guards[2..], "the third aboard");

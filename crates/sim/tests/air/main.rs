@@ -35,14 +35,16 @@ mod shroud;
 mod strafing;
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
-use sc_sim::{Faction, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, SpawnAt, Target, Tick, Vec2};
+use sc_sim::{
+    Faction, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, SpawnAt, Target, Tick, Vec2, per_sec, per_sec2, secs,
+};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const SPARROW: ObjectKind = ObjectKind::Sparrow;
-/// The Sparrow's GliderMovement: IdleSpeed and MaxSpeed, su a tick.
-const IDLE_SPEED: f32 = 4.0;
-const MAX_SPEED: f32 = 10.0;
+/// The Sparrow's GliderMovement: IdleSpeed and MaxSpeed, su a tick (64 and 160 su a second).
+const IDLE_SPEED: f32 = per_sec(64.0);
+const MAX_SPEED: f32 = per_sec(160.0);
 /// The idle circle's radius: 1 grid unit.
 const IDLE_RADIUS: f32 = 64.0;
 /// The Sparrow's Range, 3 grid units, and its SeparationRadius.

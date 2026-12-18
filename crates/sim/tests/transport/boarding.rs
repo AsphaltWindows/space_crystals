@@ -26,7 +26,7 @@ fn four_guards_board_and_a_fifth_stays_out() {
             _ => None,
         })
     };
-    step_until(&mut t, 300, "four board and one is turned away", |t| {
+    step_until(&mut t, 600, "four board and one is turned away", |t| {
         assert_eq!(space_used(t, P1), space, "tick {}", t.sim().tick());
         aboard(t, transport).len() == CAPACITY && failed(t).is_some()
     });
@@ -45,7 +45,7 @@ fn four_guards_board_and_a_fifth_stays_out() {
             Some(sc_sim::network::Place::Carrier(transport))
         );
     }
-    t.run(20);
+    t.run(40);
     assert!(is_idle(&t, fifth), "the fifth idles");
     let gap = object(&t, fifth).pos.distance(object(&t, transport).pos);
     assert!(gap < 120.0, "beside it: {gap} su from its centre");
@@ -65,7 +65,7 @@ fn a_guard_walks_after_a_transport_driving_away_and_boards_it_on_its_way() {
     board(&mut t, &[guard], transport);
     let there = object(&t, transport).pos;
     assert!(there.x > 700.0, "it had gone east: {there}");
-    step_until(&mut t, 200, "the Transport gets there", |t| {
+    step_until(&mut t, 400, "the Transport gets there", |t| {
         object(t, transport).pos.distance(goal) < 1.0
     });
     assert_eq!(aboard(&t, transport), [guard]);

@@ -25,7 +25,7 @@ mod saves;
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
 use sc_sim::{
     Command, DebugCommand, Faction, HoldCommand, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject,
-    SimEvent, SpawnAt, Tick, TilePos, Vec2,
+    SimEvent, SpawnAt, Tick, TilePos, Vec2, per_sec,
 };
 
 const P1: PlayerId = PlayerId(1);

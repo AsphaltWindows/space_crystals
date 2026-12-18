@@ -54,7 +54,7 @@ fn builds(t: &mut TestSim, kind: ObjectKind, start: Tick, (price, frames, max_hp
         assert!(max > last, "tick {}: {max:?} after {last:?}", t.sim().tick());
         last = max;
     }
-    assert!(object(t, site).is_site(), "not before its {frames} frames");
+    assert!(object(t, site).is_site(), "not before its {frames} ticks");
     step_checked(t);
     let o = object(t, site);
     assert_eq!(
@@ -74,10 +74,10 @@ fn builds(t: &mut TestSim, kind: ObjectKind, start: Tick, (price, frames, max_hp
 
 /// The Forge: a Tier 1 Tunnel is refused it for its tier ([`Reject::TierRequirement`], 2), a Tier 2 one without a
 /// Vehicle Assembly for the Assembly ([`Reject::Requires`]); with one, a Tier 2 Tunnel builds it in its Tier 2 area for
-/// 200 Space Crystals in 480 frames, from 40 of its 400 HP, and it takes no command (it has no production: a Train
+/// 200 Space Crystals in 30 s, from 40 of its 400 HP, and it takes no command (it has no production: a Train
 /// there finds no producer).
 #[test]
-fn a_tier_2_tunnel_with_a_vehicle_assembly_builds_the_forge_for_200_in_480_frames() {
+fn a_tier_2_tunnel_with_a_vehicle_assembly_builds_the_forge_for_200_in_30_s() {
     let tier_1 = started(with_assembly(true), 1);
     let refused = Reject::TierRequirement {
         kind: FORGE_KIND,
@@ -99,7 +99,7 @@ fn a_tier_2_tunnel_with_a_vehicle_assembly_builds_the_forge_for_200_in_480_frame
     assert_eq!(gate(&t, P1, expand(T1, FORGE_KIND, FORGE_FREE)), Ok(()));
     t.at(2, P1, expand(T1, FORGE_KIND, FORGE_FREE));
     run_checked(&mut t, 2);
-    let forge = builds(&mut t, FORGE_KIND, 2, (200, 480, 400.0));
+    let forge = builds(&mut t, FORGE_KIND, 2, (200, secs(30.0), 400.0));
     assert_eq!(object(&t, forge).placement.map(|p| p.origin), Some(FORGE_FREE));
     assert!(
         object(&t, forge).production.is_some(),
@@ -110,10 +110,10 @@ fn a_tier_2_tunnel_with_a_vehicle_assembly_builds_the_forge_for_200_in_480_frame
 
 /// The Aerospace Assembly: a Tier 2 Tunnel is refused it for its tier ([`Reject::TierRequirement`], 3), a Tier 3 one
 /// without a Forge for the Forge ([`Reject::Requires`]); with one, a Tier 3 Tunnel builds it in its Tier 3 area for 300
-/// Space Crystals in 640 frames, from 60 of its 600 HP. Until then it takes no Train (its production held back,
+/// Space Crystals in 40 s, from 60 of its 600 HP. Until then it takes no Train (its production held back,
 /// [`Reject::NoProducers`]); then it takes the Phantom's, an Optics Lab spawned for it.
 #[test]
-fn a_tier_3_tunnel_with_a_forge_builds_the_aerospace_assembly_for_300_in_640_frames() {
+fn a_tier_3_tunnel_with_a_forge_builds_the_aerospace_assembly_for_300_in_40_s() {
     let tier_2 = started(with_forge(true), 2);
     let refused = Reject::TierRequirement { kind: AA_KIND, tier: 3 };
     assert_eq!(gate(&tier_2, P1, expand(T1, AA_KIND, AA_FREE)), Err(refused), "Tier 2");
@@ -130,7 +130,7 @@ fn a_tier_3_tunnel_with_a_forge_builds_the_aerospace_assembly_for_300_in_640_fra
     run_checked(&mut t, 2);
     let site = building(&t, T1);
     assert_eq!(gate(&t, P1, train(site, PHANTOM)), Err(Reject::NoProducers));
-    let assembly = builds(&mut t, AA_KIND, 2, (300, 640, 600.0));
+    let assembly = builds(&mut t, AA_KIND, 2, (300, secs(40.0), 600.0));
     assert_eq!(object(&t, assembly).placement.map(|p| p.origin), Some(AA_FREE));
     assert_eq!(
         gate(&t, P1, train(assembly, PHANTOM)),

@@ -2,6 +2,7 @@
 //! The runway, the Docked carrier and the Drop are in `airstrip/runway.rs`, `pilgrim_docked/` and `pilgrim_drop/`.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
+use sc_sim::units::secs;
 use sc_sim::{
     Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, ProductionCommand,
     RecruitKind, Reject, Sim, SimEvent, SpawnAt, TilePos, Vec2,
@@ -94,9 +95,9 @@ fn w_is_refused_without_a_scrap_hangar() {
 }
 
 /// `> Produced at`, `> Placeholder stats`: with a Scrap Hangar, a Pilgrim takes 2 Recruits from the pool, 300 Space
-/// Crystals, 960 frames and Unit Control 2.
+/// Crystals, 1920 frames and Unit Control 2.
 #[test]
-fn a_pilgrim_takes_two_recruits_300_crystals_and_960_frames() {
+fn a_pilgrim_takes_two_recruits_300_crystals_and_1920_frames() {
     let (mut t, _) = filled(true, 3);
     // The two longest inside, whichever of the three walked in first.
     let mut first_in: Vec<ObjectId> = t.sim().held_in(A1).iter().take(2).map(|held| held.object.id).collect();
@@ -116,7 +117,7 @@ fn a_pilgrim_takes_two_recruits_300_crystals_and_960_frames() {
         "one Recruit is left"
     );
     let made = loop {
-        assert!(t.sim().tick() < tick + 1200, "it is built");
+        assert!(t.sim().tick() < tick + 2400, "it is built");
         t.run_until(t.sim().tick() + 1);
         let found = (t.events().iter()).find_map(|(at, e)| match *e {
             SimEvent::UnitProduced { unit, .. } => Some((*at, unit)),
@@ -127,7 +128,11 @@ fn a_pilgrim_takes_two_recruits_300_crystals_and_960_frames() {
         }
     };
     let (at, pilgrim) = made;
-    assert!((at - tick).abs_diff(960) <= 2, "960 frames, {} taken", at - tick);
+    assert!(
+        (at - tick).abs_diff(secs(60.0)) <= 2,
+        "1920 frames, {} taken",
+        at - tick
+    );
     let o = t.sim().object(pilgrim).unwrap();
     assert_eq!(o.kind, ObjectKind::Pilgrim);
     assert!(sc_sim::landing::down(o), "it appears landed");

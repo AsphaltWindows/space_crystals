@@ -35,10 +35,10 @@ fn stop_after(t: &mut TestSim, n: u32, ticks: u32, keep_at_least: f32) -> (f32, 
     (speed, t.pos(n).x - stopped_at.x, drift_ticks)
 }
 
-/// A Hornet near its top speed of 9 su a frame, ordered to Stop, drifts to rest by drag alone (`v ← 0.9 v` a frame),
-/// about the `v × keep / (1 − keep)` its DragRatio gives: 80 su in 43 frames, of 81; braking with its thrust it would
-/// slow to 8 su in the first. A Colonists Drone, a ground hover unit (HoverVehicle), still brakes with its thrust and
-/// stops well short of what its drag alone would give.
+/// A Hornet near its top speed of 4.5 su a frame, ordered to Stop, drifts to rest by drag alone (`v ← 0.95 v` a frame),
+/// about the `v × keep / (1 − keep)` its DragRatio gives: 85 su in 102 frames, of 85.5; braking with its thrust it
+/// would slow to 4 su in the first. A Colonists Drone, a ground hover unit (HoverVehicle), still brakes with its thrust
+/// and stops well short of what its drag alone would give.
 #[test]
 fn a_hornet_drifts_to_rest_by_drag_alone_and_a_ground_hover_unit_brakes() {
     let mut t = field(|builder| {
@@ -46,16 +46,17 @@ fn a_hornet_drifts_to_rest_by_drag_alone_and_a_ground_hover_unit_brakes() {
             .spawn(HORNET, Some(P1), at(400.0, 1600.0)) // 7
             .spawn(ObjectKind::Drone, Some(P1), at(400.0, 2200.0)) // 8
     });
-    let (speed, drift, ticks) = stop_after(&mut t, 7, 60, 0.9);
-    assert!(speed > 8.9, "near its top speed: {speed}");
-    let by_drag = speed * 0.9 / (1.0 - 0.9);
+    let keep = 1.0 - sc_sim::units::per_sec(1.6);
+    let (speed, drift, ticks) = stop_after(&mut t, 7, secs(3.75), keep);
+    assert!(speed > 4.45, "near its top speed: {speed}");
+    let by_drag = speed * keep / (1.0 - keep);
     assert!(
         drift > by_drag - 2.0 && drift <= by_drag + 1e-3,
         "{drift} su from {speed} ({by_drag})"
     );
-    assert!((40..=44).contains(&ticks), "{ticks} ticks");
+    assert!((100..=104).contains(&ticks), "{ticks} ticks");
 
-    let (speed, drift, _) = stop_after(&mut t, 8, 60, 0.0);
+    let (speed, drift, _) = stop_after(&mut t, 8, secs(3.75), 0.0);
     let keep = 1.0 - drone_drag_ratio();
     let by_drag = speed * keep / (1.0 - keep);
     assert!(speed > 2.0, "{speed}");

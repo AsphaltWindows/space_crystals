@@ -46,7 +46,7 @@ fn until_produced(t: &mut TestSim, producer: u32) -> (Tick, u32) {
     }
 }
 
-/// The Hornet comes out 320 frames after its Q, landed on the first slot of its Airfield (new aircraft appear landed on
+/// The Hornet comes out 640 frames after its Q, landed on the first slot of its Airfield (new aircraft appear landed on
 /// a free slot, and with no rally point they stay landed), assigned to
 /// the Airfield that built it (`systems/mechanics/aircraft_landing.md > Assigned base`) with its 5 missiles, and stays
 /// there without a rally point (`ExitRule::Pad`). The next,
@@ -58,7 +58,7 @@ fn a_new_hornet_appears_landed_on_its_airfield_assigned_to_it() {
     next(&mut t, P1, train(A));
     let queued_at = t.sim().tick();
     let (tick, hornet) = until_produced(&mut t, A);
-    assert_eq!(tick, queued_at + FRAMES - 1, "320 frames");
+    assert_eq!(tick, queued_at + FRAMES - 1, "20 s");
     let o = object(t.sim(), hornet);
     assert_eq!(
         (o.kind, o.owner, o.pos),
@@ -70,11 +70,11 @@ fn a_new_hornet_appears_landed_on_its_airfield_assigned_to_it() {
         AircraftState {
             ammo: AMMO,
             base: Some(id(A)),
-            landing: Some(sc_sim::landing::down_on(id(A), 16)),
+            landing: Some(sc_sim::landing::down_on(id(A), secs(1.0))),
         },
         "landed, full"
     );
-    t.run(40);
+    t.run(secs(2.5));
     assert_eq!(t.pos(hornet), A_SLOT, "it stays there");
     assert_eq!(t.mover(hornet).velocity, Vec2::ZERO);
     assert!(aircraft(t.sim(), hornet).landing.is_some(), "landed");

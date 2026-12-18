@@ -142,8 +142,12 @@ fn a_destroyed_airfield_leaves_its_aircraft_unassigned() {
     let home = order(&hornets[..1], OrderKind::ReturnToBase);
     next(&mut t, P1, home.clone());
     assert_eq!(doing(t.sim(), hornets[0]), Some(OrderKind::ReturnToBase));
-    t.run(10);
-    assert!(t.mover(hornets[0]).velocity.length() > 1.0, "on its way home");
+    t.run(secs(1.0));
+    assert!(
+        t.mover(hornets[0]).velocity.length() > 0.5,
+        "on its way home: {}",
+        t.mover(hornets[0]).velocity
+    );
 
     debug(&mut t, DebugCommand::Remove { id: id(A) });
     for &n in &hornets {
@@ -154,7 +158,7 @@ fn a_destroyed_airfield_leaves_its_aircraft_unassigned() {
         gate(t.sim(), P1, &order(&hornets, OrderKind::ReturnToBase)),
         Err(Reject::NoBase)
     );
-    step_until(&mut t, 200, "at rest", |sim| {
+    step_until(&mut t, 400, "at rest", |sim| {
         sim.object(id(hornets[0]))
             .and_then(|o| o.mover.as_ref())
             .is_some_and(|m| m.velocity == Vec2::ZERO)
@@ -162,7 +166,7 @@ fn a_destroyed_airfield_leaves_its_aircraft_unassigned() {
     assert_eq!(doing(t.sim(), hornets[0]), None, "the return ended");
     let rest = t.pos(hornets[0]);
     assert!(rest.distance(A_AT) > 64.0, "it stopped short of where A stood: {rest}");
-    t.run(64);
+    t.run(128);
     assert_eq!(t.pos(hornets[0]), rest);
     for &n in &hornets {
         assert_eq!(base(t.sim(), n), None, "no automatic reassignment: #{n}");

@@ -38,7 +38,7 @@ fn a_sparrow_out_of_the_airstrip_strafes_a_group_of_agents_which_can_t_hit_it() 
     let mut seen = hits(&t).len();
     let (mut fired, mut strafing, mut dead) = (0, 0, Vec::new());
     while dead.len() < agents.len() {
-        assert!(t.sim().tick() < start + 16 * 240, "{dead:?} dead, {fired} hits");
+        assert!(t.sim().tick() < start + secs(240.0), "{dead:?} dead, {fired} hits");
         step_checked(&mut t);
         assert!(t.sim().held_unit(sparrow).is_none(), "never lands");
         let all = hits(&t);
@@ -98,7 +98,7 @@ fn under_a_sparrow(kind: ObjectKind, faction: Faction) -> (usize, Option<OrderKi
     let right_click = t.sim().default_order(attacker, Target::Object(sparrow));
     let mut landed = 0;
     let mut seen = 0;
-    for _ in 0..16 * 20 {
+    for _ in 0..secs(20.0) {
         if t.sim().object(sparrow).is_none() || t.sim().object(attacker).is_none() {
             break;
         }

@@ -11,13 +11,13 @@ use super::*;
 fn stopped_it_circles_where_it_is() {
     let mut t = quiet(flat(64, 20).spawn(SPARROW, Some(P1), point(300.0, 640.0)).start());
     order(&mut t, 1, P1, &[1], move_to(3800.0, 640.0));
-    t.run(40);
+    t.run(80);
     let at = t.pos(1);
-    order(&mut t, 41, P1, &[1], OrderKind::Stop);
+    order(&mut t, 81, P1, &[1], OrderKind::Stop);
     t.step();
     assert_eq!((current(&t, 1), t.mover(1).orbit), (None, Some(at)));
-    t.run(16 * 15);
-    for _ in 0..16 * 10 {
+    t.run(secs(15.0));
+    for _ in 0..secs(10.0) {
         t.step();
         assert!(
             near(t.pos(1).distance(at), IDLE_RADIUS, 1.0),
@@ -42,10 +42,10 @@ fn on_hold_it_circles_there_and_fires_only_at_what_comes_into_range() {
             .start(),
     );
     order(&mut t, 1, P1, &[1], move_to(3800.0, 960.0));
-    t.run(60);
+    t.run(120);
     let at = t.pos(1);
-    order(&mut t, 61, P1, &[1], OrderKind::Hold);
-    t.run(16 * 15);
+    order(&mut t, 121, P1, &[1], OrderKind::Hold);
+    t.run(secs(15.0));
     assert_eq!(t.mover(1).orbit, Some(at));
     assert!(
         near(t.pos(1).distance(at), IDLE_RADIUS, 1.0),
@@ -56,7 +56,7 @@ fn on_hold_it_circles_there_and_fires_only_at_what_comes_into_range() {
     t.debug_at(tick, DebugCommand::SetAutoTargeting { on: true })
         .spawn_unit_at(tick, ObjectKind::Drone, P2, at + Vec2::new(0.0, -320.0))
         .spawn_unit_at(tick, ObjectKind::Drone, P2, at + Vec2::new(0.0, 100.0));
-    for _ in 0..16 * 30 {
+    for _ in 0..secs(30.0) {
         t.step();
         assert!(
             near(t.pos(1).distance(at), IDLE_RADIUS, 1.0),

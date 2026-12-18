@@ -1,5 +1,5 @@
 //! Landed aircraft are ground targets (`systems/mechanics/aircraft_landing.md > Assigned base`). During landing and
-//! take-off (16 frames each) the aircraft is an air target (`sc_sim::landing::down`, `combat::object_domain`).
+//! take-off (32 frames each) the aircraft is an air target (`sc_sim::landing::down`, `combat::object_domain`).
 
 use super::*;
 
@@ -36,7 +36,7 @@ fn a_hornet_is_an_air_target_landing_and_taking_off_and_a_ground_target_down() {
     let cannot = Err(Reject::CannotHit(id(hornet)));
 
     // Landing: the Twister hits it until it is down.
-    step_until(&mut t, 200, "landing", |sim| landing_of(sim, hornet).is_some());
+    step_until(&mut t, 400, "landing", |sim| landing_of(sim, hornet).is_some());
     let began = t.sim().tick();
     assert_eq!(
         gate(t.sim(), P2, &attack(&[PEACEKEEPER], hornet)),
@@ -62,7 +62,7 @@ fn a_hornet_is_an_air_target_landing_and_taking_off_and_a_ground_target_down() {
     t.run(2 * REARM);
     assert_eq!(hit_ticks(&t, TWISTER, hornet), hits, "the Twister no more");
     next(&mut t, P2, attack(&[PEACEKEEPER], hornet));
-    let until = t.sim().tick() + 32;
+    let until = t.sim().tick() + 2 * LANDING;
     while hit_ticks(&t, PEACEKEEPER, hornet).is_empty() {
         assert!(t.sim().tick() < until, "the Peacekeeper hits it down");
         t.step();

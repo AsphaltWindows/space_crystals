@@ -38,7 +38,7 @@ fn passes_until_it_dies(kind: ObjectKind, faction: Faction) -> (Vec<f32>, Tick) 
         for &(at, attacker, target, _) in &shots[seen..] {
             assert_eq!((at, attacker, target), (tick, 1, 2), "{kind:?}");
             match passes.last_mut() {
-                Some(pass) if tick - pass.0 <= 32 => pass.0 = tick,
+                Some(pass) if tick - pass.0 <= secs(2.0) => pass.0 = tick,
                 _ => passes.push((tick, std::mem::take(&mut farthest))),
             }
         }
@@ -48,7 +48,7 @@ fn passes_until_it_dies(kind: ObjectKind, faction: Faction) -> (Vec<f32>, Tick) 
             let loops = passes[1..].iter().map(|&(_, farthest)| farthest).collect();
             return (loops, tick);
         }
-        assert!(tick < 16 * 600, "{kind:?} lives on: {passes:?}");
+        assert!(tick < secs(600.0), "{kind:?} lives on: {passes:?}");
         assert_eq!(
             current(&t, 1),
             Some(OrderKind::Attack(ObjectId(2))),

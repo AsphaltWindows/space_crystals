@@ -1,6 +1,6 @@
 //! The Pilgrim's Drop (`systems/mechanics/carrying.md > Paradrop (an addition to an aircraft carrier)`,
-//! `factions/cults/units/pilgrim.md > Carrying`): at its point it lets one passenger out every 2 frames as it flies
-//! on; each falls for 48 frames as an air target, its orders held, and lands below its jump point or, over ground it
+//! `factions/cults/units/pilgrim.md > Carrying`): at its point it lets one passenger out every 4 frames as it flies
+//! on; each falls for 96 frames as an air target, its orders held, and lands below its jump point or, over ground it
 //! can't stand on, at the nearest spot it can; with no one aboard the Drop just flies there; a Drop given docked takes
 //! it off along the runway first; and after it the Pilgrim circles where it is
 //! (`factions/cults/units/pilgrim.md > On the runway`).
@@ -149,9 +149,9 @@ fn drop_all(t: &mut TestSim, count: usize, ticks: u32) -> Vec<Jump> {
     all
 }
 
-/// The Pilgrim stays within two idle circles (2 grid units) of `at` for 200 ticks, idle.
+/// The Pilgrim stays within two idle circles (2 grid units) of `at` for 400 ticks, idle.
 fn circles_at(t: &mut TestSim, at: Vec2) {
-    for _ in 0..200 {
+    for _ in 0..400 {
         t.step();
         assert!(idle(t, PILGRIM), "idle after the drop");
         let d = object(t, PILGRIM).pos.distance(at);
@@ -161,15 +161,15 @@ fn circles_at(t: &mut TestSim, at: Vec2) {
 
 const SOUTH: Vec2 = Vec2::new(900.0, 1500.0);
 
-/// One passenger jumps every 2 frames; each falls for 3 s (48 frames, a placeholder) as an air target; it lands below
+/// One passenger jumps every 4 frames; each falls for 3 s (96 frames, a placeholder) as an air target; it lands below
 /// where it jumped. After a drop the Pilgrim doesn't come back by itself: it circles where it is.
 #[test]
-fn sixteen_jump_one_per_two_frames_fall_48_frames_as_air_targets_and_land_below() {
+fn sixteen_jump_one_per_four_frames_fall_96_frames_as_air_targets_and_land_below() {
     let mut t = loaded(&map(None), 16);
     command(&mut t, order(&[PILGRIM], OrderKind::Drop(SOUTH)));
-    let all = drop_all(&mut t, 16, 1500);
+    let all = drop_all(&mut t, 16, 3000);
     for pair in all.windows(2) {
-        assert_eq!(pair[1].0, pair[0].0 + 2, "one per 2 frames");
+        assert_eq!(pair[1].0, pair[0].0 + 4, "one per 4 frames");
     }
     assert_eq!(all[0].3, all[0].2, "the first lands right below its jump point");
     for &(_, _, from, at) in &all {
@@ -178,12 +178,12 @@ fn sixteen_jump_one_per_two_frames_fall_48_frames_as_air_targets_and_land_below(
     assert!(idle(&t, PILGRIM), "the order ends after the last");
     assert_eq!(aboard(&t), 0);
     let first = all[0].0;
-    while t.sim().tick() < first + 47 {
+    while t.sim().tick() < first + 95 {
         t.step();
         for &(jumped, unit, _, at) in &all {
             let o = object(&t, unit);
-            if jumped + 48 > t.sim().tick() {
-                assert!(sc_sim::paradrop::falling(o), "falls for 48 frames");
+            if jumped + 96 > t.sim().tick() {
+                assert!(sc_sim::paradrop::falling(o), "falls for 96 frames");
                 assert_eq!(sc_sim::combat::object_domain(o), Domain::Air, "an air target");
                 assert_eq!(o.pos, at, "held still while it falls");
             }

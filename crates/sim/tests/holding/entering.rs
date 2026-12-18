@@ -27,7 +27,7 @@ fn ten_recruits_file_in_one_after_another() {
     while inside(&t, A1).len() < 10 {
         let tick = t.sim().tick();
         assert!(
-            tick < 2 + 128,
+            tick < 2 + 256,
             "{} are in at tick {tick}\n{}",
             inside(&t, A1).len(),
             t.ascii(Some(ENTRY))
@@ -39,13 +39,13 @@ fn ten_recruits_file_in_one_after_another() {
     order.sort_unstable();
     assert_eq!(order, recruits, "each once");
     let ticks: Vec<Tick> = went_in.iter().map(|&(tick, _)| tick).collect();
-    assert!(ticks[0] <= 2 + 50, "the first after its walk: {ticks:?}");
+    assert!(ticks[0] <= 2 + 100, "the first after its walk: {ticks:?}");
     let gaps: Vec<Tick> = ticks.windows(2).map(|w| w[1] - w[0]).collect();
     println!("in in ticks {ticks:?} (gaps {gaps:?})");
     // A single file of Recruits (24 su, 4 su a tick) goes in at best one every 6 ticks: on average no slower than one
     // every 8, and no Recruit held up for more than a second.
-    assert!(ticks[9] - ticks[0] <= 9 * 8, "one after another: {gaps:?}");
-    assert!(gaps.iter().all(|&gap| gap <= 16), "no jam: {gaps:?}");
+    assert!(ticks[9] - ticks[0] <= 9 * 16, "one after another: {gaps:?}");
+    assert!(gaps.iter().all(|&gap| gap <= 32), "no jam: {gaps:?}");
     assert_eq!(failed(&t), []);
     // Inside, in the order they went in; the pool is full.
     let in_order: Vec<ObjectId> = went_in.iter().map(|&(_, unit)| unit).collect();
@@ -80,7 +80,7 @@ fn recruits_from_every_side_go_round_to_the_entrance() {
     while inside(&t, A1).len() < 10 {
         let tick = t.sim().tick();
         assert!(
-            tick < 2 + 240,
+            tick < 2 + 480,
             "{} are in at tick {tick}\n{}",
             inside(&t, A1).len(),
             t.ascii(Some(ENTRY))
@@ -121,13 +121,13 @@ fn ejected_recruits_go_round_to_side_b_and_back_in() {
     t.spawn_unit_at(1, RECRUIT, P1, Vec2::new(844.0, 384.0));
     let recruits: Vec<ObjectId> = (3..14).map(id).collect();
     t.at(2, P1, enter(&recruits, A1));
-    t.at(130, P1, eject_all(&[A1]));
-    t.at(290, P1, enter(&recruits, A1));
-    run_checked(&mut t, 129);
+    t.at(260, P1, eject_all(&[A1]));
+    t.at(580, P1, enter(&recruits, A1));
+    run_checked(&mut t, 259);
     assert_eq!((inside(&t, A1).len(), failed(&t).len()), (10, 1));
-    run_checked(&mut t, 289);
+    run_checked(&mut t, 579);
     assert_eq!(inside(&t, A1), [], "all ejected");
-    run_checked(&mut t, 550);
+    run_checked(&mut t, 1100);
     assert_eq!(
         inside(&t, A1).len(),
         10,
@@ -153,7 +153,7 @@ fn the_eleventh_recruits_enter_fails_with_feedback() {
     run_checked(&mut t, 2);
     while failed(&t).is_empty() {
         let tick = t.sim().tick();
-        assert!(tick < 2 + 160, "{} are in at tick {tick}", inside(&t, A1).len());
+        assert!(tick < 2 + 320, "{} are in at tick {tick}", inside(&t, A1).len());
         step_checked(&mut t);
     }
     assert_eq!(inside(&t, A1).len(), 10);
@@ -167,7 +167,7 @@ fn the_eleventh_recruits_enter_fails_with_feedback() {
     let stand = ENTRY + Vec2::new(HALF.x, 0.0);
     assert!(o.pos.distance(stand) < 24.0, "by the entrance: {}", o.pos);
     // Nothing more happens to it: it idles there.
-    run_for(&mut t, 32);
+    run_for(&mut t, 64);
     assert_eq!((failed(&t).len(), inside(&t, A1).len()), (1, 10));
     assert!(t.sim().object(eleventh).is_some());
 }
@@ -194,7 +194,7 @@ fn the_gate_lets_recruits_into_their_own_armory() {
     // The Guard keeps its own order; the Recruit goes in.
     t.order_at(2, P1, &[guard], OrderKind::Hold, false);
     t.at(3, P1, enter(&[recruit, guard], A1));
-    run_checked(&mut t, 80);
+    run_checked(&mut t, 160);
     assert_eq!(inside(&t, A1), [recruit]);
     let guard_order = t.sim().object(guard).unwrap().orders.as_ref().unwrap().current.as_ref();
     assert_eq!(guard_order.map(|active| active.order.kind), Some(OrderKind::Hold));
@@ -226,8 +226,8 @@ fn an_enter_ends_when_its_armory_goes() {
     t.without_auto_targeting()
         .spawn_unit_at(1, RECRUIT, P1, Vec2::new(1300.0, 704.0)); // 2
     t.at(2, P1, enter(&[id(2)], A1));
-    remove_at(&mut t, 20, A1);
-    run_checked(&mut t, 40);
+    remove_at(&mut t, 40, A1);
+    run_checked(&mut t, 80);
     let o = t.sim().object(id(2)).expect("on the map");
     assert!(o.orders.as_ref().unwrap().is_idle());
     assert!(o.pos.x > 1100.0, "it stopped on its way: {}", o.pos);
@@ -270,7 +270,7 @@ fn a_recruit_goes_in_only_by_the_doorway_in_the_middle_of_side_b() {
     t.order_at(2, P1, &row, OrderKind::Hold, false);
     t.at(2, P1, enter(&[walker], A1));
     run_checked(&mut t, 2);
-    for _ in 0..300 {
+    for _ in 0..600 {
         step_checked(&mut t);
         let pos = t.sim().object(walker).expect("never in").pos;
         assert!(
@@ -291,7 +291,7 @@ fn a_recruit_goes_in_only_by_the_doorway_in_the_middle_of_side_b() {
     t.at(open + 1, P1, enter(&[walker], A1));
     run_checked(&mut t, open + 1);
     while inside(&t, A1).is_empty() {
-        assert!(t.sim().tick() < open + 200, "walking in\n{}", t.ascii(Some(ENTRY)));
+        assert!(t.sim().tick() < open + 400, "walking in\n{}", t.ascii(Some(ENTRY)));
         step_checked(&mut t);
     }
     // Where it went in from, which a unit inside keeps (`Sim::take_off_map`): the doorway, its box within 8 su of the
@@ -341,7 +341,7 @@ fn an_armory_site_cant_be_entered_and_a_right_click_on_it_assists() {
             .map(|o| (o.id, o.is_site()))
     };
     while armory(&t).is_none() {
-        assert!(t.sim().tick() < 200, "the builders on their way");
+        assert!(t.sim().tick() < 400, "the builders on their way");
         step_checked(&mut t);
     }
     let (site, true) = armory(&t).unwrap() else {
@@ -354,7 +354,7 @@ fn an_armory_site_cant_be_entered_and_a_right_click_on_it_assists() {
     let right_click = |t: &TestSim| t.sim().default_order(recruit, Target::Object(site));
     assert_eq!(right_click(&t), Some(OrderKind::Assist(site)));
     while armory(&t) == Some((site, true)) {
-        assert!(t.sim().tick() < 1000, "building");
+        assert!(t.sim().tick() < 2000, "building");
         step_checked(&mut t);
         assert_eq!(inside(&t, site), []);
     }
@@ -363,7 +363,7 @@ fn an_armory_site_cant_be_entered_and_a_right_click_on_it_assists() {
     let now = t.sim().tick() + 1;
     t.at(now, P1, enter(&[recruit], site));
     while inside(&t, site).is_empty() {
-        assert!(t.sim().tick() < now + 200, "walking in");
+        assert!(t.sim().tick() < now + 400, "walking in");
         step_checked(&mut t);
     }
     assert_eq!(inside(&t, site), [recruit]);

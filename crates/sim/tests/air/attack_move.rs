@@ -28,7 +28,7 @@ fn on_an_attack_move_it_strafes_what_it_meets_and_circles_its_destination() {
     let off_way = |p: Vec2| (p.y - destination.y).abs();
     let (mut strafed, mut let_go, mut farthest) = (0, 0, 0.0f32);
     while t.sim().tick() < 2 || current(&t, 1).is_some() {
-        assert!(t.sim().tick() < 16 * 70, "still on its way at {}", t.pos(1));
+        assert!(t.sim().tick() < secs(70.0), "still on its way at {}", t.pos(1));
         let (before, strafing) = (hits(&t).len(), t.mover(1).strafe.is_some());
         t.step();
         let alive = t.sim().object(ObjectId(2)).is_some();
@@ -56,8 +56,8 @@ fn on_an_attack_move_it_strafes_what_it_meets_and_circles_its_destination() {
     assert_eq!(let_go, 0, "it never lets the living Drone go");
     assert!(farthest > LEASH, "strafing at most {farthest} su off its way");
     assert_eq!(t.mover(1).orbit, Some(destination));
-    t.run(16 * 15);
-    for _ in 0..16 * 10 {
+    t.run(secs(15.0));
+    for _ in 0..secs(10.0) {
         t.step();
         assert!(
             near(t.pos(1).distance(destination), IDLE_RADIUS, 1.0),

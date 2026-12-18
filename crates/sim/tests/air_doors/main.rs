@@ -3,16 +3,16 @@
 //! `factions/syndicate/structures/forge.md`, `factions/syndicate/structures/aerospace_assembly.md`,
 //! `factions/syndicate/units/phantom.md`), through the gate, one test
 //! binary:
-//! - `building`: a Tier 2 Tunnel builds the Forge behind a Vehicle Assembly, for 200 Space Crystals in 480 frames, and
-//!   a Tier 3 one the Aerospace Assembly behind a Forge, for 300 in 640, each refused a tier lower and without its
+//! - `building`: a Tier 2 Tunnel builds the Forge behind a Vehicle Assembly, for 200 Space Crystals in 30 s, and
+//!   a Tier 3 one the Aerospace Assembly behind a Forge, for 300 in 40 s, each refused a tier lower and without its
 //!   prerequisite;
-//! - `production`: the Aerospace Assembly trains the Phantom (Q) behind an Optics Lab, for 175 Space Crystals in 320
-//!   frames, Tunnel Space 2, into the network; with a surface rally point the Phantom is auto-ejected by the air exit
+//! - `production`: the Aerospace Assembly trains the Phantom (Q) behind an Optics Lab, for 175 Space Crystals in 20 s,
+//!   Tunnel Space 2, into the network; with a surface rally point the Phantom is auto-ejected by the air exit
 //!   door, rises out of it and flies to the point;
-//! - `out`: an air unit's lane, its door's rate of one every 8 frames beside Side A's ground lane (five Phantoms out
-//!   while Guards walk out), its 16 frames' rise, holding still as an air target, two Phantoms rising at once;
+//! - `out`: an air unit's lane, its door's rate of one every 0.5 s beside Side A's ground lane (five Phantoms out
+//!   while Guards walk out), its 1 s rise, holding still as an air target, two Phantoms rising at once;
 //! - `entering`: a right-click on an own Tier 3 Tunnel takes a Phantom to the air entry door, where it descends for
-//!   16 frames, an air target, the door's rate holding the next one back, and is held;
+//!   1 s, an air target, the door's rate holding the next one back, and is held;
 //! - `tiers`: what each tier lets in and out, and says, for a Guard, a Bike and a Phantom; a Tunnel upgrading to Tier 3
 //!   admits no air unit, and the last Tier 3 Tunnel lost strands the aircraft inside;
 //! - `edge`: a Tier 3 Tunnel at the map's edge lets its Phantoms out and in inside the map (a door's offset tuned past
@@ -38,7 +38,7 @@ use sc_sim::network::{self, Paths};
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
 use sc_sim::{
     BuildingOrientation, Command, DebugCommand, Faction, Object, ObjectId, ObjectKind, OrderKind, PlayerCommand,
-    PlayerId, ProductionCommand, Reject, SimEvent, SpawnAt, Target, Tick, TilePos, TunnelCommand, Vec2,
+    PlayerId, ProductionCommand, Reject, SimEvent, SpawnAt, Target, Tick, TilePos, TunnelCommand, Vec2, secs,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -48,15 +48,15 @@ const GUARD: ObjectKind = ObjectKind::Guard;
 const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 
 /// `factions/syndicate/structures/aerospace_assembly.md > Placeholder stats`: the Phantom's price (175 Space Crystals,
-/// 320 frames, Tunnel Space 2).
+/// 20 s, Tunnel Space 2).
 const PHANTOM_PRICE: u32 = 175;
-const PHANTOM_FRAMES: Tick = 320;
-/// `factions/syndicate/units/phantom.md > Placeholder stats`: the Phantom's door transit, in frames.
-const DOOR_FRAMES: Tick = 16;
-/// `factions/syndicate/tunnel_menus.md > EjectMenu`: the air exit door's release interval, in frames.
-const DOOR_RATE: Tick = 8;
+const PHANTOM_FRAMES: Tick = secs(20.0);
+/// `factions/syndicate/units/phantom.md > Placeholder stats`: the Phantom's door transit.
+const DOOR_FRAMES: Tick = secs(1.0);
+/// `factions/syndicate/tunnel_menus.md > EjectMenu`: the air exit door's release interval.
+const DOOR_RATE: Tick = secs(0.5);
 /// `factions/syndicate/structures/hideout.md`: the Guard's price and build time.
-const GUARD_FRAMES: Tick = 160;
+const GUARD_FRAMES: Tick = secs(10.0);
 
 /// Player 1's Tunnel in [`base`].
 const T1: ObjectId = ObjectId(1);

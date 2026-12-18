@@ -36,11 +36,11 @@ fn six_sparrows_sent_to_one_point_drift_apart_while_circling_and_end_about_48_su
     let mut crowd = f32::INFINITY;
     // The last tick the closest pair was under 90 % of the radius, under 99 %, and more than 0.01 su short of it.
     let mut under = [0; 3];
-    for _ in 0..16 * 60 {
+    for _ in 0..secs(60.0) {
         t.step();
         let tick = t.sim().tick();
         let closest = closest_pair(&t, &ids);
-        if tick <= 16 * 4 {
+        if tick <= secs(4.0) {
             crowd = crowd.min(closest);
         }
         let least = [SEPARATION * 0.9, SEPARATION * 0.99, SEPARATION - 0.01];
@@ -53,11 +53,11 @@ fn six_sparrows_sent_to_one_point_drift_apart_while_circling_and_end_about_48_su
     assert!(crowd < 10.0, "they arrive in a crowd: {crowd}");
     let [ninety, ninety_nine, about] = under;
     assert!(
-        (16 * 10..16 * 16).contains(&ninety),
+        (secs(10.0)..secs(16.0)).contains(&ninety),
         "they drift apart, under 90 % until tick {ninety}"
     );
-    assert!(ninety_nine <= 16 * 24, "under 99 % until tick {ninety_nine}");
-    assert!(about <= 16 * 32, "more than 0.01 su short until tick {about}");
+    assert!(ninety_nine <= secs(24.0), "under 99 % until tick {ninety_nine}");
+    assert!(about <= secs(32.0), "more than 0.01 su short until tick {about}");
     for id in ids {
         let off = t.pos(id).distance(goal);
         assert!(near(off, IDLE_RADIUS, 0.05), "{id}: {off} su off the point");
@@ -122,14 +122,14 @@ fn passes(hits: &[Hit], attacker: u32, track: &[Step]) -> Vec<(Tick, u32, f32, f
     for &(tick, a, _, _) in hits {
         match grouped.last_mut() {
             _ if a != attacker => {}
-            Some(pass) if tick - pass.0 <= 32 => *pass = (tick, pass.1 + 1),
+            Some(pass) if tick - pass.0 <= secs(2.0) => *pass = (tick, pass.1 + 1),
             _ => grouped.push((tick, 1)),
         }
     }
     let mut from = 0;
     let mut passes = Vec::new();
     for (last, count) in grouped {
-        let to = (last as usize + 32).min(track.len());
+        let to = (last as usize + secs(2.0) as usize).min(track.len());
         let stretch = &track[from..to];
         let closest = (stretch.iter()).fold(f32::INFINITY, |c, s| c.min(s.pos.distance(TARGET)));
         let pushed: f32 = stretch.iter().map(|s| s.heading.perp_dot(s.push)).sum();
@@ -151,7 +151,7 @@ fn passes(hits: &[Hit], attacker: u32, track: &[Step]) -> Vec<(Tick, u32, f32, f
 #[test]
 fn two_sparrows_making_passes_on_one_target_stay_on_their_lines() {
     let starts = [Vec2::new(400.0, 1250.0), Vec2::new(400.0, 1310.0)];
-    let ticks = 16 * 60;
+    let ticks = secs(60.0);
     let (paired, paired_hits) = strafe(&starts, ticks);
     let nearest = (paired[0].iter().zip(&paired[1])).fold(f32::INFINITY, |n, (a, b)| n.min(a.pos.distance(b.pos)));
     assert!(nearest < 2.0, "they meet over the target, {nearest} su apart");
@@ -215,7 +215,7 @@ fn two_of_each_air_kind_flown_onto_one_spot_end_about_their_radius_apart() {
         }
         // The closest they come to each other, and to the spot: the one of the two that came less close.
         let (mut crowd, mut onto) = (f32::INFINITY, [f32::INFINITY; 2]);
-        for _ in 0..16 * 40 {
+        for _ in 0..secs(40.0) {
             t.step();
             crowd = crowd.min(closest_pair(&t, &ids));
             for (onto, id) in onto.iter_mut().zip(ids) {

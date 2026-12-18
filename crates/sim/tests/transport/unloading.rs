@@ -76,11 +76,11 @@ fn a_driving_transport_comes_to_rest_before_it_unloads() {
     board(&mut t, &[id(2), id(3)], transport);
     let go = t.sim().tick() + 1;
     t.at(go, P1, order(&[transport], move_to(1800.0, 600.0)));
-    t.run_until(go + 30);
-    assert!(t.mover(1).momentum.length() > 4.0, "at speed");
+    t.run_until(go + 60);
+    assert!(t.mover(1).momentum.length() > per_sec(64.0), "at speed");
     let given = t.sim().tick() + 1;
     t.at(given, P1, order(&[transport], OrderKind::UnloadAll));
-    step_until(&mut t, 60, "it unloads", |t| !unloaded(t, transport).is_empty());
+    step_until(&mut t, 120, "it unloads", |t| !unloaded(t, transport).is_empty());
     let out = t.sim().tick();
     for (tick, _) in unloaded(&t, transport) {
         assert_eq!(tick, out);
@@ -105,9 +105,9 @@ fn shift_queues_an_unload_after_a_move() {
     let goal = Vec2::new(1000.0, 800.0);
     t.at(go, P1, order(&[transport], move_to(goal.x, goal.y)));
     t.at(go, P1, queued(&[transport], OrderKind::UnloadAll));
-    t.run_until(go + 5);
+    t.run_until(go + 10);
     assert_eq!(aboard(&t, transport).len(), 2, "not yet");
-    step_until(&mut t, 400, "it unloads", |t| aboard(t, transport).is_empty());
+    step_until(&mut t, 800, "it unloads", |t| aboard(t, transport).is_empty());
     assert!(object(&t, transport).pos.distance(goal) < 1.0, "where the move ended");
     for guard in [id(2), id(3)] {
         assert!(object(&t, guard).pos.distance(goal) < 100.0);
@@ -185,13 +185,13 @@ fn a_packed_unload_leaves_the_rest_aboard_until_a_move_and_another_f() {
 
     let f = t.sim().tick() + 1;
     t.at(f, P1, order(&[transport], OrderKind::UnloadAll));
-    step_until(&mut t, 60, "it unloads", |t| !unloaded(t, transport).is_empty());
+    step_until(&mut t, 120, "it unloads", |t| !unloaded(t, transport).is_empty());
     let out: Vec<ObjectId> = unloaded(&t, transport).iter().map(|&(_, unit)| unit).collect();
     assert_eq!(out, first[..2], "the two longest aboard, where there is room");
     for &guard in &out {
         assert!(in_frame(&t, transport, guard).x < 0.0, "{guard:?} behind it");
     }
-    t.run(32);
+    t.run(64);
     assert_eq!(aboard(&t, transport), first[2..], "no free spot: aboard still");
     assert!(is_idle(&t, transport), "the order over");
 
@@ -199,13 +199,13 @@ fn a_packed_unload_leaves_the_rest_aboard_until_a_move_and_another_f() {
     t.debug_at(now + 1, DebugCommand::Remove { id: PLUG });
     let goal = Vec2::new(800.0, 192.0);
     t.at(now + 2, P1, order(&[transport], move_to(goal.x, goal.y)));
-    step_until(&mut t, 400, "out on the open ground", |t| {
+    step_until(&mut t, 800, "out on the open ground", |t| {
         object(t, transport).pos.distance(goal) < 2.0 && is_idle(t, transport)
     });
     assert_eq!(aboard(&t, transport), first[2..], "aboard on the way");
     let again = t.sim().tick() + 1;
     t.at(again, P1, order(&[transport], OrderKind::UnloadAll));
-    step_until(&mut t, 60, "the rest unload", |t| aboard(t, transport).is_empty());
+    step_until(&mut t, 120, "the rest unload", |t| aboard(t, transport).is_empty());
     let rest: Vec<ObjectId> = (unloaded(&t, transport).iter())
         .filter(|&&(tick, _)| tick >= again)
         .map(|&(_, unit)| unit)

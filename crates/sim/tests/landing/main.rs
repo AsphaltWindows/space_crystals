@@ -1,11 +1,11 @@
 //! Landing and rearming at the Airfield (`sc_sim::landing`; `factions/gdo/structures/airfield.md > Aircraft Support`,
 //! `systems/mechanics/aircraft_landing.md > Assigned base`), and the Hornet's burst, through the gate. One test binary:
-//! - `slots`: four Hornets out of ammo land on the Airfield's 4 slots, each in 16 frames, holding still, and rearm
+//! - `slots`: four Hornets out of ammo land on the Airfield's 4 slots, each in 32 frames, holding still, and rearm
 //!   there; F from anywhere, or a right-click on its own Airfield, flies one home to land and rearm; one landed there
 //!   already stays; a right-click on another own Airfield reassigns it, and it lands there;
 //! - `domains`: a Hornet landing or taking off is an air target, one down on its slot a ground target, for the
 //!   weapons, the gate's `Reject::CannotHit` and the blasts;
-//! - `rearm`: RearmTimePerAmmo × the missing ammo, landed after; a Move lifts it off in 16 frames; an order during the
+//! - `rearm`: RearmTimePerAmmo × the missing ammo, landed after; a Move lifts it off in 32 frames; an order during the
 //!   rearm takes it off with the ammo rearmed so far, and so does one Shift-queued behind its F, as it lands; F alone
 //!   rearms it fully, idle, landed; low Power slows it;
 //! - `destroyed`: the aircraft landed on a destroyed Airfield, down or still landing, die with it; one taking off
@@ -23,6 +23,7 @@ mod slots;
 
 use sc_sim::landing::{self, Landing};
 use sc_sim::testing::{ScenarioBuilder, TestSim};
+use sc_sim::units::secs;
 use sc_sim::{
     Command, DebugCommand, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject, Sim, SimEvent, SpawnAt,
     Target, Tick, TilePos, Vec2,
@@ -34,9 +35,9 @@ const HORNET: ObjectKind = ObjectKind::Hornet;
 
 /// The Hornet's ammunition and rearm time (`factions/gdo/units/hornet.md > AttackAttributes`).
 const AMMO: u32 = 5;
-const REARM: Tick = 32;
-/// `factions/gdo/structures/airfield.md > Aircraft Support`: landing and take-off take 16 frames (1 s) each.
-const LANDING: Tick = 16;
+const REARM: Tick = secs(2.0);
+/// `factions/gdo/structures/airfield.md > Aircraft Support`: landing and take-off take 32 frames (1 s) each.
+const LANDING: Tick = secs(1.0);
 
 // The objects of [`field`], by id: 1 player 1's Deployment Center on tiles (2, 2) to (5, 5) (Power +30), 2 and 3 its
 // Generators on tiles (8, 2) and (8, 5) (+20 each), 4 and 5 its Airfields (−30 each), [`A`] and another on tiles

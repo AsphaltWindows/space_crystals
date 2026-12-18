@@ -32,7 +32,7 @@ fn it_drives_into_a_tier_2_tunnel_loaded_and_comes_out_loaded() {
     t.debug_at(tier, DebugCommand::SetTier { id: T1, tier: 2 });
     t.run_until(tier);
     t.at(tier + 1, P1, order(&[transport], OrderKind::Enter(T1)));
-    step_until(&mut t, 400, "it drives in", |t| {
+    step_until(&mut t, 800, "it drives in", |t| {
         assert_eq!(space_used(t, P1), space, "tick {}", t.sim().tick());
         inside(t).contains(&transport)
     });
@@ -46,14 +46,14 @@ fn it_drives_into_a_tier_2_tunnel_loaded_and_comes_out_loaded() {
     }
     assert_eq!(gate(&t, P1, eject(T1, GUARD)), Err(Reject::NotInNetwork(GUARD)));
     let came_in = entered(&t, transport);
-    t.run_until(came_in + 60);
+    t.run_until(came_in + 120);
     assert_eq!(space_used(&t, P1), space);
     let out = eject_out(&mut t, T1, TRANSPORT, transport);
     assert_eq!(aboard(&t, transport), loaded, "out loaded");
     assert_eq!(space_used(&t, P1), space);
     let unload = out + 1;
     t.at(unload, P1, order(&[transport], OrderKind::UnloadAll));
-    step_until(&mut t, 60, "they come out", |t| aboard(t, transport).is_empty());
+    step_until(&mut t, 120, "they come out", |t| aboard(t, transport).is_empty());
     assert_eq!(unloaded(&t, transport).len(), 3);
     assert_eq!(space_used(&t, P1), space);
 }
@@ -103,7 +103,7 @@ fn a_minute_inside_heals_and_buffs_it_and_not_its_passengers() {
     unchanged(&t);
     let tick = t.sim().tick() + 1;
     t.at(tick, P1, order(&[transport], OrderKind::UnloadAll));
-    step_until(&mut t, 60, "they come out", |t| aboard(t, transport).is_empty());
+    step_until(&mut t, 120, "they come out", |t| aboard(t, transport).is_empty());
     for (&guard, &was) in guards.iter().zip(&theirs) {
         assert_eq!(hp(&t, guard), was, "{guard:?} as wounded as it went in");
         assert!(!buffed(&t, guard), "{guard:?} unbuffed");

@@ -17,7 +17,7 @@ fn until_arrived(t: &mut TestSim, order: OrderKind, point: Vec2) -> f32 {
         if t.mover(1).status == MoveStatus::Arrived {
             return closest;
         }
-        assert!(t.sim().tick() < 16 * 30, "still on its way at {}", t.pos(1));
+        assert!(t.sim().tick() < secs(30.0), "still on its way at {}", t.pos(1));
     }
 }
 
@@ -25,9 +25,9 @@ fn until_arrived(t: &mut TestSim, order: OrderKind, point: Vec2) -> f32 {
 /// s on, for 10 s, and never stops.
 fn circles_idle(t: &mut TestSim, point: Vec2) {
     assert_eq!((current(t, 1), t.mover(1).orbit), (None, Some(point)));
-    t.run(16 * 20);
+    t.run(secs(20.0));
     let mut last = t.pos(1);
-    for _ in 0..16 * 10 {
+    for _ in 0..secs(10.0) {
         t.step();
         let off = t.pos(1).distance(point);
         assert!(near(off, IDLE_RADIUS, 1.0), "{off} su off");
@@ -67,7 +67,7 @@ fn shift_queued_moves_pass_a_and_fly_on_to_b_then_circle_at_b() {
     order(&mut t, 1, P1, &[1], move_to(a.x, a.y));
     t.order_at(2, P1, &[ObjectId(1)], move_to(b.x, b.y), true);
     let mut closest = until_arrived(&mut t, move_to(a.x, a.y), a);
-    assert!(speed(&t, 1) >= MAX_SPEED - 0.5 - 1e-3, "{}", speed(&t, 1));
+    assert!(speed(&t, 1) >= MAX_SPEED - per_sec2(128.0) - 1e-3, "{}", speed(&t, 1));
     let queue = |t: &TestSim| {
         t.sim()
             .object(ObjectId(1))
@@ -92,12 +92,16 @@ fn shift_queued_moves_pass_a_and_fly_on_to_b_then_circle_at_b() {
         );
         x = t.pos(1).x;
         let speed = speed(&t, 1);
-        assert!(speed >= MAX_SPEED - 0.5 - 1e-3, "tick {}: {speed}", t.sim().tick());
+        assert!(
+            speed >= MAX_SPEED - per_sec2(128.0) - 1e-3,
+            "tick {}: {speed}",
+            t.sim().tick()
+        );
         if t.mover(1).status == MoveStatus::Arrived {
             break;
         }
         assert_eq!(current(&t, 1), Some(move_to(b.x, b.y)));
-        assert!(t.sim().tick() < 16 * 30, "still on its way at {}", t.pos(1));
+        assert!(t.sim().tick() < secs(30.0), "still on its way at {}", t.pos(1));
         t.step();
     }
     assert!(closest <= IDLE_RADIUS, "it passed A {closest} su off");
@@ -147,7 +151,7 @@ fn a_queued_stop_or_hold_circles_where_the_sparrow_reaches_the_point() {
             short > 0.0 && short <= IDLE_RADIUS,
             "{kind:?}: {short} su short of the point"
         );
-        t.run(16 * 20);
+        t.run(secs(20.0));
         let off = t.pos(1).distance(at);
         assert!(near(off, IDLE_RADIUS, 1.0), "{kind:?}: {off} su off");
         assert!(near(speed(&t, 1), IDLE_SPEED, 1e-3), "{kind:?}: {}", speed(&t, 1));

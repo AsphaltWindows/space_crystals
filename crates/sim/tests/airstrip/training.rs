@@ -20,7 +20,7 @@ fn hurt_and_inside(t: &mut TestSim, unit: ObjectId, attacker: ObjectId, kind: Re
     run_checked(t, 3);
     let max = t.sim().object(unit).and_then(|o| o.max_hp_with(t.sim().research()));
     while t.sim().object(unit).and_then(|o| o.hp) == max {
-        assert!(t.sim().tick() < 60, "a blow lands");
+        assert!(t.sim().tick() < 120, "a blow lands");
         step_checked(t);
     }
     let removed = t.sim().tick() + 1;
@@ -59,7 +59,7 @@ fn a_damaged_augmented_recruit_comes_out_a_sparrow_at_full_hp_its_augmentations_
 
 /// First in, first trained (`factions/cults/structures/armory.md > Training`), and the queue: three Sparrows queued on
 /// four Recruits pay 75 Space Crystals each and reserve the three inside the longest, in order; they take off one after
-/// the other, 320 ticks apart, the first Recruit in first. X takes the last entry back before it starts: its 75 Space
+/// the other, 20 s apart, the first Recruit in first. X takes the last entry back before it starts: its 75 Space
 /// Crystals, and its Recruit to the pool.
 #[test]
 fn sparrows_are_trained_of_the_recruits_inside_the_longest_first() {
@@ -97,7 +97,7 @@ fn eject_all_lets_the_recruits_out_of_side_c_on_the_ground() {
     t.at(start, P1, eject_all(&[A1]));
     let mut seen = 0;
     while exits(&t).len() < 3 {
-        assert!(t.sim().tick() < start + 200, "{:?}", exits(&t));
+        assert!(t.sim().tick() < start + 400, "{:?}", exits(&t));
         step_checked(&mut t);
         for &(_, unit) in &exits(&t)[seen..] {
             let o = t.sim().object(unit).expect("out");
@@ -112,7 +112,7 @@ fn eject_all_lets_the_recruits_out_of_side_c_on_the_ground() {
         seen = exits(&t).len();
     }
     assert_eq!(exits(&t).iter().map(|&(_, unit)| unit).collect::<Vec<_>>(), order);
-    run_for(&mut t, 32);
+    run_for(&mut t, 64);
     let half = RECRUIT.def().half_extents().expect("a unit").x;
     for unit in order {
         assert!(
@@ -151,7 +151,7 @@ fn a_right_click_on_it_is_a_recruit_s_enter_and_a_sparrow_never_lands() {
         OrderKind::Move(Target::Object(A1)),
         false,
     );
-    for _ in 0..16 * 30 {
+    for _ in 0..secs(30.0) {
         step_checked(&mut t);
         assert!(t.sim().held_unit(sparrow).is_none(), "never inside");
         assert!(speed(&t, sparrow) >= IDLE_SPEED - 1e-3, "flying");

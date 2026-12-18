@@ -2,8 +2,8 @@
 //! 200 SC, 400 f, 3; requires a Forge; hotkey R): into the Tunnel Network, as every Syndicate vehicle, in its surfaced
 //! kind, which a Tier 2 Tunnel lets out and its owner's infantry board.
 
+use sc_sim::ProductionCommand;
 use sc_sim::network::Place;
-use sc_sim::{ProductionCommand, TICKS_PER_SECOND};
 
 use super::*;
 
@@ -15,7 +15,7 @@ const ASSEMBLY_AT: TilePos = TilePos::new(9, 7);
 const FORGE_AT: TilePos = TilePos::new(16, 8);
 /// `> Placeholder stats`: 200 SC, 400 f.
 const PRICE: u32 = 200;
-const FRAMES: Tick = 400;
+const FRAMES: Tick = secs(25.0);
 
 /// A Train of a Transport at `producer`.
 fn train(producer: ObjectId) -> Command {
@@ -26,11 +26,11 @@ fn train(producer: ObjectId) -> Command {
 }
 
 /// The VA's R trains it behind a Forge: without a Forge the Train is refused ([`Reject::Requires`]); with one, paid at
-/// the click, its Tunnel Space of 3 reserved from the start, the Transport comes into the game 400 frames on inside the
+/// the click, its Tunnel Space of 3 reserved from the start, the Transport comes into the game 25 s on inside the
 /// network, in its surfaced kind. Ejected by the Tier 2 Tunnel, it comes out of Side A's exit path, and a Guard boards
 /// it.
 #[test]
-fn the_vehicle_assembly_trains_it_behind_a_forge_for_200_in_400_frames() {
+fn the_vehicle_assembly_trains_it_behind_a_forge_for_200_in_25_s() {
     let (no_forge, ..) = network(&[(ASSEMBLY, ASSEMBLY_AT)], 0, 2);
     let va = id(2);
     assert_eq!(object(&no_forge, va).kind, ASSEMBLY);
@@ -53,12 +53,7 @@ fn the_vehicle_assembly_trains_it_behind_a_forge_for_200_in_400_frames() {
     );
     let before: Vec<ObjectId> = inside(&t);
     step_until(&mut t, FRAMES + 10, "it is trained", |t| inside(t).len() > before.len());
-    assert_eq!(
-        t.sim().tick(),
-        2 + FRAMES - 1,
-        "400 frames, {} s",
-        FRAMES / TICKS_PER_SECOND
-    );
+    assert_eq!(t.sim().tick(), 2 + FRAMES - 1, "25 s",);
     let [trained] = inside(&t)[..] else {
         panic!("one unit inside: {:?}", inside(&t));
     };

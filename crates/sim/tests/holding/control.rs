@@ -32,7 +32,7 @@ fn hall_and_armory() -> (TestSim, ObjectId) {
             .collect::<Vec<ObjectId>>()
     };
     while made(&t).is_empty() {
-        assert!(t.sim().tick() < 250, "the Hall's first Recruit");
+        assert!(t.sim().tick() < 500, "the Hall's first Recruit");
         step_checked(&mut t);
     }
     let [recruit] = made(&t)[..] else {
@@ -41,7 +41,7 @@ fn hall_and_armory() -> (TestSim, ObjectId) {
     let order = t.sim().tick() + 1;
     t.at(order, P1, enter(&[recruit], ARMORY_2));
     while inside(&t, ARMORY_2).is_empty() {
-        assert!(t.sim().tick() < order + 80, "in by now\n{}", t.ascii(None));
+        assert!(t.sim().tick() < order + 160, "in by now\n{}", t.ascii(None));
         step_checked(&mut t);
     }
     assert_eq!(inside(&t, ARMORY_2), [recruit]);

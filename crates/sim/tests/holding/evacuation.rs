@@ -20,7 +20,7 @@ const TILES: [Vec2; 6] = [
 
 /// How far an idle unit steps off another in its first tick: a stride's first step, 6.40625 su
 /// (`systems/units.md > StrideMovement`; the push-apart is walked like any walk).
-const SEPARATE_SPEED: f32 = 6.41;
+const SEPARATE_SPEED: f32 = per_sec(102.56);
 
 /// Player 1's Recruits ordered into [`A1`] at tick 2, run until they all are in; they are in the order they went in,
 /// longest inside first.
@@ -28,7 +28,7 @@ fn fill(t: &mut TestSim, recruits: &[ObjectId]) -> Vec<ObjectId> {
     t.at(2, P1, enter(recruits, A1));
     run_checked(t, 2);
     while inside(t, A1).len() < recruits.len() {
-        assert!(t.sim().tick() < 200, "{} are in", inside(t, A1).len());
+        assert!(t.sim().tick() < 400, "{} are in", inside(t, A1).len());
         step_checked(t);
     }
     inside(t, A1)
@@ -138,12 +138,12 @@ fn ten_recruits_appear_on_the_armorys_tiles_at_once_then_spread() {
     }
     let stacked = overlapping(&t, &order);
     assert_eq!(stacked.len(), 4, "two on each of the first four tiles: {stacked:?}");
-    until_apart(&mut t, &order, 8);
+    until_apart(&mut t, &order, 16);
     for &unit in &order {
         let pos = t.sim().object(unit).unwrap().pos;
         assert!(on_footprint(pos), "{unit:?} at {pos}");
     }
-    idle_where_they_are(&mut t, &order, 32);
+    idle_where_they_are(&mut t, &order, 64);
     assert!(t.sim().player(P1).is_some_and(|p| !p.is_defeated()));
 }
 
@@ -185,14 +185,14 @@ fn evacuees_appear_inside_the_footprint_whatever_stands_round_it() {
     let o = t.sim().object(leaving).unwrap();
     assert_eq!(o.mover.as_ref().unwrap().exit, None, "out of a doorway that is gone");
     let enemy_at = t.sim().object(enemy).unwrap().pos;
-    until_apart(&mut t, nine, 8);
+    until_apart(&mut t, nine, 16);
     round.extend_from_slice(nine);
     assert_eq!(overlapping(&t, &round), [], "nothing overlaps");
     for &unit in nine {
         assert!(on_footprint(t.sim().object(unit).unwrap().pos));
     }
     assert_eq!(t.sim().object(enemy).unwrap().pos, enemy_at);
-    run_for(&mut t, 32);
+    run_for(&mut t, 64);
 }
 
 /// None may land on terrain units can't stand on: the Armory's north-west tile is of a map's own preset, buildable but
@@ -228,14 +228,14 @@ fn no_evacuee_lands_on_ground_it_cant_stand_on() {
             "{unit:?} at {pos}, not on {tile}"
         );
     }
-    until_apart(&mut t, &order, 8);
+    until_apart(&mut t, &order, 16);
     // Off the paved tile (x 768..832, y 640..704) all the while, and still on the footprint.
     for &unit in &order {
         let pos = t.sim().object(unit).unwrap().pos;
         let off_paving = pos.x - HALF.x >= 832.0 || pos.y - HALF.y >= 704.0;
         assert!(on_footprint(pos) && off_paving, "{unit:?} at {pos}");
     }
-    idle_where_they_are(&mut t, &order, 32);
+    idle_where_they_are(&mut t, &order, 64);
 }
 
 /// Before the defeat check (`economy::defeat`, at the end of the economy phase): with the Armory, player 1's last
@@ -258,5 +258,5 @@ fn evacuees_come_out_before_their_owner_is_defeated() {
     }
     let lost = (t.events().iter()).any(|(_, e)| matches!(e, SimEvent::Removed(unit) if order.contains(unit)));
     assert!(!lost);
-    run_for(&mut t, 32);
+    run_for(&mut t, 64);
 }

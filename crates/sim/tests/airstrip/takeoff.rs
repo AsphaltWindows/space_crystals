@@ -14,14 +14,17 @@ fn along_the_runway(t: &mut TestSim, sparrow: ObjectId) -> Tick {
     let mut ticks = 0;
     let mut was = (pos(t, sparrow), speed(t, sparrow));
     while t.mover(sparrow.0).takeoff.is_some() {
-        assert!(ticks < 40, "still on its run at {}", pos(t, sparrow));
+        assert!(ticks < 80, "still on its run at {}", pos(t, sparrow));
         step_checked(t);
         ticks += 1;
         let (at, now) = (pos(t, sparrow), speed(t, sparrow));
         if t.mover(sparrow.0).takeoff.is_some() {
             assert!(near(at.y, START.y, 1e-3), "tick {ticks}: {at}");
             assert!(near(heading(t, sparrow).x, -1.0, 1e-6), "tick {ticks}: it turned");
-            assert!(near(now, (was.1 + 0.5).min(MAX_SPEED), 1e-3), "tick {ticks}: {now}");
+            assert!(
+                near(now, (was.1 + per_sec2(128.0)).min(MAX_SPEED), 1e-3),
+                "tick {ticks}: {now}"
+            );
             assert!(near(was.0.x - at.x, now, 1e-3), "tick {ticks}: flew {}", was.0.x - at.x);
             assert!(was.0.x > C_END.x, "tick {ticks}: on its run past C");
         }
@@ -31,10 +34,10 @@ fn along_the_runway(t: &mut TestSim, sparrow: ObjectId) -> Tick {
 }
 
 /// The takeoff to a rally point. Player 1 sets the Airstrip's rally point north-east of it and queues a Sparrow (Q),
-/// which reserves the Recruit inside the longest. 320 ticks on, that Recruit comes out the Sparrow (the same object),
+/// which reserves the Recruit inside the longest. 20 s on, that Recruit comes out the Sparrow (the same object),
 /// over the runway's B end, its 40 × 40 wholly over the runway and against B, facing C, flying at IdleSpeed, on its
 /// takeoff run. Along the runway it flies straight toward C, speeding up to MaxSpeed; once its centre is past C its run
-/// is over, 28 ticks on, and it turns about for its rally point, which it reaches (its Move completes) and circles.
+/// is over, 56 ticks on, and it turns about for its rally point, which it reaches (its Move completes) and circles.
 #[test]
 fn a_sparrow_appears_over_the_b_end_takes_off_toward_c_and_flies_to_its_rally_point() {
     let (mut t, order) = filled(2);
@@ -48,7 +51,7 @@ fn a_sparrow_appears_over_the_b_end_takes_off_toward_c_and_flies_to_its_rally_po
     assert_eq!(
         tick,
         start + FRAMES - 1,
-        "trained in 320 frames, the tick of the command counting"
+        "trained in 20 s, the tick of the command counting"
     );
     assert_eq!(sparrow, order[0]);
     let o = t.sim().object(sparrow).expect("out");
@@ -64,18 +67,18 @@ fn a_sparrow_appears_over_the_b_end_takes_off_toward_c_and_flies_to_its_rally_po
     );
     assert_eq!(inside(&t, A1), [order[1]]);
 
-    assert_eq!(along_the_runway(&mut t, sparrow), 28);
+    assert_eq!(along_the_runway(&mut t, sparrow), 56);
     assert!(pos(&t, sparrow).x < C_END.x, "past C: {}", pos(&t, sparrow));
     assert!(near(speed(&t, sparrow), MAX_SPEED, 1e-3));
     let mut turned = false;
     while current(&t, sparrow).is_some() {
-        assert!(t.sim().tick() < tick + 16 * 30, "on its way at {}", pos(&t, sparrow));
+        assert!(t.sim().tick() < tick + secs(30.0), "on its way at {}", pos(&t, sparrow));
         step_checked(&mut t);
         turned |= heading(&t, sparrow).x > 0.0;
     }
     assert!(turned, "it turned about for its rally point");
     assert!(pos(&t, sparrow).distance(RALLY) <= IDLE_RADIUS + 1.0);
-    run_for(&mut t, 16 * 15);
+    run_for(&mut t, secs(15.0));
     assert!(near(pos(&t, sparrow).distance(RALLY), IDLE_RADIUS, 1.0), "circling it");
     assert!(near(speed(&t, sparrow), IDLE_SPEED, 1e-3));
 }
@@ -93,9 +96,9 @@ fn with_no_rally_point_it_circles_2_grid_units_past_the_c_end() {
     assert_eq!(pos(&t, sparrow), START);
     assert_eq!(t.mover(sparrow.0).orbit, Some(CIRCLE));
     assert_eq!((current(&t, sparrow), queued(&t, sparrow)), (None, vec![]), "idle");
-    assert_eq!(along_the_runway(&mut t, sparrow), 28);
-    run_for(&mut t, 16 * 15);
-    for _ in 0..16 * 10 {
+    assert_eq!(along_the_runway(&mut t, sparrow), 56);
+    run_for(&mut t, secs(15.0));
+    for _ in 0..secs(10.0) {
         step_checked(&mut t);
         assert!(
             near(pos(&t, sparrow).distance(CIRCLE), IDLE_RADIUS, 1.0),
@@ -122,7 +125,7 @@ fn a_sparrow_takes_off_while_its_recruits_wait_at_the_doorway() {
     let start = t.sim().tick() + 1;
     t.at(start, P1, release(&[A1], RecruitKind::Plain));
     t.at(start, P1, train(&[A1], RecruitKind::Plain));
-    run_checked(&mut t, start + 8);
+    run_checked(&mut t, start + 16);
     assert_eq!(exits(&t).iter().map(|&(_, unit)| unit).collect::<Vec<_>>(), [order[0]]);
     let in_doorway = t.sim().object(order[0]).expect("out");
     assert_eq!(
@@ -130,18 +133,18 @@ fn a_sparrow_takes_off_while_its_recruits_wait_at_the_doorway() {
         Some(A1),
         "in the doorway"
     );
-    t.at(start + 9, P1, eject_all(&[A1]));
+    t.at(start + 17, P1, eject_all(&[A1]));
     let (tick, sparrow) = until_produced(&mut t, FRAMES + 8);
     assert_eq!(
         tick,
-        start + 4 + FRAMES - 1,
-        "the Release's 4 frames, then its 320, the command's tick counting"
+        start + secs(0.25) + FRAMES - 1,
+        "the Release's 0.25 s, then its 20 s, the command's tick counting"
     );
     assert_eq!(sparrow, order[1]);
     assert_eq!(pos(&t, sparrow), START);
     assert_eq!(inside(&t, A1), [order[2], order[3]], "ejected, waiting for the doorway");
     along_the_runway(&mut t, sparrow);
-    run_for(&mut t, 16 * 5);
+    run_for(&mut t, secs(5.0));
     assert_eq!(inside(&t, A1), [order[2], order[3]], "still waiting");
     assert_eq!(exits(&t).len(), 1);
     assert!(

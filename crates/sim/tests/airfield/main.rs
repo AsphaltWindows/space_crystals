@@ -31,6 +31,7 @@ struct AircraftState {
     landing: Option<sc_sim::landing::Landing>,
 }
 use sc_sim::testing::{ScenarioBuilder, TestSim};
+use sc_sim::units::secs;
 use sc_sim::{
     Command, DebugCommand, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, ProductionCommand, Reject, Sim,
     SimEvent, SpawnAt, Target, Tick, TilePos, Vec2,
@@ -44,7 +45,7 @@ const HORNET: ObjectKind = ObjectKind::Hornet;
 /// (`factions/gdo/units/hornet.md > Placeholder stats`).
 const COST: u32 = 150;
 const SUPPLIES: u32 = 2;
-const FRAMES: Tick = 320;
+const FRAMES: Tick = secs(20.0);
 /// `factions/gdo/units/hornet.md > AttackAttributes`: the Hornet's Ammo and missile damage.
 const AMMO: u32 = 5;
 const DAMAGE: f32 = 45.0;

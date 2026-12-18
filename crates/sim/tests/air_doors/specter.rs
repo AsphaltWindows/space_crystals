@@ -7,11 +7,11 @@ use super::*;
 
 const SPECTER: ObjectKind = ObjectKind::Specter;
 const SPECTER_PRICE: u32 = 200;
-const SPECTER_FRAMES: Tick = 400;
+const SPECTER_FRAMES: Tick = secs(25.0);
 /// Its bomb's fall, its time at an air door and its rearming, ticks.
-const FALL: Tick = 24;
-const AT_DOOR: u32 = 24;
-const REARM: Tick = 160;
+const FALL: Tick = secs(1.5);
+const AT_DOOR: u32 = secs(1.5);
+const REARM: Tick = secs(10.0);
 /// Player 1's Vault and Chemical Plant, in [`base`]'s Tunnel's Tier 3 area, clear of [`hangar_scenario`]'s buildings.
 const VAULT_AT: TilePos = TilePos::new(16, 11);
 const PLANT_AT: TilePos = TilePos::new(8, 11);
@@ -88,7 +88,7 @@ fn blasts(t: &TestSim) -> Vec<(Tick, Vec2)> {
 fn drop_on(t: &mut TestSim, kind: OrderKind) -> (Tick, Vec2, Vec2, Tick) {
     t.at(3, P1, order(&[BOMBER], kind));
     while launches(t, BOMBER).is_empty() {
-        assert!(t.sim().tick() < 800, "it drops its bomb");
+        assert!(t.sim().tick() < 1600, "it drops its bomb");
         step_checked(t);
     }
     let [launch] = launches(t, BOMBER)[..] else {
@@ -98,10 +98,10 @@ fn drop_on(t: &mut TestSim, kind: OrderKind) -> (Tick, Vec2, Vec2, Tick) {
 }
 
 /// Ordered to attack a Guard, the Specter flies over it and drops its one bomb, from within its Range of 1 grid
-/// unit; the bomb lands 24 ticks after its release on the point locked, and hits the Guard there then, not before.
+/// unit; the bomb lands 1.5 s after its release on the point locked, and hits the Guard there then, not before.
 /// The Specter has no ammo left.
 #[test]
-fn its_bomb_lands_24_ticks_after_its_release() {
+fn its_bomb_lands_1_5_s_after_its_release() {
     let mut t = bomb_run(GUARD_AT);
     let (tick, from, to, lands_at) = drop_on(&mut t, OrderKind::Attack(TARGET));
     assert_eq!(lands_at, tick + FALL, "a fixed fall");
@@ -132,7 +132,7 @@ fn a_target_that_leaves_the_circle_in_time_is_missed() {
     assert!(hits_on(&t, TARGET).is_empty(), "{:?}", hits_on(&t, TARGET));
 }
 
-/// Attack Ground: ordered at the Guard's point, it drops its bomb there, which lands 24 ticks later and hits the Guard
+/// Attack Ground: ordered at the Guard's point, it drops its bomb there, which lands 1.5 s later and hits the Guard
 /// standing on it.
 #[test]
 fn it_bombs_the_ground() {
@@ -173,8 +173,8 @@ fn a_building_under_its_circle_takes_far_more() {
 }
 
 /// Out of ammo after its bomb, it flies to its own Tier 3 Tunnel, holds still over the air entry door for its
-/// 24-tick descent, an air unit on the map meanwhile, and goes in; there the Vault rearms it in 160 ticks. Ejected, it
-/// comes out of the air exit door armed, rising for 24 ticks.
+/// 1.5 s descent, an air unit on the map meanwhile, and goes in; there the Vault rearms it in 10 s. Ejected, it
+/// comes out of the air exit door armed, rising for 1.5 s.
 #[test]
 fn out_of_ammo_it_lands_in_its_tier_3_tunnel_rearms_and_comes_out_armed() {
     let mut t = bomb_run(GUARD_AT);
@@ -198,13 +198,13 @@ fn out_of_ammo_it_lands_in_its_tier_3_tunnel_rearms_and_comes_out_armed() {
     let inside_ammo = |t: &TestSim| ammo(&t.sim().held_unit(BOMBER).expect("inside").object);
     assert_eq!(inside_ammo(&t), 0);
     while inside_ammo(&t) == 0 {
-        assert!(t.sim().tick() < went_in + 400, "rearmed");
+        assert!(t.sim().tick() < went_in + 800, "rearmed");
         step_checked(&mut t);
     }
     assert_eq!(
         t.sim().tick() - went_in + 1,
         REARM,
-        "rearmed in 160 ticks from the tick it went in"
+        "rearmed in 10 s from the tick it went in"
     );
     let out = t.sim().tick() + 1;
     t.at(out, P1, eject(T1, SPECTER));
@@ -238,7 +238,7 @@ fn a_phantom_hits_it_while_it_lands_and_lifts_off() {
     let down = t.sim().tick();
     t.at(down + 1, P2, order(&[phantom], OrderKind::Attack(specter)));
     while entries(&t, T1).is_empty() {
-        assert!(t.sim().tick() < down + 100, "it goes in");
+        assert!(t.sim().tick() < down + 200, "it goes in");
         step_checked(&mut t);
     }
     let went_in = entries(&t, T1)[0].0;
@@ -268,7 +268,7 @@ fn a_phantom_hits_it_while_it_lands_and_lifts_off() {
 }
 
 /// The Aerospace Assembly's W: refused without a Vault or without a Chemical Plant; with both, it trains a Specter in
-/// 400 frames for 200 Space Crystals, into the network, armed.
+/// 25 s for 200 Space Crystals, into the network, armed.
 #[test]
 fn the_aerospace_assembly_trains_a_specter_behind_a_vault_and_a_chemical_plant() {
     let with = |vault: bool, plant: bool| {
@@ -300,7 +300,7 @@ fn the_aerospace_assembly_trains_a_specter_behind_a_vault_and_a_chemical_plant()
     run_checked(&mut t, start);
     assert_eq!(bank(&t, P1), BANK - SPECTER_PRICE, "paid at the click");
     run_checked(&mut t, start + SPECTER_FRAMES - 2);
-    assert!(produced(&t, AA).is_empty(), "not before its 400 frames");
+    assert!(produced(&t, AA).is_empty(), "not before its 25 s");
     step_checked(&mut t);
     let [(tick, specter)] = produced(&t, AA)[..] else {
         panic!("one Specter: {:?}", produced(&t, AA));
@@ -354,7 +354,7 @@ fn drop_then(t: &mut TestSim, first: OrderKind, then: &[OrderKind]) -> (Tick, Ve
         t.at(3, P1, queued(&[BOMBER], kind));
     }
     while launches(t, BOMBER).is_empty() {
-        assert!(t.sim().tick() < 800, "it drops its bomb");
+        assert!(t.sim().tick() < 1600, "it drops its bomb");
         step_checked(t);
     }
     launches(t, BOMBER)[0]
@@ -425,7 +425,7 @@ fn its_target_surviving_it_never_flies_the_move_and_stays_inside_rearmed() {
     assert!(t.sim().object(TARGET).is_some(), "it survived");
     assert!(idle_inside(&t), "its orders wiped");
     let inside = t.sim().tick();
-    run_checked(&mut t, inside + REARM + 200);
+    run_checked(&mut t, inside + REARM + 400);
     assert!(exits(&t, T1).is_empty(), "it stays inside");
     assert_eq!(ammo(&t.sim().held_unit(BOMBER).expect("inside").object), 1, "rearmed");
     assert!(idle_inside(&t));
@@ -484,7 +484,7 @@ fn unarmed_with_no_tier_3_tunnel_it_drops_an_attack_and_flies_the_next_order() {
         OrderKind::AttackGround(GROUND),
         &[OrderKind::Attack(TARGET), move_to()],
     );
-    let seen = orders_until(&mut t, |t| t.sim().tick() > lands_at + 600);
+    let seen = orders_until(&mut t, |t| t.sim().tick() > lands_at + 1200);
     assert_eq!(seen, [move_to()], "the Attack dropped as it would start");
     let dropped: Vec<SimEvent> = (t.events().iter())
         .filter(|(_, e)| matches!(e, SimEvent::OrderDropped { .. }))
@@ -538,7 +538,7 @@ fn idle(t: &TestSim) -> bool {
 fn unarmed_with_no_tier_3_tunnel_a_plain_attack_stops_its_move_and_is_dropped_and_it_circles() {
     let (mut t, lands_at) = unarmed_with_no_tier_3();
     t.at(lands_at + 1, P1, order(&[BOMBER], move_to()));
-    let at = lands_at + 40;
+    let at = lands_at + 80;
     run_checked(&mut t, at - 1);
     assert_eq!(current(&t), Some(move_to()), "on its Move");
     assert_eq!(gate(&t, P1, order(&[BOMBER], OrderKind::Attack(TARGET))), Ok(()));
@@ -550,7 +550,7 @@ fn unarmed_with_no_tier_3_tunnel_a_plain_attack_stops_its_move_and_is_dropped_an
     assert!((at..=at + 1).contains(&feedback[0].0), "as it starts: {feedback:?}");
     assert!(idle(&t), "the Move gone with it");
     let there = object(&t, BOMBER).pos;
-    run_checked(&mut t, at + 400);
+    run_checked(&mut t, at + 800);
     assert!(idle(&t));
     let o = object(&t, BOMBER);
     assert!(
@@ -584,7 +584,7 @@ fn a_lone_specter_loses_a_target_inside_its_turning_circle_during_its_loop_and_d
     let guard = Vec2::new(574.0, 520.0);
     let mut t = bomb_run(guard);
     t.at(3, P1, order(&[BOMBER], OrderKind::Attack(TARGET)));
-    run_checked(&mut t, 200);
+    run_checked(&mut t, 400);
     assert!(launches(&t, BOMBER).is_empty(), "no bomb: {:?}", launches(&t, BOMBER));
     assert_eq!(ammo(object(&t, BOMBER)), 1, "still armed");
     let orders = object(&t, BOMBER).orders.as_ref().expect("a unit has orders");
@@ -684,7 +684,7 @@ fn return_to_base_with_a_vault_it_comes_back_out_armed() {
     }
     let inside_ammo = |t: &TestSim| ammo(&t.sim().held_unit(BOMBER).expect("inside").object);
     while inside_ammo(&t) == 0 {
-        assert!(t.sim().tick() < press + 2400, "rearmed");
+        assert!(t.sim().tick() < press + 4800, "rearmed");
         step_checked(&mut t);
     }
     let out = t.sim().tick() + 1;

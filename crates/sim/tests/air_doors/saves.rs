@@ -20,10 +20,10 @@ fn a_game_with_phantoms_rising_and_descending_goes_on_alike_after_a_save_and_in_
         t.at(done + 1, P1, eject(T1, PHANTOM));
     }
     let (first, second) = (id(7), id(8));
-    t.at(done + 60, P1, order(&[first, second], OrderKind::Enter(T1)));
+    t.at(done + 120, P1, order(&[first, second], OrderKind::Enter(T1)));
     let mut saves: Vec<(Tick, Sim)> = Vec::new();
     let mut stages = [false; 4];
-    while t.sim().tick() < done + 400 {
+    while t.sim().tick() < done + 800 {
         let tick = t.sim().tick();
         let sim = t.sim();
         let rising_now = sim
@@ -35,12 +35,12 @@ fn a_game_with_phantoms_rising_and_descending_goes_on_alike_after_a_save_and_in_
             .filter(|o| network::door_lift(o).is_some() && o.mover.as_ref().is_some_and(|m| m.rise.is_none()))
             .count();
         let at_stage = [
-            tick == 100,
+            tick == 200,
             tick == done + 1 || rising_now == 2 && !stages[1],
             descending_now == 1 && !stages[2],
-            tick == done + 399,
+            tick == done + 799,
         ];
-        if at_stage.iter().any(|&now| now) || [done + 9, done + 70].contains(&tick) {
+        if at_stage.iter().any(|&now| now) || [done + 17, done + 140].contains(&tick) {
             for (seen, now) in stages.iter_mut().zip(at_stage) {
                 *seen |= now;
             }
@@ -64,7 +64,11 @@ fn a_game_with_phantoms_rising_and_descending_goes_on_alike_after_a_save_and_in_
     let made: Vec<ObjectId> = produced(&t, AA).iter().map(|&(_, unit)| unit).collect();
     assert_eq!(made, [first, second, id(9)]);
     let out: Vec<Tick> = exits(&t, T1).iter().map(|&(tick, _)| tick).collect();
-    assert_eq!(out, [done + 1, done + 9, done + 17], "one every 8 ticks");
+    assert_eq!(
+        out,
+        [done + 1, done + 1 + DOOR_RATE, done + 1 + 2 * DOOR_RATE],
+        "one every 0.5 s"
+    );
     assert_eq!(inside(&t), [first, second], "both back in");
     let replay: Replay = serde_json::from_str(&serde_json::to_string(t.replay()).unwrap()).unwrap();
     assert_eq!(replay.run().state_hash(), t.sim().state_hash());
