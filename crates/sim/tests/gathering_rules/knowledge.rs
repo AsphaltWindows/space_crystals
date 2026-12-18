@@ -64,7 +64,7 @@ fn only_a_known_uncovered_patch_is_one_to_go_on_to() {
     for known in [Known::Never, Known::FromTheStart, Known::Remembered, Known::Plated] {
         let mut t = field(known);
         gather(&mut t, 3, P1, &[3], 1);
-        run_to(&mut t, 100, "A is mined out", |t| !exists(t, 1));
+        run_to(&mut t, 200, "A is mined out", |t| !exists(t, 1));
         let sight = t.sim().vision().player(P1).expect("player 1");
         assert!(!t.sim().is_visible(P1, object(&t, 4)), "{known:?}: F is out of sight");
         assert_eq!(
@@ -79,7 +79,7 @@ fn only_a_known_uncovered_patch_is_one_to_go_on_to() {
                 Some(OrderKind::Gather(id(4))),
                 "{known:?}: on to F, after the delivery"
             );
-            run_to(&mut t, 300, "it mines F", |t| mines(t, 3, 4));
+            run_to(&mut t, 600, "it mines F", |t| mines(t, 3, 4));
             continue;
         }
         assert_eq!(
@@ -87,9 +87,9 @@ fn only_a_known_uncovered_patch_is_one_to_go_on_to() {
             (Some(OrderKind::Gather(id(1))), Some(GatherPhase::ToDropOff)),
             "{known:?}: nothing found, it delivers before its Gather ends"
         );
-        run_to(&mut t, 200, "it idles", |t| order(t, 3).is_none());
+        run_to(&mut t, 400, "it idles", |t| order(t, 3).is_none());
         assert_eq!(bank(&t, P1), BANK + LOAD, "{known:?}");
-        t.run(100);
+        t.run(200);
         assert_eq!(order(&t, 3), None, "{known:?}");
     }
 }
@@ -120,12 +120,17 @@ fn a_plate_placed_on_a_patch_a_drone_mines_goes_down_and_the_drone_moves_on() {
         construct(ConstructionCommand::Construct(ObjectKind::ExtractionPlate)),
     );
     gather(&mut t, 1, P1, &[4], 1);
-    run_to(&mut t, 2000, "the plate is ready", |t| {
+    run_to(&mut t, 4000, "the plate is ready", |t| {
         object(t, 6).constructor.and_then(|c| c.ready()).is_some()
     });
-    run_to(&mut t, 200, "the Drone is half-way through a mining of A", |t| {
-        matches!(phase(t, 4), Some(GatherPhase::Mining { done: 16, load: None }))
-            && order(t, 4) == Some(OrderKind::Gather(id(1)))
+    run_to(&mut t, 400, "the Drone is half-way through a mining of A", |t| {
+        matches!(
+            phase(t, 4),
+            Some(GatherPhase::Mining {
+                done: HALF_MINING,
+                load: None
+            })
+        ) && order(t, 4) == Some(OrderKind::Gather(id(1)))
     });
     let place = PlayerCommand {
         player: P2,
@@ -152,7 +157,7 @@ fn a_plate_placed_on_a_patch_a_drone_mines_goes_down_and_the_drone_moves_on() {
     assert!(!is_mining(&t, 4), "the mining is interrupted");
     assert_eq!(load(&t, 4), 0, "and collects nothing");
     assert_eq!(order(&t, 4), Some(OrderKind::Gather(id(2))), "on to B");
-    run_to(&mut t, 100, "it mines B", |t| mines(t, 4, 2));
+    run_to(&mut t, 200, "it mines B", |t| mines(t, 4, 2));
     assert!(remaining(&t, 1) <= before, "only the plate mines A now");
     assert_eq!(deliveries(&t).len(), delivered);
 }

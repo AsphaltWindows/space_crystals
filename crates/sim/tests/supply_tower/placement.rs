@@ -1,5 +1,5 @@
 //! The Supply Tower in the game: `factions/gdo/structures/deployment_center.md > Constructs` (a Supply Tower costs 150
-//! Space Crystals and 320 frames, a placeholder), `factions/gdo/economy.md > SupplyTower > On Placement` and
+//! Space Crystals and 20 seconds, a placeholder), `factions/gdo/economy.md > SupplyTower > On Placement` and
 //! `factions/gdo/economy.md > SupplyTower > Produces`.
 
 use sc_sim::ProductionCommand;
@@ -34,7 +34,7 @@ fn the_deployment_center_constructs_a_tower_once_a_radar_station_stands() {
     assert_eq!(banks(&t, P1).0, 5000 - TOWER_COST);
 }
 
-/// `factions/gdo/economy.md > SupplyTower > On Placement`: placed 320 frames after its Construct, the Tower comes with
+/// `factions/gdo/economy.md > SupplyTower > On Placement`: placed 20 seconds after its Construct, the Tower comes with
 /// a Supply Chopper of player 1's in the same tick, down on its spot (its centre, a placeholder), attached to it, idle,
 /// at full HP, carrying nothing; the bank paid the Tower's 150 alone. It stays there.
 #[test]
@@ -50,7 +50,7 @@ fn placing_a_tower_brings_its_free_attached_chopper() {
         (attached(&t, chopper), carried(&t, chopper), doing(&t, chopper)),
         (Some(tower), 0, None)
     );
-    t.run(100);
+    t.run(200);
     assert!(down_on(&t, chopper, tower), "it stays");
     assert_eq!(t.pos(chopper), spot(&t, tower));
 }
@@ -79,7 +79,7 @@ fn the_tower_trains_choppers_over_its_centre() {
     };
     step_until(&mut t, 2 * CHOPPER_TICKS, "trained", |t| !produced(t).is_empty());
     let (tick, chopper) = produced(&t)[0];
-    assert_eq!(tick, queued_at + CHOPPER_TICKS - 1, "160 frames");
+    assert_eq!(tick, queued_at + CHOPPER_TICKS - 1, "10 seconds");
     let o = object(&t, chopper);
     assert_eq!((o.kind, o.owner, o.pos), (CHOPPER, Some(P1), object(&t, tower).pos));
     assert_eq!(
@@ -97,7 +97,7 @@ fn the_tower_trains_choppers_over_its_centre() {
     next(&mut t, train);
     step_until(&mut t, 2 * CHOPPER_TICKS, "trained", |t| produced(t).len() == 2);
     let second = produced(&t)[1].1;
-    step_until(&mut t, 400, "at the rally point", |t| {
+    step_until(&mut t, 800, "at the rally point", |t| {
         object(t, second).pos.distance(rally) < 2.0
     });
 }

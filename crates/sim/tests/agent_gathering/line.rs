@@ -9,11 +9,11 @@ const P2: PlayerId = PlayerId(2);
 /// Six Agents on one Tunnel queue at the hatch and all eventually deliver; none idles with a load. With the patch 3
 /// grid units from the hatch, for ten minutes: every Agent goes on delivering, in the order they come within reach
 /// ([`watch`]), and an Agent within reach never stands at a free hatch beyond the tick the one before it finishes
-/// in. The Tunnel takes in 11.33 Space Crystals per second over the last five minutes (with 64 frames of mining; 11.5
+/// in. The Tunnel takes in 11.33 Space Crystals per second over the last five minutes (with 128 frames of mining; 11.5
 /// or more with 80): within the check's 15% of saturated.
 #[test]
 fn six_agents_queue_at_one_hatch_and_all_deliver() {
-    const TICKS: Tick = 10 * 60 * 16;
+    const TICKS: Tick = 10 * 60 * TICKS_PER_SECOND;
     let mut t = field(6, 3).start();
     let agents = agents(6);
     gather(&mut t, 1, &agents, 2);
@@ -26,7 +26,7 @@ fn six_agents_queue_at_one_hatch_and_all_deliver() {
         // None is left out for long: each delivers in every stretch of two minutes.
         let longest = mine.windows(2).map(|pair| pair[1] - pair[0]).max().unwrap_or(TICKS);
         assert!(
-            longest <= 2 * 60 * 16,
+            longest <= 2 * 60 * TICKS_PER_SECOND,
             "Agent {n} went {longest} ticks without a delivery"
         );
         assert_eq!(order(&t, n), Some(OrderKind::Gather(id(2))), "none idles");
@@ -41,7 +41,7 @@ fn six_agents_queue_at_one_hatch_and_all_deliver() {
 }
 
 /// An Agent waiting in line at the hatch keeps waiting, and delivers when its turn comes. Three Agents with loads
-/// come to the hatch together: the first to come within reach unloads, the others wait their 64 and 128 frames and
+/// come to the hatch together: the first to come within reach unloads, the others wait their 128 and 256 frames and
 /// more without moving, and unload in the order they came.
 #[test]
 fn an_agent_in_line_keeps_waiting_and_delivers_when_its_turn_comes() {
@@ -59,7 +59,7 @@ fn an_agent_in_line_keeps_waiting_and_delivers_when_its_turn_comes() {
     let agents = [4, 5, 6];
     gather(&mut t, 1, &[4, 6], 2);
     gather(&mut t, 1, &[5], 3);
-    let first = run_to(&mut t, 400, "one unloads", |t| {
+    let first = run_to(&mut t, 800, "one unloads", |t| {
         agents.iter().any(|&n| is_unloading(t, n))
     });
     let watched = watch(&mut t, 3 * DROP_OFF, &agents, &[1]);
@@ -100,12 +100,12 @@ fn an_agent_blocked_from_the_hatch_presses_on_and_never_gives_up() {
     t.order_at(1, P1, &guards, OrderKind::Hold, false);
     gather(&mut t, 1, &[3], 2);
     // Jammed behind the Guards (`Mover::is_stationary`).
-    let blocked = |t: &TestSim| phase(t, 3) == Some(GatherPhase::ToDropOff) && t.mover(3).blocked_ticks >= 8;
-    run_to(&mut t, 600, "it is blocked short of the hatch", blocked);
+    let blocked = |t: &TestSim| phase(t, 3) == Some(GatherPhase::ToDropOff) && t.mover(3).blocked_ticks >= 16;
+    run_to(&mut t, 1200, "it is blocked short of the hatch", blocked);
     assert!(gap_to_hatch(&t, 3, 1) > REACH);
     // A minute of it: it is on its way all along, but for the tick each leg fails in.
     let mut legs = 0;
-    for _ in 0..60 * 16 {
+    for _ in 0..60 * TICKS_PER_SECOND {
         let was = t.status(3);
         t.step();
         let now = t.status(3);
@@ -135,7 +135,7 @@ fn an_agent_blocked_from_the_hatch_presses_on_and_never_gives_up() {
     for &guard in &guards {
         t.debug_at(now + 1, DebugCommand::Remove { id: guard });
     }
-    let unloading = run_to(&mut t, 100, "it unloads", |t| is_unloading(t, 3));
+    let unloading = run_to(&mut t, 200, "it unloads", |t| is_unloading(t, 3));
     t.run(DROP_OFF);
     assert_eq!(deliveries(&t), [(unloading + DROP_OFF - 1, 3, 1, LOAD)]);
 }
@@ -154,7 +154,7 @@ fn only_the_leg_to_a_hatch_presses_on() {
     gather(&mut t, 1, &[3], 2);
     t.order_at(1, P2, &[id(5)], OrderKind::Gather(id(2)), false);
     let mut seen = [0; 3];
-    for _ in 0..600 {
+    for _ in 0..1200 {
         t.step();
         for (n, hatch) in [(3, true), (5, false)] {
             if t.status(n) != MoveStatus::Moving {
@@ -166,7 +166,7 @@ fn only_the_leg_to_a_hatch_presses_on() {
         }
     }
     assert!(
-        seen.iter().all(|&ticks| ticks > 20),
+        seen.iter().all(|&ticks| ticks > 40),
         "legs to the patch, to the node and to the hatch: {seen:?}"
     );
 }
@@ -199,7 +199,7 @@ fn an_agent_stands_at_the_hatch_square_however_the_tunnel_is_turned() {
             "{rotation:?} {flip_h}"
         );
         gather(&mut t, 1, &[3], 2);
-        run_to(&mut t, 600, "it unloads", |t| is_unloading(t, 3));
+        run_to(&mut t, 1200, "it unloads", |t| is_unloading(t, 3));
         let gap = gap_to_hatch(&t, 3, 1);
         assert!(gap <= REACH, "{rotation:?} {flip_h}: {gap} su from the hatch");
         // Against the wall, in front of the square or beside it by no more than the reach.

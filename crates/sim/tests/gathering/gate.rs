@@ -89,7 +89,7 @@ fn the_gate_rejects_invalid_worker_commands_and_they_change_nothing() {
     // The plate mines its patch whatever the Drones do, and the Drone never turns to the plated patch: with the
     // enemy on patch 1 it waits.
     t.at(5, P2, order_of(P2, &[8], OrderKind::Gather(id(1))).command);
-    t.run(120);
+    t.run(240);
     assert!(remaining(&t, 2) < 1500, "the plate mined");
     assert_eq!(order(&t, 5), Some(OrderKind::Gather(id(1))));
     assert_eq!(order(&t, 8), Some(OrderKind::Gather(id(1))));

@@ -4,7 +4,7 @@
 use sc_sim::scenario::{DEFAULT_DELIVERY_INTERVAL, DEFAULT_DELIVERY_SIZE, DEFAULT_STARTING_AMOUNT};
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
-    DebugCommand, ObjectId, ObjectKind, ResourceState, Sim, SimEvent, SpawnAt, SpawnSettings, TilePos, scenarios,
+    DebugCommand, ObjectId, ObjectKind, ResourceState, Sim, SimEvent, SpawnAt, SpawnSettings, TilePos, scenarios, secs,
 };
 
 fn tile(x: i32, y: i32) -> SpawnAt {
@@ -47,9 +47,9 @@ fn delivered_at(tick: u32) -> (u32, SimEvent) {
 }
 
 #[test]
-fn an_empty_station_delivers_first_at_tick_960() {
+fn an_empty_station_delivers_first_after_60_seconds() {
     let interval = DEFAULT_DELIVERY_INTERVAL;
-    assert_eq!(interval, 960); // 60 s at 16 ticks per second (placeholders).
+    assert_eq!(interval, secs(60.0)); // 60 s (placeholders).
     let mut t = station_test();
     assert_eq!(supplies(&t), (0, Some(interval)));
     t.step();
@@ -58,8 +58,8 @@ fn an_empty_station_delivers_first_at_tick_960() {
     assert_eq!(supplies(&t), (0, Some(1)));
     assert!(t.events().is_empty());
     t.step();
-    assert_eq!(t.events(), [delivered_at(960)]);
-    assert_eq!(t.sim().events(), [delivered_at(960).1]);
+    assert_eq!(t.events(), [delivered_at(interval)]);
+    assert_eq!(t.sim().events(), [delivered_at(interval).1]);
     assert_eq!(supplies(&t), (DEFAULT_DELIVERY_SIZE, None));
 }
 
@@ -165,7 +165,10 @@ fn objects_spawned_by_a_command_are_first_updated_in_the_next_tick() {
     t.step();
     assert_eq!(supplies(&t), (0, Some(DEFAULT_DELIVERY_INTERVAL - 1)));
     t.run_until(spawned_in + DEFAULT_DELIVERY_INTERVAL);
-    assert_eq!(t.events().last(), Some(&delivered_at(spawned_in + 960)));
+    assert_eq!(
+        t.events().last(),
+        Some(&delivered_at(spawned_in + DEFAULT_DELIVERY_INTERVAL))
+    );
     assert_eq!(t.events().len(), 2);
 }
 

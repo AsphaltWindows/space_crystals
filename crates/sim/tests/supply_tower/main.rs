@@ -1,8 +1,8 @@
 //! The GDO's supply loop (`sc_sim::supply_run`; `factions/gdo/economy.md > SupplyTower`,
 //! `factions/gdo/units/supply_chopper.md`, `core/map.md > SupplyDeliveryStation`), through the gate. One test binary:
 //! - `placement`: the Deployment Center constructs the Supply Tower once a Radar Station stands, and placing it brings
-//!   its free Supply Chopper, down on it and attached, at no cost; the Tower trains more, 100 Space Crystals and 160
-//!   frames each, over its centre;
+//!   its free Supply Chopper, down on it and attached, at no cost; the Tower trains more, 100 Space Crystals and 10
+//!   seconds each, over its centre;
 //! - `runs`: a Pick Up Supplies lands the chopper on the station and takes all its Supplies, a Drop Off Supplies pays
 //!   them in at a Tower, and the right-click gives each; the gate's refusals;
 //! - `schedule`: a scheduled run is down on its station as the delivery comes, and back on its Tower, the bank up by
@@ -27,12 +27,12 @@ mod sharing;
 mod supplies;
 
 use sc_sim::landing::{self, Landing};
-use sc_sim::supply_run;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Command, ConstructionCommand, DebugCommand, Object, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId,
     Reject, ResourceState, SimEvent, SpawnAt, SpawnSettings, Tick, TilePos, Vec2,
 };
+use sc_sim::{secs, supply_run};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -40,13 +40,13 @@ const TOWER: ObjectKind = ObjectKind::SupplyTower;
 const CHOPPER: ObjectKind = ObjectKind::SupplyChopper;
 
 /// `factions/gdo/units/supply_chopper.md > Unit Transport`: the landing and take-off frames, as at the Airfield.
-const LANDING: Tick = 16;
-/// `factions/gdo/structures/deployment_center.md > Constructs`: a Supply Tower costs 150 Space Crystals and 320 frames.
+const LANDING: Tick = secs(1.0);
+/// `factions/gdo/structures/deployment_center.md > Constructs`: a Supply Tower costs 150 Space Crystals and 20 seconds.
 const TOWER_COST: u32 = 150;
-const TOWER_TICKS: Tick = 320;
-/// `factions/gdo/economy.md > SupplyTower > Produces`: a Supply Chopper costs 100 Space Crystals and 160 frames.
+const TOWER_TICKS: Tick = secs(20.0);
+/// `factions/gdo/economy.md > SupplyTower > Produces`: a Supply Chopper costs 100 Space Crystals and 10 seconds.
 const CHOPPER_COST: u32 = 100;
-const CHOPPER_TICKS: Tick = 160;
+const CHOPPER_TICKS: Tick = secs(10.0);
 /// `core/map.md > SupplyDeliveryStation`: DeliverySize.
 const DELIVERY_SIZE: u32 = 4;
 /// How near its spot a chopper down on it is: within the reach it lands from (`Air::landing_reach_su`).

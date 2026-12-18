@@ -86,9 +86,9 @@ fn the_banks_start_at_the_starting_conditions_and_set_resources_sets_them() {
         .debug_at(3, set_resources(P1, u32::MAX - 15, 1));
     t.run_until(3);
     assert_eq!((banks(t.sim(), P1), banks(t.sim(), P2)), ((u32::MAX - 15, 1), (100, 7)));
-    t.run_until(48);
-    assert_eq!(banks(t.sim(), P1), (u32::MAX, 1), "+20 into a bank 15 short of full");
     t.run_until(96);
+    assert_eq!(banks(t.sim(), P1), (u32::MAX, 1), "+20 into a bank 15 short of full");
+    t.run_until(192);
     assert_eq!(banks(t.sim(), P1), (u32::MAX, 1));
 }
 
@@ -134,9 +134,9 @@ fn power_follows_the_structures() {
     assert_eq!(t.sim().power(PlayerId(9)), Default::default());
 }
 
-/// Power in the plates' speed: two plates with no generator mine nothing; a Generator placed in tick 10 counts in
-/// tick 10, so the first load comes 48 ticks of progress later, in tick 57; removed in tick 105, it no longer counts in
-/// tick 105, so the cycle that would end in it never ends.
+/// Power in the plates' speed: two plates with no generator mine nothing; a Generator placed in tick 10 counts in tick
+/// 10, so the first load comes 96 ticks of progress later, in tick 105; removed in tick 201, it no longer counts in
+/// tick 201, so the cycle that would end in it never ends.
 #[test]
 fn a_building_powers_the_plates_from_the_tick_it_is_placed_until_the_tick_it_goes() {
     let mut t = ScenarioBuilder::new(&flat(12, 8))
@@ -147,8 +147,8 @@ fn a_building_powers_the_plates_from_the_tick_it_is_placed_until_the_tick_it_goe
         .start();
     assert_eq!(t.sim().power(P1).ratio(), 0, "6 consumed, nothing generated");
     t.debug_at(10, spawn(ObjectKind::Generator, Some(P1), tile(6, 1))) // 5
-        .debug_at(105, DebugCommand::Remove { id: ObjectId(5) });
-    assert_eq!(payouts(&mut t, P1, 400), [(57, 20)]);
+        .debug_at(201, DebugCommand::Remove { id: ObjectId(5) });
+    assert_eq!(payouts(&mut t, P1, 800), [(105, 20)]);
 }
 
 /// `> Unit Control`: the units' UnitControlCost (Peacekeeper 1), counted while they are in the game, so a unit that
@@ -189,10 +189,10 @@ fn a_mining_game_replays_and_round_trips() {
         .spawn(ObjectKind::Barracks, Some(P1), tile(10, 1)) // 7
         .start();
     t.debug_at(3, set_resources(P1, 1000, 4))
-        .debug_at(100, spawn(ObjectKind::Generator, Some(P1), tile(10, 5))) // 8
-        .debug_at(150, spawn(ObjectKind::Generator, Some(P1), tile(13, 5))) // 9
-        .debug_at(400, DebugCommand::Remove { id: ObjectId(5) });
-    t.run_until(600);
+        .debug_at(200, spawn(ObjectKind::Generator, Some(P1), tile(10, 5))) // 8
+        .debug_at(300, spawn(ObjectKind::Generator, Some(P1), tile(13, 5))) // 9
+        .debug_at(800, DebugCommand::Remove { id: ObjectId(5) });
+    t.run_until(1200);
     let sim = t.sim();
     assert!(
         sim.object(ObjectId(1)).is_none(),

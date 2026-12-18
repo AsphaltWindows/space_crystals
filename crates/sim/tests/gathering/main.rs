@@ -23,6 +23,7 @@ mod trip;
 
 use sc_sim::nav::NavClass;
 use sc_sim::orders::state::{Behaviour, GatherPhase};
+use sc_sim::secs;
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
 use sc_sim::{
     Ability, Command, DebugCommand, Object, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId,
@@ -37,11 +38,11 @@ const NODE: ObjectKind = ObjectKind::EgressNode;
 const PATCH: ObjectKind = ObjectKind::CrystalPatch;
 /// `factions/colonists/units/drone.md > Gathering`: CarryCapacity, MiningDuration and DropOffDuration.
 const LOAD: u32 = 8;
-const MINING: Tick = 32;
-const DROP_OFF: Tick = 2;
+const MINING: Tick = secs(2.0);
+const DROP_OFF: Tick = secs(0.125);
 /// One trip of the reference geometry with DragMovement (`economy/gathering.rs`, module docs), with the Drone's
 /// thrust and drag numbers.
-const TRIP: Tick = 73;
+const TRIP: Tick = 148;
 
 fn flat(w: usize, h: usize) -> ScenarioBuilder {
     ScenarioBuilder::new(&vec![".".repeat(w); h].join("\n"))

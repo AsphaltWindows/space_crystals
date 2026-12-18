@@ -11,7 +11,7 @@ use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     ArmyCap, ArmyResource, Banks, Command, DebugCommand, Faction, GameSetup, MapDef, ObjectId, ObjectKind,
     PlayerCommand, PlayerId, ProductionCommand, Reject, SU_PER_GU, Scenario, ScenarioProblem, Sim, SimEvent, SlotId,
-    SpawnAt, TilePos, Vec2, scenarios,
+    SpawnAt, TilePos, Vec2, scenarios, secs,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -234,9 +234,9 @@ fn seven_drones_queue_at_the_robo_portal_and_the_seventh_waits_for_room() {
     assert_eq!(t.sim().army_cap(P1), beacon_capacity(5, 10), "the first in production");
     assert_eq!(validate(t.sim(), P1, train(&[portal])), Ok(()));
     let drones = |sim: &Sim| sim.objects().filter(|o| o.owner == Some(P1) && o.kind == DRONE).count();
-    // 160 frames each, one after another.
+    // 10 seconds each, one after another.
     while drones(t.sim()) < 10 {
-        assert!(t.sim().tick() < 1100, "six come out");
+        assert!(t.sim().tick() < 2200, "six come out");
         t.step();
     }
     t.step();
@@ -287,8 +287,8 @@ fn group_production_queues_past_the_capacity() {
             .iter()
             .any(|(_, e)| matches!(e, SimEvent::ProductionRefused { .. }))
     );
-    // A's first comes out after its 160 frames, and its second has no room.
-    t.run_until(161);
+    // A's first comes out after its 10 seconds, and its second has no room.
+    t.run_until(secs(10.0) + 1);
     let status = t.sim().production_status(a).unwrap();
     assert_eq!(
         (status.progress, status.blocked),
@@ -325,7 +325,7 @@ fn units_and_the_drone_in_production_outlast_a_fall_in_capacity() {
     );
     assert_eq!(queue(t.sim(), portal), 3);
     assert_eq!(validate(t.sim(), P1, train(&[portal])), Ok(()));
-    // The one in production comes out after its 160 frames; the two behind it wait.
+    // The one in production comes out after its 10 seconds; the two behind it wait.
     t.run_until(400);
     let drones = t
         .sim()

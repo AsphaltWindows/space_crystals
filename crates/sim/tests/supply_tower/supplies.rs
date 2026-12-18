@@ -75,7 +75,7 @@ fn a_new_gdo_game_starts_with_1_supply() {
 #[test]
 fn a_run_brings_the_supplies_a_drone_operator_needs() {
     let mut t = base(|b| {
-        b.spawn_with(station(4, 960), tile(14, 8))
+        b.spawn_with(station(4, secs(60.0)), tile(14, 8))
             .spawn(BARRACKS, Some(P1), tile(12, 2))
             .spawn(CAMPUS, Some(P1), tile(18, 2))
             .spawn(ObjectKind::Generator, Some(P1), tile(22, 2))
@@ -93,9 +93,9 @@ fn a_run_brings_the_supplies_a_drone_operator_needs() {
     }
     assert_eq!(gate(&t, &train(barracks, ObjectKind::Peacekeeper)), Ok(()));
     next(&mut t, pick_up(&[chopper], s));
-    step_until(&mut t, 600, "loaded", |t| carried(t, chopper) == DELIVERY_SIZE);
+    step_until(&mut t, 1200, "loaded", |t| carried(t, chopper) == DELIVERY_SIZE);
     next(&mut t, drop_off(&[chopper], tower));
-    step_until(&mut t, 600, "paid in", |t| banks(t, P1).1 == DELIVERY_SIZE);
+    step_until(&mut t, 1200, "paid in", |t| banks(t, P1).1 == DELIVERY_SIZE);
     let crystals = banks(&t, P1).0;
     next(&mut t, operator);
     assert_eq!(banks(&t, P1), (crystals - 100, DELIVERY_SIZE - 1));

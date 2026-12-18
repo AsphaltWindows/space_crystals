@@ -20,14 +20,14 @@ fn a_depleted_patch_disappears_and_its_drones_go_on_at_another() {
         .spawn(DRONE, Some(P1), centre(5, 4))
         .start();
     gather(&mut t, 1, P1, &[4], 1);
-    run_to(&mut t, 400, "two loads delivered", |t| deliveries(t).len() == 2);
+    run_to(&mut t, 800, "two loads delivered", |t| deliveries(t).len() == 2);
     assert_eq!((remaining(&t, 1), bank(&t, P1)), (4, 100 + 2 * LOAD));
     assert!(blocked(&t, 5, 2));
     let began = mines_from(&mut t, 4);
-    // The last 4 take as long as a load of 8, not 4 frames each: the time per resource sets only a whole load's
+    // The last 4 take as long as a load of 8, not half as long: the time per resource sets only a whole load's
     // length (`systems/mechanics/gathering.md > Last load of a patch`).
     t.run_until(began + MINING - 2);
-    assert_eq!((remaining(&t, 1), load(&t, 4)), (4, 0), "32 frames for the last 4");
+    assert_eq!((remaining(&t, 1), load(&t, 4)), (4, 0), "2 s for the last 4");
     t.step();
     // The tick the patch is emptied in.
     assert!(t.sim().object(id(1)).is_none(), "the patch is gone");
@@ -43,7 +43,7 @@ fn a_depleted_patch_disappears_and_its_drones_go_on_at_another() {
     t.step();
     assert_eq!(order(&t, 4), Some(OrderKind::Gather(id(2))), "on to the other patch");
     assert_eq!(phase(&t, 4), Some(GatherPhase::ToDropOff), "after it has delivered");
-    run_to(&mut t, 100, "the last load delivered", |t| deliveries(t).len() == 3);
+    run_to(&mut t, 200, "the last load delivered", |t| deliveries(t).len() == 3);
     assert_eq!(deliveries(&t)[2].3, 4);
     assert_eq!(bank(&t, P1), 100 + 20);
     mines_from(&mut t, 4);
@@ -64,7 +64,7 @@ fn with_no_patch_left_a_drone_delivers_its_load_and_idles() {
         .start();
     gather(&mut t, 1, P1, &[3, 4], 1);
     // Drone 3 takes 8 and delivers them; Drone 4 takes the last 8 while Drone 3 is on its way back for more.
-    let gone = run_to(&mut t, 200, "the patch is mined out", |t| {
+    let gone = run_to(&mut t, 400, "the patch is mined out", |t| {
         t.sim().object(id(1)).is_none()
     });
     assert_eq!((load(&t, 3), load(&t, 4), bank(&t, P1)), (0, LOAD, 100 + LOAD));
@@ -81,7 +81,7 @@ fn with_no_patch_left_a_drone_delivers_its_load_and_idles() {
         "on to where the patch was"
     );
     // It arrives, finds nothing, and its Gather ends: it brakes to a stop beside the empty tile.
-    let ended = run_to(&mut t, 100, "Drone 3 idles", |t| order(t, 3).is_none());
+    let ended = run_to(&mut t, 200, "Drone 3 idles", |t| order(t, 3).is_none());
     assert!(ended > gone + 1);
     let spot = TilePos::new(5, 2).center();
     assert!(
@@ -89,8 +89,8 @@ fn with_no_patch_left_a_drone_delivers_its_load_and_idles() {
         "beside the empty tile: {:?}",
         object(&t, 3).pos
     );
-    run_to(&mut t, 200, "the last load delivered", |t| deliveries(t).len() == 2);
-    t.run(2);
+    run_to(&mut t, 400, "the last load delivered", |t| deliveries(t).len() == 2);
+    t.run(4);
     assert_eq!((order(&t, 3), order(&t, 4)), (None, None), "idle");
     assert_eq!(bank(&t, P1), 100 + 16);
     assert_eq!(t.sim().returning_drones(id(2)), []);

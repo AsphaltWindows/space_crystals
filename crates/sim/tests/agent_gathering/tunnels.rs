@@ -26,7 +26,7 @@ fn the_tunnel_is_the_one_nearest_to_the_agent_when_it_finishes_mining() {
         "the patch is midway"
     );
     gather(&mut t, 1, &[4, 5], 2);
-    run_to(&mut t, 400, "each delivers", |t| {
+    run_to(&mut t, 800, "each delivers", |t| {
         [4, 5].iter().all(|&n| deliveries(t).iter().any(|d| d.1 == n))
     });
     let first = |n: u32| deliveries(&t).iter().find(|d| d.1 == n).map(|d| d.2);
@@ -54,14 +54,14 @@ fn two_tunnels(first: u32) -> TestSim {
 fn an_agents_tunnel_is_chosen_again_at_every_return() {
     let mut t = two_tunnels(LOAD);
     gather(&mut t, 1, &[5], 2);
-    run_to(&mut t, 400, "the first load is in", |t| deliveries(t).len() == 1);
+    run_to(&mut t, 800, "the first load is in", |t| deliveries(t).len() == 1);
     assert!(t.sim().object(id(2)).is_none(), "the patch ran out");
     assert_eq!(
         order(&t, 5),
         Some(OrderKind::Gather(id(3))),
         "the Gather goes on at the next patch"
     );
-    run_to(&mut t, 1500, "three more loads", |t| deliveries(t).len() == 4);
+    run_to(&mut t, 3000, "three more loads", |t| deliveries(t).len() == 4);
     let at: Vec<u32> = deliveries(&t).iter().map(|d| d.2).collect();
     assert_eq!(at, [1, 4, 4, 4], "the nearest at every return");
     assert_eq!(object(&t, 5).worker.unwrap().drop_off, Some(id(4)));
@@ -82,7 +82,7 @@ fn a_tunnel_finished_nearer_the_patch_takes_the_next_returns() {
         .spawn(AGENT, Some(P1), centre(15, 10))
         .start();
     gather(&mut t, 1, &[3, 4], 2);
-    run_to(&mut t, 600, "each delivers at A", |t| {
+    run_to(&mut t, 1200, "each delivers at A", |t| {
         [3, 4].iter().all(|&n| deliveries(t).iter().any(|d| d.1 == n))
     });
     assert!(deliveries(&t).iter().all(|d| d.2 == 1), "at A");
@@ -109,7 +109,7 @@ fn a_tunnel_finished_nearer_the_patch_takes_the_next_returns() {
         _ => None,
     };
     let under_way: Vec<bool> = [3, 4].iter().map(|&n| heading(n) == Some(id(1))).collect();
-    run_to(&mut t, 1500, "three more loads each", |t| {
+    run_to(&mut t, 3000, "three more loads each", |t| {
         let after = &deliveries(t)[before..];
         [3, 4].iter().all(|&n| after.iter().filter(|d| d.1 == n).count() >= 3)
     });
@@ -144,7 +144,7 @@ fn the_nearest_tunnel_is_the_one_with_the_nearest_hatch() {
         .spawn(AGENT, Some(P1), centre(11, 10))
         .start();
     gather(&mut t, 1, &[4], 3);
-    run_to(&mut t, 200, "it has its load", |t| load(t, 4) == LOAD);
+    run_to(&mut t, 400, "it has its load", |t| load(t, 4) == LOAD);
     t.step();
     let pos = t.pos(4);
     let centre_of = |n: u32| object(&t, n).pos;
@@ -157,7 +157,7 @@ fn the_nearest_tunnel_is_the_one_with_the_nearest_hatch() {
         Some(id(1)),
         "Tunnel 1 by its hatch"
     );
-    run_to(&mut t, 300, "it delivers", |t| !deliveries(t).is_empty());
+    run_to(&mut t, 600, "it delivers", |t| !deliveries(t).is_empty());
     assert_eq!(deliveries(&t)[0].2, 1);
 }
 
@@ -167,17 +167,17 @@ fn the_nearest_tunnel_is_the_one_with_the_nearest_hatch() {
 fn a_lost_tunnel_means_the_nearest_again() {
     let mut t = two_tunnels(1_000_000);
     gather(&mut t, 1, &[5], 2);
-    run_to(&mut t, 200, "it has its load", |t| load(t, 5) == LOAD);
+    run_to(&mut t, 400, "it has its load", |t| load(t, 5) == LOAD);
     t.run(2);
     assert_eq!(object(&t, 5).worker.unwrap().drop_off, Some(id(1)));
     let now = t.sim().tick();
     t.debug_at(now + 1, DebugCommand::Remove { id: id(1) });
     t.step();
     assert_eq!(object(&t, 5).worker.unwrap().drop_off, Some(id(4)), "at once");
-    run_to(&mut t, 400, "it delivers", |t| !deliveries(t).is_empty());
+    run_to(&mut t, 800, "it delivers", |t| !deliveries(t).is_empty());
     assert_eq!(deliveries(&t)[0].2, 4);
     // An Agent in the line, or unloading, loses its Tunnel too.
-    run_to(&mut t, 600, "it unloads again", |t| is_unloading(t, 5));
+    run_to(&mut t, 1200, "it unloads again", |t| is_unloading(t, 5));
     let now = t.sim().tick();
     t.debug_at(now + 1, DebugCommand::Remove { id: id(4) });
     t.run(3);

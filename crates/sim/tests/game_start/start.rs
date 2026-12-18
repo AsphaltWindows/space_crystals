@@ -65,9 +65,9 @@ fn a_game_starts_with_each_players_starting_conditions() {
     let links: Vec<_> = [7, 8, 11, 12].into_iter().map(|id| patch_of(&sim, id)).collect();
     assert_eq!(links, [Some(1), Some(2), Some(3), Some(4)]);
     let mut t = TestSim::new(s.clone());
-    t.run_until(47);
+    t.run_until(95);
     assert_eq!(banks(t.sim()), [(100, 1), (100, 1)]);
-    t.run_until(48);
+    t.run_until(96);
     assert_eq!(banks(t.sim()), [(120, 1), (120, 1)], "10 from each plate");
 
     // Player 1 plays the Cults: their layout at slot 1, its Recruit of its Hall's lineage though listed before it

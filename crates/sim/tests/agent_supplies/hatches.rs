@@ -27,7 +27,7 @@ fn a_crystal_delivery_at_b_and_a_supply_delivery_at_d_in_the_same_ticks() {
     let supplies_hatch = hatch(&t, T1, Resource::Supplies);
     let reach = |t: &TestSim, n: u32, square: &Shape| Shape::of(object(t, n)).gap(square) <= REACH;
     let mut together = 0;
-    for _ in 0..1500 {
+    for _ in 0..3000 {
         step(&mut t, &[miner, carrier], &[STATION]);
         let (mining, carrying) = (is_unloading(&t, miner), is_unloading(&t, carrier));
         assert!(!mining || reach(&t, miner, &crystal_hatch), "tick {}", t.sim().tick());
@@ -74,7 +74,7 @@ fn the_nearest_tunnel_for_supplies_is_the_one_with_the_nearest_crystal_hatch() {
         .spawn(AGENT, Some(P1), centre(8, 12))
         .start();
     gather(&mut t, 1, &[4], STATION);
-    run_to(&mut t, &[4], &[STATION], 200, "a Supply", |t| load(t, 4).0 > 0);
+    run_to(&mut t, &[4], &[STATION], 400, "a Supply", |t| load(t, 4).0 > 0);
     let at = t.pos(4);
     let distance = |n: u32, resource: Resource| {
         let point = drop_point_of(object(&t, n), resource).expect("a drop-off");
@@ -85,7 +85,7 @@ fn the_nearest_tunnel_for_supplies_is_the_one_with_the_nearest_crystal_hatch() {
     step(&mut t, &[4], &[STATION]);
     assert_eq!(node(&t, 4), Some(west), "chosen as its return starts");
     let square = hatch(&t, west, Resource::Supplies);
-    let delivered = run_to(&mut t, &[4], &[STATION], 600, "the delivery", |t| {
+    let delivered = run_to(&mut t, &[4], &[STATION], 1200, "the delivery", |t| {
         if is_unloading(t, 4) {
             assert!(Shape::of(object(t, 4)).gap(&square) <= REACH, "at its Supplies hatch");
         }
@@ -124,7 +124,7 @@ fn a_supply_carrier_that_loses_its_tunnel_takes_the_nearest_crystal_hatch() {
     };
     let mut t = TestSim::new(scenario);
     gather(&mut t, 1, &[agent], STATION);
-    run_to(&mut t, &[agent], &[STATION], 200, "a Supply", |t| load(t, agent).0 > 0);
+    run_to(&mut t, &[agent], &[STATION], 400, "a Supply", |t| load(t, agent).0 > 0);
     step(&mut t, &[agent], &[STATION]);
     assert_eq!(node(&t, agent), Some(west), "the nearest crystal hatch of the three");
     let at = t.pos(agent);
@@ -139,7 +139,7 @@ fn a_supply_carrier_that_loses_its_tunnel_takes_the_nearest_crystal_hatch() {
     step(&mut t, &[agent], &[STATION]);
     assert_eq!(object(&t, agent).worker.unwrap().drop_off, Some(id(south)), "at once");
     let square = hatch(&t, south, Resource::Supplies);
-    let delivered = run_to(&mut t, &[agent], &[STATION], 600, "the delivery", |t| {
+    let delivered = run_to(&mut t, &[agent], &[STATION], 1200, "the delivery", |t| {
         if is_unloading(t, agent) {
             assert!(
                 Shape::of(object(t, agent)).gap(&square) <= REACH,
@@ -156,17 +156,17 @@ fn a_supply_carrier_that_loses_its_tunnel_takes_the_nearest_crystal_hatch() {
 fn a_drop_off_order_delivers_a_supply_at_the_supplies_hatch() {
     let mut t = field(1, 3, station_of(10)).start();
     gather(&mut t, 1, &[3], STATION);
-    run_to(&mut t, &[3], &[STATION], 200, "a Supply", |t| load(t, 3).0 > 0);
+    run_to(&mut t, &[3], &[STATION], 400, "a Supply", |t| load(t, 3).0 > 0);
     let next = t.sim().tick() + 1;
     t.order_at(next, P1, &[id(3)], OrderKind::Stop, false);
-    t.run(40);
+    t.run(80);
     assert_eq!(load(&t, 3), (CARRY, Resource::Supplies), "a Stop keeps the load");
     assert!(deliveries(&t).is_empty());
     let before = banks(&t, P1);
     let next = t.sim().tick() + 1;
     t.order_at(next, P1, &[id(3)], OrderKind::DropOff(id(T1)), false);
     let square = hatch(&t, T1, Resource::Supplies);
-    let delivered = run_to(&mut t, &[3], &[STATION], 300, "the delivery", |t| {
+    let delivered = run_to(&mut t, &[3], &[STATION], 600, "the delivery", |t| {
         if is_unloading(t, 3) {
             assert!(Shape::of(object(t, 3)).gap(&square) <= REACH, "at the Supplies hatch");
         }
@@ -175,6 +175,6 @@ fn a_drop_off_order_delivers_a_supply_at_the_supplies_hatch() {
     assert_eq!(deliveries(&t), [(delivered, 3, T1, CARRY, Resource::Supplies)]);
     assert_eq!(banks(&t, P1), (before.0, before.1 + 1));
     assert_eq!(load(&t, 3).0, 0);
-    t.run(5);
+    t.run(10);
     assert_eq!(order(&t, 3), None, "once");
 }

@@ -27,6 +27,7 @@ mod trips;
 use sc_sim::defs::Resource;
 use sc_sim::economy::drop_off::drop_point_of;
 use sc_sim::orders::state::{Behaviour, GatherPhase};
+use sc_sim::secs;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Faction, Object, ObjectId, ObjectKind, OrderKind, PlayerId, ResourceState, Shape, SimEvent, SpawnAt, SpawnSettings,
@@ -40,12 +41,12 @@ const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 /// `factions/syndicate/units/agent.md > Gathering > Supplies`: CarryCapacity, PickUpDuration, DropOffDuration, and the
 /// reaches (8 su for pick-up at a station and for drop-off at the Supplies hatch).
 const CARRY: u32 = 1;
-const PICK_UP: Tick = 48;
-const DROP_OFF: Tick = 48;
+const PICK_UP: Tick = secs(3.0);
+const DROP_OFF: Tick = secs(3.0);
 const REACH: f32 = 8.0;
 /// `core/map.md > SupplyDeliveryStation`: DeliverySize and DeliveryInterval.
 const DELIVERY_SIZE: u32 = 4;
-const DELIVERY_INTERVAL: Tick = 960;
+const DELIVERY_INTERVAL: Tick = secs(60.0);
 
 /// A flat map on which player 1 plays the Syndicate.
 fn flat(w: usize, h: usize) -> ScenarioBuilder {
@@ -64,7 +65,7 @@ fn id(n: u32) -> ObjectId {
     ObjectId(n)
 }
 
-/// A station holding `supplies`, with the design's deliveries (DeliverySize 4, DeliveryInterval 960).
+/// A station holding `supplies`, with the design's deliveries (DeliverySize 4, DeliveryInterval 1920).
 fn station_of(supplies: u32) -> SpawnSettings {
     station_with(supplies, DELIVERY_SIZE, DELIVERY_INTERVAL)
 }

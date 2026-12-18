@@ -1,5 +1,5 @@
 //! Plate mining (`factions/gdo/economy.md > ExtractionPlate`): plates pay their owner in lumps at the end of each
-//! 48-tick cycle, slowed by the power ratio with the remainder carried over; they take 10, then what is left, then the
+//! 96-tick cycle, slowed by the power ratio with the remainder carried over; they take 10, then what is left, then the
 //! residual 1; and the removal path takes a depleted patch away with its plate, opening its tile (`> On destruction`,).
 //! `TestSim` checks the invariants after every tick.
 
@@ -94,9 +94,9 @@ fn ticks_of(t: &TestSim, matches: impl Fn(&SimEvent) -> bool) -> Vec<Tick> {
         .collect()
 }
 
-/// At full power two plates pay +20 at ticks 48, 96, … in lumps, never in between, each taking 10 from its patch.
+/// At full power two plates pay +20 at ticks 96, 192, … in lumps, never in between, each taking 10 from its patch.
 #[test]
-fn plates_pay_in_lumps_every_48_ticks() {
+fn plates_pay_in_lumps_every_96_ticks() {
     let mut t = base().start();
     assert_eq!(
         t.sim().object(ObjectId(5)).unwrap().extractor.unwrap().patch,
@@ -107,18 +107,18 @@ fn plates_pay_in_lumps_every_48_ticks() {
         ObjectId(2)
     );
     assert_eq!(t.sim().power(P1).ratio(), RATIO_ONE);
-    assert_eq!(payouts(&mut t, P1, 200), [(48, 20), (96, 20), (144, 20), (192, 20)]);
+    assert_eq!(payouts(&mut t, P1, 400), [(96, 20), (192, 20), (288, 20), (384, 20)]);
     assert_eq!((remaining(&t, 1), remaining(&t, 2)), (1460, 1460));
     assert_eq!(bank(&t, P2), START, "nothing for the other player");
 }
 
-/// `> Paid in lumps`: a plate placed in tick 10 pays first in tick 58.
+/// `> Paid in lumps`: a plate placed in tick 20 pays first in tick 116.
 #[test]
-fn a_new_plate_pays_first_48_ticks_after_it_is_placed() {
+fn a_new_plate_pays_first_96_ticks_after_it_is_placed() {
     let mut t = base().start();
     t.debug_at(1, spawn(ObjectKind::CrystalPatch, None, 5, 7)) // 7
-        .debug_at(10, spawn(PLATE, Some(P1), 5, 7)); // 8
-    assert_eq!(payouts(&mut t, P1, 110), [(48, 20), (58, 10), (96, 20), (106, 10)]);
+        .debug_at(20, spawn(PLATE, Some(P1), 5, 7)); // 8
+    assert_eq!(payouts(&mut t, P1, 220), [(96, 20), (116, 10), (192, 20), (212, 10)]);
     assert_eq!(
         t.sim().object(ObjectId(8)).unwrap().extractor.unwrap().patch,
         ObjectId(7)
@@ -126,8 +126,8 @@ fn a_new_plate_pays_first_48_ticks_after_it_is_placed() {
 }
 
 /// Under the penalty, at the all-in Barracks' power (30 generated, 51 consumed) the cycles advance at 30/51 with the
-/// remainder carried over, so the k-th load comes in tick ⌈k × 48 × 51 / 30⌉, every 81 or 82 ticks, five in exactly 408
-/// ticks, and the long-run rate is 10 × 30/51 per 48 ticks. The loads keep their size.
+/// remainder carried over, so the k-th load comes in tick ⌈k × 96 × 51 / 30⌉, every 163 or 164 ticks, five in exactly
+/// 816 ticks, and the long-run rate is 10 × 30/51 per 96 ticks. The loads keep their size.
 #[test]
 fn under_the_power_penalty_the_cycles_slow_down() {
     let mut t = base()
@@ -135,27 +135,27 @@ fn under_the_power_penalty_the_cycles_slow_down() {
         .start();
     let power = t.sim().power(P1);
     assert_eq!((power.generated, power.consumed), (30, 51));
-    let pays = payouts(&mut t, P1, 2100);
-    let expected: Vec<(Tick, u32)> = (1..=25u32).map(|k| ((k * 48 * 51).div_ceil(30), 20)).collect();
+    let pays = payouts(&mut t, P1, 4200);
+    let expected: Vec<(Tick, u32)> = (1..=25u32).map(|k| ((k * 96 * 51).div_ceil(30), 20)).collect();
     assert_eq!(pays, expected);
     assert_eq!(
         &pays[..5].iter().map(|p| p.0).collect::<Vec<_>>(),
-        &[82, 164, 245, 327, 408]
+        &[164, 327, 490, 653, 816]
     );
-    assert!(pays.windows(2).all(|w| (81..=82).contains(&(w[1].0 - w[0].0))));
+    assert!(pays.windows(2).all(|w| (163..=164).contains(&(w[1].0 - w[0].0))));
 }
 
 /// The cycle timer advances by the power ratio each frame: when the ratio changes during a cycle, the progress made so
-/// far counts. 50 ticks at 30/51 (38 551 a tick in 1/65 536 of a tick) leave 1 218 178 of the cycle's 3 145 728: 19
-/// ticks at full power once the Barracks is gone, so the load comes in tick 69, and the next ones 48 ticks apart.
+/// far counts. 100 ticks at 30/51 (38 551 a tick in 1/65 536 of a tick) leave 2 436 356 of the cycle's 6 291 456: 38
+/// ticks at full power once the Barracks is gone, so the load comes in tick 138, and the next ones 96 ticks apart.
 #[test]
 fn a_ratio_change_keeps_the_cycle_s_progress() {
     let mut t = base()
         .spawn(ObjectKind::Barracks, Some(P1), tile(10, 1)) // 7
         .start();
-    t.debug_at(51, DebugCommand::Remove { id: ObjectId(7) });
-    assert_eq!(t.run_until(50).sim().power(P1).ratio(), 38_551);
-    assert_eq!(payouts(&mut t, P1, 170), [(69, 20), (117, 20), (165, 20)]);
+    t.debug_at(101, DebugCommand::Remove { id: ObjectId(7) });
+    assert_eq!(t.run_until(100).sim().power(P1).ratio(), 38_551);
+    assert_eq!(payouts(&mut t, P1, 340), [(138, 20), (234, 20), (330, 20)]);
     assert_eq!(t.sim().power(P1).ratio(), RATIO_ONE);
 }
 
@@ -176,8 +176,8 @@ fn a_patch_pays_ten_then_the_rest_then_the_residual() {
             .spawn(DC, Some(P1), tile(1, 1)) // 2
             .spawn(PLATE, Some(P1), tile(1, 6)) // 3
             .start();
-        let pays = payouts(&mut t, P1, 6 * 48);
-        let expected: Vec<(Tick, u32)> = (1..=6).zip(loads).map(|(k, load)| (48 * k, load)).collect();
+        let pays = payouts(&mut t, P1, 6 * 96);
+        let expected: Vec<(Tick, u32)> = (1..=6).zip(loads).map(|(k, load)| (96 * k, load)).collect();
         assert_eq!(pays, expected, "a patch of {amount}");
         assert_eq!(remaining(&t, 1), 0, "a patch of {amount}: never below 0");
         let depleted: Vec<_> = t
@@ -190,7 +190,7 @@ fn a_patch_pays_ten_then_the_rest_then_the_residual() {
             patch: ObjectId(1),
             plate: ObjectId(3),
         };
-        assert_eq!(depleted, [(48 * emptied, event)], "a patch of {amount}");
+        assert_eq!(depleted, [(96 * emptied, event)], "a patch of {amount}");
         assert!(
             t.sim().object(ObjectId(1)).is_some() && blocked(&t, 1, 6),
             "it stays under its plate"
@@ -202,9 +202,9 @@ fn a_patch_pays_ten_then_the_rest_then_the_residual() {
 #[test]
 fn a_plate_gone_from_a_patch_with_crystals_uncovers_it() {
     let mut t = base().start();
-    t.debug_at(50, DebugCommand::Remove { id: ObjectId(5) })
-        .debug_at(60, spawn(PLATE, Some(P1), 1, 7)); // 7
-    assert_eq!(payouts(&mut t, P1, 150), [(48, 20), (96, 10), (108, 10), (144, 10)]);
+    t.debug_at(100, DebugCommand::Remove { id: ObjectId(5) })
+        .debug_at(120, spawn(PLATE, Some(P1), 1, 7)); // 7
+    assert_eq!(payouts(&mut t, P1, 300), [(96, 20), (192, 10), (216, 10), (288, 10)]);
     assert_eq!(remaining(&t, 1), 1480, "10 for plate 5, 10 for plate 7");
     assert_eq!(
         t.sim().object(ObjectId(7)).unwrap().extractor.unwrap().patch,
@@ -212,11 +212,11 @@ fn a_plate_gone_from_a_patch_with_crystals_uncovers_it() {
     );
     assert!(blocked(&t, 1, 7));
     let removed = ticks_of(&t, |e| matches!(e, SimEvent::Removed(_)));
-    assert_eq!(removed, [50], "the plate only");
+    assert_eq!(removed, [100], "the plate only");
 }
 
 /// A plate destroyed on a depleted patch: a patch of 10 in the one gap of a mountain wall is mined out by player
-/// 2's plate in tick 48 and stays under it; player 1's Peacekeepers destroy the plate, and the patch leaves the game in
+/// 2's plate in tick 96 and stays under it; player 1's Peacekeepers destroy the plate, and the patch leaves the game in
 /// the same tick, its tile open at once (the grids rebuilt); a third Peacekeeper then walks through it.
 #[test]
 fn a_plate_destroyed_on_a_depleted_patch_takes_it_along() {
@@ -233,14 +233,14 @@ fn a_plate_destroyed_on_a_depleted_patch_takes_it_along() {
         .spawn(pk, Some(P1), SpawnAt::Point(TilePos::new(3, 5).center())) // 6
         .start();
     t.without_auto_targeting();
-    t.run_until(48);
+    t.run_until(96);
     assert_eq!(
         (bank(&t, P2), remaining(&t, 1)),
         (START + 10, 0),
-        "mined out in tick 48"
+        "mined out in tick 96"
     );
     t.order_at(
-        49,
+        97,
         P1,
         &[ObjectId(4), ObjectId(5)],
         OrderKind::Attack(ObjectId(3)),
@@ -248,7 +248,7 @@ fn a_plate_destroyed_on_a_depleted_patch_takes_it_along() {
     );
     let version = t.sim().nav_version();
     while t.sim().object(ObjectId(3)).is_some() {
-        assert!(t.sim().tick() < 400, "the plate should be destroyed by now");
+        assert!(t.sim().tick() < 800, "the plate should be destroyed by now");
         assert!(blocked(&t, 9, 5), "the depleted patch blocks under its plate");
         t.step();
     }
@@ -277,7 +277,7 @@ fn a_plate_destroyed_on_a_depleted_patch_takes_it_along() {
         false,
     );
     let mut through = false;
-    for _ in 0..200 {
+    for _ in 0..400 {
         through |= TilePos::containing(t.step().pos(6)) == TilePos::new(9, 5);
     }
     assert!(through, "it walked through the patch's tile");
@@ -286,10 +286,10 @@ fn a_plate_destroyed_on_a_depleted_patch_takes_it_along() {
 }
 
 /// A patch mined out in the fog is still routed around until a unit sees its tile (`path_knowledge/` has it with a
-/// debug removal), here with the mining itself: player 2's plate mines out a map patch of 10 in tick 48 and is
-/// removed in tick 50, taking the patch along, which opens the true grid at once. Player 1, who never saw either, still
-/// knows the patch there by its record from the start, its planning grid blocked, until its Peacekeeper comes in sight
-/// of the tile.
+/// debug removal), here with the mining itself: player 2's plate mines out a map patch of 10 in tick 96 and is removed
+/// in tick 100, taking the patch along, which opens the true grid at once. Player 1, who never saw either, still knows
+/// the patch there by its record from the start, its planning grid blocked, until its Peacekeeper comes in sight of the
+/// tile.
 #[test]
 fn a_patch_mined_out_in_the_fog_is_known_until_its_tile_is_seen() {
     let mut t = ScenarioBuilder::new(&flat(40, 10))
@@ -303,7 +303,7 @@ fn a_patch_mined_out_in_the_fog_is_known_until_its_tile_is_seen() {
         ) // 4
         .start();
     t.without_auto_targeting()
-        .debug_at(50, DebugCommand::Remove { id: ObjectId(3) });
+        .debug_at(100, DebugCommand::Remove { id: ObjectId(3) });
     let known = |t: &TestSim| -> Vec<ObjectId> {
         let sight = t.sim().vision().player(P1).unwrap();
         sight.records().map(|r| r.id).collect()
@@ -313,8 +313,8 @@ fn a_patch_mined_out_in_the_fog_is_known_until_its_tile_is_seen() {
         grid.is_blocked(TilePos::new(30, 5))
     };
     assert_eq!(known(&t), [ObjectId(1)], "the patch, not player 2's starting layout");
-    t.run_until(50);
-    assert_eq!(bank(&t, P2), START + 10, "mined out in tick 48");
+    t.run_until(100);
+    assert_eq!(bank(&t, P2), START + 10, "mined out in tick 96");
     assert!(
         t.sim().object(ObjectId(1)).is_none() && !blocked(&t, 30, 5),
         "gone with its plate"
@@ -327,14 +327,14 @@ fn a_patch_mined_out_in_the_fog_is_known_until_its_tile_is_seen() {
     // Towards the tile, until it comes into sight (a Peacekeeper sees 5 tiles): the record goes in that tick.
     let sees = |t: &TestSim| t.sim().vision().state(P1, TilePos::new(30, 5)) == VisibilityState::Visible;
     let lookout = TilePos::new(26, 5).center();
-    t.order_at(51, P1, &[ObjectId(4)], OrderKind::Move(Target::Point(lookout)), false);
+    t.order_at(101, P1, &[ObjectId(4)], OrderKind::Move(Target::Point(lookout)), false);
     while !sees(&t) {
         assert!(
             known_blocked(&t) && known(&t) == [ObjectId(1)],
             "tick {}",
             t.sim().tick()
         );
-        assert!(t.sim().tick() < 1000, "the Peacekeeper should see the tile by now");
+        assert!(t.sim().tick() < 2000, "the Peacekeeper should see the tile by now");
         t.step();
     }
     assert!(!known_blocked(&t) && known(&t).is_empty());
@@ -349,12 +349,12 @@ fn a_depleted_patch_goes_with_its_plate_on_a_debug_removal() {
         .spawn(DC, Some(P1), tile(1, 1)) // 2
         .spawn(PLATE, Some(P1), tile(1, 6)) // 3
         .start();
-    t.debug_at(50, DebugCommand::Remove { id: ObjectId(3) });
-    t.run_until(50);
+    t.debug_at(100, DebugCommand::Remove { id: ObjectId(3) });
+    t.run_until(100);
     let removed: Vec<_> = t
         .events()
         .iter()
-        .filter(|(tick, _)| *tick == 50)
+        .filter(|(tick, _)| *tick == 100)
         .map(|(_, e)| e.clone())
         .collect();
     assert_eq!(
@@ -369,8 +369,8 @@ fn a_depleted_patch_goes_with_its_plate_on_a_debug_removal() {
 #[test]
 fn a_patch_removed_from_under_its_plate_stops_the_plate() {
     let mut t = base().start();
-    t.debug_at(30, DebugCommand::Remove { id: ObjectId(1) });
-    assert_eq!(payouts(&mut t, P1, 150), [(48, 10), (96, 10), (144, 10)]);
+    t.debug_at(60, DebugCommand::Remove { id: ObjectId(1) });
+    assert_eq!(payouts(&mut t, P1, 300), [(96, 10), (192, 10), (288, 10)]);
     let plate = t.sim().object(ObjectId(5)).unwrap();
     assert_eq!(plate.extractor, None);
     assert_eq!(dangling_references(t.sim()), []);
@@ -379,7 +379,7 @@ fn a_patch_removed_from_under_its_plate_stops_the_plate() {
 /// The link between a plate and its patch comes when both are in the game, in whatever order (module docs of
 /// `economy::mining`): a map that lists the plate first, a Starting Layout's plate on a map patch (listed before the
 /// layout's Deployment Center, whose build area it needs), a patch spawned under a plate that stood on
-/// bare ground (which mined nothing), and its first load 48 ticks after. A plate without an owner mines for nobody.
+/// bare ground (which mined nothing), and its first load 96 ticks after. A plate without an owner mines for nobody.
 #[test]
 fn plates_link_to_their_patch_in_any_order() {
     let mut scenario = ScenarioBuilder::new(&flat(12, 8))
@@ -404,11 +404,11 @@ fn plates_link_to_their_patch_in_any_order() {
     assert_eq!(patch_of(&t, 2), Some(ObjectId(3)));
     assert_eq!(patch_of(&t, 7), Some(ObjectId(4)));
     assert_eq!(patch_of(&t, 6), Some(ObjectId(5)));
-    t.debug_at(5, spawn(PLATE, Some(P1), 5, 6)) // 9, on bare ground
-        .debug_at(20, spawn(ObjectKind::CrystalPatch, None, 5, 6)); // 10, under it
-    t.run_until(19);
+    t.debug_at(10, spawn(PLATE, Some(P1), 5, 6)) // 9, on bare ground
+        .debug_at(40, spawn(ObjectKind::CrystalPatch, None, 5, 6)); // 10, under it
+    t.run_until(39);
     assert_eq!(patch_of(&t, 9), None);
-    assert_eq!(payouts(&mut t, P1, 100), [(48, 20), (68, 10), (96, 20)]);
+    assert_eq!(payouts(&mut t, P1, 200), [(96, 20), (136, 10), (192, 20)]);
     assert_eq!(patch_of(&t, 9), Some(ObjectId(10)));
     assert_eq!(remaining(&t, 5), 1500, "the neutral plate mines nothing");
     assert_eq!(bank(&t, P2), START);

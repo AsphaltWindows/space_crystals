@@ -74,11 +74,11 @@ fn an_agents_default_order_on_a_station_is_gather_whatever_it_carries() {
         "a Guard"
     );
     gather(&mut t, 2, &[4], 3);
-    run_to(&mut t, &[4], &[STATION], 300, "crystals", |t| load(t, 4).0 > 0);
+    run_to(&mut t, &[4], &[STATION], 600, "crystals", |t| load(t, 4).0 > 0);
     assert_eq!(default_order(&t, 4, STATION), gather_station, "with crystals");
     let next = t.sim().tick() + 1;
     gather(&mut t, next, &[4], STATION);
-    run_to(&mut t, &[4], &[STATION], 400, "a Supply", |t| {
+    run_to(&mut t, &[4], &[STATION], 800, "a Supply", |t| {
         load(t, 4) == (CARRY, Resource::Supplies)
     });
     assert_eq!(default_order(&t, 4, STATION), gather_station, "with a Supply");
@@ -120,7 +120,7 @@ fn an_agent_rallied_on_a_station_comes_out_and_gathers_supplies() {
         )
         .at(3, P1, production(ProductionCommand::Train(AGENT)));
     let agent = 4;
-    let produced = run_to(&mut t, &[], &[station], 400, "the Agent", |t| {
+    let produced = run_to(&mut t, &[], &[station], 800, "the Agent", |t| {
         t.sim().object(id(agent)).is_some()
     });
     t.run(1);
@@ -129,7 +129,7 @@ fn an_agent_rallied_on_a_station_comes_out_and_gathers_supplies() {
         Some(OrderKind::Gather(id(station))),
         "out at tick {produced}"
     );
-    let delivered = run_to(&mut t, &[agent], &[station], 600, "the delivery", |t| {
+    let delivered = run_to(&mut t, &[agent], &[station], 1200, "the delivery", |t| {
         !deliveries(t).is_empty()
     });
     assert_eq!(deliveries(&t), [(delivered, agent, tunnel, CARRY, Resource::Supplies)]);
@@ -145,11 +145,11 @@ fn an_agent_keeps_a_supply_through_the_network() {
     let mut t = field(1, 3, station_of(10)).start();
     t.without_auto_targeting();
     gather(&mut t, 1, &[3], STATION);
-    run_to(&mut t, &[3], &[STATION], 200, "a Supply", |t| load(t, 3).0 > 0);
+    run_to(&mut t, &[3], &[STATION], 400, "a Supply", |t| load(t, 3).0 > 0);
     assert_eq!(default_order(&t, 3, T1), Some(OrderKind::DropOff(id(T1))), "carrying");
     let next = t.sim().tick() + 1;
     t.order_at(next, P1, &[id(3)], OrderKind::Enter(id(T1)), false);
-    let entered = run_to(&mut t, &[], &[STATION], 300, "it walks in", |t| {
+    let entered = run_to(&mut t, &[], &[STATION], 600, "it walks in", |t| {
         t.sim().held_unit(id(3)).is_some()
     });
     let held = t.sim().held_unit(id(3)).expect("inside");
@@ -160,7 +160,7 @@ fn an_agent_keeps_a_supply_through_the_network() {
         command: TunnelCommand::Eject { kind: AGENT },
     };
     t.at(entered + TRANSIT_DELAY_TICKS, P1, eject);
-    run_to(&mut t, &[], &[STATION], TRANSIT_DELAY_TICKS + 10, "out again", |t| {
+    run_to(&mut t, &[], &[STATION], TRANSIT_DELAY_TICKS + 20, "out again", |t| {
         t.sim().object(id(3)).is_some()
     });
     assert_eq!(load(&t, 3), (CARRY, Resource::Supplies), "out again");
@@ -168,7 +168,7 @@ fn an_agent_keeps_a_supply_through_the_network() {
     let before = banks(&t, P1);
     let next = t.sim().tick() + 1;
     t.order_at(next, P1, &[id(3)], OrderKind::DropOff(id(T1)), false);
-    let delivered = run_to(&mut t, &[3], &[STATION], 400, "the delivery", |t| {
+    let delivered = run_to(&mut t, &[3], &[STATION], 800, "the delivery", |t| {
         !deliveries(t).is_empty()
     });
     assert_eq!(deliveries(&t), [(delivered, 3, T1, CARRY, Resource::Supplies)]);

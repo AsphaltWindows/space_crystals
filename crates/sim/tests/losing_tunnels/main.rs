@@ -24,6 +24,7 @@ use sc_sim::{
     BuildingOrientation, Command, DebugCommand, Faction, Object, ObjectId, ObjectKind, OrderKind, PlayerCommand,
     PlayerId, Reject, SimEvent, SpawnAt, Tick, TilePos,
 };
+use sc_sim::{TICKS_PER_SECOND, secs};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -39,12 +40,16 @@ const H1: ObjectId = ObjectId(2);
 /// Where [`H1`] stands.
 const HIDEOUT_AT: TilePos = TilePos::new(8, 8);
 
-/// The ticks a neutral expansion decays from full HP: 100 seconds of 16 ticks, at 1% of its MaxHP a second
+/// The ticks a neutral expansion decays from full HP: 100 seconds, at 1% of its MaxHP a second
 /// (`sc_sim::tuning::tunnel::Tunnel::decay_percent_per_second`).
-const DECAY_TICKS: u32 = 1600;
+const DECAY_TICKS: u32 = secs(100.0);
+
+/// A neutral expansion's HP lost a tick: 4 a second (`sc_sim::tuning::tunnel::Tunnel::decay_percent_per_second` of its
+/// 400).
+const DECAY_HP: f32 = 4.0 / TICKS_PER_SECOND as f32;
 
 /// The longest walk to a site or into a Tunnel in these tests, ticks.
-const WALK: u32 = 600;
+const WALK: u32 = secs(37.5);
 
 fn flat(w: usize, h: usize) -> String {
     vec![".".repeat(w); h].join("\n")

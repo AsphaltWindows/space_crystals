@@ -26,8 +26,8 @@ fn a_game_with_a_decaying_hideout_goes_on_alike_after_a_save_and_in_a_replay() {
     let mut t = lost_and_rebuilt();
     let mut saves: Vec<(Tick, Sim)> = Vec::new();
     while completed_at(&t).is_none_or(|done| t.sim().tick() < done + 20) {
-        assert!(t.sim().tick() < 1000, "the new Tunnel completes");
-        if [2, 3, 4, 100, 300].contains(&t.sim().tick()) || completed_at(&t).is_some_and(|done| t.sim().tick() == done)
+        assert!(t.sim().tick() < 2000, "the new Tunnel completes");
+        if [2, 3, 4, 200, 600].contains(&t.sim().tick()) || completed_at(&t).is_some_and(|done| t.sim().tick() == done)
         {
             let saved = serde_json::to_string(t.sim()).unwrap();
             let loaded: Sim = serde_json::from_str(&saved).unwrap();

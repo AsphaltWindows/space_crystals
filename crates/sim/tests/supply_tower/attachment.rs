@@ -10,10 +10,10 @@ use super::*;
 /// The station of these tests: on tiles (14, 8) to (15, 9), holding 3 Supplies.
 const S: u32 = FIRST;
 
-/// [`base`] with [`S`], delivering every 960 ticks, and `more`; a Supply Tower of player 1's placed on tiles (2, 8) to
+/// [`base`] with [`S`], delivering every 60 seconds, and `more`; a Supply Tower of player 1's placed on tiles (2, 8) to
 /// (4, 10), with its free chopper.
 fn field(more: impl FnOnce(ScenarioBuilder) -> ScenarioBuilder) -> (TestSim, u32, u32) {
-    let mut t = base(|b| more(b.spawn_with(station(3, 960), tile(14, 8))));
+    let mut t = base(|b| more(b.spawn_with(station(3, secs(60.0)), tile(14, 8))));
     let (tower, chopper) = placed_tower(&mut t, TilePos::new(2, 8));
     (t, tower, chopper)
 }
@@ -46,9 +46,11 @@ fn an_attaching_chopper_evicts_the_one_landing_on_its_tower() {
     next(&mut t, move_to(&[first], away));
     assert_eq!(attached(&t, first), None);
     next(&mut t, pick_up(&[second], S));
-    step_until(&mut t, 600, "loaded", |t| carried(t, second) == 3);
+    step_until(&mut t, 1200, "loaded", |t| carried(t, second) == 3);
     next(&mut t, drop_off(&[second], tower));
-    step_until(&mut t, 600, "landing on the Tower", |t| landing_of(t, second).is_some());
+    step_until(&mut t, 1200, "landing on the Tower", |t| {
+        landing_of(t, second).is_some()
+    });
     t.run(LANDING / 2);
     let on_the_tower = sc_sim::landing::Spot::Structure(id(tower));
     assert!(landing_of(&t, second).is_some_and(|landing| landing.at == on_the_tower && !landing.descent.done()));
@@ -67,7 +69,7 @@ fn an_attaching_chopper_evicts_the_one_landing_on_its_tower() {
         gate(&t, &drop_off(&[second], tower)),
         Err(Reject::TowerTaken(id(tower)))
     );
-    step_until(&mut t, 600, "the attached one down", |t| down_on(t, first, tower));
+    step_until(&mut t, 1200, "the attached one down", |t| down_on(t, first, tower));
     assert_eq!(landing_of(&t, second), None, "the other stays off");
 }
 
@@ -116,9 +118,9 @@ fn a_chopper_is_an_air_target_landing_and_a_ground_target_down() {
     next(&mut t, move_to(&[chopper], away));
     assert_eq!(gate_of(&t, P2, &attack(&[twister])), Ok(()), "taking off");
     assert_eq!(gate_of(&t, P2, &attack(&[peacekeeper])), cannot);
-    t.run(80);
+    t.run(160);
     next(&mut t, attach(&[chopper], tower));
-    step_until(&mut t, 400, "landing", |t| landing_of(t, chopper).is_some());
+    step_until(&mut t, 800, "landing", |t| landing_of(t, chopper).is_some());
     for _ in 0..LANDING {
         assert_eq!(
             gate_of(&t, P2, &attack(&[twister])),
@@ -167,26 +169,27 @@ fn repaired(consumers: &[(ObjectKind, TilePos)]) -> (Tick, (u32, u32), (u32, u32
         );
         sim.step(&TickInputs::default());
         ticks += 1;
-        assert!(ticks < 400, "{} HP after {ticks} ticks", hp(&sim));
+        assert!(ticks < 800, "{} HP after {ticks} ticks", hp(&sim));
     }
     let player = sim.player(P1).unwrap();
     (ticks, before, (player.crystals, player.supplies))
 }
 
 /// A damaged chopper down on its Tower is repaired at no cost, at the repairers' rate (`factions/gdo/economy.md >
-/// SupplyTower > Landing and Attachment`): from 1 HP, full in 80 ticks, the banks untouched. At the speed of Power
-/// (`factions/gdo/overview.md > Power`), **the Director's reading** (the repair is one of the Tower's timers, as an
-/// Airfield's rearm): with a Barracks and an Arsenal more, 50 Power generated for 85 consumed (59%), it takes 136.
+/// SupplyTower > Landing and Attachment`): from 1 HP, full in 159 ticks (149 HP at 30 a second), the banks untouched.
+/// At the speed of Power (`factions/gdo/overview.md > Power`), **the Director's reading** (the repair is one of the
+/// Tower's timers, as an Airfield's rearm): with a Barracks and an Arsenal more, 50 Power generated for 85 consumed
+/// (59%), it takes 271.
 #[test]
 fn a_damaged_chopper_down_on_its_tower_is_repaired_free_slower_at_low_power() {
     let (full, before, after) = repaired(&[]);
-    assert_eq!(full, 80, "5 s");
+    assert_eq!(full, 159, "149 HP at 30 a second");
     assert_eq!(after, before, "at no cost");
     let consumers = [
         (ObjectKind::Barracks, TilePos::new(12, 2)),
         (ObjectKind::Arsenal, TilePos::new(12, 5)),
     ];
     let (low, before, after) = repaired(&consumers);
-    assert_eq!(low, 136, "at 50 / 85");
+    assert_eq!(low, 271, "at 50 / 85");
     assert_eq!(after, before);
 }

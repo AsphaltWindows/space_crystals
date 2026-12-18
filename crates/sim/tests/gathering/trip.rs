@@ -1,11 +1,11 @@
-//! One Drone's loop (`factions/colonists/units/drone.md > Gathering`): its trip, pinned at 73 ticks (`TRIP`), and
+//! One Drone's loop (`factions/colonists/units/drone.md > Gathering`): its trip, pinned at TRIP ticks (`TRIP`), and
 //! mining interrupted by another order (`systems/mechanics/gathering.md > Interrupted mining`).
 
 use super::*;
 
-/// One Drone, the patch 2 grid units from the node. It mines for 32 frames, the
-/// patch loses 8 as the mining ends, it unloads for 2 frames, and the bank rises by 8 at the end of each drop-off.
-/// The trip time with DragMovement is pinned here and recorded in `economy/gathering.rs`: 73 ticks.
+/// One Drone, the patch 2 grid units from the node. It mines for 2 s, the
+/// patch loses 8 as the mining ends, it unloads for 0.125 s, and the bank rises by 8 at the end of each drop-off.
+/// The trip time with DragMovement is pinned here: 148 ticks, the 2 s of mining and the 0.125 s of drop-off apart.
 #[test]
 fn one_drone_carries_loads_of_eight_from_the_patch_to_the_node() {
     let mut t = one_patch(1500).start();
@@ -13,7 +13,7 @@ fn one_drone_carries_loads_of_eight_from_the_patch_to_the_node() {
     gather(&mut t, 1, P1, &[3], 1);
     // The first leg: from rest to within reach of the patch, 73 su, turning north as it sets off.
     let began = mines_from(&mut t, 3);
-    assert_eq!(began, 17);
+    assert_eq!(began, 33);
     assert_eq!(drop_off(&t, 3), Some(id(2)), "auto-assigned: the nearest Egress Node");
     assert_eq!(order(&t, 3), Some(OrderKind::Gather(id(1))));
     // `factions/colonists/units/drone.md > Gathering`: MiningDuration. The load is taken as the mining ends, in the
@@ -32,22 +32,22 @@ fn one_drone_carries_loads_of_eight_from_the_patch_to_the_node() {
     assert_eq!(phase(&t, 3), Some(GatherPhase::ToDropOff));
     assert_eq!(bank(&t, P1), start, "nothing enters the pool before the drop-off");
     // The way back, then DropOffDuration.
-    let unloading = run_to(&mut t, 40, "it unloads", |t| {
+    let unloading = run_to(&mut t, 80, "it unloads", |t| {
         matches!(phase(t, 3), Some(GatherPhase::DroppingOff { .. }))
     });
     assert_eq!(
         unloading,
-        began + MINING - 1 + 20,
-        "20 ticks from the patch to within reach of the node: thrust, top speed never reached, braking"
+        began + MINING - 1 + 40,
+        "40 ticks from the patch to within reach of the node: thrust, top speed never reached, braking"
     );
     assert_eq!((load(&t, 3), bank(&t, P1)), (LOAD, start));
     t.run(DROP_OFF - 1);
     assert_eq!((load(&t, 3), bank(&t, P1)), (0, start + LOAD));
-    assert_eq!(deliveries(&t), [(unloading + 1, 3, 2, LOAD)]);
-    // And again, for good: a delivery every 73 ticks.
-    t.run_until(unloading + 1 + 5 * TRIP);
+    assert_eq!(deliveries(&t), [(unloading + DROP_OFF - 1, 3, 2, LOAD)]);
+    // And again, for good: a delivery every TRIP ticks.
+    t.run_until(unloading + DROP_OFF - 1 + 5 * TRIP);
     let ticks: Vec<Tick> = deliveries(&t).iter().map(|d| d.0).collect();
-    assert_eq!(ticks, [69, 142, 215, 288, 361, 434]);
+    assert_eq!(ticks, [139, 287, 435, 583, 731, 879]);
     assert_eq!(bank(&t, P1), start + 6 * LOAD);
     assert_eq!(
         remaining(&t, 1) + load(&t, 3) + 6 * LOAD,
@@ -62,7 +62,7 @@ fn one_drone_carries_loads_of_eight_from_the_patch_to_the_node() {
     assert_eq!(t.sim().returning_drones(id(2)), [id(3)]);
 }
 
-/// Order a mining Drone away at frame 20 (`systems/mechanics/gathering.md > Interrupted mining`): it carries nothing;
+/// Order a mining Drone away at frame 40 (`systems/mechanics/gathering.md > Interrupted mining`): it carries nothing;
 /// another waiting Drone starts mining that patch immediately: the Drone that
 /// waited mines from that very tick.
 #[test]
@@ -73,24 +73,24 @@ fn interrupted_mining_collects_nothing_and_frees_the_patch_at_once() {
     let began = mines_from(&mut t, 3);
     assert!(is_waiting(&t, 4));
     let away = OrderKind::Move(Target::Point(Vec2::new(800.0, 288.0)));
-    t.order_at(began + 20, P1, &[id(3)], away, false);
-    t.run_until(began + 20);
+    t.order_at(began + 40, P1, &[id(3)], away, false);
+    t.run_until(began + 40);
     assert_eq!((order(&t, 3), load(&t, 3), remaining(&t, 1)), (Some(away), 0, 1500));
     assert_eq!(phase(&t, 4), Some(GatherPhase::Mining { done: 1, load: None }));
-    t.run_until(began + 20 + MINING - 1);
+    t.run_until(began + 40 + MINING - 1);
     assert_eq!((load(&t, 4), remaining(&t, 1)), (LOAD, 1500 - LOAD));
 }
 
 /// A patch's last 3 take a full load's time (`systems/mechanics/gathering.md > Last load of a patch`), and
-/// `systems/mechanics/gathering.md > Interrupted mining` counts from it: a Drone ordered away from them at frame 20,
-/// past 3 times its time per resource but short of the 32, collects nothing, and the patch keeps its 3.
+/// `systems/mechanics/gathering.md > Interrupted mining` counts from it: a Drone ordered away from them at frame 40,
+/// past 3 times its time per resource but short of the 64, collects nothing, and the patch keeps its 3.
 #[test]
-fn a_drone_ordered_away_from_a_patchs_last_3_at_frame_20_collects_nothing() {
+fn a_drone_ordered_away_from_a_patchs_last_3_at_frame_40_collects_nothing() {
     let mut t = one_patch(3).start();
     gather(&mut t, 1, P1, &[3], 1);
     let began = mines_from(&mut t, 3);
     let away = OrderKind::Move(Target::Point(Vec2::new(800.0, 288.0)));
-    t.order_at(began + 20, P1, &[id(3)], away, false);
+    t.order_at(began + 40, P1, &[id(3)], away, false);
     t.run_until(began + MINING);
     assert_eq!((order(&t, 3), load(&t, 3), remaining(&t, 1)), (Some(away), 0, 3));
 }

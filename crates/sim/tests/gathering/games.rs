@@ -18,10 +18,10 @@ fn a_drone_rallied_on_a_patch_gathers_it() {
     };
     t.at(1, P1, to_portal(ProductionCommand::SetRally(Target::Object(id(1)))));
     t.at(1, P1, to_portal(ProductionCommand::Train(DRONE)));
-    run_to(&mut t, 200, "the Drone is out", |t| t.sim().object(id(4)).is_some());
+    run_to(&mut t, 400, "the Drone is out", |t| t.sim().object(id(4)).is_some());
     t.step();
     assert_eq!(order(&t, 4), Some(OrderKind::Gather(id(1))));
-    run_to(&mut t, 300, "its first delivery", |t| !deliveries(t).is_empty());
+    run_to(&mut t, 600, "its first delivery", |t| !deliveries(t).is_empty());
     assert_eq!(deliveries(&t)[0].1, 4);
 }
 
@@ -49,21 +49,21 @@ fn a_gathering_game_replays_and_round_trips() {
     let drones: Vec<ObjectId> = (8..14).map(ObjectId).collect();
     t.order_at(1, P1, &drones, OrderKind::Gather(id(1)), false);
     t.order_at(2, P2, &[id(14)], OrderKind::Gather(id(2)), false);
-    t.ability_at(90, P1, &drones[..3], Ability::SetDropOff(id(6)));
-    t.order_at(200, P1, &drones[4..], OrderKind::DropOff(id(6)), false);
+    t.ability_at(180, P1, &drones[..3], Ability::SetDropOff(id(6)));
+    t.order_at(400, P1, &drones[4..], OrderKind::DropOff(id(6)), false);
     t.order_at(
-        260,
+        520,
         P1,
         &drones[..1],
         OrderKind::Move(Target::Point(Vec2::new(700.0, 500.0))),
         false,
     );
-    t.order_at(300, P1, &drones[..1], OrderKind::Gather(id(3)), true);
-    t.debug_at(420, DebugCommand::Remove { id: id(5) });
-    t.run_until(500);
+    t.order_at(600, P1, &drones[..1], OrderKind::Gather(id(3)), true);
+    t.debug_at(840, DebugCommand::Remove { id: id(5) });
+    t.run_until(1000);
     let saved: Sim = serde_json::from_str(&serde_json::to_string(t.sim()).unwrap()).unwrap();
     assert_eq!(&saved, t.sim());
-    t.run_until(900);
+    t.run_until(1800);
     let sim = t.sim();
     assert!(sim.object(id(1)).is_none(), "the patch of 24 was mined out");
     assert!(deliveries(&t).len() > 10, "{:?}", deliveries(&t));
@@ -80,9 +80,9 @@ fn a_gathering_game_replays_and_round_trips() {
     let loaded: Replay = serde_json::from_str(&json).unwrap();
     assert_eq!(&loaded, t.replay());
     assert_eq!(loaded.run().state_hash(), sim.state_hash());
-    // The save of tick 500 plays on like the game it was taken from: nothing was ordered after it.
+    // The save of tick 1000 plays on like the game it was taken from: nothing was ordered after it.
     let mut saved = saved;
-    for _ in 500..900 {
+    for _ in 1000..1800 {
         saved.step(&Default::default());
     }
     assert_eq!(saved.state_hash(), sim.state_hash());

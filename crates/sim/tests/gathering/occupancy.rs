@@ -54,14 +54,14 @@ fn with_no_patch_free_drones_wait_and_the_lowest_id_mines_next() {
         Some(OrderKind::Gather(id(1))),
         "it stays: it knows no other patch"
     );
-    let third = run_to(&mut t, 30, "Drone 4 waits too", |t| is_waiting(t, 4));
+    let third = run_to(&mut t, 60, "Drone 4 waits too", |t| is_waiting(t, 4));
     assert!(third > first);
     // The patch frees as the first mining ends, and the lowest id of the Drones waiting claims it in the next tick.
     assert_eq!(mines_from(&mut t, 4), first + MINING);
     assert!(is_waiting(&t, 6), "it came first, and waits on");
     assert_eq!(load(&t, 5), LOAD);
     assert_eq!(mines_from(&mut t, 6), first + 2 * MINING);
-    // The patch gives 8 every 32 frames, its ceiling (`> Patch Occupancy > Consequence`).
+    // The patch gives 8 every 2 s, its ceiling (`> Patch Occupancy > Consequence`).
     t.run_until(first + 3 * MINING);
     assert_eq!(remaining(&t, 1), 1500 - 3 * LOAD);
     assert_eq!(remaining(&t, 2), 1500);
@@ -81,7 +81,7 @@ fn an_enemy_drone_mining_a_patch_blocks_it() {
     gather(&mut t, 1, P1, &[3], 1);
     gather(&mut t, 1, P2, &[4], 1);
     let enemy = mines_from(&mut t, 4);
-    run_to(&mut t, 40, "player 1's Drone waits", |t| is_waiting(t, 3));
+    run_to(&mut t, 80, "player 1's Drone waits", |t| is_waiting(t, 3));
     assert!(is_mining(&t, 4));
     assert_eq!(
         mines_from(&mut t, 3),

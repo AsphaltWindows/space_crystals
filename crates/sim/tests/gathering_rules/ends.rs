@@ -21,20 +21,20 @@ fn an_order_queued_behind_a_gather_waits_until_the_field_is_mined_out() {
     gather(&mut t, 1, P1, &[3], 1);
     let away = move_to(800.0, 288.0);
     t.order_at(5, P1, &[id(3)], away, true);
-    run_to(&mut t, 100, "delivered", |t| !deliveries(t).is_empty());
+    run_to(&mut t, 200, "delivered", |t| !deliveries(t).is_empty());
     t.step();
     assert_eq!(order(&t, 3), Some(OrderKind::Gather(id(1))), "back for more");
-    run_to(&mut t, 300, "patch 1 is mined out", |t| !exists(t, 1));
+    run_to(&mut t, 600, "patch 1 is mined out", |t| !exists(t, 1));
     t.step();
     assert_eq!(order(&t, 3), Some(OrderKind::Gather(id(4))), "on at the other patch");
-    let last = run_to(&mut t, 300, "the field is mined out", |t| !exists(t, 4));
+    let last = run_to(&mut t, 600, "the field is mined out", |t| !exists(t, 4));
     assert_eq!(load(&t, 3), LOAD);
-    run_to(&mut t, 100, "the last load delivered", |t| deliveries(t).len() == 3);
+    run_to(&mut t, 200, "the last load delivered", |t| deliveries(t).len() == 3);
     assert!(deliveries(&t).iter().all(|d| d.3 == LOAD), "{:?}", deliveries(&t));
     assert!(t.sim().tick() > last);
     t.step();
     assert_eq!(order(&t, 3), Some(away), "the queued order started");
-    run_to(&mut t, 100, "it arrived", |t| order(t, 3).is_none());
+    run_to(&mut t, 200, "it arrived", |t| order(t, 3).is_none());
     assert_eq!(object(&t, 3).pos, Vec2::new(800.0, 288.0));
     assert_eq!(bank(&t, P1), BANK + 24);
 }
@@ -53,11 +53,11 @@ fn a_drone_waiting_at_an_occupied_patch_keeps_its_gather_and_its_queue() {
     gather(&mut t, 1, P1, &[3, 4], 1);
     let away = move_to(800.0, 300.0);
     t.order_at(2, P1, &[id(4)], away, true);
-    run_to(&mut t, 60, "Drone 4 waits", |t| is_waiting(t, 4));
+    run_to(&mut t, 120, "Drone 4 waits", |t| is_waiting(t, 4));
     assert!(is_mining(&t, 3));
     assert_eq!(queued(&t, 4), [away]);
     // Through its waits and its trips, it never leaves the job.
-    for _ in 0..400 {
+    for _ in 0..800 {
         t.step();
         let now = t.sim().tick();
         assert_eq!(order(&t, 4), Some(OrderKind::Gather(id(1))), "tick {now}");
@@ -88,14 +88,14 @@ fn with_the_next_patch_8_grid_units_away_the_drones_deliver_and_idle() {
     assert!(t.sim().is_visible(P1, object(&t, 5)), "a patch player 1 knows");
     gather(&mut t, 1, P1, &[3, 4], 1);
     // Drone 3 mines the first 8 and Drone 4 the last 8, while Drone 3 is on its way back.
-    run_to(&mut t, 300, "patch 1 is mined out", |t| !exists(t, 1));
+    run_to(&mut t, 600, "patch 1 is mined out", |t| !exists(t, 1));
     assert_eq!(load(&t, 4), LOAD);
-    run_to(&mut t, 300, "both idle", |t| {
+    run_to(&mut t, 600, "both idle", |t| {
         order(t, 3).is_none() && order(t, 4).is_none()
     });
     assert_eq!(bank(&t, P1), BANK + 16, "both loads delivered");
     assert_eq!((load(&t, 3), load(&t, 4)), (0, 0));
-    t.run(100);
+    t.run(200);
     assert_eq!((order(&t, 3), order(&t, 4)), (None, None));
     assert_eq!(remaining(&t, 5), 1500, "nobody went to the far patch");
 }
@@ -114,18 +114,18 @@ fn a_deploy_queued_behind_a_drop_off_starts_once_the_load_is_delivered() {
         .spawn(DRONE, Some(P1), centre(5, 4))
         .start();
     gather(&mut t, 1, P1, &[3], 1);
-    let loaded = run_to(&mut t, 100, "it carries a load", |t| load(t, 3) == LOAD);
+    let loaded = run_to(&mut t, 200, "it carries a load", |t| load(t, 3) == LOAD);
     let deploy = OrderKind::Deploy { origin: site };
     t.order_at(loaded + 1, P1, &[id(3)], OrderKind::DropOff(id(2)), false);
     t.order_at(loaded + 1, P1, &[id(3)], deploy, true);
     t.run_until(loaded + 1);
     assert_eq!(order(&t, 3), Some(OrderKind::DropOff(id(2))));
     assert_eq!(queued(&t, 3), [deploy], "the gate let the Deploy through");
-    run_to(&mut t, 100, "delivered", |t| !deliveries(t).is_empty());
+    run_to(&mut t, 200, "delivered", |t| !deliveries(t).is_empty());
     assert_eq!(bank(&t, P1), BANK + LOAD);
     t.step();
     assert_eq!(order(&t, 3), Some(deploy), "the queued Deploy started");
-    run_to(&mut t, 200, "it deploys", |t| object(t, 3).kind == ObjectKind::Beacon);
+    run_to(&mut t, 400, "it deploys", |t| object(t, 3).kind == ObjectKind::Beacon);
     assert_eq!(object(&t, 3).placement, Some(deploy::site(site)), "on its site");
     assert_eq!(
         (deliveries(&t).len(), remaining(&t, 1)),
@@ -146,7 +146,7 @@ fn a_drone_heading_for_a_patch_that_runs_out_walks_to_its_spot_then_on_to_a_neig
         .spawn(DRONE, Some(P1), centre(6, 10))
         .start();
     gather(&mut t, 1, P1, &[4, 5], 1);
-    let gone = run_to(&mut t, 100, "patch 1 is mined out", |t| !exists(t, 1));
+    let gone = run_to(&mut t, 200, "patch 1 is mined out", |t| !exists(t, 1));
     assert_eq!(
         (order(&t, 5), phase(&t, 5)),
         (Some(OrderKind::Gather(id(1))), Some(GatherPhase::ToPatch)),
@@ -158,7 +158,7 @@ fn a_drone_heading_for_a_patch_that_runs_out_walks_to_its_spot_then_on_to_a_neig
         object(&t, 5).pos
     );
     // It walks on to the spot, its Gather unchanged, and looks round once it is there.
-    let turned = run_to(&mut t, 200, "it goes on", |t| {
+    let turned = run_to(&mut t, 400, "it goes on", |t| {
         order(t, 5) != Some(OrderKind::Gather(id(1)))
     });
     assert!(turned > gone + 10);
@@ -168,5 +168,5 @@ fn a_drone_heading_for_a_patch_that_runs_out_walks_to_its_spot_then_on_to_a_neig
         "it got to the empty spot first: {:?}",
         object(&t, 5).pos
     );
-    run_to(&mut t, 100, "it mines the neighbour", |t| mines(t, 5, 2));
+    run_to(&mut t, 200, "it mines the neighbour", |t| mines(t, 5, 2));
 }

@@ -32,7 +32,7 @@ fn four_agents_mine_one_patch_together() {
         .start();
     let agents = agents(4);
     gather(&mut t, 1, &agents, 2);
-    run_to(&mut t, 40, "all four mine at once", |t| {
+    run_to(&mut t, 80, "all four mine at once", |t| {
         agents.iter().all(|&n| is_mining(t, n))
     });
     for _ in 0..MINING {
@@ -49,7 +49,7 @@ fn four_agents_mine_one_patch_together() {
     // And a crowd on one face: four Agents from one side all get to mine, none waits for good.
     let mut t = field(4, 3).start();
     gather(&mut t, 1, &agents, 2);
-    t.run_until(1200);
+    t.run_until(2400);
     let delivered = deliveries(&t);
     assert!(
         agents.iter().all(|&n| delivered.iter().any(|d| d.1 == n)),
@@ -68,15 +68,15 @@ fn an_agent_and_a_drone_mine_one_patch_together() {
         .spawn(ObjectKind::Drone, Some(P2), centre(13, 6))
         .start();
     gather(&mut t, 1, &[3], 2);
-    run_to(&mut t, 200, "the Agent mines", |t| is_mining(t, 3));
+    run_to(&mut t, 400, "the Agent mines", |t| is_mining(t, 3));
     let now = t.sim().tick();
     t.order_at(now + 1, P2, &[id(5)], OrderKind::Gather(id(2)), false);
-    run_to(&mut t, 60, "the Drone mines beside it", |t| {
+    run_to(&mut t, 120, "the Drone mines beside it", |t| {
         is_mining(t, 5) && is_mining(t, 3)
     });
     // And the other way round: the Drone mines on, the Agent comes back and mines.
-    run_to(&mut t, 400, "the Agent delivers", |t| !deliveries(t).is_empty());
-    run_to(&mut t, 400, "both mine again", |t| is_mining(t, 5) && is_mining(t, 3));
+    run_to(&mut t, 800, "the Agent delivers", |t| !deliveries(t).is_empty());
+    run_to(&mut t, 800, "both mine again", |t| is_mining(t, 5) && is_mining(t, 3));
 }
 
 /// `systems/mechanics/gathering.md > Other orders keep the load`, `systems/mechanics/gathering.md > Drop Off
@@ -95,17 +95,17 @@ fn a_load_is_kept_through_another_order_and_a_drop_off_order_delivers_it() {
         "`factions/colonists/economy.md > Drop Off`"
     );
     gather(&mut t, 1, &[3], 2);
-    run_to(&mut t, 200, "it has its load", |t| load(t, 3) == LOAD);
+    run_to(&mut t, 400, "it has its load", |t| load(t, 3) == LOAD);
     let now = t.sim().tick();
     let away = OrderKind::Move(Target::Point(TilePos::new(20, 15).center()));
     t.order_at(now + 1, P1, &[id(3)], away, false);
-    run_to(&mut t, 300, "it has moved away", |t| order(t, 3).is_none());
+    run_to(&mut t, 600, "it has moved away", |t| order(t, 3).is_none());
     assert_eq!((load(&t, 3), bank(&t)), (LOAD, start), "it keeps its load, idle");
     // The right-click on its Tunnel.
     assert_eq!(resolve(&t, 1), Some(OrderKind::DropOff(id(1))));
     let now = t.sim().tick();
     t.order_at(now + 1, P1, &[id(3)], OrderKind::DropOff(id(1)), false);
-    let unloading = run_to(&mut t, 300, "it unloads", |t| is_unloading(t, 3));
+    let unloading = run_to(&mut t, 600, "it unloads", |t| is_unloading(t, 3));
     assert!(gap_to_hatch(&t, 3, 1) <= REACH, "at the crystal hatch, Side B");
     t.run(DROP_OFF);
     assert_eq!(deliveries(&t), [(unloading + DROP_OFF - 1, 3, 1, LOAD)]);
@@ -128,10 +128,10 @@ fn a_gather_while_carrying_skips_mining_and_interrupted_mining_collects_nothing(
     // A second patch, 3, south of the first.
     let mut t = field(1, 3).spawn_with(patch_of(1_000_000), tile(13, 12)).start();
     gather(&mut t, 1, &[3], 2);
-    run_to(&mut t, 200, "it has its load", |t| load(t, 3) == LOAD);
+    run_to(&mut t, 400, "it has its load", |t| load(t, 3) == LOAD);
     let now = t.sim().tick();
     gather(&mut t, now + 1, &[3], 4);
-    for _ in 0..600 {
+    for _ in 0..1200 {
         t.step();
         assert!(!is_mining(&t, 3), "it doesn't mine with a load");
         if !deliveries(&t).is_empty() {
@@ -141,15 +141,15 @@ fn a_gather_while_carrying_skips_mining_and_interrupted_mining_collects_nothing(
     assert_eq!(deliveries(&t).len(), 1);
     assert_eq!((remaining(&t, 2), remaining(&t, 4)), (1_000_000 - LOAD, 1_000_000));
     // Then it mines patch 4; ordered away at frame 40 of its 80 it carries nothing.
-    let began = run_to(&mut t, 300, "it mines", |t| is_mining(t, 3));
+    let began = run_to(&mut t, 600, "it mines", |t| is_mining(t, 3));
     let away = OrderKind::Move(Target::Point(TilePos::new(20, 15).center()));
-    t.order_at(began + 40, P1, &[id(3)], away, false);
-    t.run_until(began + 41);
+    t.order_at(began + 80, P1, &[id(3)], away, false);
+    t.run_until(began + 81);
     assert_eq!((load(&t, 3), remaining(&t, 4)), (0, 1_000_000));
 }
 
 /// `systems/mechanics/gathering.md > Last load of a patch` and `systems/mechanics/gathering.md > When a Gather
-/// ends`: the last load is what is left, after the full 64 frames; with no patch left in its search radius the
+/// ends`: the last load is what is left, after the full 128 frames; with no patch left in its search radius the
 /// Agent delivers it, and the Gather is complete.
 #[test]
 fn the_last_load_is_what_is_left_and_the_gather_ends_with_no_patch_left() {
@@ -160,7 +160,7 @@ fn the_last_load_is_what_is_left_and_the_gather_ends_with_no_patch_left() {
         .start();
     let start = bank(&t);
     gather(&mut t, 1, &[3], 2);
-    run_to(&mut t, 2000, "the Gather ends", |t| order(t, 3).is_none());
+    run_to(&mut t, 4000, "the Gather ends", |t| order(t, 3).is_none());
     let amounts: Vec<u32> = deliveries(&t).iter().map(|d| d.3).collect();
     assert_eq!(amounts, [LOAD, 20]);
     assert_eq!((bank(&t), load(&t, 3)), (start + LOAD + 20, 0));
@@ -177,7 +177,7 @@ fn an_agent_has_no_set_drop_off() {
     let set = command(Command::Ability { units, ability });
     assert_eq!(t.sim().validate(&set), Err(Reject::LacksAbility));
     gather(&mut t, 1, &[3], 2);
-    run_to(&mut t, 200, "it has its load", |t| load(t, 3) == LOAD);
+    run_to(&mut t, 400, "it has its load", |t| load(t, 3) == LOAD);
     assert_eq!(t.sim().validate(&set), Err(Reject::LacksAbility));
     assert_eq!(t.sim().validate(&order_of(&[3], OrderKind::DropOff(id(1)))), Ok(()));
     assert_eq!(

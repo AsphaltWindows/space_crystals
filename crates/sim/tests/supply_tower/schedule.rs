@@ -29,24 +29,24 @@ fn home(t: &TestSim, n: u32, tower: u32) -> bool {
 /// the schedule's margin.
 #[test]
 fn a_scheduled_run_is_down_on_its_station_as_the_delivery_comes() {
-    let mut t = far_station(960);
+    let mut t = far_station(secs(60.0));
     let (tower, chopper) = placed_tower(&mut t, TilePos::new(2, 8));
     next(&mut t, schedule(&[tower], S));
     assert_eq!(object(&t, tower).schedule, Some(id(S)));
     for run in 1..=2 {
         assert!(home(&t, chopper, tower), "run {run}");
-        step_until(&mut t, 2000, "it leaves", |t| outbound(t, chopper));
+        step_until(&mut t, 4000, "it leaves", |t| outbound(t, chopper));
         assert_eq!(held(&t, S), 0);
-        let over = step_until(&mut t, 600, "it comes to rest over the station", |t| {
+        let over = step_until(&mut t, 1200, "it comes to rest over the station", |t| {
             t.status(chopper) != sc_sim::MoveStatus::Moving && object(t, chopper).pos.distance(spot(t, S)) <= ON_SPOT
         });
-        let began = step_until(&mut t, 600, "it lands on the station", |t| {
+        let began = step_until(&mut t, 1200, "it lands on the station", |t| {
             landing_of(t, chopper).is_some_and(|landing| landing.at == sc_sim::landing::Spot::Structure(id(S)))
         });
-        let delivered = step_until(&mut t, 600, "the delivery", |t| held(t, S) > 0);
+        let delivered = step_until(&mut t, 1200, "the delivery", |t| held(t, S) > 0);
         t.step();
         let down = t.sim().tick();
-        assert_eq!(down, began + LANDING, "run {run}: down in its landing's 16 frames");
+        assert_eq!(down, began + LANDING, "run {run}: down in its landing's 1 s");
         assert_eq!(down, delivered + 1, "run {run}: down as the delivery is in the station");
         assert_eq!(
             (carried(&t, chopper), held(&t, S)),
@@ -54,11 +54,11 @@ fn a_scheduled_run_is_down_on_its_station_as_the_delivery_comes() {
             "run {run}: it takes all"
         );
         assert!(
-            over < began && began - over <= 24,
+            over < began && began - over <= 48,
             "run {run}: over it at {over}, landing at {began}"
         );
         let supplies = banks(&t, P1).1;
-        step_until(&mut t, 600, "it is home", |t| home(t, chopper, tower));
+        step_until(&mut t, 1200, "it is home", |t| home(t, chopper, tower));
         assert_eq!(
             banks(&t, P1).1,
             supplies + DELIVERY_SIZE,
@@ -71,15 +71,15 @@ fn a_scheduled_run_is_down_on_its_station_as_the_delivery_comes() {
 /// and each run still brings a whole delivery.
 #[test]
 fn too_far_or_too_frequent_the_chopper_leaves_as_soon_as_it_is_home() {
-    let mut t = far_station(480);
+    let mut t = far_station(secs(30.0));
     let (tower, chopper) = placed_tower(&mut t, TilePos::new(2, 8));
     next(&mut t, schedule(&[tower], S));
-    step_until(&mut t, 2000, "it leaves", |t| outbound(t, chopper));
+    step_until(&mut t, 4000, "it leaves", |t| outbound(t, chopper));
     for run in 1..=3 {
         let supplies = banks(&t, P1).1;
-        let home_at = step_until(&mut t, 1000, "it is home", |t| home(t, chopper, tower));
+        let home_at = step_until(&mut t, 2000, "it is home", |t| home(t, chopper, tower));
         assert_eq!(banks(&t, P1).1, supplies + DELIVERY_SIZE, "run {run}");
-        let left = step_until(&mut t, 10, "it leaves again", |t| outbound(t, chopper));
+        let left = step_until(&mut t, 20, "it leaves again", |t| outbound(t, chopper));
         assert_eq!(left, home_at + 1, "run {run}: at once");
     }
 }
@@ -89,7 +89,7 @@ fn too_far_or_too_frequent_the_chopper_leaves_as_soon_as_it_is_home() {
 /// first, though its id is the higher; never are both on their way to the station; and both fly, in turns.
 #[test]
 fn two_towers_on_one_station_take_turns_the_closer_first() {
-    let mut t = far_station(480);
+    let mut t = far_station(secs(30.0));
     let (far, far_chopper) = placed_tower(&mut t, TilePos::new(2, 8));
     let (near, near_chopper) = placed_tower(&mut t, TilePos::new(6, 8));
     assert!(spot(&t, near).distance(spot(&t, S)) < spot(&t, far).distance(spot(&t, S)));
@@ -98,7 +98,7 @@ fn two_towers_on_one_station_take_turns_the_closer_first() {
         (object(&t, near).schedule, object(&t, far).schedule),
         (Some(id(S)), Some(id(S)))
     );
-    step_until(&mut t, 2000, "one leaves", |t| {
+    step_until(&mut t, 4000, "one leaves", |t| {
         outbound(t, near_chopper) || outbound(t, far_chopper)
     });
     assert!(
@@ -107,7 +107,7 @@ fn two_towers_on_one_station_take_turns_the_closer_first() {
     );
     let mut departures = vec![near_chopper];
     let mut was = (true, false);
-    for _ in 0..3000 {
+    for _ in 0..6000 {
         t.step();
         let now = (outbound(&t, near_chopper), outbound(&t, far_chopper));
         assert!(!(now.0 && now.1), "both on their way in tick {}", t.sim().tick());

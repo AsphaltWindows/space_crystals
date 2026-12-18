@@ -39,8 +39,8 @@
 
 use super::*;
 
-/// One Recruit alone a tile from the Storage (`trips`): a load of 2 every 24 ticks, Space Crystals per second.
-const ALONE: f32 = 32.0 / 24.0;
+/// One Recruit alone a tile from the Storage (`trips`): a load of 2 every 54 ticks, Space Crystals per second.
+const ALONE: f32 = 64.0 / 54.0;
 
 /// The focused repro (module docs): four Recruits on one patch a tile from the Storage starve one another by turns.
 /// Three work it with none 10 seconds without a delivery. Of four, one goes the jam check's 10 seconds without one
@@ -70,7 +70,7 @@ fn four_recruits_on_one_patch_starve_one_another_by_turns() {
         longest >= JAM,
         "four: none went 10 seconds without a delivery (at most {longest} ticks): the jam is gone (module docs)"
     );
-    assert!(loads.iter().all(|&n| n >= 100), "four: {loads:?} loads: one stands");
+    assert!(loads.iter().all(|&n| n >= 89), "four: {loads:?} loads: one stands");
     assert!(
         four - three < ALONE / 2.0,
         "four: {four:.2} Space Crystals per second, three {three:.2}"

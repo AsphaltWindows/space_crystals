@@ -29,7 +29,7 @@ fn recruits_mine_one_patch_together_and_unload_together() {
         gather(&mut t, 1, &[4], patches[0]);
         gather(&mut t, 1, &[5], patches[1]);
         let (mut mined, mut unloaded) = (0, 0);
-        for _ in 0..800 {
+        for _ in 0..1616 {
             t.step();
             mined += u32::from(is_mining(&t, 4) && is_mining(&t, 5));
             unloaded += u32::from(is_unloading(&t, 4) && is_unloading(&t, 5));
@@ -49,12 +49,12 @@ fn recruits_mine_one_patch_together_and_unload_together() {
                 "both unload at the Storage in the same ticks: {unloaded}"
             );
         }
-        let each = income(&t, SETTLED, 800) / 2.0;
+        let each = income(&t, SETTLED, 1616) / 2.0;
         // On one patch they meet at its face: 92% of a patch each.
         let least = if patches[0] == patches[1] { 0.91 } else { 0.95 };
-        assert!(each > least * 32.0 / 24.0, "{patches:?}: {each} per second each");
+        assert!(each > least * 64.0 / 54.0, "{patches:?}: {each} per second each");
         if patches[0] != patches[1] {
-            assert!((each - 32.0 / 24.0).abs() < 0.03, "a trip of 24 frames: {each}");
+            assert!((each - 64.0 / 54.0).abs() < 0.03, "a trip of 54 frames: {each}");
         }
     }
 }
@@ -65,7 +65,7 @@ fn recruits_mine_one_patch_together_and_unload_together() {
 #[test]
 fn gathering_recruits_keep_their_collision() {
     let (mut t, recruits) = face_at_work(5, 1, 2, 0);
-    for _ in 0..1600 {
+    for _ in 0..3200 {
         t.step();
         for (i, &a) in recruits.iter().enumerate() {
             for &b in &recruits[i + 1..] {
@@ -102,11 +102,11 @@ fn a_drop_off_order_delivers_the_load_at_its_storage() {
         Err(Reject::NothingToDeliver)
     );
     gather(&mut t, 1, &[4], 1);
-    run_to(&mut t, 200, "it has its load", |t| load(t, 4) == LOAD);
+    run_to(&mut t, 400, "it has its load", |t| load(t, 4) == LOAD);
     let now = t.sim().tick();
     let away = OrderKind::Move(Target::Point(TilePos::new(14, 5).center()));
     t.order_at(now + 1, P1, &[id(4)], away, false);
-    run_to(&mut t, 300, "it has moved away", |t| order(t, 4).is_none());
+    run_to(&mut t, 600, "it has moved away", |t| order(t, 4).is_none());
     assert_eq!((load(&t, 4), bank(&t)), (LOAD, 0), "it keeps its load, idle");
     assert_eq!(resolve(&t, 3), Some(OrderKind::DropOff(id(3))));
     assert_eq!(
@@ -115,7 +115,7 @@ fn a_drop_off_order_delivers_the_load_at_its_storage() {
     );
     let now = t.sim().tick();
     t.order_at(now + 1, P1, &[id(4)], OrderKind::DropOff(id(3)), false);
-    let unloading = run_to(&mut t, 300, "it unloads", |t| is_unloading(t, 4));
+    let unloading = run_to(&mut t, 600, "it unloads", |t| is_unloading(t, 4));
     assert!(Shape::of(object(&t, 4)).gap(&Shape::of(object(&t, 3))) <= REACH);
     t.run(DROP_OFF);
     assert_eq!(deliveries(&t), [(unloading + DROP_OFF - 1, 4, 3, LOAD)]);
@@ -154,12 +154,12 @@ fn a_recruit_goes_on_at_another_patch_when_its_patch_runs_out_and_idles_when_non
         .spawn(RECRUIT, Some(P1), centre(10, 9))
         .start();
     gather(&mut t, 1, &[4], 1);
-    run_to(&mut t, 400, "patch 1 runs out", |t| t.sim().object(id(1)).is_none());
+    run_to(&mut t, 800, "patch 1 runs out", |t| t.sim().object(id(1)).is_none());
     assert_eq!(load(&t, 4), 1, "the last load is what is left");
     t.step();
     assert_eq!(order(&t, 4), Some(OrderKind::Gather(id(2))), "on to the other patch");
-    run_to(&mut t, 600, "patch 2 runs out", |t| t.sim().object(id(2)).is_none());
-    run_to(&mut t, 200, "it idles", |t| order(t, 4).is_none());
+    run_to(&mut t, 1200, "patch 2 runs out", |t| t.sim().object(id(2)).is_none());
+    run_to(&mut t, 400, "it idles", |t| order(t, 4).is_none());
     let amounts: Vec<u32> = deliveries(&t).iter().map(|d| d.3).collect();
     assert_eq!(amounts, [2, 2, 1, 2, 2], "its last load is delivered first");
     assert_eq!((load(&t, 4), bank(&t)), (0, 9));
@@ -184,12 +184,12 @@ fn away() -> OrderKind {
 fn a_recruit_ordered_away_mid_mining_carries_nothing() {
     let mut t = worksite();
     gather(&mut t, 1, &[3], 1);
-    run_to(&mut t, 200, "it mines", |t| is_mining(t, 3));
+    run_to(&mut t, 400, "it mines", |t| is_mining(t, 3));
     t.run(MINING / 2);
     assert!(is_mining(&t, 3), "half way");
     let now = t.sim().tick();
     t.order_at(now + 1, P1, &[id(3)], away(), false);
-    run_to(&mut t, 300, "it has moved away", |t| order(t, 3).is_none());
+    run_to(&mut t, 600, "it has moved away", |t| order(t, 3).is_none());
     assert_eq!((load(&t, 3), remaining(&t, 1), bank(&t)), (0, 1_000_000, 0));
 }
 
@@ -199,10 +199,10 @@ fn a_recruit_ordered_away_mid_mining_carries_nothing() {
 fn a_loaded_recruit_keeps_its_load_through_a_move_and_delivers_it_on_its_next_trip() {
     let mut t = worksite();
     gather(&mut t, 1, &[3], 1);
-    run_to(&mut t, 200, "it has its load", |t| load(t, 3) == LOAD);
+    run_to(&mut t, 400, "it has its load", |t| load(t, 3) == LOAD);
     let now = t.sim().tick();
     t.order_at(now + 1, P1, &[id(3)], away(), false);
-    run_to(&mut t, 300, "it has moved away", |t| order(t, 3).is_none());
+    run_to(&mut t, 600, "it has moved away", |t| order(t, 3).is_none());
     t.run(40);
     assert_eq!((load(&t, 3), bank(&t)), (LOAD, 0), "kept through the Move");
     let now = t.sim().tick();
@@ -213,7 +213,7 @@ fn a_loaded_recruit_keeps_its_load_through_a_move_and_delivers_it_on_its_next_tr
         assert!(t.sim().tick() < now + 400, "it delivers");
     }
     assert_eq!(deliveries(&t)[0].3, LOAD);
-    run_to(&mut t, 200, "it mines again", |t| is_mining(t, 3));
+    run_to(&mut t, 400, "it mines again", |t| is_mining(t, 3));
 }
 
 /// `systems/mechanics/gathering.md > Job rules` (Gather while carrying a load): a loaded Recruit ordered to another
@@ -227,14 +227,14 @@ fn a_loaded_recruit_ordered_to_gather_delivers_first() {
         .spawn(RECRUIT, Some(P1), centre(12, 9))
         .start();
     gather(&mut t, 1, &[4], 1);
-    run_to(&mut t, 200, "it has its load", |t| load(t, 4) == LOAD);
+    run_to(&mut t, 400, "it has its load", |t| load(t, 4) == LOAD);
     let now = t.sim().tick();
     gather(&mut t, now + 1, &[4], 2);
-    run_to(&mut t, 200, "it unloads", |t| is_unloading(t, 4));
+    run_to(&mut t, 400, "it unloads", |t| is_unloading(t, 4));
     assert_eq!(remaining(&t, 2), 1_000_000, "no mining before");
     t.run(DROP_OFF);
     assert_eq!(deliveries(&t).iter().map(|d| d.3).next(), Some(LOAD));
-    run_to(&mut t, 300, "it mines patch 2", |t| {
+    run_to(&mut t, 600, "it mines patch 2", |t| {
         is_mining(t, 4) && order(t, 4) == Some(OrderKind::Gather(id(2)))
     });
 }
@@ -245,16 +245,16 @@ fn a_loaded_recruit_ordered_to_gather_delivers_first() {
 fn a_drop_off_runs_the_next_queued_order_after_the_delivery() {
     let mut t = worksite();
     gather(&mut t, 1, &[3], 1);
-    run_to(&mut t, 200, "it has its load", |t| load(t, 3) == LOAD);
+    run_to(&mut t, 400, "it has its load", |t| load(t, 3) == LOAD);
     let now = t.sim().tick();
     let point = TilePos::new(18, 5).center();
     t.order_at(now + 1, P1, &[id(3)], OrderKind::DropOff(id(2)), false);
     t.order_at(now + 1, P1, &[id(3)], OrderKind::Move(Target::Point(point)), true);
-    run_to(&mut t, 300, "it delivers", |t| bank(t) == LOAD);
-    run_to(&mut t, 20, "then the queue", |t| {
+    run_to(&mut t, 600, "it delivers", |t| bank(t) == LOAD);
+    run_to(&mut t, 40, "then the queue", |t| {
         order(t, 3) == Some(OrderKind::Move(Target::Point(point)))
     });
-    run_to(&mut t, 300, "it has arrived", |t| order(t, 3).is_none());
+    run_to(&mut t, 600, "it has arrived", |t| order(t, 3).is_none());
     assert!(t.pos(3).distance(point) < 40.0);
     assert_eq!((load(&t, 3), bank(&t)), (0, LOAD));
 }
@@ -292,7 +292,7 @@ fn storages_and_recruits() -> Sim {
     };
     t.debug_at(1, crystals);
     t.order_at(2, P1, &[id(1)], build, false);
-    run_to(&mut t, 400, "the site stands", |t| t.sim().object(id(5)).is_some());
+    run_to(&mut t, 800, "the site stands", |t| t.sim().object(id(5)).is_some());
     assert!(object(&t, 5).construction.is_some(), "unfinished");
     let sim = edited(t.sim(), 4, "/hp", serde_json::json!(100.0));
     edited(&sim, 2, "/worker/load", serde_json::json!(LOAD))
@@ -337,9 +337,9 @@ fn a_mixed_group_right_clicked_on_a_storage_has_the_loaded_deliver_and_the_empty
         .spawn(RECRUIT, Some(P1), centre(8, 9))
         .start();
     gather(&mut t, 1, &[3], 1);
-    run_to(&mut t, 200, "it has its load", |t| load(t, 3) == LOAD);
+    run_to(&mut t, 400, "it has its load", |t| load(t, 3) == LOAD);
     t.order_at(t.sim().tick() + 1, P1, &[id(3)], away(), false);
-    run_to(&mut t, 300, "it has moved away", |t| order(t, 3).is_none());
+    run_to(&mut t, 600, "it has moved away", |t| order(t, 3).is_none());
     let sim = t.sim();
     let orders: Vec<(u32, OrderKind)> = [4, 3]
         .into_iter()
@@ -355,7 +355,7 @@ fn a_mixed_group_right_clicked_on_a_storage_has_the_loaded_deliver_and_the_empty
     for (n, kind) in orders {
         t.order_at(now + 1, P1, &[id(n)], kind, false);
     }
-    run_to(&mut t, 400, "it delivers", |t| bank(t) == LOAD);
+    run_to(&mut t, 800, "it delivers", |t| bank(t) == LOAD);
     t.run(60);
     let sent: Vec<u32> = deliveries(&t).iter().map(|d| d.1).collect();
     assert_eq!((sent, bank(&t)), (vec![3], LOAD), "the empty one delivers nothing");
@@ -388,22 +388,22 @@ fn a_loaded_recruit_assists_an_unfinished_storage_keeps_its_load_and_delivers_on
     };
     t.order_at(2, P1, &[id(4)], build, false);
     gather(&mut t, 2, &[3], 1);
-    run_to(&mut t, 200, "it has its load", |t| load(t, 3) == LOAD);
-    run_to(&mut t, 400, "the site stands", |t| t.sim().object(id(5)).is_some());
+    run_to(&mut t, 400, "it has its load", |t| load(t, 3) == LOAD);
+    run_to(&mut t, 800, "the site stands", |t| t.sim().object(id(5)).is_some());
     assert!(object(&t, 5).construction.is_some(), "unfinished");
     t.order_at(t.sim().tick() + 1, P1, &[id(3)], OrderKind::Assist(id(5)), false);
-    run_to(&mut t, 50, "it assists", |t| {
+    run_to(&mut t, 100, "it assists", |t| {
         order(t, 3) == Some(OrderKind::Assist(id(5)))
     });
     for _ in 0..5 {
         t.step();
         assert_eq!(load(&t, 3), LOAD, "an unfinished Storage takes no delivery");
     }
-    run_to(&mut t, 3000, "the Storage is complete", |t| {
+    run_to(&mut t, 6000, "the Storage is complete", |t| {
         object(t, 5).construction.is_none()
     });
     t.order_at(t.sim().tick() + 1, P1, &[id(3)], OrderKind::DropOff(id(5)), false);
     let before = bank(&t);
-    run_to(&mut t, 600, "the delivery is made", |t| load(t, 3) == 0);
+    run_to(&mut t, 1200, "the delivery is made", |t| load(t, 3) == 0);
     assert_eq!(bank(&t), before + LOAD, "the delivery counts");
 }

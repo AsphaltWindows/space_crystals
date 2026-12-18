@@ -35,8 +35,8 @@ fn last_stand() -> TestSim {
 /// The only Tunnel destroyed, with its Hideout (`factions/syndicate/tunnels.md > Losing Tunnels`, `core/game_rules.md >
 /// On Defeat`). Player 2's Guards destroy player 1's only Tunnel in combat. In that tick the Hideout becomes neutral,
 /// seen and remembered by player 2, whose Guard stands beside it; player 1, with no structure left, is defeated: its
-/// Agent on the map turns neutral, and its Guard in the network is destroyed. The Hideout loses a quarter of an HP a
-/// tick, its first in that tick, 4 a second, and dies, its HP at 0, in its 1600th tick of decay: 100 s.
+/// Agent on the map turns neutral, and its Guard in the network is destroyed. The Hideout loses an eighth of an HP a
+/// tick, its first in that tick, 4 a second, and dies, its HP at 0, in its 3200th tick of decay: 100 s.
 #[test]
 fn the_only_tunnel_falls_its_hideout_turns_neutral_and_decays_and_the_syndicate_falls() {
     let mut t = last_stand();
@@ -44,12 +44,16 @@ fn the_only_tunnel_falls_its_hideout_turns_neutral_and_decays_and_the_syndicate_
     assert!(t.sim().hidden_from(object(&t, H1), P2), "hidden while player 1 owns it");
     assert_eq!(t.sim().target_view(P2, H1), TargetView::Gone);
     next(&mut t, P2, order(&ATTACKERS, OrderKind::Attack(T1), false));
-    step_until(&mut t, 3000, "the Tunnel falls", |t| died(t, T1).is_some());
+    step_until(&mut t, 6000, "the Tunnel falls", |t| died(t, T1).is_some());
     let (fell, by) = died(&t, T1).expect("fell");
     assert_eq!((by, t.sim().tick()), (Some(P1), fell));
 
     let h = object(&t, H1);
-    assert_eq!((h.owner, h.hp), (None, Some(400.0 - 0.25)), "neutral, a tick of decay");
+    assert_eq!(
+        (h.owner, h.hp),
+        (None, Some(400.0 - DECAY_HP)),
+        "neutral, a tick of decay"
+    );
     assert!(
         !t.sim().hidden_from(h, P2) && t.sim().is_visible(P2, h),
         "player 2 sees it"
@@ -71,12 +75,12 @@ fn the_only_tunnel_falls_its_hideout_turns_neutral_and_decays_and_the_syndicate_
     assert_eq!(t.sim().outcome().map(|o| o.winners.clone()), Some(vec![P2]));
 
     // 4 HP a second, from the tick it fell.
-    run_until(&mut t, fell + 16);
-    assert_eq!(hp(&t, H1), 400.0 - 17.0 * 0.25);
-    run_until(&mut t, fell + 16 * 50);
-    assert_eq!(hp(&t, H1), 200.0 - 0.25, "half its MaxHP in 50 s");
+    run_until(&mut t, fell + TICKS_PER_SECOND);
+    assert_eq!(hp(&t, H1), 400.0 - (TICKS_PER_SECOND + 1) as f32 * DECAY_HP);
+    run_until(&mut t, fell + TICKS_PER_SECOND * 50);
+    assert_eq!(hp(&t, H1), 200.0 - DECAY_HP, "half its MaxHP in 50 s");
     run_until(&mut t, fell + DECAY_TICKS - 2);
-    assert_eq!(hp(&t, H1), 0.25, "a tick of it left");
+    assert_eq!(hp(&t, H1), DECAY_HP, "a tick of it left");
     step(&mut t);
     assert_eq!(
         (died(&t, H1), removed(&t, H1)),
@@ -120,7 +124,7 @@ fn one_of_two_tunnels_falls_its_hideout_turns_neutral_its_work_lost_its_queue_re
         next(&mut t, P1, production(H1, ProductionCommand::Train(AGENT)));
     }
     let queued = t.sim().tick();
-    run_until(&mut t, queued + 40);
+    run_until(&mut t, queued + 80);
     let p = object(&t, H1).production.clone().expect("a producer");
     assert!(p.in_production() == Some(AGENT) && p.queue.len() == 3 && p.rally.is_some());
     assert_eq!(t.sim().player(P1).expect("in the game").crystals, 700);
@@ -154,7 +158,7 @@ fn one_of_two_tunnels_falls_its_hideout_turns_neutral_its_work_lost_its_queue_re
 
     // A neutral Hideout takes no command, and produces nothing.
     assert!(gate(&t, P1, production(H1, ProductionCommand::Train(AGENT))).is_err());
-    run_until(&mut t, fell + 300);
+    run_until(&mut t, fell + 600);
     let produced = t
         .events()
         .iter()
@@ -190,7 +194,7 @@ fn a_hideout_under_construction_falls_with_its_tunnel_with_no_refund() {
     let crystals = |t: &TestSim| t.sim().player(P1).expect("in the game").crystals;
     assert_eq!(crystals(&t), 800);
     let started = t.sim().tick();
-    run_until(&mut t, started + 200);
+    run_until(&mut t, started + 400);
     assert!(object(&t, site).is_site(), "halfway");
     next(&mut t, P1, remove(T1));
     let fell = t.sim().tick();

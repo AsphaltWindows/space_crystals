@@ -35,7 +35,7 @@ use sc_sim::orders::state::{Behaviour, GatherPhase};
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Command, Object, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, ResourceState, SimEvent, SpawnAt,
-    SpawnSettings, Target, Tick, TilePos, Vec2,
+    SpawnSettings, Target, Tick, TilePos, Vec2, secs,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -45,10 +45,11 @@ const NODE: ObjectKind = ObjectKind::EgressNode;
 const PATCH: ObjectKind = ObjectKind::CrystalPatch;
 /// `factions/colonists/units/drone.md > Gathering`: CarryCapacity and MiningDuration.
 const LOAD: u32 = 8;
-const MINING: Tick = 32;
+const MINING: Tick = secs(2.0);
 /// `factions/colonists/units/drone.md > Patch Occupancy > Waiting and re-checking`: the interval of a waiting Drone's
 /// re-check.
-const RECHECK: Tick = 16;
+const HALF_MINING: Tick = MINING / 2;
+const RECHECK: Tick = secs(1.0);
 /// A player's starting bank in these scenarios.
 const BANK: u32 = 100;
 

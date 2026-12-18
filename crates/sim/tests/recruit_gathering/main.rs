@@ -20,13 +20,13 @@ mod rules;
 mod storages;
 mod trips;
 
-use sc_sim::Sim;
 use sc_sim::orders::state::{Behaviour, GatherPhase};
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Ability, Command, DebugCommand, Faction, Object, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject,
     ResourceState, Rotation, Shape, SimEvent, SpawnAt, SpawnSettings, Target, Tick, TilePos, Vec2,
 };
+use sc_sim::{Sim, TICKS_PER_SECOND, secs};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -34,16 +34,16 @@ const RECRUIT: ObjectKind = ObjectKind::Recruit;
 const STORAGE: ObjectKind = ObjectKind::Storage;
 /// `factions/cults/units/recruit.md > Gathering`: CarryCapacity, MiningDuration, DropOffDuration and the two reaches.
 const LOAD: u32 = 2;
-const MINING: Tick = 8;
-const DROP_OFF: Tick = 2;
+const MINING: Tick = secs(0.5);
+const DROP_OFF: Tick = secs(0.125);
 const REACH: f32 = 8.0;
 /// Five minutes of game.
-const FIVE_MINUTES: Tick = 5 * 60 * 16;
+const FIVE_MINUTES: Tick = 5 * 60 * TICKS_PER_SECOND;
 /// The jam check: a Recruit that delivers nothing for 10 s fails the test.
-const JAM: Tick = 10 * 16;
+const JAM: Tick = 10 * TICKS_PER_SECOND;
 /// The Recruits walk to the field from their start, and find their lanes: the jam check and the incomes count from
 /// here. 10 seconds.
-const SETTLED: Tick = 160;
+const SETTLED: Tick = 10 * TICKS_PER_SECOND;
 
 /// A flat map on which players 1 and 2 play the Cults.
 fn flat(w: usize, h: usize) -> ScenarioBuilder {
@@ -160,7 +160,7 @@ fn income(t: &TestSim, from: Tick, to: Tick) -> f32 {
         .filter(|d| d.0 > from && d.0 <= to)
         .map(|d| d.3)
         .sum();
-    amount as f32 * 16.0 / (to - from) as f32
+    amount as f32 * TICKS_PER_SECOND as f32 / (to - from) as f32
 }
 
 /// The longest any of `recruits` went without a delivery from tick `from` to tick `to`, ticks, and which one. The

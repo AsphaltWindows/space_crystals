@@ -1,14 +1,14 @@
-//! The trips at a station: one Agent at a station holding 4 empties it in four trips, the 960-tick countdown runs, and
+//! The trips at a station: one Agent at a station holding 4 empties it in four trips, the 1920-tick countdown runs, and
 //! 4 Supplies arrive again; and two Agents at one station at once.
 
 use super::*;
 
-/// One Agent, with the design's station (`core/map.md > SupplyDeliveryStation`: DeliverySize 4, DeliveryInterval 960,
+/// One Agent, with the design's station (`core/map.md > SupplyDeliveryStation`: DeliverySize 4, DeliveryInterval 1920,
 /// the countdown begins only once the station is at 0), 3 grid units from the Supplies hatch. Four trips of 1 Supply
 /// each (`factions/syndicate/units/agent.md > Gathering > Supplies`) empty it: the bank's Supplies gain 4 and its
 /// Space Crystals nothing. The last pick-up notifies player 1, and the Agent comes back and waits beside the station,
 /// keeping its Gather. The countdown begins in the tick the station empties, its first frame (the recipes' convention,
-/// `docs/architecture/economy.md > Economy > Recipe timing`); 4 Supplies arrive 960 frames on, and the Agent picks up
+/// `docs/architecture/economy.md > Economy > Recipe timing`); 4 Supplies arrive 1920 frames on, and the Agent picks up
 /// again in the next tick.
 #[test]
 fn one_agent_empties_a_station_of_four_and_four_arrive_again() {
@@ -16,7 +16,7 @@ fn one_agent_empties_a_station_of_four_and_four_arrive_again() {
     let all = [3];
     gather(&mut t, 1, &all, STATION);
     let before = banks(&t, P1);
-    let emptied = run_to(&mut t, &all, &[STATION], 1500, "the station empties", |t| {
+    let emptied = run_to(&mut t, &all, &[STATION], 3000, "the station empties", |t| {
         !empties(t).is_empty()
     });
     assert_eq!(empties(&t), [(emptied, STATION, P1)]);
@@ -24,7 +24,7 @@ fn one_agent_empties_a_station_of_four_and_four_arrive_again() {
     assert_eq!(load(&t, 3), (CARRY, Resource::Supplies));
     assert_eq!(supplies(&t, STATION), 0);
     assert_eq!(countdown(&t, STATION), Some(DELIVERY_INTERVAL - 1), "its first frame");
-    run_to(&mut t, &all, &[STATION], 300, "the fourth delivery", |t| {
+    run_to(&mut t, &all, &[STATION], 600, "the fourth delivery", |t| {
         supply_deliveries(t).len() == 4
     });
     let delivered = supply_deliveries(&t);
@@ -34,7 +34,7 @@ fn one_agent_empties_a_station_of_four_and_four_arrive_again() {
     );
     assert_eq!(banks(&t, P1), (before.0, before.1 + 4), "the bank gains 4 Supplies");
     // It stands next to the station, keeping its job.
-    run_to(&mut t, &all, &[STATION], 300, "back at the station", |t| {
+    run_to(&mut t, &all, &[STATION], 600, "back at the station", |t| {
         is_waiting(t, 3)
     });
     let refill = run_to(&mut t, &all, &[STATION], DELIVERY_INTERVAL, "the delivery", |t| {
@@ -53,7 +53,7 @@ fn one_agent_empties_a_station_of_four_and_four_arrive_again() {
     assert_eq!(
         refill - emptied,
         DELIVERY_INTERVAL - 1,
-        "960 frames, the tick it emptied the first"
+        "1920 frames, the tick it emptied the first"
     );
     assert_eq!((supplies(&t, STATION), countdown(&t, STATION)), (4, None));
     step(&mut t, &all, &[STATION]);
@@ -69,7 +69,7 @@ fn two_agents_pick_up_at_one_station_at_once() {
     // The Syndicate's starting Supplies (`factions/syndicate/tunnels.md > Tunnel > Starting Conditions`).
     let banked = banks(&t, P1).1;
     let mut together = false;
-    for _ in 0..1200 {
+    for _ in 0..2400 {
         step(&mut t, &all, &[STATION]);
         together |= picking_up_at(&t, &all, STATION).len() == 2;
         let unloading: Vec<u32> = (all.iter().copied()).filter(|&n| is_unloading(&t, n)).collect();

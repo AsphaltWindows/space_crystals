@@ -224,7 +224,7 @@ fn set_position_checks_a_surfacing_unit_as_the_type_it_surfaces_into() {
     let next = t.sim().tick() + 1;
     t.at(next, p1, teleport(plain).command);
     while t.sim().object(id).expect("the Transport").kind == burrowed {
-        assert!(t.sim().tick() < next + 48, "up after its frames");
+        assert!(t.sim().tick() < next + 96, "up after its surfacing time");
         t.step();
     }
     let up = t.sim().object(id).expect("the Transport");

@@ -29,15 +29,16 @@ use sc_sim::{
     PlayerCommand, PlayerId, Reject, ResourceState, Rotation, Scenario, Shape, SimEvent, SpawnAt, SpawnSettings,
     Target, Tick, TilePos, Vec2,
 };
+use sc_sim::{TICKS_PER_SECOND, secs};
 
 const P1: PlayerId = PlayerId(1);
 const AGENT: ObjectKind = ObjectKind::Agent;
 const TUNNEL: ObjectKind = ObjectKind::Tunnel;
-/// `factions/syndicate/units/agent.md > Gathering > Space Crystals`: CarryCapacity, MiningDuration (64 frames),
+/// `factions/syndicate/units/agent.md > Gathering > Space Crystals`: CarryCapacity, MiningDuration (128 frames),
 /// DropOffDuration and the two reaches.
 const LOAD: u32 = 50;
-const MINING: Tick = 64;
-const DROP_OFF: Tick = 64;
+const MINING: Tick = secs(4.0);
+const DROP_OFF: Tick = secs(4.0);
 const REACH: f32 = 8.0;
 
 /// A flat map on which player 1 plays the Syndicate.
@@ -270,5 +271,5 @@ fn income(t: &TestSim, from: Tick, to: Tick) -> f32 {
         .filter(|d| d.0 > from && d.0 <= to)
         .map(|d| d.3)
         .sum();
-    amount as f32 * 16.0 / (to - from) as f32
+    amount as f32 * TICKS_PER_SECOND as f32 / (to - from) as f32
 }

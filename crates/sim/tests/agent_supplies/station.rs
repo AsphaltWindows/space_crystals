@@ -32,7 +32,7 @@ fn four_agents_pick_up_at_one_station_at_once() {
     }
     let all = agents(4);
     gather(&mut t, 1, &all, STATION);
-    run_to(&mut t, &all, &[STATION], 60, "all four pick up at once", |t| {
+    run_to(&mut t, &all, &[STATION], 120, "all four pick up at once", |t| {
         picking_up_at(t, &all, STATION).len() == 4
     });
     for _ in 0..PICK_UP - 2 {
@@ -41,7 +41,7 @@ fn four_agents_pick_up_at_one_station_at_once() {
     }
     assert_eq!(picking_up_at(&t, &all, STATION).len(), 4);
     assert_eq!(supplies(&t, STATION), 100, "none has left yet");
-    run_to(&mut t, &all, &[STATION], 2, "the pick-ups end", |t| {
+    run_to(&mut t, &all, &[STATION], 4, "the pick-ups end", |t| {
         all.iter().all(|&n| load(t, n) == (CARRY, Resource::Supplies))
     });
     assert_eq!(supplies(&t, STATION), 96);
@@ -59,7 +59,7 @@ fn a_crowd_from_one_side_spreads_round_the_station() {
     }
     gather(&mut t, 1, &all, STATION);
     let mut most = 0;
-    for _ in 0..1500 {
+    for _ in 0..3000 {
         step(&mut t, &all, &[STATION]);
         most = most.max(picking_up_at(&t, &all, STATION).len());
     }
@@ -82,7 +82,7 @@ fn a_supply_leaves_the_station_as_its_pick_up_ends() {
     let mut t = field(1, 3, station_of(2)).start();
     let all = [3];
     gather(&mut t, 1, &all, STATION);
-    let began = run_to(&mut t, &all, &[STATION], 100, "the pick-up", |t| is_picking_up(t, 3));
+    let began = run_to(&mut t, &all, &[STATION], 200, "the pick-up", |t| is_picking_up(t, 3));
     while load(&t, 3).0 == 0 {
         assert_eq!(supplies(&t, STATION), 2, "tick {}", t.sim().tick());
         assert!(is_picking_up(&t, 3));
@@ -96,22 +96,27 @@ fn a_supply_leaves_the_station_as_its_pick_up_ends() {
     // Stopped in its 21st frame.
     let mut t = field(1, 3, station_of(2)).start();
     gather(&mut t, 1, &all, STATION);
-    let began = run_to(&mut t, &all, &[STATION], 100, "the pick-up", |t| is_picking_up(t, 3));
-    t.order_at(began + 20, P1, &[id(3)], OrderKind::Stop, false);
-    run_to(&mut t, &all, &[STATION], 20, "stopped", |t| phase(t, 3).is_none());
+    let began = run_to(&mut t, &all, &[STATION], 200, "the pick-up", |t| is_picking_up(t, 3));
+    t.order_at(began + 40, P1, &[id(3)], OrderKind::Stop, false);
+    run_to(&mut t, &all, &[STATION], 40, "stopped", |t| phase(t, 3).is_none());
     t.run(PICK_UP);
     assert_eq!((supplies(&t, STATION), load(&t, 3).0), (2, 0), "it took nothing");
     let again = t.sim().tick() + 1;
     gather(&mut t, again, &all, STATION);
-    run_to(&mut t, &all, &[STATION], PICK_UP + 5, "a pick-up from the start", |t| {
-        load(t, 3) == (CARRY, Resource::Supplies)
-    });
+    run_to(
+        &mut t,
+        &all,
+        &[STATION],
+        PICK_UP + 10,
+        "a pick-up from the start",
+        |t| load(t, 3) == (CARRY, Resource::Supplies),
+    );
     assert_eq!(supplies(&t, STATION), 1);
 }
 
 /// The DeliveryInterval of the stations of [`only_unclaimed_supplies_are_picked_up_and_an_empty_station_keeps_its_agents`]:
 /// long enough for the Agents that picked up to deliver and come back.
-const INTERVAL: Tick = 400;
+const INTERVAL: Tick = 800;
 
 /// Point 2: of four Agents at a station that holds 2, only two pick up, one Supply each; the two others wait beside
 /// it. Point 3: the last pick-up's end empties it, and player 1 is notified once, in that tick. Every Agent stands
@@ -119,16 +124,16 @@ const INTERVAL: Tick = 400;
 /// delivery: then they all pick up again, and the 4 Supplies it brings run out the same way.
 #[test]
 fn only_unclaimed_supplies_are_picked_up_and_an_empty_station_keeps_its_agents() {
-    // Deliveries 400 ticks apart: the delivery of 4 comes while all four wait.
+    // Deliveries 800 ticks apart: the delivery of 4 comes while all four wait.
     let mut t = ringed(station_with(2, DELIVERY_SIZE, INTERVAL)).start();
     let all = agents(4);
     gather(&mut t, 1, &all, STATION);
-    run_to(&mut t, &all, &[STATION], 60, "two pick-ups", |t| {
+    run_to(&mut t, &all, &[STATION], 120, "two pick-ups", |t| {
         picking_up_at(t, &all, STATION).len() == 2
     });
     let first = picking_up_at(&t, &all, STATION);
     let others: Vec<u32> = (all.iter().copied()).filter(|n| !first.contains(n)).collect();
-    let emptied = run_to(&mut t, &all, &[STATION], PICK_UP + 10, "the station empties", |t| {
+    let emptied = run_to(&mut t, &all, &[STATION], PICK_UP + 20, "the station empties", |t| {
         for &n in &others {
             assert!(!is_picking_up(t, n), "tick {}: Agent {n} picks up", t.sim().tick());
         }
@@ -189,13 +194,13 @@ fn every_player_gathering_at_a_station_is_notified_when_it_empties() {
     gather(&mut t, 1, &[4], STATION);
     t.order_at(1, P2, &[id(5)], OrderKind::Gather(id(STATION)), false);
     t.order_at(1, P2, &[id(7)], OrderKind::Gather(id(6)), false);
-    let emptied = run_to(&mut t, &all, &stations, 100, "station 2 empties", |t| {
+    let emptied = run_to(&mut t, &all, &stations, 400, "station 2 empties", |t| {
         !empties(t).is_empty()
     });
     assert_eq!(empties(&t), [(emptied, STATION, P1), (emptied, STATION, P2)]);
     assert_eq!(load(&t, 4), (CARRY, Resource::Supplies));
     assert_eq!(load(&t, 5), (CARRY, Resource::Supplies));
-    t.run(400);
+    t.run(1600);
     assert_eq!(empties(&t).len(), 2, "nothing more");
     assert!(
         is_waiting(&t, 7) && gap(&t, 7, 6) <= REACH,

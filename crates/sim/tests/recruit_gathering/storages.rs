@@ -60,7 +60,7 @@ fn remove(t: &mut TestSim, n: u32) {
 fn the_storage_nearest_to_the_recruit_edge_to_edge_takes_the_load() {
     let mut t = two_storages().start();
     gather(&mut t, 1, &[4], 1);
-    run_to(&mut t, 200, "it has its load", |t| load(t, 4) == LOAD);
+    run_to(&mut t, 400, "it has its load", |t| load(t, 4) == LOAD);
     let me = Shape::of(object(&t, 4));
     let (west, east) = (Shape::of(object(&t, 2)), Shape::of(object(&t, 3)));
     assert!(me.gap(&east) < me.gap(&west), "the Recruit is nearer to Storage 3");
@@ -70,7 +70,7 @@ fn the_storage_nearest_to_the_recruit_edge_to_edge_takes_the_load() {
         (128.0, 192.0),
         "the patch is nearer to Storage 2"
     );
-    run_to(&mut t, 300, "two loads are in", |t| deliveries(t).len() == 2);
+    run_to(&mut t, 600, "two loads are in", |t| deliveries(t).len() == 2);
     let at: Vec<u32> = deliveries(&t).iter().map(|d| d.2).collect();
     assert_eq!(at, [3, 3]);
 }
@@ -87,13 +87,13 @@ fn the_nearest_storage_is_by_its_edge_not_by_its_centre() {
         .spawn(RECRUIT, Some(P1), centre(10, 9))
         .start();
     gather(&mut t, 1, &[4], 1);
-    run_to(&mut t, 200, "it has its load", |t| load(t, 4) == LOAD);
+    run_to(&mut t, 400, "it has its load", |t| load(t, 4) == LOAD);
     let me = Shape::of(object(&t, 4));
     let (below, beside) = (Shape::of(object(&t, 2)), Shape::of(object(&t, 3)));
     assert!(me.gap(&beside) < me.gap(&below), "Storage 3's edge is the nearer");
     let centre = |s: &Shape| s.centre().distance(me.centre());
     assert!(centre(&below) < centre(&beside), "Storage 2's centre is the nearer");
-    run_to(&mut t, 200, "the load is in", |t| deliveries(t).len() == 1);
+    run_to(&mut t, 400, "the load is in", |t| deliveries(t).len() == 1);
     assert_eq!(deliveries(&t)[0].2, 3);
 }
 
@@ -104,21 +104,21 @@ fn the_nearest_storage_is_by_its_edge_not_by_its_centre() {
 fn each_return_takes_the_nearest_storage_there_is_then() {
     let mut t = two_storages().start();
     gather(&mut t, 1, &[4], 1);
-    run_to(&mut t, 300, "the first load is in", |t| deliveries(t).len() == 1);
+    run_to(&mut t, 600, "the first load is in", |t| deliveries(t).len() == 1);
     // Player 2's, a tile from the patch, to the north; then player 1's own, a tile from the patch, to the south.
     spawn_storage(&mut t, P2, 10, 5);
-    run_to(&mut t, 300, "the second load is in", |t| deliveries(t).len() == 2);
+    run_to(&mut t, 600, "the second load is in", |t| deliveries(t).len() == 2);
     spawn_storage(&mut t, P1, 10, 10);
-    run_to(&mut t, 300, "its load in hand", |t| deliveries(t).len() == 3);
+    run_to(&mut t, 600, "its load in hand", |t| deliveries(t).len() == 3);
     let own = t.sim().objects().last().expect("objects").id.0;
-    run_to(&mut t, 300, "two more loads", |t| deliveries(t).len() == 5);
+    run_to(&mut t, 600, "two more loads", |t| deliveries(t).len() == 5);
     let at: Vec<u32> = deliveries(&t).iter().map(|d| d.2).collect();
     assert_eq!(at[..2], [3, 3]);
     assert_eq!(at[3..], [own, own], "the new Storage, a tile from the patch");
     assert_eq!(order(&t, 4), Some(OrderKind::Gather(id(1))), "the same Gather");
     // From the new Storage it comes back to the patch's south face, which is nearer to Storage 2 than to Storage 3.
     remove(&mut t, own);
-    run_to(&mut t, 300, "two more loads", |t| deliveries(t).len() == 7);
+    run_to(&mut t, 600, "two more loads", |t| deliveries(t).len() == 7);
     let at: Vec<u32> = deliveries(&t)[5..].iter().map(|d| d.2).collect();
     assert_eq!(at, [2, 2]);
 }
@@ -148,7 +148,7 @@ fn a_storage_completed_beside_a_busy_patch_takes_the_next_returns() {
     };
     t.debug_at(1, funds);
     gather(&mut t, 1, &gatherers, 1);
-    run_to(&mut t, 400, "the patch is busy", |t| deliveries(t).len() >= 6);
+    run_to(&mut t, 800, "the patch is busy", |t| deliveries(t).len() >= 6);
     assert!(deliveries(&t).iter().all(|d| d.2 == 2), "Storage 2's");
     let build = OrderKind::Build {
         kind: STORAGE,
@@ -165,7 +165,7 @@ fn a_storage_completed_beside_a_busy_patch_takes_the_next_returns() {
             _ => None,
         })
     };
-    let built = run_to(&mut t, 1200, "the Storage is complete", |t| site(t).is_some());
+    let built = run_to(&mut t, 2400, "the Storage is complete", |t| site(t).is_some());
     let site = site(&t).expect("built");
     let gap = Shape::of(object(&t, 1)).gap(&Shape::of(object(&t, site)));
     assert_eq!(gap, 64.0, "a tile from the patch");
@@ -183,7 +183,7 @@ fn a_storage_completed_beside_a_busy_patch_takes_the_next_returns() {
             .map(|d| d.2)
             .collect()
     };
-    run_to(&mut t, 600, "three more loads each", |t| {
+    run_to(&mut t, 1200, "three more loads each", |t| {
         gatherers.iter().all(|&n| after(t, n).len() >= 3)
     });
     for n in gatherers {
@@ -200,17 +200,17 @@ fn a_storage_completed_beside_a_busy_patch_takes_the_next_returns() {
 fn a_storage_lost_on_the_way_is_replaced_and_with_none_left_the_recruit_idles_with_its_load() {
     let mut t = two_storages().start();
     gather(&mut t, 1, &[4], 1);
-    run_to(&mut t, 200, "on its way back", |t| {
+    run_to(&mut t, 400, "on its way back", |t| {
         phase(t, 4) == Some(GatherPhase::ToDropOff) && object(t, 4).worker.unwrap().drop_off == Some(id(3))
     });
     remove(&mut t, 3);
-    run_to(&mut t, 300, "the load is in", |t| deliveries(t).len() == 1);
+    run_to(&mut t, 600, "the load is in", |t| deliveries(t).len() == 1);
     assert_eq!(deliveries(&t)[0].2, 2, "the other Storage");
-    run_to(&mut t, 200, "on its way back", |t| {
+    run_to(&mut t, 400, "on its way back", |t| {
         phase(t, 4) == Some(GatherPhase::ToDropOff)
     });
     remove(&mut t, 2);
-    run_to(&mut t, 100, "it idles", |t| order(t, 4).is_none());
+    run_to(&mut t, 200, "it idles", |t| order(t, 4).is_none());
     assert_eq!((load(&t, 4), bank(&t)), (LOAD, LOAD), "holding its load");
     t.run(64);
     assert_eq!((order(&t, 4), load(&t, 4)), (None, LOAD));
@@ -232,7 +232,7 @@ fn on_adjacent_patches_a_recruit_on_the_end_patch_of_a_face_delivers_to_its_own_
     for n in 0..8 {
         gather(&mut t, 1, &[12 + n], 1 + n);
     }
-    t.run(60 * 16);
+    t.run(60 * TICKS_PER_SECOND);
     for n in 0..8 {
         let at: Vec<u32> = (deliveries(&t).iter()).filter(|d| d.1 == 12 + n).map(|d| d.2).collect();
         let own = 9 + n / 3;
@@ -259,11 +259,11 @@ fn a_recruit_as_near_two_storages_takes_its_load_to_the_earlier() {
             .spawn(RECRUIT, Some(P1), in_the_lane(7.1))
             .start();
         gather(&mut t, 1, &[12], 4);
-        run_to(&mut t, 50, "it mines patch 4", |t| is_mining(t, 12));
+        run_to(&mut t, 100, "it mines patch 4", |t| is_mining(t, 12));
         let me = Shape::of(object(&t, 12));
         let gap = |n: u32| me.gap(&Shape::of(object(&t, n)));
         assert_eq!(gap(a), gap(b), "as near to both");
-        run_to(&mut t, 100, "the load is in", |t| deliveries(t).len() == 1);
+        run_to(&mut t, 200, "the load is in", |t| deliveries(t).len() == 1);
         assert_eq!(deliveries(&t)[0].2, earlier, "numbered from the east: {from_the_east}");
     }
 }
@@ -278,8 +278,8 @@ fn without_a_storage_a_recruit_mines_one_load_and_idles_holding_it() {
         .spawn(STORAGE, Some(P2), tile(10, 5))
         .start();
     gather(&mut t, 1, &[2], 1);
-    run_to(&mut t, 200, "it has its load", |t| load(t, 2) == LOAD);
-    run_to(&mut t, 10, "it idles", |t| order(t, 2).is_none());
+    run_to(&mut t, 400, "it has its load", |t| load(t, 2) == LOAD);
+    run_to(&mut t, 20, "it idles", |t| order(t, 2).is_none());
     t.run(64);
     assert_eq!((order(&t, 2), load(&t, 2), bank(&t)), (None, LOAD, 0));
     assert!(deliveries(&t).is_empty());

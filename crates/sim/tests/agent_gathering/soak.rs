@@ -8,10 +8,10 @@
 
 use super::*;
 
-const TICKS: Tick = 10 * 60 * 16;
+const TICKS: Tick = 10 * 60 * TICKS_PER_SECOND;
 /// The longest an Agent may stand with its load, within reach of its hatch or short of it, while nobody unloads
 /// there: the walk in (`orders::gather::legs::return_leg`). Measured: see the test.
-const FREE_HATCH_BOUND: Tick = 64;
+const FREE_HATCH_BOUND: Tick = secs(4.0);
 
 /// Tunnel 1 unturned at tiles (6, 6) to (9, 9), crystal hatch (9, 8) facing east; the field, six patches at tiles
 /// (12, 7) to (13, 9), 2 grid units from it; Tunnel 8 flipped left and right at (16, 6) to (19, 9), hatch (16, 8)
@@ -58,7 +58,7 @@ fn six_agents_on_two_stacked_tunnels_keep_delivering() {
                 ticks.len()
             );
             assert!(
-                ticks.len() >= 30 && longest <= 60 * 16,
+                ticks.len() >= 30 && longest <= 60 * TICKS_PER_SECOND,
                 "Agent {n}: {} loads, {longest}",
                 ticks.len()
             );
@@ -70,11 +70,14 @@ fn six_agents_on_two_stacked_tunnels_keep_delivering() {
     }
     // Income keeps flowing, minute by minute.
     for minute in 1..10 {
-        let rate = income(&t, minute * 960, (minute + 1) * 960);
+        let rate = income(&t, minute * 60 * TICKS_PER_SECOND, (minute + 1) * 60 * TICKS_PER_SECOND);
         println!("minute {minute}: {rate:.2} Space Crystals per second");
         assert!((15.0..=25.0).contains(&rate), "minute {minute}: {rate}");
     }
-    println!("{watched:?}; in all {:.2} per second", income(&t, 960, TICKS));
+    println!(
+        "{watched:?}; in all {:.2} per second",
+        income(&t, 60 * TICKS_PER_SECOND, TICKS)
+    );
     assert!(
         watched.longest_idle_wait <= 1 && watched.longest_idle_stand <= FREE_HATCH_BOUND,
         "{watched:?}"

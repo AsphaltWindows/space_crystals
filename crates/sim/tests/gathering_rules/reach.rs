@@ -42,7 +42,7 @@ fn walled(b: bool) -> TestSim {
 fn a_drone_shut_out_of_its_patch_by_units_goes_to_another_free_one() {
     let mut t = walled(true);
     gather(&mut t, 1, P1, &[5], 1);
-    let sent = run_to(&mut t, 200, "it is sent on", |t| {
+    let sent = run_to(&mut t, 400, "it is sent on", |t| {
         order(t, 5) != Some(OrderKind::Gather(id(1)))
     });
     assert_eq!(order(&t, 5), Some(OrderKind::Gather(id(7))), "to B, not to C");
@@ -54,7 +54,7 @@ fn a_drone_shut_out_of_its_patch_by_units_goes_to_another_free_one() {
         off_tile(&t, 5, 5, 3) < 128.0 && at.y > 256.0,
         "it got as far as the pass: {at:?} (tick {sent})"
     );
-    run_to(&mut t, 200, "it mines B", |t| mines(t, 5, 7));
+    run_to(&mut t, 400, "it mines B", |t| mines(t, 5, 7));
     assert_eq!((remaining(&t, 1), remaining(&t, 2)), (1500, 1500));
 }
 
@@ -66,10 +66,10 @@ fn with_no_other_patch_it_waits_at_the_wall_and_mines_once_the_way_clears() {
     let mut t = walled(false);
     assert!(t.sim().is_visible(P1, object(&t, 2)), "player 1 sees C");
     gather(&mut t, 1, P1, &[5], 1);
-    run_to(&mut t, 200, "it waits", |t| is_waiting(t, 5));
+    run_to(&mut t, 400, "it waits", |t| is_waiting(t, 5));
     let mut tries = 0;
     let mut was = phase(&t, 5);
-    for _ in 0..200 {
+    for _ in 0..400 {
         t.step();
         let now = t.sim().tick();
         assert_eq!(order(&t, 5), Some(OrderKind::Gather(id(1))), "tick {now}");

@@ -101,7 +101,7 @@ fn a_drone_walks_to_a_patch_out_of_sight_and_mines_it() {
             assert!(t.sim().tick() < 1000, "{known:?}: the Drone should see A by now");
         }
         assert!(walked, "{known:?}");
-        run_to(&mut t, 200, "it mines A", |t| mines(t, 4, 1));
+        run_to(&mut t, 400, "it mines A", |t| mines(t, 4, 1));
         assert_eq!(gather_state(&t, 4), (None, false), "{known:?}: in sight, by the patch");
         assert!(beside(&t, 4, 24, 4), "{known:?}");
     }
@@ -135,12 +135,12 @@ fn a_patch_gone_out_of_sight_changes_nothing_until_its_place_is_seen() {
     assert_eq!(gone.sim().vision().player(P1).unwrap().record(id(1)), None, "seen gone");
     // The Gather goes on, to the spot (`orders::Order::outlives_target`).
     assert_eq!(order(&gone, 4), Some(OrderKind::Gather(id(1))));
-    run_to(&mut standing, 200, "it mines A where A stands", |t| mines(t, 4, 1));
-    run_to(&mut gone, 200, "it goes on to B where A is gone", |t| {
+    run_to(&mut standing, 400, "it mines A where A stands", |t| mines(t, 4, 1));
+    run_to(&mut gone, 400, "it goes on to B where A is gone", |t| {
         order(t, 4) == Some(OrderKind::Gather(id(2)))
     });
     assert!(beside(&gone, 4, 24, 4), "it looked round where A was");
-    run_to(&mut gone, 200, "it mines B", |t| mines(t, 4, 2));
+    run_to(&mut gone, 400, "it mines B", |t| mines(t, 4, 2));
     assert_eq!(dangling_references(gone.sim()), []);
 }
 

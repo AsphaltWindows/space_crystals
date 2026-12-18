@@ -35,12 +35,12 @@ fn drones_on_their_way_back_to_a_node_that_goes_turn_to_the_nearest_other_at_onc
         .start();
     gather(&mut t, 1, P1, &[6], 1);
     gather(&mut t, 1, P1, &[7, 8], 2);
-    run_to(&mut t, 200, "Drones 6 and 7 on their way back, Drone 8 mining", |t| {
+    run_to(&mut t, 400, "Drones 6 and 7 on their way back, Drone 8 mining", |t| {
         let back = |n| phase(t, n) == Some(GatherPhase::ToDropOff) && load(t, n) == LOAD;
         back(6) && back(7) && is_mining(t, 8)
     });
     // Partway back.
-    t.run(10);
+    t.run(20);
     assert!([6, 7].iter().all(|&n| phase(&t, n) == Some(GatherPhase::ToDropOff)));
     assert!([6, 7, 8].iter().all(|&n| drop_off(&t, n) == Some(id(3))));
     let now = t.sim().tick();
@@ -60,7 +60,7 @@ fn drones_on_their_way_back_to_a_node_that_goes_turn_to_the_nearest_other_at_onc
         let heading = goal(&t, n).distance(object(&t, node).pos);
         assert!(heading < 128.0, "Drone {n} heads for node {node}: {heading}");
     }
-    run_to(&mut t, 300, "all three deliver", |t| {
+    run_to(&mut t, 600, "all three deliver", |t| {
         [6, 7, 8].iter().all(|&n| !deliveries_of(t, n).is_empty())
     });
     assert_eq!([6, 7, 8].map(|n| deliveries_of(&t, n)[0].2), [4, 5, 5]);
@@ -91,14 +91,14 @@ fn a_node_destroyed_in_combat_reassigns_the_drone_returning_to_it_in_the_tick_it
     t.without_auto_targeting()
         .ability_at(1, P1, &ids(&[4]), Ability::SetDropOff(id(2)));
     gather(&mut t, 2, P1, &[4], 1);
-    run_to(&mut t, 200, "on its way back", |t| {
+    run_to(&mut t, 400, "on its way back", |t| {
         phase(t, 4) == Some(GatherPhase::ToDropOff)
     });
     assert_eq!(drop_off(&t, 4), Some(id(2)));
     let now = t.sim().tick();
     t.order_at(now + 1, P2, &ids(&[5, 6, 7, 8]), OrderKind::Attack(id(2)), false);
     let (lost, left) = (object(&t, 2).pos, object(&t, 3).pos);
-    let died = run_to(&mut t, 300, "node 2 destroyed", |t| !exists(t, 2));
+    let died = run_to(&mut t, 600, "node 2 destroyed", |t| !exists(t, 2));
     let killed = (t.events().iter())
         .any(|(tick, e)| *tick == died && matches!(e, SimEvent::Died { id: dead, .. } if *dead == id(2)));
     assert!(killed, "in combat, phase 5e");
@@ -119,7 +119,7 @@ fn a_node_destroyed_in_combat_reassigns_the_drone_returning_to_it_in_the_tick_it
         heading < 128.0,
         "for node 3 from the next tick's behaviours on: {heading}"
     );
-    run_to(&mut t, 300, "delivered", |t| !deliveries(t).is_empty());
+    run_to(&mut t, 600, "delivered", |t| !deliveries(t).is_empty());
     assert_eq!(deliveries(&t)[0].2, 3, "at node 3");
 }
 
@@ -144,14 +144,14 @@ fn drones_that_lose_their_node_take_the_nearest_then_idle_loaded_then_deliver_at
         .start();
     gather(&mut t, 1, P1, &[5], 1);
     gather(&mut t, 1, P1, &[6], 2);
-    run_to(&mut t, 200, "both have delivered", |t| {
+    run_to(&mut t, 400, "both have delivered", |t| {
         !deliveries_of(t, 5).is_empty() && !deliveries_of(t, 6).is_empty()
     });
     assert!(deliveries(&t).iter().all(|d| d.2 == 3), "at the near node");
     // The group's node is destroyed: the next return of each goes to node 4.
     let now = t.sim().tick();
     t.debug_at(now + 1, DebugCommand::Remove { id: id(3) });
-    run_to(&mut t, 300, "both deliver again", |t| {
+    run_to(&mut t, 600, "both deliver again", |t| {
         deliveries_of(t, 5).len() >= 2 && deliveries_of(t, 6).len() >= 2
     });
     for n in [5, 6] {
@@ -161,7 +161,7 @@ fn drones_that_lose_their_node_take_the_nearest_then_idle_loaded_then_deliver_at
     // Every node is destroyed: each idles with its next load.
     let now = t.sim().tick();
     t.debug_at(now + 1, DebugCommand::Remove { id: id(4) });
-    run_to(&mut t, 300, "both idle with a load", |t| {
+    run_to(&mut t, 600, "both idle with a load", |t| {
         [5, 6].iter().all(|&n| order(t, n).is_none() && load(t, n) == LOAD)
     });
     // A node warped in from the Beacon (its cost set aside for it), and a right-click on it: a Drop Off.
@@ -185,7 +185,7 @@ fn drones_that_lose_their_node_take_the_nearest_then_idle_loaded_then_deliver_at
         },
     };
     t.at(now + 1, P1, warp);
-    run_to(&mut t, 600, "the node is warped in", |t| {
+    run_to(&mut t, 1200, "the node is warped in", |t| {
         let o = object(t, 7);
         o.kind == NODE && !o.is_transforming()
     });
@@ -199,12 +199,12 @@ fn drones_that_lose_their_node_take_the_nearest_then_idle_loaded_then_deliver_at
     assert_eq!(t.sim().validate(&drop), Ok(()));
     let now = t.sim().tick();
     t.at(now + 1, P1, drop.command);
-    run_to(&mut t, 300, "both delivered", |t| {
+    run_to(&mut t, 600, "both delivered", |t| {
         [5, 6].iter().all(|&n| load(t, n) == 0)
     });
     assert_eq!(bank(&t, P1), banked + 2 * LOAD);
     assert!(deliveries(&t).iter().rev().take(2).all(|d| d.2 == 7), "at the new node");
-    t.run(2);
+    t.run(4);
     assert_eq!(
         (order(&t, 5), order(&t, 6)),
         (None, None),

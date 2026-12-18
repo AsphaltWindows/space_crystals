@@ -51,7 +51,7 @@ fn a_defeated_players_units_become_neutral_and_idle() {
 
     // Player 1 walks up to them and stands by; nobody shoots.
     t.order_at(6, P1, &p1_units, OrderKind::Move(Target::Point(centre(17, 9))), false);
-    t.run_until(150);
+    t.run_until(300);
     let vision = t.sim().vision().player(P2).unwrap();
     assert!(vision.states().all(|s| s != VisibilityState::Visible));
     assert!(
@@ -71,8 +71,8 @@ fn a_defeated_players_units_become_neutral_and_idle() {
     assert_eq!(attacks(&t), 0);
 
     // An explicit Attack works.
-    t.order_at(151, P1, &[ObjectId(4)], OrderKind::Attack(ObjectId(6)), false);
-    t.run_until(400);
+    t.order_at(301, P1, &[ObjectId(4)], OrderKind::Attack(ObjectId(6)), false);
+    t.run_until(800);
     assert!(t.sim().object(ObjectId(6)).is_none(), "destroyed");
     assert!(attacks(&t) > 0);
     assert!(t.sim().object(ObjectId(7)).is_some(), "the other one is left alone");

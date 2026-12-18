@@ -4,7 +4,8 @@
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
-    DebugCommand, MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SU_PER_GU, SpawnAt, Target, TilePos, Vec2,
+    DebugCommand, MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SU_PER_GU, SpawnAt, TICKS_PER_SECOND, Target,
+    TilePos, Vec2,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -47,7 +48,7 @@ fn units_path_around_a_crystal_field() {
     }
     let mut t = builder.spawn(PK, Some(P1), SpawnAt::Point(centre(5, 3))).start(); // 10
     move_to(&mut t, 1, 10, centre(15, 3));
-    let path = track(&mut t, 10, 400);
+    let path = track(&mut t, 10, 800);
     assert_eq!(t.status(10), MoveStatus::Arrived);
     assert!(t.pos(10).distance(centre(15, 3)) < 1.0, "{}", t.pos(10));
     for (tick, &pos) in path.iter().enumerate() {
@@ -60,7 +61,10 @@ fn units_path_around_a_crystal_field() {
     // Around the field's south end, which lies 6 tiles south of the straight line.
     assert!(path.iter().any(|p| p.y > 9.0 * SU_PER_GU), "it went around the end");
     let arrival = path.iter().position(|p| p.distance(centre(15, 3)) < 1.0).unwrap() + 1;
-    assert!(arrival > 10 * 64 / 4, "slower than the straight 160 ticks: {arrival}");
+    assert!(
+        arrival > 10 * TICKS_PER_SECOND as usize,
+        "slower than the straight 10 s: {arrival}"
+    );
 }
 
 /// A station seals a corridor two tiles wide: a unit ordered to the far side walks up to it and stops there, the
@@ -80,7 +84,7 @@ fn units_cant_walk_across_a_supply_station() {
         .start();
     let far_side = Vec2::new(16.0 * SU_PER_GU, 3.0 * SU_PER_GU);
     move_to(&mut t, 1, 2, far_side);
-    let path = track(&mut t, 2, 300);
+    let path = track(&mut t, 2, 600);
     for (tick, &pos) in path.iter().enumerate() {
         assert!(
             !overlaps(pos, (10, 2, 2, 2)),
@@ -108,7 +112,7 @@ fn units_cant_walk_across_a_supply_station() {
         .start();
     let beyond = Vec2::new(16.0 * SU_PER_GU, 5.0 * SU_PER_GU);
     move_to(&mut t, 1, 2, beyond);
-    let path = track(&mut t, 2, 300);
+    let path = track(&mut t, 2, 600);
     assert_eq!(t.status(2), MoveStatus::Arrived);
     assert!(t.pos(2).distance(beyond) < 1.0, "{}", t.pos(2));
     for (tick, &pos) in path.iter().enumerate() {
@@ -138,7 +142,7 @@ fn a_removed_patch_opens_its_tile() {
         .start();
     let beyond = centre(15, 5);
     move_to(&mut t, 1, 2, beyond);
-    let path = track(&mut t, 2, 200);
+    let path = track(&mut t, 2, 400);
     assert!(path.iter().all(|&p| !overlaps(p, (9, 5, 1, 1))), "never on the patch");
     assert_eq!(t.status(2), MoveStatus::Arrived, "at the nearest point it can reach");
     assert!(t.pos(2).x < 9.0 * SU_PER_GU, "{}", t.pos(2));
@@ -147,7 +151,7 @@ fn a_removed_patch_opens_its_tile() {
     let tick = t.sim().tick() + 1;
     t.debug_at(tick, DebugCommand::Remove { id: ObjectId(1) });
     move_to(&mut t, tick + 1, 2, beyond);
-    let path = track(&mut t, 2, 200);
+    let path = track(&mut t, 2, 400);
     assert!(t.sim().object(ObjectId(1)).is_none());
     assert!(
         t.sim().nav_version() > version,

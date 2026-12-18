@@ -15,7 +15,7 @@ fn field() -> (TestSim, u32, u32) {
         .spawn(ObjectKind::DeploymentCenter, Some(P1), tile(2, 2))
         .spawn(ObjectKind::Generator, Some(P1), tile(8, 2))
         .spawn(ObjectKind::RadarStation, Some(P1), tile(8, 5))
-        .spawn_with(station(4, 960), tile(14, 8))
+        .spawn_with(station(4, secs(60.0)), tile(14, 8))
         .spawn(ObjectKind::Tunnel, Some(P2), tile(18, 12))
         .spawn(
             ObjectKind::Agent,
@@ -43,26 +43,26 @@ fn picking_up(t: &TestSim, n: u32) -> bool {
 }
 
 /// Sharing: player 2's Agent starts its 48-frame pick-up of one Supply, which claims it; player 1's
-/// chopper, at rest over the station, is ordered to pick up then, and down 16 frames later takes the 3 no one has
+/// chopper, at rest over the station, is ordered to pick up then, and down 1 s later takes the 3 no one has
 /// claimed, the station keeping the Agent's; the Agent's pick-up ends with its Supply, which empties the station.
 #[test]
 fn agents_and_a_chopper_share_a_station_by_its_claims() {
     let (mut t, chopper, agent) = field();
     let over = spot(&t, S);
     next(&mut t, order(&[chopper], OrderKind::Move(Target::Point(over))));
-    step_until(&mut t, 400, "over the station", |t| {
+    step_until(&mut t, 800, "over the station", |t| {
         t.status(chopper) != sc_sim::MoveStatus::Moving && t.pos(chopper).distance(over) <= ON_SPOT
     });
     let gather = order(&[agent], OrderKind::Gather(id(S)));
     assert_eq!(gate_of(&t, P2, &gather), Ok(()));
     let tick = t.sim().tick() + 1;
     t.at(tick, P2, gather);
-    step_until(&mut t, 400, "the Agent picks up", |t| picking_up(t, agent));
+    step_until(&mut t, 800, "the Agent picks up", |t| picking_up(t, agent));
     next(&mut t, pick_up(&[chopper], S));
     step_until(&mut t, 2 * LANDING, "the chopper loaded", |t| carried(t, chopper) > 0);
     assert!(picking_up(&t, agent), "still at it");
     assert_eq!((carried(&t, chopper), held(&t, S)), (3, 1), "the Agent's claim stays");
-    step_until(&mut t, 60, "the Agent loaded", |t| {
+    step_until(&mut t, 120, "the Agent loaded", |t| {
         object(t, agent).worker.is_some_and(|w| w.load == 1)
     });
     let worker = object(&t, agent).worker.expect("a worker");

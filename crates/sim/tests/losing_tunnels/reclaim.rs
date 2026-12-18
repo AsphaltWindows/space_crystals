@@ -45,9 +45,9 @@ fn teleport(t: &mut TestSim, id: ObjectId, x: i32, y: i32) {
 
 /// A new Tunnel fully covering a neutral Hideout takes it back at completion, never while a site; an enemy's record of
 /// a reclaimed one drops when the enemy sees its tiles again. Player 1's Agent builds a Tunnel where its lost one
-/// stood. Through the site's 480 ticks the Hideout stays neutral and decays. In the tick the site completes it is
+/// stood. Through the site's 960 ticks the Hideout stays neutral and decays. In the tick the site completes it is
 /// player 1's, at the HP the decay left it, and decays no more: from the next tick on it regenerates, its Tunnel alive
-/// (`factions/syndicate/structures/README.md > Tunnel Expansions`; 0.25 HP a tick of its 400); player 2, whose Guard
+/// (`factions/syndicate/structures/README.md > Tunnel Expansions`; 0.125 HP a tick of its 400); player 2, whose Guard
 /// stands beside it, no longer sees it, and its record goes at the end of that tick: player 2 knows nothing of it from
 /// then on. No event of that tick names it. Player 1 has no record of its own Hideout.
 #[test]
@@ -56,7 +56,7 @@ fn a_new_tunnel_over_a_neutral_hideout_takes_it_back_at_completion_never_while_a
     next(&mut t, P1, build(&[4], at(4, 8)));
     let (started, site) = until_started(&mut t, 4);
     assert!(object(&t, site).is_site());
-    while t.sim().tick() < started + 479 {
+    while t.sim().tick() < started + 959 {
         step(&mut t);
         assert_eq!(owner(&t, H1), None, "a site reclaims nothing, tick {}", t.sim().tick());
         assert!(object(&t, H1).decay.is_some());
@@ -66,7 +66,7 @@ fn a_new_tunnel_over_a_neutral_hideout_takes_it_back_at_completion_never_while_a
     assert_eq!(done, t.sim().tick());
     let h = object(&t, H1);
     assert_eq!((h.owner, h.decay), (Some(P1), None));
-    let left = 400.0 - (done - fell) as f32 * 0.25;
+    let left = 400.0 - (done - fell) as f32 * DECAY_HP;
     assert_eq!(
         h.hp,
         Some(left),
@@ -81,8 +81,12 @@ fn a_new_tunnel_over_a_neutral_hideout_takes_it_back_at_completion_never_while_a
     let named: Vec<SimEvent> = (events_of(&t, done).into_iter()).filter(|e| names(e, H1)).collect();
     assert_eq!(named, [], "no event of the tick names it");
 
-    run_until(&mut t, done + 64);
-    assert_eq!(hp(&t, H1), left + 64.0 * 0.25, "it decays no more, and regenerates");
+    run_until(&mut t, done + 128);
+    assert_eq!(
+        hp(&t, H1),
+        left + 128.0 * DECAY_HP,
+        "it decays no more, and regenerates"
+    );
     assert_eq!(record(&t, P2, H1), None);
     assert_eq!(
         gate(&t, P2, order(&[5], OrderKind::Attack(H1), false)),
@@ -98,7 +102,7 @@ fn a_new_tunnel_over_a_neutral_hideout_takes_it_back_at_completion_never_while_a
 #[test]
 fn an_enemys_tunnel_takes_it_and_the_old_owner_forgets_it_once_it_sees_its_tiles() {
     let (mut t, fell) = lost();
-    run_until(&mut t, fell + 40);
+    run_until(&mut t, fell + 80);
     let seen = record(&t, P1, H1).expect("player 1 remembers it neutral");
     assert_eq!(seen.owner, None);
     assert!(
@@ -110,7 +114,7 @@ fn an_enemys_tunnel_takes_it_and_the_old_owner_forgets_it_once_it_sees_its_tiles
     teleport(&mut t, WATCHER, 20, 16);
     next(&mut t, P2, build(&[6], at(4, 8)));
     let (_, site) = until_started(&mut t, 6);
-    step_until(&mut t, 600, "the site completes", |t| completed(t, site).is_some());
+    step_until(&mut t, 1200, "the site completes", |t| completed(t, site).is_some());
     let done = completed(&t, site).expect("completed");
     assert_eq!(owner(&t, H1), Some(P2));
     assert!(t.sim().hidden_from(object(&t, H1), P1));
@@ -126,7 +130,7 @@ fn an_enemys_tunnel_takes_it_and_the_old_owner_forgets_it_once_it_sees_its_tiles
     assert_eq!(named, []);
 
     // Player 1's Agent comes back beside it: the record goes.
-    run_until(&mut t, done + 16);
+    run_until(&mut t, done + 32);
     teleport(&mut t, id(4), 11, 12);
     let back = t.sim().tick();
     assert_eq!(record(&t, P1, H1), None, "it sees the tiles, not the Hideout");
@@ -149,12 +153,12 @@ fn a_tunnel_covering_it_partly_leaves_it_neutral_blocking_its_cells_and_taking_t
     assert_eq!(space(&t), 12, "Tunnel 3's region, 48 cells");
     next(&mut t, P1, build(&[4], at(11, 8)));
     let (_, site) = until_started(&mut t, 4);
-    step_until(&mut t, 600, "the site completes", |t| completed(t, site).is_some());
+    step_until(&mut t, 1200, "the site completes", |t| completed(t, site).is_some());
     let done = t.sim().tick();
     assert_eq!(owner(&t, H1), None, "partly covered: it stays neutral");
     let before = hp(&t, H1);
     step(&mut t);
-    assert_eq!(hp(&t, H1), before - 0.25, "and keeps decaying");
+    assert_eq!(hp(&t, H1), before - DECAY_HP, "and keeps decaying");
     assert_eq!(space(&t), 23, "two of its cells in the new region count as occupied");
 
     // Player 1's Agent comes out of the new Tunnel, and puts a ghost of its next Tunnel over the Hideout's tiles:
@@ -164,7 +168,7 @@ fn a_tunnel_covering_it_partly_leaves_it_neutral_blocking_its_cells_and_taking_t
         command: TunnelCommand::Eject { kind: AGENT },
     };
     next(&mut t, P1, eject);
-    step_until(&mut t, 100, "the Agent comes out", |t| t.sim().object(id(4)).is_some());
+    step_until(&mut t, 200, "the Agent comes out", |t| t.sim().object(id(4)).is_some());
     let orientation = BuildingOrientation::default();
     let check = (t.sim().build_check(id(4), TUNNEL, at(6, 6), orientation, false)).expect("an Agent on the map");
     let taken: Vec<TilePos> = (check.tiles.iter())

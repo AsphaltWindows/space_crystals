@@ -7,7 +7,7 @@ use super::*;
 
 /// The decay's HP after `ticks` ticks of it, from full: what a Hideout nothing hit has.
 fn decayed(ticks: u32) -> f32 {
-    400.0 - ticks as f32 * 0.25
+    400.0 - ticks as f32 * DECAY_HP
 }
 
 /// Whether anything hit `target` (`SimEvent::Hit`).
@@ -39,9 +39,9 @@ fn only_an_explicit_attack_hits_a_neutral_hideout() {
     assert!(t.sim().is_visible(P2, object(&t, H1)));
 
     // Auto-targeting is on, and the Hideout is in range: the Peacekeeper leaves it alone.
-    run_until(&mut t, fell + 64);
+    run_until(&mut t, fell + 128);
     assert!(!hit(&t, H1));
-    assert_eq!(hp(&t, H1), decayed(65), "only the decay");
+    assert_eq!(hp(&t, H1), decayed(129), "only the decay");
     let engaged = object(&t, peacekeeper).attack.as_ref().and_then(|attack| attack.target);
     assert_eq!(engaged, None, "it engaged nothing");
 
@@ -67,7 +67,7 @@ fn only_an_explicit_attack_hits_a_neutral_hideout() {
     let attack = order(&[4], OrderKind::Attack(H1), false);
     assert_eq!(gate(&t, P2, attack.clone()), Ok(()));
     next(&mut t, P2, attack);
-    step_until(&mut t, 64, "the Peacekeeper hits the Hideout", |t| hit(t, H1));
+    step_until(&mut t, 128, "the Peacekeeper hits the Hideout", |t| hit(t, H1));
     let ticks = t.sim().tick() - fell + 1;
     assert!(hp(&t, H1) < decayed(ticks), "hit: {} of {}", hp(&t, H1), decayed(ticks));
 }

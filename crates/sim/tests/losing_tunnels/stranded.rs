@@ -82,7 +82,7 @@ fn the_last_tunnel_lost_strands_every_unit_in_the_network_though_a_site_stands()
     assert_eq!(removed(&t, id(4)), Some(fell), "a site is no exit");
     assert_eq!(t.sim().held_unit(id(3)).map(|held| held.place), Some(Place::Site(site)));
     assert!(!t.sim().player(P1).expect("in the game").is_defeated());
-    step_until(&mut t, 600, "the site completes", |t| completed(t, site).is_some());
+    step_until(&mut t, 1200, "the site completes", |t| completed(t, site).is_some());
     assert_eq!(inside(&t, P1), [id(3)]);
 }
 

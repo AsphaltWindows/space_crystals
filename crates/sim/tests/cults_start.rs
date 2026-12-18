@@ -17,6 +17,7 @@ use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     ArmyCap, ArmyResource, Banks, Doorway, Faction, GameSetup, LayoutObject, MapDef, ObjectId, ObjectKind, PlayerId,
     SU_PER_GU, Scenario, ScenarioProblem, Sim, SimEvent, SlotId, SpawnAt, StartingConditions, TilePos, Vec2, scenarios,
+    secs,
 };
 
 const P1: PlayerId = PlayerId(1);
@@ -27,8 +28,8 @@ const RECRUIT: ObjectKind = ObjectKind::Recruit;
 const PATCH: ObjectKind = ObjectKind::CrystalPatch;
 const CULTS: Faction = Faction::Cults;
 const GDO: Faction = Faction::Gdo;
-/// `factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime - 12 seconds (192 frames) per Recruit`.
-const FRAMES: u32 = 192;
+/// `factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime - 12 seconds per Recruit`.
+const FRAMES: u32 = secs(12.0);
 
 /// A point in grid units.
 fn point(x: f32, y: f32) -> Vec2 {
@@ -142,8 +143,8 @@ fn a_cults_player_starts_with_their_starting_conditions() {
 }
 
 /// The Hall starts its seventh Recruit at once (`factions/cults/structures/recruitment_hall.md > Production Behavior`):
-/// in production from the first tick, it counts from then on, so the HUD shows 7/20, and comes out 192 ticks later
-/// (`factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime - 12 seconds (192 frames) per Recruit`),
+/// in production from the first tick, it counts from then on, so the HUD shows 7/20, and comes out 12 seconds later
+/// (`factions/cults/structures/recruitment_hall.md > BaseRecruitProductionTime - 12 seconds per Recruit`),
 /// out of side B, the Hall's one exit, the west side in the first slot and the east in its image, the
 /// starting Recruits in its way in neither. The eighth is in production at once: 8/20. Nothing in the bank moves:
 /// Recruits cost nothing.
