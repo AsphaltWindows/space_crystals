@@ -40,8 +40,8 @@
 //!   `Progress` counts it out exactly in fixed point: [`DECAY_TICKS`] ticks of decay at 1% a second, a tick taking
 //!   `Tunnel::decay_percent_per_second` of them. Its HP follows the share of the MaxHP the decay has left, falling by
 //!   as much as it does each tick, and never above it ([`decayed`]), so that an expansion at full HP lasts exactly the
-//!   decay's length whatever the rounding: from full HP, a Hideout dies in its 1600th tick of decay (100 s at 16 ticks
-//!   a second; a Laser Turret too, losing 3 HP a second of its 300), the first being the tick its Tunnel fell, as the
+//!   decay's length whatever the rounding: from full HP, a Hideout dies in the last tick of its 100 s of decay (a
+//!   Laser Turret too, losing 3 HP a second of its 300), the first being the tick its Tunnel fell, as the
 //!   first frame of a transformation is the tick that starts it (`crate::transform`). It dies as in combat, its HP at
 //!   0, with a `SimEvent::Died` (owner `None`) before it goes, and the grids follow (`paths::sync`).
 //! - **Reclaiming** ([`Sim::reclaim`]): a Tunnel whose area fully covers a neutral expansion, at a tier that meets its

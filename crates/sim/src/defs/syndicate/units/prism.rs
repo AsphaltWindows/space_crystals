@@ -67,8 +67,8 @@ pub(crate) const PRISM: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
-/// The Prism's thrusts (`factions/syndicate/units/prism.md > Placeholder stats`): 3 charges, each 3 grid units over 1 s
-/// (16 frames, `core/scale.md > SimulationFrame`).
+/// The Prism's thrusts (`factions/syndicate/units/prism.md > Placeholder stats`): 3 charges, each 3 grid units
+/// over 1 s.
 pub(crate) const PRISM_THRUST: ThrustDef = ThrustDef {
     charges: 3,
     distance: 3.0,
@@ -86,7 +86,7 @@ pub(crate) const PRISM_RELAY: RelayDef = RelayDef {
         // Each surge deals its relaying units' surges (`crate::relay::Feed`), not a Damage of its own.
         damage: 0.0,
         range: 6.0,
-        // The Battery's attack cycle, its surge interval of 16 frames, phase by phase
+        // The Battery's attack cycle, its surge interval of 1 s, phase by phase
         // (`factions/syndicate/units/laser_battery.md > Placeholder stats`): Placeholder (not in the design: an armed
         // Prism's aim, "roughly" the Batteries' frequency).
         aim_ticks: LASER.aim_ticks,

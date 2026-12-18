@@ -257,7 +257,7 @@ Portals > Portal Exits (energy doorway)`).
   designer's placeholder), and who is on which is derived every tick, never stored (`landing::claims`): those
   on it, landing or down, and those rising over it keep the free slot nearest them, in id order; then those flying
   home to it, in id order, take the lowest free one. A Return to Base or a Rebase flies the aircraft to its slot,
-  where, come to rest (`Air::landing_reach_su`), it **lands** in 16 frames (`AirfieldDef::landing_ticks`), holding
+  where, come to rest (`Air::landing_reach_su`), it **lands** in 1 s (`AirfieldDef::landing_ticks`), holding
   still, out of the air units' separation (*Movement and collision*); its landing (`Object::landing`, a `landing::Landing` on a `landing::Spot`, for any aircraft) is its state from
   that frame to its
   take-off. Its **domain** is Ground only while it is down (`combat::object_domain`, every reader of a domain asking
@@ -290,7 +290,7 @@ Portals > Portal Exits (energy doorway)`).
   more (100 Space Crystals, 160 frames), out over its centre in the air, and has a rally point. **A spot** to land on: a
   Tower's at `SupplyTowerDef::spot_offset_su` from its centre, a station's its centre (`supply_run::spot_of`, a
   placeholder), one chopper on it at a time, by *the landing capability* (above), whose step flies and lands the
-  choppers. The chopper's three orders (`orders/supply_run.rs`) fly it there and land it in 16 frames (the chopper's own
+  choppers. The chopper's three orders (`orders/supply_run.rs`) fly it there and land it in 1 s (the chopper's own
   `UnitDef::landing`, a `LandingDef`; GH2's `Landing`, its `at` the Tower or the station): **Pick Up Supplies** takes,
   as it touches down, all the station holds that no pick-up has claimed (claims: Agents and choppers share a station),
   and lifts off (a placeholder); **Drop Off Supplies** pays its load in at an own Tower (`SimEvent::ResourcesDelivered`)
@@ -299,8 +299,8 @@ Portals > Portal Exits (energy doorway)`).
   chopper lands on a Tower that has one attached (`Reject::TowerTaken`). The right-click (`orders::resolution`,
   `Rule::SupplyRun`): a station gives Pick Up, an own Tower another chopper isn't attached to Drop Off while carrying
   and Attach otherwise. **Schedule Deliveries** (`Command::Schedule`, the Tower's S) sets `Object::schedule`: the
-  chopper attached and down departs once the station's next delivery is due within 2L − 1 + F + 4 + F/16 ticks, F the
-  flight's estimate by the drag model along the straight line (`movement::flight_ticks`), L the landing's 16: it touches
+  chopper attached and down departs once the station's next delivery is due within 2L − 1 + F + M + F/16 ticks, F the
+  flight's estimate by the drag model along the straight line (`movement::flight_ticks`), L the landing's ticks (1 s) and M the margin's (0.25 s, `SCHEDULE_MARGIN_TICKS`): it touches
   down in the delivery's first tick, after a short hover over the station; if the delivery is due already it departs as
   soon as it is home. One chopper flies to a station at a time, the closest Tower's first. Down on its own Tower a
   damaged chopper is **repaired free**, at the repairers' rate (full in 80 frames), slowed by its owner's Power

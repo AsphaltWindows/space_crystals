@@ -66,7 +66,7 @@ fn the_type_switches_at_the_press() {
         "once each way, at each press"
     );
     let slow = 12 + T - 2 - 3 + 1;
-    let walked = 4.0 + 2.0 * slow as f32 + 4.0 * (20 - (12 + T - 2)) as f32;
+    let walked = 4.0 + 2.0 * slow as f32 + 4.0 * (20.0 - (12 + T - 2) as f32);
     // Within 1/64 su: a stride's steps are rounded to it (`sc_sim::defs::STRIDE_STEP_GRAIN`), and the slow ticks
     // leave it mid-cycle.
     let off = t.pos(1) - Vec2::new(100.0 + walked, 300.0);

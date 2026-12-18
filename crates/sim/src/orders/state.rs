@@ -355,7 +355,7 @@ pub struct Enter {
     /// (`orders::enter`).
     pub walked: bool,
     /// An air unit's descent into the air entry door (it **descends** into the entry door
-    /// over **16 frames (1 s)**, `UnitDef::air_door_ticks`): the ticks of it done. It stays on the map
+    /// over **1 s**, `UnitDef::air_door_ticks`): the ticks of it done. It stays on the map
     /// meanwhile, an air target, flying on to the door's centre, and goes in once the descent is over, wherever a push
     /// of the air units' separation left it (`Sim::step_entries`). A new order ends the Enter and its descent with it:
     /// **Placeholder (not in the design: an order during the descent)**. Left out of files and of the hash while

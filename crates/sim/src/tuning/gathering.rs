@@ -10,7 +10,7 @@ tunables! {
 
     /// `factions/colonists/units/drone.md > Patch Occupancy > Waiting and re-checking`, item 2: a
     /// waiting worker looks round again at this interval, in the ticks that are multiples of it. The design's
-    /// placeholder: 16 frames, 1 second.
+    /// placeholder: 1 second.
     ///
     /// **One phase for every worker** (the design gives the interval, not its phase): all those waiting look round in
     /// the same tick, so a patch that freed up meanwhile goes to the lowest id of them, and the others wait on. Counted

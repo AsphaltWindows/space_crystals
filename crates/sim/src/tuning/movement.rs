@@ -166,10 +166,10 @@ impl Movement {
         self.repath_waits[if used < last { used } else { last }]
     }
 
-    /// A unit that never gets on is stuck after [`Movement::stuck_ticks`], waits out the
-    /// [`Movement::repath_waits`] of its [`Movement::max_repaths`] attempts, and gives up once it is still stuck a
-    /// whole `stuck_ticks` after its last attempt: 104 ticks, 6.5 s, after its last progress (`docs/movement.md >
-    /// 5.6`). Not a tunable of its own: it follows from those.
+    /// A unit that never gets on is stuck after [`Movement::stuck_ticks`], waits out the [`Movement::repath_waits`] of
+    /// its [`Movement::max_repaths`] attempts, and gives up once it is still stuck a whole `stuck_ticks` after its last
+    /// attempt: 6.5 s after its last progress (`docs/movement.md > 5.6`). Not a tunable of its own: it follows from
+    /// those.
     pub const fn give_up_ticks(&self) -> Tick {
         let mut ticks = 2 * self.stuck_ticks;
         let mut used = 0;
@@ -188,4 +188,4 @@ impl Movement {
 }
 
 // The built-in worst case is the design's.
-const _: () = assert!(BUILTIN.give_up_ticks() == 104);
+const _: () = assert!(BUILTIN.give_up_ticks() == secs(6.5));

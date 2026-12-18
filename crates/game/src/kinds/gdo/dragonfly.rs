@@ -4,7 +4,7 @@
 //! template, plus Return to Base in F, which the grid adds for an aircraft with ammo
 //! (`crate::command_ui::interface::templates::grid`), and its missile left shows as a pip under its HP bar
 //! (`crate::combat_effects`), as the Hornet's do. Its vertical landing on an Airfield's slot is drawn as the
-//! Hornet's: stopped over its slot, sinking to the ground over its 16 frames, and rising straight up
+//! Hornet's: stopped over its slot, sinking to the ground over 1 s, and rising straight up
 //! off it (`crate::object_render::flight`).
 
 use crate::combat_effects::ShotStyle;

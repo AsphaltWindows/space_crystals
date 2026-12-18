@@ -311,7 +311,7 @@ as its error.
   the throw, and the first Grenadier, in the Tunnel Network with a Vault (`factions/syndicate/structures/vault.md`),
   comes out carrying its grenade and throws it again (`during`, `expect`). The ignored `tests/skirmish_soak.rs` plays
   the Colonists' two players for 10 minutes, twice, until player 1's field runs out: the movement invariants and the
-  books every tick, no dangling id, no order stuck in one step beyond a bound (a waiting Drone re-checks within 16 ticks
+  books every tick, no dangling id, no order stuck in one step beyond a bound (a waiting Drone re-checks within 1 s
   once its patch is free), the field's 12000 crystals all delivered, no game end, and the hash every 64 ticks equal over
   both runs and the replay (`cargo test -p sc_sim --release --test sim_game skirmish_soak -- --ignored --nocapture`
   prints what it saw: the longest step of each order, each Drone's longest gap between deliveries, the losses). Any

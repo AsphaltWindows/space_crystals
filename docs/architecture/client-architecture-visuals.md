@@ -28,10 +28,10 @@ these.
 - `SimControl` says whether the step may run: `paused`, `step_once` (one step while paused, then it clears itself)
   and QA's `hold_at`; never once the game is over (`SimControl::may_step`, `Sim::outcome`: the game stops,
   `core/game_rules.md > End of Game`), so a finished game stands at its last tick. `Pace` says how fast, changeable
-  at any time: `Scaled(f)` runs `f` × 16 ticks per second of real time through `Time<Virtual>`'s relative speed,
-  `Max` (`--fast`) as many ticks per frame as fit in `FAST_FRAME_BUDGET`, drawn exactly at their ticks. A change
-  applies in `PostUpdate` (`apply_pace`), so the next frame's time update already goes at the new pace, and at a
-  scaled pace the fixed loop never owes more than a frame's worth (`limit_fixed_loop`: 250 ms of scaled time), so
+  at any time: `Scaled(f)` runs `f` × `TICKS_PER_SECOND` ticks per second of real time through `Time<Virtual>`'s
+  relative speed, `Max` (`--fast`) as many ticks per frame as fit in `FAST_FRAME_BUDGET`, drawn exactly at their ticks.
+  A change applies in `PostUpdate` (`apply_pace`), so the next frame's time update already goes at the new pace, and at
+  a scaled pace the fixed loop never owes more than a frame's worth (`limit_fixed_loop`: 250 ms of scaled time), so
   leaving `Max` runs no burst of ticks. A replay's playback controls both (see Replays and golden hashes).
 
 **Visuals**

@@ -34,8 +34,8 @@ pub fn points(units: u32) -> f32 {
     units as f32 / ONE as f32
 }
 
-/// What `per_second` points a second come to in a tick, in fixed point (per second × `RATIO_ONE` / 16): 0.5 a second
-/// is 2048, 0.25 is 1024.
+/// What `per_second` points a second come to in a tick, in fixed point: per second × `RATIO_ONE` /
+/// [`TICKS_PER_SECOND`](crate::units::TICKS_PER_SECOND), through [`per_sec`].
 pub fn per_tick(per_second: f32) -> u32 {
     units(per_sec(per_second))
 }

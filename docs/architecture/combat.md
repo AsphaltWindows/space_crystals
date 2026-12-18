@@ -180,7 +180,7 @@ ticks spent in it. Hashed and serialized like all state.
   the HP, `shield_damage`). The Shields regenerate 0.25 a tick (`Shields::shield_regen_per_tick`; `systems/combat.md >
   ShieldRegenRate`) up to the maximum now, a neutral object's
   too, in their own step (see *Tick pipeline*). Each level of its owner's Colonists Shield Generators adds 1 Shield a
-  second (`Shields::shield_regen_per_level_per_tick`, a sixteenth of a Shield a tick; `shields::rate`;
+  second (`Shields::shield_regen_per_level_per_tick`, a 32nd of a Shield a tick; `shields::rate`;
   `factions/colonists/structures/fusion_core.md > Research`) to every object of theirs with Shields, on the map already
   or not, and an aura's bonus adds on top; MaxShields is unchanged. A defeated player's units keep that research as they
   turn neutral (`Object::kept_research`; `economy::defeat::keeps_research`). A transforming object's follow its
@@ -914,23 +914,23 @@ ticks spent in it. Hashed and serialized like all state.
   it is the step `OrderKind::PhaseAnchor { at }` (tag 54, `orders/anchor.rs`): launched by `Sim::step_casts` from where
   the unit stands at its turn if `may_launch` passes then, else dropped (`SimEvent::OrderDropped`). The anchor is its caster's state, **`Object::anchor: Option<Anchor { from, to, launched,
   lands_at }>`** (capability tag 46, saved and hashed only while set): `to` is `at`, or the point at MaxDistance along
-  the line; the flight is `ceil(reach / speed)` ticks, from the reach, not `to`'s distance (512 SU at 16 SU a tick: 32
-  ticks). Its position is derived, `Anchor::at(tick)`, a lerp by the ticks elapsed, so a caster Transported or moved
-  leaves it flying on unchanged, and so does its stasis. It is in flight through the commands phase of `lands_at`,
-  where it is at `to`, and fizzles in that tick's economy phase (`Sim::step_anchors`, after the Disables' ends:
-  `SimEvent::AnchorFizzled { unit, at }`), the cooldown staying spent; its caster removed, it goes with it, with no
-  event. The client's query: `Sim::anchor_of` (where it is now, and the anchor). `Ruleset::check` refuses a speed or
+  the line; the flight is `ceil(reach / speed)` ticks, from the reach, not `to`'s distance (512 SU at 256 SU a second: 2
+  s, 64 ticks at 32 a second). Its position is derived, `Anchor::at(tick)`, a lerp by the ticks elapsed, so a caster
+  Transported or moved leaves it flying on unchanged, and so does its stasis. It is in flight through the commands phase
+  of `lands_at`, where it is at `to`, and fizzles in that tick's economy phase (`Sim::step_anchors`, after the Disables'
+  ends: `SimEvent::AnchorFizzled { unit, at }`), the cooldown staying spent; its caster removed, it goes with it, with
+  no event. The client's query: `Sim::anchor_of` (where it is now, and the anchor). `Ruleset::check` refuses a speed or
   MaxDistance not above 0, and a free one's Cooldown of 0. **`Ability::PhaseShift`** (no target): the gate takes the
   units with the spell that can act (else `Reject::InStasis`, `Reject::Disabled`, or `Reject::LacksAbility` in a
   Transport's delay), then `Sim::check_shift` keeps those with an anchor in flight (`Reject::NoAnchor`): so through the
   commands phase of `lands_at`, not a tick later. Each shifts at once in the commands phase (`Sim::phase_shift`), no
   cost or cooldown of its own (Shift-queued, the step `OrderKind::PhaseShift`, tag 55, given only while the anchor
-  flies, `check_shift`; at its turn it shifts if the anchor still flies, else is dropped): to `Anchor::at(tick)`, else the nearest spot where it fits
-  (`Sim::arrival_near` in `sim/transport.rs`, the Transport's arrival's search, no vision needed); its position and
-  previous position set, its momentum zeroed, its path redone toward the goal it had (`Mover::repath`), its orders
-  kept; the anchor cleared, `SimEvent::PhaseShifted { unit, from, to }`. A Disable its caster cast ends in that tick's
-  `Sim::step_disables` if the shift took it past the leash. The invariants count a shifted unit as teleported. Tests:
-  `anchor/tests.rs`, `anchor/tests/shift.rs`.
+  flies, `check_shift`; at its turn it shifts if the anchor still flies, else is dropped): to `Anchor::at(tick)`, else
+  the nearest spot where it fits (`Sim::arrival_near` in `sim/transport.rs`, the Transport's arrival's search, no vision
+  needed); its position and previous position set, its momentum zeroed, its path redone toward the goal it had
+  (`Mover::repath`), its orders kept; the anchor cleared, `SimEvent::PhaseShifted { unit, from, to }`. A Disable its
+  caster cast ends in that tick's `Sim::step_disables` if the shift took it past the leash. The invariants count a
+  shifted unit as teleported. Tests: `anchor/tests.rs`, `anchor/tests/shift.rs`.
 - **HeadDisjointed and Target Lock** (`combat/projectiles/homing.rs`; `combat/target_lock.rs`; `orders/target_lock.rs`;
   `systems/combat.md > HeadDisjointed`; `factions/gdo/units/rocketman.md > Target Lock`): a HeadDisjointed attack
   launches a projectile of the store with a flight of its own (`Projectile::homing`: where it is and was), which in each
@@ -961,10 +961,11 @@ ticks spent in it. Hashed and serialized like all state.
   > Research > Laser Weapons`), and every surge is `base × (used ÷ draw)^(2/3)`: `surge::next` takes the weapon's
   raised Damage from `combat::weapons` and scales `surge::damage`'s result by its ratio to the type's Damage, only when
   they differ, so an unresearched surge keeps its bits. The relay reads each Battery's the same way (`relay::step`
-  takes the `Research`). Each surge runs the normal attack cycle, Aim + Firing + Cooldown + Reload (16 frames), aiming again each
-  time, its aim interruptible as every weapon's (`combat/phases.rs`); the surge's hit lands in `end()` and its charge
-  is spent in `combat/step.rs` (`surge::spend`). The client draws a constant thin beam while it fires
-  (`combat_effects/beams.rs`), the surges the shots' tracers along it. `tests/laser_battery/surges.rs` has the numbers; `surge/tests.rs`, `tests/syndicate_research/amounts.rs` and `tests/relay/main.rs` the research.
+  takes the `Research`). Each surge runs the normal attack cycle, Aim + Firing + Cooldown + Reload (1 s), aiming again
+  each time, its aim interruptible as every weapon's (`combat/phases.rs`); the surge's hit lands in `end()` and its
+  charge is spent in `combat/step.rs` (`surge::spend`). The client draws a constant thin beam while it fires
+  (`combat_effects/beams.rs`), the surges the shots' tracers along it. `tests/laser_battery/surges.rs` has the numbers;
+  `surge/tests.rs`, `tests/syndicate_research/amounts.rs` and `tests/relay/main.rs` the research.
 - **The Relay** (`relay.rs`, `orders/relay.rs`; `factions/syndicate/units/laser_battery.md > Relay (ability, deployed
   only)`): `OrderKind::Relay { prism }` goes to the units with `UnitDef::relaying` (the deployed Battery) if the target
   Prism is reachable from each: a Prism within its reach, its deployed weapon's Range with its owner's research,

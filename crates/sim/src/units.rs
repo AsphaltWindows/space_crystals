@@ -8,7 +8,7 @@ use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
 /// `core/scale.md > SimulationFrame > FramesPerSecond`.
-pub const TICKS_PER_SECOND: u32 = 16;
+pub const TICKS_PER_SECOND: u32 = 32;
 
 /// `core/scale.md > SpaceUnit > SpaceUnitsPerGridUnit`.
 pub const SU_PER_GU: f32 = 64.0;

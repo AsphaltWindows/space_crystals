@@ -8,7 +8,7 @@
 //! - Same scenario + same inputs ⇒ bit-identical state. No wall-clock time, no
 //!   thread-dependent behavior, no `HashMap`/`HashSet` iteration, no platform
 //!   transcendental float functions (`f32::sin` etc. — use [`math`]).
-//! - Fixed 16 ticks per second; all durations are counted in ticks.
+//! - Fixed [`units::TICKS_PER_SECOND`] ticks per second; all durations are counted in ticks.
 //! - Every gameplay number cites its design section (`path/file.md > Section`).
 
 pub mod ability_cooldown;

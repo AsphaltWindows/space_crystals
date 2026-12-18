@@ -3,7 +3,7 @@
 //! (`crate::object_render::flight`). Its laser is red. Its panel is the BasicCombatUnit template. The Aerospace
 //! Assembly trains it into the Tunnel Network, and a Tier 3 Tunnel lets it out by its air exit door and in by its air
 //! entry door, its EjectMenu tile F greyed for the tier at Tiers 1 and 2; it rises out of the one and descends into
-//! the other over 16 frames, drawn rising and sinking (`crate::object_render::flight`).
+//! the other over 1 s, drawn rising and sinking (`crate::object_render::flight`).
 
 use crate::combat_effects::ShotStyle;
 use crate::command_ui::interface::templates::{InterfaceTemplate, PanelTemplate};

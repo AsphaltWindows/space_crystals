@@ -8,7 +8,7 @@
 //!   the world only on a screen that shows it;
 //! - [`platform`]: a window, in borderless full screen by default, an offscreen image (QA) or no rendering at all
 //!   (tests), and the cursor kept in the window;
-//! - [`sim_driver`]: owns the `Sim` and steps it in `FixedUpdate`, 16 ticks per second;
+//! - [`sim_driver`]: owns the `Sim` and steps it in `FixedUpdate`, [`sc_sim::TICKS_PER_SECOND`] ticks per second;
 //! - [`input`]: keys, mouse, wheel and the screen edge become [`input::InputAction`]s, clicks and boxes, through
 //!   the bindings of the mode's input context (the game's or the editor's);
 //! - [`camera`]: the world camera (28 GU wide, between the UI) and the UI camera;

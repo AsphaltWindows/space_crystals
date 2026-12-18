@@ -278,9 +278,9 @@ The design is `docs/movement.md > 6` (binding), and the code is
   - **`Mover::momentum`** is the velocity carried into the next tick: the displacement the unit made, or zero if it was
     blocked. It is hashed and serialized **only while it isn't zero**, so states of games without such a unit hash and
     load as before the field existed. `Mover::stop` and `finish` leave it: a unit without a goal that still has some
-    brakes to a stop, `Locomotion::Stopping` (within 26 su and 9 ticks from top speed; 42 su and 16 ticks before the
-    design). **Never zero it to stop a unit**, and never read `velocity` for it: `velocity` is the tick's displacement
-    and `stop` clears it.
+    brakes to a stop, `Locomotion::Stopping` (within 26 su and 9 ticks from top speed, at 16 ticks a second; 42 su and
+    16 ticks before the design). **Never zero it to stop a unit**, and never read `velocity` for it: `velocity` is the
+    tick's displacement and `stop` clears it.
   - **Going round a standing unit**: a unit with momentum takes the side of the blocker's middle it is on
     (`World::around`, `near_side`), whatever its lean, and a step aside doesn't count as blocked while the unit
     moves (`Moved::aside`): the manoeuvre takes it a dozen ticks, and turning back costs it all its speed.

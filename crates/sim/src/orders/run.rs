@@ -157,7 +157,7 @@ pub(super) fn update_unit(
 /// A behaviour begins (`systems/controls/behaviors.md`): its state as it starts. [`run`] follows in the same tick.
 pub(super) fn start(order: &Order, unit: &mut Unit, world: &World) -> Behaviour {
     // An aircraft on an Airfield's slot takes off for any order but its flight home to that Airfield (
-    // any order lifts it off, in 16 frames:`crate::landing::take_off`): it is an air target from here on, and
+    // any order lifts it off, in 1 s: `crate::landing::take_off`): it is an air target from here on, and
     // the order runs from here too, its rise holding it still meanwhile (`Mover::rise`).
     unit.take_off(order.kind);
     // `systems/controls/command_behaviors.md > AttackingObject`, `> AttackingLocation`, `> StoppingBehavior` 2;
