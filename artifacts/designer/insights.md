@@ -32,6 +32,24 @@
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
+- **LIGHT VEHICLES REVIEW (user, 2026-12-18; resume here).** The user's concerns:
+  1. GDO has a lot of early anti-air (Rocketman, Raptor, Twister).
+  2. The Syndicate has little (Guard; Laser Battery, tracked, air only when deployed; a second AA was pinned 12-13).
+  3. The Assault Bike ≈ the Grenadier (fastest, ground-only AoE, can miss).
+  4. Lancer: getting close for full damage is hard; it overlaps the Legionnaires (ask: did 4B mean Sabre?); can it compete in light-vehicle skirmishes?
+  5. Warden (ground torpedoes + AA missiles, no switching) solves too many problems.
+  - **The Seeker is the user's quality standard** for balance, roles and theme. It has a 360° reliable MG, ground and air, low damage at a high rate, is neither fastest nor longest-ranged, and has Last Resort. **Raptor, Bike and Lancer are "entirely up in the air"**; the user is open to suggestions and is thinking overnight.
+  - Bike thread so far:
+    - The user wants the Bike to keep a ground weapon (vehicle skirmishes).
+    - Homing on the fastest unit is obnoxious (chases down anything, escapes anything).
+    - Designer option A: missiles home only on aircraft and are dodgeable against ground; maybe a single-target ground shot instead of AoE. Not yet answered.
+  - **Designer ideas prepared for next session (suggestions only, nothing decided):**
+    - Raptor → ground-only anti-vehicle striker: homing, high damage per missile, slow reload, longest range (6), narrow arc. This drops GDO's surplus anti-air (concern 1) and contrasts with the Seeker's steady low damage.
+    - Bike → option A, the fastest raider: dodgeable single-target rockets against ground, homing against air. It becomes the Syndicate's early anti-air (concerns 2 and 3).
+    - Lancer → swap damage-by-distance for a **beam that ramps up the longer it stays on one target** (resets on retarget); or keep distance damage and add a short thrust "charge" ability (fits the name).
+    - Warden → split later (e.g. make it switch modes, or drop one weapon).
+    - Resulting square: Seeker generalist, Raptor anti-vehicle, Bike raider plus AA, Lancer sustained duelist.
+  - **Speed flag to raise**: vehicle speeds were never re-tiered after the infantry speed-up, and they still read in su/frame at 16 fps. Seeker 8 = 128 su/s, Raptor/Lancer 10 = 160, Bike 12 = 192. So the light vehicles are now **no faster than infantry** (Grenadier/Agent 192; Rocketman/Gunner 128).
 - **On-screen size** (2026-12-17): our light infantry is about 66 across the screen, against about 38 Marines in Brood War. The user finds it 'still annoying' but chose to **leave it until playtesting** (2026-12-17). Options laid out: B fewer grid units across (24/22/20; vertical fit of sight/range 7 is the catch), C bigger infantry (e.g. 27→34 / 41→48; crowding, blast radii, Recruit gap fix), or a mix. Raising NativePixelsPerTile (96/128) only adds sharpness at 1440p/4K, not size. The user: it can be re-rendered later from the models and concept art if needed.
 - **Arena** (core/arena.md, 0814–0830): open arena (no map), terrain via the map editor's tools, full vision for now, caster energy by clicking. Open: exact menu placement (user: 'maybe under skirmish'). Later: combat AI micro from the user's sample fights; maybe fog of war.
 - **Infantry sight 7 (0816)**: acquisition reach now 6 for infantry (sight − 1); flagged to the user, no reaction yet. Watch for complaints about units wandering.

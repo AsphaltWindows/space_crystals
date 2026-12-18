@@ -3234,3 +3234,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0829: fog delay for edge-seen objects (confirmed).
 - 0830: Arena Tunnel tier and occupants confirmed.
 - Infantry on-screen size: left as is until playtesting (options B/C noted in insights).
+- 2026-12-18: light vehicles review opened. User concerns 1-5 recorded in insights; Seeker = standard; Raptor/Bike/Lancer open. Designer ideas and a vehicle-speed flag prepared. No doc changes.
