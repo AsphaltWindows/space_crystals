@@ -1,11 +1,13 @@
 //! The Syndicate's Sonic Grenade golden game (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`,
 //! `factions/syndicate/structures/vault.md`): two Grenadiers throw their grenades at a clump of player 2's Guards with
 //! a Shadebringer among them, one at once and one Shift-queued behind a move. Each burst slows the Guards in its
-//! circle for 80 frames and never the vehicle; the throw spends the Grenadier's one grenade, so its next R is refused
+//! circle for 5 s and never the vehicle; the throw spends the Grenadier's one grenade, so its next R is refused
 //! (`Reject::NoSonicGrenade`). The first Grenadier enters its Tunnel Network, where the Vault rearms it, comes out
 //! carrying its grenade again and throws it.
 
 use std::cell::RefCell;
+
+use sc_sim::secs;
 
 use sc_sim::buffs::BuffKind;
 use sc_sim::defs::AreaAbility;
@@ -23,8 +25,8 @@ const SECOND: ObjectId = ObjectId(5);
 const VEHICLE: ObjectId = ObjectId(6);
 const GUARDS: [ObjectId; 4] = [ObjectId(7), ObjectId(8), ObjectId(9), ObjectId(10)];
 const SONIC: AreaAbility = AreaAbility::SonicGrenade;
-/// The slow's time, frames (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`).
-const SLOW: Tick = 80;
+/// The slow's time, 5 s (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`).
+const SLOW: Tick = secs(5.0);
 /// The circle of a burst, su.
 const RADIUS: f32 = 64.0;
 /// Where the Grenadiers are on the Tunnel's entry path, the point the clump stands on, and where the second Grenadier
@@ -36,11 +38,11 @@ const STEP: Vec2 = Vec2::new(800.0, 500.0);
 /// for a refusal at [`REFUSED`], sent into the Tunnel at [`GO_IN`], ejected at [`EJECT`] and throws again at
 /// [`AGAIN`].
 const THROW: Tick = 2;
-const REFUSED: Tick = 10;
-const GO_IN: Tick = 20;
-const EJECT: Tick = 240;
-const AGAIN: Tick = 250;
-const END: Tick = 560;
+const REFUSED: Tick = secs(0.625);
+const GO_IN: Tick = secs(1.25);
+const EJECT: Tick = secs(15.0);
+const AGAIN: Tick = secs(15.625);
+const END: Tick = secs(35.0);
 
 #[derive(Default, Debug)]
 struct Seen {
@@ -82,8 +84,8 @@ fn slow_until(sim: &Sim, id: ObjectId) -> Option<Tick> {
 /// Player 1 plays the Syndicate with a Tunnel, a Vault and two Grenadiers north of the Tunnel's entry; player 2 the
 /// Syndicate too, its four Guards (heavy infantry) and a Shadebringer (a vehicle) in a clump 240 su west of them, all
 /// idle. In [`THROW`] the first Grenadier throws at the clump and the second moves east and, Shift-queued, throws from
-/// there: each burst, 30 frames after its throw, slows the Guards in its 64 su circle until 80 frames on, and never the
-/// Shadebringer, which stands at its centre; the slow is held exactly while the last burst's 80 frames last. At
+/// there: each burst, 1.875 s after its throw, slows the Guards in its 64 su circle until 5 s on, and never the
+/// Shadebringer, which stands at its centre; the slow is held exactly while the last burst's 5 s last. At
 /// [`REFUSED`] the first Grenadier's R is refused. At [`GO_IN`] it enters the Tunnel Network, empty; the Vault rearms
 /// it there, and at [`EJECT`] it comes out carrying its grenade, and at [`AGAIN`] it is ordered to throw it again at
 /// the clump: where it came out the clump is within the grenade's Range of 5, so it throws in that same tick.

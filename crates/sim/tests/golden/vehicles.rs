@@ -4,7 +4,7 @@
 
 use std::cell::RefCell;
 
-use sc_sim::{DebugCommand, RecruitKind, SimConfig};
+use sc_sim::{DebugCommand, RecruitKind, SimConfig, secs};
 
 use super::*;
 
@@ -21,19 +21,19 @@ const GUARDS: [ObjectId; 1] = [ObjectId(8)];
 /// The middle of side C, where a Seeker appears, half inside, facing west.
 const EXIT: Vec2 = Vec2::new(1920.0, 608.0);
 /// The two Seekers are queued in this tick, with the four Recruits inside, and the rally point set.
-const TRAIN: Tick = 96;
+const TRAIN: Tick = secs(6.0);
 /// The tick each Seeker comes out in: the first 320 frames after the queue (the queue's tick the first), the other
 /// 320 after it.
-const OUT: [Tick; 2] = [TRAIN + 319, TRAIN + 639];
+const OUT: [Tick; 2] = [TRAIN + 639, TRAIN + 1279];
 /// The Seekers' rally point, on the ground west of the Junkyard, where they see nothing of player 2's.
 const RALLY: (i32, i32) = (24, 9);
 /// The two Seekers AttackMove onto player 2's infantry from this tick on.
-const ATTACK: Tick = 760;
-/// Player 2's Guard attacks Seeker 5 in this tick, in their sight by then: the Guard's acquisition reach
+const ATTACK: Tick = secs(47.5);
+/// Player 2's Guard attacks Seeker 4 in this tick, in their sight by then: the Guard's acquisition reach
 /// (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`) takes the Seeker ahead of it.
-const FOCUS: Tick = 924;
-/// The game's last tick: the Guard falls in tick 1279.
-const END: Tick = 1280;
+const FOCUS: Tick = secs(57.75);
+/// The game's last tick: the Guard falls in tick 2114.
+const END: Tick = secs(66.09375);
 
 /// The hits of the game so far: by the Seekers on the Militants and on the Guard, those of them a Seeker fired while
 /// it drove, and on the Seekers by each.
@@ -112,7 +112,7 @@ pub(crate) fn cults_vehicles() -> Game {
         (TRAIN, production(train)),
         (TRAIN, production(train)),
         (ATTACK, order(P1, RECRUITS, OrderKind::AttackMove(point(5, 9)))),
-        (FOCUS, order(P2, GUARDS.map(|g| g.0), OrderKind::Attack(ObjectId(5)))),
+        (FOCUS, order(P2, GUARDS.map(|g| g.0), OrderKind::Attack(ObjectId(4)))),
     ];
     Game {
         scenario: cults_p1_syndicate_p2(builder),

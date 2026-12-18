@@ -1,8 +1,8 @@
 //! The Syndicate's research golden game (`factions/syndicate/structures/optics_lab.md > Research`,
 //! `factions/syndicate/units/shadebringer.md > Refract (ability)`, `core/tech_and_research.md > Research`): player 1,
 //! with resources, queues Laser Weapons Level 1 at one Optics Lab and Refract at another in tick 1, both paid. Until
-//! they complete a Guard hits a Cults Disciple (no armour) for 18, and a Shadebringer's Refract press is refused
-//! (`Reject::RequiresTech`); after, the Guard hits for 20 and the Shadebringer casts Refract and is refracted.
+//! they complete a Guard hits a Cults Disciple (no armour) for 8, and a Shadebringer's Refract press is refused
+//! (`Reject::RequiresTech`); after, the Guard hits for 10 and the Shadebringer casts Refract and is refracted.
 
 use std::cell::RefCell;
 
@@ -17,10 +17,10 @@ const LASER_LAB: ObjectId = ObjectId(1);
 const REFRACT_LAB: ObjectId = ObjectId(2);
 const GUARD_ID: ObjectId = ObjectId(4);
 const SHADEBRINGER: ObjectId = ObjectId(5);
-/// Both researches take 960 frames (`factions/syndicate/structures/optics_lab.md > Research > Costs`); this tick is
+/// Both researches take 1920 frames (`factions/syndicate/structures/optics_lab.md > Research > Costs`); this tick is
 /// past them, and the second Disciples and the Refract cast come in it.
-const LATER: Tick = 1000;
-const END: Tick = 1300;
+const LATER: Tick = 2000;
+const END: Tick = 2600;
 
 type Hit = (Tick, f32);
 
@@ -112,7 +112,7 @@ pub(crate) fn syndicate_research() -> Game {
                 // 100 + 150 Space Crystals and 2 Supplies.
                 assert_eq!(bank(sim), (750, 6), "both researches were paid");
             }
-            if tick == 500 {
+            if tick == 1000 {
                 let press = sim.validate(&refract_press());
                 assert_eq!(press, Err(Reject::RequiresTech(Tech::Refract)), "Refract refused");
             }
@@ -142,15 +142,15 @@ pub(crate) fn syndicate_research() -> Game {
                 let (before, after): (Vec<&Hit>, Vec<&Hit>) = seen.hits.iter().partition(|h| h.0 < laser);
                 assert!(before.len() >= 2 && after.len() >= 2, "{:?}", seen.hits);
                 assert!(
-                    before.iter().all(|h| h.1 == 18.0),
-                    "18 before Laser Weapons 1: {before:?}"
+                    before.iter().all(|h| h.1 == 8.0),
+                    "8 before Laser Weapons 1: {before:?}"
                 );
-                assert!(after.iter().all(|h| h.1 == 20.0), "20 after: {after:?}");
+                assert!(after.iter().all(|h| h.1 == 10.0), "10 after: {after:?}");
                 assert_eq!(seen.refracted, [LATER], "the cast in its tick");
             });
             assert!(
                 !refract::holds(sim.object(SHADEBRINGER).expect("lives")),
-                "its 80 frames are over"
+                "its 160 frames are over"
             );
         },
     }

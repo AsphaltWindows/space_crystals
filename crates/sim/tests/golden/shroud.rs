@@ -1,12 +1,12 @@
 //! Shroud's golden game (`factions/cults/units/disciple.md > Spells > Shroud`): three Disciples shroud
 //! Militants under the fire of Guards and a Grenadier; the middle one's cloud joins the two others', its Stop splits
 //! them once its circle has lingered, it joins them again, and they run dry, their clouds lingering (a placeholder
-//! 24 frames).
+//! 1.5 s).
 
 use std::cell::RefCell;
 
 use sc_sim::shroud::Cloud;
-use sc_sim::{Augmentation, DebugCommand, RecruitKind, SimConfig};
+use sc_sim::{Augmentation, DebugCommand, RecruitKind, SimConfig, secs};
 
 use super::*;
 
@@ -19,35 +19,35 @@ const MILITANTS: [u32; 6] = [4, 5, 6, 7, 8, 9];
 /// Player 2's three Guards and its Grenadier, south of them, which AttackMove onto them from tick 1.
 const ATTACKERS: [u32; 4] = [10, 11, 12, 13];
 /// Disciple 2 channels in this tick, which joins the two clouds into one, both holding fire.
-const JOIN: Tick = 55;
+const JOIN: Tick = secs(3.4375);
 /// Disciple 2 is given a Stop in this tick, which ends its channel: its circle lingers.
-const SPLIT: Tick = 112;
-/// How long a circle lingers once its channel has ended (`shroud::linger`): 24 ticks.
-const LINGER: Tick = 24;
+const SPLIT: Tick = secs(7.0);
+/// How long a circle lingers once its channel has ended (`shroud::linger`): 48 ticks.
+const LINGER: Tick = secs(1.5);
 /// Disciple 2's circle vanishes in this tick, which splits the cloud; its buffer happens to be empty, released on its
-/// timer at tick 126 and nothing absorbed since.
+/// timer at tick 252 and nothing absorbed since.
 const SPLIT_GONE: Tick = SPLIT + LINGER;
 /// Disciple 2 channels again in this tick, which joins the two clouds again, both holding fire: the buffers fill in
 /// bursts, and one holds fire at the start of this tick.
-const REJOIN: Tick = 156;
-/// 1 and 3 run dry in this tick: the 50 energy a Disciple starts with pays 177 ticks of the drain, from tick 1
+const REJOIN: Tick = secs(9.75);
+/// 1 and 3 run dry in this tick: the 50 energy a Disciple starts with pays 354 ticks of the drain, from tick 1
 /// (`factions/cults/units/disciple.md > Placeholder stats > Shroud numbers`); their circles linger.
-const DRY: Tick = 178;
+const DRY: Tick = secs(11.125);
 /// 1's and 3's circles vanish in this tick, which leaves 2's cloud alone.
 const DRY_GONE: Tick = DRY + LINGER;
 /// 2 runs dry in this tick; its circle lingers.
-const DRY_2: Tick = 287;
+const DRY_2: Tick = secs(17.96875);
 /// Militants 6, 7 and 9 AttackMove onto the Grenadier in this tick, which has stood out of their range, shooting
 /// Disciple 2.
-const FINISH: Tick = 310;
+const FINISH: Tick = secs(19.375);
 /// The third Guard, 5 dead, walks in this tick to where 4 is in its acquisition reach and Disciple 2 isn't, and the
 /// Grenadier attacks Disciple 2: neither is in its reach from where it stands
 /// (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`).
-const TURN: Tick = 241;
-/// 2's circle vanishes in this tick, its buffer empty: released on its timer in tick 297, and nothing absorbed since.
+const TURN: Tick = secs(15.0625);
+/// 2's circle vanishes in this tick, its buffer empty: released on its timer in tick 594, and nothing absorbed since.
 const DRY_2_GONE: Tick = DRY_2 + LINGER;
-/// The game's last tick, after Disciple 2, the last of player 1's units, falls in tick 390.
-const END: Tick = 396;
+/// The game's last tick, after Disciple 2, the last of player 1's units, falls in tick 774.
+const END: Tick = secs(24.75);
 
 thread_local! {
     /// The clouds as the tick before left them: each one's members' ids, and its buffer.
@@ -80,7 +80,7 @@ fn phase(tick: Tick) -> (Vec<Vec<u32>>, Vec<u32>) {
 /// Player 1 (the Cults) has three Disciples in a row (ids 1–3) and six Militants on Hold (4–9); player 2 (the
 /// Syndicate) three Guards and a Grenadier (10–13), 7 grid units south, which AttackMove onto them at tick 1. Disciples
 /// 1 and 3 channel Shroud from tick 1 (clouds connect: overlapping or touching circles form one cloud; 8 grid units
-/// apart, theirs don't): the fire at the Militants under them goes into their buffers and comes out 8 frames later over
+/// apart, theirs don't): the fire at the Militants under them goes into their buffers and comes out 0.5 s later over
 /// each cloud's area (`factions/cults/units/disciple.md > Spells > Shroud`). At [`JOIN`] Disciple 2, between them,
 /// channels too: its circle overlaps both, which joins the three into one cloud, and each of the two releases its
 /// buffer at once over its own area; at [`SPLIT`] its Stop ends its channel, and its circle lingers, so that the cloud
@@ -90,10 +90,10 @@ fn phase(tick: Tick) -> (Vec<Vec<u32>>, Vec<u32>) {
 /// [`DRY_2_GONE`]. While a unit is under a cloud, every hit on it is a release; at each of the ticks a cloud changes
 /// every buffer goes at once, over its cloud as it was. No unit of player 1's falls while 1's and 3's clouds are up; in
 /// the open, the Guards (Range 4, past the Militants' Range of 3, which hold) and the Grenadier outshoot the Militants
-/// under 2's cloud, covering only 2, 6 and 7: Militant 5 falls in tick 220, 4 in 244 and 9 in
-/// 268, the third Guard, 11, walks to 4 at [`TURN`], and the Grenadier shoots Disciple 2 from [`TURN`]. At [`FINISH`]
-/// Militants 6, 7 and 9 AttackMove onto the Grenadier. Disciple 1 and Militant 8 fall in tick 316, Militant 6 in 340,
-/// Militant 7 in 385, Disciple 3 in 388 and Disciple 2 in 390: the Cults lose, and player 2's four units stand.
+/// under 2's cloud, covering only 2, 6 and 7: Militant 5 falls in tick 448, 9 in 509 and 4 in 526, the third Guard, 11,
+/// walks to 4 at [`TURN`], and the Grenadier shoots Disciple 2 from [`TURN`]. At [`FINISH`] Militants 6, 7 and 9
+/// AttackMove onto the Grenadier. Disciple 1 and Militant 8 fall in ticks 645 and 605, Militant 6 in 698, Militant 7 in
+/// 755, Disciple 3 in 731 and Disciple 2 in 774: the Cults lose, and player 2's four units stand.
 pub(crate) fn cults_shroud() -> Game {
     let mut builder = (ScenarioBuilder::new(&open(24, 15)))
         .config(SimConfig::DEBUG)

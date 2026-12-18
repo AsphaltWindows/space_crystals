@@ -6,7 +6,7 @@
 use std::cell::RefCell;
 
 use sc_sim::network::Place;
-use sc_sim::{DebugCommand, RecruitKind, SimConfig};
+use sc_sim::{DebugCommand, RecruitKind, SimConfig, secs};
 
 use super::*;
 
@@ -23,16 +23,16 @@ const ENEMIES: [u32; 8] = [12, 13, 14, 15, 16, 17, 18, 19];
 const HANDS: [u32; 6] = [20, 21, 22, 23, 24, 25];
 /// The Bastion: the Recruit that goes into the Junkyard first.
 const BASTION: ObjectId = ObjectId(5);
-/// The Bastion is queued in this tick, and finished 480 frames on.
-const TRAIN: Tick = 150;
+/// The Bastion is queued in this tick, and finished 30 s on.
+const TRAIN: Tick = secs(9.375);
 /// The Bastion drives empty over the first Recruits; the riders are sent aboard; it drives west with auto-targeting
 /// on; it halts, auto-targeting goes off (so that nothing fires at the four once they are out) and the Hands are sent
 /// at it.
-const CRUSH: Tick = TRAIN + 510;
-const BOARD: Tick = CRUSH + 140;
-const DRIVE: Tick = BOARD + 120;
-const BRING_DOWN: Tick = DRIVE + 90;
-const END: Tick = BRING_DOWN + 600;
+const CRUSH: Tick = TRAIN + secs(31.875);
+const BOARD: Tick = CRUSH + secs(8.75);
+const DRIVE: Tick = BOARD + secs(7.5);
+const BRING_DOWN: Tick = DRIVE + secs(5.625);
+const END: Tick = BRING_DOWN + secs(37.5);
 
 thread_local! {
     /// The shots the riders fired while the Bastion was moving.

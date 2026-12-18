@@ -28,17 +28,17 @@ const SLOTS: [Vec2; 4] = [
 const RECRUITS: [u32; 12] = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 const CLUMP: Vec2 = Vec2::new(1696.0, 544.0);
 /// Player 1's Hornets: three in the air south of the Airfield, unassigned, and the one the Airfield trains, queued in
-/// tick 1 and finished 320 frames on, in [`OUT`].
+/// tick 1 and finished 640 frames on, in [`OUT`].
 const HORNETS: [u32; 4] = [16, 17, 18, 19];
 const TRAINED: u32 = 19;
-const OUT: Tick = 320;
+const OUT: Tick = 640;
 /// The two raids, each an AttackMove of the four onto [`ONTO`], past the Recruits.
-const RAIDS: [Tick; 2] = [360, 960];
+const RAIDS: [Tick; 2] = [720, 1920];
 const ONTO: Vec2 = Vec2::new(2016.0, 544.0);
 /// The four are sent home (F), the Recruits dead.
-const HOME: Tick = 1240;
+const HOME: Tick = 2480;
 /// The game's last tick.
-const END: Tick = 1600;
+const END: Tick = 3200;
 
 /// The game's events of interest so far.
 #[derive(Default)]
@@ -98,12 +98,12 @@ fn all_home(sim: &Sim, order: bool) {
 /// Crystals and 2 Supplies (set over the GDO's starting 1); player 2 the Cults, whose twelve
 /// Recruits stand on Hold 17 grid units east. In tick 1 the Airfield queues a Hornet, and the three in the air are
 /// rebased onto it (`OrderKind::Rebase`, a right-click on it): each flies to the first slot free in id order and lands
-/// there in 16 frames. The trained one appears at [`OUT`] landed on the last, south-east, and with no rally point stays
+/// there in 32 frames. The trained one appears at [`OUT`] landed on the last, south-east, and with no rally point stays
 /// there. At the first of [`RAIDS`] the four lift off and AttackMove east: their missiles
 /// burst over the block (`TargetType::AoE`, 32 su), each hitting the Recruits within its circle,
 /// each by its share. A burst hit up to six at once, and the first raid's 20
 /// missiles killed six; out of ammo, each Hornet flies home by itself (the automatic return), lands on the first slot
-/// free in id order and rearms its five missiles in 160 frames, and stays landed. The second raid lifts them off again
+/// free in id order and rearms its five missiles in 320 frames, and stays landed. The second raid lifts them off again
 /// and kills the other six; the two out of ammo fly home by themselves, the two with a missile left fly on to [`ONTO`].
 /// At [`HOME`] all four are sent home (F) and end landed, rearmed. No Hornet is hit.
 pub(crate) fn gdo_air() -> Game {

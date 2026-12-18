@@ -16,12 +16,12 @@ const TARGET: ObjectId = ObjectId(5);
 const MOVE_TO: Vec2 = Vec2::new(1700.0, 700.0);
 const ORDER: Tick = 2;
 /// The ticks the game pins: the bomb's release and landing, the entry into the network and the ejection. The Specter's
-/// Range runs from its centre, so it flies 3 ticks farther before it releases; its flight home is then 2 ticks shorter.
-const RELEASED: Tick = 28;
-const LANDED: Tick = 52;
-const ENTERED: Tick = 267;
-const EJECT: Tick = 427;
-const END: Tick = EJECT + 40;
+/// Range runs from its centre, so it flies 6 ticks farther before it releases; its flight home is then 4 ticks shorter.
+const RELEASED: Tick = 56;
+const LANDED: Tick = 104;
+const ENTERED: Tick = 531;
+const EJECT: Tick = ENTERED + 320;
+const END: Tick = EJECT + 80;
 
 #[derive(Default)]
 struct Seen {
@@ -47,12 +47,14 @@ fn player_debug(command: DebugCommand) -> PlayerCommand {
         command: Command::Debug(command),
     }
 }
-
 /// Player 1 (the Syndicate) has a Tunnel at Tier 3 (a debug command stands for its upgrades), an Aerospace Assembly, a
-/// Vault and a Specter; player 2 (the Cults) a Militant, which player 1's Guard wears down to 4 HP before the bomb lands: its share of the blast, the bomb being spread over the circle (`systems/combat.md > AoEDamage`), is 11.46. At [`ORDER`] the Specter
-/// is ordered to attack it and Shift-queued a Move: it drops its bomb, which lands 24 ticks after the release and
-/// kills the Peacekeeper, flies the Move unarmed, then flies home, descends over the air entry door for 24 ticks and
-/// goes in with its orders wiped; the Vault rearms it in 160 ticks, and it is ejected armed at [`EJECT`].
+/// Vault and a Specter; player 2 (the Cults) a Militant, which player 1's Guard wears down to 4 HP before the bomb
+/// lands: its share of the blast, the bomb being spread over the circle (`systems/combat.md > AoEDamage`), is 11.46. At
+/// [`ORDER`] the Specter is ordered to attack it and Shift-queued a Move: it drops its bomb, which lands 48 ticks
+/// after the release and kills the Militant, flies the Move unarmed, then flies home, descends over the air entry door
+/// for 48 ticks and goes in with its orders wiped; the Vault rearms it in 320 ticks, and it is ejected armed at
+/// [`EJECT`].
+/// goes in with its orders wiped; the Vault rearms it in 320 ticks, and it is ejected armed at [`EJECT`].
 pub(crate) fn syndicate_specter() -> Game {
     let builder = ScenarioBuilder::new(&open(40, 24))
         .faction(P1, Faction::Syndicate)
@@ -134,8 +136,8 @@ pub(crate) fn syndicate_specter() -> Game {
         },
         expect: |sim| {
             SEEN.with_borrow(|seen| {
-                assert_eq!(seen.launched, [(RELEASED, LANDED)], "one bomb, its fall 24 ticks");
-                assert_eq!(LANDED - RELEASED, 24);
+                assert_eq!(seen.launched, [(RELEASED, LANDED)], "one bomb, its fall 48 ticks");
+                assert_eq!(LANDED - RELEASED, 48);
                 assert_eq!(seen.died, [LANDED], "the bomb kills the Militant where it lands");
                 let kinds: Vec<OrderKind> = seen.orders.iter().map(|&(_, kind)| kind).collect();
                 assert_eq!(
@@ -149,7 +151,7 @@ pub(crate) fn syndicate_specter() -> Game {
                     "home after the Move: {:?}",
                     seen.orders
                 );
-                assert_eq!(seen.descent.len(), 24, "its descent's ticks over the door");
+                assert_eq!(seen.descent.len(), 48, "its descent's ticks over the door");
                 assert_eq!(seen.entered, [ENTERED]);
                 assert_eq!(
                     seen.descent.last().map(|t| t + 1),
@@ -157,7 +159,7 @@ pub(crate) fn syndicate_specter() -> Game {
                     "in as the descent ends"
                 );
                 assert_eq!(seen.rearmed.len(), 1);
-                assert_eq!(seen.rearmed[0] - ENTERED + 1, 160, "rearmed in 160 ticks");
+                assert_eq!(seen.rearmed[0] - ENTERED + 1, 320, "rearmed in 320 ticks");
                 assert_eq!(seen.exited, [EJECT]);
             });
             let specter = sim.object(SPECTER).expect("out again");

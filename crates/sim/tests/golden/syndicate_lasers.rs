@@ -26,25 +26,25 @@ const WAIT_AT: Vec2 = Vec2::new(926.0, 1100.0);
 /// after.
 const BATTERY: ObjectId = ObjectId(7);
 const TRAIN: Tick = 2;
-const DONE: Tick = TRAIN + 399;
+const DONE: Tick = TRAIN + 799;
 const EJECT: Tick = DONE + 1;
 /// It attacks the Factory, surging until its battery is empty (20 normal surges, the first at tick 406, before the
 /// order, from the Battery's own acquisition, 199 su from the Factory's edge, its Range 512; it then drives off its
 /// exit path and acquires nothing until the order at tick 441, whose first surge is at 444), and drives out of range
 /// when it is, to charge for 16 s; it Amplifies (its surge uses all it holds), attacks again, and deploys, the Attack
 /// given to the deploying Battery held for the Sparrow.
-const ATTACK: Tick = EJECT + 40;
-const STOP: Tick = ATTACK + 345;
-const AMPLIFY: Tick = STOP + 260;
+const ATTACK: Tick = EJECT + 80;
+const STOP: Tick = ATTACK + 690;
+const AMPLIFY: Tick = STOP + 520;
 const ATTACK_AGAIN: Tick = AMPLIFY + 1;
 /// The Battery deploys once its surges at the Factory have destroyed it: the amplified surge at tick 1089, then one of
 /// 10.7 every 16 ticks, the fourth, at tick 1153, the one that leaves it dead.
-const DEPLOY: Tick = ATTACK_AGAIN + 120;
-const SHOOT_DOWN: Tick = DEPLOY + 20;
-const SEND: Tick = DEPLOY - 30;
-const DEPLOYED: Tick = DEPLOY + 48;
+const DEPLOY: Tick = ATTACK_AGAIN + 240;
+const SHOOT_DOWN: Tick = DEPLOY + 40;
+const SEND: Tick = DEPLOY - 60;
+const DEPLOYED: Tick = DEPLOY + 96;
 /// The game's last tick.
-const END: Tick = DEPLOYED + 140;
+const END: Tick = DEPLOYED + 280;
 
 /// The Battery's hits so far: (tick, target, damage, its kind then).
 #[derive(Default)]

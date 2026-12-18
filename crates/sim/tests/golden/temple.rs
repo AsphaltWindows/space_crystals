@@ -4,7 +4,7 @@
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
-use sc_sim::{Augmentation, DebugCommand, RecruitKind, SimConfig, Tech};
+use sc_sim::{Augmentation, DebugCommand, RecruitKind, SimConfig, Tech, secs};
 
 use super::*;
 
@@ -18,13 +18,13 @@ const MILITANTS: [u32; 3] = [8, 9, 10];
 /// Player 2's three Agents, at the map's western edge.
 const AGENTS: [u32; 3] = [11, 12, 13];
 /// The research is queued in this tick, with the six inside.
-const RESEARCH: Tick = 80;
+const RESEARCH: Tick = secs(5.0);
 /// Enhanced Constitution Level 1 completes in this tick: its 960 frames over six Recruits, the queue's tick the first.
-const COMPLETED: Tick = RESEARCH + 159;
+const COMPLETED: Tick = RESEARCH + 319;
 /// Player 2's Agents AttackMove onto the Militants from this tick on.
-const ATTACK: Tick = 120;
-/// The game's last tick: the last Agent fell at 0:24 (tick 391).
-const END: Tick = 400;
+const ATTACK: Tick = secs(7.5);
+/// The game's last tick: the last Agent fell at 0:27.6 (tick 883).
+const END: Tick = secs(28.125);
 
 thread_local! {
     /// The Militants' HP as the tick before left it, by id, for the tick the research completes in.

@@ -36,28 +36,28 @@ const SIX: [ObjectId; 6] = [
 ];
 /// The Transport, trained.
 const TRANSPORT: ObjectId = ObjectId(17);
-/// The Train is clicked in this tick, and the Transport is finished 400 frames on, inside the network.
+/// The Train is clicked in this tick, and the Transport is finished 800 frames on, inside the network.
 const TRAIN: Tick = 2;
-const DONE: Tick = TRAIN + 399;
+const DONE: Tick = TRAIN + 799;
 /// It is ejected in the tick after, and the Guards are sent onto it once it is out.
 const EJECT: Tick = DONE + 1;
-const BOARD: Tick = EJECT + 8;
+const BOARD: Tick = EJECT + 16;
 /// It drives to the line's west end, then through the line to [`UNLOAD_AT`], an Unload All queued after the move.
-const GO: Tick = 500;
+const GO: Tick = 1000;
 const LINE_START: Vec2 = Vec2::new(1100.0, LINE_Y);
-const THROUGH: Tick = 600;
+const THROUGH: Tick = 1200;
 const UNLOAD_AT: Vec2 = Vec2::new(1700.0, LINE_Y);
 /// Two of the Guards board it again, and it drives into the Tunnel with them.
-const REBOARD: Tick = 800;
-const BACK: Tick = 860;
-/// It is ejected again, loaded, its transit delay over (it went in at 1110), and the six Peacekeepers are sent onto it.
-const OUT_AGAIN: Tick = 1180;
-const ATTACK: Tick = 1200;
-/// It dies in this tick, to the two Peacekeepers holding at (1100, 700) and (1150, 700), about 236 and 275 su from it:
-/// every one of the six fires from its Range measured from its centre, the four sent in firing later and less often
-/// (the last of them first at 1347); the game ends 162 ticks after.
-const DIES: Tick = 1361;
-const END: Tick = DIES + 162;
+const REBOARD: Tick = 1600;
+const BACK: Tick = 1720;
+/// It is ejected again, loaded, its transit delay over, and the six Peacekeepers are sent onto it.
+const OUT_AGAIN: Tick = 2360;
+const ATTACK: Tick = 2400;
+/// It dies in this tick, to the six Peacekeepers, each firing from its Range measured from its centre: the two
+/// holding at (1100, 700) and (1150, 700) fire first, the other four once they are in range. A Peacekeeper's hit is 8,
+/// and the Transport's armour and HP carry it through the cycles of the six; the game ends 324 ticks after.
+const DIES: Tick = 2799;
+const END: Tick = DIES + 324;
 /// The Tunnel Space each takes (`> Placeholder stats`: "TunnelSpaceCost 3"; the Guard's 1).
 const TRANSPORT_SPACE: u32 = 3;
 
@@ -106,7 +106,7 @@ fn queued(player: PlayerId, units: impl IntoIterator<Item = u32>, kind: OrderKin
 /// Player 1 (the Syndicate) has a Tunnel, set to Tier 2 and given 200 Space Crystals by debug commands in tick 1 (its
 /// upgrades and its mining aren't what the game is about), a Vehicle Assembly and a Forge, and four Guards; player 2
 /// (the GDO), three Peacekeepers holding in a line and six more east of the Tunnel. At [`TRAIN`] the Vehicle Assembly
-/// trains a Subterranean Transport (200, 400 frames), finished at [`DONE`] inside the network and ejected at [`EJECT`]
+/// trains a Subterranean Transport (200, 800 frames), finished at [`DONE`] inside the network and ejected at [`EJECT`]
 /// out of Side A's exit path. The four Guards, sent onto it at [`BOARD`], board it one by one. At [`GO`] it drives to
 /// the line's west end, and at [`THROUGH`] through the line, crushing each Peacekeeper as it reaches it, to
 /// [`UNLOAD_AT`], where its queued Unload All puts the four out round it in one tick. At [`REBOARD`] two of them board
@@ -206,7 +206,7 @@ pub(crate) fn syndicate_transport() -> Game {
                 assert!((THROUGH..REBOARD).contains(&out), "where its move ended: {out}");
                 assert_eq!(seen.entered.len(), 1, "back in once");
                 assert_eq!(seen.left.len(), 2, "ejected twice: {:?}", seen.left);
-                assert!(seen.inside_loaded > 30, "{} ticks inside loaded", seen.inside_loaded);
+                assert!(seen.inside_loaded > 60, "{} ticks inside loaded", seen.inside_loaded);
                 let [(fell, first_died, at), passengers @ ..] = &seen.died[..] else {
                     panic!("deaths: {:?}", seen.died);
                 };

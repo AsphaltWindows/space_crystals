@@ -8,8 +8,8 @@
 //!   and three Gunners of the Recruits it has no seat for, the Gunners as soon as the Gunworks stands; six, four
 //!   Militants and two Gunners, set off together for player
 //!   2's Tunnel, then the others one by one. Player 2's Syndicate gathers, trains two Agents, expands an Optics Lab and
-//!   a Laser Turret and trains four Guards, which wait at its patch. The turret, popping up, kills four Militants
-//!   before it is destroyed, and the Tunnel falls, which defeats player 2: the game is the Cults'.
+//!   a Laser Turret and trains four Guards, which wait at its patch. The turret, popping up, kills six Militants
+//!   and a Gunner, and stands when the Tunnel falls, which defeats player 2: the game is the Cults'.
 //!
 //! Both players' books balance every step: their Space Crystals, the workers' deliveries included
 //! (`sc_sim::testing::build_order::Books`), and player 2's Supplies (`sc_sim::testing::syndicate::SupplyBooks`). Every
@@ -23,7 +23,7 @@ use sc_sim::testing::cults::skirmish::{
     Skirmish,
 };
 use sc_sim::testing::syndicate::SupplyBooks;
-use sc_sim::{ObjectKind, PlayerCommand, PlayerId, Scenario, Sim, SimEvent, Tick, TilePos};
+use sc_sim::{ObjectKind, PlayerCommand, PlayerId, Scenario, Sim, SimEvent, Tick, TilePos, secs};
 
 use super::harness::{Game, Script};
 use super::units_of;
@@ -33,15 +33,15 @@ use ObjectKind::{
     Storage, Tunnel,
 };
 
-/// [`opening`]'s last tick, 2:45: the fourth Militant came out of the Armory at 2:21.38, and the four wait at their
-/// rally point.
-const OPENING_END: Tick = 2640;
-/// [`versus_syndicate`]'s last tick, 2889 (about 3:00): the game's end, as player 2's Tunnel falls and it is defeated.
+/// [`opening`]'s last tick, 2:45 (tick 5280): the fourth Militant came out of the Armory at 2:21.38, and the four wait
+/// at their rally point.
+const OPENING_END: Tick = secs(165.0);
+/// [`versus_syndicate`]'s last tick, 6285 (3:16.4): the game's end, as player 2's Tunnel falls and it is defeated.
 /// A replay plays back in the client to where its game ended
 /// (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`, "Playback"), so the golden game ends
 /// there too, with its last checkpoint. A change that moves the end fails [`versus_syndicate`]'s `expect`: set this to
 /// the tick it names.
-const VERSUS_END: Tick = 2791;
+const VERSUS_END: Tick = 6285;
 /// [`opening`]'s camera starts over this tile: player 1's base, between its Halls.
 const OPENING_CAMERA: TilePos = TilePos::new(14, 12);
 /// [`versus_syndicate`]'s: player 2's Tunnel, where the Militants and Gunners fight.
@@ -275,11 +275,14 @@ impl Script for Players {
             (1, 1),
             "player 2's Tunnel expanded the Optics Lab and the Laser Turret"
         );
-        assert!(died(CULTS, Militant) > 0, "the turret fought back");
+        assert!(
+            died(CULTS, Militant) > 0 && died(CULTS, Gunner) > 0,
+            "the turret fought back"
+        );
         assert_eq!(
             (died(SYNDICATE, LaserTurret), died(SYNDICATE, Tunnel)),
-            (1, 1),
-            "the Militants and Gunners destroyed the turret and the Tunnel"
+            (0, 1),
+            "the Militants and Gunners destroyed the Tunnel, the turret still standing (it goes neutral with the Tunnel)"
         );
         assert_eq!(
             self.defeated,

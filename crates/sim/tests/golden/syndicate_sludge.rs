@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use sc_sim::buffs::BuffKind;
 use sc_sim::defs::PatchKind;
 use sc_sim::patches::{Tank, trail_point};
-use sc_sim::{DebugCommand, SimConfig};
+use sc_sim::{DebugCommand, SimConfig, secs};
 
 use super::*;
 
@@ -35,27 +35,27 @@ const SOUTH: f32 = 1000.0;
 /// Both switch their Sludge on and drive east along their lines; B switches its off by hand, late enough that its
 /// refill inside overlaps A's for a good while; the Peacekeepers set off.
 const ON: Tick = 2;
-const B_OFF: Tick = 160;
-const GO: Tick = 60;
+const B_OFF: Tick = secs(10.0);
+const GO: Tick = secs(3.75);
 /// A's tank is empty in this tick, 20 s of use after it was switched on, and its toggle off by itself.
-const A_EMPTY: Tick = ON + 319;
+const A_EMPTY: Tick = ON + 639;
 /// A backs up 160 su over its own trail, laying it still.
-const A_REVERSE: Tick = 180;
+const A_REVERSE: Tick = secs(11.25);
 /// A drives into the Tunnel, its tank empty; B switches its Sludge on again, with charge left, and follows it in.
-const B_IN: Tick = 345;
-const A_IN: Tick = 330;
+const B_IN: Tick = secs(21.5625);
+const A_IN: Tick = secs(20.625);
 /// The game's last tick, once both tanks are full.
-const END: Tick = 820;
+const END: Tick = secs(51.25);
 /// `factions/syndicate/units/shadebringer.md > Placeholder stats`, fixed point (`sc_sim::patches`): a tank of 200;
 /// drain 10 per second per toggle on; refill 10 per second under a Vault, a tick's of each; each patch lasts X = 10 s,
 /// trail width 48 su.
 const CAPACITY: u32 = 200 << 16;
-const DRAIN: u32 = (10 << 16) / 16;
-const REFILL: u32 = (10 << 16) / 16;
-const LIFE: Tick = 160;
+const DRAIN: u32 = (10 << 16) / 32;
+const REFILL: u32 = (10 << 16) / 32;
+const LIFE: Tick = secs(10.0);
 const RADIUS: f32 = 24.0;
-/// Slowed by Y = 40%: a slowed Peacekeeper's move in a tick, at most, of its MaxSpeed of 4.
-const SLOWED_PK: f32 = 4.0 * 0.6;
+/// Slowed by Y = 40%: a slowed Peacekeeper's move in a tick, at most, of its MaxSpeed of 2.
+const SLOWED_PK: f32 = 2.0 * 0.6;
 
 /// The game's events of interest so far.
 #[derive(Default)]
@@ -106,7 +106,7 @@ fn unit(sim: &Sim, id: ObjectId) -> Option<&sc_sim::Object> {
 /// the north. At [`ON`] both Shadebringers switch their Sludge on and drive east, laying their trails, side by side,
 /// one patch every 24 su; B switches its off at [`B_OFF`], and A's tank is empty at [`A_EMPTY`], its toggle off by
 /// itself. From [`GO`] the Peacekeepers walk south: the four crossing the trails hold the slow from the tick their
-/// centres are in a patch, walking 2.4 su a tick at most, 0.6 of their 4, until 2 s after they are out; the fifth,
+/// centres are in a patch, walking 1.2 su a tick at most, 0.6 of their 2, until 2 s after they are out; the fifth,
 /// away from the trails, never, and arrives first. At [`A_REVERSE`] A backs up over its own trail, slowed. At
 /// [`B_IN`] B switches its Sludge on again and drives into the Tunnel, laying a trail to it: as it goes in, the
 /// network switches it off. A has gone in before it, at [`A_IN`]. Inside, the Vault refills their tanks 10 a second,
@@ -171,7 +171,7 @@ pub(crate) fn syndicate_sludge() -> Game {
             SEEN.with_borrow(|seen| {
                 let slowed = |id: ObjectId| seen.slowed.get(&id).map_or(0, Vec::len);
                 for pk in CROSSING {
-                    assert!(slowed(pk) > 32, "{pk:?} slowed for {} ticks", slowed(pk));
+                    assert!(slowed(pk) > 64, "{pk:?} slowed for {} ticks", slowed(pk));
                 }
                 assert_eq!(slowed(AWAY), 0, "the Peacekeeper away from the trails");
                 let backing =
@@ -189,7 +189,7 @@ pub(crate) fn syndicate_sludge() -> Game {
                 let laid = |id: ObjectId| seen.laid.iter().filter(|&&(by, ..)| by == id).count();
                 assert!(laid(A) > 30 && laid(B) > 10, "{} and {} patches", laid(A), laid(B));
                 assert!(seen.entered.contains_key(&A) && seen.entered.contains_key(&B));
-                assert!(seen.both_filling > 100, "{} ticks filling both", seen.both_filling);
+                assert!(seen.both_filling > 200, "{} ticks filling both", seen.both_filling);
             });
             for sb in [A, B] {
                 let held = sim.held_unit(sb).unwrap_or_else(|| panic!("{sb:?} in the network"));

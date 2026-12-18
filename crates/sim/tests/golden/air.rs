@@ -4,7 +4,7 @@
 
 use std::cell::RefCell;
 
-use sc_sim::{DebugCommand, RecruitKind, SimConfig};
+use sc_sim::{DebugCommand, RecruitKind, SimConfig, secs};
 
 use super::*;
 
@@ -19,18 +19,18 @@ const GUARD_ID: ObjectId = ObjectId(6);
 /// The Guard stands this far east of its tile's centre.
 const GUARD_EAST: Vec2 = Vec2::new(10.0, 0.0);
 /// The three Sparrows are queued in this tick, with the three Recruits inside, and the rally point set.
-const TRAIN: Tick = 48;
-/// The tick each Sparrow takes off in: the first 320 frames after the queue (the queue's tick the first), the others
-/// 320 after the one before.
-const TAKEOFFS: [Tick; 3] = [TRAIN + 319, TRAIN + 639, TRAIN + 959];
+const TRAIN: Tick = secs(3.0);
+/// The tick each Sparrow takes off in: the first 20 s after the queue (the queue's tick the first), the others
+/// 20 s after the one before.
+const TAKEOFFS: [Tick; 3] = [TRAIN + 639, TRAIN + 1279, TRAIN + 1919];
 /// Where a Sparrow appears (40 × 40): wholly over the runway, against its B end, centred across it.
 const START: Vec2 = Vec2::new(2156.0, 576.0);
 /// The Sparrows' rally point, on the ground west of the Airstrip, where they see nothing of player 2's.
 const RALLY: (i32, i32) = (25, 9);
 /// The three Sparrows AttackMove onto player 2's infantry from this tick on.
-const ATTACK: Tick = 1080;
-/// The game's last tick: the last Sparrow falls at 1:35 (tick 1525).
-const END: Tick = 1530;
+const ATTACK: Tick = secs(67.5);
+/// The game's last tick: the last Sparrow falls at 1:47 (tick 3447).
+const END: Tick = 3452;
 
 /// The hits of the game so far: by the Sparrows on the Militant and on the Guard, and on the Sparrows by each.
 #[derive(Default)]
@@ -61,11 +61,11 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 
 /// Player 1's three Recruits (ids 2–4) go into its Airstrip (id 1) in tick 1; at [`TRAIN`] it sets its rally point west
 /// of it and queues three Sparrows (`factions/cults/structures/airstrip.md > Placeholder stats`: 1 Recruit, 75 Space
-/// Crystals, 320 frames each), all its 225 Space Crystals. Each takes off at its tick of [`TAKEOFFS`], the Recruit
+/// Crystals, 20 s each), all its 225 Space Crystals. Each takes off at its tick of [`TAKEOFFS`], the Recruit
 /// inside the longest first, over the runway's B end at IdleSpeed, on its takeoff run, and flies along the runway, then
 /// to the rally point, where it circles. At [`ATTACK`] the three AttackMove onto player 2's Militant (id 5) and Guard
 /// (id 6) behind it, and strafe them: they kill the Militant, which hits them back (its Range of 3 is theirs), and hit
-/// the Guard, 80 HP behind PointArmor 1, which kills all three, the last at tick 1525.
+/// the Guard, 80 HP behind PointArmor 1, which kills all three, the last at tick 3447.
 pub(crate) fn cults_air() -> Game {
     let mut builder =
         ScenarioBuilder::new(&open(40, 18)).spawn(ObjectKind::Airstrip, Some(P1), SpawnAt::Tile(TilePos::new(30, 8)));

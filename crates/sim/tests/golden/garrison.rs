@@ -2,6 +2,7 @@
 //! it against Agents and Grenadiers.
 
 use sc_sim::network::Place;
+use sc_sim::secs;
 
 use super::*;
 
@@ -12,7 +13,7 @@ const INSIDE: [ObjectId; 4] = [ObjectId(2), ObjectId(3), ObjectId(4), ObjectId(5
 /// Player 2's Grenadiers.
 const GRENADIERS: [ObjectId; 2] = [ObjectId(10), ObjectId(11)];
 /// The four go in at tick 1; player 2's units attack from this tick on, with everyone inside.
-const ATTACK: Tick = 120;
+const ATTACK: Tick = secs(7.5);
 
 /// Player 1 plays the Cults, player 2 the Syndicate.
 fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
@@ -50,7 +51,7 @@ pub(crate) fn cults_garrison() -> Game {
             (ATTACK, order(P2, 6..=11, OrderKind::AttackMove(point(9, 6)))),
         ],
         script: None,
-        end: 640,
+        end: secs(40.0),
         during: |tick, sim| {
             for held in sim.held() {
                 let unit = &held.object;

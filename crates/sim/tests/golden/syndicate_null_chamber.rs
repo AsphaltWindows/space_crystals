@@ -2,8 +2,8 @@
 //! buff)`, `factions/syndicate/structures/null_chamber.md > Placeholder stats`): a Tier 2 Tunnel
 //! builds a Null Chamber behind its Hideout while five Guards go in and wait; the chamber finished, they take their
 //! turns, four at a time, come out buffed and fight three Peacekeepers beside a sixth Guard that never went in. A
-//! Peacekeeper's hit takes 7 HP of a buffed Guard and 9 of the other, and each buff ends 20 s after its Guard came out.
-//! Auto-targeting is off, so that every attack is an order's.
+//! Peacekeeper's hit takes 5.4 HP of a buffed Guard and 7 of the other, and each buff ends 20 s after its Guard came
+//! out. Auto-targeting is off, so that every attack is an order's.
 
 use std::cell::RefCell;
 use std::collections::BTreeSet;
@@ -23,29 +23,29 @@ const OUTSIDE: ObjectId = ObjectId(8);
 /// Player 2's three Peacekeepers on Hold north-east of the Tunnel, in sight of where the Guards come out.
 const PEACEKEEPERS: [ObjectId; 3] = [ObjectId(9), ObjectId(10), ObjectId(11)];
 const GROUP_AT: Vec2 = Vec2::new(1060.0, 380.0);
-/// The Null Chamber (id 12), which the Tunnel expands on tiles (9, 11) to (10, 12), in its Tier 2 area, complete 480
+/// The Null Chamber (id 12), which the Tunnel expands on tiles (9, 11) to (10, 12), in its Tier 2 area, complete 960
 /// frames after the click.
 const CHAMBER: ObjectId = ObjectId(12);
 const CHAMBER_AT: TilePos = TilePos::new(9, 11);
 const EXPAND: Tick = 2;
-const BUILT: Tick = EXPAND + 480;
+const BUILT: Tick = EXPAND + 960;
 /// A Null Chamber buff's step of 2 s and its duration of 20 s, in ticks.
-const TURN: Tick = 32;
-const DURATION: Tick = 320;
+const TURN: Tick = 64;
+const DURATION: Tick = 640;
 /// The five sent in, all in before the chamber is finished; ejected once their turns are done, the fifth's 2 s after
 /// the first four's.
-const ENTER: Tick = 300;
-const EJECT: Tick = BUILT + 2 * TURN + 16;
+const ENTER: Tick = 600;
+const EJECT: Tick = BUILT + 2 * TURN + 32;
 /// The Peacekeepers attack: one the Guard that stayed out, two the first two buffed; 3 s later the six Guards attack
 /// them, the Peacekeeper on the Guard that stayed out last.
-const FIGHT: Tick = EJECT + 60;
-const ANSWER: Tick = FIGHT + 48;
+const FIGHT: Tick = EJECT + 120;
+const ANSWER: Tick = FIGHT + 96;
 /// The game's last tick, after every buff's end.
-const END: Tick = EJECT + DURATION + 120;
-/// A Peacekeeper's hit (`factions/gdo/units/peacekeeper.md`: Damage 10) on a Guard (PointArmor 1): 10 − 1, and on a
-/// buffed one 10 × 0.8 − 1 (damage taken = Attack Damage × (1 − reduction) − armor).
-const PLAIN_HIT: f32 = 9.0;
-const BUFFED_HIT: f32 = 7.0;
+const END: Tick = EJECT + DURATION + 240;
+/// A Peacekeeper's hit (`factions/gdo/units/peacekeeper.md`: Damage 8) on a Guard (PointArmor 1): 8 − 1, and on a
+/// buffed one 8 × 0.8 − 1 (damage taken = Attack Damage × (1 − reduction) − armor).
+const PLAIN_HIT: f32 = 7.0;
+const BUFFED_HIT: f32 = 8.0 * 0.8 - 1.0;
 
 /// The game's events of interest so far.
 #[derive(Default)]
@@ -58,7 +58,7 @@ struct Seen {
     /// The Peacekeepers' hits on buffed Guards and on the others.
     reduced: usize,
     plain: usize,
-    /// The buffs seen to end, each in the 319th tick after its Guard came out.
+    /// The buffs seen to end, each in the 639th tick after its Guard came out.
     ended: usize,
 }
 
@@ -76,12 +76,12 @@ fn player_debug(command: DebugCommand) -> PlayerCommand {
 /// Player 1 (the Syndicate) has a Tunnel, set to Tier 2 and given 200 Space Crystals by debug commands in tick 1 (its
 /// upgrade and its mining aren't what the game is about), and Premonition, which unlocks the buff's damage reduction,
 /// by another, a Hideout and six Guards north of the Tunnel; player 2 (the
-/// GDO), three Peacekeepers on Hold north-east of it. At [`EXPAND`] the Tunnel expands a Null Chamber (200, 480
+/// GDO), three Peacekeepers on Hold north-east of it. At [`EXPAND`] the Tunnel expands a Null Chamber (200, 960
 /// frames), complete at [`BUILT`]. Five Guards go in from [`ENTER`] on and take no turn until it is finished; then the
 /// first four in take theirs, done 2 s later, and the fifth begins, done 2 s after them. Ejected at [`EJECT`], the five
 /// come out one after another, each holding the buff for 20 s from the tick it comes out. At [`FIGHT`] the Peacekeepers
 /// attack: one the sixth Guard, two two of the buffed; at [`ANSWER`] the six Guards attack them in turn and kill them.
-/// A hit takes 7 HP of a Guard that held the buff as the tick began, and 9 of the sixth. Each buff ends in the 319th
+/// A hit takes 5.4 HP of a Guard that held the buff as the tick began, and 7 of the sixth. Each buff ends in the 639th
 /// tick after its Guard came out, and none is left at [`END`].
 pub(crate) fn syndicate_null_chamber() -> Game {
     let mut builder = ScenarioBuilder::new(&open(40, 24))

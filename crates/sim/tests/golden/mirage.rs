@@ -4,6 +4,8 @@
 
 use std::cell::RefCell;
 
+use sc_sim::secs;
+
 use super::*;
 
 /// Player 1's Disciple, alone of its player's at the start.
@@ -13,20 +15,20 @@ const GUARDS: [u32; 2] = [2, 3];
 /// The first Mirage's illusions, cast in tick 1: north, east, south and west of the Disciple.
 const FIRST: [u32; 4] = [4, 5, 6, 7];
 /// The two of them that walk into the Guards' fire, north and east, and the two that stay, south and west. The east
-/// one, nearer, dies in tick 126 (0:07.9), the north one in tick 150 (0:09.4).
+/// one, nearer, dies first, the north one after, both before [`RECAST`].
 const SENT: [u32; 2] = [4, 5];
 const KEPT: [u32; 2] = [6, 7];
 /// The second Mirage's illusions.
 const SECOND: [u32; 4] = [8, 9, 10, 11];
-/// The Disciple casts again in this tick, its 50 energy back (0.5 a second from tick 1, 1600 ticks, and a margin).
-const RECAST: Tick = 1610;
+/// The Disciple casts again in this tick, its 50 energy back (0.5 a second from tick 1, 3200 ticks, and a margin).
+const RECAST: Tick = secs(100.625);
 /// The Disciple walks into the Guards' fire in this tick, its new illusions staying where they came.
-const WALK: Tick = 1620;
-/// The Disciple dies in this tick, its new illusions with it, at 1:48.6: the Guards, with sight 7 and Range 4,
+const WALK: Tick = secs(101.25);
+/// The Disciple dies in this tick, its new illusions with it, at 1:49.0: the Guards, with sight 7 and Range 4,
 /// reach it from further as it walks in.
-const DEATH: Tick = 1738;
+const DEATH: Tick = 3487;
 /// The game's last tick.
-const END: Tick = DEATH + 16;
+const END: Tick = DEATH + 32;
 
 thread_local! {
     /// What the game did so far: each Mirage as `(tick, illusions)`, each death and each removal as `(tick, id)`.
@@ -99,7 +101,7 @@ pub(crate) fn cults_mirage() -> Game {
                             ..
                         } => {
                             assert!(GUARDS.contains(&attacker.0), "tick {tick}: #{} fired", attacker.0);
-                            let sides = [0.75, 1.0, 1.25].map(|side| 18.0 * side);
+                            let sides = [0.75, 1.0, 1.25].map(|side| 8.0 * side);
                             let illusion = FIRST.contains(&target.0) || SECOND.contains(&target.0);
                             let factor = if illusion { 2.0 } else { 1.0 };
                             assert!(

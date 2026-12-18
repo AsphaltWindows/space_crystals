@@ -22,27 +22,29 @@ const ASSEMBLY: ObjectId = ObjectId(7);
 const ASSEMBLY_AT: TilePos = TilePos::new(9, 7);
 /// The three Bikes, in the order they are finished.
 const BIKES: [ObjectId; 3] = [ObjectId(8), ObjectId(9), ObjectId(10)];
-/// The Expand is clicked in this tick, and the Assembly completes 480 frames later.
+/// The Expand is clicked in this tick, and the Assembly completes 960 frames later.
 const EXPAND: Tick = 2;
-const BUILT: Tick = EXPAND + 480;
-/// The three Bikes are queued in the tick after, with no rally point: each takes 240 frames, the first finished at
+const BUILT: Tick = EXPAND + 960;
+/// The three Bikes are queued in the tick after, with no rally point: each takes 480 frames, the first finished at
 /// [`DONE`]`[0]`, inside the network.
 const TRAIN: Tick = BUILT + 1;
-const DONE: [Tick; 3] = [TRAIN + 239, TRAIN + 479, TRAIN + 719];
+const DONE: [Tick; 3] = [TRAIN + 479, TRAIN + 959, TRAIN + 1439];
 /// In the tick after the first is finished, it is ejected and comes out, and the rally point is set on the surface,
 /// north of the Tunnel: the other two come out of the Tunnel in the tick each is finished.
 const EJECT: Tick = DONE[0] + 1;
 const RALLY: Vec2 = Vec2::new(928.0, 288.0);
 /// The first is sent on to the rally point from where the EjectMenu left it, 1 grid unit out.
-const SEND_ON: Tick = EJECT + 8;
+const SEND_ON: Tick = EJECT + 16;
 /// The three AttackMove onto the Guards from the rally point.
-const ATTACK: Tick = DONE[2] + 60;
+const ATTACK: Tick = DONE[2] + 120;
 /// The first round lands in this tick, the Bikes closing in until the Guards are in their Range from their centres, and
-/// hits all four Guards: two Bikes' rounds land in it, as the Bikes' Range of 6 brings both in range together.
-const FIRST_BLAST: Tick = 1378;
-/// The game's last tick (the last Guard falls a few ticks before it), the blasts landing from the Bikes' Range of 6
-/// measured from their centres.
-const END: Tick = 1580;
+/// hits all four Guards: the lead Bike's round lands in it (the next Bike's a tick later), as its Range of 6 brings
+/// it in range first.
+const FIRST_BLAST: Tick = 2755;
+/// The game's last tick: the last Guard falls in tick 3204 to a blast from the Bikes' Range of 6 measured from their
+/// centres, and the game ends a few ticks after, before a round still in flight lands on the Bike that has reached
+/// the point the Guards held.
+const END: Tick = 3210;
 
 /// The game's events of interest so far: the Bikes' exits, and the ticks with blasts, with how many landed and how
 /// many hits on Guards they made.
@@ -65,8 +67,8 @@ fn player_debug(command: DebugCommand) -> PlayerCommand {
 
 /// Player 1 (the Syndicate) has a Tunnel, set to Tier 2 and given 625 Space Crystals by debug commands in tick 1 (its
 /// upgrades and its mining aren't what the game is about), and a Chemical Plant; player 2 (the Syndicate), four Guards
-/// on Hold far in the north-east. At [`EXPAND`] the Tunnel expands a Vehicle Assembly (250, 480 frames), complete at
-/// [`BUILT`]; it queues three Assault Bikes (125, 240 frames each) at [`TRAIN`]. The first, finished with no rally
+/// on Hold far in the north-east. At [`EXPAND`] the Tunnel expands a Vehicle Assembly (250, 960 frames), complete at
+/// [`BUILT`]; it queues three Assault Bikes (125, 480 frames each) at [`TRAIN`]. The first, finished with no rally
 /// point, stays in the network until it is ejected at [`EJECT`] onto the exit path's spot, facing north, from where it
 /// drives 1 grid unit out, and on to [`RALLY`]; the rally point set then on the surface sends the other two out of the
 /// Tunnel in the tick each is finished, and they drive there. At [`ATTACK`] the three AttackMove onto the Guards, out
@@ -195,8 +197,8 @@ pub(crate) fn syndicate_vehicles() -> Game {
                 );
                 assert_eq!(
                     seen.blasts[0],
-                    (FIRST_BLAST, 2, 8),
-                    "two rounds land together, each on the block, and hit all four Guards"
+                    (FIRST_BLAST, 1, 4),
+                    "the first round lands on the block and hits all four Guards"
                 );
                 assert!(seen.blasts.len() >= 4, "{:?}", seen.blasts);
             });

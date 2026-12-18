@@ -5,7 +5,7 @@
 
 use std::cell::RefCell;
 
-use sc_sim::{DebugCommand, SimConfig};
+use sc_sim::{DebugCommand, SimConfig, secs};
 
 use super::*;
 
@@ -20,9 +20,9 @@ const Y: f32 = 960.0;
 /// The Relay is given in tick 2, and the armed Prism's first surge lands at [`FIRST_SURGE`]; the middle Prism is
 /// destroyed at [`BREAK`], which ends the relay in that tick.
 const RELAY: Tick = 2;
-const FIRST_SURGE: Tick = 5;
-const BREAK: Tick = 60;
-const END: Tick = 90;
+const FIRST_SURGE: Tick = 9;
+const BREAK: Tick = secs(3.75);
+const END: Tick = secs(5.625);
 
 /// The armed Prism's hits, (tick, target, damage), and the ticks in which the first Battery relays.
 #[derive(Default)]
@@ -88,7 +88,7 @@ pub(crate) fn syndicate_relay() -> Game {
                 let hits = &seen.hits;
                 assert_eq!(hits.len(), 3, "three surges fell the Peacekeeper: {hits:?}");
                 assert_eq!(hits[0].0, FIRST_SURGE, "{hits:?}");
-                assert_eq!(hits[1].0 - hits[0].0, 16, "a surge every 16 frames: {hits:?}");
+                assert_eq!(hits[1].0 - hits[0].0, 32, "a surge every 32 ticks (1 s): {hits:?}");
                 for hit in hits {
                     assert_eq!(hit.1, PEACEKEEPER);
                     assert!(

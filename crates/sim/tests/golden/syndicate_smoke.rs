@@ -15,9 +15,9 @@ const LAYER: ObjectId = ObjectId(1);
 const GUARD: ObjectId = ObjectId(2);
 /// The Cover goes on and the layer sets off; it switches it off well past the Guard.
 const ON: Tick = 2;
-const OFF: Tick = 150;
+const OFF: Tick = 300;
 /// The game's last tick, once the wall has cleared.
-const END: Tick = 400;
+const END: Tick = 800;
 
 /// The ticks in which the Peacekeeper's player saw the Guard, and the most smoke on the ground.
 #[derive(Default)]
@@ -87,7 +87,7 @@ pub(crate) fn syndicate_smoke() -> Game {
                 assert!(seen.most_smoke > 30, "a wall of {} pieces", seen.most_smoke);
                 assert_eq!(seen.seen.first(), Some(&1), "seen at first");
                 let hidden: Vec<Tick> = (1..=END).filter(|tick| !seen.seen.contains(tick)).collect();
-                assert!(hidden.len() > 100, "hidden behind the wall for {} ticks", hidden.len());
+                assert!(hidden.len() > 200, "hidden behind the wall for {} ticks", hidden.len());
                 let (first, last) = (hidden[0], hidden[hidden.len() - 1]);
                 assert_eq!(hidden.len() as Tick, last - first + 1, "hidden once, for one stretch");
                 assert!(last < END, "seen again once the wall cleared");

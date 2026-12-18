@@ -1,6 +1,7 @@
 //! The Altar's golden game (`factions/cults/augmentation.md > Altar`): three Militants augmented in turn,
 //! one order of each type, against Agents.
 
+use sc_sim::secs;
 use sc_sim::{AugmentOrder, Augmentation, DebugCommand, RecruitKind, SimConfig};
 
 use super::*;
@@ -13,31 +14,31 @@ const MILITANTS: [u32; 3] = [2, 3, 4];
 /// Player 2's two Agents, at the map's western edge.
 const AGENTS: [u32; 2] = [5, 6];
 /// The three orders, queued in this tick with the Militants inside.
-const ORDERS: Tick = 100;
+const ORDERS: Tick = secs(6.25);
 /// The orders, in the order they are queued (`factions/cults/augmentation.md > Altar > Augmentation Orders`), each with
-/// the tick its Militant comes out in, the last of its order's frames (48, 48 and 96, from the tick the one before it
+/// the tick its Militant comes out in, the last of its order's ticks (3 s, 3 s and 6 s, from the tick the one before it
 /// is out), and the Augmentations and the MaxHP it has then (`factions/cults/augmentation.md > Constitution and
 /// Metabolism`).
 const AUGMENTED: [(AugmentOrder, Tick, RecruitKind, f32); 3] = [
     (
         AugmentOrder::EnhancedConstitution,
-        ORDERS + 47,
+        ORDERS + 95,
         RecruitKind::Constitution,
         65.0,
     ),
     (
         AugmentOrder::ImprovedMetabolism,
-        ORDERS + 95,
+        ORDERS + 191,
         RecruitKind::Metabolism,
         35.0,
     ),
-    (AugmentOrder::Both, ORDERS + 191, RecruitKind::Both, 55.0),
+    (AugmentOrder::Both, ORDERS + 383, RecruitKind::Both, 55.0),
 ];
 /// Player 2's Agents AttackMove onto the rally point from this tick on, the three Militants out and waiting there (the
-/// last since tick 291).
-const ATTACK: Tick = 760;
-/// The game's last tick: the Agents fell by 1:00 (tick 963), the Militants stand.
-const END: Tick = 992;
+/// last since tick 583).
+const ATTACK: Tick = secs(47.5);
+/// The game's last tick: the Agents fell by 1:01 (tick 1957), the Militants stand.
+const END: Tick = 1964;
 
 /// Player 1 plays the Cults, player 2 the Syndicate, with debug commands on: the Cults start with no Space Crystals
 /// (`factions/cults/economy.md > Starting Conditions`), and a debug command gives player 1 the orders' 100, so that the
@@ -50,13 +51,13 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 }
 
 /// Player 1's three Militants (ids 2–4) go into its Altar (id 1) at tick 1, which rallies them west of it; at
-/// [`ORDERS`] it queues one order of each type, Enhanced Constitution (25 Space Crystals, 48 frames), Improved
-/// Metabolism (25, 48) and Both (50, 96), all its 100 Space Crystals, each of the next Militant in
+/// [`ORDERS`] it queues one order of each type, Enhanced Constitution (25 Space Crystals, 3 s), Improved
+/// Metabolism (25, 3 s) and Both (50, 6 s), all its 100 Space Crystals, each of the next Militant in
 /// (`factions/cults/augmentation.md > Altar > Augmentation Orders`: the next eligible unit in StoredUnits is reserved).
-/// They come out in turn, 48, 96 and 192 frames later, with the Augmentations and the MaxHP of [`AUGMENTED`], at full
+/// They come out in turn, 3, 6 and 12 s later, with the Augmentations and the MaxHP of [`AUGMENTED`], at full
 /// HP (the unit's MaxHP is recomputed), and make for the rally point. At [`ATTACK`] two Agents of player 2's (ids 5
-/// and 6) AttackMove onto it: the Militants outrange them, 4 grid units to 2, and kill both. The Agents go for the
-/// Enhanced Constitution Militant, which comes through at 20 of its 65 HP; the two others are unhurt.
+/// and 6) AttackMove onto it: the Militants outrange them, 4 grid units to 2, and kill both. The Agents kill one
+/// Militant, and of the other two one is unhurt and the other comes through at 30 of its 55 HP.
 pub(crate) fn cults_altar() -> Game {
     let mut builder =
         ScenarioBuilder::new(&open(28, 12)).spawn(ObjectKind::Altar, Some(P1), SpawnAt::Tile(TilePos::new(12, 5)));

@@ -3,7 +3,7 @@
 //! jumps them over a spot far to the west, where a Guard (whose attack hits air) shoots them as they fall; it circles
 //! there; then it is ordered to Land on the Airstrip, flies back, lines up along the runway and lands.
 
-use sc_sim::{DebugCommand, RecruitKind, SimConfig};
+use sc_sim::{DebugCommand, RecruitKind, SimConfig, secs};
 
 use super::*;
 
@@ -13,20 +13,20 @@ const RECRUITS: [u32; 2] = [3, 4];
 /// Player 1's three Militants, east of the Airstrip, which board the Pilgrim.
 const MILITANTS: [u32; 3] = [5, 6, 7];
 const PILGRIM: ObjectId = ObjectId(4);
-/// The Pilgrim is queued in this tick, and finished 960 frames on.
-const TRAIN: Tick = 48;
+/// The Pilgrim is queued in this tick, and finished 60 s (1920 ticks) on.
+const TRAIN: Tick = secs(3.0);
 /// The Militants are sent aboard, the Drop given over the spot, and the Land.
-const BOARD: Tick = TRAIN + 1000;
-const DROP: Tick = BOARD + 200;
-const LAND: Tick = DROP + 500;
-/// The Guard is ordered onto a passenger while they fall (48 frames, from about 1476).
-const SHOOT: Tick = DROP + 280;
-const END: Tick = LAND + 700;
+const BOARD: Tick = TRAIN + secs(62.5);
+const DROP: Tick = BOARD + secs(12.5);
+const LAND: Tick = DROP + secs(31.25);
+/// The Guard is ordered onto a passenger while they fall (3 s, from about 92 s into the game).
+const SHOOT: Tick = DROP + secs(17.5);
+const END: Tick = LAND + secs(43.75);
 
 /// Player 1 plays the Cults, player 2 the Syndicate (debug commands on: a debug command gives player 1 the Pilgrim's
 /// 300
 /// Space Crystals). The Airstrip (1) on tiles (30, 8) to (33, 9), a finished Scrap Hangar (2) beside it, the Pilgrim's
-/// two Recruits go in at tick 1 and the Pilgrim is queued at [`TRAIN`]; it appears landed 960 frames on. At [`BOARD`]
+/// two Recruits go in at tick 1 and the Pilgrim is queued at [`TRAIN`]; it appears landed 60 s on. At [`BOARD`]
 /// the
 /// three Militants (ids 5 to 7, east of the runway) walk onto it; at [`DROP`] the Pilgrim takes off along the runway
 /// and Drops them over the spot (8, 9); player 2's Guard (id 8), south of it, shoots the passengers as they fall;

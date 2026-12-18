@@ -6,7 +6,7 @@
 
 use std::cell::RefCell;
 
-use sc_sim::{DebugCommand, SimConfig};
+use sc_sim::{DebugCommand, SimConfig, secs};
 
 use super::*;
 
@@ -22,8 +22,8 @@ const FACTORY: TilePos = TilePos::new(12, 8);
 const PLATEAU: Vec2 = Vec2::new(1952.0, 640.0);
 /// The Guards are sent onto it; it burrows, its move and its Surface queued, and its Unload All after them.
 const BOARD: Tick = 2;
-const BURROW: Tick = 200;
-const END: Tick = 1100;
+const BURROW: Tick = secs(12.5);
+const END: Tick = secs(68.75);
 
 /// The game's events of interest so far.
 #[derive(Default)]
@@ -109,9 +109,9 @@ pub(crate) fn syndicate_burrow() -> Game {
         expect: |sim| {
             SEEN.with_borrow(|seen| {
                 assert!(seen.seen_above, "player 2 saw it above ground");
-                assert!(seen.underground > 400, "{} ticks underground", seen.underground);
+                assert!(seen.underground > 800, "{} ticks underground", seen.underground);
                 assert!(
-                    seen.under_factory > 10,
+                    seen.under_factory > 20,
                     "{} ticks under the Factory",
                     seen.under_factory
                 );

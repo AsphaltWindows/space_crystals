@@ -4,8 +4,8 @@
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 
-use sc_sim::AreaAbility;
 use sc_sim::buffs::Buff;
+use sc_sim::{AreaAbility, secs};
 
 use super::*;
 
@@ -21,21 +21,22 @@ const SOUTH: ObjectId = ObjectId(8);
 const MILITANTS: [u32; 3] = [9, 10, 11];
 /// Player 2's six Recruits, at the map's eastern edge, which charge the Militants.
 const CHARGERS: [u32; 6] = [12, 13, 14, 15, 16, 17];
-/// [`NORTH`] has its 75 at the end of tick 800: it casts Inspire in this tick, and the Recruits set off for the Temple.
-const INSPIRE: Tick = 801;
+/// [`NORTH`] has its 75 at the end of tick 1600: it casts Inspire in this tick, and the Recruits set off for the
+/// Temple.
+const INSPIRE: Tick = 1601;
 /// Inspire's 10 s, in ticks.
-const INSPIRE_TICKS: Tick = 160;
+const INSPIRE_TICKS: Tick = secs(10.0);
 /// Player 2's Recruits AttackMove onto the Militants in this tick.
-const CHARGE: Tick = 1290;
-/// [`SOUTH`] has its 100 at the end of tick 1600: it casts Suppress in this tick, over the fight.
-const SUPPRESS: Tick = 1601;
+const CHARGE: Tick = secs(80.625);
+/// [`SOUTH`] has its 100 at the end of tick 3200: it casts Suppress in this tick, over the fight.
+const SUPPRESS: Tick = 3201;
 /// Suppress's 4 s, in ticks.
-const SUPPRESS_TICKS: Tick = 64;
-/// A Recruit's FiringDuration, 8 frames (`factions/cults/units/recruit.md`): the longest a blow begun before the cast
+const SUPPRESS_TICKS: Tick = secs(4.0);
+/// A Recruit's FiringDuration, 0.125 s (`factions/cults/units/recruit.md`): the longest a blow begun before the cast
 /// takes to land (`sc_sim::suppress`).
-const BLOW: Tick = 8;
+const BLOW: Tick = secs(0.125);
 /// The game's last tick: 10 s after the Suppress is over.
-const END: Tick = SUPPRESS + SUPPRESS_TICKS + 160;
+const END: Tick = SUPPRESS + SUPPRESS_TICKS + secs(10.0);
 
 thread_local! {
     /// The units Suppress took in, as it was cast.
@@ -71,7 +72,7 @@ fn buffs(sim: &Sim, id: ObjectId) -> Vec<Buff> {
 /// ([`TEMPLE`]), a Storage east of it (7) and six Recruits at the eastern edge (12–17).
 ///
 /// At [`INSPIRE`] [`NORTH`] casts Inspire (`factions/cults/units/prayer_mobile.md > Placeholder stats`): the four
-/// Recruits get it, and walk to the Temple at 5 su a tick and punch it every 10 ticks, until it
+/// Recruits get it, and walk to the Temple at 2.5 su a tick and punch it every 19 ticks, until it
 /// ends. At [`CHARGE`] player 2's Recruits AttackMove onto the Militants, which shoot at them as they come; at
 /// [`SUPPRESS`], as they fight hand to hand, [`SOUTH`] casts Suppress: every unit of the fight is in
 /// it, of both players (enemies and own alike), and none of them hits anything until it is over (but with a blow begun
@@ -128,14 +129,14 @@ pub(crate) fn cults_prayer_mobile() -> Game {
                 (vec![], vec![]),
                 "tick {tick}: casters"
             );
-            // Inspired, they walk at 4 × 1.25 su a tick at most, and punch the Temple.
+            // Inspired, they walk at 2 × 1.25 su a tick at most, and punch the Temple.
             for id in RECRUITS {
                 let o = sim.object(ObjectId(id)).expect("out of the fight");
                 let step = o.pos.distance(o.prev_pos);
                 let top = if (INSPIRE..INSPIRE + INSPIRE_TICKS).contains(&tick) {
-                    5.0
+                    2.5
                 } else {
-                    4.0
+                    2.0
                 };
                 // A Recruit walks in strides: a step up to the longest part's share of the cycle, give or take the grain.
                 let movement = &o.kind.def().unit.as_ref().expect("a unit").movement;
@@ -182,9 +183,10 @@ pub(crate) fn cults_prayer_mobile() -> Game {
         expect: |sim| {
             assert!(AFTER.with_borrow(|after| *after) > 0, "the fight went on");
             let stride = STRIDE.with_borrow(|stride| *stride);
-            // Inspired, the longest part of a Recruit's stride steps 1.6 times its top speed of 5.
-            assert!((stride - 8.0).abs() < 0.02, "they walked inspired: {stride}");
-            // Every 10 ticks while inspired (the attack cycle of 12 ÷ 1.25, rounded; `systems/combat.md > AttackSpeed`), every 12 once it is over.
+            // Inspired, the longest part of a Recruit's stride steps 1.6 times its top speed of 2.5.
+            assert!((stride - 4.0).abs() < 0.01, "they walked inspired: {stride}");
+            // Every 19 ticks while inspired (the attack cycle of 24 ÷ 1.25, rounded; `systems/combat.md >
+            // AttackSpeed`), every 24 once it is over.
             let end = INSPIRE + INSPIRE_TICKS;
             PUNCHES.with_borrow(|punches| {
                 assert_eq!(
@@ -192,21 +194,26 @@ pub(crate) fn cults_prayer_mobile() -> Game {
                     RECRUITS,
                     "all four punch it"
                 );
+                // Walking in strides, the last Recruit to reach the Temple's corner (#2) is boxed
+                // in by the others and punches only after Inspire is over: the inspired gaps are those of the others
+                // (three or more).
+                let mut inspired_punchers = 0;
                 for (id, ticks) in punches {
                     let gaps = |from: Tick, to: Tick| -> Vec<Tick> {
                         let inside: Vec<Tick> = (ticks.iter().copied()).filter(|t| (from..to).contains(t)).collect();
                         inside.windows(2).map(|w| w[1] - w[0]).collect()
                     };
-                    let (during, after) = (gaps(INSPIRE, end), gaps(end + 12, END + 1));
+                    let (during, after) = (gaps(INSPIRE, end), gaps(end + 24, END + 1));
+                    if !during.is_empty() {
+                        inspired_punchers += 1;
+                        assert!(during.iter().all(|&gap| gap == 19), "#{id}: {during:?}");
+                    }
                     assert!(
-                        !during.is_empty() && during.iter().all(|&gap| gap == 10),
-                        "#{id}: {during:?}"
-                    );
-                    assert!(
-                        !after.is_empty() && after.iter().all(|&gap| gap == 12),
+                        !after.is_empty() && after.iter().all(|&gap| gap == 24),
                         "#{id}: {after:?}"
                     );
                 }
+                assert!(inspired_punchers >= 3, "inspired punchers: {inspired_punchers}");
             });
             let punched = sim.object(TEMPLE).and_then(|o| o.hp);
             assert!(punched < Some(450.0), "the Temple was punched: {punched:?}");

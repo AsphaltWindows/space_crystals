@@ -4,17 +4,17 @@
 
 use std::cell::RefCell;
 
-use sc_sim::{DebugCommand, RecruitKind, SimConfig, math};
+use sc_sim::{DebugCommand, RecruitKind, SimConfig, math, secs};
 
 use super::*;
 
 /// Player 1's Junkyard (id 1), on tiles (30, 8) to (32, 10), unturned: its exit, side C, to the west, the middle of
 /// which is [`EXIT`].
 const JUNKYARD: ObjectId = ObjectId(1);
-/// Player 1's three Recruits, east of the Junkyard, which go into it in tick 1; the first in, the southern one (it
-/// walks straight, the others turn first), comes out the Hand of Heaven ([`HAND`]), the other two gone into it.
+/// Player 1's three Recruits, east of the Junkyard, which go into it in tick 1; the first in, the middle one, comes out
+/// the Hand of Heaven ([`HAND`]), the other two gone into it.
 const RECRUITS: [u32; 3] = [2, 3, 4];
-const HAND: ObjectId = ObjectId(4);
+const HAND: ObjectId = ObjectId(3);
 /// Player 1's Recruit by player 2's Deployment Center, on Hold: the spotter.
 const SPOTTER: ObjectId = ObjectId(5);
 /// Player 2's Deployment Center (4 × 4, 1000 HP, FullArmor 16), the target, and its Generator in the far corner, which
@@ -28,26 +28,26 @@ const EXIT: Vec2 = Vec2::new(1920.0, 608.0);
 const RALLY: Vec2 = Vec2::new(1728.0, 608.0);
 /// The Hand of Heaven is queued in this tick, the three Recruits inside (walking in strides, the last goes in in tick
 /// 67), early enough that it stands at the rally point by [`ATTACK`].
-const TRAIN: Tick = 72;
-/// It comes out 480 frames after the queue, the queue's tick the first.
-const OUT: Tick = TRAIN + 479;
+const TRAIN: Tick = secs(4.5);
+/// It comes out 30 s after the queue, the queue's tick the first.
+const OUT: Tick = TRAIN + 959;
 /// It is ordered to attack the Deployment Center in this tick, from the rally point, 20 grid units east of it.
-const ATTACK: Tick = 620;
-/// Its missiles leave in these ticks, one cycle apart (Aim 48 + Firing 2 + Cooldown 4 + Reload 96 = 150), and land
-/// in these, 127 ticks of flight later (1013.0 su at 8 su a tick). Its way to a firing position is the fastest there
+const ATTACK: Tick = secs(38.75);
+/// Its missiles leave in these ticks, one cycle apart (9.375 s, 300 ticks: `systems/combat.md > AttackPhase`), and land
+/// in these, 254 ticks of flight later (1013.0 su at 4 su a tick). Its way to a firing position is the fastest there
 /// is (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4): facing west already, it drives
 /// straight west from [`ATTACK`] on, getting up to its MaxSpeed from rest, unbraked for its way's end, so that the
-/// Deployment Center is in its Range, 14 grid units from its centre, at the end of tick 675 (894.5 su off its
-/// footprint, 899.5 a tick earlier); it aims from tick 676 as it brakes to rest 10 su on, at x 1460.5.
-const LAUNCHES: [Tick; 2] = [725, 875];
-const LANDINGS: [Tick; 2] = [852, 1002];
+/// Deployment Center comes into its Range, 14 grid units from its centre, and it aims as it brakes to rest 10 su on,
+/// at x 1460.5, 852.5 su off the footprint.
+const LAUNCHES: [Tick; 2] = [1451, 1751];
+const LANDINGS: [Tick; 2] = [1705, 2005];
 /// It is sent back to the rally point in the tick after its second launch (shoot-and-scoot).
 const SCOOT: Tick = LAUNCHES[1] + 1;
 /// What each missile takes off the Deployment Center: all 600 of its blast, the circle of 96 su wholly on the
 /// footprint, less its FullArmor 16 times the share of the footprint the circle covers (π × 96² / 256²).
 const BLAST_ON_IT: f32 = 600.0 - 16.0 * std::f32::consts::PI * 96.0 * 96.0 / (256.0 * 256.0);
-/// The game's last tick: the Deployment Center falls at 1:02.625 (tick 1002).
-const END: Tick = 1100;
+/// The game's last tick: the Deployment Center falls at 1:02.66 (tick 2005).
+const END: Tick = 2100;
 
 thread_local! {
     /// The Recruits inside the Junkyard as the Hand of Heaven is queued, longest inside first.
@@ -71,11 +71,11 @@ fn gap(hand: &sc_sim::Object, target: &sc_sim::Object) -> f32 {
 
 /// Player 1's three Recruits (ids 2–4) go into its Junkyard (id 1) in tick 1, and its Recruit by player 2's base
 /// (id 5) holds there; at [`TRAIN`] the Junkyard queues a Hand of Heaven (W: Build Hand of Heaven; 3 Recruits,
-/// 150 Space Crystals, 480 frames), which comes out at [`OUT`] half inside the middle of side C, facing out, at full
+/// 150 Space Crystals, 30 s), which comes out at [`OUT`] half inside the middle of side C, facing out, at full
 /// HP, the Recruit inside the longest, the other two gone, and drives to the Junkyard's default rally point. At
 /// [`ATTACK`] it is ordered to attack player 2's Deployment Center (id 6), 20 grid units west: it drives into range,
 /// 14 grid units, and stands there, well beyond its own sight of 7 and the Deployment Center's of 6, where only the
-/// spotter sees the target, and shells it: two missiles 150 ticks apart, each of [`BLAST_ON_IT`]. Player 2 sees
+/// spotter sees the target, and shells it: two missiles 300 ticks apart, each of [`BLAST_ON_IT`]. Player 2 sees
 /// nothing of it until the first lands, which reveals it (`core/vision.md > Attacks from outside vision`). In the tick
 /// after the second launch it is sent back to the rally point, and it drives off while the missile flies, which then
 /// brings the Deployment Center down. Every hit of the game is the Hand of Heaven's on it.

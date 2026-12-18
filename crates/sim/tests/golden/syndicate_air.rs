@@ -1,7 +1,7 @@
 //! The air doors' golden game (`factions/syndicate/structures/forge.md`,
 //! `factions/syndicate/structures/aerospace_assembly.md`, `factions/syndicate/units/phantom.md`): a
 //! Tier 3 Tunnel builds a Forge behind its Vehicle Assembly while its Aerospace Assembly trains three Phantoms into the
-//! Tunnel Network: two ejected by hand out of the air exit door, 8 frames apart and rising at once, the third
+//! Tunnel Network: two ejected by hand out of the air exit door, 16 frames apart and rising at once, the third
 //! auto-ejected by a surface rally point; they fight two Peacekeepers, which can't shoot at them, and a Sparrow, kill
 //! all three, and fly back in by the air entry door, descending one after the other.
 
@@ -21,26 +21,26 @@ const ASSEMBLY: ObjectId = ObjectId(4);
 const PEACEKEEPERS: [ObjectId; 2] = [ObjectId(5), ObjectId(6)];
 const SPARROW: ObjectId = ObjectId(7);
 const GROUP_AT: Vec2 = Vec2::new(1984.0, 224.0);
-/// The Forge (id 8), which the Tunnel expands on tiles (16, 8) to (17, 9), complete 480 frames after the click.
+/// The Forge (id 8), which the Tunnel expands on tiles (16, 8) to (17, 9), complete 960 frames after the click.
 const FORGE: ObjectId = ObjectId(8);
 const FORGE_AT: TilePos = TilePos::new(16, 8);
 const EXPAND: Tick = 2;
-const BUILT: Tick = EXPAND + 480;
-/// The three Phantoms, in the order they are finished: queued in the Expand's tick, with no rally point, 320 frames
+const BUILT: Tick = EXPAND + 960;
+/// The three Phantoms, in the order they are finished: queued in the Expand's tick, with no rally point, 640 frames
 /// each.
 const PHANTOMS: [ObjectId; 3] = [ObjectId(9), ObjectId(10), ObjectId(11)];
-const DONE: [Tick; 3] = [EXPAND + 319, EXPAND + 639, EXPAND + 959];
-/// In the tick after the second is finished, both are ejected and come out of the air exit door 8 frames apart, and
+const DONE: [Tick; 3] = [EXPAND + 639, EXPAND + 1279, EXPAND + 1919];
+/// In the tick after the second is finished, both are ejected and come out of the air exit door 16 frames apart, and
 /// the rally point is set on the surface, north of the Tunnel: the third comes out in the tick it is finished.
 const EJECT: Tick = DONE[1] + 1;
 const RALLY: Vec2 = Vec2::new(948.0, 256.0);
 /// The first two are sent on to the rally point once risen.
-const SEND_ON: Tick = EJECT + 30;
+const SEND_ON: Tick = EJECT + 60;
 /// The three AttackMove onto player 2's group from the rally point, and right-click the Tunnel once it is dead.
-const ATTACK: Tick = DONE[2] + 60;
-const HOME: Tick = 1300;
+const ATTACK: Tick = DONE[2] + 120;
+const HOME: Tick = 2600;
 /// The game's last tick.
-const END: Tick = 1500;
+const END: Tick = 3000;
 
 /// The game's events of interest so far.
 #[derive(Default)]
@@ -72,14 +72,14 @@ fn player_debug(command: DebugCommand) -> PlayerCommand {
 /// Player 1 (the Syndicate) has a Tunnel, set to Tier 3 and given 725 Space Crystals by debug commands in tick 1 (its
 /// upgrades and its mining aren't what the game is about), an Optics Lab, a Vehicle Assembly and an Aerospace
 /// Assembly; player 2 (the GDO), two Peacekeepers on Hold far in the north-east and a Cults Sparrow circling beside
-/// them. At [`EXPAND`] the Tunnel expands a Forge (200, 480 frames), complete at [`BUILT`], and the Aerospace Assembly
-/// queues three Phantoms (175, 320 frames each). The first two, finished with no rally point, stay in the network
-/// until both are ejected at [`EJECT`]: they come out over the air exit door 8 frames apart, each rising there for 16
-/// frames, the two at once for 8. The rally point set then on the surface sends the third out of the door in the tick
+/// them. At [`EXPAND`] the Tunnel expands a Forge (200, 960 frames), complete at [`BUILT`], and the Aerospace Assembly
+/// queues three Phantoms (175, 640 frames each). The first two, finished with no rally point, stay in the network
+/// until both are ejected at [`EJECT`]: they come out over the air exit door 16 frames apart, each rising there for 32
+/// frames, the two at once for 16. The rally point set then on the surface sends the third out of the door in the tick
 /// it is finished, and once risen it flies there, as the first two do when sent on. At [`ATTACK`] the three AttackMove
 /// onto player 2's group: their lasers, Universal, kill the Sparrow and the Peacekeepers, whose attacks are Ground
 /// only; the Sparrow's machine gun, Universal too, lands the only hits on them. At [`HOME`] they right-click the
-/// Tunnel: each flies to the air entry door and descends into it for 16 frames, the door letting one down every 8 at
+/// Tunnel: each flies to the air entry door and descends into it for 32 frames, the door letting one down every 16 at
 /// most, two descending at once, and all three end inside.
 pub(crate) fn syndicate_air() -> Game {
     let mut builder = ScenarioBuilder::new(&open(40, 24))
@@ -228,7 +228,7 @@ pub(crate) fn syndicate_air() -> Game {
             SEEN.with_borrow(|seen| {
                 assert_eq!(
                     seen.exits,
-                    [(EJECT, PHANTOMS[0]), (EJECT + 8, PHANTOMS[1]), (DONE[2], PHANTOMS[2])]
+                    [(EJECT, PHANTOMS[0]), (EJECT + 16, PHANTOMS[1]), (DONE[2], PHANTOMS[2])]
                 );
                 assert_eq!(seen.rising, 2, "two rising at once");
                 let sparrows = |&(_, by, on): &(Tick, ObjectId, ObjectId)| by == SPARROW && PHANTOMS.contains(&on);
@@ -247,12 +247,16 @@ pub(crate) fn syndicate_air() -> Game {
                 assert_eq!(seen.entries.len(), 3, "{:?}", seen.entries);
                 assert_eq!(seen.descents.len(), 3, "{:?}", seen.descents);
                 for pair in seen.descents.windows(2) {
-                    assert!(pair[1].0 >= pair[0].0 + 8, "the entry door's rate: {:?}", seen.descents);
+                    assert!(
+                        pair[1].0 >= pair[0].0 + 16,
+                        "the entry door's rate: {:?}",
+                        seen.descents
+                    );
                 }
                 for &(began, unit) in &seen.descents {
                     assert!(
-                        seen.entries.contains(&(began + 16, unit)),
-                        "16 frames down: {:?}",
+                        seen.entries.contains(&(began + 32, unit)),
+                        "32 frames down: {:?}",
                         seen.entries
                     );
                 }

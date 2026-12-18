@@ -7,7 +7,7 @@
 use std::cell::RefCell;
 
 use sc_sim::economy::RATIO_ONE;
-use sc_sim::{HoldCommand, RecruitKind};
+use sc_sim::{HoldCommand, RecruitKind, secs};
 
 use super::*;
 
@@ -19,12 +19,12 @@ const MILITANT: ObjectId = ObjectId(5);
 const FIRST: u32 = 2;
 const MORE: [u32; 2] = [3, 4];
 /// The research is queued in tick 1, empty; the first Recruit goes in, then two more, then one is released.
-const ENTER_FIRST: Tick = 100;
-const ENTER_MORE: Tick = 300;
-const RELEASE: Tick = 450;
-/// A tick past the research (960 frames of one Recruit), where the second pair of Disciples comes.
-const LATER: Tick = 1000;
-const END: Tick = 1150;
+const ENTER_FIRST: Tick = secs(6.25);
+const ENTER_MORE: Tick = secs(18.75);
+const RELEASE: Tick = secs(28.125);
+/// A tick past the research (60 s of one Recruit), where the second pair of Disciples comes.
+const LATER: Tick = secs(62.5);
+const END: Tick = secs(71.875);
 
 type Hit = (Tick, f32);
 
@@ -139,13 +139,13 @@ pub(crate) fn cults_research() -> Game {
                         *windows.entry(n).or_default() += 1;
                     }
                 }
-                for (n, least) in [(0, 90), (1, 150), (2, 100), (3, 80)] {
+                for (n, least) in [(0, 180), (1, 300), (2, 200), (3, 160)] {
                     assert!(
                         windows.get(&n).copied().unwrap_or(0) >= least,
                         "{n} Recruits: {windows:?}"
                     );
                 }
-                assert_eq!(seen.staff[RELEASE as usize + 40].0, 2, "one was released, two staff");
+                assert_eq!(seen.staff[RELEASE as usize + 80].0, 2, "one was released, two staff");
                 let (before, after): (Vec<&Hit>, Vec<&Hit>) = seen.hits.iter().partition(|h| h.0 < done);
                 assert!(before.len() >= 2 && after.len() >= 2, "{:?}", seen.hits);
                 assert!(before.iter().all(|h| h.1 == 4.0), "4 before Gun Tuning 1: {before:?}");

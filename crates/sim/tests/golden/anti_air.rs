@@ -22,20 +22,20 @@ const ARSENAL: ObjectId = ObjectId(7);
 const ROCKETMEN: [u32; 3] = [8, 9, 10];
 /// The Arsenal's tiles' corner: in the Deployment Center's sight, as placing needs (`Reject::Unplaceable`).
 const ARSENAL_AT: (i32, i32) = (7, 7);
-/// The Arsenal is ready in the Deployment Center in this tick, 320 frames after its Construct
+/// The Arsenal is ready in the Deployment Center in this tick, 640 frames after its Construct
 /// (`factions/gdo/structures/deployment_center.md > Constructs`), and placed in the next.
-const READY: Tick = 320;
+const READY: Tick = 640;
 const PLACE: Tick = READY + 1;
-/// The Barracks queues three Rocketmen in this tick, the Arsenal standing, and each comes out 112 frames after the one
+/// The Barracks queues three Rocketmen in this tick, the Arsenal standing, and each comes out 224 frames after the one
 /// before (`factions/gdo/structures/barracks.md > Produces`).
 const TRAIN: Tick = PLACE + 1;
-const PRODUCED: [Tick; 3] = [TRAIN + 111, TRAIN + 223, TRAIN + 335];
+const PRODUCED: [Tick; 3] = [TRAIN + 223, TRAIN + 447, TRAIN + 671];
 /// The Rocketmen walk from the rally point to within their Range of both Sparrows, and fire normal missiles once there.
-const MOVE: Tick = 820;
+const MOVE: Tick = 1640;
 /// All three lock onto Sparrow 4, and, Shift-queued, onto Sparrow 5.
-const LOCK: Tick = 915;
+const LOCK: Tick = 1830;
 /// The game's last tick, a few seconds after the second Sparrow fell.
-const END: Tick = 1200;
+const END: Tick = 2400;
 
 /// What the missiles did: the normal missiles fired at the Sparrows (shooter, landing tick), their hits and the HP
 /// those took; the locked ones, their hits and the HP each took.
@@ -81,8 +81,8 @@ fn train() -> Command {
 /// and places it at [`PLACE`], the Barracks refusing W until then (it requires an Arsenal); at [`TRAIN`] the Barracks
 /// queues three Rocketmen, all the bank, with a rally point east of it. At [`MOVE`] the three walk east, within their
 /// Range of both Sparrows and in sight of them, and fire normal missiles, which hit the circling Sparrows (a missile
-/// crosses the 280 su of the Range in 6 frames, too fast for a circling Sparrow to be elsewhere); the Sparrows' guns,
-/// which hit a Rocketman only when they circle within range, are not asserted on. At [`LOCK`], 2 frames after the first
+/// crosses the 280 su of the Range in 11 frames, too fast for a circling Sparrow to be elsewhere); the Sparrows' guns,
+/// which hit a Rocketman only when they circle within range, are not asserted on. At [`LOCK`], 4 frames after the first
 /// volley of the three, they lock onto Sparrow 4 and, Shift-queued, onto Sparrow 5 (a queued order waits behind the
 /// lock): after LockOnDuration each fires locked missiles, which can't miss, and Sparrow 4 falls to the first two of
 /// three, each bursting on its centre ([`LOCKED_BURST`]); the locks on Sparrow 5 start at once, and it falls to the
