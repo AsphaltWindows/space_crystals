@@ -51,7 +51,7 @@ EDGE = 75.0                                         # degrees round the convex e
 WHITE_TIP = 11.2                                    # past here the whole blade is white (the views)
 
 
-def blade_mesh(U, M, frame, name='sabre', segs=16):
+def blade_mesh(U, M, frame, name='sabre', segs=16, thin=THIN):
     """The blade, an edged lens in section whose width follows BLADE; the white of its core runs along the convex
     (lower) cutting edge to the tip, painted on the blade's own faces (a light material shows only its surface)."""
     line = _blade_line()
@@ -64,7 +64,7 @@ def blade_mesh(U, M, frame, name='sabre', segs=16):
         up.normalize()
         across = t.cross(up)
         c, w = Vector((q.x, 0, q.y)), q.z
-        rings.append([bm.verts.new(c + w * math.cos(a_) * up + w * THIN * math.sin(a_) * across)
+        rings.append([bm.verts.new(c + w * math.cos(a_) * up + w * thin * math.sin(a_) * across)
                       for a_ in (2 * math.pi * k / segs for k in range(segs))])
     for i, (ra, rb) in enumerate(zip(rings, rings[1:])):
         for k in range(segs):
@@ -78,7 +78,7 @@ def blade_mesh(U, M, frame, name='sabre', segs=16):
     return [mesh(U, name + '_blade', bm, [M['sabre_blade'], M['blade_core']])]
 
 
-def sabre(sk, M, frame=None, name='sabre'):
+def sabre(sk, M, frame=None, name='sabre', thin=THIN):
     """The sabre placed by `frame` (a 4x4 matrix, base su: the sabre's frame in the model's), on the skeleton `sk`'s
     units; returns its objects (not yet hung on a joint)."""
     U = sk.u
@@ -92,7 +92,7 @@ def sabre(sk, M, frame=None, name='sabre'):
     for bm in (pommel, guard):
         bmesh.ops.transform(bm, matrix=frame, verts=bm.verts)
     out = [hilt, mesh(U, name + '_pommel', pommel, [M['sabre_steel']]), mesh(U, name + '_guard', guard, [M['sabre_steel']])]
-    return out + blade_mesh(U, M, frame, name)
+    return out + blade_mesh(U, M, frame, name, thin=thin)
 
 
 def build(sk, M):
