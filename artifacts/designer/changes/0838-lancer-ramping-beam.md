@@ -5,7 +5,7 @@
 - **Docs**: `factions/colonists/units/lancer.md` (intro, AttackAttributes); `systems/combat.md` (damage by distance note); `systems/mechanics/damage_by_distance.md` (marked unused); `README.md`
 
 ## What changed and why
-The user chose a new weapon for the Lancer: a **relatively short-range beam whose damage ramps up the longer it stays on the same target**. This replaces **damage by distance** (0.5× … 3× by closeness).
+The user chose a new weapon for the Lancer: a **relatively short-range beam whose damage ramps up the longer it stays on the same target**. This replaces **damage by distance** (3 at Range up to 9 point-blank).
 
 The reasons:
 - Getting close for full damage was hard: the Lancer stops at Range like every unit, so on its own it fought at minimum damage.
