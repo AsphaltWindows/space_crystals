@@ -77,10 +77,13 @@ def scene():
     return scn
 
 
-def _materials(module):
-    """The faction's materials, shared by its components (named `cmp:<key>`); made afresh on every build, the old ones'
-    users moved onto the new, so a change to a material shows on every component in the scene."""
+def _materials(module, component=None):
+    """The faction's materials, shared by its components (named `cmp:<key>`), with the component's own if it has a
+    `materials()` (keys prefixed with its name); made afresh on every build, the old ones' users moved onto the new,
+    so a change to a material shows on every component in the scene."""
     M = module.materials()
+    if component is not None and hasattr(component, 'materials'):
+        M.update(component.materials())
     for k, m in M.items():
         old = bpy.data.materials.get('cmp:' + k)
         if old is not None:
@@ -114,33 +117,44 @@ def views_pose(sk, arms=(11.0, 12.0), legs=(5.0, 3.0)):
         sk.turn('hip_' + side, (0, 1, 0), legs[1])
 
 
-def show(name, faction='colonist', pose='views', at=(0.0, 0.0, 0.0), tag=None, **opts):
+def show(name, faction='colonist', pose='views', at=(0.0, 0.0, 0.0), tag=None, src=None, **opts):
     """Builds component `name` (kit.components.<name>) into its collection, `cmp_<tag or name>` (a tag shows one
-    module built two ways side by side: a unit's two forms); returns the root empty."""
+    module built two ways side by side: a unit's two forms); returns the root empty. `src`: the module's file when it
+    is not in the repository yet (a helper's draft in scratch), loaded as kit.components.<name>."""
     key = tag or name
     art = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     if art not in sys.path:
         sys.path.insert(0, art)
     mod_name, scale, joints_from = FACTIONS[faction]
+    here = os.path.dirname(os.path.abspath(__file__))
     others = sorted(n for n in sys.modules if n.startswith('kit.components.') and n not in
-                    ('kit.components.live', 'kit.components.forms', 'kit.components.' + name, joints_from))
+                    ('kit.components.live', 'kit.components.forms', 'kit.components.' + name, joints_from)
+                    and os.path.dirname(os.path.abspath(getattr(sys.modules[n], '__file__', '') or '')) == here)
     _reload(['kit.geo', 'kit.rig', 'kit.biped', 'kit.components.forms', mod_name, joints_from] + others +
-            ['kit.components.' + name])     # the components a unit is built of, before the unit
+            ([] if src else ['kit.components.' + name]))     # the components a unit is built of, before the unit
+    if src:         # a helper's draft (outside the package): executed afresh, after what it builds on
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('kit.components.' + name, src)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules['kit.components.' + name] = mod
+        spec.loader.exec_module(mod)
     extra = sys.modules[joints_from].JOINTS
     geo, biped = sys.modules['kit.geo'], sys.modules['kit.biped']
     scn = scene()
     clear(key)
-    for o in list(scn.collection.objects):              # what a failed build left behind
-        if not o.name.startswith('view_'):
-            bpy.data.objects.remove(o, do_unlink=True)
     coll = bpy.data.collections.new('cmp_' + key)
     scn.collection.children.link(coll)
     before = set(bpy.data.objects)
-    M = _materials(sys.modules[mod_name])
+    M = _materials(sys.modules[mod_name], sys.modules['kit.components.' + name])
     root = geo.empty('cmp_' + key)
     body = geo.empty('cmp_' + key + '_body', parent=root)
     sk = biped.skeleton(body, geo.Units(scale), extra=extra)
-    sys.modules['kit.components.' + name].build(sk, M, **opts)
+    try:
+        sys.modules['kit.components.' + name].build(sk, M, **opts)
+    except Exception:   # what the failed build made goes with it (nothing else is touched: others share the scene)
+        for o in set(bpy.data.objects) - before:
+            bpy.data.objects.remove(o, do_unlink=True)
+        raise
     if pose == 'views':
         views_pose(sk)
     for o in set(bpy.data.objects) - before:
