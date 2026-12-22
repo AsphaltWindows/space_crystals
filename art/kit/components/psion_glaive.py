@@ -72,7 +72,8 @@ BLADE_SCALE = 1.185     # the blade's length and width over the side views': 16.
 _TIP_VIEW = (35.66, 0.0, 3.74)                      # the tip as the side view draws it (BLADE's end)
 BLADE_TIP = tuple(b + (t - b) * k for b, t, k in zip(BLADE_BASE, _TIP_VIEW, (BLADE_SCALE, 1.0, BLADE_SCALE)))
 LENGTH = BLADE_TIP[0]                               # 38.13
-SHAFT_R = 0.43          # 0.86 across: 0.95 native px, never broken by the hard-alpha reduce (the views: 0.68)
+SHAFT_R = 0.5           # 1.0 across, the Colonists' least section (the Legionnaire's blade, tail): 0.86 broke in the
+                        # assembled Psion's run where the shaft stands near-vertical on screen (2026-12-22; the views: 0.68)
 SHAFT = (2.5, 20.3)
 GROW = SHAFT_R / 0.338  # the fittings round the shaft grow with it (the views' proportions); the guard to 3.0 su
 
@@ -103,7 +104,8 @@ BLADE = [(22.1, 0.8, -0.6), (22.35, 0.81, -0.58), (22.95, 0.829, -0.525), (23.55
          (31.35, 1.737, 0.296), (31.95, 1.892, 0.441), (32.55, 2.06, 0.61), (33.3, 2.34, 0.93), (33.6, 2.48, 1.11),
          (33.9, 2.62, 1.31), (34.2, 2.77, 1.54), (34.5, 2.94, 1.82), (34.8, 3.14, 2.16), (35.05, 3.3, 2.48),
          (35.25, 3.44, 2.78), (35.4, 3.57, 3.05), (35.52, 3.67, 3.34), (35.6, 3.73, 3.59)]
-THICK = 0.85            # the blade's thickness across its flat (game size: the top view draws about 0.56)
+THICK = 1.0             # the blade's thickness across its flat, the least section (was 0.85: the blade seen edge-on
+                        # from behind-right broke at 64 px in the assembled Psion, 2026-12-22; the top view draws about 0.56)
 TAPER = 2.3             # su before the tip (the side view's) where the thickness starts to taper (the top view)
 BACK = 2.2              # the section's back half a superellipse of this power: a broad, rounded back (pale from above;
                         # 3.5, squarer, made a slab of the blade up close)
