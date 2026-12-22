@@ -3274,3 +3274,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0868: Lancer ramp no cap.
 - 0869: Seeker cycle 0.53125 s (Militant phases, Reload 7/32). Q0316–Q0318 logged.
 - Q0316 (0870) and Q0318 (0871) answered from docs.
+- 0872: Seeker Reload 6/32 s, cycle 0.5 s.
