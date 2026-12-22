@@ -4,7 +4,7 @@
 //! occupants with no limit; and the sim's problems with their texts.
 
 use bevy::prelude::*;
-use sc_sim::{ArenaProblem, Faction, ObjectKind};
+use sc_sim::{ArenaProblem, Faction, ObjectKind, TilePos};
 use space_crystals::editor::actions::EditorAction as A;
 use space_crystals::editor::arena::placing::side_kinds;
 use space_crystals::editor::files;
@@ -110,20 +110,32 @@ fn the_network_takes_the_units_its_tier_lets_through() {
     assert_eq!(occupants(&app).len(), 3);
 }
 
-/// A Null Chamber with no Tunnel of tier 2 is refused with the sim's reason; with one, it is placed.
+/// A Null Chamber outside the Tunnel Area of every Tunnel of its side, or in the area of one below tier 2, is refused
+/// with the sim's reason (the Tunnel is 4 tiles square, centred on the press, its area 2 tiles wide at tier 1 and 3 at
+/// tier 2); in an area of a tier-2 Tunnel, it is placed.
 #[test]
-fn a_null_chamber_needs_a_tunnel_of_tier_2() {
+fn a_null_chamber_stands_in_the_area_of_a_tunnel_of_tier_2() {
     let mut app = tunnel();
     let (x, y) = HERE;
-    let place = [
-        A::SetSideKind(ONE, ObjectKind::NullChamber),
-        A::Press(at(x + 8, y)),
-        A::Release,
-    ];
-    act(&mut app, place.clone());
-    assert_warned(&app, &ArenaProblem::NoTunnel { tier: 2 }.to_string());
+    let place = |dx| {
+        [
+            A::SetSideKind(ONE, ObjectKind::NullChamber),
+            A::Press(at(x + dx, y)),
+            A::Release,
+        ]
+    };
+    act(&mut app, place(8));
+    assert_warned(&app, &ArenaProblem::NoTunnelArea.to_string());
+    assert_eq!(sides(&app).sides[0].objects.len(), 1);
+    act(&mut app, place(3));
+    let too_low = ArenaProblem::TunnelTooLow {
+        tier: 2,
+        has: 1,
+        at: TilePos::new(x - 1, y - 1),
+    };
+    assert_warned(&app, &too_low.to_string());
     assert_eq!(sides(&app).sides[0].objects.len(), 1);
     act(&mut app, [tier(2)]);
-    act(&mut app, place);
+    act(&mut app, place(3));
     assert_eq!(sides(&app).sides[0].objects.len(), 2);
 }

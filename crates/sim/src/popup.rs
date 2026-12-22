@@ -13,8 +13,7 @@
 //!   high underground armour, and one that a map or a debug spawn stands outside every own Tunnel Area. **A reading**
 //!   of the design's retraction: instant, down in the tick, with no retract frames, so that its armour is the
 //!   underground one from that tick. A turret a Tunnel takes back is active again from the next step. Where every
-//!   structure works without a Tunnel (`SimConfig::power_free`, `core/arena.md > Setup`), a turret in operation that
-//!   has an owner is active, with a parent Tunnel or not.
+//!   structure works without Power (`SimConfig::power_free`, `core/arena.md > Setup`), a turret still needs its Tunnel.
 //! - **The cycle** ([`step`], once a tick, right after phase 5e: `Sim::step_popups`): [`PopUp::Lowered`] while it has
 //!   no target; with one, [`PopUp::Rising`] for the def's rise frames, then [`PopUp::Raised`], where it fires; after
 //!   the def's idle frames with no target, [`PopUp::Retracting`] for its retract frames, then lowered again: it can't
@@ -124,23 +123,17 @@ pub fn is_blocked(o: &Object) -> bool {
 
 /// Whether `o` is an active turret (module docs): a structure in operation of a type with a pop-up form that has a
 /// parent Tunnel among `tunnels` (`tunnel::area::parent`: one of its owner's Tunnels in operation whose current Tunnel
-/// Area fully contains its footprint), or that needs none (`untethered`: every structure works without a Tunnel). A
-/// neutral turret never is.
-pub fn is_active<'a>(o: &Object, tunnels: impl IntoIterator<Item = &'a Object>, untethered: bool) -> bool {
-    def_of(o.kind).is_some()
-        && o.is_operational()
-        && ((untethered && o.owner.is_some()) || tunnel::area::parent(o, tunnels).is_some())
+/// Area fully contains its footprint). A neutral turret never is.
+pub fn is_active<'a>(o: &Object, tunnels: impl IntoIterator<Item = &'a Object>) -> bool {
+    def_of(o.kind).is_some() && o.is_operational() && tunnel::area::parent(o, tunnels).is_some()
 }
 
 /// [`is_active`] for a turret in operation, against the Tunnel Areas `areas`, each with its owner: those of the
 /// Tunnels in operation.
-pub(crate) fn active_in(o: &Object, areas: &[(PlayerId, TileRect)], untethered: bool) -> bool {
+pub(crate) fn active_in(o: &Object, areas: &[(PlayerId, TileRect)]) -> bool {
     let (Some(owner), Some(p)) = (o.owner, o.placement) else {
         return false;
     };
-    if untethered {
-        return true;
-    }
     let footprint = TileRect::new(p.origin, p.w, p.h);
     areas
         .iter()

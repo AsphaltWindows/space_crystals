@@ -55,9 +55,9 @@ pub struct SimConfig {
     /// files and of the hash while off.
     #[serde(default, skip_serializing_if = "is_false")]
     pub full_vision: bool,
-    /// Every structure works without Power and without a parent Tunnel (`core/arena.md > Setup`, What can be placed):
-    /// the consumers count for nothing in the Power totals, so every Power ratio is full (`economy::power`), and a
-    /// pop-up turret is active without a Tunnel (`popup::is_active`). Off by default; left out of files and of the hash
+    /// Every structure works without Power (`core/arena.md > Setup`, What can be placed): the consumers count for
+    /// nothing in the Power totals, so every Power ratio is full (`economy::power`). A Syndicate structure that needs a
+    /// parent Tunnel still does. Off by default; left out of files and of the hash
     /// while off.
     #[serde(default, skip_serializing_if = "is_false")]
     pub power_free: bool,

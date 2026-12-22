@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-402 marks.
+400 marks.
 
 ## GDO (6)
 
@@ -281,11 +281,6 @@ data files). Regenerate it before a playtest:
 ### Ruleset (1)
 
 - `WIDEST_RECRUITMENT_AREA = 255`: The widest Recruitment Area, tiles a side (`RecruitmentDef::area`; the design's is 10): a bound on the tiles a Hall's claims look over (`crate::recruitment`). Placeholder (not in the design: a technical bound, the side of the largest map). (`crates/sim/src/ruleset/check.rs`)
-
-### Scenario (2)
-
-- **Q0313** Its Tunnels are priced as building them in a game would, in the setup's order (`tunnel_price`, each with the Tunnels of its kind before it owned): Placeholder (Q0313 point 2). (`crates/sim/src/scenario/arena.rs`)
-- **Q0313** The tier a Tunnel placed for its side must have for a structure of `kind` to be placed: an expansion that serves the Network, the Null Chamber (`StructureDef::chamber`) or the Vault (`StructureDef::vault`), needs one at its Tier Requirement (`ExpansionDef::tier`), any of its side's Tunnels, wherever it stands: Placeholder (Q0313 point 1). (`crates/sim/src/scenario/arena.rs`)
 
 ### Sites (1)
 

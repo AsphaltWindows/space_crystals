@@ -165,9 +165,12 @@ pub enum ArenaProblem {
     /// No Tunnel placed for its side lets this occupant through to the Network at its tier
     /// (`factions/syndicate/tunnels.md > Transit Tier Requirements`, `crate::network::admits`).
     NoTransit,
-    /// No Tunnel placed for its side is at this expansion's Tier Requirement, `tier`, or above
-    /// (`crate::scenario::arena::tunnel_needed`).
-    NoTunnel { tier: u8 },
+    /// The expansion stands outside the Tunnel Area of every Tunnel placed for its side
+    /// (`core/arena.md > Setup`, What can be placed; `factions/syndicate/tunnel_area_and_space.md > Tunnel Area`).
+    NoTunnelArea,
+    /// Every Tunnel of its side whose area holds the expansion is below its Tier Requirement, `tier`
+    /// (`crate::scenario::arena::tunnel_needed`): the highest of them, at tile `at`, is at tier `has`.
+    TunnelTooLow { tier: u8, has: u8, at: TilePos },
 }
 
 impl fmt::Display for ArenaProblem {
@@ -192,7 +195,12 @@ impl fmt::Display for ArenaProblem {
             ArenaProblem::NoTiers => write!(f, "a tier set for a kind without tiers"),
             ArenaProblem::NoSuchTier { tiers } => write!(f, "a tier outside its kind's, 1 to {tiers}"),
             ArenaProblem::NoTransit => write!(f, "no Tunnel of its side lets it through to the Network at its tier"),
-            ArenaProblem::NoTunnel { tier } => write!(f, "needs a Tunnel of its side at tier {tier} or above"),
+            ArenaProblem::NoTunnelArea => write!(f, "stands outside the Tunnel Area of every Tunnel of its side"),
+            ArenaProblem::TunnelTooLow { tier, has, at } => write!(
+                f,
+                "needs a Tunnel at tier {tier} or above: the Tunnel at tile ({}, {}) whose area it stands in is at tier {has}",
+                at.x, at.y
+            ),
         }
     }
 }

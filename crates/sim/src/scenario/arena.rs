@@ -60,7 +60,8 @@ impl ArenaSide {
 
     /// The running cost totals of the side (`core/arena.md > Setup > Running cost totals`). Its Tunnels are priced as
     /// building them in a game would, in the setup's order ([`tunnel_price`], each with the Tunnels of its kind before
-    /// it owned): **Placeholder (Q0313 point 2)**.
+    /// it owned), the construction scale and each tier's upgrade up to the placed one
+    /// (`core/arena.md > Setup > Running cost totals`; `factions/syndicate/tunnels.md > Cost Scaling`).
     pub fn totals(&self) -> ArenaTotals {
         let priced = |kind: ObjectKind, augmentation: Augmentation| {
             price(kind).unwrap_or_default().plus(augmentation_price(augmentation))
@@ -233,10 +234,10 @@ pub fn placeable(kind: ObjectKind) -> bool {
 }
 
 /// The tier a Tunnel placed for its side must have for a structure of `kind` to be placed: an expansion that serves the
-/// Network, the Null Chamber (`StructureDef::chamber`) or the Vault (`StructureDef::vault`), needs one at its Tier
-/// Requirement (`ExpansionDef::tier`), any of its side's Tunnels, wherever it stands: **Placeholder (Q0313 point 1)**.
-/// `None` for every other kind: a Laser Turret works without a parent Tunnel (`core/arena.md > Setup`, What can be
-/// placed).
+/// Network, the Null Chamber (`StructureDef::chamber`) or the Vault (`StructureDef::vault`), stands in the Tunnel Area
+/// of a Tunnel of its side at its Tier Requirement (`ExpansionDef::tier`; `core/arena.md > Setup`, What can be
+/// placed). `None` for every other kind: a Laser Turret is not refused, it fires only inside such an area
+/// (`SimConfig::power_free`).
 pub fn tunnel_needed(kind: ObjectKind) -> Option<u8> {
     let structure = kind.def().structure.as_ref()?;
     let serves = structure.chamber.is_some() || structure.vault.is_some();
@@ -268,7 +269,7 @@ pub fn ground() -> MapDef {
 impl Scenario {
     /// A fight on `ground` (`core/arena.md`): side `n` of `start` is player `n` at slot `n`, of the side's faction,
     /// with the default seed, and the fight's own rules among the game options: everyone sees everything
-    /// (`SimConfig::full_vision`), the structures work without Power or a Tunnel (`SimConfig::power_free`), a
+    /// (`SimConfig::full_vision`), the structures work without Power (`SimConfig::power_free`), a
     /// side is defeated once it has nothing left (`SimConfig::defeat_when_nothing_left`), and the purchases are free
     /// and build only what may be placed (`SimConfig::purchases_free`). A ground with fewer slots than `start` has
     /// sides leaves the others without a player, which validation reports.

@@ -147,8 +147,8 @@ impl Sim {
         } = repair::restore(hp, max, terms, crew, crystals);
         if let Some(bank) = bank.filter(|_| pays > 0) {
             // `pays` is at most the purse's crystals, a u32. A purchase as any other (`Player::pay`): in a game whose
-            // purchases are free, it costs nothing and counts in what the side would have spent, **Placeholder
-            // (Q0314)**.
+            // purchases are free, it costs nothing and counts in what the side would have spent
+            // (`core/arena.md > Setup`, In-fight purchases are free).
             let spent = bank.pay(Price::of_crystals(pays as u32));
             debug_assert!(spent, "a repair pays what the bank holds at most");
         }

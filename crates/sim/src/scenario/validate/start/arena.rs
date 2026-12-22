@@ -9,6 +9,7 @@ use crate::augmentation::{Augmentation, is_augmentable};
 use crate::defs::{ObjectKind, PoolUse, Tech};
 use crate::energy::{ONE, units};
 use crate::ids::PlayerId;
+use crate::nav::TileRect;
 use crate::player::Faction;
 use crate::scenario::Scenario;
 use crate::scenario::arena::{ArenaSide, ArenaStart, placeable, tunnel_needed};
@@ -16,6 +17,7 @@ use crate::scenario::problems::{ArenaProblem, ScenarioProblem};
 use crate::scenario::validate::occupied::Occupied;
 use crate::scenario::validate::place_layout_object;
 use crate::tunnel;
+use crate::units::TilePos;
 
 /// `core/arena.md > Setup`, Two sides.
 const SIDES: usize = 2;
@@ -46,6 +48,7 @@ pub(super) fn add_sides(
             });
         }
         check_research(side, s, problems);
+        let areas = tunnel_areas(scenario, s);
         for (index, o) in s.objects.iter().enumerate() {
             let mut report = |occupant, kind, problem| {
                 problems.push(ScenarioProblem::ArenaObject {
@@ -71,11 +74,6 @@ pub(super) fn add_sides(
                     }
                     Some(_) => {}
                 }
-            }
-            if let Some(tier) = tunnel_needed(o.kind)
-                && !s.tunnel_tiers().any(|at| at >= tier)
-            {
-                report(None, o.kind, ArenaProblem::NoTunnel { tier });
             }
             let holds = o.kind.def().doors();
             let network = o.tunnel_tier().is_some();
@@ -109,6 +107,12 @@ pub(super) fn add_sides(
                     continue;
                 }
             };
+            if let (Some(tier), Some(placement)) = (tunnel_needed(o.kind), &placement)
+                && let Some(problem) =
+                    check_area(tier, TileRect::new(placement.origin, placement.w, placement.h), &areas)
+            {
+                report(None, o.kind, problem);
+            }
             if let Some(placement) = &placement
                 && let Some(((), tile)) = occupied.take(o.kind, placement, ())
             {
@@ -126,6 +130,46 @@ pub(super) fn add_sides(
             from.push(Source::Arena(side, index));
         }
     }
+}
+
+/// A Tunnel Area of a side's Tunnel: its tier, the tile of its footprint's corner, and the area itself.
+type Area = (u8, TilePos, TileRect);
+
+/// The Tunnel Areas of the Tunnels placed for `side`, each at its tier (`tunnel::area::area`): one off the map or its
+/// ground has none.
+fn tunnel_areas(scenario: &Scenario, side: &ArenaSide) -> Vec<Area> {
+    let terrain = &scenario.map.terrain;
+    let tunnels = side.objects.iter().filter_map(|o| Some((o, o.tunnel_tier()?)));
+    tunnels
+        .filter_map(|(o, tier)| {
+            let radius = tunnel::def_of(o.kind)?.tier(tier)?.area_radius;
+            let (_, placement) = place_layout_object(terrain, o.kind, o.at, o.orientation).ok()?;
+            let p = placement?;
+            Some((
+                tier,
+                p.origin,
+                tunnel::area::area(TileRect::new(p.origin, p.w, p.h), radius),
+            ))
+        })
+        .collect()
+}
+
+/// `core/arena.md > Setup`, What can be placed: an expansion stands inside the Tunnel Area of a Tunnel of its side
+/// whose tier is at its Tier Requirement, `tier`; any such Tunnel will do when two areas hold it. The problem if none
+/// does, naming the highest Tunnel whose area holds it when they are all below the tier.
+fn check_area(tier: u8, footprint: TileRect, areas: &[Area]) -> Option<ArenaProblem> {
+    let holding = || {
+        areas
+            .iter()
+            .filter(|(_, _, area)| tunnel::area::encloses(*area, footprint))
+    };
+    if holding().any(|&(has, ..)| has >= tier) {
+        return None;
+    }
+    Some(match holding().max_by_key(|(has, ..)| *has) {
+        None => ArenaProblem::NoTunnelArea,
+        Some(&(has, at, _)) => ArenaProblem::TunnelTooLow { tier, has, at },
+    })
 }
 
 /// The problems of a side's object or occupant of `kind` set to start with `energy` points (`None`: its kind's

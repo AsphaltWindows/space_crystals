@@ -244,7 +244,7 @@ impl Player {
 
     /// Gives back `price`, a purchase's refund: into the banks, saturating as [`Player::credit_crystals`] does. In a
     /// game whose purchases are free, nothing is credited and the amount comes off [`Player::would_have_spent`]
-    /// instead, down to 0 at most. **Placeholder (Q0314)**: the refund taken off what the side would have spent.
+    /// instead, down to 0 at most (`core/arena.md > Setup`, In-fight purchases are free).
     pub fn refund(&mut self, price: Price) {
         match &mut self.would_have_spent {
             Some(spent) => {

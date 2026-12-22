@@ -190,3 +190,57 @@ fn a_recruits_recruitment_hall_is_refused_in_a_fight_and_allowed_in_a_game() {
     game.run(1);
     assert_eq!(try_build(&game), Ok(()));
 }
+
+/// A Field Engineer's repair of a damaged Bunker in a fight progresses, and its cost counts in what its side would have
+/// spent, the bank staying empty (`core/arena.md > Setup`, In-fight purchases are free).
+#[test]
+fn a_repair_in_a_fight_is_free_and_counted() {
+    let mut t = started(fight(
+        side(
+            Faction::Gdo,
+            vec![
+                unit(ObjectKind::FieldEngineer, ENGINEER_AT.0, ENGINEER_AT.1),
+                structure(ObjectKind::Bunker, 33, 30),
+            ],
+        ),
+        side(
+            Faction::Gdo,
+            vec![
+                unit(ObjectKind::Rocketman, 38.5 * 64.0, 31.0 * 64.0),
+                unit(ObjectKind::Rocketman, 55.5 * 64.0, 55.5 * 64.0),
+            ],
+        ),
+    ));
+    let (bunker, raider) = (
+        id_of(t.sim(), ObjectKind::Bunker),
+        id_of(t.sim(), ObjectKind::Rocketman),
+    );
+    let full = t.sim().object(bunker).and_then(|o| o.hp);
+    t.order_at(1, P2, &[raider], OrderKind::Attack(bunker), false);
+    while t.sim().object(bunker).and_then(|o| o.hp) == full {
+        assert!(t.sim().tick() < 600, "the raider hits the Bunker");
+        t.run(1);
+    }
+    let gone = t.sim().tick() + 1;
+    t.debug_at(gone, DebugCommand::Remove { id: raider });
+    t.run(2);
+    let hurt = t.sim().object(bunker).and_then(|o| o.hp);
+    assert!(hurt < full, "damaged");
+    assert_eq!(spent(t.sim(), P1), Some(Price::default()));
+    let engineer = id_of(t.sim(), ObjectKind::FieldEngineer);
+    let order = Command::Order {
+        units: vec![engineer],
+        kind: OrderKind::Repair(bunker),
+        queue: false,
+    };
+    assert_eq!(gate(t.sim(), P1, order.clone()), Ok(()), "the gate takes the repair");
+    t.at(t.sim().tick() + 1, P1, order);
+    let end = t.sim().tick() + 1200;
+    while t.sim().object(bunker).and_then(|o| o.hp) <= hurt {
+        assert!(t.sim().tick() < end, "the repair progresses by tick {end}");
+        t.run(1);
+    }
+    t.run(30);
+    assert!(spent(t.sim(), P1).expect("tally").crystals > 0, "its cost is counted");
+    assert_eq!(crystals(t.sim(), P1), 0, "and the bank is untouched");
+}

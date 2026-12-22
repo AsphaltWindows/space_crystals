@@ -71,8 +71,8 @@ left out of the file; the Tunnel is the only kind with a tier table, `ArenaObjec
   (`network::admits`), with no room counted. An aircraft starts in the air, fully armed. The fight's own rules are four
   `SimConfig` flags that `Scenario::arena` turns on (each off by default, hashed only while on; `core/arena.md > Vision
   and energy`, `core/arena.md > Setup`, `core/arena.md > After a fight`): `full_vision` (every tile Visible to every
-  player for the whole game), `power_free` (every structure works with no power, and a Tunnel-bound Laser Turret without
-  a Tunnel), `defeat_when_nothing_left` (a player is defeated when they own no unit and no structure) and
+  player for the whole game), `power_free` (every structure works with no power; a Laser Turret still fires only inside a
+  placed Tunnel's area of its side), `defeat_when_nothing_left` (a player is defeated when they own no unit and no structure) and
   `purchases_free` (every purchase costs nothing and takes its normal time). Each works alone in any scenario; see the
   vision and economy documents.
   - **Free purchases** (`purchases_free`; `core/arena.md > Setup`, In-fight purchases are free): each side starts with
@@ -80,20 +80,21 @@ left out of the file; the Tunnel is the only kind with a tier table, `ArenaObjec
     its purchases would have cost. Every purchase pays through `Player::pay(Price)` (adds to the tally when free, else
     takes all or nothing), every refund goes through `Player::refund(Price)` (taken off the tally when free, else
     credited), and every check before a purchase reads `Player::purse()` (every bank full when free). Income is
-    untouched. A repair in a fight is free and counted, and a refund is taken off the tally: both `Placeholder
-    (Q0314)`. The build limit: `Sim::check_buildable` refuses a kind `arena::placeable` doesn't allow with
-    `Reject::NotInArena`, first in the Build, Construct, Warp In and Expand checks, so that the Arena's reason comes
-    before a builder's (a Field Engineer builds only the Bunker and the First Aid Tent in any game). The results show
-    the tally (`editor/arena/after.rs`).
+    untouched. A repair in a fight is free and counted, and a refund is taken off the tally: both as built
+    (`core/arena.md > Setup`, In-fight purchases are free). The build limit: `Sim::check_buildable` refuses a kind
+    `arena::placeable` doesn't allow with `Reject::NotInArena`, first in the Build, Construct, Warp In and Expand
+    checks, so that the Arena's reason comes before a builder's (a Field Engineer builds only the Bunker and the First
+    Aid Tent in any game). The results show the tally (`editor/arena/after.rs`).
   - **Validation** (`Scenario::validate`): `ArenaSides`, `ArenaFaction`, `ArenaForeignTech`, `ArenaTechMissing`, and
   `ArenaObject { side, index, occupant, kind, problem }` with an `ArenaProblem` (`Spawn`, `Overlap`, `Faction`,
   `NotPlaceable`, `NotAdmitted`, `NoRoom`, `NoEnergyPool`, `TooMuchEnergy`, `NotAugmentable`, `NoTiers`, `NoSuchTier`,
-  `NoTransit`, `NoTunnel`);
+  `NoTransit`, `NoTunnelArea`, `TunnelTooLow`);
   `ScenarioProblem::arena_object()` gives the object a problem is about, as the editor's Layout tool needs it. What may
   be placed is `arena::placeable`: a unit, or a structure with a weapon of its own, occupants that fire from inside, or
-  an energy pool with abilities, a Tunnel, a Null Chamber or a Vault. The Null Chamber and the Vault need a placed
-  Tunnel of their side at their Tier Requirement, any of them (`arena::tunnel_needed`, a placeholder); a Laser Turret
-  works alone.
+  an energy pool with abilities, a Tunnel, a Null Chamber or a Vault. The Null Chamber and the Vault stand in the
+  Tunnel Area of a placed Tunnel of their side at their Tier Requirement (`arena::tunnel_needed`; validation's
+  `check_area`: either Tunnel will do where two areas hold it); a Laser Turret is not refused, and fires only inside
+  such an area (no note on the setup).
   - **Prices and totals** (`core/arena.md > Setup > Running cost totals`): `economy::price::price(kind) ->
   Option<Price>` (`Price { crystals, supplies, flux, recruits }`) is what one object costs: its site's price, its
   expansion's cost or the first recipe that makes it (`recipe_of`, which repair terms share), and a Cults unit's

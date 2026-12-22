@@ -127,8 +127,9 @@ blank and open, and the screen is the map editor's, with a second panel for each
   Colonists' Psion adds its Flux, a Cults' Disciple its Recruit, and a research level shows on the research line only.
   Placing, deleting, a research change, an augmentation switched, a faction change, Undo and Redo change them at once.
 - **Tunnels.** The Syndicate's palette lists the Tunnel, the Null Chamber and the Vault. A selected Tunnel shows a
-  **Tier** row (1, 2, 3; the tier it is at is lit; one Undo step each). The Null Chamber needs a Tunnel of its side at
-  tier 2 or above and the Vault one at any tier, and the setup says so when there is none. A Tunnel also lists the units
+  **Tier** row (1, 2, 3; the tier it is at is lit; one Undo step each). The Null Chamber and the Vault must stand
+  inside the Tunnel Area of a Tunnel of their side that is at their tier (2 and 1), and the setup says so when they
+  stand outside every area, or in the area of a Tunnel below their tier, naming that Tunnel. A Tunnel also lists the units
   placed in its side's Network, with no limit: the panel offers the units the side's Tunnels let through by tier
   (infantry at tier 1, vehicles at 2, air at 3), added and removed as a structure's occupants are.
 - **The fight's choices.** Choose the side you play and the AI's mode for the other side (attack-move or hold position).
@@ -169,10 +170,11 @@ HP, those inside a structure marked "(inside)". Its buttons are **Restart**, **E
 
 Each step is one of the design's checks (`core/arena.md`):
 
-1. **Open ground, no power, no Tunnel** (`core/arena.md > Setup`). From the main menu press **Arena**: the ground is
+1. **Open ground, no power** (`core/arena.md > Setup`). From the main menu press **Arena**: the ground is
    open and flat and no map list shows. Make side 1 the GDO and place a Bunker with 2 Rocketmen in it (select the
-   Bunker, add the Rocketmen); make side 2 the Syndicate and place a Laser Turret within their range. Start: the
-   Bunker's Rocketmen and the Laser Turret both fire, though there is no power plant and no Tunnel.
+   Bunker, add the Rocketmen); make side 2 the Syndicate and place a Laser Turret within their range, with a Tunnel
+   of side 2 whose area encloses it. Start: the Bunker's Rocketmen and the Laser Turret both fire, though there is no
+   power plant. Take the Tunnel away and the Laser Turret doesn't fire.
 2. **Mines lose** (`core/arena.md > After a fight`). A side left with only mines has lost, as mines don't count. Make
    side 1 the GDO, give it only mines and side 2 a unit, and start: the fight ends at once, the mines' side the loser.
 3. **High ground** (`core/arena.md > Setup`, Tools). With Height at level 3, raise a patch; place a turret on it and a
@@ -203,21 +205,21 @@ Each step is one of the design's checks (`core/arena.md`):
     Peacekeeper for side 2 near it, and play side 2. Started, side 2 doesn't see the mine, full vision or not; add a
     Missile Turret for side 2 within 6 grid units of it, and its detection shows the mine.
 12. **The Tunnel Network** (`core/arena.md > Setup`, What can be placed). Make side 1 the Syndicate, place a Tunnel, set
-    its tier to 2, place a Null Chamber, and put two Agents and an Assault Bike in the Tunnel's Network (the Bike is
+    its tier to 2, place a Null Chamber inside the Tunnel's area (outside it, or at tier 1, the setup refuses it, with
+    the reason), and put two Agents and an Assault Bike in the Tunnel's Network (the Bike is
     not offered at tier 1). In the fight, eject them from the Tunnel: both kinds come out and the Agents gain Insight.
 13. **Free purchases** (`core/arena.md > Setup`, In-fight purchases are free; `core/arena.md > After a fight`). Make
     side 1 the GDO with a Field Engineer and a Twister, and side 2 a unit far off. In the fight, order the Engineer to
     build a Bunker: it costs nothing and takes its normal 20 s; its Barracks is refused, only the Bunker and the First
     Aid Tent are offered. Press Buy Mine on the Twister: the mine comes in 5 s, for nothing. Let the fight end: side
     1's results show a would-have-spent line of 125 Space Crystals (the Bunker's 100 and the mine's 25), side 2's list
-    none.
+    none. A Field Engineer's repair of a damaged Bunker is free too, and its cost joins that line; a purchase cancelled
+    in the fight comes off the line instead of paying back.
 
 ### What isn't there yet
 
 - The combat AI has attack-move and hold position only; smarter micro is left for later (`core/arena.md > The fight`).
 - Hidden objects (underground, burrowed, cloaked, mines) stay hidden in the fight; full vision doesn't reveal them.
-- A repair in a fight is free and counts in what the side would have spent, and a purchase cancelled in a fight comes
-  off that line instead of paying back: both wait for the Designer's answer (the placeholders list names them).
 
 ## The Map Editor from the menu
 

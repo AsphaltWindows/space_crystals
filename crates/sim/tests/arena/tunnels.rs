@@ -124,19 +124,50 @@ fn a_structure_as_an_occupant_of_the_network() {
     );
 }
 
+/// A Tunnel is 4 tiles square at (`x`, 20); its area reaches 2, 3 and 4 tiles past it at tiers 1, 2 and 3. A Null
+/// Chamber (2 tiles square) outside every area of the side's Tunnels is refused, one in the area of a tier-2 Tunnel
+/// stands (`core/arena.md > Setup`, What can be placed; `factions/syndicate/tunnel_area_and_space.md > Tunnel Area`).
 #[test]
-fn an_expansion_without_its_tunnel() {
-    let chamber = structure(CHAMBER, 30, 30);
-    let needs = ArenaProblem::NoTunnel { tier: 2 };
-    assert_eq!(problems(&syndicate(vec![chamber.clone()])), [(0, None, needs)]);
+fn an_expansion_outside_every_tunnel_area_is_refused() {
+    let far = structure(CHAMBER, 30, 30);
+    let none = ArenaProblem::NoTunnelArea;
+    assert_eq!(problems(&syndicate(vec![far.clone()])), [(0, None, none)]);
     assert_eq!(
-        problems(&syndicate(vec![tunnel(20, None), chamber.clone()])),
-        [(1, None, needs)]
+        problems(&syndicate(vec![tunnel(20, Some(3)), far.clone()])),
+        [(1, None, none)]
     );
-    assert_eq!(problems(&syndicate(vec![chamber, tunnel(20, Some(2))])), []);
-    // The Laser Turret works without a parent Tunnel.
+    let near = structure(CHAMBER, 24, 20);
+    assert_eq!(problems(&syndicate(vec![near, tunnel(20, Some(2))])), []);
+    // The Laser Turret is not refused wherever it stands.
     assert_eq!(
         problems(&syndicate(vec![structure(ObjectKind::LaserTurret, 30, 30)])),
+        []
+    );
+}
+
+/// In the area of a tier-1 Tunnel the chamber is refused for tier, naming the Tunnel, even with another tier-2 Tunnel
+/// of the side elsewhere; in the area of the tier-2 one it stands, and where two areas hold it either Tunnel at the
+/// tier will do.
+#[test]
+fn an_expansion_takes_its_tier_from_the_tunnel_whose_area_holds_it() {
+    let low = ArenaProblem::TunnelTooLow {
+        tier: 2,
+        has: 1,
+        at: TilePos::new(20, 20),
+    };
+    let chamber = structure(CHAMBER, 24, 20);
+    assert_eq!(
+        problems(&syndicate(vec![tunnel(20, None), tunnel(40, Some(2)), chamber.clone()])),
+        [(2, None, low)]
+    );
+    let beside = structure(CHAMBER, 45, 20);
+    assert_eq!(
+        problems(&syndicate(vec![tunnel(20, None), tunnel(40, Some(2)), beside])),
+        []
+    );
+    // Between a tier-1 Tunnel (area to x 25) and a tier-2 one (area from x 23): both hold it.
+    assert_eq!(
+        problems(&syndicate(vec![tunnel(20, None), tunnel(26, Some(2)), chamber])),
         []
     );
 }
@@ -153,6 +184,13 @@ fn tunnels_total_their_construction_and_upgrades_in_supplies() {
     );
     let alone = side(Faction::Syndicate, vec![tunnel(20, None)]).totals();
     assert_eq!(alone.army.supplies, 0, "the first Tunnel is free");
+}
+
+/// Two Tunnels at tier 1 total 0 and 1 Supplies, construction only.
+#[test]
+fn two_tier_1_tunnels_total_one_supply() {
+    let totals = side(Faction::Syndicate, vec![tunnel(20, None), tunnel(30, None)]).totals();
+    assert_eq!(totals.army.supplies, 1);
 }
 
 /// A Tunnel's occupants add their own prices to the total.
@@ -174,7 +212,7 @@ fn the_networks_occupants_are_priced() {
 fn placed_units_are_charged_and_leave_the_network_with_insight() {
     let kinds = [ObjectKind::Agent, ObjectKind::Agent, ObjectKind::AssaultBike];
     let one = holding(tunnel(20, Some(2)), &kinds);
-    let mut t = started(syndicate(vec![one, structure(CHAMBER, 30, 30)]));
+    let mut t = started(syndicate(vec![one, structure(CHAMBER, 24, 20)]));
     let id = id_of(t.sim(), TUNNEL);
     let agents: Vec<ObjectId> = (t.sim().network(P1))
         .filter(|h| h.object.kind == ObjectKind::Agent)
