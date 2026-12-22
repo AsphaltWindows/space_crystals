@@ -2,13 +2,15 @@
 
 Look: the views the user approved on 2026-12-18 (scratch views/agent/pickaxe_final/): the painting's crop, side,
 three-quarter, other side, top, head end and butt end. The side and three-quarter views govern (the user's notes at
-approval): no spike on top of the head (the top view draws one: wrong), the amber windows in the SIDES of the hub
-(the head-end view puts one on its end: wrong), the butt-end view is tilted. A double-ended pick: a straight haft of
+approval): no spike on top of the head (the top view draws one: wrong), the amber windows in the SIDES of the hub,
+the butt-end view is tilted; and at review, 2026-12-22, "Pick axe should have that yellow light in the front view as
+well": a third window in the hub's end, as the head-end view draws it. A double-ended pick: a straight haft of
 dark steel with a worn cap at its butt and a worn ring where it enters the head; the head a squared hub (the motor),
 chamfered all round: a central block with a stadium-shaped window in each side, an amber cell glowing in it along
 the haft's line (a pill with rounded ends); a squared socket block toward the haft, a raised squared boss on its
-end, and a chamfered sleeve above and below from which the two points rise; the points long and symmetric, in a
-crescent bending toward the grip, a ridge along the outer, convex edge, the inner face flat, tapering to sharp tips.
+end with the third window in its face, its cell lying across, and a chamfered sleeve above and below from which the
+two points rise; the points long and symmetric, in a crescent bending toward the grip, a ridge along the outer, convex
+edge, the inner face flat, tapering to sharp tips.
 Materials (judged in the stage light, art/stage.toml, reduced to native as the contract does): the hub the faction's
 `frame` (the component's copy, brushed), its chamfers a worn steel (#6a665f: the views' worn edges); the points
 painted as the views draw them, each side's flat dark polished steel, a narrow matte bright crease down the face where
@@ -20,6 +22,10 @@ The window at the game's size (the Art Director, 2026-12-18, after the review): 
 cell 0.70 x 0.33) leaves under a third of a native pixel lit and no amber pixel in most facings; it is drawn
 0.82 x 0.56 (WIN_L, WIN_H), its cell a pill 0.74 x 0.36 (the views' aspect, about 2) standing 0.07 proud of the face,
 for an amber pixel in more facings (a departure like the haft's: the painting governs how it reads on the figure).
+The end's window (the user, 2026-12-22) is the same window and cell, lying across: the head-end view's (0.78 x 0.51,
+its cell about 0.65 x 0.31) is a little larger than the sides', but the boss's face leaves no room for the sides'
+enlargement (0.89 x 0.65), so it keeps their 0.82 x 0.56; the boss's face is widened to the head-end view's 0.92
+across (BOSS_FACE; 0.66 before) to hold it clear of the chamfers, its height the side view's 0.72.
 
 The rule (the Art Director, 2026-12-18): the painting governs the pick's size and proportions on the figure, the views
 its shape. Its crop (crop.png): a thick haft, about a finger's width; the head's span tip to tip about 1/1.3 of the
@@ -74,13 +80,17 @@ POINT_AT, POINT_CW = 0.46, 0.06             # the points' crease: its distance f
 WEAR = dict(scale=260.0, lift=2.2)          # the haft's, cap's and ring's brushed wear (`_worn`)
 CELL_HOT, CELL_AMBER, CELL_DIM = '#ffd77a', '#ffa424', '#c06a12'    # the cell's core, body (`amber`), outline
 
-# the window and its cell, the views' scale (the views: a window 0.72 x 0.44, the cell 0.70 x 0.33)
+# the windows and their cells, the views' scale (the views: in the sides a window 0.72 x 0.44, the cell 0.70 x 0.33;
+# in the end 0.78 x 0.51, the cell about 0.65 x 0.31); all three alike
 WIN_H, WIN_L, WIN_RIM = 0.28, 0.41, 0.03       # the window's half height and half length at the face, its mouth's
                                                # bevel (the lit rim)
 CELL_L, CELL_RY, CELL_RZ, CELL_Y = 0.37, 0.25, 0.18, 0.62   # the cell's half length, its half depth and half height
                                                # (a pill 0.74 x 0.36), its axis's distance from the hub's middle (the
                                                # window's floor; 0.07 proud of the face)
+WIN_D = 0.18                                   # the window's depth, its face to its floor
 BOSS_END = 0.81                   # the end boss's face, from the hub's centre (the views' scale)
+BOSS_FACE = (0.46, 0.36)          # the end face's half width (across, Y: the head-end view) and half height (Z: the
+                                  # side view), round the end's window (the views' scale)
 BLOCK = (-0.50, 0.55)             # the central block's ends, from the hub's centre (the views' scale)
 WIN_X = sum(BLOCK) / 2            # the window's and cell's middle: the block's face's (the views': 0.07 toward the end)
 
@@ -214,8 +224,9 @@ def capsule(x0, x1, ry, rz, slot, y=0.0, z=0.0, segs=20, n=4, ends=None):
 
 def hub():
     """The head's squared hub at the views' size (base su, the pick's frame; `head` scales it): the central block
-    with a window in each side and its amber cell, the socket block toward the haft, the boss on its end, the
-    sleeves above and below; their chamfers in the lighter `edge` steel (the views' worn edges)."""
+    with a window in each side and its amber cell, the socket block toward the haft, the boss on its end with the
+    third window and cell, the sleeves above and below; their chamfers in the lighter `EDGE` steel (the views' worn
+    edges)."""
     x = HUB[0]
     body = loft('x', block('x', x + BLOCK[0], x + BLOCK[1], 0.0, 0.0, 0.80, 0.52, 0.12, 0.07), STEEL, rim=EDGE)
     xw = x + WIN_X
@@ -227,28 +238,56 @@ def hub():
 
     def stadium_rim(hu, hv, c=None):         # its corners off the walls' (the boolean leaves no slivers)
         return _stadium(hu, hv, n=13)
+    def across(hu, hv, c=None):              # the end's: a stadium lying across (u, Y), its round ends up and down
+        return [(b, a) for a, b in reversed(_stadium(hv, hu, n=10))]
+
+    def across_rim(hu, hv, c=None):
+        return [(b, a) for a, b in reversed(_stadium(hv, hu, n=13))]
     r = WIN_RIM
+    face = 0.80                              # the block's side faces, from the axis
     for s in (1, -1):
-        cut = loft('y', [(s * 0.62, 0.0, xw, WIN_H - r, WIN_L - r, 0), (s * 1.2, 0.0, xw, WIN_H - r, WIN_L - r, 0)],
-                   GLOW, stadium)
+        cut = loft('y', [(s * (face - WIN_D), 0.0, xw, WIN_H - r, WIN_L - r, 0), (s * 1.2, 0.0, xw, WIN_H - r,
+                                                                                    WIN_L - r, 0)], GLOW, stadium)
         for f in cut.faces:
             f.normal_update()
             if abs(f.normal.y) > 0.9:
                 f.material_index = DARK
         subtract(body, cut)
         cut.free()
-        cut = loft('y', [(s * (0.80 - r - 0.02), 0.0, xw, WIN_H - r - 0.02, WIN_L - r - 0.02, 0),
-                         (s * 0.90, 0.0, xw, WIN_H + 0.10, WIN_L + 0.10, 0)], GLOW, stadium_rim)
+        cut = loft('y', [(s * (face - r - 0.02), 0.0, xw, WIN_H - r - 0.02, WIN_L - r - 0.02, 0),
+                         (s * (face + 0.10), 0.0, xw, WIN_H + 0.10, WIN_L + 0.10, 0)], GLOW, stadium_rim)
         subtract(body, cut)
         cut.free()
-    bmesh.ops.remove_doubles(body, verts=body.verts, dist=1e-4)
-    bmesh.ops.dissolve_degenerate(body, dist=1e-4, edges=body.edges)
+    # the end's boss: squared, its face chamfered all round (the side view's slope above and below, the head-end
+    # view's across), the third window in its face (the user, 2026-12-22), built as the sides' are, its long axis
+    # across: clear of the chamfers by 0.05 across and 0.08 above and below, and of the sleeves (behind the face)
+    boss = loft('x', [(x + 0.45, 0.0, 0.0, 0.55, 0.58, 0.10), (x + 0.62, 0.0, 0.0, 0.55, 0.58, 0.10),
+                      (x + BOSS_END, 0.0, 0.0, BOSS_FACE[0], BOSS_FACE[1], 0.08)], STEEL, rim=EDGE)
+    e = x + BOSS_END
+    cut = loft('x', [(e - WIN_D, 0.0, 0.0, WIN_L - r, WIN_H - r, 0), (e + 0.4, 0.0, 0.0, WIN_L - r, WIN_H - r, 0)],
+               GLOW, across)
+    for f in cut.faces:
+        f.normal_update()
+        if abs(f.normal.x) > 0.9:
+            f.material_index = DARK
+    subtract(boss, cut)
+    cut.free()
+    cut = loft('x', [(e - r - 0.02, 0.0, 0.0, WIN_L - r - 0.02, WIN_H - r - 0.02, 0),
+                     (e + 0.10, 0.0, 0.0, WIN_L + 0.10, WIN_H + 0.10, 0)], GLOW, across_rim)
+    subtract(boss, cut)
+    cut.free()
+    for bm in (body, boss):
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+        bmesh.ops.dissolve_degenerate(bm, dist=1e-4, edges=bm.edges)
+    # its cell: the sides' pill, lying across the window, its axis on the floor (0.07 proud of the face)
+    cell = capsule(-CELL_L, CELL_L, CELL_RY, CELL_RZ, CELL, ends=GLOW)
+    bmesh.ops.transform(cell, matrix=Matrix.Translation((e - WIN_D, 0.0, 0.0)) @ Matrix.Rotation(math.pi / 2, 4, 'Z'),
+                        verts=cell.verts)
     parts = [body,
              loft('x', [(x - 1.01, 0.0, 0.0, 0.50, 0.50, 0.12), (x - 0.90, 0.0, 0.0, 0.60, 0.60, 0.13),
                         (x - 0.62, 0.0, 0.0, 0.70, 0.70, 0.13), (x - 0.45, 0.0, 0.0, 0.60, 0.60, 0.13)],
                   STEEL, rim=EDGE),            # socket block, its shoulder sloping up toward the sleeves (the views)
-             loft('x', [(x + 0.45, 0.0, 0.0, 0.55, 0.58, 0.10), (x + 0.62, 0.0, 0.0, 0.55, 0.58, 0.10),
-                        (x + BOSS_END, 0.0, 0.0, 0.33, 0.36, 0.08)], STEEL, rim=EDGE)]        # the end's boss
+             boss, cell]
     for s in (1, -1):        # the sleeves the points rise from: chamfered blocks on the central block's top and bottom
         secs = [(s * 0.40, x - 0.01, 0.0, 0.55, 0.58, 0.10), (s * 0.70, x - 0.01, 0.0, 0.55, 0.58, 0.10),
                 (s * 0.88, x, 0.0, 0.47, 0.50, 0.08)]
