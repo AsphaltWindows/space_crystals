@@ -3251,3 +3251,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Q0311 answered (0845): any set-off uses the jitter mark.
 - Q0313 answered (0846): expansions inside own Tunnel Area, that Tunnel's tier; Tunnels priced as in game.
 - 0847: Arena Laser Turret needs a Tunnel (replaces Q0299 pt 2).
+- Q0314 answered (0848): Arena repairs free+counted; refunds net.

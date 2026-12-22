@@ -20,6 +20,7 @@
 - **In-fight purchases are free** (user, 2026-12-17: costs of things that can be bought during combat, such as Bunkers and First Aid Tents built by a Field Engineer, Buy Mine and Build Drone, "should be fully covered/subsidized somehow", "because these can be used during combat and could require some testing"; the user accepted either a free rule or a budget, and the designer's recommendation, free, was taken):
   - anything bought or built during a fight **costs nothing** but takes its **normal time**;
   - the **results** show what each side would have spent in the fight;
+  - **repairs are free too, and counted** in the would-be spending; a **cancelled** purchase counts **net** of its refund (only what would really have been kept) (user, 2026-12-22; Q0314);
   - a side can **build only what the Arena lets you place** (e.g. a Field Engineer can build a Bunker or a First Aid Tent, not a Barracks), so a fight test doesn't turn into base building (designer's limit, part of the recommendation).
 - **Research per side** (user): **everything research can change**:
   - the **level** (0–3) of every level line (weapon and armour upgrades);
