@@ -29,7 +29,6 @@
 ## Open Director Questions
 - Q0310 (non-blocking): start jitter: the Hold example.
 - Q0311 (non-blocking): start jitter: game-given orders.
-- Q0312 (non-blocking): a curve that becomes a turn in place.
 - Q0313 (non-blocking?): Arena expansions and Tunnel prices.
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.

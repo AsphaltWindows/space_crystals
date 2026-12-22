@@ -3244,3 +3244,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0838: Lancer beam ramps up over time (replaces damage by distance); details open.
 - 0839: Lancer ramp resets on any break; numbers later.
 - 0840: Raptor ground only.
+- Q0312 answered (0841): turns planned once as best mix; replan on new order/waypoint or justified collision (to define). Replaces 0835.
