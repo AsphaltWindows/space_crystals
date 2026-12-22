@@ -292,6 +292,7 @@ Considerations the user wants kept in mind (not rules):
     - **Braking** (effective): Assault Bike >> Raptor > Seeker >>> Lancer (**floaty**).
     - **Turning radius** (larger = wider turns): Assault Bike >> Raptor > Seeker (Lancer: n/a).
   - Readings (designer): the **Bike** is the quickest in everything forward (speed, getting up to speed, stopping) but turns widest and reverses slowest, though it gets to its low reverse speed quickly; the **Seeker** reverses fastest and turns tightest; the **Lancer** is fast once going but slow to get going and very slow to stop (it drifts).
+- **Range** (user, 2026-12-22; grid units, on the infantry ladder, systems/units.md > Infantry relationships > Base range and speed tiers > Ranges): **Assault Bike 6** (as the Slinger (Missile); still longer than the Grenadier's 5) > **Raptor 5** (as the Grenadier and Gunner) > **Seeker 4** (as the Guard and the Rifle forms) > **Lancer 2** (as the Agent; it must close in).
 
 ## LightInfantry
 Ground infantry unit. Small, responsive, and able to traverse rugged terrain. Receives a damage reduction bonus on rugged terrain. Can be crushed by Tracked Vehicles and Mechs.
