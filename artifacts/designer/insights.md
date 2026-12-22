@@ -43,7 +43,7 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
   - Bike thread so far:
     - The user wants the Bike to keep a ground weapon (vehicle skirmishes).
     - Homing on the fastest unit is obnoxious (chases down anything, escapes anything).
-    - **Final (0852)**: back to a ground-only mortar (air 'doesn't make thematic sense'); rockets 0832/0834 reverted. Overlap with the Grenadier eased by the tech path (0851: Vehicle Assembly no longer needs a Chemical Plant). To confirm: is the blast still < Grenadier (40 su)? **Syndicate anti-air gap remains open** (the pinned second AA unit).
+    - **Final (0853)**: unguided rockets, ground only (896 su/s, blast < Grenadier, 40 su); air 'doesn't make thematic sense'. Overlap with the Grenadier eased by the tech path (0851: Vehicle Assembly no longer needs a Chemical Plant). **Syndicate anti-air gap remains open** (the pinned second AA unit).
   - **Designer ideas prepared for next session (suggestions only, nothing decided):**
     - Raptor → **shoots air again (0852, reverts 0840)**: the Twister costs a Supply, so the Raptor is GDO's Supply-free AA; striker idea still open: homing, high damage per missile, slow reload, longest range (6), narrow arc. This drops GDO's surplus anti-air (concern 1) and contrasts with the Seeker's steady low damage.
     - Lancer → **decided (0838): beam ramps up on one target**, replacing damage by distance. Any break resets (0839). Open: ramp size and speed (numbers later).
