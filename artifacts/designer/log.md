@@ -3278,3 +3278,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Q0317 answered (0873): Raptor burst 40 over 24 su.
 - 0874: Raptor burst 30 over 24 su; faster cycle pending.
 - 0875: Raptor cycle 1.75 s (Aim .375, Reload 1.0).
+- Q0319 answered (0876): upgrades start the ramp higher (added per hit).
