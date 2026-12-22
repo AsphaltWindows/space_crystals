@@ -3258,3 +3258,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0852: Bike back to ground-only mortar (reverts 0832/0834); Raptor air again (reverts 0840).
 - 0853: Bike unguided rockets, ground only (corrects 0852's mortar).
 - 0854: Bike ground-only mortar (replaces 0853). Syndicate AA to solve separately.
+- 0855: Bike mortar blast 48 su (matches Grenadier).
