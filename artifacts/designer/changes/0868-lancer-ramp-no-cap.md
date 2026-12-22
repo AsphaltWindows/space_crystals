@@ -5,7 +5,7 @@
 - **Docs**: `factions/colonists/units/lancer.md` (AttackAttributes); `systems/mechanics/damage_ramp.md` (Parameters); `systems/units.md > Light vehicle relationships > Damage`
 
 ## What changed and why
-The user decided the Lancer's per-hit ramp (1, 2, 3, …) has **no cap**. Its damage keeps climbing as long as the beam holds without a break.
+The user decided the Lancer's per-hit ramp (1, 2, 3, …) has **no cap**, "at this point" (it may be revisited). Its damage keeps climbing as long as the beam holds without a break.
 
 Designer note for later review: against a target that can't break the beam, such as a structure or a slow, unturning vehicle, damage grows without limit. At one hit every 0.5 s (placeholder), hit 40 comes after 20 s and does 40.
 
