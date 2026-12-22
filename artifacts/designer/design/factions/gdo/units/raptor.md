@@ -15,7 +15,7 @@ GDO light missile vehicle produced at the Factory — a Humvee-like wheeled vehi
 ## AttackAttributes:
 - AttackType: HeadDisjointed (homing missiles — track the target, cannot miss)
 - TargetDomain: Universal (ground and air) (user, 2026-12-22: restored; Ground 2026-12-18 to 12-22)
-- TargetType: **AoE** (user, 2026-12-22: **homing area damage**; was single target): each missile bursts on its target. **Domain of the burst** (designer reading, as the Rocketman's locked missiles): fired at an air unit it hits only air units; at a ground target, only ground objects. Damage and radius: **to set** (user: "we'll cover it after").
+- TargetType: **AoE** (user, 2026-12-22: **homing area damage**; was single target): each missile bursts on its target. **Domain of the burst** (designer reading, as the Rocketman's locked missiles): fired at an air unit it hits only air units; at a ground target, only ground objects. **Damage 40 total over AoERadius 24 su** (user, 2026-12-22; Q0317): about 12.7 to a light infantry unit fully inside.
 - Damage, Range, ProjectileSpeed, timings: placeholders below
 
 ## Transport - none (does not carry infantry)
@@ -30,6 +30,6 @@ Role vs Rocketman: both fire missiles at ground and air; the main difference is 
 - **Upgrades per level** (designer placeholders, 2026-12-13): +2 Damage (Missile Weapons); +1 / +1 armour (Vehicle Plating).
 - FixedTurnRadiusMovement: MinimumTurnRadius 80 su; ForwardMaxSpeed **10 su/frame** (very fast); ForwardAcceleration 1; ReverseMaxSpeed 3; ReverseAcceleration 0.5; Deceleration 1.
 - Turret TurnRate 10°/frame.
-- Attack: Damage 14; Range **5 grid units** (user, 2026-12-22: light vehicle ranges Lancer 2, Seeker 4, Raptor 5, Assault Bike 6, placed on the infantry ladder: systems/units.md > Light vehicle relationships; was 6); MinRange 0; ProjectileSpeed 14 su/frame; Aim 4, Firing 2, Cooldown 4, Reload 22 frames (one missile per 32 frames).
+- Attack: Damage **40** total over **AoERadius 24 su** (user, 2026-12-22; homing area burst; was 14 single target); Range **5 grid units** (user, 2026-12-22: light vehicle ranges Lancer 2, Seeker 4, Raptor 5, Assault Bike 6, placed on the infantry ladder: systems/units.md > Light vehicle relationships; was 6); MinRange 0; ProjectileSpeed 14 su/frame; Aim 4, Firing 2, Cooldown 4, Reload 22 frames (one missile per 32 frames).
 - Cost: Factory, 100 Space Crystals, 240 frames.
 - ObjectInterfaceState: BasicCombatUnitInterfaceState.
