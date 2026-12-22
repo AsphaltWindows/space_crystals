@@ -47,7 +47,7 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
   - **Designer ideas prepared for next session (suggestions only, nothing decided):**
     - Raptor → **ground only decided (0840)**; striker idea still open: homing, high damage per missile, slow reload, longest range (6), narrow arc. This drops GDO's surplus anti-air (concern 1) and contrasts with the Seeker's steady low damage.
     - Lancer → **decided (0838): beam ramps up on one target**, replacing damage by distance. Any break resets (0839). Open: ramp size and speed (numbers later).
-    - Warden → split later (e.g. make it switch modes, or drop one weapon).
+    - Warden → **decided (0850)**: unguided antimatter torpedoes at air and ground; missile salvo removed.
     - Resulting square: Seeker generalist, Raptor anti-vehicle, Bike raider plus AA, Lancer sustained duelist.
   - **Speed flag to raise**: vehicle speeds were never re-tiered after the infantry speed-up, and they still read in su/frame at 16 fps. Seeker 8 = 128 su/s, Raptor/Lancer 10 = 160, Bike 12 = 192. So the light vehicles are now **no faster than infantry** (Grenadier/Agent 192; Rocketman/Gunner 128).
 - **On-screen size** (2026-12-17): our light infantry is about 66 across the screen, against about 38 Marines in Brood War. The user finds it 'still annoying' but chose to **leave it until playtesting** (2026-12-17). Options laid out: B fewer grid units across (24/22/20; vertical fit of sight/range 7 is the catch), C bigger infantry (e.g. 27→34 / 41→48; crowding, blast radii, Recruit gap fix), or a mix. Raising NativePixelsPerTile (96/128) only adds sharpness at 1440p/4K, not size. The user: it can be re-rendered later from the models and concept art if needed.
