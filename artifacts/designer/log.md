@@ -3272,3 +3272,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0866: Seeker 5 dmg; Raptor homing AoE; Lancer ramp per hit 1,2,3…
 - 0867: Damage Ramp per hit for both Demolisher and Lancer.
 - 0868: Lancer ramp no cap.
+- 0869: Seeker cycle 0.53125 s (Militant phases, Reload 7/32). Q0316–Q0318 logged.

@@ -294,7 +294,7 @@ Considerations the user wants kept in mind (not rules):
     - **Turning radius** (larger = wider turns): Assault Bike >> Raptor > Seeker (Lancer: n/a).
   - Readings (designer): the **Bike** is the quickest in everything forward (speed, getting up to speed, stopping) but turns widest and reverses slowest, though it gets to its low reverse speed quickly; the **Seeker** reverses fastest and turns tightest; the **Lancer** is fast once going but slow to get going and very slow to stop (it drifts).
 - **Toughness** (user, 2026-12-22): MaxHP **Raptor 130** > **Seeker 115** > **Assault Bike 85**; **Lancer 85 HP + 20 Shields**. PointArmor 1 each (unchanged so far); FullArmor follows the area rule (systems/units.md > FullArmor).
-- **Damage** (user, 2026-12-22): **Seeker 5 per bullet** (can't miss); **Raptor: homing area damage** (numbers to set); **Assault Bike: non-homing area damage** (the mortar; numbers to set); **Lancer: ramps per uninterrupted hit, 1, 2, 3, …, no cap**.
+- **Damage** (user, 2026-12-22): **Seeker 5 per bullet** (can't miss), one every **0.53125 s** (the Militant's phases with Reload 7/32 s; about 9.4 per second); **Raptor: homing area damage** (numbers to set); **Assault Bike: non-homing area damage** (the mortar; numbers to set); **Lancer: ramps per uninterrupted hit, 1, 2, 3, …, no cap**.
 - **Range** (user, 2026-12-22; grid units, on the infantry ladder, systems/units.md > Infantry relationships > Base range and speed tiers > Ranges): **Assault Bike 6** (as the Slinger (Missile); still longer than the Grenadier's 5) > **Raptor 5** (as the Grenadier and Gunner) > **Seeker 4** (as the Guard and the Rifle forms) > **Lancer 2** (as the Agent; it must close in).
 
 ## LightInfantry
