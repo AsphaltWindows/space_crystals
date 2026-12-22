@@ -1,0 +1,253 @@
+     Running unittests src/lib.rs (target/debug/build/sc_ai/c506cd09e0fc6908/out/sc_ai-c506cd09e0fc6908)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/ai.rs (target/debug/build/sc_ai/ba9adb0cf76c3709/out/ai-ba9adb0cf76c3709)
+test games::computers_attack_only_buildings_they_know ... FAILED
+test result: FAILED. 22 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 22.36s
+     Running unittests src/lib.rs (target/debug/build/sc_sim/69b1acbb94787154/out/sc_sim-69b1acbb94787154)
+test augmentation::tests::a_recruit_s_stats_at_explicit_levels ... FAILED
+test combat::phases::tests::tail_disjointed::a_target_that_walks_off_the_spot_during_firing_dodges ... FAILED
+test combat::projectiles::homing::tests::a_homing_missile_follows_a_target_that_walks_off_and_hits_it ... FAILED
+test combat::projectiles::golden::golden_area_attacks_with_test_throwers ... FAILED
+test defs::colonists::units::psion::tests::the_psion_follows_the_design ... FAILED
+test defs::cults::units::recruit::tests::the_recruit_follows_the_design ... FAILED
+test defs::syndicate::structures::vehicle_assembly::tests::the_vehicle_assembly_follows_the_design ... FAILED
+test movement::follow::tests::a_drone_creeping_along_a_wall_makes_progress_and_never_gives_up ... FAILED
+test disable::tests::a_disabled_vehicle_stops_dead_and_fires_at_nothing_for_exactly_its_time_but_takes_damage ... FAILED
+test orders::turret::tests::a_move_s_own_lock_is_dropped_the_tick_the_enemy_is_inside_min_range ... FAILED
+test orders::turret::tests::an_attack_s_lock_is_kept_through_the_back_off_from_its_target_and_another_enemy_in_reach_is_ignored ... FAILED
+test riot_shield::tests::the_effects_follow_the_mode ... FAILED
+test sim::cast_on::tests::a_cast_range_is_from_the_casters_centre ... FAILED
+test vision::memory::tests::a_moved_footprint_is_seen_gone_from_its_old_place ... FAILED
+test vision::sight::tests::a_listed_kind_sees_farther ... FAILED
+test vision::sight::tests::an_existing_eye_grows_at_once ... FAILED
+test vision::sight::tests::another_player_s_or_a_neutral_unit_s_sight_is_unchanged ... FAILED
+test vision::tests::a_disc_of_tiles ... FAILED
+test vision::tests::a_tile_back_in_sight_stays_visible ... FAILED
+test vision::tests::explored_rows_round_trip ... FAILED
+test vision::tests::only_owned_objects_with_sight_give_vision ... FAILED
+test vision::tests::overlapping_sources_count_each ... FAILED
+test vision::tests::the_check_finds_drift ... FAILED
+test vision::tests::the_fog_delay_and_the_reveals_are_hashed ... FAILED
+test vision::tests::updates_change_only_what_moved ... FAILED
+test result: FAILED. 1401 passed; 25 failed; 3 ignored; 0 measured; 0 filtered out; finished in 1.00s
+     Running tests/perf.rs (target/debug/build/sc_sim/be8737bcd4072622/out/perf-be8737bcd4072622)
+test result: ok. 0 passed; 0 failed; 29 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reach_inset/main.rs (target/debug/build/sc_sim/78af9fc21bace71e/out/reach_inset-78af9fc21bace71e)
+test attack_behind_friends::no_room::eight_sabres_on_a_deployment_center_give_up_and_take_it_up_again ... FAILED
+test attack_behind_friends::no_room::in_a_narrow_passage_the_second_row_gives_up_the_chase ... FAILED
+test result: FAILED. 4 passed; 2 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.77s
+     Running tests/rules.rs (target/debug/build/sc_sim/a716aca0b6cd07cc/out/rules-a716aca0b6cd07cc)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+     Running tests/sim_air.rs (target/debug/build/sc_sim/b57792232ff29899/out/sim_air-b57792232ff29899)
+test airfield::braking::a_hornet_drifts_to_rest_by_drag_alone_and_a_ground_hover_unit_brakes ... FAILED
+test holding::evacuation::evacuees_appear_inside_the_footprint_whatever_stands_round_it ... FAILED
+test holding::evacuation::no_evacuee_lands_on_ground_it_cant_stand_on ... FAILED
+test holding::evacuation::ten_recruits_appear_on_the_armorys_tiles_at_once_then_spread ... FAILED
+test transport::boarding::a_guard_walks_after_a_transport_driving_away_and_boards_it_on_its_way ... FAILED
+test transport::surfacing::while_it_surfaces_its_spot_holds_a_guard_back_until_it_is_up ... FAILED
+test result: FAILED. 214 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.28s
+     Running tests/sim_combat.rs (target/debug/build/sc_sim/51c5de7c463d3686/out/sim_combat-51c5de7c463d3686)
+test assault_bike_min_range::an_assault_bike_backing_off_from_its_attack_s_target_keeps_its_lock_on_it_and_its_arc_allows_it_no_shot ... FAILED
+test attack_move_own_movement::several_rejections_are_judged_again_within_the_budget ... FAILED
+test behaviours_attack::an_attacker_stops_when_its_centre_is_its_range_from_the_targets_edge ... FAILED
+test behaviours_attack::a_target_lost_in_the_fog_ends_the_attack_where_the_unit_stands ... FAILED
+test behaviours_attack::an_enemy_back_in_view_is_engaged_by_the_idle_unit ... FAILED
+test behaviours_idle::an_idle_unit_chases_within_its_leash_and_returns ... FAILED
+test behaviours_idle::own_and_neutral_units_are_never_picked_and_a_move_doesnt_engage ... FAILED
+test behaviours_patrol::a_queued_patrol_starts_from_where_the_order_before_it_ended ... FAILED
+test behaviours_patrol::two_failed_patrol_legs_in_a_row_end_the_patrol ... FAILED
+test behaviours_travel::a_followed_enemy_lost_in_the_fog_ends_the_follow_where_the_unit_stands ... FAILED
+test behaviours_travel::a_new_order_ends_a_follow ... FAILED
+test behaviours_travel::a_move_to_a_unit_follows_it ... FAILED
+test behaviours_patrol::a_patrol_cycles_and_engages ... FAILED
+test combat_phases::a_target_leaving_range_cancels_the_aim_and_the_unit_goes_after_it ... FAILED
+test combat_phases::a_new_order_interrupts_aiming ... FAILED
+test combat_phases::out_of_range_the_unit_closes_in_and_in_range_it_attacks ... FAILED
+test starting_exploration::an_old_replay_without_the_option_replays_to_its_recorded_hash ... FAILED
+test unit_orders::an_order_replaces_the_queue_and_a_queued_one_waits_its_turn ... FAILED
+test target_lost::after_an_attack_lost_in_the_fog_the_unit_goes_on_to_its_queued_move ... FAILED
+test unit_orders::hold_stays_put_until_a_new_order_replaces_it ... FAILED
+test unit_orders::stop_halts_the_unit_where_it_is ... FAILED
+test target_lost::after_a_follow_lost_in_the_fog_the_unit_goes_on_to_its_queued_order ... FAILED
+test fog_delay::a_short_gap_in_sight_keeps_the_attack_and_the_follow ... FAILED
+test result: FAILED. 198 passed; 23 failed; 3 ignored; 0 measured; 0 filtered out; finished in 9.71s
+     Running tests/sim_construction.rs (target/debug/build/sc_sim/2dd42b660603d2f8/out/sim_construction-2dd42b660603d2f8)
+test production::exit::five_units_appear_half_inside_the_exit_side_and_walk_out ... FAILED
+test production::portals::a_bio_portal_rallied_behind_it_sends_its_units_round_by_the_nearer_end_of_its_arc ... FAILED
+test production::portals::a_sabre_takes_480_frames_at_the_bio_portal_and_walks_straight_out ... FAILED
+test research::level_three::level_3_amounts_follow_on_every_unit_with_its_augmentation ... FAILED
+test research::neutral::a_defeated_players_drone_keeps_low_latency_control_when_it_turns_neutral ... FAILED
+test research::neutral::a_defeated_players_units_keep_their_research_when_they_turn_neutral ... FAILED
+test research::retroactive::walking_units_take_their_new_speed_from_the_next_tick ... FAILED
+test research::retroactive::level_1_raises_an_enhanced_constitution_recruits_max_hp_from_plus_20_to_plus_40_and_its_hp_by_20 ... FAILED
+test research::retroactive::improved_metabolism_level_1_lowers_max_hp_and_caps_hp_of_its_units_with_both_too ... FAILED
+test result: FAILED. 231 passed; 9 failed; 1 ignored; 0 measured; 0 filtered out; finished in 7.05s
+     Running tests/sim_cults.rs (target/debug/build/sc_sim/6444b8646b82be4e/out/sim_cults-6444b8646b82be4e)
+test altar::orders::both_gives_a_recruit_55_max_hp_4_damage_a_speed_of_2_3_and_14_ticks_of_firing_for_50_space_crystals ... FAILED
+test altar::orders::improved_metabolism_caps_a_hurt_recruit_s_hp_and_never_kills ... FAILED
+test altar::orders::w_q_q_gives_the_first_militant_in_enhanced_constitution_for_25_space_crystals_in_96_ticks ... FAILED
+test augmentation::stats::a_recruit_s_amounts_follow_its_augmentations ... FAILED
+test augmentation::stats::armed_infantry_get_only_the_max_hp_and_the_speed ... FAILED
+test augmentation::stats::a_recruit_with_improved_metabolism_walks_faster ... FAILED
+test augmentation::kinds::a_recruit_trained_into_infantry_keeps_its_augmentations ... FAILED
+test bastion::ride::infantry_board_it_while_it_drives ... FAILED
+test cathedral::disciple::a_disciple_keeps_its_recruit_s_damage_and_gets_only_the_max_hp_and_speed_parts ... FAILED
+test augmentation::raw_reads::no_code_reads_a_unit_s_stats_past_the_accessors ... FAILED
+test gunner::a_peacekeeper_walking_across_the_line_of_fire_is_hit ... FAILED
+test hand_of_heaven::hull::its_own_infantryman_in_the_way_of_its_hull_stops_it_then_steps_aside ... FAILED
+test mirage::queue::an_inspired_disciple_s_illusions_move_at_its_speed_and_lose_the_buff_with_it ... FAILED
+test prayer_mobile::inspire::inspire_next_to_recruits_they_move_and_punch_faster_for_10_s ... FAILED
+test prayer_mobile::inspire::a_militant_moves_and_attacks_faster_too_and_a_recast_restarts_the_10_s ... FAILED
+test shrine::saves::a_game_with_casts_goes_on_alike_after_a_save_and_in_a_replay ... FAILED
+test result: FAILED. 215 passed; 16 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.39s
+     Running tests/sim_economy.rs (target/debug/build/sc_sim/af90ec8a7713f5ee/out/sim_economy-af90ec8a7713f5ee)
+test agent_gathering::trips::one_agent_trips_follow_the_table_at_every_distance ... FAILED
+test gathering::trip::one_drone_carries_loads_of_eight_from_the_patch_to_the_node ... FAILED
+test gathering_rules::drop_offs::a_node_destroyed_in_combat_reassigns_the_drone_returning_to_it_in_the_tick_it_dies ... FAILED
+test agent_gathering::trips::incomes_from_two_grid_units_on_follow_the_table ... FAILED
+test recruit_gathering::rules::recruits_mine_one_patch_together_and_unload_together ... FAILED
+test recruit_gathering::trips::a_recruit_mines_for_16_frames_and_unloads_for_4 ... FAILED
+test gathering_soak::four_drones_gather_for_five_minutes_without_a_hitch ... FAILED
+test resources_block::units_path_around_a_crystal_field ... FAILED
+test recruit_gathering::crowds::recruits_mining_a_patch_facing_a_long_side_use_three_lanes ... FAILED
+test recruit_gathering::jam::four_recruits_on_one_patch_starve_one_another_by_turns ... FAILED
+test result: FAILED. 137 passed; 10 failed; 33 ignored; 0 measured; 0 filtered out; finished in 6.07s
+     Running tests/sim_game.rs (target/debug/build/sc_sim/4669abfe8523d420/out/sim_game-4669abfe8523d420)
+test design_citations::copies::comments_copy_no_design ... FAILED
+test result: FAILED. 223 passed; 1 failed; 7 ignored; 0 measured; 0 filtered out; finished in 3.48s
+     Running tests/sim_gdo_colonists.rs (target/debug/build/sc_sim/a9fa8f6b50878b84/out/sim_gdo_colonists-a9fa8f6b50878b84)
+test bunker::garrison::four_peacekeepers_side_by_side_ordered_in_together_all_go_in ... FAILED
+test campus_research::improved_communications::with_improved_communications_the_raptor_and_the_twister_see_2_farther_and_the_operator_as_far ... FAILED
+test colonists::a_drone_accelerates_to_four_space_units_a_frame ... FAILED
+test colonists_research::drone_mining::a_recruits_and_an_agents_loads_stay_as_they_were ... FAILED
+test colonists_research::low_latency::low_latency_control_raises_the_three_kinds_top_speeds_a_fifth ... FAILED
+test defense_system::turret::every_missile_hits_a_running_peacekeeper ... FAILED
+test factory::raptor::it_hits_a_running_peacekeeper_from_range_6_every_2_seconds ... FAILED
+test factory::raptor::its_turret_holds_its_target_while_the_hull_drives_and_turns_under_it ... FAILED
+test psion::a_psion_has_the_designs_stats ... FAILED
+test riot_shield::a_raised_shield_halves_the_speed ... FAILED
+test psion::it_walks_up_and_strikes_once_every_16_frames ... FAILED
+test riot_shield::raising_and_lowering_take_the_toggle_time ... FAILED
+test riot_shield::toggle::the_type_switches_at_the_press ... FAILED
+test riot_shield::toggle::while_the_shield_goes_up_or_down_the_unit_is_slow_and_does_not_attack ... FAILED
+test result: FAILED. 423 passed; 14 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.18s
+     Running tests/sim_golden.rs (target/debug/build/sc_sim/97299deaeb1f0960/out/sim_golden-97299deaeb1f0960)
+test golden::golden_choke_group_move ... FAILED
+test golden::golden_attack_move_battle ... FAILED
+test golden::golden_colonists_lancer ... FAILED
+test golden::golden_colonists_plasma_turret ... FAILED
+test golden::golden_colonists_observer ... FAILED
+test golden::golden_colonists_slinger ... FAILED
+test golden::golden_colonists_tech_buildings ... FAILED
+test golden::golden_colonists_shield_battery ... FAILED
+test golden::golden_colonists_transporter ... FAILED
+test golden::golden_cults_altar ... FAILED
+test golden::golden_colonists_opening ... FAILED
+test golden::golden_colonists_warden ... FAILED
+test golden::golden_cults_garrison ... FAILED
+test golden::golden_cults_air ... FAILED
+test golden::golden_cults_prayer_mobile ... FAILED
+test golden::golden_colonists_psion ... FAILED
+test golden::golden_cults_shrine ... FAILED
+test golden::golden_cults_shroud ... FAILED
+test golden::golden_cults_mirage ... FAILED
+test golden::golden_cults_research ... FAILED
+test golden::golden_cults_pilgrim ... FAILED
+test golden::golden_cults_temple ... FAILED
+test golden::golden_duel_3v3 ... FAILED
+test golden::golden_fog_chase ... FAILED
+test golden::golden_cults_vehicles ... FAILED
+test golden::golden_colonists_carrier ... FAILED
+test golden::golden_cults_bastion ... FAILED
+test golden::golden_gdo_anti_air ... FAILED
+test golden::golden_gdo_bunker ... FAILED
+test golden::golden_gdo_airlift ... FAILED
+test golden::golden_gdo_air ... FAILED
+test golden::golden_gdo_mines ... FAILED
+test golden::golden_gdo_drones ... FAILED
+test golden::golden_colonists_vs_gdo ... FAILED
+test golden::golden_hand_of_heaven ... FAILED
+test golden::golden_riot_shield ... FAILED
+test golden::golden_start_jitter ... FAILED
+test golden::golden_patrol ... FAILED
+test golden::golden_gdo_labs ... FAILED
+test golden::golden_syndicate_grenade ... FAILED
+test golden::golden_syndicate_air ... FAILED
+test golden::golden_syndicate_null_chamber ... FAILED
+test golden::golden_syndicate_burrow ... FAILED
+test golden::golden_syndicate_sludge ... FAILED
+test golden::golden_gdo_vehicles ... FAILED
+test golden::golden_gdo_supplies ... FAILED
+test golden::golden_gdo_opening ... FAILED
+test golden::golden_syndicate_transport ... FAILED
+test golden::golden_cults_opening ... FAILED
+test golden::golden_syndicate_opening ... FAILED
+test golden::golden_cults_vs_syndicate ... FAILED
+test golden::golden_syndicate_vs_gdo ... FAILED
+test result: FAILED. 16 passed; 52 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.79s
+     Running tests/sim_movement.rs (target/debug/build/sc_sim/9f9e243917306017/out/sim_movement-9f9e243917306017)
+test group_destinations::a_single_unit_goes_to_the_click_as_before ... FAILED
+test group_destinations::a_mixed_group_strings_out_and_its_fast_units_arrive_first ... FAILED
+test movement_collision::passing::a_blocked_agent_steps_fully_sideways_by_its_own_width ... FAILED
+test movement_collision::passing::an_idle_unit_in_the_way_steps_aside_if_it_is_the_movers_own ... FAILED
+test movement_collision::paths::an_object_spawned_on_the_path_forces_exactly_one_repath ... FAILED
+test movement_collision::crowds::twenty_units_go_through_a_choke ... FAILED
+test movement_drag::flight::a_drone_accelerates_to_eight_brakes_and_lands_on_its_goal ... FAILED
+test movement_drag::flight::a_drone_gets_close_to_its_top_speed_in_a_second_and_a_quarter ... FAILED
+test movement_drag::flight::a_drone_stopped_in_full_flight_brakes_to_a_stop ... FAILED
+test movement_drag::momentum::a_teleported_drone_starts_again_from_rest ... FAILED
+test movement_drag::terrain::a_drone_pressed_against_a_wall_creeps_away_along_it ... FAILED
+test movement_drag::terrain::a_drone_that_meets_a_wall_at_speed_loses_all_its_velocity ... FAILED
+test movement_drag::terrain::a_drone_crosses_rugged_terrain_at_half_speed ... FAILED
+test movement_separate::a_stack_of_idle_units_on_one_point_separates_within_the_bound ... FAILED
+test movement_yield::give_up::a_unit_blocked_for_less_than_the_stuck_time_carries_on_without_re_routing ... FAILED
+test movement_crowds::eighteen_walk_through_eighteen_idle ... FAILED
+test movement_yield::yielding::a_shielded_unit_yields_at_its_speed_and_a_unit_that_cant_move_never_yields ... FAILED
+test movement_yield::yielding::an_idle_drone_making_way_slides_aside_without_a_stride ... FAILED
+test movement_yield::yielding::an_idle_peacekeeper_making_way_turns_and_strides_aside ... FAILED
+test path_knowledge::collision::a_structure_appearing_in_front_of_a_unit_stops_it_at_once ... FAILED
+test queued_group_destinations::a_mixed_line_queued_north_and_back_turns_at_different_times_and_ends_in_its_line ... FAILED
+test queued_group_destinations::a_unit_killed_mid_route_leaves_the_others_spots_unchanged ... FAILED
+test unit_moves::a_straight_move_takes_ceil_distance_over_speed_ticks ... FAILED
+test unit_moves::queued_moves_are_visited_in_order ... FAILED
+test result: FAILED. 169 passed; 24 failed; 6 ignored; 0 measured; 0 filtered out; finished in 32.56s
+     Running tests/sim_syndicate.rs (target/debug/build/sc_sim/74467e6bcdb30547/out/sim_syndicate-74467e6bcdb30547)
+test null_chamber::buff::with_urgency_a_buffed_guard_plays_its_stride_a_fifth_faster ... FAILED
+test popup::blocking::a_lowered_popup_is_walked_over ... FAILED
+test popup::blocking::a_raised_popup_blocks_a_walker ... FAILED
+test popup::blocking::its_owners_idle_unit_over_it_is_pushed_off_and_it_rises ... FAILED
+test sludge::slow::a_guard_whose_box_reaches_into_the_trail_but_whose_centre_stays_out_is_not_slowed ... FAILED
+test sludge::slow::a_peacekeeper_crossing_the_trail_moves_at_0_6_of_its_speed_in_it_and_for_2_s_after ... FAILED
+test sonic_grenade::out_of_range_the_grenadier_walks_into_range_then_throws ... FAILED
+test tunnel_network::crowds::twenty_guards_file_in_without_pausing ... FAILED
+test tunnel_network::crowds::units_come_out_unhindered_while_others_go_in ... FAILED
+test tunnel_network::rally::ejected_units_take_the_tunnels_rally_point_as_they_come_out ... FAILED
+test tunnel_network::saves::a_game_with_units_inside_goes_on_alike_after_a_save_and_in_a_replay ... FAILED
+test result: FAILED. 285 passed; 11 failed; 3 ignored; 0 measured; 0 filtered out; finished in 7.12s
+     Running unittests src/lib.rs (target/debug/build/space_crystals/287dbbb2cb6b38f0/out/space_crystals-287dbbb2cb6b38f0)
+test command_ui::interface::tests::cathedral::an_illusion_greys_its_spells ... FAILED
+test result: FAILED. 583 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 1.69s
+     Running unittests src/main.rs (target/debug/build/space_crystals/6a3e781685f244b0/out/space_crystals-6a3e781685f244b0)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/game.rs (target/debug/build/space_crystals/32112f6ce2844f44/out/game-32112f6ce2844f44)
+test client::qa::qa_commands_apply_at_their_ticks_and_the_overlay_shows_the_paths ... FAILED
+test commands::detection::an_undetected_mine_shows_nothing_and_a_detected_one_is_a_target ... FAILED
+test commands::mirage::f_casts_mirage_and_only_its_owner_tells_the_illusions_apart ... FAILED
+test commands::right_click::shift_right_clicks_queue_and_plain_ones_replace ... FAILED
+test commands::rocketman_ui::shift_r_after_a_move_queues_a_lock_on_a_structure ... FAILED
+test commands::shield_orders::only_the_unshielded_peacekeepers_carry_out_an_attack ... FAILED
+test commands::shield_orders::shielded_peacekeepers_follow_an_enemy_that_the_guards_attack ... FAILED
+test fog_memory::area_attacks::a_revealed_shooters_projectile_at_your_object_shows_only_over_your_visible_tiles ... FAILED
+test fog::hidden_enemies_cannot_be_targeted_or_marked ... FAILED
+test fog_memory::shots::a_revealed_attackers_shot_at_a_third_players_hidden_unit_shows_only_over_your_vision ... FAILED
+test fog_memory::shots::a_revealed_attackers_shots_show_from_the_fog_edge_at_your_unit_and_at_a_neutral ... FAILED
+test fog_memory::shots::a_shot_from_an_attacker_not_revealed_shows_from_the_fog_edge ... FAILED
+test fog_memory::shots::a_shot_from_the_fog_reveals_the_shooter_and_shows_only_from_the_fog_edge ... FAILED
+test fog_memory::shots::a_revealed_attackers_shots_at_your_unit_all_show_from_the_fog_edge ... FAILED
+test replay::golden_games_play_back_in_the_client ... FAILED
+test result: FAILED. 653 passed; 15 failed; 0 ignored; 0 measured; 0 filtered out; finished in 80.27s
+     Running tests/tuning.rs (target/debug/build/space_crystals/7f09360b4e49fd2c/out/tuning-7f09360b4e49fd2c)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.29s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

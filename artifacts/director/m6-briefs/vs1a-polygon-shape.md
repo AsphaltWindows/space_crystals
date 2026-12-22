@@ -6,7 +6,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master; its root is the directory your shell starts in (`pwd`), and every path you write starts with it. Seed your build cache from another agent's idle worktree (built at master), then run the shape and blast lib tests as they are, in the background:
-`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a80b69c6136d0a50d/target target && flock /tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/build.lock cargo test --workspace --lib shape 2>&1 | grep -E '^error|FAILED|test result' | head -20`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a7ec91afd19589440/target target && flock /tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/build.lock cargo test --workspace --lib shape 2>&1 | grep -E '^error|FAILED|test result' | head -20`
 
 ## The design (cite locations, never quote)
 Three change entries, each short (`artifacts/designer/changes/`): `0861-assault-bike-trapezoid-silhouette.md` (an isosceles trapezoid, narrow end forward, its centre the bounding box's middle), `0863-lancer-oval-silhouette.md` (a near-ellipse, long axis along the facing), `0862-seeker-raptor-silhouettes.md` (rectangles: nothing new for you). The rule: `systems/units.md > Unit > Silhouette`; blasts: `systems/combat.md > AoEDamage`.
