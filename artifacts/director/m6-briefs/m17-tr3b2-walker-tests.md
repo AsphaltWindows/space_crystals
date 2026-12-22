@@ -1,0 +1,55 @@
+# Task M17-TR3b2: why three walkers' tests fail at 32 frames a second, other than their ticks
+
+Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only: its rules on reading, tests, comments, context and handoff apply (**launch no agents of your own; don't survey**). Don't read `ARCHITECTURE.md`, the plans or other briefs. **You have the map below: read only the lines each edit needs** (`grep -n`, then `sed -n 'A,Bp'`, 20 lines at a time), never a whole file; cut long lines (`| cut -c1-200`); never open a golden's `.json`; grep a run's output, never read it whole. **Run every cargo command with run_in_background**, one at a time, waiting for its notification before the next, its output filtered (`grep -E '^error|^warning|panicked|FAILED|test result' -A7 | head -50`); single tests by name while you work. **Always pass `--workspace`** (`cargo test --workspace --test <target> <filter>`, `cargo test --workspace --lib <filter>`): `-p` resolves features otherwise and rebuilds everything. One cargo command at a time, never two, **each under the machine's build lock** so that another agent's builds and yours take turns: `flock /tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/build.lock cargo …` (the lock file exists; flock only opens it; a run can wait a while for the lock, end your turn as for any cargo run). Your builds are capped at 4 parallel jobs: don't pass `-j` or set `CARGO_BUILD_JOBS`. If the system stops a cargo run for low memory, don't start it again: report at once. While a cargo run is going, end your turn without any hand-back: its notification wakes you. Start no timers or sleeps of your own. Write files only by paths inside your own worktree.
+
+**Hand back only when every goal is done, or when the Director's context message comes; never after your first run alone.**
+
+## Your first command
+Your worktree starts at origin/master; its root is the directory your shell starts in (`pwd`), and every path you write starts with it. Your base is master with three commits on top, none yet on master: the turn in place's, the stuck rule's fix (another agent's, not yours), then the WIP of the agent before you (yours: amend it, never the first two). Cherry-pick them one at a time, seed your build cache from that agent's worktree, and build, in the background:
+`git cherry-pick 0d7d092f8 && git cherry-pick 2dcea497e && git cherry-pick d8db63342 && cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a992b8597e25a84c9/target target && flock /tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/build.lock cargo build --workspace --all-targets -q 2>&1 | grep -E '^(error|warning)' -A7 | head -40`
+
+## The design (cite locations, never quote)
+`core/scale.md > SimulationFrame`: the simulation runs at 32 frames a second, not 16. Every time in the design is in seconds and every rate per second (`> Units in the design docs`): a behaviour holds the same seconds at 32. Your base has the walkers' turn by the fastest sequence with a turn in place, once begun, finished in place (`systems/units.md > StrideMovement > Rules`, Turning; `Mover::turns_in_place`). A question to the design is open on whether a curve may become a turn in place partway (built: it may); if a test of yours turns on it, say so in your report. Your base also has a fix to the stuck rule (`systems/controls/command_behaviors.md > MovingToLocation > Failure`): a unit waiting behind another keeps its own clock when the one ahead began a later leg (`crates/sim/src/movement/stuck.rs`, `shared_progress`, `leg_began`); another agent runs its checks beside you. Read each test's design sections as you need them (cite them by location).
+
+## What you do
+Run each test first (`--ignored`, by name) and take what you see then, not what is written here.
+Each test below was re-timed for 32 frames a second, still failed for a reason other than its ticks, and was ignored with what differs (its `#[ignore = "fails at 32 frames a second: ..."]`). For each test, find the cause in the sim (trace with prints in the test or a scratch test, never committed), and class it:
+- **a value still at 16**: a bare tick count, speed a tick or factor a tick in the sim's code or defs where the design gives seconds (the rule: through `secs`, `per_sec`, `per_sec2`, as the switch converted the rest): convert it;
+- **a per-tick rule whose effect a second depends on the tick's length**, where the design means a rate a second (a decay, a share or a chance a tick: `movement::share_a_tick` and `movement::creep_speed` are how the switch made two such rules hold a second): make it hold a second;
+- **the finer step changing a marginal scene** (a tie broken the other way, a threshold crossed a tick sooner): re-derive the test's expectation from the rule, never loosen it, and un-ignore it;
+- **a behaviour the design leaves open at 32**: a question for the design: describe it (what the rule says, what happens, the options) in your report; never decide it.
+A fix in the sim's code is minimal and has its tests: un-ignore each test it fixes, and run every target the code touches (a fix moves other tests: re-derive each moved one from the rule, or report it).
+
+## Done by the agent before you (in the WIP; run both on your base, which has the stuck fix they were done without, and check their comments)
+- `popup/blocking.rs`, `it_waits_for_a_walker_crossing_it`: un-ignored, a marginal scene re-derived (the walker steps while it turns to the south, then walks a straight line: the check is that line).
+- `production/rally.rs`: un-ignored, the unit ends at the station's north wall: the station's centre is on a tile corner, its four walls equally near, and `nav::reachable_point` (`crates/sim/src/nav/los.rs`) breaks the tie by tile index. Make sure its comment says so (the rule, not "as measured").
+
+## Your tests, in this order
+1. **`crates/sim/tests/movement_yield/yielding.rs`** (about 429, `a_unit_stopped_on_its_sidestep_by_an_idle_one_asks_that_one_on`): the walker veers south from its first ticks (y 160 to 179, against the corridor's south wall), so the scene isn't the one the test describes, and its three asks come from that. The veer is lane seeking (`crates/sim/src/movement/collide/lanes.rs`, `World::lane`): its first step puts unit 2 and the alcove's unit 3 within `lane_look` (96 su). Find whether its first step (6.4 su) and its steering at the start are the turn in place, a value or rule still at 16, or the scene's geometry at the finer step.
+2. **`crates/sim/tests/group_destinations.rs`** (about 120, `a_click_inside_the_box_makes_the_group_converge`): units 5 and 9 of the west column (x 300) end at x 275 and 263, pushed 25 and 37 su west, 105 and 118 su from the click, farther than they started (116). Suspected: friendly yielding's sidesteps (`crates/sim/src/movement/yielding.rs`, `sidestep`; `crates/sim/src/mover/sidestep.rs`, `Sidestep::new`); a longer sidestep budget changed nothing. Trace who pushes them and why they don't come back.
+3. **`crates/sim/tests/tunnel_network/eject.rs`** (about 102, `ten_guards_stream_out_of_the_exit_path`): the crowd at the rally point holds one exit up 69 ticks, where double the old bound is 40 (`factions/syndicate/tunnels.md`, its exits). Not started.
+
+## Goals, in this order (your commit is the WIP, amended after each test, its subject `M17-TR3b: <what you fixed>`)
+1. Each test: its cause and class; the fix and its tests where the class is yours to fix.
+2. **The checks**, once each at the end: every target your fixes touch, whole (`cargo test --workspace --test <target> --no-fail-fast 2>&1 | grep -E '^test .* FAILED|^test result'`; `sim_movement`, `sim_syndicate`, `sim_construction`, `sim_economy` and whatever your fix touches), and `cargo test --workspace --lib --no-fail-fast` when the sim's code changed; `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`. The golden games fail on your base (they are re-recorded later): never re-record one. The stuck fix moves some tests, which the agent beside you re-derives: a test failing in a file you didn't edit isn't yours if your changes are tests only (list it); if you changed the sim's code, the Director sends you the list of the tests the stuck fix moves, and a failure not on it is yours (re-derive it or report it).
+
+## Running beside you
+Other agents work in their own worktrees: the Arena's Tunnels in the client, and the stuck fix's checks (on the same base as yours, less the WIP). Your cargo runs wait for the build lock while theirs run. Edit no test outside your three and the WIP's two but those your fix moves.
+
+## Commit
+Your commit (the third cherry-picked, the WIP), its message ending with:
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Qrai5JsHnms2jUmmNysW69
+Amend only your own commit, never the first two. When the Director's context message comes, amend what you have, `WIP ` at the start of the subject, and report what is left, as a map for the next agent.
+Hand back only when every goal is done, or when the Director's context message comes; never after your first run alone.
+
+## Don't
+- **Code under test**: the sim's code is yours only for a cause classed as a value still at 16 or a per-tick rule, the fix minimal and with its tests. The turn in place (`Mover::turns_in_place`, `crates/sim/src/movement/stride.rs`) and the stuck fix (`crates/sim/src/movement/stuck.rs`) are not yours: a test that turns on either goes in your report. **The defs**, any number in them. **The goldens.** **Other tests** than your three and the WIP's two, but those your fix moves.
+- **The design.** A gap goes in your report. No question numbers, change-entry numbers or phase names in code or comments, and no history words ("now", "was", "before", "no longer", "at 16"): cite design locations only, never quote. Comment lines at most 120 characters.
+- **Paths:** don't write into the main checkout or any other worktree, `/tmp` and the scratchpad included (redirect output only into your worktree's `target/`), or edit anything under `artifacts/`.
+- **Git:** no `reset` of any kind, `checkout --`, `restore`, `clean` or `stash`. To undo a change, edit it back. No interactive git; amend only your own commit.
+- **Processes:** don't kill any (yours included: let a cargo run finish), and don't leave cargo runs going when you report.
+- **The design's numbers**: each value keeps its seconds; never retune one to pass a test. A bound you change is derived from the rule (its terms in the comment), never the run's value plus a margin.
+
+## Report
+At most 14 lines: for each of your three tests, the cause, its class, and the fix (files, functions) or the question (the rule, what happens, the options); each test un-ignored, or still ignored and why; the WIP's two on the stuck fix, and the rally test's comment; the checks, each green or not; your commit's hash.
