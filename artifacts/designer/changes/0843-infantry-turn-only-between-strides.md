@@ -5,7 +5,7 @@
 - **Docs**: `systems/units.md > StrideMovement > Rules` ("Turning only between strides", new; "Turning: the fastest sequence" and its follow-ups kept as superseded)
 
 ## What changed and why
-**This replaces** the curve-or-pivot rule ("the fastest sequence", 0700s; Q0276, Q0278), 0835's "finish a turn in place" and 0841's best-mix turn. Infantry **never turn while striding**. Each frame they pick one option:
+**This replaces** the curve-or-pivot rule ("the fastest sequence", Q0276, Q0278), 0835's "finish a turn in place" and 0841's best-mix turn. Infantry **never turn while striding**. Each frame they pick one option:
 - **Not mid-stride** (standing, or on the frame a stride has just ended):
   - do nothing;
   - just turn;
