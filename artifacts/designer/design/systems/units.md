@@ -280,6 +280,12 @@ Considerations the user wants kept in mind (not rules):
 - **Faster and longer-ranged is a hard counter** (it can kite), unless the slower unit has a way to close: the faster unit's long Aim or Cooldown, a hard-to-hit projectile, or another mechanic.
 - **Colonists Shields** (continuous regeneration) give them a big advantage in **small** fights. Fine and expected. Together with their **fast infantry**, this is why the Colonists should **not** have a **dedicated back-line infantry for ground-against-ground fights** (user, 2026-12-16): their ranged ground options (the Legionnaire's and Slinger's rifle) stay the weaker, clunky ones.
 
+## Light vehicle relationships
+(user, 2026-12-22) The numbers pass for the four **light vehicles**, the **Seeker** (Cults), **Raptor** (GDO), **Assault Bike** (Syndicate) and **Lancer** (Colonists), is done like the infantry's: **orderings first**, then numbers. Standing points from their docs: the Bike is the **fastest wheeled vehicle**, with a wide turning radius; the Seeker is **neither the fastest nor the longest-ranged**; the Raptor is **very fast**; the Lancer is a **fast** light vehicle built to meet the other three head on.
+- **Speed**:
+  - **Every light vehicle is faster than the fastest infantry** (user, 2026-12-22): above **192 su/s** (the Grenadier's and the Agent's).
+  - Their order among themselves: **to set** (the Bike first is fixed).
+
 ## LightInfantry
 Ground infantry unit. Small, responsive, and able to traverse rugged terrain. Receives a damage reduction bonus on rugged terrain. Can be crushed by Tracked Vehicles and Mechs.
 

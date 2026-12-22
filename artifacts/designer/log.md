@@ -3260,3 +3260,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0854: Bike ground-only mortar (replaces 0853). Syndicate AA to solve separately.
 - 0855: Bike mortar blast 48 su (matches Grenadier).
 - 0856: Lancer uses existing Damage Ramp (Demolisher's); Raptor stays homing universal.
+- 0857: light vehicles all faster than fastest infantry (>192 su/s); new Light vehicle relationships section.
