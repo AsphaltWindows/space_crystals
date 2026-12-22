@@ -27,7 +27,7 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- None open (through Q0319, 2026-12-22).
+- Q0320 (not blocking): does a vehicle's own corner turn / a lane shift count as deviation (re-path beyond 1 grid unit)? Options A only unchosen movement / B any (Director proceeding) / C walkers only.
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
