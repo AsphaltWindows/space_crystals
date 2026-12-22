@@ -601,14 +601,17 @@ fn a_one_way_unit_moves_to_an_own_tunnel_instead_of_entering_it() {
     );
 }
 
-/// `systems/mechanics/multiple_weapons.md`: a unit's weapons together decide what it attacks. The Warden's missiles hit
-/// aircraft and its torpedoes ground units, so a right-click on either gives an Attack, where a ground-only unit moves
-/// toward an aircraft.
+/// `systems/mechanics/multiple_weapons.md`: a unit's weapons together decide what it attacks. A unit with an
+/// anti-air weapon and a ground one threatens both domains, so a right-click on either gives an Attack, where a
+/// ground-only unit moves toward an aircraft.
 #[test]
 fn a_right_click_on_an_aircraft_and_on_a_ground_unit_attacks_with_two_weapons() {
-    let warden = combat_unit(sc_sim::combat::weapons_of(ObjectKind::Warden).threat(), true);
-    assert_eq!(unit_right_click(warden, &aircraft()), Some(OrderKind::Attack(id(7))));
-    assert_eq!(unit_right_click(warden, &enemy()), Some(OrderKind::Attack(id(6))));
+    let both = combat_unit(
+        Threat::of(TargetDomain::Air).with(Threat::of(TargetDomain::Ground)),
+        true,
+    );
+    assert_eq!(unit_right_click(both, &aircraft()), Some(OrderKind::Attack(id(7))));
+    assert_eq!(unit_right_click(both, &enemy()), Some(OrderKind::Attack(id(6))));
     assert_eq!(unit_right_click(ARMED, &aircraft()), Some(object(7)));
 }
 

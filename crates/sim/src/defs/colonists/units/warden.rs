@@ -1,7 +1,6 @@
-//! The Warden — `factions/colonists/units/warden.md`: the Heavy Portal's hover vehicle with two antimatter weapons
-//! ([`RECIPE`]), the first unit with Multiple Weapons (`systems/mechanics/multiple_weapons.md`): a homing missile
-//! salvo at aircraft (`systems/mechanics/multi_hit_attacks.md`) and a slow, non-homing torpedo with an area blast at
-//! the ground, Attack Ground included, both from one 360° turret. It slides on DragMovement
+//! The Warden — `factions/colonists/units/warden.md`: the Heavy Portal's hover vehicle with one antimatter weapon
+//! ([`RECIPE`]): a slow, non-homing torpedo with an area blast, fired at aircraft and ground units alike (Attack
+//! Ground included) from a 360° turret. The blast keeps the domain of what it was fired at. It slides on DragMovement
 //! (`crate::movement::drag`) with a high thrust and a high drag: it starts and stops at once and turns slowly.
 //!
 //! Not built: the Exophysics Engine's antimatter upgrades (their research is not in the game).
@@ -16,36 +15,14 @@ use crate::math::PI;
 use crate::player::Faction;
 use crate::units::{SU_PER_GU, per_sec, per_sec2, secs};
 
-/// `factions/colonists/units/warden.md > Antimatter missiles (against air)` and `factions/colonists/units/warden.md > Placeholder stats`.
-pub(crate) const MISSILES: AttackAttrs = AttackAttrs {
-    attack_type: AttackType::HeadDisjointed,
-    target_domain: TargetDomain::Air,
-    target_type: TargetType::SingleTarget,
-    damage: 8.0,
-    range: 6.0,
-    projectile_speed: Some(per_sec(288.0)),
-    aim_ticks: secs(0.125),
-    firing_ticks: secs(0.5),
-    cooldown_ticks: secs(0.125),
-    reload_ticks: secs(1.25),
-    hit_count: 4,
-    hit_interval: secs(0.125) as u8,
-    // `factions/colonists/units/warden.md`: Antimatter Generators
-    // (`factions/colonists/structures/exophysics_engine.md > Research`).
-    upgrade: Some(WeaponUpgrade {
-        line: ResearchLine::AntimatterGenerators,
-        per_level: 1.0,
-    }),
-    ..AttackAttrs::BASE
-};
-
-/// `factions/colonists/units/warden.md > Antimatter torpedoes (against ground)` and `factions/colonists/units/warden.md > Placeholder stats`.
+/// `factions/colonists/units/warden.md > Antimatter torpedoes` and `factions/colonists/units/warden.md > Placeholder
+/// stats`.
 pub(crate) const TORPEDOES: AttackAttrs = AttackAttrs {
     attack_type: AttackType::DoublyDisjointed,
-    target_domain: TargetDomain::Ground,
+    target_domain: TargetDomain::Universal,
     target_type: TargetType::AoE {
         radius: 48.0 / SU_PER_GU,
-        blast: BlastDomain::Attack,
+        blast: BlastDomain::Target,
     },
     damage: 100.0,
     range: 6.0,
@@ -100,8 +77,7 @@ pub(crate) const WARDEN: ObjectDef = ObjectDef {
             turn_angle: 2.0 * PI,
             turn_rate: per_sec(128.0 * PI / 180.0),
         }),
-        attack: Some(MISSILES),
-        second_attack: Some(TORPEDOES),
+        attack: Some(TORPEDOES),
         beacon_capacity_cost: Some(3),
         ..UnitDef::NONE
     }),
@@ -125,7 +101,7 @@ mod tests {
     use super::*;
 
     /// The placeholder stats: a HoverVehicle, 64x48, 180 HP and 120 Shields, armour 1/1, sight 8, 3 Beacon Capacity;
-    /// a 360° turret at 8° a frame; missiles at air and torpedoes at ground; the Heavy Portal's recipe.
+    /// a 360° turret at 8° a frame; torpedoes at air and ground; the Heavy Portal's recipe.
     #[test]
     fn the_warden_follows_the_design() {
         let def = ObjectKind::Warden.def();
@@ -144,14 +120,16 @@ mod tests {
         let turret = unit.turret.expect("its turret");
         assert!((turret.turn_angle - 2.0 * PI).abs() < 1e-6, "360°");
         assert!((turret.turn_rate.to_degrees() - 4.0).abs() < 1e-4);
-        let missiles = unit.attack.expect("its missiles");
-        assert_eq!(missiles.target_domain, TargetDomain::Air);
-        assert_eq!(
-            (missiles.damage, missiles.hit_count, missiles.hit_interval),
-            (8.0, 4, 4)
-        );
-        let torpedoes = unit.second_attack.expect("its torpedoes");
-        assert_eq!(torpedoes.target_domain, TargetDomain::Ground);
+        assert!(unit.second_attack.is_none(), "one weapon");
+        let torpedoes = unit.attack.expect("its torpedoes");
+        assert_eq!(torpedoes.target_domain, TargetDomain::Universal);
+        assert!(matches!(
+            torpedoes.target_type,
+            TargetType::AoE {
+                blast: BlastDomain::Target,
+                ..
+            }
+        ));
         assert_eq!(
             (torpedoes.damage, torpedoes.range, torpedoes.min_range),
             (100.0, 6.0, 1.0)

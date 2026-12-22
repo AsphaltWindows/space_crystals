@@ -1,6 +1,6 @@
 //! A unit with two weapons (`systems/mechanics/multiple_weapons.md`): the test unit is the turret units' Guard
 //! (`combat::turret::testing`) with a 360° turret at 8° a tick and the timings, ranges and types of
-//! `factions/colonists/units/warden.md`'s missiles (Air) and torpedoes (Ground); their Damage is cut so that the
+//! a missile weapon (Air) and a torpedo weapon (Ground) of its own; their Damage is cut so that the
 //! targets live through the tests.
 
 use glam::Vec2;

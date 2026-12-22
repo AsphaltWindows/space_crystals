@@ -394,7 +394,7 @@ mod tests {
             // The torpedoes' +10 is the area total a level (`factions/colonists/units/warden.md`).
             (
                 Warden,
-                vec![(AntimatterGenerators, 1.0), (AntimatterGenerators, 10.0)],
+                vec![(AntimatterGenerators, 10.0)],
                 Some((AdaptivePlating, 1.0, 1.0)),
             ),
             (ShieldBattery, vec![], Some((AdaptivePlating, 1.0, 2.0))),

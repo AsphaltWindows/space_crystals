@@ -112,7 +112,7 @@ as its error.
   Shift-queued after its move, then a Drone with one cast at once; both arrive beside it. In `colonists_demolisher` (to
   2:05, on a test map) a Heavy Portal beside a Structural Analyzer trains a Demolisher, which burns down a Missile
   Turret from beyond its range. In `colonists_warden` (to 1:53, on a test map) a Heavy Portal beside an Exophysics
-  Engine trains a Warden, whose missiles shoot down a Dragonfly and whose torpedo blasts two Peacekeepers together. In
+  Engine trains a Warden, whose torpedoes shoot down a Dragonfly and blast two Peacekeepers together. In
   `colonists_shield_battery` (to 3:20, on a test map) a Heavy Portal beside a Fusion Core and a Structural Analyzer
   trains a Shield Battery, which Overcharges a Lancer under a Peacekeeper's fire, its passive Regeneration Field
   speeding the Shields round it, and holds another Peacekeeper in stasis. In `colonists_psion` (to 1:30, on a test map)

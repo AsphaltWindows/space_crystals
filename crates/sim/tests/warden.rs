@@ -1,17 +1,18 @@
 //! The Warden (`factions/colonists/units/warden.md`): a hover vehicle trained at the Heavy Portal once an Exophysics
-//! Engine stands, with two weapons (`systems/mechanics/multiple_weapons.md`): homing antimatter missiles at aircraft
-//! and slow, area-blasting torpedoes at the ground, from one 360° turret.
+//! Engine stands, with one weapon: slow, unguided, area-blasting torpedoes at aircraft and ground units, from a
+//! 360° turret.
 //!
 //! Player 1 is the Colonists, player 2 the Cults. Units are spawned directly.
 
 use sc_sim::combat::turret_facing;
+use sc_sim::defs::TargetDomain;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, ProductionCommand,
     Reject, SimEvent, SpawnAt, Target, Tick, TilePos, Vec2,
 };
 
-use ObjectKind::{Disciple, EgressNode, ExophysicsEngine, HeavyPortal, Sparrow, Warden};
+use ObjectKind::{Disciple, EgressNode, ExophysicsEngine, HeavyPortal, Sparrow, SupplyChopper, Warden};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -119,17 +120,9 @@ fn a_warden_has_the_designs_stats() {
     let o = t.sim().object(WARDEN).unwrap();
     assert_eq!((o.max_hp(), o.max_shields()), (Some(180.0), Some(120.0)));
     let unit = Warden.def().unit.as_ref().unwrap();
-    let missiles = unit.attack.unwrap();
-    assert_eq!(
-        (
-            missiles.damage,
-            missiles.hit_count,
-            missiles.hit_interval,
-            missiles.range
-        ),
-        (8.0, 4, 4, 6.0)
-    );
-    let torpedoes = unit.second_attack.unwrap();
+    assert!(unit.second_attack.is_none(), "one weapon");
+    let torpedoes = unit.attack.unwrap();
+    assert_eq!(torpedoes.target_domain, TargetDomain::Universal);
     assert_eq!(
         (torpedoes.damage, torpedoes.range, torpedoes.min_range),
         (100.0, 6.0, 1.0)
@@ -272,20 +265,55 @@ fn hit_ids(t: &TestSim) -> Vec<(Tick, ObjectId)> {
         .collect()
 }
 
-/// Four homing missiles a salvo, two frames apart, at an aircraft.
+/// A torpedo hits an aircraft that hovers where it was fired at, and the burst keeps the domain of its target: a
+/// ground unit under the burst is not hit (`factions/colonists/units/warden.md`, Weapons).
 #[test]
-fn four_homing_missiles_fly_at_an_aircraft() {
+fn a_torpedo_hits_a_hovering_aircraft_and_spares_the_ground_units_under_it() {
+    let mut t = field()
+        .spawn(SupplyChopper, Some(P2), east(4.0, 0.0))
+        .spawn(Disciple, Some(P2), east(4.0, 20.0))
+        .start();
+    t.order_at(2, P1, &[WARDEN], OrderKind::Attack(id(2)), false);
+    t.run(200);
+    let torpedo = launches(&t)[0];
+    assert!(!torpedo.homing && torpedo.target == Some(id(2)), "{torpedo:?}");
+    let hits: Vec<ObjectId> = hit_ids(&t)
+        .iter()
+        .filter(|h| h.0 == torpedo.lands_at)
+        .map(|h| h.1)
+        .collect();
+    assert!(hits.contains(&id(2)), "the hovering aircraft is hit: {hits:?}");
+    let ground = t.sim().object(id(3)).unwrap().pos;
+    assert!(ground.distance(torpedo.to) < 48.0, "the Disciple is inside the burst");
+    assert!(!hit_ids(&t).iter().any(|h| h.1 == id(3)), "no hit on the ground unit");
+}
+
+/// An aircraft that keeps flying is outside the burst when the torpedo lands: it flies on at its speed for the
+/// torpedo's flight, farther than the burst's radius.
+#[test]
+fn a_flying_aircraft_dodges_a_torpedo() {
     let mut t = field().spawn(Sparrow, Some(P2), east(4.0, 0.0)).start();
-    t.order_at(1, P1, &[WARDEN], OrderKind::Attack(id(2)), false);
-    t.run(80);
-    let shots = launches(&t);
-    assert!(shots.len() >= 4, "{shots:?}");
-    let salvo = &shots[..4];
-    assert!(salvo.iter().all(|s| s.homing && s.target == Some(id(2))), "{salvo:?}");
-    assert!(salvo.windows(2).all(|p| p[1].at == p[0].at + 4), "{salvo:?}");
-    t.run(20);
-    let hits = hit_ids(&t).iter().filter(|&&(_, o)| o == id(2)).count();
-    assert!(hits >= 4, "four hits of the salvo: {hits}");
+    t.order_at(
+        1,
+        P2,
+        &[id(2)],
+        OrderKind::Move(Target::Point(Vec2::new(400.0 + 4.0 * GU, 20.0))),
+        false,
+    );
+    t.order_at(2, P1, &[WARDEN], OrderKind::Attack(id(2)), false);
+    for _ in 0..100 {
+        if !launches(&t).is_empty() {
+            break;
+        }
+        t.step();
+    }
+    let torpedo = *launches(&t).first().expect("it fires");
+    t.run_until(torpedo.lands_at);
+    let off = t.sim().object(id(2)).unwrap().pos.distance(torpedo.to);
+    assert!(off > 48.0, "the aircraft flew on out of the burst: {off} su off");
+    let (tick, _, radius) = blasts(&t)[0];
+    assert_eq!((tick, radius), (torpedo.lands_at, 48.0));
+    assert!(!hit_ids(&t).iter().any(|h| h.1 == id(2)), "the aircraft was not hit");
 }
 
 /// At a ground unit it fires a slow torpedo that doesn't home, to where the target stood, and blasts a 48 su radius: a
@@ -350,58 +378,6 @@ fn attack_ground_fires_a_torpedo_at_a_point() {
     let (tick, at, _) = blasts(&t)[0];
     assert_eq!(tick, torpedo.lands_at);
     assert!(at.distance(spot) < 1.0);
-}
-
-/// With an aircraft and a ground unit near, it fires on one at a time: the weapon follows the target, the turret
-/// re-aims on a switch, and each weapon keeps its own reload.
-#[test]
-fn the_target_picks_the_weapon_and_each_weapon_keeps_its_reload() {
-    let mut t = field()
-        .spawn(Sparrow, Some(P2), east(3.0, 0.0))
-        .spawn(Disciple, Some(P2), east(-3.0, 0.0))
-        .start();
-    let weapon = |t: &TestSim| t.sim().object(WARDEN).unwrap().attack.as_ref().unwrap().weapon;
-    let aim = |t: &TestSim| turret_facing(t.sim().object(WARDEN).unwrap()).unwrap();
-    // The bearing from the Warden to an object: the aircraft moves, so no fixed angle.
-    let bearing = |t: &TestSim, who: u32| {
-        let d = t.sim().object(id(who)).unwrap().pos - t.sim().object(WARDEN).unwrap().pos;
-        sc_sim::math::atan2(d.y, d.x)
-    };
-    t.order_at(2, P1, &[WARDEN], OrderKind::Attack(id(2)), false);
-    t.run(60);
-    let salvo = launches(&t);
-    assert_eq!(salvo.len(), 4, "{salvo:?}");
-    assert_eq!(weapon(&t), 0);
-    assert!(
-        turn_between(aim(&t), bearing(&t, 2)) < 3.0,
-        "the turret on the aircraft: {}",
-        aim(&t).to_degrees()
-    );
-    let first = salvo[0].at;
-    let now = t.sim().tick();
-    t.order_at(now + 1, P1, &[WARDEN], OrderKind::Attack(id(3)), false);
-    t.run(120);
-    assert_eq!(weapon(&t), 1, "the torpedoes for the ground unit");
-    assert!(
-        turn_between(aim(&t), bearing(&t, 3)) < 3.0,
-        "the turret swung round to the ground unit"
-    );
-    let torpedoes: Vec<Launch> = launches(&t).into_iter().filter(|l| !l.homing).collect();
-    assert!(!torpedoes.is_empty());
-    let now = t.sim().tick();
-    t.order_at(now + 1, P1, &[WARDEN], OrderKind::Attack(id(2)), false);
-    t.run(28);
-    assert_eq!(weapon(&t), 0, "the missiles again for the aircraft");
-    let next = launches(&t)
-        .into_iter()
-        .filter(|l| l.homing)
-        .nth(4)
-        .expect("a second salvo");
-    assert!(
-        next.at >= first + 60,
-        "the missiles' own reload was kept: {} after {first}",
-        next.at
-    );
 }
 
 /// No torpedo at a point inside 1 grid unit: the Warden backs off first and fires only from farther.

@@ -987,7 +987,7 @@ const WARDEN_END: Tick = secs(112.5);
 /// The Warden (`factions/colonists/units/warden.md`): player 1, with a Heavy Portal (1), an Exophysics Engine (2), an
 /// Egress Node (3) and 500 Space Crystals set by a debug command, trains one in tick 3 and, once it is out, sends it in
 /// tick 840 east to within sight of player 2's units, then orders it in tick 1200 to attack the Dragonfly (4) and in
-/// tick 1800 the Peacekeeper (5): the missiles shoot the aircraft down, and a torpedo kills the Peacekeeper. A Missile
+/// tick 1800 the Peacekeeper (5): a torpedo shoots the aircraft down, and another kills the Peacekeeper. A Missile
 /// Turret (6) far off keeps player 2 in the game. At the end the Warden (7) stands and the two are destroyed. There is
 /// one Peacekeeper, not two: at 75 MaxHP (`systems/units.md > Infantry relationships > Toughness`) two of them outlast
 /// the torpedo's blast long enough to shoot the Warden down first, so the one is the least setup that keeps the point.
