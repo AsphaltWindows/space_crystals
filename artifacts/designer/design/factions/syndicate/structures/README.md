@@ -11,7 +11,7 @@ Complete list of Syndicate structures. "Tier" is the Tier Requirement checked ag
 | Optics Lab | Expansion | Tunnel | 1 | — | Laser weaponry tech; researches Laser Weapons, Refract, High-Density Batteries, Precision Collimators |
 | Chemical Plant | Expansion | Tunnel | 1 | — | Explosives and propulsion tech; researches Explosive Weapons, Pressurized Tanks, Concussive Charges |
 | Vault | Expansion | Tunnel | 1 | Hideout | Equipment storage for re-arming forces |
-| Vehicle Assembly | Expansion | Tunnel | 2 | Chemical Plant | Ground vehicle production |
+| Vehicle Assembly | Expansion | Tunnel | 2 | — (Chemical Plant requirement lifted, 2026-12-22) | Ground vehicle production |
 | Forge | Expansion | Tunnel | 2 | Vehicle Assembly | Advanced alloys and materials; researches Combat Suits, Armored Chassis, Hardened Fuselages (armour) |
 | Null Chamber | Expansion | Tunnel | 2 | Hideout | Shielded crystal consumption; manned units exiting the Tunnel Network get a temporary buff, **Insight** (detection, sight; damage reduction with Premonition, infantry speed with Urgency) |
 | Aerospace Assembly | Expansion | Tunnel | 3 | Forge | Aviation and orbital (satellite) production |

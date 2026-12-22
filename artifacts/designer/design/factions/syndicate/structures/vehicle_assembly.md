@@ -6,7 +6,7 @@ Produces (2026-11-25): **Assault Bike**, **Shadebringer** (requires a Vault), **
 
 ## Entity Type - Structure Type (Underground)
 ## Tier Requirement - 2
-## TechPrerequisite - player owns at least one Chemical Plant (anywhere in the Tunnel Network)
+## TechPrerequisite - **none** beyond its Tier Requirement (user, 2026-12-22: the Chemical Plant requirement is lifted, so the Syndicate's vehicles, the Assault Bike among them, no longer wait on the explosives building; was: player owns at least one Chemical Plant)
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Size 3x3; MaxHP 600; PointArmor 6, FullArmor 54 (underground expansion, n = 6); Cost 250 Space Crystals; Build Time 480 frames (30 seconds).

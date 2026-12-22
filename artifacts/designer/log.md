@@ -3254,3 +3254,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Q0314 answered (0848): Arena repairs free+counted; refunds net.
 - Q0315 answered (0849): deviation tolerance 8 su, full re-path beyond 1 GU (Director proposed 2).
 - 0850: Warden single weapon, unguided torpedoes vs air and ground.
+- 0851: Vehicle Assembly no longer requires a Chemical Plant.
