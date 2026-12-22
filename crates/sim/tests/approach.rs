@@ -367,12 +367,12 @@ fn lancer_and(x: i32, y: i32) -> TestSim {
 }
 
 /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, turning in place: the Lancer, the Recruit
-/// 3 tiles off its side, in Range, 90° off its heading, turns where it stands at its TurnRate, 22.5° a tick, till part
+/// 2 tiles off its side, in Range, 90° off its heading, turns where it stands at its TurnRate, 22.5° a tick, till part
 /// of the Recruit is in its 30° arc (72°, in ticks 1 to 4), and first hits it in tick 7, after its Aim. It never
 /// moves.
 #[test]
 fn a_lancer_with_a_target_in_range_off_its_side_turns_on_the_spot_till_it_is_in_its_arc_and_fires() {
-    let mut t = lancer_and(8, 13);
+    let mut t = lancer_and(8, 12);
     let from = t.pos(1);
     let seen_ = until_it_fires(&mut t, 200);
     assert!((6..=8).contains(&fired(&t)), "it fired in tick {}", fired(&t));
@@ -384,30 +384,32 @@ fn a_lancer_with_a_target_in_range_off_its_side_turns_on_the_spot_till_it_is_in_
 /// way there: the Lancer, the Recruit 8 tiles ahead and 4 aside, out of Range, drives straight at it from tick 1 (a
 /// chase), turning to face it in that tick and never back. A chase at a target standing still is the fallback's own
 /// move, the fastest way there: a tile's way pays for getting up to speed and for its stop at its end. It brakes as
-/// the Recruit comes into its Range (Pursuit braking) and first hits it in tick 77, facing it squarely, on
-/// 318 su of straight way.
+/// the Recruit comes into its Range (Pursuit braking: 80 ticks of chase, then 19 of a braking point) and first hits
+/// it in tick 103, facing it squarely, on
+/// 446 su of straight way.
 #[test]
 fn a_lancer_with_a_target_ahead_and_aside_out_of_range_drives_straight_at_it_and_fires_facing_it() {
     let mut t = lancer_and(16, 6);
     let from = t.pos(1);
     let seen_ = until_it_fires(&mut t, 300);
-    assert!((76..=78).contains(&fired(&t)), "it fired in tick {}", fired(&t));
+    assert!((102..=104).contains(&fired(&t)), "it fired in tick {}", fired(&t));
     let goals: Vec<MoveGoal> = seen_.iter().map(|s| s.goal).collect();
     let chase = MoveGoal::Object { id: id(2), reach: 0.0 };
+    let goal_runs = runs(&goals);
     assert!(
-        goals.iter().all(|&goal| goal == chase),
-        "it drove at the Recruit from tick 1: {:?}",
-        runs(&goals)
+        matches!(goal_runs[..], [(first, 80), (MoveGoal::Point(_), 19), (MoveGoal::None, _)] if first == chase),
+        "it drove at the Recruit from tick 1, then braked to a stop: {:?}",
+        goal_runs
     );
     assert!(turned_one_way(&seen_, 0.0), "it turned one way only");
     let line = t.pos(1).distance(from);
-    assert!((300.0..340.0).contains(&line), "it drove 318 su: {line:.0}");
+    assert!((430.0..470.0).contains(&line), "it drove 446 su: {line:.0}");
     assert!(
         driven(&seen_, from) < 1.02 * line,
         "its way was straight: {:.0} su",
         driven(&seen_, from)
     );
-    assert!(reach(&t, 1, 2) <= 4.0 * SU_PER_GU, "it fired from within its Range");
+    assert!(reach(&t, 1, 2) <= 2.0 * SU_PER_GU, "it fired from within its Range");
     let off = bearing(&t, 1, 2);
     assert!(
         off.abs() < 1.0,

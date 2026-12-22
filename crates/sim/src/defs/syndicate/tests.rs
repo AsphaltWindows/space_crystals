@@ -175,7 +175,7 @@ fn tech_tree_rows() -> Vec<(String, String)> {
         .take_while(|line| line.starts_with('|'))
         .map(|line| {
             let cells: Vec<&str> = line.split('|').map(str::trim).collect();
-            let requires = if cells[5] == "—" { "" } else { cells[5] };
+            let requires = if cells[5].starts_with("—") { "" } else { cells[5] };
             (cells[1].to_owned(), requires.to_owned())
         })
         .collect();

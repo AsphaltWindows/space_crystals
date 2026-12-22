@@ -98,18 +98,13 @@ fn the_expand_menu_shows_nine_expansion_slots_and_then_the_turret() {
     );
     assert_eq!(why_text(&without_a_lab, slot(2, 2)), Some("Requires an Optics Lab"));
     assert_eq!(press(&without_a_lab, slot(2, 2)), SlotPress::Nothing);
-    // The Vehicle Assembly's gate greys it the same way: a Tier 1 Tunnel, and no Chemical Plant owned; and the Forge's
+    // The Vehicle Assembly's gate greys it the same way: a Tier 1 Tunnel; and the Forge's
     // and the Aerospace Assembly's theirs: a Tunnel below Tier 2 or 3, and no Vehicle Assembly or Forge owned; and the
     // Null Chamber's: a Tunnel below Tier 2, and no Hideout owned; and the Vault's: no Hideout owned.
     let tier = |kind, tier| (Reject::TierRequirement { kind, tier }, "This Tunnel's tier is too low");
     let gates = [
         (slot(0, 3), VAULT, (Reject::Requires(HIDEOUT), "Requires a Hideout")),
         (slot(1, 0), VEHICLE_ASSEMBLY, tier(VEHICLE_ASSEMBLY, 2)),
-        (
-            slot(1, 0),
-            VEHICLE_ASSEMBLY,
-            (Reject::Requires(CHEMICAL_PLANT), "Requires a Chemical Plant"),
-        ),
         (slot(1, 1), FORGE, tier(FORGE, 2)),
         (
             slot(1, 1),

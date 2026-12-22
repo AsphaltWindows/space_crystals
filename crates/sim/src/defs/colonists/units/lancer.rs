@@ -55,7 +55,7 @@ pub(crate) const LANCER: ObjectDef = ObjectDef {
             target_domain: TargetDomain::Ground,
             target_type: TargetType::SingleTarget,
             damage: 9.0,
-            range: 4.0,
+            range: 2.0,
             aim_ticks: secs(0.0625),
             firing_ticks: secs(0.0625),
             cooldown_ticks: secs(0.0625),
@@ -94,7 +94,7 @@ mod tests {
 
     /// The placeholder stats: a HoverVehicle, 48x32, 60 HP and 40 Shields, armour 1/1, sight 7, 2 Beacon Capacity;
     /// DragMovement of equilibrium 10 su a frame; a 30° turret turning 12° a frame; a ground-only beam of 9 falling to
-    /// 3 over 4 grid units, one hit every 8 frames. Its Heavy Portal entry is the first of its list.
+    /// 3 over 2 grid units, one hit every 8 frames. Its Heavy Portal entry is the first of its list.
     #[test]
     fn the_lancer_follows_the_design() {
         let def = ObjectKind::Lancer.def();
@@ -127,7 +127,7 @@ mod tests {
         );
         assert_eq!(
             (attack.damage, attack.falloff, attack.range, attack.min_range),
-            (9.0, Some(Falloff { min_damage: 3.0 }), 4.0, 0.0)
+            (9.0, Some(Falloff { min_damage: 3.0 }), 2.0, 0.0)
         );
         assert_eq!(
             (

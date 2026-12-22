@@ -49,7 +49,7 @@ pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
         }),
         underground: true,
         expansion: Some(VEHICLE_ASSEMBLY_EXPANSION),
-        requires: &[ObjectKind::ChemicalPlant],
+        requires: &[],
         ..StructureDef::NONE
     }),
     ..ObjectDef::NONE
@@ -114,8 +114,9 @@ mod tests {
     use super::*;
     use crate::defs::syndicate::tests::assert_expansion;
 
-    /// The stat block: an underground structure, 3×3, MaxHP 600, the expansions' 6 / 54, behind a
-    /// Chemical Plant; a Tier 2 Tunnel's for 250 Space Crystals in 480 frames, from 10% of its MaxHP. Its four recipes,
+    /// The stat block: an underground structure, 3×3, MaxHP 600, the expansions' 6 / 54, with no
+    /// prerequisite structure; a Tier 2 Tunnel's for 250 Space Crystals in 480 frames, from 10% of its MaxHP. Its four
+    /// recipes,
     /// in its panel's order, each with its unit's TechPrerequisite; live, its production the Hideout's
     /// into the Tunnel Network, with the Assault Bike's, the Shadebringer's and the Subterranean
     /// Transport's, the Laser Battery's.
@@ -128,7 +129,7 @@ mod tests {
             start_hp: 0.1,
         };
         let kind = ObjectKind::VehicleAssembly;
-        assert_expansion(kind, "Vehicle Assembly", 3, 600.0, &[ObjectKind::ChemicalPlant]);
+        assert_expansion(kind, "Vehicle Assembly", 3, 600.0, &[]);
         assert_eq!(VEHICLE_ASSEMBLY_EXPANSION, expansion);
         let structure = kind.def().structure.as_ref().unwrap();
         assert_eq!(structure.expansion, Some(expansion), "a Tier 2 Tunnel builds it");

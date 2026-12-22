@@ -20,8 +20,8 @@ const HIT: f32 = 13.0;
 const HALF_ARC: f32 = 30.0 * math::PI / 180.0;
 /// One degree, radians: `tuning::combat::Combat::facing_tolerance`.
 const DEGREE: f32 = math::PI / 180.0;
-/// Range 6 grid units, space units: from the Raptor's centre to the target's shape (`combat::range_distance`).
-const RANGE: f32 = 6.0 * 64.0;
+/// Range 5 grid units, space units: from the Raptor's centre to the target's shape (`combat::range_distance`).
+const RANGE: f32 = 5.0 * 64.0;
 /// Pursuit braking's margin inside the Range (`systems/controls/command_behaviors.md > AttackingObject > Algorithm`
 /// step 4): a sixteenth of a second at the Raptor's top speed of 160 su a second
 /// (`tuning::orders::Orders::pursuit_margin_ticks`).
@@ -97,8 +97,8 @@ impl Moment {
 }
 
 /// [`field`] with the Raptor at (300, 1400) and the Peacekeeper `start` degrees north of its facing, in its Range (from
-/// its centre, `systems/combat.md > Range Measurement`) and sight: 400 su off less the Raptor's extent along the line
-/// to it (24 su straight ahead, about 28 at 20° off its facing), some 360 su from its centre to the Peacekeeper's edge.
+/// its centre, `systems/combat.md > Range Measurement`) and sight: 336 su off less the Raptor's extent along the line
+/// to it (24 su straight ahead, about 28 at 20° off its facing), some 296 su from its centre to the Peacekeeper's edge.
 /// In tick 2 the Peacekeeper, turned that way first ([`TestSim::face`]), runs off `run` degrees north
 /// of east and the Raptor attacks it. Runs until the Peacekeeper dies, within 600 ticks; returns the game and each
 /// tick of the chase.
@@ -107,7 +107,7 @@ fn chase(start: f32, run: f32) -> (TestSim, Vec<Moment>) {
     let line = math::facing_vector(-start.to_radians());
     // Its 48 × 32 su Silhouette, facing east: half of each side along the line.
     let extent = 24.0 * line.x.abs() + 16.0 * line.y.abs();
-    let pk = from + line * (400.0 - extent);
+    let pk = from + line * (336.0 - extent);
     let mut t = field(from, pk);
     t.face(PK_ID.0, -run.to_radians());
     let to = pk + math::facing_vector(-run.to_radians()) * 1600.0;
@@ -125,28 +125,28 @@ fn chase(start: f32, run: f32) -> (TestSim, Vec<Moment>) {
     (t, moments)
 }
 
-/// The Raptor hits a running Peacekeeper at Range 6 every 2 seconds, its turret tracking while the hull drives. The
-/// Peacekeeper, 376 su ahead of it, runs off 10° north of east in its strides, 2 su a tick on average; the Raptor, its
+/// The Raptor hits a running Peacekeeper at Range 5 every 2 seconds, its turret tracking while the hull drives. The
+/// Peacekeeper, 312 su ahead of it, runs off 10° north of east in its strides, 2 su a tick on average; the Raptor, its
 /// target in Range and arc and running off, drives after it from the start (pursuit braking: braking would let it run
 /// past the Range less the [`MARGIN`]), and launches on the move in tick 13 (Aiming 8 and Firing 4 from the order's
 /// tick), then one missile every 64 frames (Cooldown 8 and Reload 44 on), each with the Peacekeeper about the margin
-/// inside its Range of 6 grid units (the Raptor holds it there). It keeps up, driving after the Peacekeeper (more than
+/// inside its Range of 5 grid units (the Raptor holds it there). It keeps up, driving after the Peacekeeper (more than
 /// 300 su by the fourth launch) and turning after it, its turret on the Peacekeeper every tick from its first Aiming
-/// on. Each missile, closing on the running Peacekeeper at about 5 su a tick, hits 77 or 78 frames after its launch
+/// on. Each missile, closing on the running Peacekeeper at about 5 su a tick, hits 65 or 66 frames after its launch
 /// (24 su less flight than from the Peacekeeper's edge, the Raptor's reach being measured from its centre, some 5 ticks
 /// shorter; the Peacekeeper's strides, `systems/units.md > StrideMovement`, vary the distance), for 13 each, and the
 /// sixth kills it (MaxHP 75).
 #[test]
-fn it_hits_a_running_peacekeeper_from_range_6_every_2_seconds() {
+fn it_hits_a_running_peacekeeper_from_range_5_every_2_seconds() {
     let (t, moments) = chase(0.0, 10.0);
     let launched: Vec<Tick> = launches(&t).iter().map(|&(tick, _)| tick).collect();
     assert_eq!(launched[..4], [13, 77, 141, 205], "one every 2 seconds");
     assert_eq!(
         hits_on(&t, PK_ID),
-        [91, 154, 219, 283, 347, 411].map(|tick| (tick, RAPTOR_ID, HIT)),
-        "78, 77, 78, 78, 78 and 78 frames after each launch"
+        [79, 142, 207, 271, 334, 399].map(|tick| (tick, RAPTOR_ID, HIT)),
+        "66, 65, 66, 66, 65 and 66 frames after each launch"
     );
-    assert_eq!(died(&t, PK_ID), Some(411), "the sixth kills it");
+    assert_eq!(died(&t, PK_ID), Some(399), "the sixth kills it");
     for moment in moments.iter().filter(|moment| moment.launched) {
         assert!(
             (RANGE - MARGIN - 4.0..=RANGE - MARGIN + 4.0 + STRIDE_AHEAD).contains(&moment.distance),
@@ -173,7 +173,7 @@ fn it_hits_a_running_peacekeeper_from_range_6_every_2_seconds() {
     assert!(moments.iter().any(|moment| moment.speed >= 2.5), "it drove");
 }
 
-/// Its turret, tracking while the hull drives: the Peacekeeper 20° north of the Raptor's facing, 372 su off, runs off
+/// Its turret, tracking while the hull drives: the Peacekeeper 20° north of the Raptor's facing, 308 su off, runs off
 /// 45° north of east, facing its way. The Raptor's turret turns the 20° onto it at its 5° a tick; the Raptor sets off
 /// after it in tick 11, as soon as braking would let it run past the Range less the [`MARGIN`] (pursuit braking: the
 /// Peacekeeper's long steps in ticks 10 to 13, `systems/units.md > StrideMovement`, carry it off), and the first
@@ -267,45 +267,52 @@ fn its_turret_holds_its_target_while_the_hull_drives_and_turns_under_it() {
     assert!(facing < -30.0 * DEGREE, "its hull turned: {}", facing.to_degrees());
 }
 
-/// The Raptor (facing east) and player 2's Sparrow (`factions/cults/units/sparrow.md`) 200 su off, within its Range,
-/// spawned in tick 1, which has run; the Raptor is [`RAPTOR_ID`], the Sparrow [`PK_ID`].
-fn over_the_raptor(auto_targeting: bool) -> TestSim {
-    let mut t = ScenarioBuilder::new(&flat(40, 30))
-        .faction(P1, Faction::Gdo)
-        .faction(P2, Faction::Cults)
-        .spawn(ObjectKind::DeploymentCenter, Some(P1), tile(2, 2))
-        .spawn(ObjectKind::DeploymentCenter, Some(P2), tile(34, 2))
-        .start();
-    if !auto_targeting {
-        t.without_auto_targeting();
+/// A Raptor opens fire at 5 grid units and not beyond (`factions/gdo/units/raptor.md > AttackAttributes`; Range 5):
+/// ordered onto a standing Peacekeeper whose shape is within 320 su of its centre it launches from where it stands, in
+/// tick 13; onto one beyond 320 su it first drives toward it, and has left its place by tick 10.
+#[test]
+fn it_opens_fire_at_5_grid_units_and_not_beyond() {
+    let from = Vec2::new(300.0, 1400.0);
+    for (centres, in_range) in [(300.0, true), (370.0, false)] {
+        let mut t = field(from, from + Vec2::new(centres, 0.0));
+        let apart = shape(&t, RAPTOR_ID).range_to(&shape(&t, PK_ID));
+        assert_eq!(
+            apart <= RANGE,
+            in_range,
+            "{apart} su from its centre to the Peacekeeper's shape"
+        );
+        t.at(2, P1, order(&[RAPTOR_ID], OrderKind::Attack(PK_ID)));
+        t.run_until(10);
+        let moved = object(&t, RAPTOR_ID).pos.distance(from) > 0.5;
+        assert_eq!(moved, !in_range, "{centres} su off");
+        if in_range {
+            t.run_until(14);
+            assert_eq!(launches(&t), [(13, RAPTOR_ID)], "a launch from where it stood");
+        }
     }
-    let at = Vec2::new(900.0, 900.0);
-    t.spawn_unit_at(1, RAPTOR, P1, at)
-        .spawn_unit_at(1, ObjectKind::Sparrow, P2, at + Vec2::new(200.0, 0.0));
-    t.run_until(1);
-    t
 }
 
-/// `factions/gdo/units/raptor.md > AttackAttributes`: its missiles hit the ground only, so an order to attack an
-/// aircraft is refused as a target it can't hit (`Reject::CannotHit`).
+/// A Raptor attacks and hits an aircraft with its homing missiles (`factions/gdo/units/raptor.md > AttackAttributes`:
+/// ground and air): given an Attack on a Sparrow 4 grid units off, it launches at it and hits it.
 #[test]
-fn an_order_to_attack_an_aircraft_is_refused() {
-    let t = over_the_raptor(false);
-    assert_eq!(
-        gate(&t, P1, order(&[RAPTOR_ID], OrderKind::Attack(PK_ID))),
-        Err(Reject::CannotHit(PK_ID))
-    );
-}
-
-/// An idle Raptor with an aircraft in its Range never acquires it nor fires, over ten seconds (160 frames).
-#[test]
-fn an_idle_raptor_ignores_an_aircraft_overhead() {
-    let mut t = over_the_raptor(true);
-    t.run_until(1 + 160);
-    assert!(t.sim().object(PK_ID).is_some(), "the Sparrow still flies");
+fn it_attacks_and_hits_an_aircraft_with_its_homing_missiles() {
+    let sparrow = ObjectId(5);
+    let from = Vec2::new(300.0, 1400.0);
+    let mut t = field(from, Vec2::new(1800.0, 1400.0));
+    t.spawn_unit_at(2, ObjectKind::Sparrow, P2, from + Vec2::new(256.0, 0.0));
+    t.run_until(2);
+    assert_eq!(object(&t, sparrow).kind, ObjectKind::Sparrow);
+    t.at(3, P1, order(&[RAPTOR_ID], OrderKind::Attack(sparrow)));
+    t.run_until(120);
     assert!(
-        launches(&t).iter().all(|&(_, by)| by != RAPTOR_ID),
-        "{:?}",
-        launches(&t)
+        launches(&t).iter().any(|&(_, shooter)| shooter == RAPTOR_ID),
+        "it launched"
+    );
+    let hits = hits_on(&t, sparrow);
+    assert!(!hits.is_empty(), "it hit the aircraft");
+    assert!(
+        hits.iter()
+            .all(|&(_, shooter, damage)| shooter == RAPTOR_ID && damage > 0.0),
+        "{hits:?}"
     );
 }

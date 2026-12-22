@@ -44,4 +44,12 @@ mod tests {
         let at = at_reach(ObjectKind::Guard, Vec2::new(100.0, 50.0), Vec2::new(2.0, 0.0), 1.0);
         assert_eq!(at, Vec2::new(483.0, 50.0));
     }
+
+    /// A Raptor's (Range 5) and a Lancer's (Range 2) reach is their sight part (SightRange 7 less 1 grid unit), the
+    /// larger of it and the Range (`factions/gdo/units/raptor.md > AttackAttributes`), not a number listed for them.
+    #[test]
+    fn the_raptors_and_the_lancers_reach_follows_their_sight_beyond_the_range() {
+        assert_eq!(acquisition_reach(ObjectKind::Raptor), 384.0);
+        assert_eq!(acquisition_reach(ObjectKind::Lancer), 384.0);
+    }
 }

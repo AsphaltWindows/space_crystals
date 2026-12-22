@@ -415,7 +415,7 @@ mod tests {
             .faction(P1, Faction::Colonists)
             .faction(P2, Faction::Cults)
             .spawn(ObjectKind::Lancer, Some(P1), SpawnAt::Point(Vec2::new(352.0, 480.0)))
-            .spawn(ObjectKind::Seeker, Some(P2), SpawnAt::Point(Vec2::new(532.0, 480.0)))
+            .spawn(ObjectKind::Seeker, Some(P2), SpawnAt::Point(Vec2::new(462.0, 480.0)))
             .build();
         assert_eq!(style_of(ObjectKind::Lancer), ShotStyle::HeldBeam);
         let mut t = TestSim::new(scenario);

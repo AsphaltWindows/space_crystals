@@ -623,7 +623,7 @@ No commands: Generator (GN), Extraction Plate (EP), Industrial Powerplant (IP), 
 | W → W | OL | Build Optics Lab | place it |
 | W → E | CP | Build Chemical Plant | place it |
 | W → R | VT | Build Vault | place it; Requires a Hideout |
-| W → A | VA | Build Vehicle Assembly | place it; Requires a Chemical Plant; needs a Tier 2 Tunnel |
+| W → A | VA | Build Vehicle Assembly | place it; needs a Tier 2 Tunnel |
 | W → S | FE | Build Forge | place it; Requires a Vehicle Assembly; needs a Tier 2 Tunnel |
 | W → D | NC | Build Null Chamber | place it; Requires a Hideout; needs a Tier 2 Tunnel |
 | W → F | AA | Build Aerospace Assembly | place it; Requires a Forge; needs a Tier 3 Tunnel |

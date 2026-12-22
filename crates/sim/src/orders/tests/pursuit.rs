@@ -322,7 +322,7 @@ fn the_hand_of_heaven_turns_its_hull_to_a_target_out_of_its_arc_standing() {
 /// `factions/colonists/units/lancer.md > TurretAttributes`), and fires once the prey is in its arc.
 #[test]
 fn a_standing_lancer_turns_its_hull_to_a_target_in_range_out_of_its_arc() {
-    assert!(!out_of_arc(ObjectKind::Lancer, 200.0), "it went toward the target");
+    assert!(!out_of_arc(ObjectKind::Lancer, 120.0), "it went toward the target");
 }
 
 /// A Laser Battery, mobile (a TrackedVehicle, its turret's arc narrow), attacking a building it stands alongside, in

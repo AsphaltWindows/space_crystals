@@ -1475,42 +1475,45 @@ pub(crate) fn carrier() -> Game {
                         log.produced
                     );
                 }
-                // Boarding: Talons A and B Enter it. The Raptor's missiles hit the ground only
-                // (`factions/gdo/units/raptor.md > AttackAttributes`), so it never fires at a Talon or the Carrier:
-                // the Talons stay where they were left. At the Enter (tick 4500) all four fly to the Carrier and
-                // board on reaching it (`factions/colonists/units/carrier.md > Carrying Talons`), each once, in the
-                // order they arrive: 6, 7, 16, 15.
+                // Boarding: Talons A and B Enter it; the re-entry's order is set by where the Raptor's stop after its
+                // first shot leaves the Talons. The Raptor, the only unit here that plans its way to a firing position
+                // (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4), fires at 6 and then
+                // chases it, goes idle past its acquisition reach and its leash, and later acquires the Carrier. Its
+                // stop at the firing position is by drag alone (`systems/units.md > DragMovement`): it holds still
+                // there, with no drift on. At the Enter (tick 4500) all four fly to it and board on reaching it
+                // (`factions/colonists/units/carrier.md > Carrying Talons`), each once, in the order they arrive: 7,
+                // 16, 15, 6.
                 let boarded = [
                     (2722, 15),
-                    (2884, 6),
-                    (3129, 7),
+                    (2925, 6),
+                    (3063, 7),
                     (3522, 16),
-                    (4558, 6),
-                    (4579, 7),
-                    (4601, 16),
-                    (4620, 15),
+                    (4517, 7),
+                    (4625, 16),
+                    (4676, 15),
+                    (4724, 6),
                 ];
                 assert_eq!(log.boarded, boarded);
                 // Charged one at a time, in the order they boarded (`... > Service aboard`): 15, 6 and 7, then after
-                // the re-entry 6, then 16 and 15: 7, next in line, is launched uncharged 1 tick before its charge would
-                // end (the second stream below), and 16 starts charging as it leaves; each 256 ticks (8 s) after the
-                // one before.
+                // the re-entry 7, 16, 15 and 6, 7 charging from its boarding; each 256 ticks
+                // (8 s) after the one before.
                 // The charge takes the Carrier's `charge_frames` of 8 s; the first, 15, starts on boarding.
                 let charge = secs(8.0);
-                let left = secs(157.625) + secs(0.5);
                 let charged = [
                     (first_talon + charge, 15),
                     (first_talon + 2 * charge, 6),
                     (first_talon + 3 * charge, 7),
-                    (4813, 6),
-                    (left + charge, 16),
-                    (left + 2 * charge, 15),
+                    (4772, 7),
+                    (4772 + charge, 16),
+                    (4772 + 2 * charge, 15),
+                    (4772 + 3 * charge, 6),
                 ];
                 assert_eq!(log.charged, charged);
-                // Repair aboard: none is seen, as no Talon loses HP: the Raptor can't hit one.
+                // Repair aboard: none is seen, as 15 never loses HP: once the Carrier exists the Raptor fires only at
+                // it, and no Talon loses HP.
                 assert_eq!((log.hurt, log.repaired), (false, None));
                 // The launches (`... > Launch Talons`): on the Raptor, every Talon in a stream, the Charged ones
-                // overcharged and 16, mid-charge, not; on the Peacekeeper, 6 Charged and 7 mid-charge, not, in the
+                // overcharged and 16, mid-charge, not; on the Peacekeeper, 7 and 16, both Charged by then, in the
                 // order they boarded, and the stream stops as the Peacekeeper leaves P1's sight.
                 // The first stream starts at its order's tick (115.625 s), one Talon per `launch_interval` of 0.5 s;
                 // the second at its order's (157.625 s).
@@ -1521,23 +1524,25 @@ pub(crate) fn carrier() -> Game {
                     (stream + gap, 6, true),
                     (stream + 2 * gap, 7, true),
                     (stream + 3 * gap, 16, false),
-                    (second, 6, true),
-                    (second + gap, 7, false),
+                    (second, 7, true),
+                    (second + gap, 16, true),
                 ];
                 assert_eq!(log.launched, launched);
-                // The stopped launch: 15 and 16 stay aboard; the Peacekeeper lives, out of P1's sight.
-                assert_eq!(log.stopped, Some((vec![15, 16], true, false)));
-                // The Raptor dies to the first stream; the Carrier dies (in tick 5846: the Rocketmen see it at their
-                // sight of 7 and shoot it from their Range of 7) over the Rocketmen and throws out 15 and 16,
+                // The stopped launch: 6 and 15 stay aboard; the Peacekeeper lives, out of P1's sight.
+                assert_eq!(log.stopped, Some((vec![6, 15], true, false)));
+                // The Raptor dies to the first stream; the Carrier dies (in tick 5903: the Rocketmen see it at their
+                // sight of 7 and shoot it from their Range of 7) over the Rocketmen and throws out 15 and 6,
                 // both Charged by then, so overcharged (`... > Destroyed`).
-                assert!(log.died.contains(&(3781, 9)), "the Raptor: {:?}", log.died);
-                assert!(log.died.contains(&(5846, 14)), "the Carrier: {:?}", log.died);
-                assert_eq!(log.thrown, [(5846, 16, true), (5846, 15, true)]);
-                // The aura (`factions/colonists/units/carrier.md > Shield Regeneration Aura`): no Talon loses Shields
-                // to the Raptor (it can't hit one), so the Talons regain Shields only at the natural gain outside the
-                // aura: 107 Talon-ticks, none inside it or other; its gain to a Talon short of Shields is the lib test
+                assert!(log.died.contains(&(4103, 9)), "the Raptor: {:?}", log.died);
+                assert!(log.died.contains(&(5903, 14)), "the Carrier: {:?}", log.died);
+                assert_eq!(log.thrown, [(5903, 15, true), (5903, 6, true)]);
+                // The aura (`factions/colonists/units/carrier.md > Shield Regeneration Aura`): the Raptor's hit on 6
+                // (tick 225) is before the Carrier exists, but Dragonfly 8 hits 16 in tick 4046 while it does, so 16
+                // and 6 regain Shields over some ticks while it exists: 165 Talon-ticks at the aura's gain inside it
+                // and 48 at the natural one outside it, none other; its gain to a Talon short of Shields is the lib
+                // test
                 // `sim::holding::service::tests::the_aura_speeds_its_air_units_and_itself_not_a_ground_unit`'s.
-                assert_eq!((log.inside, log.outside, log.odd.as_slice()), (0, 107, &[][..]));
+                assert_eq!((log.inside, log.outside, log.odd.as_slice()), (165, 48, &[][..]));
             });
         },
     }

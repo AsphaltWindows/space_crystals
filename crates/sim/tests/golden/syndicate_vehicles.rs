@@ -2,7 +2,7 @@
 //! `factions/syndicate/units/assault_bike.md`): a Tier 2 Tunnel builds a Vehicle Assembly behind a Chemical Plant,
 //! which trains three Assault Bikes into the Tunnel Network: the first ejected by hand, the other two auto-ejected by a
 //! surface rally point, each out of Side A's exit path; then they shell a group of four Guards on Hold with their
-//! rockets, whose blasts hit the group by the area rule.
+//! mortars, whose blasts hit the group by the area rule.
 
 use std::cell::RefCell;
 
@@ -40,7 +40,7 @@ const ATTACK: Tick = DONE[2] + 120;
 /// The first round lands in this tick, the Bikes closing in until the Guards are in their Range from their centres, and
 /// hits all four Guards: the lead Bike's round lands in it (the next Bike's a tick later), as its Range of 6 brings
 /// it in range first.
-const FIRST_BLAST: Tick = 2683;
+const FIRST_BLAST: Tick = 2755;
 /// The game's last tick: the last Guard falls in tick 3204 to a blast from the Bikes' Range of 6 measured from their
 /// centres, and the game ends a few ticks after, before a round still in flight lands on the Bike that has reached
 /// the point the Guards held.

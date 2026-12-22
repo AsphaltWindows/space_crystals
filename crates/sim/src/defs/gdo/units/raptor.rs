@@ -48,11 +48,11 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
         }),
         attack: Some(AttackAttrs {
             attack_type: AttackType::HeadDisjointed,
-            target_domain: TargetDomain::Ground,
-            // `factions/gdo/units/raptor.md > AttackAttributes`: homing missiles at the ground only, one target each.
+            target_domain: TargetDomain::Universal,
+            // `factions/gdo/units/raptor.md > AttackAttributes`: homing missiles, each at one target.
             target_type: TargetType::SingleTarget,
             damage: 14.0,
-            range: 6.0,
+            range: 5.0,
             projectile_speed: Some(per_sec(224.0)),
             aim_ticks: secs(0.25),
             firing_ticks: secs(0.125),
@@ -87,9 +87,9 @@ mod tests {
     use super::*;
 
     /// The placeholder stats: a WheeledVehicle, 48×32, MaxHP 110, armour 1/1, SightRange 7, Unit Control 2; up to 10 su
-    /// a frame on an 80 su turn radius; a 60° turret turning 10° a frame; a homing missile at ground only, 14 damage
-    /// up to 6 grid units at 14 su a frame, one every 32 frames. Its Factory entry, 100 Space Crystals and 240 frames, is
-    /// live.
+    /// a frame on an 80 su turn radius; a 60° turret turning 10° a frame; a homing missile at ground and air, 14 damage
+    /// up to 5 grid units at 14 su a frame, one every 32 frames. Its Factory entry, 100 Space Crystals and 240
+    /// frames, is live.
     #[test]
     fn the_raptor_follows_the_design() {
         let unit = super::super::assert_stat_block(
@@ -112,13 +112,13 @@ mod tests {
             (attack.attack_type, attack.target_domain, attack.target_type),
             (
                 AttackType::HeadDisjointed,
-                TargetDomain::Ground,
+                TargetDomain::Universal,
                 TargetType::SingleTarget
             )
         );
         assert_eq!(
             (attack.damage, attack.range, attack.projectile_speed),
-            (14.0, 6.0, Some(7.0))
+            (14.0, 5.0, Some(7.0))
         );
         assert_eq!(cycle(&attack), ((8, 4, 8, 44), 64));
         let recipe = Recipe {

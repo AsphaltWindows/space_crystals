@@ -1,6 +1,6 @@
 //! The Vehicle Assembly and the Assault Bike (`factions/syndicate/structures/vehicle_assembly.md`,
 //! `factions/syndicate/units/assault_bike.md`), through the gate, one test binary:
-//! - `building`: a Tier 2 Tunnel builds it behind a Chemical Plant (refused at Tier 1 and without one), for 250 Space
+//! - `building`: a Tier 2 Tunnel builds it with no Chemical Plant (refused at Tier 1), for 250 Space
 //!   Crystals in 960 frames, from 10% of its HP; its armour is the expansions' 6 / 54, and it regenerates 1% of its
 //!   MaxHP a second;
 //! - `production`: it trains the Assault Bike into the Tunnel Network for 125 Space Crystals in 480 frames, Tunnel

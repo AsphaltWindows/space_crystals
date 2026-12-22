@@ -26,34 +26,57 @@ fn hp(t: &TestSim, id: ObjectId) -> f32 {
     object(t, id).hp.expect("destructible")
 }
 
-/// Expand is refused at Tier 1 and without a Chemical Plant (`factions/syndicate/tunnel_menus.md > ExpandMenu`): with
-/// the bank and the place, a Tier 1 Tunnel is refused it for its tier ([`Reject::TierRequirement`], 2), a Tier 2 one
-/// without a Chemical Plant for the Plant ([`Reject::Requires`]); with the Plant at Tier 2 it is taken, and 249 Space
-/// Crystals are too few. Sent anyway, a refused Expand starts nothing and costs nothing.
+/// Expand is refused at Tier 1 and only for its tier (`factions/syndicate/structures/vehicle_assembly.md >
+/// TechPrerequisite`): with the bank and the place, a Tier 1 Tunnel is refused it for its tier
+/// ([`Reject::TierRequirement`], 2); a Tier 2 one with no Chemical Plant at all is taken, and 249 Space Crystals are
+/// too few. Sent anyway, a refused Expand starts nothing and costs nothing.
 #[test]
-fn the_expand_is_refused_at_tier_1_and_without_a_chemical_plant() {
-    let tier_1 = started(plant(), 1);
+fn the_expand_is_refused_at_tier_1_and_needs_no_chemical_plant() {
+    let mut tier_1 = started(base(), 1);
     let refused = Reject::TierRequirement {
         kind: ASSEMBLY,
         tier: 2,
     };
     assert_eq!(gate(&tier_1, P1, expand(T1, VA_AT)), Err(refused), "Tier 1");
-    let mut no_plant = started(base(), 2);
-    let refused = Reject::Requires(ObjectKind::ChemicalPlant);
+    tier_1.at(2, P1, expand(T1, VA_AT));
+    run_checked(&mut tier_1, 2);
+    assert_eq!(object(&tier_1, T1).tunnel.as_ref().unwrap().operation, None);
+    assert_eq!(bank(&tier_1, P1), BANK);
+    let mut t = started(base(), 2);
     assert_eq!(
-        gate(&no_plant, P1, expand(T1, VA_AT)),
-        Err(refused),
-        "no Chemical Plant"
+        gate(&t, P1, expand(T1, VA_AT)),
+        Ok(()),
+        "Tier 2, with no Chemical Plant"
     );
-    no_plant.at(2, P1, expand(T1, VA_AT));
-    run_checked(&mut no_plant, 2);
-    assert_eq!(object(&no_plant, T1).tunnel.as_ref().unwrap().operation, None);
-    assert_eq!(bank(&no_plant, P1), BANK);
-    let mut t = started(plant(), 2);
-    assert_eq!(gate(&t, P1, expand(T1, VA_AT)), Ok(()), "Tier 2, with a Chemical Plant");
     t.debug_at(2, crystals(P1, PRICE - 1));
     run_checked(&mut t, 2);
     assert_eq!(gate(&t, P1, expand(T1, VA_AT)), Err(Reject::InsufficientCrystals));
+}
+
+/// A Syndicate player with a Tier 2 Tunnel and no Chemical Plant builds a Vehicle Assembly and trains an Assault Bike
+/// from it (`factions/syndicate/structures/vehicle_assembly.md > TechPrerequisite`): the Expand is taken and paid, and
+/// with the finished Assembly the Train is accepted and paid at the click.
+#[test]
+fn without_a_chemical_plant_it_is_built_and_trains_a_bike() {
+    let mut t = started(base(), 2);
+    t.at(2, P1, expand(T1, VA_AT));
+    run_checked(&mut t, 2);
+    assert_eq!(bank(&t, P1), BANK - PRICE, "paid at the click");
+    assert!(
+        t.sim().objects().all(|o| o.kind != ObjectKind::ChemicalPlant),
+        "no Chemical Plant"
+    );
+    let mut t = started(base().spawn(ASSEMBLY, Some(P1), SpawnAt::Tile(VA_AT)), 2);
+    let assembly = ObjectId(2);
+    assert_eq!(object(&t, assembly).kind, ASSEMBLY);
+    assert_eq!(
+        gate(&t, P1, train_bike(assembly)),
+        Ok(()),
+        "trains with no Chemical Plant"
+    );
+    t.at(2, P1, train_bike(assembly));
+    run_checked(&mut t, 2);
+    assert_eq!(bank(&t, P1), BANK - BIKE_PRICE, "paid at the click");
 }
 
 /// At Tier 2 it builds at 250/960 (`factions/syndicate/tunnel_menus.md > Expansions under construction`): the click pays 250
@@ -101,10 +124,10 @@ fn a_tier_2_tunnel_builds_it_for_250_in_960_frames() {
     assert_eq!(gate(&t, P1, train_bike(site)), Ok(()));
 }
 
-/// With armour 6/54, regenerating 1%/s: player 2's Bike throws its rocket at the ground over player 1's Vehicle
-/// Assembly, which player 2 can't see (an Attack Ground). Each round, its 40 su circle wholly over the 3 × 3, does its
+/// With armour 6/54, regenerating 1%/s: player 2's Bike throws its mortar at the ground over player 1's Vehicle
+/// Assembly, which player 2 can't see (an Attack Ground). Each round, its 48 su circle wholly over the 3 × 3, does its
 /// 120 less the FullArmor of 54 scaled by the share of the Assembly the circle covers (`systems/combat.md > AoEDamage`:
-/// FullArmor × (unit overlap area / unit total area)), 120 − 54 × 5026.5 / 36864, about 112.64; and in every tick
+/// FullArmor × (unit overlap area / unit total area)), 120 − 54 × 7238.2 / 36864, about 109.4; and in every tick
 /// without a blast the Assembly regains 0.1875 HP, 1% of its 600 a second, under fire too. Its thrower called off, it
 /// climbs back to its full 600.
 #[test]
@@ -115,9 +138,9 @@ fn it_takes_its_armours_share_of_a_blast_and_regenerates_1_percent_a_second() {
     let thrower = id(next_id(&t));
     t.spawn_unit_at(2, BIKE, P2, centre - Vec2::new(300.0, 0.0));
     t.at(3, P2, order(&[thrower], OrderKind::AttackGround(centre)));
-    let circle = PI * 40.0 * 40.0;
+    let circle = PI * 48.0 * 48.0;
     let blast = 120.0 - 54.0 * circle / (192.0 * 192.0);
-    assert!((blast - 112.64).abs() < 0.01, "{blast}");
+    assert!((blast - 109.4).abs() < 0.01, "{blast}");
     let (mut blasts, mut regenerated) = (0, 0);
     let mut last = hp(&t, VA);
     run_checked(&mut t, 3);

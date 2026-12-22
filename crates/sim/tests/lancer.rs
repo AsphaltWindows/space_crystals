@@ -1,6 +1,6 @@
 //! The Lancer (`factions/colonists/units/lancer.md`): the Heavy Portal's hover vehicle, trained for 125 Space Crystals
 //! over 480 frames. Its beam is FullyConnected at ground targets only, MaxDamage 9 falling to MinDamage 3 over its Range
-//! of 4 grid units (`systems/mechanics/damage_by_distance.md`); it stops in range like every unit
+//! of 2 grid units (`systems/mechanics/damage_by_distance.md`); it stops in range like every unit
 //! (`systems/controls/command_behaviors.md > AttackingObject`), turning its hull to its target when it is outside its
 //! narrow turret arc, and it moves on DragMovement at up to 10 su a frame, half that on Rugged ground.
 //!
@@ -122,14 +122,14 @@ fn the_heavy_portal_trains_a_lancer_for_125_crystals_in_480_frames() {
 
 /// Its hit falls with the distance from its centre to the target's edge
 /// (`systems/mechanics/damage_by_distance.md > Point-blank, The gap`, `factions/colonists/units/lancer.md`): a target
-/// touching its front, 24 su from its centre, its own extent straight ahead, takes the full 9; one 136 su off, 6 (9
-/// less 6 x 112/232, rounded down from 6.10); and one at 4 grid units, its Range, 3; against PointArmor 1 one less
+/// touching its front, 24 su from its centre, its own extent straight ahead, takes the full 9; one 76 su off, 6 (9
+/// less 6 x 52/104, exactly); and one at 2 grid units, its Range, 3; against PointArmor 1 one less
 /// each.
 #[test]
 fn a_target_touching_its_front_takes_9_and_one_at_its_range_3() {
     for (target, expected) in [(Recruit, [9.0, 6.0, 3.0]), (Peacekeeper, [8.0, 5.0, 2.0])] {
         let half = 12.0;
-        for (distance, expected) in [24.0, 136.0, 4.0 * SU_PER_GU].into_iter().zip(expected) {
+        for (distance, expected) in [24.0, 76.0, 2.0 * SU_PER_GU].into_iter().zip(expected) {
             let mut t = duel(target, Vec2::new(200.0 + half + distance, 320.0));
             attack(&mut t, 1, 2);
             t.run(20);
@@ -143,12 +143,28 @@ fn a_target_touching_its_front_takes_9_and_one_at_its_range_3() {
     }
 }
 
+/// It opens fire at 2 grid units and not beyond (`factions/colonists/units/lancer.md > AttackAttributes`; the in-range
+/// side is [`a_target_touching_its_front_takes_9_and_one_at_its_range_3`]'s 128 su): a Recruit 4 su inside its Range
+/// takes a hit from where the Lancer stands; one 8 su beyond it makes the Lancer drive up first.
+#[test]
+fn it_opens_fire_at_2_grid_units_and_not_beyond() {
+    for (distance, fires_in_place) in [(2.0 * SU_PER_GU - 4.0, true), (2.0 * SU_PER_GU + 8.0, false)] {
+        let mut t = duel(Recruit, Vec2::new(200.0 + 12.0 + distance, 320.0));
+        attack(&mut t, 1, 2);
+        t.run(8);
+        let moved = t.pos(1).distance(Vec2::new(200.0, 320.0)) > 0.5;
+        assert_eq!(moved, !fires_in_place, "a Recruit {distance} su off");
+        t.run(20);
+        assert!(!hits_on(&t, 2).is_empty(), "it hits it in the end, at {distance} su");
+    }
+}
+
 /// Point-blank (`systems/mechanics/damage_by_distance.md > Point-blank`): its hit is the full 9 up to its own extent
 /// from its centre toward the target, 24 su straight ahead (half its 48 su length) and 16 su straight out of a side
 /// (half its 32 su width: a target touching its side, which its hull, turning to the target, can't turn into, so the
-/// damage is computed for it); a su beyond, 8 (rounded down from 8.97); then 6 at 136 su, straight ahead (9 less
-/// 6 x 112/232, rounded down from 6.10) or out of a side (9 less 6 x 120/240, exactly); 3 at its Range, 256 su, and
-/// beyond it.
+/// damage is computed for it); a su beyond, 8 (rounded down from 8.94); then 6 at 76 su, straight ahead (9 less
+/// 6 x 52/104, exactly) or out of a side (9 less 6 x 60/112, rounded down from 5.79 to 5); 3 at its Range, 128 su,
+/// and beyond it.
 #[test]
 fn its_hit_is_9_up_to_its_extent_toward_the_target_24_su_ahead_and_16_su_aside() {
     let attack = Lancer.def().unit.as_ref().unwrap().attack.unwrap();
@@ -165,13 +181,13 @@ fn its_hit_is_9_up_to_its_extent_toward_the_target_24_su_ahead_and_16_su_aside()
         (ahead, 0.0, 9.0),
         (ahead, 24.0, 9.0),
         (ahead, 25.0, 8.0),
-        (ahead, 136.0, 6.0),
-        (ahead, 256.0, 3.0),
+        (ahead, 76.0, 6.0),
+        (ahead, 128.0, 3.0),
         (ahead, 300.0, 3.0),
         (aside, 16.0, 9.0),
         (aside, 17.0, 8.0),
-        (aside, 136.0, 6.0),
-        (aside, 256.0, 3.0),
+        (aside, 76.0, 5.0),
+        (aside, 128.0, 3.0),
     ] {
         assert_eq!(
             falloff_damage(&attack, falloff, point_blank, distance),
@@ -205,13 +221,13 @@ fn it_refuses_an_aircraft_and_an_attack_ground() {
     );
 }
 
-/// A target due north, a quarter turn off its heading and 2 grid units off: it stands, turns its hull at 45° a frame
+/// A target due north, a quarter turn off its heading and 1.5 grid units off: it stands, turns its hull at 45° a frame
 /// until part of the target is in its ±15°, and fires, the Recruit's centre still a little outside its arc: it needn't
 /// face its target squarely (`systems/controls/command_behaviors.md > AttackingObject > Algorithm`, Approach to a
-/// firing position), so it turns 45° and then about 25°, not on to face it, and hits for 6, as it would facing it.
+/// firing position), so it turns 45° and then about 25°, not on to face it, and hits for 4, as it would facing it.
 #[test]
 fn a_target_outside_its_arc_turns_its_hull_till_part_of_it_is_in_its_arc_then_it_fires() {
-    let at = Vec2::new(200.0, 320.0 - RECRUIT_HALF - 2.0 * SU_PER_GU);
+    let at = Vec2::new(200.0, 320.0 - RECRUIT_HALF - 1.5 * SU_PER_GU);
     let mut t = duel(Recruit, at);
     attack(&mut t, 1, 2);
     let start = t.pos(1);
@@ -232,7 +248,7 @@ fn a_target_outside_its_arc_turns_its_hull_till_part_of_it_is_in_its_arc_then_it
         "its centre outside its arc, part of it inside, when it fires: {:.1}° off its heading, {turns:?}",
         off.to_degrees()
     );
-    assert_eq!(hits_on(&t, 2)[0].1, 6.0);
+    assert_eq!(hits_on(&t, 2)[0].1, 4.0);
 }
 
 /// It slides east at about 10 su a frame and is ordered to attack a Recruit to its north-east, in range but outside its
@@ -331,26 +347,26 @@ fn attack_from_afar() -> (f32, Vec<(Tick, f32)>) {
     (gap, hits_on(&t, 2))
 }
 
-/// Like every unit, an Attack from 8 grid units away stops it once its target is in Range: it hits for MinDamage, 3,
-/// then for 4 as it rests a little inside it.
+/// Like every unit, an Attack from 8 grid units away stops it once its target is in Range: it hits for 4 as it stops
+/// a little inside it, then for 5 as it rests further in.
 #[test]
 fn an_attack_from_afar_stops_in_range_and_hits_for_3() {
     let (gap, hits) = attack_from_afar();
-    assert!(gap < 4.0, "in range: a distance of {gap} grid units");
+    assert!(gap < 2.0, "in range: a distance of {gap} grid units");
     assert!(hits.len() >= 4, "{hits:?}");
-    assert_eq!(hits[0].1, 3.0, "the first, as it stops in Range: {hits:?}");
+    assert_eq!(hits[0].1, 4.0, "the first, as it stops in Range: {hits:?}");
     assert!(
-        hits[1..].iter().all(|&(_, damage)| damage == 4.0),
-        "then at rest 3.3 grid units off, 211 su: 9 less 6 x 187/232, rounded down: {hits:?}"
+        hits[1..].iter().all(|&(_, damage)| damage == 5.0),
+        "then at rest 1.25 grid units off, 80 su: 9 less 6 x 56/104, rounded down: {hits:?}"
     );
 }
 
 /// An Attack from 8 grid units away brakes it once its target is in Range, and it slides on to rest a little inside
-/// it, at about 3.3 grid units (`factions/colonists/units/lancer.md > How close it fights`).
+/// it, at about 1.25 grid units (`factions/colonists/units/lancer.md > How close it fights`).
 #[test]
 fn an_attack_from_afar_slides_to_rest_inside_its_range() {
     let (gap, _) = attack_from_afar();
-    assert!((3.2..3.5).contains(&gap), "a distance of {gap} grid units");
+    assert!((1.2..1.3).contains(&gap), "a distance of {gap} grid units");
 }
 
 /// Moved from 8 grid units away to a few su from its target, it comes to rest there; ordered to attack, it fires from
