@@ -19,9 +19,13 @@ Syndicate at scale 1.0) by the team's mapping (each view's figure 40.6 su tall; 
 - The goggle band: 0.46 wide, worn grey, from behind the frames round the back (the right view), falling toward the
   back (38.54..39.0 there); a slider just behind each frame and a tab on the back seam (the back view's).
 - The goggles: two round cups turned 15 degrees outward (the top view's lens leans 18) and 2 up, their front middles
-  at (2.22, 0.72, 39.30) (front view y 0.73, z 39.27..39.37); the rim 0.56 round; the lenses domed 0.12 proud of the
-  rim so the eye shows side-on. The right lens glows green (the kit's eye light, the same for every player) in a
-  dim green ring; the left lens is dark glass in a dark bezel. A bridge between them runs back into the forehead.
+  at (2.22, 0.75, 39.30) (front view y 0.73, z 39.27..39.37); the lenses 0.56 round (LENS_R; 0.39, the rim 0.56,
+  until the assembly's review of 2026-12-22: at 64 px the eye blinked out in the run in facings 0, 1 and 6), the dim
+  ring (0.05 showing) and the rim (0.61..0.68) moved out round them, the cups with them, the goggles 0.03 further
+  apart (|y| 0.75; 0.72 before) so the rims keep a gap over the bridge (0.06), the lenses and the ring brought 0.08
+  forward (the dome 0.20 proud of the rim) so the eye shows side-on past the rim. The right lens glows green (the
+  kit's eye light, the same for every player) in a dim green ring; the left lens is dark glass in a dark bezel. A
+  bridge between them runs back into the forehead.
 - The respirator: the mask moulded in the hood's own skin (its edge where the right view draws it, 70 degrees
   round), a rounded snout, a cone from the cheeks onto the filter's collar and a nose ridge between the cups; the
   filter on the middle line, centre z 37.55, radius 0.72, the grille face at x 3.2 (right view 3.25).
@@ -84,7 +88,14 @@ def L(v):
 
 GOGGLE_TILT = 2.0                      # degrees up: the goggles look nearly level (the side views' lower rims recede)
 GOGGLE_YAW = 15.0                      # degrees outward (the top view's lens ellipses lean 18, the right view sees ~25)
-GOGGLE_FRONT = (2.22, 0.72, 39.30)     # each goggle's front middle (x, |y|, z): the cups turn about it
+GOGGLE_FRONT = (2.22, 0.75, 39.30)     # each goggle's front middle (x, |y|, z): the cups turn about it (|y| 0.72,
+                                       # the front view's 0.73, until the lenses grew: 0.75 keeps the rims apart)
+LENS_R = 0.56                          # each lens's radius (0.39 before the assembly's review, 2026-12-22)
+HALO_W, RIM_W = 0.05, 0.07             # the dim ring's showing width, the rim's width (0.09 and 0.08 before)
+LENS_FWD = 0.08                        # the lenses and the ring brought forward (su): the dome 0.20 proud of the rim
+HALO = (LENS_R - 0.02, LENS_R + HALO_W)   # the dim green ring round the right lens (the left's dark bezel)
+RIM = (HALO[1], HALO[1] + RIM_W)        # the rim round it (0.48..0.56 before)
+CUP_R = RIM[0]                         # the cup inside the rim (0.48 before)
 FRAME_Z = 39.36                        # the goggles' side frames: level, their middle here (the right view)
 FRAME_ARC = (23.0, 60.0)               # the frames' rims' path: degrees round from the front (about x -0.2)
 FRAME_DZ = (0.49, 0.26)                # the path's half-height at the cup and at the band (the rear edge the shorter)
@@ -550,25 +561,33 @@ def build(sk, M):
         sk.attach(o, 'head')
         out.append(o)
 
-    # the goggles: a cup each side, a rim round its front; the right lens the green eye light, the left dark glass
+    # the goggles: a cup each side, a rim round its front; the right lens the green eye light, the left dark glass.
+    # Sizes (LENS_R, HALO, RIM, CUP_R): the lens 0.56 round (0.39 before the assembly's review, 2026-12-22: at 64 px
+    # the eye blinked out in the run in facings 0, 1 and 6), the dim ring and the rim moved out round it, the cup with
+    # them; each profile's radii scaled from the earlier lens's by LENS_R / 0.39 (the left's by LENS_R / 0.38), its
+    # depths along the axis kept
     tl, yw = math.radians(GOGGLE_TILT), math.radians(GOGGLE_YAW)
+    kr, kl = LENS_R / 0.39, LENS_R / 0.38
     for side, s in (('l', 1), ('r', -1)):
         ax = Vector((math.cos(tl) * math.cos(yw), s * math.cos(tl) * math.sin(yw), math.sin(tl)))
         c = Vector((GOGGLE_FRONT[0], s * GOGGLE_FRONT[1], GOGGLE_FRONT[2])) - ax * 0.86     # the cup's back
-        put_own(f'goggle_cup_{side}', lathe([(0, 0, 0), (0.48, 0, 0), (0.48, 0.72, 0), (0, 0.72, 0)], c, ax),
+        put_own(f'goggle_cup_{side}', lathe([(0, 0, 0), (CUP_R, 0, 0), (CUP_R, 0.72, 0), (0, 0.72, 0)], c, ax),
                 [M['frame']])
-        put_own(f'goggle_rim_{side}', lathe(_ring_profile(0.48, 0.56, 0.62, 0.86, 0, 0.08), c, ax), [M['edge']])
+        put_own(f'goggle_rim_{side}', lathe(_ring_profile(RIM[0], RIM[1], 0.62, 0.86, 0, 0.08), c, ax), [M['edge']])
+        f = LENS_FWD
         if s < 0:
-            put_own('goggle_halo_r', lathe([(0.37, 0.81, 0), (0.48, 0.81, 0), (0.48, 0.84, 0), (0.37, 0.84, 0),
-                                            (0.37, 0.81, 0)], c, ax), [M['eye_dim']])
-            put_own('goggle_lens_r', lathe([(0, 0.74, 0), (0.39, 0.74, 0), (0.39, 0.80, 0), (0.36, 0.88, 0),
-                                            (0.27, 0.944, 0), (0.14, 0.975, 0), (0, 0.98, 0)], c, ax, crease=60.0),
+            put_own('goggle_halo_r', lathe([(HALO[0], 0.81 + f, 0), (HALO[1], 0.81 + f, 0), (HALO[1], 0.84 + f, 0),
+                                            (HALO[0], 0.84 + f, 0), (HALO[0], 0.81 + f, 0)], c, ax), [M['eye_dim']])
+            put_own('goggle_lens_r', lathe([(0, 0.74 + f, 0), (0.39 * kr, 0.74 + f, 0), (0.39 * kr, 0.80 + f, 0),
+                                            (0.36 * kr, 0.88 + f, 0), (0.27 * kr, 0.944 + f, 0),
+                                            (0.14 * kr, 0.975 + f, 0), (0, 0.98 + f, 0)], c, ax, crease=60.0),
                     [M['eye']])      # domed 0.12 proud of the rim: it shows side-on
         else:
-            put_own('goggle_bezel_l', lathe([(0.36, 0.76, 0), (0.48, 0.76, 0), (0.48, 0.8, 0), (0.36, 0.8, 0),
-                                             (0.36, 0.76, 0)], c, ax), [M['frame']])
-            put_own('goggle_lens_l', lathe([(0, 0.72, 0), (0.38, 0.72, 0), (0.38, 0.78, 0), (0.35, 0.86, 0),
-                                            (0.26, 0.92, 0), (0.13, 0.95, 0), (0, 0.955, 0)], c, ax, crease=60.0),
+            put_own('goggle_bezel_l', lathe([(HALO[0], 0.76 + f, 0), (HALO[1], 0.76 + f, 0), (HALO[1], 0.8 + f, 0),
+                                             (HALO[0], 0.8 + f, 0), (HALO[0], 0.76 + f, 0)], c, ax), [M['frame']])
+            put_own('goggle_lens_l', lathe([(0, 0.72 + f, 0), (0.38 * kl, 0.72 + f, 0), (0.38 * kl, 0.78 + f, 0),
+                                            (0.35 * kl, 0.86 + f, 0), (0.26 * kl, 0.92 + f, 0),
+                                            (0.13 * kl, 0.95 + f, 0), (0, 0.955 + f, 0)], c, ax, crease=60.0),
                     [M['glass']])
     o = geo.rbox('goggle_bridge', U.p((2.035, 0.0, GOGGLE_FRONT[2] + 0.04)), (U.s(0.57), U.s(0.34), U.s(0.16)),
                  M['frame'], bevel=U.s(0.04))      # between the cups' inner rims, back into the forehead (x 1.75..2.32)
