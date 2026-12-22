@@ -6,7 +6,7 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 
 ## Your first command
 Your worktree starts at origin/master; its root is the directory your shell starts in (`pwd`), and every path you write starts with it. Seed your build cache from another agent's idle worktree (built at master), then run the blast tests as they are, in the background:
-`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a3374f7391a0ea2f8/target target && flock /tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/build.lock cargo test --workspace --lib combat::area 2>&1 | grep -E '^error|FAILED|test result' | head -20`
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a80b69c6136d0a50d/target target && flock /tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/build.lock cargo test --workspace --lib combat::area 2>&1 | grep -E '^error|FAILED|test result' | head -20`
 
 ## The design (cite locations, never quote)
 `artifacts/designer/changes/0860-fullarmor-by-area.md` (short: read it whole). The docs: `systems/units.md > FullArmor` (the rule, the light infantry area, the multipliers), `systems/combat.md > AoEDamage` (effective armour, the fraction covered), `core/entities.md > Structure Type > Building armor rule` (superseded by it).
