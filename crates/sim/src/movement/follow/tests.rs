@@ -459,3 +459,42 @@ fn a_wheeled_unit_passes_a_waypoint_of_its_handed_way_where_it_begins_to_turn_in
     assert!(passed_short(drone.as_ref(), FRAC_PI_2, half_tile - 0.5));
     assert!(!passed_short(drone.as_ref(), FRAC_PI_2, half_tile + 0.5));
 }
+
+/// A Drone on open ground, handed a path of two legs, passes its first waypoint within one step of it (a Drone's
+/// step is at most 8 su a tick): the tick it does, the leg it heads for begins where it stood at the start of that
+/// tick, and its next waypoint is the path's end. Until then the leg is the path's first.
+#[test]
+fn a_leg_begins_where_the_unit_stood_when_it_passed_a_waypoint() {
+    let map = Map::from_ascii(&vec![".".repeat(24); 16].join("\n")).unwrap();
+    let nav = Nav::build(&map, &[], &[(NavClass::GroundRugged, 1)], NavRules::default());
+    let grid = nav.grid(NavClass::GroundRugged, 1).unwrap();
+    let start = Vec2::splat(3.5 * SU_PER_GU);
+    let corner = start + Vec2::X * 4.0 * SU_PER_GU;
+    let end = corner + Vec2::Y * 4.0 * SU_PER_GU;
+    let mut mover = Mover::default();
+    mover.go_to(MoveGoal::Point(end), None, 1);
+    mover.follow(vec![start, corner, end], end, 0);
+    assert_eq!(mover.leg_start, start, "the path's first point");
+    let (mut pos, mut facing) = (start, 0.0);
+    let mut counters = MoveCounters::default();
+    for tick in 1..=400 {
+        let before = pos;
+        let was = mover.next;
+        let failed = unit_tick(&DRONE, grid, &mut counters, &mut pos, &mut facing, &mut mover, tick);
+        assert!(!failed, "tick {tick}: {mover:?}");
+        if mover.next != was {
+            assert_eq!(mover.next, was + 1, "one waypoint passed");
+            assert_eq!(
+                mover.leg_start, before,
+                "tick {tick}: where it stood when it passed the corner"
+            );
+            assert!(
+                before.distance(corner) <= 8.0 + 1e-3,
+                "tick {tick}: within a step of the corner"
+            );
+            return;
+        }
+        assert_eq!(mover.leg_start, start, "tick {tick}: the first leg till then");
+    }
+    panic!("it never passed the corner: {pos}");
+}

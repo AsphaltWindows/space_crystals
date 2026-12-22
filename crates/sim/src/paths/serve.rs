@@ -7,11 +7,12 @@ use std::collections::BTreeMap;
 use glam::Vec2;
 
 use super::NavState;
-use super::checks::{chase_check, staggered_check};
+use super::checks::{chase_check, deviation_check, staggered_check};
 use super::knowledge::PathKnowledge;
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::map::Map;
+use crate::movement::MOVEMENT_MODELS;
 use crate::mover::{MoveGoal, MoveStatus, PathState};
 use crate::nav::{self, PathFail, PathRequest};
 use crate::object::Object;
@@ -125,11 +126,12 @@ pub(crate) fn serve(
             Some((o.id, objects.get(&id).filter(|_| staggered(o.id))?.map_pos(map)))
         })
         .collect();
+    let mut deviated = [0_u32; MOVEMENT_MODELS.len()];
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
         let Some(mover) = &mut o.mover else {
             continue;
         };
-        if mover.path_state != PathState::Ready || !staggered(o.id) {
+        if mover.path_state != PathState::Ready {
             continue;
         }
         let def = o.kind.def();
@@ -138,6 +140,20 @@ pub(crate) fn serve(
             let (_, grid) = state.plan_grid(o.owner, class, nav::size_class(silhouette), o.pos)?;
             Some((grid, silhouette / 2.0))
         });
+        // Every tick, before the requests below are served, so that a new path it asks for comes in this tick. Air
+        // units have no grid: their path is the one leg from where they were to their goal (`Direct::Straight`), and a
+        // new one would head where they head already. A unit still in an exit doorway stands on its building's tiles,
+        // which no line leaves (`nav::los`): it walks out by its own rule (`movement::doorway`).
+        if let (Some((grid, half)), Some(unit)) = (grid, &def.unit)
+            && mover.exit.is_none()
+            && deviation_check(grid, o.pos, half, mover, tick)
+        {
+            deviated[unit.movement.model() as usize] += 1;
+            continue;
+        }
+        if !staggered(o.id) {
+            continue;
+        }
         if let Ok(i) = chased.binary_search_by_key(&o.id, |&(chaser, _)| chaser) {
             let half = def.half_extents().unwrap_or(Vec2::ZERO);
             let due = one_in(tick.wrapping_add(o.id.0), tuning_paths.chase_replan_ticks);
@@ -153,6 +169,7 @@ pub(crate) fn serve(
             None => mover.nav_version = version,
         }
     }
+    state.moves.note_deviation_repaths(deviated);
 
     let mut requests: Vec<PathRequest> = Vec::new();
     // The set of grids each request plans on (`super::navs`).
@@ -264,6 +281,7 @@ pub(crate) fn serve(
                 // The path of a unit in a doorway starts outside it: the unit heads for that start first.
                 if mover.exit.is_some() {
                     mover.next = 0;
+                    mover.leg_start = o.pos;
                 }
             }
             // `docs/movement.md > 5.3`: the avoid tiles cut every route. Tiles are coarse next to units, so that

@@ -121,6 +121,14 @@ tunables! {
     /// movement implementation's, half a second.
     stuck_grace_ticks: Tick = secs(0.5),
 
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4: a unit this far from the leg it
+    /// is on, or less, hasn't strayed from its route (`paths::checks::deviation_check`; `docs/movement.md > 5.6`).
+    deviation_tolerance_su: f32 = 8.0,
+
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4: a unit farther than this from
+    /// the leg it is on plans a new path at once (`paths::checks::deviation_check`; `docs/movement.md > 5.6`).
+    deviation_repath_gu: f32 = 1.0,
+
     /// A blocked turn of a Silhouette that turns with its facing, or a move up to an oriented shape that the
     /// sweep's contact leaves inside it by a rounding, is bisected this many times, so the unit keeps all but at most a
     /// 32nd of the free part (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`,

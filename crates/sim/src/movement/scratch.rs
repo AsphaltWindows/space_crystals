@@ -8,7 +8,7 @@ use glam::Vec2;
 use super::space::{self, Body, Layer};
 use super::{air, collide, crush, stuck, yielding};
 use crate::augmentation::Research;
-use crate::defs::{Domain, MovementAttrs, UnitDef};
+use crate::defs::{Domain, MovementAttrs, MovementModel, UnitDef};
 use crate::ids::{ObjectId, PlayerId};
 use crate::mover::{MoveGoal, MoveStatus, Mover, PathState};
 use crate::object::Object;
@@ -22,6 +22,10 @@ use crate::shape::Shape;
 pub struct MoveCounters {
     /// Units with a goal and a path that the step moved, or tried to.
     pub steered: u32,
+    /// Units that strayed from their route so far, or behind the ground, that they planned a new path in this tick's
+    /// phase 5c, before this step (`paths::checks::deviation_check`), by movement model, in the order of
+    /// [`MOVEMENT_MODELS`].
+    pub deviation_repaths: [u32; MOVEMENT_MODELS.len()],
     /// Box sweeps against the units of a layer.
     pub unit_sweeps: u32,
     /// Box-against-box tests inside those sweeps.
@@ -31,6 +35,16 @@ pub struct MoveCounters {
     /// (G) Oncoming units looked at by lane seeking (`collide::World::lane`).
     pub lane_tests: u32,
 }
+
+/// The movement models in the order of [`MoveCounters::deviation_repaths`]: each at its index as a number.
+pub const MOVEMENT_MODELS: [MovementModel; 6] = [
+    MovementModel::TurnRate,
+    MovementModel::Stride,
+    MovementModel::FixedTurnRadius,
+    MovementModel::SpeedTurnRadius,
+    MovementModel::Drag,
+    MovementModel::Glider,
+];
 
 /// The collision layers with hard collision (`docs/movement.md > 6.1`): the ground's alone. Air units have none:
 /// they collide with nothing, and keep apart softly after the moves ([`air`]). Underground units have none either
@@ -128,6 +142,12 @@ pub(crate) struct Scratch {
 impl Scratch {
     pub(crate) fn counters(&self) -> MoveCounters {
         self.counters
+    }
+
+    /// The deviation re-paths of this tick's phase 5c, which runs before the step (`paths::serve`), by movement model
+    /// ([`MoveCounters::deviation_repaths`]).
+    pub(crate) fn note_deviation_repaths(&mut self, by_model: [u32; MOVEMENT_MODELS.len()]) {
+        self.counters.deviation_repaths = by_model;
     }
 
     pub(crate) fn turns(&self) -> &Turns {

@@ -204,11 +204,13 @@ fn follow(
             && passed(*pos, &mover.path, usize::from(mover.next), |turn| turn_in(model, turn))
         {
             mover.next += 1;
+            mover.leg_start = *pos;
             mover.last_progress = tick;
         }
     } else {
         while usize::from(mover.next) < last_index && pos.distance(mover.path[usize::from(mover.next)]) <= step {
             mover.next += 1;
+            mover.leg_start = *pos;
         }
         // A wheeled unit passes a waypoint on its way, not its goal, that lies inside its turning circle: no turn
         // reaches it from where the unit is, and its path goes on from there (`Wheeled::inside`). Only its goal is
@@ -218,6 +220,7 @@ fn follow(
                 && wheeled.inside(*facing, mover.path[usize::from(mover.next)] - *pos)
             {
                 mover.next += 1;
+                mover.leg_start = *pos;
             }
         }
     }

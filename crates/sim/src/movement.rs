@@ -89,8 +89,8 @@ use follow::step_unit;
 use follow::step_unit_on;
 use glider::Glider;
 use model::Model;
-pub use scratch::MoveCounters;
 pub(crate) use scratch::{Chased, Scratch, Turns};
+pub use scratch::{MOVEMENT_MODELS, MoveCounters};
 use scratch::{body_of, layer_of, obstacle_layer, oriented_of, unit_of};
 #[cfg(test)]
 use space::Body;
@@ -283,7 +283,11 @@ pub(crate) fn step(
     vision: &crate::vision::Vision,
     events: &mut Vec<SimEvent>,
 ) -> Vec<ObjectId> {
-    scratch.counters = MoveCounters::default();
+    // The deviation re-paths are phase 5c's, counted before this step (`paths::checks::deviation_check`).
+    scratch.counters = MoveCounters {
+        deviation_repaths: scratch.counters.deviation_repaths,
+        ..MoveCounters::default()
+    };
     scratch.bodies.clear();
     scratch.chased.clear();
     scratch.engaged.clear();

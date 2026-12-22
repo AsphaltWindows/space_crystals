@@ -210,7 +210,7 @@ Phases 1–4 stay as they are. Order commands (phase 4) only write `Orders` queu
 |---|---|---|
 | 5a `orders::update` | Pops completed orders, runs the behaviour state machine, writes `mover.goal`, reads `mover.status` and last tick's positions and visibility. Every behaviour reads one snapshot of the objects, taken before any of them runs (`orders::world::World`) | After commands, so an order acts in its own tick; before movement, so there is one writer of goals |
 | 5b `paths::sync` | If a tile-blocking object changed: rebuild the **true** NavGrids and components, bump `nav_version`. Then build the grids of a class whose first unit came in, or was queued (5.2) | The movement below must collide with this tick's obstacles |
-| 5c `paths::serve` | Runs the staggered path checks (5.6, 6.2), then serves `Wanted` requests within the budget (5.5). Each unit on its owner's known grids, as of the end of the last tick | After goals, before steering; a repath a check asks for is served in the same tick |
+| 5c `paths::serve` | Runs the deviation check (5.6) every tick and the staggered path checks (5.6, 6.2), then serves `Wanted` requests within the budget (5.5). Each unit on its owner's known grids, as of the end of the last tick | After goals, before steering; a repath a check asks for is served in the same tick |
 | 5d `movement::step` | **The one movement pipeline**: steer, resolve collisions, commit `pos`/`facing`/`velocity`/channels, set `status`. A Glider flies instead (6.9); after every unit has moved and yielded, air units are pushed apart (6.10). The units crushed in it leave the game at its end, through the removal path (6.13) | Single place that writes `pos` |
 | 5e combat | Attack phases, hit list, damage, deaths (other slice) | Shoots from post-move positions |
 | 5f vision | Visibility per player (other slice) | Sees final positions |
@@ -335,6 +335,18 @@ wait runs from then. A
 unit blocked for less than 24 ticks never repaths. A unit that lost sight of its waypoint but is still getting on slides
 back by itself and keeps its repaths.
 
+**Deviation from the leg** (`systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4). A unit's
+leg runs from where it began (`Mover::leg_start`: the path's first point, then the unit's position each time `next`
+changes) to the waypoint it heads for. Its deviation is its distance to the line through them, square to it: ahead or
+behind on the line counts for nothing. Every tick, for every unit with a ready path (`paths::checks::deviation_check`,
+in 5c before the staggered checks and the requests, on the grid the unit plans on): within
+`deviation_tolerance_su` (8 su) nothing; beyond `deviation_repath_gu` (1 grid unit), or with no line to the waypoint
+(`nav::los`), `Mover::repath` at once, served in the same tick, outside the cap and leaving the stuck clock's progress
+as it is; otherwise no new path: the unit rejoins its route. A way a
+behaviour handed the unit is checked the same. Air units have no grid and one leg to their goal, and a unit still in
+an exit doorway stands on its building's tiles: both are left out. The rule applies to every unit. The stuck clock's
+re-route stays for the unit within the tolerance. `MoveCounters::deviation_repaths` counts them by movement model.
+
 **5.7 Dynamic obstacles.** A building placed or removed sets a dirty flag; 5b rebuilds grids and components in full
 (65k tiles, about 1 ms, and rare). Units are never in the NavGrid. Stationary units reach the search only
 through `avoid_tiles`.
@@ -408,7 +420,8 @@ look at them.
 **6.2 Steering target.** The farthest path waypoint with LOS, advanced on the stagger tick; a waypoint is never
 required to be touched. This keeps a group's lateral spread through corridors instead of funnelling every unit
 through the same tile centres. The stagger tick scans forward from the current waypoint (at most 8), and
-every tick a waypoint within one step is passed, so a unit rounds a corner without stopping on it.
+every tick a waypoint within one step is passed, so a unit rounds a corner without stopping on it. A unit that
+strays from its leg is checked every tick, not on the stagger (5.6, deviation from the leg).
 
 **6.3 One unit's step.** `step = max_speed × speed_factor`; `d` = vector to the steering target, clamped to `step`.
 - **Arrival**: if the distance to the final goal is ≤ `step`, set `pos = goal` exactly and stop. The arrival

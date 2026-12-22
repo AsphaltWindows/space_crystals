@@ -65,6 +65,7 @@ impl Mover {
             self.detour_end = self.path.len() as u16;
             self.path.extend(ahead);
             self.next = 1;
+            self.leg_start = from;
             self.best_remaining = f32::MAX;
             self.blocked_ticks = 0;
             // The detour is the unit's way round now: a contact step it was taking ends, and so does a way its

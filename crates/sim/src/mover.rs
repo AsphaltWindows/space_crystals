@@ -230,6 +230,11 @@ pub struct Mover {
     pub path: Vec<Vec2>,
     /// Index into `path` of the waypoint the unit is heading for.
     pub next: u16,
+    /// Where the leg the unit is on began, the leg that runs on to `path[next]`: the path's first point when the path
+    /// was handed over ([`Mover::follow`]), and where the unit stood each time `next` changed since. The deviation
+    /// check measures the unit's distance from that leg (`paths::checks::deviation_check`;
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4).
+    pub leg_start: Vec2,
     pub path_state: PathState,
     /// The version of its owner's path knowledge when the path was planned (`PlayerKnowledge::version`; the sim's
     /// `nav_version` for a unit without an owner): a different one means the obstacles its owner knows of changed,
@@ -453,6 +458,7 @@ impl Default for Mover {
             group: None,
             path: Vec::new(),
             next: 0,
+            leg_start: Vec2::ZERO,
             path_state: PathState::None,
             nav_version: 0,
             planned_target: Vec2::ZERO,
@@ -583,8 +589,9 @@ impl Mover {
     /// `planned_target` on its owner's grids of knowledge version `nav_version`. Progress is measured afresh on the new
     /// path, but the stuck clock (`last_progress`) runs on: a new path alone is no progress (`docs/movement.md > 6.5`).
     pub fn follow(&mut self, path: Vec<Vec2>, planned_target: Vec2, nav_version: u32) {
-        // Head for the first waypoint after the start.
+        // Head for the first waypoint after the start, on the leg from the path's first point.
         self.next = u16::from(path.len() > 1);
+        self.leg_start = path.first().copied().unwrap_or(Vec2::ZERO);
         self.path = path;
         self.step_aside = None;
         self.detour_end = 0;

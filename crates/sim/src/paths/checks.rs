@@ -3,7 +3,7 @@
 
 use glam::Vec2;
 
-use crate::mover::Mover;
+use crate::mover::{Mover, PathState};
 use crate::nav::{self, NavGrid};
 use crate::ruleset::rules;
 use crate::units::{Tick, gu};
@@ -59,9 +59,53 @@ pub(super) fn staggered_check(grid: &NavGrid, pos: Vec2, half: Vec2, mover: &mut
     }
     if at != next {
         mover.next = at as u16;
+        mover.leg_start = pos;
     } else if mover.is_stuck(tick) && tick >= mover.recovery_due() && !sees(pos, target) {
         mover.counted_repath(tick);
     }
+}
+
+/// How far a unit at `pos` is from the leg it is on, from `leg_start` to `waypoint` (`Mover::leg_start`), in space
+/// units: its distance from the line through the two, square to it, so that a unit on that line, ahead or behind, is
+/// none off it; for a leg of no length, its distance from `waypoint`
+/// (`systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4).
+pub(super) fn deviation(leg_start: Vec2, waypoint: Vec2, pos: Vec2) -> f32 {
+    let leg = waypoint - leg_start;
+    let length = leg.length();
+    if length > 0.0 {
+        leg.perp_dot(pos - leg_start).abs() / length
+    } else {
+        pos.distance(waypoint)
+    }
+}
+
+/// The deviation check of a unit with a path (`systems/controls/command_behaviors.md > MovingToLocation > Algorithm`,
+/// step 4; `docs/movement.md > 5.6`), run every tick before the path requests are served, so that a new path it asks
+/// for comes in that same tick, on the grid the unit plans on (its owner's knowledge). By how far it is off its leg
+/// ([`deviation`]):
+///
+/// - within `Movement::deviation_tolerance_su`: nothing;
+/// - more than `Movement::deviation_repath_gu`, or no straight line its box can walk from where it is to its waypoint
+///   (`nav::los`, the line the path's smoothing gave each leg: terrain or a structure between): a new path at once
+///   ([`Mover::repath`]), with no wait for the stuck clock and not counted against the leg's repath cap;
+/// - else no new path: the unit rejoins its route.
+///
+/// A way its behaviour handed it (`Mover::way`) is checked the same: its new path is an ordinary one to the way's
+/// end, as the stuck clock's re-route makes one for it. That re-route ([`staggered_check`], rule 3) still covers a
+/// unit within the tolerance. Returns whether the unit plans again.
+pub(super) fn deviation_check(grid: &NavGrid, pos: Vec2, half: Vec2, mover: &mut Mover, tick: Tick) -> bool {
+    let tuning = &rules().tuning.movement;
+    let Some(&waypoint) = mover.path.get(usize::from(mover.next)) else {
+        return false;
+    };
+    let off = deviation(mover.leg_start, waypoint, pos);
+    if off <= tuning.deviation_tolerance_su {
+        return false;
+    }
+    if off > gu(tuning.deviation_repath_gu) || !nav::los(grid, half, pos, waypoint) {
+        mover.repath(tick);
+    }
+    mover.path_state != PathState::Ready
 }
 
 /// `docs/movement.md > 5.6` — the staggered check of a unit heading for an object (`MoveGoal::Object`) that is now at
@@ -94,6 +138,7 @@ pub(super) fn chase_check(
         mover.path.clear();
         mover.path.extend([pos, target]);
         mover.next = 1;
+        mover.leg_start = pos;
         mover.detour_end = 0;
         mover.planned_target = target;
         return;
@@ -103,3 +148,6 @@ pub(super) fn chase_check(
         mover.repath(tick);
     }
 }
+
+#[cfg(test)]
+mod tests;

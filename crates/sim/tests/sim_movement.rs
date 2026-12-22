@@ -8,6 +8,7 @@ mod infantry_speeds;
 #[path = "movement_collision/main.rs"]
 mod movement_collision;
 mod movement_crowds;
+mod movement_deviation;
 #[path = "movement_drag/main.rs"]
 mod movement_drag;
 mod movement_separate;

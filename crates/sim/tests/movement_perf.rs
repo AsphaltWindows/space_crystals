@@ -16,7 +16,10 @@ use std::time::Duration;
 
 use sc_sim::defs::PatchKind;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
-use sc_sim::{Ability, DebugCommand, MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, Rng, Target, Tick, Vec2};
+use sc_sim::{
+    Ability, DebugCommand, MOVEMENT_MODELS, MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, Rng, Target, Tick,
+    Vec2,
+};
 
 const SIDE: usize = 256;
 const UNITS: u32 = 500;
@@ -202,12 +205,16 @@ fn measure(t: &mut TestSim, mut before: impl FnMut(&mut TestSim)) {
     let (mut total, mut worst, mut ticks) = (Duration::ZERO, Duration::ZERO, 0_u32);
     let (mut sweeps, mut pairs, mut steered, mut searches) = (0_u64, 0_u64, 0_u64, 0_u32);
     let mut worst_expansions = 0;
+    let mut deviation = [0_u64; MOVEMENT_MODELS.len()];
     while ticks < 4000 {
         before(t);
         let ((), took) = timed(|| {
             t.step();
         });
         let moves = t.sim().move_counters();
+        for (total, n) in deviation.iter_mut().zip(moves.deviation_repaths) {
+            *total += u64::from(n);
+        }
         // `movement_collision/` asserts the same bounds in the normal test run.
         assert!(moves.unit_sweeps <= 8 * moves.steered && moves.tile_sweeps <= 8 * moves.steered);
         assert!(moves.pair_tests <= 24 * moves.unit_sweeps);
@@ -236,6 +243,10 @@ fn measure(t: &mut TestSim, mut before: impl FnMut(&mut TestSim)) {
         "per moving unit and tick: {:.2} sweeps, {:.2} box tests; {searches} repath searches, worst tick {worst_expansions} expansions",
         per(sweeps),
         per(pairs)
+    );
+    println!(
+        "deviation re-paths by movement model {:?}: {deviation:?}, beside {searches} repath searches",
+        MOVEMENT_MODELS
     );
     println!("targets (docs/movement.md > 5.8, release): movement <= 1 ms, whole tick <= 10 ms worst");
     let moving = t.sim().objects().filter_map(|o| o.mover.as_ref());

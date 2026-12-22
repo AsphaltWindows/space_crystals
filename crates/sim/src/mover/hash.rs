@@ -90,6 +90,7 @@ impl StateHash for Mover {
             group,
             path,
             next,
+            leg_start,
             path_state,
             nav_version,
             planned_target,
@@ -140,6 +141,7 @@ impl StateHash for Mover {
         group.hash(h);
         path.hash(h);
         next.hash(h);
+        leg_start.hash(h);
         path_state.hash(h);
         nav_version.hash(h);
         planned_target.hash(h);
