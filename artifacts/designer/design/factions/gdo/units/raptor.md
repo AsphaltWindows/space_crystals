@@ -1,7 +1,7 @@
 # Raptor
 GDO light missile vehicle produced at the Factory — a Humvee-like wheeled vehicle with a missile launcher turret. Like a Rocketman whose missiles are always homing. Does not carry infantry.
 
-**Ground and air again** (user, 2026-12-22; it was ground only 2026-12-18 to 12-22, 0840, reverted): the **Twister costs a Supply**, so the Raptor is GDO's **Supply-free** anti-air vehicle. Its further direction (e.g. an anti-vehicle striker, designer's suggestion) is open.
+**Ground and air again** (user, 2026-12-22; it was ground only 2026-12-18 to 12-22, 0840, reverted): the **Twister costs a Supply**, so the Raptor is GDO's **Supply-free** anti-air vehicle. It **stays as designed**: guided (homing) missiles at both ground and air (user, 2026-12-22; the designer's anti-vehicle striker idea not taken).
 
 ## Entity Type - Unit
 ## Faction - GlobalDefenseOrganization

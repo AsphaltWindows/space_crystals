@@ -33,7 +33,7 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
 
 ## Loose Ends
 - **Infantry turning (0843, 2026-12-22)**: turning only between strides (4 options between strides, 2 mid-stride; ≤45°/frame at 32 fps; no curves). Watch in playtests: zig-zag chasing, crowd adjustments, path corners mid-stride. Deviation thresholds set (0849: 8 su / 1 GU).
-- **LIGHT VEHICLES REVIEW (user, 2026-12-18; resume here).** The user's concerns:
+- **LIGHT VEHICLES REVIEW (2026-12-18/22): DONE except numbers.** Watch: the Lancer and the Demolisher now both use Damage Ramp beams; overlap raised with the user 12-22. The user: 'let's wait to update these things until later' (numbers). The user's concerns:
   1. GDO has a lot of early anti-air (Rocketman, Raptor, Twister).
   2. The Syndicate has little (Guard; Laser Battery, tracked, air only when deployed; a second AA was pinned 12-13).
   3. The Assault Bike ≈ the Grenadier (fastest, ground-only AoE, can miss).
@@ -45,7 +45,7 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
     - Homing on the fastest unit is obnoxious (chases down anything, escapes anything).
     - **Final (0854)**: ground-only **mortar** (128 su/s; blast 48 su = Grenadier, 0855); the user wobbled mortar ↔ rockets on 12-22. Air 'doesn't make thematic sense'. Don't reopen without a new reason. Overlap with the Grenadier eased by the tech path (0851: Vehicle Assembly no longer needs a Chemical Plant). **Syndicate anti-air gap remains open**: solve separately (Laser Battery fires air while mobile / pinned second AA unit / better Guard / park for Arena testing); the user hasn't chosen.
   - **Designer ideas prepared for next session (suggestions only, nothing decided):**
-    - Raptor → **shoots air again (0852, reverts 0840)**: the Twister costs a Supply, so the Raptor is GDO's Supply-free AA; striker idea still open: homing, high damage per missile, slow reload, longest range (6), narrow arc. This drops GDO's surplus anti-air (concern 1) and contrasts with the Seeker's steady low damage.
+    - Raptor → **stays as designed (0856)**: homing missiles at ground and air (Twister costs a Supply); striker idea dropped. (Old idea: homing, high damage per missile, slow reload, longest range (6), narrow arc. This drops GDO's surplus anti-air (concern 1) and contrasts with the Seeker's steady low damage.
     - Lancer → **decided (0838): beam ramps up on one target**, replacing damage by distance. Any break resets (0839). Open: ramp size and speed (numbers later).
     - Warden → **decided (0850)**: unguided antimatter torpedoes at air and ground; missile salvo removed.
     - Resulting square: Seeker generalist, Raptor anti-vehicle, Bike raider plus AA, Lancer sustained duelist.

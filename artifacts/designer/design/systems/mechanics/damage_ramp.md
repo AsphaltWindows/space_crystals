@@ -1,6 +1,6 @@
 # Mechanic: Damage Ramp (beam held on one target)
 
-(Mechanics doc, 2026-12-06; user. Defined independently of any unit. First user: the Colonists **Demolisher**.)
+(Mechanics doc, 2026-12-06; user. Defined independently of any unit. First user: the Colonists **Demolisher**; also the **Lancer** since 2026-12-18/22.)
 
 An attack whose damage **grows the longer it stays on a single enemy** (user, 2026-12-06).
 
