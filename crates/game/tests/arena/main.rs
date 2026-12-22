@@ -17,6 +17,7 @@ mod research;
 mod settings;
 mod start;
 mod totals;
+mod tunnels;
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};

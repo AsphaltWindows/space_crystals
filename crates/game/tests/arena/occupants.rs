@@ -17,20 +17,20 @@ use super::after::start;
 use super::settings::{army, assert_warned, field, lit, panel_actions, select, type_into};
 use super::{act, arena_dir, arena_setup, at, editor_doc, enter, shown, sides, sim};
 
-const ONE: PlayerId = PlayerId(1);
-const TWO: PlayerId = PlayerId(2);
+pub(super) const ONE: PlayerId = PlayerId(1);
+pub(super) const TWO: PlayerId = PlayerId(2);
 const BUNKER: ObjectKind = ObjectKind::Bunker;
 const GARRISON: ObjectKind = ObjectKind::Garrison;
 const PEACEKEEPER: ObjectKind = ObjectKind::Peacekeeper;
 const DISCIPLE: ObjectKind = ObjectKind::Disciple;
 /// The tile side 1's structure is placed on.
-const HERE: (i32, i32) = (20, 32);
+pub(super) const HERE: (i32, i32) = (20, 32);
 /// The most frames the fight runs before an occupant must have fired.
 const FIRE_FRAMES: usize = 200;
 
 /// A setup with side 1 of `faction` and side 2 of the GDO, side 1's `structure` placed at [`HERE`] and selected. Its
 /// text fields take the keyboard as a click gives it.
-fn holding(faction: Faction, structure: ObjectKind) -> App {
+pub(super) fn holding(faction: Faction, structure: ObjectKind) -> App {
     let mut app = arena_setup();
     app.init_resource::<InputFocus>();
     act(
@@ -48,16 +48,16 @@ fn holding(faction: Faction, structure: ObjectKind) -> App {
 }
 
 /// Side 1's structure as the setup has it.
-fn structure(app: &App) -> &ArenaObject {
+pub(super) fn structure(app: &App) -> &ArenaObject {
     &sides(app).sides[0].objects[0]
 }
 
 /// The kinds of side 1's structure's occupants, in order.
-fn occupants(app: &App) -> Vec<ObjectKind> {
+pub(super) fn occupants(app: &App) -> Vec<ObjectKind> {
     structure(app).occupants.iter().map(|o| o.kind).collect()
 }
 
-fn add(kind: ObjectKind) -> A {
+pub(super) fn add(kind: ObjectKind) -> A {
     A::AddArenaOccupant {
         side: ONE,
         index: 0,
@@ -92,7 +92,7 @@ fn energy_field(occupant: usize) -> TextField {
 }
 
 /// The kinds the panel offers to add, after a frame that brings it up to date.
-fn offered(app: &mut App) -> Vec<ObjectKind> {
+pub(super) fn offered(app: &mut App) -> Vec<ObjectKind> {
     app.update();
     let actions = panel_actions(app).into_iter();
     actions
@@ -125,7 +125,7 @@ fn type_energy(app: &mut App, occupant: usize, text: &str) {
     app.update();
 }
 
-fn undo_depth(app: &App) -> usize {
+pub(super) fn undo_depth(app: &App) -> usize {
     editor_doc(app).undo_depth()
 }
 

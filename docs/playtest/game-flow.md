@@ -126,6 +126,11 @@ blank and open, and the screen is the map editor's, with a second panel for each
   Crystals, then Supplies, Flux and Recruits where something costs them: six Peacekeepers read 420 Space Crystals, a
   Colonists' Psion adds its Flux, a Cults' Disciple its Recruit, and a research level shows on the research line only.
   Placing, deleting, a research change, an augmentation switched, a faction change, Undo and Redo change them at once.
+- **Tunnels.** The Syndicate's palette lists the Tunnel, the Null Chamber and the Vault. A selected Tunnel shows a
+  **Tier** row (1, 2, 3; the tier it is at is lit; one Undo step each). The Null Chamber needs a Tunnel of its side at
+  tier 2 or above and the Vault one at any tier, and the setup says so when there is none. A Tunnel also lists the units
+  placed in its side's Network, with no limit: the panel offers the units the side's Tunnels let through by tier
+  (infantry at tier 1, vehicles at 2, air at 3), added and removed as a structure's occupants are.
 - **The fight's choices.** Choose the side you play and the AI's mode for the other side (attack-move or hold position).
 
 ### The fight
@@ -198,14 +203,17 @@ Each step is one of the design's checks (`core/arena.md`):
     Peacekeeper for side 2 near it, and play side 2. Started, side 2 doesn't see the mine, full vision or not; add a
     Missile Turret for side 2 within 6 grid units of it, and its detection shows the mine.
 
+12. **The Tunnel Network** (`core/arena.md > Setup`, What can be placed). Make side 1 the Syndicate, place a Tunnel, set
+    its tier to 2, place a Null Chamber, and put two Agents and an Assault Bike in the Tunnel's Network (the Bike is
+    not offered at tier 1). In the fight, eject them from the Tunnel: both kinds come out and the Agents gain Insight.
+
 ### What isn't there yet
 
 - The combat AI has attack-move and hold position only; smarter micro is left for later (`core/arena.md > The fight`).
 - Hidden objects (underground, burrowed, cloaked, mines) stay hidden in the fight; full vision doesn't reveal them.
-- The design has these and the build does not: the Syndicate's Tunnel with its Null Chamber and Vault among the things
-  to place, a Tunnel's tier set in the setup, and units placed inside the Tunnel Network; purchases during a fight being
-  free, building limited to what the Arena places, and the results showing what each side would have spent
-  (`core/arena.md > Setup`, `core/arena.md > After a fight`).
+- The design has these and the build does not: purchases during a fight being free, building limited to what the Arena
+  places, and the results showing what each side would have spent (`core/arena.md > Setup`,
+  `core/arena.md > After a fight`).
 
 ## The Map Editor from the menu
 

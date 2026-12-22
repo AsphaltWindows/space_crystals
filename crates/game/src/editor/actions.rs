@@ -153,6 +153,13 @@ pub enum EditorAction {
         occupant: Option<usize>,
         energy: u32,
     },
+    /// The tier Tunnel `index` of `side` starts the fight at (`core/arena.md > Setup`, What can be placed): one undo
+    /// step, refused when it gives the setup a problem it hadn't (`super::arena::object`).
+    SetArenaTier {
+        side: PlayerId,
+        index: usize,
+        tier: u8,
+    },
     /// Switches one Augmentation of object `index` of `side`, or of its occupant `occupant`, on or off
     /// (`core/arena.md > Setup`, Research per side): one undo step, refused for a kind that can't take it
     /// (`super::arena::object`).
@@ -288,6 +295,7 @@ impl EditorAction {
                 | A::SetSideLevel(..)
                 | A::ToggleSideTech(..)
                 | A::SetArenaEnergy { .. }
+                | A::SetArenaTier { .. }
                 | A::ToggleArenaAugmentation { .. }
                 | A::AddArenaOccupant { .. }
                 | A::RemoveArenaOccupant { .. }
@@ -517,6 +525,7 @@ impl Editor<'_> {
                 occupant,
                 energy,
             } => self.set_arena_energy(side, index, occupant, energy),
+            EditorAction::SetArenaTier { side, index, tier } => self.set_arena_tier(side, index, tier),
             EditorAction::ToggleArenaAugmentation {
                 side,
                 index,

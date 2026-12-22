@@ -10,6 +10,7 @@ use std::collections::BTreeSet;
 use bevy::prelude::*;
 use sc_sim::augmentation::is_augmentable;
 use sc_sim::defs::PoolUse;
+use sc_sim::tunnel;
 use sc_sim::{ArenaObject, ArenaOccupant, ArenaStart, Augmentation, ObjectKind, PlayerId, Tech, energy};
 use serde::{Deserialize, Serialize};
 
@@ -143,6 +144,8 @@ struct Shown {
     index: usize,
     kind: ObjectKind,
     max_energy: Option<u32>,
+    /// A Tunnel's tier and how many tiers its table has.
+    tier: Option<(u8, u8)>,
     holding: Option<Holding>,
 }
 
@@ -150,7 +153,8 @@ struct Shown {
 /// kinds of its side it takes in.
 #[derive(Clone, PartialEq, Debug)]
 struct Holding {
-    capacity: u32,
+    /// Its room, `None` for a Tunnel's Network, which has no limit.
+    capacity: Option<u32>,
     occupants: Vec<(ObjectKind, Option<u32>)>,
     offered: Vec<ObjectKind>,
 }
@@ -208,19 +212,31 @@ fn spawn_contents(c: &mut ChildSpawnerCommands, shown: &Shown) {
         index,
         kind,
         max_energy,
+        tier,
         ref holding,
     } = shown;
     c.spawn(header(format!("{} of side {}", kind.def().name, side.0)));
     spawn_settings(c, (side, index, None), kind, max_energy);
+    if let Some((_, tiers)) = tier {
+        c.spawn(row()).with_children(|r| {
+            r.spawn(label("Tier", SMALL_VH, DIM_TEXT));
+            for tier in 1..=tiers {
+                r.spawn(small_button(
+                    tier.to_string(),
+                    EditorAction::SetArenaTier { side, index, tier },
+                ));
+            }
+        });
+    }
     let Some(holding) = holding else {
         return;
     };
     let held = holding.occupants.len();
-    c.spawn(label(
-        format!("Holds {held} of {} units", holding.capacity),
-        SMALL_VH,
-        DIM_TEXT,
-    ));
+    let holds = match holding.capacity {
+        Some(capacity) => format!("Holds {held} of {capacity} units"),
+        None => format!("{held} units in the Network"),
+    };
+    c.spawn(label(holds, SMALL_VH, DIM_TEXT));
     for (n, &(unit, max_energy)) in holding.occupants.iter().enumerate() {
         c.spawn(row()).with_children(|r| {
             r.spawn(label(unit.def().name, SMALL_VH, TEXT));
@@ -289,19 +305,34 @@ fn shown(doc: &EditorDoc, selection: &EditorSelection) -> Option<Shown> {
     let object = arena_object(start, side, index)?;
     let kind = object.kind;
     let s = start.sides.get(side_index(side))?;
-    let holding = kind.def().doors().map(|holds| Holding {
-        capacity: holds.capacity,
-        occupants: (object.occupants.iter())
+    let tier = object
+        .tunnel_tier()
+        .zip(tunnel::def_of(kind).map(|def| u8::try_from(def.tiers.len()).unwrap_or(u8::MAX)));
+    let occupants = || {
+        (object.occupants.iter())
             .map(|o| (o.kind, max_energy(o.kind, &s.techs)))
-            .collect(),
-        offered: side_kinds(s.faction).filter(|&unit| admits(kind, unit)).collect(),
-    });
+            .collect()
+    };
+    let holding = if tier.is_some() {
+        Some(Holding {
+            capacity: None,
+            occupants: occupants(),
+            offered: side_kinds(s.faction).filter(|&unit| s.network_admits(unit)).collect(),
+        })
+    } else {
+        kind.def().doors().map(|holds| Holding {
+            capacity: Some(holds.capacity),
+            occupants: occupants(),
+            offered: side_kinds(s.faction).filter(|&unit| admits(kind, unit)).collect(),
+        })
+    };
     let max_energy = max_energy(kind, &s.techs);
     (max_energy.is_some() || is_augmentable(kind) || holding.is_some()).then_some(Shown {
         side,
         index,
         kind,
         max_energy,
+        tier,
         holding,
     })
 }
@@ -324,6 +355,20 @@ impl Editor<'_> {
         if let Some(name) = self.edit_arena_object(side, index, occupant, "energy", set) {
             self.status
                 .info(format!("The {name} of side {} starts with {energy} energy", side.0));
+        }
+    }
+
+    /// Sets the tier the Tunnel `index` of `side` starts the fight at (`core/arena.md > Setup`, What can be placed), as
+    /// one undo step, refused when it gives the setup a problem it hadn't (the Network's tier rules).
+    pub(in crate::editor) fn set_arena_tier(&mut self, side: PlayerId, index: usize, tier: u8) {
+        let set = |o: &mut ArenaObject| {
+            if o.tunnel_tier().is_some() {
+                o.tier = (tier != tunnel::BASE_TIER).then_some(tier);
+            }
+        };
+        if let Some(name) = self.edit_arena_object(side, index, None, "tier", set) {
+            self.status
+                .info(format!("The {name} of side {} starts at tier {tier}", side.0));
         }
     }
 

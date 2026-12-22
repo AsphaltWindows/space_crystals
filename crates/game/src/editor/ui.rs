@@ -218,6 +218,10 @@ impl UiState<'_> {
                 let side = self.doc.arena().and_then(|a| a.sides.get(side_index(*side)));
                 side.is_some_and(|s| s.techs.contains(tech))
             }
+            EditorAction::SetArenaTier { side, index, tier } => {
+                let object = self.doc.arena().and_then(|a| object::arena_object(a, *side, *index));
+                object.is_some_and(|o| o.tunnel_tier() == Some(*tier))
+            }
             EditorAction::ToggleArenaAugmentation {
                 side,
                 index,
