@@ -3247,3 +3247,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Q0312 answered (0841): turns planned once as best mix; replan on new order/waypoint or justified collision (to define). Replaces 0835.
 - 0842: replan on deviation; small → rejoin plan, large → re-path; thresholds TBD.
 - 0843: infantry turn only between strides (no curves); planning/replanning from 0841/0842 kept.
+- Q0310 answered (0844): Hold queueable, never completes (as BW); jitter example now Stop+Shift-Move.

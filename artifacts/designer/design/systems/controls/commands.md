@@ -73,6 +73,8 @@ Order the unit to move back and forth between its location **when the Patrol sta
 ## HoldPosition
 Order the unit to remain stationary. The unit will not move for any reason.
 
+**Queueing, as in Brood War** (user, 2026-12-22; Q0310): HoldPosition **can be Shift-queued** (it starts when the order before it completes) and it **never completes** (systems/controls/command_behaviors.md > HoldingPosition, step 5). So **an order Shift-queued behind a Hold never starts**; the Hold lasts until a new, unqueued command replaces it. (Considered and not taken: making Hold and Stop unqueueable, with a queued order after them starting at once.)
+
 ### Sets BaseCommandState:
 - CommandType = HoldPosition
 - TargetLocation = None

@@ -27,7 +27,6 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- Q0310 (non-blocking): start jitter: the Hold example.
 - Q0311 (non-blocking): start jitter: game-given orders.
 - Q0313 (non-blocking?): Arena expansions and Tunnel prices.
 
