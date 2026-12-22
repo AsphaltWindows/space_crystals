@@ -1,7 +1,7 @@
 """The Syndicate Agent's head (component): the hood (a hard, rubberised helmet in a satin dark charcoal), the goggles'
 padded side frames, the goggle band round it, the goggles (the right lens the one green eye light, the left lens
 dark), the moulded respirator and its one round filter, the padded roll round the hood's lower back, a neck sleeve
-under it, and the socket there where the pack's hose plugs in (`hose_socket`).
+under it, and the socket there where the pack's hose plugs in (`_hose_socket`).
 
 Look: the views the user approved on 2026-12-18 (scratchpad views/agent/body_final), with the user's notes: the hood
 is the RIGHT view's hard helmet-like hood with its band (the left view's soft cowl is wrong); the green eye is on
@@ -41,7 +41,7 @@ body's collar ring, top 37.03) and rising forward on z = 37.10 - 0.175 x to 36.9
 over the ring's top under the hood, so no slit shows from the rear quarters. All of it hangs on the `head` joint
 (0.4, 0, 37.6).
 
-The hose's socket: the empty `hose_socket` at the body's hose end, its +Z the way the hose leaves (back and down, so
+The hose's socket: the empty `_hose_socket` at the body's hose end, its +Z the way the hose leaves (back and down, so
 the hose rises from below as the views draw it), with a collar round the hose under the roll, its lower lip no lower
 than the hood's underside (clear of the ring). Both come from the body's module (agent_body.HOSE_PLUG, HOSE_OUT), one
 source; HOSE_OUT_LOCAL stands in if the body has no HOSE_OUT.
@@ -603,7 +603,7 @@ def build(sk, M):
     put_own('filter_hub', lathe([(0, 1.28, 0), (0.12, 1.28, 0), (0.12, 1.35, 0), (0, 1.35, 0)], f0, fa), [M['edge']])
 
     # the hose's socket, where the body's hose ends (its HOSE_PLUG, at the hood's lower back, under the roll): a
-    # collar round the hose's end; the empty `hose_socket` at the plug, its +Z the way the hose leaves (HOSE_OUT)
+    # collar round the hose's end; the empty `_hose_socket` at the plug, its +Z the way the hose leaves (HOSE_OUT)
     plug, d, _ = _body_hose()
     plug, d = Vector(plug), Vector(d).normalized()
     ts = [(plug + d * 3.0 - q).length for q in (hit(plug + d * 3.0, -d)[0], hit_guard(plug + d * 3.0, -d)[0])
@@ -621,7 +621,7 @@ def build(sk, M):
                                  Vector((0, 0, 1))), [M['mask']])
     put_own('neck_flange', lathe([(0, 0, 0), (1.45, 0, 0), (1.45, 0.25, 0), (0, 0.25, 0)], Vector((-0.25, 0.0, 37.05)),
                                  Vector((0, 0, 1))), [M['mask']])
-    e = geo.empty('hose_socket')
+    e = geo.empty('_hose_socket')
     e.parent = sk.obj['head']
     e.location = U.p(plug) - sk.rest['head']
     e.rotation_euler = Vector((0, 0, 1)).rotation_difference(d).to_euler()
