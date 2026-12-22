@@ -188,7 +188,7 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   pipeline > Measuring a tick*). The placement tests are listed under *Placement and the build area*.
 - **Colonists tests** are `crates/sim/tests/colonists.rs` (each kind spawned for two owners, its
   structures blocking every ground grid, each kind's sight, the Sabre Legionnaire striking at contact without the
-  ElevationModifier, the Rifle Legionnaire's Range with it, the Drone's 8 su per tick and its path around a Robo
+  ElevationModifier, the Rifle Legionnaire's Range with it, the Drone's 6 su per tick and its path around a Robo
   Portal). Their stat blocks against the design are in `defs/colonists/tests.rs`, and `Sim::change_kind` is
   unit-tested in `sim/kinds/tests.rs`.
 - **Shields and Weapon Conversion tests** are `crates/sim/tests/shields.rs` (the design's cases in a game, two hits in

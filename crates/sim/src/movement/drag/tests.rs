@@ -6,10 +6,10 @@ use crate::defs::ObjectKind;
 use crate::units::{per_sec, per_sec2};
 
 /// `factions/colonists/units/drone.md > UnitBaseAttributes[HoverVehicle]`, thrust and drag ×1.5 of [`WEAKER_DRONE`],
-/// the same top speed.
+/// the same top speed (6 su a tick, 192 su a second).
 const DRONE: MovementAttrs = MovementAttrs::Drag {
-    forward_acceleration: per_sec2(230.4),
-    omni_directional_acceleration: per_sec2(76.8),
+    forward_acceleration: per_sec2(345.6),
+    omni_directional_acceleration: per_sec2(115.2),
     drag_ratio: per_sec(2.4),
     turn_rate: per_sec(4.0 * core::f32::consts::PI),
 };
@@ -17,8 +17,8 @@ const DRONE: MovementAttrs = MovementAttrs::Drag {
 /// The Drone with two thirds of its thrust and drag and the same top speed: the reference [`DRONE`] is measured
 /// against.
 const WEAKER_DRONE: MovementAttrs = MovementAttrs::Drag {
-    forward_acceleration: per_sec2(153.6),
-    omni_directional_acceleration: per_sec2(51.2),
+    forward_acceleration: per_sec2(230.4),
+    omni_directional_acceleration: per_sec2(76.8),
     drag_ratio: per_sec(1.6),
     turn_rate: per_sec(4.0 * core::f32::consts::PI),
 };
@@ -41,18 +41,15 @@ fn braking(model: &Drag, brake: f32, mut speed: f32) -> (f32, u32) {
     }
 }
 
-/// The unit's speed after each of `ticks` ticks from rest, facing east and wanting 4 su a tick east: steps 2 and 3
+/// The unit's speed after each of `ticks` ticks from rest, facing east and wanting its top speed east: steps 2 and 3
 /// of the scheme.
 fn from_rest(model: &Drag, ticks: usize) -> Vec<f32> {
     let mut v = Vec2::ZERO;
     let mut speeds = Vec::new();
     for _ in 0..ticks {
-        let (thrust, reached) = model.thrust(Vec2::new(4.0, 0.0) - v * model.keep, Vec2::X);
-        v = if reached {
-            Vec2::new(4.0, 0.0)
-        } else {
-            v * model.keep + thrust
-        };
+        let top = Vec2::new(model.top, 0.0);
+        let (thrust, reached) = model.thrust(top - v * model.keep, Vec2::X);
+        v = if reached { top } else { v * model.keep + thrust };
         speeds.push(v.x);
     }
     speeds
@@ -81,16 +78,22 @@ fn these_are_the_drone_s_numbers() {
 #[test]
 fn top_speed_is_where_thrust_and_drag_balance() {
     let (open, rugged) = (drone(false), drone(true));
-    assert!((open.top - 4.0).abs() < 1e-4 && (rugged.top - 2.0).abs() < 1e-4);
-    // A tick's drag leaves 1 − 0.075 of the velocity, and on Rugged terrain 1 − 2 × 0.075.
-    assert!((open.keep - 0.925).abs() < 1e-6 && (rugged.keep - 0.85).abs() < 1e-6);
+    assert!((open.top - 6.0).abs() < 1e-4 && (rugged.top - 3.0).abs() < 1e-4);
+    // A tick keeps the square root (32 ticks a second against 16 frames) of what a frame's drag of 0.15 leaves of the
+    // velocity, 0.85, and on Rugged terrain of 1 − 2 × 0.15 = 0.7.
+    assert!((open.keep - 0.85_f32.sqrt()).abs() < 1e-6 && (rugged.keep - 0.7_f32.sqrt()).abs() < 1e-6);
     assert_eq!(
-        (rugged.forward, rugged.omni),
-        (open.forward, open.omni),
-        "the thrust is the same"
+        (rugged.frame_forward, rugged.frame_omni),
+        (open.frame_forward, open.frame_omni),
+        "the design's thrust is the same"
     );
+    // The thrust a tick is the design's scaled by `(1 − keep) / DragRatio`, so thrust and drag balance at the top
+    // speed whatever the ratio.
+    for model in [open, rugged] {
+        assert!((model.forward + model.omni - model.top * (1.0 - model.keep)).abs() < 1e-5);
+    }
     let slowed = Drag::of(&DRONE, 0.5, false).unwrap();
-    assert!((slowed.top - 2.0).abs() < 1e-4 && (slowed.omni - 0.0375).abs() < 1e-6);
+    assert!((slowed.top - 3.0).abs() < 1e-4 && (slowed.omni - open.omni * 0.5).abs() < 1e-6);
     // The top speed is kept: on either ground it is the one [`WEAKER_DRONE`] gives.
     for rugged in [false, true] {
         let before = Drag::of(&WEAKER_DRONE, 1.0, rugged).unwrap();
@@ -106,98 +109,104 @@ fn top_speed_is_where_thrust_and_drag_balance() {
 }
 
 /// Step 3: omni-directional thrust any way, forward thrust along the facing only. Facing east, the unit gets
-/// 0.3 eastwards, 0.075 westwards or sideways, and a wish within its reach exactly.
+/// forward plus omni eastwards, omni westwards or sideways, and a wish within its reach exactly.
 #[test]
 fn the_thrust_is_omni_any_way_plus_forward_along_the_facing() {
     let model = drone(false);
+    let (forward, omni) = (model.forward, model.omni);
+    // The design's 0.3375 and 0.1125 su a tick², scaled by `(1 − keep) / DragRatio` = 1.0406.
+    assert!((forward - 0.3512).abs() < 1e-4 && (omni - 0.1171).abs() < 1e-4);
     let near = |a: Vec2, b: Vec2| (a - b).length() < 1e-5;
     let (thrust, reached) = model.thrust(Vec2::new(5.0, 0.0), Vec2::X);
-    assert!(near(thrust, Vec2::new(0.3, 0.0)) && !reached);
+    assert!(near(thrust, Vec2::new(forward + omni, 0.0)) && !reached);
     let (thrust, reached) = model.thrust(Vec2::new(-5.0, 0.0), Vec2::X);
     assert!(
-        near(thrust, Vec2::new(-0.075, 0.0)) && !reached,
+        near(thrust, Vec2::new(-omni, 0.0)) && !reached,
         "no forward thrust backwards"
     );
     let (thrust, reached) = model.thrust(Vec2::new(0.0, 5.0), Vec2::X);
-    assert!(near(thrust, Vec2::new(0.0, 0.075)) && !reached);
+    assert!(near(thrust, Vec2::new(0.0, omni)) && !reached);
     // Forward and sideways at once: all the forward thrust, and the omni thrust on what is left.
     let (thrust, _) = model.thrust(Vec2::new(0.15, 3.0), Vec2::X);
-    assert!(near(thrust, Vec2::new(0.15, 0.075)));
-    for want in [Vec2::new(0.25, 0.05), Vec2::new(-0.025, 0.0375), Vec2::ZERO] {
+    assert!(near(thrust, Vec2::new(0.15, omni)));
+    for want in [Vec2::new(0.4, 0.05), Vec2::new(-0.025, 0.0375), Vec2::ZERO] {
         assert_eq!(model.thrust(want, Vec2::X), (want, true));
     }
 }
 
-/// The scheme from rest, facing the way it goes: `v ← v + 0.3 − 0.075 v` gives 0.3, 0.5775, 0.8342, …, and `4 × (1 −
-/// 0.925ⁿ)` after `n` ticks: within 1 % of 4 after 60.
+/// The scheme from rest, facing the way it goes: `v ← v × keep + thrust` with the thrust a tick `6 × (1 − keep)` =
+/// 0.4683 gives 0.4683, 0.9, 1.298, 1.665, …, and `6 × (1 − keepⁿ)` after `n` ticks, `keep = √0.85`: within 1 % of 6
+/// after 57 (the design's 0.85ⁿ a frame at 16 frames a second, as many seconds).
 ///
-/// Measured: 66.4 % of its top speed after 14 ticks and 95.6 % after 40 (80.3 % after 20), where the baseline numbers
-/// gave 51.2 % and 87.1 % (64.2 % after 20, 95.8 % after 60, within 1 % after 88).
+/// Measured: 67.9 % of its top speed after 14 ticks, 80.3 % after 20 and 96.1 % after 40, where [`WEAKER_DRONE`]
+/// gives 52.2 %, 65.1 % and 87.8 %.
 #[test]
 fn from_rest_the_speed_follows_the_scheme_to_its_equilibrium() {
     let model = drone(false);
     let speeds = from_rest(&model, 120);
-    for (got, want) in speeds.iter().zip([0.3, 0.5775, 0.8341875, 1.0716234]) {
+    for (got, want) in speeds.iter().zip([0.468273, 0.9, 1.298032, 1.665]) {
         assert!((got - want).abs() < 1e-4, "{speeds:?}");
     }
     let mut power = 1.0;
     for (n, &speed) in speeds.iter().enumerate() {
-        power *= 0.925;
-        assert!((speed - 4.0 * (1.0 - power)).abs() < 1e-3, "tick {}: {speed}", n + 1);
+        power *= model.keep;
+        assert!((speed - 6.0 * (1.0 - power)).abs() < 2e-3, "tick {}: {speed}", n + 1);
     }
-    let within_1_percent = speeds.iter().position(|&s| s >= 3.96).expect("it gets there") + 1;
-    assert_eq!(within_1_percent, 60);
-    assert!(speeds.iter().all(|&s| s <= 4.0));
-    // About 65 % after 14 ticks, close to full speed after 40.
-    let share = |speeds: &[f32], tick: usize| speeds[tick - 1] / 4.0;
-    assert!((0.65..=0.70).contains(&share(&speeds, 14)), "{}", share(&speeds, 14));
-    assert!(share(&speeds, 40) >= 0.955, "{}", share(&speeds, 40));
-    // Before it: 65 % only after 20 ticks and 96 % after 60.
+    let within_1_percent = speeds.iter().position(|&s| s >= 5.94).expect("it gets there") + 1;
+    assert_eq!(within_1_percent, 57);
+    assert!(speeds.iter().all(|&s| s <= 6.0));
+    // About 68 % after 14 ticks, close to full speed after 40.
+    let share = |speeds: &[f32], tick: usize| speeds[tick - 1] / 6.0;
+    assert!((0.67..=0.69).contains(&share(&speeds, 14)), "{}", share(&speeds, 14));
+    assert!(share(&speeds, 40) >= 0.96, "{}", share(&speeds, 40));
+    // The weaker drag: 65 % only after 20 ticks.
     let before = from_rest(&Drag::of(&WEAKER_DRONE, 1.0, false).unwrap(), 120);
     assert!(share(&before, 14) < 0.53 && share(&before, 40) < 0.88, "{before:?}");
-    assert!((0.64..=0.65).contains(&share(&before, 20)), "{before:?}");
-    // On Rugged terrain: 2.
+    assert!((0.645..=0.655).contains(&share(&before, 20)), "{before:?}");
+    // On Rugged terrain: 3.
     let rugged = drone(true);
     let mut v = 0.0_f32;
     for _ in 0..120 {
-        v = v * rugged.keep + 0.3;
+        v = v * rugged.keep + rugged.forward + rugged.omni;
     }
-    assert!((v - 2.0).abs() < 0.02);
+    assert!((v - 3.0).abs() < 0.02);
 }
 
-/// The documented bound: from top speed the Drone stops within 29 su and 20 ticks, braking with its
-/// omni-directional thrust (`v ← 0.925 v − 0.075`); on Rugged terrain, from its 2 there, within 7 su and 9 ticks.
-/// On its way to a goal it plans with [`PLANNED_BRAKE`] of that thrust, 30 su and 21 ticks, and begins to brake
-/// a step before: 35 su from its goal.
+/// The documented bound: from top speed the Drone stops within 42 su and 19 ticks, braking with its
+/// omni-directional thrust (`v ← 0.922 v − 0.117`); on Rugged terrain, from its 3 there, within 9 su and 9 ticks.
+/// On its way to a goal it plans with [`PLANNED_BRAKE`] of that thrust, 43 su and 20 ticks, and begins to brake
+/// a step before: 48 su from its goal.
 ///
-/// Measured, 28.7 su in 20 ticks stopped, where [`WEAKER_DRONE`] gives 44.6 su in 31 ticks.
+/// Measured, 41.2 su in 19 ticks stopped, where [`WEAKER_DRONE`] gives 65.1 su in 30 ticks. The same braking at 16
+/// frames a second, the design's numbers a frame's, stops within 38.3 su in 9 frames: the tick's step lands a tick
+/// of braking nearer the continuous 45.3 su than a frame's does.
 #[test]
 fn the_stopping_distance_from_top_speed_is_within_the_documented_bound() {
     let model = drone(false);
-    let (dist, ticks) = braking(&model, model.omni, 4.0);
+    let (dist, ticks) = braking(&model, model.omni, model.top);
     assert!(
-        (28.0..=29.0).contains(&dist) && ticks <= 20,
+        (41.0..=42.0).contains(&dist) && ticks <= 19,
         "{dist} su in {ticks} ticks"
     );
     let before = Drag::of(&WEAKER_DRONE, 1.0, false).unwrap();
-    let (drifted, took) = braking(&before, before.omni, 4.0);
+    let (drifted, took) = braking(&before, before.omni, before.top);
     assert!(
-        (44.0..=45.0).contains(&drifted) && took == 31,
+        (65.0..=66.0).contains(&drifted) && took == 30,
         "{drifted} su in {took} ticks, more than the Drone's drag allows"
     );
     assert!(dist < drifted * 0.65 && ticks < took, "less drift than the weaker drag");
-    let (dist, ticks) = braking(&model, model.omni * PLANNED_BRAKE, 4.0);
+    let (dist, ticks) = braking(&model, model.omni * PLANNED_BRAKE, model.top);
     assert!(
-        (29.0..=30.0).contains(&dist) && ticks <= 21,
+        (42.0..=43.0).contains(&dist) && ticks <= 20,
         "{dist} su in {ticks} ticks"
     );
     // The plan itself: the first distance at which the approach speed is below top speed.
     let at = brakes_at(&model);
-    assert!((33.0..=35.0).contains(&at), "a step of 8 and 27 su: {at}");
+    assert!((47.0..=49.0).contains(&at), "a step of 6 and 42 su: {at}");
     assert!(at < brakes_at(&before), "it brakes earlier than with the weaker drag");
     let rugged = drone(true);
-    let (dist, ticks) = braking(&rugged, rugged.omni, 2.0);
-    assert!(dist <= 7.0 && ticks <= 9, "{dist} su in {ticks} ticks");
+    let (dist, ticks) = braking(&rugged, rugged.omni, rugged.top);
+    assert!(dist <= 9.0 && ticks <= 9, "{dist} su in {ticks} ticks");
 }
 
 /// The approach speed is the highest speed the unit still stops from: a step at it and then braking covers the
@@ -356,33 +365,33 @@ fn these_are_the_hornet_s_numbers_and_its_base_brakes_by_drag() {
 }
 
 /// `systems/units.md > DragMovement`. From top speed a Hornet without a goal drifts to rest by its drag alone, `v ←
-/// 0.95 v`, about as far as its DragRatio gives (`v × keep / (1 − keep)`, 85.5 su): 84.5 su in 87 ticks, until a
+/// 0.949 v`, about as far as its DragRatio gives (`v × keep / (1 − keep)`, 83.2 su): 82.2 su in 85 ticks, until a
 /// frame's thrust at the design's 16 frames a second, 0.05 su a tick (`super::super::creep_speed`), holds it still.
-/// Braking with its thrust, as a ground hover unit does (`v ← 0.95 v − 0.025`), it would stop within 63 su in 44 ticks;
-/// and the Drone still does, within 29 su in 20 ticks.
+/// Braking with its thrust, as a ground hover unit does (`v ← 0.949 v − 0.026`), it would stop within 61 su in 43
+/// ticks; and the Drone still does, within 42 su in 19 ticks.
 #[test]
 fn an_air_hovercraft_drifts_to_rest_by_drag_alone() {
     let model = hornet(true);
     let (dist, ticks) = drift(&model, 4.5);
     let by_drag = 4.5 * model.keep / (1.0 - model.keep);
     assert!(
-        (84.0..=86.0).contains(&dist) && dist <= by_drag,
+        (81.5..=83.0).contains(&dist) && dist <= by_drag,
         "{dist} su in {ticks} ticks"
     );
     // It moves while what its drag leaves is more than that thrust takes.
-    let hold = super::super::creep_speed(model.omni);
+    let hold = super::super::creep_speed(model.frame_omni);
     let moving = std::iter::successors(Some(4.5 * model.keep), |v| Some(v * model.keep))
         .take_while(|&v| v > hold)
         .count();
-    assert_eq!((ticks, moving), (87, 87), "{dist} su");
+    assert_eq!((ticks, moving), (85, 85), "{dist} su");
     let (thrust_dist, thrust_ticks) = drift(&hornet(false), 4.5);
     assert!(
-        (62.0..=64.0).contains(&thrust_dist) && thrust_ticks == 44,
+        (60.5..=62.5).contains(&thrust_dist) && thrust_ticks == 43,
         "{thrust_dist} su in {thrust_ticks} ticks"
     );
-    let (drone_dist, drone_ticks) = drift(&drone(false), 4.0);
+    let (drone_dist, drone_ticks) = drift(&drone(false), 6.0);
     assert!(
-        drone_dist <= 29.0 && drone_ticks <= 20,
+        drone_dist <= 42.0 && drone_ticks <= 19,
         "{drone_dist} su in {drone_ticks} ticks"
     );
 }
@@ -391,16 +400,16 @@ fn an_air_hovercraft_drifts_to_rest_by_drag_alone() {
 /// ([`Drag::braking`]), which lands it ([`Drag::lands`]). It begins to slow about 89 su before its goal, where braking
 /// with its thrust would begin some 68 su before; following the plan down from top speed, every tick's wish is what
 /// its drag keeps of its speed, or more, and it lands exactly on the goal at a speed a frame's thrust holds still,
-/// after as many ticks of slowing as its drift takes to rest, give or take two (89 and 87): its last crawl lasts as
+/// after as many ticks of slowing as its drift takes to rest, give or take two (87 and 85): its last crawl lasts as
 /// long a second at any rate of ticks. A goal nearer than that is overrun from top speed, but not from rest.
 #[test]
 fn braking_by_drag_alone_plans_no_thrust_against_the_motion() {
     let model = hornet(true);
     let at = brakes_at(&model);
-    assert!((88.0..=90.0).contains(&at), "{at}");
+    assert!((86.0..=88.0).contains(&at), "{at}");
     let by_thrust = brakes_at(&hornet(false));
     assert!((66.0..=70.0).contains(&by_thrust), "{by_thrust}");
-    let a_frame_s = super::super::creep_speed(model.omni);
+    let a_frame_s = super::super::creep_speed(model.frame_omni);
     let (_, drifting) = drift(&model, model.top);
     for goal in [3.0_f32, 30.0, 89.9, 120.0, 400.0] {
         let mut v = if goal > at { model.top } else { 0.0 };
@@ -437,7 +446,7 @@ fn braking_by_drag_alone_plans_no_thrust_against_the_motion() {
         }
     }
     // The plan of the thrust braking, with no braking thrust: its last step, at a frame's thrust, and the drag alone.
-    let hold = super::super::creep_speed(model.omni) * PLANNED_BRAKE;
+    let hold = super::super::creep_speed(model.frame_omni) * PLANNED_BRAKE;
     assert_eq!(
         model.approach(200.0),
         braking_approach(200.0, model.keep, 0.0, hold, model.top)
@@ -461,4 +470,54 @@ fn the_lancer_tops_out_at_320_su_a_second_forward_and_about_21_sideways() {
     assert!((sideways * 32.0 - 32.0 / 1.5).abs() < 1e-2, "{}", sideways * 32.0);
     let speed = (0..64).fold(0.0_f32, |v, _| v * model.keep + model.forward + model.omni);
     assert!((speed * 32.0 - 305.0).abs() < 1.0, "{}", speed * 32.0);
+}
+
+/// `factions/colonists/units/drone.md > UnitBaseAttributes[HoverVehicle]` at `ticks_a_second` ticks a second: the
+/// design's frame numbers (thrust 1.35 + 0.45 su/frame², drag 0.15 a frame, at 16 frames a second) as a tick's.
+fn drone_at(ticks_a_second: u32) -> Drag {
+    let (rate, frame) = (ticks_a_second as f32, 16.0_f32);
+    let movement = MovementAttrs::Drag {
+        forward_acceleration: 1.35 * (frame / rate) * (frame / rate),
+        omni_directional_acceleration: 0.45 * (frame / rate) * (frame / rate),
+        drag_ratio: 0.15 * frame / rate,
+        turn_rate: 0.1,
+    };
+    Drag::at_rate(&movement, 1.0, false, ticks_a_second).expect("a DragMovement unit")
+}
+
+/// Speed in space units a second after a second of full thrust along the facing from rest: each tick `v ← v × keep +
+/// forward + omni`.
+fn a_second_from_rest(drag: &Drag, ticks_a_second: u32) -> f32 {
+    let mut speed = 0.0;
+    for _ in 0..ticks_a_second {
+        speed = speed * drag.keep + drag.forward + drag.omni;
+    }
+    speed * ticks_a_second as f32
+}
+
+/// `core/scale.md > Units in the design docs`: the drag is a frame's, so a second of it takes the same share of the
+/// speed at 16 and at 32 ticks a second. Both rates keep `(1 − 0.15)^16` of the speed a second, and balance at the
+/// design's top speed of 12 su a frame, 192 su a second: the bound is a few float roundings of the speed (about 192 ×
+/// 2⁻²¹ each) over the 16 or 32 ticks summed, 1e-3 su a second.
+#[test]
+fn the_drag_a_second_and_the_top_speed_are_the_same_at_16_and_32_ticks_a_second() {
+    let (slow, fast) = (drone_at(16), drone_at(32));
+    let (from_rest_16, from_rest_32) = (a_second_from_rest(&slow, 16), a_second_from_rest(&fast, 32));
+    assert!(
+        (from_rest_16 - from_rest_32).abs() < 1e-3,
+        "{from_rest_16} su/s at 16 ticks, {from_rest_32} at 32"
+    );
+    assert!(
+        (slow.top * 16.0 - fast.top * 32.0).abs() < 1e-3,
+        "{} / {}",
+        slow.top,
+        fast.top
+    );
+    // The thrust a tick balances the drag at the top speed.
+    assert!((fast.forward + fast.omni - fast.top * (1.0 - fast.keep)).abs() < 1e-4);
+    assert!(
+        (fast.keep * fast.keep - slow.keep).abs() < 1e-6,
+        "a 32nd's keep squared is a 16th's"
+    );
+    assert!((fast.top * 32.0 - 192.0).abs() < 1e-3);
 }

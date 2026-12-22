@@ -176,7 +176,7 @@ fn the_disciple_greys_its_attack_commands_and_shrouds_with_r() {
 /// An illusion's panel (`factions/cults/units/disciple.md > Spells > Mirage`): its owner commands it like any unit, a
 /// Disciple's panel, but R and F are greyed, `Illusions can't cast` (`sc_sim::Reject::IllusionsCantCast`), from a game
 /// where Disciple 1 cast Mirage (its illusions 2 to 5). Another Disciple selected with it keeps its own: its Mirage is
-/// its own press (Tab), refused only below 50 energy.
+/// its own press (Tab), refused only below its cost.
 #[test]
 fn an_illusion_greys_its_spells() {
     use PanelCommand::{Mirage, Move, Shroud, Stop};
@@ -215,8 +215,8 @@ fn an_illusion_greys_its_spells() {
     for command in [Shroud, Mirage] {
         assert_eq!(
             spent.unavailable(&parent, command),
-            Some(WhyUnavailable::Refused(Reject::NotEnoughEnergy)),
-            "the parent's {command:?}, its 50 spent"
+            None,
+            "the parent's {command:?}, with the 25 its Mirage left"
         );
     }
 }

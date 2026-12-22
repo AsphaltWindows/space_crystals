@@ -13,8 +13,8 @@ const P2: PlayerId = PlayerId(2);
 fn engineer(id: u32, owner: Option<PlayerId>) -> Object {
     let at = TilePos::new(10, 10).center();
     Object {
-        tunnel: crate::tunnel::fresh(ObjectKind::FieldEngineer),
-        ..Object::new(ObjectId(id), ObjectKind::FieldEngineer, owner, at)
+        tunnel: crate::tunnel::fresh(ObjectKind::Drone),
+        ..Object::new(ObjectId(id), ObjectKind::Drone, owner, at)
     }
 }
 
@@ -23,7 +23,7 @@ fn sight(player: PlayerId, kinds: &'static [ObjectKind]) -> TechEffects {
     TechEffects::from_effects([(player, Effect::Sight { kinds, gu: 2.0 })])
 }
 
-/// How far east of its tile a Field Engineer (SightRange 5, `factions/gdo/units/field_engineer.md`) at (10, 10)
+/// How far east of its tile a Drone (SightRange 5, `factions/colonists/units/drone.md`) at (10, 10)
 /// gives `player` sight, in a vision updated once with `effects`.
 fn seen_east(player: PlayerId, owner: Option<PlayerId>, effects: &TechEffects) -> i32 {
     let map = Map::new(20, 20);
@@ -57,20 +57,20 @@ fn a_tile_on_the_boundary_is_seen() {
 }
 
 /// Research adds its grid units to the SightRange of the kinds it lists
-/// (`factions/gdo/structures/career_campus.md > Improved Communications`): a Field Engineer sees 5 tiles east, 7 with 2
+/// (`factions/gdo/structures/career_campus.md > Improved Communications`): a Drone sees 5 tiles east, 7 with 2
 /// GU for its kind, 5 when only another kind is listed.
 #[test]
 fn a_listed_kind_sees_farther() {
     assert_eq!(seen_east(P1, Some(P1), &TechEffects::NONE), 5);
-    assert_eq!(seen_east(P1, Some(P1), &sight(P1, &[ObjectKind::FieldEngineer])), 7);
+    assert_eq!(seen_east(P1, Some(P1), &sight(P1, &[ObjectKind::Drone])), 7);
     assert_eq!(seen_east(P1, Some(P1), &sight(P1, &[ObjectKind::Guard])), 5);
 }
 
 /// Research is its own player's (`core/tech_and_research.md > Research > Shared Rules`): another player's
-/// Field Engineer sees as far as without it, and a neutral one's SightRange is unchanged.
+/// Drone sees as far as without it, and a neutral one's SightRange is unchanged.
 #[test]
 fn another_player_s_or_a_neutral_unit_s_sight_is_unchanged() {
-    let effects = sight(P1, &[ObjectKind::FieldEngineer]);
+    let effects = sight(P1, &[ObjectKind::Drone]);
     assert_eq!(seen_east(P2, Some(P2), &effects), 5);
     let neutral = engineer(1, None);
     assert_eq!(range(&neutral, &effects), range(&neutral, &TechEffects::NONE));
@@ -86,7 +86,7 @@ fn an_existing_eye_grows_at_once() {
     let far = TilePos::new(17, 10);
     vision.update(&map, [&unit], 0, &TechEffects::NONE);
     assert_eq!(vision.state(P1, far), VisibilityState::Unexplored);
-    vision.update(&map, [&unit], 1, &sight(P1, &[ObjectKind::FieldEngineer]));
+    vision.update(&map, [&unit], 1, &sight(P1, &[ObjectKind::Drone]));
     assert_eq!(vision.state(P1, far), VisibilityState::Visible);
 }
 
@@ -96,7 +96,7 @@ fn an_existing_eye_grows_at_once() {
 #[test]
 fn a_load_with_the_effects_sees_as_the_running_vision() {
     let map = Map::new(20, 20);
-    let effects = sight(P1, &[ObjectKind::FieldEngineer]);
+    let effects = sight(P1, &[ObjectKind::Drone]);
     let unit = engineer(1, Some(P1));
     let mut vision = Vision::new(&map, [P1]);
     vision.update(&map, [&unit], 0, &effects);

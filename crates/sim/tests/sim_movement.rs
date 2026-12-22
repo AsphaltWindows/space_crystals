@@ -4,6 +4,7 @@
 mod crushing;
 mod follow_itself;
 mod group_destinations;
+mod infantry_speeds;
 #[path = "movement_collision/main.rs"]
 mod movement_collision;
 mod movement_crowds;

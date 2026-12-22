@@ -14,7 +14,7 @@ use super::{P1, P2};
 /// The three kinds, with their top speeds in space units a tick (written per second) without and with it
 /// (`factions/colonists/structures/relay_array.md > Research > Low-Latency Control`).
 const KINDS: [(ObjectKind, f32, f32); 3] = [
-    (Drone, per_sec(128.0), per_sec(153.6)),
+    (Drone, per_sec(192.0), per_sec(230.4)),
     (Observer, per_sec(112.0), per_sec(134.4)),
     (Transporter, per_sec(128.0), per_sec(153.6)),
 ];
@@ -75,9 +75,9 @@ fn race(t: &mut TestSim, now: Tick, ids: &[u32]) -> Vec<u32> {
         .collect()
 }
 
-/// With Low-Latency Control, player 1's Drone, Observer and Transporter, made before it, have top speeds 9.6, 8.4 and
-/// 9.6 (per 1/16 s), and go a fixed distance about a fifth faster than player 2's, which keep 8, 7 and 8; player 1's Carrier keeps
-/// its own, and a Drone made after it has the higher one.
+/// With Low-Latency Control, player 1's Drone, Observer and Transporter, made before it, have top speeds 14.4, 8.4 and
+/// 9.6 (per 1/16 s), and go a fixed distance about a fifth faster than player 2's, which keep 12, 7 and 8; player 1's
+/// Carrier keeps its own, and a Drone made after it has the higher one.
 #[test]
 fn low_latency_control_raises_the_three_kinds_top_speeds_a_fifth() {
     let mut t = racers();
@@ -112,7 +112,7 @@ fn low_latency_control_raises_the_three_kinds_top_speeds_a_fifth() {
     t.spawn_unit_at(now, Drone, P1, Vec2::new(2200.0, 150.0));
     t.run_until(now);
     assert!(
-        (top_speed(&t, 8) - per_sec(153.6)).abs() < 1e-4,
+        (top_speed(&t, 8) - per_sec(230.4)).abs() < 1e-4,
         "a Drone made after it"
     );
 }

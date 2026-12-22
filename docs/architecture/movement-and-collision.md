@@ -273,11 +273,13 @@ The design is `docs/movement.md > 6` (binding), and the code is
     turn), drag (`v ← v × (1 − DragRatio)`, the ratio doubled while the tile under the unit's centre is Rugged), thrust
     (`v ← v + a`: OmniDirectionalAcceleration any way plus up to ForwardAcceleration along the facing, whichever brings
     `v` nearest to what the unit wants), position (`pos ← pos + v` as far as tiles and units allow). Drag is taken on
-    the velocity the tick began with, so the equilibrium is the design's MaxSpeed `(Omni + Forward) / DragRatio`: 8 su a
-    tick for the Drone, 4 on Rugged.
-    DragRatio is a share of the velocity a tick, written per second in the defs through `units::per_sec` (0.15 a tick
-    is `per_sec(2.4)`), as the accelerations are per second² through `per_sec2` (`core/scale.md > SimulationFrame`):
-    the top speed in su a second holds at any simulation rate, and the velocity's decay a second within a few percent.
+    the velocity the tick began with, so the equilibrium is the design's MaxSpeed `(Omni + Forward) / DragRatio`: 6 su a
+    tick for the Drone, 3 on Rugged.
+    The design's DragRatio is a 16 fps frame's (`core/scale.md > Units in the design docs`): a tick keeps
+    `(1 − DragRatio)^(16 / TICKS_PER_SECOND)` of the velocity, and the thrust a tick is the frame's scaled by
+    `(1 − keep) / DragRatio`, so the top speed in su a second and the velocity's decay a second hold at any
+    simulation rate (`Drag::of`; `movement::creep_speed` keeps the unscaled thrust). The accelerations are written per
+    second² through `per_sec2`, the ratio per second through `units::per_sec`.
   - **What it wants** is the step the shared rules give a unit without momentum, at the **approach speed**
     (`drag::approach_speed`): the highest speed from which braking with the omni-directional thrust still stops
     it within the path that is left. So braking begins when the stopping distance reaches the remaining path

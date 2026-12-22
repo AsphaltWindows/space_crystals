@@ -30,7 +30,7 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         base: UnitBase::LightInfantry,
         movement: MovementAttrs::Stride {
-            max_speed: per_sec(64.0),
+            max_speed: per_sec(144.0),
             turn_rate: per_sec(8.0 * PI),
             stride_cycle: DEFAULT_STRIDE_CYCLE,
             stride_pattern: DEFAULT_STRIDE_PATTERN,
@@ -52,7 +52,7 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
             // `> Spells > Mirage`: the Disciple creates illusions of itself, which take double damage from all sources,
             // at an energy cost, appearing a grid unit from the Disciple's centre (designer placeholders).
             SpellDef::Mirage(MirageDef {
-                cost: 50.0,
+                cost: 25.0,
                 illusions: 4,
                 offset: 1.0,
                 damage_taken: 2.0,
@@ -137,7 +137,7 @@ mod tests {
             needs: 10.0,
         };
         let mirage = MirageDef {
-            cost: 50.0,
+            cost: 25.0,
             illusions: 4,
             offset: 1.0,
             damage_taken: 2.0,
@@ -152,7 +152,7 @@ mod tests {
         );
         assert_eq!(
             unit.spells.iter().map(SpellDef::needs).collect::<Vec<_>>(),
-            [10.0, 50.0]
+            [10.0, 25.0]
         );
         let casters = (ObjectKind::ALL.iter())
             .filter(|kind| (kind.def().unit.as_ref()).is_some_and(|unit| !unit.spells.is_empty()));

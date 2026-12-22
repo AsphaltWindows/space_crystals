@@ -42,7 +42,7 @@ pub(crate) const GRENADIER: ObjectDef = ObjectDef {
         base: UnitBase::HeavyInfantry,
         // UnitBaseAttributes[HeavyInfantry]
         movement: MovementAttrs::Stride {
-            max_speed: per_sec(80.0),
+            max_speed: per_sec(192.0),
             turn_rate: per_sec(8.0 * PI),
             stride_cycle: DEFAULT_STRIDE_CYCLE,
             stride_pattern: DEFAULT_STRIDE_PATTERN,
@@ -129,7 +129,7 @@ mod tests {
             panic!("{:?} is not StrideMovement", unit.movement);
         };
         assert_eq!(turn_rate, PI / 4.0);
-        assert_eq!(max_speed, 2.5);
+        assert_eq!(max_speed, 6.0);
         assert_eq!((unit.turret, unit.worker), (None, None));
         assert_eq!(
             (

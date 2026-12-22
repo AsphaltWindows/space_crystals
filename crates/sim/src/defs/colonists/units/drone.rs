@@ -20,7 +20,7 @@ pub const BEACON_DEPLOYMENT: Recipe = Recipe {
 };
 
 /// `factions/colonists/units/drone.md`: the worker, unarmed. It moves by DragMovement (`movement::drag`): it thrusts up
-/// to the equilibrium of 8 space units/frame (`MovementAttrs::max_speed`), 4 on Rugged terrain, and brakes with its
+/// to the equilibrium of 12 space units/frame (`MovementAttrs::max_speed`), 6 on Rugged terrain, and brakes with its
 /// omni-directional thrust. It reaches about 65% of its top speed after 7 frames, close to all of it after 20.
 pub(crate) const DRONE: ObjectDef = ObjectDef {
     kind: ObjectKind::Drone,
@@ -46,8 +46,8 @@ pub(crate) const DRONE: ObjectDef = ObjectDef {
         base: UnitBase::HoverVehicle,
         // UnitBaseAttributes[HoverVehicle], the three DragMovement numbers.
         movement: MovementAttrs::Drag {
-            forward_acceleration: per_sec2(230.4),
-            omni_directional_acceleration: per_sec2(76.8),
+            forward_acceleration: per_sec2(345.6),
+            omni_directional_acceleration: per_sec2(115.2),
             drag_ratio: per_sec(2.4),
             turn_rate: per_sec(16.0 * PI / 4.0),
         },
@@ -106,14 +106,14 @@ mod tests {
         assert_eq!(
             unit.movement,
             MovementAttrs::Drag {
-                forward_acceleration: 0.225,
-                omni_directional_acceleration: 0.075,
+                forward_acceleration: 0.3375,
+                omni_directional_acceleration: 0.1125,
                 drag_ratio: 0.075,
                 turn_rate: PI / 8.0,
             }
         );
         assert_eq!(unit.movement.model(), MovementModel::Drag);
-        assert_eq!(unit.movement.max_speed(), 4.0);
+        assert!((unit.movement.max_speed() - 6.0).abs() < 1e-5);
         assert_eq!(unit.movement.turn_rate(), Some(PI / 8.0));
         assert_eq!((unit.turret, unit.attack), (None, None));
         assert!(def.structure.is_none());

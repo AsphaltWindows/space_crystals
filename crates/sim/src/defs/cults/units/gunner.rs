@@ -30,7 +30,7 @@ pub(crate) const GUNNER: ObjectDef = ObjectDef {
         base: UnitBase::LightInfantry,
         // UnitBaseAttributes[LightInfantry]
         movement: MovementAttrs::Stride {
-            max_speed: per_sec(64.0),
+            max_speed: per_sec(128.0),
             turn_rate: per_sec(8.0 * PI),
             stride_cycle: DEFAULT_STRIDE_CYCLE,
             stride_pattern: DEFAULT_STRIDE_PATTERN,
@@ -82,7 +82,7 @@ mod tests {
     /// projectile, one shot every 48 frames (Aim 18, Fire 2, Cooldown 14, Reload 14); Unit Control 1.
     #[test]
     fn the_gunner_follows_the_design() {
-        let attack = assert_infantry(ObjectKind::Gunner);
+        let attack = assert_infantry(ObjectKind::Gunner, 4.0);
         assert_eq!(
             attack.attack_type,
             AttackType::TailDisjointed,
@@ -103,13 +103,14 @@ mod tests {
         assert_eq!(ObjectKind::Gunner.def().name, "Gunner");
     }
 
-    /// The Gunner shares the Militant's physical profile: the two are the same unit but for their kind, their name and
-    /// their attack.
+    /// The Gunner shares the Militant's physical profile: the two are the same unit but for their kind, their name,
+    /// their attack and their MaxSpeed (`systems/units.md > Infantry relationships > Base range and speed tiers`).
     #[test]
     fn the_gunner_has_the_militants_body() {
         let (militant, gunner) = (ObjectKind::Militant.def(), ObjectKind::Gunner.def());
         let unit = UnitDef {
             attack: militant.unit.as_ref().unwrap().attack,
+            movement: militant.unit.as_ref().unwrap().movement,
             ..gunner.unit.clone().unwrap()
         };
         assert_eq!(militant.unit.as_ref(), Some(&unit), "but for the attack");

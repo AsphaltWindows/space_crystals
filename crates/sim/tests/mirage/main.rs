@@ -1,7 +1,7 @@
 //! The Disciple's Mirage and its illusions (`factions/cults/units/disciple.md > Spells > Mirage`; `sc_sim::mirage`),
 //! played through the gate, one test binary:
-//! - `cast`: F's four illusions north, east, south and west of the Disciple, 1 grid unit off, for 50 energy, with its
-//!   HP, MaxHP and speed, Augmentations included; a blocked spot's illusion at the nearest free one; the gate's 50
+//! - `cast`: F's four illusions north, east, south and west of the Disciple, 1 grid unit off, for its energy cost, with its
+//!   HP, MaxHP and speed, Augmentations included; a blocked spot's illusion at the nearest free one; the gate's
 //!   energy, and no illusion casting; a recast while channelling, which ends the channel and replaces the set;
 //! - `illusions`: no Unit Control, and a Disciple's sight; double damage, a release's share too; the Altar refuses them
 //!   and the Shrine heals them; an illusion dies alone, and its parent's death takes them all;
@@ -24,6 +24,7 @@ mod mirroring;
 mod queue;
 mod state;
 
+use sc_sim::defs::{PoolStart, SpellDef};
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
 use sc_sim::{
     Ability, Command, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Reject, SimEvent, SpawnAt,
@@ -39,8 +40,26 @@ const RECRUIT: ObjectKind = ObjectKind::Recruit;
 const GU: f32 = 64.0;
 /// Where most tests' Disciple stands: the centre of tile (10, 10).
 const AT: Vec2 = Vec2::new(672.0, 672.0);
-/// `factions/cults/units/disciple.md > Placeholder stats > Mirage numbers`: Cost 50 energy.
-const COST: f32 = 50.0;
+/// The Disciple's Mirage cost (`factions/cults/units/disciple.md > Placeholder stats > Mirage numbers`), from its def.
+fn cost() -> f32 {
+    let unit = DISCIPLE.def().unit.as_ref().expect("a unit");
+    unit.spells
+        .iter()
+        .find_map(|spell| match spell {
+            SpellDef::Mirage(mirage) => Some(mirage.cost),
+            _ => None,
+        })
+        .expect("the Disciple casts Mirage")
+}
+
+/// The energy a Disciple starts with (`factions/cults/units/disciple.md > Placeholder stats`), from its def.
+fn start() -> f32 {
+    match DISCIPLE.def().energy.as_ref().expect("a pool").start {
+        PoolStart::At(points) => points,
+        PoolStart::Full => DISCIPLE.def().energy.as_ref().expect("a pool").max,
+        PoolStart::Empty => 0.0,
+    }
+}
 /// The Disciple's regeneration in a tick, points: 0.5 energy per second (`> Placeholder stats`).
 const A_TICK: f32 = 0.5 / sc_sim::TICKS_PER_SECOND as f32;
 

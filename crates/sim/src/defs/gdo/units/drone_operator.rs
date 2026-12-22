@@ -25,7 +25,7 @@ pub(crate) const DRONE_OPERATOR: ObjectDef = ObjectDef {
     selectable: true,
     destructible: true,
     groupable: true,
-    sight_range: 6.0,
+    sight_range: 7.0,
     max_hp: Some(45.0),
     armor: Armor { point: 1.0 },
     armor_upgrade: Some(ArmorUpgrade {
@@ -38,7 +38,7 @@ pub(crate) const DRONE_OPERATOR: ObjectDef = ObjectDef {
         // UnitBaseAttributes[LightInfantry] (StrideMovement, infinite acceleration and deceleration,
         // RuggedTerrainDefenseBonus 50%), as the Peacekeeper's.
         movement: MovementAttrs::Stride {
-            max_speed: per_sec(64.0),
+            max_speed: per_sec(144.0),
             turn_rate: per_sec(8.0 * PI),
             stride_cycle: DEFAULT_STRIDE_CYCLE,
             stride_pattern: DEFAULT_STRIDE_PATTERN,
@@ -134,7 +134,7 @@ mod tests {
     use super::*;
     use crate::defs::Domain;
 
-    /// The operator's placeholder stats: LightInfantry, 24×24, MaxHP 45, armour 1/1, SightRange 6, Unit Control 1; the
+    /// The operator's placeholder stats: LightInfantry, 24×24, MaxHP 45, armour 1/1, SightRange 7, Unit Control 1; the
     /// Peacekeeper's movement; no weapon. Its stock: one drone at the start, one at most, another for 50 Space
     /// Crystals in 160 frames. Its Barracks entry, 100 Space Crystals and 1 Supply in 160 frames behind a Career
     /// Campus, is the Barracks' fourth (`super::super::super::structures::barracks`).
@@ -147,7 +147,7 @@ mod tests {
             UnitBase::LightInfantry,
             45.0,
             1.0,
-            6.0,
+            7.0,
             1,
         );
         let peacekeeper = ObjectKind::Peacekeeper.def().unit.as_ref().unwrap();

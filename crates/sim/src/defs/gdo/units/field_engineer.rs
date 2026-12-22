@@ -20,7 +20,7 @@ pub(crate) const FIELD_ENGINEER: ObjectDef = ObjectDef {
     selectable: true,
     destructible: true,
     groupable: false,
-    sight_range: 5.0,
+    sight_range: 7.0,
     max_hp: Some(50.0),
     armor: Armor { point: 0.0 },
     armor_upgrade: Some(ArmorUpgrade {
@@ -33,7 +33,7 @@ pub(crate) const FIELD_ENGINEER: ObjectDef = ObjectDef {
         // Movement as the Peacekeeper: UnitBaseAttributes[LightInfantry] (StrideMovement, infinite acceleration,
         // RuggedTerrainDefenseBonus 50%).
         movement: MovementAttrs::Stride {
-            max_speed: per_sec(64.0),
+            max_speed: per_sec(144.0),
             turn_rate: per_sec(8.0 * PI),
             stride_cycle: DEFAULT_STRIDE_CYCLE,
             stride_pattern: DEFAULT_STRIDE_PATTERN,
@@ -61,7 +61,7 @@ mod tests {
 
     use super::*;
 
-    /// The placeholder stats: LightInfantry, 24×24, MaxHP 50, no armour, SightRange 5, Groupable, Unit Control 1; the
+    /// The placeholder stats: LightInfantry, 24×24, MaxHP 50, no armour, SightRange 7, Groupable, Unit Control 1; the
     /// Peacekeeper's movement; no weapon, turret or load; and it repairs its owner's buildings and vehicles, as the
     /// Recruit does.
     #[test]
@@ -74,7 +74,7 @@ mod tests {
         assert_eq!(def.silhouette(), Some(Vec2::new(24.0, 24.0)));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
-            (Some(50.0), None, Armor::NONE, 5.0)
+            (Some(50.0), None, Armor::NONE, 7.0)
         );
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, false));
         let unit = def.unit.as_ref().unwrap();
@@ -85,7 +85,7 @@ mod tests {
             (peacekeeper.movement, peacekeeper.rugged_terrain_defense_bonus),
             "as the Peacekeeper"
         );
-        assert_eq!(unit.movement.max_speed(), 2.0);
+        assert_eq!(unit.movement.max_speed(), 4.5);
         assert_eq!((unit.turret, unit.attack, unit.worker), (None, None, None));
         assert_eq!(unit.unit_control_cost, Some(1));
         let recruit = ObjectKind::Recruit.def().unit.as_ref().unwrap();

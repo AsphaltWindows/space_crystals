@@ -129,12 +129,12 @@ fn the_effects_follow_the_mode() {
     assert_eq!(
         effects,
         [
-            (ShieldMode::Lowered, true, 2.0, 1.0),
-            (ShieldMode::Raising { left: T - 1 }, false, 1.0, 1.0),
-            (ShieldMode::Raised, false, 1.0, 0.5),
-            (ShieldMode::Lowering { left: 1 }, false, 1.0, 1.0),
-            (ShieldMode::Lowering { left: T }, false, 1.0, 1.0),
-            (ShieldMode::Deferred, false, 2.0, 1.0),
+            (ShieldMode::Lowered, true, 4.5, 1.0),
+            (ShieldMode::Raising { left: T - 1 }, false, 2.25, 1.0),
+            (ShieldMode::Raised, false, 2.25, 0.5),
+            (ShieldMode::Lowering { left: 1 }, false, 2.25, 1.0),
+            (ShieldMode::Lowering { left: T }, false, 2.25, 1.0),
+            (ShieldMode::Deferred, false, 4.5, 1.0),
         ]
     );
     let going_up = cases.map(|(kind, up)| {

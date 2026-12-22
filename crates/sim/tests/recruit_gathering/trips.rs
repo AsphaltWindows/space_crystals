@@ -96,3 +96,26 @@ fn a_recruit_mines_for_16_frames_and_unloads_for_4() {
     assert_eq!(deliveries(&t)[1], (unloading + DROP_OFF - 1, 3, 1, LOAD));
     assert_eq!((bank(&t), load(&t, 3)), (2 * LOAD, 0));
 }
+
+/// `factions/cults/units/recruit.md > Gathering > Expected throughput`: a lone Recruit at a gap of 1 tile completes a
+/// trip in about 1.625 s. A trip is MiningDuration 1 s (32 ticks) and DropOffDuration 2 frames (4 ticks), and a walk
+/// of 29 su (64 − 27 − 4 − 4) each way at 144 su/s, 4.5 su a tick. A stride cycle is 16 ticks of 4.5 su, its first four
+/// steps 1.6 × 4.5 = 7.2 su (`systems/units.md > StrideMovement`): the 29 su take 5 ticks (4 × 7.2 = 28.8, then the
+/// fifth), so the legs are at least 2 × 5 ticks. Each leg begins with a turn about in place at 8π a second, π in
+/// 4 ticks, so the trip is at most 2 × 4 ticks longer: between 46 and 54 ticks, 1.44 s and 1.69 s, with the design's
+/// 1.625 s (52 ticks) inside.
+#[test]
+fn a_lone_recruit_completes_a_trip_at_a_gap_of_one_tile_in_about_a_second_and_a_half() {
+    let (mining, drop_off, leg, turn) = (32, 4, 5, 4);
+    let (least, most) = (mining + drop_off + 2 * leg, mining + drop_off + 2 * (leg + turn));
+    let (mut t, _) = face_at_work(1, 1, 1, 0);
+    t.run_until(3200);
+    let delivered = deliveries(&t);
+    let gaps: Vec<Tick> = delivered.windows(2).map(|d| d[1].0 - d[0].0).collect();
+    assert!(gaps.len() >= 10, "{gaps:?}");
+    // The first four trips come from its start; then every trip is the same.
+    assert!(
+        gaps[4..].iter().all(|&gap| (least..=most).contains(&gap)),
+        "{gaps:?}, not within {least} to {most} ticks"
+    );
+}

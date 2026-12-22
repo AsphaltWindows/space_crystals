@@ -70,7 +70,7 @@ pub(super) fn assert_legionnaire(kind: ObjectKind) -> AttackAttrs {
     assert_eq!(
         unit.movement,
         MovementAttrs::Stride {
-            max_speed: 2.5,
+            max_speed: 5.5,
             turn_rate: PI / 4.0,
             stride_cycle: crate::defs::DEFAULT_STRIDE_CYCLE,
             stride_pattern: crate::defs::DEFAULT_STRIDE_PATTERN,
