@@ -15,6 +15,7 @@ GDO light missile vehicle produced at the Factory — a Humvee-like wheeled vehi
 ## AttackAttributes:
 - AttackType: HeadDisjointed (homing missiles — track the target, cannot miss)
 - TargetDomain: Universal (ground and air) (user, 2026-12-22: restored; Ground 2026-12-18 to 12-22)
+- TargetType: **AoE** (user, 2026-12-22: **homing area damage**; was single target): each missile bursts on its target. **Domain of the burst** (designer reading, as the Rocketman's locked missiles): fired at an air unit it hits only air units; at a ground target, only ground objects. Damage and radius: **to set** (user: "we'll cover it after").
 - Damage, Range, ProjectileSpeed, timings: placeholders below
 
 ## Transport - none (does not carry infantry)
