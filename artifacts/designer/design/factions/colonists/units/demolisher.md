@@ -25,7 +25,7 @@
 
 ## AttackAttributes (user, 2026-12-06):
 - AttackType: **FullyConnected (Ranged)**: an **energy beam**, instant, can't miss. **Drawn as a constant line** to its target while it attacks, as the Syndicate Laser Battery's beam (factions/syndicate/units/laser_battery.md); damage lands per hit at the end of Firing.
-- **Damage Ramp** (systems/mechanics/damage_ramp.md): damage grows **with the time held** on one target (user), up to a cap; **resets instantly** when the beam leaves it (user).
+- **Damage Ramp** (systems/mechanics/damage_ramp.md): damage grows **per uninterrupted hit** on one target (user, 2026-12-22, "the same way as the Lancer"; it was by time held), up to a cap; **resets instantly** when the beam leaves it (user).
 - TargetDomain: **Ground** (designer reading: a siege weapon; air is covered by the Warden, the Slinger (Missile) and the Talon).
 - TargetType: SingleTarget. (No Attack Ground: FullyConnected needs a unit target.)
 - Upgrades: an **energy weapon**, at the Fusion Core (designer reading, as the Lancer's beam).
@@ -35,6 +35,6 @@
 - Silhouette **80x56 su** (length x width); MaxHP **400**; MaxShields **200**; PointArmor **3**, FullArmor **3**; **SightRange 8 grid units** (equal to its Range, so it needs no spotter on level ground: both are measured from its centre since 2026-12-15, Q0274; systems/combat.md > Range Measurement); Groupable true; **BeaconCapacityCost 4**.
 - SpeedTurnRadiusMovement: MaxSpeed **3.5 su/frame**; Acceleration 0.3 su/frame²; Deceleration 1 su/frame²; TrackWidth 44 su; ReverseMaxSpeed 1.75.
 - Attack: Damage **6 per hit** (base); **Range 8 grid units** (briefly 9 on 2026-12-16: Range constraint above); MinRange 0; **Aim 2, Firing 1, Cooldown 1, Reload 4**: one hit every 8 frames, **12 damage per second** at first.
-- Ramp: **RampCap ×3**, **RampTime 80 frames (5 s)**: after 5 s on one target, 18 per hit, **36 damage per second** (before armor).
+- Ramp: **per hit now** (2026-12-22); its starting damage, step and cap are **to set**. Old time-based placeholder, superseded: RampCap ×3, RampTime 80 frames (5 s): after 5 s on one target, 18 per hit, 36 damage per second (before armor).
 - Cost: Heavy Portal, **250 Space Crystals, 560 frames (35 s)**; hotkey **R** (greyed "Requires a Structural Analyzer" until one stands).
 - ObjectInterfaceState: BasicCombatUnitInterfaceState (no D: Attack Ground).

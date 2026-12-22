@@ -3270,3 +3270,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0864: light vehicle HP Raptor 130, Seeker 115, Bike 85, Lancer 80+20.
 - 0865: Lancer HP 85.
 - 0866: Seeker 5 dmg; Raptor homing AoE; Lancer ramp per hit 1,2,3…
+- 0867: Damage Ramp per hit for both Demolisher and Lancer.
