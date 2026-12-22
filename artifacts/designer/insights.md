@@ -45,7 +45,7 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
     - Homing on the fastest unit is obnoxious (chases down anything, escapes anything).
     - **Final (0854)**: ground-only **mortar** (128 su/s; blast 48 su = Grenadier, 0855); the user wobbled mortar ↔ rockets on 12-22. Air 'doesn't make thematic sense'. Don't reopen without a new reason. Overlap with the Grenadier eased by the tech path (0851: Vehicle Assembly no longer needs a Chemical Plant). **Syndicate anti-air gap remains open**: solve separately (Laser Battery fires air while mobile / pinned second AA unit / better Guard / park for Arena testing); the user hasn't chosen.
   - **Designer ideas prepared for next session (suggestions only, nothing decided):**
-    - Raptor → **stays as designed (0856)**: homing missiles at ground and air (Twister costs a Supply); striker idea dropped. (Old idea: homing, high damage per missile, slow reload, longest range (6), narrow arc. This drops GDO's surplus anti-air (concern 1) and contrasts with the Seeker's steady low damage.
+    - Raptor → **stays as designed (0856)**: homing missiles at ground and air (Twister costs a Supply); striker idea dropped.
     - Lancer → **decided (0838): beam ramps up on one target**, replacing damage by distance. Any break resets (0839). Open: ramp size and speed (numbers later).
     - Warden → **decided (0850)**: unguided antimatter torpedoes at air and ground; missile salvo removed.
     - Resulting square: Seeker generalist, Raptor anti-vehicle, Bike raider plus AA, Lancer sustained duelist.
