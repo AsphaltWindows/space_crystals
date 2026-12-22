@@ -19,6 +19,7 @@ Base behavior for moving to a static target location.
 3. Store plan in BehaviorState, set CurrentStep = 0, compute ExpectedPosition
 4. Each tick:
    - If unit position deviates from ExpectedPosition: recompute plan from step 1
+     - **Small vs large deviations** (user, 2026-12-22): for a **small** deviation (e.g. a bump in a crowd), the unit first **steers back onto its original plan** (a short rejoining move, cheaper than a new path); only a **large** derailment **recomputes the whole path** (step 1). A deviation within a small tolerance is ignored. The tolerance and the small/large boundary: **to define** (tuning; Director's proposal welcome).
    - If current step is complete: advance CurrentStep, update ExpectedPosition
    - Set action channels to the current step's values
 5. Final step: Locomotion = Stopping, Orientation = Maintaining
