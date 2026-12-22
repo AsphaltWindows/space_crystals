@@ -27,7 +27,10 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- None open (Q0306–Q0309 answered 2026-12-18).
+- Q0310 (non-blocking): start jitter: the Hold example.
+- Q0311 (non-blocking): start jitter: game-given orders.
+- Q0312 (non-blocking): a curve that becomes a turn in place.
+- Q0313 (non-blocking?): Arena expansions and Tunnel prices.
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
@@ -44,7 +47,7 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
     - Homing on the fastest unit is obnoxious (chases down anything, escapes anything).
     - **Decided (0832, 0833)**: unguided (dodgeable) rockets against ground AND air, small blast < Grenadier (40 su placeholder). Open: numbers. Watch: unguided shots rarely hit moving aircraft, so the Syndicate's AA gap may remain.
   - **Designer ideas prepared for next session (suggestions only, nothing decided):**
-    - Raptor → ground-only anti-vehicle striker: homing, high damage per missile, slow reload, longest range (6), narrow arc. This drops GDO's surplus anti-air (concern 1) and contrasts with the Seeker's steady low damage.
+    - Raptor → **ground only decided (0840)**; striker idea still open: homing, high damage per missile, slow reload, longest range (6), narrow arc. This drops GDO's surplus anti-air (concern 1) and contrasts with the Seeker's steady low damage.
     - Lancer → **decided (0838): beam ramps up on one target**, replacing damage by distance. Any break resets (0839). Open: ramp size and speed (numbers later).
     - Warden → split later (e.g. make it switch modes, or drop one weapon).
     - Resulting square: Seeker generalist, Raptor anti-vehicle, Bike raider plus AA, Lancer sustained duelist.

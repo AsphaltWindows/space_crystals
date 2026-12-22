@@ -1,6 +1,8 @@
 # Raptor
 GDO light missile vehicle produced at the Factory — a Humvee-like wheeled vehicle with a missile launcher turret. Like a Rocketman whose missiles are always homing. Does not carry infantry.
 
+**Ground only** (user, 2026-12-18, "for now"): its homing missiles hit **ground targets only** (was ground and air). Why (user's concerns, 2026-12-18): GDO had a lot of early anti-air (the Rocketman, the Raptor and the Twister); the Rocketman and the Twister now cover it. Its further direction (e.g. an anti-vehicle striker, designer's suggestion) is open.
+
 ## Entity Type - Unit
 ## Faction - GlobalDefenseOrganization
 ## Produced at - Factory
@@ -12,12 +14,12 @@ GDO light missile vehicle produced at the Factory — a Humvee-like wheeled vehi
 
 ## AttackAttributes:
 - AttackType: HeadDisjointed (homing missiles — track the target, cannot miss)
-- TargetDomain: Universal (ground and air)
+- TargetDomain: **Ground** (user, 2026-12-18; was Universal)
 - Damage, Range, ProjectileSpeed, timings: placeholders below
 
 ## Transport - none (does not carry infantry)
 
-Role vs Rocketman: both fire missiles at ground and air; the main difference is mobility — the Rocketman is slow infantry, the Raptor is **very fast**.
+Role vs Rocketman: both fire missiles (the Raptor's at ground only since 2026-12-18); the main difference is mobility — the Rocketman is slow infantry, the Raptor is **very fast**.
 
 ## Research upgrades
 (user, 2026-12-13) Arsenal: **Missile Weapons**. Advanced Mechanics: **Vehicle Plating**. Career Campus: **Improved Communications**: SightRange 7 → **9** grid units (factions/gdo/structures/career_campus.md > Improved Communications). Lines: factions/gdo/structures/arsenal.md, advanced_mechanics.md, career_campus.md > Research. Per-level bonuses: Upgrades per level, in the stats (core/tech_and_research.md > Upgrade stats).

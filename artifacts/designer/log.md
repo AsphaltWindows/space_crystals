@@ -3243,3 +3243,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Q0309 answered (0837): walking unit carries on during jitter.
 - 0838: Lancer beam ramps up over time (replaces damage by distance); details open.
 - 0839: Lancer ramp resets on any break; numbers later.
+- 0840: Raptor ground only.
