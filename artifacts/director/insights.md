@@ -614,3 +614,15 @@
   launched task gets a revert or a follow-up instead.
 - **Builds are serialized by the lock**, so the cap on agents is wall-clock, not memory: five at once keeps the 32 fps
   line's builds from waiting too long.
+
+## Lessons from the memory stop and the line's assembly (2026-12-22, late)
+- **The machine's memory is shared with the Art Director's session** (2026-12-22 15:20): its Blender, five preview
+  renders and 7.7 GiB of scratch files in `/tmp` (RAM-backed) took about half of the RAM, swap filled, and the system
+  stopped a gate, three watchers and the agents' builds. The lock serializes builds, not the rest of the machine. Since
+  then (the user's choice): one build at a time and about three agents; while the Art Director renders, `free -g` before
+  a gate. A run the system stops is reported, never restarted unasked.
+- **Opus agents on a mechanic reach 140k within 10 to 25 minutes** (DR1, ST2), often before their first build ends: plan
+  on a successor from the start (Sonnet when what is left is tests), and keep the first brief's map exact.
+- **A cherry-pick onto a rebased chain can differ from its source by hunks the chain already has** (ST1e's fmt of four
+  of ST0's files, which ST0c had made too): compare the per-file diffs, not the patch-id alone.
+- **A brief written from a Python template**: grep it for `{{` and any leftover `{PLACEHOLDER}` before launching.
