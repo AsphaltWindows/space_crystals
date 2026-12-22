@@ -85,10 +85,11 @@ blank and open, and the screen is the map editor's, with a second panel for each
   The ground belongs to the setup, not to a map: the map editor has no fight mode and the Arena no map.
 - **Sides.** Pick each side's faction in the right panel (both sides may be the same faction). Changing a faction clears
   what that side had placed and researched; Undo brings it back.
-- **Placing.** Pick a side's unit or defensive structure from its palette and click the ground (Place). A placement that
-  breaks a rule (on blocked ground, too close to something) is refused, and the status line says it can't place the
-  object there, and why. With Place, a ghost follows the cursor: green where the setup takes it, red where it doesn't.
-  Select picks a placed object; Delete removes it; Undo brings it back.
+- **Placing.** Pick a side's unit, defensive structure or mine from its palette and click the ground (Place). A Drone
+  Operator's drones aren't in the palette: they come only with their operator. A placement that breaks a rule (on
+  blocked ground, too close to something) is refused, and the status line says it can't place the object there, and why.
+  With Place, a ghost follows the cursor: green where the setup takes it, red where it doesn't. Select picks a placed
+  object; Delete removes it; Undo brings it back.
 - **Outlines and problems.** The selected object is outlined in yellow, as on a map. Every object with a problem is
   outlined in red until it is mended. The right panel lists the setup's Problems with their count: one red line each,
   the object named and the reason. A click on a line selects that object, centres the view on it and shows the line in
@@ -167,9 +168,8 @@ Each step is one of the design's checks (`core/arena.md`):
    open and flat and no map list shows. Make side 1 the GDO and place a Bunker with 2 Rocketmen in it (select the
    Bunker, add the Rocketmen); make side 2 the Syndicate and place a Laser Turret within their range. Start: the
    Bunker's Rocketmen and the Laser Turret both fire, though there is no power plant and no Tunnel.
-2. **Mines lose** (`core/arena.md > After a fight`). A side left with only mines has lost, as mines don't count. Mines
-   can't be placed in the setup yet (below), so for now a test checks it; once they can, give a side only mines and
-   start: the fight ends at once, the mines' side the loser.
+2. **Mines lose** (`core/arena.md > After a fight`). A side left with only mines has lost, as mines don't count. Make
+   side 1 the GDO, give it only mines and side 2 a unit, and start: the fight ends at once, the mines' side the loser.
 3. **High ground** (`core/arena.md > Setup`, Tools). With Height at level 3, raise a patch; place a turret on it and a
    unit of the other side below. Start: the turret is on the raised ground; a unit attacking it from below must come to
    its range minus 1. Press **Save**, leave to the main menu, open **Arena** and load it: the raised ground is back,
@@ -190,16 +190,22 @@ Each step is one of the design's checks (`core/arena.md`):
 9. **Unsaved changes** (`core/arena.md > After a fight`). Save a setup, then change only the AI's mode: **Main Menu**
    asks **Save**, **Discard** or **Cancel**. After a change, a click on a saved setup (Load) only warns; the second
    click loads it. Saved and unchanged, **Main Menu** leaves at once.
+10. **The First Aid Tent** (`core/arena.md > Setup`, What can be placed). Make side 1 the GDO and place a First Aid Tent
+    with Peacekeepers beside it, and give side 2 a unit that fires on them. In the fight, a wounded Peacekeeper within 3
+    grid units of the Tent regains HP.
+11. **Drones and mines** (`core/arena.md > Setup`, What can be placed; `core/arena.md > Vision and energy`). A Drone
+    Operator's drone can't be placed alone. A mine can: make both sides the GDO, place a mine for side 1 and a
+    Peacekeeper for side 2 near it, and play side 2. Started, side 2 doesn't see the mine, full vision or not; add a
+    Missile Turret for side 2 within 6 grid units of it, and its detection shows the mine.
 
 ### What isn't there yet
 
 - The combat AI has attack-move and hold position only; smarter micro is left for later (`core/arena.md > The fight`).
 - Hidden objects (underground, burrowed, cloaked, mines) stay hidden in the fight; full vision doesn't reveal them.
-- The design has these and the build does not: the GDO's First Aid Tent among the things to place; the Syndicate's
-  Tunnel with its Null Chamber and Vault among them, a Tunnel's tier set in the setup, and units placed inside the
-  Tunnel Network; mines placed on their own; a drone refused without its operator (today a drone placed alone is
-  accepted); purchases during a fight being free, building limited to what the Arena places, and the results showing
-  what each side would have spent (`core/arena.md > Setup`, `core/arena.md > After a fight`).
+- The design has these and the build does not: the Syndicate's Tunnel with its Null Chamber and Vault among the things
+  to place, a Tunnel's tier set in the setup, and units placed inside the Tunnel Network; purchases during a fight being
+  free, building limited to what the Arena places, and the results showing what each side would have spent
+  (`core/arena.md > Setup`, `core/arena.md > After a fight`).
 
 ## The Map Editor from the menu
 
