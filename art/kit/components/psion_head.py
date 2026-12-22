@@ -23,10 +23,11 @@ turned (about 35 degrees to its right): taken for the colours and the face's par
 
 Measures (base su, the views' heights; the model's profile within 0.1 of the right view from z 30.8 to 34.2 at the
 front, 0.1 at the back of the hair from 33.4 down):
-- the face: the brow 2.97 at z 33.15, the eyes at z 32.9 (|y| 0.62; slits 0.52 by 0.15, the outer corner 8 degrees
-  up), the nose's tip 3.18 at 32.45, the lips 2.97 / 2.9 at 32.02 / 31.72 (the mouth 31.88), the chin 2.92 at 31.25,
-  under the chin 2.6 at 30.85, the throat 2.25 at 30.6 (into the body's collar); the face 2.9 wide at the mouth, 2.0
-  at z 31.25, 1.45 at 31.0; the cheekbones at |y| 1.15, z 32.6; the ear x -0.2 to 0.58, z 32.0 to 33.27.
+- the face: the brow 2.97 at z 33.15, the eyes at z 32.86 (|y| 0.64; slits 0.72 by 0.24, the outer corner 16 degrees
+  up: 0.7 by 0.42 in all), the nose's tip 3.18 at 32.45, the lips 2.97 / 2.9 at 32.02 / 31.72 (the mouth 31.88), the
+  chin 2.92 at 31.25, under the chin 2.6 at 30.85, the throat 2.25 at 30.6 (into the body's collar); the face 2.9 wide
+  at the mouth, 2.0 at z 31.25, 1.45 at 31.0; the cheekbones at |y| 1.15, z 32.6; the ear x -0.2 to 0.58, z 32.0 to
+  33.27.
 - the plate: an elliptic cone round (0.75, 0), its lower edge z 33.3 at the front rising straight to 33.88 at its
   points (33.5 at 45 degrees round; 86 degrees round, x 0.74-0.89), its top 34.3 at the front falling to 34.02 at
   the points (a slight peak, 34.35, at the front's middle); a lens in section: 0.08 at its rims, 0.3 along a ridge
@@ -48,16 +49,18 @@ bridge and wings of the nose, the lines under the eyes, the cheekbones and their
 past the mouth to the jaw, the thin hard mouth and the groove under it, the jaw's angles and the chin sculpted on
 (BRUSHES), the painting's lines as relief. The scalp, painted above the
 hairline (bare temples in front of it), is the hair's colour. The ears (with a carved bowl) and the eyes are
-metaballs. The eyes glow in fixed colours (the same for every player), with a slim glow spilt on the lids (a grid
-laid on the skin, kept within 0.12 su before the eye). From the game camera the brow hides the eyes and nearly all
-the glow: 2 to 9 of its 121 points show from the three front facings (at 1.1 px/su neither would resolve).
+metaballs. The eyes glow in fixed colours (the same for every player), with a glow spilt on the lids and the
+cheek below (a grid laid on the skin, kept within 0.26 su before the eye), brighter than the eye's rim. From the game
+camera the brow hides the eyes' upper half: the eyes and the spill are sized so the lower half reads, 2 to 4 px per
+eye at 128 px per tile from facings 1-4 for the near eye (the far one behind the nose at the extreme facings), 1 to 2
+at 64 (the Fable review: at 0.52 by 0.15 they changed 0-1 px).
 The locks are braided ropes (two lobes turning every 0.35 su, notched between the turns, 8 sides, a ring every
 0.09 su, a thinner root, the tip tapering over 0.5 su), rooted in rows (the plate's top edge, the crown, under the
 plate's points, the temples, behind the ears, staggered rows behind), lying on the scalp and hung under gravity,
 kept clear of the head and of the body: a proxy measured from cmp_psion_body as built on 2026-12-18 with the
 review's set_back (NECK, COLLAR, TOP_Z, BACK_X, FRONT, GUARD) and the guards' tops as built on 2026-12-22 (GT_Z),
 checked against the body itself, the head seated on its joint: no lock deeper than 0.01 su in it, 0.10 clear of the
-guards. Six of them bound at the nape (WRAPS) in the team colour.
+guards. Six of them bound in the team colour (WRAPS, 1 su tall): four down the upper back, one over each shoulder.
 
 Departures: the head straight, not turned as the front, back and left views draw it. The plate from the front is a
 taller band than the front view's thin lens (the right view's profile needs 1.0 su at the front). Right behind the
@@ -90,7 +93,7 @@ def materials():
         # the eyes: a glow of fixed colours, near-white at the middle, pale blue to the rim; a halo on the skin round it
         'psion_head_eye': leg.glow_material('psion_head_eye', '#f2feff', '#79c6ec',
                                             edges=((0.0, 0.0), (0.3, 0.35), (0.8, 1.0))),
-        'psion_head_eye_halo': geo.light_material('psion_head_eye_halo', '#4f9ccc'),
+        'psion_head_eye_halo': geo.light_material('psion_head_eye_halo', '#8fd2f6'),
         # the plate: the Psion's satin pearl (colonists.psion_materials' `pearl_satin`, as the body's plates)
         'psion_head_pearl': _satin('psion_head_pearl'),
     }
@@ -269,7 +272,7 @@ def loft(rings=RINGS, poles=POLES, around=10, down=4):
 # (nearest point); mirrored where y > 0. The view's face: long, bony, deep-set eyes under a heavy brow, high
 # cheekbones over hollow cheeks, deep folds from the nose past a broad turned-down mouth, a square jaw and chin.
 BRUSHES = [
-    (-0.33, (2.62, 0.62, 32.9), (0.3, 0.26, 0.14)),       # the eyes' sockets
+    (-0.33, (2.62, 0.62, 32.9), (0.3, 0.33, 0.17)),       # the eyes' sockets
     (+0.14, (2.9, 0.5, 33.12), (0.16, 0.32, 0.055)),      # the brow's ridge over each eye, a hard ledge (the outline
                                                           # holds it: 2.97 at z 33.15)
     (-0.06, (2.95, 0.0, 33.0), (0.1, 0.12, 0.06)),        # the crease across the nose's bridge
@@ -317,7 +320,7 @@ def sculpt(bm, brushes):
     bm.normal_update()
 
 
-EYE = (0.62, 32.9)        # |y|, z of the eyes
+EYE = (0.64, 32.86)       # |y|, z of the eyes
 LIFT = biped.PELVIS_DROP   # su: the views' stance below the rest pose (see the end of build)
 
 
@@ -835,15 +838,19 @@ def lock_tube(bm, pts, r, phase=0.0, step=0.09, segs=8, twist=LOCK_TWIST, pitch=
     bm.faces.new(rings[-1])
 
 
-# The player's colour on the hair: blue wraps round a few locks at the nape (the back and left views), 0.3 su tall:
-# (the lock: its row and angle, the wrap's height). All the blue on the Colonists is the player's.
-WRAPS = [(('front', -48), 30.8), (('front', -12), 31.2), (('front', 24), 30.95), (('front', 48), 31.3),
-         (('back', 160), 31.35), (('back', -160), 31.1)]
+# The player's colour on the hair: blue wraps round a few locks (the back and left views), WRAP_TALL su tall, where
+# the locks lie in the open from the game camera: four down the upper back below the skull, one beside each side of
+# the neck (the temple locks on their way to the shoulders, where they run straight: clear of the joins in their
+# paths): (the lock: its tag, the wrap's middle height). All the blue on the Colonists is the player's. At 0.3 su,
+# round the locks at the nape under the skull, they showed in 1 px at most at 64 px per tile (the Fable review).
+WRAPS = [(('front', -48), 29.3), (('front', -12), 29.0), (('front', 24), 29.15), (('front', 48), 29.4),
+         (('temple', 1), 30.0), (('back', -135), 29.4)]
+WRAP_TALL = 1.0
 
 
-def wrap_tube(bm, pts, r, z, tall=0.3, segs=10):
-    """A band round the lock along `pts` where it passes height z: `tall` su long, its edges rounded, standing just
-    proud of the rope's lobes."""
+def wrap_tube(bm, pts, r, z, tall=WRAP_TALL, segs=10):
+    """A band round the lock along `pts` where it passes height z: `tall` su long (along the lock, a ring every 0.1 su
+    so it follows the lock's bend), its edges rounded, standing just proud of the rope's lobes."""
     P = _catmull(pts, 3)
     L = [0.0]
     for a, b in zip(P, P[1:]):
@@ -854,7 +861,9 @@ def wrap_tube(bm, pts, r, z, tall=0.3, segs=10):
     mid = L[k]
     rings = []
     nrm = None
-    for off, f in ((-0.5, 0.9), (-0.42, 1.0), (0.42, 1.0), (0.5, 0.9)):
+    n = max(1, round((0.84 * tall) / 0.1))
+    prof = [(-0.5, 0.9)] + [(-0.42 + 0.84 * k / n, 1.0) for k in range(n + 1)] + [(0.5, 0.9)]
+    for off, f in prof:
         d = min(max(mid + off * tall, 0.0), L[-1])
         j = max(1, next((m for m in range(1, len(L)) if L[m] >= d), len(L) - 1))
         u = (d - L[j - 1]) / max(L[j] - L[j - 1], 1e-9)
@@ -927,6 +936,7 @@ def locks(scalp, solid):
             root = scalp.toward(s * th, 33.9 - 0.006 * (th - 84), 0.0)[0]
             pts, d = crawl(scalp, root, _lift_low, (0.15, 0.9), 2.6)
             pts = [clear_head(q, solid, r + 0.02) for q in pts]
+            tags[('temple', s)] = len(out)
             out.append((pts + shoulder_path(pts[-1], d, s, i, solid), r))
             i += 1
     # the temples, above the ears: down steeply beside the face, over the shoulders to the chest
@@ -1008,9 +1018,11 @@ def chest_path(start, d, s, i, solid):
 
 # -- eyes -------------------------------------------------------------------------------------------------------------
 
-HALO = (0.64, 32.88, 0.34, 0.13)     # the glow's spill round each eye: its middle (|y|, z) and half sizes (along, up)
-EYE_SIZE = (0.08, 0.26, 0.075)       # the eye's half sizes (deep, along, up): a narrow slit under the scowl
-EYE_TILT = 8.0                       # degrees: its outer corner up
+HALO = (0.68, 32.79, 0.56, 0.25)      # the glow's spill round each eye: its middle (|y|, z) and half sizes (along, up)
+HALO_REACH = 0.26                    # su: the spill drawn only where the skin stands less far before the eye's middle
+EYE_SIZE = (0.12, 0.36, 0.12)        # the eye's half sizes (deep, along, up): a narrow slit under the scowl
+EYE_SINK = -0.04                      # su: the eye's middle sunk below the socket's skin
+EYE_TILT = 16.0                      # degrees: its outer corner up (the two make the scowl's V)
 
 
 def _halo(hit, eye, nrm, s, segs=24, rings=5, lift=0.015):
@@ -1019,7 +1031,7 @@ def _halo(hit, eye, nrm, s, segs=24, rings=5, lift=0.015):
     grid, every point laid on the skin by a ray from the front (it follows the socket and the lid), drawn in where the
     skin stands more than 0.12 su before the eye's middle (no streak forward in profile, no tear toward the nose)."""
     y0, z0, a, b = HALO
-    limit = eye.x + 0.12
+    limit = eye.x + HALO_REACH
     ct, st = math.cos(math.radians(EYE_TILT)), math.sin(math.radians(EYE_TILT))
 
     def at(f, t):          # a point of the oval (tilted as the eye, its outer end up), as (y, z)
@@ -1086,7 +1098,7 @@ def build(sk, M):
         p, nrm = hit((9.0, s * y, z), (-1, 0, 0))
         rot = (s * EYE_TILT, -math.degrees(math.asin(max(-1.0, min(1.0, nrm.z)))),
                math.degrees(math.atan2(nrm.y, nrm.x)))
-        put(f'psion_eye_{side}', field(U, 'eye_' + side, [ell(p - nrm * 0.02, EYE_SIZE, rot)],
+        put(f'psion_eye_{side}', field(U, 'eye_' + side, [ell(p - nrm * EYE_SINK, EYE_SIZE, rot)],
                                        res=0.03), [M['psion_head_eye']])
         put(f'psion_eye_halo_{side}', _halo(hit, p, nrm, s), [M['psion_head_eye_halo']], smooth=False)
     bpy.data.meshes.remove(me)
