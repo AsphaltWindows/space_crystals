@@ -25,11 +25,11 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
     groupable: false,
     sight_range: 7.0,
     max_hp: Some(100.0),
-    armor: Armor { point: 0.0, full: 0.0 },
+    armor: Armor { point: 0.0 },
     // `factions/syndicate/structures/forge.md > Research`.
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::CombatSuits,
-        per_level: Armor { point: 1.0, full: 1.0 },
+        per_level: Armor { point: 1.0 },
     }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
@@ -122,7 +122,7 @@ mod tests {
             (agent.category, agent.faction, agent.silhouette()),
             (Category::Unit, Some(Faction::Syndicate), Some(Vec2::new(36.0, 36.0)))
         );
-        let one = Armor { point: 0.0, full: 0.0 };
+        let one = Armor { point: 0.0 };
         assert_eq!(
             (agent.max_hp, agent.max_shields, agent.armor, agent.sight_range),
             (Some(100.0), None, one, 7.0)

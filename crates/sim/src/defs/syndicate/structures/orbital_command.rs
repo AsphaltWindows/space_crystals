@@ -21,7 +21,7 @@ pub(crate) const ORBITAL_COMMAND: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 0.0,
     max_hp: Some(400.0),
-    armor: Armor { point: 6.0, full: 24.0 },
+    armor: Armor { point: 6.0 },
     needs_flat_ground: false,
     structure: Some(StructureDef {
         // Not given: AAAA, since none of its sides has a function.

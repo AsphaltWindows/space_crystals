@@ -19,7 +19,7 @@ pub(crate) const ROBO_PORTAL: ObjectDef = ObjectDef {
     sight_range: 4.0,
     max_hp: Some(600.0),
     max_shields: Some(20.0),
-    armor: Armor { point: 1.0, full: 16.0 },
+    armor: Armor { point: 1.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAA,
@@ -68,7 +68,7 @@ mod tests {
             SymmetryType::AAAA,
             600.0,
             20.0,
-            (1.0, 16.0),
+            1.0,
             4.0,
             true,
         );

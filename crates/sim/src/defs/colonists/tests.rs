@@ -9,7 +9,7 @@ use crate::math::PI;
 use crate::player::Faction;
 
 /// A Colonists structure's stat block: size (w × h in the default orientation), SymmetryType, MaxHP, MaxShields,
-/// PointArmor, FullArmor, SightRange (grid units) and Groupable. It is destructible and selectable, and has neither
+/// PointArmor, SightRange (grid units) and Groupable. It is destructible and selectable, and has neither
 /// Power nor a build area, nor mines, nor constructs like the GDO.
 #[expect(clippy::too_many_arguments, reason = "one argument per line of the stat block")]
 pub(super) fn assert_structure(
@@ -18,7 +18,7 @@ pub(super) fn assert_structure(
     symmetry: SymmetryType,
     hp: f32,
     shields: f32,
-    armor: (f32, f32),
+    armor: f32,
     sight: f32,
     groupable: bool,
 ) -> &'static StructureDef {
@@ -29,10 +29,9 @@ pub(super) fn assert_structure(
         (Category::Structure, Some(Faction::Colonists), Some(size), symmetry),
         "{kind:?}"
     );
-    let (point, full) = armor;
     assert_eq!(
         (def.max_hp, def.max_shields, def.armor, def.sight_range),
-        (Some(hp), Some(shields), Armor { point, full }, sight),
+        (Some(hp), Some(shields), Armor { point: armor }, sight),
         "{kind:?}"
     );
     assert_eq!(
@@ -58,7 +57,7 @@ pub(super) fn assert_legionnaire(kind: ObjectKind) -> AttackAttrs {
     assert_eq!(def.silhouette(), Some(Vec2::new(36.0, 36.0)), "{kind:?}");
     assert_eq!(
         (def.max_hp, def.max_shields, def.armor, def.sight_range),
-        (Some(80.0), Some(15.0), Armor { point: 0.0, full: 0.0 }, 7.0),
+        (Some(80.0), Some(15.0), Armor { point: 0.0 }, 7.0),
         "{kind:?}"
     );
     assert_eq!((def.destructible, def.groupable, def.selectable), (true, true, true));

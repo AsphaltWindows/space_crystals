@@ -384,6 +384,16 @@ pub enum Category {
     Mine,
 }
 
+/// The side of the square Silhouette every light infantry unit measures, in su (`systems/units.md > FullArmor`: the
+/// light infantry area). Area damage measures it, and [`crate::combat::LIGHT_INFANTRY_AREA`] is its area.
+pub const LIGHT_INFANTRY_SIDE: f32 = 24.0;
+
+/// The Silhouette of a light infantry unit.
+pub const LIGHT_INFANTRY_SILHOUETTE: Footprint = Footprint::Silhouette {
+    w: LIGHT_INFANTRY_SIDE,
+    h: LIGHT_INFANTRY_SIDE,
+};
+
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Footprint {
     /// Structures and resources: whole tiles, `w` wide and `h` tall in the default orientation (`Size - Height x
@@ -498,28 +508,28 @@ pub struct MineDef {
     pub passed_by: &'static [crate::defs::units::UnitBase],
 }
 
-/// An object type's armour: `systems/units.md > Unit > PointArmor`, `systems/units.md > FullArmor` for units, and the
-/// same two attributes in each structure type's stat block.
+/// An object type's armour: `systems/units.md > Unit > PointArmor` for units, and the same attribute in each structure
+/// type's stat block. Its FullArmor follows from it and the object's area (`systems/units.md > FullArmor`;
+/// `crate::combat::full_armor`), and is never listed.
 #[derive(Copy, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Armor {
-    /// Taken off each single-target hit (`systems/combat.md > SingleTargetDamage`).
+    /// Taken off each single-target hit (`systems/combat.md > SingleTargetDamage`), and off area damage in proportion
+    /// to the area hit (`systems/combat.md > AoEDamage`, `crate::combat::full_armor`).
     pub point: f32,
-    /// Taken off area damage, in proportion to the area hit (`systems/combat.md > AoEDamage`; no area attack exists
-    /// yet).
-    pub full: f32,
 }
 
 impl Armor {
     /// No armour: map resources, which are indestructible anyway.
-    pub const NONE: Armor = Armor { point: 0.0, full: 0.0 };
+    pub const NONE: Armor = Armor { point: 0.0 };
 }
 
 /// The research line an object type's armour follows ([`ObjectDef::armor_upgrade`]): each completed level of `line`
-/// adds `per_level` to its PointArmor and FullArmor (`factions/gdo/structures/arsenal.md > Research > Costs`).
+/// adds `per_level` to its PointArmor (`factions/gdo/structures/arsenal.md > Research > Costs`), and so to its
+/// FullArmor in proportion (`systems/units.md > FullArmor`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ArmorUpgrade {
     pub line: ResearchLine,
-    /// PointArmor and FullArmor per completed level; neither negative (`Ruleset::check`).
+    /// PointArmor per completed level; not negative (`Ruleset::check`).
     pub per_level: Armor,
 }
 

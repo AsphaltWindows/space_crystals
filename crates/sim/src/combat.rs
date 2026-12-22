@@ -115,7 +115,7 @@ use crate::object::Object;
 use crate::tether;
 use crate::toggle;
 
-pub use area::{hits_domain, overlap};
+pub use area::{LIGHT_INFANTRY_AREA, full_armor, hits_domain, overlap};
 pub use damage::{Hit, Taken, directional_multiplier, falloff_damage, hit_damage, pre_armor_multiplier, resolve};
 pub(crate) use occupants::{Threats, weapon as occupant_weapon};
 pub use projectiles::{Projectile, flight_of, flight_ticks};

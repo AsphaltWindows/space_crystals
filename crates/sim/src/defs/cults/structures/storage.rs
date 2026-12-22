@@ -18,9 +18,7 @@ pub(crate) const STORAGE: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 3.0,
     max_hp: Some(250.0),
-    // PointArmor 1, FullArmor 6: the building armour rule's 1 / 6 for a 3x2 at n = 1 (`core/entities.md > Structure
-    // Type > Building armor rule`).
-    armor: Armor { point: 1.0, full: 6.0 },
+    armor: Armor { point: 1.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAB,
@@ -53,20 +51,12 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::assert_structure;
 
-    /// 3×2, ABAB, MaxHP 250, PointArmor 1, FullArmor 6 (the building armour rule's n = 1), SightRange 3, Groupable, no
+    /// 3×2, ABAB, MaxHP 250, PointArmor 1, SightRange 3, Groupable, no
     /// TechPrerequisite; Recruits drop off anywhere at it, any number at once. Recruits build it from outside for 100
     /// Space Crystals in 320 frames with one of them, from 10% HP.
     #[test]
     fn the_storage_follows_the_design() {
-        let structure = assert_structure(
-            ObjectKind::Storage,
-            (3, 2),
-            SymmetryType::ABAB,
-            250.0,
-            (1.0, 6.0),
-            3.0,
-            true,
-        );
+        let structure = assert_structure(ObjectKind::Storage, (3, 2), SymmetryType::ABAB, 250.0, 1.0, 3.0, true);
         assert_eq!(ObjectKind::Storage.def().name, "Storage");
         assert_eq!(structure.requires, &[][..]);
         assert_eq!(

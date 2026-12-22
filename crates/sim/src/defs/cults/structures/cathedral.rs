@@ -24,7 +24,7 @@ pub(crate) const CATHEDRAL: ObjectDef = ObjectDef {
     groupable: false,
     sight_range: 4.0,
     max_hp: Some(400.0),
-    armor: Armor { point: 1.0, full: 6.0 },
+    armor: Armor { point: 1.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,
@@ -89,7 +89,7 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::assert_structure;
 
-    /// 2 tall and 3 wide, ABAC, MaxHP 400, PointArmor 1, FullArmor 6 (the building armour rule's n = 1), SightRange 4,
+    /// 2 tall and 3 wide, ABAC, MaxHP 400, PointArmor 1, SightRange 4,
     /// not Groupable, behind a Temple. Its pool: Recruits walk in at side B and come out of side
     /// C, 10 of them, reserved ones counted; it trains them into Disciples, for 75 Space Crystals in 80
     /// frames each, out of side C, the recipe behind no other building. Recruits build it from outside for 250 Space
@@ -101,7 +101,7 @@ mod tests {
             (3, 2),
             SymmetryType::ABAC,
             400.0,
-            (1.0, 6.0),
+            1.0,
             4.0,
             false,
         );

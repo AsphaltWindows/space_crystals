@@ -176,11 +176,9 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   units from the line, and the Drones clear of the node and the portal. The Tunnel Area's rules are unit-tested in
   `placement/tests/tunnel_area.rs`, Tunnel Space in `economy/army/tunnel_space.rs`, the geometry in `tunnel/area.rs`; a
   unit inside the network keeping its Tunnel Space in `tests/tunnel_network/enter.rs`.
-- **The building armor rule** (`core/entities.md > Structure Type > Building armor rule`):
-  `crates/sim/tests/building_armor.rs` holds every faction's buildings, from the defs alone, to PointArmor n and
-  FullArmor n × size, with an `EXCEPTIONS` list (empty; a stale entry fails), and every underground expansion to
-  PointArmor 6 (`structures/README.md > Tunnel Expansions > High armor underground`). A new building passes it as it is
-  added, or is listed with its reason.
+- **Building PointArmor**: `crates/sim/tests/building_armor.rs` holds every faction's buildings, from the defs alone,
+  to their design's PointArmor, and every underground expansion to PointArmor 6 (`structures/README.md > Tunnel
+  Expansions > High armor underground`); FullArmor is no def value (`systems/units.md > FullArmor`).
 - **Structure tests** are `crates/sim/tests/structures.rs` (each type's stat block, the Barracks in all 16 ways to
   rotate and flip it and its sides, ground units walking around a footprint, PointArmor on hits, a destroyed
   Generator freeing its tiles, debug spawns kept apart but for a plate on its patch, flat ground, the optional

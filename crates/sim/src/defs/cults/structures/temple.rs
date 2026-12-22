@@ -24,7 +24,7 @@ pub(crate) const TEMPLE: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 4.0,
     max_hp: Some(450.0),
-    armor: Armor { point: 1.0, full: 9.0 },
+    armor: Armor { point: 1.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,
@@ -91,21 +91,13 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::assert_structure;
 
-    /// 3×3, ABAC, MaxHP 450, PointArmor 1, FullArmor 9 (the building armour rule's n = 1), SightRange 4, Groupable,
+    /// 3×3, ABAC, MaxHP 450, PointArmor 1, SightRange 4, Groupable,
     /// behind an Altar. Six Recruits staff it, walking in at B and out of C; it researches the six technologies of
     /// its table, five of them queued at most, and trains no unit. Recruits build it from outside for 200
     /// Space Crystals in 640 frames with one of them, from 10% HP.
     #[test]
     fn the_temple_follows_the_design() {
-        let structure = assert_structure(
-            ObjectKind::Temple,
-            (3, 3),
-            SymmetryType::ABAC,
-            450.0,
-            (1.0, 9.0),
-            4.0,
-            true,
-        );
+        let structure = assert_structure(ObjectKind::Temple, (3, 3), SymmetryType::ABAC, 450.0, 1.0, 4.0, true);
         assert_eq!(ObjectKind::Temple.def().name, "Temple");
         assert_eq!(structure.requires, [ObjectKind::Altar], "TechPrerequisite: an Altar");
         assert_eq!(structure.drop_off, None);

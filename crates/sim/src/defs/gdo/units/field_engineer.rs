@@ -4,7 +4,7 @@
 //! builds the Bunker and the First Aid Tent (`builds`).
 
 use crate::defs::units::{MovementAttrs, RepairDef, RepairTargets, UnitBase, UnitDef};
-use crate::defs::{Armor, ArmorUpgrade, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
+use crate::defs::{Armor, ArmorUpgrade, Category, LIGHT_INFANTRY_SILHOUETTE, ObjectDef, ObjectKind, ResearchLine};
 use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
 use crate::player::Faction;
@@ -16,16 +16,16 @@ pub(crate) const FIELD_ENGINEER: ObjectDef = ObjectDef {
     name: "Field Engineer",
     faction: Some(Faction::Gdo),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 },
+    footprint: LIGHT_INFANTRY_SILHOUETTE,
     selectable: true,
     destructible: true,
     groupable: false,
     sight_range: 5.0,
     max_hp: Some(50.0),
-    armor: Armor { point: 0.0, full: 0.0 },
+    armor: Armor { point: 0.0 },
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::FieldArmor,
-        per_level: Armor { point: 1.0, full: 1.0 },
+        per_level: Armor { point: 1.0 },
     }),
     needs_flat_ground: false,
     unit: Some(UnitDef {

@@ -173,11 +173,8 @@ fn defs_are_consistent() {
                 "{name}: MaxShields {shields}"
             );
         }
-        let Armor { point, full } = def.armor;
-        assert!(
-            point.is_finite() && point >= 0.0 && full.is_finite() && full >= 0.0,
-            "{name}: armour {point} / {full}"
-        );
+        let Armor { point } = def.armor;
+        assert!(point.is_finite() && point >= 0.0, "{name}: armour {point}");
         if def.category == Category::Resource {
             // `core/map.md > Resource`: indestructible, unowned (no faction), no vision.
             assert!(

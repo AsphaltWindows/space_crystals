@@ -4,7 +4,7 @@ use crate::defs::units::{
     AttackAttrs, AttackType, Augmentable, DropOffChoice, FullyConnectedSubtype, LoadDef, MELEE_CONTACT_GU,
     MovementAttrs, Nearest, RepairDef, RepairTargets, TargetDomain, TargetType, UnitBase, UnitDef, WorkerDef,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, LIGHT_INFANTRY_SILHOUETTE, ObjectDef, ObjectKind};
 use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
 use crate::player::Faction;
@@ -18,13 +18,13 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
     name: "Recruit",
     faction: Some(Faction::Cults),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 },
+    footprint: LIGHT_INFANTRY_SILHOUETTE,
     selectable: true,
     destructible: true,
     groupable: true,
     sight_range: 7.0,
     max_hp: Some(45.0),
-    armor: Armor { point: 0.0, full: 0.0 },
+    armor: Armor { point: 0.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::LightInfantry,

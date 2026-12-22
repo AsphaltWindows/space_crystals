@@ -4,7 +4,7 @@
 
 use std::f32::consts::PI;
 
-use sc_sim::combat::{AttackPhase, overlap, turret_facing};
+use sc_sim::combat::{AttackPhase, LIGHT_INFANTRY_AREA, overlap, turret_facing};
 use sc_sim::math;
 use sc_sim::orders::Behaviour;
 
@@ -18,7 +18,7 @@ const DAMAGE: f32 = 120.0;
 const HALF_ARC: f32 = 20.0 * PI / 180.0;
 /// `tuning::combat::Combat::facing_tolerance`: 1°.
 const TOLERANCE: f32 = PI / 180.0;
-/// A Guard's area (`factions/syndicate/units/guard.md`: Silhouette 36x36, PointArmor 1, FullArmor 1).
+/// A Guard's area (`factions/syndicate/units/guard.md`: Silhouette 36x36, PointArmor 1).
 const GUARD: ObjectKind = ObjectKind::Guard;
 const GUARD_AREA: f32 = 36.0 * 36.0;
 
@@ -92,12 +92,12 @@ fn hits_on(t: &TestSim, target: ObjectId) -> Vec<(Tick, f32)> {
         .collect()
 }
 
-/// `systems/combat.md > AoEDamage` for an object `inside` su² of whose `area` su² lie inside the circle, of FullArmor
-/// `full`, hit with the directional multiplier `directional`: its share of the 120, less its FullArmor's share, at
-/// least its share of the MinimumDamage of 0.5.
-fn expected(inside: f32, area: f32, full: f32, directional: f32) -> f32 {
+/// `systems/combat.md > AoEDamage` for an object `inside` su² of whose `area` su² lie inside the circle, of PointArmor
+/// `point`, hit with the directional multiplier `directional`: its share of the 120, less its effective armour (its
+/// PointArmor for each 576 su² inside, `systems/units.md > FullArmor`), at least its share of the MinimumDamage of 0.5.
+fn expected(inside: f32, area: f32, point: f32, directional: f32) -> f32 {
     let fraction = inside / area;
-    ((DAMAGE * inside / CIRCLE - full * fraction) * directional).max(0.5 * fraction)
+    ((DAMAGE * inside / CIRCLE - point * inside / LIGHT_INFANTRY_AREA) * directional).max(0.5 * fraction)
 }
 
 /// The area of `id`'s shape inside the circle around `at`.
@@ -116,8 +116,9 @@ fn until_launched(t: &mut TestSim, ticks: Tick) -> Launch {
 /// (`> AttackAttributes`). Player 1's Bike, facing east, attacks the middle one of player 2's three Guards in a row 4
 /// grid units east of it, 40 su apart; a fourth stands 80 su south of the middle one. The round leaves from the Bike
 /// for the middle Guard's spot and lands there 32 ticks later (256 su at 8 su a tick). The middle Guard, wholly inside
-/// the 48 su circle, takes 120 × 1296 / 7238.2 less its FullArmor of 1, about 20.5; each of the two beside it, partly
-/// inside, its share of the 120 less its share of the armour; the fourth, out of the circle, nothing.
+/// the 48 su circle, takes 120 × 1296 / 7238.2 less its armour (1 for the light infantry area it covers), about 19.2;
+/// each of the two beside it, partly inside, its share of the 120 less its share of the armour; the fourth, out of
+/// the circle, nothing.
 #[test]
 fn a_round_hits_a_group_by_the_area_rule() {
     let mut t = field(16, 10);
@@ -145,7 +146,7 @@ fn a_round_hits_a_group_by_the_area_rule() {
     step_checked(&mut t);
     assert_eq!(blasts(&t), [(lands_at, at)]);
     let whole = expected(GUARD_AREA, GUARD_AREA, 1.0, 1.0);
-    assert!((whole - 20.486).abs() < 1e-3, "{whole}");
+    assert!((whole - 19.236).abs() < 1e-3, "{whole}");
     for guard in [id(2), middle, id(4)] {
         let inside = inside(&t, guard, at);
         assert!(inside > 0.0);
@@ -167,9 +168,9 @@ fn a_round_hits_a_group_by_the_area_rule() {
 /// The round is slow and dodgeable (`> AttackAttributes`): player 1's Bike attacks player 2's Bike, facing east 4 grid
 /// units east of it, which stands, then, in the second game, drives off east as the round's Firing begins, at the end
 /// of the Aiming. Standing, it takes the whole of its 56 × 32 box's share of the 120 (its box wholly inside the circle)
-/// less its FullArmor of 1, times its front's 0.75 (`systems/combat.md > DirectionalArmor`, a vehicle's, from the
-/// circle's centre: its own); driving off, it is out of the circle when the round lands where it stood, and takes
-/// nothing.
+/// less its armour (PointArmor 1 for each 576 su² of it), times its front's 0.75 (`systems/combat.md >
+/// DirectionalArmor`, a vehicle's, from the circle's centre: its own); driving off, it is out of the circle when the
+/// round lands where it stood, and takes nothing.
 #[test]
 fn a_bike_that_drives_off_as_the_round_is_fired_dodges_it() {
     for drives in [false, true] {
@@ -206,7 +207,7 @@ fn a_bike_that_drives_off_as_the_round_is_fired_dodges_it() {
             let whole = BIKE_LENGTH * BIKE_WIDTH;
             assert_eq!(inside(&t, target, stood), whole, "wholly inside");
             let share = expected(whole, whole, 1.0, 0.75);
-            assert!((share - 21.53).abs() < 0.01, "{share}");
+            assert!((share - 19.95).abs() < 0.01, "{share}");
             let [(_, taken)] = hits_on(&t, target)[..] else {
                 panic!("one hit: {:?}", hits_on(&t, target));
             };
@@ -453,7 +454,10 @@ fn a_bike_drives_on_until_a_target_in_range_far_out_of_its_arc_stays_in_it_at_re
         );
         run_for(&mut t, 60);
         let hp = |t: &TestSim, of| t.sim().object(of).and_then(|o| o.hp);
-        assert!(hp(&t, id(2)) < Some(100.0), "{degrees}°: the round hits the Guard");
+        assert!(
+            hp(&t, id(2)) < GUARD.def().max_hp,
+            "{degrees}°: the round hits the Guard"
+        );
         assert_eq!(hp(&t, bike), Some(100.0), "{degrees}°: its own blast misses it");
     }
 }
@@ -484,7 +488,10 @@ fn a_bike_repositions_from_a_target_inside_its_turning_circle_and_fires() {
         assert!(east > 64.0, "{degrees}°: it drove straight on first, {east} su");
         run_for(&mut t, 80);
         let hp = |t: &TestSim, of| t.sim().object(of).and_then(|o| o.hp);
-        assert!(hp(&t, id(2)) < Some(100.0), "{degrees}°: the round hits the Guard");
+        assert!(
+            hp(&t, id(2)) < GUARD.def().max_hp,
+            "{degrees}°: the round hits the Guard"
+        );
         assert_eq!(hp(&t, bike), Some(100.0), "{degrees}°: its own blast misses it");
     }
 }

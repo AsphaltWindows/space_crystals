@@ -121,9 +121,12 @@ fn spawn(t: &mut TestSim, kind: ObjectKind, owner: PlayerId, at: Vec2) -> Object
         .expect("spawned")
 }
 
-fn armor(t: &TestSim, id: ObjectId) -> (f32, f32) {
-    let armor = t.sim().object(id).expect("on the map").armor_with(t.sim().research());
-    (armor.point, armor.full)
+fn armor(t: &TestSim, id: ObjectId) -> f32 {
+    t.sim()
+        .object(id)
+        .expect("on the map")
+        .armor_with(t.sim().research())
+        .point
 }
 
 /// Every hit on `target` so far: its tick and the HP and Shields it took together.
@@ -175,7 +178,7 @@ fn level_2_is_refused_until_level_1_completes_and_needs_no_building() {
 /// After Adaptive Plating 1 a Drone's armour is +1/+1 and a Demolisher's +1/+2, the units made before it and those
 /// made after alike.
 #[test]
-fn adaptive_plating_1_raises_the_drones_armour_by_1_and_1_and_the_demolishers_by_1_and_2() {
+fn adaptive_plating_1_raises_the_drones_and_the_demolishers_point_armour_by_1() {
     let mut t = colonists();
     let at = |n: f32| Vec2::new(400.0 + 100.0 * n, 800.0);
     let (drone, demolisher) = (
@@ -188,13 +191,8 @@ fn adaptive_plating_1_raises_the_drones_armour_by_1_and_1_and_the_demolishers_by
         spawn(&mut t, Drone, P1, at(2.0)),
         spawn(&mut t, Demolisher, P1, at(3.0)),
     );
-    for (unit, base, add) in [
-        (drone, d0, (1.0, 1.0)),
-        (new_drone, d0, (1.0, 1.0)),
-        (demolisher, m0, (1.0, 2.0)),
-        (new_demolisher, m0, (1.0, 2.0)),
-    ] {
-        assert_eq!(armor(&t, unit), (base.0 + add.0, base.1 + add.1), "{unit:?}");
+    for (unit, base) in [(drone, d0), (new_drone, d0), (demolisher, m0), (new_demolisher, m0)] {
+        assert_eq!(armor(&t, unit), base + 1.0, "{unit:?}");
     }
 }
 
@@ -212,14 +210,14 @@ fn demolisher_beam(t: &mut TestSim, demolisher: ObjectId, target: ObjectId) -> (
 /// the ramp still stopping at its cap of 18 (`systems/mechanics/damage_ramp.md > Rules`), for the one made before the
 /// level as for the one made after it.
 #[test]
-fn energy_weapons_1_gives_a_demolisher_7_a_hit_and_21_at_full_ramp() {
+fn energy_weapons_1_gives_a_demolisher_7_a_hit_and_still_18_at_full_ramp() {
     let mut t = colonists();
     let target = ObjectId(5);
     let at = Vec2::new(34.0 * 64.0 - 400.0, 15.0 * 64.0 + 64.0);
-    let (point, _) = armor(&t, target);
+    let point = armor(&t, target);
     let old = spawn(&mut t, Demolisher, P1, at);
     let before = demolisher_beam(&mut t, old, target);
-    // The Hall's armour takes its share off each hit: 6 and 18 raw, before the armour's point value.
+    // The Hall's PointArmor comes off each hit: 6 and 18 raw.
     assert_eq!(before, (6.0 - point, 18.0 - point), "before the level");
     t.order_at(t.sim().tick() + 1, P1, &[old], OrderKind::Stop, false);
     research_to_completion(&mut t, FUSION_CORE, Tech::EnergyWeaponsL1, 2000);
@@ -315,7 +313,8 @@ fn a_warden_made_before_antimatter_generators_1_hits_like_one_made_after() {
     };
     assert_eq!(first(old), first(new));
     assert!(
-        first(old) > 100.0 - armor(&t, target).0,
+        first(old)
+            > 100.0 - armor(&t, target) * std::f32::consts::PI * 48.0 * 48.0 / sc_sim::combat::LIGHT_INFANTRY_AREA,
         "level 1 adds to the 100 base: {}",
         first(old)
     );

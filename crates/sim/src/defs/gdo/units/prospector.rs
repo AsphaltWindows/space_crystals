@@ -23,8 +23,8 @@ pub(crate) const PROSPECTOR: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 6.0,
     max_hp: Some(300.0),
-    armor: Armor { point: 2.0, full: 2.0 },
-    armor_upgrade: super::plating(1.0, 2.0),
+    armor: Armor { point: 2.0 },
+    armor_upgrade: super::plating(1.0),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::TrackedVehicle,
@@ -76,7 +76,7 @@ mod tests {
             (64.0, 48.0),
             UnitBase::TrackedVehicle,
             300.0,
-            (2.0, 2.0),
+            2.0,
             6.0,
             2,
         );

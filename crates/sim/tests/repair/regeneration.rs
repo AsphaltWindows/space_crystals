@@ -34,7 +34,9 @@ fn a_hideout_regenerates_no_more_once_its_tunnel_is_gone() {
 /// Regeneration during combat: area damage lands on an expansion (`systems/combat.md > AoEDamage`), so player 2's
 /// Grenadier, north of the Hideout within its Range of 4 and beyond the turret's of 5, throws its grenades at the
 /// ground over it (an AttackGround: the Hideout is hidden from player 2, and nobody fights by themselves here). Until
-/// the first blast the Hideout is full; from then on it regains its 0.25 HP in every tick without a blast.
+/// the first blast the Hideout is full; each blast does its area minimum only (its PointArmor 6 for each 576 su² of
+/// it under the blast outweighs the grenade's 75), which the next tick's regeneration of 0.25 HP makes good, up to its
+/// MaxHP.
 #[test]
 fn a_hideout_regenerates_under_fire() {
     let mut t = syndicate();
@@ -65,14 +67,14 @@ fn a_hideout_regenerates_under_fire() {
             blasts += 1;
         } else if blasts == 0 {
             assert_eq!(now, 400.0, "full until hit");
-        } else {
-            assert!(about(now - last, HIDEOUT_REGEN), "{last} to {now}");
+        } else if last < 400.0 {
+            assert!(now == 400.0 || about(now - last, HIDEOUT_REGEN), "{last} to {now}");
             regenerated += 1;
         }
         last = now;
     }
     assert!(
-        blasts >= 2 && regenerated >= 120,
+        blasts >= 2 && regenerated + 1 >= blasts,
         "{blasts} blasts, {regenerated} ticks regenerating"
     );
 }

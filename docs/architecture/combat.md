@@ -90,8 +90,9 @@ ticks spent in it. Hashed and serialized like all state.
   `ResearchLine` and a `per_level` `Armor`, `None` in `ObjectDef::NONE`. `Object::armor_with(research)` is what every
   hit meets (`Targets::snapshot`, phase 5e): `Object::armor` (the type's, or a fully lowered pop-up turret's own
   underground armour, which research doesn't raise) plus `per_level` times the level that applies to the object in
-  that line (`Research::lines_of`), on PointArmor, which single-target hits meet, and on FullArmor, which area damage
-  meets (`systems/combat.md > SingleTargetDamage`, `systems/combat.md > AoEDamage`). Retroactive, nothing stored.
+  that line (`Research::lines_of`), on PointArmor alone, which single-target hits meet; area damage meets FullArmor, which follows from it and the
+  shape's area (`systems/combat.md > SingleTargetDamage`, `systems/combat.md > AoEDamage`, `systems/units.md >
+  FullArmor`). Retroactive, nothing stored.
   Each object type states its own `per_level` (`core/tech_and_research.md > Research > Upgrade stats (every unit)`):
   each GDO vehicle its own Vehicle Plating amount (`defs/gdo/units.rs`' `plating`), each GDO building its Reinforced
   Structures amount (`defs/gdo/structures.rs`' `reinforced`), and the Hornet, the Dragonfly and the Supply Chopper
@@ -474,8 +475,8 @@ ticks spent in it. Hashed and serialized like all state.
   Ground at anything else or the ground; Placeholder: Ground for a missile whose target left the game during its Firing,
   launched at the spot alone), whoever owns it, its attacker and the attacker's own objects included (point 1: friendly
   fire), by the exact overlap of its circle with the object's shape (`area::overlap`, a closed form through `math::asin`
-  and `math::sqrt`, whose bits a test pins): a share of the Damage of overlap / circle, the FullArmor times overlap /
-  shape, the directional zone from the blast's centre, a minimum of 0.5 × the overlap fraction (`Hit::minimum`), the
+  and `math::sqrt`, whose bits a test pins): a share of the Damage of overlap / circle, the PointArmor times overlap /
+  `LIGHT_INFANTRY_AREA` (FullArmor × the fraction covered), the directional zone from the blast's centre, a minimum of 0.5 × the overlap fraction (`Hit::minimum`), the
   Shields first at full value (`damage::resolve`). Nothing in it asks `hidden_from`. The reveal after the hits (see
   Vision) shows the attacker, if it still exists, to each damaged object's owner, when the damage lands: a dodged
   grenade reveals nothing (point 2).

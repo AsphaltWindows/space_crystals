@@ -21,7 +21,7 @@ pub(crate) const HEAVY_PORTAL: ObjectDef = ObjectDef {
     sight_range: 3.0,
     max_hp: Some(350.0),
     max_shields: Some(25.0),
-    armor: Armor { point: 1.0, full: 9.0 },
+    armor: Armor { point: 1.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AABB,
@@ -71,7 +71,7 @@ mod tests {
             SymmetryType::AABB,
             350.0,
             25.0,
-            (1.0, 9.0),
+            1.0,
             3.0,
             true,
         );

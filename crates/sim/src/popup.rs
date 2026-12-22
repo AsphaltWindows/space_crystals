@@ -164,7 +164,6 @@ impl Object {
         let more = crate::tech_effects::armor(self, research);
         Armor {
             point: armor.point + more.point,
-            full: armor.full + more.full,
         }
     }
 

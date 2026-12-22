@@ -20,8 +20,8 @@ pub(crate) const FIRST_AID_TENT: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 4.0,
     max_hp: Some(200.0),
-    armor: Armor { point: 1.0, full: 4.0 },
-    armor_upgrade: super::reinforced(2, 2),
+    armor: Armor { point: 1.0 },
+    armor_upgrade: super::reinforced(),
     // Any Buildable terrain, like the Bunker: a building's, on flat ground (`core/map.md > Elevation > Structures only
     // on flat terrain`).
     needs_flat_ground: true,
@@ -67,7 +67,7 @@ mod tests {
             (2, 2),
             SymmetryType::AAAA,
             200.0,
-            (1.0, 4.0),
+            1.0,
             4.0,
             true,
             0,

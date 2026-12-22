@@ -37,30 +37,26 @@ fn armour(kind: ObjectKind) -> ArmourLine {
         .map(|upgrade| (upgrade.line, upgrade.per_level))
 }
 
-fn plus(point: f32, full: f32) -> Armor {
-    Armor { point, full }
+fn plus(point: f32) -> Armor {
+    Armor { point }
 }
 
 #[test]
 fn each_objects_own_line_and_amounts_are_as_its_design_has_them() {
     use ObjectKind as K;
     let rows: [(ObjectKind, WeaponLine, ArmourLine); 12] = [
-        (K::Agent, None, Some((SUITS, plus(1.0, 1.0)))),
-        (K::Guard, Some((LASER, 2.0)), Some((SUITS, plus(1.0, 1.0)))),
-        (K::Grenadier, Some((EXPLOSIVE, 15.0)), Some((SUITS, plus(1.0, 1.0)))),
-        (K::AssaultBike, Some((EXPLOSIVE, 12.0)), Some((CHASSIS, plus(1.0, 1.0)))),
-        (K::Shadebringer, None, Some((CHASSIS, plus(1.0, 1.0)))),
+        (K::Agent, None, Some((SUITS, plus(1.0)))),
+        (K::Guard, Some((LASER, 2.0)), Some((SUITS, plus(1.0)))),
+        (K::Grenadier, Some((EXPLOSIVE, 15.0)), Some((SUITS, plus(1.0)))),
+        (K::AssaultBike, Some((EXPLOSIVE, 12.0)), Some((CHASSIS, plus(1.0)))),
+        (K::Shadebringer, None, Some((CHASSIS, plus(1.0)))),
         // The Laser Battery's on its base damage (`laser_battery.rs`, beside this file).
-        (K::LaserBattery, Some((LASER, 2.0)), Some((CHASSIS, plus(1.0, 2.0)))),
-        (
-            K::LaserBatteryDeployed,
-            Some((LASER, 2.0)),
-            Some((CHASSIS, plus(1.0, 2.0))),
-        ),
-        (K::SubterraneanTransport, None, Some((CHASSIS, plus(1.0, 2.0)))),
-        (K::Phantom, Some((LASER, 1.0)), Some((FUSELAGES, plus(1.0, 1.0)))),
-        (K::Specter, Some((EXPLOSIVE, 40.0)), Some((FUSELAGES, plus(1.0, 2.0)))),
-        (K::Prism, None, Some((FUSELAGES, plus(1.0, 1.0)))),
+        (K::LaserBattery, Some((LASER, 2.0)), Some((CHASSIS, plus(1.0)))),
+        (K::LaserBatteryDeployed, Some((LASER, 2.0)), Some((CHASSIS, plus(1.0)))),
+        (K::SubterraneanTransport, None, Some((CHASSIS, plus(1.0)))),
+        (K::Phantom, Some((LASER, 1.0)), Some((FUSELAGES, plus(1.0)))),
+        (K::Specter, Some((EXPLOSIVE, 40.0)), Some((FUSELAGES, plus(1.0)))),
+        (K::Prism, None, Some((FUSELAGES, plus(1.0)))),
         (K::LaserTurret, Some((LASER, 2.0)), None),
     ];
     for (kind, weapon_line, armour_line) in rows {
@@ -146,7 +142,7 @@ fn next_hit(t: &mut TestSim, kind: ObjectKind, victim: ObjectId, at: Option<Spaw
 fn before_and_after(kind: ObjectKind, tech: Tech) -> (f32, f32) {
     let mut t = started();
     let target = victim(&mut t);
-    assert_eq!(armor(&t, target), plus(0.0, 0.0), "a target without armour");
+    assert_eq!(armor(&t, target), plus(0.0), "a target without armour");
     let before = next_hit(&mut t, kind, target, None);
     grant(&mut t, tech);
     (before, next_hit(&mut t, kind, target, None))
@@ -225,9 +221,9 @@ fn explosive_weapons_1_raises_a_grenadiers_grenade_to_90_in_total() {
 fn combat_suits_1_raises_a_guards_armour_to_2_and_2() {
     let mut t = started();
     let guard = spawn(&mut t, ObjectKind::Guard, P1, SpawnAt::Point(Vec2::new(1000.0, 300.0)));
-    assert_eq!(armor(&t, guard), plus(1.0, 1.0));
+    assert_eq!(armor(&t, guard), plus(1.0));
     grant(&mut t, Tech::CombatSuitsL1);
-    assert_eq!(armor(&t, guard), plus(2.0, 2.0));
+    assert_eq!(armor(&t, guard), plus(2.0));
 }
 
 #[test]
@@ -236,15 +232,9 @@ fn armored_chassis_1_raises_a_laser_batterys_armour_to_4_and_5_mobile_and_deploy
     let at = |x| SpawnAt::Point(Vec2::new(x, 300.0));
     let mobile = spawn(&mut t, ObjectKind::LaserBattery, P1, at(1000.0));
     let deployed = spawn(&mut t, ObjectKind::LaserBatteryDeployed, P1, at(1300.0));
-    assert_eq!(
-        (armor(&t, mobile), armor(&t, deployed)),
-        (plus(3.0, 3.0), plus(3.0, 3.0))
-    );
+    assert_eq!((armor(&t, mobile), armor(&t, deployed)), (plus(3.0), plus(3.0)));
     grant(&mut t, Tech::ArmoredChassisL1);
-    assert_eq!(
-        (armor(&t, mobile), armor(&t, deployed)),
-        (plus(4.0, 5.0), plus(4.0, 5.0))
-    );
+    assert_eq!((armor(&t, mobile), armor(&t, deployed)), (plus(4.0), plus(4.0)));
 }
 
 #[test]

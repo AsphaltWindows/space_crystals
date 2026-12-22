@@ -22,9 +22,9 @@ pub(crate) const CHEMICAL_PLANT: ObjectDef = ObjectDef {
     // (underground).
     sight_range: 0.0,
     max_hp: Some(400.0),
-    // PointArmor 6, FullArmor 24: underground expansion armour (`factions/syndicate/structures/README.md > Tunnel
+    // PointArmor 6: underground expansion armour (`factions/syndicate/structures/README.md > Tunnel
     // Expansions > High armor underground`).
-    armor: Armor { point: 6.0, full: 24.0 },
+    armor: Armor { point: 6.0 },
     needs_flat_ground: false,
     structure: Some(StructureDef {
         // Not given: AAAA, since none of its sides has a function.
@@ -90,7 +90,7 @@ mod tests {
                 SymmetryType::AAAA
             )
         );
-        let armor = Armor { point: 6.0, full: 24.0 };
+        let armor = Armor { point: 6.0 };
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
             (Some(400.0), None, armor, 0.0)

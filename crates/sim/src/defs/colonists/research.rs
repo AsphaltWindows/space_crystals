@@ -353,53 +353,33 @@ mod tests {
             let weapons: Vec<_> = weapons
                 .filter_map(|attack| attack.upgrade.map(|upgrade| (upgrade.line, upgrade.per_level)))
                 .collect();
-            let armour = def.armor_upgrade.map(|u| (u.line, u.per_level.point, u.per_level.full));
+            let armour = def.armor_upgrade.map(|u| (u.line, u.per_level.point));
             if !weapons.is_empty() || armour.is_some() {
                 actual.push((kind, weapons, armour));
             }
         }
         let expected = vec![
-            (Drone, vec![], Some((AdaptivePlating, 1.0, 1.0))),
-            (
-                SabreLegionnaire,
-                vec![(EnergyWeapons, 2.0)],
-                Some((AdaptiveSuits, 1.0, 1.0)),
-            ),
-            (
-                RifleLegionnaire,
-                vec![(EnergyWeapons, 1.0)],
-                Some((AdaptiveSuits, 1.0, 1.0)),
-            ),
+            (Drone, vec![], Some((AdaptivePlating, 1.0))),
+            (SabreLegionnaire, vec![(EnergyWeapons, 2.0)], Some((AdaptiveSuits, 1.0))),
+            (RifleLegionnaire, vec![(EnergyWeapons, 1.0)], Some((AdaptiveSuits, 1.0))),
             (
                 SlingerMissile,
                 vec![(AntimatterGenerators, 1.0)],
-                Some((AdaptiveSuits, 1.0, 1.0)),
+                Some((AdaptiveSuits, 1.0)),
             ),
-            (
-                SlingerRifle,
-                vec![(EnergyWeapons, 1.0)],
-                Some((AdaptiveSuits, 1.0, 1.0)),
-            ),
+            (SlingerRifle, vec![(EnergyWeapons, 1.0)], Some((AdaptiveSuits, 1.0))),
             (Skysling, vec![(AntimatterGenerators, 1.0)], None),
-            (Observer, vec![], Some((AdaptiveSpaceframes, 1.0, 1.0))),
-            (Lancer, vec![(EnergyWeapons, 1.0)], Some((AdaptivePlating, 1.0, 1.0))),
-            (Transporter, vec![], Some((AdaptiveSpaceframes, 1.0, 1.0))),
+            (Observer, vec![], Some((AdaptiveSpaceframes, 1.0))),
+            (Lancer, vec![(EnergyWeapons, 1.0)], Some((AdaptivePlating, 1.0))),
+            (Transporter, vec![], Some((AdaptiveSpaceframes, 1.0))),
             (PlasmaTurret, vec![(EnergyWeapons, 2.0)], None),
-            (Talon, vec![(EnergyWeapons, 1.0)], Some((AdaptiveSpaceframes, 1.0, 1.0))),
-            (
-                Demolisher,
-                vec![(EnergyWeapons, 1.0)],
-                Some((AdaptivePlating, 1.0, 2.0)),
-            ),
+            (Talon, vec![(EnergyWeapons, 1.0)], Some((AdaptiveSpaceframes, 1.0))),
+            (Demolisher, vec![(EnergyWeapons, 1.0)], Some((AdaptivePlating, 1.0))),
             // The torpedoes' +10 is the area total a level (`factions/colonists/units/warden.md`).
-            (
-                Warden,
-                vec![(AntimatterGenerators, 10.0)],
-                Some((AdaptivePlating, 1.0, 1.0)),
-            ),
-            (ShieldBattery, vec![], Some((AdaptivePlating, 1.0, 2.0))),
-            (Psion, vec![(EnergyWeapons, 4.0)], Some((AdaptiveSuits, 1.0, 1.0))),
-            (Carrier, vec![], Some((AdaptiveSpaceframes, 1.0, 2.0))),
+            (Warden, vec![(AntimatterGenerators, 10.0)], Some((AdaptivePlating, 1.0))),
+            (ShieldBattery, vec![], Some((AdaptivePlating, 1.0))),
+            (Psion, vec![(EnergyWeapons, 4.0)], Some((AdaptiveSuits, 1.0))),
+            (Carrier, vec![], Some((AdaptiveSpaceframes, 1.0))),
         ];
         assert_eq!(actual, expected);
     }

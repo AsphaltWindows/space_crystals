@@ -207,9 +207,8 @@ as its error.
   and drives to the default rally point; at tick 1240 it is ordered to attack player 2's Deployment Center 20 grid
   units
   west, drives into range and shells it from 13.8 grid units off, beyond its own sight and the Deployment Center's,
-  which only a Recruit on Hold beside it sees: two missiles 300 ticks apart, each of 592.9 (600 less FullArmor 16
-  times
-  the 0.44 of the footprint the circle covers), which player 2 sees nothing of until the first lands (the reveal); in
+  which only a Recruit on Hold beside it sees: two missiles 300 ticks apart, each of 549.7 (600 less PointArmor 1 for
+  each 576 su² of the footprint the circle covers), which player 2 sees nothing of until the first lands (the reveal); in
   the tick after the second launch it is sent back to the rally point and drives off while the missile flies, which then
   brings the Deployment Center down; every hit of the game is the Hand of Heaven's on it. In `cults_prayer_mobile` (to
   1:54, on an open test map) a Prayer-mobile casts Inspire at tick 1601, its 75 energy reached, by four Recruits as

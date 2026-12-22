@@ -39,7 +39,7 @@
 //!   once, without surges, and its MinDamage is at most the attack's Damage. A damage ramp (`AttackAttrs::ramp`) is one
 //!   too, on an attack without a falloff, its RampTime positive and its RampCap at least 1. A research upgrade of an
 //!   attack's Damage (`AttackAttrs::upgrade`) adds no less than 0 a level, and one of a type's armour
-//!   (`ObjectDef::armor_upgrade`) no less than 0 to either armour.
+//!   (`ObjectDef::armor_upgrade`) no less than 0 to its PointArmor.
 
 use std::sync::LazyLock;
 
@@ -206,9 +206,7 @@ fn tech_bounds(rules: &Ruleset, tech: Tech, def: &TechDef) -> Option<Invalid> {
             }
             Effect::Armor { kinds, armor } => {
                 let destructible = |&kind: &ObjectKind| rules.def(kind).max_hp.is_some();
-                let why = grid_units(kinds, armor.point, destructible, "must name destructible kinds")
-                    .or_else(|| grid_units(kinds, armor.full, destructible, "must name destructible kinds"));
-                if let Some(why) = why {
+                if let Some(why) = grid_units(kinds, armor.point, destructible, "must name destructible kinds") {
                     return invalid("effects", why);
                 }
                 continue;
@@ -492,8 +490,8 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
     }
     // Research raises a type's armour (`combat::upgrades`), never lowers it.
     if let Some(upgrade) = def.armor_upgrade {
-        let Armor { point, full } = upgrade.per_level;
-        if [point, full].iter().any(|amount| amount.is_nan() || *amount < 0.0) {
+        let Armor { point } = upgrade.per_level;
+        if point.is_nan() || point < 0.0 {
             return invalid("per_level", "must not be negative");
         }
     }

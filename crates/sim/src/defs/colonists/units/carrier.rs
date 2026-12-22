@@ -26,12 +26,12 @@ pub(crate) const CARRIER: ObjectDef = ObjectDef {
     sight_range: 9.0,
     max_hp: Some(600.0),
     max_shields: Some(400.0),
-    armor: Armor { point: 2.0, full: 2.0 },
+    armor: Armor { point: 2.0 },
     // `factions/colonists/units/carrier.md`: Adaptive Spaceframes
     // (`factions/colonists/structures/structural_analyzer.md > Research`).
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::AdaptiveSpaceframes,
-        per_level: Armor { point: 1.0, full: 2.0 },
+        per_level: Armor { point: 1.0 },
     }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
@@ -109,7 +109,7 @@ mod tests {
         assert_eq!(def.silhouette(), Some(Vec2::new(112.0, 112.0)));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range, def.groupable),
-            (Some(600.0), Some(400.0), Armor { point: 2.0, full: 2.0 }, 9.0, true)
+            (Some(600.0), Some(400.0), Armor { point: 2.0 }, 9.0, true)
         );
         let unit = def.unit.as_ref().unwrap();
         assert_eq!((unit.base, unit.domain()), (UnitBase::HoverCraft, Domain::Air));

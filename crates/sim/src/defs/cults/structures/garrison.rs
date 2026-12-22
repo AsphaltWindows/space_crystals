@@ -23,7 +23,7 @@ pub(crate) const GARRISON: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 6.0,
     max_hp: Some(400.0),
-    armor: Armor { point: 2.0, full: 8.0 },
+    armor: Armor { point: 2.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAB,
@@ -93,15 +93,7 @@ mod tests {
     #[test]
     fn the_garrison_follows_the_design() {
         assert_eq!(ObjectKind::Garrison.def().detection_radius, 5.0);
-        let structure = assert_structure(
-            ObjectKind::Garrison,
-            (2, 2),
-            SymmetryType::AAAB,
-            400.0,
-            (2.0, 8.0),
-            6.0,
-            true,
-        );
+        let structure = assert_structure(ObjectKind::Garrison, (2, 2), SymmetryType::AAAB, 400.0, 2.0, 6.0, true);
         assert_eq!(ObjectKind::Garrison.def().name, "Garrison");
         assert_eq!(structure.requires, [ObjectKind::Armory], "TechPrerequisite: an Armory");
         assert_eq!(

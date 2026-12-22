@@ -22,7 +22,7 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
     groupable: false,
     sight_range: 4.0,
     max_hp: Some(300.0),
-    armor: Armor { point: 1.0, full: 6.0 },
+    armor: Armor { point: 1.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,
@@ -90,7 +90,7 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::assert_structure;
 
-    /// 2 tall and 3 wide, ABAC, MaxHP 300, PointArmor 1, FullArmor 6 (the building armour rule's n = 1), SightRange 4,
+    /// 2 tall and 3 wide, ABAC, MaxHP 300, PointArmor 1, SightRange 4,
     /// not Groupable, behind a Storage. Recruits walk in at its short side B and come out of the
     /// opposite one, C, and it holds 10 of them. It trains Militants of them, 20 Space Crystals and 32 frames each, out
     /// of C too, and Gunners, 40 Space Crystals and 32 frames each, for a player who owns a Gunworks.
@@ -98,15 +98,7 @@ mod tests {
     /// .
     #[test]
     fn the_armory_follows_the_design() {
-        let structure = assert_structure(
-            ObjectKind::Armory,
-            (3, 2),
-            SymmetryType::ABAC,
-            300.0,
-            (1.0, 6.0),
-            4.0,
-            false,
-        );
+        let structure = assert_structure(ObjectKind::Armory, (3, 2), SymmetryType::ABAC, 300.0, 1.0, 4.0, false);
         assert_eq!(ObjectKind::Armory.def().name, "Armory");
         assert_eq!(structure.requires, [ObjectKind::Storage], "TechPrerequisite: a Storage");
         assert_eq!(structure.drop_off, None);

@@ -16,12 +16,12 @@ fn vehicle_plating_1_raises_a_raptors_armour_and_not_a_peacekeepers() {
     let mut t = started(gdo());
     let raptor = spawn(&mut t, ObjectKind::Raptor, P1, SpawnAt::Point(RAPTOR_AT));
     let peacekeeper = spawn(&mut t, ObjectKind::Peacekeeper, P1, SpawnAt::Point(PEACEKEEPER_AT));
-    let plain = Armor { point: 1.0, full: 1.0 };
+    let plain = Armor { point: 1.0 };
     assert_eq!((armor(&t, raptor), armor(&t, peacekeeper)), (plain, plain));
 
     research_to_completion(&mut t, VP1, L1_FRAMES);
     assert_eq!(techs(&t), [VP1]);
-    assert_eq!(armor(&t, raptor), Armor { point: 2.0, full: 2.0 });
+    assert_eq!(armor(&t, raptor), Armor { point: 2.0 });
     assert_eq!(armor(&t, peacekeeper), plain, "infantry follow Field Armor");
 }
 
@@ -59,7 +59,7 @@ fn a_defeated_players_neutral_vehicle_keeps_its_plating() {
         "neutral, keeping its research"
     );
     assert_eq!(t.sim().outcome(), None, "the game goes on");
-    assert_eq!(armor(&t, raptor), Armor { point: 2.0, full: 2.0 });
+    assert_eq!(armor(&t, raptor), Armor { point: 2.0 });
     assert_eq!(
         next_hit(&mut t, ObjectKind::Peacekeeper, raptor),
         before - 1.25,
@@ -74,10 +74,10 @@ fn vehicle_plating_1_raises_a_twister_to_3_and_4_and_a_raptor_to_2_and_2() {
     let mut t = started(gdo());
     let twister = spawn(&mut t, ObjectKind::Twister, P1, SpawnAt::Point(PEACEKEEPER_AT));
     let raptor = spawn(&mut t, ObjectKind::Raptor, P1, SpawnAt::Point(RAPTOR_AT));
-    assert_eq!(armor(&t, twister), Armor { point: 2.0, full: 2.0 });
+    assert_eq!(armor(&t, twister), Armor { point: 2.0 });
     let now = t.sim().tick() + 1;
     t.grant_at(now, P1, VP1);
     run_checked(&mut t, now);
-    assert_eq!(armor(&t, twister), Armor { point: 3.0, full: 4.0 });
-    assert_eq!(armor(&t, raptor), Armor { point: 2.0, full: 2.0 });
+    assert_eq!(armor(&t, twister), Armor { point: 3.0 });
+    assert_eq!(armor(&t, raptor), Armor { point: 2.0 });
 }

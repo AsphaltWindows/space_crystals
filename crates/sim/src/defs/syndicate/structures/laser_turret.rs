@@ -27,7 +27,7 @@ pub(crate) const LASER_TURRET: ObjectDef = ObjectDef {
     max_hp: Some(300.0),
     // `factions/syndicate/structures/README.md`'s n = 1 for a 1x1 structure. The underground armour is the pop-up's
     // (`LASER_TURRET_POPUP`).
-    armor: Armor { point: 1.0, full: 1.0 },
+    armor: Armor { point: 1.0 },
     // `> Pop-up turret`: it needs ground that is Buildable, flat and Drillable, to be able to rise: a surface
     // structure's flat ground (`core/map.md > Elevation > Structures only on flat terrain`), and an expansion's
     // Drillable (`placement::check`).
@@ -92,7 +92,7 @@ pub(crate) const LASER_TURRET_POPUP: PopUpDef = PopUpDef {
     rise_frames: secs(0.5),
     idle_frames: secs(2.0),
     retract_frames: secs(0.5),
-    lowered_armor: Armor { point: 6.0, full: 6.0 },
+    lowered_armor: Armor { point: 6.0 },
 };
 
 #[cfg(test)]
@@ -118,7 +118,7 @@ mod tests {
                 SymmetryType::AAAA
             )
         );
-        let armor = Armor { point: 1.0, full: 1.0 };
+        let armor = Armor { point: 1.0 };
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
             (Some(300.0), None, armor, 6.0)
@@ -142,7 +142,7 @@ mod tests {
             rise_frames: 16,
             idle_frames: 64,
             retract_frames: 16,
-            lowered_armor: Armor { point: 6.0, full: 6.0 },
+            lowered_armor: Armor { point: 6.0 },
         };
         assert_eq!(structure.popup, Some(popup));
         let attack = structure.attack.unwrap();

@@ -25,11 +25,11 @@ pub(crate) const BASTION: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 6.0,
     max_hp: Some(600.0),
-    armor: Armor { point: 3.0, full: 3.0 },
+    armor: Armor { point: 3.0 },
     // `factions/cults/structures/grease_pit.md > Welded Armor`.
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::WeldedArmor,
-        per_level: Armor { point: 1.0, full: 2.0 },
+        per_level: Armor { point: 1.0 },
     }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
@@ -95,7 +95,7 @@ mod tests {
         assert_eq!(def.silhouette(), Some(glam::Vec2::new(72.0, 56.0)));
         assert_eq!(
             (def.max_hp, def.armor, def.sight_range),
-            (Some(600.0), Armor { point: 3.0, full: 3.0 }, 6.0)
+            (Some(600.0), Armor { point: 3.0 }, 6.0)
         );
         let unit = def.unit.as_ref().expect("a unit");
         assert_eq!(

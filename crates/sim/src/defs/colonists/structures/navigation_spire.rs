@@ -19,7 +19,7 @@ pub(crate) const NAVIGATION_SPIRE: ObjectDef = ObjectDef {
     sight_range: 6.0,
     max_hp: Some(300.0),
     max_shields: Some(50.0),
-    armor: Armor { point: 1.0, full: 4.0 },
+    armor: Armor { point: 1.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAA,
@@ -58,7 +58,7 @@ mod tests {
             SymmetryType::AAAA,
             300.0,
             50.0,
-            (1.0, 4.0),
+            1.0,
             6.0,
             true,
         );

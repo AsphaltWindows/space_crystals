@@ -19,7 +19,7 @@ pub(crate) const EXOPHYSICS_ENGINE: ObjectDef = ObjectDef {
     sight_range: 4.0,
     max_hp: Some(450.0),
     max_shields: Some(50.0),
-    armor: Armor { point: 1.0, full: 9.0 },
+    armor: Armor { point: 1.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAA,
@@ -63,7 +63,7 @@ mod tests {
             SymmetryType::AAAA,
             450.0,
             50.0,
-            (1.0, 9.0),
+            1.0,
             4.0,
             true,
         );

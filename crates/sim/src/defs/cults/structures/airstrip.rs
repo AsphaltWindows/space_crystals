@@ -25,7 +25,7 @@ pub(crate) const AIRSTRIP: ObjectDef = ObjectDef {
     groupable: false,
     sight_range: 4.0,
     max_hp: Some(400.0),
-    armor: Armor { point: 1.0, full: 8.0 },
+    armor: Armor { point: 1.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,
@@ -110,7 +110,7 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::assert_structure;
 
-    /// 2 tall and 4 wide (a runway), ABAC, MaxHP 400, PointArmor 1, FullArmor 8 (the building armour rule's n = 1),
+    /// 2 tall and 4 wide (a runway), ABAC, MaxHP 400, PointArmor 1,
     /// SightRange 4, not Groupable, behind a Junkyard. Its pool: Recruits walk in at side B, 10
     /// of
     /// them, reserved ones counted, and come out of side C (placeholder). It trains the Sparrow of one Recruit for 75
@@ -118,15 +118,7 @@ mod tests {
     /// for 250 Space Crystals in 640 frames with one of them, from 10% HP.
     #[test]
     fn the_airstrip_follows_the_design() {
-        let structure = assert_structure(
-            ObjectKind::Airstrip,
-            (4, 2),
-            SymmetryType::ABAC,
-            400.0,
-            (1.0, 8.0),
-            4.0,
-            false,
-        );
+        let structure = assert_structure(ObjectKind::Airstrip, (4, 2), SymmetryType::ABAC, 400.0, 1.0, 4.0, false);
         assert_eq!(ObjectKind::Airstrip.def().name, "Airstrip");
         assert_eq!(
             structure.requires,

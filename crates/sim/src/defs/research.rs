@@ -649,7 +649,7 @@ pub enum Effect {
         kinds: &'static [ObjectKind],
         gu: f32,
     },
-    /// Objects of `kinds` have `armor` more than their type's PointArmor and FullArmor
+    /// Objects of `kinds` have `armor` more than their type's PointArmor
     /// (`factions/gdo/structures/advanced_mechanics.md > Advanced Minelaying`).
     Armor {
         #[serde(deserialize_with = "crate::defs::leak::slice")]

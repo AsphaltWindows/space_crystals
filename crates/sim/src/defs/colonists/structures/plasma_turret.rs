@@ -23,7 +23,7 @@ pub(crate) const PLASMA_TURRET: ObjectDef = ObjectDef {
     sight_range: 7.0,
     max_hp: Some(250.0),
     max_shields: Some(50.0),
-    armor: Armor { point: 2.0, full: 8.0 },
+    armor: Armor { point: 2.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAA,
@@ -82,7 +82,7 @@ mod tests {
             SymmetryType::AAAA,
             250.0,
             50.0,
-            (2.0, 8.0),
+            2.0,
             7.0,
             true,
         );

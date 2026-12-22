@@ -211,10 +211,9 @@ pub(super) struct TargetView {
     /// `systems/combat.md > DamageModifierOrder` 1: the product of its pre-armor multipliers where it stands.
     pub pre_armor: f32,
     /// `systems/units.md > Unit > PointArmor`, and a structure's own PointArmor, as research raises it
-    /// (`Object::armor_with`).
+    /// (`Object::armor_with`): single-target hits meet it, and area damage in proportion to the area hit
+    /// (`systems/combat.md > AoEDamage`, `super::area`).
     pub point_armor: f32,
-    /// Its FullArmor (`Object::armor_with`), which area damage meets (`systems/combat.md > AoEDamage`, `super::area`).
-    pub full_armor: f32,
     /// `systems/units.md > UnitBase > DirectionalArmor`.
     pub directional_armor: bool,
     /// Whom it is hidden from (`vision::hidden`): no attacker whose owner it is hidden from sees it, so none targets
@@ -254,7 +253,6 @@ impl Targets {
                     elevation: Elevation::of_object(map, o),
                     pre_armor: pre_armor_multiplier(map, o, research),
                     point_armor: armor.point,
-                    full_armor: armor.full,
                     directional_armor: unit.is_some_and(|u| u.base_def().directional_armor),
                     hiding: Hiding::of(o, vision),
                 }

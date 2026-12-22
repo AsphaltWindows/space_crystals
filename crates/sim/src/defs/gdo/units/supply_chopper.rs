@@ -21,8 +21,8 @@ pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 5.0,
     max_hp: Some(150.0),
-    armor: Armor { point: 1.0, full: 1.0 },
-    armor_upgrade: super::airframes(1.0, 1.0),
+    armor: Armor { point: 1.0 },
+    armor_upgrade: super::airframes(1.0),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::HoverCraft,
@@ -118,7 +118,7 @@ mod tests {
             (60.0, 60.0),
             UnitBase::HoverCraft,
             150.0,
-            (1.0, 1.0),
+            1.0,
             5.0,
             2,
         );

@@ -29,8 +29,8 @@ fn armor(t: &TestSim, id: ObjectId) -> Armor {
     t.sim().object(id).expect("the object").armor_with(t.sim().research())
 }
 
-fn plus(point: f32, full: f32) -> Armor {
-    Armor { point, full }
+fn plus(point: f32) -> Armor {
+    Armor { point }
 }
 
 /// Two Recruits ordered into an own Grease Pit enter it; Welded Armor Level 1, queued there (its panel's Q), is paid
@@ -74,12 +74,12 @@ fn each_level_adds_its_units_armour() {
     let tick = t.sim().tick() + 1;
     // Each unit, its base armour (`factions/cults/units/<unit>.md > Placeholder stats`) and its amount a level.
     let rows = [
-        (ObjectKind::Seeker, plus(1.0, 1.0), plus(1.0, 1.0)),
-        (ObjectKind::HandOfHeaven, plus(2.0, 2.0), plus(1.0, 1.0)),
-        (ObjectKind::PrayerMobile, plus(1.0, 1.0), plus(1.0, 1.0)),
-        (ObjectKind::Bastion, plus(3.0, 3.0), plus(1.0, 2.0)),
-        (ObjectKind::Sparrow, plus(0.0, 0.0), plus(1.0, 1.0)),
-        (ObjectKind::Pilgrim, plus(2.0, 2.0), plus(1.0, 2.0)),
+        (ObjectKind::Seeker, plus(1.0), plus(1.0)),
+        (ObjectKind::HandOfHeaven, plus(2.0), plus(1.0)),
+        (ObjectKind::PrayerMobile, plus(1.0), plus(1.0)),
+        (ObjectKind::Bastion, plus(3.0), plus(1.0)),
+        (ObjectKind::Sparrow, plus(0.0), plus(1.0)),
+        (ObjectKind::Pilgrim, plus(2.0), plus(1.0)),
     ];
     for (i, (kind, ..)) in rows.iter().enumerate() {
         t.spawn_unit_at(tick, *kind, P1, Vec2::new(300.0 + 200.0 * i as f32, 1100.0));
@@ -92,7 +92,7 @@ fn each_level_adds_its_units_armour() {
             .map(|(i, &(kind, base, per_level))| {
                 assert_eq!(t.sim().object(units[i]).expect("spawned").kind, kind);
                 let level = if i < vehicles { welded } else { plating };
-                plus(base.point + per_level.point * level, base.full + per_level.full * level)
+                plus(base.point + per_level.point * level)
             })
             .collect()
     };
@@ -102,12 +102,12 @@ fn each_level_adds_its_units_armour() {
     t.grant_at(t.sim().tick() + 1, P1, WA1);
     run_for(&mut t, 1);
     assert_eq!(read(&t), at(&t, 1.0, 0.0), "after Welded Armor 1");
-    assert_eq!(armor(&t, units[3]), plus(4.0, 5.0), "the Bastion");
+    assert_eq!(armor(&t, units[3]), plus(4.0), "the Bastion");
 
     t.grant_at(t.sim().tick() + 1, P1, AP1);
     run_for(&mut t, 1);
     assert_eq!(read(&t), at(&t, 1.0, 1.0), "after Aircraft Plating 1");
-    assert_eq!(armor(&t, units[4]), plus(1.0, 1.0), "the Sparrow");
+    assert_eq!(armor(&t, units[4]), plus(1.0), "the Sparrow");
 
     for tech in [WA2, WA3, AP2, AP3] {
         t.grant_at(t.sim().tick() + 1, P1, tech);

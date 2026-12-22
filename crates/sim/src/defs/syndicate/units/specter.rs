@@ -29,11 +29,11 @@ pub(crate) const SPECTER: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 6.0,
     max_hp: Some(140.0),
-    armor: Armor { point: 1.0, full: 1.0 },
+    armor: Armor { point: 1.0 },
     // `factions/syndicate/structures/forge.md > Research`.
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::HardenedFuselages,
-        per_level: Armor { point: 1.0, full: 2.0 },
+        per_level: Armor { point: 1.0 },
     }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
@@ -116,7 +116,7 @@ mod tests {
             ("Specter", Category::Unit, Some(Faction::Syndicate))
         );
         assert_eq!(def.silhouette(), Some(Vec2::new(56.0, 56.0)));
-        let one = Armor { point: 1.0, full: 1.0 };
+        let one = Armor { point: 1.0 };
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
             (Some(140.0), None, one, 6.0)

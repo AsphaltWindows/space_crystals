@@ -151,11 +151,11 @@ fn the_second_hit_of_a_tick_meets_the_shields_the_first_left() {
     assert!(matches!(events[1], SimEvent::Died { id: ObjectId(2), .. }));
 }
 
-/// The case: a release of 600 over one 3-GU circle that holds a Scrap Hangar's whole footprint (2,304 of
-/// the circle's 7,232 lattice points here: `crate::shroud::lattice`) puts 31.9% of it on the hangar, with its whole
-/// FullArmor, 9, and the minimum of 0.5, as an area hit (`systems/combat.md > AoEDamage`), and no direction. A game
-/// can't put a 3x3 building wholly under one circle, whose Disciple would stand inside it: the circle is the cloud's
-/// data alone here. A unit beyond the circle takes nothing.
+/// The case: a release of 600 over one 3-GU circle that holds a Scrap Hangar's whole footprint (2,304 of the circle's
+/// 7,232 lattice points here: `crate::shroud::lattice`) puts 31.9% of it on the hangar, with its whole FullArmor (its
+/// PointArmor for each 576 su² of its 192 × 192), and the minimum of 0.5, as an area hit (`systems/combat.md >
+/// AoEDamage`), and no direction. A game can't put a 3x3 building wholly under one circle, whose Disciple would stand
+/// inside it: the circle is the cloud's data alone here. A unit beyond the circle takes nothing.
 #[test]
 fn a_3x3_building_wholly_under_one_circle_takes_about_32_percent_of_a_release() {
     use crate::defs::ObjectKind;
@@ -201,7 +201,12 @@ fn a_3x3_building_wholly_under_one_circle_takes_about_32_percent_of_a_release() 
     assert_eq!((hit.attacker, hit.target), (ObjectId(9), ObjectId(1)));
     assert_eq!(
         (hit.damage, hit.armor, hit.directional, hit.minimum),
-        (share, 9.0, 1.0, MINIMUM_DAMAGE)
+        (
+            share,
+            crate::combat::full_armor(ObjectKind::ScrapHangar.def().armor.point, 192.0 * 192.0),
+            1.0,
+            MINIMUM_DAMAGE
+        )
     );
     assert!(
         (hit.damage / 600.0 - 0.32).abs() < 0.003,
@@ -220,7 +225,7 @@ fn a_3x3_building_wholly_under_one_circle_takes_about_32_percent_of_a_release() 
         &crate::vision::Vision::new(&crate::map::Map::new(1, 1), []),
         &mut events,
     );
-    assert_eq!(objects[&ObjectId(1)].hp, Some(before - (share - 9.0)));
+    assert_eq!(objects[&ObjectId(1)].hp, Some(before - (share - hit.armor)));
     assert!(
         clouds.list()[0].buffer == 0.0 && !clouds.due(12),
         "empty, and waiting for its next hit"

@@ -100,7 +100,7 @@ pub(crate) const ADVANCED_MINELAYING: TechDef = one_off(
     &[
         Effect::Armor {
             kinds: &[ObjectKind::Mine],
-            armor: Armor { point: 4.0, full: 4.0 },
+            armor: Armor { point: 4.0 },
         },
         Effect::Work {
             kinds: &[ObjectKind::Twister],
@@ -153,10 +153,7 @@ mod tests {
         let &[Effect::Armor { armor, .. }, Effect::Work { time, .. }] = Tech::AdvancedMinelaying.def().effects else {
             panic!("an armour and a laying time");
         };
-        assert_eq!(
-            (mine.armor.point + armor.point, mine.armor.full + armor.full),
-            (16.0, 16.0)
-        );
+        assert_eq!(mine.armor.point + armor.point, 16.0);
         assert_eq!(time.frames(mine.mine.unwrap().lay_frames), 16);
     }
 

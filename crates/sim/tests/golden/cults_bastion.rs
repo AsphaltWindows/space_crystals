@@ -39,6 +39,8 @@ thread_local! {
     static ON_THE_MOVE: RefCell<u32> = const { RefCell::new(0) };
     /// The crushes the Bastion made.
     static CRUSHES: RefCell<u32> = const { RefCell::new(0) };
+    /// The riders on the map in the tick the Bastion fell.
+    static OUT: RefCell<Option<Vec<u32>>> = const { RefCell::new(None) };
 }
 
 fn auto_targeting(on: bool) -> PlayerCommand {
@@ -135,6 +137,11 @@ pub(crate) fn cults_bastion() -> Game {
             if tick == 1 {
                 ON_THE_MOVE.set(0);
                 CRUSHES.set(0);
+                OUT.set(None);
+            }
+            if tick > 1 && sim.object(BASTION).is_none() && OUT.with_borrow(Option::is_none) {
+                let out = RIDERS.into_iter().filter(|&id| sim.object(ObjectId(id)).is_some());
+                OUT.set(Some(out.collect()));
             }
             for held in sim.held() {
                 if held.place == Place::Carrier(BASTION) {
@@ -159,9 +166,13 @@ pub(crate) fn cults_bastion() -> Game {
             assert!(CRUSHES.with_borrow(|n| *n) > 0, "it crushed one");
             let hp = sim.object(BASTION).map(|o| o.hp);
             assert!(hp.is_none(), "the Hands brought it down: {hp:?}");
-            for id in RIDERS {
-                assert!(sim.object(ObjectId(id)).is_some(), "#{id} came out alive");
-            }
+            // The Hands' missiles in flight when it falls land near the four;
+            // none of them is lost.
+            assert_eq!(
+                OUT.with_borrow(Clone::clone),
+                Some(RIDERS.to_vec()),
+                "the four came out alive"
+            );
         },
     }
 }

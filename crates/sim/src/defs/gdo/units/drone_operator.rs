@@ -9,7 +9,7 @@ use crate::defs::units::{
     AttackAttrs, AttackType, BlastDomain, FullyConnectedSubtype, MELEE_CONTACT_GU, MovementAttrs, PurchaseRule,
     StockDef, TargetDomain, TargetType, TetherDef, UnitBase, UnitDef,
 };
-use crate::defs::{Armor, ArmorUpgrade, Category, Footprint, ObjectDef, ObjectKind, ResearchLine};
+use crate::defs::{Armor, ArmorUpgrade, Category, LIGHT_INFANTRY_SILHOUETTE, ObjectDef, ObjectKind, ResearchLine};
 use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
 use crate::player::Faction;
@@ -21,16 +21,16 @@ pub(crate) const DRONE_OPERATOR: ObjectDef = ObjectDef {
     name: "Drone Operator",
     faction: Some(Faction::Gdo),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 },
+    footprint: LIGHT_INFANTRY_SILHOUETTE,
     selectable: true,
     destructible: true,
     groupable: true,
     sight_range: 6.0,
     max_hp: Some(45.0),
-    armor: Armor { point: 1.0, full: 1.0 },
+    armor: Armor { point: 1.0 },
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::FieldArmor,
-        per_level: Armor { point: 1.0, full: 1.0 },
+        per_level: Armor { point: 1.0 },
     }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
@@ -67,7 +67,7 @@ pub(crate) const OPERATOR_DRONE: ObjectDef = ObjectDef {
     name: "Drone",
     faction: Some(Faction::Gdo),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 },
+    footprint: LIGHT_INFANTRY_SILHOUETTE,
     selectable: true,
     // The drone can be shot down.
     destructible: true,
@@ -146,7 +146,7 @@ mod tests {
             (24.0, 24.0),
             UnitBase::LightInfantry,
             45.0,
-            (1.0, 1.0),
+            1.0,
             6.0,
             1,
         );
@@ -189,7 +189,7 @@ mod tests {
             (24.0, 24.0),
             UnitBase::HoverCraft,
             30.0,
-            (0.0, 0.0),
+            0.0,
             5.0,
             0,
         );

@@ -28,8 +28,8 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 7.0,
     max_hp: Some(110.0),
-    armor: Armor { point: 1.0, full: 1.0 },
-    armor_upgrade: super::plating(1.0, 1.0),
+    armor: Armor { point: 1.0 },
+    armor_upgrade: super::plating(1.0),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle,
@@ -98,7 +98,7 @@ mod tests {
             (48.0, 32.0),
             UnitBase::WheeledVehicle,
             110.0,
-            (1.0, 1.0),
+            1.0,
             7.0,
             2,
         );

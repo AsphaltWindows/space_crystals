@@ -31,8 +31,8 @@ pub(crate) const ARTILLERY_RIG: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 6.0,
     max_hp: Some(180.0),
-    armor: Armor { point: 3.0, full: 3.0 },
-    armor_upgrade: super::plating(2.0, 2.0),
+    armor: Armor { point: 3.0 },
+    armor_upgrade: super::plating(2.0),
     needs_flat_ground: false,
     unit: Some(ARTILLERY_RIG_UNIT),
     ..ObjectDef::NONE
@@ -147,7 +147,7 @@ mod tests {
             (64.0, 48.0),
             UnitBase::TrackedVehicle,
             180.0,
-            (3.0, 3.0),
+            3.0,
             6.0,
             3,
         );
@@ -159,7 +159,7 @@ mod tests {
             (64.0, 48.0),
             UnitBase::TrackedVehicle,
             180.0,
-            (3.0, 3.0),
+            3.0,
             6.0,
             3,
         );

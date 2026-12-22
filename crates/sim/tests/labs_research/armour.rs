@@ -13,16 +13,15 @@ fn reinforced_airframes_1_raises_each_aircrafts_armour_by_its_own_amounts() {
     let dragonfly = spawn(&mut t, ObjectKind::Dragonfly, P1, at(1300.0));
     let chopper = spawn(&mut t, ObjectKind::SupplyChopper, P1, at(1600.0));
     let peacekeeper = spawn(&mut t, ObjectKind::Peacekeeper, P1, at(1900.0));
-    let plain = Armor { point: 1.0, full: 1.0 };
+    let plain = Armor { point: 1.0 };
     assert_eq!((armor(&t, hornet), armor(&t, dragonfly)), (plain, plain));
     let (chopper_before, peacekeeper_before) = (armor(&t, chopper), armor(&t, peacekeeper));
 
     grant(&mut t, Tech::ReinforcedAirframesL1);
-    assert_eq!(armor(&t, hornet), Armor { point: 2.0, full: 3.0 });
-    assert_eq!(armor(&t, dragonfly), Armor { point: 2.0, full: 2.0 });
+    assert_eq!(armor(&t, hornet), Armor { point: 2.0 });
+    assert_eq!(armor(&t, dragonfly), Armor { point: 2.0 });
     let chopper_after = Armor {
         point: chopper_before.point + 1.0,
-        full: chopper_before.full + 1.0,
     };
     assert_eq!(armor(&t, chopper), chopper_after);
     assert_eq!(

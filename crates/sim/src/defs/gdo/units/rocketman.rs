@@ -7,7 +7,7 @@
 use crate::defs::units::{
     AttackAttrs, AttackType, BlastDomain, MovementAttrs, TargetDomain, TargetLockDef, TargetType, UnitBase, UnitDef,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, LIGHT_INFANTRY_SILHOUETTE, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
@@ -20,16 +20,16 @@ pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
     name: "Rocketman",
     faction: Some(Faction::Gdo),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 },
+    footprint: LIGHT_INFANTRY_SILHOUETTE,
     selectable: true,
     destructible: true,
     groupable: true,
     sight_range: 7.0,
     max_hp: Some(55.0),
-    armor: Armor { point: 0.0, full: 0.0 },
+    armor: Armor { point: 0.0 },
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::FieldArmor,
-        per_level: Armor { point: 1.0, full: 1.0 },
+        per_level: Armor { point: 1.0 },
     }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
@@ -94,7 +94,7 @@ mod tests {
         assert_eq!(def.silhouette(), Some(Vec2::new(24.0, 24.0)));
         assert_eq!(
             (def.max_hp, def.armor, def.sight_range),
-            (Some(55.0), Armor { point: 0.0, full: 0.0 }, 7.0)
+            (Some(55.0), Armor { point: 0.0 }, 7.0)
         );
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, true));
         let unit = def.unit.as_ref().unwrap();

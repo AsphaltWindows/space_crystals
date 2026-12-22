@@ -86,7 +86,7 @@ pub(crate) const TUNNEL: ObjectDef = ObjectDef {
     sight_range: 5.0,
     // `Object::max_hp` reads the tier's HP (`crate::tunnel`).
     max_hp: Some(600.0),
-    armor: Armor { point: 1.0, full: 16.0 },
+    armor: Armor { point: 1.0 },
     // A surface structure (`core/map.md > Elevation > Structures only on flat terrain`): only the expansions may stand
     // on slopes.
     needs_flat_ground: true,
@@ -117,7 +117,7 @@ mod tests {
     use crate::defs::UnitBase;
 
     /// A 4×4 ABCD surface structure, Destructible, Groupable false, SightRange 5, whose tier table is `> Tiers`: HP
-    /// 600 / 800 / 1000, PointArmor 1 and FullArmor 16 at every tier, Tunnel Area Radius 2 / 3 / 4, Transit Infantry,
+    /// 600 / 800 / 1000, PointArmor 1 at every tier, Tunnel Area Radius 2 / 3 / 4, Transit Infantry,
     /// then Vehicles, then Air; with its two hatches.
     #[test]
     fn the_tunnel_follows_the_design() {
@@ -132,7 +132,7 @@ mod tests {
                 SymmetryType::ABCD
             )
         );
-        let armor = Armor { point: 1.0, full: 16.0 };
+        let armor = Armor { point: 1.0 };
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
             (Some(600.0), None, armor, 5.0)

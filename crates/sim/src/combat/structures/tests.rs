@@ -143,7 +143,7 @@ fn a_turret_kills_a_guard_in_six_shots() {
 #[test]
 fn it_deals_16_damage_a_second_against_armour_0() {
     let _bare = TestDef::set(ObjectDef {
-        armor: Armor { point: 0.0, full: 0.0 },
+        armor: Armor { point: 0.0 },
         max_hp: Some(10_000.0),
         ..ObjectKind::Guard.def().clone()
     });

@@ -16,9 +16,9 @@
 //!
 //! An object type's armour follows a line the same way (`ObjectDef::armor_upgrade`;
 //! `factions/gdo/structures/arsenal.md > Research > Field Armor`): each completed level adds its `per_level` to the
-//! PointArmor that single-target hits meet and to the FullArmor that area damage meets (`systems/combat.md >
-//! SingleTargetDamage`, `systems/combat.md > AoEDamage`), read where a hit meets the armour (`Object::armor_with`, from
-//! `super::targeting::Targets::snapshot`).
+//! PointArmor that single-target hits meet, and so to the FullArmor that area damage meets, in proportion
+//! (`systems/units.md > FullArmor`; `systems/combat.md > SingleTargetDamage`, `systems/combat.md > AoEDamage`), read
+//! where a hit meets the armour (`Object::armor_with`, from `super::targeting::Targets::snapshot`).
 
 use super::Weapons;
 use crate::augmentation::LineLevels;
@@ -56,15 +56,14 @@ pub(crate) fn raised(mut attrs: AttackAttrs, lines: LineLevels) -> AttackAttrs {
     attrs
 }
 
-/// The armour `def`'s type gains at `lines` (module docs): its line's level times its `per_level`, on PointArmor and
-/// FullArmor alike; none for a type whose armour follows no line.
+/// The armour `def`'s type gains at `lines` (module docs): its line's level times its `per_level`, on PointArmor, and
+/// so on FullArmor in proportion (`systems/units.md > FullArmor`); none for a type whose armour follows no line.
 #[inline]
 pub(crate) fn armor_bonus(def: &ObjectDef, lines: LineLevels) -> Armor {
     def.armor_upgrade.map_or(Armor::NONE, |upgrade| {
         let level = f32::from(lines.level(upgrade.line));
         Armor {
             point: upgrade.per_level.point * level,
-            full: upgrade.per_level.full * level,
         }
     })
 }
@@ -79,7 +78,6 @@ pub(crate) fn raised_armor(armor: Armor, def: &ObjectDef, lines: LineLevels) -> 
     let bonus = armor_bonus(def, lines);
     Armor {
         point: armor.point + bonus.point,
-        full: armor.full + bonus.full,
     }
 }
 

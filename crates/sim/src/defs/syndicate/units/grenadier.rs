@@ -31,11 +31,11 @@ pub(crate) const GRENADIER: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 7.0,
     max_hp: Some(100.0),
-    armor: Armor { point: 0.0, full: 0.0 },
+    armor: Armor { point: 0.0 },
     // `factions/syndicate/structures/forge.md > Research`.
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::CombatSuits,
-        per_level: Armor { point: 1.0, full: 1.0 },
+        per_level: Armor { point: 1.0 },
     }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
@@ -121,7 +121,7 @@ mod tests {
         );
         assert_eq!(def.half_extents(), Some(Vec2::new(18.0, 18.0)), "36x36");
         assert_eq!((def.max_hp, def.max_shields), (Some(100.0), None));
-        let one = Armor { point: 0.0, full: 0.0 };
+        let one = Armor { point: 0.0 };
         assert_eq!((def.armor, def.sight_range), (one, 7.0));
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, true));
         let unit = def.unit.as_ref().unwrap();

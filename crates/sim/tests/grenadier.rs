@@ -1,7 +1,7 @@
 //! The Grenadier in play (`factions/syndicate/units/grenadier.md`), with its own numbers, through the gate (the
 //! mechanics, with a test thrower of fixed numbers, are `sc_sim::combat`'s tests): its grenade visibly arcs about
 //! 2 s to a target 4 GU away, and a target that keeps walking escapes; its rate of fire; and a blast of 75 over a
-//! hidden 2x2 expansion with n = 6 deals about 64, and what its thrower's owner learns of the expansion:
+//! hidden 2x2 expansion with PointArmor 6 deals its area minimum, and what its thrower's owner learns of the expansion:
 //! nothing; and the Tunnel Network, which it walks into and is ejected from as infantry. Its training at the Hideout,
 //! behind a Chemical Plant, is in `tests/prerequisites/`.
 //!
@@ -148,16 +148,16 @@ fn it_throws_a_grenade_every_48_ticks_at_a_target_that_stands() {
     );
 }
 
-/// A blast of 75 over a hidden 2x2 expansion with n = 6 deals about 64
-/// (`factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground`: a 2x2 expansion's FullArmor
-/// is 24), and hidden information is kept (`factions/syndicate/structures/README.md > Tunnel Expansions`). Player 2's
-/// Grenadier throws at the ground over player 1's Hideout, which player 2 can't see; it may
-/// (`systems/combat.md > AttackType > CanTargetGround`). The blast, its whole circle inside the Hideout, does 75 less
-/// 24 × 7238.2 / 16384, about 64.4, and reveals the thrower to player 1 when it lands. Player 2 learns nothing of the
-/// Hideout: before the throw, after the blast and through the next grenade, player 2 neither sees nor remembers it, nor
-/// can name it in an order.
+/// A blast of 75 over a hidden 2x2 expansion with PointArmor 6 deals its area minimum
+/// (`factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground`: a 2x2 expansion's
+/// FullArmor is 24), and hidden information is kept (`factions/syndicate/structures/README.md > Tunnel Expansions`).
+/// Player 2's Grenadier throws at the ground over player 1's Hideout, which player 2 can't see; it may
+/// (`systems/combat.md > AttackType > CanTargetGround`). The blast, its whole circle inside the Hideout, does the
+/// minimum 0.5 × 7238.2 / 16384, about 0.22, and reveals the thrower to player 1 when it lands. Player 2 learns
+/// nothing of the Hideout: before the throw, after the blast and through the next grenade, player 2 neither sees nor
+/// remembers it, nor can name it in an order.
 #[test]
-fn a_blast_over_a_hidden_hideout_does_about_64_and_tells_its_thrower_nothing() {
+fn a_blast_over_a_hidden_hideout_does_its_minimum_and_tells_its_thrower_nothing() {
     let mut t = ScenarioBuilder::new(&open())
         .faction(P1, Faction::Syndicate)
         .spawn(ObjectKind::Hideout, Some(P1), SpawnAt::Tile(TilePos::new(8, 4)))
@@ -190,9 +190,9 @@ fn a_blast_over_a_hidden_hideout_does_about_64_and_tells_its_thrower_nothing() {
     let [(tick, taken)] = hits_on(&t, hideout)[..] else {
         panic!("one hit on the Hideout: {:?}", hits_on(&t, hideout));
     };
-    let expected = 75.0 - 24.0 * (PI * RADIUS * RADIUS) / (128.0 * 128.0);
+    let expected = 0.5 * (PI * RADIUS * RADIUS) / (128.0 * 128.0);
     assert_eq!(tick, lands_at);
-    assert!((taken - expected).abs() < 1e-3 && taken.round() == 64.0, "{taken}");
+    assert!((taken - expected).abs() < 1e-3, "{taken}");
     let hp = t.sim().object(hideout).and_then(|o| o.hp).expect("standing");
     assert!((hp - (400.0 - taken)).abs() < 1e-3, "{hp}");
     assert!(revealed(&t), "the thrower, to the Hideout's owner");

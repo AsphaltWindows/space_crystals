@@ -79,8 +79,8 @@ pub(super) fn assert_infantry(kind: ObjectKind) -> AttackAttrs {
     unit.attack.expect("every Cults infantry unit attacks")
 }
 
-/// A Cults structure's stat block: size (w × h in the default orientation), SymmetryType, MaxHP, PointArmor and
-/// FullArmor, SightRange (grid units) and Groupable. It is a destructible, selectable building on flat ground, with
+/// A Cults structure's stat block: size (w × h in the default orientation), SymmetryType, MaxHP, PointArmor,
+/// SightRange (grid units) and Groupable. It is a destructible, selectable building on flat ground, with
 /// neither Power nor a build area (the Cults build with Recruits: `factions/cults/economy.md > Cults Building
 /// Mechanics`), and none of the other factions' abilities: it mines nothing, constructs and warps in nothing, is no
 /// Tunnel nor expansion, and neither attacks nor pops up. The fields that the Cults' systems fill (`production`,
@@ -90,7 +90,7 @@ pub(super) fn assert_structure(
     size: (u32, u32),
     symmetry: SymmetryType,
     hp: f32,
-    armor: (f32, f32),
+    armor: f32,
     sight: f32,
     groupable: bool,
 ) -> &'static StructureDef {
@@ -101,10 +101,9 @@ pub(super) fn assert_structure(
         (kind, Category::Structure, Some(Faction::Cults), Some(size), symmetry),
         "{kind:?}"
     );
-    let (point, full) = armor;
     assert_eq!(
         (def.max_hp, def.max_shields, def.armor, def.sight_range),
-        (Some(hp), None, Armor { point, full }, sight),
+        (Some(hp), None, Armor { point: armor }, sight),
         "{kind:?}"
     );
     assert_eq!(

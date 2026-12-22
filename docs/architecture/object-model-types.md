@@ -64,7 +64,7 @@ Units, structures and resources are all `Object`s (`object.rs`, `core/entities.m
   movement model (`MovementAttrs`, `defs/units/movement_attrs.rs`), and its turret, attack and
   costs (its attack's types in `defs/units/attack.rs`, a worker's and a repairer's in `defs/units/worker.rs`, split
   off). Its box is its silhouette (`ObjectDef::half_extents`). Armour (`ObjectDef::armor`, an `Armor`
-  of PointArmor and FullArmor) is the same for units and structures; map resources have `Armor::NONE`. **Struct-update
+  of PointArmor alone; FullArmor is PointArmor for each light infantry area of the shape, `combat::full_armor`) is the same for units and structures; map resources have `Armor::NONE`. **Struct-update
   defaults** (`defs/defaults.rs`): every def literal ends with `..ObjectDef::NONE`,
   `..UnitDef::NONE` or `..StructureDef::NONE` and lists only what its type has (a literal made from another def, the
   Peacekeeper (Shielded)'s, ends with that def). A `NONE` leaves the optional fields unset (`None`, an empty list, or

@@ -19,7 +19,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
     sight_range: 4.0,
     max_hp: Some(120.0),
     max_shields: Some(10.0),
-    armor: Armor { point: 0.0, full: 0.0 },
+    armor: Armor { point: 0.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAA,
@@ -124,7 +124,7 @@ mod tests {
             SymmetryType::AAAA,
             120.0,
             10.0,
-            (0.0, 0.0),
+            0.0,
             4.0,
             false,
         );

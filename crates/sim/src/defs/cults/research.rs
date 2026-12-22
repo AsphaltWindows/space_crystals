@@ -607,19 +607,15 @@ mod tests {
                 Tech::AircraftPlatingL3
             ]
         );
-        let amount = |kind: ObjectKind| {
-            kind.def()
-                .armor_upgrade
-                .map(|u| (u.line, u.per_level.point, u.per_level.full))
-        };
-        let welded = |point: f32, full: f32| Some((ResearchLine::WeldedArmor, point, full));
-        let plating = |point: f32, full: f32| Some((ResearchLine::AircraftPlating, point, full));
-        assert_eq!(amount(ObjectKind::Seeker), welded(1.0, 1.0));
-        assert_eq!(amount(ObjectKind::HandOfHeaven), welded(1.0, 1.0));
-        assert_eq!(amount(ObjectKind::PrayerMobile), welded(1.0, 1.0));
-        assert_eq!(amount(ObjectKind::Bastion), welded(1.0, 2.0));
-        assert_eq!(amount(ObjectKind::Sparrow), plating(1.0, 1.0));
-        assert_eq!(amount(ObjectKind::Pilgrim), plating(1.0, 2.0));
+        let amount = |kind: ObjectKind| kind.def().armor_upgrade.map(|u| (u.line, u.per_level.point));
+        let welded = |point: f32| Some((ResearchLine::WeldedArmor, point));
+        let plating = |point: f32| Some((ResearchLine::AircraftPlating, point));
+        assert_eq!(amount(ObjectKind::Seeker), welded(1.0));
+        assert_eq!(amount(ObjectKind::HandOfHeaven), welded(1.0));
+        assert_eq!(amount(ObjectKind::PrayerMobile), welded(1.0));
+        assert_eq!(amount(ObjectKind::Bastion), welded(1.0));
+        assert_eq!(amount(ObjectKind::Sparrow), plating(1.0));
+        assert_eq!(amount(ObjectKind::Pilgrim), plating(1.0));
         assert_eq!(amount(ObjectKind::Recruit), None);
         assert_eq!(amount(ObjectKind::Militant), None);
     }

@@ -25,12 +25,12 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
     sight_range: 8.0,
     max_hp: Some(200.0),
     max_shields: Some(150.0),
-    armor: Armor { point: 2.0, full: 2.0 },
+    armor: Armor { point: 2.0 },
     // `factions/colonists/units/shield_battery.md`: Adaptive Plating
     // (`factions/colonists/structures/structural_analyzer.md > Research`).
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::AdaptivePlating,
-        per_level: Armor { point: 1.0, full: 2.0 },
+        per_level: Armor { point: 1.0 },
     }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
@@ -119,7 +119,7 @@ mod tests {
         assert_eq!(def.silhouette(), Some(Vec2::new(64.0, 48.0)));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range, def.groupable),
-            (Some(200.0), Some(150.0), Armor { point: 2.0, full: 2.0 }, 8.0, false)
+            (Some(200.0), Some(150.0), Armor { point: 2.0 }, 8.0, false)
         );
         let unit = def.unit.as_ref().unwrap();
         assert_eq!(

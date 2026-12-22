@@ -17,27 +17,27 @@ pub(crate) mod twister;
 use crate::defs::{Armor, ArmorUpgrade, ResearchLine};
 
 /// The armour of a GDO vehicle follows Vehicle Plating (`factions/gdo/structures/advanced_mechanics.md > Research >
-/// Vehicle Plating`), each vehicle's own amount a level: its PointArmor and FullArmor per level, in the Upgrades per
+/// Vehicle Plating`), each vehicle's own amount a level: its PointArmor per level, in the Upgrades per
 /// level line of its file in `factions/gdo/units/`. Its mines and drones follow no line.
-pub(crate) const fn plating(point: f32, full: f32) -> Option<ArmorUpgrade> {
+pub(crate) const fn plating(point: f32) -> Option<ArmorUpgrade> {
     Some(ArmorUpgrade {
         line: ResearchLine::VehiclePlating,
-        per_level: Armor { point, full },
+        per_level: Armor { point },
     })
 }
 
 /// The armour of a GDO aircraft follows Reinforced Airframes (`factions/gdo/structures/propulsion_labs.md > Reinforced
 /// Airframes`), each aircraft's own amount a level, in the Upgrades per level line of its file in
 /// `factions/gdo/units/`. The drones follow no line.
-pub(crate) const fn airframes(point: f32, full: f32) -> Option<ArmorUpgrade> {
+pub(crate) const fn airframes(point: f32) -> Option<ArmorUpgrade> {
     Some(ArmorUpgrade {
         line: ResearchLine::ReinforcedAirframes,
-        per_level: Armor { point, full },
+        per_level: Armor { point },
     })
 }
 
-/// A GDO unit's stat block (`factions/gdo/units/*.md`): its name, Silhouette (w × h), UnitBase, MaxHP, PointArmor and
-/// FullArmor, SightRange and UnitControlCost. It is a selectable, destructible, Groupable GDO unit, with no MaxShields
+/// A GDO unit's stat block (`factions/gdo/units/*.md`): its name, Silhouette (w × h), UnitBase, MaxHP, PointArmor,
+/// SightRange and UnitControlCost. It is a selectable, destructible, Groupable GDO unit, with no MaxShields
 /// and none of the other factions' costs. Its unit attributes.
 #[cfg(test)]
 #[expect(clippy::too_many_arguments, reason = "one argument per line of the stat block")]
@@ -47,7 +47,7 @@ fn assert_stat_block(
     silhouette: (f32, f32),
     base: crate::defs::UnitBase,
     hp: f32,
-    armor: (f32, f32),
+    armor: f32,
     sight: f32,
     unit_control: u32,
 ) -> &'static crate::defs::UnitDef {
@@ -60,10 +60,9 @@ fn assert_stat_block(
         "{kind:?}"
     );
     assert_eq!(def.silhouette(), Some(glam::Vec2::from(silhouette)), "{kind:?}");
-    let (point, full) = armor;
     assert_eq!(
         (def.max_hp, def.max_shields, def.armor, def.sight_range),
-        (Some(hp), None, Armor { point, full }, sight),
+        (Some(hp), None, Armor { point: armor }, sight),
         "{kind:?}"
     );
     assert_eq!(
@@ -105,14 +104,9 @@ fn cycle(attack: &crate::defs::AttackAttrs) -> ((u32, u32, u32, u32), u32) {
 #[test]
 fn each_vehicle_has_its_own_plating_per_level() {
     use crate::defs::ObjectKind::{ArtilleryRig, Prospector, Raptor, Twister};
-    for (kind, point, full) in [
-        (Raptor, 1.0, 1.0),
-        (Twister, 1.0, 2.0),
-        (Prospector, 1.0, 2.0),
-        (ArtilleryRig, 2.0, 2.0),
-    ] {
+    for (kind, point) in [(Raptor, 1.0), (Twister, 1.0), (Prospector, 1.0), (ArtilleryRig, 2.0)] {
         let up = kind.def().armor_upgrade.expect("follows a line");
         assert_eq!(up.line, ResearchLine::VehiclePlating, "{kind:?}");
-        assert_eq!(up.per_level, Armor { point, full }, "{kind:?}");
+        assert_eq!(up.per_level, Armor { point }, "{kind:?}");
     }
 }

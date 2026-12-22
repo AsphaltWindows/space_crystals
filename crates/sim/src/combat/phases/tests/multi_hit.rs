@@ -42,10 +42,10 @@ fn armed(kind: ObjectKind, attack: AttackAttrs) -> TestDef {
     TestDef::unit(kind, |unit| unit.attack = Some(attack))
 }
 
-/// While it lives, the Peacekeeper has `max_hp`, PointArmor 2 and FullArmor 1.
+/// While it lives, the Peacekeeper has `max_hp`, PointArmor 2 (a light infantry Silhouette: its FullArmor is 2).
 fn target(max_hp: f32) -> TestDef {
     let mut def = ObjectKind::Peacekeeper.def().clone();
-    (def.max_hp, def.armor) = (Some(max_hp), Armor { point: 2.0, full: 1.0 });
+    (def.max_hp, def.armor) = (Some(max_hp), Armor { point: 2.0 });
     TestDef::set(def)
 }
 
@@ -182,7 +182,8 @@ fn a_location_locked_attack_delivers_to_its_spot_after_its_target_dies() {
 }
 
 /// An area attack blasts at each delivery, and each blast is a damage event of its own: the Gunner given Damage 100
-/// over 40 su and 2 hits, at the ground where the Peacekeeper stands, hits it twice for its share less FullArmor 1.
+/// over 40 su and 2 hits, at the ground where the Peacekeeper stands, hits it twice for its share less its FullArmor,
+/// 2.
 #[test]
 fn an_area_attack_blasts_once_a_delivery() {
     let gunner = ObjectKind::Gunner.def().unit.as_ref().unwrap().attack.unwrap();
@@ -210,7 +211,7 @@ fn an_area_attack_blasts_once_a_delivery() {
     };
     assert_eq!(ticks(&t, blast), [end - 2, end]);
     let share = 100.0 * (24.0 * 24.0 / (PI * 40.0 * 40.0));
-    assert_eq!(hits(&t), [share - 1.0, share - 1.0]);
+    assert_eq!(hits(&t), [share - 2.0, share - 2.0]);
 }
 
 /// A cycle's ammo round and surge charge (`systems/mechanics/multi_hit_attacks.md`): a shooter with ammo and surges,

@@ -25,7 +25,7 @@ pub(crate) const GUNWORKS: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 4.0,
     max_hp: Some(300.0),
-    armor: Armor { point: 1.0, full: 4.0 },
+    armor: Armor { point: 1.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,
@@ -88,21 +88,13 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::assert_structure;
 
-    /// 2×2, ABAC, MaxHP 300, PointArmor 1, FullArmor 4 (the building armour rule's n = 1), SightRange 4, Groupable,
+    /// 2×2, ABAC, MaxHP 300, PointArmor 1, SightRange 4, Groupable,
     /// behind an Armory. Four Recruits staff it, walking in at B and out of C; it researches Gun Tuning's three levels
     /// and Long Barrels, five of them queued at most, trains no unit and drops nothing off. Recruits build it from
     /// outside for 150 Space Crystals in 480 frames with one of them, from 10% HP.
     #[test]
     fn the_gunworks_follows_the_design() {
-        let structure = assert_structure(
-            ObjectKind::Gunworks,
-            (2, 2),
-            SymmetryType::ABAC,
-            300.0,
-            (1.0, 4.0),
-            4.0,
-            true,
-        );
+        let structure = assert_structure(ObjectKind::Gunworks, (2, 2), SymmetryType::ABAC, 300.0, 1.0, 4.0, true);
         assert_eq!(ObjectKind::Gunworks.def().name, "Gunworks");
         assert_eq!(structure.requires, [ObjectKind::Armory], "TechPrerequisite: an Armory");
         assert_eq!(structure.drop_off, None);

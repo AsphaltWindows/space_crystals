@@ -184,11 +184,11 @@ fn which_domains_a_blast_hits() {
 }
 
 /// The numbers: a 36x36 infantry fully inside takes 100 × 1296 / 5026.5 ≈ 25.8 before
-/// armour, and 24.8 after its FullArmor 1, met whole.
+/// armour, and 23.5 after its FullArmor: PointArmor 1 × 1296 / 576 = 2.25 (`systems/units.md > FullArmor`).
 #[test]
 fn infantry_wholly_inside_takes_its_share_less_its_full_armor() {
     let guard = object(1, ObjectKind::Guard, Some(PlayerId(1)), Vec2::new(300.0, 300.0));
-    assert_eq!((guard.def().armor.point, guard.def().armor.full), (1.0, 1.0));
+    assert_eq!(guard.def().armor.point, 1.0);
     let hits = strike_on(
         &objects([guard]),
         &grenade(Vec2::new(305.0, 290.0), TargetDomain::Ground),
@@ -201,16 +201,16 @@ fn infantry_wholly_inside_takes_its_share_less_its_full_armor() {
     assert_eq!((hit.damage * 10.0).round(), 258.0);
     assert_eq!(
         (hit.armor, hit.minimum),
-        (1.0, MINIMUM_DAMAGE),
+        (2.25, MINIMUM_DAMAGE),
         "the whole of it is inside"
     );
     let taken = resolve(&hit, None);
-    assert_eq!(taken.hp, hit.damage - 1.0);
-    assert_eq!((taken.hp * 10.0).round(), 248.0);
+    assert_eq!(taken.hp, hit.damage - 2.25);
+    assert_eq!((taken.hp * 10.0).round(), 235.0);
 }
 
-/// A blast wholly over a hidden 2x2 Hideout takes 100 − 24 × 5026.5 / 16384 ≈ 92.6,
-/// seen or not: player 1's Hideout is hidden from player 2, whose grenade it is, and from the Peacekeeper
+/// A blast wholly over a hidden 2x2 Hideout (PointArmor 6, 128 su square, 16384 su²) takes 100 − 6 × 5026.5 / 576 ≈
+/// 47.6, seen or not: player 1's Hideout is hidden from player 2, whose grenade it is, and from the Peacekeeper
 /// standing on it, which takes its share too. The Hideout dies of enough of them.
 #[test]
 fn a_hidden_hideout_under_a_blast_takes_its_share() {
@@ -233,9 +233,9 @@ fn a_hidden_hideout_under_a_blast_takes_its_share() {
     );
     let on_hideout = hits[0];
     assert_eq!(on_hideout.damage, 100.0, "the whole circle is over it");
-    assert_eq!(on_hideout.armor, 24.0 * (PI * 1600.0 / 16384.0));
+    assert_eq!(on_hideout.armor, 6.0 * (PI * 1600.0) / LIGHT_INFANTRY_AREA);
     let taken = resolve(&on_hideout, None).hp;
-    assert_eq!((taken * 10.0).round(), 926.0, "{taken}");
+    assert_eq!((taken * 10.0).round(), 476.0, "{taken}");
     let mut events = Vec::new();
     assert_eq!(
         apply(
@@ -247,7 +247,7 @@ fn a_hidden_hideout_under_a_blast_takes_its_share() {
         []
     );
     assert_eq!(objects[&ObjectId(2)].hp, Some(400.0 - taken));
-    objects.get_mut(&ObjectId(2)).unwrap().hp = Some(50.0);
+    objects.get_mut(&ObjectId(2)).unwrap().hp = Some(40.0);
     let hits = strike_on(&objects, &blast);
     assert_eq!(
         apply(
@@ -344,13 +344,13 @@ fn a_blast_over_a_popup_turret_meets_the_armour_of_its_form() {
     };
     let lowered = blast_on(Some(PopUp::LOWERED));
     // The overlap fraction: the share of the turret's tile under the circle, all of it but the corners.
-    let fraction = lowered.armor / 6.0;
+    let fraction = lowered.armor / full_armor(6.0, 4096.0);
     assert!((0.95..1.0).contains(&fraction), "{fraction}");
     // The share of the blast: the same area, of the circle's.
     let share = 100.0 * fraction * 4096.0 / (PI * 1600.0);
     assert!((lowered.damage - share).abs() < 1e-3, "{}", lowered.damage);
     let taken = resolve(&lowered, None).hp;
-    assert_eq!(taken, lowered.damage - 6.0 * fraction);
+    assert_eq!(taken, lowered.damage - full_armor(6.0, 4096.0) * fraction);
     let raised = [
         None,
         Some(PopUp::Rising(Progress::new(8))),
@@ -361,8 +361,15 @@ fn a_blast_over_a_popup_turret_meets_the_armour_of_its_form() {
     ];
     for state in raised {
         let hit = blast_on(state);
-        assert_eq!((hit.damage, hit.armor), (lowered.damage, 1.0 * fraction), "{state:?}");
-        assert_eq!(resolve(&hit, None).hp, lowered.damage - 1.0 * fraction);
+        assert_eq!(
+            (hit.damage, hit.armor),
+            (lowered.damage, full_armor(1.0, 4096.0) * fraction),
+            "{state:?}"
+        );
+        assert_eq!(
+            resolve(&hit, None).hp,
+            lowered.damage - full_armor(1.0, 4096.0) * fraction
+        );
     }
 }
 
@@ -418,4 +425,61 @@ fn a_blast_takes_its_domain_by_its_def() {
         }
         assert_eq!(blast_domain(&guard, target), guard.target_domain, "single-target");
     }
+}
+
+/// A Peacekeeper (PointArmor 1, a 24 su square of 576 su²) wholly inside a blast loses exactly its PointArmor 1
+/// (1 × 576 / 576) from its share (`systems/units.md > FullArmor`).
+#[test]
+fn light_infantry_wholly_inside_loses_exactly_its_point_armor() {
+    let unit = object(1, ObjectKind::Peacekeeper, Some(PlayerId(1)), Vec2::new(300.0, 300.0));
+    assert_eq!(unit.def().armor.point, 1.0);
+    let hits = strike_on(
+        &objects([unit]),
+        &grenade(Vec2::new(300.0, 300.0), TargetDomain::Ground),
+    );
+    let [hit] = hits[..] else {
+        panic!("one hit: {hits:?}");
+    };
+    assert_eq!(hit.armor, 1.0);
+    assert_eq!(resolve(&hit, None).hp, hit.damage - 1.0);
+}
+
+/// A Seeker (PointArmor 1, a 56 × 40 su Silhouette of 2240 su², its half-diagonal 34.4 inside the radius 40) wholly
+/// inside: its effective armour is 1 × 2240 / 576 ≈ 3.9.
+#[test]
+fn a_seeker_wholly_inside_has_its_silhouette_area_over_the_light_infantry_area() {
+    let seeker = object(1, ObjectKind::Seeker, Some(PlayerId(1)), Vec2::new(300.0, 300.0));
+    assert_eq!(seeker.def().armor.point, 1.0);
+    let hits = strike_on(
+        &objects([seeker]),
+        &grenade(Vec2::new(300.0, 300.0), TargetDomain::Ground),
+    );
+    let [hit] = hits[..] else {
+        panic!("one hit: {hits:?}");
+    };
+    assert_eq!(hit.armor, 2240.0 / 576.0);
+    assert_eq!((hit.armor * 10.0).round(), 39.0);
+}
+
+/// A 2x2 building (128 su square, 16384 su²) of PointArmor 1 half covered by a blast (8192 su² inside): its effective
+/// armour is 1 × 8192 / 576 ≈ 14.2, and a level of armour upgrade (+1 PointArmor, so 2) doubles it, 2 × 8192 / 576.
+#[test]
+fn a_half_covered_building_has_armor_in_proportion_to_its_point_armor() {
+    let hideout = object(2, ObjectKind::Hideout, Some(PlayerId(1)), Vec2::new(256.0, 256.0));
+    let map = Map::new(16, 16);
+    let objs = objects([hideout]);
+    let targets = Targets::snapshot(
+        &map,
+        &objs,
+        &crate::vision::Vision::new(&map, []),
+        crate::augmentation::Research::NONE,
+    );
+    let mut view = targets.all()[0].clone();
+    assert_eq!(view.shape.bounds().1 - view.shape.bounds().0, Vec2::splat(128.0));
+    let armor = |view: &TargetView| share(ObjectId(99), view, 100.0, 8192.0, 16384.0, 5026.5, 1.0).armor;
+    view.point_armor = 1.0;
+    assert_eq!(armor(&view), 8192.0 / 576.0);
+    assert_eq!((armor(&view) * 10.0).round(), 142.0);
+    view.point_armor = 2.0;
+    assert_eq!(armor(&view), 2.0 * 8192.0 / 576.0);
 }

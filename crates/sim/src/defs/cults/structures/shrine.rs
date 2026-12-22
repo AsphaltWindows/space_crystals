@@ -24,7 +24,7 @@ pub(crate) const SHRINE: ObjectDef = ObjectDef {
     groupable: false,
     sight_range: 4.0,
     max_hp: Some(300.0),
-    armor: Armor { point: 1.0, full: 4.0 },
+    armor: Armor { point: 1.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,
@@ -77,21 +77,13 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::assert_structure;
 
-    /// 2×2, ABAC, MaxHP 300, PointArmor 1, FullArmor 4 (the building armour rule's n = 1), SightRange 4, not Groupable,
+    /// 2×2, ABAC, MaxHP 300, PointArmor 1, SightRange 4, not Groupable,
     /// behind a Temple. It holds 8 Recruits, in at B and out of C, produces nothing, has a pool of 200 energy
     /// from 0 that regenerates 0.25 a second for each Recruit inside, and casts Perseverance and Empowerment.
     /// Recruits build it from outside for 200 Space Crystals in 480 frames with one of them, from 10% HP.
     #[test]
     fn the_shrine_follows_the_design() {
-        let structure = assert_structure(
-            ObjectKind::Shrine,
-            (2, 2),
-            SymmetryType::ABAC,
-            300.0,
-            (1.0, 4.0),
-            4.0,
-            false,
-        );
+        let structure = assert_structure(ObjectKind::Shrine, (2, 2), SymmetryType::ABAC, 300.0, 1.0, 4.0, false);
         assert_eq!(ObjectKind::Shrine.def().name, "Shrine");
         assert_eq!(structure.requires, [ObjectKind::Temple], "TechPrerequisite: a Temple");
         assert_eq!((structure.production, structure.drop_off), (None, None));

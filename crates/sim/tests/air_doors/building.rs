@@ -146,17 +146,14 @@ fn a_tier_3_tunnel_with_a_forge_builds_the_aerospace_assembly_for_300_in_40_s() 
     assert_eq!(gate(&t, P1, train(assembly, PHANTOM)), Ok(()));
 }
 
-/// The design's armours: the Forge's 6 / 24 and the Aerospace Assembly's 6 / 54, the underground expansions' n = 6,
+/// The design's PointArmor: the Forge's and the Aerospace Assembly's 6, the underground expansions' placeholder,
 /// as [`hangar`] has them.
 #[test]
 fn the_forge_and_the_aerospace_assembly_have_the_expansions_armour() {
     let t = hangar();
-    let armour = |id: ObjectId| {
-        let armor = object(&t, id).def().armor;
-        (armor.point, armor.full)
-    };
-    assert_eq!(armour(FORGE), (6.0, 24.0));
-    assert_eq!(armour(AA), (6.0, 54.0));
+    let armour = |id: ObjectId| object(&t, id).def().armor.point;
+    assert_eq!(armour(FORGE), 6.0);
+    assert_eq!(armour(AA), 6.0);
     assert_eq!(object(&t, FORGE).max_hp(), Some(400.0));
     assert_eq!(object(&t, AA).max_hp(), Some(600.0));
 }

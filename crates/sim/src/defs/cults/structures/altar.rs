@@ -24,7 +24,7 @@ pub(crate) const ALTAR: ObjectDef = ObjectDef {
     groupable: false,
     sight_range: 4.0,
     max_hp: Some(300.0),
-    armor: Armor { point: 1.0, full: 6.0 },
+    armor: Armor { point: 1.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,
@@ -99,15 +99,7 @@ mod tests {
 
     #[test]
     fn the_altar_follows_the_design() {
-        let structure = assert_structure(
-            ObjectKind::Altar,
-            (3, 2),
-            SymmetryType::ABAC,
-            300.0,
-            (1.0, 6.0),
-            4.0,
-            false,
-        );
+        let structure = assert_structure(ObjectKind::Altar, (3, 2), SymmetryType::ABAC, 300.0, 1.0, 4.0, false);
         assert_eq!(ObjectKind::Altar.def().name, "Altar");
         assert_eq!(structure.requires, [ObjectKind::Storage], "TechPrerequisite: a Storage");
         assert_eq!(structure.drop_off, None);

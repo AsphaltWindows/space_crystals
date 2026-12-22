@@ -27,11 +27,11 @@ pub(crate) const GUARD: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 7.0,
     max_hp: Some(120.0),
-    armor: Armor { point: 1.0, full: 1.0 },
+    armor: Armor { point: 1.0 },
     // `factions/syndicate/structures/forge.md > Research`.
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::CombatSuits,
-        per_level: Armor { point: 1.0, full: 1.0 },
+        per_level: Armor { point: 1.0 },
     }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
@@ -132,15 +132,15 @@ mod tests {
         }
     }
 
-    /// The M1 unit: a 36×36 HeavyInfantry unit, MaxHP 120, PointArmor 1, FullArmor 1, StrideMovement
+    /// The M1 unit: a 36×36 HeavyInfantry unit, MaxHP 120, PointArmor 1, StrideMovement
     /// with a MaxSpeed of 5, TunnelSpaceCost 1.
     #[test]
     fn the_guard_follows_the_design() {
         let guard = ObjectKind::Guard.def();
         assert_eq!(guard.half_extents(), Some(Vec2::new(18.0, 18.0)));
         assert_eq!(guard.max_hp, Some(120.0));
-        let one = Armor { point: 1.0, full: 1.0 };
-        assert_eq!(guard.armor, one, "PointArmor - 1, FullArmor - 1");
+        let one = Armor { point: 1.0 };
+        assert_eq!(guard.armor, one, "PointArmor - 1");
         assert_eq!(guard.faction, Some(Faction::Syndicate));
         let unit = guard.unit.as_ref().unwrap();
         assert_eq!(unit.base, UnitBase::HeavyInfantry);

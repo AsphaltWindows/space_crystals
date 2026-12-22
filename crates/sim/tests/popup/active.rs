@@ -59,11 +59,7 @@ fn its_tunnel_lost_it_drops_neutral_for_all_never_fires_and_decays_until_a_new_t
     let o = object(&t, POPUP);
     assert_eq!(o.owner, None, "neutral");
     assert_eq!(o.popup, Some(PopUp::LOWERED), "down at once");
-    assert_eq!(
-        o.armor(),
-        Armor { point: 6.0, full: 6.0 },
-        "its high underground armour"
-    );
+    assert_eq!(o.armor(), Armor { point: 6.0 }, "its high underground armour");
     assert!(
         o.attack.as_ref().is_some_and(|a| a.target.is_none()),
         "its target dropped"
@@ -228,7 +224,7 @@ fn its_tunnel_lost_under_an_enemy_it_shows_takes_little_damage_and_stays_down_on
         t.step();
     }
     assert_eq!(hits(&t), [8.0 - 6.0], "little damage: its underground armour");
-    assert_eq!(object(&t, POPUP).armor(), Armor { point: 6.0, full: 6.0 });
+    assert_eq!(object(&t, POPUP).armor(), Armor { point: 6.0 });
 
     let off = OrderKind::Move(Target::Point(CENTRE + Vec2::new(160.0, 0.0)));
     next(&mut t, P2, order(guard, off));

@@ -4,7 +4,7 @@ use crate::defs::units::{
     AttackAttrs, AttackType, Between, BetweenSpeed, FormAllows, FullyConnectedSubtype, MidSwitch, ModeToggleDef,
     MovementAttrs, TargetDomain, TargetType, ToggleCommand, UnitBase, UnitDef,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, LIGHT_INFANTRY_SILHOUETTE, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, Tech, WeaponUpgrade};
 use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
@@ -70,16 +70,16 @@ const PEACEKEEPER_DEF: ObjectDef = ObjectDef {
     name: "Peacekeeper",
     faction: Some(Faction::Gdo),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 },
+    footprint: LIGHT_INFANTRY_SILHOUETTE,
     selectable: true,
     destructible: true,
     groupable: true,
     sight_range: 7.0,
     max_hp: Some(75.0),
-    armor: Armor { point: 1.0, full: 1.0 },
+    armor: Armor { point: 1.0 },
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::FieldArmor,
-        per_level: Armor { point: 1.0, full: 1.0 },
+        per_level: Armor { point: 1.0 },
     }),
     needs_flat_ground: false,
     unit: Some(PEACEKEEPER_UNIT),
@@ -134,8 +134,8 @@ mod tests {
         let peacekeeper = ObjectKind::Peacekeeper.def();
         assert_eq!(peacekeeper.silhouette(), Some(Vec2::new(24.0, 24.0)));
         assert_eq!(peacekeeper.max_hp, Some(75.0));
-        let one = Armor { point: 1.0, full: 1.0 };
-        assert_eq!(peacekeeper.armor, one, "PointArmor - 1, FullArmor - 1");
+        let one = Armor { point: 1.0 };
+        assert_eq!(peacekeeper.armor, one, "PointArmor - 1");
         assert_eq!(peacekeeper.faction, Some(Faction::Gdo));
         let pk = peacekeeper.unit.as_ref().unwrap();
         assert_eq!(pk.base, UnitBase::LightInfantry);

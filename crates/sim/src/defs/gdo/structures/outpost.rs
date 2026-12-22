@@ -17,8 +17,8 @@ pub(crate) const OUTPOST: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 6.0,
     max_hp: Some(600.0),
-    armor: Armor { point: 1.0, full: 9.0 },
-    armor_upgrade: super::reinforced(3, 3),
+    armor: Armor { point: 1.0 },
+    armor_upgrade: super::reinforced(),
     // Placement on any Buildable terrain (where the Prospector deploys): a building's, on flat ground (`core/map.md >
     // Elevation > Structures only on flat terrain`).
     needs_flat_ground: true,
@@ -48,7 +48,7 @@ mod tests {
             (3, 3),
             SymmetryType::AAAA,
             600.0,
-            (1.0, 9.0),
+            1.0,
             6.0,
             true,
             6,

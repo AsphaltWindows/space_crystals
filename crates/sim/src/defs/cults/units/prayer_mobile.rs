@@ -30,11 +30,11 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     groupable: false,
     sight_range: 7.0,
     max_hp: Some(150.0),
-    armor: Armor { point: 1.0, full: 1.0 },
+    armor: Armor { point: 1.0 },
     // `factions/cults/structures/grease_pit.md > Welded Armor`.
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::WeldedArmor,
-        per_level: Armor { point: 1.0, full: 1.0 },
+        per_level: Armor { point: 1.0 },
     }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
@@ -124,7 +124,7 @@ mod tests {
             ("Prayer-mobile", Category::Unit, Some(Faction::Cults))
         );
         assert_eq!(def.silhouette(), Some(Vec2::new(56.0, 40.0)));
-        let one = Armor { point: 1.0, full: 1.0 };
+        let one = Armor { point: 1.0 };
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
             (Some(150.0), None, one, 7.0)

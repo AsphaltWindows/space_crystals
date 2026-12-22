@@ -3,7 +3,8 @@
 use crate::defs::FieldDef;
 use crate::defs::units::{Augmentable, MovementAttrs, UnitBase, UnitDef};
 use crate::defs::{
-    Armor, Category, Footprint, MirageDef, ObjectDef, ObjectKind, PoolDef, PoolStart, Refill, ShroudDef, SpellDef,
+    Armor, Category, LIGHT_INFANTRY_SILHOUETTE, MirageDef, ObjectDef, ObjectKind, PoolDef, PoolStart, Refill,
+    ShroudDef, SpellDef,
 };
 use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
@@ -17,14 +18,14 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
     name: "Disciple",
     faction: Some(Faction::Cults),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 24.0, h: 24.0 },
+    footprint: LIGHT_INFANTRY_SILHOUETTE,
     selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     groupable: false,
     sight_range: 6.0,
     max_hp: Some(45.0),
-    armor: Armor { point: 0.0, full: 0.0 },
+    armor: Armor { point: 0.0 },
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::LightInfantry,

@@ -46,12 +46,12 @@ pub(crate) const RIFLE_LEGIONNAIRE: ObjectDef = ObjectDef {
     sight_range: 7.0,
     max_hp: Some(80.0),
     max_shields: Some(15.0),
-    armor: Armor { point: 0.0, full: 0.0 },
+    armor: Armor { point: 0.0 },
     // `factions/colonists/units/legionnaire_rifle.md`: Adaptive Suits
     // (`factions/colonists/structures/structural_analyzer.md > Research`).
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::AdaptiveSuits,
-        per_level: Armor { point: 1.0, full: 1.0 },
+        per_level: Armor { point: 1.0 },
     }),
     needs_flat_ground: false,
     unit: Some(UnitDef {

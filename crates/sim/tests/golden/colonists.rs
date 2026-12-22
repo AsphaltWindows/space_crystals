@@ -1530,12 +1530,12 @@ pub(crate) fn carrier() -> Game {
                 assert_eq!(log.launched, launched);
                 // The stopped launch: 6 and 15 stay aboard; the Peacekeeper lives, out of P1's sight.
                 assert_eq!(log.stopped, Some((vec![6, 15], true, false)));
-                // The Raptor dies to the first stream; the Carrier dies (in tick 5903: the Rocketmen see it at their
+                // The Raptor dies to the first stream; the Carrier dies (in tick 5910: the Rocketmen see it at their
                 // sight of 7 and shoot it from their Range of 7) over the Rocketmen and throws out 15 and 6,
                 // both Charged by then, so overcharged (`... > Destroyed`).
                 assert!(log.died.contains(&(4103, 9)), "the Raptor: {:?}", log.died);
-                assert!(log.died.contains(&(5903, 14)), "the Carrier: {:?}", log.died);
-                assert_eq!(log.thrown, [(5903, 15, true), (5903, 6, true)]);
+                assert!(log.died.contains(&(5910, 14)), "the Carrier: {:?}", log.died);
+                assert_eq!(log.thrown, [(5910, 15, true), (5910, 6, true)]);
                 // The aura (`factions/colonists/units/carrier.md > Shield Regeneration Aura`): the Raptor's hit on 6
                 // (tick 225) is before the Carrier exists, but Dragonfly 8 hits 16 in tick 4046 while it does, so 16
                 // and 6 regain Shields over some ticks while it exists: 165 Talon-ticks at the aura's gain inside it

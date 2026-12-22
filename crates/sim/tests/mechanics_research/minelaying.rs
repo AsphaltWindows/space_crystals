@@ -44,23 +44,11 @@ fn advanced_minelaying_raises_a_laid_mines_armour_to_16_and_16() {
         P1,
         SpawnAt::Point(Vec2::new(MINE_AT.x, MINE_AT.y + 170.0)),
     );
-    assert_eq!(
-        armor(&t, mine),
-        Armor {
-            point: 12.0,
-            full: 12.0
-        }
-    );
+    assert_eq!(armor(&t, mine), Armor { point: 12.0 });
     assert_eq!(next_hit(&mut t, ObjectKind::Psion, mine), 13.0);
 
     grant(&mut t, MINELAYING);
-    assert_eq!(
-        armor(&t, other),
-        Armor {
-            point: 16.0,
-            full: 16.0
-        }
-    );
+    assert_eq!(armor(&t, other), Armor { point: 16.0 });
     assert_eq!(next_hit(&mut t, ObjectKind::Psion, other), 9.0);
 }
 
@@ -94,13 +82,7 @@ fn a_defeated_players_neutral_mine_keeps_its_armour() {
         "neutral, keeping its research"
     );
     assert_eq!(t.sim().outcome(), None, "the game goes on");
-    assert_eq!(
-        armor(&t, mine),
-        Armor {
-            point: 16.0,
-            full: 16.0
-        }
-    );
+    assert_eq!(armor(&t, mine), Armor { point: 16.0 });
 }
 
 /// A Twister of player 1's, with Advanced Minelaying granted after it is on the map if `researched`, is ordered to lay

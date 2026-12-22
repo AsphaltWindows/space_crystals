@@ -42,13 +42,7 @@ fn falloff(hits: u8, interval: u8) -> AttackAttrs {
 /// While they live, the Guard attacks with `attack`, and the Peacekeeper has PointArmor `armor` and plenty of HP.
 fn defs(attack: AttackAttrs, armor: f32) -> (TestDef, TestDef) {
     let mut target = ObjectKind::Peacekeeper.def().clone();
-    (target.max_hp, target.armor) = (
-        Some(1000.0),
-        Armor {
-            point: armor,
-            full: 0.0,
-        },
-    );
+    (target.max_hp, target.armor) = (Some(1000.0), Armor { point: armor });
     (
         TestDef::unit(ObjectKind::Guard, |unit| unit.attack = Some(attack)),
         TestDef::set(target),

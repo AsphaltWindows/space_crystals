@@ -10,10 +10,10 @@ use super::*;
 /// The circle's area, π × 96² su².
 const CIRCLE: f32 = PI * RADIUS * RADIUS;
 
-/// The Junkyard's FullArmor (`factions/cults/structures/junkyard.md > Placeholder stats`: PointArmor 1, FullArmor 9),
-/// and the share of its 192 × 192 su footprint the circle of 96 su covers, a quarter of π.
-const JUNKYARD_FULL_ARMOR: f32 = 9.0;
-const BUILDING_SHARE: f32 = CIRCLE / (192.0 * 192.0);
+/// The Junkyard's PointArmor (`factions/cults/structures/junkyard.md > Placeholder stats`), and the armour it meets:
+/// PointArmor for each 576 su² of its footprint the circle of 96 su covers (`systems/units.md > FullArmor`).
+const JUNKYARD_POINT_ARMOR: f32 = 1.0;
+const BUILDING_ARMOR: f32 = JUNKYARD_POINT_ARMOR * CIRCLE / sc_sim::combat::LIGHT_INFANTRY_AREA;
 
 /// A lone infantry's share of the blast: its 24 × 24 su Silhouette wholly inside the circle.
 const INFANTRY: f32 = DAMAGE * 24.0 * 24.0 / CIRCLE;
@@ -26,9 +26,9 @@ fn a_3x3_building_takes_all_600_less_its_armour() {
     let [(_, _, taken)] = hits_on(&t, 2)[..] else {
         panic!("one hit: {:?}", hits_on(&t, 2));
     };
-    let expected = DAMAGE - JUNKYARD_FULL_ARMOR * BUILDING_SHARE;
+    let expected = DAMAGE - BUILDING_ARMOR;
     assert!((taken - expected).abs() < 1e-2, "{taken} for {expected}");
-    assert!((expected - 592.93).abs() < 1e-2);
+    assert!((expected - 549.73).abs() < 1e-2);
     assert!(t.sim().object(id(2)).is_none(), "450 HP: it fell");
 }
 

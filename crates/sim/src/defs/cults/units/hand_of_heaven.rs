@@ -33,11 +33,11 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 7.0,
     max_hp: Some(200.0),
-    armor: Armor { point: 2.0, full: 2.0 },
+    armor: Armor { point: 2.0 },
     // `factions/cults/structures/grease_pit.md > Welded Armor`.
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::WeldedArmor,
-        per_level: Armor { point: 1.0, full: 1.0 },
+        per_level: Armor { point: 1.0 },
     }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
@@ -107,7 +107,7 @@ mod tests {
             ("Hand of Heaven", Category::Unit, Some(Faction::Cults))
         );
         assert_eq!(def.silhouette(), Some(Vec2::new(64.0, 40.0)), "length x width");
-        let two = Armor { point: 2.0, full: 2.0 };
+        let two = Armor { point: 2.0 };
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
             (Some(200.0), None, two, 7.0)

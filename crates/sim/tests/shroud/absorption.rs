@@ -129,7 +129,7 @@ fn a_grenade_is_judged_by_where_it_was_thrown_from() {
 /// Hangar, which it doesn't see, puts its 600 into the cloud through the hangar (its blast wholly on the hangar, whose
 /// centre is under the Disciple's cloud); player 1's Prayer-mobile, a WheeledVehicle with DirectionalArmor, wholly
 /// under the cloud, facing east as it spawned with the Disciple and the missile's launcher both behind it, takes its
-/// share less its FullArmor of 1, times 1, not the rear's 1.25.
+/// share less its FullArmor (PointArmor 1 for each 576 su² of its 56x40), times 1, not the rear's 1.25.
 #[test]
 fn a_release_has_no_direction() {
     let hangar = 1;
@@ -154,7 +154,7 @@ fn a_release_has_no_direction() {
     assert_eq!(inside, 140.0, "the Prayer-mobile's 56x40, wholly under the cloud");
     step_until(&mut t, 18, "the release", |t| !releases(t).is_empty());
     let share = absorbed * (inside / points);
-    let expected = ((share - 1.0) * 1.0).max(0.5);
+    let expected = ((share - sc_sim::combat::full_armor(1.0, 56.0 * 40.0)) * 1.0).max(0.5);
     let (_, attacker, damage) = hits_on(&t, 3)[0];
     assert_eq!((attacker, damage), (2, expected), "no direction");
     assert!(damage > 5.0, "more than the armour and the minimum: {damage}");
@@ -167,8 +167,9 @@ fn a_release_has_no_direction() {
 }
 
 /// A lowered pop-up turret under a cloud. Player 1's pop-up Laser Turret, lowered in its Tunnel's area, takes a grenade
-/// of player 2's without a cloud, its share of the 75 less its underground armour (6 by the part of it in the blast);
-/// under one, nothing at the blast, its share whole in the buffer, and the area minimum at the release.
+/// of player 2's without a cloud, the area minimum (its underground armour, PointArmor 6 for each 576 su² of it under
+/// the blast, outweighs its share of the 75); under one, nothing at the blast, its share whole in the buffer, and the
+/// area minimum at the release.
 #[test]
 fn a_lowered_turret_is_protected_and_takes_its_share() {
     let turret = 3;
@@ -194,13 +195,16 @@ fn a_lowered_turret_is_protected_and_takes_its_share() {
     };
     let open = game(false);
     let taken = 300.0 - hp(&open, turret);
-    assert!(taken > 30.0, "hit hard: {taken}");
+    assert!(
+        taken > 0.0 && taken <= 0.5,
+        "the armour outweighs the share, so the minimum: {taken}"
+    );
     let mut t = game(true);
     let absorbed = buffer(&t, 4);
     assert_eq!(hp(&t, turret), 300.0, "protected");
     assert!(
-        absorbed > taken && absorbed < 75.0,
-        "its share, armour and all, into the buffer: {absorbed}"
+        absorbed > 30.0 && absorbed < 75.0,
+        "its share of the 75, armour not taken off, into the buffer: {absorbed}"
     );
     step_until(&mut t, 18, "the release", |t| !releases(t).is_empty());
     let (_, attacker, damage) = hits_on(&t, turret)[0];

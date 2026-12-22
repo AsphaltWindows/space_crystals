@@ -1,14 +1,9 @@
-//! Every faction's buildings against the building armor rule (`core/entities.md > Structure Type > Building armor
-//! rule`). The Syndicate's expansions have a placeholder of their own (`factions/syndicate/structures/README.md >
-//! Tunnel Expansions > High armor underground`). It reads the defs only (`ObjectKind::ALL`, `ObjectKind::def`), so a
-//! new building is held to the rule as it is added; a map resource (`Category::Resource`) is no building.
+//! Every faction's buildings at their design's PointArmor (FullArmor follows from it and the shape's area:
+//! `systems/units.md > FullArmor`). The Syndicate's expansions have a placeholder of their own
+//! (`factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground`). It reads the defs only
+//! (`ObjectKind::ALL`, `ObjectKind::def`); a map resource (`Category::Resource`) is no building.
 
 use sc_sim::{Category, Footprint, ObjectKind};
-
-/// The buildings that break the rule on purpose, each with the design's reason; a building listed here that follows the
-/// rule fails the test, so that the list never goes stale. None today: the Cults' Storage, the one there was (1 / 6 on
-/// its 2x2), has since become a 3x2 at the rule's 1 / 6 (`factions/cults/structures/storage.md`).
-const EXCEPTIONS: &[(ObjectKind, &str)] = &[];
 
 /// The PointArmor n that expansions have, the placeholder of `factions/syndicate/structures/README.md > High armor
 /// underground`.
@@ -32,42 +27,11 @@ fn buildings() -> Vec<(ObjectKind, u32, bool)> {
         .collect()
 }
 
-/// Whether `kind`'s armor is PointArmor n, FullArmor n × `squares`, for its own n.
-fn follows_the_rule(kind: ObjectKind, squares: u32) -> bool {
-    let armor = kind.def().armor;
-    armor.full == armor.point * squares as f32
-}
-
-/// every building follows the rule but the listed exceptions, and no listed exception follows it. Today all 57 do: the
-/// GDO's nineteen ([`the_gdo_buildings_follow_the_rule`]); the Colonists' Beacon 0/0, Egress Node 0/0, Robo Portal 1/16,
-/// Bio Portal 1/9, Heavy Portal, Star Portal, their six tech buildings 1/9 at 3x3 and 1/4 at 2x2, the Skysling and the Plasma Turret 2/8; the Syndicate's Tunnel 1/16, Hideout 6/24, Optics Lab 6/24 and Chemical Plant 6/24, its Laser
-/// Turret, raised, 1/1 (`factions/syndicate/structures/laser_turret.md`), and its six other expansions
-/// ([`every_expansion_has_point_armor_six`]); the Cults' thirteen ([`the_cults_buildings_follow_the_rule`]).
+/// The registry's buildings are the 57 of the design: the GDO's nineteen, the Colonists', the Syndicate's and the
+/// Cults' thirteen.
 #[test]
-fn every_building_has_full_armor_n_times_its_size() {
+fn the_registry_has_the_57_buildings() {
     let all = buildings();
-    let breaking: Vec<String> = (all.iter())
-        .filter(|&&(kind, squares, _)| !follows_the_rule(kind, squares) && !EXCEPTIONS.iter().any(|e| e.0 == kind))
-        .map(|&(kind, squares, _)| {
-            let armor = kind.def().armor;
-            format!(
-                "{kind:?}: PointArmor {}, FullArmor {} on {squares} squares",
-                armor.point, armor.full
-            )
-        })
-        .collect();
-    assert_eq!(
-        breaking,
-        Vec::<String>::new(),
-        "buildings that break the armor rule (`core/entities.md > Structure Type > Building armor rule`)"
-    );
-    for &(kind, reason) in EXCEPTIONS {
-        let &(_, squares, _) = all.iter().find(|b| b.0 == kind).expect("an exception is a building");
-        assert!(
-            !follows_the_rule(kind, squares),
-            "{kind:?} follows the rule: a stale exception ({reason})"
-        );
-    }
     let mut kinds: Vec<ObjectKind> = all.iter().map(|b| b.0).collect();
     kinds.sort_by_key(|k| k.def().name);
     let expected = [
@@ -129,100 +93,76 @@ fn every_building_has_full_armor_n_times_its_size() {
         ObjectKind::Vault,
         ObjectKind::VehicleAssembly,
     ];
-    assert_eq!(kinds, expected, "the 57 buildings of today");
+    assert_eq!(kinds, expected, "the 57 buildings");
 }
 
-/// The armour rule holds for the GDO buildings: each of the faction's nineteen at its design's PointArmor and
-/// FullArmor, in the registry's order. The Deployment Center 1/16, the
-/// Generator 1/4, the Barracks 1/6 on its 2x3, the Extraction Facility 1/9, the Extraction Plate 2/2
-/// (`factions/gdo/economy.md`), the Career Campus 1/4 and the Arsenal 1/4; then the Factory 1/9, the Airfield 1/9,
-/// Advanced Mechanics 1/4, Propulsion Labs 1/4, the Industrial Powerplant 1/9, the Radar Station 1/4, the Defense
-/// System 1/4, the Missile Turret 2/2 on its 1x1 (`factions/gdo/structures/missile_turret.md`), the Outpost 1/9, the
-/// Bunker 2/8 on its 2x2 (`factions/gdo/structures/bunker.md`), both at n = 2, the First Aid Tent 1/4 and the Supply
-/// Tower 1/9 (`factions/gdo/economy.md > SupplyTower`).
+/// Each of the GDO's nineteen buildings has its design's PointArmor, in the registry's order: 1 but the Extraction
+/// Plate (`factions/gdo/economy.md`), the Missile Turret (`factions/gdo/structures/missile_turret.md`) and the Bunker
+/// (`factions/gdo/structures/bunker.md`), 2.
 #[test]
-fn the_gdo_buildings_follow_the_rule() {
+fn the_gdo_buildings_have_their_point_armor() {
     let rows = [
-        (ObjectKind::DeploymentCenter, 1.0, 16.0),
-        (ObjectKind::Generator, 1.0, 4.0),
-        (ObjectKind::Barracks, 1.0, 6.0),
-        (ObjectKind::ExtractionFacility, 1.0, 9.0),
-        (ObjectKind::ExtractionPlate, 2.0, 2.0),
-        (ObjectKind::CareerCampus, 1.0, 4.0),
-        (ObjectKind::Arsenal, 1.0, 4.0),
-        (ObjectKind::Factory, 1.0, 9.0),
-        (ObjectKind::Airfield, 1.0, 9.0),
-        (ObjectKind::AdvancedMechanics, 1.0, 4.0),
-        (ObjectKind::PropulsionLabs, 1.0, 4.0),
-        (ObjectKind::IndustrialPowerplant, 1.0, 9.0),
-        (ObjectKind::RadarStation, 1.0, 4.0),
-        (ObjectKind::DefenseSystem, 1.0, 4.0),
-        (ObjectKind::MissileTurret, 2.0, 2.0),
-        (ObjectKind::Outpost, 1.0, 9.0),
-        (ObjectKind::Bunker, 2.0, 8.0),
-        (ObjectKind::FirstAidTent, 1.0, 4.0),
-        (ObjectKind::SupplyTower, 1.0, 9.0),
+        (ObjectKind::DeploymentCenter, 1.0),
+        (ObjectKind::Generator, 1.0),
+        (ObjectKind::Barracks, 1.0),
+        (ObjectKind::ExtractionFacility, 1.0),
+        (ObjectKind::ExtractionPlate, 2.0),
+        (ObjectKind::CareerCampus, 1.0),
+        (ObjectKind::Arsenal, 1.0),
+        (ObjectKind::Factory, 1.0),
+        (ObjectKind::Airfield, 1.0),
+        (ObjectKind::AdvancedMechanics, 1.0),
+        (ObjectKind::PropulsionLabs, 1.0),
+        (ObjectKind::IndustrialPowerplant, 1.0),
+        (ObjectKind::RadarStation, 1.0),
+        (ObjectKind::DefenseSystem, 1.0),
+        (ObjectKind::MissileTurret, 2.0),
+        (ObjectKind::Outpost, 1.0),
+        (ObjectKind::Bunker, 2.0),
+        (ObjectKind::FirstAidTent, 1.0),
+        (ObjectKind::SupplyTower, 1.0),
     ];
-    let gdo: Vec<(ObjectKind, f32, f32)> = (buildings().into_iter())
+    let gdo: Vec<(ObjectKind, f32)> = (buildings().into_iter())
         .filter(|&(kind, _, _)| kind.def().faction == Some(sc_sim::Faction::Gdo))
-        .map(|(kind, _, _)| (kind, kind.def().armor.point, kind.def().armor.full))
+        .map(|(kind, _, _)| (kind, kind.def().armor.point))
         .collect();
     assert_eq!(gdo, rows, "every GDO building, in the registry's order");
-    for (kind, squares, _) in buildings() {
-        if kind.def().faction == Some(sc_sim::Faction::Gdo) {
-            assert!(follows_the_rule(kind, squares), "{kind:?}");
-            assert!(!EXCEPTIONS.iter().any(|e| e.0 == kind), "{kind:?}: no exception");
-        }
-    }
 }
 
-/// Every Cults building follows the rule (n = 2 for the Garrison), with no exception left. Each of the faction's
-/// thirteen at its design file's PointArmor and FullArmor: the Recruitment Hall 1/16 on its
-/// 4x4, the Storage 1/6 on its 3x2, the Armory 1/6 on its 2x3; the Gunworks 1/4, the Garrison 2/8 (n = 2, sturdier as a
-/// defense, `factions/cults/structures/garrison.md`), the Junkyard 1/9, the Grease Pit 1/4, the
-/// Airstrip 1/8 on its runway's 2x4 and the Scrap Hangar 1/9; the Altar 1/6 (`factions/cults/augmentation.md > Altar`),
-/// the Temple 1/9, the Cathedral 1/6 and the Shrine 1/4.
+/// Each of the Cults' thirteen buildings has its design file's PointArmor, in the registry's order: 1 but the Garrison
+/// (`factions/cults/structures/garrison.md`), 2.
 #[test]
-fn the_cults_buildings_follow_the_rule() {
+fn the_cults_buildings_have_their_point_armor() {
     let rows = [
-        (ObjectKind::RecruitmentHall, 1.0, 16.0),
-        (ObjectKind::Storage, 1.0, 6.0),
-        (ObjectKind::Armory, 1.0, 6.0),
-        (ObjectKind::Gunworks, 1.0, 4.0),
-        (ObjectKind::Garrison, 2.0, 8.0),
-        (ObjectKind::Junkyard, 1.0, 9.0),
-        (ObjectKind::GreasePit, 1.0, 4.0),
-        (ObjectKind::Airstrip, 1.0, 8.0),
-        (ObjectKind::ScrapHangar, 1.0, 9.0),
-        (ObjectKind::Altar, 1.0, 6.0),
-        (ObjectKind::Temple, 1.0, 9.0),
-        (ObjectKind::Cathedral, 1.0, 6.0),
-        (ObjectKind::Shrine, 1.0, 4.0),
+        (ObjectKind::RecruitmentHall, 1.0),
+        (ObjectKind::Storage, 1.0),
+        (ObjectKind::Armory, 1.0),
+        (ObjectKind::Gunworks, 1.0),
+        (ObjectKind::Garrison, 2.0),
+        (ObjectKind::Junkyard, 1.0),
+        (ObjectKind::GreasePit, 1.0),
+        (ObjectKind::Airstrip, 1.0),
+        (ObjectKind::ScrapHangar, 1.0),
+        (ObjectKind::Altar, 1.0),
+        (ObjectKind::Temple, 1.0),
+        (ObjectKind::Cathedral, 1.0),
+        (ObjectKind::Shrine, 1.0),
     ];
-    let cults: Vec<(ObjectKind, f32, f32)> = (buildings().into_iter())
+    let cults: Vec<(ObjectKind, f32)> = (buildings().into_iter())
         .filter(|&(kind, _, _)| kind.def().faction == Some(sc_sim::Faction::Cults))
-        .map(|(kind, _, _)| (kind, kind.def().armor.point, kind.def().armor.full))
+        .map(|(kind, _, _)| (kind, kind.def().armor.point))
         .collect();
     assert_eq!(cults, rows, "every Cults building, in the registry's order");
-    for (kind, squares, _) in buildings() {
-        if kind.def().faction == Some(sc_sim::Faction::Cults) {
-            assert!(follows_the_rule(kind, squares), "{kind:?}");
-            assert!(!EXCEPTIONS.iter().any(|e| e.0 == kind), "{kind:?}: no exception left");
-        }
-    }
 }
 
-/// A structure with a pop-up form has two armours, and each follows the rule on its size
-/// (`factions/syndicate/structures/laser_turret.md`), the underground
-/// one at the expansions' n. Today the Laser Turret alone.
+/// A structure with a pop-up form has two PointArmors (`factions/syndicate/structures/laser_turret.md`), the
+/// underground one the expansions' placeholder. The Laser Turret alone has one.
 #[test]
-fn a_popup_follows_the_rule_in_both_forms() {
+fn a_popup_has_a_point_armor_in_both_forms() {
     let popups: Vec<(ObjectKind, u32, sc_sim::defs::Armor)> = (buildings().into_iter())
         .filter_map(|(kind, squares, _)| Some((kind, squares, sc_sim::popup::def_of(kind)?.lowered_armor)))
         .collect();
-    for &(kind, squares, lowered) in &popups {
-        assert!(follows_the_rule(kind, squares), "{kind:?} raised");
-        assert_eq!(lowered.full, lowered.point * squares as f32, "{kind:?} underground");
+    for &(kind, _, lowered) in &popups {
         assert_eq!(lowered.point, EXPANSION_POINT_ARMOR, "{kind:?} underground");
     }
     let kinds: Vec<ObjectKind> = popups.iter().map(|p| p.0).collect();
@@ -231,36 +171,28 @@ fn a_popup_follows_the_rule_in_both_forms() {
 }
 
 /// `factions/syndicate/structures/README.md > High armor underground`: every underground expansion has the
-/// placeholder's PointArmor 6 (and so, by the rule, FullArmor 6 × its size): today the Hideout, the Optics Lab and the
-/// Chemical Plant, each 6 / 24 on its 2 × 2; and six, in the Tech Tree's order, the Vault, the Forge, the Null Chamber
-/// and the Orbital Command 6 / 24 on their 2 × 2, the Vehicle Assembly and the Aerospace Assembly 6 / 54 on their 3 ×
-/// 3.
+/// placeholder's PointArmor 6: the Hideout, the Optics Lab, the Chemical Plant, the Vault, the Vehicle Assembly, the
+/// Forge, the Null Chamber, the Aerospace Assembly and the Orbital Command.
 #[test]
 fn every_expansion_has_point_armor_six() {
-    let expansions: Vec<(ObjectKind, f32, f32)> = (buildings().into_iter())
+    let expansions: Vec<(ObjectKind, f32)> = (buildings().into_iter())
         .filter(|&(_, _, underground)| underground)
-        .map(|(kind, _, _)| (kind, kind.def().armor.point, kind.def().armor.full))
+        .map(|(kind, _, _)| (kind, kind.def().armor.point))
         .collect();
     assert!(!expansions.is_empty());
-    for &(kind, point, _) in &expansions {
+    for &(kind, point) in &expansions {
         assert_eq!(point, EXPANSION_POINT_ARMOR, "{kind:?}");
     }
-    let today = [
-        (ObjectKind::Hideout, 6.0, 24.0),
-        (ObjectKind::OpticsLab, 6.0, 24.0),
-        (ObjectKind::ChemicalPlant, 6.0, 24.0),
-        (ObjectKind::Vault, 6.0, 24.0),
-        (ObjectKind::VehicleAssembly, 6.0, 54.0),
-        (ObjectKind::Forge, 6.0, 24.0),
-        (ObjectKind::NullChamber, 6.0, 24.0),
-        (ObjectKind::AerospaceAssembly, 6.0, 54.0),
-        (ObjectKind::OrbitalCommand, 6.0, 24.0),
+    let expected = [
+        (ObjectKind::Hideout, 6.0),
+        (ObjectKind::OpticsLab, 6.0),
+        (ObjectKind::ChemicalPlant, 6.0),
+        (ObjectKind::Vault, 6.0),
+        (ObjectKind::VehicleAssembly, 6.0),
+        (ObjectKind::Forge, 6.0),
+        (ObjectKind::NullChamber, 6.0),
+        (ObjectKind::AerospaceAssembly, 6.0),
+        (ObjectKind::OrbitalCommand, 6.0),
     ];
-    assert_eq!(expansions, today);
-    for (kind, squares, _) in buildings() {
-        if expansions.iter().any(|e| e.0 == kind) {
-            assert!(follows_the_rule(kind, squares), "{kind:?}");
-            assert!(!EXCEPTIONS.iter().any(|e| e.0 == kind), "{kind:?}: no exception");
-        }
-    }
+    assert_eq!(expansions, expected);
 }

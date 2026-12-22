@@ -26,8 +26,8 @@ pub(crate) const DRAGONFLY: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 8.0,
     max_hp: Some(100.0),
-    armor: Armor { point: 1.0, full: 1.0 },
-    armor_upgrade: super::airframes(1.0, 1.0),
+    armor: Armor { point: 1.0 },
+    armor_upgrade: super::airframes(1.0),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::Glider,
@@ -102,7 +102,7 @@ mod tests {
             (40.0, 40.0),
             UnitBase::Glider,
             100.0,
-            (1.0, 1.0),
+            1.0,
             8.0,
             2,
         );

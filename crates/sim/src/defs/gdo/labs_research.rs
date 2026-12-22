@@ -144,12 +144,9 @@ mod tests {
                 .filter(|upgrade| upgrade.line == line)
                 .map(|upgrade| upgrade.per_level)
         };
-        assert_eq!(per_level(ObjectKind::Hornet), Some(Armor { point: 1.0, full: 2.0 }));
-        assert_eq!(per_level(ObjectKind::Dragonfly), Some(Armor { point: 1.0, full: 1.0 }));
-        assert_eq!(
-            per_level(ObjectKind::SupplyChopper),
-            Some(Armor { point: 1.0, full: 1.0 })
-        );
+        assert_eq!(per_level(ObjectKind::Hornet), Some(Armor { point: 1.0 }));
+        assert_eq!(per_level(ObjectKind::Dragonfly), Some(Armor { point: 1.0 }));
+        assert_eq!(per_level(ObjectKind::SupplyChopper), Some(Armor { point: 1.0 }));
         assert_eq!(per_level(ObjectKind::Drone), None);
     }
 }

@@ -281,7 +281,6 @@ pub fn armor(o: &Object, research: Research) -> Armor {
         })
         .fold(Armor::NONE, |sum, armor| Armor {
             point: sum.point + armor.point,
-            full: sum.full + armor.full,
         })
 }
 

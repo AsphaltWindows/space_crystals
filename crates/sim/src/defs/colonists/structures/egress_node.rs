@@ -17,7 +17,7 @@ pub(crate) const EGRESS_NODE: ObjectDef = ObjectDef {
     sight_range: 3.0,
     max_hp: Some(200.0),
     max_shields: Some(10.0),
-    armor: Armor { point: 0.0, full: 0.0 },
+    armor: Armor { point: 0.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAA,
@@ -43,7 +43,7 @@ mod tests {
             SymmetryType::AAAA,
             200.0,
             10.0,
-            (0.0, 0.0),
+            0.0,
             3.0,
             false,
         );

@@ -20,10 +20,7 @@ pub(crate) const MINE: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 1.0,
     max_hp: Some(40.0),
-    armor: Armor {
-        point: 12.0,
-        full: 12.0,
-    },
+    armor: Armor { point: 12.0 },
     needs_flat_ground: false,
     mine: Some(MineDef {
         lay_frames: secs(1.0),
@@ -56,14 +53,7 @@ mod tests {
         assert_eq!((def.silhouette(), def.tile_size()), (Some(Vec2::new(16.0, 16.0)), None));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor),
-            (
-                Some(40.0),
-                None,
-                Armor {
-                    point: 12.0,
-                    full: 12.0
-                }
-            )
+            (Some(40.0), None, Armor { point: 12.0 })
         );
         assert_eq!(def.sight_range, 1.0);
         let mine = def.mine.expect("a mine");

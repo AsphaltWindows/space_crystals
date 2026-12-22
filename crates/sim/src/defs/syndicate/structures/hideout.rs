@@ -24,7 +24,7 @@ pub(crate) const HIDEOUT: ObjectDef = ObjectDef {
     max_hp: Some(400.0),
     // `factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground`: a placeholder for every
     // expansion.
-    armor: Armor { point: 6.0, full: 24.0 },
+    armor: Armor { point: 6.0 },
     needs_flat_ground: false,
     structure: Some(StructureDef {
         // Not given: AAAA, since none of its sides has a function.
@@ -90,7 +90,7 @@ mod tests {
     use super::*;
 
     /// An underground structure, 2×2, HP 400, which may stand on slopes and has no tiers; an expansion's high armor,
-    /// PointArmor 6 and FullArmor 24
+    /// PointArmor 6
     /// (`factions/syndicate/structures/README.md > Tunnel Expansions > High armor underground`); no sight and Groupable
     /// (`factions/syndicate/tunnel_menus.md > Expansions under construction`). Not given, so a placeholder:
     /// SymmetryType AAAA.
@@ -107,7 +107,7 @@ mod tests {
                 SymmetryType::AAAA
             )
         );
-        let armor = Armor { point: 6.0, full: 24.0 };
+        let armor = Armor { point: 6.0 };
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
             (Some(400.0), None, armor, 0.0)

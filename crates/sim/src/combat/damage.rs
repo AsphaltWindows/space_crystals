@@ -364,7 +364,11 @@ pub(super) fn release(
                 continue;
             }
             let (inside, total, under) = (inside as f32, total as f32, points as f32);
-            hits.push(area::share(first.id, t, cloud.buffer, inside, total, under, 1.0));
+            let mut hit = area::share(first.id, t, cloud.buffer, inside, total, under, 1.0);
+            // The lattice counts points, not su²: the armour is its FullArmor, from the box's area, by the fraction
+            // of the box under the cloud.
+            hit.armor = area::full_armor(t.point_armor, (hi.x - lo.x) * (hi.y - lo.y)) * (inside / total);
+            hits.push(hit);
         }
     }
 }

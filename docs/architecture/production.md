@@ -358,9 +358,8 @@ Portals > Portal Exits (energy doorway)`).
   queue 5, the same way: Shield Training, the Riot Shield's gate (*Tech gates*), Mechanical Expertise's `Work` and
   `RepairPrice`, Improved Communications' `Sight` and `Leash`, `defs/gdo/campus_research.rs`;
   `factions/gdo/structures/career_campus.md > Research`; Advanced Mechanics' two lines of three levels, queue 5, the
-  same way: Vehicle Plating on the GDO's vehicles (`VEHICLE_PLATING`, +1 / +1 a level) and Reinforced Structures on its
-  buildings (`reinforced(w, h)`: +1 PointArmor and +1 FullArmor per grid square a level, `core/entities.md > Building
-  armor rule`), both through `ObjectDef::armor_upgrade`, levels 2 and 3 needing a Supply Tower and an Industrial
+  same way: Vehicle Plating on the GDO's vehicles (`VEHICLE_PLATING`, +1 PointArmor a level) and Reinforced Structures on its
+  buildings (`reinforced()`: +1 PointArmor a level, FullArmor following from it, `systems/units.md > FullArmor`), both through `ObjectDef::armor_upgrade`, levels 2 and 3 needing a Supply Tower and an Industrial
   Powerplant, and its two one-offs, Reinforced Barrels (`Range`) and Advanced Minelaying (`Armor` on the mine, `Work` on
   the Twister's laying), `defs/gdo/mechanics_research.rs`; `factions/gdo/structures/advanced_mechanics.md > Research`;
   the Propulsion Labs' line and two one-offs, queue 5, the same way: Reinforced Airframes on the Hornet, the Dragonfly

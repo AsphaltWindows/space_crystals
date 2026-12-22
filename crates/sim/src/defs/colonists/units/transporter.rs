@@ -25,12 +25,12 @@ pub(crate) const TRANSPORTER: ObjectDef = ObjectDef {
     sight_range: 8.0,
     max_hp: Some(60.0),
     max_shields: Some(40.0),
-    armor: Armor { point: 0.0, full: 0.0 },
+    armor: Armor { point: 0.0 },
     // `factions/colonists/units/transporter.md`: Adaptive Spaceframes
     // (`factions/colonists/structures/structural_analyzer.md > Research`).
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::AdaptiveSpaceframes,
-        per_level: Armor { point: 1.0, full: 1.0 },
+        per_level: Armor { point: 1.0 },
     }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
@@ -95,7 +95,7 @@ mod tests {
         assert_eq!(def.silhouette(), Some(Vec2::new(48.0, 48.0)));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range, def.groupable),
-            (Some(60.0), Some(40.0), Armor { point: 0.0, full: 0.0 }, 8.0, false)
+            (Some(60.0), Some(40.0), Armor { point: 0.0 }, 8.0, false)
         );
         let unit = def.unit.as_ref().unwrap();
         assert_eq!(

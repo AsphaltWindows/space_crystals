@@ -284,14 +284,14 @@ fn a_rockets_blast_shares_by_area() {
         "{militant:?}"
     );
     assert_eq!(militant.damage.round(), 18.0, "the design's about 18");
-    // A building larger than the blast takes 100 before armour: its effective FullArmor is the part of it the blast
-    // covers, 4 x the blast over the building.
-    let arsenal = ObjectKind::Arsenal.def().armor.full;
+    // A building larger than the blast takes 100 before armour: its armour is its PointArmor for each light infantry
+    // area the blast covers of it (`systems/units.md > FullArmor`).
+    let arsenal = ObjectKind::Arsenal.def().armor.point;
     let mut t = blast_at(ObjectKind::Rocketman, &[(ObjectKind::Arsenal, ARSENAL_AT)], &[]);
     t.run_until(60);
     let building = strikes(&t, VICTIM)[0];
     assert!(
-        near(building.damage, 100.0 - arsenal * blast / (128.0 * 128.0)),
+        near(building.damage, 100.0 - arsenal * blast / combat::LIGHT_INFANTRY_AREA),
         "{building:?}"
     );
 
@@ -335,10 +335,10 @@ fn a_grenades_blast_shares_by_area() {
     }
     let mut t = blast_at(ObjectKind::Grenadier, &[(ObjectKind::Arsenal, ARSENAL_AT)], &[]);
     t.run_until(80);
-    let arsenal = ObjectKind::Arsenal.def().armor.full;
+    let arsenal = ObjectKind::Arsenal.def().armor.point;
     let building = strikes(&t, VICTIM)[0];
     assert!(
-        near(building.damage, 75.0 - arsenal * blast / (128.0 * 128.0)),
+        near(building.damage, 75.0 - arsenal * blast / combat::LIGHT_INFANTRY_AREA),
         "{building:?}"
     );
 }

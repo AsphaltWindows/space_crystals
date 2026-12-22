@@ -79,7 +79,7 @@ fn lowered_the_enemy_doesnt_see_it_and_rising_it_does() {
 /// again. (What a blast takes of each is `combat/area/tests.rs`'s.)
 #[test]
 fn its_armour_is_the_underground_one_only_while_fully_lowered() {
-    let (raised, underground) = (Armor { point: 1.0, full: 1.0 }, Armor { point: 6.0, full: 6.0 });
+    let (raised, underground) = (Armor { point: 1.0 }, Armor { point: 6.0 });
     let mut t = with_turret().start();
     for tick in 0..20 {
         assert_eq!(

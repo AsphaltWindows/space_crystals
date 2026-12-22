@@ -25,7 +25,7 @@ pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
     groupable: false,
     sight_range: 4.0,
     max_hp: Some(450.0),
-    armor: Armor { point: 1.0, full: 9.0 },
+    armor: Armor { point: 1.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::ABAC,
@@ -122,7 +122,7 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::assert_structure;
 
-    /// 3×3, ABAC, MaxHP 450, PointArmor 1, FullArmor 9 (the building armour rule's n = 1), SightRange 4, not Groupable,
+    /// 3×3, ABAC, MaxHP 450, PointArmor 1, SightRange 4, not Groupable,
     /// behind an Armory. Its pool: Recruits walk in at side B and come out of side C, 10 of them,
     /// reserved ones counted. It trains the Seeker of two Recruits for 75 Space Crystals in 320 frames, the
     /// Hand of Heaven of three for 150 in 960 and the Prayer-mobile of two for 125 in 800 once a Temple
@@ -130,15 +130,7 @@ mod tests {
     /// one of them, from 10% HP.
     #[test]
     fn the_junkyard_follows_the_design() {
-        let structure = assert_structure(
-            ObjectKind::Junkyard,
-            (3, 3),
-            SymmetryType::ABAC,
-            450.0,
-            (1.0, 9.0),
-            4.0,
-            false,
-        );
+        let structure = assert_structure(ObjectKind::Junkyard, (3, 3), SymmetryType::ABAC, 450.0, 1.0, 4.0, false);
         assert_eq!(ObjectKind::Junkyard.def().name, "Junkyard");
         assert_eq!(structure.requires, [ObjectKind::Armory], "TechPrerequisite: an Armory");
         assert_eq!(structure.drop_off, None);

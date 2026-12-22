@@ -108,8 +108,6 @@ fn each_tech_building_warps_in_for_its_cost_over_its_time() {
             (tech.sight, true, 1.0),
             "{kind:?}"
         );
-        let full = (tech.size * tech.size) as f32;
-        assert_eq!(def.armor.full, full, "{kind:?}: the Building armor rule, n = 1");
         let p = o.placement.unwrap();
         // Centred on the Beacon, an odd-sized one with its extra row and column at the bottom-right.
         assert_eq!(

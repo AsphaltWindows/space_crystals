@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use glam::Vec2;
 
 use crate::augmentation::{LineLevels, Research};
-use crate::combat::area::{Blast, strike};
+use crate::combat::area::{Blast, full_armor, strike};
 use crate::combat::damage::hit_damage;
 use crate::combat::targeting::Targets;
 use crate::defs::test_defs::TestDef;
@@ -22,13 +22,13 @@ use crate::vision::Vision;
 
 /// The test armour's line.
 const LINE: ResearchLine = ResearchLine::EnhancedConstitution;
-/// A unit kind of PointArmor 1 and FullArmor 1, given the test armour ([`armoured`]).
+/// A unit kind of PointArmor 1, given the test armour ([`armoured`]).
 const KIND: ObjectKind = ObjectKind::Guard;
-/// What each level of [`LINE`] adds: unlike amounts, so that each test sees which armour it meets.
-const PER_LEVEL: Armor = Armor { point: 2.0, full: 3.0 };
+/// What each level of [`LINE`] adds: unlike the plain armour, so that each test sees which armour it meets.
+const PER_LEVEL: Armor = Armor { point: 2.0 };
 /// [`KIND`]'s armour without research, and at [`LINE`]'s first level.
-const PLAIN: Armor = Armor { point: 1.0, full: 1.0 };
-const AT_ONE: Armor = Armor { point: 3.0, full: 4.0 };
+const PLAIN: Armor = Armor { point: 1.0 };
+const AT_ONE: Armor = Armor { point: 3.0 };
 
 /// [`LINE`] at `level`, the other lines at none.
 fn at(level: u8) -> LineLevels {
@@ -83,7 +83,8 @@ fn a_single_target_hit_takes_per_level_less_a_level() {
     }
 }
 
-/// An area hit meets the raised FullArmor, not the PointArmor: the guard wholly inside the blast meets all of it.
+/// An area hit meets the FullArmor of the raised PointArmor (`systems/units.md > FullArmor`): the guard wholly inside
+/// the blast meets all of it, its PointArmor at level 2 for each light infantry area of its Silhouette.
 #[test]
 fn an_area_hit_meets_the_raised_full_armor() {
     let _def = armoured(KIND);
@@ -100,7 +101,11 @@ fn an_area_hit_meets_the_raised_full_armor() {
     let [hit] = hits[..] else {
         panic!("one hit: {hits:?}");
     };
-    assert_eq!(hit.armor, PLAIN.full + 2.0 * PER_LEVEL.full);
+    let silhouette = KIND.def().silhouette().expect("a Silhouette");
+    assert_eq!(
+        hit.armor,
+        full_armor(PLAIN.point + 2.0 * PER_LEVEL.point, silhouette.x * silhouette.y)
+    );
 }
 
 /// A type whose armour follows no line keeps its def's, whatever the levels.
@@ -150,7 +155,6 @@ fn a_lowered_pop_up_keeps_its_own_armor() {
         turret.armor_with(Research::at_lines(at(1))),
         Armor {
             point: armor.point + PER_LEVEL.point,
-            full: armor.full + PER_LEVEL.full,
         }
     );
 }

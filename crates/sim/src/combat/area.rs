@@ -7,10 +7,10 @@
 //!   attacker's own objects and the attacker itself included: `systems/combat.md > AoEDamage`. Underground objects too,
 //!   seen or not: this module never asks whom an object is hidden from (`crate::vision::hidden`).
 //! - **How much** ([`strike`]): the exact area of the circle inside each object's shape ([`overlap`]: its footprint, or
-//!   its Silhouette, axis-aligned like every [`crate::shape::Shape`]) makes its damage share, its effective FullArmor
-//!   and its minimum; the directional zone is taken from the circle's centre. Each object hit is one [`Hit`] on the
-//!   tick's list, which resolves it in `> DamageModifierOrder`'s steps like any hit, its Shields first at full value
-//!   (`super::resolve`).
+//!   its Silhouette, axis-aligned like every [`crate::shape::Shape`]) makes its damage share, its effective armour
+//!   (its PointArmor for each [`LIGHT_INFANTRY_AREA`] of it covered: [`full_armor`]) and its minimum; the directional
+//!   zone is taken from the circle's centre. Each object hit is one [`Hit`] on the tick's list, which resolves it in
+//!   `> DamageModifierOrder`'s steps like any hit, its Shields first at full value (`super::resolve`).
 //! - **Determinism**: the overlap is exact, in `f32`, with only basic arithmetic and `crate::math`'s `asin` and `sqrt`
 //!   (libm): the same bits on every machine. A unit test pins some of them.
 
@@ -18,10 +18,22 @@ use glam::Vec2;
 
 use super::damage::{Hit, directional_multiplier};
 use super::targeting::{TargetView, Targets};
-use crate::defs::{AttackAttrs, BlastDomain, Domain, TargetDomain, TargetType};
+use crate::defs::{AttackAttrs, BlastDomain, Domain, LIGHT_INFANTRY_SIDE, TargetDomain, TargetType};
 use crate::ids::ObjectId;
 use crate::math::{self, PI};
 use crate::ruleset::rules;
+
+/// The area of a light infantry unit's Silhouette as the defs give it ([`LIGHT_INFANTRY_SIDE`] square), in su²
+/// (`systems/units.md > FullArmor`): against area damage, each such area of an object carries its PointArmor
+/// ([`full_armor`]).
+pub const LIGHT_INFANTRY_AREA: f32 = LIGHT_INFANTRY_SIDE * LIGHT_INFANTRY_SIDE;
+
+/// `systems/units.md > FullArmor`: the FullArmor of an object with PointArmor `point` whose shape has the area `area`
+/// (su²), its PointArmor for each [`LIGHT_INFANTRY_AREA`] of it, for every object. Area damage meets it in proportion
+/// to the part of the shape it covers (`systems/combat.md > AoEDamage`, [`share`]).
+pub fn full_armor(point: f32, area: f32) -> f32 {
+    point * area / LIGHT_INFANTRY_AREA
+}
 
 /// An area attack's effect where it lands (`systems/combat.md > AoEDamage`): a circle of uniform damage.
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -151,7 +163,8 @@ fn above(x0: f32, x1: f32, y: f32, r: f32) -> f32 {
 /// inside the circle of area `C`:
 /// - its **damage share**: `Damage × a / C`. Its Shields take that share at full value (`> DamageModifierOrder`;
 ///   `super::resolve`);
-/// - its **effective armor**: `FullArmor × a / A`, in place of the PointArmor of a single-target hit;
+/// - its **effective armor**: `FullArmor × a / A`, its FullArmor from its area `A` ([`full_armor`]), which is its
+///   PointArmor × `a` / [`LIGHT_INFANTRY_AREA`], in place of the PointArmor of a single-target hit;
 /// - its **directional zone**, from the angle from the unit's centre to the blast's centre (`> DirectionalArmor`, for
 ///   an object with DirectionalArmor; a blast right on its centre counts as from the front, as a single-target shot
 ///   from on top of it does: `super::directional_multiplier`);
@@ -192,9 +205,10 @@ pub(super) fn strike(blast: &Blast, targets: &Targets, hits: &mut Vec<Hit>) {
 
 /// `systems/combat.md > AoEDamage`: the hit on `t` of `attacker`'s area attack of `damage` over an area `area`, `inside`
 /// of which lies inside `t`'s shape, whose own area is `total` (`inside` > 0, `total` > 0): its damage share `damage ×
-/// inside / area`, its effective FullArmor `FullArmor × inside / total`, its minimum `MinimumDamage × inside / total`,
-/// and the DirectionalArmor multiplier `directional`. The one place these rules are written: [`strike`]'s, for a
-/// circle, and a Shroud's release, over its cloud (`crate::shroud`).
+/// inside / area`, its effective armour `FullArmor × inside / total` with FullArmor from `total` ([`full_armor`]),
+/// that is its PointArmor × `inside` / [`LIGHT_INFANTRY_AREA`], its minimum `MinimumDamage × inside / total`, and the
+/// DirectionalArmor multiplier `directional`. The one place these rules are written: [`strike`]'s, for a circle, and a
+/// Shroud's release, over its cloud (`crate::shroud`).
 pub(super) fn share(
     attacker: ObjectId,
     t: &TargetView,
@@ -210,7 +224,7 @@ pub(super) fn share(
         target: t.id,
         damage: damage * (inside / area),
         pre_armor: t.pre_armor,
-        armor: t.full_armor * fraction,
+        armor: t.point_armor * inside / LIGHT_INFANTRY_AREA,
         directional,
         minimum: rules().tuning.combat.minimum_damage * fraction,
     }

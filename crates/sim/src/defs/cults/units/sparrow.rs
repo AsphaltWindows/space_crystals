@@ -25,11 +25,11 @@ pub(crate) const SPARROW: ObjectDef = ObjectDef {
     // Sized so a lone Sparrow keeps its target in sight through every strafing pass.
     sight_range: 8.0,
     max_hp: Some(50.0),
-    armor: Armor { point: 0.0, full: 0.0 },
+    armor: Armor { point: 0.0 },
     // `factions/cults/structures/grease_pit.md > Aircraft Plating`.
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::AircraftPlating,
-        per_level: Armor { point: 1.0, full: 1.0 },
+        per_level: Armor { point: 1.0 },
     }),
     needs_flat_ground: false,
     unit: Some(UnitDef {

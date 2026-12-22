@@ -21,7 +21,7 @@ pub(crate) const RECRUITMENT_HALL: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 6.0,
     max_hp: Some(1000.0),
-    armor: Armor { point: 1.0, full: 16.0 },
+    armor: Armor { point: 1.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AAAB,
@@ -68,7 +68,7 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::assert_structure;
 
-    /// 4×4, AAAB, MaxHP 1000, PointArmor 1, FullArmor 16 (the building armour rule's n = 1), SightRange 6, Groupable,
+    /// 4×4, AAAB, MaxHP 1000, PointArmor 1, SightRange 6, Groupable,
     /// no TechPrerequisite. It recruits Recruits for free, 384 frames each at 100% effectiveness, out of its one exit
     /// side, B, with a 10x10 Recruitment Area and a capacity of 20. Recruits build it from outside for 300 Space
     /// Crystals in 2880 frames with one of them, from 10% HP.
@@ -79,7 +79,7 @@ mod tests {
             (4, 4),
             SymmetryType::AAAB,
             1000.0,
-            (1.0, 16.0),
+            1.0,
             6.0,
             true,
         );

@@ -19,7 +19,7 @@ pub(crate) const STAR_PORTAL: ObjectDef = ObjectDef {
     sight_range: 3.0,
     max_hp: Some(450.0),
     max_shields: Some(35.0),
-    armor: Armor { point: 1.0, full: 9.0 },
+    armor: Armor { point: 1.0 },
     needs_flat_ground: true,
     structure: Some(StructureDef {
         symmetry: SymmetryType::AABB,
@@ -59,7 +59,7 @@ mod tests {
             SymmetryType::AABB,
             450.0,
             35.0,
-            (1.0, 9.0),
+            1.0,
             3.0,
             true,
         );

@@ -24,7 +24,7 @@ pub(crate) const VEHICLE_ASSEMBLY: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 0.0,
     max_hp: Some(600.0),
-    armor: Armor { point: 6.0, full: 54.0 },
+    armor: Armor { point: 6.0 },
     needs_flat_ground: false,
     structure: Some(StructureDef {
         // Not given: AAAA, since none of its sides has a function.

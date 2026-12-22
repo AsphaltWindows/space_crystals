@@ -122,8 +122,8 @@ fn the_syndicate_kinds_are_every_designed_one() {
 }
 
 /// What every expansion is (`factions/syndicate/structures/README.md > Tunnel Expansions`): `name`, an underground
-/// Syndicate structure of `side` × `side` tiles, MaxHP `max_hp`, the expansions' armour (PointArmor 6, FullArmor 6 ×
-/// its squares), no sight and Groupable, slopes allowed, SymmetryType AAAA (not given), behind `requires`, as the Tech
+/// Syndicate structure of `side` × `side` tiles, MaxHP `max_hp`, the expansions' armour (PointArmor 6), no
+/// sight and Groupable, slopes allowed, SymmetryType AAAA (not given), behind `requires`, as the Tech
 /// Tree Overview's table has it; its own test checks what it makes live.
 pub(super) fn assert_expansion(kind: ObjectKind, name: &str, side: u32, max_hp: f32, requires: &[ObjectKind]) {
     let def = kind.def();
@@ -138,10 +138,7 @@ pub(super) fn assert_expansion(kind: ObjectKind, name: &str, side: u32, max_hp: 
             SymmetryType::AAAA
         )
     );
-    let armor = Armor {
-        point: 6.0,
-        full: 6.0 * (side * side) as f32,
-    };
+    let armor = Armor { point: 6.0 };
     assert_eq!(
         (def.max_hp, def.max_shields, def.armor, def.sight_range),
         (Some(max_hp), None, armor, 0.0)

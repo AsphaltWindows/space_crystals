@@ -389,13 +389,7 @@ fn a_mode_change_resets_the_ramp() {
 /// The Guard's attack, and Peacekeepers of PointArmor `armor` and `hp` HP.
 fn sim_defs(armor: f32, hp: f32) -> (TestDef, TestDef) {
     let mut target = ObjectKind::Peacekeeper.def().clone();
-    (target.max_hp, target.armor) = (
-        Some(hp),
-        Armor {
-            point: armor,
-            full: 0.0,
-        },
-    );
+    (target.max_hp, target.armor) = (Some(hp), Armor { point: armor });
     (
         TestDef::unit(ObjectKind::Guard, |unit| unit.attack = Some(attack(4))),
         TestDef::set(target),
@@ -492,7 +486,7 @@ fn keeping_the_target_keeps_the_ramp() {
 fn an_attack_move_that_keeps_its_target_keeps_the_ramp() {
     let _guard = TestDef::unit(ObjectKind::Guard, |unit| unit.attack = Some(attack(4)));
     let mut target = ObjectKind::Peacekeeper.def().clone();
-    (target.max_hp, target.armor) = (Some(1000.0), Armor { point: 0.0, full: 0.0 });
+    (target.max_hp, target.armor) = (Some(1000.0), Armor { point: 0.0 });
     target.unit.as_mut().unwrap().attack.as_mut().unwrap().damage = 0.0;
     let _target = TestDef::set(target);
     let mut t = ScenarioBuilder::new(&"................\n".repeat(12)).start();

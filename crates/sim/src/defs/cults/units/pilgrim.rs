@@ -21,11 +21,11 @@ pub(crate) const PILGRIM: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 8.0,
     max_hp: Some(600.0),
-    armor: Armor { point: 2.0, full: 2.0 },
+    armor: Armor { point: 2.0 },
     // `factions/cults/structures/grease_pit.md > Aircraft Plating`.
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::AircraftPlating,
-        per_level: Armor { point: 1.0, full: 2.0 },
+        per_level: Armor { point: 1.0 },
     }),
     needs_flat_ground: false,
     unit: Some(UnitDef {
@@ -98,7 +98,7 @@ mod tests {
             ("Pilgrim", Category::Unit, Some(Faction::Cults))
         );
         assert_eq!(def.silhouette(), Some(Vec2::new(96.0, 96.0)));
-        let armor = Armor { point: 2.0, full: 2.0 };
+        let armor = Armor { point: 2.0 };
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
             (Some(600.0), None, armor, 8.0)
