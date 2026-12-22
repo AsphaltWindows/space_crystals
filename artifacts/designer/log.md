@@ -3281,3 +3281,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Q0319 answered (0876): upgrades start the ramp higher (added per hit).
 - 0877: Bike mortar 90/3 s; Lancer hit every 0.75 s.
 - 0878: Bike mortar 80 every 2 s, short Aim 0.125 s.
+- 0879: Bike shell 640 su/s.
