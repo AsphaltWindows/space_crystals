@@ -35,8 +35,9 @@ Departures, each for a reason:
   the ratio the user set before). So the blade is the view's, scaled BLADE_SCALE (1.185) in length and width about
   its base, not in thickness: 16.5 su along its back, 1.6-1.7 su wide, its tip at BLADE_TIP; the handle 1.25 times it.
 - Game size (the contract's hard alpha: a native pixel is opaque where half its 4x4 block is covered, so lines under
-  about 0.94 native px break into dashes): the blade is THICK 0.85 su (the top view draws about 0.56 su beside a 0.68
-  shaft) and the shaft 0.86 su (the views: 0.68; the earlier approved glaive's staff 0.92), the fittings round the
+  about 0.94 native px break into dashes): the blade is THICK 1.0 su (the top view draws about 0.56 su beside a 0.68
+  shaft) and the shaft 1.0 su across (the views: 0.68; the earlier approved glaive's staff 0.92; both were 0.85 and
+  0.86 until the assembled Psion's run broke them at 64 px, 2026-12-22), the fittings round the
   shaft grown with it (`_grow`: x1.27 up to the flare, easing to the guard's rim, grown to 3.0 su so the guard is
   again 1.8 times the blade's width at it, as in the side view and the painting: still the brief's small guard). At the
   game's camera, in the idle hold, the glaive then stays one piece at all 16 facings. In the top view the blade is
