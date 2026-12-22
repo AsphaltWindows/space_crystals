@@ -34,6 +34,7 @@
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
+- **Infantry turning (0843, 2026-12-22)**: turning only between strides (4 options between strides, 2 mid-stride; ≤45°/frame at 32 fps; no curves). Watch in playtests: zig-zag chasing, crowd adjustments, path corners mid-stride. Deviation thresholds (0842) still to define.
 - **LIGHT VEHICLES REVIEW (user, 2026-12-18; resume here).** The user's concerns:
   1. GDO has a lot of early anti-air (Rocketman, Raptor, Twister).
   2. The Syndicate has little (Guard; Laser Battery, tracked, air only when deployed; a second AA was pinned 12-13).
