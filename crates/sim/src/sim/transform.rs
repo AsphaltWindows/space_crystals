@@ -6,7 +6,7 @@ use super::capabilities;
 use super::construction::Resolved;
 use super::gate::Reject;
 use crate::defs::ObjectKind;
-use crate::economy::{RATIO_ONE, Refund};
+use crate::economy::{Price, RATIO_ONE, Refund};
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::object::{Object, Placement};
@@ -46,6 +46,7 @@ impl Sim {
         kind: ObjectKind,
         orientation: BuildingOrientation,
     ) -> Result<Resolved, Reject> {
+        self.check_buildable(kind)?;
         let beacon = self.warper(player, objects)?;
         let o = self.objects.get(&beacon).ok_or(Reject::UnknownObject(beacon))?;
         if o.is_transforming() {
@@ -53,7 +54,7 @@ impl Sim {
         }
         let recipe = transform::warp_in_recipe(o.kind, kind).ok_or(Reject::CannotConstruct(kind))?;
         self.check_requires(player, tech::recipe_requires(recipe))?;
-        if self.player(player).is_none_or(|p| p.crystals < recipe.cost) {
+        if self.player(player).is_none_or(|p| p.purse().crystals < recipe.cost) {
             return Err(Reject::InsufficientCrystals);
         }
         let check = self
@@ -103,7 +104,7 @@ impl Sim {
             return;
         };
         // The gate made sure that the bank pays for it.
-        if !bank.spend_crystals(recipe.cost) {
+        if !bank.pay(Price::of_crystals(recipe.cost)) {
             return;
         }
         self.change_kind(beacon, kind, Some(placement));
@@ -147,7 +148,7 @@ impl Sim {
         };
         let refund = Refund::Ready.of(t.paid);
         if let Some(bank) = self.players.iter_mut().find(|p| p.id == owner) {
-            bank.credit_crystals(refund);
+            bank.refund(Price::of_crystals(refund));
         }
         self.events.push(SimEvent::TransformCancelled { id, kind, refund });
         self.change_kind(id, t.from, t.from_placement);

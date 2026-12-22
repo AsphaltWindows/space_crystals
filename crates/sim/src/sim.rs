@@ -10,8 +10,8 @@ use crate::blight::Blights;
 use crate::combat::Projectile;
 use crate::defs::ObjectKind;
 use crate::economy;
-use crate::economy::Outcome;
 use crate::economy::defeat;
+use crate::economy::{Outcome, Price};
 use crate::events::SimEvent;
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::{ObjectId, PlayerId};
@@ -66,6 +66,13 @@ pub struct SimConfig {
     /// while off.
     #[serde(default, skip_serializing_if = "is_false")]
     pub defeat_when_nothing_left: bool,
+    /// Every purchase costs nothing and takes its normal time (`core/arena.md > Setup`, In-fight purchases are
+    /// free): each player keeps what theirs would have cost instead (`Player::would_have_spent`, which the
+    /// purchases pay through, `Player::pay`), and a player builds only what a fight may hold
+    /// (`scenario::arena::placeable`, `Sim::check_buildable`). Off by default; left out of files and of the hash while
+    /// off.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub purchases_free: bool,
     /// The infantry's start jitter (`systems/units.md > StrideMovement > Rules`, Start jitter): a command giving a
     /// StrideMovement unit an order marks the unit; its first set-off on an order after that is delayed by 0, 1 or 2
     /// ticks, drawn from the game's seed, its id and the tick (`orders::run`), walking on as it was meanwhile. Off
@@ -83,6 +90,7 @@ impl SimConfig {
         full_vision: false,
         power_free: false,
         defeat_when_nothing_left: false,
+        purchases_free: false,
         start_jitter: false,
     };
 }
@@ -217,7 +225,10 @@ impl Sim {
             .setup
             .player_ids()
             .zip(&scenario.setup.players)
-            .map(|(id, p)| Player::starting(id, p.name.clone(), p.faction))
+            .map(|(id, p)| Player {
+                would_have_spent: scenario.setup.config.purchases_free.then(Price::default),
+                ..Player::starting(id, p.name.clone(), p.faction)
+            })
             .collect::<Vec<Player>>();
         Self {
             tick: 0,

@@ -557,7 +557,7 @@ impl Sim {
         let price = (self.objects.get(&id))
             .and_then(|o| stock::def_of(o.kind))
             .map_or(0, |def| def.price);
-        if self.player(player).is_none_or(|p| p.crystals < price) {
+        if self.player(player).is_none_or(|p| p.purse().crystals < price) {
             return Err(Reject::InsufficientCrystals);
         }
         Ok(buying)

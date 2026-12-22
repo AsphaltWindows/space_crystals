@@ -113,10 +113,10 @@ impl Sim {
         let Some((_, id)) = with_room.min() else {
             return Err(Reject::QueueFull);
         };
-        if p.crystals < def.cost {
+        if p.purse().crystals < def.cost {
             return Err(Reject::InsufficientCrystals);
         }
-        if p.supplies < def.supplies {
+        if p.purse().supplies < def.supplies {
             return Err(Reject::InsufficientSupplies);
         }
         Ok(ProductionPlan::Train {

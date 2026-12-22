@@ -25,7 +25,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::defs::{ExpansionDef, ObjectKind, Recipe, Resource, SiteDef, SitePrice};
-use crate::economy::Refund;
+use crate::economy::{Price, Refund};
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::ObjectId;
 use crate::object::Object;
@@ -102,30 +102,33 @@ impl BuildPrice {
         }
     }
 
-    /// What `player`'s bank holds of its resource.
+    /// What `player`'s purchases may draw on of its resource (`Player::purse`).
     pub fn banked(self, player: &Player) -> u32 {
+        let purse = player.purse();
         match self.resource {
-            Resource::Crystals => player.crystals,
-            Resource::Supplies => player.supplies,
+            Resource::Crystals => purse.crystals,
+            Resource::Supplies => purse.supplies,
         }
     }
 
-    /// `player` pays it, if the bank holds it, and says whether it did (`Player::spend_crystals`: a spend is refused,
-    /// never taken below 0).
+    /// Its amount of its resource, what [`BuildPrice::pay`] takes.
+    fn taken(self) -> Price {
+        match self.resource {
+            Resource::Crystals => Price::of_crystals(self.amount),
+            Resource::Supplies => Price::of_supplies(self.amount),
+        }
+    }
+
+    /// `player` pays it, if the bank holds it, and says whether it did (`Player::pay`: a spend is refused, never
+    /// taken below 0; nothing taken in a game whose purchases are free).
     #[must_use]
     pub fn pay(self, player: &mut Player) -> bool {
-        match self.resource {
-            Resource::Crystals => player.spend_crystals(self.amount),
-            Resource::Supplies => player.spend_supplies(self.amount),
-        }
+        player.pay(self.taken())
     }
 
-    /// `player` gets it back (`Player::credit_crystals`).
+    /// `player` gets it back (`Player::refund`).
     pub fn refund(self, player: &mut Player) {
-        match self.resource {
-            Resource::Crystals => player.credit_crystals(self.amount),
-            Resource::Supplies => player.credit_supplies(self.amount),
-        }
+        player.refund(self.taken());
     }
 
     /// What cancelling a site gives back, `self` being the price of the next one once the site has gone

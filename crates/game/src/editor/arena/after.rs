@@ -15,6 +15,7 @@
 //!   screen from the main menu still opens a blank setup.
 
 use bevy::prelude::*;
+use sc_sim::economy::Price;
 use sc_sim::economy::defeat::counts;
 use sc_sim::{Faction, Object, ObjectId, ObjectKind, PlayerId, Sim, Tick};
 
@@ -22,6 +23,8 @@ use crate::editor::objects::faction_name;
 use crate::front_end::AppScreen;
 use crate::front_end::launch::leave_to;
 use crate::hud::results::game_time;
+
+use super::layout::figures;
 
 /// How many survivors' HP a line of the results gives before the next line goes on. Placeholder (not in the design:
 /// it keeps a line within the end panel's width).
@@ -65,6 +68,8 @@ pub struct SideResult {
     /// Its units and structures left, as the fight's end counts them (`counts`): those on the map, then those held off
     /// it, each in id order.
     pub survivors: Vec<Survivor>,
+    /// What its in-fight purchases would have cost (`Player::would_have_spent`; `core/arena.md > After a fight`).
+    pub would_have_spent: Price,
 }
 
 impl SideResult {
@@ -100,6 +105,7 @@ impl FightResults {
                     .filter(|(o, _)| o.owner == Some(p.id))
                     .map(|&(o, inside)| Survivor::of(o, sim, inside))
                     .collect(),
+                would_have_spent: p.would_have_spent.unwrap_or_default(),
             })
             .collect();
         Some(Self {
@@ -126,6 +132,9 @@ impl FightResults {
                 0 => format!("{}: nothing left", side.name()),
                 n => format!("{}: {n} left", side.name()),
             });
+            if side.would_have_spent != Price::default() {
+                lines.push(format!("  Would have spent: {}", figures(side.would_have_spent)));
+            }
             let mut groups: Vec<((ObjectKind, bool), Vec<String>)> = Vec::new();
             for s in &side.survivors {
                 let key = (s.kind, s.inside);
@@ -297,11 +306,13 @@ mod tests {
                     side: P1,
                     faction: Faction::Gdo,
                     survivors: Vec::new(),
+                    would_have_spent: Price::default(),
                 },
                 SideResult {
                     side: P2,
                     faction: Faction::Cults,
                     survivors,
+                    would_have_spent: Price::of_crystals(125),
                 },
             ],
         };
@@ -313,6 +324,7 @@ mod tests {
                 "The fight took 1:02".to_string(),
                 "Side 1 (GDO): nothing left".to_string(),
                 "Side 2 (Cults): 9 left".to_string(),
+                "  Would have spent: 125 Space Crystals".to_string(),
                 format!("  {keeper}: 38/50, 50/50"),
                 format!("  {keeper} (inside): 12/50"),
                 format!("  {gunner}: 40/50, 40/50, 40/50, 40/50, 40/50"),

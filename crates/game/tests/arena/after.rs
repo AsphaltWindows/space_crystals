@@ -8,10 +8,11 @@ use std::path::Path;
 
 use bevy::prelude::*;
 use sc_ai::CombatMode;
+use sc_sim::economy::Price;
 use sc_sim::{Faction, ObjectKind, PlayerId};
 use space_crystals::ai_players::{AiPlayers, CombatSlot};
 use space_crystals::editor::actions::EditorAction as A;
-use space_crystals::editor::arena::after::FightResults;
+use space_crystals::editor::arena::after::{FightResults, SideResult};
 use space_crystals::editor::arena::fight::ArenaFight;
 use space_crystals::editor::arena::placing::side_kinds;
 use space_crystals::editor::arena::start::KeptArena;
@@ -302,4 +303,42 @@ fn restart_and_edit_from_f10_during_the_fight() {
     click(&mut app, MenuButton::Edit);
     app.update();
     assert_edited(&app, &left);
+}
+
+/// A side's would-be spending (`core/arena.md > After a fight`) is shown in the totals' words where it isn't zero, and
+/// a side that spent nothing has no such line.
+#[test]
+fn the_results_show_each_sides_would_be_spending_where_it_is_not_zero() {
+    let side = |player: u8, would_have_spent: Price| SideResult {
+        side: PlayerId(player),
+        faction: Faction::Gdo,
+        survivors: Vec::new(),
+        would_have_spent,
+    };
+    let results = FightResults {
+        winner: None,
+        ended: 0,
+        sides: vec![
+            side(
+                1,
+                Price {
+                    crystals: 125,
+                    supplies: 1,
+                    flux: 0,
+                    recruits: 0,
+                },
+            ),
+            side(2, Price::default()),
+        ],
+    };
+    let lines = results.lines();
+    assert!(
+        lines.contains(&"  Would have spent: 125 Space Crystals, 1 Supply".to_string()),
+        "{lines:?}"
+    );
+    assert_eq!(
+        lines.iter().filter(|l| l.contains("Would have spent")).count(),
+        1,
+        "{lines:?}"
+    );
 }

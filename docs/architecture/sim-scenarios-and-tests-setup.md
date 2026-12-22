@@ -68,12 +68,23 @@ left out of the file; the Tunnel is the only kind with a tier table, `ArenaObjec
   augmentation, and each Tunnel's tier (`tunnel::set_tier`, its HP at the tier's MaxHP), then each structure's occupants
   (`Sim::place` runs these two passes), taken in through the entry path's checks (admitted, room, a Peacekeeper's shield
   lowered); a Tunnel's occupants go into its owner's Network instead, where any of the owner's Tunnels lets them through
-  (`network::admits`), with no room counted. An aircraft starts in the air, fully armed. The fight's own rules are three
+  (`network::admits`), with no room counted. An aircraft starts in the air, fully armed. The fight's own rules are four
   `SimConfig` flags that `Scenario::arena` turns on (each off by default, hashed only while on; `core/arena.md > Vision
   and energy`, `core/arena.md > Setup`, `core/arena.md > After a fight`): `full_vision` (every tile Visible to every
   player for the whole game), `power_free` (every structure works with no power, and a Tunnel-bound Laser Turret without
-  a Tunnel) and `defeat_when_nothing_left` (a player is defeated when they own no unit and no structure). Each works
-  alone in any scenario; see the vision and economy documents.
+  a Tunnel), `defeat_when_nothing_left` (a player is defeated when they own no unit and no structure) and
+  `purchases_free` (every purchase costs nothing and takes its normal time). Each works alone in any scenario; see the
+  vision and economy documents.
+  - **Free purchases** (`purchases_free`; `core/arena.md > Setup`, In-fight purchases are free): each side starts with
+    empty banks and `Player::would_have_spent` is `Some` from the start (hashed only while `Some`), the tally of what
+    its purchases would have cost. Every purchase pays through `Player::pay(Price)` (adds to the tally when free, else
+    takes all or nothing), every refund goes through `Player::refund(Price)` (taken off the tally when free, else
+    credited), and every check before a purchase reads `Player::purse()` (every bank full when free). Income is
+    untouched. A repair in a fight is free and counted, and a refund is taken off the tally: both `Placeholder
+    (Q0314)`. The build limit: `Sim::check_buildable` refuses a kind `arena::placeable` doesn't allow with
+    `Reject::NotInArena`, first in the Build, Construct, Warp In and Expand checks, so that the Arena's reason comes
+    before a builder's (a Field Engineer builds only the Bunker and the First Aid Tent in any game). The results show
+    the tally (`editor/arena/after.rs`).
   - **Validation** (`Scenario::validate`): `ArenaSides`, `ArenaFaction`, `ArenaForeignTech`, `ArenaTechMissing`, and
   `ArenaObject { side, index, occupant, kind, problem }` with an `ArenaProblem` (`Spawn`, `Overlap`, `Faction`,
   `NotPlaceable`, `NotAdmitted`, `NoRoom`, `NoEnergyPool`, `TooMuchEnergy`, `NotAugmentable`, `NoTiers`, `NoSuchTier`,

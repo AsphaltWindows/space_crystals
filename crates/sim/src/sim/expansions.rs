@@ -39,7 +39,7 @@ use crate::augmentation::Research;
 use crate::command::TunnelCommand;
 use crate::construction::site::{Construction, expansion_def};
 use crate::defs::ObjectKind;
-use crate::economy::Refund;
+use crate::economy::{Price, Refund};
 use crate::events::SimEvent;
 use crate::hp_restoration::regeneration::{self, Rate};
 use crate::ids::{ObjectId, PlayerId};
@@ -90,6 +90,7 @@ impl Sim {
         origin: TilePos,
         orientation: BuildingOrientation,
     ) -> Result<Checked, Reject> {
+        self.check_buildable(kind)?;
         self.expansion_available(player, tunnel, kind)?;
         if self.next_id == u32::MAX {
             return Err(Reject::OutOfIds);
@@ -129,7 +130,7 @@ impl Sim {
         // `factions/syndicate/structures/README.md > Tunnel Expansions > Expansion Requirements`: its TechPrerequisite,
         // checked across the whole Tunnel Network (`crate::tech`).
         self.check_requires(player, tech::structure_requires(kind).iter().copied())?;
-        if self.player(player).map_or(0, |p| p.crystals) < def.cost {
+        if self.player(player).map_or(0, |p| p.purse().crystals) < def.cost {
             return Err(Reject::InsufficientCrystals);
         }
         Ok(())
@@ -150,7 +151,7 @@ impl Sim {
         };
         // The gate made sure that the bank pays.
         let bank = self.players.iter_mut().find(|p| p.id == player);
-        if !bank.is_some_and(|bank| bank.spend_crystals(def.cost)) {
+        if !bank.is_some_and(|bank| bank.pay(Price::of_crystals(def.cost))) {
             return;
         }
         let site = self.insert_object(kind, Some(player), placement.center(), Some(placement), None);
@@ -209,7 +210,7 @@ impl Sim {
         self.remove_objects(&[site]);
         let refund = expansion_def(kind).map_or(0, |def| Refund::Expansion.of(def.cost));
         if let Some(bank) = self.players.iter_mut().find(|p| p.id == owner) {
-            bank.credit_crystals(refund);
+            bank.refund(Price::of_crystals(refund));
         }
         self.events.push(SimEvent::ExpansionCancelled {
             tunnel,

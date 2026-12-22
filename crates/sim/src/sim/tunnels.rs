@@ -62,7 +62,7 @@
 use super::Sim;
 use crate::construction::site::{Builder, expansion_def};
 use crate::defs::ObjectKind;
-use crate::economy::{RATIO_ONE, Refund};
+use crate::economy::{Price, RATIO_ONE, Refund};
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::nav::TileRect;
@@ -220,7 +220,7 @@ impl Sim {
                 false => Refund::Full.of(entry.cost(def)),
             };
             if let Some(player) = self.players.iter_mut().find(|p| Some(p.id) == owner) {
-                player.credit_crystals(refund);
+                player.refund(Price::of_crystals(refund));
             }
             self.events
                 .extend(super::producers::cancelled(id, entry, &reserved, refund));

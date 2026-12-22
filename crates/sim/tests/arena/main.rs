@@ -8,6 +8,7 @@ use sc_sim::{
     SpawnAt, TilePos, Vec2,
 };
 
+mod free_purchases;
 mod full_vision;
 mod nothing_left;
 mod placeable;

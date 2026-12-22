@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 use serde::{Deserialize, Serialize};
 
 use crate::defs::Tech;
+use crate::economy::Price;
 use crate::ids::PlayerId;
 use crate::scenario::StartingConditions;
 use crate::units::Tick;
@@ -72,6 +73,13 @@ pub struct Player {
     /// not empty (`crate::hash`).
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub techs: BTreeSet<Tech>,
+    /// What the player's purchases would have cost, in a game whose purchases are free (`crate::SimConfig`'s
+    /// `purchases_free`; `core/arena.md > Setup`; the results, `core/arena.md > After a fight`): `Some` there from
+    /// the start, at nothing, and `None` in any other game. A purchase adds its price to it instead of taking it from
+    /// the banks ([`Player::pay`]), and a refund takes its amount off ([`Player::refund`]); its Recruits stay 0.
+    /// Optional in files and left out of them while `None`, and hashed only while `Some` (`crate::hash`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub would_have_spent: Option<Price>,
 }
 
 /// A player's five banks at once: what `DebugCommand::SetResources` sets ([`Player::set_banks`]).
@@ -102,6 +110,7 @@ impl Player {
             flux: 0,
             defeated_at: None,
             techs: BTreeSet::new(),
+            would_have_spent: None,
         }
     }
 
@@ -193,6 +202,61 @@ impl Player {
                 true
             }
             None => false,
+        }
+    }
+
+    /// What the player's purchases may draw on, as the checks before one read it: the banks, or in a game whose
+    /// purchases are free ([`Player::would_have_spent`]) every bank as full as one can be, so that no price refuses a
+    /// purchase there.
+    pub fn purse(&self) -> Banks {
+        match self.would_have_spent {
+            Some(_) => Banks {
+                crystals: u32::MAX,
+                supplies: u32::MAX,
+                alloys: u32::MAX,
+                essence: u32::MAX,
+                flux: u32::MAX,
+            },
+            None => self.banks(),
+        }
+    }
+
+    /// Pays `price` for a purchase, and says whether it did. In a game whose purchases are free, the purchase costs
+    /// nothing (`core/arena.md > Setup`): its price is added to [`Player::would_have_spent`] instead. Else its Space
+    /// Crystals, Supplies and Flux are taken from the banks if they cover all three, and nothing if they don't (a spend
+    /// is refused, never taken below 0). Its Recruits are Unit Control, not a bank: neither taken nor added.
+    #[must_use]
+    pub fn pay(&mut self, price: Price) -> bool {
+        if let Some(spent) = &mut self.would_have_spent {
+            spent.crystals = spent.crystals.saturating_add(price.crystals);
+            spent.supplies = spent.supplies.saturating_add(price.supplies);
+            spent.flux = spent.flux.saturating_add(price.flux);
+            return true;
+        }
+        let covered = self.crystals >= price.crystals && self.supplies >= price.supplies && self.flux >= price.flux;
+        if covered {
+            self.crystals -= price.crystals;
+            self.supplies -= price.supplies;
+            self.flux -= price.flux;
+        }
+        covered
+    }
+
+    /// Gives back `price`, a purchase's refund: into the banks, saturating as [`Player::credit_crystals`] does. In a
+    /// game whose purchases are free, nothing is credited and the amount comes off [`Player::would_have_spent`]
+    /// instead, down to 0 at most. **Placeholder (Q0314)**: the refund taken off what the side would have spent.
+    pub fn refund(&mut self, price: Price) {
+        match &mut self.would_have_spent {
+            Some(spent) => {
+                spent.crystals = spent.crystals.saturating_sub(price.crystals);
+                spent.supplies = spent.supplies.saturating_sub(price.supplies);
+                spent.flux = spent.flux.saturating_sub(price.flux);
+            }
+            None => {
+                self.credit_crystals(price.crystals);
+                self.credit_supplies(price.supplies);
+                self.credit_flux(price.flux);
+            }
         }
     }
 }

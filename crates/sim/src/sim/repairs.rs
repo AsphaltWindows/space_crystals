@@ -30,6 +30,7 @@ use super::Sim;
 use crate::augmentation::Research;
 use crate::defs::RepairPayment;
 use crate::defs::{Job, Ratio};
+use crate::economy::Price;
 use crate::hp_restoration::repair;
 use crate::ids::ObjectId;
 use crate::object::Object;
@@ -138,15 +139,17 @@ impl Sim {
         let research = Research::new(&self.players);
         let ((hp, max), terms, owner) = (repair::damage(t, research)?, repair::terms(t.kind)?, t.owner);
         let bank = (self.players.iter_mut()).find(|p| Some(p.id) == owner);
-        let crystals = bank.as_ref().map_or(0, |bank| bank.crystals);
+        let crystals = bank.as_ref().map_or(0, |bank| bank.purse().crystals);
         let repair::Restored {
             hp: restored,
             pays,
             broke,
         } = repair::restore(hp, max, terms, crew, crystals);
         if let Some(bank) = bank.filter(|_| pays > 0) {
-            // `pays` is at most the bank's crystals, a u32.
-            let spent = bank.spend_crystals(pays as u32);
+            // `pays` is at most the purse's crystals, a u32. A purchase as any other (`Player::pay`): in a game whose
+            // purchases are free, it costs nothing and counts in what the side would have spent, **Placeholder
+            // (Q0314)**.
+            let spent = bank.pay(Price::of_crystals(pays as u32));
             debug_assert!(spent, "a repair pays what the bank holds at most");
         }
         let o = self.objects.get_mut(&target)?;

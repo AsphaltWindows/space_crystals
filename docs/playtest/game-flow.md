@@ -202,18 +202,22 @@ Each step is one of the design's checks (`core/arena.md`):
     Operator's drone can't be placed alone. A mine can: make both sides the GDO, place a mine for side 1 and a
     Peacekeeper for side 2 near it, and play side 2. Started, side 2 doesn't see the mine, full vision or not; add a
     Missile Turret for side 2 within 6 grid units of it, and its detection shows the mine.
-
 12. **The Tunnel Network** (`core/arena.md > Setup`, What can be placed). Make side 1 the Syndicate, place a Tunnel, set
     its tier to 2, place a Null Chamber, and put two Agents and an Assault Bike in the Tunnel's Network (the Bike is
     not offered at tier 1). In the fight, eject them from the Tunnel: both kinds come out and the Agents gain Insight.
+13. **Free purchases** (`core/arena.md > Setup`, In-fight purchases are free; `core/arena.md > After a fight`). Make
+    side 1 the GDO with a Field Engineer and a Twister, and side 2 a unit far off. In the fight, order the Engineer to
+    build a Bunker: it costs nothing and takes its normal 20 s; its Barracks is refused, only the Bunker and the First
+    Aid Tent are offered. Press Buy Mine on the Twister: the mine comes in 5 s, for nothing. Let the fight end: side
+    1's results show a would-have-spent line of 125 Space Crystals (the Bunker's 100 and the mine's 25), side 2's list
+    none.
 
 ### What isn't there yet
 
 - The combat AI has attack-move and hold position only; smarter micro is left for later (`core/arena.md > The fight`).
 - Hidden objects (underground, burrowed, cloaked, mines) stay hidden in the fight; full vision doesn't reveal them.
-- The design has these and the build does not: purchases during a fight being free, building limited to what the Arena
-  places, and the results showing what each side would have spent (`core/arena.md > Setup`,
-  `core/arena.md > After a fight`).
+- A repair in a fight is free and counts in what the side would have spent, and a purchase cancelled in a fight comes
+  off that line instead of paying back: both wait for the Designer's answer (the placeholders list names them).
 
 ## The Map Editor from the menu
 

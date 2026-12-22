@@ -19,7 +19,7 @@ pub(super) use release::exit_half;
 
 use super::Sim;
 use crate::defs::ProductionDef;
-use crate::economy::{ArmyResource, Refund};
+use crate::economy::{ArmyResource, Price, Refund};
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::object::Object;
@@ -133,14 +133,13 @@ impl Sim {
                     // bank, each producer after what the ones before it took); a Release is free, an augmentation order
                     // paid as a unit is (queuing pays at once). A recipe's Supplies and Flux
                     // with its crystals, all or none.
-                    let paid = (self.players.iter_mut().find(|p| p.id == player)).is_some_and(|p| {
-                        p.crystals >= cost
-                            && p.supplies >= supplies
-                            && p.flux >= flux
-                            && p.spend_crystals(cost)
-                            && p.spend_supplies(supplies)
-                            && p.spend_flux(flux)
-                    });
+                    let price = Price {
+                        crystals: cost,
+                        supplies,
+                        flux,
+                        recruits: 0,
+                    };
+                    let paid = (self.players.iter_mut().find(|p| p.id == player)).is_some_and(|p| p.pay(price));
                     if !paid {
                         continue;
                     }
@@ -176,9 +175,12 @@ impl Sim {
                     let supplies = Refund::Full.of(def.map_or(0, |def| entry.supplies(def)));
                     let flux = Refund::Full.of(def.map_or(0, |def| entry.flux(def)));
                     if let Some(p) = self.players.iter_mut().find(|p| p.id == player) {
-                        p.credit_crystals(refund);
-                        p.credit_supplies(supplies);
-                        p.credit_flux(flux);
+                        p.refund(Price {
+                            crystals: refund,
+                            supplies,
+                            flux,
+                            recruits: 0,
+                        });
                     }
                     self.unreserve(&reserved);
                     self.events.extend(cancelled(id, entry, &reserved, refund));
@@ -224,9 +226,12 @@ impl Sim {
             let supplies = Refund::Full.of(entry.supplies(def));
             let flux = Refund::Full.of(entry.flux(def));
             if let Some(p) = self.players.iter_mut().find(|p| Some(p.id) == owner) {
-                p.credit_crystals(refund);
-                p.credit_supplies(supplies);
-                p.credit_flux(flux);
+                p.refund(Price {
+                    crystals: refund,
+                    supplies,
+                    flux,
+                    recruits: 0,
+                });
             }
             self.unreserve(&reserved);
             self.events.extend(cancelled(id, entry, &reserved, refund));

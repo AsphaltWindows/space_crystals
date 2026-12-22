@@ -26,6 +26,7 @@ use super::Sim;
 use super::gate::{Checked, Reject};
 use crate::augmentation::Research;
 use crate::command::UpgradeCommand;
+use crate::economy::Price;
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::paths;
@@ -54,7 +55,8 @@ impl Sim {
             return Ok(Checked::CancelStageUpgrades { buildings });
         }
         let bank = self.player(player).ok_or(Reject::UnknownPlayer(player))?;
-        let (mut crystals, mut supplies) = (bank.crystals, bank.supplies);
+        let purse = bank.purse();
+        let (mut crystals, mut supplies) = (purse.crystals, purse.supplies);
         let (mut refused, mut short) = (None, None);
         let mut starting = Vec::new();
         for id in buildings {
@@ -103,11 +105,14 @@ impl Sim {
             let Some(bank) = self.players.iter_mut().find(|p| p.id == player) else {
                 return;
             };
-            if bank.crystals < recipe.cost || bank.supplies < recipe.supplies {
+            let price = Price {
+                crystals: recipe.cost,
+                supplies: recipe.supplies,
+                ..Price::default()
+            };
+            if !bank.pay(price) {
                 continue;
             }
-            let paid = bank.spend_crystals(recipe.cost) && bank.spend_supplies(recipe.supplies);
-            debug_assert!(paid, "the bank covers both");
             if let Some(o) = self.objects.get_mut(&id) {
                 o.stage_upgrade = Some(StageUpgrade::new(recipe));
             }
@@ -164,8 +169,11 @@ impl Sim {
                 continue;
             };
             if let Some(bank) = self.players.iter_mut().find(|p| p.id == owner) {
-                bank.credit_crystals(upgrade.crystals);
-                bank.credit_supplies(upgrade.supplies);
+                bank.refund(Price {
+                    crystals: upgrade.crystals,
+                    supplies: upgrade.supplies,
+                    ..Price::default()
+                });
             }
             self.events.push(SimEvent::StageUpgradeCancelled {
                 id,

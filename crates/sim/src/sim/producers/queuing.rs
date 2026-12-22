@@ -296,9 +296,9 @@ impl Sim {
     ) -> Result<ProductionPlan, Reject> {
         able.sort_unstable_by_key(|candidate| (candidate.work, candidate.id));
         let bank = self.player(player);
-        let mut crystals = bank.map_or(0, |p| p.crystals);
-        let mut supplies = bank.map_or(0, |p| p.supplies);
-        let mut flux = bank.map_or(0, |p| p.flux);
+        let mut crystals = bank.map_or(0, |p| p.purse().crystals);
+        let mut supplies = bank.map_or(0, |p| p.purse().supplies);
+        let mut flux = bank.map_or(0, |p| p.purse().flux);
         let (mut accepted, mut refused) = (Vec::new(), Vec::new());
         let (mut stopped, mut passed): (Option<Refusal>, Option<Refusal>) = (None, None);
         for candidate in able {

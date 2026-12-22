@@ -34,7 +34,7 @@
 use super::Sim;
 use super::gate::{Checked, Reject};
 use crate::defs::{ObjectKind, UpgradeDef};
-use crate::economy::RATIO_ONE;
+use crate::economy::{Price, RATIO_ONE};
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::nav::TileRect;
@@ -111,7 +111,7 @@ impl Sim {
             return Err(Reject::OperationUnderWay(tunnel.id));
         }
         let price = (self.price_to(player, tunnel.id, tunnel.kind, to)).ok_or(Reject::TopTier(tunnel.id))?;
-        if self.player(player).map_or(0, |p| p.supplies) < price {
+        if self.player(player).map_or(0, |p| p.purse().supplies) < price {
             return Err(Reject::InsufficientSupplies);
         }
         if self.upgrade_blocked(tunnel, to) {
@@ -161,7 +161,7 @@ impl Sim {
         };
         // The gate made sure that the bank pays.
         let bank = self.players.iter_mut().find(|p| p.id == player);
-        if !bank.is_some_and(|bank| bank.spend_supplies(price)) {
+        if !bank.is_some_and(|bank| bank.pay(Price::of_supplies(price))) {
             return;
         }
         if let Some(state) = self.objects.get_mut(&tunnel).and_then(|o| o.tunnel.as_mut()) {
@@ -224,7 +224,7 @@ impl Sim {
             state.operation = None;
         }
         if let Some(bank) = self.players.iter_mut().find(|p| p.id == owner) {
-            bank.credit_supplies(refund);
+            bank.refund(Price::of_supplies(refund));
         }
         self.events.push(SimEvent::UpgradeCancelled { tunnel, to, refund });
     }

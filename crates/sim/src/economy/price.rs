@@ -39,6 +39,26 @@ impl Price {
             recruits: self.recruits + other.recruits,
         }
     }
+
+    /// A price of `crystals` Space Crystals alone.
+    #[must_use]
+    pub const fn of_crystals(crystals: u32) -> Price {
+        Price {
+            crystals,
+            supplies: 0,
+            flux: 0,
+            recruits: 0,
+        }
+    }
+
+    /// A price of `supplies` Supplies alone.
+    #[must_use]
+    pub const fn of_supplies(supplies: u32) -> Price {
+        Price {
+            supplies,
+            ..Price::of_crystals(0)
+        }
+    }
 }
 
 /// The first entry that makes a `kind`, in the registry's order of the types whose lists have one: a producer's

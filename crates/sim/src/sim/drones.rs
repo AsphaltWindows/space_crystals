@@ -4,6 +4,7 @@
 
 use super::Sim;
 use crate::combat::Projectile;
+use crate::economy::Price;
 use crate::events::SimEvent;
 use crate::ids::ObjectId;
 use crate::object::Object;
@@ -42,7 +43,7 @@ impl Sim {
         let owner = o.owner;
         let paid = (self.players.iter_mut())
             .find(|p| Some(p.id) == owner)
-            .is_some_and(|p| p.spend_crystals(def.price));
+            .is_some_and(|p| p.pay(Price::of_crystals(def.price)));
         if !paid {
             return false;
         }
@@ -81,7 +82,7 @@ impl Sim {
 
     fn credit(&mut self, owner: Option<crate::ids::PlayerId>, crystals: u32) {
         if let Some(p) = self.players.iter_mut().find(|p| Some(p.id) == owner) {
-            p.credit_crystals(crystals);
+            p.refund(Price::of_crystals(crystals));
         }
     }
 

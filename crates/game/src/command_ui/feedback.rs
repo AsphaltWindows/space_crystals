@@ -81,6 +81,9 @@ pub const INVALID_TARGET_TEXT: &str = "Invalid target";
 /// The message of a Train that producers didn't queue for want of Space Crystals. Placeholder
 /// wording.
 pub const NO_CRYSTALS_TEXT: &str = "Not enough Space Crystals";
+/// The message of a Build, Construct, Warp In or Expand a fight doesn't allow (`core/arena.md > Setup`). Placeholder
+/// wording.
+pub const NOT_IN_ARENA_TEXT: &str = "Not in the Arena";
 /// The message of a Build its player can't pay for (`factions/syndicate/tunnels.md > Cost Scaling > Construction
 /// Cost`). Placeholder wording.
 pub const NO_SUPPLIES_TEXT: &str = "Not enough Supplies";
@@ -472,6 +475,7 @@ pub fn reject_text(reject: Reject) -> &'static str {
         | Reject::NoOperation(_) => NOTHING_TO_CANCEL_TEXT,
         Reject::ConstructorBusy(_) => BUSY_TEXT,
         Reject::CannotAttack => SHIELDS_UP_TEXT,
+        Reject::NotInArena(_) => NOT_IN_ARENA_TEXT,
         Reject::Unplaceable(problem) => placement_text(Some(problem)),
         Reject::NotInNetwork(_) => NONE_INSIDE_TEXT,
         Reject::InTransit(_) => IN_TRANSIT_TEXT,

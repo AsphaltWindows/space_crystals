@@ -218,6 +218,7 @@ impl Sim {
         (kind, origin, orientation): (ObjectKind, TilePos, BuildingOrientation),
         queued: bool,
     ) -> Result<Vec<ObjectId>, Reject> {
+        self.check_buildable(kind)?;
         let builders: Vec<&Object> = (units.iter())
             .filter_map(|id| self.objects.get(id))
             .filter(|o| site::builds(o.kind, kind))

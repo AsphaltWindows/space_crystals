@@ -392,6 +392,9 @@ pub enum Reject {
     /// The player's Flux doesn't cover a unit (`Recipe::flux`; `factions/colonists/overview.md > Flux`), as
     /// [`Reject::InsufficientSupplies`] for Supplies.
     InsufficientFlux,
+    /// A fight's sides build only what the Arena lets them place (`core/arena.md > Setup`, In-fight purchases are
+    /// free; `Sim::check_buildable`): this kind isn't one of them.
+    NotInArena(ObjectKind),
 }
 
 impl fmt::Display for Reject {
@@ -527,6 +530,7 @@ impl fmt::Display for Reject {
             Reject::NoEmpGrenade => write!(f, "no EMP grenade"),
             Reject::AtAirDoor => write!(f, "the units are at an air door"),
             Reject::InsufficientFlux => write!(f, "not enough Flux"),
+            Reject::NotInArena(kind) => write!(f, "a {} can't be built in a fight", kind.def().name),
             Reject::OneWay(tunnel) => {
                 write!(
                     f,

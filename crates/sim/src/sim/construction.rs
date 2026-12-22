@@ -10,6 +10,7 @@ use super::gate::{Checked, Reject};
 use crate::command::{Command, PlayerCommand};
 use crate::construction::{self, ConstructionCommand, Constructor};
 use crate::defs::ObjectKind;
+use crate::economy::Price;
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::object::{Object, Placement};
@@ -143,7 +144,8 @@ impl Sim {
 
     /// Construct `kind` (the bank is checked as the command applies, per constructor in id order).
     fn check_construct(&self, player: PlayerId, objects: &[ObjectId], kind: ObjectKind) -> Result<Resolved, Reject> {
-        let mut left = self.player(player).map_or(0, |p| p.crystals);
+        self.check_buildable(kind)?;
+        let mut left = self.player(player).map_or(0, |p| p.purse().crystals);
         let mut constructors = Vec::new();
         let mut refusal = None;
         for id in self.own_constructors(player, objects)? {
@@ -234,7 +236,7 @@ impl Sim {
                         continue;
                     };
                     // The gate made sure that the bank pays for every constructor of the command.
-                    if bank.spend_crystals(recipe.cost) {
+                    if bank.pay(Price::of_crystals(recipe.cost)) {
                         o.constructor = Some(Constructor::Constructing { kind, progress: 0 });
                     }
                 }
@@ -338,7 +340,7 @@ impl Sim {
         let refund = construction::refund(o);
         o.constructor = Some(Constructor::Idle);
         if let Some(bank) = self.players.iter_mut().find(|p| p.id == owner) {
-            bank.credit_crystals(refund);
+            bank.refund(Price::of_crystals(refund));
         }
         self.events.push(SimEvent::ConstructionCancelled {
             constructor: id,

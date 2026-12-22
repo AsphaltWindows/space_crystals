@@ -14,6 +14,7 @@ use std::collections::{BTreeSet, VecDeque};
 use glam::Vec2;
 
 use crate::defs::ObjectKind;
+use crate::economy::Price;
 use crate::ids::{ObjectId, PlayerId};
 use crate::map::{Tile, TileLook, TilePreset, TilePresetId};
 use crate::object::{Object, Placement, ResourceState, Rotation};
@@ -234,6 +235,7 @@ impl StateHash for Player {
             flux,
             defeated_at,
             techs,
+            would_have_spent,
         } = self;
         id.hash(h);
         name.hash(h);
@@ -248,6 +250,20 @@ impl StateHash for Player {
         if !techs.is_empty() {
             h.tag(1);
             techs.hash(h);
+        }
+        // Only in a game whose purchases are free (`SimConfig::purchases_free`), so that any other hashes as it did.
+        if let Some(Price {
+            crystals,
+            supplies,
+            flux,
+            recruits,
+        }) = would_have_spent
+        {
+            h.tag(2);
+            crystals.hash(h);
+            supplies.hash(h);
+            flux.hash(h);
+            recruits.hash(h);
         }
     }
 }
@@ -302,6 +318,7 @@ impl StateHash for SimConfig {
             full_vision,
             power_free,
             defeat_when_nothing_left,
+            purchases_free,
             start_jitter,
         } = self;
         debug.hash(h);
@@ -312,6 +329,7 @@ impl StateHash for SimConfig {
             (3, power_free),
             (4, defeat_when_nothing_left),
             (5, start_jitter),
+            (6, purchases_free),
         ] {
             if *on {
                 h.tag(tag);
@@ -400,6 +418,10 @@ mod tests {
             },
             SimConfig {
                 start_jitter: true,
+                ..off
+            },
+            SimConfig {
+                purchases_free: true,
                 ..off
             },
         ];

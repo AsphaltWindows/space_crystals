@@ -5,6 +5,7 @@
 //! Tunnel's into its side's Network.
 
 use super::Sim;
+use super::gate::Reject;
 use crate::augmentation::{self, Augmentation, Research};
 use crate::defs::ObjectKind;
 use crate::energy;
@@ -17,6 +18,15 @@ use crate::scenario::{ArenaObject, ArenaStart};
 use crate::tunnel;
 
 impl Sim {
+    /// `core/arena.md > Setup`, In-fight purchases are free: in a fight (`SimConfig::purchases_free`), a kind the Arena
+    /// doesn't let a side place (`scenario::arena::placeable`) is refused with [`Reject::NotInArena`].
+    pub(super) fn check_buildable(&self, kind: ObjectKind) -> Result<(), Reject> {
+        if self.config.purchases_free && !crate::scenario::arena::placeable(kind) {
+            return Err(Reject::NotInArena(kind));
+        }
+        Ok(())
+    }
+
     /// `core/arena.md > Setup`, Research per side and A side starts with no resources: side `n`'s techs are player
     /// `n`'s, and every bank is at 0. Before any object is created.
     pub(super) fn start_sides(&mut self, start: &ArenaStart) {
