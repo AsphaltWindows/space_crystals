@@ -17,8 +17,9 @@ side face and the upper facet. Under the sleeve's rear, on a short squared verti
 squared receiver: a lower rear block (the strut's foot, the cable's socket on its back) and a taller front block with
 a toothed rail on top; a thin cable loops from the sleeve's underside to the receiver's back. From the receiver's
 front the flat-sided squared housing rises 20 degrees, its top rear corner chamfered down onto the receiver; two dark
-bands round it; the amber ready light on its outer side between them, the views' round-ended slot: a dark bezel, the
-lit face set in it, a hot core along it; a round lug on its top just ahead of the rear band holds it under the
+bands round it; the amber ready light between them, the views' round-ended slot: a dark bezel, the lit face set in
+it, a hot core along it, on the outer side as the views draw it and, the user's change at review (2026-12-22), the
+same light mirrored on the inner side (LIGHT_SIDES); a round lug on its top just ahead of the rear band holds it under the
 sleeve's front (the collar), showing in a 0.25 su gap between them (GAP) as the side views draw it; past the housing a dark step and the short round muzzle ring, a dark bore. The finish
 (HELPER_RULES, "Syndicate finish"): the metal parts' bevel strips in the faction's `bright` steel (worn edges), the
 flat faces shaded flat with sharp edges, the strips smooth.
@@ -35,8 +36,10 @@ facing (the Opus review, round 1). The default, SIZE = (1.15, 0.95), makes the s
 painted area, the tilt kept at 20 degrees; at it the forearm and the fist sit inside the sleeve with clearance
 (fit()). The amber light is drawn 1.2 by 0.24 su at mid-height; at the game camera the outer side is foreshortened to
 0.6, so drawn that size it tints a native pixel at best: it is lit 1.7 by 0.36 su (LIGHT). In the stage light on the
-idle hold it makes an amber native pixel at facings 0 to 3 at every sub-pixel offset (red minus blue 55 to 73 at the
-worst offset), at 4 and 15 at some offsets and faintly at 14: the seven facings that show the outer side.
+idle hold (the figure in place) the outer light makes an amber native pixel at facings 0 to 3 at every sub-pixel offset
+(red minus blue 56 to 74 at the worst offset), the inner one at 7 to 10 (60 to 77), and 6, 11 and 15 at some offsets:
+after the contract's reduction (red minus blue over 50) 11 of the 16 facings show amber at native size and 13 at 4K
+size (with the outer light alone, 5 and 7). The figure does not hide the inner light; it stays at the mirrored place.
 
 Measures (su) at SIZE (1, 1), in the launcher's own frame: origin at the cuff's back face on the forearm's axis, +X
 along the level forearm toward the hand, +Z up, +Y the launcher's left (the figure's left: the inner side, toward
@@ -97,6 +100,10 @@ YAX = Vector((0.0, 1.0, 0.0))
 # The light: middle (s, along the tube, x kl), lit length and height, bezel, hot core (length, height); drawn 1.25 by
 # 0.24: made to read at game size. Not scaled with the size.
 LIGHT = (0.20, 1.70, 0.36, 0.05, (1.40, 0.12))
+# The sides that carry it: the views draw it on the outer side (-1) only; the user asked for it on both sides at the
+# launcher's review (2026-12-22: "Can we add the yellow light to both sides also"): the inner side's (+1) is the outer
+# one mirrored, at the same place.
+LIGHT_SIDES = (-1, 1)
 GAP = 0.25                     # the sleeve's underside above the housing's top (the side views: the lug shows)
 FOREARM_AXIS = ((0.0, 0.0, 0.0), (1.0, 0.0, 0.0))
 ELBOW = (-1.1, 0.0, 0.0)
@@ -542,6 +549,13 @@ def light(s0, ln, ht, bezel, core):
            _slab(lit, face + 0.03, top + 0.02, AMBER)]
     if core:
         out.append(_slab(_capsule(s0, *core), face + 0.03, top + 0.016, HOT))
+    if 1 in LIGHT_SIDES:                                 # the inner side's: mirrored across the launcher's mid-plane
+        for bm in [o.copy() for o in out]:
+            bmesh.ops.scale(bm, vec=Vector((1.0, -1.0, 1.0)), verts=bm.verts)
+            bmesh.ops.reverse_faces(bm, faces=bm.faces)
+            out.append(bm)
+    if -1 not in LIGHT_SIDES:
+        out = out[3 if core else 2:]
     return out
 
 
