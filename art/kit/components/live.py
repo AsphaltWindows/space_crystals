@@ -195,6 +195,9 @@ def compare(name, views, out, px_per_su=14.0, height_su=35.0, centre=(0.45, 0.0)
     scn = scene()
     k = geo.SU * 1.1
     cam = scn.objects['view_cam']
+    r = scn.render  # the shared settings this call changes, restored at the end (other builders share the scene)
+    saved = (r.resolution_x, r.resolution_y, r.film_transparent, cam.data.type, cam.data.ortho_scale, scn.camera,
+             cam.location.copy(), cam.rotation_euler.copy())
     cam.data.type = 'ORTHO'
     cam.data.ortho_scale = size * k
     scn.render.resolution_x = scn.render.resolution_y = int(size * px_per_su)
@@ -207,15 +210,20 @@ def compare(name, views, out, px_per_su=14.0, height_su=35.0, centre=(0.45, 0.0)
     mid = root.location + (Vector(item) if item else Vector((centre[0], centre[1], height_su / 2))) * k
     table = ITEM_VIEWS if item else VIEWS
     hidden = {c: c.hide_render for c in scn.collection.children}
-    for c in hidden:
-        c.hide_render = c.name != 'cmp_' + name
-    for view in views:
-        d, up = (Vector(v) for v in table[view])
-        x = up.cross(d)
-        cam.location = mid + d * 60 * k
-        cam.rotation_euler = Matrix((x, up, d)).transposed().to_euler()
-        scn.render.filepath = os.path.join(out, view + '.png')
-        bpy.ops.render.render(write_still=True, scene=scn.name)
-    for c, h in hidden.items():
-        c.hide_render = h
+    try:
+        for c in hidden:
+            c.hide_render = c.name != 'cmp_' + name
+        for view in views:
+            d, up = (Vector(v) for v in table[view])
+            x = up.cross(d)
+            cam.location = mid + d * 60 * k
+            cam.rotation_euler = Matrix((x, up, d)).transposed().to_euler()
+            scn.render.filepath = os.path.join(out, view + '.png')
+            bpy.ops.render.render(write_still=True, scene=scn.name)
+    finally:
+        for c, h in hidden.items():
+            c.hide_render = h
+        r = scn.render
+        (r.resolution_x, r.resolution_y, r.film_transparent, cam.data.type, cam.data.ortho_scale, scn.camera,
+         cam.location, cam.rotation_euler) = saved
     return [os.path.join(out, v + '.png') for v in views]
