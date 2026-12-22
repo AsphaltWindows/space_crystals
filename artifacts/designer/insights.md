@@ -32,6 +32,7 @@
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
+- **FullArmor by area (0860)**: buildings ×7.15 per grid square now. Review in the numbers pass: underground expansions now near-immune to blasts (designed as 'worn down slowly'); mines (PointArmor 12, size not given); Grenadier's 'good damage to buildings'; upgrade lines' +FullArmor become derived.
 - **Infantry turning (0843, 2026-12-22)**: turning only between strides (4 options between strides, 2 mid-stride; ≤45°/frame at 32 fps; no curves). Watch in playtests: zig-zag chasing, crowd adjustments, path corners mid-stride. Deviation thresholds set (0849: 8 su / 1 GU).
 - **LIGHT VEHICLES REVIEW (2026-12-18/22): DONE except numbers.** The Lancer and the Demolisher both use Damage Ramp beams: the user says that is fine (12-22). The user: 'let's wait to update these things until later' (numbers). The user's concerns:
   1. GDO has a lot of early anti-air (Rocketman, Raptor, Twister).

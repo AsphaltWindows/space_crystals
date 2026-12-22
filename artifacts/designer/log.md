@@ -3263,3 +3263,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0857: light vehicles all faster than fastest infantry (>192 su/s); new Light vehicle relationships section.
 - 0858: light vehicle movement orderings (speed, accel, reverse, braking, turn radius).
 - 0859: light vehicle ranges Bike 6, Raptor 5, Seeker 4, Lancer 2.
+- 0860: FullArmor = PointArmor × area / LI area, all objects (buildings too); flags: underground expansions, mines, Grenadier vs buildings.

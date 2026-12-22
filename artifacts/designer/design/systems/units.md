@@ -8,6 +8,7 @@ A mobile Object Type, instances of which can exist on the ground, in the air, or
 ### MaxHP - number
 ### PointArmor - number
 ### FullArmor - number
+**FullArmor rule** (user, 2026-12-22; for **every object**, units and buildings alike): **FullArmor = PointArmor × (the object's area ÷ a light infantry unit's area)**. The reference is the light infantry Silhouette, a circle 27 su across (radius 13.5; area about **572.6 su²**). So against a blast, **every light-infantry-sized patch of any object carries PointArmor's worth of armour** (effective armor = FullArmor × the fraction covered, systems/combat.md > AoEDamage). Examples (designer arithmetic): light infantry ×1; heavy infantry (41 su circle) ×2.31; Raptor and Lancer (48x32) ×2.68; Assault Bike (56x32) ×3.13; Seeker (56x40) ×3.91; Demolisher (80x56) ×7.82; **one grid square (64x64) ×7.15**, so a 2x2 building ×28.6. **FullArmor values written in unit and building docs are superseded by this rule** (they follow from PointArmor); PointArmor values stand.
 ### UnitBase - UnitBaseEnum
 ### UnitBaseAttributes[UnitBase] - struct
 ### TurretAttributes[UnitBase] - struct | None
