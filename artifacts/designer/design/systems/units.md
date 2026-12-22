@@ -284,7 +284,14 @@ Considerations the user wants kept in mind (not rules):
 (user, 2026-12-22) The numbers pass for the four **light vehicles**, the **Seeker** (Cults), **Raptor** (GDO), **Assault Bike** (Syndicate) and **Lancer** (Colonists), is done like the infantry's: **orderings first**, then numbers. Standing points from their docs: the Bike is the **fastest wheeled vehicle**, with a wide turning radius; the Seeker is **neither the fastest nor the longest-ranged**; the Raptor is **very fast**; the Lancer is a **fast** light vehicle built to meet the other three head on.
 - **Speed**:
   - **Every light vehicle is faster than the fastest infantry** (user, 2026-12-22): above **192 su/s** (the Grenadier's and the Agent's).
-  - Their order among themselves: **to set** (the Bike first is fixed).
+  - **Movement orderings** (user, 2026-12-22; ">" more, ">>" much more, ">>>" far more; the Lancer is a HoverVehicle, so it has no reverse and no turning radius):
+    - **Max forward speed**: Assault Bike >> Lancer > Raptor = Seeker.
+    - **Forward acceleration** (effective): Assault Bike >> Raptor > Seeker >> Lancer.
+    - **Max reverse speed**: Seeker > Raptor >> Assault Bike (Lancer: n/a).
+    - **Reverse acceleration** (effective): Assault Bike >> Raptor > Seeker (Lancer: n/a).
+    - **Braking** (effective): Assault Bike >> Raptor > Seeker >>> Lancer (**floaty**).
+    - **Turning radius** (larger = wider turns): Assault Bike >> Raptor > Seeker (Lancer: n/a).
+  - Readings (designer): the **Bike** is the quickest in everything forward (speed, getting up to speed, stopping) but turns widest and reverses slowest, though it gets to its low reverse speed quickly; the **Seeker** reverses fastest and turns tightest; the **Lancer** is fast once going but slow to get going and very slow to stop (it drifts).
 
 ## LightInfantry
 Ground infantry unit. Small, responsive, and able to traverse rugged terrain. Receives a damage reduction bonus on rugged terrain. Can be crushed by Tracked Vehicles and Mechs.
