@@ -3292,3 +3292,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0887: pathing per locomotion type; vehicle turn waypoints (Q0320 part).
 - 0888: two kinds of re-path (rejoin further ahead / full); lane shifts are deviations. Q0320 closed.
 - 0889: Bike armour 0.
+- 0890: light vehicle FullArmor written by area rule.
