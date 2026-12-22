@@ -3255,3 +3255,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Q0315 answered (0849): deviation tolerance 8 su, full re-path beyond 1 GU (Director proposed 2).
 - 0850: Warden single weapon, unguided torpedoes vs air and ground.
 - 0851: Vehicle Assembly no longer requires a Chemical Plant.
+- 0852: Bike back to ground-only mortar (reverts 0832/0834); Raptor air again (reverts 0840).

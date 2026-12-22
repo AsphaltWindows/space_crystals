@@ -43,9 +43,9 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
   - Bike thread so far:
     - The user wants the Bike to keep a ground weapon (vehicle skirmishes).
     - Homing on the fastest unit is obnoxious (chases down anything, escapes anything).
-    - **Decided (0832, 0833)**: unguided (dodgeable) rockets against ground AND air, small blast < Grenadier (40 su placeholder). Open: numbers. Watch: unguided shots rarely hit moving aircraft, so the Syndicate's AA gap may remain.
+    - **Final (0852)**: back to a ground-only mortar (air 'doesn't make thematic sense'); rockets 0832/0834 reverted. Overlap with the Grenadier eased by the tech path (0851: Vehicle Assembly no longer needs a Chemical Plant). To confirm: is the blast still < Grenadier (40 su)? **Syndicate anti-air gap remains open** (the pinned second AA unit).
   - **Designer ideas prepared for next session (suggestions only, nothing decided):**
-    - Raptor → **ground only decided (0840)**; striker idea still open: homing, high damage per missile, slow reload, longest range (6), narrow arc. This drops GDO's surplus anti-air (concern 1) and contrasts with the Seeker's steady low damage.
+    - Raptor → **shoots air again (0852, reverts 0840)**: the Twister costs a Supply, so the Raptor is GDO's Supply-free AA; striker idea still open: homing, high damage per missile, slow reload, longest range (6), narrow arc. This drops GDO's surplus anti-air (concern 1) and contrasts with the Seeker's steady low damage.
     - Lancer → **decided (0838): beam ramps up on one target**, replacing damage by distance. Any break resets (0839). Open: ramp size and speed (numbers later).
     - Warden → **decided (0850)**: unguided antimatter torpedoes at air and ground; missile salvo removed.
     - Resulting square: Seeker generalist, Raptor anti-vehicle, Bike raider plus AA, Lancer sustained duelist.
