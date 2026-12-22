@@ -626,3 +626,8 @@
 - **A cherry-pick onto a rebased chain can differ from its source by hunks the chain already has** (ST1e's fmt of four
   of ST0's files, which ST0c had made too): compare the per-file diffs, not the patch-id alone.
 - **A brief written from a Python template**: grep it for `{{` and any leftover `{PLACEHOLDER}` before launching.
+- **No context limit for agents since 2026-12-22 (the user's choice):** agents finish their tasks; the 140k hand-off and
+  its successor (a fresh build of about 14 minutes, the code read again, a brief) are gone. `m6-common.md` says so, and
+  tells an agent whose context is compacted to read its brief again. The watchers run at 300k as a guard against a
+  runaway agent, and still report an idle one. Cost is calls × mean context, so a long task costs more per call: watch
+  the weekly limit, and go back to hand-offs if it bites.
