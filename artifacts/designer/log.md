@@ -3276,3 +3276,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Q0316 (0870) and Q0318 (0871) answered from docs.
 - 0872: Seeker Reload 6/32 s, cycle 0.5 s.
 - Q0317 answered (0873): Raptor burst 40 over 24 su.
+- 0874: Raptor burst 30 over 24 su; faster cycle pending.
