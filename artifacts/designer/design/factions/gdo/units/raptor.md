@@ -3,6 +3,8 @@ GDO light missile vehicle produced at the Factory — a Humvee-like wheeled vehi
 
 **Ground and air again** (user, 2026-12-22; it was ground only 2026-12-18 to 12-22, 0840, reverted): the **Twister costs a Supply**, so the Raptor is GDO's **Supply-free** anti-air vehicle. It **stays as designed**: guided (homing) missiles at both ground and air (user, 2026-12-22; the designer's anti-vehicle striker idea not taken).
 
+**Look** (user, 2026-12-22, for the Art Director; **look only**): **standard issue**: outer-zone **approved / licensed defence equipment built by private companies**. A Humvee-like wheeled vehicle with a missile launcher turret, within the GDO look (corporate, branded, standardized: factions/gdo/units/peacekeeper.md).
+
 ## Entity Type - Unit
 ## Faction - GlobalDefenseOrganization
 ## Produced at - Factory

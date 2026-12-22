@@ -13,6 +13,8 @@
 - **Raptor** (missiles, range 6, 60° turret): the Raptor wins at range; a Lancer that gets close, ideally outside the Raptor's turret arc, wins.
 - **Assault Bike** (mortar, range 5, MinRange 1): up close the Lancer is inside the mortar's minimum range, and its sliding movement dodges the slow shells.
 
+**Concept** (user, 2026-12-22, for the Art Director and as role intent): a **persistence hunter** in vehicle dogfights. It **commits to chasing enemies down**. It is **highly manoeuvrable in its ability to turn**, but **takes skilful piloting and prediction** to make use of its **drift** (DragMovement: low omnidirectional thrust, so it slides the way it was going while it turns: Placeholder stats). Look references: the **Look** line in its stats (the Millennium Falcon, less flat; Battlezone II's Warrior).
+
 ## Entity Type - Unit
 ## Faction - Colonists
 ## UnitBase - HoverVehicle (omnidirectional thrust, slidey; directional armor; double drag on Rugged terrain; systems/units.md > HoverVehicle)

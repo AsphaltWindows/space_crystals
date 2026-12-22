@@ -27,7 +27,7 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- None open (through Q0320, 2026-12-22).
+- Q0321 (not blocking): rejoin point proposal: 2 grid units ahead along the route from the nearest route point, chosen once, centre-line solid check.
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 

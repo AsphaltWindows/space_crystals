@@ -1,6 +1,8 @@
 # Assault Bike
 (user, 2026-11-25) Syndicate fast attack vehicle. The **fastest wheeled vehicle in the game**, with a **relatively wide turning radius** for a fast vehicle (and, being wheeled, it can't turn on the spot). Armed with a **mortar** (user; final 2026-12-22 after rockets were tried: Weapon history below): like the Grenadier's grenade (slow, dodgeable explosive projectile with area damage) but with **slightly longer range**. The mortar sits on a **turret with a narrow turn angle**: it can aim a little to either side of the bike's facing, but the bike must still roughly point toward its target. **Ground only** (user, 2026-12-22: shooting air didn't make thematic sense for it); can Attack Ground.
 
+**Look** (user, 2026-12-22, for the Art Director; **look only**): a **Tron-style bike**: **very streamlined**, with **thick wheels** and a **mounted mortar**. The rider wears a **sleek motorcycle suit** (**no exoskeleton**). Its in-world purpose: **quick, stealthy reconnaissance** and **assault of abandoned positions**.
+
 ## Entity Type - Unit
 ## Faction - TheSyndicate
 ## UnitBase - WheeledVehicle (exits only through Tier 2+ Tunnels)
