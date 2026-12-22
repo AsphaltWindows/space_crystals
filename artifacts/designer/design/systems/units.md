@@ -293,6 +293,17 @@ Considerations the user wants kept in mind (not rules):
     - **Braking** (effective): Assault Bike >> Raptor > Seeker >>> Lancer (**floaty**).
     - **Turning radius** (larger = wider turns): Assault Bike >> Raptor > Seeker (Lancer: n/a).
   - Readings (designer): the **Bike** is the quickest in everything forward (speed, getting up to speed, stopping) but turns widest and reverses slowest, though it gets to its low reverse speed quickly; the **Seeker** reverses fastest and turns tightest; the **Lancer** is fast once going but slow to get going and very slow to stop (it drifts).
+  - **Movement numbers** (user, 2026-12-22: the designer's proposal, sped up about 20% "in both directions" at the user's request, reverse raised by the user so things "shouldn't be that much slower going in reverse"):
+
+    | | Assault Bike | Raptor | Seeker |
+    |---|---|---|---|
+    | Top speed | 384 su/s | 288 su/s | 288 su/s |
+    | To top speed | 0.4 s | 0.8 s | 1.0 s |
+    | Stop from top speed | 0.2 s | 0.4 s | 0.6 s |
+    | Top reverse speed | 160 su/s | 224 su/s | 256 su/s |
+    | To reverse top | 0.0625 s | 0.4 s | about 0.67 s |
+
+    **Lancer**: top speed 320 su/s, **2 s to reach it** (user); its thrust split and drag: to set. **Turning radii**: unchanged for now (Bike 128, Raptor 80, Seeker 64 su), to confirm.
 - **Toughness** (user, 2026-12-22): MaxHP **Raptor 130** > **Seeker 115** > **Assault Bike 85**; **Lancer 85 HP + 20 Shields**. PointArmor 1 each (unchanged so far); FullArmor follows the area rule (systems/units.md > FullArmor).
 - **Damage** (user, 2026-12-22): **Seeker 5 per bullet** (can't miss), one every **0.5 s** (the Militant's phases with Reload 6/32 s; 10 per second); **Raptor: homing area damage, 30 over a 24 su radius**, one missile every **1.75 s** (Aim 0.375, Firing 0.125, Cooldown 0.25, Reload 1.0); **Assault Bike: non-homing area damage, 80 over its 48 su blast every 2 s, with a quite short Aim** (the mortar); **Lancer: ramps per uninterrupted hit, 1, 2, 3, …, no cap, one hit every 0.75 s**.
 - **Range** (user, 2026-12-22; grid units, on the infantry ladder, systems/units.md > Infantry relationships > Base range and speed tiers > Ranges): **Assault Bike 6** (as the Slinger (Missile); still longer than the Grenadier's 5) > **Raptor 5** (as the Grenadier and Gunner) > **Seeker 4** (as the Guard and the Rifle forms) > **Lancer 2** (as the Agent; it must close in).
