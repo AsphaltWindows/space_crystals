@@ -3284,3 +3284,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0879: Bike shell 640 su/s.
 - 0880: Raptor missile 728 su/s.
 - 0881: Bike/Raptor/Seeker movement numbers; Lancer thrust and radii pending.
+- 0882: Lancer thrust 384/96, drag 1.5/s (320 su/s in 2 s).
