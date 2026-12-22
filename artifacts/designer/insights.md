@@ -27,9 +27,7 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- Q0316: eject check unreachable.
 - Q0317: Raptor burst radius.
-- Q0318: Lancer attack line.
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
