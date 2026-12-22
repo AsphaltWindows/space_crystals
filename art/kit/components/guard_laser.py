@@ -13,9 +13,9 @@ amber, the upright windows framed in a dim amber rim (the views' lit frame), a d
 grooves show no daylight; seven flat fins round a dark core, four tall,
 then three lower toward the lens (the user: stepped); a plain chamfered block; a plain ring, a knurled collar, the
 lens housing with its bright rim and the red lens: a hot centre, a lighter middle ring (#ff8a84, out to 0.56 su),
-the red, a darker red ring. ONE red tube along the underside
-of the outer side (-Y; the new other-side, top and front views add a second one on the inner side: wrong), bright
-metal caps at its ends; under everything a dark rail from the socket's front ending in a lug angled down, a bolt in its side. On the outer
+the red, a darker red ring. A red tube low along each side, bright metal caps at its ends (the other-side and top
+views draw the inner one; the painting and the side view show only the outer side, which hides it; the user,
+2026-12-22: on both sides); under everything a dark rail from the socket's front ending in a lug angled down, a bolt in its side. On the outer
 side, low on the receiver's rear, two hose connectors; the ribbed hoses leave them backward and down, as the painting
 draws them (toward the hip and the pack: the assembly continues them, `hose_to`). The side view draws only the
 connectors' stubs, the three-quarter view the hoses looping down and back under the rear, the other-side, top and
@@ -26,13 +26,13 @@ steel with a light scuffed line on every edge. The steel keeps its value; its be
 su) are a lighter worn steel (#78746c, between the faction's `edge` and `bright`): close-up grey p95 about 92 and
 p99 about 126 against the views' 100 and 132, the body's grey median at native 59 (the faction's `bright` there gave
 p95 98, p99 130 and a median of 61). Large flat faces are marked sharp against their bevels (an area-ratio rule), so
-they stay flat. The red tube stays one flat red: a hot-centre gradient turns it pink at native size.
+they stay flat. The red tubes stay one flat red: a hot-centre gradient turns it pink at native size.
 
 Departures: the cells' windows are recessed only 0.05 su and the slanted cell sits 0.03 su under its slope, so they
 show from the game camera's height (a deeper recess hides them at 53 degrees). The hoses are 0.3 to 0.35 su in
 radius (thicker than painted against the laser) so they hold as a line at native size. At native size (1 px per su) the
 cradle reads as a warm amber-brown smear with one orange pixel at the slanted cell, as the painting itself does when
-reduced to that size; the tube reads as a line of 5 to 7 red pixels from the outer side. Hose 0 ends 0.3 su shorter than drawn, so its
+reduced to that size; each tube reads as a line of red pixels from its own side (counts in the round's report). Hose 0 ends 0.3 su shorter than drawn, so its
 free end never splits off as a lone pixel (180 degrees); the assembly's `hose_to` replaces both free ends.
 
 Measures: the kit's laser (art/kit/syndicate.py `laser()`, fitted to the figure in the painting) is the scale
@@ -44,7 +44,7 @@ Along the length (su, the frame below): rear edge -4.7; the socket's block to -2
 -1.69, -1.13, the slope from (0.03, 2.23) to (0.73, 1.36); fins centred at 1.16, 1.84, 2.52, 3.2 (top 1.52) and 3.84, 4.48, 5.16 (top 1.18), the core under
 them stepped with them; the block 5.5 to 7.55 (top 1.05); the ring to 7.82, the knurled collar to 8.68 (radius
 1.24), the housing to 9.62 (1.1), the lens's face 9.8; the rail -3.6 to 6.5 (bottom -1.81, the side view's flat bottom), the lug to 7.62 (-2.07);
-the tube 0.4 to 6.45 at z -0.9 (radius 0.2), its caps to -0.23 and 7.1. Measured against the side view: the
+the tubes 0.4 to 6.45 at y -1.47 and 1.47, z -0.9 (radius 0.2), their caps to -0.23 and 7.1. Measured against the side view: the
 silhouette's top and bottom within 0.1 su from end to end, the fins' edges within 0.04.
 
 The laser's own frame: +X toward the lens, +Z up, +Y its left (the inner side, toward the body); base su. The origin
@@ -79,7 +79,7 @@ BZ = -0.22                       # the lens's axis, below the forearm's
 WRIST = (0.0, 0.0, 0.0)          # the right wrist, on the forearm's (the socket's) axis
 GRIP = (1.2, 0.0, 0.0)           # the right fist, inside the receiver
 MUZZLE = (9.8, 0.0, BZ)          # the contract's `muzzle` point: the lens's domed face
-TUBE_Y, TUBE_Z = -1.47, -0.9     # the red tube's axis (outer side, low)
+TUBE_Y, TUBE_Z = 1.47, -0.9      # the red tubes' axes, at y -TUBE_Y (outer side) and +TUBE_Y (inner), low
 FINS_TALL = (1.16, 1.84, 2.52, 3.2)   # the fins' middles (the side view): four tall, 0.56 thick
 FINS_LOW = (3.84, 4.48, 5.16)         # then three lower, 0.48 thick
 HOSE_PORTS = [((-3.68, -1.8, -1.14), (0.0, -1.0, 0.0)), ((-2.82, -1.8, -1.14), (0.0, -1.0, 0.0))]
@@ -308,15 +308,16 @@ def _lens():
 
 
 def underside():
-    """The rail and its lug; the red tube along the outer side with its caps; the hose connectors."""
+    """The rail and its lug; a red tube along each side with its caps; the hose connectors (outer side)."""
     rail = [(-3.6, -1.46), (-3.6, -1.72), (-3.51, -1.81), (6.48, -1.81), (6.82, -2.07), (7.22, -2.07), (7.62, -1.46)]
     out = [_tint(prism(rail, 2.4, 0.08), STEEL)]
     for s in (1, -1):
         out.append(_tint(_cyl_y(s * 1.18, s * 1.27, 0.14, 7.0, -1.84, segs=12), EDGE))   # the lug's bolt
-    out.append(_tint(_cyl(0.4, 6.45, 0.2, y=TUBE_Y, z=TUBE_Z, segs=18), RED))
-    for x0, x1 in ((-0.23, 0.48), (6.38, 7.1)):
-        out.append(_tint(_cyl(x0, x1, 0.28, y=TUBE_Y, z=TUBE_Z, segs=18), BRIGHT))
-        out.append(_tint(_cyl(x0 + 0.12, x0 + 0.17, 0.295, y=TUBE_Y, z=TUBE_Z, segs=18), EDGE))
+    for ty in (-TUBE_Y, TUBE_Y):                             # the outer tube and its mirror on the inner side
+        out.append(_tint(_cyl(0.4, 6.45, 0.2, y=ty, z=TUBE_Z, segs=18), RED))
+        for x0, x1 in ((-0.23, 0.48), (6.38, 7.1)):
+            out.append(_tint(_cyl(x0, x1, 0.28, y=ty, z=TUBE_Z, segs=18), BRIGHT))
+            out.append(_tint(_cyl(x0 + 0.12, x0 + 0.17, 0.295, y=ty, z=TUBE_Z, segs=18), EDGE))
     for (x, y, z), _ in HOSE_PORTS:                          # the connectors, out of the outer side
         out.append(_tint(_cyl_y(-1.1, -1.62, 0.42, x, z), STEEL))       # its base, sunk into the bottom chamfer
         out.append(_tint(_cyl_y(-1.6, y, 0.4, x, z), EDGE))            # the ring the hose (0.35) seats in
