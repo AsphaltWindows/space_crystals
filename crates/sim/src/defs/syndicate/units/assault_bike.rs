@@ -51,17 +51,18 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
         attack: Some(AttackAttrs {
             // CanTargetGround is derived (`crate::combat::can_target_ground`).
             attack_type: AttackType::DoublyDisjointed,
-            target_domain: TargetDomain::Ground,
-            // TargetType AoE, its blast its TargetDomain's (`systems/combat.md > AoEDamage`), as the Grenadier's.
+            target_domain: TargetDomain::Universal,
+            // `systems/combat.md > AoEDamage`. The blast keeps the domain of what the rocket was fired at, as the
+            // Rocketman's.
             target_type: TargetType::AoE {
-                radius: 48.0 / SU_PER_GU,
-                blast: BlastDomain::Attack,
+                radius: 40.0 / SU_PER_GU,
+                blast: BlastDomain::Target,
             },
             damage: 120.0,
             range: 6.0,
             // A stationary Bike clear of its blast (`factions/syndicate/units/assault_bike.md > Placeholder stats`).
             min_range: 1.5,
-            projectile_speed: Some(per_sec(128.0)),
+            projectile_speed: Some(per_sec(896.0)),
             aim_ticks: secs(0.5),
             firing_ticks: secs(0.125),
             cooldown_ticks: secs(0.25),
@@ -131,20 +132,20 @@ mod tests {
         let turret = unit.turret.expect("a turret");
         assert!((turret.turn_angle.to_degrees() - 40.0).abs() < 1e-4, "a 40° cone");
         assert!((turret.turn_rate.to_degrees() - 4.0).abs() < 1e-4, "8° a tick");
-        let attack = unit.attack.expect("its mortar");
+        let attack = unit.attack.expect("its rockets");
         assert_eq!(
             (attack.attack_type, attack.target_domain),
-            (AttackType::DoublyDisjointed, TargetDomain::Ground)
+            (AttackType::DoublyDisjointed, TargetDomain::Universal)
         );
         let blast = TargetType::AoE {
-            radius: 0.75,
-            blast: BlastDomain::Attack,
+            radius: 0.625,
+            blast: BlastDomain::Target,
         };
         assert_eq!((attack.target_type, attack.damage), (blast, 120.0));
-        assert_eq!(0.75 * SU_PER_GU, 48.0, "48 space units");
+        assert_eq!(0.625 * SU_PER_GU, 40.0, "40 space units");
         assert_eq!(
             (attack.range, attack.min_range, attack.projectile_speed),
-            (6.0, 1.5, Some(4.0))
+            (6.0, 1.5, Some(28.0))
         );
         assert_eq!(timings(&attack), ((16, 4, 8, 68), 96), "one round per 48 frames");
         assert!(can_target_ground(attack.attack_type));

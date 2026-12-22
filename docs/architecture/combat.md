@@ -553,7 +553,7 @@ ticks spent in it. Hashed and serialized like all state.
   readings): now it can't aim from where it stands, and repositions first, straight on (a vehicle backs up only on the
   Reverse order) until the target lies beyond by the margin and its weapon's MinRange, from where it comes round to rest
   beyond that (*Behaviours*). An Attack Ground's location takes the same rules (under the literal rule the Bike circled
-  a location in range far out of its arc for good, halting once a lap), and the Bike's mortar has a MinRange of a grid
+  a location in range far out of its arc for good, halting once a lap), and the Bike's rocket has a MinRange of a grid
   unit and a half, so that a Bike at rest is never within its own round's blast (one that fires while moving can drive
   into it and take its share; `factions/syndicate/units/assault_bike.md > Placeholder stats`). **In 5a**, right after
   the base's behaviour, the turret's own (`orders/turret.rs::run`): it keeps a lock its base engages; any other it keeps

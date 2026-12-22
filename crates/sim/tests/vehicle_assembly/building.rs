@@ -101,10 +101,10 @@ fn a_tier_2_tunnel_builds_it_for_250_in_960_frames() {
     assert_eq!(gate(&t, P1, train_bike(site)), Ok(()));
 }
 
-/// With armour 6/54, regenerating 1%/s: player 2's Bike throws its mortar at the ground over player 1's Vehicle
-/// Assembly, which player 2 can't see (an Attack Ground). Each round, its 48 su circle wholly over the 3 × 3, does its
+/// With armour 6/54, regenerating 1%/s: player 2's Bike throws its rocket at the ground over player 1's Vehicle
+/// Assembly, which player 2 can't see (an Attack Ground). Each round, its 40 su circle wholly over the 3 × 3, does its
 /// 120 less the FullArmor of 54 scaled by the share of the Assembly the circle covers (`systems/combat.md > AoEDamage`:
-/// FullArmor × (unit overlap area / unit total area)), 120 − 54 × 7238.2 / 36864, about 109.4; and in every tick
+/// FullArmor × (unit overlap area / unit total area)), 120 − 54 × 5026.5 / 36864, about 112.64; and in every tick
 /// without a blast the Assembly regains 0.1875 HP, 1% of its 600 a second, under fire too. Its thrower called off, it
 /// climbs back to its full 600.
 #[test]
@@ -115,9 +115,9 @@ fn it_takes_its_armours_share_of_a_blast_and_regenerates_1_percent_a_second() {
     let thrower = id(next_id(&t));
     t.spawn_unit_at(2, BIKE, P2, centre - Vec2::new(300.0, 0.0));
     t.at(3, P2, order(&[thrower], OrderKind::AttackGround(centre)));
-    let circle = PI * 48.0 * 48.0;
+    let circle = PI * 40.0 * 40.0;
     let blast = 120.0 - 54.0 * circle / (192.0 * 192.0);
-    assert!((blast - 109.4).abs() < 0.01, "{blast}");
+    assert!((blast - 112.64).abs() < 0.01, "{blast}");
     let (mut blasts, mut regenerated) = (0, 0);
     let mut last = hp(&t, VA);
     run_checked(&mut t, 3);
