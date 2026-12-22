@@ -3250,3 +3250,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Q0310 answered (0844): Hold queueable, never completes (as BW); jitter example now Stop+Shift-Move.
 - Q0311 answered (0845): any set-off uses the jitter mark.
 - Q0313 answered (0846): expansions inside own Tunnel Area, that Tunnel's tier; Tunnels priced as in game.
+- 0847: Arena Laser Turret needs a Tunnel (replaces Q0299 pt 2).
