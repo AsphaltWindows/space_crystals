@@ -3290,3 +3290,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0885: Lancer turn 240°/s, thrust 448/32, per-frame controls, optimal-path moves.
 - 0886: all DragMovement units share Lancer pathing.
 - 0887: pathing per locomotion type; vehicle turn waypoints (Q0320 part).
+- 0888: two kinds of re-path (rejoin further ahead / full); lane shifts are deviations. Q0320 closed.
