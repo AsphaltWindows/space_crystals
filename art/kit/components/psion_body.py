@@ -11,7 +11,8 @@ shoulders, narrow hips) in the dark violet suit, with pearl-white armour:
   collarbone down to a point at the breastbone, a player-colour strip down the belly in three rows of two (dark
   grooves between); a back plate with a player-colour V; a high dark collar;
 - a dark belt with a buckle, a short skirt of three tiers of pearl plates (tassets) from under the belt over the hips
-  and the tops of the thighs, closed in front, open behind between two stacks over the seat for the tail;
+  and the tops of the thighs, closed in front, open behind between two stacks over the seat for the tail, one short
+  plate over the tail's root under the belt (the user, 2026-12-22), the tail coming out from under it;
 - pearl bracers on the outside of the forearms, dark gloves; a pearl plate on the outside of each thigh, a round
   knee cap, a shin guard wrapping the front and the outside of the shin, pearl boots on dark soles under a cuff.
 Player colour (style_guide.md > Colonists, briefs/psion.md > Materials): the guards' bands and laces, the chest V and
@@ -60,6 +61,11 @@ For the assembly (not built here):
   arms and legs are posed (in the assembly's own frame loop), or the guards lag a frame behind the arms.
 - Use the Psion's own stance (build's `stand`), not biped.stance.
 - colonist_tail's pearl ring (z 18.65-20.55 at x -1.75) cuts through the belt's back; the views show none: drop it.
+- The tail (colonist_unit.tail_build) clears the short plate (it rides on the joint `tail`: 0.1 su) and both stacks
+  (REAR_END) at the idle and in every frame of the assembly's run with no turn of its own (checked with
+  `build(..., tail=True, unit_run=k)`; least 0.18 su, but 0.03 in frame 1, where the right half swings back 27
+  degrees with the trailing thigh): the assembly's TAIL_LEFT is no longer needed; a TAIL_GIVE of 0.1 degree per
+  degree of that swing (-2.7 in frame 1) gives 0.2.
   The tail's skin is M['skin'] #5d6480; the head and neck use #4a5878 (`psion_body_skin`): one of them should change.
 - The glaive's hands: `build(..., fist=True)` gives fists (the hands' elements set back with the arms).
 - The skirt's left flap laps over the right; in the run's frame 5 the right thigh, swung forward, shows below the
@@ -643,6 +649,17 @@ SKIRT = [(19.7, 17.5, (1.9, 2.75), (3.0, 3.6)), (17.8, 16.1, (2.75, 3.35), (3.45
          (16.4, 14.6, (3.2, 3.68), (3.6, 3.95))]      # the top tier reaching up under the belt
 SKIRT_X = -0.05
 SEAMS = (0, 21, 56, 92, 124, 158)
+REAR_END = {'l': (157.0, 154.0, 151.0), 'r': (151.0, 147.0, 144.0)}   # where each tier's rear stack ends, degrees
+# round from the front (the back view, the idle: the stacks' inner edges at |y| 1.7, 1.8, 2.0, 2.2 on the left at z
+# 18.5, 17.5, 16.5, 15.0 and 1.3, 1.5, 1.7, 2.0 on the right, the gap a little to the right where the tail comes out
+# through it)
+# The short plate over the tail's root, between the stacks (the user, 2026-12-22: "shorter armor plate on top of the
+# tail"): one tier from the belt's middle down to above where the tail leaves the seat, flaring out over the tail's
+# root (rest z, its back's radius round SKIRT_X and its side's; the tail's back at the idle 0.1 su inside it), its
+# ends at TAIL_PLATE_ANGLES, lapping over the stacks' top tiers; it rides on the tail's joint, so the tail's swing
+# carries it.
+TAIL_PLATE = [(20.25, 2.18, 2.45), (20.0, 2.53, 2.8), (19.6, 2.85, 3.1), (19.2, 3.1, 3.35), (18.7, 3.28, 3.5)]
+TAIL_PLATE_ANGLES = (155.0, 205.0)
 OVERLAP = 1.5                 # degrees each plate laps over its neighbours
 FRONT_LAP = 12.0              # degrees the left's middle plate laps over the right's (the front closed as they part)
 SIDE_LAP = 8.0                # degrees the first side plate reaches in under the flap's drawn-up edge
@@ -691,7 +708,7 @@ def skirt(M, side):
     for i, (zt, zb, (ft, lt), (fb, lb)) in enumerate(SKIRT):
         flap_up = PROUD * (2 if s > 0 else 1)
         for part, (a0, a1), up in (('f', (SEAMS[0] - (FRONT_LAP if s > 0 else 0.0), SEAMS[2] + OVERLAP), flap_up),
-                                   ('r', (SEAMS[2] - SIDE_LAP, SEAMS[-1]), 0.0)):
+                                   ('r', (SEAMS[2] - SIDE_LAP, REAR_END[side][i]), 0.0)):
             prof = [(0.0, ft + up, lt + up, SKIRT_X), (1.0, fb + up, lb + up, SKIRT_X)]
             if s < 0:
                 a0, a1 = -a1, -a0
@@ -707,7 +724,7 @@ def skirt(M, side):
             above = SKIRT[i - 1][1]
             shade = [(0.0, ft + 0.3, lt + 0.3, SKIRT_X), (1.0, fb + 0.3, lb + 0.3, SKIRT_X)]
             lap = FRONT_LAP if s > 0 else 0.0
-            for part, (a0, a1) in enumerate(((SEAMS[0] - lap, SEAMS[2] + OVERLAP), (SEAMS[2] - SIDE_LAP, SEAMS[-1]))):
+            for part, (a0, a1) in enumerate(((SEAMS[0] - lap, SEAMS[2] + OVERLAP), (SEAMS[2] - SIDE_LAP, REAR_END[side][i]))):
                 if s < 0:
                     a0, a1 = -a1, -a0
                 o = L.shell(f'skirt_step_{side}{i}{part}', M['psion_body_step'], (0, 0, zt), (0, 0, zb), shade, a0, a1,
@@ -717,6 +734,15 @@ def skirt(M, side):
                     _lift_flap(o, s)
                 out.append(o)
     return out
+
+
+def tail_plate(M):
+    """The short plate over the tail's root (TAIL_PLATE), to hang on the joint `tail`."""
+    z0, z1 = TAIL_PLATE[0][0], TAIL_PLATE[-1][0]
+    prof = [((z0 - z) / (z0 - z1), rf, rl, SKIRT_X) for z, rf, rl in TAIL_PLATE]
+    o = L.shell('skirt_back', M['psion_body_pearl'], (0, 0, z0), (0, 0, z1), prof, *TAIL_PLATE_ANGLES, 0.2, na=16,
+                nl=8, crisp=L.BEVEL, dip=0.03)
+    return [_clean(o)]
 
 
 # -- the body -----------------------------------------------------------------------------------------------------
@@ -756,10 +782,25 @@ def stance(sk, arms=ARMS, ankles=ANKLES):
     follow(sk)
 
 
-def build(sk, M, stand=False, run=None, speed=192.0, fist=False):
+def _unit_feet(U, speed=192.0):
+    """The assembly's feet for colonist_unit.run_legs (psion_unit.foot_table: the Legionnaire's run at `speed`)."""
+    from kit.components import colonist_unit as CU
+    f = speed / CU.SPEED
+    table = [None if e is None else (e[0] * f, e[1], e[2]) for e in CU.FOOT]
+    places = CU.stride_places(speed)
+    step = (places[7] - places[6]) / (U.k / geo.SU)
+    table[6] = (CU.PLANT_MID + step / 2, 0.0, 0)
+    table[7] = (CU.PLANT_MID - step / 2, 0.0, 0)
+    return table
+
+
+def build(sk, M, stand=False, run=None, speed=192.0, fist=False, tail=False, unit_run=None, tail_yaw=0.0):
     """The body on the skeleton `sk` (rest pose): every mesh hung on its joint; returns them. `stand`: then stand it
     as the views do (`stance`). `run`: or pose it in that frame (0-7) of the biped's run at `speed` su/s (a check of
-    the skirt's follow). `fist`: the hands closed (to hold the glaive)."""
+    the skirt's follow). `fist`: the hands closed (to hold the glaive). Checks of the assembly (not part of the
+    component): `tail`, the assembly's tail on it (colonist_unit.tail_build in the Psion's skin, no ring); `unit_run`,
+    that frame (0-7) of the assembly's run (colonist_unit's legs and tail swing); `tail_yaw`, the tail turned that many
+    degrees about the vertical (the assembly's TAIL_LEFT)."""
     U = sk.u
     set_back(sk)
     for name, at, parent in JOINTS:
@@ -829,6 +870,8 @@ def build(sk, M, stand=False, run=None, speed=192.0, fist=False):
 
         hang(guard(M, side), f'guard_{side}')
         hang(skirt(M, side), f'skirt_{side}')
+        if s > 0:
+            hang(tail_plate(M), 'tail')
 
         leg = field(U, 'leg_' + side, leg_elems(side))
         put(f'thigh_{side}', cut(leg, lambda c, z=kn[2]: c.z > z - CB.LIMB_OVERLAP), suit, f'hip_{side}')
@@ -850,11 +893,29 @@ def build(sk, M, stand=False, run=None, speed=192.0, fist=False):
         for v in sole.verts:
             v.co.z = max(v.co.z, 0.0)
         put(f'sole_{side}', sole, suit, f'ankle_{side}')
+    if tail:
+        import bpy
+        from kit.components import colonist_unit as CU
+        for o in CU.tail_build(sk, dict(M, skin=M['psion_body_skin'])):
+            if o.name.split('.')[0] == 'tail_collar':       # the pearl ring: none on the Psion
+                me = o.data
+                bpy.data.objects.remove(o, do_unlink=True)
+                bpy.data.meshes.remove(me)
+            else:
+                out.append(o)
     if stand:
         stance(sk)
+    elif unit_run is not None:
+        from kit.components import colonist_unit as CU
+        yaw = CU.run_legs(sk, unit_run, _unit_feet(U, speed))
+        if tail:
+            CU.tail_swing(sk, unit_run, yaw)
+        follow(sk)
     elif run is not None:
         biped.run_legs(sk, run, 0.0, speed)
         for side, s in biped.SIDES:
             sk.turn('shoulder_' + side, (1, 0, 0), s * ARMS[0])
         follow(sk)
+    if tail and tail_yaw:
+        sk.turn('tail', (0, 0, 1), tail_yaw)
     return out
