@@ -5215,5 +5215,6 @@ Last triaged: 0610.
 | 0874 **Raptor burst damage 30 (replaces 0873's 40)** | **queued** in **LV1** (triaged 2026-12-22): Damage 30; its check as a test (about 9.5 to a lone light infantry unit hit squarely) | none |
 | 0875 **Raptor cycle 1.75 s: longer Aim, shorter Reload** | **queued** in **LV1** (triaged 2026-12-22): Aim 0.375 s, Firing 0.125 s, Cooldown 0.25 s, Reload 1 s (56 ticks); its check as a test (a missile every 1.75 s) | none |
 | 0876 **Upgrades start the damage ramp at a larger number** | **queued** in **DR1** (triaged 2026-12-22): answers Q0319: start + bonus + step × (hits − 1), at most the cap, for both units; its check as a test (a Demolisher at Energy Weapons level 2) | none |
+| 0877 **Assault Bike mortar 90 every 3 s; Lancer hits every 0.75 s** | **queued** (triaged 2026-12-22): the Bike's Damage 90 and its phases in seconds in **LV1**; the Lancer's cycle of 0.75 s (Reload 0.5625 s) in **DR1**; their checks as tests | none |
 | 0014 GDO Airfield and aircraft | **done** (audit 2026-12-12: M6-GH1 `0cf082c4`; `tests/airfield`). Was: queued (Later: air) | |
 | Q0315 | Re-planning on deviation: the tolerance (8 su) and the small/large boundary (2 GU, or terrain or a structure in the way): a proposal, as 0842 asked | no: ST2 proceeds on the proposal | **open** | answered by 0849 (the proposal, the boundary at 1 GU, 64 su; in **ST2**) |
