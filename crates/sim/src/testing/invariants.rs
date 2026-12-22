@@ -451,7 +451,14 @@ impl Invariants {
             // A walker's stride steps up to its longest part's share of the cycle's distance in a tick, give or take
             // its grain.
             let peak = unit.movement.stride_peak();
-            let step = max_speed * peak * if drag { 1.0 } else { mover.speed_factor }
+            // A stride's cycle that isn't a whole number of ticks, an Augmentation's or a mode's speed making it so,
+            // carries its leftover into the next stride's first tick.
+            let carry = match o.movement(sim.research()) {
+                Some(m) if m.stride_carry_allowance() > 1.0 => m.stride_carry_allowance(),
+                _ if unit.movement.stride_grain() > 0.0 && mover.speed_factor != 1.0 => 2.0,
+                _ => 1.0,
+            };
+            let step = max_speed * peak * carry * if drag { 1.0 } else { mover.speed_factor }
                 + unit.movement.stride_grain()
                 + gliders::push_allowance(o)
                 + burst.unwrap_or(0.0);

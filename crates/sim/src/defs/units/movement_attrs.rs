@@ -106,6 +106,19 @@ impl MovementAttrs {
         }
     }
 
+    /// How many times a tick's step the first tick of a stride may cover: a StrideMovement unit whose cycle isn't a
+    /// whole number of ticks carries the time left over at a stride's end into the next stride's first tick, less
+    /// than one tick (`systems/units.md > StrideMovement > Rules`); 1 otherwise.
+    pub fn stride_carry_allowance(&self) -> f32 {
+        match self {
+            MovementAttrs::Stride { stride_cycle, .. } => {
+                let ticks = stride_cycle * crate::units::TICKS_PER_SECOND as f32;
+                if (ticks - ticks.round()).abs() > 1e-3 { 2.0 } else { 1.0 }
+            }
+            _ => 1.0,
+        }
+    }
+
     /// How far a tick's step may be off its share of the cycle's distance, space units: a StrideMovement unit's steps
     /// are multiples of [`STRIDE_STEP_GRAIN`] (each end of a step rounded to it); 0 for every other model.
     pub fn stride_grain(&self) -> f32 {

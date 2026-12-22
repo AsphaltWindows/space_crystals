@@ -765,7 +765,7 @@ fn turn_while_sliding(
 pub(crate) fn stand(mover: &mut Mover) {
     mover.velocity = Vec2::ZERO;
     // A StrideMovement unit sets off again at its stride's first step.
-    mover.stride = 0.0;
+    mover.end_stride();
     mover.locomotion = Locomotion::Stationary;
     mover.orientation = Orientation::Maintaining;
 }

@@ -8,7 +8,7 @@
 
 use glam::Vec2;
 
-use super::collide::{Moved, World};
+use super::collide::{Moved, World, turned_90};
 use super::drag::Terms;
 use super::model::Model;
 use super::stride;
@@ -16,7 +16,7 @@ use super::{Chased, stand, stuck, turn_rate, wait, yielding};
 use crate::defs::MovementAttrs;
 use crate::ids::ObjectId;
 use crate::math;
-use crate::mover::{Locomotion, MoveGoal, MoveStatus, Mover, Orientation, PathState};
+use crate::mover::{Locomotion, MoveGoal, MoveStatus, Mover, Orientation, PathState, Side};
 use crate::units::{SU_PER_GU, Tick};
 
 /// How near its goal a unit that no step lands on has arrived, in su: rounding only. Placeholder (not in the design:
@@ -120,9 +120,15 @@ pub(super) fn step_unit_on(
 /// - **Steering target**: the path's waypoint `Mover::next`. A waypoint within one step is passed without being
 ///   touched; the staggered check in phase 5c moves on to the farthest waypoint in sight.
 /// - **Facing** (`systems/combat.md > LocomotionOrientationConstraints[TurnRateMovement]`): the unit turns towards the
-///   steering target, at most TurnRate per tick, and moves only once it faces it. Every unit turns 180° per tick, so
-///   its turn always completes. The facing follows the path, not a sidestep. The angle turned goes to `turned`: the aim
-///   in phase 5e has only the rest of the tick's TurnRate ([`super::Turns`]). A DragMovement unit (`systems/combat.md >
+///   steering target, at most TurnRate per tick, and moves only once it faces it. The facing follows the path, not a
+///   sidestep. The angle turned goes to `turned`: the aim in phase 5e has only the rest of the tick's TurnRate
+///   ([`super::Turns`]). A StrideMovement unit (`systems/units.md > StrideMovement > Rules`, Turning only between
+///   strides) never turns in the middle of a stride: each step goes along the facing the stride set off with, round
+///   nothing ([`World::straight_on`]), to the cycle's end or a stop: the stop chosen as it set off (the end of a
+///   contact step aside, its goal, or a corner if stopping on it is quicker, [`stride::corner`]), or a step cut to
+///   nothing. At a joint, standing or between two strides, it turns towards the step the steering rules give it (the
+///   lane a whole stride ahead, the contact step's end), standing until that is within one tick's turn; in the tick
+///   it is, it turns onto it and takes the stride's first step. A DragMovement unit (`systems/combat.md >
 ///   LocomotionOrientationConstraints[DragMovement]`) turns as it moves and never stands to turn. A Silhouette that
 ///   turns with the facing turns only as far as it stays free (`World::turn`), and then moves in its turned shape; a
 ///   turn cut short is a blocked move, and the unit creeps on ([`creep_on`]). A FixedTurnRadiusMovement unit turns by
@@ -186,10 +192,10 @@ fn follow(
     world.counters.steered += 1;
     // A vehicle whose Silhouette turns scrapes round walls at a creep that the stuck clock counts (`stuck::after_move`).
     let scrapes = matches!(model, Some(Model::Wheeled(_) | Model::Tracked(_)));
-    // A StrideMovement unit's step is its stride's for this tick, and the tick moves it on in its cycle, whatever of
-    // the step it gets to take: the rhythm runs on (`super::stride`).
-    let phase = mover.stride;
-    let step = stride::take(movement, mover);
+    // A StrideMovement unit's step is its stride's for this tick; the step it makes moves it on in its cycle, whatever
+    // of the step it gets to take: the rhythm runs on (`super::stride`). A unit that only turns doesn't move it on.
+    let walker = matches!(movement, MovementAttrs::Stride { .. });
+    let mut step = stride::upcoming(movement, mover);
     let last_index = mover.path.len().saturating_sub(1);
     if mover.way {
         // A way its behaviour handed it, planned for the turns the unit makes (`Mover::way`): it passes each waypoint
@@ -237,6 +243,30 @@ fn follow(
     };
     let to = target - *pos;
     let dist = to.length();
+    // `systems/units.md > StrideMovement > Rules` (Turning only between strides): in the middle of a stride a walker's
+    // step goes along its facing, trimmed to the stride's stop, and to its goal within the step. On its stop or past
+    // it, the stride stops, which takes no time: the walker stands at a joint, and may turn and set off in this tick.
+    let mut stride_end = None;
+    if walker && mover.stride != 0.0 {
+        let ahead = math::facing_vector(*facing);
+        let mut end = mover
+            .stride_stop
+            .and_then(|stop| stride::trimmed(*pos, ahead, step, stop));
+        if usize::from(mover.next) == last_index
+            && dist <= step
+            && let Some(at) = stride::trimmed(*pos, ahead, step, target)
+            && end.is_none_or(|end| pos.distance(at) < pos.distance(end))
+        {
+            end = Some(at);
+        }
+        if end.is_some_and(|end| end.distance(*pos) <= 1e-3) {
+            mover.end_stride();
+            step = stride::upcoming(movement, mover);
+        } else {
+            stride_end = end;
+        }
+    }
+    let mid_stride = walker && mover.stride != 0.0;
     // The forward loop: a wheeled unit steers straight on while its waypoint lies inside its turning circle. Not on a
     // way its behaviour handed it (`Mover::way`): it turns at full lock for a waypoint on the way, its end too, which
     // lies on the circle the way was planned for or just inside, and passes it close by ([`passed`]); a loop to its
@@ -248,12 +278,11 @@ fn follow(
         _ => (to, false),
     };
     let mut turning = false;
-    // A StrideMovement unit whose turn this tick falls short steps along its new facing: it walks the curve.
-    let mut walks_curve = None;
     // The locomotion a model drove by, where it isn't Moving.
     let mut locomotion = None;
-    // A unit with momentum turns towards the step it takes, once the rules have given it (`Drag::drive`).
-    if dist > 0.0 && model.is_none() {
+    // A unit with momentum turns towards the step it takes, once the rules have given it (`Drag::drive`). A walker
+    // turns at a joint only, towards the step the rules give it (below).
+    if dist > 0.0 && model.is_none() && !walker {
         let wanted = math::wrap_angle(math::vector_angle(to));
         // Phase 5d turns a unit first in the tick: the whole budget is left.
         let from = *facing;
@@ -267,13 +296,8 @@ fn follow(
             *turned = math::wrap_angle(turn_made.facing - from).abs();
             creep_on(*pos, to, turn_made.blocker, mover, world, requests, chased);
             turning = true;
-        } else if !turn.done && stride::walks_curve(movement, mover.speed_factor, phase, *pos, from, target, rate) {
-            // `systems/units.md > StrideMovement > Rules`: turning, it takes the quicker of the curve and a turn in
-            // place first.
-            walks_curve = Some(math::facing_vector(*facing));
-            turning = true;
         } else if !turn.done {
-            // Turning in place for the whole tick (a StrideMovement unit stops at once, its stride back to its start).
+            // Turning in place for the whole tick.
             stand(mover);
             mover.orientation = Orientation::Turning(target);
             return false;
@@ -287,8 +311,7 @@ fn follow(
         Some(model) if !mover.through => model.approach(stuck::remaining(*pos, &mover.path, usize::from(mover.next))),
         _ => step,
     };
-    let arriving =
-        !looping && !mover.through && walks_curve.is_none() && usize::from(mover.next) == last_index && dist <= reach;
+    let arriving = !looping && !mover.through && usize::from(mover.next) == last_index && dist <= reach;
     // A tracked unit slows in time for the turn at its steering waypoint, onto the path's next leg.
     let ahead = match model {
         Some(Model::Tracked(tracked)) if usize::from(mover.next) < last_index => {
@@ -299,51 +322,107 @@ fn follow(
     };
     // It spins in place this tick: it stands to turn.
     let mut spinning = false;
-    let d = match walks_curve {
-        // Its goal within this step: never past it along the way it faces, so that it doesn't circle round it. A goal
-        // further off, even its last waypoint, is walked to round the curve.
-        Some(ahead) if usize::from(mover.next) == last_index && dist <= reach => {
-            ahead * reach.min(to.dot(ahead).max(0.0))
-        }
-        Some(ahead) => ahead * reach,
-        None if dist > reach || (mover.through && dist > 0.0) => to * (reach / dist),
-        None => to,
-    };
-    // A step a rounding error long doesn't move it either.
-    if walks_curve.is_some() && d.length() <= 1e-3 {
-        // Its goal close behind it: it turns in place toward it.
-        stand(mover);
-        mover.orientation = Orientation::Turning(target);
-        return false;
-    }
-    touched.clear();
-    // (G) First a step towards a lane clear of the units it has to pass, if there are some ahead; else the rules
-    // after the sweep (`docs/movement.md > 6.3`). The idle units it is about to walk into are asked to part.
-    // A unit taking a contact step takes its next part, and nothing else, until the step is made.
-    let stepping = world.step_aside(*pos, d, reach, mover, touched);
-    let (shift, lane) = if arriving || stepping.is_some() {
-        (None, None)
+    let d = if dist > reach || (mover.through && dist > 0.0) {
+        to * (reach / dist)
     } else {
-        // The end of its way, if it is steering at it.
-        let to_goal = if usize::from(mover.next) == last_index {
-            dist
-        } else {
-            f32::INFINITY
-        };
-        world.lane_step(*pos, d, to_goal, chased.map(|chased| chased.id), mover, touched)
+        to
     };
-    if let Some(shift) = shift {
-        yielding::ask_ahead(world, d, shift, mover, requests);
+    touched.clear();
+    // The end of its way, if it is steering at it.
+    let to_goal = if usize::from(mover.next) == last_index {
+        dist
+    } else {
+        f32::INFINITY
+    };
+    let aim_id = chased.map(|chased| chased.id);
+    let (d, shift, laned, mut moved) = if mid_stride {
+        // `systems/units.md > UnitCollision > Collision Response`, `> Ground Collision`: straight on, round nothing;
+        // a unit or a tile in the way drops the blocked part of the step. The idle units ahead are asked to part.
+        let ahead = math::facing_vector(*facing);
+        let d = stride_end.map_or(ahead * step, |end| end - *pos);
+        let shift = world.lane(*pos, ahead, to_goal, aim_id, mover.group, mover.avoid_side);
+        if let Some(shift) = shift {
+            yielding::ask_ahead(world, d, shift, mover, requests);
+        }
+        let moved = world.straight_on(*pos, d, stride_end, touched);
+        stride::take(movement, mover);
+        (d, shift, false, moved)
+    } else {
+        // (G) First a step towards a lane clear of the units it has to pass, if there are some ahead; else the rules
+        // after the sweep (`docs/movement.md > 6.3`). The idle units it is about to walk into are asked to part.
+        // A unit taking a contact step takes its next part, and nothing else, until the step is made.
+        let stepping = world.step_aside(*pos, d, reach, mover, touched);
+        let (shift, lane) = if arriving || stepping.is_some() {
+            (None, None)
+        } else {
+            world.lane_step(*pos, d, to_goal, aim_id, mover, touched)
+        };
+        if let Some(shift) = shift {
+            yielding::ask_ahead(world, d, shift, mover, requests);
+        }
+        let laned = lane.is_some();
+        let moved = stepping.or(lane).unwrap_or_else(|| {
+            touched.clear();
+            // A unit with momentum goes round a standing unit on the near side (`World::around`).
+            let near_side = model.is_some();
+            let snap = arriving.then_some(target);
+            // A walker closes to contact before it goes round (`World::resolve_for`).
+            world.resolve_for(*pos, d, reach, snap, mover, tick, touched, near_side, walker)
+        });
+        (d, shift, laned, moved)
+    };
+    // `systems/units.md > StrideMovement > Rules` (Turning only between strides): at a joint a walker turns towards
+    // the step the rules give it, by its TurnRate a tick, and stands until it faces it; then it sets off along its
+    // facing in the same tick. A contact step aside is aimed at its end, a stop; a lane a whole stride ahead.
+    let mut waits = false;
+    if walker && !mid_stride {
+        let went = moved.pos - *pos;
+        let contact_end = mover.step_aside.map(|aside| {
+            aside.end.unwrap_or_else(|| {
+                let mut end = *pos;
+                end[aside.axis()] = aside.to;
+                end
+            })
+        });
+        let straight = went == Vec2::ZERO
+            || (went.dot(to) > 0.0 && went.normalize().perp_dot(to.normalize_or_zero()).abs() <= 1e-3);
+        let aim = match (contact_end, shift) {
+            (Some(end), _) => end - *pos,
+            (None, Some(shift)) if laned => {
+                let ahead = d.normalize_or_zero();
+                ahead * stride::length(movement) + turned_90(ahead, Side::Right) * shift
+            }
+            _ if straight => to,
+            _ => went,
+        };
+        if aim != Vec2::ZERO {
+            let turn = math::turn_toward(facing, math::wrap_angle(math::vector_angle(aim)), turn_rate(movement));
+            *turned = turn.angle;
+            turning = turn.angle != 0.0;
+            waits = !turn.done;
+        }
+        if !waits {
+            // The stride's stop, chosen as it sets off: the contact step's end, its goal, or the corner it heads for if
+            // stopping on it is quicker than walking the stride out.
+            let next = usize::from(mover.next);
+            let stop = if contact_end.is_some() {
+                contact_end
+            } else if next == last_index {
+                Some(target)
+            } else {
+                stride::corner(movement, mover, world, *pos, *facing, target, mover.path[next + 1])
+            };
+            stride::take(movement, mover);
+            if laned {
+                touched.clear();
+                moved = world.straight_on(*pos, math::facing_vector(*facing) * step, None, touched);
+            }
+            if mover.stride != 0.0 {
+                mover.stride_stop = stop;
+            }
+            stride_end = stop;
+        }
     }
-    let moved = stepping.or(lane).unwrap_or_else(|| {
-        touched.clear();
-        // A unit with momentum goes round a standing unit on the near side (`World::around`).
-        let near_side = model.is_some();
-        let snap = arriving.then_some(target);
-        // A walker closes to contact before it goes round (`World::resolve_for`).
-        let closes_first = matches!(movement, MovementAttrs::Stride { .. });
-        world.resolve_for(*pos, d, reach, snap, mover, tick, touched, near_side, closes_first)
-    });
     let from = *pos;
     // The unit it heads for isn't in its way: it is where the unit is going.
     let blocked_by_goal = chased
@@ -351,6 +430,12 @@ fn follow(
         .is_some_and(|(chased, blocker)| world.bodies[blocker].id == chased.id);
     if !blocked_by_goal {
         yielding::ask(world, from, d, &moved, shift.is_some(), mover, requests);
+    }
+    if waits {
+        // Turning in place for the whole tick, its stride at its start.
+        stand(mover);
+        mover.orientation = Orientation::Turning(target);
+        return false;
     }
     // A vehicle's last resort against tiles is for one stuck by the stuck rule's clock (`World::back_off_turn`).
     let stuck = mover.is_stuck(tick);
@@ -419,6 +504,11 @@ fn follow(
         return stuck::after_move(*pos, mover, step, &moved, scrapes, world, chased, engaged, tick);
     }
     *pos = moved.pos;
+    // A stride stops on its stop, and when its step is cut to nothing (`systems/units.md > UnitCollision > Collision
+    // Response`): standing, the walker may turn in the next tick. A step cut only in part goes on.
+    if walker && (stride_end == Some(moved.pos) || moved.pos == from) {
+        mover.end_stride();
+    }
     // The contact step is made once the unit is on its end, or past it.
     if let Some(aside) = mover.step_aside
         && aside.is_done(from, *pos)

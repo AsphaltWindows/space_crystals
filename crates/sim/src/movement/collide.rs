@@ -95,7 +95,7 @@ pub(super) fn on_free_tiles(grid: &NavGrid, me: &Body, pos: Vec2) -> bool {
 }
 
 /// `(x, y)` turned 90° towards `side`. Right is clockwise on screen (+y is south), so units heading east step south.
-fn turned_90(d: Vec2, side: Side) -> Vec2 {
+pub(super) fn turned_90(d: Vec2, side: Side) -> Vec2 {
     match side {
         Side::Right => Vec2::new(-d.y, d.x),
         Side::Left => Vec2::new(d.y, -d.x),
@@ -119,7 +119,7 @@ impl World<'_> {
     }
 
     /// Whether the unit's box can travel from `pos` along `d` without entering a blocked tile or leaving the map.
-    fn tiles_free(&mut self, pos: Vec2, d: Vec2) -> bool {
+    pub(super) fn tiles_free(&mut self, pos: Vec2, d: Vec2) -> bool {
         // A step out of a doorway is shorter than the box: where it ends decides.
         if let Some(free) = self.door_free(self.body().half, pos, pos + d) {
             return free;
@@ -359,16 +359,7 @@ impl World<'_> {
         closes_first: bool,
     ) -> Moved {
         if !self.tiles_free(pos, d) {
-            let first = if d.x.abs() >= d.y.abs() { 0 } else { 1 };
-            let mut at = self.along_axis(pos, first, d[first], touched);
-            at = self.along_axis(at, 1 - first, d[1 - first], touched);
-            return Moved {
-                pos: at,
-                forward: at != pos,
-                blocker: touched.first().copied(),
-                aside: false,
-                slid: true,
-            };
+            return self.slide(pos, d, touched);
         }
         let Some(hit) = self.first_unit(pos, d) else {
             let to = snap.unwrap_or(pos + d);
@@ -426,6 +417,52 @@ impl World<'_> {
             pos: self.up_to(pos, d, hit),
             forward: false,
             blocker,
+            aside: false,
+            slid: false,
+        }
+    }
+
+    /// The step `d` met a blocked tile or the map's edge: what is left of it, axis by axis (the longer first).
+    fn slide(&mut self, pos: Vec2, d: Vec2, touched: &mut Vec<usize>) -> Moved {
+        let first = if d.x.abs() >= d.y.abs() { 0 } else { 1 };
+        let mut at = self.along_axis(pos, first, d[first], touched);
+        at = self.along_axis(at, 1 - first, d[1 - first], touched);
+        Moved {
+            pos: at,
+            forward: at != pos,
+            blocker: touched.first().copied(),
+            aside: false,
+            slid: true,
+        }
+    }
+
+    /// A walker's step in the middle of a stride, straight along its facing: it never goes round a unit
+    /// (`systems/units.md > StrideMovement > Rules`, `> UnitCollision > Collision Response`). A blocked tile slides
+    /// it as in [`World::resolve_for`]; a unit cuts the step at contact, the blocked part dropped, and the walker
+    /// follows a unit that moves along `d`; a free step ends on `snap` if given.
+    pub(super) fn straight_on(&mut self, pos: Vec2, d: Vec2, snap: Option<Vec2>, touched: &mut Vec<usize>) -> Moved {
+        if !self.tiles_free(pos, d) {
+            return self.slide(pos, d, touched);
+        }
+        let Some(hit) = self.first_unit(pos, d) else {
+            let to = snap.unwrap_or(pos + d);
+            let free = self.is_free(to);
+            return Moved {
+                pos: if free { to } else { pos },
+                forward: free,
+                blocker: None,
+                aside: false,
+                slid: false,
+            };
+        };
+        touched.push(hit.index);
+        let other = self.bodies[hit.index];
+        let follows = other.velocity.dot(d) > 0.0 && other.heading != Vec2::ZERO;
+        let at = self.up_to(pos, d, hit);
+        Moved {
+            pos: at,
+            forward: follows && at != pos,
+            blocker: Some(hit.index),
             aside: false,
             slid: false,
         }

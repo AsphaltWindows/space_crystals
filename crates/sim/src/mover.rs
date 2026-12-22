@@ -285,6 +285,16 @@ pub struct Mover {
     /// hash while zero (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "is_zero_share")]
     pub stride: f32,
+    /// Where the stride under way stops, trimmed to end on it (`movement::stride`): the goal it is aimed at, the
+    /// corner it chose to stop on, or the end of the contact step it takes. Set when a stride begins, kept to its end
+    /// or a stop. Left out of files and of the hash while `None` (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stride_stop: Option<Vec2>,
+    /// The share of a cycle a stride that ended within a tick had left over of that tick, carried into the next
+    /// stride's first tick (`movement::stride`); lost when the unit stands. Left out of files and of the hash while
+    /// zero (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "is_zero_share")]
+    pub stride_carry: f32,
     /// The heading of a unit in a portal's energy doorway (`production::EnergyDoorway`):
     /// the unit vector it moves out along, straight from the portal's centre, chosen when it was released. Set with
     /// `exit` by that release alone and cleared with it; `None` in a side doorway (the Barracks'). Left out of files
@@ -460,6 +470,8 @@ impl Default for Mover {
             momentum: Vec2::ZERO,
             pressed: false,
             stride: 0.0,
+            stride_stop: None,
+            stride_carry: 0.0,
             exit_heading: None,
             detour_end: 0,
             presses_on: false,
@@ -508,6 +520,9 @@ impl Mover {
         self.reverses = false;
         self.approach = None;
         self.through = false;
+        // A new leg stops a stride under way at once (`systems/units.md > StrideMovement > Rules`, Turning only between
+        // strides: Stopping mid-stride); a start jitter's wait steps the walk stashed before it (`crate::jitter`).
+        self.end_stride();
         // The first leg of an order begun while marked is the unit's set-off (`crate::jitter`).
         if self.jitter.fresh {
             self.jitter.went = true;
@@ -545,9 +560,17 @@ impl Mover {
         self.velocity = Vec2::ZERO;
         self.locomotion = Locomotion::Stationary;
         self.orientation = Orientation::Maintaining;
-        self.stride = 0.0;
+        self.end_stride();
         // A stopped unit has nothing to carry on with (`crate::jitter`).
         self.jitter.wait = None;
+    }
+
+    /// A StrideMovement unit's stride stops (`movement::stride`): it sets off again at its stride's first step, with
+    /// nothing carried and no stop planned.
+    pub fn end_stride(&mut self) {
+        self.stride = 0.0;
+        self.stride_stop = None;
+        self.stride_carry = 0.0;
     }
 
     /// The current goal ends with `status` (`Arrived`, `Failed` or `TargetLost`): no goal, no path, standing still.

@@ -246,24 +246,22 @@ const STRIDER: MovementAttrs = MovementAttrs::Stride {
     stride_pattern: crate::defs::DEFAULT_STRIDE_PATTERN,
 };
 
-/// `systems/units.md > StrideMovement > Rules` (Turning): a path east to a corner at (100, 0), then to (120, 120), a
-/// turn of more than an eighth, two ticks of the walker's TurnRate. Within a step of the corner it steers at the goal
-/// and takes the quicker sequence by their times to it ([`stride::walks_curve`]), which hang on where in its stride
-/// it is there:
-/// - from x 64, it is 0.8 su short of the corner 1/16 into its cycle, its next steps 3.2 and 3.2 su: by the curve it
-///   arrives in 60.0 ticks, by a turn in place in 61.9: it walks the curve, an eighth of a turn's step south-east;
-/// - from x 54, it is 0.4 su short of it 5/16 into its cycle, its next steps 0.8 and 0.8 su: 62.1 ticks by the curve,
-///   61.9 by a turn in place: it stops, turns in place, and sets off at its stride's first step.
+/// `systems/units.md > StrideMovement > Rules` (Turning only between strides): a stride that sets off with the corner
+/// it heads for within its reach stops on it or walks out past it, whichever brings the walker to the point after it
+/// sooner ([`stride::corner`]), and keeps that choice to its end. A path east to a corner at (16, 0), half a stride on:
+/// - sharp, back to (-20, 50): it stops on the corner, turns there standing for two ticks, and turns the rest of the
+///   way in the third as it takes its stride's first step;
+/// - shallow, on to (216, 10): stopping and walking out take the same ticks, and a tie walks it out: it walks the
+///   stride out to (32, 0), and turns at that joint as it steps.
 ///
-/// The path is made by hand, and only `follow` moves the steering on: in a game, the staggered check of phase 5c may
-/// move it on to the goal before the corner, as soon as the walker sees the goal (`paths::checks`).
+/// The path is made by hand, and only `follow` moves the steering on.
 #[test]
-fn a_sharp_corner_is_taken_by_the_quicker_sequence() {
-    use core::f32::consts::{FRAC_1_SQRT_2, FRAC_PI_4};
-    let (corner, goal) = (Vec2::new(100.0, 0.0), Vec2::new(120.0, 120.0));
+fn a_corner_within_a_stride_is_stopped_on_or_walked_out() {
+    use core::f32::consts::{FRAC_PI_2, FRAC_PI_4};
+    let corner = Vec2::new(16.0, 0.0);
     let first_step = 205.0 / 64.0;
-    for (from, ticks, at, phase, curves) in [(64.0, 17, 99.203125, 0.0625, true), (54.0, 21, 99.59375, 0.3125, false)] {
-        let path = [Vec2::new(from, 0.0), corner, goal];
+    for (goal, stops) in [(Vec2::new(-20.0, 50.0), true), (Vec2::new(216.0, 10.0), false)] {
+        let path = [Vec2::ZERO, corner, goal];
         let mut mover = walking(&path);
         let (mut pos, mut facing) = (path[0], 0.0);
         let mut now = 2;
@@ -271,34 +269,110 @@ fn a_sharp_corner_is_taken_by_the_quicker_sequence() {
             tick(pos, facing, mover, &STRIDER, now);
             now += 1;
         };
-        for _ in 0..ticks {
-            step(&mut pos, &mut facing, &mut mover);
-        }
-        let at = Vec2::new(at, 0.0);
-        assert_eq!((pos, mover.stride, mover.next), (at, phase, 1), "from x {from}");
         step(&mut pos, &mut facing, &mut mover);
         assert_eq!(
-            (mover.next, facing),
-            (2, FRAC_PI_4),
-            "from x {from}: an eighth of a turn towards the goal"
+            mover.stride_stop,
+            stops.then_some(corner),
+            "goal {goal}: chosen as the stride sets off"
         );
-        if curves {
-            assert!(
-                pos.distance(at + Vec2::splat(FRAC_1_SQRT_2) * first_step) < 1e-4,
-                "the curve, a step south-east: {pos}"
-            );
-        } else {
-            assert_eq!((pos, mover.stride), (at, 0.0), "it stands, turning in place");
+        for _ in 1..8 {
             step(&mut pos, &mut facing, &mut mover);
-            let first = at + (goal - at).normalize() * first_step;
-            assert!(pos.distance(first) < 1e-4, "its first step at its goal: {pos}");
         }
-        for _ in 0..80 {
+        assert_eq!(
+            (pos, facing),
+            (corner, 0.0),
+            "goal {goal}: on the corner, half a stride on"
+        );
+        let joint = if stops {
+            for turned in [FRAC_PI_4, FRAC_PI_2] {
+                step(&mut pos, &mut facing, &mut mover);
+                assert_eq!(
+                    (pos, facing, mover.stride),
+                    (corner, turned, 0.0),
+                    "it stands on the corner, turning"
+                );
+            }
+            corner
+        } else {
+            assert_eq!(mover.stride, 0.5, "it walks on past the corner");
+            for _ in 8..16 {
+                step(&mut pos, &mut facing, &mut mover);
+            }
+            let joint = Vec2::new(32.0, 0.0);
+            assert_eq!((pos, facing, mover.stride), (joint, 0.0, 0.0), "the stride walked out");
+            joint
+        };
+        step(&mut pos, &mut facing, &mut mover);
+        let wanted = math::wrap_angle(math::vector_angle(goal - joint));
+        assert!((facing - wanted).abs() < 1e-5, "goal {goal}: facing it: {facing}");
+        let first = joint + (goal - joint).normalize() * first_step;
+        assert!(pos.distance(first) < 1e-4, "goal {goal}: its first step at it: {pos}");
+        for _ in 0..200 {
             if mover.status == MoveStatus::Arrived {
                 break;
             }
             step(&mut pos, &mut facing, &mut mover);
         }
-        assert_eq!((pos, mover.status), (goal, MoveStatus::Arrived), "from x {from}");
+        assert_eq!((pos, mover.status), (goal, MoveStatus::Arrived), "goal {goal}");
     }
+}
+
+/// `systems/units.md > StrideMovement > Rules`: at a speed factor a cycle isn't a whole number of ticks. A stride ends
+/// at the first tick at or after its cycle's end, and the time left over is carried into the next stride's first
+/// tick, so ten strides chained cover ten cycles' distance in ten cycles' ticks over the factor, to a tick.
+#[test]
+fn strides_chained_at_a_speed_factor_keep_its_average_speed() {
+    let factor = 0.75;
+    let path = [Vec2::ZERO, Vec2::new(1000.0, 0.0)];
+    let mut mover = walking(&path);
+    mover.speed_factor = factor;
+    let (mut pos, mut facing) = (path[0], 0.0);
+    let mut joints = Vec::new();
+    for t in 1..=230 {
+        tick(&mut pos, &mut facing, &mut mover, &STRIDER, t + 1);
+        if mover.stride == 0.0 {
+            joints.push((t, pos.x));
+        }
+    }
+    let ticks = 10.0 * 16.0 / factor;
+    let (t, x) = joints[9];
+    assert!(
+        (t as f32) >= ticks - 1e-3 && (t as f32) < ticks + 1.0,
+        "the tenth stride's end at tick {t}, {ticks} ticks in: {joints:?}"
+    );
+    assert!((x - 320.0).abs() < 1e-3, "ten cycles' distance: {joints:?}");
+}
+
+/// `systems/units.md > StrideMovement > Rules` (Turning only between strides): round every corner of a winding path, a
+/// walker's facing changes only in a tick it stands in, or one it begins a stride in: never in the middle of one.
+#[test]
+fn a_walker_never_turns_in_the_middle_of_a_stride() {
+    let path = [
+        Vec2::ZERO,
+        Vec2::new(40.0, 0.0),
+        Vec2::new(40.0, 50.0),
+        Vec2::new(100.0, 70.0),
+        Vec2::new(60.0, 130.0),
+        Vec2::new(-20.0, 100.0),
+    ];
+    let mut mover = walking(&path);
+    let (mut pos, mut facing) = (path[0], 0.0);
+    let mut turns = 0;
+    for t in 2..400 {
+        if mover.status == MoveStatus::Arrived {
+            break;
+        }
+        let (before, phase) = (facing, mover.stride);
+        tick(&mut pos, &mut facing, &mut mover, &STRIDER, t);
+        if facing != before {
+            turns += 1;
+            assert!(
+                mover.stride == 0.0 || mover.stride == 1.0 / 16.0,
+                "tick {t}: it turned in the middle of a stride, its phase {phase} before, {} after",
+                mover.stride
+            );
+        }
+    }
+    assert_eq!((pos, mover.status), (path[5], MoveStatus::Arrived));
+    assert!(turns >= 4, "it turned at its corners: {turns} turning ticks");
 }

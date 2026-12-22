@@ -373,6 +373,10 @@ pub(super) fn sidestep(
     touched.clear();
     let at = world.shuffle(*pos, d, touched);
     let went = at - *pos;
+    // A walker's step cut to nothing stops its stride (`systems/units.md > UnitCollision > Collision Response`).
+    if walks && went == Vec2::ZERO && d != Vec2::ZERO {
+        mover.end_stride();
+    }
     *pos = at;
     step.left = if walks {
         at.distance(step.to)

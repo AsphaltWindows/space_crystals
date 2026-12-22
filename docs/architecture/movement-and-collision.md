@@ -257,16 +257,21 @@ The design is `docs/movement.md > 6` (binding), and the code is
     difference of the distance covered from the cycle's start before and after its span, each rounded to
     `STRIDE_STEP_GRAIN` (1/64 su), so every step is a multiple of the grain and a whole cycle covers exactly its
     distance. The phase moves on in every tick of walking, the step taken or not; a speed factor plays the cycle faster
-    or slower (`augmentation/stats.rs`), its steps kept. The TurnRate is the Placeholder's 1440 degrees a second (90 a
-    tick: `systems/units.md > StrideMovement`). **A change of direction takes the fastest sequence**
-    (`stride::walks_curve`, `walk_to`; `systems/units.md > StrideMovement > Rules`, Turning): the unit walks the curve,
-    turning up to its TurnRate each tick and then stepping, or stops at once, turns in place without stepping and sets
-    off with its stride at its first step; the two are rolled out (at most `MAX_ROLLOUT`, 4 s) and the one that gets
-    there first is taken, so a unit standing facing away turns in place and a sharp corner is taken by whichever is
-    quicker. Near its goal its last step is trimmed to end there; its contact step and its walk out of a doorway are
+    or slower (`augmentation/stats.rs`), its steps kept; a cycle that isn't a whole number of ticks ends in the first
+    tick that reaches its end, and the rest of that tick is carried into the next stride's first tick (`Mover::stride_carry`,
+    hashed; none after a stop). **A unit turns only between strides** (`systems/units.md > StrideMovement > Rules`,
+    Turning only between strides): at a stride's joint or standing, the steering rules give its aim; within one tick's
+    turn (the TurnRate's worth) of it, it turns onto it and begins a stride in that tick, otherwise it only turns, standing,
+    until it is. Mid-stride it steps straight along the facing the stride began with (`World::straight_on`: a slide on
+    tiles, a stop at contact with a unit) and the steering never turns it; the stride ends at its cycle's end or by a
+    stop (a new order, its goal, a corner it chose to stop on, a step cut to nothing), which lasts no time: it may turn
+    and begin a stride in the same tick. At a corner within a stride's reach (`stride::corner`) it stops on it or walks
+    the stride out, whichever is quicker to the waypoint after it, a tie walked out, and only along a clear line.
+    Near its goal its last step is trimmed to end there; its contact step and its walk out of a doorway are
     its stride's. **The unordered moves are walked too**: the make-way sidestep (`movement/yielding.rs`) and the
-    push-apart nudge (`movement/separate.rs`) of a StrideMovement unit turn towards where it must go at its TurnRate,
-    stride there and end facing that way, never stepping sideways with its facing kept. The sidestep's spot is fixed
+    push-apart nudge (`movement/separate.rs`) of a StrideMovement unit follow the same rules (`stride::walk_to`): from
+    standing, turn towards where it must go, stride there and end facing that way, never stepping sideways with its
+    facing kept. The sidestep's spot is fixed
     where it starts (`Sidestep::to` = `from + dir * dist`, in the state hash), so the walk has a goal to turn
     towards; a yielding HoverVehicle's sidestep stays straight along its direction.
   - **The integration scheme is fixed**: turn (at most TurnRate, towards the step the unit wants; it never stands to

@@ -1,10 +1,12 @@
 //! Infantry walk in strides (`systems/units.md > StrideMovement`): a Peacekeeper's stride is the default one, a cycle
-//! of 16 ticks covering 32 su (2 su a tick on average) in four parts of 4 ticks, 3.2, 0.8, 3.2 and 0.8 su a tick. Its
-//! steps, its last step trimmed to its goal, its turns by the quicker of a curve and a turn in place, a blocked step, a
-//! stop mid-stride, a save mid-stride, its contact step and its walk out of a Barracks' doorway.
+//! of 16 ticks covering MaxSpeed × 16 su in four parts of 4 ticks, the shares of its pattern. Its steps, its last step
+//! trimmed to its goal, its turns only between strides, a blocked step, a stop mid-stride, a save mid-stride, its
+//! contact step and its walk out of a Barracks' doorway. Every number comes from the Peacekeeper's defs.
 
-use std::f32::consts::{FRAC_PI_2, FRAC_PI_4, PI};
+use std::f32::consts::{FRAC_PI_4, PI};
+use std::sync::LazyLock;
 
+use sc_sim::defs::MovementAttrs;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Command, DebugCommand, MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, ProductionCommand, Sim, SpawnAt,
@@ -22,26 +24,46 @@ const CORRIDOR: &str = "
     ~~~~~~~~~~~~~~~~
 ";
 
-/// The step of a Peacekeeper's stride from where it is in its cycle (a whole number of ticks into it): the
-/// difference of the distances covered from the cycle's start, each rounded to 1/64 su. A part of 4 ticks covers 12.8
-/// su (a quarter of it per tick: 3.2, 6.4, 9.6 and 12.8 su round to 205, 410, 614 and 819 sixty-fourths) or 3.2 su
-/// (0.8 su a tick: 819 plus 51.2, 102.4, 153.6 and 204.8 round to 870, 922, 973 and 1024), so within 1/64 su of 3.2 or
-/// 0.8, and parts 3 and 4 as parts 1 and 2.
-fn step_at(phase: f32) -> f32 {
-    STEPS[(phase * 16.0).round() as usize % 8]
+/// The Peacekeeper's stride: the distance of a cycle (MaxSpeed × the cycle's ticks), the ticks of a cycle and the
+/// pattern's shares of the distance, one a quarter of the cycle.
+fn stride_of_peacekeeper() -> (f32, usize, Vec<f32>) {
+    let MovementAttrs::Stride {
+        max_speed,
+        stride_cycle,
+        stride_pattern,
+        ..
+    } = PK.def().unit.as_ref().expect("a unit").movement
+    else {
+        panic!("a Peacekeeper walks in strides");
+    };
+    let ticks = (stride_cycle * 32.0).round() as usize;
+    (max_speed * ticks as f32, ticks, stride_pattern.shares().to_vec())
 }
 
-/// A Peacekeeper's exact steps over the first 8 ticks of its cycle, as [`step_at`] says.
-const STEPS: [f32; 8] = [
-    205.0 / 64.0,
-    205.0 / 64.0,
-    204.0 / 64.0,
-    205.0 / 64.0,
-    51.0 / 64.0,
-    52.0 / 64.0,
-    51.0 / 64.0,
-    51.0 / 64.0,
-];
+/// A Peacekeeper's exact steps over a cycle: the difference of the distances covered from the cycle's start at the
+/// tick's two ends, each rounded to 1/64 su, the distance covered at a share of the cycle being the pattern's shares
+/// summed over the quarters up to it (a quarter's share spread evenly over its ticks).
+static STEPS: LazyLock<Vec<f32>> = LazyLock::new(|| {
+    let (distance, ticks, shares) = stride_of_peacekeeper();
+    let reached = |tick: usize| {
+        let phase = tick as f32 / ticks as f32 * shares.len() as f32;
+        let covered: f32 = (0..shares.len())
+            .map(|part| shares[part] * (phase - part as f32).clamp(0.0, 1.0))
+            .sum();
+        (distance * covered * 64.0).round() / 64.0
+    };
+    (0..ticks).map(|tick| reached(tick + 1) - reached(tick)).collect()
+});
+
+/// The distance a whole cycle covers.
+fn stride_length() -> f32 {
+    stride_of_peacekeeper().0
+}
+
+/// The step from where it is in its cycle (a whole number of ticks into it).
+fn step_at(phase: f32) -> f32 {
+    STEPS[(phase * STEPS.len() as f32).round() as usize % STEPS.len()]
+}
 
 /// Unit #1, a Peacekeeper at `from`, ordered in tick 2 to `to`.
 fn walker(map: &str, from: Vec2, to: Vec2) -> TestSim {
@@ -51,38 +73,34 @@ fn walker(map: &str, from: Vec2, to: Vec2) -> TestSim {
     t
 }
 
-/// The rhythm: its first step in its first tick of moving, then 3.2 su a tick four times, 0.8 four times, each within
-/// 1/64 su (exactly [`STEPS`]), 32 su every 16 ticks exactly.
+/// The rhythm: its first step in its first tick of moving, then each tick's step as the pattern gives it, exactly
+/// [`STEPS`], a whole stride's distance every cycle exactly.
 #[test]
-fn a_peacekeeper_walks_its_stride_32_su_every_16_ticks() {
+fn a_peacekeeper_walks_its_stride_every_cycle() {
     let mut t = walker(OPEN, v(100.0, 100.0), v(900.0, 100.0));
     t.run(1);
     let mut steps = Vec::new();
-    for _ in 0..32 {
+    let cycle = STEPS.len();
+    for _ in 0..2 * cycle {
         let from = pos(&t, 1);
         t.step();
         steps.push(pos(&t, 1).x - from.x);
-        if t.sim().tick() % 16 == 1 {
+        if t.sim().tick() as usize % cycle == 1 {
             let walked = pos(&t, 1).x - 100.0;
-            assert_eq!(walked % 32.0, 0.0, "tick {}: {walked}", t.sim().tick());
+            assert_eq!(walked % stride_length(), 0.0, "tick {}: {walked}", t.sim().tick());
         }
     }
     for (i, step) in steps.iter().enumerate() {
-        assert!(
-            (step - [3.2, 3.2, 3.2, 3.2, 0.8, 0.8, 0.8, 0.8][i % 8]).abs() <= 1.0 / 64.0,
-            "tick {}: {steps:?}",
-            i + 2
-        );
-        assert_eq!(*step, STEPS[i % 8], "tick {}: {steps:?}", i + 2);
+        assert_eq!(*step, STEPS[i % cycle], "tick {}: {steps:?}", i + 2);
     }
-    assert_eq!(pos(&t, 1).x, 164.0);
+    assert_eq!(pos(&t, 1).x, 100.0 + 2.0 * stride_length());
 }
 
-/// A goal 33 su off: 32 su in ticks 2 to 17, and in tick 18 the step of 3.2 trimmed to the last 1 su, ending on the
-/// goal.
+/// A goal a stride and 1 su off: the stride in ticks 2 to 17, and in tick 18 the first step trimmed to the last 1 su,
+/// ending on the goal.
 #[test]
 fn the_last_step_is_trimmed_to_end_on_the_goal() {
-    let goal = v(133.0, 100.0);
+    let goal = v(100.0 + stride_length() + 1.0, 100.0);
     let mut t = walker(OPEN, v(100.0, 100.0), goal);
     assert_eq!(run_to_arrival(&mut t, 1, 100), 18);
     assert_eq!(pos(&t, 1), goal);
@@ -112,11 +130,10 @@ fn walk_to_arrival(t: &mut TestSim, goal: Vec2, y: f32, max_ticks: u32) -> f32 {
 }
 
 /// `systems/units.md > StrideMovement > Rules` (Turning): standing, facing east, sent to a point straight behind it,
-/// it turns on the spot, the quicker sequence there: in the order's tick and the next two it stands, turned its
-/// TurnRate's eighth turn (45°) each, and in the fourth its turn ends and it sets off at its stride's first step,
-/// straight back along its line with no loop.
+/// it turns on the spot: the angle to it (180°) is more than one tick's turn, the TurnRate's eighth turn (45°), so in
+/// the order's tick and the next two it stands, turned 45° each, and in the fourth its last 45° turn is within a tick's
+/// turn and it sets off at its stride's first step, straight back along its line with no loop.
 #[test]
-#[ignore = "fails at 32 frames a second: from its first 45° turn the curve is the quicker (it steps in tick 3), so it no longer turns on the spot"]
 fn standing_sent_straight_behind_it_turns_on_the_spot() {
     let (from, goal) = (v(300.0, 300.0), v(100.0, 300.0));
     let mut t = walker(OPEN, from, goal);
@@ -138,50 +155,60 @@ fn standing_sent_straight_behind_it_turns_on_the_spot() {
 }
 
 /// `systems/units.md > StrideMovement > Rules` (Turning): standing, facing east, sent to a point a little behind its
-/// side, it walks off in a gentle curve, the quicker sequence there: in the order's tick it turns its TurnRate's
-/// eighth turn (45°) and takes its stride's first step along that facing; in the next it turns on to south and takes
-/// the second; in the third it heads at its goal.
+/// side (the angle to it about 99°, more than two turns of 45°), it only turns in the order's tick and the next, 45°
+/// each, standing; in the third the angle left is within a tick's turn, it turns onto its goal and takes its stride's
+/// first step straight along that heading, and walks on dead straight to the goal.
 #[test]
-fn standing_sent_a_little_behind_its_side_it_walks_off_in_a_curve() {
+fn standing_sent_a_little_behind_its_side_turns_twice_then_sets_off_on_its_heading() {
     let (from, goal) = (v(300.0, 300.0), v(268.0, 500.0));
     let mut t = walker(OPEN, from, goal);
-    t.run(2);
-    assert!((facing(&t, 1) - FRAC_PI_4).abs() < 1e-6, "tick 2: an eighth turn");
-    // Each axis of a position is rounded to 1/64 su.
-    let grain = 1.0 / 32.0;
-    assert!(
-        pos(&t, 1).distance(from + v(sc_sim::math::cos(FRAC_PI_4), sc_sim::math::sin(FRAC_PI_4)) * STEPS[0]) < grain,
-        "tick 2: its first step along its facing: {}",
-        pos(&t, 1)
-    );
+    t.run(1);
+    for turned in 1..3 {
+        t.step();
+        assert_eq!(pos(&t, 1), from, "tick {}: it stands, turning", t.sim().tick());
+        assert!(
+            (facing(&t, 1) - FRAC_PI_4 * turned as f32).abs() < 1e-6,
+            "tick {}",
+            t.sim().tick()
+        );
+    }
     t.step();
-    assert!((facing(&t, 1) - FRAC_PI_2).abs() < 1e-6, "tick 3: south");
-    assert!(
-        (pos(&t, 1) - from).y > STEPS[0] * sc_sim::math::sin(FRAC_PI_4) + STEPS[1] - grain,
-        "tick 3: its second step, south: {}",
-        pos(&t, 1)
-    );
-    let at = pos(&t, 1);
-    t.step();
-    let heading = (goal - at).to_angle();
+    let heading = (goal - from).to_angle();
     assert!((facing(&t, 1) - heading).abs() < 1e-6, "tick 4: it heads at its goal");
-    assert!(pos(&t, 1).distance(at + (goal - at).normalize() * STEPS[2]) < grain);
-    walk_to_arrival(&mut t, goal, 300.0, 200);
+    // Each axis of a position is rounded to 1/64 su.
+    assert!(
+        pos(&t, 1).distance(from + (goal - from).normalize() * STEPS[0]) < 1.0 / 32.0,
+        "tick 4: its first step along its heading: {}",
+        pos(&t, 1)
+    );
+    for _ in 0..200 {
+        t.step();
+        assert!(
+            (facing(&t, 1) - heading).abs() < 1e-6,
+            "tick {}: it never turns again",
+            t.sim().tick()
+        );
+        if mover(&t, 1).status == MoveStatus::Arrived {
+            assert_eq!(pos(&t, 1), goal);
+            return;
+        }
+    }
+    panic!("#1 didn't arrive: {:?}", mover(&t, 1));
 }
 
 /// walking east, halfway through its stride (8/16 of its cycle:
-/// its next steps 3.2 su, four times), sent back the way it came, it stops at once and turns in place, the quicker
-/// sequence there: in ticks 10 to 12 it stands, its stride back at its start, and in tick 13 its turn ends and it sets
-/// off west at its stride's first step, straight back along its line.
+/// its next steps 3.2 su, four times), sent back the way it came, it stops at once and turns in place: in ticks 10 to
+/// 12 it stands, its stride back at its start, turning 45° a tick, and in tick 13 its last turn is within a tick's
+/// turn and it sets off west at its stride's first step, straight back along its line.
 #[test]
-#[ignore = "fails at 32 frames a second: from its first 45° turn the curve is the quicker (it steps in tick 11), so it no longer turns on the spot"]
 fn walking_sent_back_mid_stride_it_stops_and_turns_in_place() {
     let mut t = walker(OPEN, v(300.0, 300.0), v(700.0, 300.0));
     let goal = v(100.0, 300.0);
     t.order_at(10, P1, &[ObjectId(1)], move_to(goal), false);
     t.run(9);
     let at = pos(&t, 1);
-    assert_eq!((at, mover(&t, 1).stride), (v(316.0, 300.0), 0.5));
+    let walked: f32 = STEPS[..8].iter().sum();
+    assert_eq!((at, mover(&t, 1).stride), (v(300.0 + walked, 300.0), 0.5));
     for _ in 0..3 {
         t.step();
         assert_eq!(
@@ -197,32 +224,33 @@ fn walking_sent_back_mid_stride_it_stops_and_turns_in_place() {
 }
 
 /// `systems/units.md > StrideMovement > Rules` (Turning): walking east, 6/16 into its cycle (its next steps 0.8, 0.8
-/// and 3.2 su), sent back the way it came, it walks the U-turn as a small loop, the quicker sequence there: it steps in
-/// every tick until it arrives, the first an eighth turn's step of 0.8 su on a facing 45° off, and its loop takes it
-/// off its line.
+/// and 3.2 su), sent back the way it came, it stops in the tick the order takes over, with no step along its old line,
+/// and turns in place as from standing: three ticks of 45°, then the last turn and its first step west in the fourth.
 #[test]
-fn walking_sent_back_three_eighths_into_its_stride_it_walks_a_small_loop() {
+fn walking_sent_back_three_eighths_into_its_stride_stops_at_once_and_turns_in_place() {
     let mut t = walker(OPEN, v(300.0, 300.0), v(700.0, 300.0));
     let goal = v(100.0, 300.0);
     t.order_at(8, P1, &[ObjectId(1)], move_to(goal), false);
     t.run(7);
     let at = pos(&t, 1);
     assert_eq!(mover(&t, 1).stride, 0.375);
+    for _ in 0..3 {
+        t.step();
+        assert_eq!(
+            (pos(&t, 1), mover(&t, 1).stride),
+            (at, 0.0),
+            "tick {}: it stands, turning",
+            t.sim().tick()
+        );
+    }
     t.step();
-    let aside = pos(&t, 1) - at;
-    // Each axis of a position is rounded to 1/64 su.
-    assert!(
-        (aside.length() - STEPS[6]).abs() < 1.0 / 32.0 && (aside.x.abs() - aside.y.abs()).abs() < 1.0 / 32.0,
-        "tick 8: an eighth turn's step, 45° off its line: {aside}"
-    );
-    assert!(
-        walk_to_arrival(&mut t, goal, 300.0, 200) > 1.0,
-        "a loop, not a turn in place"
-    );
+    assert_eq!(pos(&t, 1), at - v(STEPS[0], 0.0), "tick 11: its first step, west");
+    assert_eq!(walk_to_arrival(&mut t, goal, 300.0, 200), 0.0, "no loop");
 }
 
 /// A step that meets an enemy Peacekeeper in a corridor takes only its free part, and the stride's phase moves on all
-/// the same, in that tick and the ticks after.
+/// the same, in that tick and the ticks after; a step cut to nothing stops the stride, its phase back at its start
+/// (`systems/units.md > UnitCollision > Collision Response`).
 #[test]
 fn a_blocked_step_drops_its_blocked_part_and_the_rhythm_runs_on() {
     let mut t = walker(CORRIDOR, v(100.0, 96.0), v(900.0, 96.0));
@@ -235,7 +263,11 @@ fn a_blocked_step_drops_its_blocked_part_and_the_rhythm_runs_on() {
         t.step();
         let tick = t.sim().tick();
         let moved = pos(&t, 1).distance(from);
-        let next = (phase + 1.0 / 16.0).fract();
+        let next = if moved == 0.0 {
+            0.0
+        } else {
+            (phase + 1.0 / 16.0).fract()
+        };
         assert!(
             (mover(&t, 1).stride - next).abs() < 1e-4,
             "tick {tick}: phase {} after {phase}",
@@ -327,8 +359,8 @@ fn a_walker_s_contact_step_takes_its_stride_s_steps() {
 }
 
 /// A Barracks' Peacekeeper without a rally point walks out of its doorway in strides: it appears at the middle of side
-/// B (704, 320), steps 3.2 su (exactly its first step, 205/64 su), 3.2 su and 3.2 su (204/64), then the rest of its
-/// 12 su, to stand touching the side.
+/// B (704, 320), steps its first step (exactly [`STEPS`]'s), then the rest of its 12 su, its second step trimmed, to
+/// stand touching the side.
 #[test]
 fn a_barracks_peacekeeper_walks_out_of_its_doorway_in_strides() {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(30); 16].join("\n"))
@@ -368,14 +400,17 @@ fn a_barracks_peacekeeper_walks_out_of_its_doorway_in_strides() {
         walk.push(t.sim().object(unit).unwrap().pos);
     }
     assert_eq!(walk[0], v(704.0 + STEPS[0], 320.0), "{walk:?}");
-    assert_eq!(walk[1], v(704.0 + STEPS[0] + STEPS[1], 320.0), "{walk:?}");
-    assert_eq!(walk[2], v(704.0 + STEPS[0] + STEPS[1] + STEPS[2], 320.0), "{walk:?}");
-    assert_eq!(walk[3..], [v(716.0, 320.0); 2], "{walk:?}");
+    assert!(
+        STEPS[0] < 12.0 && STEPS[0] + STEPS[1] > 12.0,
+        "the scene's 12 su take two steps"
+    );
+    assert_eq!(walk[1..], [v(716.0, 320.0); 4], "{walk:?}");
 }
 
-/// A walker 1.59 su short of a standing friend in its way takes the free part of its first step, 3.2 su, and ends
-/// that tick at contact; it steps aside only from there, on a later tick (`systems/units.md > UnitCollision >
-/// Collision Response`, item 3, and `> StrideMovement > Rules`).
+/// A walker 1.59 su short of a standing friend in its way takes the free part of its first step and ends that tick at
+/// contact; its next step is cut to nothing, so it stops and, standing, turns 45° a tick towards the side (a quarter
+/// turn, two ticks) and sets off sideways in the second (`systems/units.md > UnitCollision > Collision Response`,
+/// item 3, and `> StrideMovement > Rules`).
 #[test]
 fn a_walker_closes_to_contact_with_a_standing_friend_then_steps_aside() {
     let mut t = walker(OPEN, v(100.0, 300.0), v(600.0, 300.0));
@@ -386,20 +421,26 @@ fn a_walker_closes_to_contact_with_a_standing_friend_then_steps_aside() {
         "at contact: {}",
         pos(&t, 1)
     );
-    t.step();
-    let at = pos(&t, 1);
-    assert!(
-        (at.x - 101.59).abs() < 1e-3 && at.y > 300.0,
-        "a step aside from contact: {at}"
-    );
+    let mut stood = 0;
+    loop {
+        t.step();
+        let at = pos(&t, 1);
+        assert!(stood < 6, "no step aside within 6 ticks: {at}");
+        if at.y != 300.0 {
+            break;
+        }
+        assert!((at.x - 101.59).abs() < 1e-3, "it stands at contact: {at}");
+        stood += 1;
+    }
+    assert!(stood >= 1, "it turns before it steps aside");
 }
 
-/// A walker less than 0.5 su short of a structure's face (its curve out of its first turn leaves it 0.2 to 0.5 su short) takes the free part of its step and ends that tick at contact. It walks
-/// north beside the Barracks' west face (x 512) for six ticks and is sent south, its goal a little east of it: 6/16
-/// into its cycle the curve is the quicker (`systems/units.md > StrideMovement > Rules`, Turning), so it walks its turn
-/// through east, and its step, 0.8 su along that facing, 45° off north, runs into the face.
+/// A walker less than 0.5 su short of a structure's face takes the free part of its step and ends that tick at
+/// contact. It walks north beside the Barracks' west face (x 512) for six ticks and is sent south, its goal a little
+/// east of it: mid-stride it stops at once and turns in place, so its first step south or east is from standing and
+/// never runs into the face as the old curve's did; the scene needs a new set-up for the contact it was after.
 #[test]
-#[ignore = "fails at 32 frames a second: sent south from walking north, it turns through west (to facing -135°), where at 16 it turned through east"]
+#[ignore = "the scene no longer reaches contact: a turn only between strides, from standing; needs a new set-up"]
 fn a_walker_closes_to_contact_with_a_structure_s_face() {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(30); 16].join("\n"))
         .spawn(ObjectKind::Barracks, Some(P1), SpawnAt::Tile(TilePos::new(8, 4)))
@@ -417,4 +458,143 @@ fn a_walker_closes_to_contact_with_a_structure_s_face() {
         facing(&t, 2)
     );
     assert!(pos(&t, 2).distance(v(500.0, y)) < 1e-3, "at contact: {}", pos(&t, 2));
+}
+
+/// A wall across the middle of the map, open only at its top and bottom row: a walk across it bends round an end.
+const WALL: &str = "
+    .........~..........
+    .........~..........
+    .........~..........
+    .........~..........
+    .........~..........
+    .........~..........
+    .........~..........
+    .........~..........
+    .........~..........
+    .........~..........
+    ....................
+";
+
+/// `systems/units.md > StrideMovement > Rules` (Turning only between strides, Verification): a long walk round the end
+/// of a wall changes its facing only at a stride's joint (the tick a cycle ends, or standing), and between joints goes
+/// dead straight. Every tick that starts mid-stride leaves the facing as it was; the walk turns more than once.
+#[test]
+fn a_long_walk_changes_its_facing_only_at_joints() {
+    let (from, goal) = (v(100.0, 100.0), v(1200.0, 100.0));
+    let mut t = walker(WALL, from, goal);
+    t.run(1);
+    let mut turns = 0;
+    let mut straight_ticks = 0;
+    for _ in 0..600 {
+        let (facing_before, phase) = (facing(&t, 1), mover(&t, 1).stride);
+        t.step();
+        let turned = (facing(&t, 1) - facing_before).abs() > 1e-6;
+        turns += turned as u32;
+        if phase != 0.0 {
+            assert!(!turned, "tick {}: it turned mid-stride (phase {phase})", t.sim().tick());
+            straight_ticks += 1;
+        }
+        if mover(&t, 1).status == MoveStatus::Arrived {
+            assert_eq!(pos(&t, 1), goal);
+            assert!(turns >= 2, "it bent round the wall: {turns} turns");
+            assert!(straight_ticks > STEPS.len(), "it strode: {straight_ticks} ticks");
+            return;
+        }
+    }
+    panic!("#1 didn't arrive: {:?}", mover(&t, 1));
+}
+
+/// `systems/units.md > StrideMovement > Rules` (Turning only between strides, Verification): walking east 8 ticks into
+/// its stride, a new order to a point straight north of it stops it in the tick the order takes over, with no further
+/// step along its old line; the angle to its goal is 90°, so it stands turning 45° in that tick, and in the next its
+/// last 45° turn is within a tick's turn and it takes its first step north, then walks on towards its new goal.
+#[test]
+fn a_new_order_mid_stride_stops_it_at_once_and_it_sets_off_to_the_new_goal() {
+    let mut t = walker(OPEN, v(300.0, 300.0), v(900.0, 300.0));
+    let walked: f32 = STEPS[..8].iter().sum();
+    let goal = v(300.0 + walked, 100.0);
+    t.order_at(10, P1, &[ObjectId(1)], move_to(goal), false);
+    t.run(9);
+    let at = pos(&t, 1);
+    assert_eq!(at, v(300.0 + walked, 300.0));
+    assert_eq!(mover(&t, 1).stride, 0.5, "mid-stride");
+    t.step();
+    assert_eq!(
+        (pos(&t, 1), mover(&t, 1).stride),
+        (at, 0.0),
+        "tick 10: stopped, no step on its old line"
+    );
+    assert!(
+        (facing(&t, 1) + FRAC_PI_4).abs() < 1e-6,
+        "tick 10: turned 45° towards north"
+    );
+    t.step();
+    assert_eq!(pos(&t, 1), at - v(0.0, STEPS[0]), "tick 11: its first step, north");
+    assert!((facing(&t, 1) + 2.0 * FRAC_PI_4).abs() < 1e-6, "tick 11: facing north");
+    assert_eq!(
+        walk_to_arrival_at(&mut t, goal, at.x, 200),
+        0.0,
+        "straight to the new goal"
+    );
+}
+
+/// Steps until unit #1 arrives on `goal`, at most `max_ticks`; returns the most it strayed from the line x = `x`.
+fn walk_to_arrival_at(t: &mut TestSim, goal: Vec2, x: f32, max_ticks: u32) -> f32 {
+    let mut off_line: f32 = 0.0;
+    for _ in 0..max_ticks {
+        t.step();
+        off_line = off_line.max((pos(t, 1).x - x).abs());
+        if mover(t, 1).status == MoveStatus::Arrived {
+            assert_eq!(pos(t, 1), goal);
+            return off_line;
+        }
+    }
+    panic!("#1 didn't arrive within {max_ticks} ticks: {:?}", mover(t, 1));
+}
+
+/// `systems/units.md > StrideMovement > Rules` (Turning only between strides): a group of Peacekeepers sent through a
+/// crowd of standing friends bumps, steps aside and detours, and not one of them ever changes its facing in a tick that
+/// starts mid-stride unless its stride stopped in that tick.
+#[test]
+fn a_group_walking_into_a_crowd_never_turns_mid_stride() {
+    let mut t = ScenarioBuilder::new(OPEN).start();
+    let walkers: Vec<ObjectId> = (1..=12).map(ObjectId).collect();
+    for i in 0..12u32 {
+        t.spawn_unit_at(
+            1,
+            PK,
+            P1,
+            v(150.0 + 36.0 * (i % 4) as f32, 250.0 + 36.0 * (i / 4) as f32),
+        );
+    }
+    for i in 0..12u32 {
+        t.spawn_unit_at(
+            1,
+            PK,
+            P1,
+            v(600.0 + 30.0 * (i % 4) as f32, 250.0 + 30.0 * (i / 4) as f32),
+        );
+    }
+    t.order_at(2, P1, &walkers, move_to(v(900.0, 300.0)), false);
+    t.run(1);
+    let mut strides = 0;
+    for _ in 0..500 {
+        let before: Vec<(f32, f32)> = (1..=12).map(|id| (facing(&t, id), mover(&t, id).stride)).collect();
+        t.step();
+        for (i, (facing_before, phase)) in before.into_iter().enumerate() {
+            let id = i as u32 + 1;
+            if phase != 0.0 {
+                strides += 1;
+                // A stride that stopped in this tick (its phase isn't the next one's) may turn and begin another.
+                let carried_on = (mover(&t, id).stride - (phase + 1.0 / 16.0).fract()).abs() < 1e-4;
+                assert!(
+                    !carried_on || (facing(&t, id) - facing_before).abs() < 1e-6,
+                    "tick {}: #{id} turned mid-stride (phase {phase}): {facing_before} to {}",
+                    t.sim().tick(),
+                    facing(&t, id)
+                );
+            }
+        }
+    }
+    assert!(strides > 1000, "the group walked: {strides} walker ticks mid-stride");
 }

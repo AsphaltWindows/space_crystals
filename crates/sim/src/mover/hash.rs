@@ -106,6 +106,8 @@ impl StateHash for Mover {
             momentum,
             pressed,
             stride,
+            stride_stop,
+            stride_carry,
             exit_heading,
             detour_end,
             presses_on,
@@ -231,6 +233,15 @@ impl StateHash for Mover {
         if *stride != 0.0 {
             h.tag(19);
             stride.hash(h);
+        }
+        // Likewise only while a stride under way has a stop planned, or a stride's leftover is carried.
+        if let Some(stop) = stride_stop {
+            h.tag(25);
+            stop.hash(h);
+        }
+        if *stride_carry != 0.0 {
+            h.tag(26);
+            stride_carry.hash(h);
         }
         // Likewise only while a Glider lands along a runway or is down on one: games without one hash as before the
         // field existed.

@@ -90,6 +90,8 @@ pub(crate) fn swap_in(objects: &mut BTreeMap<ObjectId, Object>, tick: Tick) -> V
             continue;
         };
         if tick >= wait.until {
+            // Its new path takes over: the stride of the walk it carried on with stops (`movement::stride`).
+            mover.end_stride();
             continue;
         }
         let Wait { until, mut walk } = *wait;
@@ -115,6 +117,8 @@ pub(crate) fn swap_back(objects: &mut BTreeMap<ObjectId, Object>, aside: Vec<Asi
         mover.locomotion = walk.locomotion;
         mover.orientation = walk.orientation;
         mover.stride = walk.stride;
+        mover.stride_stop = walk.stride_stop;
+        mover.stride_carry = walk.stride_carry;
         mover.momentum = walk.momentum;
         mover.pressed = walk.pressed;
         mover.exit = walk.exit;
