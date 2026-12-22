@@ -4,7 +4,7 @@ import os
 import re
 import tomllib
 
-from . import layout
+from . import layout, reduce
 
 CONTRACT = 1
 DEFAULT_FPS = 8
@@ -73,6 +73,9 @@ def load_stage(path):
     if not 0 < coverage <= 1:
         raise ToolError(f'{where} [reduce]: `coverage` must be in (0, 1]')
     stage['reduce'] = {'coverage': coverage}
+    for key in reduce.SHARPEN_KEYS:    # the sharpen step's values: kept only if the stage gives them
+        if key in red:
+            stage['reduce'][key] = _number(red, key, f'{where} [reduce]', positive=key == 'sharpen_sigma')
     return stage
 
 

@@ -120,7 +120,8 @@ def render_part(st, scene_mod, asset, name, part_obj, pivot_obj, facings, out_di
             st.set_rig(r[c])
             rgb, alpha, team, glow = st.render(path, names, shadow=False)
             shadow = st.render(path, names, shadow=True)
-            col, mask = reduce.reduce_cell(rgb, alpha, team, glow, shadow, st.stage['reduce']['coverage'])
+            col, mask = reduce.reduce_cell(rgb, alpha, team, glow, shadow, st.stage['reduce']['coverage'],
+                                       sharpen=st.stage['reduce'])
             colours[-1].append(col)
             masks[-1].append(mask)
     every = [c for row in colours for c in row] + [m for row in masks for m in row]

@@ -225,6 +225,116 @@ class Files(unittest.TestCase):
                 self.assertIn('coverage', str(e.exception))
             else:
                 self.assertEqual(config.load_stage(path)['reduce']['coverage'], coverage)
+        self.assertEqual(sorted(s['reduce']), ['coverage'])    # the sharpen keys are absent from the test stage
+        self.write('stage.toml', f'{text}\n[reduce]\nsharpen_sigma = 0.7\nfloor_knee = 56\n')
+        self.assertEqual(config.load_stage(path)['reduce'],
+                         {'coverage': 0.5, 'sharpen_sigma': 0.7, 'floor_knee': 56.0})
+
+
+STAGE_SHARPEN = {'coverage': 0.5, 'sharpen_sigma': 0.7, 'sharpen_amount': 0.6, 'sharpen_dark': 0.5,
+                 'floor_knee': 56, 'floor_lift': 32}
+
+
+def oracle_crisp_srgb(rgb, opaque, sigma=0.7, amount=0.6, dark=0.5, floor=(56 / 255, 32 / 255)):
+    """The reference implementation of `artifacts/art_director/handoffs/0004-crisper-shrink.md`, copied as is."""
+    import math
+    eps = reduce._EPS
+
+    def gauss(sigma):
+        r = max(1, math.ceil(3 * sigma))
+        x = np.arange(-r, r + 1, dtype=np.float64)
+        k = np.exp(-0.5 * (x / sigma) ** 2)
+        return k / k.sum()
+
+    def blur_(a, k):
+        r = len(k) // 2
+        h, w = a.shape[:2]
+        p = np.pad(a, [(r, r), (r, r)] + [(0, 0)] * (a.ndim - 2))
+        t = sum(k[i] * p[:, i:i + w] for i in range(len(k)))
+        return sum(k[i] * t[i:i + h] for i in range(len(k)))
+
+    def lin_to_srgb(c):
+        c = np.clip(c, 0.0, 1.0)
+        return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(c, 1 / 2.4) - 0.055)
+
+    def srgb_to_lin(s):
+        s = np.clip(s, 0.0, 1.0)
+        return np.where(s <= 0.04045, s / 12.92, ((s + 0.055) / 1.055) ** 2.4)
+
+    o = opaque.astype(np.float64)
+    k = gauss(sigma)
+    s = lin_to_srgb(rgb.astype(np.float64))
+    y = s @ np.array([0.2126, 0.7152, 0.0722])
+    blur = blur_(y * o, k) / np.maximum(blur_(o, k), eps)
+    d = amount * (y - blur)
+    y2 = np.maximum(y + np.where(d < 0, dark * d, d), 0.0)
+    ratio = np.where(y > eps, y2 / np.maximum(y, eps), 1.0)
+    s2 = s.copy()
+    s2[opaque] = np.clip(s[opaque] * ratio[opaque][:, None], 0.0, 1.0)
+    knee, lift = floor
+    low = opaque[..., None] & (s2 < knee)
+    s2 = np.where(low, s2 + lift * (1 - s2 / knee) ** 2, s2)
+    out = rgb.copy()
+    out[opaque] = srgb_to_lin(s2[opaque])
+    return out
+
+
+def synthetic(seed=3, n=6):
+    """A 4×-render cell of n × n native pixels: a noisy colour, an opaque blob with a transparent surround."""
+    rng = np.random.default_rng(seed)
+    big = n * reduce.SS
+    alpha = np.zeros((big, big))
+    alpha[4:big - 8, 4:big - 4] = 1.0
+    alpha[8:12, 8:12] = 0.0
+    rgb = rng.random((big, big, 3)) ** 2
+    return rgb * alpha[..., None], alpha, np.zeros((big, big)), np.zeros((big, big)), np.zeros((big, big))
+
+
+class Sharpen(unittest.TestCase):
+    def test_skipped_without_the_keys(self):
+        passes = synthetic()
+        want = reduce.reduce_cell(*passes)
+        for table in (None, {'coverage': 0.5},
+                      {k: v for k, v in STAGE_SHARPEN.items() if k != 'floor_lift'}):
+            got = reduce.reduce_cell(*passes, sharpen=table)
+            for a, b in zip(want, got):
+                np.testing.assert_array_equal(a, b)
+
+    def test_as_the_reference(self):
+        premul, alpha, team, glow, shadow = synthetic()
+        colour, _ = reduce.reduce_cell(premul, alpha, team, glow, shadow, sharpen=STAGE_SHARPEN)
+        cover = reduce.blocks(alpha)
+        opaque = cover >= reduce.OPAQUE - reduce._EPS
+        rgb = reduce.blocks(premul) / np.maximum(cover, reduce._EPS)[..., None]
+        want = np.zeros(colour.shape, dtype=np.uint8)
+        want[opaque, :3] = reduce.to_srgb8(oracle_crisp_srgb(rgb, opaque)[opaque])
+        want[opaque, 3] = 255
+        np.testing.assert_array_equal(colour, want)
+        plain, _ = reduce.reduce_cell(premul, alpha, team, glow, shadow)
+        self.assertTrue((plain != colour).any())
+
+    def test_transparent_pixels_and_the_floor(self):
+        premul, alpha, team, glow, shadow = synthetic()
+        colour, mask = reduce.reduce_cell(premul, alpha, team, glow, shadow, sharpen=STAGE_SHARPEN)
+        plain, plain_mask = reduce.reduce_cell(premul, alpha, team, glow, shadow)
+        opaque = colour[..., 3] == 255
+        self.assertTrue(opaque.any() and (~opaque).any())
+        np.testing.assert_array_equal(colour[~opaque], plain[~opaque])
+        np.testing.assert_array_equal(mask, plain_mask)
+        self.assertGreaterEqual(int(colour[opaque, :3].min()), 32)
+
+    def test_a_flat_cell_keeps_its_colour(self):
+        alpha = np.ones((24, 24))
+        for value in (0.5, 0.0):
+            rgb = np.full((24, 24, 3), value)
+            colour, _ = reduce.reduce_cell(rgb, alpha, np.zeros((24, 24)), np.zeros((24, 24)), np.zeros((24, 24)),
+                                           sharpen=STAGE_SHARPEN)
+            plain, _ = reduce.reduce_cell(rgb, alpha, np.zeros((24, 24)), np.zeros((24, 24)), np.zeros((24, 24)))
+            # the blur is normalised over the opaque pixels, so a flat luma is its own blur, borders included
+            if value == 0.5:
+                np.testing.assert_array_equal(colour, plain)
+            else:
+                self.assertTrue((colour[..., :3] == 32).all())
 
 
 class Version(unittest.TestCase):

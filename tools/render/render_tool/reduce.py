@@ -4,12 +4,15 @@ Pure numpy. Inputs are the render's linear passes at 4×: the colour premultipli
 it), the coverage (alpha), the `TeamColor` and `TeamColorGlow` shares (shader AOVs, 1 on their material and 0
 elsewhere, so also premultiplied by coverage) and the shadow (the shadow catcher's alpha, lit by the sun alone).
 """
+import math
+
 import numpy as np
 
 SS = 4
 OPAQUE = 0.5          # the stage's `[reduce] coverage` unless given: the share of a block that makes it opaque
 SHADOW = 1.0 / 3.0    # and in shadow where at least a third of its block is shadowed and it isn't opaque
 _EPS = 1e-6
+SHARPEN_KEYS = ('sharpen_sigma', 'sharpen_amount', 'sharpen_dark', 'floor_knee', 'floor_lift')
 
 
 def blocks(a, ss=SS):
@@ -31,7 +34,57 @@ def to_linear(srgb8):
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 
 
-def reduce_cell(rgb_premul, alpha, team, glow, shadow, coverage=OPAQUE, ss=SS):
+def _gauss(sigma):
+    """A normalised 1-D Gaussian kernel of radius ceil(3 sigma)."""
+    r = max(1, math.ceil(3 * sigma))
+    x = np.arange(-r, r + 1, dtype=np.float64)
+    k = np.exp(-0.5 * (x / sigma) ** 2)
+    return k / k.sum()
+
+
+def _blur(a, k):
+    """Separable convolution of `a` (height, width, ...) with the kernel `k`, zero outside."""
+    r = len(k) // 2
+    h, w = a.shape[:2]
+    p = np.pad(a, [(r, r), (r, r)] + [(0, 0)] * (a.ndim - 2))
+    t = sum(k[i] * p[:, i:i + w] for i in range(len(k)))
+    return sum(k[i] * t[i:i + h] for i in range(len(k)))
+
+
+def _lin_to_srgb(c):
+    c = np.clip(c, 0.0, 1.0)
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(c, 1 / 2.4) - 0.055)
+
+
+def _srgb_to_lin(s):
+    s = np.clip(s, 0.0, 1.0)
+    return np.where(s <= 0.04045, s / 12.92, ((s + 0.055) / 1.055) ** 2.4)
+
+
+def crisp(rgb, opaque, sigma, amount, dark, knee, lift):
+    """The crisper shrink, on the block-mean straight linear colour `rgb` (height, width, 3), for the pixels `opaque`
+    (bool, height × width); the transparent pixels are returned unchanged. In sRGB (0-1): the luma y is sharpened
+    against its Gaussian blur (sigma in native px) taken among the opaque pixels only, `amount` of the difference
+    where it brightens and `dark` of that where it darkens; the colour is scaled by the luma's ratio (the hue is
+    kept); then each channel s below `knee` is eased up by `lift` (both in 0-1): s + lift * (1 - s / knee)^2."""
+    o = opaque.astype(np.float64)
+    k = _gauss(sigma)
+    s = _lin_to_srgb(rgb.astype(np.float64))
+    y = s @ np.array([0.2126, 0.7152, 0.0722])
+    blur = _blur(y * o, k) / np.maximum(_blur(o, k), _EPS)
+    d = amount * (y - blur)
+    y2 = np.maximum(y + np.where(d < 0, dark * d, d), 0.0)
+    ratio = np.where(y > _EPS, y2 / np.maximum(y, _EPS), 1.0)
+    s2 = s.copy()
+    s2[opaque] = np.clip(s[opaque] * ratio[opaque][:, None], 0.0, 1.0)
+    low = opaque[..., None] & (s2 < knee)
+    s2 = np.where(low, s2 + lift * (1 - s2 / knee) ** 2, s2)
+    out = rgb.copy()
+    out[opaque] = _srgb_to_lin(s2[opaque])
+    return out
+
+
+def reduce_cell(rgb_premul, alpha, team, glow, shadow, coverage=OPAQUE, ss=SS, sharpen=None):
     """One native cell from a 4× render: `(colour, mask)`, both uint8 RGBA (height, width, 4).
 
     - colour: opaque where at least `coverage` of the block is covered, its colour the average of the covered
@@ -39,11 +92,17 @@ def reduce_cell(rgb_premul, alpha, team, glow, shadow, coverage=OPAQUE, ss=SS):
     - mask: red and blue, the `TeamColor` and `TeamColorGlow` shares of the covered sub-pixels, on opaque pixels;
       green 255 where at least a third of the block is in shadow and the pixel isn't opaque; alpha 255 where any
       of the three is set (above 0), else 0.
+    - sharpen: the stage's `[reduce]` table; when it has all of `sharpen_sigma`, `sharpen_amount`, `sharpen_dark`,
+      `floor_knee` and `floor_lift` (the last two in sRGB 0-255), the colour of the opaque pixels goes through
+      `crisp` after the block mean and before the 8 bits; otherwise the step is skipped.
     """
     cover = blocks(alpha, ss)
     opaque = cover >= coverage - _EPS
     denom = np.maximum(cover, _EPS)
     rgb = blocks(rgb_premul, ss) / denom[..., None]
+    if sharpen is not None and all(k in sharpen for k in SHARPEN_KEYS):
+        rgb = crisp(rgb, opaque, sharpen['sharpen_sigma'], sharpen['sharpen_amount'], sharpen['sharpen_dark'],
+                    sharpen['floor_knee'] / 255, sharpen['floor_lift'] / 255)
     share = np.clip(blocks(team, ss) / denom, 0.0, 1.0)
     glow_share = np.clip(blocks(glow, ss) / denom, 0.0, 1.0)
     shadowed = (blocks(shadow, ss) >= SHADOW - _EPS) & ~opaque

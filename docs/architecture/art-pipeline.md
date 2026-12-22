@@ -70,7 +70,7 @@ The top level:
 | `class` | string | `infantry`, `vehicle`, `aircraft` or `building`, from `asset.toml`. |
 | `symmetry` | string | Buildings only: the def's `SymmetryType` (`AAAA` … `ABCD`). |
 | `blender` | string | The Blender version that rendered it. |
-| `stage` | object | The stage values used: `phi_deg` (the camera's elevation, degrees), `engine`, `samples` (after `--samples`), `sun` (`azimuth_deg` towards the light from east, counterclockwise seen from above; `elevation_deg`; `energy`; `angle_deg`), `world` (`color`, sRGB hex; `strength`) and `reduce` (`coverage`: the share of a native pixel's 4×4 block that makes it opaque, 0.5 unless the stage gives it). |
+| `stage` | object | The stage values used: `phi_deg` (the camera's elevation, degrees), `engine`, `samples` (after `--samples`), `sun` (`azimuth_deg` towards the light from east, counterclockwise seen from above; `elevation_deg`; `energy`; `angle_deg`), `world` (`color`, sRGB hex; `strength`) and `reduce` (`coverage`: the share of a native pixel's 4×4 block that makes it opaque, 0.5 unless the stage gives it; the sharpen step's keys, those the stage gives). |
 | `team_grey` | float | The linear grey `TeamColor` surfaces were rendered in. |
 | `px_per_gu` | int | Native px per grid unit east, and north on the ground: 64 (1 native px = 1 su). |
 | `height_px_per_gu` | float | Native px of screen lift per grid unit of height: 64 × cot φ (48 at the provisional tilt). |
@@ -124,7 +124,13 @@ and column, and a muzzle flash at the muzzle's `(dx, dy − h)` from the turret'
 7. **The reduction** (`reduce.py`, `reduce_cell`), per 4×4 block, by the rules of
    `artifacts/director/art/contract.md > The sprites`: opaque where the stage's `[reduce] coverage` of the block is
    covered (0.5 unless given), the colour averaged over the covered sub-pixels in linear light, the team and glow
-   shares among them, the shadow at a third of the block where not opaque.
+   shares among them, the shadow at a third of the block where not opaque. After the block mean and before the
+   8 bits, the crisper shrink (`reduce.crisp`) works on the colour of the opaque pixels, in sRGB: the luma is
+   sharpened against its Gaussian blur among the opaque pixels only (`sharpen_sigma`, native px), by `sharpen_amount`
+   of the difference where it brightens and `sharpen_dark` of it where it darkens; the colour is scaled by the luma's
+   ratio, keeping its hue; then each channel below `floor_knee` (0-255) is eased up by up to `floor_lift`, so nothing
+   is near-black. The five keys are the stage's `[reduce]` keys; with any of them absent the step is skipped and the
+   output is as without it. The coverage, the masks, the shadow and the crop are unchanged.
 8. **Cropping and writing** (`reduce.used_box`, `reduce.even_box`, `sheet.py`): every cell cut to the smallest box
    holding any set pixel of any cell, grown to an even width and height; the part refused if that box touches the
    canvas's edge. The cells packed into the two sheets, written as PNGs by the tool's own writer, and the part's entry
@@ -143,8 +149,10 @@ takes about four minutes on a busy machine (50 tests, 253 s); everything it writ
 
 - `test_pure.py`, no rendering: the reduction's thresholds (the stage's coverage among them) and averages, the team
   and glow shares, the mask's alpha, the facings, the orientation classes of every symmetry type, the projection
-  maths, the PNG round trip, the sheet packing, the stage (the coverage: 0.5 when absent, refused outside (0, 1]) and
-  the `asset.toml` refusals (the clock's among them), the Blender version check.
+  maths, the PNG round trip, the sheet packing, the stage (the coverage: 0.5 when absent, refused outside (0, 1];
+  the sharpen keys), the sharpen step (skipped without its keys, the hand-off's reference as its oracle, the floor,
+  a flat cell) and the
+  `asset.toml` refusals (the clock's among them), the Blender version check.
 - `test_render.py`, every render at 8 samples and 2 threads with `tests/stage.toml`:
   - **Projection**: `tests/assets/test_markers`, small cubes at known points, lands each where the contract's numbers
     put it, within a pixel: the origin on the anchor, 1 GU east 64 px right, 1 GU north 64 px up, 1 GU up
