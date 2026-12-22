@@ -3266,3 +3266,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0860: FullArmor = PointArmor × area / LI area, all objects (buildings too); flags: underground expansions, mines, Grenadier vs buildings.
 - 0861: Bike Silhouette trapezoid 24/36/72, narrow front.
 - 0862: Seeker 88x60, Raptor 96x52.
+- 0863: Lancer near-ellipse 84x64; look refs Millennium Falcon (less flat) / BZ2 Warrior.
