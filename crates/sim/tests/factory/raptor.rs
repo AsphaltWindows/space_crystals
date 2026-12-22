@@ -266,3 +266,46 @@ fn its_turret_holds_its_target_while_the_hull_drives_and_turns_under_it() {
     let facing = object(&t, RAPTOR_ID).facing;
     assert!(facing < -30.0 * DEGREE, "its hull turned: {}", facing.to_degrees());
 }
+
+/// The Raptor (facing east) and player 2's Sparrow (`factions/cults/units/sparrow.md`) 200 su off, within its Range,
+/// spawned in tick 1, which has run; the Raptor is [`RAPTOR_ID`], the Sparrow [`PK_ID`].
+fn over_the_raptor(auto_targeting: bool) -> TestSim {
+    let mut t = ScenarioBuilder::new(&flat(40, 30))
+        .faction(P1, Faction::Gdo)
+        .faction(P2, Faction::Cults)
+        .spawn(ObjectKind::DeploymentCenter, Some(P1), tile(2, 2))
+        .spawn(ObjectKind::DeploymentCenter, Some(P2), tile(34, 2))
+        .start();
+    if !auto_targeting {
+        t.without_auto_targeting();
+    }
+    let at = Vec2::new(900.0, 900.0);
+    t.spawn_unit_at(1, RAPTOR, P1, at)
+        .spawn_unit_at(1, ObjectKind::Sparrow, P2, at + Vec2::new(200.0, 0.0));
+    t.run_until(1);
+    t
+}
+
+/// `factions/gdo/units/raptor.md > AttackAttributes`: its missiles hit the ground only, so an order to attack an
+/// aircraft is refused as a target it can't hit (`Reject::CannotHit`).
+#[test]
+fn an_order_to_attack_an_aircraft_is_refused() {
+    let t = over_the_raptor(false);
+    assert_eq!(
+        gate(&t, P1, order(&[RAPTOR_ID], OrderKind::Attack(PK_ID))),
+        Err(Reject::CannotHit(PK_ID))
+    );
+}
+
+/// An idle Raptor with an aircraft in its Range never acquires it nor fires, over ten seconds (160 frames).
+#[test]
+fn an_idle_raptor_ignores_an_aircraft_overhead() {
+    let mut t = over_the_raptor(true);
+    t.run_until(1 + 160);
+    assert!(t.sim().object(PK_ID).is_some(), "the Sparrow still flies");
+    assert!(
+        launches(&t).iter().all(|&(_, by)| by != RAPTOR_ID),
+        "{:?}",
+        launches(&t)
+    );
+}

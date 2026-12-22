@@ -283,7 +283,7 @@ fn one_vehicle_boards_alone() {
     assert_eq!(aboard(&t, chopper), [raptor], "the vehicle alone");
 }
 
-/// Shoot it down loaded: the passengers die. Player 2's Raptors, which hit air,
+/// Shoot it down loaded: the passengers die. Player 2's Twisters, which hit air only (`factions/gdo/units/twister.md`),
 /// shoot it down in flight with two aboard; both die with it.
 #[test]
 fn shot_down_while_loaded_everyone_aboard_dies() {
@@ -294,20 +294,20 @@ fn shot_down_while_loaded_everyone_aboard_dies() {
     let held = t.sim().held().map(|held| held.object.id.0);
     let first = (t.sim().objects().map(|o| o.id.0)).chain(held).max().unwrap_or(0) + 1;
     let now = t.sim().tick();
-    let raptors: Vec<ObjectId> = (first..first + 4).map(id).collect();
+    let twisters: Vec<ObjectId> = (first..first + 4).map(id).collect();
     for k in 0..4 {
         let at = SpawnAt::Point(Vec2::new(900.0, 450.0 + 80.0 * k as f32));
         t.debug_at(
             now + 1,
             sc_sim::DebugCommand::Spawn {
-                kind: ObjectKind::Raptor,
+                kind: ObjectKind::Twister,
                 owner: Some(P2),
                 at,
                 orientation: Default::default(),
             },
         );
     }
-    t.at(now + 2, P2, order(&raptors, OrderKind::Attack(chopper)));
+    t.at(now + 2, P2, order(&twisters, OrderKind::Attack(chopper)));
     step_until(&mut t, 900, "it is shot down", |t| t.sim().object(chopper).is_none());
     let died: Vec<ObjectId> = (t.events().iter())
         .filter_map(|(_, e)| match *e {

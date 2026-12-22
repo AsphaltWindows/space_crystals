@@ -48,8 +48,8 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
         }),
         attack: Some(AttackAttrs {
             attack_type: AttackType::HeadDisjointed,
-            target_domain: TargetDomain::Universal,
-            // `factions/gdo/units/raptor.md > AttackAttributes`: homing missiles, each at one target.
+            target_domain: TargetDomain::Ground,
+            // `factions/gdo/units/raptor.md > AttackAttributes`: homing missiles at the ground only, one target each.
             target_type: TargetType::SingleTarget,
             damage: 14.0,
             range: 6.0,
@@ -87,7 +87,7 @@ mod tests {
     use super::*;
 
     /// The placeholder stats: a WheeledVehicle, 48×32, MaxHP 110, armour 1/1, SightRange 7, Unit Control 2; up to 10 su
-    /// a frame on an 80 su turn radius; a 60° turret turning 10° a frame; a homing missile at ground and air, 14 damage
+    /// a frame on an 80 su turn radius; a 60° turret turning 10° a frame; a homing missile at ground only, 14 damage
     /// up to 6 grid units at 14 su a frame, one every 32 frames. Its Factory entry, 100 Space Crystals and 240 frames, is
     /// live.
     #[test]
@@ -112,7 +112,7 @@ mod tests {
             (attack.attack_type, attack.target_domain, attack.target_type),
             (
                 AttackType::HeadDisjointed,
-                TargetDomain::Universal,
+                TargetDomain::Ground,
                 TargetType::SingleTarget
             )
         );
