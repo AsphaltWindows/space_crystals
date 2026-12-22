@@ -25,8 +25,15 @@ fn full_start() -> ArenaStart {
     };
     let mut one = side(Faction::Cults, vec![caster, bunker]);
     one.techs = [Tech::EnhancedConstitutionL1, Tech::MissileWeaponsL1].into();
+    let mut tunnel = structure(ObjectKind::Tunnel, 30, 12);
+    tunnel.tier = Some(2);
+    tunnel.occupants = vec![ArenaOccupant {
+        kind: ObjectKind::AssaultBike,
+        energy: None,
+        augmentation: Augmentation::default(),
+    }];
     ArenaStart {
-        sides: vec![one, side(Faction::Gdo, vec![unit(ObjectKind::Rocketman, 900.0, 900.0)])],
+        sides: vec![one, side(Faction::Syndicate, vec![tunnel])],
     }
 }
 

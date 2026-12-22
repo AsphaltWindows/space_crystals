@@ -49,13 +49,6 @@ fn upgrade_def(kind: ObjectKind, to: u8) -> Option<UpgradeDef> {
     tunnel::def_of(kind)?.tier(to)?.upgrade
 }
 
-/// `def`'s price with `others` of the owner's other Tunnels counted (`factions/syndicate/tunnels.md > Cost Scaling >
-/// Upgrade Costs`): its base, and as much again per Tunnel for each.
-fn price_at(def: UpgradeDef, others: usize) -> u32 {
-    let others = u32::try_from(others).unwrap_or(u32::MAX);
-    def.base.saturating_add(def.per_tunnel.saturating_mul(others))
-}
-
 impl Sim {
     /// `factions/syndicate/tunnel_menus.md > Tunnel ObjectInterfaceState`: whether `player`'s Tunnel `tunnel` may
     /// upgrade now, the gate's answer to an Upgrade (module docs), by which the panel greys its Q and says why. The
@@ -93,7 +86,7 @@ impl Sim {
             .filter(|o| o.owner == Some(player) && o.id != tunnel)
             .filter(|o| o.tunnel.as_ref().is_some_and(|state| state.reserved_tier() >= to))
             .count();
-        Some(price_at(def, others))
+        Some(def.price(others))
     }
 
     /// The gate for `TunnelCommand::Upgrade` on `tunnel`, the player's Tunnel in operation (`Sim::check_tunnel`): it may
@@ -300,10 +293,10 @@ mod tests {
     fn the_price_is_the_base_and_as_much_again_per_tunnel() {
         let tier_2 = upgrade_def(ObjectKind::Tunnel, 2).expect("an upgrade reaches Tier 2");
         let tier_3 = upgrade_def(ObjectKind::Tunnel, 3).expect("an upgrade reaches Tier 3");
-        let prices = |def| [0, 1, 2, 3].map(|others| price_at(def, others));
+        let prices = |def: UpgradeDef| [0, 1, 2, 3].map(|others| def.price(others));
         assert_eq!(prices(tier_2), [2, 4, 6, 8]);
         assert_eq!(prices(tier_3), [3, 6, 9, 12]);
-        assert_eq!(price_at(tier_2, usize::MAX), u32::MAX);
+        assert_eq!(tier_2.price(usize::MAX), u32::MAX);
         assert_eq!(
             upgrade_def(ObjectKind::Tunnel, 1),
             None,

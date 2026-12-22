@@ -145,8 +145,8 @@ pub enum ArenaProblem {
     Overlap(TilePos),
     /// Its kind is of this faction (`None`: of none), not its side's.
     Faction(Option<Faction>),
-    /// What can be placed: it is none of a unit without a leash, a mine or a defensive structure
-    /// (`crate::scenario::arena::placeable`).
+    /// What can be placed: it is none of a unit without a leash, a mine, a defensive structure, a Tunnel, a Null
+    /// Chamber or a Vault (`crate::scenario::arena::placeable`).
     NotPlaceable,
     /// The structure doesn't take this occupant in: it holds no units, or not of this kind.
     NotAdmitted,
@@ -158,6 +158,16 @@ pub enum ArenaProblem {
     TooMuchEnergy { max: u32 },
     /// Augmentations are set for a kind that can't take them (`crate::augmentation::is_augmentable`).
     NotAugmentable,
+    /// A tier is set for a kind without a tier table (`crate::tunnel::def_of`): only a Tunnel has one.
+    NoTiers,
+    /// The tier set is none of its kind's, 1 to `tiers`.
+    NoSuchTier { tiers: u8 },
+    /// No Tunnel placed for its side lets this occupant through to the Network at its tier
+    /// (`factions/syndicate/tunnels.md > Transit Tier Requirements`, `crate::network::admits`).
+    NoTransit,
+    /// No Tunnel placed for its side is at this expansion's Tier Requirement, `tier`, or above
+    /// (`crate::scenario::arena::tunnel_needed`).
+    NoTunnel { tier: u8 },
 }
 
 impl fmt::Display for ArenaProblem {
@@ -170,7 +180,8 @@ impl fmt::Display for ArenaProblem {
             ArenaProblem::NotPlaceable => {
                 write!(
                     f,
-                    "neither a unit, a mine nor a structure that fights (a drone comes only with its operator)"
+                    "neither a unit, a mine, a structure that fights, a Tunnel, a Null Chamber nor a Vault (a drone \
+                     comes only with its operator)"
                 )
             }
             ArenaProblem::NotAdmitted => write!(f, "the structure doesn't take it in"),
@@ -178,6 +189,10 @@ impl fmt::Display for ArenaProblem {
             ArenaProblem::NoEnergyPool => write!(f, "energy set for a kind without energy"),
             ArenaProblem::TooMuchEnergy { max } => write!(f, "energy above its maximum, {max}"),
             ArenaProblem::NotAugmentable => write!(f, "Augmentations set for a kind that can't take them"),
+            ArenaProblem::NoTiers => write!(f, "a tier set for a kind without tiers"),
+            ArenaProblem::NoSuchTier { tiers } => write!(f, "a tier outside its kind's, 1 to {tiers}"),
+            ArenaProblem::NoTransit => write!(f, "no Tunnel of its side lets it through to the Network at its tier"),
+            ArenaProblem::NoTunnel { tier } => write!(f, "needs a Tunnel of its side at tier {tier} or above"),
         }
     }
 }

@@ -9,9 +9,11 @@
 use serde::{Deserialize, Serialize};
 
 use crate::augmentation::{AugmentOrder, Augmentation};
-use crate::defs::{Category, ObjectKind, Recipe, SitePrice, Tech};
+use crate::construction::site::BuildPrice;
+use crate::defs::{Category, ObjectKind, Recipe, Resource, SitePrice, Tech};
 use crate::economy::ArmyResource;
 use crate::player::Faction;
+use crate::tunnel;
 
 /// A price in each of the four things a kind or a research can cost, each its own figure.
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -54,7 +56,7 @@ pub fn recipe_of(kind: ObjectKind) -> Option<&'static Recipe> {
 /// What one object of `kind` costs to make: its site's price (`SiteDef::price`), its expansion's cost
 /// (`ExpansionDef::cost`) or the first entry that makes it ([`recipe_of`]), and for a Cults unit its Recruits. `None`
 /// for a kind nothing makes. A Tunnel's site price, Supplies per Tunnel owned, is priced as the first one: no Supplies
-/// (`BuildPrice::of`).
+/// (`BuildPrice::of`); [`tunnel_price`] prices one among others.
 pub fn price(kind: ObjectKind) -> Option<Price> {
     let def = kind.def();
     let structure = def.structure.as_ref();
@@ -82,6 +84,34 @@ pub fn price(kind: ObjectKind) -> Option<Price> {
     };
     if def.faction == Some(Faction::Cults) && def.category == Category::Unit {
         price.recruits = ArmyResource::CultsUnitControl.cost_of(kind).max(1);
+    }
+    Some(price)
+}
+
+/// What a Tunnel of `kind` at tier `tier` costs as a game builds and upgrades it, `earlier` being the tiers of its
+/// owner's Tunnels of the kind built before it (`factions/syndicate/tunnels.md > Cost Scaling`): its construction with
+/// those owned (`BuildPrice::of`, the first one free), and the upgrade to each tier above the base with those at that
+/// tier or above counted (`UpgradeDef::price`, as `Sim::upgrade_price` counts the others). `None` for a kind without a
+/// tier table or a site.
+pub fn tunnel_price(kind: ObjectKind, tier: u8, earlier: &[u8]) -> Option<Price> {
+    let tiers = tunnel::def_of(kind)?;
+    let site = kind.def().structure.as_ref()?.site?;
+    let built = BuildPrice::of(site.price, u32::try_from(earlier.len()).unwrap_or(u32::MAX));
+    let mut price = match built.resource {
+        Resource::Crystals => Price {
+            crystals: built.amount,
+            ..Price::default()
+        },
+        Resource::Supplies => Price {
+            supplies: built.amount,
+            ..Price::default()
+        },
+    };
+    for to in (tunnel::BASE_TIER + 1)..=tier {
+        if let Some(upgrade) = tiers.tier(to).and_then(|row| row.upgrade) {
+            let others = earlier.iter().filter(|&&at| at >= to).count();
+            price.supplies = price.supplies.saturating_add(upgrade.price(others));
+        }
     }
     Some(price)
 }

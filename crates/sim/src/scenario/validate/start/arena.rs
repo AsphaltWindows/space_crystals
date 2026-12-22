@@ -11,10 +11,11 @@ use crate::energy::{ONE, units};
 use crate::ids::PlayerId;
 use crate::player::Faction;
 use crate::scenario::Scenario;
-use crate::scenario::arena::{ArenaSide, ArenaStart, placeable};
+use crate::scenario::arena::{ArenaSide, ArenaStart, placeable, tunnel_needed};
 use crate::scenario::problems::{ArenaProblem, ScenarioProblem};
 use crate::scenario::validate::occupied::Occupied;
 use crate::scenario::validate::place_layout_object;
+use crate::tunnel;
 
 /// `core/arena.md > Setup`, Two sides.
 const SIDES: usize = 2;
@@ -61,11 +62,35 @@ pub(super) fn add_sides(
             for problem in check_unit(o.kind, o.energy, o.augmentation, s) {
                 report(None, o.kind, problem);
             }
+            if let Some(tier) = o.tier {
+                match tunnel::def_of(o.kind) {
+                    None => report(None, o.kind, ArenaProblem::NoTiers),
+                    Some(def) if def.tier(tier).is_none() => {
+                        let tiers = u8::try_from(def.tiers.len()).unwrap_or(u8::MAX);
+                        report(None, o.kind, ArenaProblem::NoSuchTier { tiers });
+                    }
+                    Some(_) => {}
+                }
+            }
+            if let Some(tier) = tunnel_needed(o.kind)
+                && !s.tunnel_tiers().any(|at| at >= tier)
+            {
+                report(None, o.kind, ArenaProblem::NoTunnel { tier });
+            }
             let holds = o.kind.def().doors();
+            let network = o.tunnel_tier().is_some();
             let mut inside = 0;
             for (n, occupant) in o.occupants.iter().enumerate() {
-                // As the sim lets a unit in (`holding::admits`, `Sim::room`): taken in, then counted.
+                // As the sim lets a unit in (`Sim::occupy`): a Tunnel's into its side's Network by any of its side's
+                // Tunnels, without a limit; a structure's by `holding::admits` and `Sim::room`, taken in, then counted.
                 match holds {
+                    _ if network && occupant.kind.def().unit.is_none() => {
+                        report(Some(n), occupant.kind, ArenaProblem::NotAdmitted);
+                    }
+                    _ if network && !s.network_admits(occupant.kind) => {
+                        report(Some(n), occupant.kind, ArenaProblem::NoTransit);
+                    }
+                    _ if network => {}
                     Some(holds) if holds.accepts.contains(&occupant.kind) && inside < holds.capacity => inside += 1,
                     Some(holds) if holds.accepts.contains(&occupant.kind) => {
                         let capacity = holds.capacity;

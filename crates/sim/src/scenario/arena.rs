@@ -13,7 +13,7 @@ use super::mapdef::{BuildingOrientation, MapDef, MapType, Slot, SpawnAt};
 use super::setup::{DEFAULT_SEED, GameSetup, PlayerSetup};
 use crate::augmentation::Augmentation;
 use crate::defs::{Category, ObjectKind, Tech};
-use crate::economy::price::{Price, augmentation_price, price, tech_price};
+use crate::economy::price::{Price, augmentation_price, price, tech_price, tunnel_price};
 use crate::map::Map;
 use crate::object::Rotation;
 use crate::player::Faction;
@@ -58,13 +58,23 @@ impl ArenaSide {
         }
     }
 
-    /// The running cost totals of the side (`core/arena.md > Setup > Running cost totals`).
+    /// The running cost totals of the side (`core/arena.md > Setup > Running cost totals`). Its Tunnels are priced as
+    /// building them in a game would, in the setup's order ([`tunnel_price`], each with the Tunnels of its kind before
+    /// it owned): **Placeholder (Q0313 point 2)**.
     pub fn totals(&self) -> ArenaTotals {
         let priced = |kind: ObjectKind, augmentation: Augmentation| {
             price(kind).unwrap_or_default().plus(augmentation_price(augmentation))
         };
-        let army = self.objects.iter().fold(Price::default(), |sum, object| {
-            let own = priced(object.kind, object.augmentation);
+        let army = (self.objects.iter().enumerate()).fold(Price::default(), |sum, (n, object)| {
+            let own = match object.tunnel_tier() {
+                Some(tier) => {
+                    let earlier = (self.objects[..n].iter()).filter(|o| o.kind == object.kind);
+                    let earlier: Vec<u8> = earlier.filter_map(ArenaObject::tunnel_tier).collect();
+                    let tunnel = tunnel_price(object.kind, tier, &earlier).unwrap_or_default();
+                    tunnel.plus(augmentation_price(object.augmentation))
+                }
+                None => priced(object.kind, object.augmentation),
+            };
             let held = (object.occupants.iter()).fold(Price::default(), |held, occupant| {
                 held.plus(priced(occupant.kind, occupant.augmentation))
             });
@@ -72,6 +82,26 @@ impl ArenaSide {
         });
         let research = (self.techs.iter()).fold(Price::default(), |sum, tech| sum.plus(tech_price(*tech)));
         ArenaTotals { army, research }
+    }
+
+    /// The tiers of the Tunnels placed for the side ([`ArenaObject::tunnel_tier`]), in their order.
+    pub fn tunnel_tiers(&self) -> impl Iterator<Item = u8> + '_ {
+        self.objects.iter().filter_map(ArenaObject::tunnel_tier)
+    }
+
+    /// Whether a unit of `kind` may start in the side's Network (`core/arena.md > Setup`, What can be placed): a Tunnel
+    /// placed for the side lets it through at its tier (`factions/syndicate/tunnels.md > Transit Tier Requirements`),
+    /// as the sim checks it (`network::admits`). Not a kind that isn't a unit.
+    pub fn network_admits(&self, kind: ObjectKind) -> bool {
+        let Some(unit) = kind.def().unit.as_ref() else {
+            return false;
+        };
+        self.objects.iter().any(|o| {
+            let row = o
+                .tunnel_tier()
+                .and_then(|tier| crate::tunnel::def_of(o.kind)?.tier(tier));
+            row.is_some_and(|row| row.admits(unit.base))
+        })
     }
 }
 
@@ -110,11 +140,15 @@ pub struct ArenaObject {
     /// A Cults unit's Augmentations (`core/arena.md > Setup`, Research per side), at its side's levels.
     #[serde(default, skip_serializing_if = "Augmentation::is_none")]
     pub augmentation: Augmentation,
+    /// A Tunnel's tier (`core/arena.md > Setup`, What can be placed; `crate::tunnel::TunnelState`); `None` for the
+    /// base tier, and for every other kind.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tier: Option<u8>,
 }
 
 impl ArenaObject {
-    /// An object of `kind` at `at` with its defaults: facing east, unturned, empty, at its kind's starting energy and
-    /// without Augmentations.
+    /// An object of `kind` at `at` with its defaults: facing east, unturned, empty, at its kind's starting energy,
+    /// without Augmentations and, a Tunnel, at the base tier.
     pub fn new(kind: ObjectKind, at: SpawnAt) -> Self {
         Self {
             kind,
@@ -124,7 +158,13 @@ impl ArenaObject {
             occupants: Vec::new(),
             energy: None,
             augmentation: Augmentation::NONE,
+            tier: None,
         }
+    }
+
+    /// The tier its Tunnel starts at ([`ArenaObject::tier`]), `None` for a kind without a tier table.
+    pub fn tunnel_tier(&self) -> Option<u8> {
+        crate::tunnel::def_of(self.kind).map(|_| self.tier.unwrap_or(crate::tunnel::BASE_TIER))
     }
 }
 
@@ -171,7 +211,9 @@ pub(crate) fn radians(facing: Rotation) -> f32 {
 /// fights: with a weapon of its own (`StructureDef::attack`), whose occupants fire from inside
 /// (`ObjectDef::occupants_fire`), with a healing area that heals units (`StructureDef::heals`, not the docked
 /// variant, which serves aircraft), or an energy structure that acts on units (an energy pool and
-/// `StructureDef::abilities`). Not a resource.
+/// `StructureDef::abilities`); or the Tunnel (`StructureDef::tunnel`) and the expansions that serve its Network, the
+/// Null Chamber (`StructureDef::chamber`) and the Vault (`StructureDef::vault`), not its other expansions
+/// (`crate::tunnel::is_expansion`). Not a resource.
 pub fn placeable(kind: ObjectKind) -> bool {
     let def = kind.def();
     match (def.category, &def.structure) {
@@ -182,9 +224,23 @@ pub fn placeable(kind: ObjectKind) -> bool {
                 || def.occupants_fire().is_some()
                 || structure.heals.is_some_and(|heal| !heal.docked)
                 || (def.energy.is_some() && structure.abilities.is_some())
+                || structure.tunnel.is_some()
+                || structure.chamber.is_some()
+                || structure.vault.is_some()
         }
         _ => false,
     }
+}
+
+/// The tier a Tunnel placed for its side must have for a structure of `kind` to be placed: an expansion that serves the
+/// Network, the Null Chamber (`StructureDef::chamber`) or the Vault (`StructureDef::vault`), needs one at its Tier
+/// Requirement (`ExpansionDef::tier`), any of its side's Tunnels, wherever it stands: **Placeholder (Q0313 point 1)**.
+/// `None` for every other kind: a Laser Turret works without a parent Tunnel (`core/arena.md > Setup`, What can be
+/// placed).
+pub fn tunnel_needed(kind: ObjectKind) -> Option<u8> {
+    let structure = kind.def().structure.as_ref()?;
+    let serves = structure.chamber.is_some() || structure.vault.is_some();
+    structure.expansion.filter(|_| serves).map(|expansion| expansion.tier)
 }
 
 /// `core/arena.md > Setup`, No map: the ground a fight starts on before the player shapes it, [`GROUND_SIDE`] tiles

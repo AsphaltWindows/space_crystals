@@ -1,12 +1,13 @@
-//! What may be placed (`core/arena.md > Setup`, What can be placed): a unit, or a structure that fights. Each faction's
-//! structures are listed by kind, so that a new structure must be placed in or out on purpose.
+//! What may be placed (`core/arena.md > Setup`, What can be placed): a unit, a structure that fights, or a Tunnel and
+//! the expansions that serve its Network. Each faction's structures are listed by kind, so that a new structure must be
+//! placed in or out on purpose.
 
 use super::*;
 use sc_sim::Category;
 use std::collections::BTreeSet;
 
-/// The structures that may be placed: a weapon of their own, occupants that fire from inside, a healing area, or an
-/// energy structure that acts on units in a fight.
+/// The structures that may be placed: a weapon of their own, occupants that fire from inside, a healing area, an
+/// energy structure that acts on units in a fight, or the Tunnel with its Network's Null Chamber and Vault.
 const IN: &[&str] = &[
     // GDO
     "Bunker",
@@ -14,6 +15,9 @@ const IN: &[&str] = &[
     "MissileTurret",
     // Syndicate
     "LaserTurret",
+    "NullChamber",
+    "Tunnel",
+    "Vault",
     // Cults
     "Garrison",
     "Shrine",
@@ -46,11 +50,8 @@ const OUT: &[&str] = &[
     "ChemicalPlant",
     "Forge",
     "Hideout",
-    "NullChamber",
     "OpticsLab",
     "OrbitalCommand",
-    "Tunnel",
-    "Vault",
     "VehicleAssembly",
     // Cults
     "Airstrip",

@@ -60,33 +60,40 @@ a fight is an ordinary game from a `Scenario` whose `arena: Option<ArenaStart>` 
 player may shape it, and the sim takes any `MapDef`. An `ArenaStart` holds one `ArenaSide` per player (side n is player
 n): its faction, its `techs` (each with its requirements) and its `objects`: an `ArenaObject` is a kind, a point (unit)
 or tile (structure), a facing (R0 east, clockwise), an orientation, the occupants of a structure (`ArenaOccupant`: kind,
-energy, augmentation), a caster's energy in points and a Cults unit's augmentation.
+energy, augmentation), a caster's energy in points, a Cults unit's augmentation and a Tunnel's `tier` (`None`: tier 1,
+left out of the file; the Tunnel is the only kind with a tier table, `ArenaObject::tunnel_tier`).
   - **The start** (`Sim::try_new`): no Starting Layout is placed; each side's techs are in `Player::techs` and its banks
   at 0 before any object is inserted, so creation-time effects follow; objects are created complete and in operation, as
   spawns are. After the insertion and before `settle_start`: each unit's facing, each caster's energy, each
-  augmentation, and each structure's occupants, taken in through the entry path's checks (admitted, room, a
-  Peacekeeper's shield lowered). An aircraft starts in the air, fully armed. The fight's own rules are three `SimConfig`
-  flags that `Scenario::arena` turns on (each off by default, hashed only while on; `core/arena.md > Vision and
-  energy`, `core/arena.md > Setup`, `core/arena.md > After a fight`): `full_vision` (every tile Visible to every
-  player for the whole game), `power_free` (every structure works with no power, and a Tunnel-bound Laser Turret
-  without a Tunnel) and `defeat_when_nothing_left` (a player is defeated when they own no unit and no structure).
-  Each works alone in any scenario; see the vision and economy documents.
+  augmentation, and each Tunnel's tier (`tunnel::set_tier`, its HP at the tier's MaxHP), then each structure's occupants
+  (`Sim::place` runs these two passes), taken in through the entry path's checks (admitted, room, a Peacekeeper's shield
+  lowered); a Tunnel's occupants go into its owner's Network instead, where any of the owner's Tunnels lets them through
+  (`network::admits`), with no room counted. An aircraft starts in the air, fully armed. The fight's own rules are three
+  `SimConfig` flags that `Scenario::arena` turns on (each off by default, hashed only while on; `core/arena.md > Vision
+  and energy`, `core/arena.md > Setup`, `core/arena.md > After a fight`): `full_vision` (every tile Visible to every
+  player for the whole game), `power_free` (every structure works with no power, and a Tunnel-bound Laser Turret without
+  a Tunnel) and `defeat_when_nothing_left` (a player is defeated when they own no unit and no structure). Each works
+  alone in any scenario; see the vision and economy documents.
   - **Validation** (`Scenario::validate`): `ArenaSides`, `ArenaFaction`, `ArenaForeignTech`, `ArenaTechMissing`, and
   `ArenaObject { side, index, occupant, kind, problem }` with an `ArenaProblem` (`Spawn`, `Overlap`, `Faction`,
-  `NotPlaceable`, `NotAdmitted`, `NoRoom`, `NoEnergyPool`, `TooMuchEnergy`, `NotAugmentable`);
+  `NotPlaceable`, `NotAdmitted`, `NoRoom`, `NoEnergyPool`, `TooMuchEnergy`, `NotAugmentable`, `NoTiers`, `NoSuchTier`,
+  `NoTransit`, `NoTunnel`);
   `ScenarioProblem::arena_object()` gives the object a problem is about, as the editor's Layout tool needs it. What may
   be placed is `arena::placeable`: a unit, or a structure with a weapon of its own, occupants that fire from inside, or
-  an energy pool with abilities.
-  - **Prices and totals** (`core/arena.md > Setup > Running cost totals`):
-  `economy::price::price(kind) -> Option<Price>` (`Price { crystals, supplies, flux, recruits }`) is what one object
-  costs: its site's price, its expansion's cost or the first recipe that makes it (`recipe_of`, which repair terms
-  share), and a Cults unit's Recruits (its Unit Control cost, at least one); `None` for a kind nothing makes. A Tunnel's
-  Supplies-per-owned site price is priced as the first one (no Supplies). `tech_price` and `augmentation_price` price a
-  technology and a unit's Augmentations. `ArenaSide::totals() -> ArenaTotals { army, research }`: the army is every
-  placed object, its occupants and each augmented unit's Augmentations; the research is the side's technologies, never
-  added into the army.
-  - **Tests**: `tests/arena/` in `sim_game` (`types`, `start`, `validation`, `prices`, `placeable`: the last lists every
-  faction's structures in or out by kind, so a new structure must be placed on purpose).
+  an energy pool with abilities, a Tunnel, a Null Chamber or a Vault. The Null Chamber and the Vault need a placed
+  Tunnel of their side at their Tier Requirement, any of them (`arena::tunnel_needed`, a placeholder); a Laser Turret
+  works alone.
+  - **Prices and totals** (`core/arena.md > Setup > Running cost totals`): `economy::price::price(kind) ->
+  Option<Price>` (`Price { crystals, supplies, flux, recruits }`) is what one object costs: its site's price, its
+  expansion's cost or the first recipe that makes it (`recipe_of`, which repair terms share), and a Cults unit's
+  Recruits (its Unit Control cost, at least one); `None` for a kind nothing makes. A Tunnel's Supplies-per-owned site
+  price is priced as the first one (no Supplies); `tunnel_price(kind, tier, earlier)` prices one among others, as a game
+  builds and upgrades it (the construction scale, then each tier's `UpgradeDef::price`), and `ArenaSide::totals` uses
+  it. `tech_price` and `augmentation_price` price a technology and a unit's Augmentations. `ArenaSide::totals() ->
+  ArenaTotals { army, research }`: the army is every placed object, its occupants and each augmented unit's
+  Augmentations; the research is the side's technologies, never added into the army.
+  - **Tests**: `tests/arena/` in `sim_game` (`types`, `start`, `validation`, `prices`, `tunnels`, `placeable`: the last
+  lists every faction's structures in or out by kind, so a new structure must be placed on purpose).
 - **Map files** are a `MapDef`'s serde form, written with `serde_json::to_string_pretty`. A `version` field
   (`MAP_FORMAT_VERSION`, 4) comes first; bump it on any incompatible change. Version 4 stores a Supply Delivery
   Station's interval in seconds (`delivery_interval_seconds`, a whole number of ticks at the simulation rate, else the

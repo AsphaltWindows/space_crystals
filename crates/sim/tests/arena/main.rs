@@ -15,6 +15,7 @@ mod power_free;
 mod preview;
 mod prices;
 mod start;
+mod tunnels;
 mod types;
 mod validation;
 

@@ -197,10 +197,11 @@ impl Sim {
             if let Some(object) = sim.objects.get_mut(id) {
                 object.lineage = o.lineage.iter().filter_map(|&i| ids.get(i).copied()).collect();
             }
-            if let Some(placed) = &o.arena {
-                sim.place(*id, placed);
-            }
         }
+        let placed: Vec<_> = (objects.iter().zip(&ids))
+            .filter_map(|(o, id)| Some((*id, o.arena.as_ref()?)))
+            .collect();
+        sim.place(&placed);
         sim.settle_start();
         Ok(sim)
     }

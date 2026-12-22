@@ -44,9 +44,7 @@ impl Sim {
             }
         }
         // As `Sim::try_new` does it: once every object is in.
-        for (id, o) in placed {
-            sim.place(id, o);
-        }
+        sim.place(&placed);
         for (player, p) in setup
             .player_ids()
             .zip(&setup.players)

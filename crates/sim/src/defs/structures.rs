@@ -399,6 +399,15 @@ pub struct UpgradeDef {
     pub per_tunnel: u32,
 }
 
+impl UpgradeDef {
+    /// The price with `others` of the owner's other Tunnels counted (`factions/syndicate/tunnels.md > Cost Scaling >
+    /// Upgrade Costs`): its base, and as much again per Tunnel for each.
+    pub fn price(&self, others: usize) -> u32 {
+        let others = u32::try_from(others).unwrap_or(u32::MAX);
+        self.base.saturating_add(self.per_tunnel.saturating_mul(others))
+    }
+}
+
 impl TierDef {
     /// Whether a unit of `base` may pass through a Tunnel of this tier ([`Transit::of`]).
     pub fn admits(&self, base: UnitBase) -> bool {
