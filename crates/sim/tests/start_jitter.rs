@@ -7,8 +7,8 @@
 use sc_sim::jitter::draw;
 use sc_sim::testing::{ScenarioBuilder, TestSim, at_reach};
 use sc_sim::{
-    Command, DebugCommand, ObjectId, ObjectKind, OrderKind, PlayerId, ProductionCommand, Replay, Sim, SimConfig,
-    SpawnAt, Target, Tick, TilePos, Vec2,
+    Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, ProductionCommand,
+    Replay, Sim, SimConfig, SpawnAt, TICKS_PER_SECOND, Target, Tick, TilePos, Vec2,
 };
 use serde_json::Value;
 
@@ -159,7 +159,8 @@ fn a_computer_players_group_sets_off_staggered() {
 
 /// The column told Stop and, in the same tick, Shift-Move: standing, each unit completes its Stop at once, reaches the
 /// queued Move and sets off on it in the tick its wait gives (without the option, all of them in the order's tick).
-/// The design's example queues the Move behind a Hold, which never completes: an order queued behind it never starts.
+/// A Stop completes once the unit has stopped, so the queued Move starts (a Hold's case is
+/// `a_move_queued_behind_a_hold_never_starts`).
 #[test]
 fn stop_then_shift_move_sets_each_unit_off_after_its_wait() {
     let ordered = |jitter: bool| {
@@ -170,6 +171,76 @@ fn stop_then_shift_move_sets_each_unit_off_after_its_wait() {
     };
     assert_eq!(set_offs(&mut ordered(false)), vec![ORDER; UNITS as usize]);
     assert_eq!(set_offs(&mut ordered(true)), drawn(ORDER, &units()));
+}
+
+/// A unit's current order's kind, and the kinds queued behind it.
+fn orders_of(t: &TestSim, id: ObjectId) -> (Option<OrderKind>, Vec<OrderKind>) {
+    let orders = t.sim().object(id).and_then(|o| o.orders.as_ref()).expect("has orders");
+    let current = orders.current.as_ref().map(|active| active.order.kind);
+    (current, orders.queue.iter().map(|order| order.kind).collect())
+}
+
+/// The column told Hold and, in the same tick, Shift-Move: a Hold never completes
+/// (`systems/controls/command_behaviors.md > HoldingPosition`), so the Move queued behind it never starts: for 10 s no
+/// unit moves, each still on Hold with the Move queued (`systems/controls/commands.md > HoldPosition`).
+#[test]
+fn a_move_queued_behind_a_hold_never_starts() {
+    let mut t = standing(P1, true);
+    t.order_at(ORDER, P1, &units(), OrderKind::Hold, false);
+    t.order_at(ORDER, P1, &units(), move_to(v(800.0, 384.0)), true);
+    t.run_until(ORDER);
+    let start: Vec<_> = units().iter().map(|&id| place(t.sim(), id)).collect();
+    for _ in 0..10 * TICKS_PER_SECOND {
+        t.step();
+        for (&id, start) in units().iter().zip(&start) {
+            assert_eq!(place(t.sim(), id), *start, "{id:?} moved by tick {}", t.sim().tick());
+        }
+    }
+    for id in units() {
+        let (current, queue) = orders_of(&t, id);
+        assert_eq!(current, Some(OrderKind::Hold), "{id:?} is on Hold");
+        assert_eq!(queue.len(), 1, "{id:?} keeps the Move queued: {queue:?}");
+        assert!(matches!(queue[0], OrderKind::Move(_)), "{:?}", queue[0]);
+    }
+}
+
+/// Each unit told to walk east along its own line to x = 1000 su and, Shift-queued in the same tick, Hold: it walks
+/// there, then holds where it stands for good. The walk takes at most the distance over the stride's mean speed (32 su
+/// per 16-tick cycle, a Peacekeeper's MaxSpeed of 2 su per tick), a whole cycle for where in it the unit starts, and
+/// the 2 ticks of the longest wait.
+#[test]
+fn a_hold_queued_behind_a_move_holds_the_unit_where_it_arrives() {
+    const GOAL_X: f32 = 1000.0;
+    const HOLD_FOR: u32 = 300;
+    let mut t = standing(P1, true);
+    for id in units() {
+        t.order_at(ORDER, P1, &[id], move_to(v(GOAL_X, row(id))), false);
+        t.order_at(ORDER, P1, &[id], OrderKind::Hold, true);
+    }
+    let walk = ((GOAL_X - 200.0) / 2.0).ceil() as Tick + 16 + 2;
+    // The Move completes in the order phase after the tick of arrival.
+    t.run_until(ORDER + walk + 1);
+    for id in units() {
+        let (current, queue) = orders_of(&t, id);
+        assert_eq!(
+            current,
+            Some(OrderKind::Hold),
+            "{id:?} holds by tick {}",
+            t.sim().tick()
+        );
+        assert!(queue.is_empty(), "{id:?}: {queue:?}");
+        let (at, _) = place(t.sim(), id);
+        assert!(
+            at.distance(v(GOAL_X, row(id))) < 1.0,
+            "{id:?} holds at its destination: {at}"
+        );
+    }
+    let held: Vec<_> = units().iter().map(|&id| place(t.sim(), id)).collect();
+    t.run(HOLD_FOR);
+    for (&id, held) in units().iter().zip(&held) {
+        assert_eq!(place(t.sim(), id), *held, "{id:?} stayed");
+        assert_eq!(orders_of(&t, id).0, Some(OrderKind::Hold));
+    }
 }
 
 /// The column, each unit told in tick [`ORDER`] (its own command) to walk to x = 300 su on its own line, and in tick
@@ -530,4 +601,49 @@ fn a_save_mid_wait_and_a_replay_play_on_as_the_game() {
     off.run_until(ORDER - 1);
     assert!(!loaded.config().start_jitter);
     assert_eq!(&loaded, off.sim(), "a save without the option");
+}
+
+/// A Peacekeeper marked by a Stop, which doesn't set it off, then taken aboard a landed Chopper by the Chopper's Load:
+/// the Enter the game gives it is a set-off, so it uses the mark, and carries none aboard
+/// (`systems/units.md > StrideMovement > Rules`, Start jitter). No command can mark a unit aboard: a command to it is
+/// refused, so a mark can't be left on a unit inside a carrier to be used by an eject.
+#[test]
+fn a_boarding_game_order_uses_the_mark_and_a_unit_aboard_takes_no_command() {
+    let map = vec![".".repeat(40); 24].join("\n");
+    let config = SimConfig {
+        start_jitter: true,
+        ..SimConfig::DEBUG
+    };
+    let scenario = ScenarioBuilder::new(&map)
+        .seed(SEED)
+        .faction(P1, Faction::Gdo)
+        .spawn(ObjectKind::SupplyChopper, Some(P1), SpawnAt::Point(v(600.0, 600.0)))
+        .spawn(PK, Some(P1), SpawnAt::Point(v(1800.0, 1000.0)))
+        .build();
+    let mut t = TestSim::with_config(scenario, config);
+    let (chopper, pk) = (ObjectId(1), ObjectId(2));
+    t.without_auto_targeting();
+    t.order_at(2, P1, &[pk], OrderKind::Stop, false);
+    t.order_at(3, P1, &[chopper], OrderKind::Load(pk), false);
+    t.run_until(2);
+    assert!(t.mover(pk.0).jitter.marked, "the Stop marked it");
+    for _ in 0..600 {
+        if t.sim().held_unit(pk).is_some() {
+            break;
+        }
+        t.step();
+    }
+    let held = t.sim().held_unit(pk).expect("it boarded within 600 ticks");
+    let jitter = &held.object.mover.as_ref().expect("a mover").jitter;
+    assert!(jitter.is_clear(), "aboard it carries no mark: {jitter:?}");
+    let stop = Command::Order {
+        units: vec![pk],
+        kind: OrderKind::Stop,
+        queue: false,
+    };
+    let refused = t.sim().validate(&PlayerCommand {
+        player: P1,
+        command: stop,
+    });
+    assert!(refused.is_err(), "a command to a unit aboard is refused");
 }
