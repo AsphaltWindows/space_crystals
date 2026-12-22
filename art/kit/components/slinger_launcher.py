@@ -99,11 +99,14 @@ def materials():
         # the painted metal: #c4c0bf on the barrels' flank, #f1f2ec in the highlight, #ada7a9 below; neutral
         'slinger_launcher_chrome': geo.material('slinger_launcher_chrome', '#e4e1e0', rough=0.32, metal=0.5, coat=0.3),
         'slinger_launcher_dark': geo.material('slinger_launcher_dark', '#46464a', rough=0.42, metal=0.3),
-        # pinkish white along its middle, violet to its rim (the side view: #fbddfd in the window, #c775fc at its end)
-        'slinger_launcher_core': leg.glow_material('slinger_launcher_core', '#fcdcfe', '#9a3ef0',
-                                                   edges=((0.0, 0.0), (0.05, 0.35), (0.2, 0.75), (0.45, 1.0))),
+        # pink-white along its middle, violet to its rim (the side view: #fbddfd in the window, #c775fc at its end),
+        # deepened for game size (2026-12-22, the Slinger assembly's review): at 64 px the paler core averaged with the
+        # pearl ribs to saturation 0.27 against the concept's 0.42-0.45; now 0.42
+        'slinger_launcher_core': leg.glow_material('slinger_launcher_core', '#eaa0ff', '#a028e0',
+                                                   edges=((0.0, 0.0), (0.03, 0.45), (0.12, 0.85), (0.3, 1.0))),
         # the barrels' lit ends, pink-violet (#fdf8fd highlight, #eebcfa, #d781f7 toward the outline)
-        'slinger_launcher_tip': leg.glow_material('slinger_launcher_tip', '#f8dcff', '#bc48f0',
+        # (centre deepened from #f8dcff for game size, 2026-12-22: saturation 0.17 -> 0.34 at 64 px)
+        'slinger_launcher_tip': leg.glow_material('slinger_launcher_tip', '#e0a0ff', '#bc48f0',
                                                   edges=((0.0, 0.0), (0.1, 0.35), (0.4, 0.8), (0.8, 1.0))),
         'slinger_launcher_mouth': leg.glow_material('slinger_launcher_mouth', '#fff4ff', '#d040f0',
                                                     edges=((0.0, 0.0), (0.1, 0.4), (0.35, 0.85), (0.7, 1.0))),
