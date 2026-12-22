@@ -49,22 +49,24 @@ fn shots_at(t: &TestSim, target: ObjectId) -> Vec<Tick> {
         .collect()
 }
 
-/// An Assault Bike (player 1, id 1) drives east along y = 400 from x = 200 on a Move; four ticks run it up to its top
-/// speed (12 su a tick), and it veers (about 17°) round the Drone beside its start. Three unarmed enemy Drones of
-/// player 2: [`NEAR`] at (260, 420), 41 su from the Bike's centre to its shape at tick 2 and ahead of it, so inside its
-/// MinRange (96 su) with part of it in the turret's arc; [`AHEAD`] at (800, 400); [`BESIDE`] at (700, 470), ordered at
-/// tick 56 to walk to (750, 372), across the road ahead of the Bike.
+/// An Assault Bike (player 1, id 1) drives east along y = 400 from x = 200 on a Move ordered at 0.125 s (tick 4), at 32
+/// frames a second (`core/scale.md > SimulationFrame`). It accelerates to its top speed (6 su a tick) and veers round the
+/// Drone beside its start: its step aside starts a tick's travel ahead of the Drone, so it meets NEAR early in the
+/// veer, and its pressed creep (`systems/units.md > UnitCollision`: contact and a graze, no lookahead) scrapes it round
+/// NEAR until it has turned to about -17°, free about 2.1 s after it meets it. Three unarmed enemy Drones of player 2:
+/// [`NEAR`] at (260, 420), 41 su from the Bike's centre to its shape at tick 4 and ahead of it, so inside its MinRange
+/// (96 su) with part of it in the turret's arc; [`AHEAD`] at (800, 400); [`BESIDE`] at (700, 470), ordered at 3.5 s
+/// (tick 112) to walk to (750, 372), across the road ahead of the Bike.
 ///
 /// By hand, from the distances this test reads (the gap from the Bike's centre to the Drone's shape; a tick's scan sees
 /// the positions the tick before ended with):
-/// - NEAR is inside MinRange from tick 2 to tick 50 (96 su at tick 51), and the Bike never locks it, at any tick.
-/// - BESIDE's gap is 393 su at tick 45's end and 382 at tick 46's, so within Range (384 su) from tick 47's scan: the
-///   Bike locks it in tick 47, with nothing locked before, and keeps it, and launches a mortar shell at it (at tick 56)
+/// - NEAR is inside MinRange from tick 4 to tick 116 (99 su at tick 117), and the Bike never locks it, at any tick.
+/// - BESIDE's gap is 385.7 su at tick 106's end and 379.9 at tick 107's, so within Range (384 su) from tick 108's
+///   scan: the Bike locks it in tick 108, with nothing locked before, and keeps it, and launches a mortar shell at it
 ///   before it is dropped.
-/// - BESIDE's gap is 103 su at tick 72's end and 93 at tick 73's, inside MinRange: in tick 74 the lock is dropped, and
-///   the turret locks AHEAD, 137 su off (beyond MinRange, within Range, in the arc: it swings from 3° to 7°).
+/// - BESIDE's gap is 96.5 su at tick 161's end and 90.5 at tick 162's, inside MinRange: in tick 163 the lock is
+///   dropped, and the turret locks AHEAD, 135 su off (beyond MinRange, within Range, in the arc).
 #[test]
-#[ignore = "fails at 32 frames a second: the Bike stops beside the Drone NEAR from tick 12 to 76 (it veered round it at 16)"]
 fn an_assault_bike_never_locks_an_enemy_inside_its_min_range_and_drops_one_that_comes_inside() {
     let open = "................................\n".repeat(24);
     let v = Vec2::new;
@@ -73,9 +75,9 @@ fn an_assault_bike_never_locks_an_enemy_inside_its_min_range_and_drops_one_that_
         .spawn_unit_at(1, ObjectKind::Drone, P2, v(260.0, 420.0))
         .spawn_unit_at(1, ObjectKind::Drone, P2, v(800.0, 400.0))
         .spawn_unit_at(1, ObjectKind::Drone, P2, v(700.0, 470.0))
-        .order_at(2, P1, &[BIKE], OrderKind::Move(Target::Point(v(1800.0, 400.0))), false)
+        .order_at(4, P1, &[BIKE], OrderKind::Move(Target::Point(v(1800.0, 400.0))), false)
         .order_at(
-            56,
+            112,
             P2,
             &[BESIDE],
             OrderKind::Move(Target::Point(v(750.0, 372.0))),
@@ -84,43 +86,43 @@ fn an_assault_bike_never_locks_an_enemy_inside_its_min_range_and_drops_one_that_
         .run_until(1);
     let (min, range) = (gu(1.5), gu(6.0));
     assert!(distance(&t, NEAR) < min, "NEAR starts inside MinRange");
-    while t.sim().tick() < 74 {
+    while t.sim().tick() < 163 {
         t.step();
         let tick = t.sim().tick();
         assert_ne!(locked(&t), Some(NEAR), "tick {tick}: it never locks NEAR");
-        if tick < 51 {
+        if tick < 117 {
             assert!(distance(&t, NEAR) < min, "tick {tick}: NEAR is inside MinRange");
         }
         match tick {
-            ..47 => assert_eq!(locked(&t), None, "tick {tick}"),
-            47..74 => {
+            ..108 => assert_eq!(locked(&t), None, "tick {tick}"),
+            108..163 => {
                 assert_eq!(locked(&t), Some(BESIDE), "tick {tick}: BESIDE, in reach");
                 assert!(distance(&t, BESIDE) < range, "tick {tick}");
             }
             _ => {}
         }
-        if tick == 46 {
+        if tick == 107 {
             assert!(
-                (381.0..383.0).contains(&distance(&t, BESIDE)),
+                (379.0..381.0).contains(&distance(&t, BESIDE)),
                 "{}",
                 distance(&t, BESIDE)
             );
         }
-        if tick == 72 {
+        if tick == 161 {
             assert!(distance(&t, BESIDE) > min, "{}", distance(&t, BESIDE));
         }
     }
-    assert!(distance(&t, BESIDE) < min, "tick 74's end: {}", distance(&t, BESIDE));
+    assert!(distance(&t, BESIDE) < min, "tick 163's end: {}", distance(&t, BESIDE));
     let ahead = distance(&t, AHEAD);
     assert!(ahead > min && ahead < range, "AHEAD is a valid target: {ahead}");
     assert_eq!(
         locked(&t),
         Some(AHEAD),
-        "tick 74: BESIDE dropped, AHEAD locked in the same tick"
+        "tick 163: BESIDE dropped, AHEAD locked in the same tick"
     );
     let fired = shots_at(&t, BESIDE);
     assert!(
-        !fired.is_empty() && fired.iter().all(|&tick| (47..74).contains(&tick)),
+        !fired.is_empty() && fired.iter().all(|&tick| (108..163).contains(&tick)),
         "{fired:?}"
     );
     assert!(shots_at(&t, NEAR).is_empty(), "it never fires at NEAR");
