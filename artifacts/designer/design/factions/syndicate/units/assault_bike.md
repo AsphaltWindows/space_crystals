@@ -23,7 +23,7 @@
 (user, 2026-12-14) Uses **Refract** (systems/mechanics/refract.md): an instant self-cast on a cooldown that makes the Assault Bike **invisible** for a short time; **firing its mortar or using another ability ends it** (user). **Tech gate: Refract**, researched at the Optics Lab (user, 2026-12-14; factions/syndicate/structures/optics_lab.md > Research > Refract): greyed "Requires Refract" until then. Placeholders below.
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
-- Silhouette 56x32 space units; MaxHP 100; PointArmor 1, FullArmor 1; SightRange 7 grid units; TunnelSpaceCost 2.
+- Silhouette: an **isosceles trapezoid**, **narrow end forward** (user, 2026-12-22): **front 24 su wide, rear 36 su wide, 72 su long** (area 2160 su², ×3.77 a light infantry unit for the FullArmor rule: systems/units.md > FullArmor); designer reading: its centre is the middle of its 72x36 bounding box, as for other vehicles; was a 56x32 rectangle; MaxHP 100; PointArmor 1, FullArmor 1; SightRange 7 grid units; TunnelSpaceCost 2.
 - FixedTurnRadiusMovement: MinimumTurnRadius **128 su** (wide for its speed); ForwardMaxSpeed **12 su/frame** (the fastest wheeled vehicle); ForwardAcceleration 1; ReverseMaxSpeed 3; ReverseAcceleration 0.5; Deceleration 1.
 - Turret: TurnAngle **40°** total; TurnRate 8°/frame.
 - **Upgrades per level** (designer placeholders, 2026-12-14): +12 total area Damage (Explosive Weapons; factions/syndicate/structures/chemical_plant.md > Research); +1 / +1 armour (Armored Chassis) (factions/syndicate/structures/forge.md > Research).
