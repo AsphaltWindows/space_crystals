@@ -3288,3 +3288,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0883: turning radii 160/112/72; Lancer split back to placeholder (0882 misread).
 - 0884: Lancer Stop/Hold brake with omni only, no turning; 0882 coasting corrected.
 - 0885: Lancer turn 240°/s, thrust 448/32, per-frame controls, optimal-path moves.
+- 0886: all DragMovement units share Lancer pathing.

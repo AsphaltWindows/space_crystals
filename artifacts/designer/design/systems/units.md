@@ -178,6 +178,11 @@ Unit can rotate in place by spinning treads in opposite directions. Turn radius 
 ## DragMovement
 Unit accelerates with thrust. OmniDirectionalAcceleration provides thrust in any direction. ForwardAcceleration provides additional thrust in the unit's forward facing only. Total forward thrust is OmniDirectionalAcceleration + ForwardAcceleration. Drag continuously opposes movement, and effective maximum speed is reached when total thrust and drag reach equilibrium (MaxSpeed = (OmniDirectionalAcceleration + ForwardAcceleration) / DragRatio). Air units typically have high drag and high acceleration, relying on drag alone to stop. Ground hover units have lower drag and actively thrust in the opposing direction to decelerate and change direction.
 
+**One pathing algorithm for all DragMovement units** (user, 2026-12-22: "all hover vehicles should share the same pathing algorithm. Including hover aircraft I think"; first set for the Lancer, factions/colonists/units/lancer.md):
+- **Controls per frame**: in each frame the unit may, each independently and each optionally: apply **omnidirectional thrust in any direction**, from none up to its OmniDirectionalAcceleration; apply **forward thrust**, forwards only, from none up to its ForwardAcceleration; **turn** either way, from none up to its TurnRate's limit per frame.
+- **Moves**: told to move somewhere (e.g. a point behind it), the unit's pathing **picks the optimal path** over these controls, turning round to use forward thrust where that is fastest (designer reading: planned once, re-planned on deviation, as for StrideMovement: systems/controls/command_behaviors.md).
+- Covers ground hover vehicles and hover aircraft alike (DragMovement units). The Lancer's rule that **Stop and Hold Position brake without turning round** is so far the Lancer's own; whether it applies to every DragMovement unit is open.
+
 ### ForwardAcceleration - number
 ### OmniDirectionalAcceleration - number
 ### DragRatio - number

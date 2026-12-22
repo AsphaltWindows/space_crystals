@@ -25,7 +25,7 @@
   - apply **omnidirectional thrust in any direction**, from none up to its OmniDirectionalAcceleration;
   - apply **forward thrust**, forwards only, from none up to its ForwardAcceleration;
   - **turn** either way, from none up to its TurnRate's limit per frame (7.5°).
-  The pathing chooses these each frame to follow its optimal path (designer reading: planned like infantry movement, systems/units.md > StrideMovement, with re-planning on deviation; whether the same per-frame controls apply to every DragMovement unit is open).
+  The pathing chooses these each frame to follow its optimal path (designer reading: planned like infantry movement, systems/units.md > StrideMovement, with re-planning on deviation; the same algorithm serves every DragMovement unit, hover aircraft included: systems/units.md > DragMovement, user, 2026-12-22).
 - **Very narrow turn arc**: TurnAngle **30°** total (±15° from the hull's facing) (value: designer placeholder). An intentional exception: HoverVehicles typically have wide to full turret arcs. The hull must roughly face its target; with its fast-turning hull and its momentum, it keeps sliding the way it was going while it turns to aim.
 - TurnRate **12°/frame** (placeholder).
 
