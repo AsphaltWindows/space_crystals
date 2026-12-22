@@ -260,3 +260,13 @@
 - M21-D had stalled for hours: its QA run never exited (a run that leaves its game never ends), and the restart left it unreported. M21-D2 finished it (the guide, two client tests, the answered marks of Q0304 and Q0305); the Director stopped both hung game processes and the woken duplicate, dropped the script's hanging Edit step, repaired the guide's wrapping (`reflow_md.py` breaks list items) and merged it (`8a56f7b93`, 4962 passed). 0814, 0815, 0817, 0818, 0824, 0825 done.
 - Triaged 0820 to 0830: V1 (objects seen by their edge, with 0828 and 0829), M21-E (Tent, drones, mines), F (Tunnels, with 0830), G (free purchases), the QA hang (item 12), 0826 and 0827 into M19-C. Answered the Art Director's hand-off 0003 (looks per kind: note 0006, A1 queued).
 - The user: the 32 fps first, then everything ready. M17-S3 (Opus) switched the rate (finished by the Director: reflows, fmt, clippy, docs checks; `23c492b63`): 1539 tests fail, sliced by target into T1 to T10 (Sonnet, two at a time, both build slots) and G. T1 (defs by script) and T2 (three modules by hand) each stopped at the context limit after 8 to 19 minutes; T1b and T2b continue. A rule added to every brief: an amount that halves means a run half as long; re-time the run, never the amount.
+
+## 2026-12-22 (Director, after the resume)
+- Merged: M21-F1 (`e4d14d5a4`), M21-F2 (`49b76e09e`), M21-G (`4995fb518`), RG (`d2bea6db2`), AR1 (`8f4555983`).
+  Entries 0822, 0823, 0830 and 0840 done; the Arena (M21) complete through G.
+- TT's line: the stuck fix finished (TR3c, TR3c2 `6694cf9ca`, every target green); TR3b's two walker tests in WIP
+  `d8db63342`; TR3b2 and TR3b3 traced the yielding test (a marginal scene; the code follows the design); the walkers'
+  three parked; TR3d found the Drones' four depend on the tick's length; TR3d2 (Opus) running on the Drone's trip.
+- Questions: Q0314 filed (repairs and refunds in a fight). Q0310 to Q0313 open; Q0312 holds TT's goldens.
+- Hand-offs 0004 to 0006 triaged: AR1 merged (note 0009); notes 0007 (the attack, death and convert clocks, in the
+  contract) and 0008 (the 128 px set's technical side).

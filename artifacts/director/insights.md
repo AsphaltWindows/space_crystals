@@ -583,3 +583,19 @@
 - **A brief's sections inherited from another kind of task can contradict it**: the 32-fps triage briefs kept a re-timing brief's "nothing under `crates/*/src/` is yours" beside "a fix in the sim's code is minimal". When a brief is built from another, read its Don't section against its goals before launch.
 - **A rule that keeps a state must say what ends it in the code's terms**: my gloss "a new path" for the design's "a new destination" made the turn-in-place state clear on repaths and detours. The brief must carry the design's words of what ends the state (a new order or destination), then the agent maps each to code.
 - **Rebase a successor's base yourself when two branches touch the same lines**: after M17-J merged, the director rebased M17-TT's WIP onto it (two additive conflicts, both sides kept) and the next agent started from a clean commit.
+
+## Lessons from M21-E to M21-G, RG, AR1 and the TR3 batches (2026-12-22)
+- **Check the Art Director's hand-offs at every session start**, beside the change entries: `state/last_seen_handoff`
+  against `artifacts/art_director/handoffs/`. Hand-off 0004 (an approved look) waited five days unseen.
+- **An investigation of one ignored movement test costs about one Opus context (150k)**: TR3b2 and TR3b3 each ended on
+  one test. Most causes found are marginal scenes (two endings in one tick at 16, one tick apart at 32), not faults:
+  after one such finding, park the rest with their causes and a map instead of spending another Opus context each.
+  The finds that pay are rules whose effect depends on the tick's length: run the test at 16 with the same code
+  (`TICKS_PER_SECOND` set to 16 and back) first, which splits the two classes at once.
+- **An Opus agent with a wide map reads itself out**: M21-G used 140k in 8 minutes on 18 files and committed WIP,
+  never compiled. A Sonnet successor with that WIP's exact map finished it; give the map first, the agent second.
+- **Work that needn't wait for a blocked line goes on master**: RG left the turn in place's line (blocked on Q0312)
+  and merged at once, re-recording its four goldens on master; the line re-records them again with its own.
+- **Seed only from an idle worktree** (no cargo in it): a copy taken while a build writes may be torn.
+- **Two agents adding playtest-guide steps in parallel clash on the step number**: renumber at the merge.
+- **The guide's What isn't there yet**: a reading built as a placeholder isn't missing; say it waits for the Designer.
