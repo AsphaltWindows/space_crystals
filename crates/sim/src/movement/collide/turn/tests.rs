@@ -36,6 +36,7 @@ fn body(id: u32, pos: Vec2, half: Vec2, facing: Option<f32>) -> Body {
         yields: false,
         gathers: false,
         leads: true,
+        leg_began: None,
         moved: 0,
         crushes: false,
         crushable: false,

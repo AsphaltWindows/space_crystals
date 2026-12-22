@@ -108,6 +108,7 @@ fn a_unit_yields_to_its_owners_units_but_not_to_the_group_it_arrived_with() {
         yields: true,
         gathers: false,
         leads: true,
+        leg_began: None,
         moved: 0,
         crushes: false,
         crushable: false,
@@ -123,6 +124,7 @@ fn a_unit_yields_to_its_owners_units_but_not_to_the_group_it_arrived_with() {
         yields: false,
         gathers: false,
         leads: true,
+        leg_began: None,
         moved: 0,
         ..body(p1, None)
     };
@@ -145,6 +147,7 @@ fn body_at(id: u32, pos: Vec2, yields: bool) -> Body {
         yields,
         gathers: false,
         leads: true,
+        leg_began: None,
         moved: 0,
         crushes: false,
         crushable: false,

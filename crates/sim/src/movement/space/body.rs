@@ -43,6 +43,9 @@ pub(crate) struct Body {
     /// Whether those waiting behind it share its `progress` (`super::stuck::leads`): it has got on since
     /// its leg began.
     pub leads: bool,
+    /// The tick its leg began, while it has made no counted repath on it (`super::stuck::leg_began`): those waiting
+    /// behind it share its `progress` only if their own legs began no later.
+    pub leg_began: Option<Tick>,
     /// `Mover::last_progress`, whether or not the unit is on its way: for one that stands, about when it
     /// got there (its last leg's latest progress, or the tick that leg began). A unit queueing behind it reads
     /// from it whether it came to stand in its way since its last attempt at a way round (`super::stuck`).

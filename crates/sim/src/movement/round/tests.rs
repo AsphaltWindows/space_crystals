@@ -23,6 +23,7 @@ fn body(id: u32, x: f32, y: f32, held_up: bool) -> Body {
         yields: false,
         gathers: false,
         leads: true,
+        leg_began: None,
         moved: 0,
         crushes: false,
         crushable: false,

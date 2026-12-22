@@ -307,6 +307,7 @@ fn drift(model: &Drag, speed: f32) -> (f32, u32) {
         yields: false,
         gathers: false,
         leads: true,
+        leg_began: None,
         moved: 0,
         crushes: false,
         crushable: false,

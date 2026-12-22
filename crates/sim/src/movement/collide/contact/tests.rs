@@ -40,6 +40,7 @@ fn standing(id: u32, pos: Vec2) -> Body {
         yields: false,
         gathers: false,
         leads: false,
+        leg_began: None,
         moved: 0,
         crushes: false,
         crushable: false,
@@ -71,6 +72,7 @@ fn walk(
             stationary: mover.is_stationary(),
             progress: Some(mover.last_progress),
             leads: true,
+            leg_began: None,
             ..standing(1, pos)
         };
         let bodies: Vec<Body> = std::iter::once(me).chain(others.iter().copied()).collect();

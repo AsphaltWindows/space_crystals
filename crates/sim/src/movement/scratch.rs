@@ -173,6 +173,7 @@ pub(super) fn body_of(o: &Object, mover: &Mover, movement: &MovementAttrs, half:
         yields: yielding::can_yield(o, mover, movement),
         gathers: gather::on_gather_job(o),
         leads: stuck::leads(mover) && !frozen,
+        leg_began: stuck::leg_began(mover),
         moved: mover.last_progress,
         // Set for the unit's own turn alone (`super::crush::drives`).
         crushes: false,

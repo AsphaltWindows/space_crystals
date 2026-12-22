@@ -107,7 +107,7 @@ tunables! {
     /// number of times per order leg (`docs/movement.md > 5.6`).
     max_repaths: u8 = 3,
 
-    /// `systems/controls/command_behaviors.md > MovingToLocation > Failure`: a unit is stuck after 24 frames without
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Failure`: a unit is stuck after 1.5 seconds without
     /// progress (`docs/movement.md > 6.5`).
     stuck_ticks: Tick = secs(1.5),
 

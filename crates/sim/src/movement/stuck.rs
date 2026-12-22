@@ -50,9 +50,21 @@ pub(super) fn leads(mover: &Mover) -> bool {
     mover.repaths_left < tuning.max_repaths || mover.last_progress > mover.last_repath
 }
 
-/// The progress clock `blocker` shares with a unit waiting behind it: `Body::progress`, if it [`leads`].
-fn shared_progress(blocker: &Body) -> Option<Tick> {
-    blocker.progress.filter(|_| blocker.leads)
+/// The tick `mover`'s leg began while it has made no counted repath on it (`Mover::last_repath`); after one, `None`:
+/// the units behind it share its clock as that of a unit stuck on its leg ([`leads`]), whenever their own legs began.
+pub(super) fn leg_began(mover: &Mover) -> Option<Tick> {
+    let tuning = &rules().tuning.movement;
+    (mover.repaths_left == tuning.max_repaths).then_some(mover.last_repath)
+}
+
+/// The progress clock `blocker` shares with `mover`, waiting behind it: `Body::progress`, if it [`leads`] on a leg
+/// that began no later than the mover's own path, its leg or its latest attempt at another route (`Mover::last_repath`,
+/// from which it measures afresh). Progress made on a leg that began after that is no progress of the mover's
+/// (`systems/controls/command_behaviors.md > MovingToLocation > Failure`): a worker's legs begin again with every trip,
+/// and would keep a unit that waits behind it from ever being stuck.
+fn shared_progress(blocker: &Body, mover: &Mover) -> Option<Tick> {
+    let earlier = blocker.leg_began.is_none_or(|began| began <= mover.last_repath);
+    blocker.progress.filter(|_| blocker.leads && earlier)
 }
 
 /// `docs/movement.md > 6.5`, rule 2: a unit chasing the target of its attack (`chased`, which its attack engages),
@@ -142,8 +154,8 @@ fn avoid_group(pos: Vec2, mover: &mut Mover, bodies: &[Body], group: u32) {
 ///   aside, and a unit whose blocker steps aside isn't stuck. So the rule is for blockers that stay: units that
 ///   arrived with its own group order, units on Hold, busy units, enemies, units that can't move, and a
 ///   yielding unit that found no room.
-/// - **Timing** (the design leaves it open): when the unit is stuck (`Mover::is_stuck`, 24
-///   ticks), which is 8 ticks before its first attempt at another route; or already when it found no way forward for
+/// - **Timing** (the design leaves it open): when the unit is stuck (`Mover::is_stuck`, 1.5 s), which is 0.5 s before
+///   its first attempt at another route; or already when it found no way forward for
 ///   `Movement::jammed_ticks` in a row behind a unit that has no goal of its own, which will never move on. So it never
 ///   re-routes here.
 /// - **Not on a leg that presses on**. Such a unit goes on by rules 2 to 5: it steers, looks for other routes, and
@@ -184,10 +196,11 @@ fn target_is_occupied(
 /// half a step, or by any amount for a vehicle that `scrapes` (its Silhouette turns) while it slides along tiles with no
 /// unit in its way, creeping round a wall. A new path measures afresh but is no progress by itself. Following a slower unit is progress, and so is
 /// **waiting behind a unit that is getting on**: a unit blocked by one that is on its way and has got on since its
-/// leg began ([`leads`]) takes over that unit's `last_progress` if it is later. So a queue at a choke isn't stuck while
-/// its head moves, and units that block each other for good share a clock that stands still. (On one path
-/// `best_remaining` only falls, and repaths are capped, so the progress of a whole crowd is finite: nothing keeps a
-/// deadlock alive.)
+/// leg began ([`leads`]), on a leg that began no later than its own ([`shared_progress`]), takes over that unit's
+/// `last_progress` if it is later. So a queue at a choke isn't stuck while its head moves, and units that block each
+/// other for good share a clock that stands still. (On one path `best_remaining` only falls, and repaths are capped;
+/// a leg that began after the unit's own, as a worker's legs begin again with every trip, renews nothing for it. So
+/// nothing keeps a deadlock alive.)
 ///
 /// In order:
 /// 1. **Occupied target**: the unit has `Arrived`.
@@ -195,7 +208,7 @@ fn target_is_occupied(
 /// 3. **Queueing** ([`queues_behind`]): a unit chasing its attack's target behind its owner's attackers asks for
 ///    no other route. When an attempt is due it goes round the row they stand in instead
 ///    ([`round::detour`]). With no attempt left it gives up by rule 5, like any unit.
-/// 4. **Another route**, when its wait is over (`Mover::recovery_due`: 8, 16 and 32 ticks after the unit became
+/// 4. **Another route**, when its wait is over (`Mover::recovery_due`: 0.5, 1 and 2 s after the unit became
 ///    stuck or after the attempt before), if an attempt is left. The tile of a stationary unit in its way is added
 ///    to `avoid_tiles` first ([`avoid_blocker`]): at once if that unit has no goal of its own; if it is on its way
 ///    itself (jammed for now), only from the second attempt on, the first being a plain retry. A unit that
@@ -204,8 +217,8 @@ fn target_is_occupied(
 ///    If the search finds no way around the avoid tiles, phase 5c drops them and plans again: tiles are too coarse
 ///    next to units to conclude that there is no way.
 /// 5. No attempt left, and still stuck `STUCK_TICKS` after the last one: `Failed`. The behaviour stops and completes
-///    (`systems/controls/command_behaviors.md > Failure`). A unit that never gets on looks for another route 32, 48 and
-///    80 ticks after its last progress and fails at 104 (`tuning::movement::Movement::give_up_ticks`, 6.5 s).
+///    (`systems/controls/command_behaviors.md > Failure`). A unit that never gets on looks for another route 2, 3 and
+///    5 s after its last progress and fails at 6.5 s (`tuning::movement::Movement::give_up_ticks`).
 ///
 /// A unit due for 4 or 5 that touches no unit in this tick (it stepped around one) waits up to
 /// `Movement::stuck_grace_ticks` to meet its blocker again, so that rules 1 and 4 can see it. A unit whose step ran
@@ -242,7 +255,7 @@ pub(super) fn after_move(
         mover.best_remaining = f32::MAX;
         if moved.forward {
             mover.last_progress = tick;
-        } else if let Some(ahead) = blocker.and_then(shared_progress) {
+        } else if let Some(ahead) = blocker.and_then(|blocker| shared_progress(blocker, mover)) {
             mover.last_progress = mover.last_progress.max(ahead.min(tick));
         }
     } else if mover.best_remaining == f32::MAX {
@@ -251,7 +264,7 @@ pub(super) fn after_move(
     } else if left < mover.best_remaining - step * 0.5 || (scraping && left < mover.best_remaining - SCRAPE_GAIN) {
         mover.best_remaining = left;
         mover.last_progress = tick;
-    } else if let Some(ahead) = blocker.and_then(shared_progress) {
+    } else if let Some(ahead) = blocker.and_then(|blocker| shared_progress(blocker, mover)) {
         mover.last_progress = mover.last_progress.max(ahead.min(tick));
     }
     let me = world.body();
@@ -360,6 +373,7 @@ mod tests {
             yields: false,
             gathers: false,
             leads: false,
+            leg_began: None,
             moved: 0,
             crushes: false,
             crushable: false,
@@ -376,6 +390,93 @@ mod tests {
         assert!(arrived(&mover));
         mover.press_on();
         assert!(!arrived(&mover));
+    }
+
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Failure`: behind a unit that gets on in every tick,
+    /// a unit shares its clock only if that unit's leg began no later than its own. Behind a worker sent a tick after
+    /// it (the worker's next trip), it keeps its own clock and is stuck its stuck time after its leg began; behind one
+    /// sent with it, it never is; nor behind one stuck on its later leg, which leads for good ([`leg_began`]).
+    #[test]
+    fn a_unit_behind_one_on_a_later_leg_keeps_its_own_clock_and_is_stuck_in_its_stuck_time() {
+        const BEGAN: Tick = 100;
+        let tuning = &rules().tuning.movement;
+        let (pos, goal) = (Vec2::new(100.0, 96.0), Vec2::new(180.0, 96.0));
+        let me = Body {
+            id: ObjectId(1),
+            owner: Some(PlayerId(1)),
+            pos,
+            half: Vec2::splat(9.0),
+            oriented: None,
+            velocity: Vec2::ZERO,
+            heading: Vec2::ZERO,
+            stationary: false,
+            progress: Some(BEGAN),
+            arrived_with: None,
+            yields: false,
+            gathers: false,
+            leads: false,
+            leg_began: Some(BEGAN),
+            moved: BEGAN,
+            crushes: false,
+            crushable: false,
+        };
+        let stuck_at = |sent: Tick, stuck_on_its_leg: bool| {
+            let mut worker = Mover::default();
+            worker.go_to(MoveGoal::Point(pos), None, sent);
+            if stuck_on_its_leg {
+                assert!(worker.counted_repath(sent + tuning.repath_waits[0]));
+            }
+            let mut mover = Mover::default();
+            mover.go_to(MoveGoal::Point(goal), None, BEGAN);
+            mover.follow(vec![pos, goal], goal, 0);
+            let mut counters = crate::movement::MoveCounters::default();
+            (BEGAN + 1..BEGAN + 4 * tuning.stuck_ticks).find(|&tick| {
+                worker.last_progress = tick;
+                let ahead = Body {
+                    id: ObjectId(2),
+                    pos: pos + Vec2::new(18.0, 0.0),
+                    velocity: Vec2::X,
+                    progress: Some(tick),
+                    leads: leads(&worker),
+                    leg_began: leg_began(&worker),
+                    ..me
+                };
+                let bodies = [me, ahead];
+                let world = World {
+                    grid: None,
+                    layer: None,
+                    bodies: &bodies,
+                    me: 0,
+                    contact: crate::defs::ContactStep::Sideways,
+                    door: None,
+                    lanes: &mut Vec::new(),
+                    counters: &mut counters,
+                    mine: me,
+                };
+                let moved = Moved {
+                    pos,
+                    forward: false,
+                    blocker: Some(1),
+                    aside: false,
+                    slid: false,
+                };
+                assert!(!after_move(
+                    pos,
+                    &mut mover,
+                    1.0,
+                    &moved,
+                    false,
+                    &world,
+                    None,
+                    &[None, None],
+                    tick
+                ));
+                mover.is_stuck(tick)
+            })
+        };
+        assert_eq!(stuck_at(BEGAN + 1, false), Some(BEGAN + tuning.stuck_ticks));
+        assert_eq!(stuck_at(BEGAN, false), None);
+        assert_eq!(stuck_at(BEGAN + 1, true), None);
     }
 
     /// (G) A unit shut out by its own group avoids the tiles of all the units that arrived with that order, the
@@ -396,6 +497,7 @@ mod tests {
             yields: true,
             gathers: false,
             leads: true,
+            leg_began: None,
             moved: 0,
             crushes: false,
             crushable: false,

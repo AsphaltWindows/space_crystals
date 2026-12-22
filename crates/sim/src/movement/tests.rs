@@ -46,6 +46,7 @@ fn turning_tick(
         yields: false,
         gathers: false,
         leads: true,
+        leg_began: None,
         moved: 0,
         crushes: false,
         crushable: false,

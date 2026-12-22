@@ -289,6 +289,7 @@ mod tests {
             yields,
             gathers: false,
             leads: true,
+            leg_began: None,
             moved: 0,
             crushes: false,
             crushable: false,
