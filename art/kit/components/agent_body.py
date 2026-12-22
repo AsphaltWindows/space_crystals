@@ -138,7 +138,7 @@ POUCH = (25.35, 27.0)             # the belt's pouches (z), over the front bar
 HIP_ACT_Y = 3.95                  # the hip actuators' |y| (syndicate_legs.HIP_ACT), at the hip joints' height
 HIP_REAR_Y = HIP_ACT_Y - 0.1      # the back bar's, the rear rails' and the side plates' |y|: they end at 4.1,
                                   # inside the pistol's grip and cap (y -4.15 at its nearest, frame 5)
-MUZZLE = S.AGENT_MUZZLE           # the brief's stand-in: where the pistol's muzzle would be, clipped to the forearm
+MUZZLE = S.AGENT_MUZZLE           # a stand-in at chest height (the pick hangs from the right hand since 2026-12-22): the fire animation decides which hand fires and moves it there
 HARD_SOFT = ('torso_lower', 'torso_waist', 'torso_upper', 'neck', 'upper_arm_l', 'upper_arm_r', 'forearm_l',
              'forearm_r', 'elbow_l', 'elbow_r', 'glove_l', 'glove_r')     # the fields: smooth all over (`crease`)
 
