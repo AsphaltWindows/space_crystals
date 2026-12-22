@@ -628,6 +628,6 @@
 - **A brief written from a Python template**: grep it for `{{` and any leftover `{PLACEHOLDER}` before launching.
 - **No context limit for agents since 2026-12-22 (the user's choice):** agents finish their tasks; the 140k hand-off and
   its successor (a fresh build of about 14 minutes, the code read again, a brief) are gone. `m6-common.md` says so, and
-  tells an agent whose context is compacted to read its brief again. The watchers run at 300k as a guard against a
-  runaway agent, and still report an idle one. Cost is calls × mean context, so a long task costs more per call: watch
+  tells an agent whose context is compacted to read its brief again. The watchers run at 300k and still report an idle
+  agent; at 300k the Director asks the agent what is hard (the user: a long task isn't a fault) and lets it carry on. Cost is calls × mean context, so a long task costs more per call: watch
   the weekly limit, and go back to hand-offs if it bites.
