@@ -1011,21 +1011,32 @@ fn a_falloff_is_structure_and_its_min_damage_lives() {
     );
 }
 
-/// An attack's damage ramp (`AttackAttrs::ramp`) is structure, and its RampTime and RampCap apply live.
+/// An attack's damage ramp (`AttackAttrs::ramp`) is structure, and so is whether it has a cap; its step and cap apply
+/// live.
 #[test]
-fn a_ramp_is_structure_and_its_time_and_cap_live() {
-    let with = |ramp: Option<(u32, f32)>| {
+fn a_ramp_is_structure_and_its_step_and_cap_live() {
+    let with = |ramp: Option<(f32, Option<f32>)>| {
         let mut rules = Ruleset::builtin();
         let unit = rules.defs.get_mut(ObjectKind::Peacekeeper).unit.as_mut().unwrap();
-        unit.attack.as_mut().unwrap().ramp = ramp.map(|(time, cap)| crate::defs::RampDef { time, cap });
+        unit.attack.as_mut().unwrap().ramp = ramp.map(|(step, cap)| crate::defs::RampDef { step, cap });
         rules
     };
-    assert_eq!(with(Some((80, 3.0))).structural_diff(&with(Some((40, 2.0)))), None);
     assert_eq!(
-        with(None).structural_diff(&with(Some((80, 3.0)))),
+        with(Some((1.2, Some(18.0)))).structural_diff(&with(Some((1.0, Some(9.0))))),
+        None
+    );
+    assert_eq!(
+        with(None).structural_diff(&with(Some((1.2, Some(18.0))))),
         Some(RuleField {
             entry: "Peacekeeper",
             field: "ramp",
+        })
+    );
+    assert_eq!(
+        with(Some((1.0, None))).structural_diff(&with(Some((1.0, Some(9.0))))),
+        Some(RuleField {
+            entry: "Peacekeeper",
+            field: "cap",
         })
     );
 }

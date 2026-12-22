@@ -201,9 +201,9 @@ fn a_buff_keeps_its_time_left_through_the_stasis() {
     assert_eq!(left(&sim, SHIELDED), None, "ended");
 }
 
-/// Its absolute clocks pause: a kept reload's and a damage ramp's, each with the time it had left after it.
+/// Its absolute clocks pause, a kept reload's with the time it had left after it, and its damage ramp's hits stay.
 #[test]
-fn a_kept_reload_and_a_damage_ramp_keep_their_time() {
+fn a_kept_reload_keeps_its_time_and_a_damage_ramp_its_hits() {
     let (_defs, mut sim) = game();
     let now = sim.tick;
     let o = sim.object_mut(SECOND).unwrap();
@@ -216,16 +216,16 @@ fn a_kept_reload_and_a_damage_ramp_keep_their_time() {
     });
     o.attack.as_mut().unwrap().ramp = Some(Ramp {
         target: CASTER,
-        since: now - 1,
+        hits: 3,
     });
     frozen(&mut sim, CASTER, SECOND, |sim| {
         let o = sim.object(SECOND).unwrap();
         let ramp = o.attack.as_ref().unwrap().ramp.unwrap();
-        (o.kept_reloads[0].ready_at - sim.tick, sim.tick - ramp.since)
+        (o.kept_reloads[0].ready_at - sim.tick, ramp.hits)
     });
     let o = sim.object(SECOND).unwrap();
     assert_eq!(o.kept_reloads[0].ready_at, now + 20 + TIME);
-    assert_eq!(o.attack.as_ref().unwrap().ramp.unwrap().since, now - 1 + TIME);
+    assert_eq!(o.attack.as_ref().unwrap().ramp.unwrap().hits, 3);
 }
 
 /// Saved and loaded mid-stasis with a buff paused: the same state and hash, then and as it ends.

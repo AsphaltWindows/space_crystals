@@ -38,7 +38,8 @@ pub(super) fn fire(
 /// The single-target hit of `shooter`'s attack on `t` (`systems/combat.md > SingleTargetDamage`): its damage
 /// ([`Shooter::damage`], by distance for an attack with a falloff, across its distance to `t` as it lands) against
 /// `t`'s PointArmor, from the side the shooter stands on (`systems/units.md > UnitBase > DirectionalArmor`), where its
-/// shot leaves from (`Shooter::muzzle`). A damage ramp multiplies that damage, before armour (`super::super::ramp`).
+/// shot leaves from (`Shooter::muzzle`). A damage ramp counts the hit and adds its steps to that damage, before armour
+/// (`super::super::ramp`).
 fn hit(shooter: &Shooter, t: &TargetView, holding: &mut Holding, hits: &mut Vec<Hit>) {
     let directional = if t.directional_armor {
         directional_multiplier(t.facing, shooter.muzzle(t.pos) - t.pos)
@@ -48,7 +49,7 @@ fn hit(shooter: &Shooter, t: &TargetView, holding: &mut Holding, hits: &mut Vec<
     hits.push(Hit::single(
         shooter.id,
         t.id,
-        shooter.damage(t) * holding.scale(shooter.attrs.ramp, t.id),
+        holding.damage(shooter.attrs.ramp, t.id, shooter.damage(t)),
         t.pre_armor,
         t.point_armor,
         directional,

@@ -208,8 +208,9 @@ fn demolisher_beam(t: &mut TestSim, demolisher: ObjectId, target: ObjectId) -> (
     (hits[0].1, hits.iter().map(|h| h.1).fold(0.0, f32::max))
 }
 
-/// A Demolisher's hits at a Recruitment Hall (less its armour), with Energy Weapons 1: 7 at first and 21 at its full
-/// ramp, 1 more than its 6 and 18, for the one made before the level as for the one made after it.
+/// A Demolisher's hits at a Recruitment Hall (less its armour), with Energy Weapons 1: 7 at first, 1 more than its 6,
+/// the ramp still stopping at its cap of 18 (`systems/mechanics/damage_ramp.md > Rules`), for the one made before the
+/// level as for the one made after it.
 #[test]
 fn energy_weapons_1_gives_a_demolisher_7_a_hit_and_21_at_full_ramp() {
     let mut t = colonists();
@@ -218,17 +219,16 @@ fn energy_weapons_1_gives_a_demolisher_7_a_hit_and_21_at_full_ramp() {
     let (point, _) = armor(&t, target);
     let old = spawn(&mut t, Demolisher, P1, at);
     let before = demolisher_beam(&mut t, old, target);
-    // The Hall's armour takes its share off each hit: 6 and 18 raw, point and full, before the armour's point value.
+    // The Hall's armour takes its share off each hit: 6 and 18 raw, before the armour's point value.
     assert_eq!(before, (6.0 - point, 18.0 - point), "before the level");
     t.order_at(t.sim().tick() + 1, P1, &[old], OrderKind::Stop, false);
     research_to_completion(&mut t, FUSION_CORE, Tech::EnergyWeaponsL1, 2000);
     let after = demolisher_beam(&mut t, old, target);
-    assert_eq!(after, (7.0 - point, 21.0 - point), "the Demolisher made before it");
+    assert_eq!(after, (7.0 - point, 18.0 - point), "the Demolisher made before it");
 }
 
-/// A Lancer's hit, with its target touching its front (24 su from its centre to the target's edge, its full 9: see
-/// `systems/mechanics/damage_by_distance.md > Point-blank`) and at its Range of 2 grid units, gains 1 with Energy
-/// Weapons 1: 9 and 3 become 10 and 4.
+/// A Lancer's first hit, with its target touching its front (24 su from its centre to the target's edge) and at its
+/// Range of 2 grid units, gains 1 with Energy Weapons 1 (the ramp starts at 2): 1 and 1 become 2 and 2.
 #[test]
 fn energy_weapons_1_adds_1_to_a_lancers_hit_at_its_nearest_and_farthest_distances() {
     let mut hits = Vec::new();
@@ -246,7 +246,7 @@ fn energy_weapons_1_adds_1_to_a_lancers_hit_at_its_nearest_and_farthest_distance
             hits.push(hits_on(&t, victim).first().expect("a hit").1);
         }
     }
-    assert_eq!(hits, [9.0, 3.0, 10.0, 4.0]);
+    assert_eq!(hits, [1.0, 1.0, 2.0, 2.0]);
 }
 
 /// A Warden's torpedo deals 10 more with each level of Antimatter Generators (the blast's hits on the target, in the

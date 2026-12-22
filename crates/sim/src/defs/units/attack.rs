@@ -105,9 +105,10 @@ pub struct AttackAttrs {
     /// `falloff_damage`). For a single-target hit delivered at once (FullyConnected, TailDisjointed), whose gap
     /// `Ruleset::check` asks for. `None` for every other attack, whose hits deal its Damage at any distance.
     pub falloff: Option<Falloff>,
-    /// A damage ramp (`systems/mechanics/damage_ramp.md`): its hits on one target deal more the longer it holds that
-    /// target, up to the ramp's cap (`crate::combat`'s `ramp`). For a single-target hit delivered at once, as a
-    /// falloff, which `Ruleset::check` asks for. `None` for every other attack.
+    /// A damage ramp (`systems/mechanics/damage_ramp.md`): its Damage is its first hit's on a target, and each further
+    /// hit on that target deals one step more, up to the ramp's cap if it has one (`crate::combat`'s `ramp`). For a
+    /// single-target hit delivered at once, as a falloff, which `Ruleset::check` asks for. `None` for every other
+    /// attack.
     pub ramp: Option<RampDef>,
     /// The research line whose levels raise its Damage (`core/tech_and_research.md > Research > Shared Rules`;
     /// `factions/gdo/structures/arsenal.md > Research`), applied where its weapons are read (`crate::combat::weapons`).
@@ -160,13 +161,14 @@ pub struct WeaponUpgrade {
     pub per_level: f32,
 }
 
-/// An attack's damage ramp ([`AttackAttrs::ramp`], `systems/mechanics/damage_ramp.md > Rules`).
+/// An attack's damage ramp ([`AttackAttrs::ramp`], `systems/mechanics/damage_ramp.md > Rules`), counted in hits from
+/// the attack's Damage, its starting damage.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RampDef {
-    /// RampTime, ticks: from the first hit on a target to the cap.
-    pub time: u32,
-    /// RampCap: the multiplier once the attack has held its target for RampTime.
-    pub cap: f32,
+    /// The step per hit: what each hit after the first on a target adds to the one before it.
+    pub step: f32,
+    /// The cap: the most a hit deals, `None` for a ramp without one.
+    pub cap: Option<f32>,
 }
 
 /// The surges of an attack ([`AttackAttrs::surge`], `crate::surge`; `factions/syndicate/units/laser_battery.md >

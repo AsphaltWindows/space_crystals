@@ -7,7 +7,7 @@
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, ProductionCommand,
-    Reject, Shape, SimEvent, SpawnAt, Tick, TilePos, Vec2, secs,
+    Reject, Shape, SimEvent, SpawnAt, Tick, TilePos, Vec2,
 };
 
 use ObjectKind::{
@@ -133,7 +133,7 @@ fn a_demolisher_has_the_designs_stats() {
     assert_eq!((o.max_hp(), o.max_shields()), (Some(400.0), Some(200.0)));
     let attack = Demolisher.def().unit.as_ref().unwrap().attack.unwrap();
     assert_eq!((attack.damage, attack.range), (6.0, 8.0));
-    assert_eq!(attack.ramp.map(|r| (r.time, r.cap)), Some((secs(5.0), 3.0)));
+    assert_eq!(attack.ramp.map(|r| (r.step, r.cap)), Some((1.2, Some(18.0))));
 }
 
 /// A Demolisher (1) of player 1 at x = 400 su and a `kind` (2) of player 2 on tile column `column`, 2x2, on `map`
@@ -346,17 +346,18 @@ fn ramp_scene() -> TestSim {
     t
 }
 
-/// Its hits on one target climb from 6 to 18 over 5 s (on the target's Shields, which take them whole), and fall
+/// Its hits on one target climb from 6 by 1.2 a hit to 18 (on the target's Shields, which take them whole), and fall
 /// back to 6 on a switch to another target.
 #[test]
-fn its_hits_climb_with_the_time_held_and_fall_back_on_a_switch() {
+fn its_hits_climb_with_each_hit_and_fall_back_on_a_switch() {
     let mut t = ramp_scene();
     t.run(200);
     let held = hits(&t);
-    let (first, _, _, damage) = held[0];
+    let (_, _, _, damage) = held[0];
     assert_eq!(damage, 6.0);
-    for &(tick, attacker, target, damage) in &held {
-        let expected = 6.0 * (1.0 + 2.0 * ((tick - first) as f32 / secs(5.0) as f32).min(1.0));
+    for (k, &(tick, attacker, target, damage)) in held.iter().enumerate() {
+        // The kth hit (from 0): 6 + 1.2 k, at most 18.
+        let expected = (6.0 + 1.2 * k as f32).min(18.0);
         assert_eq!((attacker, target), (1, 2));
         assert!(
             (damage - expected).abs() < 1e-3,

@@ -550,10 +550,7 @@ pub(super) fn run(
         let over = state.elapsed >= duration(shooter.attrs, phase)
             && aimed_at.is_none_or(|aim| shooter.faces(*facing, state.turret, &aim));
         if over {
-            let mut holding = Holding {
-                ramp: &mut state.ramp,
-                tick: volley.tick,
-            };
+            let mut holding = Holding { ramp: &mut state.ramp };
             let aimed_at = aimed_at.map(|aim| aim.centre());
             state.phase = end(phase, aimed_at, shooter, targets, &mut holding, volley, events);
             state.elapsed = 0;
@@ -573,10 +570,7 @@ pub(super) fn run(
         tick_left = false;
         if delivers_early(shooter.attrs, phase, state.elapsed) {
             let opens = opens_cycle(shooter.attrs, shooter.attrs.firing_ticks - state.elapsed);
-            let mut holding = Holding {
-                ramp: &mut state.ramp,
-                tick: volley.tick,
-            };
+            let mut holding = Holding { ramp: &mut state.ramp };
             deliver(phase, opens, shooter, targets, &mut holding, volley, events);
         }
     }

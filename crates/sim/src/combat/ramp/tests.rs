@@ -1,7 +1,7 @@
 //! `systems/mechanics/damage_ramp.md`: no type of the design built yet has a ramp, so the tests give attacks the
 //! Demolisher's numbers (`factions/colonists/units/demolisher.md > AttackAttributes`): Damage 6, one hit every 8
-//! ticks, ×3 over 80 ticks. The sequence alone ([`Bench`]: range, vision and the turret's arc), then the whole sim
-//! (`defs::test_defs`: the orders, deaths and saves).
+//! ticks, 1.2 more a hit up to 18. The sequence alone ([`Bench`]: range, vision and the turret's arc), then the whole
+//! sim (`defs::test_defs`: the orders, deaths and saves).
 
 use std::collections::BTreeMap;
 
@@ -28,7 +28,10 @@ const FOE: ObjectId = ObjectId(2);
 const OTHER: ObjectId = ObjectId(3);
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const DEMOLISHER: RampDef = RampDef { time: 80, cap: 3.0 };
+const DEMOLISHER: RampDef = RampDef {
+    step: 1.2,
+    cap: Some(18.0),
+};
 
 /// The Demolisher's attack, Range 4, its cycle `reload + 4` ticks long.
 fn attack(reload: u32) -> AttackAttrs {
@@ -47,9 +50,9 @@ fn attack(reload: u32) -> AttackAttrs {
     }
 }
 
-/// A hit `held` ticks into the ramp, before armour.
-fn ramped(held: u32) -> f32 {
-    6.0 * multiplier(&DEMOLISHER, held)
+/// The `n`th hit on one target (from 1), before armour: 6 + 1.2 × (n − 1), at most 18.
+fn nth(n: u32) -> f32 {
+    (6.0 + 1.2 * (n - 1) as f32).min(18.0)
 }
 
 fn close(a: f32, b: f32) -> bool {
@@ -130,7 +133,7 @@ impl Bench {
         self.hits(1)[0].2
     }
 
-    /// Hits until the ramp is past ×1.
+    /// Hits until the ramp is past its start.
     fn climb(&mut self) {
         self.hits(3);
         assert!(self.state.ramp.is_some());
@@ -141,26 +144,27 @@ impl Bench {
     }
 }
 
-/// Each hit deals Damage × the multiplier of the ticks since the first hit on the target: the Demolisher's climb from
-/// 6 to 18 over 80 ticks, then 18; a faster attack lands more hits on the same curve.
+/// Each hit on the target deals the start plus one step for each hit before it: the Demolisher's 6, 7.2, 8.4 … up to
+/// 18 (the 11th hit); a faster attack lands the same hits sooner.
 #[test]
-fn the_hits_climb_with_the_time_held_to_the_cap() {
+fn the_hits_climb_with_each_hit_to_the_cap() {
     let hits = Bench::new(attack(4)).hits(14);
     let first = hits[0].0;
     let damage: Vec<f32> = hits.iter().map(|hit| hit.2).collect();
     assert_eq!(damage[0], 6.0);
     for (k, hit) in hits.iter().enumerate() {
         assert_eq!(hit.0 - first, 8 * k as u32, "one hit every 8 ticks");
-        assert!(close(hit.2, ramped(8 * k as u32)), "{damage:?}");
+        assert!(close(hit.2, nth(k as u32 + 1)), "{damage:?}");
     }
     assert!(close(damage[5], 12.0));
     assert_eq!(&damage[10..], [18.0; 4]);
-    let fast = Bench::new(attack(0)).hits(24);
+    let fast = Bench::new(attack(0)).hits(14);
     assert_eq!(fast[1].0 - fast[0].0, 4, "one hit every 4 ticks");
-    for hit in &fast {
-        assert!(close(hit.2, ramped(hit.0 - fast[0].0)));
+    for (k, hit) in fast.iter().enumerate() {
+        assert!(close(hit.2, nth(k as u32 + 1)));
     }
-    assert_eq!(fast[20].2, 18.0, "the cap at the same 80 ticks");
+    assert_eq!(fast[10].0 - fast[0].0, 40, "the cap at its 11th hit, 40 ticks in");
+    assert_eq!(fast[10].2, 18.0);
 }
 
 /// `systems/combat.md > Damage Calculation`: armour applies to the ramped damage.
@@ -174,7 +178,7 @@ fn armour_applies_to_the_ramped_damage() {
     assert_eq!(damage[11], 15.0);
 }
 
-/// A, then B, then A again: each starts from ×1.
+/// A, then B, then A again: each starts from the start.
 #[test]
 fn another_target_resets_the_ramp() {
     let mut b = Bench::new(attack(4));
@@ -186,11 +190,11 @@ fn another_target_resets_the_ramp() {
     b.state.engage(Some(FOE));
     assert_eq!(b.hits(1)[0].1, FOE);
     assert_eq!(b.state.ramp.map(|ramp| ramp.target), Some(FOE));
-    assert_eq!(b.hits(1)[0].2, ramped(8));
+    assert_eq!(b.hits(1)[0].2, nth(2));
 }
 
 /// `systems/controls/command_behaviors.md > AttackingObject` 2: the target out of range, or out of its owner's sight,
-/// for a tick: the next hit, once it is back, deals ×1.
+/// for a tick: the next hit, once it is back, deals the start.
 #[test]
 fn leaving_range_or_vision_resets_the_ramp() {
     for out_of_sight in [false, true] {
@@ -206,11 +210,11 @@ fn leaving_range_or_vision_resets_the_ramp() {
         assert_eq!(b.state.ramp, None, "out of sight: {out_of_sight}");
         b.pos(FOE).x = x;
         assert_eq!(b.next(), 6.0);
-        assert!(close(b.next(), ramped(8)));
+        assert!(close(b.next(), nth(2)));
     }
 }
 
-/// The target destroyed (the removal path), then another: its first hit deals ×1.
+/// The target destroyed (the removal path), then another: its first hit deals the start.
 #[test]
 fn the_target_s_removal_resets_the_ramp() {
     let mut b = Bench::new(attack(4));
@@ -225,19 +229,118 @@ fn the_target_s_removal_resets_the_ramp() {
 
 /// The Peacekeeper given a turret of TurnAngle 60°, locked on `FOE`.
 fn turreted() -> (TestDef, Bench) {
+    turreted_with(attack(4))
+}
+
+fn turreted_with(attrs: AttackAttrs) -> (TestDef, Bench) {
     let def = TestDef::unit(ObjectKind::Peacekeeper, |unit| {
         unit.turret = Some(TurretAttrs {
             turn_angle: PI / 3.0,
             turn_rate: 0.2,
         })
     });
-    let mut b = Bench::new(attack(4));
+    let mut b = Bench::new(attrs);
     b.state.lock(Some(FOE));
     (def, b)
 }
 
+/// A unit's attack as its def has it, with its owner's Energy Weapons at `level`
+/// (`crate::combat::upgrades::raised`: the bonus is added to the Damage the ramp starts from).
+fn built(kind: ObjectKind, level: u8) -> AttackAttrs {
+    let attrs = kind.def().unit.as_ref().unwrap().attack.unwrap();
+    let lines = crate::augmentation::LineLevels::NONE.with(crate::defs::ResearchLine::EnergyWeapons, level);
+    crate::combat::upgrades::raised(attrs, lines)
+}
+
+/// The Lancer's hits before armour, `n` of them (damage only).
+fn lancer_hits(b: &mut Bench, n: usize) -> Vec<f32> {
+    b.hits(n).iter().map(|hit| hit.2).collect()
+}
+
+/// `systems/mechanics/damage_ramp.md > Rules` and `factions/colonists/units/lancer.md`: 1, 2, 3 … a hit at any
+/// distance within the Range (the first term 1, the step 1), and 1 again once the target leaves the turret's arc.
+#[test]
+fn a_lancer_s_hits_do_one_two_three_at_any_distance_and_start_again_out_of_the_arc() {
+    let (_def, mut b) = turreted_with(built(ObjectKind::Lancer, 0));
+    let mut damage = Vec::new();
+    for (k, x) in [70.0, 100.0, 130.0, 100.0, 70.0, 130.0].into_iter().enumerate() {
+        b.pos(FOE).x = 300.0 + x;
+        damage.extend(lancer_hits(&mut b, 1));
+        assert_eq!(damage[k], k as f32 + 1.0, "{damage:?}");
+    }
+    b.facing = PI / 2.0;
+    b.step();
+    assert_eq!(b.state.ramp, None, "out of the arc");
+    b.facing = 0.0;
+    assert_eq!(lancer_hits(&mut b, 3), [1.0, 2.0, 3.0]);
+}
+
+/// The Lancer's Energy Weapons at level 1 start its ramp at 2: 2, 3, 4 …
+#[test]
+fn a_lancer_with_energy_weapons_starts_higher() {
+    let mut b = Bench::new(built(ObjectKind::Lancer, 1));
+    assert_eq!(lancer_hits(&mut b, 4), [2.0, 3.0, 4.0, 5.0]);
+}
+
+/// A Lancer's ramp has no cap, on a unit or a structure (the hit counted, before armour): its 40th hit does 40.
+#[test]
+fn a_lancer_has_no_ceiling() {
+    let mut b = Bench::new(built(ObjectKind::Lancer, 0));
+    assert_eq!(lancer_hits(&mut b, 40)[39], 40.0);
+}
+
+/// `factions/colonists/units/lancer.md > AttackAttributes`: its hits are three quarters of a second apart.
+#[test]
+fn a_lancer_s_beam_hits_every_three_quarters_of_a_second() {
+    let mut b = Bench::new(built(ObjectKind::Lancer, 0));
+    let hits = b.hits(4);
+    for pair in hits.windows(2) {
+        assert_eq!(pair[1].0 - pair[0].0, crate::units::secs(0.75));
+    }
+}
+
+/// The Demolisher's damage rises hit by hit on one target and is back at its start once the target left the arc.
+#[test]
+fn a_demolisher_s_damage_rises_and_goes_back_to_its_start_out_of_the_arc() {
+    let (_def, mut b) = turreted_with(built(ObjectKind::Demolisher, 0));
+    assert_eq!(lancer_hits(&mut b, 3), [6.0, 7.2, 8.4]);
+    b.facing = PI / 2.0;
+    b.step();
+    b.facing = 0.0;
+    assert_eq!(lancer_hits(&mut b, 1), [6.0]);
+}
+
+/// An attack-speed buff brings the Demolisher's hits sooner, not larger: the cap at the same 11th hit, in fewer ticks.
+#[test]
+fn an_attack_speed_buff_reaches_the_cap_in_fewer_ticks_after_the_same_hits() {
+    let base = built(ObjectKind::Demolisher, 0);
+    let fast = crate::combat::attack_speed::frames(&base, crate::combat::attack_speed::SpeedFactor::percent(100));
+    let (slow, quick) = (Bench::new(base).hits(12), Bench::new(fast).hits(12));
+    let at_cap = |hits: &[(u32, ObjectId, f32)]| hits.iter().position(|hit| hit.2 >= 18.0).unwrap();
+    assert_eq!(at_cap(&slow), at_cap(&quick), "the same hit");
+    let ticks = |hits: &[(u32, ObjectId, f32)]| hits[at_cap(hits)].0 - hits[0].0;
+    assert!(
+        ticks(&quick) < ticks(&slow),
+        "{} against {}",
+        ticks(&quick),
+        ticks(&slow)
+    );
+}
+
+/// Energy Weapons level 2 (+2) start the Demolisher's ramp at 8, a step more a hit (1.2), never past its cap of 18.
+#[test]
+fn a_demolisher_with_energy_weapons_starts_higher_and_stops_at_its_cap() {
+    let mut b = Bench::new(built(ObjectKind::Demolisher, 2));
+    let damage = lancer_hits(&mut b, 12);
+    for (k, d) in damage.iter().enumerate() {
+        assert!(close(*d, (8.0 + 1.2 * k as f32).min(18.0)), "{damage:?}");
+    }
+    assert_eq!(damage[11], 18.0);
+}
+
 /// `systems/mechanics/damage_ramp.md > Rules`: the target out of the turret's arc, in range, for a tick, even as the
-/// hull turns back: the next hit deals ×1. Kept in the arc while the unit drives and turns a little, it climbs on.
+/// hull turns back: the next hit deals the start. Kept in the arc while the unit drives and turns a little, it
+/// climbs on.
 #[test]
 fn the_turret_s_arc_holds_the_ramp() {
     let (_def, mut b) = turreted();
@@ -247,15 +350,17 @@ fn the_turret_s_arc_holds_the_ramp() {
     assert_eq!(b.state.ramp, None, "out of the arc");
     b.facing = 0.0;
     assert_eq!(b.next(), 6.0);
-    let since = b.state.ramp.unwrap().since;
+    let mut n = 1;
     for k in 0..12 {
         b.pos(ME).y += 2.0;
         b.facing = if k % 2 == 0 { 0.1 } else { -0.1 };
         if let Some((_, damage)) = b.step() {
-            assert!(close(damage, ramped(b.tick - since)));
+            n += 1;
+            assert!(close(damage, nth(n)));
         }
     }
-    assert_eq!(b.state.ramp.map(|ramp| ramp.since), Some(since), "held while it drives");
+    assert!(n > 1, "it hit while it drove");
+    assert_eq!(b.state.ramp.map(|ramp| ramp.hits), Some(n), "held while it drives");
 }
 
 /// A mode change keeping the weapon (`AttackCapability::on_change_kind`) ends the ramp, and keeps the rest.
@@ -349,7 +454,7 @@ fn after_climb(then: OrderKind) -> TestSim {
     t
 }
 
-/// Stop, a Move and an Attack on another target end the attack: back on `FOE`, its first hit deals ×1.
+/// Stop, a Move and an Attack on another target end the attack: back on `FOE`, its first hit deals the start.
 #[test]
 fn an_order_that_ends_the_attack_resets_the_ramp() {
     let _defs = sim_defs(0.0, 1000.0);
@@ -376,13 +481,13 @@ fn an_order_that_ends_the_attack_resets_the_ramp() {
 fn keeping_the_target_keeps_the_ramp() {
     let _defs = sim_defs(0.0, 1000.0);
     let mut t = after_climb(OrderKind::Attack(FOE));
-    let since = ramp_of(&t).unwrap().since;
+    let hits = ramp_of(&t).unwrap().hits;
     assert!(next_hit(&mut t).1 > 6.0);
-    assert_eq!(ramp_of(&t).unwrap().since, since);
+    assert_eq!(ramp_of(&t).unwrap().hits, hits + 1);
 }
 
 /// `systems/mechanics/damage_ramp.md > Rules` (not a reset): an AttackMove past `FOE`, which holds its ground
-/// unarmed within the Guard's Range on the way, acquires it and keeps attacking it: the hits climb on the curve.
+/// unarmed within the Guard's Range on the way, acquires it and keeps attacking it: the hits climb by the step.
 #[test]
 fn an_attack_move_that_keeps_its_target_keeps_the_ramp() {
     let _guard = TestDef::unit(ObjectKind::Guard, |unit| unit.attack = Some(attack(4)));
@@ -401,15 +506,14 @@ fn an_attack_move_that_keeps_its_target_keeps_the_ramp() {
             (t.sim().tick(), target, damage)
         })
         .collect();
-    let first = hits[0].0;
-    for &(tick, target, damage) in &hits {
+    for (k, &(_, target, damage)) in hits.iter().enumerate() {
         assert_eq!(target, FOE);
-        assert!(close(damage, ramped(tick - first)), "{hits:?}");
+        assert!(close(damage, nth(k as u32 + 1)), "{hits:?}");
     }
     assert_eq!(hits[11].2, 18.0, "{hits:?}");
 }
 
-/// `FOE` dies; the queued Attack on `OTHER` starts from ×1.
+/// `FOE` dies; the queued Attack on `OTHER` starts from the start.
 #[test]
 fn a_destroyed_target_s_successor_starts_from_one() {
     let _defs = sim_defs(0.0, 25.0);
@@ -448,7 +552,7 @@ fn a_ramp_survives_a_save() {
 fn a_toggle_resets_the_ramp() {
     let mut o = Object::new(ME, ObjectKind::Shadebringer, Some(P1), Vec2::ZERO);
     o.attack = Some(AttackState {
-        ramp: Some(Ramp { target: FOE, since: 1 }),
+        ramp: Some(Ramp { target: FOE, hits: 1 }),
         ..AttackState::default()
     });
     crate::patches::switch(&mut o, crate::defs::PatchKind::Sludge, true);

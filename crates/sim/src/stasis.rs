@@ -35,9 +35,9 @@
 //!   none restarts its paused slow. Each drains and works again from the tick after its stasis.
 //! - **Its clocks paused** ([`pause`], in `buffs::step` in place of its buffs' tick): its timed effects and the
 //!   absolute ticks it keeps move on a tick in each tick of its stasis, by its duration over the stasis, so that each
-//!   resumes with the time it had left: each buff's end (`Buff::until`), each kept reload's (`KeptReload::ready_at`),
-//!   the damage ramp's start (`Ramp::since`) and a drone's battery (`Tether::battery_until`). A counter, as the attack
-//!   sequence's `elapsed`, stands still where the step that runs it skips it.
+//!   resumes with the time it had left: each buff's end (`Buff::until`), each kept reload's (`KeptReload::ready_at`)
+//!   and a drone's battery (`Tether::battery_until`). A counter, as the attack sequence's `elapsed` or the damage
+//!   ramp's hits (`Ramp::hits`), stands still where the step that runs it skips it.
 //! - **Its progress held**: each counter of what it is becoming or buying holds its frame, the step that counts it
 //!   skipping it: a transformation (`Sim::step_transforms`), a vehicle deploy (`vehicle_deploy::step`), a Riot Shield
 //!   or a Weapon Conversion on its way (`toggle::step_one`), a purchase (`stock::step`) and its abilities' cooldowns
@@ -116,9 +116,6 @@ pub(crate) fn pause(o: &mut Object) {
     }
     for kept in &mut o.kept_reloads {
         kept.ready_at = kept.ready_at.saturating_add(1);
-    }
-    if let Some(ramp) = o.attack.as_mut().and_then(|attack| attack.ramp.as_mut()) {
-        ramp.since = ramp.since.saturating_add(1);
     }
     if let Some(tether) = &mut o.tether {
         tether.battery_until = tether.battery_until.saturating_add(1);

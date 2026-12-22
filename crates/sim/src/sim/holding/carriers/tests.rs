@@ -104,7 +104,7 @@ fn entering_a_carrier_ends_a_damage_ramp() {
     let guard = ObjectId(2);
     let ramp = crate::combat::Ramp {
         target: TRANSPORT,
-        since: 1,
+        hits: 1,
     };
     sim.objects.get_mut(&guard).unwrap().attack.as_mut().unwrap().ramp = Some(ramp);
     assert!(sim.take_off_map(guard, Place::Carrier(TRANSPORT), true));

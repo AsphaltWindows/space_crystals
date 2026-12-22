@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-400 marks.
+401 marks.
 
 ## GDO (6)
 
@@ -56,11 +56,12 @@ data files). Regenerate it before a playtest:
 - A Recruit that walks out of the circle at once heals its 30 HP all the same, and so does one that goes into the Shrine and heals there (Placeholder (not in the design): a buff works wherever its unit is). (`crates/sim/tests/shrine/health.rs`)
 - A command naming several casts from one, the first in id order with the energy (Placeholder (not in the design)): of two charged Shrines, the first pays; with the first short of it, the second. (`crates/sim/tests/shrine/refusals.rs`)
 
-## Colonists (3)
+## Colonists (4)
 
 - Its passengers show as pips over its bars, to its owner, each with its Talon's health and Charged mark (`crate::combat_effects::HpBar::aboard`). Placeholder (not in the design: the art direction). (`crates/game/src/kinds/colonists/carrier.rs`)
 - The Slinger (Missile) (`factions/colonists/units/slinger_missile.md`): the BasicCombatUnit template (its panel shows no D, since a HeadDisjointed attack can't target the ground), plus a Convert to Slinger (Rifle) in R (`crate::command_ui::interface::templates::grid`). Placeholder (not in the design): the Legionnaire's square. (`crates/game/src/kinds/colonists/slinger_missile.rs`)
 - The Slinger (Rifle) (`factions/colonists/units/slinger_rifle.md`): the BasicCombatUnit template, plus a Convert to Slinger (Missile) in R (`crate::command_ui::interface::templates::grid`). Placeholder (not in the design): the Legionnaire's square. (`crates/game/src/kinds/colonists/slinger_rifle.rs`)
+- Placeholder (`factions/colonists/units/demolisher.md > Placeholder stats`: its ramp's step and cap are to set). (`crates/sim/src/defs/colonists/units/demolisher.rs`)
 
 ## The rules (`crates/sim`)
 

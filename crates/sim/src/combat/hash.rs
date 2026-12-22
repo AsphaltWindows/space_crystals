@@ -75,7 +75,7 @@ impl StateHash for AttackState {
         if let Some(ramp) = ramp {
             h.tag(5);
             ramp.target.hash(h);
-            ramp.since.hash(h);
+            ramp.hits.hash(h);
         }
         // The same for the second weapon in hand (`AttackState::weapon`): the first's hashes as it did.
         if *weapon != 0 {

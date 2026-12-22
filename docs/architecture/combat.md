@@ -47,18 +47,20 @@ ticks spent in it. Hashed and serialized like all state.
   `Ruleset::check` refuses a falloff on a projectile, area or surge attack, and a MinDamage above the Damage. Tests:
   `combat/phases/tests/damage_by_distance.rs`.
 
-  **Damage ramp** (`systems/mechanics/damage_ramp.md`; `AttackAttrs::ramp`, a `RampDef` of RampTime in ticks and
-  RampCap, `None` for every built-in attack; `combat::ramp`): `AttackState::ramp` holds the target and the tick of the
-  first hit on it (`Ramp`), saved and hashed (tag 5 of the attack state) only while set. `effects::hit` multiplies
-  `Shooter::damage` (after a falloff and upgrades, before armour) by `ramp::multiplier`, `1 + (cap − 1) · min(1,
-  held / RampTime)`, through `ramp::Holding`; the first hit on a target starts the ramp at ×1. Every reset goes through
+  **Damage ramp** (`systems/mechanics/damage_ramp.md`; `AttackAttrs::ramp`, a `RampDef` of a Step per hit and an
+  optional Cap, `None` for every built-in attack but the Demolisher's and the Lancer's; `combat::ramp`):
+  `AttackState::ramp` holds the target and the attack's hits on it so far (`Ramp`), saved and hashed (tag 5 of the
+  attack state) only while set. `effects::hit` counts the hit through `ramp::Holding` and takes `ramp::ramped`: the
+  shot's Damage (`Shooter::damage`, with the weapon's upgrades, so they start the ramp higher) plus Step × (hits − 1),
+  at most the Cap, before armour; the first hit on a target starts the ramp at the Damage. The attack speed changes
+  how soon the hits land, not what each deals. Every reset goes through
   `AttackState::end_ramp`: `ramp::check` at the top of `phases::run` (the attack aims at another target, a turret's
   LockedTarget else the engaged target; or its target is gone, out of range, unseen or out of the turret's arc), an
   `engage` of another target or of nothing (Stop, Move, an Attack elsewhere; an Attack on the same target keeps it),
   `engage_ground`, `forget`, a kind change that keeps the weapon (`on_change_kind`), a toggle (`patches::switch`), and
   a carrier, which resets the whole attack. An attack with no ramp under way pays one test of the `Option` per tick.
-  `Ruleset::check` refuses a ramp on a projectile, area or surge attack, beside a falloff, a RampTime of 0 and a
-  RampCap below 1. Tests: `combat/ramp/tests.rs`.
+  `Ruleset::check` refuses a ramp on a projectile, area or surge attack, beside a falloff, a negative or NaN Step and
+  a Cap below the Damage. Tests: `combat/ramp/tests.rs`.
 - **Weapon upgrades** (`combat/upgrades.rs`; `factions/gdo/structures/arsenal.md > Research`, `core/tech_and_research.md >
   Research > Shared Rules`): `AttackAttrs::upgrade`, a `WeaponUpgrade` of a `ResearchLine` and a `per_level` Damage,
   `None` in `AttackAttrs::BASE`. `combat::weapons` adds `per_level` times the owner's level in that line
@@ -789,7 +791,7 @@ ticks spent in it. Hashed and serialized like all state.
   regenerate; its Shield Regeneration Aura gives nothing (`regeneration_aura::gives`); its drain toggles stay on but
   paused, a tank's toggles draining and laying nothing
   (`patches::lay`), and no sludge slows it (`patches::slow`). `buffs::step` gives it `stasis::pause` in place of its
-  buffs' tick: each absolute clock on it (a buff's `until`, a kept reload's `ready_at`, the damage ramp's `since`, a
+  buffs' tick: each absolute clock on it (a buff's `until`, a kept reload's `ready_at`, a
   drone's `battery_until`) moves on a tick, so that each resumes with the time it had left. Its progress holds, each
   step that counts it skipping it: a transformation (`Sim::step_transforms`), a vehicle deploy (`vehicle_deploy::step`),
   a toggle's switch (`toggle::step_one`), a purchase (`stock::step`) and its ability cooldowns

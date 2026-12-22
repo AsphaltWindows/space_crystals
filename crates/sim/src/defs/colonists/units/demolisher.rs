@@ -62,9 +62,11 @@ pub(crate) const DEMOLISHER: ObjectDef = ObjectDef {
             firing_ticks: secs(0.0625),
             cooldown_ticks: secs(0.0625),
             reload_ticks: secs(0.25),
+            // Placeholder (`factions/colonists/units/demolisher.md > Placeholder stats`: its ramp's step and cap are
+            // to set).
             ramp: Some(RampDef {
-                time: secs(5.0),
-                cap: 3.0,
+                step: 1.2,
+                cap: Some(18.0),
             }),
             // `factions/colonists/units/demolisher.md`: Energy Weapons (`factions/colonists/structures/fusion_core.md >
             // Research`).
@@ -97,8 +99,8 @@ mod tests {
     use super::*;
 
     /// The placeholder stats: a TrackedVehicle, 80x56, 400 HP and 200 Shields, armour 3/3, sight 8, 4 Beacon Capacity;
-    /// a 60° turret turning 4° a frame; a ground-only beam of 6 over 8 grid units, one hit every 8 frames, ramping to
-    /// three times over 80 frames.
+    /// a 60° turret turning 4° a frame; a ground-only beam of 6 over 8 grid units, one hit every 8 frames, ramping by
+    /// 1.2 a hit up to 18.
     #[test]
     fn the_demolisher_follows_the_design() {
         let def = ObjectKind::Demolisher.def();
@@ -132,8 +134,8 @@ mod tests {
         assert_eq!(
             attack.ramp,
             Some(RampDef {
-                time: secs(5.0),
-                cap: 3.0
+                step: 1.2,
+                cap: Some(18.0)
             })
         );
         let heavy = ObjectKind::HeavyPortal.def().structure.as_ref().unwrap();

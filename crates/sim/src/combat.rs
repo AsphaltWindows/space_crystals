@@ -328,8 +328,8 @@ pub struct AttackState {
     #[serde(default, skip_serializing_if = "power_carry_is_none")]
     pub power_carry: u32,
     /// The damage ramp under way ([`ramp`]), for an attack with one (`AttackAttrs::ramp`): the target it holds and
-    /// the tick of its first hit on it, until it leaves that target. Left out of files while unset, and out of the
-    /// hash, as the location.
+    /// its hits on it, until it leaves that target. Left out of files while unset, and out of the hash, as the
+    /// location.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ramp: Option<Ramp>,
     /// The slot of the weapon whose sequence runs (`Weapons::cycling`, `systems/mechanics/multiple_weapons.md`), 0

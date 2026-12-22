@@ -9,8 +9,9 @@
 //! - damage by distance takes it on both its MaxDamage and its MinDamage, so that it lands after the falloff and
 //!   before armour (`systems/mechanics/damage_by_distance.md`): the falloff rounds down, so a whole bonus comes out
 //!   whole at every gap (`super::falloff_damage`);
-//! - a damage ramp multiplies the raised Damage (`super::ramp`); a surge's Damage is its base damage, from which each
-//!   surge is worked out by the charge it uses, so every surge rises in proportion (`crate::surge`);
+//! - a damage ramp starts from the raised Damage, and adds its steps to it (`super::ramp`); a surge's Damage is its
+//!   base damage, from which each surge is worked out by the charge it uses, so every surge rises in proportion
+//!   (`crate::surge`);
 //! - a projectile keeps the damage it was launched with (`super::Projectile::damage`).
 //!
 //! An object type's armour follows a line the same way (`ObjectDef::armor_upgrade`;

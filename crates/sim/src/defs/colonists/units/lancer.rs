@@ -1,10 +1,10 @@
 //! The Lancer — `factions/colonists/units/lancer.md`: the Heavy Portal's fast hover vehicle ([`RECIPE`]). It slides on
-//! DragMovement (`crate::movement::drag`), fires a beam of damage by distance (`systems/mechanics/damage_by_distance.md`)
-//! from a narrow turret arc, so it stops with its target in Range and turns its hull to it (`crate::combat::turret`).
+//! DragMovement (`crate::movement::drag`), fires a ramping beam (`systems/mechanics/damage_ramp.md`) from a narrow
+//! turret arc, so it stops with its target in Range and turns its hull to it (`crate::combat::turret`).
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
-    AttackAttrs, AttackType, Falloff, FullyConnectedSubtype, MovementAttrs, TargetDomain, TargetType, TurretAttrs,
+    AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, RampDef, TargetDomain, TargetType, TurretAttrs,
     UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
@@ -54,13 +54,13 @@ pub(crate) const LANCER: ObjectDef = ObjectDef {
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
             target_domain: TargetDomain::Ground,
             target_type: TargetType::SingleTarget,
-            damage: 9.0,
+            damage: 1.0,
             range: 2.0,
             aim_ticks: secs(0.0625),
             firing_ticks: secs(0.0625),
             cooldown_ticks: secs(0.0625),
-            reload_ticks: secs(0.3125),
-            falloff: Some(Falloff { min_damage: 3.0 }),
+            reload_ticks: secs(0.5625),
+            ramp: Some(RampDef { step: 1.0, cap: None }),
             // `factions/colonists/units/lancer.md`: Energy Weapons (`factions/colonists/structures/fusion_core.md >
             // Research`).
             upgrade: Some(WeaponUpgrade {
@@ -93,8 +93,9 @@ mod tests {
     use crate::defs::MovementModel;
 
     /// The placeholder stats: a HoverVehicle, 48x32, 60 HP and 40 Shields, armour 1/1, sight 7, 2 Beacon Capacity;
-    /// DragMovement of equilibrium 10 su a frame; a 30° turret turning 12° a frame; a ground-only beam of 9 falling to
-    /// 3 over 2 grid units, one hit every 8 frames. Its Heavy Portal entry is the first of its list.
+    /// DragMovement of equilibrium 10 su a frame; a 30° turret turning 12° a frame; a ground-only beam over 2 grid
+    /// units, ramping from 1 by 1 a hit without a cap, one hit every 12 frames. Its Heavy Portal entry is the first of
+    /// its list.
     #[test]
     fn the_lancer_follows_the_design() {
         let def = ObjectKind::Lancer.def();
@@ -126,8 +127,14 @@ mod tests {
             )
         );
         assert_eq!(
-            (attack.damage, attack.falloff, attack.range, attack.min_range),
-            (9.0, Some(Falloff { min_damage: 3.0 }), 2.0, 0.0)
+            (
+                attack.damage,
+                attack.ramp,
+                attack.falloff,
+                attack.range,
+                attack.min_range
+            ),
+            (1.0, Some(RampDef { step: 1.0, cap: None }), None, 2.0, 0.0)
         );
         assert_eq!(
             (
@@ -136,7 +143,7 @@ mod tests {
                 attack.cooldown_ticks,
                 attack.reload_ticks
             ),
-            (2, 2, 2, 10)
+            (2, 2, 2, 18)
         );
         let heavy = ObjectKind::HeavyPortal.def().structure.as_ref().unwrap();
         assert_eq!(

@@ -11,10 +11,10 @@
 //!   measure, or, for a unit inside a holder whose occupants fire, the Reload of the attack it fires there
 //!   (`combat::occupant_weapon`, a stand-in's for some kinds: `systems/mechanics/garrisoning.md > Archetypes`): a phase ends at the start of the combat step once it has run its course
 //!   (`combat::phases::run`), so an effect that shortens it leaves it past its end until the next.
-//! - **R3**: a ramp under way (`AttackState::ramp`) is on an attack in hand that has one, and started at a hit of
-//!   this tick or before, so that its multiplier is within 1 and its cap (`combat::ramp::multiplier`). From a check to
-//!   the next, a ramp on another target than before, or where there was none, started in this tick: it is back at
-//!   its start on a new target.
+//! - **R3**: a ramp under way (`AttackState::ramp`) is on an attack in hand that has one, and has counted the hit
+//!   that started it (`combat::Ramp::hits`). From a check to the next, an attack lands a hit at most, so a ramp either
+//!   started in this tick, back at its start at 1 hit, or counts on from the check before on the same target, by a
+//!   hit at most.
 
 use std::collections::BTreeMap;
 
@@ -38,8 +38,8 @@ struct Clock {
     /// The weapon in hand and its Reload with the effects on it, if longer than its type's.
     hand: (Weapon, u32),
     kept: Vec<KeptReload>,
-    /// The target of its ramp under way.
-    ramp: Option<ObjectId>,
+    /// The target of its ramp under way and its hits on it.
+    ramp: Option<(ObjectId, u32)>,
 }
 
 impl Clocks {
@@ -51,7 +51,7 @@ impl Clocks {
                 let clock = Clock {
                     hand: (in_hand(o), reload_in_hand(sim, o)),
                     kept: o.kept_reloads.clone(),
-                    ramp: o.attack.as_ref().and_then(|attack| Some(attack.ramp?.target)),
+                    ramp: (o.attack.as_ref()).and_then(|attack| attack.ramp.map(|ramp| (ramp.target, ramp.hits))),
                 };
                 (o.id, clock)
             })
@@ -175,21 +175,28 @@ pub(super) fn ramps(sim: &Sim, before: &Clocks) -> Result<(), Violation> {
                 "ramps with a weapon in hand that has no ramp".to_string(),
             ));
         }
-        if ramp.since > now {
-            return Err(fail(
-                o,
-                "R3",
-                format!("ramps since tick {}, after tick {now}", ramp.since),
-            ));
+        if ramp.hits == 0 {
+            return Err(fail(o, "R3", "ramps with no hit counted".to_string()));
         }
-        let target_before = before.0.get(&o.id).and_then(|b| b.ramp);
-        if target_before != Some(ramp.target) && ramp.since != now {
-            let (target, since) = (ramp.target.0, ramp.since);
-            return Err(fail(
-                o,
-                "R3",
-                format!("ramps on #{target}, new in tick {now}, since tick {since}"),
-            ));
+        let (target, hits) = (ramp.target.0, ramp.hits);
+        match before.0.get(&o.id).and_then(|b| b.ramp) {
+            _ if hits == 1 => {}
+            Some((target_before, hits_before)) if target_before == ramp.target => {
+                if !(hits_before..=hits_before.saturating_add(1)).contains(&hits) {
+                    return Err(fail(
+                        o,
+                        "R3",
+                        format!("ramps on #{target} at {hits_before} hits, then {hits} in tick {now}"),
+                    ));
+                }
+            }
+            _ => {
+                return Err(fail(
+                    o,
+                    "R3",
+                    format!("ramps on #{target}, new in tick {now}, at {hits} hits"),
+                ));
+            }
         }
     }
     Ok(())
@@ -209,8 +216,8 @@ mod tests {
     use crate::testing::ScenarioBuilder;
     use crate::testing::invariants::Invariants;
 
-    /// Player 1's Demolisher (1) ramping on player 2's Rifle Legionnaire (2) since tick 5, and player 2's Slinger in
-    /// its missile form (3), at tick 5, as saved.
+    /// Player 1's Demolisher (1) ramping on player 2's Rifle Legionnaire (2) at its third hit, and player 2's Slinger
+    /// in its missile form (3), at tick 5, as saved.
     fn saved() -> serde_json::Value {
         let builder = ScenarioBuilder::new(&"................\n".repeat(10))
             .spawn(
@@ -230,7 +237,7 @@ mod tests {
             );
         let mut json = serde_json::to_value(Sim::new(&builder.build())).expect("a state serializes");
         json["tick"] = json!(5);
-        object(&mut json, 1)["attack"]["ramp"] = json!({ "target": 2, "since": 5 });
+        object(&mut json, 1)["attack"]["ramp"] = json!({ "target": 2, "hits": 3 });
         json
     }
 
@@ -272,9 +279,9 @@ mod tests {
     }
 
     /// The negative test: a kept reload twice, of the weapon in hand, of no weapon of its form or longer than its
-    /// Reload, or a Reloading past it, breaks R2; a ramp on a weapon without one, from a later tick, or on a new
-    /// target and not started now, breaks R3. The state as saved keeps them, and so does a ramp on a new target
-    /// started now, and a kept reload whose tick has passed.
+    /// Reload, or a Reloading past it, breaks R2; a ramp on a weapon without one, with no hit, two hits on from the
+    /// check before, or on a new target past its first hit, breaks R3. The state as saved keeps them, and so do a ramp
+    /// on a new target at its first hit, one a hit on, and a kept reload whose tick has passed.
     #[test]
     fn a_clock_past_its_reload_or_a_ramp_kept_on_a_new_target_breaks_r2_or_r3() {
         let rifle = ObjectKind::SlingerRifle;
@@ -291,8 +298,14 @@ mod tests {
             Ok(()),
             "a kept reload over"
         );
-        let new = |json: &mut serde_json::Value| object(json, 1)["attack"]["ramp"] = json!({ "target": 3, "since": 5 });
-        assert_eq!(check(new), Ok(()), "a ramp on a new target started now");
+        let ramp = |target: u32, hits: u32| {
+            move |json: &mut serde_json::Value| {
+                object(json, 1)["attack"]["ramp"] = json!({ "target": target, "hits": hits });
+            }
+        };
+        assert_eq!(check(ramp(3, 1)), Ok(()), "a ramp on a new target started now");
+        assert_eq!(check(ramp(2, 4)), Ok(()), "a ramp a hit on");
+        assert_eq!(check(ramp(2, 1)), Ok(()), "a ramp started again on its target");
         let twice = [kept(rifle, 0, 6), kept(rifle, 0, 6)];
         broken(|json| reloading(json, &twice, 0), "R2", "twice");
         let in_hand = [kept(ObjectKind::SlingerMissile, 0, 6)];
@@ -306,19 +319,12 @@ mod tests {
         broken(|json| reloading(json, &long, 0), "R2", "past its");
         broken(|json| reloading(json, &[], own + 1), "R2", "has reloaded");
         broken(
-            |json| object(json, 3)["attack"]["ramp"] = json!({ "target": 2, "since": 5 }),
+            |json| object(json, 3)["attack"]["ramp"] = json!({ "target": 2, "hits": 1 }),
             "R3",
             "no ramp",
         );
-        broken(
-            |json| object(json, 1)["attack"]["ramp"] = json!({ "target": 2, "since": 6 }),
-            "R3",
-            "after tick 5",
-        );
-        broken(
-            |json| object(json, 1)["attack"]["ramp"] = json!({ "target": 3, "since": 4 }),
-            "R3",
-            "new in tick 5",
-        );
+        broken(ramp(2, 0), "R3", "no hit counted");
+        broken(ramp(2, 5), "R3", "at 3 hits, then 5");
+        broken(ramp(3, 2), "R3", "new in tick 5");
     }
 }

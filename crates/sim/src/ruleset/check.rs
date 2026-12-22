@@ -459,8 +459,8 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
             return invalid("min_damage", "must be at most the attack's Damage (its MaxDamage)");
         }
     }
-    // A damage ramp multiplies a single target's hit as it is delivered (`combat::ramp`), as a falloff does; their
-    // order isn't designed, so an attack has one or the other.
+    // A damage ramp raises a single target's hit as it is delivered (`combat::ramp`), as a falloff lowers it; their
+    // order isn't designed, so an attack has one or the other. Its hits never fall below its Damage, the first.
     for attack in attacks(def) {
         let Some(ramp) = attack.ramp else { continue };
         let at_once = matches!(
@@ -476,11 +476,11 @@ fn def_bounds(kind: ObjectKind, def: &ObjectDef) -> Option<Invalid> {
         if attack.falloff.is_some() {
             return invalid("ramp", "must not share its attack with a falloff");
         }
-        if ramp.time == 0 {
-            return invalid("time", "must be positive");
+        if ramp.step.is_nan() || ramp.step < 0.0 {
+            return invalid("step", "must not be negative");
         }
-        if ramp.cap.is_nan() || ramp.cap < 1.0 {
-            return invalid("cap", "must be at least 1");
+        if ramp.cap.is_some_and(|cap| cap.is_nan() || cap < attack.damage) {
+            return invalid("cap", "must be at least the attack's Damage (its starting damage)");
         }
     }
     // Research raises an attack's Damage (`combat::upgrades`; a surge's base damage, `crate::surge`), never lowers it.

@@ -1,12 +1,12 @@
 //! The damage ramp (`systems/mechanics/damage_ramp.md`): an attack with a ramp (`AttackAttrs::ramp`) deals more
-//! the longer it holds one target.
+//! with each hit on the one target it holds.
 //!
-//! - **State**: [`AttackState::ramp`], the target held and the tick of the attack's first hit on it ([`Ramp`]). Set
-//!   by that first hit, which deals ×1 ([`Holding::scale`]).
-//! - **Each hit** on the ramp's target multiplies the damage of the shot (`super::phases::Shooter::damage`, after a
-//!   falloff and with the weapon's upgrades) by [`multiplier`], before armour (`systems/combat.md > Damage
-//!   Calculation`). The time held is counted in ticks, so the attack speed changes how many hits land on the curve,
-//!   not the curve.
+//! - **State**: [`AttackState::ramp`], the target held and the attack's hits on it so far ([`Ramp`]). Set by the
+//!   first hit, which deals the damage of the shot ([`Holding::damage`]).
+//! - **Each hit** on the ramp's target counts, and deals the damage of the shot (`super::phases::Shooter::damage`,
+//!   with the weapon's upgrades, so they start the ramp higher) plus one step for each hit before it, up to the cap
+//!   ([`ramped`]), before armour (`systems/combat.md > Damage Calculation`). The attack speed changes how soon the
+//!   hits land, so how soon the cap comes, not what each deals.
 //! - **Resets**, all through [`AttackState::end_ramp`]:
 //!   - each tick of the attack's sequence ([`check`], from `super::phases::run`, where range, vision and arc are
 //!     decided): the attack aims at another target (a turret's LockedTarget, else what its behaviour engages), or
@@ -25,47 +25,46 @@ use super::phases::Shooter;
 use super::targeting::Targets;
 use crate::defs::RampDef;
 use crate::ids::ObjectId;
-use crate::units::Tick;
 
 /// A damage ramp under way ([`AttackState::ramp`]).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Ramp {
     /// The target the attack holds.
     pub target: ObjectId,
-    /// The tick of its first hit on it.
-    pub since: Tick,
+    /// Its hits on it so far, the first, which started the ramp, included.
+    pub hits: u32,
 }
 
-/// The multiplier of a hit `held` ticks after the attack's first hit on its target: from 1 up to the cap, linearly
-/// over RampTime (`systems/mechanics/damage_ramp.md > Rules`).
-pub fn multiplier(def: &RampDef, held: Tick) -> f32 {
-    let share = (held as f32 / def.time as f32).min(1.0);
-    1.0 + (def.cap - 1.0) * share
+/// The damage of the attack's `hits`th hit on its target, counted from 1, its first dealing `damage`: one step more
+/// for each hit before it, up to the cap where the ramp has one (`systems/mechanics/damage_ramp.md > Rules`).
+pub fn ramped(def: &RampDef, damage: f32, hits: u32) -> f32 {
+    let damage = damage + def.step * hits.saturating_sub(1) as f32;
+    def.cap.map_or(damage, |cap| damage.min(cap))
 }
 
-/// A ramp's state as a hit lands at tick `tick` (`super::phases`'s deliveries).
+/// A ramp's state as a hit lands (`super::phases`'s deliveries).
 pub(super) struct Holding<'a> {
     pub ramp: &'a mut Option<Ramp>,
-    pub tick: Tick,
 }
 
 impl Holding<'_> {
-    /// The multiplier of a hit on `target` by an attack with the ramp `def`, if it has one: the first hit on a
-    /// target starts the ramp on it at ×1.
-    pub(super) fn scale(&mut self, def: Option<RampDef>, target: ObjectId) -> f32 {
+    /// The damage of a hit of `damage` on `target` by an attack with the ramp `def`, if it has one ([`ramped`]),
+    /// counted: the first hit on a target starts the ramp on it, and deals `damage`.
+    pub(super) fn damage(&mut self, def: Option<RampDef>, target: ObjectId, damage: f32) -> f32 {
         let Some(def) = def else {
-            return 1.0;
+            return damage;
         };
-        match *self.ramp {
-            Some(ramp) if ramp.target == target => multiplier(&def, self.tick.saturating_sub(ramp.since)),
-            _ => {
-                *self.ramp = Some(Ramp {
-                    target,
-                    since: self.tick,
-                });
-                1.0
+        let hits = match self.ramp.as_mut() {
+            Some(ramp) if ramp.target == target => {
+                ramp.hits = ramp.hits.saturating_add(1);
+                ramp.hits
             }
-        }
+            _ => {
+                *self.ramp = Some(Ramp { target, hits: 1 });
+                1
+            }
+        };
+        ramped(&def, damage, hits)
     }
 }
 
@@ -86,7 +85,7 @@ pub(super) fn check(state: &mut AttackState, facing: f32, shooter: &Shooter, tar
 }
 
 impl AttackState {
-    /// The attack leaves the ramp's target (module docs): its next hit starts again at ×1.
+    /// The attack leaves the ramp's target (module docs): its next hit starts again from the damage of the shot.
     pub(crate) fn end_ramp(&mut self) {
         self.ramp = None;
     }
