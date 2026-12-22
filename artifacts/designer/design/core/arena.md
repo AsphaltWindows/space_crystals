@@ -12,6 +12,7 @@
 - **What can be placed** (user): **units and defensive structures**, with **occupants** for structures that hold units.
   - **Defensive structures** (user, 2026-12-17; Q0299): the structures that **fight**: those with a weapon of their own (turrets), those whose occupants fire from inside (Bunker, Garrison), and structures that **act on units in a fight**, with or without energy (Shield Battery, Laser Battery, Shrine, and the GDO's **First Aid Tent**, which heals: user, 2026-12-17; Q0302). Not producers, refineries, research buildings and the like.
   - **Syndicate Tunnels and their expansions** (user, 2026-12-17): **Tunnels**, with the **Null Chamber** and the **Vault**, can be placed too, so the Tunnel Network's part in a fight (transit, Insight on exit, re-arming) can be tested. Confirmed by the user (2026-12-17; designer readings): a placed Tunnel's **tier** is **chosen in the setup** (as structures are turned), and the Network's tier rules apply; units can be placed **inside the Tunnel Network** as occupants.
+    - **Expansions stand as in a game** (user, 2026-12-22; Q0313): a Null Chamber or Vault must stand **inside the Tunnel Area of a placed Tunnel of its side**, and its **Tier Requirement** is met by **that Tunnel** (the one whose area it stands in). "It should be up to the player to place things correctly": the setup refuses or flags a misplaced expansion and says why.
   - **Launched and laid objects** (user, 2026-12-17; Q0303): a Drone Operator's **drones** come **only with their operator**, from its stock, as in a game; they can't be placed alone. A Twister's **mines can be placed on their own** (e.g. a pre-laid minefield), since mines stay on the map without their Twister; they still don't count toward a side having something left (After a fight > When it ends).
   - Structures are placed **complete and working**: powered where power applies, and Syndicate structures that need a parent Tunnel (e.g. the Laser Turret) work without one (Q0299).
   - **Aircraft** start in the air, fully armed; with no Airfield they don't rearm (an Airfield isn't a defensive structure) (Q0299).
@@ -28,7 +29,7 @@
 
 ### Running cost totals
 (user) While setting up, each side shows a **running total of what its army would cost**:
-- **Army**: the units and structures placed (Space Crystals, plus **Flux**, **Recruits** and **Supplies** where something costs them, each listed as its own figure), and the price of each Cults unit's augmentations (bought per unit) (Q0299).
+- **Army**: the units and structures placed (Space Crystals, plus **Flux**, **Recruits** and **Supplies** where something costs them, each listed as its own figure), and the price of each Cults unit's augmentations (bought per unit) (Q0299). **Placed Tunnels cost what building them in a game would** (user, 2026-12-22; Q0313): the construction scale (0, 1, 2… Supplies by Tunnels already owned) plus each tier's upgrade cost to its placed tier (factions/syndicate/tunnels.md > Cost Scaling).
 - **Research**: the selected research (the Temple's augmentation levels included), **listed separately** from the army (user), not added into it.
 
 ## The fight

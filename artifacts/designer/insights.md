@@ -29,7 +29,6 @@
 ## Open Director Questions
 - Q0314 (non-blocking): Arena: free repairs? refunds net in results?
 - Q0315: deviation tolerance and small/large boundary (from 0842).
-- Q0313 (non-blocking?): Arena expansions and Tunnel prices.
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
