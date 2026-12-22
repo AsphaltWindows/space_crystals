@@ -101,6 +101,27 @@ fn a_press_places_a_unit_for_each_side() {
     assert!(owners.contains(&(kb, Some(PlayerId(2)))), "{owners:?}");
 }
 
+/// A GDO side's palette lists the mine, which it places on its own, and no drone of an operator.
+#[test]
+fn a_mine_is_in_its_factions_palette_and_placeable_through_it() {
+    let mut app = arena_setup();
+    factions(&mut app, Faction::Gdo, Faction::Cults);
+    app.update();
+    let listed = palette(&mut app, PlayerId(1));
+    assert!(listed.contains(&ObjectKind::Mine), "{listed:?}");
+    assert!(!listed.contains(&ObjectKind::OperatorDrone), "{listed:?}");
+    act(
+        &mut app,
+        [
+            A::SetSideKind(PlayerId(1), ObjectKind::Mine),
+            A::Press(at(10, 32)),
+            A::Release,
+        ],
+    );
+    assert_eq!(sides(&app).sides[0].objects.len(), 1);
+    assert_eq!(sides(&app).sides[0].objects[0].kind, ObjectKind::Mine);
+}
+
 /// An overlap is refused with its reason, with a side's own object and with the other side's.
 #[test]
 fn an_overlapping_placement_is_refused() {

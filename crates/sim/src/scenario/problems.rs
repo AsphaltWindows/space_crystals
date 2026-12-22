@@ -145,7 +145,8 @@ pub enum ArenaProblem {
     Overlap(TilePos),
     /// Its kind is of this faction (`None`: of none), not its side's.
     Faction(Option<Faction>),
-    /// What can be placed: it is neither a unit nor a defensive structure (`crate::scenario::arena::placeable`).
+    /// What can be placed: it is none of a unit without a leash, a mine or a defensive structure
+    /// (`crate::scenario::arena::placeable`).
     NotPlaceable,
     /// The structure doesn't take this occupant in: it holds no units, or not of this kind.
     NotAdmitted,
@@ -166,7 +167,12 @@ impl fmt::Display for ArenaProblem {
             ArenaProblem::Overlap(tile) => write!(f, "overlaps another object at tile ({}, {})", tile.x, tile.y),
             ArenaProblem::Faction(Some(faction)) => write!(f, "a {faction:?} kind, of another faction than its side"),
             ArenaProblem::Faction(None) => write!(f, "of no faction"),
-            ArenaProblem::NotPlaceable => write!(f, "neither a unit nor a structure that fights"),
+            ArenaProblem::NotPlaceable => {
+                write!(
+                    f,
+                    "neither a unit, a mine nor a structure that fights (a drone comes only with its operator)"
+                )
+            }
             ArenaProblem::NotAdmitted => write!(f, "the structure doesn't take it in"),
             ArenaProblem::NoRoom { capacity } => write!(f, "beyond the {capacity} units the structure holds"),
             ArenaProblem::NoEnergyPool => write!(f, "energy set for a kind without energy"),

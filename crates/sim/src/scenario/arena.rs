@@ -166,16 +166,21 @@ pub(crate) fn radians(facing: Rotation) -> f32 {
     }
 }
 
-/// `core/arena.md > Setup`, What can be placed: a unit, or a defensive structure, one that fights: with a weapon of its
-/// own (`StructureDef::attack`), whose occupants fire from inside (`ObjectDef::occupants_fire`), or an energy structure
-/// that acts on units (an energy pool and `StructureDef::abilities`). Not a resource or a mine.
+/// `core/arena.md > Setup`, What can be placed: a unit, except a drone on its operator's leash (`UnitDef::tether`),
+/// which comes only with its operator; a mine, which may be placed on its own; or a defensive structure, one that
+/// fights: with a weapon of its own (`StructureDef::attack`), whose occupants fire from inside
+/// (`ObjectDef::occupants_fire`), with a healing area that heals units (`StructureDef::heals`, not the docked
+/// variant, which serves aircraft), or an energy structure that acts on units (an energy pool and
+/// `StructureDef::abilities`). Not a resource.
 pub fn placeable(kind: ObjectKind) -> bool {
     let def = kind.def();
     match (def.category, &def.structure) {
-        (Category::Unit, _) => true,
+        (Category::Unit, _) => def.unit.as_ref().is_none_or(|unit| unit.tether.is_none()),
+        (Category::Mine, _) => true,
         (Category::Structure, Some(structure)) => {
             structure.attack.is_some()
                 || def.occupants_fire().is_some()
+                || structure.heals.is_some_and(|heal| !heal.docked)
                 || (def.energy.is_some() && structure.abilities.is_some())
         }
         _ => false,

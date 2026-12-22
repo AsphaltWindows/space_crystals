@@ -181,6 +181,13 @@ fn a_structure_that_is_not_a_defensive_one() {
     assert_eq!(object_problems(&s), [(P1, 0, None, ArenaProblem::NotPlaceable)]);
 }
 
+/// An operator's drone comes only with its operator: placed alone it is refused as not placeable.
+#[test]
+fn an_operators_drone_placed_alone() {
+    let s = gdo(vec![unit(ObjectKind::OperatorDrone, 1000.0, 1000.0)]);
+    assert_eq!(object_problems(&s), [(P1, 0, None, ArenaProblem::NotPlaceable)]);
+}
+
 #[test]
 fn an_occupant_the_structure_does_not_admit() {
     let mut bunker = structure(ObjectKind::Bunker, 20, 10);

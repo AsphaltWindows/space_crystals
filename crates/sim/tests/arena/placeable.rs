@@ -5,11 +5,12 @@ use super::*;
 use sc_sim::Category;
 use std::collections::BTreeSet;
 
-/// The structures that may be placed: a weapon of their own, occupants that fire from inside, or an energy structure
-/// that acts on units in a fight.
+/// The structures that may be placed: a weapon of their own, occupants that fire from inside, a healing area, or an
+/// energy structure that acts on units in a fight.
 const IN: &[&str] = &[
     // GDO
     "Bunker",
+    "FirstAidTent",
     "MissileTurret",
     // Syndicate
     "LaserTurret",
@@ -34,8 +35,6 @@ const OUT: &[&str] = &[
     "ExtractionFacility",
     "ExtractionPlate",
     "Factory",
-    // Placeholder (Q0302): it heals infantry in a fight but is none of the design's three kinds of defensive structure.
-    "FirstAidTent",
     "Generator",
     "IndustrialPowerplant",
     "Outpost",
@@ -104,13 +103,75 @@ fn each_factions_structures_are_placed_in_or_out_on_purpose() {
     assert!(missing.is_empty(), "not listed:\n{}", missing.join("\n"));
 }
 
+/// Every unit may be placed but a drone on its operator's leash, and every mine; a resource may not.
 #[test]
-fn every_unit_may_be_placed_and_a_resource_may_not() {
+fn every_unit_but_a_leashed_drone_and_every_mine_may_be_placed_and_a_resource_may_not() {
     for &kind in ObjectKind::ALL {
-        match kind.def().category {
-            Category::Unit => assert!(arena::placeable(kind), "{kind:?}"),
+        let def = kind.def();
+        match def.category {
+            Category::Unit => {
+                let leashed = def.unit.as_ref().is_some_and(|unit| unit.tether.is_some());
+                assert_eq!(arena::placeable(kind), !leashed, "{kind:?}");
+            }
+            Category::Mine => assert!(arena::placeable(kind), "{kind:?}"),
             Category::Resource => assert!(!arena::placeable(kind), "{kind:?}"),
             _ => {}
         }
     }
+    assert!(!arena::placeable(ObjectKind::OperatorDrone));
+    assert!(arena::placeable(ObjectKind::DroneOperator));
+    assert!(arena::placeable(ObjectKind::Mine));
+}
+
+/// `core/arena.md > Setup`, What can be placed: a First Aid Tent heals infantry in a fight: a wounded Peacekeeper
+/// within 3 grid units of it regains HP once its enemy is gone.
+#[test]
+fn a_wounded_peacekeeper_beside_a_first_aid_tent_regains_hp() {
+    let mut t = started(fight(
+        side(
+            Faction::Gdo,
+            vec![
+                structure(ObjectKind::FirstAidTent, 20, 20),
+                unit(ObjectKind::Peacekeeper, 23.0 * 64.0, 21.0 * 64.0),
+            ],
+        ),
+        side(
+            Faction::Gdo,
+            vec![unit(ObjectKind::Peacekeeper, 21.0 * 64.0 + 32.0, 24.0 * 64.0)],
+        ),
+    ));
+    let own = |t: &TestSim| {
+        let o = t
+            .sim()
+            .objects()
+            .find(|o| o.kind == ObjectKind::Peacekeeper && o.owner == Some(P1));
+        o.unwrap().hp.unwrap()
+    };
+    let enemy = t.sim().objects().find(|o| o.owner == Some(P2)).unwrap().id;
+    let full = own(&t);
+    t.debug_at(40, sc_sim::DebugCommand::Remove { id: enemy });
+    t.run_until(40);
+    let wounded = own(&t);
+    assert!(wounded < full, "the enemy hurt it: {wounded} of {full}");
+    t.run(160);
+    assert!(own(&t) > wounded, "healed from {wounded} to {}", own(&t));
+}
+
+/// `core/arena.md > Vision and energy`: a mine placed alone stays hidden from the other side with full vision, and is
+/// seen with a detector of that side beside it.
+#[test]
+fn a_mine_placed_alone_is_hidden_from_the_other_side_without_detection_and_seen_with_it() {
+    let hidden = |extra: Vec<ArenaObject>| {
+        let t = started(fight(
+            side(Faction::Gdo, extra),
+            side(Faction::Gdo, vec![unit(ObjectKind::Mine, 3500.0, 3500.0)]),
+        ));
+        let mine = of_kind(t.sim(), ObjectKind::Mine);
+        t.sim().hidden_from(mine, P1)
+    };
+    assert!(hidden(vec![unit(ObjectKind::Peacekeeper, 500.0, 500.0)]), "no detector");
+    assert!(
+        !hidden(vec![structure(ObjectKind::MissileTurret, 50, 50)]),
+        "a Missile Turret beside it"
+    );
 }
