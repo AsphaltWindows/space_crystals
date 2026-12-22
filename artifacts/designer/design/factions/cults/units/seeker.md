@@ -25,7 +25,7 @@
 - Placeholders below.
 
 **Placeholder stats** (designer, 2026-11-26, at the user's request: provisional numbers so the Director can implement; tune in the numbers pass):
-- Silhouette 56x40 space units (length x width); MaxHP 120; PointArmor 1, FullArmor 1; SightRange 6 grid units; Groupable true.
+- Silhouette **88x60 su** (length x width; user, 2026-12-22, given as "60 x 88", read with the longer side as length; a rectangle; area ×9.22 a light infantry unit for the FullArmor rule; was 56x40); MaxHP 120; PointArmor 1, FullArmor 1; SightRange 6 grid units; Groupable true.
 - FixedTurnRadiusMovement: MinimumTurnRadius 64 su (1 grid unit); ForwardMaxSpeed 8 su/frame; ForwardAcceleration 1 su/frame²; ReverseMaxSpeed 3 su/frame; ReverseAcceleration 0.5 su/frame²; Deceleration 1 su/frame².
 - Turret: TurnAngle 360°, TurnRate 12°/frame.
 - **Upgrades per level** (designer placeholders, 2026-12-14): +1 Damage (Gun Tuning; factions/cults/structures/gunworks.md > Research); +1 / +1 armour (Welded Armor) (factions/cults/structures/grease_pit.md > Research).

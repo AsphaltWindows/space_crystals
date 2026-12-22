@@ -25,7 +25,7 @@ Role vs Rocketman: both fire missiles at ground and air; the main difference is 
 (user, 2026-12-13) Arsenal: **Missile Weapons**. Advanced Mechanics: **Vehicle Plating**. Career Campus: **Improved Communications**: SightRange 7 → **9** grid units (factions/gdo/structures/career_campus.md > Improved Communications). Lines: factions/gdo/structures/arsenal.md, advanced_mechanics.md, career_campus.md > Research. Per-level bonuses: Upgrades per level, in the stats (core/tech_and_research.md > Upgrade stats).
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
-- Silhouette 48x32 space units; MaxHP 110; PointArmor 1, FullArmor 1; SightRange 7 grid units; Groupable true; UnitControlCost 2.
+- Silhouette **96x52 su** (length x width; user, 2026-12-22, given as "52 x 96", read with the longer side as length; area ×8.72 a light infantry unit for the FullArmor rule; was 48x32); MaxHP 110; PointArmor 1, FullArmor 1; SightRange 7 grid units; Groupable true; UnitControlCost 2.
 - **Upgrades per level** (designer placeholders, 2026-12-13): +2 Damage (Missile Weapons); +1 / +1 armour (Vehicle Plating).
 - FixedTurnRadiusMovement: MinimumTurnRadius 80 su; ForwardMaxSpeed **10 su/frame** (very fast); ForwardAcceleration 1; ReverseMaxSpeed 3; ReverseAcceleration 0.5; Deceleration 1.
 - Turret TurnRate 10°/frame.
