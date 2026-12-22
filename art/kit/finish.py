@@ -43,8 +43,9 @@ Not in colonist_unit.build: build() takes M from its caller, the Slinger and the
 colonist_body, colonist_helmet and their own parts directly), and in the live scene the caller's M is live.py's shared
 `cmp:` set, so a call there would finish every component built in that scene. Note: the assets' model.py files still
 call the old kit (legionnaire.build, colonists.slinger, colonists.psion), which make M inside; the call goes in
-whichever builder the assets use when they move onto the components. COLONIST is approved (the Legionnaire);
-SLINGER and PSION are the render stage's proposals, awaiting the user.
+whichever builder the assets use when they move onto the components. COLONIST is approved (the Legionnaire),
+PSION too (the user, 2026-12-22: the Psion's render stage); SLINGER is the render stage's proposal, its launcher
+being reworked (aimed up, seated on the shoulder) before it comes back to the user.
 """
 import math
 

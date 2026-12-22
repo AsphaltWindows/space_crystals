@@ -149,6 +149,10 @@ ARMS = (4.5, -0.5)           # the views' arms: degrees out, forward (back): han
 ANKLES = {'l': (2.45, 3.15, biped.ANKLE_Z), 'r': (-3.2, -3.2, biped.ANKLE_Z)}   # the views' feet (the biped's idle:
 # (3.0, 2.9) and (-2.8, -3.1)): a little wider and, against the trunk, about half a su further back
 SOLE = 0.4                   # the boots' dark soles, su thick (the views)
+# The render stage (approved by the user 2026-12-22): the boots' detail at 0.5 su or more that every view draws
+ANKLE_CUFF = (2.45, 3.15, 0.1, 0.2)   # the pearl cuff round the ankle: z from, to; off the shin; thick (views: 0.8 tall)
+INSTEP = (0.3, 2.3, 0.72, 0.14, 1.05)  # the plate over the instep: x past the ankle from, to; half width; thick; its
+                                      # sides' foot (z): a plate laid on the boot, as the views draw it (the right view)
 
 
 # -- the suit ---------------------------------------------------------------------------------------------------------
@@ -878,6 +882,8 @@ def build(sk, M, stand=False, run=None, speed=192.0, fist=False, tail=False, uni
         put(f'shin_{side}', cut(leg, lambda c, z=kn[2]: c.z < z + CB.LIMB_OVERLAP), suit, f'knee_{side}')
         put(f'thigh_plate_{side}', limb_plate(leg, hp, s, 75, 105, 11.7, 15.0), plates, f'hip_{side}')
         put(f'shin_guard_{side}', limb_plate(leg, kn, s, -75, 115, 3.3, 9.3), plates, f'knee_{side}')
+        put(f'ankle_cuff_{side}', limb_plate(leg, an, s, -179.9, 179.9, ANKLE_CUFF[0], ANKLE_CUFF[1],
+                                             gap=ANKLE_CUFF[2], thick=ANKLE_CUFF[3]), plates, f'knee_{side}')
         leg.free()
         put(f'knee_fill_{side}', field(U, 'knee_fill_' + side, [ell(kn, (1.0, 1.0, 1.0))]), suit, f'knee_{side}')
         put(f'knee_cap_{side}', field(U, 'knee_cap_' + side, [ell(Vector(kn) + Vector((0.78, 0, 0.25)),
@@ -887,7 +893,14 @@ def build(sk, M, stand=False, run=None, speed=192.0, fist=False, tail=False, uni
         for v in boot.verts:
             v.co.z = max(v.co.z, 0.0)
         paint(boot, lambda c, n: 0 if c.z > 2.15 or c.z < SOLE else 1)   # the suit at the ankle above it, the sole
+        x0, x1, w, zl = an[0] + INSTEP[0], an[0] + INSTEP[1], INSTEP[2], INSTEP[4]
+        near = lambda c: c.z > zl - 0.5
+        instep = plate(boot, lambda c: x0 < c.x < x1 and abs(c.y - an[1]) < w and zl < c.z < 2.15,
+                       [((x0, 0, 0), (1, 0, 0), near), ((x1, 0, 0), (1, 0, 0), near),
+                        ((0, an[1] + w, 0), (0, 1, 0), near), ((0, an[1] - w, 0), (0, 1, 0), near),
+                        ((0, 0, zl), (0, 0, 1), lambda c: abs(c.y - an[1]) < w + 0.3)], 0.02, INSTEP[3])
         put(f'boot_{side}', boot, [M['suit_violet'], M['psion_body_pearl']], f'ankle_{side}')
+        put(f'instep_{side}', instep, plates, f'ankle_{side}')
         sole = field(U, 'sole_' + side, [(k, Vector((c.x, c.y, SOLE / 2)), Vector((r.x + 0.15, r.y + 0.12, SOLE * 0.6)),
                                           rot) for k, c, r, rot in CB.sole_elems(side)])     # proud of the boot
         for v in sole.verts:
