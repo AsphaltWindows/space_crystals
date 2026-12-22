@@ -599,3 +599,18 @@
 - **Seed only from an idle worktree** (no cargo in it): a copy taken while a build writes may be torn.
 - **Two agents adding playtest-guide steps in parallel clash on the step number**: renumber at the merge.
 - **The guide's What isn't there yet**: a reading built as a placeholder isn't missing; say it waits for the Designer.
+
+## Lessons from the walker's turning rule, the vehicle passes and the armour rule (2026-12-22, evening)
+- **A big mechanic change outruns one agent's context**: ST1, ST1b and ST1c (Opus) each stopped at 140k+, but each left a
+  precise map and the next made real progress (state, then `stride.rs`, then `follow`). What worked: the successor's brief
+  says "the decisions are the spec: don't read the design docs", gives the map's exact lines, lists the functions already
+  written with their contracts ("don't read their bodies"), and puts the code first and the tests in a Sonnet task after.
+- **Tests that compare the code with the design docs** (`tech_tree_rows()` in the defs' tests) go red on master the
+  moment the Designer changes the doc, before any code follows: a gate failing there is master's, not the agent's.
+- **The blast measures shapes by their bounding boxes**, and the infantry Silhouettes are still the old squares (round
+  infantry, R2, parked): a rule over areas (FullArmor) must use the area the blast measures, or its exact checks drift.
+- **Design entries come in bursts that supersede each other within the hour** (0851 to 0877 in one afternoon: the Bike
+  went rockets, mortar, rockets, mortar). Keep briefs unlaunched while values move and fold each entry into them; a
+  launched task gets a revert or a follow-up instead.
+- **Builds are serialized by the lock**, so the cap on agents is wall-clock, not memory: five at once keeps the 32 fps
+  line's builds from waiting too long.

@@ -270,3 +270,15 @@
 - Questions: Q0314 filed (repairs and refunds in a fight). Q0310 to Q0313 open; Q0312 holds TT's goldens.
 - Hand-offs 0004 to 0006 triaged: AR1 merged (note 0009); notes 0007 (the attack, death and convert clocks, in the
   contract) and 0008 (the 128 px set's technical side).
+
+## 2026-12-22 (Director, evening)
+- Triaged 0841 to 0877. Superseded: 0835 and 0841 (by 0843), 0840 (by 0852), 0832 to 0834 and 0853 (by 0854/0855),
+  0838/0839/0856 for the Lancer (by 0866 to 0868). Questions Q0315 to Q0319 filed; all answered (0849, 0870, 0873,
+  0871, 0876).
+- The 32 fps line: the stuck fix carried; ST1 → ST1b → ST1c (Opus) built the walker's turning between strides (WIP
+  `a4fc1118b`); ST1d (Sonnet) writes its tests and fallout. ST0 → ST0b (Sonnet) finishes the infantry and Drone numbers
+  with the drag held a second. ST2 (deviation) waits on both.
+- Merged to master: WD1 (the Warden's torpedoes, `67cc0c258`), HQ (the queued Hold's tests, `a48771ceb`).
+- Running: SY1 (the Bike's mortar back, the Raptor at air, two ranges, no Chemical Plant), M21-H (the Arena's Tunnel
+  rules), FA1 → FA1b (FullArmor from the area). Briefed: LV1 and DR1 (after SY1), VS1a (after FA1b), VS1b.
+- Caches: TT's, ST1's, ST1b's, ST1c's, ST0's, RG's, AB1's and HQ's targets deleted; WD1's is the master seed.
