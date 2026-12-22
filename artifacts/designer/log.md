@@ -3267,3 +3267,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0861: Bike Silhouette trapezoid 24/36/72, narrow front.
 - 0862: Seeker 88x60, Raptor 96x52.
 - 0863: Lancer near-ellipse 84x64; look refs Millennium Falcon (less flat) / BZ2 Warrior.
+- 0864: light vehicle HP Raptor 130, Seeker 115, Bike 85, Lancer 80+20.
