@@ -19,6 +19,19 @@ at the knees),
 the cuts overlapping so no gap opens when a joint bends. The pearl panels are the suit's own faces, coloured by where
 they lie (`paint_*`); the player-colour pads and panels are meshes of their own, laid on the surface.
 
+The panels stand proud (`relief`; the render stage, 2026-12-22: artifacts/art_director/insights.md, "4K is the detail
+target"; the user approved the look at 1080p, 1440p and 4K). Every approved body view (front, back, left, right) draws
+each pearl panel as a plate lying on the suit, its border a lit rim beside a dark outline, 0.3-0.4 su together
+(measured at 32-35 px per su). Flush, the panels' borders were only a change of colour at 128 px per tile; so the
+suit's surface is set RELIEF_IN in along its normals and each panel RELIEF_OUT out, a 0.2 su step at every panel's
+border, its walls pearl. With the finish's edge wear on the plate's rim and its grime in the crease at the step's foot
+(kit/finish.py), the border reads as a line about 0.5 su wide (1 px at 128 px per tile, the step itself 0.4 px). Done
+on each field after its paint and before its cuts, so the segments' overlaps stay as they were. The silhouette moves
+by 0.1 su at most: out where a panel is the outline, in where the suit is. Departures: the step follows the panels'
+painted borders, which run along the field's faces (a stair at the field's resolution, 0.11 su, a quarter of a pixel
+at 128); the boots (each one pearl plate), the elbow caps and the player-colour pads and panels, meshes of their own,
+keep their surfaces; the team panels sit on the stepped surface as they sat on the flush one.
+
 Places in base su at the biped's rest pose (art/kit/biped.py): front +X, the figure's left +Y.
 """
 import math
@@ -26,7 +39,7 @@ import math
 from mathutils import Vector
 
 from kit import biped
-from kit.components.forms import around, cap, cut, ell, field, lerp, mesh, paint, panel, ramp, surface
+from kit.components.forms import around, cap, cut, ell, field, lerp, mesh, offset_region, paint, panel, ramp, surface
 
 SUIT, PEARL, SKIN = 0, 1, 2       # the suit meshes' material slots
 
@@ -34,6 +47,8 @@ WAIST_CUT = (19.7, 20.7)          # the torso's cut at the hips (z): the pelvis 
 BELLY_CUT = (22.6, 23.4)          # and at the waist's narrowest: the belly below the top, the chest above the bottom
 LIMB_OVERLAP = 0.5                # su each side of the elbow and the knee (filler balls close the bend)
 SHINGLE = 0.15                    # su the lower torso steps in under the upper over the waist's overlap
+RELIEF_OUT = 0.1                  # su the pearl panels stand out of the approved surface
+RELIEF_IN = 0.1                   # and the suit sinks into it: the panels' border a 0.2 su step
 
 
 # -- the forms ------------------------------------------------------------------------------------------------------
@@ -260,6 +275,18 @@ def paint_leg(side):
     return rule
 
 
+def relief(bm, out=RELIEF_OUT, inn=RELIEF_IN):
+    """The pearl panels raised off the suit, in place on a closed painted field (base su): the whole surface set
+    `inn` in along its normals, then the PEARL faces extruded `out + inn` out, with pearl walls round them (a
+    plate's edge)."""
+    bm.normal_update()
+    for v, n in [(v, v.normal.copy()) for v in bm.verts]:
+        v.co -= n * inn
+    bm.normal_update()
+    offset_region(bm, [f for f in bm.faces if f.material_index == PEARL], out + inn)
+    bm.normal_update()
+
+
 # -- the body -------------------------------------------------------------------------------------------------------
 
 def build(sk, M, fist=False):
@@ -277,6 +304,7 @@ def build(sk, M, fist=False):
 
     torso = field(U, 'torso', torso_elems())
     paint(torso, paint_torso)
+    relief(torso)
     # three segments: the pelvis, the belly on the spine (the lean bends at the hips) and the chest (the twist turns
     # at the waist's narrowest, above the band); each lower copy shingled, stepping in under the one above, so a turn
     # shows no rim of it
@@ -303,6 +331,7 @@ def build(sk, M, fist=False):
         el, kn = r['elbow'], r['knee']
         arm = field(U, 'arm_' + side, arm_elems(side))
         paint(arm, paint_arm(side))
+        relief(arm)
         put(f'upper_arm_{side}', cut(arm, lambda c, z=el[2]: c.z > z - LIMB_OVERLAP), suit, f'shoulder_{side}')
         put(f'forearm_{side}', cut(arm, lambda c, z=el[2]: c.z < z + LIMB_OVERLAP), suit, f'elbow_{side}')
         arm.free()
@@ -317,6 +346,7 @@ def build(sk, M, fist=False):
 
         leg = field(U, 'leg_' + side, leg_elems(side))
         paint(leg, paint_leg(side))
+        relief(leg)
         put(f'thigh_{side}', cut(leg, lambda c, z=kn[2]: c.z > z - LIMB_OVERLAP), suit, f'hip_{side}')
         put(f'shin_{side}', cut(leg, lambda c, z=kn[2]: c.z < z + LIMB_OVERLAP), suit, f'knee_{side}')
         leg.free()
