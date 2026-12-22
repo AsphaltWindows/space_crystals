@@ -19,7 +19,11 @@ Base behavior for moving to a static target location.
 3. Store plan in BehaviorState, set CurrentStep = 0, compute ExpectedPosition
 4. Each tick:
    - If unit position deviates from ExpectedPosition: recompute plan from step 1
-     - **Small vs large deviations** (user, 2026-12-22): for a **small** deviation (e.g. a bump in a crowd), the unit first **steers back onto its original plan** (a short rejoining move, cheaper than a new path); only a **large** derailment **recomputes the whole path** (step 1). A deviation within a small tolerance is ignored. The tolerance and the small/large boundary: **to define** (tuning; Director's proposal welcome).
+     - **Small vs large deviations** (user, 2026-12-22): for a **small** deviation (e.g. a bump in a crowd), the unit first **steers back onto its original plan** (a short rejoining move, cheaper than a new path); only a **large** derailment **recomputes the whole path** (step 1). A deviation within a small tolerance is ignored. Values (user, 2026-12-22; Q0315, the Director's proposal with the boundary changed):
+       - **Deviation** = the unit's distance from its route, measured **square to the leg it is on** (from where the leg began to its next waypoint). Being held back on the line doesn't count.
+       - **Tolerance 8 su**: within it, nothing happens.
+       - **Small: over 8 su and up to 1 grid unit (64 su)**, with **nothing solid (terrain or a structure) between the unit and its next waypoint**: it rejoins, heading for that waypoint (a walker at its next stride joint, or at once if standing) and walking the rest of its route as planned, with no new path.
+       - **Large: more than 1 grid unit off its route** (user: "if a unit gets 1 grid unit off course then we need to do a full replan"; the Director proposed 2), **or terrain or a structure between it and its next waypoint**: it computes a new path at once, without waiting for the stuck clock (Failure).
    - If current step is complete: advance CurrentStep, update ExpectedPosition
    - Set action channels to the current step's values
 5. Final step: Locomotion = Stopping, Orientation = Maintaining

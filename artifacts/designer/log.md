@@ -3252,3 +3252,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Q0313 answered (0846): expansions inside own Tunnel Area, that Tunnel's tier; Tunnels priced as in game.
 - 0847: Arena Laser Turret needs a Tunnel (replaces Q0299 pt 2).
 - Q0314 answered (0848): Arena repairs free+counted; refunds net.
+- Q0315 answered (0849): deviation tolerance 8 su, full re-path beyond 1 GU (Director proposed 2).
