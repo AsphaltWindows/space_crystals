@@ -39,7 +39,11 @@ Uses **Stocks and Spawned Objects** (systems/mechanics/spawned_objects.md): a st
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Silhouette 52x36 space units; MaxHP 140; PointArmor 2, FullArmor 2; SightRange 6 grid units; Groupable true; UnitControlCost 2.
 - **Upgrades per level** (designer placeholders, 2026-12-13): +1 Damage (Barrel Weapons, machine gun); +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +2) (Vehicle Plating).
-- FixedTurnRadiusMovement: MinimumTurnRadius 80 su; ForwardMaxSpeed **8 su/frame**; ForwardAcceleration 1; ReverseMaxSpeed 3; ReverseAcceleration 0.5; Deceleration 1.
+- FixedTurnRadiusMovement (user, 2026-12-23, non-treaded vehicle numbers pass, set against the Shadebringer; times are from standstill to top speed and from top speed to a stop; was per-frame values at 16 fps: radius 80 su, top speed 128 su/s, reverse 48 su/s):
+  - ForwardMaxSpeed **240 su/s** (as the Shadebringer; still "a little slower than the Raptor", 288).
+  - ForwardAcceleration **240 su/s²** (top speed in **1.0 s**: slower acceleration than the Shadebringer's 0.8 s, user; 1.0 s designer's figure, accepted); Deceleration **480 su/s²** (stops in **0.5 s**, as the Shadebringer).
+  - ReverseMaxSpeed **192 su/s** ("a bit faster" than the Shadebringer's 160, user; 192 designer's figure, accepted); ReverseAcceleration **384 su/s²** (reverse top in **0.5 s**).
+  - MinimumTurnRadius **128 su** (as the Shadebringer; user said "same turn angle", read as the turning radius).
 - Turret TurnRate 12°/frame. Machine gun: Damage 4; Range 6 grid units; Aim 1, Firing 1, Cooldown 1, Reload 1 frames (16 damage per second before armor).
 - Mines: **Buy Mine** 25 Space Crystals, 80 frames (5 s); purchases **queue up to the free stock** (user, 2026-11-26; Q0160): with 0 of 3 carried, three presses buy three mines in 15 s, one after another, each paid at the press; **laying** 16 frames (1 s, stopped); activation radius **32 su (0.5 GU)**; delay **8 frames**; explosion Damage **200** total, AoERadius **64 su**; mine HP 40; **mine SightRange 1 grid unit, PointArmor 12, FullArmor 12** (user, 2026-11-27; Q0182: mines shouldn't be easy to clear); mine Size: a 16x16 su object, hidden underground.
 - **Hard to clear, intended** (user, 2026-11-29; Q0210): with PointArmor 12 / FullArmor 12, weak and area hits do only the minimum damage (a Grenadier's grenade 0.5: about 80 grenades per mine). Kept as is until the full numbers pass.

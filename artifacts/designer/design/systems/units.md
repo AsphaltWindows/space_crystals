@@ -324,6 +324,7 @@ Considerations the user wants kept in mind (not rules):
 - **Shadebringer** size and toughness (user, 2026-12-23): **104 × 60 su**, longer than the Raptor (96), as wide as the Seeker and Lancer; **MaxHP 150**, **PointArmor 1** (FullArmor about 10.9 by the area rule): tougher than the light vehicles (Raptor 125).
 - **Shadebringer** sight **6** grid units (kept), Tunnel Space **2** (kept); **sludge and smoke trails both 1 grid unit wide** (user, 2026-12-23).
 - **Shadebringer** cost **175 Space Crystals, 20 s** (user, 2026-12-23): as dear as the Raptor and Lancer, built more slowly than any light vehicle.
+- **Twister** movement (user, 2026-12-23; factions/gdo/units/twister.md > Placeholder stats): top speed **240 su/s** and turning radius **128 su**, as the Shadebringer; top speed in **1.0 s** (slower than the Shadebringer's 0.8 s); stops in 0.5 s; reverse **192 su/s** (a bit faster than the Shadebringer's 160) in 0.5 s.
 
 ## LightInfantry
 Ground infantry unit. Small, responsive, and able to traverse rugged terrain. Receives a damage reduction bonus on rugged terrain. Can be crushed by Tracked Vehicles and Mechs.
