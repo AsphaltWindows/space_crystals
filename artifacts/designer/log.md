@@ -3308,3 +3308,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0903: Seeker Last Resort 250 over 64 su.
 - 0904: Lancer HP 80.
 - Session segment end: light vehicle numbers pass done; insights updated.
+- Q0322 answered from docs (0905). Q0323, Q0324 logged.

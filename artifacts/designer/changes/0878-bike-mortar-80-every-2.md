@@ -17,4 +17,4 @@ The user changed the Bike's mortar to **80 total damage every 2 s** (0877 had 90
 
 ## Verification
 - A Bike fires one shell every 2 s.
-- Its shell leaves 0.125 s after it starts aiming at a fresh target.
+- Its shell leaves 0.25 s after it starts aiming at a fresh target, at the end of Firing (corrected by 0905, Q0322; first written 0.125 s).
