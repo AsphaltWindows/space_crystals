@@ -3320,3 +3320,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Q0330 answered (0914): walkers may sometimes dodge the Gunner.
 - 0915: walkers plan rejoin too; reserve re-path trigger idea, Director's view asked.
 - 0916: reserve trigger local detection fine (user); argues against event-driven re-path.
+- 0917: pathfinding = true terrain + structures as player knows them (B).
