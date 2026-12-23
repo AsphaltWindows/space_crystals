@@ -50,6 +50,16 @@ fn lingers(t: &TestSim, player: PlayerId, x: i32, y: i32) -> bool {
 /// whose centres lie within 7 tiles, those exactly 7 away along an axis included, and none of those just beyond (7 by
 /// 1, 5 by 5); half a space unit east, the tile exactly 7 west drops out of sight (Visible for the fog delay, then
 /// Explored) and the one 7 east stays in.
+/// A Seeker reveals 8 grid units around it (`factions/cults/units/seeker.md`, SightRange 8): the tile 8 east of its own
+/// is seen, the one 9 east of it not.
+#[test]
+fn a_seeker_sees_8_grid_units_round_it() {
+    let mut t = ScenarioBuilder::new(&flat(30, 20)).start();
+    t.spawn_unit_at(1, ObjectKind::Seeker, P1, centre(10, 10)).run_until(1);
+    assert_eq!(state(&t, P1, 18, 10), Visible);
+    assert_eq!(state(&t, P1, 19, 10), Unexplored);
+}
+
 #[test]
 fn the_edge_of_sight_is_exact() {
     let mut t = ScenarioBuilder::new(&flat(24, 20)).start();

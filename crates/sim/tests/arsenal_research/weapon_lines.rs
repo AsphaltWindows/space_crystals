@@ -308,6 +308,20 @@ fn a_rocketman_inside_a_bunker_fires_with_the_bonus() {
     assert_total_rose(before, after, ROCKET_TOTAL, ROCKET_TOTAL + ROCKET_BONUS, "from inside");
 }
 
+/// A Raptor at Missile Weapons level 3 bursts for 30 + 3 × 4 = 42 (`factions/gdo/structures/arsenal.md > Research`).
+#[test]
+fn a_raptor_at_missile_weapons_level_3_bursts_for_42() {
+    let (mut t, _) = powered(0);
+    let raptor = spawn(&mut t, RAPTOR, P1, FROM);
+    assert_eq!(weapon_damage(t.sim(), raptor), 30.0);
+    let at = t.sim().tick() + 1;
+    for tech in [Tech::MissileWeaponsL1, Tech::MissileWeaponsL2, Tech::MissileWeaponsL3] {
+        t.grant_at(at, P1, tech);
+    }
+    run_checked(&mut t, at + 1);
+    assert_eq!(weapon_damage(t.sim(), raptor), 42.0);
+}
+
 /// The Damage of `unit`'s weapon in hand, as the sim reads it with its owner's research.
 fn weapon_damage(sim: &sc_sim::Sim, unit: ObjectId) -> f32 {
     let o = sim.object(unit).expect("the unit");
@@ -334,9 +348,9 @@ fn a_defeated_players_neutral_raptor_keeps_the_bonus_also_after_a_save() {
     t.debug_at(1, resources(BANK, 0));
     run_checked(&mut t, 1);
     let raptor = spawn(&mut t, RAPTOR, P1, FROM);
-    assert_eq!(weapon_damage(t.sim(), raptor), 14.0);
+    assert_eq!(weapon_damage(t.sim(), raptor), 30.0);
     research_level(&mut t, arsenal, MW1);
-    assert_eq!(weapon_damage(t.sim(), raptor), 16.0);
+    assert_eq!(weapon_damage(t.sim(), raptor), 34.0);
 
     let now = t.sim().tick() + 1;
     for id in [1, 2, 3, arsenal.0] {
@@ -350,12 +364,12 @@ fn a_defeated_players_neutral_raptor_keeps_the_bonus_also_after_a_save() {
         (None, Some(P1)),
         "neutral, keeping the research"
     );
-    assert_eq!(weapon_damage(t.sim(), raptor), 16.0, "a neutral Raptor");
+    assert_eq!(weapon_damage(t.sim(), raptor), 34.0, "a neutral Raptor");
     run_for(&mut t, 30);
-    assert_eq!(weapon_damage(t.sim(), raptor), 16.0, "later");
+    assert_eq!(weapon_damage(t.sim(), raptor), 34.0, "later");
 
     let saved = serde_json::to_string(t.sim()).expect("saved");
     let loaded: sc_sim::Sim = serde_json::from_str(&saved).expect("loaded");
     assert_eq!(&loaded, t.sim());
-    assert_eq!(weapon_damage(&loaded, raptor), 16.0, "after a load");
+    assert_eq!(weapon_damage(&loaded, raptor), 34.0, "after a load");
 }

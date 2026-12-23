@@ -79,9 +79,9 @@ fn without_a_chemical_plant_it_is_built_and_trains_a_bike() {
     assert_eq!(bank(&t, P1), BANK - BIKE_PRICE, "paid at the click");
 }
 
-/// At Tier 2 it builds at 250/960 (`factions/syndicate/tunnel_menus.md > Expansions under construction`): the click pays 250
-/// Space Crystals and starts the site, player 1's, at 60 of its HP; its maximum grows every tick, and the site is
-/// complete 960 ticks after the click, at its 600 HP, the Tunnel free again. Until then it takes no Train (its
+/// At Tier 2 it builds at 250/960 (`factions/syndicate/tunnel_menus.md > Expansions under construction`): the click
+/// pays 250 Space Crystals and starts the site, player 1's, at 60 of its HP; its maximum grows every tick, and the site
+/// is complete 960 ticks after the click, at its 600 HP, the Tunnel free again. Until then it takes no Train (its
 /// production held back, [`Reject::NoProducers`]); then it trains a Bike.
 #[test]
 fn a_tier_2_tunnel_builds_it_for_250_in_960_frames() {
@@ -126,7 +126,7 @@ fn a_tier_2_tunnel_builds_it_for_250_in_960_frames() {
 
 /// With PointArmor 6, regenerating 1%/s: player 2's Bike throws its mortar at the ground over player 1's Vehicle
 /// Assembly, which player 2 can't see (an Attack Ground). Each round, its 48 su circle wholly over the 3 × 3, does its
-/// 120 less its effective armour, PointArmor × the circle's area ÷ 576 su², 120 − 6 × 7238.2 / 576, about 44.6
+/// 80 less its effective armour, PointArmor × the circle's area ÷ 576 su², 80 − 6 × 7238.2 / 576, about 4.6
 /// (`systems/combat.md > AoEDamage`); and in every tick
 /// without a blast the Assembly regains 0.1875 HP, 1% of its 600 a second, under fire too. Its thrower called off, it
 /// climbs back to its full 600.
@@ -139,8 +139,8 @@ fn it_takes_its_armours_share_of_a_blast_and_regenerates_1_percent_a_second() {
     t.spawn_unit_at(2, BIKE, P2, centre - Vec2::new(300.0, 0.0));
     t.at(3, P2, order(&[thrower], OrderKind::AttackGround(centre)));
     let circle = PI * 48.0 * 48.0;
-    let blast = 120.0 - 6.0 * circle / sc_sim::combat::LIGHT_INFANTRY_AREA;
-    assert!((blast - 44.6).abs() < 0.01, "{blast}");
+    let blast = 80.0 - 6.0 * circle / sc_sim::combat::LIGHT_INFANTRY_AREA;
+    assert!((blast - 4.6).abs() < 0.01, "{blast}");
     let (mut blasts, mut regenerated) = (0, 0);
     let mut last = hp(&t, VA);
     run_checked(&mut t, 3);
@@ -154,7 +154,7 @@ fn it_takes_its_armours_share_of_a_blast_and_regenerates_1_percent_a_second() {
         } else if blasts == 0 {
             assert_eq!(now, 600.0, "full until hit");
         } else {
-            assert!((now - last - REGEN).abs() < 1e-3, "{last} to {now}");
+            assert!((now - (last + REGEN).min(600.0)).abs() < 1e-3, "{last} to {now}");
             regenerated += 1;
         }
         last = now;

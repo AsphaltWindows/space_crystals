@@ -1,15 +1,16 @@
-//! The Vehicle Assembly's production (`factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`; Syndicate vehicles go into the network, `ExitRule::Network`) and its
-//! rally points (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point Behavior`).
+//! The Vehicle Assembly's production (`factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`;
+//! Syndicate vehicles go into the network, `ExitRule::Network`) and its rally points
+//! (`factions/syndicate/structures/README.md > Tunnel Expansions > Rally Point Behavior`).
 
 use sc_sim::network::Place;
 use sc_sim::{ArmyResource, MoveStatus};
 
 use super::*;
 
-/// It is produced into the network, reserving Tunnel Space 2 at the start: the Train pays its 125 Space Crystals at the
+/// It is produced into the network, reserving Tunnel Space 2 at the start: the Train pays its 150 Space Crystals at the
 /// click, and production starts at once, taking the Bike's Tunnel Space of 2 from that tick
 /// (`factions/syndicate/overview.md > SyndicateResources > Tunnel Space`). 480 frames on, the Bike comes into the game
-/// inside the network, at its full 100 HP, nowhere on the map, produced, not walked in, and keeps its 2: an Eject in
+/// inside the network, at its full 85 HP, nowhere on the map, produced, not walked in, and keeps its 2: an Eject in
 /// the next tick takes it out.
 #[test]
 fn the_vehicle_assembly_trains_a_bike_into_the_network() {
@@ -38,7 +39,7 @@ fn the_vehicle_assembly_trains_a_bike_into_the_network() {
     assert_eq!((held.place, held.since, held.entered), (Place::Network, done, false));
     assert_eq!(
         (held.object.kind, held.object.owner, held.object.hp),
-        (BIKE, Some(P1), Some(100.0))
+        (BIKE, Some(P1), Some(85.0))
     );
     assert_eq!(tunnel_space(&t, P1), (2, available), "the Bike's 2, inside");
     assert!(!(t.events().iter()).any(|(_, e)| *e == SimEvent::Spawned(bike)));

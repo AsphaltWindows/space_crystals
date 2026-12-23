@@ -62,7 +62,7 @@ fn a_junkyard_s_queue_counts_the_recruits_its_seekers_reserve() {
         [
             "Inside: 4 / 10",
             "Free: Plain 0, Constitution 0, Metabolism 0, Both 0",
-            "Training Seeker: 10%",
+            "Training Seeker: 40%",
             "Queue: Seeker, Seeker (4 / 10)",
             "Rally point: ground"
         ]

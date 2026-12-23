@@ -1,7 +1,7 @@
 //! The Arsenal's research with the real data (`factions/gdo/structures/arsenal.md > Research`,
 //! `core/tech_and_research.md > Research`), through the gate, one test binary's module:
 //! - `weapons`: Missile Weapons Level 1 completes in its 960 frames at full power, and then a Raptor that existed
-//!   before it hits an unarmoured target for 16 instead of 14, and so does a Raptor made after it;
+//!   before it hits an unarmoured target for 34 instead of 30 (its blast's share), and so does a Raptor made after it;
 //! - `levels`: Level 2 is refused without a Supply Tower and then while the Supplies are short; with both it queues,
 //!   paid in Space Crystals and Supplies, which X refunds, and so does the Arsenal's destruction;
 //! - `power`: under low Power the research runs at the speed ratio (`factions/gdo/overview.md > Power`).

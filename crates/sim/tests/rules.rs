@@ -461,7 +461,7 @@ fn a_raised_shields_rate_keeps_the_field_s_bonus_flat() {
         .order_at(2, P2, &[shooters[1]], OrderKind::Attack(without), false);
     let shields = |t: &TestSim, id: ObjectId| t.sim().object(id).and_then(|o| o.shields).expect("Shields");
     t.run_until(2);
-    while (shields(&t, within) > 20.0 || shields(&t, without) > 20.0) && t.sim().tick() < 1200 {
+    while (shields(&t, within) > 10.0 || shields(&t, without) > 10.0) && t.sim().tick() < 1200 {
         t.step();
     }
     let at = t.sim().tick() + 1;
@@ -475,7 +475,7 @@ fn a_raised_shields_rate_keeps_the_field_s_bonus_flat() {
         t.sim().object(battery).expect("the Battery")
     ));
     let before = [shields(&t, within), shields(&t, without)];
-    assert!(before.iter().all(|&s| s < 30.0), "shot down: {before:?}");
+    assert!(before.iter().all(|&s| s < 15.0), "shot down: {before:?}");
     t.run(sc_sim::secs(0.5));
     let gained = [shields(&t, within) - before[0], shields(&t, without) - before[1]];
     assert_eq!(gained, [5.0, 4.0], "half a second: 10 and 8 a second");

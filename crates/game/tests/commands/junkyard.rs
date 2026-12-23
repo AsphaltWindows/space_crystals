@@ -85,7 +85,7 @@ fn object(app: &App, id: u32) -> Option<sc_sim::Object> {
 /// Recruits inside, the kinds it has none of greyed, X greyed with nothing to cancel. Q opens KindMenu\[Plain\]: Q
 /// Build Seeker, whose hint names it and its price, W the Hand of Heaven, E the Prayer-mobile, greyed without a
 /// Temple ([`e_is_greyed_until_a_temple_stands_and_then_builds_a_prayer_mobile`]), A Release, Z Back. Q queues one
-/// Seeker for 75 Space Crystals, reserving two of the three Recruits, the menu staying open; with one free Recruit left
+/// Seeker for 60 Space Crystals, reserving two of the three Recruits, the menu staying open; with one free Recruit left
 /// Q and W are greyed, as the gate refuses them (`Reject::NoRecruit`), and Q says why when pressed, giving nothing. The
 /// Recruit that went in first comes out 320 frames later a Seeker, half inside the middle of side C, facing west, the
 /// second gone into it, and drives out; its panel is the BasicCombatUnit's, whose W, Reverse, awaits a point of the
@@ -135,7 +135,7 @@ fn q_q_builds_a_seeker_of_two_recruits_which_drives_out_of_side_c() {
     );
     assert_eq!(
         hint_over(&mut app, slot(0, 0)).as_deref(),
-        Some("Q: Build Seeker (75 Space Crystals)")
+        Some("Q: Build Seeker (60 Space Crystals)")
     );
     tap(&mut app, &[], KeyQ);
     let train = ProductionCommand::TrainFrom {
@@ -143,7 +143,7 @@ fn q_q_builds_a_seeker_of_two_recruits_which_drives_out_of_side_c() {
         from: Plain,
     };
     assert_eq!(productions(&app).last(), Some(&(P1, vec![JUNKYARD], train)));
-    assert_eq!(bank(&app), 1000 - 75);
+    assert_eq!(bank(&app), 1000 - 60);
     assert_eq!(interface(&app), InterfaceState::KindMenu(Plain), "the menu stays open");
     updates(&mut app, 2);
     assert_eq!(
@@ -210,7 +210,7 @@ fn q_q_builds_a_seeker_of_two_recruits_which_drives_out_of_side_c() {
 /// W: Build Hand of Heaven (`factions/cults/units/hand_of_heaven.md > Placeholder stats`). In KindMenu\[Plain\], the
 /// three Recruits inside, W's hint names it and its price; E, the Prayer-mobile's, is greyed throughout, no Temple
 /// standing. With 100 Space Crystals in the bank W is greyed, as the gate refuses it (`Reject::InsufficientCrystals`),
-/// while Q, the Seeker's 75, isn't, and W says why when pressed, giving nothing. With 1000 W queues one for 150,
+/// while Q, the Seeker's 60, isn't, and W says why when pressed, giving nothing. With 1000 W queues one for 150,
 /// reserving all three Recruits, the menu staying open; then Q, W and A Release are greyed, none free, and W says so.
 /// The Recruit that went in first comes out 960 frames after the queue a Hand of Heaven, half inside the middle of side
 /// C, facing west, the other two gone into it, and drives out. Its panel is the BasicCombatUnit's, with W Reverse and D

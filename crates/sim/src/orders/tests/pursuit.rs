@@ -445,12 +445,13 @@ fn a_laser_battery_with_a_corner_of_a_building_in_its_arc_fires_with_no_turn() {
     fires_without_turning(&mut t, 300);
 }
 
-/// A Seeker halted against a standing target, in Range, sets off when the target flees at half its speed, before
-/// the target leaves its Range, which it never does.
+/// A Seeker halted against a standing target, in Range, sets off when the target flees at a quarter of its speed (a
+/// target at half of it, 4.5 su a tick, outruns the Seeker's 0.28125 su a tick² start and leaves its Range of 256 su),
+/// before the target leaves its Range, which it never does.
 #[test]
 fn a_halted_seeker_sets_off_after_its_target_before_it_leaves_range() {
     let chaser = ObjectKind::Seeker;
-    let factor = half_speed_of(chaser);
+    let factor = half_speed_of(chaser) / 2.0;
     let mut t = chase(chaser, 200.0, false);
     for _ in 0..30 {
         tick(&mut t, factor);
@@ -490,7 +491,7 @@ fn a_seeker_stops_a_little_inside_its_range_of_a_standing_target() {
     }
     let speed = top_speed(chaser);
     let margin = speed * rules().tuning.orders.pursuit_margin_ticks as f32;
-    let decel = crate::units::per_sec2(256.0);
+    let decel = crate::units::per_sec2(480.0);
     let braking = speed * (speed / decel + 1.0) / 2.0;
     let distance = distance(t.sim());
     assert!(distance <= range(chaser), "out of Range: {distance}");

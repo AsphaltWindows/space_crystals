@@ -72,7 +72,7 @@ pub(crate) const VEHICLE_ASSEMBLY_EXPANSION: ExpansionDef = ExpansionDef {
 /// Q: the Assault Bike.
 pub(crate) const ASSAULT_BIKE_RECIPE: Recipe = Recipe {
     kind: ObjectKind::AssaultBike,
-    cost: 125,
+    cost: 150,
     frames: secs(15.0),
     requires: &[],
     supplies: 0,
@@ -162,7 +162,7 @@ mod tests {
         assert_eq!(
             rows,
             [
-                (ObjectKind::AssaultBike, 125, 480, &[][..]),
+                (ObjectKind::AssaultBike, 150, 480, &[][..]),
                 (ObjectKind::Shadebringer, 150, 640, &[ObjectKind::Vault][..]),
                 (ObjectKind::LaserBattery, 200, 800, &[ObjectKind::OpticsLab][..]),
                 (ObjectKind::SubterraneanTransport, 200, 800, &[ObjectKind::Forge][..]),

@@ -1,4 +1,4 @@
-//! Turning and Behind it: a 90° turn at full speed follows a 64 su arc, within 2 su; ordered to a point behind it, it
+//! Turning and Behind it: a 90° turn at full speed follows a 72 su arc, within 2 su; ordered to a point behind it, it
 //! loops forward and never turns in place (`systems/units.md > FixedTurnRadiusMovement`; `systems/units.md >
 //! UnitCollision > Ground Collision > Who yields > Vehicles`).
 
@@ -25,11 +25,11 @@ fn drive_forward(t: &mut TestSim, ticks: u32) -> Vec<Vec2> {
     panic!("not there after {ticks} ticks: {:?}\n{}", t.mover(1), t.ascii(None));
 }
 
-/// The Seeker runs east to full speed, and is then sent far to the north of the point 64 su east and 64 su north of
+/// The Seeker runs east to full speed, and is then sent far to the north of the point 72 su east and 72 su north of
 /// where it is: it turns left on its circle round that point, 90°, and drives north. Every point of the turn is
 /// within 2 su of the circle, at full speed but for the tick the new path takes.
 #[test]
-fn a_90_degree_turn_at_full_speed_follows_its_64_su_circle() {
+fn a_90_degree_turn_at_full_speed_follows_its_72_su_circle() {
     let mut t = flat(40, 40)
         .spawn(SEEKER, Some(P1), SpawnAt::Point(centre(2, 36)))
         .start();

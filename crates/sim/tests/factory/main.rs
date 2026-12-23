@@ -6,7 +6,7 @@
 //! - `buildings`: the Deployment Center constructs the Factory behind a Barracks, Advanced Mechanics behind a Factory
 //!   and the Industrial Powerplant behind Advanced Mechanics, each refused without its TechPrerequisite, at its cost
 //!   and time; the Powerplant's +60 counts in the Power summary;
-//! - `production`: the Factory trains the Raptor for 100 Space Crystals in 240 frames and the Twister for 125 and a
+//! - `production`: the Factory trains the Raptor for 175 Space Crystals in 480 frames and the Twister for 125 and a
 //!   Supply in 320, Unit Control 2 each, reserved as production starts; with no Supply the Twister is refused;
 //! - `exit`: a Factory starts with its rally point 3 grid units out of side B, however it is turned; five
 //!   Raptors queued with no orders come out of side B one by one, facing out, their boxes turned with them, never
@@ -45,9 +45,9 @@ const RAPTOR: ObjectKind = ObjectKind::Raptor;
 const TWISTER: ObjectKind = ObjectKind::Twister;
 const PK: ObjectKind = ObjectKind::Peacekeeper;
 
-/// `factions/gdo/structures/factory.md > Produces`: the Raptor's cost (100 Space Crystals, 15 s, a placeholder),
+/// `factions/gdo/structures/factory.md > Produces`: the Raptor's cost (175 Space Crystals, 15 s, a placeholder),
 /// the Twister's (125 Space Crystals, 20 s, a placeholder), and its 1 Supply.
-const RAPTOR_PRICE: u32 = 100;
+const RAPTOR_PRICE: u32 = 175;
 const RAPTOR_FRAMES: Tick = 480;
 const TWISTER_PRICE: u32 = 125;
 const TWISTER_FRAMES: Tick = 640;

@@ -9,10 +9,10 @@ use super::*;
 
 /// The first case for the Raptor (as `tests/vehicle_assembly/mortar.rs` pins it for the Bike): player 1's Raptor,
 /// standing and facing east at (640, 1100), attacks player 2's Peacekeeper 2 grid units off, 120° or 125° north of its
-/// facing: in its Range, out of its ±30° arc, inside the circle it turns on (its radius 80 su), near its rim. It can't
+/// facing: in its Range, out of its ±30° arc, inside the circle it turns on (its radius 112 su), near its rim. It can't
 /// aim from where it stands, and repositions (`orders::aim`): it drives straight on, east, more than its turning radius
 /// before its first missile, until the Peacekeeper lies a grid unit beyond the circles it turns on, then comes round
-/// onto it and kills it with four missiles, the Attack running until the Peacekeeper dies. Deeper inside the circle,
+/// onto it and kills it with nine missiles, the Attack running until the Peacekeeper dies. Deeper inside the circle,
 /// 100 su off at 120°, or 2 grid units off at 90°, it does the same.
 #[test]
 fn a_raptor_repositions_from_a_target_inside_its_turning_circle_and_kills_it() {
@@ -25,9 +25,9 @@ fn a_raptor_repositions_from_a_target_inside_its_turning_circle_and_kills_it() {
     };
     for (degrees, far) in [(120.0, 128.0), (125.0, 128.0), (120.0, 100.0), (90.0, 128.0)] {
         let (mut t, pk) = game(degrees, far);
-        let centre = from + Vec2::new(0.0, -80.0);
+        let centre = from + Vec2::new(0.0, -112.0);
         assert!(
-            pk.distance(centre) < 80.0,
+            pk.distance(centre) < 112.0,
             "{degrees}°, {far} su: inside the circle it turns on"
         );
         t.run_until(2);
@@ -45,8 +45,8 @@ fn a_raptor_repositions_from_a_target_inside_its_turning_circle_and_kills_it() {
             }
             t.step();
         }
-        assert_eq!(launches(&t).len(), 6, "{degrees}°, {far} su");
-        assert!(east > 80.0, "{degrees}°, {far} su: it drove on first, {east} su");
+        assert_eq!(launches(&t).len(), 9, "{degrees}°, {far} su");
+        assert!(east > 112.0, "{degrees}°, {far} su: it drove on first, {east} su");
     }
 }
 

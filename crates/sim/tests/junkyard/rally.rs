@@ -99,7 +99,7 @@ fn its_site_has_its_rally_point_from_its_placement_and_keeps_it() {
 }
 
 /// Build three Seekers without touching the rally: each drives to the rally point area; the doorway never stalls.
-/// Six Recruits inside queue three Seekers at once: each comes out 640 ticks after the one before, never held back
+/// Six Recruits inside queue three Seekers at once: each comes out 160 ticks after the one before, never held back
 /// by its doorway (the building never waits, `ProductionStatus::waiting`), and drives to its default rally point:
 /// the first stops on it; the second and third, the point taken, park at the free spot nearest it
 /// (`parking.rs`), all out of the doorway (measured: beside the first, 55 su north and south of it and 8
@@ -171,10 +171,10 @@ fn a_moved_rally_point_takes_the_new_vehicles_there() {
     );
 }
 
-/// Placeholder (not in the design: a default rally point off the map, or on ground a vehicle can't stand on): a Junkyard
-/// one tile in from the map's west edge, its side C facing it, has its rally point at the map's edge, the point
-/// of the map nearest to 3 grid units out, which the gate would take; one with water there has it on the water, as a
-/// rally point set by hand may be.
+/// Placeholder (not in the design: a default rally point off the map, or on ground a vehicle can't stand on): a
+/// Junkyard one tile in from the map's west edge, its side C facing it, has its rally point at the map's edge, the
+/// point of the map nearest to 3 grid units out, which the gate would take; one with water there has it on the water,
+/// as a rally point set by hand may be.
 #[test]
 fn a_rally_point_off_the_map_is_drawn_in_and_one_on_water_stays() {
     let t = on(&flat(30, 22)).build();

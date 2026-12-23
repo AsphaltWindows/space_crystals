@@ -45,14 +45,14 @@ fn q_needs_two_free_recruits_of_its_kind_inside() {
     assert_eq!(bank(&t, P1), BANK - PRICE);
 }
 
-/// 75 Space Crystals and two Recruits make a Seeker, which leaves through C after 640 ticks
-/// and drives to its rally point. Of three Recruits, Q reserves the two that entered first at once; 640 ticks of
+/// 60 Space Crystals and two Recruits make a Seeker, which leaves through C after 160 ticks
+/// and drives to its rally point. Of three Recruits, Q reserves the two that entered first at once; 160 ticks of
 /// training, the command's tick counting as a producer's, and the first comes out into the doorway of side C as a
 /// Seeker, the same unit (`SimEvent::KindChanged`, no `Spawned`), half inside the middle of the side and facing out of
 /// it, while the second is gone into it. It drives to the rally point, at its ForwardMaxSpeed on the
 /// way.
 #[test]
-fn q_pays_75_and_two_recruits_come_out_a_seeker_640_ticks_later_toward_the_rally_point() {
+fn q_pays_60_and_two_recruits_come_out_a_seeker_160_ticks_later_toward_the_rally_point() {
     let (mut t, order) = filled(3);
     let start = t.sim().tick() + 1;
     t.at(start, P1, rally(&[CS], RALLY));
@@ -73,7 +73,7 @@ fn q_pays_75_and_two_recruits_come_out_a_seeker_640_ticks_later_toward_the_rally
     assert_eq!(inside(&t, CS), order);
     step_checked(&mut t);
     let out = start + FRAMES - 1;
-    assert_eq!(produced(&t), [(out, CS, order[0])], "20 seconds, the command's first");
+    assert_eq!(produced(&t), [(out, CS, order[0])], "5 seconds, the command's first");
     let seeker = t.sim().object(order[0]).expect("out");
     assert_eq!(seeker.kind, SEEKER);
     assert_eq!(seeker.pos, EXIT, "half inside, at the middle of side C");
@@ -141,7 +141,7 @@ fn ten_recruits_queue_five_seekers_and_a_sixth_is_refused() {
     let (second, b) = until_produced(&mut t, CS, FRAMES + 2);
     assert_eq!((a, b), (order[0], order[2]));
     assert_eq!(second - first, FRAMES, "one after the other, the doorway free again");
-    run_for(&mut t, 240);
+    run_for(&mut t, 100);
     for seeker in [a, b] {
         assert_eq!(t.sim().object(seeker).map(|o| o.kind), Some(SEEKER));
         assert!(
@@ -154,7 +154,7 @@ fn ten_recruits_queue_five_seekers_and_a_sixth_is_refused() {
 }
 
 #[test]
-fn x_gives_back_both_recruits_and_the_75_space_crystals() {
+fn x_gives_back_both_recruits_and_the_60_space_crystals() {
     let (mut t, order) = filled(4);
     let start = t.sim().tick() + 1;
     t.at(start, P1, train(&[CS], RecruitKind::Plain));
@@ -170,8 +170,8 @@ fn x_gives_back_both_recruits_and_the_75_space_crystals() {
         [order[2], order[3]],
         "back in the pool, in order"
     );
-    t.at(start + 200, P1, cancel(&[CS]));
-    run_checked(&mut t, start + 200);
+    t.at(start + 100, P1, cancel(&[CS]));
+    run_checked(&mut t, start + 100);
     assert_eq!(bank(&t, P1), BANK);
     assert_eq!((reserved(&t, CS), t.sim().pool_counts(CS)), (Vec::new(), [4, 0, 0, 0]));
     run_for(&mut t, FRAMES);

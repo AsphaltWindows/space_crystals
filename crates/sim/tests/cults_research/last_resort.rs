@@ -182,6 +182,38 @@ fn three_seekers_explode_on_the_wall_they_touch() {
 /// contact, is (an area hit's friendly fire, of the Air domain only). Each circles from its spawn until its order (a
 /// spawn or an order takes a tick): the Pilgrim, spawned 1/16 s after the Sparrow, is sent east 2.625 s after its
 /// spawn, when its circle has it heading west, and the Sparrow's charge comes 1/16 s after that.
+/// A Seeker's Last Resort (Damage 250 over a circle of 64 su) centred on the point of a large building it touched
+/// deals the building at most 125 before armour, as at most half of the circle covers a convex target
+/// (`factions/cults/units/seeker.md > Last Resort`); an own Recruit 42 su from that point, on the open side, right
+/// behind the Seeker, is hit too. The game is played twice: once to find where the Seeker touches the wall, once with
+/// the Recruit set down there.
+#[test]
+fn a_charge_deals_a_large_building_at_most_125_and_hits_the_units_right_behind_the_seeker() {
+    let play = |recruit_at: Option<Vec2>| {
+        let mut t = researched();
+        let (min, max) = shape(&t, WALL).bounds();
+        let c = (min.y + max.y) / 2.0;
+        let seeker = spawn(&mut t, SEEKER, P1, at(min.x - 260.0, c));
+        let recruit = recruit_at.map(|pos| spawn(&mut t, RECRUIT, P1, SpawnAt::Point(pos)));
+        let before = t.sim().object(WALL).unwrap().hp.unwrap();
+        give(&mut t, P1, charge(&[seeker], WALL, false));
+        until_dead(&mut t, seeker, 200);
+        let now = t.sim().tick();
+        run_checked(&mut t, now + 2);
+        let taken = before - t.sim().object(WALL).unwrap().hp.unwrap();
+        let blast = blasts_of(&t, seeker)[0].1;
+        let hurt = recruit.map(|r| t.sim().object(r).unwrap().hp.unwrap() < 45.0);
+        (taken, blast, hurt)
+    };
+    let (taken, blast, _) = play(None);
+    assert!(
+        taken > 0.0 && taken <= 125.0 + 1e-3,
+        "the building took {taken} of the 250"
+    );
+    let (_, _, hurt) = play(Some(blast + Vec2::new(-30.0, 30.0)));
+    assert_eq!(hurt, Some(true), "the Recruit behind it is hit too");
+}
+
 #[test]
 fn a_sparrow_catches_a_moving_aircraft_and_hits_air_only() {
     let mut t = researched();

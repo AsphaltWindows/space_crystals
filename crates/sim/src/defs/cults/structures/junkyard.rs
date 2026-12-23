@@ -39,8 +39,8 @@ pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
             recipes: &[
                 Recipe {
                     kind: ObjectKind::Seeker,
-                    cost: 75,
-                    frames: secs(20.0),
+                    cost: 60,
+                    frames: secs(5.0),
                     requires: &[],
                     supplies: 0,
                     flux: 0,
@@ -124,10 +124,10 @@ mod tests {
 
     /// 3×3, ABAC, MaxHP 450, PointArmor 1, SightRange 4, not Groupable,
     /// behind an Armory. Its pool: Recruits walk in at side B and come out of side C, 10 of them,
-    /// reserved ones counted. It trains the Seeker of two Recruits for 75 Space Crystals in 320 frames, the
+    /// reserved ones counted. It trains the Seeker of two Recruits for 60 Space Crystals in 160 frames, the
     /// Hand of Heaven of three for 150 in 960 and the Prayer-mobile of two for 125 in 800 once a Temple
-    /// stands, and the Bastion of four for 250 in 960 once a Grease Pit stands, in that order, out of side C. Recruits build it from outside for 200 Space Crystals in 1280 frames with
-    /// one of them, from 10% HP.
+    /// stands, and the Bastion of four for 250 in 960 once a Grease Pit stands, in that order, out of side C. Recruits
+    /// build it from outside for 200 Space Crystals in 1280 frames with one of them, from 10% HP.
     #[test]
     fn the_junkyard_follows_the_design() {
         let structure = assert_structure(ObjectKind::Junkyard, (3, 3), SymmetryType::ABAC, 450.0, 1.0, 4.0, false);
@@ -141,8 +141,8 @@ mod tests {
             [
                 Recipe {
                     kind: ObjectKind::Seeker,
-                    cost: 75,
-                    frames: 640,
+                    cost: 60,
+                    frames: 160,
                     requires: &[],
                     supplies: 0,
                     flux: 0,

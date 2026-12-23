@@ -162,7 +162,7 @@ fn the_factory_trains_the_raptor_and_the_twister_and_e_and_r_behind_advanced_mec
         [(P1, vec![FACTORY], ProductionCommand::Train(RAPTOR))]
     );
     updates(&mut app, 2);
-    assert_eq!(resources(&app), (900, 0), "a Raptor's 100");
+    assert_eq!(resources(&app), (825, 0), "a Raptor's 175");
 
     set_bank(&mut app, 900, 1);
     assert_eq!(shown_in(&mut app, slot(0, 1)), Some((c(Train(TWISTER)), Common)));
@@ -439,8 +439,8 @@ fn a_twister_follows_a_hornet_down_on_its_airfield_and_attacks_it_in_the_air() {
     assert_eq!(orders(&app)[given_before..], [attack]);
 }
 
-/// The Twister's panel (`factions/gdo/units/twister.md > Placeholder stats`): R Lay Mine is live with its stock full, and
-/// F Buy Mine is greyed for the full stock, sending nothing.
+/// The Twister's panel (`factions/gdo/units/twister.md > Placeholder stats`): R Lay Mine is live with its stock full,
+/// and F Buy Mine is greyed for the full stock, sending nothing.
 #[test]
 fn a_twisters_r_lays_mines_and_f_is_greyed_for_a_full_stock() {
     use ButtonLook::{Common, Disabled};

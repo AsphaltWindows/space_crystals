@@ -310,3 +310,27 @@ fn a_laser_batterys_energy_line_is_its_battery() {
         .start();
     assert_eq!(panel(t.sim(), P1, 1).body[2], "Battery 100 / 100");
 }
+
+/// The light vehicles' HP shows in their panels (`systems/units.md > Light vehicle relationships`): a Raptor 130, a
+/// Seeker 115, an Assault Bike 85, and a Lancer 80 HP and 20 Shields.
+#[test]
+fn the_light_vehicles_show_their_hp_and_a_lancer_its_shields() {
+    let t = ScenarioBuilder::new(&vec![".".repeat(16); 8].join("\n"))
+        .faction(P1, sc_sim::Faction::Colonists)
+        .spawn(ObjectKind::Raptor, Some(P1), SpawnAt::Point(Vec2::new(200.0, 160.0)))
+        .spawn(ObjectKind::Seeker, Some(P1), SpawnAt::Point(Vec2::new(300.0, 160.0)))
+        .spawn(
+            ObjectKind::AssaultBike,
+            Some(P1),
+            SpawnAt::Point(Vec2::new(400.0, 160.0)),
+        )
+        .spawn(ObjectKind::Lancer, Some(P1), SpawnAt::Point(Vec2::new(500.0, 160.0)))
+        .start();
+    let body = |id: u32| panel(t.sim(), P1, id).body;
+    assert!(body(1).contains(&"HP 130 / 130".to_string()), "{:?}", body(1));
+    assert!(body(2).contains(&"HP 115 / 115".to_string()), "{:?}", body(2));
+    assert!(body(3).contains(&"HP 85 / 85".to_string()), "{:?}", body(3));
+    let lancer = body(4);
+    assert!(lancer.contains(&"HP 80 / 80".to_string()), "{lancer:?}");
+    assert!(lancer.contains(&"Shields 20 / 20".to_string()), "{lancer:?}");
+}

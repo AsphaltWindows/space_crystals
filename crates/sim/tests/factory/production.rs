@@ -15,10 +15,10 @@ fn unit_control(t: &TestSim) -> u32 {
     cap.used
 }
 
-/// Raptor 100 Space Crystals and 240 frames, Twister 125 Space Crystals and 320 frames and 1 Supply: a Raptor and a
-/// Twister queued in tick 2 take 225 Space Crystals and the Supply at once; the Raptor, first, is in production at
+/// Raptor 175 Space Crystals and 480 frames, Twister 125 Space Crystals and 320 frames and 1 Supply: a Raptor and a
+/// Twister queued in tick 2 take 300 Space Crystals and the Supply at once; the Raptor, first, is in production at
 /// once, its Unit Control 2 reserved from that tick (`Sim::army_cap`), the Twister's not yet. The Raptor comes out at
-/// the end of tick 241, 240 frames with the command's own tick the first (`docs/architecture/economy.md > Economy >
+/// the end of tick 481, 480 frames with the command's own tick the first (`docs/architecture/economy.md > Economy >
 /// Recipe timing`); the Twister starts in the next tick, its 2 reserved then, and comes out 320 frames later. Both are
 /// player 1's, each 2 of the 4 then in use.
 #[test]

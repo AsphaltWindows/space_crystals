@@ -17,12 +17,12 @@ fn field() -> String {
     format!("{}\n", ".".repeat(24)).repeat(24)
 }
 
-/// The Seeker (#1) comes in facing east, 64 su west and 364 su south of [`AT`], and is sent there. It can't
-/// turn in place (`systems/units.md > FixedTurnRadiusMovement`): it turns left on its 64 su circle as it sets off and
+/// The Seeker (#1) comes in facing east, 72 su west and 364 su south of [`AT`], and is sent there. It can't
+/// turn in place (`systems/units.md > FixedTurnRadiusMovement`): it turns left on its 72 su circle as it sets off and
 /// drives north onto the point, where it stands facing north to within 0.01 rad.
 fn a_seeker_facing_north() -> TestSim {
     let mut t = ScenarioBuilder::new(&field()).start();
-    t.spawn_unit_at(1, ObjectKind::Seeker, P1, AT + Vec2::new(-64.0, 364.0))
+    t.spawn_unit_at(1, ObjectKind::Seeker, P1, AT + Vec2::new(-72.0, 364.0))
         .order_at(2, P1, &[SEEKER], OrderKind::Move(Target::Point(AT)), false)
         .run_until(3);
     while t.status(SEEKER.0) == MoveStatus::Moving {

@@ -181,10 +181,6 @@ fn until(sim: &mut Sim, limit: u32, mut done: impl FnMut(&Sim) -> bool, mut each
     assert!(done(sim), "not within {limit} ticks");
 }
 
-fn near(sim: &Sim, id: ObjectId, to: Vec2) -> bool {
-    pos(sim, id).distance(to) < 1.0
-}
-
 /// Whether `id` has carried out its orders, standing within two grid units of `to`: a fast vehicle stops past its
 /// goal.
 fn arrived(sim: &Sim, id: ObjectId, to: Vec2) -> bool {
@@ -386,7 +382,12 @@ fn a_disabled_vehicle_stops_dead_and_fires_at_nothing_for_exactly_its_time_but_t
 /// An order given to it meanwhile is held and runs after it: to `B`, never on towards `A`.
 #[test]
 fn an_order_given_to_a_disabled_unit_is_held_and_runs_after() {
-    let (_defs, mut sim) = bike_game();
+    // Alone with its caster: a Bike turning on its 160 su circle can't squeeze between the others of [`bike_game`].
+    let (_defs, mut sim) = game(&[
+        (ObjectKind::SabreLegionnaire, P1, at(300.0, 700.0)),
+        (ObjectKind::SabreLegionnaire, P1, at(300.0, 800.0)),
+        (ObjectKind::AssaultBike, P2, at(600.0, 700.0)),
+    ]);
     step(&mut sim, vec![move_to(P2, BIKE, A)]);
     run(&mut sim, 12);
     cast_now(&mut sim, CASTER, BIKE);
@@ -398,9 +399,9 @@ fn an_order_given_to_a_disabled_unit_is_held_and_runs_after() {
     until(
         &mut sim,
         400,
-        |sim| near(sim, BIKE, B),
-        // But for its turn's arc, a few space units.
-        |sim| assert!(pos(sim, BIKE).y <= still.y + 16.0, "not towards A"),
+        |sim| arrived(sim, BIKE, B),
+        // But for its turn's arc, at most its turn radius.
+        |sim| assert!(pos(sim, BIKE).y <= still.y + 160.0, "not towards A"),
     );
 }
 

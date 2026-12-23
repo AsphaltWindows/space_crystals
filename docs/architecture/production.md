@@ -147,7 +147,7 @@ Portals > Portal Exits (energy doorway)`).
   the invariants.
 - **The Junkyard** (`factions/cults/structures/junkyard.md`; `factions/cults/units/seeker.md`): the pool path as data
   (`defs/cults/structures/junkyard.rs`: Recruits in at B, 10 of them counting the reserved, out of side C,
-  `ExitRule::Side(C)`; its one recipe, the Seeker, 75 Space Crystals and 320 frames). An entry reserves the Seeker's
+  `ExitRule::Side(C)`; its one recipe, the Seeker, 60 Space Crystals and 160 frames). An entry reserves the Seeker's
   Unit Control cost, 2 Recruits of the kind (`QueueEntry::units_reserved`), so 10 Recruits allow 5 entries and one free
   Recruit is `NoRecruit`. **Out**, the first is the Seeker (`Sim::train`), at full HP with no Augmentation, and the
   second leaves the game into it, its lineage appended: a point of the Seeker's Unit Control at each Recruit's Hall,
@@ -180,7 +180,7 @@ Portals > Portal Exits (energy doorway)`).
   `factions/gdo/units/twister.md`): produced as at the Barracks (its queue of 20, the refunds, the rally), out of side B
   (`ExitRule::Side(B)`, the Barracks' exits), with the default rally point of a vehicle building (`default_rally:
   Some(3)`, *Production > A vehicle building's default rally point*). Its recipes, in its `Produces` order, are the
-  Raptor (100 Space Crystals, 240 frames) and the Twister (125 and 1 Supply, 320 frames: GD's second cost,
+  Raptor (175 Space Crystals, 480 frames) and the Twister (125 and 1 Supply, 320 frames: GD's second cost,
   `Recipe::supplies`), Unit Control 2 each, reserved as production starts; the Prospector and the Artillery Rig stay
   held (`defs::PLANNED_RECIPES`) until the client's E and R greyed meanwhile. The Deployment Center constructs it behind
   a Barracks, Advanced Mechanics behind it and the Industrial Powerplant (Power +60) behind Advanced Mechanics, each its

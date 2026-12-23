@@ -446,3 +446,18 @@ fn braking_by_drag_alone_plans_no_thrust_against_the_motion() {
         braking_approach(50.0, 0.9, 0.1, 0.1, 9.0)
     );
 }
+
+/// The Lancer's thrust and drag (`factions/colonists/units/lancer.md`): thrust 448 + 32 su/s² over a drag of 1.5 a
+/// second (a share of 0.046875 a tick) tops out at exactly 320 su/s (10 su a tick), and 305 su/s after 64 ticks from
+/// rest (10 × (1 − 0.953125⁶⁴)); thrusting sideways only, with the 32 su/s², it tops out at 32 ÷ 1.5, about 21.3 su/s.
+#[test]
+fn the_lancer_tops_out_at_320_su_a_second_forward_and_about_21_sideways() {
+    let movement = ObjectKind::Lancer.def().unit.as_ref().expect("a unit").movement;
+    let model = Drag::of(&movement, 1.0, false).expect("a DragMovement unit");
+    assert!((model.top - 10.0).abs() < 1e-4, "{}", model.top);
+    assert!((model.top * 32.0 - 320.0).abs() < 1e-2);
+    let sideways = model.omni / (1.0 - model.keep);
+    assert!((sideways * 32.0 - 32.0 / 1.5).abs() < 1e-2, "{}", sideways * 32.0);
+    let speed = (0..64).fold(0.0_f32, |v, _| v * model.keep + model.forward + model.omni);
+    assert!((speed * 32.0 - 305.0).abs() < 1.0, "{}", speed * 32.0);
+}

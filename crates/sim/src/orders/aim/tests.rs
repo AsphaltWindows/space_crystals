@@ -46,9 +46,9 @@ fn the_rings_go_out_from_the_unit_the_point_toward_the_mark_first() {
     );
 }
 
-/// The Assault Bike turns on circles of its MinimumTurnRadius, 128 su, either side of it: a target inside one, or less
+/// The Assault Bike turns on circles of its MinimumTurnRadius, 160 su, either side of it: a target inside one, or less
 /// than the margin beyond its rim, it can't come round onto with its mortar, the margin a grid unit, and its mortar's
-/// MinRange, a grid unit and a half (`margin`). Facing east at (640, 640): its circles' centres are 128 su
+/// MinRange, a grid unit and a half (`margin`). Facing east at (640, 640): its circles' centres are 160 su
 /// north and south of it.
 #[test]
 fn a_wheeled_unit_can_t_come_round_onto_a_target_inside_its_circles_or_near_their_rims() {
@@ -56,13 +56,13 @@ fn a_wheeled_unit_can_t_come_round_onto_a_target_inside_its_circles_or_near_thei
     let at = Vec2::new(640.0, 640.0);
     let mortar = bike.attack.as_ref().unwrap();
     let inside = |target: Vec2| inside_its_circles(bike, mortar, at, 0.0, target);
-    assert!(inside(at + Vec2::new(0.0, -128.0)), "the north circle's centre");
+    assert!(inside(at + Vec2::new(0.0, -160.0)), "the north circle's centre");
     assert!(inside(at + Vec2::new(0.0, 48.0)), "beside it");
     assert!(
-        inside(at + Vec2::new(0.0, -128.0 - 287.0)),
+        inside(at + Vec2::new(0.0, -160.0 - 319.0)),
         "less than two and a half grid units beyond the rim"
     );
-    assert!(!inside(at + Vec2::new(0.0, -128.0 - 289.0)), "beyond them");
+    assert!(!inside(at + Vec2::new(0.0, -160.0 - 321.0)), "beyond them");
     assert!(!inside(at + Vec2::new(320.0, 0.0)), "ahead, out of both");
     assert!(
         inside(at + Vec2::new(200.0, 0.0)),

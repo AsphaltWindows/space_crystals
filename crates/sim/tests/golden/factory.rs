@@ -68,7 +68,7 @@ fn p1(command: Command) -> PlayerCommand {
 }
 
 /// Player 1 plays the GDO with a Deployment Center and a Factory, whose Power -30 the Deployment Center's +30 covers,
-/// and gets by a debug command the four vehicles' 450 Space Crystals and the Twisters' 2 Supplies (set over the GDO's
+/// and gets by a debug command the four vehicles' 600 Space Crystals and the Twisters' 2 Supplies (set over the GDO's
 /// starting 1). Player 2 plays the Cults: four Recruits stand 18 grid units east of the Factory, less
 /// [`WEST`],
 /// and two Sparrows hold over them. At tick 1 the Factory queues its four vehicles ([`KINDS`]): each comes out at its
@@ -96,7 +96,7 @@ pub(crate) fn gdo_vehicles() -> Game {
         .spawn(ObjectKind::Sparrow, Some(P2), at(29, 12));
     let bank = p1(Command::Debug(DebugCommand::SetResources {
         player: P1,
-        crystals: 450,
+        crystals: 600,
         supplies: 2,
         alloys: 0,
         essence: 0,
@@ -181,6 +181,9 @@ pub(crate) fn gdo_vehicles() -> Game {
                         (_, n) if !by_vehicle && VEHICLES.contains(&n) && SPARROWS.contains(&attacker.0) => {
                             hits.by_sparrows += 1
                         }
+                        // A Raptor's burst reaches every unit of its domain, the four vehicles among them, when its
+                        // target stands among them.
+                        (Some(ObjectKind::Raptor), n) if VEHICLES.contains(&n) => {}
                         _ => panic!("tick {tick}: {attacker:?} hit {target:?}"),
                     }
                 }

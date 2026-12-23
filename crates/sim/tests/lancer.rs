@@ -1,8 +1,9 @@
-//! The Lancer (`factions/colonists/units/lancer.md`): the Heavy Portal's hover vehicle, trained for 125 Space Crystals
+//! The Lancer (`factions/colonists/units/lancer.md`): the Heavy Portal's hover vehicle, trained for 175 Space Crystals
 //! over 480 frames. Its beam is FullyConnected at ground targets only, ramping by 1 a hit from 1
 //! (`systems/mechanics/damage_ramp.md`) at any distance within its Range of 2 grid units; it stops in range like
 //! every unit (`systems/controls/command_behaviors.md > AttackingObject`), turning its hull to its target when it is
-//! outside its narrow turret arc, and it moves on DragMovement at up to 10 su a frame, half that on Rugged ground.
+//! outside its narrow turret arc, and it moves on DragMovement at up to 10 su a tick (320 su/s), half that on Rugged
+//! ground.
 //!
 //! Player 1 is the Colonists, player 2 the Cults: a Recruit (PointArmor 0, 40 HP, no Shields) and a GDO Peacekeeper
 //! (PointArmor 1, no directional armour) take its hits. Units are spawned directly, with auto-targeting off.
@@ -22,9 +23,9 @@ const P2: PlayerId = PlayerId(2);
 const TOUCHING: f32 = 36.0;
 /// Half a Recruit's 24 su width: how far its edge is from its centre, and so from a Lancer whose centre is at it.
 const RECRUIT_HALF: f32 = 12.0;
-/// The Lancer's turret arc, ±15°, and its hull's TurnRate, 45° a frame, radians.
+/// The Lancer's turret arc, ±15°, and its hull's TurnRate, 240° a second (7.5° a tick), radians.
 const HALF_ARC: f32 = 15.0 * std::f32::consts::PI / 180.0;
-const HULL_TURN: f32 = 22.5 * std::f32::consts::PI / 180.0;
+const HULL_TURN: f32 = 7.5 * std::f32::consts::PI / 180.0;
 
 fn id(n: u32) -> ObjectId {
     ObjectId(n)
@@ -83,7 +84,7 @@ fn validate(t: &TestSim, command: Command) -> Result<(), Reject> {
 /// A Heavy Portal (1) and an Egress Node for Beacon Capacity, with 500 Space Crystals: Q trains a Lancer for 125 over
 /// 240 frames.
 #[test]
-fn the_heavy_portal_trains_a_lancer_for_125_crystals_in_480_frames() {
+fn the_heavy_portal_trains_a_lancer_for_175_crystals_in_480_frames() {
     let mut t = field(&open())
         .spawn(HeavyPortal, Some(P1), SpawnAt::Tile(TilePos::new(12, 6)))
         .spawn(EgressNode, Some(P1), SpawnAt::Tile(TilePos::new(1, 1)))
@@ -108,7 +109,7 @@ fn the_heavy_portal_trains_a_lancer_for_125_crystals_in_480_frames() {
         },
     );
     t.step().step().step();
-    assert_eq!(t.sim().player(P1).unwrap().crystals, 500 - 125);
+    assert_eq!(t.sim().player(P1).unwrap().crystals, 500 - 175);
     let lancers = |t: &TestSim| t.sim().objects().filter(|o| o.kind == Lancer).count();
     t.run_until(2 + 460);
     assert_eq!(lancers(&t), 0, "not yet");
@@ -209,12 +210,12 @@ fn a_target_outside_its_arc_turns_its_hull_till_part_of_it_is_in_its_arc_then_it
     assert_eq!(hits_on(&t, 2)[0].1, 1.0, "the first hit of the ramp");
 }
 
-/// It slides east at about 10 su a frame and is ordered to attack a Recruit to its north-east, in range but outside its
-/// arc: it stops steering, and while it slides on east, braking, its hull turns to the target, and it fires before it
-/// comes to rest.
+/// It slides east at about 9.5 su a tick (about 305 su/s after 60 ticks from rest) and is ordered to attack a Recruit
+/// to its north-east, 100 su ahead and 60 off, in range but outside its arc: it stops steering, and while it slides on
+/// east, braking, its hull turns to the target at 7.5° a tick, and it fires before it comes to rest.
 #[test]
 fn a_sliding_lancer_turns_while_it_slides_and_fires() {
-    let mut t = duel(Recruit, Vec2::new(520.0, 228.0));
+    let mut t = duel(Recruit, Vec2::new(700.0, 260.0));
     t.order_at(
         1,
         P1,
@@ -223,7 +224,7 @@ fn a_sliding_lancer_turns_while_it_slides_and_fires() {
         false,
     );
     t.run_until(60);
-    assert!(t.mover(1).velocity.x > 4.5, "at speed: {}", t.mover(1).velocity);
+    assert!(t.mover(1).velocity.x > 9.0, "at speed: {}", t.mover(1).velocity);
     attack(&mut t, 61, 2);
     let from = t.pos(1);
     // Each tick until the first hit: its velocity and how far its hull turned.
@@ -243,8 +244,8 @@ fn a_sliding_lancer_turns_while_it_slides_and_fires() {
     assert!(
         ticks
             .iter()
-            .all(|&(v, turn)| v.y.abs() < 0.01 && v.x >= 0.0 && turn.abs() <= HULL_TURN + 1e-5),
-        "it slid on east, turning at most 45° a tick: {ticks:?}"
+            .all(|&(v, turn)| v.y.abs() < 0.6 && v.x >= 0.0 && turn.abs() <= HULL_TURN + 1e-5),
+        "it slid on east, turning at most 7.5° a tick: {ticks:?}"
     );
     assert!(
         t.pos(1).x > from.x + 10.0,
@@ -253,12 +254,12 @@ fn a_sliding_lancer_turns_while_it_slides_and_fires() {
     );
 }
 
-/// Open ground: up to about 10 su a frame; Rugged ground: half.
+/// Open ground: up to 10 su a tick (the thrust 480 su/s² over the drag 1.5 a second: 320 su/s); Rugged ground: half.
 #[test]
-fn its_top_speed_is_5_su_a_frame_and_half_that_on_rugged_ground() {
+fn its_top_speed_is_10_su_a_tick_and_half_that_on_rugged_ground() {
     for (row, expected) in [
-        ("........................................", 5.0),
-        ("rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr", 2.5),
+        ("........................................", 10.0),
+        ("rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr", 5.0),
     ] {
         // The Storage stands on open ground, in the top rows.
         let mut rows = vec![open()[0]; 3];
@@ -317,12 +318,12 @@ fn an_attack_from_afar_stops_in_range_and_its_hits_ramp() {
     }
 }
 
-/// An Attack from 8 grid units away brakes it once its target is in Range, and it slides on to rest a little inside
-/// it, at about 1.25 grid units (`factions/colonists/units/lancer.md > How close it fights`).
+/// An Attack from 8 grid units away brakes it once its target is in Range, and it slides on to rest well inside it, at
+/// about 0.4 grid units: its slide from some 9 su a tick is some 150 su, its Range 128 su.
 #[test]
 fn an_attack_from_afar_slides_to_rest_inside_its_range() {
     let (gap, _) = attack_from_afar();
-    assert!((1.2..1.3).contains(&gap), "a distance of {gap} grid units");
+    assert!((0.3..0.45).contains(&gap), "a distance of {gap} grid units");
 }
 
 /// Moved from 8 grid units away to a few su from its target, it comes to rest there; ordered to attack, it fires from

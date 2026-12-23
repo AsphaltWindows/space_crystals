@@ -691,7 +691,7 @@ DefaultState
 
 == Factory
 DefaultState
-  Q Train(Raptor) [RR] "Train Raptor" Common -> Produce(Train(Raptor), Train(Raptor))
+  Q Train(Raptor) [RR] "Train Raptor" Disabled why=Refused(InsufficientCrystals) -> Nothing
   W Train(Twister) [TR] "Train Twister" Disabled why=Refused(InsufficientCrystals) -> Nothing
   E Train(Prospector) [PR] "Train Prospector" Disabled why=Refused(Requires(AdvancedMechanics)) -> Nothing
   R Train(ArtilleryRig) [ARG] "Train Artillery Rig" Disabled why=Refused(Requires(AdvancedMechanics)) -> Nothing

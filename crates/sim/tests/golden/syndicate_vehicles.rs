@@ -40,7 +40,7 @@ const ATTACK: Tick = DONE[2] + 120;
 /// The first round lands in this tick, the Bikes closing in until the Guards are in their Range from their centres, and
 /// hits all four Guards: the lead Bike's round lands in it (the next Bike's a tick later), as its Range of 6 brings
 /// it in range first.
-const FIRST_BLAST: Tick = 2755;
+const FIRST_BLAST: Tick = 2608;
 /// The game's last tick: the last Guard falls in tick 3204 to a blast from the Bikes' Range of 6 measured from their
 /// centres, and the game ends a few ticks after, before a round still in flight lands on the Bike that has reached
 /// the point the Guards held.
@@ -65,10 +65,10 @@ fn player_debug(command: DebugCommand) -> PlayerCommand {
     }
 }
 
-/// Player 1 (the Syndicate) has a Tunnel, set to Tier 2 and given 625 Space Crystals by debug commands in tick 1 (its
+/// Player 1 (the Syndicate) has a Tunnel, set to Tier 2 and given 700 Space Crystals by debug commands in tick 1 (its
 /// upgrades and its mining aren't what the game is about), and a Chemical Plant; player 2 (the Syndicate), four Guards
 /// on Hold far in the north-east. At [`EXPAND`] the Tunnel expands a Vehicle Assembly (250, 960 frames), complete at
-/// [`BUILT`]; it queues three Assault Bikes (125, 480 frames each) at [`TRAIN`]. The first, finished with no rally
+/// [`BUILT`]; it queues three Assault Bikes (150, 480 frames each) at [`TRAIN`]. The first, finished with no rally
 /// point, stays in the network until it is ejected at [`EJECT`] onto the exit path's spot, facing north, from where it
 /// drives 1 grid unit out, and on to [`RALLY`]; the rally point set then on the surface sends the other two out of the
 /// Tunnel in the tick each is finished, and they drive there. At [`ATTACK`] the three AttackMove onto the Guards, out
@@ -85,7 +85,7 @@ pub(crate) fn syndicate_vehicles() -> Game {
     }
     let bank = player_debug(DebugCommand::SetResources {
         player: P1,
-        crystals: 250 + 3 * 125,
+        crystals: 250 + 3 * 150,
         supplies: 0,
         alloys: 0,
         essence: 0,
@@ -207,7 +207,7 @@ pub(crate) fn syndicate_vehicles() -> Game {
                 "the Guards are dead"
             );
             for bike in BIKES {
-                assert_eq!(sim.object(bike).and_then(|o| o.hp), Some(100.0), "{bike:?} untouched");
+                assert_eq!(sim.object(bike).and_then(|o| o.hp), Some(85.0), "{bike:?} untouched");
             }
             let assembly = sim.object(ASSEMBLY).expect("the Vehicle Assembly");
             assert_eq!((assembly.hp, sim.parent_tunnel(ASSEMBLY)), (Some(600.0), Some(TUNNEL)));

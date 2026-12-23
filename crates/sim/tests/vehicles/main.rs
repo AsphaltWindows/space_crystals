@@ -6,9 +6,9 @@
 //! vehicle turns at most by the speed it has, never in place.
 //!
 //! One test binary:
-//! - `speed`: from rest to full speed in its 16th tick, a Stop's 16 ticks and 30 su, braking onto its goal;
-//! - `turning`: a 90° turn at full speed on its 64 su circle; the forward loop to a point just behind it;
-//! - `reverse`: the Reverse order (W): backing up at 1.5 su a tick at most, turning at |v| / r; who takes it;
+//! - `speed`: from rest to full speed in its 32nd tick, a Stop's 20 ticks and 81.9375 su, braking onto its goal;
+//! - `turning`: a 90° turn at full speed on its 72 su circle; the forward loop to a point just behind it;
+//! - `reverse`: the Reverse order (W): backing up at 8 su a tick at most, turning at |v| / r; who takes it;
 //! - `walls`: pressed against a wall at an angle, and nose first, it scrapes free; Rugged terrain is no ground for it;
 //! - `scrape`: wedged between two walls it scrapes free; a sweep of the ground vehicles against walls and corners;
 //! - `crowds`: eight Seekers through a field of idle own infantry, which steps aside, and an idle Seeker that stays
@@ -28,15 +28,20 @@ use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SpawnAt, Tar
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const SEEKER: ObjectKind = ObjectKind::Seeker;
-/// The Seeker's MinimumTurnRadius, ForwardMaxSpeed and ReverseMaxSpeed (8 and 3 su a tick at 16 ticks a second).
-const RADIUS: f32 = 64.0;
-const TOP: f32 = per_sec(128.0);
-const BACK: f32 = per_sec(48.0);
-/// Its forward acceleration and deceleration (1 su a tick² at 16 ticks a second), and its reverse acceleration (0.5).
-const ACCEL: f32 = per_sec2(256.0);
-const BACK_ACCEL: f32 = per_sec2(128.0);
-/// The ticks from rest to full speed: 16.
-const RAMP: usize = 16;
+/// The Seeker's MinimumTurnRadius, ForwardMaxSpeed and ReverseMaxSpeed (72 su, 9 and 8 su a tick: 288 and 256 su/s).
+const RADIUS: f32 = 72.0;
+const TOP: f32 = per_sec(288.0);
+const BACK: f32 = per_sec(256.0);
+/// Its forward acceleration (288 su/s²: 0.28125 su a tick²), its deceleration (480 su/s²: 0.46875) and its reverse
+/// acceleration (384 su/s²: 0.375).
+const ACCEL: f32 = per_sec2(288.0);
+const DECEL: f32 = per_sec2(480.0);
+const BACK_ACCEL: f32 = per_sec2(384.0);
+/// The ticks from rest to full speed: 32 (9 ÷ 0.28125).
+const RAMP: usize = 32;
+/// The ticks it takes to brake from full speed, whole ticks of the 19.2 (9 ÷ 0.46875) it needs, the last the one it is
+/// at rest in.
+const STOP: usize = 20;
 
 /// An open map `w` × `h` tiles.
 fn flat(w: usize, h: usize) -> ScenarioBuilder {

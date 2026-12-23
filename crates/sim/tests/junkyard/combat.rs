@@ -12,13 +12,14 @@ const DIRECTIONAL_SIDE: f32 = sc_sim::tuning::combat::BUILTIN.directional_side;
 
 use super::*;
 
-/// It kills a Militant while driving past. Player 1's Seeker is sent east along
+/// It fires at a Militant while driving past. Player 1's Seeker is sent east along
 /// row 6 of an open map, past player 2's Militant, which stands 86 su off its way, both with auto-targeting on. The
-/// Seeker never stops for it: its turret fires on the move (every one of its hits lands while it drives) and kills the
-/// Militant, a 3-damage shot per cycle on 40 HP and no armour, and the Seeker drives on to its goal. The Militant
+/// Seeker never stops for it: its turret fires on the move (every one of its hits lands while it drives), a 5-damage
+/// shot per 16-tick cycle on 40 HP and no armour; at 9 su a tick it is within the Militant's reach for some 480 su,
+/// 53 ticks, so it lands 3 or 4 shots and the Militant lives on, and the Seeker drives on to its goal. The Militant
 /// fires back: its hits take (4 − PointArmor 1) times the multiplier of the Seeker's side it stands on.
 #[test]
-fn it_kills_a_militant_while_driving_past() {
+fn it_fires_at_a_militant_while_driving_past() {
     let row = 6.5 * 64.0;
     let mut t = cults(&flat(40, 14))
         .spawn(SEEKER, Some(P1), SpawnAt::Point(Vec2::new(200.0, row)))
@@ -44,7 +45,7 @@ fn it_kills_a_militant_while_driving_past() {
         for &(_, by, target, damage) in &all[seen..] {
             if (by, target) == (seeker, militant) {
                 fired += 1;
-                assert_eq!(damage, 3.0, "no armour");
+                assert_eq!(damage, 5.0, "no armour");
                 assert!(t.mover(seeker.0).momentum.length() > 1.0, "tick {tick}: on the move");
             } else if (by, target) == (militant, seeker) {
                 let multiplier = damage / 3.0;
@@ -62,13 +63,16 @@ fn it_kills_a_militant_while_driving_past() {
             "tick {tick}"
         );
     }
-    let killed = killed.expect("the Militant killed on the way");
-    assert!(fired >= 14, "{fired} hits of 3 on its 40 HP");
-    assert!(pos(&t, seeker).distance(goal) < 32.0);
-    println!(
-        "the Militant killed in tick {killed}, the Seeker at its goal in {}",
-        t.sim().tick()
+    assert!((3..=4).contains(&fired), "{fired} hits of 5 on its 40 HP");
+    assert_eq!(killed, None, "the Militant lives on");
+    assert!(
+        t.sim()
+            .object(militant)
+            .and_then(|o| o.hp)
+            .is_some_and(|hp| hp > 0.0 && hp < 40.0),
+        "hurt, alive"
     );
+    assert!(pos(&t, seeker).distance(goal) < 32.0);
 }
 
 /// Unit `unit`'s current order.

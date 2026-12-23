@@ -1,9 +1,9 @@
 //! The GDO's research golden game (`factions/gdo/structures/arsenal.md > Research`,
 //! `factions/gdo/structures/career_campus.md > Research > Shield Training`, `factions/gdo/units/peacekeeper.md > Riot
-//! Shield`, `factions/gdo/units/raptor.md`): player 1, with power and resources, queues Missile Weapons 1 at its Arsenal
-//! and Shield Training at its Career Campus in tick 1, both paid. Until they complete a Raptor hits a Cults Disciple
-//! (no armour) for 14 and a Peacekeeper's Raise is refused (`Reject::RequiresTech`); after, the Raptor hits for 16 and
-//! the Peacekeeper's shield goes up.
+//! Shield`, `factions/gdo/units/raptor.md`): player 1, with power and resources, queues Missile Weapons 1 at its
+//! Arsenal and Shield Training at its Career Campus in tick 1, both paid. Until they complete a Raptor hits a Cults
+//! Disciple (no armour) for 14 and a Peacekeeper's Raise is refused (`Reject::RequiresTech`); after, the Raptor hits
+//! for 16 and the Peacekeeper's shield goes up.
 
 use std::cell::RefCell;
 
@@ -11,8 +11,8 @@ use sc_sim::{Reject, secs};
 
 use super::*;
 
-// The objects, by id: 1 to 4 player 1's Generators, 5 its Arsenal, 6 its Career Campus, 7 its Raptor, 8 its Peacekeeper,
-// 9 player 2's first Disciple, then the two Disciples spawned at [`LATER`].
+// The objects, by id: 1 to 4 player 1's Generators, 5 its Arsenal, 6 its Career Campus, 7 its Raptor, 8 its
+// Peacekeeper, 9 player 2's first Disciple, then the two Disciples spawned at [`LATER`].
 const ARSENAL: ObjectId = ObjectId(5);
 const CAMPUS: ObjectId = ObjectId(6);
 const RAPTOR: ObjectId = ObjectId(7);
@@ -20,6 +20,9 @@ const PEACEKEEPER: ObjectId = ObjectId(8);
 /// Both researches take 1920 frames (`factions/gdo/structures/arsenal.md > Research > Costs`,
 /// `factions/gdo/structures/career_campus.md > Research`); this tick is past
 /// them, and the second pair of Disciples and the Raise come in it.
+/// A light infantry unit's 576 su² as a share of the Raptor's burst, a circle of π × 24² su²: the Raptor's hit on one
+/// is its Damage times this (`systems/combat.md > AoEDamage`).
+const LIGHT_SHARE: f32 = 576.0 / (std::f32::consts::PI * 24.0 * 24.0);
 const LATER: Tick = secs(62.5);
 const END: Tick = secs(75.0);
 
@@ -126,10 +129,19 @@ pub(crate) fn gdo_research() -> Game {
                 let (before, after): (Vec<&Hit>, Vec<&Hit>) = seen.hits.iter().partition(|h| h.0 < missiles);
                 assert!(before.len() >= 3 && after.len() >= 3, "{:?}", seen.hits);
                 assert!(
-                    before.iter().all(|h| h.1 == 14.0),
-                    "14 before Missile Weapons 1: {before:?}"
+                    before.iter().all(|h| h.1 <= 30.0 * LIGHT_SHARE + 1e-3)
+                        && before
+                            .iter()
+                            .filter(|h| (h.1 - 30.0 * LIGHT_SHARE).abs() < 1e-3)
+                            .count()
+                            >= 3,
+                    "30 over the burst, light infantry's share of it, before Missile Weapons 1: {before:?}"
                 );
-                assert!(after.iter().all(|h| h.1 == 16.0), "16 after: {after:?}");
+                assert!(
+                    after.iter().all(|h| h.1 <= 34.0 * LIGHT_SHARE + 1e-3)
+                        && after.iter().filter(|h| (h.1 - 34.0 * LIGHT_SHARE).abs() < 1e-3).count() >= 3,
+                    "34 over the burst after (a unit partly under a burst takes less): {after:?}"
+                );
             });
             let pk = sim.object(PEACEKEEPER).expect("the Peacekeeper lives");
             assert_eq!(pk.kind, ObjectKind::PeacekeeperShielded, "its shield went up");

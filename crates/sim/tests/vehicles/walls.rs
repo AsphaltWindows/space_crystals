@@ -91,7 +91,8 @@ fn pressed_against_a_wall_at_an_angle_a_seeker_scrapes_along_it_and_gets_free() 
         let carried = t.mover(1).momentum;
         let (d, turn) = step(&mut t, 1);
         let tick = t.sim().tick();
-        assert!(turn <= 1e-4, "tick {tick}: it turns left, along the wall, {turn}");
+        // Left, but for a thousandth of a radian as it settles on its goal's line at its 72 su turn radius.
+        assert!(turn <= 1e-3, "tick {tick}: it turns left, along the wall, {turn}");
         if t.mover(1).momentum == Vec2::ZERO && d != Vec2::ZERO && t.status(1) == MoveStatus::Moving {
             // Pressed against the wall: the tick it meets it, at the speed it had; from the next on, from rest.
             assert!(

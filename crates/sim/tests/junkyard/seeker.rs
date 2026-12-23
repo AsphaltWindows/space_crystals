@@ -73,7 +73,7 @@ fn two_damaged_augmented_recruits_make_a_seeker_at_full_hp_with_no_augmentation(
     );
     assert_eq!(o.max_speed(research), TOP);
     let weapon = sc_sim::combat::cycling_weapon(o, research).expect("its machine gun");
-    assert_eq!(weapon.damage, 3.0);
+    assert_eq!(weapon.damage, 5.0);
     let other = recruits.iter().find(|&&r| r != seeker).copied().expect("the other");
     assert!(t.sim().object(other).is_none() && t.sim().held_unit(other).is_none());
 }

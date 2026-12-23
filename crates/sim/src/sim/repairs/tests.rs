@@ -90,15 +90,15 @@ fn gap(sim: &Sim, id: ObjectId) -> f32 {
 
 /// `factions/cults/units/recruit.md > Repair`: Recruits repair their own buildings and vehicles, and two of them
 /// repair a vehicle and follow it when it drives off. A Seeker at a quarter of its
-/// 120 HP: the two walk to it and repair it, 0.375 HP a tick each (its 120 HP in half its recipe's 640 ticks); it
+/// 115 HP: the two walk to it and repair it, 0.71875 HP a tick each (its 115 HP in half its recipe's 160 ticks); it
 /// drives 800 su east, and they follow it, their Repairs on all the way; once it stops they catch up, within reach of
-/// it, and repair it to full, and stop. Its price is half the recipe's 75 Space Crystals, a crystal every 3.2 HP: 28
-/// from 30 HP to 120, however the work was split.
+/// it, and repair it to full, and stop. Its price is half the recipe's 60 Space Crystals, a crystal every 3.83 HP: 22
+/// from 30 HP to 115 (85 × 30 ÷ 115 = 22.2), however the work was split.
 #[test]
 fn two_recruits_repair_a_vehicle_and_follow_it_when_it_drives_off() {
     let (mut sim, mut invariants) = game(ObjectKind::Seeker);
     let max = sim.objects[&VEHICLE].max_hp().expect("HP");
-    assert_eq!(max, 120.0);
+    assert_eq!(max, 115.0);
     sim.objects.get_mut(&VEHICLE).expect("the Seeker").hp = Some(30.0);
     step(
         &mut sim,
@@ -111,7 +111,7 @@ fn two_recruits_repair_a_vehicle_and_follow_it_when_it_drives_off() {
         step(&mut sim, &mut invariants, Vec::new());
         let gained = hp(&sim, VEHICLE) - before;
         before = hp(&sim, VEHICLE);
-        if (gained - 0.75).abs() < 1e-4 {
+        if (gained - 1.4375).abs() < 1e-4 {
             at_work = true;
             break;
         }
@@ -159,7 +159,7 @@ fn two_recruits_repair_a_vehicle_and_follow_it_when_it_drives_off() {
         );
     }
     let paid = BANK - sim.players.iter().find(|p| p.id == P1).expect("player 1").crystals;
-    assert_eq!(paid, 28);
+    assert_eq!(paid, 22);
 }
 
 /// Gliders can't be repaired, as they can't stop: told by the movement (`repair::is_vehicle`),

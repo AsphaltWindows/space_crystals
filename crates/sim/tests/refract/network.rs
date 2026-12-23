@@ -14,7 +14,8 @@ const RIDER: ObjectId = ObjectId(2);
 /// Player 1 (the Syndicate, granted Refract) and player 2 (the GDO) on a flat 64 × 24 map, with player 1's Tunnel
 /// ([`TUNNEL`]), unturned, on tiles (12, 10) to (15, 13), Side A north, at Tier 2 from tick 1, which a wheeled
 /// vehicle comes out of (`factions/syndicate/units/assault_bike.md`), and player 1's Assault Bike ([`RIDER`]) spawned
-/// in tick 1 north of its entry path, auto-targeting off; run to tick 1.
+/// in tick 1 facing east, north of its entry path and 160 su (its turn radius) west of it, auto-targeting off; run to
+/// tick 1.
 fn game() -> TestSim {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(64); 24].join("\n"))
         .faction(P1, Faction::Syndicate)
@@ -23,7 +24,7 @@ fn game() -> TestSim {
         .start();
     t.without_auto_targeting();
     t.debug_at(1, DebugCommand::SetTier { id: TUNNEL, tier: 2 });
-    t.spawn_unit_at(1, BIKE, P1, Vec2::new(866.0, 360.0));
+    t.spawn_unit_at(1, BIKE, P1, Vec2::new(706.0, 360.0));
     t.grant_at(1, P1, Tech::Refract);
     t.run_until(1);
     t

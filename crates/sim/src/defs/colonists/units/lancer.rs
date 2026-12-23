@@ -23,9 +23,9 @@ pub(crate) const LANCER: ObjectDef = ObjectDef {
     selectable: true,
     destructible: true,
     groupable: true,
-    sight_range: 7.0,
-    max_hp: Some(60.0),
-    max_shields: Some(40.0),
+    sight_range: 6.0,
+    max_hp: Some(80.0),
+    max_shields: Some(20.0),
     armor: Armor { point: 1.0 },
     // `factions/colonists/units/lancer.md`: Adaptive Plating (`factions/colonists/structures/structural_analyzer.md >
     // Research`).
@@ -38,16 +38,16 @@ pub(crate) const LANCER: ObjectDef = ObjectDef {
         base: UnitBase::HoverVehicle,
         // UnitBaseAttributes[HoverVehicle], the three DragMovement numbers.
         movement: MovementAttrs::Drag {
-            forward_acceleration: per_sec2(307.2),
-            omni_directional_acceleration: per_sec2(76.8),
-            drag_ratio: per_sec(2.4),
-            turn_rate: per_sec(16.0 * PI / 4.0),
+            forward_acceleration: per_sec2(448.0),
+            omni_directional_acceleration: per_sec2(32.0),
+            drag_ratio: per_sec(1.5),
+            turn_rate: per_sec(240.0 * PI / 180.0),
         },
         rugged_terrain_defense_bonus: None,
         // `factions/colonists/units/lancer.md > TurretAttributes`.
         turret: Some(TurretAttrs {
             turn_angle: PI / 6.0,
-            turn_rate: per_sec(192.0 * PI / 180.0),
+            turn_rate: per_sec(480.0 * PI / 180.0),
         }),
         // `factions/colonists/units/lancer.md > AttackAttributes`.
         attack: Some(AttackAttrs {
@@ -78,7 +78,7 @@ pub(crate) const LANCER: ObjectDef = ObjectDef {
 /// `factions/colonists/units/lancer.md > Placeholder stats`: the Heavy Portal's Q.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Lancer,
-    cost: 125,
+    cost: 175,
     frames: secs(15.0),
     requires: &[],
     supplies: 0,
@@ -92,10 +92,10 @@ mod tests {
     use super::*;
     use crate::defs::MovementModel;
 
-    /// The placeholder stats: a HoverVehicle, 48x32, 60 HP and 40 Shields, armour 1/1, sight 7, 2 Beacon Capacity;
-    /// DragMovement of equilibrium 10 su a frame; a 30° turret turning 12° a frame; a ground-only beam over 2 grid
-    /// units, ramping from 1 by 1 a hit without a cap, one hit every 12 frames. Its Heavy Portal entry is the first of
-    /// its list.
+    /// The placeholder stats: a HoverVehicle, 48x32, 80 HP and 20 Shields, armour 1/1, sight 6, 2 Beacon Capacity;
+    /// DragMovement of equilibrium 10 su a tick (320 su/s); a hull turning 7.5° a tick; a 30° turret turning 15° a
+    /// tick; a ground-only beam over 2 grid units, ramping from 1 by 1 a hit without a cap, one hit every 12 frames.
+    /// Its Heavy Portal entry is the first of its list.
     #[test]
     fn the_lancer_follows_the_design() {
         let def = ObjectKind::Lancer.def();
@@ -103,7 +103,7 @@ mod tests {
         assert_eq!(def.silhouette(), Some(Vec2::new(48.0, 32.0)));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
-            (Some(60.0), Some(40.0), Armor { point: 1.0 }, 7.0)
+            (Some(80.0), Some(20.0), Armor { point: 1.0 }, 6.0)
         );
         assert_eq!((def.destructible, def.groupable, def.selectable), (true, true, true));
         let unit = def.unit.as_ref().unwrap();
@@ -112,11 +112,13 @@ mod tests {
             (UnitBase::HoverVehicle, Some(2))
         );
         assert_eq!(unit.movement.model(), MovementModel::Drag);
-        assert!((unit.movement.max_speed() - 5.0).abs() < 1e-4);
-        assert_eq!(unit.movement.turn_rate(), Some(PI / 8.0));
+        assert!((unit.movement.max_speed() - 10.0).abs() < 1e-4);
+        assert_eq!(unit.movement.turn_rate(), Some(PI / 24.0));
+        // Its hull turns 180° in 24 ticks, 0.75 s.
+        assert!((PI / unit.movement.turn_rate().unwrap() - 24.0).abs() < 1e-3);
         let turret = unit.turret.expect("its beam's turret");
         assert!((turret.turn_angle.to_degrees() - 30.0).abs() < 1e-4);
-        assert!((turret.turn_rate.to_degrees() - 6.0).abs() < 1e-4);
+        assert!((turret.turn_rate.to_degrees() - 15.0).abs() < 1e-4);
         let attack = unit.attack.expect("its beam");
         assert_eq!(
             (attack.attack_type, attack.target_domain, attack.target_type),

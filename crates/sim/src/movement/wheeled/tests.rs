@@ -35,18 +35,18 @@ fn these_are_the_seeker_s_numbers() {
     assert_eq!(
         seeker(false),
         Wheeled {
-            radius: 64.0,
+            radius: 72.0,
             reverses: false,
-            top: 4.0,
-            accel: 0.25,
-            start: 0.25,
-            decel: 0.25
+            top: 9.0,
+            accel: 0.28125,
+            start: 0.28125,
+            decel: 0.46875
         }
     );
-    // Backing up: ReverseMaxSpeed 1.5, ReverseAcceleration 0.125; Deceleration either way.
+    // Backing up: ReverseMaxSpeed 8, ReverseAcceleration 0.375; Deceleration either way.
     assert_eq!(
         (seeker(true).top, seeker(true).accel, seeker(true).decel),
-        (1.5, 0.125, 0.25)
+        (8.0, 0.375, 0.46875)
     );
     // The other models have none.
     let walker = MovementAttrs::TurnRate {
@@ -58,31 +58,33 @@ fn these_are_the_seeker_s_numbers() {
     assert_eq!(Wheeled::of(&walker, &Mover::default()), None);
 }
 
-/// Acceptance (Speed). The speed comes before the move by it (module docs): 0.25, 0.5 … 4 su in the first sixteen ticks, 34 su
-/// in all; braking, 3.75, 3.5 … 0, at rest in the 16th tick, 30 su on.
+/// Acceptance (Speed). The speed comes before the move by it (module docs): 0.28125, 0.5625 … 9 su in the first 32
+/// ticks (288 su/s in a second), 148.5 su in all (0.28125 × 32 × 33 ÷ 2); braking by 0.46875 a tick from 9, 8.53125 …
+/// 0.09375 in the first 19 ticks and at rest in the 20th (9 ÷ 0.46875 = 19.2), 81.9375 su on (9 × 19 − 0.46875 ×
+/// 19 × 20 ÷ 2).
 #[test]
-fn from_rest_it_is_at_full_speed_in_its_sixteenth_tick_and_stops_in_sixteen() {
+fn from_rest_it_is_at_full_speed_in_its_thirty_second_tick_and_stops_in_twenty() {
     let model = seeker(false);
     let up = speeds(&model, 0.0, f32::MAX);
-    let want_up: Vec<f32> = (1..=16).map(|n| 0.25 * n as f32).collect();
+    let want_up: Vec<f32> = (1..=32).map(|n| 0.28125 * n as f32).collect();
     assert_eq!(up, want_up);
-    assert_eq!(up.iter().sum::<f32>(), 34.0);
-    let down = speeds(&model, 4.0, 0.0);
-    let want_down: Vec<f32> = (0..16).rev().map(|n| 0.25 * n as f32).collect();
+    assert_eq!(up.iter().sum::<f32>(), 148.5);
+    let down = speeds(&model, 9.0, 0.0);
+    let want_down: Vec<f32> = (1..=19).map(|n| 9.0 - 0.46875 * n as f32).chain([0.0]).collect();
     assert_eq!(down, want_down);
-    assert_eq!(down.iter().sum::<f32>(), 30.0);
+    assert_eq!(down.iter().sum::<f32>(), 81.9375);
 }
 
 /// `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: a unit whose move met an obstacle restarts
 /// from rest at the speed a frame's acceleration gives at the design's 16 frames a second
-/// (`core/scale.md > Units in the design docs`): the Seeker's Acceleration, 256 su a second², a sixteenth of a second
-/// long, 16 su a second at any rate of ticks. Unpressed, or pressed but already moving, it gains a tick's acceleration.
+/// (`core/scale.md > Units in the design docs`): the Seeker's Acceleration, 288 su a second², a sixteenth of a second
+/// long, 18 su a second at any rate of ticks. Unpressed, or pressed but already moving, it gains a tick's acceleration.
 #[test]
-fn a_blocked_unit_creeps_at_16_su_a_second_at_any_rate_of_ticks() {
+fn a_blocked_unit_creeps_at_18_su_a_second_at_any_rate_of_ticks() {
     let ticks = crate::units::TICKS_PER_SECOND as f32;
-    let accel = crate::units::per_sec2(256.0);
+    let accel = crate::units::per_sec2(288.0);
     let pressed = seeker(false).pressed(true);
-    assert_eq!(pressed.next_speed(0.0, f32::MAX) * ticks, 16.0);
+    assert_eq!(pressed.next_speed(0.0, f32::MAX) * ticks, 18.0);
     assert_eq!(pressed.next_speed(0.0, f32::MAX), accel * ticks / 16.0);
     assert_eq!(seeker(false).pressed(false).next_speed(0.0, f32::MAX), accel);
     assert_eq!(pressed.next_speed(accel, f32::MAX), 2.0 * accel);
@@ -90,57 +92,57 @@ fn a_blocked_unit_creeps_at_16_su_a_second_at_any_rate_of_ticks() {
     assert_eq!(pressed.next_speed(0.0, 0.1), 0.1);
 }
 
-/// The approach speed is the highest from which braking by Deceleration stops the unit on the goal: from full speed
-/// it brakes 34 su out (its step at full speed, then 3.75 + 3.5 + … + 0.25 = 30 su), and its last step, at most 0.25 su, lands
-/// on the goal.
+/// The approach speed is the highest from which braking by Deceleration stops the unit on the goal: far off it is
+/// the top speed, and within a tick of braking (0.46875 su) of the goal it is the distance itself, landing on it.
 #[test]
 fn the_approach_speed_brakes_in_time_and_lands_on_the_goal() {
     let model = seeker(false);
-    assert_eq!(model.approach(1000.0), 4.0);
-    assert_eq!(model.approach(34.0), 4.0);
-    assert!(model.approach(33.0) < 4.0);
-    assert_eq!(model.approach(30.0), 3.75);
-    assert_eq!(model.approach(0.25), 0.25);
+    assert_eq!(model.approach(1000.0), 9.0);
+    assert_eq!(model.approach(0.46875), 0.46875);
     assert_eq!(model.approach(0.0625), 0.0625);
-    // Braking along it from 34 su out: one tick less of speed each tick, landing exactly.
-    let (mut left, mut speed, mut ticks) = (34.0_f32, 4.0_f32, 0);
+    assert!(model.approach(20.0) < 9.0);
+    // Braking along it from 100 su out: the speed follows the approach speed down, landing exactly.
+    let (mut left, mut speed, mut ticks) = (100.0_f32, 9.0_f32, 0);
     while left > 0.0 {
         speed = model.next_speed(speed, model.approach(left));
         assert!(speed <= left + 1e-4, "it never passes the goal");
         left -= speed.min(left);
         ticks += 1;
-        assert!(ticks < 40);
+        assert!(ticks < 60);
     }
-    assert_eq!(ticks, 16);
     // From any distance it falls by at most Deceleration a tick.
     let mut dist = 200.0_f32;
     while dist > 0.0 {
         let next = (dist - model.approach(dist)).max(0.0);
-        assert!(model.approach(dist) - model.approach(next) <= 0.25 + 1e-4, "at {dist}");
+        assert!(
+            model.approach(dist) - model.approach(next) <= 0.46875 + 1e-4,
+            "at {dist}"
+        );
         dist = next;
     }
 }
 
-/// Acceptance (Reverse): the reverse speed goes down by ReverseAcceleration a tick to -1.5. A unit still rolling forward
+/// Acceptance (Reverse): the reverse speed goes down by ReverseAcceleration a tick to -8. A unit still rolling forward
 /// when a Reverse begins brakes to rest first.
 #[test]
 fn backing_up_tops_at_reverse_max_speed_and_first_brakes_off_a_forward_speed() {
     let model = seeker(true);
     assert_eq!(
         speeds(&model, 0.0, f32::MAX),
-        (1..=12).map(|n| -0.125 * n as f32).collect::<Vec<_>>()
+        (1..=21).map(|n| -0.375 * n as f32).chain([-8.0]).collect::<Vec<_>>()
     );
     assert_eq!(
         speeds(&model, 1.25, f32::MAX),
-        [1.0, 0.75, 0.5, 0.25, 0.0]
+        [0.78125, 0.3125, 0.0]
             .into_iter()
-            .chain((1..=12).map(|n| -0.125 * n as f32))
+            .chain((1..=21).map(|n| -0.375 * n as f32))
+            .chain([-8.0])
             .collect::<Vec<_>>()
     );
     // And forward, a unit still backing up brakes first.
     assert_eq!(
         speeds(&seeker(false), -0.75, 1.0),
-        [-0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+        [-0.28125, 0.0, 0.28125, 0.5625, 0.84375, 1.0]
     );
 }
 
@@ -159,7 +161,7 @@ fn a_waypoint_inside_the_turning_circle_is_steered_past_straight_on() {
     let model = seeker(false);
     // Facing east (0): the right is south (+y on screen).
     let facing = 0.0;
-    // 30 su to its right: within 64 su of the right circle's centre, (0, 64).
+    // 30 su to its right: within 72 su of the right circle's centre, (0, 72).
     assert_eq!(model.steer(facing, Vec2::new(0.0, 30.0)), (Vec2::new(30.0, 0.0), true));
     assert!(model.steer(facing, Vec2::new(10.0, -40.0)).1, "on its left");
     // Outside the circles: steered at.
@@ -171,7 +173,7 @@ fn a_waypoint_inside_the_turning_circle_is_steered_past_straight_on() {
         (behind, false),
         "straight behind is outside both"
     );
-    let wide = Vec2::new(0.0, 130.0);
+    let wide = Vec2::new(0.0, 150.0);
     assert_eq!(model.steer(facing, wide), (wide, false), "beyond the circle's far side");
     // Backing up the circles are the same, the way it drives the other.
     assert_eq!(

@@ -74,7 +74,7 @@ fn assert_cluster(t: &TestSim, vehicles: &[ObjectId], point: Vec2) {
 
 /// A Junkyard keeps its default rally point, with five Seekers queued. They cluster around the
 /// point, and all five leave without the door stalling. Ten Recruits inside queue five Seekers at once: each comes out
-/// 640 ticks after the one before, the doorway never holding one back, and they park round the point.
+/// 160 ticks after the one before, the doorway never holding one back, and they park round the point.
 #[test]
 fn five_seekers_cluster_round_the_default_rally_point_and_never_stall_the_doorway() {
     let (mut t, _) = filled(10);

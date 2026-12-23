@@ -22,9 +22,9 @@ const GUARDS: [ObjectId; 1] = [ObjectId(8)];
 const EXIT: Vec2 = Vec2::new(1920.0, 608.0);
 /// The two Seekers are queued in this tick, with the four Recruits inside, and the rally point set.
 const TRAIN: Tick = secs(6.0);
-/// The tick each Seeker comes out in: the first 320 frames after the queue (the queue's tick the first), the other
-/// 320 after it.
-const OUT: [Tick; 2] = [TRAIN + 639, TRAIN + 1279];
+/// The tick each Seeker comes out in: the first 160 frames after the queue (the queue's tick the first), the other
+/// 160 after it.
+const OUT: [Tick; 2] = [TRAIN + 159, TRAIN + 319];
 /// The Seekers' rally point, on the ground west of the Junkyard, where they see nothing of player 2's.
 const RALLY: (i32, i32) = (24, 9);
 /// The two Seekers AttackMove onto player 2's infantry from this tick on.
@@ -63,11 +63,11 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 }
 
 /// Player 1's four Recruits (ids 2–5) go into its Junkyard (id 1) in tick 1; at [`TRAIN`] it sets its rally point west
-/// of it and queues two Seekers (`factions/cults/structures/junkyard.md > Placeholder stats`: 2 Recruits, 75 Space
-/// Crystals, 320 frames each), all its 150 Space Crystals, each of the two Recruits inside the longest of those left.
-/// Each comes out at its tick of [`OUT`], the first of its two Recruits, half inside the middle of side C and facing
-/// out of it, and drives to the rally point. At [`ATTACK`] the two AttackMove onto player 2's Militants (ids 6, 7) and
-/// the Guard (id 8) behind them: they kill the two Militants and the Guard.
+/// of it and queues two Seekers (`factions/cults/structures/junkyard.md > Placeholder stats`: 2 Recruits, 60 Space
+/// Crystals, 160 frames each), 120 of its 150 Space Crystals, each of the two Recruits inside the longest of those
+/// left. Each comes out at its tick of [`OUT`], the first of its two Recruits, half inside the middle of side C and
+/// facing out of it, and drives to the rally point. At [`ATTACK`] the two AttackMove onto player 2's Militants (ids 6,
+/// 7) and the Guard (id 8) behind them: they kill the two Militants and the Guard.
 /// Until [`TRAIN`] the Junkyard has the rally point it starts with, 3 grid units out of side C, which the
 /// game's own replaces. The second Seeker, the rally point taken by the first, parks at the free spot nearest it rather
 /// than stopping behind it (`sim/producers/park.rs`); the game is the same with the parking switched off
@@ -126,7 +126,11 @@ pub(crate) fn cults_vehicles() -> Game {
             if tick == TRAIN {
                 let inside: Vec<ObjectId> = sim.held_in(JUNKYARD).iter().map(|held| held.object.id).collect();
                 assert_eq!(inside.len(), RECRUITS.len(), "all went in");
-                assert_eq!(sim.player(P1).map(|p| p.crystals), Some(0), "paid");
+                assert_eq!(
+                    sim.player(P1).map(|p| p.crystals),
+                    Some(30),
+                    "paid (150 less the two Seekers' 120)"
+                );
                 INSIDE.set(inside);
             }
             let produced: Vec<ObjectId> = (sim.events().iter())
@@ -191,10 +195,10 @@ pub(crate) fn cults_vehicles() -> Game {
                 "both Seekers outlived the Guard"
             );
             HITS.with_borrow(|hits| {
-                assert!(hits.on_militants >= 28, "40 HP each, 3 a hit: {}", hits.on_militants);
+                assert!(hits.on_militants >= 16, "40 HP each, 5 a hit: {}", hits.on_militants);
                 assert!(
-                    hits.on_guards >= 60,
-                    "120 HP behind PointArmor 1, 2 a hit: {}",
+                    hits.on_guards >= 30,
+                    "120 HP behind PointArmor 1, 4 a hit: {}",
                     hits.on_guards
                 );
                 assert!(hits.on_the_move > 0, "the turrets fire on the move");

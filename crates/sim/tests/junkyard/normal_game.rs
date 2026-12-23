@@ -13,9 +13,9 @@ use super::*;
 /// and north-east of the Armory's, on open Plane west of the lake; its entrance, B, east, its exit, C, west.
 const JUNKYARD_SITE: TilePos = TilePos::new(17, 2);
 
-/// Whether player 1's Recruits' Construct menu would grey a Build of `kind` for its TechPrerequisite: the gate's verdict
-/// on the Build the panel probes (`conditions/probes.rs`: at the map's corner, unturned, the placement's own check left
-/// out), `Reject::Requires`.
+/// Whether player 1's Recruits' Construct menu would grey a Build of `kind` for its TechPrerequisite: the gate's
+/// verdict on the Build the panel probes (`conditions/probes.rs`: at the map's corner, unturned, the placement's own
+/// check left out), `Reject::Requires`.
 fn behind_a_requirement(sim: &Sim, kind: ObjectKind) -> Option<ObjectKind> {
     let recruit = (sim.objects()).find(|o| o.owner == Some(CULTS) && o.kind == RECRUIT)?;
     let build = Command::Order {
@@ -50,7 +50,7 @@ fn idle(sim: &Sim, kind: ObjectKind) -> Vec<ObjectId> {
 /// can't order before then: the gate refuses it for the missing Armory,
 /// and the Airstrip's and the Grease Pit's Builds for the missing Junkyard (`factions/cults/structures/airstrip.md`,
 /// `factions/cults/structures/grease_pit.md`: TechPrerequisite a Junkyard) until it is complete. Then two spare
-/// Recruits are ordered in, and the Junkyard trains a Seeker of them for 75 Space Crystals, which drives out of side
+/// Recruits are ordered in, and the Junkyard trains a Seeker of them for 60 Space Crystals, which drives out of side
 /// C.
 #[test]
 fn from_the_cults_start_an_armory_then_a_junkyard_then_a_seeker() {
@@ -109,7 +109,7 @@ fn from_the_cults_start_an_armory_then_a_junkyard_then_a_seeker() {
         }
         assert!(
             t.sim().tick() < built + 4000,
-            "two spare Recruits and 75 Space Crystals"
+            "two spare Recruits and 60 Space Crystals"
         );
         play(&mut t, &mut line);
     };

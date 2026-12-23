@@ -39,7 +39,8 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle,
-        // FixedTurnRadiusMovement as the Seeker, but with a lower ForwardMaxSpeed (`factions/cults/units/seeker.md`).
+        // `factions/cults/units/prayer_mobile.md`: FixedTurnRadiusMovement with a ForwardMaxSpeed of 96 su/s.
+        // Placeholder (Q0323): its turning radius, acceleration, braking and reverse are its own, not the Seeker's.
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 64.0,
             forward_acceleration: Some(per_sec2(256.0)),
@@ -132,26 +133,16 @@ mod tests {
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, false));
         let unit = def.unit.as_ref().unwrap();
         assert_eq!(unit.base, UnitBase::WheeledVehicle);
-        // The Seeker's FixedTurnRadiusMovement, with a ForwardMaxSpeed of 6.
-        let seekers = match ObjectKind::Seeker.def().unit.as_ref().unwrap().movement {
-            MovementAttrs::FixedTurnRadius {
-                minimum_turn_radius,
-                forward_acceleration,
-                reverse_acceleration,
-                reverse_max_speed,
-                deceleration,
-                ..
-            } => MovementAttrs::FixedTurnRadius {
-                minimum_turn_radius,
-                forward_acceleration,
-                forward_max_speed: 3.0,
-                reverse_acceleration,
-                reverse_max_speed,
-                deceleration,
-            },
-            other => panic!("the Seeker's is {other:?}"),
+        // Its own FixedTurnRadiusMovement: 3 su a tick forward (96 su/s).
+        let own = MovementAttrs::FixedTurnRadius {
+            minimum_turn_radius: 64.0,
+            forward_acceleration: Some(0.25),
+            forward_max_speed: 3.0,
+            reverse_acceleration: Some(0.125),
+            reverse_max_speed: 1.5,
+            deceleration: Some(0.25),
         };
-        assert_eq!(unit.movement, seekers, "as the Seeker, but ForwardMaxSpeed 6");
+        assert_eq!(unit.movement, own);
         assert_eq!((unit.turret, unit.attack, unit.worker), (None, None, None));
         assert_eq!(
             (

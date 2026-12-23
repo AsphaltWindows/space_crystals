@@ -24,8 +24,8 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     groupable: true,
-    sight_range: 6.0,
-    max_hp: Some(120.0),
+    sight_range: 8.0,
+    max_hp: Some(115.0),
     armor: Armor { point: 1.0 },
     // `factions/cults/structures/grease_pit.md > Welded Armor`.
     armor_upgrade: Some(ArmorUpgrade {
@@ -36,28 +36,28 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle,
         movement: MovementAttrs::FixedTurnRadius {
-            minimum_turn_radius: 64.0,
-            forward_acceleration: Some(per_sec2(256.0)),
-            forward_max_speed: per_sec(128.0),
-            reverse_acceleration: Some(per_sec2(128.0)),
-            reverse_max_speed: per_sec(48.0),
-            deceleration: Some(per_sec2(256.0)),
+            minimum_turn_radius: 72.0,
+            forward_acceleration: Some(per_sec2(288.0)),
+            forward_max_speed: per_sec(288.0),
+            reverse_acceleration: Some(per_sec2(384.0)),
+            reverse_max_speed: per_sec(256.0),
+            deceleration: Some(per_sec2(480.0)),
         },
         rugged_terrain_defense_bonus: None,
         turret: Some(TurretAttrs {
             turn_angle: 2.0 * PI,
-            turn_rate: per_sec(192.0 * PI / 180.0),
+            turn_rate: per_sec(240.0 * PI / 180.0),
         }),
         attack: Some(AttackAttrs {
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
             target_domain: TargetDomain::Universal,
             target_type: TargetType::SingleTarget,
-            damage: 3.0,
+            damage: 5.0,
             range: 4.0,
-            aim_ticks: secs(0.0625),
-            firing_ticks: secs(0.0625),
-            cooldown_ticks: secs(0.0625),
-            reload_ticks: secs(0.0625),
+            aim_ticks: secs(4.0 / 32.0),
+            firing_ticks: secs(2.0 / 32.0),
+            cooldown_ticks: secs(4.0 / 32.0),
+            reload_ticks: secs(6.0 / 32.0),
             // `factions/cults/structures/gunworks.md > Gun Tuning`.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::GunTuning,
@@ -72,7 +72,7 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
         suicide_charge: Some(SuicideChargeDef {
             gate: Tech::LastResort,
             targets: TargetDomain::Ground,
-            damage: 300.0,
+            damage: 250.0,
             radius: 64.0,
             blast: TargetDomain::Ground,
         }),
@@ -99,7 +99,7 @@ mod tests {
         let one = Armor { point: 1.0 };
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
-            (Some(120.0), None, one, 6.0)
+            (Some(115.0), None, one, 8.0)
         );
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, true));
         let unit = def.unit.as_ref().unwrap();
@@ -117,15 +117,17 @@ mod tests {
         };
         assert_eq!(
             (minimum_turn_radius, forward_max_speed, reverse_max_speed),
-            (64.0, 4.0, 1.5)
+            (72.0, 9.0, 8.0)
         );
         assert_eq!(
             (forward_acceleration, reverse_acceleration, deceleration),
-            (Some(0.25), Some(0.125), Some(0.25))
+            (Some(0.28125), Some(0.375), Some(0.46875))
         );
         let turret = unit.turret.expect("a turret");
         assert!((turret.turn_angle - 2.0 * PI).abs() < 1e-6, "360°");
-        assert!((turret.turn_rate.to_degrees() - 6.0).abs() < 1e-4, "6° a tick");
+        assert!((turret.turn_rate.to_degrees() - 7.5).abs() < 1e-4, "7.5° a tick");
+        // Its gunner turns to a target directly behind in 24 ticks, 0.75 s.
+        assert!((PI / turret.turn_rate - 24.0).abs() < 1e-3);
         let attack = unit.attack.expect("its machine gun");
         assert_eq!(
             attack.attack_type,
@@ -133,13 +135,13 @@ mod tests {
         );
         assert_eq!(
             (attack.target_domain, attack.target_type, attack.damage),
-            (TargetDomain::Universal, TargetType::SingleTarget, 3.0)
+            (TargetDomain::Universal, TargetType::SingleTarget, 5.0)
         );
         assert_eq!(
             (attack.range, attack.min_range, attack.projectile_speed),
             (4.0, 0.0, None)
         );
-        assert_eq!(timings(&attack), ((2, 2, 2, 2), 8), "one shot every 4 frames");
+        assert_eq!(timings(&attack), ((4, 2, 4, 6), 16), "one shot every 16 ticks");
         assert_eq!((unit.rugged_terrain_defense_bonus, unit.worker), (None, None));
         assert_eq!(
             (

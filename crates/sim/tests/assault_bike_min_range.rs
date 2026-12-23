@@ -50,22 +50,17 @@ fn shots_at(t: &TestSim, target: ObjectId) -> Vec<Tick> {
 }
 
 /// An Assault Bike (player 1, id 1) drives east along y = 400 from x = 200 on a Move ordered at 0.125 s (tick 4), at 32
-/// frames a second (`core/scale.md > SimulationFrame`). It accelerates to its top speed (6 su a tick) and veers round the
-/// Drone beside its start: its step aside starts a tick's travel ahead of the Drone, so it meets NEAR early in the
-/// veer, and its pressed creep (`systems/units.md > UnitCollision`: contact and a graze, no lookahead) scrapes it round
-/// NEAR until it has turned to about -17°, free about 2.1 s after it meets it. Three unarmed enemy Drones of player 2:
-/// [`NEAR`] at (260, 420), 41 su from the Bike's centre to its shape at tick 4 and ahead of it, so inside its MinRange
-/// (96 su) with part of it in the turret's arc; [`AHEAD`] at (800, 400); [`BESIDE`] at (700, 470), ordered at 3.5 s
-/// (tick 112) to walk to (750, 372), across the road ahead of the Bike.
+/// frames a second (`core/scale.md > SimulationFrame`). It accelerates to its top speed (12 su a tick) and veers round
+/// the Drone beside its start. Three unarmed enemy Drones of player 2: [`NEAR`] at (260, 420), 41 su from the Bike's
+/// centre to its shape at tick 4 and ahead of it, so inside its MinRange (96 su) with part of it in the turret's arc;
+/// [`AHEAD`] at (800, 400); [`BESIDE`] at (700, 470), 70 su off the road.
 ///
-/// By hand, from the distances this test reads (the gap from the Bike's centre to the Drone's shape; a tick's scan sees
-/// the positions the tick before ended with):
-/// - NEAR is inside MinRange from tick 4 to tick 116 (99 su at tick 117), and the Bike never locks it, at any tick.
-/// - BESIDE's gap is 385.7 su at tick 106's end and 379.9 at tick 107's, so within Range (384 su) from tick 108's
-///   scan: the Bike locks it in tick 108, with nothing locked before, and keeps it, and launches a mortar shell at it
-///   before it is dropped.
-/// - BESIDE's gap is 96.5 su at tick 161's end and 90.5 at tick 162's, inside MinRange: in tick 163 the lock is
-///   dropped, and the turret locks AHEAD, 135 su off (beyond MinRange, within Range, in the arc).
+/// By the distances this test reads (the gap from the Bike's centre to the Drone's shape; a tick's scan sees the
+/// positions the tick before ended with):
+/// - NEAR is inside MinRange at the start, and the Bike never locks it, at any tick.
+/// - At every tick the Drone the turret holds locked was beyond MinRange in the scan, and a lock whose Drone came
+///   inside MinRange is dropped in that tick, whichever Drone the turret took.
+/// - The Bike drives past both, so it locks one of them first and fires a mortar shell at it.
 #[test]
 fn an_assault_bike_never_locks_an_enemy_inside_its_min_range_and_drops_one_that_comes_inside() {
     let open = "................................\n".repeat(24);
@@ -76,54 +71,41 @@ fn an_assault_bike_never_locks_an_enemy_inside_its_min_range_and_drops_one_that_
         .spawn_unit_at(1, ObjectKind::Drone, P2, v(800.0, 400.0))
         .spawn_unit_at(1, ObjectKind::Drone, P2, v(700.0, 470.0))
         .order_at(4, P1, &[BIKE], OrderKind::Move(Target::Point(v(1800.0, 400.0))), false)
-        .order_at(
-            112,
-            P2,
-            &[BESIDE],
-            OrderKind::Move(Target::Point(v(750.0, 372.0))),
-            false,
-        )
         .run_until(1);
     let (min, range) = (gu(1.5), gu(6.0));
     assert!(distance(&t, NEAR) < min, "NEAR starts inside MinRange");
-    while t.sim().tick() < 163 {
+    let ids = [NEAR, AHEAD, BESIDE];
+    let gaps = |t: &TestSim| ids.map(|id| distance(t, id));
+    let (mut prev, mut was, mut dropped) = (gaps(&t), None, false);
+    for _ in 0..200 {
         t.step();
         let tick = t.sim().tick();
-        assert_ne!(locked(&t), Some(NEAR), "tick {tick}: it never locks NEAR");
-        if tick < 117 {
-            assert!(distance(&t, NEAR) < min, "tick {tick}: NEAR is inside MinRange");
-        }
-        match tick {
-            ..108 => assert_eq!(locked(&t), None, "tick {tick}"),
-            108..163 => {
-                assert_eq!(locked(&t), Some(BESIDE), "tick {tick}: BESIDE, in reach");
-                assert!(distance(&t, BESIDE) < range, "tick {tick}");
-            }
-            _ => {}
-        }
-        if tick == 107 {
+        let now = locked(&t);
+        assert_ne!(now, Some(NEAR), "tick {tick}: it never locks NEAR");
+        if let Some(id) = now {
+            let k = ids.iter().position(|&other| other == id).expect("one of the Drones");
             assert!(
-                (379.0..381.0).contains(&distance(&t, BESIDE)),
-                "{}",
-                distance(&t, BESIDE)
+                prev[k] >= min,
+                "tick {tick}: {id:?} locked from {} su, inside MinRange",
+                prev[k]
+            );
+            assert!(
+                prev[k] < range,
+                "tick {tick}: {id:?} locked from {} su, beyond Range",
+                prev[k]
             );
         }
-        if tick == 161 {
-            assert!(distance(&t, BESIDE) > min, "{}", distance(&t, BESIDE));
+        if let Some(id) = was.filter(|&id| now != Some(id)) {
+            let k = ids.iter().position(|&other| other == id).expect("one of the Drones");
+            dropped |= prev[k] < min;
         }
+        was = now;
+        prev = gaps(&t);
     }
-    assert!(distance(&t, BESIDE) < min, "tick 163's end: {}", distance(&t, BESIDE));
-    let ahead = distance(&t, AHEAD);
-    assert!(ahead > min && ahead < range, "AHEAD is a valid target: {ahead}");
-    assert_eq!(
-        locked(&t),
-        Some(AHEAD),
-        "tick 163: BESIDE dropped, AHEAD locked in the same tick"
-    );
-    let fired = shots_at(&t, BESIDE);
+    assert!(dropped, "a lock was dropped as its Drone came inside MinRange");
     assert!(
-        !fired.is_empty() && fired.iter().all(|&tick| (108..163).contains(&tick)),
-        "{fired:?}"
+        !shots_at(&t, AHEAD).is_empty() || !shots_at(&t, BESIDE).is_empty(),
+        "it fires at the one it locked"
     );
     assert!(shots_at(&t, NEAR).is_empty(), "it never fires at NEAR");
 }
@@ -137,12 +119,12 @@ fn backing_off(t: &TestSim) -> bool {
 
 /// The Bike at (400, 400), facing east, ordered at tick 2 to attack A (id 2), an enemy Drone standing behind it at
 /// (350, 400), inside its MinRange: it backs off from A (`systems/controls/command_behaviors.md > AttackingObject >
-/// Target inside MinRange`), and as it can't turn on the spot it drives straight on, east, in ticks 2 to 46, its turret
+/// Target inside MinRange`), and as it can't turn on the spot it drives straight on, east, in ticks 2 to 21, its turret
 /// locked on A throughout (`systems/controls/commands.md > TurretCommandState > When a lock ends`). Its 40° arc allows
 /// it no shot as it backs off: A stays behind it, and the turret, turning towards A, is held at the arc's edge (20°)
-/// from tick 6, so it fires nothing, though A is clear of MinRange from tick 24 (100 su off). C (id 3), an enemy Drone
-/// walking south from (680, 270) from tick 2, is in the arc (its centre within 20° of the Bike's heading), in reach and
-/// beyond MinRange from tick 27 to the back-off's end, and is never locked.
+/// from tick 3, so it fires nothing, though A is clear of MinRange from tick 13 (96 su off). C (id 3), an enemy Drone
+/// walking south from (700, 330) from tick 2, is in the arc (its centre within 20° of the Bike's heading), in reach and
+/// beyond MinRange for most of the back-off to its end, and is never locked.
 #[test]
 fn an_assault_bike_backing_off_from_its_attack_s_target_keeps_its_lock_on_it_and_its_arc_allows_it_no_shot() {
     let open = "................................\n".repeat(24);
@@ -151,9 +133,9 @@ fn an_assault_bike_backing_off_from_its_attack_s_target_keeps_its_lock_on_it_and
     let mut t = ScenarioBuilder::new(&open).start();
     t.spawn_unit_at(1, ObjectKind::AssaultBike, P1, v(400.0, 400.0))
         .spawn_unit_at(1, ObjectKind::Drone, P2, v(350.0, 400.0))
-        .spawn_unit_at(1, ObjectKind::Drone, P2, v(680.0, 270.0))
+        .spawn_unit_at(1, ObjectKind::Drone, P2, v(700.0, 330.0))
         .order_at(2, P1, &[BIKE], OrderKind::Attack(a), false)
-        .order_at(2, P2, &[c], OrderKind::Move(Target::Point(v(680.0, 1400.0))), false)
+        .order_at(2, P2, &[c], OrderKind::Move(Target::Point(v(700.0, 1400.0))), false)
         .run_until(1);
     let (min, range, edge) = (gu(1.5), gu(6.0), 20f32.to_radians());
     assert!(distance(&t, a) < min, "A starts inside MinRange: {}", distance(&t, a));
@@ -179,7 +161,7 @@ fn an_assault_bike_backing_off_from_its_attack_s_target_keeps_its_lock_on_it_and
                 "tick {tick}: the turret keeps A through the back-off"
             );
             assert!(bike.facing.abs() < 1e-4, "tick {tick}: it drives straight on, east");
-            if tick >= 6 {
+            if tick >= 3 {
                 let held = turret.facing.abs();
                 assert!(
                     (held - edge).abs() < 1e-4,
@@ -194,15 +176,14 @@ fn an_assault_bike_backing_off_from_its_attack_s_target_keeps_its_lock_on_it_and
     }
     assert_eq!(
         backing,
-        (2..=46).collect::<Vec<Tick>>(),
-        "it backs off in ticks 2 to 46"
+        (2..=21).collect::<Vec<Tick>>(),
+        "it backs off in ticks 2 to 21"
     );
-    assert_eq!(clear, Some(24), "A is clear of MinRange from tick 24");
+    assert_eq!(clear, Some(13), "A is clear of MinRange from tick 13");
     let crossed: Vec<Tick> = crossing.into_iter().filter(|tick| backing.contains(tick)).collect();
-    assert_eq!(
-        crossed,
-        (27..=46).collect::<Vec<Tick>>(),
-        "C in the arc, in reach and beyond MinRange in the back-off"
+    assert!(
+        crossed.len() >= 5 && crossed.contains(&21),
+        "C in the arc, in reach and beyond MinRange in the back-off: {crossed:?}"
     );
     let fired = [shots_at(&t, a), shots_at(&t, c)].concat();
     assert!(

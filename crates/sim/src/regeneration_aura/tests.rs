@@ -215,7 +215,7 @@ fn an_overcharged_unit_regenerates_to_its_raised_maximum() {
     o.shields = Some(0.0);
     assert_eq!(gain_in_a_second(&mut t, NEAR), 6.0);
     t.run(TICKS_PER_SECOND * 15);
-    assert_eq!(shields(&t, NEAR), 90.0, "its 40 and the Overcharge's 50");
+    assert_eq!(shields(&t, NEAR), 70.0, "its 20 and the Overcharge's 50");
 }
 
 /// Saved and loaded, the field gives as before: nothing of it is saved.

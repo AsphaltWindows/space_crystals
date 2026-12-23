@@ -1,4 +1,5 @@
-//! The sim's tests of the behaviours, combat and vision: `docs/architecture/sim-scenarios-and-tests-setup.md > Sim scenarios and tests`.
+//! The sim's tests of the behaviours, combat and vision: `docs/architecture/sim-scenarios-and-tests-setup.md > Sim
+//! scenarios and tests`.
 
 mod approach;
 mod assault_bike_min_range;
@@ -26,6 +27,7 @@ mod fog_delay;
 mod infantry_damage;
 mod infantry_toughness;
 mod known_from_the_start;
+mod light_vehicle_numbers;
 #[path = "radar/main.rs"]
 mod radar;
 mod remembered_targets;

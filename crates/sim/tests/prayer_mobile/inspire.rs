@@ -193,7 +193,7 @@ fn a_militant_moves_and_attacks_faster_too_and_a_recast_restarts_the_10_s() {
         );
         assert_eq!(
             (top_speed(t, pm), top_speed(t, seeker), top_speed(t, theirs)),
-            (3.0, 4.0, 2.0)
+            (3.0, 9.0, 2.0)
         );
     };
     inspired(&t);

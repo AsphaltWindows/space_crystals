@@ -1,7 +1,7 @@
-//! Reverse: W drives it backwards at up to 1.5 su/tick, turning at |v| / r (`systems/controls/commands.md > Reverse`,
-//! `systems/controls/command_behaviors.md > ReversingToLocation`; the Seeker's ReverseMaxSpeed 1.5 su a tick and
-//! ReverseAcceleration 0.125 su a tick²). Only units that can back up take the order (CanReverse = true): the gate drops the others,
-//! and refuses it if none can.
+//! Reverse: W drives it backwards at up to 8 su/tick, turning at |v| / r (`systems/controls/commands.md > Reverse`,
+//! `systems/controls/command_behaviors.md > ReversingToLocation`; the Seeker's ReverseMaxSpeed 8 su a tick and
+//! ReverseAcceleration 0.375 su a tick²). Only units that can back up take the order (CanReverse = true): the gate
+//! drops the others, and refuses it if none can.
 
 use sc_sim::mover::Locomotion;
 use sc_sim::{Command, PlayerCommand, Reject};
@@ -14,7 +14,7 @@ fn reverse_to(t: &mut TestSim, tick: u32, ids: &[u32], to: Vec2) {
 }
 
 /// Runs unit 1 until its move ends, at most `ticks`, checking each tick that it backs up (it moves against its
-/// facing, or not at all) at 1.5 su a tick at most, turning by no more than its speed allows. Returns its moves.
+/// facing, or not at all) at 8 su a tick at most, turning by no more than its speed allows. Returns its moves.
 fn back_up(t: &mut TestSim, ticks: u32) -> Vec<Vec2> {
     let mut moves = Vec::new();
     for _ in 0..ticks {
@@ -38,10 +38,10 @@ fn back_up(t: &mut TestSim, ticks: u32) -> Vec<Vec2> {
     panic!("not there after {ticks} ticks: {:?}\n{}", t.mover(1), t.ascii(None));
 }
 
-/// Reverse to a point 300 su straight behind it: it backs up, 0.125 su a tick faster each tick up to 1.5, facing as it
+/// Reverse to a point 300 su straight behind it: it backs up, 0.375 su a tick faster each tick up to 8, facing as it
 /// did, brakes and stops on the point. Then a Move drives it forward again.
 #[test]
-fn a_seeker_backs_up_to_a_point_behind_it_at_1_5_su_a_tick() {
+fn a_seeker_backs_up_to_a_point_behind_it_at_8_su_a_tick() {
     let start = centre(15, 3);
     let mut t = flat(24, 6).spawn(SEEKER, Some(P1), SpawnAt::Point(start)).start();
     let goal = start - Vec2::new(300.0, 0.0);
@@ -51,8 +51,8 @@ fn a_seeker_backs_up_to_a_point_behind_it_at_1_5_su_a_tick() {
     assert_eq!(t.pos(1), goal);
     assert_eq!(facing(&t, 1), 0.0, "facing east as it did");
     let speeds: Vec<f32> = moves.iter().map(|d| -d.x).filter(|&s| s > 0.0).collect();
-    let ramp: Vec<f32> = (1..=12).map(|k| k as f32 * BACK_ACCEL).chain([BACK]).collect();
-    assert_eq!(&speeds[..13], ramp);
+    let ramp: Vec<f32> = (1..=21).map(|k| k as f32 * BACK_ACCEL).chain([BACK]).collect();
+    assert_eq!(&speeds[..22], ramp);
     // Forward again.
     let tick = t.sim().tick() + 1;
     move_to(&mut t, tick, &[1], start);
@@ -86,15 +86,16 @@ fn a_reverse_at_full_speed_brakes_first() {
     assert_eq!(t.mover(1).velocity, Vec2::new(TOP, 0.0));
     reverse_to(&mut t, 41, &[1], start);
     let mut moves = Vec::new();
-    for _ in 0..24 {
+    for _ in 0..STOP + 8 {
         let (d, turn) = step(&mut t, 1);
         assert_eq!(turn, 0.0);
         moves.push(d.x);
     }
-    let braking: Vec<f32> = (0..RAMP).rev().map(|k| k as f32 * ACCEL).collect();
-    assert_eq!(&moves[..RAMP], braking);
+    let mut braking: Vec<f32> = (1..STOP).map(|k| TOP - k as f32 * DECEL).collect();
+    braking.push(0.0);
+    assert_eq!(&moves[..STOP], braking);
     let backing: Vec<f32> = (1..=8).map(|k| -(k as f32) * BACK_ACCEL).collect();
-    assert_eq!(&moves[RAMP..], backing);
+    assert_eq!(&moves[STOP..], backing);
 }
 
 /// Only units that can back up take a Reverse: the Guard among the units keeps the order it had; given to Guards
