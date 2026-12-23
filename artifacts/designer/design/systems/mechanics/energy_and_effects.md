@@ -6,6 +6,7 @@ Three parts: **energy pools** (what casters spend), **cast archetypes** (how an 
 
 ## Energy pools
 - **Parameters**: MaxEnergy; starting energy; regeneration (a flat rate per second, or per unit inside, e.g. per Recruit in a Shrine, with none when empty).
+- **One base regeneration for every unit** (user, 2026-12-23): "all energy regeneration should be the same": every unit with energy regenerates **0.75 per second** (0.9375 with its faction's max-energy upgrade), Cults and Colonists alike (the Disciple and Prayer-mobile were 0.5). Timed boosts (the Shrine's Empowerment) add on top. The **Shrine** (a structure) regenerates per Recruit inside, open whether it stays so.
 - **Regeneration continues while channelling** (user, 2026-11-26; Q0113).
 - A pool can be **boosted** by a timed effect (e.g. a regeneration buff adds to the rate).
 - **Max-energy upgrades raise regeneration too** (user, 2026-12-16): **for every energy user**, any research that raises a pool's MaxEnergy by 25% also raises its **regeneration by 25%**. This is a general rule and covers future energy users and upgrades too. Today the energy users are the Disciple, Prayer-mobile, Shrine, Psion, Transporter and Shield Battery, all covered by Fervor, Power Cells or Psionic Resonance (200 → 250); GDO and the Syndicate have none. Designer reading: it multiplies the pool's **own base rate** (for the Shrine, the per-Recruit rate), not timed boosts such as Empowerment's +1 per second.
