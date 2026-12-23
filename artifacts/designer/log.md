@@ -3338,3 +3338,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-23 0932: Shadebringer 175 SC, 20 s; Vehicle Assembly list fixed (Bike 150/15 s). Shadebringer numbers pass DONE except per-level upgrade (Armored Chassis +1) and hotkeys.
 - 2026-12-23 0933: Shadebringer refill 10/s and Armored Chassis +1 kept. Shadebringer DONE.
 - 2026-12-23 0934: Twister movement: 240, radius 128, 1.0 s up, 0.5 s stop, reverse 192 in 0.5 s. Role question (A AA / B minelayer / C both) asked, not answered.
+- 2026-12-23 0935: Twister role (AA vs fast aircraft; Raptor's arc/aim weak vs fast air), look (Wirbelwind-inspired turret, APC body), lore (GDO-sanctioned, private contractors). Q0334 arrived, noted.
