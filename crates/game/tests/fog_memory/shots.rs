@@ -42,7 +42,7 @@ fn assert_spans(got: &[(f32, f32)], want: &[(f32, f32)], what: &str) {
 /// 2's Peacekeeper on the high ground (tile (14, 2), level 1) shoots player 1's victim (a Lancer, SightRange 6) on
 /// (9.22, 2.5), [`VICTIM_GAP`] grid units west of it, from beyond player 1's sight (5 grid units up to level 1, to the
 /// shooter's edge: 5.28 − 0.19 is over 5) but within its own range (5 grid units down to level 0, to the victim's
-/// edge: 5.28 − 0.375 is under 5). The shooter is revealed to player 1, drawn and selectable, until `REVEAL_TICKS`
+/// edge: 5.28 − 0.656 is under 5). The shooter is revealed to player 1, drawn and selectable, until `REVEAL_TICKS`
 /// after its last shot: its first, as player 2 stops it then. A revealed attacker's shots appear only from the edge
 /// of the player's vision: player 1 sees that shot come out of the fog at the east edge of tile (13, 2), 0.5 / 5.28
 /// of the way, though the shooter it came from shows. With the fog off, and to player 2, the shot shows whole.

@@ -81,15 +81,16 @@ fn spawn_unit(app: &mut App, owner: PlayerId, x: i32, y: i32) {
     spawn_kind(app, ObjectKind::Peacekeeper, owner, x, y);
 }
 
-/// The unit shot at: a Lancer (SightRange 6, a 48 × 32 su vehicle), so that its shooter stays in the fog. An infantry
-/// unit sees 7 grid units, further than any infantry shooter but a Rocketman reaches, even from level 1 down to level 0
-/// (`systems/units.md > Infantry relationships > Base range and speed tiers`); the Lancer sees 6, 5 up to level 1.
+/// The unit shot at: a Lancer (SightRange 6, a near-ellipse 84 su long and 60 su wide), so that its shooter stays in
+/// the fog. An infantry unit sees 7 grid units, further than any infantry shooter but a Rocketman reaches, even from
+/// level 1 down to level 0 (`systems/units.md > Infantry relationships > Base range and speed tiers`); the Lancer sees
+/// 6, 5 up to level 1.
 const VICTIM: ObjectKind = ObjectKind::Lancer;
 /// How far west of a Peacekeeper's centre (on the high ground) [`spawn_victim`] puts the victim, in grid units. Sight
 /// and Range are measured from the eye's or the shooter's centre to the other's edge (`core/vision.md > Visible >
 /// Objects seen by their edge`): the Peacekeeper's edge (a 24 su square, 0.19 grid units) is beyond the victim's
-/// sight (5 up to level 1: 5.28 less 0.19 is over 5) and the victim's edge (0.375) within the Reinforced Barrels'
-/// range (5 down to level 0: 5.28 less 0.375 is under 5).
+/// sight (5 up to level 1: 5.28 less 0.19 is over 5) and the victim's edge (0.656, half its 84 su length, along its
+/// facing) within the Reinforced Barrels' range (5 down to level 0: 5.28 less 0.656 is under 5).
 const VICTIM_GAP: f32 = 5.28;
 
 /// A [`VICTIM`] of player 1's at the x of `x` grid units on the centre line of row 2, in the next tick.
