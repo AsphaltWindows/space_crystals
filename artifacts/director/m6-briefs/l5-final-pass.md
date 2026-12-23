@@ -93,3 +93,6 @@ At most 18 lines:
 - the tests left failing or ignored, and why;
 - the checks;
 - your commit's hash.
+
+## Decided later by message (these stand over anything above)
+- **On the goldens left red** (2026-12-23 16:55): carrier and supplies are part of goal 2, not faults (the Raptor surviving and the Agent's third run are the line's rules at work): re-derive their scene checks from those causes and record them. Sludge, transport and prayer_mobile are listed as faults, not recorded, no code changed; each traced to its cause (the tick, the unit, the rule or code path): why prayer_mobile's two Recruits go 5 tiles past their Move, where sludge's slowed Peacekeeper's 5.77 su step comes from, why transport's Enter drives it away and where it stops. The 5-Agent facing layout's test stays as it is; report whether ordering a second Agent of the group away frees the rest (one quick run).
