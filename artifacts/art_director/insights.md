@@ -166,6 +166,9 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 - **Label comparison columns and confirm picks back** (2026-12-23): on an options sheet the user can take the reference column for an option. Mark it "for comparison, not an option", put it apart from the options, and when the user picks a code, confirm it back with a one-line description ("GH1, the angular cowl with the visor band?").
 - **Views drift from a small concept** (2026-12-23): the Agent's head was about 60 px across in the 512 px concept; the views blew its blur up into goggles and a filter, the model followed, and every stage looked fine against the one before. Put an enlarged crop of the concept beside every view and model at each approval, and compare against the painting, not only the previous stage.
 
+- **Colonist deaths: one symbolic base, a per-unit effect** (2026-12-23): on the back, arms out, the limbs seemingly disconnected, sinking into a pool of blue liquid ("something more symbolic and representative"); the Legionnaire's sabre stays lit, the Slinger burns (his antimatter generator), the Psion evaporates. Clean separations, not gore.
+- **Weapon strikes in pairs** (2026-12-23): "for sword animation I think we need 2 different ones and we should sequence them randomly" (hand-off 0008 asks for animation variants).
+
 ## Provisional stage (look development only, until the asset contract exists)
 
 `art/studies/0001_faction_identity/stage.py`:
