@@ -94,3 +94,12 @@ At most 14 lines: the Silhouettes; decisions 1 to 4 (files, functions; how `Body
      - `sim_movement`'s ignored `oriented/soak.rs` Hands of Heaven test.
   6. The checks: fmt, clippy, comment lines at most 120, and a workspace run whose failures outside the vehicles are listed, not touched (other agents settle those on the line). The goldens are recorded once at the end of the line: never re-record one.
 - **Report** (at most 15 lines): the 56 su numbers; the rebase's conflicts and how each was kept; each vehicle test settled (re-derived, fixed, un-ignored) or left and why; the soak's trace if it still jams; the checks; your commit's hash.
+
+## Round 4, decided by message (stands over anything above)
+On the combined code (your commit rebased onto the line), in this order:
+1. Commit the rebased state at once (`WIP VS1b: …` until done), then amend after each step.
+2. The Bike's right-angle bound.
+3. The two scrape regressions, every angle and the cliff corner. They passed before the rebase, so the combination broke them. Check first the `stuck` last-resort line dropped from `follow.rs` in the rebase, then the line's turn waypoints meeting your back-off.
+4. `factory::exit`'s Raptor 4, then `junkyard::parking`'s Seeker 4.
+5. The re-derivations (`hand_of_heaven::hull`, the approach tests, `transport::surfacing`), as far as you get.
+**Out of your scope**, each traced in your report: the soak's jams, the mixed groups' destinations, the airfield's hover unit, and the infantry's and the Drone's failures. The line's slices and a fix pass take them. If your context runs short, amend what you have and report the rest as a map.
