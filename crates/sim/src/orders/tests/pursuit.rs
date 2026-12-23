@@ -619,7 +619,9 @@ fn a_pursuer_whose_way_bends_does_not_alternate_setting_off_and_halting() {
     }
     let chaser = ObjectKind::Seeker;
     let factor = half_speed_of(chaser);
-    let (from, to) = (Vec2::new(608.0, 288.0), Vec2::new(870.0, 288.0));
+    // The prey's near side 10 su east of the wall (x 768 to 832), 842 − 608 = 234 su from the chaser's centre: in its
+    // Range of 4 grid units.
+    let (from, to) = (Vec2::new(608.0, 288.0), Vec2::new(842.0 + 44.0, 288.0));
     let mut t = ScenarioBuilder::new(&map).start();
     t.without_auto_targeting()
         .spawn_unit_at(1, chaser, P1, from)

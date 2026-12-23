@@ -284,7 +284,9 @@ fn one_vehicle_boards_alone() {
 }
 
 /// Shoot it down loaded: the passengers die. Player 2's Raptors, which hit air,
-/// shoot it down in flight with two aboard; both die with it.
+/// shoot it down in flight with two aboard; both die with it. The four stand 270 su west of it, facing east (as a
+/// unit spawns) and 80 su apart: within their Range of 5 grid units of it and their turrets' arc of 60° either side,
+/// they fire without turning round.
 #[test]
 fn shot_down_while_loaded_everyone_aboard_dies() {
     let mut t = chopper_and(PEACEKEEPER, 2);
@@ -296,7 +298,7 @@ fn shot_down_while_loaded_everyone_aboard_dies() {
     let now = t.sim().tick();
     let raptors: Vec<ObjectId> = (first..first + 4).map(id).collect();
     for k in 0..4 {
-        let at = SpawnAt::Point(Vec2::new(900.0, 450.0 + 80.0 * k as f32));
+        let at = SpawnAt::Point(Vec2::new(HOVER.x - 270.0, 450.0 + 80.0 * k as f32));
         t.debug_at(
             now + 1,
             sc_sim::DebugCommand::Spawn {

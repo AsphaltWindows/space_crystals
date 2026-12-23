@@ -67,11 +67,10 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 /// Crystals, 160 frames each), 120 of its 150 Space Crystals, each of the two Recruits inside the longest of those
 /// left. Each comes out at its tick of [`OUT`], the first of its two Recruits, half inside the middle of side C and
 /// facing out of it, and drives to the rally point. At [`ATTACK`] the two AttackMove onto player 2's Militants (ids 6,
-/// 7) and the Guard (id 8) behind them: they kill the two Militants and the Guard.
-/// Until [`TRAIN`] the Junkyard has the rally point it starts with, 3 grid units out of side C, which the
-/// game's own replaces. The second Seeker, the rally point taken by the first, parks at the free spot nearest it rather
-/// than stopping behind it (`sim/producers/park.rs`); the game is the same with the parking switched off
-/// (`Production::parking_radius_gu` 0).
+/// 7) and the Guard (id 8) behind them: they kill the two Militants and the Guard. Until [`TRAIN`] the Junkyard has the
+/// rally point it starts with, 3 grid units out of side C, which the game's own replaces. The second Seeker, the rally
+/// point taken by the first, parks at the free spot nearest it rather than stopping behind it
+/// (`sim/producers/park.rs`).
 pub(crate) fn cults_vehicles() -> Game {
     let mut builder =
         ScenarioBuilder::new(&open(40, 18)).spawn(ObjectKind::Junkyard, Some(P1), SpawnAt::Tile(TilePos::new(30, 8)));

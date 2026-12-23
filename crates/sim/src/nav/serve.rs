@@ -6,7 +6,7 @@ use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
 use super::los::clamp_to_clear;
-use super::{Nav, NavClass, NavCounters, NavGrid, Search, los, smooth_avoiding};
+use super::{Nav, NavClass, NavCounters, NavGrid, Search, los, segment_avoids, smooth_avoiding};
 use crate::hash::{StateHash, StateHasher};
 use crate::ids::ObjectId;
 use crate::ruleset::rules;
@@ -70,7 +70,7 @@ impl StateHash for Path {
 pub enum PathFail {
     /// No grid was built for the request's class and size class.
     NoGrid,
-    /// The unit isn't on a passable tile (or its position is off the map or not finite).
+    /// The unit has no passable anchor to plan from ([`plan_start`]), or its position is off the map or not finite.
     StartBlocked,
     /// The avoid tiles cut every route (`docs/movement.md > 5.3`: the only search that can fail).
     Avoided,
@@ -94,7 +94,10 @@ pub struct ServeOutput {
     pub counters: NavCounters,
 }
 
-/// A goal the unit can stand on: its tile, the point, and whether it was retargeted.
+/// A goal the unit can stand on: its tile, the point, and whether it was retargeted. As a start is resolved
+/// ([`plan_start`]): the goal's anchor tile when it is in `component`; else the anchor in it among the blocks that
+/// cover the goal's tile, nearest the goal first, the goal kept as near as the box fits within it; else, retargeted,
+/// the centre of the component's tile nearest the goal's (`NavGrid::nearest_in_component`).
 fn resolve_goal(grid: &NavGrid, component: u32, half: Vec2, goal: Vec2) -> (TilePos, Vec2, bool) {
     let wanted = if goal.is_finite() {
         grid.tile_of(goal)
@@ -104,15 +107,136 @@ fn resolve_goal(grid: &NavGrid, component: u32, half: Vec2, goal: Vec2) -> (Tile
     if grid.component(wanted) == Some(component) {
         return (wanted, clamp_to_clear(grid, half, wanted, goal), false);
     }
+    if goal.is_finite()
+        && let Some(tile) = covering(grid, goal).find(|&t| grid.component(t) == Some(component))
+    {
+        return (tile, clamp_to_clear(grid, half, tile, goal), false);
+    }
     let tile = grid
         .nearest_in_component(component, wanted)
         .expect("the component exists");
     (tile, grid.center(tile), true)
 }
 
-/// The component a unit at `start` is in.
-fn start_component(grid: &NavGrid, start: Vec2) -> Option<u32> {
+/// The component of the anchor tile a unit at `start` stands on, if that is passable: the members of a shared field.
+fn anchor_component(grid: &NavGrid, start: Vec2) -> Option<u32> {
     start.is_finite().then(|| grid.component(grid.tile_of(start))).flatten()
+}
+
+/// The anchor tiles of the blocks of `grid`'s size class that cover the tile `p` lies on (one for size class 1),
+/// the one whose centre is nearest `p` first, ties by tile index. `p` is finite.
+fn covering(grid: &NavGrid, p: Vec2) -> impl Iterator<Item = TilePos> {
+    let tile = TilePos::containing(p);
+    let size = i32::from(grid.size());
+    let mut anchors: Vec<(f32, u32, TilePos)> = (0..size * size)
+        .map(|i| TilePos::new(tile.x - i % size, tile.y - i / size))
+        .filter_map(|t| Some((grid.center(t).distance_squared(p), grid.index(t)?, t)))
+        .collect();
+    anchors.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+    anchors.into_iter().map(|(_, _, t)| t)
+}
+
+/// Where a path from `start` begins on its grid ([`plan_start`]).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub struct Start {
+    /// The anchor tile the search starts from.
+    pub tile: TilePos,
+    /// Its component.
+    pub component: u32,
+    /// Its centre when the unit stands on no block of its own tile: the path's first leg goes straight there.
+    pub via: Option<Vec2>,
+}
+
+/// Where a unit at `start` plans from (`docs/movement.md > 5.3`), so that a unit standing where its outline fits can:
+/// its anchor tile ([`NavGrid::tile_of`]) when that is passable; else the passable anchor among the blocks of its
+/// size class that cover the tile it stands on, the one whose centre is nearest it first (ties by tile index); else
+/// the nearest passable anchor whose centre it reaches in a straight line, the segment crossing no solid tile and no
+/// tile of `avoid`, its path's first leg then straight to that centre. `None` when there is none, or `start` is off
+/// the map or not finite. A blocked goal is resolved alike ([`resolve_goal`]).
+pub fn plan_start(grid: &NavGrid, start: Vec2, avoid: &[TilePos]) -> Option<Start> {
+    if !start.is_finite() || !grid.in_bounds(TilePos::containing(start)) {
+        return None;
+    }
+    let on = |tile: TilePos| {
+        grid.component(tile).map(|component| Start {
+            tile,
+            component,
+            via: None,
+        })
+    };
+    let anchor = grid.tile_of(start);
+    if let Some(start) = on(anchor) {
+        return Some(start);
+    }
+    if let Some(start) = covering(grid, start).find_map(on) {
+        return Some(start);
+    }
+    // The rings of anchors round its own, each at least `ring - ½` tiles from `start` (which lies within half a tile
+    // of its anchor's centre on each axis), until none can be nearer than the nearest found.
+    let reaches = |centre: Vec2| los(grid, Vec2::ZERO, start, centre) && segment_avoids(start, centre, avoid);
+    let mut best: Option<(f32, u32, TilePos)> = None;
+    let rings = grid.width().max(grid.height()) as i32;
+    for ring in 1..=rings {
+        let nearest = (ring as f32 - 0.5) * crate::units::SU_PER_GU;
+        if best.is_some_and(|(d2, _, _)| d2 < nearest * nearest) {
+            break;
+        }
+        let mut candidates: Vec<(f32, u32, TilePos)> = (-ring..=ring)
+            .flat_map(|d| {
+                [
+                    TilePos::new(anchor.x + d, anchor.y - ring),
+                    TilePos::new(anchor.x + d, anchor.y + ring),
+                    TilePos::new(anchor.x - ring, anchor.y + d),
+                    TilePos::new(anchor.x + ring, anchor.y + d),
+                ]
+            })
+            .filter(|&t| grid.component(t).is_some())
+            .filter_map(|t| Some((grid.center(t).distance_squared(start), grid.index(t)?, t)))
+            .collect();
+        candidates.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        candidates.dedup_by_key(|c| c.1);
+        for candidate in candidates {
+            if best.is_some_and(|b| (b.0, b.1) <= (candidate.0, candidate.1)) {
+                break;
+            }
+            if reaches(grid.center(candidate.2)) {
+                best = Some(candidate);
+                break;
+            }
+        }
+    }
+    let (_, _, tile) = best?;
+    Some(Start {
+        tile,
+        component: grid.component(tile)?,
+        via: Some(grid.center(tile)),
+    })
+}
+
+/// The component a unit at `start` plans in ([`plan_start`]).
+pub fn start_component(grid: &NavGrid, start: Vec2) -> Option<u32> {
+    plan_start(grid, start, &[]).map(|start| start.component)
+}
+
+/// The waypoints from `start` along `tiles` to `goal`, smoothed: from `start` itself, or, with a [`Start::via`], first
+/// straight to it and smoothed from there.
+fn waypoints(
+    grid: &NavGrid,
+    half: Vec2,
+    start: Vec2,
+    from: Start,
+    tiles: &[TilePos],
+    goal: Vec2,
+    avoid: &[TilePos],
+) -> Vec<Vec2> {
+    match from.via {
+        None => smooth_avoiding(grid, half, start, tiles, goal, avoid),
+        Some(via) => {
+            let mut points = vec![start];
+            points.extend(smooth_avoiding(grid, half, via, tiles, goal, avoid));
+            points
+        }
+    }
 }
 
 /// One unit's path from `start` to `goal`: retarget an unreachable goal, A\*, then smooth
@@ -125,14 +249,15 @@ pub fn find_path(
     goal: Vec2,
     avoid: &[TilePos],
 ) -> Result<Path, PathFail> {
-    let component = start_component(grid, start).ok_or(PathFail::StartBlocked)?;
-    let (goal_tile, goal, retargeted) = resolve_goal(grid, component, half, goal);
+    let from = plan_start(grid, start, avoid).ok_or(PathFail::StartBlocked)?;
+    let (goal_tile, goal, retargeted) = resolve_goal(grid, from.component, half, goal);
+    search.set_room(super::turning_room(half * 2.0, grid.size()));
     let tiles = search
-        .astar(grid, grid.tile_of(start), goal_tile, avoid)
+        .astar(grid, from.tile, goal_tile, avoid)
         .ok_or(PathFail::Avoided)?
         .tiles;
     Ok(Path {
-        waypoints: smooth_avoiding(grid, half, start, &tiles, goal, avoid),
+        waypoints: waypoints(grid, half, start, from, &tiles, goal, avoid),
         retargeted,
     })
 }
@@ -148,11 +273,12 @@ pub fn find_path_within(
     goal: Vec2,
     max_cost: u32,
 ) -> Result<Option<Path>, PathFail> {
-    let component = start_component(grid, start).ok_or(PathFail::StartBlocked)?;
-    let (goal_tile, goal, retargeted) = resolve_goal(grid, component, half, goal);
-    let tiles = search.astar_within(grid, grid.tile_of(start), goal_tile, &[], max_cost);
+    let from = plan_start(grid, start, &[]).ok_or(PathFail::StartBlocked)?;
+    let (goal_tile, goal, retargeted) = resolve_goal(grid, from.component, half, goal);
+    search.set_room(super::turning_room(half * 2.0, grid.size()));
+    let tiles = search.astar_within(grid, from.tile, goal_tile, &[], max_cost);
     Ok(tiles.map(|path| Path {
-        waypoints: smooth_avoiding(grid, half, start, &path.tiles, goal, &[]),
+        waypoints: waypoints(grid, half, start, from, &path.tiles, goal, &[]),
         retargeted,
     }))
 }
@@ -270,7 +396,9 @@ fn field_members(
     let (Some(group), true) = (request.group, request.avoid.is_empty()) else {
         return None;
     };
-    let component = start_component(grid, request.start)?;
+    // Members share the field's costs, the room each needs to turn among them.
+    let room = |request: &PathRequest| super::turning_room(request.half * 2.0, grid.size());
+    let component = anchor_component(grid, request.start)?;
     let anchor_tile = if group.anchor.is_finite() {
         grid.tile_of(group.anchor)
     } else {
@@ -299,7 +427,8 @@ fn field_members(
             && other.group.is_some_and(|g| g.id == group.id)
             && other.avoid.is_empty()
             && (other.class, other.size.max(1)) == (grid.class(), grid.size())
-            && start_component(grid, other.start) == Some(component)
+            && room(other) == room(request)
+            && anchor_component(grid, other.start) == Some(component)
     });
     members.extend(others.filter_map(member));
     Some((anchor, members))
@@ -321,6 +450,7 @@ fn field_paths(
         .iter()
         .map(|member| grid.tile_of(requests[member.index].start))
         .collect();
+    search.set_room(super::turning_room(requests[members[0].index].half * 2.0, grid.size()));
     search.field_to(grid, anchor, &starts);
     let mut legs = BTreeMap::new();
     members
@@ -446,5 +576,37 @@ mod tests {
             }
             assert!(paths > 10 && !legs.is_empty(), "seed {seed}");
         }
+    }
+
+    /// [`plan_start`] for a unit of size class 2 whose anchor's block isn't passable: the block covering its tile whose
+    /// centre is nearest it; with none, the nearest anchor whose centre it reaches in a straight line, its first leg.
+    #[test]
+    fn a_unit_plans_from_a_block_that_covers_it_or_else_the_nearest_it_reaches() {
+        let grid_of = |rows: [&str; 8]| {
+            let map = Map::from_ascii(&rows.join("\n")).unwrap();
+            NavGrid::build(&map, NavClass::Ground, 2, &[], NavRules::default())
+        };
+        let open = "........";
+        // A cliff on tile (4, 4) blocks the block of anchor (3, 3), a unit's at (246, 246). Of the blocks covering its
+        // tile, (3, 3), those of (3, 2) and (2, 3) have their centres nearest it, at (256, 192) and (192, 256): (3, 2)
+        // by its index.
+        let grid = grid_of([open, open, open, open, "....c...", open, open, open]);
+        let start = plan_start(&grid, Vec2::new(246.0, 246.0), &[]).expect("a covering block");
+        assert_eq!((start.tile, start.via), (TilePos::new(3, 2), None));
+        // Cliffs on (0, 0), (2, 0), (0, 2) and (2, 2) block every block covering tile (1, 1): a unit at (110, 100)
+        // plans from anchor (3, 1), whose centre (256, 128) is the nearest it reaches, √22100 su off ((3, 0)'s is
+        // √22612); with tile (2, 1) to avoid, which both legs cross, from (1, 3)'s (128, 256), √24660 off.
+        let grid = grid_of(["c.c.....", open, "c.c.....", open, open, open, open, open]);
+        let at = Vec2::new(110.0, 100.0);
+        let start = plan_start(&grid, at, &[]).expect("a block in reach");
+        assert_eq!(
+            (start.tile, start.via),
+            (TilePos::new(3, 1), Some(Vec2::new(256.0, 128.0)))
+        );
+        let start = plan_start(&grid, at, &[TilePos::new(2, 1)]).expect("a block in reach");
+        assert_eq!(
+            (start.tile, start.via),
+            (TilePos::new(1, 3), Some(Vec2::new(128.0, 256.0)))
+        );
     }
 }

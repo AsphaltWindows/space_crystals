@@ -215,7 +215,7 @@ pub(crate) fn serve(
                     aimed_at.push((o.id, at));
                     // The nearest point to it the unit can stand on: a structure's own tiles are blocked.
                     plan.and_then(|(_, grid)| {
-                        let component = grid.component(grid.tile_of(start))?;
+                        let component = nav::plan_start(grid, start, &mover.avoid_tiles)?.component;
                         nav::reachable_point(grid, component, silhouette / 2.0, at)
                     })
                     .unwrap_or(at)

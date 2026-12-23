@@ -260,14 +260,15 @@ fn it_cannot_attack_aircraft() {
     assert_eq!(hits(&t).iter().filter(|&&(_, a, tg, _)| (a, tg) == (1, 2)).count(), 0);
 }
 
-/// A Psion (1) of player 1 with two Raptors (2, 3) of player 2 (Gdo) within Disable's reach: the energy tests' field.
+/// A Psion (1) of player 1 with two Raptors (2, 3) of player 2 (Gdo) within Disable's reach, 70 su apart: the energy
+/// tests' field.
 fn caster() -> TestSim {
     let mut t = ScenarioBuilder::new(&flat())
         .faction(P1, Faction::Colonists)
         .faction(P2, Faction::Gdo)
         .spawn(Psion, Some(P1), point(600.0, 400.0))
         .spawn(ObjectKind::Raptor, Some(P2), point(680.0, 400.0))
-        .spawn(ObjectKind::Raptor, Some(P2), point(680.0, 440.0))
+        .spawn(ObjectKind::Raptor, Some(P2), point(680.0, 470.0))
         .start();
     t.without_auto_targeting();
     t

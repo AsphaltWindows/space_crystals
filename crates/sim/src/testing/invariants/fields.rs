@@ -121,7 +121,9 @@ mod tests {
     use crate::testing::ScenarioBuilder;
 
     /// Player 1's Shield Battery (1), its Lancer (2) beside it and its Talon (4) above it, and player 2's Lancer (3)
-    /// beside it, the Lancers and the Talon damaged, a tick in.
+    /// beside it, the Lancers and the Talon damaged, a tick in. The Battery's 64 × 48 reaches 32 su east of its centre,
+    /// the Lancers' 84 × 60 boxes 42 su along and 30 across: player 1's Lancer stands 22 su east of it, 96 from its
+    /// centre, player 2's 10 su south of it.
     fn game() -> Sim {
         let builder = ScenarioBuilder::new(&"..........\n".repeat(8))
             .spawn(
@@ -132,7 +134,7 @@ mod tests {
             .spawn(
                 ObjectKind::Lancer,
                 Some(PlayerId(1)),
-                SpawnAt::Point(Vec2::new(176.0, 112.0)),
+                SpawnAt::Point(Vec2::new(208.0, 112.0)),
             )
             .spawn(
                 ObjectKind::Lancer,

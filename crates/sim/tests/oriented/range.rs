@@ -1,6 +1,6 @@
 //! Range to a turned target (`systems/combat.md > AttackAttributes > Range Measurement`): edge to edge, using the
-//! rotated shape. A Seeker facing north is 40 su wide and 56 su long; the box it has facing east would be 56 wide and
-//! 40 long. A Militant (Range 3 grid units, 192 su; 24 su square) on Hold fires at it from 3 grid units off either side
+//! rotated shape. A Seeker facing north is 60 su wide and 88 su long; the box it has facing east would be 88 wide and
+//! 60 long. A Militant (Range 3 grid units, 192 su; 24 su square) on Hold fires at it from 3 grid units off either side
 //! of the turned shape, and not from 6 su further, where off its long side it would still reach the box facing east.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -83,8 +83,8 @@ fn measured(t: &TestSim) -> (f32, bool) {
     (gap, combat::can_attack_now(sim.map(), sim.vision(), militant, seeker))
 }
 
-/// Off its long side, east of it: the side runs 20 su east of its centre. 3 grid units off it the Militant fires; 6 su
-/// further it doesn't, though the box the Seeker has facing east, 8 su wider on that side, would be in range.
+/// Off its long side, east of it: the side runs 30 su east of its centre. 3 grid units off it the Militant fires; 6 su
+/// further it doesn't, though the box the Seeker has facing east, 14 su wider on that side, would be in range.
 #[test]
 fn a_militant_fires_at_a_turned_seeker_from_3_grid_units_off_its_long_side() {
     let east = Vec2::new(1.0, 0.0);
@@ -95,7 +95,7 @@ fn a_militant_fires_at_a_turned_seeker_from_3_grid_units_off_its_long_side() {
     let (t, ticks) = attacks_on_a_seeker_facing_north(|seeker| off(seeker, east, gu(3.0) + 6.0));
     let (gap, may) = measured(&t);
     assert!((gap - (gu(3.0) + 6.0)).abs() < 1e-3, "{gap}");
-    let facing_east = Shape::rect(AT, Vec2::new(28.0, 20.0));
+    let facing_east = Shape::rect(AT, Vec2::new(44.0, 30.0));
     let militant = Shape::of(t.sim().object(MILITANT).unwrap());
     assert!(
         militant.range_to(&facing_east) < gu(3.0),
@@ -104,8 +104,8 @@ fn a_militant_fires_at_a_turned_seeker_from_3_grid_units_off_its_long_side() {
     assert!(!may && ticks.is_empty(), "{ticks:?}");
 }
 
-/// Off its short side, north of it: the side runs 28 su north of its centre. 3 grid units off it the Militant fires,
-/// though from the box the Seeker has facing east, 8 su shorter on that side, it would be out of range; 6 su further
+/// Off its short side, north of it: the side runs 44 su north of its centre. 3 grid units off it the Militant fires,
+/// though from the box the Seeker has facing east, 14 su shorter on that side, it would be out of range; 6 su further
 /// it doesn't.
 #[test]
 fn a_militant_fires_at_a_turned_seeker_from_3_grid_units_off_its_short_side() {
@@ -113,7 +113,7 @@ fn a_militant_fires_at_a_turned_seeker_from_3_grid_units_off_its_short_side() {
     let (t, ticks) = attacks_on_a_seeker_facing_north(|seeker| off(seeker, north, gu(3.0) - 0.5));
     let (gap, may) = measured(&t);
     assert!((gap - (gu(3.0) - 0.5)).abs() < 1e-3, "{gap}");
-    let facing_east = Shape::rect(AT, Vec2::new(28.0, 20.0));
+    let facing_east = Shape::rect(AT, Vec2::new(44.0, 30.0));
     let militant = Shape::of(t.sim().object(MILITANT).unwrap());
     assert!(
         militant.range_to(&facing_east) > gu(3.0),

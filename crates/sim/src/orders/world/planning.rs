@@ -56,8 +56,7 @@ impl<'a> World<'a> {
         let Some((_, grid)) = (self.nav).plan_grid(unit.owner, class, nav::size_class(silhouette), unit.pos) else {
             return false;
         };
-        let goal = grid
-            .component(grid.tile_of(unit.pos))
+        let goal = nav::start_component(grid, unit.pos)
             .and_then(|component| nav::reachable_point(grid, component, half, target.pos))
             .unwrap_or(target.pos);
         nav::los(grid, half, unit.pos, goal)
@@ -89,8 +88,7 @@ impl<'a> World<'a> {
             .nav
             .plan_grid(unit.owner, class, nav::size_class(silhouette), unit.pos)
             .ok_or(())?;
-        let goal = grid
-            .component(grid.tile_of(unit.pos))
+        let goal = nav::start_component(grid, unit.pos)
             .and_then(|component| nav::reachable_point(grid, component, half, target.pos))
             .unwrap_or(target.pos);
         let max_cost = max_tiles.saturating_mul(rules().tuning.paths.step_cost);

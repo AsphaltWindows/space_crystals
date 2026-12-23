@@ -20,8 +20,8 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     name: "Prayer-mobile",
     faction: Some(Faction::Cults),
     category: Category::Unit,
-    // Silhouette 56x40 space units, the Seeker's, its length along its facing (`systems/units.md > Silhouette
-    // Rotation`), turned with the facing (`ObjectDef::silhouette_turns`).
+    // Silhouette 56x40 space units, its length along its facing (`systems/units.md > Silhouette Rotation`), turned with
+    // the facing (`ObjectDef::silhouette_turns`).
     footprint: Footprint::Silhouette { w: 56.0, h: 40.0 },
     selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
@@ -40,7 +40,7 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle,
         // `factions/cults/units/prayer_mobile.md`: FixedTurnRadiusMovement with a ForwardMaxSpeed of 96 su/s.
-        // Placeholder (Q0323): its turning radius, acceleration, braking and reverse are its own, not the Seeker's.
+        // Its turning radius, accelerations and reverse: `factions/cults/units/prayer_mobile.md`, Placeholder stats.
         movement: MovementAttrs::FixedTurnRadius {
             minimum_turn_radius: 64.0,
             forward_acceleration: Some(per_sec2(256.0)),

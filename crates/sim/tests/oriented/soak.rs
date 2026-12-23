@@ -1,4 +1,4 @@
-//! The soak of `docs/movement.md > 8` with turned shapes: Seekers (56 × 40 su, their Silhouettes turning with their
+//! The soak of `docs/movement.md > 8` with turned shapes: Seekers (88 × 60 su, their Silhouettes turning with their
 //! facing) and Hands of Heaven (64 × 40 su, tracked) among Guards and Peacekeepers, on random maps of walls
 //! with gaps, under seeded random orders. `TestSim` checks the invariants I1–I7 after every tick: I1 between turned
 //! shapes by the separating-axis test, I2 with a turned shape against the tiles, and the turning laws W1 and S1.

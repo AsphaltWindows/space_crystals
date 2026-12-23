@@ -32,7 +32,7 @@ use std::collections::BTreeMap;
 
 use glam::Vec2;
 
-use super::space::{Body, KIND_CRUSHABLE, Layer};
+use super::space::{Body, KIND_CRUSHABLE, Layer, Oriented};
 use crate::economy::defeat;
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
@@ -117,13 +117,13 @@ pub(super) fn victims(bodies: &[Body], layer: &Layer, me: usize, from: Vec2, sta
 
 /// What a crusher's move swept ([`victims`]): its shape where it ended (`ending`), the shape it ended in where it
 /// started (`leaving`) and the move between (`moved`), and its turn where it started: from the facing `start`, by
-/// `turned`, in `parts` as `World::turn` tries it, its Silhouette's half extents `half`.
+/// `turned`, in `parts` as `World::turn` tries it, its Silhouette as it lies (`lies`, for a turn).
 struct Swept {
     ending: Shape,
     leaving: Shape,
     moved: Vec2,
     from: Vec2,
-    half: Vec2,
+    lies: Option<Oriented>,
     start: f32,
     turned: f32,
     parts: u32,
@@ -133,19 +133,19 @@ impl Swept {
     /// What the crusher whose body is now `now` swept, from `from` and the facing `start`, having turned by `turned`.
     fn of(now: &Body, from: Vec2, start: f32, turned: f32) -> Self {
         let tuning = &rules().tuning.movement;
-        let (half, parts) = match now.oriented {
+        let (lies, parts) = match now.oriented {
             Some(lies) if turned != 0.0 => {
                 let parts = (turned.abs() * lies.half.length() / tuning.turn_try_su).ceil().max(1.0) as u32;
-                (lies.half, parts)
+                (Some(lies), parts)
             }
-            _ => (Vec2::ZERO, 0),
+            _ => (None, 0),
         };
         Self {
             ending: now.shape_at(now.pos),
             leaving: now.shape_at(from),
             moved: now.pos - from,
             from,
-            half,
+            lies,
             start,
             turned,
             parts,
@@ -163,7 +163,8 @@ impl Swept {
     /// Its shape at the end of part `part` of its turn.
     fn turning(&self, part: u32) -> Shape {
         let facing = math::wrap_angle(self.start + self.turned * (part as f32 / self.parts as f32));
-        Shape::oriented(self.from, self.half, math::facing_vector(facing))
+        let lies = self.lies.expect("only a Silhouette that turns has parts of a turn");
+        lies.at(facing).shape_at(self.from)
     }
 }
 

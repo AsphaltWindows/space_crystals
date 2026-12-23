@@ -58,6 +58,9 @@ const FRAMES: Tick = sc_sim::units::secs(5.0);
 /// The Seeker's MaxHP and ForwardMaxSpeed (`factions/cults/units/seeker.md > Placeholder stats`).
 const SEEKER_HP: f32 = 115.0;
 const TOP: f32 = sc_sim::units::per_sec(288.0);
+/// Half the Seeker's 88 × 60 Silhouette (`factions/cults/units/seeker.md > Placeholder stats`): along its facing and
+/// across it.
+const SEEKER_HALF: Vec2 = Vec2::new(44.0, 30.0);
 
 /// The Junkyard of [`base`].
 const CS: ObjectId = ObjectId(1);

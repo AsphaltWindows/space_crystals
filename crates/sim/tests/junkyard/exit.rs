@@ -1,6 +1,6 @@
 //! The Seeker's way out (`factions/cults/structures/junkyard.md`; `core/entities.md > Structure Type > Exit
 //! Doorway`): through the doorway by its FixedTurnRadiusMovement (`movement::doorway`), or to the rally point. Its
-//! 56 × 40 Silhouette turns with its facing, so out of a side that faces north or south it is 56 su deep and 40 su
+//! 88 × 60 Silhouette turns with its facing, so out of a side that faces north or south it is 88 su deep and 60 su
 //! across. A Junkyard starts with a rally point (`rally.rs`): the tests of a Seeker with none clear it
 //! first, as the player does by rallying on the building itself.
 
@@ -44,8 +44,8 @@ fn door(t: &TestSim) -> (Vec2, Vec2) {
 /// `Sim::doorway_spot`), in the four rotations of the Junkyard, whose exit side, C, faces west, north, east and
 /// south in turn: an idle Recruit of player 1's stands right in front of the middle of side C, 36 su out, its box 24 su
 /// from the side. The Seeker comes out facing out of C, moved in from half inside (its centre on the side) as far as
-/// its 28 su half length and a sixty-fourth of a su take it to stand clear of the Recruit, 4 su in: the same in every
-/// rotation, its box turned with it (40 su across the side, 56 su out of it), and touching the Recruit's, never
+/// its 44 su half length and a sixty-fourth of a su take it to stand clear of the Recruit, 20 su in: the same in every
+/// rotation, its box turned with it (60 su across the side, 88 su out of it), and touching the Recruit's, never
 /// overlapping it. It then drives out, the Recruit stepping aside for it (`systems/units.md`: own
 /// idle infantry make way for a vehicle).
 #[test]
@@ -62,7 +62,7 @@ fn the_seeker_comes_out_of_side_c_turned_with_it_whichever_way_the_junkyard_face
         let (_, seeker) = until_produced(&mut t, CS, FRAMES + 3);
         assert_eq!(seeker, order[0], "{rotation:?}");
         let o = t.sim().object(seeker).expect("out");
-        let expected = middle + outward * (36.0 - 12.0 - 28.0 - 1.0 / 64.0);
+        let expected = middle + outward * (36.0 - 12.0 - SEEKER_HALF.x - 1.0 / 64.0);
         assert!(
             o.pos.distance(expected) < 1e-3,
             "{rotation:?}: at {}, not {expected}",
@@ -74,7 +74,8 @@ fn the_seeker_comes_out_of_side_c_turned_with_it_whichever_way_the_junkyard_face
         );
         let box_half = shape(&t, seeker).bound_half();
         let along = outward.abs();
-        assert!(near(box_half.dot(along), 28.0, 1e-3) && near(box_half.dot(Vec2::ONE - along), 20.0, 1e-3));
+        let (deep, across) = (box_half.dot(along), box_half.dot(Vec2::ONE - along));
+        assert!(near(deep, SEEKER_HALF.x, 1e-3) && near(across, SEEKER_HALF.y, 1e-3));
         assert!(
             !shape(&t, seeker).overlaps(&shape(&t, blocker)),
             "{rotation:?}: clear of the Recruit in front"
@@ -114,7 +115,7 @@ fn with_no_rally_point_it_drives_straight_out_and_stops_just_clear() {
         assert!(near(o.pos.y, EXIT.y, 1e-3), "straight out: {}", o.pos);
         assert!(math::facing_vector(o.facing).distance(-Vec2::X) < 1e-6, "never turning");
     }
-    let front = pos(&t, seeker).x + 28.0;
+    let front = pos(&t, seeker).x + SEEKER_HALF.x;
     assert!(
         front <= EXIT.x + 1e-3 && front > EXIT.x - 4.0,
         "just clear of side C: {}",
@@ -146,16 +147,20 @@ fn a_second_seeker_with_no_rally_point_stands_in_the_doorway_behind_the_first() 
     let (_, second) = until_produced(&mut t, CS, FRAMES + 2);
     assert_eq!(
         pos(&t, first),
-        EXIT - Vec2::new(28.0, 0.0),
+        EXIT - Vec2::new(SEEKER_HALF.x, 0.0),
         "parked just clear of side C"
     );
     assert!(
-        pos(&t, second).distance(EXIT + Vec2::new(28.0 + 1.0 / 64.0, 0.0)) < 1e-3,
+        pos(&t, second).distance(EXIT + Vec2::new(SEEKER_HALF.x + 1.0 / 64.0, 0.0)) < 1e-3,
         "fully inside, touching the first: {}",
         pos(&t, second)
     );
     run_for(&mut t, FRAMES + 80);
-    assert_eq!(pos(&t, first), EXIT - Vec2::new(28.0, 0.0), "the first never makes way");
+    assert_eq!(
+        pos(&t, first),
+        EXIT - Vec2::new(SEEKER_HALF.x, 0.0),
+        "the first never makes way"
+    );
     assert_eq!(t.mover(second.0).exit, Some(CS), "the second still in the doorway");
     assert_eq!(produced(&t).len(), 2, "the third waits inside");
     let status = t.sim().production_status(CS).expect("a producer");

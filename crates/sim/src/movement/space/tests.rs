@@ -1,6 +1,7 @@
 //! Unit tests of the box geometry, the spatial grid and the collision exceptions of [`blocks`].
 
 use super::*;
+use crate::defs::ObjectKind;
 use crate::ids::ObjectId;
 
 const REACH: Vec2 = Vec2::splat(24.0);
@@ -217,4 +218,100 @@ fn units_that_already_overlap_ignore_each_other_until_they_are_apart() {
     // Overlapping on one axis only is apart.
     let beside = body(1, v(100.0, 131.0), 12.0, false);
     assert!(blocks(&beside, &guard) && blocks(&guard, &beside));
+}
+
+/// A unit of `kind` at `pos` facing `facing` (radians) as the movement step lists it (`scratch::body_of`): its
+/// Silhouette turned as it lies if it turns, a rectangle or a polygon, its box around it.
+fn unit(id: u32, kind: ObjectKind, pos: Vec2, facing: f32) -> Body {
+    let def = kind.def();
+    let half = def.half_extents().expect("a Silhouette");
+    let standing = Body {
+        half,
+        ..body(id, pos, 0.0, false)
+    };
+    if def.silhouette_turns() {
+        standing.turned(Oriented::of(def, half, facing))
+    } else {
+        standing
+    }
+}
+
+/// The same unit colliding as the rectangle around its polygon, turned as it lies.
+fn boxed(unit: &Body) -> Body {
+    let lies = unit.oriented.expect("a Silhouette that turns");
+    unit.turned(Oriented::facing(lies.half, lies.facing))
+}
+
+/// `systems/units.md > Unit > Silhouette`: Assault Bikes collide as their trapezoids, 72 long, 24 wide at the nose and
+/// 36 at the rear, each one's half width `15 − x / 12` at `x` along it from its centre. Head on, two meet where their
+/// noses do, 36 + 36 apart. 27 su apart sideways, between the noses' 24 and the rears' 36, their boxes would meet
+/// nose to nose there too, but the trapezoids pass on: facing each other `d` apart, the half widths of the two across
+/// from each other sum to `30 − d / 12` wherever they overlap, so they meet when that is the 27 between them, at
+/// `d = 12 × (30 − 27) = 36`, their slanted sides along one line. Side by side, facing the same way, they touch at
+/// the rears' width, 36 apart.
+#[test]
+fn two_bikes_nose_to_nose_meet_where_their_noses_do_and_side_by_side_at_their_rears_width() {
+    let bike = |pos: Vec2, facing: f32| unit(1, ObjectKind::AssaultBike, pos, facing);
+    let east = bike(v(500.0, 500.0), 0.0);
+    // The other drives west 200 su, from 100 su beyond where they touch.
+    let meets = |s: f32, touch: f32, boxes: bool| {
+        let west = bike(v(500.0 + touch + 100.0, 500.0 + s), math::PI);
+        let (mover, standing) = if boxes {
+            (boxed(&west), boxed(&east))
+        } else {
+            (west, east)
+        };
+        let hit = contact(&mover, mover.pos, v(-200.0, 0.0), &standing).expect("they meet");
+        assert!((hit.t - 0.5).abs() < 1e-4, "{s} {touch} {boxes}: {hit:?}");
+    };
+    meets(0.0, 72.0, false);
+    meets(27.0, 36.0, false);
+    meets(27.0, 72.0, true);
+    for (s, overlap) in [(35.0, true), (35.9, true), (36.0, false), (40.0, false)] {
+        let beside = bike(v(500.0, 500.0 + s), 0.0);
+        assert_eq!(overlaps(&beside, beside.pos, &east), overlap, "{s}");
+        assert_eq!(overlaps(&east, east.pos, &beside), overlap, "{s}");
+    }
+}
+
+/// `systems/units.md > Unit > Silhouette`: a Lancer turned 45° drives west onto a Bike's nose. Its near-ellipse,
+/// 84 × 60, reaches farthest west at its vertex 150° round from its front, `(−42 cos 30°, 30 sin 30°)` in its own
+/// frame, `(42 cos 30° + 30 sin 30°) / √2 = 36.33` su west of its centre and 15.11 north, so with its centre 10 su
+/// south of the Bike's that vertex meets the Bike's 24 su wide nose, 36 su ahead of its centre, 5.11 su north of its
+/// middle: 72.33 su apart. Its turned rectangle would have met it with its corner `(42 + 30) / √2 = 50.91` su west of
+/// its centre, 86.91 su apart.
+#[test]
+fn a_lancer_at_an_angle_meets_a_bike_s_nose_with_its_nearest_vertex() {
+    let bike = unit(1, ObjectKind::AssaultBike, v(500.0, 500.0), 0.0);
+    let lancer = unit(2, ObjectKind::Lancer, v(700.0, 510.0), math::PI / 4.0);
+    let reach = (42.0 * 0.866_025_4 + 30.0 * 0.5) * core::f32::consts::FRAC_1_SQRT_2;
+    let hit = contact(&lancer, lancer.pos, v(-200.0, 0.0), &bike).expect("it meets the Bike");
+    assert!((hit.t - (200.0 - 36.0 - reach) / 200.0).abs() < 1e-4, "{hit:?}");
+    let corner = 72.0 * core::f32::consts::FRAC_1_SQRT_2;
+    let hit = contact(&boxed(&lancer), lancer.pos, v(-200.0, 0.0), &bike).expect("its rectangle meets the Bike");
+    assert!((hit.t - (200.0 - 36.0 - corner) / 200.0).abs() < 1e-4, "{hit:?}");
+}
+
+/// `systems/units.md > Unit > Silhouette`: a Bike driving east past a unit 26 su to its side meets it with its slanted
+/// side, `y = 15 − x / 12` from its centre. A Peacekeeper's 24 su square there, its near edge 14 su from the Bike's
+/// line, is met where the Bike's half width is 14, `x = 12`: its corner 12 su ahead of the Bike's centre, its centre
+/// 24 (the 36 su wide box would have met it with its nose, 36 + 12 = 48 ahead). A round unit's circle of radius 13.5
+/// there is met where its centre is 13.5 from that side's line, `(x + 132) / √145` from it: at `x = 13.5 √145 − 132
+/// = 30.56`.
+#[test]
+fn a_bike_sweeps_a_rectangle_and_a_circle_with_its_slanted_side() {
+    let bike = unit(1, ObjectKind::AssaultBike, v(400.0, 500.0), 0.0);
+    let peacekeeper = unit(2, ObjectKind::Peacekeeper, v(600.0, 526.0), 0.0);
+    assert!(peacekeeper.oriented.is_none(), "a square Silhouette is its box");
+    let hit = contact(&bike, bike.pos, v(200.0, 0.0), &peacekeeper).expect("it meets the Peacekeeper");
+    assert!((hit.t - (200.0 - 24.0) / 200.0).abs() < 1e-4, "{hit:?}");
+    let hit = contact(&boxed(&bike), bike.pos, v(200.0, 0.0), &peacekeeper).expect("its box meets it");
+    assert!((hit.t - (200.0 - 48.0) / 200.0).abs() < 1e-4, "{hit:?}");
+    let round = Shape::circle(v(600.0, 526.0), 13.5);
+    let (t, _) = bike
+        .shape_at(bike.pos)
+        .sweep(v(200.0, 0.0), &round)
+        .expect("it meets the circle");
+    let ahead = 13.5 * 145.0_f32.sqrt() - 132.0;
+    assert!((t - (200.0 - ahead) / 200.0).abs() < 1e-4, "{t}");
 }

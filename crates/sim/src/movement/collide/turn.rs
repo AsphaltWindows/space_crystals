@@ -8,6 +8,8 @@
 //!   that part. A turn has no contact a sweep could find, as a move has.
 //! - **A move** meets a shape that turns where the sweep of the two shapes says (`space::contact`, exact), and if a
 //!   rounding leaves that point inside the other, the move up to it is halved the same way ([`World::free_part`]).
+//! - **A cut turn** of a vehicle is made all the same: the unit moves out of the contact as it turns, whatever cut
+//!   it, only as far as its new pose is free, and the other unit is never moved ([`World::back_off_turn`]).
 //! - A unit whose Silhouette is square turns freely: its box is the same at every facing.
 //!
 //! A turn that is cut is a blocked move: the unit's speed is zeroed, its stuck clock runs, and the unit that stopped it
@@ -63,7 +65,7 @@ impl World<'_> {
             return whole;
         };
         let total = math::wrap_angle(to - from);
-        let lies = |facing: f32| Oriented::facing(oriented.half, facing);
+        let lies = |facing: f32| oriented.at(facing);
         if total == 0.0 {
             self.mine = self.mine.turned(lies(to));
             return whole;
@@ -120,8 +122,8 @@ impl World<'_> {
     /// another wall, a hull wedged between two walls. Then, where `aside` is above 0, it backs off by the least of the
     /// directions at 45° steps round `back` (never straight ahead) that frees it, at most twice `most` (a corner's
     /// sweep frees along a direction up to 60° from its own) and at most `aside`, the first in the order they are
-    /// tried on a tie ([`BACK_OFF_TURNS`]). The flag returned says whether it backed off the way it came: a unit that
-    /// backs off another way makes no other move in its tick, so that it never moves farther than its tick's travel.
+    /// tried on a tie ([`BACK_OFF_TURNS`]). The back-off is the turn's correction, not travel: the unit makes its
+    /// tick's move from where it leaves it, the move's blocked part dropped (its callers).
     ///
     /// Its body lies at `facing` from then on ([`World::mine`]), and the place it backed off to is returned; `None` if
     /// none of them frees it. Where it ends decides (the predicates of invariants I1 and I2, `World::fits`): the
@@ -133,14 +135,13 @@ impl World<'_> {
         back: Vec2,
         most: f32,
         aside: f32,
-    ) -> Option<(Vec2, bool)> {
+    ) -> Option<Vec2> {
         let oriented = self.mine.oriented?;
-        let lies = Oriented::facing(oriented.half, facing);
+        let lies = oriented.at(facing);
         if most <= 0.0 {
             return None;
         }
         let straight = self.least_free(pos, lies, back, most);
-        let way_it_came = straight.is_some();
         let at = straight.or_else(|| {
             if aside <= 0.0 {
                 return None;
@@ -160,21 +161,18 @@ impl World<'_> {
         });
         let (d, dir) = at?;
         self.mine = self.mine.turned(lies);
-        Some((pos + dir * d, way_it_came))
+        Some(pos + dir * d)
     }
 
     /// A turn of the unit at `pos` from `from` to `to` (radians) that [`World::turn`] cut, made as far as backing off
     /// frees it ([`World::back_off`], along `back`, another way at most `aside`), by at most what the turn's corners
     /// sweep and at most `cap`: the whole of it if that frees it, else its largest part that does, within a 32nd, the
     /// rest of it dropped. Its body lies at the facing reached from then on; returns that facing, the place it backed
-    /// off to and whether that was the way it came, `None` if no part of the turn is freed so (its body as
-    /// [`World::turn`] left it).
+    /// off to, `None` if no part of the turn is freed so (its body as [`World::turn`] left it).
     ///
-    /// The other ways and the part of the turn are a last resort, taken only where `escape` says so: a stuck vehicle
-    /// whose turn tiles cut, those of the map or a structure's footprint (its callers). Else the turn backs off only
-    /// the way it came, the whole of it or none, so that every ordinary contact (crowds, doorways, parking, a hull's
-    /// aim) plays as without them.
-    #[allow(clippy::too_many_arguments)]
+    /// Whatever cut the turn, a unit, a structure, the tiles or the map's edge, the turning unit so moves out of the
+    /// contact as it turns, only as far as its new pose is free, and the other unit is never moved: collision is hard
+    /// (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`).
     pub(in crate::movement) fn back_off_turn(
         &mut self,
         pos: Vec2,
@@ -183,8 +181,7 @@ impl World<'_> {
         back: Vec2,
         cap: f32,
         aside: f32,
-        escape: bool,
-    ) -> Option<(f32, Vec2, bool)> {
+    ) -> Option<(f32, Vec2)> {
         let tuning = &rules().tuning.movement;
         let reach = self.mine.oriented?.half.length();
         let total = math::wrap_angle(to - from);
@@ -196,11 +193,8 @@ impl World<'_> {
             }
         };
         let most = |f: f32| (total.abs() * f * reach).min(cap);
-        if !escape {
-            return (self.back_off(pos, to, back, most(1.0), 0.0)).map(|(backed, came)| (to, backed, came));
-        }
-        if let Some((backed, came)) = self.back_off(pos, to, back, most(1.0), aside) {
-            return Some((to, backed, came));
+        if let Some(backed) = self.back_off(pos, to, back, most(1.0), aside) {
+            return Some((to, backed));
         }
         // `lo` is freed (none of the turn is, at 0), `hi` isn't. `back_off` lies the body at each part it frees, so it
         // ends at the last of them, `lo`.
@@ -208,9 +202,9 @@ impl World<'_> {
         for _ in 0..tuning.step_halvings {
             let mid = (lo + hi) * 0.5;
             match self.back_off(pos, at(mid), back, most(mid), aside) {
-                Some((backed, came)) => {
+                Some(backed) => {
                     lo = mid;
-                    found = Some((at(mid), backed, came));
+                    found = Some((at(mid), backed));
                 }
                 None => hi = mid,
             }

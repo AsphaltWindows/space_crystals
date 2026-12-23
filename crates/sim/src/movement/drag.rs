@@ -180,6 +180,12 @@ impl Drag {
         }
     }
 
+    /// The speed a unit restarts at from rest pressed against an obstacle, its two thrusts together: the un-sticking
+    /// creep's ([`Drag::starting`]).
+    pub(super) fn creep(&self) -> f32 {
+        super::creep_speed(self.forward + self.omni)
+    }
+
     /// The model whose thrust is a frame's at the design's 16 frames a second (`super::creep_speed`), as much a
     /// second at any rate of ticks: the un-sticking creep's ([`Drag::starting`]), and what holds still and lands a
     /// unit braking by its drag alone ([`Drag::braking`], [`Drag::lands`]).

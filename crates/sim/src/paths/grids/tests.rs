@@ -27,8 +27,12 @@ const PK: ObjectKind = ObjectKind::Peacekeeper;
 const SEEKER: ObjectKind = ObjectKind::Seeker;
 /// The infantry's grid, the Peacekeeper's.
 const INFANTRY: (NavClass, u8) = (NavClass::GroundRugged, 1);
-/// The wheeled and tracked vehicles' grid: they don't cross Rugged terrain.
+/// The Seeker's grid: a wheeled vehicle doesn't cross Rugged terrain, and its 60 su width takes a tile's clearance
+/// (`nav::size_class`).
 const VEHICLES: (NavClass, u8) = (NavClass::Ground, 1);
+/// A wheeled test unit's grid ([`a_produced_vehicle_has_its_grid_from_its_queueing_on`],
+/// [`a_held_vehicle_keeps_its_grid_and_a_save_loads_it`]): an infantry unit's size, a tile's clearance.
+const SMALL_WHEELED: (NavClass, u8) = (NavClass::Ground, 1);
 /// The tick the game's first vehicle comes in ([`game`]).
 const SPAWN: Tick = 30;
 /// That vehicle, player 1's Seeker.
@@ -213,7 +217,7 @@ fn a_produced_vehicle_has_its_grid_from_its_queueing_on() {
         let expected: &[_] = if tick < queued {
             &[INFANTRY]
         } else {
-            &[VEHICLES, INFANTRY]
+            &[SMALL_WHEELED, INFANTRY]
         };
         assert!(has_grids(lazy, expected), "tick {tick}");
         same_grids(lazy, &eager, &format!("tick {tick}"));
@@ -312,11 +316,9 @@ fn a_held_vehicle_keeps_its_grid_and_a_save_loads_it() {
     let json = serde_json::to_string(t.sim()).unwrap();
     let mut loaded: Sim = serde_json::from_str(&json).unwrap();
     assert_eq!(loaded.state_hash(), t.sim().state_hash());
-    assert!(loaded.nav().grid(VEHICLES.0, VEHICLES.1) == t.sim().nav().grid(VEHICLES.0, VEHICLES.1));
-    assert!(
-        loaded.nav().grid(VEHICLES.0, VEHICLES.1).is_some(),
-        "built for the held vehicle"
-    );
+    let (class, size) = SMALL_WHEELED;
+    assert!(loaded.nav().grid(class, size) == t.sim().nav().grid(class, size));
+    assert!(loaded.nav().grid(class, size).is_some(), "built for the held vehicle");
     for _ in 0..120 {
         t.step();
         let tick = t.sim().tick();

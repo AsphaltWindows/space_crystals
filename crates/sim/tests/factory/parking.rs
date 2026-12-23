@@ -23,13 +23,13 @@ fn release_all(t: &mut TestSim, count: usize, settle: Tick) -> Vec<ObjectId> {
     produced(t, WORKS).into_iter().map(|(_, unit)| unit).collect()
 }
 
-/// Five Raptors and five Twisters at the Factory, with the default point: queued at once, the five Raptors
-/// first, they come out one after the other, the Factory never waiting for its doorway, and park round the rally point
-/// it starts with: the first on it, each of the others at the free spot nearest it where it fits as it comes out,
-/// none farther from it than the parking radius (3 grid units, `Production::parking_radius_gu`) and its own reach, the
-/// half diagonal of its Silhouette. None stands in the doorway's way out, nor is there in a line back toward the door:
-/// as many of them stand beyond the point, farther out of side B, as on the Factory's side of it. All ten are out of
-/// the doorway, stopped, idle, no two boxes overlapping.
+/// Five Raptors and five Twisters at the Factory, with the default point: queued at once, the five Raptors first, they
+/// come out one after the other, the Factory never waiting for its doorway, and park round the rally point it starts
+/// with: the first on it, each of the others at the free spot nearest it where it fits as it comes out, none farther
+/// from it than 3 grid units and its own reach, the half diagonal of its Silhouette. None stands in the doorway's way
+/// out (the box it has just outside side B, touching it, `Sim::park`), nor is there in a line back toward the door: as
+/// many of them stand beyond the point, farther out of side B, as on the Factory's side of it. All ten are out of the
+/// doorway, stopped, idle, no two boxes overlapping.
 #[test]
 fn five_raptors_and_five_twisters_park_round_the_default_rally_point() {
     let mut t = works(5);
@@ -58,7 +58,16 @@ fn five_raptors_and_five_twisters_park_round_the_default_rally_point() {
             t.ascii(None)
         );
         let out = (o.pos - door.middle()).dot(door.outward());
-        assert!(out > 96.0, "{i}: clear of the doorway's way out: {} su out", out);
+        let (half, along) = (o.def().half_extents().unwrap(), door.outward().abs());
+        let lane = Shape::rect(
+            door.middle() + door.outward() * half.x,
+            along * half.x + (Vec2::ONE - along) * half.y,
+        );
+        assert!(
+            !shape(&t, unit).overlaps(&lane),
+            "{i}: clear of the doorway's way out: at {}",
+            o.pos
+        );
         if out > RALLY_OUT {
             beyond += 1;
         }
@@ -89,7 +98,7 @@ fn with_the_rally_point_cleared_the_stall_stays_the_players() {
     for _ in 0..3 {
         t.at(3, P1, train(RAPTOR));
     }
-    let half = 24.0;
+    let half = RAPTOR_HALF.x;
     step_until(&mut t, 3 * RAPTOR_FRAMES, "two Raptors out", |t| {
         produced(t, WORKS).len() == 2
     });

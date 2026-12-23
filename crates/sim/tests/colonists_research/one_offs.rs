@@ -122,12 +122,13 @@ fn an_observer_sees_and_detects_7_grid_units_and_10_after_wideband_sensors() {
     assert_eq!(revealed(&t), [true, true, true, false], "9.5 reveals, 10.5 does not");
 }
 
-/// A Shield Battery (1) of player 1's, with a Lancer (2) of its own and a Raptor (3) of player 2's in its reach.
+/// A Shield Battery (1) of player 1's, with a Lancer (2) of its own 24 su south of it and a Raptor (3) of player 2's 20
+/// su east of it, in its reach.
 fn battery() -> TestSim {
     let mut t = field(Faction::Gdo)
         .spawn(ShieldBattery, Some(P1), point(600.0, 400.0))
-        .spawn(Lancer, Some(P1), point(640.0, 440.0))
-        .spawn(Raptor, Some(P2), point(680.0, 400.0))
+        .spawn(Lancer, Some(P1), point(600.0, 480.0))
+        .spawn(Raptor, Some(P2), point(700.0, 400.0))
         .start();
     t.without_auto_targeting();
     t

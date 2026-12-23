@@ -278,7 +278,7 @@ fn a_popup_turret_is_an_outline_while_lowered_and_its_barrel_comes_out_as_it_ris
 /// A unit with a turret (the Seeker's: all the way round, 12° a frame; `object_render::turret`) carries a
 /// barrel on its body, turned to its turret's facing, which turns on the base's: idle, the Seeker engages a Drone of
 /// player 2's due south of it, in range, and its turret turns to it while its base goes on facing east. Its body, which
-/// turns with its facing as its Silhouette does (56 × 40), faces east, its facing tick drawn on it (no
+/// turns with its facing as its Silhouette does (88 × 60), faces east, its facing tick drawn on it (no
 /// `FacingTick` of its own); its barrel points south.
 #[test]
 fn a_units_turret_barrel_turns_on_its_base() {

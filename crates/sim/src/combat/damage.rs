@@ -333,8 +333,9 @@ pub(super) fn absorb(
 /// over its cloud's circles (as it was, for a cloud that ended). The hits go on `hits`, one for each object of
 /// `targets` that a Ground area attack hits with a part of its shape under the cloud, under the AoE rules
 /// (`area::share`: the share, the effective FullArmor and the minimum by the part under it). The areas are counted on
-/// the lattice. Each release is a [`SimEvent::ShroudReleased`] ahead of its hits, whose attacker is the cloud's first
-/// member: none of the releases reveals anyone.
+/// the lattice, an object's the points its shape covers (`Union::overlap_shape`). Each release is a
+/// [`SimEvent::ShroudReleased`] ahead of its hits, whose attacker is the cloud's first member: none of the releases
+/// reveals anyone.
 pub(super) fn release(
     clouds: &mut Clouds,
     targets: &Targets,
@@ -358,16 +359,21 @@ pub(super) fn release(
             if !hits_domain(TargetDomain::Ground, t.domain) {
                 continue;
             }
-            let (lo, hi) = t.shape.bounds();
-            let (inside, total) = union.overlap(lo, hi);
+            let (inside, total) = union.overlap_shape(&t.shape);
             if inside == 0 || total == 0 {
                 continue;
             }
             let (inside, total, under) = (inside as f32, total as f32, points as f32);
             let mut hit = area::share(first.id, t, cloud.buffer, inside, total, under, 1.0);
-            // The lattice counts points, not su²: the armour is its FullArmor, from the box's area, by the fraction
-            // of the box under the cloud.
-            hit.armor = area::full_armor(t.point_armor, (hi.x - lo.x) * (hi.y - lo.y)) * (inside / total);
+            // The lattice counts points, not su²: the armour is its FullArmor, from its shape's area, by the fraction
+            // of the shape under the cloud. A rectangle along the axes is its own box, its area by the box's sides.
+            let whole = if t.shape.axis_aligned() {
+                let (lo, hi) = t.shape.bounds();
+                (hi.x - lo.x) * (hi.y - lo.y)
+            } else {
+                t.shape.area()
+            };
+            hit.armor = area::full_armor(t.point_armor, whole) * (inside / total);
             hits.push(hit);
         }
     }

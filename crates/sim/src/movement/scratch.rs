@@ -206,7 +206,7 @@ fn heading_of(pos: Vec2, mover: &Mover) -> Vec2 {
 /// How unit `o`'s Silhouette, of half extents `half`, lies if it turns with the facing
 /// (`defs::ObjectDef::silhouette_turns`): along its facing. `None` for a square one.
 pub(super) fn oriented_of(o: &Object, half: Vec2) -> Option<space::Oriented> {
-    (o.def().silhouette_turns()).then(|| space::Oriented::facing(half, o.facing))
+    (o.def().silhouette_turns()).then(|| space::Oriented::of(o.def(), half, o.facing))
 }
 
 /// A unit as the others see it this tick; `movement`, its movement numbers (`Object::movement`); `half`, half its

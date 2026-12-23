@@ -456,31 +456,32 @@ fn bike_and(at: Vec2, drone: Vec2) -> TestSim {
 /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach to a firing position, a base that
 /// can't turn in place: the Assault Bike, the Drone 3 tiles off its side, in Range but 90° off its heading, out of its
 /// 40° arc, can bring it into its arc only by driving round. In tick 2 it is handed its way: east, at its MaxSpeed,
-/// then round its turning circle to tile (10, 10), 4 tiles east of the Drone and 1 south, heading west: a tile counts
-/// only where its coast keeps the Drone in its arc, and from the nearer ones it wouldn't. Till tick 10 a chase at it
+/// then round its turning circle to (704, 640), heading west, the centre its grid gives tile (10, 9) (its 72 su length
+/// plans on two tiles' clearance, `NavGrid::center`), 288 su east of the Drone and 32 south: a tile counts only where
+/// its coast keeps the Drone in its arc, and from the nearer ones it wouldn't. Till tick 9 a chase at it
 /// (the fallback's own move at a target standing still) is no firing position (`systems/controls/command_behaviors.md >
 /// AttackingObject > Target inside MinRange`; from where it stands in tick 2, 37 su from the Drone's centre). From tick
-/// 11 the chase first counts, sooner than the rest of its way, and it drives at the Drone from there, round its turning
+/// 10 the chase first counts, sooner than the rest of its way, and it drives at the Drone from there, round its turning
 /// circle, clockwise only. It brakes once its stop keeps the Drone in its arc (Pursuit braking), and first fires in
-/// tick 72, after its Aim. It goes 365 su out at the farthest, on 730 su of way, and its heading never turns back.
+/// tick 74, after its Aim. It goes 378 su out at the farthest, on 754 su of way, and its heading never turns back.
 #[test]
 fn an_assault_bike_with_a_target_in_range_beside_it_drives_round_then_at_it_till_it_is_in_its_arc_and_fires() {
     let mut t = bike_and(centre(6, 6), centre(6, 9));
     let from = t.pos(1);
     let seen_ = until_it_fires(&mut t, 200);
-    assert!((71..=73).contains(&fired(&t)), "it fired in tick {}", fired(&t));
+    assert!((73..=75).contains(&fired(&t)), "it fired in tick {}", fired(&t));
     let goals: Vec<MoveGoal> = seen_.iter().map(|s| s.goal).collect();
     let chase = MoveGoal::Object { id: id(2), reach: 0.0 };
     assert!(
-        goals[1..10].iter().all(|goal| matches!(goal, MoveGoal::Point(_)))
-            && goals[10..].iter().all(|&goal| goal == chase),
-        "its way from tick 2, a chase from tick 11: {:?}",
+        goals[1..9].iter().all(|goal| matches!(goal, MoveGoal::Point(_)))
+            && goals[9..].iter().all(|&goal| goal == chase),
+        "its way from tick 2, a chase from tick 10: {:?}",
         runs(&goals)
     );
     let (out, way) = (farthest(&seen_, from), driven(&seen_, from));
-    assert!((340.0..390.0).contains(&out), "it went 365 su out: {out:.0}");
-    assert!((700.0..760.0).contains(&way), "its way about 730 su: {way:.0}");
-    // Its way from tick 2 and its chase from tick 11 meet with one turn back of 4°, early in the chase.
+    assert!((355.0..400.0).contains(&out), "it went 378 su out: {out:.0}");
+    assert!((725.0..785.0).contains(&way), "its way about 754 su: {way:.0}");
+    // Its way from tick 2 and its chase from tick 10 meet with one turn back, early in the chase.
     assert!(reversals(&seen_, 0.0) <= 1, "it turned back at most once");
     assert!(reach(&t, 1, 2) <= 5.0 * SU_PER_GU, "it fired from within its Range");
     assert_part_in_arc(&t, 40.0);
@@ -498,28 +499,28 @@ fn an_assault_bike_beside_its_target_turns_one_way_only() {
 }
 
 /// `systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`, then `> Algorithm` 4, Approach
-/// to a firing position: the Assault Bike, the Drone 50 su behind it, inside its MinRange, first backs off, 128 su
-/// east, till the Drone is a grid unit beyond its MinRange (ticks 2 to 20). The Drone is then behind it, out of its 40°
-/// arc, and it can't turn in place: from tick 22 it drives at the Drone (a chase: the fallback's own move at a target
-/// standing still, the fastest way there), round its turning circle clockwise through south and west, its heading never
-/// turning back. It brakes once its stop keeps the Drone in its arc (Pursuit braking), and first fires in tick 89,
-/// after its Aim. It goes 365 su out at the farthest, on 834 su of way.
+/// to a firing position: the Assault Bike, the Drone 60 su behind it (6 su clear of its rear), inside its MinRange,
+/// first backs off, 118 su east, till the Drone is a grid unit beyond its MinRange (ticks 2 to 19). The Drone is then
+/// behind it, out of its 40° arc, and it can't turn in place: from tick 21 it drives at the Drone (a chase: the
+/// fallback's own move at a target standing still, the fastest way there), round its turning circle clockwise through
+/// south and west, its heading never turning back. It brakes once its stop keeps the Drone in its arc (Pursuit
+/// braking), and first fires in tick 88, after its Aim. It goes 359 su out at the farthest, on 824 su of way.
 #[test]
 fn an_assault_bike_that_backed_off_from_its_target_drives_round_at_it_and_fires() {
-    let mut t = bike_and(Vec2::new(400.0, 400.0), Vec2::new(350.0, 400.0));
+    let mut t = bike_and(Vec2::new(400.0, 400.0), Vec2::new(340.0, 400.0));
     let from = t.pos(1);
     let seen_ = until_it_fires(&mut t, 300);
-    assert!((88..=90).contains(&fired(&t)), "it fired in tick {}", fired(&t));
+    assert!((87..=89).contains(&fired(&t)), "it fired in tick {}", fired(&t));
     let goals: Vec<MoveGoal> = seen_.iter().map(|s| s.goal).collect();
     let chase = MoveGoal::Object { id: id(2), reach: 0.0 };
     assert!(
-        goals[21..].iter().all(|&goal| goal == chase),
-        "a chase from tick 22: {:?}",
+        goals[20..].iter().all(|&goal| goal == chase),
+        "a chase from tick 21: {:?}",
         runs(&goals)
     );
     let (out, way) = (farthest(&seen_, from), driven(&seen_, from));
-    assert!((340.0..390.0).contains(&out), "it went 365 su out: {out:.0}");
-    assert!((800.0..870.0).contains(&way), "its way about 834 su: {way:.0}");
+    assert!((335.0..385.0).contains(&out), "it went 359 su out: {out:.0}");
+    assert!((790.0..860.0).contains(&way), "its way about 824 su: {way:.0}");
     assert!(turned_one_way(&seen_, 0.0), "it turned one way only");
     let apart = reach(&t, 1, 2);
     assert!(

@@ -36,7 +36,8 @@ pub use los::{box_clear, box_on_terrain, los, reachable_point, segment_avoids, s
 pub(crate) use search::NEIGHBOURS;
 pub use search::{Search, TilePath};
 pub use serve::{
-    Path, PathFail, PathGroup, PathRequest, ServeOutput, Served, find_path, find_path_within, serve, serve_on,
+    Path, PathFail, PathGroup, PathRequest, ServeOutput, Served, Start, find_path, find_path_within, plan_start, serve,
+    serve_on, start_component,
 };
 
 /// Which tiles a unit may stand on (`docs/movement.md > 3`, `core/map.md > Tile`). Air units need no grid.
@@ -50,9 +51,17 @@ pub enum NavClass {
     Underground,
 }
 
-/// `docs/movement.md > 3`: a unit's size class, `ceil(max(silhouette w, h) / 64 su)`, at least 1.
+/// `docs/movement.md > 3`: a unit's size class, `ceil(min(silhouette w, h) / 64 su)`, at least 1: its path is planned
+/// by its width (`systems/units.md > UnitCollision > Ground Collision`, Vehicles through one-tile gaps).
 pub fn size_class(silhouette: Vec2) -> u8 {
-    (silhouette.max_element() / SU_PER_GU).ceil().clamp(1.0, 255.0) as u8
+    (silhouette.min_element() / SU_PER_GU).ceil().clamp(1.0, 255.0) as u8
+}
+
+/// `docs/movement.md > 5.3`: the tiles round a tile that a unit of Silhouette `silhouette` needs clear to turn there,
+/// planning on a grid of size class `size` ([`size_class`], its width's): as many as its longest side's size class
+/// exceeds that. 0 for a unit as wide as it is long.
+pub fn turning_room(silhouette: Vec2, size: u8) -> u8 {
+    ((silhouette.max_element() / SU_PER_GU).ceil().clamp(1.0, 255.0) as u8).saturating_sub(size)
 }
 
 /// A rectangle of tiles: a blocking footprint. Parts outside the map are ignored.

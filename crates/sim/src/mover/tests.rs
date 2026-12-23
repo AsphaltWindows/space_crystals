@@ -235,11 +235,15 @@ fn a_new_path_measures_afresh_but_the_stuck_clock_runs_on() {
     let mut mover = Mover::default();
     mover.go_to(MoveGoal::Point(Vec2::X), None, 1);
     mover.best_remaining = 3.0;
+    mover.best_bearing = Some((1, 0.5));
     mover.blocked_ticks = JAMMED_TICKS;
     mover.locomotion = Locomotion::Moving;
     assert!(mover.is_stationary());
     mover.follow(vec![Vec2::ZERO, Vec2::X], Vec2::X, 2);
-    assert_eq!((mover.best_remaining, mover.last_progress), (f32::MAX, 1));
+    assert_eq!(
+        (mover.best_remaining, mover.best_bearing, mover.last_progress),
+        (f32::MAX, None, 1)
+    );
     assert!(!mover.is_stationary());
     assert_eq!(mover.path_end(), Some(Vec2::X));
 }
@@ -254,6 +258,7 @@ fn a_detour_goes_in_front_of_the_path_and_counts_like_a_repath() {
     mover.go_to(MoveGoal::Point(v(400.0, 0.0)), None, 10);
     mover.follow(vec![v(0.0, 0.0), v(200.0, 0.0), v(400.0, 0.0)], v(400.0, 0.0), 0);
     let at = v(100.0, 0.0);
+    mover.best_bearing = Some((1, 0.5));
     // The wait before a leg's first attempt is 16 ticks.
     assert!(!mover.go_round(at, &[v(100.0, 30.0)], 25, false));
     assert!(mover.go_round(at, &[v(100.0, 30.0), v(150.0, 30.0)], 26, false));
@@ -264,7 +269,11 @@ fn a_detour_goes_in_front_of_the_path_and_counts_like_a_repath() {
     assert_eq!((mover.next, mover.detour_end), (1, 3));
     assert_eq!((mover.repaths_left, mover.last_repath), (MAX_REPATHS - 1, 26));
     assert_eq!(mover.path_state, PathState::Ready, "no path is asked for");
-    assert_eq!(mover.best_remaining, f32::MAX, "progress is measured afresh");
+    assert_eq!(
+        (mover.best_remaining, mover.best_bearing),
+        (f32::MAX, None),
+        "progress is measured afresh"
+    );
     // A free one, at the first waypoint of that detour: the rest of the old detour goes, and no attempt is used.
     assert!(
         !mover.go_round(v(100.0, 30.0), &[v(90.0, 60.0)], 57, true),

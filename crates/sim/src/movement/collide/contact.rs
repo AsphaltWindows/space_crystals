@@ -240,9 +240,7 @@ impl World<'_> {
                     // width where the face lies across its heading.
                     Some(oriented) if along != Vec2::ZERO => {
                         let dir = along.normalize();
-                        let across = Vec2::new(-oriented.axis.y, oriented.axis.x);
-                        let extent =
-                            oriented.half.x * oriented.axis.dot(dir).abs() + oriented.half.y * across.dot(dir).abs();
+                        let extent = oriented.extent_along(dir);
                         StepAside {
                             along_y,
                             to: pos[axis],

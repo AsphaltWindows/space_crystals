@@ -237,7 +237,10 @@ fn grids_follow_the_class_the_footprints_and_the_switches() {
 fn larger_size_classes_use_true_clearance() {
     assert_eq!(size_class(Vec2::splat(24.0)), 1);
     assert_eq!(size_class(Vec2::new(36.0, 64.0)), 1);
-    assert_eq!(size_class(Vec2::new(65.0, 20.0)), 2);
+    // By its width (`systems/units.md > UnitCollision > Ground Collision`, Vehicles through one-tile gaps): 65 su long
+    // and 20 wide, one tile; 65 su both ways, two.
+    assert_eq!(size_class(Vec2::new(65.0, 20.0)), 1);
+    assert_eq!(size_class(Vec2::new(65.0, 65.0)), 2);
     let map = Map::from_ascii(
         ".....
          .....

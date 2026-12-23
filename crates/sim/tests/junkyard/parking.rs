@@ -9,7 +9,8 @@ use sc_sim::production::Doorway;
 use super::*;
 
 const HAND: ObjectKind = ObjectKind::HandOfHeaven;
-/// The parking radius (`Production::parking_radius_gu`, 3 grid units), space units.
+/// 3 grid units, space units: the default rally point's distance out of side C, and how far round it each vehicle
+/// here finds its spot (and its reach).
 const RADIUS: f32 = 3.0 * 64.0;
 /// [`base`]'s Junkyard's default rally point: 3 grid units west of [`EXIT`], out of side C.
 const DEFAULT: Vec2 = Vec2::new(EXIT.x - RADIUS, EXIT.y);

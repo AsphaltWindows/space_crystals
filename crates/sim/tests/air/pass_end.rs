@@ -60,7 +60,7 @@ fn passes_until_it_dies(kind: ObjectKind, faction: Faction) -> (Vec<f32>, Tick) 
 /// A lone Sparrow with no spotter given a direct Attack on a Seeker, a Guard and a building keeps making passes on each
 /// until the target dies, never losing it, and the farthest point of its loop is about the same (~500 su from the
 /// target's centre) for a Peacekeeper and a building. Each in a game of its own: a Seeker
-/// (56 × 40, MaxHP 120), a Guard (36 × 36, MaxHP 80), a Barracks (3 × 2 tiles, 192 × 128 su, MaxHP 300) and a
+/// (88 × 60, MaxHP 120), a Guard (36 × 36, MaxHP 80), a Barracks (3 × 2 tiles, 192 × 128 su, MaxHP 300) and a
 /// Peacekeeper (24 × 24, MaxHP 50), all with PointArmor 1, 2 HP a hit: 10, 7, 20 and 5 passes. Every loop takes the
 /// Sparrow 488 to 496 su from its target's centre, whatever the target (between 470 and 510 here), within its sight;
 /// the Barracks' farthest within 10 su of the Peacekeeper's.

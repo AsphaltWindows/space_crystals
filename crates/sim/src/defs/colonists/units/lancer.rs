@@ -19,7 +19,9 @@ pub(crate) const LANCER: ObjectDef = ObjectDef {
     name: "Lancer",
     faction: Some(Faction::Colonists),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 48.0, h: 32.0 },
+    // A near-ellipse: its length along its facing, its width across it (`Footprint::oval`), turned with the facing
+    // (`ObjectDef::silhouette_turns`).
+    footprint: Footprint::oval(84.0, 60.0),
     selectable: true,
     destructible: true,
     groupable: true,
@@ -92,15 +94,29 @@ mod tests {
     use super::*;
     use crate::defs::MovementModel;
 
-    /// The placeholder stats: a HoverVehicle, 48x32, 80 HP and 20 Shields, armour 1/1, sight 6, 2 Beacon Capacity;
-    /// DragMovement of equilibrium 10 su a tick (320 su/s); a hull turning 7.5° a tick; a 30° turret turning 15° a
-    /// tick; a ground-only beam over 2 grid units, ramping from 1 by 1 a hit without a cap, one hit every 12 frames.
-    /// Its Heavy Portal entry is the first of its list.
+    /// The placeholder stats: a HoverVehicle, an 84x60 oval, 80 HP and 20 Shields, armour 1/1, sight 6, 2 Beacon
+    /// Capacity; DragMovement of equilibrium 10 su a tick (320 su/s); a hull turning 7.5° a tick; a 30° turret turning
+    /// 15° a tick; a ground-only beam over 2 grid units, ramping from 1 by 1 a hit without a cap, one hit every 12
+    /// frames. Its Heavy Portal entry is the first of its list.
     #[test]
     fn the_lancer_follows_the_design() {
         let def = ObjectKind::Lancer.def();
         assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
-        assert_eq!(def.silhouette(), Some(Vec2::new(48.0, 32.0)));
+        assert_eq!(def.footprint, Footprint::oval(84.0, 60.0), "length, width");
+        assert_eq!(def.silhouette(), Some(Vec2::new(84.0, 60.0)));
+        // Its polygon's vertices at its front and its side lie on the ellipse's axes: 42 along the facing, 30 across.
+        let outline = def.outline().expect("a near-ellipse");
+        assert_eq!((outline[0], outline[6]), (Vec2::new(42.0, 0.0), Vec2::new(0.0, 30.0)));
+        // Its area is its 24-gon's on the ellipse, 12 sin 15° × 42 × 30 su² (about 3913; the ellipse's π × 42 × 30 is
+        // about 3958). At PointArmor 1 its FullArmor is that over the light infantry's 576 su² square
+        // (`systems/units.md > FullArmor`, `combat::LIGHT_INFANTRY_AREA`), about 6.794: 1.7% under the design's
+        // about-figure, its polygon 1.1% smaller than the ellipse and the square 0.6% larger than the 27 su circle.
+        let area = crate::shape::Shape::polygon(Vec2::ZERO, outline, Vec2::X).area();
+        assert!(
+            (area - 12.0 * crate::math::sin(15f32.to_radians()) * 42.0 * 30.0).abs() < 0.5,
+            "{area}"
+        );
+        assert!((crate::combat::full_armor(def.armor.point, area) - 6.794).abs() < 1e-3);
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
             (Some(80.0), Some(20.0), Armor { point: 1.0 }, 6.0)

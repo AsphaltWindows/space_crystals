@@ -137,14 +137,16 @@ fn a_charge_needs_last_resort() {
 }
 
 /// Three Seekers charging an enemy building each explode on touching its west wall, each blast centred on the wall
-/// point it touched, with the Seeker's numbers; an own Recruit by the wall is hit too.
+/// point it touched, with the Seeker's numbers; an own Recruit by the wall is hit too. They set off side by side, 80 su
+/// apart (20 su between their 60 su widths), the outer two across the ends of the 128 su wall, the Recruit 3 su north
+/// of the northern one's way.
 #[test]
 fn three_seekers_explode_on_the_wall_they_touch() {
     let mut t = researched();
     let (min, max) = shape(&t, WALL).bounds();
     let c = (min.y + max.y) / 2.0;
-    let seekers = [-40.0, 20.0, 80.0].map(|dy| spawn(&mut t, SEEKER, P1, at(min.x - 260.0, c + dy)));
-    let recruit = spawn(&mut t, RECRUIT, P1, at(min.x - 16.0, c - 85.0));
+    let seekers = [-80.0, 0.0, 80.0].map(|dy| spawn(&mut t, SEEKER, P1, at(min.x - 260.0, c + dy)));
+    let recruit = spawn(&mut t, RECRUIT, P1, at(min.x - 16.0, c - 125.0));
     give(&mut t, P1, charge(&seekers, WALL, false));
     let mut points = Vec::new();
     for seeker in seekers {

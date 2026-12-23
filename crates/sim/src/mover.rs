@@ -7,9 +7,9 @@
 //! Paths are **state, not cache** (`docs/movement.md > 3`): every field is serialized and hashed, so a save loaded
 //! mid-move continues bit-identically.
 //!
-//! The replanning fields (`repaths_left`, `last_repath`, `avoid_tiles`, `best_remaining`, `last_progress`) follow
-//! `docs/movement.md > 5.6` and `> 6.5`; `blocked_ticks`, `avoid_side` and `avoid_until` follow `> 6.3`; `sidestep`
-//! is friendly yielding, `> 6.6`.
+//! The replanning fields (`repaths_left`, `last_repath`, `avoid_tiles`, `best_remaining`, `last_progress`,
+//! `best_bearing`) follow `docs/movement.md > 5.6` and `> 6.5`; `blocked_ticks`, `avoid_side` and `avoid_until` follow
+//! `> 6.3`; `sidestep` is friendly yielding, `> 6.6`.
 //!
 //! - `schedule`: when a unit counts as stuck, when it looks for another route and when it gives up
 //!   (`docs/movement.md > 5.6`).
@@ -269,7 +269,7 @@ pub struct Mover {
     pub avoid_tiles: Vec<TilePos>,
     /// Shortest remaining path length seen on this leg, space units (`docs/movement.md > 6.5`).
     pub best_remaining: f32,
-    /// The tick `best_remaining` last improved.
+    /// The tick `best_remaining` last improved, or `best_bearing`.
     pub last_progress: Tick,
     /// The path asked for is one the deviation check asked for ([`Mover::deviation_repath`]): the path handed over
     /// keeps the stuck clock as it is (`best_remaining`, `last_progress`), so that a unit jammed in a crowd, which
@@ -277,6 +277,13 @@ pub struct Mover {
     /// Left out of files and of the hash while unset (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "is_false")]
     pub keeps_clock: bool,
+    /// The smallest angle, radians, between the unit's heading and the bearing of a waypoint (its index into `path`,
+    /// kept with it) seen in a tick in which terrain or a structure cut its turn while that waypoint was its next one:
+    /// its heading coming round toward it is progress (`movement::stuck::came_round`, `docs/movement.md > 6.5`). `None`
+    /// until the first such tick, and with every new path. Left out of files and of the hash while `None`
+    /// (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub best_bearing: Option<(u16, f32)>,
     /// Ticks in a row the unit found no way forward (`docs/movement.md > 6.3`, rule 5): it stayed, only closed
     /// up to its blocker, or only stepped sideways (the 90° sidestep).
     pub blocked_ticks: u16,
@@ -509,6 +516,7 @@ impl Default for Mover {
             best_remaining: f32::MAX,
             last_progress: 0,
             keeps_clock: false,
+            best_bearing: None,
             blocked_ticks: 0,
             avoid_side: Side::Right,
             avoid_until: 0,
@@ -558,6 +566,7 @@ impl Mover {
         self.last_repath = tick;
         self.avoid_tiles.clear();
         self.best_remaining = f32::MAX;
+        self.best_bearing = None;
         self.last_progress = tick;
         self.keeps_clock = false;
         self.blocked_ticks = 0;
@@ -649,6 +658,8 @@ impl Mover {
         if !std::mem::take(&mut self.keeps_clock) {
             self.best_remaining = f32::MAX;
         }
+        // Measured toward a waypoint of the path: afresh on every new one, a first measure being no progress.
+        self.best_bearing = None;
         self.blocked_ticks = 0;
         self.way = false;
     }

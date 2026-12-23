@@ -13,6 +13,7 @@ use super::round;
 use super::space::Body;
 use super::yielding::yields_to;
 use crate::ids::{ObjectId, PlayerId};
+use crate::math;
 use crate::mover::{MAX_AVOID_TILES, MoveGoal, MoveStatus, Mover};
 use crate::ruleset::rules;
 use crate::shape::Shape;
@@ -194,7 +195,9 @@ fn target_is_occupied(
 ///
 /// **Progress** to a point is the remaining path length: `last_progress` moves on when it beats `best_remaining` by
 /// half a step, or by any amount for a vehicle that `scrapes` (its Silhouette turns) while it slides along tiles with no
-/// unit in its way, creeping round a wall. A new path measures afresh but is no progress by itself. Following a slower unit is progress, and so is
+/// unit in its way, creeping round a wall. A new path measures afresh but is no progress by itself. While terrain or a
+/// structure cuts its turn, its heading coming round toward its next waypoint is progress as well ([`came_round`],
+/// which its caller calls before this). Following a slower unit is progress, and so is
 /// **waiting behind a unit that is getting on**: a unit blocked by one that is on its way and has got on since its
 /// leg began ([`leads`]), on a leg that began no later than its own ([`shared_progress`]), takes over that unit's
 /// `last_progress` if it is later. So a queue at a choke isn't stuck while its head moves, and units that block each
@@ -318,9 +321,90 @@ pub(super) fn after_move(
     false
 }
 
+/// What the heading of a unit whose turn terrain or a structure cut must gain on its best bearing ([`came_round`]) for
+/// that to be progress, radians: above rounding only. Placeholder (not in the design: the design counts any approach;
+/// this keeps float noise out).
+const BEARING_GAIN: f32 = 1e-4;
+
+/// The unit at `pos`, facing `facing` (radians), whose turn terrain or a structure cut in tick `tick`: while its turn
+/// is so cut, its heading coming round toward its next waypoint counts as getting closer to its target, as its
+/// remaining length does (`systems/controls/command_behaviors.md > MovingToLocation > Failure`, Stuck;
+/// `systems/units.md > UnitCollision > Collision Response (Un-sticking)`): pressed against what cut it, it turns at its
+/// creep, and the turn round may take longer than the stuck clock gives it. Not where a unit cut it: against units
+/// the distance clock alone runs, so a jam of vehicles, which never yield to each other, looks for another route and
+/// gives up. Placeholder (not in the design: the heading's part in the clock).
+///
+/// The smallest angle between its heading and the waypoint's bearing is kept best-so-far, as its remaining length is
+/// (`Mover::best_bearing`), measured afresh on a new path and toward a new waypoint, a first measure being no
+/// progress. Beating it by [`BEARING_GAIN`] sets the clock on (`Mover::last_progress`): a unit that turns back and
+/// forth gains nothing on its best, and its clock runs out.
+pub(super) fn came_round(pos: Vec2, facing: f32, mover: &mut Mover, tick: Tick) {
+    let next = mover.next;
+    let Some(&waypoint) = mover.path.get(usize::from(next)) else {
+        return;
+    };
+    let angle = math::wrap_angle(math::vector_angle(waypoint - pos) - facing).abs();
+    match mover.best_bearing {
+        Some((toward, best)) if toward == next && angle >= best - BEARING_GAIN => {}
+        Some((toward, _)) if toward == next => {
+            mover.best_bearing = Some((next, angle));
+            mover.last_progress = tick;
+        }
+        _ => mover.best_bearing = Some((next, angle)),
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    use std::f32::consts::FRAC_PI_2;
+
     use super::*;
+
+    /// A unit whose turn terrain or a structure cuts gets on as its heading comes round toward its next waypoint,
+    /// best-so-far: turning back gains nothing, nor does a first measure, on a new path or toward a new waypoint.
+    #[test]
+    fn a_cut_turn_round_toward_the_next_waypoint_is_progress_best_so_far() {
+        // Its next waypoint due east of it.
+        let pos = Vec2::new(100.0, 100.0);
+        let mut mover = Mover {
+            path: vec![pos, Vec2::new(300.0, 100.0), Vec2::new(300.0, 300.0)],
+            next: 1,
+            ..Mover::default()
+        };
+        // Facing west, then round toward the east, then back.
+        came_round(pos, 3.0, &mut mover, 10);
+        assert_eq!(
+            (mover.best_bearing, mover.last_progress),
+            (Some((1, 3.0)), 0),
+            "a first measure"
+        );
+        came_round(pos, 2.9, &mut mover, 11);
+        assert_eq!(
+            (mover.best_bearing, mover.last_progress),
+            (Some((1, 2.9)), 11),
+            "came round"
+        );
+        came_round(pos, 3.0, &mut mover, 12);
+        came_round(pos, 2.9, &mut mover, 13);
+        assert_eq!(
+            (mover.best_bearing, mover.last_progress),
+            (Some((1, 2.9)), 11),
+            "back and forth"
+        );
+        came_round(pos, -2.8, &mut mover, 14);
+        assert_eq!(mover.last_progress, 14, "round the other way");
+
+        // Toward its next waypoint, south of it.
+        mover.next = 2;
+        came_round(Vec2::new(300.0, 100.0), 0.0, &mut mover, 15);
+        assert_eq!(
+            (mover.best_bearing, mover.last_progress),
+            (Some((2, FRAC_PI_2)), 14),
+            "a new waypoint"
+        );
+        mover.follow(vec![pos, Vec2::new(300.0, 100.0)], Vec2::new(300.0, 100.0), 0);
+        assert_eq!(mover.best_bearing, None, "a new path");
+    }
 
     #[test]
     fn the_remaining_length_runs_from_the_unit_along_the_waypoints_ahead() {

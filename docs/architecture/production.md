@@ -153,7 +153,7 @@ Portals > Portal Exits (energy doorway)`).
   second leaves the game into it, its lineage appended: a point of the Seeker's Unit Control at each Recruit's Hall,
   half of it orphaned once one Hall goes. **A vehicle in a side doorway** turns its box with the door: the half of its
   silhouette facing out (`producers::exit_half`) is what `Sim::held_spot`, `Sim::release_unit` and the evacuation's
-  `footprint_spot` place, so a Seeker out of a north or south side is 28 su deep along its way out, not 20. It comes out
+  `footprint_spot` place, so a Seeker out of a north or south side is 44 su deep along its way out, not 30. It comes out
   half inside, facing out, and the movement's doorway walk drives it straight out (`movement/doorway.rs`), to its rally
   point or, with none, to a stop just clear of the doorway; an idle vehicle doesn't yield, so the next Seeker stands in
   the doorway behind it and the queue waits until the player moves the first (**the implementer's reading**, a jam for
@@ -595,12 +595,15 @@ Portals > Portal Exits (energy doorway)`).
   (`Sim::check_unit_fits_facing`), it is off the lane out of the doorway (**placeholder**), and the straight way
   there from the door, the vehicle's width and `Production::parking_lane_margin_su` more each side, meets no taker
   and no claim (**placeholder**: a spot behind the cluster would leave it stopped short in front of it, by
-  MovingToLocation's occupied-target rule, in the line toward the door the rule does away with). **The search**:
-  rings `Production::parking_step_su` (8) apart out to `Production::parking_radius_gu` (3), each from the point
-  straight beyond the point round both ways, the first free point the spot; none, and it drives to the point as
-  before (**placeholder**). Nothing new is stored: the slot is the order's, hashed and saved with it. Tests:
-  `tests/factory/parking.rs` (five Raptors and five Twisters round the Factory's default point; with it cleared; the
-  stall stays the player's), `tests/junkyard/parking.rs` (Verification 1 to 3) and the goldens
+  MovingToLocation's occupied-target rule, in the line toward the door the rule does away with); for a vehicle that
+  can't turn in place (FixedTurnRadiusMovement), it lies outside both of its turning circles at its pose once out of
+  the doorway, in the lane's box facing out (**placeholder**: a point inside one is reached only by a loop in front of
+  the door). **The search**:
+  rings `Production::parking_step_su` (8) apart out as far as it takes, to the map's corner farthest from the
+  point, each from the point straight beyond the point round both ways, the first free point the spot; none on the
+  map, and it drives to the point (**placeholder**). Nothing new is stored: the slot is the order's, hashed and saved
+  with it. Tests: `tests/factory/parking.rs` (five Raptors and five Twisters round the Factory's default point; with it
+  cleared; the stall stays the player's), `tests/junkyard/parking.rs` (Verification 1 to 3) and the goldens
   `gdo_vehicles` and `cults_vehicles` (re-blessed: its second Seeker parks at the free spot nearest the first).
 - **Tests**: `src/production.rs` and `production/exit/tests.rs` (the queue, the Barracks' door in all 8 orientations and
   its rule, the room before a door, the Hall's four doors and their order), `recruitment/tests.rs` (the area, the exact

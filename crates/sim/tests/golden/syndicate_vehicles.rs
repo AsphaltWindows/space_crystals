@@ -38,20 +38,20 @@ const SEND_ON: Tick = EJECT + 16;
 /// The three AttackMove onto the Guards from the rally point.
 const ATTACK: Tick = DONE[2] + 120;
 /// The first round lands in this tick, the Bikes closing in until the Guards are in their Range from their centres, and
-/// hits all four Guards: the lead Bike's round lands in it (the next Bike's a tick later), as its Range of 6 brings
-/// it in range first.
-const FIRST_BLAST: Tick = 2608;
-/// The game's last tick: the last Guard falls in tick 3204 to a blast from the Bikes' Range of 6 measured from their
-/// centres, and the game ends a few ticks after, before a round still in flight lands on the Bike that has reached
-/// the point the Guards held.
+/// hits all four Guards: the lead Bike's round lands in it (the next Bike's 6 ticks later), as its Range of 6
+/// brings it in range first.
+const FIRST_BLAST: Tick = 2622;
+/// The game's last tick: the last two Guards fall in tick 3142 to a blast from the Bikes' Range of 6 measured from
+/// their centres, with no round in flight after it.
 const END: Tick = 3210;
 
-/// The game's events of interest so far: the Bikes' exits, and the ticks with blasts, with how many landed and how
-/// many hits on Guards they made.
+/// The game's events of interest so far: the Bikes' exits, the ticks with blasts, with how many landed and how many
+/// hits on Guards they made, and the Bike that fired each blast.
 #[derive(Default)]
 struct Seen {
     exits: Vec<(Tick, ObjectId)>,
     blasts: Vec<(Tick, usize, usize)>,
+    fired: Vec<ObjectId>,
 }
 
 thread_local! {
@@ -160,7 +160,8 @@ pub(crate) fn syndicate_vehicles() -> Game {
                     SimEvent::LeftNetwork { unit, tunnel } => {
                         assert_eq!(tunnel, TUNNEL);
                         let o = sim.object(unit).expect("out");
-                        assert_eq!(o.pos, paths.exit + paths.outward * (28.0 + 1.0 / 64.0), "tick {tick}");
+                        // Facing out, its box a sixty-fourth of a su clear of the wall: half its 72 su length out.
+                        assert_eq!(o.pos, paths.exit + paths.outward * (36.0 + 1.0 / 64.0), "tick {tick}");
                         assert!(
                             math::facing_vector(o.facing).distance(paths.outward) < 1e-6,
                             "facing out"
@@ -169,6 +170,7 @@ pub(crate) fn syndicate_vehicles() -> Game {
                     }
                     SimEvent::Blast { attacker, .. } => {
                         assert!(attacker.is_some_and(|a| BIKES.contains(&a)), "tick {tick}");
+                        SEEN.with_borrow_mut(|seen| seen.fired.extend(attacker));
                     }
                     SimEvent::Hit { attacker, target, .. } => {
                         assert!(
@@ -201,6 +203,8 @@ pub(crate) fn syndicate_vehicles() -> Game {
                     "the first round lands on the block and hits all four Guards"
                 );
                 assert!(seen.blasts.len() >= 4, "{:?}", seen.blasts);
+                // The third Bike too, out of the Tunnel last, drives on and fires.
+                assert!(BIKES.iter().all(|bike| seen.fired.contains(bike)), "{:?}", seen.fired);
             });
             assert!(
                 GUARDS.iter().all(|&guard| sim.object(guard).is_none()),

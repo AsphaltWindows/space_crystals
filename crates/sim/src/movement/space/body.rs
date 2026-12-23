@@ -18,10 +18,10 @@ pub(crate) struct Body {
     pub owner: Option<PlayerId>,
     pub pos: Vec2,
     /// The half extents of its box: half its Silhouette, or for one that turns with its facing
-    /// ([`Body::oriented`]) of the bounding box of the turned Silhouette (`shape::bounding_half`).
+    /// ([`Body::oriented`]) of the bounding box of the turned Silhouette (`Oriented::bound_half`).
     pub half: Vec2,
-    /// For a unit whose Silhouette turns with its facing (`defs::ObjectDef::silhouette_turns`): how it lies.
-    /// `None` for a square one, whose shape is its box, `half`.
+    /// For a unit whose Silhouette turns with its facing (`defs::ObjectDef::silhouette_turns`): how it lies, a
+    /// rectangle or a polygon. `None` for a square one, whose shape is its box, `half`.
     pub oriented: Option<Oriented>,
     /// Its latest displacement: this tick's if it already moved, else last tick's.
     pub velocity: Vec2,
@@ -58,11 +58,14 @@ pub(crate) struct Body {
 }
 
 /// How a Silhouette that turns with its unit's facing lies (`systems/units.md > UnitCollision > Silhouette
-/// Rotation`): its length along the facing.
+/// Rotation`): its length along the facing. A rectangle, or a polygon (`outline`) within that rectangle.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub(crate) struct Oriented {
-    /// Half its length and half its width (`defs::ObjectDef::half_extents`).
+    /// Half its length and half its width (`defs::ObjectDef::half_extents`): a polygon's box in its own frame.
     pub half: Vec2,
+    /// A polygon Silhouette's vertices in its own frame (`defs::ObjectDef::outline`), which it collides as
+    /// (`shape::Shape::polygon`); `None` for a rectangle.
+    pub outline: Option<&'static [Vec2]>,
     /// The facing it lies at, radians.
     pub facing: f32,
     /// That facing as a unit vector (`math::facing_vector`): the direction of its length.

@@ -600,15 +600,48 @@ pub(crate) fn step(
         // A turn its tick made outside `World::turn` (DragMovement's, a portal's doorway) is tried where the
         // unit now stands, and cut at contact as every turn of a Silhouette that turns is: it never ends up
         // overlapping, and a cut turn loses the unit its speed (`systems/units.md > UnitCollision > Collision
-        // Response (Un-sticking)`).
+        // Response (Un-sticking)`). DragMovement's, out of a doorway, is made all the same as far as backing off frees
+        // it, as a vehicle's is (`World::back_off_turn`): the unit moves out of the contact as it turns, the way it
+        // came (back along its tick's move, or along its facing where it didn't move), or another way by at most its
+        // creep's speed.
         if let Some(lies) = world.body().oriented
             && lies.facing != o.facing
         {
             let turn = world.turn(o.pos, lies.facing, o.facing);
             if turn.cut {
-                o.facing = turn.facing;
+                let mover = o.mover.as_ref().expect("units have movers");
+                let creep = match Model::of(movement, mover, terms) {
+                    Some(Model::Drag(drag)) if door.is_none() => Some(drag.creep()),
+                    _ => None,
+                };
+                let came = o.pos - from;
+                let backed = creep.and_then(|creep| {
+                    let back = if came == Vec2::ZERO {
+                        -math::facing_vector(lies.facing)
+                    } else {
+                        -came.normalize()
+                    };
+                    world.back_off_turn(
+                        o.pos,
+                        lies.facing,
+                        o.facing,
+                        back,
+                        f32::INFINITY,
+                        creep.max(came.length()),
+                    )
+                });
+                match backed {
+                    Some((reached, at)) => (o.facing, o.pos) = (reached, at),
+                    None => o.facing = turn.facing,
+                }
                 turned = turned.min(math::wrap_angle(o.facing - facing).abs());
-                o.mover.as_mut().expect("units have movers").momentum = Vec2::ZERO;
+                let mover = o.mover.as_mut().expect("units have movers");
+                mover.momentum = Vec2::ZERO;
+                // Cut by terrain or a structure, its heading coming round is progress, as a turn cut in its move is
+                // (`stuck::came_round`); the stuck rules see it from the next tick on.
+                if turn.blocker.is_none() {
+                    stuck::came_round(o.pos, o.facing, mover, tick);
+                }
             }
         }
         if failed {

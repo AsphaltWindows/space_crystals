@@ -4,7 +4,7 @@
 
 use super::*;
 use crate::defs::test_defs::TestDef;
-use crate::defs::{ContactStep, MovementAttrs, ObjectKind};
+use crate::defs::{ContactStep, Footprint, MovementAttrs, ObjectKind};
 use crate::ids::{ObjectId, PlayerId};
 use crate::map::Map;
 use crate::movement::MoveCounters;
@@ -16,7 +16,7 @@ use crate::scenario::SpawnAt;
 use crate::shape;
 use crate::testing::ScenarioBuilder;
 
-/// A 56 × 40 Silhouette (the Seeker's and the Prayer Mobile's): 56 su along its facing.
+/// A 56 × 40 Silhouette (the Prayer Mobile's): 56 su along its facing.
 const LONG: Vec2 = Vec2::new(28.0, 20.0);
 
 /// A unit at `pos` whose Silhouette has half extents `half`, lying along `facing` (radians) if it turns with it.
@@ -258,7 +258,8 @@ fn a_blocked_move_keeps_its_free_part() {
 }
 
 // In a game: a 56 × 40 unit on TurnRateMovement, the test unit. No type of the design is one yet (the
-// Seeker's own turning isn't built: `movement::turn_rate`), so it is the Seeker given a TurnRate of 15° a tick.
+// Seeker's own turning isn't built: `movement::turn_rate`), so it is the Seeker given a TurnRate of 15° a tick and a
+// 56 × 40 Silhouette.
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -266,14 +267,15 @@ const UNIT: ObjectId = ObjectId(1);
 
 /// The Seeker, 56 × 40, turning 15° a tick and driving 8 su a tick.
 fn turning_seeker() -> TestDef {
-    TestDef::unit(ObjectKind::Seeker, |unit| {
-        unit.movement = MovementAttrs::TurnRate {
-            turn_rate: math::degrees_to_radians(15.0),
-            acceleration: None,
-            deceleration: None,
-            max_speed: 8.0,
-        };
-    })
+    let mut def = ObjectKind::Seeker.def().clone();
+    def.footprint = Footprint::Silhouette { w: 56.0, h: 40.0 };
+    def.unit.as_mut().expect("a unit type").movement = MovementAttrs::TurnRate {
+        turn_rate: math::degrees_to_radians(15.0),
+        acceleration: None,
+        deceleration: None,
+        max_speed: 8.0,
+    };
+    TestDef::set(def)
 }
 
 /// In a game: the unit, its long side 4 su from a wall, is sent north, a quarter turn to its left. In

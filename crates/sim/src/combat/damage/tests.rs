@@ -231,3 +231,82 @@ fn a_3x3_building_wholly_under_one_circle_takes_about_32_percent_of_a_release() 
         "empty, and waiting for its next hit"
     );
 }
+
+/// One unit of `kind` alone on open ground, standing at `at` and facing `facing` (radians), as a release's targets see
+/// it.
+fn lone(kind: crate::defs::ObjectKind, at: Vec2, facing: f32) -> Targets {
+    use crate::ids::PlayerId;
+    use crate::scenario::SpawnAt;
+    use crate::sim::Sim;
+    use crate::testing::ScenarioBuilder;
+    let builder = ScenarioBuilder::new(&"..............................\n".repeat(16)).spawn(
+        kind,
+        Some(PlayerId(1)),
+        SpawnAt::Point(at),
+    );
+    let sim = Sim::new(&builder.build());
+    let mut objects: BTreeMap<ObjectId, Object> = sim.objects().map(|o| (o.id, o.clone())).collect();
+    let unit = objects.get_mut(&ObjectId(1)).expect("the unit");
+    (unit.pos, unit.facing) = (at, facing);
+    Targets::snapshot(sim.map(), &objects, sim.vision(), crate::augmentation::Research::NONE)
+}
+
+/// A cloud's one circle, around `at`.
+fn cloud(at: Vec2, radius: f32) -> crate::shroud::Member {
+    crate::shroud::Member {
+        id: ObjectId(9),
+        since: 0,
+        at,
+        radius,
+        until: None,
+    }
+}
+
+/// The hits of a release of 600 over the one circle `member`.
+fn released(targets: &Targets, member: crate::shroud::Member) -> Vec<Hit> {
+    let (mut clouds, mut events, mut hits) = (Clouds::default(), Vec::new(), Vec::new());
+    clouds.update(vec![member], 1, &mut events);
+    clouds.absorb(0, 600.0, 3);
+    release(&mut clouds, targets, 19, &mut hits, &mut events);
+    hits
+}
+
+/// `systems/combat.md > AoEDamage`, `systems/units.md > FullArmor`: a Seeker turned 45° wholly under a release takes
+/// its share by the lattice points its 88 × 60 rectangle covers, its area's worth within 2% (5,280 su² at 16 su² a
+/// point: 330), not its box's (the box around it turned 45° is `(88 + 60) / √2 = 104.7` su square, about 684 points),
+/// and its whole FullArmor from its area: its PointArmor for each 576 su² of its 5,280.
+#[test]
+fn a_turned_seeker_under_a_release_takes_it_by_its_rectangle() {
+    use crate::defs::ObjectKind;
+    let at = Vec2::new(600.0, 500.0);
+    let targets = lone(ObjectKind::Seeker, at, math::PI / 4.0);
+    let member = cloud(at, 192.0);
+    let hits = released(&targets, member);
+    assert_eq!(hits.len(), 1, "{hits:?}");
+    let points = Union::of(&[member]).count() as f32;
+    let covered = (hits[0].damage / 600.0 * points).round();
+    assert!((covered / 330.0 - 1.0).abs() < 0.02, "{covered}");
+    let armor = crate::combat::full_armor(ObjectKind::Seeker.def().armor.point, 88.0 * 60.0);
+    assert_eq!((hits[0].armor, hits[0].minimum), (armor, MINIMUM_DAMAGE));
+}
+
+/// `systems/combat.md > AoEDamage`: an Assault Bike facing east, its centre where the 4 su lattice's lines cross
+/// (`crate::shroud::lattice`), has its trapezoid's lattice points under a release, not its box's. Its 18 columns,
+/// 4 su apart along its 72 su, each hold the 6 points within 10 su of its line, as its half width `15 − x / 12` is
+/// 12.2 at least, and the 12 columns behind `x = 12`, where it is wider than 14, the 2 at 14 su: 132 points, where its
+/// 72 × 36 box holds 18 × 9 = 162. A small cloud over its box's corner beside its nose, holding the lattice's points
+/// `(34, −18)` and `(34, −14)` from its centre, holds none of it, and it takes nothing.
+#[test]
+fn a_bike_under_a_release_takes_it_by_its_trapezoid_not_its_box() {
+    use crate::defs::ObjectKind;
+    let at = Vec2::new(600.0, 500.0);
+    let targets = lone(ObjectKind::AssaultBike, at, 0.0);
+    let member = cloud(at, 192.0);
+    let hits = released(&targets, member);
+    assert_eq!(hits.len(), 1, "{hits:?}");
+    let points = Union::of(&[member]).count() as f32;
+    assert_eq!(hits[0].damage, 600.0 * (132.0 / points));
+    let corner = cloud(at + Vec2::new(34.0, -16.0), 3.0);
+    assert_eq!(Union::of(&[corner]).count(), 2, "the two points 2 su from its centre");
+    assert!(released(&targets, corner).is_empty());
+}

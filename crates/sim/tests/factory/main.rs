@@ -44,6 +44,9 @@ const FACTORY: ObjectKind = ObjectKind::Factory;
 const RAPTOR: ObjectKind = ObjectKind::Raptor;
 const TWISTER: ObjectKind = ObjectKind::Twister;
 const PK: ObjectKind = ObjectKind::Peacekeeper;
+/// Half the Raptor's 96 × 52 Silhouette (`factions/gdo/units/raptor.md > Placeholder stats`): along its facing and
+/// across it.
+const RAPTOR_HALF: Vec2 = Vec2::new(48.0, 26.0);
 
 /// `factions/gdo/structures/factory.md > Produces`: the Raptor's cost (175 Space Crystals, 15 s, a placeholder),
 /// the Twister's (125 Space Crystals, 20 s, a placeholder), and its 1 Supply.

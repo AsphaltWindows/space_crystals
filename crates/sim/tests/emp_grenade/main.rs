@@ -115,9 +115,11 @@ fn a_burst_disables_every_ground_vehicle_in_its_circle_for_128_frames() {
     let [raptor, rig, bike, grenadier, dragonfly, far, target] = [2, 3, 4, 5, 6, 7, 8].map(ObjectId);
     let mut t = game(&[
         (RAPTOR, P2, AT),
-        (ObjectKind::ArtilleryRig, P2, AT - Vec2::new(0.0, 50.0)),
+        // Clear of each other's boxes (the Raptor's 96 × 52, the Rig's 64 × 48, the Bike's 72 × 36, the Grenadier's
+        // 36 su square), each centre within 1 grid unit of the point.
+        (ObjectKind::ArtilleryRig, P2, AT + Vec2::new(-20.0, -56.0)),
         (ObjectKind::AssaultBike, P1, AT + Vec2::new(0.0, 50.0)),
-        (GRENADIER, P2, AT + Vec2::new(56.0, 0.0)),
+        (GRENADIER, P2, AT + Vec2::new(40.0, -46.0)),
         (ObjectKind::Dragonfly, P2, AT),
         (RAPTOR, P2, AT + Vec2::new(0.0, 110.0)),
         (ObjectKind::Shadebringer, P1, AT + Vec2::new(256.0, 0.0)),

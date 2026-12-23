@@ -16,6 +16,7 @@ use crate::defs::MovementAttrs;
 use crate::ids::ObjectId;
 use crate::math;
 use crate::mover::{Locomotion, MoveGoal, MoveStatus, Mover, Orientation, PathState, Side};
+use crate::shape::Shape;
 use crate::units::{SU_PER_GU, Tick};
 
 /// How near its goal a unit that no step lands on has arrived, in su: rounding only. Placeholder (not in the design:
@@ -107,12 +108,19 @@ pub(super) fn step_unit_on(
         requests,
         chased,
         engaged,
+        terms.pressed,
         tick,
     );
     if let Some(model) = model.filter(|_| !steered) {
         model.coast(pos, *facing, mover, world, touched);
     }
     failed
+}
+
+/// Whether a unit of shape `shape` heading for `goal` is still short of `chased`, its object: farther from it, edge to
+/// edge, than the goal's reach.
+fn short_of(goal: MoveGoal, shape: &Shape, chased: &Chased) -> bool {
+    matches!(goal, MoveGoal::Object { reach, .. } if shape.gap(&chased.shape) > reach)
 }
 
 /// [`step_unit_on`] for a unit of movement model `model` (`None`: one that stops within the tick). `steered` is
@@ -123,7 +131,8 @@ pub(super) fn step_unit_on(
 /// - Without a goal, or while waiting for its path, the unit stands still (`> 5.5`). Only its own sidestep moves
 ///   an idle unit (`yielding`); nothing pushes it.
 /// - **Steering target**: the path's waypoint `Mover::next`. A waypoint within one step is passed without being
-///   touched; the staggered check in phase 5c moves on to the farthest waypoint in sight.
+///   touched; the staggered check in phase 5c moves on to the farthest waypoint in sight. A unit pressed against what
+///   blocks it (`Mover::pressed`, its last move's) passes a waypoint on its way that its Silhouette covers.
 /// - **Facing** (`systems/combat.md > LocomotionOrientationConstraints[TurnRateMovement]`): the unit turns towards the
 ///   steering target, at most TurnRate per tick, and moves only once it faces it. The facing follows the path, not a
 ///   sidestep. The angle turned goes to `turned`: the aim in phase 5e has only the rest of the tick's TurnRate
@@ -179,6 +188,7 @@ fn follow(
     requests: &mut Vec<yielding::Request>,
     chased: Option<&Chased>,
     engaged: &[Option<ObjectId>],
+    pressed: bool,
     tick: Tick,
 ) -> bool {
     if let MoveGoal::Object { reach, .. } = mover.goal {
@@ -248,6 +258,15 @@ fn follow(
         {
             mover.next += 1;
             mover.leg_start = *pos;
+        }
+        // A unit pressed against what blocks it passes a waypoint on its way, not its goal, that its Silhouette covers:
+        // its body is there. A long unit's centre may never get there: the waypoint lies where its Silhouette fits only
+        // turned another way (a path's line of sight takes the Silhouette unturned, `nav::los`).
+        if pressed {
+            let body = world.body().shape_at(*pos);
+            while usize::from(mover.next) < last_index && body.covers(mover.path[usize::from(mover.next)]) {
+                mover.next += 1;
+            }
         }
         // A wheeled unit passes a waypoint on its way, not its goal, that lies inside its turning circle: no turn
         // reaches it from where the unit is, and its path goes on from there (`Wheeled::inside`). Only its goal is
@@ -331,6 +350,9 @@ fn follow(
         _ => (to, false),
     };
     let mut turning = false;
+    // Terrain or a structure cut its turn this tick (`World::turn`, no unit its blocker): its heading coming round is
+    // progress (`stuck::came_round`). Against a unit the distance clock alone runs.
+    let mut walled = false;
     // The locomotion a model drove by, where it isn't Moving.
     let mut locomotion = None;
     // A unit with momentum turns towards the step it takes, once the rules have given it (`Drag::drive`). A walker
@@ -349,6 +371,7 @@ fn follow(
             *turned = math::wrap_angle(turn_made.facing - from).abs();
             creep_on(*pos, to, turn_made.blocker, mover, world, requests, chased);
             turning = true;
+            walled = turn_made.blocker.is_none();
         } else if !turn.done {
             // Turning in place for the whole tick.
             stand(mover);
@@ -490,8 +513,6 @@ fn follow(
         mover.orientation = Orientation::Turning(target);
         return false;
     }
-    // A vehicle's last resort against tiles is for one stuck by the stuck rule's clock (`World::back_off_turn`).
-    let stuck = mover.is_stuck(tick);
     // A unit with momentum thrusts towards that step and goes where its velocity takes it.
     let moved = match model {
         Some(Model::Drag(drag)) => {
@@ -508,12 +529,13 @@ fn follow(
             // A loop the way ahead blocks can't be driven: the unit turns towards its waypoint as it presses on, its
             // turns' blocked parts dropped, rather than into what blocks it.
             let asked = if looping { aim * (d.length() / dist) } else { d };
-            let driven = wheeled.drive(from, facing, asked, moved, lands, stuck, mover, world, touched);
+            let driven = wheeled.drive(from, facing, asked, moved, lands, mover, world, touched);
             *turned = driven.turned;
             turning = driven.turned != 0.0;
             locomotion = Some(driven.locomotion);
             if let Some(blocker) = driven.cut {
                 creep_on(from, to, blocker, mover, world, requests, chased);
+                walled = blocker.is_none();
             }
             // The unit its own move met, where the step it heads along didn't (it turns round, or loops), is asked to
             // step aside as well.
@@ -532,13 +554,14 @@ fn follow(
         Some(Model::Tracked(tracked)) => {
             *steered = true;
             let lands = arriving && moved.pos == target;
-            let driven = tracked.drive(from, facing, d, moved, lands, ahead, dist, stuck, mover, world, touched);
+            let driven = tracked.drive(from, facing, d, moved, lands, ahead, dist, mover, world, touched);
             *turned = driven.turned;
             turning = driven.turned != 0.0;
             locomotion = Some(driven.locomotion);
             spinning = driven.velocity == Vec2::ZERO && turning && driven.cut.is_none();
             if let Some(blocker) = driven.cut {
                 creep_on(from, to, blocker, mover, world, requests, chased);
+                walled = blocker.is_none();
             }
             if driven.moved.blocker != moved.blocker {
                 yielding::ask(world, from, driven.velocity, &driven.moved, false, mover, requests);
@@ -577,6 +600,16 @@ fn follow(
                 stand(mover);
                 mover.repath(tick);
             }
+            // Its path ends short of the object it must touch, or have in reach: the move isn't over there, and it goes
+            // on straight at the object's nearest point until it is (`systems/controls/command_behaviors.md >
+            // MovingToObject > Proximity`), whatever its size class.
+            Some(chased)
+                if short_of(mover.goal, &world.body().shape_at(*pos), chased)
+                    && chased.shape.nearest_point(*pos) != *pos =>
+            {
+                mover.path.push(chased.shape.nearest_point(*pos));
+                mover.next += 1;
+            }
             _ => mover.finish(MoveStatus::Arrived),
         }
         return false;
@@ -614,6 +647,9 @@ fn follow(
     } else {
         mover.blocked_ticks.saturating_add(1)
     };
+    if walled {
+        stuck::came_round(*pos, *facing, mover, tick);
+    }
     stuck::after_move(*pos, mover, step, &moved, scrapes, world, chased, engaged, tick)
 }
 

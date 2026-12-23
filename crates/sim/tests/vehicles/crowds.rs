@@ -7,7 +7,7 @@ use super::*;
 const MILITANT: ObjectKind = ObjectKind::Militant;
 
 /// Where Militant `i` (0 to 23) of [`eight_seekers_cross_a_field_of_idle_own_infantry`] stands: a grid of 6 × 4,
-/// 60 su apart, so 36 su between two, too little for a Seeker, 40 su wide, to pass.
+/// 60 su apart, so 36 su between two, too little for a Seeker, 60 su wide, to pass.
 fn in_the_field(i: u32) -> Vec2 {
     Vec2::new(1200.0 + 60.0 * (i % 6) as f32, 600.0 + 60.0 * (i / 6) as f32)
 }

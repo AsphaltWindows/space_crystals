@@ -448,6 +448,15 @@ impl Invariants {
             };
             // A thrust's burst moves it by its step on top (`crate::thrust`).
             let burst = crate::thrust::burst_moved(o.kind, before.and_then(|b| b.thrust.as_ref()), o.thrust.as_ref());
+            // A Silhouette that turns may be moved out of a contact as it turns, before its move: the way it came by at
+            // most what its corners sweep in the tick's turn, another way by at most twice that
+            // (`movement::collide::World::back_off`). That is the turn's correction, not travel.
+            let corrected = match (before, o.def().silhouette_turns(), o.def().silhouette()) {
+                (Some(b), true, Some(size)) => {
+                    2.0 * crate::math::wrap_angle(o.facing - b.facing).abs() * (size * 0.5).length()
+                }
+                _ => 0.0,
+            };
             // A walker's stride steps up to its longest part's share of the cycle's distance in a tick, give or take
             // its grain.
             let peak = unit.movement.stride_peak();
@@ -461,7 +470,8 @@ impl Invariants {
             let step = max_speed * peak * carry * if drag { 1.0 } else { mover.speed_factor }
                 + unit.movement.stride_grain()
                 + gliders::push_allowance(o)
-                + burst.unwrap_or(0.0);
+                + burst.unwrap_or(0.0)
+                + corrected;
             let moved = o.pos.distance(o.prev_pos);
             if moved > step * 1.0001 + 1e-3 {
                 return fail("I3", format!("moved {moved} su in one tick, more than its {step}"));

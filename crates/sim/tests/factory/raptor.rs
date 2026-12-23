@@ -97,15 +97,16 @@ impl Moment {
 }
 
 /// [`field`] with the Raptor at (300, 1400) and the Peacekeeper `start` degrees north of its facing, in its Range (from
-/// its centre, `systems/combat.md > Range Measurement`) and sight: 336 su off less the Raptor's extent along the line
-/// to it (24 su straight ahead, about 28 at 20° off its facing), some 296 su from its centre to the Peacekeeper's edge.
+/// its centre, `systems/combat.md > Range Measurement`) and sight: 336 su off less 24 su for the line's run along its
+/// facing and 16 for its run across it (24 su straight ahead, about 28 at 20° off its facing), some 296 su from its
+/// centre to the Peacekeeper's edge.
 /// In tick 2 the Peacekeeper, turned that way first ([`TestSim::face`]), runs off `run` degrees north
 /// of east and the Raptor attacks it. Runs until the Peacekeeper dies, within 600 ticks; returns the game and each
 /// tick of the chase.
 fn chase(start: f32, run: f32) -> (TestSim, Vec<Moment>) {
     let from = Vec2::new(300.0, 1400.0);
     let line = math::facing_vector(-start.to_radians());
-    // Its 48 × 32 su Silhouette, facing east: half of each side along the line.
+    // 24 su for the line's run along its facing (east), 16 for its run across it.
     let extent = 24.0 * line.x.abs() + 16.0 * line.y.abs();
     let pk = from + line * (336.0 - extent);
     let mut t = field(from, pk);

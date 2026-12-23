@@ -26,10 +26,10 @@
 //!    takes it, so it creeps and turns out of the contact. A turn cut where a corner meets what it is pressed against
 //!    is made all the same, its blocked part dropped: the unit backs off the way it came by the least that frees it, at
 //!    most what its corners sweep in (`World::back_off`), so that nose first against a wall it pivots about the corner
-//!    that touches it. As a last resort, stuck by the stuck rule's clock (`Mover::is_stuck`) against tiles or a
-//!    structure, pressed at two places, where the way it came doesn't free it, it backs off another way, at 45° steps
-//!    round it, by at most its speed, and makes no other move in the tick; and a turn that no back-off frees whole is
-//!    made as far as one frees it (`World::back_off_turn`). Else the turn backs off the way it came or stays cut.
+//!    that touches it. Where the way it came doesn't free it, pressed at two places or touched from behind, it backs
+//!    off another way, at 45° steps round it, by at most its speed, and makes its move from there; and a turn
+//!    that no back-off frees whole is made as far as one frees it (`World::back_off_turn`), whatever cut it: a unit, a
+//!    structure, the tiles or the map's edge. A turn that no back-off frees at all stays cut.
 //!
 //! The integration is the design's order, the speed before the move by it (semi-implicit, as DragMovement's): from
 //! rest the Seeker covers 1, 2, 3 … su in its first ticks and is at full speed, 8 su, in its 8th; braking from it, it
@@ -248,7 +248,6 @@ impl Wheeled {
         asked: Vec2,
         probe: Moved,
         lands: bool,
-        stuck: bool,
         mover: &mut Mover,
         world: &mut World,
         touched: &mut Vec<usize>,
@@ -270,24 +269,14 @@ impl Wheeled {
         };
         let turned = world.turn(from, start, *facing);
         // A turn cut by what the unit is pressed against is made all the same, its blocked part dropped: the unit backs
-        // off the way it came by what its corners would sweep in; stuck and cut by tiles or a structure, also another
-        // way by at most its speed, making as much of the turn as that frees (`World::back_off_turn`). Else it stays
-        // cut.
+        // off the way it came by what its corners would sweep in, or another way by at most its speed, making as much
+        // of the turn as that frees (`World::back_off_turn`). Else it stays cut.
+        // Where a back-off leaves it, its tick's move starts: the back-off is the turn's correction, not travel.
         let mut set_off = from;
-        // Backed off another way than the way it came: that is its move this tick (`World::back_off`).
-        let mut drives = true;
         if turned.cut {
             let back = math::facing_vector(start) * -speed.signum();
-            match world.back_off_turn(
-                from,
-                start,
-                *facing,
-                back,
-                f32::INFINITY,
-                speed.abs(),
-                stuck && turned.blocker.is_none(),
-            ) {
-                Some((reached, at, came)) => (*facing, set_off, drives) = (reached, at, came),
+            match world.back_off_turn(from, start, *facing, back, f32::INFINITY, speed.abs()) {
+                Some((reached, at)) => (*facing, set_off) = (reached, at),
                 None => *facing = turned.facing,
             }
         }
@@ -322,11 +311,7 @@ impl Wheeled {
         }
         let velocity = math::facing_vector(start + angle * 0.5) * speed;
         touched.clear();
-        let pos = if drives {
-            world.shuffle(set_off, velocity, touched)
-        } else {
-            set_off
-        };
+        let pos = world.shuffle(set_off, velocity, touched);
         // The whole move, or it met something: then it has no velocity left, and restarts pressed against it.
         mover.pressed = pos != from + velocity || turned.cut;
         mover.momentum = if mover.pressed { Vec2::ZERO } else { pos - from };

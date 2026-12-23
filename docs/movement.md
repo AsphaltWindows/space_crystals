@@ -62,9 +62,10 @@
   marked. The code is the Sparrow's def (`crates/sim/src/defs/cults/units/sparrow.rs`), `crates/sim/src/orders/run.rs`,
   the unit bases (`defs/units/bases.rs`, `UnitBaseDef::separation_strength`) and `movement/air.rs`.
 - **Silhouettes turn with the facing** (`systems/units.md > UnitCollision > Silhouette Rotation`): a Silhouette that
-  isn't square, the Cults' vehicles' so far, lies along its unit's facing for collision, range and proximity (3), and a
-  turn that would carry it into a unit or a wall is cut as a blocked move is (6.3). Square ones stay the axis-aligned
-  boxes they were, to the bit. The code is `crates/sim/src/shape.rs`,
+  isn't square lies along its unit's facing for collision, range and proximity (3), and a turn that would carry it
+  into a unit or a wall is cut as a blocked move is (6.3); a polygon Silhouette, the Assault Bike's trapezoid or the
+  Lancer's near-ellipse, collides and crowds as that polygon, turned with the facing (`space::Oriented::outline`).
+  Square ones are axis-aligned boxes whatever the facing. The code is `crates/sim/src/shape.rs`,
   `movement/space.rs` (`Body::oriented`, `space::Face`), `movement/collide.rs`, `movement/collide/turn.rs`
   (`World::turn`), `movement/follow.rs` (`creep_on`) and `movement/collide/contact.rs`.
 - **Wheeled vehicles can't turn in place, and back up on W** (`systems/units.md > FixedTurnRadiusMovement`): 6.11 is
@@ -96,7 +97,7 @@ Every number marked *(placeholder)* becomes a named const tagged with the questi
 | M1 units | Peacekeeper: LightInfantry, 24×24 su, 4 su/tick (2 with Riot Shield up), Range 3 GU, Sight 7 GU. Guard: HeavyInfantry, 36×36, 5 su/tick, Range 4 GU. Both: TurnRate 180°/tick, infinite acceleration and deceleration, so M1 kinematics are instant | `factions/gdo/units/peacekeeper.md`, `factions/syndicate/units/guard.md` |
 | Later range | Silhouettes 24–60 su so far (vehicles TBD, may exceed a tile); speeds 4–8 su/tick; five movement models (TurnRate, FixedTurnRadius, SpeedTurnRadius, Drag, Glider) | `systems/units.md > MovementModel` ff., faction unit files |
 | Domains | Ground, Air, Underground per UnitBase | `systems/units.md > UnitBase` |
-| Ground collision | Hard, never overlapping; shape is the Silhouette rectangle; **friendly yielding**: an idle unit takes one short sidestep for a blocked moving unit of its owner (not on Hold, not busy, not if it can't move, not for its own group order); enemies never yield, and moving units never yield or swap; moving units path around occupied space; ground units collide with ground units and structures | `systems/units.md > UnitCollision > Ground Collision` |
+| Ground collision | Hard, never overlapping; shape is the Silhouette, a rectangle or a polygon (3); **friendly yielding**: an idle unit takes one short sidestep for a blocked moving unit of its owner (not on Hold, not busy, not if it can't move, not for its own group order); enemies never yield, and moving units never yield or swap; moving units path around occupied space; ground units collide with ground units and structures | `systems/units.md > UnitCollision > Ground Collision` |
 | Air collision | None with ground or structures; soft separation among air units (SeparationRadius) | `systems/units.md > Air Collision` |
 | Crushing | TrackedVehicle/Mech with any speed (Moving, Reversing or Stopping) pass through and kill enemy LightInfantry; not friendly; stationary crushers are solid. Built (6.13), with a crusher turning in place crushing too; the surfaced DrillUnit's waits for its above-ground mode | `systems/units.md > UnitCollision > Crushing` (not M1, but the collision filter must allow it) |
 | Sub-tile lanes | A 64 su gap fits two 24 su units side by side, one lane each way | `factions/cults/units/recruit.md` (throughput note) |
@@ -149,7 +150,8 @@ pub struct UnitBaseDef { domain: Domain, rugged_terrain: bool, crushable: bool, 
 pub struct UnitDef { base: UnitBase, movement: MovementAttrs /* enum per MovementModel; None accel = infinite */ }
 pub enum Domain { Ground, Air, Underground }             // also the collision layer
 pub enum NavClass { Ground, GroundRugged, Underground }  // passability predicate; air needs none
-// size class: u8 = ceil(max(silhouette w, h) / 64 su); 1 for every unit specified so far.
+// size class: u8 = ceil(min(silhouette w, h) / 64 su), at least 1: a path is planned by the unit's width
+// (systems/units.md > UnitCollision > Ground Collision, Vehicles through one-tile gaps).
 
 // orders.rs: the command queue and behaviour state (commands.md, behaviors.md)
 pub struct Orders { queue: VecDeque<Order> /* cap MAX_QUEUED_ORDERS */, current: Option<ActiveOrder>,
@@ -180,13 +182,18 @@ pub struct Mover {
   `|dx| < hw_a + hw_b && |dy| < hh_a + hh_b`, strictly: touching is free. Contact positions are *assigned*
   (`obstacle edge ∓ half`), never accumulated, so resting units sit at exact values and don't drift.
   A Silhouette that isn't square (`ObjectDef::silhouette_turns`) lies along the unit's facing, its length
-  along it: a rectangle turned by `facing` (`shape::Shape`). Where either of two shapes is turned, they overlap by
-  the separating-axis test on their four edge directions, strictly, and a move meets the other where the sweep of the
-  two shapes says (`Shape::sweep`); a rounding that leaves that point inside is halved away (`World::free_part`), so
-  such a contact is found, not assigned. Against the tiles a turned shape is tested by its bounding box first and,
-  where that isn't clear, by the shape itself (`Shape::clear_on`, `Shape::tile_contact`): a path cuts a corner by
-  less than a turned Silhouette's box, but not by less than the Silhouette. Its body's `half` is that bounding box,
-  for the spatial grid, lane seeking and the contact step.
+  along it: a rectangle turned by `facing` (`shape::Shape`). A polygon Silhouette, a trapezoid or a near-ellipse
+  (`defs::Footprint::Trapezoid`, `Footprint::Oval`: the Assault Bike's, the Lancer's), turns the same way, and its
+  unit collides, crowds, yields and sweeps as that polygon on its def's vertices (`space::Oriented::outline`,
+  `Shape::polygon`), not as the rectangle around it. Where either of two shapes is turned, they overlap by the
+  separating-axis test on their edge directions (a polygon's edge normals), strictly, and a move meets the other where
+  the sweep of the two shapes says (`Shape::sweep`); a rounding that leaves that point inside is halved away
+  (`World::free_part`), so such a contact is found, not assigned. Against the tiles a turned shape is tested by its
+  bounding box first and, where that isn't clear, by the shape itself (`Shape::clear_on`, `Shape::tile_contact`): a
+  path cuts a corner by less than a turned Silhouette's box, but not by less than the Silhouette. Its body's `half`
+  is that bounding box (a polygon's out to its farthest vertices, `Oriented::bound_half`), for the spatial grid, lane
+  seeking and the contact step. Where a unit is put when it is made or unloaded, and the path search's clearance, keep
+  the rectangle around a polygon, which holds it.
 - **Derived, not hashed** (`#[serde(skip)]`, rebuilt on load and on change, excluded from `PartialEq`): the `NavGrid`s
   and their component labels. **Scratch** (rebuilt every tick, carries nothing across ticks): the spatial grids and
   the A* arrays. A save/load test (section 8) proves neither leaks into behaviour.
@@ -269,6 +276,17 @@ diagonal obstacles. Integer costs 10 and 14, octile heuristic, all `u32`: no flo
   tile is 64 su and a unit 24, so avoid tiles overstate what is blocked and can't prove that there is no way. The
   smoothed path and the steering target also stay out of the avoid tiles (`nav::smooth_avoiding`,
   `nav::segment_avoids`); string-pulling by terrain alone pulled every detour straight again.
+- **Room to turn**: a unit plans by its width (its size class, 5.2), and a tile where it fits by its width but has no
+  room to turn by its longest side costs it more, never blocks it: passability stays the width grid's. The room is
+  `nav::turning_room`, its longest side's size class less its width's (1 for each light vehicle, 0 for a unit as wide
+  as it is long); a step onto a tile with a blocked or off-grid tile within that many tiles of it costs
+  `Paths::cramped_cost` = 5 on top (`nav::search`). Placeholder (not in the design). The value is half an orthogonal
+  step, picked between two bounds. Low enough that every gap test of `tests/vehicles/gaps.rs` still routes through
+  the gap: straight at it, the way through costs 4 cramped steps (the tile before the 2-tile-deep building line, its
+  two, the tile after), 120 + 4c, against 158 round the end of the line with none, so the gap wins while c ≤ 9 (at 10
+  the path goes round). High enough that a lane one tile off a wall beats the tiles along it over any run of 2 or
+  more: stepping out and back costs two diagonals, 8 more than two straight steps, against 5 a cramped step. A group
+  shares a path field only among units that need the same room (`nav::serve`).
 
 **5.4 Smoothing and line of sight.** `nav::los(class, half, a, b)`: walk the tiles the segment crosses
 (Amanatides–Woo) and slab-test the segment against each blocked tile in their 3×3 neighbourhoods, inflated by `half`.
@@ -669,10 +687,18 @@ order (Move to a point, AttackMove, Patrol) to more than one unit gives each uni
 - The box has no size limit (TBD in the design): a widely scattered selection mostly converges.
 
 **6.5 Stuck detection and recovery.** Progress = remaining path length to the goal. `last_progress` updates when it
-beats `best_remaining` by half a step. Following a slower unit is progress. Towards an object that is
-moving (a unit that moved this tick or the last), progress is moving forward at all: the object may be as fast as
-the unit, and the path is re-aimed as it moves, so its length says nothing; towards an object at rest it is the
-remaining path length, measured afresh from when it came to rest. A unit is **stuck** after
+beats `best_remaining` by half a step. Following a slower unit is progress. While terrain or a structure (no unit)
+cuts the turn of a unit whose Silhouette turns (`World::turn`, the vehicles' drives, the post-move check of a
+DragMovement turn), its heading coming round toward its next waypoint is progress as well (`stuck::came_round`;
+Placeholder, not in the design: the heading's part in the clock): pressed against what cut it, the unit turns at its
+creep, and a turn round can take longer than the clock. The smallest angle between its heading and that waypoint's
+bearing is kept best-so-far (`Mover::best_bearing`, measured afresh on a new path and toward a new waypoint, a first
+measure being no progress); beating it by 1e-4 rad (above rounding) sets the clock on, so a unit that turns back and
+forth still runs out its clock. Against units the distance clock alone runs: a jam of vehicles, which never yield to
+each other, re-routes and gives up. The post-move check comes after the stuck rules, which see its gain from the next
+tick on. Towards an object that is moving (a unit that moved this tick or the last), progress is moving forward at all:
+the object may be as fast as the unit, and the path is re-aimed as it moves, so its length says nothing; towards an
+object at rest it is the remaining path length, measured afresh from when it came to rest. A unit is **stuck** after
 `Movement::stuck_ticks` = 24 without it. Then, in order:
 1. **Occupied target** (`systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`): the goal
    is a point, or an object (from the unit's centre to its shape, as Range is: `systems/controls/command_behaviors.md >
@@ -1012,9 +1038,15 @@ stuck clock are the shared ones.
      is free, else per axis (`World::shuffle`).
   4. **Blocked**: a move or turn that met a tile or a unit leaves no momentum; pressed against it the unit
      starts from rest every tick, creeping at single-tick acceleration (the Seeker 1 su) while it keeps turning. A
-     turn cut where a corner meets what it is pressed against is made all the same, the unit backed off the way it
-     came by the least that frees it, at most the depth its corners sweep (`World::back_off`): nose first against a
-     wall it pivots about the corner that touches it. A turn backing off doesn't free (a unit beside it) stays cut.
+     turn cut where a corner meets what it is pressed against, a tile, a structure, the map's edge or a unit, is made
+     all the same as far as backing off frees it (`World::back_off_turn`): the unit backs off the way it came by the
+     least that frees it, at most the depth its corners sweep, or else another way, in 45° steps round that, by at
+     most twice that and at most its speed (`World::back_off`), and the other unit is never moved: nose first against
+     a wall it pivots about the corner that touches it. Where no back-off frees the whole turn, the largest part one
+     frees is made, within a 32nd, the rest dropped; a turn none frees at all stays cut. The back-off is the turn's
+     correction, not travel: the unit makes its tick's move from where it leaves it, the move's blocked part dropped
+     (invariant I3 allows the correction on top of the step). While terrain or a structure cuts its turn, its heading
+     coming round toward its next waypoint is progress (6.5).
 - **Numbers that follow**: from rest 1, 2 … 8 su, full speed in the 8th tick; a Stop at full speed brakes 7 + 6 + … + 1
   = 28 su and is at rest in its 8th tick (counted with the tick at full speed the braking distance is 36 su, below); a
   90° turn at full speed follows its 64 su circle within 2 su.
@@ -1121,12 +1153,14 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
   - **A turn cut short** is made all the same, as 6.11's, backing off by what its corners sweep (`World::back_off`),
     but by no more than the unit moves in the tick: its speed, or at rest one tick's acceleration (0.5 su), away from
     its way. V2's bound alone, the corners' sweep, is far more than the unit moves at the law's rates: a Hand of
-    Heaven backing up jumped 4.5 su in a tick. A spin that backing off doesn't free takes the rules' step as far as
+    Heaven backing up jumped 4.5 su in a tick. As 6.11's, the back-off is the turn's correction, not travel: the unit
+    makes its tick's move from where it leaves it. A spin that backing off doesn't free takes the rules' step as far as
     its Silhouette lies free where the spin stopped; with none it stops at contact (`tests/tracked/spin.rs`: a spin a
     wall blocks stops at contact, steps off the wall in the same tick, spins on and arrives).
   - **A spin is no progress**: the unit stands, Turning, and its stuck clock runs and the stuck rules see it
     (`stuck::after_move`), as they see a blocked unit: a spin cut and made again tick after tick would otherwise be
-    a unit that never got on and never gave up.
+    a unit that never got on and never gave up. A turn that terrain or a structure cuts is progress only as its heading
+    comes round toward its next waypoint, best-so-far (6.5), so such a spin still runs out its clock.
 - **The contact step** is taken as it is, sideways, its facing kept and no speed carried. A turned
   Silhouette's goes straight along the face it met (6.3): a Hand of Heaven turned 30° steps 40 su, its width, square
   to its heading (`tests/tracked/contact.rs`); where the face lies oblique to its heading the step is the shape's

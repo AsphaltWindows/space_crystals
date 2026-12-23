@@ -22,6 +22,11 @@ tunables! {
     /// `docs/movement.md > 5.3`: cost of a diagonal step (√2 × [`Paths::step_cost`], in whole numbers).
     diagonal_cost: u32 = 14,
 
+    /// `docs/movement.md > 5.3`: what a step onto a tile costs on top for a unit that fits there by its width but has
+    /// no room there to turn by its longest side (`nav::turning_room`): half an orthogonal step. Placeholder (not in
+    /// the design): the reason for its value is in that section.
+    cramped_cost: u32 = 5,
+
     /// Whether map resources (crystal patches, supply stations) block ground units. Placeholder: the default is yes
     /// until the design settles it.
     resources_block: bool = true,

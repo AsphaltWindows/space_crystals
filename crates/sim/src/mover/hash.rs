@@ -101,6 +101,7 @@ impl StateHash for Mover {
             best_remaining,
             last_progress,
             keeps_clock,
+            best_bearing,
             blocked_ticks,
             avoid_side,
             avoid_until,
@@ -297,6 +298,12 @@ impl StateHash for Mover {
         if !jitter.is_clear() {
             h.tag(24);
             jitter.hash(h);
+        }
+        // Likewise only once terrain or a structure has cut a turn of the unit's on its path.
+        if let Some((waypoint, angle)) = best_bearing {
+            h.tag(31);
+            waypoint.hash(h);
+            angle.hash(h);
         }
     }
 }

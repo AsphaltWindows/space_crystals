@@ -19,8 +19,8 @@ use ObjectKind::{Dragonfly, EgressNode, HeavyPortal, Lancer, Peacekeeper, Recrui
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 /// The space between the centres of a Lancer facing the target and a Recruit when their edges touch: half the Lancer's
-/// 48 su length and half the Recruit's 24.
-const TOUCHING: f32 = 36.0;
+/// 84 su length and half the Recruit's 24.
+const TOUCHING: f32 = 54.0;
 /// Half a Recruit's 24 su width: how far its edge is from its centre, and so from a Lancer whose centre is at it.
 const RECRUIT_HALF: f32 = 12.0;
 /// The Lancer's turret arc, ±15°, and its hull's TurnRate, 240° a second (7.5° a tick), radians.
@@ -119,13 +119,14 @@ fn the_heavy_portal_trains_a_lancer_for_175_crystals_in_480_frames() {
     assert_eq!(def.beacon_capacity_cost, Some(2));
 }
 
-/// Its hits ramp 1, 2, 3 ... on one target, at whatever distance in its Range
+/// Its hits ramp 1, 2, 3 ... on one target, at whatever distance in its Range (touching its front, 42 su from its
+/// centre to the target's edge, half way from there to its Range, and at its Range)
 /// (`systems/mechanics/damage_ramp.md > Rules`, `factions/colonists/units/lancer.md`), before armour; against
 /// PointArmor 1 each hit is one less (to a least of 0.5).
 #[test]
 fn its_hits_ramp_by_one_a_hit_at_any_distance_in_its_range() {
     for (target, armour) in [(Recruit, 0.0), (Peacekeeper, 1.0)] {
-        for distance in [24.0, 76.0, 2.0 * SU_PER_GU] {
+        for distance in [42.0, 85.0, 2.0 * SU_PER_GU] {
             let mut t = duel(target, Vec2::new(200.0 + 12.0 + distance, 320.0));
             attack(&mut t, 1, 2);
             t.run(100);
@@ -318,12 +319,13 @@ fn an_attack_from_afar_stops_in_range_and_its_hits_ramp() {
     }
 }
 
-/// An Attack from 8 grid units away brakes it once its target is in Range, and it slides on to rest well inside it, at
-/// about 0.4 grid units: its slide from some 9 su a tick is some 150 su, its Range 128 su.
+/// An Attack from 8 grid units away brakes it once its target is in Range, and it slides on to rest well inside it,
+/// against the Recruit, its front 42 su from its centre (0.66 grid units): its slide from some 9 su a tick is some 150
+/// su, its Range 128 su.
 #[test]
 fn an_attack_from_afar_slides_to_rest_inside_its_range() {
     let (gap, _) = attack_from_afar();
-    assert!((0.3..0.45).contains(&gap), "a distance of {gap} grid units");
+    assert!((0.6..0.7).contains(&gap), "a distance of {gap} grid units");
 }
 
 /// Moved from 8 grid units away to a few su from its target, it comes to rest there; ordered to attack, it fires from

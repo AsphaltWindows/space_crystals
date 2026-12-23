@@ -24,7 +24,7 @@ fn object(t: &TestSim, id: u32) -> &Object {
 }
 
 /// Unit `id` driven from rest towards the bearing `angle` until it faces it, then stopped: its facing then.
-fn face(t: &mut TestSim, id: u32, angle: f32) -> f32 {
+pub(super) fn face(t: &mut TestSim, id: u32, angle: f32) -> f32 {
     let to = t.pos(id) + math::facing_vector(angle) * 300.0;
     move_to(t, t.sim().tick() + 1, &[id], to);
     t.step();
@@ -94,8 +94,8 @@ fn a_seeker_wedged_between_a_cliff_and_an_outside_corner_scrapes_free() {
     let a = face(&mut t, 1, 61.35_f32.to_radians());
     let (s, c) = (math::sin(a), math::cos(a));
     // Its front right corner 0.01 su above y = 896, its left side 0.01 su off the corner at (832, 832).
-    let y = 896.0 - (28.0 * s + 20.0 * c) - 0.01;
-    let x = 832.0 - (20.01 + c * (832.0 - y)) / s;
+    let y = 896.0 - (SEEKER_HALF.x * s + SEEKER_HALF.y * c) - 0.01;
+    let x = 832.0 - (SEEKER_HALF.y + 0.01 + c * (832.0 - y)) / s;
     put_and_send(&mut t, 1, Vec2::new(x, y), Vec2::new(635.8, 652.5), 1200);
 }
 
@@ -254,4 +254,25 @@ fn ground_vehicles_scrape_round_a_cliffs_outside_corner_at_a_ramps_edge() {
 #[test]
 fn ground_vehicles_scrape_round_a_structures_corner() {
     outside_corners(true);
+}
+
+/// A Bike pinned on the map's edge: facing a little north of east, its rear left corner, 36 su behind its centre and 18
+/// to its left, a hundredth of a su below the map's north edge, sent south-east. Its turn to the right swings that
+/// corner over the edge, and backing off the way it came only slides along it: it moves out of the contact as it
+/// turns, drives on and arrives, 554 su off, within 5 s, where its 12 su a tick take 46 ticks.
+#[test]
+fn a_bike_with_its_rear_corner_on_the_maps_edge_turns_away_and_drives_on() {
+    let m = map(20, 12, |_, _| false);
+    let mut t = ScenarioBuilder::new(&m)
+        .spawn(
+            ObjectKind::AssaultBike,
+            Some(P1),
+            SpawnAt::Point(Vec2::new(400.0, 400.0)),
+        )
+        .start();
+    let a = face(&mut t, 1, -0.05);
+    let (s, c) = (math::sin(a), math::cos(a));
+    // The corner `(−36, −18)` in its own frame, at y = 0.01.
+    let y = 36.0 * s + 18.0 * c + 0.01;
+    put_and_send(&mut t, 1, Vec2::new(600.0, y), Vec2::new(1000.0, 400.0), 160);
 }

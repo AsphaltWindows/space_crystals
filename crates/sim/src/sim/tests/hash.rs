@@ -214,6 +214,7 @@ fn state_hash_covers_every_field() {
                 left: vec![Vec2::ZERO],
             });
         }),
+        ("best_bearing", |s| mover(s, 3).best_bearing = Some((1, 0.5))),
         ("blocked_ticks", |s| mover(s, 3).blocked_ticks += 1),
         ("avoid_side", |s| mover(s, 3).avoid_side = crate::mover::Side::Left),
         ("avoid_until", |s| mover(s, 3).avoid_until += 1),

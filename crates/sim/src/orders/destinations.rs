@@ -119,7 +119,7 @@ fn reachable(nav: &Nav, map_size: Vec2, o: &Object, dest: Vec2) -> Vec2 {
     let Some(grid) = grid else {
         return dest;
     };
-    grid.component(grid.tile_of(o.pos))
+    nav::start_component(grid, o.pos)
         .and_then(|component| nav::reachable_point(grid, component, half, dest))
         .unwrap_or(dest)
 }

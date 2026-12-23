@@ -170,7 +170,7 @@ pub(super) fn arc_clear(world: &World, at: Vec2, facing: f32, travel: Vec2, turn
         let phi = angle * part as f32 / parts as f32;
         let pos = at + travel * (radius * math::sin(phi)) + side * (radius * (1.0 - math::cos(phi)));
         let shape = match body.oriented {
-            Some(oriented) => Shape::oriented(pos, oriented.half, math::facing_vector(facing + phi.copysign(turn))),
+            Some(oriented) => oriented.at(facing + phi.copysign(turn)).shape_at(pos),
             None => Shape::rect(pos, body.half),
         };
         shape.clear_on(grid)

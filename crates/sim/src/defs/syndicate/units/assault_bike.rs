@@ -17,9 +17,9 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
     name: "Assault Bike",
     faction: Some(Faction::Syndicate),
     category: Category::Unit,
-    // Silhouette 56x32 space units: its length along its facing, turned with the facing, as every vehicle's
-    // (`ObjectDef::silhouette_turns`).
-    footprint: Footprint::Silhouette { w: 56.0, h: 32.0 },
+    // A trapezoid: its length along its facing, its narrow front's width, its rear's (`Footprint::trapezoid`), turned
+    // with the facing as every vehicle's (`ObjectDef::silhouette_turns`).
+    footprint: Footprint::trapezoid(72.0, 24.0, 36.0),
     selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
@@ -104,7 +104,18 @@ mod tests {
             (def.name, def.category, def.faction),
             ("Assault Bike", Category::Unit, Some(Faction::Syndicate))
         );
-        assert_eq!(def.silhouette(), Some(Vec2::new(56.0, 32.0)));
+        assert_eq!(
+            def.footprint,
+            Footprint::trapezoid(72.0, 24.0, 36.0),
+            "length, front, rear"
+        );
+        // Its box, 72 long by its rear's 36, centred on its unit's position.
+        assert_eq!(def.silhouette(), Some(Vec2::new(72.0, 36.0)));
+        let outline = def.outline().expect("a trapezoid");
+        assert_eq!(
+            outline,
+            [(-36.0, -18.0), (36.0, -12.0), (36.0, 12.0), (-36.0, 18.0)].map(Vec2::from)
+        );
         let none = Armor { point: 0.0 };
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),

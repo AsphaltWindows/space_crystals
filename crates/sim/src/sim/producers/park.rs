@@ -31,17 +31,21 @@
 //!   of it) and no claimed spot (**placeholder (not in the design: a spot behind the
 //!   cluster)**). A spot beyond the vehicles already parked, which it would drive into, is no spot for it: it would
 //!   meet them within 3 grid units of its spot, MovingToLocation's Occupied target location, and stop there, in
-//!   front of the cluster, as in the line toward the door that the rule does away with.
-//! - **The search** ([`Parking::spot`]): the rings round the point, `Production::parking_step_su` apart, out to
-//!   `Production::parking_radius_gu`; on each ring its points that far apart, from the one straight beyond the point
-//!   (on along the way from the door to it) round both ways in turn, the positive one (clockwise on screen) first, the
-//!   one back toward the door last. The first free one is the spot. With none within the radius the vehicle drives to
-//!   the point, as before. **Placeholder (not in the design: how finely and how far it looks, and which of two spots
-//!   as near it takes)**.
+//!   front of the cluster, as in the line toward the door that the rule does away with. For a vehicle that can't turn
+//!   in place (FixedTurnRadiusMovement), one outside both of its turning circles, of its MinimumTurnRadius, at its pose
+//!   once out of the doorway: in the lane's box, facing out of it. No turn reaches a point inside one from there; it
+//!   would loop for it (`movement::follow`, the forward loop) in front of the door. **Placeholder (not in the design:
+//!   a spot inside a vehicle's turning circles)**.
+//! - **The search** ([`Parking::spot`]): the rings round the point, `Production::parking_step_su` apart, out as far
+//!   as it takes, the nearest free spot at any distance, to the ring past the map's corner farthest from the point; on
+//!   each ring its points that far apart, from the one straight beyond the point (on along the way from the door to
+//!   it) round both ways in turn, the positive one (clockwise on screen) first, the one back toward the door last. The
+//!   first free one is the spot. With none on the map the vehicle drives to the point. **Placeholder (not in the
+//!   design: how finely it looks, and which of two spots as near it takes)**.
 
 use glam::Vec2;
 
-use crate::defs::{Domain, ObjectKind, UnitBase};
+use crate::defs::{Domain, MovementAttrs, ObjectKind, UnitBase};
 use crate::ids::{ObjectId, PlayerId};
 use crate::math::{self, PI};
 use crate::object::Object;
@@ -63,16 +67,19 @@ struct Parking {
     reach: f32,
     /// Its rally point.
     point: Vec2,
-    /// The shapes of the units near the point that take spots: those of its layer that don't yield; each with whether
-    /// it is one of its owner's on its way to a claimed spot, which is in no way of its own (module docs, *Free*).
+    /// The shapes of the units that take spots: those of its layer that don't yield; each with whether it is one of
+    /// its owner's on its way to a claimed spot, which is in no way of its own (module docs, *Free*).
     takers: Vec<(Shape, bool)>,
-    /// The spots its owner's other vehicles near the point are driving to, with their reaches.
+    /// The spots its owner's other vehicles are driving to, with their reaches.
     claims: Vec<(Vec2, f32)>,
     /// The lane out of the doorway it left by: its box just outside the exit side, touching it.
     lane: Shape,
     /// Where it came out, and half the width of the way it wants from there to its spot.
     from: Vec2,
     across: f32,
+    /// For a vehicle that can't turn in place, the centres of its two turning circles at its pose out of the doorway
+    /// and their radius, its MinimumTurnRadius (module docs, *Free*); `None` for one that can.
+    circles: Option<([Vec2; 2], f32)>,
 }
 
 impl Parking {
@@ -85,9 +92,11 @@ impl Parking {
     /// The spot the vehicle parks on (module docs, *The search*): the first free point of the rings round its rally
     /// point, from the nearest out, taken in turn from `ahead` (an angle) round both ways. `None` if none is free.
     fn spot(&self, sim: &Sim, ahead: f32) -> Option<Vec2> {
-        let tuning = &rules().tuning.production;
-        let step = tuning.parking_step_su;
-        let rings = (tuning.parking_radius_gu * SU_PER_GU / step) as u32;
+        let step = rules().tuning.production.parking_step_su;
+        // Out to the map's corner farthest from the point: no ring beyond it has a point on the map.
+        let size = Vec2::new(sim.map.width() as f32, sim.map.height() as f32) * SU_PER_GU;
+        let farthest = (self.point - size / 2.0).abs() + size / 2.0;
+        let rings = (farthest.length() / step).ceil() as u32;
         (1..=rings).find_map(|ring| {
             let radius = ring as f32 * step;
             // As many points as the ring's length takes `step` apart, and at least 8.
@@ -110,6 +119,7 @@ impl Parking {
         sim.map.contains_point(p)
             && !self.takes(p)
             && self.lane.distance_to(p) >= self.reach
+            && (self.circles).is_none_or(|(centres, radius)| centres.iter().all(|c| c.distance(p) >= radius))
             && self.reaches(p)
             && (FACINGS.iter()).all(|&facing| {
                 sim.check_unit_fits_facing(self.kind, p, facing, Some(self.unit))
@@ -154,7 +164,7 @@ impl Sim {
     /// Per the module docs: `unit`, just released through `door` with the order its rally point
     /// gives it, parks at the free spot nearest its rally point if that is taken: its Move to the point gets that spot
     /// as its own destination (`orders::Order::slot`). Nothing for any other unit or order, nor with the point free or
-    /// no spot free near it.
+    /// no spot free on the map.
     pub(super) fn park(&mut self, unit: ObjectId, door: &Door) {
         self.park_by(unit, door.outward(), door.middle());
     }
@@ -197,24 +207,31 @@ impl Sim {
         // Its type's Domain, its own over its base's (`UnitDef::domain`), as the others' below.
         let domain = unit_def.domain();
         let tuning = &rules().tuning.production;
-        let near = tuning.parking_radius_gu * SU_PER_GU + reach;
         // Its box out of the doorway, turned to face out of it, as every unit out of a side's is.
         let half = Shape::silhouette(o.kind, Vec2::ZERO, math::vector_angle(outward)).bound_half();
         let depth = outward.abs().dot(half);
         // Its half extents are half its length along its facing and half its width (`ObjectDef::half_extents`).
         let across = size.y + tuning.parking_lane_margin_su;
-        // Everything between where it came out and the point's ring of spots may be in its way.
-        let near_way = near + o.pos.distance(point);
+        // Its pose once out of the doorway: in the lane's box, facing out of it. Its right, clockwise on screen.
+        let out = middle + outward * depth;
+        let right = Vec2::new(-outward.y, outward.x);
+        let circles = match unit_def.movement {
+            MovementAttrs::FixedTurnRadius {
+                minimum_turn_radius: r, ..
+            } => Some(([out + right * r, out - right * r], r)),
+            _ => None,
+        };
         let parking = Parking {
             unit,
             kind: o.kind,
             reach,
             point,
-            takers: self.parking_takers(unit, o.owner, domain, point, near_way),
-            claims: self.parking_claims(unit, o.owner, domain, point, near_way),
-            lane: Shape::rect(middle + outward * depth, half),
+            takers: self.parking_takers(unit, o.owner, domain),
+            claims: self.parking_claims(unit, o.owner, domain),
+            lane: Shape::rect(out, half),
             from: o.pos,
             across,
+            circles,
         };
         if !parking.takes(point) {
             return None;
@@ -224,49 +241,31 @@ impl Sim {
         parking.spot(self, ahead)
     }
 
-    /// The shapes of the units of `domain` but `unit` that don't yield, within `near` and their own reach of `point`
-    /// (module docs, *Taken*), each with whether it is `owner`'s on its way to a spot ([`claimed`]).
-    fn parking_takers(
-        &self,
-        unit: ObjectId,
-        owner: Option<PlayerId>,
-        domain: Domain,
-        point: Vec2,
-        near: f32,
-    ) -> Vec<(Shape, bool)> {
+    /// The shapes of the units of `domain` but `unit` that don't yield (module docs, *Taken*), each with whether it is
+    /// `owner`'s on its way to a spot ([`claimed`]).
+    fn parking_takers(&self, unit: ObjectId, owner: Option<PlayerId>, domain: Domain) -> Vec<(Shape, bool)> {
         (self.objects.values())
             .filter(|other| other.id != unit)
             .filter_map(|other| {
                 let def = other.def();
                 let other_unit = def.unit.as_ref()?;
-                let reach = def.half_extents()?.length();
-                let stands = other_unit.domain() == domain && !other_unit.yields();
-                let takes = stands && other.pos.distance(point) < near + reach;
+                let takes = def.half_extents().is_some() && other_unit.domain() == domain && !other_unit.yields();
                 let driving = other.owner == owner && claimed(other).is_some();
                 takes.then(|| (Shape::of(other), driving))
             })
             .collect()
     }
 
-    /// The spots within `near` and their own reach of `point` that `owner`'s vehicles of `domain` but `unit` are on
-    /// their way to, the destinations of their Moves to a point, current or next, with their reaches (module docs,
-    /// *Taken*).
-    fn parking_claims(
-        &self,
-        unit: ObjectId,
-        owner: Option<PlayerId>,
-        domain: Domain,
-        point: Vec2,
-        near: f32,
-    ) -> Vec<(Vec2, f32)> {
+    /// The spots that `owner`'s vehicles of `domain` but `unit` are on their way to, the destinations of their Moves to
+    /// a point, current or next, with their reaches (module docs, *Taken*).
+    fn parking_claims(&self, unit: ObjectId, owner: Option<PlayerId>, domain: Domain) -> Vec<(Vec2, f32)> {
         (self.objects.values())
             .filter(|other| other.id != unit && other.owner == owner)
             .filter_map(|other| {
                 let def = other.def();
                 let other_unit = def.unit.as_ref()?;
                 let (at, reach) = (claimed(other)?, def.half_extents()?.length());
-                let stands = other_unit.domain() == domain && !other_unit.yields();
-                let claims = stands && at.distance(point) < near + reach;
+                let claims = other_unit.domain() == domain && !other_unit.yields();
                 claims.then_some((at, reach))
             })
             .collect()
