@@ -27,8 +27,10 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- None open (through Q0324, 2026-12-23). Asked the Director in 0907 whether 2 su a side clearance is enough for one-tile gaps.
+- None open (through Q0324, 2026-12-23).
 - Q0327 (not blocking): released vehicle parking: skip spots reachable only by a forward loop from the door? Director proceeding on B.
+- Q0329 (not blocking): vehicle rejoin near corners: centre line vs whole body check (Director building B: vehicles check whole body). Note 0910 (stuck = not advancing along plan) affects the cliff-creep case.
+- Q0330 (not blocking): Gunner's 2-frame Firing vs walker's fast stride frames (14.4 su > 13.5 radius): walkers dodge half the time. Options A strides count / B never dodge while walking / C reshape stride.
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
