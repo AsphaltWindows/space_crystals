@@ -3374,3 +3374,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0965: Warden 112x80 (doesn't fit 1-tile gaps), PA 0; shape asked.
 - 2026-12-24 0966: Warden look (flat rounded-rect hover platform, forward cockpit with slit, raised 360 turret with shooter, big antimatter generator at turret back) and shape (rounded rectangle).
 - 2026-12-24 Warden not fitting 1-tile gaps confirmed intended (0965 updated).
+- 2026-12-24 0967: Warden drag 4/s accepted; movement complete. Torpedo proposal (150/48 su, 3 s, range 6 min 2, 384 su/s) pending.
