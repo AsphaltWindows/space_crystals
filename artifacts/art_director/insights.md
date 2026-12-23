@@ -183,6 +183,8 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 
 - **Never show the user anything on the magenta keying ground** (the user, 2026-12-23: "the pink background isn't so helpful"). Sheets and single images go on the standard beige (166, 144, 106) or the game's dirt, keyed with a 1 px edge ring.
 
+- **The Cults head wrap stays as painted** (the user, 2026-12-23, on the Gunner's repaint with the snug wrap and back knot: "The head wrap/turban clearly got worse"). This undoes the "snug, about half as tall, knot at the back" note given with the Cults bodies' views. The model's wrap follows the paintings' fuller wrap.
+
 ## Provisional stage (look development only, until the asset contract exists)
 
 `art/studies/0001_faction_identity/stage.py`:
