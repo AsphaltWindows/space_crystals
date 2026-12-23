@@ -329,6 +329,7 @@ Considerations the user wants kept in mind (not rules):
 - **Twister** size and toughness (user, 2026-12-23): **104 × 60 su** (as the Shadebringer), **MaxHP 175**, **PointArmor 1** (FullArmor about 10.9): the toughest of the non-treaded and light vehicles so far.
 - **Twister** sight **6** (kept; 8 with Improved Communications), range **6** at the start (8 with Reinforced Barrels); Barrel Weapons **+1 per shot** per level (user, 2026-12-23; briefly +2); Vehicle Plating +1.
 - **Twister** cost **150 Space Crystals + 1 Supply, 15 s**, Unit Control **3** (user, 2026-12-23).
+- **Prayer-mobile** movement (user, 2026-12-23): top speed **240 su/s** (as the Shadebringer and Twister) in 1 s; stops in 0.5 s; reverse **210 su/s** in 1 s; turning radius **112 su** (the Raptor's).
 
 ## LightInfantry
 Ground infantry unit. Small, responsive, and able to traverse rugged terrain. Receives a damage reduction bonus on rugged terrain. Can be crushed by Tracked Vehicles and Mechs.
