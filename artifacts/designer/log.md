@@ -3390,3 +3390,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0979: Subterranean Transport uses tracked pathing above ground. Treaded pass started.
 - 2026-12-24 0980: treaded speed ordering (ArtRig=Bastion < Demolisher=Prospector < LaserB=ShieldB < SubT < HoH).
 - 2026-12-24 0981: treaded top speeds 128/128/144/144/160/160/176/192. Spin rate scales with MaxSpeed: next, TrackWidth/turning.
+- 2026-12-24 0982: Artillery Rig lore (classified military-grade, functional, mainstay of territorial defence) and look.

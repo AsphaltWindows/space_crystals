@@ -1,6 +1,14 @@
 # Artillery Rig
 GDO artillery vehicle produced at the Factory; requires Advanced Mechanics. Has two modes: it cannot attack while mobile and must deploy to fire long-range area artillery. (User reference: like the StarCraft 1 Siege Tank, but with no attack in its mobile mode.)
 
+**Lore** (user, 2026-12-24; lore, not its gameplay use): the **first fully military-grade vehicle** covered. Not a contractor building an approved design: its **blueprints are classified**; it is a serious weapon. The vibe is **functional, not marketing**. A **beast of a machine on treads** that deploys into a **long-range cannon**: **unmatched as both a defensive and a siege weapon** thanks to its range, but **primarily the mainstay of GDO territorial defence**.
+
+**Look** (user, 2026-12-24, for the Art Director; **look only**):
+- A **long-barrelled gun**, usable only when deployed, on a **turret that rotates 360°**.
+- **Body**: **metallic**, showing **some wear**, occasionally **a little rust**, with **some paint**. It looks like an **extremely sturdy** piece of equipment.
+- **Deploying**: it **anchors itself with stabiliser legs** and **deploys the gun**.
+- **Crew**: **enclosed**.
+
 ## Entity Type - Unit
 ## Faction - GlobalDefenseOrganization
 ## Produced at - Factory
