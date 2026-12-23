@@ -3361,3 +3361,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0953: Inspire 15 s; all unit energy regen 0.75/s (Disciple, Prayer-mobile up from 0.5). Shrine per-Recruit open.
 - 2026-12-24 0954: Shrine regen 0.75/Recruit; Suppress blocks ability casting; running effects open.
 - 2026-12-24 0955: Suppress ends channels only; toggles, locks, Refract, timed effects continue.
+- 2026-12-24 0956: Prayer-mobile 125 SC + 2 R kept, 5 s build.
