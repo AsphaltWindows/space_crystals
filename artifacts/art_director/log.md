@@ -255,3 +255,15 @@
 - At the user's word, the clean Colonist reference (round 1 without the gun) moved first in the 03:07 Codex queue.
 - 03:08–03:47 Codex: 3 Colonist edits, 48 hands-down body views (12 units), 7 item views, no refusals; one Field Engineer front redone. Items overview rebuilt.
 - Design changes 0820–0831 read: 0826 answers A0005 (144 su/s; the runs stand); the rest change only play or the Arena.
+
+## 2026-12-22 (evening): approvals, the Syndicate head reopened, the vehicles' concept rounds
+- Approved by the user: the Guard's full model; the Slinger's render stage (SLINGER finish); the Syndicate head's concept GH1 (visor band; replaces hood, goggles and respirator on every Syndicate unit); the Lancer's concept V2-C-LA2b (layered plates).
+- The user reopened the Syndicate head ("too gas-masky"; a covert operative; no circular eye or mouth shapes) and the Grenadier's distinction ("weapon identifiability"). Round 8: six heads, four items; round 9: a munitions case within his left hand's reach (the back box dropped: "that's where the battery pack is"), for a hand reload in his long attack cycle.
+- The Grenadier's Fable review measured him matching the Agent from behind (outline 82-87% at 64 px); his full-model sign-off waits on the item and GH1.
+- The Raptor's colour: rounds 2-5 (bands, upper panels, trims, stripes, six new schemes); the user: "the truck is boring". Round 6 is a body pass (corporate patrol, armoured, expedition, today's truck at its best); block-outs previewed, paintings after the Codex reset.
+- The Bike: round 2 (black, straight line), round 3 (slim mortar; prone rider: "too prone"), round 4 (the rider on an incline, knees bent about 62 degrees, GH1 helmet, a blue leg stripe); awaiting the pick.
+- The Lancer's round 2 (four edgier, centred takes); the pearl's pink cast from the magenta ground neutralised before showing.
+- The Seeker's orthographic views made (the gun from NB2 after a Codex refusal); the Agent's grip (20/30/40 degrees, ulnar deviation) and pick-light variants made; the Legionnaire's clips through the Fable review (the held body still standing at facings 6-9, being fixed); the Psion's clips started.
+- The SYNDICATE map: the leaf spring's flash tamed (roughness 0.65; peak 255 to 160). The finish is on hold until the new head.
+- Codex hit its usage limit at about 22:50 (resets 01:16); nothing switched to NB2 (the user's rule).
+- Dates: entries made today had been written as 2026-12-23 (UTC); corrected to the local 2026-12-22.
