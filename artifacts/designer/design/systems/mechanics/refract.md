@@ -5,6 +5,7 @@
 An **instant, self-cast ability on a cooldown** (systems/mechanics/ability_cooldowns.md: no energy) that makes the unit **invisible for a short time**.
 
 ## Rules
+- **The same for every unit** (user, 2026-12-23): **duration 4 s** (user: 5 s was "a bit much"; was 5 s, designer placeholder, 2026-12-14); **cooldown 30 s** (designer placeholder, 2026-12-14, unchanged). Every Refract unit (Assault Bike, Shadebringer, Phantom, Specter) uses these values.
 - **Cast** (user, 2026-12-14): press it; the unit becomes **invisible** at once for its **duration** (parameter), then the ability goes on **cooldown** (parameter; it starts at the cast, as every cooldown: ability_cooldowns.md > When it starts).
 - **Invisible** (systems/mechanics/stealth_and_detection.md > Hidden): enemies can't target it, and see only its **refraction** where they have vision; **detectors** reveal it; **area damage** still hits it. Its owner sees it outlined.
 - **Firing or using any other ability ends it** (user, 2026-12-14): Refract **ends at once** when the unit **fires** (its attack reaches the Firing phase: the shot goes out; aiming alone doesn't end it; designer reading) or **uses another ability** (e.g. switching on a Shadebringer toggle). So it is for slipping in, escaping and repositioning, with at most one surprise opening shot from hiding. Moving doesn't end it.
