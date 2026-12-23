@@ -28,12 +28,12 @@
 
 ## Open Director Questions
 - None open (through Q0324, 2026-12-23).
-- Q0329 (not blocking): vehicle rejoin near corners: centre line vs whole body check (Director building B: vehicles check whole body). Note 0910 (stuck = not advancing along plan) affects the cliff-creep case.
 - Q0330 (not blocking): Gunner's 2-frame Firing vs walker's fast stride frames (14.4 su > 13.5 radius): walkers dodge half the time. Options A strides count / B never dodge while walking / C reshape stride.
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
+- **Walker rejoin** (0913): vehicles plan their way back (size-aware path search); walkers keep the straight leg + centre line: designer reading, confirm with the user.
 - **Stop/Hold braking without turning** (0884): Lancer only so far; whether all DragMovement units (incl. hover aircraft) share it is open.
 - **FullArmor by area (0860)**: buildings ×7.15 per grid square now. Review in the numbers pass: underground expansions now near-immune to blasts (designed as 'worn down slowly'); mines (PointArmor 12, size not given); Grenadier's 'good damage to buildings'; upgrade lines' +FullArmor become derived.
 - **Infantry turning (0843, 2026-12-22)**: turning only between strides (4 options between strides, 2 mid-stride; ≤45°/frame at 32 fps; no curves). Watch in playtests: zig-zag chasing, crowd adjustments, path corners mid-stride. Deviation thresholds set (0849: 8 su / 1 GU).
