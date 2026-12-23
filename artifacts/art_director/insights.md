@@ -169,6 +169,9 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 - **Colonist deaths: one symbolic base, a per-unit effect** (2026-12-23): on the back, arms out, the limbs seemingly disconnected, sinking into a pool of blue liquid ("something more symbolic and representative"); the Legionnaire's sabre stays lit, the Slinger burns (his antimatter generator), the Psion evaporates. Clean separations, not gore.
 - **Weapon strikes in pairs** (2026-12-23): "for sword animation I think we need 2 different ones and we should sequence them randomly" (hand-off 0008 asks for animation variants).
 
+- **Scratch cleanup** (the user, 2026-12-23, asked "may I delete...": "Yes, delete all three"): the closed crispness study and the closed vehicle rounds' facing renders deleted; helpers may delete each Codex run's finished workspace after the run, keeping the images and prompts (in `components/HELPER_RULES.md`). Other deletions of shared scratch still need the user's OK (auto mode blocks them).
+- **GDO and Cults restarted in the current pipeline** (2026-12-23): their Dec 16 isometric concepts stand ("Ah ok GDO looks good"; Cults: "I do think the isometrics are good though"); the views come next, with the stage for the rest at my discretion ("the rest is up to your discretion wrt at what stage to insert"). The Dec 17 views and models are superseded.
+
 ## Provisional stage (look development only, until the asset contract exists)
 
 `art/studies/0001_faction_identity/stage.py`:
