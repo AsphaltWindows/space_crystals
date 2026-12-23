@@ -34,8 +34,8 @@ fn twenty_units_go_through_a_choke() {
     }
     let click = v(1056.0, 288.0);
     t.order_at(2, P1, &ids(1..=n), move_to(click), false);
-    // The farthest unit walks about 1000 su: 500 ticks alone.
-    let done = run_until_done(&mut t, &ids(1..=n), 2 + 2 * 500 + 120);
+    // The farthest unit walks about 1000 su: 13 strides of 72 su, 208 ticks, and 64 su more in 13, 222 ticks alone.
+    let done = run_until_done(&mut t, &ids(1..=n), 2 + 2 * 222 + 120);
     for id in 1..=n {
         assert_eq!(t.status(id), MoveStatus::Arrived, "#{id}:\n{}", t.ascii(None));
         assert!(t.pos(id).x > 704.0, "#{id} is through the choke");
@@ -51,7 +51,10 @@ fn twenty_units_go_through_a_choke() {
             .all(|(_, e)| !matches!(e, SimEvent::MoveFailed { .. }))
     );
     println!("20 units through a choke: all arrived, done in tick {done}");
-    assert!(done > 500);
+    assert!(
+        done > 222,
+        "{done}: the crowd takes longer than the farthest unit alone"
+    );
 }
 
 /// `docs/movement.md > 8`: a mixed group arrives in its own shape (the magic box, `> 6.4`), every unit is

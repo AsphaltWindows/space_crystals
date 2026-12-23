@@ -13,8 +13,8 @@ use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
 use sc_sim::{DebugCommand, MoveGoal, MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, Target, Vec2};
 
 const P1: PlayerId = PlayerId(1);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 2 su per tick
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 2.5 su per tick
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su per tick on average (144 su/s), in strides
+const ROCKETMAN: ObjectKind = ObjectKind::Rocketman; // 24 × 24 su, 4 su per tick on average (128 su/s)
 
 /// 16 × 12 open tiles: 1024 × 768 su.
 const OPEN: &str = "
@@ -45,11 +45,11 @@ fn four() -> Vec<ObjectId> {
     (1..=4).map(ObjectId).collect()
 }
 
-/// Four units 80 su apart on y 650, from x 100: Peacekeepers, or Peacekeepers and Guards by turns.
+/// Four units 80 su apart on y 650, from x 100: Peacekeepers, or Peacekeepers and Rocketmen by turns.
 fn line(mixed: bool) -> Vec<(ObjectKind, Vec2)> {
     (0..4)
         .map(|i| {
-            let kind = if mixed && i % 2 == 1 { GUARD } else { PK };
+            let kind = if mixed && i % 2 == 1 { ROCKETMAN } else { PK };
             (kind, v(100.0 + 80.0 * i as f32, 650.0))
         })
         .collect()
@@ -185,10 +185,10 @@ fn a_queued_converge_then_a_far_queued_click_moves_the_blob_as_a_blob() {
 /// for the spot resolved at the click: nothing recomputes it then (as a group of one, it would converge on the click).
 #[test]
 fn a_mixed_line_queued_north_and_back_turns_at_different_times_and_ends_in_its_line() {
-    // Peacekeepers (2 su per tick on average, in strides) and Guards (2.5): the box is x 88..358 (the second Guard
-    // reaches 18 su east of its centre), y 632..668, its centre (223, 650). Both clicks come in one tick.
+    // Peacekeepers (72 su a stride) and Rocketmen (64 su a stride): the box is x 88..352, y 638..662, its centre
+    // (220, 650). Both clicks come in one tick.
     let line = line(true);
-    let (north, back) = (v(223.0, 150.0), v(223.0, 650.0));
+    let (north, back) = (v(220.0, 150.0), v(220.0, 650.0));
     let mut t = spawned(&line);
     t.order_at(2, P1, &four(), move_to(north), true)
         .order_at(2, P1, &four(), move_to(back), true)
@@ -212,9 +212,12 @@ fn a_mixed_line_queued_north_and_back_turns_at_different_times_and_ends_in_its_l
             }
         }
     });
-    // 500 su from tick 2: the Guards arrive in tick 201 (a tick later, 202, for the curve they walk as they turn from east to north) and the Peacekeepers in tick 251 (`t − 1 + ⌈d / speed⌉`),
-    // and each turns in the next tick.
-    assert_eq!(turned, [Some(252), Some(203), Some(252), Some(203)]);
+    // The units face east, so each turns 90° north first: 45° in tick 2, 45° and the stride's first step in tick 3
+    // (`systems/units.md > StrideMovement`, turning only between strides). 500 su: a Peacekeeper's 6 strides of 72 su
+    // (96 ticks), 432 su, then 28.8, 7.2 and 28.8 su in 12 ticks and the last 3.2 su in 2 (1.8 and 1.4): 110 ticks,
+    // ticks 3 to 112; a Rocketman's 7 strides of 64 su (112 ticks), 448 su, then 25.6 and 6.4 su in 8 ticks, 19.2 su
+    // in 3 and the last 0.8 in 1: 124 ticks, ticks 3 to 126. Each turns back in the next tick.
+    assert_eq!(turned, [Some(113), Some(127), Some(113), Some(127)]);
     assert_nobody_failed(&t);
     for (id, &(_, start)) in (1..=4).zip(&line) {
         assert_eq!(
@@ -224,10 +227,10 @@ fn a_mixed_line_queued_north_and_back_turns_at_different_times_and_ends_in_its_l
             t.ascii(None)
         );
     }
-    // Two ticks later than 500 su straight back would take: each unit stands at its arrival, so it turns round in place
-    // (`systems/units.md > StrideMovement > Rules`, Turning), a half turn taking two ticks at 32 frames a second (one
-    // at 16), and its stride sets off at its first step.
-    assert_eq!(t.sim().tick(), 504, "the Peacekeepers arrived last, in tick 503");
+    // Each stands at its arrival and turns round in place, four turns of 45° (`systems/units.md > StrideMovement`),
+    // the fourth with the stride's first step: the Peacekeepers' leg back starts in tick 116 and, 110 ticks as the way
+    // north, ends in tick 225; the Rocketmen's starts in tick 130 and ends in tick 253, the last arrival.
+    assert_eq!(t.sim().tick(), 254, "the Rocketmen arrived last, in tick 253");
     assert_eq!(t.replay().run().state_hash(), t.sim().state_hash());
 }
 
@@ -241,13 +244,13 @@ fn a_unit_killed_mid_route_leaves_the_others_spots_unchanged() {
     let mut t = spawned(&line);
     t.order_at(2, P1, &four(), move_to(north), true)
         .order_at(12, P1, &four(), move_to(back), true)
-        .debug_at(120, DebugCommand::Remove { id: ObjectId(1) })
+        .debug_at(60, DebugCommand::Remove { id: ObjectId(1) })
         .run_until(12);
     let resolved: Vec<Vec<Order>> = (2..=4).map(|id| orders(&t, id)).collect();
     for (id, &(_, start)) in (2..=4).zip(&line[1..]) {
         assert_eq!(slot(&t, id, back), Some(start), "#{id}");
     }
-    t.run_until(120);
+    t.run_until(60);
     assert!(t.sim().object(ObjectId(1)).is_none());
     assert!(dangling_references(t.sim()).is_empty());
     assert_eq!(

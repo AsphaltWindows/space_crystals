@@ -11,8 +11,9 @@ const OCCUPIED_ARRIVAL_GU: f32 = sc_sim::tuning::movement::BUILTIN.occupied_arri
 use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, Target, Vec2, gu};
 
 const P1: PlayerId = PlayerId(1);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 2 su per tick on average, in strides
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 2.5 su per tick
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su per tick on average (144 su/s), in strides
+const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, the Peacekeeper's speed
+const ROCKETMAN: ObjectKind = ObjectKind::Rocketman; // 24 × 24 su, 4 su per tick on average (128 su/s)
 
 /// 16 × 12 open tiles: 1024 × 768 su.
 const OPEN: &str = "
@@ -117,7 +118,6 @@ fn a_line_ordered_far_away_arrives_as_the_same_line_centred_on_the_click() {
 /// A click inside the box makes the group converge on it and bunch up; the crowd's arrival rules stop every unit
 /// (`docs/movement.md > 6.5`, rule 1), and nobody fails.
 #[test]
-#[ignore = "fails at 32 frames a second: the crowd bunches differently; the units on the west side end 105 and 118 su from the click, farther than they started (116 su)"]
 fn a_click_inside_the_box_makes_the_group_converge() {
     // Sixteen Peacekeepers 48 su apart in a square: the box is x 300..444, y 200..344.
     let square: Vec<(ObjectKind, Vec2)> = (0..16)
@@ -192,29 +192,38 @@ fn a_line_clicked_on_itself_closes_up() {
 /// stands in its old shape again.
 #[test]
 fn a_mixed_group_strings_out_and_its_fast_units_arrive_first() {
-    // Guards (2.5 su per tick) and Peacekeepers (2 su per tick) by turns, in a column 60 su apart; 800 su east.
+    // Peacekeepers (72 su a stride of 16 ticks) and Rocketmen (64 su) by turns, in a column 60 su apart; 800 su east.
     let column: Vec<(ObjectKind, Vec2)> = (0..6)
-        .map(|i| (if i % 2 == 0 { GUARD } else { PK }, v(100.0, 100.0 + 60.0 * i as f32)))
+        .map(|i| {
+            (
+                if i % 2 == 0 { PK } else { ROCKETMAN },
+                v(100.0, 100.0 + 60.0 * i as f32),
+            )
+        })
         .collect();
     let mut t = ordered(OPEN, &column, move_to(v(900.0, 250.0)));
-    let (guards, pks): (Vec<u32>, Vec<u32>) = (1..=6).partition(|id| id % 2 == 1);
-    t.run_until(201);
+    let (fast, slow): (Vec<u32>, Vec<u32>) = (1..=6).partition(|id| id % 2 == 1);
+    // After 150 ticks, 9 strides and 6 ticks of the stride's first part: the Peacekeepers 648 + 43.2 su, the Rocketmen
+    // 576 + 38.4 su, a gap of 76.8 su.
+    t.run_until(151);
     let x = |ids: &[u32]| ids.iter().map(|&id| t.pos(id).x).collect::<Vec<f32>>();
-    let slowest_guard = x(&guards).into_iter().fold(f32::MAX, f32::min);
-    let fastest_pk = x(&pks).into_iter().fold(f32::MIN, f32::max);
+    let slowest_fast = x(&fast).into_iter().fold(f32::MAX, f32::min);
+    let fastest_slow = x(&slow).into_iter().fold(f32::MIN, f32::max);
     assert!(
-        slowest_guard - fastest_pk >= 90.0,
-        "strung out by 100 su after 200 ticks\n{}",
+        slowest_fast - fastest_slow >= 70.0,
+        "strung out by 76.8 su after 150 ticks\n{}",
         t.ascii(None)
     );
+    // 800 su: the Peacekeepers in 11 strides, 792 su, and the stride's first step in tick 179; the Rocketmen in 12
+    // strides, 768 su, and 32 su of the next in tick 205 at the latest.
     let done = run_until_done(&mut t, column.len(), 2 + 400 + 40);
-    let last_guard = guards.iter().map(|&id| done[id as usize - 1]).max().unwrap();
-    let first_pk = pks.iter().map(|&id| done[id as usize - 1]).min().unwrap();
-    assert!(last_guard < first_pk, "arrival ticks {done:?}");
+    let last_fast = fast.iter().map(|&id| done[id as usize - 1]).max().unwrap();
+    let first_slow = slow.iter().map(|&id| done[id as usize - 1]).min().unwrap();
+    assert!(last_fast < first_slow, "arrival ticks {done:?}");
     for (i, &(_, start)) in column.iter().enumerate() {
         assert_eq!(t.status(i as u32 + 1), MoveStatus::Arrived);
-        // The box bounds the silhouettes, y 82 (the first Guard's top) to 412: its centre is (100, 247).
-        assert_eq!(t.pos(i as u32 + 1), start + v(800.0, 3.0));
+        // The box bounds the silhouettes, y 88 (the first one's top) to 412: its centre is (100, 250), the click's.
+        assert_eq!(t.pos(i as u32 + 1), start + v(800.0, 0.0));
     }
 }
 
@@ -334,10 +343,10 @@ fn a_single_unit_goes_to_the_click_as_before() {
     let click = v(500.0, 100.0);
     let mut t = ordered(OPEN, &[(PK, v(100.0, 100.0))], move_to(click));
     assert_eq!(slot(&t, 1), None);
-    // 400 su in strides, 32 su a cycle of 16 ticks (`systems/units.md > StrideMovement`): 12 cycles and a half,
-    // ending on the half's last step, from tick 2 (as `unit_moves.rs` has it).
+    // 400 su in strides of 72 su, 16 ticks (`systems/units.md > StrideMovement`): 5 strides in ticks 2 to 81, then
+    // 36 su in 8 ticks and the last 4 su in tick 90 (as `unit_moves.rs` has it).
     let done = run_until_done(&mut t, 1, 400);
-    assert_eq!((done[0], t.pos(1), t.status(1)), (1 + 200, click, MoveStatus::Arrived));
+    assert_eq!((done[0], t.pos(1), t.status(1)), (90, click, MoveStatus::Arrived));
     // AttackMove and Patrol have no behaviour yet, so the orders are looked at in the queue, behind a move.
     let queued = |units: &[(ObjectKind, Vec2)]| {
         let mut t = ScenarioBuilder::new(OPEN).start();

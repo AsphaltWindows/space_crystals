@@ -84,11 +84,12 @@ pub(crate) fn run_to_arrival(t: &mut TestSim, id: u32, max_ticks: u32) -> u32 {
 }
 
 /// `docs/movement.md > 6.1`: a unit spawned in tick 1 and ordered in tick 2 moves in ticks 2, 3, …, in a straight
-/// line by its stride's steps (`systems/units.md > StrideMovement`: the default stride, 16 ticks covering 16 × MaxSpeed,
-/// each half of it in four steps of 1.6 and four of 0.4 × MaxSpeed, each step the difference of the distances covered from
-/// the cycle's start rounded to 1/64 su: a Peacekeeper's 3.203125, 3.203125, 3.1875 and 3.203125 su, then 0.796875, 0.8125, 0.796875 and 0.796875), and stops
-/// exactly on the goal in the tick its steps first sum to the distance, facing the way it went. Each is turned toward
-/// its goal first ([`TestSim::face`]).
+/// line by its stride's steps (`systems/units.md > StrideMovement`: the default stride, a cycle of 0.5 s, 16 ticks at
+/// 32 frames a second, covering 16 × MaxSpeed, 72 su for 144 su/s; its four equal parts cover 40%, 10%, 40% and 10% of
+/// it, four ticks each, each step the difference of the distances covered from the cycle's start rounded to 1/64 su: a
+/// Peacekeeper's 7.203125, 7.203125, 7.1875 and 7.203125 su, then 1.796875 four times), and stops exactly on the
+/// goal in the tick its steps first sum to the distance, facing the way it went. Each is turned toward its goal first
+/// ([`TestSim::face`]), so it walks dead straight and starts each stride at once.
 #[test]
 fn a_straight_move_takes_ceil_distance_over_speed_ticks() {
     let mut t = ScenarioBuilder::new(OPEN).start();
@@ -101,14 +102,14 @@ fn a_straight_move_takes_ceil_distance_over_speed_ticks() {
     t.face(2, libm::atan2f(233.0, 300.0)).run(1);
     assert_eq!(
         pos(&t, 1),
-        v(103.203125, 100.0),
+        v(107.203125, 100.0),
         "the order acts in its own tick, its stride's first step"
     );
-    assert!((mover(&t, 1).velocity - v(3.203125, 0.0)).length() < 1e-4);
-    // 400 su in cycles of 32 su: 12 cycles in ticks 2 to 193, 384 su, then the cycle's steps up to the seventh, 15.203125
-    // su, and the last 0.796875 in tick 201.
-    t.run_until(200);
-    assert!((pos(&t, 1) - v(499.203_12, 100.0)).length() < 1e-3, "{}", pos(&t, 1));
+    assert!((mover(&t, 1).velocity - v(7.203125, 0.0)).length() < 1e-4);
+    // 400 su in strides of 72 su: 5 strides in ticks 2 to 81, 360 su, then the next stride's first two parts, eight
+    // ticks, 36 su, in ticks 82 to 89, 496 su from the start; the last 4 su of the third part's first step in tick 90.
+    t.run_until(89);
+    assert!((pos(&t, 1) - v(496.0, 100.0)).length() < 1e-3, "{}", pos(&t, 1));
     assert_eq!(mover(&t, 1).status, MoveStatus::Moving);
     t.step();
     assert_eq!((pos(&t, 1), mover(&t, 1).status), (pk_goal, MoveStatus::Arrived));
@@ -116,13 +117,13 @@ fn a_straight_move_takes_ceil_distance_over_speed_ticks() {
     t.step();
     assert!(t.sim().object(ObjectId(1)).unwrap().orders.as_ref().unwrap().is_idle());
 
-    // The Guard: 379.85 su in cycles of 40 su (steps of 4 four times, then 1 four times, twice): 9 cycles in ticks 2 to
-    // 145, 360 su, then 4 four times and 1 three times, 19 su, and the last 1 trimmed to 0.85 in tick 153.
+    // The Guard, the same stride: 379.85 su in 5 strides of 72 su, ticks 2 to 81, 360 su, then the steps of the first
+    // part, 7.203125 and 7.203125 su, and the last 5.44 su of the third in tick 84.
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, GUARD, P1, v(100.0, 300.0))
         .order_at(2, P1, &[ObjectId(1)], move_to(guard_goal), false);
     t.run(1);
-    t.face(1, libm::atan2f(233.0, 300.0)).run_until(152);
+    t.face(1, libm::atan2f(233.0, 300.0)).run_until(83);
     assert_eq!(mover(&t, 1).status, MoveStatus::Moving);
     t.step();
     let guard = t.sim().object(ObjectId(1)).unwrap();
@@ -217,8 +218,8 @@ fn moves_climb_the_plateau_through_its_entrance() {
     assert_eq!(t.sim().map().height_at(goal), 1.0);
 }
 
-/// `systems/controls/commands.md > Unit Command`: Shift-queued moves are visited in order, each leg starting in the
-/// tick after the last one ended, setting off at its stride's first step (`systems/units.md > StrideMovement`).
+/// `systems/controls/commands.md > Unit Command`: Shift-queued moves are visited in order, each leg setting off at its
+/// stride's first step after the turn the corner takes (`systems/units.md > StrideMovement`).
 #[test]
 fn queued_moves_are_visited_in_order() {
     let stops = [v(400.0, 100.0), v(400.0, 500.0), v(100.0, 500.0)];
@@ -230,6 +231,7 @@ fn queued_moves_are_visited_in_order() {
     t.run(1);
     let mut reached = Vec::new();
     let mut previous = pos(&t, 1);
+    let mut stood = Vec::new();
     for _ in 0..800 {
         t.step();
         let p = pos(&t, 1);
@@ -241,16 +243,23 @@ fn queued_moves_are_visited_in_order() {
         if reached.len() == 3 {
             break;
         }
-        assert_ne!(p, previous, "tick {}: no idle tick between legs", t.sim().tick());
+        if p == previous {
+            stood.push(t.sim().tick());
+        }
         previous = p;
     }
     assert_eq!(reached, [0, 1, 2]);
-    // From tick 2, a Peacekeeper's strides, 32 su a cycle of 16 ticks (3.203125, 3.203125, 3.1875 and 3.203125 su, then
-    // 0.796875, 0.8125, 0.796875 and 0.796875, twice): 300 su in 9 cycles, 288 su, then the cycle's first four steps, the
-    // last trimmed to 12 su, 148 ticks; 400 su in 12 cycles and a half, 200 ticks; 300 su in 148 again. 496 ticks, four
-    // fewer than at an even 2 su a tick, and a tick more for each of the two turns of 90°: the unit walks them as
-    // curves (`movement::stride::walks_curve`), a few su longer than the straight legs at a tick's 22.5° as at 45°.
-    assert_eq!(t.sim().tick(), 1 + 498);
+    // From tick 2, a Peacekeeper's strides of 72 su, 16 ticks (`a_straight_move_takes_ceil_distance_over_speed_ticks`):
+    // 300 su in 4 strides, 288 su, then 7.203125 and the last 4.8 su, ticks 2 to 67. A 90° corner takes two turns of
+    // 45° (`systems/units.md > StrideMovement`, turning only between strides): the first a tick it stands in (tick 68),
+    // the second together with the first step of the next stride, so each leg starts two ticks after the last ended.
+    // 400 su in 5 strides and 9 ticks, 89 ticks, ticks 69 to 157; the corner, tick 158; 300 su in 66 ticks, 159 to 224.
+    assert_eq!(
+        stood,
+        [68, 158],
+        "it stands only for the first of each corner's two turns"
+    );
+    assert_eq!(t.sim().tick(), 224);
 }
 
 /// `docs/movement.md > 6.4` (`systems/controls/commands.md > Group Destinations (Magic Box)`): units ordered

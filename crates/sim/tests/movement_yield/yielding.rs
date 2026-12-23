@@ -29,29 +29,33 @@ fn walk_through_a_blob_of(owner: PlayerId) -> TestSim {
     t
 }
 
-/// Walk a unit through your own idle group: they step aside and it passes. The walker goes through the middle of the
-/// block, and the units it meets each take short sidesteps and then stand again.
+/// Walk a unit through your own idle group: they step aside and it passes. The walker goes through the block, within
+/// its box (not on the straight line through its middle: it turns 11° off its line at a stride's end, before it meets
+/// anyone, and crosses the block's south half), and the units it meets each take short sidesteps and then stand again.
 #[test]
 fn a_unit_walks_through_its_own_idle_group() {
     let mut t = walk_through_a_blob_of(P1);
     t.run(2);
-    let mut through_the_middle = false;
-    // 624 su at 2 su per tick is 312 ticks.
+    let mut through_the_block = false;
+    // 624 su is 8 strides of 72 su, 128 ticks, then 28.8, 7.2 and 12 su in 10: 138 ticks straight on.
     while t.status(WALKER) == MoveStatus::Moving {
-        assert!(t.sim().tick() < 2 + 312 + 120, "still walking\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 2 + 138 + 120, "still walking\n{}", t.ascii(None));
         t.step();
         let offset = (t.pos(WALKER) - BLOB_CENTRE).abs();
-        through_the_middle |= offset.x < 20.0 && offset.y < 30.0;
+        // The block's box: its outer units 2 × 28 su from the centre, and a unit's half width, 68 su each way.
+        through_the_block |= offset.x < 20.0 && offset.y < 68.0;
     }
     assert_eq!((t.pos(WALKER), t.status(WALKER)), (WALK.1, MoveStatus::Arrived));
-    assert!(through_the_middle, "it went around\n{}", t.ascii(None));
+    assert!(through_the_block, "it went around\n{}", t.ascii(None));
     assert_eq!(t.mover(WALKER).repaths_left, MAX_REPATHS, "it never had to re-route");
     assert_eq!(failures(&t), 0);
     t.run(40);
     let moved: Vec<f32> = (0..25).map(|i| t.pos(i + 1).distance(blob_place(i))).collect();
     assert!(moved.iter().filter(|d| **d > 0.0).count() >= 3, "{moved:?}");
-    // Short sidesteps: nobody ends farther than a few widths from where it stood, and everybody stands again.
-    assert!(moved.iter().all(|d| *d <= 72.0), "{moved:?}\n{}", t.ascii(None));
+    // Short sidesteps, chained: the units asked in turn push their neighbours on, so nobody ends farther than a few
+    // widths from where it stood, and everybody stands again. The farthest ends 113 su from its place, as measured: the
+    // bound, 140 su, leaves room for tuning.
+    assert!(moved.iter().all(|d| *d <= 140.0), "{moved:?}\n{}", t.ascii(None));
     for id in 1..=25 {
         assert_eq!((t.mover(id).sidestep, t.mover(id).velocity), (None, Vec2::ZERO));
         assert!(is_idle(&t, id));
@@ -64,7 +68,7 @@ fn a_unit_walks_through_its_own_idle_group() {
 #[test]
 fn a_unit_paths_around_an_enemy_idle_group() {
     let mut t = walk_through_a_blob_of(P2);
-    run_until_done(&mut t, &[ObjectId(WALKER)], 2 + 312 + 240);
+    run_until_done(&mut t, &[ObjectId(WALKER)], 2 + 138 + 240);
     assert_eq!((t.pos(WALKER), t.status(WALKER)), (WALK.1, MoveStatus::Arrived));
     for i in 0..25 {
         assert_eq!(t.pos(i + 1), blob_place(i), "#{}", i + 1);
@@ -193,9 +197,9 @@ fn idle_unit_in_a_mode(mode: Mode) -> Vec<Vec2> {
 }
 
 /// Walk a unit through your own idle Peacekeepers with shields raised: they step aside, walked in their stride's steps
-/// (`systems/units.md > StrideMovement > Rules`, Unordered moves are walked too), the fastest 410/64 su in 1/16 s, and
-/// shielded at their shielded pace, half that: 205/64 su. A deployed Artillery Rig, by contrast, makes the mover path
-/// around it. The shield stays up all the while.
+/// (`systems/units.md > StrideMovement > Rules`, Unordered moves are walked too), the fastest 461/64 su a tick, and
+/// shielded at their shielded pace, half the stride: 231/64 su. A deployed Artillery Rig, by contrast, makes the mover
+/// path around it. The shield stays up all the while.
 ///
 /// TODO(Artillery Rig): the deployed mode doesn't exist in the sim yet. Until it does, it is stood in for by what it
 /// will set: the hook for a unit that can't move, `Mover::can_move`, which a speed factor of 0 answers.
@@ -206,16 +210,17 @@ fn a_shielded_unit_yields_at_its_speed_and_a_unit_that_cant_move_never_yields() 
         let from = std::iter::once(&start).chain(places);
         from.zip(places).map(|(a, b)| a.distance(*b)).collect()
     };
-    // The most a unit goes in 1/16 s, two ticks: a position is whole 1/64 su, so single steps alternate by one.
-    let fastest = |steps: &[f32]| steps.windows(2).map(|w| w[0] + w[1]).fold(0.0_f32, f32::max);
+    // The most a unit goes in a tick: the stride's first part, 28.8 su in four ticks (72 su a cycle at 144 su/s), or
+    // 14.4 su shielded (36 su a cycle at 72 su/s); a position is whole 1/64 su, so single steps alternate by one.
+    let fastest = |steps: &[f32]| steps.iter().copied().fold(0.0_f32, f32::max);
     let unshielded = steps(&idle_unit_in_a_mode(Mode::Normal));
-    assert!((fastest(&unshielded) - 410.0 / 64.0).abs() < 1e-3, "{unshielded:?}");
+    assert!((fastest(&unshielded) - 461.0 / 64.0).abs() < 1e-3, "{unshielded:?}");
 
     let shielded = idle_unit_in_a_mode(Mode::Shielded);
     assert_ne!(*shielded.last().unwrap(), start, "it stepped aside");
     let shielded = steps(&shielded);
     assert!(
-        (fastest(&shielded) - 205.0 / 64.0).abs() < 1e-3,
+        (fastest(&shielded) - 231.0 / 64.0).abs() < 1e-3,
         "at its shielded pace: {shielded:?}"
     );
 
@@ -267,7 +272,8 @@ fn angle_between(a: f32, b: f32) -> f32 {
 /// An idle Peacekeeper that makes way for a walker turns and takes the stride's steps aside
 /// (`systems/units.md > StrideMovement > Rules`, Unordered moves are walked too): it faces east, the sidestep is
 /// across the way, so it first turns, every step it takes is along its facing (never sideways), each is one of the
-/// stride's (3.2, 3.2, 0.8, 0.8 su; the last may be cut short at its spot) and it ends facing the way of its last step.
+/// stride's (7.2 su in the first part; the last may be cut short at its spot) and it ends facing the way of its last
+/// step.
 #[test]
 fn an_idle_peacekeeper_making_way_turns_and_strides_aside() {
     let mut t = ScenarioBuilder::new(OPEN).start();
@@ -298,13 +304,9 @@ fn an_idle_peacekeeper_making_way_turns_and_strides_aside() {
         last_move = Some(heading);
     }
     let last_move = last_move.expect("it made way");
-    assert!(
-        steps
-            .iter()
-            .all(|s| [3.2, 0.8].iter().any(|r| (s - r).abs() < 0.05) || *s < 3.25),
-        "{steps:?}"
-    );
-    assert!(steps.iter().filter(|s| **s > 3.0).count() >= 2, "{steps:?}");
+    // The sidestep is one width, 24 su: three steps of 7.2 su and the last 2.4 su.
+    assert!(steps.iter().all(|s| *s <= 7.25), "{steps:?}");
+    assert!(steps.iter().filter(|s| **s > 7.0).count() >= 2, "{steps:?}");
     assert!(t.pos(2).y != start.y, "it moved across the way: {}", t.pos(2));
     assert!(
         angle_between(facing(&t, 2), last_move) < 1e-2,
@@ -334,7 +336,8 @@ fn an_idle_drone_making_way_slides_aside_without_a_stride() {
         t.step();
         let step = t.pos(2) - before;
         moved |= step.length() > 0.0;
-        assert!(step.length() < 3.2 || step.x.abs() < 3.2, "{step:?}");
+        // Never more than its top speed, 6 su a tick, which a stride's first step of 7.2 su exceeds.
+        assert!(step.length() <= 6.0 + 1e-3, "{step:?}");
     }
     assert!(moved && t.pos(2).y != start.y, "it made way: {}", t.pos(2));
     assert!(is_idle(&t, 2));
@@ -399,7 +402,7 @@ fn a_unit_on_the_goal_steps_off_it() {
 /// way it still goes, as far as it still goes and a hundredth more (depth 1). Unit 3 steps that far north, unit 2
 /// gets to its spot, and the walker gets through.
 #[test]
-#[ignore = "fails at 32 frames a second: the walker asks unit 2 aside three times (to y 152.03, 148.00, 139.93) where at 16 it asked twice (to 131.73), each request half as long"]
+#[ignore = "fails: unit 2 sidesteps 11 su north and the walker steps south by itself, so it passes at once, unit 3 unasked"]
 fn a_unit_stopped_on_its_sidestep_by_an_idle_one_asks_that_one_on() {
     let map = "
     MMMMMMMMMMMMMMMM

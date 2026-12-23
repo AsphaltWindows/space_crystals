@@ -68,10 +68,12 @@ fn an_object_spawned_on_the_path_forces_exactly_one_repath() {
     let goal = v(928.0, 96.0);
     t.spawn_unit_at(1, PK, P1, v(96.0, 96.0))
         .order_at(2, P1, &[ObjectId(1)], move_to(goal), false)
-        .debug_at(40, station(TilePos::new(8, 10))) // far south of the route, beyond a sight of 7 GU
-        .debug_at(96, station(TilePos::new(11, 0))); // across it: x 704..832, y 0..128, beyond a sight of 7 GU
-    assert_eq!(searches(&mut t, 39), 1, "the order's path");
-    assert_eq!(searches(&mut t, 56), 0, "the first station is off the path");
+        .debug_at(16, station(TilePos::new(8, 10))) // far south of the route, beyond a sight of 7 GU
+        // Across it: x 704..832, y 0..128, 448 su east of the unit once it is at x 256, tick 37 at 4.5 su a tick from
+        // x 96 in tick 2: beyond a sight of 7 GU until then.
+        .debug_at(24, station(TilePos::new(11, 0)));
+    assert_eq!(searches(&mut t, 15), 1, "the order's path");
+    assert_eq!(searches(&mut t, 8), 0, "the first station is off the path");
     // The true grids follow at once; the unit's owner knows of a station only once the unit sees it, 7 GU away.
     let known = |t: &TestSim| t.sim().path_knowledge().version(P1).unwrap();
     assert_eq!((t.sim().nav_version(), known(&t), t.mover(1).nav_version), (1, 0, 0));
