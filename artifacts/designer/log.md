@@ -3334,3 +3334,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-23 0928: Seeker inside Gunner MinRange accepted (spread-out Gunners, range advantage, Cults upgrades).
 - 2026-12-23 0929: Shadebringer sight 6, Tunnel Space 2 (both kept), sludge width 64 (smoke already 64).
 - 2026-12-23 0930: Refract 4 s for every unit (cooldown 30 s), values moved to refract.md; sludge strength kept; Specter Refract key D->R (stale).
+- 2026-12-23 0931: Shadebringer smoke 15 s (was 12).
