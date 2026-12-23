@@ -206,6 +206,8 @@ fn state_hash_covers_every_field() {
         ("best_remaining", |s| mover(s, 3).best_remaining = 7.0),
         ("last_progress", |s| mover(s, 3).last_progress += 1),
         ("keeps_clock", |s| mover(s, 3).keeps_clock = true),
+        ("turn_end", |s| mover(s, 3).turn_end = 2),
+        ("turn_onto", |s| mover(s, 3).turn_onto = true),
         ("rejoin", |s| {
             mover(s, 3).rejoin = Some(crate::mover::Rejoin {
                 point: Vec2::ONE,

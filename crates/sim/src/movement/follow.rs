@@ -11,8 +11,7 @@ use glam::Vec2;
 use super::collide::{Moved, World, turned_90};
 use super::drag::Terms;
 use super::model::Model;
-use super::stride;
-use super::{Chased, stand, stuck, turn_rate, wait, yielding};
+use super::{Chased, stand, stride, stuck, turn_rate, turns, wait, yielding};
 use crate::defs::MovementAttrs;
 use crate::ids::ObjectId;
 use crate::math;
@@ -196,19 +195,47 @@ fn follow(
     // of the step it gets to take: the rhythm runs on (`super::stride`). A unit that only turns doesn't move it on.
     let walker = matches!(movement, MovementAttrs::Stride { .. });
     let mut step = stride::upcoming(movement, mover);
-    let last_index = mover.path.len().saturating_sub(1);
+    // Past the waypoints along the arc of its turn at a corner, or past a corner whose arc was blocked: the turn is
+    // made (`super::turns`).
+    if mover.turn_end <= mover.next {
+        mover.end_turn();
+    }
+    // Where a leg handed it begins, a new path's, a detour's or a rejoin's, a vehicle turns from the way it faces onto
+    // it on waypoints along the arc it drives (`super::turns`).
+    if *pos == mover.leg_start {
+        turns::first(*pos, *facing, mover, model, movement, world);
+    }
     if mover.way {
         // A way its behaviour handed it, planned for the turns the unit makes (`Mover::way`): it passes each waypoint
-        // in turn ([`passed`]), none skipped for its turning circle, and each one passed is progress (`stuck`).
-        while usize::from(mover.next) < last_index
+        // in turn ([`passed`]), none skipped for its turning circle, and each one passed is progress (`stuck`). A
+        // vehicle begins its turn at a corner where it passes it, on waypoints along its arc in place of the corner's
+        // (`super::turns`), which it passes in turn as well; with that arc blocked, the corner passes as it is.
+        let once = turns::Due {
+            first: true,
+            last: true,
+        };
+        while usize::from(mover.next) + 1 < mover.path.len()
             && passed(*pos, &mover.path, usize::from(mover.next), |turn| turn_in(model, turn))
         {
-            mover.next += 1;
-            mover.leg_start = *pos;
+            if turns::begin(*pos, *facing, mover, model, movement, world, once) != turns::Tried::Given {
+                mover.next += 1;
+                mover.leg_start = *pos;
+            }
             mover.last_progress = tick;
         }
     } else {
-        while usize::from(mover.next) < last_index && pos.distance(mover.path[usize::from(mover.next)]) <= step {
+        // A vehicle begins its turn at the corner it heads for where its steering would, on waypoints along the arc it
+        // drives in place of the corner's, or later along the leg while that arc is blocked (`super::turns`).
+        if let Some(due) = turns::due(model, *pos, mover, step) {
+            turns::begin(*pos, *facing, mover, model, movement, world, due);
+        }
+        let last_index = mover.path.len().saturating_sub(1);
+        // It passes a waypoint within its step; one along the arc of a turn within two: heading straight for it from
+        // nearer, it would turn by less than its tick's turn and fall behind the arc, onto a wider circle.
+        while usize::from(mover.next) < last_index
+            && pos.distance(mover.path[usize::from(mover.next)])
+                <= if mover.next < mover.turn_end { 2.0 * step } else { step }
+        {
             mover.next += 1;
             mover.leg_start = *pos;
         }
@@ -217,13 +244,14 @@ fn follow(
         // reached by a forward loop.
         if let Some(Model::Wheeled(wheeled)) = model {
             while usize::from(mover.next) < last_index
-                && wheeled.inside(*facing, mover.path[usize::from(mover.next)] - *pos)
+                && wheeled.inside(*facing, mover.path[usize::from(mover.next)] - *pos, turn_margin(mover))
             {
                 mover.next += 1;
                 mover.leg_start = *pos;
             }
         }
     }
+    let last_index = mover.path.len().saturating_sub(1);
     // Past its end, beyond the line through it square to its last leg, as a wheeled unit that turned short of the end
     // of a way its behaviour handed it passes it (no forward loop, below), and as a unit driving through its end
     // passes it ([`Mover::through`]): the way is driven, and the unit coasts to rest.
@@ -277,7 +305,7 @@ fn follow(
     let loops = !mover.way;
     let aim = to;
     let (to, looping) = match model {
-        Some(Model::Wheeled(wheeled)) if dist > 0.0 && loops => wheeled.steer(*facing, to),
+        Some(Model::Wheeled(wheeled)) if dist > 0.0 && loops => wheeled.steer(*facing, to, turn_margin(mover)),
         _ => (to, false),
     };
     let mut turning = false;
@@ -315,8 +343,14 @@ fn follow(
         _ => step,
     };
     let arriving = !looping && !mover.through && usize::from(mover.next) == last_index && dist <= reach;
-    // A tracked unit slows in time for the turn at its steering waypoint, onto the path's next leg.
+    // A tracked unit slows in time for the turn at its steering waypoint, onto the path's next leg. On the waypoints
+    // along the arc of a turn it keeps the speed of that arc: faster, it would turn wider (`super::turns`,
+    // `Tracked::keeps`).
     let ahead = match model {
+        Some(Model::Tracked(tracked)) if usize::from(mover.next) < usize::from(mover.turn_end) => {
+            let after = mover.path[usize::from(mover.turn_end)];
+            tracked.keeps(world, *pos, *facing, mover.momentum, after)
+        }
         Some(Model::Tracked(tracked)) if usize::from(mover.next) < last_index => {
             let beyond = mover.path[usize::from(mover.next) + 1];
             tracked.ahead(world, *pos, target, beyond, step)
@@ -619,6 +653,17 @@ fn passed(pos: Vec2, path: &[Vec2], i: usize, turn_in: impl Fn(f32) -> f32) -> b
         into.angle_to(out)
     };
     pos.distance(at) <= turn_in(turn).max(SU_PER_GU / 2.0) || (pos - at).dot(into + out) > 0.0
+}
+
+/// How far inside a wheeled unit's turning circle its steering waypoint must lie to count as inside it
+/// (`Wheeled::inside`): `Movement::turn_margin_su` for a waypoint along the arc of a turn it makes, which lies on that
+/// circle (`super::turns`), else none.
+fn turn_margin(mover: &Mover) -> f32 {
+    if mover.next < mover.turn_end {
+        crate::ruleset::rules().tuning.movement.turn_margin_su
+    } else {
+        0.0
+    }
 }
 
 /// How far before a corner of a way its behaviour handed it, one that turns by `turn` radians, a unit whose model is

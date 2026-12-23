@@ -207,6 +207,9 @@ fn measure(t: &mut TestSim, mut before: impl FnMut(&mut TestSim)) {
     let mut worst_expansions = 0;
     // The deviation re-paths for being too far off and for a cut line, and the rejoins, by movement model.
     let [mut far, mut cut, mut rejoins] = [[0_u64; MOVEMENT_MODELS.len()]; 3];
+    // The turns of wheeled and tracked units given waypoints along their arc at a corner where they first tried, later
+    // along the leg, none for a blocked arc, and onto a leg handed them (`movement::turns`), by movement model.
+    let [mut begun, mut later, mut blocked, mut onto] = [[0_u64; MOVEMENT_MODELS.len()]; 4];
     while ticks < 4000 {
         before(t);
         let ((), took) = timed(|| {
@@ -218,6 +221,10 @@ fn measure(t: &mut TestSim, mut before: impl FnMut(&mut TestSim)) {
             (&mut far, deviations.repaths_far),
             (&mut cut, deviations.repaths_line_cut),
             (&mut rejoins, deviations.rejoins),
+            (&mut begun, moves.turn_waypoints.begun),
+            (&mut later, moves.turn_waypoints.later),
+            (&mut blocked, moves.turn_waypoints.blocked),
+            (&mut onto, moves.turn_waypoints.first),
         ] {
             for (total, n) in totals.iter_mut().zip(counts) {
                 *total += u64::from(n);
@@ -255,6 +262,10 @@ fn measure(t: &mut TestSim, mut before: impl FnMut(&mut TestSim)) {
     println!(
         "deviation re-paths by movement model {MOVEMENT_MODELS:?}: beyond 1 grid unit {far:?}, no line {cut:?}; \
          rejoins {rejoins:?}; beside {searches} repath searches"
+    );
+    println!(
+        "turns given waypoints by movement model {MOVEMENT_MODELS:?}: at corners where first tried {begun:?}, later \
+         along the leg {later:?}, blocked {blocked:?}; onto a leg handed them {onto:?}"
     );
     println!("targets (docs/movement.md > 5.8, release): movement <= 1 ms, whole tick <= 10 ms worst");
     let moving = t.sim().objects().filter_map(|o| o.mover.as_ref());

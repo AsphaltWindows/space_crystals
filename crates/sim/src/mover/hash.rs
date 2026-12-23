@@ -113,6 +113,8 @@ impl StateHash for Mover {
             stride_carry,
             exit_heading,
             detour_end,
+            turn_end,
+            turn_onto,
             presses_on,
             step_aside,
             orbit,
@@ -174,6 +176,14 @@ impl StateHash for Mover {
         if *detour_end != 0 {
             h.tag(3);
             detour_end.hash(h);
+        }
+        // Likewise only while a wheeled or tracked unit makes a turn of its path, and whether it is the one onto a leg.
+        if *turn_end != 0 {
+            h.tag(27);
+            turn_end.hash(h);
+        }
+        if *turn_onto {
+            h.tag(28);
         }
         // Likewise only on a leg that never counts as arrived short of its goal: an
         // Agent's leg back to a hatch.

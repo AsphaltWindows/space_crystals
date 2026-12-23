@@ -134,6 +134,18 @@ tunables! {
     /// `docs/movement.md > 5.6`).
     rejoin_ahead_gu: f32 = 2.0,
 
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4 (each locomotion type's own
+    /// pathing, whose spacing the design leaves to the implementation): the waypoints along a vehicle's turn lie close
+    /// enough that each chord between two strays from the arc it drives by at most this, a quarter of
+    /// `deviation_tolerance_su` (`movement::turns`; `docs/movement.md > 5.6`).
+    turn_sagitta_su: f32 = 2.0,
+
+    /// How far inside a wheeled unit's turning circle a waypoint along the arc of its turn, which lies on that circle,
+    /// must lie for its steering to take it for a point inside the circle (`Wheeled::inside`): a rounding never sends
+    /// it straight on past one, nor passes one by (`movement::turns`, `movement::follow`). Placeholder (not in the
+    /// design: a technical margin, many times what the ticks' chords carry a wheeled unit off its circle).
+    turn_margin_su: f32 = 0.5,
+
     /// A blocked turn of a Silhouette that turns with its facing, or a move up to an oriented shape that the
     /// sweep's contact leaves inside it by a rounding, is bisected this many times, so the unit keeps all but at most a
     /// 32nd of the free part (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`,

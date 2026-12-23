@@ -1,14 +1,16 @@
 //! A unit that strays from its leg (`systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4):
 //! within the tolerance it plans nothing; farther but within 1 grid unit of its route, with a clear line from its
 //! centre, it rejoins its route further ahead, with no path search; beyond 1 grid unit, or with that line cut, it plans
-//! a new path at once. The scenes here are the ones the sim's own movement can stage: jostled units in crowds, and a
-//! unit stepping round a group to a clear lane (`movement/collide/lanes.rs`). A unit pushed behind the end of a wall
-//! can't be staged by a push of the sim's (a teleport plans again by its own rule), so the checks that need one are
-//! the lib tests of `paths/checks/tests.rs`.
+//! a new path at once. The scenes here are the ones the sim's own movement can stage: jostled units in crowds, a unit
+//! stepping round a group to a clear lane (`movement/collide/lanes.rs`), and vehicles turning on waypoints along the
+//! arcs their own steering drives (`movement::turns`), which keep them on their route. A unit pushed behind the end of
+//! a wall can't be staged by a push of the sim's (a teleport plans again by its own rule), nor a vehicle pushed a grid
+//! unit off its route (units that meet stop or slide, they don't shove one another that far), so the checks that need
+//! one are the lib tests of `paths/checks/tests.rs`.
 
 use sc_sim::defs::MovementModel;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
-use sc_sim::{MOVEMENT_MODELS, MoveStatus, ObjectId};
+use sc_sim::{MOVEMENT_MODELS, MoveStatus, ObjectId, ObjectKind};
 
 use crate::unit_moves::{OPEN, P1, PK, move_to, mover, v};
 
@@ -184,4 +186,112 @@ fn a_unit_shifted_more_than_a_grid_unit_aside_by_a_wide_oncoming_group_plans_a_n
         start = first;
     }
     panic!("no new path: {off:.1} su off at most");
+}
+
+/// What a vehicle's move came to ([`drives`]): the turns given waypoints along their arc, at corners where it first
+/// tried them or later along the leg, and onto a leg handed it; its rejoins and deviation re-paths.
+#[derive(Debug, Default)]
+struct Drive {
+    turns: u32,
+    onto: u32,
+    rejoins: u32,
+    repaths: u32,
+}
+
+/// Steps `t` until unit 1, of the movement model `model`, arrives, at most `ticks` ticks, and sums what its move came
+/// to (it moves alone).
+fn drives(t: &mut TestSim, model: MovementModel, ticks: u32) -> Drive {
+    let at = MOVEMENT_MODELS.iter().position(|&m| m == model).unwrap();
+    let mut drive = Drive::default();
+    for tick in 0..ticks {
+        t.step();
+        let moves = t.sim().move_counters();
+        let (turns, deviations) = (moves.turn_waypoints, moves.deviations);
+        drive.turns += turns.begun[at] + turns.later[at];
+        drive.onto += turns.first[at];
+        drive.rejoins += deviations.rejoins[at];
+        drive.repaths += deviations.repaths_far[at] + deviations.repaths_line_cut[at];
+        if mover(t, 1).status == MoveStatus::Arrived {
+            return drive;
+        }
+        assert!(tick + 1 < ticks, "it arrived within {ticks} ticks: {drive:?}");
+    }
+    drive
+}
+
+/// An Assault Bike on open ground, facing east, ordered to a point 512 su due south: its path's one leg lies square
+/// to its facing, and it turns onto it on waypoints along the arc its turning circle gives from where it stands, about
+/// 110° round (`movement::turns`), rather than turning off a leg that points away from it. It drives that arc and the
+/// leg after it with no rejoin and no new path.
+#[test]
+fn a_bike_ordered_square_to_its_facing_drives_the_arc_of_its_turn_with_no_rejoin_and_no_new_path() {
+    let mut t = ScenarioBuilder::new(OPEN).start();
+    t.spawn_unit_at(1, ObjectKind::AssaultBike, P1, v(200.0, 160.0));
+    t.step();
+    let facing = t.sim().object(ObjectId(1)).expect("the Bike").facing;
+    assert!(facing.abs() < 1e-3, "it faces east: {facing}");
+    t.order_at(2, P1, &[ObjectId(1)], move_to(v(200.0, 672.0)), false);
+    let drive = drives(&mut t, MovementModel::FixedTurnRadius, 600);
+    assert!(drive.onto >= 1, "{drive:?}");
+    assert_eq!((drive.rejoins, drive.repaths), (0, 0), "{drive:?}");
+}
+
+/// 20 × 12 tiles, a cliff two tiles deep across the west of rows 4 and 5, up to column 11.
+const WALL: &str = "
+....................
+....................
+....................
+....................
+cccccccccccc........
+cccccccccccc........
+....................
+....................
+....................
+....................
+....................
+....................
+";
+
+/// A Hand of Heaven north of [`WALL`], ordered to a point south of it: its path runs east along the wall, turns south
+/// round its end and west along its far side, two right turns. It comes to the first at speed, braked to its corner
+/// choice, and turns it on waypoints along the arc of the speed it keeps (`movement::turns`). The second its staggered
+/// check cuts, steering it straight for its goal from where it stands (`paths::checks`): it turns onto that leg on
+/// waypoints along its arc as well. No rejoin and no new path.
+#[test]
+fn a_hand_of_heaven_rounding_a_wall_s_end_at_speed_turns_on_its_arcs_with_no_rejoin_and_no_new_path() {
+    let mut t = ScenarioBuilder::new(WALL).start();
+    t.spawn_unit_at(1, ObjectKind::HandOfHeaven, P1, v(160.0, 160.0));
+    t.order_at(2, P1, &[ObjectId(1)], move_to(v(160.0, 544.0)), false);
+    let drive = drives(&mut t, MovementModel::SpeedTurnRadius, 2000);
+    assert!(drive.turns >= 1 && drive.turns + drive.onto >= 2, "{drive:?}");
+    assert_eq!((drive.rejoins, drive.repaths), (0, 0), "{drive:?}");
+}
+
+/// 24 × 12 tiles, a cliff down column 6 from the top to row 6 and one up column 15 from the bottom to row 5.
+const S_BEND: &str = "
+......c.................
+......c.................
+......c.................
+......c.................
+......c.................
+......c........c........
+......c........c........
+...............c........
+...............c........
+...............c........
+...............c........
+...............c........
+";
+
+/// A Raptor ordered through [`S_BEND`]: its path turns south round the foot of the first cliff and north round the
+/// head of the second, an S. It turns both on waypoints along its turning circle, begun where the arc clears the cliff
+/// it rounds (`movement::turns`), with no rejoin and no new path.
+#[test]
+fn a_raptor_driving_an_s_bend_turns_on_its_arcs_with_no_rejoin_and_no_new_path() {
+    let mut t = ScenarioBuilder::new(S_BEND).start();
+    t.spawn_unit_at(1, ObjectKind::Raptor, P1, v(160.0, 160.0));
+    t.order_at(2, P1, &[ObjectId(1)], move_to(v(1376.0, 608.0)), false);
+    let drive = drives(&mut t, MovementModel::FixedTurnRadius, 2000);
+    assert!(drive.turns >= 2, "{drive:?}");
+    assert_eq!((drive.rejoins, drive.repaths), (0, 0), "{drive:?}");
 }

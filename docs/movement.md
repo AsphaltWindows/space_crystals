@@ -353,11 +353,30 @@ behind on the line counts for nothing. Its route is the path it planned. Every t
    across the thin line from the unit's centre to the point (`nav::los` with no extent, not the box's line) means a new
    path at once instead, as in 1.
 4. Past the point (its path moved on), the unit within the tolerance of its planned route has rejoined it. One still
-   off it passed over the point (a wheeled unit's waypoint inside its turning circle, which no turn reaches): it heads
-   for its next waypoint as planned and chooses no other point on that leg, keeping 1 and planning a new path if
-   terrain or a structure crosses the line from its centre to that waypoint. Placeholder (not in the design: a rejoin
-   point the unit can't reach; choosing again would choose another it can't reach, over and over, while its turn takes
-   it off its leg).
+   off it passed over the point (a wheeled unit's waypoint inside its turning circle, which no turn reaches and which
+   gets no turn waypoints, below): it heads for its next waypoint as planned and chooses no other point on that leg,
+   keeping 1 and planning a new path if terrain or a structure crosses the line from its centre to that waypoint.
+   Placeholder (not in the design: a rejoin point the unit can't reach; choosing again would choose another it can't
+   reach, over and over, while its turn takes it off its leg).
+
+**Turn waypoints** (`systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4: each locomotion
+type's own pathing; `movement::turns`). A wheeled or tracked unit's own turning would take it off the leg it is on at
+every corner, and off a leg handed it that points away from its facing. So where it begins a turn, waypoints along the
+arc its steering drives go into its path, from where it stands and the way it heads until it heads for the waypoint
+after the turn: in place of the corner's at a corner of its path (a planned one, a way's, a rejoin's or a group
+member's alike), before the leg's waypoint on a leg handed it (a new path, a detour, a rejoin leg, a staggered check's
+cut). The path searches plan as ever. The waypoints are its route: the deviation check, the rejoin and
+`Mover::planned_route` measure against them; the staggered check skips none of them but the last (steering across the
+arc, the unit's turning would take it off the leg it cut); a chase counts them as the one corner they stand in for, or
+as none on a turn onto a leg (`Mover::planned_left`: Pursuit braking on the last leg as planned). The arcs are 6.11's
+and 6.12's; the spacing: each chord between two waypoints, the first from where the turn begins, strays from the arc by
+at most `turn_sagitta_su` (2 su, a quarter of the tolerance), so on a radius `r` the arc between two turns by at most
+`2 × acos(1 − 2 ÷ r)`, the turns between them even, the last where it heads for the waypoint after the turn. A turn
+waypoint is passed within two steps, not one: heading straight for it from nearer, the unit would turn by less than its
+tick's turn and fall behind the arc. The arc must be clear: the unit's Silhouette meets no blocked tile of its grid
+along it (the corner choice's test), nor its box the line from the arc's end to the next waypoint.
+`MoveCounters::turn_waypoints` counts, by movement model, the turns at corners given waypoints where the unit first
+tried them, those given them later along the leg, those blocked, and those onto a leg.
 
 A path a deviation asks for keeps the stuck clock as it is (`Mover::keeps_clock`: `best_remaining` and
 `last_progress` stay), so that a unit jammed in a crowd, which strays and plans again and again, doesn't count its
@@ -1003,6 +1022,15 @@ stuck clock are the shared ones.
   driving straight on until it lies outside, then turning onto it at full lock (`Wheeled::steer`); a waypoint on the
   way, not the goal, that lies inside the circle is passed (the path goes on from there). A loop the way ahead blocks
   presses on towards the waypoint. Never a three-point turn by itself.
+- **Turn waypoints** (5.6, `movement::turns`): at a corner of its path the unit begins its turn on its turning circle
+  `Wheeled::turn_in` before the corner (the tangent's length, a quarter turn's at most), where the circle meets both
+  legs, and turns until it heads for the waypoint after the corner; waypoints along that arc replace the corner's. Where
+  that arc isn't clear it tries again from where it is in each later tick, up to the corner: begun nearer a convex
+  corner, the arc swings wide of what the path hugs on its inside. With no clear arc by the corner, the corner stays as
+  it is. Onto a leg handed it, the arc is the circle's from where it stands; none where the leg's waypoint lies inside
+  the circle (the forward loop). The waypoints lie on the circle; a waypoint of a turn counts as inside the circle only
+  when inside it by more than `Movement::turn_margin_su` (0.5 su, `Wheeled::inside`), so that a rounding never has
+  the unit pass one by and steer straight on.
 - **The Reverse order** (`systems/controls/commands.md > Reverse`, W; `systems/controls/command_behaviors.md >
   ReversingToLocation`): `OrderKind::Reverse(point)`, a Move to a point that backs up (`Mover::reverses`, hashed only
   while set): the leg drives tail first at ReverseMaxSpeed and ReverseAcceleration, turning by `|speed| / r` too, and a
@@ -1063,6 +1091,12 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
     braking distance it brakes to be at that corner's speed once it is within a step of the waypoint, where the
     follower passes it; within `Movement::tracked_miss_su` of that mark it counts as there (else, braking to a spin, it closed
     in by ever shorter moves, the last lost to rounding, and never got there).
+  - **Turn waypoints** (5.6, `movement::turns`): where it stops braking for a corner, within its step and
+    `Movement::tracked_miss_su` of it, the unit begins the turn on the arc of the speed of that tick's step, the speed
+    it has or braking towards its corner choice for the turn (`Tracked::arc`); waypoints along that arc replace the
+    corner's. On them it goes no faster (`Tracked::keeps`): braking on to its choice it turns tighter, inside the arc,
+    never wider, as the law's radius grows with the speed. None for a stop and spin, nor from rest, and onto a leg
+    handed it the same from where it stands.
   - **A right-angled bend of a corridor two tiles wide** is taken at about 3 su a tick on its arc, the nearest wall
     13.6 su off, not by a stop and spin (`tests/tracked/corners.rs`): the soonest speed's arc fits there. A stop and
     spin is the choice only where no arc fits, or from rest. (The slice's brief expected the stop and spin in that

@@ -167,15 +167,24 @@ impl Wheeled {
         if self.reverses { -ahead } else { ahead }
     }
 
+    /// The arc of a turn a unit facing `facing` begins (`movement::turns`): the unit vector it drives along, and the
+    /// radius of its turning circle, MinimumTurnRadius.
+    pub(super) fn arc(&self, facing: f32) -> (Vec2, f32) {
+        (self.travel(facing), self.radius)
+    }
+
     /// Whether the point `to` away from a unit facing `facing` lies inside the circle of MinimumTurnRadius it would
-    /// turn on towards it (the one on its side of the way the unit drives): no turn reaches it from here.
-    pub(super) fn inside(&self, facing: f32, to: Vec2) -> bool {
+    /// turn on towards it (the one on its side of the way the unit drives), by more than `margin`: no turn reaches it
+    /// from here. A waypoint along the arc of its turn, on that circle, takes `Movement::turn_margin_su`
+    /// (`movement::turns`).
+    pub(super) fn inside(&self, facing: f32, to: Vec2, margin: f32) -> bool {
         let travel = self.travel(facing);
         // Its right, clockwise on screen.
         let right = Vec2::new(-travel.y, travel.x);
         let side = to.dot(right);
         let centre = right * self.radius.copysign(side);
-        side != 0.0 && (to - centre).length_squared() < self.radius * self.radius
+        let within = (self.radius - margin).max(0.0);
+        side != 0.0 && (to - centre).length_squared() < within * within
     }
 
     /// How far before a corner of a way that turns by `turn` radians the unit begins to turn into the corner's leg out,
@@ -187,9 +196,10 @@ impl Wheeled {
     }
 
     /// The forward loop: where a unit facing `facing` steers for its steering waypoint `to` away. At it, unless it lies
-    /// inside its turning circle ([`Wheeled::inside`]): then straight on, as far as it is, and `true`.
-    pub(super) fn steer(&self, facing: f32, to: Vec2) -> (Vec2, bool) {
-        if self.inside(facing, to) {
+    /// inside its turning circle by more than `margin` ([`Wheeled::inside`]): then straight on, as far as it is, and
+    /// `true`.
+    pub(super) fn steer(&self, facing: f32, to: Vec2, margin: f32) -> (Vec2, bool) {
+        if self.inside(facing, to, margin) {
             (self.travel(facing) * to.length(), true)
         } else {
             (to, false)
@@ -355,7 +365,7 @@ impl Wheeled {
         let (start, dist) = (*facing, to.length());
         let speed = self.next_speed(speed_of(momentum, math::facing_vector(start)), self.approach(dist));
         if dist > 0.0 && speed > 0.0 {
-            let (steer, _) = self.steer(start, to);
+            let (steer, _) = self.steer(start, to, 0.0);
             math::turn_toward(facing, math::wrap_angle(math::vector_angle(steer)), speed / self.radius);
         }
         math::facing_vector(start + math::wrap_angle(*facing - start) * 0.5) * speed

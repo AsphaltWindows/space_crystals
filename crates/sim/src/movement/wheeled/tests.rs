@@ -162,22 +162,29 @@ fn a_waypoint_inside_the_turning_circle_is_steered_past_straight_on() {
     // Facing east (0): the right is south (+y on screen).
     let facing = 0.0;
     // 30 su to its right: within 72 su of the right circle's centre, (0, 72).
-    assert_eq!(model.steer(facing, Vec2::new(0.0, 30.0)), (Vec2::new(30.0, 0.0), true));
-    assert!(model.steer(facing, Vec2::new(10.0, -40.0)).1, "on its left");
+    assert_eq!(
+        model.steer(facing, Vec2::new(0.0, 30.0), 0.0),
+        (Vec2::new(30.0, 0.0), true)
+    );
+    assert!(model.steer(facing, Vec2::new(10.0, -40.0), 0.0).1, "on its left");
     // Outside the circles: steered at.
     let ahead = Vec2::new(100.0, 0.0);
-    assert_eq!(model.steer(facing, ahead), (ahead, false));
+    assert_eq!(model.steer(facing, ahead, 0.0), (ahead, false));
     let behind = Vec2::new(-20.0, 0.0);
     assert_eq!(
-        model.steer(facing, behind),
+        model.steer(facing, behind, 0.0),
         (behind, false),
         "straight behind is outside both"
     );
     let wide = Vec2::new(0.0, 150.0);
-    assert_eq!(model.steer(facing, wide), (wide, false), "beyond the circle's far side");
+    assert_eq!(
+        model.steer(facing, wide, 0.0),
+        (wide, false),
+        "beyond the circle's far side"
+    );
     // Backing up the circles are the same, the way it drives the other.
     assert_eq!(
-        seeker(true).steer(facing, Vec2::new(0.0, 30.0)),
+        seeker(true).steer(facing, Vec2::new(0.0, 30.0), 0.0),
         (Vec2::new(-30.0, 0.0), true)
     );
 }

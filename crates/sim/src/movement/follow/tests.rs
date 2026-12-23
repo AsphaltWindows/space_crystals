@@ -193,8 +193,9 @@ fn unit_tick(
 
 /// A Bike handed a way that turns round on its turning circle, as `orders::approach` hands one ([`Mover::follow_way`]):
 /// 4 tiles east, a half circle of its MinimumTurnRadius through a waypoint every eighth of a turn, and 4 tiles back
-/// west. It drives the way as planned: the way stays its own and unchanged, it passes the waypoints in turn, at most
-/// one a tick, the length left falls every tick, and it arrives at the way's end.
+/// west. It drives the way as planned: the way stays its own, from its start to its end, it passes its waypoints in
+/// turn, those along the arc of a turn it begins at a corner in place of the corner's (`super::turns`), at most one a
+/// tick, the length left falls every tick, and it arrives at the way's end.
 #[test]
 fn a_bike_handed_a_way_that_turns_round_at_its_radius_drives_it_as_planned_and_arrives() {
     const TICKS: Tick = 300;
@@ -209,29 +210,34 @@ fn a_bike_handed_a_way_that_turns_round_at_its_radius_drives_it_as_planned_and_a
     way.extend((0..=4).map(|k| centre + Vec2::from_angle(k as f32 * FRAC_PI_4 - FRAC_PI_2) * radius));
     let end = way[5] - Vec2::X * 4.0 * SU_PER_GU;
     way.push(end);
-    // The length of the way left from `pos`, heading for waypoint `next`.
-    let left = |pos: Vec2, next: usize| {
-        pos.distance(way[next]) + (way[next..].windows(2)).map(|w| w[0].distance(w[1])).sum::<f32>()
+    // The length of the path `path` left from `pos`, heading for waypoint `next`.
+    let left = |path: &[Vec2], pos: Vec2, next: usize| {
+        pos.distance(path[next]) + (path[next..].windows(2)).map(|w| w[0].distance(w[1])).sum::<f32>()
     };
     let mut mover = Mover::default();
     mover.go_to(MoveGoal::Point(end), None, 1);
     mover.follow_way(way.clone(), end, 0);
     let (mut pos, mut facing) = (start, 0.0);
     let mut counters = MoveCounters::default();
-    let (mut next, mut length) = (usize::from(mover.next), left(start, usize::from(mover.next)));
+    let (mut next, mut length) = (usize::from(mover.next), left(&way, start, usize::from(mover.next)));
+    let mut last = way.len() - 1;
     for tick in 1..=TICKS {
         let failed = bike_tick(grid, &mut counters, &mut pos, &mut facing, &mut mover, tick);
         assert!(!failed, "tick {tick}: its move didn't fail: {mover:?}");
         if mover.status == MoveStatus::Arrived {
             assert!(
-                next == way.len() - 1 && pos.distance(end) < 1.0,
+                next == last && pos.distance(end) < 1.0,
                 "tick {tick}: it arrived at the way's end: {pos}, heading for waypoint {next}"
+            );
+            assert!(
+                counters.turn_waypoints.begun.iter().sum::<u32>() > 0,
+                "it turned on waypoints along its arcs"
             );
             return;
         }
         assert_eq!(mover.status, MoveStatus::Moving, "tick {tick}");
         assert!(
-            mover.way && mover.path == way,
+            mover.way && mover.path.first() == Some(&start) && mover.path.last() == Some(&end),
             "tick {tick}: the way is still the one it was handed"
         );
         let now = usize::from(mover.next);
@@ -240,12 +246,12 @@ fn a_bike_handed_a_way_that_turns_round_at_its_radius_drives_it_as_planned_and_a
             "tick {tick}: it passes at most one waypoint a tick: from {next} to {now}"
         );
         let then = length;
-        length = left(pos, now);
+        length = left(&mover.path, pos, now);
         assert!(
             length < then,
             "tick {tick}: the length left fell: {then:.1} to {length:.1} su"
         );
-        next = now;
+        (next, last) = (now, mover.path.len() - 1);
     }
     panic!("it arrived within {TICKS} ticks: {length:.0} su left, at {pos}");
 }
@@ -497,4 +503,105 @@ fn a_leg_begins_where_the_unit_stood_when_it_passed_a_waypoint() {
         assert_eq!(mover.leg_start, start, "tick {tick}: the first leg till then");
     }
     panic!("it never passed the corner: {pos}");
+}
+
+/// How far `point` lies from the segment from `a` to `b`.
+fn off_segment(point: Vec2, a: Vec2, b: Vec2) -> f32 {
+    let along = b - a;
+    let t = if along == Vec2::ZERO {
+        0.0
+    } else {
+        ((point - a).dot(along) / along.length_squared()).clamp(0.0, 1.0)
+    };
+    point.distance(a + along * t)
+}
+
+/// Drives a unit that moves by `movement` alone on open ground, 24 × 16 tiles, from rest at `path[0]` facing east
+/// along `path` as planned, until it heads for the waypoint after the first turn it is given waypoints for
+/// (`super::turns`). Returns the turn's legs, from where it began through its waypoints, and the most any position it
+/// took on them strays from them.
+fn drives_a_turn(movement: &MovementAttrs, path: &[Vec2]) -> (Vec<Vec2>, f32) {
+    const TICKS: Tick = 600;
+    let map = Map::from_ascii(&vec![".".repeat(24); 16].join("\n")).unwrap();
+    let nav = Nav::build(&map, &[], &[(NavClass::Ground, 1)], NavRules::default());
+    let grid = nav.grid(NavClass::Ground, 1).unwrap();
+    let end = *path.last().expect("a path");
+    let mut mover = Mover::default();
+    mover.go_to(MoveGoal::Point(end), None, 1);
+    mover.follow(path.to_vec(), end, 0);
+    let (mut pos, mut facing) = (path[0], 0.0);
+    let mut counters = MoveCounters::default();
+    let mut turn: Option<(Vec<Vec2>, usize)> = None;
+    let mut stray = 0.0_f32;
+    for tick in 1..=TICKS {
+        let failed = unit_tick(movement, grid, &mut counters, &mut pos, &mut facing, &mut mover, tick);
+        assert!(!failed && mover.status == MoveStatus::Moving, "tick {tick}: {mover:?}");
+        if turn.is_none() && mover.turn_end != 0 {
+            let mut legs = vec![mover.leg_start];
+            legs.extend_from_slice(&mover.path[usize::from(mover.next)..usize::from(mover.turn_end)]);
+            turn = Some((legs, usize::from(mover.turn_end)));
+        }
+        if let Some((legs, after)) = &turn {
+            if usize::from(mover.next) >= *after {
+                return (legs.clone(), stray);
+            }
+            let off = legs
+                .windows(2)
+                .map(|leg| off_segment(pos, leg[0], leg[1]))
+                .fold(f32::INFINITY, f32::min);
+            stray = stray.max(off);
+        }
+    }
+    panic!("it drove a turn on waypoints within {TICKS} ticks: {mover:?}");
+}
+
+/// A right turn 10 tiles east of where a unit stands, onto a leg 10 tiles south.
+fn right_angle() -> [Vec2; 3] {
+    let start = Vec2::splat(3.5 * SU_PER_GU);
+    let corner = start + Vec2::X * 10.0 * SU_PER_GU;
+    [start, corner, corner + Vec2::Y * 10.0 * SU_PER_GU]
+}
+
+/// A Bike at full speed drives the arc of its right turn on its turning circle, within its waypoints' chords' sagitta
+/// (`Movement::turn_sagitta_su`) of them: an arc of radius `r` (its MinimumTurnRadius) whose waypoints lie on it, `α`
+/// apart, strays from the chord between two by its sagitta `r × (1 − cos(α ÷ 2))` at its middle, where it bulges
+/// past the chord most. It drives that arc: the most it strays is that sagitta, within a tenth of a su.
+#[test]
+fn a_bike_drives_the_arc_of_its_turn_within_the_sagitta_of_its_waypoints_chords() {
+    let tuning = &crate::ruleset::rules().tuning.movement;
+    let (legs, stray) = drives_a_turn(&bike(), &right_angle());
+    let r = bike_radius();
+    let parts = (FRAC_PI_2 / (2.0 * libm::acosf(1.0 - tuning.turn_sagitta_su / r))).ceil();
+    assert_eq!(legs.len() as f32, parts + 1.0, "{legs:?}");
+    let sagitta = r * (1.0 - math::cos(FRAC_PI_2 / parts / 2.0));
+    assert!(sagitta <= tuning.turn_sagitta_su, "{sagitta}");
+    assert!(
+        (stray - sagitta).abs() < 0.1,
+        "it strays {stray} su from its chords, its arc {sagitta} su"
+    );
+}
+
+/// A Hand of Heaven at full speed, braked for its right turn to its corner choice (`Tracked::ahead`), drives the arc of
+/// that speed (`Tracked::arc`) as the Bike drives its circle: the most it strays from its waypoints' chords is their
+/// sagitta `r × (1 − cos(α ÷ 2))`, within a tenth of a su, its radius `r` and the turn `α` between two waypoints from
+/// the first chord, which leaves where the turn began turned by `α ÷ 2` from the way it drove, east: `r` is the
+/// chord's length over `2 × sin(α ÷ 2)`, about 19 su.
+#[test]
+fn a_hand_of_heaven_drives_the_arc_of_its_turn_within_the_sagitta_of_its_waypoints_chords() {
+    let tuning = &crate::ruleset::rules().tuning.movement;
+    let movement = ObjectKind::HandOfHeaven.def().unit.as_ref().expect("a unit").movement;
+    let (legs, stray) = drives_a_turn(&movement, &right_angle());
+    assert!(legs.len() >= 3, "{legs:?}");
+    let chord = legs[1] - legs[0];
+    let half = math::atan2(chord.y, chord.x);
+    let radius = chord.length() / (2.0 * math::sin(half));
+    let sagitta = radius * (1.0 - math::cos(half));
+    assert!(
+        (15.0..25.0).contains(&radius) && sagitta <= tuning.turn_sagitta_su,
+        "{radius} su, {sagitta} su"
+    );
+    assert!(
+        (stray - sagitta).abs() < 0.1,
+        "it strays {stray} su from its chords, its arc {sagitta} su: {legs:?}"
+    );
 }

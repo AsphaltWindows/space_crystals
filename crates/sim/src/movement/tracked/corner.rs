@@ -25,7 +25,6 @@ use super::Tracked;
 use crate::math;
 use crate::movement::collide::World;
 use crate::ruleset::rules;
-use crate::shape::Shape;
 
 impl Tracked {
     /// The time a turn of `angle` (radians, `0..=π`; `sin` and `cos` its sine and cosine) takes at the speed `v`, from
@@ -53,7 +52,15 @@ impl Tracked {
     /// from the speed `from`. Of the speeds from a stop to the top speed, the one whose turn takes least time
     /// ([`Tracked::turn_time`]), else the next slower one whose arc fits ([`Tracked::arc_fits`]); a stop and spin if
     /// none does.
-    pub(super) fn corner_speed(&self, world: &World, at: Vec2, facing: f32, travel: Vec2, turn: f32, from: f32) -> f32 {
+    pub(in crate::movement) fn corner_speed(
+        &self,
+        world: &World,
+        at: Vec2,
+        facing: f32,
+        travel: Vec2,
+        turn: f32,
+        from: f32,
+    ) -> f32 {
         let tuning = &rules().tuning.movement;
         let angle = turn.abs();
         if angle == 0.0 || self.top <= 0.0 {
@@ -84,30 +91,56 @@ impl Tracked {
     }
 
     /// Whether the tightest arc at the speed `v` (> 0) of a unit at `at`, facing `facing` and driving along `travel`,
-    /// that turns it by `turn` (signed, radians), is clear of the blocked tiles of its nav grid: its Silhouette, turned
-    /// as far as the arc has turned it, at every `Movement::arc_test_rad` of the turn and at its end
-    /// (`Shape::clear_on`). Units and the map's edge aside from tiles are the collision's to meet (`World::shuffle`,
-    /// `World::turn`).
+    /// that turns it by `turn` (signed, radians), is clear of the blocked tiles of its nav grid: the speed over the
+    /// law's rate at it its radius, tested as every arc is (`movement::turns::arc_clear`).
     fn arc_fits(&self, world: &World, at: Vec2, facing: f32, travel: Vec2, turn: f32, v: f32) -> bool {
-        let tuning = &rules().tuning.movement;
-        let Some(grid) = world.grid else {
-            return true;
-        };
-        let radius = v / self.rate(v);
-        let angle = turn.abs();
-        // Towards the side it turns to: clockwise on screen (+y is south) for a positive turn.
-        let side = Vec2::new(-travel.y, travel.x) * turn.signum();
-        let parts = (angle / tuning.arc_test_rad).ceil().max(1.0) as u32;
-        let body = world.body();
-        (1..=parts).all(|part| {
-            let phi = angle * part as f32 / parts as f32;
-            let pos = at + travel * (radius * math::sin(phi)) + side * (radius * (1.0 - math::cos(phi)));
-            let shape = match body.oriented {
-                Some(oriented) => Shape::oriented(pos, oriented.half, math::facing_vector(facing + phi.copysign(turn))),
-                None => Shape::rect(pos, body.half),
-            };
-            shape.clear_on(grid)
-        })
+        crate::movement::turns::arc_clear(world, at, facing, travel, turn, v / self.rate(v))
+    }
+
+    /// The arc of a turn onto the way to `target` that a unit at `at`, facing `facing`, with the momentum `momentum`,
+    /// begins (`movement::turns`): the unit vector it drives along, and the radius at the speed it turns at, that speed
+    /// over the law's rate at it. That is the speed of this tick's step: the speed it has, or braking towards its
+    /// corner choice for the turn ([`Tracked::corner_speed`]) where that is slower. On the arc's waypoints it goes no
+    /// faster ([`Tracked::keeps`]): braking on to its choice, it turns tighter than the arc, inside it, never wider.
+    /// `None` for a stop and spin, and from a stop.
+    pub(in crate::movement) fn arc(
+        &self,
+        world: &World,
+        at: Vec2,
+        facing: f32,
+        momentum: Vec2,
+        target: Vec2,
+    ) -> Option<(Vec2, f32)> {
+        let current = super::speed_of(momentum, math::facing_vector(facing));
+        let chosen = self.turn_choice(world, at, facing, current.abs(), target)?;
+        if current == 0.0 || chosen <= 0.0 {
+            return None;
+        }
+        let speed = self.next_speed(current, chosen.min(current.abs())).abs();
+        let rate = self.rate(speed);
+        (speed > 0.0 && rate > 0.0).then(|| (self.travel(facing), speed / rate))
+    }
+
+    /// The most a unit at `at`, facing `facing`, with the momentum `momentum`, goes on the waypoints along the arc of
+    /// a turn that ends heading for `target` (`movement::turns`): the speed it has, the arc's, and no more than its
+    /// corner choice for what is left of the turn from that speed ([`Tracked::corner_speed`]) where that is slower.
+    /// Faster, it would turn wider than the arc.
+    pub(in crate::movement) fn keeps(&self, world: &World, at: Vec2, facing: f32, momentum: Vec2, target: Vec2) -> f32 {
+        let speed = super::speed_of(momentum, math::facing_vector(facing)).abs();
+        self.turn_choice(world, at, facing, speed, target)
+            .map_or(speed, |chosen| chosen.min(speed))
+    }
+
+    /// The corner choice ([`Tracked::corner_speed`]) of a unit at `at`, facing `facing`, at the speed `speed`, for the
+    /// turn from its way onto the way to `target`; `None` at `target`.
+    fn turn_choice(&self, world: &World, at: Vec2, facing: f32, speed: f32, target: Vec2) -> Option<f32> {
+        let to = target - at;
+        if to == Vec2::ZERO {
+            return None;
+        }
+        let travel = self.travel(facing);
+        let turn = math::wrap_angle(math::vector_angle(to) - math::vector_angle(travel));
+        Some(self.corner_speed(world, at, facing, travel, turn, speed))
     }
 
     /// The corner ahead (module docs): the most a unit at `pos` with the speed `speed` (0 or more) may go this tick to

@@ -59,6 +59,7 @@ mod space;
 mod stride;
 mod stuck;
 mod tracked;
+mod turns;
 mod wheeled;
 mod yielding;
 
@@ -90,7 +91,7 @@ use follow::step_unit_on;
 use glider::Glider;
 use model::Model;
 pub(crate) use scratch::{Chased, Scratch, Turns};
-pub use scratch::{Deviations, MOVEMENT_MODELS, MoveCounters};
+pub use scratch::{Deviations, MOVEMENT_MODELS, MoveCounters, TurnWaypoints};
 use scratch::{body_of, layer_of, obstacle_layer, oriented_of, unit_of};
 #[cfg(test)]
 use space::Body;

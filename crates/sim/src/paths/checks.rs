@@ -49,13 +49,16 @@ pub(super) fn staggered_check(grid: &NavGrid, pos: Vec2, half: Vec2, mover: &mut
     }
     // The steering also stays out of the unit's avoid tiles, as its path does.
     let mut at = next;
-    // Nor does it skip the waypoints of a detour round standing units: no grid shows what they lead round.
+    // Nor does it skip the waypoints of a detour round standing units: no grid shows what they lead round. Nor those
+    // along the arc of a vehicle's turn but the last, from which it heads for the waypoint after them: steering across
+    // the arc, its own turning would take it off the leg it cut (`Mover::turn_end`, `movement::turns`).
     while mover
         .rejoin
         .as_ref()
         .is_none_or(|rejoin| mover.path.get(next) != Some(&rejoin.point))
         && at + 1 < mover.path.len()
         && at >= usize::from(mover.detour_end)
+        && at + 1 >= usize::from(mover.turn_end)
         && at - next < MAX_WAYPOINTS_PER_CHECK
         && sees(pos, mover.path[at + 1])
         && nav::segment_avoids(pos, mover.path[at + 1], &mover.avoid_tiles)
@@ -251,6 +254,7 @@ pub(super) fn chase_check(
         mover.leg_start = pos;
         mover.rejoin = None;
         mover.detour_end = 0;
+        mover.end_turn();
         mover.planned_target = target;
         return;
     }

@@ -226,13 +226,14 @@ fn pursues(unit: &Unit) -> bool {
     unit.turret().is_some() && !unit.glides()
 }
 
-/// Whether the unit's move steers it straight at the object `id`: its approach to it, on the last leg of its path, not
-/// a detour round standing units (`Mover::detour_end`) nor a move to a spot.
+/// Whether the unit's move steers it straight at the object `id`: its approach to it, on the last leg of its path as it
+/// planned it, past the waypoints along the arc of a turn there (`Mover::planned_left`), not a detour round standing
+/// units (`Mover::detour_end`) nor a move to a spot.
 fn steers_at(mover: &Mover, id: ObjectId) -> bool {
     matches!(mover.goal, MoveGoal::Object { id: goal, .. } if goal == id)
         && mover.status == MoveStatus::Moving
         && mover.detour_end == 0
-        && usize::from(mover.next) + 1 >= mover.path.len()
+        && mover.planned_left() <= 1
 }
 
 /// Whether a halted pursuer's way to `target` is straight, so that the move it would set off on steers it at the
@@ -927,6 +928,39 @@ impl Steps for kinds::Stop {}
 mod tests {
     use super::*;
     use crate::defs::ObjectKind;
+
+    /// A Bike chasing its target round a corner, which it turns on waypoints along the arc of its turn in place of the
+    /// corner's (`Mover::turn_end`, `movement::turns`): it isn't on its straight approach, and doesn't brake for
+    /// Pursuit braking, while the corner's turn lies ahead; it is from the leg after the turn on, its last as planned.
+    /// On a turn onto a last leg handed it (`Mover::turn_onto`), whose waypoints stand in for none of the path's, it is
+    /// at once.
+    #[test]
+    fn a_chaser_steers_at_its_target_on_its_last_planned_leg_past_the_waypoints_of_a_turn() {
+        let target = ObjectId(2);
+        let end = Vec2::new(160.0, 480.0);
+        let chasing = |path: &[Vec2]| {
+            let mut mover = Mover::default();
+            mover.go_to(MoveGoal::Object { id: target, reach: 0.0 }, None, 1);
+            mover.follow(path.to_vec(), end, 0);
+            mover
+        };
+        // The corner at (160, 0) gave way to three waypoints along the turn south: the path's last leg, to the
+        // target, begins at the third.
+        let arc = [Vec2::new(110.0, 7.0), Vec2::new(146.0, 32.0), Vec2::new(160.0, 66.0)];
+        let mut round = chasing(&[Vec2::ZERO, arc[0], arc[1], arc[2], end]);
+        round.turn_end = 4;
+        for next in 1..=3 {
+            round.next = next;
+            assert!(!steers_at(&round, target), "heading for waypoint {next} of the turn");
+        }
+        round.next = 4;
+        round.end_turn();
+        assert!(steers_at(&round, target), "on the leg after the turn");
+        let mut onto = chasing(&[Vec2::ZERO, arc[0], arc[1], end]);
+        (onto.turn_end, onto.turn_onto) = (3, true);
+        assert!(steers_at(&onto, target), "turning onto its one leg");
+        assert!(!steers_at(&onto, ObjectId(3)), "another object");
+    }
 
     /// The types whose units stop only where the target will still be in their turret's arc at rest
     /// ([`brakes_into_arc`]): the wheeled ones with a turret narrower than a full turn, the Assault Bike (40°) and the

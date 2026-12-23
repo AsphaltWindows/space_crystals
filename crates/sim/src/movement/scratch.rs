@@ -24,6 +24,8 @@ pub struct MoveCounters {
     pub steered: u32,
     /// What the deviation checks of this tick's phase 5c, before this step, did (`paths::checks::deviation_check`).
     pub deviations: Deviations,
+    /// The turns of their paths that wheeled and tracked units tried in this step (`movement::turns`).
+    pub turn_waypoints: TurnWaypoints,
     /// Box sweeps against the units of a layer.
     pub unit_sweeps: u32,
     /// Box-against-box tests inside those sweeps.
@@ -51,6 +53,22 @@ impl Deviations {
     pub fn repaths(&self) -> u32 {
         self.repaths_far.iter().chain(&self.repaths_line_cut).sum()
     }
+}
+
+/// What became of the turns of their paths that wheeled and tracked units tried in one tick's step (`movement::turns`;
+/// `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4), by movement model, in the order of
+/// [`MOVEMENT_MODELS`].
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub struct TurnWaypoints {
+    /// Turns at corners given waypoints along their arc where the unit first tried them: a wheeled unit's
+    /// `Wheeled::turn_in` before the corner, a tracked unit's at it.
+    pub begun: [u32; MOVEMENT_MODELS.len()],
+    /// Turns at corners given waypoints from a later point along the leg, their arc from the first point blocked.
+    pub later: [u32; MOVEMENT_MODELS.len()],
+    /// Turns at corners with no clear arc from any point up to the corner: the corner stays as it is.
+    pub blocked: [u32; MOVEMENT_MODELS.len()],
+    /// Turns from the way the unit faces onto a leg handed it, given waypoints along their arc.
+    pub first: [u32; MOVEMENT_MODELS.len()],
 }
 
 /// The movement models in the order of [`Deviations`]: each at its index as a number.

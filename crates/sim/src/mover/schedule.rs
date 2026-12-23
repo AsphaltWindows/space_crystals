@@ -64,6 +64,8 @@ impl Mover {
             self.path.extend_from_slice(detour);
             self.detour_end = self.path.len() as u16;
             self.path.extend(ahead);
+            // A turn under way ends: the waypoints of its arc still ahead are waypoints like any other.
+            self.end_turn();
             self.next = 1;
             self.leg_start = from;
             self.rejoin = None;

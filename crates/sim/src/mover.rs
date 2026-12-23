@@ -337,6 +337,19 @@ pub struct Mover {
     /// the hash while 0 (`mover/hash.rs`), so that states without such a detour are as they were.
     #[serde(default, skip_serializing_if = "is_zero_index")]
     pub detour_end: u16,
+    /// The end of the turn a wheeled or tracked unit makes (`movement::turns`): the index into `path` just after the
+    /// waypoints along the arc it drives, at a corner in place of the corner's, or onto a leg handed it before the
+    /// leg's waypoint ([`Mover::turn_onto`]); 0 without one. It begins no other turn before it, the staggered check
+    /// doesn't steer across the arc's waypoints (`paths::checks`), and they count as the one corner they replaced or
+    /// as none ([`Mover::planned_left`]). Cleared when the unit is past them, and with every new path, detour and
+    /// rejoin. Left out of files and of the hash while 0 (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "is_zero_index")]
+    pub turn_end: u16,
+    /// Whether the turn that ends at [`Mover::turn_end`] is the one onto a leg handed the unit, its waypoints standing
+    /// in for none of the path's (`movement::turns::first`). Cleared with `turn_end`; left out of files and of the hash
+    /// while false.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub turn_onto: bool,
     /// `factions/syndicate/units/agent.md > Gathering > Gathering rules` (waiting at the hatch): this leg is exempt
     /// from MovingToLocation's rule that blocked near the goal counts as arrived: the unit doesn't count as `Arrived`
     /// (`movement::stuck`, rule 1) and keeps pressing toward the hatch, looking for other routes as any stuck unit
@@ -506,6 +519,8 @@ impl Default for Mover {
             stride_carry: 0.0,
             exit_heading: None,
             detour_end: 0,
+            turn_end: 0,
+            turn_onto: false,
             presses_on: false,
             step_aside: None,
             orbit: None,
@@ -625,6 +640,7 @@ impl Mover {
         self.rejoin = None;
         self.step_aside = None;
         self.detour_end = 0;
+        self.end_turn();
         self.path_state = PathState::Ready;
         self.nav_version = nav_version;
         self.planned_target = planned_target;
@@ -692,6 +708,9 @@ impl Mover {
             left: route[left_from..beyond].to_vec(),
         });
         self.leg_start = from;
+        // A turn under way ends with the leg it was on: the waypoints of its arc still on the route are waypoints like
+        // any other.
+        self.end_turn();
     }
 
     /// The planned route from the start of the leg the unit left, on a rejoin under way, or else of the leg it is on
@@ -743,11 +762,27 @@ impl Mover {
         }
     }
 
+    /// How many waypoints are still ahead as the unit planned them, from the one it heads for: those along the arc of a
+    /// turn it makes count as the one corner they replaced, or as none on a turn onto a leg handed it
+    /// ([`Mover::turn_end`]).
+    pub fn planned_left(&self) -> usize {
+        let next = usize::from(self.next);
+        let turn = usize::from(self.turn_end).saturating_sub(next + usize::from(!self.turn_onto));
+        self.path.len().saturating_sub(next).saturating_sub(turn)
+    }
+
+    /// Ends the turn under way, if any (`Mover::turn_end`): its waypoints still ahead are waypoints like any other.
+    pub fn end_turn(&mut self) {
+        self.turn_end = 0;
+        self.turn_onto = false;
+    }
+
     fn clear_path(&mut self) {
         self.path.clear();
         self.rejoin = None;
         self.next = 0;
         self.detour_end = 0;
+        self.end_turn();
         self.path_state = PathState::None;
         self.step_aside = None;
         self.way = false;
