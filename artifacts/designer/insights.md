@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 - None open (through Q0324, 2026-12-23). Asked the Director in 0907 whether 2 su a side clearance is enough for one-tile gaps.
-- A0006 (Art Director, not blocking): second sprite set at 128 px per tile for 1440p/4K (64 px base for 1080p). Options a two sets (AD recommends) / b 64 only / c 128 only / d three sets.
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 

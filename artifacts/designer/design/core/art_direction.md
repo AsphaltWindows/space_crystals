@@ -15,6 +15,15 @@ Sprites are **pre-rendered from 3D models**: each unit and building is modeled i
 - **Memory**: sprite memory is about 4× that of 32 px per tile; whether it fits is the Director's to confirm.
 
 
+### High-resolution sprite set
+(user, 2026-12-23; A0006, option a, the Art Director's recommendation; asked for after "it's not uncommon for people to play RTS game in 1440p and even 4k"; models are built to hold up at 4K, user, 2026-12-22)
+- **Two sprite sets**, rendered from the same models:
+  - **64 px per tile**: the **base** set, drawn at 1080p and below;
+  - **128 px per tile**: the **high-resolution** set, drawn at 1440p and above (shrunk ×0.71 at 2560, ×1.07 at 3840).
+- **Chosen by the window's size**; each player loads only the set for their screen (how and when it is chosen, and whether the memory and download fit, are the Director's).
+- **Readability and sizes stay judged at 64 px** (the design's sizes are tuned to it, and small things are hardest to read there); the art pipeline approves every unit's renders and animations at all three screen sizes (1080p, 1440p, 4K).
+- No 96 px set: the Art Director's test found it no better at 1440p than the 128 set shrunk.
+
 ## Drawn Size
 (user, 2026-12-16; A0001 part 2, the Art Director's recommendation) How a unit's drawing relates to its Silhouette (the shape that collides and that range is measured to):
 - **Vehicles**: the hull and the wheels or tracks **fill the Silhouette**; **thin parts** (barrels, antennas, launcher tubes) may **overhang it by up to 8 su**.
