@@ -595,10 +595,9 @@ Portals > Portal Exits (energy doorway)`).
   (`Sim::check_unit_fits_facing`), it is off the lane out of the doorway (**placeholder**), and the straight way
   there from the door, the vehicle's width and `Production::parking_lane_margin_su` more each side, meets no taker
   and no claim (**placeholder**: a spot behind the cluster would leave it stopped short in front of it, by
-  MovingToLocation's occupied-target rule, in the line toward the door the rule does away with); for a vehicle that
-  can't turn in place (FixedTurnRadiusMovement), it lies outside both of its turning circles at its pose once out of
-  the doorway, in the lane's box facing out (**placeholder**: a point inside one is reached only by a loop in front of
-  the door). **The search**:
+  MovingToLocation's occupied-target rule, in the line toward the door the rule does away with); a spot reached
+  only by a forward loop from the door is a spot as any other (`core/entities.md > Exit Doorway` point 7). **The
+  search**:
   rings `Production::parking_step_su` (8) apart out as far as it takes, to the map's corner farthest from the
   point, each from the point straight beyond the point round both ways, the first free point the spot; none on the
   map, and it drives to the point (**placeholder**). Nothing new is stored: the slot is the order's, hashed and saved

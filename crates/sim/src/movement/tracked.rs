@@ -158,6 +158,25 @@ impl Tracked {
         (self.spin * (1.0 - speed.abs() / self.max)).max(0.0)
     }
 
+    /// The fastest the unit, facing `facing`, drives with the point `to` away from it still outside its turning circle
+    /// at that speed, so that it turns onto the point rather than circling it, as a unit that turns on the spot may
+    /// (`systems/combat.md > LocomotionOrientationConstraints[SpeedTurnRadiusMovement]`): a point at the angle `θ` off
+    /// the way it drives lies outside a circle of radius `r` while `|to| ≥ 2r × sin θ`, and the law's radius at the
+    /// speed `v` is `|v| ÷ rate(v)`. No bound for a point dead ahead or behind.
+    pub(super) fn reaching(&self, facing: f32, to: Vec2) -> f32 {
+        let dist = to.length();
+        let sin = if dist > 0.0 {
+            self.travel(facing).perp_dot(to).abs() / dist
+        } else {
+            0.0
+        };
+        if sin == 0.0 {
+            return f32::INFINITY;
+        }
+        let radius = dist / (2.0 * sin);
+        radius * self.spin * self.max / (self.max + radius * self.spin)
+    }
+
     /// Step 2 at rest alone, for a unit that turns in place toward the direction `dir` and doesn't drive
     /// (`super::turn_in_place`, the hull aim): it spins by the law's rate at rest, its SpinRate, as far as its
     /// Silhouette stays free (`World::turn`); a spin cut short is made all the same, as far as backing off by what its

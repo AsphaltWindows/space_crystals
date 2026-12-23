@@ -443,7 +443,7 @@ fn a_turn_onto_a_leg_the_steering_cut_short_is_counted_apart_from_one_onto_a_leg
     let mut fresh = on(&[at, path[2]]);
     // Pushed 20 su off its first leg, it rejoins 128 su along it.
     let mut rejoining = on(&path);
-    rejoining.rejoin_at(at + v(0.0, 20.0), &path, 0, at + v(128.0, 0.0), 1);
+    rejoining.rejoin_at(at + v(0.0, 20.0), &path, 0, &[at + v(128.0, 0.0)], 1);
     assert!(!handed(&cut, false) && handed(&fresh, false));
     assert!(handed(&rejoining, false) && !handed(&rejoining, true));
     let fixed = MovementModel::FixedTurnRadius as usize;

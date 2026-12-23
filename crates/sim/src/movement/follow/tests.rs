@@ -212,8 +212,10 @@ fn unit_tick_with(
 /// A Bike handed a way that turns round on its turning circle, as `orders::approach` hands one ([`Mover::follow_way`]):
 /// 4 tiles east, a half circle of its MinimumTurnRadius through a waypoint every eighth of a turn, and 4 tiles back
 /// west. It drives the way as planned: the way stays its own, from its start to its end, it passes its waypoints in
-/// turn, those along the arc of a turn it begins at a corner in place of the corner's (`super::turns`), at most one a
-/// tick, the length left falls every tick, and it arrives at the way's end.
+/// turn, those along the arc of a turn it begins at a corner in place of the corner's (`super::turns`), one a tick but
+/// for the last of an arc's with the waypoint its turn ends at (the arc ends where the Bike heads for that one, which
+/// may lie within a step of it, both then within the reach a way's waypoints pass at, [`passed`]), the length left
+/// falls every tick, and it arrives at the way's end.
 #[test]
 fn a_bike_handed_a_way_that_turns_round_at_its_radius_drives_it_as_planned_and_arrives() {
     const TICKS: Tick = 300;
@@ -238,7 +240,7 @@ fn a_bike_handed_a_way_that_turns_round_at_its_radius_drives_it_as_planned_and_a
     let (mut pos, mut facing) = (start, 0.0);
     let mut counters = MoveCounters::default();
     let (mut next, mut length) = (usize::from(mover.next), left(&way, start, usize::from(mover.next)));
-    let mut last = way.len() - 1;
+    let (mut last, mut turn_end) = (way.len() - 1, usize::from(mover.turn_end));
     for tick in 1..=TICKS {
         let failed = bike_tick(grid, &mut counters, &mut pos, &mut facing, &mut mover, tick);
         assert!(!failed, "tick {tick}: its move didn't fail: {mover:?}");
@@ -260,8 +262,8 @@ fn a_bike_handed_a_way_that_turns_round_at_its_radius_drives_it_as_planned_and_a
         );
         let now = usize::from(mover.next);
         assert!(
-            (next..=next + 1).contains(&now),
-            "tick {tick}: it passes at most one waypoint a tick: from {next} to {now}"
+            (next..=next + 1).contains(&now) || (now == next + 2 && turn_end == next + 1),
+            "tick {tick}: it passes one waypoint a tick, but an arc's last with its turn's end: from {next} to {now}"
         );
         let then = length;
         length = left(&mover.path, pos, now);
@@ -269,7 +271,7 @@ fn a_bike_handed_a_way_that_turns_round_at_its_radius_drives_it_as_planned_and_a
             length < then,
             "tick {tick}: the length left fell: {then:.1} to {length:.1} su"
         );
-        (next, last) = (now, mover.path.len() - 1);
+        (next, last, turn_end) = (now, mover.path.len() - 1, usize::from(mover.turn_end));
     }
     panic!("it arrived within {TICKS} ticks: {length:.0} su left, at {pos}");
 }

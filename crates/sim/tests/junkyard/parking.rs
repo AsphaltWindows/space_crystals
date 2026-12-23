@@ -1,9 +1,11 @@
 //! Parking at the Junkyard (`core/entities.md > Entrance and exit > Exit Doorway` point 7; `sim/producers/park.rs`):
-//! five Seekers, five Hands of Heaven (tracked), and five Seekers rallied farther away, each time clustering round
-//! the point and leaving the doorway clear. With the point cleared, the stall stays the
-//! player's: that is `exit.rs`'s `a_second_seeker_with_no_rally_point_stands_in_the_doorway_behind_the_first`; the
-//! Factory's cases are `tests/factory/parking.rs`'.
+//! five Seekers, the 5th stalling in the doorway behind the 4th; five Hands of Heaven (tracked), and five Seekers
+//! rallied farther away, clustering round the point and leaving the doorway clear. With the point cleared, the stall
+//! stays the player's: that is `exit.rs`'s
+//! `a_second_seeker_with_no_rally_point_stands_in_the_doorway_behind_the_first`; the Factory's cases are
+//! `tests/factory/parking.rs`'.
 
+use sc_sim::MoveStatus;
 use sc_sim::production::Doorway;
 
 use super::*;
@@ -73,11 +75,14 @@ fn assert_cluster(t: &TestSim, vehicles: &[ObjectId], point: Vec2) {
     );
 }
 
-/// A Junkyard keeps its default rally point, with five Seekers queued. They cluster around the
-/// point, and all five leave without the door stalling. Ten Recruits inside queue five Seekers at once: each comes out
-/// 160 ticks after the one before, the doorway never holding one back, and they park round the point.
+/// A Junkyard keeps its default rally point, with five Seekers queued. Ten Recruits inside queue five Seekers at once:
+/// each comes out 160 ticks after the one before, the doorway never holding one back. The first four cluster round the
+/// point; the 4th stands between the door and the point, and the 5th in the doorway behind it, stopped, its move over:
+/// a later vehicle stalls in the doorway where an earlier one stands in its loop, as the design accepts
+/// (`core/entities.md > Entrance and exit > Exit Doorway`, point 7, Parking around a taken rally point; the Factory's
+/// Raptors show the 4th's spot beside the doorway's way out, `tests/factory/parking.rs`).
 #[test]
-fn five_seekers_cluster_round_the_default_rally_point_and_never_stall_the_doorway() {
+fn five_seekers_come_out_and_four_cluster_round_the_default_rally_point_the_fifth_stalling_in_the_doorway() {
     let (mut t, _) = filled(10);
     let start = t.sim().tick() + 1;
     for _ in 0..5 {
@@ -87,10 +92,21 @@ fn five_seekers_cluster_round_the_default_rally_point_and_never_stall_the_doorwa
     let ticks: Vec<Tick> = produced(&t).iter().map(|&(tick, _, _)| tick).collect();
     let expected: Vec<Tick> = (0..5).map(|n| ticks[0] + n * FRAMES).collect();
     assert_eq!(ticks, expected, "one after the other");
-    assert_cluster(&t, &seekers, DEFAULT);
+    assert_cluster(&t, &seekers[..4], DEFAULT);
+    let fourth = pos(&t, seekers[3]);
+    assert!(
+        EXIT.x - fourth.x < RADIUS,
+        "the 4th between the door and the point: {fourth}"
+    );
+    let fifth = seekers[4];
+    let mover = t.mover(fifth.0);
+    assert!(
+        mover.exit == Some(CS) && mover.momentum == Vec2::ZERO && t.status(fifth.0) == MoveStatus::Arrived,
+        "the 5th in the doorway, stopped: {mover:?}"
+    );
 }
 
-/// The same with Hands of Heaven (tracked, three Recruits each, 960 ticks;
+/// Five Hands of Heaven at the default point (tracked, three Recruits each, 960 ticks;
 /// `factions/cults/units/hand_of_heaven.md`). The Junkyard holds ten Recruits, so the player keeps it going: ten
 /// inside queue three Hands at once, and as each comes out, three more of player 1's Recruits, waiting outside, go in,
 /// and a fourth and a fifth are queued as soon as they can be. All five park round the default rally point, the

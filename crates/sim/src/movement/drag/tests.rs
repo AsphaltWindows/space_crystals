@@ -458,8 +458,10 @@ fn braking_by_drag_alone_plans_no_thrust_against_the_motion() {
 }
 
 /// The Lancer's thrust and drag (`factions/colonists/units/lancer.md`): thrust 448 + 32 su/s² over a drag of 1.5 a
-/// second (a share of 0.046875 a tick) tops out at exactly 320 su/s (10 su a tick), and 305 su/s after 64 ticks from
-/// rest (10 × (1 − 0.953125⁶⁴)); thrusting sideways only, with the 32 su/s², it tops out at 32 ÷ 1.5, about 21.3 su/s.
+/// second tops out at exactly 320 su/s (10 su a tick), and reaches 306.3 su/s after 64 ticks (2 s) from rest: the drag
+/// of a frame of the design's, 16 to a second, 1.5 ÷ 16, leaves a tick `keep = (1 − 0.09375)^½`, about 0.95197, of its
+/// speed (the model's docs), so the speed is 10 × (1 − keep⁶⁴); thrusting sideways only, with the 32 su/s², it tops
+/// out at 32 ÷ 1.5, about 21.3 su/s.
 #[test]
 fn the_lancer_tops_out_at_320_su_a_second_forward_and_about_21_sideways() {
     let movement = ObjectKind::Lancer.def().unit.as_ref().expect("a unit").movement;
@@ -468,8 +470,9 @@ fn the_lancer_tops_out_at_320_su_a_second_forward_and_about_21_sideways() {
     assert!((model.top * 32.0 - 320.0).abs() < 1e-2);
     let sideways = model.omni / (1.0 - model.keep);
     assert!((sideways * 32.0 - 32.0 / 1.5).abs() < 1e-2, "{}", sideways * 32.0);
+    assert!((model.keep - (1.0_f32 - 0.09375).sqrt()).abs() < 1e-5, "{}", model.keep);
     let speed = (0..64).fold(0.0_f32, |v, _| v * model.keep + model.forward + model.omni);
-    assert!((speed * 32.0 - 305.0).abs() < 1.0, "{}", speed * 32.0);
+    assert!((speed * 32.0 - 306.3).abs() < 0.1, "{}", speed * 32.0);
 }
 
 /// `factions/colonists/units/drone.md > UnitBaseAttributes[HoverVehicle]` at `ticks_a_second` ticks a second: the

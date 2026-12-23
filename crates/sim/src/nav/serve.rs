@@ -273,12 +273,26 @@ pub fn find_path_within(
     goal: Vec2,
     max_cost: u32,
 ) -> Result<Option<Path>, PathFail> {
-    let from = plan_start(grid, start, &[]).ok_or(PathFail::StartBlocked)?;
+    find_path_bounded(grid, search, half, start, goal, &[], max_cost)
+}
+
+/// [`find_path_within`] with avoid tiles: a unit's own path, as [`find_path`] plans it for its request, bounded by
+/// `max_cost`. A unit's way back to its route plans so (`paths::checks::WayBack`).
+pub fn find_path_bounded(
+    grid: &NavGrid,
+    search: &mut Search,
+    half: Vec2,
+    start: Vec2,
+    goal: Vec2,
+    avoid: &[TilePos],
+    max_cost: u32,
+) -> Result<Option<Path>, PathFail> {
+    let from = plan_start(grid, start, avoid).ok_or(PathFail::StartBlocked)?;
     let (goal_tile, goal, retargeted) = resolve_goal(grid, from.component, half, goal);
     search.set_room(super::turning_room(half * 2.0, grid.size()));
-    let tiles = search.astar_within(grid, from.tile, goal_tile, &[], max_cost);
+    let tiles = search.astar_within(grid, from.tile, goal_tile, avoid, max_cost);
     Ok(tiles.map(|path| Path {
-        waypoints: waypoints(grid, half, start, from, &path.tiles, goal, &[]),
+        waypoints: waypoints(grid, half, start, from, &path.tiles, goal, avoid),
         retargeted,
     }))
 }

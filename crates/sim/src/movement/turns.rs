@@ -362,12 +362,14 @@ pub(super) fn first(
 
 /// Whether the leg a unit begins where it stands, which it turns onto ([`first`]), is one handed it: a new path's or a
 /// detour's, which begins at the path's point before its waypoint, or at the path's start (out of a doorway); or a
-/// rejoin leg, heading for its point from where the unit stood, unless the unit has passed the waypoints of a turn onto
-/// it since (`turn_passed`). Else its steering cut its leg short, heading from where it stands for a waypoint past
-/// others (`paths::checks::staggered_check`).
+/// rejoin leg, heading from where the unit stood for its point or for the first waypoint of a vehicle's way back to it
+/// (`Mover::rejoin_ahead`), unless the unit has passed the waypoints of a turn onto it since (`turn_passed`). Else its
+/// steering cut its leg short, heading from where it stands for a waypoint past others
+/// (`paths::checks::staggered_check`).
 pub(super) fn handed(mover: &Mover, turn_passed: bool) -> bool {
     let next = usize::from(mover.next);
-    let rejoins = (mover.rejoin.as_ref()).is_some_and(|rejoin| mover.path.get(next) == Some(&rejoin.point));
+    // No turn under way: the waypoints short of the point are its way back's.
+    let rejoins = mover.turn_end <= mover.next && mover.rejoin_ahead().is_some();
     next == 0 || mover.path.get(next - 1) == Some(&mover.leg_start) || (rejoins && !turn_passed)
 }
 

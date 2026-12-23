@@ -7,8 +7,9 @@ use std::collections::BTreeMap;
 use glam::Vec2;
 
 use super::NavState;
-use super::checks::{Deviation, chase_check, deviation_check, staggered_check};
+use super::checks::{Deviation, WayBack, chase_check, deviation_check, staggered_check};
 use super::knowledge::PathKnowledge;
+use crate::defs::MovementModel;
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::map::Map;
@@ -128,6 +129,9 @@ pub(crate) fn serve(
         })
         .collect();
     let mut deviated = Deviations::default();
+    // Out of the state while the loop reads its grids, for the units' ways back to their routes
+    // (`checks::deviation_check`); back before the requests below are served.
+    let mut search = std::mem::take(&mut state.search);
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
         let Some(mover) = &mut o.mover else {
             continue;
@@ -145,11 +149,21 @@ pub(crate) fn serve(
         // units have no grid: their path is the one leg from where they were to their goal (`Direct::Straight`), and a
         // new one would head where they head already. A unit still in an exit doorway stands on its building's tiles,
         // which no line leaves (`nav::los`): it walks out by its own rule (`movement::doorway`).
-        if let (Some((grid, _)), Some(unit)) = (grid, &def.unit)
+        if let (Some((grid, half)), Some(unit)) = (grid, &def.unit)
             && mover.exit.is_none()
         {
-            let model = unit.movement.model() as usize;
-            match deviation_check(grid, o.pos, mover, tick) {
+            let model = unit.movement.model();
+            // A wheeled, tracked or hover vehicle plans its way back; a walker heads straight back.
+            let vehicle = matches!(
+                model,
+                MovementModel::FixedTurnRadius | MovementModel::SpeedTurnRadius | MovementModel::Drag
+            );
+            let back = vehicle.then_some(WayBack {
+                search: &mut search,
+                half,
+            });
+            let model = model as usize;
+            match deviation_check(grid, o.pos, mover, tick, back) {
                 Deviation::Within => {}
                 Deviation::Rejoins => deviated.rejoins[model] += 1,
                 Deviation::Far => deviated.repaths_far[model] += 1,
@@ -177,6 +191,7 @@ pub(crate) fn serve(
             None => mover.nav_version = version,
         }
     }
+    state.search = search;
     state.moves.note_deviations(deviated);
 
     let mut requests: Vec<PathRequest> = Vec::new();

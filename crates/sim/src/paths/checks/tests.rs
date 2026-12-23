@@ -102,7 +102,7 @@ fn a_unit_off_its_leg_rejoins_up_to_one_grid_unit_and_plans_again_beyond() {
     ] {
         let mut mover = on(&path);
         assert_eq!(deviation(mover.leg_start, path[1], at), off, "{at}");
-        assert_eq!(deviation_check(&grid, at, &mut mover, 2), found, "{at}");
+        assert_eq!(deviation_check(&grid, at, &mut mover, 2, None), found, "{at}");
         match found {
             Deviation::Within => assert_eq!((mover.path.as_slice(), mover.leg_start), (&path[..], path[0]), "{at}"),
             Deviation::Rejoins => {
@@ -173,7 +173,10 @@ fn the_rejoin_point_goes_into_the_path_in_place_of_the_waypoints_it_passes_over(
     let at = v(110.0, 120.0);
     let mut mover = on(&path);
     mover.detour_end = 2;
-    assert_eq!(deviation_check(&grid(false), at, &mut mover, 2), Deviation::Rejoins);
+    assert_eq!(
+        deviation_check(&grid(false), at, &mut mover, 2, None),
+        Deviation::Rejoins
+    );
     assert!(
         same(&mover.path, &[path[0], v(238.0, 100.0), path[3]]),
         "{:?}",
@@ -211,7 +214,7 @@ fn a_unit_pushed_aside_step_by_step_plans_again_once_more_than_one_grid_unit_fro
     ];
     for (k, found) in (1..).zip(found) {
         let at = v(220.0, 300.0 + 7.0 * k as f32);
-        assert_eq!(deviation_check(&grid, at, &mut mover, 2 + k), found, "push {k}");
+        assert_eq!(deviation_check(&grid, at, &mut mover, 2 + k, None), found, "push {k}");
         if found == Rejoins {
             assert!(
                 same(&mover.path, &[path[0], v(348.0, 300.0), path[1]]),
@@ -235,11 +238,14 @@ fn a_rejoin_lasts_until_the_unit_reaches_its_point_or_plans_a_new_path() {
     let mut reached = on(&path);
     let mut replanned = on(&path);
     for mover in [&mut reached, &mut replanned] {
-        assert_eq!(deviation_check(&grid, v(250.0, 120.0), mover, 2), Deviation::Rejoins);
+        assert_eq!(
+            deviation_check(&grid, v(250.0, 120.0), mover, 2, None),
+            Deviation::Rejoins
+        );
     }
     (reached.next, reached.leg_start) = (2, v(378.0, 100.0));
     assert_eq!(
-        deviation_check(&grid, v(380.0, 100.0), &mut reached, 3),
+        deviation_check(&grid, v(380.0, 100.0), &mut reached, 3, None),
         Deviation::Within
     );
     replanned.follow(path.to_vec(), path[1], 0);
@@ -257,7 +263,7 @@ fn a_turn_onto_a_rejoin_leg_leaves_the_rejoin_on_until_the_unit_passes_its_point
     let path = [v(200.0, 100.0), v(420.0, 100.0)];
     let mut mover = on(&path);
     assert_eq!(
-        deviation_check(&grid, v(250.0, 120.0), &mut mover, 2),
+        deviation_check(&grid, v(250.0, 120.0), &mut mover, 2, None),
         Deviation::Rejoins
     );
     let point = v(378.0, 100.0);
@@ -269,7 +275,11 @@ fn a_turn_onto_a_rejoin_leg_leaves_the_rejoin_on_until_the_unit_passes_its_point
     let legs = [(1, v(250.0, 120.0), v(265.0, 118.0)), (2, turn[0], v(295.0, 113.0))];
     for (tick, (next, leg_start, at)) in (3..).zip(legs) {
         (mover.next, mover.leg_start) = (next, leg_start);
-        assert_eq!(deviation_check(&grid, at, &mut mover, tick), Deviation::Within, "{at}");
+        assert_eq!(
+            deviation_check(&grid, at, &mut mover, tick, None),
+            Deviation::Within,
+            "{at}"
+        );
         assert!(
             mover.rejoin.is_some(),
             "heading for waypoint {next}, of the turn, it still rejoins"
@@ -280,7 +290,7 @@ fn a_turn_onto_a_rejoin_leg_leaves_the_rejoin_on_until_the_unit_passes_its_point
     assert_eq!(mover.next, 3, "its staggered check skips to the point, no farther");
     (mover.next, mover.leg_start) = (4, point);
     assert_eq!(
-        deviation_check(&grid, v(380.0, 100.0), &mut mover, 6),
+        deviation_check(&grid, v(380.0, 100.0), &mut mover, 6, None),
         Deviation::Within
     );
     assert_eq!(mover.rejoin, None, "past its point, the rejoin is over");
@@ -298,19 +308,26 @@ fn a_rejoin_point_passed_over_off_the_route_is_not_chosen_again_on_that_leg() {
     let path = [v(200.0, 100.0), v(420.0, 100.0), v(420.0, 400.0)];
     let mut mover = on(&path);
     assert_eq!(
-        deviation_check(&grid, v(250.0, 120.0), &mut mover, 2),
+        deviation_check(&grid, v(250.0, 120.0), &mut mover, 2, None),
         Deviation::Rejoins
     );
     let rejoined = [v(200.0, 100.0), v(378.0, 100.0), v(420.0, 100.0), v(420.0, 400.0)];
     assert!(same(&mover.path, &rejoined), "{:?}", mover.path);
     (mover.next, mover.leg_start) = (2, v(300.0, 130.0));
     for (at, tick) in [(v(300.0, 130.0), 3), (v(330.0, 150.0), 4)] {
-        assert_eq!(deviation_check(&grid, at, &mut mover, tick), Deviation::Within, "{at}");
+        assert_eq!(
+            deviation_check(&grid, at, &mut mover, tick, None),
+            Deviation::Within,
+            "{at}"
+        );
         assert!(same(&mover.path, &rejoined) && mover.next == 2, "{:?}", mover.path);
         assert!(mover.rejoin.is_some(), "{at}");
     }
     let mut far = mover.clone();
-    assert_eq!(deviation_check(&grid, v(330.0, 170.0), &mut far, 5), Deviation::Far);
+    assert_eq!(
+        deviation_check(&grid, v(330.0, 170.0), &mut far, 5, None),
+        Deviation::Far
+    );
     assert_eq!(
         (far.path_state, far.rejoin),
         (PathState::Wanted { since: 5, group: None }, None)
@@ -318,17 +335,17 @@ fn a_rejoin_point_passed_over_off_the_route_is_not_chosen_again_on_that_leg() {
     let mut on_leg = mover.clone();
     (on_leg.next, on_leg.leg_start) = (3, v(420.0, 100.0));
     assert_eq!(
-        deviation_check(&grid, v(425.0, 200.0), &mut on_leg, 5),
+        deviation_check(&grid, v(425.0, 200.0), &mut on_leg, 5, None),
         Deviation::Within
     );
     assert_eq!(on_leg.rejoin, None);
     assert_eq!(
-        deviation_check(&grid, v(400.0, 104.0), &mut mover, 5),
+        deviation_check(&grid, v(400.0, 104.0), &mut mover, 5, None),
         Deviation::Within
     );
     assert_eq!(mover.rejoin, None);
     assert_eq!(
-        deviation_check(&grid, v(400.0, 115.0), &mut mover, 6),
+        deviation_check(&grid, v(400.0, 115.0), &mut mover, 6, None),
         Deviation::Rejoins
     );
     assert!(
@@ -349,7 +366,7 @@ fn terrain_across_the_line_from_the_centre_to_the_rejoin_point_means_a_new_path(
     let at = v(300.0, 140.0);
     assert!(!nav::los(&grid, Vec2::ZERO, at, v(400.0, 128.0)));
     let mut mover = on(&path);
-    assert_eq!(deviation_check(&grid, at, &mut mover, 2), Deviation::LineCut);
+    assert_eq!(deviation_check(&grid, at, &mut mover, 2, None), Deviation::LineCut);
     assert_eq!(
         (mover.path_state, mover.path.len()),
         (PathState::Wanted { since: 2, group: None }, 0)
@@ -367,7 +384,7 @@ fn a_wall_the_box_grazes_but_the_centre_clears_lets_the_unit_rejoin() {
     let at = v(300.0, 120.0);
     assert!(!nav::los(&grid, HALF, at, path[1]) && nav::los(&grid, Vec2::ZERO, at, path[1]));
     let mut mover = on(&path);
-    assert_eq!(deviation_check(&grid, at, &mut mover, 2), Deviation::Rejoins);
+    assert_eq!(deviation_check(&grid, at, &mut mover, 2, None), Deviation::Rejoins);
     assert_eq!((mover.path.as_slice(), mover.next, mover.leg_start), (&path[..], 1, at));
 }
 
@@ -383,7 +400,7 @@ fn a_deviation_repath_keeps_the_stuck_clock_and_another_new_path_measures_afresh
         let mut mover = on(&path);
         (mover.best_remaining, mover.last_progress) = (150.0, 5);
         if deviated {
-            assert_eq!(deviation_check(&grid(false), at, &mut mover, 9), Deviation::Far);
+            assert_eq!(deviation_check(&grid(false), at, &mut mover, 9, None), Deviation::Far);
         } else {
             mover.repath(9);
         }
@@ -408,7 +425,7 @@ fn within_the_tolerance_a_unit_plans_nothing_even_behind_the_end_of_a_wall() {
     let mut mover = on(&path);
     let at = v(300.0, 118.0);
     assert!(!nav::los(&grid, HALF, at, path[1]));
-    assert_eq!(deviation_check(&grid, at, &mut mover, 2), Deviation::Within);
+    assert_eq!(deviation_check(&grid, at, &mut mover, 2, None), Deviation::Within);
     assert_eq!(mover.path_state, PathState::Ready);
 }
 
@@ -421,8 +438,87 @@ fn the_steering_heads_for_a_rejoin_point_without_skipping_it() {
     let path = [v(200.0, 100.0), v(420.0, 100.0)];
     let at = v(250.0, 120.0);
     let mut mover = on(&path);
-    assert_eq!(deviation_check(&grid, at, &mut mover, 2), Deviation::Rejoins);
+    assert_eq!(deviation_check(&grid, at, &mut mover, 2, None), Deviation::Rejoins);
     assert!(nav::los(&grid, HALF, at, path[1]));
     staggered_check(&grid, at, HALF, &mut mover, 0, 2);
     assert_eq!((mover.next, mover.rejoin.is_some()), (1, true));
+}
+
+/// A vehicle plans its way back by its box ([`WayBack`]) where a walker heads straight back. Above the wall's top end
+/// (y = 128), on the leg from (200, 100) to (420, 100), from (260, 140), 40 su off: nearest (260, 100), so the rejoin
+/// point is (388, 100). The centre's line to it passes above the wall's corner, (320, 128), and the walker takes it;
+/// the box's line grazes the corner. The vehicle's way back rounds the corner, its box clear of the wall on every leg
+/// from where it stands, the point its last waypoint and the route going on beyond it as planned.
+#[test]
+fn a_vehicle_off_its_route_plans_its_way_back_round_a_corner_where_a_walker_heads_straight_back() {
+    let grid = grid(true);
+    let path = [v(200.0, 100.0), v(420.0, 100.0), v(420.0, 400.0)];
+    let (at, point) = (v(260.0, 140.0), v(388.0, 100.0));
+    assert!(nav::los(&grid, Vec2::ZERO, at, point) && !nav::los(&grid, HALF, at, point));
+    let mut walker = on(&path);
+    assert_eq!(deviation_check(&grid, at, &mut walker, 2, None), Deviation::Rejoins);
+    assert!(same(&walker.path[1..], &[point, path[1], path[2]]), "{:?}", walker.path);
+    let mut search = Search::default();
+    let mut vehicle = on(&path);
+    let back = Some(WayBack {
+        search: &mut search,
+        half: HALF,
+    });
+    assert_eq!(deviation_check(&grid, at, &mut vehicle, 2, back), Deviation::Rejoins);
+    let ahead = vehicle.rejoin_ahead().unwrap();
+    assert!(ahead > 1, "a way back round the corner: {:?}", vehicle.path);
+    assert!(
+        same(&vehicle.path[ahead..], &[point, path[1], path[2]]),
+        "{:?}",
+        vehicle.path
+    );
+    assert_eq!((vehicle.next, vehicle.leg_start), (1, at));
+    let way = &vehicle.path[1..=ahead];
+    let mut legs = std::iter::once(at).chain(way.iter().copied()).zip(way.iter().copied());
+    assert!(legs.all(|(a, b)| nav::los(&grid, HALF, a, b)), "{:?}", vehicle.path);
+}
+
+/// With no way back close by, a vehicle plans a new path at once. Its route from (200, 300) to (450, 300), planned
+/// before the wall was known, crosses it; from (280, 330), 30 su off, the rejoin point is (408, 300), past the wall,
+/// 131.5 su away: a way back may cost 2 × 131.5 / 64 + 1 ≈ 5.1 orthogonal steps, and the one round the wall's top end
+/// costs some 9.
+#[test]
+fn a_vehicle_with_no_way_back_close_by_plans_a_new_path() {
+    let grid = grid(true);
+    let path = [v(200.0, 300.0), v(450.0, 300.0)];
+    let at = v(280.0, 330.0);
+    let mut search = Search::default();
+    let round = nav::find_path(&grid, &mut search, HALF, at, v(408.0, 300.0), &[]).unwrap();
+    assert!(!round.retargeted && round.waypoints.iter().any(|p| p.y < 128.0));
+    let mut vehicle = on(&path);
+    let back = Some(WayBack {
+        search: &mut search,
+        half: HALF,
+    });
+    assert_eq!(deviation_check(&grid, at, &mut vehicle, 2, back), Deviation::LineCut);
+    assert_eq!(
+        (vehicle.path_state, vehicle.path.len()),
+        (PathState::Wanted { since: 2, group: None }, 0)
+    );
+}
+
+/// A route that holds a point twice in a row (where a leg left earlier ends at the waypoint the path goes on from):
+/// what a rejoin keeps aside of it, the part the unit left, holds each point once (`Mover::rejoin_at`).
+#[test]
+fn a_rejoin_keeps_each_point_it_left_once() {
+    let mut mover = on(&[v(100.0, 100.0), v(300.0, 100.0), v(300.0, 300.0)]);
+    let route = [
+        v(100.0, 100.0),
+        v(200.0, 100.0),
+        v(200.0, 100.0),
+        v(300.0, 100.0),
+        v(300.0, 300.0),
+    ];
+    mover.rejoin_at(v(220.0, 120.0), &route, 1, &[v(260.0, 100.0)], 3);
+    let rejoin = mover.rejoin.as_ref().expect("a rejoin");
+    assert_eq!(rejoin.left, [v(200.0, 100.0)]);
+    assert_eq!(
+        &mover.path[usize::from(mover.next)..],
+        [v(260.0, 100.0), v(300.0, 100.0), v(300.0, 300.0)]
+    );
 }

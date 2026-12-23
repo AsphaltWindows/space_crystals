@@ -31,11 +31,8 @@
 //!   of it) and no claimed spot (**placeholder (not in the design: a spot behind the
 //!   cluster)**). A spot beyond the vehicles already parked, which it would drive into, is no spot for it: it would
 //!   meet them within 3 grid units of its spot, MovingToLocation's Occupied target location, and stop there, in
-//!   front of the cluster, as in the line toward the door that the rule does away with. For a vehicle that can't turn
-//!   in place (FixedTurnRadiusMovement), one outside both of its turning circles, of its MinimumTurnRadius, at its pose
-//!   once out of the doorway: in the lane's box, facing out of it. No turn reaches a point inside one from there; it
-//!   would loop for it (`movement::follow`, the forward loop) in front of the door. **Placeholder (not in the design:
-//!   a spot inside a vehicle's turning circles)**.
+//!   front of the cluster, as in the line toward the door that the rule does away with. A spot it reaches only by a
+//!   forward loop from the door is a spot as any other (point 7, Parking around a taken rally point).
 //! - **The search** ([`Parking::spot`]): the rings round the point, `Production::parking_step_su` apart, out as far
 //!   as it takes, the nearest free spot at any distance, to the ring past the map's corner farthest from the point; on
 //!   each ring its points that far apart, from the one straight beyond the point (on along the way from the door to
@@ -45,7 +42,7 @@
 
 use glam::Vec2;
 
-use crate::defs::{Domain, MovementAttrs, ObjectKind, UnitBase};
+use crate::defs::{Domain, ObjectKind, UnitBase};
 use crate::ids::{ObjectId, PlayerId};
 use crate::math::{self, PI};
 use crate::object::Object;
@@ -77,9 +74,6 @@ struct Parking {
     /// Where it came out, and half the width of the way it wants from there to its spot.
     from: Vec2,
     across: f32,
-    /// For a vehicle that can't turn in place, the centres of its two turning circles at its pose out of the doorway
-    /// and their radius, its MinimumTurnRadius (module docs, *Free*); `None` for one that can.
-    circles: Option<([Vec2; 2], f32)>,
 }
 
 impl Parking {
@@ -119,7 +113,6 @@ impl Parking {
         sim.map.contains_point(p)
             && !self.takes(p)
             && self.lane.distance_to(p) >= self.reach
-            && (self.circles).is_none_or(|(centres, radius)| centres.iter().all(|c| c.distance(p) >= radius))
             && self.reaches(p)
             && (FACINGS.iter()).all(|&facing| {
                 sim.check_unit_fits_facing(self.kind, p, facing, Some(self.unit))
@@ -212,15 +205,6 @@ impl Sim {
         let depth = outward.abs().dot(half);
         // Its half extents are half its length along its facing and half its width (`ObjectDef::half_extents`).
         let across = size.y + tuning.parking_lane_margin_su;
-        // Its pose once out of the doorway: in the lane's box, facing out of it. Its right, clockwise on screen.
-        let out = middle + outward * depth;
-        let right = Vec2::new(-outward.y, outward.x);
-        let circles = match unit_def.movement {
-            MovementAttrs::FixedTurnRadius {
-                minimum_turn_radius: r, ..
-            } => Some(([out + right * r, out - right * r], r)),
-            _ => None,
-        };
         let parking = Parking {
             unit,
             kind: o.kind,
@@ -228,10 +212,9 @@ impl Sim {
             point,
             takers: self.parking_takers(unit, o.owner, domain),
             claims: self.parking_claims(unit, o.owner, domain),
-            lane: Shape::rect(out, half),
+            lane: Shape::rect(middle + outward * depth, half),
             from: o.pos,
             across,
-            circles,
         };
         if !parking.takes(point) {
             return None;

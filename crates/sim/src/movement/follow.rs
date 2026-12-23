@@ -214,16 +214,21 @@ fn follow(
     let mut step = stride::upcoming(movement, mover);
     // Past the waypoints along the arc of its turn at a corner, or past a corner whose arc was blocked: the turn is
     // made (`super::turns`).
-    let turn_passed = mover.turn_end != 0 && mover.turn_end <= mover.next;
-    if mover.turn_end <= mover.next {
+    let turn_end = mover.turn_end;
+    let turn_passed = turn_end != 0 && turn_end <= mover.next;
+    if turn_end <= mover.next {
         mover.end_turn();
     }
     // Where a leg handed it begins, a new path's, a detour's or a rejoin's, a vehicle turns from the way it faces onto
     // it on waypoints along the arc it drives (`super::turns`); so too where its steering cut its leg short, from where
-    // it stands, a turn counted apart (`turns::handed`).
+    // it stands, a turn counted apart (`turns::handed`). Not where the cut skipped the last waypoint of a turn under
+    // way and no farther: that turn turns it onto the leg already, and one begun again here would end where the one
+    // cut short did, its waypoint skipped in turn, over and over.
     if *pos == mover.leg_start {
         let handed = turns::handed(mover, turn_passed);
-        turns::first(*pos, *facing, mover, model, movement, world, handed);
+        if handed || !turn_passed || mover.next != turn_end {
+            turns::first(*pos, *facing, mover, model, movement, world, handed);
+        }
     }
     if mover.way {
         // A way its behaviour handed it, planned for the turns the unit makes (`Mover::way`): it passes each waypoint
@@ -261,10 +266,17 @@ fn follow(
         }
         // A unit pressed against what blocks it passes a waypoint on its way, not its goal, that its Silhouette covers:
         // its body is there. A long unit's centre may never get there: the waypoint lies where its Silhouette fits only
-        // turned another way (a path's line of sight takes the Silhouette unturned, `nav::los`).
+        // turned another way (a path's line of sight takes the Silhouette unturned, `nav::los`). Not a waypoint of a
+        // vehicle's way back to its route short of the rejoin point (`Mover::rejoin_ahead`), its turn's aside: planned
+        // from where it stands, by its width, the way leads its centre out of what it is pressed against
+        // (`paths::checks::WayBack`).
         if pressed {
             let body = world.body().shape_at(*pos);
-            while usize::from(mover.next) < last_index && body.covers(mover.path[usize::from(mover.next)]) {
+            let (turn_end, back) = (usize::from(mover.turn_end), mover.rejoin_ahead());
+            while usize::from(mover.next) < last_index
+                && !back.is_some_and(|at| (turn_end..at).contains(&usize::from(mover.next)))
+                && body.covers(mover.path[usize::from(mover.next)])
+            {
                 mover.next += 1;
             }
         }
@@ -384,7 +396,9 @@ fn follow(
     let arriving = !looping && at_goal;
     // A tracked unit slows in time for the turn at its steering waypoint, onto the path's next leg. On the waypoints
     // along the arc of a turn it keeps the speed of that arc: faster, it would turn wider (`super::turns`,
-    // `Tracked::keeps`).
+    // `Tracked::keeps`). For its goal, no faster than leaves the goal outside its turning circle: it turns to a goal
+    // it would circle, on the spot if need be (`Tracked::reaching`). Not the end of a way or of a leg driven through,
+    // which it passes.
     let ahead = match model {
         Some(Model::Tracked(tracked)) if usize::from(mover.next) < usize::from(mover.turn_end) => {
             let after = mover.path[usize::from(mover.turn_end)];
@@ -394,6 +408,7 @@ fn follow(
             let beyond = mover.path[usize::from(mover.next) + 1];
             tracked.ahead(world, *pos, target, beyond, step)
         }
+        Some(Model::Tracked(tracked)) if !mover.way && !mover.through => tracked.reaching(*facing, target - *pos),
         _ => f32::INFINITY,
     };
     // It spins in place this tick: it stands to turn.

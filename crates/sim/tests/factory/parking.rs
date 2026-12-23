@@ -1,12 +1,16 @@
 //! Parking at the Factory (`core/entities.md > Entrance and exit > Exit Doorway` point 7; `sim/producers/park.rs`):
-//! five Raptors and five Twisters at the Factory with the default point; and with the point cleared, the
-//! stall stays the player's. The Junkyard's cases are `tests/junkyard/parking.rs`'.
+//! five Raptors and five Twisters at the Factory with the default point, the 5th Raptor stalling in the doorway; and
+//! with the point cleared, the stall stays the player's. The Junkyard's cases are `tests/junkyard/parking.rs`'.
+
+use sc_sim::defs::MovementAttrs;
+use sc_sim::{MoveGoal, MoveStatus};
 
 use super::*;
 
 /// Runs `t` until the Factory has released `count` units in all, checking every tick that it never waits for its
-/// doorway; then for `settle` more ticks. Returns the units, in the order they came out.
-fn release_all(t: &mut TestSim, count: usize, settle: Tick) -> Vec<ObjectId> {
+/// doorway; then for `settle` more ticks, calling `each` after every tick. Returns the units, in the order they came
+/// out.
+fn release_all(t: &mut TestSim, count: usize, settle: Tick, mut each: impl FnMut(&TestSim)) -> Vec<ObjectId> {
     let limit = t.sim().tick() + count as Tick * TWISTER_FRAMES + 100;
     while produced(t, WORKS).len() < count {
         assert!(
@@ -18,20 +22,28 @@ fn release_all(t: &mut TestSim, count: usize, settle: Tick) -> Vec<ObjectId> {
         t.step();
         let stalled = t.sim().production_status(WORKS).is_some_and(|status| status.waiting);
         assert!(!stalled, "tick {}: stalled\n{}", t.sim().tick(), t.ascii(None));
+        each(t);
     }
-    run_for(t, settle);
+    for _ in 0..settle {
+        t.step();
+        each(t);
+    }
     produced(t, WORKS).into_iter().map(|(_, unit)| unit).collect()
 }
 
-/// Five Raptors and five Twisters at the Factory, with the default point: queued at once, the five Raptors first, they
-/// come out one after the other, the Factory never waiting for its doorway, and park round the rally point it starts
-/// with: the first on it, each of the others at the free spot nearest it where it fits as it comes out, none farther
-/// from it than 3 grid units and its own reach, the half diagonal of its Silhouette. None stands in the doorway's way
-/// out (the box it has just outside side B, touching it, `Sim::park`), nor is there in a line back toward the door: as
-/// many of them stand beyond the point, farther out of side B, as on the Factory's side of it. All ten are out of the
-/// doorway, stopped, idle, no two boxes overlapping.
+/// Five Raptors and five Twisters at the Factory, with the default point, queued at once, the five Raptors first. The
+/// Raptors come out one after the other, the Factory never waiting for its doorway while they do, and each is sent to
+/// the free spot nearest the rally point where it fits as it comes out (`core/entities.md > Entrance and exit > Exit
+/// Doorway` point 7, Parking around a taken rally point): the first onto the point, the 2nd and the 3rd round it,
+/// clear of the doorway's way out (the box a Raptor has just outside side B, touching it, `Sim::park`); the 4th to a
+/// spot beside that way out, nearer the door than the point and inside the turning circle it leaves the doorway on,
+/// which it reaches only by a forward loop. Its loop meets a parked Raptor and it stops short, in the way out; the 5th
+/// stands in the doorway behind it, stopped, its move over, and the Factory waits for its doorway, the five Twisters
+/// still queued: a later vehicle stalls in the doorway where an earlier one stands in its loop, as the design accepts.
+/// The four out are stopped, idle, round the point, none farther from it than 3 grid units and its own reach (the half
+/// diagonal of its Silhouette), no two boxes overlapping.
 #[test]
-fn five_raptors_and_five_twisters_park_round_the_default_rally_point() {
+fn five_raptors_take_the_nearest_free_spots_round_the_default_rally_point_and_the_fifth_stalls_in_the_doorway() {
     let mut t = works(5);
     for kind in [RAPTOR; 5].into_iter().chain([TWISTER; 5]) {
         t.at(2, P1, train(kind));
@@ -41,14 +53,27 @@ fn five_raptors_and_five_twisters_park_round_the_default_rally_point() {
     let Some(Rally::Point(point)) = rally_of(&t, WORKS) else {
         panic!("a default rally point");
     };
-    let units = release_all(&mut t, 10, 400);
-    assert_eq!(units.len(), 10);
+    // The spot each Raptor is sent to as it comes out.
+    let mut spots: Vec<Vec2> = Vec::new();
+    let raptors = release_all(&mut t, 5, 400, |t| {
+        if let Some(&(_, raptor)) = produced(t, WORKS).get(spots.len())
+            && let MoveGoal::Point(spot) = t.mover(raptor.0).goal
+        {
+            spots.push(spot);
+        }
+    });
+    assert_eq!(raptors.len(), 5);
+    assert_eq!(spots.len(), 5, "each sent to a spot");
     let radius = 3.0 * 64.0;
-    let mut beyond = 0;
-    for (i, &unit) in units.iter().enumerate() {
-        let o = object(&t, unit);
-        assert_eq!(o.kind, if i < 5 { RAPTOR } else { TWISTER }, "{i}");
-        assert!(parked(&t, unit), "{i}: parked: {:?}", t.mover(unit.0));
+    let (along, across) = (door.outward().abs(), Vec2::new(-door.outward().y, door.outward().x));
+    let lane = Shape::rect(
+        door.middle() + door.outward() * RAPTOR_HALF.x,
+        along * RAPTOR_HALF.x + (Vec2::ONE - along) * RAPTOR_HALF.y,
+    );
+    for (i, &raptor) in raptors[..4].iter().enumerate() {
+        let o = object(&t, raptor);
+        assert_eq!(o.kind, RAPTOR, "{i}");
+        assert!(parked(&t, raptor), "{i}: parked: {:?}", t.mover(raptor.0));
         let reach = o.def().half_extents().unwrap().length();
         assert!(
             o.pos.distance(point) <= radius + reach,
@@ -57,30 +82,63 @@ fn five_raptors_and_five_twisters_park_round_the_default_rally_point() {
             o.pos.distance(point),
             t.ascii(None)
         );
-        let out = (o.pos - door.middle()).dot(door.outward());
-        let (half, along) = (o.def().half_extents().unwrap(), door.outward().abs());
-        let lane = Shape::rect(
-            door.middle() + door.outward() * half.x,
-            along * half.x + (Vec2::ONE - along) * half.y,
-        );
         assert!(
-            !shape(&t, unit).overlaps(&lane),
+            i == 3 || !shape(&t, raptor).overlaps(&lane),
             "{i}: clear of the doorway's way out: at {}",
             o.pos
         );
-        if out > RALLY_OUT {
-            beyond += 1;
-        }
-        for &other in &units[i + 1..] {
-            assert!(!shape(&t, unit).overlaps(&shape(&t, other)), "{unit:?} and {other:?}");
+        for &other in &raptors[i + 1..4] {
+            assert!(
+                !shape(&t, raptor).overlaps(&shape(&t, other)),
+                "{raptor:?} and {other:?}"
+            );
         }
     }
-    assert!(object(&t, units[0]).pos.distance(point) < 1.0, "the first on the point");
     assert!(
-        beyond >= 3,
-        "beyond the point too, not in a line toward the door: {beyond}\n{}",
-        t.ascii(None)
+        object(&t, raptors[0]).pos.distance(point) < 1.0,
+        "the first on the point"
     );
+    // The 4th's spot: beside the way out, nearer the door than the point, and inside the circle of its
+    // MinimumTurnRadius on that side of where it leaves the doorway, facing out.
+    let (spot, fourth) = (spots[3], raptors[3]);
+    let from_door = spot - door.middle();
+    assert!(
+        from_door.dot(door.outward()) < RALLY_OUT && from_door.dot(across).abs() > RAPTOR_HALF.y,
+        "the 4th's spot beside the way out: {spot}"
+    );
+    let MovementAttrs::FixedTurnRadius {
+        minimum_turn_radius, ..
+    } = RAPTOR.def().unit.as_ref().expect("a unit").movement
+    else {
+        panic!("FixedTurnRadiusMovement");
+    };
+    let lip = door.middle() + door.outward() * RAPTOR_HALF.x;
+    let centre = lip + across * minimum_turn_radius.copysign(from_door.dot(across));
+    assert!(
+        centre.distance(spot) < minimum_turn_radius,
+        "the 4th's spot inside its turning circle: {spot}"
+    );
+    let at = object(&t, fourth).pos;
+    assert!(
+        at.distance(spot) > 1.0 && shape(&t, fourth).overlaps(&lane),
+        "the 4th short of its spot, in the way out: at {at}"
+    );
+    assert!(
+        raptors[..3]
+            .iter()
+            .any(|&other| shape(&t, other).gap(&shape(&t, fourth)) < 1.0),
+        "the 4th against a parked Raptor: at {at}"
+    );
+    let fifth = raptors[4];
+    let mover = t.mover(fifth.0);
+    assert!(
+        mover.exit == Some(WORKS) && mover.momentum == Vec2::ZERO && t.status(fifth.0) == MoveStatus::Arrived,
+        "the 5th in the doorway, stopped: {mover:?}"
+    );
+    step_until(&mut t, TWISTER_FRAMES, "the Factory waiting for its doorway", |t| {
+        t.sim().production_status(WORKS).is_some_and(|status| status.waiting)
+    });
+    assert_eq!(produced(&t, WORKS).len(), 5, "the Twisters still queued");
 }
 
 /// `core/entities.md > Entrance and exit > Exit Doorway`

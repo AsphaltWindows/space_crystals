@@ -362,18 +362,32 @@ behind on the line counts for nothing. Its route is the path it planned. Every t
 (`paths::checks::deviation_check`, in 5c before the staggered checks and the requests, on the grid the unit plans on):
 
 1. More than `deviation_repath_gu` (1 grid unit) off its route: `Mover::deviation_repath` at once, served in the same
-   tick, outside the cap. Off its route is its deviation; on a rejoin leg (below), its distance from its planned route.
+   tick, outside the cap. Off its route is its deviation; on its way back to it (below), its distance from its planned
+   route, or from the legs still ahead of it to the point (a vehicle's way back and its turns) where nearer
+   (`paths::checks::from_route`).
 2. Within `deviation_tolerance_su` (8 su) of the leg it is on: nothing.
 3. Otherwise it rejoins its route, with no new path: the **rejoin point** is `rejoin_ahead_gu` (2 grid units) along
    the planned route past the point of it nearest the unit, at most the route's end. It is chosen once and goes into
-   the path as the next waypoint, the waypoints it passes over dropped from the path, and the unit walks to it on a
-   rejoin leg from where it stands, then on along its route. That leg is its way back, not a new route: until the unit
-   reaches the point or plans a new path, the part of the route it left is kept (`Mover::rejoin`), and it is measured
-   from that route for 1. The point ends the rejoin wherever it lies in the path: the waypoints of a turn onto the
-   rejoin leg (below) go before it and don't end it (`Mover::rejoin_ahead`), and the staggered check skips to it, no
-   farther. Pushed more than the tolerance off the rejoin leg, it chooses again. Terrain or a structure across the thin
-   line from the unit's centre to the point (`nav::los` with no extent, not the box's line) means a new path at once
-   instead, as in 1.
+   the path, the waypoints it passes over dropped from the path. Then:
+   - A **walker** heads straight for it: the point is its next waypoint, and it walks to it on a rejoin leg from where
+     it stands. Terrain or a structure across the thin line from the unit's centre to the point (`nav::los` with no
+     extent, not the box's line) means a new path at once instead, as in 1.
+   - A **wheeled, tracked or hover vehicle plans its way back** to it (`paths::checks::WayBack`): an A\* from where it
+     stands to the point on the grid it plans on, by its width and the room it needs to turn, round its avoid tiles,
+     smoothed by its box: its own planner, as its path requests are (5.3, 5.4; `nav::find_path_bounded`), which any
+     unit can call (a walker keeps its straight leg). Its waypoints go into the path before the point, the first
+     leg (its rejoin leg) from where it stands, and its turns get waypoints as every path's do (below). The search is
+     **bounded**: a way back is close by if its tile path costs at most `way_back_stretch` (2) times the straight
+     distance to the point plus `way_back_slack_gu` (1 grid unit), in orthogonal steps of `step_cost`. The search
+     gives up past that, so it costs at most that much, outside 5c's budget. With no way back close by (or one that
+     would end elsewhere, or none from where it stands) it plans a new path at once instead, as in 1. Placeholder (not
+     in the design: how near a way back must be).
+
+   Then it goes on along its route. That way back is not a new route: until the unit reaches the point or plans a new
+   path, the part of the route it left is kept (`Mover::rejoin`), and it is measured from that route, with the
+   waypoints still ahead of a vehicle's way back and of its turns, for 1. The point ends the rejoin wherever it lies
+   in the path: those waypoints go before it and don't end it (`Mover::rejoin_ahead`), and the staggered check skips
+   to it, no farther. Pushed more than the tolerance off the leg it is on, it chooses again.
 4. Past the point (its path moved on), the unit within the tolerance of its planned route has rejoined it. One still
    off it passed over the point (a wheeled unit's waypoint inside its turning circle, which no turn reaches and which
    gets no turn waypoints, below): it heads for its next waypoint as planned and chooses no other point on that leg,
@@ -387,13 +401,16 @@ every corner, and off a leg handed it that points away from its facing. So where
 arc its steering drives go into its path, from where it stands and the way it heads until it heads for the waypoint
 after the turn: in place of the corner's at a corner of its path (a planned one, a way's, a rejoin's or a group
 member's alike), before the leg's waypoint on a leg handed it (a new path, a detour, a rejoin leg, a staggered check's
-cut). The path searches plan as ever. The waypoints are its route: the deviation check, the rejoin and
-`Mover::planned_route` measure against them; the staggered check skips none of them but the last (steering across the
-arc, the unit's turning would take it off the leg it cut); a chase counts them as the one corner they stand in for, or
-as none on a turn onto a leg (`Mover::planned_left`: Pursuit braking on the last leg as planned). The arcs are 6.11's
-and 6.12's; the spacing: each chord between two waypoints, the first from where the turn begins, strays from the arc by
-at most `turn_sagitta_su` (2 su, a quarter of the tolerance), so on a radius `r` the arc between two turns by at most
-`2 × acos(1 − 2 ÷ r)`, the turns between them even, the last where it heads for the waypoint after the turn. A turn
+cut). Not on a cut past the last waypoint of a turn under way and no farther: that turn turns the unit onto the leg
+already, and a turn begun again there would end where the one cut short did, over and over. The path searches plan as
+ever. The waypoints are its route: the deviation check, the rejoin and `Mover::planned_route` measure against them, but
+for those before a rejoin point, which go with its way back (5.6); the staggered check skips none of them but the last
+(steering across the arc, the unit's turning would take it off the leg it cut); a chase counts them as the one corner
+they stand in for, or as none on a turn onto a leg (`Mover::planned_left`: Pursuit braking on the last leg as
+planned). The arcs are 6.11's and 6.12's; the spacing: each chord between two waypoints, the first from where the turn
+begins, strays from the arc by at most `turn_sagitta_su` (2 su, a quarter of the tolerance), so on a radius `r` the arc
+between two turns by at most `2 × acos(1 − 2 ÷ r)`, the turns between them even, the last where it heads for the
+waypoint after the turn. A turn
 waypoint is passed within two steps, not one: heading straight for it from nearer, the unit would turn by less than its
 tick's turn and fall behind the arc. The arc must be clear: the unit's Silhouette meets no blocked tile of its grid
 along it (the corner choice's test), nor its box the line from the arc's end to the next waypoint.
@@ -1137,6 +1154,14 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
     braking distance it brakes to be at that corner's speed once it is within a step of the waypoint, where the
     follower passes it; within `Movement::tracked_miss_su` of that mark it counts as there (else, braking to a spin, it closed
     in by ever shorter moves, the last lost to rounding, and never got there).
+  - **Its goal** (`Tracked::reaching`; it may turn on the spot: `systems/combat.md >
+    LocomotionOrientationConstraints[SpeedTurnRadiusMovement]`): it drives at its goal no faster than leaves the goal
+    outside its turning circle, so it turns onto the goal rather than circling it. A goal `θ` off the way it drives
+    lies outside a circle of radius `r` while `|to| ≥ 2r × sin θ`, and the law's radius at the speed `v` is
+    `|v| ÷ rate(v)`: the bound is `r × SpinRate × MaxSpeed ÷ (MaxSpeed + r × SpinRate)` for `r = |to| ÷ (2 sin θ)`,
+    the slower the nearer the goal and the farther to its side, and none for a goal dead ahead. Not the end of a way
+    or of a leg driven through, which it passes (`Mover::way`, `Mover::through`). The Bastion pressed against a cliff
+    at every angle and sent away from it arrives so (`tests/vehicles/scrape.rs`).
   - **Turn waypoints** (5.6, `movement::turns`): where it stops braking for a corner, within its step and
     `Movement::tracked_miss_su` of it, the unit begins the turn on the arc of the speed of that tick's step, the speed
     it has or braking towards its corner choice for the turn (`Tracked::arc`); waypoints along that arc replace the

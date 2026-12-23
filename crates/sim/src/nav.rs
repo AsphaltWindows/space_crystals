@@ -38,8 +38,8 @@ pub use los::{
 pub(crate) use search::NEIGHBOURS;
 pub use search::{Search, TilePath};
 pub use serve::{
-    Path, PathFail, PathGroup, PathRequest, ServeOutput, Served, Start, find_path, find_path_within, plan_start, serve,
-    serve_on, start_component,
+    Path, PathFail, PathGroup, PathRequest, ServeOutput, Served, Start, find_path, find_path_bounded, find_path_within,
+    plan_start, serve, serve_on, start_component,
 };
 
 /// Which tiles a unit may stand on (`docs/movement.md > 3`, `core/map.md > Tile`). Air units need no grid.
