@@ -3372,3 +3372,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0963: all hover units brake on Stop/Hold without turning round.
 - 2026-12-24 0964: Warden 115 HP + 20 shields.
 - 2026-12-24 0965: Warden 112x80 (doesn't fit 1-tile gaps), PA 0; shape asked.
+- 2026-12-24 0966: Warden look (flat rounded-rect hover platform, forward cockpit with slit, raised 360 turret with shooter, big antimatter generator at turret back) and shape (rounded rectangle).
