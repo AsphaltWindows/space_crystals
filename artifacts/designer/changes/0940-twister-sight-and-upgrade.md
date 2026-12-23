@@ -7,7 +7,7 @@
 ## What changed and why
 - **SightRange 6**, kept by the user. It equals the gun's range of 6, which the user called "fine at start". Improved Communications raises sight to 8, and Reinforced Barrels raises range to 8.
 - **Barrel Weapons: +2 damage per shot per level** (user; was +1, a placeholder set when a shot did 4). At level 3 a shot does 18.
-- Vehicle Plating stays +1 PointArmor per level, a designer placeholder.
+- **Vehicle Plating: +1 PointArmor per level**, kept by the user (added just after this entry was first written).
 
 ## Implementation impact
 The Twister's per-level weapon upgrade is now +2 per shot.
