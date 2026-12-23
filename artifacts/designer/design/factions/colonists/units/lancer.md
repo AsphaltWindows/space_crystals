@@ -16,7 +16,7 @@
 **Concept** (user, 2026-12-22, for the Art Director and as role intent): a **persistence hunter** in vehicle dogfights. It **commits to chasing enemies down**. It is **highly manoeuvrable in its ability to turn**, but **takes skilful piloting and prediction** to make use of its **drift** (DragMovement: low omnidirectional thrust, so it slides the way it was going while it turns: Placeholder stats). Look references: the **Look** line in its stats (the Millennium Falcon, less flat; Battlezone II's Warrior).
 - **Look details** (user, 2026-12-22, for the Art Director; look only):
   - **Thrusters**: **visible**, with a **dull glow** all round the **perimeter of the ellipse**, and **brighter glowing thrusters at the back**.
-  - **Cockpit**: placed **overlooking the split between the vehicle's two wings** (designer reading: the hull's front divides into two forward wings with a gap between them, as the Millennium Falcon's front does; to confirm with the Art Director's sketches).
+  - **Cockpit**: placed **overlooking the split between the vehicle's two wings** (the hull's front divides into two forward wings with a gap between them, as the Millennium Falcon's front does: designer reading, **confirmed by the user**, 2026-12-22). The Art Director should also look at **Battlezone II's Warrior for additional inspiration** (user).
   - **Beam**: fires from **underneath the cockpit**, out through that split, straight ahead (its arc is only ±15°).
 
 ## Entity Type - Unit
