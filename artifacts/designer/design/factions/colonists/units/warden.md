@@ -6,7 +6,7 @@
 
 **Movement character** (user, 2026-12-23): **quite slow**. Compared with the Lancer it **turns slowly**; its **omnidirectional thrust is a larger share of its forward thrust**, but it also has **a lot of drag**. So it **reaches its top speed relatively quickly after turning**, but that **top speed is quite low**.
 
-**Look** (user, 2026-12-23, for the Art Director; **look only**): a **360° turret** firing **proton torpedoes** (the user's word; the docs call them antimatter torpedoes, see the torpedo section). **Crew of two Colonists**: **one mans the turret**, **the other pilots** the vehicle.
+**Look** (user, 2026-12-23, for the Art Director; **look only**): a **360° turret** firing **antimatter torpedoes** (user, 2026-12-23: the name stays antimatter; "proton torpedoes" was said in passing). **Crew of two Colonists**: **one mans the turret**, **the other pilots** the vehicle.
 
 **One weapon since 2026-12-22** (user): the Warden fires **unguided antimatter torpedoes at both air and ground units** (dodgeable; area blast); the homing anti-air missile salvo is **removed**. Why (user's concern, 2026-12-22): with a reliable anti-air salvo and ground torpedoes at once, it solved too many problems for the Colonists. Reliable anti-air stays with the Slinger (Missile), the Skysling and the Talon. **All numbers provisional** (user). The two-weapon text below is kept for history where marked superseded.
 
