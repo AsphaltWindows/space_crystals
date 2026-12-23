@@ -269,11 +269,15 @@ fn a_rally_on_an_enemy_unit_that_dies_in_sight_is_reset() {
 
 /// A rally on a visible enemy unit that leaves sight in the very tick a Peacekeeper comes out, before the rally is
 /// reset at the tick's end: the Peacekeeper comes out with no command, as with no rally point, not sent to where the
-/// enemy was last seen.
+/// enemy was last seen. An enemy seen by its edge stays seen through that tick (the fog delay,
+/// `core/vision.md > Visible > Objects seen by their edge`); this one is seen by its tile alone. It stands on the south
+/// east quarter of tile (12, 7), its centre 20 su right of and below the tile's: the tile's centre lies 249.9 su from
+/// the Barracks' centre (608, 320), within its SightRange 4 (256 su), and the enemy's nearest corner, (808, 488),
+/// 261.2 su off, beyond it; the Deployment Center's sight (6 grid units) is farther still.
 #[test]
 fn a_unit_out_in_the_tick_its_rallys_enemy_unit_leaves_sight_gets_no_command() {
     let game = || {
-        let mut t = base().spawn(PK, Some(P2), at(800.0, 320.0)).start();
+        let mut t = base().spawn(PK, Some(P2), at(820.0, 500.0)).start();
         t.without_auto_targeting();
         t.debug_at(1, crystals(P1, 70));
         t.at(2, P1, rally(&[BARRACKS], Target::Object(ObjectId(3))));
@@ -377,8 +381,10 @@ fn a_rally_on_an_enemy_structure_stays_on_it_out_of_sight_and_new_units_attack_i
 
 /// Nothing about the real state leaks. The Generator is destroyed in the fog right after the rally is set on it: the
 /// rally stays on it, and the Peacekeeper trained walks to it with its Attack exactly as it does in a game where the
-/// Generator stands, tick by tick, until it sees the Generator's place. Then, in the game where it is gone, the rally
-/// resets to None and the unit stops where it is, its order over; where it stands, the unit goes on with its Attack.
+/// Generator stands, tick by tick, until it sees the standing Generator, by its edge
+/// (`core/vision.md > Visible > Objects seen by their edge`). A Generator that is gone has no edge to see: its record
+/// holds until the unit sees its place. Then, in the game where it is gone, the rally resets to None and the unit stops
+/// where it is, its order over; where it stands, the unit goes on with its Attack.
 #[test]
 fn a_rally_on_a_structure_destroyed_unseen_holds_until_its_place_is_seen() {
     let generator = ObjectId(3);
@@ -394,37 +400,52 @@ fn a_rally_on_a_structure_destroyed_unseen_holds_until_its_place_is_seen() {
     };
     let remembers = |t: &TestSim| t.sim().vision().player(P1).unwrap().record(generator).is_some();
     let mut seen_gone = None;
+    // The tick the standing Generator is first seen; the game where it stands is left there.
+    let mut seen_standing = None;
     for tick in 401..1800 {
-        standing.step();
+        if seen_standing.is_none() {
+            standing.step();
+        }
         gone.step();
         assert_eq!(dangling_references(gone.sim()), [], "tick {tick}");
-        let units: Vec<_> = [&*standing, &*gone]
-            .map(|t| {
-                produced(t)
-                    .first()
-                    .map(|&(_, _, unit)| t.sim().object(ObjectId(unit)).cloned().unwrap())
-            })
-            .into_iter()
-            .collect();
-        if let (Some(a), Some(b)) = (&units[0], &units[1]) {
-            assert_eq!(a.pos, b.pos, "tick {tick}");
-            if remembers(gone) {
-                assert_eq!(a.orders, b.orders, "tick {tick}");
-                assert_eq!(a.mover, b.mover, "tick {tick}");
+        if seen_standing.is_none() {
+            let units: Vec<_> = [&*standing, &*gone]
+                .map(|t| {
+                    produced(t)
+                        .first()
+                        .map(|&(_, _, unit)| t.sim().object(ObjectId(unit)).cloned().unwrap())
+                })
+                .into_iter()
+                .collect();
+            if let (Some(a), Some(b)) = (&units[0], &units[1]) {
+                assert_eq!(a.pos, b.pos, "tick {tick}");
+                if remembers(gone) {
+                    assert_eq!(a.orders, b.orders, "tick {tick}");
+                    assert_eq!(a.mover, b.mover, "tick {tick}");
+                }
+            }
+            if standing.sim().is_visible(P1, standing.sim().object(generator).unwrap()) {
+                seen_standing = Some(tick);
             }
         }
         if !remembers(gone) {
             seen_gone = Some(tick);
             break;
         }
-        assert_eq!(
-            rally_of(gone.sim(), BARRACKS),
-            rally_of(standing.sim(), BARRACKS),
-            "tick {tick}"
-        );
+        if seen_standing.is_none() {
+            assert_eq!(
+                rally_of(gone.sim(), BARRACKS),
+                rally_of(standing.sim(), BARRACKS),
+                "tick {tick}"
+            );
+        }
         assert!(matches!(rally_of(gone.sim(), BARRACKS), Some(Rally::Object { id, .. }) if id == generator));
     }
     let seen_gone = seen_gone.expect("the unit sees the Generator's place");
+    assert!(
+        seen_standing.is_some_and(|tick| tick < seen_gone),
+        "its edge is seen before its place: {seen_standing:?}, {seen_gone}"
+    );
     assert!(
         produced(gone).first().is_some_and(|&(tick, _, _)| tick < seen_gone),
         "the unit was on its way"
@@ -434,6 +455,7 @@ fn a_rally_on_a_structure_destroyed_unseen_holds_until_its_place_is_seen() {
     let o = gone.sim().object(unit).unwrap();
     assert!(o.orders.as_ref().unwrap().is_idle(), "its Attack ended");
     assert_eq!(o.mover.as_ref().unwrap().goal, sc_sim::MoveGoal::None, "it stops there");
+    let stood = o.pos;
     assert!(standing.sim().is_visible(P1, standing.sim().object(generator).unwrap()));
     let o = standing.sim().object(unit).unwrap();
     assert_eq!(
@@ -441,5 +463,5 @@ fn a_rally_on_a_structure_destroyed_unseen_holds_until_its_place_is_seen() {
         Some(OrderKind::Attack(generator))
     );
     gone.run(40);
-    assert_eq!(gone.pos(unit.0), o.pos, "it stood where it saw the place");
+    assert_eq!(gone.pos(unit.0), stood, "it stood where it saw the place");
 }

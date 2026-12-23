@@ -3,8 +3,9 @@
 //! selectable, nor their raised Riot Shields, leave its selection, can't be targeted and aren't marked by command
 //! indicators; combat effects in the fog don't show; the debug toggle and `--no-fog` show everything; the map editor
 //! never shows fog. Headless, one tick per update, as in `client.rs`. A new map size gets a new texture that the
-//! layer shows: `texture`.
+//! layer shows: `texture`. Objects seen by their edge: `edge`.
 
+mod edge;
 mod texture;
 
 use bevy::prelude::*;

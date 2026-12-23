@@ -197,7 +197,8 @@ impl<'a> Sight<'a> {
         self.shows_field(tile) || (kind.def().blocks_sight && self.visions().any(|v| v.in_haze(tile)))
     }
 
-    /// The best state among the tiles `object` covers, or Visible if revealed (`PlayerVision::object_state`).
+    /// The best state among the tiles `object` covers, or Visible if revealed or seen by its edge
+    /// (`PlayerVision::object_state`).
     pub fn object(&self, object: &Object) -> VisibilityState {
         match self.fog {
             None => VisibilityState::Visible,
@@ -205,10 +206,24 @@ impl<'a> Sight<'a> {
         }
     }
 
-    /// Whether the player sees `object` as it is now: its own objects, and the others on a Visible tile. The views
-    /// draw only these of the live objects; Explored tiles show [records](Sight::remembered) instead.
+    /// Whether the player sees `object` as it is now: its own objects, and the others on a Visible tile, revealed or
+    /// seen by their edge. The selection, the InfoPanel and the targets ask it; the views draw by [`Sight::draws`],
+    /// and Explored tiles show [records](Sight::remembered).
     pub fn sees(&self, object: &Object) -> bool {
         object.owner == Some(self.player) || self.object(object) == VisibilityState::Visible
+    }
+
+    /// Whether the views draw `object` live: a unit while the player [sees](Sight::sees) it, wherever it stands; a
+    /// structure or resource (an object with a footprint) only while a tile it covers is Visible or it is revealed
+    /// (`PlayerVision::tiles_object_state`), since one seen by its edge isn't revealed whole: until then Explored tiles
+    /// show its [record](Sight::remembered) (`core/vision.md > Visible > Objects seen by their edge`).
+    pub fn draws(&self, object: &Object) -> bool {
+        match (&object.placement, self.fog) {
+            (Some(_), Some(_)) if object.owner != Some(self.player) => {
+                self.best(|v| v.tiles_object_state(object)) == VisibilityState::Visible
+            }
+            _ => self.sees(object),
+        }
     }
 
     /// Whether the player is shown the refraction of `object` (`systems/mechanics/stealth_and_detection.md > Invisible

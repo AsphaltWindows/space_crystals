@@ -1476,18 +1476,18 @@ pub(crate) fn carrier() -> Game {
                 }
                 // Boarding: Talons A and B Enter it, and the two produced with the rally on it fly to it: 15, 6, 7, 16.
                 // The Raptor, idle far to the east, comes into the Carrier's sight as the Carrier moves east; the first
-                // stream, launched at it from tick 3820, kills it in tick 4315. At the Enter (tick 4500) all four fly
+                // stream, launched at it from tick 3820, kills it in tick 4402. At the Enter (tick 4500) all four fly
                 // back and board on reaching the Carrier (`factions/colonists/units/carrier.md > Carrying Talons`),
-                // each once, in the order they arrive: 7, 15, 16, 6.
+                // each once, in the order they arrive: 16, 7, 6, 15.
                 let boarded = [
                     (2722, 15),
-                    (2923, 6),
-                    (3094, 7),
+                    (2904, 6),
+                    (2914, 7),
                     (3522, 16),
-                    (4551, 7),
-                    (4607, 15),
-                    (4622, 16),
-                    (4742, 6),
+                    (4547, 16),
+                    (4666, 7),
+                    (4781, 6),
+                    (4793, 15),
                 ];
                 assert_eq!(log.boarded, boarded);
                 // Charged one at a time, in the order they boarded (`... > Service aboard`), each 256 ticks (8 s) after
@@ -1498,14 +1498,15 @@ pub(crate) fn carrier() -> Game {
                     (first_talon + 2 * charge, 6),
                     (first_talon + 3 * charge, 7),
                     (3522 + charge, 16),
-                    (4806, 7),
+                    (4802, 16),
                 ];
                 assert_eq!(log.charged, charged);
-                // Repair aboard: none is seen, as 15 never loses HP: once the Carrier exists the Raptor fires only at
-                // it, and no Talon loses HP.
-                assert_eq!((log.hurt, log.repaired), (false, None));
+                // Repair aboard (`... > Service aboard`): 15 loses HP once, 29 to the Dragonfly's missile in tick
+                // 4466, and boards last, in tick 4793. The only damaged Talon aboard, it is repaired from that tick at
+                // the Carrier's 10 HP a second (`CARRIER` def's `repair_per_second`): 29 HP in 93 ticks.
+                assert_eq!((log.hurt, log.repaired), (true, Some(4793 + 92)));
                 // The launches (`... > Launch Talons`): on the Raptor, every Talon in a stream, one per
-                // `launch_interval` of 0.5 s, the Charged ones overcharged; on the Peacekeeper, the same stream, 7 the
+                // `launch_interval` of 0.5 s, the Charged ones overcharged; on the Peacekeeper, the same stream, 16 the
                 // only one Charged by then. Talons launched at it carry its sight, so its walk off doesn't stop the
                 // stream (the Talons' sight, 10 grid units, reaches farther than the Carrier's, 9).
                 let (stream, gap) = (secs(119.375), secs(0.5));
@@ -1515,16 +1516,16 @@ pub(crate) fn carrier() -> Game {
                     (stream + gap, 6, true),
                     (stream + 2 * gap, 7, true),
                     (stream + 3 * gap, 16, true),
-                    (second, 7, true),
-                    (second + gap, 15, false),
-                    (second + 2 * gap, 16, false),
-                    (second + 3 * gap, 6, false),
+                    (second, 16, true),
+                    (second + gap, 7, false),
+                    (second + 2 * gap, 6, false),
+                    (second + 3 * gap, 15, false),
                 ];
                 assert_eq!(log.launched, launched);
-                assert_eq!(log.stopped, Some((vec![6], true, true)));
+                assert_eq!(log.stopped, Some((vec![15], true, true)));
                 // The Raptor dies to the first stream; the Carrier dies with no Talon aboard, so none is thrown out.
-                assert!(log.died.contains(&(4315, 9)), "the Raptor: {:?}", log.died);
-                assert!(log.died.contains(&(5793, 14)), "the Carrier: {:?}", log.died);
+                assert!(log.died.contains(&(4402, 9)), "the Raptor: {:?}", log.died);
+                assert!(log.died.contains(&(5820, 14)), "the Carrier: {:?}", log.died);
                 assert!(log.thrown.is_empty(), "{:?}", log.thrown);
                 assert!(log.odd.is_empty(), "{:?}", log.odd);
             });

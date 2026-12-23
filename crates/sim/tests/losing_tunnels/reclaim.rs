@@ -102,6 +102,9 @@ fn a_new_tunnel_over_a_neutral_hideout_takes_it_back_at_completion_never_while_a
 #[test]
 fn an_enemys_tunnel_takes_it_and_the_old_owner_forgets_it_once_it_sees_its_tiles() {
     let (mut t, fell) = lost();
+    // Player 1's Agent goes far away at once: from its place it would see the Hideout by its edge
+    // (`core/vision.md > Visible > Objects seen by their edge`).
+    teleport(&mut t, id(4), 40, 20);
     run_until(&mut t, fell + 80);
     let seen = record(&t, P1, H1).expect("player 1 remembers it neutral");
     assert_eq!(seen.owner, None);
@@ -109,8 +112,7 @@ fn an_enemys_tunnel_takes_it_and_the_old_owner_forgets_it_once_it_sees_its_tiles
         matches!(t.sim().target_view(P1, H1), TargetView::Remembered { .. }),
         "out of its sight"
     );
-    // Player 1's Agent goes far away; player 2's Guard too, off the site.
-    teleport(&mut t, id(4), 40, 20);
+    // Player 2's Guard goes off the site.
     teleport(&mut t, WATCHER, 20, 16);
     next(&mut t, P2, build(&[6], at(4, 8)));
     let (_, site) = until_started(&mut t, 6);

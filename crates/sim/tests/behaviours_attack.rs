@@ -218,17 +218,21 @@ fn a_target_lost_in_the_fog_ends_the_attack_where_the_unit_stands() {
 
 /// When the enemy steps back into view near the idle Peacekeeper, it is engaged. The Guard runs out of sight, and the
 /// Peacekeeper's Attack ends where it stands. The Guard stops beyond its sight, and the Peacekeeper doesn't go looking
-/// for it; once the Guard walks back into its sight, the idle Peacekeeper engages it on its own, and fires.
+/// for it; once the Guard walks back into its sight, the idle Peacekeeper engages it on its own, and fires. The Guard,
+/// faster, leaves the Peacekeeper's sight (7 grid units, to its edge 18 su from its centre) once 466 su lie between
+/// their centres, 166 su more than at the start, and stays seen for the fog delay after
+/// (`core/vision.md > Visible > Objects seen by their edge`): it runs on to x 1600, so as to be out of sight by the
+/// time it stops.
 #[test]
 fn an_enemy_back_in_view_is_engaged_by_the_idle_unit() {
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, PK, P1, v(200.0, 300.0))
         .spawn_unit_at(1, GUARD, P2, v(500.0, 300.0))
         .order_at(2, P1, &[id(1)], OrderKind::Attack(id(2)), false)
-        .order_at(2, P2, &[id(2)], OrderKind::Move(Target::Point(v(1400.0, 300.0))), false);
+        .order_at(2, P2, &[id(2)], OrderKind::Move(Target::Point(v(1600.0, 300.0))), false);
     t.run_until(2);
     while !is_idle(&t, 1) {
-        assert!(t.sim().tick() < 300, "the order never completes\n{}", t.ascii(None));
+        assert!(t.sim().tick() < 450, "the order never completes\n{}", t.ascii(None));
         t.step();
     }
     let (completed, there) = (t.sim().tick(), pos(&t, 1));

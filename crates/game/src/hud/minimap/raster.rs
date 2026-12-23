@@ -149,7 +149,8 @@ pub fn dot_at(map: &Map, object: &Object) -> Option<Vec2> {
 }
 
 /// What `sight` shows of the objects of `sim` (module docs), in drawing order: the records it shows on Explored
-/// tiles, dimmed (map resources first), then the live objects it sees, map resources, structures and units.
+/// tiles, dimmed (map resources first), then the live objects it draws (`Sight::draws`): map resources, structures
+/// and units.
 pub fn marks(sim: &Sim, sight: &Sight) -> Vec<Mark> {
     let mut records: Vec<(u8, Mark)> = sight
         .remembered()
@@ -162,7 +163,7 @@ pub fn marks(sim: &Sim, sight: &Sight) -> Vec<Mark> {
     records.sort_by_key(|(layer, _)| *layer);
     let mut live: Vec<(u8, Mark)> = sim
         .objects()
-        .filter(|object| sight.sees(object))
+        .filter(|object| sight.draws(object))
         .map(|object| (layer(object.kind), live_mark(sim.map(), object)))
         .collect();
     live.sort_by_key(|(layer, _)| *layer);

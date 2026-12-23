@@ -426,13 +426,18 @@ fn uphill() -> String {
 }
 
 /// The open question of firing uphill (`artifacts/director/questions/`, the Demolisher firing uphill), pinned as built:
-/// from low ground the Demolisher's range against a Plasma Turret on high ground is the same as the turret's against
-/// it, so with a turret on tile column 12 (each measured from its own centre to the other's shape,
-/// `systems/combat.md > Range Measurement`) both fire and with one on column 13 neither does.
+/// from low ground the Demolisher's range against a Plasma Turret on high ground, 7 grid units (its Range 8, one less
+/// uphill), is the same as the turret's against it (its Range 6, one more downhill), each measured from its own centre
+/// to the other's shape (`systems/combat.md > Range Measurement`), and each sees as far as it reaches
+/// (`core/vision.md > Visible > Objects seen by their edge`). The turret's centre lies 64 su inside its footprint's
+/// edge, the Demolisher's 40 su inside its Silhouette's (28 su across it). With a turret on tile column 12 both fire;
+/// on column 13 the Demolisher's centre lies 432 su from the turret's footprint, within its 448, and the turret's
+/// centre 456 su or more from the Demolisher, beyond its 448, so the Demolisher alone fires; on column 14 neither
+/// does.
 /// Neither unit is ordered, so none moves. When the question is answered this is the test that changes.
 #[test]
 fn uphill_the_demolisher_and_a_plasma_turret_reach_each_other_alike() {
-    for (column, both_fire) in [(12, true), (13, false)] {
+    for (column, fire) in [(12, (true, true)), (13, (true, false)), (14, (false, false))] {
         let mut t = field(&uphill())
             .spawn(Demolisher, Some(P1), point(400.0, 448.0))
             .spawn(PlasmaTurret, Some(P2), SpawnAt::Tile(TilePos::new(column, 6)))
@@ -440,6 +445,6 @@ fn uphill_the_demolisher_and_a_plasma_turret_reach_each_other_alike() {
         t.run(200);
         let shots = hits(&t);
         let fired = |from, at| shots.iter().any(|&(_, a, tg, _)| (a, tg) == (from, at));
-        assert_eq!((fired(1, 2), fired(2, 1)), (both_fire, both_fire), "column {column}");
+        assert_eq!((fired(1, 2), fired(2, 1)), fire, "column {column}");
     }
 }

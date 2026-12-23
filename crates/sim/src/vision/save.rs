@@ -1,6 +1,6 @@
 //! The serde form of [`Vision`]: each player's history, its Explored tiles, its records, the tiles still Visible for
-//! the fog delay, the attackers revealed to it and its scans. The rest is derived from the objects when a save
-//! is loaded.
+//! the fog delay, the attackers revealed to it, its scans and the objects still seen by their edge for the fog delay.
+//! The rest is derived from the objects when a save is loaded.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -40,6 +40,10 @@ pub(crate) struct SavedVision {
     /// saves without one are as they were.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub(super) scans: Vec<Scan>,
+    /// The objects still seen for the fog delay after their edge left every eye's sight ([`super::edge`]), by
+    /// ascending id. Optional like `lingering`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(super) seen_by_edge: Vec<SavedReveal>,
 }
 
 /// A tile still Visible for the fog delay, in a save: phase 5f of tick `ends` turns it Explored.
@@ -50,7 +54,7 @@ pub(crate) struct SavedLinger {
     pub(super) ends: Tick,
 }
 
-/// An attacker revealed, in a save: phase 5f of tick `ends` ends its reveal.
+/// An attacker revealed, or an object seen by its edge for the fog delay, in a save: phase 5f of tick `ends` ends it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct SavedReveal {
@@ -89,6 +93,9 @@ impl Vision {
                     .collect(),
                 revealed: p.revealed().map(|(id, ends)| SavedReveal { id, ends }).collect(),
                 scans: p.scans().copied().collect(),
+                seen_by_edge: (p.edges.lingering())
+                    .map(|(id, ends)| SavedReveal { id, ends })
+                    .collect(),
             })
             .collect()
     }
@@ -106,7 +113,8 @@ impl Serialize for Vision {
 /// exactly `players`, in order: Explored rows of `map`'s size; records of objects the player doesn't own, each once, on
 /// the map and seen by `tick` at the latest; tiles that linger, each once, in order, on the map, their delays ending
 /// within the `Vision::fog_delay_ticks` after `tick`; reveals, each once, in id order, ending within the
-/// `Vision::reveal_ticks` after `tick`; and scans on the map, of a finite radius above 0, in the order they
+/// `Vision::reveal_ticks` after `tick`; objects seen by their edge, each once, in id order, ending within the
+/// `Vision::fog_delay_ticks` after `tick`; and scans on the map, of a finite radius above 0, in the order they
 /// end, after `tick`. The rest is derived from `objects` (all of the sim's), as at the end of the tick: tiles Visible
 /// now count as Explored even if the save forgot them, a tile a source sees no longer lingers, and the records of the
 /// objects in sight take their current state; the smoke is `patches`' (`super::smoke`); the eyes see as far as the
@@ -137,10 +145,13 @@ pub(crate) fn load<'a>(
         player.explored = explored(map, &s)?;
         check_records(map, &s, tick)?;
         let lingering = lingering(map, &s, tick)?;
-        let revealed = revealed(&s, tick)?;
+        let tuning = &rules().tuning.vision;
+        let revealed = by_id(&s, "reveal", &s.revealed, tick, tuning.reveal_ticks)?;
+        let seen_by_edge = by_id(&s, "sight by its edge", &s.seen_by_edge, tick, tuning.fog_delay_ticks)?;
         check_scans(map, &s, tick)?;
         player.set_records(s.last_known);
         player.restore(lingering, revealed);
+        player.edges.restore(seen_by_edge);
         player.scans.restore(s.scans);
     }
     if all_seen {
@@ -179,25 +190,30 @@ fn lingering(map: &Map, saved: &SavedVision, tick: Tick) -> Result<Vec<(u32, Tic
     Ok(tiles)
 }
 
-/// A player's saved reveals, as `(id, end)` pairs: by ascending id, each ending after `tick` and no later than
-/// `Vision::reveal_ticks` after it.
-fn revealed(saved: &SavedVision, tick: Tick) -> Result<Vec<(ObjectId, Tick)>, String> {
+/// A player's saved reveals or objects seen by their edge (`list`, each the `what` of its object), as `(id, end)`
+/// pairs: by ascending id, each ending after `tick` and no later than `length` ticks after it.
+fn by_id(
+    saved: &SavedVision,
+    what: &str,
+    list: &[SavedReveal],
+    tick: Tick,
+    length: Tick,
+) -> Result<Vec<(ObjectId, Tick)>, String> {
     let player = saved.player.0;
-    let mut reveals: Vec<(ObjectId, Tick)> = Vec::with_capacity(saved.revealed.len());
-    for &SavedReveal { id, ends } in &saved.revealed {
-        let fail = |problem: &str| Err(format!("player {player}'s reveal of #{} {problem}", id.0));
-        if reveals.last().is_some_and(|&(last, _)| last >= id) {
+    let mut pairs: Vec<(ObjectId, Tick)> = Vec::with_capacity(list.len());
+    for &SavedReveal { id, ends } in list {
+        let fail = |problem: &str| Err(format!("player {player}'s {what} of #{} {problem}", id.0));
+        if pairs.last().is_some_and(|&(last, _)| last >= id) {
             return fail("is out of order, or twice");
         }
-        if ends <= tick || ends > tick + rules().tuning.vision.reveal_ticks {
+        if ends <= tick || ends > tick + length {
             return fail(&format!(
-                "ends at tick {ends}, outside the {} ticks after tick {tick}",
-                rules().tuning.vision.reveal_ticks
+                "ends at tick {ends}, outside the {length} ticks after tick {tick}"
             ));
         }
-        reveals.push((id, ends));
+        pairs.push((id, ends));
     }
-    Ok(reveals)
+    Ok(pairs)
 }
 
 /// A player's saved scans ([`super::scans`]): each centred on the map, of a finite radius above 0, ending after

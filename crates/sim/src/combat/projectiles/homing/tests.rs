@@ -12,8 +12,9 @@ use crate::defs::ObjectKind;
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::orders::{OrderKind, Target};
+use crate::shape::Shape;
 use crate::testing::{ScenarioBuilder, TestSim};
-use crate::units::Tick;
+use crate::units::{Tick, gu};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -74,9 +75,10 @@ fn a_homing_missile_at_a_target_that_stands_still_flies_straight_at_it() {
     assert_eq!(launches(&t).len(), 1, "stopped");
 }
 
-/// The Peacekeeper walks east as the missile leaves, at 2 su a tick to the missile's 4 (the test missile slowed, and its phases doubled, to keep that ratio), and the missile follows it and
-/// lands on it, wherever it has got to, later than the straight flight would (the blast at its centre then), though the
-/// target has left its shooter's sight by then, which ended the shooter's Attack.
+/// The Peacekeeper walks east as the missile leaves, at 2 su a tick to the missile's 4 (the test missile slowed, and
+/// its phases doubled, to keep that ratio), and the missile follows it and lands on it, wherever it has got to, later
+/// than the straight flight would (the blast at its centre then). The shooter, going after it, keeps its edge within
+/// its sight (a Guard's 7 GU, `core/vision.md > Visible > Objects seen by their edge`), so its Attack holds.
 #[test]
 fn a_homing_missile_follows_a_target_that_walks_off_and_hits_it() {
     let missile = crate::defs::AttackAttrs {
@@ -107,7 +109,9 @@ fn a_homing_missile_follows_a_target_that_walks_off_and_hits_it() {
     assert_eq!(landed.1, t.pos(2), "where the target walked to");
     assert!(landed.1.x > AT.x + 64.0, "{}", landed.1);
     let attack = t.sim().object(SHOOTER).unwrap().attack.as_ref().unwrap();
-    assert_eq!(attack.target, None, "its Attack ended meanwhile");
+    let edge = Shape::of(t.sim().object(TARGET).unwrap()).distance_to(t.pos(1));
+    assert!(edge <= gu(7.0), "in its sight: {edge}");
+    assert_eq!(attack.target, Some(TARGET), "its Attack holds");
     assert!(all_homing(&t));
 }
 

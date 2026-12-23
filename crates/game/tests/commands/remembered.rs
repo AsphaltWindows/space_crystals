@@ -317,8 +317,9 @@ fn a_robo_portal_rallied_on_a_patch_sends_its_drones_to_mine() {
 
 /// A Robo Portal right-clicked onto an enemy unit in sight rallies on it, and its new Drone, unarmed, follows it
 /// (`factions/colonists/units/drone.md > Right-Click Resolution`: a unit is followed, any other object moved to), and
-/// waits by it, out of the portal. Once the enemy is out of sight, the Drone's Follow ends and it stays where it is,
-/// and the rally point is reset.
+/// waits by it, out of the portal. Once the enemy is out of sight, the Drone's Follow ends and it stays where it brakes
+/// to rest, and the rally point is reset. Set far off, the enemy stays seen for the fog delay after its edge left every
+/// eye of player 1's (`core/vision.md > Visible > Objects seen by their edge`), the Drone following on.
 #[test]
 fn a_robo_portal_rallied_on_an_enemy_unit_sends_its_drones_after_it() {
     let mut app = colonists_field();
@@ -343,7 +344,7 @@ fn a_robo_portal_rallied_on_an_enemy_unit_sends_its_drones_after_it() {
         let mover = unit.mover.as_ref().unwrap();
         mover.status != MoveStatus::Moving && mover.momentum == Vec2::ZERO && unit.pos.x > 1280.0 + 18.0
     });
-    // The enemy leaves at once, far out of sight.
+    // The enemy is set far out of sight.
     submit(
         &mut app,
         P2,
@@ -352,8 +353,15 @@ fn a_robo_portal_rallied_on_an_enemy_unit_sends_its_drones_after_it() {
             pos: Vec2::new(3800.0, 2900.0),
         }),
     );
-    until(&mut app, 10, "the Drone's Follow ends", |app| {
-        current(app, drone).is_none()
+    until(
+        &mut app,
+        10 + FOG_DELAY_TICKS as usize,
+        "the Drone's Follow ends",
+        |app| current(app, drone).is_none(),
+    );
+    until(&mut app, 200, "the Drone brakes to rest", |app| {
+        let unit = app.world().resource::<SimRes>().object(id(drone)).unwrap();
+        unit.mover.as_ref().unwrap().momentum == Vec2::ZERO
     });
     let stopped = pos(&app, drone);
     updates(&mut app, 30);

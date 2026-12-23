@@ -169,11 +169,12 @@ fn peacekeepers_walk_to_a_remembered_building_and_attack_it_if_it_stands() {
 
 /// Nothing about the real state leaks: right-clicking a remembered enemy building with Peacekeepers makes them walk
 /// there and attack if it still stands, or stop on arrival if it was destroyed unseen. Two games: in the
-/// second the Generator is destroyed in the fog in the tick after the orders. Until the units see its place, they walk
-/// the same in both, tick by tick (position, move and orders), with the Generator Remembered to player 1 in both, the
-/// same default order on it, and the gate taking the same orders on it. In the game where it is gone, seeing its place
-/// ends the orders on it there: the attacker without a queue and the mover stop and idle, and unit 1 takes its queued
-/// Move.
+/// second the Generator is destroyed in the fog in the tick after the orders. Until the units see the standing
+/// Generator, by its edge (`core/vision.md > Visible > Objects seen by their edge`), they walk the same in both, tick
+/// by tick (position, move and orders), with the Generator Remembered to player 1 in both, the same default order on
+/// it, and the gate taking the same orders on it. A Generator that is gone has no edge to see: its record stays until
+/// its place is seen, and seeing its place ends the orders on it there: the attacker without a queue and the mover stop
+/// and idle, and unit 1 takes its queued Move.
 #[test]
 fn the_walk_to_a_remembered_building_is_the_same_whether_or_not_it_stands() {
     let mut games: Vec<TestSim> = (0..2).map(|_| remembered()).collect();
@@ -192,19 +193,28 @@ fn the_walk_to_a_remembered_building_is_the_same_whether_or_not_it_stands() {
         },
     };
     let mut seen_gone = None;
+    // The tick the standing Generator is first seen; the game where it stands is left there.
+    let mut seen_standing = None;
     for tick in ORDERED + 1..1800 {
-        standing.step();
+        if seen_standing.is_none() {
+            standing.step();
+        }
         gone.step();
         assert_eq!(dangling_references(gone.sim()), [], "tick {tick}");
-        for n in ATTACKERS.into_iter().chain([MOVER]) {
-            let (a, b) = (unit(standing, n), unit(gone, n));
-            assert_eq!(a.pos, b.pos, "#{n}, tick {tick}");
-            if remembers(gone) {
-                assert_eq!(
-                    (&a.orders, &a.mover, &a.attack),
-                    (&b.orders, &b.mover, &b.attack),
-                    "#{n}, tick {tick}"
-                );
+        if seen_standing.is_none() {
+            for n in ATTACKERS.into_iter().chain([MOVER]) {
+                let (a, b) = (unit(standing, n), unit(gone, n));
+                assert_eq!(a.pos, b.pos, "#{n}, tick {tick}");
+                if remembers(gone) {
+                    assert_eq!(
+                        (&a.orders, &a.mover, &a.attack),
+                        (&b.orders, &b.mover, &b.attack),
+                        "#{n}, tick {tick}"
+                    );
+                }
+            }
+            if standing.sim().is_visible(P1, standing.sim().object(GENERATOR).unwrap()) {
+                seen_standing = Some(tick);
             }
         }
         if !remembers(gone) {
@@ -212,7 +222,10 @@ fn the_walk_to_a_remembered_building_is_the_same_whether_or_not_it_stands() {
             break;
         }
         assert!(gone.sim().object(GENERATOR).is_none());
-        for sim in [standing.sim(), gone.sim()] {
+        let sims = [gone.sim()]
+            .into_iter()
+            .chain(seen_standing.is_none().then(|| standing.sim()));
+        for sim in sims {
             assert!(
                 matches!(sim.target_view(P1, GENERATOR), TargetView::Remembered { .. }),
                 "tick {tick}"
@@ -229,7 +242,10 @@ fn the_walk_to_a_remembered_building_is_the_same_whether_or_not_it_stands() {
         }
     }
     let seen_gone = seen_gone.expect("the units see the Generator's place");
-    assert!(standing.sim().is_visible(P1, standing.sim().object(GENERATOR).unwrap()));
+    assert!(
+        seen_standing.is_some_and(|tick| tick < seen_gone),
+        "its edge is seen before its place: {seen_standing:?}, {seen_gone}"
+    );
     // Seen gone: the orders on it are over, at the end of the tick it was seen in.
     assert_eq!(gone.sim().target_view(P1, GENERATOR), TargetView::Gone);
     assert_eq!(gone.sim().default_order(id(2), Target::Object(GENERATOR)), None);

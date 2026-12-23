@@ -59,7 +59,8 @@ fn gather_state(t: &TestSim, n: u32) -> (Option<Vec2>, bool) {
 /// Scout a field and leave, then right-click a greyed patch with Drones: they walk there and mine; and a patch of the
 /// map the player has never seen, far off: the gate takes the
 /// Gather, the Drone walks to where its owner knows the patch, without ever being told more (its move heads for a
-/// point, never the patch itself, and the order notes the spot), and mines it once there. A scouted patch is greyed
+/// point, never the patch itself, and the order notes the spot) until it sees the patch, by its edge
+/// (`core/vision.md > Visible > Objects seen by their edge`), and mines it once there. A scouted patch is greyed
 /// once the fog delay after its scout's removal is over: in sight through tick 9.
 #[test]
 fn a_drone_walks_to_a_patch_out_of_sight_and_mines_it() {
@@ -89,7 +90,7 @@ fn a_drone_walks_to_a_patch_out_of_sight_and_mines_it() {
             "{known:?}: on its way, by the record"
         );
         let mut walked = false;
-        while !sees_a(&t) {
+        while !t.sim().is_visible(P1, object(&t, 1)) {
             t.step();
             walked |= object(&t, 4).pos.x > TilePos::new(10, 0).center().x;
             assert_eq!(
@@ -108,9 +109,11 @@ fn a_drone_walks_to_a_patch_out_of_sight_and_mines_it() {
 }
 
 /// A Gather follows the redirect rules and nothing about the
-/// real state leaks: patch A goes in tick 2 out of player 1's sight, in one of two games. Until the Drone sees its
-/// place, the Drone is the same in both games, tick by tick. Then, where A stands, it mines A; where it doesn't, it
-/// goes on to where A was and looks round there, as at a patch that ran out: on to B.
+/// real state leaks: patch A goes in tick 2 out of player 1's sight, in one of two games. Until the Drone sees A
+/// standing, by its edge (`core/vision.md > Visible > Objects seen by their edge`), the Drone is the same in both
+/// games, tick by tick; a patch that is gone has no edge to see, and its record holds until the Drone sees its place.
+/// Then, where A stands, it mines A; where it doesn't, it goes on to where A was and looks round there, as at a patch
+/// that ran out: on to B.
 #[test]
 fn a_patch_gone_out_of_sight_changes_nothing_until_its_place_is_seen() {
     let mut standing = far_field(Known::FromTheStart);
@@ -121,17 +124,25 @@ fn a_patch_gone_out_of_sight_changes_nothing_until_its_place_is_seen() {
         assert!(matches!(t.sim().target_view(P1, id(1)), TargetView::Remembered { .. }));
         t.order_at(3, P1, &[id(4)], OrderKind::Gather(id(1)), false);
     }
+    // Whether the Drone sees A standing; the game where it stands is left there.
+    let mut seen_standing = false;
     loop {
-        standing.step();
+        if !seen_standing {
+            standing.step();
+        }
         gone.step();
         let tick = gone.sim().tick();
-        assert_eq!(object(&gone, 4), object(&standing, 4), "tick {tick}");
+        if !seen_standing {
+            assert_eq!(object(&gone, 4), object(&standing, 4), "tick {tick}");
+            seen_standing = standing.sim().is_visible(P1, object(&standing, 1));
+        }
         assert!(tick < 1000, "the Drone should see A's place by now");
         if sees_a(&gone) {
             break;
         }
     }
-    assert!(!exists(&gone, 1) && sees_a(&standing));
+    assert!(seen_standing, "A's edge is seen before its place");
+    assert!(!exists(&gone, 1));
     assert_eq!(gone.sim().vision().player(P1).unwrap().record(id(1)), None, "seen gone");
     // The Gather goes on, to the spot (`orders::Order::outlives_target`).
     assert_eq!(order(&gone, 4), Some(OrderKind::Gather(id(1))));

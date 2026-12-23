@@ -175,15 +175,26 @@ fn the_lock_breaks_when_the_target_leaves_lock_range() {
     assert_eq!(t.pos(1), AT);
 }
 
-/// A target 6.75 GU away, within LockRange but beyond the Rocketman's own sight (the centres of the tiles it covers lie
-/// more than 7 GU from the Rocketman's centre), which player 1's other unit sees, locked onto; the other unit is taken
-/// out of the game, and the lock breaks in the first tick that player 1 doesn't see the target as it begins (the
-/// vision the tick before left, after the fog delay: `core/vision.md > Visible > Fog delay`), the target still where
-/// it stood, within LockRange.
+/// A target 6.75 GU away (its near edge 444 su from the Rocketman's centre), within LockRange and the Rocketman's own
+/// sight, both 7 GU to its edge (`core/vision.md > Visible > Objects seen by their edge`), but hidden: player 2's
+/// Observer, always invisible, which player 1's Observer detects (its DetectionRadius is its SightRange), locked onto;
+/// the detector is taken out of the game, and the lock breaks in the first tick that player 1 doesn't see the target as
+/// it begins: the tick after, as an object leaving every DetectionRadius is hidden from that step on, with no fog delay
+/// (`crate::vision::detection`). The target still stands where it stood, within LockRange.
 #[test]
 fn the_lock_breaks_when_its_owner_loses_sight_of_the_target() {
-    let east = 24.0 + gu(6.75);
-    let mut t = scene(east, Some(Vec2::new(700.0, 448.0)));
+    // Half the Rocketman's Silhouette and half the Observer's, 12 and 16 su, and the gap.
+    let east = 12.0 + 16.0 + gu(6.75);
+    let mut t = ScenarioBuilder::new(&open())
+        .spawn(ObjectKind::Rocketman, Some(P1), SpawnAt::Point(AT))
+        .spawn(
+            ObjectKind::Observer,
+            Some(P2),
+            SpawnAt::Point(AT + Vec2::new(east, 0.0)),
+        )
+        .spawn(ObjectKind::Observer, Some(P1), SpawnAt::Point(Vec2::new(700.0, 448.0)))
+        .start();
+    t.without_auto_targeting();
     order_lock(&mut t, 2, TARGET);
     t.run_until(2 + LOCK_ON + 40);
     assert!(lock(&t).is_some_and(|lock| lock.locked));
@@ -200,7 +211,7 @@ fn the_lock_breaks_when_its_owner_loses_sight_of_the_target() {
         assert!(was_seen, "held unseen");
         assert!(t.sim().tick() < blinded + 60, "the lock never broke");
     }
-    assert!(t.sim().tick() > blinded + crate::tuning::vision::BUILTIN.fog_delay_ticks);
+    assert_eq!(t.sim().tick(), blinded + 1, "hidden in the detector's last tick");
     assert_eq!(t.pos(2), AT + Vec2::new(east, 0.0), "where it stood, within LockRange");
     t.step();
     assert_eq!(current(&t), None);

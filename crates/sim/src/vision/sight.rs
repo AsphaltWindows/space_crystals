@@ -153,7 +153,7 @@ pub(super) fn sight_point(x: u32, y: u32) -> Vec2 {
 
 /// Whether one of `discs` meets the segment from `from` to `to`.
 #[inline]
-fn blocked(discs: &[Disc], from: Vec2, to: Vec2) -> bool {
+pub(super) fn blocked(discs: &[Disc], from: Vec2, to: Vec2) -> bool {
     discs.iter().any(|disc| disc.meets(from, to))
 }
 

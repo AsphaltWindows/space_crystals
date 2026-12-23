@@ -215,7 +215,7 @@ fn a_random_game_around_the_doorways_keeps_every_invariant() {
     let mut t = TestSim::new(scenario);
     let producers = [ObjectId(2), ObjectId(3), ObjectId(4), ObjectId(9)];
     // A seed whose game has many stalls in the doorways, as the checks at the end need.
-    let mut rng = Rng::from_seed(0xd08a);
+    let mut rng = Rng::from_seed(0xd092);
     let mut out = Vec::new();
     let (mut waits, mut in_doorways) = (0u32, 0u32);
     for tick in 1..=3000u32 {

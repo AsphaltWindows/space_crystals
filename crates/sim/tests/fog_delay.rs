@@ -29,9 +29,16 @@ fn move_to(at: Vec2) -> OrderKind {
 }
 
 /// Whether one of `player`'s sources sees object `id` now: a tile under its box is Visible, and not only for the
-/// fog delay. (A box only touching a tile's edge doesn't cover it, as for vision.)
+/// fog delay, or one of the player's objects has the object's edge within its SightRange, on level ground with no
+/// smoke (`core/vision.md > Visible > Objects seen by their edge`). (A box only touching a tile's edge doesn't cover
+/// it, as for vision.)
 fn in_sight(t: &TestSim, player: PlayerId, id: u32) -> bool {
-    let (lo, hi) = Shape::of(t.sim().object(ObjectId(id)).unwrap()).bounds();
+    let shape = Shape::of(t.sim().object(ObjectId(id)).unwrap());
+    let reached = |o: &sc_sim::Object| shape.distance_to(o.pos) <= o.kind.def().sight_range * 64.0;
+    if t.sim().objects().any(|o| o.owner == Some(player) && reached(o)) {
+        return true;
+    }
+    let (lo, hi) = shape.bounds();
     let span = |lo: f32, hi: f32| {
         let first = (lo / 64.0).floor() as i32;
         first..=((hi / 64.0).ceil() as i32 - 1).max(first)
@@ -77,9 +84,9 @@ fn lost(t: &TestSim, n: u32) -> bool {
 
 /// The acceptance's a scout walks past hidden enemies, and they stay visible (selectable, targetable) for 16 ticks
 /// after its sight leaves them, then not. Player 1's Peacekeeper walks east along row 5; player 2's units stand 4 rows
-/// off its way, in the fog. Each is Visible from the first tick the scout's sight reaches its tile to the
-/// `FOG_DELAY_TICKS`-th after it left, and only then: `Sim::is_visible`, which the client's selection asks, and the
-/// gate's verdict on an Attack on it agree tick by tick. Auto-targeting is off: nobody shoots.
+/// off its way, in the fog. Each is Visible from the first tick the scout's sight reaches its tile or its edge to the
+/// `FOG_DELAY_TICKS`-th after it left both, and only then: `Sim::is_visible`, which the client's selection asks, and
+/// the gate's verdict on an Attack on it agree tick by tick. Auto-targeting is off: nobody shoots.
 #[test]
 fn a_scout_walking_past_leaves_them_visible_for_the_fog_delay() {
     let mut t = ScenarioBuilder::new(&open(40, 12)).start();
@@ -170,14 +177,15 @@ fn handover(distance: f32, order: OrderKind) -> Handover {
 
 /// Chasing an enemy at the edge of sight doesn't drop to the last-seen position on a one-tick gap: Attack and Follow
 /// keep their target through the fog delay, 0.5 s. Across the distances [`handover`] tries, the gap between the scout's
-/// sight leaving the Guard's tile and the chaser's own reaching it runs from none to more than the delay. While it
-/// lasts at most `FOG_DELAY_TICKS`, the Guard stays Visible all through it, and neither an Attack nor a Follow loses
-/// it: with no delay, each of those gaps would have ended the order. A longer gap keeps the Guard the target for the
-/// delay's 16 ticks, and loses it in the tick after: the order ends there, and the chaser stops where it is.
+/// sight leaving the Guard (its tile, then its edge) and the chaser's own reaching its edge runs from none to more than
+/// the delay. While it lasts at most `FOG_DELAY_TICKS`, the Guard stays Visible all through it, and neither an Attack
+/// nor a Follow loses it: with no delay, each of those gaps would have ended the order. A longer gap keeps the Guard
+/// the target for the delay's 16 ticks, and loses it in the tick after: the order ends there, and the chaser stops
+/// where it is.
 #[test]
 fn a_short_gap_in_sight_keeps_the_attack_and_the_follow() {
     let (mut shortest, mut longest) = (Tick::MAX, 0);
-    for distance in (472..=548).step_by(2) {
+    for distance in (504..=580).step_by(2) {
         for order in [
             OrderKind::Attack(ObjectId(1)),
             OrderKind::Move(Target::Object(ObjectId(1))),
@@ -215,14 +223,17 @@ fn a_short_gap_in_sight_keeps_the_attack_and_the_follow() {
 }
 
 /// The fog delay keeps only tiles that were in sight, so it leaks nothing (`> Fog delay`). Player 1's Peacekeeper
-/// attacks player 2's, 6.8 grid units ahead at the edge of its sight, which runs east as fast as it: the target steps
+/// attacks player 2's, which stands on the east half of a tile at the edge of its sight: the tile's centre 7 grid units
+/// off (its SightRange, the boundary included), the target's centre 20 su east of it, so the target's near edge (half
+/// its 24 su Silhouette nearer) lies 8 su beyond its sight: its tile shows it, its edge doesn't
+/// (`core/vision.md > Visible > Objects seen by their edge`). The target runs east as fast as the Peacekeeper: it steps
 /// onto a tile ahead that no source of player 1's has seen yet, so it is out of sight at once, and the attack ends in
 /// the next tick, the Peacekeeper standing where it is. The delay smooths what leaves sight, not a target running ahead
 /// of it.
 #[test]
 fn a_target_stepping_onto_a_tile_never_seen_is_lost_at_once() {
     let mut t = ScenarioBuilder::new(&open(48, 12)).start();
-    let start = centre(4, 5) + Vec2::new(6.8 * 64.0, 0.0);
+    let start = centre(11, 5) + Vec2::new(20.0, 0.0);
     t.without_auto_targeting()
         .spawn_unit_at(1, ObjectKind::Peacekeeper, P1, centre(4, 5))
         .spawn_unit_at(1, ObjectKind::Peacekeeper, P2, start)

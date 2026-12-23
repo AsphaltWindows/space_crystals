@@ -14,6 +14,7 @@
 use sc_sim::orders::{Auto, Behaviour};
 use sc_sim::testing::{ScenarioBuilder, TestSim, at_reach};
 const IDLE_LEASH_GU: f32 = sc_sim::tuning::orders::BUILTIN.idle_leash_gu;
+const FOG_DELAY_TICKS: Tick = sc_sim::tuning::vision::BUILTIN.fog_delay_ticks;
 use sc_sim::{
     Command, DebugCommand, MoveGoal, MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, Shape,
     SimEvent, SpawnAt, Target, TargetView, Tick, TilePos, Vec2, gu,
@@ -220,10 +221,11 @@ fn an_attack_on_a_structure_the_fog_covers_ends_and_may_be_ordered_again() {
 
 /// For AttackMove, when the attack completes by the target's being lost, the unit resumes its leg (`>
 /// AttackMovingToLocation` 3). A Guard attack-moves east and goes after an unarmed Drone ahead of it, in its sight but
-/// out of its Range; the Drone vanishes into the fog (set far off), and the Guard lets go of it at once and walks on
-/// along its leg. Set back on its way, within its Range, the Drone is taken again and fought; the Guard then goes on to
-/// its destination. (Out of its Range, the reach rule judges it once it has moved, `orders::reach`,
-/// `attack_move_reach.rs`.)
+/// out of its Range; the Drone vanishes into the fog (set far off), stays seen for the fog delay after its edge left
+/// the Guard's sight (`core/vision.md > Visible > Objects seen by their edge`), and the Guard lets go of it in the tick
+/// after and walks on along its leg. Set back on its way, within its Range, the Drone is taken again and fought; the
+/// Guard then goes on to its destination. (Out of its Range, the reach rule judges it once it has moved,
+/// `orders::reach`, `attack_move_reach.rs`.)
 #[test]
 fn an_attack_move_resumes_its_leg_and_takes_the_target_again_in_range() {
     let to = v(2400.0, 300.0);
@@ -238,10 +240,13 @@ fn an_attack_move_resumes_its_leg_and_takes_the_target_again_in_range() {
     }
     assert_eq!(engaged(&t, 1), Some(id(2)));
     assert!(gap(&t, 1, 2) > gu(3.0), "out of Range: it goes after it");
-    // Set off where the owner's last sight didn't reach, it is out of sight for the behaviour in the same tick.
+    // Set off where the owner's sight doesn't reach, its edge leaves that sight in the teleport's tick, and the fog
+    // delay's last tick is `FOG_DELAY_TICKS` − 1 after it.
     let tick = t.sim().tick();
     teleport(&mut t, tick + 1, 2, v(2900.0, 1400.0));
-    t.run(1);
+    let (hidden, _) = until_lost(&mut t, 2);
+    assert_eq!(hidden, tick + 1 + FOG_DELAY_TICKS, "seen for the fog delay");
+    t.step();
     assert!(!seen(&t, 2));
     assert_eq!(engaged(&t, 1), None, "let go of");
     assert_eq!(target(&t, 1), None);
@@ -324,12 +329,13 @@ fn an_idle_unit_stops_where_its_target_left_sight_and_takes_it_again_within_its_
 }
 
 /// Detour (`movement::round`, `Mover::go_round`): a unit chasing its target, queueing behind a unit of its owner that
-/// stands attacking the same target, goes round the row that unit stands in. Its target lost from sight in the middle
-/// of the detour ends the Attack there too: the unit stops where it is, and the rest of the detour goes with its path
-/// (`Mover::detour_end` back to 0). Player 1's Peacekeeper 2 stands in range of player 2's Guard (1) and attacks it, in
-/// the middle of a row of six more on Hold (4 to 9, auto-targeting off: they don't fire, and nor does the Guard);
-/// Peacekeeper 3, behind the row, is ordered to attack the Guard too. Once it is on its way round the row, the Guard
-/// vanishes into the fog (set far off).
+/// stands attacking the same target, goes round the row that unit stands in. Its target lost from sight ends the Attack
+/// there too: the unit stops where it is, and any detour goes with its path (`Mover::detour_end` back to 0). Player 1's
+/// Peacekeeper 2 stands in range of player 2's Guard (1) and attacks it, in the middle of a row of six more on Hold (4
+/// to 9, auto-targeting off: they don't fire, and nor does the Guard); Peacekeeper 3, behind the row, is ordered to
+/// attack the Guard too. Once it is on its way round the row, the Guard vanishes into the fog (set far off): it stays
+/// seen for the fog delay after its edge left every Peacekeeper's sight (`core/vision.md > Visible > Objects seen by
+/// their edge`), the Attacks going after it that long, and is lost in the tick after.
 #[test]
 fn a_target_lost_in_the_fog_ends_a_detour_round_friends_where_the_unit_is() {
     // The Guard's edge is at x 1208; Peacekeeper 2's at 1388, 180 su off, within its Range (192). Peacekeeper 3 can't
@@ -357,11 +363,16 @@ fn a_target_lost_in_the_fog_ends_a_detour_round_friends_where_the_unit_is() {
     }
     assert_eq!(t.status(3), MoveStatus::Moving);
     assert!(!attack_ticks(&t, 2).is_empty(), "Peacekeeper 2 fires");
-    let there = pos(&t, 3);
     let tick = t.sim().tick() + 1;
     teleport(&mut t, tick, 1, v(200.0, 1300.0));
+    while seen(&t, 1) || t.sim().tick() < tick {
+        assert!(t.sim().tick() < tick + FOG_DELAY_TICKS, "seen past the fog delay");
+        t.step();
+    }
+    assert_eq!(t.sim().tick(), tick + FOG_DELAY_TICKS, "seen for the fog delay");
+    let there = pos(&t, 3);
     t.step();
-    assert!(!seen(&t, 1), "out of sight at once");
+    assert!(!seen(&t, 1), "out of sight");
     assert!(is_idle(&t, 2) && is_idle(&t, 3), "both Attacks ended");
     let mover = t.mover(3);
     assert_eq!(

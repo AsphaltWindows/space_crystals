@@ -20,7 +20,8 @@ impl Vision {
     /// same Visible tiles seen by as many of them, and the same tiles lingering until the same ticks, for every player;
     /// every Visible tile Explored; no tile lingering while a source sees it, and no delay or reveal that ends in the
     /// past or beyond its length (`Vision::fog_delay_ticks`, `Vision::reveal_ticks`); the same reveals, so none was due
-    /// to end; and the memory a fresh build makes of the same records: none dropped or refreshed, none of an object the
+    /// to end; the same objects reached by their edge, and the same lingering, none of them reached ([`super::edge`]);
+    /// and the memory a fresh build makes of the same records: none dropped or refreshed, none of an object the
     /// player owns, and the same objects in sight; no scan cast and left unstamped, and none that ends by
     /// `tick` (`super::scans`). The test harness runs it after every tick (`testing::invariants`, V1). The first
     /// difference, and where on the map (space units).
@@ -38,6 +39,7 @@ impl Vision {
             fresh.set_records(have.records().cloned());
             fresh.restore(have.lingering(), have.revealed());
             fresh.scans.restore(have.scans().copied());
+            fresh.edges.restore(have.edges.lingering());
         }
         // The smoke as this tick's phase 5f took it, with its revisions, so that the eyes compare.
         fresh.smoke = self.smoke.clone();
@@ -116,6 +118,33 @@ impl Vision {
                 return Err((at(id), message));
             }
             memory::check(have, want)?;
+            if have.edges.reached() != want.edges.reached() {
+                let message = format!(
+                    "player {player}: the eyes reach {:?} by their edge, a fresh build's {:?}",
+                    have.edges.reached(),
+                    want.edges.reached()
+                );
+                return Err((Vec2::ZERO, message));
+            }
+            for (id, end) in have.edges.lingering() {
+                let fail = |problem: String| Err((at(id), format!("player {player}: #{} {problem}", id.0)));
+                if have.edges.reached().binary_search(&id).is_ok() {
+                    return fail("lingers seen by its edge, though an eye reaches it".into());
+                }
+                if end <= tick || end > tick + tuning.fog_delay_ticks {
+                    return fail(format!(
+                        "is seen by its edge until tick {end}, outside the delay after tick {tick}"
+                    ));
+                }
+            }
+            if !have.edges.same_history(&want.edges) {
+                let message = format!(
+                    "player {player}: the objects seen by their edge that linger are {:?}, a fresh build's {:?}",
+                    have.edges.lingering().collect::<Vec<_>>(),
+                    want.edges.lingering().collect::<Vec<_>>()
+                );
+                return Err((Vec2::ZERO, message));
+            }
         }
         if !self.footprints.matches(&fresh.footprints) {
             return Err((

@@ -18,9 +18,10 @@ enum Known {
     Plated,
 }
 
-/// Patch A (1) holds 8, node 2, Drone 3 south of A; patch F (4), 5.3 grid units from where the Drone mines A: out
-/// of its sight (5 grid units, `core/vision.md`: a tile is seen when its centre is within the SightRange) and inside
-/// its search radius (6). With [`Known::Never`] a debug command places F in tick 1, else the map does. With
+/// Patch A (1) holds 8, node 2, Drone 3 south of A; patch F (4) on tile (9, 1). From where the Drone mines A, about
+/// (288, 274), F's centre lies 366 su off, inside its search radius (6 grid units, 384 su, centre to centre), and F's
+/// nearest corner 323 su off, out of its sight (5 grid units, 320 su, to the patch's edge: `core/vision.md > Visible >
+/// Objects seen by their edge`). With [`Known::Never`] a debug command places F in tick 1, else the map does. With
 /// [`Known::Plated`], player 2's plate 5 covers F. With [`Known::Remembered`] and [`Known::Plated`], a Drone of
 /// player 1's (the next id) stands beside F in tick 1 and is removed in tick 2.
 fn field(known: Known) -> TestSim {
@@ -29,14 +30,14 @@ fn field(known: Known) -> TestSim {
         .spawn(NODE, Some(P1), tile(4, 6))
         .spawn(DRONE, Some(P1), centre(4, 5));
     if known != Known::Never {
-        scenario = scenario.spawn(PATCH, None, tile(9, 2));
+        scenario = scenario.spawn(PATCH, None, tile(9, 1));
     }
     if known == Known::Plated {
-        scenario = scenario.spawn(ObjectKind::ExtractionPlate, Some(P2), tile(9, 2));
+        scenario = scenario.spawn(ObjectKind::ExtractionPlate, Some(P2), tile(9, 1));
     }
     let mut t = scenario.start();
     if known == Known::Never {
-        let at = tile(9, 2);
+        let at = tile(9, 1);
         t.debug_at(
             1,
             DebugCommand::Spawn {
@@ -49,7 +50,7 @@ fn field(known: Known) -> TestSim {
     }
     if matches!(known, Known::Remembered | Known::Plated) {
         let scout = t.sim().objects().map(|o| o.id.0).max().expect("objects") + 1;
-        t.spawn_unit_at(1, DRONE, P1, TilePos::new(9, 3).center());
+        t.spawn_unit_at(1, DRONE, P1, TilePos::new(9, 2).center());
         t.debug_at(2, DebugCommand::Remove { id: id(scout) });
     }
     t

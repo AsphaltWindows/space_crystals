@@ -18,6 +18,8 @@ use super::indicators::drawn_vertices;
 use super::*;
 use KeyCode::{Escape, KeyC, ShiftLeft};
 
+const FOG_DELAY_TICKS: sc_sim::Tick = sc_sim::tuning::vision::BUILTIN.fog_delay_ticks;
+
 const P1: PlayerId = PlayerId(1);
 
 /// Bare ground in the world view, away from every object.
@@ -175,7 +177,8 @@ fn the_rally_point_shows_while_the_barracks_is_selected() {
 }
 
 /// A rally point on an enemy unit shows red around it while player 1 sees it; once the enemy is out of sight the sim
-/// resets the rally point, and the marker goes.
+/// resets the rally point, and the marker goes. Set far off, the enemy stays seen for the fog delay after its edge left
+/// every eye of player 1's (`core/vision.md > Visible > Objects seen by their edge`).
 #[test]
 fn an_enemy_unit_rally_point_goes_when_the_enemy_leaves_sight() {
     let mut app = production_game(0, 0);
@@ -191,7 +194,7 @@ fn an_enemy_unit_rally_point_goes_when_the_enemy_leaves_sight() {
         pos: Vec2::new(3900.0, 2900.0),
     };
     submit(&mut app, P1, Command::Debug(away));
-    updates(&mut app, 2);
+    updates(&mut app, 2 + FOG_DELAY_TICKS as usize);
     assert_eq!(rally(&app, 15), None);
     assert_eq!((shown(&app), drawn_vertices(&mut app)), (vec![], 0), "the marker goes");
 }

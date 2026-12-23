@@ -1,12 +1,14 @@
 //! One player's vision (`core/vision.md > Vision`): the state of each of its tiles, the counts of its sources that
-//! see each one, the tiles still Visible for the fog delay ([`super::linger`]), and the attackers revealed to it
-//! ([`super::reveal`]). [`super::Vision`] keeps one per player and updates them in phase 5f.
+//! see each one, the tiles still Visible for the fog delay ([`super::linger`]), the attackers revealed to it
+//! ([`super::reveal`]) and the objects it sees by their edge ([`super::edge`]). [`super::Vision`] keeps one per
+//! player and updates them in phase 5f.
 
 use std::collections::BTreeMap;
 
 use glam::Vec2;
 
 use super::VisibilityState;
+use super::edge::Edges;
 use super::hidden::{Hiding, PlayerSet};
 use super::linger::Linger;
 use super::memory::Memory;
@@ -104,6 +106,9 @@ pub struct PlayerVision {
     pub(super) haze: Vec<u32>,
     /// The objects hidden from the player that its detectors reveal to it ([`super::detection`]), ascending. Derived.
     pub(super) detected: Vec<ObjectId>,
+    /// `> Visible > Objects seen by their edge`: the objects its eyes reach by their edge (derived), and those still
+    /// seen for the fog delay (history: hashed and serialized while there is one), [`super::edge`].
+    pub(super) edges: Edges,
 }
 
 impl PlayerVision {
@@ -124,6 +129,7 @@ impl PlayerVision {
             scans: Scans::default(),
             haze: Vec::new(),
             detected: Vec::new(),
+            edges: Edges::default(),
         }
     }
 
@@ -246,11 +252,22 @@ impl PlayerVision {
     /// How the player sees the object `id` whose box is `lo..hi` (space units, `combat::object_box`), hidden from the
     /// players `hiding` says (its [`Hiding`]). Never Visible while it is hidden from the player, whatever its tiles: at
     /// most Explored then, the state of the place. Otherwise Visible while it is revealed to the player
-    /// (`core/vision.md > Attacks from outside vision`, [`super::reveal`]), else the best state among the tiles the box
-    /// overlaps ([`PlayerVision::box_state`]), the fog delay included. The one question whether the player sees an
-    /// object: the behaviours, combat, the command gate, the records and the client's sight all ask it, through
-    /// [`PlayerVision::object_state`] or with the box and the [`Hiding`] they hold.
+    /// (`core/vision.md > Attacks from outside vision`, [`super::reveal`]) or one of its eyes reaches its edge, the
+    /// fog delay included (`core/vision.md > Visible > Objects seen by their edge`, [`super::edge`]), else the best
+    /// state among the tiles the box overlaps ([`PlayerVision::box_state`]), the fog delay included. The one question
+    /// whether the player sees an object: the behaviours, combat, the command gate, the records and the client's sight
+    /// all ask it, through [`PlayerVision::object_state`] or with the box and the [`Hiding`] they hold.
     pub fn object_box_state(&self, id: ObjectId, lo: Vec2, hi: Vec2, hiding: Hiding) -> VisibilityState {
+        match self.tiles_object_box_state(id, lo, hi, hiding) {
+            VisibilityState::Visible => VisibilityState::Visible,
+            _ if !hiding.hides_from(self.id) && self.edges.sees(id) => VisibilityState::Visible,
+            state => state,
+        }
+    }
+
+    /// [`PlayerVision::object_box_state`] by the tiles and the reveals alone, without the edge: how the player's tiles
+    /// show the object, as the client draws a structure (`core/vision.md > Visible > Objects seen by their edge`).
+    pub fn tiles_object_box_state(&self, id: ObjectId, lo: Vec2, hi: Vec2, hiding: Hiding) -> VisibilityState {
         if hiding.hides_from(self.id) {
             self.box_state(lo, hi).min(VisibilityState::Explored)
         } else if self.is_revealed(id) {
@@ -258,6 +275,18 @@ impl PlayerVision {
         } else {
             self.box_state(lo, hi)
         }
+    }
+
+    /// [`PlayerVision::tiles_object_box_state`] of `object`, as [`PlayerVision::object_state`] takes its box.
+    pub fn tiles_object_state(&self, object: &Object) -> VisibilityState {
+        let (lo, hi) = self.map_box(object);
+        self.tiles_object_box_state(object.id, lo, hi, self.hiding(object))
+    }
+
+    /// Whether one of the player's eyes reaches object `id` by its edge, or did within the fog delay
+    /// ([`super::edge`]). For views and tests; everything else asks [`PlayerVision::object_box_state`].
+    pub fn sees_edge(&self, id: ObjectId) -> bool {
+        self.edges.sees(id)
     }
 
     /// Whether the player sees `object` now ([`PlayerVision::object_state`]).
@@ -307,8 +336,8 @@ impl PlayerVision {
         }
     }
 
-    /// Phase 5f of `tick`, after the sources: the tiles whose fog delay ends turn Explored, and the reveals that end
-    /// are over.
+    /// Phase 5f of `tick`, after the sources: the tiles whose fog delay ends turn Explored, and the reveals and the
+    /// objects' delays ([`super::edge`]) that end are over.
     pub(super) fn expire(&mut self, tick: Tick) {
         let Self {
             linger, dirty, flips, ..
@@ -318,6 +347,7 @@ impl PlayerVision {
             flips.push(i);
         });
         self.reveals.retain(|_, &mut end| end > tick);
+        self.edges.expire(tick);
     }
 
     /// `core/vision.md > Starting exploration`: every tile Explored, as a game that starts explored has
@@ -361,8 +391,8 @@ impl PlayerVision {
         self.scans.list()
     }
 
-    /// Whether `other` has the same history: the Explored tiles, the tiles that linger, the reveals, the records and
-    /// the scans.
+    /// Whether `other` has the same history: the Explored tiles, the tiles that linger, the reveals, the records, the
+    /// scans and the objects seen by their edge that linger.
     pub(super) fn same_history(&self, other: &PlayerVision) -> bool {
         self.id == other.id
             && self.explored == other.explored
@@ -370,6 +400,7 @@ impl PlayerVision {
             && self.reveals == other.reveals
             && self.records().eq(other.records())
             && self.scans == other.scans
+            && self.edges.same_history(&other.edges)
     }
 
     /// A source's stamp went from `old` to `new` (both ascending), in phase 5f of `tick`: only the tiles in one of
@@ -401,8 +432,8 @@ impl PlayerVision {
 }
 
 impl StateHash for PlayerVision {
-    /// The history: the Explored tiles, the records (the memory's only state), the tiles that linger, the reveals and
-    /// the scans. The rest is derived from the objects, or output.
+    /// The history: the Explored tiles, the records (the memory's only state), the tiles that linger, the reveals, the
+    /// scans and the objects seen by their edge that linger. The rest is derived from the objects, or output.
     fn hash(&self, h: &mut StateHasher) {
         let PlayerVision {
             id,
@@ -419,6 +450,7 @@ impl StateHash for PlayerVision {
             scans,
             haze: _,
             detected: _,
+            edges,
         } = self;
         id.hash(h);
         h.len(explored.words.len());
@@ -439,6 +471,11 @@ impl StateHash for PlayerVision {
         if !scans.is_empty() {
             h.tag(1);
             scans.hash(h);
+        }
+        // Likewise while an object lingers.
+        if edges.lingers() {
+            h.tag(2);
+            edges.hash(h);
         }
     }
 }

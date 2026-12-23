@@ -25,7 +25,8 @@
 //!   nothing: a Shadebringer parked in its own smoke, or driven back into it, too, though not one laying it as it
 //!   drives, whose smoke is laid clear of its centre (`crate::patches::lay_point`); any other sees no tile whose sight point is in smoke or whose segment to the eye meets smoke
 //!   ([`sight::stamp`]). An object is seen by its tiles as ever, so one past a wall is unseen, and one at the smoke's
-//!   edge is seen by a clear tile it stands on. A reveal isn't sight
+//!   edge is seen by a clear tile it stands on, or by its edge where the segment to it is clear ([`edge`]). A reveal
+//!   isn't sight
 //!   ([`reveal`]), so smoke doesn't block it; a Scan has no viewpoint, so smoke blocks it only for the tiles inside it
 //!   ([`scans`]). For display only, each player also has the smoke's haze ([`smoke`], [`PlayerVision::in_haze`]).
 //! - **Update** (incremental stamps): each source keeps the tiles it stamped and its [`Eye`], everything the stamp
@@ -42,8 +43,11 @@
 //!   5a see last tick's visibility (`docs/movement.md > 4`). The shots of 5e reveal their attackers ([`reveal`]) on
 //!   top of it, for the next tick.
 //! - **Objects** ([`PlayerVision::object_state`], [`PlayerVision::object_box_state`]): an object counts as seen while
-//!   it is revealed, or when any tile it covers is Visible; it covers the tiles its silhouette box (a unit) or
-//!   footprint (a structure or resource) overlaps. Every question whether a player sees an object comes there.
+//!   it is revealed, while one of the player's eyes reaches its edge or did within the fog delay ([`edge`],
+//!   `core/vision.md > Visible > Objects seen by their edge`: measured after the detectors, the walk's objects
+//!   looked up in a grid by each eye), or when any tile it covers is Visible; it covers the tiles its silhouette box
+//!   (a unit) or footprint (a structure or resource) overlaps. Every question whether a player sees an object comes
+//!   there.
 //!   An object hidden from the player ([`hidden`]: an owned underground structure, for every
 //!   player but its owner) is never seen, whatever its tiles.
 //! - **Memory** ([`memory`], `core/vision.md > Explored`: structures and resources show in their last-known state):
@@ -57,6 +61,7 @@
 
 mod check;
 pub mod detection;
+mod edge;
 pub mod hidden;
 pub mod linger;
 mod memory;
@@ -85,6 +90,7 @@ use crate::patches::Patches;
 use crate::tech_effects::TechEffects;
 use crate::units::{Tick, TilePos};
 
+use edge::EdgeGrid;
 pub use hidden::{Hiding, PlayerSet, hidden_from};
 use memory::Footprints;
 pub use memory::LastKnown;
@@ -172,6 +178,8 @@ pub struct Vision {
     /// The detectors in the world, as phase 5f last found them ([`detection`]): the objects', then the scans'. Derived
     /// from the objects and the scans.
     detectors: Vec<detection::Detector>,
+    /// The grid the eyes look up the objects they reach by their edge in ([`edge`]). Scratch.
+    edge_grid: EdgeGrid,
     /// Every player sees every tile ([`Vision::see_all`]), so that a vision built afresh sees them too
     /// ([`Vision::check`]). Derived from the game's options (`SimConfig::full_vision`).
     all_seen: bool,
@@ -202,6 +210,7 @@ impl Vision {
             footprints: Footprints::new(width, height),
             smoke: Smoke::new(width, height),
             detectors: Vec::new(),
+            edge_grid: EdgeGrid::default(),
             all_seen: false,
         }
     }
@@ -231,14 +240,14 @@ impl Vision {
             .map_or(VisibilityState::Unexplored, |p| p.state(tile))
     }
 
-    /// How `player` sees `object` ([`PlayerVision::object_state`]): Visible while it is revealed, else the best state
-    /// among the tiles it covers.
+    /// How `player` sees `object` ([`PlayerVision::object_state`]): Visible while it is revealed or seen by its edge,
+    /// else the best state among the tiles it covers.
     pub fn object_state(&self, player: PlayerId, object: &Object) -> VisibilityState {
         self.player(player)
             .map_or(VisibilityState::Unexplored, |p| p.object_state(object))
     }
 
-    /// Whether `player` sees `object` now: it is revealed, or a tile it covers is Visible.
+    /// Whether `player` sees `object` now: it is revealed, seen by its edge ([`edge`]), or a tile it covers is Visible.
     pub fn sees(&self, player: PlayerId, object: &Object) -> bool {
         self.player(player).is_some_and(|p| p.sees(object))
     }
@@ -293,6 +302,7 @@ impl Vision {
     {
         let objects = objects.into_iter();
         let all = objects.clone();
+        let measured = objects.clone();
         self.detectors.clear();
         let mut old = std::mem::take(&mut self.sources).into_iter().peekable();
         let mut kept = Vec::with_capacity(old.len());
@@ -335,6 +345,7 @@ impl Vision {
         self.step_scans(tick);
         self.scan_detectors();
         self.detect(map, all);
+        self.see_edges(map, measured, tick);
         let changes = self.footprints.finish(footprints);
         for player in &mut self.players {
             player.expire(tick);
@@ -564,6 +575,7 @@ impl StateHash for Vision {
             footprints: _,
             smoke: _,
             detectors: _,
+            edge_grid: _,
             all_seen: _,
         } = self;
         h.len(players.len());

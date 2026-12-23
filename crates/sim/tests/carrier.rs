@@ -18,6 +18,7 @@ use ObjectKind::{
 };
 
 const P1: PlayerId = PlayerId(1);
+const FOG_DELAY_TICKS: Tick = sc_sim::tuning::vision::BUILTIN.fog_delay_ticks;
 const P2: PlayerId = PlayerId(2);
 /// Player 1's Carrier in [`hangar`].
 const CARRIER: ObjectId = ObjectId(1);
@@ -640,7 +641,9 @@ fn the_enemy_dying_mid_stream_stops_it() {
     assert_eq!(aboard(&t), talons(6)[2..]);
 }
 
-/// The enemy leaving its owner's sight mid-stream stops it the same way.
+/// The enemy leaving its owner's sight mid-stream stops it the same way, once it is out of sight: set far off, it stays
+/// seen for the fog delay after its edge left the Carrier's sight (`core/vision.md > Visible > Objects seen by their
+/// edge`), and the stream goes on through that delay's last tick, the teleport's tick and `FOG_DELAY_TICKS` more.
 #[test]
 fn the_enemy_leaving_sight_mid_stream_stops_it() {
     let (mut t, enemy) = facing_an_enemy(6);
@@ -648,10 +651,12 @@ fn the_enemy_leaving_sight_mid_stream_stops_it() {
     assert_eq!(launches.len(), 2);
     let away = Vec2::new(3600.0, 1800.0);
     t.debug_at(t.sim().tick() + 1, DebugCommand::SetPosition { id: enemy, pos: away });
+    let lingered = step_launches(&mut t, FOG_DELAY_TICKS + 1);
+    assert!(!t.sim().is_visible(P1, t.sim().object(enemy).unwrap()), "out of sight");
     let launches = step_launches(&mut t, 160);
     assert!(launches.is_empty(), "{launches:?}");
     assert!(launch_over(&t, CARRIER));
-    assert_eq!(aboard(&t), talons(6)[2..]);
+    assert_eq!(aboard(&t), talons(6)[2 + lingered.len()..]);
 }
 
 /// A launch queued behind a move on an enemy Talon that then boards its own Carrier: the launch keeps naming it held off

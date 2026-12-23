@@ -31,6 +31,7 @@ mod light_vehicle_numbers;
 #[path = "radar/main.rs"]
 mod radar;
 mod remembered_targets;
+mod seen_by_edge;
 mod shields;
 #[path = "shroud/main.rs"]
 mod shroud;

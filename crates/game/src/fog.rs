@@ -119,7 +119,7 @@ fn toggle_fog(actions: Res<ActionState>, sim: Res<SimRes>, playback: Option<Res<
     }
 }
 
-/// Hides the visual of every object the local player doesn't see ([`Sight::sees`]): on Explored tiles too, where
+/// Hides the visual of every object the local player doesn't draw ([`Sight::draws`]): on Explored tiles too, where
 /// the records show instead (`object_render::remembered`). Visuals of a headless app have no `Visibility` until this
 /// gives them one.
 fn hide_unseen_objects(
@@ -129,7 +129,7 @@ fn hide_unseen_objects(
 ) {
     let seen = sight.get();
     for (entity, visual, visibility) in &mut visuals {
-        let shown = sight.sim.object(visual.0).is_some_and(|o| seen.sees(o));
+        let shown = sight.sim.object(visual.0).is_some_and(|o| seen.draws(o));
         let wanted = if shown {
             Visibility::Inherited
         } else {

@@ -36,8 +36,6 @@ const STEP: &str = "
 
 /// The objects of [`step`], by id.
 const SNIPER_HALF: f32 = 12.0; // half a Gunner's Silhouette, su
-/// The sniper's edge this far inside the victim's acquisition reach.
-const INSIDE_SU: f32 = 0.0;
 const VICTIM: u32 = 1;
 const SNIPER: u32 = 2;
 
@@ -45,11 +43,12 @@ fn centre(x: i32, y: i32) -> Vec2 {
     TilePos::new(x, y).center()
 }
 
-/// A victim's centre on level 0, 396 su west of the sniper's: the sniper's tile lies beyond the sight of a unit of
-/// SightRange 7 there (6 grid units, 384 su, up to level 1), and a Guard's edge (18 su from its centre) within the
-/// sniper's attack.
+/// A victim's centre on level 0, 400 su west of the sniper's: the sniper's edge, [`SNIPER_HALF`] nearer, lies 388 su
+/// off, beyond the sight of a unit of SightRange 7 there (6 grid units, 384 su, up to level 1; it is measured to the
+/// edge, `core/vision.md > Visible > Objects seen by their edge`), and a victim's edge at least 16 su from its centre
+/// (a Guard's 18 su) within the sniper's attack (6 grid units down).
 fn below() -> Vec2 {
-    Vec2::new(centre(14, 2).x - 396.0, centre(14, 2).y)
+    Vec2::new(centre(14, 2).x - 400.0, centre(14, 2).y)
 }
 
 /// Player 1's `victim` stands at `at` on level 0; player 2's Gunner, the sniper, on tile (14, 2), level 1, out of
@@ -177,22 +176,17 @@ fn a_revealed_attacker_can_be_ordered_as_a_target() {
     assert!(t.sim().object(ObjectId(VICTIM)).unwrap().pos.x > from.x, "up the ramp");
 }
 
-/// A unit's auto-targeting can pick an attacker while it is revealed. Player 1's idle Rocketman (24 × 24 su, Range and
-/// SightRange 7, so its reach passes its sight) stands with the sniper's edge 384 su from its centre, at its
-/// acquisition reach (its Range, 6 grid units up to level 1, from its centre, the boundary included) but with the
-/// sniper's tile, 396 su off, beyond its sight there (6 grid units); the sniper's attack reaches its edge, 384 su off.
-/// It doesn't acquire the sniper until the sniper, which acquired it, fires: then it does, in the next tick.
+/// A unit's auto-targeting can pick an attacker while it is revealed. Player 1's idle Hand of Heaven (Range 14 and
+/// SightRange 7, so its reach passes its sight, as a unit's whose Range is its SightRange can't; Silhouette 64 × 40 su,
+/// its edge at least 20 su from its centre) stands at [`below`]: the sniper's edge lies beyond its sight but within its
+/// acquisition reach (its Range part, 13 grid units up to level 1), and the sniper's attack reaches its edge. It
+/// doesn't acquire the sniper until the sniper, which acquired it, fires: then it does, in the next tick.
 #[test]
 fn auto_targeting_picks_a_revealed_attacker() {
-    // The sniper's edge lies INSIDE_SU within the Rocketman's reach up to level 1 (its Range part, beyond its sight
-    // part).
-    let reach = acquisition_reach_on(ObjectKind::Rocketman, Elevation::Level(0), Elevation::Level(1));
+    let reach = acquisition_reach_on(ObjectKind::HandOfHeaven, Elevation::Level(0), Elevation::Level(1));
     let sniper_edge = centre(14, 2).x - SNIPER_HALF;
-    let mut t = step(
-        ObjectKind::Rocketman,
-        Vec2::new(sniper_edge - (reach - INSIDE_SU), centre(9, 2).y),
-        true,
-    );
+    assert!(sniper_edge - below().x <= reach, "the sniper's edge within its reach");
+    let mut t = step(ObjectKind::HandOfHeaven, below(), true);
     let auto = |t: &TestSim| t.sim().object(ObjectId(VICTIM)).unwrap().orders.as_ref().unwrap().auto;
     while !shot(&t) {
         assert!(t.sim().tick() < 100, "the sniper never fired");

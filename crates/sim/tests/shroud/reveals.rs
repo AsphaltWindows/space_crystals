@@ -1,8 +1,9 @@
 //! What an absorbed hit reveals (`factions/cults/units/disciple.md > Spells > Shroud`, Reveals;
 //! `core/vision.md > Attacks from outside vision`).
 //!
-//! The games are played on [`step`]: player 1's Disciple channels on low ground in the west, with player 1's Militant
-//! under its cloud, and player 2 fires at the Militant from the high ground in the east, beyond player 1's sight.
+//! The games are played on [`step`]: player 1's Disciple channels on low ground in the west, with another of player
+//! 1's units under its cloud, and player 2 fires at that unit from the high ground in the east, beyond player 1's
+//! sight.
 
 use sc_sim::TilePos;
 const REVEAL_TICKS: sc_sim::Tick = sc_sim::tuning::vision::BUILTIN.reveal_ticks;
@@ -25,8 +26,8 @@ fn centre(x: i32, y: i32) -> SpawnAt {
     SpawnAt::Point(TilePos::new(x, y).center())
 }
 
-/// The objects of the games, by id: player 1's Disciple on tile (7, 4) and Militant on (9, 4), 128 su east of it,
-/// under its cloud; player 2's attacker, on the high ground.
+/// The objects of the games, by id: player 1's Disciple and the unit under its cloud, the victim; player 2's attacker,
+/// on the high ground.
 const DISCIPLE_ID: u32 = 1;
 const VICTIM: u32 = 2;
 const ATTACKER: u32 = 3;
@@ -43,18 +44,21 @@ fn sees(t: &TestSim, player: PlayerId, id: u32) -> (bool, bool) {
     (t.sim().is_visible(player, o), revealed)
 }
 
-/// Player 1's Disciple channels from tick 1 on tile (5, 4); its Militant stands at x 532, 180 su east of it, inside the
-/// cloud (radius 3 grid units); player 2's Gunner on tile (14, 4) of the high ground, 6.2 grid units from the Militant,
-/// out of player 1's sight there (the Disciple's reaches 5 grid units up to level 1, the Militant's 6), but its attack
-/// reaches 6 grid units down (Range 5, one more from the height). Player 2 also owns an Extraction Plate, on a patch on
-/// tile (7, 5), under the cloud south-east of the Disciple: a building of its own with no sight
+/// Player 1's Disciple channels from tick 1 on tile (5, 4); a second Disciple of player 1's, the victim, stands at
+/// x 532, 180 su east of it, inside the cloud (radius 3 grid units); player 2's Gunner on tile (14, 4) of the high
+/// ground, 396 su from the victim. Sight and attack are measured from the centre to the other's edge, 12 su nearer for
+/// either (`core/vision.md > Visible > Objects seen by their edge`): the Gunner's edge, 384 su off, lies out of player
+/// 1's sight (a Disciple's reaches 5 grid units, 320 su, up to level 1; a Militant's 6 would reach it), while its
+/// attack reaches the victim's edge, 6 grid units down (Range 5, one more from the height). Player 2 also owns an
+/// Extraction Plate, on a patch on tile (7, 5), under the cloud south-east of the Disciple: a building of its own with
+/// no sight
 /// (`factions/gdo/economy.md > ExtractionPlate`: "SightRange - 0") that a release hits. The Gunner's sight, 8 grid
 /// units down to level 0, doesn't reach the Disciple's tile either, so player 2 doesn't see the Disciple.
 fn shot_into_the_cloud() -> TestSim {
     let mut t = quiet(
         step(Faction::Gdo)
             .spawn(DISCIPLE, Some(P1), centre(5, 4))
-            .spawn(MILITANT, Some(P1), SpawnAt::Point(glam::Vec2::new(532.0, 288.0)))
+            .spawn(DISCIPLE, Some(P1), SpawnAt::Point(glam::Vec2::new(532.0, 288.0)))
             .spawn(ObjectKind::Gunner, Some(P2), centre(14, 4))
             .spawn(ObjectKind::CrystalPatch, None, SpawnAt::Tile(TilePos::new(7, 5)))
             .spawn(ObjectKind::ExtractionPlate, Some(P2), SpawnAt::Tile(TilePos::new(7, 5)))
@@ -69,8 +73,8 @@ fn shot_into_the_cloud() -> TestSim {
 }
 
 /// An unseen enemy shoots a unit standing under a Shroud cloud: the defender sees the attacker for 1.5 s, although the
-/// damage is buffered. The Gunner fires once at the Militant and is stopped: its shot goes whole into the buffer,
-/// the Militant untouched, and player 1 sees the Gunner, revealed, at the end of the shot's tick and the
+/// damage is buffered. The Gunner fires once at the victim and is stopped: its shot goes whole into the buffer,
+/// the victim untouched, and player 1 sees the Gunner, revealed, at the end of the shot's tick and the
 /// `REVEAL_TICKS` − 1 after it, and then not: the release 16 ticks after the shot doesn't renew the reveal.
 #[test]
 fn an_absorbed_shot_reveals_its_unseen_attacker_for_1_5_s() {
@@ -117,7 +121,8 @@ fn the_release_reveals_nobody() {
     }
 }
 
-/// Whether a direct shot, a projectile or an area hit: player 2's Hand of Heaven on tile (21, 4) of the high ground, 12
+/// Whether a direct shot, a projectile or an area hit: player 1's Disciple channels on tile (7, 4), its Militant on
+/// (9, 4), 128 su east of it, under its cloud; player 2's Hand of Heaven on tile (21, 4) of the high ground, 12
 /// grid units off and far out of player 1's sight, fires a missile at the ground under the Militant and is stopped. Its
 /// blast lands on the Militant only, into the buffer; player 1 doesn't see the Hand of Heaven while the missile flies,
 /// and sees it, revealed, from the tick the blast is absorbed for `REVEAL_TICKS` (a blast reveals its attacker when its

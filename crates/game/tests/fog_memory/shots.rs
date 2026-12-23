@@ -277,11 +277,12 @@ const P3: PlayerId = PlayerId(3);
 /// In a three-player game, a revealed enemy shoots a third player's unit hidden in the fog, and only the part of the
 /// shot inside the player's vision is drawn. Player 2's Peacekeeper on the high ground (15, 2) shoots player 1's on
 /// (10, 2), from beyond player 1's sight, and is revealed to player 1: player 1 sees that shot from the fog edge, the
-/// east edge of tile (14, 2), a tenth of the way. Then it shoots player 3's Peacekeeper on the high ground (13, 5),
-/// which player 1 doesn't see (4.2 grid units up to level 1, beyond its 4): player 1 sees the shot only over tile (13,
-/// 4), the one tile of its path that player 1's unit sees (3.6 grid units), from three quarters of the way to five
-/// sixths, neither where the shooter stands nor where the target does. Player 3, whose unit sees the shooter, sees the
-/// whole shot.
+/// east edge of tile (14, 2), a tenth of the way. Then it shoots player 3's unit on the high ground, 4 su south of the
+/// centre of tile (13, 5), which player 1 doesn't see: its edge lies 4.02 grid units from player 1's unit, up to level
+/// 1, beyond its 4 (`core/vision.md > Visible > Objects seen by their edge`). Player 1 sees the shot only over tile
+/// (13, 4), the one tile of its path that player 1's unit sees (3.6 grid units), from three quarters of the way to
+/// 40/49 (where the path, 196 su south over its length, leaves row 4, 160 su south of the shooter), neither where the
+/// shooter stands nor where the target does. Player 3, whose unit sees the shooter, sees the whole shot.
 #[test]
 fn a_revealed_attackers_shot_at_a_third_players_hidden_unit_shows_only_over_your_vision() {
     let mut scenario = ScenarioBuilder::new(STEP_TALL).build();
@@ -291,7 +292,16 @@ fn a_revealed_attackers_shot_at_a_third_players_hidden_unit_shows_only_over_your
     debug(&mut app, DebugCommand::SetAutoTargeting { on: false });
     spawn_kind(&mut app, VICTIM, P1, 10, 2);
     shooter(&mut app, P2, 15, 2);
-    spawn_kind(&mut app, VICTIM, P3, 13, 5);
+    let third_at = SpawnAt::Point(centre(13, 5) + Vec2::new(0.0, 4.0));
+    debug(
+        &mut app,
+        DebugCommand::Spawn {
+            kind: VICTIM,
+            owner: Some(P3),
+            at: third_at,
+            orientation: Default::default(),
+        },
+    );
     app.update();
     let (own, attacker, third) = (ObjectId(1), ObjectId(2), ObjectId(3));
     {
@@ -323,7 +333,7 @@ fn a_revealed_attackers_shot_at_a_third_players_hidden_unit_shows_only_over_your
     assert_eq!(spans.len(), 1, "{spans:?}");
     let (start, end) = spans[0];
     assert!(
-        start == 0.75 && (end - 5.0 / 6.0).abs() < 1e-6,
+        start == 0.75 && (end - 40.0 / 49.0).abs() < 1e-6,
         "over tile (13, 4) only: {spans:?}"
     );
     assert_eq!(
