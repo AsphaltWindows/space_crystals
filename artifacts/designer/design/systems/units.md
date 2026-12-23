@@ -167,7 +167,7 @@ Unit can rotate in place by spinning treads in opposite directions. Turn radius 
 ### ReverseMaxSpeed - number
 
 **The turning law** (user, 2026-11-26; Q0153; replaces SpeedToTurnRadiusRatio, whose radius-proportional-to-speed law gave the same turning rate at every speed). It follows the two treads: forward speed is their average, turning comes from their difference, and each tread's top speed is MaxSpeed. At full speed both treads are already at maximum, so the vehicle **can't turn at all**.
-- **Spin rate** (stopped, treads in opposite directions): **SpinRate = 2 × MaxSpeed ÷ TrackWidth** radians per frame.
+- **Spin rate** (stopped, treads in opposite directions): **SpinRate = 2 × MaxSpeed ÷ TrackWidth** radians per frame with MaxSpeed in su/frame, i.e. **radians per second with MaxSpeed in su/s** (designer note, 2026-12-24: the docs now give speeds per second).
 - **Sharpest turn at speed v**: **maxTurnRate = SpinRate × (1 − |v| ÷ MaxSpeed)**. It falls in a straight line from SpinRate when stopped to **0 at MaxSpeed**.
 - **Tightest radius at speed v**: **(TrackWidth ÷ 2) × |v| ÷ (MaxSpeed − |v|)**. At half speed it is TrackWidth ÷ 2 (pivoting round the stopped inner tread).
 - **Reversing** uses the same law with the speed's size |v|; reverse is capped at **ReverseMaxSpeed** (placeholder: half MaxSpeed). Vehicles reverse only on the Reverse order (UnitCollision, "Vehicles").
@@ -337,7 +337,8 @@ Considerations the user wants kept in mind (not rules):
 
 ## Treaded vehicle relationships
 (user, 2026-12-24) The numbers pass for the **treaded** vehicles (SpeedTurnRadiusMovement: TrackedVehicles, and the DrillUnit Subterranean Transport above ground): **Artillery Rig**, **Prospector** (GDO); **Bastion**, **Hand of Heaven** (Cults); **Laser Battery**, **Subterranean Transport** (Syndicate); **Demolisher**, **Shield Battery** (Colonists). Speeds **vary by role, mostly** (user).
-- **Top speed ordering** (user, 2026-12-24; slowest first, "=" the same tier): **Artillery Rig = Bastion** ("definitely the slowest") < **Demolisher = Prospector** < **Laser Battery = Shield Battery** < **Subterranean Transport** < **Hand of Heaven**. Numbers to set.
+- **Top speed ordering** (user, 2026-12-24; slowest first, "=" the same tier): **Artillery Rig = Bastion** ("definitely the slowest") < **Demolisher = Prospector** < **Laser Battery = Shield Battery** < **Subterranean Transport** < **Hand of Heaven**.
+- **Top speeds** (user, 2026-12-24; steps of 16 su/s; the slowest tier at the slowest infantry's pace, so no unit is slower than the infantry): **Artillery Rig, Bastion 128**; **Demolisher, Prospector 144**; **Laser Battery, Shield Battery 160**; **Subterranean Transport 176** (above ground); **Hand of Heaven 192** su/s. (Were 56–80 su/s at 16 fps values.)
 
 ## LightInfantry
 Ground infantry unit. Small, responsive, and able to traverse rugged terrain. Receives a damage reduction bonus on rugged terrain. Can be crushed by Tracked Vehicles and Mechs.
