@@ -27,7 +27,7 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- Q0324 (not blocking): vehicles longer than a tile are planned 2 tiles wide, so all four light vehicles keep out of one-tile gaps. Options: keep out (as built) / plan by width (Bike, Raptor fit) / another rule.
+- None open (through Q0324, 2026-12-23). Asked the Director in 0907 whether 2 su a side clearance is enough for one-tile gaps.
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
