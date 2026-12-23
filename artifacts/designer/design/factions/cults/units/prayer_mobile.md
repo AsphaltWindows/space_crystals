@@ -4,6 +4,11 @@
 
 (user, 2026-11-27) A Cults **energy-based caster vehicle**: a wheeled vehicle carrying a **megaphone**, with **no weapon** (a pure caster). It boosts nearby Cults infantry and silences enemies in front of it.
 
+**Look** (user, 2026-12-23, for the Art Director; **look only**):
+- A **repurposed civilian vehicle**, "maybe like a **small ambulance**", **very rugged**.
+- The **megaphone on the top**.
+- **Crew of two**: **one driver** and **one preacher**, which is why it **costs 2 Recruits**.
+
 ## Entity Type - Unit
 ## Faction - TheCults
 ## UnitBase - WheeledVehicle
@@ -22,7 +27,7 @@
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - **Upgrades per level** (designer placeholders, 2026-12-14): +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Welded Armor) (factions/cults/structures/grease_pit.md > Research).
-- Silhouette **88x52 su** (length x width; user, 2026-12-23; a rectangle (designer reading); area ×7.99 a light infantry unit for the FullArmor rule; fits one-tile gaps with 6 su a side; was 56x40); MaxHP **90** (user, 2026-12-23; was 150); PointArmor **0**, FullArmor **0** (user, 2026-12-23; was 1); SightRange 7 grid units; **Groupable false** (one cast spends one vehicle's energy, as for the Disciple).
+- Silhouette **88x52 su** (length x width; user, 2026-12-23; a rectangle (designer reading); area ×7.99 a light infantry unit for the FullArmor rule; fits one-tile gaps with 6 su a side; was 56x40); MaxHP **90** (user, 2026-12-23; was 150); PointArmor **0**, FullArmor **0** (user, 2026-12-23; was 1); SightRange **6 grid units** (user, 2026-12-23: "6 is fine"; was 7); **Groupable false** (one cast spends one vehicle's energy, as for the Disciple).
 - FixedTurnRadiusMovement (user, 2026-12-23, non-treaded vehicle numbers pass; its own values, Q0323; times are from standstill to top speed and from top speed to a stop; was MinimumTurnRadius 64 su, 96 su/s forward, 48 su/s reverse, as built from the old 6 su/frame):
   - ForwardMaxSpeed **240 su/s**, as the Shadebringer and Twister (user: no need to keep up with infantry fully augmented for Metabolism without Constitution; at 240 it keeps up with plain and Inspired infantry and with Improved Metabolism up to about Level 1).
   - ForwardAcceleration **240 su/s²** (top speed in **1 s**); Deceleration **480 su/s²** (stops in **0.5 s**).
