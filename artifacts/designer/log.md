@@ -3377,3 +3377,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0967: Warden drag 4/s accepted; movement complete. Torpedo proposal (150/48 su, 3 s, range 6 min 2, 384 su/s) pending.
 - 2026-12-24 0968: Warden torpedo 100 / 48 su every 1.5 s.
 - 2026-12-24 0969: Warden torpedo speed 728.
+- 2026-12-24 0970: Warden torpedo phases Aim 0.25 / Firing 0.0625 / Cooldown 0.59375 / Reload 0.59375.
