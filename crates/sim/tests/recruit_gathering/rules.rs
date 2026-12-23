@@ -7,10 +7,10 @@ use super::*;
 /// (`factions/cults/structures/storage.md`). Two Recruits side by side in the gap between a Storage and two patches: on
 /// one patch they mine it together, and on a patch each they unload at the Storage in the same ticks. The patch has no
 /// occupancy, and the Storage no line. (On a patch each they start on a tile's centre, and their stops fall exactly on
-/// the two reaches: a round trip of 24 frames, 1.33 Space Crystals per second each, where the design's has 22. Each leg
-/// starts with a turn about, its first stride going sideways, and six more strides from a standing start cover exactly
-/// the 24 su (`systems/units.md > StrideMovement`): 7 ticks where the formula has 6. An 800-tick window holds 33 or 34
-/// of its trips. On one patch they bring 1.23 each, 92% of that: they meet at the patch's face, and a walker closes to
+/// the two reaches: a round trip of 50 ticks, 1.28 Space Crystals per second each: 32 of mining, 4 of unloading and
+/// two legs of 7 ticks, each a turn about in place and the 24 su in strides of 7.2 su a tick off a standing start
+/// (`systems/units.md > StrideMovement`): at least 4 ticks of stride and at most 4 more of turning, so a trip of 44 to
+/// 52 ticks. On one patch they bring 1.23 each, 92% of that: they meet at the patch's face, and a walker closes to
 /// contact before it steps aside, `systems/units.md > Ground Collision`.)
 #[test]
 fn recruits_mine_one_patch_together_and_unload_together() {
@@ -52,9 +52,9 @@ fn recruits_mine_one_patch_together_and_unload_together() {
         let each = income(&t, SETTLED, 1616) / 2.0;
         // On one patch they meet at its face: 92% of a patch each.
         let least = if patches[0] == patches[1] { 0.91 } else { 0.95 };
-        assert!(each > least * 64.0 / 54.0, "{patches:?}: {each} per second each");
+        assert!(each > least * 64.0 / 50.0, "{patches:?}: {each} per second each");
         if patches[0] != patches[1] {
-            assert!((each - 64.0 / 54.0).abs() < 0.03, "a trip of 54 frames: {each}");
+            assert!((each - 64.0 / 50.0).abs() < 0.03, "a trip of 50 ticks: {each}");
         }
     }
 }

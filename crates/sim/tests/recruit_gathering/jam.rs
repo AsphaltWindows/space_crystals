@@ -40,7 +40,7 @@
 use super::*;
 
 /// One Recruit alone a tile from the Storage (`trips`): a load of 2 every 54 ticks, Space Crystals per second.
-const ALONE: f32 = 64.0 / 54.0;
+const ALONE: f32 = 64.0 / 50.0;
 
 /// The focused repro (module docs): four Recruits on one patch a tile from the Storage starve one another by turns.
 /// Three work it with none 10 seconds without a delivery. Of four, one goes the jam check's 10 seconds without one

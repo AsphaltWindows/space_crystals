@@ -205,9 +205,10 @@ fn soak(patches: u32, drones: u32, spread: bool) -> Soak {
 
 /// The Colonists' four starting Drones (`factions/colonists/economy.md > Starting Conditions`) on the reference field,
 /// for 5 minutes: nobody is in anybody's way for long. Every Drone delivers at least once every 30 s, and the income is
-/// that of four Drones each on a patch of its own: 1.75 Space Crystals per second and Drone with DragMovement and the
-/// current numbers (a trip of 73 ticks), a little less for the patches farther from the node. Measured: 6.91 either
-/// way. The design's table has 6.9 for the four (its 0:00).
+/// that of four Drones each on a patch of its own: 8 Space Crystals in a trip of 132 ticks, 1.94 per second and Drone
+/// with DragMovement and the current numbers, 7.76 for the four, a little less for the patches farther from the node.
+/// A measure, 7.68 either way, pinned from 7.5 to 7.9: the design's Economy Targets are a playtest reference whose
+/// check is closed (`factions/gdo/economy.md > Economy Targets`), so nothing here is compared with them.
 #[test]
 fn four_drones_gather_for_five_minutes_without_a_hitch() {
     for spread in [false, true] {
@@ -216,7 +217,7 @@ fn four_drones_gather_for_five_minutes_without_a_hitch() {
         field.t.run_until(SOAK_TICKS);
         let soak = field.measure(SETTLED);
         assert!(soak.worst_gap <= DELIVERY_GAP, "spread {spread}: {soak:?}");
-        assert!((6.6..=7.2).contains(&soak.per_second), "spread {spread}: {soak:?}");
+        assert!((7.5..=7.9).contains(&soak.per_second), "spread {spread}: {soak:?}");
         assert_eq!((soak.idle, field.crystals()), (0, before), "spread {spread}: {soak:?}");
     }
 }
@@ -232,7 +233,7 @@ fn four_drones_gather_for_five_minutes_without_a_hitch() {
 /// - No Space Crystal is lost or made, every Drone still has its job, no state names an object that is gone, and the
 ///   invariants hold in the crowd (`TestSim`, every tick).
 #[test]
-#[ignore = "fails at 32 frames a second: 24 Drones dealt out give 28.99 a second, under the 31 asserted"]
+#[ignore = "fails: 24 Drones sent by one right-click give 31.46 a second, but one goes 1760 ticks without a delivery, over the 30 s asserted"]
 fn the_soak_of_24_drones_keeps_every_drone_delivering() {
     for spread in [false, true] {
         let mut field = Field::reference(24, spread);
@@ -254,7 +255,6 @@ fn the_soak_of_24_drones_keeps_every_drone_delivering() {
 /// smaller one did (under hard collision the income fell from 10 Drones on, and to nothing with 24). 2 Drones a patch
 /// give at least 23 per second (25.3 measured; ≈25 with 16), and 24 Drones 31 (31.4; module docs).
 #[test]
-#[ignore = "fails at 32 frames a second: 24 Drones give 28.99 a second, under the 31 asserted"]
 fn the_income_of_the_reference_field_grows_with_its_drones_up_to_saturation() {
     let mut last = 0.0;
     for drones in [4, 8, 12, 16, 20, 24] {

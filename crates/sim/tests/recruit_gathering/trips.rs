@@ -3,26 +3,26 @@
 
 use super::*;
 
-/// The design's formula at a gap of `tiles` between the patch and the Storage (walk = gap − 24 − 16 su, at 4 su per
-/// frame): the round trip, frames.
+/// The design's trip at a gap of `tiles` between the patch and the Storage (`factions/cults/units/recruit.md >
+/// Gathering > Expected throughput`): 1.625 s at a gap of 1 tile, 52 ticks, and each further tile adds 64 su of walk
+/// each way at 144 su/s, 4.5 su a tick.
 fn formula(tiles: u32) -> f32 {
-    let walk = (64 * tiles - 24 - 16) as f32;
-    2.0 * walk * TICKS_PER_SECOND as f32 / 64.0 + (MINING + DROP_OFF) as f32
+    52.0 + 2.0 * 64.0 * (tiles - 1) as f32 / 4.5
 }
 
-/// One Recruit's trip as measured, ticks at 32 a second, at gaps of 1, 2 and 3 tiles: 16 of mining, 4 of unloading
+/// One Recruit's trip as measured, ticks at 32 a second, at gaps of 1, 2 and 3 tiles: 32 of mining, 4 of unloading
 /// and two legs. A Recruit walks in strides from a standing start, and each leg starts by turning about in place
-/// (`systems/units.md > StrideMovement > Rules`, Turning): a leg is 14 to 17 ticks at a gap of 1 where the formula
-/// has 12. 1.19, 0.53 and 0.35 Space Crystals per second.
-const TRIP: [Tick; 3] = [54, 120, 184];
+/// (`systems/units.md > StrideMovement > Rules`, Turning): a leg of 7 ticks at a gap of 1, then 64 su more a leg at
+/// 4.5 su a tick, 14 ticks and a stride's rounding: 50, 80 and 110 ticks. 1.28, 0.80 and 0.58 Space Crystals per
+/// second.
+const TRIP: [Tick; 3] = [50, 80, 110];
 
-/// The single-Recruit rates against the formula's 1.45, 0.59 and 0.37 Space Crystals per second at gaps of 1, 2 and 3
-/// tiles. Measured: 8.3%, 10.0% and 4.4% under: the formula counts no turn at either end of a leg. All within the
-/// tolerance of `factions/cults/economy.md > Economy check`; the checks' band stays at 16%.
+/// The single-Recruit rates against the design's 1.23, 0.80 and 0.59 Space Crystals per second at gaps of 1, 2 and 3
+/// tiles. Measured: 4.0% over, 0.5% over and 1.0% under. All within the tolerance of `factions/cults/economy.md >
+/// Economy check`; the checks' band stays at 16%.
 #[test]
-#[ignore = "fails at 32 frames a second: a trip at a gap of 1 tile is 54 ticks, 18.5% under the formula, outside the 16% band (the turn at each end of a leg costs more of the shorter trip)"]
 fn one_recruits_rate_follows_the_formula_at_gaps_of_one_to_three_tiles() {
-    let table = [1.45, 0.59, 0.37];
+    let table = [1.23, 0.8, 0.59];
     for (i, &trip) in TRIP.iter().enumerate() {
         let tiles = i as u32 + 1;
         let (mut t, _) = face_at_work(1, tiles as i32, 1, 0);
@@ -60,7 +60,7 @@ fn one_recruits_rate_follows_the_formula_at_gaps_of_one_to_three_tiles() {
     }
 }
 
-/// One trip, phase by phase, at a gap of 1 tile: MiningDuration 16 frames within MiningReach of the patch, then the
+/// One trip, phase by phase, at a gap of 1 tile: MiningDuration 32 ticks within MiningReach of the patch, then the
 /// load of 2 as the mining ends; DropOffDuration 4 frames within DropOffReach of the Storage's edge, then the bank
 /// (`economy::gathering`, by the recipe timing).
 #[test]
@@ -88,8 +88,8 @@ fn a_recruit_mines_for_16_frames_and_unloads_for_4() {
     assert!(gap_to(&t, 1) <= REACH, "within DropOffReach of the Storage's edge");
     assert_eq!(
         unloading - (began + MINING - 1),
-        14,
-        "the leg: it turns about in place and sets off with its stride at its first step"
+        8,
+        "the leg: 21 su (64 - 27 - 8 - 8) in three steps of 7.2 su after its turn about, the first tick's step beside it"
     );
     assert_eq!((bank(&t), load(&t, 3)), (LOAD, LOAD));
     t.run(DROP_OFF - 1);

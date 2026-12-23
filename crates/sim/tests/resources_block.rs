@@ -61,9 +61,13 @@ fn units_path_around_a_crystal_field() {
     // Around the field's south end, which lies 6 tiles south of the straight line.
     assert!(path.iter().any(|p| p.y > 9.0 * SU_PER_GU), "it went around the end");
     let arrival = path.iter().position(|p| p.distance(centre(15, 3)) < 1.0).unwrap() + 1;
+    // The straight 10 grid units take 640 su at the Peacekeeper's MaxSpeed of 144 su/s
+    // (`factions/gdo/units/peacekeeper.md`
+    // > UnitBaseAttributes): 4.44 s, 142 ticks. The way round is longer.
+    let straight = (10.0 * SU_PER_GU / 144.0 * TICKS_PER_SECOND as f32) as usize;
     assert!(
-        arrival > 10 * TICKS_PER_SECOND as usize,
-        "slower than the straight 10 s: {arrival}"
+        arrival > straight,
+        "slower than the straight {straight} ticks: {arrival}"
     );
 }
 

@@ -67,14 +67,14 @@ fn level_3_wants_a_shrine_then_is_queued_and_completes() {
     assert_eq!(t.sim().next_tech(P1, constitution), None, "the line is done");
 }
 
-/// Level 3's amounts on Recruits (MaxHP 45, Damage 3, MaxSpeed 4) at both lines' Level 2, then Improved Metabolism
+/// Level 3's amounts on Recruits (MaxHP 45, Damage 3, MaxSpeed 4.5) at both lines' Level 2, then Improved Metabolism
 /// Level 3, then Enhanced Constitution Level 3:
-/// - Improved Metabolism, −3/+6 then −4/+8: full at 15/15, capped at its new MaxHP, 5/5; at Level 3 it moves at 4.4,
+/// - Improved Metabolism, −3/+6 then −4/+8: full at 15/15, capped at its new MaxHP, 5/5; at Level 3 it moves at 9.9,
 ///   2.2 times its base speed, and its Damage is −1, so each of its hits on a Plain Recruit does the minimum, 0.5
 ///   (`systems/combat.md > MinimumDamage`). One hurt to 4 or below keeps its HP, below the new 5.
-/// - Enhanced Constitution, +6/−3 then +8/−4: 105/105 to 125/125, still full, moving at 0.8, 40% of its base speed;
+/// - Enhanced Constitution, +6/−3 then +8/−4: 105/105 to 125/125, still full, moving at 1.8, 40% of its base speed;
 ///   one hurt keeps its damage, its HP 20 up.
-/// - Both: +3/+3 (75/75), then +2/+5 (65/65, capped), then +4/+4: 85/85, full, at 3.2.
+/// - Both: +3/+3 (75/75), then +2/+5 (65/65, capped), then +4/+4: 85/85, full, at 7.2, 1.6 times its base speed.
 #[test]
 fn level_3_amounts_follow_on_every_unit_with_its_augmentation() {
     let (mut t, _) = staffed(6);
@@ -113,7 +113,7 @@ fn level_3_amounts_follow_on_every_unit_with_its_augmentation() {
     assert_eq!(hp(&t, both), (65.0, 65.0));
     assert_eq!(hp(&t, ec), (105.0, 105.0), "the other line's");
     let (speed, damage) = speed_and_damage(&t, im);
-    assert!(near(speed, 4.4) && near(speed / 2.0, 2.2), "{speed}");
+    assert!(near(speed, 9.9) && near(speed / 2.0, 4.95), "{speed}");
     assert_eq!(damage, -1.0);
 
     grant(&mut t, &[EC3]);
@@ -122,10 +122,10 @@ fn level_3_amounts_follow_on_every_unit_with_its_augmentation() {
     assert_eq!(hp(&t, both), (85.0, 85.0));
     assert_eq!(hp(&t, im), (5.0, 5.0));
     let (speed, damage) = speed_and_damage(&t, ec);
-    assert!(near(speed, 0.8) && near(speed / 2.0, 0.4), "{speed}");
+    assert!(near(speed, 1.8) && near(speed / 2.0, 0.9), "{speed}");
     assert_eq!(damage, 11.0);
     let (speed, damage) = speed_and_damage(&t, both);
-    assert!(near(speed, 3.2), "{speed}");
+    assert!(near(speed, 7.2), "{speed}");
     assert_eq!(damage, 7.0);
 
     // The Improved Metabolism Recruit strikes a Plain Recruit of player 2's: each hit does the minimum.

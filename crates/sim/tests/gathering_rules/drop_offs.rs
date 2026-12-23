@@ -76,16 +76,17 @@ fn drones_on_their_way_back_to_a_node_that_goes_turn_to_the_nearest_other_at_onc
 /// the new node in the next tick's behaviours.
 #[test]
 fn a_node_destroyed_in_combat_reassigns_the_drone_returning_to_it_in_the_tick_it_dies() {
-    // Patch 1; node 2 far south of it, which Drone 4 is set to deliver to, and node 3 west; player 2's Peacekeepers
+    // Patch 1; node 2 far south of it (33 grid units: at up to 6 su a tick the Drone is still on its way back when
+    // the node dies), which Drone 4 is set to deliver to, and node 3 west; player 2's Peacekeepers
     // 5 to 8 south of node 2, and its Generator 9, which keeps it in the game.
-    let mut builder = flat(24, 24)
+    let mut builder = flat(24, 40)
         .faction(P1, Faction::Colonists)
         .spawn(PATCH, None, tile(10, 2))
-        .spawn(NODE, Some(P1), tile(10, 19))
+        .spawn(NODE, Some(P1), tile(10, 35))
         .spawn(NODE, Some(P1), tile(2, 4))
         .spawn(DRONE, Some(P1), centre(10, 4));
     for x in [9, 10, 11, 12] {
-        builder = builder.spawn(ObjectKind::Peacekeeper, Some(P2), centre(x, 22));
+        builder = builder.spawn(ObjectKind::Peacekeeper, Some(P2), centre(x, 38));
     }
     let mut t = builder.spawn(ObjectKind::Generator, Some(P2), tile(20, 20)).start();
     t.without_auto_targeting()

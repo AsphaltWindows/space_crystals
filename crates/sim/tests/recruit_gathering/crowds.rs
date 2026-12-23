@@ -5,13 +5,12 @@
 use super::*;
 
 /// One Recruit alone at a gap of 1 and of 2 tiles (`trips`): Space Crystals per second.
-const ALONE: [f32; 2] = [64.0 / 54.0, 64.0 / 120.0];
+const ALONE: [f32; 2] = [64.0 / 50.0, 64.0 / 80.0];
 
 /// The longest a Recruit of a crowd goes without a load where five share one face a tile from the Storage, or ten a
 /// field, with the contact step: 20 seconds, twice [`JAM`]. A Recruit blocked on the face leaves it by a whole width
-/// (`docs/movement.md > 6.3`) and comes back, where it would shuffle a step: measured, 205 and 267 ticks at most.
-/// Nobody stops for good; crowding a face is the player's to sort out. Placeholder (Q0277): with strides a long side's
-/// six need it too (`recruits_mining_a_patch_facing_a_long_side_use_three_lanes`); it stays until the design's answer.
+/// (`docs/movement.md > 6.3`) and comes back, where it would shuffle a step: measured, 565, 347 and 315 ticks at most.
+/// Crowding a face is the player's to sort out. Placeholder (Q0277): it stays until the design's answer.
 const CROWD_WAIT: Tick = 2 * JAM;
 
 /// Five minutes of `t`: the income once settled, and the jam check for every one of `recruits`: none goes `wait`
@@ -28,30 +27,29 @@ fn five_minutes(mut t: TestSim, recruits: &[u32], what: &str, wait: Tick) -> f32
 }
 
 /// 4 and 5 Recruits on one 2-tile face. Two patches face the Storage's 2-tile face; the Recruits are dealt to them in
-/// turn. At a gap of 1 tile four work at 4.59 Space Crystals per second, 86% of four alone (4.94, 100%, before the
-/// turn by the fastest sequence), and five at 4.97, 74.5% of five alone (4.65); at 2 tiles, 2.12 (99%) and 2.56 (96%).
-/// A walker closes to contact before it steps aside (`systems/units.md > Ground Collision`). Each leg starts by turning
-/// about in place (`systems/units.md > StrideMovement > Rules`, Turning), which costs a lone Recruit less than the
-/// loop did but leaves four side by side in one another's way more at 1 tile. Moving a Storage one tile closer gains
-/// 0.62 per Recruit with four (the design's ~0.86, from its formula, which counts no turns). Placeholder (Q0277): the
-/// bounds are what strides give, below the design's figures; they stay until the design's answer.
+/// turn. At a gap of 1 tile four work at 5.09 Space Crystals per second, 99.4% of four alone (5.12), and five at 5.05,
+/// 78.9% of five alone (6.40); at 2 tiles, 3.17 (99.1%) and 3.03 (75.7%): the fifth Recruit adds almost nothing, and
+/// goes up to 565 and 347 ticks without a load. A walker closes to contact before it steps aside
+/// (`systems/units.md > Ground Collision`). Moving a Storage one tile closer gains 0.48 per Recruit with four, where
+/// the
+/// design's trips of 1.23 and 0.80 Space Crystals per second alone differ by 0.43 (`factions/cults/units/recruit.md >
+/// Gathering > Expected throughput`). Placeholder: the bounds are what strides give; they stay until the
+/// design's answer.
 #[test]
-#[ignore = "fails at 32 frames a second: the gain of a Storage a tile closer is 0.6603 per Recruit with four, just over the pinned band's 0.66 (the legs' turns cost more of the shorter trip)"]
 fn four_and_five_recruits_on_one_two_tile_face_work_without_a_jam() {
     let mut incomes = Vec::new();
     for gap in [1, 2] {
         for count in [4, 5] {
             let (t, recruits) = face_at_work(count, gap, 2, 0);
-            let wait = if (count, gap) == (5, 1) { CROWD_WAIT } else { JAM };
+            let wait = if count == 5 { CROWD_WAIT } else { JAM };
             let income = five_minutes(t, &recruits, &format!("{count} Recruits, {gap} tiles"), wait);
             let full = count as f32 * ALONE[gap as usize - 1];
             println!("{count} Recruits, a gap of {gap}: {income:.2} of {full:.2} Space Crystals per second");
-            // Four at 1 tile bring 86.1% of four alone; five 74.5%; four at 2 tiles 99.5%; five 96.0%.
+            // Four at 1 tile bring 99.4% of four alone; five 78.9%; four at 2 tiles 99.1%; five 75.7%.
             let least = match (count, gap) {
-                (4, 1) => 0.85,
                 (4, _) => 0.98,
-                (5, 1) => 0.74,
-                _ => 0.95,
+                (5, 1) => 0.77,
+                _ => 0.74,
             };
             assert!(
                 income >= least * full && income <= 1.01 * full,
@@ -62,8 +60,8 @@ fn four_and_five_recruits_on_one_two_tile_face_work_without_a_jam() {
     }
     let closer = (incomes[0] - incomes[2]) / 4.0;
     assert!(
-        (0.58..=0.66).contains(&closer),
-        "{closer} per Recruit, the design's ~0.86"
+        (0.45..=0.51).contains(&closer),
+        "{closer} per Recruit, the design's 0.43"
     );
 }
 

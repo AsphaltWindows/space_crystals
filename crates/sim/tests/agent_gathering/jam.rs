@@ -178,7 +178,7 @@ fn four_agents_coming_along_the_wall_keep_delivering() {
 ///
 /// It prints the measurements of `docs/playtest/m4.md > Known issues`.
 #[test]
-#[ignore = "fails at 32 frames a second: the layout (sideways, 1 GU, 5 Agents) now has an Agent wait 2891 ticks, outside WAITS (a different jam outcome, not a tick count)"]
+#[ignore = "fails: six Agents sideways at 1 grid unit, a layout of WAITS, bring 2.13 Space Crystals per second, under the OVERSATURATED floor"]
 fn the_income_never_stops_and_no_agent_goes_a_minute_without_delivering() {
     let (mut stops, mut waits) = (Vec::new(), Vec::new());
     for layout in layouts() {
