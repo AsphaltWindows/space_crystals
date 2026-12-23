@@ -193,6 +193,8 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
   - **Guard:** a heavier power pack, for his bulk and slower walk.
 - **Never name the Shadebringer's reference aircraft in a prompt** (0920 names a real bomber's nose for the cab). Describe it instead: an enclosed cab, windows set into the body's skin, no canopy.
 
+- **A new or changed design goes through orthographic views before Blender** (the user, 2026-12-23, after five model rounds of the painting's head missed it: "It looks like the agents are struggling to replicate the shape in blender that seems obvious to me from just looking at the image"). Don't skip the views step, even when the change looks small, such as a part redone after a painting.
+
 ## Provisional stage (look development only, until the asset contract exists)
 
 `art/studies/0001_faction_identity/stage.py`:
