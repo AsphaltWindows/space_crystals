@@ -318,6 +318,10 @@ Considerations the user wants kept in mind (not rules):
 - **Damage** (user, 2026-12-22): **Seeker 5 per bullet** (can't miss), one every **0.5 s** (the Militant's phases with Reload 6/32 s; 10 per second); **Raptor: homing area damage, 30 over a 24 su radius**, one missile every **1.75 s** (Aim 0.375, Firing 0.125, Cooldown 0.25, Reload 1.0); **Assault Bike: non-homing area damage, 80 over its 48 su blast every 2 s, with a quite short Aim** (the mortar); **Lancer: ramps per uninterrupted hit, 1, 2, 3, …, no cap, one hit every 0.75 s**.
 - **Range** (user, 2026-12-22; grid units, on the infantry ladder, systems/units.md > Infantry relationships > Base range and speed tiers > Ranges): **Assault Bike 6** (as the Slinger (Missile); still longer than the Grenadier's 5) > **Raptor 5** (as the Grenadier and Gunner) > **Seeker 4** (as the Guard and the Rifle forms) > **Lancer 2** (as the Agent; it must close in).
 
+## Non-treaded vehicle relationships
+(user, 2026-12-23) The numbers pass for the remaining **non-treaded** ground vehicles, the **Twister** (GDO), **Prayer-mobile** (Cults), **Shadebringer** (Syndicate) and **Warden** (Colonists), done **one unit at a time** (Shadebringer first), against the light vehicles' values (Light vehicle relationships).
+- **Shadebringer** movement (factions/syndicate/units/shadebringer.md > Placeholder stats): top speed **240 su/s**, halfway between the fastest infantry (192) and the slowest light vehicles (288); top speed in 0.8 s; stops in 0.5 s; reverse 160 su/s in 0.5 s; turning radius **128 su**, a little larger than the Raptor's.
+
 ## LightInfantry
 Ground infantry unit. Small, responsive, and able to traverse rugged terrain. Receives a damage reduction bonus on rugged terrain. Can be crushed by Tracked Vehicles and Mechs.
 
