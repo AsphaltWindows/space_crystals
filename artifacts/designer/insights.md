@@ -28,7 +28,7 @@
 
 ## Open Director Questions
 
-- Q0334 (not blocking): Raptor chasing a fleeing Peacekeeper brakes to a stop in Range and loses it each cycle (launch every 2.5 s, not 1.75). A accept / B never brake below target's away-speed / C margin covers catch-up. Also: Margin "one frame" = 1/32 s (9 su) or code's 1/16 s (18 su)?
+- Q0334 margin sub-point only: Margin 'one frame' = 1/32 s (9 su Raptor) or code's 1/16 s (18 su)? Main question answered (0948, A).
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends

@@ -3353,3 +3353,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0945: mine FullArmor by area rule (~5.4; 7.2 with Advanced Minelaying).
 - 2026-12-24 0946: mine PointArmor 8 (FullArmor ~3.6; Adv. Minelaying 12); stock/purchase/laying kept. Twister numbers pass DONE.
 - 2026-12-24 0947: mine HP 30.
+- 2026-12-24 Q0334 answered (0948): A, pursuit stop-start accepted. Margin frame length (1/32 vs 1/16 s) still to ask.
