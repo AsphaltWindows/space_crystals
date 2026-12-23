@@ -64,8 +64,9 @@ fn a_militant_with_enhanced_constitution_has_65_max_hp_and_105_at_level_2() {
 }
 
 /// Both at no research are +1 Constitution / +1 Metabolism: a Recruit of MaxHP 55, Damage 4, FiringDuration 4 (its
-/// cycle) and MaxSpeed 2.3 (a Plain one's 45, 3, 4 and 2). With Improved Metabolism at Level 2 instead (+6
-/// Metabolism / −3 Constitution), MaxHP 15, Damage 0, FiringDuration 2 and MaxSpeed 3.8: there are no
+/// cycle) and MaxSpeed 5.175 (a Plain one's 45, 3, 4 and 4.5: the Recruit's 144 su/s is 4.5 a tick, times
+/// 1.15). With Improved Metabolism at Level 2 instead (+6
+/// Metabolism / −3 Constitution), MaxHP 15, Damage 0, FiringDuration 2 and MaxSpeed 8.55 (4.5 times 1.9): there are no
 /// floors on the results.
 #[test]
 fn a_recruit_s_amounts_follow_its_augmentations() {
@@ -73,11 +74,14 @@ fn a_recruit_s_amounts_follow_its_augmentations() {
     augment(&mut t, RECRUIT, RecruitKind::Both);
     let research = t.sim().research();
     assert_eq!(object(&t, RECRUIT).increments(research), Increments::new(1, 1));
-    assert_eq!(recruit_stats(object(&t, RECRUIT), research), (Some(55.0), 4.0, 4, 2.3));
-    assert_eq!(recruit_stats(object(&t, PLAIN), research), (Some(45.0), 3.0, 4, 2.0));
+    assert_eq!(
+        recruit_stats(object(&t, RECRUIT), research),
+        (Some(55.0), 4.0, 4, 5.175)
+    );
+    assert_eq!(recruit_stats(object(&t, PLAIN), research), (Some(45.0), 3.0, 4, 4.5));
     augment(&mut t, PLAIN, RecruitKind::Metabolism);
     let l2 = levels(Level::NoResearch, Level::L2);
-    assert_eq!(recruit_stats(object(&t, PLAIN), l2), (Some(15.0), 0.0, 2, 3.8));
+    assert_eq!(recruit_stats(object(&t, PLAIN), l2), (Some(15.0), 0.0, 2, 8.55));
     assert_eq!(hp(&t, PLAIN), (35.0, 35.0), "at no research, −1 Constitution increment");
 }
 
@@ -92,22 +96,33 @@ fn armed_infantry_get_only_the_max_hp_and_the_speed() {
     for unit in [MILITANT, GUNNER, DISCIPLE] {
         let o = object(&t, unit);
         let own = o.def().unit.as_ref().expect("a unit").attack;
-        assert_eq!((o.max_hp_with(l2), o.max_speed(l2)), (Some(75.0), 2.9), "{:?}", o.kind);
+        // The Gunner's 128 su/s is 4 a tick, the others' 144 su/s 4.5, times Metabolism's 1.45.
+        let speed = if unit == GUNNER { 5.8 } else { 6.525 };
+        assert_eq!(
+            (o.max_hp_with(l2), o.max_speed(l2)),
+            (Some(75.0), speed),
+            "{:?}",
+            o.kind
+        );
         assert_eq!(combat::cycling_weapon(o, l2), own, "{:?}", o.kind);
     }
 }
 
 /// Phase 5d moves a unit at its top speed with its Augmentations': a Recruit with Improved Metabolism at no research
-/// (+2 Metabolism increments) walks 2.6 space units a tick, a Plain one 2. They walk in strides
+/// (+2 Metabolism increments) walks 5.85 space units a tick (4.5 times 1.3), a Plain one 4.5. They walk in strides
 /// (`systems/units.md > StrideMovement`), each part of a cycle covering the same share of it, the faster in less time:
-/// measured over 80 ticks, five of a Plain one's cycles and six and a half of the other's (a whole number of their
-/// half cycles, which their patterns repeat), to a grain, each facing its goal from the start, clear of the row.
+/// measured over 80 ticks, five of a Plain one's cycles of 16 ticks (72 su) and six and a half of the other's of
+/// 16 ÷ 1.3 ticks (a whole number of their half cycles, which their patterns repeat), to a grain, each facing its goal
+/// from the start, alone in its lane.
 #[test]
 fn a_recruit_with_improved_metabolism_walks_faster() {
-    let mut t = infantry();
+    // Two Recruits 400 su apart, each with a lane of 1000 su east to itself.
+    let mut t = cults(40, 12)
+        .spawn(ObjectKind::Recruit, Some(P1), point(200.0, 200.0))
+        .spawn(ObjectKind::Recruit, Some(P1), point(200.0, 600.0))
+        .start();
     augment(&mut t, RECRUIT, RecruitKind::Metabolism);
-    // The Recruit, the faster, sets off from behind the other and away from it, clear of its lane.
-    for (unit, (x, y)) in [(RECRUIT, (600.0, 500.0)), (PLAIN, (1000.0, 400.0))] {
+    for (unit, (x, y)) in [(RECRUIT, (1200.0, 200.0)), (PLAIN, (1200.0, 600.0))] {
         let (goal, from) = (Vec2::new(x, y), object(&t, unit).pos);
         t.face(unit.0, sc_sim::math::vector_angle(goal - from));
         t.order_at(next(&t), P1, &[unit], OrderKind::Move(Target::Point(goal)), false);
@@ -126,7 +141,7 @@ fn a_recruit_with_improved_metabolism_walks_faster() {
     }
     let speeds = walked.map(|sum| sum / 80.0);
     assert!(
-        (speeds[0] - 2.6).abs() < 1e-2 && (speeds[1] - 2.0).abs() < 1e-3,
+        (speeds[0] - 5.85).abs() < 1e-2 && (speeds[1] - 4.5).abs() < 1e-3,
         "{speeds:?}"
     );
 }

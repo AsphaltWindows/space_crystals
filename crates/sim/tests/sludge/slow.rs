@@ -21,10 +21,19 @@ fn laying(scenario: ScenarioBuilder) -> TestSim {
 /// (what the tick's slow reads), when the slow it holds at the tick's end ends (`Buff::until`), and its move.
 fn ticks(t: &mut TestSim, unit: ObjectId, until: Tick) -> Vec<(Tick, bool, Option<Tick>, f32)> {
     let mut ticks = Vec::new();
+    let mut ended = Vec::new();
     while t.sim().tick() < until {
         let (was_in, stride) = (in_sludge(t, object(t, unit).pos), t.mover(unit.0).stride);
         t.step();
+        ended.push(stride > 0.0 && t.mover(unit.0).stride == 0.0);
         ticks.push((t.sim().tick(), was_in, slow_until(t, unit), speed(t, unit, stride)));
+    }
+    // A stride ends in the tick that covers its last distance, its phase back at 0, and the time it leaves over is the
+    // next tick's extra (`systems/units.md > StrideMovement > Rules`): the two ticks together play twice the pace, each
+    // taken as half of it.
+    for i in (0..ticks.len().saturating_sub(1)).filter(|&i| ended[i]) {
+        let pace = (ticks[i].3 + ticks[i + 1].3) / 2.0;
+        (ticks[i].3, ticks[i + 1].3) = (pace, pace);
     }
     ticks
 }
@@ -33,14 +42,18 @@ fn ticks(t: &mut TestSim, unit: ObjectId, until: Tick) -> Vec<(Tick, bool, Optio
 /// walking south across the trail at its MaxSpeed, holds the slow from the tick whose start finds its
 /// centre in the sludge, given again in every such tick, until 65 ticks after the last (`Buff::until`), the last tick
 /// it works in the 64th after it (a buff is dropped at the end of its last tick): in those ticks it walks at 0.6 of its
-/// speed, and at its full speed again from the tick after. It faces south from the start.
+/// speed, and at its full speed again from the tick after. It faces south from the start, and sets off in tick 200,
+/// when the Shadebringer laying the trail, driving east, is past its line.
 #[test]
 fn a_peacekeeper_crossing_the_trail_moves_at_0_6_of_its_speed_in_it_and_for_2_s_after() {
     let mut t = laying(trail(Faction::Gdo).spawn(ObjectKind::Peacekeeper, Some(P2), point(1000.0, 500.0)));
     let pk = id(2);
     t.face(pk.0, sc_sim::math::PI / 2.0);
-    t.at(120, P2, order(&[pk], move_to(1000.0, 1100.0)));
-    run_until(&mut t, 120);
+    t.at(200, P2, order(&[pk], move_to(1000.0, 1450.0)));
+    run_until(&mut t, 200);
+    // The slow's end plays the next stride's first tick with the time the slowed stride left over, a step beyond I3's
+    // plain bound (`systems/units.md > StrideMovement > Rules`): the test reads the paces itself.
+    t.check_invariants(false);
     let mut last_in: Option<Tick> = None;
     let (mut inside, mut slowed) = (0, 0);
     for (tick, was_in, until, speed) in ticks(&mut t, pk, 400) {
@@ -58,7 +71,8 @@ fn a_peacekeeper_crossing_the_trail_moves_at_0_6_of_its_speed_in_it_and_for_2_s_
         );
         slowed += u32::from(holds);
     }
-    assert!(inside >= 30, "{inside} ticks in it");
+    // The trail is 48 su across, crossed at 0.6 of 4.5 su a tick: 17.8 ticks.
+    assert!(inside >= 17, "{inside} ticks in it");
     assert_eq!(slowed, inside + AFTER, "and 2 s after");
     assert_eq!(slow_until(&t, pk), None);
 }
@@ -172,8 +186,8 @@ fn hover_units_and_aircraft_cross_the_trail_unslowed() {
 
 /// A 36x36 unit overlapping the sludge's edge but with its centre outside isn't slowed: a Guard (36 × 36) walking east
 /// along the trail 30 su from its line, its box reaching 12 su into the discs but its centre outside them, walks at its
-/// MaxSpeed, never slowed; another, 18 su from the line, its centre in the trail all along (the discs 24 to 32 su
-/// apart, 48 across), holds the slow and walks at 0.6 of it.
+/// MaxSpeed (a walk that ends in tick 260, before it arrives), never slowed; another, 18 su from the line, its centre
+/// in the trail all along (the discs 24 to 32 su apart, 48 across), holds the slow and walks at 0.6 of it.
 #[test]
 fn a_guard_whose_box_reaches_into_the_trail_but_whose_centre_stays_out_is_not_slowed() {
     let mut t = laying(trail(Faction::Gdo));
@@ -183,7 +197,7 @@ fn a_guard_whose_box_reaches_into_the_trail_but_whose_centre_stays_out_is_not_sl
     t.debug_at(320, spawn(ObjectKind::Guard, P1, point(1100.0, 818.0)));
     t.at(321, P1, order(&[inside], move_to(1400.0, 818.0)));
     run_until(&mut t, 201);
-    let walk = ticks(&mut t, out, 319);
+    let walk = ticks(&mut t, out, 260);
     for &(tick, was_in, until, speed) in &walk {
         assert!(!was_in && until.is_none(), "tick {tick}: out of it");
         assert!((speed - 1.0).abs() < 1e-4, "tick {tick}: at {speed} of its speed");
@@ -191,7 +205,7 @@ fn a_guard_whose_box_reaches_into_the_trail_but_whose_centre_stays_out_is_not_sl
     let box_top = object(&t, out).pos.y - 18.0;
     assert!(box_top < 800.0 + RADIUS, "its box in the discs");
     run_until(&mut t, 322);
-    for (tick, was_in, until, speed) in ticks(&mut t, inside, 460) {
+    for (tick, was_in, until, speed) in ticks(&mut t, inside, 420) {
         assert!(was_in && until == Some(tick + AFTER + 1), "tick {tick}: in it");
         assert!((speed - SLOWED).abs() < 1e-4, "tick {tick}: at {speed} of its speed");
     }

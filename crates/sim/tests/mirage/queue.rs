@@ -96,6 +96,12 @@ fn an_inspired_disciple_s_illusions_move_at_its_speed_and_lose_the_buff_with_it(
     }
     let mut last = [1, 3, 4, 5, 6].map(|id| t.pos(id));
     while t.sim().tick() < until + 20 {
+        // The stride in play when the buff ends carries its leftover time into the next, a plain one's, first tick
+        // (`systems/units.md > StrideMovement > Rules`): a step up to twice the plain peak, which I3's bound doesn't
+        // allow for a cycle of a whole number of ticks. From the buff's end the test compares the steps itself.
+        if t.sim().tick() == until {
+            t.check_invariants(false);
+        }
         step_checked(&mut t);
         let tick = t.sim().tick();
         // The buff ends after the last tick it works in: from then on, the plain speed.

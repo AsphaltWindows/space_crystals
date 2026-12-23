@@ -150,8 +150,14 @@ const ALLOWED: &[(&str, &str, usize, &str)] = &[
     (
         "crates/sim/src/testing/invariants.rs",
         MOVEMENT,
-        3,
+        4,
         "the movement model and a stride's pattern and grain, which no Augmentation changes (it changes the cycle)",
+    ),
+    (
+        "crates/sim/src/paths/serve.rs",
+        MOVEMENT,
+        1,
+        "a kind's movement model, which no Augmentation changes",
     ),
     (
         "crates/sim/src/testing/invariants/reloads.rs",

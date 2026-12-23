@@ -202,11 +202,11 @@ fn a_target_that_leaves_the_spot_during_firing_is_missed() {
 }
 
 /// A Peacekeeper walking across a Gunner's line is not missed: its Firing is 2 frames, in which a walking, unaugmented
-/// infantry unit moves well within its Silhouette's 12 su half-height, so it cannot dodge
+/// infantry unit moves about 9 su (4.5 a tick), within its Silhouette's 12 su half-height, so it cannot dodge
 /// (`factions/cults/units/gunner.md > AttackAttributes`). Player 2's Peacekeeper, 3 grid units east of the Gunner's
 /// edge and 3 tiles north of its line of fire, walks due south across the line while the Gunner attacks it (within its
 /// band of 2 to 5 grid units all the way): every shot of its walk lands on it, whether it is the locked spot or its own
-/// place, and none is a `SimEvent::Missed`.
+/// place, and none is a `SimEvent::Missed`. The walk of 384 su takes about 86 ticks, two of the Gunner's cycles of 48.
 #[test]
 fn a_peacekeeper_walking_across_the_line_of_fire_is_hit() {
     let from = Vec2::new(300.0, 320.0);
@@ -224,7 +224,7 @@ fn a_peacekeeper_walking_across_the_line_of_fire_is_hit() {
         t.step();
     }
     let all = shots(&t, Some(TARGET));
-    assert!(all.len() >= 3, "it fired {} times across the walk", all.len());
+    assert!(all.len() >= 2, "it fired {} times across the walk", all.len());
     for shot in &all {
         assert_eq!(
             (shot.struck, shot.from),

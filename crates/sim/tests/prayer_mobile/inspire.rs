@@ -30,20 +30,20 @@ fn gaps(ticks: &[Tick], from: Tick, to: Tick) -> Vec<Tick> {
 
 /// Inspire next to Recruits: they move and punch faster for 10 s. Player 1's Prayer-mobile (1) has two Recruits beside
 /// it (2, 3) and a third (4) punching player 2's Storage (5) west of it, every 24 ticks
-/// (`factions/cults/units/recruit.md`: Aim 4, Firing 16, Cooldown 2, Reload 2). With its 75, at the end of tick 1600, it
-/// casts Inspire in tick 1601, and the two beside it walk east from then on: all three get the buff, until tick 1921, the
-/// vehicle none. Each walker walks in strides (`systems/units.md > StrideMovement`), its cycle of 32 su played 1.25
-/// times as fast to the end of tick 1920, a cycle in 12.8 ticks: any 64 ticks then cover five cycles, 160 su, 2.5 su a
-/// tick; from tick 1921, a cycle of 16 ticks again, 32 su, 2 su a tick. The third punches every 19 ticks, 24 ÷ 1.25
-/// rounded, while the buff lasts, and every 12 again once it is over.
+/// (`factions/cults/units/recruit.md`: Aim 4, Firing 16, Cooldown 2, Reload 2). With its 75, at the end of tick 1600,
+/// it casts Inspire in tick 1601, and the two beside it walk east from then on: all three get the buff, until tick
+/// 1921, the vehicle none. Each walker walks in strides (`systems/units.md > StrideMovement`), its cycle of 72 su (4.5
+/// su a tick for 16 ticks) played 1.25 times as fast to the end of tick 1920, a cycle in 12.8 ticks: any 64 ticks then
+/// cover five cycles, 360 su, 5.625 su a tick; from tick 1921, a cycle of 16 ticks again, 72 su, 4.5 su a tick. The
+/// third punches every 19 ticks, 24 ÷ 1.25 rounded, while the buff lasts, and every 12 again once it is over.
 #[test]
 fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
-    let mut t = versus(Faction::Cults, 40, 20)
+    let mut t = versus(Faction::Cults, 60, 20)
         .spawn(PRAYER_MOBILE, Some(P1), SpawnAt::Point(Vec2::new(1000.0, 640.0)))
         .spawn(RECRUIT, Some(P1), SpawnAt::Point(Vec2::new(1000.0, 540.0)))
         .spawn(RECRUIT, Some(P1), SpawnAt::Point(Vec2::new(1000.0, 740.0)))
         .spawn(RECRUIT, Some(P1), SpawnAt::Point(Vec2::new(880.0, 640.0)))
-        .spawn(ObjectKind::Storage, Some(P2), SpawnAt::Tile(TilePos::new(9, 9)))
+        .spawn(ObjectKind::Storage, Some(P2), SpawnAt::Tile(TilePos::new(10, 9)))
         .start();
     t.without_auto_targeting();
     let (pm, walkers, puncher, storage) = (id(1), [id(2), id(3)], id(4), id(5));
@@ -54,7 +54,7 @@ fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
     let inspire = cast(&t, pm, INSPIRE);
     t.at(c, P1, inspire);
     for walker in walkers {
-        let to = Vec2::new(2400.0, t.sim().object(walker).expect("beside it").pos.y);
+        let to = Vec2::new(3600.0, t.sim().object(walker).expect("beside it").pos.y);
         t.order_at(c, P1, &[walker], OrderKind::Move(Target::Point(to)), false);
     }
     let mut steps: Vec<(Tick, [f32; 2])> = Vec::new();
@@ -78,10 +78,10 @@ fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
         window.fold([0.0; 2], |sum, (_, step)| [sum[0] + step[0], sum[1] + step[1]])
     };
     for from in c..=end - 64 {
-        assert_eq!(walked(from, 64), [160.0; 2], "the 64 ticks from {from}: five cycles");
+        assert_eq!(walked(from, 64), [360.0; 2], "the 64 ticks from {from}: five cycles");
     }
     for from in end..=t.sim().tick() - 16 {
-        assert_eq!(walked(from, 16), [32.0; 2], "the 16 ticks from {from}: a cycle");
+        assert_eq!(walked(from, 16), [72.0; 2], "the 16 ticks from {from}: a cycle");
     }
     for unit in [walkers[0], walkers[1], puncher] {
         assert_eq!(buffs(&t, unit), [], "{unit:?}: over at {end}");
@@ -99,14 +99,17 @@ fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
 /// Prayer-mobile (1) has round it a Militant (2), an Improved Metabolism Recruit (3), a Plain Recruit (4), player 2's
 /// Recruit (5), its own Seeker (6), all within 4 grid units, and its own Recruit 260 su away (7), just outside them.
 /// Its first cast buffs the Militant and its two Recruits within, until 10 s on:
-/// - the Militant moves at 2.5, 25% faster, and attacks faster too, as every infantry unit does: its cycle of 16 (Aim 4,
+/// - the Militant moves at 5.625 (4.5, its 144 su/s, times 1.25), 25% faster, and attacks faster too, as every infantry
+/// unit does: its cycle of 16 (Aim 4,
 ///   Firing 4, Cooldown 2, Reload 6) becomes 13, 16 ÷ 1.25 rounded;
-/// - the Plain Recruit moves at 2.5, and its cycle of 24 becomes 19, its phases 3/13/2/1 (`systems/combat.md >
+/// - the Plain Recruit moves at 5.625, and its cycle of 24 becomes 19, its phases 3/13/2/1 (`systems/combat.md >
 ///   AttackSpeed`);
-/// - the Improved Metabolism one (+2 increments, `factions/cults/augmentation.md`) moves at 2.6, and at 3.25 inspired,
+/// - the Improved Metabolism one (+2 increments, `factions/cults/augmentation.md`) moves at 5.85 (4.5 times 1.3), and
+/// at 7.3125 inspired,
 ///   the buff's factor after its own; its cycle of 18 becomes 15, 24 ÷ (1.3 × 1.25) rounded;
 /// - player 2's Recruit, the Seeker, the vehicle itself and the Recruit outside the circle get nothing;
-/// - at Improved Metabolism Level 2 (+6), the Recruit moves at 3.8, and 4.75 inspired; and an Improved Metabolism
+/// - at Improved Metabolism Level 2 (+6), the Recruit moves at 8.55 (4.5 times 1.9), and 10.6875 inspired; and an
+/// Improved Metabolism
 ///   Militant (8), armed, keeps its attack uninspired (`factions/cults/augmentation.md > Increments`), and has the
 ///   plain Militant's inspired one, the buff's factor alone.
 ///
@@ -142,9 +145,9 @@ fn a_militant_moves_and_attacks_faster_too_and_a_recast_restarts_the_10_s() {
     let bare = |t: &TestSim, unit| (top_speed(t, unit), weapon(t, unit));
     let (militant_before, metabolism_before, plain_before) =
         (bare(&t, militant), bare(&t, metabolism), bare(&t, plain));
-    assert_eq!(militant_before.0, 2.0);
-    assert_eq!((metabolism_before.0, cycle(&metabolism_before.1)), (2.6, 18));
-    assert_eq!(at_l2(&t, metabolism).0, 3.8);
+    assert_eq!(militant_before.0, 4.5);
+    assert_eq!((metabolism_before.0, cycle(&metabolism_before.1)), (5.85, 18));
+    assert_eq!(at_l2(&t, metabolism).0, 8.55);
     assert_eq!(
         at_l2(&t, id(8)).1,
         militant_before.1,
@@ -152,7 +155,7 @@ fn a_militant_moves_and_attacks_faster_too_and_a_recast_restarts_the_10_s() {
     );
     assert_eq!(
         (plain_before.0, cycle(&plain_before.1), plain_before.1.firing_ticks),
-        (2.0, 24, 4)
+        (4.5, 24, 4)
     );
 
     let first = cast_now(&mut t, pm, INSPIRE);
@@ -163,7 +166,7 @@ fn a_militant_moves_and_attacks_faster_too_and_a_recast_restarts_the_10_s() {
         assert_eq!(buffs(&t, unit), [], "{unit:?}");
     }
     let inspired = |t: &TestSim| {
-        assert_eq!(top_speed(t, militant), 2.5);
+        assert_eq!(top_speed(t, militant), 5.625);
         let militant_now = weapon(t, militant);
         assert_eq!(
             (cycle(&militant_before.1), cycle(&militant_now)),
@@ -174,12 +177,12 @@ fn a_militant_moves_and_attacks_faster_too_and_a_recast_restarts_the_10_s() {
             (militant_now.damage, militant_now.range),
             (militant_before.1.damage, militant_before.1.range)
         );
-        assert_eq!(top_speed(t, metabolism), 3.25, "5.2 × 1.25");
-        assert_eq!(at_l2(t, metabolism).0, 4.75, "7.6 × 1.25");
+        assert_eq!(top_speed(t, metabolism), 7.3125, "5.85 × 1.25");
+        assert_eq!(at_l2(t, metabolism).0, 10.6875, "8.55 × 1.25");
         assert_eq!(at_l2(t, id(8)).1, militant_now, "an armed unit's: Inspire's alone");
         assert_eq!(cycle(&weapon(t, metabolism)), 15, "24 ÷ 1.625, rounded");
         let plain_now = weapon(t, plain);
-        assert_eq!(top_speed(t, plain), 2.5);
+        assert_eq!(top_speed(t, plain), 5.625);
         assert_eq!(
             AttackAttrs {
                 aim_ticks: 3,
@@ -193,7 +196,7 @@ fn a_militant_moves_and_attacks_faster_too_and_a_recast_restarts_the_10_s() {
         );
         assert_eq!(
             (top_speed(t, pm), top_speed(t, seeker), top_speed(t, theirs)),
-            (3.0, 9.0, 2.0)
+            (3.0, 9.0, 4.5)
         );
     };
     inspired(&t);

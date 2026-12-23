@@ -35,8 +35,17 @@ fn stop_after(t: &mut TestSim, n: u32, ticks: u32, keep_at_least: f32) -> (f32, 
     (speed, t.pos(n).x - stopped_at.x, drift_ticks)
 }
 
-/// A Hornet near its top speed of 4.5 su a frame, ordered to Stop, drifts to rest by drag alone (`v ← 0.95 v` a frame),
-/// about the `v × keep / (1 − keep)` its DragRatio gives: 84.5 su of 85.5, in 88 frames (2.75 s), until a frame's
+/// What a tick keeps of a velocity with the DragRatio `drag_ratio` a tick: the design's DragRatio is a frame's at 16
+/// frames a second, so a tick keeps `(1 − DragRatio × rate)^(1 / rate)`, `rate` the ticks a second over 16
+/// (`systems/units.md > DragMovement`).
+fn keep_of(drag_ratio: f32) -> f32 {
+    let rate = sc_sim::units::TICKS_PER_SECOND as f32 / 16.0;
+    sc_sim::math::pow(1.0 - drag_ratio * rate, 1.0 / rate)
+}
+
+/// A Hornet near its top speed of 4.5 su a tick, ordered to Stop, drifts to rest by drag alone (`v ← 0.9487 v` a tick:
+/// its DragRatio of 1.6 a second is 0.1 a frame at 16 a second, so a tick keeps 0.9 ^ ½), about the
+/// `v × keep / (1 − keep)` its DragRatio gives: 82.1 su of 83.1, in 86 ticks (2.7 s), until a frame's
 /// OmniDirectionalAcceleration at the design's 16 frames a second (1.6 su a second) takes what its drag leaves and
 /// holds it still; braking with its thrust it would slow to 4 su in the first. A Colonists Drone, a ground hover unit
 /// (HoverVehicle), still brakes with its thrust and stops well short of what its drag alone would give.
@@ -47,7 +56,7 @@ fn a_hornet_drifts_to_rest_by_drag_alone_and_a_ground_hover_unit_brakes() {
             .spawn(HORNET, Some(P1), at(400.0, 1600.0)) // 7
             .spawn(ObjectKind::Drone, Some(P1), at(400.0, 2200.0)) // 8
     });
-    let keep = 1.0 - sc_sim::units::per_sec(1.6);
+    let keep = keep_of(sc_sim::units::per_sec(1.6));
     let (speed, drift, ticks) = stop_after(&mut t, 7, secs(3.75), keep);
     assert!(speed > 4.45, "near its top speed: {speed}");
     let by_drag = speed * keep / (1.0 - keep);
@@ -60,10 +69,10 @@ fn a_hornet_drifts_to_rest_by_drag_alone_and_a_ground_hover_unit_brakes() {
     let drifting = std::iter::successors(Some(speed * keep), |v| Some(v * keep))
         .take_while(|&v| v > hold)
         .count();
-    assert_eq!((ticks, drifting + 1), (88, 88), "{drift} su from {speed}");
+    assert_eq!((ticks, drifting + 1), (86, 86), "{drift} su from {speed}");
 
     let (speed, drift, _) = stop_after(&mut t, 8, secs(3.75), 0.0);
-    let keep = 1.0 - drone_drag_ratio();
+    let keep = keep_of(drone_drag_ratio());
     let by_drag = speed * keep / (1.0 - keep);
     assert!(speed > 2.0, "{speed}");
     assert!(

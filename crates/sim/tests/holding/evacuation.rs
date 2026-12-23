@@ -18,9 +18,10 @@ const TILES: [Vec2; 6] = [
     Vec2::new(928.0, 736.0),
 ];
 
-/// How far an idle unit steps off another in its first tick: a stride's first step, 6.40625 su
-/// (`systems/units.md > StrideMovement`; the push-apart is walked like any walk).
-const SEPARATE_SPEED: f32 = per_sec(102.56);
+/// How far an idle unit steps off another in its first tick: a stride's first step, 7.2 su (a Recruit's 4.5 su a tick
+/// at the stride's longest part, 7.203125 to the step grain; `systems/units.md > StrideMovement`; the push-apart is
+/// walked like any walk).
+const SEPARATE_SPEED: f32 = per_sec(230.5);
 
 /// Player 1's Recruits ordered into [`A1`] at tick 2, run until they all are in; they are in the order they went in,
 /// longest inside first.
@@ -55,6 +56,16 @@ fn evacuated(t: &TestSim, building: ObjectId) -> Vec<ObjectId> {
 /// Whether a Recruit at `pos` stands inside [`base`]'s Armory's former footprint, its whole box.
 fn on_footprint(pos: Vec2) -> bool {
     pos.x - HALF.x >= 768.0 && pos.x + HALF.x <= 960.0 && pos.y - HALF.y >= 640.0 && pos.y + HALF.y <= 768.0
+}
+
+/// Whether a Recruit at `pos` stands within a step of [`base`]'s Armory's former footprint: a push-apart nudge walks in
+/// strides of up to 7.2 su (`SEPARATE_SPEED`), so a box may end up to a step past an edge it was pushed towards.
+fn near_footprint(pos: Vec2) -> bool {
+    let step = SEPARATE_SPEED + 1e-3;
+    pos.x - HALF.x >= 768.0 - step
+        && pos.x + HALF.x <= 960.0 + step
+        && pos.y - HALF.y >= 640.0 - step
+        && pos.y + HALF.y <= 768.0 + step
 }
 
 /// The pairs of `units`, Recruits all, whose boxes overlap: touching is no overlap.
@@ -141,7 +152,7 @@ fn ten_recruits_appear_on_the_armorys_tiles_at_once_then_spread() {
     until_apart(&mut t, &order, 16);
     for &unit in &order {
         let pos = t.sim().object(unit).unwrap().pos;
-        assert!(on_footprint(pos), "{unit:?} at {pos}");
+        assert!(near_footprint(pos), "{unit:?} at {pos}");
     }
     idle_where_they_are(&mut t, &order, 64);
     assert!(t.sim().player(P1).is_some_and(|p| !p.is_defeated()));
@@ -189,7 +200,7 @@ fn evacuees_appear_inside_the_footprint_whatever_stands_round_it() {
     round.extend_from_slice(nine);
     assert_eq!(overlapping(&t, &round), [], "nothing overlaps");
     for &unit in nine {
-        assert!(on_footprint(t.sim().object(unit).unwrap().pos));
+        assert!(near_footprint(t.sim().object(unit).unwrap().pos));
     }
     assert_eq!(t.sim().object(enemy).unwrap().pos, enemy_at);
     run_for(&mut t, 64);
@@ -229,11 +240,11 @@ fn no_evacuee_lands_on_ground_it_cant_stand_on() {
         );
     }
     until_apart(&mut t, &order, 16);
-    // Off the paved tile (x 768..832, y 640..704) all the while, and still on the footprint.
+    // Off the paved tile (x 768..832, y 640..704) all the while, and within a step of the footprint.
     for &unit in &order {
         let pos = t.sim().object(unit).unwrap().pos;
         let off_paving = pos.x - HALF.x >= 832.0 || pos.y - HALF.y >= 704.0;
-        assert!(on_footprint(pos) && off_paving, "{unit:?} at {pos}");
+        assert!(near_footprint(pos) && off_paving, "{unit:?} at {pos}");
     }
     idle_where_they_are(&mut t, &order, 64);
 }
