@@ -3381,3 +3381,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 Warden firing 0.125, cooldown/reload 0.5625 each (0970 corrected).
 - 2026-12-24 0971: Warden MinRange 2.
 - 2026-12-24 0972: Warden sight 7, Beacon 3 kept.
+- 2026-12-24 0973: Warden 175 SC + 75 Alloys; Heavy Portal Lancer price fixed (175).

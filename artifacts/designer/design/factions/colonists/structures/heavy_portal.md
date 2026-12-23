@@ -7,9 +7,9 @@ Second stage of the portal upgrade line (see Portals). A portal able to transpor
 ## Obtained by - upgrading a Bio Portal in place (cannot be Warped In from a Beacon)
 
 ## Produces:
-- **Lancer** (factions/colonists/units/lancer.md): 125 Space Crystals, 240 frames (15 seconds) (placeholder). No Unit Prerequisite. Hotkey **Q** (designer placeholder).
+- **Lancer** (factions/colonists/units/lancer.md): **175 Space Crystals, 15 seconds** (user, 2026-12-22; this list said 125, stale). No Unit Prerequisite. Hotkey **Q** (designer placeholder).
 - **Shield Battery** (factions/colonists/units/shield_battery.md): 150 Space Crystals, 480 frames (30 seconds) (placeholder). Unit Prerequisite: player owns at least one Fusion Core and at least one Structural Analyzer. Hotkey **W** (designer placeholder).
-- **Warden** (factions/colonists/units/warden.md): 175 Space Crystals, 400 frames (25 seconds) (placeholder). Unit Prerequisite: player owns at least one Exophysics Engine. Hotkey **E** (designer placeholder).
+- **Warden** (factions/colonists/units/warden.md): **175 Space Crystals + 75 Alloys** (user, 2026-12-23), 400 frames (25 seconds) (build time still a placeholder). Unit Prerequisite: player owns at least one Exophysics Engine. Hotkey **E** (designer placeholder).
 - **Demolisher** (factions/colonists/units/demolisher.md): 250 Space Crystals, 560 frames (35 seconds) (placeholder). Unit Prerequisite: player owns at least one Structural Analyzer. Hotkey **R** (designer placeholder).
 - Further vehicles: not yet designed.
 
