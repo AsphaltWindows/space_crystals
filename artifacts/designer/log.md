@@ -3352,3 +3352,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0944: mine fuse 0.5 s kept (mines matter vs many units crossing; first sets it off, followers caught).
 - 2026-12-24 0945: mine FullArmor by area rule (~5.4; 7.2 with Advanced Minelaying).
 - 2026-12-24 0946: mine PointArmor 8 (FullArmor ~3.6; Adv. Minelaying 12); stock/purchase/laying kept. Twister numbers pass DONE.
+- 2026-12-24 0947: mine HP 30.
