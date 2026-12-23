@@ -277,6 +277,12 @@ pub struct Mover {
     /// Left out of files and of the hash while unset (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "is_false")]
     pub keeps_clock: bool,
+    /// The path the unit follows is one the deviation check asked for ([`Mover::deviation_repath`]): planned again for
+    /// straying from its route, not for a way blocked, so an AttackMove keeps its PathReference (`orders::travel`).
+    /// Set as the path is handed over ([`Mover::follow`]), cleared with the path. Left out of files and of the hash
+    /// while unset (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub strayed: bool,
     /// The smallest angle, radians, between the unit's heading and the bearing of a waypoint (its index into `path`,
     /// kept with it) seen in a tick in which terrain or a structure cut its turn while that waypoint was its next one:
     /// its heading coming round toward it is progress (`movement::stuck::came_round`, `docs/movement.md > 6.5`). `None`
@@ -516,6 +522,7 @@ impl Default for Mover {
             best_remaining: f32::MAX,
             last_progress: 0,
             keeps_clock: false,
+            strayed: false,
             best_bearing: None,
             blocked_ticks: 0,
             avoid_side: Side::Right,
@@ -655,7 +662,8 @@ impl Mover {
         self.path_state = PathState::Ready;
         self.nav_version = nav_version;
         self.planned_target = planned_target;
-        if !std::mem::take(&mut self.keeps_clock) {
+        self.strayed = std::mem::take(&mut self.keeps_clock);
+        if !self.strayed {
             self.best_remaining = f32::MAX;
         }
         // Measured toward a waypoint of the path: afresh on every new one, a first measure being no progress.
@@ -812,5 +820,6 @@ impl Mover {
         self.path_state = PathState::None;
         self.step_aside = None;
         self.way = false;
+        self.strayed = false;
     }
 }

@@ -162,6 +162,8 @@ pub(crate) struct Seen {
     owned: bool,
     /// Its thrusts (`crate::thrust`), for I3 and I5/I7 in a tick a burst moves it.
     thrust: Option<Thrust>,
+    /// The share of a cycle its stride carried into the next tick (`Mover::stride_carry`), for I3.
+    stride_carry: f32,
 }
 
 /// Checks the invariants between ticks (module docs). It remembers each unit's state, and each player's banks, of the
@@ -230,6 +232,7 @@ fn seen(o: &Object, mover: &Mover, research: Research) -> Seen {
         speed_bonus: crate::buffs::movement_speed(o, research),
         owned: o.owner.is_some(),
         thrust: o.thrust,
+        stride_carry: mover.stride_carry,
     }
 }
 
@@ -460,14 +463,12 @@ impl Invariants {
             // A walker's stride steps up to its longest part's share of the cycle's distance in a tick, give or take
             // its grain.
             let peak = unit.movement.stride_peak();
-            // A stride's cycle that isn't a whole number of ticks, an Augmentation's or a mode's speed making it so,
-            // carries its leftover into the next stride's first tick.
-            let carry = match o.movement(sim.research()) {
-                Some(m) if m.stride_carry_allowance() > 1.0 => m.stride_carry_allowance(),
-                _ if unit.movement.stride_grain() > 0.0 && mover.speed_factor != 1.0 => 2.0,
-                _ => 1.0,
-            };
-            let step = max_speed * peak * carry * if drag { 1.0 } else { mover.speed_factor }
+            // A stride's first tick also plays the share of a cycle that the last stride's last tick had left over
+            // (`Mover::stride_carry`): time that passed at that tick's speed, whatever the unit's speed in this one,
+            // so up to its longest part's share of that much of the cycle's distance on top.
+            let carried = before.map_or(0.0, |b| b.stride_carry) * peak * unit.movement.stride_length();
+            let step = max_speed * peak * if drag { 1.0 } else { mover.speed_factor }
+                + carried
                 + unit.movement.stride_grain()
                 + gliders::push_allowance(o)
                 + burst.unwrap_or(0.0)

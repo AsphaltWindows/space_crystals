@@ -28,9 +28,6 @@ fn kind_changes(t: &TestSim) -> Vec<(Tick, u32, ObjectKind, ObjectKind)> {
 #[test]
 fn the_type_switches_at_the_press() {
     let mut t = spawned(&[(PK, P1, Vec2::new(100.0, 300.0))], false);
-    // The first full-speed stride after the slow ticks begins with the carry of the last one's leftover, a step of
-    // 1.5 ticks' span (the invariant I3's carry allowance is for a speed factor other than 1).
-    t.check_invariants(false);
     let to = OrderKind::Move(Target::Point(Vec2::new(900.0, 300.0)));
     t.order_at(2, P1, &ids(&[1]), to, false)
         .ability_at(3, P1, &ids(&[1]), RAISE)
@@ -98,9 +95,6 @@ fn while_the_shield_goes_up_or_down_the_unit_is_slow_and_does_not_attack() {
         ],
         false,
     );
-    // The first full-speed stride after the slow ticks begins with the carry of the last one's leftover (the
-    // invariant I3's carry allowance is for a speed factor other than 1).
-    t.check_invariants(false);
     let to = OrderKind::Move(Target::Point(Vec2::new(900.0, 300.0)));
     t.order_at(2, P1, &ids(&[1]), to, false)
         .ability_at(3, P1, &ids(&[1]), RAISE)

@@ -57,7 +57,7 @@ impl<'a> World<'a> {
             return false;
         };
         let goal = nav::start_component(grid, unit.pos)
-            .and_then(|component| nav::reachable_point(grid, component, half, target.pos))
+            .and_then(|component| nav::reachable_point_from(grid, component, half, target.pos, unit.pos))
             .unwrap_or(target.pos);
         nav::los(grid, half, unit.pos, goal)
     }
@@ -89,7 +89,7 @@ impl<'a> World<'a> {
             .plan_grid(unit.owner, class, nav::size_class(silhouette), unit.pos)
             .ok_or(())?;
         let goal = nav::start_component(grid, unit.pos)
-            .and_then(|component| nav::reachable_point(grid, component, half, target.pos))
+            .and_then(|component| nav::reachable_point_from(grid, component, half, target.pos, unit.pos))
             .unwrap_or(target.pos);
         let max_cost = max_tiles.saturating_mul(rules().tuning.paths.step_cost);
         nav::find_path_within(grid, search, half, unit.pos, goal, max_cost)

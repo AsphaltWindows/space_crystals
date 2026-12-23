@@ -51,9 +51,6 @@ fn a_peacekeeper_crossing_the_trail_moves_at_0_6_of_its_speed_in_it_and_for_2_s_
     t.face(pk.0, sc_sim::math::PI / 2.0);
     t.at(200, P2, order(&[pk], move_to(1000.0, 1450.0)));
     run_until(&mut t, 200);
-    // The slow's end plays the next stride's first tick with the time the slowed stride left over, a step beyond I3's
-    // plain bound (`systems/units.md > StrideMovement > Rules`): the test reads the paces itself.
-    t.check_invariants(false);
     let mut last_in: Option<Tick> = None;
     let (mut inside, mut slowed) = (0, 0);
     for (tick, was_in, until, speed) in ticks(&mut t, pk, 400) {

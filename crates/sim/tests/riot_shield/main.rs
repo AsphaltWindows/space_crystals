@@ -184,7 +184,6 @@ fn a_raised_shield_halves_the_speed() {
         .ability_at(2, P1, &ids(&[1]), RAISE)
         .ability_at(24, P1, &ids(&[1]), LOWER)
         .run(1);
-    t.check_invariants(false);
     let mut steps = Vec::new();
     for _ in 2..=44 {
         let before = t.pos(1);
@@ -198,9 +197,7 @@ fn a_raised_shield_halves_the_speed() {
     // long quarter's end. From tick 24 + T − 1 on, full strides (4.5 su a tick; 7.2 in a long quarter and 1.8 in a
     // short one): half a tick out of step, so tick 35 is 4.5 su across a long and a short quarter's boundary, three
     // short ticks follow, and the one that reaches the cycle's end covers its last 1/32 of a cycle, 0.9 su, its tick's
-    // other half going into the next stride's first tick, 1.5 ticks of long quarter, 10.8 su. That step passes the
-    // 1.6 × MaxSpeed that the invariant I3 allows a unit whose speed factor is back at 1 (its carry allowance is
-    // for a factor other than 1), so the invariants are off here.
+    // other half going into the next stride's first tick, 1.5 ticks of long quarter, 10.8 su.
     let slow = (24 + T - 1 - 2) as usize;
     let long = [3.59375, 3.609375, 3.59375, 3.609375];
     let short = [0.890625, 0.90625, 0.890625, 0.90625];

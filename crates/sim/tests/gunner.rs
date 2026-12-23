@@ -4,9 +4,10 @@
 //! which keeps firing at the location until another order (`systems/controls/command_behaviors.md >
 //! AttackingLocation`).
 //!
-//! Its Firing lasts 2/32 of a second (2 frames): a Peacekeeper walking across the line of fire moves less than its
-//! Silhouette's 12 su half-width in that time and is hit, as is a target that stands still. The other tests take the
-//! target off the spot at once, with a debug teleport. Its MinRange against a location is in
+//! Its Firing lasts 2/32 of a second (2 frames): a Peacekeeper walking across the line of fire moves more than its
+//! Silhouette's 12 su half-width in that time only when both frames fall in a fast part of its stride, and dodges those
+//! shots; the others hit it, as they hit a target that stands still. The other tests take the target off the spot at
+//! once, with a debug teleport. Its MinRange against a location is in
 //! `tests/cults_combat.rs`.
 //!
 //! Every test runs under the invariants of `TestSim`.
@@ -201,39 +202,71 @@ fn a_target_that_leaves_the_spot_during_firing_is_missed() {
     assert_eq!(hits_on(&t, TARGET), [(next.tick, DAMAGE - 1.0)]);
 }
 
-/// A Peacekeeper walking across a Gunner's line is not missed: its Firing is 2 frames, in which a walking, unaugmented
-/// infantry unit moves about 9 su (4.5 a tick), within its Silhouette's 12 su half-height, so it cannot dodge
-/// (`factions/cults/units/gunner.md > AttackAttributes`). Player 2's Peacekeeper, 3 grid units east of the Gunner's
-/// edge and 3 tiles north of its line of fire, walks due south across the line while the Gunner attacks it (within its
-/// band of 2 to 5 grid units all the way): every shot of its walk lands on it, whether it is the locked spot or its own
-/// place, and none is a `SimEvent::Missed`. The walk of 384 su takes about 86 ticks, two of the Gunner's cycles of 48.
+/// A Peacekeeper walking across a Gunner's line of fire is hit by some shots and dodges others, by its stride's phase
+/// as the Firing ends (`factions/cults/units/gunner.md > AttackAttributes`, FiringDuration; `systems/units.md >
+/// StrideMovement`). The shot lands at the spot locked as the Firing began, where the Peacekeeper stood: in the
+/// Firing's 2 frames it walks 14.4 su if both are in a fast part of its stride (7.2 su each), past its Silhouette's
+/// 12 su half-height, and the shot misses (`SimEvent::Missed`); otherwise it walks 9 su or less and is hit. Player 2's
+/// Peacekeeper, 3 grid units east of the Gunner's edge and 3 tiles north of its line of fire, walks due south across
+/// the line while the Gunner attacks it (within its band of 2 to 5 grid units all the way). The Gunner's cycle of 48
+/// frames is 3 of its strides, so the shots of one walk all find it at one phase: it sets off in each of 16 ticks in a
+/// row, a stride's worth, and of the walks' 32 shots the 12 whose Firing falls in a fast part miss, as measured.
 #[test]
-fn a_peacekeeper_walking_across_the_line_of_fire_is_hit() {
+fn a_peacekeeper_walking_across_the_line_of_fire_is_hit_or_dodges_by_its_stride_phase() {
     let from = Vec2::new(300.0, 320.0);
     let x = from.x + 2.0 * HALF + gu(3.0);
     let (start, end) = (Vec2::new(x, from.y - gu(3.0)), Vec2::new(x, from.y + gu(3.0)));
-    let mut t = ScenarioBuilder::new(&open()).start();
-    t.without_auto_targeting()
-        .spawn_unit_at(1, ObjectKind::Gunner, P1, from)
-        .spawn_unit_at(1, ObjectKind::Peacekeeper, P2, start)
-        .order_at(2, P2, &[TARGET], OrderKind::Move(Target::Point(end)), false)
-        .order_at(2, P1, &[GUNNER], OrderKind::Attack(TARGET), false)
-        .run_until(2);
-    while t.sim().object(TARGET).expect("alive").pos != end {
-        assert!(t.sim().tick() < 400, "it never arrived\n{}", t.ascii(None));
-        t.step();
-    }
-    let all = shots(&t, Some(TARGET));
-    assert!(all.len() >= 2, "it fired {} times across the walk", all.len());
-    for shot in &all {
+    let (mut hit, mut missed) = (0, 0);
+    for delay in 0..16 {
+        let mut t = ScenarioBuilder::new(&open()).start();
+        t.without_auto_targeting()
+            .spawn_unit_at(1, ObjectKind::Gunner, P1, from)
+            .spawn_unit_at(1, ObjectKind::Peacekeeper, P2, start)
+            .order_at(2 + delay, P2, &[TARGET], OrderKind::Move(Target::Point(end)), false)
+            .order_at(2, P1, &[GUNNER], OrderKind::Attack(TARGET), false)
+            .run_until(2);
+        let mut walked = vec![(t.sim().tick(), start)];
+        while t.sim().object(TARGET).expect("alive").pos != end {
+            assert!(t.sim().tick() < 400, "it never arrived\n{}", t.ascii(None));
+            t.step();
+            walked.push((t.sim().tick(), t.sim().object(TARGET).expect("alive").pos));
+        }
+        let at = |tick: Tick| walked.iter().find(|&&(at, _)| at == tick).expect("walked").1;
+        let all = shots(&t, Some(TARGET));
+        assert_eq!(all.len(), 2, "delay {delay}: two shots across the walk");
+        for shot in &all {
+            let tick = shot.tick;
+            assert_eq!(
+                (shot.from, shot.to),
+                (from, at(tick - FIRING)),
+                "delay {delay}, tick {tick}: the spot"
+            );
+            let frames = [at(tick - 1).y - at(tick - 2).y, at(tick).y - at(tick - 1).y];
+            let fast = frames.iter().all(|&step| step > 7.0);
+            assert_eq!(
+                fast,
+                frames[0] + frames[1] > HALF,
+                "delay {delay}, tick {tick}: {frames:?}"
+            );
+            assert_eq!(
+                shot.struck,
+                (!fast).then_some(TARGET),
+                "delay {delay}, tick {tick}: {frames:?}"
+            );
+            if fast {
+                missed += 1;
+            } else {
+                hit += 1;
+            }
+        }
+        let struck = all.iter().filter(|shot| shot.struck.is_some()).count();
         assert_eq!(
-            (shot.struck, shot.from),
-            (Some(TARGET), from),
-            "tick {}: a hit",
-            shot.tick
+            hits_on(&t, TARGET).len(),
+            struck,
+            "delay {delay}: every hit deals its damage"
         );
     }
-    assert_eq!(hits_on(&t, TARGET).len(), all.len(), "every shot hit");
+    assert_eq!((hit, missed), (20, 12));
 }
 
 /// A standing target is always hit: the Peacekeeper of [`duel`] stands still, and each of the Gunner's first three

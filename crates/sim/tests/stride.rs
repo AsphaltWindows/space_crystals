@@ -435,29 +435,38 @@ fn a_walker_closes_to_contact_with_a_standing_friend_then_steps_aside() {
     assert!(stood >= 1, "it turns before it steps aside");
 }
 
-/// A walker less than 0.5 su short of a structure's face takes the free part of its step and ends that tick at
-/// contact. It walks north beside the Barracks' west face (x 512) for six ticks and is sent south, its goal a little
-/// east of it: mid-stride it stops at once and turns in place, so its first step south or east is from standing and
-/// never runs into the face as the old curve's did; the scene needs a new set-up for the contact it was after.
+/// A walker less than 0.5 su short of a structure's face closes to contact with it in one step. It stands 0.4 su west
+/// of the Barracks' west face (x 512), facing north, and is sent 11 su east, a point its box can't stand on: the
+/// destination moves to the nearest point where its box is clear, against the face (`docs/movement.md > 6.4`,
+/// Unreachable destinations). It turns a quarter in place, to face east (`systems/units.md > StrideMovement > Rules`,
+/// Turning only between strides), and the first step of its stride, trimmed to 0.4 su, ends at contact: it arrives.
 #[test]
-#[ignore = "the scene no longer reaches contact: a turn only between strides, from standing; needs a new set-up"]
 fn a_walker_closes_to_contact_with_a_structure_s_face() {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(30); 16].join("\n"))
         .spawn(ObjectKind::Barracks, Some(P1), SpawnAt::Tile(TilePos::new(8, 4)))
         .start();
-    t.spawn_unit_at(1, PK, P1, v(499.0, 340.0))
-        .order_at(2, P1, &[ObjectId(2)], move_to(v(499.0, 100.0)), false)
-        .order_at(10, P1, &[ObjectId(2)], move_to(v(500.0, 700.0)), false);
-    t.run(8);
-    assert_eq!(mover(&t, 2).stride, 0.375);
-    let y = pos(&t, 2).y;
-    t.step();
+    let start = v(499.6, 340.0);
+    t.spawn_unit_at(1, PK, P1, start).run(1);
+    t.face(2, -PI / 2.0)
+        .order_at(2, P1, &[ObjectId(2)], move_to(v(511.0, 340.0)), false)
+        .run(1);
+    let mut turned = 0;
+    while pos(&t, 2) == start {
+        assert!(turned < 4, "it never stepped: facing {}", facing(&t, 2));
+        t.step();
+        turned += 1;
+    }
     assert!(
         facing(&t, 2).abs() < 1e-6,
         "a quarter turn, to face east: {}",
         facing(&t, 2)
     );
-    assert!(pos(&t, 2).distance(v(500.0, y)) < 1e-3, "at contact: {}", pos(&t, 2));
+    assert!(
+        pos(&t, 2).distance(v(500.0, 340.0)) < 1e-3,
+        "at contact: {}",
+        pos(&t, 2)
+    );
+    assert_eq!(mover(&t, 2).status, MoveStatus::Arrived);
 }
 
 /// A wall across the middle of the map, open only at its top and bottom row: a walk across it bends round an end.

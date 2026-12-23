@@ -32,7 +32,9 @@ use crate::units::{SU_PER_GU, TilePos};
 
 pub use grid::NavGrid;
 pub(crate) use los::segment_enters_box;
-pub use los::{box_clear, box_on_terrain, los, reachable_point, segment_avoids, smooth, smooth_avoiding};
+pub use los::{
+    box_clear, box_on_terrain, los, reachable_point, reachable_point_from, segment_avoids, smooth, smooth_avoiding,
+};
 pub(crate) use search::NEIGHBOURS;
 pub use search::{Search, TilePath};
 pub use serve::{

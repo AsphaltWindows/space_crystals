@@ -162,8 +162,9 @@ impl Leg {
     /// after a fight is only the walking path ([`Leg::walking`]), re-planned while the leash line isn't. A path that
     /// takes the place of the walking path while the move goes on is a re-route: the move found its way blocked (stuck
     /// behind units, or an obstacle its owner didn't know of, `paths`), and the detour is the reference from now on. So
-    /// is the path a debug teleport makes the unit plan again. A new reference undoes the rejections judged by the old
-    /// one ([`Leg::set_reference`]).
+    /// is the path a debug teleport makes the unit plan again. One the deviation check asked for (`Mover::strayed`) is
+    /// planned again because the unit strayed from its route, not because its way is blocked: only the walking path, as
+    /// after a fight. A new reference undoes the rejections judged by the old one ([`Leg::set_reference`]).
     fn follow_path(&mut self, mover: &Mover) {
         if mover.path_state != PathState::Ready {
             return;
@@ -181,7 +182,9 @@ impl Leg {
             } else {
                 &self.walking
             };
-            if path != walking {
+            if path != walking && mover.strayed {
+                self.walking.clone_from(path);
+            } else if path != walking {
                 self.set_reference(path);
                 self.walking.clear();
             }

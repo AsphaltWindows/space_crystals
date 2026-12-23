@@ -89,8 +89,9 @@ fn one_in(count: Tick, period: Tick) -> bool {
 /// its path. A unit without an owner plans on the true grids, by `nav_version`.
 ///
 /// **Object goals** (`MoveGoal::Object`): the path is planned to the point nearest the object's centre that the
-/// unit can stand on (`nav::reachable_point`: right at the wall of a structure or map resource, which blocks its
-/// own tiles), and `Mover::planned_target` notes where the object was. [`chase_check`] keeps the path up to date
+/// unit can stand on (`nav::reachable_point_from`: right at the wall of a structure or map resource, which blocks its
+/// own tiles; of the points equally near, the one nearest where the path starts), and `Mover::planned_target` notes
+/// where the object was. [`chase_check`] keeps the path up to date
 /// as the object moves. An object is where it counts as being on `map` (`Object::map_pos`): a Glider past the
 /// map's edge at the nearest edge tile.
 #[expect(
@@ -216,7 +217,7 @@ pub(crate) fn serve(
                     // The nearest point to it the unit can stand on: a structure's own tiles are blocked.
                     plan.and_then(|(_, grid)| {
                         let component = nav::plan_start(grid, start, &mover.avoid_tiles)?.component;
-                        nav::reachable_point(grid, component, silhouette / 2.0, at)
+                        nav::reachable_point_from(grid, component, silhouette / 2.0, at, start)
                     })
                     .unwrap_or(at)
                 }

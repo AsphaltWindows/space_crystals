@@ -337,7 +337,9 @@ Stagger tick: `(tick + id) % 4 == 0`. While a chaser has LOS to its target it st
 
 **Object goals.** A path to an object is planned to the point nearest its centre that the unit can stand on
 (`nav::reachable_point`, as for an unreachable point, 6.4): for a structure or a map resource, whose own tiles are
-blocked, that is right at its wall, within proximity. `planned_target` notes where the object's centre was. The unit
+blocked, that is right at its wall, within proximity. Of the points equally near its centre (the middles of a square
+structure's sides), the one nearest where the path starts (`nav::reachable_point_from`): the unit makes for the side
+that faces it. `planned_target` notes where the object's centre was. The unit
 has `Arrived` when the gap between its shape and the object's is within the goal's `reach` (checked before it
 moves); at the end of its path if the object is still where the path was planned to (the nearest point it can
 reach); or by rule 1 of 6.5. At the end of a path to an object that has moved on, it plans
@@ -401,7 +403,9 @@ its steering cut short from where it stands (`turns::handed`).
 
 A path a deviation asks for keeps the stuck clock as it is (`Mover::keeps_clock`: `best_remaining` and
 `last_progress` stay), so that a unit jammed in a crowd, which strays and plans again and again, doesn't count its
-jostles on each new path as progress (6.5). A way a behaviour handed the unit is checked the same. Air units have no
+jostles on each new path as progress (6.5). While the unit follows such a path it is marked (`Mover::strayed`): it
+planned again for straying, not for a way blocked, and an AttackMove keeps its PathReference
+(`docs/architecture/behaviours.md`). A way a behaviour handed the unit is checked the same. Air units have no
 grid and one leg to their goal, and a unit still in an exit doorway stands on its building's tiles: both are left
 out. The rule applies to every unit. The stuck clock's re-route stays for the unit within the tolerance.
 `MoveCounters::deviations` counts, by movement model, the new paths beyond 1 grid unit, those with the line cut, and
@@ -1289,6 +1293,11 @@ arm of `space::blocks` and the removal at the end of phase 5d (`sim/phase.rs`); 
   - **I3**: for a DragMovement unit `max_speed` is the model's maximum, `(Omni + Forward) / DragRatio` on open
     ground, without the mover's `speed_factor`: a mode that slows such a unit only weakens its thrust, and the
     speed it has decays. For every other unit it is `max_speed × speed_factor`, as before.
+  - **I3, StrideMovement**: a walker steps up to its stride's longest part in a tick, `max_speed × speed_factor` times
+    the pattern's peak, give or take the stride's grain. A stride's first tick also plays the share of a cycle the last
+    stride left over (`Mover::stride_carry`): time that passed at the speed of the tick that left it, so I3 allows that
+    share of the cycle's distance (MaxSpeed × StrideCycle, `MovementAttrs::stride_length`) at the peak on top, whatever
+    the unit's speed in the tick that plays it: a slowed stride handing over to a full-speed one, a speed buff ending.
   - **I5 and I7, braking**: a DragMovement unit without a goal may move in a tick if it had momentum a tick
     earlier, and may be other than at rest only if it is `Stopping`, its `velocity` equals its `momentum` (or the
     momentum is zero: it met an obstacle in this tick), and it is **shorter than the momentum a tick earlier**. So it brakes to a stop and nothing else: one that keeps its speed,

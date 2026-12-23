@@ -120,7 +120,6 @@ fn a_rally_on_an_own_unit_makes_the_unit_follow_it() {
 /// Rally on a neutral station: the unit moves to it; on a removed target the rally becomes None, and later units spawn
 /// with no command.
 #[test]
-#[ignore = "fails: the unit exits at (716, 320), 52 su from the station's west wall, walks north and stops at its north wall (799, 237)"]
 fn a_rally_on_a_neutral_station_and_a_target_that_is_removed() {
     let mut t = base()
         .spawn(ObjectKind::SupplyDeliveryStation, None, tile(12, 4))

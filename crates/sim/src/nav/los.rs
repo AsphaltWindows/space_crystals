@@ -191,6 +191,18 @@ pub(super) fn clamp_to_clear(grid: &NavGrid, half: Vec2, tile: TilePos, p: Vec2)
 /// nearest tile, as the path service retargets (`NavGrid::nearest_in_component`). `None` if the component doesn't
 /// exist or `goal` isn't finite. It never searches.
 pub fn reachable_point(grid: &NavGrid, component: u32, half: Vec2, goal: Vec2) -> Option<Vec2> {
+    nearest_standable(grid, component, half, goal, None)
+}
+
+/// [`reachable_point`] for a unit at `unit` heading for an object centred on `goal` (`docs/movement.md > 5.6`, Object
+/// goals): of the points equally near `goal`, the one nearest `unit`, then by tile index, so that it makes for the
+/// side of a square structure that faces it.
+pub fn reachable_point_from(grid: &NavGrid, component: u32, half: Vec2, goal: Vec2, unit: Vec2) -> Option<Vec2> {
+    nearest_standable(grid, component, half, goal, Some(unit))
+}
+
+/// [`reachable_point`], its ties going to the point nearest `unit` first when it is given.
+fn nearest_standable(grid: &NavGrid, component: u32, half: Vec2, goal: Vec2, unit: Option<Vec2>) -> Option<Vec2> {
     if component == 0 || component > grid.component_count() || !goal.is_finite() {
         return None;
     }
@@ -203,23 +215,39 @@ pub fn reachable_point(grid: &NavGrid, component: u32, half: Vec2, goal: Vec2) -
             grid.center(tile)
         });
     }
-    // (squared distance to `goal`, tile index, point) of the best point so far.
-    let mut best: Option<(f32, u32, Vec2)> = None;
-    let visit = |best: &mut Option<(f32, u32, Vec2)>, x: i32, y: i32| {
+    // (squared distance to `goal`, squared distance to `unit`, tile index, point) of the best point so far.
+    let mut best: Option<(f32, f32, u32, Vec2)> = None;
+    let visit = |best: &mut Option<(f32, f32, u32, Vec2)>, x: i32, y: i32| {
         let tile = TilePos::new(x, y);
         let Some(index) = grid.index(tile).filter(|_| grid.component(tile) == Some(component)) else {
             return;
         };
         let p = clamp_to_clear(grid, half, tile, goal);
-        let candidate = (p.distance_squared(goal), index, p);
-        if best.is_none_or(|b| candidate.0.total_cmp(&b.0).then(candidate.1.cmp(&b.1)).is_lt()) {
+        let candidate = (
+            p.distance_squared(goal),
+            unit.map_or(0.0, |u| p.distance_squared(u)),
+            index,
+            p,
+        );
+        let better = |b: &(f32, f32, u32, Vec2)| {
+            (candidate.0.total_cmp(&b.0))
+                .then(candidate.1.total_cmp(&b.1))
+                .then(candidate.2.cmp(&b.2))
+                .is_lt()
+        };
+        if best.as_ref().is_none_or(better) {
             *best = Some(candidate);
         }
     };
     for r in 0..grid.width().max(grid.height()) as i32 {
-        // A point of a tile in ring `r` is at least `r - 1` tiles away from any point of `goal`'s tile.
+        // A point of a tile in ring `r` is at least `r - 1` tiles away from any point of `goal`'s tile; one exactly
+        // that far ties with a best point as far, which a tie broken by `unit` must still see.
         let floor = (r - 1) as f32 * SU_PER_GU;
-        if r > 0 && best.is_some_and(|(d2, ..)| d2 <= floor * floor) {
+        let nearer = |d2: f32| match unit {
+            Some(_) => d2 < floor * floor,
+            None => d2 <= floor * floor,
+        };
+        if r > 0 && best.is_some_and(|(d2, ..)| nearer(d2)) {
             break;
         }
         if r == 0 {

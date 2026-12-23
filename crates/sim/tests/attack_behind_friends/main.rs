@@ -57,9 +57,10 @@ fn four_guards_in_a_column_on_an_attack_move_all_fire() {
     assert_all_fire(GUARD, 4, Formation::Column, false, 440);
 }
 
-/// A line of units has nobody in its way, and fires as it comes into range: the detour is no part of it. The bounds are
-/// measures: on an AttackMove 280 ticks for four Peacekeepers (Range 3), 360 for four Guards (Range 4), the same
-/// and 160 more for eight; under an Attack, 240 ticks for eight Peacekeepers.
+/// A line of units on an AttackMove has nobody in its way, and fires as it comes into range: the detour is no part of
+/// it. Under an Attack the line closes up on the building's face, and the fourth of eight Peacekeepers goes round
+/// (below). The bounds are measures: on an AttackMove 280 ticks for four Peacekeepers (Range 3), 360 for four Guards
+/// (Range 4), the same and 160 more for eight; under an Attack, 240 ticks for eight Peacekeepers.
 #[test]
 fn a_line_of_units_fires_as_it_arrives() {
     for (kind, bound) in [(PK, 280), (GUARD, 360)] {
@@ -70,29 +71,36 @@ fn a_line_of_units_fires_as_it_arrives() {
 }
 
 /// Eight Peacekeepers in a line (24 su apart, as wide as one) under an Attack: the range is measured from a
-/// Peacekeeper's centre (192 su). The seventh is left behind its neighbours, which stop first, in a slot as wide as
-/// itself; it goes round the line's north end, outside the 3 grid units from the target within which a blocked unit
-/// counts as arrived (`systems/controls/command_behaviors.md > AttackingObject`,
+/// Peacekeeper's centre (192 su). Their paths end at the middle of the building's east face, the point nearest its
+/// centre on their side (`docs/movement.md > 5.6`, Object goals), so the line closes up as it goes. In its second tick
+/// the fourth meets the fifth walking west along its face and passes behind it, its contact step a body width east
+/// (`docs/movement.md > 6.3`, rule 4): its neighbours close in front of it and stop first. It goes round the line's
+/// south end, outside the 3 grid units from the target within which a blocked unit counts as arrived
+/// (`systems/controls/command_behaviors.md > AttackingObject`,
 /// `systems/controls/command_behaviors.md > MovingToObject > Blocked near the target`). It is moving, not blocked: at
-/// tick 100 it still has its Attack (no give-up and re-acquire loop), and it fires in tick 111, as measured. The other
-/// seven fire within 49 ticks. (Eight Guards at Range 4 all fire from where they stand: the slot is the
-/// Peacekeepers'.)
+/// tick 70 it still has its Attack (no give-up and re-acquire loop), and it fires in tick 82, as measured. The other
+/// seven fire within 31 ticks.
 #[test]
-#[ignore = "the eight Peacekeepers in a line at 24 su all fire, in ticks 15 to 53: none is left behind to go round"]
-fn the_seventh_of_eight_peacekeepers_in_a_line_goes_round_and_keeps_its_attack() {
-    let t = assault(PK, 8, Formation::Line, 24.0, 288.0, true, 200);
+fn the_fourth_of_eight_peacekeepers_in_a_line_goes_round_and_keeps_its_attack() {
+    let t = assault(PK, 8, Formation::Line, 24.0, 288.0, true, 70);
     let shots = first_shots(&t, 8);
     for (i, shot) in shots.iter().enumerate() {
-        assert_eq!(shot.is_none(), i == 6, "first shots {shots:?}");
+        assert_eq!(shot.is_none(), i == 3, "first shots {shots:?}");
+        assert!(shot.is_none_or(|tick| tick <= 31), "first shots {shots:?}");
     }
-    let seventh = t.sim().object(id(FIRST + 6)).unwrap();
+    let fourth = t.sim().object(id(FIRST + 3)).unwrap();
     assert!(
-        !seventh.orders.as_ref().unwrap().is_idle(),
-        "the seventh gave up its order"
+        !fourth.orders.as_ref().unwrap().is_idle(),
+        "the fourth gave up its order"
     );
-    assert!(seventh.pos.y < 40.0, "round the line's north end: {}", seventh.pos);
-    let t = assault(PK, 8, Formation::Line, 24.0, 288.0, true, 240);
-    assert_eq!(first_shots(&t, 8)[6], Some(222));
+    let t = assault(PK, 8, Formation::Line, 24.0, 288.0, true, 100);
+    assert_eq!(first_shots(&t, 8)[3], Some(82));
+    let fourth = t.sim().object(id(FIRST + 3)).unwrap().pos;
+    let eighth = t.sim().object(id(FIRST + 7)).unwrap().pos;
+    assert!(
+        fourth.y >= eighth.y + 24.0,
+        "round the line's south end: {fourth}, the eighth at {eighth}"
+    );
 }
 
 /// A unit as the target (a Guard that doesn't fight back, 85 HP): four Peacekeepers in a column kill it within a
