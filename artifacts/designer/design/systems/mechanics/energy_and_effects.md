@@ -6,7 +6,7 @@ Three parts: **energy pools** (what casters spend), **cast archetypes** (how an 
 
 ## Energy pools
 - **Parameters**: MaxEnergy; starting energy; regeneration (a flat rate per second, or per unit inside, e.g. per Recruit in a Shrine, with none when empty).
-- **One base regeneration for every unit** (user, 2026-12-23): "all energy regeneration should be the same": every unit with energy regenerates **0.75 per second** (0.9375 with its faction's max-energy upgrade), Cults and Colonists alike (the Disciple and Prayer-mobile were 0.5). Timed boosts (the Shrine's Empowerment) add on top. The **Shrine** (a structure) regenerates per Recruit inside, open whether it stays so.
+- **One base regeneration for every unit** (user, 2026-12-23): "all energy regeneration should be the same": every unit with energy regenerates **0.75 per second** (0.9375 with its faction's max-energy upgrade), Cults and Colonists alike (the Disciple and Prayer-mobile were 0.5). Timed boosts (the Shrine's Empowerment) add on top. The **Shrine** (a structure fed by Recruits) regenerates the same **0.75 per second per Recruit inside** (user, 2026-12-23; was 0.25), so 6 per second when full of 8.
 - **Regeneration continues while channelling** (user, 2026-11-26; Q0113).
 - A pool can be **boosted** by a timed effect (e.g. a regeneration buff adds to the rate).
 - **Max-energy upgrades raise regeneration too** (user, 2026-12-16): **for every energy user**, any research that raises a pool's MaxEnergy by 25% also raises its **regeneration by 25%**. This is a general rule and covers future energy users and upgrades too. Today the energy users are the Disciple, Prayer-mobile, Shrine, Psion, Transporter and Shield Battery, all covered by Fervor, Power Cells or Psionic Resonance (200 → 250); GDO and the Syndicate have none. Designer reading: it multiplies the pool's **own base rate** (for the Shrine, the per-Recruit rate), not timed boosts such as Empowerment's +1 per second.
@@ -73,7 +73,7 @@ Pressed, the player left-clicks a point (in vision, if the doc says so); the are
 - **A buff never changes how a unit behaves** (user, 2026-11-27; Q0187/Q0190): e.g. extra sight widens vision only, not target scans (which use the unbuffed acquisition reach: systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle).
 - **Buff marks** (user, 2026-11-27; Q0145): a buffed unit shows a small mark beside its HP bar to **every player who sees it**, enemies included.
 - **Copies** (Q0188): a copy of a unit (e.g. a Disciple's illusion) gets the original's timed effects for the time each has left.
-- **Debuffs** take the same rules (e.g. Suppress: affected units can't make **weapon attacks** or use **abilities that use a weapon** for its duration; other abilities unaffected).
+- **Debuffs** take the same rules (e.g. Suppress: affected units can't make **weapon attacks** and **can't cast abilities** for its duration (user, 2026-12-23; was: only abilities that use a weapon); factions/cults/units/prayer_mobile.md > Abilities).
 - **Services** that apply an effect on leaving (e.g. the Syndicate Null Chamber's exit buff, Insight) give it at the moment the unit leaves, with the full duration; leaving again refreshes it.
 
 ## Ground fields

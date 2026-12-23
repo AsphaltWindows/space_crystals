@@ -13,7 +13,7 @@ Recruits enter the Shrine to take part in the ritual (right-click own Shrine wit
 
 ## Energy
 - **MaxEnergy**: 200 (placeholder, below)
-- **Energy regeneration**: proportional to the number of Recruits inside (0.25 per second per Recruit, placeholder). With no Recruits inside, the Shrine does not regenerate energy.
+- **Energy regeneration**: proportional to the number of Recruits inside (**0.75 per second per Recruit**, user, 2026-12-23: the common rate, per Recruit; was 0.25, placeholder). With no Recruits inside, the Shrine does not regenerate energy.
 
 ## Abilities
 Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.md): an energy pool (regenerating per Recruit inside); both abilities are **Targeted area casts** applying **timed effects**. Both abilities are cast on an area anywhere the player currently has vision, and spend Shrine energy.
@@ -38,7 +38,7 @@ Cooldowns: none. Energy costs, areas, durations and rates: see Placeholder stats
 **Placeholder stats** (designer, 2026-11-26, at the user's request: provisional numbers so the Director can implement; tune in the numbers pass):
 - Size 2x2; SymmetryType ABAC, **EntranceSide B, ExitSide C** (user, 2026-11-26: like the production and research buildings; participants leave one at a time); MaxHP 300; PointArmor 1, FullArmor 4; SightRange 4 grid units; Groupable **false** (user, 2026-11-26; Q0118: each press casts from one Shrine).
 - Cost and time: Recruit > Constructs (200 SC, 480 frames).
-- Recruit capacity 8. MaxEnergy 200 (**250** with Fervor, Temple one-off, user 2026-12-14: factions/cults/structures/temple.md > Fervor); starts at 0; regeneration **0.25 energy per second per Recruit inside** (2 per second when full; **0.3125** per Recruit, 2.5 when full, with Fervor (user, 2026-12-16: max-energy upgrades raise regeneration by the same 25%: systems/mechanics/energy_and_effects.md > Energy pools)).
+- Recruit capacity 8. MaxEnergy 200 (**250** with Fervor, Temple one-off, user 2026-12-14: factions/cults/structures/temple.md > Fervor); starts at 0; regeneration **0.75 energy per second per Recruit inside** (user, 2026-12-23; was 0.25) (**6 per second when full**; **0.9375** per Recruit, 7.5 when full, with Fervor (user, 2026-12-16: max-energy upgrades raise regeneration by the same 25%: systems/mechanics/energy_and_effects.md > Energy pools)).
 - **Perseverance** (health regeneration; hotkey Q): 75 energy; circle of radius 4 grid units; **+2 HP per second for 15 seconds**.
 - **Empowerment** (energy regeneration; hotkey W; greyed "Requires Empowerment" until the Temple's Empowerment research completes: factions/cults/structures/temple.md > Empowerment): 50 energy; circle of radius 4 grid units; affected Disciples' and Prayer-mobiles' energy regeneration is **+1 per second for 20 seconds**.
 - **In the circle** (user, 2026-11-26; Q0118): a unit is affected when its **centre** is inside. **Recasting** on units that already have the effect **restarts its duration**; effects of the same ability **don't stack**.
