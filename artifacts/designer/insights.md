@@ -28,7 +28,7 @@
 
 ## Open Director Questions
 
-- None open (Q0332 answered in 0919).
+- Q0333 (not blocking): 3 of 30 hatch layouts lock up at 32 fps (6 Agents 1 GU side; 4 Agents 1 GU side; 5 Agents 2 GU facing). A accept / B try the 2-square hatch.
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
