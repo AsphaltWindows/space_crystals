@@ -14,7 +14,7 @@ Look details (user, 2026-12-22; look only):
 ## Implementation impact
 None for the sim. For the Art Director: part of the Lancer's brief.
 - The beam's origin is under the cockpit at the wing split, for wherever the client draws the beam.
-- The bright rear thrusters can show forward thrust; the perimeter glow, hovering.
+- Designer suggestion only, not decided: the bright rear thrusters could show forward thrust, and the perimeter glow hovering.
 
 ## Verification
 —
