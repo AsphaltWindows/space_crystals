@@ -35,7 +35,7 @@ Departures and known contacts:
 - Against the concept, at az 305 and the painting's scale: width 0.54 of the height (the painting 0.54), the pads'
   spread 0.105 (0.104), the lens 0.52 down the figure (0.55). On screen the laser's tube (its red stripe's axis, the
   lens left out; tools/tube.py) is 6 degrees below level at az 305 against the painting's 17, and 16 at facing 2 (az
-  315), 17-21 through the run there: the painting's angle. In the world it points 4 degrees up, never below level.
+  315), 17-21 through the run there: the painting's angle. In the world it points 4 degrees up at the idle and level in the run (the 4.5-degree lean: 0.0 to -0.2).
   The hoses, routed to the pack, loop less visibly by the hip than in the painting.
 
 At game size (tools/game_jobs.py, tools/game_an.py; the contract's reduce with the render tool's crisp; 16 facings,
