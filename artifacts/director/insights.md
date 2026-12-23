@@ -631,3 +631,9 @@
   tells an agent whose context is compacted to read its brief again. The watchers run at 300k and still report an idle
   agent; at 300k the Director asks the agent what is hard (the user: a long task isn't a fault) and lets it carry on. Cost is calls × mean context, so a long task costs more per call: watch
   the weekly limit, and go back to hand-offs if it bites.
+- **A movement decision is checked against the model's locomotion table first** (ST5, 2026-12-23): I decided "braking
+  steers" from the Pursuit braking item alone, and `systems/combat.md > LocomotionOrientationConstraints[...]` makes
+  Stopping + Turning invalid for FixedTurnRadius units; the code's own doc cited the table. Before deciding how a unit
+  moves, read its model's rows there and in `systems/units.md`, and grep the code's docs for the design they cite.
+- **A seen-by-edge rule or any change entry's Verification can contradict a default elsewhere** (0820's occupants vs
+  `core/entities.md > InfoPanel`): an agent that flags one gets a question filed at once, not a guess.
