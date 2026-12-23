@@ -326,6 +326,7 @@ Considerations the user wants kept in mind (not rules):
 - **Shadebringer** cost **175 Space Crystals, 20 s** (user, 2026-12-23): as dear as the Raptor and Lancer, built more slowly than any light vehicle.
 - **Twister** movement (user, 2026-12-23; factions/gdo/units/twister.md > Placeholder stats): top speed **240 su/s** and turning radius **128 su**, as the Shadebringer; top speed in **1.0 s** (slower than the Shadebringer's 0.8 s); stops in 0.5 s; reverse **192 su/s** (a bit faster than the Shadebringer's 160) in 0.5 s.
 - **Twister** role and gun (user, 2026-12-23): GDO's anti-air against **fast aircraft** (the Raptor's narrow arc and long Aim make it weak there); mines may be its primary job in practice. Gun: **12 per shot every 0.625 s** (19.2 per second), relatively high calibre, barrels firing in turn (look only); Aim 0.125, Firing 0.0625, Cooldown and Reload 0.21875 s each; range **6**; turret **240° per second** (as the Seeker's).
+- **Twister** size and toughness (user, 2026-12-23): **104 × 60 su** (as the Shadebringer), **MaxHP 175**, **PointArmor 1** (FullArmor about 10.9): the toughest of the non-treaded and light vehicles so far.
 
 ## LightInfantry
 Ground infantry unit. Small, responsive, and able to traverse rugged terrain. Receives a damage reduction bonus on rugged terrain. Can be crushed by Tracked Vehicles and Mechs.
