@@ -28,7 +28,7 @@
 
 ## Open Director Questions
 
-- None open (Q0334 answered in 0948/0949).
+- Q0335 (not blocking): in the 5-Agent/2 GU facing layout, ordering one Agent away doesn't free the hatch; two must go. A accept (test orders two) / B larger hatch. Docs lean A (lock-ups from oversaturation accepted, 0919/0924).
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends

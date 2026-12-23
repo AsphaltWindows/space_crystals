@@ -39,7 +39,7 @@ GDO artillery vehicle produced at the Factory; requires Advanced Mechanics. Has 
 (user, 2026-12-13) Arsenal: **Barrel Weapons**. Advanced Mechanics: **Vehicle Plating**. Lines: factions/gdo/structures/arsenal.md, advanced_mechanics.md, career_campus.md > Research. Per-level bonuses: Upgrades per level, in the stats (core/tech_and_research.md > Upgrade stats). Advanced Mechanics one-off: **Reinforced Barrels**: Range 12 → **14** grid units (factions/gdo/structures/advanced_mechanics.md > Reinforced Barrels).
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
-- Silhouette 64x48 space units; MaxHP 180; PointArmor 3, FullArmor 3; SightRange 6 grid units; Groupable true; UnitControlCost 3.
+- Silhouette **184x120 su** (length x width; user, 2026-12-24: "bigger" than the designer's 120 × 80; the biggest vehicle so far; a rectangle (designer reading); area ×38.6 a light infantry unit for the FullArmor rule; needs two-tile gaps with 4 su a side; was 64x48); MaxHP 180; PointArmor 3, FullArmor 3; SightRange 6 grid units; Groupable true; UnitControlCost 3.
 - **Upgrades per level** (designer placeholders, 2026-12-13): +30 total area Damage (Barrel Weapons); +2 PointArmor (FullArmor recalculated by the area rule; was written +2 / +2) (Vehicle Plating).
 - SpeedTurnRadiusMovement: MaxSpeed **128 su/s** (user, 2026-12-24, treaded vehicle numbers pass: systems/units.md > Treaded vehicle relationships; was 4 su/frame at 16 fps, 64 su/s; the other movement values here are still the old per-frame ones at 16 fps); Acceleration 0.4; Deceleration 1; TrackWidth 36 su; ReverseMaxSpeed 2 (Q0153; spins about 12.7° a frame).
 - **Deploy 48 frames (3 s), Undeploy 48 frames.**
