@@ -6,7 +6,7 @@
 
 **Look** (user, 2026-12-22, for the Art Director; **look only**): a **sand buggy**, Mad Max style (the user's references: the C&C 3 Raider Buggy, the Dune 2000 Quad).
 - **Very light**: mostly just a **scaffold** (an open frame).
-- A **low seat for the driver** and an **elevated seat for the shooter**, who works the turret gun.
+- A **low seat for the driver** and an **elevated seat for the shooter**, who works the turret gun: a **machine gun** firing bullets (user, 2026-12-22).
 - **Low to the ground**, with **thick wheels** sitting **largely outside the vehicle's frame**.
 
 ## Entity Type - Unit
