@@ -73,7 +73,7 @@ Pressed, the player left-clicks a point (in vision, if the doc says so); the are
 - **A buff never changes how a unit behaves** (user, 2026-11-27; Q0187/Q0190): e.g. extra sight widens vision only, not target scans (which use the unbuffed acquisition reach: systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle).
 - **Buff marks** (user, 2026-11-27; Q0145): a buffed unit shows a small mark beside its HP bar to **every player who sees it**, enemies included.
 - **Copies** (Q0188): a copy of a unit (e.g. a Disciple's illusion) gets the original's timed effects for the time each has left.
-- **Debuffs** take the same rules (e.g. Suppress: affected units can't make **weapon attacks** and **can't cast abilities** for its duration (user, 2026-12-23; was: only abilities that use a weapon); factions/cults/units/prayer_mobile.md > Abilities).
+- **Debuffs** take the same rules (e.g. Suppress: affected units can't make **weapon attacks** and **can't cast abilities** for its duration, and a **channel** in progress **ends** (other running effects carry on) (user, 2026-12-23; was: only abilities that use a weapon); factions/cults/units/prayer_mobile.md > Abilities).
 - **Services** that apply an effect on leaving (e.g. the Syndicate Null Chamber's exit buff, Insight) give it at the moment the unit leaves, with the full duration; leaving again refreshes it.
 
 ## Ground fields
