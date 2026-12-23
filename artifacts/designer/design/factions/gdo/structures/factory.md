@@ -2,7 +2,7 @@
 GDO vehicle production structure. Allows the building of vehicles.
 
 ## Produces (so far):
-- Raptor: 100 Space Crystals, 240 frames (15 seconds) (placeholder).
+- Raptor: **175 Space Crystals, 15 seconds** (user, 2026-12-22; was 100).
 - Twister: 125 Space Crystals, 320 frames (20 seconds) (placeholder).
 - Prospector: 300 Space Crystals, 480 frames (30 seconds) (placeholder). Requires: player owns at least one Advanced Mechanics.
 - Artillery Rig: 250 Space Crystals, 480 frames (30 seconds) (placeholder). Requires: player owns at least one Advanced Mechanics.

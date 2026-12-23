@@ -17,7 +17,7 @@ Produces Cults vehicles: the **Seeker** (light vehicle, factions/cults/units/see
 - Size 3x3; SymmetryType ABAC; EntranceSide B, ExitSide C (like the Armory); MaxHP 450; PointArmor 1, FullArmor 9; SightRange 4 grid units; Groupable **false** (user, 2026-11-26; Q0105: Cults production buildings aren't groupable).
 - Cost and time: Recruit > Constructs (200 SC, 640 frames).
 - InternalRecruitCapacity 10, counting reserved Recruits; so at most 5 Seekers queued (bounded by capacity: reserved units count toward it; Q0104).
-- **Seeker**: 2 Recruits, 75 Space Crystals, 320 frames (20 seconds).
+- **Seeker**: 2 Recruits, **60 Space Crystals, 5 seconds** (user, 2026-12-22; was 75, 20 s).
 - **Bastion** (requires a Grease Pit): 4 Recruits, 250 Space Crystals, 480 frames (30 seconds) (placeholder).
 - Panel like the Armory's (choose a kind with Q/W/E/R first, then; README > Choosing Recruits, Release and Eject All): **Q: Build Seeker**, **W: Build Hand of Heaven**, **E: Build Prayer-mobile** (greyed "Requires a Temple" until one stands; keys: designer placeholder, Q0174), **R: Build Bastion** (greyed "Requires a Grease Pit" until one stands), **A: Release** in the kind menu; **A: Eject All**, **C: Set Rally Point**, **X: Cancel Production** (refunds the crystals and returns the reserved Recruits).
 

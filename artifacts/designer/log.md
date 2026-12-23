@@ -3301,3 +3301,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0896: Seeker machine gun look.
 - 0897: Raptor box-of-tubes launcher.
 - 0898: light vehicle costs.
+- 0899: light vehicle build times (Seeker 5 s).
