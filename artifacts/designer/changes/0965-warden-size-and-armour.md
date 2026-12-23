@@ -10,7 +10,7 @@ The user set:
 - **PointArmor 0, FullArmor 0** (was 1).
 
 Notes:
-- **At 80 su wide it doesn't fit one-tile (64 su) gaps.** It needs two tiles. The one-tile rule (Q0324) covers the light vehicles only, so this is allowed, but its paths will avoid one-tile gaps.
+- **At 80 su wide it doesn't fit one-tile (64 su) gaps**, which the user confirmed is intended. It needs two tiles. The one-tile rule (Q0324) covers the light vehicles only, so this is allowed, but its paths will avoid one-tile gaps.
 - **Shape to confirm.** A rectangle would be ×15.65 a light infantry unit; a near-ellipse like the Lancer's about ×12.3. The designer is asking the user. FullArmor is 0 either way, so the shape only matters for collision and blasts.
 
 ## Implementation impact
