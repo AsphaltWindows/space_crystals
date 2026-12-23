@@ -3299,3 +3299,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0894: Lancer look details.
 - 0895: Lancer wings confirmed; Warrior inspiration.
 - 0896: Seeker machine gun look.
+- 0897: Raptor box-of-tubes launcher.
