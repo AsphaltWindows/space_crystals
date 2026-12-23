@@ -321,6 +321,7 @@ Considerations the user wants kept in mind (not rules):
 ## Non-treaded vehicle relationships
 (user, 2026-12-23) The numbers pass for the remaining **non-treaded** ground vehicles, the **Twister** (GDO), **Prayer-mobile** (Cults), **Shadebringer** (Syndicate) and **Warden** (Colonists), done **one unit at a time** (Shadebringer first), against the light vehicles' values (Light vehicle relationships).
 - **Shadebringer** movement (factions/syndicate/units/shadebringer.md > Placeholder stats): top speed **240 su/s**, halfway between the fastest infantry (192) and the slowest light vehicles (288); top speed in 0.8 s; stops in 0.5 s; reverse 160 su/s in 0.5 s; turning radius **128 su**, a little larger than the Raptor's.
+- **Shadebringer** size and toughness (user, 2026-12-23): **104 × 60 su**, longer than the Raptor (96), as wide as the Seeker and Lancer; **MaxHP 150**, **PointArmor 1** (FullArmor about 10.9 by the area rule): tougher than the light vehicles (Raptor 130).
 
 ## LightInfantry
 Ground infantry unit. Small, responsive, and able to traverse rugged terrain. Receives a damage reduction bonus on rugged terrain. Can be crushed by Tracked Vehicles and Mechs.

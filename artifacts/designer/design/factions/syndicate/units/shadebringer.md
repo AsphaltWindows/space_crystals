@@ -67,7 +67,7 @@ While on, the Shadebringer leaves a **stack/wall of smoke** in its wake. Each pi
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - **Upgrades per level** (designer placeholders, 2026-12-14): +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Armored Chassis) (factions/syndicate/structures/forge.md > Research).
-- Silhouette 56x40 space units; MaxHP 160; PointArmor 2, FullArmor 2; SightRange 6 grid units; TunnelSpaceCost 2.
+- Silhouette **104x60 su** (length x width; user, 2026-12-23; a rectangle (designer reading); area ×10.90 a light infantry unit for the FullArmor rule; fits one-tile gaps with 2 su a side; was 56x40); MaxHP **150** (user, 2026-12-23; was 160); PointArmor **1** (user, 2026-12-23; was 2), FullArmor **about 10.9** (by the area rule: systems/units.md > FullArmor); SightRange 6 grid units; TunnelSpaceCost 2.
 - FixedTurnRadiusMovement (user, 2026-12-23, non-treaded vehicle numbers pass; times are from standstill to top speed and from top speed to a stop; was per-frame values at 16 fps: radius 80 su, top speed 128 su/s, reverse 48 su/s):
   - ForwardMaxSpeed **240 su/s** (3.75 grid units per second): "half way between fastest infantry and slowest fast vehicle", i.e. between the Grenadier and Agent's 192 and the Raptor and Seeker's 288.
   - ForwardAcceleration **300 su/s²** (top speed in **0.8 s**, as the Raptor); Deceleration **480 su/s²** (stops from top speed in **0.5 s**) (designer's proposal, accepted).
