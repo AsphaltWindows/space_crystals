@@ -3388,3 +3388,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0977: Warden range 6 and upgrades kept. Non-treaded vehicle pass DONE.
 - 2026-12-24 0978: Warden torpedo upgrade +15 (replaces +10).
 - 2026-12-24 0979: Subterranean Transport uses tracked pathing above ground. Treaded pass started.
+- 2026-12-24 0980: treaded speed ordering (ArtRig=Bastion < Demolisher=Prospector < LaserB=ShieldB < SubT < HoH).

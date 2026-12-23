@@ -335,6 +335,10 @@ Considerations the user wants kept in mind (not rules):
 - **Warden** (user, 2026-12-23): ranged fire support with a minimum range, needing close-range support; top speed **160 su/s** (the asymptote; the slowest vehicle set so far, under the Legionnaires' 176); hull **90° per second**, turret **180° per second**; **MaxHP 115 + 20 Shields** (the Lancer's shields), **PointArmor 0**; **112 × 80 su**, too wide for one-tile gaps.
 - **Warden** torpedo (user, 2026-12-23): **100 over 48 su every 1.5 s** (Aim 0.25, Firing 0.125, Cooldown and Reload 0.5625), **728 su/s**, MinRange **2**; sight **7**; cost **175 Space Crystals + 50 Alloys, 20 s**, Beacon Capacity 3.
 
+## Treaded vehicle relationships
+(user, 2026-12-24) The numbers pass for the **treaded** vehicles (SpeedTurnRadiusMovement: TrackedVehicles, and the DrillUnit Subterranean Transport above ground): **Artillery Rig**, **Prospector** (GDO); **Bastion**, **Hand of Heaven** (Cults); **Laser Battery**, **Subterranean Transport** (Syndicate); **Demolisher**, **Shield Battery** (Colonists). Speeds **vary by role, mostly** (user).
+- **Top speed ordering** (user, 2026-12-24; slowest first, "=" the same tier): **Artillery Rig = Bastion** ("definitely the slowest") < **Demolisher = Prospector** < **Laser Battery = Shield Battery** < **Subterranean Transport** < **Hand of Heaven**. Numbers to set.
+
 ## LightInfantry
 Ground infantry unit. Small, responsive, and able to traverse rugged terrain. Receives a damage reduction bonus on rugged terrain. Can be crushed by Tracked Vehicles and Mechs.
 
