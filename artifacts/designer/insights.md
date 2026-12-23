@@ -27,8 +27,8 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- Q0332 (not blocking): Agents lock up at a Tunnel hatch at 32 fps in one layout. A 2-square hatch / B stuck gathering Agents make way / C accept.
 
+- None open (Q0332 answered in 0919).
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends

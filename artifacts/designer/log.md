@@ -3322,3 +3322,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0916: reserve trigger local detection fine (user); argues against event-driven re-path.
 - 0917: pathfinding = true terrain + structures as player knows them (B).
 - Q0331 answered (0918): way-back test (1.5× + 1 GU) as close-by limit.
+- 2026-12-23 Q0332 answered (0919): hatch jams. User: with many Agents lock-ups are inevitable without pass-through; the 90° sidestep is the reasonable best effort; lock-ups beyond it accepted (player fixes). Stuck-Agents-make-way backstop dropped ("special mining behavior no"); slightly larger hatches may be considered, not planned. agent.md Hatch jams + Close patches updated.
