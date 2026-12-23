@@ -3312,3 +3312,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Q0323 answered (0906): Prayer-mobile own values, as built until its pass.
 - Q0324 answered (0907): vehicles by width through one-tile gaps; Lancer 60 wide; clearance asked of Director.
 - A0006 answered (0908): two sprite sets, 64 and 128 px.
+- Q0325 answered from docs (0909). Q0326, Q0327 logged.

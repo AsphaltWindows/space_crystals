@@ -28,6 +28,6 @@ Sight and Range now use the same measure, so a unit whose sight equals its Range
 
 ## Verification
 1. On level ground, a lone Demolisher 8 grid units from a Bunker's edge, with no spotter, can be ordered to attack the Bunker, and does so on attack-move.
-2. In that position, the Bunker is selectable and shows live HP and occupants.
+2. In that position, the Bunker is selectable and shows live HP (corrected by 0909, Q0325: an enemy Bunker does not show its occupants; first written "and occupants").
 3. The part of the Bunker away from the Demolisher still looks fogged.
 4. A lone Rocketman sees, and auto-attacks, an enemy structure whose edge is 7 grid units away.

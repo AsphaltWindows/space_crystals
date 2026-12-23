@@ -28,6 +28,8 @@
 
 ## Open Director Questions
 - None open (through Q0324, 2026-12-23). Asked the Director in 0907 whether 2 su a side clearance is enough for one-tile gaps.
+- Q0326 (not blocking): pressed vehicle turning against terrain/structure: does heading coming round reset the stuck clock? Director proceeding on B (narrowed: terrain/structure only).
+- Q0327 (not blocking): released vehicle parking: skip spots reachable only by a forward loop from the door? Director proceeding on B.
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
