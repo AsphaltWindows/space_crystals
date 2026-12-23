@@ -1,0 +1,3 @@
+# Full-resolution copies of every artifact the user approved (concepts, views, model sheets, GIFs), kept on disk. Binaries stay out of git until Git LFS is set up; the reduced previews are in artifacts/art_director/previews/.
+*
+!.gitignore
