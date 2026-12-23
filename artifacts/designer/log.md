@@ -3379,3 +3379,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0969: Warden torpedo speed 728.
 - 2026-12-24 0970: Warden torpedo phases Aim 0.25 / Firing 0.0625 / Cooldown 0.59375 / Reload 0.59375.
 - 2026-12-24 Warden firing 0.125, cooldown/reload 0.5625 each (0970 corrected).
+- 2026-12-24 0971: Warden MinRange 2.
