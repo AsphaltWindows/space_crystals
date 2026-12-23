@@ -6,7 +6,7 @@
 
 ## What changed and why
 The user described the Warden at the start of its numbers pass:
-- **Role**: a **ranged fire-support vehicle**. It does heavy damage at moderate range while the Colonists' other units fight up close: Legionnaires with swords, Lancers as close-range dogfighters.
+- **Role**: a **ranged fire-support vehicle**. It does heavy damage at moderate range while the Colonists' other units fight up close: Legionnaires with swords, Lancers as close-range dogfighters. It **has a minimum range and requires close-range support** (added by the user just after this entry was first written).
 - **Movement character**:
   - quite slow, with a low top speed;
   - turns slowly compared with the Lancer;

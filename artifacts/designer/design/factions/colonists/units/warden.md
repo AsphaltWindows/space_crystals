@@ -2,7 +2,7 @@
 
 (Named by the user, 2026-12-06.)
 
-**Role** (user, 2026-12-23): a **ranged fire-support vehicle**. It does **heavy damage at moderate range** while the Colonists' other units fight **at closer range** (the Legionnaires have swords; the Lancers are close-range dogfighters).
+**Role** (user, 2026-12-23): a **ranged fire-support vehicle**. It does **heavy damage at moderate range** while the Colonists' other units fight **at closer range** (the Legionnaires have swords; the Lancers are close-range dogfighters). It **has a minimum range** and **requires close-range support** (user, 2026-12-23): enemies that get in close must be dealt with by other units.
 
 **Movement character** (user, 2026-12-23): **quite slow**. Compared with the Lancer it **turns slowly**; its **omnidirectional thrust is a larger share of its forward thrust**, but it also has **a lot of drag**. So it **reaches its top speed relatively quickly after turning**, but that **top speed is quite low**.
 
