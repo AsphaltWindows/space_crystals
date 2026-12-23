@@ -1,5 +1,5 @@
 """The Syndicate's Agent assembled from its components (step 4 of the asset workflow): the exoskeleton legs
-(`syndicate_legs`), the body (`agent_body`), the head (`agent_head`) and the pick hanging from the right hand
+(`syndicate_legs`), the body (`agent_body`), the head (`agent_head`) and the pick held in the relaxed right hand
 (`agent_pickaxe`), on the faction's skeleton at the Agent's build (kit/syndicate.py, AGENT_K 0.95).
 
 Shown with live.show('agent_unit', faction='syndicate', pose='rest', src=<this file>, head_src=<the draft head,
@@ -7,8 +7,21 @@ components/agent_head/agent_head.py: lenses 0.56 round>): the idle at frame 1, t
 (StrideCycle 0.5 s, 40/10/40/10; MaxSpeed 192: 96 su a cycle, the body's place per frame `stride_places`). The
 components are imported, none copied or changed: 231 meshes, 174k triangles.
 
-The hold (HANG; the user, 2026-12-22, after three holds at his side, SIDE_HOLDS A-C: "He should hold it more towards
-the end of the handle and have it in a relaxed grip just pointing almost down. And during running there should be a
+The grip (GRIPS[GRIP], hold='grip', the default; the user, 2026-12-22, on the hang below: "the pickaxe looks like
+it's coming out of his fist. He should still be holding it normally by the handle so it shouldn't be entirely
+vertical. Just a relaxed grip with some ulnar deviation of the wrist"; the 40-degree grip approved by the user
+2026-12-23: "40 is good"): the haft through the closed fist along its
+channel, 32 degrees across the palm, the butt's cap 0.7 su out of the little finger's side, the haft out between the
+thumb and the index finger, 40 degrees off vertical; the wrist bent 18 degrees toward the little finger. With the arm
+hanging thumb-forward the deviation lowers the thumb's side of the fist, so the head hangs below and AHEAD of the
+hand (behind would take a radial deviation). 20 and 30 degrees were tried beside it (grip.jpg, the hang in a column
+at the left); 40 reads most as held by the handle and keeps the wrist in its easy range in the run (10-34 degrees
+with the swing's trailing; 16-41 at 20). Clearances (the run): the pick 1.96 su from the right leg, 1.25 from the
+holster; the hand 0.65 from the holster; the head's lowest 12.0 su. The swing, the trailing and the elbow as the
+hang's, below.
+
+The hold before it (HANG, hold='hang'; the user, 2026-12-22, after three holds at his side, SIDE_HOLDS A-C: "He
+should hold it more towards the end of the handle and have it in a relaxed grip just pointing almost down. And during running there should be a
 natural swing to it."): the right fist (the body's, unchanged) loosely round the haft's end, the butt's cap inside
 it, the wrist straight, the elbow bent 8 degrees (relaxed rather than locked); the haft out of the fist's lower side,
 11 degrees from straight down (8 forward, 8 out; 7.5 off the fist's own down line), the head by the shin, its points
@@ -71,7 +84,9 @@ forearm", is to be fixed in that component).
 """
 import math
 
+import bpy
 from mathutils import Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
 
 from kit import syndicate as S
 from kit.components import agent_body, agent_head, agent_pickaxe, syndicate_legs
@@ -379,6 +394,20 @@ def animate_side(sk, table, H, bend, start=2, pump_p=None, raise_=None, swing=No
 # straight: the wrist drawn toward the shoulder along their line until the arm bends so).
 HANG = dict(wrist=(1.8, -7.0, 23.6), pole=(-8.0, -9.0, 29.0), fwd=8.0, out=8.0, butt=0.5, back=0.15, roll=0.0,
             elbow=8.0)
+# The grip (the user, 2026-12-22, on the hang: "the pickaxe looks like it's coming out of his fist. He should still be
+# holding it normally by the handle so it shouldn't be entirely vertical. Just a relaxed grip with some ulnar deviation
+# of the wrist"): the haft held as a hammer's is, along the fist's channel (agent_body's FIST_HAFT: across the palm,
+# the little finger's side behind, the thumb's in front) turned in the hand by the palm's diagonal, the butt's cap out
+# of the little finger's side (`cap` su of it), the haft out between the thumb and the index finger, down and forward;
+# the wrist bent `ulnar` degrees toward the little finger (with the arm hanging thumb-forward: the fingers back, the
+# thumb's side of the channel down). `fwd`: the haft's angle off vertical (the head below and ahead of the hand);
+# `low`: the haft's line below the fist's middle, in the curled fingers (su); `wrist`: the hand under the shoulder.
+GRIPS = {
+    20: dict(fwd=20.0, out=6.0, ulnar=25.0, cap=0.7, back=0.0, low=0.4, wrist=(0.6, -7.0, 23.6)),
+    30: dict(fwd=30.0, out=6.0, ulnar=22.0, cap=0.7, back=0.0, low=0.4, wrist=(0.6, -7.0, 23.6)),
+    40: dict(fwd=40.0, out=6.0, ulnar=18.0, cap=0.7, back=0.0, low=0.4, wrist=(0.6, -7.0, 23.6)),
+}
+GRIP = 40                           # the grip shown (grip.jpg: 20, 30 and 40 against the straight hang)
 HANG_SWING = 30.0                   # the right arm's swing about the shoulder in the run, degrees either way
 HANG_ELBOW = (8.0, 25.0)            # the right elbow's bend in the run at the back and the front of the swing (eased)
 HANG_LAG = 1                        # the pick's swing trails the arm's by this many frames
@@ -417,7 +446,29 @@ def hang_idle(sk, H):
     syndicate_legs.idle_stance(sk)
     sh = agent_body.at(sk, 'shoulder_r', agent_body._rest(sk, 'shoulder_r'))
     S.pose_arms(sk, {'r': hang_targets(sk, H, sh, H.get('elbow', 0.0))}, hang=S.HANG_STRAIGHT)
+    sk.obj['wrist_r'].rotation_quaternion = ulnar(H)
     return sh
+
+
+def ulnar(H):
+    """The right wrist's turn: H['ulnar'] degrees toward the little finger (the fingers back, about the forearm's
+    side axis)."""
+    return Quaternion((0.0, 1.0, 0.0), math.radians(H.get('ulnar', 0.0)))
+
+
+def fist_extent(sk, g, x, reach=4.0):
+    """How far the right glove reaches from the point `g` back along -x (su): where a ray along the haft's line
+    from `reach` behind first enters it."""
+    glove = next(o for o in sk.part.children_recursive if o.name.split('.')[0] == 'glove_r')
+    dg = bpy.context.evaluated_depsgraph_get()
+    e = glove.evaluated_get(dg)
+    m = e.to_mesh()
+    vs = [Vector(S.U.base(glove.matrix_world @ v.co)) for v in m.vertices]
+    m.calc_loop_triangles()
+    tree = BVHTree.FromPolygons(vs, [tuple(t.vertices) for t in m.loop_triangles])
+    e.to_mesh_clear()
+    hit = tree.ray_cast(g - x * reach, x)
+    return reach - hit[3] if hit[0] is not None else None
 
 
 def fist_axes():
@@ -442,7 +493,7 @@ def hold_hang(sk, M, H):
     out = agent_body.posed(sk, M)
     hook_cable(sk, out)
     a, back, dn = fist_axes()
-    c = agent_body._rest(sk, 'wrist_r') + Vector(agent_body.FIST) + back * H['back']
+    c = agent_body._rest(sk, 'wrist_r') + Vector(agent_body.FIST) + back * H['back'] + dn * H.get('low', 0.0)
     sk.joint('pick_r', c, 'wrist_r')
     g = agent_body.at(sk, 'wrist_r', c)
     x = hang_dir(H)
@@ -452,16 +503,22 @@ def hold_hang(sk, M, H):
         r = math.radians(H['roll'])
         z = (z * math.cos(r) + x.cross(z) * math.sin(r)).normalized()
     m = Matrix((x, z.cross(x), z)).transposed().to_4x4()
-    m.translation = g - x * H['butt']
+    butt = H['butt']
+    if H.get('cap') is not None:                          # the grip: the cap `cap` su out of the fist's back
+        ext = fist_extent(sk, g, x)
+        butt = (ext if ext is not None and ext < 2.6 else 1.4) + H['cap']
+    m.translation = g - x * butt
     pick = agent_pickaxe.pickaxe(sk, M, m)
     for o in pick:
         sk.attach_posed(o, 'pick_r')
     W = sk.world_rot('wrist_r')
     xl = W.inverted() @ x
-    lo = min(agent_body.at(sk, 'wrist_r', c)[2] - (agent_pickaxe.LENGTH - H['butt']) * -x.z, 99.0)
+    lo = min(agent_body.at(sk, 'wrist_r', c)[2] - (agent_pickaxe.LENGTH - butt) * -x.z, 99.0)
     INFO.update(fist=list(g), haft=list(x), from_vertical=math.degrees(x.angle(Vector((0, 0, -1)))),
                 in_fist=math.degrees(xl.angle(dn)), fist_fwd=math.degrees(math.atan2(xl.dot(a), xl.dot(dn))),
-                fist_out=math.degrees(math.atan2(xl.dot(back), xl.dot(dn))), head_low=lo)
+                fist_out=math.degrees(math.atan2(xl.dot(back), xl.dot(dn))), head_low=lo, butt=butt,
+                ulnar=H.get('ulnar', 0.0), diagonal=math.degrees(math.atan2(xl.dot(dn), xl.dot(a))),
+                off_palm=math.degrees(math.asin(max(-1.0, min(1.0, xl.dot(back))))))
     return out + pick
 
 
@@ -485,6 +542,7 @@ def animate_hang(sk, table, H, start=2, pump_p=None, raise_=None, swing=None, la
         c = math.cos(2 * math.pi * (k - ph) / STRIDE_FRAMES)        # +1 at the front of the swing, -1 at the back
         bend = (lo + hi) / 2 + (hi - lo) / 2 * c if bent else H.get('elbow', 0.0)
         S.pose_arms(sk, {'r': hang_targets(sk, H, sh, bend, amp * c)}, carry)
+        sk.obj['wrist_r'].rotation_quaternion = ulnar(H)
         sk.obj['pick_r'].rotation_quaternion = Quaternion()
         cl = math.cos(2 * math.pi * (k - pump_phase(table)) / STRIDE_FRAMES)
         target = (p['xc'] + p['amp'] * cl, p['y'], p['z'] + p['zr'] * p['amp'] * cl * cl)
@@ -567,15 +625,17 @@ def animate(sk, table, start=2, pump_p=None, pole_y=None, bend=None, raise_=None
 
 
 def build(sk, M, animate_run=True, table=None, today=None, variants=(), pick_roll=None, pick_rise=None,
-          pump_p=None, head_src=None, pick_out=None, raise_=None, pick_src=None, hold='hang', hold_over=None,
-          swing=None, lag=None):
+          pump_p=None, head_src=None, pick_out=None, raise_=None, pick_src=None, hold='grip', hold_over=None,
+          swing=None, lag=None, pick_opts=None):
     """The Agent on the faction's skeleton `sk` (live.show(..., faction='syndicate', pose='rest')): every component
     built at rest, then the idle posed, the pick placed, the idle keyed at frame 1 and the run at 2-9 (`table`: the
     pads' table, FOOT unless given). `today`: a timeline frame to key the kit's run (FOOT_TODAY) from as well, for
     comparisons (8 frames, the kit's arm pump too); `variants`: more runs to key, (start frame, pads' table, pump
     overrides, knee pole's y); `head_src`, `pick_src`: a draft head's or pick's module file, built in place of
-    agent_head or agent_pickaxe; `pick_out`, `raise_`: PICK_OUT's and RAISE's overrides; `hold`: 'hang' (the user's:
-    HANG, hanging from the relaxed right hand), one of SIDE_HOLDS' ('A', 'B', 'C': the three tried before it) or
+    agent_head or agent_pickaxe (`pick_opts`: settings of the draft's to set, its GLOW_K, STRIP ...); `pick_out`,
+    `raise_`: PICK_OUT's and RAISE's overrides; `hold`: 'grip' (GRIPS[GRIP]: the haft held in the relaxed right hand,
+    the wrist in ulnar deviation), 'hang' (HANG: hanging straight down out of the fist, the hold before), one of
+    SIDE_HOLDS' ('A', 'B', 'C': the three tried before it) or
     'shoulder' (the concept's carry); `hold_over` overriding its values; `swing`, `lag`: HANG_SWING's and HANG_LAG's
     overrides. Returns the meshes."""
     head = agent_head
@@ -590,13 +650,15 @@ def build(sk, M, animate_run=True, table=None, today=None, variants=(), pick_rol
         spec = importlib.util.spec_from_file_location('agent_pickaxe_draft', pick_src)
         agent_pickaxe = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(agent_pickaxe)
+        for k, v in (pick_opts or {}).items():           # the draft's settings (its GLOW_K, STRIP, ...)
+            setattr(agent_pickaxe, k, v)
     agent_body.fit_arms(sk, K)
     before = set(sk.part.children_recursive)
     syndicate_legs.build(sk, M, k=K, stance=None)
     out = agent_body.build(sk, M, fist=('r',), stance=False)
     out += head.build(sk, M)
-    if hold == 'hang':
-        H = dict(HANG, **(hold_over or {}))
+    if hold in ('grip', 'hang'):
+        H = dict(HANG, **(GRIPS[GRIP] if hold == 'grip' else {}), **(hold_over or {}))
         hang_idle(sk, H)
         INFO.clear()
         INFO.update(hold=hold, bend_deg=0.0, elbow_idle=elbow_bend(sk))
