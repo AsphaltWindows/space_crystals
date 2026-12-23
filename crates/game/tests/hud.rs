@@ -308,6 +308,77 @@ fn own_and_other_players_structures_have_their_info_panels() {
     assert_eq!(info(&mut app), panel("Generator", "HP 350 / 350"));
 }
 
+/// A seen enemy Bunker manned by two of its owner's infantry shows its name, its owner and its live HP, hurt first, and
+/// nothing of who is inside: no occupants line (`core/entities.md > InfoPanel`: another player's structure shows name,
+/// owner and HP only); the local player's own, manned the same way, shows them (`Inside: 2 / 4`, the garrison's
+/// activity). Both are clicked, as a player picks them.
+#[test]
+fn an_enemy_bunker_shows_no_occupants_and_your_own_does() {
+    use sc_sim::{ObjectId, OrderKind};
+    let mut app = game();
+    debug(&mut app, DebugCommand::SetAutoTargeting { on: false });
+    let order = |app: &mut App, player, units: &[u32], kind| {
+        app.world_mut().resource_mut::<PendingCommands>().0.push(PlayerCommand {
+            player,
+            command: Command::Order {
+                units: units.iter().map(|&n| ObjectId(n)).collect(),
+                kind,
+                queue: false,
+            },
+        });
+    };
+    let at = |x: f32, y: f32| SpawnAt::Point(Vec2::new(x, y));
+    // Player 2's Bunker (10) on tiles (14, 6) to (15, 7), its door the middle of the west side, (896, 448), and its two
+    // Peacekeepers (11, 12) west of it; player 1's Peacekeeper (13), 76 su east of it, in Range, hurts it.
+    spawn(&mut app, ObjectKind::Bunker, P2, tile(14, 6));
+    spawn(&mut app, ObjectKind::Peacekeeper, P2, at(836.0, 448.0));
+    spawn(&mut app, ObjectKind::Peacekeeper, P2, at(804.0, 448.0));
+    spawn(&mut app, ObjectKind::Peacekeeper, P1, at(1100.0, 448.0));
+    // Player 1's own (14) on tiles (14, 2) to (15, 3), its door (896, 192), and its two Peacekeepers (15, 16).
+    spawn(&mut app, ObjectKind::Bunker, P1, tile(14, 2));
+    spawn(&mut app, ObjectKind::Peacekeeper, P1, at(836.0, 192.0));
+    spawn(&mut app, ObjectKind::Peacekeeper, P1, at(804.0, 192.0));
+    order(&mut app, P2, &[11, 12], OrderKind::Enter(ObjectId(10)));
+    order(&mut app, P1, &[15, 16], OrderKind::Enter(ObjectId(14)));
+    order(&mut app, P1, &[13], OrderKind::Attack(ObjectId(10)));
+    let held = |app: &App, bunker| app.world().resource::<SimRes>().held_in(ObjectId(bunker)).len();
+    let start = tick(&app);
+    while held(&app, 10) < 2 || held(&app, 14) < 2 {
+        assert!(tick(&app) < start + 200, "both Bunkers manned");
+        app.update();
+    }
+    let manned = tick(&app);
+    run_until(&mut app, manned + 40);
+    order(&mut app, P1, &[13], OrderKind::Stop);
+    app.update();
+    let hp = app
+        .world()
+        .resource::<SimRes>()
+        .object(ObjectId(10))
+        .and_then(|o| o.hp)
+        .expect("a Bunker has HP");
+    assert!(hp < 500.0, "hurt: {hp}");
+
+    click(&mut app, tile_center(15, 7));
+    assert_eq!(selected(&app), [10]);
+    assert_eq!(
+        info(&mut app),
+        panel("Bunker", &format!("Player 2\nHP {} / 500", hp.ceil())),
+        "its name, owner and HP, and no occupants"
+    );
+    click(&mut app, tile_center(15, 3));
+    assert_eq!(selected(&app), [14]);
+    assert_eq!(
+        info(&mut app),
+        (
+            Some("Bunker".into()),
+            Some("HP 500 / 500".into()),
+            Some("Inside: 2 / 4\nOccupants: Peacekeeper 2".into())
+        ),
+        "its own shows who is inside"
+    );
+}
+
 /// Through the panel, with the fog of war: player 1's Barracks, selected by a click
 /// while it produces, shows its unit in production with the progress, the queue length and the rally point in the
 /// activity area; to player 2, who sees it from its Generator, it shows its owner and HP only, with no production or

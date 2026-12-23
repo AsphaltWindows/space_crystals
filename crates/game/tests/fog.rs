@@ -250,7 +250,9 @@ fn a_hidden_enemys_shield_is_not_drawn() {
 #[test]
 fn hidden_enemies_cannot_be_targeted_or_marked() {
     let mut app = game();
-    spawn(&mut app, ObjectKind::Peacekeeper, P1, 4, 8);
+    // A Rocketman (4 su a tick) is slower than the Guard (4.5): the Guard that walks away outruns it and leaves its
+    // sight (a Peacekeeper, as fast, follows it into the other Guard's reach).
+    spawn(&mut app, ObjectKind::Rocketman, P1, 4, 8);
     spawn(&mut app, ObjectKind::Guard, P2, 20, 8);
     spawn(&mut app, ObjectKind::Guard, P2, 10, 8);
     app.update();
@@ -264,7 +266,7 @@ fn hidden_enemies_cannot_be_targeted_or_marked() {
     assert_eq!(under_cursor(&app, 10, 8), CursorTarget::EnemyObject(ObjectId(3)));
 
     app.world_mut().resource_mut::<ControlStates>().of_mut(P1).selection =
-        Selection::new([(ObjectId(1), ObjectKind::Peacekeeper)]);
+        Selection::new([(ObjectId(1), ObjectKind::Rocketman)]);
     order(&mut app, P1, 1, OrderKind::Attack(ObjectId(3)));
     order(&mut app, P2, 3, move_to(20, 13));
     app.update();

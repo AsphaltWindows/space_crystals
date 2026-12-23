@@ -113,7 +113,9 @@ fn r_locks_every_selected_rocketman_on_the_enemy_clicked() {
 fn shift_r_after_a_move_queues_a_lock_on_a_structure() {
     let mut app = rocketman_game();
     select_units(&mut app, &ROCKETMEN);
-    let spot = Vec2::new(1000.0, 1040.0);
+    // 350 su from the first Rocketman, 88 ticks at 128 su a second (4 su a tick), longer than the clicks, and 330 su
+    // from the Generator, within the Rocketmen's Range of 7 grid units, so that they lock without walking on.
+    let spot = Vec2::new(1300.0, 720.0);
     right_click(&mut app, spot, &[]);
     tap(&mut app, &[ShiftLeft], KeyR);
     let generator_at = pos(&app, GENERATOR);

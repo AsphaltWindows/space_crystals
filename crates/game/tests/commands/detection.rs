@@ -19,8 +19,9 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 
 const ROCKETMAN_AT: Vec2 = Vec2::new(1400.0, 900.0);
-/// Where player 2's objects stand, in the Rocketman's sight.
-const ENEMY_AT: Vec2 = Vec2::new(1500.0, 900.0);
+/// Where player 2's objects stand, in the Rocketman's sight. [`poke`]'s right-click on a mine sets the Rocketman off
+/// towards it for a few frames, up to 70 su at 4 su a tick: a mine 300 su away is not reached.
+const ENEMY_AT: Vec2 = Vec2::new(1700.0, 900.0);
 /// Far from every sight at the start.
 const FAR_AT: Vec2 = Vec2::new(3800.0, 300.0);
 

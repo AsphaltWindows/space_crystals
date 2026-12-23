@@ -106,7 +106,13 @@ fn f_casts_mirage_and_only_its_owner_tells_the_illusions_apart() {
     let own = panel_of(&app, P1, first);
     let parent = app.world().resource::<SimRes>().object(ObjectId(DISCIPLE)).cloned();
     let (energy, max) = parent.as_ref().and_then(sc_sim::energy::of).expect("the parent's pool");
-    assert!(energy < 5.0, "its 50 spent: {energy}");
+    // It starts at 50 and regenerates 0.5 a second, 1/64 a tick, and Mirage spent 25 of it
+    // (`factions/cults/units/disciple.md > Energy`, `> Mirage numbers`).
+    let tick = app.world().resource::<SimRes>().tick() as f32;
+    assert!(
+        (energy - (25.0 + tick / 64.0)).abs() < 0.05,
+        "its 25 spent from 50: {energy} in tick {tick}"
+    );
     let line = format!("Energy {} / {}", energy.floor(), max.floor());
     assert_eq!(own.body[1..], ["HP 45 / 45".to_string(), line], "its parent's energy");
     assert_eq!(own.body, panel_of(&app, P1, DISCIPLE).body, "its parent's lines");

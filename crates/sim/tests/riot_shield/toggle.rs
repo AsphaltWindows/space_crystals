@@ -22,12 +22,15 @@ fn kind_changes(t: &TestSim) -> Vec<(Tick, u32, ObjectKind, ObjectKind)> {
 
 /// The unit's type at the press (`> Two unit types`). A walking Peacekeeper raised in tick 3 is a Peacekeeper
 /// (Shielded) from that tick on, its shield on its way up; lowered in tick 24, a Peacekeeper again from that tick, its
-/// shield on its way down. It stays the same unit: its id, HP and orders, and its walk goes on: 2 su in tick 2, 1 a
-/// tick from the raise to the end of the lowering (ticks 3 to 24 + T − 2), and 2 again from then on. Player 1's Unit
-/// Control stays 1 all along.
+/// shield on its way down. It stays the same unit: its id, HP and orders, and its walk goes on: 4.5 su a tick on
+/// average in tick 2, 2.25 from the raise to the end of the lowering (ticks 3 to 24 + T − 2), and 4.5 again from then
+/// on. Player 1's Unit Control stays 1 all along.
 #[test]
 fn the_type_switches_at_the_press() {
     let mut t = spawned(&[(PK, P1, Vec2::new(100.0, 300.0))], false);
+    // The first full-speed stride after the slow ticks begins with the carry of the last one's leftover, a step of
+    // 1.5 ticks' span (the invariant I3's carry allowance is for a speed factor other than 1).
+    t.check_invariants(false);
     let to = OrderKind::Move(Target::Point(Vec2::new(900.0, 300.0)));
     t.order_at(2, P1, &ids(&[1]), to, false)
         .ability_at(3, P1, &ids(&[1]), RAISE)
@@ -65,11 +68,14 @@ fn the_type_switches_at_the_press() {
         [(3, 1, PK, SHIELDED), (24, 1, SHIELDED, PK)],
         "once each way, at each press"
     );
-    // Its strides (`systems/units.md > StrideMovement`): tick 2 is a long full-speed step, 3.203125; the 32 slow ticks
-    // are three whole cycles of 8 su, then two short steps (0.796875) and six long ones (9.609375) of the next; the 8
-    // full-speed ticks after them cover 16 su, whatever their place in the cycle.
+    // Its strides (`systems/units.md > StrideMovement`): a cycle is the Shielded type's 36 su in 16 ticks and the
+    // Peacekeeper's 72 su in 16 at full speed, 32 at half; a long quarter (0.4 of it) is 4 ticks of a cycle's
+    // first and third quarter, a short one (0.1) its second and fourth. Tick 2 is a long full-speed step, 7.2 su,
+    // 1/16 into the cycle; the 32 slow ticks are the Shielded type's 21 (to 1.375 cycles: 48.6 su, as 36 + 14.4 + 1.8
+    // less the first tick's 3.6) and the lowering Peacekeeper's 11 at half speed (to 1.71875: 61.2 − 32.4 of a
+    // 72 su cycle, 28.8 su); the 8 full-speed ticks after them cover half a cycle, 36 su, whatever their place in it.
     assert_eq!(24 + T - 2 - 3 + 1, 32);
-    let walked = 3.203125 + 24.0 + 0.796875 + 9.609375 + 16.0;
+    let walked = 7.2 + 48.6 + 28.8 + 36.0;
     // Within 1/64 su: a stride's steps are rounded to it (`sc_sim::defs::STRIDE_STEP_GRAIN`), and the slow ticks
     // leave it mid-cycle.
     let off = t.pos(1) - Vec2::new(100.0 + walked, 300.0);
@@ -79,9 +85,10 @@ fn the_type_switches_at_the_press() {
 /// The slowdown and the ban on attacks while toggling (`> During the toggle`). A walking Peacekeeper raised in tick 3
 /// and lowered in tick 24 walks at half speed from tick 3 to the end of the lowering, tick 24 + T − 1, and at full
 /// speed from then on; it never fires. Its strides (`systems/units.md > StrideMovement`) vary step by step: at half
-/// speed none is longer than half a long step, 1.609375 su; at full speed eight ticks, half a cycle, cover 16 su,
-/// whatever its place in the cycle. The gate takes no Attack order for it while it is a Peacekeeper (Shielded)
-/// (`Reject::CannotAttack`), and takes one from the lowering on, its shield on its way down.
+/// speed none is longer than half a long step, 3.609375 su (7.2 at full speed); at full speed eight ticks, half a
+/// cycle, cover 36 su (72 su a cycle), whatever its place in the cycle. The gate takes no Attack order for it while
+/// it is a Peacekeeper (Shielded) (`Reject::CannotAttack`), and takes one from the lowering on, its shield on its way
+/// down.
 #[test]
 fn while_the_shield_goes_up_or_down_the_unit_is_slow_and_does_not_attack() {
     let mut t = spawned(
@@ -91,6 +98,9 @@ fn while_the_shield_goes_up_or_down_the_unit_is_slow_and_does_not_attack() {
         ],
         false,
     );
+    // The first full-speed stride after the slow ticks begins with the carry of the last one's leftover (the
+    // invariant I3's carry allowance is for a speed factor other than 1).
+    t.check_invariants(false);
     let to = OrderKind::Move(Target::Point(Vec2::new(900.0, 300.0)));
     t.order_at(2, P1, &ids(&[1]), to, false)
         .ability_at(3, P1, &ids(&[1]), RAISE)
@@ -107,14 +117,14 @@ fn while_the_shield_goes_up_or_down_the_unit_is_slow_and_does_not_attack() {
         }
         let step = t.pos(1).distance(before);
         if tick < down {
-            assert!(step > 0.0 && step <= 1.609375, "tick {tick}: {step}");
+            assert!(step > 0.0 && step <= 3.609375, "tick {tick}: {step}");
         } else {
             fast += step;
         }
         let takes = if tick < 24 { Err(Reject::CannotAttack) } else { Ok(()) };
         assert_eq!(attack, takes, "tick {tick}");
     }
-    assert!((fast - 16.0_f32).abs() <= 1.0 / 32.0, "{fast}");
+    assert!((fast - 36.0_f32).abs() <= 1.0 / 32.0, "{fast}");
     assert_eq!(attacks_by(&t, 1), Vec::<Tick>::new());
 }
 

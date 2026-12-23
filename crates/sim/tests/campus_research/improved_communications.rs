@@ -37,13 +37,13 @@ fn standing(kind: ObjectKind, granted: bool) -> TestSim {
 
 /// 8 su east of a tile's centre, a unit sees the tile its SightRange in grid units east of it, and not the next
 /// (that one's centre lies 56 su beyond it): with Improved Communications a Raptor sees 9 tiles east instead of 7 and a
-/// Twister 8 instead of 6, and a Drone Operator its own 6 either way.
+/// Twister 8 instead of 6, and a Drone Operator its own 7 either way.
 #[test]
 fn with_improved_communications_the_raptor_and_the_twister_see_2_farther_and_the_operator_as_far() {
     for (kind, without, with) in [
         (ObjectKind::Raptor, 7, 9),
         (ObjectKind::Twister, 6, 8),
-        (OPERATOR, 6, 6),
+        (OPERATOR, 7, 7),
     ] {
         let seen = |granted| farthest_east(&standing(kind, granted), COLUMN, ROW);
         assert_eq!((seen(false), seen(true)), (without, with), "{kind:?}");

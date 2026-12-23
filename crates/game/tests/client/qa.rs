@@ -93,12 +93,14 @@ fn qa_commands_apply_at_their_ticks_and_the_overlay_shows_the_paths() {
     assert_eq!(recorded[2].commands, [from_1(order)]);
     let sim = app.world().resource::<SimRes>();
     // On the way to its slot near the click, in strides (`systems/units.md > StrideMovement`): this tick's step is one
-    // of a Peacekeeper's, 32 su a cycle of 16 ticks.
+    // of a Peacekeeper's, 72 su a cycle of 16 ticks (144 su a second): 7.2 su a tick in a long quarter and 1.8 in a
+    // short one, to a grain of 1/64. The order is in tick 3, the unit sets off within 2 ticks of it and has walked at
+    // least 17 of the 20 ticks to tick 23: a whole cycle, 72 su.
     let unit = sim.object(ObjectId(5)).unwrap();
     let step = (unit.pos - unit.prev_pos).length();
-    let strides = [3.203125, 3.1953125, 0.8046875, 0.796875];
+    let strides = [7.203125, 7.1875, 1.796875, 1.8125];
     assert!(strides.iter().any(|&stride| (step - stride).abs() < 1e-4), "{step}");
-    assert!(unit.pos.x > 100.0 + 9.0 * 3.9, "{}", unit.pos);
+    assert!(unit.pos.x > 100.0 + 72.0, "{}", unit.pos);
 
     let overlay = |app: &mut App| {
         let mut query = app.world_mut().query_filtered::<&Visibility, With<PathOverlayMesh>>();

@@ -175,12 +175,12 @@ fn the_other_players_drones_mine_as_before() {
 }
 
 /// Only the Drone's mining: a Recruit's and an Agent's loads, their owner holding both techs, keep their sizes and
-/// times (`factions/cults/units/recruit.md > Gathering`, `factions/syndicate/units/agent.md > Gathering`): 2 in 8
+/// times (`factions/cults/units/recruit.md > Gathering`, `factions/syndicate/units/agent.md > Gathering`): 2 in 32
 /// frames, and 50 in 64.
 #[test]
 fn a_recruits_and_an_agents_loads_stay_as_they_were() {
     let cases = [
-        (Faction::Cults, Recruit, Storage, (16, 2)),
+        (Faction::Cults, Recruit, Storage, (32, 2)),
         (Faction::Syndicate, Agent, Tunnel, (128, 50)),
     ];
     for (faction, worker, drop_off, load) in cases {
