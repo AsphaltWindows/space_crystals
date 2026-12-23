@@ -1,17 +1,22 @@
 //! Placing, selecting and removing a side's objects on an Arena setup's screen (`core/arena.md > Setup`): each
-//! side's palette, a placement by a press, its refusals with their reasons, and the Delete key.
+//! side's palette, a placement by a press or by an input script's clicks, its refusals with their reasons, and the
+//! Delete key.
 
 use bevy::prelude::*;
 use sc_sim::scenario::arena::placeable;
 use sc_sim::{Category, Faction, ObjectKind, PlayerId, TilePresetId};
+use space_crystals::camera::{ViewportInsets, viewport_rect};
 use space_crystals::editor::actions::EditorAction as A;
 use space_crystals::editor::arena::layout::SideKinds;
 use space_crystals::editor::arena::placing::side_kinds;
 use space_crystals::editor::state::{EditorSelection, EditorStatus, Selection};
 use space_crystals::editor::tools::{EditorTools, Tool};
 use space_crystals::editor::ui::UiAction;
+use space_crystals::platform::SurfaceSize;
+use space_crystals::qa::QaConfig;
 
-use super::{act, arena_setup, at, editor_doc, sides, sim, tap, tile, tools};
+use super::{act, arena_setup, arena_setup_with, at, editor_doc, sides, sim, tap, tile, tools};
+use crate::front_end::menu_script::click;
 
 /// The kinds a side's palette offers, from its `SideKinds` row's buttons.
 fn palette(app: &mut App, side: PlayerId) -> Vec<ObjectKind> {
@@ -99,6 +104,38 @@ fn a_press_places_a_unit_for_each_side() {
     let owners: Vec<_> = sim(&app).objects().map(|o| (o.kind, o.owner)).collect();
     assert!(owners.contains(&(ka, Some(PlayerId(1)))), "{owners:?}");
     assert!(owners.contains(&(kb, Some(PlayerId(2)))), "{owners:?}");
+}
+
+/// Two clicks of an input script in consecutive steps (`space_crystals::qa::input_script`), either side of the map
+/// view's middle, each place a unit: the setup's sim doesn't step, yet each click is read before the next one lands.
+#[test]
+fn an_input_scripts_clicks_in_consecutive_steps_each_place_a_unit() {
+    let probe = arena_setup();
+    let size = *probe.world().resource::<SurfaceSize>();
+    let (position, viewport) = viewport_rect(size, *probe.world().resource::<ViewportInsets>());
+    let middle = (position.as_vec2() + viewport.as_vec2() / 2.0) / size.scale_factor;
+    let apart = Vec2::new(100.0, 0.0);
+    let qa = QaConfig {
+        input_script: vec![click(0, middle - apart), click(0, middle + apart)],
+        ..Default::default()
+    };
+    let mut app = arena_setup_with(qa);
+    act(
+        &mut app,
+        [
+            A::SetSideFaction(PlayerId(1), Faction::Gdo),
+            A::SetSideKind(PlayerId(1), unit_of(Faction::Gdo)),
+        ],
+    );
+    for _ in 0..30 {
+        app.update();
+    }
+    assert_eq!(
+        sides(&app).sides[0].objects.len(),
+        2,
+        "{:?}",
+        sides(&app).sides[0].objects
+    );
 }
 
 /// A GDO side's palette lists the mine, which it places on its own, and no drone of an operator.

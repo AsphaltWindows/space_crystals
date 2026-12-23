@@ -2,7 +2,7 @@
 //! Leaving mid-fight): the fight played to its end shows its results above the end's menu, Restart, Edit and Quit;
 //! F10's menu during the fight offers Restart, Edit and Quit too. Restart starts the same fight again, the combat AI in
 //! the same mode; Edit returns to the setup as it was left; Quit to the main menu. Every other game's menu is
-//! unchanged (`tests/game_end`, `tests/playtest_menu`).
+//! unchanged (`tests/game_end`, `tests/playtest_menu`). An input script goes on after its Edit, on the setup.
 
 use std::path::Path;
 
@@ -23,9 +23,11 @@ use space_crystals::platform::SurfaceSize;
 use space_crystals::playtest_menu::{
     MenuButton, MenuContent, MenuLayout, MenuPart, MenuRoot, PlaytestMenu, ResultsText,
 };
+use space_crystals::qa::{QaConfig, QaState};
 use space_crystals::sim_driver::{LoadedScenario, SimRes};
 
-use super::{act, arena_setup, at, editor_doc, enter, shown, sides, sim, tap};
+use super::{act, arena_setup_with, at, editor_doc, enter, shown, sides, sim, tap};
+use crate::front_end::menu_script::{click as script_click, run_to_exit, shot_paths, step};
 
 /// The most frames a fight is given to end.
 const FIGHT_FRAMES: u32 = 20_000;
@@ -40,7 +42,12 @@ fn fighter(faction: Faction) -> ObjectKind {
 /// A setup ready for its fight: side 1 the GDO's and side 2 the Cults', a fighter each, placed within reach of each
 /// other; a hill raised away from them; side `played` the local player's, the combat AI in `mode`.
 fn setup(played: PlayerId, mode: CombatMode) -> App {
-    let mut app = arena_setup();
+    setup_with(QaConfig::default(), played, mode)
+}
+
+/// [`setup`] in the QA run `qa`.
+fn setup_with(qa: QaConfig, played: PlayerId, mode: CombatMode) -> App {
+    let mut app = arena_setup_with(qa);
     let (a, b) = (Faction::Gdo, Faction::Cults);
     act(
         &mut app,
@@ -265,6 +272,58 @@ fn edit_at_the_fights_end_returns_to_the_setup_as_left() {
         "a blank setup"
     );
     assert_eq!(*app.world().resource::<ArenaFight>(), ArenaFight::default());
+}
+
+/// An input script's Edit at the fight's end carries a screenshot (`space_crystals::qa`): the fight is left for its
+/// setup, where the sim is at tick 0, short of the step's tick. The shot is taken there all the same, of the setup
+/// kept, the step after it applies on the setup once it is up, with a shot of its own, and the run exits after it,
+/// code 0.
+#[test]
+fn a_scripts_edit_at_the_fights_end_goes_on_on_the_setup() {
+    // The Edit button's centre at the fight's end and the fight's last tick, from the same fight without a script.
+    let mut probe = setup(PlayerId(1), CombatMode::AttackMove);
+    start(&mut probe);
+    play_out(&mut probe);
+    let edit = layout(&probe).button(MenuButton::Edit).expect("Edit").center();
+    let end = sim(&probe).tick();
+
+    // Past the fight's end: the steps of later ticks come down to its last one.
+    let after_end = 100_000;
+    let marker = Vec2::new(5.0, 5.0);
+    let shots = shot_paths("edit", 3);
+    let mut results = step(after_end, edit);
+    results.screenshot = Some(shots[0].clone());
+    let mut leave = script_click(after_end, edit);
+    leave.screenshot = Some(shots[1].clone());
+    let mut on_setup = step(0, marker);
+    on_setup.screenshot = Some(shots[2].clone());
+    let qa = QaConfig {
+        input_script: vec![results, leave, on_setup],
+        // As the command line sets them without `--exit-at-tick`.
+        exit_at_tick: Some(after_end),
+        exit_after_script: true,
+        ..Default::default()
+    };
+    let mut app = setup_with(qa, PlayerId(1), CombatMode::AttackMove);
+    let left = kept(&app);
+    start(&mut app);
+    let (screens, exit) = run_to_exit(&mut app, &shots, end + 500);
+    assert_eq!(
+        exit,
+        Some(AppExit::Success),
+        "the run exits by itself; shots taken on {screens:?}"
+    );
+    assert_eq!(
+        screens,
+        [AppScreen::InGame, AppScreen::ArenaSetup, AppScreen::ArenaSetup]
+    );
+    assert_edited(&app, &left);
+    let cursor = app.world().resource::<InjectedInput>().cursor;
+    assert_eq!(cursor, Some(marker), "the last step applied on the setup");
+    assert_eq!(app.world().resource::<QaState>().saved, shots);
+    for shot in &shots {
+        std::fs::remove_file(shot).unwrap();
+    }
 }
 
 /// F10's menu during a fight, side 2 played against a combat AI holding its position: Restart starts the same fight

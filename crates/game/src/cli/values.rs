@@ -33,7 +33,6 @@ pub(super) fn parse_screenshot(s: &str) -> Result<ScreenshotRequest, String> {
     Ok(ScreenshotRequest {
         tick: parse_tick(tick)?,
         path: path.into(),
-        by_step: false,
     })
 }
 

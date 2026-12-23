@@ -1,4 +1,5 @@
-//! QA mode: screenshots of exact ticks, exit at a tick, and a JSON state dump at exit (`docs/architecture/qa-mode.md > QA mode`).
+//! QA mode: screenshots of exact ticks, exit at a tick, and a JSON state dump at exit
+//! (`docs/architecture/qa-mode.md > QA mode`).
 //!
 //! The sim is held at each screenshot tick (`SimControl::hold_at`) until the PNG is saved. A held sim draws every
 //! object exactly at its tick position, and raw input is off in QA runs, so a screenshot shows the same pixels on
@@ -8,6 +9,14 @@
 //! Once the game is over (`Sim::outcome`), the sim stands at its last tick for good (`SimControl::may_step`): the
 //! screenshots, input steps and exit scheduled after it happen at that tick ([`stop_at_game_end`]), so a run never
 //! waits for a tick that can't come.
+//!
+//! A step's own screenshot ([`InputStep::screenshot`]) waits for no tick: it is taken once the step's input has been
+//! read and the screen has settled, the sim held wherever it stands meanwhile. A step that leaves the game (the
+//! playtest menu's Quit, to the main menu, or an Arena fight's Edit, to its setup) brings the sim of the screen it
+//! leads to, back at tick 0, short of the ticks the game had reached: its screenshot shows that screen, the script
+//! goes on there, and without `--exit-at-tick` the run exits after its last step ([`exit_when_done`]). `--screenshot`
+//! and `--exit-at-tick` count the first game's ticks; one that game hasn't reached when a step leaves it is waited
+//! for at the next game's (the menus and the Arena setup stay at tick 0).
 
 pub mod input_script;
 
@@ -43,13 +52,11 @@ pub const SETTLE_FRAMES: u32 = 3;
 /// Frames to wait for a capture before giving up on it.
 pub const CAPTURE_TIMEOUT_FRAMES: u32 = 600;
 
+/// A `--screenshot`: a PNG of exactly `tick`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ScreenshotRequest {
     pub tick: Tick,
     pub path: PathBuf,
-    /// Asked for by an `--input-script` step ([`InputStep::screenshot`]), at the tick it applied at: the script's
-    /// next step waits for it.
-    pub by_step: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -113,21 +120,35 @@ pub fn load_commands(path: &Path) -> Result<Vec<TimedCommand>, String> {
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 enum CapturePhase {
     Idle,
-    /// At a screenshot tick, waiting for the frame to settle.
+    /// Waiting for the frame to settle before capturing `shot`.
     Settling {
         frames_left: u32,
+        shot: Shot,
     },
     /// The screenshot entity is out; Bevy despawns it after its observers saved the PNG.
     Capturing {
         entity: Entity,
         frames: u32,
+        shot: Shot,
     },
+}
+
+/// What a capture saves.
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+enum Shot {
+    /// The `--screenshot`s of this tick, the sim held there.
+    Tick(Tick),
+    /// The last input step's ([`QaState::step_shot`]), wherever the sim stands.
+    Step,
 }
 
 #[derive(Resource, Debug)]
 pub struct QaState {
-    /// Screenshots still to take, by tick.
+    /// `--screenshot`s still to take, by tick.
     pending: VecDeque<ScreenshotRequest>,
+    /// The last input step's screenshot ([`InputStep::screenshot`]), still to take: once the step's input has been
+    /// read and the screen has settled, wherever the sim then stands ([`input_script`]).
+    step_shot: Option<PathBuf>,
     phase: CapturePhase,
     exit_at_tick: Option<Tick>,
     exit_after_script: bool,
@@ -138,11 +159,12 @@ pub struct QaState {
     commands: VecDeque<TimedCommand>,
     /// `--input-script` steps still to apply, by tick.
     input_steps: VecDeque<InputStep>,
-    /// The tick of the input step applied in this frame or the last, while its input may still be read:
-    /// the sim waits there a frame after each step ([`input_script`]).
-    input_tick: Option<Tick>,
-    /// Frames the script waits on a menu screen after its last step ([`input_script`]).
-    menu_settle: u32,
+    /// The input of the step applied in this frame or the last may still be read: the sim waits where it stands a
+    /// frame after each step ([`input_script`]).
+    input_unread: bool,
+    /// Frames the script still waits for the screen to settle, after a step on a screen whose sim stands still or on
+    /// a new screen ([`input_script`]).
+    settle: u32,
     /// Whether this frame applied an input step.
     input_applied: bool,
     /// Screenshots written so far.
@@ -160,6 +182,7 @@ impl QaState {
         let input_steps = config.input_script;
         Self {
             pending: screenshots.into(),
+            step_shot: None,
             phase: CapturePhase::Idle,
             exit_at_tick: config.exit_at_tick,
             exit_after_script: config.exit_after_script && !input_steps.is_empty(),
@@ -168,23 +191,22 @@ impl QaState {
             dumped: false,
             commands: commands.into(),
             input_steps: input_steps.into(),
-            input_tick: None,
-            menu_settle: 0,
+            input_unread: false,
+            settle: 0,
             input_applied: false,
             saved: Vec::new(),
             failures: Vec::new(),
         }
     }
 
-    /// The tick the sim must wait at next: the next screenshot, input step or the exit tick, whichever comes
-    /// first, or the tick of the last input step while its input may still be read ([`input_script`]).
-    pub fn next_stop(&self) -> Option<Tick> {
+    /// The tick the sim must wait at next: the next screenshot, input step or the exit tick, whichever comes first,
+    /// or `tick`, where the sim stands, while the last input step's input may still be read or its screenshot is
+    /// still to take ([`input_script`]). A sim a step brought in, back at tick 0, waits there.
+    pub fn next_stop(&self, tick: Tick) -> Option<Tick> {
         let shot = self.pending.front().map(|s| s.tick);
         let step = self.input_steps.front().map(|s| s.tick);
-        [shot, step, self.exit_at_tick, self.input_tick]
-            .into_iter()
-            .flatten()
-            .min()
+        let here = (self.input_unread || self.step_shot.is_some()).then_some(tick);
+        [shot, step, self.exit_at_tick, here].into_iter().flatten().min()
     }
 
     fn pop_due(&mut self, tick: Tick) -> Vec<ScreenshotRequest> {
@@ -193,6 +215,30 @@ impl QaState {
             due.extend(self.pending.pop_front());
         }
         due
+    }
+
+    /// Whether the last step's screenshot can be taken: the step's input read and the screen settled.
+    fn step_shot_due(&self) -> bool {
+        self.step_shot.is_some() && !self.input_unread && self.settle == 0
+    }
+
+    /// Where `shot` saves its PNG.
+    fn shot_paths(&self, shot: Shot) -> Vec<PathBuf> {
+        match shot {
+            Shot::Tick(tick) => (self.pending.iter())
+                .take_while(|s| s.tick == tick)
+                .map(|s| s.path.clone())
+                .collect(),
+            Shot::Step => self.step_shot.iter().cloned().collect(),
+        }
+    }
+
+    /// `shot` captured or given up: drops it from what is left to take and gives its paths.
+    fn take_shot(&mut self, shot: Shot) -> Vec<PathBuf> {
+        match shot {
+            Shot::Tick(tick) => self.pop_due(tick).into_iter().map(|s| s.path).collect(),
+            Shot::Step => self.step_shot.take().into_iter().collect(),
+        }
     }
 
     fn exit_code(&self) -> AppExit {
@@ -211,7 +257,10 @@ pub struct QaPlugin {
 impl Plugin for QaPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(QaState::new(self.config.clone()))
-            .add_systems(FixedUpdate, inject_commands.before(StepSim))
+            .add_systems(
+                FixedUpdate,
+                (inject_commands, hold_at_next_stop).chain().before(StepSim),
+            )
             .add_systems(
                 PreUpdate,
                 input_script::apply_input_script
@@ -288,22 +337,31 @@ fn stop_at_game_end(mut qa: ResMut<QaState>, sim: Res<SimRes>) {
     }
 }
 
-fn hold_at_next_stop(qa: Res<QaState>, mut control: ResMut<SimControl>) {
-    let hold = qa.next_stop();
+/// Holds the sim at [`QaState::next_stop`], before each of its steps too: a sim a step has just brought in (a game
+/// left for another screen, or restarted) waits where it stands from its first step on.
+fn hold_at_next_stop(qa: Res<QaState>, sim: Res<SimRes>, mut control: ResMut<SimControl>) {
+    let hold = qa.next_stop(sim.tick());
     if control.hold_at != hold {
         control.hold_at = hold;
     }
 }
 
+/// Takes the `--screenshot`s at their tick, and the last input step's once it is due ([`QaState::step_shot`]),
+/// wherever the sim then stands: after a step that left the game, on the screen it led to.
 fn drive_screenshots(
     mut commands: Commands,
     mut qa: ResMut<QaState>,
     sim: Res<SimRes>,
+    control: Res<SimControl>,
     surface: Res<RenderSurface>,
     screenshots: Query<(), With<Screenshot>>,
 ) {
     let tick = sim.tick();
     let qa = &mut *qa;
+    let settling = |shot| CapturePhase::Settling {
+        frames_left: SETTLE_FRAMES,
+        shot,
+    };
     qa.phase = match qa.phase {
         CapturePhase::Idle => match qa.pending.front() {
             Some(next) if next.tick < tick => {
@@ -314,49 +372,51 @@ fn drive_screenshots(
                 }
                 CapturePhase::Idle
             }
-            Some(next) if next.tick == tick => CapturePhase::Settling {
-                frames_left: SETTLE_FRAMES,
-            },
+            Some(next) if next.tick == tick => settling(Shot::Tick(tick)),
+            // A replay's seek under way is about to replace the sim the shot would show.
+            _ if qa.step_shot_due() && !control.seeking => settling(Shot::Step),
             _ => CapturePhase::Idle,
         },
-        CapturePhase::Settling { frames_left: 0 } => {
-            let mut shot = commands.spawn(Screenshot(surface.target.clone()));
-            for request in qa.pending.iter().take_while(|s| s.tick == tick) {
+        CapturePhase::Settling { frames_left: 0, shot } => {
+            let mut capture = commands.spawn(Screenshot(surface.target.clone()));
+            for path in qa.shot_paths(shot) {
                 // A file left by an earlier run must not pass for this run's screenshot.
-                remove_stale(&request.path);
-                shot.observe(save_to_disk(request.path.clone()));
+                remove_stale(&path);
+                capture.observe(save_to_disk(path));
             }
             CapturePhase::Capturing {
-                entity: shot.id(),
+                entity: capture.id(),
                 frames: 0,
+                shot,
             }
         }
-        CapturePhase::Settling { frames_left } => CapturePhase::Settling {
+        CapturePhase::Settling { frames_left, shot } => CapturePhase::Settling {
             frames_left: frames_left - 1,
+            shot,
         },
-        CapturePhase::Capturing { entity, frames } if screenshots.contains(entity) => {
+        CapturePhase::Capturing { entity, frames, shot } if screenshots.contains(entity) => {
             if frames < CAPTURE_TIMEOUT_FRAMES {
                 CapturePhase::Capturing {
                     entity,
                     frames: frames + 1,
+                    shot,
                 }
             } else {
                 commands.entity(entity).despawn();
-                for request in qa.pop_due(tick) {
-                    qa.failures
-                        .push(format!("screenshot {} timed out", request.path.display()));
+                for path in qa.take_shot(shot) {
+                    qa.failures.push(format!("screenshot {} timed out", path.display()));
                 }
                 CapturePhase::Idle
             }
         }
-        CapturePhase::Capturing { .. } => {
-            for request in qa.pop_due(tick) {
-                if request.path.is_file() {
-                    info!("QA: saved the screenshot of tick {tick} to {}", request.path.display());
-                    qa.saved.push(request.path);
+        CapturePhase::Capturing { shot, .. } => {
+            for path in qa.take_shot(shot) {
+                if path.is_file() {
+                    info!("QA: saved the screenshot of tick {tick} to {}", path.display());
+                    qa.saved.push(path);
                 } else {
                     qa.failures
-                        .push(format!("screenshot {} was not written", request.path.display()));
+                        .push(format!("screenshot {} was not written", path.display()));
                 }
             }
             CapturePhase::Idle
@@ -373,14 +433,16 @@ fn remove_stale(path: &Path) {
 }
 
 /// Exits at the exit tick, or once the input script is over ([`QaConfig::exit_after_script`]), when the screenshots
-/// due are saved and the input read, after writing the state dump. A script's end needs no tick: after a game's
-/// Quit the menus are back at tick 0, short of an exit tick from the game's ticks.
+/// due are saved and the input read, after writing the state dump. A script's end needs no tick: after a step that
+/// leaves the game (a Quit, an Arena fight's Edit) the sim is back at tick 0, short of an exit tick from the game's
+/// ticks.
 fn exit_when_done(mut qa: ResMut<QaState>, sources: DumpSources, mut exit: MessageWriter<AppExit>) {
     let tick = sources.sim.tick();
     let busy = qa.phase != CapturePhase::Idle
         || qa.pending.front().is_some_and(|s| s.tick <= tick)
+        || qa.step_shot.is_some()
         || qa.input_steps.front().is_some_and(|s| s.tick <= tick)
-        || qa.input_tick.is_some();
+        || qa.input_unread;
     let script_over = qa.exit_after_script && qa.input_steps.is_empty() && qa.pending.is_empty();
     let at_exit_tick = qa.exit_at_tick.is_some_and(|exit_at| tick >= exit_at);
     if qa.exit_requested || busy || !(at_exit_tick || script_over) {

@@ -36,14 +36,17 @@ use space_crystals::editor::tools::EditorTools;
 use space_crystals::front_end::AppScreen;
 use space_crystals::input::InjectedInput;
 use space_crystals::platform::{ConfirmClose, DisplayMode};
+use space_crystals::qa::QaConfig;
 use space_crystals::sim_driver::{LoadedScenario, SimControl, SimRes};
 use space_crystals::{AppConfig, ClientMode, build_app};
 
-/// A headless app at the main menu, after its first frame. Its Arena setups are saved and listed in a fresh folder of
-/// its own, so no test writes to the repository's `arena/`.
-fn main_menu() -> App {
+/// A headless app at the main menu, after its first frame, in the QA run `qa` (`space_crystals::qa`; none by
+/// default). Its Arena setups are saved and listed in a fresh folder of its own, so no test writes to the
+/// repository's `arena/`.
+fn main_menu_with(qa: QaConfig) -> App {
     let mut config = AppConfig::main_menu();
     config.display = DisplayMode::Headless;
+    config.qa = qa;
     let mut app = build_app(config);
     app.insert_resource(TimeUpdateStrategy::FixedTimesteps(1));
     app.insert_resource(ArenaDir(temp_dir()));
@@ -76,7 +79,12 @@ fn enter(app: &mut App, screen: AppScreen) {
 
 /// A headless app on a new Arena setup, entered from the main menu.
 fn arena_setup() -> App {
-    let mut app = main_menu();
+    arena_setup_with(QaConfig::default())
+}
+
+/// [`arena_setup`] in the QA run `qa`.
+fn arena_setup_with(qa: QaConfig) -> App {
+    let mut app = main_menu_with(qa);
     enter(&mut app, AppScreen::ArenaSetup);
     app
 }

@@ -1,6 +1,5 @@
 [
   {"tick": 0, "cursor": [640, 305], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/arena_open.png"},
-  {"tick": 0, "cursor": [1163, 469], "tap": ["MouseLeft"]},
   {"tick": 0, "cursor": [1203, 276], "tap": ["MouseLeft"]},
   {"tick": 0, "cursor": [250, 17], "tap": ["MouseLeft"]},
   {"tick": 0, "cursor": [400, 300], "tap": ["MouseLeft"]},
@@ -16,5 +15,6 @@
   {"tick": 0, "cursor": [1093, 182], "tap": ["MouseLeft"]},
   {"tick": 0, "cursor": [1165, 17], "tap": ["MouseLeft"]},
   {"tick": 100, "screenshot": "target/qa-menus/arena_fight.png"},
-  {"tick": 3000, "screenshot": "target/qa-menus/arena_results.png"}
+  {"tick": 3000, "screenshot": "target/qa-menus/arena_results.png"},
+  {"tick": 3000, "cursor": [640, 582], "tap": ["MouseLeft"], "screenshot": "target/qa-menus/arena_edit.png"}
 ]
