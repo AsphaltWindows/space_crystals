@@ -332,7 +332,7 @@ Considerations the user wants kept in mind (not rules):
 - **Prayer-mobile** movement (user, 2026-12-23): top speed **240 su/s** (as the Shadebringer and Twister) in 1 s; stops in 0.5 s; reverse **210 su/s** in 1 s; turning radius **112 su** (the Raptor's).
 - **Prayer-mobile** size and toughness (user, 2026-12-23): **88 × 52 su**, **MaxHP 90**, **PointArmor 0**: the frailest of these vehicles, above only the Assault Bike (85) and the Lancer (80 + 20 Shields).
 - **Prayer-mobile** sight **6**; cost **125 Space Crystals + 2 Recruits, 5 s** (as the Seeker's build time) (user, 2026-12-23).
-- **Warden** (user, 2026-12-23): ranged fire support with a minimum range, needing close-range support; top speed **160 su/s** (the asymptote; the slowest vehicle set so far, under the Legionnaires' 176); hull **90° per second**, turret **180° per second**; **MaxHP 115 + 20 Shields** (the Lancer's shields).
+- **Warden** (user, 2026-12-23): ranged fire support with a minimum range, needing close-range support; top speed **160 su/s** (the asymptote; the slowest vehicle set so far, under the Legionnaires' 176); hull **90° per second**, turret **180° per second**; **MaxHP 115 + 20 Shields** (the Lancer's shields), **PointArmor 0**; **112 × 80 su**, too wide for one-tile gaps.
 
 ## LightInfantry
 Ground infantry unit. Small, responsive, and able to traverse rugged terrain. Receives a damage reduction bonus on rugged terrain. Can be crushed by Tracked Vehicles and Mechs.

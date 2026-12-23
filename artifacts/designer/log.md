@@ -3371,3 +3371,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0962: Warden omni 20% (512/128), replaces 30%.
 - 2026-12-24 0963: all hover units brake on Stop/Hold without turning round.
 - 2026-12-24 0964: Warden 115 HP + 20 shields.
+- 2026-12-24 0965: Warden 112x80 (doesn't fit 1-tile gaps), PA 0; shape asked.
