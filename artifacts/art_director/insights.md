@@ -174,6 +174,13 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 
 - **Dead bodies draw in their own layer from the first frame of `death`** (the user, 2026-12-23: "once the unit is dead numerically speaking it should be immediately part of the dead layer"). The layer is under every living ground unit and over the terrain, structures and resources (note 0011). A death clip may reach beyond the standing footprint (the Colonists' pool); it never covers the living.
 
+- **The Syndicate head is the Agent's original painting's head** (S6-C-AG32; `previews/syndicate/head_concept.jpg`). The user, 2026-12-23, rejecting a backfill repaint whose head followed the head views' simplified visor: "I like mask and goggles in the ones that's not an option :(. In the repaint I don't like that the way the green light seems to originate from far underneath the visor. It also lacks the external texture around the monocle. And the mask parts don't seem as realistic either as in the original being shown." So:
+  - the light comes from the lens itself, in a monocle housing with external mechanical texture round it, standing out a little;
+  - the respirator is realistic, as painted;
+  - the head views fix only proportions and placement;
+  - backfill repaints keep the painted head.
+- **Codex cannot hold mirror symmetry in an angled view** (the Lancer, 2026-12-23: two tries from a mirrored top view, both still asymmetric). For a symmetric vehicle's concept, paint over a render of its model (or of a symmetric block-out) at the concept camera.
+
 ## Provisional stage (look development only, until the asset contract exists)
 
 `art/studies/0001_faction_identity/stage.py`:
