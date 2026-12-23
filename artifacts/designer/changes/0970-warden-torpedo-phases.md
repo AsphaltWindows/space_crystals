@@ -10,9 +10,9 @@ The user set the 1.5 s torpedo cycle: a 0.25 s Aim, a fast Firing, and the rest 
 | Phase | Duration |
 |---|---|
 | Aim | 0.25 s |
-| Firing | 0.0625 s (the minimum Firing; the designer's reading of "fast") |
-| Cooldown | 0.59375 s (19/32) |
-| Reload | 0.59375 s (19/32) |
+| Firing | 0.125 s (the user corrected the first reading of "fast", 0.0625) |
+| Cooldown | 0.5625 s (18/32) |
+| Reload | 0.5625 s (18/32) |
 
 For a turret unit, Cooldown only holds the turret still after the shot; the hull keeps moving.
 
@@ -20,5 +20,5 @@ For a turret unit, Cooldown only holds the turret still after the shot; the hull
 New phase durations for the torpedo.
 
 ## Verification
-- Against a target already in its arc, the torpedo leaves about 0.31 s after the order.
-- After each shot the turret holds still for about 0.6 s before it can swing to a new target.
+- Against a target already in its arc, the torpedo leaves at the end of Firing, 0.375 s after the order.
+- After each shot the turret holds still for about 0.56 s before it can swing to a new target.
