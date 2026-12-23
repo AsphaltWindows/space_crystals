@@ -42,7 +42,8 @@ Master, under the line, also has an object seen by its edge (`core/vision.md > V
 2. **`sim_gdo_colonists`' failing tests**, each settled.
 3. **The client's and `sim_game`'s**, each settled.
 4. **Any ignored test** in your programs whose reason says it fails at 32 frames a second, each settled.
-5. **The checks**, once each at the end: `cargo test --workspace --test sim_gdo_colonists --test game --test sim_game --no-fail-fast 2>&1 | grep -E '^test .* FAILED|^test result'` (only the tests that aren't yours, and the ones you list, fail); `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`; every comment line you add at most 120 characters, measured: `git diff -U0 HEAD~1 -- crates | grep '^+' | awk 'length > 121'` prints nothing that is a comment.
+5. **One new client test** in the `game` program, beside `own_and_other_players_structures_have_their_info_panels` (`crates/game/tests/hud.rs`): the local player selects a seen enemy Bunker manned by two of its owner's infantry; its InfoPanel shows the Bunker's name, its owner and its live HP (hurt it first), and no occupant icon or count (`core/entities.md > InfoPanel`: another player's structure shows name, owner and HP only). Your own Bunker manned the same way does show its occupants (the garrison's activity), so the test tells the two apart.
+6. **The checks**, once each at the end: `cargo test --workspace --test sim_gdo_colonists --test game --test sim_game --no-fail-fast 2>&1 | grep -E '^test .* FAILED|^test result'` (only the tests that aren't yours, and the ones you list, fail); `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`; every comment line you add at most 120 characters, measured: `git diff -U0 HEAD~1 -- crates | grep '^+' | awk 'length > 121'` prints nothing that is a comment.
 
 ## Running beside you
 Other agents work on the line's vehicles and its other slices, and gates run. Your cargo runs wait for the build lock while theirs run. The Designer's and the Art Director's sessions commit their own files to master.
@@ -54,7 +55,7 @@ Claude-Session: https://claude.ai/code/session_01Qrai5JsHnms2jUmmNysW69
 Never amend the seven. Commit as soon as your first test is settled, and amend after each goal. If the Director asks you to stop, amend what you have, `WIP ` at the start of the subject, and report what is left, as a map for the next agent.
 
 ## Don't
-- **Anything beyond your tests**: no code under `crates/*/src` (comments only, for the citation check), no other program's tests, no goldens (they are recorded once at the end of the line), no defs, no docs except a test's own comments.
+- **Anything beyond your tests** (and the one new test): no code under `crates/*/src` (comments only, for the citation check), no other program's tests, no goldens (they are recorded once at the end of the line), no defs, no docs except a test's own comments.
 - **Comments**: no question numbers, change-entry numbers, phase, slice or task names, commit hashes or history words ("now", "was", "before", "no longer", "used to", "at 16"); cite design locations only, never quote.
 - **Paths:** don't write into the main checkout or any other worktree, `/tmp` and the scratchpad included (redirect output only into your worktree's `target/`), or edit anything under `artifacts/`.
 - **Git:** no `reset` of any kind, `checkout --`, `restore`, `clean` or `stash`. To undo a change, edit it back. No interactive git; amend only your own commit.
