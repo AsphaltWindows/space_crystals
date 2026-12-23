@@ -43,7 +43,8 @@ Final step is Locomotion = Moving(idle circle over TargetLocation), Orientation 
 If the unit repeatedly fails to make progress toward TargetLocation, set Locomotion = Stopping. When stopped, behavior complete.
 
 **"Repeatedly fails to make progress"** (placeholder values, user 2026-11-23, tune later):
-- **Stuck**: the unit has gone **1.5 s (24 frames)** without getting any closer to its target.
+- **Stuck** (user, 2026-12-23; Q0326, option D, the designer's proposal; replaces "without getting any closer to its target"): the unit has gone **1.5 s (48 frames at 32 fps)** **without advancing along its plan**. **Progress is measured against the plan, not straight-line distance to the target**: a unit is making progress while it moves along its planned route or completes its planned steps (e.g. a planned turn), even when that takes it away from its target for a while (a detour round a long building; a vehicle creeping round against a wall). Stuck means falling behind where the plan expected it to be.
+  - **The planner plans the creeping turn itself** (user, 2026-12-23): a vehicle starting pressed against terrain or a structure gets the slow turn along it **in its plan** (its own locomotion's pathing algorithm, with the extra waypoints through turns), rather than meeting it as an unplanned reaction; so following that turn is progress.
 - **Re-route attempts**: a stuck unit looks for another route, at most **3 times**, waiting **0.5 s, 1 s and 2 s** before each attempt.
 - **Give up**: if it is still stuck after the third attempt, the behavior fails as above (about 7 s worst case).
 
