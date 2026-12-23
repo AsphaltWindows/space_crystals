@@ -3365,3 +3365,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0957: Prayer-mobile remaining numbers kept. Prayer-mobile DONE.
 - 2026-12-24 0958: Warden role (ranged fire support, heavy damage at moderate range), movement character, crew of 2; 'proton torpedoes' naming asked.
 - 2026-12-24 0959: Warden top speed 160 (asymptote), hull 80°/s, turret 180°/s; drag/omni proposal pending.
+- 2026-12-24 0960: Warden hull 90°/s (replaces 80).
