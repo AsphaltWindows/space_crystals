@@ -100,18 +100,15 @@ fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
 /// Recruit (5), its own Seeker (6), all within 4 grid units, and its own Recruit 260 su away (7), just outside them.
 /// Its first cast buffs the Militant and its two Recruits within, until 10 s on:
 /// - the Militant moves at 5.625 (4.5, its 144 su/s, times 1.25), 25% faster, and attacks faster too, as every infantry
-/// unit does: its cycle of 16 (Aim 4,
-///   Firing 4, Cooldown 2, Reload 6) becomes 13, 16 ÷ 1.25 rounded;
+///   unit does: its cycle of 16 (Aim 4, Firing 4, Cooldown 2, Reload 6) becomes 13, 16 ÷ 1.25 rounded;
 /// - the Plain Recruit moves at 5.625, and its cycle of 24 becomes 19, its phases 3/13/2/1 (`systems/combat.md >
 ///   AttackSpeed`);
 /// - the Improved Metabolism one (+2 increments, `factions/cults/augmentation.md`) moves at 5.85 (4.5 times 1.3), and
-/// at 7.3125 inspired,
-///   the buff's factor after its own; its cycle of 18 becomes 15, 24 ÷ (1.3 × 1.25) rounded;
+///   at 7.3125 inspired, the buff's factor after its own; its cycle of 18 becomes 15, 24 ÷ (1.3 × 1.25) rounded;
 /// - player 2's Recruit, the Seeker, the vehicle itself and the Recruit outside the circle get nothing;
 /// - at Improved Metabolism Level 2 (+6), the Recruit moves at 8.55 (4.5 times 1.9), and 10.6875 inspired; and an
-/// Improved Metabolism
-///   Militant (8), armed, keeps its attack uninspired (`factions/cults/augmentation.md > Increments`), and has the
-///   plain Militant's inspired one, the buff's factor alone.
+///   Improved Metabolism Militant (8), armed, keeps its attack uninspired (`factions/cults/augmentation.md >
+///   Increments`), and has the plain Militant's inspired one, the buff's factor alone.
 ///
 /// A recast 160 ticks later, with the 77.5 left, restarts each buff for 10 s from it, one buff each, the speeds as
 /// they were: they outlast the first cast's 10 s, and end with the second's.
