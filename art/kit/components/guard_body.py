@@ -26,9 +26,10 @@ Built new for the Guard (the views, the brief: briefs/guard.md):
   the Fable review). The sleeve under them the player colour down to the hem, the forearms black (the brief).
 - The straps over the shoulders from the pack's top to the upper plate's top corners, a buckle on each (front view
   |y| 2.2 to 3.1, the buckle z 36.0 to 36.8; the top view's buckles over the shoulders); no cross strap, no vest.
-- The big pack, as wide as the back view (the user's note: the top view draws it too wide): its case 4.7 su across
-  (|y| 2.35), x -5.5 to -2.55, z 28.3 to 35.6, a lid and a base of the frame's steel; on each side a housing
-  (|y| 2.35 to 3.45, z 30.0 to 35.0) round an amber cell (|y| 2.9, z 31.3 to 34.6) that shows from behind and,
+- The big pack, as wide as the back view (the user's note: the top view draws it too wide), twice as thick as at
+  first (GU-P3, below): its case 4.7 su across (|y| 2.35), x -7.855 to -2.555 (5.3 deep), z 28.3 to 35.6, a lid
+  and a base of the frame's steel; on each side a framed panel, a ledge and a step (below), and at the back a housing
+  (|y| 2.35 to 3.45, z 30.0 to 35.55) round an amber cell (|y| 2.9, z 31.3 to 34.6) that shows from behind and,
   through a window in the housing's side, from the side (the side views' tall amber windows); the back slot (z 32.3
   to 34.4); two hangers from its lid to the yoke; on its top's back half a raised plate with the top view's three
   lamps (LAMP: a round one each side at |y| 1.37, a slot between; small, amber, each with a core plate and a dim
@@ -58,8 +59,35 @@ buckles, the yoke's U and the plates' V in plan.
 Measures (su; the Syndicate skeleton at the Guard's k 1.05: the shoulders 4.2 from the middle, the elbows 29.2, the
 wrists 24.1), model against view: across the struts' hubs 6.83 each side at z 35.5 (6.76), the upper struts 6.5
 at 32 (6.35), the elbow actuators 6.4 at 30 (6.38), the gloves 5.7 at 24 (5.66); in profile the plate's front 4.0 to
-4.08 at z 31-34 (3.94 to 4.07), the pack's back -5.5 to -5.6 (right view -5.55, left -5.43), its top 35.6; the head
+4.08 at z 31-34 (3.94 to 4.07), the pack's back -7.82 to -7.85 (GU-P3: right view -7.79 to -7.85, left -7.79 to -7.85),
+its top 35.6; the head
 round the hood within 0.1 (guard_head). Views' stance: the legs' idle stance, each arm 1 degree out and 3 forward.
+
+The thicker pack (GU-P3; the views the user approved on 2026-12-23: art/approved/guard/views/GU-P3-pack, right,
+left2, top2, back, in the body views' frame: below z 27 they overlay the old views at IoU 0.99). Only the case's depth
+changed: its front face stays at -2.555 and its back face moved 2.35 back, the side views' move (their back edge
+2.29 and 2.40 further back, z 28.5-35.5; their case front unchanged at -2.52), so the case is 5.3 deep, 1.8 times
+the 2.95 before, where the brief says twice (5.9: its back would stand 0.6 behind both side views). The cells,
+their housings and windows and the back slot moved back with the back face (both side views draw the amber window
+at the back of the side, the back view the cells beside the slot); the top lamps stay in the middle of the top's
+back half (-6.46; the top view: 0.67 of the way from the yoke's bar back to the edge, -6.47 on the model); the
+straps' start, the hood's hose and the laser's hoses stay at the front (the hoses enter the case's right side at
+its foot, 0.65-0.95 behind its front face, as before). Kept as built where the new views differ: the top view puts
+the cell housings' tops at the front corners (the side and back views at the back); it draws the case 1.5 su deeper
+behind the yoke's bar than the side views, as the old top view did (its own change, 2.47, agrees with the side
+views'); the side views draw the case 0.6 higher at its top and 0.2 lower at its foot (kept: the brief and the
+views' prompts, no taller).
+The deeper case's sides (the Opus review, F1 and F3), as both side views draw them, at one place on both sides (the
+views' mean), `frame` steel with `bright` chamfers: a framed inset panel (SIDE_PANEL: its outer edge x -5.3..-3.3,
+z 32.3..34.6, the frame 0.3 wide and 0.08 proud round the case's face; the 2.0 x 2.3 the views' whole panel, so it
+stays 0.2 clear of the ledge as they draw), the ledge under it (SIDE_LEDGE: x -5.6..-3.4, z 31.6..32.1, 0.25
+proud) and the step along the side (SIDE_STEP: z 30.9..31.4, 0.1 proud, from the housing's front, x -5.97, to
+-2.75 in the case's front chamfer; 0.69 su over the right side's upper laser hose). The views' riveted lower plate
+and its rivets (about 0.35 su) are left out. At the top back of each side the housing's cap rises to CAP_TOP (35.55;
+its foot stays on the cell's top, 34.6, so no gap opens over the window) and holds the views' amber lamp in its
+outer face: a lens 1.3 x 0.45 su (SIDE_LAMP, x -7.5..-6.2, z 35.0..35.45, kept on the cap's flat face) on an
+`amber_dim` bezel, with a core plate. The top lamps stay where top2 draws them, so from the front (facings 2-6) the
+case's top and its lamps show above the helmet (2 px at the 64 set, 3-4 at the 128): no approved image showed it.
 
 Departures from the views: the right forearm (above: the laser's socket takes its strut and cuff; the views draw the
 arm bare). The pack's top lamps are the top view's three (the left view draws two glowing terminals, the right one
@@ -152,15 +180,32 @@ KNUCKLE = {side: Vector((-0.35, s * 6.3, 36.6)) for side, s in S.SIDES}  # the y
 YOKE_X, YOKE_Z, YOKE_R = -3.7, 36.4, 0.4     # the bar across the back
 EL_OUT, WR_OUT = 1.45, 0.85       # the elbow actuator's and the fore strut's foot's distance out from the joints
 
-# the pack (x middle, depth, half-width, bottom, top) and its side cells
-PACK = (-4.03, 2.95, 2.35, 28.3, 35.6)
-CELL = (-4.45, 2.9, 0.5, 31.3, 34.6)      # x, |y|, radius, bottom, top
+# the pack (x middle, depth, half-width, bottom, top) and its side cells. GU-P3 (the user, 2026-12-23): its front
+# face stays at x -2.555 on his back and its back face moves 2.35 back (the side views: their back edge 2.29 and
+# 2.40 further back than before), so the case is 5.3 deep (2.95 before); the cells, their housings and the back slot
+# move back with the back face; the lamps stay in the middle of the top's back half (the top view); the straps,
+# the hose to the hood and the laser's hoses stay at the front.
+PACK_FRONT = -2.555                       # the case's front face, on his back (as built)
+PACK_D = 5.3                              # the case's depth, front to back
+PACK = (PACK_FRONT - PACK_D / 2, PACK_D, 2.35, 28.3, 35.6)
+PACK_BACK_MOVE = PACK_D - 2.95            # how far the back face moved back (2.35)
+CELL = (-4.45 - PACK_BACK_MOVE, 2.9, 0.5, 31.3, 34.6)     # x, |y|, radius, bottom, top
 SLOT = (33.35, 2.1, 0.55)                 # the back slot: middle z, height, width
+# the case's sides between the housing and the front (both side views; one place on both sides, the views' mean;
+# `frame` steel, `bright` chamfers, each sunk 0.12 into the case, the step 0.15 to sit in the front chamfer):
+SIDE_PANEL = (-5.3, -3.3, 32.3, 34.6, 0.3, 0.08)   # the inset panel: x, z of its outer edge, the frame's width, proud
+SIDE_LEDGE = (-5.6, -3.4, 31.6, 32.1, 0.25)        # the ledge under it: x, z, proud
+SIDE_STEP = (-5.97, -2.75, 30.9, 31.4, 0.1)        # the step along the side (from the housing's front): x, z, proud
+# the amber lamp at the top back of each side (both side views): the housing's cap raised to CAP_TOP, a lens in its
+# outer face (length along x, height, middle z) on an `amber_dim` bezel, with a core plate
+CAP_TOP = 35.55
+SIDE_LAMP = (1.3, 0.45, 35.225)
 
 HOSE_PLUG = (-2.72, -0.9, 37.85)   # the hose's end in the hood's drape's back (guard_head's socket at it)
 HOSE_OUT = (-0.8, 0.0, -0.6)       # its direction leaving the plug: back and down (the side views' arc)
 HOSE_ARC = (-3.45, -0.95, 37.3)    # the arc's back over the yoke's bar (the side views: its back -3.7..-3.9 at 37)
-LAMP = (-4.7, 1.37, 1.2)           # the top lamps (the top view): their x, the round ones' |y|, the plate's depth
+LAMP = (PACK_FRONT - PACK_D * 0.75 + 0.07, 1.37, 1.2)   # the top lamps (the top view): their x (the middle of the
+                                   # top's back half, as before: -6.46), the round ones' |y|, the plate's depth
 # the laser's hoses on to the pack (guard_laser.HOSE_TO_PACK, the assembly's), their middle point 0.6 forward and
 # 0.3 in, toward the hip, so they rise close behind the upper arm: on the kit's route the outer one stood apart as a
 # lone pixel at 64 px in facing 1 (10 of the 576 frame-offsets; 9 with the point only 0.3 in, none with this)
@@ -452,7 +497,7 @@ def build(sk, M, fist=('r',), laser_arm=True, stance=True):
     # -- the straps: from the pack's top over the shoulders to the upper plate's top corners, a buckle on each
     for side, s in S.SIDES:
         y = s * 2.65
-        pts = [Vector((PACK[0] + 0.6, s * 2.05, PACK[4] - 0.1)), back(y * 0.95, 35.6, 0.2)]
+        pts = [Vector((PACK_FRONT - 0.875, s * 2.05, PACK[4] - 0.1)), back(y * 0.95, 35.6, 0.2)]
         pts += [top(x, y, 0.2) for x in (-1.2, -0.2, 0.8)]
         pts += [front(y, 35.9, 0.25), Vector((PLATE_X[0] - PLATE_X[1] * 0.8 - 0.2, s * 2.7, PLATE_TOP[0] - 0.2))]
         pts = [q for q in pts if q is not None]
@@ -640,8 +685,10 @@ def power_pack(sk, M, put):
     for side, s in S.SIDES:
         y = s * cy
         # the housing: a cap over the cell and a block under it, joined by a bar at the front and one behind
-        put(fbox(f'cell_housing_top_{side}', (cx, s * (hw + 0.55), c1 + 0.2), (1.7, 1.1, 0.4), M['frame'], B, 0.12,
-                 segs=1), 'chest')
+        # its cap from the cell's top up to CAP_TOP, the side lamp in its outer face (both side views)
+        put(fbox(f'cell_housing_top_{side}', (cx, s * (hw + 0.55), (c1 + CAP_TOP) / 2), (1.7, 1.1, CAP_TOP - c1),
+                 M['frame'], B, 0.06, segs=1), 'chest')
+        side_lamp(side, s, cx - 0.05, s * (hw + 1.1), M, put)
         put(fbox(f'cell_housing_foot_{side}', (cx, s * (hw + 0.55), 30.65), (1.7, 1.1, 1.3), M['steel'], B, 0.15,
                  segs=1), 'chest')
         put(fbox(f'cell_housing_front_{side}', (cx + 0.7, s * (hw + 0.55), (c0 + c1) / 2), (0.3, 1.1, c1 - c0 + 0.1),
@@ -660,6 +707,7 @@ def power_pack(sk, M, put):
         for dx, nm in ((-0.85, 'b'), (0.55, 'f')):
             put(fbox(f'cell_window_{nm}_{side}', (cx + dx, s * (hw + 1.12), (c0 + c1) / 2), (0.2, 0.12, c1 - c0),
                      M['frame'], B, 0.04, segs=1), 'chest')
+        side_panels(side, s, hw, M, put)
     zs, hs, ws = SLOT
     put(geo.rbox('cell_slot', S.p(xb - 0.03, 0, zs), (S.s_(0.14), S.s_(ws), S.s_(hs)), M['amber'],
                  bevel=S.s_(0.04)), 'chest')
@@ -698,6 +746,55 @@ def power_pack(sk, M, put):
     put(GL.hose(sk.u, 'helmet_hose', pts, M, r=0.32), 'chest')
     put(fdisc('hose_collar', (x0, -1.1, z1 + 0.12), (0, 0, 1), 0.45, 0.3, M['edge'], B, segs=16, rim=0.06),
         'chest')
+
+
+def side_frame(name, x0, x1, z0, z1, w, y_face, s, proud, sink, mat, bright, bevel=0.04):
+    """A rectangular frame on the case's side (the face at |y| = y_face, the side s): its outer edge x0..x1, z0..z1
+    (su), its bars `w` wide, standing `proud` out of the face and sunk `sink` into it; every edge chamfered `bevel`
+    in `bright`. The field inside is the case's face."""
+    bm = bmesh.new()
+    outer = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+    inner = [(x0 + w, z0 + w), (x1 - w, z0 + w), (x1 - w, z1 - w), (x0 + w, z1 - w)]
+
+    def ring(pts, n):
+        return [bm.verts.new(S.p(Vector((x, s * (y_face + n), z)))) for x, z in pts]
+    of, ob, nf, nb = ring(outer, proud), ring(outer, -sink), ring(inner, proud), ring(inner, -sink)
+    for i in range(4):
+        j = (i + 1) % 4
+        bm.faces.new((of[i], of[j], nf[j], nf[i]))
+        bm.faces.new((ob[i], nb[i], nb[j], ob[j]))
+        bm.faces.new((ob[i], ob[j], of[j], of[i]))
+        bm.faces.new((nb[i], nf[i], nf[j], nb[j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    res = bmesh.ops.bevel(bm, geom=list(bm.edges), offset=S.s_(bevel), offset_type='OFFSET', segments=1,
+                          profile=0.5, affect='EDGES', clamp_overlap=True)
+    return _finished(name, bm, mat, bright, res['faces'])
+
+
+def side_panels(side, s, hw, M, put):
+    """The case's side between the housing and the front, as both side views draw it: the framed inset panel, the
+    ledge under it and the step along the side (SIDE_PANEL, SIDE_LEDGE, SIDE_STEP), `frame` steel, `bright`
+    chamfers."""
+    B = M['bright']
+    x0, x1, z0, z1, w, pr = SIDE_PANEL
+    put(side_frame(f'pack_panel_{side}', x0, x1, z0, z1, w, hw, s, pr, 0.12, M['frame'], B), 'chest')
+    for nm, (a, b, c, d, pr), sink, bev in (('ledge', SIDE_LEDGE, 0.12, 0.06), ('step', SIDE_STEP, 0.15, 0.04)):
+        put(fbox(f'pack_{nm}_{side}', ((a + b) / 2, s * (hw + (pr - sink) / 2), (c + d) / 2), (b - a, pr + sink, d - c),
+                 M['frame'], B, bev, segs=1), 'chest')
+
+
+def side_lamp(side, s, x, y, M, put):
+    """The amber lamp in the housing cap's outer face (|y| `y` = the face, s the side, x its middle): an `amber_dim`
+    bezel, the lens (SIDE_LAMP) and its hot core plate, each a little prouder."""
+    ln, ht, zc = SIDE_LAMP
+    n = Vector((0.0, s, 0.0))
+    c = Vector((x, y, zc))
+    put(geo.rbox(f'side_lamp_bezel_{side}', S.p(c + n * 0.02), (S.s_(ln + 0.14), S.s_(0.06), S.s_(ht + 0.12)),
+                 M['amber_dim'], bevel=S.s_(0.03)), 'chest')
+    put(geo.rbox(f'side_lamp_{side}', S.p(c + n * 0.05), (S.s_(ln), S.s_(0.08), S.s_(ht)), M['amber'],
+                 bevel=S.s_(0.04)), 'chest')
+    put(geo.rbox(f'side_lamp_core_{side}', S.p(c + n * 0.095), (S.s_(ln * 0.75), S.s_(0.02), S.s_(ht * 0.45)),
+                 M['guard_body_cell_core']), 'chest')
 
 
 def posed(sk, M):
