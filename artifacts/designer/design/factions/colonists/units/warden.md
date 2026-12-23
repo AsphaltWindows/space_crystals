@@ -20,7 +20,7 @@
 
 ## TurretAttributes (user, 2026-12-06):
 - TurnAngle **360°**.
-- TurnRate **not too fast, comparable to the hull's** rotation speed (placeholder: **8°/frame**, the same as the hull).
+- TurnRate **180° per second** (user, 2026-12-23; replaces "not too fast, comparable to the hull's" (2026-12-06), 8°/frame at 16 fps, 128° per second): faster than the hull's 80, slower than the Seeker's and Twister's 240.
 - Its torpedoes fire from this turret (both weapons did, before 2026-12-22).
 
 ## Weapons (user, 2026-12-06; **one weapon since 2026-12-22**: the torpedoes only, at air and ground; the missiles below are superseded, kept for history)
@@ -39,7 +39,7 @@
 **Placeholder stats** (designer, 2026-12-06, user's standing permission; tune in the numbers pass):
 - **Upgrades per level** (designer placeholders, 2026-12-14): Torpedoes +10 total area Damage (the missiles' +1 per missile removed with them, 2026-12-22) (both Antimatter Generators; factions/colonists/structures/exophysics_engine.md > Research); +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Adaptive Plating; factions/colonists/structures/structural_analyzer.md > Research).
 - Silhouette **64x48 su** (length x width); MaxHP **180**; MaxShields **120**; PointArmor **1**, FullArmor **1**; SightRange **8 grid units**; Groupable true; **BeaconCapacityCost 3**.
-- UnitBaseAttributes[HoverVehicle] (user: **much slower rotation, much faster acceleration and higher drag** than the Lancer): TurnRate **8°/frame** (Lancer 45); ForwardAcceleration **2.0 su/frame²**; OmniDirectionalAcceleration **0.8 su/frame²**; DragRatio **0.4 per frame** (Lancer 0.15). MaxSpeed equilibrium = (2.0 + 0.8) / 0.4 = **7 su/frame**, reached within a few frames; it also stops almost at once.
+- UnitBaseAttributes[HoverVehicle] (user, 2026-12-23, non-treaded vehicle numbers pass; replaces the 16 fps values: TurnRate 8°/frame, ForwardAcceleration 2.0, Omni 0.8 su/frame², DragRatio 0.4 per frame, top speed 7 su/frame, 112 su/s): **top speed 160 su/s**, the asymptote of its thrust over its drag (user); hull TurnRate **80° per second** (user; an about-face in 2.25 s; the Lancer's is 240). Still to confirm (designer's proposal): **DragRatio 4 per second** (95% of top speed in about 0.75 s), **ForwardAcceleration 448**, **OmniDirectionalAcceleration 192 su/s²** (30% of its thrust; about 48 su/s sideways or backwards).
 - **Missiles** (**removed 2026-12-22**): Damage **8 per missile**, **HitCount 4** (32 per salvo), **HitInterval 2 frames**; Range **6 grid units**; ProjectileSpeed **18 su/frame**; **Aim 2, Firing 8, Cooldown 2, Reload 20**: a 32-frame (2 s) cycle, about 16 damage per second before armor.
 - **Torpedoes**: Damage **100 total** over **AoERadius 48 su**; Range **6 grid units**; **MinRange 1 grid unit**; ProjectileSpeed **6 su/frame** (slow; the Assault Bike's mortar is 8); **Aim 4, Firing 2, Cooldown 4, Reload 30**: one torpedo every 40 frames (2.5 s).
 - Cost: Heavy Portal, **175 Space Crystals, 400 frames (25 s)**; hotkey **E** (greyed "Requires an Exophysics Engine" until one stands).
