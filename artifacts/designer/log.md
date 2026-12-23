@@ -3295,3 +3295,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0890: light vehicle FullArmor written by area rule.
 - 0891: light vehicle looks. Q0321 logged.
 - 0892: rejoin point 2 grid units ahead (Q0321).
+- 0893: Bike mortar front-side mount, handlebar screen.
