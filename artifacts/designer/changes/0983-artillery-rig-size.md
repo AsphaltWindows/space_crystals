@@ -9,7 +9,7 @@ The user set the Artillery Rig's Silhouette to **184 × 120 su** ("bigger" than 
 - The designer reads it as a rectangle; its area is ×38.6 a light infantry unit for the FullArmor rule.
 - It needs **two-tile gaps** (128 su), with 4 su a side.
 - With TrackWidth at ¾ of its width (90 su), it would spin at about **163° per second** at its 128 su/s top speed (designer arithmetic). TrackWidth is still to set.
-- Whether its **deployed footprint** grows with the stabiliser legs is still open.
+- Its **deployed footprint stays the same**: the stabiliser legs stay within the 184 × 120 (user, added after this entry was first written).
 
 ## Implementation impact
 New silhouette. A much larger body for collision, blasts and pathing.

@@ -6,7 +6,7 @@ GDO artillery vehicle produced at the Factory; requires Advanced Mechanics. Has 
 **Look** (user, 2026-12-24, for the Art Director; **look only**):
 - A **long-barrelled gun**, usable only when deployed, on a **turret that rotates 360°**.
 - **Body**: **metallic**, showing **some wear**, occasionally **a little rust**, with **some paint**. It looks like an **extremely sturdy** piece of equipment.
-- **Deploying**: it **anchors itself with stabiliser legs** and **deploys the gun**.
+- **Deploying**: it **anchors itself with stabiliser legs** and **deploys the gun**. The legs **don't make its footprint bigger** (user, 2026-12-24): deployed, it keeps its 184 × 120 Silhouette.
 - **Crew**: **enclosed**.
 
 ## Entity Type - Unit
