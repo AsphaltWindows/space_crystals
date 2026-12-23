@@ -33,7 +33,7 @@ The resources available to a Colonists player.
 Core resource. Gathered from Space Crystals Patches by Drones. Spent on refining and basic construction.
 
 ### Alloys
-Refined from Space Crystals at the Alloy Furnace (1 Space Crystal → 1 Alloy). A more advanced material necessary for construction of buildings and vehicles.
+Refined from Space Crystals at the Alloy Furnace (1 Space Crystal → 1 Alloy). A more advanced material necessary for construction of buildings and vehicles (not every vehicle: the **Lancer costs Space Crystals only**, user, 2026-12-23; the Warden costs Alloys too).
 
 ### Essence
 Refined from Space Crystals at the Essence Refinery (1 Space Crystal → 1 Essence). Necessary for research and more advanced psychic abilities.
