@@ -1,0 +1,57 @@
+# Task VS1b: the light vehicles' silhouettes, collision by the polygon
+
+Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only: its rules on reading, tests, comments, context and handoff apply (**launch no agents of your own; don't survey**). Don't read `ARCHITECTURE.md`, the plans or other briefs. **You have the map below: read only the lines each edit needs** (`grep -n`, then `sed -n 'A,Bp'`, 20 lines at a time), never a whole file; cut long lines (`| cut -c1-200`); never open a golden's `.json`; grep a run's output, never read it whole. **Run every cargo command with run_in_background**, one at a time, waiting for its notification before the next, its output filtered (`grep -E '^error|^warning|panicked|FAILED|test result' -A7 | head -50`); single tests by name while you work. **Always pass `--workspace`** (`cargo test --workspace --test <target> <filter>`, `cargo test --workspace --lib <filter>`): `-p` resolves features otherwise and rebuilds everything. One cargo command at a time, never two, **each under the machine's build lock** so that another agent's builds and yours take turns: `flock /tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/build.lock cargo …` (the lock file exists; flock only opens it; a run can wait a while for the lock, end your turn as for any cargo run). Your builds are capped at 4 parallel jobs: don't pass `-j` or set `CARGO_BUILD_JOBS`. If the system stops a cargo run for low memory, don't start it again: report at once. While a cargo run is going, end your turn without any hand-back: its notification wakes you. Start no timers or sleeps of your own. Write files only by paths inside your own worktree.
+
+**Hand back only when every goal is done, or when the Director asks you to stop; never after your first run alone.**
+
+## Your first command
+Your worktree starts at origin/master; its root is the directory your shell starts in (`pwd`), and every path you write starts with it. Seed your build cache from another agent's idle worktree (built at master), then run the shape's and the blast's lib tests as they are, in the background:
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/{SEED_WT}/target target && flock /tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/build.lock cargo test --workspace --lib -- shape combat::area 2>&1 | grep -E '^error|FAILED|test result' | head -20`
+
+## The design (cite locations, never quote)
+Three change entries, each short (`artifacts/designer/changes/`): `0861-assault-bike-trapezoid-silhouette.md` (an isosceles trapezoid, the narrow end forward, 24 su wide at the front, 36 at the rear, 72 long; its centre the middle of its 72 × 36 box), `0862-seeker-raptor-silhouettes.md` (rectangles: the Seeker 88 × 60, the Raptor 96 × 52, the longer side the length), `0863-lancer-oval-silhouette.md` (a near-ellipse 84 long, 64 wide, its long axis along its facing). Each says collision, crowding and blast overlap use the Silhouette. Two checks from others: `0890-*.md` (a blast wholly covering a Seeker is reduced by its FullArmor) and `0900-armour-upgrades-pointarmor-only.md` (a Raptor with one level of Vehicle Plating, a blast covering it entirely). The docs: `systems/units.md > Unit > Silhouette`, `systems/units.md` (the FullArmor rule), `systems/combat.md > AoEDamage`.
+
+## The map
+- **The polygon form** is built (`crates/sim/src/shape.rs`, `shape/polygon.rs`: `Form::Polygon`, every query exact; `Shape::area`; `Footprint::trapezoid(length, front, rear)`, `Footprint::oval(length, width)`, built at compile time; `ObjectDef::outline`). The blast measures every shape exactly (`combat/area.rs`, `covered`).
+- **The defs**: `footprint` in `crates/sim/src/defs/syndicate/units/assault_bike.rs`, `cults/units/seeker.rs`, `gdo/units/raptor.rs`, `colonists/units/lancer.rs` (`Footprint::Silhouette { w, h }`: `w` the length along the facing), each def test.
+- **Collision and crowding**: `crates/sim/src/movement/space.rs` and `movement/space/body.rs` (`Body`, `Oriented`: a unit whose Silhouette turns collides as its turned box), `movement/scratch.rs` (where `Oriented` is made), `movement/collide/`.
+- **The Shroud's release**: `crates/sim/src/combat/damage.rs`, `release`: it counts the lattice points of the target's bounding box under the cloud, and its armour from the box's area.
+- **The debug view**: `crates/game/src/path_overlay.rs`, `draw_paths`: a frame round each unit from its axis-aligned box (`half_extents`).
+- **The goldens** are re-recorded by `SC_BLESS=1 cargo test --workspace --test sim_golden golden_<name>`; each has scene checks in its `golden/<faction>.rs` that must still hold (never open a `.json`); the client plays them back (`cargo test --workspace --test game replay::`).
+
+## Decided (technical: the Director's)
+1. **Collision and crowding by the Silhouette**: a unit whose Silhouette is a polygon collides, crowds, yields and sweeps as that polygon, turned with its facing, through `Shape`'s queries, not as its turned bounding box. Rectangles and circles collide exactly as they do: bit for bit, so that no test without a polygon unit moves. How `Body` carries the outline (`Oriented` holding the vertices, or a `Shape`) is yours.
+2. **Placement keeps the box**: where a unit is put when it is made or unloaded, and the path search's clearance, stay by its box (it contains the polygon: a placement is never worse than now).
+3. **The Shroud's release by the shape**: it counts the lattice points under the cloud inside the target's shape (`Shape::covers`), not inside its box, and its armour comes from the shape's area (`Shape::area`) by the fraction under it.
+4. **The debug view's frame follows the outline**: the path overlay's frame round each unit is its Silhouette as the sim shapes it (turned with its facing for a unit whose Silhouette turns; a trapezoid, an oval, a circle as they are), a margin out, not its axis-aligned box.
+5. **The light infantry area stays the sim's**: the sim's light infantry Silhouette is a 24 su square until round infantry is built, so the FullArmor reference is 576 su² (`LIGHT_INFANTRY_AREA`); the design's figures are against the 27 su circle (about 572.6 su²): expect values from the sim's reference, and say in the comment that the design's about-figure is within 1%.
+
+## Your goals, in this order (one commit of your own, `VS1b: the light vehicles' silhouettes`, amended after each)
+1. **The four Silhouettes** in the defs: the Assault Bike `Footprint::trapezoid(72.0, 24.0, 36.0)`, the Seeker 88 × 60, the Raptor 96 × 52, the Lancer `Footprint::oval(84.0, 64.0)`; each def test.
+2. **Decisions 1 to 4**, each with lib tests: two Bikes meeting nose to nose touch where their front edges meet, not where their boxes would (and side by side at the rear's width); a Bike and a Lancer at an angle; a polygon unit swept against a rectangle and a circle unit; the Shroud's release on a turned Seeker and on a Bike against its box; the overlay's frame for a Bike (four corners, the narrow end along its facing) and for the Lancer (84 × 64, the long axis along its facing). Each expected value from the geometry, its terms in the comment.
+3. **The design's checks as tests**: a Bike drives through a gap 40 su wide between two units on Hold Position (so neither steps aside) without touching either, and can't pass through one 34 su wide without contact; a Raptor is 1.5 grid units long; a blast wholly covering a Seeker is reduced by 5280 ÷ 576 (the design's about 9.22); a Raptor with one level of Vehicle Plating, under a blast covering it entirely, is reduced by 2 × 4992 ÷ 576 (the design's about 17.4); a centred Rocketman missile on a Bike, on a Seeker and on a Raptor deals the share the exact overlap gives (0861's and 0862's designer figures: about 57, 98 and 91 of 100), and a grenade's (about 22, 53 and 49 of 75): within 2% of each figure, or say which is not and why.
+4. **What moves**: `cargo test --workspace --no-fail-fast 2>&1 | grep -E '^test .* FAILED|^test result'`: bigger vehicles and exact collision move scenes with these four: re-derive each moved test from the geometry (its terms in the comment); re-record a moved golden, its scene checks holding, or re-derive the one that rested on an old size (say which); any other failure, report it.
+5. **Docs**: `docs/movement.md` (collision and crowding by the Silhouette, polygons included), the shape module's doc if it says otherwise, `docs/playtest/` lines giving an old size.
+6. **The checks**, once each at the end: the workspace green (goal 4's command); `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`; comment lines at most 120 characters.
+
+Then amend (no `WIP` if green) and report.
+
+## Running beside you
+Other agents work on the walkers' movement and the vehicles' turns (another base), and gates run. Your cargo runs wait for the build lock while theirs run. The Designer's and the Art Director's sessions commit their own files to master.
+
+## Commit
+One commit of your own, amended as you go (`git commit --amend`; never a second commit), its message ending with:
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Qrai5JsHnms2jUmmNysW69
+If the Director asks you to stop, amend what you have, `WIP ` at the start of the subject, and report what is left, as a map for the next agent.
+Hand back only when every goal is done, or when the Director asks you to stop; never after your first run alone.
+
+## Don't
+- **Anything beyond the goals**: any other value in the defs, any other unit's Silhouette (the other vehicles are not re-scaled), round infantry, the path searches, the steering, the AI, the design. A golden game only by its re-recording, never its script.
+- **Comments**: no question numbers (but a `Placeholder (Qnnnn)` mark you keep), change-entry numbers, phase or task names or history words ("now", "was", "before", "no longer"); cite design locations only, never quote.
+- **Paths:** don't write into the main checkout or any other worktree, `/tmp` and the scratchpad included (redirect output only into your worktree's `target/`), or edit anything under `artifacts/`.
+- **Git:** no `reset` of any kind, `checkout --`, `restore`, `clean` or `stash`. To undo a change, edit it back. No interactive git; amend only your own commit.
+- **Processes:** don't kill any (yours included: let a cargo run finish), and don't leave cargo runs going when you report.
+
+## Report
+At most 14 lines: the Silhouettes; decisions 1 to 4 (files, functions; how `Body` carries the outline); the lib tests; the design's checks (each figure against the design's, and any off by more than 2%); every test that moved, its cause and what you did; the goldens re-recorded and their scene checks; the docs; the checks; your commit's hash.
