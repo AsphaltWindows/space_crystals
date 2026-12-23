@@ -185,6 +185,8 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 
 - **The Cults head wrap stays as painted** (the user, 2026-12-23, on the Gunner's repaint with the snug wrap and back knot: "The head wrap/turban clearly got worse"). This undoes the "snug, about half as tall, knot at the back" note given with the Cults bodies' views. The model's wrap follows the paintings' fuller wrap.
 
+- **The Militant's rifle stays as painted** (the user, 2026-12-23, seeing the welded scrap receiver painted in: "The welded rifle doesn't look great / The previous one looked better"). The rework was my proposal, because the painted rifle reads as a well-known real rifle. Approving a change at the views stage doesn't settle it: judge it again once it's painted in the concept.
+
 ## Provisional stage (look development only, until the asset contract exists)
 
 `art/studies/0001_faction_identity/stage.py`:
