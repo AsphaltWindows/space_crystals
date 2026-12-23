@@ -55,3 +55,15 @@ Hand back only when every goal is done, or when the Director asks you to stop; n
 
 ## Report
 At most 14 lines: the Silhouettes; decisions 1 to 4 (files, functions; how `Body` carries the outline); the lib tests; the design's checks (each figure against the design's, and any off by more than 2%); every test that moved, its cause and what you did; the goldens re-recorded and their scene checks; the docs; the checks; your commit's hash.
+
+## Decided later by message (these stand over anything above)
+- **Size class by width**: `ceil(min(w, h) / 64)` (`docs/movement.md > 3`; `systems/units.md > Ground Collision`, Vehicles through one-tile gaps). The Lancer is `Footprint::oval(84.0, 60.0)`, its FullArmor by the code's area rule as it stands (6.794; the reference area is fixed in another task).
+- **A start anchor** among the blocks covering the unit's tile, and **an approach goes on to contact**: kept only where still needed.
+- **A turn blocked by contact moves the unit out of the contact**, for every oriented shape. A Bike map-edge test, and the syndicate golden re-recorded with its third Bike firing.
+- **After such a back-off the unit makes the rest of its tick's move as usual**, only its blocked part dropped (`systems/units.md > Collision Response (Un-sticking)`). The back-off is the turn's geometric correction, not counted against the move's travel. It applies to contacts with units too.
+- **Planning stays by width, with room to turn as a preference**: in the planner, a tile the unit fits by its width but not by its longest side costs more, never closed. Its value is picked so that every gap test still routes through the gap, and stated with its reason in `docs/movement.md`. The oriented soak's Seekers must arrive, not be relaxed.
+- **Parking searches without a fixed radius.** The exit bound of 450 and the perf spacing of 100 stand; `vehicles_perf.rs`'s stale doc numbers are fixed.
+- **The one-tile gap's checks**: each of the four vehicles through a one-tile gap between two buildings, straight and round a right angle, each reported as clean, scraped (its contact ticks) or stalled. Measured again after the two fixes above, plus the Seeker and the Lancer at 56 su wide (a temporary change, not committed). The Lancer's right-angle stall is a fault unless the geometry rules the turn out.
+- **The polygon overlap**: say whether its two orders differed only for shapes that just touch or also for shapes that truly overlap; in the latter case fix the test's axes rather than ordering the call.
+- **The Prayer-mobile's** `Placeholder (Q0323)` comment becomes a citation of `factions/cults/units/prayer_mobile.md`, its Placeholder stats.
+- Re-derive tests and re-record goldens only once both fixes are in.

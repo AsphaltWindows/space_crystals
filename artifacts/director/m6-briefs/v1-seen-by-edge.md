@@ -53,3 +53,7 @@ Commit as soon as your first test passes, and amend after each goal. If the Dire
 
 ## Report
 At most 12 lines: the rule (files, functions, where its state lives); the cost (`vision_perf` before and after); the sim checks (each test's name); the client (what changed in drawing, the tests); the tests that moved and why; the goldens; the docs; the checks; your commit's hash.
+
+## Decided later by message (these stand over anything above)
+- **Occupants**: an enemy structure's default InfoPanel stands (`core/entities.md > InfoPanel`): test selection and live HP, not occupants, and don't change the enemy InfoPanel. The question is with the Designer; it appears in no comment or doc.
+- **vision_perf**: if its own asserts fail on master too, don't fix them: name them in your report and take the before and after timings with those asserts skipped in a temporary edit you don't commit. If they fail only with your change, they are yours to fix.
