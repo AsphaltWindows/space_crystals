@@ -172,6 +172,8 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 - **Scratch cleanup** (the user, 2026-12-23, asked "may I delete...": "Yes, delete all three"): the closed crispness study and the closed vehicle rounds' facing renders deleted; helpers may delete each Codex run's finished workspace after the run, keeping the images and prompts (in `components/HELPER_RULES.md`). Other deletions of shared scratch still need the user's OK (auto mode blocks them).
 - **GDO and Cults restarted in the current pipeline** (2026-12-23): their Dec 16 isometric concepts stand ("Ah ok GDO looks good"; Cults: "I do think the isometrics are good though"); the views come next, with the stage for the rest at my discretion ("the rest is up to your discretion wrt at what stage to insert"). The Dec 17 views and models are superseded.
 
+- **Dead bodies draw in their own layer from the first frame of `death`** (the user, 2026-12-23: "once the unit is dead numerically speaking it should be immediately part of the dead layer"). The layer is under every living ground unit and over the terrain, structures and resources (note 0011). A death clip may reach beyond the standing footprint (the Colonists' pool); it never covers the living.
+
 ## Provisional stage (look development only, until the asset contract exists)
 
 `art/studies/0001_faction_identity/stage.py`:
