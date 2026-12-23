@@ -3341,3 +3341,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-23 0935: Twister role (AA vs fast aircraft; Raptor's arc/aim weak vs fast air), look (Wirbelwind-inspired turret, APC body), lore (GDO-sanctioned, private contractors). Q0334 arrived, noted.
 - 2026-12-23 Twister: mines may be its primary job in practice (user); added to 0935 and twister.md > Role.
 - 2026-12-23 0936: Twister gun 12 per shot / 0.625 s (19.2/s), alternating barrels look only; phase split designer proposal unconfirmed. Range 6 kept for now.
+- 2026-12-23 0937: Twister phases Aim 0.125 / Firing 0.0625 / Cooldown = Reload 0.21875; turret 360°/s; range 6 kept.
