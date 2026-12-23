@@ -3304,3 +3304,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0899: light vehicle build times (Seeker 5 s).
 - 0900: armour upgrades +PointArmor only, FullArmor recalculated (58 files).
 - 0901: light vehicle sight, attack upgrades.
+- 0902: turret turn rates.

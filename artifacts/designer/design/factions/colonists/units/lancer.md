@@ -33,7 +33,7 @@
   - **turn** either way, from none up to its TurnRate's limit per frame (7.5°).
   The pathing chooses these each frame to follow its optimal path (designer reading: planned like infantry movement, systems/units.md > StrideMovement, with re-planning on deviation; the same algorithm serves every DragMovement unit, hover aircraft included: systems/units.md > DragMovement, user, 2026-12-22).
 - **Very narrow turn arc**: TurnAngle **30°** total (±15° from the hull's facing) (value: designer placeholder). An intentional exception: HoverVehicles typically have wide to full turret arcs. The hull must roughly face its target; with its fast-turning hull and its momentum, it keeps sliding the way it was going while it turns to aim.
-- TurnRate **12°/frame** (placeholder).
+- TurnRate **480° per second** (user, 2026-12-22: turrets turn much faster, especially narrow ones; was 12°/frame at 16 fps, 192°/s).
 
 ## AttackAttributes (user, 2026-12-01):
 - AttackType: **FullyConnected (Ranged)**: a **beam**; instant, can't miss (systems/combat.md > FullyConnected). Drawn as a **beam held on the target** while it attacks (designer reading); the damage lands at the end of Firing like any FullyConnected hit.
