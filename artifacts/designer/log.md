@@ -3348,3 +3348,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-23 Twister Vehicle Plating +1 kept (0940 updated).
 - 2026-12-23 0941: Twister Barrel Weapons +1 (replaces +2 of 0940).
 - 2026-12-23 0942: Twister 150 SC + 1 Supply, 15 s, UC 3; Factory list fixed.
+- 2026-12-24 0943: Twister mines: trigger 48 su, damage 300, Buy Mine 15 SC. Fuse (0.5 s) still open.
