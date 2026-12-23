@@ -181,6 +181,8 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
   - backfill repaints keep the painted head.
 - **Codex cannot hold mirror symmetry in an angled view** (the Lancer, 2026-12-23: two tries from a mirrored top view, both still asymmetric). For a symmetric vehicle's concept, paint over a render of its model (or of a symmetric block-out) at the concept camera.
 
+- **Never show the user anything on the magenta keying ground** (the user, 2026-12-23: "the pink background isn't so helpful"). Sheets and single images go on the standard beige (166, 144, 106) or the game's dirt, keyed with a 1 px edge ring.
+
 ## Provisional stage (look development only, until the asset contract exists)
 
 `art/studies/0001_faction_identity/stage.py`:
