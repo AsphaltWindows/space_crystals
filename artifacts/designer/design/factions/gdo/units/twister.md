@@ -1,7 +1,7 @@
 # Twister
 GDO vehicle produced at the Factory. A little slower than the Raptor. Mounts a machine gun on a fully rotating turret for anti-air defense, and lays hidden mines.
 
-**Role** (user, 2026-12-23): **GDO's anti-air vehicle against fast aircraft.** The Raptor also fires at air, but with its **relatively narrow turret arc and long Aim** it "should not be that effective against fast-moving aircraft"; the Twister's full-rotation turret is what tracks them (designer reading of the user's point: the dedicated anti-air vehicle, with the mines besides; how much weight the mines carry is open).
+**Role** (user, 2026-12-23): **GDO's anti-air vehicle against fast aircraft.** The Raptor also fires at air, but with its **relatively narrow turret arc and long Aim** it "should not be that effective against fast-moving aircraft"; the Twister's full-rotation turret is what tracks them (designer reading of the user's point: the dedicated anti-air vehicle). **The mines may be its primary job in practice** (user, 2026-12-23).
 
 **Look** (user, 2026-12-23, for the Art Director; **look only**):
 - **Turret**: somewhat inspired by the **WWII Wirbelwind** ("whirlwind") anti-aircraft systems: it has **multiple barrels**; **not a many-sided turret** (user, 2026-12-23, correcting the designer's first reading).
