@@ -83,3 +83,6 @@ At most 15 lines:
 - what you listed, with its trace;
 - the checks;
 - your commit's hash.
+
+## Decided later by message (these stand over anything above)
+- **The Raptor's chase is traced before it is re-derived** (2026-12-23 14:40): Pursuit braking (`systems/controls/command_behaviors.md > AttackingObject > Algorithm`, step 4) has a turreted chaser follow a fleeing target without stopping, its turret firing whenever the target is in Range and arc; a Raptor at 288 su/s losing a 144 su/s Peacekeeper every cycle is the stop-start chase the rule prevents. Trace one cycle tick by tick (the gap, its speed, the brake-or-thrust decision and its inputs: Range, the margin of one frame of its top speed, the target's velocity; when the aim starts or cancels). If the code brakes where the rule says it shouldn't, fix it with a test and keep the 1.75 seconds. If the rule as written brakes it to a stop (the one-frame look-ahead letting it slow below the Peacekeeper's speed deep inside Range), restore the test's name and its 1.75 seconds, ignore it with a reason saying what fails and why, and list it with the trace for the Designer.
