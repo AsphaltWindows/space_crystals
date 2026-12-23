@@ -640,3 +640,18 @@
 - **A decision sent by message goes into the agent's brief at once** (ST5, 2026-12-23: compacted from 360k to 135k
   right after a correction): a compacted agent re-reads its brief, and a brief that still holds the old decision undoes
   the message. Append a "Decided later by message" section to the scratchpad brief and its archived copy.
+
+## Lessons from the line's fix passes (2026-12-23)
+- **Every agent commit gets the scripted checks, whatever its report says**: Sonnet misreports long lines (run
+  `tools/long_added.py`), and clippy's lazy doc-list continuation hides in reflowed comments (run `tools/lazy_scan.py`;
+  `tools/reflow.py` continues a list item at its indent).
+- **An agent on a cherry-picked copy of the line rebases its one commit with `git rebase --onto <tip> HEAD~1`**; a
+  plain `git rebase <tip>` replays the copies too. Rebased that way, its commit goes onto the line by fast-forward.
+- **A design section that is closed gives no bound**: a test pinned to it is re-pinned as a measure, citing it.
+- **Read a change entry against what's built before planning it**: 0917 restated PathKnowledge, already built (its
+  Verification is two existing tests).
+- **The push runs alone**: the secret-scan template as its own Bash call, never after `git fetch && git log …;` (slipped
+  twice on 2026-12-23, as did a bare `cd`, once into the design and once into the line's worktree).
+- **One fix pass doesn't finish a line**: LF-V (Opus, about 4 h) fixed its four traced faults and reached none of the
+  22 vehicle tests after them. Split what's left by mechanism (movement and paths; aiming and carriers) into parallel fix
+  passes with a tests-only pass beside them, each owning a named list of tests, and record the goldens after all of them.
