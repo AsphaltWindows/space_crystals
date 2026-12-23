@@ -3395,3 +3395,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 Artillery Rig legs don't enlarge footprint (0983 updated).
 - 2026-12-24 0984: asked the Director for its tracked-vehicle pathfinding approach (user request).
 - 2026-12-24 0985: treaded reverse = forward by default (Demolisher/Laser Battery to review); Rig reverse 128.
+- 2026-12-24 0986: Artillery Rig movement (1.5 s up, 0.5 s stop, TW 90 → spin 163°/s).
