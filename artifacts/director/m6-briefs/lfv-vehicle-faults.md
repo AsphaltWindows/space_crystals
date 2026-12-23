@@ -65,3 +65,6 @@ Never amend the eleven. Commit as soon as your first fix passes, and amend after
 
 ## Report
 At most 15 lines: the base count; each fault's fix (files, functions, the rule) and its test; each test of goal 6 settled (re-derived, fixed, un-ignored) or left and why; the soak's trace and counts; the checks; your commit's hash.
+
+## Decided later by message (these stand over anything above)
+- **Q0326 is answered (D)**: stuck becomes not advancing along the plan, and vehicles' planners plan their creeping turn from a start pressed against terrain or a structure (`systems/controls/command_behaviors.md > MovingToLocation > Failure`). A separate task builds it after the line merges, replacing the heading rule (`stuck::came_round`, `best_bearing`). On the line: keep the heading rule working as it is, and change none of the stuck clock's progress measures (the scrape rule's approach, the heading). A case that still fails after the rejoin fix only because a creep counts as progress is listed with its trace for that task, not fixed.
