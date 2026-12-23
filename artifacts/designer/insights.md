@@ -27,8 +27,7 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- None open (through Q0324, 2026-12-23).
-- Q0330 (not blocking): Gunner's 2-frame Firing vs walker's fast stride frames (14.4 su > 13.5 radius): walkers dodge half the time. Options A strides count / B never dodge while walking / C reshape stride.
+- None open (through Q0330, 2026-12-23).
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 

@@ -3317,3 +3317,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Q0328 acknowledged (0911). Q0329, Q0330 logged.
 - Q0327 answered (0912): parking as written (A).
 - Q0329 answered (0913): vehicles plan rejoin path by size.
+- Q0330 answered (0914): walkers may sometimes dodge the Gunner.
