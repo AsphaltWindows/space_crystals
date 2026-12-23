@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 - None open (through Q0324, 2026-12-23).
-- Q0327 (not blocking): released vehicle parking: skip spots reachable only by a forward loop from the door? Director proceeding on B.
 - Q0329 (not blocking): vehicle rejoin near corners: centre line vs whole body check (Director building B: vehicles check whole body). Note 0910 (stuck = not advancing along plan) affects the cliff-creep case.
 - Q0330 (not blocking): Gunner's 2-frame Firing vs walker's fast stride frames (14.4 su > 13.5 radius): walkers dodge half the time. Options A strides count / B never dodge while walking / C reshape stride.
 

@@ -3315,3 +3315,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Q0325 answered from docs (0909). Q0326, Q0327 logged.
 - Q0326 answered (0910): stuck = not advancing along plan; planner plans creeping turn.
 - Q0328 acknowledged (0911). Q0329, Q0330 logged.
+- Q0327 answered (0912): parking as written (A).
