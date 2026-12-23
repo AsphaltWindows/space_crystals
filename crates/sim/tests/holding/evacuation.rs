@@ -112,7 +112,7 @@ fn idle_where_they_are(t: &mut TestSim, units: &[ObjectId], ticks: Tick) {
 /// Armory goes, after its `Removed`, every one of the ten comes out on the centre of a tile of its footprint, the next
 /// tile in the footprint's order for each, longest inside first, round again after the sixth: two on each of the first
 /// four tiles. Unharmed, idle, every box inside the former footprint. The pairs on a tile overlap, and step apart:
-/// within half a second none does (each is 12 su off the middle at 2 su a tick), and they idle where they parted,
+/// within half a second none does (each is 12 su off the middle at 4.5 su a tick), and they idle where they parted,
 /// still on the footprint.
 #[test]
 fn ten_recruits_appear_on_the_armorys_tiles_at_once_then_spread() {

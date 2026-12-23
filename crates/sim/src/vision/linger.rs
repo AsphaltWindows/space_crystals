@@ -6,7 +6,7 @@
 //! - **Ticks**: a tile that no source sees any more in phase 5f of tick `t` lingers. It is Visible at the end of ticks
 //!   `t` to `t + Vision::fog_delay_ticks − 1`, and phase 5f of tick `t + Vision::fog_delay_ticks` (its end) turns it
 //!   Explored, unless a source sees it again first. The last tick it was in sight is `t − 1`, so it stays Visible for
-//!   the 8 ticks after it.
+//!   the 16 ticks after it.
 //! - **State**: the tiles that linger, and the tick each one's delay ends. Nothing in the objects says when a tile
 //!   left sight, so both are history, like the Explored tiles: hashed, serialized, and kept by a loaded save.
 //! - **Cost**: phase 5f touches the tiles that leave sight or come back, as it did without the delay, and those whose

@@ -205,8 +205,8 @@ fn a_move_queued_behind_a_hold_never_starts() {
 }
 
 /// Each unit told to walk east along its own line to x = 1000 su and, Shift-queued in the same tick, Hold: it walks
-/// there, then holds where it stands for good. The walk takes at most the distance over the stride's mean speed (32 su
-/// per 16-tick cycle, a Peacekeeper's MaxSpeed of 2 su per tick), a whole cycle for where in it the unit starts, and
+/// there, then holds where it stands for good. The walk takes at most the distance over the stride's mean speed (72 su
+/// per 16-tick cycle, a Peacekeeper's MaxSpeed of 4.5 su a tick), a whole cycle for where in it the unit starts, and
 /// the 2 ticks of the longest wait.
 #[test]
 fn a_hold_queued_behind_a_move_holds_the_unit_where_it_arrives() {
@@ -217,7 +217,7 @@ fn a_hold_queued_behind_a_move_holds_the_unit_where_it_arrives() {
         t.order_at(ORDER, P1, &[id], move_to(v(GOAL_X, row(id))), false);
         t.order_at(ORDER, P1, &[id], OrderKind::Hold, true);
     }
-    let walk = ((GOAL_X - 200.0) / 2.0).ceil() as Tick + 16 + 2;
+    let walk = ((GOAL_X - 200.0) / 4.5).ceil() as Tick + 16 + 2;
     // The Move completes in the order phase after the tick of arrival.
     t.run_until(ORDER + walk + 1);
     for id in units() {

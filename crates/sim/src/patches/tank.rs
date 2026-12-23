@@ -4,8 +4,8 @@
 //! - **The tank** ([`Tank`]): one charge that every toggle of its unit's type (`TankDef::toggles`) drains, a pool
 //!   (`crate::pool`; `TankDef::pool`). A unit whose type has a tank (`UnitDef::tank`) has it from the start, full or
 //!   empty as its def says (`PoolDef::start`). In the pools' fixed point, `pool::ONE` to a unit of charge, so that
-//!   it drains and fills exactly: a tank of 200 holds 13 107 200; a toggle of 10 a second drains 40 960 a tick, so one
-//!   lasts 320 ticks from full and two 160; a refill of 10 a second fills 40 960 a tick, 320 ticks from empty
+//!   it drains and fills exactly: a tank of 200 holds 13 107 200; a toggle of 10 a second drains 20 480 a tick, so one
+//!   lasts 640 ticks from full and two 320; a refill of 10 a second fills 20 480 a tick, 640 ticks from empty
 //!   (`network::services`; [`Pool::regenerate`]). Research can raise its capacity (`Effect::Capacity`;
 //!   [`Tank::raised`], [`Tank::raise`], `crate::tech_effects`).
 //! - **The toggles** ([`switch`]; `Ability::Sludge` and `Ability::Cover`: one rule for both). Switching on is refused
@@ -263,7 +263,7 @@ pub fn drain(def: &ToggleDef) -> u32 {
     fixed(per_sec(def.drain))
 }
 
-/// What a Vault refills a tank of `def` a tick, in fixed point: 10 per second, 40 960 ([`pool::gain`]).
+/// What a Vault refills a tank of `def` a tick, in fixed point: 10 per second, 20 480 ([`pool::gain`]).
 pub fn refill(def: &TankDef) -> u32 {
     pool::gain(def.pool.refill, served())
 }

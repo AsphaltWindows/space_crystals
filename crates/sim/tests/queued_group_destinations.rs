@@ -13,7 +13,7 @@ use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
 use sc_sim::{DebugCommand, MoveGoal, MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, Target, Vec2};
 
 const P1: PlayerId = PlayerId(1);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su per tick on average (144 su/s), in strides
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su a tick on average (144 su/s), in strides
 const ROCKETMAN: ObjectKind = ObjectKind::Rocketman; // 24 × 24 su, 4 su per tick on average (128 su/s)
 
 /// 16 × 12 open tiles: 1024 × 768 su.

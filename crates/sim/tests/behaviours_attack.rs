@@ -140,7 +140,7 @@ fn reach_at_start() -> f32 {
 
 /// `> AttackingObject` 4 and 5: the target moves out of range, and the unit goes after it, re-aiming its path as
 /// the target moves; it attacks whenever it is in range, and the order completes when the target is destroyed. A
-/// Guard (5 su per tick, Range 4) hunts a Peacekeeper (4 su per tick) that walks away and then turns south.
+/// Guard (4.5 su a tick, Range 4) hunts a Peacekeeper (4.5 su a tick) that walks away and then turns south.
 #[test]
 fn an_attacker_chases_a_moving_target_until_it_is_destroyed() {
     let mut t = ScenarioBuilder::new(OPEN).start();
@@ -162,7 +162,7 @@ fn an_attacker_chases_a_moving_target_until_it_is_destroyed() {
         }
         assert_eq!(current(&t, 1), Some(OrderKind::Attack(id(2))), "the order runs on");
     }
-    // The Guard closes in at 1 su per tick; once it has caught up, the target is never far out of its Range.
+    // Both walk at 4.5 su a tick; the target is never far out of the Guard's Range.
     assert!(farthest <= gu(4.0) + 16.0, "the target got {farthest} su away");
     let hunter = pos(&t, 1);
     assert!(

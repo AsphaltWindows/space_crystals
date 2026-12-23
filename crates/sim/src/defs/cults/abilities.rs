@@ -300,8 +300,8 @@ mod tests {
 
     /// `factions/cults/structures/shrine.md > Abilities` and `> Placeholder stats`: Perseverance for 75 energy,
     /// on own Cults infantry (the four of `factions/cults/structures/README.md > Cults Infantry`), +2 HP a second for
-    /// 15 s, 240 ticks of 0.125 HP, 30 HP in all, exactly; Empowerment for 50, on own Disciples, +1 a second
-    /// for 20 s, 320 ticks of 4096 units, 20 points; both in a circle of radius 4 grid units round a point.
+    /// 15 s, 480 ticks of 0.0625 HP, 30 HP in all, exactly; Empowerment for 50, on own Disciples, +1 a second
+    /// for 20 s, 640 ticks of 2048 units, 20 points; both in a circle of radius 4 grid units round a point.
     /// The Prayer-mobile's after them (`defs::cults::units::prayer_mobile`'s tests): Inspire round it, Suppress ahead.
     #[test]
     fn the_abilities_follow_the_design() {
@@ -329,7 +329,7 @@ mod tests {
         ];
         assert_eq!(health.def().affects, Affects::Own(&INFANTRY));
         assert_eq!(health.def().effect, BuffEffect::Health { per_second: 2.0 });
-        assert_eq!(2.0 / 16.0 * 240.0, 30.0, "0.125 a tick, exact in an f32");
+        assert_eq!(2.0 / 32.0 * 480.0, 30.0, "0.0625 a tick, exact in an f32");
         let energy_regeneration = AreaAbility::Empowerment;
         assert_eq!(
             energy_regeneration.def().affects,

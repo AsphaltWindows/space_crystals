@@ -11,7 +11,7 @@ const OCCUPIED_ARRIVAL_GU: f32 = sc_sim::tuning::movement::BUILTIN.occupied_arri
 use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, Target, Vec2, gu};
 
 const P1: PlayerId = PlayerId(1);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su per tick on average (144 su/s), in strides
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su a tick on average (144 su/s), in strides
 const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, the Peacekeeper's speed
 const ROCKETMAN: ObjectKind = ObjectKind::Rocketman; // 24 × 24 su, 4 su per tick on average (128 su/s)
 
@@ -100,8 +100,8 @@ fn a_line_ordered_far_away_arrives_as_the_same_line_centred_on_the_click() {
     for (i, &(_, start)) in line.iter().enumerate() {
         assert_eq!(slot(&t, i as u32 + 1), Some(start + shift));
     }
-    // 656 su at 2 su per tick, side by side.
-    run_until_done(&mut t, line.len(), 2 + 328 + 40);
+    // 656 su at 4.5 su a tick, side by side: 146 ticks.
+    run_until_done(&mut t, line.len(), 2 + 146 + 40);
     let ends: Vec<Vec2> = (1..=line.len() as u32).map(|id| t.pos(id)).collect();
     for (i, end) in ends.iter().enumerate() {
         assert_eq!(t.status(i as u32 + 1), MoveStatus::Arrived);

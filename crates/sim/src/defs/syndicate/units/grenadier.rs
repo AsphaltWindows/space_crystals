@@ -163,7 +163,7 @@ mod tests {
         assert_eq!((attack.damage, attack.range, attack.min_range), (75.0, 5.0, 0.0));
         assert_eq!(attack.projectile_speed, Some(16.0));
         let four_gu = flight_ticks(Vec2::ZERO, Vec2::new(4.0 * SU_PER_GU, 0.0), attack.projectile_speed);
-        assert_eq!(four_gu, 16, "0.5 seconds at 16 frames a second");
+        assert_eq!(four_gu, 16, "0.5 seconds at 32 ticks a second");
         let five_gu = flight_ticks(Vec2::ZERO, Vec2::new(5.0 * SU_PER_GU, 0.0), attack.projectile_speed);
         assert_eq!(five_gu, 20, "0.625 seconds");
         assert_eq!(timings(&attack), ((4, 3, 17, 24), 48), "one grenade per 48 frames");

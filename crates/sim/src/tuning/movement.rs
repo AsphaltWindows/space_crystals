@@ -48,8 +48,8 @@ tunables! {
     // Lane seeking (`docs/movement.md > 6.3`, `movement::collide::lanes`). The distances in the unit's own size
     // because a Guard among Guards needs more room than a Peacekeeper among Peacekeepers.
 
-    /// (G) Lane seeking (`docs/movement.md > 6.3`): how far ahead a unit looks for units to pass, in its own lengths.
-    /// Placeholder (not in the design): 96 su for a Peacekeeper: at 4 su per tick each way, two of them have 12 ticks
+    /// Lane seeking (`docs/movement.md > 6.3`): how far ahead a unit looks for units to pass, in its own lengths.
+    /// Placeholder (not in the design): 96 su for a Peacekeeper: at 4.5 su a tick each way, two of them have 10 ticks
     /// to step out of each other's way.
     lane_look: f32 = 4.0,
 
@@ -161,7 +161,7 @@ tunables! {
 
     /// How many speeds the corner choice of a SpeedTurnRadiusMovement unit compares (`movement::tracked`): from a stop
     /// up to the leg's top speed, evenly spaced, both ends among them. It takes each turn at the one that makes it
-    /// soonest, of those whose arc fits. Placeholder: 32 steps, 0.16 su a tick apart for the Hand of Heaven.
+    /// soonest, of those whose arc fits. Placeholder: 32 steps, 0.08 su a tick apart for the Hand of Heaven.
     corner_speeds: u32 = 32,
 
     /// The most a SpeedTurnRadiusMovement unit's arc turns between two of the poses at which the corner choice

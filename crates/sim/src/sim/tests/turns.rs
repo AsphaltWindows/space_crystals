@@ -1,5 +1,5 @@
-//! (G) One turn budget per tick (`movement::Turns`): the movement step (5d) and the aim (5e) share a unit's
-//! TurnRate, with the defs of M1, whose units turn 90° per tick.
+//! One turn budget per tick (`movement::Turns`): the movement step and the aim share a unit's
+//! TurnRate, with defs whose units turn 90° per tick.
 
 use super::*;
 use crate::math::{self, PI};

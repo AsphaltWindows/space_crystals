@@ -1,4 +1,4 @@
-//! (G) Crowds (`docs/movement.md > 6.3`, `> 6.6`, `> 8`): blocks of units that meet head-on, 18 against 18 Peacekeepers
+//! Crowds (`docs/movement.md > 6.3`, `> 6.6`, `> 8`): blocks of units that meet head-on, 18 against 18 Peacekeepers
 //! among them, a group that walks through an idle block, and dense blocks of any shape and of Guards. Every `TestSim`
 //! checks the invariants I1–I7 after each tick, so collision stays hard throughout.
 
@@ -7,8 +7,8 @@ use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, Target, Vec2
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 2 su per tick
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 2.5 su per tick
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su a tick
+const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 4.5 su a tick
 
 /// 16 × 12 open tiles: 1024 × 768 su.
 const OPEN: &str = "
@@ -116,8 +116,8 @@ fn eighteen_meet_eighteen_head_on() {
                 assert_eq!(failed, 0);
             }
             assert!(failed <= 2, "{failed} of 36 gave up\n{}", t.ascii(None));
-            // Nobody takes much longer than the walk itself: 624 su at 2 su per tick is 312 ticks.
-            assert!(done <= 2 + 312 + 240, "done in tick {done}");
+            // Nobody takes much longer than the walk itself: 624 su at 4.5 su a tick is 139 ticks.
+            assert!(done <= 2 + 139 + 240, "done in tick {done}");
             assert_eq!(t.replay().run().state_hash(), t.sim().state_hash());
         }
     }

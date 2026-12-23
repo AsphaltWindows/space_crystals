@@ -11,8 +11,8 @@ use sc_sim::{ObjectId, ObjectKind, OrderKind, PlayerId, Shape, SimEvent, SpawnAt
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 3, Sight 7
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 4, Sight 7
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su a tick, Range 3, Sight 7
+const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 4.5 su a tick, Range 4, Sight 7
 const DRONE: ObjectKind = ObjectKind::Drone; // 36 × 36 su, unarmed
 
 fn v(x: f32, y: f32) -> Vec2 {

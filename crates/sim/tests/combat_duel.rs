@@ -164,7 +164,7 @@ fn random_brawls_keep_the_state_consistent_and_deterministic() {
         let mut hashes = Vec::new();
         let mut deaths = 0;
         for tick in 2..=1200 {
-            // A command every sixth tick or so (every third at 16 frames a second), so that attacks often run their
+            // A command every sixth tick or so, so that attacks often run their
             // course.
             if rng.below(6) == 0
                 && let Some((player, command)) = random_command(&mut rng, t.sim())

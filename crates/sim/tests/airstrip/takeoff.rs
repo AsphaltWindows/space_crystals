@@ -8,7 +8,7 @@ use super::*;
 const RALLY: Vec2 = Vec2::new(1400.0, 400.0);
 
 /// Steps the Sparrow `sparrow` along the runway, from the tick it appeared in, until its takeoff run is over, checking
-/// each tick: straight along it toward C, never turning, by its Acceleration of 0.5 su a tick from IdleSpeed up to
+/// each tick: straight along it toward C, never turning, by its Acceleration of 0.125 su a tick from IdleSpeed up to
 /// MaxSpeed. Returns the ticks the run took.
 fn along_the_runway(t: &mut TestSim, sparrow: ObjectId) -> Tick {
     let mut ticks = 0;

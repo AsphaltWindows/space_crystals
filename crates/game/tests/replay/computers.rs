@@ -1,4 +1,4 @@
-//! (A1) A game that computer players play is recorded like any other (`space_crystals::ai_players`: the step records
+//! A game that computer players play is recorded like any other (`space_crystals::ai_players`: the step records
 //! their commands with every other command): a QA run of two computer players, as the command line starts it
 //! (`--factions gdo,gdo --ai 1,2 --headless --fast --exit-at-tick 2400 --record <file>`), and its recording, played
 //! back by the sim and by the client, which ends at the state hash the game ended at.

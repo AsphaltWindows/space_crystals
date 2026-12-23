@@ -17,7 +17,7 @@ use sc_sim::{DebugCommand, Sim, TickInputs};
 
 use super::*;
 
-/// The Hand of Heaven's SpinRate (2 × 5 ÷ 30 radians a tick at 16 a second) and its launcher's half arc.
+/// The Hand of Heaven's SpinRate (2 × 2.5 ÷ 30 radians a tick) and its launcher's half arc.
 const SPIN: f32 = sc_sim::units::per_sec(16.0 / 3.0);
 /// Its un-sticking creep a tick from rest (`movement::creep_speed`): 8 su a second.
 const CREEP: f32 = sc_sim::units::per_sec(8.0);

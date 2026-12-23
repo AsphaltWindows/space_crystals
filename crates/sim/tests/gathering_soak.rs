@@ -11,8 +11,8 @@
 //! and the movement invariants throughout (`TestSim`, every tick: I1 lets only gathering Drones overlap).
 //!
 //! `saturation_curve` prints the measurements. **With DragMovement** (nothing here is tuned to the design's table,
-//! `factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`), with the Drone's thrust and drag ×1.5 (a trip of 73
-//! ticks, measured at 16 frames a second) the reference field gives, dealt out, per second: 6.9 with 4 Drones, 12.7
+//! `factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`), with the Drone's thrust and drag ×1.5 the reference
+//! field gives, dealt out, per second: 6.9 with 4 Drones, 12.7
 //! with 8, 18.8 with 12, 25.3 with 16, 26.1 with 20 and 31.4 with 24 (`factions/colonists/units/drone.md > Patch
 //! Occupancy`: about 25 with 16, 2 per patch, about 26 with 20, and 32 with about 24 working Drones, 3 per patch); sent
 //! by one right-click, 6.9, 12.7, 19.0, 25.4, 25.7 and 27.4. Three findings at the crowded end, for the economy oracle:

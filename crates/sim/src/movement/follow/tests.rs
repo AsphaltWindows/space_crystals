@@ -503,7 +503,7 @@ fn a_wheeled_unit_passes_a_waypoint_of_its_handed_way_where_it_begins_to_turn_in
 }
 
 /// A Drone on open ground, handed a path of two legs, passes its first waypoint within one step of it (a Drone's
-/// step is at most 8 su a tick): the tick it does, the leg it heads for begins where it stood at the start of that
+/// step is at most 6 su a tick): the tick it does, the leg it heads for begins where it stood at the start of that
 /// tick, and its next waypoint is the path's end. Until then the leg is the path's first.
 #[test]
 fn a_leg_begins_where_the_unit_stood_when_it_passed_a_waypoint() {
@@ -531,7 +531,7 @@ fn a_leg_begins_where_the_unit_stood_when_it_passed_a_waypoint() {
                 "tick {tick}: where it stood when it passed the corner"
             );
             assert!(
-                before.distance(corner) <= 8.0 + 1e-3,
+                before.distance(corner) <= 6.0 + 1e-3,
                 "tick {tick}: within a step of the corner"
             );
             return;

@@ -114,7 +114,7 @@ pub fn member(o: &Object) -> Option<Member> {
 }
 
 /// How many ticks a circle lingers after its channel ends (module docs): the cloud's field's linger
-/// (`FieldDef::linger`), 24; 0 with none.
+/// (`FieldDef::linger`), 48; 0 with none.
 pub fn linger() -> Tick {
     FieldKind::Cloud.def().linger.map_or(0, seconds)
 }

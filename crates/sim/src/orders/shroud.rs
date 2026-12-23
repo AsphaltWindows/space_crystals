@@ -5,12 +5,12 @@
 //!   (`super::run::start`), and nothing gives it a goal while it channels, so it stays Stationary where it stood. With
 //!   an order it never yields (`movement::yielding::can_yield`: no active command).
 //! - **The drain** is the order's, each tick from its first ([`run`]): 5 energy per second, its type's Shroud's
-//!   (`defs::ShroudDef::drain`), 20,480 of `Object::energy`'s units a tick (`energy::per_tick`), spent through
+//!   (`defs::ShroudDef::drain`), 10,240 of `Object::energy`'s units a tick (`energy::per_tick`), spent through
 //!   `energy::spend`. The regeneration stays `energy::step`'s, later in the tick, so the net drain is below the drain
 //!   itself.
 //! - **Running dry**: the order completes in the first tick whose whole drain its energy can't pay, and pays nothing
-//!   then. From full, 200 points, it pays 711 ticks, 18,432 units net each, and completes in the 712th with 2,048 units
-//!   left: 711 ticks, 44.4 s, after it started.
+//!   then. From full, 200 points, it pays 1,422 ticks, 9,216 units net each, and completes in the 1,423rd with 3,072
+//!   units left: 1,422 ticks, 44.4 s, after it started.
 //! - **The start**: at least 10 energy: the gate refuses the order below that (`Reject::NotEnoughEnergy`). Shift-queued
 //!   (`systems/mechanics/energy_and_effects.md > Queueing`), it is judged at its turn instead: one that starts below it
 //!   is dropped in its first tick, before any drain, with a `SimEvent::OrderDropped`, the refusal feedback

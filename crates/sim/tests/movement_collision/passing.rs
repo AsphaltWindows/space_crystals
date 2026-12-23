@@ -150,8 +150,8 @@ fn two_agents_meeting_head_on_pass_each_other() {
             .spawn_unit_at(1, AGENT, P2, east)
             .order_at(2, P1, &[ObjectId(1)], move_to(east), false)
             .order_at(2, P2, &[ObjectId(2)], move_to(west), false);
-        // 832 su at 3 su per tick is 278 ticks.
-        let done = run_until_done(&mut t, &ids(1..=2), 2 + 278 + TICKS_PER_SECOND);
+        // 832 su at 6 su a tick is 139 ticks.
+        let done = run_until_done(&mut t, &ids(1..=2), 2 + 139 + TICKS_PER_SECOND);
         assert_eq!((t.pos(1), t.status(1)), (east, MoveStatus::Arrived));
         assert_eq!((t.pos(2), t.status(2)), (west, MoveStatus::Arrived));
         println!("two Agents head-on: both arrived by tick {done}");

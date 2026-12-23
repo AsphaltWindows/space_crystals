@@ -16,7 +16,7 @@ tunables! {
     /// the same tick, so a patch that freed up meanwhile goes to the lowest id of them, and the others wait on. Counted
     /// from each worker's own start, they looked round in different ticks, and every one of them that did before the
     /// first got there went for the same patch: measured on the reference field, that cost 0.5 Space Crystals per
-    /// second with 20 and 24 Drones, and up to 100 ticks of the worst gap between deliveries
+    /// second with 20 and 24 Drones, and a longer worst gap between deliveries
     /// (`tests/gathering_soak.rs`).
     recheck_ticks: Tick = secs(1.0),
 

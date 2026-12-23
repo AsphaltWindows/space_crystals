@@ -5,7 +5,7 @@
 //! turret`), drawn at the turret's facing, which the sim turns 4° a tick within its 20° (`sc_sim::combat::
 //! turret`): to aim at most targets the hull turns, and the barrel barely moves on it. Its missile is drawn in flight
 //! by the existing projectile effects (`crate::combat_effects::projectiles`), as every projectile but a grenade and
-//! the Rocketman's missile is: a plain ball, slow (8 su a tick), over the straight path to where it lands, lifted by
+//! the Rocketman's missile is: a plain ball, slow (4 su a tick), over the straight path to where it lands, lifted by
 //! their cosmetic lob with its shadow under it (it is semi-ballistic), a placeholder, its style a
 //! tracer's ([`ShotStyle::Tracer`]: the Rocketman's [`ShotStyle::Missile`] flies flat to its target's body); its blast
 //! is the ring of every blast, of its AoERadius, 96 su, in its shooter's colour (`crate::combat_effects::blasts`). Its

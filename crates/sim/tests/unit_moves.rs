@@ -11,8 +11,8 @@ use sc_sim::{
 };
 
 pub(crate) const P1: PlayerId = PlayerId(1);
-pub(crate) const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 2 su per tick
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 2.5 su per tick
+pub(crate) const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su a tick
+const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 4.5 su a tick
 
 /// 16 × 12 open tiles: 1024 × 768 su.
 pub(crate) const OPEN: &str = "

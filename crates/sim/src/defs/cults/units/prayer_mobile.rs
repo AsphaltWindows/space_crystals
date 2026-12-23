@@ -176,7 +176,7 @@ mod tests {
         );
     }
 
-    /// Inspire: 75 energy, round the vehicle, 4 grid units, own infantry, +1.5 su a tick and the Recruits'
+    /// Inspire: 75 energy, round the vehicle, 4 grid units, own infantry, +25% speed and the Recruits'
     /// attack cycle × 0.75, for 10 s; Suppress: 100 energy, 90° ahead, 5 grid units long, every unit, 4 s.
     #[test]
     fn its_abilities_follow_the_design() {

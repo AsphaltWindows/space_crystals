@@ -18,7 +18,7 @@
 //!    is a blocked move (step 4).
 //! 3. **Displacement**: the speed along the heading halfway through the tick's turn, so that the positions of a turn
 //!    at full lock lie on a circle of MinimumTurnRadius: each tick is the chord of its arc, as long as the arc (on the
-//!    Seeker's 64 su at 8 su a tick, a circle 0.04 su wider). As far as tiles and units allow, the two axes one after
+//!    Seeker's 72 su at 9 su a tick, a circle 0.05 su wider). As far as tiles and units allow, the two axes one after
 //!    the other where the whole move isn't free (`World::shuffle`).
 //! 4. **Blocked**: if the move or the turn met a tile or a unit: the unit starts again from rest in its next tick.
 //!    Pressed against an obstacle it moves at the speed a sixteenth of a second of acceleration gives, a frame's at
