@@ -160,7 +160,7 @@ Unit cannot turn in place. Turns at a fixed minimum radius regardless of speed. 
 ## SpeedTurnRadiusMovement
 Unit can rotate in place by spinning treads in opposite directions. Turn radius increases with speed due to the mechanical constraints of tread width and differential tread speeds. Small directional adjustments at speed cost little momentum, but sharp turns require significant slowing or a complete stop.
 
-### TrackWidth - number (space units: the distance between the two treads)
+### TrackWidth - number (space units: the distance between the two treads' **centre lines**; user, 2026-12-24: wider treads on the same hull put the centres closer together, so the vehicle spins faster)
 ### Acceleration - number
 ### Deceleration - number
 ### MaxSpeed - number
@@ -173,7 +173,7 @@ Unit can rotate in place by spinning treads in opposite directions. Turn radius 
 - **Reversing** uses the same law with the speed's size |v|; reverse is capped at **ReverseMaxSpeed**, which **equals MaxSpeed by default** (user, 2026-12-24: "let's make them being equal the new rule"; treads are symmetric, and reverse only happens on the Reverse order, so it changes no automatic driving; replaces the placeholder of half MaxSpeed). A unit may be given a slower reverse in its own doc, e.g. one that fires forward through a narrow turret arc, where full-speed reversing while firing would be a strong kite (to review for the Demolisher and the Laser Battery). Vehicles reverse only on the Reverse order (UnitCollision, "Vehicles").
 - Turning costs no speed by itself (no skid drag); to turn more sharply, the vehicle slows with its Deceleration.
 - **Example** (Hand of Heaven, MaxSpeed 5, TrackWidth 30): spins at about 19° a frame (90° in about 0.3 s); at half speed about 9.5° a frame on a 15 su radius; at 4 su/frame about 3.8° a frame on a 60 su radius; at 4.5 about 1.9° on 135 su; at 5 it can't turn.
-- **Placeholder TrackWidth** (designer, 2026-11-26): about **¾ of the Silhouette's width** (the treads sit just inside the hull).
+- **Placeholder TrackWidth** (designer, 2026-11-26): about **¾ of the Silhouette's width**: treads each about a **quarter of the width**, flush with the sides, have their centre lines ¾ of the width apart. Wider treads mean a smaller TrackWidth and a faster spin.
 
 **Pathfinding note** (user, 2026-11-23): tracked units can reach the same place along many different paths by trading speed for turning rate (slow down for a sharp turn vs keep speed on a wide arc). To choose the optimal path, the implementation may use **pre-computed values** (e.g. tables of maneuvers: time and space needed to turn by a given angle from a given speed).
 

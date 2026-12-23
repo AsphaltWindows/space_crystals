@@ -44,7 +44,7 @@ GDO artillery vehicle produced at the Factory; requires Advanced Mechanics. Has 
 - SpeedTurnRadiusMovement (user, 2026-12-24, treaded vehicle numbers pass: systems/units.md > Treaded vehicle relationships; times from standstill to top speed and from top speed to a stop; was per-frame values at 16 fps: MaxSpeed 4, Acceleration 0.4, Deceleration 1, TrackWidth 36, ReverseMaxSpeed 2):
   - MaxSpeed **128 su/s**; ReverseMaxSpeed **128 su/s** (equal, the treaded default).
   - Acceleration **about 85.3 su/s²** (top speed in **1.5 s**: a heavy beast slow to get going); Deceleration **256 su/s²** (stops in **0.5 s**) (designer's proposals, accepted).
-  - TrackWidth **90 su** (¾ of its 120 su width; designer's proposal, accepted): it **spins at about 163° per second** when stopped (2 × 128 ÷ 90 rad/s), turns on a 45 su radius at half speed, and can't turn at full speed.
+  - TrackWidth **90 su** (centre line to centre line: treads about 30 su wide at the edges of its 120 su body; designer's proposal, accepted): it **spins at about 163° per second** when stopped (2 × 128 ÷ 90 rad/s), turns on a 45 su radius at half speed, and can't turn at full speed.
 - **Deploy 48 frames (3 s), Undeploy 48 frames.**
 - Deployed attack: Damage **300** total over the circle (AoEDamage); AoERadius **64 su (1 GU)**; Range **12 grid units**; MinRange **3 grid units**; AimDuration 16, FiringDuration **16** (the shell's flight: the gap in which targets can leave the locked area), CooldownDuration 8, ReloadDuration 64 frames (one shell per 104 frames, 6.5 s).
 - Turret TurnRate 3°/frame.
