@@ -338,14 +338,34 @@ back by itself and keeps its repaths.
 **Deviation from the leg** (`systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4). A unit's
 leg runs from where it began (`Mover::leg_start`: the path's first point, then the unit's position each time `next`
 changes) to the waypoint it heads for. Its deviation is its distance to the line through them, square to it: ahead or
-behind on the line counts for nothing. Every tick, for every unit with a ready path (`paths::checks::deviation_check`,
-in 5c before the staggered checks and the requests, on the grid the unit plans on): within
-`deviation_tolerance_su` (8 su) nothing; beyond `deviation_repath_gu` (1 grid unit), or with no line to the waypoint
-(`nav::los`), `Mover::repath` at once, served in the same tick, outside the cap and leaving the stuck clock's progress
-as it is; otherwise no new path: the unit rejoins its route. A way a
-behaviour handed the unit is checked the same. Air units have no grid and one leg to their goal, and a unit still in
-an exit doorway stands on its building's tiles: both are left out. The rule applies to every unit. The stuck clock's
-re-route stays for the unit within the tolerance. `MoveCounters::deviation_repaths` counts them by movement model.
+behind on the line counts for nothing. Its route is the path it planned. Every tick, for every unit with a ready path
+(`paths::checks::deviation_check`, in 5c before the staggered checks and the requests, on the grid the unit plans on):
+
+1. More than `deviation_repath_gu` (1 grid unit) off its route: `Mover::deviation_repath` at once, served in the same
+   tick, outside the cap. Off its route is its deviation; on a rejoin leg (below), its distance from its planned route.
+2. Within `deviation_tolerance_su` (8 su) of the leg it is on: nothing.
+3. Otherwise it rejoins its route, with no new path: the **rejoin point** is `rejoin_ahead_gu` (2 grid units) along
+   the planned route past the point of it nearest the unit, at most the route's end. It is chosen once and goes into
+   the path as the next waypoint, the waypoints it passes over dropped from the path, and the unit walks to it on a
+   rejoin leg from where it stands, then on along its route. That leg is its way back, not a new route: until the unit
+   reaches the point or plans a new path, the part of the route it left is kept (`Mover::rejoin`), and it is measured
+   from that route for 1. Pushed more than the tolerance off the rejoin leg, it chooses again. Terrain or a structure
+   across the thin line from the unit's centre to the point (`nav::los` with no extent, not the box's line) means a new
+   path at once instead, as in 1.
+4. Past the point (its path moved on), the unit within the tolerance of its planned route has rejoined it. One still
+   off it passed over the point (a wheeled unit's waypoint inside its turning circle, which no turn reaches): it heads
+   for its next waypoint as planned and chooses no other point on that leg, keeping 1 and planning a new path if
+   terrain or a structure crosses the line from its centre to that waypoint. Placeholder (not in the design: a rejoin
+   point the unit can't reach; choosing again would choose another it can't reach, over and over, while its turn takes
+   it off its leg).
+
+A path a deviation asks for keeps the stuck clock as it is (`Mover::keeps_clock`: `best_remaining` and
+`last_progress` stay), so that a unit jammed in a crowd, which strays and plans again and again, doesn't count its
+jostles on each new path as progress (6.5). A way a behaviour handed the unit is checked the same. Air units have no
+grid and one leg to their goal, and a unit still in an exit doorway stands on its building's tiles: both are left
+out. The rule applies to every unit. The stuck clock's re-route stays for the unit within the tolerance.
+`MoveCounters::deviations` counts, by movement model, the new paths beyond 1 grid unit, those with the line cut, and
+the rejoins.
 
 **5.7 Dynamic obstacles.** A building placed or removed sets a dirty flag; 5b rebuilds grids and components in full
 (65k tiles, about 1 ms, and rare). Units are never in the NavGrid. Stationary units reach the search only
@@ -421,7 +441,9 @@ look at them.
 required to be touched. This keeps a group's lateral spread through corridors instead of funnelling every unit
 through the same tile centres. The stagger tick scans forward from the current waypoint (at most 8), and
 every tick a waypoint within one step is passed, so a unit rounds a corner without stopping on it. A unit that
-strays from its leg is checked every tick, not on the stagger (5.6, deviation from the leg).
+strays from its leg is checked every tick, not on the stagger: it rejoins its route at the point 2 grid units along
+it past the point nearest it, if the thin line from its centre to that point is clear, or plans again (5.6, deviation
+from the leg; `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`).
 
 **6.3 One unit's step.** `step = max_speed × speed_factor`; `d` = vector to the steering target, clamped to `step`.
 - **Arrival**: if the distance to the final goal is ≤ `step`, set `pos = goal` exactly and stop. The arrival

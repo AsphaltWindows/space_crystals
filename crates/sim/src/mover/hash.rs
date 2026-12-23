@@ -2,8 +2,8 @@
 //! compile until it is hashed.
 
 use super::{
-    Approach, Locomotion, MoveGoal, MoveStatus, Mover, Orientation, PathState, Side, Sidestep, StepAside, Strafe,
-    Takeoff,
+    Approach, Locomotion, MoveGoal, MoveStatus, Mover, Orientation, PathState, Rejoin, Side, Sidestep, StepAside,
+    Strafe, Takeoff,
 };
 use crate::hash::{StateHash, StateHasher};
 use crate::jitter::{Jitter, Wait};
@@ -91,6 +91,7 @@ impl StateHash for Mover {
             path,
             next,
             leg_start,
+            rejoin,
             path_state,
             nav_version,
             planned_target,
@@ -99,6 +100,7 @@ impl StateHash for Mover {
             avoid_tiles,
             best_remaining,
             last_progress,
+            keeps_clock,
             blocked_ticks,
             avoid_side,
             avoid_until,
@@ -262,6 +264,16 @@ impl StateHash for Mover {
         // Likewise only on a leg driven through its end.
         if *through {
             h.tag(21);
+        }
+        // Likewise only while a path the deviation check asked for is on its way.
+        if *keeps_clock {
+            h.tag(25);
+        }
+        // Likewise only while the unit heads back to its planned route.
+        if let Some(Rejoin { point, left }) = rejoin {
+            h.tag(26);
+            point.hash(h);
+            left.hash(h);
         }
         // Likewise only in the tick after a move that met an obstacle.
         if *pressed {

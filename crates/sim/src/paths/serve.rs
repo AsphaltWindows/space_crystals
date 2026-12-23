@@ -7,12 +7,12 @@ use std::collections::BTreeMap;
 use glam::Vec2;
 
 use super::NavState;
-use super::checks::{chase_check, deviation_check, staggered_check};
+use super::checks::{Deviation, chase_check, deviation_check, staggered_check};
 use super::knowledge::PathKnowledge;
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::map::Map;
-use crate::movement::MOVEMENT_MODELS;
+use crate::movement::Deviations;
 use crate::mover::{MoveGoal, MoveStatus, PathState};
 use crate::nav::{self, PathFail, PathRequest};
 use crate::object::Object;
@@ -126,7 +126,7 @@ pub(crate) fn serve(
             Some((o.id, objects.get(&id).filter(|_| staggered(o.id))?.map_pos(map)))
         })
         .collect();
-    let mut deviated = [0_u32; MOVEMENT_MODELS.len()];
+    let mut deviated = Deviations::default();
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
         let Some(mover) = &mut o.mover else {
             continue;
@@ -144,12 +144,19 @@ pub(crate) fn serve(
         // units have no grid: their path is the one leg from where they were to their goal (`Direct::Straight`), and a
         // new one would head where they head already. A unit still in an exit doorway stands on its building's tiles,
         // which no line leaves (`nav::los`): it walks out by its own rule (`movement::doorway`).
-        if let (Some((grid, half)), Some(unit)) = (grid, &def.unit)
+        if let (Some((grid, _)), Some(unit)) = (grid, &def.unit)
             && mover.exit.is_none()
-            && deviation_check(grid, o.pos, half, mover, tick)
         {
-            deviated[unit.movement.model() as usize] += 1;
-            continue;
+            let model = unit.movement.model() as usize;
+            match deviation_check(grid, o.pos, mover, tick) {
+                Deviation::Within => {}
+                Deviation::Rejoins => deviated.rejoins[model] += 1,
+                Deviation::Far => deviated.repaths_far[model] += 1,
+                Deviation::LineCut => deviated.repaths_line_cut[model] += 1,
+            }
+            if mover.path_state != PathState::Ready {
+                continue;
+            }
         }
         if !staggered(o.id) {
             continue;
@@ -169,7 +176,7 @@ pub(crate) fn serve(
             None => mover.nav_version = version,
         }
     }
-    state.moves.note_deviation_repaths(deviated);
+    state.moves.note_deviations(deviated);
 
     let mut requests: Vec<PathRequest> = Vec::new();
     // The set of grids each request plans on (`super::navs`).

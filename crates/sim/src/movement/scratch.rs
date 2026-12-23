@@ -22,10 +22,8 @@ use crate::shape::Shape;
 pub struct MoveCounters {
     /// Units with a goal and a path that the step moved, or tried to.
     pub steered: u32,
-    /// Units that strayed from their route so far, or behind the ground, that they planned a new path in this tick's
-    /// phase 5c, before this step (`paths::checks::deviation_check`), by movement model, in the order of
-    /// [`MOVEMENT_MODELS`].
-    pub deviation_repaths: [u32; MOVEMENT_MODELS.len()],
+    /// What the deviation checks of this tick's phase 5c, before this step, did (`paths::checks::deviation_check`).
+    pub deviations: Deviations,
     /// Box sweeps against the units of a layer.
     pub unit_sweeps: u32,
     /// Box-against-box tests inside those sweeps.
@@ -36,7 +34,26 @@ pub struct MoveCounters {
     pub lane_tests: u32,
 }
 
-/// The movement models in the order of [`MoveCounters::deviation_repaths`]: each at its index as a number.
+/// The units that strayed from their route in one tick's phase 5c (`paths::checks::deviation_check`;
+/// `docs/movement.md > 5.6`), by movement model, in the order of [`MOVEMENT_MODELS`].
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub struct Deviations {
+    /// Those more than `Movement::deviation_repath_gu` off their route, which planned a new path.
+    pub repaths_far: [u32; MOVEMENT_MODELS.len()],
+    /// Those within it with terrain or a structure across the line to their rejoin point, which planned a new path.
+    pub repaths_line_cut: [u32; MOVEMENT_MODELS.len()],
+    /// Those that rejoined their route further along it, with no new path.
+    pub rejoins: [u32; MOVEMENT_MODELS.len()],
+}
+
+impl Deviations {
+    /// The new paths, of every movement model and for either cause.
+    pub fn repaths(&self) -> u32 {
+        self.repaths_far.iter().chain(&self.repaths_line_cut).sum()
+    }
+}
+
+/// The movement models in the order of [`Deviations`]: each at its index as a number.
 pub const MOVEMENT_MODELS: [MovementModel; 6] = [
     MovementModel::TurnRate,
     MovementModel::Stride,
@@ -144,10 +161,10 @@ impl Scratch {
         self.counters
     }
 
-    /// The deviation re-paths of this tick's phase 5c, which runs before the step (`paths::serve`), by movement model
-    /// ([`MoveCounters::deviation_repaths`]).
-    pub(crate) fn note_deviation_repaths(&mut self, by_model: [u32; MOVEMENT_MODELS.len()]) {
-        self.counters.deviation_repaths = by_model;
+    /// What the deviation checks of this tick's phase 5c, which runs before the step (`paths::serve`), did
+    /// ([`MoveCounters::deviations`]).
+    pub(crate) fn note_deviations(&mut self, deviations: Deviations) {
+        self.counters.deviations = deviations;
     }
 
     pub(crate) fn turns(&self) -> &Turns {

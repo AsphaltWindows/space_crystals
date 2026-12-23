@@ -129,6 +129,11 @@ tunables! {
     /// the leg it is on plans a new path at once (`paths::checks::deviation_check`; `docs/movement.md > 5.6`).
     deviation_repath_gu: f32 = 1.0,
 
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4: a unit that rejoins its route
+    /// heads for the point this far along it past the point of the route nearest it (`paths::checks::deviation_check`;
+    /// `docs/movement.md > 5.6`).
+    rejoin_ahead_gu: f32 = 2.0,
+
     /// A blocked turn of a Silhouette that turns with its facing, or a move up to an oriented shape that the
     /// sweep's contact leaves inside it by a rounding, is bisected this many times, so the unit keeps all but at most a
     /// 32nd of the free part (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`,

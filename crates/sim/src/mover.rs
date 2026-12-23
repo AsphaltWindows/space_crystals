@@ -207,6 +207,20 @@ impl Side {
     }
 }
 
+/// A rejoin under way (`paths::checks::deviation_check`; `systems/controls/command_behaviors.md > MovingToLocation >
+/// Algorithm`, step 4): the unit, pushed off its route, heads back to it at `point`, its waypoint `path[next]`, on a
+/// leg from where it stood. That leg is its way back, not a new route: until the unit reaches the point or plans a new
+/// path, its route is still the one it planned, `left` and then the path from `next` on. Kept past the point while the
+/// unit is still off its route: it passed over the point, and chooses no other on that leg.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Rejoin {
+    /// The rejoin point, a point of the planned route.
+    pub point: Vec2,
+    /// The part of the planned route the unit left, kept aside: from the start of the leg it left through the
+    /// waypoints it passes over; the point lies on the leg from the last of them.
+    pub left: Vec<Vec2>,
+}
+
 /// A unit's movement state (`docs/movement.md > 3`). Only units have one.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Mover {
@@ -235,6 +249,10 @@ pub struct Mover {
     /// check measures the unit's distance from that leg (`paths::checks::deviation_check`;
     /// `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4).
     pub leg_start: Vec2,
+    /// The rejoin under way, while the unit heads back to its planned route ([`Rejoin`]). Left out of files and of
+    /// the hash while `None` (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rejoin: Option<Rejoin>,
     pub path_state: PathState,
     /// The version of its owner's path knowledge when the path was planned (`PlayerKnowledge::version`; the sim's
     /// `nav_version` for a unit without an owner): a different one means the obstacles its owner knows of changed,
@@ -253,6 +271,12 @@ pub struct Mover {
     pub best_remaining: f32,
     /// The tick `best_remaining` last improved.
     pub last_progress: Tick,
+    /// The path asked for is one the deviation check asked for ([`Mover::deviation_repath`]): the path handed over
+    /// keeps the stuck clock as it is (`best_remaining`, `last_progress`), so that a unit jammed in a crowd, which
+    /// strays and plans again and again, doesn't count its jostles on each new path as progress ([`Mover::follow`]).
+    /// Left out of files and of the hash while unset (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub keeps_clock: bool,
     /// Ticks in a row the unit found no way forward (`docs/movement.md > 6.3`, rule 5): it stayed, only closed
     /// up to its blocker, or only stepped sideways (the 90° sidestep).
     pub blocked_ticks: u16,
@@ -459,6 +483,7 @@ impl Default for Mover {
             path: Vec::new(),
             next: 0,
             leg_start: Vec2::ZERO,
+            rejoin: None,
             path_state: PathState::None,
             nav_version: 0,
             planned_target: Vec2::ZERO,
@@ -468,6 +493,7 @@ impl Default for Mover {
             // Finite, like every float in the state (`docs/movement.md > 7`).
             best_remaining: f32::MAX,
             last_progress: 0,
+            keeps_clock: false,
             blocked_ticks: 0,
             avoid_side: Side::Right,
             avoid_until: 0,
@@ -516,6 +542,7 @@ impl Mover {
         self.avoid_tiles.clear();
         self.best_remaining = f32::MAX;
         self.last_progress = tick;
+        self.keeps_clock = false;
         self.blocked_ticks = 0;
         self.avoid_side = Side::Right;
         self.avoid_until = tick;
@@ -563,6 +590,7 @@ impl Mover {
         self.goal = MoveGoal::None;
         self.status = MoveStatus::Idle;
         self.clear_path();
+        self.keeps_clock = false;
         self.velocity = Vec2::ZERO;
         self.locomotion = Locomotion::Stationary;
         self.orientation = Orientation::Maintaining;
@@ -588,17 +616,21 @@ impl Mover {
     /// Phase 5c hands the unit its path: waypoints from the unit's position to the goal, planned to
     /// `planned_target` on its owner's grids of knowledge version `nav_version`. Progress is measured afresh on the new
     /// path, but the stuck clock (`last_progress`) runs on: a new path alone is no progress (`docs/movement.md > 6.5`).
+    /// A path the deviation check asked for measures nothing afresh ([`Mover::keeps_clock`]).
     pub fn follow(&mut self, path: Vec<Vec2>, planned_target: Vec2, nav_version: u32) {
         // Head for the first waypoint after the start, on the leg from the path's first point.
         self.next = u16::from(path.len() > 1);
         self.leg_start = path.first().copied().unwrap_or(Vec2::ZERO);
         self.path = path;
+        self.rejoin = None;
         self.step_aside = None;
         self.detour_end = 0;
         self.path_state = PathState::Ready;
         self.nav_version = nav_version;
         self.planned_target = planned_target;
-        self.best_remaining = f32::MAX;
+        if !std::mem::take(&mut self.keeps_clock) {
+            self.best_remaining = f32::MAX;
+        }
         self.blocked_ticks = 0;
         self.way = false;
     }
@@ -619,6 +651,62 @@ impl Mover {
                 since: tick,
                 group: None,
             };
+        }
+    }
+
+    /// Plans the current goal again as [`Mover::repath`] does, for a unit that strayed from its route
+    /// (`paths::checks::deviation_check`), and the path handed over keeps the stuck clock as it is
+    /// ([`Mover::keeps_clock`]).
+    pub fn deviation_repath(&mut self, tick: Tick) {
+        self.repath(tick);
+        self.keeps_clock = self.goal != MoveGoal::None;
+    }
+
+    /// The unit rejoins its route at `point` (`paths::checks::deviation_check`). `route` is its planned route from the
+    /// start of the leg it left or is on: the part it left on a rejoin under way ([`Rejoin::left`]), or where its leg
+    /// began, then the path from `next` on. `point` lies on it, before `route[beyond]`, and the unit left it on the
+    /// leg from `route[left_from]`. The path from `next` on becomes `point` and the route beyond it, the route from
+    /// `left_from` up to the point is kept aside, and the unit heads for the point on a leg from `from`, where it
+    /// stands.
+    pub fn rejoin_at(&mut self, from: Vec2, route: &[Vec2], left_from: usize, point: Vec2, beyond: usize) {
+        let next = usize::from(self.next);
+        // The route's points before the path's own, and where in the path they go on.
+        let (kept, path_from) = self.planned_route();
+        let kept = kept.len();
+        // The end of a detour round standing units still ahead moves with the waypoint that ends it; passed over, the
+        // detour is done.
+        let end = usize::from(self.detour_end);
+        if end > next {
+            let at = kept + end.max(path_from) - path_from;
+            self.detour_end = if at >= beyond {
+                (next + 1 + at - beyond) as u16
+            } else {
+                0
+            };
+        }
+        self.path.truncate(next);
+        self.path.push(point);
+        self.path.extend_from_slice(&route[beyond..]);
+        self.rejoin = Some(Rejoin {
+            point,
+            left: route[left_from..beyond].to_vec(),
+        });
+        self.leg_start = from;
+    }
+
+    /// The planned route from the start of the leg the unit left, on a rejoin under way, or else of the leg it is on
+    /// (`paths::checks::deviation_check`): the part it left ([`Rejoin::left`]) or where its leg began, then the path
+    /// from `next` on, less the rejoin point the unit heads for, which lies on the route but is not one of its
+    /// waypoints (unless it is the route's end). Returns the points before the path's own, and the index in `path` from
+    /// which it goes on.
+    pub fn planned_route(&self) -> (&[Vec2], usize) {
+        let next = usize::from(self.next);
+        match &self.rejoin {
+            Some(rejoin) if self.path.get(next) == Some(&rejoin.point) && next + 1 < self.path.len() => {
+                (&rejoin.left, next + 1)
+            }
+            Some(rejoin) => (&rejoin.left, next),
+            None => (std::slice::from_ref(&self.leg_start), next),
         }
     }
 
@@ -657,6 +745,7 @@ impl Mover {
 
     fn clear_path(&mut self) {
         self.path.clear();
+        self.rejoin = None;
         self.next = 0;
         self.detour_end = 0;
         self.path_state = PathState::None;
