@@ -3393,3 +3393,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0982: Artillery Rig lore (classified military-grade, functional, mainstay of territorial defence) and look.
 - 2026-12-24 0983: Artillery Rig 184x120. Q0335 arrived (noted).
 - 2026-12-24 Artillery Rig legs don't enlarge footprint (0983 updated).
+- 2026-12-24 0984: asked the Director for its tracked-vehicle pathfinding approach (user request).
