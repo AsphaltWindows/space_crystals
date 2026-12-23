@@ -35,23 +35,14 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
 - **Stop/Hold braking without turning** (0884): Lancer only so far; whether all DragMovement units (incl. hover aircraft) share it is open.
 - **FullArmor by area (0860)**: buildings ×7.15 per grid square now. Review in the numbers pass: underground expansions now near-immune to blasts (designed as 'worn down slowly'); mines (PointArmor 12, size not given); Grenadier's 'good damage to buildings'; upgrade lines' +FullArmor become derived.
 - **Infantry turning (0843, 2026-12-22)**: turning only between strides (4 options between strides, 2 mid-stride; ≤45°/frame at 32 fps; no curves). Watch in playtests: zig-zag chasing, crowd adjustments, path corners mid-stride. Deviation thresholds set (0849: 8 su / 1 GU).
-- **LIGHT VEHICLES REVIEW (2026-12-18/22): DONE except numbers.** The Lancer and the Demolisher both use Damage Ramp beams: the user says that is fine (12-22). The user: 'let's wait to update these things until later' (numbers). The user's concerns:
-  1. GDO has a lot of early anti-air (Rocketman, Raptor, Twister).
-  2. The Syndicate has little (Guard; Laser Battery, tracked, air only when deployed; a second AA was pinned 12-13).
-  3. The Assault Bike ≈ the Grenadier (fastest, ground-only AoE, can miss).
-  4. Lancer: getting close for full damage is hard; it overlaps the Legionnaires (ask: did 4B mean Sabre?); can it compete in light-vehicle skirmishes?
-  5. Warden (ground torpedoes + AA missiles, no switching) solves too many problems.
-  - **The Seeker is the user's quality standard** for balance, roles and theme. It has a 360° reliable MG, ground and air, low damage at a high rate, is neither fastest nor longest-ranged, and has Last Resort. **Raptor, Bike and Lancer are "entirely up in the air"**; the user is open to suggestions and is thinking overnight.
-  - Bike thread so far:
-    - The user wants the Bike to keep a ground weapon (vehicle skirmishes).
-    - Homing on the fastest unit is obnoxious (chases down anything, escapes anything).
-    - **Final (0854)**: ground-only **mortar** (128 su/s; blast 48 su = Grenadier, 0855); the user wobbled mortar ↔ rockets on 12-22. Air 'doesn't make thematic sense'. Don't reopen without a new reason. Overlap with the Grenadier eased by the tech path (0851: Vehicle Assembly no longer needs a Chemical Plant). **Syndicate anti-air gap remains open**: solve separately (Laser Battery fires air while mobile / pinned second AA unit / better Guard / park for Arena testing); the user hasn't chosen.
-  - **Designer ideas prepared for next session (suggestions only, nothing decided):**
-    - Raptor → **stays as designed (0856)**: homing missiles at ground and air (Twister costs a Supply); striker idea dropped.
-    - Lancer → **decided (0838): beam ramps up on one target**, replacing damage by distance. Any break resets (0839). Open: ramp size and speed (numbers later).
-    - Warden → **decided (0850)**: unguided antimatter torpedoes at air and ground; missile salvo removed.
-    - Resulting square: Seeker generalist, Raptor anti-vehicle, Bike raider plus AA, Lancer sustained duelist.
-  - **Speed flag to raise**: vehicle speeds were never re-tiered after the infantry speed-up, and they still read in su/frame at 16 fps. Seeker 8 = 128 su/s, Raptor/Lancer 10 = 160, Bike 12 = 192. So the light vehicles are now **no faster than infantry** (Grenadier/Agent 192; Rocketman/Gunner 128).
+- **LIGHT VEHICLES (2026-12-22): numbers pass DONE (0857–0904).** Stats in systems/units.md > Light vehicle relationships. Left over:
+  - Lancer attack phases (designer split of 0.75 s), hotkeys (later).
+  - Demolisher ramp values (start/step/cap; designer placeholder idea 6 / +1.2 / 18).
+  - **Syndicate anti-air gap** (Guard; Laser Battery air only when deployed; pinned second AA). GDO has lots of early AA. Options: Laser Battery fires at air while mobile; second AA unit; stronger Guard; park for the Arena.
+  - **Twister review** (role, AA overlap with Raptor) raised, not answered.
+  - **Rescale the other vehicles' sizes and speeds** to the new, larger and faster light vehicles (still su/frame at 16 fps).
+  - Lancer: Stop/Hold no-turn braking is Lancer-only; open whether all DragMovement units share it.
+  - Directional armour not yet counted in Last Resort vs Lancer arithmetic.
 - **On-screen size** (2026-12-17): our light infantry is about 66 across the screen, against about 38 Marines in Brood War. The user finds it 'still annoying' but chose to **leave it until playtesting** (2026-12-17). Options laid out: B fewer grid units across (24/22/20; vertical fit of sight/range 7 is the catch), C bigger infantry (e.g. 27→34 / 41→48; crowding, blast radii, Recruit gap fix), or a mix. Raising NativePixelsPerTile (96/128) only adds sharpness at 1440p/4K, not size. The user: it can be re-rendered later from the models and concept art if needed.
 - **Arena** (core/arena.md, 0814–0830): open arena (no map), terrain via the map editor's tools, full vision for now, caster energy by clicking. Open: exact menu placement (user: 'maybe under skirmish'). Later: combat AI micro from the user's sample fights; maybe fog of war.
 - **Infantry sight 7 (0816)**: acquisition reach now 6 for infantry (sight − 1); flagged to the user, no reaction yet. Watch for complaints about units wandering.
@@ -170,6 +161,8 @@ New standing decisions worth remembering: Drones Groupable + lingering build gho
 - **Colonists faction — econ loop plus first combat units now defined**: Drone, Beacon, Warp In mechanic, Egress Node, Roboport, Bioport, Starting Conditions, and the first two combat units (Sabre Legionnaire, Rifle Legionnaire) are all fully stated (see colonists_objects.md summary in TOC above). Still open: Beacon's own ObjectInterfaceState (should expose Warp In as a command — never formalized which panel button/flow triggers it), Roboport's and Bioport's full ObjectInterfaceState (which panel button queues a unit into BuildQueue, how RallyPoint is set via panel — explicitly deferred by user across multiple sessions, not yet resumed), and Shield regen upgrades (still a placeholder noted in combat.md, "discuss later"). Colonists now have combat capability but still only one unit line (two forms of the same Legionnaire) — no Vehicle/Mech/Air combat units yet, unlike the analogous gaps already tracked for GDO/Syndicate. If/when new Colonists buildings are added, remember to also add their row to the Constructs List table in the Warp In section (colonists_objects.md) — cost/time is easy to forget since it lives in a separate section from the building's own stat block.
 
 ## Insights
+- **Check the docs' current value before quoting it as "unchanged"** (2026-12-22: I listed turning radii 160/112/72 as current when the docs had 128/80/64; the user then approved them by "that"). And when the user says "that" after several open items, confirm which one before writing (0882/0883 misread).
+- **Blast centred on a target's edge** covers at most half of it for convex targets (user's observation, 2026-12-22): quote max damage as half the total.
 - **'Settled' (user, 2026-12-16)**: real values to playtest for balance, not mechanics filler; only the user changes them (README).
 - **Colonists Shields stay modest (user, 2026-12-16)**: for every Colonists object; regen makes small Shields worth a lot. Review all Colonists MaxShields in the numbers pass.
 - **Attack-phase friendliness (user, 2026-12-15)**: long Aim worst, long Cooldown middle, long Reload most control-friendly (combat.md > AttackPhase). Use it for 'clunky vs microable' orderings.
