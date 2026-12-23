@@ -32,7 +32,7 @@
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
-- **Non-treaded vehicle pass (2026-12-23, in progress)**: Twister, Prayer-mobile, Shadebringer, Warden, one at a time. **Shadebringer DONE** (0920–0932: look, movement 240/radius 128, drain 12.5/s per toggle parked, 104x60, 150 HP, PA 1, sight 6, space 2, trails 64 wide, sludge 40%/2 s/10 s, smoke 15 s, Refract 4 s for all, 175 SC/20 s). Next: Twister (role review loose end), Prayer-mobile, Warden. units.md > Non-treaded vehicle relationships. Seeker revised 0927 (no armour, 100 HP, 100 SC); Raptor 125 HP.
+- **Non-treaded vehicle pass (2026-12-23, in progress)**: Twister, Prayer-mobile, Shadebringer, Warden, one at a time. **Shadebringer DONE** (0920–0932: look, movement 240/radius 128, drain 12.5/s per toggle parked, 104x60, 150 HP, PA 1, sight 6, space 2, trails 64 wide, sludge 40%/2 s/10 s, smoke 15 s, Refract 4 s for all, 175 SC/20 s). **Twister DONE** (0934–0946: movement as Shadebringer but 1.0 s up, reverse 192; role AA vs fast aircraft, mines maybe primary; look Wirbelwind multi-barrel on APC body; gun 12/0.625 s; turret 240; 104x60, 175 HP, PA 1; sight/range 6; upgrades +1/+1; 150 SC + 1 Supply, 15 s, UC 3; mines 300 dmg, trigger 48, fuse 0.5 s kept, 15 SC, PA 8). Next: Prayer-mobile, Warden. units.md > Non-treaded vehicle relationships. Seeker revised 0927 (no armour, 100 HP, 100 SC); Raptor 125 HP.
 - **Stop/Hold braking without turning** (0884): Lancer only so far; whether all DragMovement units (incl. hover aircraft) share it is open.
 - **FullArmor by area (0860)**: buildings ×7.15 per grid square now. Review in the numbers pass: underground expansions now near-immune to blasts (designed as 'worn down slowly'); mines (PointArmor 12, size not given); Grenadier's 'good damage to buildings'; upgrade lines' +FullArmor become derived.
 - **Infantry turning (0843, 2026-12-22)**: turning only between strides (4 options between strides, 2 mid-stride; ≤45°/frame at 32 fps; no curves). Watch in playtests: zig-zag chasing, crowd adjustments, path corners mid-stride. Deviation thresholds set (0849: 8 su / 1 GU).
@@ -40,7 +40,6 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
   - Lancer attack phases (designer split of 0.75 s), hotkeys (later).
   - Demolisher ramp values (start/step/cap; designer placeholder idea 6 / +1.2 / 18).
   - **Syndicate anti-air gap** (Guard; Laser Battery air only when deployed; pinned second AA). GDO has lots of early AA. Options: Laser Battery fires at air while mobile; second AA unit; stronger Guard; park for the Arena.
-  - **Twister review** (role, AA overlap with Raptor) raised, not answered.
   - **Rescale the other vehicles' sizes and speeds** to the new, larger and faster light vehicles (still su/frame at 16 fps).
   - Lancer: Stop/Hold no-turn braking is Lancer-only; open whether all DragMovement units share it.
   - Directional armour not yet counted in Last Resort vs Lancer arithmetic.
