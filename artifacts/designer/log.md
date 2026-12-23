@@ -3340,3 +3340,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-23 0934: Twister movement: 240, radius 128, 1.0 s up, 0.5 s stop, reverse 192 in 0.5 s. Role question (A AA / B minelayer / C both) asked, not answered.
 - 2026-12-23 0935: Twister role (AA vs fast aircraft; Raptor's arc/aim weak vs fast air), look (Wirbelwind-inspired turret, APC body), lore (GDO-sanctioned, private contractors). Q0334 arrived, noted.
 - 2026-12-23 Twister: mines may be its primary job in practice (user); added to 0935 and twister.md > Role.
+- 2026-12-23 0936: Twister gun 12 per shot / 0.625 s (19.2/s), alternating barrels look only; phase split designer proposal unconfirmed. Range 6 kept for now.
