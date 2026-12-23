@@ -2,6 +2,12 @@
 
 (Named by the user, 2026-12-06.)
 
+**Role** (user, 2026-12-23): a **ranged fire-support vehicle**. It does **heavy damage at moderate range** while the Colonists' other units fight **at closer range** (the Legionnaires have swords; the Lancers are close-range dogfighters).
+
+**Movement character** (user, 2026-12-23): **quite slow**. Compared with the Lancer it **turns slowly**; its **omnidirectional thrust is a larger share of its forward thrust**, but it also has **a lot of drag**. So it **reaches its top speed relatively quickly after turning**, but that **top speed is quite low**.
+
+**Look** (user, 2026-12-23, for the Art Director; **look only**): a **360° turret** firing **proton torpedoes** (the user's word; the docs call them antimatter torpedoes, see the torpedo section). **Crew of two Colonists**: **one mans the turret**, **the other pilots** the vehicle.
+
 **One weapon since 2026-12-22** (user): the Warden fires **unguided antimatter torpedoes at both air and ground units** (dodgeable; area blast); the homing anti-air missile salvo is **removed**. Why (user's concern, 2026-12-22): with a reliable anti-air salvo and ground torpedoes at once, it solved too many problems for the Colonists. Reliable anti-air stays with the Slinger (Missile), the Skysling and the Talon. **All numbers provisional** (user). The two-weapon text below is kept for history where marked superseded.
 
 (user, 2026-12-06; **superseded 2026-12-22**, above) A Colonists **hover vehicle with two antimatter weapons**: a **missile salvo against air** and **torpedoes against ground**, with **no mode switching** (systems/mechanics/multiple_weapons.md). Quite different from the Lancer: it **turns slowly** (hull and turret alike) but **starts and stops quickly** (high thrust, high drag).
