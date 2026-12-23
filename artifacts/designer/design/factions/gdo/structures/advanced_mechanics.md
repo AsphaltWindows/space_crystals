@@ -32,7 +32,7 @@ GDO vehicle upgrade structure. Allows the building of more advanced vehicles. Ha
 (named by the user, 2026-12-13) A **one-off** technology for the **Twister's mines** (user):
 - **Tougher mines**: the mines get **more armour**, including mines **already laid** (shared research rule 1).
 - **Faster laying**: the Twister's stop to **lay a mine** is shorter (factions/gdo/units/twister.md > Mines).
-- **Placeholder** (designer, 2026-12-13): mine armour **+4 / +4** (PointArmor 12 → **16**, FullArmor 12 → **16**); laying **16 → 8 frames** (1 s → 0.5 s). Cost **150 Space Crystals + 4 Supplies**, **960 frames (60 s)**. Requirement: none beyond Advanced Mechanics (user, 2026-12-14: GDO one-offs need no further requirements).
+- **Placeholder** (designer, 2026-12-13): mine armour **+4 PointArmor** (PointArmor 12 → **16**; FullArmor recalculated by the area rule, about 5.4 → **7.2**; user, 2026-12-23: mines follow the rule; was written +4 / +4, FullArmor 12 → 16); laying **16 → 8 frames** (1 s → 0.5 s). Cost **150 Space Crystals + 4 Supplies**, **960 frames (60 s)**. Requirement: none beyond Advanced Mechanics (user, 2026-12-14: GDO one-offs need no further requirements).
 
 ### Level requirements
 (user, 2026-12-13) Each level needs the previous level completed, plus:
