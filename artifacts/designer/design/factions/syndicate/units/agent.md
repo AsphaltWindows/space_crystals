@@ -69,17 +69,19 @@ Agents gather resources and deliver them to Tunnels. Crystal and Supply drop-off
 - DropOffReach: 8 space units — within 8 su of the **crystal hatch** on Side B (placeholder)
 - Patch sharing: any number of Agents may mine the same Space Crystals patch at the same time (unlike Drones, see Colonists > Drone > Patch Occupancy). The only queue in an Agent's trip is at the Tunnel's Side B.
 
-Because a Tunnel's crystal side accepts one drop-off at a time, a Tunnel takes in at most 50 Space Crystals per 4 seconds = **12.5 Space Crystals per second**. Saturation by distance from Side B (Agent speed 1.5 grid units per second; trip = 4 s mining + 4 s drop-off + walking both ways; the walk is counted edge to edge, so real trips are a little shorter):
+Because a Tunnel's crystal side accepts one drop-off at a time, a Tunnel takes in at most 50 Space Crystals per 4 seconds = **12.5 Space Crystals per second**. Saturation by distance from Side B (Agent speed **3 grid units per second**, 192 su/s; recomputed 2026-12-23 at the user's request, was 1.5; trip = 4 s mining + 4 s drop-off + walking both ways; the walk is counted edge to edge, so real trips are a little shorter):
 
 | Distance to Side B (grid units) | Trip time | Per Agent (SC/s) | Payback (100 SC) | Agents to saturate | Income with 2 Agents | 3 Agents | 4 Agents |
 |---|---|---|---|---|---|---|---|
 | 0 | 8.0 s | 6.25 | 16 s | 2.00 | 12.5 | 12.5 | 12.5 |
-| 1 | 9.3 s | 5.36 | 19 s | 2.33 | 10.7 | 12.5 | 12.5 |
-| 2 | 10.7 s | 4.69 | 21 s | 2.67 | 9.4 | 12.5 | 12.5 |
-| 3 | 12.0 s | 4.17 | 24 s | 3.00 | 8.3 | 12.5 | 12.5 |
-| 4 | 13.3 s | 3.75 | 27 s | 3.33 | 7.5 | 11.3 | 12.5 |
-| 5 | 14.7 s | 3.41 | 29 s | 3.67 | 6.8 | 10.2 | 12.5 |
-| 6 | 16.0 s | 3.12 | 32 s | 4.00 | 6.2 | 9.4 | 12.5 |
+| 1 | 8.7 s | 5.77 | 17 s | 2.17 | 11.5 | 12.5 | 12.5 |
+| 2 | 9.3 s | 5.36 | 19 s | 2.33 | 10.7 | 12.5 | 12.5 |
+| 3 | 10.0 s | 5.00 | 20 s | 2.50 | 10.0 | 12.5 | 12.5 |
+| 4 | 10.7 s | 4.69 | 21 s | 2.67 | 9.4 | 12.5 | 12.5 |
+| 5 | 11.3 s | 4.41 | 23 s | 2.83 | 8.8 | 12.5 | 12.5 |
+| 6 | 12.0 s | 4.17 | 24 s | 3.00 | 8.3 | 12.5 | 12.5 |
+| 9 | 14.0 s | 3.57 | 28 s | 3.50 | 7.1 | 10.7 | 12.5 |
+| 12 | 16.0 s | 3.12 | 32 s | 4.00 | 6.2 | 9.4 | 12.5 |
 
 **Syndicate economy check** (user, 2026-11-25; Q0070). **Closed** (user, 2026-11-27; Q0146): automated economy testing is wrapped up ("so much of it has to do with build orders and optimizations and that would be more effectively tested by me"). These targets stay as **reference for playtests**; the Director measures nothing more against them.
 - **Distance** in the table is measured **edge to edge**, from the patch's edge to the Tunnel's **crystal hatch** (the 1-square hatch on Side B), as for Drones (0107).
@@ -88,9 +90,9 @@ Because a Tunnel's crystal side accepts one drop-off at a time, a Tunnel takes i
 - **Reference layout**: one Tunnel with its crystal hatch facing a single patch at each distance (Agents share patches, so the patch count doesn't matter). For the **stacked** check, the two Tunnels stand on **opposite sides of the field**, each hatch facing it, so every Agent's nearest Tunnel is its own (Agents deliver to the nearest Tunnel, Gathering rules).
 - **Stacking is not something maps should encourage** (user, 2026-11-25): map makers shouldn't lay out fields that invite two Tunnels on one patch group. It stays allowed, with its existing costs (factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule > Crystal intake and stacked Tunnels).
 
-Rationale (user, 2026-11-26; replaces the 5 s mining rationale): the drop-off time (not carry or mining time) sets the ceiling, so lengthening it lowers the per-Tunnel ceiling while keeping the number of Agents (and Tunnel Space) needed to saturate a Tunnel low. **Mining equals drop-off (4 s / 4 s)**: 2 Agents could saturate only with no walking at all (a patch touching the hatch), and a patch lasts only a couple of minutes at full intake (1500 SC default = 30 loads), so in practice the **third Agent is always needed** once the nearest patch runs out. 3 Agents saturate out to about 3 grid units, 4 Agents to about 6. Agents take 15 seconds to build at the Hideout, so the Syndicate's early ramp is not instant even though its ceiling is low.
+Rationale (user, 2026-11-26; replaces the 5 s mining rationale): the drop-off time (not carry or mining time) sets the ceiling, so lengthening it lowers the per-Tunnel ceiling while keeping the number of Agents (and Tunnel Space) needed to saturate a Tunnel low. **Mining equals drop-off (4 s / 4 s)**: 2 Agents could saturate only with no walking at all (a patch touching the hatch), and a patch lasts only a couple of minutes at full intake (1500 SC default = 30 loads), so in practice the **third Agent is always needed** once the nearest patch runs out. 3 Agents saturate out to about **6 grid units**, 4 Agents to about **12** (at today's Agent speed, 3 grid units per second; at the old 1.5 it was about 3 and 6; recomputed 2026-12-23). Agents take 15 seconds to build at the Hideout, so the Syndicate's early ramp is not instant even though its ceiling is low.
 
-**The table is an ideal, not a promise** (user, 2026-11-26; Q0089): with collision, real income at a given distance varies a little below it (e.g. 3 Agents at 3 GU measure about 10.7 SC/s, 4 Agents about 11.8; from about 5 GU 4 Agents reach 12.5), and depends on how the player spreads Agents across patches. That variation is wanted; exactly hitting the 12.5 ceiling is not a goal. The economy check passes within ±15%.
+**The table is an ideal, not a promise** (user, 2026-11-26; Q0089): with collision, real income at a given distance varies a little below it (e.g., measured at the old Agent speed of 1.5 grid units per second: 3 Agents at 3 GU about 10.7 SC/s, 4 Agents about 11.8; from about 5 GU 4 Agents reached 12.5), and depends on how the player spreads Agents across patches. That variation is wanted; exactly hitting the 12.5 ceiling is not a goal. The economy check passes within ±15%.
 
 **Close patches and traffic** (user, 2026-11-26; Q0076/Q0088): Agents **keep normal collision** while gathering (no pass-through). Very close to the hatch (0–2 grid units) they can get in each other's way and income drops. **They can lock up for good** (user, 2026-12-23; Q0332): e.g. four Agents in a block at the hatch, each walled in by the others; they stay locked until the player steps in (Hatch jams). **How far a starting Tunnel sits from its crystals is up to the map maker**, and where players build later Tunnels is their choice. A little player intervention to get Agents mining well (moving the Tunnel back, re-ordering an Agent to another patch) is acceptable, in line with the Core principle (systems/controls/behaviors.md > Core principle: predictable, not optimal).
 

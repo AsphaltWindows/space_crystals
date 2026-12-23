@@ -32,7 +32,6 @@
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
-- **Agent income table outdated** (2026-12-23): agent.md > Economy table still uses Agent speed 1.5 GU/s; Agents now walk 192 su/s (3 GU/s). Designer arithmetic: 3 Agents now saturate out to about 6 GU (trip 8 s + 2d/3), so "3 saturate to ~3 GU, 4 to ~6" and the opening target (patch 3 GU) need a look. Raised with the user in Q0333 context; not updated yet.
 - **Non-treaded vehicle pass (2026-12-23, in progress)**: Twister, Prayer-mobile, Shadebringer, Warden, one at a time; Shadebringer first: done concept/look (0920), movement (0921), trail drain (0923). Next for it: size, HP/armour, sight, sludge/cover numbers, Refract numbers, cost/build time. units.md > Non-treaded vehicle relationships.
 - **Stop/Hold braking without turning** (0884): Lancer only so far; whether all DragMovement units (incl. hover aircraft) share it is open.
 - **FullArmor by area (0860)**: buildings ×7.15 per grid square now. Review in the numbers pass: underground expansions now near-immune to blasts (designed as 'worn down slowly'); mines (PointArmor 12, size not given); Grenadier's 'good damage to buildings'; upgrade lines' +FullArmor become derived.

@@ -3328,3 +3328,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-23 0922: Refract cancels toggles confirmed by the user (was designer reading). Q0333 arrived (3/30 hatch layouts lock up), noted.
 - 2026-12-23 0923: Shadebringer trail laid every frame; drain = per grid-unit-worth laid (refresh + distance), 12.5/s per toggle parked (25 both). Asked whether cheap; user raised from 10.
 - 2026-12-23 Q0333 answered (0924): 3/30 hatch lock-ups accepted (oversaturating close patches; 3 Agents saturate; Tunnel can stand 2–3 GU away). Loose end: Agent income table uses old speed.
+- 2026-12-23 0925: Agent income table recomputed at 3 GU/s (3 saturate to ~6 GU, 4 to ~12); user: update table, move on with units.
