@@ -3321,3 +3321,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0915: walkers plan rejoin too; reserve re-path trigger idea, Director's view asked.
 - 0916: reserve trigger local detection fine (user); argues against event-driven re-path.
 - 0917: pathfinding = true terrain + structures as player knows them (B).
+- Q0331 answered (0918): way-back test (1.5× + 1 GU) as close-by limit.

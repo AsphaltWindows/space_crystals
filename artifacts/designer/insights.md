@@ -27,13 +27,11 @@
 - Game will be rebuilt from scratch → docs must stand alone as the complete spec. Old prototype stays at `artifacts/developer/` as reference; Director decides with user where new code lives.
 
 ## Open Director Questions
-- Q0331 (not blocking): reserve re-path trigger as the 'close by' test for planned way back (A, Director recommends; 1.5× + 1 GU) vs keep in reserve (B). Re-paths on discovery already built.
 - Q0332 (not blocking): Agents lock up at a Tunnel hatch at 32 fps in one layout. A 2-square hatch / B stuck gathering Agents make way / C accept.
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
-- **Re-path trigger idea in reserve** (0915, user 2026-12-23): rejoin path much longer than back-to-veer-off + original route → original path may be invalid → full re-path. Asked the Director's view (with the event-driven alternative: re-path routes crossed by a new structure). User wants to hear what we both think.
 - **Stop/Hold braking without turning** (0884): Lancer only so far; whether all DragMovement units (incl. hover aircraft) share it is open.
 - **FullArmor by area (0860)**: buildings ×7.15 per grid square now. Review in the numbers pass: underground expansions now near-immune to blasts (designed as 'worn down slowly'); mines (PointArmor 12, size not given); Grenadier's 'good damage to buildings'; upgrade lines' +FullArmor become derived.
 - **Infantry turning (0843, 2026-12-22)**: turning only between strides (4 options between strides, 2 mid-stride; ≤45°/frame at 32 fps; no curves). Watch in playtests: zig-zag chasing, crowd adjustments, path corners mid-stride. Deviation thresholds set (0849: 8 su / 1 GU).
