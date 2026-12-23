@@ -8,8 +8,8 @@ Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea9
 The 32 fps line is seven commits of movement changes, not yet on master. They moved about 140 tests, which are re-derived once, in slices by test program, before the line merges. This slice is `sim_movement`, the program that tests movement itself. It is **tests only**: no code under `crates/*/src` changes.
 
 ## Your first command
-Your worktree starts at origin/master, and its root is the directory your shell starts in (`pwd`). Put the line's seven commits on it, seed your build cache from the line's own worktree, then list what fails, in the background:
-`git cherry-pick 80ef6f056..72dccd9a1 && cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a53bf1c8b0a769605/target target && flock /tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/build.lock cargo test --workspace --test sim_movement --no-fail-fast 2>&1 | grep -E '^test .* FAILED|^test result' > target/l3_base.txt`
+Your worktree starts at origin/master, and its root is the directory your shell starts in (`pwd`). Put the line's eleven commits on it, seed your build cache from the vehicles' worktree, then list what fails, in the background:
+`git cherry-pick 80ef6f056..e126a821f && cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-ac47f71cad850aecf/target target && flock /tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/build.lock cargo test --workspace --test sim_movement --no-fail-fast 2>&1 | grep -E '^test .* FAILED|^test result' > target/l3_base.txt`
 (If a cherry-pick stops on a conflict, stop and report it; don't resolve it.)
 
 ## The line's rules (what moved the tests)
@@ -20,6 +20,8 @@ Your worktree starts at origin/master, and its root is the directory your shell 
 - `ST2` (`731cea35e`): re-planning on deviation: within the tolerance the unit rejoins its plan, beyond 1 grid unit it re-paths (`systems/controls/command_behaviors.md > MovingToLocation > Algorithm`).
 - `ST3` (`d89c757a9`): the rejoin point 2 grid units along the route.
 - `ST4` (`97e956e89`) and `ST5` (`72dccd9a1`): vehicles' turns (waypoints along a wheeled or tracked unit's arc, its braking).
+- `L1a`, `L2a`, `L1b` (`84840a3a9`, `0d4cbc2e2`, `e126a821f`): other programs' tests settled, tests only.
+- `WIP VS1b` (`6f19664fc`): the light vehicles' silhouettes as polygons, paths planned by a unit's width (every ground unit plans as size 1), a turning silhouette's back-off from a contact followed by the rest of its tick's move. Walkers are round, so it reaches them only through the planning.
 For the old scenes' analyses (never their numbers), these commits are references: `0174a26ce`, `d8db63342`.
 Master, under the line, also has an object seen by its edge (`core/vision.md > Visible > Objects seen by their edge`: seen while an eye reaches its edge, and for the fog delay after): a fog test's values follow from both.
 
@@ -31,7 +33,8 @@ Master, under the line, also has an object seen by its edge (`core/vision.md > V
 - `movement_yield::give_up::a_unit_blocked_for_less_than_the_stuck_time_carries_on_without_re_routing`; `movement_yield::yielding::` `a_shielded_unit_yields_at_its_speed_and_a_unit_that_cant_move_never_yields`, `an_idle_drone_making_way_slides_aside_without_a_stride`, `an_idle_peacekeeper_making_way_turns_and_strides_aside`, `a_unit_walks_through_its_own_idle_group`.
 - `path_knowledge::collision::a_structure_appearing_in_front_of_a_unit_stops_it_at_once`; `unit_moves::` `a_straight_move_takes_ceil_distance_over_speed_ticks`, `queued_moves_are_visited_in_order`.
 **Ignored as failing at 32 frames a second**: `movement_collision/passing.rs:9`, `movement_yield/yielding.rs:402`, `group_destinations.rs:120`. Run each by name with `-- --ignored`.
-**Not yours** (another agent settles the vehicles on the line; leave them as they are): every test of a wheeled, tracked or hover vehicle, among them the ignored oriented soak's Hands of Heaven (`oriented/soak.rs`).
+**Not yours** (a fix pass takes the vehicles on the line; leave them as they are): every test of a wheeled, tracked or hover vehicle, among them `movement_deviation`'s and the ignored oriented soak's Hands of Heaven (`oriented/soak.rs`). In a mixed group's test, settle the walkers' part and list what the vehicles do.
+**Known faults** (the fix pass takes them; list a test of yours they reach, don't rework it): the I3 invariant fires when a walker's stride carries time into the next tick after a speed change, and when a fast walker turns round. **Never turn a test's invariant checks off.**
 
 ## How each test is settled
 1. Run it alone, read its assertion and its doc comment, and find which of the line's rules moved its value (`--nocapture`, the test's own prints, or temporary prints you remove).
