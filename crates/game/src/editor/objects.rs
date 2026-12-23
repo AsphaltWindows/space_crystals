@@ -21,7 +21,7 @@ pub use placement::{PlaceProblem, check_placement, overlaps_own_image};
 pub fn tile_size(kind: ObjectKind) -> Option<(u32, u32)> {
     match kind.def().footprint {
         Footprint::Tiles { w, h } => Some((w, h)),
-        Footprint::Silhouette { .. } => None,
+        Footprint::Silhouette { .. } | Footprint::Trapezoid { .. } | Footprint::Oval { .. } => None,
     }
 }
 
@@ -66,11 +66,11 @@ pub fn clamp_to_map(map: &Map, p: Vec2) -> Vec2 {
 /// The area an object of `kind` at `at`, turned by `orientation`, covers in sim space units: its tile footprint, or
 /// its silhouette around its point.
 pub fn spawn_rect(kind: ObjectKind, at: SpawnAt, orientation: BuildingOrientation) -> Rect {
-    match (oriented_size(kind, orientation), kind.def().footprint, at) {
+    match (oriented_size(kind, orientation), kind.def().silhouette(), at) {
         (Some((w, h)), _, SpawnAt::Tile(o)) => {
             Rect::from_corners(o.corner(), o.corner() + Vec2::new(w as f32, h as f32) * SU_PER_GU)
         }
-        (None, Footprint::Silhouette { w, h }, SpawnAt::Point(p)) => Rect::from_center_size(p, Vec2::new(w, h)),
+        (None, Some(size), SpawnAt::Point(p)) => Rect::from_center_size(p, size),
         // The wrong kind of location (an invalid spawn): one tile, or a half-tile square around the point.
         (_, _, SpawnAt::Tile(o)) => Rect::from_corners(o.corner(), o.corner() + Vec2::splat(SU_PER_GU)),
         (_, _, SpawnAt::Point(p)) => Rect::from_center_size(p, Vec2::splat(SU_PER_GU / 2.0)),

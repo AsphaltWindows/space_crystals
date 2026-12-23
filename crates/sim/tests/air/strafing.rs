@@ -21,12 +21,13 @@ fn geometry(t: &TestSim, a: u32, b: u32) -> (f32, f32, bool) {
     let shape = Shape::of(b);
     let bearing = math::vector_angle(b.pos - a.pos);
     let off = math::wrap_angle(bearing - a.facing).to_degrees();
-    let reach = shape
+    let reach: Vec<f32> = shape
         .corners()
-        .map(|c| math::wrap_angle(math::vector_angle(c - a.pos) - bearing).to_degrees());
+        .map(|c| math::wrap_angle(math::vector_angle(c - a.pos) - bearing).to_degrees())
+        .collect();
     let (lo, hi) = (
-        off + reach.into_iter().fold(0.0, f32::min),
-        off + reach.into_iter().fold(0.0, f32::max),
+        off + reach.iter().copied().fold(0.0, f32::min),
+        off + reach.iter().copied().fold(0.0, f32::max),
     );
     let in_cone = shape.distance_to(a.pos) == 0.0
         || [0.0, 360.0, -360.0]

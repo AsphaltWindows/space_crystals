@@ -316,7 +316,9 @@ fn off_facing(t: &TestSim, bike: ObjectId, at: Vec2) -> (f32, f32) {
 /// a Silhouette ahead, less than a half turn off `base`.
 fn reaches(t: &TestSim, bike: ObjectId, of: ObjectId, base: f32, half: f32) -> bool {
     let from = object(t, bike).pos;
-    let offs = (shape(t, of).corners()).map(|corner| math::wrap_angle(math::vector_angle(corner - from) - base));
+    let offs: Vec<f32> = (shape(t, of).corners())
+        .map(|corner| math::wrap_angle(math::vector_angle(corner - from) - base))
+        .collect();
     offs.iter().any(|&off| off <= half) && offs.iter().any(|&off| off >= -half)
 }
 

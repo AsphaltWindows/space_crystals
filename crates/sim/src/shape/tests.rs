@@ -5,6 +5,8 @@ use super::*;
 use crate::defs::Footprint;
 use crate::units::{TilePos, gu};
 
+mod polygon;
+
 fn unit(kind: ObjectKind, x: f32, y: f32) -> Shape {
     Shape::silhouette(kind, Vec2::new(x, y), 0.0)
 }
@@ -172,8 +174,8 @@ fn crossed_shapes_overlap_with_no_corner_inside() {
     let half = Vec2::new(32.0, 20.0);
     let a = Shape::oriented(at, half, math::facing_vector(math::degrees_to_radians(30.0)));
     let b = Shape::oriented(at, half, math::facing_vector(math::degrees_to_radians(120.0)));
-    assert!(a.corners().iter().all(|&c| b.distance_to(c) > 0.0));
-    assert!(b.corners().iter().all(|&c| a.distance_to(c) > 0.0));
+    assert!(a.corners().all(|c| b.distance_to(c) > 0.0));
+    assert!(b.corners().all(|c| a.distance_to(c) > 0.0));
     assert!(a.overlaps(&b) && b.overlaps(&a));
     assert_eq!(a.gap(&b), 0.0);
 }

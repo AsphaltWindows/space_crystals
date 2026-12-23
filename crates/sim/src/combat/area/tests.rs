@@ -13,6 +13,8 @@ const DIRECTIONAL_REAR: f32 = crate::tuning::combat::BUILTIN.directional_rear;
 use crate::units::TilePos;
 const MINIMUM_DAMAGE: f32 = crate::tuning::combat::BUILTIN.minimum_damage;
 
+mod shapes;
+
 /// The test grenade's blast (damage 100, radius 40 su) at `at`, of `domain`.
 fn grenade(at: Vec2, domain: TargetDomain) -> Blast {
     Blast {

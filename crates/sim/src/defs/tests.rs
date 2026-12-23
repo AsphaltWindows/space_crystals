@@ -154,6 +154,23 @@ fn defs_are_consistent() {
                     "{name}: only units and mines have silhouettes"
                 );
             }
+            footprint @ (Footprint::Trapezoid { .. } | Footprint::Oval { .. }) => {
+                let built = match footprint {
+                    Footprint::Trapezoid {
+                        length, front, rear, ..
+                    } => Footprint::trapezoid(length, front, rear),
+                    Footprint::Oval { length, width, .. } => Footprint::oval(length, width),
+                    _ => unreachable!(),
+                };
+                assert_eq!(footprint, built, "{name}: its vertices aren't its builder's");
+                let size = def.silhouette().unwrap_or_default();
+                assert!(size.is_finite() && size.min_element() > 0.0, "{name}: {size} su");
+                assert_eq!(
+                    def.category,
+                    Category::Unit,
+                    "{name}: only units have polygon Silhouettes"
+                );
+            }
         }
         assert!(
             def.sight_range.is_finite() && def.sight_range >= 0.0,

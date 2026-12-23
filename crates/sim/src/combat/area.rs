@@ -6,8 +6,9 @@
 //!   attack's, or for the Rocketman's missiles the domain of what they were fired at ([`blast_domain`]), any owner, the
 //!   attacker's own objects and the attacker itself included: `systems/combat.md > AoEDamage`. Underground objects too,
 //!   seen or not: this module never asks whom an object is hidden from (`crate::vision::hidden`).
-//! - **How much** ([`strike`]): the exact area of the circle inside each object's shape ([`overlap`]: its footprint, or
-//!   its Silhouette, axis-aligned like every [`crate::shape::Shape`]) makes its damage share, its effective armour
+//! - **How much** ([`strike`]): the exact area of the circle inside each object's shape ([`covered`]: its footprint, or
+//!   its Silhouette as it lies, a rectangle axis-aligned or turned, a circle or a polygon, as every [`Shape`] is)
+//!   makes its damage share, its effective armour
 //!   (its PointArmor for each [`LIGHT_INFANTRY_AREA`] of it covered: [`full_armor`]) and its minimum; the directional
 //!   zone is taken from the circle's centre. Each object hit is one [`Hit`] on the tick's list, which resolves it in
 //!   `> DamageModifierOrder`'s steps like any hit, its Shields first at full value (`super::resolve`).
@@ -22,6 +23,7 @@ use crate::defs::{AttackAttrs, BlastDomain, Domain, LIGHT_INFANTRY_SIDE, TargetD
 use crate::ids::ObjectId;
 use crate::math::{self, PI};
 use crate::ruleset::rules;
+use crate::shape::Shape;
 
 /// The area of a light infantry unit's Silhouette as the defs give it ([`LIGHT_INFANTRY_SIDE`] square), in su²
 /// (`systems/units.md > FullArmor`): against area damage, each such area of an object carries its PointArmor
@@ -157,6 +159,92 @@ fn above(x0: f32, x1: f32, y: f32, r: f32) -> f32 {
     integral(x1) - integral(x0)
 }
 
+/// The area of the part of the circle of `radius` around `centre` inside `shape`, and `shape`'s own area, both su²:
+/// exact, up to `f32` rounding, and the same bits on every machine (module docs). An axis-aligned rectangle's by
+/// [`overlap`], its own area from its corners; a circle's by the lens the two circles share ([`lens`]); a turned
+/// rectangle's as the polygon of its corners, and a polygon's, by the circle's part of the triangle from the circle's
+/// centre to each of its edges ([`in_polygon`]). None of a shape the circle doesn't overlap ([`Shape::overlaps`]).
+pub fn covered(centre: Vec2, radius: f32, shape: &Shape) -> (f32, f32) {
+    if shape.axis_aligned() {
+        let (lo, hi) = shape.bounds();
+        return (overlap(centre, radius, lo, hi), (hi.x - lo.x) * (hi.y - lo.y));
+    }
+    let area = shape.area();
+    if radius <= 0.0 || !shape.overlaps(&Shape::circle(centre, radius)) {
+        return (0.0, area);
+    }
+    let inside = match shape.round() {
+        Some(round) => lens(centre.distance(shape.centre()), radius, round),
+        None => in_polygon(centre, radius, shape.corners(), area),
+    };
+    (inside, area)
+}
+
+/// The area two circles share, of radii `r0` and `r1`, their centres `d` apart: none apart, the smaller circle's inside
+/// the other, else the two segments their common chord cuts off, each `r² acos(x / r) − x √(r² − x²)` for the chord at
+/// `x` from its circle's centre toward the other's (past its centre when `x` is negative).
+fn lens(d: f32, r0: f32, r1: f32) -> f32 {
+    if d >= r0 + r1 {
+        return 0.0;
+    }
+    if d <= (r0 - r1).abs() {
+        let r = r0.min(r1);
+        return PI * r * r;
+    }
+    let x0 = (d * d + r0 * r0 - r1 * r1) / (2.0 * d);
+    let segment = |r: f32, x: f32| {
+        let acos = PI / 2.0 - math::asin((x / r).clamp(-1.0, 1.0));
+        r * r * acos - x * math::sqrt((r * r - x * x).max(0.0))
+    };
+    segment(r0, x0) + segment(r1, d - x0)
+}
+
+/// The area of the part of the circle of `radius` around `centre` inside the convex polygon with the corners `corners`,
+/// in either turn, whose own area is `area`: the sum over its edges of the circle's part of the triangle from `centre`
+/// to the edge, signed by the triangle's turn ([`in_triangle`]), so that the parts outside the polygon cancel. Its own
+/// area when every corner is inside the circle, the circle's when the circle is inside every edge.
+fn in_polygon(centre: Vec2, radius: f32, corners: impl Iterator<Item = Vec2> + Clone, area: f32) -> f32 {
+    let r = radius;
+    if corners.clone().all(|c| c.distance_squared(centre) <= r * r) {
+        return area;
+    }
+    let edges = || corners.clone().zip(corners.clone().cycle().skip(1));
+    // The polygon's turn: the sign of twice its signed area, counter-clockwise positive.
+    let turn = (edges().map(|(a, b)| (a - centre).perp_dot(b - centre)).sum::<f32>()).signum();
+    let circle = PI * r * r;
+    if edges().all(|(a, b)| turn * (b - a).perp_dot(centre - a) >= r * (b - a).length()) {
+        return circle;
+    }
+    let signed: f32 = edges().map(|(a, b)| in_triangle(a - centre, b - centre, r)).sum();
+    (signed * turn).clamp(0.0, area.min(circle))
+}
+
+/// The signed area of the part of the circle of radius `r` around the origin inside the triangle from the origin to
+/// `a` and `b`: positive when it turns counter-clockwise, from `a` to `b`. Its edge from `a` to `b` crosses the circle
+/// at most twice, at the roots of `qa t² + 2 qb t + qc` (the larger in size first, then the other from their product,
+/// as `crate::shape` finds a line's crossings of a circle). Out to the circle's edge the triangle's parts are sectors,
+/// `r² θ / 2` for the angle `θ` each spans; the stretch of its edge inside the circle makes a triangle, half the cross
+/// product of its ends.
+fn in_triangle(a: Vec2, b: Vec2, r: f32) -> f32 {
+    let sector = |p: Vec2, q: Vec2| 0.5 * r * r * math::atan2(p.perp_dot(q), p.dot(q));
+    let e = b - a;
+    let (qa, qb, qc) = (e.dot(e), a.dot(e), a.dot(a) - r * r);
+    let discriminant = qb * qb - qa * qc;
+    if qa <= 0.0 || discriminant <= 0.0 {
+        return sector(a, b);
+    }
+    let root = math::sqrt(discriminant);
+    let k = if qb < 0.0 { root - qb } else { -root - qb };
+    let (t0, t1) = (k / qa, qc / k);
+    let (enter, exit) = if t0 < t1 { (t0, t1) } else { (t1, t0) };
+    if exit <= 0.0 || enter >= 1.0 {
+        return sector(a, b);
+    }
+    let p = if enter <= 0.0 { a } else { a + e * enter };
+    let q = if exit >= 1.0 { b } else { a + e * exit };
+    sector(a, p) + 0.5 * p.perp_dot(q) + sector(q, b)
+}
+
 /// `systems/combat.md > AoEDamage`: the hits of `blast` on `targets` (phase 5e's snapshot: the positions after
 /// movement, the HP before this tick's hits), put on the tick's list `hits` in id order, one for each object it
 /// reaches ([`hits_domain`]) whose shape the circle overlaps. For an object whose shape has the area `A`, `a` of it
@@ -180,9 +268,7 @@ pub(super) fn strike(blast: &Blast, targets: &Targets, hits: &mut Vec<Hit>) {
         if !hits_domain(blast.domain, t.domain) {
             continue;
         }
-        let (lo, hi) = t.shape.bounds();
-        let total = (hi.x - lo.x) * (hi.y - lo.y);
-        let inside = overlap(blast.at, blast.radius, lo, hi);
+        let (inside, total) = covered(blast.at, blast.radius, &t.shape);
         if inside <= 0.0 || total <= 0.0 {
             continue;
         }

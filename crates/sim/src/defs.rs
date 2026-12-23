@@ -401,6 +401,83 @@ pub enum Footprint {
     Tiles { w: u32, h: u32 },
     /// Units: silhouette rectangle in space units (`systems/units.md > Unit > Silhouette`).
     Silhouette { w: f32, h: f32 },
+    /// Units: an isosceles trapezoid Silhouette in space units (`systems/units.md > Unit > Silhouette`): `length` along
+    /// its facing, `front` wide at its narrow end, which leads, and `rear` wide at the other, its centre the middle of
+    /// the box around it. `outline` is its corners in its own frame, counter-clockwise: build it with
+    /// [`Footprint::trapezoid`]. It turns with its unit's facing (`shape::Shape::silhouette`).
+    Trapezoid {
+        length: f32,
+        front: f32,
+        rear: f32,
+        outline: [Vec2; 4],
+    },
+    /// Units: a near-ellipse Silhouette in space units (`systems/units.md > Unit > Silhouette`): `length` along its
+    /// facing, `width` across it. `outline` is the polygon of [`OVAL_VERTICES`] vertices on the ellipse in its own
+    /// frame, counter-clockwise: build it with [`Footprint::oval`]. It turns with its unit's facing.
+    Oval {
+        length: f32,
+        width: f32,
+        outline: [Vec2; OVAL_VERTICES],
+    },
+}
+
+/// How many vertices a near-ellipse Silhouette's polygon has ([`Footprint::oval`]): one every 15° round the ellipse,
+/// two of them on each axis, so that its length and its width are the ellipse's.
+pub const OVAL_VERTICES: usize = 24;
+
+/// The cosines of 0°, 15°, …, 90°: in pairs, a quarter of the unit circle's points that a near-ellipse's vertices
+/// scale ([`Footprint::oval`]). Literals (`cos 15° = (√6 + √2) / 4`, `cos 30° = √3 / 2`), so that a def builds its
+/// vertices in a `const`, the same on every machine.
+const QUARTER_CIRCLE: [f32; 7] = [
+    1.0,
+    0.965_925_8,
+    0.866_025_4,
+    core::f32::consts::FRAC_1_SQRT_2,
+    0.5,
+    0.258_819_04,
+    0.0,
+];
+
+impl Footprint {
+    /// The trapezoid Silhouette `length` long, `front` wide at its front end and `rear` at its rear
+    /// ([`Footprint::Trapezoid`]): its corners from its rear right, counter-clockwise, half its length each way along
+    /// its facing.
+    pub const fn trapezoid(length: f32, front: f32, rear: f32) -> Self {
+        let (x, front_y, rear_y) = (length / 2.0, front / 2.0, rear / 2.0);
+        Self::Trapezoid {
+            length,
+            front,
+            rear,
+            outline: [
+                Vec2::new(-x, -rear_y),
+                Vec2::new(x, -front_y),
+                Vec2::new(x, front_y),
+                Vec2::new(-x, rear_y),
+            ],
+        }
+    }
+
+    /// The near-ellipse Silhouette `length` long and `width` wide ([`Footprint::Oval`]): the [`OVAL_VERTICES`] points
+    /// of the ellipse every 15° round it from its front, counter-clockwise, each the unit circle's point at that angle
+    /// scaled by half the length along the facing and half the width across it.
+    pub const fn oval(length: f32, width: f32) -> Self {
+        let (a, b) = (length / 2.0, width / 2.0);
+        let mut outline = [Vec2::ZERO; OVAL_VERTICES];
+        let mut k = 0;
+        while k < OVAL_VERTICES {
+            let (cos, sin) = (QUARTER_CIRCLE[k % 6], QUARTER_CIRCLE[6 - k % 6]);
+            // The point `k % 6` steps into its quarter of the circle, turned by `k / 6` quarter turns.
+            let (x, y) = match k / 6 {
+                0 => (cos, sin),
+                1 => (-sin, cos),
+                2 => (-cos, -sin),
+                _ => (sin, -cos),
+            };
+            outline[k] = Vec2::new(x * a, y * b);
+            k += 1;
+        }
+        Self::Oval { length, width, outline }
+    }
 }
 
 /// A name in the defs, `&'static str`. Spelt so that serde's derive doesn't borrow it from the text a def is read from,
@@ -575,11 +652,26 @@ pub enum Refill {
 }
 
 impl ObjectDef {
-    /// A unit's Silhouette, space units (`systems/units.md > Unit > Silhouette`); `None` for tile-based types.
+    /// A unit's Silhouette, space units (`systems/units.md > Unit > Silhouette`): for a trapezoid or a near-ellipse,
+    /// the box around it, its length by its greatest width. `None` for tile-based types.
     pub fn silhouette(&self) -> Option<Vec2> {
         match self.footprint {
             Footprint::Silhouette { w, h } => Some(Vec2::new(w, h)),
+            Footprint::Trapezoid {
+                length, front, rear, ..
+            } => Some(Vec2::new(length, front.max(rear))),
+            Footprint::Oval { length, width, .. } => Some(Vec2::new(length, width)),
             Footprint::Tiles { .. } => None,
+        }
+    }
+
+    /// A polygon Silhouette's vertices in its own frame (`x` along its unit's facing), counter-clockwise: a trapezoid's
+    /// or a near-ellipse's. `None` for a rectangle and for tile-based types.
+    pub fn outline(&self) -> Option<&[Vec2]> {
+        match &self.footprint {
+            Footprint::Trapezoid { outline, .. } => Some(outline),
+            Footprint::Oval { outline, .. } => Some(outline),
+            Footprint::Tiles { .. } | Footprint::Silhouette { .. } => None,
         }
     }
 
@@ -591,17 +683,21 @@ impl ObjectDef {
     }
 
     /// Whether its Silhouette turns with its unit's facing (`systems/units.md > UnitCollision > Silhouette Rotation`):
-    /// a Silhouette that isn't square, its length along the facing. A square one stays axis-aligned (`docs/movement.md`
-    /// gap G6).
+    /// a Silhouette that isn't square, its length along the facing, and a trapezoid or a near-ellipse. A square one
+    /// stays axis-aligned (`docs/movement.md` gap G6).
     pub fn silhouette_turns(&self) -> bool {
-        matches!(self.footprint, Footprint::Silhouette { w, h } if w != h)
+        match self.footprint {
+            Footprint::Silhouette { w, h } => w != h,
+            Footprint::Trapezoid { .. } | Footprint::Oval { .. } => true,
+            Footprint::Tiles { .. } => false,
+        }
     }
 
     /// A tile-based type's size in the default orientation, `(w, h)` tiles; `None` for units.
     pub fn tile_size(&self) -> Option<(u32, u32)> {
         match self.footprint {
             Footprint::Tiles { w, h } => Some((w, h)),
-            Footprint::Silhouette { .. } => None,
+            Footprint::Silhouette { .. } | Footprint::Trapezoid { .. } | Footprint::Oval { .. } => None,
         }
     }
 }

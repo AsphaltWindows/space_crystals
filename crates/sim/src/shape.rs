@@ -36,6 +36,15 @@
 //! grown by its radius, a rounded rectangle or a bigger circle; the blocked tiles test it as it lies, after its
 //! bounding square. It has no corners ([`Shape::corners`]).
 //!
+//! **Polygon Silhouettes** (`systems/units.md > Unit > Silhouette`: the trapezoid and the near-ellipse). A convex
+//! polygon on its def's vertices (`defs::Footprint::Trapezoid`, `defs::Footprint::Oval`, [`Shape::polygon`]), turned
+//! with its unit's facing as an oriented rectangle is, in the same arithmetic. Every query answers for it exactly: it
+//! overlaps a shape by the separating-axis test on its edges' normals and the other's axes, its projection running from
+//! its least to its greatest as it needn't be centred, and a circle as a rectangle does; the gap and the nearest points
+//! run from a vertex of one to the other's edges; it covers a point half-open as a rectangle does; a circle's sweep
+//! against it is the circle's centre's against it grown by the radius, its edges pushed out and its vertices rounded;
+//! the tiles test it as they test a turned rectangle, after its bounding box (`shape::polygon`).
+//!
 //! Two axis-aligned rectangles take the arithmetic they always did, so nothing square moves by a rounding. Everything
 //! that measures goes through [`Shape`]'s constructors and methods, and [`Shape::silhouette`] takes the facing, so
 //! oriented boxes change this module only, for measurement: range, proximity and the occupied target. It doesn't hold
@@ -52,13 +61,17 @@ use crate::nav::{self, NavGrid};
 use crate::object::{Object, Placement};
 use crate::units::{SU_PER_GU, TilePos};
 
-/// An object's shape on the map, space units: a rectangle, axis-aligned or turned with its unit's facing, or a
-/// circle (see the module docs).
+mod polygon;
+
+use polygon::Polygon;
+
+/// An object's shape on the map, space units: a rectangle, axis-aligned or turned with its unit's facing, a circle,
+/// or a convex polygon turned with its unit's facing (see the module docs).
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Shape {
     centre: Vec2,
     /// Half its width and height; for an oriented shape half its length, along its axis, and half its width, across
-    /// it; for a circle its radius, both ways.
+    /// it; for a circle its radius, both ways; for a polygon half the box around it in its own frame.
     half: Vec2,
     form: Form,
 }
@@ -72,6 +85,9 @@ enum Form {
     Oriented(Vec2),
     /// A circle, of radius `half.x` (and `half.y`), the same at every facing.
     Circle,
+    /// A convex polygon whose own frame's `x` lies along the unit vector, as an oriented rectangle's length does: its
+    /// vertices in that frame, from its centre, counter-clockwise, its def's own list (`defs::Footprint`).
+    Polygon(Vec2, &'static [Vec2]),
 }
 
 impl Shape {
@@ -109,10 +125,25 @@ impl Shape {
         }
     }
 
+    /// The convex polygon around `centre` whose own frame's `x` lies along the unit vector `axis`: `vertices` are its
+    /// corners in that frame, from `centre`, counter-clockwise (the interior on the left of each edge, from a vertex to
+    /// the next), and `centre` is inside it.
+    pub fn polygon(centre: Vec2, vertices: &'static [Vec2], axis: Vec2) -> Self {
+        Self {
+            centre,
+            half: (vertices.iter()).fold(Vec2::ZERO, |half, v| half.max(v.abs())),
+            form: Form::Polygon(axis, vertices),
+        }
+    }
+
     /// The Silhouette of a unit of `kind` at `pos`, facing `facing` (radians): turned with the facing if it
-    /// isn't square (`ObjectDef::silhouette_turns`), else axis-aligned. A kind without a Silhouette is a point.
+    /// isn't square (`ObjectDef::silhouette_turns`), else axis-aligned; a trapezoid or a near-ellipse is a polygon on
+    /// its def's vertices, turned with the facing (`ObjectDef::outline`). A kind without a Silhouette is a point.
     pub fn silhouette(kind: ObjectKind, pos: Vec2, facing: f32) -> Self {
         let def = kind.def();
+        if let Some(vertices) = def.outline() {
+            return Self::polygon(pos, vertices, math::facing_vector(facing));
+        }
         let half = def.half_extents().unwrap_or(Vec2::ZERO);
         if def.silhouette_turns() {
             Self::oriented(pos, half, math::facing_vector(facing))
@@ -155,16 +186,27 @@ impl Shape {
     }
 
     /// The half extents of the axis-aligned box around the shape ([`bounding_half`]): its own for an
-    /// axis-aligned rectangle, its radius both ways for a circle.
+    /// axis-aligned rectangle, its radius both ways for a circle. A polygon's box centred on its centre: as far each
+    /// way as its farthest vertex along that axis.
     pub fn bound_half(&self) -> Vec2 {
         match self.form {
             Form::Oriented(axis) => bounding_half(self.half, axis),
             Form::Rect | Form::Circle => self.half,
+            Form::Polygon(..) => {
+                (self.as_polygon().into_iter().flat_map(|p| p.offsets())).fold(Vec2::ZERO, |half, o| half.max(o.abs()))
+            }
         }
     }
 
-    /// The corners `(lo, hi)` of the axis-aligned box around the shape: for what works on tiles (vision).
+    /// The corners `(lo, hi)` of the axis-aligned box around the shape: for what works on tiles (vision). A polygon's
+    /// least box, from its vertices, which its centre needn't be the middle of.
     pub fn bounds(&self) -> (Vec2, Vec2) {
+        if let Some(polygon) = self.as_polygon() {
+            let (lo, hi) = (polygon.offsets()).fold((Vec2::INFINITY, Vec2::NEG_INFINITY), |(lo, hi), o| {
+                (lo.min(o), hi.max(o))
+            });
+            return (self.centre + lo, self.centre + hi);
+        }
         let half = self.bound_half();
         (self.centre - half, self.centre + half)
     }
@@ -173,7 +215,8 @@ impl Shape {
     /// axis-aligned rectangles by the box test (`paths::boxes_overlap`); else by the separating-axis test on the edge
     /// directions of both, along each of which their halves' projections must reach past the distance between their
     /// centres. A circle when its centre is nearer to the other than its radius; two circles when their centres are
-    /// nearer than the sum of their radii.
+    /// nearer than the sum of their radii. A polygon by the separating-axis test on its edges' normals and the other's
+    /// axes, their projections running from their least to their greatest, as a polygon's needn't be centred.
     pub fn overlaps(&self, other: &Shape) -> bool {
         match (self.form, other.form) {
             (Form::Rect, Form::Rect) => {
@@ -183,6 +226,13 @@ impl Shape {
             (Form::Circle, Form::Circle) => self.centre.distance(other.centre) < self.half.x + other.half.x,
             (Form::Circle, _) => other.overlaps_circle(self.centre, self.half.x),
             (_, Form::Circle) => self.overlaps_circle(other.centre, other.half.x),
+            (Form::Polygon(..), _) | (_, Form::Polygon(..)) => {
+                let between = other.centre - self.centre;
+                (self.axes().chain(other.axes())).all(|n| {
+                    let ((lo, hi), (other_lo, other_hi), apart) = (self.span(n), other.span(n), between.dot(n));
+                    apart + other_lo < hi && lo < apart + other_hi
+                })
+            }
             _ => {
                 let between = other.centre - self.centre;
                 (self.axes_with(other).into_iter()).all(|n| between.dot(n).abs() < self.radius(n) + other.radius(n))
@@ -193,9 +243,9 @@ impl Shape {
     /// `systems/controls/command_behaviors.md > Proximity`, and a melee attack's reach (`systems/combat.md > Range
     /// Measurement`): the shortest distance between this shape and `other`, the gap between their edges. 0 when they
     /// touch or overlap. With an oriented shape: 0 if they overlap
-    /// ([`Shape::overlaps`]), else the least distance from a corner of either to the other ([`Shape::distance_to`]).
-    /// With a circle: the distance from its centre to the other, less its radius; between two circles, the distance
-    /// between their centres less both radii.
+    /// ([`Shape::overlaps`]), else the least distance from a corner of either to the other ([`Shape::distance_to`]),
+    /// a polygon's vertices its corners. With a circle: the distance from its centre to the other, less its radius;
+    /// between two circles, the distance between their centres less both radii.
     pub fn gap(&self, other: &Shape) -> f32 {
         match (self.form, other.form) {
             (Form::Rect, Form::Rect) => {
@@ -221,6 +271,9 @@ impl Shape {
     /// attacker's centre ([`Shape::range_to`]); 0 inside it. An oriented shape measures `point` in its own frame, along
     /// its length and across. A circle: from its centre, less its radius.
     pub fn distance_to(&self, point: Vec2) -> f32 {
+        if let Some(polygon) = self.as_polygon() {
+            return polygon.distance_to(point);
+        }
         if self.form == Form::Circle {
             return (self.centre.distance(point) - self.half.x).max(0.0);
         }
@@ -238,8 +291,12 @@ impl Shape {
     /// Whether this shape covers `point`, its edges half-open (from its low edge, not up to its high one, in its own
     /// frame), so that points on a regular grid as fine as its sides are covered in a whole number of rows and columns,
     /// whatever its position: a 24 su wide shape covers 3 of every column of points 8 su apart (`crate::blight`). A
-    /// circle covers the points nearer its centre than its radius, its edge left out.
+    /// circle covers the points nearer its centre than its radius, its edge left out. A polygon's edges are half-open
+    /// as a rectangle's: those facing its frame's low `x`, or straight toward its low `y`, are its own.
     pub fn covers(&self, point: Vec2) -> bool {
+        if let Some(polygon) = self.as_polygon() {
+            return polygon.covers(point);
+        }
         if self.form == Form::Circle {
             return self.centre.distance(point) < self.half.x;
         }
@@ -249,6 +306,9 @@ impl Shape {
 
     /// The point of this shape nearest to `point`: `point` itself inside it, else the nearest point of its edge.
     pub fn nearest_point(&self, point: Vec2) -> Vec2 {
+        if let Some(polygon) = self.as_polygon() {
+            return polygon.nearest_point(point);
+        }
         if self.form == Form::Circle {
             let (off, radius) = (point - self.centre, self.half.x);
             let length = off.length();
@@ -266,8 +326,12 @@ impl Shape {
     /// `systems/mechanics/damage_by_distance.md > Point-blank`: how far its edge is from its centre along the line to
     /// `point`, space units: the nearer of the two edges the line crosses, its end or its side, so half its length for
     /// a line along its axis and half its width for one square to it. At its centre, where no line is drawn, half its
-    /// shorter side. A circle's radius, toward any point and at its centre.
+    /// shorter side. A circle's radius, toward any point and at its centre. A polygon's nearest edge on the line, and
+    /// at its centre its nearest edge's distance.
     pub fn extent_toward(&self, point: Vec2) -> f32 {
+        if let Some(polygon) = self.as_polygon() {
+            return polygon.extent_toward(point);
+        }
         if self.form == Form::Circle {
             return self.half.x;
         }
@@ -335,6 +399,9 @@ impl Shape {
     /// The sign is the frame's, whichever side they meet from: an edge direction is a rectangle's length or the
     /// direction across it (`x` or `y` for an axis-aligned one), and a line to a circle's centre points toward
     /// positive `x`, or, along the `y` axis, toward positive `y`, as the map's axes do (a circle's frame is the map's).
+    /// With a polygon, the same test on its edges' normals and the other's axes ([`Shape::overlaps`]); a polygon's
+    /// normal is signed as its frame's axes are, so that a polygon on a rectangle's corners meets on its edge
+    /// directions.
     #[inline]
     pub fn sweep(&self, d: Vec2, other: &Shape) -> Option<(f32, Vec2)> {
         if d == Vec2::ZERO {
@@ -343,6 +410,7 @@ impl Shape {
         match (self.form, other.form) {
             (Form::Circle, _) => return other.swept_by(self.centre, d, self.half.x),
             (_, Form::Circle) => return self.swept_by(other.centre, -d, other.half.x),
+            (Form::Polygon(..), _) | (_, Form::Polygon(..)) => return self.sweep_spans(d, other),
             _ => {}
         }
         let r = self.centre - other.centre;
@@ -359,6 +427,39 @@ impl Shape {
                 continue;
             }
             let (t0, t1) = ((-reach - r) / d, (reach - r) / d);
+            let (near, far) = if t0 < t1 { (t0, t1) } else { (t1, t0) };
+            if met.is_none_or(|(entered, _)| near > entered) {
+                met = Some((near, n));
+            }
+            t_in = t_in.max(near);
+            t_out = t_out.min(far);
+        }
+        if t_in >= t_out {
+            return None;
+        }
+        met.map(|(_, n)| (t_in, n))
+    }
+
+    /// [`Shape::sweep`] with a polygon: the same slab test, each shape's projection on an axis running from its least
+    /// to its greatest ([`Shape::span`]). On each axis the moving shape's projection, `r` past the other's centre's,
+    /// overlaps the other's while `r` lies between the other's least less its greatest and the other's greatest less
+    /// its least.
+    fn sweep_spans(&self, d: Vec2, other: &Shape) -> Option<(f32, Vec2)> {
+        let r = self.centre - other.centre;
+        let (mut t_in, mut t_out) = (0.0_f32, 1.0_f32);
+        // The axis entered last, and when.
+        let mut met: Option<(f32, Vec2)> = None;
+        for n in self.axes().chain(other.axes()) {
+            let ((lo, hi), (other_lo, other_hi)) = (self.span(n), other.span(n));
+            let (low, high) = (other_lo - hi, other_hi - lo);
+            let (r, d) = (r.dot(n), d.dot(n));
+            if d == 0.0 {
+                if r <= low || r >= high {
+                    return None;
+                }
+                continue;
+            }
+            let (t0, t1) = ((low - r) / d, (high - r) / d);
             let (near, far) = if t0 < t1 { (t0, t1) } else { (t1, t0) };
             if met.is_none_or(|(entered, _)| near > entered) {
                 met = Some((near, n));
@@ -429,10 +530,10 @@ impl Shape {
     }
 
     /// Its edge directions, unit vectors: along its length and across it (`x` and `y` for an axis-aligned one, and
-    /// for a circle, whose frame is the map's).
+    /// for a circle, whose frame is the map's; a polygon's frame's).
     fn edges(&self) -> (Vec2, Vec2) {
         match self.form {
-            Form::Oriented(u) => (u, Vec2::new(-u.y, u.x)),
+            Form::Oriented(u) | Form::Polygon(u, _) => (u, Vec2::new(-u.y, u.x)),
             Form::Rect | Form::Circle => (Vec2::X, Vec2::Y),
         }
     }
@@ -441,6 +542,35 @@ impl Shape {
     fn axes_with(&self, other: &Shape) -> [Vec2; 4] {
         let ((a, b), (c, d)) = (self.edges(), other.edges());
         [a, b, c, d]
+    }
+
+    /// The axes of the separating-axis test it brings: its edge directions, or a polygon's edges' normals.
+    fn axes(&self) -> impl Iterator<Item = Vec2> {
+        let polygon = self.as_polygon();
+        let (u, v) = self.edges();
+        let rectangle = polygon.is_none().then_some([u, v]);
+        (rectangle.into_iter().flatten()).chain(polygon.into_iter().flat_map(|p| p.axes()))
+    }
+
+    /// Its projection on the unit vector `n`, from its centre's: `(least, greatest)`, `±` [`Shape::radius`] but for a
+    /// polygon.
+    fn span(&self, n: Vec2) -> (f32, f32) {
+        match self.as_polygon() {
+            Some(polygon) => polygon.span(n),
+            None => (-self.radius(n), self.radius(n)),
+        }
+    }
+
+    /// Its polygon where it lies, for a polygon.
+    fn as_polygon(&self) -> Option<Polygon> {
+        match self.form {
+            Form::Polygon(axis, vertices) => Some(Polygon {
+                centre: self.centre,
+                axis,
+                vertices,
+            }),
+            _ => None,
+        }
     }
 
     /// Half its extent along the unit vector `n`: how far its projection on `n` reaches from its centre's (a circle's
@@ -457,7 +587,7 @@ impl Shape {
     fn local(&self, point: Vec2) -> Vec2 {
         let r = point - self.centre;
         match self.form {
-            Form::Oriented(u) => Vec2::new(r.dot(u), r.y * u.x - r.x * u.y),
+            Form::Oriented(u) | Form::Polygon(u, _) => Vec2::new(r.dot(u), r.y * u.x - r.x * u.y),
             Form::Rect | Form::Circle => r,
         }
     }
@@ -465,6 +595,9 @@ impl Shape {
     /// Whether the circle of radius `radius` around `centre` overlaps this rectangle, strictly: `centre` is nearer to
     /// it than `radius` ([`Shape::distance_to`]), or, for a circle of no size, inside it, as a point would be.
     fn overlaps_circle(&self, centre: Vec2, radius: f32) -> bool {
+        if let Some(polygon) = self.as_polygon() {
+            return polygon.overlaps_circle(centre, radius);
+        }
         let apart = self.local(centre).abs() - self.half;
         (apart.x < 0.0 && apart.y < 0.0) || apart.max(Vec2::ZERO).length() < radius
     }
@@ -494,6 +627,8 @@ impl Shape {
         };
         if self.form == Form::Circle {
             add(crossing_circle(p, d, self.centre, self.half.x + radius));
+        } else if let Some(polygon) = self.as_polygon() {
+            polygon.grown(p, d, radius).for_each(add);
         } else {
             for grow in [Vec2::new(radius, 0.0), Vec2::new(0.0, radius)] {
                 let half = self.half + grow;
@@ -510,8 +645,11 @@ impl Shape {
 
     /// The stretch `(enter, exit)` of the line `p + t d` inside this rectangle, strictly, and the edge direction it
     /// enters across: the separating-axis test of [`Shape::sweep`] for a point, along the whole line. `None` if the
-    /// line never enters it.
+    /// line never enters it. A polygon's by its edges' half-planes, entered across an edge whose normal it gives.
     fn crossing(&self, p: Vec2, d: Vec2) -> Option<(f32, f32, Vec2)> {
+        if let Some(polygon) = self.as_polygon() {
+            return polygon.crossing(p, d);
+        }
         let r = p - self.centre;
         let (u, v) = self.edges();
         let mut met: Option<(f32, Vec2)> = None;
@@ -535,20 +673,45 @@ impl Shape {
         (enter < exit).then_some((enter, exit, n))
     }
 
-    /// Its four corners. A circle has none, and asking a circle is a bug: it panics. This module's methods never ask
-    /// one, as they take a circle's own arithmetic, and their callers mustn't.
-    pub fn corners(&self) -> [Vec2; 4] {
-        if self.form == Form::Circle {
-            unreachable!("a circle has no corners");
-        }
+    /// Its corners: a rectangle's four, a polygon's vertices in their turn. A circle has none, and asking a circle is
+    /// a bug: it panics. This module's methods never ask one, as they take a circle's own arithmetic, and their callers
+    /// mustn't.
+    pub fn corners(&self) -> impl Iterator<Item = Vec2> + Clone {
+        let polygon = match self.form {
+            Form::Circle => unreachable!("a circle has no corners"),
+            Form::Polygon(..) => self.as_polygon(),
+            Form::Rect | Form::Oriented(_) => None,
+        };
         let (u, v) = self.edges();
         let (along, across) = (u * self.half.x, v * self.half.y);
-        [
+        let rectangle = polygon.is_none().then_some([
             self.centre + along + across,
             self.centre + along - across,
             self.centre - along - across,
             self.centre - along + across,
-        ]
+        ]);
+        let vertices = (polygon.into_iter()).flat_map(|p| (0..p.vertices.len()).map(move |i| p.corner(i)));
+        rectangle.into_iter().flatten().chain(vertices)
+    }
+
+    /// Its area, su²: a rectangle's length by its width, a circle's `π r²`, a polygon's by its vertices
+    /// (the shoelace formula, in its own frame).
+    pub fn area(&self) -> f32 {
+        match self.as_polygon() {
+            Some(polygon) => polygon.area(),
+            None if self.form == Form::Circle => math::PI * self.half.x * self.half.x,
+            None => 4.0 * self.half.x * self.half.y,
+        }
+    }
+
+    /// Its radius, for a circle; `None` for a rectangle or a polygon.
+    pub fn round(&self) -> Option<f32> {
+        (self.form == Form::Circle).then_some(self.half.x)
+    }
+
+    /// Whether it is a rectangle along the map's axes, its own bounding box ([`Shape::bounds`]).
+    pub fn axis_aligned(&self) -> bool {
+        self.form == Form::Rect
     }
 }
 
