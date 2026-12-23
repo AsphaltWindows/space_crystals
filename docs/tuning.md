@@ -66,7 +66,7 @@ cargo run -- --factions gdo,cults --map maps/playtest.json --tuning tuning
 ```
 
 - **At the start.** The directory is read before the first tick. Its rules go to the game as a debug command in the
-  first tick's inputs, so the game plays by them from the second tick on. The first tick, a sixteenth of a second,
+  first tick's inputs, so the game plays by them from the second tick on. The first tick, a thirty-second of a second,
   plays on the built-in rules, so a command given in it (a computer player's) reads the built-in numbers.
 - **While the game runs.** Save a file, and within half a second the game reads the directory again, also while it
   is paused. Changed rules apply from the next tick on. The client's feel (`client/*.json`) applies at once.
@@ -165,7 +165,7 @@ cargo run -- --scenario empty --commands qa/tuning/fight.json --windowed
 cargo run -- --scenario empty --commands qa/tuning/fight.json --windowed --tuning qa/tuning/peacekeeper_damage
 ```
 
-Without the directory the Guard wins. With it, the Peacekeeper's first shot, in tick 4, destroys the Guard. Run both
+Without the directory the Guard wins. With it, the Peacekeeper's first shot destroys the Guard. Run both
 with `--headless --exit-at-tick <n> --dump-state <file>` to compare the states: they are equal at tick 1, differ at
 tick 2 only by the `RulesChanged` event, are equal again at tick 3, and differ from the first shot on.
 
@@ -176,6 +176,6 @@ When a tuned value should become the game's:
 1. **Tell the Designer** the file, the member and the value, and why. The Designer records it in the design docs
    and publishes a change entry.
 2. **The Director bakes it in.** The value goes into the Rust default the file mirrors, a time in seconds
-   (`secs(1.5)` for 24 ticks) and a speed a second, its doc comment citing the design location. The Director then
+   (`secs(1.5)`, 48 ticks) and a speed a second, its doc comment citing the design location. The Director then
    re-blesses the golden replays, giving the data diff as the reason.
-3. **Drop it from your directory.** The file now matches the built-in data, and the top bar no longer counts it.
+3. **Drop it from your directory.** The file matches the built-in data, and the top bar doesn't count it.
