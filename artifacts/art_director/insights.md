@@ -188,9 +188,10 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 - **The Militant's rifle stays as painted** (the user, 2026-12-23, seeing the welded scrap receiver painted in: "The welded rifle doesn't look great / The previous one looked better"). The rework was my proposal, because the painted rifle reads as a well-known real rifle. Approving a change at the views stage doesn't settle it: judge it again once it's painted in the concept.
 
 - **Telling the Syndicate infantry apart by their backs** (the user, 2026-12-23). The shared body, head and twin-cell pack made the Grenadier and the Agent alike at 1080p, and a forearm shell bracer didn't fix it (both review rounds). The pack is the strongest mark at game size, so each unit gets its own:
-  - **Grenadier:** a tall shell hopper with a feed chute (GP2).
-  - **Agent:** an open container behind the pack over the left shoulder (empty, crystals or a Supply).
-  - **Guard:** a heavier power pack, for his bulk and slower walk.
+  - **Grenadier:** a shell hopper with a feed chute, clipped onto the back of the power pack (the user, 2026-12-23: "should also be clipped on behind the battery pack").
+  - **Agent:** a big crystal canister clipped onto the back of the power pack, emptied from one end into the hatch with both hands. It is designed on its own first.
+  - **Guard:** a heavier power pack, twice as thick (GU-P3), for his bulk and slower walk.
+  - **Shared rule:** every Syndicate power pack keeps its cells, and the unit's own kit clips onto its back.
 - **Never name the Shadebringer's reference aircraft in a prompt** (0920 names a real bomber's nose for the cab). Describe it instead: an enclosed cab, windows set into the body's skin, no canopy.
 
 - **A new or changed design goes through orthographic views before Blender** (the user, 2026-12-23, after five model rounds of the painting's head missed it: "It looks like the agents are struggling to replicate the shape in blender that seems obvious to me from just looking at the image"). Don't skip the views step, even when the change looks small, such as a part redone after a painting.
