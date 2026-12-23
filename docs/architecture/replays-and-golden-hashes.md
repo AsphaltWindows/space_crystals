@@ -213,9 +213,8 @@ as its error.
   the tick after the second launch it is sent back to the rally point and drives off while the missile flies, which then
   brings the Deployment Center down; every hit of the game is the Hand of Heaven's on it. In `cults_prayer_mobile` (to
   1:54, on an open test map) a Prayer-mobile casts Inspire at tick 1601, its 75 energy reached, by four Recruits as
-  they
-  set off for player 2's Temple: they walk 2.5 su a tick and punch it every 19 ticks while it lasts (10 s); another
-  casts Suppress at tick 3201 over a fight between three of player 1's Militants and six
+  they set off for player 2's Temple: they walk 5.625 su a tick and punch it every 19 ticks while it lasts (10 s);
+  another casts Suppress at tick 3201 over a fight between three of player 1's Militants and six
   of player 2's Recruits charging them: the Militants and the Recruits in its arc, of both players, land no hit from 4
   ticks after the cast (a punch already under way, `BLOW`) to the end of its 4 s, and fight on after. In
   `syndicate_vehicles` (to 1:40.3, on an open test map, debug commands on for player 1's Tier 2 and its 625 Space
@@ -276,13 +275,13 @@ as its error.
   slowed; B drives into the Tunnel laying, its Sludge switched off as it goes in, and A after it, slowed by B's trail;
   the Vault refills both tanks at once, 10 a second, until both are full (`during`: every new patch at its layer's
   trail
-  point, none on the ground past 10 s). In `syndicate_transport` (to 1:37.6, on an open test map, debug commands for
+  point, none on the ground past 10 s). In `syndicate_transport` (to 1:36.8, on an open test map, debug commands for
   player 1's Tier 2 and its 200 Space Crystals, auto-targeting off) a finished Vehicle Assembly trains a Subterranean
   Transport behind a finished Forge, inside the network in tick 801; ejected, it takes four Guards aboard one by one,
   drives through a line of three of the GDO's Peacekeepers on Hold, crushing each, and its Unload All, queued after the
   move, puts the four out round it in one tick; two board it again, it drives into the Tunnel with them (`during`: the
   EjectMenu lists it alone) and is ejected again, loaded, once its transit delay is over; six Peacekeepers kill it in
-  tick 2799, and its two passengers die with it, in its tick, where it was (`expect`: player 1's Tunnel Space in use 4,
+  tick 2773, and its two passengers die with it, in its tick, where it was (`expect`: player 1's Tunnel Space in use 4,
   then 7 from the Train on, then 2, the two Guards left). In `gdo_airlift` (to 1:21, on an open test map, auto-targeting
   off) four of the GDO's Peacekeepers sent onto a hovering Supply Chopper make it land where it hovers (tick 34), board
   in ticks 35 and 37 and see it take off by itself in tick 37; an Unload All at a point across the map (tick 800) flies

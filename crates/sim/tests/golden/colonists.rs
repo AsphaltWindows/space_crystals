@@ -1483,13 +1483,17 @@ pub(crate) fn carrier() -> Game {
                     );
                 }
                 // Boarding: Talons A and B Enter it, and the two produced with the rally on it fly to it: 15, 6, 7, 16.
-                // The Raptor, idle far to the east, comes into the Carrier's sight as the Carrier moves east; the first
-                // stream, launched at it from tick 3820, takes 112.25 of its 125 HP (the hits of its 17 missiles) and
-                // leaves it at 12.75 (checked below). At the Enter (tick 4500) all four board on reaching the Carrier
-                // (`factions/colonists/units/carrier.md > Carrying Talons`), each once, in the order they arrive: 6
-                // and 7,
-                // 70 to 110 su from it, in the tick of the order, then 15 and 16, 165 and 280 su from it at the Talons'
-                // 2 su a tick, 74 and 133 ticks on: 4574 and 4633.
+                // Its Attack on the Dragonfly over by tick 140, Talon 6, idle at (1351, 589), engages the Raptor,
+                // 480 su off and inside its acquisition reach, 9 grid units (its SightRange of 10 less 1:
+                // `systems/controls/behaviors.md > Active during Idle`), and hits it in ticks 165 and 217, the second
+                // as its leash takes it back: 8.75 from behind and 7 from its side (a Talon's 8 less the Raptor's
+                // PointArmor 1, `systems/combat.md > DirectionalArmor`), from its 130 HP to 114.25. The Raptor, idle
+                // far to the east, comes into the Carrier's sight as the Carrier moves east; the first stream, launched
+                // at it from tick 3820, takes 101.5 more (its Talons' 15 hits: 11 of 7, 3 of 5.25 from its front and 1
+                // of 8.75) and leaves it at 12.75 (checked below). At the Enter (tick 4500) all four board on reaching
+                // the Carrier (`factions/colonists/units/carrier.md > Carrying Talons`), each once, in the order they
+                // arrive: 6 and 7, 70 to 110 su from it, in the tick of the order, then 15 and 16, 165 and 280 su from
+                // it, 74 and 133 ticks on: 4574 and 4633.
                 let boarded = [
                     (2722, 15),
                     (2904, 6),
@@ -1517,11 +1521,9 @@ pub(crate) fn carrier() -> Game {
                 // The launches (`... > Launch Talons`): on the Raptor, every Talon in a stream, one per
                 // `launch_interval` of 0.5 s, the Charged ones overcharged; on the Peacekeeper, the same stream in the
                 // order they boarded, 6 the only one Charged by then (4755, 256 ticks after it boarded). The
-                // Peacekeeper
-                // walks to the Carrier's sight in tick 4670 and into it by tick 4848, 1.8 to 7.2 su a tick in its
-                // strides, and turns off east there; Talons launched at it carry its sight, so its walk off doesn't
-                // stop
-                // the stream (the Talons' sight, 10 grid units, reaches farther than the Carrier's, 9).
+                // Peacekeeper walks to the Carrier's sight in tick 4670 and into it by tick 4848, 1.8 to 7.2 su a tick
+                // in its strides, and turns off east there; Talons launched at it carry its sight, so its walk off
+                // doesn't stop the stream (the Talons' sight, 10 grid units, reaches farther than the Carrier's, 9).
                 let (stream, gap) = (secs(119.375), secs(0.5));
                 let second = secs(152.1875);
                 let launched = [

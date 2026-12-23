@@ -106,7 +106,7 @@ fn unit(sim: &Sim, id: ObjectId) -> Option<&sc_sim::Object> {
 /// the north. At [`ON`] both Shadebringers switch their Sludge on and drive east, laying their trails, side by side,
 /// one patch every 24 su; B switches its off at [`B_OFF`], and A's tank is empty at [`A_EMPTY`], its toggle off by
 /// itself. From [`GO`] the Peacekeepers walk south: the four crossing the trails hold the slow from the tick their
-/// centres are in a patch, walking 1.2 su a tick at most, 0.6 of their 2, until 2 s after they are out; the fifth,
+/// centres are in a patch, walking 2.7 su a tick at most, 0.6 of their 4.5, until 2 s after they are out; the fifth,
 /// away from the trails, never, and arrives first. At [`A_REVERSE`] A backs up over its own trail, slowed. At
 /// [`B_IN`] B switches its Sludge on again and drives into the Tunnel, laying a trail to it: as it goes in, the
 /// network switches it off. A has gone in before it, at [`A_IN`]. Inside, the Vault refills their tanks 10 a second,

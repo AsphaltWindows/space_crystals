@@ -9,7 +9,7 @@ use crate::math;
 use crate::movement::MoveCounters;
 use crate::movement::collide::World;
 use crate::movement::follow::step_unit;
-use crate::movement::space::{Body, Layer};
+use crate::movement::space::{Body, Layer, Oriented};
 use crate::mover::{MoveGoal, MoveStatus, Mover, Side, StepAside};
 const AVOID_COMMIT_TICKS: crate::units::Tick = crate::tuning::movement::BUILTIN.avoid_commit_ticks;
 use crate::units::Tick;
@@ -214,4 +214,49 @@ fn a_step_that_meets_a_unit_ends_there_and_the_other_side_is_taken() {
             end: None,
         })
     );
+}
+
+/// `systems/units.md > UnitCollision > Ground Collision`: the contact step is straight sideways from the unit's
+/// heading, and a vehicle drives backwards only when ordered to. A 72 × 48 hull (the Subterranean Transport's) facing
+/// 110°, its front right corner 0.64 su from the east face of a Guard standing to its west, steers due west, square to
+/// its heading, at a waypoint beside it: the face it meets lies 20° off its heading. A step along that face to the side
+/// of the Guard's middle it is on, north, would carry it back the way it came by its extent along the face, 84 su
+/// (twice 36 sin 110° + 24 |cos 110°|): it takes none, and its move ends at contact.
+#[test]
+fn a_turned_silhouette_takes_no_step_along_a_face_that_lies_along_its_heading() {
+    let facing = 110f32.to_radians();
+    let oriented = Oriented::facing(Vec2::new(36.0, 24.0), facing);
+    let pos = Vec2::new(200.0, 200.0);
+    // Its westmost corner, at x = 200 − 36 |cos 110°| − 24 sin 110° and y = 200 + 36 sin 110° + 24 cos 110° (225.6).
+    let corner_x = pos.x - 36.0 * math::cos(facing).abs() - 24.0 * math::sin(facing);
+    let guard = standing(2, Vec2::new(corner_x - 0.64 - HALF, 230.0));
+    let hull = Body {
+        half: oriented.bound_half(),
+        oriented: Some(oriented),
+        stationary: false,
+        ..standing(1, pos)
+    };
+    let bodies = [hull, guard];
+    let mut layer = Layer::default();
+    layer.reset(16, 12);
+    for (index, b) in bodies.iter().enumerate() {
+        layer.insert(index as u32, b.pos, b.half, b.kinds());
+    }
+    let (mut lanes, mut counters) = (Vec::new(), MoveCounters::default());
+    let mut world = World {
+        grid: None,
+        layer: Some(&layer),
+        bodies: &bodies,
+        me: 0,
+        contact: ContactStep::Sideways,
+        door: None,
+        lanes: &mut lanes,
+        counters: &mut counters,
+        mine: bodies[0],
+    };
+    let mut mover = Mover::default();
+    let d = Vec2::new(-2.25, 0.0);
+    let moved = world.resolve_for(pos, d, d.length(), None, &mut mover, 100, &mut Vec::new(), true, false);
+    assert_eq!((mover.step_aside, moved.aside, moved.blocker), (None, false, Some(1)));
+    assert_eq!(moved.pos.y, pos.y, "{moved:?}: nothing along the face");
 }
