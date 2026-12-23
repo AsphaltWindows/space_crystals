@@ -3384,3 +3384,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0973: Warden 175 SC + 75 Alloys; Heavy Portal Lancer price fixed (175).
 - 2026-12-24 0974: Warden 50 Alloys (replaces 75).
 - 2026-12-24 0975: Lancer crystals only; overview Alloys wording clarified.
+- 2026-12-24 0976: Warden build 20 s.
