@@ -44,7 +44,7 @@ colonist_body, colonist_helmet and their own parts directly), and in the live sc
 `cmp:` set, so a call there would finish every component built in that scene. Note: the assets' model.py files still
 call the old kit (legionnaire.build, colonists.slinger, colonists.psion), which make M inside; the call goes in
 whichever builder the assets use when they move onto the components. COLONIST is approved (the Legionnaire),
-PSION too (the user, 2026-12-22: the Psion's render stage), and SLINGER (the user, 2026-12-23: the Slinger's render
+PSION too (the user, 2026-12-22: the Psion's render stage), and SLINGER (the user, 2026-12-22: the Slinger's render
 stage, with the reworked launcher aimed up and seated on the shoulder).
 """
 import math
