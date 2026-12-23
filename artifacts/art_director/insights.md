@@ -187,6 +187,12 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 
 - **The Militant's rifle stays as painted** (the user, 2026-12-23, seeing the welded scrap receiver painted in: "The welded rifle doesn't look great / The previous one looked better"). The rework was my proposal, because the painted rifle reads as a well-known real rifle. Approving a change at the views stage doesn't settle it: judge it again once it's painted in the concept.
 
+- **Telling the Syndicate infantry apart by their backs** (the user, 2026-12-23). The shared body, head and twin-cell pack made the Grenadier and the Agent alike at 1080p, and a forearm shell bracer didn't fix it (both review rounds). The pack is the strongest mark at game size, so each unit gets its own:
+  - **Grenadier:** a tall shell hopper with a feed chute (GP2).
+  - **Agent:** an open container behind the pack over the left shoulder (empty, crystals or a Supply).
+  - **Guard:** a heavier power pack, for his bulk and slower walk.
+- **Never name the Shadebringer's reference aircraft in a prompt** (0920 names a real bomber's nose for the cab). Describe it instead: an enclosed cab, windows set into the body's skin, no canopy.
+
 ## Provisional stage (look development only, until the asset contract exists)
 
 `art/studies/0001_faction_identity/stage.py`:
