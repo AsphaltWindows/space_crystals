@@ -1,7 +1,7 @@
 # Q0321 — Rejoin further ahead: how far ahead, and which line must be clear (a proposal)
 
 - **Date**: 2026-12-22T18:51:00Z
-- **Blocking**: no. Proceeding on the proposal below.
+- **Blocking**: no. Answered by 0892 (the proposal accepted).
 - **Docs**: `systems/controls/command_behaviors.md > MovingToLocation > Algorithm` (deviation rules: Two kinds of
   re-path, Small (rejoin), Lane shifts, Large)
 

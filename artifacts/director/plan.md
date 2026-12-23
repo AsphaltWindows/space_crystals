@@ -5230,5 +5230,10 @@ Last triaged: 0610.
 | 0889 **Assault Bike armour 0** | **queued** in **LV1** (triaged 2026-12-22): PointArmor 1 → 0; a Seeker's bullet does the full 5 to a Bike | none |
 | 0890 **Light vehicles' FullArmor written out by the area rule** | **nothing to build beyond FA1** (triaged 2026-12-22): FullArmor is computed from the rule; its check (a blast wholly covering a Seeker reduced by about 9.22) **queued** in **VS1b**, with the vehicles' silhouettes | none |
 | 0891 **Looks for the four light vehicles** | **noted, nothing to build** (triaged 2026-12-22): looks only, for the Art Director's briefs; the footprints are 0861 to 0863's (VS1) | none |
+| 0892 **The rejoin point: 2 grid units along the route, chosen once, the centre's line** | **in progress** in **ST3** (triaged 2026-12-23): answers Q0321, the proposal as ST3 builds it; its checks (a shallow merge about 2 grid units on with no search; crowds against walls re-path far less: ST3's perf before and after) | none |
+| 0893 **Assault Bike look: the mortar in front on one side, a screen on the handlebars** | **noted, nothing to build** (triaged 2026-12-23): look only, the Art Director's | none |
+| 0894 **Lancer look: perimeter thrusters, cockpit over the wing split, the beam beneath it** | **noted, nothing to build** (triaged 2026-12-23): look only; the beam's origin under the cockpit for the client's beam when the Lancer's sprite comes (its hand-off) | none |
+| 0895 **Lancer look: two forward wings confirmed** | **noted, nothing to build** (triaged 2026-12-23): look only | none |
+| 0896 **Seeker look: the shooter works a machine gun** | **noted, nothing to build** (triaged 2026-12-23): look only; its play stats unchanged | none |
 | 0014 GDO Airfield and aircraft | **done** (audit 2026-12-12: M6-GH1 `0cf082c4`; `tests/airfield`). Was: queued (Later: air) | |
 | Q0315 | Re-planning on deviation: the tolerance (8 su) and the small/large boundary (2 GU, or terrain or a structure in the way): a proposal, as 0842 asked | no: ST2 proceeds on the proposal | **open** | answered by 0849 (the proposal, the boundary at 1 GU, 64 su; in **ST2**) |
