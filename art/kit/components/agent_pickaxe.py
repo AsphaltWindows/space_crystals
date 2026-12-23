@@ -50,6 +50,30 @@ For the assembly: keep the head's plane upright (rolled 0 deg about the haft, th
 as the haft allows). Rolled 10 deg either way, the upper tip's last pixel stands apart at 157.5 and 225 deg (the Fable
 review); upright, the pick is one piece in all 16 facings at all 16 offsets.
 
+The light strip (the user, 2026-12-23: P2, "P2 I think", after "Maybe pickaxe can also have its lights a little
+brighter or another light alongside the handle"; the variants on the Agent at the 40-degree grip, scratch
+agent_unit/pick_lights.jpg): not in the approved views, an addition of the user's for telling the Agent's weapon apart
+at game size. An amber strip set into the haft on both faces toward +-Y (the windows' sides), from 0.25 su below the
+head's ring (x 9.37) for half the haft's length (STRIP_LEN of the cap's end to the socket: 4.64 su) toward the grip,
+its lower end at x 4.73. Its place assumes agent_unit's `grip` hold (GRIP = 40 there: the fist's middle 2.0 su from
+the butt, the strip's end 2.7 su above it), not this module's GRIP (3.8, the shoulder hold's: the fist would cover the
+strip's end): the strip at least 1.397 su from the glove (run frame 5; its channel 1.30), the holster 1.7.
+P2 (STRIP_FORM 'P2'): the strip 0.36 su across the face, its ends rounded over half that, standing
+0.03 su proud of the haft, in a dark channel (`dark`) 0.10 su wider on every side, 0.01 proud. 'P2 wide' (STRIP_FORM 'P2 wide', the default; the Opus
+review, 2026-12-23): 0.36 su is under the 0.5 su floor (0.72 px in the 128 set), and where the
+haft lies diagonally the strip's amber breaks at 128 into 2-4 dashes that change from one run frame to the next
+(facing 2; at 1440p and 4K); P2 wide makes it 0.50 across, its border 0.07, the same length, place and glow: fewer
+dashes (facing 2, frames 1-9: 1 4 1 1 1 3 1 1 2 pieces at 128, P2 wide 1 3 1 1 1 2 1 1 1) and more amber.
+Its glow the cells' (`agent_pickaxe_strip`: the cell's material, its own copy, at the same strength, STRIP_GLOW 1.0);
+the cells stay as approved.
+At the game's size (the render tool's projection, the 64 set the mean of 16 sub-pixel offsets) P2 adds 19.3 amber
+pixels over the 16 facings in the idle and 22.8 in run frame 3 (P2 wide 28.0 and 33.0; the 128 set 74 and 86, P2
+wide 95 and 106). At 64 it reads as a short line only in facings 0-1 and 14-15, as 1-3 specks in 2-3 and 6-8, and
+not at all where it is edge-on or behind him (4-5, 9-12); in facings 13-15 it joins the hub's side cell in one amber
+run. Between neighbouring facings it fades; between run frames it pops: behind his legs in facings 6-12 it shows in
+some frames and not others (facing 9: two frames on, two off, twice a stride), real occlusion, and the dashes above
+move. One piece at 64 as before.
+
 The pick's own frame: origin at the butt's end on the haft's axis, +X along the haft toward the head, +Z the side the
 upper point rises toward, +Y = Z x X (the head's left side, looking along the haft); base su (the Syndicate's, scale
 1.0). GRIP is where the right fist closes round the haft (near the butt, as painted), HUB the hub's centre (the kit's
@@ -94,18 +118,30 @@ BOSS_FACE = (0.46, 0.36)          # the end face's half width (across, Y: the he
 BLOCK = (-0.50, 0.55)             # the central block's ends, from the hub's centre (the views' scale)
 WIN_X = sum(BLOCK) / 2            # the window's and cell's middle: the block's face's (the views': 0.07 toward the end)
 
+# the light strip on the haft's two faces (the user, 2026-12-23: P2)
+STRIP_LEN = 0.5                   # its length, a share of the haft's (the cap's end to the socket); its place
+                                  # assumes agent_unit's `grip` hold (the fist 2.0 su from the butt), not GRIP
+STRIP_BELOW = 0.25                # its upper end below the head's ring
+STRIP_FORMS = {'P2': (0.36, 0.10),         # the lit strip's width across the face and its dark channel's border:
+               'P2 wide': (0.50, 0.07)}    # P2 as chosen; P2 wide, the 0.5 su floor (the Opus review, 2026-12-23)
+STRIP_FORM = 'P2 wide'            # the form built: the user, shown both running, "Not sure. Both seem fine"
+                                  # (2026-12-23), so the one that meets the 0.5 su floor
+STRIP_PROUD, CHANNEL_PROUD = 0.032, 0.012   # their outer faces over the haft's radius
+STRIP_GLOW = 1.0                  # its glow's strength (the cells': 1.0)
+
 BUTT = (0.0, 0.0, 0.0)
-GRIP = (3.8, 0.0, 0.0)            # the right fist's middle, round the haft, near the butt (the painting)
+GRIP = (3.8, 0.0, 0.0)            # the right fist's middle in the shoulder hold (the painting; agent_unit's
+                                  # superseded `hold_pick`); the grip hold puts it 2.0 su from the butt
 HUB = (11.24, 0.0, 0.0)           # the hub's centre: the head's middle, on the haft's axis
 LENGTH = HUB[0] + BOSS_END * HUB_SCALE      # the butt's end to the head's end: 12.25 (the views: 12.05)
 VIEW_TIP = (10.35, 0.0, 3.53)     # the upper point's tip in the views
 TIP_UP = tuple(h + HUB_SCALE * (t - h) for h, t in zip(HUB, VIEW_TIP))         # (10.13, 0, 4.41)
 TIP_DOWN = (TIP_UP[0], 0.0, -TIP_UP[2])
 
-HAFT, CAP, STEEL, EDGE, POINT_SLOT, RIDGE, CELL, GLOW, DARK, POINT_DARK = range(10)
+HAFT, CAP, STEEL, EDGE, POINT_SLOT, RIDGE, CELL, GLOW, DARK, POINT_DARK, STRIP_SLOT = range(11)
 SLOTS = ('agent_pickaxe_haft', 'agent_pickaxe_cap', 'agent_pickaxe_hub', 'agent_pickaxe_hub_edge',
          'agent_pickaxe_point', 'agent_pickaxe_ridge', 'agent_pickaxe_cell', 'amber_dim', 'dark',
-         'agent_pickaxe_point_dark')
+         'agent_pickaxe_point_dark', 'agent_pickaxe_strip')
 
 # The upper point, measured on the side views (both sides, both points, the lower mirrored) and its thickness on the
 # end views: (z, its inner edge's x (toward the grip), its outer edge's x, its thickness across y), base su.
@@ -359,22 +395,72 @@ def head():
     return bm
 
 
+def strip(x0, x1, w, r_out, r_in, slot, side, segs=6, ends=4):
+    """A curved strip on the haft's face toward +-Y (`side`): an arc shell between the radii r_in and r_out, w wide
+    across the face, from x0 to x1 along the haft, its ends rounded (the width easing to nothing over w/2). Smooth,
+    closed."""
+    bm = bmesh.new()
+    hw = w / 2
+    xs = [x0 + hw * (1 - math.cos(math.pi / 2 * k / ends)) for k in range(ends)]
+    xs += [x1 - hw * (1 - math.cos(math.pi / 2 * k / ends)) for k in range(ends - 1, -1, -1)]
+    rows = []
+    for x in xs:
+        d = min(x - x0, x1 - x, hw)
+        h = max(hw * math.sqrt(max(0.0, 1 - ((hw - d) / hw) ** 2)), 0.02)
+        row = []
+        for r in (r_out, r_in):
+            a = h / r
+            ts = [a * (2 * j / segs - 1) for j in range(segs + 1)]
+            row.append([bm.verts.new((x, side * r * math.cos(t), r * math.sin(t))) for t in ts])
+        rows.append(row)
+    for ra, rb in zip(rows, rows[1:]):
+        for k in (0, 1):
+            for j in range(segs):
+                bm.faces.new((ra[k][j], ra[k][j + 1], rb[k][j + 1], rb[k][j]))
+        for j in (0, segs):
+            bm.faces.new((ra[0][j], rb[0][j], rb[1][j], ra[1][j]))
+    for row in (rows[0], rows[-1]):
+        for j in range(segs):
+            bm.faces.new((row[0][j], row[0][j + 1], row[1][j + 1], row[1][j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        f.material_index = slot
+        f.smooth = True
+    return bm
+
+
+def strips():
+    """The light strip on both faces (+-Y): the lit strip (STRIP_SLOT) in its dark channel (DARK), its border wider
+    all round (STRIP_FORMS[STRIP_FORM]: the strip's width and the border), from STRIP_BELOW under the head's ring
+    STRIP_LEN of the haft toward the grip."""
+    w, edge = STRIP_FORMS[STRIP_FORM]
+    x_sock = HUB[0] - 1.01 * HUB_SCALE            # where the haft enters the socket block
+    x1 = x_sock - 0.36 - STRIP_BELOW              # the ring's lower end, less STRIP_BELOW
+    x0 = x1 - STRIP_LEN * (x_sock - 0.70)         # the cap's end (0.70) to the socket
+    out = []
+    for side in (1, -1):
+        out.append(strip(x0 - edge, x1 + edge, w + 2 * edge, HAFT_R + CHANNEL_PROUD,
+                         HAFT_R - 0.06, DARK, side))
+        out.append(strip(x0, x1, w, HAFT_R + STRIP_PROUD, HAFT_R - 0.04, STRIP_SLOT, side))
+    return out
+
+
 def parts():
-    """The whole pick, one BMesh in its own frame (base su), its faces' slots set (HAFT ... POINT_DARK, in SLOTS'
+    """The whole pick, one BMesh in its own frame (base su), its faces' slots set (HAFT ... STRIP_SLOT, in SLOTS'
     order) and their smooth flags."""
     x_sock = HUB[0] - 1.01 * HUB_SCALE            # where the haft enters the socket block
     return merge(
         rod(0.0, 0.74, CAP_R, CAP, c0=0.09, c1=0.05),                         # the butt's cap
         rod(0.70, x_sock + 0.15, HAFT_R, HAFT),                               # the haft
         rod(x_sock - 0.36, x_sock + 0.02, RING_R, CAP, c0=0.06, c1=0.04),     # the ring at the head
-        head())
+        head(), *strips())                                                    # the light strip, both faces
 
 
-def _cell_material(name):
+def _cell_material(name, strength=1.0):
     """The cell's glow (as the kit's lights: to the camera its colour as it is, to every other ray black, so it lights
     nothing): hottest (CELL_HOT) along the line where the pill faces the camera and up, turning to `amber`
     (CELL_AMBER) and toward its outline to `amber_dim` (CELL_DIM): a soft lit core along its top, a round pill
-    rather than a flat tile."""
+    rather than a flat tile. `strength`: the emission's (the cells' 1.0)."""
     import bpy
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -406,7 +492,7 @@ def _cell_material(name):
         el.position, el.color = at, geo.lin(colour)
     nt.links.new(t.outputs['Value'], ramp.inputs['Fac'])
     emit = nt.nodes.new('ShaderNodeEmission')
-    emit.inputs['Strength'].default_value = 1.0
+    emit.inputs['Strength'].default_value = strength
     nt.links.new(ramp.outputs['Color'], emit.inputs['Color'])
     mix = nt.nodes.new('ShaderNodeMixShader')
     nt.links.new(path.outputs['Is Camera Ray'], mix.inputs['Fac'])
@@ -454,7 +540,8 @@ def materials():
     glossy `haft` reads near-white at native size from the front) and its cap's and ring's worn steel (the kit's
     `haft_cap` lands at 160-170 sRGB at native size), both brushed (`_worn`); the hub's faces (the faction's
     `frame`, copied to carry the same wear) and its chamfers' worn steel; the points' three: the dark polished flats,
-    the lighter bevels and the matte bright crease and edge; and the cell's glow."""
+    the lighter bevels and the matte bright crease and edge; the cell's glow; and the light strip's, the cell's
+    material made again for it (STRIP_GLOW, the cells' strength), so either can change alone."""
     def steel(key, spec):
         return geo.material(key, spec[0], rough=spec[1], metal=spec[2])
     return {'agent_pickaxe_haft': _worn('agent_pickaxe_haft', HAFT_STEEL),
@@ -464,7 +551,8 @@ def materials():
             'agent_pickaxe_point': steel('agent_pickaxe_point', POINT_STEEL),
             'agent_pickaxe_point_dark': steel('agent_pickaxe_point_dark', POINT_DARK_STEEL),
             'agent_pickaxe_ridge': steel('agent_pickaxe_ridge', RIDGE_STEEL),
-            'agent_pickaxe_cell': _cell_material('agent_pickaxe_cell')}
+            'agent_pickaxe_cell': _cell_material('agent_pickaxe_cell'),
+            'agent_pickaxe_strip': _cell_material('agent_pickaxe_strip', STRIP_GLOW)}
 
 
 def pickaxe(sk, M, frame=None, name='agent_pickaxe'):
@@ -472,8 +560,8 @@ def pickaxe(sk, M, frame=None, name='agent_pickaxe'):
     units; returns its object (not yet hung on a joint). `M` must hold the faction's materials and this module's
     `materials()`. The slots (SLOTS): the haft and its worn cap and ring, the hub (the faction's `frame`, worn) with
     its chamfers in a worn steel, the points' bevels and their crease and edge, the cell's glow,
-    `amber_dim` for the window's lit walls and rim and the cell's tips, `dark` for the window's floor, and the points'
-    dark flats."""
+    `amber_dim` for the window's lit walls and rim and the cell's tips, `dark` for the window's floor and the strip's
+    channel, the points' dark flats, and the light strip's glow."""
     import bpy
     U = sk.u
     bm = parts()
