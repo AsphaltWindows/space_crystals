@@ -3327,3 +3327,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-23 0921: Shadebringer movement: 240 su/s (halfway 192–288), 0.8 s up, 0.5 s stop, reverse 160 in 0.5 s, radius 128. New units.md section Non-treaded vehicle relationships. Open: trail drain per frame (user: parked = refresh 1 GU-worth per frame, 20/s both = 32 GU-worth; moving adds per distance), not written yet.
 - 2026-12-23 0922: Refract cancels toggles confirmed by the user (was designer reading). Q0333 arrived (3/30 hatch layouts lock up), noted.
 - 2026-12-23 0923: Shadebringer trail laid every frame; drain = per grid-unit-worth laid (refresh + distance), 12.5/s per toggle parked (25 both). Asked whether cheap; user raised from 10.
+- 2026-12-23 Q0333 answered (0924): 3/30 hatch lock-ups accepted (oversaturating close patches; 3 Agents saturate; Tunnel can stand 2–3 GU away). Loose end: Agent income table uses old speed.
