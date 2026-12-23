@@ -5235,5 +5235,6 @@ Last triaged: 0610.
 | 0894 **Lancer look: perimeter thrusters, cockpit over the wing split, the beam beneath it** | **noted, nothing to build** (triaged 2026-12-23): look only; the beam's origin under the cockpit for the client's beam when the Lancer's sprite comes (its hand-off) | none |
 | 0895 **Lancer look: two forward wings confirmed** | **noted, nothing to build** (triaged 2026-12-23): look only | none |
 | 0896 **Seeker look: the shooter works a machine gun** | **noted, nothing to build** (triaged 2026-12-23): look only; its play stats unchanged | none |
+| 0897 **Raptor look: a box-of-tubes launcher** | **noted, nothing to build** (triaged 2026-12-23): look only | none |
 | 0014 GDO Airfield and aircraft | **done** (audit 2026-12-12: M6-GH1 `0cf082c4`; `tests/airfield`). Was: queued (Later: air) | |
 | Q0315 | Re-planning on deviation: the tolerance (8 su) and the small/large boundary (2 GU, or terrain or a structure in the way): a proposal, as 0842 asked | no: ST2 proceeds on the proposal | **open** | answered by 0849 (the proposal, the boundary at 1 GU, 64 su; in **ST2**) |
