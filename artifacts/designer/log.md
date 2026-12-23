@@ -3346,3 +3346,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-23 0939: Twister 104x60, 175 HP, PointArmor 1.
 - 2026-12-23 0940: Twister sight 6 kept, range 6 at start, Barrel Weapons +2.
 - 2026-12-23 Twister Vehicle Plating +1 kept (0940 updated).
+- 2026-12-23 0941: Twister Barrel Weapons +1 (replaces +2 of 0940).
