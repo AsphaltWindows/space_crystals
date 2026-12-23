@@ -145,6 +145,24 @@ fn unit_tick(
     mover: &mut Mover,
     tick: Tick,
 ) -> bool {
+    unit_tick_with(movement, Terms::default(), grid, counters, pos, facing, mover, tick)
+}
+
+/// [`unit_tick`] with the tick's `terms`.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the unit's state, split into the borrows the step holds"
+)]
+fn unit_tick_with(
+    movement: &MovementAttrs,
+    terms: Terms,
+    grid: &crate::nav::NavGrid,
+    counters: &mut MoveCounters,
+    pos: &mut Vec2,
+    facing: &mut f32,
+    mover: &mut Mover,
+    tick: Tick,
+) -> bool {
     let bodies = [Body {
         id: ObjectId(1),
         owner: None,
@@ -181,7 +199,7 @@ fn unit_tick(
         &mut 0.0,
         mover,
         movement,
-        Terms::default(),
+        terms,
         &mut world,
         &mut Vec::new(),
         &mut Vec::new(),
@@ -604,4 +622,93 @@ fn a_hand_of_heaven_drives_the_arc_of_its_turn_within_the_sagitta_of_its_waypoin
         (stray - sagitta).abs() < 0.1,
         "it strays {stray} su from its chords, its arc {sagitta} su: {legs:?}"
     );
+}
+
+/// A Bike driving east at 0.39 su a tick, its goal 0.39 su ahead and 0.005 su to its right, inside its turning circle,
+/// as a Bike repositioning to shell a spot comes to its firing position. The goal lies within the step that lands it
+/// there, so it lands on it in this tick, its heading turned by no more than that step allows on its
+/// MinimumTurnRadius, rather than driving on to loop round to it (`systems/units.md > Ground Collision`).
+#[test]
+fn a_bike_a_hair_short_of_its_goal_inside_its_turning_circle_lands_on_it_without_a_loop() {
+    let map = Map::from_ascii(&vec![".".repeat(24); 16].join("\n")).unwrap();
+    let nav = Nav::build(&map, &[], &[(NavClass::Ground, 1)], NavRules::default());
+    let grid = nav.grid(NavClass::Ground, 1).unwrap();
+    let (radius, start) = (bike_radius(), Vec2::splat(3.5 * SU_PER_GU));
+    let goal = start + Vec2::new(0.39, 0.005);
+    // Facing east, the circle it turns on towards its right has its centre `radius` south of it.
+    assert!(
+        goal.distance(start + Vec2::Y * radius) < radius,
+        "the goal lies inside its turning circle"
+    );
+    let mut mover = Mover::default();
+    mover.go_to(MoveGoal::Point(goal), None, 1);
+    mover.follow(vec![start, goal], goal, 0);
+    let speed = start.distance(goal);
+    mover.momentum = Vec2::X * speed;
+    let (mut pos, mut facing) = (start, 0.0);
+    let mut counters = MoveCounters::default();
+    let failed = bike_tick(grid, &mut counters, &mut pos, &mut facing, &mut mover, 1);
+    assert!(!failed && mover.status == MoveStatus::Arrived, "it arrived: {mover:?}");
+    assert_eq!(pos, goal, "on its goal");
+    assert!(
+        facing.abs() <= speed / radius + 1e-6,
+        "its heading turned by {facing} rad, at most {} rad",
+        speed / radius
+    );
+}
+
+/// A Hand of Heaven braked by its behaviour on the arc of its turn, as Pursuit braking brakes a chaser on its planned
+/// route (`Terms::brakes`; `systems/controls/command_behaviors.md > AttackingObject`, Pursuit braking). A
+/// SpeedTurnRadiusMovement unit may turn as it stops, by its turning law at its speed (`systems/combat.md >
+/// LocomotionOrientationConstraints[SpeedTurnRadiusMovement]`), so it steers on along its turn, at no more than the
+/// speed a tick's braking leaves it. From the tick its heading first turns at the right angle's corner, it brakes
+/// every tick: its speed falls in each, and its heading turns on as it moves, until it is at rest.
+#[test]
+fn a_hand_of_heaven_braking_on_the_arc_of_its_turn_turns_along_it_as_it_brakes() {
+    const TICKS: Tick = 600;
+    let movement = ObjectKind::HandOfHeaven.def().unit.as_ref().expect("a unit").movement;
+    let map = Map::from_ascii(&vec![".".repeat(24); 16].join("\n")).unwrap();
+    let nav = Nav::build(&map, &[], &[(NavClass::Ground, 1)], NavRules::default());
+    let grid = nav.grid(NavClass::Ground, 1).unwrap();
+    let path = right_angle();
+    let end = path[2];
+    let mut mover = Mover::default();
+    mover.go_to(MoveGoal::Point(end), None, 1);
+    mover.follow(path.to_vec(), end, 0);
+    let (mut pos, mut facing) = (path[0], 0.0);
+    let mut counters = MoveCounters::default();
+    let (mut braking, mut turned) = (false, 0);
+    for tick in 1..=TICKS {
+        let terms = Terms {
+            brakes: braking,
+            ..Terms::default()
+        };
+        let (speed, heading) = (mover.momentum.length(), facing);
+        let failed = unit_tick_with(
+            &movement,
+            terms,
+            grid,
+            &mut counters,
+            &mut pos,
+            &mut facing,
+            &mut mover,
+            tick,
+        );
+        assert!(!failed && mover.status == MoveStatus::Moving, "tick {tick}: {mover:?}");
+        if !braking {
+            braking = facing != heading;
+            continue;
+        }
+        if mover.momentum == Vec2::ZERO {
+            assert!(turned > 1, "its heading turned in {turned} of the ticks it braked in");
+            return;
+        }
+        let now = mover.momentum.length();
+        assert!(
+            now < speed,
+            "tick {tick}: braking, its speed fell from {speed} su a tick, to {now}"
+        );
+        turned += usize::from(facing != heading);
+    }
+    panic!("it came to rest braking within {TICKS} ticks: {mover:?}");
 }

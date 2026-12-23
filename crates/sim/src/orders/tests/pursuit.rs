@@ -2,15 +2,16 @@
 //! `orders::engage::close_in`): a turreted vehicle follows a target fleeing at half its top speed without stopping,
 //! its turret firing, a Lancer, a Demolisher and the Hand of Heaven among them, whose bases turn in place; against a
 //! standing target it stops a little inside its Range; infantry and a unit on Hold stop once in Range. A turret
-//! unit whose base turns in place turns its hull, standing, to a target in its Range out of its arc. The target is a
-//! Seeker of player 2 slowed by its `Mover::speed_factor`, its HP topped up each tick so that it lives through the
-//! chase; auto-targeting is off, so it doesn't fight back.
+//! unit whose base turns in place turns its hull, standing, to a target in its Range out of its arc. An Assault Bike
+//! braked on the arc of its turn brakes straight along its facing. The target is a Seeker of player 2 slowed by its
+//! `Mover::speed_factor`, its HP topped up each tick so that it lives through the chase; auto-targeting is off, so it
+//! doesn't fight back.
 
 use glam::Vec2;
 
 use crate::combat::AttackPhase;
 use crate::command::TickInputs;
-use crate::defs::{AttackAttrs, ObjectKind, UnitDef};
+use crate::defs::{AttackAttrs, MovementAttrs, ObjectKind, UnitDef};
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::mover::MoveGoal;
@@ -256,6 +257,62 @@ fn a_hover_follows_a_fleeing_target_without_stopping() {
 fn a_tracked_vehicle_follows_a_fleeing_target_without_stopping() {
     let chaser = ObjectKind::Demolisher;
     follows_from(chaser, range(chaser) - 16.0, Some(START + Vec2::new(700.0, 192.0)));
+}
+
+/// An Assault Bike braked by its behaviour on the arc of its turn, its `Mover::brake` set before each tick as
+/// `orders::engage::close_in` sets it. A FixedTurnRadiusMovement unit can't turn as it stops (`systems/combat.md >
+/// LocomotionOrientationConstraints[FixedTurnRadiusMovement]`): it brakes straight along its facing, its heading held,
+/// its speed falling in each tick until it is at rest, as `orders::engage::coast` predicts. Ordered to a point 320 su
+/// off and 0.6 rad off the way it faces, outside its turning circle, it turns onto its way on an arc; it brakes from
+/// the tick its heading turned in at more than two ticks' braking of speed, so that it brakes over several ticks.
+#[test]
+fn an_assault_bike_braked_on_the_arc_of_its_turn_brakes_straight_along_its_facing() {
+    let MovementAttrs::FixedTurnRadius {
+        deceleration: Some(deceleration),
+        ..
+    } = unit_def(ObjectKind::AssaultBike).movement
+    else {
+        panic!("the Assault Bike drives by FixedTurnRadiusMovement, braking by its Deceleration");
+    };
+    let mut t = ScenarioBuilder::new(&open()).start();
+    t.without_auto_targeting()
+        .spawn_unit_at(1, ObjectKind::AssaultBike, P1, START);
+    t.run_until(1);
+    let facing = |t: &TestSim| t.sim().object(CHASER).expect("the Bike").facing;
+    let to = START + Vec2::from_angle(facing(&t) + 0.6) * 320.0;
+    t.order_at(2, P1, &[CHASER], OrderKind::Move(Target::Point(to)), false);
+    let mut speed = 0.0;
+    while speed <= 2.0 * deceleration {
+        assert!(t.sim().tick() < 200, "it drove onto its arc\n{}", t.ascii(None));
+        let (pos, heading) = (t.pos(CHASER.0), facing(&t));
+        t.step();
+        let turned = facing(&t) != heading;
+        speed = if turned { t.pos(CHASER.0).distance(pos) } else { 0.0 };
+    }
+    let held = facing(&t);
+    for braked in 1..=20 {
+        let bike = t.sim_mut().object_mut(CHASER).expect("the Bike");
+        bike.mover.as_mut().expect("a unit").brake = true;
+        let pos = t.pos(CHASER.0);
+        t.step();
+        let step = t.pos(CHASER.0) - pos;
+        assert_eq!(facing(&t), held, "braking tick {braked}: its heading held");
+        if step == Vec2::ZERO {
+            assert!(braked > 2, "it braked over a few ticks, not {braked}");
+            return;
+        }
+        assert!(
+            step.length() < speed,
+            "braking tick {braked}: its speed fell from {speed} su a tick, to {}",
+            step.length()
+        );
+        assert!(
+            step.normalize().dot(Vec2::from_angle(held)) > 0.9999,
+            "braking tick {braked}: it moved {step} along its facing {held}"
+        );
+        speed = step.length();
+    }
+    panic!("it came to rest braking within 20 ticks");
 }
 
 /// `chaser` attacking a standing prey `centres` space units away in its Range beyond its MinRange, but 135° off its

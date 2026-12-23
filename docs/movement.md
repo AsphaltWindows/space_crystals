@@ -349,9 +349,11 @@ behind on the line counts for nothing. Its route is the path it planned. Every t
    the path as the next waypoint, the waypoints it passes over dropped from the path, and the unit walks to it on a
    rejoin leg from where it stands, then on along its route. That leg is its way back, not a new route: until the unit
    reaches the point or plans a new path, the part of the route it left is kept (`Mover::rejoin`), and it is measured
-   from that route for 1. Pushed more than the tolerance off the rejoin leg, it chooses again. Terrain or a structure
-   across the thin line from the unit's centre to the point (`nav::los` with no extent, not the box's line) means a new
-   path at once instead, as in 1.
+   from that route for 1. The point ends the rejoin wherever it lies in the path: the waypoints of a turn onto the
+   rejoin leg (below) go before it and don't end it (`Mover::rejoin_ahead`), and the staggered check skips to it, no
+   farther. Pushed more than the tolerance off the rejoin leg, it chooses again. Terrain or a structure across the thin
+   line from the unit's centre to the point (`nav::los` with no extent, not the box's line) means a new path at once
+   instead, as in 1.
 4. Past the point (its path moved on), the unit within the tolerance of its planned route has rejoined it. One still
    off it passed over the point (a wheeled unit's waypoint inside its turning circle, which no turn reaches and which
    gets no turn waypoints, below): it heads for its next waypoint as planned and chooses no other point on that leg,
@@ -376,7 +378,8 @@ waypoint is passed within two steps, not one: heading straight for it from neare
 tick's turn and fall behind the arc. The arc must be clear: the unit's Silhouette meets no blocked tile of its grid
 along it (the corner choice's test), nor its box the line from the arc's end to the next waypoint.
 `MoveCounters::turn_waypoints` counts, by movement model, the turns at corners given waypoints where the unit first
-tried them, those given them later along the leg, those blocked, and those onto a leg.
+tried them, those given them later along the leg, those blocked, and those onto a leg: one handed it, and apart, one
+its steering cut short from where it stands (`turns::handed`).
 
 A path a deviation asks for keeps the stuck clock as it is (`Mover::keeps_clock`: `best_remaining` and
 `last_progress` stay), so that a unit jammed in a crowd, which strays and plans again and again, doesn't count its
@@ -886,6 +889,11 @@ the Drone. It replaces only the desired-direction-to-velocity-and-facing step of
 - **Without a goal** (a Stop, an arrival within reach of an object, a failed move, a held base) a unit with
   momentum brakes the same way and moves meanwhile: `Locomotion::Stopping`, slower every tick. `Mover::stop` and
   `finish` leave the momentum to the movement step.
+- **Braked by its behaviour** (Pursuit braking, `Mover::brake`): a chaser keeps its goal and path and steers along them
+  as in any other tick, its turn waypoints included, within its model's turn law, at no more than the speed a tick's
+  braking leaves it (`drag::Terms::brakes`). A FixedTurnRadiusMovement chaser can't turn as it stops: it brakes
+  straight along its facing, its coast, as `engage::coast` and `engage::rests_in_arc` predict (`systems/combat.md >
+  LocomotionOrientationConstraints[FixedTurnRadiusMovement]`). At rest a chaser of any model stands.
 - **Reach**: an object goal, and a worker's leg, end when the unit comes within reach, at the approach speed of
   that distance (about 2.5 su a tick at 8 su); it brakes off the rest while its work has begun, and stops short of
   the object, as planned for the path's end.
@@ -1020,8 +1028,10 @@ stuck clock are the shared ones.
   doesn't slow for corners.
 - **The forward loop**: a goal inside the circle the unit would turn on towards it is reached by
   driving straight on until it lies outside, then turning onto it at full lock (`Wheeled::steer`); a waypoint on the
-  way, not the goal, that lies inside the circle is passed (the path goes on from there). A loop the way ahead blocks
-  presses on towards the waypoint. Never a three-point turn by itself.
+  way, not the goal, that lies inside the circle is passed (the path goes on from there). A goal within the step that
+  lands on it (the approach's last, within a tick's Deceleration) is landed on instead, wherever it lies, the heading
+  turned as far as that step allows (`follow`, `Wheeled::drive`). A loop the way ahead blocks presses on towards the
+  waypoint. Never a three-point turn by itself.
 - **Turn waypoints** (5.6, `movement::turns`): at a corner of its path the unit begins its turn on its turning circle
   `Wheeled::turn_in` before the corner (the tangent's length, a quarter turn's at most), where the circle meets both
   legs, and turns until it heads for the waypoint after the corner; waypoints along that arc replace the corner's. Where

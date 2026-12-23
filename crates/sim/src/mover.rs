@@ -457,10 +457,12 @@ pub struct Mover {
     /// ticks: neither saved nor hashed (`mover/hash.rs`).
     #[serde(skip)]
     pub field: Option<Vec2>,
-    /// Its behaviour has it brake in this tick, its goal and path kept (`Locomotion::Stopping`: its model's coast): a
-    /// chaser's Pursuit braking (`orders::engage::close_in`; `systems/controls/command_behaviors.md > AttackingObject`,
-    /// step 4). Set in phase 5a and taken by phase 5d in the same tick, so it is never set between ticks: neither saved
-    /// nor hashed (`mover/hash.rs`).
+    /// Its behaviour has it brake in this tick, its goal and path kept: it steers along its path as in any other tick,
+    /// at no more than the speed a tick's braking leaves it (`movement::drag::Terms::brakes`), but a
+    /// FixedTurnRadiusMovement unit brakes straight along its facing (`Locomotion::Stopping`: its model's coast), and
+    /// at rest it stands: a chaser's Pursuit braking (`orders::engage::close_in`;
+    /// `systems/controls/command_behaviors.md > AttackingObject`, step 4). Set in phase 5a and taken by phase 5d in the
+    /// same tick, so it is never set between ticks: neither saved nor hashed (`mover/hash.rs`).
     #[serde(skip)]
     pub brake: bool,
 }
@@ -727,6 +729,19 @@ impl Mover {
             Some(rejoin) => (&rejoin.left, next),
             None => (std::slice::from_ref(&self.leg_start), next),
         }
+    }
+
+    /// Where in `path` the rejoin point of a rejoin under way lies ([`Rejoin::point`]), while the unit is short of it:
+    /// its steering waypoint, or one after the waypoints of a turn from the way it faces onto the rejoin leg
+    /// (`movement::turns`), wherever it lies from `next` on. `None` without a rejoin, or past its point.
+    pub fn rejoin_ahead(&self) -> Option<usize> {
+        let rejoin = self.rejoin.as_ref()?;
+        let next = usize::from(self.next);
+        let ahead = self.path.get(next..)?;
+        ahead
+            .iter()
+            .position(|&point| point == rejoin.point)
+            .map(|at| next + at)
     }
 
     /// `systems/units.md > UnitCollision > Ground Collision > Friendly yielding`: whether the

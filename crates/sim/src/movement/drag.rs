@@ -81,6 +81,11 @@ pub(super) struct Terms {
     /// Its move in its last tick met an obstacle (`Mover::pressed`): restarting from rest, a unit of any model gains
     /// the un-sticking creep's speed (`super::creep_speed`) rather than a tick's acceleration.
     pub pressed: bool,
+    /// Its behaviour brakes it in this tick (`Mover::brake`: Pursuit braking): it steers along its way as in any other
+    /// tick, within its own turn law, at no more than the speed a tick's braking leaves it (`super::follow`). Never set
+    /// for a FixedTurnRadiusMovement unit, which can't turn as it brakes: it brakes straight along its facing, its
+    /// coast (`super::step`; `systems/combat.md > LocomotionOrientationConstraints[FixedTurnRadiusMovement]`).
+    pub brakes: bool,
 }
 
 /// One unit's DragMovement numbers for this tick, in space units and ticks.
@@ -401,6 +406,7 @@ pub(crate) fn flight_ticks(
             rugged: rugged(from + dir * flown),
             drag_only,
             pressed: false,
+            brakes: false,
         };
         let model = Drag::with(movement, 1.0, terms)?;
         let left = dist - flown;

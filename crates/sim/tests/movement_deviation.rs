@@ -189,11 +189,13 @@ fn a_unit_shifted_more_than_a_grid_unit_aside_by_a_wide_oncoming_group_plans_a_n
 }
 
 /// What a vehicle's move came to ([`drives`]): the turns given waypoints along their arc, at corners where it first
-/// tried them or later along the leg, and onto a leg handed it; its rejoins and deviation re-paths.
+/// tried them or later along the leg, onto a leg handed it and onto a leg its steering cut short; its rejoins and
+/// deviation re-paths.
 #[derive(Debug, Default)]
 struct Drive {
     turns: u32,
     onto: u32,
+    cut: u32,
     rejoins: u32,
     repaths: u32,
 }
@@ -209,6 +211,7 @@ fn drives(t: &mut TestSim, model: MovementModel, ticks: u32) -> Drive {
         let (turns, deviations) = (moves.turn_waypoints, moves.deviations);
         drive.turns += turns.begun[at] + turns.later[at];
         drive.onto += turns.first[at];
+        drive.cut += turns.cut[at];
         drive.rejoins += deviations.rejoins[at];
         drive.repaths += deviations.repaths_far[at] + deviations.repaths_line_cut[at];
         if mover(t, 1).status == MoveStatus::Arrived {
@@ -263,7 +266,7 @@ fn a_hand_of_heaven_rounding_a_wall_s_end_at_speed_turns_on_its_arcs_with_no_rej
     t.spawn_unit_at(1, ObjectKind::HandOfHeaven, P1, v(160.0, 160.0));
     t.order_at(2, P1, &[ObjectId(1)], move_to(v(160.0, 544.0)), false);
     let drive = drives(&mut t, MovementModel::SpeedTurnRadius, 2000);
-    assert!(drive.turns >= 1 && drive.turns + drive.onto >= 2, "{drive:?}");
+    assert!(drive.turns >= 1 && drive.turns + drive.cut >= 2, "{drive:?}");
     assert_eq!((drive.rejoins, drive.repaths), (0, 0), "{drive:?}");
 }
 

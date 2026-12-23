@@ -398,7 +398,7 @@ fn a_bike_handed_a_leg_square_to_its_facing_turns_onto_it_from_where_it_stands()
     let path = [at, at + v(0.0, LEG)];
     let mut mover = on(&path);
     let (outcome, counters) = alone(None, at, 0.0, |world| {
-        first(at, 0.0, &mut mover, Some(&model), &movement, world)
+        first(at, 0.0, &mut mover, Some(&model), &movement, world, true)
     });
     assert_eq!(outcome, Tried::Given);
     let added = mover.path.len() - path.len();
@@ -421,10 +421,41 @@ fn a_bike_handed_a_leg_square_to_its_facing_turns_onto_it_from_where_it_stands()
     let inside = [at, at + v(100.0, 100.0)];
     let mut looping = on(&inside);
     let (outcome, _) = alone(None, at, 0.0, |world| {
-        first(at, 0.0, &mut looping, Some(&model), &movement, world)
+        first(at, 0.0, &mut looping, Some(&model), &movement, world, true)
     });
     assert_eq!(outcome, Tried::Without);
     assert_eq!((looping.path.as_slice(), looping.turn_end), (inside.as_slice(), 0));
+}
+
+/// A Bike as above, standing facing east halfway along the first leg of a path east to [`CORNER`] and on south, whose
+/// staggered check cut its leg to the path's last waypoint (`paths::checks::staggered_check`): the leg begins where it
+/// stands, past the corner it skipped, and its turn onto that leg is counted apart from one onto a leg handed it
+/// ([`handed`]): a new path from where it stands, or a rejoin leg (`Mover::rejoin_at`) until the unit has passed the
+/// waypoints of a turn onto it.
+#[test]
+fn a_turn_onto_a_leg_the_steering_cut_short_is_counted_apart_from_one_onto_a_leg_handed_it() {
+    let (movement, wheeled) = bike_of(160.0);
+    let model = Model::Wheeled(wheeled);
+    let path = corner_path(v(0.0, 1.0));
+    let at = CORNER - v(LEG / 2.0, 0.0);
+    let mut cut = on(&path);
+    (cut.next, cut.leg_start) = (2, at);
+    let mut fresh = on(&[at, path[2]]);
+    // Pushed 20 su off its first leg, it rejoins 128 su along it.
+    let mut rejoining = on(&path);
+    rejoining.rejoin_at(at + v(0.0, 20.0), &path, 0, at + v(128.0, 0.0), 1);
+    assert!(!handed(&cut, false) && handed(&fresh, false));
+    assert!(handed(&rejoining, false) && !handed(&rejoining, true));
+    let fixed = MovementModel::FixedTurnRadius as usize;
+    for (mover, onto, cut_short) in [(&mut fresh, 1, 0), (&mut cut, 0, 1)] {
+        let is_handed = handed(mover, false);
+        let (outcome, counters) = alone(None, at, 0.0, |world| {
+            first(at, 0.0, mover, Some(&model), &movement, world, is_handed)
+        });
+        assert_eq!(outcome, Tried::Given);
+        let turns = counters.turn_waypoints;
+        assert_eq!((turns.first[fixed], turns.cut[fixed]), (onto, cut_short));
+    }
 }
 
 const ONCE: Due = Due {

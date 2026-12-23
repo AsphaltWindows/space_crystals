@@ -54,10 +54,11 @@
 //! **The forward loop**: a waypoint inside the circle the unit turns on towards it can't be reached by turning, so the
 //! unit drives straight on until it lies outside it, then turns towards it at full lock, round and onto it
 //! ([`Wheeled::steer`]). A point straight behind it is outside both its circles: it turns round on one. Backing up, the
-//! same on the circles it backs along. Only the goal is reached so: a waypoint on the way to it that lies inside the
-//! circle is passed, the path going on from there (`super::follow`). A loop that the way ahead blocks presses on
-//! towards the waypoint, its turn's blocked parts dropped, rather than into what blocks it. Predictable, not optimal:
-//! no reversing by itself, no planned manoeuvres.
+//! same on the circles it backs along. Only the goal is reached so, and only one beyond the step that lands on it:
+//! within that step the unit lands on it, its heading turned as far as the step allows. A waypoint on the way to it
+//! that lies inside the circle is passed, the path going on from there (`super::follow`). A loop that the way ahead
+//! blocks presses on towards the waypoint, its turn's blocked parts dropped, rather than into what blocks it.
+//! Predictable, not optimal: no reversing by itself, no planned manoeuvres.
 //!
 //! **Without a goal** ([`Wheeled::coast`]) a unit that still has momentum brakes to rest along its facing, moving
 //! meanwhile (`Locomotion::Stopping`, which doesn't turn): a Stop order, an arrival within reach of an object, a failed
@@ -231,11 +232,11 @@ impl Wheeled {
     /// exactly on the goal. The unit turns to head along the step and wants its length as its speed. If it can make
     /// that step exactly in this tick (it heads along it, at its length), the step is its move as the rules gave it;
     /// one that lands it on its goal is made also from a little faster, the rounding of the braking
-    /// ([`Wheeled::approach`]), and leaves it at rest. Otherwise it moves by its speed along its heading, as far as
-    /// tiles and units allow ([`World::shuffle`]). A move that met something, or a turn cut short, leaves it no
-    /// momentum. Where the rules' step is a slide along tiles, or none (blocked), the unit heads for the step it asked
-    /// for, as `super::drag` does, it creeps and turns towards its way at single-tick acceleration, its turns' blocked
-    /// parts dropped, until it is free. `touched` is scratch.
+    /// ([`Wheeled::approach`]), and before its heading is along it, and leaves it at rest. Otherwise it moves by its
+    /// speed along its heading, as far as tiles and units allow ([`World::shuffle`]). A move that met something, or a
+    /// turn cut short, leaves it no momentum. Where the rules' step is a slide along tiles, or none (blocked), the unit
+    /// heads for the step it asked for, as `super::drag` does, it creeps and turns towards its way at single-tick
+    /// acceleration, its turns' blocked parts dropped, until it is free. `touched` is scratch.
     #[expect(
         clippy::too_many_arguments,
         reason = "the unit's state, split into the borrows the step holds"
@@ -291,7 +292,9 @@ impl Wheeled {
             }
         }
         let angle = math::wrap_angle(*facing - start);
-        let done = turn.is_none_or(|turn| turn.done) && !turned.cut;
+        // Its heading along the step, or a step that lands it on its goal: the goal within that step is arrived at, its
+        // heading turned as far as the step's turn allows, inside its turning circle too (`super::follow`).
+        let done = (lands || turn.is_none_or(|turn| turn.done)) && !turned.cut;
         // The rules' step, if the unit makes it as they gave it: free in the shape it now has, and driven the way the
         // leg goes (not while it brakes to set off the other way).
         let exact = done

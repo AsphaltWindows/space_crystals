@@ -321,7 +321,8 @@ pub(super) fn begin(
 /// unit whose model is `model` and whose movement numbers are `movement`, at `pos` and facing `facing`, on a new path,
 /// a detour or a rejoin leg, where the leg begins (`Mover::leg_start`, until it moves off). With the arc its steering
 /// drives from there towards its steering waypoint clear, waypoints along it go into its path before that waypoint,
-/// which the turn ends at (`Mover::turn_end`). Counted by movement model (`MoveCounters::turn_waypoints`). Nothing
+/// which the turn ends at (`Mover::turn_end`). Counted by movement model (`MoveCounters::turn_waypoints`), on a leg
+/// handed it if `handed` ([`handed`]), else apart: a leg its steering cut short, which it turns onto as well. Nothing
 /// otherwise: the leg stays as it is.
 pub(super) fn first(
     pos: Vec2,
@@ -330,6 +331,7 @@ pub(super) fn first(
     model: Option<&Model>,
     movement: &MovementAttrs,
     world: &mut World,
+    handed: bool,
 ) -> Tried {
     let next = usize::from(mover.next);
     let (Some(model), Some(&target)) = (model, mover.path.get(next)) else {
@@ -345,7 +347,9 @@ pub(super) fn first(
     if waypoints.is_empty() {
         return Tried::Without;
     }
-    world.counters.turn_waypoints.first[movement.model() as usize] += 1;
+    let counts = &mut world.counters.turn_waypoints;
+    let counted = if handed { &mut counts.first } else { &mut counts.cut };
+    counted[movement.model() as usize] += 1;
     let added = waypoints.len();
     mover.path.splice(next..next, waypoints);
     if usize::from(mover.detour_end) > next {
@@ -354,6 +358,17 @@ pub(super) fn first(
     mover.turn_end = (next + added) as u16;
     mover.turn_onto = true;
     Tried::Given
+}
+
+/// Whether the leg a unit begins where it stands, which it turns onto ([`first`]), is one handed it: a new path's or a
+/// detour's, which begins at the path's point before its waypoint, or at the path's start (out of a doorway); or a
+/// rejoin leg, heading for its point from where the unit stood, unless the unit has passed the waypoints of a turn onto
+/// it since (`turn_passed`). Else its steering cut its leg short, heading from where it stands for a waypoint past
+/// others (`paths::checks::staggered_check`).
+pub(super) fn handed(mover: &Mover, turn_passed: bool) -> bool {
+    let next = usize::from(mover.next);
+    let rejoins = (mover.rejoin.as_ref()).is_some_and(|rejoin| mover.path.get(next) == Some(&rejoin.point));
+    next == 0 || mover.path.get(next - 1) == Some(&mover.leg_start) || (rejoins && !turn_passed)
 }
 
 #[cfg(test)]

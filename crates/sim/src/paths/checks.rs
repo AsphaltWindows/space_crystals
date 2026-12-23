@@ -49,13 +49,12 @@ pub(super) fn staggered_check(grid: &NavGrid, pos: Vec2, half: Vec2, mover: &mut
     }
     // The steering also stays out of the unit's avoid tiles, as its path does.
     let mut at = next;
+    // Nor past the rejoin point it heads for, wherever that lies in its path (`Mover::rejoin_ahead`).
+    let rejoin = mover.rejoin_ahead();
     // Nor does it skip the waypoints of a detour round standing units: no grid shows what they lead round. Nor those
     // along the arc of a vehicle's turn but the last, from which it heads for the waypoint after them: steering across
     // the arc, its own turning would take it off the leg it cut (`Mover::turn_end`, `movement::turns`).
-    while mover
-        .rejoin
-        .as_ref()
-        .is_none_or(|rejoin| mover.path.get(next) != Some(&rejoin.point))
+    while rejoin.is_none_or(|point| at < point)
         && at + 1 < mover.path.len()
         && at >= usize::from(mover.detour_end)
         && at + 1 >= usize::from(mover.turn_end)
@@ -116,13 +115,14 @@ pub(super) enum Deviation {
 ///    the thin line from the unit's centre to the point (`nav::los` with no extent): a new path at once instead, as in
 ///    1.
 ///
-/// A rejoin lasts until the unit reaches its point or plans a new path. Past the point (`movement::follow` moves `next`
-/// on), a unit within the tolerance of its planned route has rejoined it; one still off it passed over the point (a
-/// wheeled unit's waypoint inside its turning circle, which no turn reaches) and heads for its next waypoint as
-/// planned, choosing no other point on that leg: more than `Movement::deviation_repath_gu` off its planned route, or
-/// terrain or a structure across the line from its centre to that waypoint, it plans a new path. Placeholder (not in
-/// the design: a rejoin point the unit can't reach; choosing again would choose another it can't reach, over and over,
-/// while its turn takes it off its leg).
+/// A rejoin lasts until the unit reaches its point or plans a new path, wherever the point lies in its path: the
+/// waypoints of a turn from the way it faces onto the rejoin leg, which go before the point (`movement::turns`), don't
+/// end it ([`Mover::rejoin_ahead`]). Past the point (`movement::follow` moves `next` on), a unit within the tolerance
+/// of its planned route has rejoined it; one still off it passed over the point (a wheeled unit's waypoint inside its
+/// turning circle, which no turn reaches) and heads for its next waypoint as planned, choosing no other point on that
+/// leg: more than `Movement::deviation_repath_gu` off its planned route, or terrain or a structure across the line from
+/// its centre to that waypoint, it plans a new path. Placeholder (not in the design: a rejoin point the unit can't
+/// reach; choosing again would choose another it can't reach, over and over, while its turn takes it off its leg).
 ///
 /// A way its behaviour handed it (`Mover::way`) is checked the same: its new path is an ordinary one to the way's end,
 /// as the stuck clock's re-route makes one for it. That re-route ([`staggered_check`], rule 3) still covers a unit
@@ -136,7 +136,9 @@ pub(super) fn deviation_check(grid: &NavGrid, pos: Vec2, mover: &mut Mover, tick
     let off = deviation(mover.leg_start, waypoint, pos);
     let (mut off_route, mut passed_over) = (off, false);
     if let Some(rejoin) = &mover.rejoin {
-        let ahead = rejoin.point == waypoint;
+        // Short of its point, wherever the point lies in its path: after the waypoints of a turn onto the rejoin leg
+        // too (`Mover::rejoin_ahead`).
+        let ahead = mover.rejoin_ahead().is_some();
         let just_past = next > 0 && mover.path[next - 1] == rejoin.point;
         let from = from_route(mover, pos);
         if ahead || (just_past && from > tuning.deviation_tolerance_su) {

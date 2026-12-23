@@ -89,6 +89,9 @@ pub(super) fn step_unit_on(
     tick: Tick,
 ) -> bool {
     let model = Model::of(movement, mover, terms);
+    // Braking for this tick (`Terms::brakes`): the speed a tick's braking leaves it, which its step along its way
+    // keeps within.
+    let brake_to = (model.filter(|_| terms.brakes)).map(|model| model.braked(mover.momentum, *facing).length());
     let mut steered = false;
     let failed = follow(
         pos,
@@ -97,6 +100,7 @@ pub(super) fn step_unit_on(
         mover,
         movement,
         model.as_ref(),
+        brake_to,
         &mut steered,
         world,
         touched,
@@ -112,7 +116,9 @@ pub(super) fn step_unit_on(
 }
 
 /// [`step_unit_on`] for a unit of movement model `model` (`None`: one that stops within the tick). `steered` is
-/// set once the model has integrated the unit's velocity for this tick.
+/// set once the model has integrated the unit's velocity for this tick. `brake_to`, for a unit its behaviour brakes in
+/// this tick (`Terms::brakes`), is the speed a tick's braking leaves it: its step is at most that long, its steering
+/// the same.
 ///
 /// - Without a goal, or while waiting for its path, the unit stands still (`> 5.5`). Only its own sidestep moves
 ///   an idle unit (`yielding`); nothing pushes it.
@@ -166,6 +172,7 @@ fn follow(
     mover: &mut Mover,
     movement: &MovementAttrs,
     model: Option<&Model>,
+    brake_to: Option<f32>,
     steered: &mut bool,
     world: &mut World,
     touched: &mut Vec<usize>,
@@ -197,13 +204,16 @@ fn follow(
     let mut step = stride::upcoming(movement, mover);
     // Past the waypoints along the arc of its turn at a corner, or past a corner whose arc was blocked: the turn is
     // made (`super::turns`).
+    let turn_passed = mover.turn_end != 0 && mover.turn_end <= mover.next;
     if mover.turn_end <= mover.next {
         mover.end_turn();
     }
     // Where a leg handed it begins, a new path's, a detour's or a rejoin's, a vehicle turns from the way it faces onto
-    // it on waypoints along the arc it drives (`super::turns`).
+    // it on waypoints along the arc it drives (`super::turns`); so too where its steering cut its leg short, from where
+    // it stands, a turn counted apart (`turns::handed`).
     if *pos == mover.leg_start {
-        turns::first(*pos, *facing, mover, model, movement, world);
+        let handed = turns::handed(mover, turn_passed);
+        turns::first(*pos, *facing, mover, model, movement, world, handed);
     }
     if mover.way {
         // A way its behaviour handed it, planned for the turns the unit makes (`Mover::way`): it passes each waypoint
@@ -298,11 +308,23 @@ fn follow(
         }
     }
     let mid_stride = walker && mover.stride != 0.0;
+    // How far the unit would go this tick: a whole step, or the speed a unit with momentum still stops from at
+    // the end of its path, unless it drives through its end ([`Mover::through`]): then it doesn't land on it either.
+    let reach = match model {
+        Some(model) if !mover.through => model.approach(stuck::remaining(*pos, &mover.path, usize::from(mover.next))),
+        _ => step,
+    };
+    // Braking for this tick, it steers as ever, at no more than the speed braking leaves it
+    // (`systems/controls/command_behaviors.md > AttackingObject`, Pursuit braking).
+    let reach = brake_to.map_or(reach, |speed| reach.min(speed));
+    // Its goal, which this tick's step reaches.
+    let at_goal = !mover.through && usize::from(mover.next) == last_index && dist <= reach;
     // The forward loop: a wheeled unit steers straight on while its waypoint lies inside its turning circle. Not on a
     // way its behaviour handed it (`Mover::way`): it turns at full lock for a waypoint on the way, its end too, which
     // lies on the circle the way was planned for or just inside, and passes it close by ([`passed`]); a loop to its
-    // end would carry it off and back for the heading that turn gives it.
-    let loops = !mover.way;
+    // end would carry it off and back for the heading that turn gives it. Nor for its goal within this tick's step: it
+    // arrives, as it would anywhere else; the loop is for a goal farther off (`systems/units.md > Ground Collision`).
+    let loops = !mover.way && !at_goal;
     let aim = to;
     let (to, looping) = match model {
         Some(Model::Wheeled(wheeled)) if dist > 0.0 && loops => wheeled.steer(*facing, to, turn_margin(mover)),
@@ -336,13 +358,7 @@ fn follow(
             turning = turn.angle != 0.0;
         }
     }
-    // How far the unit would go this tick: a whole step, or the speed a unit with momentum still stops from at
-    // the end of its path, unless it drives through its end ([`Mover::through`]): then it doesn't land on it either.
-    let reach = match model {
-        Some(model) if !mover.through => model.approach(stuck::remaining(*pos, &mover.path, usize::from(mover.next))),
-        _ => step,
-    };
-    let arriving = !looping && !mover.through && usize::from(mover.next) == last_index && dist <= reach;
+    let arriving = !looping && at_goal;
     // A tracked unit slows in time for the turn at its steering waypoint, onto the path's next leg. On the waypoints
     // along the arc of a turn it keeps the speed of that arc: faster, it would turn wider (`super::turns`,
     // `Tracked::keeps`).

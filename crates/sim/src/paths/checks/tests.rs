@@ -246,6 +246,46 @@ fn a_rejoin_lasts_until_the_unit_reaches_its_point_or_plans_a_new_path() {
     assert_eq!((reached.rejoin, replanned.rejoin), (None, None));
 }
 
+/// A rejoin lasts until the unit passes its point, wherever the point lies in its path: the waypoints of a turn from
+/// the way it faces onto the rejoin leg, which go before the point (`movement::turns`), don't end it. On the leg from
+/// (200, 100) to (420, 100), from (250, 120), the unit rejoins at (378, 100), and a turn onto the rejoin leg puts
+/// waypoints at (280, 116) and (310, 110) before the point. Heading for each, on its arc, the unit is still rejoining,
+/// and its staggered check skips to the point and no farther. Past the point, the rejoin is over.
+#[test]
+fn a_turn_onto_a_rejoin_leg_leaves_the_rejoin_on_until_the_unit_passes_its_point() {
+    let grid = grid(false);
+    let path = [v(200.0, 100.0), v(420.0, 100.0)];
+    let mut mover = on(&path);
+    assert_eq!(
+        deviation_check(&grid, v(250.0, 120.0), &mut mover, 2),
+        Deviation::Rejoins
+    );
+    let point = v(378.0, 100.0);
+    assert!(same(&mover.path, &[path[0], point, path[1]]), "{:?}", mover.path);
+    // The turn's waypoints, as `movement::turns::first` puts them in before the point.
+    let turn = [v(280.0, 116.0), v(310.0, 110.0)];
+    mover.path.splice(1..1, turn);
+    (mover.turn_end, mover.turn_onto) = (3, true);
+    let legs = [(1, v(250.0, 120.0), v(265.0, 118.0)), (2, turn[0], v(295.0, 113.0))];
+    for (tick, (next, leg_start, at)) in (3..).zip(legs) {
+        (mover.next, mover.leg_start) = (next, leg_start);
+        assert_eq!(deviation_check(&grid, at, &mut mover, tick), Deviation::Within, "{at}");
+        assert!(
+            mover.rejoin.is_some(),
+            "heading for waypoint {next}, of the turn, it still rejoins"
+        );
+    }
+    let version = mover.nav_version;
+    staggered_check(&grid, v(295.0, 113.0), Vec2::splat(16.0), &mut mover, version, 5);
+    assert_eq!(mover.next, 3, "its staggered check skips to the point, no farther");
+    (mover.next, mover.leg_start) = (4, point);
+    assert_eq!(
+        deviation_check(&grid, v(380.0, 100.0), &mut mover, 6),
+        Deviation::Within
+    );
+    assert_eq!(mover.rejoin, None, "past its point, the rejoin is over");
+}
+
 /// A rejoin point passed over, the unit still off its route (a wheeled unit's waypoint inside its turning circle), is
 /// not chosen again on that leg. The route runs from (200, 100) to (420, 100), then to (420, 400). From (250, 120) the
 /// unit rejoins at (378, 100); it passes over that point at (300, 130), 30 su off its route, and heads for (420, 100)

@@ -159,6 +159,9 @@ impl StateHash for Mover {
         avoid_until.hash(h);
         sidestep.hash(h);
         exit.hash(h);
+        // The optional fields below hash each under a tag of its own, no two alike: 1 to 10, 12, 13, 18 to 22 and 24
+        // to 30 (a tag within a field's own hash, after the field's tag, is the field's). A new field takes the next
+        // number above the highest.
         // Only while the unit has some: the models that stop within the tick never do, so the states of
         // games without a DragMovement unit hash without the field.
         // A state with momentum differs from the same state without by the tag and the vector.
@@ -277,11 +280,11 @@ impl StateHash for Mover {
         }
         // Likewise only while a path the deviation check asked for is on its way.
         if *keeps_clock {
-            h.tag(25);
+            h.tag(29);
         }
         // Likewise only while the unit heads back to its planned route.
         if let Some(Rejoin { point, left }) = rejoin {
-            h.tag(26);
+            h.tag(30);
             point.hash(h);
             left.hash(h);
         }

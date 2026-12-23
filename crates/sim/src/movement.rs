@@ -141,6 +141,7 @@ fn terms_at(movement: &MovementAttrs, base: &UnitBaseDef, pos: Vec2, map: &Map) 
                 .is_some_and(|preset| preset.rugged),
         drag_only: base.brakes_by_drag,
         pressed: false,
+        brakes: false,
     }
 }
 
@@ -411,8 +412,13 @@ pub(crate) fn step(
         // Rugged terrain: the tile under its centre (`systems/units.md > Which tile counts`).
         // An air HoverCraft brakes by its drag alone (`UnitBaseDef::brakes_by_drag`, `drag`).
         // A unit whose last move met an obstacle restarts pressed against it, in this tick only (`creep_speed`).
+        // A chaser braking for this tick steers on as it brakes (`drag::Terms::brakes`), but a FixedTurnRadiusMovement
+        // one: it can't turn as it stops, and brakes straight along its facing, below (`systems/combat.md >
+        // LocomotionOrientationConstraints[FixedTurnRadiusMovement]`).
+        let straight = brakes && matches!(movement, MovementAttrs::FixedTurnRadius { .. });
         let terms = drag::Terms {
             pressed: std::mem::take(&mut mover.pressed),
+            brakes: brakes && !straight,
             ..terms_at(movement, base, o.pos, map)
         };
         let coasting = mover.momentum != Vec2::ZERO;
@@ -445,8 +451,10 @@ pub(crate) fn step(
                 );
             }
             false
-        } else if held || brakes {
-            // A unit in an attack sequence is busy: it doesn't yield. So is a chaser braking for a tick.
+        } else if held || straight || (brakes && !coasting) {
+            // A unit in an attack sequence is busy: it doesn't yield. So is a chaser braking for a tick: at rest it
+            // stands, and a FixedTurnRadiusMovement one brakes straight along its facing, its coast; one of any other
+            // model with momentum steers along its way as it brakes, below (`drag::Terms::brakes`).
             mover.sidestep = None;
             wait(mover, tick);
             if let Some(model) = Model::of(movement, mover, terms) {
