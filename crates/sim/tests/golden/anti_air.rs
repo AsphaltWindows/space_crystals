@@ -34,10 +34,10 @@ const PRODUCED: [Tick; 3] = [TRAIN + 223, TRAIN + 447, TRAIN + 671];
 /// damage, and one in range fires at once: from a rally point within their Range the Sparrow would fall before this
 /// tick), to within their Range of both, and fire normal missiles once there.
 const MOVE: Tick = 1640;
-/// All three, 8 frames after their first volley, walk on to within their LockRange of both Sparrows and, Shift-queued,
-/// lock onto Sparrow 4, then onto Sparrow 5. Later than this, the normal missiles hurt Sparrow 4 enough to fall
-/// to the second volley, and the locks would not be the game's point.
-const LOCK: Tick = 1886;
+/// All three, as their first volley (launched in ticks 1691 and 1692) lands, walk on to within their LockRange of both
+/// Sparrows and, Shift-queued, lock onto Sparrow 4, then onto Sparrow 5. Later than this, the normal missiles of the
+/// second volley (launched in tick 1874) fell Sparrow 4 before a lock, and the locks would not be the game's point.
+const LOCK: Tick = 1708;
 /// The game's last tick, a few seconds after the second Sparrow fell.
 const END: Tick = 2800;
 
@@ -87,8 +87,8 @@ fn train() -> Command {
 /// Range of both Sparrows and in sight of them, and fire normal missiles, which hit the circling Sparrows (a missile
 /// crosses the 448 su of the Range in 18 frames, too fast for a circling Sparrow to be elsewhere), each for a part of
 /// its 100 area damage, the Sparrow's 40 HP being hurt, not felled; the Sparrows' guns,
-/// which hit a Rocketman only when they circle within range, are not asserted on. At [`LOCK`], 8 frames after the
-/// volley of the three, they walk on within their LockRange and, Shift-queued, lock onto Sparrow 4 and then onto
+/// which hit a Rocketman only when they circle within range, are not asserted on. At [`LOCK`], as the volley of the
+/// three lands, they walk on within their LockRange and, Shift-queued, lock onto Sparrow 4 and then onto
 /// Sparrow 5 (a queued order waits behind the lock): after LockOnDuration each fires locked missiles, which can't miss,
 /// and Sparrow 4 falls to the first burst, on its centre ([`LOCKED_BURST`], 100 over the circle, more than its HP), the
 /// second landing in the same frame; the locks on Sparrow 5 start then, and it falls the same way. Every burst is in

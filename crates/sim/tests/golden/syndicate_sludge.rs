@@ -54,8 +54,8 @@ const DRAIN: u32 = (10 << 16) / 32;
 const REFILL: u32 = (10 << 16) / 32;
 const LIFE: Tick = secs(10.0);
 const RADIUS: f32 = 24.0;
-/// Slowed by Y = 40%: a slowed Peacekeeper's move in a tick, at most, of its MaxSpeed of 2.
-const SLOWED_PK: f32 = 2.0 * 0.6;
+/// Slowed by Y = 40%: a slowed Peacekeeper's move in a tick, at most, of its MaxSpeed of 4.5 su a tick (144 su/s).
+const SLOWED_PK: f32 = 4.5 * 0.6;
 
 /// The game's events of interest so far.
 #[derive(Default)]
@@ -298,9 +298,11 @@ fn during(seen: &mut Seen, tick: Tick, sim: &Sim) {
             seen.slowed.entry(o.id).or_default().push(tick);
             if o.kind == PK {
                 let moved = o.pos.distance(o.prev_pos);
-                // A Peacekeeper walks in strides: a step up to the longest part's share of the cycle, give or take the grain.
+                // A Peacekeeper walks in strides: a step up to the longest part's share of the cycle, give or take the
+                // grain; the first tick of a stride adds the share the last tick of the stride before carried over
+                // (`movement::stride::Stride::step`), less than a tick's own span: at most twice that.
                 let movement = &o.kind.def().unit.as_ref().expect("a unit").movement;
-                let top = SLOWED_PK * movement.stride_peak() + movement.stride_grain();
+                let top = 2.0 * SLOWED_PK * movement.stride_peak() + movement.stride_grain();
                 assert!(moved <= top + 1e-3, "tick {tick}: {:?} moved {moved}", o.id);
             }
         }

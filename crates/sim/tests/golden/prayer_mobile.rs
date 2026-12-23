@@ -72,7 +72,7 @@ fn buffs(sim: &Sim, id: ObjectId) -> Vec<Buff> {
 /// ([`TEMPLE`]), a Storage east of it (7) and six Recruits at the eastern edge (12–17).
 ///
 /// At [`INSPIRE`] [`NORTH`] casts Inspire (`factions/cults/units/prayer_mobile.md > Placeholder stats`): the four
-/// Recruits get it, and walk to the Temple at 2.5 su a tick and punch it every 19 ticks, until it
+/// Recruits get it, and walk to the Temple at 5.625 su a tick (4.5 × 1.25) and punch it every 19 ticks, until it
 /// ends. At [`CHARGE`] player 2's Recruits AttackMove onto the Militants, which shoot at them as they come; at
 /// [`SUPPRESS`], as they fight hand to hand, [`SOUTH`] casts Suppress: every unit of the fight is in
 /// it, of both players (enemies and own alike), and none of them hits anything until it is over (but with a blow begun
@@ -129,14 +129,14 @@ pub(crate) fn cults_prayer_mobile() -> Game {
                 (vec![], vec![]),
                 "tick {tick}: casters"
             );
-            // Inspired, they walk at 2 × 1.25 su a tick at most, and punch the Temple.
+            // Inspired, they walk at 4.5 × 1.25 su a tick at most (MaxSpeed 144 su/s), and punch the Temple.
             for id in RECRUITS {
                 let o = sim.object(ObjectId(id)).expect("out of the fight");
                 let step = o.pos.distance(o.prev_pos);
                 let top = if (INSPIRE..INSPIRE + INSPIRE_TICKS).contains(&tick) {
-                    2.5
+                    5.625
                 } else {
-                    2.0
+                    4.5
                 };
                 // A Recruit walks in strides: a step up to the longest part's share of the cycle, give or take the grain.
                 let movement = &o.kind.def().unit.as_ref().expect("a unit").movement;
@@ -183,8 +183,8 @@ pub(crate) fn cults_prayer_mobile() -> Game {
         expect: |sim| {
             assert!(AFTER.with_borrow(|after| *after) > 0, "the fight went on");
             let stride = STRIDE.with_borrow(|stride| *stride);
-            // Inspired, the longest part of a Recruit's stride steps 1.6 times its top speed of 2.5.
-            assert!((stride - 4.0).abs() < 0.01, "they walked inspired: {stride}");
+            // Inspired, the longest part of a Recruit's stride steps 1.6 times its top speed of 5.625.
+            assert!((stride - 9.0).abs() < 0.01, "they walked inspired: {stride}");
             // Every 19 ticks while inspired (the attack cycle of 24 ÷ 1.25, rounded; `systems/combat.md >
             // AttackSpeed`), every 24 once it is over.
             let end = INSPIRE + INSPIRE_TICKS;

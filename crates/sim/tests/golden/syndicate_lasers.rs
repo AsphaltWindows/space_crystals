@@ -28,9 +28,12 @@ const BATTERY: ObjectId = ObjectId(7);
 const TRAIN: Tick = 2;
 const DONE: Tick = TRAIN + 799;
 const EJECT: Tick = DONE + 1;
-/// It attacks the Factory, surging until its battery is empty (20 normal surges, the first at tick 406, before the
-/// order, from the Battery's own acquisition, 199 su from the Factory's edge, its Range 512; it then drives off its
-/// exit path and acquires nothing until the order at tick 441, whose first surge is at 444), and drives out of range
+/// It attacks the Factory, surging until its battery is empty (19 normal surges, one of 16.6 as the battery runs
+/// down, and surges of 10.7 after it; the first normal surge at tick 810, before the order, from the Battery's own
+/// acquisition, its Range 512, the second at 842, 32 ticks on; it then drives off its exit path and acquires nothing
+/// until the order at tick 882, whose first surge is at 901: the 59 ticks from 842 to 901 hold 27 more than the
+/// 32 between surges, and the battery, which falls 5 a second whether it surges or not, loses a surge to them), and
+/// drives out of range
 /// when it is, to charge for 16 s; it Amplifies (its surge uses all it holds), attacks again, and deploys, the Attack
 /// given to the deploying Battery held for the Sparrow.
 const ATTACK: Tick = EJECT + 80;
@@ -164,7 +167,7 @@ pub(crate) fn syndicate_lasers() -> Game {
                 let on_factory = on(FACTORY);
                 let full = 18.566_355 - 1.0;
                 let normal = on_factory.iter().filter(|hit| (hit.2 - full).abs() < 1e-3).count();
-                assert_eq!(normal, 20, "20 normal surges while the battery lasts: {on_factory:?}");
+                assert_eq!(normal, 19, "19 normal surges while the battery lasts: {on_factory:?}");
                 let small = 4.0 * libm::powf(5.0, 2.0 / 3.0) - 1.0;
                 assert!(
                     on_factory.iter().any(|hit| (hit.2 - small).abs() < 0.02),

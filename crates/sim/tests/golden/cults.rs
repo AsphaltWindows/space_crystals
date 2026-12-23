@@ -8,8 +8,8 @@
 //!   and three Gunners of the Recruits it has no seat for, the Gunners as soon as the Gunworks stands; six, four
 //!   Militants and two Gunners, set off together for player
 //!   2's Tunnel, then the others one by one. Player 2's Syndicate gathers, trains two Agents, expands an Optics Lab and
-//!   a Laser Turret and trains four Guards, which wait at its patch. The turret, popping up, kills six Militants
-//!   and a Gunner, and stands when the Tunnel falls, which defeats player 2: the game is the Cults'.
+//!   a Laser Turret and trains four Guards, which wait at its patch. The Syndicate's units and turret kill the eight
+//!   Militants and two Gunners, and the Tunnel falls, which defeats player 2: the game is the Cults'.
 //!
 //! Both players' books balance every step: their Space Crystals, the workers' deliveries included
 //! (`sc_sim::testing::build_order::Books`), and player 2's Supplies (`sc_sim::testing::syndicate::SupplyBooks`). Every
@@ -36,12 +36,12 @@ use ObjectKind::{
 /// [`opening`]'s last tick, 2:45 (tick 5280): the fourth Militant came out of the Armory at 2:21.38, and the four wait
 /// at their rally point.
 const OPENING_END: Tick = secs(165.0);
-/// [`versus_syndicate`]'s last tick, 6285 (3:16.4): the game's end, as player 2's Tunnel falls and it is defeated.
+/// [`versus_syndicate`]'s last tick, 5827 (3:02.1): the game's end, as player 2's Tunnel falls and it is defeated.
 /// A replay plays back in the client to where its game ended
 /// (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`, "Playback"), so the golden game ends
 /// there too, with its last checkpoint. A change that moves the end fails [`versus_syndicate`]'s `expect`: set this to
 /// the tick it names.
-const VERSUS_END: Tick = 6285;
+const VERSUS_END: Tick = 5827;
 /// [`opening`]'s camera starts over this tile: player 1's base, between its Halls.
 const OPENING_CAMERA: TilePos = TilePos::new(14, 12);
 /// [`versus_syndicate`]'s: player 2's Tunnel, where the Militants and Gunners fight.
@@ -120,7 +120,11 @@ pub(crate) fn versus_syndicate() -> Game {
                 assert_eq!(expansion.owner, None, "the {kind:?} is neutral");
             }
             let own = |kind| units_of(sim, CULTS).iter().filter(|o| o.kind == kind).count();
-            assert!(own(Militant) > 0, "Militants of player 1's survive");
+            assert_eq!(
+                (own(Militant), own(Gunner)),
+                (0, 1),
+                "the eight Militants and two of the three Gunners fell"
+            );
         },
     }
 }

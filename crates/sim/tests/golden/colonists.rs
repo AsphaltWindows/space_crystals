@@ -23,11 +23,14 @@ use sc_sim::{per_sec, secs};
 
 use ObjectKind::{Beacon, BioPortal, Drone, RifleLegionnaire as Rifle, SabreLegionnaire as Sabre};
 
-/// [`opening`]'s last tick, 2:00: the Bio Portal has trained two Sabres, and the first has converted. A Sabre takes 480
-/// frames (15 s), so the second comes out at about 30 s.
-const OPENING_END: Tick = secs(120.0);
-/// [`versus_gdo`]'s last tick, 3:00.
-const VERSUS_END: Tick = secs(180.0);
+/// [`opening`]'s last tick, 2:08: the Bio Portal has trained two Sabres, and the first has converted. A Sabre takes
+/// 480 ticks (15 s): the first comes out of the Bio Portal in tick 3550, the second in tick 4030, before this tick.
+const OPENING_END: Tick = secs(128.0);
+/// [`versus_gdo`]'s last tick, 5271 (2:44.7): the game's end, as player 1's last Egress Node falls and it is defeated.
+/// A replay plays back in the client to where its game ended
+/// (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`, "Playback"), so the golden game ends
+/// there too, with its last checkpoint.
+const VERSUS_END: Tick = 5271;
 /// [`opening`]'s camera starts over this tile: player 1's base, its field and its Bio Portal.
 const OPENING_CAMERA: TilePos = TilePos::new(13, 7);
 /// [`versus_gdo`]'s: player 1's base and where the fight is.
@@ -44,7 +47,7 @@ fn scenario(camera: TilePos) -> Scenario {
 
 /// The Colonists' opening (`Skirmish::opening`): player 1 trains Drones and, from its first Beacon, a Bio Portal that
 /// trains two Sabre Legionnaires; the first converts to a Rifle Legionnaire a second after it comes out. Player 2
-/// does nothing. At the end, 2:00, player 1 has its Bio Portal, a Sabre and a Rifle Legionnaire, and its Drones.
+/// does nothing. At the end, 2:08, player 1 has its Bio Portal, a Sabre and a Rifle Legionnaire, and its Drones.
 pub(crate) fn opening() -> Game {
     Game {
         scenario: scenario(OPENING_CAMERA),
@@ -73,8 +76,10 @@ pub(crate) fn opening() -> Game {
 /// each converted to a Rifle Legionnaire, waiting east of its Bio Portal; player 2 trains ten Peacekeepers and sends
 /// them to player 1's field in waves of two of AttackMove (the game's waves are five, and the Rifle Legionnaires at the
 /// defence, walking in strides, lose to a wave of five without a kill). The Colonists' Shields take hits
-/// (`systems/combat.md > Shields`), the Colonists hit back, and units die on either side; neither player is defeated by
-/// the end, 3:00.
+/// (`systems/combat.md > Shields`), the Colonists hit back, and units die on either side; the Colonists' first Sabre
+/// comes out of the Bio Portal in tick 3550, the second in 4030 (the opening's Drones walk at 144 su/s, and deploy
+/// later), and the waves of two take the Colonists' last Egress Node in tick 5271, which defeats player 1 and ends the
+/// game.
 pub(crate) fn versus_gdo() -> Game {
     Game {
         scenario: scenario(VERSUS_CAMERA),
@@ -82,12 +87,15 @@ pub(crate) fn versus_gdo() -> Game {
         script: Some(Box::new(Players::new(Skirmish::versus_gdo_in_waves(2)))),
         end: VERSUS_END,
         during: |_, sim| {
-            assert!(sim.outcome().is_none(), "tick {}: the game ended", sim.tick());
+            assert!(
+                sim.outcome().is_none() || sim.tick() == VERSUS_END,
+                "tick {}: the game ended",
+                sim.tick()
+            );
         },
         expect: |sim| {
-            for player in [COLONISTS, GDO] {
-                assert!(!sim.player(player).unwrap().is_defeated(), "player {}", player.0);
-            }
+            assert!(sim.player(COLONISTS).unwrap().is_defeated(), "player 1 is defeated");
+            assert!(!sim.player(GDO).unwrap().is_defeated(), "player 2 is not");
         },
     }
 }
@@ -1293,7 +1301,7 @@ thread_local! {
 }
 
 /// The tick [`carrier`] checks its stopped launch.
-const CARRIER_STOPPED: Tick = secs(155.5);
+const CARRIER_STOPPED: Tick = secs(153.3125);
 
 /// The Carrier (`factions/colonists/units/carrier.md`): two Talons delivered aboard by the rally and two that Enter it,
 /// charged and repaired aboard; Launch Talons on a Raptor, the re-entry, and a launch on a Peacekeeper that stops as it
@@ -1375,9 +1383,9 @@ pub(crate) fn carrier() -> Game {
         (secs(134.375), order(P1, [6, 7, 15, 16], OrderKind::Move(to(20, 9)))),
         (secs(140.625), order(P1, [6, 7, 15, 16], OrderKind::Enter(ObjectId(14)))),
         // The Peacekeeper walks to the Carrier's sight, turns there and walks off again, in and out of it.
-        (secs(140.0), order(PlayerId(2), [10], OrderKind::Move(to(27, 6)))),
+        (secs(145.9375), order(PlayerId(2), [10], OrderKind::Move(to(27, 6)))),
         (
-            secs(140.0) + 1,
+            secs(145.9375) + 1,
             p2(Command::Order {
                 units: vec![ObjectId(10)],
                 kind: OrderKind::Move(to(47, 6)),
@@ -1385,7 +1393,7 @@ pub(crate) fn carrier() -> Game {
             }),
         ),
         (
-            secs(154.375),
+            secs(152.1875),
             order(P1, [14], OrderKind::LaunchTalons(Target::Object(ObjectId(10)))),
         ),
         (secs(162.5), order(P1, [14], OrderKind::Move(to(15, 20)))),
@@ -1460,7 +1468,7 @@ pub(crate) fn carrier() -> Game {
             });
             assert!(sim.outcome().is_none(), "tick {}: the game ended", sim.tick());
         },
-        expect: |_| {
+        expect: |sim| {
             CARRIER_LOG.with_borrow(|log| {
                 // Delivered aboard: the two Talons trained with the rally on the Carrier board it in the tick they are
                 // produced (`factions/colonists/units/carrier.md > Rally into the Carrier`).
@@ -1476,18 +1484,21 @@ pub(crate) fn carrier() -> Game {
                 }
                 // Boarding: Talons A and B Enter it, and the two produced with the rally on it fly to it: 15, 6, 7, 16.
                 // The Raptor, idle far to the east, comes into the Carrier's sight as the Carrier moves east; the first
-                // stream, launched at it from tick 3820, kills it in tick 4402. At the Enter (tick 4500) all four fly
-                // back and board on reaching the Carrier (`factions/colonists/units/carrier.md > Carrying Talons`),
-                // each once, in the order they arrive: 16, 7, 6, 15.
+                // stream, launched at it from tick 3820, takes 112.25 of its 125 HP (the hits of its 17 missiles) and
+                // leaves it at 12.75 (checked below). At the Enter (tick 4500) all four board on reaching the Carrier
+                // (`factions/colonists/units/carrier.md > Carrying Talons`), each once, in the order they arrive: 6
+                // and 7,
+                // 70 to 110 su from it, in the tick of the order, then 15 and 16, 165 and 280 su from it at the Talons'
+                // 2 su a tick, 74 and 133 ticks on: 4574 and 4633.
                 let boarded = [
                     (2722, 15),
                     (2904, 6),
                     (2914, 7),
                     (3522, 16),
-                    (4547, 16),
-                    (4666, 7),
-                    (4781, 6),
-                    (4793, 15),
+                    (4500, 6),
+                    (4500, 7),
+                    (4574, 15),
+                    (4633, 16),
                 ];
                 assert_eq!(log.boarded, boarded);
                 // Charged one at a time, in the order they boarded (`... > Service aboard`), each 256 ticks (8 s) after
@@ -1498,34 +1509,36 @@ pub(crate) fn carrier() -> Game {
                     (first_talon + 2 * charge, 6),
                     (first_talon + 3 * charge, 7),
                     (3522 + charge, 16),
-                    (4802, 16),
+                    (4499 + charge, 6),
                 ];
                 assert_eq!(log.charged, charged);
-                // Repair aboard (`... > Service aboard`): 15 loses HP once, 29 to the Dragonfly's missile in tick
-                // 4466, and boards last, in tick 4793. The only damaged Talon aboard, it is repaired from that tick at
-                // the Carrier's 10 HP a second (`CARRIER` def's `repair_per_second`): 29 HP in 93 ticks.
-                assert_eq!((log.hurt, log.repaired), (true, Some(4793 + 92)));
+                // Repair aboard (`... > Service aboard`): no Talon loses HP, so nothing is repaired.
+                assert_eq!((log.hurt, log.repaired), (false, None));
                 // The launches (`... > Launch Talons`): on the Raptor, every Talon in a stream, one per
-                // `launch_interval` of 0.5 s, the Charged ones overcharged; on the Peacekeeper, the same stream, 16 the
-                // only one Charged by then. Talons launched at it carry its sight, so its walk off doesn't stop the
-                // stream (the Talons' sight, 10 grid units, reaches farther than the Carrier's, 9).
+                // `launch_interval` of 0.5 s, the Charged ones overcharged; on the Peacekeeper, the same stream in the
+                // order they boarded, 6 the only one Charged by then (4755, 256 ticks after it boarded). The
+                // Peacekeeper
+                // walks to the Carrier's sight in tick 4670 and into it by tick 4848, 1.8 to 7.2 su a tick in its
+                // strides, and turns off east there; Talons launched at it carry its sight, so its walk off doesn't
+                // stop
+                // the stream (the Talons' sight, 10 grid units, reaches farther than the Carrier's, 9).
                 let (stream, gap) = (secs(119.375), secs(0.5));
-                let second = secs(154.375);
+                let second = secs(152.1875);
                 let launched = [
                     (stream, 15, true),
                     (stream + gap, 6, true),
                     (stream + 2 * gap, 7, true),
                     (stream + 3 * gap, 16, true),
-                    (second, 16, true),
+                    (second, 6, true),
                     (second + gap, 7, false),
-                    (second + 2 * gap, 6, false),
-                    (second + 3 * gap, 15, false),
+                    (second + 2 * gap, 15, false),
+                    (second + 3 * gap, 16, false),
                 ];
                 assert_eq!(log.launched, launched);
-                assert_eq!(log.stopped, Some((vec![15], true, true)));
-                // The Raptor dies to the first stream; the Carrier dies with no Talon aboard, so none is thrown out.
-                assert!(log.died.contains(&(4402, 9)), "the Raptor: {:?}", log.died);
-                assert!(log.died.contains(&(5820, 14)), "the Carrier: {:?}", log.died);
+                assert_eq!(log.stopped, Some((vec![16], true, true)));
+                // The Raptor survives the first stream; the Carrier dies with no Talon aboard, so none is thrown out.
+                assert_eq!(sim.object(ObjectId(9)).and_then(|o| o.hp), Some(12.75), "the Raptor");
+                assert!(log.died.contains(&(5842, 14)), "the Carrier: {:?}", log.died);
                 assert!(log.thrown.is_empty(), "{:?}", log.thrown);
                 assert!(log.odd.is_empty(), "{:?}", log.odd);
             });

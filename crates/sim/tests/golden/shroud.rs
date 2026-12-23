@@ -28,18 +28,19 @@ const LINGER: Tick = secs(1.5);
 /// timer at tick 252 and nothing absorbed since.
 const SPLIT_GONE: Tick = SPLIT + LINGER;
 /// Disciple 2 channels again in this tick, which joins the two clouds again, both holding fire: the buffers fill in
-/// bursts, and one holds fire at the start of this tick.
-const REJOIN: Tick = secs(9.75);
+/// bursts, and Disciple 1's cloud holds 16 from tick 300 until its release in tick 311: one holds fire at the start of
+/// this tick.
+const REJOIN: Tick = secs(9.5);
 /// 1 and 3 run dry in this tick: the 50 energy a Disciple starts with pays 354 ticks of the drain, from tick 1
 /// (`factions/cults/units/disciple.md > Placeholder stats > Shroud numbers`); their circles linger.
 const DRY: Tick = secs(11.125);
 /// 1's and 3's circles vanish in this tick, which leaves 2's cloud alone.
 const DRY_GONE: Tick = DRY + LINGER;
 /// 2 runs dry in this tick; its circle lingers.
-const DRY_2: Tick = secs(17.96875);
+const DRY_2: Tick = secs(17.6875);
 /// Militants 6, 7 and 9 AttackMove onto the Grenadier in this tick, which has stood out of their range, shooting
 /// Disciple 2.
-const FINISH: Tick = secs(19.375);
+const FINISH: Tick = secs(18.875);
 /// The third Guard, 5 dead, walks in this tick to where 4 is in its acquisition reach and Disciple 2 isn't, and the
 /// Grenadier attacks Disciple 2: neither is in its reach from where it stands
 /// (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`).

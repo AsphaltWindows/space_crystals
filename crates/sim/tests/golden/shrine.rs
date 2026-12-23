@@ -216,8 +216,8 @@ pub(crate) fn cults_shrine() -> Game {
                     } else {
                         assert_eq!(hp, then, "tick {tick}: #{id}");
                     }
-                    if tick == HEAL && [10, 18].contains(&id) {
-                        assert!(then < 45.0, "tick {tick}: #{id} is wounded (12 and 17 are not hit yet)");
+                    if tick == HEAL && [10, 12].contains(&id) {
+                        assert!(then < 45.0, "tick {tick}: #{id} is wounded (17 and 18 are not hit yet)");
                     }
                     before.militants.insert(id, hp);
                 }

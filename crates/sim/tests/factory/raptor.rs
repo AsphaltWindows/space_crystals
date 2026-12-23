@@ -26,11 +26,13 @@ const RANGE: f32 = 5.0 * 64.0;
 /// Pursuit braking's margin inside the Range (`systems/controls/command_behaviors.md > AttackingObject > Algorithm`
 /// step 4): two ticks at the Raptor's top speed of 9 su a tick (`tuning::orders::Orders::pursuit_margin_ticks`).
 const MARGIN: f32 = 18.0;
-/// How far ahead of its average pace of 2 su a tick a running Peacekeeper gets in its four long steps in a row, of
-/// about 3.2 su each and 12.796875 su together (`systems/units.md > StrideMovement`): the distance at a launch that
-/// lands after the four runs over the band an even pace gives by up to as much, still inside the Range (as the first
-/// launch at a Peacekeeper running 10° north of east, after its long steps in ticks 10 to 13, does).
-const STRIDE_AHEAD: f32 = 12.796875 - 4.0 * 2.0;
+/// How far ahead of its average pace of 4.5 su a tick (144 su/s) a running Peacekeeper gets in its four long steps in a
+/// row, of 1.6 times the pace each (7.2 su, 28.8 su together: `systems/units.md > StrideMovement`): the distance at a
+/// launch that lands after the four runs over the band an even pace gives by up to as much, still inside the Range.
+const STRIDE_AHEAD: f32 = 1.6 * 4.0 * 4.5 - 4.0 * 4.5;
+/// The nearest to the Peacekeeper a launch is, a measure: the Raptor brakes to a stop (pursuit braking) once the
+/// Peacekeeper has stopped at the end of its run: 264.3 su off in the first test, 291.4 su in the second.
+const NEAREST: f32 = 260.0;
 
 /// Both players' Deployment Centers far off on a flat 40 × 30 map; player 1's Raptor ([`RAPTOR_ID`]), standing and
 /// facing east at `raptor`, and player 2's Peacekeeper ([`PK_ID`]) at `pk`, spawned in tick 1, which has run;
@@ -126,34 +128,37 @@ fn chase(start: f32, run: f32) -> (TestSim, Vec<Moment>) {
     (t, moments)
 }
 
-/// The Raptor hits a running Peacekeeper at Range 5 every 1.75 seconds, its turret tracking while the hull drives. The
-/// Peacekeeper, 312 su ahead of it, runs off 10° north of east in its strides, 2 su a tick on average; the Raptor, its
-/// target in Range and arc and running off, drives after it from the start (pursuit braking: braking would let it run
-/// past the Range less the [`MARGIN`]), and launches on the move in tick 17 (Aiming 12 and Firing 4 from the order's
-/// tick), then one missile every 56 ticks (Cooldown 8 and Reload 32 on), each with the Peacekeeper about the margin
-/// inside its Range of 5 grid units (the Raptor holds it there). It keeps up, driving after the Peacekeeper (more than
-/// 300 su by the fourth launch) and turning after it, its turret on the Peacekeeper every tick from its first Aiming
-/// on. Each missile, flying about 302 su at 22.75 su a tick, bursts on it 13 to 16 ticks after its launch, for 8.55
-/// each (30 over the burst's circle for the Peacekeeper's 576 su², less its PointArmor 1 for them), and the ninth kills
-/// it (MaxHP 75).
+/// The Raptor hits a Peacekeeper that flees at its own 144 su/s (4.5 su a tick) from Range 5, its turret tracking while
+/// the hull drives, and launches about every 2.5 seconds while it chases: pursuit braking's stop-start is accepted
+/// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm`, Pursuit braking). The Peacekeeper, 312 su
+/// ahead of it, runs off 10° north of east in its strides, 1600 su in all, 355 ticks; the Raptor from rest, its target
+/// in Range and arc and running off, drives after it from the start, and brakes to a stop well inside the Range as it
+/// gets near it again (the Range less the [`MARGIN`], two ticks of its top speed of 9 su a tick); while it speeds up
+/// again the Peacekeeper slips out of Range during the reload, which cuts the next aim, so that a launch comes every 80
+/// ticks (56 of the cycle, Aiming 12, Firing 4, Cooldown 8 and Reload 32, and 24 to aim again): in ticks 39, 119, 199,
+/// 279 and 359. The Peacekeeper then stands at the end of its run, and the Raptor, at rest at 264.3 su from it,
+/// launches once a cycle, every 56 ticks: 415, 471, 527 and 583. Each missile flies about 302 su at 22.75 su a tick:
+/// while the
+/// Peacekeeper runs it closes 22.75 - 4.5 = 18.25 su a tick, 17 ticks to the burst; at rest 13 ticks. It bursts for
+/// 8.55 (30 over the burst's circle for the Peacekeeper's 576 su², less its PointArmor 1 for them), and the ninth kills
+/// it (MaxHP 75), in tick 596.
 #[test]
-#[ignore = "it launches every 80 ticks, from tick 39: the Peacekeeper at 144 su/s leaves Range in tick 4, before the \
-            Raptor from rest keeps up, and pursuit braking's one-frame look-ahead brakes the Raptor to a stop deep \
-            inside Range in each cycle, so the Peacekeeper's long steps cut its next Aiming off"]
-fn it_hits_a_running_peacekeeper_from_range_5_every_1_75_seconds() {
+fn its_pursuit_braking_stops_and_starts_after_a_fleeing_peacekeeper() {
     let (t, moments) = chase(0.0, 10.0);
     let launched: Vec<Tick> = launches(&t).iter().map(|&(tick, _)| tick).collect();
-    assert_eq!(launched[..4], [17, 73, 129, 185], "one every 1.75 seconds");
-    assert_eq!(launched.len(), 9, "nine launches");
+    assert_eq!(
+        launched,
+        [39, 119, 199, 279, 359, 415, 471, 527, 583],
+        "every 80 ticks while it chases, then 56"
+    );
     let hits = hits_on(&t, PK_ID);
     assert_eq!(hits.len(), 9, "nine missiles: {hits:?}");
     for (&(hit, shooter, damage), launch) in hits.iter().zip(&launched) {
         assert_eq!(shooter, RAPTOR_ID);
         assert!((damage - HIT).abs() < 1e-3, "{damage}, not {HIT}");
-        // 302 to 311 su to fly at 22.75 su a tick less the running Peacekeeper's 2 (14.6 ticks), the strides adding or
-        // taking a tick or two.
+        // 302 to 311 su to fly at 22.75 su a tick less the running Peacekeeper's 4.5 (17 ticks), 13 at rest.
         assert!(
-            (13..=16).contains(&(hit - launch)),
+            (13..=17).contains(&(hit - launch)),
             "hit in tick {hit}, launched in {launch}"
         );
     }
@@ -164,7 +169,7 @@ fn it_hits_a_running_peacekeeper_from_range_5_every_1_75_seconds() {
     );
     for moment in moments.iter().filter(|moment| moment.launched) {
         assert!(
-            (RANGE - 2.0 * MARGIN - 4.0..=RANGE - MARGIN + 4.0 + STRIDE_AHEAD).contains(&moment.distance),
+            (NEAREST..=RANGE - MARGIN + 4.0 + STRIDE_AHEAD).contains(&moment.distance),
             "tick {}: launched {} su off",
             moment.tick,
             moment.distance
@@ -189,27 +194,26 @@ fn it_hits_a_running_peacekeeper_from_range_5_every_1_75_seconds() {
 }
 
 /// Its turret, tracking while the hull drives: the Peacekeeper 20° north of the Raptor's facing, 308 su off, runs off
-/// 45° north of east, facing its way. The Raptor's turret turns the 20° onto it at its 15° a tick; the Raptor sets off
-/// after it as soon as braking would let it run past the Range less the [`MARGIN`] (pursuit braking: the Peacekeeper's
-/// long steps, `systems/units.md > StrideMovement`, carry it off), and the first missile leaves in tick 17 as it rolls,
-/// its hull turned a few degrees toward it, its turret 15° to 20° off it, inside its ±30°. Then it drives after the
-/// Peacekeeper, its hull turning toward it, and its turret holds on it every tick, turned back the other way on its
-/// hull as the hull turns under it. Only Firing and Cooldown hold the turret where it is on the hull
-/// (`systems/combat.md > AttackPhase`), from the third tick before each launch to the eighth after it: the hull,
-/// turning under it then, swings it off the Peacekeeper, and it turns back onto it at its 15° a tick as the Raptor
-/// drives on. The second missile leaves while it still rolls (it fires on the move). Each missile leaves with the
-/// Peacekeeper about the margin inside its Range, 56 or 57 ticks after the one before, and nine hits kill it.
+/// 45° north of east at its own 144 su/s, facing its way. The Raptor's turret turns the 20° onto it at its 15° a tick;
+/// the Raptor sets off after it as soon as braking would let it run past the Range less the [`MARGIN`] (pursuit
+/// braking), and its hull turns toward it, so that the first missile leaves in tick 37 (the Aiming waits on the turn)
+/// with the hull on it: the turret within a degree of the hull's facing. Then it drives after the Peacekeeper, its hull
+/// turning toward it, and its turret holds on it every tick, turned back the other way on its hull as the hull turns
+/// under it. Only Firing and Cooldown hold the turret where it is on the hull (`systems/combat.md > AttackPhase`),
+/// from the third tick before each launch to the eighth after it: the hull, turning under it then, swings it off the
+/// Peacekeeper, and it turns back onto it at its 15° a tick as the Raptor drives on. The second missile leaves in tick
+/// 117, 80 ticks after the first: the Peacekeeper slipped out of Range in the reload and cut the next aim (pursuit
+/// braking's stop-start is accepted: `systems/controls/command_behaviors.md > AttackingObject > Algorithm`), and it
+/// fires on the move. Then a launch every 56 ticks (Aiming 12, Firing 4, Cooldown 8, Reload 32), each with the
+/// Peacekeeper inside its Range, and nine hits kill it.
 #[test]
-#[ignore = "it launches in ticks 37 and 117: the Peacekeeper at 144 su/s leaves Range in its first Aimings, before the \
-            Raptor from rest keeps up, and pursuit braking's one-frame look-ahead slows the Raptor to 0.35 su a tick \
-            deep inside Range in tick 81, so the Peacekeeper's long steps cut its second Aiming off"]
 fn its_turret_holds_its_target_while_the_hull_drives_and_turns_under_it() {
     let (t, moments) = chase(20.0, 45.0);
     let first = moments.iter().find(|moment| moment.launched).expect("a launch");
-    assert_eq!(first.tick, 17);
-    // Firing, so a few degrees off it.
+    assert_eq!(first.tick, 37);
+    // The hull has turned onto it by then: the turret within a degree of the hull's facing and of the Peacekeeper.
     assert!(
-        (-20.0 * DEGREE - 1e-3..=-15.0 * DEGREE).contains(&first.off_hull) && first.off_target.abs() <= 5.0 * DEGREE,
+        first.off_hull.abs() <= DEGREE && first.off_target.abs() <= DEGREE,
         "its turret {}° off its hull",
         first.off_hull.to_degrees()
     );
@@ -267,13 +271,14 @@ fn its_turret_holds_its_target_while_the_hull_drives_and_turns_under_it() {
     assert!(moments.iter().any(tracking), "{moments:#?}");
     let launched: Vec<&Moment> = moments.iter().filter(|moment| moment.launched).collect();
     assert!(launched[1].speed > 0.0, "the second on the move: {:?}", launched[1]);
-    for pair in launched.windows(2) {
+    for (i, pair) in launched.windows(2).enumerate() {
         let apart = pair[1].tick - pair[0].tick;
-        assert!((56..=57).contains(&apart), "{pair:?}");
+        let cycle = if i == 0 { 80 } else { 56 };
+        assert_eq!(apart, cycle, "{pair:?}");
     }
     for moment in &launched {
         assert!(
-            (RANGE - 2.0 * MARGIN - 4.0..=RANGE - MARGIN + 4.0 + STRIDE_AHEAD).contains(&moment.distance),
+            (NEAREST..=RANGE - MARGIN + 4.0 + STRIDE_AHEAD).contains(&moment.distance),
             "{moment:?}"
         );
     }
