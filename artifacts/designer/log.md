@@ -3335,3 +3335,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-23 0929: Shadebringer sight 6, Tunnel Space 2 (both kept), sludge width 64 (smoke already 64).
 - 2026-12-23 0930: Refract 4 s for every unit (cooldown 30 s), values moved to refract.md; sludge strength kept; Specter Refract key D->R (stale).
 - 2026-12-23 0931: Shadebringer smoke 15 s (was 12).
+- 2026-12-23 0932: Shadebringer 175 SC, 20 s; Vehicle Assembly list fixed (Bike 150/15 s). Shadebringer numbers pass DONE except per-level upgrade (Armored Chassis +1) and hotkeys.

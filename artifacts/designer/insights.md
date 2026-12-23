@@ -32,7 +32,7 @@
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
-- **Non-treaded vehicle pass (2026-12-23, in progress)**: Twister, Prayer-mobile, Shadebringer, Warden, one at a time; Shadebringer first: done concept/look (0920), movement (0921), trail drain (0923). Next for it: size, HP/armour, sight, sludge/cover numbers, Refract numbers, cost/build time. units.md > Non-treaded vehicle relationships.
+- **Non-treaded vehicle pass (2026-12-23, in progress)**: Twister, Prayer-mobile, Shadebringer, Warden, one at a time. **Shadebringer DONE** (0920–0932: look, movement 240/radius 128, drain 12.5/s per toggle parked, 104x60, 150 HP, PA 1, sight 6, space 2, trails 64 wide, sludge 40%/2 s/10 s, smoke 15 s, Refract 4 s for all, 175 SC/20 s). Next: Twister (role review loose end), Prayer-mobile, Warden. units.md > Non-treaded vehicle relationships. Seeker revised 0927 (no armour, 100 HP, 100 SC); Raptor 125 HP.
 - **Stop/Hold braking without turning** (0884): Lancer only so far; whether all DragMovement units (incl. hover aircraft) share it is open.
 - **FullArmor by area (0860)**: buildings ×7.15 per grid square now. Review in the numbers pass: underground expansions now near-immune to blasts (designed as 'worn down slowly'); mines (PointArmor 12, size not given); Grenadier's 'good damage to buildings'; upgrade lines' +FullArmor become derived.
 - **Infantry turning (0843, 2026-12-22)**: turning only between strides (4 options between strides, 2 mid-stride; ≤45°/frame at 32 fps; no curves). Watch in playtests: zig-zag chasing, crowd adjustments, path corners mid-stride. Deviation thresholds set (0849: 8 su / 1 GU).

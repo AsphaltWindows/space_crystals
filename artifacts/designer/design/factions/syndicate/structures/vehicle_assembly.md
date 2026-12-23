@@ -10,5 +10,5 @@ Produces (2026-11-25): **Assault Bike**, **Shadebringer** (requires a Vault), **
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Size 3x3; MaxHP 600; PointArmor 6, FullArmor 54 (underground expansion, n = 6); Cost 250 Space Crystals; Build Time 480 frames (30 seconds).
-- Produces (cost, time, TunnelSpaceCost): **Assault Bike** 125 SC, 240 f, 2; **Shadebringer** 150 SC, 320 f, 2; **Laser Battery** 200 SC, 400 f, 3; **Subterranean Transport** 200 SC, 400 f, 3.
+- Produces (cost, time, TunnelSpaceCost): **Assault Bike** 150 SC, 15 s, 2 (user, 2026-12-22; this list said 125 SC, 240 f, stale); **Shadebringer** **175 SC, 20 s**, 2 (user, 2026-12-23; was 150 SC, 320 f); **Laser Battery** 200 SC, 400 f (25 s at 16 fps), 3; **Subterranean Transport** 200 SC, 400 f (25 s at 16 fps), 3 (the last two still placeholders, to set in the treaded vehicles' pass).
 - Panel as the Hideout: **Q** Assault Bike, **W** Shadebringer, **E** Laser Battery, **R** Subterranean Transport (greyed until their prerequisites are owned), **X** Cancel Production, **C** Set Rally Point.
