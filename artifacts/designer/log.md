@@ -3344,3 +3344,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-23 0937: Twister phases Aim 0.125 / Firing 0.0625 / Cooldown = Reload 0.21875; turret 360°/s; range 6 kept.
 - 2026-12-23 0938: Twister turret 240°/s (replaces 360 of 0937).
 - 2026-12-23 0939: Twister 104x60, 175 HP, PointArmor 1.
+- 2026-12-23 0940: Twister sight 6 kept, range 6 at start, Barrel Weapons +2.
