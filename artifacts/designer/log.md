@@ -3382,3 +3382,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0971: Warden MinRange 2.
 - 2026-12-24 0972: Warden sight 7, Beacon 3 kept.
 - 2026-12-24 0973: Warden 175 SC + 75 Alloys; Heavy Portal Lancer price fixed (175).
+- 2026-12-24 0974: Warden 50 Alloys (replaces 75).
