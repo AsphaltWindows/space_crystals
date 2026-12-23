@@ -27,7 +27,7 @@ The Field Engineer carries **no weapon**.
 
 **Placeholder stats** (designer, 2026-11-26, user's standing permission; tune in the numbers pass):
 - UnitBase LightInfantry; Silhouette near-circle, **27 su across** (LightInfantry standard: systems/units.md > Infantry by faction; user, 2026-12-15; was a 24x24 square); MaxHP 50; PointArmor 0, FullArmor 0; SightRange **7 grid units** (user, 2026-12-17: as the basic infantry; was 5); **Groupable false** (user, 2026-11-26; Q0163: only one Engineer can build a site, so, as the Agent, it is Ungroupable: Construct with one, Tab to the next); UnitControlCost 1.
-- **Upgrades per level** (designer placeholders, 2026-12-13): +1 / +1 armour (Field Armor).
+- **Upgrades per level** (designer placeholders, 2026-12-13): +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Field Armor).
 - Movement as the Peacekeeper: **MaxSpeed 144 su/s** (tier 3) (user, 2026-12-17; A0005: same as the Peacekeeper; was 4 su/frame = 64 su/s at 16 fps).
 - Cost: Barracks, 75 Space Crystals **+ 1 Supply** (user, 2026-11-26; Q0169), 160 frames (10 seconds).
 - Panel (rearranged 2026-11-27 (user, 2026-11-27: A is Attack on every unit, systems/controls/interface.md > CommandPanel > Standard Slot Assignments)): **Q** Move; **W** Construct (a menu: **Q** Bunker, **W** First Aid Tent; **Z** back); **D** Repair (targeted: a damaged own building or vehicle); **X** Stop. Right-click a damaged own building or vehicle: Repair (Enter wins on a building it can enter, as for Recruits). Repair works through the same shared rules as the Recruit's.

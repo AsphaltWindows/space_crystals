@@ -3302,3 +3302,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0897: Raptor box-of-tubes launcher.
 - 0898: light vehicle costs.
 - 0899: light vehicle build times (Seeker 5 s).
+- 0900: armour upgrades +PointArmor only, FullArmor recalculated (58 files).

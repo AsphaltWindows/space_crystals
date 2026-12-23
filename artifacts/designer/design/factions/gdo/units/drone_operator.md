@@ -36,7 +36,7 @@ Uses **Stocks and Spawned Objects** (systems/mechanics/spawned_objects.md): a st
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Operator: trained at the Barracks on **R** (Q0155); LightInfantry, Silhouette near-circle, **27 su across** (LightInfantry standard: systems/units.md > Infantry by faction; user, 2026-12-15; was a 24x24 square); MaxHP 45; PointArmor 1, FullArmor 1; SightRange **7 grid units** (user, 2026-12-17: as the basic infantry; was 6; its drone keeps 5); **MaxSpeed 144 su/s** (tier 3, as the Peacekeeper) (user, 2026-12-17; A0005: same as the Peacekeeper; was 4 su/frame = 64 su/s at 16 fps); Groupable true; UnitControlCost 1. Cost: Barracks, 100 Space Crystals **+ 1 Supply** (user, 2026-11-26; was 2), 160 frames.
-- **Upgrades per level** (designer placeholders, 2026-12-13): +1 / +1 armour (Field Armor; the operator only: drones get no upgrades).
+- **Upgrades per level** (designer placeholders, 2026-12-13): +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Field Armor; the operator only: drones get no upgrades).
 - **Build Drone** (hotkey **F**): 50 Space Crystals, 160 frames (10 s).
 - **V: Cancel Purchase** (shown while a Build Drone is under way; full refund; designer placeholder key, as on the Twister; Q0223, systems/mechanics/spawned_objects.md > Stock and purchase).
 - **Launch Drone** (hotkey **R**).

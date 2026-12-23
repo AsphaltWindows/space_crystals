@@ -7,7 +7,7 @@ GDO infantry production structure. Produces infantry units from a build queue (*
 ## MaxHP - 300
 ## PointArmor - 1
 ## FullArmor - 6
-## Upgrades per level - +1 / +6 armour (Reinforced Structures) (designer placeholders, 2026-12-13)
+## Upgrades per level - +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +6) (Reinforced Structures) (designer placeholders, 2026-12-13)
 ## SightRange - 4 grid units
 ## Destructible - true
 ## Groupable - true

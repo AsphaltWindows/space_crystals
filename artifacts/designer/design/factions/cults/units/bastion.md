@@ -28,7 +28,7 @@ Uses **Garrisoning, Garrison vehicle** (systems/mechanics/garrisoning.md), with 
 (user, 2026-12-13) The Bastion is a **detector** (systems/mechanics/stealth_and_detection.md > Detection), **always**, whether or not anyone is inside (user, option a): hidden enemy objects inside its **DetectionRadius** become visible and targetable to its owner. Placeholder (designer): **DetectionRadius 5 grid units** (under its SightRange of 6).
 
 **Placeholder stats** (designer, 2026-11-28, user's standing permission; tune in the numbers pass):
-- **Upgrades per level** (designer placeholders, 2026-12-14): +1 / +2 armour (Welded Armor) (factions/cults/structures/grease_pit.md > Research).
+- **Upgrades per level** (designer placeholders, 2026-12-14): +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +2) (Welded Armor) (factions/cults/structures/grease_pit.md > Research).
 - Silhouette **72x56 su** (length x width); MaxHP **600**; PointArmor **3**, FullArmor **3**; SightRange **6 grid units**; Groupable true.
 - SpeedTurnRadiusMovement: MaxSpeed **3.5 su/frame** (Hand of Heaven: 5); Acceleration 0.3 su/frame²; Deceleration 1 su/frame²; **TrackWidth 40 su**; ReverseMaxSpeed 1.75 (spins about 10° a frame when stopped; can't turn at full speed).
 - Cost: Junkyard, **4 Recruits, 250 Space Crystals, 480 frames (30 s)**; hotkey **R** at the Junkyard (greyed "Requires a Grease Pit" until one stands).

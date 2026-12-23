@@ -25,7 +25,7 @@ The Guard is the Syndicate's basic combat infantry. A heavy infantry unit armed 
 ## SightRange - **7 grid units** (user, 2026-12-17: all basic infantry and the Rocketman see 7; was 5)
 ## TunnelSpaceCost - 1
 ## Groupable - true
-## Upgrades per level - +2 Damage (Laser Weapons) (designer placeholders, 2026-12-14; **confirmed by the user, 2026-12-16**; Optics Lab research: factions/syndicate/structures/optics_lab.md > Research; +1 / +1 armour (Combat Suits) (factions/syndicate/structures/forge.md > Research))
+## Upgrades per level - +2 Damage (Laser Weapons) (designer placeholders, 2026-12-14; **confirmed by the user, 2026-12-16**; Optics Lab research: factions/syndicate/structures/optics_lab.md > Research; +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Combat Suits) (factions/syndicate/structures/forge.md > Research))
 
 ## UnitBaseAttributes[HeavyInfantry]:
 - MaxSpeed: **144 su/s** (2.25 grid units per second; tier 3, the Peacekeeper's, a little slower than the other heavy infantry) (user, 2026-12-16; systems/units.md > Infantry relationships > Base range and speed tiers)

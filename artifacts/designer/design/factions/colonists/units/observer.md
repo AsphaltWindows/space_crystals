@@ -26,7 +26,7 @@ The Colonists' only air unit not produced at the Star Portal: the Robo Portal ca
 ## AttackAttributes - None (unarmed)
 
 **Placeholder stats** (designer, 2026-12-03, user's standing permission; tune in the numbers pass):
-- **Upgrades per level** (designer placeholders, 2026-12-14): no weapon; +1 / +1 armour (Adaptive Spaceframes; factions/colonists/structures/structural_analyzer.md > Research).
+- **Upgrades per level** (designer placeholders, 2026-12-14): no weapon; +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Adaptive Spaceframes; factions/colonists/structures/structural_analyzer.md > Research).
 - Silhouette **32x32 su**; **SeparationRadius 40 su** (Silhouette side + 8 su, as other air units, Q0181); MaxHP **40**; MaxShields **20**; PointArmor 0, FullArmor 0; Groupable true; **BeaconCapacityCost 1**.
 - **SightRange 7 grid units**, **DetectionRadius 7 grid units** (user, 2026-12-14; were 11 and 10); **10 and 10 with Wideband Sensors** (Relay Array one-off, user 2026-12-14).
 - UnitBaseAttributes[HoverCraft]: ForwardAcceleration **0.5 su/frame²**; OmniDirectionalAcceleration **0.2 su/frame²**; DragRatio **0.1 per frame** (top speed 7 su/frame: unhurried, slower than the combat aircraft); TurnRate **15°/frame**.

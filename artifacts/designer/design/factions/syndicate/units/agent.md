@@ -20,7 +20,7 @@ The Agent is the Syndicate's cyborg worker unit. Agents construct Tunnels and de
 ## SightRange - **7 grid units** (user, 2026-12-17: all basic infantry and the Rocketman see 7; was 5)
 ## TunnelSpaceCost - 1
 ## Groupable - false
-## Upgrades per level - +1 / +1 armour (Combat Suits) (designer placeholders, 2026-12-14; **confirmed by the user, 2026-12-16**; factions/syndicate/structures/forge.md > Research; its pistol gets **no weapon upgrades**: user, 2026-12-14)
+## Upgrades per level - +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Combat Suits) (designer placeholders, 2026-12-14; **confirmed by the user, 2026-12-16**; factions/syndicate/structures/forge.md > Research; its pistol gets **no weapon upgrades**: user, 2026-12-14)
 
 ## UnitBaseAttributes[HeavyInfantry]:
 - MaxSpeed: **192 su/s** (3 grid units per second; tier 1, tied with the Grenadier) (user, 2026-12-16; systems/units.md > Infantry relationships > Base range and speed tiers)

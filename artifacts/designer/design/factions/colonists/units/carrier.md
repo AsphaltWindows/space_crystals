@@ -67,7 +67,7 @@ Uses **Carrying Units, Hangar carrier** (systems/mechanics/carrying.md > Hangar 
 (designer reading; systems/mechanics/stasis.md) Repair, charging and the aura **pause**; it can't launch; nothing boards it. The Talons aboard are carried, unaffected.
 
 **Placeholder stats** (designer, 2026-12-12, user's standing permission; tune in the numbers pass):
-- **Upgrades per level** (designer placeholders, 2026-12-14): no weapon; +1 / +2 armour (Adaptive Spaceframes; factions/colonists/structures/structural_analyzer.md > Research).
+- **Upgrades per level** (designer placeholders, 2026-12-14): no weapon; +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +2) (Adaptive Spaceframes; factions/colonists/structures/structural_analyzer.md > Research).
 - Silhouette **112x112 su**; **SeparationRadius 120 su**; MaxHP **600**; MaxShields **400**; PointArmor **2**, FullArmor **2**; SightRange **9 grid units**; **Groupable true**; **BeaconCapacityCost 6**.
 - UnitBaseAttributes[HoverCraft]: ForwardAcceleration **0.3 su/frame²**; OmniDirectionalAcceleration **0.1 su/frame²**; DragRatio **0.1 per frame** (top speed **4 su/frame**: slow); TurnRate **4°/frame**.
 - **Repair**: **10 HP per second** on the one Talon being repaired (a Talon's 100 HP in 10 s); **15** with **Hangar Fabricators** (Navigation Spire one-off, user 2026-12-14).

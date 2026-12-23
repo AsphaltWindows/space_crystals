@@ -12,4 +12,4 @@ Provides **only** the build radius — it does not construct anything, produce u
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Size 3x3 (the Prospector deploys in place); SymmetryType AAAA; MaxHP 600; PointArmor 1, FullArmor 9; SightRange 6 grid units; **Groupable true** (designer placeholder, 2026-11-27; Q0182: it has no commands, so it makes no difference yet); **BuildRadiusExtension 6 grid units**; Power −10.
-- **Upgrades per level** (designer placeholders, 2026-12-13): +1 / +9 armour (Reinforced Structures).
+- **Upgrades per level** (designer placeholders, 2026-12-13): +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +9) (Reinforced Structures).

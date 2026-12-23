@@ -7,7 +7,7 @@ GDO advanced personnel structure. Allows the use of more advanced personnel — 
 
 **Placeholder stats** (designer, 2026-11-26, user's standing permission; tune in the numbers pass):
 - Size 2x2; SymmetryType AAAA; MaxHP 300; PointArmor 1, FullArmor 4; SightRange 4 grid units; Groupable true; Power −20; BuildRadiusExtension 2 grid units.
-- **Upgrades per level** (designer placeholders, 2026-12-13): +1 / +4 armour (Reinforced Structures).
+- **Upgrades per level** (designer placeholders, 2026-12-13): +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +4) (Reinforced Structures).
 - Cost: 150 Space Crystals, 320 frames (20 seconds), at the Deployment Center.
 - Research queue **5** (designer placeholder, as the Arsenal).
 

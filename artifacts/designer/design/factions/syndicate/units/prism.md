@@ -27,7 +27,7 @@ It sees through Shadebringer smoke (Shadebringer > Cover).
 (user, 2026-12-13) The Prism is a **detector** (systems/mechanics/stealth_and_detection.md > Detection): hidden enemy objects inside its **DetectionRadius** become visible and targetable to its owner. **DetectionRadius = its SightRange** (user, 2026-12-14: "sight range and detection range should be the same"; replaces the designer placeholder 5): **6 grid units**, and anything that changes its SightRange changes its DetectionRadius with it: **Wide-Field Optics** (Orbital Command one-off; factions/syndicate/structures/orbital_command.md > Research) raises both (placeholder 6 → 8), for every Prism.
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
-- **Upgrades per level** (designer placeholders, 2026-12-14): +1 / +1 armour (Hardened Fuselages) (factions/syndicate/structures/forge.md > Research).
+- **Upgrades per level** (designer placeholders, 2026-12-14): +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Hardened Fuselages) (factions/syndicate/structures/forge.md > Research).
 - Silhouette 40x40 space units; **SeparationRadius 48 su** (designer placeholder, 2026-11-27; Q0181: Silhouette side + 8 su); MaxHP 100; PointArmor 0, FullArmor 0; SightRange 6 grid units; TunnelSpaceCost 2.
 - Very slow drift: top speed **1 su/frame**. DragMovement (designer placeholder 2026-11-26, Q0154): ForwardAcceleration 0.05; OmniDirectionalAcceleration 0.05; DragRatio 0.1; TurnRate 4°/frame. The thrust charges below are separate bursts, not part of this.
 - **Launch** 32 frames (straight up) and **transform** 32 frames (vulnerable during both).

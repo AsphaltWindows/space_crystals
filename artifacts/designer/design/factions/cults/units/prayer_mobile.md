@@ -21,7 +21,7 @@
   - Arc size, duration and cost: placeholders to follow.
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
-- **Upgrades per level** (designer placeholders, 2026-12-14): +1 / +1 armour (Welded Armor) (factions/cults/structures/grease_pit.md > Research).
+- **Upgrades per level** (designer placeholders, 2026-12-14): +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Welded Armor) (factions/cults/structures/grease_pit.md > Research).
 - Silhouette 56x40 space units; MaxHP 150; PointArmor 1, FullArmor 1; SightRange 7 grid units; **Groupable false** (one cast spends one vehicle's energy, as for the Disciple).
 - FixedTurnRadiusMovement as the Seeker, but ForwardMaxSpeed **6 su/frame**.
 - The **Shrine's Empowerment** (energy regeneration; user, 2026-12-14) also affects it (factions/cults/structures/shrine.md > Abilities).

@@ -33,7 +33,7 @@ Reveal: the shared rule applies (core/vision.md > Attacks from outside vision): 
 - Attack Ground, targeting and the rest of the attack are unchanged.
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
-- **Upgrades per level** (designer placeholders, 2026-12-14): +1 / +1 armour (Welded Armor) (factions/cults/structures/grease_pit.md > Research).
+- **Upgrades per level** (designer placeholders, 2026-12-14): +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Welded Armor) (factions/cults/structures/grease_pit.md > Research).
 - Silhouette 64x40 space units (length x width); MaxHP 200; PointArmor 2, FullArmor 2; SightRange 7 grid units (it needs spotters for its full range); Groupable true.
 - SpeedTurnRadiusMovement: MaxSpeed 5 su/frame; Acceleration 0.5 su/frame²; Deceleration 1 su/frame²; TrackWidth 30 su; ReverseMaxSpeed 2.5 (Q0153; spins about 19° a frame when stopped, can't turn at full speed).
 - Turret: TurnAngle **20°** total; TurnRate 4°/frame.

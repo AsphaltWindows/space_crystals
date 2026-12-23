@@ -61,11 +61,11 @@ A structure type may offer **Research**: technologies that a player pays for onc
 ### Upgrade stats (every unit)
 (user, 2026-12-13) **The per-level bonus of a level line is part of each unit's own stats**, not a single number for the whole line: a line's doc says **which** objects it upgrades; each of those objects lists **what it gets per level**:
 - **Weapon lines**: **+x Damage per level** for **each** of its weapons the line applies to (user, 2026-12-14: a unit with more than one weapon lists a value for every weapon) (for an area weapon, the total Damage spread over the circle: systems/combat.md > AoEDamage).
-- **Armour lines**: **+y PointArmor / +z FullArmor per level**. Different units may get different amounts (user: e.g. some vehicles more than +1 FullArmor, and perhaps more PointArmor).
+- **Armour lines**: **+y PointArmor per level**; **FullArmor isn't upgraded separately**: it is **recalculated from the upgraded PointArmor** by the area rule (FullArmor = PointArmor × area ÷ light infantry area: systems/units.md > FullArmor) (user, 2026-12-22, following 0860; was **+y PointArmor / +z FullArmor per level**). Different units may get different amounts (user: e.g. some vehicles more than +1 FullArmor, and perhaps more PointArmor).
 - Each level adds the bonus again (level 3 = 3 × the per-level bonus).
-- Written in the unit's stats as e.g. "**Upgrades per level**: +2 Damage (Missile Weapons); +1 / +2 armour (Vehicle Plating)".
+- Written in the unit's stats as e.g. "**Upgrades per level**: +2 Damage (Missile Weapons); +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +2) (Vehicle Plating)".
 - **In the stat templates** (user, 2026-12-14): it is a field of every Object Type, **UpgradesPerLevel** (core/entities.md > Object Type; systems/units.md > Unit), so every faction's units and buildings carry it once their faction's lines are designed.
-- **Buildings too** (user, 2026-12-13: "same with the GDO building upgrades"): each building a line upgrades lists its own per-level bonus in its stats. (Starting placeholders follow the building armor rule, +1 to its n: +1 PointArmor and +1 FullArmor per grid square of its size; core/entities.md > Building armor rule. A building may be given more or less.)
+- **Buildings too** (user, 2026-12-13: "same with the GDO building upgrades"): each building a line upgrades lists its own per-level bonus in its stats. (Starting placeholders follow the building armor rule, +1 to its n: +1 PointArmor, with FullArmor recalculated by the area rule (user, 2026-12-22; was +1 FullArmor per grid square of its size; core/entities.md > Building armor rule). A building may be given more or less.)
 
 ### Faction Exceptions
 

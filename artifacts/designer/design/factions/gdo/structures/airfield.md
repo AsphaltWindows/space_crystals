@@ -20,5 +20,5 @@ GDO aircraft use **Aircraft Landing and Rearming** (systems/mechanics/aircraft_l
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Size 3x3; SymmetryType AAAA; MaxHP 500; PointArmor 1, FullArmor 9; SightRange 5 grid units; Groupable true; Power -30; BuildRadiusExtension 2 grid units.
-- **Upgrades per level** (designer placeholders, 2026-12-13): +1 / +9 armour (Reinforced Structures).
+- **Upgrades per level** (designer placeholders, 2026-12-13): +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +9) (Reinforced Structures).
 - Panel: **Q** Hornet, **W** Dragonfly (greyed without Propulsion Labs), **X** Cancel Production, **C** Set Rally Point.

@@ -13,5 +13,5 @@ GDO vehicle production structure. Allows the building of vehicles.
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Size 3x3; SymmetryType ABAC (exit side B, like the Barracks); MaxHP 500; PointArmor 1, FullArmor 9; SightRange 4 grid units; Groupable true; Power -30; BuildRadiusExtension 2 grid units.
-- **Upgrades per level** (designer placeholders, 2026-12-13): +1 / +9 armour (Reinforced Structures).
+- **Upgrades per level** (designer placeholders, 2026-12-13): +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +9) (Reinforced Structures).
 - Production as the Barracks (queue 20, refunds, rally). Panel: **Q** Raptor, **W** Twister, **E** Prospector, **R** Artillery Rig (greyed without Advanced Mechanics), **X** Cancel Production, **C** Set Rally Point.

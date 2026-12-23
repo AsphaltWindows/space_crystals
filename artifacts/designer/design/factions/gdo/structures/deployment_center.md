@@ -7,7 +7,7 @@ GDO primary construction structure. Constructs buildings one at a time, which mu
 ## MaxHP - 1000
 ## PointArmor - 1
 ## FullArmor - 16
-## Upgrades per level - +1 / +16 armour (Reinforced Structures) (designer placeholders, 2026-12-13)
+## Upgrades per level - +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +16) (Reinforced Structures) (designer placeholders, 2026-12-13)
 ## SightRange - 6 grid units
 ## Destructible - true
 ## Groupable - false

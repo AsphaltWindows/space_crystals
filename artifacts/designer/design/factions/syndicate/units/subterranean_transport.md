@@ -44,7 +44,7 @@ Brings it back to its above-ground mode. **It can't surface on top of a building
 As every carrier (systems/mechanics/carrying.md > Carrier destroyed): all infantry inside die, above ground or underground.
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
-- **Upgrades per level** (designer placeholders, 2026-12-14): +1 / +2 armour (Armored Chassis) (factions/syndicate/structures/forge.md > Research).
+- **Upgrades per level** (designer placeholders, 2026-12-14): +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +2) (Armored Chassis) (factions/syndicate/structures/forge.md > Research).
 - Silhouette 72x48 space units; MaxHP 300; PointArmor 3, FullArmor 3; SightRange 5 grid units; TunnelSpaceCost 3.
 - Above ground as a TrackedVehicle: MaxSpeed 4.5 su/frame; Acceleration 0.4; Deceleration 1; TrackWidth 36 su; ReverseMaxSpeed 2.25 (designer placeholders, 2026-11-26; Q0153: the Laser Battery's handling; spins about 14.3° a frame); underground MaxSpeed 3.5.
 - **Burrow and Surface: 48 frames** each.

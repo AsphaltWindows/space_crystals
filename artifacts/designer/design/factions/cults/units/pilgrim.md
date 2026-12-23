@@ -29,7 +29,7 @@ Uses **Carrying, Docked carrier + Paradrop** (systems/mechanics/carrying.md), wi
 - **Destroyed**: everyone aboard dies (user, 2026-11-27), as every carrier, **unless the Scrap Hangar's Second Chance is researched** (user, 2026-12-14): then the passengers **bail out** and survive (the Pilgrim's crew still dies): factions/cults/structures/scrap_hangar.md > Second Chance.
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
-- **Upgrades per level** (designer placeholders, 2026-12-14): +1 / +2 armour (Aircraft Plating) (factions/cults/structures/grease_pit.md > Research).
+- **Upgrades per level** (designer placeholders, 2026-12-14): +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +2) (Aircraft Plating) (factions/cults/structures/grease_pit.md > Research).
 - Silhouette **96x96 su** (fits the 128 su wide runway); MaxHP **600** (**800** with Reliable Frames, Scrap Hangar one-off, user 2026-12-14); PointArmor 2, FullArmor 2; SightRange **8 grid units**; Groupable true; SeparationRadius **104 su** (Silhouette side + 8).
 - GliderMovement: IdleSpeed 3 su/frame; MaxSpeed **7 su/frame** (Sparrow: 10); Acceleration 0.3; Deceleration 0.3; MaxCentripetalAcceleration 0.25 su/frame² (tightest turn about 196 su at full speed: wider-turning than the Sparrow relative to its speed). Idle circle radius 2 grid units.
 - Cost: Airstrip, **2 Recruits** (user), **300 Space Crystals, 960 frames (60 s)**; hotkey **W** at the Airstrip (Q is the Sparrow).

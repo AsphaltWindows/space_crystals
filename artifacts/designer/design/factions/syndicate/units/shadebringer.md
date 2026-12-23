@@ -54,7 +54,7 @@ While on, the Shadebringer leaves a **stack/wall of smoke** in its wake. Each pi
 - Tank size, drain, refill, minimum charge: placeholders below. **Pressurized Tanks** (Chemical Plant one-off; user, 2026-12-14; factions/syndicate/structures/chemical_plant.md > Research) enlarges the tank.
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
-- **Upgrades per level** (designer placeholders, 2026-12-14): +1 / +1 armour (Armored Chassis) (factions/syndicate/structures/forge.md > Research).
+- **Upgrades per level** (designer placeholders, 2026-12-14): +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Armored Chassis) (factions/syndicate/structures/forge.md > Research).
 - Silhouette 56x40 space units; MaxHP 160; PointArmor 2, FullArmor 2; SightRange 6 grid units; TunnelSpaceCost 2.
 - FixedTurnRadiusMovement: MinimumTurnRadius 80 su; ForwardMaxSpeed 8 su/frame; ForwardAcceleration 1; ReverseMaxSpeed 3; ReverseAcceleration 0.5; Deceleration 1.
 - **Sludge**: each patch lasts **X = 10 s**; units are slowed by **Y = 40%** for **Z = 2 s** after leaving it, and the slow **refreshes while they stay in it**; trail width 48 su.

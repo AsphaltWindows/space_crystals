@@ -24,7 +24,7 @@ Uses **Carrying, Landing carrier** (systems/mechanics/carrying.md) with **Field 
 ## UnitControlCost - 2 (designer placeholder, 2026-11-27; Q0182)
 ## PointArmor - 1
 ## FullArmor - 1
-## Upgrades per level - +1 / +1 armour (Reinforced Airframes) (designer placeholders, 2026-12-13)
+## Upgrades per level - +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Reinforced Airframes) (designer placeholders, 2026-12-13)
 ## SightRange - 5 grid units
 ## Destructible - true
 ## Groupable - true

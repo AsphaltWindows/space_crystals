@@ -13,7 +13,7 @@ The Colonists' worker unit. Gathers Space Crystals and deploys into Beacons (see
 ## MaxShields - 10
 ## PointArmor - 0
 ## FullArmor - 0
-## Upgrades per level - +1 / +1 armour (Adaptive Plating; user, 2026-12-14: the Drone, a machine, takes the vehicle line; factions/colonists/structures/structural_analyzer.md > Research) (designer placeholders, 2026-12-14); no weapon.
+## Upgrades per level - +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Adaptive Plating; user, 2026-12-14: the Drone, a machine, takes the vehicle line; factions/colonists/structures/structural_analyzer.md > Research) (designer placeholders, 2026-12-14); no weapon.
 ## SightRange - 5 grid units
 ## Destructible - true
 ## Groupable - true
