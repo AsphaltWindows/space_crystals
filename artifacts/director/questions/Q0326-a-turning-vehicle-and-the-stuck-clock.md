@@ -18,3 +18,8 @@ A case from the tests: a Seeker sits along a building's side, facing west, and i
 - **A. As written**: only distance counts. A vehicle that needs a long turn against a wall gives up its move. The player must order it again, or reverse it.
 - **B. A turn toward the route counts too, while the vehicle is pressed** (the assumption being built). While contact cuts its turn, the stuck clock also resets whenever the angle between its heading and the direction of its next point on the route is the smallest yet. Once it faces its route, only distance counts. A unit that turns back and forth still runs out its clock, since only a new best counts.
 - **C. Pressed vehicles never count as stuck while they are still turning.** This is simpler, but a vehicle jammed for good might never give up.
+
+## Assumption narrowed (2026-12-23)
+Option B now applies only while **terrain or a structure** cuts the turn. When the turn is cut by another unit, only distance counts, as written.
+
+Why: in a crowd of moving vehicles, B kept stuck clocks alive while headings came round. A jam of vehicles nose to tail then lasted longer, and fewer moves ended. The design says two moving units never yield to each other, so the stuck rule is what ends such a jam.
