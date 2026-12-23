@@ -330,6 +330,7 @@ Considerations the user wants kept in mind (not rules):
 - **Twister** sight **6** (kept; 8 with Improved Communications), range **6** at the start (8 with Reinforced Barrels); Barrel Weapons **+1 per shot** per level (user, 2026-12-23; briefly +2); Vehicle Plating +1.
 - **Twister** cost **150 Space Crystals + 1 Supply, 15 s**, Unit Control **3** (user, 2026-12-23).
 - **Prayer-mobile** movement (user, 2026-12-23): top speed **240 su/s** (as the Shadebringer and Twister) in 1 s; stops in 0.5 s; reverse **210 su/s** in 1 s; turning radius **112 su** (the Raptor's).
+- **Prayer-mobile** size and toughness (user, 2026-12-23): **88 × 52 su**, **MaxHP 90**, **PointArmor 0**: the frailest of these vehicles, above only the Assault Bike (85) and the Lancer (80 + 20 Shields).
 
 ## LightInfantry
 Ground infantry unit. Small, responsive, and able to traverse rugged terrain. Receives a damage reduction bonus on rugged terrain. Can be crushed by Tracked Vehicles and Mechs.

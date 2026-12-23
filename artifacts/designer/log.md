@@ -3356,3 +3356,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 Q0334 answered (0948): A, pursuit stop-start accepted. Margin frame length (1/32 vs 1/16 s) still to ask.
 - 2026-12-24 0949: pursuit margin = 1/16 s of top speed (Q0334 closed).
 - 2026-12-24 0950: Prayer-mobile movement 240 (1 s), stop 0.5 s, reverse 210 (1 s), radius 112.
+- 2026-12-24 0951: Prayer-mobile 88x52, 90 HP, PA 0.
