@@ -75,14 +75,15 @@ fn a_homing_missile_at_a_target_that_stands_still_flies_straight_at_it() {
     assert_eq!(launches(&t).len(), 1, "stopped");
 }
 
-/// The Peacekeeper walks east as the missile leaves, at 2 su a tick to the missile's 4 (the test missile slowed, and
-/// its phases doubled, to keep that ratio), and the missile follows it and lands on it, wherever it has got to, later
-/// than the straight flight would (the blast at its centre then). The shooter, going after it, keeps its edge within
-/// its sight (a Guard's 7 GU, `core/vision.md > Visible > Objects seen by their edge`), so its Attack holds.
+/// The Peacekeeper walks east as the missile leaves, at 4.5 su a tick to the missile's 9 (the test missile's speed
+/// raised, and its phases doubled, to a ratio of 2), and the missile follows it and lands on it, wherever it has got
+/// to, later than the straight flight's 29 ticks (256 su at 9) would (the blast at its centre then). The shooter,
+/// going after it, keeps its edge within its sight (a Guard's 7 GU, `core/vision.md > Visible > Objects seen by their
+/// edge`), so its Attack holds.
 #[test]
 fn a_homing_missile_follows_a_target_that_walks_off_and_hits_it() {
     let missile = crate::defs::AttackAttrs {
-        projectile_speed: Some(4.0),
+        projectile_speed: Some(9.0),
         aim_ticks: 12,
         firing_ticks: 4,
         cooldown_ticks: 32,
@@ -103,7 +104,7 @@ fn a_homing_missile_follows_a_target_that_walks_off_and_hits_it() {
         t.step();
     }
     let (hit, _) = hits_on(&t, TARGET)[0];
-    assert!(hit > launched + 64, "later than at a still target: {hit}");
+    assert!(hit > launched + 29, "later than at a still target: {hit}");
     let landed = blasts(&t)[0];
     assert_eq!((landed.0, landed.2), (hit, 0.0));
     assert_eq!(landed.1, t.pos(2), "where the target walked to");

@@ -1,5 +1,5 @@
 //! The edge rule's own cases (`core/vision.md > Visible > Objects seen by their edge`). The eyes are Field
-//! Engineers, whose SightRange of 5 (`factions/gdo/units/field_engineer.md`) the distances are counted on, and the
+//! Engineers, whose SightRange of 7 (`factions/gdo/units/field_engineer.md`) the distances are counted on, and the
 //! objects they look at are Field Engineers too, whose edge lies their Silhouette's half width from their centre.
 
 use glam::Vec2;
@@ -17,7 +17,7 @@ const FOG_DELAY_TICKS: Tick = crate::tuning::vision::BUILTIN.fog_delay_ticks;
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 /// The eyes' SightRange, grid units.
-const SIGHT: f32 = 5.0;
+const SIGHT: f32 = 7.0;
 
 fn object(id: u32, kind: ObjectKind, owner: Option<PlayerId>, pos: Vec2) -> Object {
     Object {
@@ -58,27 +58,27 @@ fn cliff() -> Map {
     Map::from_ascii(&format!("{tiles}\n\n{corners}")).unwrap()
 }
 
-/// The eye stands on a tile's west edge (x 15 gu), so an edge 5 gu east or west lies on a tile's edge too, on a tile
-/// whose centre is 5.5 gu away: only the edge sees it. At the SightRange, the boundary included, it is seen; one space
+/// The eye stands on a tile's west edge (x 15 gu), so an edge 7 gu east or west lies on a tile's edge too, on a tile
+/// whose centre is 7.5 gu away: only the edge sees it. At the SightRange, the boundary included, it is seen; one space
 /// unit beyond, not.
 #[test]
 fn an_edge_at_the_sight_range_is_seen_and_one_beyond_is_not() {
     let map = Map::new(30, 12);
     let eye = Vec2::new(gu(15.0), gu(5.5));
     let (seen, tiles) = look(&map, eye, gu(SIGHT));
-    assert!(seen, "its edge at 5 gu");
-    assert_eq!(tiles, VisibilityState::Unexplored, "its tile's centre at 5.5 gu");
+    assert!(seen, "its edge at 7 gu");
+    assert_eq!(tiles, VisibilityState::Unexplored, "its tile's centre at 7.5 gu");
     assert_eq!(look(&map, eye, gu(SIGHT) + 1.0), (false, VisibilityState::Unexplored));
     assert_eq!(
         look(&map, eye, -gu(SIGHT)),
         (true, VisibilityState::Unexplored),
-        "west, 5 gu"
+        "west, 7 gu"
     );
 }
 
 /// The ElevationModifier (`core/vision.md > ElevationModifier`) by the same rule as the tiles'. Up the cliff, from
-/// level 0 (x 8 gu) to level 1, the eye sees 5 − 1 = 4 gu: an edge at x 12 gu is seen, one space unit beyond not.
-/// Down it, from level 1 (x 14 gu) to level 0, it sees 5 + 1 = 6 gu: an edge at x 8 gu is seen, one beyond not. Each
+/// level 0 (x 8 gu) to level 1, the eye sees 7 − 1 = 6 gu: an edge at x 14 gu is seen, one space unit beyond not.
+/// Down it, from level 1 (x 14 gu) to level 0, it sees 7 + 1 = 8 gu: an edge at x 6 gu is seen, one beyond not. Each
 /// target's tile centre is half a tile farther, so its tiles stay unseen.
 #[test]
 fn up_a_cliff_the_eye_sees_one_grid_unit_less_and_down_one_more() {

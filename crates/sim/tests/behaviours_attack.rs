@@ -10,8 +10,9 @@ use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, Shape, SimEv
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 4, Sight 5
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 3, Sight 5
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su per frame, Range 3, Sight 7
+const PSION: ObjectKind = ObjectKind::Psion; // 36 × 36 su, 6 su per frame, faster than the walkers
+const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 4.5 su per frame, Range 4, Sight 7
 
 /// 40 × 12 open tiles: 2560 × 768 su.
 const OPEN: &str = "
@@ -86,7 +87,7 @@ fn approach(attacker: ObjectKind) -> TestSim {
 /// both fall, shortly before tick 400: tick 300 sees them fighting.)
 #[test]
 fn an_attacker_stops_when_its_centre_is_its_range_from_the_targets_edge() {
-    for (attacker, range, speed) in [(PK, 3.0, 2.0), (GUARD, 4.0, 2.5)] {
+    for (attacker, range, speed) in [(PK, 3.0, 4.5), (GUARD, 4.0, 4.5)] {
         // Its longest step: 0.1 of its stride's cycle of 16 ticks.
         let step = 1.6 * speed;
         let mut t = approach(attacker);
@@ -174,18 +175,18 @@ fn an_attacker_chases_a_moving_target_until_it_is_destroyed() {
 }
 
 /// A Peacekeeper attacking a fleeing enemy that walks out of sight stops right there, with no walk into the fog.
-/// The Guard runs east, faster than the Peacekeeper, which goes after it. In the tick after the Guard leaves player 1's
+/// The Psion runs east, faster than the Peacekeeper, which goes after it. In the tick after the Psion leaves player 1's
 /// sight (behaviours read the vision of the tick before), the order completes, as when the target is destroyed:
-/// the Peacekeeper stands where it was as the Guard vanished, idle, engaging nothing.
+/// the Peacekeeper stands where it was as the Psion vanished, idle, engaging nothing.
 ///
-/// A case folded in (`behaviours_soak`'s seed 17): the Guard then leaves the game, and the Peacekeeper stands on. It
+/// A case folded in (`behaviours_soak`'s seed 17): the Psion then leaves the game, and the Peacekeeper stands on. It
 /// once walked to the last seen position at that point, which the removal path left running: it went on there without
 /// an order.
 #[test]
 fn a_target_lost_in_the_fog_ends_the_attack_where_the_unit_stands() {
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, PK, P1, v(200.0, 300.0))
-        .spawn_unit_at(1, GUARD, P2, v(500.0, 300.0))
+        .spawn_unit_at(1, PSION, P2, v(500.0, 300.0))
         .order_at(2, P1, &[id(1)], OrderKind::Attack(id(2)), false)
         .order_at(2, P2, &[id(2)], OrderKind::Move(Target::Point(v(2400.0, 300.0))), false);
     let mut lost = None;
@@ -197,28 +198,28 @@ fn a_target_lost_in_the_fog_ends_the_attack_where_the_unit_stands() {
             lost = Some((t.sim().tick(), pos(&t, 1)));
         }
     }
-    let (lost_at, there) = lost.expect("the Guard got away");
+    let (lost_at, there) = lost.expect("the Psion got away");
     assert_eq!(t.sim().tick(), lost_at + 1, "it completes at once");
-    assert!(there.x > 200.0, "it went after the Guard while it saw it: {there}");
+    assert!(there.x > 200.0, "it went after the Psion while it saw it: {there}");
     assert_eq!(pos(&t, 1), there, "it stops right there");
     assert_eq!(t.status(1), MoveStatus::Idle);
     assert_eq!(t.sim().object(id(1)).unwrap().attack.as_ref().unwrap().target, None);
-    assert_eq!(attack_ticks(&t, 1), [] as [Tick; 0], "the Guard was never in range");
-    // The Guard runs on through the fog; the unit stays, idle.
+    assert_eq!(attack_ticks(&t, 1), [] as [Tick; 0], "the Psion was never in range");
+    // The Psion runs on through the fog; the unit stays, idle.
     t.run(100);
     assert_eq!(pos(&t, 1), there, "no walk into the fog");
     assert!(pos(&t, 2).x > there.x + gu(10.0), "{}", pos(&t, 2));
     let gone = t.sim().tick() + 1;
     t.debug_at(gone, sc_sim::DebugCommand::Remove { id: id(2) });
     t.run(60);
-    assert!(t.sim().object(id(2)).is_none(), "the Guard left the game");
+    assert!(t.sim().object(id(2)).is_none(), "the Psion left the game");
     assert!(is_idle(&t, 1));
     assert_eq!((pos(&t, 1), t.status(1)), (there, MoveStatus::Idle), "it stands on");
 }
 
-/// When the enemy steps back into view near the idle Peacekeeper, it is engaged. The Guard runs out of sight, and the
-/// Peacekeeper's Attack ends where it stands. The Guard stops beyond its sight, and the Peacekeeper doesn't go looking
-/// for it; once the Guard walks back into its sight, the idle Peacekeeper engages it on its own, and fires. The Guard,
+/// When the enemy steps back into view near the idle Peacekeeper, it is engaged. The Psion runs out of sight, and the
+/// Peacekeeper's Attack ends where it stands. The Psion stops beyond its sight, and the Peacekeeper doesn't go looking
+/// for it; once the Psion walks back into its sight, the idle Peacekeeper engages it on its own, and fires. The Psion,
 /// faster, leaves the Peacekeeper's sight (7 grid units, to its edge 18 su from its centre) once 466 su lie between
 /// their centres, 166 su more than at the start, and stays seen for the fog delay after
 /// (`core/vision.md > Visible > Objects seen by their edge`): it runs on to x 1600, so as to be out of sight by the
@@ -227,7 +228,7 @@ fn a_target_lost_in_the_fog_ends_the_attack_where_the_unit_stands() {
 fn an_enemy_back_in_view_is_engaged_by_the_idle_unit() {
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, PK, P1, v(200.0, 300.0))
-        .spawn_unit_at(1, GUARD, P2, v(500.0, 300.0))
+        .spawn_unit_at(1, PSION, P2, v(500.0, 300.0))
         .order_at(2, P1, &[id(1)], OrderKind::Attack(id(2)), false)
         .order_at(2, P2, &[id(2)], OrderKind::Move(Target::Point(v(1600.0, 300.0))), false);
     t.run_until(2);
@@ -237,14 +238,14 @@ fn an_enemy_back_in_view_is_engaged_by_the_idle_unit() {
     }
     let (completed, there) = (t.sim().tick(), pos(&t, 1));
     t.run_until(completed + 200);
-    assert_eq!(pos(&t, 1), there, "the Guard stopped out of its sight");
+    assert_eq!(pos(&t, 1), there, "the Psion stopped out of its sight");
     assert!(!t.sim().is_visible(P1, t.sim().object(id(2)).unwrap()));
-    // The Guard walks back, into the Peacekeeper's sight and Range, and holds there.
+    // The Psion walks back, into the Peacekeeper's sight and Range, and holds there.
     let (back, at) = (Target::Point(there + v(12.0 + 220.0 + 18.0, 0.0)), completed + 201);
     t.order_at(at, P2, &[id(2)], OrderKind::Move(back), false)
         .order_at(at, P2, &[id(2)], OrderKind::Hold, true);
     let engaged = loop {
-        assert!(t.sim().tick() < completed + 600, "it never engaged the Guard");
+        assert!(t.sim().tick() < completed + 600, "it never engaged the Psion");
         t.step();
         if t.sim().object(id(1)).unwrap().attack.as_ref().unwrap().target == Some(id(2)) {
             break t.sim().tick();
@@ -256,7 +257,7 @@ fn an_enemy_back_in_view_is_engaged_by_the_idle_unit() {
     let shots = attack_ticks(&t, 1);
     assert!(
         shots.first().is_some_and(|&first| first > engaged),
-        "it fired once the Guard was back: {shots:?} after {engaged}"
+        "it fired once the Psion was back: {shots:?} after {engaged}"
     );
 }
 

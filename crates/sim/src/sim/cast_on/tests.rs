@@ -282,15 +282,16 @@ fn out_of_range_the_caster_closes_in_and_follows() {
 }
 
 /// `systems/combat.md > Range Measurement`: a cast range is measured as weapon Range, from the caster's centre to the
-/// target's shape. After the first tick, in which the caster steps 4 su east toward the enemy in its sight, the
-/// caster's own Rifle Legionnaire is 98 su from its centre (80 su edge to edge): with a range of 98 su the cast lands
-/// at once; with 97 su the caster closes in first, and casts from within it.
+/// target's shape. After the first tick, in which the caster steps 8.796875 su east toward the enemy in its sight (the
+/// first step of its stride: 0.1 of its cycle of 88 su), the caster's own Rifle Legionnaire is 93.203125 su from its
+/// centre (120 su between the centres, less its 18 su half width and the step): with a range of 94 su the cast lands
+/// at once; with 93 su the caster closes in first, and casts from within it.
 #[test]
 fn a_cast_range_is_from_the_casters_centre() {
-    for (range, at_once) in [(98.0, true), (97.0, false)] {
+    for (range, at_once) in [(94.0, true), (93.0, false)] {
         let spell = spell(CastCost::Fixed(50.0), Some(range / SU_PER_GU), CastTargets::Own);
         let (_defs, mut sim) = game(spell, 120.0);
-        assert_eq!(distance(&sim, CASTER, OWN), 98.0);
+        assert_eq!(distance(&sim, CASTER, OWN), 93.203125);
         let events = step(&mut sim, vec![cast(OWN)]);
         assert_eq!(casts(&events).is_empty(), !at_once, "range {range} su");
         if !at_once {

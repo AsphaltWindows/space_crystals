@@ -57,11 +57,10 @@ fn four_guards_in_a_column_on_an_attack_move_all_fire() {
     assert_all_fire(GUARD, 4, Formation::Column, false, 440);
 }
 
-/// A line of units has nobody in its way, and fires as it comes into range: the detour is no part of it. As measured,
-/// on an AttackMove four Peacekeepers (Range 3) fire by tick 128 and eight by 195, four Guards (Range 4) by 130 and
-/// eight by 234; under an Attack, eight Peacekeepers by 111.
+/// A line of units has nobody in its way, and fires as it comes into range: the detour is no part of it. The bounds are
+/// measures: on an AttackMove 280 ticks for four Peacekeepers (Range 3), 360 for four Guards (Range 4), the same
+/// and 160 more for eight; under an Attack, 240 ticks for eight Peacekeepers.
 #[test]
-#[ignore = "fails at 32 frames a second: of eight Peacekeepers in a line under an Attack at 24 su, the fifth never fires (the seventh fires in tick 92)"]
 fn a_line_of_units_fires_as_it_arrives() {
     for (kind, bound) in [(PK, 280), (GUARD, 360)] {
         assert_all_fire(kind, 4, Formation::Line, false, bound);
@@ -79,7 +78,7 @@ fn a_line_of_units_fires_as_it_arrives() {
 /// seven fire within 49 ticks. (Eight Guards at Range 4 all fire from where they stand: the slot is the
 /// Peacekeepers'.)
 #[test]
-#[ignore = "fails at 32 frames a second: of eight Peacekeepers in a line under an Attack at 24 su, the fifth never fires (the seventh fires in tick 92)"]
+#[ignore = "the eight Peacekeepers in a line at 24 su all fire, in ticks 15 to 53: none is left behind to go round"]
 fn the_seventh_of_eight_peacekeepers_in_a_line_goes_round_and_keeps_its_attack() {
     let t = assault(PK, 8, Formation::Line, 24.0, 288.0, true, 200);
     let shots = first_shots(&t, 8);

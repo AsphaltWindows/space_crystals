@@ -16,8 +16,10 @@ use sc_sim::{
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 2 su per tick, Range 3, Sight 7
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 2.5 su per tick, Range 4, Sight 7
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su per frame, Range 3, Sight 7
+const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 4.5 su per frame, Range 4, Sight 7
+const GUNNER: ObjectKind = ObjectKind::Gunner; // 24 × 24 su, 4 su per frame, slower than the Guard
+const PSION: ObjectKind = ObjectKind::Psion; // 36 × 36 su, 6 su per frame, faster than the Peacekeeper
 
 /// 32 × 24 open tiles: 2048 × 1536 su.
 fn open() -> String {
@@ -117,7 +119,8 @@ fn a_move_to_a_unit_follows_it() {
         .order_at(2, P1, &[id(1)], follow(2), false);
     t.run_until(300);
     let waiting = gap(&t, 1, 2);
-    assert!(waiting <= PROXIMITY_SU && waiting > PROXIMITY_SU - 4.0, "{waiting}");
+    // It stops in the step that brings it within proximity: at most 7.2 su, its longest.
+    assert!(waiting <= PROXIMITY_SU && waiting > PROXIMITY_SU - 7.2, "{waiting}");
     assert_eq!(t.status(1), MoveStatus::Idle, "it stopped and waits");
     assert_eq!(
         current(&t, 1),
@@ -137,7 +140,8 @@ fn a_move_to_a_unit_follows_it() {
         farthest = farthest.max(gap(&t, 1, 2));
         assert_eq!(current(&t, 1), Some(follow(2)));
     }
-    assert!(farthest <= PROXIMITY_SU + 8.0, "A fell {farthest} su behind");
+    // As measured, 26.4 su: A walks a stride straight on (16 ticks at most) before it turns after B at the corner.
+    assert!(farthest <= PROXIMITY_SU + 20.0, "A fell {farthest} su behind");
     assert_eq!(pos(&t, 2), v(1200.0, 900.0));
     t.run(20);
     assert!(gap(&t, 1, 2) <= PROXIMITY_SU);
@@ -169,12 +173,12 @@ fn a_move_to_a_unit_follows_it() {
 fn a_new_order_ends_a_follow() {
     let mut t = ScenarioBuilder::new(&open()).start();
     t.spawn_unit_at(1, GUARD, P1, v(200.0, 300.0))
-        .spawn_unit_at(1, PK, P1, v(260.0, 300.0))
+        .spawn_unit_at(1, GUNNER, P1, v(260.0, 300.0))
         .order_at(2, P1, &[id(1)], follow(2), false)
         .order_at(2, P1, &[id(2)], move_to(v(1800.0, 300.0)), false)
         .order_at(100, P1, &[id(1)], OrderKind::Stop, false);
     t.run_until(99);
-    // The faster Guard caught up and keeps within a step or two of proximity.
+    // The faster Guard (4.5 su a frame to the Gunner's 4) caught up and keeps within a step or two of proximity.
     assert!(gap(&t, 1, 2) <= PROXIMITY_SU + 10.0, "{}", gap(&t, 1, 2));
     t.run_until(100);
     let stopped = pos(&t, 1);
@@ -282,7 +286,7 @@ fn a_follower_blocked_near_its_target_waits_without_re_routing() {
 fn a_followed_enemy_lost_in_the_fog_ends_the_follow_where_the_unit_stands() {
     let mut t = ScenarioBuilder::new(&open()).start();
     t.spawn_unit_at(1, PK, P1, v(200.0, 300.0))
-        .spawn_unit_at(1, GUARD, P2, v(450.0, 300.0))
+        .spawn_unit_at(1, PSION, P2, v(450.0, 300.0))
         .order_at(2, P1, &[id(1)], follow(2), false)
         .order_at(2, P2, &[id(2)], move_to(v(1900.0, 300.0)), false);
     let mut lost = None;

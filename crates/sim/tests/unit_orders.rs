@@ -242,8 +242,9 @@ fn an_order_replaces_the_queue_and_a_queued_one_waits_its_turn() {
         let mut reached_b = false;
         let mut previous = pos(&t, 1);
         if !queue {
-            // The new order acts in its own tick: the unit turned north at once.
-            assert!(previous.y < a.y, "{previous}");
+            // The new order is the unit's at once, but it is mid-stride: a stride doesn't turn
+            // (`systems/units.md > StrideMovement > Rules`, Turning), so it walks the stride on, still on its row.
+            assert_eq!(previous.y, a.y, "{previous}");
         }
         for _ in 0..800 {
             t.step();
@@ -269,8 +270,8 @@ fn stop_halts_the_unit_where_it_is() {
     let stopped_at = pos(&t, 1);
     assert_eq!(
         stopped_at,
-        v(96.0 + 32.0 + 6.40625, 352.0),
-        "a cycle of 32 su (16 steps) and 2 more of its strides"
+        v(96.0 + 72.0 + 14.40625, 352.0),
+        "a cycle of 72 su (16 steps) and 2 more of its strides, 7.2 su each"
     );
     for _ in 0..100 {
         t.step();
@@ -297,8 +298,10 @@ fn hold_stays_put_until_a_new_order_replaces_it() {
     let orders = t.sim().object(ObjectId(1)).unwrap().orders.clone().unwrap();
     assert_eq!(orders.current.map(|a| a.order.kind), Some(OrderKind::Hold));
     assert_eq!(orders.queue.len(), 1, "the queued move waits behind Hold");
+    // The unit faces east and turns north between strides, a quarter pi a tick: the second tick of the turn brings it
+    // onto the way north and takes its first step.
     t.order_at(241, P1, &[ObjectId(1)], move_to(v(96.0, 96.0)), false)
-        .step();
+        .run(3);
     assert_ne!(pos(&t, 1), start, "a new order ends Hold");
 }
 
