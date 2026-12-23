@@ -1,6 +1,7 @@
-//! The Sonic Grenade's throw as an order (`OrderKind::ThrowGrenade`; `factions/syndicate/units/grenadier.md > Sonic
-//! Grenade (ability)`, `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted area cast`), given to
-//! every caster with a grenade by a `Command::Cast` of it, or Shift-queued (`systems/mechanics/energy_and_effects.md >
+//! A grenade's throw as an order (`OrderKind::ThrowGrenade`; `factions/syndicate/units/guard.md > Sonic Grenade
+//! (ability)`, `factions/syndicate/units/grenadier.md > EMP Grenade (ability)`,
+//! `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted area cast`), given to every caster with a
+//! grenade by a `Command::Cast` of it, or Shift-queued (`systems/mechanics/energy_and_effects.md >
 //! Queueing`): `crate::grenades`.
 //!
 //! - **The approach** ([`Behaviour::Approach`]): a thrower out of range walks toward the point until it is within its

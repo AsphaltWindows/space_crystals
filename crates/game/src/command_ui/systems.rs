@@ -292,7 +292,7 @@ fn give_targeted(control: &LocalControl, outbox: &mut OrderOutbox, click: Presse
         Some(Resolved::Cast(ability, at)) => match click.queue && click.pending.queues() {
             true => {
                 // A thrown ability's queued form is the throw the gate makes of its cast (`OrderKind::ThrowGrenade`;
-                // `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`).
+                // `factions/syndicate/units/guard.md > Sonic Grenade (ability)`).
                 let queued = match ability.def().area {
                     AbilityArea::Thrown => OrderKind::ThrowGrenade { at },
                     _ => OrderKind::CastToward { ability, at },

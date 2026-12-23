@@ -26,12 +26,12 @@ DefaultState
   Q Move [Move] "Move" Common -> AwaitTarget(Move)
   W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
   E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
-  R Cast(EmpGrenade) [EMP] "EMP Grenade" Disabled why=Refused(Requires(Vault)) -> Nothing
+  R Cast(SonicGrenade) [Sonic] "Sonic Grenade" Disabled why=Refused(Requires(Vault)) -> Nothing
   A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Unavailable why=NotForThisType -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
-  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, Cast(EmpGrenade)]
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, Cast(SonicGrenade)]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == DeploymentCenter
@@ -262,12 +262,12 @@ DefaultState
   Q Move [Move] "Move" Common -> AwaitTarget(Move)
   W Reverse [Rev.] "Reverse" Unavailable why=NotForThisType -> Nothing
   E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
-  R Cast(SonicGrenade) [Sonic] "Sonic Grenade" Disabled why=Refused(Requires(Vault)) -> Nothing
+  R Cast(EmpGrenade) [EMP] "EMP Grenade" Disabled why=Refused(Requires(Vault)) -> Nothing
   A Attack [Attack] "Attack" Common -> AwaitTarget(Attack)
   S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   D AttackGround [AtkGnd] "Attack Ground" Common -> AwaitTarget(AttackGround)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
-  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, Cast(SonicGrenade)]
+  offers [Move, Reverse, HoldPosition, Attack, Patrol, AttackGround, Stop, Cast(EmpGrenade)]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == LaserTurret

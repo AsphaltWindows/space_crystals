@@ -33,7 +33,7 @@ fn a_grenade_burst_flashes_at_its_point_where_the_viewer_sees() {
     assert!(CastFlash::shown_for(AreaAbility::SonicGrenade));
     let mut t = ScenarioBuilder::new(&vec![".".repeat(48); 32].join("\n"))
         .faction(P1, Faction::Syndicate)
-        .spawn(ObjectKind::Grenadier, Some(P1), SpawnAt::Point(NEAR))
+        .spawn(ObjectKind::Guard, Some(P1), SpawnAt::Point(NEAR))
         .start();
     t.run_until(10);
     let (sim, tuning) = (t.sim(), ClientTuning::BUILTIN);

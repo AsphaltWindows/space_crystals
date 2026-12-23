@@ -1,6 +1,7 @@
-//! The Syndicate side's grenades in the soak's fight (`super::fight`, [`Grenades`]): the Grenadiers' Sonic Grenades
-//! (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`) and the Guards' EMP Grenades
-//! (`factions/syndicate/units/guard.md > EMP Grenade (ability)`), each thrower its own (`sc_sim::grenades::thrown`):
+//! The Syndicate side's grenades in the soak's fight (`super::fight`, [`Grenades`]): the Guards' Sonic Grenades
+//! (`factions/syndicate/units/guard.md > Sonic Grenade (ability)`) and the Grenadiers' EMP Grenades
+//! (`factions/syndicate/units/grenadier.md > EMP Grenade (ability)`), each thrower its own
+//! (`sc_sim::grenades::thrown`):
 //! - **The throws**: now and then a thrower on the map with an enemy its grenade affects near (infantry for a Sonic
 //!   Grenade; a vehicle that can be disabled for an EMP one, `systems/mechanics/disabled.md > Who can be disabled`)
 //!   throws at the nearest one's spot through the real command, a `Command::Cast`, or now and then a Move with the
@@ -27,8 +28,8 @@ use sc_sim::{
 use super::Tally;
 
 /// How near an enemy must be for a thrower to throw at it: past the throw's reach, its weapon's Range
-/// (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`,
-/// `factions/syndicate/units/guard.md > EMP Grenade (ability)`), by a short walk, which the throw makes first.
+/// (`factions/syndicate/units/guard.md > Sonic Grenade (ability)`,
+/// `factions/syndicate/units/grenadier.md > EMP Grenade (ability)`), by a short walk, which the throw makes first.
 const THROW_REACH: f32 = 6.0 * SU_PER_GU;
 /// One in how many ticks a thrower with an enemy its grenade affects near throws, and one in how many throws is
 /// Shift-queued behind a Move; how far from the thrower that Move goes, sideways to the throw.
@@ -37,7 +38,7 @@ const QUEUED_ODDS: u32 = 3;
 const SIDESTEP: f32 = SU_PER_GU;
 /// One in how many ticks a thrower that has thrown is sent into the network, and the longest it is held before it
 /// is ejected: twice the Sonic Grenade's rearm time
-/// (`factions/syndicate/units/grenadier.md > Sonic Grenade placeholders`), so that about half come out before it is up.
+/// (`factions/syndicate/units/guard.md > Sonic Grenade placeholders`), so that about half come out before it is up.
 const REARM_ODDS: u32 = 6 * TICKS_PER_SECOND;
 const LET_OUT: u32 = 2 * 80;
 

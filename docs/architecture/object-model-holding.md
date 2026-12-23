@@ -371,8 +371,8 @@ Read this when you work on units off the map (the held store), sites, buildings 
   It runs beside the Null Chamber's queue: a unit is served by both at once. **Rearming** in the same queue, one slot
   for all a unit's needs: an aircraft that rearms in the network (`services::rearms`, `Service::rearm`), and a
   Grenadier or a Guard that has thrown its grenade (`grenades::rearms`/`rearm`, `Service::grenade`: the ticks of the
-  grenade's `AbilityDef::rearm`; `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`,
-  `factions/syndicate/units/guard.md > EMP Grenade (ability)`), which carries it again in the last tick of its rearm
+  grenade's `AbilityDef::rearm`; `factions/syndicate/units/guard.md > Sonic Grenade (ability)`,
+  `factions/syndicate/units/grenadier.md > EMP Grenade (ability)`), which carries it again in the last tick of its rearm
   time in the slot (the Sonic Grenade's 80th, E to E+79 for one in in tick E with a place free); a turn under way is
   lost when the unit leaves, so in again it starts over (*Combat > Thrown grenades*).
   **Hashed** only while there is something: `Sim::patches` under tag 4 of `Sim::state_hash`, `Object::tanks` under tag

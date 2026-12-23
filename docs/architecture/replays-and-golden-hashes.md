@@ -325,11 +325,11 @@ as its error.
   one before completes, and a Rifle Legionnaire hits a Disciple for 10, 11, 12 and 13; a second Fusion Core researches
   Stasis Shield, and a Shield Battery's press is refused until it completes and casts after
   (`factions/colonists/units/shield_battery.md > Stasis Shield`). In `syndicate_grenade` (to 0:35, debug commands on)
-  two Grenadiers throw their Sonic Grenades at a clump of four Guards with a Shadebringer at its centre, one at once and
-  one Shift-queued behind a move (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`): each burst slows
-  the Guards in its circle for exactly 160 frames and never the vehicle, R is refused with `Reject::NoSonicGrenade`
+  two Guards throw their Sonic Grenades at a clump of four Grenadiers with a Shadebringer at its centre, one at once and
+  one Shift-queued behind a move (`factions/syndicate/units/guard.md > Sonic Grenade (ability)`): each burst slows
+  the Grenadiers in its circle for exactly 160 frames and never the vehicle, R is refused with `Reject::NoSonicGrenade`
   after
-  the throw, and the first Grenadier, in the Tunnel Network with a Vault (`factions/syndicate/structures/vault.md`),
+  the throw, and the first Guard, in the Tunnel Network with a Vault (`factions/syndicate/structures/vault.md`),
   comes out carrying its grenade and throws it again (`during`, `expect`). In `start_jitter` (to 0:20, the option `SimConfig::start_jitter` on, seed 7) twelve Peacekeepers are ordered as one group to a point due east at tick 4 and re-ordered while walking to a point to the north-east at tick 44 (`systems/units.md > StrideMovement > Rules`, Start jitter): the draws of both orders include waits of 0, 1 and 2 ticks, each unit stands until tick 4 plus its wait and sets off then, from tick 44 each walks on along its old path for its wait without turning and then turns, each new order is the unit's at once, and at the end all stand idle within 2 tiles of the point. The ignored `tests/skirmish_soak.rs` plays
   the Colonists' two players for 10 minutes, twice, until player 1's field runs out: the movement invariants and the
   books every tick, no dangling id, no order stuck in one step beyond a bound (a waiting Drone re-checks within 1 s

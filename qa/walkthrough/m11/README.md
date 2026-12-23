@@ -13,8 +13,8 @@ From the repository's root, all of them, or one (`<factions>` and `<shots>` from
 
 Each building scene spawns its building at tile (14, 6) with two Generators beside it (player 1's Power up) and selects
 it with a click; the pointer then moves off the map, or onto a button, whose full name the InfoPanel shows. The grenade
-scenes put two Grenadiers 200 su west of four enemy Peacekeepers round a Raptor, all inside the grenade's circle, and
-select the Grenadiers with a box.
+scenes put two Guards 200 su west of four enemy Peacekeepers round a Raptor, all inside the grenade's circle, and
+select the Guards with a box.
 
 | Scene | Factions | Shots (tick:label) | Each shows |
 |---|---|---|---|
@@ -24,4 +24,4 @@ select the Grenadiers with a box.
 | `chopper_eight` | gdo,cults | 30:01-boarding 64:02-eight | Expanded Cargo Bay granted, a Supply Chopper selected while eight Peacekeepers enter it: 6 of 8 pips, two still walking; then all aboard: 8 of 8 |
 | `grenade_throw` | syndicate,gdo | 8:01-targeting 24:02-flight 34:03-landing 38:04-burst 60:05-slowed | R pressed: R lit, the grenade's circle under the pointer over the clump; clicked: both grenades in flight, then landing; after the burst (tick 37) the four Peacekeepers slowed, the Raptor not (in the state dump: the client draws no burst and no slow mark) |
 | `grenade_empty` | syndicate,gdo | 44:01-greyed 50:02-refused | after the throw: R greyed, hovered: "R: Sonic Grenade"; then pressed: "No sonic grenade" |
-| `grenade_queued` | syndicate,gdo | 12:01-queued 60:02-thrown 90:03-after | a Move, then Shift+R and a click on the clump: Shift held, the queue's marks (the Move's, then the throw's on the clump); the Grenadiers walk back into range and throw; after it, R greyed |
+| `grenade_queued` | syndicate,gdo | 12:01-queued 60:02-thrown 90:03-after | a Move, then Shift+R and a click on the clump: Shift held, the queue's marks (the Move's, then the throw's on the clump); the Guards walk back into range and throw; after it, R greyed |

@@ -1,4 +1,4 @@
-//! The Guard — `factions/syndicate/units/guard.md`, and its EMP Grenade ([`EMP_GRENADE`], `crate::grenades`).
+//! The Guard — `factions/syndicate/units/guard.md`, and its Sonic Grenade ([`SONIC_GRENADE`], `crate::grenades`).
 
 use crate::defs::units::{
     AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, TargetDomain, TargetType, UnitBase, UnitDef,
@@ -66,32 +66,36 @@ pub(crate) const GUARD: ObjectDef = ObjectDef {
             ..AttackAttrs::BASE
         }),
         tunnel_space_cost: Some(1),
-        // `> EMP Grenade (ability)`: one it carries (`crate::grenades`).
-        spells: &[SpellDef::Cast(AreaAbility::EmpGrenade)],
+        // `> Sonic Grenade (ability)`: one it carries (`crate::grenades`).
+        spells: &[SpellDef::Cast(AreaAbility::SonicGrenade)],
         ..UnitDef::NONE
     }),
     ..ObjectDef::NONE
 };
 
-/// `> EMP Grenade (ability)`: its numbers, the burst's circle round the point it is thrown at, within the Guard's
-/// Range (`crate::grenades`). Placeholders (`> EMP Grenade placeholders`).
-pub(crate) const EMP_GRENADE: AbilityDef = AbilityDef {
-    name: "EMP Grenade",
+/// `> Sonic Grenade (ability)`: its numbers, the burst's circle round the point it is thrown at, within the Guard's
+/// Range (`crate::grenades`). All placeholders (`> Sonic Grenade placeholders`, under the unit's cost).
+pub(crate) const SONIC_GRENADE: AbilityDef = AbilityDef {
+    name: "Sonic Grenade",
     // It carries one instead (`crate::grenades`).
     cost: 0.0,
     area: AbilityArea::Thrown,
     radius: 1.0,
-    // `systems/mechanics/disabled.md > Who can be disabled`.
-    affects: Affects::Vehicles,
-    effect: BuffEffect::Disable,
-    duration: 4.0,
+    affects: Affects::Infantry,
+    effect: BuffEffect::Slow {
+        movement_percent: -40,
+        attack_cycle_percent: 150,
+    },
+    duration: 5.0,
     cooldown: 0.0,
-    // No research: its Tech gate is the Vault, `requires`.
+    // No research (`> Sonic Grenade (ability)`): its Tech gate is the Vault, `requires`.
     gate: None,
+    // `> Sonic Grenade placeholders`: its Vault rearm.
     rearm: 5.0,
-    // `core/tech_and_research.md > Tech Gates`.
+    // `> Sonic Grenade (ability)`; `core/tech_and_research.md > Tech Gates`.
     requires: Some(ObjectKind::Vault),
-    projectile_speed: per_sec(128.0),
+    // Its attack's grenade, `> AttackAttributes`.
+    projectile_speed: per_sec(512.0),
 };
 
 #[cfg(test)]
@@ -103,34 +107,6 @@ mod tests {
     use crate::defs::Domain;
     use crate::defs::syndicate::tests::timings;
     use crate::units::SU_PER_GU;
-
-    /// `> EMP Grenade (ability)` and `> EMP Grenade placeholders`: a cast among its spells, thrown within its Range; a
-    /// burst of 1 grid unit (64 su) that disables the ground vehicles, whoever's, for 64 frames; free, with no
-    /// cooldown, its grenade flying at 8 su a frame, rearmed in 80 frames, its Tech gate a Vault.
-    #[test]
-    fn the_emp_grenade_follows_the_design() {
-        let unit = ObjectKind::Guard.def().unit.as_ref().unwrap();
-        assert_eq!(unit.spells, &[SpellDef::Cast(AreaAbility::EmpGrenade)][..]);
-        let grenade = AreaAbility::EmpGrenade;
-        let def = grenade.def();
-        assert_eq!(
-            (def.name, def.area, def.radius * SU_PER_GU, def.effect),
-            ("EMP Grenade", AbilityArea::Thrown, 64.0, BuffEffect::Disable)
-        );
-        assert_eq!(
-            (grenade.duration(), grenade.cooldown(), def.cost, def.gate, def.requires),
-            (128, 0, 0.0, None, Some(ObjectKind::Vault))
-        );
-        assert_eq!((crate::units::seconds(def.rearm), def.projectile_speed), (160, 4.0));
-        for (kind, reached) in [
-            (ObjectKind::AssaultBike, true),
-            (ObjectKind::Guard, false),
-            (ObjectKind::Specter, false),
-            (ObjectKind::Tunnel, false),
-        ] {
-            assert_eq!(grenade.affects(kind), reached, "{kind:?}");
-        }
-    }
 
     /// The M1 unit: a 36×36 HeavyInfantry unit, MaxHP 120, PointArmor 1, StrideMovement
     /// with a MaxSpeed of 5, TunnelSpaceCost 1.
@@ -174,5 +150,45 @@ mod tests {
         assert_eq!(timings(&attack), ((3, 2, 7, 12), 24), "one shot every 24 ticks");
         assert_eq!((attack.range, attack.min_range), (4.0, 0.0));
         assert_eq!((guard.max_hp, guard.sight_range), (Some(120.0), 7.0));
+    }
+
+    /// `> Sonic Grenade (ability)` and `> Sonic Grenade placeholders`: a cast among its spells, thrown at a point
+    /// within its Range; a burst of 1 grid unit (64 su) that slows every infantry unit, whoever's, for 5 s
+    /// (80 frames): movement ×0.6, attack cycle ×1.5; free, with no cooldown, its Tech gate a Vault.
+    #[test]
+    fn the_sonic_grenade_follows_the_design() {
+        let unit = ObjectKind::Guard.def().unit.as_ref().unwrap();
+        assert_eq!(unit.spells, &[SpellDef::Cast(AreaAbility::SonicGrenade)][..]);
+        let grenade = AreaAbility::SonicGrenade;
+        let def = grenade.def();
+        assert_eq!(
+            (def.name, def.area, def.radius * SU_PER_GU),
+            ("Sonic Grenade", AbilityArea::Thrown, 64.0)
+        );
+        assert_eq!(
+            def.effect,
+            BuffEffect::Slow {
+                movement_percent: -40,
+                attack_cycle_percent: 150
+            }
+        );
+        assert_eq!(
+            (grenade.duration(), grenade.cooldown(), def.cost, def.gate),
+            (160, 0, 0.0, None)
+        );
+        assert_eq!((def.requires, def.projectile_speed), (Some(ObjectKind::Vault), 16.0));
+        // Its Vault rearm, frames.
+        assert_eq!(crate::units::seconds(def.rearm), 160);
+        for (kind, slowed) in [
+            (ObjectKind::Grenadier, true),
+            (ObjectKind::Guard, true),
+            (ObjectKind::Recruit, true),
+            (ObjectKind::AssaultBike, false),
+            (ObjectKind::Specter, false),
+            (ObjectKind::Tunnel, false),
+        ] {
+            assert_eq!(grenade.affects(kind), slowed, "{kind:?}");
+        }
+        assert!(!def.affects.own_only(), "every owner's");
     }
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The M11 walkthrough: the Propulsion Labs' panel, Advanced Mechanics' one-offs, the Supply Chopper's eight pips and the
-# Grenadier's Sonic Grenade. Its README.md gives each scene's command and what its shots show.
+# Guard's Sonic Grenade. Its README.md gives each scene's command and what its shots show.
 #
 #     qa/walkthrough/m11/run.sh [out-dir]       (from the repository's root; out-dir defaults to target/qa-m11)
 #     SCENES='labs|grenade' qa/walkthrough/m11/run.sh      only the scenes whose name matches

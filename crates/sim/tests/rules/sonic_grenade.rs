@@ -1,9 +1,9 @@
 //! The Sonic Grenade's Tech gate (`core/tech_and_research.md > Tech Gates`; `AbilityDef::gate`), off in the built-in
-//! rules (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`): here the rules gate it behind Missile
+//! rules (`factions/syndicate/units/guard.md > Sonic Grenade (ability)`): here the rules gate it behind Missile
 //! Weapons Level 1, which player 1 lacks. A gate is free to change (`ruleset::structure`'s `FREE`): it is read at each
 //! throw.
 //!
-//! On a flat 16 × 10 map, player 1's Grenadier (1) and player 2's (2), 400 su apart, and player 1's Vault (3), finished,
+//! On a flat 16 × 10 map, player 1's Guard (1) and player 2's (2), 400 su apart, and player 1's Vault (3), finished,
 //! on tiles (0, 0) to (1, 1), which the grenade needs (`factions/syndicate/structures/vault.md`).
 
 use sc_sim::defs::AreaAbility;
@@ -21,8 +21,8 @@ const THROWER: ObjectId = ObjectId(1);
 fn game(rules: Option<&Ruleset>) -> TestSim {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(16); 10].join("\n")).start();
     t.without_auto_targeting()
-        .spawn_unit_at(1, ObjectKind::Grenadier, P1, Vec2::new(200.0, 320.0))
-        .spawn_unit_at(1, ObjectKind::Grenadier, P2, Vec2::new(600.0, 320.0))
+        .spawn_unit_at(1, ObjectKind::Guard, P1, Vec2::new(200.0, 320.0))
+        .spawn_unit_at(1, ObjectKind::Guard, P2, Vec2::new(600.0, 320.0))
         .debug_at(
             1,
             DebugCommand::Spawn {

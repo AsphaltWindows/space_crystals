@@ -106,15 +106,15 @@ fn the_disabled_look_is_on_the_target_for_whoever_sees_it() {
     );
 }
 
-/// A Raptor of player 2's disabled by a Guard's EMP Grenade (a timed disable; `factions/syndicate/units/guard.md > EMP
-/// Grenade (ability)`) shows its owner a timer shrinking as the seconds go (`systems/mechanics/disabled.md > Shown`);
-/// player 1, the thrower, sees the look without it.
+/// A Raptor of player 2's disabled by a Grenadier's EMP Grenade (a timed disable;
+/// `factions/syndicate/units/grenadier.md > EMP Grenade (ability)`) shows its owner a timer shrinking as the seconds go
+/// (`systems/mechanics/disabled.md > Shown`); player 1, the thrower, sees the look without it.
 #[test]
 fn the_disabled_vehicles_owner_sees_its_timer_shrink() {
     let at = Vec2::new(392.0, 320.0);
     let mut t = ScenarioBuilder::new(&"........................\n".repeat(12)).start();
     t.without_auto_targeting()
-        .spawn_unit_at(1, ObjectKind::Guard, P1, Vec2::new(200.0, 320.0));
+        .spawn_unit_at(1, ObjectKind::Grenadier, P1, Vec2::new(200.0, 320.0));
     t.spawn_unit_at(1, ObjectKind::Raptor, P2, at);
     t.debug_at(
         1,

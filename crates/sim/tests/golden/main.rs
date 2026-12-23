@@ -50,7 +50,7 @@
 //! `syndicate_specter.rs` (a Specter bombing a Militant that a Guard has shot down, flying its queued Move unarmed,
 //! then home through a Tier 3 Tunnel's air door to re-arm inside, and out again armed), `labs.rs` (the Propulsion Labs'
 //! Automated Rearming halving a Hornet's rearm and Expanded Cargo Bay doubling a Supply Chopper's infantry),
-//! `grenade.rs` (two Grenadiers' Sonic Grenades slowing a clump of Guards but not the vehicle among them, and one
+//! `grenade.rs` (two Guards' Sonic Grenades slowing a clump of Grenadiers but not the vehicle among them, and one
 //! rearmed at a Vault to throw again), `dragonflies.rs` (Propulsion Labs constructed and the Airfield's Dragonfly
 //! trained, four Dragonflies landing on its slots by their landing approach, a raid on four Sparrows with a missile
 //! each, home by themselves to land and rearm, and a sortie), `supplies.rs` (a Supply Tower's free chopper on its

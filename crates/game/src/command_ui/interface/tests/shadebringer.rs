@@ -55,7 +55,7 @@ fn why(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
 /// can attack, no D), W Reverse its own (a WheeledVehicle reverses), with C its Sludge's toggle, `Sludge`, and F its
 /// Cover's, `Cover`, by the same rule. C switches the Sludge on at once, an ability that keeps the orders and
 /// that Shift changes nothing for, to every Shadebringer of the ActiveGroup, the Shadebringer being Groupable; beside a
-/// Guard, the Guard's A shows on the Shadebringers' panel too, and C is theirs alone (R is the Guard's EMP Grenade).
+/// Guard, the Guard's A shows on the Shadebringers' panel too, and C is theirs alone (R is the Guard's Sonic Grenade).
 #[test]
 fn the_shadebringers_r_switches_its_sludge_on_and_f_its_cover() {
     use ButtonLook::{Common, Group};
@@ -100,10 +100,10 @@ fn the_shadebringers_r_switches_its_sludge_on_and_f_its_cover() {
     assert_eq!(two.groups().len(), 1, "Groupable");
     assert_eq!(recipients(&two, ON), [id(1), id(2)]);
     let mut mixed = Selection::new([(id(1), SHADEBRINGER), (id(2), SHADEBRINGER), (id(3), GUARD)]);
-    let emp = PanelButton::Command(PanelCommand::Cast(sc_sim::defs::AreaAbility::EmpGrenade));
+    let sonic = PanelButton::Command(PanelCommand::Cast(sc_sim::defs::AreaAbility::SonicGrenade));
     if mixed.active().is_some_and(|active| active.kind == GUARD) {
         let guards = panel_of(&t, &mixed).get(slot(0, 3)).map(|s| s.button);
-        assert_eq!(guards, Some(emp), "the Guard's panel: its EMP Grenade");
+        assert_eq!(guards, Some(sonic), "the Guard's panel: its Sonic Grenade");
         mixed.cycle(true);
     }
     assert_eq!(mixed.active().map(|active| active.kind), Some(SHADEBRINGER));
@@ -119,8 +119,8 @@ fn the_shadebringers_r_switches_its_sludge_on_and_f_its_cover() {
     assert_eq!(mixed.active().map(|active| active.kind), Some(GUARD));
     assert_eq!(
         panel_of(&t, &mixed).get(slot(0, 3)).map(|s| s.button),
-        Some(emp),
-        "the Guard's panel: its EMP Grenade"
+        Some(sonic),
+        "the Guard's panel: its Sonic Grenade"
     );
     assert_eq!(
         InterfaceTemplate::of(SHADEBRINGER),

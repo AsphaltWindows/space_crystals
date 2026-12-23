@@ -99,16 +99,16 @@ fn stasis_pauses_its_time_and_its_cooldown() {
     assert_eq!(validate(&t, P1, cast(&[UNIT])), Ok(()), "for tick {ready}");
 }
 
-/// Player 1's Guard throws its EMP Grenade at two of player 1's Assault Bikes in tick 2, one of which refracts in tick
-/// 3: after the burst, the other, disabled, can't refract (`Reject::Disabled`), and the first stays refracted.
+/// Player 1's Grenadier throws its EMP Grenade at two of player 1's Assault Bikes in tick 2, one of which refracts in
+/// tick 3: after the burst, the other, disabled, can't refract (`Reject::Disabled`), and the first stays refracted.
 #[test]
 fn a_disabled_bike_cannot_cast_it_and_a_refracted_one_stays_refracted() {
-    let (first, second, guard) = (UNIT, ObjectId(2), ObjectId(3));
+    let (first, second, grenadier) = (UNIT, ObjectId(2), ObjectId(3));
     let mut t = game(
         &[
             (BIKE, P1, AT + Vec2::new(0.0, -24.0)),
             (BIKE, P1, AT + Vec2::new(0.0, 24.0)),
-            (ObjectKind::Guard, P1, AT - Vec2::new(192.0, 0.0)),
+            (ObjectKind::Grenadier, P1, AT - Vec2::new(192.0, 0.0)),
         ],
         true,
         false,
@@ -122,7 +122,7 @@ fn a_disabled_bike_cannot_cast_it_and_a_refracted_one_stays_refracted() {
     };
     t.debug_at(2, vault);
     let throw = Command::Cast {
-        casters: vec![guard],
+        casters: vec![grenadier],
         ability: AreaAbility::EmpGrenade,
         at: AT,
     };

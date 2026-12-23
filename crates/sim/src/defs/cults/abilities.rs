@@ -35,13 +35,13 @@ pub enum AreaAbility {
     /// `factions/gdo/structures/radar_station.md > Placeholder stats`: a targeted ability that reveals a circle of the
     /// map for a time, on a cooldown of each Radar Station's own, for no energy (`crate::vision::scans`).
     Scan,
-    /// `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`: a grenade thrown at a point within its
+    /// `factions/syndicate/units/guard.md > Sonic Grenade (ability)`: a grenade thrown at a point within its
     /// thrower's Range, whose burst slows the infantry round it (`crate::grenades`). Its numbers are the
     /// Syndicate's rules' (`SyndicateRules::sonic_grenade`).
     SonicGrenade,
-    /// `factions/syndicate/units/guard.md > EMP Grenade (ability)`: a grenade thrown at a point within its thrower's
-    /// Range, whose burst disables the ground vehicles round it (`crate::grenades`). Its numbers are the Syndicate's
-    /// rules' (`SyndicateRules::emp_grenade`).
+    /// `factions/syndicate/units/grenadier.md > EMP Grenade (ability)`: a grenade thrown at a point within its
+    /// thrower's Range, whose burst disables the ground vehicles round it (`crate::grenades`). Its numbers are the
+    /// Syndicate's rules' (`SyndicateRules::emp_grenade`).
     EmpGrenade,
 }
 
@@ -181,7 +181,7 @@ pub enum Affects {
     /// (`factions/cults/units/prayer_mobile.md > Abilities`).
     EveryUnit,
     /// Every infantry unit (its type's unit base, `UnitBase::is_infantry`), whoever owns it: the Sonic Grenade's
-    /// (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`).
+    /// (`factions/syndicate/units/guard.md > Sonic Grenade (ability)`).
     Infantry,
     /// Every unit of a type that can be disabled (`crate::disabled::VEHICLES`), whoever owns it: the EMP Grenade's
     /// (`systems/mechanics/disabled.md > Who can be disabled`); `crate::disabled::can_be` judges each one at the burst.

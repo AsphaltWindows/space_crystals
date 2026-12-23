@@ -1,9 +1,9 @@
-//! The thrown grenades (`AbilityArea::Thrown`), one mechanic: the Grenadier's Sonic Grenade
-//! (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`), whose burst slows the infantry round it
-//! (`BuffEffect::Slow`, `crate::buffs`), and the Guard's EMP Grenade (`factions/syndicate/units/guard.md > EMP Grenade
-//! (ability)`), whose burst disables the ground vehicles round it (`BuffEffect::Disable`, `crate::disabled`). Each
-//! one's def (`AreaAbility::def`, the Syndicate's rules') gives it its radius, its grenade's speed, its rearm time, its
-//! effect and its duration; a unit's type casts one at most ([`thrown`]).
+//! The thrown grenades (`AbilityArea::Thrown`), one mechanic: the Guard's Sonic Grenade
+//! (`factions/syndicate/units/guard.md > Sonic Grenade (ability)`), whose burst slows the infantry round it
+//! (`BuffEffect::Slow`, `crate::buffs`), and the Grenadier's EMP Grenade (`factions/syndicate/units/grenadier.md > EMP
+//! Grenade (ability)`), whose burst disables the ground vehicles round it (`BuffEffect::Disable`, `crate::disabled`).
+//! Each one's def (`AreaAbility::def`, the Syndicate's rules') gives it its radius, its grenade's speed, its rearm
+//! time, its effect and its duration; a unit's type casts one at most ([`thrown`]).
 //!
 //! - **The charge**: a unit whose type casts one carries it from its creation; the throw spends it
 //!   (`Object::grenade_thrown`), and without it the gate refuses its ability, with its own reject ([`spent`]:

@@ -20,12 +20,12 @@ What to try in each milestone is in its own notes:
   out and what to try.
 - [M11](m11.md), the previous guide: Advanced Mechanics' Reinforced Barrels and Advanced Minelaying, the Propulsion
   Labs' Reinforced Airframes, Automated Rearming and Expanded Cargo Bay, each GDO object's own armour, the glider leash
-  and the Grenadier's Sonic Grenade, with what M11 leaves out and what to try.
+  and the Sonic Grenade (the Guard's), with what M11 leaves out and what to try.
 - [M10](m10.md), the previous guide: the GDO's research (the Arsenal's three lines, the Career Campus's Shield
   Training, Mechanical Expertise and Improved Communications, Advanced Mechanics' Vehicle Plating and Reinforced
   Structures, and the Riot Shield behind Shield Training), with what M10 leaves out and what to try.
 - [M12](m12.md), a current guide: the Syndicate's research (the Optics Lab, the Chemical Plant, the Forge, the Null
-  Chamber and the Orbital Command, their lines and one-offs), the Disabled state and the Guard's EMP Grenade, and
+  Chamber and the Orbital Command, their lines and one-offs), the Disabled state and the Grenadier's EMP Grenade, and
   Refract, with what M12 leaves out and what to try.
 - [M13](m13.md), a current guide: the Cults' research, staffed by Recruits (the Gunworks, the Grease Pit, the Scrap
   Hangar and the Temple, their lines and one-offs), and the Junkyard and the Grease Pit renamed, with what M13 leaves

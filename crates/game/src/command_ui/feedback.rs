@@ -259,11 +259,11 @@ pub const AT_AIR_DOOR_TEXT: &str = "Cannot cast at an air door";
 /// The message of a Thrust pressed with every charge spent (`Reject::NoCharges`;
 /// `factions/syndicate/units/prism.md > Thrust`). Placeholder wording.
 pub const NO_CHARGES_TEXT: &str = "Every charge is spent";
-/// The reason a Grenadier's Sonic Grenade is greyed while no selected Grenadier carries its grenade
-/// (`Reject::NoSonicGrenade`; `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`).
+/// The reason a Guard's Sonic Grenade is greyed while no selected Guard carries its grenade
+/// (`Reject::NoSonicGrenade`; `factions/syndicate/units/guard.md > Sonic Grenade (ability)`).
 pub const NO_SONIC_GRENADE_TEXT: &str = "No sonic grenade";
-/// The reason a Guard's EMP Grenade is greyed while no selected Guard carries its grenade (`Reject::NoEmpGrenade`;
-/// `factions/syndicate/units/guard.md > EMP Grenade (ability)`).
+/// The reason a Grenadier's EMP Grenade is greyed while no selected Grenadier carries its grenade
+/// (`Reject::NoEmpGrenade`; `factions/syndicate/units/grenadier.md > EMP Grenade (ability)`).
 pub const NO_EMP_GRENADE_TEXT: &str = "No EMP grenade";
 /// The message of a Thrust pressed with a Thrust given or queued for every charge left (`Reject::ChargesClaimed`;
 /// `factions/syndicate/units/prism.md > Placeholder stats`). Placeholder wording.

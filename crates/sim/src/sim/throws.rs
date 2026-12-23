@@ -1,5 +1,5 @@
 //! The gate's checks of a grenade's throw, and the throws themselves (`crate::grenades`;
-//! `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`, `factions/syndicate/units/guard.md > EMP Grenade
+//! `factions/syndicate/units/guard.md > Sonic Grenade (ability)`, `factions/syndicate/units/grenadier.md > EMP Grenade
 //! (ability)`).
 //!
 //! The gate keeps, of the player's units that throw the grenade (a `Command::Cast`'s ability; any one for a

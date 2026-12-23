@@ -221,7 +221,7 @@ fn a_queued_suppress_short_of_energy_says_so() {
     assert_eq!(steps(&app, PRAYER_MOBILE), []);
 }
 
-const SONIC: PanelCommand = PanelCommand::Cast(AreaAbility::SonicGrenade);
+const EMP: PanelCommand = PanelCommand::Cast(AreaAbility::EmpGrenade);
 
 /// Player 1's Grenadier (1) at the view point (1400, 900), player 2's far off, and player 1's Vault on tiles (0, 0) to
 /// (1, 1), which the grenade needs (`factions/syndicate/structures/vault.md`).
@@ -238,7 +238,7 @@ fn grenadier_game() -> App {
     game_of(builder.build())
 }
 
-/// The Grenadier of [`grenadier_game`] selected and sent on a long Move, then R pressed: the Sonic Grenade awaits
+/// The Grenadier of [`grenadier_game`] selected and sent on a long Move, then R pressed: the EMP Grenade awaits
 /// its spot.
 fn moving_grenadier_awaiting_its_spot() -> App {
     let mut app = grenadier_game();
@@ -248,14 +248,14 @@ fn moving_grenadier_awaiting_its_spot() -> App {
     let moved = orders(&app).last().map(|given| given.kind);
     assert!(matches!(moved, Some(OrderKind::Move { .. })), "{moved:?}");
     tap(&mut app, &[], KeyR);
-    assert_eq!(interface(&app), InterfaceState::awaiting(SONIC));
+    assert_eq!(interface(&app), InterfaceState::awaiting(EMP));
     app
 }
 
-/// R, then a Shift+left-click on a spot (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`): the
+/// R, then a Shift+left-click on a spot (`factions/syndicate/units/grenadier.md > EMP Grenade (ability)`): the
 /// throw (`OrderKind::ThrowGrenade`) is queued behind the Grenadier's Move.
 #[test]
-fn a_shift_click_queues_the_sonic_grenade_throw_behind_a_move() {
+fn a_shift_click_queues_the_emp_grenade_throw_behind_a_move() {
     let mut app = moving_grenadier_awaiting_its_spot();
     press_keys(&mut app, &[ShiftLeft]);
     app.update();
@@ -277,7 +277,7 @@ fn a_shift_click_queues_the_sonic_grenade_throw_behind_a_move() {
 
 /// R, then a plain left-click in range: no order queued; the Grenadier throws at once, its Move dropped.
 #[test]
-fn a_plain_click_throws_the_sonic_grenade_at_once() {
+fn a_plain_click_throws_the_emp_grenade_at_once() {
     let mut app = moving_grenadier_awaiting_its_spot();
     let given = orders(&app).len();
     click(&mut app, Vec2::new(1500.0, 1000.0), &[]);

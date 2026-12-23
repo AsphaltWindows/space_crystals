@@ -476,8 +476,9 @@ order_registry! {
     /// other object's position) ([`launch_talons`](super::launch_talons), `Sim::step_launch_talons`). Only a Hangar
     /// carrier with a passenger aboard takes it (the gate).
     LaunchTalons(target: Target) => tag 56 { ends_at: EndsAt::Stands },
-    /// `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`: the unit walks into its weapon's Range of
-    /// `at`, space units, if it is out of it, then throws its Sonic Grenade there
+    /// `factions/syndicate/units/guard.md > Sonic Grenade (ability)`, `factions/syndicate/units/grenadier.md > EMP
+    /// Grenade (ability)`: the unit walks into its weapon's Range of `at`, space units, if it is out of it, then
+    /// throws its grenade there
     /// ([`throw_grenade`](super::throw_grenade), `crate::grenades`); dropped if it no longer carries one then.
     /// Every unit that carries one takes it, Shift or not (the gate), from a `Command::Cast` of the ability or a
     /// `Command::Order` of it.

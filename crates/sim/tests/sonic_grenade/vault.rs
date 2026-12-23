@@ -1,5 +1,5 @@
-//! The Sonic Grenade rearmed at a Vault (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`,
-//! `factions/syndicate/units/grenadier.md > Sonic Grenade placeholders`): a Grenadier that has thrown it, held in
+//! The Sonic Grenade rearmed at a Vault (`factions/syndicate/units/guard.md > Sonic Grenade (ability)`,
+//! `factions/syndicate/units/guard.md > Sonic Grenade placeholders`): a Guard that has thrown it, held in
 //! its owner's Tunnel Network while they own a Vault, takes one of the Vault's places
 //! (`factions/syndicate/structures/vault.md > Throughput`) and carries its grenade again after its rearm time;
 //! without a Vault it stays empty, and one that carries its grenade takes no place.
@@ -11,23 +11,23 @@ use sc_sim::{Faction, PlayerCommand, Reject, SpawnAt, TilePos, TunnelCommand};
 
 use super::*;
 
-/// `factions/syndicate/units/grenadier.md > Sonic Grenade placeholders`: the Vault rearm, frames.
+/// `factions/syndicate/units/guard.md > Sonic Grenade placeholders`: the Vault rearm, frames.
 const REARM: Tick = 160;
 /// Player 1's Tunnel.
 const TUNNEL: ObjectId = ObjectId(1);
 /// Player 1's Vault.
 const VAULT: ObjectId = ObjectId(2);
-/// Where a Grenadier (36 × 36) stands on the Tunnel's entry path: its spot (866, 640), the box against Side A.
+/// Where a Guard (36 × 36) stands on the Tunnel's entry path: its spot (866, 640), the box against Side A.
 const ENTRY: Vec2 = Vec2::new(866.0, 640.0 - 18.0 - 1.0 / 64.0);
-/// Where the Grenadiers throw at in tick 2: within 5 grid units of each, more than 1 grid unit from all of them.
+/// Where the Guards throw at in tick 2: within 4 grid units of each, more than 1 grid unit from all of them.
 const AWAY: Vec2 = Vec2::new(700.0, 450.0);
 
 /// Player 1 (the Syndicate) and player 2 (the GDO) on a flat 64 × 24 map, with player 1's Tunnel ([`TUNNEL`]),
 /// unturned, on tiles (12, 10) to (15, 13), Side A north, and player 1's Vault ([`VAULT`]), finished, on tiles (16, 14)
-/// to (17, 15), which the throw needs, removed in tick 3 unless `vault`; `count` Grenadiers of player 1 spawned in
+/// to (17, 15), which the throw needs, removed in tick 3 unless `vault`; `count` Guards of player 1 spawned in
 /// tick 1 in a line north of the entry path (the nearest first), auto-targeting off. Those of them `throwing` (from 0)
 /// throw at [`AWAY`] in tick 2; all are sent in in tick 3, and the game runs until all are inside. Returns the
-/// Grenadiers' ids.
+/// Guards' ids.
 fn inside(vault: bool, count: u32, throwing: &[u32]) -> (TestSim, Vec<ObjectId>) {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(64); 24].join("\n"))
         .faction(P1, Faction::Syndicate)
@@ -41,7 +41,7 @@ fn inside(vault: bool, count: u32, throwing: &[u32]) -> (TestSim, Vec<ObjectId>)
     }
     let units: Vec<ObjectId> = (0..count).map(|i| ObjectId(3 + i)).collect();
     for i in 0..count {
-        t.spawn_unit_at(1, GRENADIER, P1, ENTRY - Vec2::new(0.0, 42.0 + 40.0 * i as f32));
+        t.spawn_unit_at(1, GUARD, P1, ENTRY - Vec2::new(0.0, 42.0 + 40.0 * i as f32));
     }
     t.run_until(1);
     let throwers: Vec<ObjectId> = throwing.iter().map(|&i| units[i as usize]).collect();
@@ -95,11 +95,11 @@ fn rearmed(t: &mut TestSim, units: &[ObjectId], by: Tick) -> Vec<Tick> {
     at.into_iter().flatten().collect()
 }
 
-/// After its throw, a Grenadier that enters a Tunnel with player 1's Vault carries its grenade again in its 160th
+/// After its throw, a Guard that enters a Tunnel with player 1's Vault carries its grenade again in its 160th
 /// tick inside (from the tick it came in), its turn then over; ejected after the transit delay, its R passes the gate
 /// and it throws again.
 #[test]
-fn a_grenadier_inside_with_a_vault_is_rearmed_in_160_frames_and_throws_again() {
+fn a_guard_inside_with_a_vault_is_rearmed_in_160_frames_and_throws_again() {
     let (mut t, units) = inside(true, 1, &[0]);
     let unit = units[0];
     let came = since(&t, unit);
@@ -110,7 +110,7 @@ fn a_grenadier_inside_with_a_vault_is_rearmed_in_160_frames_and_throws_again() {
     assert!(!rearming(&t, unit), "its turn is over");
     let eject = Command::Tunnel {
         tunnel: TUNNEL,
-        command: TunnelCommand::Eject { kind: GRENADIER },
+        command: TunnelCommand::Eject { kind: GUARD },
     };
     let out = (came + TRANSIT_DELAY_TICKS).max(t.sim().tick() + 1);
     t.at(out, P1, eject).run_until(out);
@@ -126,7 +126,7 @@ fn a_grenadier_inside_with_a_vault_is_rearmed_in_160_frames_and_throws_again() {
     assert_eq!(launches(&t).last().map(|l| (l.0, l.1)), Some((out + 1, unit)));
 }
 
-/// Without a Vault, a Grenadier that has thrown its grenade stays empty inside, and no turn starts; out again, its
+/// Without a Vault, a Guard that has thrown its grenade stays empty inside, and no turn starts; out again, its
 /// throw is refused for the Vault it lacks (`Reject::Requires`), which the gate checks first.
 #[test]
 fn without_a_vault_it_stays_empty() {
@@ -136,7 +136,7 @@ fn without_a_vault_it_stays_empty() {
     assert!(!armed(&t, unit) && !rearming(&t, unit));
     let eject = Command::Tunnel {
         tunnel: TUNNEL,
-        command: TunnelCommand::Eject { kind: GRENADIER },
+        command: TunnelCommand::Eject { kind: GUARD },
     };
     let out = t.sim().tick() + 1;
     t.at(out, P1, eject).run_until(out);
@@ -148,7 +148,7 @@ fn without_a_vault_it_stays_empty() {
     assert_eq!(t.sim().validate(&player), Err(Reject::Requires(ObjectKind::Vault)));
 }
 
-/// Three Grenadiers in without their grenades, one Vault's two places: the first two in are served from the tick each
+/// Three Guards in without their grenades, one Vault's two places: the first two in are served from the tick each
 /// came in, and the third waits, its turn not begun, until the first's is over, then takes its place: rearmed 160
 /// ticks after the first.
 #[test]
@@ -174,7 +174,7 @@ fn with_both_places_taken_the_third_waits_its_turn() {
     );
 }
 
-/// A Grenadier that still carries its grenade, in first, takes no place: the two after it without theirs are served
+/// A Guard that still carries its grenade, in first, takes no place: the two after it without theirs are served
 /// at once, both rearmed in their 160th tick inside, and it never has a turn.
 #[test]
 fn one_that_carries_its_grenade_takes_no_place() {

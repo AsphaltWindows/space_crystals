@@ -15,8 +15,8 @@
 //! - the Colonists' **Carriers** take their Talons aboard, launch them, are put in stasis and one is removed loaded,
 //!   and their Star Portal trains Talons into them by its rally (`Fight::carriers`).
 //! - the GDO's, the Syndicate's and the Cults' labs research at random, Recruits staffing the Cults'
-//!   (`super::labs`), and the Syndicate's **Grenadiers** throw their Sonic Grenade and are rearmed beside their Vault
-//!   (`super::grenades`).
+//!   (`super::labs`), and the Syndicate's **Guards** and **Grenadiers** throw their grenades and are rearmed
+//!   beside their Vault (`super::grenades`).
 //!
 //! Each command is one the gate takes as the game stands before its step, a caster's one a tick.
 

@@ -114,20 +114,20 @@ s.order(2, pks, {"Enter": c})
 s.drag(2, (880, 400), (1040, 540)); away(s, 4)
 s.write()
 
-# The grenade scenes (factions/syndicate/units/grenadier.md > Sonic Grenade (ability)): two Grenadiers 200 su west of
-# a clump of enemy Peacekeepers with a Raptor among them, within the grenade's circle and the Grenadiers' Range. The
+# The grenade scenes (factions/syndicate/units/guard.md > Sonic Grenade (ability)): two Guards 200 su west of
+# a clump of enemy Peacekeepers with a Raptor among them, within the grenade's circle and the Guards' Range. The
 # Syndicate's camera starts 64 su further south
-GRENADIERS = [(860, 520), (860, 580)]
+GUARDS = [(860, 520), (860, 580)]
 CLUMP = (1060, 550)
 ENEMIES = [("Peacekeeper", 1020, 515), ("Peacekeeper", 1100, 515), ("Peacekeeper", 1020, 585),
            ("Peacekeeper", 1100, 585), ("Raptor", 1060, 550)]  # apart: a spawn must not overlap
 
 
 def grenade_scene(name):
-    """The Grenadiers, selected by a box, and the enemy clump."""
+    """The Guards, selected by a box, and the enemy clump."""
     s = sc(name, cy=512, first_id=25)
-    for p in GRENADIERS:
-        s.spawn("Grenadier", *p)
+    for p in GUARDS:
+        s.spawn("Guard", *p)
     for kind, x, y in ENEMIES:
         s.spawn(kind, x, y, owner=2)
     s.drag(2, (820, 480), (900, 620))

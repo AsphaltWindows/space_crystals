@@ -138,12 +138,12 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   Research`), and its Shadebringer, Phantom and Assault Bikes pressing Refract before and after the Optics Lab's
   Refract, a press its gate refuses counted, not issued (`factions/syndicate/units/shadebringer.md > Refract (ability)`,
   `factions/syndicate/units/phantom.md > Refract (ability)`, `factions/syndicate/units/assault_bike.md > Refract
-  (ability)`), `soak/labs.rs`; its Grenadiers throwing their Sonic Grenade at enemy infantry near them, and its Guards
-  their EMP Grenade at enemy vehicles near them that can be disabled (`factions/syndicate/units/guard.md > EMP Grenade
-  (ability)`, `systems/mechanics/disabled.md`), through `Command::Cast`, now and then Shift-queued behind a Move, a
-  throw the gate refuses counted, not issued, and an arm sending one that has thrown into its Tunnel, beside their
-  Vault, and ejecting it at random, some before its rearm time is up, `soak/grenades.rs`:
-  `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`, `factions/syndicate/structures/vault.md`; the
+  (ability)`), `soak/labs.rs`; its Guards throwing their Sonic Grenade at enemy infantry near them, and its Grenadiers
+  their EMP Grenade at enemy vehicles near them that can be disabled (`factions/syndicate/units/grenadier.md > EMP
+  Grenade (ability)`, `systems/mechanics/disabled.md`), through `Command::Cast`, now and then Shift-queued behind a
+  Move, a throw the gate refuses counted, not issued, and an arm sending one that has thrown into its Tunnel, beside
+  their Vault, and ejecting it at random, some before its rearm time is up, `soak/grenades.rs`:
+  `factions/syndicate/units/guard.md > Sonic Grenade (ability)`, `factions/syndicate/structures/vault.md`; the
   Cults' Temple, Gunworks, Grease Pit and Scrap Hangar (`factions/cults/structures/temple.md > Research`,
   `factions/cults/structures/gunworks.md > Research`, `factions/cults/structures/grease_pit.md > Research`,
   `factions/cults/structures/scrap_hangar.md > Research`) researching the same way, staffed by the Recruits of their

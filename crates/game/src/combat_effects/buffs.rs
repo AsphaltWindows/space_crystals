@@ -3,8 +3,9 @@
 //! bars show or not. Perseverance's is a green cross, Empowerment's a violet one, the energy bar's
 //! (`super::draw`); the Prayer-mobile's Inspire's a gold chevron pointing up, its Suppress's a red X, on every unit
 //! Suppress took in, of any player; the Sonic Grenade's slow two pink upright bars, a pause
-//! (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`); the Null Chamber exit buff's a pale blue diamond, an eye's shape for its sight
-//! range bonus (`sc_sim::network::services`); the sludge's slow a murky green chevron pointing down, Inspire's turned
+//! (`factions/syndicate/units/guard.md > Sonic Grenade (ability)`); the Null Chamber exit buff's a pale blue diamond,
+//! an eye's shape for its sight range bonus (`sc_sim::network::services`); the sludge's slow a murky green chevron
+//! pointing down, Inspire's turned
 //! over (`sc_sim::patches`), on every unit the sludge holds back, of any player; an Overcharge's a cross in the shield
 //! bar's blue (`sc_sim::overcharge`). Every player who sees the unit sees them, as its bars: **Placeholder (not in the
 //! design: who sees a buff, and its look)**.

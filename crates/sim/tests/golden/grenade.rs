@@ -1,8 +1,8 @@
-//! The Syndicate's Sonic Grenade golden game (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`,
-//! `factions/syndicate/structures/vault.md`): two Grenadiers throw their grenades at a clump of player 2's Guards with
-//! a Shadebringer among them, one at once and one Shift-queued behind a move. Each burst slows the Guards in its
-//! circle for 5 s and never the vehicle; the throw spends the Grenadier's one grenade, so its next R is refused
-//! (`Reject::NoSonicGrenade`). The first Grenadier enters its Tunnel Network, where the Vault rearms it, comes out
+//! The Syndicate's Sonic Grenade golden game (`factions/syndicate/units/guard.md > Sonic Grenade (ability)`,
+//! `factions/syndicate/structures/vault.md`): two Guards throw their grenades at a clump of player 2's Grenadiers with
+//! a Shadebringer among them, one at once and one Shift-queued behind a move. Each burst slows the Grenadiers in its
+//! circle for 5 s and never the vehicle; the throw spends the Guard's one grenade, so its next R is refused
+//! (`Reject::NoSonicGrenade`). The first Guard enters its Tunnel Network, where the Vault rearms it, comes out
 //! carrying its grenade again and throws it.
 
 use std::cell::RefCell;
@@ -17,24 +17,24 @@ use sc_sim::{Reject, TunnelCommand};
 use super::*;
 
 // The objects, by id: 1 player 1's Tunnel, on tiles (12, 10) to (15, 13), Side A north, 2 its Vault on tiles (16, 14)
-// to (17, 15), 3 player 2's Hideout (so that player 2 owns a structure all game), 4 and 5 player 1's Grenadiers, 6
-// player 2's Shadebringer, 7 to 10 its Guards.
+// to (17, 15), 3 player 2's Hideout (so that player 2 owns a structure all game), 4 and 5 player 1's Guards, 6
+// player 2's Shadebringer, 7 to 10 its Grenadiers.
 const TUNNEL: ObjectId = ObjectId(1);
 const FIRST: ObjectId = ObjectId(4);
 const SECOND: ObjectId = ObjectId(5);
 const VEHICLE: ObjectId = ObjectId(6);
-const GUARDS: [ObjectId; 4] = [ObjectId(7), ObjectId(8), ObjectId(9), ObjectId(10)];
+const GRENADIERS: [ObjectId; 4] = [ObjectId(7), ObjectId(8), ObjectId(9), ObjectId(10)];
 const SONIC: AreaAbility = AreaAbility::SonicGrenade;
-/// The slow's time, 5 s (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`).
+/// The slow's time, 5 s (`factions/syndicate/units/guard.md > Sonic Grenade (ability)`).
 const SLOW: Tick = secs(5.0);
 /// The circle of a burst, su.
 const RADIUS: f32 = 64.0;
-/// Where the Grenadiers are on the Tunnel's entry path, the point the clump stands on, and where the second Grenadier
+/// Where the Guards are on the Tunnel's entry path, the point the clump stands on, and where the second Guard
 /// moves to before it throws.
 const ENTRY: Vec2 = Vec2::new(866.0, 640.0 - 18.0 - 1.0 / 64.0);
 const CLUMP: Vec2 = Vec2::new(700.0, 450.0);
 const STEP: Vec2 = Vec2::new(800.0, 500.0);
-/// The first Grenadier throws at once. The second moves first, and throws when it gets there. The first is checked
+/// The first Guard throws at once. The second moves first, and throws when it gets there. The first is checked
 /// for a refusal at [`REFUSED`], sent into the Tunnel at [`GO_IN`], ejected at [`EJECT`] and throws again at
 /// [`AGAIN`].
 const THROW: Tick = 2;
@@ -50,9 +50,9 @@ struct Seen {
     launches: Vec<(Tick, ObjectId)>,
     /// The bursts: (tick, centre).
     bursts: Vec<(Tick, Vec2)>,
-    /// The tick the first Grenadier came into the network, and whether it carried its grenade then.
+    /// The tick the first Guard came into the network, and whether it carried its grenade then.
     entered: Option<(Tick, bool)>,
-    /// The Guards slowed in each burst's tick.
+    /// The Grenadiers slowed in each burst's tick.
     slowed: Vec<usize>,
 }
 
@@ -81,14 +81,14 @@ fn slow_until(sim: &Sim, id: ObjectId) -> Option<Tick> {
         .map(|b| b.until)
 }
 
-/// Player 1 plays the Syndicate with a Tunnel, a Vault and two Grenadiers north of the Tunnel's entry; player 2 the
-/// Syndicate too, its four Guards (heavy infantry) and a Shadebringer (a vehicle) in a clump 240 su west of them, all
-/// idle. In [`THROW`] the first Grenadier throws at the clump and the second moves east and, Shift-queued, throws from
-/// there: each burst, 1.875 s after its throw, slows the Guards in its 64 su circle until 5 s on, and never the
+/// Player 1 plays the Syndicate with a Tunnel, a Vault and two Guards north of the Tunnel's entry; player 2 the
+/// Syndicate too, its four Grenadiers (heavy infantry) and a Shadebringer (a vehicle) in a clump 240 su west of them,
+/// all idle. In [`THROW`] the first Guard throws at the clump and the second moves east and, Shift-queued, throws from
+/// there: each burst, 1.875 s after its throw, slows the Grenadiers in its 64 su circle until 5 s on, and never the
 /// Shadebringer, which stands at its centre; the slow is held exactly while the last burst's 5 s last. At
-/// [`REFUSED`] the first Grenadier's R is refused. At [`GO_IN`] it enters the Tunnel Network, empty; the Vault rearms
+/// [`REFUSED`] the first Guard's R is refused. At [`GO_IN`] it enters the Tunnel Network, empty; the Vault rearms
 /// it there, and at [`EJECT`] it comes out carrying its grenade, and at [`AGAIN`] it is ordered to throw it again at
-/// the clump: where it came out the clump is within the grenade's Range of 5, so it throws in that same tick.
+/// the clump: where it came out the clump is within the Guard's Range of 4, so it throws in that same tick.
 pub(crate) fn syndicate_grenade() -> Game {
     let mut builder = ScenarioBuilder::new(&open(64, 24))
         .faction(P1, Faction::Syndicate)
@@ -97,18 +97,22 @@ pub(crate) fn syndicate_grenade() -> Game {
         .spawn(ObjectKind::Vault, Some(P1), SpawnAt::Tile(TilePos::new(16, 14)))
         .spawn(ObjectKind::Hideout, Some(P2), SpawnAt::Tile(TilePos::new(50, 18)))
         .spawn(
-            ObjectKind::Grenadier,
+            ObjectKind::Guard,
             Some(P1),
             SpawnAt::Point(ENTRY - Vec2::new(0.0, 42.0)),
         )
         .spawn(
-            ObjectKind::Grenadier,
+            ObjectKind::Guard,
             Some(P1),
             SpawnAt::Point(ENTRY - Vec2::new(0.0, 82.0)),
         )
         .spawn(ObjectKind::Shadebringer, Some(P2), SpawnAt::Point(CLUMP));
     for d in [(-50.0, 0.0), (50.0, 0.0), (0.0, -55.0), (0.0, 55.0)] {
-        builder = builder.spawn(ObjectKind::Guard, Some(P2), SpawnAt::Point(CLUMP + Vec2::new(d.0, d.1)));
+        builder = builder.spawn(
+            ObjectKind::Grenadier,
+            Some(P2),
+            SpawnAt::Point(CLUMP + Vec2::new(d.0, d.1)),
+        );
     }
     let queued_throw = p1(Command::Order {
         units: vec![SECOND],
@@ -118,7 +122,7 @@ pub(crate) fn syndicate_grenade() -> Game {
     let eject = p1(Command::Tunnel {
         tunnel: TUNNEL,
         command: TunnelCommand::Eject {
-            kind: ObjectKind::Grenadier,
+            kind: ObjectKind::Guard,
         },
     });
     Game {
@@ -162,19 +166,19 @@ pub(crate) fn syndicate_grenade() -> Game {
                 if burst == Some(tick) {
                     let (_, at) = seen.bursts[seen.bursts.len() - 1];
                     let mut slowed = 0;
-                    for guard in GUARDS {
-                        let near = sim.object(guard).expect("alive").pos.distance(at) <= RADIUS;
-                        let until = slow_until(sim, guard);
-                        assert_eq!(until, near.then_some(tick + SLOW), "tick {tick}: {guard:?}");
+                    for grenadier in GRENADIERS {
+                        let near = sim.object(grenadier).expect("alive").pos.distance(at) <= RADIUS;
+                        let until = slow_until(sim, grenadier);
+                        assert_eq!(until, near.then_some(tick + SLOW), "tick {tick}: {grenadier:?}");
                         slowed += usize::from(near);
                     }
                     seen.slowed.push(slowed);
                 }
                 // The slow works through tick `until - 1`, and the buff is gone from the state at its end.
                 if let Some(burst) = burst {
-                    for guard in GUARDS {
-                        let held = slow_until(sim, guard).is_some();
-                        assert_eq!(held, tick + 1 < burst + SLOW, "tick {tick}: {guard:?} slowed");
+                    for grenadier in GRENADIERS {
+                        let held = slow_until(sim, grenadier).is_some();
+                        assert_eq!(held, tick + 1 < burst + SLOW, "tick {tick}: {grenadier:?} slowed");
                     }
                 }
                 assert_eq!(slow_until(sim, VEHICLE), None, "tick {tick}: a vehicle isn't slowed");
@@ -195,16 +199,16 @@ pub(crate) fn syndicate_grenade() -> Game {
                 assert_eq!(seen.launches[0].0, THROW);
                 assert_eq!(
                     seen.launches[2].0, AGAIN,
-                    "the clump is within the Range of 5 where it came out, so it throws in the tick it is ordered"
+                    "the clump is within the Range of 4 where it came out, so it throws in the tick it is ordered"
                 );
                 assert_eq!(seen.bursts.len(), 3, "{:?}", seen.bursts);
                 assert!(seen.bursts.iter().all(|b| b.1 == CLUMP));
-                assert_eq!(seen.slowed, [4, 4, 4], "all four Guards in each circle");
-                let entered = seen.entered.expect("the first Grenadier went in");
+                assert_eq!(seen.slowed, [4, 4, 4], "all four Grenadiers in each circle");
+                let entered = seen.entered.expect("the first Guard went in");
                 assert!(!entered.1, "it went in without its grenade: {entered:?}");
                 assert!(seen.bursts[2].0 + SLOW <= END, "the last slow ended: {:?}", seen.bursts);
             });
-            let first = sim.object(FIRST).expect("the first Grenadier is out");
+            let first = sim.object(FIRST).expect("the first Guard is out");
             assert!(first.grenade_thrown, "and has thrown its grenade once more");
         },
     }

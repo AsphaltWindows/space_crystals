@@ -32,7 +32,7 @@
   "command": {
    "Debug": {
     "Spawn": {
-     "kind": "Grenadier",
+     "kind": "Guard",
      "owner": 1,
      "at": {
       "Point": [
@@ -50,7 +50,7 @@
   "command": {
    "Debug": {
     "Spawn": {
-     "kind": "Grenadier",
+     "kind": "Guard",
      "owner": 1,
      "at": {
       "Point": [

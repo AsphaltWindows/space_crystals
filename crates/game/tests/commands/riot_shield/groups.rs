@@ -114,9 +114,9 @@ fn in_a_mixed_selection_r_goes_to_the_active_group() {
 
     tap(&mut app, &[], Tab);
     assert_eq!(active_type(&app), Some(ObjectKind::Guard));
-    // Its R is its EMP Grenade, greyed without a Vault: the press gives nothing.
-    let emp = PanelCommand::Cast(sc_sim::defs::AreaAbility::EmpGrenade);
-    assert_eq!(command(&mut app, r()), Some((emp, ButtonLook::Disabled)));
+    // Its R is its Sonic Grenade, greyed without a Vault: the press gives nothing.
+    let sonic = PanelCommand::Cast(sc_sim::defs::AreaAbility::SonicGrenade);
+    assert_eq!(command(&mut app, r()), Some((sonic, ButtonLook::Disabled)));
     tap(&mut app, &[], KeyR);
     assert_eq!(abilities(&app).len(), 1);
     toggle_time(&mut app);

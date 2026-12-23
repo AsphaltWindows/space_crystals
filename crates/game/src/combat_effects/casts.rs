@@ -5,7 +5,7 @@
 //! cast took in carry its buff's mark meanwhile (`super::buffs`). A Shrine's cast at a point shows nothing of its own,
 //! nor a Radar Station's Scan, whose circle the fog shows lifting. The Sonic Grenade's burst (`AbilityArea::Thrown`,
 //! cast where it lands) is a pink ring of its circle over a faint disc, as Inspire's
-//! (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`). **Placeholder (not in the design: the casts'
+//! (`factions/syndicate/units/guard.md > Sonic Grenade (ability)`). **Placeholder (not in the design: the casts'
 //! look)**.
 //!
 //! The fog: a cast shows only while the tile under the point it was cast from is Visible to the player

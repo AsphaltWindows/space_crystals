@@ -330,7 +330,7 @@ fn shift_queues_a_charge_after_a_move() {
     assert!(nearest < 64.0, "it went to the point first: {nearest}");
 }
 
-/// A Seeker disabled by an own Guard's EMP keeps its charge and waits; released, it charges and explodes.
+/// A Seeker disabled by an own Grenadier's EMP keeps its charge and waits; released, it charges and explodes.
 #[test]
 fn a_disabled_charger_waits_then_charges() {
     let mut t = researched();
@@ -338,10 +338,10 @@ fn a_disabled_charger_waits_then_charges() {
     let c = (min.y + max.y) / 2.0;
     let from = Vec2::new(min.x - 300.0, c);
     let seeker = spawn(&mut t, SEEKER, P1, SpawnAt::Point(from));
-    let guard = spawn(&mut t, ObjectKind::Guard, P1, at(from.x - 192.0, c));
+    let grenadier = spawn(&mut t, ObjectKind::Grenadier, P1, at(from.x - 192.0, c));
     spawn(&mut t, ObjectKind::Vault, P1, tile(0, 18));
     let throw = Command::Cast {
-        casters: vec![guard],
+        casters: vec![grenadier],
         ability: AreaAbility::EmpGrenade,
         at: from,
     };

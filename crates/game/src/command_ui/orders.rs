@@ -282,7 +282,7 @@ pub const ROWS: &[Row] = &[
         indicator: None,
         pointer: PointerDisplay::Move,
     },
-    // A thrown grenade (`sc_sim::orders::throw_grenade`, a Grenadier's Sonic Grenade or a Guard's EMP Grenade): red as
+    // A thrown grenade (`sc_sim::orders::throw_grenade`, a Guard's Sonic Grenade or a Grenadier's EMP Grenade): red as
     // Attack Ground's, its indicator and its pointer (`systems/controls/hud.md > Indicator assignments`).
     Row {
         kind: "ThrowGrenade",

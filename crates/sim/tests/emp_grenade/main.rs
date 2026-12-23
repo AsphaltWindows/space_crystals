@@ -1,9 +1,9 @@
-//! The Guard's EMP Grenade in play (`factions/syndicate/units/guard.md > EMP Grenade (ability)`, its placeholders),
-//! through the gate: thrown at a point within the Guard's Range, it bursts where aimed and disables every ground
-//! vehicle whose centre is within its circle, whoever owns it (`systems/mechanics/disabled.md`): stopped, its turret
-//! held, a deploy under way paused, then released; infantry and aircraft are untouched. Its one charge is rearmed at a
-//! Vault inside the Tunnel Network; and both grenades, the EMP and the Grenadier's Sonic Grenade
-//! (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`), need a finished Vault of their owner's
+//! The Grenadier's EMP Grenade in play (`factions/syndicate/units/grenadier.md > EMP Grenade (ability)`, its
+//! placeholders), through the gate: thrown at a point within the Grenadier's Range, it bursts where aimed and disables
+//! every ground vehicle whose centre is within its circle, whoever owns it (`systems/mechanics/disabled.md`): stopped,
+//! its turret held, a deploy under way paused, then released; infantry and aircraft are untouched. Its one charge is
+//! rearmed at a Vault inside the Tunnel Network; and both grenades, the EMP and the Guard's Sonic Grenade
+//! (`factions/syndicate/units/guard.md > Sonic Grenade (ability)`), need a finished Vault of their owner's
 //! (`factions/syndicate/structures/vault.md`).
 //!
 //! Every test runs under the invariants of `TestSim`, auto-targeting off.
@@ -21,27 +21,27 @@ use sc_sim::{
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const GUARD: ObjectKind = ObjectKind::Guard;
 const GRENADIER: ObjectKind = ObjectKind::Grenadier;
+const GUARD: ObjectKind = ObjectKind::Guard;
 /// A wheeled vehicle with a turret.
 const RAPTOR: ObjectKind = ObjectKind::Raptor;
 const EMP: AreaAbility = AreaAbility::EmpGrenade;
 const SONIC: AreaAbility = AreaAbility::SonicGrenade;
 const VAULT: ObjectKind = ObjectKind::Vault;
-/// `factions/syndicate/units/guard.md > EMP Grenade placeholders`: the disable's time and the Vault rearm, frames.
+/// `factions/syndicate/units/grenadier.md > EMP Grenade placeholders`: the disable's time and the Vault rearm, frames.
 const DISABLE: Tick = 128;
 const REARM: Tick = 160;
 /// Player 1's thrower, at [`FROM`].
 const THROWER: ObjectId = ObjectId(1);
 const FROM: Vec2 = Vec2::new(200.0, 320.0);
-/// The point aimed at: 192 su east of [`FROM`], the Guard's Range of 3 grid units.
+/// The point aimed at: 192 su east of [`FROM`], 3 grid units, within the Grenadier's Range of 5.
 const AT: Vec2 = Vec2::new(392.0, 320.0);
 
-/// Player 1's Guard at [`FROM`] (id 1), then `units` (kind, owner, position) by id from 2, then player 1's Vault,
+/// Player 1's Grenadier at [`FROM`] (id 1), then `units` (kind, owner, position) by id from 2, then player 1's Vault,
 /// finished, on tiles (0, 0) to (1, 1), spawned in tick 1 on 24 × 12 open tiles; run to tick 1.
 fn game(units: &[(ObjectKind, PlayerId, Vec2)]) -> TestSim {
     let mut t = ScenarioBuilder::new(&"........................\n".repeat(12)).start();
-    t.without_auto_targeting().spawn_unit_at(1, GUARD, P1, FROM);
+    t.without_auto_targeting().spawn_unit_at(1, GRENADIER, P1, FROM);
     for &(kind, owner, at) in units {
         t.spawn_unit_at(1, kind, owner, at);
     }
@@ -105,19 +105,19 @@ fn until(t: &TestSim, id: ObjectId) -> Option<Tick> {
     t.sim().object(id).and_then(|o| o.disabled).map(|d| d.until())
 }
 
-/// A Guard's EMP thrown at a group of player 2's vehicles 3 grid units off: those whose centres are within 1 grid unit
-/// of the point, a Raptor attacking player 1's Shadebringer, an Artillery Rig deploying and player 1's own Assault
+/// A Grenadier's EMP thrown at a group of player 2's vehicles 3 grid units off: those whose centres are within 1 grid
+/// unit of the point, a Raptor attacking player 1's Shadebringer, an Artillery Rig deploying and player 1's own Assault
 /// Bike, are disabled for 128 frames from the burst. Meanwhile the Raptor stays put and its turret holds though its
 /// target drives off, and the Rig's deploy holds its frame; released, the Raptor's turret turns after its target and
-/// the deploy goes on. Player 2's Guard and Dragonfly in the circle and its Raptor 110 su off are untouched.
+/// the deploy goes on. Player 2's Grenadier and Dragonfly in the circle and its Raptor 110 su off are untouched.
 #[test]
 fn a_burst_disables_every_ground_vehicle_in_its_circle_for_128_frames() {
-    let [raptor, rig, bike, guard, dragonfly, far, target] = [2, 3, 4, 5, 6, 7, 8].map(ObjectId);
+    let [raptor, rig, bike, grenadier, dragonfly, far, target] = [2, 3, 4, 5, 6, 7, 8].map(ObjectId);
     let mut t = game(&[
         (RAPTOR, P2, AT),
         (ObjectKind::ArtilleryRig, P2, AT - Vec2::new(0.0, 50.0)),
         (ObjectKind::AssaultBike, P1, AT + Vec2::new(0.0, 50.0)),
-        (GUARD, P2, AT + Vec2::new(56.0, 0.0)),
+        (GRENADIER, P2, AT + Vec2::new(56.0, 0.0)),
         (ObjectKind::Dragonfly, P2, AT),
         (RAPTOR, P2, AT + Vec2::new(0.0, 110.0)),
         (ObjectKind::Shadebringer, P1, AT + Vec2::new(256.0, 0.0)),
@@ -131,7 +131,7 @@ fn a_burst_disables_every_ground_vehicle_in_its_circle_for_128_frames() {
     for id in [raptor, rig, bike] {
         assert_eq!(until(&t, id), Some(burst + DISABLE), "{id:?} disabled");
     }
-    for id in [guard, dragonfly, far] {
+    for id in [grenadier, dragonfly, far] {
         assert_eq!(until(&t, id), None, "{id:?} untouched");
     }
     let deploying = |t: &TestSim| under_way(t.sim().object(rig).unwrap()).map(|(_, p)| (p.ticks_done(), p.total));
@@ -193,7 +193,8 @@ fn a_vehicle_already_disabled_keeps_the_later_end() {
     assert_eq!(until(&t, raptor), Some(tether), "the tether still holds it");
 }
 
-/// A Guard that has thrown its grenade: its R is refused (`Reject::NoEmpGrenade`), also as an `OrderKind::ThrowGrenade`.
+/// A Grenadier that has thrown its grenade: its R is refused (`Reject::NoEmpGrenade`), also as an
+/// `OrderKind::ThrowGrenade`.
 #[test]
 fn after_its_throw_r_is_refused() {
     let mut t = game(&[]);
@@ -248,69 +249,69 @@ fn network(structures: &[(ObjectKind, TilePos)]) -> TestSim {
 /// Where a 36 × 36 unit stands on the Tunnel's entry path: its spot (866, 640), the box against Side A.
 const ENTRY: Vec2 = Vec2::new(866.0, 640.0 - 18.0 - 1.0 / 64.0);
 
-/// After its throw, a Guard that enters a Tunnel with player 1's Vault (2) carries its grenade again in its 160th tick
-/// inside (from the tick it came in); ejected after the transit delay, its R passes the gate.
+/// After its throw, a Grenadier that enters a Tunnel with player 1's Vault (2) carries its grenade again in its 160th
+/// tick inside (from the tick it came in); ejected after the transit delay, its R passes the gate.
 #[test]
-fn a_guard_inside_with_a_vault_is_rearmed_in_160_frames() {
-    let (tunnel, guard) = (ObjectId(1), ObjectId(3));
+fn a_grenadier_inside_with_a_vault_is_rearmed_in_160_frames() {
+    let (tunnel, grenadier) = (ObjectId(1), ObjectId(3));
     let mut t = network(&[(VAULT, TilePos::new(16, 14))]);
     let from = ENTRY - Vec2::new(0.0, 42.0);
-    t.spawn_unit_at(1, GUARD, P1, from);
+    t.spawn_unit_at(1, GRENADIER, P1, from);
     let at = from - Vec2::new(0.0, 150.0);
-    t.at(2, P1, throw(&[guard], EMP, at));
-    t.order_at(3, P1, &[guard], OrderKind::Enter(tunnel), false);
+    t.at(2, P1, throw(&[grenadier], EMP, at));
+    t.order_at(3, P1, &[grenadier], OrderKind::Enter(tunnel), false);
     t.run_until(3);
-    assert_eq!(validate(&t, throw(&[guard], EMP, at)), Err(Reject::NoEmpGrenade));
+    assert_eq!(validate(&t, throw(&[grenadier], EMP, at)), Err(Reject::NoEmpGrenade));
     for _ in 0..600 {
-        if t.sim().held_unit(guard).is_some() {
+        if t.sim().held_unit(grenadier).is_some() {
             break;
         }
         t.step();
     }
-    let held = t.sim().held_unit(guard).expect("in within 600 ticks");
+    let held = t.sim().held_unit(grenadier).expect("in within 600 ticks");
     assert_eq!(held.place, Place::Network);
     let came = held.since;
-    let armed = |t: &TestSim| carries(&t.sim().held_unit(guard).expect("inside").object);
+    let armed = |t: &TestSim| carries(&t.sim().held_unit(grenadier).expect("inside").object);
     t.run_until(came + REARM - 2);
     assert!(!armed(&t), "still empty");
     t.step();
     assert!(armed(&t), "rearmed in its 160th tick inside");
     let eject = Command::Tunnel {
         tunnel,
-        command: TunnelCommand::Eject { kind: GUARD },
+        command: TunnelCommand::Eject { kind: GRENADIER },
     };
     let out = (came + TRANSIT_DELAY_TICKS).max(t.sim().tick() + 1);
     t.at(out, P1, eject).run_until(out);
-    assert!(t.sim().held_unit(guard).is_none(), "out");
-    let at = t.pos(guard.0) - Vec2::new(0.0, 150.0);
-    assert_eq!(validate(&t, throw(&[guard], EMP, at)), Ok(()));
+    assert!(t.sim().held_unit(grenadier).is_none(), "out");
+    let at = t.pos(grenadier.0) - Vec2::new(0.0, 150.0);
+    assert_eq!(validate(&t, throw(&[grenadier], EMP, at)), Ok(()));
 }
 
-/// The gate's verdicts on player 1's Guard (`EMP`) and Grenadier (`SONIC`), each alone, and on a `ThrowGrenade` of
+/// The gate's verdicts on player 1's Grenadier (`EMP`) and Guard (`SONIC`), each alone, and on a `ThrowGrenade` of
 /// both, at a point 150 su north of each.
-fn verdicts(t: &TestSim, guard: ObjectId, grenadier: ObjectId) -> [Result<(), Reject>; 3] {
+fn verdicts(t: &TestSim, grenadier: ObjectId, guard: ObjectId) -> [Result<(), Reject>; 3] {
     let north = |id: ObjectId| t.pos(id.0) - Vec2::new(0.0, 150.0);
     let order = Command::Order {
-        units: vec![guard, grenadier],
-        kind: OrderKind::ThrowGrenade { at: north(guard) },
+        units: vec![grenadier, guard],
+        kind: OrderKind::ThrowGrenade { at: north(grenadier) },
         queue: false,
     };
     [
-        validate(t, throw(&[guard], EMP, north(guard))),
-        validate(t, throw(&[grenadier], SONIC, north(grenadier))),
+        validate(t, throw(&[grenadier], EMP, north(grenadier))),
+        validate(t, throw(&[guard], SONIC, north(guard))),
         validate(t, order),
     ]
 }
 
 /// Without a finished Vault both grenades are refused (`Reject::Requires`), also while the Tunnel builds one; once it
 /// is finished both pass. A second Vault, spawned, keeps them allowed when the first is lost; once both are lost, both
-/// are refused again, the Guard's spent grenade as the Grenadier's carried one.
+/// are refused again, the Grenadier's spent grenade as the Guard's carried one.
 #[test]
 fn without_a_finished_vault_both_grenades_are_refused() {
-    let (tunnel, guard, grenadier, vault) = (ObjectId(1), ObjectId(3), ObjectId(4), ObjectId(5));
+    let (tunnel, grenadier, guard, vault) = (ObjectId(1), ObjectId(3), ObjectId(4), ObjectId(5));
     let mut t = network(&[(ObjectKind::Hideout, TilePos::new(16, 14))]);
-    t.spawn_unit_at(1, GUARD, P1, ENTRY - Vec2::new(0.0, 42.0))
-        .spawn_unit_at(1, GRENADIER, P1, ENTRY - Vec2::new(0.0, 82.0))
+    t.spawn_unit_at(1, GRENADIER, P1, ENTRY - Vec2::new(0.0, 42.0))
+        .spawn_unit_at(1, GUARD, P1, ENTRY - Vec2::new(0.0, 82.0))
         .debug_at(
             1,
             DebugCommand::SetResources {
@@ -324,7 +325,7 @@ fn without_a_finished_vault_both_grenades_are_refused() {
         )
         .run_until(1);
     let refused = [Err(Reject::Requires(VAULT)); 3];
-    assert_eq!(verdicts(&t, guard, grenadier), refused, "no Vault");
+    assert_eq!(verdicts(&t, grenadier, guard), refused, "no Vault");
     let expand = TunnelCommand::Expand {
         kind: VAULT,
         origin: TilePos::new(16, 8),
@@ -348,7 +349,7 @@ fn without_a_finished_vault_both_grenades_are_refused() {
             break;
         }
         assert_eq!(
-            verdicts(&t, guard, grenadier),
+            verdicts(&t, grenadier, guard),
             refused,
             "tick {}: a site",
             t.sim().tick()
@@ -356,15 +357,15 @@ fn without_a_finished_vault_both_grenades_are_refused() {
         t.step();
     }
     assert!(!t.sim().object(vault).unwrap().is_site(), "finished in 1000 ticks");
-    assert_eq!(verdicts(&t, guard, grenadier), [Ok(()); 3], "finished");
+    assert_eq!(verdicts(&t, grenadier, guard), [Ok(()); 3], "finished");
     let now = t.sim().tick();
-    let at = t.pos(guard.0) - Vec2::new(0.0, 150.0);
+    let at = t.pos(grenadier.0) - Vec2::new(0.0, 150.0);
     t.debug_at(now + 1, spawn(VAULT, TilePos::new(2, 2)));
-    t.at(now + 1, P1, throw(&[guard], EMP, at));
+    t.at(now + 1, P1, throw(&[grenadier], EMP, at));
     t.debug_at(now + 2, DebugCommand::Remove { id: vault });
     t.run_until(now + 2);
-    assert!(!carries(t.sim().object(guard).unwrap()), "thrown");
-    let [emp, sonic, _] = verdicts(&t, guard, grenadier);
+    assert!(!carries(t.sim().object(grenadier).unwrap()), "thrown");
+    let [emp, sonic, _] = verdicts(&t, grenadier, guard);
     assert_eq!(
         (emp, sonic),
         (Err(Reject::NoEmpGrenade), Ok(())),
@@ -372,7 +373,7 @@ fn without_a_finished_vault_both_grenades_are_refused() {
     );
     t.debug_at(now + 3, DebugCommand::Remove { id: ObjectId(6) });
     t.run_until(now + 3);
-    assert_eq!(verdicts(&t, guard, grenadier), refused, "every Vault lost");
+    assert_eq!(verdicts(&t, grenadier, guard), refused, "every Vault lost");
 }
 
 /// Player 1 completes Concussive Charges in tick `tick` (`factions/syndicate/structures/chemical_plant.md >

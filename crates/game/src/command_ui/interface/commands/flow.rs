@@ -89,7 +89,9 @@ impl PanelCommand {
     /// abilities, cast at once, which Shift queues as orders instead (`sc_sim::OrderKind::PhaseAnchor` and the next
     /// two, [`PanelCommand::queued_form`]; `systems/mechanics/anchored_teleport.md > Stage 2: teleport`). A
     /// Prayer-mobile's Inspire and Suppress are casts (`sc_sim::Command::Cast`), which Shift queues as
-    /// `sc_sim::OrderKind::CastToward`, a Grenadier's Sonic Grenade (thrown) as `sc_sim::OrderKind::ThrowGrenade`; a Shrine's and a Radar Station's cast are a structure's, which has no queue: Shift changes nothing
+    /// `sc_sim::OrderKind::CastToward`, a Guard's Sonic Grenade or a Grenadier's EMP Grenade (thrown) as
+    /// `sc_sim::OrderKind::ThrowGrenade`; a Shrine's and a Radar Station's cast are a structure's, which has no queue:
+    /// Shift changes nothing
     /// (`systems/mechanics/energy_and_effects.md > Queueing`).
     pub fn queues(self) -> bool {
         self.row().queues

@@ -1,4 +1,4 @@
-//! The one grenade a Grenadier carries (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`): spent by
+//! The one grenade a Guard carries (`factions/syndicate/units/guard.md > Sonic Grenade (ability)`): spent by
 //! its throw, after which the ability is refused; each of a selection throws its own
 //! (`systems/controls/selection.md > No smart-casting`); a throw Shift-queued behind a move.
 
@@ -14,12 +14,12 @@ fn thrown(t: &TestSim, id: ObjectId) -> bool {
     t.sim().object(id).expect("alive").grenade_thrown
 }
 
-/// Two Grenadiers selected (1, 2), 40 su apart, throw at one point: each throws its own, in the same tick. After
+/// Two Guards selected (1, 2), 40 su apart, throw at one point: each throws its own, in the same tick. After
 /// that, the ability is refused for both, as a cast or as its order (`Reject::NoSonicGrenade`), and for either one.
 #[test]
-fn after_its_throw_r_is_refused_and_two_grenadiers_each_throw_theirs() {
+fn after_its_throw_r_is_refused_and_two_guards_each_throw_theirs() {
     let second = ObjectId(2);
-    let mut t = game(&[(GRENADIER, P1, FROM + Vec2::new(0.0, 40.0))]);
+    let mut t = game(&[(GUARD, P1, FROM + Vec2::new(0.0, 40.0))]);
     let both = [THROWER, second];
     assert_eq!(validate(&t, throw(&both, AT)), Ok(()));
     t.at(2, P1, throw(&both, AT));
@@ -47,7 +47,7 @@ fn after_its_throw_r_is_refused_and_two_grenadiers_each_throw_theirs() {
     );
 }
 
-/// A throw Shift-queued behind a move: the Grenadier walks 64 su north, then throws at the point from there, 248 su off.
+/// A throw Shift-queued behind a move: the Guard walks 64 su north, then throws at the point from there, 248 su off.
 #[test]
 fn a_queued_throw_follows_its_move() {
     let mut t = game(&[]);

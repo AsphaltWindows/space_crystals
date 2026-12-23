@@ -489,7 +489,7 @@ data files). Regenerate it before a playtest:
 
 - Every player who sees the unit sees them, as its bars: Placeholder (not in the design: who sees a buff, and its look). (`crates/game/src/combat_effects/buffs.rs`)
 - A poisoned object (`sc_sim::Object::blight`), a building too, shows a blight mark after its buffs' (`BlightMark`): a blot in the blight's yellow-green (`crate::blight_view`), seen by every player who sees the object; its owner also sees its timer, a short bar under the mark, as long as the seconds it has left over `TIMER_FULL_SECONDS`, full beyond (`systems/mechanics/blight.md > Poisoned`). Placeholder (not in the design: the mark's look, and the timer's). (`crates/game/src/combat_effects/buffs.rs`)
-- The Sonic Grenade's burst (`AbilityArea::Thrown`, cast where it lands) is a pink ring of its circle over a faint disc, as Inspire's (`factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`). Placeholder (not in the design: the casts' look). (`crates/game/src/combat_effects/casts.rs`)
+- The Sonic Grenade's burst (`AbilityArea::Thrown`, cast where it lands) is a pink ring of its circle over a faint disc, as Inspire's (`factions/syndicate/units/guard.md > Sonic Grenade (ability)`). Placeholder (not in the design: the casts' look). (`crates/game/src/combat_effects/casts.rs`)
 
 ### The HUD (8)
 

@@ -289,8 +289,8 @@ ticks spent in it. Hashed and serialized like all state.
   `power.rs`, `saves.rs`), `vision/scans.rs`'s unit test and the golden `gdo_defense`.
 - **Thrown grenades** (`grenades.rs`, whose module docs are the rules as built; `sim/throws.rs`;
   `orders/throw_grenade.rs`; `defs/syndicate/units/grenadier.rs`, `defs/syndicate/units/guard.rs`;
-  `factions/syndicate/units/grenadier.md > Sonic Grenade (ability)`, `factions/syndicate/units/guard.md > EMP Grenade
-  (ability)`): one mechanic for the Grenadier's Sonic Grenade and the Guard's EMP Grenade
+  `factions/syndicate/units/guard.md > Sonic Grenade (ability)`, `factions/syndicate/units/grenadier.md > EMP Grenade
+  (ability)`): one mechanic for the Guard's Sonic Grenade and the Grenadier's EMP Grenade
   (`AreaAbility::SonicGrenade`, `AreaAbility::EmpGrenade`, their numbers `SyndicateRules::sonic_grenade` and
   `SyndicateRules::emp_grenade`, each an `AbilityDef` whose effect is a `BuffEffect`: `Slow` for the one, `Disable` for
   the other). A unit's type throws one at most (`grenades::thrown`). Each is thrown, not cast where it stands:
