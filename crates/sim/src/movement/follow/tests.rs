@@ -10,24 +10,40 @@ use crate::map::Map;
 use crate::movement::MoveCounters;
 use crate::movement::space::Body;
 use crate::nav::{Nav, NavClass, NavRules};
-use crate::units::per_sec;
+use crate::units::{per_sec, per_sec2};
 const MAX_REPATHS: u8 = crate::tuning::movement::BUILTIN.max_repaths;
 
 /// `factions/colonists/units/drone.md > UnitBaseAttributes[HoverVehicle]` (`movement/drag/tests.rs` checks them against
 /// the Drone's def).
 const DRONE: MovementAttrs = MovementAttrs::Drag {
-    forward_acceleration: 0.9,
-    omni_directional_acceleration: 0.3,
+    forward_acceleration: per_sec2(345.6),
+    omni_directional_acceleration: per_sec2(115.2),
     drag_ratio: per_sec(2.4),
-    turn_rate: core::f32::consts::FRAC_PI_4,
+    turn_rate: per_sec(4.0 * core::f32::consts::PI),
 };
 
 /// A Drone rests against a wall to its south, and its steering target lies far east and a little south, behind the
 /// wall's line: every tick its move runs into the wall, the blocked part is dropped and its velocity is 0, so it creeps
-/// east at single-tick acceleration, 1.2 su a tick, where a free Drone would be at 8. For 400 ticks, four times the
-/// give-up time, it is never stuck, asks for no other route and doesn't fail: it is getting closer all the while.
+/// east at single-tick acceleration, where a free Drone would be at 6 su a tick: its thrust, 0.45 su a tick², scaled
+/// for a tick by `(1 − keep) ÷ DragRatio`, `keep = (1 − 2 × DragRatio)^½` at 32 ticks a second (`movement::drag`),
+/// 0.4683 su a tick, of which its step east keeps more than 7/8, its facing a few degrees off the wall's line. For 400
+/// ticks, four times the give-up time, it is never stuck, asks for no other route and doesn't fail: it is getting
+/// closer all the while.
 #[test]
 fn a_drone_creeping_along_a_wall_makes_progress_and_never_gives_up() {
+    let MovementAttrs::Drag {
+        forward_acceleration,
+        omni_directional_acceleration,
+        drag_ratio,
+        ..
+    } = DRONE
+    else {
+        unreachable!("the Drone drives by its DragMovement");
+    };
+    let keep = (1.0 - 2.0 * drag_ratio).sqrt();
+    let creep = (forward_acceleration + omni_directional_acceleration) * (1.0 - keep) / drag_ratio;
+    assert!((creep - 0.4683).abs() < 1e-4, "{creep}");
+    let least = 0.875 * creep;
     let rows = [".".repeat(48), ".".repeat(48), "M".repeat(48), "M".repeat(48)];
     let map = Map::from_ascii(&rows.join("\n")).unwrap();
     let nav = Nav::build(&map, &[], &[(NavClass::GroundRugged, 1)], NavRules::default());
@@ -91,7 +107,7 @@ fn a_drone_creeping_along_a_wall_makes_progress_and_never_gives_up() {
         assert!(!failed && mover.status == MoveStatus::Moving, "tick {tick}: {mover:?}");
         assert_eq!(pos.y, start.y, "tick {tick}: along the wall, never into it");
         assert!(
-            step.x > 1.05 && step.x <= 1.2 + 1e-4,
+            step.x > least && step.x <= creep + 1e-4,
             "tick {tick}: single-tick acceleration: {step}"
         );
         assert_eq!(mover.momentum, Vec2::ZERO, "tick {tick}: it met the wall");
@@ -104,7 +120,7 @@ fn a_drone_creeping_along_a_wall_makes_progress_and_never_gives_up() {
             mover.last_progress
         );
     }
-    assert!(pos.x > start.x + 300.0);
+    assert!(pos.x > start.x + 400.0 * least);
 }
 
 /// The Assault Bike's movement numbers (`factions/syndicate/units/assault_bike.md`).
@@ -523,6 +539,44 @@ fn a_leg_begins_where_the_unit_stood_when_it_passed_a_waypoint() {
         assert_eq!(mover.leg_start, start, "tick {tick}: the first leg till then");
     }
     panic!("it never passed the corner: {pos}");
+}
+
+/// A Drone pressed against what blocks it (its last move's, `Terms::pressed`), at rest 10 su short of the corner of a
+/// path of two legs, passes the corner its 24 su square covers, which lies beyond its step of 6 su: the leg it heads
+/// for, to the path's end, begins where it stood, as after any waypoint passed (`docs/movement.md > 5.6`, Deviation
+/// from the leg), not at the path's first point, where the leg it passed began, 4 tiles back.
+#[test]
+fn a_pressed_unit_passing_a_waypoint_its_silhouette_covers_begins_its_next_leg_where_it_stood() {
+    let map = Map::from_ascii(&vec![".".repeat(24); 16].join("\n")).unwrap();
+    let nav = Nav::build(&map, &[], &[(NavClass::GroundRugged, 1)], NavRules::default());
+    let grid = nav.grid(NavClass::GroundRugged, 1).unwrap();
+    let start = Vec2::splat(3.5 * SU_PER_GU);
+    let corner = start + Vec2::X * 4.0 * SU_PER_GU;
+    let end = corner + Vec2::Y * 4.0 * SU_PER_GU;
+    let mut mover = Mover::default();
+    mover.go_to(MoveGoal::Point(end), None, 1);
+    mover.follow(vec![start, corner, end], end, 0);
+    let stood = corner - Vec2::X * 10.0;
+    assert!(DRONE.max_speed() < 10.0, "beyond its step");
+    let (mut pos, mut facing) = (stood, 0.0);
+    let pressed = Terms {
+        pressed: true,
+        ..Terms::default()
+    };
+    let mut counters = MoveCounters::default();
+    let failed = unit_tick_with(
+        &DRONE,
+        pressed,
+        grid,
+        &mut counters,
+        &mut pos,
+        &mut facing,
+        &mut mover,
+        1,
+    );
+    assert!(!failed, "{mover:?}");
+    assert_eq!(mover.next, 2, "the corner passed: {mover:?}");
+    assert_eq!(mover.leg_start, stood, "where it stood when it passed the corner");
 }
 
 /// How far `point` lies from the segment from `a` to `b`.

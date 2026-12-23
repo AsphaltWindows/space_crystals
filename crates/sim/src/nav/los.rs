@@ -196,7 +196,9 @@ pub fn reachable_point(grid: &NavGrid, component: u32, half: Vec2, goal: Vec2) -
 
 /// [`reachable_point`] for a unit at `unit` heading for an object centred on `goal` (`docs/movement.md > 5.6`, Object
 /// goals): of the points equally near `goal`, the one nearest `unit`, then by tile index, so that it makes for the
-/// side of a square structure that faces it.
+/// side of a square structure that faces it. A box over a tile wide, `goal`'s tile off its component, gets the centre
+/// of the component's tile whose centre is nearest `goal`, ties alike ([`nearest_centre`]): so it too makes for the
+/// side that faces it.
 pub fn reachable_point_from(grid: &NavGrid, component: u32, half: Vec2, goal: Vec2, unit: Vec2) -> Option<Vec2> {
     nearest_standable(grid, component, half, goal, Some(unit))
 }
@@ -208,7 +210,10 @@ fn nearest_standable(grid: &NavGrid, component: u32, half: Vec2, goal: Vec2, uni
     }
     let from = grid.clamp(grid.tile_of(goal));
     if half.x > SU_PER_GU / 2.0 || half.y > SU_PER_GU / 2.0 {
-        let tile = grid.nearest_in_component(component, from)?;
+        let tile = match unit {
+            Some(unit) if grid.component(from) != Some(component) => nearest_centre(grid, component, from, goal, unit)?,
+            _ => grid.nearest_in_component(component, from)?,
+        };
         return Some(if tile == from {
             clamp_to_clear(grid, half, tile, goal)
         } else {
@@ -264,6 +269,58 @@ fn nearest_standable(grid: &NavGrid, component: u32, half: Vec2, goal: Vec2, uni
         }
     }
     best.map(|(.., p)| p)
+}
+
+/// The tile of `component` whose centre is nearest `goal`, of the centres as near the one nearest `unit`, then by tile
+/// index ([`reachable_point_from`]'s box over a tile wide), in rings of tiles outward from `goal`'s tile `from`. The
+/// rings stop once no tile further out can have a centre as near.
+fn nearest_centre(grid: &NavGrid, component: u32, from: TilePos, goal: Vec2, unit: Vec2) -> Option<TilePos> {
+    // (squared distance of its centre to `goal`, squared distance of its centre to `unit`, tile index, tile) of the
+    // best tile so far.
+    let mut best: Option<(f32, f32, u32, TilePos)> = None;
+    let visit = |best: &mut Option<(f32, f32, u32, TilePos)>, x: i32, y: i32| {
+        let tile = TilePos::new(x, y);
+        let Some(index) = grid.index(tile).filter(|_| grid.component(tile) == Some(component)) else {
+            return;
+        };
+        let centre = grid.center(tile);
+        let candidate = (
+            centre.distance_squared(goal),
+            centre.distance_squared(unit),
+            index,
+            tile,
+        );
+        let better = |b: &(f32, f32, u32, TilePos)| {
+            (candidate.0.total_cmp(&b.0))
+                .then(candidate.1.total_cmp(&b.1))
+                .then(candidate.2.cmp(&b.2))
+                .is_lt()
+        };
+        if best.as_ref().is_none_or(better) {
+            *best = Some(candidate);
+        }
+    };
+    for r in 0..grid.width().max(grid.height()) as i32 {
+        // A centre in ring `r` is at least `r - 1/2` tiles from any point of `from`'s tile; one exactly that far ties
+        // with a best centre as far, which the tie broken by `unit` must still see.
+        let floor = (r as f32 - 0.5).max(0.0) * SU_PER_GU;
+        if best.is_some_and(|(d2, ..)| d2 < floor * floor) {
+            break;
+        }
+        if r == 0 {
+            visit(&mut best, from.x, from.y);
+            continue;
+        }
+        for x in from.x - r..=from.x + r {
+            visit(&mut best, x, from.y - r);
+            visit(&mut best, x, from.y + r);
+        }
+        for y in from.y - r + 1..from.y + r {
+            visit(&mut best, from.x - r, y);
+            visit(&mut best, from.x + r, y);
+        }
+    }
+    best.map(|(.., tile)| tile)
 }
 
 /// `docs/movement.md > 5.4`: turns a tile path into waypoints by greedy string-pulling. The candidates are the

@@ -31,8 +31,12 @@
 //! The waypoints before `Mover::turn_end` are the turn's: the unit begins no other turn before it, the staggered check
 //! doesn't steer across them (`paths::checks`), and a chase counts them as the one corner they replace, or as none on
 //! a turn onto a leg (`Mover::planned_left`).
-//! A turn the unit's steering can't drive forwards, to a waypoint inside its turning circle, gets none: the steering's
-//! forward loop or its pass of such a waypoint takes it there (`Wheeled::steer`, `movement::follow`).
+//! A wheeled unit's turn at a corner heads past the waypoints after it that lie inside its turning circle, its goal
+//! aside, which its steering would pass (`movement::follow`; not on a way its behaviour handed it): it heads for the
+//! first one beyond them, and its arc stands in for them as well, so that a double corner closer than its circle is
+//! one turn. A turn the unit's steering can't drive forwards, to its goal inside its turning circle or onto a leg whose
+//! waypoint lies inside it, gets none: the steering's forward loop or its pass of such a waypoint takes it there
+//! (`Wheeled::steer`, `movement::follow`).
 //!
 //! [`Wheeled::turn_in`]: super::wheeled::Wheeled::turn_in
 
@@ -184,8 +188,8 @@ pub(super) enum Tried {
     Given,
     /// Its arc isn't clear (module docs).
     Blocked,
-    /// It has no arc to drive: not a wheeled or tracked unit, a turn under way, no turn worth one, the waypoint after
-    /// it inside its turning circle, a stop and spin.
+    /// It has no arc to drive: not a wheeled or tracked unit, a turn under way, no turn worth one, the waypoint it
+    /// heads for inside its turning circle, a stop and spin.
     Without,
 }
 
@@ -260,8 +264,9 @@ pub(super) fn due(model: Option<&Model>, pos: Vec2, mover: &Mover, step: f32) ->
 /// A wheeled or tracked unit whose model is `model` and whose movement numbers are `movement`, at `pos` and facing
 /// `facing`, tries the turn at the corner of its path at its steering waypoint `path[next]`, one before the last, as
 /// `due` says (module docs): from where it is, along the arc its own steering drives towards the waypoint after the
-/// corner. With that arc clear, waypoints along it replace the corner's, the first leg beginning where the unit stands,
-/// and the turn ends at the waypoint after them (`Mover::turn_end`); a rejoin point the corner was is reached
+/// corner, for a wheeled unit off a way the first past those inside its turning circle but its goal. With that arc
+/// clear, waypoints along it replace the corner's and those it passes, the first leg beginning where the unit stands,
+/// and the turn ends at the waypoint after them (`Mover::turn_end`); a rejoin point among those replaced is reached
 /// (`Mover::rejoin`). Else the corner stays as it is. Nothing for any other unit, or one that makes a turn already.
 /// Counted by movement model (`MoveCounters::turn_waypoints`): begun where it first tried, begun later, and blocked on
 /// its last try.
@@ -282,7 +287,18 @@ pub(super) fn begin(
         return Tried::Without;
     }
     let counted = movement.model() as usize;
-    let beyond = mover.path[next + 1];
+    // A wheeled unit passes the waypoints after the corner that lie inside its turning circle, its goal aside, but on
+    // a way its behaviour handed it, planned for its turns (`movement::follow`): its turn heads for the first one past
+    // them, and its arc stands in for them as well.
+    let mut after = next + 1;
+    if let Model::Wheeled(wheeled) = model
+        && !mover.way
+    {
+        while after + 1 < mover.path.len() && wheeled.inside(facing, mover.path[after] - pos, 0.0) {
+            after += 1;
+        }
+    }
+    let beyond = mover.path[after];
     let waypoints = match arc_towards(model, world, pos, facing, mover.momentum, beyond) {
         Ok(arc) => arc.waypoints(beyond),
         Err(tried) => {
@@ -301,17 +317,22 @@ pub(super) fn begin(
     } else {
         counts.later[counted] += 1;
     }
-    let corner = mover.path[next];
-    let added = waypoints.len() - 1;
-    mover.path.splice(next..=next, waypoints);
-    // The end of a detour round standing units that the corner was part of moves with the waypoint that ends it.
-    if usize::from(mover.detour_end) > next {
-        mover.detour_end += added as u16;
+    let reached = mover
+        .rejoin
+        .as_ref()
+        .is_some_and(|rejoin| mover.path[next..after].contains(&rejoin.point));
+    let (passed, given) = (after - next, waypoints.len());
+    mover.path.splice(next..after, waypoints);
+    // The end of a detour round standing units that the corner was part of moves with the waypoint that ends it; one
+    // the arc stands in for ends where the turn ends.
+    let detour_end = usize::from(mover.detour_end);
+    if detour_end > next {
+        mover.detour_end = (detour_end.max(after) - passed + given) as u16;
     }
-    mover.turn_end = (next + 1 + added) as u16;
+    mover.turn_end = (next + given) as u16;
     mover.turn_onto = false;
     mover.leg_start = pos;
-    if mover.rejoin.as_ref().is_some_and(|rejoin| rejoin.point == corner) {
+    if reached {
         mover.rejoin = None;
     }
     Tried::Given

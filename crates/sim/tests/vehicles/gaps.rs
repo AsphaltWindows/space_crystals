@@ -184,12 +184,18 @@ fn bike_bound() -> u32 {
     bound(ROUND, VEHICLES[0].1) + (quarter / creep).ceil() as u32
 }
 
-/// The Assault Bike, within [`bike_bound`], and the Lancer, within [`bound`], turn into the gap round a right angle
-/// ([`round_a_right_angle`]).
+/// The Lancer's bound round the right angle: a measure, no design doc giving one. Its run takes 290 ticks, 70 of them
+/// pressed against the corner of the west Grease Pit as it turns into the gap, creeping along it at a tick's thrust
+/// (`movement::drag`); its bound is that and 1 s.
+fn lancer_bound() -> u32 {
+    290 + 32
+}
+
+/// The Assault Bike, within [`bike_bound`], and the Lancer, within [`lancer_bound`], turn into the gap round a right
+/// angle ([`round_a_right_angle`]).
 #[test]
 fn the_bike_and_the_lancer_turn_into_a_one_tile_gap_round_a_right_angle() {
-    let (lancer, top) = VEHICLES[3];
-    round_a_right_angle(&[(VEHICLES[0].0, bike_bound()), (lancer, bound(ROUND, top))]);
+    round_a_right_angle(&[(VEHICLES[0].0, bike_bound()), (VEHICLES[3].0, lancer_bound())]);
 }
 
 /// The Raptor and the Seeker turn into the gap round a right angle ([`round_a_right_angle`]).

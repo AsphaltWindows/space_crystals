@@ -251,6 +251,43 @@ fn a_tracked_unit_that_spins_at_a_corner_is_given_no_waypoints() {
     assert_eq!(counters.turn_waypoints, Default::default());
 }
 
+/// A Bike whose MinimumTurnRadius is 160 su tries a turn of 45° clockwise on screen at [`CORNER`] from 8 su before
+/// it, a try later along the leg, and the path turns 45° again 64 su on, then runs 640 su south. That second corner
+/// lies inside the circle it turns on from there, 160 su south of where it stands: no arc reaches it, and its steering
+/// would pass it (`movement::follow`). Its turn heads for the waypoint after it, until it heads for it: where the
+/// tangent from it touches the circle, acos(160 ÷ d) round from the line from the circle's centre to it, `d` long,
+/// about 102° round from the start. The waypoints along that arc stand in for both corners, and the turn ends at that
+/// waypoint.
+#[test]
+fn a_wheeled_turn_heads_past_a_corner_inside_its_turning_circle_and_its_arc_stands_in_for_both_corners() {
+    const R: f32 = 160.0;
+    let (movement, wheeled) = bike_of(R);
+    let model = Model::Wheeled(wheeled);
+    let second = CORNER + Vec2::from_angle(FRAC_PI_4) * 64.0;
+    let path = [CORNER - v(LEG, 0.0), CORNER, second, second + v(0.0, LEG)];
+    let mut mover = on(&path);
+    let at = CORNER - v(8.0, 0.0);
+    assert!(wheeled.inside(0.0, second - at, 0.0));
+    assert_eq!(Arc::toward(at, Vec2::X, R, second), None);
+    let (began, counters) = alone(None, at, 0.0, |world| {
+        begin(at, 0.0, &mut mover, Some(&model), &movement, world, ONCE)
+    });
+    assert_eq!(began, Tried::Given, "{:?}", mover.path);
+    let centre = at + v(0.0, R);
+    let to = path[3] - centre;
+    let touch = math::atan2(to.y, to.x) - libm::acosf(R / to.length());
+    let angle = (touch + FRAC_PI_2).rem_euclid(TAU);
+    assert!((1.7..1.8).contains(&angle), "{angle}");
+    assert_eq!((mover.path[0], *mover.path.last().expect("a path")), (path[0], path[3]));
+    let turn = &mover.path[1..mover.path.len() - 1];
+    assert_on_circle(turn, centre, R, angle);
+    assert_eq!((mover.next, usize::from(mover.turn_end)), (1, mover.path.len() - 1));
+    assert_eq!(
+        counters.turn_waypoints.begun[MovementModel::FixedTurnRadius as usize],
+        1
+    );
+}
+
 /// A Bike whose MinimumTurnRadius is 160 su, coming east along y 288, tries its right turn at [`CORNER`] onto a leg
 /// 400 su south on `grid`, 16 × 12 tiles of 64 su, as `due` says in each tick a step on, from 160 su before the corner
 /// up to it, until it is given its waypoints or tries the last time. Returns each try, where it was made, when and

@@ -339,6 +339,8 @@ Stagger tick: `(tick + id) % 4 == 0`. While a chaser has LOS to its target it st
 (`nav::reachable_point`, as for an unreachable point, 6.4): for a structure or a map resource, whose own tiles are
 blocked, that is right at its wall, within proximity. Of the points equally near its centre (the middles of a square
 structure's sides), the one nearest where the path starts (`nav::reachable_point_from`): the unit makes for the side
+that faces it. A box over a tile wide, whose point 6.4 doesn't make exact, makes for the centre of the tile whose
+centre is nearest the object's, of those as near the one nearest where its path starts: it too makes for the side
 that faces it. `planned_target` notes where the object's centre was. The unit
 has `Arrived` when the gap between its shape and the object's is within the goal's `reach` (checked before it
 moves); at the end of its path if the object is still where the path was planned to (the nearest point it can
@@ -1090,7 +1092,10 @@ stuck clock are the shared ones.
   legs, and turns until it heads for the waypoint after the corner; waypoints along that arc replace the corner's. Where
   that arc isn't clear it tries again from where it is in each later tick, up to the corner: begun nearer a convex
   corner, the arc swings wide of what the path hugs on its inside. With no clear arc by the corner, the corner stays as
-  it is. Onto a leg handed it, the arc is the circle's from where it stands; none where the leg's waypoint lies inside
+  it is. A waypoint after the corner that lies inside the circle, not the goal, which the steering would pass, the
+  turn passes too (not on a way a behaviour handed it): it heads for the first waypoint beyond, and its arc's waypoints
+  replace that one as well, so that a double corner closer than the circle (a bend round a cliff's foot) is one turn.
+  Onto a leg handed it, the arc is the circle's from where it stands; none where the leg's waypoint lies inside
   the circle (the forward loop). The waypoints lie on the circle; a waypoint of a turn counts as inside the circle only
   when inside it by more than `Movement::turn_margin_su` (0.5 su, `Wheeled::inside`), so that a rounding never has
   the unit pass one by and steer straight on.

@@ -269,7 +269,9 @@ fn follow(
         // turned another way (a path's line of sight takes the Silhouette unturned, `nav::los`). Not a waypoint of a
         // vehicle's way back to its route short of the rejoin point (`Mover::rejoin_ahead`), its turn's aside: planned
         // from where it stands, by its width, the way leads its centre out of what it is pressed against
-        // (`paths::checks::WayBack`).
+        // (`paths::checks::WayBack`). Its next leg begins where it stands, as at any waypoint passed
+        // (`docs/movement.md > 5.6`, Deviation from the leg): measured from where the leg it passed began, a unit
+        // that drove off that leg to get there would be off the new one too, by a leg it never drove, and rejoin.
         if pressed {
             let body = world.body().shape_at(*pos);
             let (turn_end, back) = (usize::from(mover.turn_end), mover.rejoin_ahead());
@@ -278,6 +280,7 @@ fn follow(
                 && body.covers(mover.path[usize::from(mover.next)])
             {
                 mover.next += 1;
+                mover.leg_start = *pos;
             }
         }
         // A wheeled unit passes a waypoint on its way, not its goal, that lies inside its turning circle: no turn

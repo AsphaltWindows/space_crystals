@@ -383,26 +383,29 @@ fn a_lancer_with_a_target_in_range_off_its_side_turns_on_the_spot_till_it_is_in_
 /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach to a firing position, the fastest
 /// way there: the Lancer, the Recruit 8 tiles ahead and 4 aside, out of Range, drives straight at it from tick 1 (a
 /// chase), turning to face it in that tick and never back. A chase at a target standing still is the fallback's own
-/// move, the fastest way there. It fires on the move as the Recruit comes into its Range, its first hit in tick 67,
-/// facing it squarely, on 464 su of straight way: the 572 su to the Recruit's centre less its Range of 128 su and the
-/// 19 su (two ticks of Aim at about 9.5 su a tick) it drives on while it aims.
+/// move, the fastest way there. It fires on the move as the Recruit comes into its Range, its first hit in tick 66,
+/// facing it squarely, on about 461 su of straight way. Its Range of 128 su reaches the nearest corner of the Recruit's
+/// 24 su square, 556 su away, 428 su on. Its DragMovement, 10 su a tick at most, keeps `(1 − DragRatio)^½` of its speed
+/// a tick at 32 ticks a second (`movement::drag`), about 0.952: from rest it drives 422 su in 61 ticks and 431 su
+/// in 62. The Recruit is in Range in tick 62, and its hit lands after its Aim and its Firing, 2 ticks each, in tick
+/// 66, as it brakes on by about 31 su.
 #[test]
 fn a_lancer_with_a_target_ahead_and_aside_out_of_range_drives_straight_at_it_and_fires_facing_it() {
     let mut t = lancer_and(16, 6);
     let from = t.pos(1);
     let seen_ = until_it_fires(&mut t, 300);
-    assert!((66..=68).contains(&fired(&t)), "it fired in tick {}", fired(&t));
+    assert!((65..=67).contains(&fired(&t)), "it fired in tick {}", fired(&t));
     let goals: Vec<MoveGoal> = seen_.iter().map(|s| s.goal).collect();
     let chase = MoveGoal::Object { id: id(2), reach: 0.0 };
     let goal_runs = runs(&goals);
     assert!(
-        matches!(goal_runs[..], [(first, 67)] if first == chase),
+        matches!(goal_runs[..], [(first, 66)] if first == chase),
         "it drove at the Recruit from tick 1, firing on the move: {:?}",
         goal_runs
     );
     assert!(turned_one_way(&seen_, 0.0), "it turned one way only");
     let line = t.pos(1).distance(from);
-    assert!((440.0..490.0).contains(&line), "it drove 464 su: {line:.0}");
+    assert!((440.0..490.0).contains(&line), "it drove 461 su: {line:.0}");
     assert!(
         driven(&seen_, from) < 1.02 * line,
         "its way was straight: {:.0} su",
@@ -456,32 +459,32 @@ fn bike_and(at: Vec2, drone: Vec2) -> TestSim {
 /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach to a firing position, a base that
 /// can't turn in place: the Assault Bike, the Drone 3 tiles off its side, in Range but 90° off its heading, out of its
 /// 40° arc, can bring it into its arc only by driving round. In tick 2 it is handed its way: east, at its MaxSpeed,
-/// then round its turning circle to (704, 640), heading west, the centre its grid gives tile (10, 9) (its 72 su length
-/// plans on two tiles' clearance, `NavGrid::center`), 288 su east of the Drone and 32 south: a tile counts only where
-/// its coast keeps the Drone in its arc, and from the nearer ones it wouldn't. Till tick 9 a chase at it
+/// then round its turning circle to tile (10, 10), 4 tiles east of the Drone and 1 south, heading west (its 36 su width
+/// plans on one tile's clearance, `nav::size_class`): a tile counts only where its coast keeps the Drone in its arc,
+/// and from the nearer ones it wouldn't. Till tick 10 a chase at it
 /// (the fallback's own move at a target standing still) is no firing position (`systems/controls/command_behaviors.md >
 /// AttackingObject > Target inside MinRange`; from where it stands in tick 2, 37 su from the Drone's centre). From tick
-/// 10 the chase first counts, sooner than the rest of its way, and it drives at the Drone from there, round its turning
+/// 11 the chase first counts, sooner than the rest of its way, and it drives at the Drone from there, round its turning
 /// circle, clockwise only. It brakes once its stop keeps the Drone in its arc (Pursuit braking), and first fires in
-/// tick 74, after its Aim. It goes 378 su out at the farthest, on 754 su of way, and its heading never turns back.
+/// tick 72, after its Aim. It goes 365 su out at the farthest, on 730 su of way.
 #[test]
 fn an_assault_bike_with_a_target_in_range_beside_it_drives_round_then_at_it_till_it_is_in_its_arc_and_fires() {
     let mut t = bike_and(centre(6, 6), centre(6, 9));
     let from = t.pos(1);
     let seen_ = until_it_fires(&mut t, 200);
-    assert!((73..=75).contains(&fired(&t)), "it fired in tick {}", fired(&t));
+    assert!((71..=73).contains(&fired(&t)), "it fired in tick {}", fired(&t));
     let goals: Vec<MoveGoal> = seen_.iter().map(|s| s.goal).collect();
     let chase = MoveGoal::Object { id: id(2), reach: 0.0 };
     assert!(
-        goals[1..9].iter().all(|goal| matches!(goal, MoveGoal::Point(_)))
-            && goals[9..].iter().all(|&goal| goal == chase),
-        "its way from tick 2, a chase from tick 10: {:?}",
+        goals[1..10].iter().all(|goal| matches!(goal, MoveGoal::Point(_)))
+            && goals[10..].iter().all(|&goal| goal == chase),
+        "its way from tick 2, a chase from tick 11: {:?}",
         runs(&goals)
     );
     let (out, way) = (farthest(&seen_, from), driven(&seen_, from));
-    assert!((355.0..400.0).contains(&out), "it went 378 su out: {out:.0}");
-    assert!((725.0..785.0).contains(&way), "its way about 754 su: {way:.0}");
-    // Its way from tick 2 and its chase from tick 10 meet with one turn back, early in the chase.
+    assert!((340.0..390.0).contains(&out), "it went 365 su out: {out:.0}");
+    assert!((700.0..760.0).contains(&way), "its way about 730 su: {way:.0}");
+    // Its way from tick 2 and its chase from tick 11 meet with one turn back, early in the chase.
     assert!(reversals(&seen_, 0.0) <= 1, "it turned back at most once");
     assert!(reach(&t, 1, 2) <= 5.0 * SU_PER_GU, "it fired from within its Range");
     assert_part_in_arc(&t, 40.0);
@@ -743,12 +746,15 @@ fn a_hand_of_heaven_ordered_to_attack_the_ground_beside_it_turns_where_it_stands
 /// Hand of Heaven, ordered to attack the ground 17 tiles east of it, out of its Range (14 grid units), the Factory
 /// between, turns where it stands in ticks 1 to 7, then drives from tick 8 without a stop, round the Factory's north
 /// face: its way, a move to the centre of tile (7, 8), north of the Factory's north-east corner, kept to the end (the
-/// way it is on priced as its mover drives it, not flipping to a way by tile (7, 7) as it crosses a tile's edge). It
-/// drives on at its MaxSpeed till the location is in Range, in tick 139, as its Aim begins,
-/// and stops from tick 140 (every unit stops once its target is in Range,
-/// `systems/controls/command_behaviors.md > AttackingObject > Algorithm`): its brake carries it on to rest from tick
-/// 149, 13.816 grid units from the location, 3° off its heading, in its arc. It launches in tick 238, as the Aim
-/// completes (`systems/combat.md > AttackPhase`).
+/// way it is on priced as its mover drives it, not flipping to a way by tile (7, 7) as it crosses a tile's edge). At
+/// the corner by tile (4, 8) the Factory's corner leaves it no clear arc where it would begin its turn, so the turn
+/// gets no waypoints (`movement::turns`): turning on at its corner speed it swings 15 su north of its route, and plans
+/// its way back to the route 2 grid units along it (`systems/controls/command_behaviors.md > MovingToLocation >
+/// Algorithm`, re-planning on deviation), then turns onto its last leg at 2.262 su a tick. The location is in Range
+/// in tick 140, as its Aim begins, and it stops from tick 141 (every unit stops once its target is in Range,
+/// `systems/controls/command_behaviors.md > AttackingObject > Algorithm`): its brake, 0.25 su a tick less each tick,
+/// carries it 9.1 su on to rest from tick 149, 13.846 grid units from the location, 1° off its heading, in its arc. It
+/// launches in tick 239, 99 ticks after its Aim begins, as in the test before it (`systems/combat.md > AttackPhase`).
 #[test]
 fn a_hand_of_heaven_ordered_to_attack_the_ground_round_a_building_drives_to_a_firing_position_and_launches() {
     let ground = centre(20, 10);
@@ -762,8 +768,8 @@ fn a_hand_of_heaven_ordered_to_attack_the_ground_round_a_building_drives_to_a_fi
     let reach = |k: usize| seen_[k - 1].pos.distance(ground) / SU_PER_GU;
     assert_eq!(
         goals,
-        [(MoveGoal::Point(centre(7, 8)), 139), (MoveGoal::None, 99)],
-        "its way: a move to tile (7, 8), then a stop in tick 140"
+        [(MoveGoal::Point(centre(7, 8)), 140), (MoveGoal::None, 99)],
+        "its way: a move to tile (7, 8), then a stop in tick 141"
     );
     assert_eq!(
         moving,
@@ -780,23 +786,24 @@ fn a_hand_of_heaven_ordered_to_attack_the_ground_round_a_building_drives_to_a_fi
         "it drives north of the Factory's north face"
     );
     assert!(
-        reach(138) > 14.0 && reach(139) <= 14.0,
-        "it drives into Range in tick 139: {:.3}, {:.3} grid units",
-        reach(138),
-        reach(139)
+        reach(139) > 14.0 && reach(140) <= 14.0,
+        "it drives into Range in tick 140: {:.3}, {:.3} grid units",
+        reach(139),
+        reach(140)
     );
+    // Its turn onto its last leg holds its speed in ticks 137 to 140, unbraked till the location is in Range.
     assert!(
-        (seen_[138].speed - seen_[120].speed).abs() < 1e-3,
-        "not braked before the location is in Range: {:.2} su a tick in tick 139",
-        seen_[138].speed
+        (seen_[139].speed - seen_[136].speed).abs() < 1e-3 && seen_[140].speed < seen_[139].speed,
+        "not braked before the location is in Range: {:.3} su a tick in tick 140",
+        seen_[139].speed
     );
-    assert_eq!(aiming(&seen_).first(), Some(&139), "its Aim begins in tick 139");
+    assert_eq!(aiming(&seen_).first(), Some(&140), "its Aim begins in tick 140");
     // As it rests, after tick 149: the location in its Range and in its arc.
     assert!(
-        (reach(149) - 13.816).abs() < 0.005,
-        "it rests 13.816 grid units from the location: {:.3}",
+        (reach(149) - 13.846).abs() < 0.005,
+        "it rests 13.846 grid units from the location: {:.3}",
         reach(149)
     );
     assert!(off(&seen_[148], ground).abs() <= 20.0 / 2.0, "the location in its arc");
-    assert_eq!(launches(&t, 1), [238], "it launches in tick 238");
+    assert_eq!(launches(&t, 1), [239], "it launches in tick 239");
 }
