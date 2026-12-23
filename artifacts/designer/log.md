@@ -3386,3 +3386,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0975: Lancer crystals only; overview Alloys wording clarified.
 - 2026-12-24 0976: Warden build 20 s.
 - 2026-12-24 0977: Warden range 6 and upgrades kept. Non-treaded vehicle pass DONE.
+- 2026-12-24 0978: Warden torpedo upgrade +15 (replaces +10).
