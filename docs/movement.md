@@ -1215,8 +1215,9 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
   90° in five ticks, not a space unit moved (`tests/hand_of_heaven/hull.rs`). Its Silhouette turns only as far as it
   stays free (`World::turn`): a spin cut short backs off as a spin at rest on a path does, or else creeps one tick's
   Acceleration toward the target (`Mover::creep_to`), whatever heading it turns to, where the spin stopped (beside a
-  wall, 6 su in 12 ticks, and it aims 10 ticks later than in the open), and an own idle unit that stopped it is asked
-  to make way (`yielding::ask`). The spin crushes as any spin in place does (6.13). A way that drives goes to the centre
+  wall it backs off some 0.2 su a tick, 5.6 su in 27 ticks, and aims in tick 31), and an own idle unit that cut it is
+  asked to make way (`yielding::ask`), whether backing off freed the spin or not, as one that cuts a turn on a path is.
+  The spin crushes as any spin in place does (6.13). A way that drives goes to the centre
   of a tile from which the target is in range and part of it in the arc, rather than toward the target, whose path at a
   building's corner kept the target's centre out of the arc all the way in.
 - **Invariant S1** (`testing/invariants/momentum.rs`): a SpeedTurnRadiusMovement unit turns in a tick by at most the

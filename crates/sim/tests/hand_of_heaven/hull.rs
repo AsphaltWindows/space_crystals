@@ -176,11 +176,14 @@ fn beside_a_wall() -> TestSim {
 
 /// `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: its spin to the heading its way plans
 /// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, part of the Junkyard in the arc, some 68°)
-/// is cut at 26°, in tick 3, and it creeps 0.25 su a tick toward the Junkyard (`Unit::turn_hull`'s mark), square off
-/// the wall, spinning on as far as each tick's creep lets it. Its spin is free once its centre is its half diagonal,
-/// 37.7 su, from the wall's face, 5.7 su off it: 23 ticks' creep, 5.75 su, the last in tick 25, which leaves its hull
-/// at 61°, more than a tick's spin (9.55°) short of 68°: its spin ends in tick 26, and it aims in tick 27. A creep
-/// along that heading, 22° off the Junkyard, gets off the wall by 0.23 su a tick: 25 ticks, aiming in tick 29.
+/// is cut at 26°, in tick 3, and made as far as backing off frees it (`World::back_off_turn`): each tick, the largest
+/// part of its 9.55° spin, within a 32nd, that a back-off of at most its creep's 0.25 su frees, along the direction in
+/// 45° steps round straight back that frees it by the least: 90° round in tick 3 (0.21 su, freeing 7.5° of the spin,
+/// to 26.6°), then 135° round, 45° off its heading toward the Junkyard. Its corner rises toward the wall by
+/// 32 cos θ − 20 sin θ su a radian of spin at heading θ (19 su at 27°: some 0.2 su a 16th of the spin), less as it
+/// nears the top of its sweep at 58°: a 16th of the spin a tick in ticks 4 to 14, three 32nds in ticks 15 to 21, more
+/// from tick 22, till its centre is about its half diagonal, 37.7 su, from the wall's face, 5.7 su off it, at 53.7° in
+/// tick 29. Its spin is free from there: 9.55° in tick 30, the last 4.7° to 68° in tick 31, and it aims in tick 31.
 #[test]
 fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires() {
     let mut t = beside_a_wall();
@@ -188,7 +191,7 @@ fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires(
     assert_eq!(target - at, Vec2::new(0.0, 8.0 * SU_PER_GU));
     let mut aiming_from = None;
     while aiming_from.is_none() {
-        let was = facing(&t, 1);
+        let (was, was_at) = (facing(&t, 1), t.pos(1));
         t.step();
         let turned = math::wrap_angle(facing(&t, 1) - was);
         assert!(
@@ -196,16 +199,25 @@ fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires(
             "tick {}: {turned}",
             t.sim().tick()
         );
+        // Within f32's rounding of positions a few hundred su from the origin.
+        let moved = t.pos(1) - was_at;
+        assert!(
+            moved.length() <= CREEP + 1e-3,
+            "tick {}: backed off by its creep's speed at most: {moved}",
+            t.sim().tick()
+        );
         if matches!(phase(&t, 1), Some(AttackPhase::Aiming { .. })) {
             aiming_from = Some(t.sim().tick());
         }
         assert!(t.sim().tick() < 60 * 2, "{}", t.ascii(Some(t.pos(1))));
     }
-    assert_eq!(aiming_from, Some(27));
-    assert_eq!(
-        t.pos(1) - at,
-        Vec2::new(0.0, 23.0 * CREEP),
-        "crept toward it, square off the wall"
+    assert_eq!(aiming_from, Some(31));
+    // Its half diagonal from the wall's face, less the 32 su it starts at, within a tick's back-off.
+    let off_wall = Vec2::new(32.0, 20.0).length() - 32.0;
+    assert!(
+        (t.pos(1).y - at.y - off_wall).abs() <= CREEP,
+        "backed off the wall till its spin is free: {}",
+        t.pos(1) - at
     );
     assert!(
         footprint_in_arc(&t, 1, target, 3.0),
@@ -226,19 +238,20 @@ fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires(
 
 /// **Negative test** of I5/I7's exception for the hull aim (`docs/movement.md > 8`): a unit without a goal that turned
 /// in place toward its aim in a tick, its Orientation Turning, may move in it by the un-sticking creep's speed at most
-/// (`movement::creep_speed`). The Hand of Heaven beside the wall creeps 0.25 su in tick 3, its spin cut short, and
-/// the invariants hold; edited to have moved 0.5 su, or to be Maintaining its facing, it breaks I5/I7. The state is
-/// edited, as in `movement_separate.rs`: the movement step never does this.
+/// (`movement::creep_speed`). The Hand of Heaven beside the wall backs off the wall in tick 3, its spin cut short, by
+/// the creep's speed at most (`World::back_off_turn`), and the invariants hold; edited to have moved the creep's speed
+/// farther, or to be Maintaining its facing, it breaks I5/I7. The state is edited, as in `movement_separate.rs`: the
+/// movement step never does this.
 #[test]
 fn only_a_unit_turning_to_its_aim_creeps_and_only_by_its_acceleration() {
     let mut t = beside_a_wall();
     t.run_until(2);
     let (before, at) = (t.sim().clone(), t.pos(1));
     t.step();
-    assert_eq!(
-        t.pos(1) - at,
-        Vec2::new(0.0, CREEP),
-        "it creeps in tick 3, toward the Junkyard"
+    let moved = t.pos(1) - at;
+    assert!(
+        moved.y > 0.0 && moved.length() <= CREEP,
+        "it backs off the wall in tick 3, by its creep's speed at most: {moved}"
     );
     let edited = |edit: fn(&mut serde_json::Value)| {
         let mut json = serde_json::to_value(t.sim()).expect("a state serializes");
@@ -256,7 +269,7 @@ fn only_a_unit_turning_to_its_aim_creeps_and_only_by_its_acceleration() {
     assert_eq!(
         edited(|hand| hand["pos"][1] = (hand["pos"][1].as_f64().unwrap() + f64::from(CREEP)).into()),
         Some("I5/I7"),
-        "twice its creep"
+        "more than its creep"
     );
     assert_eq!(
         edited(|hand| hand["mover"]["orientation"] = "Maintaining".into()),
@@ -400,10 +413,14 @@ fn a_unit_that_creeps_in_the_tick_its_owner_is_defeated_keeps_the_invariants() {
     );
     let hand = t.sim().object(id(1)).expect("the Hand of Heaven stays");
     assert_eq!(hand.owner, None, "neutral");
+    let mut owned = beside_a_wall();
+    owned.run_until(2);
+    let owned_at = owned.pos(1);
+    owned.step();
     assert_eq!(
         t.pos(1) - at,
-        Vec2::new(0.0, CREEP),
-        "it crept in tick 3, as it does with an owner"
+        owned.pos(1) - owned_at,
+        "it backed off in tick 3, as it does with an owner"
     );
     let mover = hand.mover.as_ref().expect("a unit moves");
     assert_eq!(
@@ -453,12 +470,14 @@ fn turning_its_hull_to_aim_it_crushes_an_enemy_infantryman_its_hull_swings_into(
     assert_eq!(crushes(&t), [(1, id(5), id(1))]);
 }
 
-/// No friendly crushing (`systems/units.md > UnitCollision > Crushing`): its own infantryman stops its spin at contact,
-/// and is asked to make way as one a turn on a path meets is
-/// (`systems/units.md > Ground Collision > Friendly yielding`). Player 1's idle Recruit (5), where the Militant above
-/// stood, steps aside, east and a little south (its yielding step, measured 21 and 11 su), and the Hand of Heaven turns
-/// on and aims from tick 15 (it turns only to a heading from which part of the Junkyard is in its arc,
-/// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4), nobody crushed.
+/// No friendly crushing (`systems/units.md > UnitCollision > Crushing`): its own infantryman cuts its spin at contact,
+/// and is asked to make way as one that cuts a turn on a path is, though backing off frees a part of the spin
+/// (`World::back_off_turn`; `systems/units.md > Ground Collision > Friendly yielding`). Player 1's idle Recruit (5),
+/// where the Militant above stood, steps aside from tick 2, east and a little south (its yielding step, measured 21 and
+/// 11 su, in 4 ticks), while the Hand of Heaven's spin is made as far as backing off frees it: 17° in ticks 1 to 4,
+/// against 38.2° in the open. Then it spins free, 9.55° a tick, to the 73° from which part of the Junkyard is in its
+/// arc (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4): 6 ticks more, and it aims from tick
+/// 10, two ticks later than in the open, nobody crushed.
 #[test]
 fn its_own_infantryman_in_the_way_of_its_hull_stops_it_then_steps_aside() {
     let mut t = beside(ObjectKind::Recruit, P1);
@@ -468,7 +487,7 @@ fn its_own_infantryman_in_the_way_of_its_hull_stops_it_then_steps_aside() {
     until(&mut t, 60 * 2, "aiming", |t| {
         matches!(phase(t, 1), Some(AttackPhase::Aiming { .. }))
     });
-    assert_eq!(t.sim().tick(), 15);
+    assert_eq!(t.sim().tick(), 10);
     let moved = t.pos(5) - at;
     assert!(
         moved.x > 20.0 && moved.y > 0.0,

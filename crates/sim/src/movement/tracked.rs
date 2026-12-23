@@ -186,8 +186,9 @@ impl Tracked {
     /// far as its Silhouette lies free where the spin stopped (`World::clear`, `World::shuffle`): as a spin at rest cut
     /// on a path takes the rules' step along its way (module docs), since blocked units creep and turn out of the
     /// contact rather than freeze. A hull 64 × 40 centred on a tile beside a wall turns only some 26° either way before
-    /// a corner meets it. Returns where it stands then, and the unit that stopped a spin that backing off didn't free,
-    /// if a unit did rather than the tiles; `touched` is scratch.
+    /// a corner meets it. Returns where it stands then, and the unit that cut its spin, if a unit did rather than the
+    /// tiles, whether backing off freed the spin or not: an own idle unit so in its way is asked to make way, as one
+    /// that cuts a turn on a path is (`systems/units.md > Ground Collision > Friendly yielding`); `touched` is scratch.
     pub(super) fn spin(
         &self,
         from: Vec2,
@@ -206,7 +207,7 @@ impl Tracked {
         let most = super::creep_speed(self.accel).min(self.top);
         if let Some((reached, at)) = world.back_off_turn(from, start, *facing, -self.travel(start), most, most) {
             *facing = reached;
-            return (at, None);
+            return (at, turned.blocker);
         }
         *facing = turned.facing;
         let step = creep.normalize_or_zero() * most;
