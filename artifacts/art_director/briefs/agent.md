@@ -27,8 +27,10 @@
 | `fire` | later | When the client draws it: the pistol clipped onto the right forearm (where does the pick go meanwhile? see Open). |
 | `death` | later | When the client draws it. |
 | gather, carry | later | If the client draws them (the design's gathering: crystals and Supplies). |
+| `deliver` (drop-off) | later | The user, 2026-12-23: at the hatch he hangs the pick at his waist, reaches up and behind his head with both arms, grabs the two handles of the K1 canister (clipped level across the back of the power pack, KP2), unclips it, dumps it down into the hatch, clips it back on and draws the pick again. It must fill DropOffDuration (crystals 64 frames = 4 s, Supplies 48 frames = 3 s; `factions/syndicate/units/agent.md`), so the client would spread it over the drop-off as `fire` spreads over the attack: a request to the Director when the clip is made. The canister shows full, empty or a Supply (approved 2026-12-23). |
 
 ## Open
+- The `idle` and `move` rows predate the user's later changes (the pick held low by the end of the handle in a relaxed grip and swinging as he runs; the K1 canister on the pack): the tracker's Agent row has them.
 - Where the pick goes while the Agent fights with its pistol clipped to the right forearm (insights, open: on its back frame?), and so where `muzzle` belongs; the point is a stand-in until the client draws `fire`.
 - The painting's upper body is a little larger than the block-out's, as the Guard's; the model keeps the block-out's heights. So the pick's head sits about 2 px lower beside the hood at 64 px than painted, and its amber reads as a 2 px cell, not the painting's glow (the render has no bloom).
 - Whether the Agent shows what it carries (crystals, Supplies) is the design's to say when gathering is drawn.
