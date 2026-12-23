@@ -637,3 +637,6 @@
   moves, read its model's rows there and in `systems/units.md`, and grep the code's docs for the design they cite.
 - **A seen-by-edge rule or any change entry's Verification can contradict a default elsewhere** (0820's occupants vs
   `core/entities.md > InfoPanel`): an agent that flags one gets a question filed at once, not a guess.
+- **A decision sent by message goes into the agent's brief at once** (ST5, 2026-12-23: compacted from 360k to 135k
+  right after a correction): a compacted agent re-reads its brief, and a brief that still holds the old decision undoes
+  the message. Append a "Decided later by message" section to the scratchpad brief and its archived copy.
