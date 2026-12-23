@@ -11,24 +11,32 @@ The laser is carried ready, as in the concept and the body sheet's fit check: th
 in the laser's socket, the fist in its receiver), the laser on guard_body.laser_frame, its hoses on
 guard_body.LASER_HOSE_TO to the pack's lower right corner. In the run the hold is carried with the chest, so the laser
 and both hoses keep the idle's places on the chest in every frame, and the body's docstring's clearances hold: the
-hoses touch only the laser's connectors and the pack, and are 1.03 su or more from anything that moves (the right hip
-actuator, frame 3); the laser is 0.73 su from the chest plate, 0.78 from the belly plate, 3+ from the legs and the left
-arm. The free left hand pumps from HANG (PUMP): the upper arm about the shoulder-to-hub axis, so the hub stays on the
-yoke's drop (drift 0.000 su), the forearm about the elbow actuator's axis. The glove is 0.15 su or more from the belt,
-pouches and hip belt in the run (the hang 0.12), the forearm 0.28+ from the belly plate. The legs are 0.54+ apart, and
-nothing is below the pads' soles.
+hoses touch only the laser's connectors and the pack (their tight route is the body sheet's, approved), 1.03 su or
+more from anything that moves (the right hip actuator, frame 3); the laser is 0.73 su from the chest plate, 0.78 from
+the belly plate, 3+ from the legs and the left arm. The free left hand pumps from HANG (PUMP; its limits there): the
+upper arm from 24 degrees behind the hang to 12 in front about the shoulder-to-hub axis, so the hub stays on the
+yoke's drop (drift 0.000 su), the elbow 43 degrees more bent throughout, the wrist travelling 4.5 su on the chest and
+rising 1.9 su at the front. Measured in every rendered frame (tools/clear.py; tools/arm_in.py for the arm's own
+joints): the forearm 0.06 su or more from the upper arm's lower rerebrace band, the elbow actuator on its idle seam,
+the pauldron 0.01+ from the yoke's knuckle, the glove 0.02+ from the belt, pouches and hip belt (0.07 at frame 5, with
+its one-degree nudge; the hang 0.12), the forearm 0.31+ from the belly plate.
+The legs are 0.54+ apart, and nothing is below the pads' soles.
 
-Departures (posing only):
+Departures and known contacts:
 - `hide_in_sleeve` (guard_laser's note, from the kit's old guard()) is not called. guard_body.build(laser_arm=True)
   already leaves out the strut past the actuator and the wrist cuff, and the call would hide the approved body's
   0.8 su `fore_strut_r` stub.
-- At the swing's front (frame 7) the left pauldron grazes the yoke's knuckle (0.00 su, no overlap; idle 0.05).
-- The left thigh's flap enters torso_lower 0.44-0.49 su in frames 2-3, as at the component (the Agent's 0.53). The
-  rerebrace bands sink up to 0.5-0.6 su into the torso at the armpit (idle 0.23-0.49), hidden.
+- The swing steps over the hip belt between frames: at the elbow's limit (43 degrees; more sinks the forearm into the
+  band) the glove would cross the belt's front with the arm 5 to 18 degrees behind the hang, which no run frame shows
+  (the game draws only the 8). Frame 5 is turned one degree forward (PUMP's nudge) to clear it.
+- Inherited from the faction's approved run, not this assembly's: the leaf spring sinks into the thigh's back 0.76
+  su (frame 4, right) and 0.93 (frame 8, left), and the left thigh's flap enters torso_lower 0.44-0.49 su in frames
+  2-3. The rerebrace bands sink up to 0.45-0.55 su into the torso at the armpit (idle 0.23-0.49), hidden.
 - Against the concept, at az 305 and the painting's scale: width 0.54 of the height (the painting 0.54), the pads'
-  spread 0.105 (0.104), the lens 0.52 down the figure (0.55) and 0.26 right of the eye (0.28). On screen the laser
-  points about 20 degrees below level against the painting's 10-12 (the kit's hold, as approved on the body sheet),
-  and the hoses, routed to the pack, loop less visibly by the hip.
+  spread 0.105 (0.104), the lens 0.52 down the figure (0.55). On screen the laser's tube (its red stripe's axis, the
+  lens left out; tools/tube.py) is 6 degrees below level at az 305 against the painting's 17, and 16 at facing 2 (az
+  315), 17-21 through the run there: the painting's angle. In the world it points 4 degrees up, never below level.
+  The hoses, routed to the pack, loop less visibly by the hip than in the painting.
 
 At game size (tools/game_jobs.py, tools/game_an.py; the contract's reduce with the render tool's crisp; 16 facings,
 idle and 8 run frames, blue and red):
@@ -89,7 +97,15 @@ def foot_table(table=None):
 # (HANG, carried with the chest): the swing `swing` degrees either way in step with the right pad's forward swing (the
 # phase of its table's first harmonic, agent_unit.pump_phase) about `back` degrees behind the hang, the elbow bent
 # `bend` degrees more than at the hang, `bend_k` more at the front of the swing (less, if negative).
-PUMP = dict(swing=18.0, back=4.0, bend=55.0, bend_k=-15.0)
+# `nudge` {run frame index k: degrees}: an extra turn forward at that frame only.
+# The limits (tools/arm_in.py, every frame): the forearm meets the upper arm's lower rerebrace band past 43 degrees of
+# bend (55 sank it 1.5-1.6 su), so the elbow stays at 43; at that bend the glove crosses the hip belt's front wherever
+# the arm is between about 5 and 18 degrees behind the hang; the pauldron closes on the yoke's knuckle as the arm swings
+# forward (0.05 su at the hang, 0.01 at 12 degrees). The run shows only its 8 frames, so the swing steps over the belt
+# between them: 12 degrees in front (frame 7), 6 behind at the swing's middle (frame 9; frame 5 nudged to 5, where
+# the glove clears), 19 behind at frames 2 and 4, 24 at frame 3; the wrist travels 4.5 su on the chest and rises 1.9
+# su at the front.
+PUMP = dict(swing=18.0, back=6.0, bend=43.0, bend_k=0.0, nudge={3: 1.0})
 
 
 def _turn_toward(sk, joint, axis, child, deg, toward=(1.0, 0.0, 0.0)):
@@ -126,7 +142,7 @@ def pump(sk, carry, k, table, p=None):
     fwd = carry.to_3x3().normalized() @ Vector((1.0, 0.0, 0.0))
     sh = S.U.base(sk.world('shoulder_l'))
     axis = (agent_body.at(sk, 'shoulder_l', guard_body.HUB['l']) - sh).normalized()
-    _turn_toward(sk, 'shoulder_l', axis, 'elbow_l', p['swing'] * c - p['back'], fwd)
+    _turn_toward(sk, 'shoulder_l', axis, 'elbow_l', p['swing'] * c - p['back'] + p.get('nudge', {}).get(k, 0.0), fwd)
     el = S.U.base(sk.world('elbow_l'))
     act = agent_body.at(sk, 'elbow_l', agent_body._rest(sk, 'elbow_l') + Vector((0.0, guard_body.EL_OUT, 0.0)))
     hinge = (act - el).normalized()
