@@ -3323,3 +3323,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 0917: pathfinding = true terrain + structures as player knows them (B).
 - Q0331 answered (0918): way-back test (1.5× + 1 GU) as close-by limit.
 - 2026-12-23 Q0332 answered (0919): hatch jams. User: with many Agents lock-ups are inevitable without pass-through; the 90° sidestep is the reasonable best effort; lock-ups beyond it accepted (player fixes). Stuck-Agents-make-way backstop dropped ("special mining behavior no"); slightly larger hatches may be considered, not planned. agent.md Hatch jams + Close patches updated.
+- 2026-12-23 Non-treaded vehicle numbers pass started (Twister, Prayer-mobile, Shadebringer, Warden); user chose Shadebringer first. 0920: Shadebringer concept, lore (getaways, clandestine field ops), look (low, stealthy, 2+4 wheels, two cylindrical canisters on top, B-52-style covered cab, death explosion animation only).

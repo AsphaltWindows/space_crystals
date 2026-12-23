@@ -1,6 +1,17 @@
 # Shadebringer
 (user, 2026-11-25) Syndicate **support vehicle**. Wheeled. **No attack and no turret.** Has two **toggleable abilities**, Sludge and Cover, each switched on and off by the player; while one is on, the Shadebringer leaves its effect behind it as it drives.
 
+**Concept** (user, 2026-12-23): a **low-to-the-ground, stealth-oriented combat support vehicle**. It leaves **sludge** or **cover (smoke)** in its wake, and uses **Refract** to **reposition itself** or **make a getaway**.
+- **Lore** (user, 2026-12-23; lore, not its gameplay use): the vehicle is for **covering and ensuring getaways** and for **setting up clandestine field operations**.
+
+**Look** (user, 2026-12-23, for the Art Director; **look only**):
+- **Low to the ground**, built to be **stealthy**. It must **not look too much like a regular truck**.
+- **Wheels**: **2 at the front, 4 at the back** ("maybe").
+- **Two large canisters of chemicals**, probably **cylindrical**, mounted **on top of the body** behind the cockpit, on the part that isn't the cab. They **don't show the tank level**.
+- **Enclosed cab with no canopy**: the cockpit is covered "like a B-52 bomber's" nose. Designer reading: the cab is part of the body's skin, with small windows set into it rather than a bubble or glass canopy.
+- **Effects**: sludge and smoke both come out **near the rear**.
+- **Death**: a **satisfying death animation in which the chemicals explode**. It is **animation only** (user, 2026-12-23): no damage, and no sludge or smoke is left behind.
+
 ## Entity Type - Unit
 ## Faction - TheSyndicate
 ## UnitBase - WheeledVehicle (exits only through Tier 2+ Tunnels)
