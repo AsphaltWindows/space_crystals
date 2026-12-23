@@ -3330,3 +3330,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-23 Q0333 answered (0924): 3/30 hatch lock-ups accepted (oversaturating close patches; 3 Agents saturate; Tunnel can stand 2–3 GU away). Loose end: Agent income table uses old speed.
 - 2026-12-23 0925: Agent income table recomputed at 3 GU/s (3 saturate to ~6 GU, 4 to ~12); user: update table, move on with units.
 - 2026-12-23 0926: Shadebringer 104x60, 150 HP, PointArmor 1. User then asked about Seeker HP/cost (rethinking Seeker strength).
+- 2026-12-23 0927: Seeker vs 2 Gunners arithmetic -> user: Seeker PointArmor 0, HP 100, cost 100 SC (+2 R); Raptor HP 125.
