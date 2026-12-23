@@ -41,7 +41,6 @@ Order of work (placeholder passes done, 0366/0367): finish Cults units → Colon
   - Demolisher ramp values (start/step/cap; designer placeholder idea 6 / +1.2 / 18).
   - **Syndicate anti-air gap** (Guard; Laser Battery air only when deployed; pinned second AA). GDO has lots of early AA. Options: Laser Battery fires at air while mobile; second AA unit; stronger Guard; park for the Arena.
   - **Rescale the other vehicles' sizes and speeds** to the new, larger and faster light vehicles (still su/frame at 16 fps).
-  - Lancer: Stop/Hold no-turn braking is Lancer-only; open whether all DragMovement units share it.
   - Directional armour not yet counted in Last Resort vs Lancer arithmetic.
 - **On-screen size** (2026-12-17): our light infantry is about 66 across the screen, against about 38 Marines in Brood War. The user finds it 'still annoying' but chose to **leave it until playtesting** (2026-12-17). Options laid out: B fewer grid units across (24/22/20; vertical fit of sight/range 7 is the catch), C bigger infantry (e.g. 27→34 / 41→48; crowding, blast radii, Recruit gap fix), or a mix. Raising NativePixelsPerTile (96/128) only adds sharpness at 1440p/4K, not size. The user: it can be re-rendered later from the models and concept art if needed.
 - **Arena** (core/arena.md, 0814–0830): open arena (no map), terrain via the map editor's tools, full vision for now, caster energy by clicking. Open: exact menu placement (user: 'maybe under skirmish'). Later: combat AI micro from the user's sample fights; maybe fog of war.

@@ -3369,3 +3369,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 Warden torpedoes stay antimatter (look line fixed).
 - 2026-12-24 0961: Warden thrust split 30% omni confirmed; drag 4/s still proposal.
 - 2026-12-24 0962: Warden omni 20% (512/128), replaces 30%.
+- 2026-12-24 0963: all hover units brake on Stop/Hold without turning round.
