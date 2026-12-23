@@ -16,14 +16,19 @@ sleeve's fit is the body's: the forearm 0.006 su clear of the cuff, the fist 0.2
 0.06 (the launcher's own section planes). The `muzzle` (one, 0.1 su past the face) at (12.4, -0.9, 29.0) su, the shot
 20 degrees inward and 20 up. In the run the idle's hold is carried with the chest, as the Guard's laser (the kit's
 GREN_RUN_HOLD, the elbow 1.1 su further out, is not used: the launcher keeps the idle's place on the chest, and the
-sleeve's fit is the idle's in every frame, the arm within 0.0001 su of it); the left hand pumps (the Agent's PUMP).
+sleeve's fit is the idle's in every frame, the arm within 0.0001 su of it). The left hand pumps in step with the
+right leg, by his own PUMP (below): the elbow 1.0-1.3 su out from the shoulder, the upper arm 12-14 degrees out from
+the side (the Agent's PUMP, which he first had, flared it 3.9-4.5 su and 43-65 degrees: a flapping elbow from the
+front, the review of 2026-12-22).
 
 The clearances (tools/clear.py, the idle and every run frame, least, su): the launcher 0.054 from the lowest shell,
 0.081 from the hip belt's front (frames 7-8, the pelvis turning under the carried chest), 0.33 from the waist, 0.76
-from the right leg's pouch flap, 3.7 from the pack, 5.7 from the head; the left arm 0.088 from the bandolier, 0.24 from
-the hip hub; the shells 0.49 from the thigh; the pads apart by 0.65. Nothing crosses, but these, which are the Agent's:
-the pump's upper arm dips up to 0.09 into the yoke (the Agent's 0.085), its piston 0.21 into the yoke's leg (0.17);
-the legs' own contacts (spring and thigh pocket 0.23, the thigh flap and torso 0.53: the Agent's 0.27, 0.53). The
+from the right leg's pouch flap, 3.7 from the pack, 5.7 from the head; the left arm 0.114 from the bandolier (frame 3),
+0.32 from the hip belt, 0.24 from the left leg (the idle's hip hub), 0.34 from the pack's left cell (frame 3); the
+shells 0.49 from the thigh; the pads apart by 0.65. Nothing crosses, but at the left shoulder the pump's upper arm
+dips up to 0.077 into the yoke (the Agent's 0.085), its cap and strut up to 0.16 into the yoke's knuckle and leg
+(tools/clear.py depth; the idle's own seams there go to 0.28; with the Agent's pump the strut and piston went 0.21);
+and the legs' own contacts (spring and thigh pocket 0.23, the thigh flap and torso 0.53: the Agent's 0.27, 0.53). The
 bandolier's end touches the torso's lower part in the run (the chest turning on the pelvis; 0.04 clear in the idle).
 
 At game size (tools/game_an.py: the contract's reduce and the render tool's crisp, 16 facings, 9 frames): one piece in
@@ -34,7 +39,8 @@ offsets (the head hides it), none from behind (9-13; 14 at a few offsets); the b
 1-11, hidden by the launcher arm and the pack from his right and right-back (12-15, 0);
 the amber in 13 of 16 facings (none from the front, 3-5); the launcher adds 5-33 px to the outline at 64 (329 over the
 16 idle facings), lighter than the figure (median luma 60-84 against 53-63). Beside the Agent the outlines overlap
-IoU 0.85 at 64 (0.76-0.91).
+IoU 0.85 at 64 (0.76-0.91): from the front (facings 3-6) the carry cannot part them (the forearm is held
+down by the lowest shell); the bronze bandolier and the lighter launcher do (the sheet's section 6).
 
 Against the concept (facing 2, 8 px per su): IoU 0.80; the elbow on the painting's, the forearm 25 degrees on screen
 (about 28), the barrel 9 (8.5); the muzzle 1.6 su further out (the approved launcher's length); the figure 4% taller
@@ -147,11 +153,15 @@ def run_legs(sk, k, table, raise_=None):
     return AU.run_legs(sk, k, table, speed=SPEED, raise_=raise_)
 
 
-# The free (left) hand's pump in the run, against the right leg (agent_unit's scheme: a symmetric swing in step with
+# The free (left) hand's pump in the run, against the right leg: agent_unit's scheme (a symmetric swing in step with
 # the right pad's, the wrist `amp` su either side of `xc` ahead of the hips, at `z` lifted `zr` x its swing's share^2
-# at either end, `y` out from the middle, the elbow bent behind toward `pole`; the idle's frame, carried with the
-# chest).
-PUMP = dict(AU.PUMP)
+# at either end, `y` out from the middle, the elbow bent toward `pole`; the idle's frame, carried with the chest), with
+# his own values. The Agent's (y 6.4, the pole out at y 16) flare the elbow 3.9-4.5 su out from the shoulder, the upper
+# arm 43-65 degrees out to the side: from the front (facings 3-5) a flapping elbow (the review, 2026-12-22; the Agent's
+# approved run keeps them). Here the wrist runs 5.2 out, a little further forward (xc 3.0) and lower (z 26.8), and
+# the elbow bends back toward a pole behind the arm (-10, 6, 26): the elbow 1.0-1.3 su out, the upper arm 12-14
+# degrees out from the chest's down line (the frontal plane) and swinging 43 back to 5 forward (the Agent's: 56 to 4).
+PUMP = dict(AU.PUMP, y=5.2, z=26.8, xc=3.0, pole=(-10.0, 6.0, 26.0))
 
 
 # -- the build --------------------------------------------------------------------------------------------------------
