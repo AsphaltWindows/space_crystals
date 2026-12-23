@@ -2,7 +2,7 @@
 
 Read `/tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/briefs/m6-common.md`, section "How you work" only: its rules on reading, tests, comments, context and handoff apply (**launch no agents of your own; don't survey**). Don't read `ARCHITECTURE.md`, the plans or other briefs. **You have the map below: read only the lines each edit needs** (`grep -n`, then `sed -n 'A,Bp'`, 20 lines at a time), never a whole file; cut long lines (`| cut -c1-200`); never open a golden's `.json`; grep a run's output, never read it whole. **Run every cargo command with run_in_background**, one at a time, waiting for its notification before the next, its output filtered (`grep -E '^error|^warning|panicked|FAILED|test result' -A7 | head -50`); single tests by name while you work. **Always pass `--workspace`** (`cargo test --workspace --test <target> <filter>`, `cargo test --workspace --lib <filter>`): `-p` resolves features otherwise and rebuilds everything. One cargo command at a time, never two, **each under the machine's build lock** so that another agent's builds and yours take turns: `flock /tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/build.lock cargo …` (the lock file exists; flock only opens it; a run can wait a while for the lock, end your turn as for any cargo run). Your builds are capped at 4 parallel jobs: don't pass `-j` or set `CARGO_BUILD_JOBS`. If the system stops a cargo run for low memory, don't start it again: report at once. While a cargo run is going, end your turn without any hand-back: its notification wakes you. Start no timers or sleeps of your own. Write files only by paths inside your own worktree.
 
-**Hand back only when every goal is done, or when the Director's context message comes; never after your first run alone.**
+**Hand back only when every goal is done, or when the Director asks you to stop; never after your first run alone.**
 
 ## Your first command
 Your worktree starts at origin/master; its root is the directory your shell starts in (`pwd`), and every path you write starts with it. Seed your build cache from another agent's idle worktree (built at master), then run the shape and blast lib tests as they are, in the background:
@@ -28,14 +28,14 @@ Three change entries, each short (`artifacts/designer/changes/`): `0861-assault-
 Then amend (no `WIP` if green) and report.
 
 ## Running beside you
-Other agents work on the walkers' movement and the units' numbers (another base), the Arena's Tunnels, the start jitter's tests, three vehicles' attacks and ranges, and the armour rule (`Armor`, the blast's armour in `combat/area.rs`: a function of the covered area: keep `share`'s covered area as it returns it). Your cargo runs wait for the build lock while theirs run. The Designer's and the Art Director's sessions commit their own files to master.
+Other agents work on the walkers' movement (another base) and the light vehicles' numbers (the four vehicles' defs and recipes: not your lines), and gates run. The blast's armour (`combat/area.rs`, `full_armor`) takes off PointArmor × the covered area ÷ the light infantry area: keep `share` returning the covered area, so your exact measure carries into the armour too. Your cargo runs wait for the build lock while theirs run. The Designer's and the Art Director's sessions commit their own files to master.
 
 ## Commit
 One commit of your own, amended as you go (`git commit --amend`; never a second commit), its message ending with:
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01Qrai5JsHnms2jUmmNysW69
-When the Director's context message comes, amend what you have, `WIP ` at the start of the subject, and report what is left, as a map for the next agent.
-Hand back only when every goal is done, or when the Director's context message comes; never after your first run alone.
+If the Director asks you to stop, amend what you have, `WIP ` at the start of the subject, and report what is left, as a map for the next agent.
+Hand back only when every goal is done, or when the Director asks you to stop; never after your first run alone.
 
 ## Don't
 - **Anything beyond the goals**: any unit's Silhouette in the defs (the next agent sets them), the movement rules, the AI, the design. A golden game only by its re-recording (goal 5), never its script.
