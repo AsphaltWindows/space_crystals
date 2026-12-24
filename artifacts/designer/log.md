@@ -3419,3 +3419,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 1006: tracked top speeds 160 min, Transport/HoH 192 (replaces 0981).
 - 2026-12-24 1007: Q0339 B; Reverse = forward driving mirrored.
 - 2026-12-24 1008: Laser Battery 128x80; Tunnel T2 path must exceed 80.
+- 2026-12-24 1009: Laser Battery PA 1.
