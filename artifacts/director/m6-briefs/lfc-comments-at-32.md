@@ -63,3 +63,6 @@ At most 12 lines:
 - figures in the other pass's files, with their lines;
 - the checks;
 - your commit's hash.
+
+## Decided later by message (these stand over anything above)
+- **One more goal, after goal 4 and before the checks: the tick counts in comments outside the test modules.** List them with `grep -rnE '^\s*//.*\b[0-9]+ ticks?\b' crates/*/src --include=*.rs | grep -v '/tests' | grep -v 'tests.rs'` (about 49). Check each against the code at 32, as goal 2 does. For example, `crates/sim/src/suppress.rs`' module docs say the status "lasts 64 ticks", but its def gives `duration: 4.0` seconds, which is 128 ticks at 32. A right count stays. A wrong one is given in seconds, with its ticks at 32 where the code counts ticks. Leave the other pass's files as before. The report gives a count for these too.
