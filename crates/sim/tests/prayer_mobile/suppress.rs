@@ -397,3 +397,176 @@ fn a_suppressed_shadebringer_s_cover_keeps_laying_smoke() {
         t.step();
     }
 }
+
+/// Player `player`'s `command`, as the gate judges it in the current tick.
+fn validate_as(t: &TestSim, player: PlayerId, command: Command) -> Result<(), Reject> {
+    t.sim().validate(&PlayerCommand { player, command })
+}
+
+/// A mode is no cast (`factions/cults/units/prayer_mobile.md > Abilities`, Suppress's edge cases;
+/// `systems/mechanics/energy_and_effects.md > Timed effects`): player 2's Peacekeeper (2), 200 su ahead of player 1's
+/// vehicle with Shield Training, is suppressed; the gate takes its Riot Shield's raise, and sent in the middle of the 4
+/// s, it goes up: a Peacekeeper (Shielded) at the press, its shield all the way up one toggle time on, the Suppress
+/// buff on it all along.
+#[test]
+fn a_suppressed_peacekeeper_raises_its_riot_shield() {
+    let mut t = vehicle(Faction::Gdo, |b| {
+        b.spawn(PEACEKEEPER, Some(P2), SpawnAt::Point(off_its_facing(0.0, 200.0)))
+    });
+    t.without_auto_targeting();
+    t.grant_at(1, P2, sc_sim::Tech::ShieldTraining);
+    let (pm, keeper) = (id(1), id(2));
+    charge(&mut t, pm, 100);
+    let c = cast_now(&mut t, pm, SUPPRESS);
+    assert_eq!(buffs(&t, keeper), buff(SUPPRESS, c, SUPPRESS_TICKS));
+    let shield = |t: &TestSim| sc_sim::riot_shield::mode(t.sim().object(keeper).expect("on the map"));
+    assert_eq!(shield(&t), Some(sc_sim::ShieldMode::Lowered));
+    let raise = Command::Ability {
+        units: vec![keeper],
+        ability: sc_sim::Ability::RiotShield { raise: true },
+    };
+    assert_eq!(validate_as(&t, P2, raise.clone()), Ok(()), "no cast, so not refused");
+    let press = c + 8;
+    t.at(press, P2, raise);
+    t.run_until(press);
+    assert_eq!(
+        t.sim().object(keeper).map(|o| o.kind),
+        Some(ObjectKind::PeacekeeperShielded)
+    );
+    let up = press + sc_sim::defs::RIOT_SHIELD_TOGGLE_TICKS;
+    assert!(up < c + SUPPRESS_TICKS, "the shield is up within the 4 s");
+    t.run_until(up + 1);
+    assert_eq!(shield(&t), Some(sc_sim::ShieldMode::Raised));
+    assert_eq!(
+        buffs(&t, keeper),
+        buff(SUPPRESS, c, SUPPRESS_TICKS),
+        "suppressed all along"
+    );
+}
+
+/// A drain toggle goes off, never on, while suppressed (`factions/cults/units/prayer_mobile.md > Abilities`, Suppress's
+/// edge cases; `systems/mechanics/energy_and_effects.md > Drain toggle`): player 2's Shadebringer (2), 200 su ahead of
+/// player 1's vehicle, has its Sludge on and lays its patch every tick. Suppressed, it switches the Sludge off; the
+/// gate refuses a press to switch it on (`Reject::Suppressed`), and sent anyway, it changes nothing: the toggle stays
+/// off and no patch is laid. Once the 4 s are over, the gate takes the press, and it switches the Sludge on, laying
+/// its patch again.
+#[test]
+fn a_suppressed_shadebringer_switches_its_sludge_off_but_not_on_until_suppress_ends() {
+    let mut t = vehicle(Faction::Syndicate, |b| {
+        b.spawn(
+            ObjectKind::Shadebringer,
+            Some(P2),
+            SpawnAt::Point(off_its_facing(0.0, 200.0)),
+        )
+    });
+    t.without_auto_targeting();
+    let (pm, layer) = (id(1), id(2));
+    charge(&mut t, pm, 100);
+    let sludge = |on: bool| Command::Ability {
+        units: vec![layer],
+        ability: sc_sim::Ability::Sludge { on },
+    };
+    let on = t.sim().tick() + 1;
+    t.at(on, P2, sludge(true));
+    t.run_until(on + 8);
+    // Whether its Sludge is on, and the end of the last of its patches, if any.
+    let state = |t: &TestSim| {
+        let tank = t.sim().object(layer).and_then(|o| o.tanks).expect("its tank");
+        let last = (t.sim().patches().iter())
+            .filter(|p| p.kind == PatchKind::Sludge && p.by == layer)
+            .map(|p| p.until)
+            .max();
+        (tank.sludge.on, last)
+    };
+    assert!(state(&t).0, "laying");
+    let c = cast_now(&mut t, pm, SUPPRESS);
+    let suppressed = |t: &TestSim| {
+        let mut own = buffs(t, layer);
+        own.retain(|b| b.ability == SUPPRESS.into());
+        own
+    };
+    assert_eq!(suppressed(&t), buff(SUPPRESS, c, SUPPRESS_TICKS));
+    assert_eq!(validate_as(&t, P2, sludge(false)), Ok(()), "off is taken");
+    let off = c + 4;
+    t.at(off, P2, sludge(false));
+    t.run_until(off);
+    let (is_on, last) = state(&t);
+    assert!(!is_on, "switched off");
+    assert!(last.is_some(), "its patch stays its life out");
+    assert_eq!(
+        validate_as(&t, P2, sludge(true)),
+        Err(Reject::Suppressed),
+        "on is refused"
+    );
+    let again = off + 8;
+    t.at(again, P2, sludge(true));
+    t.run_until(again + 8);
+    assert_eq!(state(&t), (false, last), "refused: still off, nothing laid");
+    t.run_until(c + SUPPRESS_TICKS);
+    assert_eq!(suppressed(&t), [], "over");
+    assert_eq!(validate_as(&t, P2, sludge(true)), Ok(()), "once the 4 s are over");
+    let after = t.sim().tick() + 1;
+    t.at(after, P2, sludge(true));
+    t.run_until(after + 2);
+    let (is_on, laid) = state(&t);
+    assert!(is_on, "switched on");
+    assert!(laid > last, "laying again: {laid:?} after {last:?}");
+}
+
+/// An illusion still mirrors its parent's Shroud while suppressed (`factions/cults/units/prayer_mobile.md >
+/// Abilities`, Suppress's edge cases; `factions/cults/units/disciple.md > Spells > Mirage`): player 1's Disciple (2)
+/// casts Mirage 350 su ahead of the vehicle, on its facing, with its four illusions 64 su off it (3–6). The arc is 320
+/// su long: the Disciple and the north, south and east illusions are beyond it, and only the west illusion, 286 su
+/// ahead, is in it. Suppress takes that one alone; then the Disciple, unsuppressed, channels Shroud, and all four
+/// illusions stand channelling, the suppressed one too, the Disciple's cloud alone.
+#[test]
+fn a_suppressed_illusion_still_mirrors_its_unsuppressed_parent_s_shroud() {
+    let mut t = vehicle(Faction::Cults, |b| {
+        b.spawn(
+            ObjectKind::Disciple,
+            Some(P1),
+            SpawnAt::Point(off_its_facing(0.0, 350.0)),
+        )
+    });
+    t.without_auto_targeting();
+    let (pm, disciple) = (id(1), id(2));
+    charge(&mut t, pm, 100);
+    let mirage = t.sim().tick() + 1;
+    let cast = Command::Ability {
+        units: vec![disciple],
+        ability: sc_sim::Ability::Mirage,
+    };
+    t.at(mirage, P1, cast);
+    t.run_until(mirage + 1);
+    let illusions: Vec<ObjectId> = (t.sim().objects())
+        .filter(|o| o.illusion_of == Some(disciple))
+        .map(|o| o.id)
+        .collect();
+    assert_eq!(illusions.len(), 4, "four illusions");
+    let at = |n: ObjectId| t.sim().object(n).expect("on the map").pos;
+    let west = *illusions
+        .iter()
+        .find(|&&n| at(n).x < at(disciple).x)
+        .expect("one to the west");
+    assert_eq!(at(west), at(disciple) - Vec2::new(64.0, 0.0));
+    let c = cast_now(&mut t, pm, SUPPRESS);
+    assert_eq!(buffs(&t, west), buff(SUPPRESS, c, SUPPRESS_TICKS), "the west illusion");
+    for n in illusions.iter().copied().filter(|&n| n != west).chain([disciple]) {
+        assert_eq!(buffs(&t, n), [], "{n:?} is out of the arc");
+    }
+    let stands = |t: &TestSim, n: ObjectId| t.sim().object(n).is_some_and(sc_sim::shroud::stands_channelling);
+    assert!(![disciple, west].iter().any(|&n| stands(&t, n)), "none channels yet");
+    assert_eq!(
+        validate(&t, shroud(disciple)),
+        Ok(()),
+        "the Disciple is free to channel"
+    );
+    let channel = c + 8;
+    t.at(channel, P1, shroud(disciple));
+    t.run_until(channel + 2);
+    assert!(t.sim().tick() < c + SUPPRESS_TICKS, "within the 4 s");
+    assert_eq!(buffs(&t, west), buff(SUPPRESS, c, SUPPRESS_TICKS), "still suppressed");
+    for n in illusions.iter().copied().chain([disciple]) {
+        assert!(stands(&t, n), "{n:?} stands channelling");
+    }
+}
