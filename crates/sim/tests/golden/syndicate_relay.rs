@@ -35,7 +35,7 @@ thread_local! {
     static SEEN: RefCell<Seen> = RefCell::new(Seen::default());
 }
 
-/// [`RELAY`]: both Batteries relay to the last Prism, which shoots the Peacekeeper, 2 × 18.6 a surge less its
+/// [`RELAY`]: both Batteries relay to the last Prism, which shoots the Peacekeeper, 2 × 18 a surge less its
 /// PointArmor of 1, until it falls; [`BREAK`]: the middle Prism is destroyed, so no chain is left, the Batteries'
 /// order ends and the last Prism is disarmed.
 pub(crate) fn syndicate_relay() -> Game {
@@ -91,10 +91,7 @@ pub(crate) fn syndicate_relay() -> Game {
                 assert_eq!(hits[1].0 - hits[0].0, 32, "a surge every 32 ticks (1 s): {hits:?}");
                 for hit in hits {
                     assert_eq!(hit.1, PEACEKEEPER);
-                    assert!(
-                        (hit.2 - (2.0 * 18.566_355 - 1.0)).abs() < 0.01,
-                        "the sum of both: {hits:?}"
-                    );
+                    assert!((hit.2 - (2.0 * 18.0 - 1.0)).abs() < 0.01, "the sum of both: {hits:?}");
                 }
             });
             assert!(sim.object(PEACEKEEPER).is_none(), "the Peacekeeper falls");

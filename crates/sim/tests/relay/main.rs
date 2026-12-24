@@ -119,7 +119,7 @@ fn next_hit(t: &mut TestSim, ticks: Tick) -> f32 {
 
 /// The surge of a Battery holding `charge`, its normal draw of 10 or less, by its own def.
 fn surge(charge: f32) -> f32 {
-    4.0 * libm::powf(charge.min(10.0), 2.0 / 3.0)
+    3.877_982_4 * libm::powf(charge.min(10.0), 2.0 / 3.0)
 }
 
 /// Player 1's deployed Battery (1) at (640, [`Y`]) and its Prisms (2 on) at `prisms`, on flat ground.
@@ -141,24 +141,24 @@ fn lone(prisms: &[Vec2]) -> TestSim {
     t
 }
 
-/// A Battery reaches a Prism within its deployed weapon's Range, 8 grid units, from its centre to the Prism's shape
+/// A Battery reaches a Prism within its deployed weapon's Range, 7 grid units, from its centre to the Prism's shape
 /// (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > The relay`; `systems/combat.md >
-/// Range Measurement`). The Prism's Silhouette is 40x40: a Prism east of it whose centre is 8 GU and 14 su away has its
-/// near edge within 8 GU of the Battery's centre; one south whose centre is 8 GU and 58 su away is beyond.
+/// Range Measurement`). The Prism's Silhouette is 40x40: a Prism east of it whose centre is 7 GU and 14 su away has its
+/// near edge within 7 GU of the Battery's centre; one south whose centre is 7 GU and 58 su away is beyond.
 #[test]
-fn a_prism_whose_edge_is_within_8_gu_of_the_battery_centre_is_in_reach_though_its_centre_is_farther() {
+fn a_prism_whose_edge_is_within_7_gu_of_the_battery_centre_is_in_reach_though_its_centre_is_farther() {
     let t = lone(&[
-        Vec2::new(640.0 + gu(8.0) + 14.0, Y),
-        Vec2::new(640.0, Y + gu(8.0) + 58.0),
+        Vec2::new(640.0 + gu(7.0) + 14.0, Y),
+        Vec2::new(640.0, Y + gu(7.0) + 58.0),
     ]);
     let relay = |prism| order(&[A], OrderKind::Relay { prism });
     assert_eq!(
         gate(&t, relay(ObjectId(2))),
         Ok(()),
-        "its edge within 8 GU of the centre"
+        "its edge within 7 GU of the centre"
     );
     let far = ObjectId(3);
-    assert_eq!(gate(&t, relay(far)), Err(Reject::RelayUnreachable(far)), "beyond 8 GU");
+    assert_eq!(gate(&t, relay(far)), Err(Reject::RelayUnreachable(far)), "beyond 7 GU");
 }
 
 /// Precision Collimators (`factions/syndicate/structures/optics_lab.md > Research`,
@@ -261,7 +261,7 @@ fn the_armed_prism_fires_the_sum_of_the_batteries_surges() {
 
 /// The armed Prism carries its Batteries' Laser Weapons (`factions/syndicate/units/laser_battery.md > Relay (ability,
 /// deployed only)`, `crate::surge`): its surge is the sum of theirs at their owner's level. Another player's levels
-/// count for none of them: their sum as without research; then at their owner's level 1, 2 more each.
+/// count for none of them: their sum as without research; then at their owner's level 1, 3 more each.
 #[test]
 fn the_armed_prism_carries_its_batteries_laser_weapons() {
     let mut t = field();
@@ -275,7 +275,7 @@ fn the_armed_prism_carries_its_batteries_laser_weapons() {
     }
     give(&mut t, relay_to(PRISM_3));
     let armor = 1.0;
-    let full = 18.566_355;
+    let full = 18.0;
     let damage = next_hit(&mut t, 80);
     assert!(
         (damage - (2.0 * full - armor)).abs() < 1e-4,
@@ -284,8 +284,8 @@ fn the_armed_prism_carries_its_batteries_laser_weapons() {
     grant(&mut t, P1, Tech::LaserWeaponsL1);
     let damage = next_hit(&mut t, 40);
     assert!(
-        (damage - (2.0 * (full + 2.0) - armor)).abs() < 1e-4,
-        "2 more each: {damage}"
+        (damage - (2.0 * (full + 3.0) - armor)).abs() < 1e-4,
+        "3 more each: {damage}"
     );
 }
 

@@ -27,7 +27,7 @@ fn held_on_one_target_it_surges_every_32_frames_each_after_its_aim() {
     }
     let surges = surges_on(&t, TARGET, ARMOR);
     assert!(
-        surges.iter().all(|s| (s.1 - 18.566_355).abs() < 1e-4),
+        surges.iter().all(|s| (s.1 - 18.0).abs() < 1e-4),
         "full surges: {surges:?}"
     );
     for pair in surges.windows(2) {

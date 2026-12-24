@@ -11,8 +11,8 @@ use sc_sim::{DebugCommand, SimConfig, TunnelCommand, energy};
 use super::*;
 
 /// Player 1's Tunnel (id 1), unturned on tiles (12, 10) to (15, 13); its Optics Lab (id 2) on (16, 14), the Battery's
-/// TechPrerequisite; its Vehicle Assembly (id 3) on (9, 7). Player 2's Factory (id 4) on tiles (14, 5) to (16, 7),
-/// north of Side A, within 8 grid units of the exit; its Sparrow (id 5) east of it.
+/// TechPrerequisite; its Vehicle Assembly (id 3) on (9, 7). Player 2's Factory (id 4) on tiles (14, 4) to (16, 6),
+/// north of Side A, within the Battery's Range of the exit and clear of its way out; its Sparrow (id 5) east of it.
 const TUNNEL: ObjectId = ObjectId(1);
 const ASSEMBLY: ObjectId = ObjectId(3);
 const FACTORY: ObjectId = ObjectId(4);
@@ -28,24 +28,19 @@ const BATTERY: ObjectId = ObjectId(7);
 const TRAIN: Tick = 2;
 const DONE: Tick = TRAIN + 799;
 const EJECT: Tick = DONE + 1;
-/// It attacks the Factory, surging until its battery is empty (19 normal surges, one of 16.6 as the battery runs
-/// down, and surges of 10.7 after it; the first normal surge at tick 810, before the order, from the Battery's own
-/// acquisition, its Range 512, the second at 842, 32 ticks on; it then drives off its exit path and acquires nothing
-/// until the order at tick 882, whose first surge is at 901: the 59 ticks from 842 to 901 hold 27 more than the
-/// 32 between surges, and the battery, which falls 5 a second whether it surges or not, loses a surge to them), and
-/// drives out of range
-/// when it is, to charge for 16 s; it Amplifies (its surge uses all it holds), attacks again, and deploys, the Attack
-/// given to the deploying Battery held for the Sparrow.
+/// It attacks the Factory, surging until its battery is empty (normal surges while it lasts, one as the battery runs
+/// down, and smaller ones after it), first from the Battery's own acquisition, before the order, then from the order;
+/// it drives out of range when it is, to charge for 16 s; it Amplifies (its surge uses all it holds), attacks again,
+/// and deploys, the Attack given to the deploying Battery held for the Sparrow.
 const ATTACK: Tick = EJECT + 80;
 const STOP: Tick = ATTACK + 690;
 const AMPLIFY: Tick = STOP + 520;
 const ATTACK_AGAIN: Tick = AMPLIFY + 1;
-/// The Battery deploys once its surges at the Factory have destroyed it: the amplified surge at tick 1089, then one of
-/// 10.7 every 16 ticks, the fourth, at tick 1153, the one that leaves it dead.
-const DEPLOY: Tick = ATTACK_AGAIN + 240;
+/// The Battery deploys once its surges at the Factory have destroyed it: the amplified surge, then the smaller ones.
+const DEPLOY: Tick = ATTACK_AGAIN + 480;
 const SHOOT_DOWN: Tick = DEPLOY + 40;
 const SEND: Tick = DEPLOY - 60;
-const DEPLOYED: Tick = DEPLOY + 96;
+const DEPLOYED: Tick = DEPLOY + 48;
 /// The game's last tick.
 const END: Tick = DEPLOYED + 280;
 
@@ -68,11 +63,10 @@ fn player(command: Command) -> PlayerCommand {
 /// Player 1 (the Syndicate) has a Tunnel set to Tier 2 and 200 Space Crystals by debug commands in tick 1, an Optics
 /// Lab and a Vehicle Assembly; player 2 (the GDO), a Factory and a Sparrow. The Assembly trains a Laser Battery at
 /// [`TRAIN`]; it comes out of the Tunnel's Side A at [`EJECT`] with a full battery. [`ATTACK`]: it attacks the
-/// Factory, 18.6 a surge every 16 frames, its battery falling 5 a second until it is empty, where each surge deals
-/// 11.7. [`STOP`]: it drives out of range, and charges for 16 s; at [`AMPLIFY`] its next surge, on [`ATTACK_AGAIN`]'s
-/// Attack, uses the
-/// whole battery. [`DEPLOY`]: it deploys (48 frames, charging on), the Attack on the Sparrow given at [`SHOOT_DOWN`]
-/// held: once deployed, its 360° turret shoots the Sparrow down.
+/// Factory, 18 a surge every 32 frames, its battery falling 5 a second until it is empty, where each surge deals
+/// about 11.3. [`STOP`]: it drives out of range, and charges for 16 s; at [`AMPLIFY`] its next surge, on
+/// [`ATTACK_AGAIN`]'s Attack, uses the whole battery. [`DEPLOY`]: it deploys (48 frames, charging on), the Attack on
+/// the Sparrow given at [`SHOOT_DOWN`] held: once deployed, its 360° turret shoots the Sparrow down.
 pub(crate) fn syndicate_lasers() -> Game {
     let builder = ScenarioBuilder::new(&open(40, 24))
         .faction(P1, Faction::Syndicate)
@@ -80,12 +74,12 @@ pub(crate) fn syndicate_lasers() -> Game {
         .spawn(ObjectKind::Tunnel, Some(P1), SpawnAt::Tile(TilePos::new(12, 10)))
         .spawn(ObjectKind::OpticsLab, Some(P1), SpawnAt::Tile(TilePos::new(16, 14)))
         .spawn(ObjectKind::VehicleAssembly, Some(P1), SpawnAt::Tile(TilePos::new(9, 7)))
-        .spawn(ObjectKind::Factory, Some(P2), SpawnAt::Tile(TilePos::new(14, 5)))
+        .spawn(ObjectKind::Factory, Some(P2), SpawnAt::Tile(TilePos::new(14, 4)))
         .spawn(ObjectKind::Sparrow, Some(P2), SpawnAt::Point(SPARROW_AT))
         .spawn(ObjectKind::Factory, Some(P2), SpawnAt::Tile(TilePos::new(30, 18)));
     let bank = player(Command::Debug(DebugCommand::SetResources {
         player: P1,
-        crystals: 200,
+        crystals: 250,
         supplies: 0,
         alloys: 0,
         essence: 0,
@@ -165,13 +159,13 @@ pub(crate) fn syndicate_lasers() -> Game {
                 // The Factory's PointArmor, 1, is taken off each surge.
                 let on = |target| seen.hits.iter().filter(move |hit| hit.1 == target).collect::<Vec<_>>();
                 let on_factory = on(FACTORY);
-                let full = 18.566_355 - 1.0;
+                let full = 18.0 - 1.0;
                 let normal = on_factory.iter().filter(|hit| (hit.2 - full).abs() < 1e-3).count();
                 assert_eq!(normal, 19, "19 normal surges while the battery lasts: {on_factory:?}");
-                let small = 4.0 * libm::powf(5.0, 2.0 / 3.0) - 1.0;
+                let small = 3.877_982_4 * libm::powf(5.0, 2.0 / 3.0) - 1.0;
                 assert!(
                     on_factory.iter().any(|hit| (hit.2 - small).abs() < 0.02),
-                    "11.7 once it is empty: {on_factory:?}"
+                    "11.3 once it is empty: {on_factory:?}"
                 );
                 assert!(
                     on_factory.iter().any(|hit| hit.0 > AMPLIFY && hit.2 > 40.0),
@@ -179,7 +173,7 @@ pub(crate) fn syndicate_lasers() -> Game {
                 );
                 assert_eq!(seen.deployed_at, Some(DEPLOYED));
                 let on_sparrow = on(SPARROW);
-                assert!(on_sparrow.len() >= 3, "18.6 a surge at the Sparrow: {on_sparrow:?}");
+                assert!(on_sparrow.len() >= 3, "18 a surge at the Sparrow: {on_sparrow:?}");
                 assert!(on_sparrow.iter().all(|hit| hit.0 > DEPLOYED), "only once deployed");
                 let least = seen.least_charge.expect("a battery");
                 assert!(least < 1.0, "the battery ran dry: {least}");

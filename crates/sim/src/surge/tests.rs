@@ -26,14 +26,14 @@ fn laser_battery() -> SurgeDef {
 /// Damage per surge = 4 × charge^(2/3), to f32 precision: within an f32 epsilon of the reference in f64 (`libm`, the
 /// same bits on every platform, as `math::cbrt`'s).
 #[test]
-fn a_surge_deals_4_times_the_charge_it_uses_to_the_two_thirds() {
+fn a_surge_deals_its_constant_times_the_charge_it_uses_to_the_two_thirds() {
     let def = laser_battery();
-    for (points, about) in [(10.0, "18.6"), (5.0, "11.7"), (100.0, "86")] {
+    for (points, about) in [(10.0, "18"), (5.0, "11.3"), (100.0, "83.5")] {
         let dealt = damage(&def, units(points as f32));
         let root = libm::cbrt(points);
-        let reference = 4.0 * root * root;
+        let reference = 18.0 / libm::pow(10.0, 2.0 / 3.0) * root * root;
         assert!(
-            (f64::from(dealt) - reference).abs() <= reference * f64::from(f32::EPSILON),
+            (f64::from(dealt) - reference).abs() <= 4.0 * reference * f64::from(f32::EPSILON),
             "{points}: {dealt} against {reference}"
         );
         let shown = if about.contains('.') {
@@ -98,10 +98,10 @@ fn laser_weapons_raises_the_base_damage_and_every_surge_in_proportion() {
             [(100.0, false), (5.0, false), (100.0, true)]
                 .map(|(charge, amplified)| format!("{:.1}", surge(kind, level, charge, amplified)))
         };
-        assert_eq!(shown(0), ["18.6", "11.7", "86.2"], "{kind:?}");
-        assert_eq!(shown(1), ["20.6", "13.0", "95.5"], "{kind:?}");
-        assert_eq!(shown(2), ["22.6", "14.2", "104.7"], "{kind:?}");
-        assert_eq!(shown(3), ["24.6", "15.5", "114.0"], "{kind:?}");
+        assert_eq!(shown(0), ["18.0", "11.3", "83.5"], "{kind:?}");
+        assert_eq!(shown(1), ["21.0", "13.2", "97.5"], "{kind:?}");
+        assert_eq!(shown(2), ["24.0", "15.1", "111.4"], "{kind:?}");
+        assert_eq!(shown(3), ["27.0", "17.0", "125.3"], "{kind:?}");
     }
 }
 

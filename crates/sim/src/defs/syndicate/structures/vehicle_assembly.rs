@@ -94,7 +94,7 @@ pub(crate) const SHADEBRINGER_RECIPE: Recipe = Recipe {
 /// E: the Laser Battery, behind an Optics Lab.
 pub(crate) const LASER_BATTERY_RECIPE: Recipe = Recipe {
     kind: ObjectKind::LaserBattery,
-    cost: 200,
+    cost: 250,
     frames: secs(25.0),
     requires: &[ObjectKind::OpticsLab],
     supplies: 0,
@@ -168,7 +168,7 @@ mod tests {
             [
                 (ObjectKind::AssaultBike, 150, 480, &[][..]),
                 (ObjectKind::Shadebringer, 175, 640, &[ObjectKind::Vault][..]),
-                (ObjectKind::LaserBattery, 200, 800, &[ObjectKind::OpticsLab][..]),
+                (ObjectKind::LaserBattery, 250, 800, &[ObjectKind::OpticsLab][..]),
                 (ObjectKind::SubterraneanTransport, 200, 800, &[ObjectKind::Forge][..]),
             ]
         );

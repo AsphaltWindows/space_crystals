@@ -51,8 +51,8 @@ fn each_objects_own_line_and_amounts_are_as_its_design_has_them() {
         (K::AssaultBike, Some((EXPLOSIVE, 12.0)), Some((CHASSIS, plus(1.0)))),
         (K::Shadebringer, None, Some((CHASSIS, plus(1.0)))),
         // The Laser Battery's on its base damage (`laser_battery.rs`, beside this file).
-        (K::LaserBattery, Some((LASER, 2.0)), Some((CHASSIS, plus(1.0)))),
-        (K::LaserBatteryDeployed, Some((LASER, 2.0)), Some((CHASSIS, plus(1.0)))),
+        (K::LaserBattery, Some((LASER, 3.0)), Some((CHASSIS, plus(1.0)))),
+        (K::LaserBatteryDeployed, Some((LASER, 3.0)), Some((CHASSIS, plus(1.0)))),
         (K::SubterraneanTransport, None, Some((CHASSIS, plus(1.0)))),
         (K::Phantom, Some((LASER, 1.0)), Some((FUSELAGES, plus(1.0)))),
         (K::Specter, Some((EXPLOSIVE, 40.0)), Some((FUSELAGES, plus(1.0)))),
@@ -153,11 +153,11 @@ fn laser_weapons_1_raises_a_guards_shot_from_8_to_10() {
     assert_eq!(before_and_after(ObjectKind::Guard, Tech::LaserWeaponsL1), (8.0, 10.0));
 }
 
-/// A full Laser Battery's normal surge, its base damage, on a target without armour: 18.6 before research, its bits as
-/// they were, and 2 more a level of Laser Weapons (`factions/syndicate/units/laser_battery.md > Placeholder stats`),
-/// each Battery and victim fresh.
+/// A full Laser Battery's normal surge, its base damage, on a target without armour: 18 before research, and 3 more a
+/// level of Laser Weapons (`factions/syndicate/units/laser_battery.md > Placeholder stats`), each Battery and victim
+/// fresh.
 #[test]
-fn laser_weapons_raises_a_laser_batterys_normal_surge_by_2_a_level() {
+fn laser_weapons_raises_a_laser_batterys_normal_surge_by_3_a_level() {
     let mut t = started();
     let mut dealt = Vec::new();
     for tech in [
@@ -175,9 +175,9 @@ fn laser_weapons_raises_a_laser_batterys_normal_surge_by_2_a_level() {
         t.at(now, P2, Command::Debug(DebugCommand::Remove { id: target }));
         t.run_until(now);
     }
-    assert_eq!(dealt[0], 18.566_355, "without research, as it was");
+    assert!((dealt[0] - 18.0).abs() < 1e-4, "without research");
     let shown: Vec<_> = dealt.iter().map(|damage| format!("{damage:.1}")).collect();
-    assert_eq!(shown, ["18.6", "20.6", "22.6", "24.6"]);
+    assert_eq!(shown, ["18.0", "21.0", "24.0", "27.0"], "21 with Laser Weapons level 1");
 }
 
 #[test]
@@ -227,14 +227,14 @@ fn combat_suits_1_raises_a_guards_armour_to_2_and_2() {
 }
 
 #[test]
-fn armored_chassis_1_raises_a_laser_batterys_armour_to_4_and_5_mobile_and_deployed() {
+fn armored_chassis_1_raises_a_laser_batterys_armour_to_2_and_2_mobile_and_deployed() {
     let mut t = started();
     let at = |x| SpawnAt::Point(Vec2::new(x, 300.0));
     let mobile = spawn(&mut t, ObjectKind::LaserBattery, P1, at(1000.0));
     let deployed = spawn(&mut t, ObjectKind::LaserBatteryDeployed, P1, at(1300.0));
-    assert_eq!((armor(&t, mobile), armor(&t, deployed)), (plus(3.0), plus(3.0)));
+    assert_eq!((armor(&t, mobile), armor(&t, deployed)), (plus(1.0), plus(1.0)));
     grant(&mut t, Tech::ArmoredChassisL1);
-    assert_eq!((armor(&t, mobile), armor(&t, deployed)), (plus(4.0), plus(4.0)));
+    assert_eq!((armor(&t, mobile), armor(&t, deployed)), (plus(2.0), plus(2.0)));
 }
 
 #[test]

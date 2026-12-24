@@ -8,6 +8,7 @@
 //! - `rally`: the Tunnel's rally point, through the gate, for the units a player's Eject brings out, and an
 //!   expansion's units, which follow their own;
 //! - `crowds`: lines and crowds at Side A, a single file and 40 Guards;
+//! - `wide_vehicle`: a Laser Battery through a Tier 2 Tunnel's paths;
 //! - `saves`: a game with units inside replayed, saved and loaded, and the hash.
 //!
 //! Every test runs under the invariants of `TestSim` (no two units overlap, none stands in a footprint, no reference
@@ -20,6 +21,7 @@ mod production;
 mod rally;
 mod saves;
 mod sides;
+mod wide_vehicle;
 
 use sc_sim::network::Paths;
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};

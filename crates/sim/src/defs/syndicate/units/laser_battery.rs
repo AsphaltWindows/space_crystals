@@ -26,24 +26,26 @@ pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
     name: "Laser Battery (Deployed)",
     unit: Some(UnitDef {
         movement: MovementAttrs::SpeedTurnRadius {
-            track_width: 33.0,
-            acceleration: Some(per_sec2(102.4)),
-            deceleration: Some(per_sec2(256.0)),
+            track_width: 64.0,
+            acceleration: Some(per_sec2(160.0)),
+            deceleration: Some(per_sec2(320.0)),
             max_speed: 0.0,
             reverse_max_speed: 0.0,
         },
         turret: Some(TurretAttrs {
             turn_angle: 2.0 * PI,
-            turn_rate: per_sec(96.0 * PI / 180.0),
+            turn_rate: per_sec(180.0 * PI / 180.0),
         }),
         attack: Some(AttackAttrs {
             target_domain: TargetDomain::Air,
+            // `> Placeholder stats`: the deployed weapon's own Range, which is also the Relay's reach.
+            range: 7.0,
             ..LASER
         }),
         // `> Placeholder stats`: Deploy and Undeploy take the same time.
         vehicle_deploy: Some(VehicleDeploy {
             into: ObjectKind::LaserBattery,
-            frames: secs(3.0),
+            frames: secs(1.5),
             targeted: false,
         }),
         // `> Relay (ability, deployed only)`: only a deployed Laser Battery can relay (`crate::relay`), as far as its
@@ -54,15 +56,15 @@ pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
     ..LASER_BATTERY_DEF
 };
 
-/// The base damage, a normal surge's (`> Attack: constant beam with surges`): 4 × 10^(2/3), [`SURGE`]'s of its draw
-/// (`crate::surge::damage`), from which each surge is worked out by the charge it uses (`crate::surge`).
-const SURGE_DAMAGE: f32 = 18.566_355;
+/// The base damage, a normal surge's (`> Attack: constant beam with surges`, `> Placeholder stats`): [`SURGE`]'s of
+/// its draw (`crate::surge::damage`), from which each surge is worked out by the charge it uses (`crate::surge`).
+const SURGE_DAMAGE: f32 = 18.0;
 
-/// `> Placeholder stats`: a normal surge uses 10 charge (twice one interval's charge), and its damage is 4 ×
-/// charge^(2/3) (`crate::surge`).
+/// `> Placeholder stats`: a normal surge uses 10 charge (twice one interval's charge), and its damage is a constant ×
+/// charge^(2/3) (`crate::surge`), the constant that makes a normal surge [`SURGE_DAMAGE`]: that over 10^(2/3).
 const SURGE: SurgeDef = SurgeDef {
     draw: 10.0,
-    constant: 4.0,
+    constant: 3.877_982_4,
 };
 
 /// `> Battery`, its battery charge, is its energy pool (`crate::energy`), which charges every tick, attacking or not,
@@ -81,7 +83,7 @@ pub(crate) const LASER: AttackAttrs = AttackAttrs {
     target_domain: TargetDomain::Ground,
     target_type: TargetType::SingleTarget,
     damage: SURGE_DAMAGE,
-    range: 8.0,
+    range: 6.0,
     // The attack cycle is the surge interval, with a designer placeholder phase split (`> Attack: constant beam with
     // surges`). The armed Prism's attack takes the same four (`super::prism`).
     aim_ticks: secs(0.125),
@@ -93,7 +95,7 @@ pub(crate) const LASER: AttackAttrs = AttackAttrs {
     // proportion (`crate::surge`).
     upgrade: Some(WeaponUpgrade {
         line: ResearchLine::LaserWeapons,
-        per_level: 2.0,
+        per_level: 3.0,
     }),
     ..AttackAttrs::BASE
 };
@@ -104,16 +106,16 @@ const LASER_BATTERY_DEF: ObjectDef = ObjectDef {
     name: "Laser Battery",
     faction: Some(Faction::Syndicate),
     category: Category::Unit,
-    // Silhouette 64x44 space units: its length along its facing, turned with the facing, as every vehicle's
+    // `> Placeholder stats`: a rectangle, its length along its facing, turned with the facing, as every vehicle's
     // (`ObjectDef::silhouette_turns`).
-    footprint: Footprint::Silhouette { w: 64.0, h: 44.0 },
+    footprint: Footprint::Silhouette { w: 128.0, h: 80.0 },
     selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     groupable: true,
     sight_range: 7.0,
-    max_hp: Some(220.0),
-    armor: Armor { point: 3.0 },
+    max_hp: Some(250.0),
+    armor: Armor { point: 1.0 },
     // `factions/syndicate/structures/forge.md > Research`.
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::ArmoredChassis,
@@ -128,25 +130,25 @@ const LASER_BATTERY_DEF: ObjectDef = ObjectDef {
 /// `factions/syndicate/units/laser_battery.md`: its unit attributes, mobile.
 const LASER_BATTERY_UNIT: UnitDef = UnitDef {
     base: UnitBase::TrackedVehicle,
-    // SpeedTurnRadiusMovement: it spins about 15.6° a frame.
+    // `> Placeholder stats`: SpeedTurnRadiusMovement, its treads flush with its sides.
     movement: MovementAttrs::SpeedTurnRadius {
-        track_width: 33.0,
-        acceleration: Some(per_sec2(102.4)),
-        deceleration: Some(per_sec2(256.0)),
-        max_speed: per_sec(72.0),
-        reverse_max_speed: per_sec(36.0),
+        track_width: 64.0,
+        acceleration: Some(per_sec2(160.0)),
+        deceleration: Some(per_sec2(320.0)),
+        max_speed: per_sec(160.0),
+        reverse_max_speed: per_sec(160.0),
     },
     rugged_terrain_defense_bonus: None,
     turret: Some(TurretAttrs {
         turn_angle: 30.0 * PI / 180.0,
-        turn_rate: per_sec(96.0 * PI / 180.0),
+        turn_rate: per_sec(120.0 * PI / 180.0),
     }),
     attack: Some(LASER),
     tunnel_space_cost: Some(3),
     deploy: None,
     vehicle_deploy: Some(VehicleDeploy {
         into: ObjectKind::LaserBatteryDeployed,
-        frames: secs(3.0),
+        frames: secs(1.5),
         targeted: false,
     }),
     ..UnitDef::NONE
@@ -166,28 +168,28 @@ mod tests {
             (def.name, def.category, def.faction),
             ("Laser Battery", Category::Unit, Some(Faction::Syndicate))
         );
-        assert_eq!(def.silhouette(), Some(Vec2::new(64.0, 44.0)));
-        let three = Armor { point: 3.0 };
+        assert_eq!(def.silhouette(), Some(Vec2::new(128.0, 80.0)));
+        let one = Armor { point: 1.0 };
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
-            (Some(220.0), None, three, 7.0)
+            (Some(250.0), None, one, 7.0)
         );
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, true));
         let unit = def.unit.as_ref().unwrap();
         assert_eq!(unit.base, UnitBase::TrackedVehicle);
         let movement = MovementAttrs::SpeedTurnRadius {
-            track_width: 33.0,
-            acceleration: Some(0.1),
-            deceleration: Some(0.25),
-            max_speed: 2.25,
-            reverse_max_speed: 1.125,
+            track_width: 64.0,
+            acceleration: Some(0.15625),
+            deceleration: Some(0.3125),
+            max_speed: 5.0,
+            reverse_max_speed: 5.0,
         };
         assert_eq!(unit.movement, movement);
         let spin = unit.movement.spin_rate().expect("a tracked spin").to_degrees();
-        assert!((spin - 7.8).abs() < 0.05, "spins about 15.6° a tick: {spin}");
+        assert!((spin - 8.95).abs() < 0.05, "2 × MaxSpeed ÷ TrackWidth a tick: {spin}");
         let turret = unit.turret.expect("a turret");
         assert!((turret.turn_angle.to_degrees() - 30.0).abs() < 1e-4, "a 30° cone");
-        assert!((turret.turn_rate.to_degrees() - 3.0).abs() < 1e-4, "6° a tick");
+        assert!((turret.turn_rate.to_degrees() - 3.75).abs() < 1e-4, "120° a second");
         let attack = unit.attack.expect("its laser");
         assert_eq!(
             attack.attack_type,
@@ -197,23 +199,18 @@ mod tests {
             (attack.target_domain, attack.target_type),
             (TargetDomain::Ground, TargetType::SingleTarget)
         );
-        let surge = 4.0 * libm::powf(10.0, 2.0 / 3.0);
-        assert!(
-            (attack.damage - surge).abs() < 1e-4,
-            "4 × charge^(2/3) of a normal surge's 10: {surge}"
-        );
-        assert!((attack.damage - 18.6).abs() < 0.05, "about 18.6");
+        assert_eq!(attack.damage, 18.0, "a normal surge's");
         assert_eq!(
             (attack.range, attack.min_range, attack.projectile_speed),
-            (8.0, 0.0, None)
+            (6.0, 0.0, None)
         );
         let surge = attack.surge.expect("its surges");
-        assert_eq!(
-            (surge.draw, surge.constant),
-            (10.0, 4.0),
-            "a normal surge uses 10; 4 × charge^(2/3)"
+        assert_eq!(surge.draw, 10.0, "a normal surge uses 10");
+        let worked = crate::surge::damage(&surge, crate::energy::units(10.0));
+        assert!(
+            (attack.damage - worked).abs() < 1e-4,
+            "the constant gives a normal surge's damage: {worked}"
         );
-        assert_eq!(attack.damage, crate::surge::damage(&surge, crate::energy::units(10.0)));
         let battery = PoolDef {
             max: 100.0,
             start: PoolStart::Full,
@@ -225,7 +222,7 @@ mod tests {
         assert_eq!(
             (aim, firing, cooldown, reload),
             (4, 4, 4, 20),
-            "one surge interval of 16 frames: Aim 2, Firing 2, Cooldown 2, Reload 10"
+            "one second: Aim 0.125, Firing 0.125, Cooldown 0.125, Reload 0.625"
         );
         assert_eq!(
             (
@@ -268,14 +265,16 @@ mod tests {
         assert_eq!(deployed.movement.spin_rate(), Some(0.0), "nor turn its hull");
         let turret = deployed.turret.expect("a turret");
         assert!((turret.turn_angle.to_degrees() - 360.0).abs() < 1e-3, "360° rotation");
-        assert_eq!(turret.turn_rate, mobile.turret.unwrap().turn_rate);
+        assert!((turret.turn_rate.to_degrees() - 5.625).abs() < 1e-4, "180° a second");
         let attack = deployed.attack.expect("its laser");
         assert_eq!(attack.target_domain, TargetDomain::Air, "only air units");
         assert_eq!(deployed.relaying, Some(RelayingDef {}), "it relays");
         assert_eq!(mobile.relaying, None, "only a deployed Laser Battery can relay");
+        assert_eq!(attack.range, 7.0, "its own Range, at the air");
         assert_eq!(
             AttackAttrs {
                 target_domain: TargetDomain::Ground,
+                range: 6.0,
                 ..attack
             },
             mobile.attack.unwrap()

@@ -225,7 +225,8 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   only, deployed air only: `Reject::CannotHit`), `deploy` (3 s each way with the battery charging through them,
   an Attack on an aircraft held while it deploys and one on the ground dropped, a Shift-Move behind a queued Undeploy
   and a Shift-Attack behind a queued Deploy judged by the type it will be), `amplify` (it keeps the orders and fires
-  nothing, `LacksAbility` for a Guard) and `training` (the Vehicle Assembly's E behind an Optics Lab, 200 in 25 s);
+  nothing, `LacksAbility` for a Guard), `numbers` (the one-tile gap, armour, HP, speed and braking, Reverse, and
+  its Ranges at the ground and the air) and `training` (the Vehicle Assembly's E behind an Optics Lab, 200 in 25 s);
   the golden `syndicate_lasers`; in the client `command_ui/interface/tests/laser_battery.rs` (R and F on both panels),
   `combat_effects/beams.rs` (the beam holds between surges) and the info panel's `"Battery a / b"` line.
 - **Transport tests** are `crates/sim/tests/transport/`, under the invariants (U1 among them):

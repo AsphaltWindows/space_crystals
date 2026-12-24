@@ -129,16 +129,16 @@ fn the_pointer_shows_move_over_a_reachable_prism_and_inactive_over_another() {
     assert_eq!(shown(&over(1)), PointerDisplay::Inactive, "the Battery itself");
 }
 
-/// Battery (1), Prisms (2, 3) 7.5 GU apart, an enemy Peacekeeper (4) in the last one's Range; the Battery relays to the
+/// Battery (1), Prisms (2, 3) 6.5 GU apart, an enemy Peacekeeper (4) in the last one's Range; the Battery relays to the
 /// last one from tick 2, and `until` has run.
 fn relaying(until: u32) -> TestSim {
     let gu = SU_PER_GU;
     let at = |x: f32| SpawnAt::Point(Vec2::new(x, Y));
     let mut t = scenario()
         .spawn(BATTERY, Some(P1), at(600.0))
-        .spawn(PRISM, Some(P1), at(600.0 + 7.5 * gu))
-        .spawn(PRISM, Some(P1), at(600.0 + 15.0 * gu))
-        .spawn(ObjectKind::Peacekeeper, Some(P2), at(600.0 + 20.0 * gu))
+        .spawn(PRISM, Some(P1), at(600.0 + 6.5 * gu))
+        .spawn(PRISM, Some(P1), at(600.0 + 13.0 * gu))
+        .spawn(ObjectKind::Peacekeeper, Some(P2), at(600.0 + 18.0 * gu))
         .start();
     t.run_until(1);
     t.at(

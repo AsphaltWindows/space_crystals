@@ -1,14 +1,14 @@
 //! Deploying and undeploying (`factions/syndicate/units/laser_battery.md > Deploy (ability)`, `systems/mechanics/
-//! modes.md > Archetype: Deploy (an order)`), on the vehicle deploy model (`tests/vehicle_deploy/`): 96 frames each
+//! modes.md > Archetype: Deploy (an order)`), on the vehicle deploy model (`tests/vehicle_deploy/`): 48 frames each
 //! way, the held order, the battery charging through the switch, and the orders Shift-queued behind a switch.
 
 use super::*;
 
-/// Deploy takes 96 frames, the unit its mobile type until the last, then the deployed one where it stood, and
-/// Undeploy 96 more back. The battery, emptied by an Amplified surge first, charges 5 a second the whole time: in the
+/// Deploy takes 48 frames, the unit its mobile type until the last, then the deployed one where it stood, and
+/// Undeploy 48 more back. The battery, emptied by an Amplified surge first, charges 5 a second the whole time: in the
 /// mobile type, through each switch and in the deployed type.
 #[test]
-fn the_battery_charges_through_the_96_frames_each_way() {
+fn the_battery_charges_through_the_48_frames_each_way() {
     let mut t = against_a_factory(BATTERY);
     give(&mut t, amplify());
     give(&mut t, order(attack(TARGET), false));

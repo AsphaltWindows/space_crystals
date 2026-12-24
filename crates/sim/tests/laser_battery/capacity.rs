@@ -77,7 +77,7 @@ fn amplify_from_full_spends_the_whole_120() {
     give(&mut t, amplify());
     give(&mut t, order(attack(TARGET), false));
     let surges = until_surges(&mut t, TARGET, ARMOR, 1);
-    let whole = 4.0 * libm::powf(120.0, 2.0 / 3.0);
+    let whole = 3.877_982_4 * libm::powf(120.0, 2.0 / 3.0);
     assert!((surges[0].1 - whole).abs() < 0.01, "{whole}: {surges:?}");
     assert!(charge(&t) < 1.0, "empty: {}", charge(&t));
 }

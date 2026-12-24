@@ -1,4 +1,4 @@
-//! The Vehicle Assembly's E (`factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: 200 SC, 400 f,
+//! The Vehicle Assembly's E (`factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: 250 SC, 800 f,
 //! requires an Optics Lab); trained into the Tunnel Network.
 
 use sc_sim::network::Place;
@@ -9,7 +9,7 @@ use super::*;
 
 const TUNNEL: ObjectId = ObjectId(1);
 const ASSEMBLY: ObjectId = ObjectId(3);
-const PRICE: u32 = 200;
+const PRICE: u32 = 250;
 const TRAINING: Tick = 800;
 const BANK: u32 = 5000;
 
@@ -51,7 +51,7 @@ fn base(lab: bool) -> TestSim {
     t
 }
 
-/// Without an Optics Lab the gate refuses E (`Reject::Requires`); with one it takes it, the 200 paid at the click and
+/// Without an Optics Lab the gate refuses E (`Reject::Requires`); with one it takes it, the 250 paid at the click and
 /// the 3 Tunnel Space reserved, and 800 frames on the Battery comes into the network, at full HP and a full battery.
 #[test]
 fn the_vehicle_assembly_trains_a_battery_behind_an_optics_lab() {
@@ -82,6 +82,6 @@ fn the_vehicle_assembly_trains_a_battery_behind_an_optics_lab() {
     assert_eq!(tick, start + TRAINING - 1);
     let held = t.sim().held_unit(unit).expect("in the network");
     assert_eq!(held.place, Place::Network);
-    assert_eq!((held.object.kind, held.object.hp), (BATTERY, Some(220.0)));
+    assert_eq!((held.object.kind, held.object.hp), (BATTERY, Some(250.0)));
     assert_eq!(energy::of(&held.object), Some((100.0, 100.0)), "a full battery");
 }
