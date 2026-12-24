@@ -7,6 +7,12 @@
 - **Anchoring to the ground** lets it **rotate its laser cannon, extend it and point it into the air** without the vehicle tipping over, so it **doubles as a static anti-air defence**.
 - It is **quite slow** and **too bulky for refraction** (it has no Refract: systems/mechanics/refract.md), so it is **vulnerable when ambushed and surrounded**. It **prefers to travel through tunnels** rather than across open territory, and makes use of its **Relay** together with **Prism satellites**.
 
+**Look** (user, 2026-12-24, for the Art Director; **look only**):
+- **Cab**: the **same cockpit as the Shadebringer** (enclosed, covered, no canopy: factions/syndicate/units/shadebringer.md > Look), but on **treads**.
+- **Behind the cab**, where the Shadebringer has its chemical canisters, a **rotating piece**, **elevated**, carrying the **long, heavy laser cannon**, which **extends forwards over the cockpit**, a bit like a **fire truck with its ladder**.
+- **Mobile**: the rotating piece **turns only a little** (the cannon is long and heavy: its narrow 30° arc), the cannon lying forward over the cab.
+- **Deployed**: it **anchors into the ground**, and can then **raise the cannon's angle** (pointing it into the sky) and **rotate it fully**.
+
 ## Entity Type - Unit
 ## Faction - TheSyndicate
 ## UnitBase - TrackedVehicle (exits only through Tier 2+ Tunnels)
