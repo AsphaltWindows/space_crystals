@@ -3434,3 +3434,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 Laser Battery turret deployed 180 (1018 addendum).
 - 2026-12-24 1019: Laser Battery arc 30 and phases kept.
 - 2026-12-24 1020: Laser Battery deploy 1.5 s; 250 SC, 25 s.
+- 2026-12-24 1021: Laser Weapons +3; all upgrade bonuses to be re-evaluated at the end.
