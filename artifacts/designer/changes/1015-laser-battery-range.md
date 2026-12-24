@@ -12,5 +12,5 @@ The user lowered the Laser Battery's range: **mobile (ground) range is 5 grid un
 - Battery-to-Prism reach for Relay is 7.
 
 ## Verification
-- A mobile Laser Battery engages ground targets at up to 5 grid units, edge to edge.
+- A mobile Laser Battery engages ground targets whose edge is within 5 grid units of its centre (systems/combat.md: centre to edge; corrected from "edge to edge" after first writing).
 - Deployed, it engages aircraft at up to 7, and highlights for Relay only Prisms within 7.
