@@ -689,3 +689,6 @@
   plus its rounded angle to the hull. Built in TS1.
 - **The parked lay point** (SB1, by message): a parked Shadebringer lays its piece at its own centre, for Sludge and
   Cover, as `shadebringer.md > Trail rules` says, so it is blind in its own Cover; moving, the piece stays behind it.
+- **The design docs are a test input**: `design_citations` (citations, copies) reads them, so a merge of code built
+  against older design docs reruns it on the merged tree. The 32 fps squash merge skipped that, and master's copy test
+  failed on the tracked pathfinding passage the Designer had added since (fixed in `1a7cb5b81`).
