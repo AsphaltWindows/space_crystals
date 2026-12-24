@@ -58,3 +58,6 @@ Commit as soon as the values are in, and amend after each goal. If the Director 
 
 ## Report
 At most 15 lines: the base; the values set; the trail and its drain as built (and the smoke's timings before and after); the checks' tests; every test that moved, its cause and what you did; the goldens recorded and their scene checks; anything listed; the docs; the checks; your commit's hash.
+
+## Decided later by message (these stand over anything above)
+- **The parked lay point** (part of the trail rules): `factions/syndicate/units/shadebringer.md > Cover (toggle)` says a parked Shadebringer lays where it stands and so is blind, and `> Trail rules` (Standing still lays too) says where it stands for both effects. In a tick it doesn't move, it lays its piece at its own centre, for Sludge and for Cover; moving, the piece stays behind it as the doc's placeholder gives. Tested: parked with Cover on, its centre is in its smoke and it sees nothing; it drives off, and the trail's head goes back behind it. Not listed for the Designer.
