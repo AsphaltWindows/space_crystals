@@ -655,3 +655,21 @@
 - **One fix pass doesn't finish a line**: LF-V (Opus, about 4 h) fixed its four traced faults and reached none of the
   22 vehicle tests after them. Split what's left by mechanism (movement and paths; aiming and carriers) into parallel fix
   passes with a tests-only pass beside them, each owning a named list of tests, and record the goldens after all of them.
+
+## Lessons from the line's last passes (2026-12-23, evening)
+- **The 32 fps line merges squashed** (the Director's call): one commit on master built by `scratchpad/tools/squash_line.sh`
+  (master's tree plus the line's changes outside `artifacts/` and `art/`), the unsquashed line kept by the tag
+  `line-32fps`.
+- **A pass told to leave the goldens leaves their comments too**: LF-C's sweep skipped `crates/sim/tests/golden/`, and
+  LF-G fixed only what its faults touched; three stale per-tick figures turned up there at review. Give the comment
+  sweep of golden files to the pass that records them.
+- **Orphan words from old reflows** (a word alone on a comment or doc line): join it to the next line and cascade with
+  `tools/reflow.py`; in a long Markdown paragraph that ripples through 30 lines, so there join it to the line above or
+  leave it.
+- **Check the plan before naming a task**: AR1 was the crisper-shrink task; the Artillery Rig's numbers are RIG1.
+- **Tracked pathfinding** (Q0336, replying to 0984): the route as built (A* by width, smoothed, the analytic corner
+  choice, turn waypoints) plus a whole-path speed plan, a manoeuvre search in tight spots (with 0910's creeping turns)
+  and turn costs in the route search; no lattice planner. 0992: a vehicle never backs up by itself, and the Reverse
+  order gets its own backwards planning (RV1). The collision response's back-off (`World::back_off`, a few su, the
+  turn's correction) is not driving backwards: MV2's brief says so.
+- **Decisions**: the Warden's rounded rectangle has a 16 su corner radius (the Director's call, 2026-12-23).
