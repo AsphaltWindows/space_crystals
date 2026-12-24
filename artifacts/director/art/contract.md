@@ -56,7 +56,7 @@ strength = 0.5
 
 ## The model's names
 
-- `TeamColor`: the material of every surface the owner's colour shows on, shaded by the light. Its base colour is ignored (the tool sets its own); its roughness and metallic are kept.
+- `TeamColor`: the material of every surface the owner's colour shows on, shaded by the light. Its base colour is ignored (the tool sets its own); its roughness, its metallic and its normal input (a Bump or Normal Map node wired into the Principled BSDF's Normal, whatever feeds it: an image, or a noise or wave texture in object or generated coordinates) are kept.
 - `TeamColorGlow`: the material of every surface the owner's colour shows on as light (a visor, light strips): drawn in the owner's colour as it is, unshaded, whatever the light. Its settings are ignored.
 - **Points**: empties anywhere under a part (among its descendants): `turret_pivot` (on the hull: where the turret part's origin sits), `muzzle`, `muzzle.001`, … (where shots start), and any other the client comes to need. A part with several muzzles fires each shot from one of them, numbered from 0 in name order and picked by a hash of the unit and the tick the shot is fired, each equally likely (the same in a replay). An empty whose name begins with `_` is ignored.
 - **Animations**: frame ranges of the Blender timeline, named in `asset.toml`, played at `fps` (8 unless given) and looping unless `loop = false` (as `fire` and `death` would set). `idle` is required; `move`, `fire` and `death` are drawn once the client knows them, and others are rendered and kept until it does. Every animation is rendered at every facing or orientation.
