@@ -270,7 +270,12 @@
     - A short citation (`` `> Section` ``) is allowed only in a module whose doc names exactly one file (`design_citations::rule`). A split that makes such a module name two files breaks it, so write the path in full.
     - Master's rustdoc had 121 warning lines before the rewrite, which is the baseline to compare against.
 - **After M5-T (`4ecfc18a`), the test programs and perf:**
-  - The integration tests are modules of three programs: `sim`, `perf` and `game`. One file's tests: `cargo test -p sc_sim --test sim <module>::`.
+  - The integration tests are modules of combined programs (`autotests = false`; 2026-12-24): in `crates/sim`,
+    `sim_air`, `sim_combat`, `sim_construction`, `sim_cults`, `sim_economy`, `sim_game`, `sim_gdo_colonists`,
+    `sim_golden`, `sim_movement`, `sim_syndicate`, `perf` and `rules`, and the lone `reach_inset` and `tunnel_paths`;
+    the client's `game` and `tuning`. One module's tests: `cargo test --workspace --test sim_syndicate
+    laser_battery::`; the program holding a module: `grep -n 'mod <name>' crates/sim/tests/sim_*.rs`. A brief that
+    names a module as a program (`--test laser_battery`, LB1's first command) fails at once.
   - The guard `test_programs` fails, naming any test file left out.
   - An edit then `--workspace --no-run` takes about 16 s (sim) or 26 s (client), and the full run about 29 s.
   - **After every merge, build master's perf binary:** `cargo test -p sc_sim --release --test perf --no-run` in the main checkout, then copy the executable (cargo 1.100 puts it at `target/release/build/sc_sim/<hash>/out/perf-<hash>`) to `target/perf/<sha>`, named by the last code commit: `git log -1 --format=%h master -- crates Cargo.toml Cargo.lock`. Agents use it as side A of an A/B (`m5-common.md`).
