@@ -12,7 +12,7 @@ use sc_sim::{
     Reject, SimEvent, SpawnAt, Target, Tick, TilePos, Vec2,
 };
 
-use ObjectKind::{Disciple, EgressNode, ExophysicsEngine, HeavyPortal, Sparrow, SupplyChopper, Warden};
+use ObjectKind::{Disciple, EgressNode, ExophysicsEngine, HeavyPortal, Raptor, SupplyChopper, Warden};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -93,7 +93,7 @@ fn crystals(t: &TestSim) -> u32 {
 /// E trains a Warden for 175 Space Crystals in 400 frames, with an Exophysics Engine standing; without one the order
 /// is refused.
 #[test]
-fn the_heavy_portal_trains_it_for_175_crystals_in_400_frames_needing_an_exophysics_engine() {
+fn the_heavy_portal_trains_it_for_175_crystals_in_20_seconds_needing_an_exophysics_engine() {
     let t = portal(false);
     assert_eq!(
         validate(&t, production(1, ProductionCommand::Train(Warden))),
@@ -107,9 +107,9 @@ fn the_heavy_portal_trains_it_for_175_crystals_in_400_frames_needing_an_exophysi
     let start = t.sim().tick();
     assert_eq!(crystals(&t), before - 175);
     let count = |t: &TestSim| t.sim().objects().filter(|o| o.kind == Warden).count();
-    t.run_until(start + 780);
+    t.run_until(start + 620);
     assert_eq!(count(&t), 0, "not yet");
-    t.run_until(start + 840);
+    t.run_until(start + 680);
     assert_eq!(count(&t), 1);
 }
 
@@ -118,14 +118,14 @@ fn the_heavy_portal_trains_it_for_175_crystals_in_400_frames_needing_an_exophysi
 fn a_warden_has_the_designs_stats() {
     let t = field().start();
     let o = t.sim().object(WARDEN).unwrap();
-    assert_eq!((o.max_hp(), o.max_shields()), (Some(180.0), Some(120.0)));
+    assert_eq!((o.max_hp(), o.max_shields()), (Some(115.0), Some(20.0)));
     let unit = Warden.def().unit.as_ref().unwrap();
     assert!(unit.second_attack.is_none(), "one weapon");
     let torpedoes = unit.attack.unwrap();
     assert_eq!(torpedoes.target_domain, TargetDomain::Universal);
     assert_eq!(
         (torpedoes.damage, torpedoes.range, torpedoes.min_range),
-        (100.0, 6.0, 1.0)
+        (100.0, 6.0, 2.0)
     );
 }
 
@@ -152,12 +152,12 @@ fn it_starts_and_stops_almost_at_once() {
         false,
     );
     t.run_until(28);
-    assert!(speed(&t) > 3.25, "top speed within a dozen frames: {}", speed(&t));
+    assert!(speed(&t) > 4.75, "top speed within 28 frames: {}", speed(&t));
     t.run_until(80);
-    assert!(speed(&t) < 3.525, "at most its MaxSpeed of 3.5 a tick: {}", speed(&t));
+    assert!(speed(&t) < 5.025, "at most its MaxSpeed of 5 a tick: {}", speed(&t));
     t.order_at(81, P1, &[WARDEN], OrderKind::Stop, false);
-    t.run_until(104);
-    assert!(speed(&t) < 0.35, "stopped within a dozen frames: {}", speed(&t));
+    t.run_until(97);
+    assert!(speed(&t) < 0.5, "stopped within 16 frames: {}", speed(&t));
 }
 
 fn turn_between(a: f32, b: f32) -> f32 {
@@ -165,7 +165,7 @@ fn turn_between(a: f32, b: f32) -> f32 {
     d.min(std::f32::consts::TAU - d).to_degrees()
 }
 
-/// The hull turns about 8° a frame, and a turn-about takes some twenty-five frames.
+/// The hull turns 90° a second, 2.8125° a frame, and a turn-about takes 64 frames.
 #[test]
 fn the_hull_turns_slowly() {
     let mut t = field().start();
@@ -180,20 +180,20 @@ fn the_hull_turns_slowly() {
     let start = facing(&t);
     let mut steps = Vec::new();
     let mut last = start;
-    for _ in 0..80 {
+    for _ in 0..100 {
         t.step();
         steps.push(turn_between(last, facing(&t)));
         last = facing(&t);
     }
     assert!(
-        steps.iter().all(|&s| s < 4.025),
-        "never faster than 4° a tick: {steps:?}"
+        steps.iter().all(|&s| s < 2.82),
+        "never faster than 2.8125° a tick: {steps:?}"
     );
-    assert!(steps.iter().any(|&s| s > 3.95), "4° a tick: {steps:?}");
-    assert!(turn_between(start, last) > 170.0, "round to the west within 80 frames");
+    assert!(steps.iter().any(|&s| s > 2.8), "2.8125° a tick: {steps:?}");
+    assert!(turn_between(start, last) > 170.0, "round to the west within 100 frames");
 }
 
-/// The turret turns about 8° a frame too, with a 360° arc: a target behind it needs no hull turn.
+/// The turret turns 180° a second, 5.625° a frame, with a 360° arc: a target behind it needs no hull turn.
 #[test]
 fn the_turret_turns_slowly_through_a_full_circle() {
     let mut t = field().spawn(Disciple, Some(P2), east(-4.0, 0.0)).start();
@@ -207,10 +207,10 @@ fn the_turret_turns_slowly_through_a_full_circle() {
         last = aim(&t);
     }
     assert!(
-        steps.iter().all(|&s| s < 4.025),
-        "never faster than 4° a tick: {steps:?}"
+        steps.iter().all(|&s| s < 5.64),
+        "never faster than 5.625° a tick: {steps:?}"
     );
-    assert!(steps.iter().any(|&s| s > 3.95), "4° a tick: {steps:?}");
+    assert!(steps.iter().any(|&s| s > 5.6), "5.625° a tick: {steps:?}");
     assert!(turn_between(last, std::f32::consts::PI) < 1.0, "it ended facing west");
 }
 
@@ -288,11 +288,12 @@ fn a_torpedo_hits_a_hovering_aircraft_and_spares_the_ground_units_under_it() {
     assert!(!hit_ids(&t).iter().any(|h| h.1 == id(3)), "no hit on the ground unit");
 }
 
-/// An aircraft that keeps flying is outside the burst when the torpedo lands: it flies on at its speed for the
-/// torpedo's flight, farther than the burst's radius.
+/// An aircraft that keeps flying is outside the burst when the torpedo lands: a Raptor at its speed flies across the
+/// Warden's range, which fires on it as it comes in, and flies on for the torpedo's flight, farther than the
+/// burst's radius and its own size.
 #[test]
 fn a_flying_aircraft_dodges_a_torpedo() {
-    let mut t = field().spawn(Sparrow, Some(P2), east(4.0, 0.0)).start();
+    let mut t = field().spawn(Raptor, Some(P2), east(4.0, 380.0)).start();
     t.order_at(
         1,
         P2,
@@ -300,7 +301,7 @@ fn a_flying_aircraft_dodges_a_torpedo() {
         OrderKind::Move(Target::Point(Vec2::new(400.0 + 4.0 * GU, 20.0))),
         false,
     );
-    t.order_at(2, P1, &[WARDEN], OrderKind::Attack(id(2)), false);
+    t.order_at(1, P1, &[WARDEN], OrderKind::Hold, false);
     for _ in 0..100 {
         if !launches(&t).is_empty() {
             break;
@@ -316,7 +317,7 @@ fn a_flying_aircraft_dodges_a_torpedo() {
     assert!(!hit_ids(&t).iter().any(|h| h.1 == id(2)), "the aircraft was not hit");
 }
 
-/// At a ground unit it fires a slow torpedo that doesn't home, to where the target stood, and blasts a 48 su radius: a
+/// At a ground unit it fires a torpedo that doesn't home, to where the target stood, and blasts a 48 su radius: a
 /// unit 40 su from the impact is hit, one 60 su is not.
 #[test]
 fn a_torpedo_blasts_48_su_round_where_it_lands() {
@@ -331,9 +332,9 @@ fn a_torpedo_blasts_48_su_round_where_it_lands() {
     let torpedo = launches(&t)[0];
     assert!(!torpedo.homing);
     assert_eq!(torpedo.target, Some(id(2)));
-    // 5 grid units at 6 su a frame: some fifty frames of flight.
+    // 5 grid units at 22.75 su a frame: some fourteen frames of flight.
     let flight = torpedo.lands_at - torpedo.at;
-    assert!((90..=120).contains(&flight), "a slow flight: {flight}");
+    assert!((13..=16).contains(&flight), "a fast flight: {flight}");
     let (tick, at, radius) = blasts(&t)[0];
     assert_eq!((tick, radius), (torpedo.lands_at, 48.0));
     assert!(at.distance(torpedo.to) < 1.0);
@@ -394,4 +395,44 @@ fn no_torpedo_at_a_target_inside_one_grid_unit() {
         })
         .expect("it fires once it has backed off");
     assert!(from.distance(spot) >= GU - 1.0, "fired from {from} at {spot}");
+}
+
+/// A torpedo every 1.5 s (`factions/colonists/units/warden.md > Placeholder stats`): an Attack on a Disciple that
+/// stands still, outside its minimum range, launches one torpedo every 48 frames, 100 damage each.
+#[test]
+fn a_torpedo_leaves_every_one_and_a_half_seconds() {
+    let mut t = field().spawn(Disciple, Some(P2), east(4.0, 0.0)).start();
+    t.order_at(1, P1, &[WARDEN], OrderKind::Hold, false);
+    t.order_at(2, P1, &[WARDEN], OrderKind::Attack(id(2)), false);
+    t.run(48 * 4);
+    let launches = launches(&t);
+    assert!(launches.len() >= 4, "{launches:?}");
+    for pair in launches.windows(2) {
+        assert_eq!(pair[1].at - pair[0].at, 48, "one every 1.5 s: {pair:?}");
+    }
+}
+
+/// Ordered through a gap of one tile (64 su) between two buildings, a Warden (112 × 80 su, wider than a tile) goes
+/// round them and never enters the gap.
+#[test]
+fn a_warden_ordered_through_a_one_tile_gap_goes_round() {
+    let mut t = field()
+        .spawn(ExophysicsEngine, Some(P1), SpawnAt::Tile(TilePos::new(12, 5)))
+        .spawn(ExophysicsEngine, Some(P1), SpawnAt::Tile(TilePos::new(12, 9)))
+        .start();
+    let goal = Vec2::new(1200.0, 544.0);
+    t.order_at(1, P1, &[WARDEN], OrderKind::Move(Target::Point(goal)), false);
+    for _ in 0..900 {
+        t.step();
+        let at = t.pos(1);
+        assert!(
+            !((768.0..960.0).contains(&at.x) && (512.0..576.0).contains(&at.y)),
+            "in the gap at {at}"
+        );
+    }
+    assert!(
+        t.pos(1).distance(goal) < 100.0,
+        "it got there by the way round: {}",
+        t.pos(1)
+    );
 }

@@ -21,7 +21,10 @@ pub use placement::{PlaceProblem, check_placement, overlaps_own_image};
 pub fn tile_size(kind: ObjectKind) -> Option<(u32, u32)> {
     match kind.def().footprint {
         Footprint::Tiles { w, h } => Some((w, h)),
-        Footprint::Silhouette { .. } | Footprint::Trapezoid { .. } | Footprint::Oval { .. } => None,
+        Footprint::Silhouette { .. }
+        | Footprint::Trapezoid { .. }
+        | Footprint::Oval { .. }
+        | Footprint::RoundedRect { .. } => None,
     }
 }
 

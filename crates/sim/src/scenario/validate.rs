@@ -293,7 +293,13 @@ pub(crate) fn locate_oriented(
             };
             Ok((placement.center(), Some(placement)))
         }
-        (Footprint::Silhouette { .. } | Footprint::Trapezoid { .. } | Footprint::Oval { .. }, SpawnAt::Point(pos)) => {
+        (
+            Footprint::Silhouette { .. }
+            | Footprint::Trapezoid { .. }
+            | Footprint::Oval { .. }
+            | Footprint::RoundedRect { .. },
+            SpawnAt::Point(pos),
+        ) => {
             if map.contains_point(pos) {
                 Ok((pos, None))
             } else {

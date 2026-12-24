@@ -5,7 +5,7 @@
 //!   Space Crystals at the presses, and the mines come at 5, 10 and 15 s; V takes the last off, refunded, and the
 //!   Twister destroyed refunds the rest; a group's Lay Mine by the magic box: a line clicked ahead lays a line of
 //!   mines, one clicked among itself lays each where a Move would stop it, and a Twister with no mine takes no part;
-//! - `trigger`: a hover Drone and a burrowed Transport pass over a mine; a Recruit sets it off, and 8 frames later it
+//! - `trigger`: a hover Drone and a burrowed Transport pass over a mine; a Recruit sets it off, and 16 frames later it
 //!   blasts, hurting its owner's units and never an air unit; Grenadiers' Attack Ground destroys one with no blast; a
 //!   player with only mines is defeated; the owner sees round its mine and the enemy never sees or records it.
 //!

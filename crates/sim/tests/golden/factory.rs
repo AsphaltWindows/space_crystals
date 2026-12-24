@@ -33,9 +33,9 @@ const KINDS: [ObjectKind; 4] = [
     ObjectKind::Raptor,
     ObjectKind::Twister,
 ];
-/// The tick each comes out in: a Raptor 480 frames after the start of its production, a Twister 640
+/// The tick each comes out in: a Raptor 480 frames after the start of its production, a Twister 480
 /// (`factions/gdo/structures/factory.md > Produces`), each started in the tick after the one before came out.
-const OUT: [Tick; 4] = [480, 1120, 1600, 2240];
+const OUT: [Tick; 4] = [480, 960, 1440, 1920];
 /// The four attack-move onto player 2's units from this tick on, parked by then.
 const ATTACK: Tick = secs(72.5);
 /// Where they attack-move to: past player 2's Recruits.
@@ -68,14 +68,14 @@ fn p1(command: Command) -> PlayerCommand {
 }
 
 /// Player 1 plays the GDO with a Deployment Center and a Factory, whose Power -30 the Deployment Center's +30 covers,
-/// and gets by a debug command the four vehicles' 600 Space Crystals and the Twisters' 2 Supplies (set over the GDO's
+/// and gets by a debug command the four vehicles' 650 Space Crystals and the Twisters' 2 Supplies (set over the GDO's
 /// starting 1). Player 2 plays the Cults: four Recruits stand 18 grid units east of the Factory, less
 /// [`WEST`],
 /// and two Sparrows hold over them. At tick 1 the Factory queues its four vehicles ([`KINDS`]): each comes out at its
 /// tick of [`OUT`], half inside the middle of side B and facing east, and drives to the default rally point; the first
 /// stops on it, and each of the others, the point taken, parks at the free spot nearest it. At
 /// [`ATTACK`] the four attack-move east: the Raptors' missiles kill the Recruits, the Twisters' machine guns, which hit
-/// air alone, the Sparrows, and all six of player 2's units fall, the last at 1:33 (tick 2992): a Raptor whose Recruit
+/// air alone, the Sparrows, and all six of player 2's units fall: a Raptor whose Recruit
 /// runs in inside the circles it turns on drives straight on to come round onto it (`orders::aim`).
 pub(crate) fn gdo_vehicles() -> Game {
     let builder = ScenarioBuilder::new(&open(40, 20))
@@ -96,7 +96,7 @@ pub(crate) fn gdo_vehicles() -> Game {
         .spawn(ObjectKind::Sparrow, Some(P2), at(29, 12));
     let bank = p1(Command::Debug(DebugCommand::SetResources {
         player: P1,
-        crystals: 600,
+        crystals: 650,
         supplies: 2,
         alloys: 0,
         essence: 0,
@@ -199,7 +199,7 @@ pub(crate) fn gdo_vehicles() -> Game {
                     "40 HP each, 14 a hit: {}",
                     hits.raptor_on_recruits
                 );
-                assert_eq!(hits.twister_on_sparrows, 26, "50 HP each, 4 a hit");
+                assert_eq!(hits.twister_on_sparrows, 10, "50 HP each, 12 a hit");
                 assert!(hits.by_recruits > 0, "a Recruit reached a vehicle");
             });
         },

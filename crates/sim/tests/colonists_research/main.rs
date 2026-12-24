@@ -248,10 +248,10 @@ fn energy_weapons_1_adds_1_to_a_lancers_hit_at_its_nearest_and_farthest_distance
     assert_eq!(hits, [1.0, 1.0, 2.0, 2.0]);
 }
 
-/// A Warden's torpedo deals 10 more with each level of Antimatter Generators (the blast's hits on the target, in the
+/// A Warden's torpedo deals 15 more with each level of Antimatter Generators (the blast's hits on the target, in the
 /// tick of the first one after each aim: a Recruitment Hall, which a few torpedoes do not kill), level by level.
 #[test]
-fn a_wardens_torpedo_gains_10_in_all_a_level() {
+fn a_wardens_torpedo_gains_15_in_all_a_level() {
     let mut totals = Vec::new();
     let mut t = colonists();
     let target = ObjectId(5);
@@ -282,10 +282,10 @@ fn a_wardens_torpedo_gains_10_in_all_a_level() {
         totals.push(hits.iter().filter(|h| h.0 == first).map(|h| h.1).sum::<f32>());
     }
     let gains: Vec<f32> = totals.windows(2).map(|w| w[1] - w[0]).collect();
-    assert!(gains.iter().all(|g| (g - 10.0).abs() < 0.01), "{totals:?}");
+    assert!(gains.iter().all(|g| (g - 15.0).abs() < 0.01), "{totals:?}");
 }
 
-/// A Warden made before Antimatter Generators 1 and one made after it hit alike, each torpedo 10 more than the
+/// A Warden made before Antimatter Generators 1 and one made after it hit alike, each torpedo 15 more than the
 /// level before: the research is read when the torpedo lands, not when its Warden was made.
 #[test]
 fn a_warden_made_before_antimatter_generators_1_hits_like_one_made_after() {

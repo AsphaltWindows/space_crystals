@@ -221,9 +221,13 @@ pub(crate) fn is_editable(
             let (w, h) = if orientation.swaps_axes() { (h, w) } else { (w, h) };
             region.footprint(o, w, h)
         }
-        (SpawnAt::Tile(o), Footprint::Silhouette { .. } | Footprint::Trapezoid { .. } | Footprint::Oval { .. }) => {
-            region.tile(o)
-        }
+        (
+            SpawnAt::Tile(o),
+            Footprint::Silhouette { .. }
+            | Footprint::Trapezoid { .. }
+            | Footprint::Oval { .. }
+            | Footprint::RoundedRect { .. },
+        ) => region.tile(o),
         (SpawnAt::Point(p), _) => region.point(p),
     }
 }
@@ -267,9 +271,13 @@ pub fn image_location(
             let origin = TilePos::new(corner(center(origin.x, w2), w), corner(center(origin.y, h2), h));
             (SpawnAt::Tile(origin), orientation)
         }
-        (SpawnAt::Tile(o), Footprint::Silhouette { .. } | Footprint::Trapezoid { .. } | Footprint::Oval { .. }) => {
-            (SpawnAt::Tile(m.tile(o)), orientation)
-        }
+        (
+            SpawnAt::Tile(o),
+            Footprint::Silhouette { .. }
+            | Footprint::Trapezoid { .. }
+            | Footprint::Oval { .. }
+            | Footprint::RoundedRect { .. },
+        ) => (SpawnAt::Tile(m.tile(o)), orientation),
         (SpawnAt::Point(p), _) => (SpawnAt::Point(m.point(p)), orientation),
     }
 }

@@ -92,7 +92,7 @@ fn with_mechanical_expertise_buy_mine_takes_53_frames_and_build_drone_107() {
     let pressed = t.sim().tick() + 1;
     t.at(pressed, P1, buy(&[6]));
     t.at(pressed, P1, buy(&[7]));
-    let bank = BANK - 25 - 50;
+    let bank = BANK - 15 - 50;
     let mut arrived = [None; 2];
     for _ in 0..400 {
         step_checked(&mut t);

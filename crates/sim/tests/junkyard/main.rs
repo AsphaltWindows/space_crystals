@@ -1,7 +1,7 @@
 //! The Junkyard and the Seeker (`factions/cults/structures/junkyard.md`, `factions/cults/units/seeker.md`): the
 //! Armory's pool path as data, whose trained vehicle is two
 //! Recruits and drives out of the doorway of side C on its FixedTurnRadiusMovement, one test binary:
-//! - `training`: Q needs two free Recruits of its kind, pays 60 Space Crystals and
+//! - `training`: Q needs two free Recruits of its kind, pays 100 Space Crystals and
 //!   reserves the two inside the longest; 160 ticks later the first comes out a Seeker, the second gone into it, and
 //!   drives to the rally point; ten Recruits queue five Seekers and a sixth is refused; X gives both Recruits and the
 //!   Space Crystals back; a Release lets a Recruit out as at the Airstrip; a right-click on it is a Recruit's Enter;
@@ -52,11 +52,11 @@ const SEEKER: ObjectKind = ObjectKind::Seeker;
 const JUNKYARD: ObjectKind = ObjectKind::Junkyard;
 
 /// `factions/cults/structures/junkyard.md > Placeholder stats`: the Seeker's price.
-const PRICE: u32 = 60;
+const PRICE: u32 = 100;
 const FRAMES: Tick = sc_sim::units::secs(5.0);
 
 /// The Seeker's MaxHP and ForwardMaxSpeed (`factions/cults/units/seeker.md > Placeholder stats`).
-const SEEKER_HP: f32 = 115.0;
+const SEEKER_HP: f32 = 100.0;
 const TOP: f32 = sc_sim::units::per_sec(288.0);
 /// Half the Seeker's 88 × 60 Silhouette (`factions/cults/units/seeker.md > Placeholder stats`): along its facing and
 /// across it.

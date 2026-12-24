@@ -74,9 +74,9 @@ fn each_level_adds_its_units_armour() {
     let tick = t.sim().tick() + 1;
     // Each unit, its base armour (`factions/cults/units/<unit>.md > Placeholder stats`) and its amount a level.
     let rows = [
-        (ObjectKind::Seeker, plus(1.0), plus(1.0)),
+        (ObjectKind::Seeker, plus(0.0), plus(1.0)),
         (ObjectKind::HandOfHeaven, plus(2.0), plus(1.0)),
-        (ObjectKind::PrayerMobile, plus(1.0), plus(1.0)),
+        (ObjectKind::PrayerMobile, plus(0.0), plus(1.0)),
         (ObjectKind::Bastion, plus(3.0), plus(1.0)),
         (ObjectKind::Sparrow, plus(0.0), plus(1.0)),
         (ObjectKind::Pilgrim, plus(2.0), plus(1.0)),

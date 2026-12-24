@@ -45,14 +45,14 @@ fn q_needs_two_free_recruits_of_its_kind_inside() {
     assert_eq!(bank(&t, P1), BANK - PRICE);
 }
 
-/// 60 Space Crystals and two Recruits make a Seeker, which leaves through C after 160 ticks
+/// 100 Space Crystals and two Recruits make a Seeker, which leaves through C after 160 ticks
 /// and drives to its rally point. Of three Recruits, Q reserves the two that entered first at once; 160 ticks of
 /// training, the command's tick counting as a producer's, and the first comes out into the doorway of side C as a
 /// Seeker, the same unit (`SimEvent::KindChanged`, no `Spawned`), half inside the middle of the side and facing out of
 /// it, while the second is gone into it. It drives to the rally point, at its ForwardMaxSpeed on the
 /// way.
 #[test]
-fn q_pays_60_and_two_recruits_come_out_a_seeker_160_ticks_later_toward_the_rally_point() {
+fn q_pays_100_and_two_recruits_come_out_a_seeker_160_ticks_later_toward_the_rally_point() {
     let (mut t, order) = filled(3);
     let start = t.sim().tick() + 1;
     t.at(start, P1, rally(&[CS], RALLY));
@@ -154,7 +154,7 @@ fn ten_recruits_queue_five_seekers_and_a_sixth_is_refused() {
 }
 
 #[test]
-fn x_gives_back_both_recruits_and_the_60_space_crystals() {
+fn x_gives_back_both_recruits_and_the_100_space_crystals() {
     let (mut t, order) = filled(4);
     let start = t.sim().tick() + 1;
     t.at(start, P1, train(&[CS], RecruitKind::Plain));

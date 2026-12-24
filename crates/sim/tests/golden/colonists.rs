@@ -995,8 +995,8 @@ const WARDEN_END: Tick = secs(112.5);
 /// The Warden (`factions/colonists/units/warden.md`): player 1, with a Heavy Portal (1), an Exophysics Engine (2), an
 /// Egress Node (3) and 500 Space Crystals set by a debug command, trains one in tick 3 and, once it is out, sends it in
 /// tick 840 east to within sight of player 2's units, then orders it in tick 1200 to attack the Dragonfly (4) and in
-/// tick 1800 the Peacekeeper (5): a torpedo shoots the aircraft down, and another kills the Peacekeeper. A Missile
-/// Turret (6) far off keeps player 2 in the game. At the end the Warden (7) stands and the two are destroyed. There is
+/// tick 1800 the Peacekeeper (5): its torpedoes hurt both. A Missile
+/// Turret (6) far off keeps player 2 in the game. At the end the Warden (7) is destroyed and the two are hurt. There is
 /// one Peacekeeper, not two: at 75 MaxHP (`systems/units.md > Infantry relationships > Toughness`) two of them outlast
 /// the torpedo's blast long enough to shoot the Warden down first, so the one is the least setup that keeps the point.
 pub(crate) fn warden() -> Game {
@@ -1050,13 +1050,16 @@ pub(crate) fn warden() -> Game {
             assert!(sim.outcome().is_none(), "tick {}: the game ended", sim.tick());
         },
         expect: |sim| {
-            assert_eq!(
-                sim.object(ObjectId(7)).map(|o| o.kind),
-                Some(Warden),
-                "the Warden stands"
+            assert!(
+                sim.object(ObjectId(7)).is_none(),
+                "the Warden, of 115 HP and 20 Shields, falls to the two"
             );
             for n in 4..=5 {
-                assert!(sim.object(ObjectId(n)).is_none(), "object {n} is destroyed");
+                let hp = sim.object(ObjectId(n)).and_then(|o| o.hp);
+                assert!(
+                    hp.is_some_and(|hp| hp > 0.0 && hp < 100.0),
+                    "object {n} is hurt, not destroyed: {hp:?}"
+                );
             }
         },
     }
@@ -1539,7 +1542,7 @@ pub(crate) fn carrier() -> Game {
                 assert_eq!(log.launched, launched);
                 assert_eq!(log.stopped, Some((vec![16], true, true)));
                 // The Raptor survives the first stream; the Carrier dies with no Talon aboard, so none is thrown out.
-                assert_eq!(sim.object(ObjectId(9)).and_then(|o| o.hp), Some(12.75), "the Raptor");
+                assert_eq!(sim.object(ObjectId(9)).and_then(|o| o.hp), Some(7.75), "the Raptor");
                 assert!(log.died.contains(&(5842, 14)), "the Carrier: {:?}", log.died);
                 assert!(log.thrown.is_empty(), "{:?}", log.thrown);
                 assert!(log.odd.is_empty(), "{:?}", log.odd);

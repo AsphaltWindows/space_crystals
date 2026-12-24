@@ -113,7 +113,7 @@ fn a_twister_buys_a_mine_in_five_seconds_for_nothing() {
     t.at(tick, P1, command);
     t.run(secs(5.0) + 2);
     assert_eq!(crystals(t.sim(), P1), 0);
-    assert_eq!(spent(t.sim(), P1), Some(Price::of_crystals(25)));
+    assert_eq!(spent(t.sim(), P1), Some(Price::of_crystals(15)));
     let stock = of_kind(t.sim(), ObjectKind::Twister).stock.expect("a stock");
     assert_eq!(stock.count, 3);
 }
@@ -131,7 +131,7 @@ fn the_would_be_spending_lists_the_bunker_and_the_mine() {
     t.at(tick, P1, mine);
     ticks_to_finish(&mut t);
     t.run(secs(5.0));
-    assert_eq!(spent(t.sim(), P1), Some(Price::of_crystals(125)));
+    assert_eq!(spent(t.sim(), P1), Some(Price::of_crystals(115)));
     assert_eq!(spent(t.sim(), P2), Some(Price::default()));
 }
 
@@ -143,7 +143,7 @@ fn a_cancelled_purchase_comes_off_the_would_be_spending_and_credits_nothing() {
     let tick = t.sim().tick() + 1;
     t.at(tick, P1, command);
     t.run(3);
-    assert_eq!(spent(t.sim(), P1), Some(Price::of_crystals(25)));
+    assert_eq!(spent(t.sim(), P1), Some(Price::of_crystals(15)));
     let command = twister(t.sim(), Ability::CancelPurchase);
     t.at(t.sim().tick() + 1, P1, command);
     t.run(2);
@@ -161,7 +161,7 @@ fn a_game_with_the_flag_off_pays_from_its_banks() {
     let tick = t.sim().tick() + 1;
     t.at(tick, P1, command);
     t.run(2);
-    assert_eq!(crystals(t.sim(), P1), 975);
+    assert_eq!(crystals(t.sim(), P1), 985);
     assert_eq!(spent(t.sim(), P1), None);
 }
 

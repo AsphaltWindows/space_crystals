@@ -26,17 +26,17 @@ pub(crate) const TORPEDOES: AttackAttrs = AttackAttrs {
     },
     damage: 100.0,
     range: 6.0,
-    min_range: 1.0,
-    projectile_speed: Some(per_sec(96.0)),
+    min_range: 2.0,
+    projectile_speed: Some(per_sec(728.0)),
     aim_ticks: secs(0.25),
     firing_ticks: secs(0.125),
-    cooldown_ticks: secs(0.25),
-    reload_ticks: secs(1.875),
+    cooldown_ticks: secs(0.5625),
+    reload_ticks: secs(0.5625),
     // `factions/colonists/units/warden.md`: Antimatter Generators
     // (`factions/colonists/structures/exophysics_engine.md > Research`).
     upgrade: Some(WeaponUpgrade {
         line: ResearchLine::AntimatterGenerators,
-        per_level: 10.0,
+        per_level: 15.0,
     }),
     ..AttackAttrs::BASE
 };
@@ -47,14 +47,15 @@ pub(crate) const WARDEN: ObjectDef = ObjectDef {
     name: "Warden",
     faction: Some(Faction::Colonists),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 64.0, h: 48.0 },
+    // Silhouette 112x80 su, a rectangle with rounded corners, its length along its facing.
+    footprint: Footprint::rounded_rect(112.0, 80.0, 16.0),
     selectable: true,
     destructible: true,
     groupable: true,
-    sight_range: 8.0,
-    max_hp: Some(180.0),
-    max_shields: Some(120.0),
-    armor: Armor { point: 1.0 },
+    sight_range: 7.0,
+    max_hp: Some(115.0),
+    max_shields: Some(20.0),
+    armor: Armor { point: 0.0 },
     // `factions/colonists/units/warden.md`: Adaptive Plating (`factions/colonists/structures/structural_analyzer.md >
     // Research`).
     armor_upgrade: Some(ArmorUpgrade {
@@ -67,15 +68,15 @@ pub(crate) const WARDEN: ObjectDef = ObjectDef {
         // UnitBaseAttributes[HoverVehicle], the Warden's: much slower turning, more thrust and drag than the Lancer.
         movement: MovementAttrs::Drag {
             forward_acceleration: per_sec2(512.0),
-            omni_directional_acceleration: per_sec2(204.8),
-            drag_ratio: per_sec(6.4),
-            turn_rate: per_sec(128.0 * PI / 180.0),
+            omni_directional_acceleration: per_sec2(128.0),
+            drag_ratio: per_sec(4.0),
+            turn_rate: per_sec(90.0 * PI / 180.0),
         },
         rugged_terrain_defense_bonus: None,
         // `factions/colonists/units/warden.md > TurretAttributes`.
         turret: Some(TurretAttrs {
             turn_angle: 2.0 * PI,
-            turn_rate: per_sec(128.0 * PI / 180.0),
+            turn_rate: per_sec(180.0 * PI / 180.0),
         }),
         attack: Some(TORPEDOES),
         beacon_capacity_cost: Some(3),
@@ -88,7 +89,7 @@ pub(crate) const WARDEN: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Warden,
     cost: 175,
-    frames: secs(25.0),
+    frames: secs(20.0),
     requires: &[ObjectKind::ExophysicsEngine],
     supplies: 0,
     flux: 0,
@@ -100,26 +101,27 @@ mod tests {
 
     use super::*;
 
-    /// The placeholder stats: a HoverVehicle, 64x48, 180 HP and 120 Shields, armour 1/1, sight 8, 3 Beacon Capacity;
-    /// a 360° turret at 8° a frame; torpedoes at air and ground; the Heavy Portal's recipe.
+    /// The placeholder stats: a HoverVehicle, 112x80 with rounded corners, 115 HP and 20 Shields, no armour, sight 7, 3
+    /// Beacon Capacity; a top speed of 160 su/s; a 360° turret at 180° a second; torpedoes at air and ground; the
+    /// Heavy Portal's recipe.
     #[test]
     fn the_warden_follows_the_design() {
         let def = ObjectKind::Warden.def();
         assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
-        assert_eq!(def.silhouette(), Some(Vec2::new(64.0, 48.0)));
+        assert_eq!(def.silhouette(), Some(Vec2::new(112.0, 80.0)));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
-            (Some(180.0), Some(120.0), Armor { point: 1.0 }, 8.0)
+            (Some(115.0), Some(20.0), Armor { point: 0.0 }, 7.0)
         );
         let unit = def.unit.as_ref().unwrap();
         assert_eq!(
             (unit.base, unit.beacon_capacity_cost),
             (UnitBase::HoverVehicle, Some(3))
         );
-        assert!((unit.movement.max_speed() - 3.5).abs() < 1e-4);
+        assert!((unit.movement.max_speed() - 5.0).abs() < 1e-4);
         let turret = unit.turret.expect("its turret");
         assert!((turret.turn_angle - 2.0 * PI).abs() < 1e-6, "360°");
-        assert!((turret.turn_rate.to_degrees() - 4.0).abs() < 1e-4);
+        assert!((turret.turn_rate.to_degrees() - 5.625).abs() < 1e-4);
         assert!(unit.second_attack.is_none(), "one weapon");
         let torpedoes = unit.attack.expect("its torpedoes");
         assert_eq!(torpedoes.target_domain, TargetDomain::Universal);
@@ -132,7 +134,7 @@ mod tests {
         ));
         assert_eq!(
             (torpedoes.damage, torpedoes.range, torpedoes.min_range),
-            (100.0, 6.0, 1.0)
+            (100.0, 6.0, 2.0)
         );
         let heavy = ObjectKind::HeavyPortal.def().structure.as_ref().unwrap();
         assert_eq!(

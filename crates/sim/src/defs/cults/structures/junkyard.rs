@@ -39,7 +39,7 @@ pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
             recipes: &[
                 Recipe {
                     kind: ObjectKind::Seeker,
-                    cost: 60,
+                    cost: 100,
                     frames: secs(5.0),
                     requires: &[],
                     supplies: 0,
@@ -61,7 +61,7 @@ pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
                 Recipe {
                     kind: ObjectKind::PrayerMobile,
                     cost: 125,
-                    frames: secs(25.0),
+                    frames: secs(5.0),
                     requires: &[ObjectKind::Temple],
                     supplies: 0,
                     flux: 0,
@@ -124,8 +124,8 @@ mod tests {
 
     /// 3×3, ABAC, MaxHP 450, PointArmor 1, SightRange 4, not Groupable,
     /// behind an Armory. Its pool: Recruits walk in at side B and come out of side C, 10 of them,
-    /// reserved ones counted. It trains the Seeker of two Recruits for 60 Space Crystals in 160 frames, the
-    /// Hand of Heaven of three for 150 in 960 and the Prayer-mobile of two for 125 in 800 once a Temple
+    /// reserved ones counted. It trains the Seeker of two Recruits for 100 Space Crystals in 160 frames, the
+    /// Hand of Heaven of three for 150 in 960 and the Prayer-mobile of two for 125 in 160 once a Temple
     /// stands, and the Bastion of four for 250 in 960 once a Grease Pit stands, in that order, out of side C. Recruits
     /// build it from outside for 200 Space Crystals in 1280 frames with one of them, from 10% HP.
     #[test]
@@ -141,7 +141,7 @@ mod tests {
             [
                 Recipe {
                     kind: ObjectKind::Seeker,
-                    cost: 60,
+                    cost: 100,
                     frames: 160,
                     requires: &[],
                     supplies: 0,
@@ -158,7 +158,7 @@ mod tests {
                 Recipe {
                     kind: ObjectKind::PrayerMobile,
                     cost: 125,
-                    frames: 800,
+                    frames: 160,
                     requires: &[ObjectKind::Temple],
                     supplies: 0,
                     flux: 0,

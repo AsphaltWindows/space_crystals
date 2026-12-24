@@ -325,8 +325,8 @@ fn a_laser_batterys_energy_line_is_its_battery() {
     assert_eq!(panel(t.sim(), P1, 1).body[2], "Battery 100 / 100");
 }
 
-/// The light vehicles' HP shows in their panels (`systems/units.md > Light vehicle relationships`): a Raptor 130, a
-/// Seeker 115, an Assault Bike 85, and a Lancer 80 HP and 20 Shields.
+/// The light vehicles' HP shows in their panels (`systems/units.md > Light vehicle relationships`): a Raptor 125, a
+/// Seeker 100, an Assault Bike 85, a Lancer 80 HP and 20 Shields, and a Warden 115 HP and 20 Shields.
 #[test]
 fn the_light_vehicles_show_their_hp_and_a_lancer_its_shields() {
     let t = ScenarioBuilder::new(&vec![".".repeat(16); 8].join("\n"))
@@ -339,12 +339,16 @@ fn the_light_vehicles_show_their_hp_and_a_lancer_its_shields() {
             SpawnAt::Point(Vec2::new(400.0, 160.0)),
         )
         .spawn(ObjectKind::Lancer, Some(P1), SpawnAt::Point(Vec2::new(500.0, 160.0)))
+        .spawn(ObjectKind::Warden, Some(P1), SpawnAt::Point(Vec2::new(600.0, 160.0)))
         .start();
     let body = |id: u32| panel(t.sim(), P1, id).body;
-    assert!(body(1).contains(&"HP 130 / 130".to_string()), "{:?}", body(1));
-    assert!(body(2).contains(&"HP 115 / 115".to_string()), "{:?}", body(2));
+    assert!(body(1).contains(&"HP 125 / 125".to_string()), "{:?}", body(1));
+    assert!(body(2).contains(&"HP 100 / 100".to_string()), "{:?}", body(2));
     assert!(body(3).contains(&"HP 85 / 85".to_string()), "{:?}", body(3));
     let lancer = body(4);
     assert!(lancer.contains(&"HP 80 / 80".to_string()), "{lancer:?}");
     assert!(lancer.contains(&"Shields 20 / 20".to_string()), "{lancer:?}");
+    let warden = body(5);
+    assert!(warden.contains(&"HP 115 / 115".to_string()), "{warden:?}");
+    assert!(warden.contains(&"Shields 20 / 20".to_string()), "{warden:?}");
 }

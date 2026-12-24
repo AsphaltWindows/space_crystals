@@ -172,7 +172,7 @@ fn the_factory_trains_the_raptor_and_the_twister_and_e_and_r_behind_advanced_mec
         Some(&(P1, vec![FACTORY], ProductionCommand::Train(TWISTER)))
     );
     updates(&mut app, 2);
-    assert_eq!(resources(&app), (775, 0), "a Twister's 125 and its Supply");
+    assert_eq!(resources(&app), (750, 0), "a Twister's 150 and its Supply");
     assert_eq!(production_of(&app, FACTORY).queue.len(), 2);
     assert_eq!(shown_in(&mut app, slot(0, 1)), Some((c(Train(TWISTER)), Disabled)));
 }
@@ -313,7 +313,7 @@ fn a_twisters_attack_on_a_peacekeeper_is_an_invalid_target() {
 #[test]
 fn beside_a_raptor_a_twisters_attack_on_a_peacekeeper_follows_it() {
     let mut app = factory_game(1000, 0);
-    let raptor = spawn(&mut app, RAPTOR, Some(P1), Vec2::new(1460.0, 1100.0));
+    let raptor = spawn(&mut app, RAPTOR, Some(P1), Vec2::new(1530.0, 1100.0));
     select_units(&mut app, &[TWISTER_ID, raptor]);
     tap(&mut app, &[], KeyA);
     assert_eq!(interface(&app), InterfaceState::awaiting(PanelCommand::Attack));

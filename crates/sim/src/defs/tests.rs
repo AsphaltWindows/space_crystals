@@ -154,12 +154,15 @@ fn defs_are_consistent() {
                     "{name}: only units and mines have silhouettes"
                 );
             }
-            footprint @ (Footprint::Trapezoid { .. } | Footprint::Oval { .. }) => {
+            footprint @ (Footprint::Trapezoid { .. } | Footprint::Oval { .. } | Footprint::RoundedRect { .. }) => {
                 let built = match footprint {
                     Footprint::Trapezoid {
                         length, front, rear, ..
                     } => Footprint::trapezoid(length, front, rear),
                     Footprint::Oval { length, width, .. } => Footprint::oval(length, width),
+                    Footprint::RoundedRect {
+                        length, width, radius, ..
+                    } => Footprint::rounded_rect(length, width, radius),
                     _ => unreachable!(),
                 };
                 assert_eq!(footprint, built, "{name}: its vertices aren't its builder's");
@@ -722,4 +725,41 @@ fn the_old_names_of_the_renamed_cults_buildings_still_load() {
     assert_eq!(old, [ObjectKind::Junkyard, ObjectKind::GreasePit]);
     let new = ::serde_json::to_string(&old).expect("kinds serialize");
     assert_eq!(new, r#"["Junkyard","GreasePit"]"#);
+}
+
+/// A rounded rectangle's outline (`systems/units.md > Unit > Silhouette`): 28 vertices, its extents the length and the
+/// width, each corner's vertices on a circle of the radius about the corner's centre, and the Warden's collision
+/// outline that of its def.
+#[test]
+fn a_rounded_rectangle_s_outline_is_the_rounded_rectangle() {
+    let Footprint::RoundedRect { outline, .. } = Footprint::rounded_rect(112.0, 80.0, 16.0) else {
+        panic!("a rounded rectangle");
+    };
+    assert_eq!(outline.len(), ROUNDED_RECT_VERTICES);
+    let (max, min) = (
+        outline.iter().fold(Vec2::MIN, |m, v| m.max(*v)),
+        outline.iter().fold(Vec2::MAX, |m, v| m.min(*v)),
+    );
+    assert!((max - Vec2::new(56.0, 40.0)).abs().max_element() < 1e-4, "{max}");
+    assert!((min + Vec2::new(56.0, 40.0)).abs().max_element() < 1e-4, "{min}");
+    for (k, v) in outline.iter().enumerate() {
+        let centre =
+            Vec2::new(40.0, 24.0) * Vec2::new(if v.x >= 0.0 { 1.0 } else { -1.0 }, if v.y >= 0.0 { 1.0 } else { -1.0 });
+        assert!(
+            ((*v - centre).length() - 16.0).abs() < 1e-3,
+            "vertex {k} {v} is off its arc"
+        );
+    }
+    // Counter-clockwise: a positive signed area, smaller than the box's and larger than the inscribed oval's.
+    let area: f32 = (0..outline.len())
+        .map(|k| outline[k].perp_dot(outline[(k + 1) % outline.len()]) / 2.0)
+        .sum();
+    assert!(
+        area > 0.0 && area < 112.0 * 80.0 && area > 112.0 * 80.0 * 0.95,
+        "{area}"
+    );
+    let warden = ObjectKind::Warden.def();
+    assert_eq!(warden.outline(), Some(&outline[..]));
+    assert_eq!(warden.silhouette(), Some(Vec2::new(112.0, 80.0)));
+    assert!(warden.silhouette_turns());
 }

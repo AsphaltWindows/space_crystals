@@ -27,7 +27,7 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
     destructible: true,
     groupable: true,
     sight_range: 7.0,
-    max_hp: Some(130.0),
+    max_hp: Some(125.0),
     armor: Armor { point: 1.0 },
     armor_upgrade: super::plating(1.0),
     needs_flat_ground: false,
@@ -90,7 +90,7 @@ mod tests {
     use super::super::cycle;
     use super::*;
 
-    /// The placeholder stats: a WheeledVehicle, 96×52, MaxHP 130, armour 1/1, SightRange 7, Unit Control 2; up to 9 su
+    /// The placeholder stats: a WheeledVehicle, 96×52, MaxHP 125, armour 1/1, SightRange 7, Unit Control 2; up to 9 su
     /// a tick (288 su/s) on a 112 su turn radius; a 60° turret turning 15° a tick (480°/s); a homing missile at
     /// ground and air bursting over 24 su, 30 damage up to 5 grid units at 22.75 su a tick (728 su/s), one every 56
     /// ticks (12 + 4 + 8 + 32). Its Factory entry, 175 Space Crystals and 480 ticks, is live.
@@ -101,7 +101,7 @@ mod tests {
             "Raptor",
             (96.0, 52.0),
             UnitBase::WheeledVehicle,
-            130.0,
+            125.0,
             1.0,
             7.0,
             2,

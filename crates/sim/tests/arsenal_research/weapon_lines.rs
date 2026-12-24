@@ -200,13 +200,13 @@ fn volley(t: &mut TestSim, row: u32) -> (f32, f32, f32) {
     (gun, mine, blast)
 }
 
-/// The Twister's machine gun rises by 1 at Barrel Weapons 1 (4 to 5), while its mines and the Drone Operator's drones
+/// The Twister's machine gun rises by 1 at Barrel Weapons 1 (12 to 13), while its mines and the Drone Operator's drones
 /// stay as they were: neither follows a line (`factions/gdo/structures/arsenal.md > Research > Not upgraded here`).
 #[test]
 fn the_twisters_machine_gun_rises_by_1_but_mines_and_drones_stay() {
     let (mut t, arsenal) = powered(0);
     let (gun, mine, drone) = volley(&mut t, 0);
-    assert_eq!(gun, 4.0, "the machine gun");
+    assert_eq!(gun, 12.0, "the machine gun");
     assert!(mine > 0.0 && drone > 0.0, "{mine} {drone}");
     research_level(&mut t, arsenal, BW1);
     let (gun_after, mine_after, drone_after) = volley(&mut t, 1);

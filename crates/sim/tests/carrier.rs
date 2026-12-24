@@ -13,7 +13,7 @@ use sc_sim::{
 };
 
 use ObjectKind::{
-    Barracks, BioPortal, Carrier, EgressNode, Generator, NavigationSpire, Peacekeeper, PrayerMobile, SabreLegionnaire,
+    Barracks, BioPortal, Carrier, EgressNode, Generator, HandOfHeaven, NavigationSpire, Peacekeeper, SabreLegionnaire,
     ShieldBattery, StarPortal, SupplyChopper, Talon,
 };
 
@@ -141,7 +141,7 @@ fn loaded(n: u32, extra: impl FnOnce(ScenarioBuilder) -> ScenarioBuilder) -> Tes
 /// [`loaded`] with player 2's Prayer Mobile at (1450, 640), which player 1 sees (one that outlasts a stream's
 /// Attacks), its id returned.
 fn facing_an_enemy(n: u32) -> (TestSim, ObjectId) {
-    let t = loaded(n, |b| b.spawn(PrayerMobile, Some(P2), point(1450.0, 640.0)));
+    let t = loaded(n, |b| b.spawn(HandOfHeaven, Some(P2), point(1450.0, 640.0)));
     let enemy = id(2 + n);
     assert!(t.sim().is_visible(P1, t.sim().object(enemy).unwrap()));
     (t, enemy)

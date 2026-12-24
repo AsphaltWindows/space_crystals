@@ -81,8 +81,12 @@ fn an_objects_shape_is_its_footprint_or_its_silhouette() {
     );
 }
 
-/// A 56x40 Silhouette (the Prayer Mobile's) at `centre`, facing `degrees`.
+/// A 56x40 Silhouette (a Prayer Mobile given that size, for the geometry's numbers) at `centre`, facing `degrees`.
 fn prayer_mobile(centre: Vec2, degrees: f32) -> Shape {
+    let _size = crate::defs::test_defs::TestDef::set(crate::defs::ObjectDef {
+        footprint: Footprint::Silhouette { w: 56.0, h: 40.0 },
+        ..ObjectKind::PrayerMobile.def().clone()
+    });
     Shape::silhouette(ObjectKind::PrayerMobile, centre, math::degrees_to_radians(degrees))
 }
 

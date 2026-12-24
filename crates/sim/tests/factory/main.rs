@@ -7,7 +7,7 @@
 //!   and the Industrial Powerplant behind Advanced Mechanics, each refused without its TechPrerequisite, at its cost
 //!   and time; the Powerplant's +60 counts in the Power summary;
 //! - `production`: the Factory trains the Raptor for 175 Space Crystals in 480 frames and the Twister for 125 and a
-//!   Supply in 320, Unit Control 2 each, reserved as production starts; with no Supply the Twister is refused;
+//!   Supply in 480, Unit Control 2 and 3, reserved as production starts; with no Supply the Twister is refused;
 //! - `exit`: a Factory starts with its rally point 3 grid units out of side B, however it is turned; five
 //!   Raptors queued with no orders come out of side B one by one, facing out, their boxes turned with them, never
 //!   overlapping, and drive off to the rally point, the doorway never stalling;
@@ -52,8 +52,8 @@ const RAPTOR_HALF: Vec2 = Vec2::new(48.0, 26.0);
 /// the Twister's (125 Space Crystals, 20 s, a placeholder), and its 1 Supply.
 const RAPTOR_PRICE: u32 = 175;
 const RAPTOR_FRAMES: Tick = 480;
-const TWISTER_PRICE: u32 = 125;
-const TWISTER_FRAMES: Tick = 640;
+const TWISTER_PRICE: u32 = 150;
+const TWISTER_FRAMES: Tick = 480;
 
 /// 3 grid units (`core/entities.md > Entrance and exit > Exit Doorway` point 7, a placeholder distance), space units.
 const RALLY_OUT: f32 = 3.0 * 64.0;

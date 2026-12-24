@@ -25,8 +25,8 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
     destructible: true,
     groupable: true,
     sight_range: 8.0,
-    max_hp: Some(115.0),
-    armor: Armor { point: 1.0 },
+    max_hp: Some(100.0),
+    armor: Armor { point: 0.0 },
     // `factions/cults/structures/grease_pit.md > Welded Armor`.
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::WeldedArmor,
@@ -96,10 +96,10 @@ mod tests {
             ("Seeker", Category::Unit, Some(Faction::Cults))
         );
         assert_eq!(def.silhouette(), Some(Vec2::new(88.0, 60.0)), "length x width");
-        let one = Armor { point: 1.0 };
+        let none = Armor { point: 0.0 };
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
-            (Some(115.0), None, one, 8.0)
+            (Some(100.0), None, none, 8.0)
         );
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, true));
         let unit = def.unit.as_ref().unwrap();

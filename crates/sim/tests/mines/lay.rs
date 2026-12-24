@@ -42,7 +42,7 @@ fn the_twister_drives_to_the_point_stops_and_lays_a_mine() {
 }
 
 /// Three queued Lay Mines empty the stock, and a fourth is refused (`Reject::StockEmpty`); one queued past the stock
-/// ends with no lay. Then F three times in one tick, from none: 25 Space Crystals each, paid at the presses, and the
+/// ends with no lay. Then F three times in one tick, from none: 15 Space Crystals each, paid at the presses, and the
 /// mines come 160, 320 and 480 frames on (5, 10 and 15 s), one after another; a fourth press is refused
 /// (`Reject::StockFull`).
 #[test]
@@ -63,7 +63,7 @@ fn three_presses_from_none_buy_three_mines_one_after_another() {
         t.at(pressed, P1, buy(&[1]));
     }
     t.step();
-    assert_eq!(crystals(t.sim()), before - 75, "paid at the presses");
+    assert_eq!(crystals(t.sim()), before - 45, "paid at the presses");
     assert_eq!(gate(t.sim(), P1, buy(&[1])), Err(Reject::StockFull(MINE)));
     let mut arrived = Vec::new();
     for _ in 0..520 {
@@ -206,8 +206,8 @@ fn a_twister_with_no_mine_left_takes_no_part() {
     assert_eq!((stock(t.sim(), 1).count, stock(t.sim(), 2).count), (2, 2));
 }
 
-/// From none, F three times pays 75 Space Crystals; V gives 25 back, two purchases left; the Twister removed
-/// mid-purchase refunds the other 50 (`systems/mechanics/spawned_objects.md > Stock and purchase`). V with nothing
+/// From none, F three times pays 45 Space Crystals; V gives 15 back, two purchases left; the Twister removed
+/// mid-purchase refunds the other 30 (`systems/mechanics/spawned_objects.md > Stock and purchase`). V with nothing
 /// bought is refused (`Reject::NothingQueued`).
 #[test]
 fn cancel_and_death_refund_the_queued_mines() {
@@ -225,13 +225,13 @@ fn cancel_and_death_refund_the_queued_mines() {
         t.at(pressed, P1, buy(&[1]));
     }
     t.step();
-    assert_eq!(crystals(t.sim()), before - 75, "paid at the presses");
+    assert_eq!(crystals(t.sim()), before - 45, "paid at the presses");
     next(&mut t, P1, cancel(&[1]));
-    assert_eq!(crystals(t.sim()), before - 50, "25 back");
+    assert_eq!(crystals(t.sim()), before - 30, "15 back");
     let left = stock(t.sim(), 1);
     assert!(left.buying.is_some() && left.queued == 1, "two left: {left:?}");
 
     next(&mut t, P1, Command::Debug(DebugCommand::Remove { id: id(1) }));
     assert!(t.sim().object(id(1)).is_none());
-    assert_eq!(crystals(t.sim()), before, "the other 50 back");
+    assert_eq!(crystals(t.sim()), before, "the other 30 back");
 }

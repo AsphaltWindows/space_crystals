@@ -31,11 +31,11 @@ fn grant(t: &mut TestSim, tech: Tech) {
     assert!(techs(t).contains(&tech));
 }
 
-/// A mine laid before the research reads 12 / 12 and takes 13 of a Psion's 25; Advanced Minelaying completes, and it
-/// reads 16 / 16 and takes 9. A Psion's strike sets the mine off, so the second reading is on a second mine,
+/// A mine laid before the research reads 8 / 8 and takes 17 of a Psion's 25; Advanced Minelaying completes, and it
+/// reads 12 / 12 and takes 13. A Psion's strike sets the mine off, so the second reading is on a second mine,
 /// laid before the research too.
 #[test]
-fn advanced_minelaying_raises_a_laid_mines_armour_to_16_and_16() {
+fn advanced_minelaying_raises_a_laid_mines_armour_to_12_and_12() {
     let mut t = started(gdo());
     let mine = mine_in_sight(&mut t);
     let other = spawn(
@@ -44,15 +44,15 @@ fn advanced_minelaying_raises_a_laid_mines_armour_to_16_and_16() {
         P1,
         SpawnAt::Point(Vec2::new(MINE_AT.x, MINE_AT.y + 170.0)),
     );
-    assert_eq!(armor(&t, mine), Armor { point: 12.0 });
-    assert_eq!(next_hit(&mut t, ObjectKind::Psion, mine), 13.0);
+    assert_eq!(armor(&t, mine), Armor { point: 8.0 });
+    assert_eq!(next_hit(&mut t, ObjectKind::Psion, mine), 17.0);
 
     grant(&mut t, MINELAYING);
-    assert_eq!(armor(&t, other), Armor { point: 16.0 });
-    assert_eq!(next_hit(&mut t, ObjectKind::Psion, other), 9.0);
+    assert_eq!(armor(&t, other), Armor { point: 12.0 });
+    assert_eq!(next_hit(&mut t, ObjectKind::Psion, other), 13.0);
 }
 
-/// A defeated player's mine turns neutral and keeps Advanced Minelaying's armour, 16 / 16.
+/// A defeated player's mine turns neutral and keeps Advanced Minelaying's armour, 12 / 12.
 #[test]
 fn a_defeated_players_neutral_mine_keeps_its_armour() {
     // A third player's Generator keeps the game going when player 1 is defeated (so far from the others that it takes
@@ -82,7 +82,7 @@ fn a_defeated_players_neutral_mine_keeps_its_armour() {
         "neutral, keeping its research"
     );
     assert_eq!(t.sim().outcome(), None, "the game goes on");
-    assert_eq!(armor(&t, mine), Armor { point: 16.0 });
+    assert_eq!(armor(&t, mine), Armor { point: 12.0 });
 }
 
 /// A Twister of player 1's, with Advanced Minelaying granted after it is on the map if `researched`, is ordered to lay

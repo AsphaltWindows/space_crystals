@@ -106,16 +106,16 @@ fn a_trapezoid_is_measured_by_its_slanted_sides() {
     }
 }
 
-/// `systems/combat.md > AoEDamage`: a blast meets a turned vehicle where it lies, not its box. A Seeker (88 by 60 su)
-/// facing 45° reaches 30 su square to its facing, and its box's corner there 74 (its box is (44 + 30) / √2 each way
-/// from its centre). A grenade (radius 40) 72 su from its centre that way is 42 from its side: it misses the Seeker,
+/// `systems/combat.md > AoEDamage`: a blast meets a turned vehicle where it lies, not its box. A Twister (104 by 60 su)
+/// facing 45° reaches 30 su square to its facing, and its box's corner there 82 (its box is (52 + 30) / √2 each way
+/// from its centre). A grenade (radius 40) 72 su from its centre that way is 42 from its side: it misses the Twister,
 /// though its centre is inside its box. One 68 su away covers the segment its side cuts off, 40² acos(38 / 40) −
-/// 38 √(40² − 38²) = 33.48 su², its chord 12.5 su either way along the side, well within its 44 su half length: its
+/// 38 √(40² − 38²) = 33.48 su², its chord 12.5 su either way along the side, well within its 52 su half length: its
 /// share 100 × 33.48 / (π 40²), its armour 1 × 33.48 / 576.
 #[test]
 fn a_blast_meets_a_turned_vehicle_where_it_lies() {
     let centre = Vec2::new(300.0, 300.0);
-    let mut seeker = object(1, ObjectKind::Seeker, Some(PlayerId(1)), centre);
+    let mut seeker = object(1, ObjectKind::Twister, Some(PlayerId(1)), centre);
     seeker.facing = PI / 4.0;
     let across = -math::facing_vector(PI / 4.0).perp();
     let seekers = objects([seeker]);
@@ -210,11 +210,11 @@ fn a_centred_missile_and_grenade_take_each_light_vehicle_s_share_of_its_overlap(
 
 /// `systems/units.md > FullArmor`: a blast over the whole of a light vehicle meets its PointArmor for each 576 su² of
 /// its Silhouette ([`LIGHT_INFANTRY_AREA`], the sim's light infantry square; the design's about-figures, against its
-/// 27 su circle, are within 1% of these). A Seeker's 88 × 60 meets `5280 / 576 = 9.17` of its PointArmor 1; a
+/// 27 su circle, are within 1% of these). A Twister's 104 × 60 meets `6240 / 576 = 10.83` of its PointArmor 1; a
 /// Raptor's 96 × 52, with one level of Vehicle Plating, `2 × 4992 / 576 = 17.33` of its PointArmor 2 (its corners are
 /// 54.6 su off its centre, inside the blast's 64).
 #[test]
-fn a_blast_over_a_whole_seeker_or_plated_raptor_meets_its_full_armor() {
+fn a_blast_over_a_whole_twister_or_plated_raptor_meets_its_full_armor() {
     let at = Vec2::new(300.0, 300.0);
     let blast = Blast {
         attacker: ObjectId(99),
@@ -226,7 +226,7 @@ fn a_blast_over_a_whole_seeker_or_plated_raptor_meets_its_full_armor() {
     let plating = ObjectKind::Raptor.def().armor_upgrade.expect("Vehicle Plating");
     let plated = Research::at_lines(LineLevels::NONE.with(plating.line, 1));
     for (kind, research, armor, design) in [
-        (ObjectKind::Seeker, Research::NONE, 5280.0 / 576.0, 9.22),
+        (ObjectKind::Twister, Research::NONE, 6240.0 / 576.0, 10.9),
         (ObjectKind::Raptor, plated, 2.0 * 4992.0 / 576.0, 17.4),
     ] {
         let map = Map::new(16, 16);

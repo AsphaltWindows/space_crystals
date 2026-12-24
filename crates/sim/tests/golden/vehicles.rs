@@ -53,7 +53,7 @@ thread_local! {
 }
 
 /// Player 1 plays the Cults, player 2 the Syndicate, with debug commands on: a debug command gives player 1 the two
-/// Seekers' 150 Space Crystals, so that the game is about the Seekers, not about gathering. Player 2's Militants, the
+/// Seekers' 250 Space Crystals, so that the game is about the Seekers, not about gathering. Player 2's Militants, the
 /// Cults' infantry, stand with its Guard, spawned for the game.
 fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
     let mut scenario = builder.config(SimConfig::DEBUG).build();
@@ -63,8 +63,8 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 }
 
 /// Player 1's four Recruits (ids 2–5) go into its Junkyard (id 1) in tick 1; at [`TRAIN`] it sets its rally point west
-/// of it and queues two Seekers (`factions/cults/structures/junkyard.md > Placeholder stats`: 2 Recruits, 60 Space
-/// Crystals, 160 frames each), 120 of its 150 Space Crystals, each of the two Recruits inside the longest of those
+/// of it and queues two Seekers (`factions/cults/structures/junkyard.md > Placeholder stats`: 2 Recruits, 100 Space
+/// Crystals, 160 frames each), 200 of its 250 Space Crystals, each of the two Recruits inside the longest of those
 /// left. Each comes out at its tick of [`OUT`], the first of its two Recruits, half inside the middle of side C and
 /// facing out of it, and drives to the rally point. At [`ATTACK`] the two AttackMove onto player 2's Militants (ids 6,
 /// 7) and the Guard (id 8) behind them: they kill the two Militants and the Guard. Until [`TRAIN`] the Junkyard has the
@@ -92,7 +92,7 @@ pub(crate) fn cults_vehicles() -> Game {
         player: P1,
         command: Command::Debug(DebugCommand::SetResources {
             player: P1,
-            crystals: 150,
+            crystals: 250,
             supplies: 0,
             alloys: 0,
             essence: 0,
@@ -127,8 +127,8 @@ pub(crate) fn cults_vehicles() -> Game {
                 assert_eq!(inside.len(), RECRUITS.len(), "all went in");
                 assert_eq!(
                     sim.player(P1).map(|p| p.crystals),
-                    Some(30),
-                    "paid (150 less the two Seekers' 120)"
+                    Some(50),
+                    "paid (250 less the two Seekers' 200)"
                 );
                 INSIDE.set(inside);
             }

@@ -48,7 +48,7 @@ fn it_fires_at_a_militant_while_driving_past() {
                 assert_eq!(damage, 5.0, "no armour");
                 assert!(t.mover(seeker.0).momentum.length() > 1.0, "tick {tick}: on the move");
             } else if (by, target) == (militant, seeker) {
-                let multiplier = damage / 3.0;
+                let multiplier = damage / 4.0;
                 let sides = [DIRECTIONAL_FRONT, DIRECTIONAL_SIDE, DIRECTIONAL_REAR];
                 assert!(sides.iter().any(|&m| near(m, multiplier, 1e-6)), "{damage}");
             }
@@ -116,8 +116,8 @@ fn first_hit_from(side: f32) -> f32 {
 
 /// Rear hits do more than frontal ones. `systems/units.md > WheeledVehicle`: DirectionalArmor
 /// true, so a hit from within 45° of its facing takes ×0.75, one from within 45° of behind it ×1.25, one from its side
-/// ×1 (`systems/combat.md > DirectionalArmor`), after its PointArmor of 1: of a Militant's 4 damage, 2.25 from the
-/// front, 3 from the side and 3.75 from behind.
+/// ×1 (`systems/combat.md > DirectionalArmor`), with no PointArmor: of a Militant's 4 damage, 3 from the
+/// front, 4 from the side and 5 from behind.
 #[test]
 fn rear_hits_do_more_than_frontal_ones() {
     let unit = SEEKER.def().unit.as_ref().expect("a unit");
@@ -137,7 +137,7 @@ fn rear_hits_do_more_than_frontal_ones() {
         first_hit_from(math::PI / 2.0),
         first_hit_from(math::PI),
     );
-    assert_eq!((front, side, rear), (2.25, 3.0, 3.75));
+    assert_eq!((front, side, rear), (3.0, 4.0, 5.0));
     assert!(front < side && side < rear);
 }
 

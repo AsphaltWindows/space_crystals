@@ -15,12 +15,12 @@ fn unit_control(t: &TestSim) -> u32 {
     cap.used
 }
 
-/// Raptor 175 Space Crystals and 480 frames, Twister 125 Space Crystals and 320 frames and 1 Supply: a Raptor and a
-/// Twister queued in tick 2 take 300 Space Crystals and the Supply at once; the Raptor, first, is in production at
+/// Raptor 175 Space Crystals and 480 frames, Twister 150 Space Crystals and 480 frames and 1 Supply: a Raptor and a
+/// Twister queued in tick 2 take 325 Space Crystals and the Supply at once; the Raptor, first, is in production at
 /// once, its Unit Control 2 reserved from that tick (`Sim::army_cap`), the Twister's not yet. The Raptor comes out at
 /// the end of tick 481, 480 frames with the command's own tick the first (`docs/architecture/economy.md > Economy >
-/// Recipe timing`); the Twister starts in the next tick, its 2 reserved then, and comes out 320 frames later. Both are
-/// player 1's, each 2 of the 4 then in use.
+/// Recipe timing`); the Twister starts in the next tick, its 3 reserved then, and comes out 480 frames later. Both are
+/// player 1's, the Raptor's 2 and the Twister's 3 of the 4 then in use.
 #[test]
 fn the_factory_trains_both_vehicles_at_their_cost_and_time_unit_control_reserved_at_the_start() {
     let mut t = works(1);
@@ -41,7 +41,7 @@ fn the_factory_trains_both_vehicles_at_their_cost_and_time_unit_control_reserved
     t.step();
     let status = t.sim().production_status(WORKS).expect("in production");
     assert_eq!(status.entry.unit(), Some(TWISTER));
-    assert_eq!(unit_control(&t), used + 4, "the Raptor's and the Twister's");
+    assert_eq!(unit_control(&t), used + 5, "the Raptor's and the Twister's");
     t.run_until(raptor_out + TWISTER_FRAMES);
     let twister = match produced(&t, WORKS)[..] {
         [_, (tick, twister)] => {
@@ -54,7 +54,7 @@ fn the_factory_trains_both_vehicles_at_their_cost_and_time_unit_control_reserved
         let o = object(&t, unit);
         assert_eq!((o.kind, o.owner), (kind, Some(P1)));
     }
-    assert_eq!(unit_control(&t), used + 4);
+    assert_eq!(unit_control(&t), used + 5);
     assert_eq!(t.sim().production_status(WORKS), None, "its queue done");
 }
 

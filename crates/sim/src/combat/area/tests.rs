@@ -446,11 +446,11 @@ fn light_infantry_wholly_inside_loses_exactly_its_point_armor() {
     assert_eq!(resolve(&hit, None).hp, hit.damage - 1.0);
 }
 
-/// A Seeker (PointArmor 1, an 88 × 60 su Silhouette of 5280 su², its half-diagonal 53.2 inside a blast of radius 64)
-/// wholly inside: its effective armour is 1 × 5280 / 576 ≈ 9.2.
+/// A Twister (PointArmor 1, a 104 × 60 su Silhouette of 6240 su², its half-diagonal 60.0 inside a blast of radius 64)
+/// wholly inside: its effective armour is 1 × 6240 / 576 ≈ 10.8.
 #[test]
-fn a_seeker_wholly_inside_has_its_silhouette_area_over_the_light_infantry_area() {
-    let seeker = object(1, ObjectKind::Seeker, Some(PlayerId(1)), Vec2::new(300.0, 300.0));
+fn a_twister_wholly_inside_has_its_silhouette_area_over_the_light_infantry_area() {
+    let seeker = object(1, ObjectKind::Twister, Some(PlayerId(1)), Vec2::new(300.0, 300.0));
     assert_eq!(seeker.def().armor.point, 1.0);
     let blast = Blast {
         radius: 64.0,
@@ -460,8 +460,8 @@ fn a_seeker_wholly_inside_has_its_silhouette_area_over_the_light_infantry_area()
     let [hit] = hits[..] else {
         panic!("one hit: {hits:?}");
     };
-    assert_eq!(hit.armor, 5280.0 / 576.0);
-    assert_eq!((hit.armor * 10.0).round(), 92.0);
+    assert_eq!(hit.armor, 6240.0 / 576.0);
+    assert_eq!((hit.armor * 10.0).round(), 108.0);
 }
 
 /// A 2x2 building (128 su square, 16384 su²) of PointArmor 1 half covered by a blast (8192 su² inside): its effective

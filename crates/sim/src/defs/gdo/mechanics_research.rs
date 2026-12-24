@@ -153,7 +153,7 @@ mod tests {
         let &[Effect::Armor { armor, .. }, Effect::Work { time, .. }] = Tech::AdvancedMinelaying.def().effects else {
             panic!("an armour and a laying time");
         };
-        assert_eq!(mine.armor.point + armor.point, 16.0);
+        assert_eq!(mine.armor.point + armor.point, 12.0);
         assert_eq!(time.frames(mine.mine.unwrap().lay_frames), 16);
     }
 

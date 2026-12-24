@@ -129,7 +129,7 @@ fn a_grenade_is_judged_by_where_it_was_thrown_from() {
 /// Hangar, which it doesn't see, puts its 600 into the cloud through the hangar (its blast wholly on the hangar, whose
 /// centre is under the Disciple's cloud); player 1's Prayer-mobile, a WheeledVehicle with DirectionalArmor, wholly
 /// under the cloud, facing east as it spawned with the Disciple and the missile's launcher both behind it, takes its
-/// share less its FullArmor (PointArmor 1 for each 576 su² of its 56x40), times 1, not the rear's 1.25.
+/// share less its FullArmor (PointArmor 0 for each 576 su² of its 88x52), times 1, not the rear's 1.25.
 #[test]
 fn a_release_has_no_direction() {
     let hangar = 1;
@@ -151,10 +151,10 @@ fn a_release_has_no_direction() {
         "the blast wholly on the hangar: {absorbed}"
     );
     let (points, inside) = areas(&t, 2, 3);
-    assert_eq!(inside, 140.0, "the Prayer-mobile's 56x40, wholly under the cloud");
+    assert_eq!(inside, 286.0, "the Prayer-mobile's 88x52, wholly under the cloud");
     step_until(&mut t, 18, "the release", |t| !releases(t).is_empty());
     let share = absorbed * (inside / points);
-    let expected = ((share - sc_sim::combat::full_armor(1.0, 56.0 * 40.0)) * 1.0).max(0.5);
+    let expected = ((share - sc_sim::combat::full_armor(0.0, 88.0 * 52.0)) * 1.0).max(0.5);
     let (_, attacker, damage) = hits_on(&t, 3)[0];
     assert_eq!((attacker, damage), (2, expected), "no direction");
     assert!(damage > 5.0, "more than the armour and the minimum: {damage}");
@@ -163,7 +163,7 @@ fn a_release_has_no_direction() {
         0.0,
         "facing east, its back to both"
     );
-    assert_eq!(hp(&t, 3), 150.0 - expected);
+    assert_eq!(hp(&t, 3), 90.0 - expected);
 }
 
 /// A lowered pop-up turret under a cloud. Player 1's pop-up Laser Turret, lowered in its Tunnel's area, takes a grenade

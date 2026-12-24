@@ -75,18 +75,18 @@ fn a_stop_at_full_speed_takes_twenty_ticks_and_81_9375_su() {
     assert_eq!(t.mover(1).momentum, Vec2::ZERO);
 }
 
-/// The Prayer-mobile drives as the Seeker, at ForwardMaxSpeed 3 su a tick (96 su/s)
+/// The Prayer-mobile drives as the Seeker, at ForwardMaxSpeed 7.5 su a tick (240 su/s)
 /// (`factions/cults/units/prayer_mobile.md`).
 #[test]
-fn a_prayer_mobile_tops_at_three() {
+fn a_prayer_mobile_tops_at_seven_and_a_half() {
     let mut t = flat(40, 5)
         .spawn(ObjectKind::PrayerMobile, Some(P1), SpawnAt::Point(centre(1, 2)))
         .start();
     move_to(&mut t, 1, &[1], centre(38, 2));
-    let moves: Vec<f32> = (0..24).map(|_| step(&mut t, 1).0.x).filter(|&x| x > 0.0).collect();
-    let ramp: Vec<f32> = (1..=12)
-        .map(|k| k as f32 * per_sec2(256.0))
-        .chain([per_sec(96.0)])
+    let moves: Vec<f32> = (0..40).map(|_| step(&mut t, 1).0.x).filter(|&x| x > 0.0).collect();
+    let ramp: Vec<f32> = (1..=32)
+        .map(|k| k as f32 * per_sec2(240.0))
+        .chain([per_sec(240.0)])
         .collect();
-    assert_eq!(&moves[..13], ramp);
+    assert_eq!(&moves[..33], ramp);
 }

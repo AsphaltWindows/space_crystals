@@ -20,17 +20,17 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     name: "Prayer-mobile",
     faction: Some(Faction::Cults),
     category: Category::Unit,
-    // Silhouette 56x40 space units, its length along its facing (`systems/units.md > Silhouette Rotation`), turned with
+    // Silhouette 88x52 space units, its length along its facing (`systems/units.md > Silhouette Rotation`), turned with
     // the facing (`ObjectDef::silhouette_turns`).
-    footprint: Footprint::Silhouette { w: 56.0, h: 40.0 },
+    footprint: Footprint::Silhouette { w: 88.0, h: 52.0 },
     selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     // Not groupable, as the Disciple.
     groupable: false,
-    sight_range: 7.0,
-    max_hp: Some(150.0),
-    armor: Armor { point: 1.0 },
+    sight_range: 6.0,
+    max_hp: Some(90.0),
+    armor: Armor { point: 0.0 },
     // `factions/cults/structures/grease_pit.md > Welded Armor`.
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::WeldedArmor,
@@ -39,15 +39,15 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle,
-        // `factions/cults/units/prayer_mobile.md`: FixedTurnRadiusMovement with a ForwardMaxSpeed of 96 su/s.
+        // `factions/cults/units/prayer_mobile.md`: FixedTurnRadiusMovement with a ForwardMaxSpeed of 240 su/s.
         // Its turning radius, accelerations and reverse: `factions/cults/units/prayer_mobile.md`, Placeholder stats.
         movement: MovementAttrs::FixedTurnRadius {
-            minimum_turn_radius: 64.0,
-            forward_acceleration: Some(per_sec2(256.0)),
-            forward_max_speed: per_sec(96.0),
-            reverse_acceleration: Some(per_sec2(128.0)),
-            reverse_max_speed: per_sec(48.0),
-            deceleration: Some(per_sec2(256.0)),
+            minimum_turn_radius: 112.0,
+            forward_acceleration: Some(per_sec2(240.0)),
+            forward_max_speed: per_sec(240.0),
+            reverse_acceleration: Some(per_sec2(210.0)),
+            reverse_max_speed: per_sec(210.0),
+            deceleration: Some(per_sec2(480.0)),
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
@@ -124,23 +124,23 @@ mod tests {
             (def.name, def.category, def.faction),
             ("Prayer-mobile", Category::Unit, Some(Faction::Cults))
         );
-        assert_eq!(def.silhouette(), Some(Vec2::new(56.0, 40.0)));
-        let one = Armor { point: 1.0 };
+        assert_eq!(def.silhouette(), Some(Vec2::new(88.0, 52.0)));
+        let none = Armor { point: 0.0 };
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
-            (Some(150.0), None, one, 7.0)
+            (Some(90.0), None, none, 6.0)
         );
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, false));
         let unit = def.unit.as_ref().unwrap();
         assert_eq!(unit.base, UnitBase::WheeledVehicle);
-        // Its own FixedTurnRadiusMovement: 3 su a tick forward (96 su/s).
+        // Its own FixedTurnRadiusMovement: 7.5 su a tick forward (240 su/s).
         let own = MovementAttrs::FixedTurnRadius {
-            minimum_turn_radius: 64.0,
-            forward_acceleration: Some(0.25),
-            forward_max_speed: 3.0,
-            reverse_acceleration: Some(0.125),
-            reverse_max_speed: 1.5,
-            deceleration: Some(0.25),
+            minimum_turn_radius: 112.0,
+            forward_acceleration: Some(0.234375),
+            forward_max_speed: 7.5,
+            reverse_acceleration: Some(210.0 / 1024.0),
+            reverse_max_speed: 6.5625,
+            deceleration: Some(0.46875),
         };
         assert_eq!(unit.movement, own);
         assert_eq!((unit.turret, unit.attack, unit.worker), (None, None, None));

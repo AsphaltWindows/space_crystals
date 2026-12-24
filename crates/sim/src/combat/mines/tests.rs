@@ -39,9 +39,9 @@ fn infantry_and_ground_vehicles_set_mines_off() {
     assert_eq!(carried(ObjectKind::DroneOperator), None);
 }
 
-/// A mine (1) of player 1's: an own Peacekeeper on it sets nothing off, nor an enemy one whose centre is 33 su from its
-/// centre, its shape well within the radius; at 31 su, the step sets its fuse 16 ticks on, and it is due in that tick, not before, wherever the
-/// Peacekeeper went.
+/// A mine (1) of player 1's: an own Peacekeeper on it sets nothing off, nor an enemy one whose centre is 49 su from its
+/// centre, its shape well within the radius; at 47 su, the step sets its fuse 16 ticks on, and it is due in that
+/// tick, not before, wherever the Peacekeeper went.
 #[test]
 fn an_enemy_within_the_radius_sets_the_fuse() {
     let mut objects = BTreeMap::new();
@@ -49,11 +49,11 @@ fn an_enemy_within_the_radius_sets_the_fuse() {
     objects.insert(ObjectId(2), object(2, ObjectKind::Peacekeeper, P1, Vec2::ZERO));
     objects.insert(
         ObjectId(3),
-        object(3, ObjectKind::Peacekeeper, P2, Vec2::new(33.0, 0.0)),
+        object(3, ObjectKind::Peacekeeper, P2, Vec2::new(49.0, 0.0)),
     );
     assert_eq!(step(&mut objects, ObjectId(9), 10), []);
-    assert_eq!(objects[&ObjectId(1)].fuse, None, "an own unit, and an enemy 33 su away");
-    objects.get_mut(&ObjectId(3)).unwrap().pos.x = 31.0;
+    assert_eq!(objects[&ObjectId(1)].fuse, None, "an own unit, and an enemy 49 su away");
+    objects.get_mut(&ObjectId(3)).unwrap().pos.x = 47.0;
     assert_eq!(step(&mut objects, ObjectId(9), 10), []);
     assert_eq!(objects[&ObjectId(1)].fuse, Some(26));
     objects.get_mut(&ObjectId(3)).unwrap().pos.x = 500.0;
@@ -62,12 +62,12 @@ fn an_enemy_within_the_radius_sets_the_fuse() {
     let blast = blast(&objects[&ObjectId(1)], &mine(), 26);
     assert_eq!(
         (blast.to, blast.damage, blast.radius, blast.domain, blast.lands_at),
-        (Vec2::ZERO, 200.0, 64.0, TargetDomain::Ground, 26)
+        (Vec2::ZERO, 300.0, 64.0, TargetDomain::Ground, 26)
     );
 }
 
 /// `factions/gdo/units/twister.md > Placeholder stats`: a Peacekeeper's single-target hit on a mine, whose PointArmor is
-/// over its Damage, does only the minimum damage (`systems/combat.md > MinimumDamage`), through the damage path. No
+/// at least its Damage, does only the minimum damage (`systems/combat.md > MinimumDamage`), through the damage path. No
 /// player can see a mine yet, so no gate gives the order: the hit is made here, as phase 5e would make it.
 #[test]
 fn a_peacekeeper_s_hit_on_a_mine_does_the_minimum() {
@@ -79,7 +79,12 @@ fn a_peacekeeper_s_hit_on_a_mine_does_the_minimum() {
         .and_then(|unit| unit.attack)
         .expect("its rifle");
     let armor = ObjectKind::Mine.def().armor;
-    assert!(attack.damage < armor.point, "{} against {}", attack.damage, armor.point);
+    assert!(
+        attack.damage <= armor.point,
+        "{} against {}",
+        attack.damage,
+        armor.point
+    );
     let hit = Hit::single(ObjectId(2), ObjectId(1), attack.damage, 1.0, armor.point, 1.0);
     let minimum = crate::ruleset::rules().tuning.combat.minimum_damage;
     assert_eq!(resolve(&hit, None).hp, minimum);

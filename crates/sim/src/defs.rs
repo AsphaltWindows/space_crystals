@@ -419,7 +419,21 @@ pub enum Footprint {
         width: f32,
         outline: [Vec2; OVAL_VERTICES],
     },
+    /// Units: a rectangle with rounded corners in space units (`systems/units.md > Unit > Silhouette`): `length` along
+    /// its facing, `width` across it, each corner a quarter circle of `radius`. `outline` is its
+    /// [`ROUNDED_RECT_VERTICES`] vertices in its own frame, counter-clockwise: build it with
+    /// [`Footprint::rounded_rect`]. It turns with its unit's facing.
+    RoundedRect {
+        length: f32,
+        width: f32,
+        radius: f32,
+        outline: [Vec2; ROUNDED_RECT_VERTICES],
+    },
 }
+
+/// How many vertices a rounded rectangle's polygon has ([`Footprint::rounded_rect`]): one every 15° round each of its
+/// four corners, the two ends of each quarter circle included.
+pub const ROUNDED_RECT_VERTICES: usize = 28;
 
 /// How many vertices a near-ellipse Silhouette's polygon has ([`Footprint::oval`]): one every 15° round the ellipse,
 /// two of them on each axis, so that its length and its width are the ellipse's.
@@ -477,6 +491,33 @@ impl Footprint {
             k += 1;
         }
         Self::Oval { length, width, outline }
+    }
+
+    /// The rounded rectangle Silhouette `length` long and `width` wide, its corners quarter circles of `radius`
+    /// ([`Footprint::RoundedRect`]): the [`ROUNDED_RECT_VERTICES`] points counter-clockwise from its front right, each
+    /// corner's seven a vertex every 15° round the corner's centre, from 0° to 90° of its quarter (as the oval's).
+    pub const fn rounded_rect(length: f32, width: f32, radius: f32) -> Self {
+        let (a, b) = (length / 2.0 - radius, width / 2.0 - radius);
+        let mut outline = [Vec2::ZERO; ROUNDED_RECT_VERTICES];
+        let mut k = 0;
+        while k < ROUNDED_RECT_VERTICES {
+            let (cos, sin) = (QUARTER_CIRCLE[k % 7], QUARTER_CIRCLE[6 - k % 7]);
+            // The point `k % 7` steps into its corner's quarter, turned by `k / 7` quarter turns, about its centre.
+            let (x, y, cx, cy) = match k / 7 {
+                0 => (cos, sin, a, b),
+                1 => (-sin, cos, -a, b),
+                2 => (-cos, -sin, -a, -b),
+                _ => (sin, -cos, a, -b),
+            };
+            outline[k] = Vec2::new(cx + x * radius, cy + y * radius);
+            k += 1;
+        }
+        Self::RoundedRect {
+            length,
+            width,
+            radius,
+            outline,
+        }
     }
 }
 
@@ -660,17 +701,20 @@ impl ObjectDef {
             Footprint::Trapezoid {
                 length, front, rear, ..
             } => Some(Vec2::new(length, front.max(rear))),
-            Footprint::Oval { length, width, .. } => Some(Vec2::new(length, width)),
+            Footprint::Oval { length, width, .. } | Footprint::RoundedRect { length, width, .. } => {
+                Some(Vec2::new(length, width))
+            }
             Footprint::Tiles { .. } => None,
         }
     }
 
-    /// A polygon Silhouette's vertices in its own frame (`x` along its unit's facing), counter-clockwise: a trapezoid's
-    /// or a near-ellipse's. `None` for a rectangle and for tile-based types.
+    /// A polygon Silhouette's vertices in its own frame (`x` along its unit's facing), counter-clockwise: a
+    /// trapezoid's, a near-ellipse's or a rounded rectangle's. `None` for a rectangle and for tile-based types.
     pub fn outline(&self) -> Option<&[Vec2]> {
         match &self.footprint {
             Footprint::Trapezoid { outline, .. } => Some(outline),
             Footprint::Oval { outline, .. } => Some(outline),
+            Footprint::RoundedRect { outline, .. } => Some(outline),
             Footprint::Tiles { .. } | Footprint::Silhouette { .. } => None,
         }
     }
@@ -688,7 +732,7 @@ impl ObjectDef {
     pub fn silhouette_turns(&self) -> bool {
         match self.footprint {
             Footprint::Silhouette { w, h } => w != h,
-            Footprint::Trapezoid { .. } | Footprint::Oval { .. } => true,
+            Footprint::Trapezoid { .. } | Footprint::Oval { .. } | Footprint::RoundedRect { .. } => true,
             Footprint::Tiles { .. } => false,
         }
     }
@@ -697,7 +741,10 @@ impl ObjectDef {
     pub fn tile_size(&self) -> Option<(u32, u32)> {
         match self.footprint {
             Footprint::Tiles { w, h } => Some((w, h)),
-            Footprint::Silhouette { .. } | Footprint::Trapezoid { .. } | Footprint::Oval { .. } => None,
+            Footprint::Silhouette { .. }
+            | Footprint::Trapezoid { .. }
+            | Footprint::Oval { .. }
+            | Footprint::RoundedRect { .. } => None,
         }
     }
 }

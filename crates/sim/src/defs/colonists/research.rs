@@ -375,8 +375,8 @@ mod tests {
             (PlasmaTurret, vec![(EnergyWeapons, 2.0)], None),
             (Talon, vec![(EnergyWeapons, 1.0)], Some((AdaptiveSpaceframes, 1.0))),
             (Demolisher, vec![(EnergyWeapons, 1.0)], Some((AdaptivePlating, 1.0))),
-            // The torpedoes' +10 is the area total a level (`factions/colonists/units/warden.md`).
-            (Warden, vec![(AntimatterGenerators, 10.0)], Some((AdaptivePlating, 1.0))),
+            // The torpedoes' +15 is the area total a level (`factions/colonists/units/warden.md`).
+            (Warden, vec![(AntimatterGenerators, 15.0)], Some((AdaptivePlating, 1.0))),
             (ShieldBattery, vec![], Some((AdaptivePlating, 1.0))),
             (Psion, vec![(EnergyWeapons, 4.0)], Some((AdaptiveSuits, 1.0))),
             (Carrier, vec![], Some((AdaptiveSpaceframes, 1.0))),

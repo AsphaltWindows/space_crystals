@@ -31,9 +31,9 @@ fn field(kind: ObjectKind, at: Vec2) -> TestSim {
 
 /// The Twister hits a Sparrow: player 2's Sparrow, on Hold, circles 200 su behind the Twister, which faces east;
 /// ordered in tick 3 to attack it, the Twister never moves nor turns its hull: its turret, which turns all the way
-/// round, swings onto the Sparrow behind it at its 6° a frame and fires from there, more than 150° off the hull's
-/// facing at every hit. Each hit takes the machine gun's 4 (the Sparrow has no armour), one every 8 frames once it is
-/// on the Sparrow (its Aim, Firing, Cooldown and Reload of 2 frames each), and the thirteenth kills it.
+/// round, swings onto the Sparrow behind it at its 7.5° a frame and fires from there, more than 150° off the hull's
+/// facing at every hit. Each hit takes the machine gun's 12 (the Sparrow has no armour), one every 20 frames once it is
+/// on the Sparrow (its Aim 4, Firing 2, Cooldown 7 and Reload 7 frames), and the fifth kills it.
 #[test]
 fn its_machine_gun_hits_a_sparrow_behind_it_its_turret_turning_round() {
     let mut t = field(SPARROW, STAND + Vec2::new(-200.0, 0.0));
@@ -63,13 +63,13 @@ fn its_machine_gun_hits_a_sparrow_behind_it_its_turret_turning_round() {
         seen = hits;
     }
     let hits = hits_on(&t, OTHER);
-    assert_eq!(hits.len(), 13, "{hits:?}");
-    assert!((28..=36).contains(&hits[0].0), "its turret swung round first: {hits:?}");
+    assert_eq!(hits.len(), 5, "{hits:?}");
+    assert!((22..=36).contains(&hits[0].0), "its turret swung round first: {hits:?}");
     for pair in hits.windows(2) {
-        assert_eq!(pair[1].0 - pair[0].0, 8, "one every 8 frames: {pair:?}");
+        assert_eq!(pair[1].0 - pair[0].0, 20, "one every 20 frames: {pair:?}");
     }
     assert!(
-        hits.iter().all(|&(_, by, damage)| by == TWISTER_ID && damage == 4.0),
+        hits.iter().all(|&(_, by, damage)| by == TWISTER_ID && damage == 12.0),
         "{hits:?}"
     );
 }
@@ -139,5 +139,52 @@ fn a_twister_sent_after_a_tank_with_raptors_follows_it_as_it_drives_off() {
     assert!(
         !hits.is_empty() && hits.iter().all(|&(_, by, _)| by == raptor),
         "{hits:?}"
+    );
+}
+
+/// `factions/gdo/units/twister.md > Placeholder stats`: a Twister reaches 240 su/s (7.5 a frame) one second (32 frames)
+/// after it starts, never faster, and a Stop at that speed brings it to rest in half a second (16 frames), in about
+/// 60 su.
+#[test]
+fn it_reaches_240_in_a_second_and_stops_in_half_one() {
+    let mut t = field(SPARROW, Vec2::new(100.0, 100.0));
+    t.at(
+        2,
+        P1,
+        order(&[TWISTER_ID], OrderKind::Move(Target::Point(Vec2::new(1800.0, 900.0)))),
+    );
+    t.run_until(2);
+    let mut speeds = Vec::new();
+    let mut last = object(&t, TWISTER_ID).pos;
+    for _ in 0..40 {
+        t.step();
+        let now = object(&t, TWISTER_ID).pos;
+        speeds.push(now.distance(last));
+        last = now;
+    }
+    assert!(
+        speeds.iter().all(|&s| s < 7.5 + 1e-3),
+        "never above 240 su/s: {speeds:?}"
+    );
+    assert!(speeds[32] > 7.5 - 0.01, "at 240 su/s after a second: {speeds:?}");
+    assert!(speeds[15] < 7.5 * 0.55, "not before: {speeds:?}");
+    let before_stop = last;
+    t.at(t.sim().tick() + 1, P1, order(&[TWISTER_ID], OrderKind::Stop));
+    let mut stopped_in = None;
+    for k in 1..=40 {
+        t.step();
+        let now = object(&t, TWISTER_ID).pos;
+        if now.distance(last) < 1e-3 {
+            stopped_in = Some(k);
+            break;
+        }
+        last = now;
+    }
+    let k = stopped_in.expect("it stops");
+    assert!((15..=19).contains(&k), "half a second: {k} frames");
+    assert!(
+        (50.0..70.0).contains(&last.distance(before_stop)),
+        "about 60 su: {}",
+        last.distance(before_stop)
     );
 }

@@ -19,14 +19,14 @@ pub(crate) const MINE: ObjectDef = ObjectDef {
     destructible: true,
     groupable: true,
     sight_range: 1.0,
-    max_hp: Some(40.0),
-    armor: Armor { point: 12.0 },
+    max_hp: Some(30.0),
+    armor: Armor { point: 8.0 },
     needs_flat_ground: false,
     mine: Some(MineDef {
         lay_frames: secs(1.0),
-        trigger_radius: 32.0,
+        trigger_radius: 48.0,
         delay: secs(0.5),
-        damage: 200.0,
+        damage: 300.0,
         radius: 64.0,
         // `factions/gdo/units/twister.md > Mines`: hover units.
         passed_by: &[UnitBase::HoverVehicle, UnitBase::HoverCraft],
@@ -40,9 +40,9 @@ mod tests {
 
     use super::*;
 
-    /// A GDO mine: a 16×16 su object of its own category, selectable and Groupable, MaxHP 40, armour 12/12, sight
+    /// A GDO mine: a 16×16 su object of its own category, selectable and Groupable, MaxHP 30, PointArmor 8, sight
     /// 1 GU, with neither unit nor structure attributes, and so no movement, no tile footprint and no Unit Control. Laid
-    /// in 16 frames; set off within 32 su, it blasts 8 frames later, 200 over 64 su; hover units pass over it.
+    /// in 16 frames; set off within 48 su, it blasts 16 frames later, 300 over 64 su; hover units pass over it.
     #[test]
     fn the_mine_follows_the_design() {
         let def = ObjectKind::Mine.def();
@@ -53,7 +53,7 @@ mod tests {
         assert_eq!((def.silhouette(), def.tile_size()), (Some(Vec2::new(16.0, 16.0)), None));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor),
-            (Some(40.0), None, Armor { point: 12.0 })
+            (Some(30.0), None, Armor { point: 8.0 })
         );
         assert_eq!(def.sight_range, 1.0);
         let mine = def.mine.expect("a mine");
@@ -65,7 +65,7 @@ mod tests {
                 mine.damage,
                 mine.radius
             ),
-            (32, 32.0, 16, 200.0, 64.0)
+            (32, 48.0, 16, 300.0, 64.0)
         );
         assert_eq!(mine.passed_by, [UnitBase::HoverVehicle, UnitBase::HoverCraft]);
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, true));

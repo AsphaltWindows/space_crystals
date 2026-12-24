@@ -47,6 +47,45 @@ fn a_hover_drone_passes_and_a_recruit_sets_it_off() {
     }
 }
 
+/// A column of enemy Twisters (2, 3, 4), 110 su apart, drives east at its top speed over player 1's mine (1): the lead
+/// sets the fuse within 48 su, the mine blasts 16 ticks (0.5 s) later, and by then the lead has driven on 72 su past
+/// it, mostly clear, while the vehicle behind it is under the blast and the third, 220 su back, is not hit at all
+/// (`factions/gdo/units/twister.md > Mines`).
+#[test]
+fn a_column_sets_the_mine_off_and_the_vehicles_behind_the_lead_take_the_blast() {
+    let mut t = field(MINE, |builder| {
+        (0..3).fold(builder, |builder, k| {
+            builder.spawn(
+                TWISTER,
+                Some(P2),
+                SpawnAt::Point(from_home(-400.0 - 110.0 * k as f32, 0.0)),
+            )
+        })
+    });
+    next(&mut t, P2, move_to(&[2, 3, 4], from_home(900.0, 0.0), false));
+    while object(t.sim(), 1).fuse.is_none() {
+        assert!(t.sim().tick() < 1200, "never set off");
+        t.step();
+    }
+    let set = t.sim().tick();
+    assert!(
+        t.pos(2).distance(HOME) <= 48.0 + 8.0,
+        "the lead set it off from 48 su: {}",
+        t.pos(2)
+    );
+    t.run(16);
+    assert_eq!(blasts(&t).first().map(|b| b.0), Some(set + 16), "the fuse is 0.5 s");
+    let damage = |n: u32| hits_on(&t, n).iter().map(|h| h.2).sum::<f32>();
+    assert!(damage(3) > 0.0, "the second is under the blast");
+    assert!(
+        damage(2) < damage(3),
+        "the lead is mostly clear: {} against {}",
+        damage(2),
+        damage(3)
+    );
+    assert_eq!(damage(4), 0.0, "the third is out of it");
+}
+
 /// A player whose only object is a mine has lost (`core/game_rules.md`): a mine isn't a structure.
 #[test]
 fn a_player_with_only_mines_left_is_defeated() {
@@ -111,12 +150,12 @@ fn a_burrowed_transport_passes_and_a_surfaced_one_sets_it_off() {
         assert!(t.sim().tick() < 2400, "never set off");
         t.step();
     }
-    assert!(t.pos(3).distance(HOME) <= 32.0, "by its centre: {}", t.pos(3));
+    assert!(t.pos(3).distance(HOME) <= 48.0, "by its centre: {}", t.pos(3));
 }
 
 /// Area fire destroys a mine with no blast: ten of player 2's Grenadiers, 200 su round player 1's mine (1), throw at its
 /// point (Attack Ground). Each grenade does the minimum damage (`systems/combat.md > MinimumDamage`) against its armour,
-/// so its 40 HP take 80 grenades; then it is gone, with no blast of its own.
+/// so its 30 HP take 60 grenades; then it is gone, with no blast of its own.
 #[test]
 fn grenadiers_destroy_a_mine_with_no_blast() {
     const GRENADIERS: u32 = 10;
@@ -134,7 +173,7 @@ fn grenadiers_destroy_a_mine_with_no_blast() {
         t.step();
     }
     let hits = hits_on(&t, 1);
-    assert_eq!(hits.len(), 80, "{hits:?}");
+    assert_eq!(hits.len(), 60, "{hits:?}");
     assert!(hits.iter().all(|&(_, _, damage)| damage == 0.5), "{hits:?}");
     t.run(40);
     assert!(t.sim().object(id(1)).is_none(), "gone");

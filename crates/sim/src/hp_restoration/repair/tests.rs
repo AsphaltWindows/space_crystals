@@ -24,7 +24,7 @@ fn a_repair_takes_half_the_build_time_and_costs_half_the_price() {
     // The Laser Turret by its Tunnel's build of it: 640 frames, 100 Space Crystals.
     assert_eq!(of(ObjectKind::LaserTurret), Some((320.0, Some(50.0))));
     // A vehicle by its recipe: the Seeker by the Junkyard's.
-    assert_eq!(of(ObjectKind::Seeker), Some((80.0, Some(30.0))));
+    assert_eq!(of(ObjectKind::Seeker), Some((80.0, Some(50.0))));
 }
 
 /// Who repairs what (`UnitDef::repairs`): the Recruit its owner's buildings and vehicles, for Space Crystals; the

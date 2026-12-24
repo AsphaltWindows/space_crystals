@@ -220,3 +220,54 @@ fn a_drone_comes_to_rest_within_reach_of_its_patch_and_its_node() {
     }
     assert!(mined >= 5 && unloaded >= 5, "{mined} and {unloaded}");
 }
+
+/// `systems/units.md > DragMovement`: every DragMovement unit at its top speed, ordered to Stop and again to Hold
+/// Position, brakes by its thrust and its drag alone, never turning round: its facing never changes while it slows,
+/// and it comes to a halt.
+#[test]
+fn every_drag_unit_stops_at_top_speed_without_turning() {
+    use sc_sim::defs::MovementAttrs;
+    let kinds: Vec<ObjectKind> = ObjectKind::ALL
+        .iter()
+        .copied()
+        .filter(|kind| {
+            let unit = kind.def().unit.as_ref();
+            unit.is_some_and(|unit| matches!(unit.movement, MovementAttrs::Drag { .. }))
+        })
+        .collect();
+    assert_eq!(kinds.len(), 11, "the DragMovement units: {kinds:?}");
+    let mut faults = Vec::new();
+    for kind in kinds {
+        for stop in [OrderKind::Stop, OrderKind::Hold] {
+            let top = kind.def().unit.as_ref().unwrap().movement.max_speed();
+            let mut t = flat(60, 12).spawn(kind, Some(P1), SpawnAt::Point(centre(2, 6))).start();
+            move_to(&mut t, 1, centre(58, 6));
+            let mut ticks = 0;
+            while step(&mut t).length() < 0.98 * top {
+                ticks += 1;
+                assert!(ticks < 400, "{kind:?} never reaches its top speed {top}");
+            }
+            let facing = t.sim().object(ObjectId(1)).unwrap().facing;
+            t.order_at(t.sim().tick() + 1, P1, &[ObjectId(1)], stop, false);
+            let mut halted = false;
+            let mut turned = false;
+            for _ in 0..200 {
+                let moved = step(&mut t).length();
+                let now = t.sim().object(ObjectId(1)).unwrap().facing;
+                if (now - facing).abs() > 1e-4 {
+                    faults.push(format!("{kind:?} {stop:?}: turned from {facing} to {now}"));
+                    turned = true;
+                    break;
+                }
+                if moved < 0.01 {
+                    halted = true;
+                    break;
+                }
+            }
+            if !halted && !turned {
+                faults.push(format!("{kind:?} {stop:?}: never halts"));
+            }
+        }
+    }
+    assert!(faults.is_empty(), "{faults:#?}");
+}

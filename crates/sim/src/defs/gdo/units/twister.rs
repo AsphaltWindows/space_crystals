@@ -20,31 +20,31 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
     name: "Twister",
     faction: Some(Faction::Gdo),
     category: Category::Unit,
-    // Silhouette 52x36 space units: its length along its facing (`systems/units.md > Silhouette Rotation`), turned with
-    // the facing (`ObjectDef::silhouette_turns`).
-    footprint: Footprint::Silhouette { w: 52.0, h: 36.0 },
+    // Silhouette 104x60 space units: its length along its facing (`systems/units.md > Silhouette Rotation`), turned
+    // with the facing (`ObjectDef::silhouette_turns`).
+    footprint: Footprint::Silhouette { w: 104.0, h: 60.0 },
     selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     groupable: true,
     sight_range: 6.0,
-    max_hp: Some(140.0),
-    armor: Armor { point: 2.0 },
+    max_hp: Some(175.0),
+    armor: Armor { point: 1.0 },
     armor_upgrade: super::plating(1.0),
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::WheeledVehicle,
         movement: MovementAttrs::FixedTurnRadius {
-            minimum_turn_radius: 80.0,
-            forward_acceleration: Some(per_sec2(256.0)),
-            forward_max_speed: per_sec(128.0),
-            reverse_acceleration: Some(per_sec2(128.0)),
-            reverse_max_speed: per_sec(48.0),
-            deceleration: Some(per_sec2(256.0)),
+            minimum_turn_radius: 128.0,
+            forward_acceleration: Some(per_sec2(240.0)),
+            forward_max_speed: per_sec(240.0),
+            reverse_acceleration: Some(per_sec2(384.0)),
+            reverse_max_speed: per_sec(192.0),
+            deceleration: Some(per_sec2(480.0)),
         },
         turret: Some(TurretAttrs {
             turn_angle: 2.0 * PI,
-            turn_rate: per_sec(192.0 * PI / 180.0),
+            turn_rate: per_sec(240.0 * PI / 180.0),
         }),
         attack: Some(AttackAttrs {
             // AttackType FullyConnected (Ranged): a machine-gun type weapon.
@@ -52,13 +52,13 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
             target_domain: TargetDomain::Air,
             // `factions/gdo/units/twister.md > AttackAttributes`.
             target_type: TargetType::SingleTarget,
-            // Machine gun: damage and range, one shot every 4 frames (16 damage per second before armor).
-            damage: 4.0,
+            // A multi-barrelled gun: each shot is one hit, one shot every 0.625 s.
+            damage: 12.0,
             range: 6.0,
-            aim_ticks: secs(0.0625),
+            aim_ticks: secs(0.125),
             firing_ticks: secs(0.0625),
-            cooldown_ticks: secs(0.0625),
-            reload_ticks: secs(0.0625),
+            cooldown_ticks: secs(0.21875),
+            reload_ticks: secs(0.21875),
             // `factions/gdo/structures/arsenal.md > Research`: Barrel Weapons.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::BarrelWeapons,
@@ -66,13 +66,13 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
             }),
             ..AttackAttrs::BASE
         }),
-        unit_control_cost: Some(2),
+        unit_control_cost: Some(3),
         // `factions/gdo/units/twister.md > Mines`.
         stock: Some(StockDef {
             item: ObjectKind::Mine,
             max: 3,
             start: 3,
-            price: 25,
+            price: 15,
             frames: secs(5.0),
             purchase: PurchaseRule::Queued,
         }),
@@ -85,8 +85,8 @@ pub(crate) const TWISTER: ObjectDef = ObjectDef {
 /// Twister, with its Supply. In the Factory's `production`, its W.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Twister,
-    cost: 125,
-    frames: secs(20.0),
+    cost: 150,
+    frames: secs(15.0),
     requires: &[],
     supplies: 1,
     flux: 0,
@@ -97,27 +97,27 @@ mod tests {
     use super::super::cycle;
     use super::*;
 
-    /// The placeholder stats: a WheeledVehicle, 52×36, MaxHP 140, armour 2/2, SightRange 6, Unit Control 2; up to 8 su
-    /// a frame, slower than the Raptor, on its turn radius; a full turret turning 12° a frame; a machine gun at air
-    /// only, 4 damage up to 6 grid units every 4 frames. Its Factory entry, 125 Space Crystals and 1 Supply in 320
-    /// frames, is live. Its stock of mines.
+    /// The placeholder stats: a WheeledVehicle, 104×60, MaxHP 175, PointArmor 1, SightRange 6, Unit Control 3; up to
+    /// 240 su a second, slower than the Raptor, on a turn radius of 128 su; a full turret turning 240° a second; a gun
+    /// at air only, 12 damage up to 6 grid units, a shot every 0.625 s. Its Factory entry, 150 Space Crystals and 1
+    /// Supply in 15 s, is live. Its stock of mines.
     #[test]
     fn the_twister_follows_the_design() {
         let unit = super::super::assert_stat_block(
             ObjectKind::Twister,
             "Twister",
-            (52.0, 36.0),
+            (104.0, 60.0),
             UnitBase::WheeledVehicle,
-            140.0,
-            2.0,
+            175.0,
+            1.0,
             6.0,
-            2,
+            3,
         );
         let raptor = ObjectKind::Raptor.def().unit.as_ref().unwrap();
-        assert!(unit.movement.max_speed() == 4.0 && unit.movement.max_speed() < raptor.movement.max_speed());
+        assert!(unit.movement.max_speed() == 7.5 && unit.movement.max_speed() < raptor.movement.max_speed());
         let turret = unit.turret.expect("its machine gun's turret");
         assert_eq!(turret.turn_angle, 2.0 * PI);
-        assert!((turret.turn_rate.to_degrees() - 6.0).abs() < 1e-4);
+        assert!((turret.turn_rate.to_degrees() - 7.5).abs() < 1e-4);
         let attack = unit.attack.expect("its machine gun");
         assert_eq!(
             (attack.attack_type, attack.target_domain, attack.target_type),
@@ -129,25 +129,25 @@ mod tests {
         );
         assert_eq!(
             (attack.damage, attack.range, cycle(&attack)),
-            (4.0, 6.0, ((2, 2, 2, 2), 8))
+            (12.0, 6.0, ((4, 2, 7, 7), 20))
         );
         let stock = StockDef {
             item: ObjectKind::Mine,
             max: 3,
             start: 3,
-            price: 25,
+            price: 15,
             frames: 160,
             purchase: PurchaseRule::Queued,
         };
         assert_eq!(
             unit.stock,
             Some(stock),
-            "3 mines, the first 3 free, 25 SC and 160 frames each, queued"
+            "3 mines, the first 3 free, 15 SC and 160 frames each, queued"
         );
         let recipe = Recipe {
             kind: ObjectKind::Twister,
-            cost: 125,
-            frames: 640,
+            cost: 150,
+            frames: 480,
             requires: &[],
             supplies: 1,
             flux: 0,
