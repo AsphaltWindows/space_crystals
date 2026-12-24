@@ -33,7 +33,7 @@
 - AttackType: FullyConnected (cannot miss)
 - TargetDomain: Ground (mobile); Air (deployed, below)
 - TargetType: SingleTarget (assumed)
-- Range: fairly long
+- Range: fairly long (user, 2025-11-25); since 2026-12-24 **5 grid units mobile** and **7 deployed** (stats below)
 - **Each surge is one attack of the normal cycle** (user, 2026-11-28; Q0201; systems/combat.md > Aiming): **Aim + Firing + Cooldown + Reload = the surge interval**. The Battery **aims before every surge**, the aim being **part of the delay between surges**, not added to it; the aim is kept **very short**. The beam stays drawn between surges while the target is held.
 - **A new target is aimed at** like any other attack (Q0201): its first surge comes one normal cycle after the last surge at the old target (the aim is inside that cycle), plus any turret turn needed.
 - **Starts full** (user, 2026-11-28; Q0201): a newly produced Laser Battery's battery is at capacity.
@@ -112,9 +112,9 @@ Ranges (placeholders below):
 - **Battery**: capacity **100** (**120** with High-Density Batteries, user 2026-12-14); charge rate **5 per second** (it charges in every mode, including while switching, as assumed); surge interval **16 frames** (1 s); a normal surge uses **10** (twice one interval's charge).
 - **Base damage 18.6** (a normal surge; = 4 × 10^(2/3), the earlier constant 4): an empty-battery surge (5) about 11.7; Amplify from full (100) about 86.
 - **Upgrades per level** (designer placeholders, 2026-12-14): **+2 base damage** (Laser Weapons; a normal surge 18.6 → 20.6 / 22.6 / 24.6; factions/syndicate/structures/optics_lab.md > Research); +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +2) (Armored Chassis; both modes) (factions/syndicate/structures/forge.md > Research).
-- Range **8 grid units** (mobile and deployed); **attack cycle = surge interval, 16 frames**: AimDuration **2 frames** (very short, user Q0201), Firing 2, Cooldown 2, Reload 10 (designer placeholder phase split).
+- Range: **mobile 5 grid units**, **deployed (anti-air) 7 grid units** (user, 2026-12-24; was 8 in both modes; the Twister has 6); **attack cycle = surge interval, 16 frames**: AimDuration **2 frames** (very short, user Q0201), Firing 2, Cooldown 2, Reload 10 (designer placeholder phase split).
 - **Deploy and undeploy: 48 frames** each.
-- **Relay**: Battery to Prism = the deployed weapon's Range (8 grid units, from the Battery's centre to the Prism's edge, as weapon Range); Prism-to-Prism link range 8 grid units (**9** with Precision Collimators, user 2026-12-14); an armed Prism's attack Range 6 grid units.
+- **Relay**: Battery to Prism = the deployed weapon's Range (**7 grid units**, user 2026-12-24, was 8; from the Battery's centre to the Prism's edge, as weapon Range); Prism-to-Prism link range 8 grid units (**9** with Precision Collimators, user 2026-12-14); an armed Prism's attack Range 6 grid units.
 - **Keys** (user, 2026-11-29; Q0209): **C: Relay** and **V: Stop Relaying** (label "Cancel"), on the deployed Battery's panel beside **F: Amplify**.
 - **Amplify** (hotkey **F**): pressing it **marks the next attack**: the next surge uses the entire battery (user, 2026-11-27). Usable mobile and deployed; not queueable.
 - Cost: Vehicle Assembly, 200 Space Crystals, 400 frames.
