@@ -8,6 +8,11 @@
 - A Colonists **support vehicle dispatched to help standard planetary deployments** cope with **particularly harsh or toxic environments**, or **outright hostile fauna** (military resistance).
 - It provides a **mobile power source for nearby units' and buildings' shield generators** (designer reading of "nearby unit and build shield generators": its Regeneration Field), and can put **spare power into energy-shield abilities** (Overcharge, Stasis Shield) that help **preserve Colonist personnel and equipment**.
 
+**Look** (user, 2026-12-24, for the Art Director; **look only**):
+- A **relatively compact** vehicle **on treads**: it forgoes the more energy-expensive hovercraft engine (unlike the Colonists' hover vehicles) so that its **power generation goes to its support role** (lore and look).
+- A **power generator** on board.
+- A **centralised 360° turret cabin**: the **driver** sits in it, with a view all round to use the vehicle's functions. One crew member (designer reading). It is a cabin, not a weapon turret: the Shield Battery has no attack, and its casts need no aim (CastArc 360°, below).
+
 ## Entity Type - Unit
 ## Faction - Colonists
 ## UnitBase - TrackedVehicle (turns in place; **directional armor** and **crushes enemy Light Infantry**, as every tracked vehicle: systems/units.md)
