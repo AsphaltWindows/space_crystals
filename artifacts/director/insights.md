@@ -692,3 +692,7 @@
 - **The design docs are a test input**: `design_citations` (citations, copies) reads them, so a merge of code built
   against older design docs reruns it on the merged tree. The 32 fps squash merge skipped that, and master's copy test
   failed on the tracked pathfinding passage the Designer had added since (fixed in `1a7cb5b81`).
+- **"Git Destructive" on an agent is its `commit --amend`** (NU1, TS1, 2026-12-24): the flag came right after an
+  amend both times. Check, without asking the agent: its reflog holds only `commit` and `commit (amend)` after the
+  worktree's creation, the stash is empty, master and the other agents' branches are where they were, and the main
+  checkout is clean.
