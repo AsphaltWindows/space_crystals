@@ -168,12 +168,14 @@ fn a_raptor_s_hull_shows_its_heading() {
     assert_ne!(after, before, "facing {facing}");
 }
 
-/// A Raptor's turret turned to an enemy beside it (an unarmed Prospector) shows the row of its own facing, not
-/// its hull's. Its turret turns only ±30° from its hull (`factions/gdo/units/raptor.md`), and the fixture has 4 facings
-/// (rows 90° apart), so the Raptor first drives to a heading between 17° and 45°, and its enemy stands 28° further
-/// round: the hull shows row 0, its turret row 1.
+/// A Raptor's turret turned to an enemy beside it (an unarmed Prospector) keeps its angle to its drawn hull. Its turret
+/// turns only ±30° from its hull (`factions/gdo/units/raptor.md`), a limited arc, so it shows the hull's row plus its
+/// angle to the hull rounded to a facing (`artifacts/director/art/contract.md > Parts, facings and orientations`). The
+/// fixture has 4 facings (rows 90° apart): the Raptor first drives to a heading between 17° and 45°, and its enemy
+/// stands 28° further round, past the 45° between rows 0 and 1: the hull shows row 0, and so does its turret, not the
+/// row 1 nearest its aim.
 #[test]
-fn a_raptor_s_turret_shows_its_aim() {
+fn a_raptor_s_turret_keeps_its_angle_to_its_hull() {
     let mut app = sprited_app();
     let start = Vec2::new(150.0, 150.0);
     let raptor = spawn(&mut app, ObjectKind::Raptor, 1, start);
@@ -215,8 +217,8 @@ fn a_raptor_s_turret_shows_its_aim() {
     let (facing, aim) = (object.facing, sc_sim::combat::turret_facing(object).unwrap());
     let (hull, turret) = (row(&mut app, raptor, 0), row(&mut app, raptor, 1));
     assert_eq!(hull, nearest_row(facing, FACINGS), "facing {facing}");
-    assert_eq!(turret, nearest_row(aim, FACINGS), "aim {aim}");
-    assert_ne!(turret, hull, "facing {facing}, aim {aim}");
+    assert_eq!(nearest_row(aim, FACINGS), 1, "aim {aim}");
+    assert_eq!(turret, hull, "facing {facing}, aim {aim}");
 }
 
 /// A Rifle Legionnaire (`tests/fixtures/sprites/rifle_legionnaire`: its walk 4 frames on the stride's clock, its

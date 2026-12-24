@@ -1,6 +1,6 @@
 //! `sprite.json` as the render tool writes it (`docs/architecture/art-pipeline.md > sprite.json`), and the pure
 //! rules that pick a cell of a part's sheets: the row of a heading, the column of an animation at a time, and a
-//! turret's anchor on its hull.
+//! turret's anchor on its hull; and the muzzle a shot leaves from ([`pick`]).
 
 use std::collections::BTreeMap;
 use std::f32::consts::TAU;
@@ -82,6 +82,41 @@ impl PartFile {
         let at = self.points.get(name)?.get(row as usize)?.get(column as usize)?;
         Some([at[0], at[1]])
     }
+
+    /// The point `name` as drawn at its height at `row` and `column`, `(dx, dy − h)` native px from the anchor:
+    /// where a muzzle flash shows (`artifacts/director/art/contract.md > The sprites`).
+    pub fn lifted_point(&self, name: &str, row: u32, column: u32) -> Option<[f32; 2]> {
+        let at = self.points.get(name)?.get(row as usize)?.get(column as usize)?;
+        Some([at[0], at[1] - at[2]])
+    }
+
+    /// Its muzzles (`muzzle`, `muzzle.001`, …), numbered from 0 in name order
+    /// (`artifacts/director/art/contract.md > The model's names`).
+    pub fn muzzles(&self) -> Vec<&str> {
+        let numbered = |n: &str| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit());
+        (self.points.keys().map(String::as_str))
+            .filter(|name| *name == "muzzle" || name.strip_prefix("muzzle.").is_some_and(numbered))
+            .collect()
+    }
+}
+
+/// A plain integer mix of `a` and `b` (an object's id and a tick) into well-spread bits, two rounds of an avalanching
+/// integer hash: the client's choices per object and tick, the same in a replay ([`pick`]).
+pub fn mix(a: u32, b: u32) -> u32 {
+    let round = |mut x: u32| {
+        x ^= x >> 16;
+        x = x.wrapping_mul(0x7feb_352d);
+        x ^= x >> 15;
+        x = x.wrapping_mul(0x846c_a68b);
+        x ^ (x >> 16)
+    };
+    round(round(a) ^ b)
+}
+
+/// One of `count` choices for the object `id` in `tick`, numbered from 0, each equally likely: a shot's muzzle
+/// (`artifacts/director/art/contract.md > The model's names`).
+pub fn pick(id: u32, tick: u32, count: usize) -> usize {
+    ((u64::from(mix(id, tick)) * count as u64) >> 32) as usize
 }
 
 /// The row of the facing nearest the sim heading `heading` (radians, 0 east, clockwise on screen) among `facings`
@@ -246,5 +281,46 @@ mod tests {
         let mut bare = hull.clone();
         bare.points.clear();
         assert_eq!(turret_offset(&bare, 1, 1), [0.0, 0.0]);
+    }
+
+    /// A part's muzzles are `muzzle`, `muzzle.001`, … in name order, no other point; a muzzle flash shows at
+    /// `(dx, dy − h)`.
+    #[test]
+    fn a_part_s_muzzles_are_numbered_in_name_order() {
+        let json = r#"{"name": "turret", "sheet": "turret.png", "mask": "turret.mask.png", "cell": [8, 8],
+            "anchor": [4, 4], "rows": 1, "columns": 1, "facings": 1,
+            "animations": [{"name": "idle", "column": 0, "frames": 1, "fps": 8, "loop": true}],
+            "points": {"muzzle.002": [[[3, 1, 4]]], "muzzle": [[[1, 2, 5]]], "muzzle_old": [[[0, 0, 0]]],
+            "muzzle.001": [[[2, 2, 6]]], "turret_pivot": [[[0, 0, 0]]], "muzzle.x": [[[0, 0, 0]]]}}"#;
+        let turret: PartFile = serde_json::from_str(json).unwrap();
+        assert_eq!(turret.muzzles(), ["muzzle", "muzzle.001", "muzzle.002"]);
+        assert_eq!(turret.lifted_point("muzzle.001", 0, 0), Some([2.0, -4.0]));
+        assert_eq!(turret.lifted_point("muzzle", 0, 1), None);
+    }
+
+    /// The pick is the same for the same object and tick, and spreads evenly over 1 to 4 choices: over 20 000 ticks
+    /// of each of three objects, each choice's count within 5% of its share (about four standard deviations).
+    #[test]
+    fn a_pick_is_even_and_the_same_for_the_same_object_and_tick() {
+        assert_eq!(pick(7, 1234, 3), pick(7, 1234, 3));
+        assert_eq!(mix(7, 1234), mix(7, 1234));
+        assert_ne!(mix(7, 1234), mix(8, 1234));
+        assert_ne!(mix(7, 1234), mix(7, 1235));
+        const TICKS: u32 = 20_000;
+        for count in 1..=4 {
+            for id in [1, 2, 977] {
+                let mut counts = vec![0u32; count];
+                for tick in 0..TICKS {
+                    counts[pick(id, tick, count)] += 1;
+                }
+                let share = TICKS as f32 / count as f32;
+                for &n in &counts {
+                    assert!(
+                        (n as f32 - share).abs() <= share * 0.05,
+                        "{count} choices, object {id}: {counts:?}"
+                    );
+                }
+            }
+        }
     }
 }

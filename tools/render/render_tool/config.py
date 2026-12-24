@@ -12,7 +12,7 @@ DEFAULT_LOOP = True
 DEFAULT_COVERAGE = 0.5
 CLOCKS = ('time', 'stride')    # `artifacts/director/art/contract.md > Parts, facings and orientations`
 STRIDE_CLASS, STRIDE_ANIMATION = 'infantry', 'move'
-TURRET = 'turret'
+HULL, TURRET = 'hull', 'turret'
 
 
 class ToolError(Exception):
@@ -134,6 +134,16 @@ def load_asset(asset_dir):
         raise ToolError(f'{asset_dir}: needs exactly one of model.py and model.blend (found {models or "none"})')
     return {'contract': contract, 'class': cls, 'parts': parts, 'symmetry': symmetry, 'animations': animations,
             'model': os.path.join(asset_dir, models[0])}
+
+
+def casters(part, parts):
+    """The parts that shade `part` as shadow casters the camera doesn't see, among the asset's `parts`
+    (`artifacts/director/art/contract.md > Parts, facings and orientations`): a turreted vehicle's `hull` and `turret`
+    each the other; any other part none."""
+    pair = (HULL, TURRET)
+    if part in pair and all(p in parts for p in pair):
+        return [p for p in pair if p != part]
+    return []
 
 
 def part_rows(asset, part, facings_override=None):

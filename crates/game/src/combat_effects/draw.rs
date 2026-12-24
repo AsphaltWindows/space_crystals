@@ -28,6 +28,7 @@ use crate::object_render::player_color;
 use crate::selection::ControlStates;
 use crate::shapes::{ColorMesh, darken, lighten};
 use crate::sim_driver::{RenderAlpha, SimRes};
+use crate::sprites::Muzzles;
 use crate::tuning::ClientTuning;
 
 /// A shot leaves a unit this far up the screen from its ground point, su, as from its body rather than its feet; so
@@ -107,6 +108,7 @@ pub(super) fn draw_effects(
     effects: Res<CombatEffects>,
     states: Res<ControlStates>,
     sight: LocalSight,
+    muzzles: Muzzles,
     mut meshes: ResMut<Assets<Mesh>>,
     mut entity: Query<(&Mesh2d, &mut Visibility), With<CombatEffectsMesh>>,
 ) {
@@ -133,7 +135,8 @@ pub(super) fn draw_effects(
         blast_shape(&mut mesh, sim.map(), blast, t, z);
     }
     let relayed = relay_beams(&sim, &sight, alpha.0, tuning);
-    for beam in beams(&sim, &effects.held, &sight, alpha.0, tuning, style_of)
+    let shot_from = |id, tick| muzzles.of(id, tick);
+    for beam in beams(&sim, &effects.held, &sight, alpha.0, tuning, style_of, shot_from)
         .into_iter()
         .chain(relayed)
     {
@@ -161,7 +164,7 @@ pub(super) fn draw_effects(
             projectile_shape(&mut mesh, sim.map(), flight, progress, z);
         }
     }
-    for missile in homing_missiles(&sim, &sight, alpha.0, tuning) {
+    for missile in homing_missiles(&sim, &sight, alpha.0, tuning, |p| effects.homing.of(p)) {
         missile_shape(&mut mesh, &missile, z);
     }
     let selection = states.selection(sight.player());
@@ -209,9 +212,11 @@ pub(super) fn draw_effects(
 }
 
 /// Where a shot leaves or reaches a unit standing at `ground`, in Bevy world space; one in flight, `lift`
-/// levels above it (`Tracer::lift`).
-fn muzzle(map: &Map, ground: Vec2, lift: f32) -> Vec2 {
-    view_to_world(drawn_at_height(ground, map.height_at(ground) + lift) - Vec2::new(0.0, MUZZLE_LIFT))
+/// levels above it (`Tracer::lift`): at `offset` from its drawn ground point, su in view axes (its sprites' muzzle,
+/// `Tracer::muzzle`), else [`MUZZLE_LIFT`] up.
+fn muzzle(map: &Map, ground: Vec2, lift: f32, offset: Option<Vec2>) -> Vec2 {
+    let offset = offset.unwrap_or(Vec2::new(0.0, -MUZZLE_LIFT));
+    view_to_world(drawn_at_height(ground, map.height_at(ground) + lift) + offset)
 }
 
 /// A bright core inside a glow, both fading out, in the shot's style ([`ShotStyle`]: the glow in the shooter's colour,
@@ -238,8 +243,8 @@ fn tracer_line(
         span
     };
     let (muzzle_from, muzzle_to) = (
-        muzzle(map, tracer.from, tracer.lift.0),
-        muzzle(map, tracer.to, tracer.lift.1),
+        muzzle(map, tracer.from, tracer.lift.0, tracer.muzzle),
+        muzzle(map, tracer.to, tracer.lift.1, None),
     );
     let (from, to) = (muzzle_from.lerp(muzzle_to, span.0), muzzle_from.lerp(muzzle_to, span.1));
     let (glow, core) = match style {
@@ -275,7 +280,10 @@ fn beam_line(mesh: &mut ColorMesh, map: &Map, beam: &Beam, span: (f32, f32), z: 
         ),
         None => (LASER_GLOW, LASER_CORE),
     };
-    let (a, b) = (muzzle(map, beam.from, beam.lift.0), muzzle(map, beam.to, beam.lift.1));
+    let (a, b) = (
+        muzzle(map, beam.from, beam.lift.0, beam.muzzle),
+        muzzle(map, beam.to, beam.lift.1, None),
+    );
     let (from, to) = (a.lerp(b, span.0), a.lerp(b, span.1));
     mesh.segment(from, to, BEAM_GLOW_WIDTH, z, glow.with_alpha(BEAM_GLOW_ALPHA).into());
     mesh.segment(from, to, BEAM_CORE_WIDTH, z, core.with_alpha(BEAM_CORE_ALPHA).into());
@@ -421,6 +429,26 @@ fn bar_shape(mesh: &mut ColorMesh, center: Vec2, size: Vec2, fraction: f32, fill
     );
     let left = center - half;
     mesh.rect(left, left + Vec2::new(size.x * fraction, size.y), z, fill);
+}
+
+#[cfg(test)]
+mod muzzle_tests {
+    use sc_sim::testing::ScenarioBuilder;
+
+    use super::*;
+
+    /// A shot leaves its attacker at the offset its sprites' muzzle gives (`Tracer::muzzle`) from its drawn ground
+    /// point, levelled up with its flight; one from an attacker without muzzles [`MUZZLE_LIFT`] up from it.
+    #[test]
+    fn a_shot_leaves_its_muzzle_else_the_fixed_lift() {
+        let sim = sc_sim::Sim::new(&ScenarioBuilder::new(&vec![".".repeat(8); 8].join("\n")).build());
+        let (map, ground) = (sim.map(), Vec2::new(200.0, 160.0));
+        let drawn = drawn_at_height(ground, map.height_at(ground) + 1.0);
+        let at = Vec2::new(-54.4, -28.8);
+        assert_eq!(muzzle(map, ground, 1.0, Some(at)), view_to_world(drawn + at));
+        let fixed = view_to_world(drawn - Vec2::new(0.0, MUZZLE_LIFT));
+        assert_eq!(muzzle(map, ground, 1.0, None), fixed);
+    }
 }
 
 #[cfg(test)]

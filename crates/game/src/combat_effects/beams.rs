@@ -27,6 +27,10 @@ pub struct Beam {
     pub spans: Vec<(f32, f32)>,
     /// Whose beam it is, for a held beam's colour (`ShotStyle::HeldBeam`); none: a Syndicate laser's red.
     pub owner: Option<sc_sim::PlayerId>,
+    /// Where it leaves its shooter, su in view axes from the shooter's drawn ground point, as a shot does
+    /// (`super::Tracer::muzzle`): the muzzle of its last shot it holds, else of the tick its attack's phase began
+    /// ([`beams`]); none: `super::draw::MUZZLE_LIFT` up, as for a relay's link.
+    pub muzzle: Option<Vec2>,
 }
 
 /// How `kind`'s shots are drawn (`ShotStyle::of`): what the beams are asked with, which tests replace.
@@ -76,6 +80,12 @@ impl HeldBeams {
         });
     }
 
+    /// The tick of `id`'s last surge at `target`, if its beam holds on it.
+    fn last(&self, id: ObjectId, target: ObjectId) -> Option<Tick> {
+        let &(held, tick) = self.0.get(&id)?;
+        (held == target).then_some(tick)
+    }
+
     /// The ticks since `id`'s last surge at `target`, if its beam holds on it.
     fn since(&self, sim: &Sim, id: ObjectId, target: ObjectId) -> Option<Tick> {
         let &(held, tick) = self.0.get(&id)?;
@@ -93,7 +103,8 @@ fn cycle(o: &Object) -> Tick {
 }
 
 /// The beams of every object whose attack has surges and is firing at a locked target now, or holds on it between two
-/// surges (`held`), as `sight` shows them.
+/// surges (`held`), as `sight` shows them, each from the muzzle its shooter fired from in a tick (`muzzle`: su in
+/// view axes from its drawn ground point, as `crate::sprites::Muzzles::of` gives it).
 pub fn beams(
     sim: &Sim,
     held: &HeldBeams,
@@ -101,6 +112,7 @@ pub fn beams(
     alpha: f32,
     tuning: &ClientTuning,
     style: impl Fn(ObjectKind) -> ShotStyle,
+    muzzle: impl Fn(ObjectId, Tick) -> Option<Vec2>,
 ) -> Vec<Beam> {
     let mut beams = Vec::new();
     let line = |o: &sc_sim::Object, target: &sc_sim::Object| {
@@ -112,12 +124,15 @@ pub fn beams(
             flight_lift(target.kind, &tuning.look),
         );
         let owner = holds(o.kind, &style).then_some(o.owner).flatten();
+        let phase_began = || sim.tick().saturating_sub(o.attack.as_ref().map_or(0, |a| a.elapsed));
+        let fired = held.last(o.id, target.id).unwrap_or_else(phase_began);
         (!spans.is_empty()).then_some(Beam {
             from,
             to,
             lift,
             spans,
             owner,
+            muzzle: muzzle(o.id, fired),
         })
     };
     for o in sim
@@ -176,6 +191,7 @@ pub fn relay_beams(sim: &Sim, sight: &Sight, alpha: f32, tuning: &ClientTuning) 
                     lift: (from_lift, to_lift),
                     spans,
                     owner: None,
+                    muzzle: None,
                 });
             }
         }
@@ -224,7 +240,9 @@ mod tests {
 
     fn drawn(t: &TestSim, held: &HeldBeams) -> Vec<Beam> {
         let sight = Sight::new(t.sim(), P1, true);
-        beams(t.sim(), held, &sight, 1.0, &ClientTuning::BUILTIN, style_of)
+        beams(t.sim(), held, &sight, 1.0, &ClientTuning::BUILTIN, style_of, |_, _| {
+            None
+        })
     }
 
     /// The beam is constant: none through the first aim, then one from the Battery to the Factory in every tick,
@@ -296,7 +314,15 @@ mod tests {
 
     fn drawn_as(t: &TestSim, held: &HeldBeams, player: PlayerId, style: ShotStyle) -> Vec<Beam> {
         let sight = Sight::new(t.sim(), player, true);
-        beams(t.sim(), held, &sight, 1.0, &ClientTuning::BUILTIN, styled(style))
+        beams(
+            t.sim(),
+            held,
+            &sight,
+            1.0,
+            &ClientTuning::BUILTIN,
+            styled(style),
+            |_, _| None,
+        )
     }
 
     fn step(t: &mut TestSim, held: &mut HeldBeams, tick: Tick, style: ShotStyle) {

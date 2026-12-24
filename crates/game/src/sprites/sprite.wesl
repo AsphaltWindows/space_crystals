@@ -18,7 +18,13 @@ struct SpriteParams {
     shadow_alpha: f32,
     // 1 to draw the mask's ground shadow, 0 the colour sheet.
     shadow: u32,
-    _pad: u32,
+    // A shadow's z, the shadows' layer's: every shadow's depth.
+    layer_z: f32,
+};
+
+struct FragmentOutput {
+    @location(0) color: vec4<f32>,
+    @builtin(frag_depth) depth: f32,
 };
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> params: SpriteParams;
@@ -37,14 +43,22 @@ fn crisp_uv(uv: vec2<f32>, size: vec2<f32>) -> vec2<f32> {
 }
 
 @fragment
-fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
+fn fragment(in: VertexOutput) -> FragmentOutput {
     let uv = crisp_uv(in.uv, vec2<f32>(textureDimensions(sheet)));
     // Transparent texels are black (`crate::sprites`), so a blend at an edge is a premultiplied colour.
     let color = textureSample(sheet, sheet_sampler, uv);
     let marks = textureSample(mask, mask_sampler, uv);
     var out: vec4<f32>;
+    var depth = in.position.z;
     if params.shadow != 0u {
-        out = vec4(0.0, 0.0, 0.0, marks.g * params.shadow_alpha);
+        // The layer's one depth, which the first shadow to reach a pixel takes (`material.rs`): only the set texels
+        // draw, whole, so that the pixels a shadow takes are as dark as any other's.
+        if marks.g < 0.5 {
+            discard;
+        }
+        out = vec4(0.0, 0.0, 0.0, params.shadow_alpha);
+        let layer = view.clip_from_world * vec4(in.world_position.xy, params.layer_z, 1.0);
+        depth = layer.z / layer.w;
     } else {
         if color.a <= 0.0 {
             discard;
@@ -62,5 +76,5 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     out = vec4(linear_to_srgb(out.rgb), out.a);
 @if(OKLAB_OUTPUT)
     out = vec4(linear_rgb_to_oklab(out.rgb), out.a);
-    return out;
+    return FragmentOutput(out, depth);
 }

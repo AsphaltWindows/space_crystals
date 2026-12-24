@@ -4,6 +4,7 @@
 //! markers) stays as it was; its parts undo its turn ([`place_sprite_parts`]).
 
 use std::collections::BTreeMap;
+use std::f32::consts::TAU;
 
 use bevy::asset::RenderAssetUsages;
 use bevy::ecs::system::SystemParam;
@@ -11,11 +12,11 @@ use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 use sc_sim::{Object, ObjectId, ObjectKind, TICKS_PER_SECOND, Tick};
 
-use super::format::{Clock, PartFile, frame_at, nearest_row, phase_of, stride_frame, turret_offset};
+use super::format::{Clock, PartFile, SpriteFile, frame_at, nearest_row, phase_of, pick, stride_frame, turret_offset};
 use super::material::SpriteMaterial;
 use super::{KindSprites, Sprites};
 use crate::coords::{DrawLayer, lerp_facing};
-use crate::object_render::{ObjectVisual, TurretTrack};
+use crate::object_render::{ObjectVisual, ObjectVisuals, TurretTrack};
 use crate::sim_driver::{RenderAlpha, SimRes};
 
 /// How far above its hull a turret is drawn, z.
@@ -235,9 +236,10 @@ fn stride_of(object: &Object) -> f32 {
 }
 
 /// Each part's cell for `object` this frame, its turret aiming at `aim` and its stride at `stride`: the row of the
-/// facing nearest its heading; the column of its animation (`move` while the unit moves, where the part has one, a
-/// walk on the stride's clock also while its stride is under way, whose rhythm runs on through a blocked step;
-/// else `idle`), at `seconds` or, on the stride's clock, at `stride`; and a turret's anchor on its hull's pivot.
+/// facing nearest its heading (a turret's by [`turret_row`]); the column of its animation (`move` while the unit
+/// moves, where the part has one, a walk on the stride's clock also while its stride is under way, whose rhythm runs
+/// on through a blocked step; else `idle`), at `seconds` or, on the stride's clock, at `stride`; and a turret's
+/// anchor on its hull's pivot.
 fn cells(sprites: &KindSprites, object: &Object, aim: f32, seconds: f32, alpha: f32, stride: f32) -> Vec<Cell> {
     let heading = lerp_facing(object.prev_facing, object.facing, alpha);
     let moving = object.pos != object.prev_pos;
@@ -255,14 +257,15 @@ fn cells(sprites: &KindSprites, object: &Object, aim: f32, seconds: f32, alpha: 
         });
         let facings = part.facings.unwrap_or(1);
         let cell = if part.name == "turret" {
-            let hull = sprites.part("hull");
-            let offset = hull
-                .and_then(|h| cells.get(h).map(|c| (h, c)))
-                .map_or(Vec2::ZERO, |(h, c)| {
-                    Vec2::from(turret_offset(&sprites.file.parts[h], c.row, c.column))
-                });
+            let hull = sprites
+                .part("hull")
+                .and_then(|h| cells.get(h).map(|c| (&sprites.file.parts[h], c)));
+            let offset = hull.map_or(Vec2::ZERO, |(h, c)| Vec2::from(turret_offset(h, c.row, c.column)));
+            let drawn = hull
+                .filter(|_| limited_arc(object.kind))
+                .map(|(h, c)| (heading, c.row as f32 * TAU / h.facings.unwrap_or(1).max(1) as f32));
             Cell {
-                row: nearest_row(aim, facings),
+                row: turret_row(aim, facings, drawn),
                 column,
                 offset,
             }
@@ -276,6 +279,63 @@ fn cells(sprites: &KindSprites, object: &Object, aim: f32, seconds: f32, alpha: 
         cells.push(cell);
     }
     cells
+}
+
+/// Whether a `kind` unit's turret has a limited arc about its hull: its TurnAngle short of a full turn by more than
+/// `Combat::facing_tolerance`, as the sim counts a full turn.
+fn limited_arc(kind: ObjectKind) -> bool {
+    let tolerance = sc_sim::rules().tuning.combat.facing_tolerance;
+    kind.def()
+        .unit
+        .as_ref()
+        .and_then(|unit| unit.turret)
+        .is_some_and(|turret| turret.turn_angle + tolerance < TAU)
+}
+
+/// The row a turret aiming at `aim` draws among its `facings`. One with a limited arc, on a hull at `heading` drawn
+/// at the facing `drawn` (`hull`: both radians), draws that facing plus its angle to the hull rounded to a facing,
+/// so that it keeps its true angle to the drawn hull within half a facing; one that turns all the way round (`hull`
+/// none) draws the facing nearest its aim (`artifacts/director/art/contract.md > Parts, facings and orientations`).
+fn turret_row(aim: f32, facings: u32, hull: Option<(f32, f32)>) -> u32 {
+    let Some((heading, drawn)) = hull else {
+        return nearest_row(aim, facings);
+    };
+    let step = TAU / facings.max(1) as f32;
+    let turn = (sc_sim::math::wrap_angle(aim - heading) / step).round();
+    nearest_row(drawn + turn * step, facings)
+}
+
+/// Where a shot the unit `id` fires in `tick` leaves its sprites `file` drawn at `cells`, native px from the unit's
+/// anchor (x right, y down): one of the muzzles of the part that has them ([`PartFile::muzzles`], [`pick`]), at that
+/// part's cell, as drawn at its height ([`PartFile::lifted_point`]); none for sprites without muzzles
+/// (`artifacts/director/art/contract.md > The model's names`).
+pub fn muzzle_offset(file: &SpriteFile, cells: &[Cell], id: ObjectId, tick: Tick) -> Option<Vec2> {
+    let (part, cell) = file
+        .parts
+        .iter()
+        .zip(cells)
+        .find(|(part, _)| !part.muzzles().is_empty())?;
+    let muzzles = part.muzzles();
+    let name = muzzles[pick(id.0, tick, muzzles.len())];
+    Some(cell.offset + Vec2::from(part.lifted_point(name, cell.row, cell.column)?))
+}
+
+/// The units drawn by their sprites, for the shots that leave their muzzles ([`Muzzles::of`]).
+#[derive(SystemParam)]
+pub struct Muzzles<'w, 's> {
+    sprites: Option<Res<'w, Sprites>>,
+    visuals: Option<Res<'w, ObjectVisuals>>,
+    sprited: Query<'w, 's, &'static SpritedVisual>,
+}
+
+impl Muzzles<'_, '_> {
+    /// Where a shot `shooter` fires in `tick` leaves it, su in view axes from its drawn ground point: its sprites'
+    /// muzzle at the cells its visual shows ([`muzzle_offset`]); none for a unit not drawn by sprites with muzzles.
+    pub fn of(&self, shooter: ObjectId, tick: Tick) -> Option<Vec2> {
+        let visual = self.sprited.get(*self.visuals.as_ref()?.by_id.get(&shooter)?).ok()?;
+        let sprites = self.sprites.as_ref()?.of(visual.kind)?;
+        Some(muzzle_offset(&sprites.file, &visual.cells, shooter, tick)? * sprites.su_per_px)
+    }
 }
 
 /// A quad of `part`'s cell at `row` and `column`, a native pixel `su` su wide, its anchor at the origin.
@@ -368,6 +428,8 @@ fn part_transform(root: &Transform, offset: Vec2, part: usize, role: SpriteRole)
 
 #[cfg(test)]
 mod tests {
+    use std::f32::consts::PI;
+
     use super::*;
 
     /// A part under a shrunk visual stands at its offset in screen axes, a shadow at its layer's depth.
@@ -383,6 +445,87 @@ mod tests {
         );
         let shadow = at(part_transform(&root, Vec2::ZERO, 0, SpriteRole::Shadow));
         assert!((shadow.translation.z - DrawLayer::Shadows.base_z()).abs() < 1e-4);
+    }
+
+    /// Of 32 facings, a limited turret at ±15° to a hull whose heading rounds worst (half a facing off, either way)
+    /// draws within one row of the hull's, where the facing nearest its aim strays two rows; a turret that turns all
+    /// the way round draws the facing nearest its aim.
+    #[test]
+    fn a_limited_turret_keeps_its_angle_to_the_drawn_hull() {
+        let n = 32;
+        let step = TAU / n as f32;
+        let apart = |a: u32, b: u32| ((a + n - b) % n).min((b + n - a) % n);
+        let mut strays = 0;
+        for k in [0, 7, 16, 31] {
+            for nudge in [-1e-3, 1e-3] {
+                let heading = (k as f32 + 0.5) * step + nudge;
+                let hull = nearest_row(heading, n);
+                for turn in [15f32, -15.0] {
+                    let aim = heading + turn.to_radians();
+                    let row = turret_row(aim, n, Some((heading, hull as f32 * step)));
+                    assert!(apart(row, hull) <= 1, "facing {k}, {nudge}, {turn}°: {row} on {hull}");
+                    assert_eq!(turret_row(aim, n, None), nearest_row(aim, n));
+                    strays = strays.max(apart(nearest_row(aim, n), hull));
+                }
+            }
+        }
+        assert_eq!(strays, 2, "the facing nearest the aim strays");
+    }
+
+    /// On the fixture Raptor (4 facings), a hull heading 40° with its turret aiming at 80°: a Raptor's limited turret
+    /// draws the hull's row, a Warden's full turn's the facing nearest its aim.
+    #[test]
+    fn a_turret_s_row_follows_its_arc() {
+        let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/sprites/raptor");
+        let (_, sprites) = super::super::load_kind(&folder, &mut Assets::<Image>::default()).unwrap();
+        let rows = |kind| {
+            let mut object = Object::new(ObjectId(1), kind, None, Vec2::ZERO);
+            object.facing = 40f32.to_radians();
+            object.prev_facing = object.facing;
+            let cells = cells(&sprites, &object, 80f32.to_radians(), 0.0, 1.0, 0.0);
+            (cells[0].row, cells[1].row)
+        };
+        assert!(limited_arc(ObjectKind::Raptor) && !limited_arc(ObjectKind::Warden));
+        assert_eq!(rows(ObjectKind::Raptor), (0, 0));
+        assert_eq!(rows(ObjectKind::Warden), (0, 1));
+    }
+
+    /// On the fixture Raptor with a second muzzle, facing west: a shot leaves the muzzle its unit and tick pick, at
+    /// the turret's cell, the turret's anchor on the hull's pivot plus the muzzle's `(dx, dy − h)`; both muzzles
+    /// take shots, and sprites without muzzles give none.
+    #[test]
+    fn a_shot_leaves_the_muzzle_its_unit_and_tick_pick() {
+        let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/sprites/raptor");
+        let (_, mut sprites) = super::super::load_kind(&folder, &mut Assets::<Image>::default()).unwrap();
+        let points = &mut sprites.file.parts[1].points;
+        let shifted = |row: &Vec<[f32; 3]>| row.iter().map(|&[dx, dy, h]| [dx + 6.0, dy, h + 2.0]).collect();
+        let second = points["muzzle"].iter().map(shifted).collect();
+        points.insert("muzzle.001".into(), second);
+        let mut object = Object::new(ObjectId(5), ObjectKind::Raptor, None, Vec2::ZERO);
+        (object.facing, object.prev_facing) = (PI, PI);
+        let cells = cells(&sprites, &object, PI, 0.0, 1.0, 0.0);
+        let (turret, cell) = (&sprites.file.parts[1], cells[1]);
+        assert_eq!(cell.row, 2);
+        let mut chosen = [0; 2];
+        for tick in 0..64 {
+            let i = pick(object.id.0, tick, 2);
+            let name = ["muzzle", "muzzle.001"][i];
+            let point = Vec2::from(turret.lifted_point(name, cell.row, cell.column).unwrap());
+            assert_eq!(
+                muzzle_offset(&sprites.file, &cells, object.id, tick),
+                Some(cell.offset + point)
+            );
+            chosen[i] += 1;
+        }
+        assert!(chosen.iter().all(|&n| n > 16), "{chosen:?}");
+        assert_eq!(
+            muzzle_offset(&sprites.file, &cells, object.id, 3),
+            muzzle_offset(&sprites.file, &cells, object.id, 3)
+        );
+        for part in &mut sprites.file.parts {
+            part.points.retain(|name, _| !name.starts_with("muzzle"));
+        }
+        assert_eq!(muzzle_offset(&sprites.file, &cells, object.id, 3), None);
     }
 
     /// A stride between ticks runs on from the tick before, round through the cycle's end, never back through the

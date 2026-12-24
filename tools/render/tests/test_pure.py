@@ -105,6 +105,15 @@ class Facings(unittest.TestCase):
         self.assertEqual(config.part_rows(asset, 'turret'), ('facings', 32))
         self.assertEqual(config.part_rows(asset, 'body', 4), ('facings', 4))
 
+    def test_a_hull_and_its_turret_shade_each_other_alone(self):
+        tank = ['hull', 'turret']
+        self.assertEqual(config.casters('hull', tank), ['turret'])
+        self.assertEqual(config.casters('turret', tank), ['hull'])
+        self.assertEqual(config.casters('body', ['body']), [])
+        self.assertEqual(config.casters('pool', ['pool']), [])
+        self.assertEqual(config.casters('hull', ['hull']), [])
+        self.assertEqual(config.casters('turret', ['body', 'turret']), [])
+
 
 class OrientationClasses(unittest.TestCase):
     COUNTS = {'AAAA': 1, 'ABAB': 2, 'AABB': 4, 'AAAB': 4, 'ABAC': 4, 'AABC': 8, 'ABCD': 8}

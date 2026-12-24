@@ -78,6 +78,7 @@ use crate::coords::drawn_at_height;
 use crate::fog::Sight;
 use crate::object_render::{body_height, flies, flight_lift};
 use crate::sim_driver::SimRes;
+use crate::sprites::Muzzles;
 use crate::tuning::ClientTuning;
 use crate::tuning::look::LookTuning;
 use crate::viewer_events::{FilterEvents, Perception, Sighting, ViewerEvents};
@@ -107,6 +108,9 @@ pub struct Tracer {
     /// How far above the ground its two ends are drawn, terrain levels: an air unit's flight, the attacker's
     /// and the target's (`crate::object_render::flight_lift`), so that the shot leaves and reaches the bodies drawn.
     pub lift: (f32, f32),
+    /// Where it leaves the attacker, su in view axes from the attacker's drawn ground point: its sprites' muzzle
+    /// (`crate::sprites::Muzzles`); none for an attacker without, whose shots leave [`draw::MUZZLE_LIFT`] up.
+    pub muzzle: Option<Vec2>,
     /// Whom it reaches, and how: along its path, over each viewer's Visible tiles (`crate::viewer_events`,
     /// [`shot_spans`]).
     pub seen: Sighting,
@@ -184,6 +188,8 @@ pub struct CombatEffects {
     pub casts: Vec<CastFlash>,
     /// The targets the surges' beams hold between surges ([`beams::HeldBeams`]).
     pub held: beams::HeldBeams,
+    /// The muzzles the homing missiles in flight left ([`projectiles::HomingMuzzles`]).
+    pub homing: projectiles::HomingMuzzles,
     /// The `SimRes::generation` they belong to.
     generation: Option<u32>,
 }
@@ -526,6 +532,7 @@ fn collect_effects(
     sim: Res<SimRes>,
     events: Res<ViewerEvents>,
     tuning: Res<ClientTuning>,
+    muzzles: Muzzles,
     mut effects: ResMut<CombatEffects>,
 ) {
     let (look, feedback) = (&tuning.look, &tuning.feedback);
@@ -537,6 +544,7 @@ fn collect_effects(
         effects.blasts.clear();
         effects.casts.clear();
         effects.held = beams::HeldBeams::default();
+        effects.homing = projectiles::HomingMuzzles::default();
         effects.generation = Some(sim.generation());
     }
     // An attacker gone by now died in one of these ticks: its type and owner are its death's, or its crush's.
@@ -590,6 +598,7 @@ fn collect_effects(
                     shooter.map_or(0.0, |(form, _)| lift(form)),
                     target_kind.map_or(0.0, lift),
                 ),
+                muzzle: muzzles.of(attacker, tick),
                 seen,
             });
         }
@@ -618,9 +627,16 @@ fn collect_effects(
                         thrower.map_or(0.0, |(form, _)| lift(form)),
                         target.and_then(kind_of).map_or(0.0, lift),
                     ),
+                    muzzle: muzzles.of(shooter, tick),
                     seen,
                 });
             }
+            SimEvent::ProjectileLaunched {
+                shooter,
+                from,
+                homing: true,
+                ..
+            } => effects.homing.launched(shooter, from, muzzles.of(shooter, tick)),
             SimEvent::Blast { at, radius, attacker } => {
                 // The flight that landed here, if the client keeps one (not a homing missile's): its shooter's.
                 let landed = (effects.flights.iter())
@@ -698,6 +714,7 @@ fn collect_effects(
     effects.blasts.retain(|b| shows(&sim, b.tick, feedback.blast_ticks));
     effects.casts.retain(|c| shows(&sim, c.tick, feedback.cast_ticks));
     effects.held.prune(&sim, beams::style_of);
+    effects.homing.prune(&sim);
 }
 
 #[cfg(test)]

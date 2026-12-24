@@ -26,6 +26,8 @@ PIVOT = 'turret_pivot'
 SS = 4
 CAMERA_DISTANCE = 100.0
 GEOMETRY = {'MESH', 'CURVE', 'SURFACE', 'META', 'FONT', 'CURVES', 'POINTCLOUD', 'VOLUME', 'GREASEPENCIL'}
+# The rays a shadow caster hides from: every one but the shadow rays (`Stage.render`).
+UNSEEN_BY = ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter')
 
 
 def srgb_to_linear(hex_color):
@@ -210,9 +212,11 @@ class Stage:
             if not o.name.startswith(PREFIX):
                 o.hide_render = o.name not in names
 
-    def render(self, path, names, shadow):
+    def render(self, path, names, shadow, casters=()):
         """Renders one pass to an EXR at `path` and reads it back: `(rgb premultiplied, alpha, team share, glow
-        share)` for the colour pass, the shadow catcher's alpha for the shadow pass (sun only, the part unseen)."""
+        share)` for the colour pass, the shadow catcher's alpha for the shadow pass (sun only, the part unseen).
+        The objects named in `casters` only block light on the part in the colour pass, unseen by any ray but the
+        shadow rays, and are hidden from the shadow pass, so that the part's ground shadow stays its own."""
         sc = self.scene
         for o in sc.objects:
             if o.name in names:
@@ -221,7 +225,19 @@ class Stage:
         self.background.inputs['Strength'].default_value = 0.0 if shadow else self.world_strength
         sc.cycles.max_bounces = 0 if shadow else self.max_bounces
         sc.render.filepath = path
-        bpy.ops.render.render(write_still=True)
+        cast = [] if shadow else [o for o in sc.objects if o.name in casters]
+        saved = [(o, o.hide_render, [getattr(o, ray) for ray in UNSEEN_BY]) for o in cast]
+        try:
+            for o in cast:
+                o.hide_render = False
+                for ray in UNSEEN_BY:
+                    setattr(o, ray, False)
+            bpy.ops.render.render(write_still=True)
+        finally:
+            for o, hidden, seen in saved:
+                o.hide_render = hidden
+                for ray, v in zip(UNSEEN_BY, seen):
+                    setattr(o, ray, v)
         ch = exr.read_exr(path)
         os.remove(path)
         vl = self.view_layer.name

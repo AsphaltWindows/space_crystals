@@ -120,7 +120,13 @@ and column, and a muzzle flash at the muzzle's `(dx, dy − h)` from the turret'
 6. **Two renders per cell**, at 4× (`Stage.render`): the colour pass (the world on, the ground hidden) giving the
    premultiplied colour, the coverage and the team and glow shares; and the shadow pass (the world off, no bounces,
    the part unseen by the camera but casting) giving the shadow catcher's alpha. Each is written to a multipart EXR
-   and read back by `exr.py`.
+   and read back by `exr.py`. A turreted vehicle's two parts shade each other (`config.casters`;
+   `artifacts/director/art/contract.md > Parts, facings and orientations`): in the colour pass of the `hull`, the
+   `turret` is present as a shadow caster, where the model and the rig put it (on the hull's `turret_pivot`, straight
+   ahead), and the `turret`'s colour pass has the `hull` present the same way, at the turret's facing. A caster is
+   unseen by the camera and by the diffuse, glossy, transmission and volume rays, so it only blocks light on the
+   part's own surfaces, and it is hidden from the shadow pass, so the part's ground shadow stays its own. A `body`
+   or a `pool` has no casters.
 7. **The reduction** (`reduce.py`, `reduce_cell`), per 4×4 block, by the rules of
    `artifacts/director/art/contract.md > The sprites`: opaque where the stage's `[reduce] coverage` of the block is
    covered (0.5 unless given), the colour averaged over the covered sub-pixels in linear light, the team and glow
@@ -144,7 +150,7 @@ blender -b --factory-startup --python tools/render/tests/run.py [-- <pattern>]
 
 `tests/run.py` puts `tools/render` on `sys.path`, discovers every `tests/test_*.py` (or those matching `<pattern>`,
 such as `test_pure.py`), runs them with unittest, and makes Blender exit 1 on any failure or error. The full run
-takes about four minutes on a busy machine (50 tests, 253 s); everything it writes goes under
+takes about seven minutes on a busy machine (57 tests, 413 s); everything it writes goes under
 `tools/render/tests/.out/` (ignored by git).
 
 - `test_pure.py`, no rendering: the reduction's thresholds (the stage's coverage among them) and averages, the team
@@ -152,14 +158,18 @@ takes about four minutes on a busy machine (50 tests, 253 s); everything it writ
   maths, the PNG round trip, the sheet packing, the stage (the coverage: 0.5 when absent, refused outside (0, 1];
   the sharpen keys), the sharpen step (skipped without its keys, the hand-off's reference as its oracle, the floor,
   a flat cell) and the
-  `asset.toml` refusals (the clock's among them), the Blender version check.
+  `asset.toml` refusals (the clock's among them), the Blender version check, the casters (a `hull` and its `turret`
+  each the other's, no other part).
 - `test_render.py`, every render at 8 samples and 2 threads with `tests/stage.toml`:
   - **Projection**: `tests/assets/test_markers`, small cubes at known points, lands each where the contract's numbers
     put it, within a pixel: the origin on the anchor, 1 GU east 64 px right, 1 GU north 64 px up, 1 GU up
     64 × cot φ px up.
   - **Tank**: `tests/assets/test_tank` at 4 facings: the files, the sheet sizes `sprite.json` gives, the animations,
     the pivot's and the muzzle's `[dx, dy, h]` turning with the hull's and the turret's facing, the team share only
-    within the stripe's projected box, the shadow on the side away from the sun, the mask's alpha.
+    within the stripe's projected box, the shadow on the side away from the sun, the mask's alpha. The tank rendered
+    a second time with no casters (`config.casters` patched): with its turret as caster, the hull's deck is darker
+    under the turret and in its shadow, by more than 0.2 of full brightness over more than 2000 pixels of every
+    facing's three frames, and no part's alpha or ground shadow changes.
   - **Figure**: `tests/assets/test_figure` at 4 facings, an infantry whose one part is an empty holding boxes of
     distinct colours, the head under the torso and a muzzle under the gun, two levels down: each box's colour drawn,
     and only within its projected box; the muzzle's `[dx, dy, h]`; its `move` on the stride clock in `sprite.json`.
@@ -193,7 +203,10 @@ The test assets' models document the sizes and positions the tests rely on.
   shadow, is a child quad showing one cell (`SpritePart`), with no placeholder barrel and no facing tick.
 - **The rows**: a part shows the row of the facing nearest its heading (`nearest_row`; `facings` above),
   between ticks interpolated as the placeholder bodies are; a `turret` the row of the turret's own facing, which
-  turns on the hull's as the placeholder barrel's did.
+  turns on the hull's as the placeholder barrel's did. A turret with a limited arc (its unit's TurnAngle short of a
+  full turn) shows the hull's row plus its angle to the hull rounded to a facing: (aim − heading) wrapped, divided by
+  a facing's angle, rounded, added to the hull's drawn facing, so it keeps its true angle to the drawn hull within
+  half a facing (`turret_row`; `artifacts/director/art/contract.md > Parts, facings and orientations`).
 - **The anchors**: a part's quad has its anchor at the visual's origin, a turret's at its hull's `turret_pivot`
   `(dx, dy)` for the hull's row and column, in screen axes; the turret just above its hull.
 - **The animations' clock** (each animation's `clock`, `sprite.json` above): on the time clock, the sim's ticks plus
@@ -216,7 +229,20 @@ The test assets' models document the sizes and positions the tests rely on.
   under them), so that a sample blended across a silhouette's edge is a premultiplied colour; the shader divides it
   and the shares by its alpha, so an edge never darkens nor takes a tint or glow from a pixel it doesn't cover.
 - **The shadow**: the mask's green, drawn black at `look.sprite_shadow_alpha` (the Art Director's to tune) in the
-  shadows' layer (`DrawLayer::Shadows`), under every unit and above the terrain.
+  shadows' layer (`DrawLayer::Shadows`), under every unit and above the terrain. The layer darkens a pixel once,
+  however many shadows cover it, a unit's parts' and different units' alike (`artifacts/director/art/contract.md >
+  The sprites`): every shadow's fragment takes the layer's one depth, and the shadow's pipeline writes depth and
+  draws only strictly in front of it (`SpriteMaterial`'s `specialize`), so the first shadow to reach a pixel takes it
+  and every other is refused. Only a set texel (green at least one half) draws, whole, so a shadow's edge is as dark
+  as its middle. No placeholder draws in that layer (an aircraft's shadow lies with the ground units' decals).
+- **The muzzles** (`artifacts/director/art/contract.md > The model's names`): a shot from a unit drawn by its sprites
+  leaves from a muzzle of the part that has them (`muzzle`, `muzzle.001`, …, numbered from 0 in name order), at that
+  part's row and frame as its visual shows them: `(dx, dy − h)` native px from the part's anchor (`muzzle_offset`,
+  `Muzzles`). The muzzle is picked by a plain integer mix of the unit's id and the tick the shot is fired (`mix`,
+  `pick`), each equally likely, so a replay picks the same. Every shot that starts at its shooter's muzzle takes it:
+  a tracer (a laser's too) and a projectile from their events, a homing missile from its launch, and a held beam from
+  its last shot's tick (else its attack phase's first). A unit without muzzle points shoots from
+  `combat_effects::draw::MUZZLE_LIFT` up.
 - **The scaling** (`core/art_direction.md > Native Pixel Scale`): a native pixel is `SU_PER_GU / px_per_gu` su, and
   the camera's zoom scales it. The shader samples each native pixel whole, from its texel's centre, and blends two
   texels only within one screen pixel of their edge (`fwidth`), so the pixels stay crisp and evenly sized at any zoom.

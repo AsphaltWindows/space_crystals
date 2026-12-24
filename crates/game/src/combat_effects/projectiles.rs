@@ -16,6 +16,7 @@
 //! missile shows while its point on the ground is over a Visible tile alike.
 
 use bevy::prelude::*;
+use sc_sim::combat::Projectile;
 use sc_sim::{Map, ObjectId, ObjectKind, PlayerId, Sim, Tick, VisibilityState};
 
 use super::ShotStyle;
@@ -68,6 +69,9 @@ pub struct Flight {
     /// its shooter's flight and its target's at its launch (`crate::object_render::flight_lift`), so that a missile at
     /// an aircraft flies up to it.
     pub lift: (f32, f32),
+    /// Where it left its shooter, su in view axes from the shooter's drawn ground point, as a shot does
+    /// (`super::Tracer::muzzle`); none: [`MUZZLE_LIFT`] up.
+    pub muzzle: Option<Vec2>,
     /// Whom it reaches, and how: along its path, over each viewer's Visible tiles (`crate::viewer_events`,
     /// [`shows_flight`]).
     pub seen: Sighting,
@@ -109,10 +113,46 @@ impl Flight {
     }
 
     /// Where it is drawn at `progress`, view space: over its point on the ground, lifted ([`Flight::lift_at`]), and
-    /// [`Flight::height`] up from there.
+    /// [`Flight::height`] up from there; from its shooter's muzzle ([`Flight::muzzle`]), which it leaves behind
+    /// along its way.
     fn drawn(&self, map: &Map, progress: f32) -> Vec2 {
         let ground = self.ground(progress);
-        drawn_at_height(ground, map.height_at(ground) + self.lift_at(progress)) - Vec2::new(0.0, self.height(progress))
+        let lifted = drawn_at_height(ground, map.height_at(ground) + self.lift_at(progress));
+        lifted - Vec2::new(0.0, self.height(progress)) + from_muzzle(self.muzzle) * (1.0 - progress)
+    }
+}
+
+/// How far a shot's start lies from [`MUZZLE_LIFT`] up, su in view axes: at its shooter's `muzzle`, if it has one.
+fn from_muzzle(muzzle: Option<Vec2>) -> Vec2 {
+    muzzle.map_or(Vec2::ZERO, |at| at + Vec2::new(0.0, MUZZLE_LIFT))
+}
+
+/// The muzzles the homing missiles in flight left, by their shooters and where they left from: a homing missile is
+/// drawn from the sim's store, which keeps no launch tick to pick its muzzle by ([`homing_missiles`]).
+/// `super::collect_effects` feeds it from their launches.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct HomingMuzzles(Vec<(ObjectId, Vec2, Vec2)>);
+
+impl HomingMuzzles {
+    /// A homing missile `shooter` launched from `from`, at its `muzzle` if it has one.
+    pub fn launched(&mut self, shooter: ObjectId, from: Vec2, muzzle: Option<Vec2>) {
+        if let Some(muzzle) = muzzle {
+            self.0.push((shooter, from, muzzle));
+        }
+    }
+
+    /// Drops each muzzle whose missile has landed.
+    pub fn prune(&mut self, sim: &Sim) {
+        self.0.retain(|&(shooter, from, _)| {
+            (sim.projectiles().iter()).any(|p| p.homing.is_some() && p.shooter == shooter && p.from == from)
+        });
+    }
+
+    /// The muzzle `projectile` left, if it left one: its shooter's latest launch from where it left.
+    pub fn of(&self, projectile: &Projectile) -> Option<Vec2> {
+        let launch =
+            |&&(shooter, from, _): &&(ObjectId, Vec2, Vec2)| shooter == projectile.shooter && from == projectile.from;
+        self.0.iter().rev().find(launch).map(|&(_, _, muzzle)| muzzle)
     }
 }
 
@@ -178,9 +218,16 @@ pub struct Missile {
 /// it, `alpha` of the way (`Homing::prev` to `Homing::pos`, as an object is drawn), while its point on
 /// the ground is over a tile Visible to the player (`core/vision.md > Attacks from outside vision`). It
 /// is lifted from its shooter's flight to its target's as it closes in on the target (by its distances to
-/// the two), heading the way it flies, or at its target as it leaves. A missile whose target has left the
-/// game flies on at the ground's height (placeholder).
-pub fn homing_missiles(sim: &Sim, sight: &Sight, alpha: f32, tuning: &ClientTuning) -> Vec<Missile> {
+/// the two), and leaves its shooter's muzzle (`muzzle`: [`HomingMuzzles::of`]) behind alike, heading the way it
+/// flies, or at its target as it leaves. A missile whose target has left the game flies on at the ground's height
+/// (placeholder).
+pub fn homing_missiles(
+    sim: &Sim,
+    sight: &Sight,
+    alpha: f32,
+    tuning: &ClientTuning,
+    muzzle: impl Fn(&Projectile) -> Option<Vec2>,
+) -> Vec<Missile> {
     let map = sim.map();
     let lift = |o: &sc_sim::Object| flight_lift(o.kind, &tuning.look);
     let lift_of = |id: Option<ObjectId>| id.and_then(|id| sim.object(id)).map_or(0.0, lift);
@@ -194,12 +241,17 @@ pub fn homing_missiles(sim: &Sim, sight: &Sight, alpha: f32, tuning: &ClientTuni
                 return None;
             }
             let (from_lift, to_lift) = (lift_of(Some(p.shooter)), lift_of(p.target));
-            let lift = |at: Vec2| {
+            let start = from_muzzle(muzzle(p));
+            let closed = |at: Vec2| {
                 let (gone, left) = (p.from.distance(at), at.distance(p.to));
-                from_lift + (to_lift - from_lift) * (gone / (gone + left).max(1.0))
+                gone / (gone + left).max(1.0)
             };
-            let body = missile_at(ground, lift(ground));
-            let flown = missile_at(homing.pos, lift(homing.pos)) - missile_at(homing.prev, lift(homing.prev));
+            let drawn = |at: Vec2| {
+                let closed = closed(at);
+                missile_at(at, from_lift + (to_lift - from_lift) * closed) + start * (1.0 - closed)
+            };
+            let body = drawn(ground);
+            let flown = drawn(homing.pos) - drawn(homing.prev);
             let heading = (flown.try_normalize())
                 .or_else(|| (missile_at(p.to, to_lift) - body).try_normalize())
                 .unwrap_or(Vec2::X);
@@ -265,6 +317,7 @@ mod tests {
             to,
             lands_at,
             lift: (0.0, 0.0),
+            muzzle: None,
             seen: Sighting::path(from, to),
         }
     }
@@ -303,6 +356,36 @@ mod tests {
         assert_eq!(f.height(0.0), MUZZLE_LIFT);
         assert_eq!(f.height(0.5), ARC * 256.0 + MUZZLE_LIFT / 2.0);
         assert_eq!(f.height(1.0), 0.0);
+    }
+
+    /// A projectile, a lob or a missile, leaves its shooter's muzzle where it has one, `(dx, dy − h)` from its drawn
+    /// ground point, else [`MUZZLE_LIFT`] up, and lands where it would without.
+    #[test]
+    fn a_projectile_leaves_its_shooter_s_muzzle() {
+        let sim = Sim::new(&ScenarioBuilder::new(&vec![".".repeat(8); 8].join("\n")).build());
+        let map = sim.map();
+        let at = Vec2::new(-20.0, -30.0);
+        for weapon in [None, Some(ObjectKind::Rocketman)] {
+            let plain = Flight {
+                weapon,
+                ..flight(0, 32)
+            };
+            let muzzled = Flight {
+                muzzle: Some(at),
+                ..plain.clone()
+            };
+            let ground = drawn_at_height(plain.from, map.height_at(plain.from));
+            assert!(muzzled.drawn(map, 0.0).abs_diff_eq(ground + at, 1e-4), "{weapon:?}");
+            assert!(
+                plain
+                    .drawn(map, 0.0)
+                    .abs_diff_eq(ground - Vec2::new(0.0, MUZZLE_LIFT), 1e-4)
+            );
+            assert!(
+                muzzled.drawn(map, 1.0).abs_diff_eq(plain.drawn(map, 1.0), 1e-4),
+                "{weapon:?}"
+            );
+        }
     }
 
     /// A missile (a Rocketman's) flies flat, at a muzzle's height all the way, and up from its shooter's flight
@@ -355,13 +438,19 @@ mod tests {
         }
         let sim = t.sim();
         let homing = sim.projectiles()[0].homing.unwrap();
-        let drawn = homing_missiles(sim, &Sight::new(sim, p1, true), 0.5, &ClientTuning::BUILTIN);
+        let drawn = homing_missiles(sim, &Sight::new(sim, p1, true), 0.5, &ClientTuning::BUILTIN, |_| None);
         let body = homing.prev.lerp(homing.pos, 0.5) - Vec2::new(0.0, MUZZLE_LIFT);
         assert_eq!(drawn.len(), 1, "{drawn:?}");
         assert!(drawn[0].body.distance(body) < 1e-3, "{drawn:?}");
         assert!(drawn[0].heading.distance(Vec2::X) < 1e-3, "{drawn:?}");
         assert_eq!(drawn[0].owner, Some(p1));
-        let unseen = homing_missiles(sim, &Sight::new(sim, PlayerId(3), true), 0.5, &ClientTuning::BUILTIN);
+        let unseen = homing_missiles(
+            sim,
+            &Sight::new(sim, PlayerId(3), true),
+            0.5,
+            &ClientTuning::BUILTIN,
+            |_| None,
+        );
         assert_eq!(unseen, []);
     }
 }

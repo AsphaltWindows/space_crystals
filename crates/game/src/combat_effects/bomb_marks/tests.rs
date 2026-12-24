@@ -21,6 +21,7 @@ fn bomb(weapon: ObjectKind) -> Flight {
         to,
         lands_at: 10,
         lift: (0.0, 0.0),
+        muzzle: None,
         seen: Sighting::path(from, to),
     }
 }

@@ -19,9 +19,12 @@ use bevy::prelude::*;
 use sc_sim::defs::MovementAttrs;
 use sc_sim::{ObjectKind, SU_PER_GU};
 
-pub use draw::{SpriteAssets, SpriteDraw, SpritePart, SpriteRole, SpritedVisual, place_sprite_parts};
+pub use draw::{
+    Muzzles, SpriteAssets, SpriteDraw, SpritePart, SpriteRole, SpritedVisual, muzzle_offset, place_sprite_parts,
+};
 pub use format::{
-    Animation, CONTRACT, Clock, PartFile, SpriteFile, frame_at, nearest_row, phase_of, stride_frame, turret_offset,
+    Animation, CONTRACT, Clock, PartFile, SpriteFile, frame_at, mix, nearest_row, phase_of, pick, stride_frame,
+    turret_offset,
 };
 pub use material::{SpriteMaterial, SpriteParams};
 

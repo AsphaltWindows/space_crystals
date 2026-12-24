@@ -8,6 +8,7 @@ import os
 import shutil
 import subprocess
 import unittest
+from unittest import mock
 
 import bpy
 import numpy as np
@@ -44,6 +45,17 @@ def tank():
     if not _tank:
         _tank.append(render_asset(TANK, 'test_tank', '--facings', '4'))
     return _tank[0]
+
+
+_alone = []
+
+
+def tank_alone():
+    """test_tank as `tank` renders it, but each part with no casters (`config.casters` patched)."""
+    if not _alone:
+        with mock.patch.object(render.config, 'casters', lambda part, parts: []):
+            _alone.append(render_asset(TANK, 'test_tank_alone', '--facings', '4'))
+    return _alone[0]
 
 
 def part(data, name):
@@ -190,6 +202,30 @@ class Tank(unittest.TestCase):
     def test_the_mask_alpha(self):
         for entry in self.data['parts']:
             check_mask_alpha(self.out, entry)
+
+    def test_the_turret_shades_the_hull_s_deck(self):
+        # The hull rendered with its turret as a caster: its deck darker under the turret and in its shadow than
+        # the hull's alone, by more than 0.2 of full brightness (sRGB) over more than 2000 pixels of every facing's
+        # three frames (some 4300 to 5000 measured).
+        out, data = tank_alone()
+        shaded, alone = cells(self.out, part(self.data, 'hull')), cells(out, part(data, 'hull'))
+        for i in range(4):
+            drop = [alone[i][c][..., :3].mean(axis=-1) - shaded[i][c][..., :3].mean(axis=-1) for c in range(3)]
+            darker = sum(np.count_nonzero(d > 0.2 * 255) for d in drop)
+            self.assertGreater(darker, 2000, f'facing {i}: {darker} pixels darker')
+
+    def test_a_caster_changes_no_part_s_alpha_nor_its_ground_shadow(self):
+        out, data = tank_alone()
+        for name in ('hull', 'turret'):
+            shaded, alone = part(self.data, name), part(data, name)
+            self.assertEqual((shaded['cell'], shaded['anchor']), (alone['cell'], alone['anchor']), name)
+            for mask in (False, True):
+                a, b = cells(self.out, shaded, mask), cells(out, alone, mask)
+                for i in range(4):
+                    for c in range(3):
+                        channel = 1 if mask else 3    # the mask's green, the sheet's alpha
+                        np.testing.assert_array_equal(a[i][c][..., channel], b[i][c][..., channel],
+                                                      err_msg=f'{name} facing {i} column {c} mask {mask}')
 
 
 def check_mask_alpha(out, entry):

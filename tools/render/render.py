@@ -71,10 +71,12 @@ def _shadows(pts, light):
     return out
 
 
-def render_part(st, scene_mod, asset, name, part_obj, pivot_obj, facings, out_dir, work):
-    """Renders one part's sheets; returns its `sprite.json` entry."""
+def render_part(st, scene_mod, asset, name, part_obj, pivot_obj, caster_objs, facings, out_dir, work):
+    """Renders one part's sheets, shaded by the parts `caster_objs` as the rig poses them with it (`Stage.render`);
+    returns its `sprite.json` entry."""
     phi = st.stage['phi_deg']
     names = {o.name for o in scene_mod.descendants(part_obj)}
+    casters = {o.name for c in caster_objs for o in scene_mod.descendants(c)}
     points = scene_mod.points_of(part_obj)
     frames = [f for a in asset['animations'] for f in range(a['first'], a['last'] + 1)]
     kind, rows = config.part_rows(asset, name, facings)
@@ -118,7 +120,7 @@ def render_part(st, scene_mod, asset, name, part_obj, pivot_obj, facings, out_di
         for c, f in enumerate(frames):
             st.scene.frame_set(f)
             st.set_rig(r[c])
-            rgb, alpha, team, glow = st.render(path, names, shadow=False)
+            rgb, alpha, team, glow = st.render(path, names, shadow=False, casters=casters)
             shadow = st.render(path, names, shadow=True)
             col, mask = reduce.reduce_cell(rgb, alpha, team, glow, shadow, st.stage['reduce']['coverage'],
                                        sharpen=st.stage['reduce'])
@@ -191,7 +193,8 @@ def run(argv):
     work = os.path.join(out_dir, '.work')
     os.makedirs(work, exist_ok=True)
     try:
-        entries = [render_part(st, scene_mod, asset, name, parts[name], pivot, args.facings, out_dir, work)
+        entries = [render_part(st, scene_mod, asset, name, parts[name], pivot,
+                               [parts[c] for c in config.casters(name, asset['parts'])], args.facings, out_dir, work)
                    for name in asset['parts']]
     finally:
         shutil.rmtree(work, ignore_errors=True)
