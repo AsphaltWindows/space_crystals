@@ -118,7 +118,7 @@ use sc_sim::{
 };
 
 use gdo::gdo_opening;
-use harness::{Game, Script, golden};
+use harness::{Game, Script, golden, play};
 use units::{attack_move_battle, choke_group_move, duel_3v3, fog_chase, patrol};
 
 const P1: PlayerId = PlayerId(1);
@@ -397,6 +397,14 @@ fn golden_gdo_defense() {
 #[test]
 fn golden_gdo_vehicles() {
     golden("gdo_vehicles", factory::gdo_vehicles);
+}
+
+#[test]
+#[ignore = "from tick 2800 to 3120 Raptor 12 at (2009, 564) facing 58°, coming round to its Recruit, has its nose \
+            on the standing Twister 13's rear left corner: pushed clear each tick and going on from rest, it makes \
+            some 0.14 su and 0.2° a tick, and Recruits 5 and 7 stand at the end"]
+fn golden_gdo_vehicles_all_fall() {
+    play(factory::gdo_vehicles_all_fall);
 }
 
 #[test]

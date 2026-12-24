@@ -8,8 +8,9 @@
 //!   that part. A turn has no contact a sweep could find, as a move has.
 //! - **A move** meets a shape that turns where the sweep of the two shapes says (`space::contact`, exact), and if a
 //!   rounding leaves that point inside the other, the move up to it is halved the same way ([`World::free_part`]).
-//! - **A cut turn** of a vehicle is made all the same: the unit moves out of the contact as it turns, whatever cut
-//!   it, only as far as its new pose is free, and the other unit is never moved ([`World::back_off_turn`]).
+//! - **A cut turn** of a vehicle is made all the same: the unit is pushed out of the contact as it turns, whatever cut
+//!   it, by the least push that frees it in any direction, only as far as its new pose is free, and the other unit is
+//!   never moved ([`World::push_clear_turn`]).
 //! - A unit whose Silhouette is square turns freely: its box is the same at every facing.
 //!
 //! A turn that is cut is a blocked move: the unit's speed is zeroed, its stuck clock runs, and the unit that stopped it
@@ -28,15 +29,19 @@ use crate::math;
 use crate::movement::space::{Body, Oriented, blocks, overlaps};
 use crate::ruleset::rules;
 
-/// The directions a unit backs off along when the way it came doesn't free it ([`World::back_off`]): its parts
-/// along that way and to its left, at 45° steps either side of it, the nearer first, never straight ahead.
-const BACK_OFF_TURNS: [(f32, f32); 6] = [
-    (FRAC_1_SQRT_2, FRAC_1_SQRT_2),
-    (FRAC_1_SQRT_2, -FRAC_1_SQRT_2),
-    (0.0, 1.0),
-    (0.0, -1.0),
+/// The directions a cut turn's push may move a vehicle along ([`World::push_clear`]), at 45° steps all round: their
+/// parts along its leg's travel and to its left, straight back first, then back at 45° either side, to either side,
+/// ahead at 45° either side and straight ahead (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`).
+/// The first in this order is taken on a tie.
+const PUSHES: [(f32, f32); 8] = [
+    (-1.0, 0.0),
     (-FRAC_1_SQRT_2, FRAC_1_SQRT_2),
     (-FRAC_1_SQRT_2, -FRAC_1_SQRT_2),
+    (0.0, 1.0),
+    (0.0, -1.0),
+    (FRAC_1_SQRT_2, FRAC_1_SQRT_2),
+    (FRAC_1_SQRT_2, -FRAC_1_SQRT_2),
+    (1.0, 0.0),
 ];
 
 /// What became of a turn ([`World::turn`]).
@@ -113,26 +118,25 @@ impl World<'_> {
     }
 
     /// The turn of a unit that can't turn in place, cut ([`World::turn`]), made all the same with its blocked part
-    /// dropped: the unit at `pos` lies at `facing`, backed off along the unit vector `back`, the way it came, by the
-    /// least distance that frees its turned Silhouette, at most `most` (the depth the turn's corners sweep). A vehicle
-    /// pressed nose-first against a wall so turns, pivoting about the corner that touches it, where a turn about its
-    /// centre is cut to nothing by either front corner.
+    /// dropped: the unit at `pos` lies at `facing`, pushed clear of what cut it by the least distance that frees its
+    /// turned Silhouette along one of [`PUSHES`] round `travel`, the unit vector of its leg's travel, in any direction:
+    /// sideways or ahead along what it is pressed against, or back off it (`systems/units.md > UnitCollision >
+    /// Collision Response (Un-sticking)`). Straight back,
+    /// against its travel, by at most `most` (the depth the turn's corners sweep), as a vehicle pressed nose-first
+    /// against a wall turns, pivoting about the corner that touches it; any other way by at most twice `most` (a
+    /// corner's sweep frees along a direction up to 60° from its own) and at most `aside`. On a leg of the Reverse
+    /// order its travel is backwards, and straight back is forwards. Where no push frees the turn, the unit boxed in,
+    /// it doesn't happen. The push is the turn's correction, not travel: the unit makes its tick's move from where it
+    /// leaves it, the move's blocked part dropped, and goes on from rest (its callers).
     ///
-    /// Pressed at two places, the way it came may not free it: a side on a wall's outside corner and its nose on
-    /// another wall, a hull wedged between two walls. Then, where `aside` is above 0, it backs off by the least of the
-    /// directions at 45° steps round `back` (never straight ahead) that frees it, at most twice `most` (a corner's
-    /// sweep frees along a direction up to 60° from its own) and at most `aside`, the first in the order they are
-    /// tried on a tie ([`BACK_OFF_TURNS`]). The back-off is the turn's correction, not travel: the unit makes its
-    /// tick's move from where it leaves it, the move's blocked part dropped (its callers).
-    ///
-    /// Its body lies at `facing` from then on ([`World::mine`]), and the place it backed off to is returned; `None` if
+    /// Its body lies at `facing` from then on ([`World::mine`]), and the place it was pushed to is returned; `None` if
     /// none of them frees it. Where it ends decides (the predicates of invariants I1 and I2, `World::fits`): the
     /// distance is a few su at most, which jumps no tile or unit.
-    pub(in crate::movement) fn back_off(
+    pub(in crate::movement) fn push_clear(
         &mut self,
         pos: Vec2,
         facing: f32,
-        back: Vec2,
+        travel: Vec2,
         most: f32,
         aside: f32,
     ) -> Option<Vec2> {
@@ -141,44 +145,40 @@ impl World<'_> {
         if most <= 0.0 {
             return None;
         }
-        let straight = self.least_free(pos, lies, back, most);
-        let at = straight.or_else(|| {
-            if aside <= 0.0 {
-                return None;
+        // Its left, counterclockwise on screen.
+        let side = Vec2::new(travel.y, -travel.x);
+        let mut best: Option<(f32, Vec2)> = None;
+        for (along, across) in PUSHES {
+            let dir = travel * along + side * across;
+            let reach = if along == -1.0 { most } else { (most * 2.0).min(aside) };
+            if reach > 0.0
+                && let Some(found) = self.least_free(pos, lies, dir, reach)
+                && best.is_none_or(|(least, _)| found.0 < least)
+            {
+                best = Some(found);
             }
-            // Its left, counterclockwise on screen.
-            let side = Vec2::new(back.y, -back.x);
-            let mut best: Option<(f32, Vec2)> = None;
-            for (along, across) in BACK_OFF_TURNS {
-                let dir = back * along + side * across;
-                if let Some(found) = self.least_free(pos, lies, dir, (most * 2.0).min(aside))
-                    && best.is_none_or(|(least, _)| found.0 < least)
-                {
-                    best = Some(found);
-                }
-            }
-            best
-        });
-        let (d, dir) = at?;
+        }
+        let (d, dir) = best?;
         self.mine = self.mine.turned(lies);
         Some(pos + dir * d)
     }
 
-    /// A turn of the unit at `pos` from `from` to `to` (radians) that [`World::turn`] cut, made as far as backing off
-    /// frees it ([`World::back_off`], along `back`, another way at most `aside`), by at most what the turn's corners
-    /// sweep and at most `cap`: the whole of it if that frees it, else its largest part that does, within a 32nd, the
-    /// rest of it dropped. Its body lies at the facing reached from then on; returns that facing, the place it backed
-    /// off to, `None` if no part of the turn is freed so (its body as [`World::turn`] left it).
+    /// A turn of the unit at `pos` from `from` to `to` (radians) that [`World::turn`] cut, made as far as a push clear
+    /// frees it ([`World::push_clear`], round its leg's travel `travel`, another way than straight back at most
+    /// `aside`), by at most what the turn's corners sweep and at most `cap`: the whole of it if that frees it, else its
+    /// largest part that does, within a 32nd, the rest of it dropped. Its body lies at the facing reached from then on;
+    /// returns that facing, the place it was pushed to, `None` if no part of the turn is freed so (its body as
+    /// [`World::turn`] left it).
     ///
     /// Whatever cut the turn, a unit, a structure, the tiles or the map's edge, the turning unit so moves out of the
     /// contact as it turns, only as far as its new pose is free, and the other unit is never moved: collision is hard
     /// (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`).
-    pub(in crate::movement) fn back_off_turn(
+    pub(in crate::movement) fn push_clear_turn(
         &mut self,
         pos: Vec2,
         from: f32,
         to: f32,
-        back: Vec2,
+        travel: Vec2,
         cap: f32,
         aside: f32,
     ) -> Option<(f32, Vec2)> {
@@ -193,18 +193,18 @@ impl World<'_> {
             }
         };
         let most = |f: f32| (total.abs() * f * reach).min(cap);
-        if let Some(backed) = self.back_off(pos, to, back, most(1.0), aside) {
-            return Some((to, backed));
+        if let Some(pushed) = self.push_clear(pos, to, travel, most(1.0), aside) {
+            return Some((to, pushed));
         }
-        // `lo` is freed (none of the turn is, at 0), `hi` isn't. `back_off` lies the body at each part it frees, so it
-        // ends at the last of them, `lo`.
+        // `lo` is freed (none of the turn is, at 0), `hi` isn't. `push_clear` lies the body at each part it frees, so
+        // it ends at the last of them, `lo`.
         let (mut lo, mut hi, mut found) = (0.0, 1.0, None);
         for _ in 0..tuning.step_halvings {
             let mid = (lo + hi) * 0.5;
-            match self.back_off(pos, at(mid), back, most(mid), aside) {
-                Some(backed) => {
+            match self.push_clear(pos, at(mid), travel, most(mid), aside) {
+                Some(pushed) => {
                     lo = mid;
-                    found = Some((at(mid), backed));
+                    found = Some((at(mid), pushed));
                 }
                 None => hi = mid,
             }

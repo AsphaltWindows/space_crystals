@@ -20,14 +20,15 @@
 //!    Moving the other way from its leg, it brakes to rest first.
 //! 2. **Turn**: towards the step it heads along, by at most the law's rate at this tick's speed, so it turns as soon as
 //!    it is below MaxSpeed, while still braking. At rest that is a spin in place. A Silhouette turns as far as it stays
-//!    free (`World::turn`). A turn cut short is made all the same, as a WheeledVehicle's is, backing off by what its
-//!    corners sweep (`World::back_off`), but by no more than the unit moves in the tick: its speed, or at rest the
-//!    un-sticking creep's speed (`super::creep_speed`), away from its way or another way; a turn that sweeps its
-//!    corners farther than that, as a spin at rest does, is made as far as backing off so frees it
-//!    (`World::back_off_turn`), the rest dropped. Else it **stops at contact**.
+//!    free (`World::turn`). A turn cut short is made all the same, as a WheeledVehicle's is, pushed clear by the least
+//!    push in any direction, back off what it is pressed against too, by what its corners sweep (`World::push_clear`),
+//!    but by no more than the unit moves in the tick: its speed, or at rest the un-sticking creep's speed
+//!    (`super::creep_speed`); a turn that sweeps its corners farther than that, as a spin at rest does, is made as far
+//!    as a push so frees it (`World::push_clear_turn`), the rest dropped. Else, boxed in, it **stops at contact**,
+//!    turned as far as it fits.
 //! 3. **Displacement**: the speed along the heading halfway through the tick's turn, as far as tiles and units allow
 //!    (`World::shuffle`).
-//! 4. **Blocked**: a move that met something, or a turn cut short (even one made in part by backing off), leaves no
+//! 4. **Blocked**: a move that met something, or a turn cut short (even one made in part by a push clear), leaves no
 //!    momentum.
 //!
 //! - **A glance**, the rules' step along the face of a unit it met that doesn't move away ([`glances`]), is taken as
@@ -35,8 +36,10 @@
 //!   step. A glance depends on how the Silhouette lies, and a spin would turn the Silhouette into
 //!   the contact or out of it, and the glance with it, so that the unit turned to and fro where it stood. A slide
 //!   along tiles is no glance: there the unit heads along the step it asked for, which its Silhouette doesn't change.
-//! - **A spin cut short** that backing off doesn't free takes the rules' step as far as its Silhouette lies free where
-//!   the spin stopped, so it creeps along what it is pressed against; with no such step it stays.
+//! - **A spin cut short** that no push frees takes the rules' step, its part against its leg's travel dropped
+//!   (`super::scraped`), as far as its Silhouette lies free where the spin stopped, so it creeps along what it is
+//!   pressed against, never driving backwards: nor does a slide along the axes leave it a part backwards, which tick
+//!   after tick would back it up past what it is pressed against (`super::scrape`). With no such step it stays.
 //!
 //! **The corner choice** ([`corner`]): the speed it takes a turn at, anything between a stop and spin and full speed:
 //! the one whose arc is clear on the nav grid and whose turn ends soonest; for the turn now, onto the step it takes,
@@ -179,16 +182,19 @@ impl Tracked {
 
     /// Step 2 at rest alone, for a unit that turns in place toward the direction `dir` and doesn't drive
     /// (`super::turn_in_place`, the hull aim): it spins by the law's rate at rest, its SpinRate, as far as its
-    /// Silhouette stays free (`World::turn`); a spin cut short is made all the same, as far as backing off by what its
-    /// corners sweep, at most the un-sticking creep's speed (`super::creep_speed`), backwards along its heading or
-    /// another way, frees it (`World::back_off_turn`). One of which backing off frees nothing stops at contact and
-    /// creeps at that speed along `creep` (toward its mark, which `dir` needn't point at: `super::turn_in_place`), as
-    /// far as its Silhouette lies free where the spin stopped (`World::clear`, `World::shuffle`): as a spin at rest cut
-    /// on a path takes the rules' step along its way (module docs), since blocked units creep and turn out of the
-    /// contact rather than freeze. A hull 64 × 40 centred on a tile beside a wall turns only some 26° either way before
-    /// a corner meets it. Returns where it stands then, and the unit that cut its spin, if a unit did rather than the
-    /// tiles, whether backing off freed the spin or not: an own idle unit so in its way is asked to make way, as one
-    /// that cuts a turn on a path is (`systems/units.md > Ground Collision > Friendly yielding`); `touched` is scratch.
+    /// Silhouette stays free (`World::turn`); a spin cut short is made all the same, as far as a push clear by what its
+    /// corners sweep, at most the un-sticking creep's speed (`super::creep_speed`), the least push in any direction,
+    /// back off what it is pressed against too, frees it (`World::push_clear_turn`; `systems/units.md >
+    /// UnitCollision > Collision Response (Un-sticking)`).
+    /// One that no push frees stops at contact, turned as far as it fits, and creeps at that speed along `creep`
+    /// (toward its mark, which `dir` needn't point at: `super::turn_in_place`), its part backwards along its heading
+    /// dropped (`super::scraped`), as far as its Silhouette lies free where the spin stopped, never sliding backwards
+    /// (`super::scrape`): as a spin at rest cut on a path takes the rules' step along its way (module docs), since
+    /// blocked units creep and turn out of the contact rather than freeze, and no vehicle drives backwards by itself.
+    /// A hull 64 × 40 centred on a tile beside a wall turns only some 26° either way before a corner meets it. Returns
+    /// where it stands then, and the unit that cut its spin, if a unit did rather than the tiles, whether a push freed
+    /// the spin or not: an own idle unit so in its way is asked to make way, as one that cuts a turn on a path is
+    /// (`systems/units.md > Ground Collision > Friendly yielding`); `touched` is scratch.
     pub(super) fn spin(
         &self,
         from: Vec2,
@@ -205,26 +211,26 @@ impl Tracked {
             return (from, None);
         }
         let most = super::creep_speed(self.accel).min(self.top);
-        if let Some((reached, at)) = world.back_off_turn(from, start, *facing, -self.travel(start), most, most) {
+        let travel = self.travel(start);
+        if let Some((reached, at)) = world.push_clear_turn(from, start, *facing, travel, most, most) {
             *facing = reached;
             return (at, turned.blocker);
         }
         *facing = turned.facing;
-        let step = creep.normalize_or_zero() * most;
-        touched.clear();
-        let at = if world.clear(from, step, touched) {
-            from + step
-        } else {
-            world.shuffle(from, step, touched)
-        };
-        (at, turned.blocker)
+        let step = super::scraped(creep.normalize_or_zero(), travel) * most;
+        (super::scrape(world, from, step, travel, touched), turned.blocker)
     }
 
-    /// The most a spin at rest cut short backs off by in a tick (module docs): the un-sticking creep's speed
+    /// The most a spin at rest cut short is pushed clear by in a tick (module docs): the un-sticking creep's speed
     /// (`super::creep_speed`), no more than MaxSpeed; the step of its creep round what it is pressed against
     /// (`super::creep`).
     pub(super) fn creep(&self) -> f32 {
         super::creep_speed(self.accel).min(self.top)
+    }
+
+    /// Whether the leg drives backwards (`Mover::reverses`).
+    pub(super) fn reverses(&self) -> bool {
+        self.reverses
     }
 
     /// The unit vector the leg drives along, for a unit facing `facing`: ahead, or behind it backing up.
@@ -317,33 +323,29 @@ impl Tracked {
             math::turn_toward(facing, math::wrap_angle(math::vector_angle(along)), self.rate(speed))
         });
         let turned = world.turn(from, start, *facing);
-        // Where a back-off leaves it, its tick's move starts: the back-off is the turn's correction, not travel.
+        // Where a push clear leaves it, its tick's move starts: the push is the turn's correction, not travel.
         let mut set_off = from;
         if turned.cut {
-            // A turn cut short is made all the same, as a wheeled unit's is, backing off by what its corners sweep, but
-            // by no more than it moves in the tick: its speed, or from rest the un-sticking creep's, away from its way
-            // or another way. Slow, the law turns it far more than a wheeled unit's speed does, and its corners sweep
-            // farther than it moves: it turns as far as backing off frees it (`World::back_off_turn`). Else it stops
-            // at contact.
-            let (most, back) = if speed != 0.0 {
-                (speed.abs(), math::facing_vector(start) * -speed.signum())
+            // A turn cut short is made all the same, as a wheeled unit's is, pushed clear by what its corners sweep,
+            // but by no more than it moves in the tick: its speed, or from rest the un-sticking creep's, the least push
+            // in any direction, back off what it is pressed against too, the way it came (its heading the way it
+            // moves, or from rest its leg's travel). Slow, the law turns it far more than a wheeled unit's speed does,
+            // and its corners sweep farther than it moves: it turns as far as a push frees it
+            // (`World::push_clear_turn`). Else, boxed in, it stops at contact, turned as far as it fits.
+            let (most, way) = if speed != 0.0 {
+                (speed.abs(), math::facing_vector(start) * speed.signum())
             } else {
-                (super::creep_speed(self.accel).min(self.top), -travel)
+                (super::creep_speed(self.accel).min(self.top), travel)
             };
-            match world.back_off_turn(from, start, *facing, back, most, most) {
+            match world.push_clear_turn(from, start, *facing, way, most, most) {
                 Some((reached, at)) => (*facing, set_off) = (reached, at),
                 None => *facing = turned.facing,
             }
-            if speed == 0.0 && set_off == from && probe.pos != from {
-                // At rest, its spin cut short, it takes the rules' step as it is, as far as its Silhouette lies free
-                // where the spin stopped (module docs).
-                let step = probe.pos - from;
-                touched.clear();
-                let pos = if world.clear(from, step, touched) {
-                    from + step
-                } else {
-                    world.shuffle(from, step, touched)
-                };
+            // At rest, its spin cut short, it takes the rules' step, its part against its travel dropped, as far as its
+            // Silhouette lies free where the spin stopped, never sliding backwards (module docs, `super::scrape`).
+            let step = super::scraped(probe.pos - from, travel);
+            if speed == 0.0 && set_off == from && step != Vec2::ZERO {
+                let pos = super::scrape(world, from, step, travel, touched);
                 mover.momentum = Vec2::ZERO;
                 mover.pressed = true;
                 return Driven {

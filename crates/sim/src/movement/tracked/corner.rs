@@ -99,11 +99,14 @@ impl Tracked {
     }
 
     /// The arc of a turn onto the way to `target` that a unit at `at`, facing `facing`, with the momentum `momentum`,
-    /// begins (`movement::turns`): the unit vector it drives along, and the radius at the speed it turns at, that speed
-    /// over the law's rate at it. That is the speed of this tick's step: the speed it has, or braking towards its
-    /// corner choice for the turn ([`Tracked::corner_speed`]) where that is slower. On the arc's waypoints it goes no
-    /// faster ([`Tracked::keeps`]): braking on to its choice, it turns tighter than the arc, inside it, never wider.
-    /// `None` for a stop and spin, and from a stop.
+    /// begins (`movement::turns`): the unit vector it drives along, the radius at the speed it turns at, that speed
+    /// over the law's rate at it, and the speed it gathers on the arc's waypoints, 0 but from a stop. The speed it
+    /// turns at is that of this tick's step: the speed it has, or braking towards its corner choice for the turn
+    /// ([`Tracked::corner_speed`]) where that is slower. On the arc's waypoints it goes no faster ([`Tracked::keeps`]):
+    /// braking on to its choice, it turns tighter than the arc, inside it, never wider. `None` for a stop and spin, and
+    /// from a stop going forwards, where every turn is a spin first (module docs). From a stop backing up, where its
+    /// choice backs as it turns: the arc of the choice's speed, which it gathers on the arc's waypoints; on the way to
+    /// that speed the law lets it turn tighter than the arc, so it can drive it.
     pub(in crate::movement) fn arc(
         &self,
         world: &World,
@@ -111,25 +114,39 @@ impl Tracked {
         facing: f32,
         momentum: Vec2,
         target: Vec2,
-    ) -> Option<(Vec2, f32)> {
+    ) -> Option<(Vec2, f32, f32)> {
         let current = super::speed_of(momentum, math::facing_vector(facing));
         let chosen = self.turn_choice(world, at, facing, current.abs(), target)?;
-        if current == 0.0 || chosen <= 0.0 {
+        if chosen <= 0.0 {
             return None;
+        }
+        if current == 0.0 {
+            let rate = self.rate(chosen);
+            return (self.reverses && rate > 0.0).then(|| (self.travel(facing), chosen / rate, chosen));
         }
         let speed = self.next_speed(current, chosen.min(current.abs())).abs();
         let rate = self.rate(speed);
-        (speed > 0.0 && rate > 0.0).then(|| (self.travel(facing), speed / rate))
+        (speed > 0.0 && rate > 0.0).then(|| (self.travel(facing), speed / rate, 0.0))
     }
 
     /// The most a unit at `at`, facing `facing`, with the momentum `momentum`, goes on the waypoints along the arc of
-    /// a turn that ends heading for `target` (`movement::turns`): the speed it has, the arc's, and no more than its
-    /// corner choice for what is left of the turn from that speed ([`Tracked::corner_speed`]) where that is slower.
-    /// Faster, it would turn wider than the arc.
-    pub(in crate::movement) fn keeps(&self, world: &World, at: Vec2, facing: f32, momentum: Vec2, target: Vec2) -> f32 {
+    /// a turn that ends heading for `target` (`movement::turns`): the speed it has, the arc's, or on an arc begun from
+    /// a stop backing up the speed `gathers` it was planned at ([`Tracked::arc`], `Mover::turn_speed`), and no more
+    /// than its corner choice for what is left of the turn from the speed it has ([`Tracked::corner_speed`]) where that
+    /// is slower. Faster, it would turn wider than the arc.
+    pub(in crate::movement) fn keeps(
+        &self,
+        world: &World,
+        at: Vec2,
+        facing: f32,
+        momentum: Vec2,
+        target: Vec2,
+        gathers: f32,
+    ) -> f32 {
         let speed = super::speed_of(momentum, math::facing_vector(facing)).abs();
+        let most = speed.max(gathers);
         self.turn_choice(world, at, facing, speed, target)
-            .map_or(speed, |chosen| chosen.min(speed))
+            .map_or(most, |chosen| chosen.min(most))
     }
 
     /// The corner choice ([`Tracked::corner_speed`]) of a unit at `at`, facing `facing`, at the speed `speed`, for the

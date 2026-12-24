@@ -18,26 +18,20 @@ fn cathedral() -> TestSim {
         .start()
 }
 
-/// The Seeker, facing 24° north of west, the front corner of its right side 0.1 su below the Cathedral's south side
-/// and its centre 10 su short of the building's east end, sent 300 su east: a forward turn of 156° towards the
-/// building, which cuts it at once. Its plan begins with the creep along the building, from where it stands; it
-/// follows the creep to its end and never falls behind it, so it is never stuck (no other route looked for, no giving
-/// up); then it drives on and arrives. The creep's time is a measure, pinned with a margin: 255 ticks, 8 s. Each tick
-/// turns it by its speed over its 72 su radius, the creep's step of 0.5625 su but in the first, at the 0.28125 it sets
-/// off at from rest: 114° in all, from its facing 22.4° north of west (within the 0.03 rad of 24° that `face`
-/// leaves), so that 43.7° of its turn are left where the rest of the turn is clear of the building and the creep ends.
-/// The whole turn at the creep's would take 353 ticks, 11 s.
-#[test]
-fn a_seeker_pressed_along_a_buildings_side_creeps_round_as_planned_and_drives_off() {
+/// The Seeker faced to `angle` by way of `via`, put with its highest corner 0.1 su below the Cathedral's south side
+/// and its centre 10 su short of the building's east end, and sent 300 su east, by a Move, or by a Reverse if
+/// `reverse`: its plan begins with the creep along the building, from where it stands; it follows the creep to its end
+/// and never falls behind it, so it is never stuck (no other route looked for, no giving up); then it goes on and
+/// arrives. Returns the creep's time, ticks.
+fn creeps_round(via: f32, angle: f32, reverse: bool) -> u32 {
     let mut t = cathedral();
-    // By way of west, a turn of 24° from there.
-    face(&mut t, 1, core::f32::consts::PI);
-    let angle = face(&mut t, 1, (-156f32).to_radians());
-    assert!(
-        turn_between(angle, (-156f32).to_radians()).abs() <= 0.03,
-        "facing {angle}"
-    );
-    // Its highest point, that corner, from its centre.
+    face(&mut t, 1, via);
+    let angle = {
+        let faces = face(&mut t, 1, angle);
+        assert!(turn_between(faces, angle).abs() <= 0.03, "facing {faces}");
+        faces
+    };
+    // Its highest point, a corner, from its centre.
     let above = SEEKER_HALF.x * math::sin(angle).abs() + SEEKER_HALF.y * math::cos(angle).abs();
     let at = Vec2::new(822.0, 512.0 + above + 0.1);
     let goal = at + Vec2::new(300.0, 0.0);
@@ -51,7 +45,12 @@ fn a_seeker_pressed_along_a_buildings_side_creeps_round_as_planned_and_drives_of
     )
     .step();
     assert_eq!(t.pos(1), at, "placed\n{}", t.ascii(Some(at)));
-    move_to(&mut t, tick + 1, &[1], goal);
+    let order = if reverse {
+        OrderKind::Reverse(goal)
+    } else {
+        OrderKind::Move(Target::Point(goal))
+    };
+    t.order_at(tick + 1, P1, &[ObjectId(1)], order, false);
     let (mut planned, mut began, mut ended, mut repaths) = (0, None, None, None);
     while t.sim().tick() <= tick + 1 || !done(&t, 1) {
         t.step();
@@ -83,11 +82,38 @@ fn a_seeker_pressed_along_a_buildings_side_creeps_round_as_planned_and_drives_of
         );
     }
     assert_eq!(planned, 1, "one creep planned");
-    let (began, ended) = (began.expect("a creep planned"), ended.expect("the creep's end"));
-    let creep = ended - began;
-    assert!((240..=270).contains(&creep), "the creep took {creep} ticks");
     assert_eq!(t.status(1), MoveStatus::Arrived, "{:?}\n{}", t.mover(1), t.ascii(None));
     assert!(t.pos(1).distance(goal) <= 0.001, "{} su short", t.pos(1).distance(goal));
+    let (began, ended) = (began.expect("a creep planned"), ended.expect("the creep's end"));
+    ended - began
+}
+
+/// The Seeker, facing 24° north of west, the front corner of its right side 0.1 su below the Cathedral's south side,
+/// sent 300 su east: a forward turn of 156° towards the building, which cuts it at once ([`creeps_round`]). The creep's
+/// time is a measure, pinned with a margin: 255 ticks, 8 s. Each tick turns it by its speed over its 72 su radius, the
+/// creep's step of 0.5625 su but in the first, at the 0.28125 it sets off at from rest: 114° in all, from its facing
+/// 22.4° north of west (within the 0.03 rad of 24° that `face` leaves), so that 43.7° of its turn are left where the
+/// rest of the turn is clear of the building and the creep ends. The whole turn at the creep's would take 353 ticks,
+/// 11 s.
+#[test]
+fn a_seeker_pressed_along_a_buildings_side_creeps_round_as_planned_and_drives_off() {
+    // By way of west, a turn of 24° from there.
+    let creep = creeps_round(core::f32::consts::PI, (-156f32).to_radians(), false);
+    assert!((240..=270).contains(&creep), "the creep took {creep} ticks");
+}
+
+/// The creep above, backing up on a Reverse (`systems/controls/command_behaviors.md > ReversingToLocation`), forward
+/// driving mirrored (`systems/controls/commands.md > Reverse`): the Seeker facing 24° south of east, so that its tail
+/// lies where its nose lay above, reversed to the same point. Its plan's creep backs it round, its tail turning
+/// towards its way, and its blocked turns are pushed clear as a forward creep's are, the least push in any direction
+/// (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`). The creep's time is a measure, pinned with
+/// a margin: 192 ticks, its step from ReverseAcceleration
+/// (0.75 su a tick) longer than the forward creep's.
+#[test]
+fn a_seeker_reversed_pressed_along_a_buildings_side_creeps_round_backwards_as_planned() {
+    // By way of east, a turn of 24° from there.
+    let creep = creeps_round(0.0, 24f32.to_radians(), true);
+    assert!((180..=205).contains(&creep), "the creep took {creep} ticks");
 }
 
 /// A map 24 × 7 tiles with a passage one tile wide along row 3, y 192 to 256 su, between bands of Mountain on rows 2

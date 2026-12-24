@@ -1,6 +1,7 @@
-//! Pressed against walls at two places, a ground vehicle still scrapes free: a turn the way it came can't free backs
-//! off another way, and a turn too large to free is made in part (`movement/collide/turn.rs`, `World::back_off` and
-//! `World::back_off_turn`). The rule is `systems/units.md > UnitCollision > Collision Response (Un-sticking)`; the
+//! Pressed against walls at two places, a ground vehicle still scrapes free: its blocked turn is pushed clear by the
+//! least push that frees it, in any direction, and a turn too large to free is made in part
+//! (`movement/collide/turn.rs`, `World::push_clear` and `World::push_clear_turn`). The rule is `systems/units.md >
+//! UnitCollision > Collision Response (Un-sticking)`; the
 //! invariants (I2: never into a wall) hold every tick.
 
 use sc_sim::{DebugCommand, Object};
@@ -82,7 +83,8 @@ fn put_and_send(t: &mut TestSim, id: u32, at: Vec2, goal: Vec2, bound: u32) {
 
 /// The playtest's Seeker: its nose's right corner on the top of a cliff, its left side on the outside corner of
 /// another cliff above it, sent back up past that corner. A turn the way it wants swings its left side into the corner,
-/// and backing off the way it came only slides along it: it backs off west, along the cliff below, and scrapes round.
+/// and straight back only slides along it: it is pushed off another way, west, along the cliff below, and scrapes
+/// round.
 #[test]
 fn a_seeker_wedged_between_a_cliff_and_an_outside_corner_scrapes_free() {
     let m = map(20, 20, |x, y| {
@@ -147,7 +149,7 @@ fn a_tracked_vehicle_against_a_cliff_beside_its_goal_arrives() {
 
 /// The playtest's HandOfHeaven: at the mouth of a passage one tile wide, its front corner on the wall east of it and
 /// its side on the corner west of the mouth, sent down the passage. Its spin at rest sweeps its corners farther
-/// than one tick's acceleration frees: it spins by the part of it that backing off that far frees, and turns in.
+/// than one tick's acceleration frees: it spins by the part of it that a push that far frees, and turns in.
 #[test]
 fn a_tracked_vehicle_wedged_at_a_passage_mouth_spins_free_and_goes_down_it() {
     let m = map(24, 16, |x, y| {
@@ -259,18 +261,22 @@ fn ground_vehicles_scrape_round_a_structures_corner() {
 }
 
 /// The same sweep for the Bastion, whose Silhouette (the design's, longer than the Hand of Heaven's) wedges between the
-/// Grease Pit's corner and its own turn: it stops at the structure, 96 ticks without moving, in the sweep's first case.
-/// Fault: the scrape rule's turn handling, which needs its own task.
+/// Grease Pit's corner and its own turn. In the fourth case, 45° from the normal and its lowest point 6 su west of the
+/// corner, its first tick's spin to the left puts its left side, within half a su of its front left corner, on
+/// the Pit's corner. A 32nd of its spin, the finest part `World::push_clear_turn` tries, swings that side some 0.32 su
+/// into the corner, more than the push of one tick's acceleration at rest (0.21 su) clears: no part of the spin is
+/// freed, and it stands, 96 ticks without moving.
 #[test]
-#[ignore = "the Bastion wedges at a structure's corner: the scrape rule needs a change for its Silhouette"]
+#[ignore = "the Bastion's spin at rest, its left side on a structure's corner: a 32nd of it swings that side 0.32 su \
+            into the corner, more than its push of 0.21 su at rest clears, and no part of it is freed"]
 fn the_bastion_scrapes_round_a_structures_corner() {
     outside_corners(true, &[BASTION]);
 }
 
 /// A Bike pinned on the map's edge: facing a little north of east, its rear left corner, 36 su behind its centre and 18
 /// to its left, a hundredth of a su below the map's north edge, sent south-east. Its turn to the right swings that
-/// corner over the edge, and backing off the way it came only slides along it: it moves out of the contact as it
-/// turns, drives on and arrives, 554 su off, within 5 s, where its 12 su a tick take 46 ticks.
+/// corner over the edge, and a push straight back only slides along it: it is pushed out of the contact another way as
+/// it turns, drives on and arrives, 554 su off, within 5 s, where its 12 su a tick take 46 ticks.
 #[test]
 fn a_bike_with_its_rear_corner_on_the_maps_edge_turns_away_and_drives_on() {
     let m = map(20, 12, |_, _| false);

@@ -10,7 +10,7 @@
 
 use sc_sim::defs::MovementModel;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
-use sc_sim::{MOVEMENT_MODELS, MoveStatus, ObjectId, ObjectKind, SpawnAt, TilePos, Vec2};
+use sc_sim::{MOVEMENT_MODELS, MoveStatus, ObjectId, ObjectKind, OrderKind, SpawnAt, TilePos, Vec2, math};
 
 use crate::unit_moves::{OPEN, P1, PK, move_to, mover, v};
 
@@ -250,6 +250,69 @@ fn a_unit_nudged_off_its_route_plans_a_short_way_back_and_rejoins_it() {
         counted += step_counted(&mut t);
         let at = t.pos(1);
         if back.is_none() && at.x > rejoin.point.x && (at.y - 384.0).abs() <= 8.0 {
+            back = Some(t.sim().tick());
+        }
+        if t.status(1) == MoveStatus::Arrived {
+            assert!(back.is_some(), "back on its line past the rejoin point");
+            assert_eq!(
+                (counted.repaths_far + counted.repaths_line_cut, counted.searches),
+                (0, 0),
+                "no new path: {counted:?}"
+            );
+            return;
+        }
+    }
+    panic!("it never arrived: {counted:?}");
+}
+
+/// The way-back test above on a leg of the Reverse order, which follows the same rules driven backwards
+/// (`systems/controls/command_behaviors.md > ReversingToLocation`; `systems/controls/commands.md > Reverse`, forward
+/// driving mirrored): a Seeker facing east reversed west across the open ground from (900, 384) to (100, 384); past
+/// x = 600 it is nudged 20 su north (a test's shove, `TestSim::shove`). In the next tick it rejoins its route further
+/// along it, west, by a way back close by, which it backs along, its turns planned for it backing up
+/// (`movement::turns`): it never moves along its facing, plans no new path (no deviation re-path, no search for a path
+/// request), is back within the tolerance of its line past the rejoin point and arrives. It left its route at
+/// (597.4, 384), and its rejoin point is (469.4, 384): its way back is 129.6 su against the 148 su it expects back; it
+/// is back on its line in tick 66 and arrives in tick 120.
+#[test]
+fn a_vehicle_reversing_nudged_off_its_route_backs_a_short_way_back_and_rejoins_it() {
+    let mut t = ScenarioBuilder::new(OPEN).start();
+    t.spawn_unit_at(1, ObjectKind::Seeker, P1, v(900.0, 384.0));
+    t.order_at(2, P1, &[ObjectId(1)], OrderKind::Reverse(v(100.0, 384.0)), false);
+    step_until(&mut t, 1, 400, "past x = 600", |t| t.pos(1).x < 600.0);
+    let nudged = t.pos(1) - Vec2::new(0.0, 20.0);
+    t.shove(1, nudged);
+    let mut counted = step_counted(&mut t);
+    assert_eq!(
+        (counted.rejoins, counted.repaths_far + counted.repaths_line_cut),
+        (1, 0)
+    );
+    let m = mover(&t, 1);
+    assert!(m.reverses, "on its Reverse leg");
+    let rejoin = m.rejoin.clone().expect("a rejoin under way");
+    let ahead = m.rejoin_ahead().expect("short of its rejoin point");
+    let way = length(nudged, &m.path[usize::from(m.next)..=ahead]);
+    let expected = nudged.distance(rejoin.left_at) + rejoin.left_at.distance(rejoin.point);
+    assert!(
+        (rejoin.point.y - 384.0).abs() < 0.01 && (rejoin.left_at.y - 384.0).abs() < 0.01,
+        "{rejoin:?}"
+    );
+    assert!(rejoin.point.x < rejoin.left_at.x, "further along, west: {rejoin:?}");
+    assert!(
+        way <= 1.5 * expected,
+        "a short way back: {way:.1} su against {expected:.1}"
+    );
+    let mut back = None;
+    for _ in 0..800 {
+        let (from, faces) = (
+            t.pos(1),
+            math::facing_vector(t.sim().object(ObjectId(1)).expect("the unit").facing),
+        );
+        counted += step_counted(&mut t);
+        let at = t.pos(1);
+        let forwards = (at - from).dot(faces);
+        assert!(forwards <= 1e-3, "tick {}: forwards by {forwards} su", t.sim().tick());
+        if back.is_none() && at.x < rejoin.point.x && (at.y - 384.0).abs() <= 8.0 {
             back = Some(t.sim().tick());
         }
         if t.status(1) == MoveStatus::Arrived {

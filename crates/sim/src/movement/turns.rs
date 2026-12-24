@@ -12,7 +12,8 @@
 //!   tracked unit's where it stops braking for the corner, at the speed of that tick's step, the speed it has or
 //!   braking towards its corner choice (`Tracked::arc`, `Tracked::corner_speed`; `systems/units.md >
 //!   SpeedTurnRadiusMovement`), on which it goes no faster (`Tracked::keeps`); none for a stop and spin, which keeps it
-//!   on its route, nor from rest.
+//!   on its route, nor from rest going forwards, where it spins first. From rest backing up, where its corner choice
+//!   backs as it turns, the arc of that choice's speed, which it gathers on the arc's waypoints (`Mover::turn_speed`).
 //! - **Clear**: the unit's Silhouette meets no blocked tile of its nav grid along the arc ([`arc_clear`], the corner
 //!   choice's own test), nor its box along the line from the arc's end to the waypoint after it. A unit whose arc
 //!   isn't clear tries again from where it is in each later tick up to the corner: begun nearer a convex corner, the
@@ -27,6 +28,13 @@
 //!   that a rounding never has it pass one by and steer straight on. The unit passes one within two steps, not one
 //!   (`movement::follow`): heading straight for it from nearer, it would turn by less than its tick's turn and fall
 //!   behind the arc.
+//! - **Backing up**, on a leg of the Reverse order (`Mover::reverses`; `systems/controls/commands.md > Reverse`,
+//!   `systems/controls/command_behaviors.md > ReversingToLocation`): the same plan for the unit driven backwards the
+//!   whole way, by its own law in reverse. Its arcs set off along the way it drives, behind it, on its turning circle
+//!   or at the speeds of its corner choice backing up, up to ReverseMaxSpeed (`Wheeled::arc`, `Tracked::arc`); its
+//!   Silhouette turns as far as its back does; a creep of its plan backs along what it is pressed against
+//!   (`super::creep`). A forward leg plans no part driven backwards, nor a leg of the Reverse order one driven forwards
+//!   (a turn's backing off, its correction and not travel, goes the way the unit came).
 //!
 //! The waypoints before `Mover::turn_end` are the turn's: the unit begins no other turn before it, the staggered check
 //! doesn't steer across them (`paths::checks`), and a chase counts them as the one corner they replace, or as none on
@@ -66,6 +74,9 @@ pub(super) struct Arc {
     radius: f32,
     /// How far it turns, radians, signed: clockwise on screen if positive.
     turn: f32,
+    /// The speed a tracked unit gathers on its waypoints, on an arc begun from a stop backing up (`Tracked::arc`); 0
+    /// on every other.
+    gathers: f32,
 }
 
 impl Arc {
@@ -98,6 +109,7 @@ impl Arc {
             travel,
             radius,
             turn: if across < 0.0 { -angle } else { angle },
+            gathers: 0.0,
         })
     }
 
@@ -213,8 +225,11 @@ pub(super) fn arc_towards(
     momentum: Vec2,
     target: Vec2,
 ) -> Result<Arc, Tried> {
-    let (travel, radius) = match model {
-        Model::Wheeled(wheeled) => wheeled.arc(facing),
+    let (travel, radius, gathers) = match model {
+        Model::Wheeled(wheeled) => {
+            let (travel, radius) = wheeled.arc(facing);
+            (travel, radius, 0.0)
+        }
         Model::Tracked(tracked) => tracked
             .arc(world, pos, facing, momentum, target)
             .ok_or(Tried::Without)?,
@@ -222,7 +237,7 @@ pub(super) fn arc_towards(
     };
     let arc = Arc::toward(pos, travel, radius, target).ok_or(Tried::Without)?;
     if arc.clear(world, facing, target) {
-        Ok(arc)
+        Ok(Arc { gathers, ..arc })
     } else {
         Err(Tried::Blocked)
     }
@@ -239,7 +254,7 @@ fn arc_cut(model: &Model, world: &World, pos: Vec2, facing: f32, target: Vec2) -
         }
         Model::Tracked(tracked) => tracked
             .arc(world, pos, facing, Vec2::ZERO, target)
-            .and_then(|(travel, radius)| Arc::toward(pos, travel, radius, target)),
+            .and_then(|(travel, radius, _)| Arc::toward(pos, travel, radius, target)),
         Model::Drag(_) => None,
     };
     arc.is_some_and(|arc| !arc_clear(world, arc.at, facing, arc.travel, arc.turn, arc.radius))
@@ -317,8 +332,8 @@ pub(super) fn begin(
         }
     }
     let beyond = mover.path[after];
-    let waypoints = match arc_towards(model, world, pos, facing, mover.momentum, beyond) {
-        Ok(arc) => arc.waypoints(beyond),
+    let (waypoints, gathers) = match arc_towards(model, world, pos, facing, mover.momentum, beyond) {
+        Ok(arc) => (arc.waypoints(beyond), arc.gathers),
         Err(tried) => {
             if tried == Tried::Blocked && due.last {
                 world.counters.turn_waypoints.blocked[counted] += 1;
@@ -349,6 +364,7 @@ pub(super) fn begin(
     }
     mover.turn_end = (next + given) as u16;
     mover.turn_onto = false;
+    mover.turn_speed = gathers;
     mover.leg_start = pos;
     if reached {
         mover.rejoin = None;
@@ -363,9 +379,9 @@ pub(super) fn begin(
 /// which the turn ends at (`Mover::turn_end`). Counted by movement model (`MoveCounters::turn_waypoints`), on a leg
 /// handed it if `handed` ([`handed`]), else apart: a leg its steering cut short, which it turns onto as well. At rest
 /// and pressed against terrain or a structure, so that its turn's arc isn't clear ([`arc_cut`]), it creeps round what
-/// it is pressed against first (`super::creep`, a leg driven forward and out of no doorway): the creep's waypoints go
-/// in before those of the rest of its turn (`Mover::creep_end`), counted apart. Nothing otherwise: the leg stays as it
-/// is.
+/// it is pressed against first (`super::creep`, out of no doorway; backing up on a leg of the Reverse order): the
+/// creep's waypoints go in before those of the rest of its turn (`Mover::creep_end`), counted apart. Nothing otherwise:
+/// the leg stays as it is.
 pub(super) fn first(
     pos: Vec2,
     facing: f32,
@@ -382,20 +398,19 @@ pub(super) fn first(
     if pos != mover.leg_start || next < usize::from(mover.turn_end) {
         return Tried::Without;
     }
-    let (waypoints, creep) = match arc_towards(model, world, pos, facing, mover.momentum, target) {
-        Ok(arc) => (arc.waypoints(target), 0),
+    let (waypoints, creep, gathers) = match arc_towards(model, world, pos, facing, mover.momentum, target) {
+        Ok(arc) => (arc.waypoints(target), 0, arc.gathers),
         Err(tried) => {
             // Pressed where it stands: the arc of its turn cut by the tiles itself, not only the line on from the arc's
             // end, which its steering meets as on any leg ([`arc_cut`]).
             let creeps = mover.momentum == Vec2::ZERO
-                && !mover.reverses
                 && world.door.is_none()
                 && (tried == Tried::Without || arc_cut(model, world, pos, facing, target));
             match creeps.then(|| creep::plan(model, world, pos, facing, target)).flatten() {
                 Some(creep::Planned { mut waypoints, rest }) => {
                     let creep = waypoints.len();
                     waypoints.extend(rest);
-                    (waypoints, creep)
+                    (waypoints, creep, 0.0)
                 }
                 None => return tried,
             }
@@ -421,6 +436,7 @@ pub(super) fn first(
     mover.turn_end = (next + added) as u16;
     mover.creep_end = if creep > 0 { (next + creep) as u16 } else { 0 };
     mover.turn_onto = true;
+    mover.turn_speed = gathers;
     Tried::Given
 }
 

@@ -155,6 +155,29 @@ pub(crate) fn creep_speed(accel: f32) -> f32 {
     accel * TICKS_PER_SECOND as f32 / 16.0
 }
 
+/// A vehicle's step out of what it is pressed against, `step`, its part against the unit vector `travel` of its leg's
+/// travel dropped: it drives to the side or along that travel, never against it, backwards on a forward leg and
+/// forwards on a leg of the Reverse order. No vehicle drives backwards by itself (`systems/units.md > UnitCollision >
+/// Collision Response (Un-sticking)`, Collision handling, not driving): only a blocked turn's push may move it back
+/// off what it is pressed against (`World::push_clear`).
+pub(super) fn scraped(step: Vec2, travel: Vec2) -> Vec2 {
+    step - travel * step.dot(travel).min(0.0)
+}
+
+/// Where a vehicle at `from` gets to by the step `step` it takes pressed, one already [`scraped`] of its part against
+/// the unit vector `travel`: the whole step where its Silhouette lies free at its end (`World::clear`), else its
+/// slide along what blocks it (`World::shuffle`). Not a slide with a part against `travel`: a slide along the axes can
+/// leave a step to the side of a turned vehicle partly backwards, a wall square to that step taking the rest, and such
+/// slides tick after tick would back it up; then it stays. `touched` is scratch.
+fn scrape(world: &mut World, from: Vec2, step: Vec2, travel: Vec2, touched: &mut Vec<usize>) -> Vec2 {
+    touched.clear();
+    if world.clear(from, step, touched) {
+        return from + step;
+    }
+    let at = world.shuffle(from, step, touched);
+    if (at - from).dot(travel) < 0.0 { from } else { at }
+}
+
 /// The step a unit of the type `unit`, moving by `movement` (its Augmentations'), would make in its next tick if it
 /// braked (`Locomotion::Stopping`: its model's coast), before what blocks it: zero for one that stops within the tick.
 /// `orders::engage::close_in` asks it of a chaser (`systems/controls/command_behaviors.md > AttackingObject`, step 4's
@@ -602,10 +625,10 @@ pub(crate) fn step(
         // A turn its tick made outside `World::turn` (DragMovement's, a portal's doorway) is tried where the
         // unit now stands, and cut at contact as every turn of a Silhouette that turns is: it never ends up
         // overlapping, and a cut turn loses the unit its speed (`systems/units.md > UnitCollision > Collision
-        // Response (Un-sticking)`). DragMovement's, out of a doorway, is made all the same as far as backing off frees
-        // it, as a vehicle's is (`World::back_off_turn`): the unit moves out of the contact as it turns, the way it
-        // came (back along its tick's move, or along its facing where it didn't move), or another way by at most its
-        // creep's speed.
+        // Response (Un-sticking)`). DragMovement's, out of a doorway, is made all the same as far as a push clear frees
+        // it, as a vehicle's is (`World::push_clear_turn`): the unit is pushed out of the contact as it turns, by the
+        // least push in any direction, back the way it came (back along its tick's move, or along its facing where it
+        // didn't move) by at most what its corners sweep, or another way by at most its creep's speed or its move.
         if let Some(lies) = world.body().oriented
             && lies.facing != o.facing
         {
@@ -617,22 +640,22 @@ pub(crate) fn step(
                     _ => None,
                 };
                 let came = o.pos - from;
-                let backed = creep.and_then(|creep| {
-                    let back = if came == Vec2::ZERO {
-                        -math::facing_vector(lies.facing)
-                    } else {
-                        -came.normalize()
-                    };
-                    world.back_off_turn(
+                let way = if came == Vec2::ZERO {
+                    math::facing_vector(lies.facing)
+                } else {
+                    came.normalize()
+                };
+                let pushed = creep.and_then(|creep| {
+                    world.push_clear_turn(
                         o.pos,
                         lies.facing,
                         o.facing,
-                        back,
+                        way,
                         f32::INFINITY,
                         creep.max(came.length()),
                     )
                 });
-                match backed {
+                match pushed {
                     Some((reached, at)) => (o.facing, o.pos) = (reached, at),
                     None => o.facing = turn.facing,
                 }
@@ -721,7 +744,7 @@ pub(crate) fn step(
 /// A unit at rest without a goal that its behaviour asked to turn toward `toward` (`Mover::turn_to`: a turret unit's
 /// way to a firing position that turns where it stands, `orders::engage::close_in`,
 /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4) turns toward it in place and does nothing
-/// else this tick: as its model spins at rest (`Tracked::spin`, the SpinRate of a TrackedVehicle, backing off or
+/// else this tick: as its model spins at rest (`Tracked::spin`, the SpinRate of a TrackedVehicle, pushed clear or
 /// creeping out of a contact as its spin toward its way does, its creep toward `creep`: `Mover::creep_to`, its mark),
 /// or by its TurnRate for another model ([`turn_rate`]), as far as its Silhouette stays free (`World::turn`, invariants
 /// I1 and I2). The unit that stopped the turn, if one did, is asked to make way (`yielding::ask`), as one that stops a

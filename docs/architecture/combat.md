@@ -545,8 +545,9 @@ ticks spent in it. Hashed and serialized like all state.
   still (`orders/attack_ground.rs`: `Shape::point`, no motion, so no chase; no leash), its way followed alike, its
   turret locking no unit (`systems/controls/command_behaviors.md > AttackingLocation > Algorithm`). 5d turns a unit at
   rest without a goal so (`movement::turn_in_place`, `Tracked::spin`): at its SpinRate, as far as its Silhouette stays
-  free (`World::turn`); a spin cut short backs off, or creeps one tick's Acceleration toward the target, out of the
-  contact (I5 and I7 allow it that), and an own idle unit that stopped it is asked to make way; the spin crushes as any
+  free (`World::turn`); a spin cut short is pushed clear by the least push in any direction, or creeps one tick's
+  Acceleration toward the target, out of the contact (I5 and I7 allow it that), and an own idle unit that stopped it
+  is asked to make way; the spin crushes as any
   spin in place does. A HoverVehicle that still slides (the Lancer) turns so at its TurnRate as it brakes off its
   momentum the way it was going (`movement::turn_while_sliding`), its momentum not following its facing; the HoverCraft,
   drifting by its drag alone, turns once it holds still. One whose turn the tiles cut where it stands and wherever that

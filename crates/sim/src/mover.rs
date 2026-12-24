@@ -374,6 +374,13 @@ pub struct Mover {
     /// left out of files and of the hash while 0 (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "is_zero_index")]
     pub creep_end: u16,
+    /// The speed a tracked unit gathers on the waypoints of a turn it begins from a stop backing up, on a leg of the
+    /// Reverse order (`movement::turns`, `Tracked::arc`): the corner choice's speed its arc was planned at, at which it
+    /// passes the arc's waypoints within two steps, and steers past none of them, the last too (`movement::follow`,
+    /// `paths::checks`). 0 for every other turn, on which it keeps the speed it has (`Tracked::keeps`). Cleared with
+    /// `turn_end`; left out of files and of the hash while 0 (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "is_zero_speed")]
+    pub turn_speed: f32,
     /// `factions/syndicate/units/agent.md > Gathering > Gathering rules` (waiting at the hatch): this leg is exempt
     /// from MovingToLocation's rule that blocked near the goal counts as arrived: the unit doesn't count as `Arrived`
     /// (`movement::stuck`, rule 1) and keeps pressing toward the hatch, looking for other routes as any stuck unit
@@ -499,6 +506,10 @@ fn is_zero_share(share: &f32) -> bool {
     *share == 0.0
 }
 
+fn is_zero_speed(speed: &f32) -> bool {
+    *speed == 0.0
+}
+
 fn is_zero_index(index: &u16) -> bool {
     *index == 0
 }
@@ -550,6 +561,7 @@ impl Default for Mover {
             turn_end: 0,
             turn_onto: false,
             creep_end: 0,
+            turn_speed: 0.0,
             presses_on: false,
             step_aside: None,
             orbit: None,
@@ -835,6 +847,7 @@ impl Mover {
         self.turn_end = 0;
         self.turn_onto = false;
         self.creep_end = 0;
+        self.turn_speed = 0.0;
     }
 
     fn clear_path(&mut self) {

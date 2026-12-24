@@ -46,7 +46,7 @@ fn an_enemy_against_its_side_dies_as_it_turns_to_face_it() {
 
 /// The same with an own Recruit: the tank stops turning at contact; nobody dies. Player 1's Recruit holds its position
 /// against the tank's side, so it doesn't make way: the tank's spin is cut at once, every degree of it turning its side
-/// into the Recruit, and it turns only as far as creeping out of the contact frees it (`World::back_off_turn`). It
+/// into the Recruit, and it turns only as far as creeping out of the contact frees it (`World::push_clear_turn`). It
 /// takes no contact step, which would carry it along its heading (`systems/units.md > UnitCollision > Ground
 /// Collision`). Nobody is crushed, nobody dies, and the Recruit never moves.
 #[test]
@@ -64,7 +64,7 @@ fn an_own_recruit_there_stops_the_turn_at_contact_and_nobody_dies() {
     // `systems/units.md > UnitCollision > Collision Response (Un-sticking)`), and turns as far as that frees. A turn
     // by θ swings its side (20 su from its centre) into the Recruit's corner, 12 su from the side's middle, by
     // 12 sin θ + 20 (1 − cos θ): the creep frees less than 1/48 rad (0.254 su), an eighth of its spin of 1/6 rad
-    // a tick, and the halving to within a 32nd keeps 3/32 of that spin, 1/64 rad, backing off 25/32 of the creep.
+    // a tick, and the halving to within a 32nd keeps 3/32 of that spin, 1/64 rad, pushed back by 25/32 of the creep.
     assert_eq!(
         facing(&t, 1),
         3.0 / 64.0,

@@ -160,8 +160,11 @@ pub(crate) fn syndicate_lasers() -> Game {
                 let on = |target| seen.hits.iter().filter(move |hit| hit.1 == target).collect::<Vec<_>>();
                 let on_factory = on(FACTORY);
                 let full = 18.0 - 1.0;
+                // Out of the Tunnel's Side A, the Battery's turn on its way out is blocked some 50 ticks, pushed clear
+                // and from rest each tick: it is still driving out at the third surge's tick and skips it, and the
+                // charge that surge would have taken lasts one more.
                 let normal = on_factory.iter().filter(|hit| (hit.2 - full).abs() < 1e-3).count();
-                assert_eq!(normal, 19, "19 normal surges while the battery lasts: {on_factory:?}");
+                assert_eq!(normal, 20, "20 normal surges while the battery lasts: {on_factory:?}");
                 let small = 3.877_982_4 * libm::powf(5.0, 2.0 / 3.0) - 1.0;
                 assert!(
                     on_factory.iter().any(|hit| (hit.2 - small).abs() < 0.02),

@@ -451,9 +451,9 @@ impl Invariants {
             };
             // A thrust's burst moves it by its step on top (`crate::thrust`).
             let burst = crate::thrust::burst_moved(o.kind, before.and_then(|b| b.thrust.as_ref()), o.thrust.as_ref());
-            // A Silhouette that turns may be moved out of a contact as it turns, before its move: the way it came by at
-            // most what its corners sweep in the tick's turn, another way by at most twice that
-            // (`movement::collide::World::back_off`). That is the turn's correction, not travel.
+            // A Silhouette that turns may be pushed out of a contact as it turns, before its move, by at most twice
+            // what its corners sweep in the tick's turn (`movement::collide::World::push_clear`). That is the turn's
+            // correction, not travel.
             let corrected = match (before, o.def().silhouette_turns(), o.def().silhouette()) {
                 (Some(b), true, Some(size)) => {
                     2.0 * crate::math::wrap_angle(o.facing - b.facing).abs() * (size * 0.5).length()

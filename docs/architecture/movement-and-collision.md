@@ -331,30 +331,37 @@ The design is `docs/movement.md > 6` (binding), and the code is
     Deceleration; it turns towards the probe's step by at most `|speed| / MinimumTurnRadius` (never in place, and
     not while it stands or brakes to set off the other way: `movement::turn_rate` is 0 for it, so phase 5e's aim
     never turns it), and moves along the heading halfway through the turn. Blocked means from rest, as above, and a
-    turn cut where it is pressed is made all the same, the unit backed off by what its corners sweep (`World::back_off`,
-    `movement/collide/turn.rs`): it creeps and turns out of contact. As a last resort, for a vehicle stuck
-    (`Mover::is_stuck`) against tiles or a structure only (a turn a unit cut backs off the way it came or stays cut, its
-    blocker asked to yield), pressed at two places (its nose on one wall, its side on another's corner), where the way
-    it came doesn't free it, it backs off another way at 45° steps round it, by at most its speed and with no other move
-    that tick; and a turn no back-off frees whole is made as far as one does (`World::back_off_turn`). Where the probe's
+    turn cut where it is pressed is made all the same as far as a push clear frees it (`World::push_clear_turn`,
+    `movement/collide/turn.rs`): the unit is pushed out of the contact by the least push that frees it, in any
+    direction at 45° steps round its leg's travel, straight back off what it is pressed against by at most what its
+    corners sweep, another way, sideways or ahead along it, by at most twice that and at most its speed
+    (`World::push_clear`; `systems/units.md > UnitCollision > Collision Response (Un-sticking)`). It creeps and turns
+    out of contact, sliding along what it met, and a pushed
+    tick leaves it at rest. On a Reverse leg its travel is backwards and its push may go forwards. Boxed in, with no
+    push freeing the turn, that part of the turn isn't made. No vehicle drives backwards by itself: the step of a cut
+    spin drops its part against the leg's travel (`movement::scraped`). The same push serves a hover's turn
+    (DragMovement's, phase 5d's, back the way it came) and a tracked unit's, below. Where the probe's
     step is a slide or nothing it heads along the step it asked for. A goal inside its turning circle is reached by a
     forward loop (`Wheeled::steer`; a waypoint on the way inside it is passed). At a blocker it grazes
     (`ContactStep::Graze`: no step aside, a whole step along the face, its side committed); an idle vehicle
     doesn't yield. Ask `MovementAttrs::reverse_speed` for how a model backs up, and
     `UnitDef::can_reverse` whether a unit takes the Reverse order (`OrderKind::Reverse`; the gate keeps only those
-    units, `Reject::CannotReverse` if none). Invariant W1: it turns by its speed.
+    units, `Reject::CannotReverse` if none). A Reverse leg is planned for the unit backing up the whole way, by its law
+    in reverse: the turns of its path get the waypoints of the circles it backs along, and a creep of its plan backs
+    up (`movement::turns`, `movement::creep`; `docs/movement.md > 6.11`). Invariant W1: it turns by its speed.
   - **SpeedTurnRadiusMovement** (`movement/tracked.rs`, `Tracked::drive`, and `movement/tracked/corner.rs`; the Hand of
     Heaven): the tread law, SpinRate = 2 × MaxSpeed ÷ TrackWidth (`MovementAttrs::spin_rate`) and at the speed `v` at
     most SpinRate × (1 − |v| ÷ MaxSpeed): it spins in place at rest and can't turn at MaxSpeed. A signed speed in
-    `Mover::momentum` as FixedTurnRadiusMovement's, backing up on a Reverse leg at ReverseMaxSpeed by the same law.
+    `Mover::momentum` as FixedTurnRadiusMovement's, backing up on a Reverse leg at ReverseMaxSpeed by the same law,
+    its turns' arcs and its corner choice planned for it backing up, at its reverse speeds (`docs/movement.md > 6.12`).
     **The corner choice** (`Tracked::corner_speed`): the speed it takes a turn at, timed analytically from the law for
     33 speeds from a stop to its top speed, the soonest whose tightest arc is clear of the nav grid's tiles
     (`Tracked::arc_fits`), else a stop and spin; for the turn now and, braking in time, for the corner at its steering
-    waypoint (`Tracked::ahead`). A turn cut short backs off by what its corners sweep, at most what the unit moves in
-    the tick; stuck and cut by tiles or a structure, it is made as far as that frees it, backing off only the way it
-    came (`World::back_off_turn`): a spin at rest sweeps its corners farther than the un-sticking creep's speed
-    (`movement::creep_speed`), and turns by part of it; at rest it takes a glance off a unit and a cut spin's step as
-    they are, its facing kept, and a spin runs the stuck rules. Its contact step is taken as it is, a turned
+    waypoint (`Tracked::ahead`). A turn cut short is made as far as a push clear frees it, as FixedTurnRadiusMovement's,
+    the push at most what the unit moves in the tick (`World::push_clear_turn`): a spin at rest sweeps its corners
+    farther than the un-sticking creep's speed (`movement::creep_speed`), and turns by part of it; at rest it takes a
+    glance off a unit as it is, and a cut spin's step with its part against its travel dropped (`movement::scraped`),
+    its facing kept, and a spin runs the stuck rules. Its contact step is taken as it is, a turned
     Silhouette's straight along the face it met; an idle one doesn't yield. Phase 5e's aim has its SpinRate, less what
     its speed takes (`movement::turn_rate`, `tracked_turn_noted`). Invariant S1: it turns by the law at its speed.
 - **GliderMovement** (`movement/glider.rs`; `Glider::fly`; `docs/movement.md > 6.9`): a Glider (the Sparrow) flies

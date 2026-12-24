@@ -38,11 +38,12 @@ const SEND_ON: Tick = EJECT + 16;
 /// The three AttackMove onto the Guards from the rally point.
 const ATTACK: Tick = DONE[2] + 120;
 /// The first round lands in this tick, the Bikes closing in until the Guards are in their Range from their centres, and
-/// hits all four Guards: the lead Bike's round lands in it (the next Bike's 6 ticks later), as its Range of 6
-/// brings it in range first (the Guards in Range 6 from its centre, 384 su; its silhouette a trapezoid 72 su long).
-/// The tick is the run's, measured.
-const FIRST_BLAST: Tick = 2655;
-/// The game's last tick: the last two Guards fall in tick 3142 to a blast from the Bikes' Range of 6 measured from
+/// hits all four Guards: the lead Bike's round lands in it (the next Bike's a tick later), as its Range of 6 brings it
+/// in range first (the Guards in Range 6 from its centre, 384 su; its silhouette a trapezoid 72 su long). The lead
+/// Bike, parked with its tail on the next Bike's nose, turns east from its first tick, its turn pushed clear of that
+/// Bike another way than back into it (`World::push_clear_turn`). The tick is the run's, measured.
+const FIRST_BLAST: Tick = 2619;
+/// The game's last tick: the last two Guards fall in tick 3051 to a blast from the Bikes' Range of 6 measured from
 /// their centres, with no round in flight after it.
 const END: Tick = 3210;
 

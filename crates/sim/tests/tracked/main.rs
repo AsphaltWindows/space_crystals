@@ -17,11 +17,14 @@
 //! - `contact`: the contact step of a Hand of Heaven turned 30°, straight sideways by its own width;
 //! - `standing`: an idle Hand of Heaven stands, and own infantry goes round it;
 //! - `group_reverse`: a Reverse given to three is placed by the magic box.
+//! - `reverse`: the Artillery Rig, in a dead end too narrow to turn round in, backs out of it on a Reverse, as the
+//!   surfaced Subterranean Transport does.
 
 mod contact;
 mod corners;
 mod group_reverse;
 mod law;
+pub(crate) mod reverse;
 mod spin;
 mod standing;
 

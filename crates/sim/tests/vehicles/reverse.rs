@@ -1,12 +1,15 @@
 //! Reverse: W drives it backwards at up to 8 su/tick, turning at |v| / r (`systems/controls/commands.md > Reverse`,
 //! `systems/controls/command_behaviors.md > ReversingToLocation`; the Seeker's ReverseMaxSpeed 8 su a tick and
 //! ReverseAcceleration 0.375 su a tick²). Only units that can back up take the order (CanReverse = true): the gate
-//! drops the others, and refuses it if none can.
+//! drops the others, and refuses it if none can. In a dead end too narrow for its turning circle it stays facing in,
+//! and a Reverse backs it out on its planned path, never turning round.
 
+use sc_sim::defs::MovementModel;
 use sc_sim::mover::Locomotion;
 use sc_sim::{Command, PlayerCommand, Reject};
 
 use super::*;
+use crate::tracked::reverse::out_of_a_dead_end;
 
 fn reverse_to(t: &mut TestSim, tick: u32, ids: &[u32], to: Vec2) {
     let units: Vec<ObjectId> = ids.iter().map(|&id| ObjectId(id)).collect();
@@ -132,4 +135,26 @@ fn only_units_that_can_reverse_take_the_order() {
     };
     assert!(matches!(current(&t, 1), Some(OrderKind::Reverse(_))));
     assert_eq!(current(&t, 2), None);
+}
+
+/// A Seeker in the dead end of `tracked::reverse`, a corridor three tiles wide, too narrow for its turning circle: it
+/// drives in forwards and stays at its end facing in. Reversed to a point three tiles behind the mouth and four to
+/// the north, it backs out: every move against its facing, each turn within its speed over its radius, the turns of
+/// its path planned (three), no rejoin and no new path; its facing swung, as it turns its tail north-west, by about
+/// 46°, and never by more than 65° from where it started backing (round would be 180°).
+#[test]
+fn a_seeker_reversed_out_of_a_dead_end_backs_out_on_its_planned_path() {
+    let (t, out, faces) = out_of_a_dead_end(SEEKER, MovementModel::FixedTurnRadius, centre(8, 3));
+    out.all_one_way(true).expect("backwards all the way out");
+    for tick in &out.ticks {
+        assert!(tick.turned.abs() <= tick.moved.length() / RADIUS + 1e-5, "{tick:?}");
+    }
+    let (swung, most) = (math::wrap_angle(facing(&t, 1) - faces), out.swing(faces));
+    let counts = (out.turns, out.rejoins, out.repaths);
+    assert_eq!(counts, (3, 0, 0), "turns planned, rejoins, new paths");
+    assert!(
+        (40f32.to_radians()..52f32.to_radians()).contains(&swung),
+        "tail north-west: {swung}"
+    );
+    assert!(most < 65f32.to_radians(), "never round: at most {most}");
 }

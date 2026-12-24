@@ -176,9 +176,9 @@ fn beside_a_wall() -> TestSim {
 
 /// `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: its spin to the heading its way plans
 /// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, part of the Junkyard in the arc, some 68°)
-/// is cut at 26°, in tick 3, and made as far as backing off frees it (`World::back_off_turn`): each tick, the largest
-/// part of its 9.55° spin, within a 32nd, that a back-off of at most its creep's 0.25 su frees, along the direction in
-/// 45° steps round straight back that frees it by the least: 90° round in tick 3 (0.21 su, freeing 7.5° of the spin,
+/// is cut at 26°, in tick 3, and made as far as a push clear frees it (`World::push_clear_turn`): each tick, the
+/// largest part of its 9.55° spin, within a 32nd, that a push of at most its creep's 0.25 su frees, along the direction
+/// in 45° steps round straight back that frees it by the least: 90° round in tick 3 (0.21 su, freeing 7.5° of the spin,
 /// to 26.6°), then 135° round, 45° off its heading toward the Junkyard. Its corner rises toward the wall by
 /// 32 cos θ − 20 sin θ su a radian of spin at heading θ (19 su at 27°: some 0.2 su a 16th of the spin), less as it
 /// nears the top of its sweep at 58°: a 16th of the spin a tick in ticks 4 to 14, three 32nds in ticks 15 to 21, more
@@ -212,7 +212,7 @@ fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires(
         assert!(t.sim().tick() < 60 * 2, "{}", t.ascii(Some(t.pos(1))));
     }
     assert_eq!(aiming_from, Some(31));
-    // Its half diagonal from the wall's face, less the 32 su it starts at, within a tick's back-off.
+    // Its half diagonal from the wall's face, less the 32 su it starts at, within a tick's push.
     let off_wall = Vec2::new(32.0, 20.0).length() - 32.0;
     assert!(
         (t.pos(1).y - at.y - off_wall).abs() <= CREEP,
@@ -239,9 +239,9 @@ fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires(
 /// **Negative test** of I5/I7's exception for the hull aim (`docs/movement.md > 8`): a unit without a goal that turned
 /// in place toward its aim in a tick, its Orientation Turning, may move in it by the un-sticking creep's speed at most
 /// (`movement::creep_speed`). The Hand of Heaven beside the wall backs off the wall in tick 3, its spin cut short, by
-/// the creep's speed at most (`World::back_off_turn`), and the invariants hold; edited to have moved the creep's speed
-/// farther, or to be Maintaining its facing, it breaks I5/I7. The state is edited, as in `movement_separate.rs`: the
-/// movement step never does this.
+/// the creep's speed at most (`World::push_clear_turn`), and the invariants hold; edited to have moved the creep's
+/// speed farther, or to be Maintaining its facing, it breaks I5/I7. The state is edited, as in `movement_separate.rs`:
+/// the movement step never does this.
 #[test]
 fn only_a_unit_turning_to_its_aim_creeps_and_only_by_its_acceleration() {
     let mut t = beside_a_wall();
@@ -471,10 +471,10 @@ fn turning_its_hull_to_aim_it_crushes_an_enemy_infantryman_its_hull_swings_into(
 }
 
 /// No friendly crushing (`systems/units.md > UnitCollision > Crushing`): its own infantryman cuts its spin at contact,
-/// and is asked to make way as one that cuts a turn on a path is, though backing off frees a part of the spin
-/// (`World::back_off_turn`; `systems/units.md > Ground Collision > Friendly yielding`). Player 1's idle Recruit (5),
+/// and is asked to make way as one that cuts a turn on a path is, though a push clear frees a part of the spin
+/// (`World::push_clear_turn`; `systems/units.md > Ground Collision > Friendly yielding`). Player 1's idle Recruit (5),
 /// where the Militant above stood, steps aside from tick 2, east and a little south (its yielding step, measured 21 and
-/// 11 su, in 4 ticks), while the Hand of Heaven's spin is made as far as backing off frees it: 17° in ticks 1 to 4,
+/// 11 su, in 4 ticks), while the Hand of Heaven's spin is made as far as a push clear frees it: 17° in ticks 1 to 4,
 /// against 38.2° in the open. Then it spins free, 9.55° a tick, to the 73° from which part of the Junkyard is in its
 /// arc (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4): 6 ticks more, and it aims from tick
 /// 10, two ticks later than in the open, nobody crushed.

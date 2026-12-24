@@ -78,6 +78,15 @@ fn record(game: &Game, mut script: Option<Box<dyn Script>>) -> (Replay, Sim) {
     (replay, sim)
 }
 
+/// Plays `game` and checks it as it says, apart from its blessed file: a golden game's own check kept as a test of its
+/// own.
+pub(crate) fn play(game: fn() -> Game) {
+    let mut game = game();
+    let script = game.script.take();
+    let (_, sim) = record(&game, script);
+    (game.expect)(&sim);
+}
+
 /// A golden file: the replay's JSON, its rate first, with the scenario pretty-printed (the map one line per row) and
 /// one line per tick's inputs and per checkpoint, so that a re-bless shows as a short diff.
 fn golden_json(replay: &Replay) -> String {

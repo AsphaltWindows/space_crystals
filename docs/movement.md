@@ -66,7 +66,7 @@
 - **Wheeled vehicles can't turn in place, and back up on W** (`systems/units.md > FixedTurnRadiusMovement`): 6.11 is
   FixedTurnRadiusMovement, the forward loop, the Reverse order, turn and graze, and the vehicles' yielding, with the
   invariant W1. The code is `crates/sim/src/movement/wheeled.rs`, `movement/model.rs`,
-  `movement/collide/turn.rs` (`World::back_off`), `movement/collide/contact.rs` (`ContactStep::Graze`),
+  `movement/collide/turn.rs` (`World::push_clear`), `movement/collide/contact.rs` (`ContactStep::Graze`),
   `movement/yielding.rs`, `orders/run.rs` and `sim/gate/orders.rs` (`OrderKind::Reverse`).
 - **Tracked vehicles spin in place and slow for corners** (`systems/units.md > SpeedTurnRadiusMovement`): 6.12 is
   SpeedTurnRadiusMovement, the tread law, the corner choice, what a tracked unit does at rest, its Reverse order and
@@ -392,7 +392,10 @@ behind on the line counts for nothing. Its route is the path it planned. Every t
    path, the part of the route it left is kept (`Mover::rejoin`), and it is measured from that route, with the
    waypoints still ahead of its way back and of its turns, for 1. The point ends the rejoin wherever it lies
    in the path: those waypoints go before it and don't end it (`Mover::rejoin_ahead`), and the staggered check skips
-   to it, no farther. Pushed more than the tolerance off the leg it is on, it chooses again.
+   to it, no farther. Pushed more than the tolerance off the leg it is on, it chooses again. On a leg of the Reverse
+   order all of this holds driven backwards (`systems/controls/commands.md > Reverse`, forward driving mirrored): the
+   unit backs along its way back, its turns planned for it backing up, and never moves along its facing
+   (`tests/movement_deviation.rs`).
 4. Past the point (its path moved on), the unit within the tolerance of its planned route has rejoined it. One still
    off it passed over the point (a wheeled unit's waypoint inside its turning circle, which no turn reaches and which
    gets no turn waypoints, below): it heads for its next waypoint as planned and chooses no other point on that leg,
@@ -412,10 +415,11 @@ ever. The waypoints are its route: the deviation check, the rejoin and `Mover::p
 for those before a rejoin point, which go with its way back (5.6); the staggered check skips none of them but the last
 (steering across the arc, the unit's turning would take it off the leg it cut); a chase counts them as the one corner
 they stand in for, or as none on a turn onto a leg (`Mover::planned_left`: Pursuit braking on the last leg as
-planned). The arcs are 6.11's and 6.12's; the spacing: each chord between two waypoints, the first from where the turn
-begins, strays from the arc by at most `turn_sagitta_su` (2 su, a quarter of the tolerance), so on a radius `r` the arc
-between two turns by at most `2 × acos(1 − 2 ÷ r)`, the turns between them even, the last where it heads for the
-waypoint after the turn. A turn
+planned). The arcs are 6.11's and 6.12's, on a leg of the Reverse order those the unit backs along, by its own law
+in reverse the whole way; the spacing: each chord between two waypoints, the first from where the turn begins, strays
+from the arc by at most `turn_sagitta_su` (2 su, a quarter of the tolerance), so on a radius `r` the arc between two
+turns by at most `2 × acos(1 − 2 ÷ r)`, the turns between them even, the last where it heads for the waypoint after
+the turn. A turn
 waypoint is passed within two steps, not one: heading straight for it from nearer, the unit would turn by less than its
 tick's turn and fall behind the arc. The arc must be clear: the unit's Silhouette meets no blocked tile of its grid
 along it (the corner choice's test), nor its box the line from the arc's end to the next waypoint.
@@ -560,7 +564,11 @@ from the leg; `systems/controls/command_behaviors.md > MovingToLocation > Algori
   kept. A turn cut short is a blocked move: `Mover::momentum` is zeroed, the unit that cut it is asked to yield (6.6),
   the stuck clock runs (6.5), and the unit doesn't stand and wait: it takes its step in the shape it has
   (`follow::creep_on`), as the design has a blocked unit creep and turn clear instead of standing frozen
-  (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`). Not tried together with the move: the halving
+  (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`). A vehicle's turn cut short is made as far as
+  a push out of the contact frees it, the least push that frees it in any direction: sideways or ahead along what it
+  is pressed against, or back off it (same section; 6.11,
+  6.12); boxed in, with no push freeing it, that part of the turn isn't made. Not tried together with the move: the
+  halving
   of one whole step would test only where it ends, and a long unit's corner passes through another's corner in a turn of
   20°. The move is then the sweep of the shape the turn left, with every rule below; where it meets a turned shape, the
   face it reads is the edge direction the two meet on, no axis (`space::Face`).
@@ -1069,15 +1077,22 @@ stuck clock are the shared ones.
      starts from rest every tick, creeping at single-tick acceleration (the Seeker 0.56 su a tick, a frame's
      acceleration at 16 frames a second) while it keeps turning. A
      turn cut where a corner meets what it is pressed against, a tile, a structure, the map's edge or a unit, is made
-     all the same as far as backing off frees it (`World::back_off_turn`): the unit backs off the way it came by the
-     least that frees it, at most the depth its corners sweep, or else another way, in 45° steps round that, by at
-     most twice that and at most its speed (`World::back_off`), and the other unit is never moved: nose first against
-     a wall it pivots about the corner that touches it. Where no back-off frees the whole turn, the largest part one
-     frees is made, within a 32nd, the rest dropped; a turn none frees at all stays cut. The back-off is the turn's
+     all the same as far as a push clear frees it (`World::push_clear_turn`): the unit is pushed out of the contact by
+     the least push that frees it, in any direction at 45° steps round its leg's travel: straight back off what it is
+     pressed against by at most the depth its corners sweep, nose first against a wall pivoting about the corner that
+     touches it, or another way, sideways or ahead along it, by at most twice that and at most its speed
+     (`World::push_clear`), and the other unit is never moved (`systems/units.md > UnitCollision > Collision Response
+     (Un-sticking)`). On a leg of the Reverse order its
+     travel is backwards, and its push may go forwards (`systems/controls/commands.md > Reverse`, forward driving
+     mirrored). Where no push frees the whole turn, the largest part one frees is made, within a 32nd, the rest
+     dropped; a turn none frees at all, the unit boxed in, stays cut, turned as far as it fits. The push is the turn's
      correction, not travel: the unit makes its tick's move from where it leaves it, the move's blocked part dropped
-     (invariant I3 allows the correction on top of the step). Pressed so where a leg begins, the unit has the creep
-     in its plan (the planned creep, below), and following it is progress; a creep its plan didn't foresee is none
-     (6.5).
+     and its slide along what it met kept (invariant I3 allows the correction on top of the step), and a pushed tick
+     leaves it at rest, as every blocked tick does. No vehicle drives backwards by itself: only the push moves it back
+     off what it is pressed against. Nose first against a wall, ordered behind it, a Seeker creeps round, pushed back
+     off the wall as it turns, and drives off (`tests/vehicles/walls.rs`). Pressed so where a leg begins, the unit has
+     the creep in its plan (the planned creep, below), and following it is progress; a creep its plan didn't foresee
+     is none (6.5).
 - **Numbers that follow**: from rest 0.28, 0.56 … 9 su a tick, full speed (288 su/s) in the 32nd tick; a Stop at full
   speed brakes by 0.47 su a tick and is at rest in its 20th tick, 81.9 su on (counted with the tick at full speed the
   braking distance is 90.9 su, below); a 90° turn at full speed follows its 72 su circle within 2 su
@@ -1113,10 +1128,11 @@ stuck clock are the shared ones.
   `Wheeled::inside`), so that a rounding never has the unit pass one by and steer straight on.
 - **The planned creep** (`movement::creep`; `systems/controls/command_behaviors.md > MovingToLocation > Failure`): a
   unit at rest whose leg begins pressed, the arc onto it not clear of the tiles (`turns::first`, `turns::arc_clear`;
-  the arc itself, not only the line on from its end, which the steering meets as on any leg), forward and out of no
-  doorway, has its creep in its plan. The planner runs the creep (Blocked, above) tick by tick
+  the arc itself, not only the line on from its end, which the steering meets as on any leg), out of no doorway, has
+  its creep in its plan. The planner runs the creep (Blocked, above) tick by tick
   on the tiles alone, the structures' among them: at the un-sticking creep's speed (the Seeker 0.5625 su a tick),
-  pressed or free, turning by that over its radius, backing off where its turn is cut, never backwards. It puts a
+  pressed or free, turning by that over its radius, pushed clear where its turn is cut (Blocked, above), back off
+  what it is pressed against too: the creep counts on the push, and its step never drives backwards. It puts a
   waypoint each creep step of it and one where it ends, where the rest of the turn is clear of the tiles from where it
   got to, then the rest of the turn and the leg as above. None where a tick gets nowhere, or where no end comes
   within a whole turn: the leg stays as it is. Counted apart, beside the turn waypoints (`TurnWaypoints::creep`). On
@@ -1125,14 +1141,22 @@ stuck clock are the shared ones.
   where it stands (`creep::follow`). Following it is progress at the creep's step (6.5), so a unit that follows its
   plan never falls behind it: the Seeker facing 24° north of west, a corner against a building's side, and sent east,
   a forward turn of 156° that the building cuts, creeps 114° round in 255 ticks (8 s), where the rest of its turn is
-  clear, and drives off, never stuck (`tests/vehicles/creep.rs`).
+  clear, and drives off, never stuck (`tests/vehicles/creep.rs`). On a leg of the Reverse order the creep backs up, by
+  its law in reverse: its back turns towards its way, it steps against its heading at the creep's speed from
+  ReverseAcceleration (the Seeker 0.75 su a tick), and its push may go forwards; the Seeker mirrored, facing 24° south
+  of east, reversed to the same point, creeps round backwards in some 192 ticks, its step the longer.
 - **The Reverse order** (`systems/controls/commands.md > Reverse`, W; `systems/controls/command_behaviors.md >
   ReversingToLocation`): `OrderKind::Reverse(point)`, a Move to a point that backs up (`Mover::reverses`, hashed only
   while set): the leg drives tail first at ReverseMaxSpeed and ReverseAcceleration, turning by `|speed| / r` too, and a
   unit going forward brakes to rest first. The gate keeps only the units that can (`UnitDef::can_reverse`: the base's
   CanReverse and a movement model with a reverse speed, `MovementAttrs::reverse_speed`: FixedTurnRadiusMovement and
   SpeedTurnRadiusMovement, 6.12) and refuses it if none can (`Reject::CannotReverse`). A group's Reverse takes the magic
-  box as a Move does (6.4).
+  box as a Move does (6.4). Its path is planned for it backing up the whole way, by its own law in reverse, never
+  turning round to drive forwards (`systems/controls/commands.md > Reverse`): the turns of its path get the waypoints
+  of the circles it backs along (5.6, Turn waypoints), and a creep of its plan backs up (the planned creep, above).
+  In a dead end three tiles wide, too narrow for its circle, a Seeker driven in stays facing in; reversed to a point
+  behind the mouth, it backs out on its planned path, its facing swung by about 46° and never round
+  (`tests/vehicles/reverse.rs`).
 - **Yielding**: an idle vehicle doesn't yield, it stands as on Hold Position; own idle infantry yield as to any moving
   unit (a unit the vehicle's own move meets, where the probe's step didn't, is asked as well). **Turn and graze**
   (`ContactStep::Graze`, `movement/collide/contact.rs`): no step aside; at a blocker the step is a whole step along its
@@ -1204,9 +1228,10 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
     corner's. On them it goes no faster (`Tracked::keeps`): braking on to its choice it turns tighter, inside the arc,
     never wider, as the law's radius grows with the speed. None for a stop and spin, nor from rest, and onto a leg
     handed it the same from where it stands. From rest, its spin cut by what it is pressed against where a leg
-    begins, it has 6.11's planned creep: its spin at rest backing off by its creep (the Hand of Heaven 0.25 su a
-    tick), turning as its cut spin does, by about that over its reach (its Silhouette's half diagonal) in a tick, up
-    to where the rest of its spin is clear or its corner choice drives off on an arc.
+    begins, it has 6.11's planned creep: its spin at rest pushed clear by its creep (the Hand of Heaven 0.25 su a
+    tick), back off what it is pressed against too, turning as its cut spin does, by about that over its reach (its
+    Silhouette's half diagonal) in a tick, up to where the rest of its spin is clear or its corner choice drives off
+    on an arc.
   - **A right-angled bend of a corridor two tiles wide** is taken slower than 64 su/s on its arc, not by a stop and spin
     (`tests/tracked/corners.rs`): the soonest speed's arc fits there, and it never touches a wall. A stop and
     spin is the choice only where no arc fits, or from rest. Rugged terrain is impassable to it (`NavClass::Ground`):
@@ -1219,14 +1244,20 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
     glance with it: the unit would turn to and fro where it stood. A slide along tiles is no glance: there it heads
     along
     the step it asked for (as 6.11), which its Silhouette doesn't change.
-  - **A turn cut short** is made all the same, as 6.11's, backing off by what its corners sweep (`World::back_off`),
-    but by no more than the unit moves in the tick: its speed, or at rest its creep (0.25 su a tick), away from
-    its way. The corners' sweep alone as the bound is far more than the unit moves at the law's rates: a Hand of
-    Heaven backing up would jump several su in a tick. As 6.11's, the back-off is the turn's correction, not travel:
-    the unit
-    makes its tick's move from where it leaves it. A spin that backing off doesn't free takes the rules' step as far as
-    its Silhouette lies free where the spin stopped; with none it stops at contact (`tests/tracked/spin.rs`: a spin a
-    wall blocks stops at contact, steps off the wall in the same tick, spins on and arrives).
+  - **A turn cut short** is made all the same, as 6.11's, pushed clear by the least push in any direction
+    (`World::push_clear`), straight back off what it is pressed against by what its corners sweep at most, another way
+    by twice that at most, but by no more than the unit moves in the tick: its speed, or at rest its creep (0.25 su a
+    tick). The corners' sweep alone as the bound is far more than the unit moves at the law's rates: a Hand of Heaven
+    would jump several su in a tick. As 6.11's, the push is the turn's correction, not travel: the unit makes its
+    tick's move from where it leaves it, and goes on from rest. A Laser Battery parked nose-flat against a wall and
+    sent along it is pushed back off the wall by some 11.5 su at most as it spins, and drives off parallel to it
+    (`tests/vehicles/walls.rs`). A spin that no push frees takes the rules' step, its part against its travel dropped
+    (`movement::scraped`: no vehicle drives backwards by itself), as far as its Silhouette lies free where the spin
+    stopped; with none it stops at contact (`tests/tracked/spin.rs`: a spin a wall blocks stops at contact, steps off
+    the wall in the same tick, spins on and arrives). Boxed in, with no push freeing its spin, it turns as far as it
+    fits and stays: the Artillery Rig sent round at the end of a dead end too narrow to spin in, pushed off the end
+    wall and the sides, turns some 28°, till its corners touch both sides, and its move ends there; a Reverse then
+    backs it out (`tests/tracked/reverse.rs`).
   - **A spin at rest on its path is a step of its plan** (6.5): the unit stands, Turning, and its heading coming round
     toward the waypoint it spins for is progress, best-so-far, by half its spin's turn in a tick (`Mover::best_turn`).
     The stuck rules see it (`stuck::after_move`), as they see a blocked unit: a spin cut and made again tick after
@@ -1239,7 +1270,18 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
 - **The Reverse order** (reversing is limited to ReverseMaxSpeed): a TrackedVehicle takes it
   (`UnitDef::can_reverse`), backing up at ReverseMaxSpeed and its one Acceleration, turning by the same law. A
   group's Reverse takes the magic box as a Move does: three abreast reversed to a point behind them back up
-  keeping their row; reversed to a point inside their spread they converge (`tests/tracked/group_reverse.rs`).
+  keeping their row; reversed to a point inside their spread they converge (`tests/tracked/group_reverse.rs`). Its
+  path is planned for it backing up, as 6.11's: the arcs of its turns and its corner choice at its reverse speeds,
+  along the way it drives, behind it (`Tracked::arc`, `Tracked::corner_speed`, `Tracked::ahead`), and a creep of its
+  plan spins its back towards its way. From rest, where its corner choice backs as it turns rather than spinning
+  first, its turn gets the arc of that choice's speed, planned from where it stands, which it gathers on the arc's
+  waypoints (`Mover::turn_speed`, `Tracked::keeps`), passing each within two steps at that speed and steering past
+  none, the last too (`paths::checks`): a Demolisher backing from rest onto a leg square to its way drives it with no
+  rejoin, where unplanned it would stray some 13 su off the leg. The Artillery Rig, whose reverse
+  numbers are its forward ones, driven into a dead end three tiles wide, too narrow to spin in, stays facing in;
+  reversed to a point behind the mouth, it backs out as a Rig facing out drives out forwards, the same turns planned
+  and the same rejoin past the mouth, its facing swung by about 59° and never round; the surfaced Subterranean
+  Transport, a DrillUnit, backs out alike (`tests/tracked/reverse.rs`).
 - **Yielding**: an idle TrackedVehicle doesn't yield (`UnitBaseDef::yields`), as a
   WheeledVehicle doesn't, nor take the idle push apart; own idle infantry still yield to it. An idle Hand of Heaven in
   a lane stands while three of its owner's Militants go round it; an idle Drone steps aside
@@ -1255,11 +1297,12 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
   `Mover::turn_to`), as an Attack Ground's way does for its location (`orders::attack_ground`); 5d spins it in place at
   its SpinRate (`movement::turn_in_place`, `Tracked::spin`) until the target is inside, where the launcher takes over:
   90° in ten ticks, not a space unit moved (`tests/hand_of_heaven/hull.rs`). Its Silhouette turns only as far as it
-  stays free (`World::turn`): a spin cut short backs off as a spin at rest on a path does, or else creeps toward the
+  stays free (`World::turn`): a spin cut short is pushed clear as a spin at rest on a path is, or else creeps toward
+  the
   target
   (`Mover::creep_to`, the creep of 0.25 su a tick), whatever heading it turns to, where the spin stopped (beside a
-  wall it backs off by at most that creep, and aims in tick 31), and an own idle unit that cut it is
-  asked to make way (`yielding::ask`), whether backing off freed the spin or not, as one that cuts a turn on a path is.
+  wall it is pushed off it by at most that creep, and aims in tick 31), and an own idle unit that cut it is
+  asked to make way (`yielding::ask`), whether a push freed the spin or not, as one that cuts a turn on a path is.
   The spin crushes as any spin in place does (6.13). A way that drives goes to the centre
   of a tile from which the target is in range and part of it in the arc, rather than toward the target, whose path at a
   building's corner would keep the target's centre out of the arc all the way in.
@@ -1267,7 +1310,7 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
   law's rate at the slowest speed it can have in it (8).
 - **The soak with turned shapes** (`tests/oriented/soak.rs`, seeds 1 to 8) has 24 Hands of Heaven added to its 72
   units. The invariants hold and every move ends. A Hand of Heaven jams where its spin is
-  cut and backing off by its creep doesn't free it, or where its blocker never moves; slower than a
+  cut and no push by its creep frees it, or where its blocker never moves; slower than a
   Seeker (80 su/s to 288), fewer of its moves end before the next order replaces them.
 
 **6.13 Crushing.** `systems/units.md > UnitCollision > Crushing` (a unit whose UnitBase can crush, the TrackedVehicle,
@@ -1299,7 +1342,7 @@ arm of `space::blocks` and the removal at the end of phase 5d (`sim/phase.rs`); 
 - **The kill** (`crush::victims`, at the crusher's commit): the crushable enemies its Silhouette overlaps where it
   ends, or swept on its way: its turn about where it started, at the parts `World::turn` tests (`Movement::turn_try_su` apart at
   its corners), and its move, as it lies at the end (`Shape::sweep`): as the collision step tries them (a cut turn's
-  back-off, at most a tick's move, aside). Found through the cells' kinds (`KIND_CRUSHABLE`), they leave the grid at
+  push clear, at most a tick's move, aside). Found through the cells' kinds (`KIND_CRUSHABLE`), they leave the grid at
   once: the units after it don't meet them, nobody crushes them twice, and those not yet moved make no move. At the
   end of 5d they leave the game through the removal path (their Unit Control and lineage with them, the grids
   synced, a Disciple's Shroud ended), each with a `SimEvent::Crushed`, its crusher named, in place of a `Died`, before
@@ -1404,7 +1447,7 @@ arm of `space::blocks` and the removal at the end of phase 5d (`sim/phase.rs`); 
   **I5 and I7, the hull aim**: a unit without a goal whose Orientation is Turning at the end of a tick
   turned in place toward its aim in it (`movement::turn_in_place`: the step stands every other unit without a goal,
   Maintaining, but in a doorway or in flight), and may have moved in it by at most one tick's Acceleration, the
-  back-off or creep of a spin cut short (6.12, `momentum::spin_creep`). A test breaks it on purpose
+  push or creep of a spin cut short (6.12, `momentum::spin_creep`). A test breaks it on purpose
   (`tests/hand_of_heaven/hull.rs`). So may a unit a defeat made neutral in the tick, whatever its
   Orientation: the defeat check comes after 5d and stops it (`economy::defeat`), Maintaining as the tick ends.
   The switch (`TestSim::check_invariants`) is on by default, so every test that uses a `TestSim` runs them;

@@ -278,10 +278,16 @@ fn follow(
         }
         let last_index = mover.path.len().saturating_sub(1);
         // It passes a waypoint within its step; one along the arc of a turn within two: heading straight for it from
-        // nearer, it would turn by less than its tick's turn and fall behind the arc, onto a wider circle.
+        // nearer, it would turn by less than its tick's turn and fall behind the arc, onto a wider circle. On a turn
+        // begun from a stop backing up, its step there is the speed it gathers (`Mover::turn_speed`).
+        let arc_step = if mover.turn_speed > 0.0 { mover.turn_speed } else { step };
         while usize::from(mover.next) < last_index
             && pos.distance(mover.path[usize::from(mover.next)])
-                <= if mover.next < mover.turn_end { 2.0 * step } else { step }
+                <= if mover.next < mover.turn_end {
+                    2.0 * arc_step
+                } else {
+                    step
+                }
         {
             mover.next += 1;
             mover.leg_start = *pos;
@@ -427,7 +433,7 @@ fn follow(
     let ahead = match model {
         Some(Model::Tracked(tracked)) if usize::from(mover.next) < usize::from(mover.turn_end) => {
             let after = mover.path[usize::from(mover.turn_end)];
-            tracked.keeps(world, *pos, *facing, mover.momentum, after)
+            tracked.keeps(world, *pos, *facing, mover.momentum, after, mover.turn_speed)
         }
         Some(Model::Tracked(tracked)) if usize::from(mover.next) < last_index => {
             let beyond = mover.path[usize::from(mover.next) + 1];

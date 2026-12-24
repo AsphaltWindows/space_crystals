@@ -34,6 +34,15 @@ impl Model {
             .or_else(|| Tracked::of(movement, mover).map(|model| Model::Tracked(model.pressed(terms.pressed))))
     }
 
+    /// Whether the leg drives backwards (`Mover::reverses`): a wheeled or tracked unit's, on the Reverse order.
+    pub(super) fn reverses(&self) -> bool {
+        match self {
+            Model::Wheeled(wheeled) => wheeled.reverses(),
+            Model::Tracked(tracked) => tracked.reverses(),
+            Model::Drag(_) => false,
+        }
+    }
+
     /// The speed the unit approaches a goal `dist` space units along its path at, from which it stops on it.
     pub(super) fn approach(&self, dist: f32) -> f32 {
         match self {

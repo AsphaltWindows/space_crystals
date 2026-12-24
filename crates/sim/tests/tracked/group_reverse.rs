@@ -36,9 +36,10 @@ fn slot(t: &TestSim, id: u32) -> Option<Vec2> {
     orders.current.as_ref().expect("an order").order.slot
 }
 
-/// Steps until none of the three moves, checking in every tick that each moves 1.25 su at most, and, if `straight`,
-/// backwards whenever it moves (a turn that a neighbour cuts while it backs up is made by backing off the way it came,
-/// forwards: `movement/tracked.rs`), and calling `each_tick`; then that none of them failed.
+/// Steps until none of the three moves, checking in every tick that each moves 1.25 su at most, and as much again
+/// where a neighbour cuts its turn and the turn's push clears it (the least push in any direction, by at most its
+/// speed aside of straight back: `movement/tracked.rs`, `World::push_clear`), and, if `straight`, backwards whenever it
+/// moves, and calling `each_tick`; then that none of them failed.
 fn back_up(t: &mut TestSim, straight: bool, mut each_tick: impl FnMut(&TestSim)) {
     while (1..=3).any(|id| !done(t, id)) {
         let was: Vec<(Vec2, Vec2)> = (1..=3)
@@ -48,8 +49,8 @@ fn back_up(t: &mut TestSim, straight: bool, mut each_tick: impl FnMut(&TestSim))
         for (id, &(pos, ahead)) in (1..=3).zip(&was) {
             let moved = t.pos(id) - pos;
             assert!(
-                moved.length() <= BACK + 1e-3,
-                "#{id} backs up at {BACK} at most: {moved}"
+                moved.length() <= 2.0 * BACK + 1e-3,
+                "#{id} backs up at {BACK} at most, and its push: {moved}"
             );
             assert!(
                 !straight || moved.dot(ahead) <= 1e-3,

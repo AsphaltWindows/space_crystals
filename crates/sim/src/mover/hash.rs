@@ -118,6 +118,7 @@ impl StateHash for Mover {
             turn_end,
             turn_onto,
             creep_end,
+            turn_speed,
             presses_on,
             step_aside,
             orbit,
@@ -195,6 +196,11 @@ impl StateHash for Mover {
         if *creep_end != 0 {
             h.tag(33);
             creep_end.hash(h);
+        }
+        // Likewise only while a tracked unit makes a turn it began from a stop backing up.
+        if *turn_speed != 0.0 {
+            h.tag(35);
+            turn_speed.hash(h);
         }
         // Likewise only on a leg that never counts as arrived short of its goal: an
         // Agent's leg back to a hatch.

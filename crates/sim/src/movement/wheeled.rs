@@ -24,12 +24,14 @@
 //!    Pressed against an obstacle it moves at the speed a sixteenth of a second of acceleration gives, a frame's at
 //!    the design's 16 frames a second (`super::creep_speed`; the Seeker 16 su a second), and turns as far as that
 //!    takes it, so it creeps and turns out of the contact. A turn cut where a corner meets what it is pressed against
-//!    is made all the same, its blocked part dropped: the unit backs off the way it came by the least that frees it, at
-//!    most what its corners sweep in (`World::back_off`), so that nose first against a wall it pivots about the corner
-//!    that touches it. Where the way it came doesn't free it, pressed at two places or touched from behind, it backs
-//!    off another way, at 45° steps round it, by at most its speed, and makes its move from there; and a turn
-//!    that no back-off frees whole is made as far as one frees it (`World::back_off_turn`), whatever cut it: a unit, a
-//!    structure, the tiles or the map's edge. A turn that no back-off frees at all stays cut.
+//!    is made all the same, its blocked part dropped: the unit is pushed clear by the least push that frees it, in any
+//!    direction at 45° steps: straight back off what it is pressed against by at most what its corners sweep, as a
+//!    nose pressed against a wall turns, pivoting about the corner that touches it, or sideways or ahead along it by
+//!    at most twice that and at most its speed (`World::push_clear`; `systems/units.md > UnitCollision > Collision
+//!    Response (Un-sticking)`; mirrored on a leg of the
+//!    Reverse order, where its push may go forwards). It makes its move from there, and goes on from rest. A turn that
+//!    no push frees whole is made as far as one frees it (`World::push_clear_turn`), whatever cut it: a unit, a
+//!    structure, the tiles or the map's edge. Boxed in, with no push freeing it, it stays cut.
 //!
 //! The integration is the design's order, the speed before the move by it (semi-implicit, as DragMovement's): from
 //! rest the Seeker covers 1, 2, 3 … su in its first ticks and is at full speed, 8 su, in its 8th; braking from it, it
@@ -118,8 +120,10 @@ fn speed_of(momentum: Vec2, ahead: Vec2) -> f32 {
 
 impl Wheeled {
     /// The model of a unit with these attributes and this mover, `None` for every other movement model. A leg of the
-    /// Reverse order backs up by the model's reverse numbers (`MovementAttrs::reverse_speed`). An acceleration or a
-    /// deceleration the design leaves out is reached within the tick, as by the models that stop within the tick.
+    /// Reverse order backs up by the model's reverse numbers (`MovementAttrs::reverse_speed`): ReverseMaxSpeed, and
+    /// ReverseAcceleration where the unit's doc gives one, else its forward acceleration, Reverse being forward driving
+    /// mirrored (`systems/controls/commands.md > Reverse`). An acceleration or a deceleration the design leaves out is
+    /// reached within the tick, as by the models that stop within the tick.
     pub(super) fn of(movement: &MovementAttrs, mover: &Mover) -> Option<Self> {
         let MovementAttrs::FixedTurnRadius {
             minimum_turn_radius,
@@ -133,7 +137,7 @@ impl Wheeled {
         };
         let back = movement.reverse_speed().filter(|_| mover.reverses);
         let (top, accel) = back.map_or((forward_max_speed, forward_acceleration), |back| {
-            (back.max_speed, back.acceleration)
+            (back.max_speed, back.acceleration.or(forward_acceleration))
         });
         Some(Self {
             radius: minimum_turn_radius,
@@ -173,6 +177,11 @@ impl Wheeled {
     fn travel(&self, facing: f32) -> Vec2 {
         let ahead = math::facing_vector(facing);
         if self.reverses { -ahead } else { ahead }
+    }
+
+    /// Whether the leg drives backwards (`Mover::reverses`).
+    pub(super) fn reverses(&self) -> bool {
+        self.reverses
     }
 
     /// The arc of a turn a unit facing `facing` begins (`movement::turns`): the unit vector it drives along, and the
@@ -275,14 +284,14 @@ impl Wheeled {
             Some(math::turn_toward(facing, wanted, speed.abs() / self.radius))
         };
         let turned = world.turn(from, start, *facing);
-        // A turn cut by what the unit is pressed against is made all the same, its blocked part dropped: the unit backs
-        // off the way it came by what its corners would sweep in, or another way by at most its speed, making as much
-        // of the turn as that frees (`World::back_off_turn`). Else it stays cut.
-        // Where a back-off leaves it, its tick's move starts: the back-off is the turn's correction, not travel.
+        // A turn cut by what the unit is pressed against is made all the same, its blocked part dropped: the unit is
+        // pushed clear by the least push in any direction, back off it by at most what the turn's corners sweep or
+        // another way by at most its speed, making as much of the turn as that frees (`World::push_clear_turn`). Else,
+        // boxed in, it stays cut, turned as far as it fits. Where a push leaves it, its tick's move starts: the push
+        // is the turn's correction, not travel. A cut turn leaves it pressed, and it goes on from rest.
         let mut set_off = from;
         if turned.cut {
-            let back = math::facing_vector(start) * -speed.signum();
-            match world.back_off_turn(from, start, *facing, back, f32::INFINITY, speed.abs()) {
+            match world.push_clear_turn(from, start, *facing, self.travel(start), f32::INFINITY, speed.abs()) {
                 Some((reached, at)) => (*facing, set_off) = (reached, at),
                 None => *facing = turned.facing,
             }

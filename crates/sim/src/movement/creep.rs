@@ -13,10 +13,16 @@
 //!   goes at the un-sticking creep's speed (`super::creep_speed`; in its first tick, at the speed it sets off at from
 //!   rest), restarting at it while pressed and held to it while free, as on the creep it drives no faster
 //!   (`super::follow`); it turns towards the waypoint its turn ends heading for by that speed over its turning radius,
-//!   and steps along its heading. A tracked unit spins towards it. A turn cut short is made as far as backing off frees
-//!   it (`World::back_off_turn`: a few su at most, the turn's correction, not travel), as the models make it
-//!   (`super::wheeled`, `super::tracked`), and a step's blocked part is dropped (`World::shuffle`). It never drives
-//!   backwards: no vehicle does by itself (`systems/controls/commands.md > Reverse`).
+//!   and steps along its heading. A tracked unit spins towards it. A turn cut short is made as far as a push clear
+//!   frees it, the least push in any direction, back off what it is pressed against too (`World::push_clear_turn`: a
+//!   few su at most, the turn's correction, not travel; `systems/units.md > UnitCollision > Collision Response
+//!   (Un-sticking)`), as the models make it (`super::wheeled`, `super::tracked`): the creep counts on the push, so
+//!   a vehicle whose nose is on a wall turns until it faces away from it. A step's blocked part is dropped
+//!   (`World::shuffle`). A forward leg's creep never drives
+//!   backwards, its step's part against its leg's travel dropped (`super::scraped`): no vehicle drives backwards by
+//!   itself (`systems/controls/commands.md > Reverse`). A leg of the Reverse order creeps backwards, by its law in
+//!   reverse (`systems/controls/command_behaviors.md > ReversingToLocation`): its back turns towards that waypoint, a
+//!   wheeled unit steps against its heading, and its push may go forwards.
 //! - **Its waypoints** are where the creep takes it, one each time it has gone the creep's step from the last, and
 //!   one where it ends.
 //! - **Its end** is the first place from which the rest of its turn is clear of the tiles ([`rest`]). Short of what
@@ -35,13 +41,13 @@ use super::MoveCounters;
 use super::collide::World;
 use super::model::Model;
 use super::turns::{self, Tried};
-use crate::math::{self, TAU};
+use crate::math::{self, PI, TAU};
 use crate::mover::Mover;
 
 /// The creep of a unit whose model is `model` and whose Silhouette's corners lie `reach` from its centre: its step,
 /// space units a tick, and the turn it makes in a tick, radians: a wheeled unit's speed over its turning radius
-/// (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`), a tracked unit's spin as far as backing off
-/// by its step frees it, that step over `reach` where a corner sweeps square to what it meets
+/// (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`), a tracked unit's spin as far as a push
+/// clear by its step frees it, that step over `reach` where a corner sweeps square to what it meets
 /// (`docs/movement.md > 6.12`). `None` for DragMovement.
 pub(super) fn pace(model: &Model, reach: f32) -> Option<(f32, f32)> {
     match model {
@@ -78,7 +84,9 @@ pub(super) fn rest(model: &Model, world: &World, pos: Vec2, facing: f32, target:
         },
         Model::Tracked(tracked) => {
             let travel = tracked.travel(facing);
-            let turn = math::wrap_angle(math::vector_angle(target - pos) - facing);
+            // From the way it drives: behind it, backing up.
+            let heading = if tracked.reverses() { facing + PI } else { facing };
+            let turn = math::wrap_angle(math::vector_angle(target - pos) - heading);
             let clear = turn.abs() <= turns::STRAIGHT_RAD
                 || tracked.corner_speed(world, pos, facing, travel, turn, 0.0) > 0.0
                 || turns::arc_clear(world, pos, facing, travel, turn, 0.0);
@@ -100,22 +108,24 @@ fn tick(
 ) -> (Vec2, f32) {
     let start = facing;
     let mut facing = facing;
-    let wanted = math::wrap_angle(math::vector_angle(target - pos));
+    // It heads for `target`, its back towards it on a leg driven backwards.
+    let toward = if model.reverses() { pos - target } else { target - pos };
+    let wanted = math::wrap_angle(math::vector_angle(toward));
     match model {
         Model::Wheeled(wheeled) => {
-            let (_, radius) = wheeled.arc(start);
+            let (travel, radius) = wheeled.arc(start);
             math::turn_toward(&mut facing, wanted, speed / radius);
             let turned = world.turn(pos, start, facing);
             let mut set_off = pos;
             if turned.cut {
-                let back = -math::facing_vector(start);
-                match world.back_off_turn(pos, start, facing, back, f32::INFINITY, speed) {
+                match world.push_clear_turn(pos, start, facing, travel, f32::INFINITY, speed) {
                     Some((reached, at)) => (facing, set_off) = (reached, at),
                     None => facing = turned.facing,
                 }
             }
             let angle = math::wrap_angle(facing - start);
-            let velocity = math::facing_vector(start + angle * 0.5) * speed;
+            let (along, _) = wheeled.arc(start + angle * 0.5);
+            let velocity = along * speed;
             touched.clear();
             let at = world.shuffle(set_off, velocity, touched);
             (at, facing)
@@ -126,20 +136,14 @@ fn tick(
             if !turned.cut {
                 return (pos, facing);
             }
-            let most = tracked.creep();
-            if let Some((reached, at)) = world.back_off_turn(pos, start, facing, -tracked.travel(start), most, most) {
+            let (most, travel) = (tracked.creep(), tracked.travel(start));
+            if let Some((reached, at)) = world.push_clear_turn(pos, start, facing, travel, most, most) {
                 return (at, reached);
             }
-            // As `Tracked::spin`: the creep's step towards its way, as far as its Silhouette lies free where the spin
-            // stopped.
-            let step = (target - pos).normalize_or_zero() * most;
-            touched.clear();
-            let at = if world.clear(pos, step, touched) {
-                pos + step
-            } else {
-                world.shuffle(pos, step, touched)
-            };
-            (at, turned.facing)
+            // As `Tracked::spin`: the creep's step towards its way, its part against its travel dropped, as far as its
+            // Silhouette lies free where the spin stopped, never sliding backwards (`super::scrape`).
+            let step = super::scraped((target - pos).normalize_or_zero(), travel) * most;
+            (super::scrape(world, pos, step, travel, touched), turned.facing)
         }
         Model::Drag(_) => (pos, facing),
     }
