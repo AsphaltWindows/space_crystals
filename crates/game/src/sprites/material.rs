@@ -136,11 +136,69 @@ pub(super) fn register(app: &mut App) {
     }
 }
 
+/// The glow surfaces' colour on the colour sheet, linear (`artifacts/director/art/contract.md > The sprites`).
+#[cfg(test)]
+const GLOW_SHEET: Vec3 = Vec3::ONE;
+
+/// `sprite.wesl`'s `part_colour`, which it must agree with: the colour of an opaque pixel of a part, from its straight
+/// linear sheet colour `rgb`, its mask's shares of owner's surfaces `share` and of glow `glow`, its owner's linear
+/// colour `team` and the grey `team_grey` the owner's surfaces were rendered in.
+#[cfg(test)]
+fn part_colour(rgb: Vec3, share: f32, glow: f32, team: Vec3, team_grey: f32) -> Vec3 {
+    // WGSL's `mix`.
+    let mix = |a: Vec3, b: Vec3, t: f32| a * (1.0 - t) + b * t;
+    let rest = (1.0 - glow).max(1e-4);
+    let beside = ((rgb - glow * GLOW_SHEET) / rest).clamp(Vec3::ZERO, Vec3::ONE);
+    let tint = mix(Vec3::ONE, team / team_grey, (share / rest).clamp(0.0, 1.0));
+    mix(beside * tint, team, glow)
+}
+
 #[cfg(test)]
 mod tests {
     use bevy::render::render_resource::{DepthBiasState, DepthStencilState, StencilState, TextureFormat};
 
     use super::*;
+
+    /// Player 2's red (`crate::object_render`), linear.
+    fn red() -> Vec3 {
+        let red = Color::srgb(0.80, 0.25, 0.19).to_linear();
+        Vec3::new(red.red, red.green, red.blue)
+    }
+
+    /// A pixel all glow is its owner's colour exactly, whatever the sheet holds there.
+    #[test]
+    fn a_pixel_all_glow_is_its_owner_s_colour() {
+        assert_eq!(part_colour(GLOW_SHEET, 0.0, 1.0, red(), 0.5), red());
+        assert_eq!(part_colour(Vec3::splat(0.7), 0.0, 1.0, red(), 0.5), red());
+    }
+
+    /// A pixel with no glow is its sheet colour, its owner's surfaces' share tinted: a bare grey stays as it is, and
+    /// an owner's surface lit at half its rendered grey is half its owner's colour.
+    #[test]
+    fn a_pixel_without_glow_is_only_tinted() {
+        let grey = Vec3::splat(0.05);
+        assert_eq!(part_colour(grey, 0.0, 0.0, red(), 0.5), grey);
+        let lit = part_colour(Vec3::splat(0.25), 1.0, 0.0, red(), 0.5);
+        assert!(lit.abs_diff_eq(red() * 0.5, 1e-6), "{lit}");
+    }
+
+    /// A pixel half red glow and half dark grey (linear 0.05) holds 0.525 on the sheet: it shows the grey and the red
+    /// half and half, (0.327, 0.050, 0.040), a dark red; mixing the red with the sheet's 0.525 would give
+    /// (0.564, 0.288, 0.278), a pink.
+    #[test]
+    fn a_glow_s_edge_mixes_its_owner_s_colour_with_what_lies_beside_it() {
+        let edge = part_colour(Vec3::splat(0.525), 0.0, 0.5, red(), 0.5);
+        assert!(edge.abs_diff_eq(Vec3::splat(0.025) + red() * 0.5, 1e-6), "{edge}");
+        assert!(edge.abs_diff_eq(Vec3::new(0.327, 0.050, 0.040), 1e-3), "{edge}");
+    }
+
+    /// A pixel half glow and half owner's surface lit at its rendered grey: the surface's share of what lies beside
+    /// the glow is all of it, so the pixel is its owner's colour throughout.
+    #[test]
+    fn a_glow_s_edge_on_an_owner_s_surface_tints_the_surface_whole() {
+        let edge = part_colour(Vec3::splat(0.75), 0.5, 0.5, red(), 0.5);
+        assert!(edge.abs_diff_eq(red(), 1e-6), "{edge}");
+    }
 
     /// A shadow's pipeline, specialized from the 2D pass's transparent set-up, keeps its alpha blend, writes its depth
     /// and draws only strictly in front of it, so that of the shadows all at the shadows' layer's z a pixel takes the

@@ -223,8 +223,11 @@ The test assets' models document the sizes and positions the tests rely on.
   stride (`artifacts/director/art/contract.md > The model's names`).
 - **The tint**: `rgb × mix(1, team / team_grey, red)`, the owner's colour linear, `red` the mask's share
   ("The outputs" above); the colour sheet is sRGB, the mask linear data.
-- **The glow**: the tinted colour mixed toward the owner's colour by the mask's `blue`, the glow share
-  (`TeamColorGlow`): the owner's colour as it is, unshaded, whatever the light.
+- **The glow**: the mask's `blue`, the glow share (`TeamColorGlow`). The glow's own white is taken out of the pixel
+  first: what lies beside the glow is `(rgb − blue × white) ÷ (1 − blue)`, its owner's share `red ÷ (1 − blue)`,
+  tinted as above; that is mixed toward the owner's colour by `blue`: the owner's colour as it is, unshaded, whatever
+  the light. A pixel only partly glow (a thin band's edge) so mixes the owner's colour with what lies beside the glow,
+  not with the glow's white (`sprite.wesl`'s `part_colour`).
 - **The edges**: the colour sheet's transparent pixels are made black on load (and the mask's red and blue cleared
   under them), so that a sample blended across a silhouette's edge is a premultiplied colour; the shader divides it
   and the shares by its alpha, so an edge never darkens nor takes a tint or glow from a pixel it doesn't cover.

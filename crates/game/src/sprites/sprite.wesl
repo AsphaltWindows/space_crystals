@@ -42,6 +42,23 @@ fn crisp_uv(uv: vec2<f32>, size: vec2<f32>) -> vec2<f32> {
     return (edge + clamp((texel - edge) / width, vec2(-0.5), vec2(0.5))) / size;
 }
 
+// The glow surfaces' colour on the colour sheet, linear (`artifacts/director/art/contract.md > The sprites`).
+const GLOW_SHEET: vec3<f32> = vec3<f32>(1.0);
+
+// An opaque pixel's colour, from its straight linear sheet colour `rgb` and its mask's shares of owner's surfaces
+// (`share`) and of glow (`glow`). The sheet's pixel is the mean of its covered sub-pixels in linear light, the glow's
+// among them (`artifacts/director/art/contract.md > The sprites`): what lies beside the glow is that mean less the
+// glow's part, over the rest's share, and its owner's surfaces are `share` over that share. That rest is tinted, then
+// the owner's colour, as it is and unshaded, is mixed in by the glow's share: a glow's edge mixes the owner's colour
+// with what lies beside the glow, not with the glow's own colour on the sheet.
+// `material.rs`'s `part_colour` is its CPU counterpart, which the tests check: the two must agree.
+fn part_colour(rgb: vec3<f32>, share: f32, glow: f32) -> vec3<f32> {
+    let rest = max(1.0 - glow, 1e-4);
+    let beside = clamp((rgb - glow * GLOW_SHEET) / rest, vec3(0.0), vec3(1.0));
+    let tint = mix(vec3(1.0), params.team.rgb / params.team_grey, clamp(share / rest, 0.0, 1.0));
+    return mix(beside * tint, params.team.rgb, glow);
+}
+
 @fragment
 fn fragment(in: VertexOutput) -> FragmentOutput {
     let uv = crisp_uv(in.uv, vec2<f32>(textureDimensions(sheet)));
@@ -63,12 +80,9 @@ fn fragment(in: VertexOutput) -> FragmentOutput {
         if color.a <= 0.0 {
             discard;
         }
-        let rgb = color.rgb / color.a;
         let share = clamp(marks.r / color.a, 0.0, 1.0);
-        let tint = mix(vec3(1.0), params.team.rgb / params.team_grey, share);
-        // The glow's share: the owner's colour mixed in by it as it is, unshaded, whatever the light.
         let glow = clamp(marks.b / color.a, 0.0, 1.0);
-        out = vec4(mix(rgb * tint, params.team.rgb, glow), color.a);
+        out = vec4(part_colour(color.rgb / color.a, share, glow), color.a);
     }
 @if(TONEMAP_IN_SHADER)
     out = tonemapping::tone_mapping(out, view.color_grading);

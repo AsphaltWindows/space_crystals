@@ -1,0 +1,35 @@
+{
+ "contract": 1,
+ "kind": "lancer",
+ "class": "vehicle",
+ "team_grey": 0.5,
+ "px_per_gu": 64,
+ "parts": [
+  {
+   "name": "body",
+   "sheet": "body.png",
+   "mask": "body.mask.png",
+   "cell": [
+    32,
+    32
+   ],
+   "anchor": [
+    16,
+    24
+   ],
+   "rows": 4,
+   "columns": 1,
+   "facings": 4,
+   "animations": [
+    {
+     "name": "idle",
+     "column": 0,
+     "frames": 1,
+     "fps": 8,
+     "loop": true,
+     "clock": "time"
+    }
+   ]
+  }
+ ]
+}
