@@ -51,6 +51,7 @@ pub(crate) const HEAVY_PORTAL: ObjectDef = ObjectDef {
             requires: &[],
             supplies: 0,
             flux: 0,
+            alloys: 0,
         }),
         ..StructureDef::NONE
     }),

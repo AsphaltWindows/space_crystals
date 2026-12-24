@@ -96,8 +96,8 @@ left out of the file; the Tunnel is the only kind with a tier table, `ArenaObjec
   `check_area`: either Tunnel will do where two areas hold it); a Laser Turret is not refused, and fires only inside
   such an area (no note on the setup).
   - **Prices and totals** (`core/arena.md > Setup > Running cost totals`): `economy::price::price(kind) ->
-  Option<Price>` (`Price { crystals, supplies, flux, recruits }`) is what one object costs: its site's price, its
-  expansion's cost or the first recipe that makes it (`recipe_of`, which repair terms share), and a Cults unit's
+  Option<Price>` (`Price { crystals, supplies, flux, alloys, recruits }`) is what one object costs: its site's price,
+  its expansion's cost or the first recipe that makes it (`recipe_of`, which repair terms share), and a Cults unit's
   Recruits (its Unit Control cost, at least one); `None` for a kind nothing makes. A Tunnel's Supplies-per-owned site
   price is priced as the first one (no Supplies); `tunnel_price(kind, tier, earlier)` prices one among others, as a game
   builds and upgrades it (the construction scale, then each tier's `UpgradeDef::price`), and `ArenaSide::totals` uses

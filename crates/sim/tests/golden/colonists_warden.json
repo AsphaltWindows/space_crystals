@@ -178,7 +178,7 @@
     }
   },
   "inputs": [
-    {"commands":[{"player":1,"command":{"Debug":{"SetResources":{"player":1,"crystals":500,"supplies":0,"alloys":0,"essence":0,"flux":0}}}}]},
+    {"commands":[{"player":1,"command":{"Debug":{"SetResources":{"player":1,"crystals":500,"supplies":0,"alloys":50,"essence":0,"flux":0}}}}]},
     {"commands":[]},
     {"commands":[{"player":1,"command":{"Production":{"objects":[1],"command":{"Train":"Warden"}}}}]},
     {"commands":[]},

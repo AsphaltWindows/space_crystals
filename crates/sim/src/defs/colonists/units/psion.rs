@@ -132,6 +132,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     requires: &[ObjectKind::PsionicAmplifier],
     supplies: 0,
     flux: 150,
+    alloys: 0,
 };
 
 #[cfg(test)]

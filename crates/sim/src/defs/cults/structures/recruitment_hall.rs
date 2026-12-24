@@ -38,6 +38,7 @@ pub(crate) const RECRUITMENT_HALL: ObjectDef = ObjectDef {
                 requires: &[],
                 supplies: 0,
                 flux: 0,
+                alloys: 0,
             }],
             recruitment: Some(RecruitmentDef { area: 10, capacity: 20 }),
             augment: &[],

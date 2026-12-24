@@ -58,6 +58,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     requires: &[ObjectKind::AdvancedMechanics],
     supplies: 8,
     flux: 0,
+    alloys: 0,
 };
 
 #[cfg(test)]
@@ -96,6 +97,7 @@ mod tests {
             requires: &[ObjectKind::AdvancedMechanics],
             supplies: 8,
             flux: 0,
+            alloys: 0,
         };
         assert_eq!(RECIPE, recipe);
     }

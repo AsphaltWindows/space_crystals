@@ -122,6 +122,9 @@ pub enum Refusal {
     /// The player's Flux doesn't cover the unit (`Recipe::flux`), after what the producers before it took, as
     /// [`Refusal::Supplies`].
     Flux,
+    /// The player's Alloys don't cover the unit (`Recipe::alloys`), after what the producers before it took, as
+    /// [`Refusal::Supplies`].
+    Alloys,
 }
 
 /// `factions/gdo/structures/barracks.md > BarracksInstanceState`: a producing structure's state.

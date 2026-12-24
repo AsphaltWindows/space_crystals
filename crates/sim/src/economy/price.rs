@@ -24,6 +24,8 @@ pub struct Price {
     pub supplies: u32,
     /// Flux (`factions/colonists/overview.md > Flux`).
     pub flux: u32,
+    /// Alloys (`factions/colonists/overview.md > ColonistResources > Alloys`).
+    pub alloys: u32,
     /// Recruits (`factions/cults/economy.md`): a Cults unit's Unit Control cost, at least one.
     pub recruits: u32,
 }
@@ -36,6 +38,7 @@ impl Price {
             crystals: self.crystals + other.crystals,
             supplies: self.supplies + other.supplies,
             flux: self.flux + other.flux,
+            alloys: self.alloys + other.alloys,
             recruits: self.recruits + other.recruits,
         }
     }
@@ -47,6 +50,7 @@ impl Price {
             crystals,
             supplies: 0,
             flux: 0,
+            alloys: 0,
             recruits: 0,
         }
     }
@@ -99,6 +103,7 @@ pub fn price(kind: ObjectKind) -> Option<Price> {
             crystals: recipe.cost,
             supplies: recipe.supplies,
             flux: recipe.flux,
+            alloys: recipe.alloys,
             recruits: 0,
         }
     };

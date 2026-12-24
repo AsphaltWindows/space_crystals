@@ -384,6 +384,7 @@ fn the_results_show_each_sides_would_be_spending_where_it_is_not_zero() {
                     crystals: 125,
                     supplies: 1,
                     flux: 0,
+                    alloys: 0,
                     recruits: 0,
                 },
             ),

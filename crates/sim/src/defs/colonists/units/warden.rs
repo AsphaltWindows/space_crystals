@@ -93,6 +93,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     requires: &[ObjectKind::ExophysicsEngine],
     supplies: 0,
     flux: 0,
+    alloys: 50,
 };
 
 #[cfg(test)]
@@ -135,6 +136,10 @@ mod tests {
         assert_eq!(
             (torpedoes.damage, torpedoes.range, torpedoes.min_range),
             (100.0, 6.0, 2.0)
+        );
+        assert_eq!(
+            (RECIPE.cost, RECIPE.alloys, RECIPE.supplies, RECIPE.flux),
+            (175, 50, 0, 0)
         );
         let heavy = ObjectKind::HeavyPortal.def().structure.as_ref().unwrap();
         assert_eq!(

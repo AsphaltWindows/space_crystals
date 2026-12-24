@@ -102,6 +102,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     requires: &[ObjectKind::FusionCore, ObjectKind::StructuralAnalyzer],
     supplies: 0,
     flux: 0,
+    alloys: 0,
 };
 
 #[cfg(test)]

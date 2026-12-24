@@ -435,7 +435,7 @@ fn the_heavy_portals_panel_holds_the_lancer_the_demolisher_and_the_planned_entri
         )
         .spawn(ObjectKind::FusionCore, Some(P1), SpawnAt::Tile(TilePos::new(48, 30)));
     let mut app = game_of(builder.build());
-    set_crystals(&mut app, 1000);
+    set_crystals_and_alloys(&mut app, 1000, 50);
     click(&mut app, HEAVY_AT, &[]);
     assert_eq!(
         button_at(&mut app, slot(0, 1)),

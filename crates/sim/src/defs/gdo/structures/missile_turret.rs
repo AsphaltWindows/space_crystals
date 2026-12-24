@@ -48,6 +48,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     requires: &[],
     supplies: 0,
     flux: 0,
+    alloys: 0,
 };
 
 /// `> Placeholder stats`: HeadDisjointed (homing missiles, cannot miss; `systems/combat.md > HeadDisjointed`),

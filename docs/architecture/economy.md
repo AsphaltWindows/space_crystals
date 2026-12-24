@@ -10,16 +10,16 @@ GDOResources`; `factions/gdo/economy.md`; `factions/colonists/overview.md > Colo
 section of its own.
 
 - **Banks** are the only resources stored: `Player::crystals` and `Player::supplies`, and the Colonists' refined banks
-  `Player::alloys`, `essence` and `flux` (nothing earns or costs them yet). All are `u32`, hashed, and
-  `#[serde(default)]` so that older states load. A game starts them at the player's faction's Starting Conditions
-  (`Player::starting`; `StartingConditions`; see *Sim scenarios and tests*): a GDO or Colonists player's at 100 Space
-  Crystals and the rest at 0, a Syndicate player's at 100 Space Crystals and 1 Supply, a Cults player's all at 0.
-  `DebugCommand::SetResources` sets all five (`Player::set_banks`; the refined ones `serde(default)` in command files
-  too), and `Player::banks` reads them as one `Banks`. Pay with `Player::spend_crystals`, which refuses when the bank is
-  short and leaves it as it was; credit with `Player::credit_crystals`, which saturates (only a debug command fills a
-  bank that far, and input never panics the sim). Every refund goes through `economy::Refund` (`Full`, or `Ready`: 75 %
-  rounded down). Supplies pay for an Agent's Tunnel (*Agent-built Tunnels* below: `Player::spend_supplies`,
-  `credit_supplies`); nothing else costs them yet.
+  `Player::alloys`, `essence` and `flux` (a Warden costs Alloys, `Recipe::alloys`, paid and refunded as a Psion's Flux
+  is; nothing earns them yet). All are `u32`, hashed, and `#[serde(default)]` so that older states load. A game starts
+  them at the player's faction's Starting Conditions (`Player::starting`; `StartingConditions`; see *Sim scenarios and
+  tests*): a GDO or Colonists player's at 100 Space Crystals and the rest at 0, a Syndicate player's at 100 Space
+  Crystals and 1 Supply, a Cults player's all at 0. `DebugCommand::SetResources` sets all five (`Player::set_banks`; the
+  refined ones `serde(default)` in command files too), and `Player::banks` reads them as one `Banks`. Pay with
+  `Player::spend_crystals`, which refuses when the bank is short and leaves it as it was; credit with
+  `Player::credit_crystals`, which saturates (only a debug command fills a bank that far, and input never panics the
+  sim). Every refund goes through `economy::Refund` (`Full`, or `Ready`: 75 % rounded down). Supplies pay for an Agent's
+  Tunnel (*Agent-built Tunnels* below: `Player::spend_supplies`, `credit_supplies`); nothing else costs them yet.
 - **Power and the army caps are derived** from the objects whenever they are asked for, never stored, so they can't
   drift. `Sim::power(player)` is a `PowerSummary`: `generated` and `consumed`, the HUD's used / available.
   `Sim::army_cap(player)` is an `ArmyCap { resource, used, available }` for the player's faction (`economy/army.rs`;

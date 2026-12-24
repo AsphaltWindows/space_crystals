@@ -44,6 +44,7 @@ pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
                     requires: &[],
                     supplies: 0,
                     flux: 0,
+                    alloys: 0,
                 },
                 // The Hand of Heaven: its 3 Recruits are its Unit Control cost, as the Seeker's are
                 // (`factions/cults/units/hand_of_heaven.md > Produced at`), with no TechPrerequisite of its own.
@@ -54,6 +55,7 @@ pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
                     requires: &[],
                     supplies: 0,
                     flux: 0,
+                    alloys: 0,
                 },
                 // `factions/cults/units/prayer_mobile.md > Placeholder stats`: its 2 Recruits are its Unit Control
                 // cost, its TechPrerequisite its own: the player owns at least one Temple (`core/tech_and_research.md >
@@ -65,6 +67,7 @@ pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
                     requires: &[ObjectKind::Temple],
                     supplies: 0,
                     flux: 0,
+                    alloys: 0,
                 },
                 // `factions/cults/units/bastion.md > Produced at`, `> TechPrerequisite`: its 4 Recruits are its Unit
                 // Control cost, its TechPrerequisite a Grease Pit (`core/tech_and_research.md > Unit
@@ -76,6 +79,7 @@ pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
                     requires: &[ObjectKind::GreasePit],
                     supplies: 0,
                     flux: 0,
+                    alloys: 0,
                 },
             ],
             recruitment: None,
@@ -146,6 +150,7 @@ mod tests {
                     requires: &[],
                     supplies: 0,
                     flux: 0,
+                    alloys: 0,
                 },
                 Recipe {
                     kind: ObjectKind::HandOfHeaven,
@@ -154,6 +159,7 @@ mod tests {
                     requires: &[],
                     supplies: 0,
                     flux: 0,
+                    alloys: 0,
                 },
                 Recipe {
                     kind: ObjectKind::PrayerMobile,
@@ -162,6 +168,7 @@ mod tests {
                     requires: &[ObjectKind::Temple],
                     supplies: 0,
                     flux: 0,
+                    alloys: 0,
                 },
                 Recipe {
                     kind: ObjectKind::Bastion,
@@ -170,6 +177,7 @@ mod tests {
                     requires: &[ObjectKind::GreasePit],
                     supplies: 0,
                     flux: 0,
+                    alloys: 0,
                 }
             ]
         );

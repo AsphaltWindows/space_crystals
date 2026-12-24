@@ -55,14 +55,14 @@ fn validate(t: &TestSim, command: Command) -> Result<(), Reject> {
     t.sim().validate(&PlayerCommand { player: P1, command })
 }
 
-fn bank(t: &mut TestSim, crystals: u32) {
+fn bank(t: &mut TestSim, crystals: u32, alloys: u32) {
     t.debug_at(
         1,
         DebugCommand::SetResources {
             player: P1,
             crystals,
             supplies: 0,
-            alloys: 0,
+            alloys,
             essence: 0,
             flux: 0,
         },
@@ -72,6 +72,11 @@ fn bank(t: &mut TestSim, crystals: u32) {
 /// A Heavy Portal (1) and an Egress Node (2, Beacon Capacity) of player 1, with 1000 Space Crystals, and an Exophysics
 /// Engine (3) if `engine`.
 fn portal(engine: bool) -> TestSim {
+    portal_with(engine, 50)
+}
+
+/// [`portal`] with `alloys` Alloys in the bank.
+fn portal_with(engine: bool, alloys: u32) -> TestSim {
     let mut b = ScenarioBuilder::new(&flat())
         .faction(P1, Faction::Colonists)
         .faction(P2, Faction::Cults)
@@ -81,7 +86,7 @@ fn portal(engine: bool) -> TestSim {
         b = b.spawn(ExophysicsEngine, Some(P1), SpawnAt::Tile(TilePos::new(20, 6)));
     }
     let mut t = b.start();
-    bank(&mut t, 1000);
+    bank(&mut t, 1000, alloys);
     t.step().step();
     t
 }
@@ -90,10 +95,14 @@ fn crystals(t: &TestSim) -> u32 {
     t.sim().player(P1).unwrap().crystals
 }
 
-/// E trains a Warden for 175 Space Crystals in 400 frames, with an Exophysics Engine standing; without one the order
-/// is refused.
+fn alloys(t: &TestSim) -> u32 {
+    t.sim().player(P1).unwrap().alloys
+}
+
+/// E trains a Warden for 175 Space Crystals and 50 Alloys in 20 s, with an Exophysics Engine standing; without
+/// one the order is refused.
 #[test]
-fn the_heavy_portal_trains_it_for_175_crystals_in_20_seconds_needing_an_exophysics_engine() {
+fn the_heavy_portal_trains_it_for_175_crystals_and_50_alloys_in_20_seconds_needing_an_exophysics_engine() {
     let t = portal(false);
     assert_eq!(
         validate(&t, production(1, ProductionCommand::Train(Warden))),
@@ -105,12 +114,44 @@ fn the_heavy_portal_trains_it_for_175_crystals_in_20_seconds_needing_an_exophysi
     t.at(t.sim().tick() + 1, P1, production(1, ProductionCommand::Train(Warden)));
     t.step();
     let start = t.sim().tick();
-    assert_eq!(crystals(&t), before - 175);
+    assert_eq!(
+        (crystals(&t), alloys(&t)),
+        (before - 175, 0),
+        "175 Space Crystals and 50 Alloys"
+    );
     let count = |t: &TestSim| t.sim().objects().filter(|o| o.kind == Warden).count();
     t.run_until(start + 620);
     assert_eq!(count(&t), 0, "not yet");
     t.run_until(start + 680);
     assert_eq!(count(&t), 1);
+}
+
+/// With 49 Alloys the Heavy Portal refuses the Warden (`Reject::InsufficientAlloys`): nothing is queued or taken.
+#[test]
+fn with_49_alloys_it_is_refused_and_nothing_is_taken() {
+    let mut t = portal_with(true, 49);
+    assert_eq!(
+        validate(&t, production(1, ProductionCommand::Train(Warden))),
+        Err(Reject::InsufficientAlloys)
+    );
+    t.at(t.sim().tick() + 1, P1, production(1, ProductionCommand::Train(Warden)));
+    t.run(10);
+    assert_eq!((crystals(&t), alloys(&t)), (1000, 49));
+    let queued = |e: &SimEvent| matches!(e, SimEvent::ProductionQueued { .. });
+    assert!(!t.events().iter().any(|(_, e)| queued(e)));
+}
+
+/// Cancelling a queued Warden gives back its 175 Space Crystals and its 50 Alloys.
+#[test]
+fn a_cancelled_warden_gives_back_both() {
+    let mut t = portal(true);
+    let tick = t.sim().tick();
+    t.at(tick + 1, P1, production(1, ProductionCommand::Train(Warden)));
+    t.run_until(tick + 9);
+    assert_eq!((crystals(&t), alloys(&t)), (825, 0));
+    t.at(tick + 10, P1, production(1, ProductionCommand::CancelProduction));
+    t.run_until(tick + 20);
+    assert_eq!((crystals(&t), alloys(&t)), (1000, 50));
 }
 
 /// The placeholder stats, as the sim holds a spawned one.

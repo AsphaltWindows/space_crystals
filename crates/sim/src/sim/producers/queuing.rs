@@ -24,6 +24,7 @@ struct Candidate {
     crystals: u32,
     supplies: u32,
     flux: u32,
+    alloys: u32,
     /// Why it can't take the entry whatever the bank.
     passed_over: Option<Refusal>,
     /// The units the entry would reserve.
@@ -42,6 +43,7 @@ impl Sim {
     ///   [`Reject::Requires`] (the player owns none of a type its entry requires: `core/tech_and_research.md > Tech
     ///   Prerequisites > Unit Prerequisites`, `crate::tech`; a unit already queued goes on whatever is lost later),
     ///   [`Reject::InsufficientCrystals`], [`Reject::InsufficientSupplies`], [`Reject::InsufficientFlux`],
+    ///   [`Reject::InsufficientAlloys`],
     ///   [`Reject::QueueFull`] or
     ///   [`Reject::AirfieldFull`], an aircraft at an Airfield without room for it (`crate::aircraft`), passed over as a
     ///   full queue. Queuing needs a free queue slot and its Space Crystals, paid then, and reserves no Unit Control
@@ -211,6 +213,7 @@ impl Sim {
                     crystals: recipe.cost,
                     supplies: recipe.supplies,
                     flux: recipe.flux,
+                    alloys: recipe.alloys,
                     passed_over,
                     units,
                 })
@@ -269,6 +272,7 @@ impl Sim {
                     crystals: recipe.cost,
                     supplies: 0,
                     flux: 0,
+                    alloys: 0,
                     passed_over,
                     units,
                 })
@@ -283,10 +287,10 @@ impl Sim {
     /// The serving of `able`, the producers that may queue `entry` for `player`, which may take units of kind `from`
     /// ([`Sim::plan_training`], [`Sim::plan_augment`]): by the work they have queued, least first, ties by id, each
     /// paying out of what the ones before it in this command left, **until the check of the bank fails**: its Space
-    /// Crystals, then its Supplies, then its Flux, all paid when the entry is queued
+    /// Crystals, then its Supplies, then its Flux, then its Alloys, all paid when the entry is queued
     /// (`systems/controls/selection.md > Group production with limited resources`). One passed over refuses it whatever
     /// the bank. If none takes it, the first reason: the bank's before a passed over one's, the crystals' before the
-    /// Supplies', the Supplies' before the Flux's when several are short.
+    /// Supplies', the Supplies' before the Flux's before the Alloys' when several are short.
     fn serve(
         &self,
         player: PlayerId,
@@ -299,6 +303,7 @@ impl Sim {
         let mut crystals = bank.map_or(0, |p| p.purse().crystals);
         let mut supplies = bank.map_or(0, |p| p.purse().supplies);
         let mut flux = bank.map_or(0, |p| p.purse().flux);
+        let mut alloys = bank.map_or(0, |p| p.purse().alloys);
         let (mut accepted, mut refused) = (Vec::new(), Vec::new());
         let (mut stopped, mut passed): (Option<Refusal>, Option<Refusal>) = (None, None);
         for candidate in able {
@@ -317,12 +322,16 @@ impl Sim {
             if stopped.is_none() && flux < candidate.flux {
                 stopped = Some(Refusal::Flux);
             }
+            if stopped.is_none() && alloys < candidate.alloys {
+                stopped = Some(Refusal::Alloys);
+            }
             match stopped {
                 Some(reason) => refused.push((id, reason)),
                 None => {
                     crystals -= candidate.crystals;
                     supplies -= candidate.supplies;
                     flux -= candidate.flux;
+                    alloys -= candidate.alloys;
                     accepted.push((id, candidate.units));
                 }
             }
@@ -332,6 +341,7 @@ impl Sim {
                 Some(Refusal::Crystals) => Reject::InsufficientCrystals,
                 Some(Refusal::Supplies) => Reject::InsufficientSupplies,
                 Some(Refusal::Flux) => Reject::InsufficientFlux,
+                Some(Refusal::Alloys) => Reject::InsufficientAlloys,
                 Some(Refusal::NoRecruit) => from.map_or(Reject::QueueFull, Reject::NoRecruit),
                 Some(Refusal::AirfieldFull) => Reject::AirfieldFull,
                 Some(Refusal::QueueFull) | None => Reject::QueueFull,

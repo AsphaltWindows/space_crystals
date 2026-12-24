@@ -256,6 +256,7 @@ impl StateHash for Player {
             crystals,
             supplies,
             flux,
+            alloys,
             recruits,
         }) = would_have_spent
         {
@@ -263,6 +264,7 @@ impl StateHash for Player {
             crystals.hash(h);
             supplies.hash(h);
             flux.hash(h);
+            alloys.hash(h);
             recruits.hash(h);
         }
     }

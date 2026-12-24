@@ -123,9 +123,10 @@ blank and open, and the screen is the map editor's, with a second panel for each
   has. Each side's research is its own.
 - **Running totals.** Under each side's faction, two lines total what the side would cost: its army (the units and
   structures placed) and, apart, its research; they stay in view under Units and under Research alike. Each reads Space
-  Crystals, then Supplies, Flux and Recruits where something costs them: six Peacekeepers read 420 Space Crystals, a
-  Colonists' Psion adds its Flux, a Cults' Disciple its Recruit, and a research level shows on the research line only.
-  Placing, deleting, a research change, an augmentation switched, a faction change, Undo and Redo change them at once.
+  Crystals, then Supplies, Flux, Alloys and Recruits where something costs them: six Peacekeepers read 420 Space
+  Crystals, a Colonists' Psion adds its Flux, a Warden its Alloys, a Cults' Disciple its Recruit, and a research level
+  shows on the research line only. Placing, deleting, a research change, an augmentation switched, a faction change,
+  Undo and Redo change them at once.
 - **Tunnels.** The Syndicate's palette lists the Tunnel, the Null Chamber and the Vault. A selected Tunnel shows a
   **Tier** row (1, 2, 3; the tier it is at is lit; one Undo step each). The Null Chamber and the Vault must stand
   inside the Tunnel Area of a Tunnel of their side that is at their tier (2 and 1), and the setup says so when they

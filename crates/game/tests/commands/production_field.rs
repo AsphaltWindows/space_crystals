@@ -48,12 +48,17 @@ pub(crate) fn production_game(extra: usize, crystals: u32) -> App {
 
 /// Player 1's bank of Space Crystals becomes `crystals` (a debug command), a frame later.
 pub(crate) fn set_crystals(app: &mut App, crystals: u32) {
+    set_crystals_and_alloys(app, crystals, 0);
+}
+
+/// Sets player 1's Space Crystals and Alloys.
+pub(crate) fn set_crystals_and_alloys(app: &mut App, crystals: u32, alloys: u32) {
     let player = PlayerId(1);
     let set = DebugCommand::SetResources {
         player,
         crystals,
         supplies: 0,
-        alloys: 0,
+        alloys,
         essence: 0,
         flux: 0,
     };

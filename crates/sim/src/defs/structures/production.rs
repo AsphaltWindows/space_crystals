@@ -149,6 +149,12 @@ pub struct Recipe {
     /// recipe of theirs sets none (`defs::tests`). 0 for none; optional in files (0).
     #[serde(default)]
     pub flux: u32,
+    /// Alloys on top of the Space Crystals (`factions/colonists/overview.md > ColonistResources > Alloys`), such as
+    /// the Warden's: paid and refunded with them, as `flux` is, when the unit is queued and cancelled
+    /// (`QueueEntry::alloys`). Only a producer's Produces list prices any, as `flux`. 0 for none; optional in files
+    /// (0).
+    #[serde(default)]
+    pub alloys: u32,
 }
 
 /// One of the orders an Altar takes (`ProductionDef::augment`; `factions/cults/augmentation.md > Altar > Augmentation

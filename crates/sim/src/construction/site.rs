@@ -50,6 +50,12 @@ pub struct BuildPrice {
     ///
     /// [`pay`]: BuildPrice::pay
     pub plus_flux: u32,
+    /// Alloys a unit's recipe adds beside its Space Crystals (`Recipe::alloys`;
+    /// `factions/colonists/overview.md > ColonistResources > Alloys`), for a panel to show; 0 for every build. The
+    /// production gate takes it, not [`pay`].
+    ///
+    /// [`pay`]: BuildPrice::pay
+    pub plus_alloys: u32,
 }
 
 impl BuildPrice {
@@ -60,6 +66,7 @@ impl BuildPrice {
             amount,
             plus_supplies: 0,
             plus_flux: 0,
+            plus_alloys: 0,
         }
     }
 
@@ -70,6 +77,7 @@ impl BuildPrice {
             amount,
             plus_supplies: 0,
             plus_flux: 0,
+            plus_alloys: 0,
         }
     }
 
@@ -80,6 +88,7 @@ impl BuildPrice {
             amount,
             plus_supplies: supplies,
             plus_flux: 0,
+            plus_alloys: 0,
         }
     }
 
@@ -91,6 +100,7 @@ impl BuildPrice {
             amount: recipe.cost,
             plus_supplies: recipe.supplies,
             plus_flux: recipe.flux,
+            plus_alloys: recipe.alloys,
         }
     }
 

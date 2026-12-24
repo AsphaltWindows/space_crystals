@@ -993,12 +993,12 @@ pub(crate) fn demolisher() -> Game {
 const WARDEN_END: Tick = secs(112.5);
 
 /// The Warden (`factions/colonists/units/warden.md`): player 1, with a Heavy Portal (1), an Exophysics Engine (2), an
-/// Egress Node (3) and 500 Space Crystals set by a debug command, trains one in tick 3 and, once it is out, sends it in
-/// tick 840 east to within sight of player 2's units, then orders it in tick 1200 to attack the Dragonfly (4) and in
-/// tick 1800 the Peacekeeper (5): its torpedoes hurt both. A Missile
-/// Turret (6) far off keeps player 2 in the game. At the end the Warden (7) is destroyed and the two are hurt. There is
-/// one Peacekeeper, not two: at 75 MaxHP (`systems/units.md > Infantry relationships > Toughness`) two of them outlast
-/// the torpedo's blast long enough to shoot the Warden down first, so the one is the least setup that keeps the point.
+/// Egress Node (3) and 500 Space Crystals and 50 Alloys set by a debug command, trains one in tick 3 and, once it is
+/// out, sends it in tick 840 east to within sight of player 2's units, then orders it in tick 1200 to attack the
+/// Dragonfly (4) and in tick 1800 the Peacekeeper (5): its torpedoes hurt both. A Missile Turret (6) far off keeps
+/// player 2 in the game. At the end the Warden (7) is destroyed and the two are hurt. There is one Peacekeeper, not
+/// two: at 75 MaxHP (`systems/units.md > Infantry relationships > Toughness`) two of them outlast the torpedo's blast
+/// long enough to shoot the Warden down first, so the one is the least setup that keeps the point.
 pub(crate) fn warden() -> Game {
     use ObjectKind::{Dragonfly, EgressNode, ExophysicsEngine, HeavyPortal, MissileTurret, Peacekeeper, Warden};
     use sc_sim::testing::ScenarioBuilder;
@@ -1022,7 +1022,7 @@ pub(crate) fn warden() -> Game {
                 player: P1,
                 crystals: 500,
                 supplies: 0,
-                alloys: 0,
+                alloys: 50,
                 essence: 0,
                 flux: 0,
             })),

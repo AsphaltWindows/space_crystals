@@ -35,6 +35,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 requires: &[],
                 supplies: 0,
                 flux: 0,
+                alloys: 0,
             },
             Recipe {
                 kind: ObjectKind::RoboPortal,
@@ -43,6 +44,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 requires: &[],
                 supplies: 0,
                 flux: 0,
+                alloys: 0,
             },
             Recipe {
                 kind: ObjectKind::BioPortal,
@@ -51,6 +53,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 requires: &[],
                 supplies: 0,
                 flux: 0,
+                alloys: 0,
             },
             Recipe {
                 kind: ObjectKind::ExophysicsEngine,
@@ -59,6 +62,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 requires: &[],
                 supplies: 0,
                 flux: 0,
+                alloys: 0,
             },
             Recipe {
                 kind: ObjectKind::FusionCore,
@@ -67,6 +71,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 requires: &[],
                 supplies: 0,
                 flux: 0,
+                alloys: 0,
             },
             Recipe {
                 kind: ObjectKind::RelayArray,
@@ -75,6 +80,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 requires: &[],
                 supplies: 0,
                 flux: 0,
+                alloys: 0,
             },
             Recipe {
                 kind: ObjectKind::NavigationSpire,
@@ -83,6 +89,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 requires: &[],
                 supplies: 0,
                 flux: 0,
+                alloys: 0,
             },
             Recipe {
                 kind: ObjectKind::PsionicAmplifier,
@@ -91,6 +98,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 requires: &[],
                 supplies: 0,
                 flux: 0,
+                alloys: 0,
             },
             Recipe {
                 kind: ObjectKind::StructuralAnalyzer,
@@ -99,6 +107,7 @@ pub(crate) const BEACON: ObjectDef = ObjectDef {
                 requires: &[],
                 supplies: 0,
                 flux: 0,
+                alloys: 0,
             },
             super::skysling::RECIPE,
             super::plasma_turret::RECIPE,
@@ -136,6 +145,7 @@ mod tests {
             requires: &[],
             supplies: 0,
             flux: 0,
+            alloys: 0,
         };
         assert_eq!(
             structure.warp_in,

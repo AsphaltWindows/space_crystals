@@ -97,6 +97,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     requires: &[ObjectKind::ExophysicsEngine],
     supplies: 0,
     flux: 0,
+    alloys: 0,
 };
 
 #[cfg(test)]

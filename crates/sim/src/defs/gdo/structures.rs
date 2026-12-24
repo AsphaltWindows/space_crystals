@@ -92,5 +92,6 @@ fn held(kind: crate::defs::ObjectKind, cost: u32, frames: u32) -> crate::defs::R
         requires: &[],
         supplies: 0,
         flux: 0,
+        alloys: 0,
     }
 }

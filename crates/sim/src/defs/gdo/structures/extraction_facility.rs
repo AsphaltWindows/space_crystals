@@ -32,6 +32,7 @@ pub(crate) const EXTRACTION_FACILITY: ObjectDef = ObjectDef {
             requires: &[],
             supplies: 0,
             flux: 0,
+            alloys: 0,
         }],
         // No TechPrerequisite (`factions/gdo/structures/deployment_center.md > Constructs`: no "Requires")
         requires: &[],
@@ -65,6 +66,7 @@ mod tests {
             requires: &[],
             supplies: 0,
             flux: 0,
+            alloys: 0,
         };
         assert_eq!(structure.constructs, [plate]);
     }

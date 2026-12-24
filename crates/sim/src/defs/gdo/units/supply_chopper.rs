@@ -99,6 +99,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     requires: &[],
     supplies: 0,
     flux: 0,
+    alloys: 0,
 };
 
 #[cfg(test)]
@@ -136,6 +137,7 @@ mod tests {
             requires: &[],
             supplies: 0,
             flux: 0,
+            alloys: 0,
         };
         assert_eq!(RECIPE, recipe);
         assert_eq!(unit.supply_chopper, Some(SupplyChopperDef {}));
