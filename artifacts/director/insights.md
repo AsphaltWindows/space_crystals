@@ -706,6 +706,9 @@
 - **Plan times** (2026-12-24): an agent's task output file can be made again (AL1's and VP1's were), so its birth
   time isn't the launch. Take the launch from the worktree's birth (`stat -c %w .claude/worktrees/agent-<id>`) and the
   hand-back from the agent's own commit (`git log -1 --format=%cd --date=format:%H:%M <sha>`).
+  Every other time (a triage, a question's filing, a merge) comes from `date` read in the same turn, never from memory
+  or a change entry: the Designer's entries carry its own estimates, hours ahead of the clock (1010 said 17:55Z at
+  16:48Z), and on 2026-12-24 the plan got triage times an hour in the future that way.
 - **A wide vehicle exposes yielding limits** (RIG1, 2026-12-24): a test of a unit's exit that a small box passed failed
   once the Rig grew to 184 × 120. When a unit's size changes, keep the scene's check (split it into an ignored fault
   test if need be) rather than dropping it, and queue the fault.

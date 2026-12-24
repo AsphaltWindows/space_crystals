@@ -1,6 +1,6 @@
 # Q0339 — On a Reverse order, which way may a blocked turn's push go?
 
-- **Date**: 2026-12-24T17:05:00Z
+- **Date**: 2026-12-24T16:37:00Z
 - **Blocking**: no. I'm proceeding on the assumption in option C: on a Reverse leg the push isn't limited, because the backing up there is the player's.
 - **Docs**: `systems/units.md > UnitCollision > Collision Response (Un-sticking)` (Vehicles scrape, never back up); `systems/controls/commands.md > Reverse`
 
