@@ -43,6 +43,7 @@
 use glam::Vec2;
 
 use super::collide::World;
+use super::creep;
 use super::model::Model;
 use crate::defs::MovementAttrs;
 use crate::math::{self, PI, TAU};
@@ -52,7 +53,7 @@ use crate::ruleset::rules;
 use crate::shape::Shape;
 
 /// A turn smaller than this, radians, needs no waypoints: the unit heads for the waypoint after it already.
-const STRAIGHT_RAD: f32 = 1e-3;
+pub(super) const STRAIGHT_RAD: f32 = 1e-3;
 
 /// An arc a unit's own steering drives through a turn ([`Arc::toward`]).
 #[derive(Copy, Clone, Debug, PartialEq)]
@@ -204,7 +205,7 @@ pub(super) struct Due {
 
 /// The arc a wheeled or tracked unit whose model is `model`, at `pos`, facing `facing`, with the momentum `momentum`,
 /// drives in turning towards `target` (module docs), if it is clear: else what keeps it from one.
-fn arc_towards(
+pub(super) fn arc_towards(
     model: &Model,
     world: &World,
     pos: Vec2,
@@ -225,6 +226,23 @@ fn arc_towards(
     } else {
         Err(Tried::Blocked)
     }
+}
+
+/// Whether the arc of the turn a wheeled or tracked unit whose model is `model`, at rest at `pos` and facing `facing`,
+/// makes towards `target` ([`arc_towards`]) is cut by the blocked tiles itself ([`arc_clear`]), rather than only the
+/// line on from its end.
+fn arc_cut(model: &Model, world: &World, pos: Vec2, facing: f32, target: Vec2) -> bool {
+    let arc = match model {
+        Model::Wheeled(wheeled) => {
+            let (travel, radius) = wheeled.arc(facing);
+            Arc::toward(pos, travel, radius, target)
+        }
+        Model::Tracked(tracked) => tracked
+            .arc(world, pos, facing, Vec2::ZERO, target)
+            .and_then(|(travel, radius)| Arc::toward(pos, travel, radius, target)),
+        Model::Drag(_) => None,
+    };
+    arc.is_some_and(|arc| !arc_clear(world, arc.at, facing, arc.travel, arc.turn, arc.radius))
 }
 
 /// Whether a unit whose model is `model`, at `pos` and with the step `step`, tries the turn at the corner of its path
@@ -343,8 +361,11 @@ pub(super) fn begin(
 /// a detour or a rejoin leg, where the leg begins (`Mover::leg_start`, until it moves off). With the arc its steering
 /// drives from there towards its steering waypoint clear, waypoints along it go into its path before that waypoint,
 /// which the turn ends at (`Mover::turn_end`). Counted by movement model (`MoveCounters::turn_waypoints`), on a leg
-/// handed it if `handed` ([`handed`]), else apart: a leg its steering cut short, which it turns onto as well. Nothing
-/// otherwise: the leg stays as it is.
+/// handed it if `handed` ([`handed`]), else apart: a leg its steering cut short, which it turns onto as well. At rest
+/// and pressed against terrain or a structure, so that its turn's arc isn't clear ([`arc_cut`]), it creeps round what
+/// it is pressed against first (`super::creep`, a leg driven forward and out of no doorway): the creep's waypoints go
+/// in before those of the rest of its turn (`Mover::creep_end`), counted apart. Nothing otherwise: the leg stays as it
+/// is.
 pub(super) fn first(
     pos: Vec2,
     facing: f32,
@@ -361,15 +382,36 @@ pub(super) fn first(
     if pos != mover.leg_start || next < usize::from(mover.turn_end) {
         return Tried::Without;
     }
-    let waypoints = match arc_towards(model, world, pos, facing, mover.momentum, target) {
-        Ok(arc) => arc.waypoints(target),
-        Err(tried) => return tried,
+    let (waypoints, creep) = match arc_towards(model, world, pos, facing, mover.momentum, target) {
+        Ok(arc) => (arc.waypoints(target), 0),
+        Err(tried) => {
+            // Pressed where it stands: the arc of its turn cut by the tiles itself, not only the line on from the arc's
+            // end, which its steering meets as on any leg ([`arc_cut`]).
+            let creeps = mover.momentum == Vec2::ZERO
+                && !mover.reverses
+                && world.door.is_none()
+                && (tried == Tried::Without || arc_cut(model, world, pos, facing, target));
+            match creeps.then(|| creep::plan(model, world, pos, facing, target)).flatten() {
+                Some(creep::Planned { mut waypoints, rest }) => {
+                    let creep = waypoints.len();
+                    waypoints.extend(rest);
+                    (waypoints, creep)
+                }
+                None => return tried,
+            }
+        }
     };
     if waypoints.is_empty() {
         return Tried::Without;
     }
     let counts = &mut world.counters.turn_waypoints;
-    let counted = if handed { &mut counts.first } else { &mut counts.cut };
+    let counted = if creep > 0 {
+        &mut counts.creep
+    } else if handed {
+        &mut counts.first
+    } else {
+        &mut counts.cut
+    };
     counted[movement.model() as usize] += 1;
     let added = waypoints.len();
     mover.path.splice(next..next, waypoints);
@@ -377,6 +419,7 @@ pub(super) fn first(
         mover.detour_end += added as u16;
     }
     mover.turn_end = (next + added) as u16;
+    mover.creep_end = if creep > 0 { (next + creep) as u16 } else { 0 };
     mover.turn_onto = true;
     Tried::Given
 }

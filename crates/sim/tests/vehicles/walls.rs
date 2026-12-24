@@ -13,6 +13,9 @@ const CREEP: f32 = CREEP_STEP + CREEP_STEP / RADIUS * 54.0;
 /// The un-sticking creep's step (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`): a frame's
 /// acceleration at the design's 16 frames a second, so as fast a second at any rate (as `movement_drag/terrain.rs`).
 const CREEP_STEP: f32 = ACCEL * sc_sim::units::TICKS_PER_SECOND as f32 / 16.0;
+/// How far a heading aimed from a position at a point `d` su away is off by rounding, times `d`: the spacing of f32
+/// positions under 1024 su, 2^-14 su. Its last step onto its goal is short, and turns it by up to this over the step.
+const AIM_ROUNDING: f32 = 1.0 / 16384.0;
 
 /// Drive a Seeker nose-first into a wall, then order it to a point behind it to the right: it creeps, turns while
 /// scraping along the wall, then drives off at normal acceleration. The Seeker stands with its nose on a wall to its
@@ -33,7 +36,8 @@ fn nose_first_against_a_wall_a_seeker_scrapes_round_and_drives_off() {
     let mut turned = 0.0;
     while !done(&t, 1) {
         let (d, turn) = step(&mut t, 1);
-        assert!(turn >= -1e-4, "tick {}: it turns right, {turn}", t.sim().tick());
+        let rounding = 1e-4 + AIM_ROUNDING / d.length();
+        assert!(turn >= -rounding, "tick {}: it turns right, {turn}", t.sim().tick());
         turned += turn;
         moves.push((d.length(), turned));
         assert!(moves.len() < 800, "{:?}\n{}", t.mover(1), t.ascii(None));

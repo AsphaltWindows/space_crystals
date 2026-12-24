@@ -145,6 +145,13 @@ impl Wheeled {
         })
     }
 
+    /// The speeds of its creep round what it is pressed against (`super::creep`): the speed it sets off at from rest in
+    /// this tick ([`Wheeled::pressed`]), and the un-sticking creep's (`super::creep_speed`), which it restarts at in
+    /// each tick after one that met an obstacle; no more than its top speed.
+    pub(super) fn restarts(&self) -> (f32, f32) {
+        (self.start.min(self.top), super::creep_speed(self.accel).min(self.top))
+    }
+
     /// The model of a unit whose move in its last tick met an obstacle if `pressed` (`Mover::pressed`): from rest it
     /// restarts at the un-sticking creep's speed (`super::creep_speed`), as fast a second whatever the rate of ticks.
     pub(super) fn pressed(self, pressed: bool) -> Self {

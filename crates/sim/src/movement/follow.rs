@@ -11,7 +11,7 @@ use glam::Vec2;
 use super::collide::{Moved, World, turned_90};
 use super::drag::Terms;
 use super::model::Model;
-use super::{Chased, stand, stride, stuck, turn_rate, turns, wait, yielding};
+use super::{Chased, creep, stand, stride, stuck, turn_rate, turns, wait, yielding};
 use crate::defs::MovementAttrs;
 use crate::ids::ObjectId;
 use crate::math;
@@ -206,8 +206,11 @@ fn follow(
         return false;
     }
     world.counters.steered += 1;
-    // A vehicle whose Silhouette turns scrapes round walls at a creep that the stuck clock counts (`stuck::after_move`).
+    // A vehicle whose Silhouette turns scrapes along walls pressed against them (below).
     let scrapes = matches!(model, Some(Model::Wheeled(_) | Model::Tracked(_)));
+    // Its creep round what it is pressed against: the step, and the turn a tick, its plan expects of it on a creeping
+    // turn (`super::creep`).
+    let creep = model.and_then(|model| creep::pace(model, creep::reach(world)));
     // A StrideMovement unit's step is its stride's for this tick; the step it makes moves it on in its cycle, whatever
     // of the step it gets to take: the rhythm runs on (`super::stride`). A unit that only turns doesn't move it on.
     let walker = matches!(movement, MovementAttrs::Stride { .. });
@@ -225,12 +228,31 @@ fn follow(
     // way and no farther: that turn turns it onto the leg already, and one begun again here would end where the one
     // cut short did, its waypoint skipped in turn, over and over.
     if *pos == mover.leg_start {
+        // At rest, with no turn under way, a wheeled unit passes the waypoints inside its turning circle (below) before
+        // its turn is planned: its plan turns it onto the leg it drives.
+        if let Some(Model::Wheeled(wheeled)) = model
+            && mover.momentum == Vec2::ZERO
+            && mover.turn_end == 0
+            && !mover.way
+        {
+            while usize::from(mover.next) + 1 < mover.path.len()
+                && wheeled.inside(*facing, mover.path[usize::from(mover.next)] - *pos, 0.0)
+            {
+                mover.next += 1;
+            }
+        }
         let handed = turns::handed(mover, turn_passed);
         if handed || !turn_passed || mover.next != turn_end {
             turns::first(*pos, *facing, mover, model, movement, world, handed);
         }
     }
-    if mover.way {
+    // On the creeping turn of its plan it passes the creep's waypoints, and where the creep ends the rest of its turn
+    // is planned from where it stands (`super::creep`).
+    let creeping = mover.next < mover.creep_end
+        && creep.is_some_and(|(creep, _)| creep::follow(*pos, *facing, mover, model, world, creep));
+    if creeping {
+        // It steers for the waypoint its turn ends heading for, as its plan's creep did (below).
+    } else if mover.way {
         // A way its behaviour handed it, planned for the turns the unit makes (`Mover::way`): it passes each waypoint
         // in turn ([`passed`]), none skipped for its turning circle, and each one passed is progress (`stuck`). A
         // vehicle begins its turn at a corner where it passes it, on waypoints along its arc in place of the corner's
@@ -311,7 +333,8 @@ fn follow(
     if mover.detour_end <= mover.next {
         mover.detour_end = 0;
     }
-    let Some(&target) = mover.path.get(usize::from(mover.next)) else {
+    let steering = if creeping { mover.turn_end } else { mover.next };
+    let Some(&target) = mover.path.get(usize::from(steering)) else {
         // An empty path: the unit is where it ends.
         mover.finish(MoveStatus::Arrived);
         return false;
@@ -351,6 +374,8 @@ fn follow(
     // Braking for this tick, it steers as ever, at no more than the speed braking leaves it
     // (`systems/controls/command_behaviors.md > AttackingObject`, Pursuit braking).
     let reach = brake_to.map_or(reach, |speed| reach.min(speed));
+    // On a creeping turn, no faster than the creep its plan expects of it, as its plan's creep went (`super::creep`).
+    let reach = creep.filter(|_| creeping).map_or(reach, |(creep, _)| reach.min(creep));
     // Its goal, which this tick's step reaches.
     let at_goal = !mover.through && usize::from(mover.next) == last_index && dist <= reach;
     // The forward loop: a wheeled unit steers straight on while its waypoint lies inside its turning circle. Not on a
@@ -358,16 +383,14 @@ fn follow(
     // lies on the circle the way was planned for or just inside, and passes it close by ([`passed`]); a loop to its
     // end would carry it off and back for the heading that turn gives it. Nor for its goal within this tick's step: it
     // arrives, as it would anywhere else; the loop is for a goal farther off (`systems/units.md > Ground Collision`).
-    let loops = !mover.way && !at_goal;
+    // Nor on a creeping turn, whose plan turns it towards the waypoint its turn ends heading for.
+    let loops = !mover.way && !at_goal && !creeping;
     let aim = to;
     let (to, looping) = match model {
         Some(Model::Wheeled(wheeled)) if dist > 0.0 && loops => wheeled.steer(*facing, to, turn_margin(mover)),
         _ => (to, false),
     };
     let mut turning = false;
-    // Terrain or a structure cut its turn this tick (`World::turn`, no unit its blocker): its heading coming round is
-    // progress (`stuck::came_round`). Against a unit the distance clock alone runs.
-    let mut walled = false;
     // The locomotion a model drove by, where it isn't Moving.
     let mut locomotion = None;
     // A unit with momentum turns towards the step it takes, once the rules have given it (`Drag::drive`). A walker
@@ -386,7 +409,6 @@ fn follow(
             *turned = math::wrap_angle(turn_made.facing - from).abs();
             creep_on(*pos, to, turn_made.blocker, mover, world, requests, chased);
             turning = true;
-            walled = turn_made.blocker.is_none();
         } else if !turn.done {
             // Turning in place for the whole tick.
             stand(mover);
@@ -553,7 +575,6 @@ fn follow(
             locomotion = Some(driven.locomotion);
             if let Some(blocker) = driven.cut {
                 creep_on(from, to, blocker, mover, world, requests, chased);
-                walled = blocker.is_none();
             }
             // The unit its own move met, where the step it heads along didn't (it turns round, or loops), is asked to
             // step aside as well.
@@ -579,7 +600,6 @@ fn follow(
             spinning = driven.velocity == Vec2::ZERO && turning && driven.cut.is_none();
             if let Some(blocker) = driven.cut {
                 creep_on(from, to, blocker, mover, world, requests, chased);
-                walled = blocker.is_none();
             }
             if driven.moved.blocker != moved.blocker {
                 yielding::ask(world, from, driven.velocity, &driven.moved, false, mover, requests);
@@ -595,7 +615,18 @@ fn follow(
         mover.momentum = Vec2::ZERO;
         stand(mover);
         mover.orientation = Orientation::Turning(target);
-        return stuck::after_move(*pos, mover, step, &moved, scrapes, world, chased, engaged, tick);
+        // A spin at rest on its path is a planned turn in place: its heading coming round toward its waypoint is
+        // progress (`stuck::after_move`).
+        let turn = match model {
+            Some(Model::Tracked(tracked)) => Some(stuck::PlannedTurn {
+                toward: steering,
+                heading: math::vector_angle(target - *pos),
+                facing: *facing,
+                rate: tracked.rate(0.0),
+            }),
+            _ => None,
+        };
+        return stuck::after_move(*pos, mover, step, &moved, turn, world, chased, engaged, tick);
     }
     *pos = moved.pos;
     // A stride stops on its stop, and when its step is cut to nothing (`systems/units.md > UnitCollision > Collision
@@ -665,10 +696,21 @@ fn follow(
     } else {
         mover.blocked_ticks.saturating_add(1)
     };
-    if walled {
-        stuck::came_round(*pos, *facing, mover, tick);
-    }
-    stuck::after_move(*pos, mover, step, &moved, scrapes, world, chased, engaged, tick)
+    // On a creeping turn its plan expects the creep's step of it, and its turn round toward the waypoint its turn ends
+    // heading for at the creep's turn a tick (`stuck::after_move`).
+    let (step, turn) = match creep.filter(|_| creeping) {
+        Some((creep, rate)) => {
+            let turn = stuck::PlannedTurn {
+                toward: steering,
+                heading: math::vector_angle(target - *pos),
+                facing: *facing,
+                rate,
+            };
+            (creep, Some(turn))
+        }
+        None => (step, None),
+    };
+    stuck::after_move(*pos, mover, step, &moved, turn, world, chased, engaged, tick)
 }
 
 /// `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: the unit at `pos`, its steering target `to`

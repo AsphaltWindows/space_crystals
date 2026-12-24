@@ -108,12 +108,15 @@ fn line_of_sight_against_hand_drawn_corners() {
 }
 
 /// `docs/movement.md > 5.6`, Object goals: a box over a tile wide, a Seeker's 88 × 60, heading for a block 3 tiles
-/// wide and 2 deep makes for the side that faces it. The block's centre (288, 192) lies on the edge between its rows,
-/// and the centres of the tiles by the middles of its north and south sides, (288, 96) and (288, 288), are as near
-/// it, 96 su: from the north-west it makes for the north one, from the south-west the south one, and level with the
-/// block's centre, as near both, the north one, by tile index.
+/// wide and 2 deep, from (192, 128) to (384, 256), makes for the tile whose centre is nearest the point of the block
+/// nearest it, of the centres as near the one nearest it: by a short side it comes at, that side, though the tiles by
+/// the middles of the long sides have their centres nearer the block's centre, 96 su off. From the west, 16 su north
+/// of the block's centre, the point nearest it is (192, 176), 35.8 su from the centre of tile (2, 2) and 57.7 from
+/// tile (2, 3)'s; from the east, 16 su south, (384, 208), 35.8 su from tile (6, 3)'s and 57.7 from tile (6, 2)'s. From
+/// the north-west it is the block's corner (192, 128), 45.3 su from the centres of the three tiles round it: of
+/// those, tile (2, 1)'s is nearest it.
 #[test]
-fn a_box_over_a_tile_wide_makes_for_the_side_of_a_block_that_faces_it() {
+fn a_box_over_a_tile_wide_makes_for_the_part_of_a_block_nearest_it() {
     let grid = grid(
         ".........
          .........
@@ -124,10 +127,14 @@ fn a_box_over_a_tile_wide_makes_for_the_side_of_a_block_that_faces_it() {
     );
     let component = grid.component(t(0, 0)).expect("open ground");
     let (half, centre) = (Vec2::new(44.0, 30.0), Vec2::new(288.0, 192.0));
-    let from = |x: f32, y: f32| reachable_point_from(&grid, component, half, centre, Vec2::new(x, y));
-    assert_eq!(from(32.0, 96.0), Some(grid.center(t(4, 1))), "from the north-west");
-    assert_eq!(from(32.0, 288.0), Some(grid.center(t(4, 4))), "from the south-west");
-    assert_eq!(from(32.0, 192.0), Some(grid.center(t(4, 1))), "level with its centre");
+    let block = (Vec2::new(192.0, 128.0), Vec2::new(384.0, 256.0));
+    let from = |x: f32, y: f32| {
+        let unit = Vec2::new(x, y);
+        reachable_point_from(&grid, component, half, centre, unit, unit.clamp(block.0, block.1))
+    };
+    assert_eq!(from(32.0, 176.0), Some(grid.center(t(2, 2))), "by its west side");
+    assert_eq!(from(544.0, 208.0), Some(grid.center(t(6, 3))), "by its east side");
+    assert_eq!(from(32.0, 96.0), Some(grid.center(t(2, 1))), "by its north-west corner");
 }
 
 #[test]

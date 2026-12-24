@@ -8,7 +8,7 @@
 //! mid-move continues bit-identically.
 //!
 //! The replanning fields (`repaths_left`, `last_repath`, `avoid_tiles`, `best_remaining`, `last_progress`,
-//! `best_bearing`) follow `docs/movement.md > 5.6` and `> 6.5`; `blocked_ticks`, `avoid_side` and `avoid_until` follow
+//! `best_turn`) follow `docs/movement.md > 5.6` and `> 6.5`; `blocked_ticks`, `avoid_side` and `avoid_until` follow
 //! `> 6.3`; `sidestep` is friendly yielding, `> 6.6`.
 //!
 //! - `schedule`: when a unit counts as stuck, when it looks for another route and when it gives up
@@ -270,7 +270,7 @@ pub struct Mover {
     pub avoid_tiles: Vec<TilePos>,
     /// Shortest remaining path length seen on this leg, space units (`docs/movement.md > 6.5`).
     pub best_remaining: f32,
-    /// The tick `best_remaining` last improved, or `best_bearing`.
+    /// The tick `best_remaining` last improved, or `best_turn`.
     pub last_progress: Tick,
     /// The path asked for is one the deviation check asked for ([`Mover::deviation_repath`]): the path handed over
     /// keeps the stuck clock as it is (`best_remaining`, `last_progress`), so that a unit jammed in a crowd, which
@@ -284,13 +284,13 @@ pub struct Mover {
     /// while unset (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "is_false")]
     pub strayed: bool,
-    /// The smallest angle, radians, between the unit's heading and the bearing of a waypoint (its index into `path`,
-    /// kept with it) seen in a tick in which terrain or a structure cut its turn while that waypoint was its next one:
-    /// its heading coming round toward it is progress (`movement::stuck::came_round`, `docs/movement.md > 6.5`). `None`
-    /// until the first such tick, and with every new path. Left out of files and of the hash while `None`
-    /// (`mover/hash.rs`).
+    /// The least angle, radians, seen between the unit's heading and the heading its plan gives on a planned turn in
+    /// place that ends heading for a waypoint (its index into `path`, kept with it): a tracked unit's spin at rest on
+    /// its path, or a creeping turn ([`Mover::creep_end`]). Its heading coming round toward it is progress,
+    /// best-so-far (`movement::stuck`, `docs/movement.md > 6.5`). `None` until the first such tick, and with every new
+    /// path. Left out of files and of the hash while `None` (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub best_bearing: Option<(u16, f32)>,
+    pub best_turn: Option<(u16, f32)>,
     /// Ticks in a row the unit found no way forward (`docs/movement.md > 6.3`, rule 5): it stayed, only closed
     /// up to its blocker, or only stepped sideways (the 90° sidestep).
     pub blocked_ticks: u16,
@@ -364,6 +364,13 @@ pub struct Mover {
     /// while false.
     #[serde(default, skip_serializing_if = "is_false")]
     pub turn_onto: bool,
+    /// The end of the creeping turn a wheeled or tracked unit makes where its leg starts pressed against terrain or a
+    /// structure (`movement::creep`): the index into `path` just after the waypoints along what it is pressed against,
+    /// the first of its turn's ([`Mover::turn_end`]); 0 without one. On them it steers for the waypoint its turn ends
+    /// heading for, and its progress is measured at the creep's pace (`movement::stuck`). Cleared with `turn_end`;
+    /// left out of files and of the hash while 0 (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "is_zero_index")]
+    pub creep_end: u16,
     /// `factions/syndicate/units/agent.md > Gathering > Gathering rules` (waiting at the hatch): this leg is exempt
     /// from MovingToLocation's rule that blocked near the goal counts as arrived: the unit doesn't count as `Arrived`
     /// (`movement::stuck`, rule 1) and keeps pressing toward the hatch, looking for other routes as any stuck unit
@@ -524,7 +531,7 @@ impl Default for Mover {
             last_progress: 0,
             keeps_clock: false,
             strayed: false,
-            best_bearing: None,
+            best_turn: None,
             blocked_ticks: 0,
             avoid_side: Side::Right,
             avoid_until: 0,
@@ -539,6 +546,7 @@ impl Default for Mover {
             detour_end: 0,
             turn_end: 0,
             turn_onto: false,
+            creep_end: 0,
             presses_on: false,
             step_aside: None,
             orbit: None,
@@ -574,7 +582,7 @@ impl Mover {
         self.last_repath = tick;
         self.avoid_tiles.clear();
         self.best_remaining = f32::MAX;
-        self.best_bearing = None;
+        self.best_turn = None;
         self.last_progress = tick;
         self.keeps_clock = false;
         self.blocked_ticks = 0;
@@ -668,7 +676,7 @@ impl Mover {
             self.best_remaining = f32::MAX;
         }
         // Measured toward a waypoint of the path: afresh on every new one, a first measure being no progress.
-        self.best_bearing = None;
+        self.best_turn = None;
         self.blocked_ticks = 0;
         self.way = false;
     }
@@ -815,6 +823,7 @@ impl Mover {
     pub fn end_turn(&mut self) {
         self.turn_end = 0;
         self.turn_onto = false;
+        self.creep_end = 0;
     }
 
     fn clear_path(&mut self) {

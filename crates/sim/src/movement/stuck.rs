@@ -28,9 +28,42 @@ pub(super) fn remaining(pos: Vec2, path: &[Vec2], next: usize) -> f32 {
     pos.distance(ahead[0]) + rest
 }
 
-/// What a unit scraping along tiles must gain on its best remaining length for that to be progress, in su: above
-/// rounding only. Placeholder (not in the design: the design counts any approach; this keeps float noise out).
-const SCRAPE_GAIN: f32 = 0.001;
+/// A planned turn in place a unit makes in its tick ([`after_move`]): a tracked unit's spin at rest on its path, or a
+/// creeping turn of its plan (`Mover::creep_end`).
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub(super) struct PlannedTurn {
+    /// The waypoint the turn ends heading for, an index into `Mover::path`.
+    pub toward: u16,
+    /// The heading its plan gives, radians: toward that waypoint.
+    pub heading: f32,
+    /// The heading the unit reached, radians.
+    pub facing: f32,
+    /// The turn its plan expects of it in a tick, radians: its spin's, or its creep's.
+    pub rate: f32,
+}
+
+/// Whether the unit's planned turn in place `turn` brought its heading round toward the heading its plan gives by half
+/// the turn its plan expects in a tick, on the least angle between them seen on this turn (`Mover::best_turn`),
+/// which it then lowers: a planned step completed, in part, is progress
+/// (`systems/controls/command_behaviors.md > MovingToLocation > Failure`, Stuck). The least angle is measured afresh on
+/// a new path and toward another waypoint, a first measure being no progress: a unit that turns back and forth gains
+/// nothing on its best, and its clock runs out.
+fn turn_gained(turn: PlannedTurn, mover: &mut Mover) -> bool {
+    let angle = math::wrap_angle(turn.heading - turn.facing).abs();
+    match mover.best_turn {
+        Some((toward, best)) if toward == turn.toward => {
+            let gained = angle < best - turn.rate * 0.5;
+            if gained {
+                mover.best_turn = Some((toward, angle));
+            }
+            gained
+        }
+        _ => {
+            mover.best_turn = Some((turn.toward, angle));
+            false
+        }
+    }
+}
 
 /// Whether the units waiting behind a unit on its way share its progress clock ([`after_move`]): it **has
 /// got on since its leg began**, or it has been stuck on this leg. Progress is getting closer to the goal
@@ -193,17 +226,19 @@ fn target_is_occupied(
 /// (`Moved::forward`), and is stuck when units or terrain have kept it from that for `STUCK_TICKS`. Towards an
 /// object at rest, progress is measured as to a point, afresh from when it came to rest.
 ///
-/// **Progress** to a point is the remaining path length: `last_progress` moves on when it beats `best_remaining` by
-/// half a step, or by any amount for a vehicle that `scrapes` (its Silhouette turns) while it slides along tiles with no
-/// unit in its way, creeping round a wall. A new path measures afresh but is no progress by itself. While terrain or a
-/// structure cuts its turn, its heading coming round toward its next waypoint is progress as well ([`came_round`],
-/// which its caller calls before this). Following a slower unit is progress, and so is
-/// **waiting behind a unit that is getting on**: a unit blocked by one that is on its way and has got on since its
-/// leg began ([`leads`]), on a leg that began no later than its own ([`shared_progress`]), takes over that unit's
-/// `last_progress` if it is later. So a queue at a choke isn't stuck while its head moves, and units that block each
-/// other for good share a clock that stands still. (On one path `best_remaining` only falls, and repaths are capped;
-/// a leg that began after the unit's own, as a worker's legs begin again with every trip, renews nothing for it. So
-/// nothing keeps a deadlock alive.)
+/// **Progress** to a point is measured against the unit's plan (`systems/controls/command_behaviors.md >
+/// MovingToLocation > Failure`, Stuck). `last_progress` moves on when the remaining length along its path beats
+/// `best_remaining` by half the step its plan expects where it is, `step`: on a creeping turn of its plan
+/// (`Mover::creep_end`), the creep's. It moves on as well when a planned turn in place, `turn` (a tracked unit's spin
+/// at rest on its path, a creeping turn), brings its heading round toward the heading its plan gives, best-so-far
+/// ([`turn_gained`]). A turn its plan didn't foresee is no progress: the unit falls behind its plan, and its repaths
+/// plan its creep from where it stands (`super::creep`). A new path measures afresh but is no progress by itself.
+/// Following a slower unit is progress, and so is **waiting behind a unit that is getting on**: a unit blocked by one
+/// that is on its way and has got on since its leg began ([`leads`]), on a leg that began no later than its own
+/// ([`shared_progress`]), takes over that unit's `last_progress` if it is later. So a queue at a choke isn't stuck
+/// while its head moves, and units that block each other for good share a clock that stands still. (On one path
+/// `best_remaining` only falls, and repaths are capped; a leg that began after the unit's own, as a worker's legs
+/// begin again with every trip, renews nothing for it. So nothing keeps a deadlock alive.)
 ///
 /// In order:
 /// 1. **Occupied target**: the unit has `Arrived`.
@@ -236,7 +271,7 @@ pub(super) fn after_move(
     mover: &mut Mover,
     step: f32,
     moved: &Moved,
-    scrapes: bool,
+    turn: Option<PlannedTurn>,
     world: &World,
     chased: Option<&Chased>,
     engaged: &[Option<ObjectId>],
@@ -245,10 +280,6 @@ pub(super) fn after_move(
     let tuning = &rules().tuning.movement;
     let blocker = moved.blocker.map(|index| &world.bodies[index]);
     let left = remaining(pos, &mover.path, usize::from(mover.next));
-    // A vehicle that `scrapes` (its Silhouette turns), pressed against tiles (terrain or a structure) with no unit in its
-    // way, creeps at one tick's acceleration as it scrapes round (`systems/units.md > UnitCollision > Collision Response
-    // (Un-sticking)`): any approach is progress, as in the stuck rule, however slow.
-    let scraping = scrapes && moved.slid && moved.blocker.is_none();
     // Bodies are in id order.
     let target_moves = chased.is_some_and(|chased| {
         let found = world.bodies.binary_search_by_key(&chased.id, |body| body.id);
@@ -264,11 +295,14 @@ pub(super) fn after_move(
     } else if mover.best_remaining == f32::MAX {
         // The first measure on a new path: where the unit starts from, no progress yet.
         mover.best_remaining = left;
-    } else if left < mover.best_remaining - step * 0.5 || (scraping && left < mover.best_remaining - SCRAPE_GAIN) {
+    } else if left < mover.best_remaining - step * 0.5 {
         mover.best_remaining = left;
         mover.last_progress = tick;
     } else if let Some(ahead) = blocker.and_then(|blocker| shared_progress(blocker, mover)) {
         mover.last_progress = mover.last_progress.max(ahead.min(tick));
+    }
+    if turn.is_some_and(|turn| turn_gained(turn, mover)) {
+        mover.last_progress = tick;
     }
     let me = world.body();
     if target_is_occupied(pos, me.shape_at(pos), mover, chased, blocker, me.owner, tick) {
@@ -321,89 +355,127 @@ pub(super) fn after_move(
     false
 }
 
-/// What the heading of a unit whose turn terrain or a structure cut must gain on its best bearing ([`came_round`]) for
-/// that to be progress, radians: above rounding only. Placeholder (not in the design: the design counts any approach;
-/// this keeps float noise out).
-const BEARING_GAIN: f32 = 1e-4;
-
-/// The unit at `pos`, facing `facing` (radians), whose turn terrain or a structure cut in tick `tick`: while its turn
-/// is so cut, its heading coming round toward its next waypoint counts as getting closer to its target, as its
-/// remaining length does (`systems/controls/command_behaviors.md > MovingToLocation > Failure`, Stuck;
-/// `systems/units.md > UnitCollision > Collision Response (Un-sticking)`): pressed against what cut it, it turns at its
-/// creep, and the turn round may take longer than the stuck clock gives it. Not where a unit cut it: against units
-/// the distance clock alone runs, so a jam of vehicles, which never yield to each other, looks for another route and
-/// gives up. Placeholder (not in the design: the heading's part in the clock).
-///
-/// The smallest angle between its heading and the waypoint's bearing is kept best-so-far, as its remaining length is
-/// (`Mover::best_bearing`), measured afresh on a new path and toward a new waypoint, a first measure being no
-/// progress. Beating it by [`BEARING_GAIN`] sets the clock on (`Mover::last_progress`): a unit that turns back and
-/// forth gains nothing on its best, and its clock runs out.
-pub(super) fn came_round(pos: Vec2, facing: f32, mover: &mut Mover, tick: Tick) {
-    let next = mover.next;
-    let Some(&waypoint) = mover.path.get(usize::from(next)) else {
-        return;
-    };
-    let angle = math::wrap_angle(math::vector_angle(waypoint - pos) - facing).abs();
-    match mover.best_bearing {
-        Some((toward, best)) if toward == next && angle >= best - BEARING_GAIN => {}
-        Some((toward, _)) if toward == next => {
-            mover.best_bearing = Some((next, angle));
-            mover.last_progress = tick;
-        }
-        _ => mover.best_bearing = Some((next, angle)),
-    }
-}
-
 #[cfg(test)]
 mod tests {
-    use std::f32::consts::FRAC_PI_2;
-
     use super::*;
 
-    /// A unit whose turn terrain or a structure cuts gets on as its heading comes round toward its next waypoint,
-    /// best-so-far: turning back gains nothing, nor does a first measure, on a new path or toward a new waypoint.
-    #[test]
-    fn a_cut_turn_round_toward_the_next_waypoint_is_progress_best_so_far() {
-        // Its next waypoint due east of it.
-        let pos = Vec2::new(100.0, 100.0);
-        let mut mover = Mover {
-            path: vec![pos, Vec2::new(300.0, 100.0), Vec2::new(300.0, 300.0)],
-            next: 1,
-            ..Mover::default()
-        };
-        // Facing west, then round toward the east, then back.
-        came_round(pos, 3.0, &mut mover, 10);
-        assert_eq!(
-            (mover.best_bearing, mover.last_progress),
-            (Some((1, 3.0)), 0),
-            "a first measure"
-        );
-        came_round(pos, 2.9, &mut mover, 11);
-        assert_eq!(
-            (mover.best_bearing, mover.last_progress),
-            (Some((1, 2.9)), 11),
-            "came round"
-        );
-        came_round(pos, 3.0, &mut mover, 12);
-        came_round(pos, 2.9, &mut mover, 13);
-        assert_eq!(
-            (mover.best_bearing, mover.last_progress),
-            (Some((1, 2.9)), 11),
-            "back and forth"
-        );
-        came_round(pos, -2.8, &mut mover, 14);
-        assert_eq!(mover.last_progress, 14, "round the other way");
+    /// A unit of 18 su square at `pos`, on its way, alone.
+    fn alone(pos: Vec2) -> Body {
+        Body {
+            id: ObjectId(1),
+            owner: Some(PlayerId(1)),
+            pos,
+            half: Vec2::splat(9.0),
+            oriented: None,
+            velocity: Vec2::ZERO,
+            heading: Vec2::ZERO,
+            stationary: false,
+            progress: None,
+            arrived_with: None,
+            yields: false,
+            gathers: false,
+            leads: false,
+            leg_began: None,
+            moved: 0,
+            crushes: false,
+            crushable: false,
+        }
+    }
 
-        // Toward its next waypoint, south of it.
-        mover.next = 2;
-        came_round(Vec2::new(300.0, 100.0), 0.0, &mut mover, 15);
+    /// A planned turn in place gets the unit on as its heading comes round toward the heading its plan gives by half
+    /// the turn its plan expects in a tick, best-so-far: turning back gains nothing, nor does a first measure, on a new
+    /// path or toward another waypoint.
+    #[test]
+    fn a_planned_turn_in_place_round_toward_the_plans_heading_is_progress_best_so_far() {
+        let mut mover = Mover::default();
+        // Its plan heads it east, at 0.1 rad a tick.
+        let turn = |facing: f32| PlannedTurn {
+            toward: 1,
+            heading: 0.0,
+            facing,
+            rate: 0.1,
+        };
+        assert!(!turn_gained(turn(3.0), &mut mover), "a first measure");
+        assert_eq!(mover.best_turn, Some((1, 3.0)));
+        assert!(!turn_gained(turn(2.96), &mut mover), "less than half its turn a tick");
+        assert!(turn_gained(turn(2.9), &mut mover), "came round");
+        assert_eq!(mover.best_turn, Some((1, 2.9)));
+        assert!(!turn_gained(turn(3.0), &mut mover), "back");
+        assert!(!turn_gained(turn(2.9), &mut mover), "and forth");
+        assert!(turn_gained(turn(-2.8), &mut mover), "round the other way");
+        let another = PlannedTurn { toward: 2, ..turn(1.0) };
+        assert!(!turn_gained(another, &mut mover), "toward another waypoint");
+        assert_eq!(mover.best_turn, Some((2, 1.0)));
+        mover.follow(vec![Vec2::ZERO, Vec2::X], Vec2::X, 0);
+        assert_eq!(mover.best_turn, None, "a new path");
+    }
+
+    /// On a creeping turn of its plan a unit is measured at the creep's pace: its remaining length beating its best by
+    /// half the creep's step is progress, and so is its heading coming round toward the heading its plan gives; the
+    /// same turn unplanned is no progress, and the unit is stuck `Movement::stuck_ticks` after its last progress.
+    #[test]
+    fn a_creep_is_measured_at_its_pace_and_a_turn_unplanned_is_no_progress() {
+        let tuning = &rules().tuning.movement;
+        let (pos, goal) = (Vec2::new(100.0, 100.0), Vec2::new(400.0, 100.0));
+        let mut mover = Mover::default();
+        mover.go_to(MoveGoal::Point(goal), None, 0);
+        let creep = [pos + Vec2::new(0.5, 0.0), pos + Vec2::new(1.0, 0.0)];
+        mover.follow(vec![pos, creep[0], creep[1], goal], goal, 0);
+        (mover.creep_end, mover.turn_end, mover.turn_onto) = (3, 3, true);
+        // The creep's step, 0.5 su, and its turn, 0.01 rad a tick, toward the goal (waypoint 3, due east).
+        let mut counters = crate::movement::MoveCounters::default();
+        let mut tick_at = |at: Vec2, turn: Option<f32>, tick: Tick| {
+            let bodies = [alone(at)];
+            let world = World {
+                grid: None,
+                layer: None,
+                bodies: &bodies,
+                me: 0,
+                contact: crate::defs::ContactStep::Sideways,
+                door: None,
+                lanes: &mut Vec::new(),
+                counters: &mut counters,
+                mine: bodies[0],
+            };
+            let moved = Moved {
+                pos: at,
+                forward: true,
+                blocker: None,
+                aside: false,
+                slid: true,
+            };
+            let turn = turn.map(|facing| PlannedTurn {
+                toward: 3,
+                heading: 0.0,
+                facing,
+                rate: 0.01,
+            });
+            after_move(at, &mut mover, 0.5, &moved, turn, &world, None, &[None], tick);
+            mover.last_progress
+        };
+        assert_eq!(tick_at(pos, None, 1), 0, "a first measure");
         assert_eq!(
-            (mover.best_bearing, mover.last_progress),
-            (Some((2, FRAC_PI_2)), 14),
-            "a new waypoint"
+            tick_at(pos + Vec2::new(0.3, 0.0), None, 2),
+            2,
+            "0.3 su on, more than half the creep's step"
         );
-        mover.follow(vec![pos, Vec2::new(300.0, 100.0)], Vec2::new(300.0, 100.0), 0);
-        assert_eq!(mover.best_bearing, None, "a new path");
+        assert_eq!(
+            tick_at(pos + Vec2::new(0.3, 0.0), Some(1.0), 3),
+            2,
+            "a first measure of the turn"
+        );
+        assert_eq!(
+            tick_at(pos + Vec2::new(0.3, 0.0), Some(0.99), 4),
+            4,
+            "round by its turn a tick"
+        );
+        assert_eq!(
+            tick_at(pos + Vec2::new(0.3, 0.0), None, 5),
+            4,
+            "round further, but unplanned"
+        );
+        assert!(!mover.is_stuck(4 + tuning.stuck_ticks - 1));
+        assert!(mover.is_stuck(4 + tuning.stuck_ticks));
     }
 
     #[test]
@@ -549,7 +621,7 @@ mod tests {
                     &mut mover,
                     1.0,
                     &moved,
-                    false,
+                    None,
                     &world,
                     None,
                     &[None, None],

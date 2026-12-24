@@ -19,6 +19,7 @@ use crate::nav::{self, PathFail, PathRequest};
 use crate::object::Object;
 use crate::production::ExitDoor;
 use crate::ruleset::rules;
+use crate::shape::Shape;
 use crate::units::Tick;
 
 /// Where the object a unit heads for was when its path was planned, else `goal`.
@@ -91,10 +92,10 @@ fn one_in(count: Tick, period: Tick) -> bool {
 ///
 /// **Object goals** (`MoveGoal::Object`): the path is planned to the point nearest the object's centre that the
 /// unit can stand on (`nav::reachable_point_from`: right at the wall of a structure or map resource, which blocks its
-/// own tiles; of the points equally near, the one nearest where the path starts), and `Mover::planned_target` notes
-/// where the object was. [`chase_check`] keeps the path up to date
-/// as the object moves. An object is where it counts as being on `map` (`Object::map_pos`): a Glider past the
-/// map's edge at the nearest edge tile.
+/// own tiles; of the points equally near, the one nearest where the path starts; for a box over a tile wide, the
+/// centre of the tile nearest the point of the object nearest where the path starts), and `Mover::planned_target`
+/// notes where the object was. [`chase_check`] keeps the path up to date as the object moves. An object is where it
+/// counts as being on `map` (`Object::map_pos`): a Glider past the map's edge at the nearest edge tile.
 #[expect(
     clippy::too_many_arguments,
     reason = "phase 5c's state, in the parts of the sim it reads and writes"
@@ -229,10 +230,11 @@ pub(crate) fn serve(
                 Some(target) => {
                     let at = target.map_pos(map);
                     aimed_at.push((o.id, at));
-                    // The nearest point to it the unit can stand on: a structure's own tiles are blocked.
+                    // The point by it the unit can stand on: a structure's own tiles are blocked.
                     plan.and_then(|(_, grid)| {
                         let component = nav::plan_start(grid, start, &mover.avoid_tiles)?.component;
-                        nav::reachable_point_from(grid, component, silhouette / 2.0, at, start)
+                        let aim = Shape::on_map(target, map).nearest_point(start);
+                        nav::reachable_point_from(grid, component, silhouette / 2.0, at, start, aim)
                     })
                     .unwrap_or(at)
                 }

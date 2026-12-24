@@ -248,9 +248,11 @@ fn ground_vehicles_scrape_round_a_cliffs_outside_corner_at_a_ramps_edge() {
     outside_corners(false);
 }
 
-/// The Seeker's first run creeps along the Grease Pit's top towards a waypoint round its corner more slowly than half
-/// a step in the stuck rule's time: any approach while it scrapes is progress, so it gets round
-/// (`systems/controls/command_behaviors.md > MovingToLocation`).
+/// The Seeker sent from 20°, and from 6 su in over the Grease Pit at 45° and 70°, gets round on its legs as they go,
+/// with no creep planned and never re-routing (`docs/movement.md > 6.5`). From 6 su off at 45° and 70°, its first
+/// waypoint lies over 150° round from its facing, the Grease Pit cuts that turn's arc and no creep ends it
+/// (`docs/movement.md > 6.11`): it re-routes twice by the schedule, creeps planned on its later legs, and arrives in
+/// about 1000 of its 1280 ticks (`systems/controls/command_behaviors.md > MovingToLocation`).
 #[test]
 fn ground_vehicles_scrape_round_a_structures_corner() {
     outside_corners(true);

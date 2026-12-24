@@ -102,7 +102,7 @@ impl StateHash for Mover {
             last_progress,
             keeps_clock,
             strayed,
-            best_bearing,
+            best_turn,
             blocked_ticks,
             avoid_side,
             avoid_until,
@@ -117,6 +117,7 @@ impl StateHash for Mover {
             detour_end,
             turn_end,
             turn_onto,
+            creep_end,
             presses_on,
             step_aside,
             orbit,
@@ -189,6 +190,11 @@ impl StateHash for Mover {
         }
         if *turn_onto {
             h.tag(28);
+        }
+        // Likewise only while it makes a creeping turn of its plan.
+        if *creep_end != 0 {
+            h.tag(33);
+            creep_end.hash(h);
         }
         // Likewise only on a leg that never counts as arrived short of its goal: an
         // Agent's leg back to a hatch.
@@ -304,9 +310,9 @@ impl StateHash for Mover {
             h.tag(24);
             jitter.hash(h);
         }
-        // Likewise only once terrain or a structure has cut a turn of the unit's on its path.
-        if let Some((waypoint, angle)) = best_bearing {
-            h.tag(31);
+        // Likewise only once the unit has made a planned turn in place on its path.
+        if let Some((waypoint, angle)) = best_turn {
+            h.tag(34);
             waypoint.hash(h);
             angle.hash(h);
         }

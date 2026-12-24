@@ -41,9 +41,9 @@ impl<'a> World<'a> {
     }
 
     /// Whether the path `unit` would plan after `target` ([`World::chase_path`]) is one straight leg: its box goes
-    /// straight from where it stands to the point nearest the target's centre that it can stand on, on the grid of
-    /// what its owner knows, so the path's smoothing keeps no waypoint between them (`nav::smooth`). Always for a
-    /// unit that walks on no grid; never where no grid holds it. No search.
+    /// straight from where it stands to the point by the target it makes for (`nav::reachable_point_from`), on the
+    /// grid of what its owner knows, so the path's smoothing keeps no waypoint between them (`nav::smooth`). Always for
+    /// a unit that walks on no grid; never where no grid holds it. No search.
     pub(crate) fn straight_chase(&self, unit: &Unit, target: &View) -> bool {
         let def = unit.kind.def();
         let Some((unit_def, silhouette)) = def.unit.as_ref().zip(def.silhouette()) else {
@@ -56,15 +56,16 @@ impl<'a> World<'a> {
         let Some((_, grid)) = (self.nav).plan_grid(unit.owner, class, nav::size_class(silhouette), unit.pos) else {
             return false;
         };
+        let aim = target.shape.nearest_point(unit.pos);
         let goal = nav::start_component(grid, unit.pos)
-            .and_then(|component| nav::reachable_point_from(grid, component, half, target.pos, unit.pos))
+            .and_then(|component| nav::reachable_point_from(grid, component, half, target.pos, unit.pos, aim))
             .unwrap_or(target.pos);
         nav::los(grid, half, unit.pos, goal)
     }
 
     /// The path `unit` plans when it goes after `target` (`MoveGoal::Object`, as phase 5c serves it,
-    /// `paths::serve`): on the grid of what its owner knows, from where it stands to the point nearest the target's
-    /// centre that it can stand on; straight for a unit that walks on no grid (an air unit).
+    /// `paths::serve`): on the grid of what its owner knows, from where it stands to the point by the target it makes
+    /// for (`nav::reachable_point_from`); straight for a unit that walks on no grid (an air unit).
     /// - `Err()` if no path starts where the unit stands (a tile its grid blocks: the exit doorway of the building
     ///   that released it).
     /// - `Ok(None)` if the path is longer than `max_tiles` orthogonal steps: the search gives up there
@@ -88,8 +89,9 @@ impl<'a> World<'a> {
             .nav
             .plan_grid(unit.owner, class, nav::size_class(silhouette), unit.pos)
             .ok_or(())?;
+        let aim = target.shape.nearest_point(unit.pos);
         let goal = nav::start_component(grid, unit.pos)
-            .and_then(|component| nav::reachable_point_from(grid, component, half, target.pos, unit.pos))
+            .and_then(|component| nav::reachable_point_from(grid, component, half, target.pos, unit.pos, aim))
             .unwrap_or(target.pos);
         let max_cost = max_tiles.saturating_mul(rules().tuning.paths.step_cost);
         nav::find_path_within(grid, search, half, unit.pos, goal, max_cost)

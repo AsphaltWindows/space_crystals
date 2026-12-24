@@ -141,10 +141,11 @@ fn a_charge_needs_last_resort() {
 /// apart (20 su between their 60 su widths), the outer two across the ends of the 128 su west wall, the Recruit 3 su
 /// north of the northern one's way.
 #[test]
-#[ignore = "a jam of moving vehicles: each Seeker makes for the side of the 3 × 2 Storage that faces it, the middle of \
-            its north or south wall (`docs/movement.md` 5.6, Object goals), and the middle one's way to the north side \
-            converges on the northern one's: it drives into its flank in tick 26 and the two stand jammed past tick \
-            200, as moving units never yield to each other (`systems/units.md > Ground Collision`)"]
+#[ignore = "the own Recruit isn't hit: each Seeker makes for the tile by the 3 × 2 Storage nearest the point of it \
+            nearest it (`docs/movement.md > 5.6`, Object goals), and the three explode on its west wall, but the \
+            northern one's tile, at the wall's north-west corner, lies 16 su north of where it sets off: the Recruit, \
+            idle by the corner, steps 21 su north out of its way as it comes (`systems/units.md > Ground Collision`), \
+            and its blast at the corner, (896, 577) su, is 85 su from the Recruit, outside the 64 su radius"]
 fn three_seekers_explode_on_the_wall_they_touch() {
     let mut t = researched();
     let (min, max) = shape(&t, WALL).bounds();

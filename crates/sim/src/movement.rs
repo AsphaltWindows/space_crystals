@@ -17,7 +17,8 @@
 //!   head for, and the turn budget phase 5e reads ([`Turns`]).
 //! - [`collide`]: one unit's move by the rules of `docs/movement.md > 6.3`: lane seeking among the units it has to
 //!   pass (oncoming ones, and idle groups that make way), then the rules after the sweep.
-//! - [`stuck`]: progress, stuck detection and recovery (`docs/movement.md > 6.5`).
+//! - [`stuck`]: progress, stuck detection and recovery (`docs/movement.md > 6.5`); [`creep`]: the creeping turn in
+//!   the plan of a vehicle whose leg starts pressed against terrain or a structure (`docs/movement.md > 6.11`).
 //! - [`yielding`]: an idle unit's sidestep for a blocked unit of its owner (`docs/movement.md > 6.6`).
 //! - [`model`]: the models of the units with momentum, [`drag`] (DragMovement), [`wheeled`]
 //!   (FixedTurnRadiusMovement: the turn by speed on a fixed radius, braking, backing up on the Reverse order, the
@@ -46,6 +47,7 @@
 mod air;
 mod approach;
 mod collide;
+mod creep;
 mod crush;
 mod doorway;
 mod drag;
@@ -637,11 +639,6 @@ pub(crate) fn step(
                 turned = turned.min(math::wrap_angle(o.facing - facing).abs());
                 let mover = o.mover.as_mut().expect("units have movers");
                 mover.momentum = Vec2::ZERO;
-                // Cut by terrain or a structure, its heading coming round is progress, as a turn cut in its move is
-                // (`stuck::came_round`); the stuck rules see it from the next tick on.
-                if turn.blocker.is_none() {
-                    stuck::came_round(o.pos, o.facing, mover, tick);
-                }
             }
         }
         if failed {

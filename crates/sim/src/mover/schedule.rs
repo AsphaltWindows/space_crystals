@@ -70,7 +70,7 @@ impl Mover {
             self.leg_start = from;
             self.rejoin = None;
             self.best_remaining = f32::MAX;
-            self.best_bearing = None;
+            self.best_turn = None;
             self.blocked_ticks = 0;
             // The detour is the unit's way round now: a contact step it was taking ends, and so does a way its
             // behaviour handed it (`Mover::way`), as the path is no longer that way.
@@ -81,7 +81,8 @@ impl Mover {
     }
 
     /// `systems/controls/command_behaviors.md > MovingToLocation > Failure`: whether the unit is
-    /// **stuck** in `tick`: `Movement::stuck_ticks` have passed without it getting any closer.
+    /// **stuck** in `tick`: `Movement::stuck_ticks` have passed without it advancing along its plan
+    /// (`docs/movement.md > 6.5`).
     pub fn is_stuck(&self, tick: Tick) -> bool {
         let tuning = &rules().tuning.movement;
         tick.saturating_sub(self.last_progress) >= tuning.stuck_ticks

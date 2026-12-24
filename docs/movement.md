@@ -336,8 +336,10 @@ target it steers straight at it with no path.
 blocked, that is right at its wall, within proximity. Of the points equally near its centre (the middles of a square
 structure's sides), the one nearest where the path starts (`nav::reachable_point_from`): the unit makes for the side
 that faces it. A box over a tile wide, whose point 6.4 doesn't make exact, makes for the centre of the tile whose
-centre is nearest the object's, of those as near the one nearest where its path starts: it too makes for the side
-that faces it. `planned_target` notes where the object's centre was. The unit
+centre is nearest the point of the object's shape nearest where its path starts (`Shape::nearest_point`), of those as
+near the one nearest where its path starts: it makes for the part of the object nearest it, a long building's short
+side too, though the middles of the long sides lie nearer the centre. `planned_target` notes where the object's centre
+was. The unit
 has `Arrived` when the gap between its shape and the object's is within the goal's `reach` (checked before it
 moves); at the end of its path if the object is still where the path was planned to (the nearest point it can
 reach); or by rule 1 of 6.5. At the end of a path to an object that has moved on, it plans
@@ -699,17 +701,18 @@ order (Move to a point, AttackMove, Patrol) to more than one unit gives each uni
   see plans alone (5.5).
 - The box has no size limit (TBD in the design): a widely scattered selection mostly converges.
 
-**6.5 Stuck detection and recovery.** Progress = remaining path length to the goal. `last_progress` updates when it
-beats `best_remaining` by half a step. Following a slower unit is progress. While terrain or a structure (no unit)
-cuts the turn of a unit whose Silhouette turns (`World::turn`, the vehicles' drives, the post-move check of a
-DragMovement turn), its heading coming round toward its next waypoint is progress as well (`stuck::came_round`;
-Placeholder, not in the design: the heading's part in the clock): pressed against what cut it, the unit turns at its
-creep, and a turn round can take longer than the clock. The smallest angle between its heading and that waypoint's
-bearing is kept best-so-far (`Mover::best_bearing`, measured afresh on a new path and toward a new waypoint, a first
-measure being no progress); beating it by 1e-4 rad (above rounding) sets the clock on, so a unit that turns back and
-forth still runs out its clock. Against units the distance clock alone runs: a jam of vehicles, which never yield to
-each other, re-routes and gives up. The post-move check comes after the stuck rules, which see its gain from the next
-tick on. Towards an object that is moving (a unit that moved this tick or the last), progress is moving forward at all:
+**6.5 Stuck detection and recovery.** Progress is measured against the unit's plan
+(`systems/controls/command_behaviors.md > MovingToLocation > Failure`): advancing along it, or completing a step of
+it. Advancing is the remaining length along the planned path beating `best_remaining`, the best so far, by half the
+step the plan expects where the unit is: on a planned creep (6.11, 6.12; `Mover::creep_end`) the creep's step,
+elsewhere the unit's. A planned turn in place, a tracked unit's spin at rest on its path (6.12) or a planned creep, is
+a step of the plan: its heading coming round toward the heading the plan gives is progress, the least angle between
+them kept best-so-far (`Mover::best_turn`, measured afresh on a new path and toward another waypoint, a first measure
+being no progress) and beaten by half the turn the plan expects in a tick (`stuck::turn_gained`), so a unit that turns
+back and forth gains nothing and runs out its clock. Only its plan's own steps count: a turn it didn't foresee, a
+creep the unit meets on its way, is no progress, and a jam of vehicles, which never yield to each other, is stuck,
+re-routes and gives up (a repath plans the creep from where the unit stands, 6.11). Following a slower unit is
+progress. Towards an object that is moving (a unit that moved this tick or the last), progress is moving forward at all:
 the object may be as fast as the unit, and the path is re-aimed as it moves, so its length says nothing; towards an
 object at rest it is the remaining path length, measured afresh from when it came to rest. A unit is **stuck** after
 `Movement::stuck_ticks` = 1.5 s (48 ticks) without it. Then, in order:
@@ -1067,8 +1070,9 @@ stuck clock are the shared ones.
      a wall it pivots about the corner that touches it. Where no back-off frees the whole turn, the largest part one
      frees is made, within a 32nd, the rest dropped; a turn none frees at all stays cut. The back-off is the turn's
      correction, not travel: the unit makes its tick's move from where it leaves it, the move's blocked part dropped
-     (invariant I3 allows the correction on top of the step). While terrain or a structure cuts its turn, its heading
-     coming round toward its next waypoint is progress (6.5).
+     (invariant I3 allows the correction on top of the step). Pressed so where a leg begins, the unit has the creep
+     in its plan (the planned creep, below), and following it is progress; a creep its plan didn't foresee is none
+     (6.5).
 - **Numbers that follow**: from rest 0.28, 0.56 … 9 su a tick, full speed (288 su/s) in the 32nd tick; a Stop at full
   speed brakes by 0.47 su a tick and is at rest in its 20th tick, 81.9 su on (counted with the tick at full speed the
   braking distance is 90.9 su, below); a 90° turn at full speed follows its 72 su circle within 2 su
@@ -1098,9 +1102,25 @@ stuck clock are the shared ones.
   turn passes too (not on a way a behaviour handed it): it heads for the first waypoint beyond, and its arc's waypoints
   replace that one as well, so that a double corner closer than the circle (a bend round a cliff's foot) is one turn.
   Onto a leg handed it, the arc is the circle's from where it stands; none where the leg's waypoint lies inside
-  the circle (the forward loop). The waypoints lie on the circle; a waypoint of a turn counts as inside the circle only
-  when inside it by more than `Movement::turn_margin_su` (0.5 su, `Wheeled::inside`), so that a rounding never has
-  the unit pass one by and steer straight on.
+  the circle (the forward loop). At rest, such a waypoint, not the goal, which the steering passes as it sets off, is
+  passed first, and the arc is onto the leg after it, the one it drives (`follow`). The waypoints lie on the circle; a
+  waypoint of a turn counts as inside the circle only when inside it by more than `Movement::turn_margin_su` (0.5 su,
+  `Wheeled::inside`), so that a rounding never has the unit pass one by and steer straight on.
+- **The planned creep** (`movement::creep`; `systems/controls/command_behaviors.md > MovingToLocation > Failure`): a
+  unit at rest whose leg begins pressed, the arc onto it not clear of the tiles (`turns::first`, `turns::arc_clear`;
+  the arc itself, not only the line on from its end, which the steering meets as on any leg), forward and out of no
+  doorway, has its creep in its plan. The planner runs the creep (Blocked, above) tick by tick
+  on the tiles alone, the structures' among them: at the un-sticking creep's speed (the Seeker 0.5625 su a tick),
+  pressed or free, turning by that over its radius, backing off where its turn is cut, never backwards. It puts a
+  waypoint each creep step of it and one where it ends, where the rest of the turn is clear of the tiles from where it
+  got to, then the rest of the turn and the leg as above. None where a tick gets nowhere, or where no end comes
+  within a whole turn: the leg stays as it is. Counted apart, beside the turn waypoints (`TurnWaypoints::creep`). On
+  the creep the unit steers for the waypoint its turn ends on, as the planner did, no faster than the creep's step, and
+  passes the creep's waypoints as it gets to them; where the rest of its turn is clear, the rest is planned again from
+  where it stands (`creep::follow`). Following it is progress at the creep's step (6.5), so a unit that follows its
+  plan never falls behind it: the Seeker facing 24° north of west, a corner against a building's side, and sent east,
+  a forward turn of 156° that the building cuts, creeps 114° round in 255 ticks (8 s), where the rest of its turn is
+  clear, and drives off, never stuck (`tests/vehicles/creep.rs`).
 - **The Reverse order** (`systems/controls/commands.md > Reverse`, W; `systems/controls/command_behaviors.md >
   ReversingToLocation`): `OrderKind::Reverse(point)`, a Move to a point that backs up (`Mover::reverses`, hashed only
   while set): the leg drives tail first at ReverseMaxSpeed and ReverseAcceleration, turning by `|speed| / r` too, and a
@@ -1178,7 +1198,10 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
     it has or braking towards its corner choice for the turn (`Tracked::arc`); waypoints along that arc replace the
     corner's. On them it goes no faster (`Tracked::keeps`): braking on to its choice it turns tighter, inside the arc,
     never wider, as the law's radius grows with the speed. None for a stop and spin, nor from rest, and onto a leg
-    handed it the same from where it stands.
+    handed it the same from where it stands. From rest, its spin cut by what it is pressed against where a leg
+    begins, it has 6.11's planned creep: its spin at rest backing off by its creep (the Hand of Heaven 0.25 su a
+    tick), turning as its cut spin does, by about that over its reach (its Silhouette's half diagonal) in a tick, up
+    to where the rest of its spin is clear or its corner choice drives off on an arc.
   - **A right-angled bend of a corridor two tiles wide** is taken slower than 64 su/s on its arc, not by a stop and spin
     (`tests/tracked/corners.rs`): the soonest speed's arc fits there, and it never touches a wall. A stop and
     spin is the choice only where no arc fits, or from rest. Rugged terrain is impassable to it (`NavClass::Ground`):
@@ -1199,10 +1222,11 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
     makes its tick's move from where it leaves it. A spin that backing off doesn't free takes the rules' step as far as
     its Silhouette lies free where the spin stopped; with none it stops at contact (`tests/tracked/spin.rs`: a spin a
     wall blocks stops at contact, steps off the wall in the same tick, spins on and arrives).
-  - **A spin is no progress**: the unit stands, Turning, and its stuck clock runs and the stuck rules see it
-    (`stuck::after_move`), as they see a blocked unit: a spin cut and made again tick after tick would otherwise be
-    a unit that never got on and never gave up. A turn that terrain or a structure cuts is progress only as its heading
-    comes round toward its next waypoint, best-so-far (6.5), so such a spin still runs out its clock.
+  - **A spin at rest on its path is a step of its plan** (6.5): the unit stands, Turning, and its heading coming round
+    toward the waypoint it spins for is progress, best-so-far, by half its spin's turn in a tick (`Mover::best_turn`).
+    The stuck rules see it (`stuck::after_move`), as they see a blocked unit: a spin cut and made again tick after
+    tick gains nothing on its best and runs out its clock, where it would otherwise be a unit that never got on and
+    never gave up.
 - **The contact step** is taken as it is, sideways, its facing kept and no speed carried. A turned
   Silhouette's goes straight along the face it met (6.3): a Hand of Heaven turned 30° steps 40 su, its width, square
   to its heading (`tests/tracked/contact.rs`); where the face lies oblique to its heading the step is the shape's

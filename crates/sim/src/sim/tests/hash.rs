@@ -209,13 +209,14 @@ fn state_hash_covers_every_field() {
         ("strayed", |s| mover(s, 3).strayed = true),
         ("turn_end", |s| mover(s, 3).turn_end = 2),
         ("turn_onto", |s| mover(s, 3).turn_onto = true),
+        ("creep_end", |s| mover(s, 3).creep_end = 1),
         ("rejoin", |s| {
             mover(s, 3).rejoin = Some(crate::mover::Rejoin {
                 point: Vec2::ONE,
                 left: vec![Vec2::ZERO],
             });
         }),
-        ("best_bearing", |s| mover(s, 3).best_bearing = Some((1, 0.5))),
+        ("best_turn", |s| mover(s, 3).best_turn = Some((1, 0.5))),
         ("blocked_ticks", |s| mover(s, 3).blocked_ticks += 1),
         ("avoid_side", |s| mover(s, 3).avoid_side = crate::mover::Side::Left),
         ("avoid_until", |s| mover(s, 3).avoid_until += 1),

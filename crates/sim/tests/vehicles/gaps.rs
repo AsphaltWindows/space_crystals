@@ -200,7 +200,9 @@ fn the_bike_and_the_lancer_turn_into_a_one_tile_gap_round_a_right_angle() {
 
 /// The Raptor and the Seeker turn into the gap round a right angle ([`round_a_right_angle`]).
 #[test]
-#[ignore = "pressed on the gap's corner, they rejoin and then take new paths for the deviation (`systems/controls/command_behaviors.md > MovingToLocation > Algorithm`), back to the corner, while their cut turns slide them east along the building: at the bound they stand 50 to 90 su east of the gap"]
+#[ignore = "pressed on the gap's corner, each creeps round as its plan's creep goes (`docs/movement.md > 6.11`), never \
+            stuck, and the creep's turn slides it east along the building: at the bound they stand 50 to 90 su east of \
+            the gap"]
 fn the_raptor_and_the_seeker_turn_into_a_one_tile_gap_round_a_right_angle() {
     let bounds = [VEHICLES[1], VEHICLES[2]].map(|(kind, top)| (kind, bound(ROUND, top)));
     round_a_right_angle(&bounds);

@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-405 marks.
+402 marks.
 
 ## GDO (6)
 
@@ -171,16 +171,13 @@ data files). Regenerate it before a playtest:
 - A blocked spot moves its illusion to the nearest free one: where it fits by the rule of every unit put on the map (`Sim::check_unit_fits_facing`: on the map, its box clear of blocked tiles, of blocking footprints and of the units of its layer, its parent and the illusions placed before it among them), the first free point of the rings round the spot, from the nearest out, each ring's points from the one straight on from the Disciple round both ways in turn. Placeholder (not in the design: how finely and how far it looks, which of two spots as near it takes, and what becomes of an illusion with no free spot near): the rings `Spells::mirage_search_step_su` apart out to `Spells::mirage_search_radius_gu`, and an illusion with no free spot within them isn't made. (`crates/sim/src/mirage.rs`)
 - It starts idle. Placeholder (not in the design: what else of its parent's it has): nothing more. (`crates/sim/src/mirage.rs`)
 
-### Movement (39)
+### Movement (36)
 
 - **Q0192** It turns toward the point by at most its turn at its speed (MaxCentripetalAcceleration / v), but for a point inside the circle it flies turning its most at that speed (`circles`), which it would circle for ever, that the tick's turn can't bring ahead of it: it flies straight on until it can turn onto it, round again if it overflew it. Placeholder (Q0192 point 2), the designer's. (`crates/sim/src/movement/approach.rs`)
 - One tick of a Glider's landing along a runway (`Mover::touchdown`), its landing's frames `descent`: it holds as on any spot (`hold`), where its touch-down has it, slowing from where its landing began to its spot as from IdleSpeed to rest at an even rate (the distance left as the square of the share of its frames left), and on its spot once it is down. Placeholder (not in the design: how it slows along the runway). (`crates/sim/src/movement/approach.rs`)
 - Without a goal such a unit drifts, its velocity kept by the drag alone, `v ← v × (1 − DragRatio)`, and Placeholder (not in the design: how a unit braking by drag alone comes to rest): it holds still once a frame's thrust at the design's 16 frames a second takes all its drag leaves (the HoverCraft; `Drag::braking`), so as soon a second at any rate of ticks. (`crates/sim/src/movement/drag.rs`)
 - `ARRIVED_WITHIN = 0.001`: How near its goal a unit that no step lands on has arrived, in su: rounding only. Placeholder (not in the design: arrivals land on the goal; this is float noise). (`crates/sim/src/movement/follow.rs`)
 - `BESIDE_GOAL_WITHIN = 1.0`: How near its goal a vehicle whose Silhouette turns, its step sliding along tiles, has arrived, in su. Placeholder (not in the design: a path ends where the unit's Silhouette, unturned, fits; turned a few degrees off square against a wall, it stays short by a fraction of a su). (`crates/sim/src/movement/follow.rs`)
-- `SCRAPE_GAIN = 0.001`: What a unit scraping along tiles must gain on its best remaining length for that to be progress, in su: above rounding only. Placeholder (not in the design: the design counts any approach; this keeps float noise out). (`crates/sim/src/movement/stuck.rs`)
-- `BEARING_GAIN = 1e-4`: What the heading of a unit whose turn terrain or a structure cut must gain on its best bearing (`came_round`) for that to be progress, radians: above rounding only. Placeholder (not in the design: the design counts any approach; this keeps float noise out). (`crates/sim/src/movement/stuck.rs`)
-- Not where a unit cut it: against units the distance clock alone runs, so a jam of vehicles, which never yield to each other, looks for another route and gives up. Placeholder (not in the design: the heading's part in the clock). (`crates/sim/src/movement/stuck.rs`)
 - Past the point (`movement::follow` moves `next` on), a unit within the tolerance of its planned route has rejoined it; one still off it passed over the point (a wheeled unit's waypoint inside its turning circle, which no turn reaches) and heads for its next waypoint as planned, choosing no other point on that leg: more than `Movement::deviation_repath_gu` off its planned route, or terrain or a structure across the line from its centre to that waypoint, it plans a new path. Placeholder (not in the design: a rejoin point the unit can't reach; choosing again would choose another it can't reach, over and over, while its turn takes it off its leg). (`crates/sim/src/paths/checks.rs`)
 - `stagger = secs(0.25)`: `docs/movement.md > 5.6`: a unit runs its staggered checks in the ticks where `(tick + id) % stagger == 0`. Placeholder (not in the design): the movement implementation's; a quarter of the units check in each tick, and each unit four times a second. (`crates/sim/src/tuning/movement.rs`)
 - `jammed_ticks = secs(0.75) as u16`: `docs/movement.md > 6.3`: a unit that found no way forward for this many ticks in a row counts as stationary for the others. Placeholder (not in the design): the movement implementation's, three quarters of a second. (`crates/sim/src/tuning/movement.rs`)

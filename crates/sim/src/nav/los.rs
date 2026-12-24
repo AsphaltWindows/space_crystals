@@ -197,21 +197,37 @@ pub fn reachable_point(grid: &NavGrid, component: u32, half: Vec2, goal: Vec2) -
 /// [`reachable_point`] for a unit at `unit` heading for an object centred on `goal` (`docs/movement.md > 5.6`, Object
 /// goals): of the points equally near `goal`, the one nearest `unit`, then by tile index, so that it makes for the
 /// side of a square structure that faces it. A box over a tile wide, `goal`'s tile off its component, gets the centre
-/// of the component's tile whose centre is nearest `goal`, ties alike ([`nearest_centre`]): so it too makes for the
-/// side that faces it.
-pub fn reachable_point_from(grid: &NavGrid, component: u32, half: Vec2, goal: Vec2, unit: Vec2) -> Option<Vec2> {
-    nearest_standable(grid, component, half, goal, Some(unit))
+/// of the component's tile whose centre is nearest `aim`, the point of the object's shape nearest `unit`, ties alike
+/// ([`nearest_centre`]): so it makes for the part of the object nearest it, a long building's short side too.
+pub fn reachable_point_from(
+    grid: &NavGrid,
+    component: u32,
+    half: Vec2,
+    goal: Vec2,
+    unit: Vec2,
+    aim: Vec2,
+) -> Option<Vec2> {
+    nearest_standable(grid, component, half, goal, Some((unit, aim)))
 }
 
-/// [`reachable_point`], its ties going to the point nearest `unit` first when it is given.
-fn nearest_standable(grid: &NavGrid, component: u32, half: Vec2, goal: Vec2, unit: Option<Vec2>) -> Option<Vec2> {
+/// [`reachable_point`], its ties going to the point nearest `unit` first when it is given, with `aim`
+/// ([`reachable_point_from`]).
+fn nearest_standable(
+    grid: &NavGrid,
+    component: u32,
+    half: Vec2,
+    goal: Vec2,
+    unit: Option<(Vec2, Vec2)>,
+) -> Option<Vec2> {
     if component == 0 || component > grid.component_count() || !goal.is_finite() {
         return None;
     }
     let from = grid.clamp(grid.tile_of(goal));
     if half.x > SU_PER_GU / 2.0 || half.y > SU_PER_GU / 2.0 {
         let tile = match unit {
-            Some(unit) if grid.component(from) != Some(component) => nearest_centre(grid, component, from, goal, unit)?,
+            Some((unit, aim)) if grid.component(from) != Some(component) => {
+                nearest_centre(grid, component, grid.clamp(grid.tile_of(aim)), aim, unit)?
+            }
             _ => grid.nearest_in_component(component, from)?,
         };
         return Some(if tile == from {
@@ -230,7 +246,7 @@ fn nearest_standable(grid: &NavGrid, component: u32, half: Vec2, goal: Vec2, uni
         let p = clamp_to_clear(grid, half, tile, goal);
         let candidate = (
             p.distance_squared(goal),
-            unit.map_or(0.0, |u| p.distance_squared(u)),
+            unit.map_or(0.0, |(u, _)| p.distance_squared(u)),
             index,
             p,
         );
@@ -271,11 +287,11 @@ fn nearest_standable(grid: &NavGrid, component: u32, half: Vec2, goal: Vec2, uni
     best.map(|(.., p)| p)
 }
 
-/// The tile of `component` whose centre is nearest `goal`, of the centres as near the one nearest `unit`, then by tile
-/// index ([`reachable_point_from`]'s box over a tile wide), in rings of tiles outward from `goal`'s tile `from`. The
+/// The tile of `component` whose centre is nearest `aim`, of the centres as near the one nearest `unit`, then by tile
+/// index ([`reachable_point_from`]'s box over a tile wide), in rings of tiles outward from `aim`'s tile `from`. The
 /// rings stop once no tile further out can have a centre as near.
-fn nearest_centre(grid: &NavGrid, component: u32, from: TilePos, goal: Vec2, unit: Vec2) -> Option<TilePos> {
-    // (squared distance of its centre to `goal`, squared distance of its centre to `unit`, tile index, tile) of the
+fn nearest_centre(grid: &NavGrid, component: u32, from: TilePos, aim: Vec2, unit: Vec2) -> Option<TilePos> {
+    // (squared distance of its centre to `aim`, squared distance of its centre to `unit`, tile index, tile) of the
     // best tile so far.
     let mut best: Option<(f32, f32, u32, TilePos)> = None;
     let visit = |best: &mut Option<(f32, f32, u32, TilePos)>, x: i32, y: i32| {
@@ -284,12 +300,7 @@ fn nearest_centre(grid: &NavGrid, component: u32, from: TilePos, goal: Vec2, uni
             return;
         };
         let centre = grid.center(tile);
-        let candidate = (
-            centre.distance_squared(goal),
-            centre.distance_squared(unit),
-            index,
-            tile,
-        );
+        let candidate = (centre.distance_squared(aim), centre.distance_squared(unit), index, tile);
         let better = |b: &(f32, f32, u32, TilePos)| {
             (candidate.0.total_cmp(&b.0))
                 .then(candidate.1.total_cmp(&b.1))

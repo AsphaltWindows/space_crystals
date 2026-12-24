@@ -220,8 +220,15 @@ impl Tracked {
         (at, turned.blocker)
     }
 
+    /// The most a spin at rest cut short backs off by in a tick (module docs): the un-sticking creep's speed
+    /// (`super::creep_speed`), no more than MaxSpeed; the step of its creep round what it is pressed against
+    /// (`super::creep`).
+    pub(super) fn creep(&self) -> f32 {
+        super::creep_speed(self.accel).min(self.top)
+    }
+
     /// The unit vector the leg drives along, for a unit facing `facing`: ahead, or behind it backing up.
-    fn travel(&self, facing: f32) -> Vec2 {
+    pub(super) fn travel(&self, facing: f32) -> Vec2 {
         let ahead = math::facing_vector(facing);
         if self.reverses { -ahead } else { ahead }
     }

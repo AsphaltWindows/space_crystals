@@ -70,9 +70,12 @@ pub struct TurnWaypoints {
     /// Turns from the way the unit faces onto a leg handed it, given waypoints along their arc.
     pub first: [u32; MOVEMENT_MODELS.len()],
     /// Turns from the way the unit faces onto a leg its steering cut short, from where it stands to a waypoint past
-    /// others (`paths::checks::staggered_check`), given waypoints along their arc: no leg handed it
-    /// (`movement::turns::handed`).
+    /// others (`paths::checks::staggered_check`, or past those inside a wheeled unit's turning circle as it sets off,
+    /// `movement::follow`), given waypoints along their arc: no leg handed it (`movement::turns::handed`).
     pub cut: [u32; MOVEMENT_MODELS.len()],
+    /// Turns onto a leg that begins pressed against terrain or a structure, given the waypoints of a creep round it
+    /// before those of the rest of the turn (`movement::creep`).
+    pub creep: [u32; MOVEMENT_MODELS.len()],
 }
 
 /// The movement models in the order of [`Deviations`]: each at its index as a number.

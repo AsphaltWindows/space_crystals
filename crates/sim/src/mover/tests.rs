@@ -235,13 +235,13 @@ fn a_new_path_measures_afresh_but_the_stuck_clock_runs_on() {
     let mut mover = Mover::default();
     mover.go_to(MoveGoal::Point(Vec2::X), None, 1);
     mover.best_remaining = 3.0;
-    mover.best_bearing = Some((1, 0.5));
+    mover.best_turn = Some((1, 0.5));
     mover.blocked_ticks = JAMMED_TICKS;
     mover.locomotion = Locomotion::Moving;
     assert!(mover.is_stationary());
     mover.follow(vec![Vec2::ZERO, Vec2::X], Vec2::X, 2);
     assert_eq!(
-        (mover.best_remaining, mover.best_bearing, mover.last_progress),
+        (mover.best_remaining, mover.best_turn, mover.last_progress),
         (f32::MAX, None, 1)
     );
     assert!(!mover.is_stationary());
@@ -258,7 +258,7 @@ fn a_detour_goes_in_front_of_the_path_and_counts_like_a_repath() {
     mover.go_to(MoveGoal::Point(v(400.0, 0.0)), None, 10);
     mover.follow(vec![v(0.0, 0.0), v(200.0, 0.0), v(400.0, 0.0)], v(400.0, 0.0), 0);
     let at = v(100.0, 0.0);
-    mover.best_bearing = Some((1, 0.5));
+    mover.best_turn = Some((1, 0.5));
     // The wait before a leg's first attempt is 16 ticks.
     assert!(!mover.go_round(at, &[v(100.0, 30.0)], 25, false));
     assert!(mover.go_round(at, &[v(100.0, 30.0), v(150.0, 30.0)], 26, false));
@@ -270,7 +270,7 @@ fn a_detour_goes_in_front_of_the_path_and_counts_like_a_repath() {
     assert_eq!((mover.repaths_left, mover.last_repath), (MAX_REPATHS - 1, 26));
     assert_eq!(mover.path_state, PathState::Ready, "no path is asked for");
     assert_eq!(
-        (mover.best_remaining, mover.best_bearing),
+        (mover.best_remaining, mover.best_turn),
         (f32::MAX, None),
         "progress is measured afresh"
     );
@@ -335,4 +335,23 @@ fn an_unfold_holds_the_unit_after_its_rise() {
     }
     assert!(!phantom.rises(), "the 16th tick");
     assert_eq!(phantom.rise, None);
+}
+
+/// A creeping turn's waypoints are the first of its turn's (`Mover::creep_end`): as a turn onto a leg they stand in for
+/// none of the path's planned waypoints, and they end with the turn, and with every new path.
+#[test]
+fn a_creeping_turn_ends_with_its_turn() {
+    let v = Vec2::new;
+    let goal = v(400.0, 0.0);
+    let mut mover = Mover::default();
+    mover.go_to(MoveGoal::Point(goal), None, 0);
+    let path = vec![v(0.0, 0.0), v(1.0, 0.0), v(2.0, 1.0), v(30.0, 20.0), goal];
+    mover.follow(path.clone(), goal, 0);
+    (mover.creep_end, mover.turn_end, mover.turn_onto) = (3, 4, true);
+    assert_eq!(mover.planned_left(), 1, "the goal alone");
+    mover.end_turn();
+    assert_eq!((mover.creep_end, mover.turn_end, mover.turn_onto), (0, 0, false));
+    (mover.creep_end, mover.turn_end, mover.best_turn) = (3, 4, Some((4, 1.0)));
+    mover.follow(path, goal, 0);
+    assert_eq!((mover.creep_end, mover.turn_end, mover.best_turn), (0, 0, None));
 }

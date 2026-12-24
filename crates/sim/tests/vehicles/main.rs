@@ -13,9 +13,12 @@
 //! - `scrape`: wedged between two walls it scrapes free; a sweep of the ground vehicles against walls and corners;
 //! - `gaps`: the light vehicles through a gap one tile wide between two buildings, straight at it, and the Bike and the
 //!   Lancer round a right-angle turn;
+//! - `creep`: pressed along a building's side, the creeping turn its plan begins with, never stuck; two jammed nose to
+//!   tail, stuck and giving up by the schedule;
 //! - `crowds`: eight Seekers through a field of idle own infantry, which steps aside, and an idle Seeker that stays
 //!   put when infantry bumps it.
 
+mod creep;
 mod crowds;
 mod gaps;
 mod reverse;
