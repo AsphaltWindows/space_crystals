@@ -166,6 +166,8 @@ The modifier is a **multiplier on damage after armor is applied** (it does not c
 | Sides: the two 90° arcs between front and rear | × 1.0 |
 | Rear: within ±45° of directly behind (90° arc) | × 1.25 |
 
+**A blast centred on the unit** (user, 2026-12-24): when an AoE's centre is exactly at the unit's centre, there is no direction to measure, so it counts as **side-on (× 1.0)**.
+
 Order of application: armor → directional multiplier → MinimumDamage.
 
 ## SingleTargetDamage
