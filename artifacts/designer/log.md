@@ -3398,3 +3398,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0986: Artillery Rig movement (1.5 s up, 0.5 s stop, TW 90 → spin 163°/s).
 - 2026-12-24 0987: TrackWidth = centre line to centre line (user's point).
 - 2026-12-24 0988: Artillery Rig shell 750 over 96 su.
+- 2026-12-24 0989: Artillery Rig 3 s cycle; 350 SC + 5 Supplies.
