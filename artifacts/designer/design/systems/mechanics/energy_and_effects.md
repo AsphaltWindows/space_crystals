@@ -57,6 +57,7 @@ Pressed, the player left-clicks a point (in vision, if the doc says so); the are
 - **Parameters**: the pool (size, starting full or not, how it refills, e.g. only inside a network with a given service; or the caster's own **energy pool**); drain per second **per toggle on** (several toggles may share one pool), or **by how much is laid** for a trail (the Shadebringer: a refresh every frame plus the distance moved; user, 2026-12-23); minimum charge to switch on.
 - **On an energy pool, regeneration goes on** (user, 2026-12-07; Q0240): while a drain toggle is on, the pool still regenerates at its normal rate; the net change is regeneration minus drain.
 - **An empty pool switches its toggles off**; they can't be switched on until it has some charge again.
+- **Suppress freezes toggles** (user, 2026-12-24; Q0337): a suppressed unit can't switch its toggles on **or off** until Suppress ends (an empty pool still switches them off).
 - A unit may have **several toggles on at once**, each draining.
 - The unit's doc says what else switches them off (e.g. entering a network).
 
@@ -73,7 +74,7 @@ Pressed, the player left-clicks a point (in vision, if the doc says so); the are
 - **A buff never changes how a unit behaves** (user, 2026-11-27; Q0187/Q0190): e.g. extra sight widens vision only, not target scans (which use the unbuffed acquisition reach: systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle).
 - **Buff marks** (user, 2026-11-27; Q0145): a buffed unit shows a small mark beside its HP bar to **every player who sees it**, enemies included.
 - **Copies** (Q0188): a copy of a unit (e.g. a Disciple's illusion) gets the original's timed effects for the time each has left.
-- **Debuffs** take the same rules (e.g. Suppress: affected units can't make **weapon attacks** and **can't cast abilities** for its duration, and a **channel** in progress **ends** (other running effects carry on) (user, 2026-12-23; was: only abilities that use a weapon); factions/cults/units/prayer_mobile.md > Abilities).
+- **Debuffs** take the same rules (e.g. Suppress: affected units can't make **weapon attacks** and **can't cast abilities** for its duration, and a **channel** in progress **ends** (other running effects carry on) (user, 2026-12-23; was: only abilities that use a weapon); factions/cults/units/prayer_mobile.md > Abilities). Under Suppress (user, 2026-12-24; Q0337): mode switches are still allowed (they aren't casts); drain toggles can't be switched **on or off**; illusions still mirror their parent's Shroud.
 - **Services** that apply an effect on leaving (e.g. the Syndicate Null Chamber's exit buff, Insight) give it at the moment the unit leaves, with the full duration; leaving again refreshes it.
 
 ## Ground fields
