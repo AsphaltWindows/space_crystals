@@ -42,7 +42,7 @@ Two parts (a turreted vehicle: 32 facings each).
 - **Thrusters** (the user, 2026-12-24: "1 section for each corner that bends around it and then one along the longer sides. The corner sections should cover the shorter sides entirely. So 6 segments total"): violet hover-thruster glow round the platform's lower edge in 6 long segments with short dark gaps:
   - four corner segments, each an L round one corner. The two front ones cover the whole front edge up to the slit; the two rear ones cover the whole back edge, meeting at a short gap on the centre line;
   - one segment along the middle of each long side.
-  - This replaces the views' 10.
+  - Concept backfill WA1h3f and views WAV3 approved 2026-12-24 (`art/approved/warden/concept/WA1h3f/`, `views/WAV3/`); they replace WA1h3's and WAV2's segments.
 - **Front slit**: a plain dark cut at the front, down the centre line, with no glow.
 - **Pilot's canopy**: slightly forward of the centre (design), a faceted violet crystal, never a dome. The pilot is seen through it as a dark silhouette.
 - **Markings**: a blue diamond on each side of the pilot's canopy, and blue chevrons on both rear corners.
