@@ -168,10 +168,10 @@ fn burrowed_by_a_tunnel(map: &str, x: f32, y: f32, more: impl FnOnce(ScenarioBui
 /// Burrowed under a Factory of player 2's, tiles (4, 4) to (6, 6), and given an Enter onto its owner's Tunnel, it
 /// can't surface where it is: it drives off underground toward the Tunnel, surfaces at the first open ground on its
 /// way, well short of the Tunnel, and then drives in. Its route, planned by its width (one tile), runs diagonally off
-/// the Factory's corner through the centres of tiles (6, 6), (7, 7) and (8, 8). At (480, 480), facing south-east, its
-/// bounding box, 42.4 su each way, overlaps the Factory's corner tile, and Surface's check tests the footprints by
-/// that box (`Sim::check_unit_fits_facing`): it surfaces at (544, 544), 271.5 su from where it was burrowed, the next
-/// spot on its route 362 su off and the Tunnel's door 573.
+/// the Factory's corner through the centres of tiles (6, 6), (7, 7) and (8, 8). The centre of tile (6, 6),
+/// (416, 416), is inside the footprint, whose corner is at (448, 448); at (480, 480), facing south-east, its turned
+/// Silhouette is clear of the corner (9.3 su), and Surface's check tests it against the footprints as it lies
+/// (`Sim::check_unit_fits_facing`): it surfaces there, 181 su (128 su each way) from where it was burrowed.
 #[test]
 fn an_enter_under_a_building_surfaces_at_the_first_open_ground_on_the_way_then_drives_in() {
     let transport = id(2);
@@ -191,7 +191,7 @@ fn an_enter_under_a_building_surfaces_at_the_first_open_ground_on_the_way_then_d
     let up = object(&t, transport).pos;
     assert!(driven > 96.0, "it drove off the Factory underground: {up}");
     assert!(
-        up.distance(Vec2::new(544.0, 544.0)) < 1.0,
+        up.distance(Vec2::new(480.0, 480.0)) < 1.0,
         "at the first open ground, not by the Tunnel: {up}"
     );
     step_until(&mut t, 1200, "it drives in", |t| inside(t).contains(&transport));

@@ -100,6 +100,12 @@ impl Shape {
         }
     }
 
+    /// The tiles of `rect`, a blocking footprint, as a rectangle.
+    pub fn tiles(rect: nav::TileRect) -> Self {
+        let half = Vec2::new(rect.w as f32, rect.h as f32) * (SU_PER_GU / 2.0);
+        Self::rect(rect.origin.corner() + half, half)
+    }
+
     /// A point, `at`: a rectangle of no size, as a turret aims at an Attack Ground's location
     /// (`combat::turret::in_arc`).
     pub fn point(at: Vec2) -> Self {

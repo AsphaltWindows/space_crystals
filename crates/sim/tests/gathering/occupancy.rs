@@ -34,7 +34,7 @@ fn of_two_drones_arriving_together_the_lower_id_mines_and_the_other_goes_to_the_
 
 /// `factions/colonists/units/drone.md > Patch Occupancy`
 #[test]
-fn with_no_patch_free_drones_wait_and_the_lowest_id_mines_next() {
+fn with_no_patch_free_drones_wait_and_the_one_that_waited_longest_mines_next() {
     // Patch 1; patch 2, 6 grid units east of it, out of everyone's sight; node 3. Drone 4 comes from the west and
     // arrives last; Drones 5 (south) and 6 (north) arrive together.
     let mut t = flat(16, 10)
@@ -56,11 +56,12 @@ fn with_no_patch_free_drones_wait_and_the_lowest_id_mines_next() {
     );
     let third = run_to(&mut t, 60, "Drone 4 waits too", |t| is_waiting(t, 4));
     assert!(third > first);
-    // The patch frees as the first mining ends, and the lowest id of the Drones waiting claims it in the next tick.
-    assert_eq!(mines_from(&mut t, 4), first + MINING);
-    assert!(is_waiting(&t, 6), "it came first, and waits on");
+    // The patch frees as the first mining ends, and the Drone that has waited longest claims it in the next tick:
+    // Drone 6, which began to wait before Drone 4 did, though Drone 4 has the lower id.
+    assert_eq!(mines_from(&mut t, 6), first + MINING);
+    assert!(is_waiting(&t, 4), "it came last, and waits on");
     assert_eq!(load(&t, 5), LOAD);
-    assert_eq!(mines_from(&mut t, 6), first + 2 * MINING);
+    assert_eq!(mines_from(&mut t, 4), first + 2 * MINING);
     // The patch gives 8 every 2 s, its ceiling (`> Patch Occupancy > Consequence`).
     t.run_until(first + 3 * MINING);
     assert_eq!(remaining(&t, 1), 1500 - 3 * LOAD);

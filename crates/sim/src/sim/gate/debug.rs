@@ -150,8 +150,8 @@ impl Sim {
     /// tiles and blocking footprints and inside the map, and overlaps no other unit of its layer (`moving` is the
     /// unit itself, when it is teleported). Other kinds pass. Its shape and theirs are their Silhouettes as
     /// they lie (`Shape::silhouette`: a teleported unit keeps its facing, a spawned one faces east), tested against
-    /// the tiles as the movement step tests them (`Shape::clear_on`), against this tick's footprints by its bounding
-    /// box.
+    /// the tiles as the movement step tests them (`Shape::clear_on`), and against this tick's footprints and the units
+    /// as it lies, turned (`systems/units.md > Underground Collision`, Surfacing).
     ///
     /// The tiles are its grid's (`paths`, *Which grids*); for a spawn of the first unit of its class,
     /// whose grid the game builds only once it is in (`Sim::apply_command`), the grid it will build, made for the
@@ -214,7 +214,7 @@ impl Sim {
             && self
                 .objects
                 .values()
-                .any(|o| blocking(o, self.nav.nav().rules()).is_some_and(|rect| box_overlaps_rect(pos, half, rect)))
+                .any(|o| blocking(o, self.nav.nav().rules()).is_some_and(|rect| shape.overlaps(&Shape::tiles(rect))))
         {
             return Err(Reject::Blocked);
         }

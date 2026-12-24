@@ -260,7 +260,8 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
     claimed it in this tick (`gather::Claims`, the one thing of 5a that isn't the snapshot, kept for the tick only),
     and, for any other worker, while one waits at it within MiningReach (`World::waited_at`). A worker on its way
     occupies nothing (Drones on their way to it are not counted); one that sets off for a free patch claims it for the
-    tick, so that no other look in that tick picks it too. Of the workers waiting at a patch the lowest id mines it.
+    tick, so that no other look in that tick picks it too. Of the workers waiting at a patch the one whose wait there
+    began first (ties by id) mines it.
   - **Looking round** (`search::search`): among the patches the owner knows (seen or remembered, the
     map's from the start: `World::known_patches_near`, from its records and sight) that no plate it knows of
     covers, within the worker's `WorkerDef::search_radius` (6 GU, a

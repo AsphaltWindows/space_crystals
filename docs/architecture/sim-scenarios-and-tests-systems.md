@@ -205,13 +205,13 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   the drawn form), `tests/commands/riot_shield/` (`groups.rs`: the groups at the press; `target.rs`: its two
   Verifications through the panel and the mouse) and the InfoPanel's Shields line in `hud/info_panel`.
 - **Gathering tests** are `crates/sim/tests/gathering/` (one folder of modules by topic: one Drone's trip, pinned at 81
-  ticks; two Drones arriving together; waiting, the lowest id mining next; an enemy Drone on the patch; Set Drop-off
-  Location in the middle of mining and of a return; depletion and the Drones going on at another patch, or delivering
-  and idling when no patch is left; the Drop Off order and the idling at the node; a lost Egress Node; interrupted
-  mining; every invalid worker command refused and changing nothing; a Drone rallied on a patch; a game replayed and
-  saved in its middle), `gathering_rules/` (one folder: a test per Verification point that `gathering/` doesn't cover,
-  in modules by topic: `ends`, `loads`, `waiting`, `reach`, `knowledge`, `drop_offs`, and `remembered`: a Gather on a
-  patch out of sight, scouted or known from the start, one gone unseen, one placed later and unknown) and
+  ticks; two Drones arriving together; waiting, the Drone that waited longest mining next; an enemy Drone on the patch;
+  Set Drop-off Location in the middle of mining and of a return; depletion and the Drones going on at another patch, or
+  delivering and idling when no patch is left; the Drop Off order and the idling at the node; a lost Egress Node;
+  interrupted mining; every invalid worker command refused and changing nothing; a Drone rallied on a patch; a game
+  replayed and saved in its middle), `gathering_rules/` (one folder: a test per Verification point that `gathering/`
+  doesn't cover, in modules by topic: `ends`, `loads`, `waiting`, `reach`, `knowledge`, `drop_offs`, and `remembered`: a
+  Gather on a patch out of sight, scouted or known from the start, one gone unseen, one placed later and unknown) and
   `gathering_soak.rs` (the four starting Drones for 5 minutes; 24 Drones for 5 minutes, every one delivering at least
   every 30 s, the saturated income, nothing lost; the income growing with the Drones up to saturation; 9 Drones on 3
   patches, once the smallest gridlock, with a steady income; ignored: `saturation_curve`, which prints the measurements)

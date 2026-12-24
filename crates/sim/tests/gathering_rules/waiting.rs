@@ -97,8 +97,8 @@ fn miners(t: &mut TestSim, drones: &[u32], until: Tick) -> Vec<(Tick, u32)> {
     started
 }
 
-/// Of the Drones waiting at a patch as it frees, the lowest id mines next, whenever it came: the same setup replayed
-/// twice gives the same Drone mining next.
+/// Of the Drones waiting at a patch as it frees, the one that began to wait first mines next, ties by id: the same
+/// setup replayed twice gives the same Drone mining next.
 #[test]
 fn the_same_game_twice_gives_the_same_drone_mining_next() {
     // Patch 1, node 2 far to the east; Drone 6 is nearest, then Drones 5 and 4, and Drone 3 comes from farthest.
@@ -119,8 +119,20 @@ fn the_same_game_twice_gives_the_same_drone_mining_next() {
     let twice = miners(&mut second, &[3, 4, 5, 6], 300);
     assert_eq!(once, twice);
     assert_eq!(first.sim().state_hash(), second.sim().state_hash());
-    // The nearest mines first; when the patch frees, all three others wait there, and the lowest id goes next.
+    // The nearest mines first; the three others wait there, and go in the order their waits began, ties by id.
     assert_eq!(once[0].1, 6);
-    assert_eq!(once[1], (once[0].0 + MINING, 3), "{once:?}");
-    assert_eq!(once[2], (once[0].0 + 2 * MINING, 4), "{once:?}");
+    let mut third = game();
+    let began = run_to(&mut third, 300, "the three others wait", |t| {
+        (3..=5).all(|n| is_waiting(t, n))
+    });
+    let mut order: Vec<(Tick, u32)> = (3..=5)
+        .map(|n| match phase(&third, n) {
+            Some(GatherPhase::Waiting { since }) => (since, n),
+            other => panic!("Drone {n} not waiting: {other:?}"),
+        })
+        .collect();
+    order.sort_unstable();
+    assert!(began < once[0].0 + MINING, "all wait before the patch frees");
+    assert_eq!(once[1], (once[0].0 + MINING, order[0].1), "{once:?} {order:?}");
+    assert_eq!(once[2], (once[0].0 + 2 * MINING, order[1].1), "{once:?} {order:?}");
 }

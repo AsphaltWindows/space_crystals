@@ -13,10 +13,10 @@ tunables! {
     /// placeholder: 1 second.
     ///
     /// **One phase for every worker** (the design gives the interval, not its phase): all those waiting look round in
-    /// the same tick, so a patch that freed up meanwhile goes to the lowest id of them, and the others wait on. Counted
-    /// from each worker's own start, they looked round in different ticks, and every one of them that did before the
-    /// first got there went for the same patch: measured on the reference field, that cost 0.5 Space Crystals per
-    /// second with 20 and 24 Drones, and a longer worst gap between deliveries
+    /// the same tick, so a patch that freed up meanwhile goes to the one that has waited longest of them, and the
+    /// others wait on. Counted from each worker's own start, they looked round in different ticks, and every one of
+    /// them that did before the first got there went for the same patch: measured on the reference field, that cost 0.5
+    /// Space Crystals per second with 20 and 24 Drones, and a longer worst gap between deliveries
     /// (`tests/gathering_soak.rs`).
     recheck_ticks: Tick = secs(1.0),
 

@@ -12,24 +12,28 @@
 //!
 //! `saturation_curve` prints the measurements. **With DragMovement** (nothing here is tuned to the design's table,
 //! `factions/gdo/economy.md > Economy Targets (GDO vs Colonists)`), with the Drone's thrust and drag ×1.5 the reference
-//! field gives, dealt out, per second: 6.9 with 4 Drones, 12.7
-//! with 8, 18.8 with 12, 25.3 with 16, 26.1 with 20 and 31.4 with 24 (`factions/colonists/units/drone.md > Patch
-//! Occupancy`: about 25 with 16, 2 per patch, about 26 with 20, and 32 with about 24 working Drones, 3 per patch); sent
-//! by one right-click, 6.9, 12.7, 19.0, 25.4, 25.7 and 27.4. Three findings at the crowded end, for the economy oracle:
-//! - **24 Drones nearly saturate 8 patches**: rows of up to 5 patches with three Drones each are mined without a
-//!   break (4 per second and patch), 6 give 23.7 of 24, 7 give 25.3 of 28 and 8 give 31.4 of 32. Three Drones'
-//!   mining, 96 ticks, covers the end patches' trips of 95.
+//! field gives, dealt out, per second: 7.7 with 4 Drones, 14.3 with 8, 21.7 with 12, 28.7 with 16, 29.3 with 20 and
+//! 32.0 with 24 (`factions/colonists/units/drone.md > Patch Occupancy`: about 25 with 16, 2 per patch, about 26 with
+//! 20, and 32 with about 24 working Drones, 3 per patch); sent by one right-click, 7.7, 14.4, 21.2, 26.1, 29.3 and
+//! 30.9. Four findings at the crowded end, for the economy oracle:
+//! - **24 Drones saturate 8 patches**: rows of 1 to 8 patches with three Drones each are mined without a break (4 per
+//!   second and patch) but for 7, which give 27.6 of 28. Three Drones' mining, 96 ticks, covers the end patches' trips
+//!   of 95.
 //! - **Drones sent on from patch to patch** (`factions/colonists/units/drone.md > Patch Occupancy`): a patch whose
 //!   own Drones are on their way back to it counts as unoccupied, so the patch a Drone is sent to is often taken by
 //!   the time it gets there, and it is sent on again. In the field of 24 the longest a Drone went between two
-//!   deliveries is 393 ticks dealt out and 459 sent by one right-click, within 30 s (480): the figure swings with any
+//!   deliveries is 281 ticks dealt out and 642 sent by one right-click, within 30 s (960): the figure swings with any
 //!   change to the movement or the rules. It is no jam: every Drone moves, and the income is steady.
+//! - **The waiters' order** (`orders::gather`, Waiting): the Drone that has waited longest at a patch takes it as it
+//!   frees. The lowest id first would leave a Drone of the 24 sent by one right-click 1,760 ticks without a delivery
+//!   (642 this way); the incomes differ by at most 1.1 per second, from 18 Drones on (22 dealt out: 30.2, against
+//!   31.2).
 //! - **The waiting Drones' re-check costs income** (`factions/colonists/units/drone.md > Waiting
 //!   and re-checking`: every second, `tuning::gathering::Gathering::recheck_ticks`, a waiting Drone goes to a patch
 //!   that has freed up nearby): the patch it leaves for is usually one whose own Drones are on their way back to it, so
 //!   it chases a patch it often loses, and leaves its own without a Drone waiting. With the re-check switched off the
 //!   curve is up to 0.6 per second higher below 16 Drones and 1.0 to 1.3 with 20 to 24, and the worst gap up to 110
-//!   ticks shorter, so the re-check alone takes it (return to the last mined patch and id order don't). With each
+//!   ticks shorter, so the re-check alone takes it (return to the last mined patch doesn't). With each
 //!   Drone re-checking on its own count rather than all in the same ticks it took
 //!   another 0.5 with 20 and 24 Drones (`tuning::gathering::Gathering::recheck_ticks`).
 //!
@@ -52,8 +56,8 @@ const P1: PlayerId = PlayerId(1);
 const SOAK_TICKS: Tick = secs(300.0);
 /// Income is measured once the field has settled: after the first 50 seconds.
 const SETTLED: Tick = secs(50.0);
-/// The bound for the soak: every Drone delivers at least once every 30 s (module docs, the second finding: 393
-/// ticks measured for 24 Drones dealt out, 459 sent by one right-click).
+/// The bound for the soak: every Drone delivers at least once every 30 s (module docs, the second finding: 281
+/// ticks measured for 24 Drones dealt out, 642 sent by one right-click).
 const DELIVERY_GAP: Tick = secs(30.0);
 
 /// A field: `patches` patches in a row at tiles (8 - patches / 2 .., 3), the Egress Node at tiles (7..9, 6..8), 2
@@ -226,14 +230,15 @@ fn four_drones_gather_for_five_minutes_without_a_hitch() {
 /// income approaches the Economy Targets table, and the soak (§3.3 H): 24 Drones on 8 patches for 5 minutes. No
 /// deadlock: every Drone delivers at least once every 30 s. Sent by one right-click and dealt out over the patches
 /// alike.
-/// - The income is 27.4 Space Crystals per second sent by one right-click and 31.4 dealt out, against the design's 32
-///   per second (`factions/gdo/economy.md > Reference check`; module docs: with the current numbers 24 Drones dealt out
-///   nearly keep 8 patches mined without a break, where before they gave 26).
-/// - Every Drone delivers at least once every 30 s, dealt out as well (module docs, the second finding).
+/// - The income is 30.9 Space Crystals per second sent by one right-click and 32.0 dealt out, against the design's 32
+///   per second (`factions/gdo/economy.md > Reference check`; module docs: 24 Drones dealt out keep 8 patches mined
+///   without a break).
+/// - Every Drone delivers at least once every 30 s, dealt out as well (module docs, the second finding): the Drone
+///   that has waited longest at a patch takes it as it frees (`orders::gather`, Waiting), so none loses every free-up
+///   to those that come back from a look round.
 /// - No Space Crystal is lost or made, every Drone still has its job, no state names an object that is gone, and the
 ///   invariants hold in the crowd (`TestSim`, every tick).
 #[test]
-#[ignore = "fails: 24 Drones sent by one right-click give 31.46 a second, but one goes 1760 ticks without a delivery, over the 30 s asserted"]
 fn the_soak_of_24_drones_keeps_every_drone_delivering() {
     for spread in [false, true] {
         let mut field = Field::reference(24, spread);
@@ -253,7 +258,7 @@ fn the_soak_of_24_drones_keeps_every_drone_delivering() {
 
 /// The saturation curve of the reference field: each Drone adds income, and nowhere does a crowd give less than a
 /// smaller one did (under hard collision the income fell from 10 Drones on, and to nothing with 24). 2 Drones a patch
-/// give at least 23 per second (25.3 measured; ≈25 with 16), and 24 Drones 31 (31.4; module docs).
+/// give at least 23 per second (28.7 measured; ≈25 with 16), and 24 Drones 31 (32.0; module docs).
 #[test]
 fn the_income_of_the_reference_field_grows_with_its_drones_up_to_saturation() {
     let mut last = 0.0;

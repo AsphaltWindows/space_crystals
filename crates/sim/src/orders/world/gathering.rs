@@ -91,12 +91,21 @@ pub(super) struct Gathering {
     /// The patches under a mining structure (a GDO plate), each with the structure's owner,
     /// sorted.
     covered: Vec<(ObjectId, Option<PlayerId>)>,
-    /// The workers waiting at a patch within their MiningReach of it, as `(patch, worker)`, sorted: the patch is
-    /// theirs as soon as it frees.
-    waiting: Vec<(ObjectId, ObjectId)>,
+    /// The workers waiting at a patch within their MiningReach of it, as `(patch, since, worker)`, sorted: the
+    /// patch is theirs as soon as it frees, the one that has waited longest first, ties by id.
+    waiting: Vec<(ObjectId, Tick, ObjectId)>,
 }
 
 impl Gathering {
+    /// Whether a worker other than `me` waits at `patch` and began to wait before `me`, whose wait began in tick
+    /// `since`: earlier, or in the same tick with a lower id (`World::waited_before`).
+    fn waited_before(&self, patch: ObjectId, since: Tick, me: ObjectId) -> bool {
+        let first = self.waiting.partition_point(|&(p, ..)| p < patch);
+        (self.waiting[first..].iter())
+            .take_while(|&&(p, ..)| p == patch)
+            .any(|&(_, other_since, worker)| (other_since, worker) < (since, me))
+    }
+
     pub(super) fn new(objects: &BTreeMap<ObjectId, Object>) -> Self {
         let mut gathering = Self::default();
         // The station of each pick-up under way.
@@ -121,8 +130,8 @@ impl Gathering {
                 .extend(o.extractor.map(|extractor| (extractor.patch, o.owner)));
             match job(o) {
                 Some((patch, GatherPhase::Mining { .. })) => gathering.mined.push(patch),
-                Some((patch, GatherPhase::Waiting { .. })) if within_reach(objects, o, patch) => {
-                    gathering.waiting.push((patch, o.id));
+                Some((patch, GatherPhase::Waiting { since })) if within_reach(objects, o, patch) => {
+                    gathering.waiting.push((patch, since, o.id));
                 }
                 _ => {}
             }
@@ -377,11 +386,19 @@ impl World<'_> {
     /// whether a worker other than `me` waits at `patch` within its MiningReach. Such a worker mines the patch as
     /// soon as it frees, so the patch is occupied for every other worker.
     pub(crate) fn waited_at(&self, patch: ObjectId, me: ObjectId) -> bool {
-        let first = self.gathering.waiting.partition_point(|&(p, _)| p < patch);
+        let first = self.gathering.waiting.partition_point(|&(p, ..)| p < patch);
         self.gathering.waiting[first..]
             .iter()
-            .take_while(|&&(p, _)| p == patch)
-            .any(|&(_, worker)| worker != me)
+            .take_while(|&&(p, ..)| p == patch)
+            .any(|&(_, _, worker)| worker != me)
+    }
+
+    /// `factions/colonists/units/drone.md > Patch Occupancy > Waiting and re-checking`, item 4: whether a worker
+    /// other than `me` waits at `patch` within its MiningReach and began to wait before `me` did (`since` is the
+    /// tick `me`'s wait began), or in the same tick with a lower id. The worker that has waited longest takes the
+    /// patch as it frees; one that left the patch and came back began its wait afresh.
+    pub(crate) fn waited_before(&self, patch: ObjectId, since: Tick, me: ObjectId) -> bool {
+        self.gathering.waited_before(patch, since, me)
     }
 
     /// Per `> Patch Occupancy > A patch it can't reach`: whether `unit` can get to the edge of
@@ -418,5 +435,42 @@ impl World<'_> {
                 !(inside(x, x0, x1) && inside(y, y0, y1)) && grid.component(TilePos::new(x, y)) == Some(component)
             })
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Of the workers waiting at a patch, the one whose wait began first takes it, ties by id; one that left and came
+    /// back began afresh and waits behind those that stayed.
+    #[test]
+    fn the_worker_that_waited_longest_goes_first() {
+        let (patch, other) = (ObjectId(1), ObjectId(2));
+        // Workers 7, 9 and 3 at the patch since ticks 10, 10 and 12; worker 4 at another patch since tick 1.
+        let mut gathering = Gathering {
+            waiting: vec![
+                (patch, 10, ObjectId(7)),
+                (patch, 10, ObjectId(9)),
+                (patch, 12, ObjectId(3)),
+                (other, 1, ObjectId(4)),
+            ],
+            ..Gathering::default()
+        };
+        gathering.waiting.sort_unstable();
+        let behind = |g: &Gathering, me: u32, since: Tick| g.waited_before(patch, since, ObjectId(me));
+        assert!(
+            !behind(&gathering, 7, 10),
+            "the first to begin, the lower id of two that began together"
+        );
+        assert!(behind(&gathering, 9, 10), "behind 7, which began in the same tick");
+        assert!(behind(&gathering, 3, 12), "the lowest id, but it began last");
+        // Worker 7 leaves and comes back in tick 20: its wait begins afresh, behind 9 and 3.
+        gathering.waiting.retain(|&(_, _, w)| w != ObjectId(7));
+        gathering.waiting.push((patch, 20, ObjectId(7)));
+        gathering.waiting.sort_unstable();
+        assert!(!behind(&gathering, 9, 10));
+        assert!(behind(&gathering, 3, 12), "9 is still ahead of it");
+        assert!(behind(&gathering, 7, 20));
     }
 }

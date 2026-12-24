@@ -88,9 +88,14 @@ pub(super) fn wait(
         Site::Station(station) => return wait_at_station(state, unit, def, since, station, world, claims),
         Site::Nowhere => return end(state, unit),
     };
-    // The lowest id of those waiting there mines it as it frees up. Not one out of its owner's sight.
+    // The one that has waited longest of those waiting there (ties by id) mines it as it frees up. Not one out of
+    // its owner's sight.
     let in_reach = unit.shape().gap(&patch.shape) <= def.crystals.pick_up_reach;
-    if in_reach && patch.seen && !taken(world, claims, def, patch.id, unit.id, true) {
+    if in_reach
+        && patch.seen
+        && !taken(world, claims, def, patch.id, unit.id, true)
+        && (def.shares_patches || !world.waited_before(patch.id, since, unit.id))
+    {
         claim(claims, def, patch.id, unit);
         state.enter(GatherPhase::Mining { done: 0, load: None });
         return Flow::Stay;

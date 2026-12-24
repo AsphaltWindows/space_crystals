@@ -55,9 +55,8 @@
 //! accepted and left to the player, who orders an Agent away or moves the Tunnel. No gathering Agent is pushed aside
 //! like an idle unit, Agents never pass through each
 //! other, and gathering has no other unsticking rule. Three layouts are such lock-ups ([`LOCKS`]: six and four Agents
-//! with the patch 1 grid unit to the side, five facing it at 2), and the `ordering_one_agent_away_frees_*` tests are
-//! the
-//! player's way out of each.
+//! with the patch 1 grid unit to the side, five facing it at 2), and the `ordering_*_away_frees_*` tests are the
+//! player's way out of each: one Agent ordered away frees the first two, two Agents the third.
 
 use super::*;
 
@@ -68,6 +67,9 @@ const FREED_WITHIN: Tick = 1_800;
 /// The same for the layout of four Agents to the side. A measure: 805 ticks (25 seconds), pinned with a margin of about
 /// 50%, 1,200 ticks (37.5 seconds).
 const FREED_WITHIN_4: Tick = 1_200;
+/// The same for the layout of five Agents facing the hatch, with two ordered away. A measure: 666 ticks (21 seconds),
+/// pinned with a margin of about 50%, 1,000 ticks (31 seconds).
+const FREED_WITHIN_FACING: Tick = 1_000;
 /// No load delivered for this long, with crystals left, is a lock-up. 30 seconds.
 const LOCKED_FOR: Tick = 30 * TICKS_PER_SECOND;
 /// The income never stops for this long while crystals remain, and no Agent goes this long without delivering. 60
@@ -239,13 +241,13 @@ fn the_income_never_stops_and_no_agent_waits_a_minute_but_in_accepted_layouts() 
 
 /// The player's way out of the lock-up of one of [`LOCKS`]
 /// (`factions/syndicate/units/agent.md > Gathering rules`, Hatch jams): the layout runs until no load has been
-/// delivered for 30 seconds with crystals left, then the Agent nearest the hatch is ordered to the tile `to`, a few
-/// grid units off, clear of the patch and the hatch. Returns the tick of
+/// delivered for 30 seconds with crystals left, then the Agents nearest the hatch are ordered away, one to each of the
+/// tiles `to`, a few grid units off, clear of the patch and the hatch. Returns the tick of
 /// the lock-up and the ticks after the order in which the last of the other Agents delivers again. At every tick of the
 /// run no two Agents' Silhouettes overlap (`systems/units.md > Ground Collision`), and no gathering Agent is asked
-/// aside by the yield for idle units (`Mover::sidestep` stays unset): the Agent ordered away is idle once it arrives,
+/// aside by the yield for idle units (`Mover::sidestep` stays unset): an Agent ordered away is idle once it arrives,
 /// and is left out of that check from the order on.
-fn way_out(layout: Layout, to: TilePos) -> (Tick, Tick) {
+fn way_out(layout: Layout, to: &[TilePos]) -> (Tick, Tick) {
     let (sideways, distance, count) = layout;
     let all = agents(count);
     let mut t = if sideways {
@@ -255,9 +257,9 @@ fn way_out(layout: Layout, to: TilePos) -> (Tick, Tick) {
     };
     gather(&mut t, 1, &all, 2);
     let mut last_load = 0;
-    let checked = |t: &TestSim, idle: Option<u32>| {
+    let checked = |t: &TestSim, idle: &[u32]| {
         let now = t.sim().tick();
-        for &n in all.iter().filter(|&&n| Some(n) != idle) {
+        for &n in all.iter().filter(|&&n| !idle.contains(&n)) {
             assert!(t.mover(n).sidestep.is_none(), "tick {now}: Agent {n} is asked aside");
         }
         for (i, &a) in all.iter().enumerate() {
@@ -269,7 +271,7 @@ fn way_out(layout: Layout, to: TilePos) -> (Tick, Tick) {
     };
     let locked = loop {
         t.step();
-        checked(&t, None);
+        checked(&t, &[]);
         let now = t.sim().tick();
         last_load = deliveries(&t).last().map_or(last_load, |d| d.0);
         if now - last_load >= LOCKED_FOR {
@@ -278,28 +280,29 @@ fn way_out(layout: Layout, to: TilePos) -> (Tick, Tick) {
         assert!(now < TEN_MINUTES, "{layout:?}: the hatch never locks up");
     };
     assert!(remaining(&t, 2) > 0, "crystals left");
-    let away = *all
-        .iter()
-        .min_by(|&&a, &&b| gap_to_hatch(&t, a, 1).total_cmp(&gap_to_hatch(&t, b, 1)))
-        .expect("Agents");
-    println!("{layout:?}: locked from tick {locked}, last load at {last_load}; Agent {away} ordered away");
+    let mut by_gap = all.clone();
+    by_gap.sort_by(|&a, &b| gap_to_hatch(&t, a, 1).total_cmp(&gap_to_hatch(&t, b, 1)));
+    let away: Vec<u32> = by_gap[..to.len()].to_vec();
+    println!("{layout:?}: locked from tick {locked}, last load at {last_load}; Agents {away:?} ordered away");
     let before = deliveries(&t).len();
     let at = locked + 1;
-    t.order_at(at, P1, &[id(away)], OrderKind::Move(Target::Point(to.center())), false);
+    for (&n, tile) in away.iter().zip(to) {
+        t.order_at(at, P1, &[id(n)], OrderKind::Move(Target::Point(tile.center())), false);
+    }
     for _ in 0..TEN_MINUTES / 2 {
         t.step();
-        checked(&t, Some(away));
+        checked(&t, &away);
     }
     let mut first: Vec<(u32, Tick)> = Vec::new();
     for d in &deliveries(&t)[before..] {
-        if d.1 != away && !first.iter().any(|f| f.0 == d.1) {
+        if !away.contains(&d.1) && !first.iter().any(|f| f.0 == d.1) {
             first.push((d.1, d.0 - at));
         }
     }
     println!("{layout:?}: first deliveries after the order, ticks: {first:?}");
     assert_eq!(
         first.len(),
-        all.len() - 1,
+        all.len() - away.len(),
         "{layout:?}: every other Agent delivers again: {first:?}"
     );
     (locked, first.iter().map(|f| f.1).max().expect("deliveries"))
@@ -309,7 +312,7 @@ fn way_out(layout: Layout, to: TilePos) -> (Tick, Tick) {
 /// of the other five delivers again [`FREED_WITHIN`] ticks at most after the order.
 #[test]
 fn ordering_one_agent_away_frees_the_locked_hatch() {
-    let (_, slowest) = way_out(LOCKS[0], TilePos::new(2, 10));
+    let (_, slowest) = way_out(LOCKS[0], &[TilePos::new(2, 10)]);
     assert!(
         slowest <= FREED_WITHIN,
         "the last of the others delivers {slowest} ticks after the order"
@@ -320,7 +323,7 @@ fn ordering_one_agent_away_frees_the_locked_hatch() {
 /// last of the other three delivers again [`FREED_WITHIN_4`] ticks at most after the order.
 #[test]
 fn ordering_one_agent_away_frees_the_hatch_locked_by_four_to_the_side() {
-    let (_, slowest) = way_out(LOCKS[1], TilePos::new(2, 10));
+    let (_, slowest) = way_out(LOCKS[1], &[TilePos::new(2, 10)]);
     assert!(
         slowest <= FREED_WITHIN_4,
         "the last of the others delivers {slowest} ticks after the order"
@@ -328,10 +331,15 @@ fn ordering_one_agent_away_frees_the_hatch_locked_by_four_to_the_side() {
 }
 
 /// The way out of the lock-up of five Agents facing the hatch, the patch 2 grid units from it: it locks in tick 3132.
+/// Ordering one Agent away leaves the other four head-on without a delivery for five minutes; ordering the two nearest
+/// the hatch away frees it. [`FREED_WITHIN_FACING`] is this test's measure: the last of the other three delivers again
+/// that many ticks at most after the order.
 #[test]
-#[ignore = "ordering the Agent nearest the hatch away leaves the other four without a delivery for five minutes: they \
-            stay locked head-on"]
-fn ordering_one_agent_away_frees_the_hatch_locked_by_five_facing_it() {
-    let (_, slowest) = way_out(LOCKS[2], TilePos::new(20, 16));
+fn ordering_two_agents_away_frees_the_hatch_locked_by_five_facing_it() {
+    let (_, slowest) = way_out(LOCKS[2], &[TilePos::new(20, 16), TilePos::new(22, 16)]);
     println!("the last of the others delivers {slowest} ticks after the order");
+    assert!(
+        slowest <= FREED_WITHIN_FACING,
+        "the last of the others delivers {slowest} ticks after the order"
+    );
 }

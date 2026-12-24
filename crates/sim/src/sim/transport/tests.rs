@@ -421,6 +421,32 @@ fn a_ground_unit_brought_into_a_crowd_arrives_at_the_nearest_free_spot() {
     assert!(at.distance(below) < 100.0, "the nearest: {at} from {below}");
 }
 
+/// `systems/units.md > Underground Collision` (Surfacing): a unit is put on the map where its turned Silhouette is
+/// clear of the blocking footprints, not only its bounding box. A Transport facing south-east beside the corner of a
+/// Factory (tiles (4, 4) to (6, 6), so its corner is at (448, 448)): where its bounding box reaches over the footprint
+/// but its outline stays clear it fits; moved on to overlap the corner, it is refused.
+#[test]
+fn a_turned_silhouette_beside_a_footprints_corner_fits_where_it_is_clear_of_it() {
+    use crate::paths::box_overlaps_rect;
+    let kind = ObjectKind::SubterraneanTransport;
+    let (_defs, sim) = game_on(&open_map(), 200.0, |builder| {
+        builder.spawn(ObjectKind::Factory, Some(P2), SpawnAt::Tile(TilePos::new(4, 4)))
+    });
+    let facing = std::f32::consts::FRAC_PI_4;
+    let rect = crate::nav::TileRect::new(TilePos::new(4, 4), 3, 3);
+    let half = crate::shape::Shape::silhouette(kind, Vec2::ZERO, facing).bound_half();
+    // Along the diagonal off the corner, 20 su apart.
+    let at = |along: f32| Vec2::splat(448.0 + along);
+    let fits = |along: f32| sim.check_unit_fits_facing(kind, at(along), facing, None).is_ok();
+    let over = (0..40)
+        .map(|n| n as f32 * 2.0)
+        .find(|&along| box_overlaps_rect(at(along), half, rect) && fits(along));
+    let along = over.expect("a spot where the box overlaps the footprint and the outline is clear");
+    assert!(fits(along), "the outline is clear of the corner: {}", at(along));
+    assert!(!fits(0.0), "on the corner it overlaps");
+    assert!(!fits(along - 40.0), "inside the footprint");
+}
+
 #[test]
 fn a_frozen_unit_takes_damage_and_its_death_ends_the_transport() {
     let enemy = |builder: ScenarioBuilder, y: f32| {

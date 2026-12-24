@@ -59,7 +59,7 @@ pub(super) fn search(world: &World, claims: &Claims, unit: &Unit, def: &WorkerDe
 /// `> Patch Occupancy (one Drone per patch)`: whether `patch` is taken for worker `me` (the module docs of
 /// `orders::gather`): a worker of any player mines it, or another one claimed it in this tick, or, unless `me`
 /// is `waiting` at it itself, another one waits at it within reach and gets it as soon as it frees.
-/// Among the workers waiting there, the claims alone decide: the lowest id claims first.
+/// Among the workers waiting there, the one that has waited longest takes it (`World::waited_before`).
 ///
 /// Never for a worker of a type that shares patches (`WorkerDef::shares_patches`: `factions/syndicate/units/agent.md >
 /// Gathering rules`, Agents share patches (no occupancy rule)). Such workers aren't among those that mine, wait or

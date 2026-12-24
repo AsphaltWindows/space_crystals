@@ -41,7 +41,9 @@
 //! **Occupancy**: a patch is taken while a worker of any player mines it (as phase 5a began, `World::patch_mined`),
 //! once a worker with a lower id has claimed it in this tick ([`Claims`]), and, for every other worker, while a worker
 //! waits at it within MiningReach (`World::waited_at`). The behaviours run in id order, so the first to see a patch
-//! free claims it. A worker on its way doesn't occupy anything, but one that sets off for a free patch it found claims
+//! free claims it. Among the workers waiting at a patch, the one whose wait there began first takes it as it frees,
+//! ties by id (`World::waited_before`); a worker that left the patch and came back waits afresh.
+//! A worker on its way doesn't occupy anything, but one that sets off for a free patch it found claims
 //! it for that tick, so that no other worker's look in the same tick sends it there too.
 //!
 //! **Looking round** (`search::search`): within the worker's search radius (`WorkerDef::search_radius`) around itself,
