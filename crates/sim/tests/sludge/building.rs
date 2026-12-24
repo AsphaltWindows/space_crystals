@@ -1,7 +1,7 @@
 //! A Tunnel builds the Vault (`factions/syndicate/structures/vault.md`: Tier Requirement 1, a Hideout anywhere in the
 //! Tunnel Network as TechPrerequisite, 2x2, MaxHP 400, 150 Space Crystals, 800 frames (25 seconds);
 //! `factions/syndicate/tunnel_menus.md > Expansions under construction`), and the Vehicle Assembly trains the
-//! Shadebringer (`factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: 150 SC, 640 f, 2; W
+//! Shadebringer (`factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`: 175 SC, 640 f, 2; W
 //! Shadebringer, greyed until its prerequisites are owned; it requires a Vault).
 
 use sc_sim::network::Place;
@@ -88,11 +88,11 @@ fn a_tunnel_with_a_hideout_builds_the_vault_for_150_in_800_frames_which_serves_o
 }
 
 /// The Vehicle Assembly trains it (W, with a Vault): without a Vault the Train is refused for it
-/// ([`Reject::Requires`]); with one, paid at the click, the Shadebringer comes into the game 640 frames on inside the
-/// network (Syndicate vehicles go into the network), its Tunnel Space of 2 taken, and its tanks full and off
-/// (**Placeholder (not in the design: a new Shadebringer's charges)**). Ejected, it switches its Sludge on at once.
+/// ([`Reject::Requires`]); with one, paid at the click (175), the Shadebringer comes into the game 640 frames (20 s)
+/// on inside the network (Syndicate vehicles go into the network), its Tunnel Space of 2 taken, and its tanks full and
+/// off (**Placeholder (not in the design: a new Shadebringer's charges)**). Ejected, it switches its Sludge on at once.
 #[test]
-fn the_vehicle_assembly_trains_the_shadebringer_behind_a_vault_for_150_in_640_frames() {
+fn the_vehicle_assembly_trains_the_shadebringer_behind_a_vault_for_175_in_640_frames() {
     let assembly = (ObjectKind::VehicleAssembly, ASSEMBLY_AT);
     let (no_vault, _) = network(&[assembly], 0);
     let va = id(2);
@@ -104,7 +104,7 @@ fn the_vehicle_assembly_trains_the_shadebringer_behind_a_vault_for_150_in_640_fr
     run_until(&mut t, 2);
     assert_eq!(
         t.sim().player(P1).map(|p| p.crystals),
-        Some(BANK - 150),
+        Some(BANK - 175),
         "paid at the click"
     );
     let cap = |t: &TestSim| t.sim().army_cap(P1).expect("a Syndicate player").used;

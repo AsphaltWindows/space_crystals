@@ -170,11 +170,13 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   (its D). `turns` has a turn done before the last chamber is lost leaving buffed, and `buff` a
   buffed Guard on AttackMove engaging where an unbuffed one does, its owner seeing 2 GU farther.
 - **Sludge tests** are `crates/sim/tests/sludge/`, under the invariants (N1 and F1 among them): `building`
-  (the Vault behind a Hideout for 150 in 400 frames, serving once finished; the Shadebringer behind a Vault for 150 in
-  320 frames), `toggle` (on with any charge, 10 a second, parked or not, off at empty, refused at none, the orders
-  kept), `trail` (48 su behind it, each patch 10 s, at its front while it backs up), `slow` (0.6 in it and 2 s after, a
+  (the Vault behind a Hideout for 150 in 800 frames, serving once finished; the Shadebringer behind a Vault for 175 in
+  640 frames), `numbers` (its speeds and turn, a one-tile gap, its HP and armour, its trails' width, its smoke's 15 s,
+  a full tank's 16 s parked and about 14.3 s at top speed, half with both toggles), `toggle` (on with any charge, 12.5
+  a second parked, off at empty, refused at none, the orders kept), `trail` (64 su behind it, its head laid every tick,
+  each patch 10 s, at its front while it backs up, where it stands parked), `slow` (0.6 in it and 2 s after, a
   Shadebringer over its own trail and braking across another's, hover units and aircraft not, a box in it but its centre
-  out not), `vault` (both toggles off into the network; 5 a second; 2 at a time first come first served; with the Null
+  out not), `vault` (both toggles off into the network; 10 a second; 2 at a time first come first served; with the Null
   Chamber at once; the EjectMenu's order kept) and `saves` (a save and a replay at eight points; the patches and
   the tanks in the hash and the file only while there are any); with `patches/tests.rs` (the store and its lookups, each
   toggle its own tank). In the client, `command_ui/interface/tests/shadebringer.rs` (R, F, the off key and "Tank

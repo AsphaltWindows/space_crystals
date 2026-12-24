@@ -82,7 +82,7 @@ pub(crate) const ASSAULT_BIKE_RECIPE: Recipe = Recipe {
 /// W: the Shadebringer, behind a Vault.
 pub(crate) const SHADEBRINGER_RECIPE: Recipe = Recipe {
     kind: ObjectKind::Shadebringer,
-    cost: 150,
+    cost: 175,
     frames: secs(20.0),
     requires: &[ObjectKind::Vault],
     supplies: 0,
@@ -163,7 +163,7 @@ mod tests {
             rows,
             [
                 (ObjectKind::AssaultBike, 150, 480, &[][..]),
-                (ObjectKind::Shadebringer, 150, 640, &[ObjectKind::Vault][..]),
+                (ObjectKind::Shadebringer, 175, 640, &[ObjectKind::Vault][..]),
                 (ObjectKind::LaserBattery, 200, 800, &[ObjectKind::OpticsLab][..]),
                 (ObjectKind::SubterraneanTransport, 200, 800, &[ObjectKind::Forge][..]),
             ]

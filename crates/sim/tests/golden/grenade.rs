@@ -83,12 +83,13 @@ fn slow_until(sim: &Sim, id: ObjectId) -> Option<Tick> {
 
 /// Player 1 plays the Syndicate with a Tunnel, a Vault and two Guards north of the Tunnel's entry; player 2 the
 /// Syndicate too, its four Grenadiers (heavy infantry) and a Shadebringer (a vehicle) in a clump 240 su west of them,
-/// all idle. In [`THROW`] the first Guard throws at the clump and the second moves east and, Shift-queued, throws from
-/// there: each burst, 1.875 s after its throw, slows the Grenadiers in its 64 su circle until 5 s on, and never the
-/// Shadebringer, which stands at its centre; the slow is held exactly while the last burst's 5 s last. At
-/// [`REFUSED`] the first Guard's R is refused. At [`GO_IN`] it enters the Tunnel Network, empty; the Vault rearms
-/// it there, and at [`EJECT`] it comes out carrying its grenade, and at [`AGAIN`] it is ordered to throw it again at
-/// the clump: where it came out the clump is within the Guard's Range of 4, so it throws in that same tick.
+/// the Grenadiers 20 su east and west of its centre and 52 su north and south, all idle. In [`THROW`] the first Guard
+/// throws at the clump and the second moves east and, Shift-queued, throws from there: each burst, 1.875 s after its
+/// throw, slows the Grenadiers in its 64 su circle until 5 s on, and never the Shadebringer, which stands at its
+/// centre; the slow is held exactly while the last burst's 5 s last. At [`REFUSED`] the first Guard's R is refused. At
+/// [`GO_IN`] it enters the Tunnel Network, empty; the Vault rearms it there, and at [`EJECT`] it comes out carrying its
+/// grenade, and at [`AGAIN`] it is ordered to throw it again at the clump: where it came out the clump is within the
+/// Guard's Range of 4, so it throws in that same tick.
 pub(crate) fn syndicate_grenade() -> Game {
     let mut builder = ScenarioBuilder::new(&open(64, 24))
         .faction(P1, Faction::Syndicate)
@@ -107,7 +108,8 @@ pub(crate) fn syndicate_grenade() -> Game {
             SpawnAt::Point(ENTRY - Vec2::new(0.0, 82.0)),
         )
         .spawn(ObjectKind::Shadebringer, Some(P2), SpawnAt::Point(CLUMP));
-    for d in [(-50.0, 0.0), (50.0, 0.0), (0.0, -55.0), (0.0, 55.0)] {
+    // Two north of the Shadebringer and two south, clear of its 104 × 60 su and within the burst's 64 su circle.
+    for d in [(-20.0, -52.0), (20.0, -52.0), (-20.0, 52.0), (20.0, 52.0)] {
         builder = builder.spawn(
             ObjectKind::Grenadier,
             Some(P2),

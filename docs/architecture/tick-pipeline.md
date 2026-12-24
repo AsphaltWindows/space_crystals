@@ -124,8 +124,9 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      each, picked up by whole shape), the ground units on the map pick up what they cover where 5d left them, in id
      order, and every poisoned object, held ones too, loses its tick of HP.
    - Patches, `patches::lay`: right after the tethers, the patches whose time is over go; then each
-     unit with a toggle on, in id order, lays its trail where 5d left it (a new patch, or its last again) and drains
-     its tank, its toggle off once the tank is empty. Before 5f, whose vision the client shows them by.
+     unit with a toggle on, in id order, lays its trail's head where 5d left it (its head laid again, or a new head and
+     the discs along its move) and drains its tank by how far it moved, its toggle off once the tank is empty. Before
+     5f, whose vision the client shows them by.
    - Relays, `relay::step` (`relay.rs`): right before 5e, from the positions 5d left. Each relaying
      unit locks onto the nearest Prism (edge to edge) with a route to its target Prism, or its order ends with no chain left; the
      target is armed (an attack state) or disarmed, and the armed Prisms' feeds go to 5e. It returns at once while

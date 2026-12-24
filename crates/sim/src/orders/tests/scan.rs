@@ -87,7 +87,7 @@ fn fired(t: &TestSim) -> bool {
 
 /// Asserts that `scanner` on `map`, its centre `d` su west of `edge` (the point of the target's west edge on its
 /// row), takes the target exactly while `d` is at most `reach`, the boundary included: swept 1 su at a time across it.
-/// If `spotted`, a Shadebringer on tile (15, 3) sees the target.
+/// If `spotted`, a Shadebringer on tile (14, 7), south-east of the target, sees it.
 fn takes_from_its_reach(
     map: &str,
     scanner: ObjectKind,
@@ -97,7 +97,7 @@ fn takes_from_its_reach(
     spawn: SpawnAt,
     spotted: bool,
 ) {
-    let spotter = spotted.then(|| TilePos::new(15, 3).center());
+    let spotter = spotted.then(|| TilePos::new(14, 7).center());
     for d in (0..=40).map(|i| reach - 20.0 + i as f32) {
         let t = scanned(map, scanner, edge - Vec2::new(d, 0.0), target, spawn, spotter);
         assert_eq!(
@@ -278,7 +278,7 @@ fn a_gunner_behind_a_firing_line_fires_on_the_second_row() {
 fn an_idle_artillery_rig_fires_on_an_enemy_another_spots_within_its_range() {
     let at = TilePos::new(1, 3).center();
     let edge = at + Vec2::new(12.0 * SU_PER_GU, 0.0);
-    let spotter = edge + Vec2::new(2.0 * SU_PER_GU, 0.0);
+    let spotter = edge + Vec2::new(0.0, 2.0 * SU_PER_GU);
     let rig = ObjectKind::ArtilleryRigDeployed;
     let mut t = scanned(
         &flat(),

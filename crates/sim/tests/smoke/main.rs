@@ -105,7 +105,7 @@ fn park(t: &mut TestSim) -> Tick {
 }
 
 /// A unit past a wall of smoke is unseen, and the tiles past the wall and in it aren't Visible, while the tiles on the
-/// eye's side are; once the wall clears, 12 s after it was laid, the unit is seen again.
+/// eye's side are; once the wall clears, 15 s after it was laid, the unit is seen again.
 #[test]
 fn a_unit_behind_a_wall_of_smoke_is_unseen_until_it_clears() {
     let mut t = field(|b| b);
@@ -124,12 +124,13 @@ fn a_unit_behind_a_wall_of_smoke_is_unseen_until_it_clears() {
         VisibilityState::Visible,
         "this side"
     );
-    t.run_until(laid + 400);
+    t.run_until(laid + 480);
     assert!(sees(&t, P2, BATTERY), "seen again once the wall clears");
 }
 
-/// A unit inside smoke sees nothing: the layer, parked at its goal with its Cover on, stands in its own smoke, and the
-/// tiles round it turn Explored for its owner, no other unit of its seeing there.
+/// A unit inside smoke sees nothing: the layer, parked at its goal with its Cover on, stands in its own smoke, laid
+/// where it stands, and the tiles round it turn Explored for its owner, no other unit of its seeing there; switched
+/// off, its smoke clears 15 s after it was last laid, and it sees again.
 #[test]
 fn a_unit_inside_smoke_sees_nothing() {
     let mut t = field(|b| b);
@@ -144,11 +145,64 @@ fn a_unit_inside_smoke_sees_nothing() {
         assert_eq!(state(&t, P1, at + Vec2::new(dx, 0.0)), VisibilityState::Explored);
     }
     t.at(parked + 41, P1, press(LAYER, Ability::Cover { on: false }));
-    t.run_until(parked + 41 + 400);
+    t.run_until(parked + 41 + 480);
     assert_eq!(
         state(&t, P1, at),
         VisibilityState::Visible,
         "sees again once its smoke clears"
+    );
+}
+
+/// Parked with its Cover on, the layer lays where it stands (`factions/syndicate/units/shadebringer.md > Trail rules`):
+/// its centre is in its smoke and, 40 ticks on, it sees nothing, not even the clear tiles beside it
+/// (`factions/syndicate/units/shadebringer.md > Cover (toggle)`). Driving off east, its trail's head goes back behind
+/// it, one smoke radius behind its rear edge, the piece where it stood staying on the ground as it was last laid; 320
+/// su on, its centre long clear of the smoke, it sees ahead of it again.
+#[test]
+fn parked_with_cover_on_it_is_blind_in_its_smoke_and_driving_off_it_lays_behind_it() {
+    let mut t = field(|b| b);
+    let parked = park(&mut t);
+    t.run_until(parked + 40);
+    let at = t.sim().object(LAYER).unwrap().pos;
+    let smoke = |t: &TestSim, p: Vec2| t.sim().patches().covers(PatchKind::Smoke, p);
+    assert!(smoke(&t, at), "its centre in its smoke");
+    let laid = t.sim().object(LAYER).unwrap().tanks.unwrap().smoke.laid;
+    assert_eq!(laid, Some(at), "laid where it stands");
+    let beside = at + Vec2::new(128.0, 0.0);
+    assert!(!smoke(&t, beside));
+    assert_eq!(state(&t, P1, beside), VisibilityState::Explored, "blind");
+    t.at(parked + 41, P1, order(LAYER, move_to(2400.0, WALL_Y)));
+    let radius = PatchKind::Smoke.def().radius;
+    let mut kept = None;
+    while t.sim().object(LAYER).unwrap().pos.x < at.x + 320.0 {
+        assert!(t.sim().tick() < parked + 300, "it drives off");
+        let stood = t.sim().patches().iter().find(|p| p.centre == at).map(|p| p.until);
+        t.step();
+        let tick = t.sim().tick();
+        let o = t.sim().object(LAYER).unwrap();
+        if o.pos == at {
+            continue;
+        }
+        let kept = *kept.get_or_insert(stood.expect("the piece where it stood"));
+        let now = t.sim().patches().iter().find(|p| p.centre == at).map(|p| p.until);
+        assert_eq!(
+            now,
+            Some(kept),
+            "tick {tick}: the piece where it stood, as it was last laid"
+        );
+        let head = o.tanks.unwrap().smoke.laid.expect("laying");
+        assert!(
+            (head.distance(trail_point(o)) - radius).abs() < 1e-3,
+            "tick {tick}: {head}"
+        );
+        assert!(head.x < o.pos.x - radius, "tick {tick}: {head} behind it");
+    }
+    let o = t.sim().object(LAYER).unwrap();
+    assert!(!smoke(&t, o.pos), "clear of its smoke");
+    assert_eq!(
+        state(&t, P1, o.pos + Vec2::new(320.0, 0.0)),
+        VisibilityState::Visible,
+        "sees again"
     );
 }
 
@@ -193,11 +247,11 @@ fn a_shadebringer_driving_with_cover_on_keeps_its_sight_ahead_of_it() {
     );
 }
 
-/// A unit whose centre is just inside the smoke's edge is seen by a clear tile under it: the layer, parked facing east
-/// with its Cover on, has its centre in its last piece, laid at its rear edge, 4 su inside its edge, and player 2's
-/// eye north of it sees the tile under its north side, outside the smoke, and so the layer.
+/// A unit whose centre is inside the smoke is seen by a clear tile under it: the layer, parked facing east with its
+/// Cover on, has its centre in its last piece, laid where it stands, and player 2's eye north of it sees the tile
+/// under its north side, outside the smoke, and so the layer.
 #[test]
-fn a_unit_with_its_centre_just_inside_the_smoke_is_seen_by_a_clear_tile_under_it() {
+fn a_unit_with_its_centre_inside_the_smoke_is_seen_by_a_clear_tile_under_it() {
     let north_eye = SpawnAt::Point(Vec2::new(1600.0, 568.0));
     let mut t = field(|b| b.spawn(ObjectKind::Shadebringer, Some(P2), north_eye));
     let parked = park(&mut t);
@@ -205,7 +259,7 @@ fn a_unit_with_its_centre_just_inside_the_smoke_is_seen_by_a_clear_tile_under_it
     let at = t.sim().object(LAYER).unwrap().pos;
     let smoke = |p: Vec2| t.sim().patches().covers(PatchKind::Smoke, p);
     assert!(smoke(at), "its centre in its smoke");
-    // The tile north of its centre, whose south edge is the wall's line: the layer's 40 su width overlaps it.
+    // The tile north of its centre, whose south edge is the wall's line: the layer's 60 su width overlaps it.
     let tile = Vec2::new((at.x / 64.0).floor() * 64.0 + 32.0, WALL_Y - 32.0);
     assert!(!smoke(tile), "the tile's sight point {tile} outside the smoke");
     assert_eq!(state(&t, P2, tile), VisibilityState::Visible);

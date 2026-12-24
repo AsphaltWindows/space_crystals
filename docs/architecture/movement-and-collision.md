@@ -478,7 +478,8 @@ The design is `docs/movement.md > 6` (binding), and the code is
   and short of ammo; no Airfield has more on it than its 4 slots; a held unit is on none; a Supply Chopper on a spot is
   on a Supply Tower or a station in the game, within reach of its spot, alone there, and neither rises nor rearms; N1
   (`tanks`): an object has tanks exactly when its type has one, a tank its type doesn't have is full and off, a toggle
-  is on only with a charge left and its trail's newest patch on the ground where it says, a held unit's toggles are off,
+  is on only with a charge left and its trail's newest patch on the ground where it says, one off remembers none of its
+  trail, a held unit's toggles are off,
   and every patch on the ground is of a kind a type lays, a disc, and not yet gone; U1 (`carriers`): a passenger is
   aboard a carrier in the game, on the map or held, not itself, of a type that carries, its own owner's, and of a base
   its hold takes; W1 (`momentum`): a FixedTurnRadiusMovement unit turns in a tick by at most the speed it can have in

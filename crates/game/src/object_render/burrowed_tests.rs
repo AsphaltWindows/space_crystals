@@ -20,7 +20,7 @@ fn with(kind: ObjectKind) -> TestSim {
         .faction(P1, Faction::Syndicate)
         .faction(P2, Faction::Gdo)
         .spawn(kind, Some(P1), SpawnAt::Point(Vec2::new(800.0, 800.0)))
-        .spawn(ObjectKind::Guard, Some(P2), SpawnAt::Point(Vec2::new(860.0, 800.0)))
+        .spawn(ObjectKind::Guard, Some(P2), SpawnAt::Point(Vec2::new(880.0, 800.0)))
         .start()
 }
 

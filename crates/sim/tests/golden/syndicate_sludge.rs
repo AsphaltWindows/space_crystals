@@ -20,7 +20,8 @@ use super::*;
 /// area.
 const TUNNEL: ObjectId = ObjectId(1);
 const VAULT: ObjectId = ObjectId(3);
-/// Player 1's two Shadebringers, A on the line y = 420 and B on y = 468 beside it, west of the Tunnel, facing east.
+/// Player 1's two Shadebringers, A on the line y = 420 and B on y = 484 beside it, 4 su apart across their 60 su
+/// widths, west of the Tunnel, facing east.
 const A: ObjectId = ObjectId(4);
 const B: ObjectId = ObjectId(5);
 /// Player 2's four Peacekeepers north of the trails, each sent south across both, and a fifth far east, sent south
@@ -37,8 +38,6 @@ const SOUTH: f32 = 1000.0;
 const ON: Tick = 2;
 const B_OFF: Tick = secs(10.0);
 const GO: Tick = secs(3.75);
-/// A's tank is empty in this tick, 20 s of use after it was switched on, and its toggle off by itself.
-const A_EMPTY: Tick = ON + 639;
 /// A backs up 160 su over its own trail, laying it still.
 const A_REVERSE: Tick = secs(11.25);
 /// A drives into the Tunnel, its tank empty; B switches its Sludge on again, with charge left, and follows it in.
@@ -46,14 +45,13 @@ const B_IN: Tick = secs(21.5625);
 const A_IN: Tick = secs(20.625);
 /// The game's last tick, once both tanks are full.
 const END: Tick = secs(51.25);
-/// `factions/syndicate/units/shadebringer.md > Placeholder stats`, fixed point (`sc_sim::patches`): a tank of 200;
-/// drain 10 per second per toggle on; refill 10 per second under a Vault, a tick's of each; each patch lasts X = 10 s,
-/// trail width 48 su.
+/// `factions/syndicate/units/shadebringer.md > Placeholder stats`, fixed point (`sc_sim::patches`): a tank of 200; the
+/// refill 10 a second under a Vault, a tick's; each patch lasts X = 10 s, the trail 64 su wide. A toggle's drain in a
+/// tick is its unit's by how far it moved (`sc_sim::patches::drain`).
 const CAPACITY: u32 = 200 << 16;
-const DRAIN: u32 = (10 << 16) / 32;
 const REFILL: u32 = (10 << 16) / 32;
 const LIFE: Tick = secs(10.0);
-const RADIUS: f32 = 24.0;
+const RADIUS: f32 = 32.0;
 /// Slowed by Y = 40%: a slowed Peacekeeper's move in a tick, at most, of its MaxSpeed of 4.5 su a tick (144 su/s).
 const SLOWED_PK: f32 = 4.5 * 0.6;
 
@@ -72,6 +70,12 @@ struct Seen {
     arrived: BTreeMap<ObjectId, Tick>,
     /// The patches laid, by whom, and where.
     laid: BTreeSet<(ObjectId, u32, u32)>,
+    /// Each Shadebringer's trail's head as the last tick left it, while its Sludge is on.
+    heads: BTreeMap<ObjectId, Vec2>,
+    /// What A's and B's tanks have drained so far, by the drain of each tick their Sludge laid in.
+    drained: BTreeMap<ObjectId, u32>,
+    /// The tick A's tank was empty in, its toggle off by itself.
+    a_empty: Option<Tick>,
 }
 
 thread_local! {
@@ -104,13 +108,13 @@ fn unit(sim: &Sim, id: ObjectId) -> Option<&sc_sim::Object> {
 /// Player 1 (the Syndicate) has a Tunnel, set to Tier 2 by a debug command in tick 1 (its upgrade isn't what the game
 /// is about), with a Hideout and a Vault, and two Shadebringers west of it; player 2 (the GDO), five Peacekeepers in
 /// the north. At [`ON`] both Shadebringers switch their Sludge on and drive east, laying their trails, side by side,
-/// one patch every 24 su; B switches its off at [`B_OFF`], and A's tank is empty at [`A_EMPTY`], its toggle off by
-/// itself. From [`GO`] the Peacekeepers walk south: the four crossing the trails hold the slow from the tick their
-/// centres are in a patch, walking 2.7 su a tick at most, 0.6 of their 4.5, until 2 s after they are out; the fifth,
-/// away from the trails, never, and arrives first. At [`A_REVERSE`] A backs up over its own trail, slowed. At
-/// [`B_IN`] B switches its Sludge on again and drives into the Tunnel, laying a trail to it: as it goes in, the
-/// network switches it off. A has gone in before it, at [`A_IN`]. Inside, the Vault refills their tanks 10 a second,
-/// both at once, until both are full; every patch is gone 10 s after it was laid.
+/// their heads every tick; B switches its off at [`B_OFF`], and A's tank is empty before [`A_IN`], its toggle off by
+/// itself, parked at its goal and then backing up. From [`GO`] the Peacekeepers walk south: the four crossing the
+/// trails hold the slow from the tick their centres are in a patch, walking 2.7 su a tick at most, 0.6 of their 4.5,
+/// until 2 s after they are out; the fifth, away from the trails, never, and arrives first. At [`A_REVERSE`] A backs up
+/// over its own trail, slowed. At [`B_IN`] B switches its Sludge on again and drives into the Tunnel, laying a trail to
+/// it: as it goes in, the network switches it off. A has gone in before it, at [`A_IN`]. Inside, the Vault refills
+/// their tanks 10 a second, both at once, until both are full; every patch is gone 10 s after it was laid.
 pub(crate) fn syndicate_sludge() -> Game {
     let mut builder = ScenarioBuilder::new(&open(56, 24))
         .faction(P1, Faction::Syndicate)
@@ -126,7 +130,7 @@ pub(crate) fn syndicate_sludge() -> Game {
         .spawn(
             ObjectKind::Shadebringer,
             Some(P1),
-            SpawnAt::Point(Vec2::new(900.0, 468.0)),
+            SpawnAt::Point(Vec2::new(900.0, 484.0)),
         );
     for x in CROSSING_X.into_iter().chain([AWAY_X]) {
         builder = builder.spawn(PK, Some(P2), SpawnAt::Point(Vec2::new(x, NORTH)));
@@ -137,7 +141,7 @@ pub(crate) fn syndicate_sludge() -> Game {
         (1, player_debug(DebugCommand::SetTier { id: TUNNEL, tier: 2 })),
         (ON, sludge(&[A, B], true)),
         (ON, order(P1, [A.0], move_to(2100.0, 420.0))),
-        (ON, order(P1, [B.0], move_to(2200.0, 468.0))),
+        (ON, order(P1, [B.0], move_to(2200.0, 484.0))),
         (B_OFF, sludge(&[B], false)),
     ];
     for (pk, x) in CROSSING
@@ -190,6 +194,10 @@ pub(crate) fn syndicate_sludge() -> Game {
                 assert!(laid(A) > 30 && laid(B) > 10, "{} and {} patches", laid(A), laid(B));
                 assert!(seen.entered.contains_key(&A) && seen.entered.contains_key(&B));
                 assert!(seen.both_filling > 200, "{} ticks filling both", seen.both_filling);
+                assert!(
+                    seen.a_empty.is_some_and(|tick| tick < A_IN),
+                    "A empty before it goes in"
+                );
             });
             for sb in [A, B] {
                 let held = sim.held_unit(sb).unwrap_or_else(|| panic!("{sb:?} in the network"));
@@ -209,8 +217,10 @@ pub(crate) fn syndicate_sludge() -> Game {
 /// What the game checks after each tick: the patches, the toggles and tanks, the slows, the network's entries and the
 /// Vault's refill (the game's doc comment).
 fn during(seen: &mut Seen, tick: Tick, sim: &Sim) {
-    // Each patch new in this tick is laid where its Shadebringer's tick left its rear (behind it as it drives on, its
-    // front as it backs up), and no patch stays on the ground more than 10 s after it was laid or renewed.
+    // Each patch new in this tick lies where its Shadebringer's tick left its trail point, its trail's head (its rear
+    // edge as it drives on, its front as it backs up, its centre as it stands: `trail_point`), or, the tick it comes to
+    // stand, on the way there from its head before (`sc_sim::patches::lay`); no patch stays on the ground more than
+    // 10 s after it was laid or laid again.
     for patch in sim.patches().iter() {
         assert_eq!(
             (patch.kind, patch.radius),
@@ -226,10 +236,12 @@ fn during(seen: &mut Seen, tick: Tick, sim: &Sim) {
             .laid
             .insert((patch.by, patch.centre.x.to_bits(), patch.centre.y.to_bits()));
         if new && let Some(o) = sim.object(patch.by) {
-            assert_eq!(
-                (patch.until, patch.centre),
-                (tick + LIFE, trail_point(o)),
-                "tick {tick}: {patch:?}"
+            let to = trail_point(o);
+            let from = seen.heads.get(&patch.by).copied().unwrap_or(to);
+            let on_the_way = patch.centre.distance(to) + patch.centre.distance(from) - from.distance(to);
+            assert!(
+                patch.until == tick + LIFE && on_the_way.abs() < 1e-3,
+                "tick {tick}: {patch:?}, from {from} to {to}"
             );
         }
     }
@@ -249,35 +261,38 @@ fn during(seen: &mut Seen, tick: Tick, sim: &Sim) {
     }
     let mut filling = 0;
     for sb in [A, B] {
-        let tank = unit(sim, sb).and_then(|o| o.tanks).expect("a Shadebringer's tank");
-        let expected_a = match tick {
-            ..ON => 0,
-            ON..=A_EMPTY => (tick - ON + 1) * DRAIN,
-            _ => CAPACITY,
+        let o = unit(sim, sb).expect("a Shadebringer");
+        let tank = o.tanks.expect("a Shadebringer's tank");
+        let before = seen.tanks.get(&sb).copied().unwrap_or_default();
+        // A from its switch-on until its tank is empty, and B until it switches its Sludge off, drain each tick by
+        // how far they moved in it (`sc_sim::patches::drain`), their toggles off by themselves once the tanks are
+        // empty; B's tank stays as it was while its Sludge is off.
+        let def = sc_sim::patches::toggle_def(o.kind, PatchKind::Sludge).expect("its Sludge");
+        let moved = o.mover.as_ref().map_or(0.0, |mover| mover.velocity.length());
+        let drained = seen.drained.entry(sb).or_default();
+        let laying = match sb {
+            A => tick == ON || (tick > ON && before.sludge.on),
+            _ => (ON..B_OFF).contains(&tick),
         };
-        if sb == A && tick <= A_EMPTY {
+        if laying {
+            *drained = (*drained + sc_sim::patches::drain(def, moved)).min(CAPACITY);
             assert_eq!(
                 (tank.used, tank.sludge.on),
-                (expected_a, (ON..A_EMPTY).contains(&tick)),
-                "tick {tick}: A"
+                (*drained, *drained < CAPACITY),
+                "tick {tick}: {sb:?}"
             );
-        }
-        if sb == B && (ON..B_OFF).contains(&tick) {
-            assert_eq!(
-                (tank.used, tank.sludge.on),
-                ((tick - ON + 1) * DRAIN, true),
-                "tick {tick}: B"
-            );
+            if sb == A && *drained == CAPACITY {
+                seen.a_empty = Some(tick);
+            }
         }
         if sb == B && (B_OFF..B_IN).contains(&tick) {
-            assert_eq!(
-                (tank.used, tank.sludge.on),
-                ((B_OFF - ON) * DRAIN, false),
-                "tick {tick}: B"
-            );
+            assert_eq!((tank.used, tank.sludge.on), (*drained, false), "tick {tick}: B");
         }
+        match (sim.object(sb), tank.sludge.laid) {
+            (Some(_), Some(head)) => seen.heads.insert(sb, head),
+            _ => seen.heads.remove(&sb),
+        };
         // In the network from the tick it goes in, filling 10 a second until it is full.
-        let before = seen.tanks.get(&sb).copied().unwrap_or_default();
         if seen.entered.contains_key(&sb) {
             assert_eq!(
                 tank.used,

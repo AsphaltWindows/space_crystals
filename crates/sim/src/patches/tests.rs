@@ -14,7 +14,7 @@ fn patch(kind: PatchKind, centre: Vec2, until: Tick) -> Patch {
 }
 
 /// The fields' table (`Ruleset::fields`): a row of each kind, the built-in rules' the Shadebringer's design's. A piece
-/// of sludge lasts 320 ticks, and its slow 64 after the last tick in it, 65 in all; smoke's lasts 384 and slows no one.
+/// of sludge lasts 320 ticks, and its slow 64 after the last tick in it, 65 in all; smoke's lasts 480 and slows no one.
 /// A piece never lasts no tick, however short its life.
 #[test]
 fn each_kind_of_field_has_its_row() {
@@ -33,7 +33,7 @@ fn each_kind_of_field_has_its_row() {
     assert_eq!((slow_after(&slow), slow_duration()), (64, 65));
     assert_eq!(BuffKind::Sludge.duration(), 65);
     let smoke = PatchKind::Smoke.def();
-    assert_eq!((life(smoke), smoke.radius, smoke.slow), (384, 32.0, None));
+    assert_eq!((life(smoke), smoke.radius, smoke.slow), (480, 32.0, None));
     let tiny = FieldDef { life: 1e-9, ..*sludge };
     assert_eq!(life(&tiny), 1);
 }
@@ -139,20 +139,22 @@ fn patches_expire_in_their_tick_and_last_on_when_laid_again() {
     patches.add(patch(PatchKind::Sludge, Vec2::new(324.0, 300.0), 170));
     patches.expire(159);
     assert_eq!(patches.len(), 2);
+    let theirs = Patch {
+        by: ObjectId(2),
+        ..patch(PatchKind::Sludge, at, 200)
+    };
+    assert!(!patches.relay(&theirs, at), "another layer's");
+    assert!(!patches.relay(&patch(PatchKind::Smoke, at, 200), at), "another kind");
+    let beside = at + Vec2::X;
     assert!(
-        !patches.renew(ObjectId(2), PatchKind::Sludge, at, 200),
-        "another layer's"
-    );
-    assert!(!patches.renew(ObjectId(1), PatchKind::Smoke, at, 200), "another kind");
-    assert!(
-        !patches.renew(ObjectId(1), PatchKind::Sludge, at + Vec2::X, 200),
+        !patches.relay(&patch(PatchKind::Sludge, beside, 200), beside),
         "another place"
     );
     patches.expire(160);
     assert_eq!(patches.len(), 1, "the first patch's tick");
     assert!(!patches.covers(PatchKind::Sludge, at - Vec2::X * 10.0));
     let last = Vec2::new(324.0, 300.0);
-    assert!(patches.renew(ObjectId(1), PatchKind::Sludge, last, 400));
+    assert!(patches.relay(&patch(PatchKind::Sludge, last, 400), last));
     patches.expire(399);
     assert_eq!(patches.iter().map(|p| p.until).collect::<Vec<_>>(), [400]);
     patches.expire(400);
@@ -199,4 +201,167 @@ fn each_press_names_its_toggle_by_its_field() {
         Ability::Cover { on: false }
     );
     assert_eq!(Ability::Mirage.toggle(), None);
+}
+
+/// Lays a sludge trail from tick 1 through `ticks` by the module's rule ([`extend`]), `step(t)` giving tick `t`'s point
+/// and its unit's move, with the built-in spacing (24 su) and a piece's life (320 ticks); `check` sees the store and
+/// the toggle after each tick's laying.
+fn drive(ticks: Tick, step: impl Fn(Tick) -> (Vec2, Vec2), mut check: impl FnMut(Tick, &Patches, &Toggle)) {
+    let mut patches = Patches::default();
+    let mut toggle = Toggle {
+        on: true,
+        ..Toggle::default()
+    };
+    let spacing = rules().tuning.patches.spacing;
+    for tick in 1..=ticks {
+        patches.expire(tick);
+        let (at, moved) = step(tick);
+        let piece = Patch {
+            radius: 32.0,
+            ..patch(PatchKind::Sludge, at, tick + 320)
+        };
+        extend(&mut patches, &mut toggle, piece, moved, spacing);
+        check(tick, &patches, &toggle);
+    }
+}
+
+/// The patch at `centre`, if there is one.
+fn at_centre(patches: &Patches, centre: Vec2) -> Option<Patch> {
+    patches.iter().find(|p| p.centre == centre).copied()
+}
+
+/// `factions/syndicate/units/shadebringer.md > Trail rules`: driving east at 240 su/s (7.5 su a tick), the trail's head
+/// is laid every tick at the unit's point, lasting from that tick, and the trail covers the whole way behind it with no
+/// gap, to within 2.4 su of its 64 su width (the dip between two discs 24 su apart, `32 - sqrt(32² - 12²)`): a disc
+/// each 22.5 su (three ticks' drive, the most within the 24 su spacing) rather than one each tick.
+#[test]
+fn the_trail_s_head_is_laid_every_tick_and_the_way_behind_it_is_covered() {
+    let point = |tick: Tick| Vec2::new(100.0 + 7.5 * tick as f32, 300.0);
+    let step = |tick: Tick| (point(tick), Vec2::new(if tick == 1 { 0.0 } else { 7.5 }, 0.0));
+    drive(200, step, |tick, patches, toggle| {
+        let at = point(tick);
+        assert_eq!(toggle.laid, Some(at), "tick {tick}");
+        assert_eq!(at_centre(patches, at).map(|p| p.until), Some(tick + 320), "tick {tick}");
+        let way = at.x - point(1).x;
+        for su in 0..=(way as u32) {
+            let x = point(1).x + su as f32;
+            for y in [300.0, 300.0 + 29.6, 300.0 - 29.6] {
+                assert!(
+                    patches.covers(PatchKind::Sludge, Vec2::new(x, y)),
+                    "tick {tick}: ({x}, {y})"
+                );
+            }
+        }
+        assert!(
+            patches.len() as f32 <= way / 22.5 + 2.0,
+            "tick {tick}: {} discs",
+            patches.len()
+        );
+    });
+}
+
+/// Parked, the head is laid again on the same spot every tick: one disc, lasting from the last tick.
+#[test]
+fn parked_the_same_spot_is_laid_again_every_tick() {
+    let spot = Vec2::new(300.0, 300.0);
+    drive(
+        100,
+        |_| (spot, Vec2::ZERO),
+        |tick, patches, toggle| {
+            assert_eq!(patches.len(), 1, "tick {tick}");
+            assert_eq!(at_centre(patches, spot).map(|p| p.until), Some(tick + 320));
+            assert_eq!((toggle.laid, toggle.behind), (Some(spot), None));
+        },
+    );
+}
+
+/// A tick's move longer than the spacing is laid without a gap: a disc each 20 su along a move of 100 su, the head at
+/// its end.
+#[test]
+fn a_move_longer_than_the_spacing_is_laid_without_a_gap() {
+    let step = |tick: Tick| match tick {
+        1 => (Vec2::new(100.0, 300.0), Vec2::ZERO),
+        _ => (Vec2::new(200.0, 300.0), Vec2::new(100.0, 0.0)),
+    };
+    drive(2, step, |tick, patches, _| {
+        if tick == 2 {
+            let mut xs: Vec<f32> = patches.iter().map(|p| p.centre.x).collect();
+            xs.sort_by(f32::total_cmp);
+            assert_eq!(xs, [100.0, 120.0, 140.0, 160.0, 180.0, 200.0]);
+        }
+    });
+}
+
+/// The point jumps as its unit drives off or backs up (`lay_point`): back towards the trail, the head stays where it
+/// was, lasting from the last tick it was laid there, and the trail goes on from the new point; on past the head, the
+/// trail starts afresh there, with nothing laid over the jump, which no move made. Driving east 10 ticks at 7.5 su,
+/// parked at x = 175 for 5, the point jumps back 30 su in tick 16 and 150 su on in tick 17, the unit moving 0.5 su.
+#[test]
+fn a_point_that_jumps_leaves_the_head_where_it_was_and_starts_afresh() {
+    let step = |tick: Tick| match tick {
+        1 => (Vec2::new(107.5, 300.0), Vec2::ZERO),
+        ..=10 => (Vec2::new(100.0 + 7.5 * tick as f32, 300.0), Vec2::new(7.5, 0.0)),
+        11..=15 => (Vec2::new(175.0, 300.0), Vec2::ZERO),
+        16 => (Vec2::new(145.0, 300.0), Vec2::new(0.5, 0.0)),
+        _ => (Vec2::new(295.0, 300.0), Vec2::new(0.5, 0.0)),
+    };
+    let parked = Vec2::new(175.0, 300.0);
+    drive(17, step, |tick, patches, toggle| match tick {
+        16 => {
+            assert_eq!(at_centre(patches, parked).map(|p| p.until), Some(15 + 320), "kept");
+            assert!(patches.covers(PatchKind::Sludge, parked + Vec2::X * 31.0));
+            assert_eq!((toggle.laid, toggle.behind), (Some(step(16).0), Some(parked)));
+        }
+        17 => {
+            assert_eq!(toggle.laid, Some(step(17).0));
+            assert!(
+                !patches.covers(PatchKind::Sludge, Vec2::new(235.0, 300.0)),
+                "nothing over the jump"
+            );
+        }
+        _ => {}
+    });
+}
+
+/// A trail's head laid again in another cell of the store moves to it: found there, and no longer where it was.
+#[test]
+fn a_head_laid_again_in_another_cell_moves_to_it() {
+    let mut patches = Patches::default();
+    let (from, to) = (Vec2::new(120.0, 300.0), Vec2::new(130.0, 300.0));
+    patches.add(patch(PatchKind::Sludge, from, 100));
+    assert_ne!(patches.grid.cell(from), patches.grid.cell(to));
+    assert!(patches.relay(&patch(PatchKind::Sludge, to, 101), from));
+    assert_eq!(
+        patches.iter().copied().collect::<Vec<_>>(),
+        [patch(PatchKind::Sludge, to, 101)]
+    );
+    assert_eq!(patches.count(PatchKind::Sludge), 1);
+}
+
+/// The tick its unit comes to stand, its point jumps from behind it to where it stands (`lay_point`): the trail runs on
+/// from its head to there, a disc each 21 su along the 84 su, and the head where it stands. Driving east 10 ticks at
+/// 7.5 su, its point then 84 su on in tick 11, the tick's move none.
+#[test]
+fn coming_to_stand_the_trail_runs_on_from_its_head_to_where_it_stands() {
+    let step = |tick: Tick| match tick {
+        1 => (Vec2::new(107.5, 300.0), Vec2::ZERO),
+        ..=10 => (Vec2::new(100.0 + 7.5 * tick as f32, 300.0), Vec2::new(7.5, 0.0)),
+        _ => (Vec2::new(259.0, 300.0), Vec2::ZERO),
+    };
+    drive(11, step, |tick, patches, toggle| {
+        if tick == 11 {
+            assert_eq!(toggle.laid, Some(Vec2::new(259.0, 300.0)));
+            for x in [196.0, 217.0, 238.0, 259.0] {
+                assert_eq!(
+                    at_centre(patches, Vec2::new(x, 300.0)).map(|p| p.until),
+                    Some(11 + 320),
+                    "{x}"
+                );
+            }
+            for su in 0..=(259 - 107) {
+                let at = Vec2::new(107.5 + su as f32, 300.0);
+                assert!(patches.covers(PatchKind::Sludge, at), "{at}");
+            }
+        }
+    });
 }

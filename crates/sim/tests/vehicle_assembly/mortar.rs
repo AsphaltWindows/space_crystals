@@ -806,8 +806,9 @@ fn an_idle_bike_never_takes_an_enemy_inside_its_min_range_for_a_target() {
             .faction(P2, Faction::Syndicate)
             .start();
         let (bike, from) = (id(1), Vec2::new(640.0, 1100.0));
-        // The Shadebringer's half length: 28 su.
-        let at = from + Vec2::new(gap + 28.0, 0.0);
+        // The Shadebringer's half length, along its facing east.
+        let half = ObjectKind::Shadebringer.def().half_extents().expect("its Silhouette").x;
+        let at = from + Vec2::new(gap + half, 0.0);
         t.spawn_unit_at(1, BIKE, P1, from)
             .spawn_unit_at(1, ObjectKind::Shadebringer, P2, at);
         run_checked(&mut t, 1);

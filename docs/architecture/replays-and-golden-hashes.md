@@ -268,14 +268,16 @@ as its error.
   tick before each raid). The second raid kills the rest; sent home (F), all four end landed and rearmed, every landing
   and take-off counted (`expect`). In `syndicate_sludge` (to 0:51.25, on an open test map, a debug command on for
   player
-  1's Tier 2, auto-targeting off) two Shadebringers lay their trails east side by side, B switching its Sludge off in
-  tick 320 and A's tank empty in tick 641; four of the GDO's Peacekeepers walking south across them are slowed, each
+  1's Tier 2, auto-targeting off) two Shadebringers, A on the line y = 420 and B on y = 484, lay their trails east side
+  by side, B switching its Sludge off in tick 320 and A's tank empty before it goes in; four of the GDO's Peacekeepers
+  walking south across them are slowed, each
   1.2 su a tick at most while it holds the slow, and arrive after a fifth that crosses none; A backs up over its own
   trail,
   slowed; B drives into the Tunnel laying, its Sludge switched off as it goes in, and A after it, slowed by B's trail;
   the Vault refills both tanks at once, 10 a second, until both are full (`during`: every new patch at its layer's
-  trail
-  point, none on the ground past 10 s). In `syndicate_transport` (to 1:36.8, on an open test map, debug commands for
+  trail point or, the tick it comes to stand, on the way there from its trail's head, none on the ground past 10 s;
+  each tank drained by how far its layer moved each tick). In `syndicate_transport` (to 1:36.8, on an open test map,
+  debug commands for
   player 1's Tier 2 and its 200 Space Crystals, auto-targeting off) a finished Vehicle Assembly trains a Subterranean
   Transport behind a finished Forge, inside the network in tick 801; ejected, it takes four Guards aboard one by one,
   drives through a line of three of the GDO's Peacekeepers on Hold, crushing each, and its Unload All, queued after the
@@ -315,7 +317,7 @@ as its error.
   Optics Labs queue Laser Weapons 1 and Refract, paid (`factions/syndicate/structures/optics_lab.md > Research`): a
   Guard hits a Disciple (no armour) for 8 until the first completes and 10 after, and a Shadebringer's Refract press
   is
-  refused with `Reject::RequiresTech` until the second does, then cast: refracted and hidden from player 2 for its 160
+  refused with `Reject::RequiresTech` until the second does, then cast: refracted and hidden from player 2 for its 128
   frames (`factions/syndicate/units/shadebringer.md > Refract (ability)`). In `cults_research` a Gunworks queues Gun
   Tuning 1 with no Recruit inside (`factions/cults/structures/gunworks.md > Research`): its progress stays at 0; one
   Recruit enters and it gains one frame a tick, two more and three, one released and two
@@ -325,7 +327,8 @@ as its error.
   one before completes, and a Rifle Legionnaire hits a Disciple for 10, 11, 12 and 13; a second Fusion Core researches
   Stasis Shield, and a Shield Battery's press is refused until it completes and casts after
   (`factions/colonists/units/shield_battery.md > Stasis Shield`). In `syndicate_grenade` (to 0:35, debug commands on)
-  two Guards throw their Sonic Grenades at a clump of four Grenadiers with a Shadebringer at its centre, one at once and
+  two Guards throw their Sonic Grenades at a clump of four Grenadiers with a Shadebringer at its centre (the Grenadiers
+  20 su east and west of it and 52 su north and south), one at once and
   one Shift-queued behind a move (`factions/syndicate/units/guard.md > Sonic Grenade (ability)`): each burst slows
   the Grenadiers in its circle for exactly 160 frames and never the vehicle, R is refused with `Reject::NoSonicGrenade`
   after

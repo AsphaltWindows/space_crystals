@@ -14,11 +14,11 @@ use crate::testing::ScenarioBuilder;
 const TWO: &[ToggleDef] = &[
     ToggleDef {
         lays: PatchKind::Sludge,
-        drain: 10.0,
+        drain: 12.5,
     },
     ToggleDef {
         lays: PatchKind::Smoke,
-        drain: 10.0,
+        drain: 12.5,
     },
 ];
 
@@ -56,20 +56,28 @@ fn tank_of(objects: &BTreeMap<ObjectId, Object>) -> Tank {
     objects[&ObjectId(1)].tanks.expect("its tank")
 }
 
-/// The Shadebringer's tank in fixed point (module docs): 200 is 13 107 200; a toggle drains 20 480 a tick and a Vault
-/// fills as much, so that one toggle on lasts 640 ticks from full, two 320, and an empty tank fills in 640. A tank
-/// never takes a step of nothing, however small its numbers.
+/// The Shadebringer's tank in fixed point (module docs): 200 is 13 107 200; a toggle drains 25 600 a tick parked
+/// (12.5 a second), so that one lasts 512 ticks from full and two 256, and 400 more for each su its unit moves in the
+/// tick, 28 600 at 7.5 su (240 su/s); a Vault fills 20 480 a tick (10 a second), an empty tank in 640. A tank never
+/// takes a step of nothing, however small its numbers.
 #[test]
 fn the_tank_s_numbers_in_fixed_point_follow_the_design() {
     let def = tank_def(ObjectKind::Shadebringer).expect("its tank");
     let sludge = toggle_def(ObjectKind::Shadebringer, PatchKind::Sludge).expect("its Sludge");
     assert_eq!(
-        (capacity(def), drain(sludge), refill(def)),
-        (13_107_200, 20_480, 20_480)
+        (capacity(def), drain(sludge, 0.0), refill(def)),
+        (13_107_200, 25_600, 20_480)
     );
-    assert_eq!((capacity(def) / drain(sludge), capacity(def) / refill(def)), (640, 640));
     assert_eq!(
-        capacity(def) % drain(sludge) + capacity(def) % refill(def),
+        (drain(sludge, 1.0), drain(sludge, 7.5), drain(sludge, 64.0)),
+        (26_000, 28_600, 51_200)
+    );
+    assert_eq!(
+        (capacity(def) / drain(sludge, 0.0), capacity(def) / refill(def)),
+        (512, 640)
+    );
+    assert_eq!(
+        capacity(def) % drain(sludge, 0.0) + capacity(def) % refill(def),
         0,
         "exactly"
     );
@@ -81,7 +89,7 @@ fn the_tank_s_numbers_in_fixed_point_follow_the_design() {
         ..*def
     };
     let trickle = ToggleDef { drain: 1e-9, ..*sludge };
-    assert_eq!((drain(&trickle), refill(&tiny)), (1, 1));
+    assert_eq!((drain(&trickle, 0.0), refill(&tiny)), (1, 1));
 }
 
 /// The Shadebringer is the one type with a tank, with Sludge's toggle alone: a new one has it full, its toggles off,
@@ -143,33 +151,33 @@ fn a_tank_full_and_off_is_left_out() {
     assert!(back.sludge.on && !back.smoke.on);
 }
 
-/// With only Sludge on, a full tank lasts 20 s: on for 639 ticks of laying, and off, empty, in the 640th.
+/// With only Sludge on, parked, a full tank lasts 16 s: on for 511 ticks of laying, and off, empty, in the 512th.
 #[test]
-fn one_toggle_on_empties_a_full_tank_in_20_s() {
+fn one_toggle_on_parked_empties_a_full_tank_in_16_s() {
     let mut objects = shadebringer();
     switch(objects.get_mut(&ObjectId(1)).unwrap(), PatchKind::Sludge, true);
-    lay_for(&mut objects, 639);
+    lay_for(&mut objects, 511);
     let tank = tank_of(&objects);
     assert!(tank.sludge.on);
-    assert_eq!(tank.used, 639 * 20_480);
+    assert_eq!(tank.used, 511 * 25_600);
     lay_for(&mut objects, 1);
     let tank = tank_of(&objects);
     assert!(!tank.sludge.on && tank.sludge.laid.is_none(), "{tank:?}");
     assert_eq!(tank.used, 13_107_200);
 }
 
-/// With two toggles on, a full tank lasts 10 s, each draining its own rate, and then both switch off.
+/// With two toggles on, parked, a full tank lasts 8 s, each draining its own rate, and then both switch off.
 #[test]
-fn two_toggles_on_empty_it_in_10_s_and_both_go_off() {
+fn two_toggles_on_parked_empty_it_in_8_s_and_both_go_off() {
     let _two = with_both();
     let mut objects = shadebringer();
     let o = objects.get_mut(&ObjectId(1)).unwrap();
     switch(o, PatchKind::Sludge, true);
     switch(o, PatchKind::Smoke, true);
-    lay_for(&mut objects, 319);
+    lay_for(&mut objects, 255);
     let tank = tank_of(&objects);
     assert!(tank.sludge.on && tank.smoke.on);
-    assert_eq!(tank.used, 319 * 2 * 20_480);
+    assert_eq!(tank.used, 255 * 2 * 25_600);
     lay_for(&mut objects, 1);
     let tank = tank_of(&objects);
     assert!(!tank.any_on(), "{tank:?}");
@@ -179,12 +187,33 @@ fn two_toggles_on_empty_it_in_10_s_and_both_go_off() {
     let o = objects.get_mut(&ObjectId(1)).unwrap();
     switch(o, PatchKind::Sludge, true);
     switch(o, PatchKind::Smoke, true);
-    lay_for(&mut objects, 160);
+    lay_for(&mut objects, 128);
     switch(objects.get_mut(&ObjectId(1)).unwrap(), PatchKind::Smoke, false);
-    lay_for(&mut objects, 319);
+    lay_for(&mut objects, 255);
     assert!(tank_of(&objects).sludge.on);
     lay_for(&mut objects, 1);
     assert!(!tank_of(&objects).any_on());
+}
+
+/// Driving at 240 su/s, its tick's move 7.5 su (`Mover::velocity`), a toggle drains 28 600 a tick: with one on, a full
+/// tank empties in its 459th tick (14.3 s, 13 107 200 / 28 600 = 458.3), and with both in its 230th (7.2 s).
+#[test]
+fn driving_at_top_speed_one_toggle_empties_it_in_14_3_s_and_two_in_7_2_s() {
+    let _two = with_both();
+    for (kinds, ticks) in [(&[PatchKind::Sludge][..], 459), (&PatchKind::ALL[..], 230)] {
+        let mut objects = shadebringer();
+        let o = objects.get_mut(&ObjectId(1)).unwrap();
+        o.mover.as_mut().expect("it moves").velocity = Vec2::new(7.5, 0.0);
+        for &kind in kinds {
+            switch(o, kind, true);
+        }
+        lay_for(&mut objects, ticks - 1);
+        let tank = tank_of(&objects);
+        assert!(tank.sludge.on, "{kinds:?}");
+        assert_eq!(tank.used, (ticks - 1) * kinds.len() as u32 * 28_600, "{kinds:?}");
+        lay_for(&mut objects, 1);
+        assert!(!tank_of(&objects).any_on(), "{kinds:?}");
+    }
 }
 
 /// Inside the network with a Vault, an empty tank refills in 20 s: 640 of the Vault's ticks.
@@ -242,6 +271,7 @@ fn entering_the_network_switches_every_toggle_off() {
     let on = Toggle {
         on: true,
         laid: Some(Vec2::new(10.0, 20.0)),
+        behind: Some(Vec2::new(-10.0, 20.0)),
     };
     let mut tank = Tank {
         used: 81_920,

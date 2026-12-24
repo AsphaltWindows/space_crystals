@@ -79,7 +79,7 @@ fn hash(json: &Value) -> u64 {
 /// they were before them: no object of a game without one saves `tanks`, and no state without a patch saves `patches`;
 /// a Shadebringer's tanks full and off save as `{}`. Switched on, its tank saves what it has used, its toggle and its
 /// trail's newest patch, and the state its patch; and a state that differs only in a patch's end, in having no patch,
-/// or in a tank's charge hashes otherwise.
+/// in a tank's charge or in the patch behind its trail's head hashes otherwise.
 #[test]
 fn the_tanks_and_the_patches_are_in_the_save_and_the_hash_only_while_there_are_any() {
     let mut none = started(field().spawn(ObjectKind::Peacekeeper, Some(P2), point(500.0, 500.0)));
@@ -97,9 +97,9 @@ fn the_tanks_and_the_patches_are_in_the_save_and_the_hash_only_while_there_are_a
     t.at(2, P1, press(&[id(1)], sludge(true)));
     run_until(&mut t, 2);
     let mut json = serde_json::to_value(t.sim()).unwrap();
-    let laid = json!({ "kind": "Sludge", "by": 1, "centre": [292.0, 800.0], "radius": 24.0, "until": 2 + LIFE });
+    let laid = json!({ "kind": "Sludge", "by": 1, "centre": [320.0, 800.0], "radius": 32.0, "until": 2 + LIFE });
     assert_eq!(json["patches"], json!([laid]));
-    let tanks = json!({ "used": DRAIN, "sludge": { "on": true, "laid": [292.0, 800.0] } });
+    let tanks = json!({ "used": DRAIN, "sludge": { "on": true, "laid": [320.0, 800.0] } });
     assert_eq!(object_json(&mut json, 1)["tanks"], tanks);
     assert_eq!(hash(&json), t.sim().state_hash());
     let mut later = json.clone();
@@ -111,4 +111,7 @@ fn the_tanks_and_the_patches_are_in_the_save_and_the_hash_only_while_there_are_a
     let mut fuller = json.clone();
     object_json(&mut fuller, 1)["tanks"]["used"] = 0.into();
     assert_ne!(hash(&fuller), hash(&json), "a tank's charge");
+    let mut behind = json.clone();
+    object_json(&mut behind, 1)["tanks"]["sludge"]["behind"] = json!([250.0, 800.0]);
+    assert_ne!(hash(&behind), hash(&json), "the patch behind its trail's head");
 }

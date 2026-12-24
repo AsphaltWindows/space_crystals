@@ -16,16 +16,16 @@ fn smoke_by(t: &TestSim, id: ObjectId) -> Vec<Patch> {
         .collect()
 }
 
-/// With both toggles on, a parked Shadebringer's full tank drains twice as fast, 10 s, and then both go off; each
-/// toggle lays its own patch where it stands, smoke 64 su across, lasting 12 s.
+/// With both toggles on, a parked Shadebringer's full tank drains twice as fast, 8 s, and then both go off; each
+/// toggle lays its own patch where it stands, smoke 64 su across, lasting 15 s.
 #[test]
-fn with_both_toggles_on_a_full_tank_lasts_10_s_and_then_both_go_off() {
+fn with_both_toggles_on_a_full_tank_lasts_8_s_parked_and_then_both_go_off() {
     let mut t = started(field().spawn(SHADEBRINGER, Some(P1), point(320.0, 800.0)));
     run_until(&mut t, 1);
     let sb = id(1);
     t.at(2, P1, press(&[sb], sludge(true)));
     t.at(2, P1, press(&[sb], cover(true)));
-    let spot = Vec2::new(320.0 - HALF_LENGTH, 800.0);
+    let spot = Vec2::new(320.0, 800.0);
     for tick in 2..2 + FULL_USE / 2 {
         t.step();
         let tanks = object(&t, sb).tanks.expect("its tank");
@@ -38,14 +38,14 @@ fn with_both_toggles_on_a_full_tank_lasts_10_s_and_then_both_go_off() {
         let [smoke] = smoke_by(&t, sb)[..] else {
             panic!("tick {tick}: one smoke patch");
         };
-        assert_eq!((smoke.centre, smoke.radius, smoke.until), (spot, 32.0, tick + 384));
+        assert_eq!((smoke.centre, smoke.radius, smoke.until), (spot, 32.0, tick + 480));
     }
     assert_eq!(object(&t, sb).tanks.unwrap().used, CAPACITY);
     assert_eq!(gate(&t, P1, press(&[sb], cover(true))), Err(Reject::TankEmpty));
 }
 
-/// A moving Shadebringer with Cover on lays a wall behind it, then parked it keeps laying where it stands; switched
-/// off, it lays no more.
+/// A moving Shadebringer with Cover on lays a wall behind it, then parked it keeps laying where it stands, at its
+/// centre, which is in its smoke; switched off, it lays no more.
 #[test]
 fn a_stationary_shadebringer_with_cover_on_lays_where_it_stands() {
     let mut t = started(field().spawn(SHADEBRINGER, Some(P1), point(320.0, 800.0)));
@@ -67,9 +67,10 @@ fn a_stationary_shadebringer_with_cover_on_lays_where_it_stands() {
     }
     let wall = smoke_by(&t, sb);
     assert!(wall.len() >= 10, "a wall: {wall:?}");
-    // Its rear edge, along the facing it parked with, and the last patch it laid on the way, which covers it.
-    let rear = sc_sim::patches::trail_point(object(&t, sb));
+    // Where it stands, its centre, and the patch it lays there.
+    let at = sc_sim::patches::trail_point(object(&t, sb));
     let last = object(&t, sb).tanks.unwrap().smoke.laid.expect("a patch laid");
+    assert_eq!((at, last), (object(&t, sb).pos, at), "where it stands");
     let count = wall.len();
     for _ in 0..60 {
         t.step();
@@ -77,11 +78,7 @@ fn a_stationary_shadebringer_with_cover_on_lays_where_it_stands() {
         let [patch] = here[..] else {
             panic!("tick {}: one patch where it stands, {here:?}", t.sim().tick());
         };
-        assert!(
-            patch.centre.distance(rear) <= patch.radius,
-            "{patch:?} covers its rear edge {rear}"
-        );
-        assert_eq!(patch.until, t.sim().tick() + 384, "laid again each tick");
+        assert_eq!(patch.until, t.sim().tick() + 480, "laid again each tick");
         assert_eq!(smoke_by(&t, sb).len(), count, "and no other");
     }
     assert!(object(&t, sb).tanks.unwrap().smoke.on);
@@ -93,13 +90,13 @@ fn entering_the_network_switches_cover_off() {
     let (mut t, sbs) = network(&[], 1);
     let sb = sbs[0];
     t.at(2, P1, press(&[sb], cover(true)));
-    let came_in = drive_in(&mut t, sb);
+    let (came_in, drained) = drive_in_draining(&mut t, sb, PatchKind::Smoke);
     let tanks = t.sim().held_unit(sb).expect("held").object.tanks.expect("its tank");
     assert_eq!(
         (tanks.smoke.on, tanks.smoke.laid, tanks.sludge.on),
         (false, None, false)
     );
-    assert_eq!(tanks.used, (came_in - 2) * DRAIN, "drained until it went in");
+    assert_eq!(tanks.used, drained, "drained until it went in");
     assert!(smoke_by(&t, sb).len() >= 10, "its wall stays on the ground");
     run_until(&mut t, came_in + sc_sim::defs::TRANSIT_DELAY_TICKS);
     eject_out(&mut t);

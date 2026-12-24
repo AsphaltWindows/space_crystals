@@ -161,6 +161,7 @@ pub struct TankDef {
 pub struct ToggleDef {
     /// What it lays: sludge (R), or smoke (F).
     pub lays: PatchKind,
-    /// How much it drains a second while on, moving or not.
+    /// How much it drains a second while on and parked, laying a grid unit's worth of its trail a tick, the spot it
+    /// stands on; moving, a tick drains as much again for each grid unit moved (`crate::patches::drain`).
     pub drain: f32,
 }

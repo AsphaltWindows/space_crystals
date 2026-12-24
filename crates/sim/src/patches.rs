@@ -7,22 +7,32 @@
 //!   rear edge, or its front while it backs up ([`trail_point`]), so that laying the trail doesn't slow it. A field
 //!   that blocks sight (smoke) is laid one of its radii further back while the unit drives, forwards or backing up
 //!   ([`lay_point`]), so that its centre stays clear of the piece it lays and it keeps its sight
-//!   (`factions/syndicate/units/shadebringer.md > Cover (toggle)`); standing, it lays at its rear edge as the sludge
-//!   does, a piece that covers its centre with the built-in numbers, so it is blind then, as it is when it drives back
-//!   into its smoke (`crate::vision`). A new disc
-//!   each time that point has moved the patches' spacing from the last one (`tuning::patches::Patches::spacing`). Until
-//!   then the last disc is laid again, its life starting over, as is the disc where it stands when switched on again: a
-//!   parked Shadebringer with a toggle on keeps laying and draining until its tank is empty, and its last patch lasts
-//!   its life after that. A patch lasts its field's `FieldDef::life`: laid in a tick, it is on the ground at the end of
-//!   that tick and of the `life(def)` − 1 after it, and gone in the next one's step. Each toggle on drains its own rate
-//!   from the one tank ([`tank`]).
+//!   (`factions/syndicate/units/shadebringer.md > Cover (toggle)`). In a tick it doesn't move, it lays where it stands,
+//!   at its centre, sludge and smoke alike (`factions/syndicate/units/shadebringer.md > Trail rules`), so that it is in
+//!   its own trail then, blind in its smoke as it is when it drives back into it (`crate::vision`); driving off, its
+//!   trail's head goes back behind it.
+//! - **Laid every tick** ([`extend`]; `factions/syndicate/units/shadebringer.md > Trail rules`): each tick a toggle is
+//!   on, the trail's newest disc, its head, is laid at that point, its life starting over: parked, on the same spot,
+//!   as is the disc where the unit stands when it is switched on again. The discs behind the head stay where they were
+//!   laid. While the head moves away from the last of them and stays within the patches' spacing of it
+//!   (`tuning::patches::Patches::spacing`), it is laid at its new place; otherwise it stays where it was, the last disc
+//!   behind, and a new head is laid, with a disc at least every spacing along the tick's move before it, so that the
+//!   trail has no gap at any speed. So the trail reaches the unit every tick, as a fresh piece stretched over each
+//!   tick's move would, with a disc for each spacing it covers rather than one for each tick: the coverage of such
+//!   pieces, but for its edge dipping between two discs (2.3 su with the built-in numbers) and a spot under it going
+//!   up to a spacing's drive sooner. The tick its unit comes to stand, the trail runs on from its head to where it
+//!   stands, the same way; a point that jumps as its unit drives off or backs up starts the trail afresh there.
+//!   A parked Shadebringer with a toggle on keeps laying and draining until its tank is empty, and its last patch lasts
+//!   its life after that. A patch lasts its field's `FieldDef::life`: laid in a tick, it is on the ground at the end
+//!   of that tick and of the `life(def)` − 1 after it, and gone in the next one's step. Each toggle on drains the one
+//!   tank by how much it lays ([`tank`], [`drain`]).
 //! - **The slow** ([`slow`], in phase 5d before the units move): a unit of a base sludge slows (`SlowDef::bases`), on
 //!   the ground by its type's Domain (`UnitDef::domain()`: a Drill Unit's base is underground, and the Subterranean
 //!   Transport above ground has its own, Ground, its burrowed type its base's), whose centre is in a sludge patch where
 //!   the last tick left it (on its edge too, as the Shrine's area: **Placeholder (not in the design)**), holds the
 //!   sludge's slow (`BuffKind::Sludge`) for the slow's time after (`SlowDef::after`; the slow refreshes while the unit
 //!   stays in it). While it holds it, its top speeds are 0.6 of what they would be ([`speed_factor`],
-//!   `Object::movement`), from the tick it stepped in to the 32nd after it left. A Shadebringer is slowed by sludge
+//!   `Object::movement`), from the tick it stepped in to the 64th after it left. A Shadebringer is slowed by sludge
 //!   too, its own included.
 //! - **The store**: `Sim::patches`, history, hashed and saved only while there is a patch (Sim tag 4). The patches
 //!   are kept by the cell of the coarse grid their centres lie in ([`CELL`]), the ground fields' store of discs
@@ -101,24 +111,32 @@ pub fn speed_factor(o: &Object) -> f32 {
     PatchKind::Sludge.def().slow.map_or(1.0, |slow| 1.0 - slow.by)
 }
 
-/// The point `o` lays its trail at as the tick's move left it (module docs): behind its motion, its rear edge (half
-/// its Silhouette's length behind its centre, along its facing), or its front while it backs up (its tick's move
-/// against its facing, `Mover::velocity`). Standing, its rear edge.
+/// The point `o` lays its trail at as the tick's move left it (module docs): driving ([`driving`]), behind its motion,
+/// its rear edge (half its Silhouette's length behind its centre, along its facing), or its front while it backs up
+/// (its tick's move against its facing, `Mover::velocity`); standing, its centre, where it stands.
 pub fn trail_point(o: &Object) -> Vec2 {
+    if !driving(o) {
+        return o.pos;
+    }
     let half = o.def().silhouette().map_or(0.0, |silhouette| silhouette.x / 2.0);
     o.pos + behind(o) * half
 }
 
 /// The point `o` lays a piece of `field` at as the tick's move left it (module docs): its trail point
-/// ([`trail_point`]), and, for a field that blocks sight (`FieldDef::blocks_sight`) while it drives (its tick's move,
-/// `Mover::velocity`, isn't zero), one of the field's radii further behind its motion, so that its centre is never in
-/// the piece it lays (`factions/syndicate/units/shadebringer.md > Cover (toggle)`).
+/// ([`trail_point`]), and, for a field that blocks sight (`FieldDef::blocks_sight`) while it drives, one of the
+/// field's radii further behind its motion, so that its centre is never in the piece it lays
+/// (`factions/syndicate/units/shadebringer.md > Cover (toggle)`).
 pub fn lay_point(o: &Object, field: &FieldDef) -> Vec2 {
-    let driving = o.mover.as_ref().is_some_and(|mover| mover.velocity != Vec2::ZERO);
-    match field.blocks_sight && driving {
+    match field.blocks_sight && driving(o) {
         true => trail_point(o) + behind(o) * field.radius,
         false => trail_point(o),
     }
+}
+
+/// Whether `o` moved in its tick (`Mover::velocity` isn't zero): it lays behind it then, and where it stands otherwise
+/// (module docs).
+fn driving(o: &Object) -> bool {
+    o.mover.as_ref().is_some_and(|mover| mover.velocity != Vec2::ZERO)
 }
 
 /// The unit vector behind `o`'s motion as the tick's move left it: against its facing, or along it while it backs up
@@ -183,7 +201,7 @@ impl StateHash for Patch {
 }
 
 /// Every patch on the ground (`Sim::patches`, module docs), by the cell of its centre, each cell's in the order they
-/// were laid. In files as one list, cell by cell.
+/// came to it. In files as one list, cell by cell.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(from = "Vec<Patch>", into = "Vec<Patch>")]
 pub struct Patches {
@@ -239,17 +257,26 @@ impl Patches {
         self.grid.push(patch);
     }
 
-    /// The patch of `kind` that `by` laid at `centre` lasts until `until` from now on, laid again where it stands
-    /// (module docs). Whether there was one.
-    fn renew(&mut self, by: ObjectId, kind: PatchKind, centre: Vec2, until: Tick) -> bool {
-        let mut patches = self.grid.cell_mut(self.grid.cell(centre)).into_iter().flatten();
-        match patches.find(|p| p.by == by && p.kind == kind && p.centre == centre) {
-            Some(patch) => {
-                patch.until = until;
-                true
-            }
-            None => false,
+    /// The patch of `piece`'s kind that its unit laid at `from` is laid again as `piece`, at its centre and until its
+    /// tick (module docs: a trail's head, or the disc where its unit stands). Whether there was one.
+    fn relay(&mut self, piece: &Patch, from: Vec2) -> bool {
+        let is_it = |p: &Patch| p.by == piece.by && p.kind == piece.kind && p.centre == from;
+        let cell = self.grid.cell(from);
+        if cell == self.grid.cell(piece.centre) {
+            let mut patches = self.grid.cell_mut(cell).into_iter().flatten();
+            return match patches.find(|p| is_it(p)) {
+                Some(patch) => {
+                    *patch = *piece;
+                    true
+                }
+                None => false,
+            };
         }
+        let moved = self.grid.take(cell, is_it).is_some();
+        if moved {
+            self.grid.push(*piece);
+        }
+        moved
     }
 
     /// The patches whose last tick on the ground was the one before `tick` go (module docs).
@@ -290,8 +317,9 @@ impl StateHash for Patches {
 }
 
 /// The patches' step of tick `tick`, after phase 5d (module docs): those whose time is over go, then every object
-/// before `first_new` with a toggle on, in id order, lays each trail of a toggle on where the tick's move left it, a new
-/// patch or its last one again, and its tank drains each such toggle's rate, every toggle going off once it is empty.
+/// before `first_new` with a toggle on, in id order, lays each trail of a toggle on where the tick's move left it
+/// ([`extend`]), and its tank drains each such toggle by how much it lays ([`drain`]), every toggle going off once it
+/// is empty.
 pub(crate) fn lay(objects: &mut BTreeMap<ObjectId, Object>, patches: &mut Patches, first_new: ObjectId, tick: Tick) {
     if !patches.is_empty() {
         patches.expire(tick);
@@ -302,6 +330,7 @@ pub(crate) fn lay(objects: &mut BTreeMap<ObjectId, Object>, patches: &mut Patche
             continue;
         }
         let points = PatchKind::ALL.map(|kind| lay_point(o, kind.def()));
+        let moved = o.mover.as_ref().map_or(Vec2::ZERO, |mover| mover.velocity);
         let (id, kind_of) = (o.id, o.kind);
         let (Some(tank), Some(def)) = (&mut o.tanks, tank_def(kind_of)) else {
             continue;
@@ -317,29 +346,58 @@ pub(crate) fn lay(objects: &mut BTreeMap<ObjectId, Object>, patches: &mut Patche
                 continue;
             };
             let field = kind.def();
-            let until = tick.saturating_add(life(field));
-            let last = match toggle.laid {
-                Some(last) if last.distance_squared(at) < spacing * spacing => Some(last),
-                Some(_) => None,
-                // Switched on again where it stood: its patch there, if it is still on the ground.
-                None => Some(at),
+            let piece = Patch {
+                kind,
+                by: id,
+                centre: at,
+                radius: field.radius,
+                until: tick.saturating_add(life(field)),
             };
-            if last.is_some_and(|last| patches.renew(id, kind, last, until)) {
-                toggle.laid = last;
-            } else {
-                patches.add(Patch {
-                    kind,
-                    by: id,
-                    centre: at,
-                    radius: field.radius,
-                    until,
-                });
-                toggle.laid = Some(at);
-            }
-            drained = drained.saturating_add(drain(toggle_def));
+            extend(patches, toggle, piece, moved, spacing);
+            drained = drained.saturating_add(drain(toggle_def, moved.length()));
         }
         tank::drain_by(tank, def, drained);
     }
+}
+
+/// `toggle`'s trail goes on to `piece`, its disc at the point it lays at in a tick whose move was `moved` (module
+/// docs): its head is laid there, parked, or moving on away from the disc behind it and within `spacing` of it (the
+/// patches' spacing). Otherwise the head stays where it was, the disc behind, and a new head is laid, with a disc at
+/// least every `spacing` along the tick's move before it, or, in a tick its unit stands, along the way from the head.
+/// Switched on, its first disc is the one it left where its unit stands, if that is still on the ground.
+fn extend(patches: &mut Patches, toggle: &mut Toggle, piece: Patch, moved: Vec2, spacing: f32) {
+    let at = piece.centre;
+    let Some(head) = toggle.laid else {
+        if !patches.relay(&piece, at) {
+            patches.add(piece);
+        }
+        toggle.laid = Some(at);
+        return;
+    };
+    let onwards = |behind: Vec2| {
+        let far = behind.distance_squared(at);
+        far <= spacing * spacing && far >= behind.distance_squared(head)
+    };
+    if at == head || toggle.behind.is_some_and(onwards) {
+        if !patches.relay(&piece, head) {
+            patches.add(piece);
+        }
+    } else {
+        // The stretch ends at the point: a disc each `spacing` at most along it, short of the head's own.
+        let stretch = if moved == Vec2::ZERO { at - head } else { moved };
+        let steps = (stretch.length() / spacing).ceil().max(1.0) as u32;
+        let mut behind = head;
+        for step in 1..steps {
+            behind = at - stretch * (1.0 - step as f32 / steps as f32);
+            patches.add(Patch {
+                centre: behind,
+                ..piece
+            });
+        }
+        patches.add(piece);
+        toggle.behind = Some(behind);
+    }
+    toggle.laid = Some(at);
 }
 
 /// The sludge's slow in tick `tick`, in phase 5d before the units move (module docs): every unit before `first_new`

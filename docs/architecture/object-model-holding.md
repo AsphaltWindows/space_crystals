@@ -346,7 +346,8 @@ Read this when you work on units off the map (the held store), sites, buildings 
   a `Tanks`): a unit whose type has tanks (`UnitDef::tanks`, each a `TankDef`: what it lays, its pool, a `PoolDef`
   (`pool.rs`: its capacity, start, refill and least charge), its drain, its patches' life and width and their slow,
   all def numbers) has them from the start, full (Placeholder), in
-  fixed point (`RATIO_ONE` to a unit of charge: 100 is 6553600, a tick's drain 40960, a tick's refill 20480); the
+  fixed point (`RATIO_ONE` to a unit of charge: 100 is 6553600, a tick's drain parked 25600 and 400 more for each su
+  moved, a tick's refill 20480); the
   Shadebringer's Sludge (C) and its Cover (F, which adds its smoke's `TankDef`). **The toggles** (`Ability::Sludge { on
   }`, `Ability::Cover { on }`, `patches::switch`): the mode-switch rule (`modes.rs`: applied in the commands phase, the
   orders kept, never queued), on with any charge left and refused with none (`Reject::TankEmpty`, `check_charged` in
@@ -355,13 +356,16 @@ Read this when you work on units off the map (the held store), sites, buildings 
   2 GU cell of their centres in a `field::DiscGrid`, the ground fields' one store of discs by cell, which the vision's
   copy of the smoke uses too, a lookup reading the cells round its point; each patch a `field::Disc` by `Piece`, the
   fields' one disc, whose rule says what is in it; `patches::lay`, after the tethers): every tick
-  a toggle is on, its unit lays a disc as wide as the trail (48 su) at its rear edge where 5d left it, or its front
-  while it backs up (`patches::trail_point`), a new one each time that point has moved `tuning.patches.spacing` (24 su,
-  Placeholder) from the last, the last laid again until then, its life starting over (a parked one holds its spot), and
-  its tank drains. A patch lasts its `TankDef::life` (160 ticks) and goes in the step of its `until`. **The slow**
+  a toggle is on, its unit lays its trail's head, a disc as wide as the trail (64 su), where 5d left it: moving, at its
+  rear edge, or its front while it backs up (`patches::trail_point`), the smoke one of its radii further back
+  (`patches::lay_point`); standing, at its centre. The head moves on, laid again, its life starting over, while it
+  stays within `tuning.patches.spacing` (24 su, Placeholder) of the disc behind it; past that it is left behind and a
+  new head laid, with a disc at least every spacing along the tick's move (`patches::extend`). Its tank drains by how
+  far it moved (`patches::drain`: 12.5 a second parked, and as much again for each grid unit moved). A patch lasts its
+  field's life (`FieldDef::life`: the sludge's 10 s, the smoke's 15 s) and goes in the step of its `until`. **The slow**
   (`patches::slow`, first in 5d): a unit of a base sludge slows (`SlowDef::bases`: infantry, the non-hover vehicles,
   Mechs, Drill Units on the surface), on the ground, whose centre the last tick left in a sludge patch (its edge too,
-  Placeholder) holds `BuffKind::Sludge` for 33 ticks, the tick and 2 s after, its top speeds × 0.6 while it does
+  Placeholder) holds `BuffKind::Sludge` for the tick and 2 s after, its top speeds × 0.6 while it does
   (`patches::speed_factor`, after the buffs' in `Object::movement_ref`): its own layer too; hover units and aircraft
   never. **The Vault** (`StructureDef::vault`, a `VaultDef`: 2 slots; `services::vaults`, the services' first pass):
   while a player owns a Vault in operation, the units in their network with a tank that isn't full take their turns

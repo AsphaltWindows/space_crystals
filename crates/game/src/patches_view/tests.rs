@@ -62,7 +62,7 @@ fn each_sludge_patch_is_a_disc_over_the_viewer_s_visible_tiles() {
         })
         .collect();
     assert_eq!(own, expected);
-    assert_eq!(own[0].radius, 24.0, "the trail's 48 su");
+    assert_eq!(own[0].radius, 32.0, "the trail's 64 su");
     let theirs = shown(P2, true);
     assert_eq!(theirs, [], "out of their sight");
     let unfogged = shown(P2, false);
@@ -89,11 +89,13 @@ fn a_patch_shrinks_over_its_last_ticks() {
     assert_eq!(shown_share(until - 1, 1.0, until, 0), 1.0, "no fade");
 }
 
-/// The trail's first patch that lies across the edge between two columns of tiles, at (300, 300): its centre's column
-/// and the next one east. Its disc covers tiles of both, in two rows.
+/// The easternmost of the trail's patches (laid east from (300, 300)) that lies across the edge between two columns of
+/// tiles: its centre's column and the next one east, the trail's patches before it in its column or west of it. Its
+/// disc covers tiles of both, in two rows.
 fn across_an_edge(t: &TestSim) -> (sc_sim::patches::Patch, i32) {
     let patch = (t.sim().patches().iter())
-        .find(|p| TilePos::containing(p.centre).x != TilePos::containing(p.centre + Vec2::new(p.radius, 0.0)).x)
+        .filter(|p| TilePos::containing(p.centre).x != TilePos::containing(p.centre + Vec2::new(p.radius, 0.0)).x)
+        .max_by(|a, b| a.centre.x.total_cmp(&b.centre.x))
         .copied()
         .expect("a patch across an edge");
     (patch, TilePos::containing(patch.centre).x)
@@ -154,9 +156,10 @@ fn a_patch_whose_centre_is_out_of_sight_shows_its_part_on_a_visible_tile() {
     );
 }
 
-/// Player 2's Shadebringer (1) lays a wall of smoke north across x = 1000 from tick 2 (Cover on, a move from (1000, 200)
-/// to (1000, 1100)), off at tick `off`; player 1's Guard (2) west of the wall at (950, 300) and player 2's Guard (3)
-/// east of it at (1150, 300), each within the other's sight but for the wall. Run to tick `until`.
+/// Player 2's Shadebringer (1) lays a wall of smoke down x = 1000 from tick 2 (Cover on, a move from (872, 72), where
+/// it spawns facing east, to (1000, 1100): a quarter turn on its 128 su circle to (1000, 200), facing south, then
+/// straight on), off at tick `off`; player 1's Guard (2) west of the wall at (950, 300) and player 2's Guard (3) east
+/// of it at (1150, 300), each within the other's sight but for the wall. Run to tick `until`.
 fn walled(off: u32, until: u32) -> TestSim {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(64); 20].join("\n"))
         .faction(P1, Faction::Syndicate)
@@ -164,7 +167,7 @@ fn walled(off: u32, until: u32) -> TestSim {
         .spawn(
             ObjectKind::Shadebringer,
             Some(P2),
-            SpawnAt::Point(Vec2::new(1000.0, 200.0)),
+            SpawnAt::Point(Vec2::new(872.0, 72.0)),
         )
         .spawn(ObjectKind::Guard, Some(P1), SpawnAt::Point(Vec2::new(950.0, 300.0)))
         .spawn(ObjectKind::Guard, Some(P2), SpawnAt::Point(Vec2::new(1150.0, 300.0)))

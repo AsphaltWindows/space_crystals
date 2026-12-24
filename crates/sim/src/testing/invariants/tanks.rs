@@ -65,6 +65,9 @@ fn its_tanks(o: &Object, on_the_ground: &Patches, held: bool) -> Result<(), Viol
                 }
             }
             (false, Some(at)) => return fail(format!("has its {kind:?} toggle off, its trail at {at}")),
+            (false, None) if toggle.behind.is_some() => {
+                return fail(format!("has its {kind:?} toggle off, {toggle:?}"));
+            }
             (false, None) => {}
         }
     }

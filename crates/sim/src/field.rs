@@ -119,6 +119,17 @@ impl<T: Piece> DiscGrid<T> {
         self.cells.entry(self.cell(disc.centre)).or_default().push(piece);
     }
 
+    /// Takes out the first piece of `cell` that `pick` picks, if any, the cell's others keeping their order. The reach
+    /// stays: a lookup may read further than it needs, never less.
+    pub fn take(&mut self, cell: Cell, pick: impl FnMut(&T) -> bool) -> Option<T> {
+        let pieces = self.cells.get_mut(&cell)?;
+        let piece = pieces.remove(pieces.iter().position(pick)?);
+        if pieces.is_empty() {
+            self.cells.remove(&cell);
+        }
+        Some(piece)
+    }
+
     /// Only the pieces `keep` keeps stay, each cell's in their order.
     pub fn retain(&mut self, mut keep: impl FnMut(&T) -> bool) {
         let mut reach = 0.0_f32;
@@ -252,5 +263,9 @@ mod tests {
         assert!(again.is_empty(), "nothing changed");
         grid.retain(|d| d.radius > 6.0);
         assert_eq!((grid.iter().count(), grid.reach()), (1, 8.0));
+        let cell = grid.cell(Vec2::splat(500.0));
+        assert_eq!(grid.take(cell, |d| d.radius < 6.0), None, "none it picks");
+        assert_eq!(grid.take(cell, |d| d.radius == 8.0), Some(disc(500.0, 500.0, 8.0)));
+        assert!(grid.is_empty(), "its cell gone with its last piece");
     }
 }

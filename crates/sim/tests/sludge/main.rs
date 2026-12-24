@@ -3,9 +3,12 @@
 //! - `building`: a Tier 1 Tunnel builds the Vault behind a Hideout, which serves no one before it is finished, and the
 //!   Vehicle Assembly trains the Shadebringer behind a Vault, on its W;
 //! - `cover`: F lays smoke from the same tank by the same rules, both toggles draining it twice as fast;
-//! - `toggle`: R switches the Sludge on with any charge left, drains its tank 10 a second, parked or not, and switches
-//!   it off once the tank is empty; refused with none; the unit's orders kept;
-//! - `trail`: the patches behind it, 48 su wide, each lasting 10 s, at its front while it backs up;
+//! - `numbers`: its speeds and its turn, a one-tile gap, its HP and armour, its two trails' width, its smoke's life,
+//!   and how long a full tank lasts parked and at its top speed;
+//! - `toggle`: R switches the Sludge on with any charge left, drains its tank 12.5 a second parked, and switches it off
+//!   once the tank is empty; refused with none; the unit's orders kept;
+//! - `trail`: the patches behind it, 64 su wide, its trail's head laid every tick, each lasting 10 s, at its front
+//!   while it backs up, where it stands while parked;
 //! - `slow`: the units whose centres are in it, slowed by 40% while in it and for 2 s after, a Shadebringer backing up
 //!   over its own trail and one braking across another's; hover units and aircraft not, nor a unit whose box reaches
 //!   into it but whose centre stays out;
@@ -18,6 +21,7 @@
 
 mod building;
 mod cover;
+mod numbers;
 mod pressurized;
 mod saves;
 mod slow;
@@ -43,25 +47,27 @@ const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 const VAULT: ObjectKind = ObjectKind::Vault;
 
 /// `factions/syndicate/units/shadebringer.md > Placeholder stats`, in fixed point (`sc_sim::patches`, 65 536 to a unit
-/// of charge): the tank's capacity, a toggle's drain and the refill, a tick's of each.
+/// of charge): the tank's capacity, a toggle's drain a tick parked (12.5 a second) and the refill a tick (10 a second).
 const CAPACITY: u32 = 200 << 16;
-const DRAIN: u32 = (10 << 16) / 32;
+const DRAIN: u32 = (25 << 16) / 64;
 const REFILL: u32 = (10 << 16) / 32;
-/// The ticks a full tank lasts with one toggle on, and fills from empty: 20 s and 20 s.
-const FULL_USE: Tick = 640;
+/// The ticks a full tank lasts with one toggle on parked, and fills from empty: 16 s and 20 s.
+const FULL_USE: Tick = 512;
 const FULL_FILL: Tick = 640;
-/// Each patch's life in ticks; the trail's width, 48 su, which is the radius of its discs; the slow's share of speed
-/// left and its ticks after leaving the trail.
+/// Each patch's life in ticks; the trail's width, 64 su, its discs' diameter; the slow's share of speed left and its
+/// ticks after leaving the trail.
 const LIFE: Tick = 320;
-const RADIUS: f32 = 24.0;
+const RADIUS: f32 = 32.0;
 const SLOWED: f32 = 0.6;
 const AFTER: Tick = 64;
-/// Silhouette 56x40 space units, along its facing: its rear edge, where it lays its trail, half its length behind its
-/// centre.
-const HALF_LENGTH: f32 = 28.0;
-/// ForwardMaxSpeed 8 su/frame at 16 a second (4 a tick at 32), ReverseMaxSpeed 3 (1.5), Deceleration 1 (0.25 a tick^2).
-const TOP: f32 = 4.0;
-const REVERSE_TOP: f32 = 1.5;
+/// Silhouette 104x60 space units, along its facing: its rear edge, where it lays its trail, half its length behind
+/// its centre.
+const HALF_LENGTH: f32 = 52.0;
+/// ForwardMaxSpeed 240 su/s (7.5 su a tick at 32 a second), ReverseMaxSpeed 160 su/s (5), Deceleration 480 su/s²
+/// (0.46875 su a tick²).
+const TOP: f32 = 7.5;
+const REVERSE_TOP: f32 = 5.0;
+const DECELERATION: f32 = 0.46875;
 
 fn flat(w: usize, h: usize) -> String {
     vec![".".repeat(w); h].join("\n")
@@ -289,6 +295,24 @@ fn drive_in(t: &mut TestSim, unit: ObjectId) -> Tick {
     t.at(tick, P1, order(&[unit], OrderKind::Enter(T1)));
     step_until(t, 800, "it drives in", |t| t.sim().held_unit(unit).is_some());
     entered(t, unit)
+}
+
+/// `unit`, its toggle of `kind` on, ordered into [`T1`] in the next tick and run until it is in: the tick it went in,
+/// and what its tank drained meanwhile, each tick the toggle's drain for the tick's move (`sc_sim::patches::drain`,
+/// `Mover::velocity`).
+fn drive_in_draining(t: &mut TestSim, unit: ObjectId, kind: PatchKind) -> (Tick, u32) {
+    let def = sc_sim::patches::toggle_def(SHADEBRINGER, kind).expect("its toggle");
+    let tick = t.sim().tick() + 1;
+    t.at(tick, P1, order(&[unit], OrderKind::Enter(T1)));
+    let mut drained = 0;
+    while t.sim().held_unit(unit).is_none() {
+        assert!(t.sim().tick() < tick + 800, "it drives in\n{}", t.ascii(None));
+        t.step();
+        if let Some(mover) = t.sim().object(unit).and_then(|o| o.mover.as_ref()) {
+            drained += sc_sim::patches::drain(def, mover.velocity.length());
+        }
+    }
+    (entered(t, unit), drained)
 }
 
 /// `unit` ejected at [`T1`] in the next tick, run until it is out, and sent on east of the exit path so that it leaves

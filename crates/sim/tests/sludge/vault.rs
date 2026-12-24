@@ -16,7 +16,7 @@ fn a_shadebringer_driven_in_with_its_toggle_on_comes_out_with_both_off() {
     let (mut t, sbs) = network(&[], 1);
     let sb = sbs[0];
     t.at(2, P1, press(&[sb], sludge(true)));
-    let came_in = drive_in(&mut t, sb);
+    let (came_in, drained) = drive_in_draining(&mut t, sb, PatchKind::Sludge);
     let held = t.sim().held_unit(sb).expect("held");
     let tanks = held.object.tanks.expect("its tanks");
     assert_eq!(held.place, Place::Network);
@@ -25,7 +25,7 @@ fn a_shadebringer_driven_in_with_its_toggle_on_comes_out_with_both_off() {
         (false, None, false),
         "both off"
     );
-    assert_eq!(tanks.used, (came_in - 2) * DRAIN, "drained until it went in");
+    assert_eq!(tanks.used, drained, "drained until it went in");
     let trail = laid_by(&t, sb);
     assert!(trail.len() >= 10, "{trail:?}");
     assert_eq!(
@@ -37,10 +37,7 @@ fn a_shadebringer_driven_in_with_its_toggle_on_comes_out_with_both_off() {
     let out = eject_out(&mut t);
     assert_eq!(left(&t, sb), Some(out));
     let tanks = object(&t, sb).tanks.expect("its tanks");
-    assert_eq!(
-        (tanks.sludge.on, tanks.smoke.on, tanks.used),
-        (false, false, (came_in - 2) * DRAIN)
-    );
+    assert_eq!((tanks.sludge.on, tanks.smoke.on, tanks.used), (false, false, drained));
 }
 
 /// In the network with a Vault, tanks refill 5/s. With three Shadebringers and one Vault, two refill at a time: three

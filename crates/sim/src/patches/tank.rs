@@ -4,15 +4,20 @@
 //! - **The tank** ([`Tank`]): one charge that every toggle of its unit's type (`TankDef::toggles`) drains, a pool
 //!   (`crate::pool`; `TankDef::pool`). A unit whose type has a tank (`UnitDef::tank`) has it from the start, full or
 //!   empty as its def says (`PoolDef::start`). In the pools' fixed point, `pool::ONE` to a unit of charge, so that
-//!   it drains and fills exactly: a tank of 200 holds 13 107 200; a toggle of 10 a second drains 20 480 a tick, so one
-//!   lasts 640 ticks from full and two 320; a refill of 10 a second fills 20 480 a tick, 640 ticks from empty
-//!   (`network::services`; [`Pool::regenerate`]). Research can raise its capacity (`Effect::Capacity`;
-//!   [`Tank::raised`], [`Tank::raise`], `crate::tech_effects`).
+//!   it drains and fills exactly: a tank of 200 holds 13 107 200; a refill of 10 a second fills 20 480 a tick, 640
+//!   ticks from empty (`network::services`; [`Pool::regenerate`]). Research can raise its capacity
+//!   (`Effect::Capacity`; [`Tank::raised`], [`Tank::raise`], `crate::tech_effects`).
+//! - **The drain** ([`drain`]; `factions/syndicate/units/shadebringer.md > Charges and recharging`): each toggle on
+//!   drains every tick by how much of its trail it lays (`crate::patches::lay`): a grid unit's worth for the spot it
+//!   lays again, and as much again for each grid unit its unit moved in the tick (`Mover::velocity`), its def's rate
+//!   a second (`ToggleDef::drain`) being the parked one. At 12.5 a second a toggle drains 25 600 a tick parked, so one
+//!   lasts 512 ticks from full and two 256, and 400 more for each su moved: 28 600 a tick at 7.5 su a tick, so one
+//!   empties the tank in its 459th tick.
 //! - **The toggles** ([`switch`]; `Ability::Sludge` and `Ability::Cover`: one rule for both). Switching on is refused
 //!   while the tank holds no more than its def's least charge (`PoolDef::min`; `Reject::TankEmpty`). A toggle keeps
 //!   orders and isn't queueable: a press applies in the commands phase of its tick (`Sim::use_ability`) and leaves the
-//!   unit's orders be. Each toggle on drains its own rate every tick (`crate::patches::lay`), whether its unit moves or
-//!   not, and an empty tank switches every toggle off. A unit comes out of the Tunnel Network with every toggle off
+//!   unit's orders be. Each toggle on drains every tick ([`drain`]), whether its unit moves or not, and an empty tank
+//!   switches every toggle off. A unit comes out of the Tunnel Network with every toggle off
 //!   ([`Tank::switch_off`], `Sim::take_off_map`).
 
 #[cfg(test)]
@@ -26,7 +31,7 @@ use crate::hash::{StateHash, StateHasher};
 use crate::object::Object;
 use crate::pool::{self, Pool, Regen};
 use crate::sim::capabilities as cap;
-use crate::units::per_sec;
+use crate::units::{SU_PER_GU, per_sec};
 
 /// `Object::tanks` as a capability (`crate::sim::capabilities`): its type's tank, as it starts, its toggles off. No
 /// type of the design gains or loses a tank by a change of kind.
@@ -64,10 +69,14 @@ pub struct Toggle {
     /// Whether it is on: it lays its field and drains.
     #[serde(default, skip_serializing_if = "is_false")]
     pub on: bool,
-    /// While on, the centre of the last piece it laid, the trail's newest (`crate::patches::lay`): the next is laid
-    /// once the point behind the unit is the patches' spacing from it. `None` while off, and before the first piece.
+    /// While on, the centre of its trail's newest piece, the head, laid again every tick at the point behind the unit
+    /// (`crate::patches::lay`). `None` while off, and before the first piece.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub laid: Option<Vec2>,
+    /// While on, the centre of the piece the head last left behind, which the head moves on within the patches'
+    /// spacing of (`crate::patches::lay`). `None` while off, and until the head has left one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub behind: Option<Vec2>,
 }
 
 impl Toggle {
@@ -78,8 +87,7 @@ impl Toggle {
 
     /// It goes off, and its trail ends.
     pub(crate) fn off(&mut self) {
-        self.on = false;
-        self.laid = None;
+        *self = Toggle::default();
     }
 }
 
@@ -203,9 +211,10 @@ impl StateHash for Tank {
             smoke,
         } = self;
         used.hash(h);
-        for Toggle { on, laid } in [sludge, smoke] {
+        for Toggle { on, laid, behind } in [sludge, smoke] {
             on.hash(h);
             laid.hash(h);
+            behind.hash(h);
         }
         // Nothing without research's room: a tank without it hashes as before it.
         if *raised > 0 {
@@ -258,9 +267,11 @@ pub fn capacity(def: &TankDef) -> u32 {
     fixed(def.pool.max)
 }
 
-/// What the toggle `def` drains a tick while on, in fixed point: 10 per second, 40 960.
-pub fn drain(def: &ToggleDef) -> u32 {
-    fixed(per_sec(def.drain))
+/// What the toggle `def` drains in a tick in which its unit moved `moved` space units, in fixed point (module docs):
+/// its rate's tick (`ToggleDef::drain`) for the spot it lays again, and as much for each grid unit moved. At 12.5 a
+/// second, 25 600 parked and 28 600 at 7.5 su a tick.
+pub fn drain(def: &ToggleDef, moved: f32) -> u32 {
+    fixed(per_sec(def.drain) * (1.0 + moved / SU_PER_GU))
 }
 
 /// What a Vault refills a tank of `def` a tick, in fixed point: 10 per second, 20 480 ([`pool::gain`]).

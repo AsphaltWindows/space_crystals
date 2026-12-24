@@ -4,7 +4,8 @@
 use super::*;
 
 /// [`field`] with player 2 playing `faction`, and player 1's Shadebringer (1) at (320, 800) laying its trail east from
-/// tick 2, to (1700, 800): x 293 to 1544, laid from tick 2 to tick 641, each patch 10 s on the ground (`trail`).
+/// tick 2, to (1700, 800): x 268 to 1648, laid from tick 2 until its tank is empty, each patch 10 s on the ground
+/// (`trail`).
 fn trail(faction: Faction) -> ScenarioBuilder {
     field_with(faction).spawn(SHADEBRINGER, Some(P1), point(320.0, 800.0))
 }
@@ -76,11 +77,10 @@ fn a_peacekeeper_crossing_the_trail_moves_at_0_6_of_its_speed_in_it_and_for_2_s_
 
 /// The Shadebringer on its own sludge: it drives east to (1000, 800) laying its trail, its Sludge switched off once it
 /// has parked, and backs up over its trail (`OrderKind::Reverse`) to (700, 800). From the tick its centre is in the
-/// trail it holds the slow, and backs up at 0.9 su a tick at most, 0.6 of its ReverseMaxSpeed of 1.5, once it has
-/// braked to it by its Deceleration of 0.25 su a tick^2 (`movement/wheeled.rs`): parked, it lays its last disc again,
-/// up to the patches' spacing behind its rear edge (`patches`), so it can reach 1.5 before its centre is in the trail
-/// (here 28 su back, then 1.25 and 1.0). Past the patches that have gone, and 2 s on, at 1.5. In the same game with
-/// its Sludge never on it backs up at 1.5 all the way.
+/// trail it holds the slow, and backs up at 3 su a tick at most, 0.6 of its ReverseMaxSpeed of 5, once it has braked
+/// to it by its Deceleration of 0.46875 su a tick² (`movement/wheeled.rs`): parked, it lays where it stands, at its
+/// centre (`patches`), so it holds the slow from the start. In the same game with its Sludge never on it backs up at 5
+/// all the way.
 #[test]
 fn the_shadebringer_is_slowed_backing_up_over_its_own_trail() {
     let run = |sludge_on: bool| {
@@ -102,7 +102,7 @@ fn the_shadebringer_is_slowed_backing_up_over_its_own_trail() {
     for (tick, _, until, speed) in run(true) {
         // Slowed in a tick that ends its slow too; faster than its slowed top, it brakes by its Deceleration.
         let top = if until.is_some() || held {
-            (REVERSE_TOP * SLOWED).max(last - 0.25)
+            (REVERSE_TOP * SLOWED).max(last - DECELERATION)
         } else {
             REVERSE_TOP
         };
@@ -139,7 +139,7 @@ fn a_shadebringer_crossing_another_s_trail_brakes_to_0_6_of_its_top_speed_and_ke
         ticks[entered - 1]
     );
     for (i, &(tick, _, _, speed)) in ticks[entered..].iter().take_while(|tick| tick.2.is_some()).enumerate() {
-        let braking = (TOP - 0.25 * (1 + i) as f32).max(TOP * SLOWED);
+        let braking = (TOP - DECELERATION * (1 + i) as f32).max(TOP * SLOWED);
         assert!((speed - braking).abs() < 1e-3, "tick {tick}: {speed} su, not {braking}");
     }
     let after = &ticks[entered + slowed.len()..];
@@ -182,15 +182,15 @@ fn hover_units_and_aircraft_cross_the_trail_unslowed() {
 }
 
 /// A 36x36 unit overlapping the sludge's edge but with its centre outside isn't slowed: a Guard (36 × 36) walking east
-/// along the trail 30 su from its line, its box reaching 12 su into the discs but its centre outside them, walks at its
+/// along the trail 38 su from its line, its box reaching 12 su into the discs but its centre outside them, walks at its
 /// MaxSpeed (a walk that ends in tick 260, before it arrives), never slowed; another, 18 su from the line, its centre
-/// in the trail all along (the discs 24 to 32 su apart, 48 across), holds the slow and walks at 0.6 of it.
+/// in the trail all along (the discs at most 24 su apart, 64 across), holds the slow and walks at 0.6 of it.
 #[test]
 fn a_guard_whose_box_reaches_into_the_trail_but_whose_centre_stays_out_is_not_slowed() {
     let mut t = laying(trail(Faction::Gdo));
     let (out, inside) = (id(2), id(3));
-    t.debug_at(200, spawn(ObjectKind::Guard, P1, point(500.0, 830.0)));
-    t.at(201, P1, order(&[out], move_to(800.0, 830.0)));
+    t.debug_at(200, spawn(ObjectKind::Guard, P1, point(500.0, 838.0)));
+    t.at(201, P1, order(&[out], move_to(800.0, 838.0)));
     t.debug_at(320, spawn(ObjectKind::Guard, P1, point(1100.0, 818.0)));
     t.at(321, P1, order(&[inside], move_to(1400.0, 818.0)));
     run_until(&mut t, 201);

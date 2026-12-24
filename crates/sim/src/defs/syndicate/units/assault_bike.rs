@@ -74,11 +74,11 @@ pub(crate) const ASSAULT_BIKE: ObjectDef = ObjectDef {
             ..AttackAttrs::BASE
         }),
         // Refract (`factions/syndicate/units/assault_bike.md > Refract (ability)`; `crate::refract`), its numbers
-        // placeholders (`factions/syndicate/units/assault_bike.md > Placeholder stats`).
+        // the same for every Refract unit (`systems/mechanics/refract.md > Rules`).
         spells: &[SpellDef::OnSelf(OnSelfDef {
             effect: OnSelfEffect::Refract,
             cost: CastCost::Free,
-            time: secs(5.0),
+            time: secs(4.0),
             cooldown: secs(30.0),
             gate: Some(Tech::Refract),
             flying_only: false,

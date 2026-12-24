@@ -26,9 +26,8 @@ const BIKE: ObjectKind = ObjectKind::AssaultBike;
 const REFRACT: Ability = Ability::CastSelf {
     spell: OnSelfEffect::Refract,
 };
-/// `factions/syndicate/units/assault_bike.md > Refract (ability)` (the Shadebringer's the same): its time and its
-/// cooldown, frames, placeholders.
-const TIME: Tick = 160;
+/// `systems/mechanics/refract.md > Rules` (every Refract unit's): its time and its cooldown, frames, 4 s and 30 s.
+const TIME: Tick = 128;
 const COOLDOWN: Tick = 960;
 /// Player 1's first unit, at [`AT`].
 const UNIT: ObjectId = ObjectId(1);
@@ -101,10 +100,10 @@ fn ends(t: &TestSim) -> Vec<(Tick, ObjectId, RefractEnd)> {
     t.events().iter().filter_map(end).collect()
 }
 
-/// An Assault Bike refracted in tick 2 is hidden from player 2 through tick 160 (ticks 2 to 161, its time ending in tick
-/// 161's economy phase): player 2's bike's Attack on it is refused, and allowed again once it ends.
+/// An Assault Bike refracted in tick 2 is hidden from player 2 through tick 128 (ticks 2 to 129, its time ending in
+/// tick 129's economy phase): player 2's bike's Attack on it is refused, and allowed again once it ends.
 #[test]
-fn a_refracted_bike_is_hidden_and_untargetable_for_160_frames() {
+fn a_refracted_bike_is_hidden_and_untargetable_for_128_frames() {
     let enemy = ObjectId(2);
     let mut t = game(&[(BIKE, P1, AT), (BIKE, P2, EAST)], true, false);
     assert_eq!(validate(&t, P2, attack(enemy, UNIT)), Ok(()), "seen before");
@@ -258,6 +257,67 @@ fn a_shadebringer_s_sludge_goes_off_and_switching_it_on_ends_refract() {
     t.ability_at(4, P1, &[UNIT], Ability::Sludge { on: true }).run_until(4);
     assert!(laying(&t) && !hidden(&t, UNIT), "Sludge on, seen");
     assert_eq!(ends(&t), [(4, UNIT, RefractEnd::Ability)]);
+}
+
+/// Each of the four units with Refract (`systems/mechanics/refract.md > Rules`; the Refract (ability) section of each:
+/// `factions/syndicate/units/assault_bike.md`, `factions/syndicate/units/shadebringer.md`,
+/// `factions/syndicate/units/phantom.md`, `factions/syndicate/units/specter.md`), cast in tick 2, neither firing nor
+/// using an ability, is hidden from player 2 for its 4 s and seen again in tick 129, its time ended; its cast is
+/// refused through tick 961, 30 s from the cast, and refracts it again in tick 962.
+#[test]
+fn each_refract_unit_is_hidden_for_4_s_and_casts_it_again_30_s_from_the_cast() {
+    let units = [BIKE, ObjectKind::Shadebringer, ObjectKind::Phantom, ObjectKind::Specter];
+    for kind in units {
+        let mut t = game(&[(kind, P1, AT)], true, false);
+        t.ability_at(2, P1, &[UNIT], REFRACT).run_until(2);
+        t.run_until(2 + TIME - 2);
+        assert!(hidden(&t, UNIT), "{kind:?}: hidden in tick {}", t.sim().tick());
+        t.run_until(2 + TIME - 1);
+        assert!(!hidden(&t, UNIT), "{kind:?}: seen in tick {}", t.sim().tick());
+        assert_eq!(ends(&t), [(2 + TIME - 1, UNIT, RefractEnd::Time)], "{kind:?}");
+        t.run_until(2 + COOLDOWN - 2);
+        assert_eq!(
+            validate(&t, P1, cast(&[UNIT])),
+            Err(Reject::CoolingDown),
+            "{kind:?}: for tick 961"
+        );
+        t.run_until(2 + COOLDOWN - 1);
+        assert_eq!(validate(&t, P1, cast(&[UNIT])), Ok(()), "{kind:?}: for tick 962");
+        t.ability_at(2 + COOLDOWN, P1, &[UNIT], REFRACT).run_until(2 + COOLDOWN);
+        assert_eq!(starts(&t), [(2, UNIT), (2 + COOLDOWN, UNIT)], "{kind:?}");
+    }
+}
+
+/// Player 1's Shadebringer drives east with its Sludge and its Cover on from tick 2 and refracts in tick 20
+/// (`systems/mechanics/refract.md > Rules`, `factions/syndicate/units/shadebringer.md > Refract (ability)`): both
+/// toggles go off in that tick and its trail stops at once, nothing laid or laid again from that tick on, its tank
+/// draining no more; while refracted, its Cover switched on in tick 40 ends Refract, and it is seen.
+#[test]
+fn refract_switches_both_toggles_off_and_stops_the_trail_at_once_and_cover_switched_on_ends_it() {
+    let mut t = game(&[(ObjectKind::Shadebringer, P1, AT)], true, false);
+    let tanks = |t: &TestSim| *t.sim().object(UNIT).and_then(|o| o.tanks.as_ref()).expect("its tank");
+    let patches = |t: &TestSim| t.sim().patches().iter().copied().collect::<Vec<_>>();
+    let east = OrderKind::Move(sc_sim::Target::Point(Vec2::new(1400.0, AT.y)));
+    t.ability_at(2, P1, &[UNIT], Ability::Sludge { on: true });
+    t.ability_at(2, P1, &[UNIT], Ability::Cover { on: true });
+    t.order_at(2, P1, &[UNIT], east, false).run_until(19);
+    assert!(tanks(&t).sludge.on && tanks(&t).smoke.on, "both on");
+    let laid = patches(&t);
+    assert!(laid.len() > 2, "a trail of each: {laid:?}");
+    t.ability_at(20, P1, &[UNIT], REFRACT).run_until(20);
+    assert!(hidden(&t, UNIT), "refracted");
+    assert!(!tanks(&t).sludge.on && !tanks(&t).smoke.on, "both off");
+    assert_eq!(patches(&t), laid, "nothing laid in the cast's tick");
+    let used = tanks(&t).used;
+    t.run_until(39);
+    assert_eq!(
+        (patches(&t), tanks(&t).used),
+        (laid, used),
+        "nothing laid after, nothing drained"
+    );
+    t.ability_at(40, P1, &[UNIT], Ability::Cover { on: true }).run_until(40);
+    assert!(tanks(&t).smoke.on && !hidden(&t, UNIT), "Cover on, seen");
+    assert_eq!(ends(&t), [(40, UNIT, RefractEnd::Ability)]);
 }
 
 /// Two selected Assault Bikes each refract with one press.

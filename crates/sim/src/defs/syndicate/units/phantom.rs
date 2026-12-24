@@ -67,11 +67,11 @@ pub(crate) const PHANTOM: ObjectDef = ObjectDef {
             ..AttackAttrs::BASE
         }),
         // Refract (`factions/syndicate/units/phantom.md > Refract (ability)`; `crate::refract`), its numbers
-        // placeholders (`factions/syndicate/units/phantom.md > Placeholder stats`).
+        // the same for every Refract unit (`systems/mechanics/refract.md > Rules`).
         spells: &[SpellDef::OnSelf(OnSelfDef {
             effect: OnSelfEffect::Refract,
             cost: CastCost::Free,
-            time: secs(5.0),
+            time: secs(4.0),
             cooldown: secs(30.0),
             gate: Some(Tech::Refract),
             // `factions/syndicate/units/phantom.md > Refract (ability)`.
