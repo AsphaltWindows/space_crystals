@@ -4,6 +4,10 @@
 
 (user, 2026-12-06) A Colonists **treaded support vehicle with no attack**, built around the Colonists' shields. It has **energy** and three abilities: **Overcharge** (raises one unit's shields beyond its maximum for a while), a **shield regeneration aura** (**passive** since 2026-12-12: always on, free; originally switched on, draining energy) and **Stasis Shield** (puts one unit, own or enemy, in stasis: it can't move, attack or take damage).
 
+**Lore** (user, 2026-12-24; lore, not its gameplay use):
+- A Colonists **support vehicle dispatched to help standard planetary deployments** cope with **particularly harsh or toxic environments**, or **outright hostile fauna** (military resistance).
+- It provides a **mobile power source for nearby units' and buildings' shield generators** (designer reading of "nearby unit and build shield generators": its Regeneration Field), and can put **spare power into energy-shield abilities** (Overcharge, Stasis Shield) that help **preserve Colonist personnel and equipment**.
+
 ## Entity Type - Unit
 ## Faction - Colonists
 ## UnitBase - TrackedVehicle (turns in place; **directional armor** and **crushes enemy Light Infantry**, as every tracked vehicle: systems/units.md)
