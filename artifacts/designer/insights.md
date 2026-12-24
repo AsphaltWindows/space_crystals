@@ -28,7 +28,7 @@
 
 ## Open Director Questions
 
-- Q0341 (not blocking): Suppress landing on an illusion already mirroring Shroud: A mirror ends like a channel (as built) / B mirror goes on.
+- None open (Q0341 answered 1039).
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
