@@ -673,3 +673,19 @@
   order gets its own backwards planning (RV1). The collision response's back-off (`World::back_off`, a few su, the
   turn's correction) is not driving backwards: MV2's brief says so.
 - **Decisions**: the Warden's rounded rectangle has a 16 su corner radius (the Director's call, 2026-12-23).
+
+## Lessons from wave 1 after the merge (2026-12-24, night)
+- **My own builds pass `--workspace` too**, as the briefs say: a `-p space_crystals` clippy run rebuilt the dependency
+  tree with other features while holding the build lock. The client's tests are `--test game --test tuning` (its other
+  test files are modules of `game`), with `--lib --bins` for the unit tests.
+- **The main checkout's `target/` is master's warm cache**: LF-G's target was moved there (2026-12-24) after wave 1
+  had copied it, replacing a stale one from 2026-12-07. Seed new agents from it (`{{SEED}}` =
+  `/home/iv/dev/space_crystals/target`) when no cargo runs in the main checkout.
+- **Player colours**: players 1 and 2 are the Art Director's approved pair (hand-off 0013); the editor's
+  `slot_color` takes the game's `PLAYER_COLORS`, so the two tables can't drift.
+- **Turreted sprites** (hand-off 0011, note 0013): the shadows' union covers the whole shadows' layer (the Director's
+  call: one sun); the casters are rendered for `hull` and `turret` only, each part's ground shadow its own; the muzzle
+  is picked by a hash of the unit and the shot's tick (not strictly in turn); a limited turret's row is the hull's
+  plus its rounded angle to the hull. Built in TS1.
+- **The parked lay point** (SB1, by message): a parked Shadebringer lays its piece at its own centre, for Sludge and
+  Cover, as `shadebringer.md > Trail rules` says, so it is blind in its own Cover; moving, the piece stays behind it.
