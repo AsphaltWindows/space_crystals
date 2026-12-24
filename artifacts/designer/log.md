@@ -3420,3 +3420,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 1007: Q0339 B; Reverse = forward driving mirrored.
 - 2026-12-24 1008: Laser Battery 128x80; Tunnel T2 path must exceed 80.
 - 2026-12-24 1009: Laser Battery PA 1.
+- 2026-12-24 1010: tracked turning law F adopted (k 3, Limit 3).

@@ -162,20 +162,28 @@ Unit cannot turn in place. Turns at a fixed minimum radius regardless of speed. 
 ## SpeedTurnRadiusMovement
 Unit can rotate in place by spinning treads in opposite directions. Turn radius increases with speed due to the mechanical constraints of tread width and differential tread speeds. Small directional adjustments at speed cost little momentum, but sharp turns require significant slowing or a complete stop.
 
-### TrackWidth - number (space units: the distance between the two treads' **centre lines**; user, 2026-12-24: wider treads on the same hull put the centres closer together, so the vehicle spins faster)
+### TrackWidth - number (space units: the distance between the two treads' **centre lines**; user, 2026-12-24: wider treads on the same hull put the centres closer together. With treads flush with the sides, TrackWidth = Silhouette width − one tread's width)
+### SpinFactor (k) - number (default **3**; per vehicle, for its treads: grip pattern, tread width, pads; user, 2026-12-24)
 ### Acceleration - number
 ### Deceleration - number
 ### MaxSpeed - number
 ### ReverseMaxSpeed - number
 
 **The turning law** (user, 2026-11-26; Q0153; replaces SpeedToTurnRadiusRatio, whose radius-proportional-to-speed law gave the same turning rate at every speed). It follows the two treads: forward speed is their average, turning comes from their difference, and each tread's top speed is MaxSpeed. At full speed both treads are already at maximum, so the vehicle **can't turn at all**.
-- **Spin rate** (stopped, treads in opposite directions): **SpinRate = 2 × MaxSpeed ÷ TrackWidth** radians per frame with MaxSpeed in su/frame, i.e. **radians per second with MaxSpeed in su/s** (designer note, 2026-12-24: the docs now give speeds per second).
+- **Spin rate** (stopped, treads in opposite directions; **law F**, user, 2026-12-24; replaces SpinRate = 2 × MaxSpeed ÷ TrackWidth, which ignored the treads' sideways scraping and made small vehicles spin a full turn or more per second):
+
+  **SpinRate = k × 2 × MaxSpeed ÷ Length × (1 − (Length ÷ TrackWidth) ÷ Limit)** radians per second (MaxSpeed in su/s, Length = the Silhouette's length in su).
+  - **k** (SpinFactor): **3** by default, per vehicle if its treads differ.
+  - **Limit**: **3**, the length-to-track-width ratio at which a vehicle couldn't pivot at all; every design keeps comfortably below it.
+  - Why (real tracked-vehicle steering, simplified): to spin, the treads' ends scrape sideways, which resists in proportion to **length**, so spinning is limited by the engine (the same engine that sets top speed), giving 2 × MaxSpeed ÷ Length; and the farther the vehicle's length is from its track width's lever, the more its treads slip, falling to no pivot at the Limit.
+  - So **equal top speeds still turn differently**: a long vehicle, or one long for its track width, turns slowly. The treaded vehicles' **effective speeds** are told apart this way (Treaded vehicle relationships).
+  - A cap at the treads' own speed (2 × MaxSpeed ÷ TrackWidth) is not part of the law (open; it would only bind for very squat designs).
 - **Sharpest turn at speed v**: **maxTurnRate = SpinRate × (1 − |v| ÷ MaxSpeed)**. It falls in a straight line from SpinRate when stopped to **0 at MaxSpeed**.
-- **Tightest radius at speed v**: **(TrackWidth ÷ 2) × |v| ÷ (MaxSpeed − |v|)**. At half speed it is TrackWidth ÷ 2 (pivoting round the stopped inner tread).
+- **Tightest radius at speed v**: **|v| ÷ maxTurnRate** (designer arithmetic).
 - **Reversing** uses the same law with the speed's size |v|; reverse is capped at **ReverseMaxSpeed**, which **equals MaxSpeed by default** (user, 2026-12-24: "let's make them being equal the new rule"; treads are symmetric, and reverse only happens on the Reverse order, so it changes no automatic driving; replaces the placeholder of half MaxSpeed). A unit may be given a slower reverse in its own doc, e.g. one that fires forward through a narrow turret arc, where full-speed reversing while firing would be a strong kite (to review for the Demolisher and the Laser Battery). Vehicles reverse only on the Reverse order (UnitCollision, "Vehicles").
 - Turning costs no speed by itself (no skid drag); to turn more sharply, the vehicle slows with its Deceleration.
-- **Example** (Hand of Heaven, MaxSpeed 5, TrackWidth 30): spins at about 19° a frame (90° in about 0.3 s); at half speed about 9.5° a frame on a 15 su radius; at 4 su/frame about 3.8° a frame on a 60 su radius; at 4.5 about 1.9° on 135 su; at 5 it can't turn.
-- **Placeholder TrackWidth** (designer, 2026-11-26): about **¾ of the Silhouette's width**: treads each about a **quarter of the width**, flush with the sides, have their centre lines ¾ of the width apart. Wider treads mean a smaller TrackWidth and a faster spin.
+- **Example** (Artillery Rig, MaxSpeed 160, 184 long, TrackWidth 90; designer arithmetic): Length ÷ TrackWidth ≈ 2.04, so SpinRate ≈ 3 × 2 × 160 ÷ 184 × 0.32 ≈ 1.66 rad/s ≈ **95° per second** when stopped; at half speed about 48° per second on a radius of about 96 su; at full speed it can't turn.
+- **Placeholder TrackWidth** (designer, 2026-11-26): about **¾ of the Silhouette's width**: treads each about a **quarter of the width**, flush with the sides, have their centre lines ¾ of the width apart. Under law F, **wider treads** (smaller TrackWidth) mean a **slower** spin through the Limit term, unless the vehicle's k is raised for them. Each vehicle's tread width is set in its own doc.
 
 **Pathfinding note** (user, 2026-11-23): tracked units can reach the same place along many different paths by trading speed for turning rate (slow down for a sharp turn vs keep speed on a wide arc). To choose the optimal path, the implementation may use **pre-computed values** (e.g. tables of maneuvers: time and space needed to turn by a given angle from a given speed).
 
@@ -348,7 +356,7 @@ Considerations the user wants kept in mind (not rules):
 (user, 2026-12-24) The numbers pass for the **treaded** vehicles (SpeedTurnRadiusMovement: TrackedVehicles, and the DrillUnit Subterranean Transport above ground): **Artillery Rig**, **Prospector** (GDO); **Bastion**, **Hand of Heaven** (Cults); **Laser Battery**, **Subterranean Transport** (Syndicate); **Demolisher**, **Shield Battery** (Colonists). Speeds **vary by role, mostly** (user).
 - **Top speed ordering** (user, 2026-12-24; slowest first, "=" the same tier): **Artillery Rig = Bastion** ("definitely the slowest") < **Demolisher = Prospector** < **Laser Battery = Shield Battery** < **Subterranean Transport** < **Hand of Heaven**.
 - **Top speeds, revised** (user, 2026-12-24): **160 su/s minimum**: **Artillery Rig, Bastion, Demolisher, Prospector, Laser Battery, Shield Battery 160**; **Subterranean Transport** (above ground) and **Hand of Heaven 192**. Why: tracked vehicles brake for corners and turn slowly, so they **average well below their top speed** on a winding route and would fall behind units with the same number. **Their effective speeds are to be told apart by a turning formula** (how fast each can turn, from its size and treads), not by top speed (user). The ordering above is kept as the intended order of **effective** speed (designer reading). (First set the same day as steps of 16: Rig, Bastion 128; Demolisher, Prospector 144; Laser Battery, Shield Battery 160; Transport 176; Hand of Heaven 192. Were 56–80 su/s at 16 fps values.)
-- **Turning formula: under review** (2026-12-24). Today's law (spin = 2 × top speed ÷ TrackWidth) makes small vehicles spin very fast. Brainstormed, **not decided**: spin from length and treads, e.g. spin = k × 2 × top speed ÷ length × (1 − (length ÷ TrackWidth) ÷ limit), with k 3 and limit 3 tried.
+- **Turning law F adopted** (user, 2026-12-24; SpeedTurnRadiusMovement > The turning law): spin from length and the length-to-track-width ratio, k 3, Limit 3; no turning at full speed (user: kept). Each vehicle's **tread width** sets its TrackWidth.
 
 ## LightInfantry
 Ground infantry unit. Small, responsive, and able to traverse rugged terrain. Receives a damage reduction bonus on rugged terrain. Can be crushed by Tracked Vehicles and Mechs.
