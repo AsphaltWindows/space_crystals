@@ -33,7 +33,7 @@
 - AttackType: FullyConnected (cannot miss)
 - TargetDomain: Ground (mobile); Air (deployed, below)
 - TargetType: SingleTarget (assumed)
-- Range: fairly long (user, 2025-11-25); since 2026-12-24 **5 grid units mobile** and **7 deployed** (stats below)
+- Range: fairly long (user, 2026-11-25); since 2026-12-24 **5 grid units mobile** and **7 deployed** (stats below)
 - **Each surge is one attack of the normal cycle** (user, 2026-11-28; Q0201; systems/combat.md > Aiming): **Aim + Firing + Cooldown + Reload = the surge interval**. The Battery **aims before every surge**, the aim being **part of the delay between surges**, not added to it; the aim is kept **very short**. The beam stays drawn between surges while the target is held.
 - **A new target is aimed at** like any other attack (Q0201): its first surge comes one normal cycle after the last surge at the old target (the aim is inside that cycle), plus any turret turn needed.
 - **Starts full** (user, 2026-11-28; Q0201): a newly produced Laser Battery's battery is at capacity.
