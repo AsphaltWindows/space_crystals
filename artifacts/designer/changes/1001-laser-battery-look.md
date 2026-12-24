@@ -18,5 +18,7 @@ Look only, for the Art Director:
 
 The anchoring details and the battery's visibility are still open.
 
+**Addendum** (user, after this entry was first written): the mobile cannon **does not stick out past the nose**, so the whole vehicle stays within its Silhouette.
+
 ## Verification
 None.

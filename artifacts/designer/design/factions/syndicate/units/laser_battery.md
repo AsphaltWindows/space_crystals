@@ -9,7 +9,7 @@
 
 **Look** (user, 2026-12-24, for the Art Director; **look only**):
 - **Cab**: the **same cockpit as the Shadebringer** (enclosed, covered, no canopy: factions/syndicate/units/shadebringer.md > Look), but on **treads**.
-- **Behind the cab**, where the Shadebringer has its chemical canisters, a **rotating piece**, **elevated**, carrying the **long, heavy laser cannon**, which **extends forwards over the cockpit**, a bit like a **fire truck with its ladder**.
+- **Behind the cab**, where the Shadebringer has its chemical canisters, a **rotating piece**, **elevated**, carrying the **long, heavy laser cannon**, which **extends forwards over the cockpit**, a bit like a **fire truck with its ladder**. It **does not stick out past the nose** (user, 2026-12-24): the whole vehicle stays within its Silhouette.
 - **Mobile**: the rotating piece **turns only a little** (the cannon is long and heavy: its narrow 30° arc), the cannon lying forward over the cab.
 - **Deployed**: it **anchors into the ground**, and can then **raise the cannon's angle** (pointing it into the sky) and **rotate it fully**.
 

@@ -3411,3 +3411,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0999: Laser Battery lore (treaded pass, Syndicate first by user's choice).
 - 2026-12-24 1000: Warden trapezoid 68 front / 84 back, 112 long.
 - 2026-12-24 1001: Laser Battery look (Shadebringer cab, treads, fire-truck-ladder cannon).
+- 2026-12-24 Laser Battery cannon within nose (1001 addendum).
