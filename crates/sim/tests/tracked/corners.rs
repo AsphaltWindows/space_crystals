@@ -1,6 +1,7 @@
-//! Corners (the unit takes a corner at the speed it chooses, from full speed down to a stop and spin: the fastest whose
-//! arc fits the free space on the nav grid, counting the time to brake to it; `movement/tracked/corner.rs`) and Rugged
-//! terrain (`systems/units.md > TrackedVehicle`: RuggedTerrain false, so Rugged tiles are impassable for it).
+//! Corners (the unit takes a corner at the speed it chooses, anything between a stop and spin and full speed: the one
+//! whose arc is clear on the nav grid and whose turn ends soonest, counting the time to brake to it;
+//! `movement/tracked/corner.rs`) and Rugged terrain (`systems/units.md > TrackedVehicle`: RuggedTerrain false, so
+//! Rugged tiles are impassable for it).
 
 use sc_sim::testing::ScenarioBuilder;
 use sc_sim::{MoveStatus, SpawnAt, TilePos, Vec2};

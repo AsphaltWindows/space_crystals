@@ -38,9 +38,9 @@
 //! - **A spin cut short** that backing off doesn't free takes the rules' step as far as its Silhouette lies free where
 //!   the spin stopped, so it creeps along what it is pressed against; with no such step it stays.
 //!
-//! **The corner choice** ([`corner`]): the speed it takes a turn at, from full speed down to a stop and
-//! spin, the soonest whose arc fits the free space on the nav grid; for the turn now, onto the step it takes, and for
-//! the corner ahead, at its steering waypoint.
+//! **The corner choice** ([`corner`]): the speed it takes a turn at, anything between a stop and spin and full speed:
+//! the one whose arc is clear on the nav grid and whose turn ends soonest; for the turn now, onto the step it takes,
+//! and for the corner ahead, at its steering waypoint.
 //!
 //! **Without a goal** ([`Tracked::coast`]) a unit that still has momentum brakes to rest along its facing.
 //!
