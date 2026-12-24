@@ -14,4 +14,4 @@
 
 ## Verification
 - A Bastion takes 15 s at the Junkyard.
-- The Cults' Unit Control display rises by 1.
+- The Bastion counts 1 Unit Control, in place of the Recruit it consumed, so training one leaves the Cults' total unchanged (corrected after Q0340; first written "the display rises by 1", which was wrong).
