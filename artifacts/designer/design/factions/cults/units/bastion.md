@@ -4,6 +4,13 @@
 
 (user, 2026-11-28) The Cults' **heavy front-line vehicle**: a **Garrison on treads**. It has **no weapon of its own**; up to 4 infantry ride inside and **fire out of it, even while it moves**. Slow, with high HP and moderate armor, it carries the Cults' infantry into the fight protected.
 
+**Lore** (user, 2026-12-24; lore, not its gameplay use): for the Cults, the Bastion is an **assault vehicle** used to **draw the opponents' fire** and to **support a hybrid infantry-armour advance**.
+
+**Look** (user, 2026-12-24, for the Art Director; **look only**):
+- A **large, fortified treaded vehicle** with a **Garrison gun nest** mounted on top: what normally sits on top of a Garrison (factions/cults/structures/garrison.md: a reinforced dirt hill with the gun nest on top of it).
+- **Armour**: **multiple layers of metal sheets, haphazardly brazed on**, protecting the **frame that holds the gun nest** and the **driver**.
+- **Driver**: sits at the **front**, in a **truck cockpit** reinforced the same way.
+
 ## Entity Type - Unit
 ## Faction - TheCults
 ## UnitBase - TrackedVehicle (turns in place; **directional armor** and **crushes enemy Light Infantry**, as every tracked vehicle: systems/units.md; user, 2026-11-28)

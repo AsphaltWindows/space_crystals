@@ -3436,3 +3436,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 1020: Laser Battery deploy 1.5 s; 250 SC, 25 s.
 - 2026-12-24 1021: Laser Weapons +3; all upgrade bonuses to be re-evaluated at the end.
 - 2026-12-24 Laser Battery pass done; Prism collimator range idea noted for the Prism pass.
+- 2026-12-24 1022: Bastion lore and look.
