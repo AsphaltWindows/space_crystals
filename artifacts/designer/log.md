@@ -3458,3 +3458,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 1041: Shield Battery sight 6, BC 3.
 - 2026-12-24 Shield Battery energy values kept.
 - 2026-12-24 1042: Overcharge +30 for 30 s.
+- 2026-12-24 1043: Overcharge 25 s.

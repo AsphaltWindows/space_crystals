@@ -71,7 +71,7 @@ Uses **Carrying Units, Hangar carrier** (systems/mechanics/carrying.md > Hangar 
 - Silhouette **112x112 su**; **SeparationRadius 120 su**; MaxHP **600**; MaxShields **400**; PointArmor **2**, FullArmor **2**; SightRange **9 grid units**; **Groupable true**; **BeaconCapacityCost 6**.
 - UnitBaseAttributes[HoverCraft]: ForwardAcceleration **0.3 su/frame²**; OmniDirectionalAcceleration **0.1 su/frame²**; DragRatio **0.1 per frame** (top speed **4 su/frame**: slow); TurnRate **4°/frame**.
 - **Repair**: **10 HP per second** on the one Talon being repaired (a Talon's 100 HP in 10 s); **15** with **Hangar Fabricators** (Navigation Spire one-off, user 2026-12-14).
-- **Charging**: **8 s (128 frames)** per Talon; **5 s (80 frames)** with **Charge Accelerators** (Navigation Spire one-off, user 2026-12-14). Overcharge: the Shield Battery's values (+30 MaxShields and Shields, 30 s: user, 2026-12-24; were +50, 20 s).
+- **Charging**: **8 s (128 frames)** per Talon; **5 s (80 frames)** with **Charge Accelerators** (Navigation Spire one-off, user 2026-12-14). Overcharge: the Shield Battery's values (+30 MaxShields and Shields, 25 s: user, 2026-12-24; were +50, 20 s).
 - **Launch Talons**: one Talon every **8 frames (0.5 s)**; a full Carrier empties in 3 s.
 - **Aura**: radius **6 grid units**; **+2 Shields per second**.
 - Cost: Star Portal, **400 Space Crystals, 960 frames (60 s)**; hotkey **W** at the Star Portal (greyed "Requires a Navigation Spire" until one stands).
