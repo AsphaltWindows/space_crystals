@@ -3455,3 +3455,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 1038: Shield Battery movement. Q0341 noted.
 - 2026-12-24 1039: Q0341 B, running mirror goes on.
 - 2026-12-24 1040: Shield Battery 150 HP + 20 Shields, PA 1.
+- 2026-12-24 1041: Shield Battery sight 6, BC 3.
