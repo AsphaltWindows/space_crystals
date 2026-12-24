@@ -700,3 +700,6 @@
   watcher's IDLE line catches it (no cargo in its worktree, uncommitted edits). Check for any process whose cwd is in
   its worktree; if none, a SendMessage nudge (read your run's output in `target/`, amend, carry on) resumes it, though
   the message may wait for the agent's next tool round.
+- **Never draft into a watched channel** (2026-12-24): the Art Director's hook saw note 0014 while it still held
+  `{{DATE}}` and `{{SHA}}` and processed it before TS1 merged. Draft notes, questions and briefs in the scratchpad;
+  write them to `artifacts/director/art/notes/` or `questions/` only when final.
