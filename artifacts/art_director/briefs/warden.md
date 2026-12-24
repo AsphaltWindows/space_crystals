@@ -39,10 +39,10 @@ Two parts (a turreted vehicle: 32 facings each).
 
 **`hull`**: a relatively flat trapezoid hover platform, after WA1g3's and WA1h3's style:
 - **Deck**: a central deck between two side sponsons, with bevelled armour plates, panel lines, bolts and small vent grilles.
-- **Thrusters**: violet hover-thruster glow round the platform's lower edge, in 10 long segments with dark gaps (WAV2):
-  - three along each long side;
-  - two across the back;
-  - one on each side of the front slit.
+- **Thrusters** (the user, 2026-12-24: "1 section for each corner that bends around it and then one along the longer sides. The corner sections should cover the shorter sides entirely. So 6 segments total"): violet hover-thruster glow round the platform's lower edge in 6 long segments with short dark gaps:
+  - four corner segments, each an L round one corner. The two front ones cover the whole front edge up to the slit; the two rear ones cover the whole back edge, meeting at a short gap on the centre line;
+  - one segment along the middle of each long side.
+  - This replaces the views' 10.
 - **Front slit**: a plain dark cut at the front, down the centre line, with no glow.
 - **Pilot's canopy**: slightly forward of the centre (design), a faceted violet crystal, never a dome. The pilot is seen through it as a dark silhouette.
 - **Markings**: a blue diamond on each side of the pilot's canopy, and blue chevrons on both rear corners.
