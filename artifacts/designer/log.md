@@ -3423,3 +3423,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 1010: tracked turning law F adopted (k 3, Limit 3).
 - 2026-12-24 1011: Laser Battery treads 16, TW 64 (spin ~143°/s).
 - 2026-12-24 1012: Laser Battery reverse 160 (default kept).
+- 2026-12-24 1013: Laser Battery accel 1.0 s, stop 0.5 s.
