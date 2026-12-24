@@ -3413,3 +3413,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 1001: Laser Battery look (Shadebringer cab, treads, fire-truck-ladder cannon).
 - 2026-12-24 Laser Battery cannon within nose (1001 addendum).
 - 2026-12-24 1002: Tunnel paths 1 square T1, wider (TBD, ≤2) at T2 towards outer walls, single file.
+- 2026-12-24 1003: Q0338 D: vehicles scrape along obstacles, never back up.

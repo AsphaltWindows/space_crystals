@@ -29,7 +29,6 @@
 ## Open Director Questions
 
 - Q0337 (not blocking): Suppress vs (1) mode switches (A not a cast / B refused), (2) drain toggles off (A allowed / B refused too), (3) illusions mirroring Shroud (A still mirror / B suppressed illusion acts as a suppressed parent). Built as A,A,A.
-- Q0338 (not blocking): may collision handling shift a vehicle back a few su/frame to free a blocked turn? A none / B yes (as built) / C bounded (e.g. ¼ length per contact).
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends

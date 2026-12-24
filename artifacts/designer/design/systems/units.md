@@ -42,6 +42,8 @@ Consequence: a unit pressed against an obstacle restarts from 0 every frame, so 
 
 Applies to all ground units. Overlap caused by the rotation itself (a corner sweeping into a wall) follows the same principle: the blocked part is discarded and the unit never ends up overlapping. The exact geometric method is a technical choice.
 
+**Vehicles scrape, never back up** (user, 2026-12-24; Q0338): when a **vehicle's** turn is blocked (a corner of its body would sweep into a wall or another unit), it is pushed clear of the obstacle and **slides along it**, keeping its forward progress (moving forwards, it scrapes along the wall, turning as far as the wall allows). **Any backward part of that push is dropped**: it may move sideways or forwards, **never backwards along its own heading**. If the only way to free the turn is backwards (e.g. spinning on the spot in a tight spot, or a corner meeting something ahead of it), **that part of the turn doesn't happen**: the vehicle turns as far as it can and stays. Backing out is the player's Reverse order (systems/controls/commands.md > Reverse). Applies to wheeled, tracked and hover vehicles alike, including the planned creeping turns (forward only).
+
 ### Ground Collision
 - Ground units are solid obstacles defined by their Silhouette rectangle
 - Units cannot overlap — collision is hard, not soft
