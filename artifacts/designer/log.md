@@ -3404,3 +3404,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0992: Q0336 point 2: reversing player-only; Reverse order has its own backwards pathfinding. Point 1 pending.
 - 2026-12-24 0993: centred blast = side-on; Rig 600 HP, PA 2.
 - 2026-12-24 0994: Rig 500 HP (replaces 600).
+- 2026-12-24 0995: Rig sight 8, +50/+1 upgrades, Reinforced Barrels kept, 30 s.

@@ -5,7 +5,7 @@ GDO vehicle production structure. Allows the building of vehicles.
 - Raptor: **175 Space Crystals, 15 seconds** (user, 2026-12-22; was 100).
 - Twister: **150 Space Crystals + 1 Supply, 15 seconds**, Unit Control **3** (user, 2026-12-23; was 125 Space Crystals, 320 frames, 20 s; this list had left out the Supply).
 - Prospector: 300 Space Crystals, 480 frames (30 seconds) (placeholder). Requires: player owns at least one Advanced Mechanics.
-- Artillery Rig: **350 Space Crystals + 5 Supplies** (user, 2026-12-24; this list had left out the Supplies), 480 frames (30 seconds) (placeholder). Requires: player owns at least one Advanced Mechanics.
+- Artillery Rig: **350 Space Crystals + 5 Supplies, 30 seconds** (user, 2026-12-24; this list had left out the Supplies). Requires: player owns at least one Advanced Mechanics.
 
 ## Faction - GlobalDefenseOrganization
 ## Constructed by - DeploymentCenter
