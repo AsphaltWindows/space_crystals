@@ -19,7 +19,7 @@ use std::time::Duration;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     AreaAbility, Command, Faction, ObjectId, ObjectKind, OrderKind, PlayerId, Rng, SpawnAt, Target, Tick, TilePos,
-    Vec2, Vision,
+    Vec2, VisibilityState, Vision,
 };
 
 const SIDE: usize = 256;
@@ -116,18 +116,33 @@ fn perf_vision_500_units_on_256() {
         fresh
     });
     println!("a fresh build of 500 sources: {:.3} ms", took.as_secs_f64() * 1e3);
-    assert_eq!(
-        fresh.player(PlayerId(1)).unwrap().states().collect::<Vec<_>>(),
-        t.sim()
-            .vision()
-            .player(PlayerId(1))
-            .unwrap()
-            .states()
-            .collect::<Vec<_>>()
-    );
+    // A fresh build has no history, so it can't hold the tiles the fog delay keeps Visible
+    // (`core/vision.md > Visible > Fog delay`): every tile matches the running vision except those it records as
+    // lingering, which it holds Visible where the fresh build sees nothing.
+    for id in players() {
+        let (fresh, running) = (fresh.player(id).unwrap(), t.sim().vision().player(id).unwrap());
+        let mut lingering = 0;
+        for y in 0..SIDE as i32 {
+            for x in 0..SIDE as i32 {
+                let tile = TilePos::new(x, y);
+                assert!(!fresh.lingers(tile), "{id:?} {tile:?}: a fresh build lingers");
+                if running.lingers(tile) {
+                    lingering += 1;
+                    assert_eq!(running.state(tile), VisibilityState::Visible, "{id:?} {tile:?}");
+                    assert_ne!(fresh.state(tile), VisibilityState::Visible, "{id:?} {tile:?}");
+                } else {
+                    assert_eq!(fresh.state(tile), running.state(tile), "{id:?} {tile:?}");
+                }
+            }
+        }
+        println!("{id:?}: {lingering} tiles linger in the running vision");
+    }
 
+    // The same span as the scans' test (`perf_vision_500_units_and_four_scans_on_256`), its ticks with nine in ten
+    // units moving timed.
+    let end = 2 + BATCHES as Tick * scan_ticks() - 1;
     let mut times: Vec<Duration> = Vec::new();
-    while times.len() < 2000 {
+    while times.len() < 2000 && t.sim().tick() < end {
         let mut vision = t.sim().vision().clone();
         t.step();
         let moving = t.sim().objects().filter(|o| o.pos != o.prev_pos).count();
@@ -143,8 +158,6 @@ fn perf_vision_500_units_on_256() {
         assert!(&vision == t.sim().vision());
         if moving >= UNITS as usize * 9 / 10 {
             times.push(took);
-        } else if t.sim().tick() > 100 {
-            break;
         }
     }
     let ticks = times.len();
@@ -168,12 +181,16 @@ fn perf_vision_500_units_on_256() {
 }
 
 /// The Radar Stations of [`perf_vision_500_units_and_four_scans_on_256`]: eight batches of four, in player 1's field
-/// south of its army, each batch scanning the four points of [`SCANNED`] in its turn, 128 ticks apart, so that four
-/// scans are active from tick 2 to tick 1025, the last batch's end, with no station's cooldown to wait out. The ticks
-/// that cast, 8 of them, aren't timed.
+/// south of its army, each batch scanning the four points of [`SCANNED`] in its turn, one Scan's duration apart
+/// (`AreaAbility::duration`, `factions/gdo/structures/radar_station.md`), so that four scans are active from tick 2
+/// to the last batch's end, with no station's cooldown to wait out. A batch's scans end in the tick the next batch's
+/// are cast. The ticks that cast, 8 of them, aren't timed.
 const STATIONS: u32 = 32;
 const BATCHES: u32 = 8;
-const SCAN_TICKS: Tick = 128;
+/// The ticks between two batches: a Scan's duration, as the defs give it.
+fn scan_ticks() -> Tick {
+    AreaAbility::Scan.duration()
+}
 /// The points scanned, along the armies' way.
 const SCANNED: [Vec2; 4] = [
     Vec2::new(3000.0, 1300.0),
@@ -195,7 +212,7 @@ fn perf_vision_500_units_and_four_scans_on_256() {
     });
     let station = |batch: u32, n: u32| ObjectId(PATCHES + 1 + batch * 4 + n);
     for batch in 0..BATCHES {
-        let tick = 2 + batch as Tick * SCAN_TICKS;
+        let tick = 2 + batch as Tick * scan_ticks();
         for (n, at) in SCANNED.into_iter().enumerate() {
             let scan = Command::Cast {
                 casters: vec![station(batch, n as u32)],
@@ -205,14 +222,14 @@ fn perf_vision_500_units_and_four_scans_on_256() {
             t.at(tick, PlayerId(1), scan);
         }
     }
-    let end = 2 + BATCHES as Tick * SCAN_TICKS - 1;
+    let end = 2 + BATCHES as Tick * scan_ticks() - 1;
     t.run(3);
     assert_eq!(t.sim().objects().count(), (UNITS + PATCHES + STATIONS) as usize);
     let mut times: Vec<Duration> = Vec::new();
     while t.sim().tick() < end {
         // A tick that casts is left out: its scans are the sim's alone until its 5f stamps them, so a copy of the
         // vision from before the step can't catch up with it.
-        if (t.sim().tick() + 1) % SCAN_TICKS == 2 {
+        if (t.sim().tick() + 1) % scan_ticks() == 2 {
             t.step();
             continue;
         }
