@@ -28,7 +28,7 @@
 
 ## Open Director Questions
 
-- Q0339 (not blocking): on a Reverse leg, which way may a blocked turn's push go? A as worded (never backwards) / B mirrored (never forwards) / C unlimited (Director assumes C).
+- None open (Q0339 answered 1007).
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
