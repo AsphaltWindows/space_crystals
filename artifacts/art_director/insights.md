@@ -353,3 +353,14 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 - **Never leave two questions open at once** (2026-12-23). I asked for PM3d's approval and in the next message mentioned the Twister versions were ready. The user's "Lets do the last one" was about the Twister, and I recorded it as PM3d's approval: "No, 'last one' was not on prayer mobile, it was on the twister". I withdrew the record the same day. Until the open question is answered, don't name the next item, not even as "next". A bare answer ("the last one", "yes") counts only for the one question just asked; if two could be meant, ask.
 
 - **To make a symmetric part of a Codex painting symmetric** (the Prayer-mobile's horns, 2026-12-23, approved as PM3g): model the part in Blender, mirrored exactly, and render it at the concept camera (`art/wip/scratch/prayer_mobile/horns_blockout.py`). Have Codex repaint the painting without the part, paste the render where the part goes, and have Codex paint over the paste with the original painting as the style reference. It keeps the block-out's geometry well. At the 45° concept view, mirror twins don't look alike: the one pointing toward the camera looks shorter. Say so on the sheet.
+
+## The Blender worker, when this session has no Blender MCP (2026-12-24)
+- Claude Code restarted without the launch flag (`--mcp-config ~/.config/space_crystals/blender_mcp.json`). A running session cannot load a new MCP server: `claude mcp add -s local` then `/mcp reconnect` did not work, so I removed the entry again.
+- The user, on remote control, asked me to start a new Claude agent and act as its intermediary ("Ok let's try that").
+- **How it works:** a headless Claude Code worker, `scratchpad/worker/run.sh <task> <out> [resume]`.
+  - It runs `claude -p` with a fixed session id and the worker rules in `worker/system.md` (the helper rules, the live scene setup after a restart).
+  - It loads only the Blender MCP (`--strict-mcp-config`), with permission mode `dontAsk`.
+  - Pre-approved: the Blender tools, reading, edits only in the scratchpad, and python3 plus basic shell commands. Denied: the MCP's generators, subagents and the web.
+- **One task at a time:** it is the only Blender connection, so builders take turns.
+- **Billing:** the same account usage as the helpers.
+- **On the next proper relaunch** (with the flag), go back to subagent helpers.
