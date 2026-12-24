@@ -696,3 +696,7 @@
   amend both times. Check, without asking the agent: its reflog holds only `commit` and `commit (amend)` after the
   worktree's creation, the stash is empty, master and the other agents' branches are where they were, and the main
   checkout is clean.
+- **An agent idle "waiting on its own background work" with nothing running** (TS1, MV2, RIG1, 2026-12-24): the
+  watcher's IDLE line catches it (no cargo in its worktree, uncommitted edits). Check for any process whose cwd is in
+  its worktree; if none, a SendMessage nudge (read your run's output in `target/`, amend, carry on) resumes it, though
+  the message may wait for the agent's next tool round.
