@@ -21,7 +21,7 @@
 
 ## Garrisoning
 Uses **Garrisoning, Garrison vehicle** (systems/mechanics/garrisoning.md), with the Cults Garrison's occupant rules (user, 2026-11-28):
-- **Capacity 4**. **Who**: Recruits, Militants, Gunners, Disciples, and Disciples' illusions (as the Garrison).
+- **Capacity 4** (user, 2026-12-24: kept). **Who**: Recruits, Militants, Gunners, Disciples, and Disciples' illusions (as the Garrison).
 - **Weapons inside**: a **Recruit** fires the **Militant's** attack; **Militants and Gunners** fire their own, with **+1 grid unit of Range** (**+1.84375** with the centre compensation, below); **Disciples and illusions don't fire** (sheltered only).
 - **Occupants fire while it moves** (user, 2026-11-28).
 - **Range** is measured from the Bastion's **centre** (user, 2026-12-15; was its edge; systems/mechanics/garrisoning.md). **Its range bonus includes a compensation** (user, 2026-12-15): **+1.84375 grid units** for Militants and Gunners (118 su: the old +1, plus 54 su, half its **108 su** width; recalculated by the same rule, designer arithmetic, 2026-12-24, when its size became 160 × 108; was +1.4375 at 56 su wide), so straight out of its sides they reach as far as they did when Range was measured from its edge (out of its front and back about 0.3 GU less, its length being 160 su). A **Recruit** gets the **compensation only**, **+0.84375 grid units** (54 su; was +0.4375), as Recruits in the Cults Garrison get theirs (designer reading, following the user's Garrison decision).
