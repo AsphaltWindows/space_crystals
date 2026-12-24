@@ -77,7 +77,7 @@ fn each_level_adds_its_units_armour() {
         (ObjectKind::Seeker, plus(0.0), plus(1.0)),
         (ObjectKind::HandOfHeaven, plus(2.0), plus(1.0)),
         (ObjectKind::PrayerMobile, plus(0.0), plus(1.0)),
-        (ObjectKind::Bastion, plus(3.0), plus(1.0)),
+        (ObjectKind::Bastion, plus(0.0), plus(1.0)),
         (ObjectKind::Sparrow, plus(0.0), plus(1.0)),
         (ObjectKind::Pilgrim, plus(2.0), plus(1.0)),
     ];
@@ -102,7 +102,7 @@ fn each_level_adds_its_units_armour() {
     t.grant_at(t.sim().tick() + 1, P1, WA1);
     run_for(&mut t, 1);
     assert_eq!(read(&t), at(&t, 1.0, 0.0), "after Welded Armor 1");
-    assert_eq!(armor(&t, units[3]), plus(4.0), "the Bastion");
+    assert_eq!(armor(&t, units[3]), plus(1.0), "the Bastion");
 
     t.grant_at(t.sim().tick() + 1, P1, AP1);
     run_for(&mut t, 1);

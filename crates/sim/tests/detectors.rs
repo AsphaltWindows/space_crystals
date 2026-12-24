@@ -148,7 +148,7 @@ fn an_empty_garrison_reveals_an_observer_within_5_gu() {
 /// (3) of its road, and one 8 grid units south (4): each of the near two is revealed as it passes and hidden again once
 /// it is past; the far one never is.
 #[test]
-fn a_moving_bastion_reveals_the_mines_it_passes_within_5_gu() {
+fn a_moving_bastion_reveals_the_mines_it_passes_within_its_detection_radius() {
     let mut t = field(Faction::Cults, Faction::Gdo)
         .spawn(Bastion, Some(P1), point(300.0, 1000.0))
         .spawn(Mine, Some(P2), point(900.0, 1000.0 - 3.0 * GU))
@@ -176,6 +176,23 @@ fn a_moving_bastion_reveals_the_mines_it_passes_within_5_gu() {
     assert!(t.sim().object(id(1)).unwrap().pos.x > 2500.0, "the Bastion drove past");
     assert_eq!(revealed, [true, true, false]);
     assert!(hidden(&t, 2) && hidden(&t, 3), "hidden again behind it");
+}
+
+/// Player 1's empty Bastion (1) and player 2's always-invisible Observer (2) 5.5 grid units east of its centre, past
+/// the Garrison's radius: the Observer is revealed to player 1 and its Militant (3) may attack it
+/// (`factions/cults/units/bastion.md > Detector`).
+#[test]
+fn an_empty_bastion_reveals_an_observer_5_and_a_half_gu_away() {
+    let at = Vec2::new(800.0, 704.0);
+    let mut t = field(Faction::Cults, Faction::Colonists)
+        .spawn(Bastion, Some(P1), point(at.x, at.y))
+        .spawn(Observer, Some(P2), point(at.x + 5.5 * GU, at.y))
+        .spawn(Militant, Some(P1), point(at.x, at.y + 4.0 * GU))
+        .start();
+    t.without_auto_targeting();
+    t.run(2);
+    assert!(seen(&t, 2), "revealed within 6 GU");
+    assert_eq!(attack(&t, 3, 2), Ok(()), "targetable for another Cults unit");
 }
 
 /// A detector under construction detects nothing (`systems/mechanics/stealth_and_detection.md > Detection`): two of

@@ -444,13 +444,8 @@ fn a_unit_in_stasis_underground_or_aboard_a_carrier_picks_up_nothing() {
         P2,
         at(TARGET_AT + Vec2::new(-56.0, 0.0)),
     );
-    let bastion = spawn(&mut t, ObjectKind::Bastion, P2, at(TARGET_AT + Vec2::new(-60.0, -56.0)));
-    let rider = spawn(
-        &mut t,
-        ObjectKind::Recruit,
-        P2,
-        at(TARGET_AT + Vec2::new(-60.0, -100.0)),
-    );
+    let bastion = spawn(&mut t, ObjectKind::Bastion, P2, at(TARGET_AT + Vec2::new(0.0, -120.0)));
+    let rider = spawn(&mut t, ObjectKind::Recruit, P2, at(TARGET_AT + Vec2::new(0.0, -230.0)));
     let now = t.sim().tick() + 1;
     t.at(now, P2, enter(&[rider], bastion));
     run_checked(&mut t, now);

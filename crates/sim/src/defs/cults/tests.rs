@@ -161,7 +161,7 @@ fn every_cults_unit_costs_the_recruits_it_takes() {
         (ObjectKind::HandOfHeaven, 3),
         (ObjectKind::PrayerMobile, 2),
         (ObjectKind::Pilgrim, 2),
-        (ObjectKind::Bastion, 4),
+        (ObjectKind::Bastion, 1),
     ];
     let units: Vec<ObjectKind> = (ObjectKind::ALL.iter().copied())
         .filter(|kind| kind.def().faction == Some(Faction::Cults) && kind.def().unit.is_some())

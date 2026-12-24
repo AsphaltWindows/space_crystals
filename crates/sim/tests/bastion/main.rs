@@ -3,7 +3,7 @@
 //!   their kind has there, while it moves, can't be targeted, see with its sight, come out around it on Eject All and
 //!   alive where it stood when it is destroyed;
 //! - `hull`: it crushes enemy infantry, and hits on its front do less than hits on its rear;
-//! - `production`: the Junkyard makes it of 4 Recruits once its player owns a Grease Pit.
+//! - `production`: the Junkyard makes it of a Recruit once its player owns a Grease Pit.
 
 mod hull;
 mod production;
@@ -23,10 +23,10 @@ const MILITANT: ObjectKind = ObjectKind::Militant;
 const GUNNER: ObjectKind = ObjectKind::Gunner;
 const DISCIPLE: ObjectKind = ObjectKind::Disciple;
 
-/// The Bastion of [`base`], and its half extents facing east (Silhouette 72 x 56).
+/// The Bastion of [`base`], and its half extents facing east (its Silhouette).
 const B1: ObjectId = ObjectId(1);
-const HALF_LEN: f32 = 36.0;
-const HALF_WID: f32 = 28.0;
+const HALF_LEN: f32 = 80.0;
+const HALF_WID: f32 = 54.0;
 /// Where [`base`]'s Bastion starts.
 const START: Vec2 = Vec2::new(800.0, 704.0);
 /// Space units in a grid unit.

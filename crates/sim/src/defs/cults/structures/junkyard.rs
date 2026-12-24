@@ -69,13 +69,13 @@ pub(crate) const JUNKYARD: ObjectDef = ObjectDef {
                     flux: 0,
                     alloys: 0,
                 },
-                // `factions/cults/units/bastion.md > Produced at`, `> TechPrerequisite`: its 4 Recruits are its Unit
+                // `factions/cults/units/bastion.md > Produced at`, `> TechPrerequisite`: its Recruit is its Unit
                 // Control cost, its TechPrerequisite a Grease Pit (`core/tech_and_research.md > Unit
                 // Prerequisites`).
                 Recipe {
                     kind: ObjectKind::Bastion,
-                    cost: 250,
-                    frames: secs(30.0),
+                    cost: 400,
+                    frames: secs(15.0),
                     requires: &[ObjectKind::GreasePit],
                     supplies: 0,
                     flux: 0,
@@ -130,7 +130,7 @@ mod tests {
     /// behind an Armory. Its pool: Recruits walk in at side B and come out of side C, 10 of them,
     /// reserved ones counted. It trains the Seeker of two Recruits for 100 Space Crystals in 160 frames, the
     /// Hand of Heaven of three for 150 in 960 and the Prayer-mobile of two for 125 in 160 once a Temple
-    /// stands, and the Bastion of four for 250 in 960 once a Grease Pit stands, in that order, out of side C. Recruits
+    /// stands, and the Bastion of one for 400 in 480 once a Grease Pit stands, in that order, out of side C. Recruits
     /// build it from outside for 200 Space Crystals in 1280 frames with one of them, from 10% HP.
     #[test]
     fn the_junkyard_follows_the_design() {
@@ -172,8 +172,8 @@ mod tests {
                 },
                 Recipe {
                     kind: ObjectKind::Bastion,
-                    cost: 250,
-                    frames: 960,
+                    cost: 400,
+                    frames: 480,
                     requires: &[ObjectKind::GreasePit],
                     supplies: 0,
                     flux: 0,
@@ -186,7 +186,7 @@ mod tests {
         assert_eq!(recruits(ObjectKind::Seeker), Some(2), "2 Recruits");
         assert_eq!(recruits(ObjectKind::HandOfHeaven), Some(3), "3 Recruits");
         assert_eq!(recruits(ObjectKind::PrayerMobile), Some(2), "2 Recruits");
-        assert_eq!(recruits(ObjectKind::Bastion), Some(4), "4 Recruits");
+        assert_eq!(recruits(ObjectKind::Bastion), Some(1), "1 Recruit");
         let holds = JUNKYARD.doors().expect("its pool");
         assert_eq!(
             (holds.entrance, holds.exit),

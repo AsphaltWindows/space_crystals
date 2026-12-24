@@ -1,4 +1,4 @@
-//! The Bastion's golden game (`factions/cults/units/bastion.md`): a Junkyard makes it of four Recruits, behind a
+//! The Bastion's golden game (`factions/cults/units/bastion.md`): a Junkyard makes it of one Recruit, behind a
 //! Grease Pit; it drives empty over enemy infantry and crushes one; two Militants, a Gunner and a Recruit board it; it
 //! drives at more enemy infantry, its occupants firing as it goes; six Hands of Heaven bring it down, and the four come
 //! out alive where it stood.
@@ -11,24 +11,24 @@ use sc_sim::{DebugCommand, RecruitKind, SimConfig, secs};
 use super::*;
 
 const JUNKYARD: ObjectId = ObjectId(1);
-/// The four Recruits that go into the Junkyard (ids 4 to 7).
-const RECRUITS: [u32; 4] = [4, 5, 6, 7];
-/// Player 1's two Militants, a Gunner and a Recruit (ids 8 to 11), which board the Bastion.
-const RIDERS: [u32; 4] = [8, 9, 10, 11];
-/// Player 2's Recruits holding position: three in the Bastion's first path (12 to 14), and five in the west (15 to 19),
+/// The Recruit that goes into the Junkyard (id 4).
+const RECRUITS: [u32; 1] = [4];
+/// Player 1's two Militants, a Gunner and a Recruit (ids 5 to 8), which board the Bastion.
+const RIDERS: [u32; 4] = [5, 6, 7, 8];
+/// Player 2's Recruits holding position: three in the Bastion's first path (9 to 11), and five in the west (12 to 16),
 /// which the riders shoot on the way.
-const ENEMIES: [u32; 8] = [12, 13, 14, 15, 16, 17, 18, 19];
-/// Player 2's six Hands of Heaven (20 to 25), which bring the Bastion down: a blast on its centre takes its share of
+const ENEMIES: [u32; 8] = [9, 10, 11, 12, 13, 14, 15, 16];
+/// Player 2's six Hands of Heaven (17 to 22), which bring the Bastion down: a blast on its centre takes its share of
 /// the damage by area (`systems/combat.md > AoEDamage`), about a tenth of its HP.
-const HANDS: [u32; 6] = [20, 21, 22, 23, 24, 25];
+const HANDS: [u32; 6] = [17, 18, 19, 20, 21, 22];
 /// The Bastion: the Recruit that goes into the Junkyard first.
-const BASTION: ObjectId = ObjectId(5);
-/// The Bastion is queued in this tick, and finished 30 s on.
+const BASTION: ObjectId = ObjectId(4);
+/// The Bastion is queued in this tick, and finished 15 s on.
 const TRAIN: Tick = secs(9.375);
 /// The Bastion drives empty over the first Recruits; the riders are sent aboard; it drives west with auto-targeting
 /// on; it halts, auto-targeting goes off (so that nothing fires at the four once they are out) and the Hands are sent
 /// at it.
-const CRUSH: Tick = TRAIN + secs(31.875);
+const CRUSH: Tick = TRAIN + secs(16.875);
 const BOARD: Tick = CRUSH + secs(8.75);
 const DRIVE: Tick = BOARD + secs(7.5);
 const BRING_DOWN: Tick = DRIVE + secs(5.625);
@@ -51,8 +51,8 @@ fn auto_targeting(on: bool) -> PlayerCommand {
 }
 
 /// Player 1 plays the Cults, player 2 the Cults too (debug commands on: a debug command gives player 1 the Bastion's
-/// 250 Space Crystals, and auto-targeting is off but while the Bastion drives at [`DRIVE`]). The Junkyard (1) on
-/// tiles (14, 6) to (16, 8) behind an Armory (2), with a Grease Pit (3); four Recruits go in at tick 1 and the
+/// Space Crystals, and auto-targeting is off but while the Bastion drives at [`DRIVE`]). The Junkyard (1) on
+/// tiles (14, 6) to (16, 8) behind an Armory (2), with a Grease Pit (3); a Recruit goes in at tick 1 and the
 /// Bastion is queued at [`TRAIN`], coming out of the west side. At [`CRUSH`] it drives west over player 2's Recruits
 /// on tiles (9, 6) to (9, 8); at [`BOARD`] the riders walk aboard; at [`DRIVE`] it drives west at player 2's Recruits
 /// on tiles (1, 5) to (1, 9), which its riders shoot on the way; at [`BRING_DOWN`] player 2's Hands of Heaven, in the
@@ -62,9 +62,7 @@ pub(crate) fn cults_bastion() -> Game {
         .spawn(ObjectKind::Junkyard, Some(P1), SpawnAt::Tile(TilePos::new(14, 6)))
         .spawn(ObjectKind::Armory, Some(P1), SpawnAt::Tile(TilePos::new(14, 1)))
         .spawn(ObjectKind::GreasePit, Some(P1), SpawnAt::Tile(TilePos::new(14, 12)));
-    for (x, y) in [(18, 6), (18, 7), (19, 6), (19, 7)] {
-        builder = builder.spawn(ObjectKind::Recruit, Some(P1), at(x, y));
-    }
+    builder = builder.spawn(ObjectKind::Recruit, Some(P1), at(18, 6));
     for (x, kind) in [5, 6, 7, 8].into_iter().zip([
         ObjectKind::Militant,
         ObjectKind::Militant,
@@ -89,7 +87,7 @@ pub(crate) fn cults_bastion() -> Game {
         player: P1,
         command: Command::Debug(DebugCommand::SetResources {
             player: P1,
-            crystals: 300,
+            crystals: 450,
             supplies: 0,
             alloys: 0,
             essence: 0,

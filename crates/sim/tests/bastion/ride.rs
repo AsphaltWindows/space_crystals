@@ -49,8 +49,8 @@ fn infantry_board_it_from_any_side() {
 }
 
 /// They board while it drives: it is sent east, and the riders catch it up from behind and from its side. It gathers
-/// speed from rest at 0.075 su a tick², and they walk at 4.5 su a tick: it has driven 10 su as the second boards (a
-/// measure, pinned with 5 su to spare).
+/// speed from rest at 0.104 su a tick², and they walk at 4.5 su a tick: it has driven about 5 su as the second boards
+/// (a measure, pinned with 2 su to spare).
 #[test]
 fn infantry_board_it_while_it_drives() {
     let mut t = base().start();
@@ -65,7 +65,7 @@ fn infantry_board_it_while_it_drives() {
     let at = [START + Vec2::new(-90.0, 90.0), START + Vec2::new(60.0, -100.0)];
     let _ = board(&mut t, &[MILITANT, MILITANT], &at);
     step_to(&mut t, 600, "both board", |t| aboard(t, B1).len() == 2);
-    assert!(t.pos(1).x > START.x + 5.0, "it has been driving: {}", t.pos(1));
+    assert!(t.pos(1).x > START.x + 2.0, "it has been driving: {}", t.pos(1));
 }
 
 /// A P2 Recruit holding position at `offset` from `centre`, and P1's spotter 2 grid units beyond it, so that what the
@@ -80,11 +80,11 @@ fn target(t: &mut TestSim, tick: Tick, centre: Vec2, offset: Vec2) -> ObjectId {
 }
 
 /// Range is from the hull's centre to the target's edge, each kind its weapon and bonus
-/// (`factions/cults/units/bastion.md > Garrisoning > Weapons inside`): a Recruit fires the Militant's (Range 3) with 28
-/// su more, reaching 220 su; a Militant that with 64 more, 256 su; a Gunner (Range 5) with 92 su more, 412 su; a
-/// Disciple nothing. Each target is alone in its own game, so that who fires at it is its range's: 200 su off the
-/// centre (all three), 230 (the Militant and the Gunner, to the east and straight out of the side alike), 300 (the
-/// Gunner), 420 (none), and the Gunner's reach straight out of its side: 410 su, and not 414.
+/// (`factions/cults/units/bastion.md > Garrisoning > Weapons inside`): a Recruit fires the Militant's weapon with half
+/// the hull's width more, reaching 246 su; a Militant 310 su; a Gunner (Range 5) 438 su, 118 su (1.84 grid units)
+/// beyond its 320 on foot. Each target is alone in its own game, so that who fires at it is its range's: 200 su off
+/// the centre (all three), 260 (the Militant and the Gunner, to the east and straight out of the side alike), 330 (the
+/// Gunner), 450 (none), and the Gunner's reach straight out of its side: 436 su, and not 440.
 #[test]
 fn its_occupants_fire_from_its_centre_each_with_its_own_weapon() {
     let east = |d: f32| Vec2::new(d + 12.0, 0.0);
@@ -105,12 +105,12 @@ fn its_occupants_fire_from_its_centre_each_with_its_own_weapon() {
         named
     };
     assert_eq!(shooters(east(200.0)), [RECRUIT, MILITANT, GUNNER], "all three");
-    assert_eq!(shooters(east(230.0)), [MILITANT, GUNNER], "past the Recruit's 220");
-    assert_eq!(shooters(north(230.0)), [MILITANT, GUNNER], "out of the side alike");
-    assert_eq!(shooters(east(300.0)), [GUNNER], "past the Militant's 256");
-    assert_eq!(shooters(east(420.0)), [], "past the Gunner's 412");
-    assert_eq!(shooters(north(410.0)), [GUNNER], "within 412 out of its side");
-    assert_eq!(shooters(north(414.0)), [], "just beyond it");
+    assert_eq!(shooters(east(260.0)), [MILITANT, GUNNER], "past the Recruit's 246");
+    assert_eq!(shooters(north(260.0)), [MILITANT, GUNNER], "out of the side alike");
+    assert_eq!(shooters(east(330.0)), [GUNNER], "past the Militant's 310");
+    assert_eq!(shooters(east(450.0)), [], "past the Gunner's 438");
+    assert_eq!(shooters(north(436.0)), [GUNNER], "within 438 out of its side");
+    assert_eq!(shooters(north(440.0)), [], "just beyond it");
 }
 
 /// They fire while it moves, from where it is each tick: sent east past a line of enemy Recruits 3 grid units off its
