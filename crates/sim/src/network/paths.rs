@@ -250,7 +250,7 @@ mod tests {
             !over_door(paths.air_entry, paths.air_exit),
             "the exit door is no way in"
         );
-        // A Guard (36 x 36) stands with its box against the wall.
+        // A unit of a 36 su box stands with its box against the wall.
         let half = Vec2::splat(18.0);
         assert_eq!(paths.exit_stand(half), Vec2::new(416.0, 256.0 - 18.0 - WALL_CLEARANCE));
         assert_eq!(paths.entry_stand(half), Vec2::new(352.0, 256.0 - 18.0 - WALL_CLEARANCE));

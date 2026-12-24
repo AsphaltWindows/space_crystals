@@ -301,7 +301,9 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
     checks every tick that the drop-off still stands. The leg turns in the first 5a after the loss, as it did; for
     a death in 5e the assignment shows from that tick's end.
   - **Legs are moves to a point** the behaviour picks, where the worker stands against the nearest open face of
-    its target (`legs::approach_point`), and the behaviour measures MiningReach and DropOffReach itself. Not
+    its target (`legs::approach_point`; with no face open, where it touches the target nearest it, a round worker by
+    its circle, a radius off the target's nearest point), and the behaviour measures MiningReach and DropOffReach
+    itself. Not
     `MoveGoal::Object`: that is planned to the point nearest the object's centre, the north side of every patch
     and node. A leg to a patch that ends short counts as arriving there, out of reach; a leg back to the
     drop-off that ends short begins again after `Gathering::leg_retry_ticks` (32, a placeholder) of standing, a back-off;

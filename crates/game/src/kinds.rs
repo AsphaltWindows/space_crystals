@@ -155,7 +155,7 @@ pub fn of(kind: ObjectKind) -> &'static ClientKind {
 }
 
 /// The short label of a type ([`ClientKind::label`]). The Peacekeeper's two types have two letters each, "PK" and
-/// "PS", short enough for the Peacekeeper's 24-su body.
+/// "PS", short enough for the Peacekeeper's small round body.
 pub fn short_label(kind: ObjectKind) -> &'static str {
     of(kind).label
 }

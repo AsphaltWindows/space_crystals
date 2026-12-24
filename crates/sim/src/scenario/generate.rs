@@ -224,6 +224,7 @@ pub(crate) fn is_editable(
         (
             SpawnAt::Tile(o),
             Footprint::Silhouette { .. }
+            | Footprint::Round { .. }
             | Footprint::Trapezoid { .. }
             | Footprint::Oval { .. }
             | Footprint::RoundedRect { .. }
@@ -275,6 +276,7 @@ pub fn image_location(
         (
             SpawnAt::Tile(o),
             Footprint::Silhouette { .. }
+            | Footprint::Round { .. }
             | Footprint::Trapezoid { .. }
             | Footprint::Oval { .. }
             | Footprint::RoundedRect { .. }

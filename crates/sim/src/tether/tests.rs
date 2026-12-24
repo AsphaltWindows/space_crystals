@@ -12,7 +12,7 @@ use crate::units::SU_PER_GU;
 /// An operator (1) at (100, 100) and its drone (2), tethered to it, the drone's near edge `distance` space units from
 /// the operator's centre along x, as the leash is measured ([`past_leash`]), launched in tick 10.
 fn pair(distance: f32) -> BTreeMap<ObjectId, Object> {
-    // The drone is 24 × 24: its centre is half its width beyond its near edge.
+    // The drone is round, 27 su across: its centre is its radius beyond its near edge.
     let builder = ScenarioBuilder::new(&"................\n".repeat(16))
         .spawn(
             ObjectKind::DroneOperator,
@@ -22,7 +22,7 @@ fn pair(distance: f32) -> BTreeMap<ObjectId, Object> {
         .spawn(
             ObjectKind::OperatorDrone,
             Some(PlayerId(1)),
-            SpawnAt::Point(Vec2::new(112.0 + distance, 100.0)),
+            SpawnAt::Point(Vec2::new(113.5 + distance, 100.0)),
         );
     let sim = Sim::new(&builder.build());
     let mut objects: BTreeMap<ObjectId, Object> = sim.objects().map(|o| (o.id, o.clone())).collect();

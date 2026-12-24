@@ -35,17 +35,16 @@ fn until_at_rest(t: &mut TestSim, ticks: Tick) -> Vec<(Tick, ObjectId, Locomotio
 }
 
 /// Order a Hand of Heaven to stop on a spot covered by enemy Peacekeepers: player 2's nine Peacekeepers stand on a
-/// square 24 su apart round (12, 4), and a tenth 56 su east of it, beyond the tank's front where it stops. Sent there
+/// square round (12, 4), side by side, and a tenth 56 su east of it, beyond the tank's front where it stops. Sent there
 /// from (2, 4), it brakes onto the spot along its leg (a Moving drive, slowing to its approach speed), crushing the
-/// nine as it reaches each, and stands exactly on the spot: the tenth, which it never
-/// overlaps, stands. Once at rest the survivor, sent to (12, 2) right through it, goes round it: the tank blocks it,
-/// and crushes it never.
+/// nine as it reaches each, and stands exactly on the spot: the tenth, which it never overlaps, stands. Once at rest
+/// the survivor, sent to (12, 2) right through it, goes round it: the tank blocks it, and crushes it never.
 #[test]
 fn a_tank_sent_onto_a_spot_covered_by_enemy_infantry_crushes_those_it_overlaps_and_then_blocks() {
     let spot = centre(12, 4);
     let mut builder = flat(20, 9).spawn(HAND, Some(P1), SpawnAt::Point(centre(2, 4)));
-    for dy in [-24.0, 0.0, 24.0] {
-        for dx in [-24.0, 0.0, 24.0] {
+    for dy in [-27.0, 0.0, 27.0] {
+        for dx in [-27.0, 0.0, 27.0] {
             builder = builder.spawn(PEACEKEEPER, Some(P2), SpawnAt::Point(spot + Vec2::new(dx, dy)));
         }
     }

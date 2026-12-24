@@ -396,8 +396,8 @@ fn sim_defs(armor: f32, hp: f32) -> (TestDef, TestDef) {
     )
 }
 
-/// Half the Guard's 36 su Silhouette and half the Peacekeeper's 24, and a grid unit.
-const APART: f32 = 30.0 + 64.0;
+/// The round Guard's radius and the round Peacekeeper's, and a grid unit.
+const APART: f32 = (crate::defs::HEAVY_INFANTRY_DIAMETER + crate::defs::LIGHT_INFANTRY_DIAMETER) / 2.0 + 64.0;
 const FROM: Vec2 = Vec2::new(300.0, 300.0);
 
 fn scene() -> TestSim {

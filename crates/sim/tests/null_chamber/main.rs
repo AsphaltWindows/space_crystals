@@ -52,9 +52,9 @@ const HIDEOUT_AT: TilePos = TilePos::new(16, 14);
 /// The Space Crystals player 1 has from tick 1.
 const BANK: u32 = 10_000;
 
-/// Where a Guard (36 × 36) stands on [`base`]'s entry path: its spot (866, 640), the box against Side A
+/// Where a Guard stands on [`base`]'s entry path: its spot (866, 640), its round Silhouette against Side A
 /// (`tests/tunnel_network`'s).
-const ENTRY: Vec2 = Vec2::new(866.0, 640.0 - 18.0 - 1.0 / 64.0);
+const ENTRY: Vec2 = Vec2::new(866.0, 640.0 - sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0 - 1.0 / 64.0);
 
 fn flat(w: usize, h: usize) -> String {
     vec![".".repeat(w); h].join("\n")
@@ -277,7 +277,7 @@ fn guards_in(t: &mut TestSim, count: u32) -> Vec<ObjectId> {
     let guards: Vec<ObjectId> = (0..count).map(|i| id(first + i)).collect();
     let spawn_tick = t.sim().tick() + 1;
     for i in 0..count {
-        t.spawn_unit_at(spawn_tick, GUARD, P1, ENTRY - Vec2::new(0.0, 42.0 + 40.0 * i as f32));
+        t.spawn_unit_at(spawn_tick, GUARD, P1, ENTRY - Vec2::new(0.0, 42.0 + 45.0 * i as f32));
     }
     t.at(spawn_tick + 1, P1, order(&guards, OrderKind::Enter(T1)));
     let before = entries(t).len();

@@ -37,11 +37,11 @@ const RALLY: Vec2 = Vec2::new(928.0, 288.0);
 const SEND_ON: Tick = EJECT + 16;
 /// The three AttackMove onto the Guards from the rally point.
 const ATTACK: Tick = DONE[2] + 120;
-/// The first round lands in this tick, the Bikes closing in until the Guards are in their Range from their centres, and
-/// hits all four Guards: the lead Bike's round lands in it (the next Bike's a tick later), as its Range of 6 brings it
-/// in range first (the Guards in Range 6 from its centre, 384 su; its silhouette a trapezoid 72 su long). The lead
-/// Bike, parked with its tail on the next Bike's nose, turns east from its first tick, its turn pushed clear of that
-/// Bike another way than back into it (`World::push_clear_turn`). The tick is the run's, measured.
+/// The first rounds land in this tick, the Bikes closing in until the Guards are in their Range from their centres, and
+/// each hits all four Guards: the lead Bike's round and the next Bike's land in it together (the Guards in Range 6
+/// from a Bike's centre, 384 su; its silhouette a trapezoid 72 su long). The lead Bike, parked with its tail on the
+/// next Bike's nose, turns east from its first tick, its turn pushed clear of that Bike another way than back into it
+/// (`World::push_clear_turn`). The tick is the run's, measured.
 const FIRST_BLAST: Tick = 2619;
 /// The game's last tick: the last two Guards fall in tick 3051 to a blast from the Bikes' Range of 6 measured from
 /// their centres, with no round in flight after it.
@@ -82,7 +82,7 @@ pub(crate) fn syndicate_vehicles() -> Game {
         .faction(P2, Faction::Syndicate)
         .spawn(ObjectKind::Tunnel, Some(P1), SpawnAt::Tile(TilePos::new(12, 10)))
         .spawn(ObjectKind::ChemicalPlant, Some(P1), SpawnAt::Tile(TilePos::new(16, 14)));
-    for (dx, dy) in [(-20.0, -20.0), (20.0, -20.0), (-20.0, 20.0), (20.0, 20.0)] {
+    for (dx, dy) in [(-22.5, -22.5), (22.5, -22.5), (-22.5, 22.5), (22.5, 22.5)] {
         builder = builder.spawn(GUARD, Some(P2), SpawnAt::Point(GUARDS_AT + Vec2::new(dx, dy)));
     }
     let bank = player_debug(DebugCommand::SetResources {
@@ -201,8 +201,8 @@ pub(crate) fn syndicate_vehicles() -> Game {
                 );
                 assert_eq!(
                     seen.blasts[0],
-                    (FIRST_BLAST, 1, 4),
-                    "the first round lands on the block and hits all four Guards"
+                    (FIRST_BLAST, 2, 8),
+                    "the first two rounds land on the block together, each hitting all four Guards"
                 );
                 assert!(seen.blasts.len() >= 4, "{:?}", seen.blasts);
                 // The third Bike too, out of the Tunnel last, drives on and fires.

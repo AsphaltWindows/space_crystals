@@ -27,6 +27,7 @@ mod refusals;
 mod saves;
 
 use sc_sim::buffs::Buff;
+use sc_sim::defs::LIGHT_INFANTRY_DIAMETER;
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
 use sc_sim::{
     AreaAbility, Augmentation, BuildingOrientation, Command, DebugCommand, Faction, HoldCommand, ObjectId, ObjectKind,
@@ -329,7 +330,7 @@ fn exits(t: &TestSim) -> Vec<(Tick, ObjectId)> {
 
 /// Whether `pos` is in the doorway of [`base`]'s Shrine's side C, half inside it, as a unit that just came out.
 fn in_the_exit(pos: Vec2) -> bool {
-    pos.x > EXIT.x - 0.5 && pos.x < EXIT.x + 12.5 && (pos.y - EXIT.y).abs() <= 52.0
+    pos.x > EXIT.x - 0.5 && pos.x < EXIT.x + LIGHT_INFANTRY_DIAMETER / 2.0 + 0.5 && (pos.y - EXIT.y).abs() <= 52.0
 }
 
 /// Wounds each unit of `wounds` (on the map) to its HP or lower: a Militant of the other player's, 100 su east of it,

@@ -11,8 +11,9 @@ use sc_sim::{DebugCommand, Reject, SimConfig};
 use super::*;
 
 // The objects, by id: 1 to 4 player 1's buildings, its Deployment Center (1) on tiles (2, 7) to (5, 10) and the
-// three below; 5 to 8 player 2's Peacekeepers, on Hold east of the operator's spot; 9 the Drone Operator, as it comes
-// out; 10 to 13 its drones, as they are launched.
+// three below; 5 to 8 player 2's Peacekeepers, on Hold east of the operator's spot, the third close behind the first,
+// within the first drone's blast round it as it touches the first from the west (their round Silhouettes); 9 the Drone
+// Operator, as it comes out; 10 to 13 its drones, as they are launched.
 /// Player 1's Barracks, on tiles (8, 12) to (10, 13); a Generator (2) on tiles (8, 3) to (9, 4) and a Career Campus (4)
 /// on tiles (8, 7) to (9, 8), which the Barracks' R requires.
 const BARRACKS: ObjectId = ObjectId(3);
@@ -82,7 +83,7 @@ pub(crate) fn gdo_drones() -> Game {
         .spawn(ObjectKind::CareerCampus, Some(P1), SpawnAt::Tile(TilePos::new(8, 7)))
         .spawn(PK, Some(P2), SpawnAt::Point(Vec2::new(1504.0, 640.0)))
         .spawn(PK, Some(P2), SpawnAt::Point(Vec2::new(1504.0, 704.0)))
-        .spawn(PK, Some(P2), SpawnAt::Point(Vec2::new(1536.0, 672.0)))
+        .spawn(PK, Some(P2), SpawnAt::Point(Vec2::new(1532.0, 664.0)))
         .spawn(PK, Some(P2), SpawnAt::Point(Vec2::new(1600.0, 700.0)));
     let bank = p1(Command::Debug(DebugCommand::SetResources {
         player: P1,

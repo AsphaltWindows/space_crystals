@@ -38,6 +38,7 @@ fn turning_tick(
         pos: *pos,
         half: Vec2::splat(12.0),
         oriented: None,
+        radius: None,
         velocity: mover.velocity,
         heading: Vec2::ZERO,
         stationary: mover.is_stationary(),

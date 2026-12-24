@@ -9,8 +9,7 @@
 use super::*;
 
 /// A Guard's ring round a carrier, as `Sim::unload` spaces them: the circle round its centre that holds its Silhouette
-/// however it lies, and `Holding::unload_gap_su`, 4 su, between it and the shape inside.
-const GUARD_RADIUS: f32 = 25.455_845;
+/// however it lies, its own ([`GUARD_RADIUS`]), and `Holding::unload_gap_su`, 4 su, between it and the shape inside.
 const GAP: f32 = 4.0;
 
 /// Where unit `id` stands in `carrier`'s frame: along its facing, and across it to its left.
@@ -23,10 +22,11 @@ fn in_frame(t: &TestSim, carrier: ObjectId, id: ObjectId) -> Vec2 {
 }
 
 /// F gives a ring with no overlap. Four Guards aboard a Transport standing still: in the tick of its Unload All, all
-/// four come out, longest aboard first, at the four corners of the nearest ring, a rectangle a Guard's radius and the
-/// gap clear of the Transport's shape (65.5 × 53.5 su from its centre, along and across its facing), so that none
-/// overlaps it or another. Each is idle, facing as the Transport does; the Transport's order is over, its room 4 again,
-/// and the Tunnel Space in use the same.
+/// four come out, longest aboard first, on the nearest ring, a rectangle a Guard's radius and the gap clear of the
+/// Transport's shape (60.5 × 48.5 su from its centre, along and across its facing). Its sides are long enough for a
+/// spot at each corner and one in each side's middle, eight, and the four spread round it from every second one: one in
+/// the middle of each side, so that none overlaps it or another. Each is idle, facing as the Transport does; the
+/// Transport's order is over, its room 4 again, and the Tunnel Space in use the same.
 #[test]
 fn four_guards_come_out_on_the_nearest_ring_with_no_overlap() {
     let mut t = transport_and_guards(4);
@@ -45,21 +45,26 @@ fn four_guards_come_out_on_the_nearest_ring_with_no_overlap() {
     );
     assert!(unloaded(&t, transport).iter().all(|&(at, _)| at == tick));
     let corner = HALF + Vec2::splat(GUARD_RADIUS + GAP);
-    let mut corners: Vec<(i32, i32)> = Vec::new();
+    let mut sides: Vec<(i32, i32)> = Vec::new();
     for &guard in &guards {
         let p = in_frame(&t, transport, guard);
-        assert!(
-            (p.x.abs() - corner.x).abs() < 0.01 && (p.y.abs() - corner.y).abs() < 0.01,
-            "{guard:?} at {p} in the Transport's frame: on a corner of the nearest ring"
-        );
-        corners.push((p.x.signum() as i32, p.y.signum() as i32));
+        let on = |v: f32, side: f32| (v.abs() - side).abs() < 0.01;
+        let side = match (
+            on(p.x, corner.x) && p.y.abs() < 0.01,
+            p.x.abs() < 0.01 && on(p.y, corner.y),
+        ) {
+            (true, false) => (p.x.signum() as i32, 0),
+            (false, true) => (0, p.y.signum() as i32),
+            _ => panic!("{guard:?} at {p} in the Transport's frame: in the middle of a side of the nearest ring"),
+        };
+        sides.push(side);
         assert!(is_idle(&t, guard), "{guard:?} idles");
         assert_eq!(object(&t, guard).facing, object(&t, transport).facing);
     }
-    corners.sort_unstable();
-    assert_eq!(corners, [(-1, -1), (-1, 1), (1, -1), (1, 1)], "one on each corner");
+    sides.sort_unstable();
+    assert_eq!(sides, [(-1, 0), (0, -1), (0, 1), (1, 0)], "one on each side");
     let (a, b) = (object(&t, guards[0]).pos, object(&t, guards[1]).pos);
-    assert!(a.distance(b) >= 2.0 * GUARD_HALF, "apart");
+    assert!(a.distance(b) >= 2.0 * GUARD_RADIUS, "apart");
     assert!(aboard(&t, transport).is_empty());
     assert!(is_idle(&t, transport), "its order is over");
     assert_eq!(t.sim().room(transport), CAPACITY as u32);

@@ -5,8 +5,8 @@ use crate::defs::units::{
     AttackAttrs, AttackType, BlastDomain, MovementAttrs, TargetDomain, TargetType, UnitBase, UnitDef,
 };
 use crate::defs::{
-    AbilityArea, AbilityDef, Affects, AreaAbility, Armor, BuffEffect, Category, Footprint, ObjectDef, ObjectKind,
-    SpellDef,
+    AbilityArea, AbilityDef, Affects, AreaAbility, Armor, BuffEffect, Category, HEAVY_INFANTRY_SILHOUETTE, ObjectDef,
+    ObjectKind, SpellDef,
 };
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
@@ -24,7 +24,7 @@ pub(crate) const GRENADIER: ObjectDef = ObjectDef {
     name: "Grenadier",
     faction: Some(Faction::Syndicate),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 36.0, h: 36.0 },
+    footprint: HEAVY_INFANTRY_SILHOUETTE,
     selectable: true,
     // Not listed for the Grenadier; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
@@ -115,7 +115,7 @@ mod tests {
             (def.name, def.category, def.faction),
             ("Grenadier", Category::Unit, Some(Faction::Syndicate))
         );
-        assert_eq!(def.half_extents(), Some(Vec2::new(18.0, 18.0)), "36x36");
+        assert_eq!(def.radius(), Some(20.5), "41 su across");
         assert_eq!((def.max_hp, def.max_shields), (Some(100.0), None));
         let one = Armor { point: 0.0 };
         assert_eq!((def.armor, def.sight_range), (one, 7.0));

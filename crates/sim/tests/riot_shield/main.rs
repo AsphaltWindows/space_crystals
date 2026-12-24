@@ -313,7 +313,8 @@ fn no_attack_orders_with_the_shield_up() {
 }
 
 /// `> Riot Shield`, auto-targeting. Two Peacekeepers of player 1, one idle and one holding, stand in range of a
-/// Peacekeeper of player 2, all three shields raised as they arrive: nobody fires. Player 1 lowers its shields in tick
+/// Peacekeeper of player 2, just inside 3 grid units of its round edge, all three shields raised as they arrive: nobody
+/// fires. Player 1 lowers its shields in tick
 /// 61: down in tick 61 + T − 1, they acquire the enemy at once and hit two ticks later (Aim 2, Firing 1). The enemy's
 /// shield stays up, and it never fires back.
 #[test]
@@ -321,7 +322,7 @@ fn no_auto_targeting_with_the_shield_up() {
     let mut t = spawned(
         &[
             (PK, P1, Vec2::new(300.0, 250.0)), // 1, idle
-            (PK, P2, Vec2::new(500.0, 300.0)), // 2
+            (PK, P2, Vec2::new(499.0, 300.0)), // 2
             (PK, P1, Vec2::new(300.0, 350.0)), // 3, on Hold
         ],
         true,
@@ -402,7 +403,7 @@ fn saved_mid_toggle_and_replayed_it_plays_on_the_same() {
     let mut t = spawned(
         &[
             (PK, P1, Vec2::new(300.0, 300.0)), // 1
-            (PK, P2, Vec2::new(500.0, 300.0)), // 2
+            (PK, P2, Vec2::new(499.0, 300.0)), // 2
         ],
         true,
     );

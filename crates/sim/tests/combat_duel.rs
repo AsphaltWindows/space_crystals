@@ -148,7 +148,7 @@ fn random_brawls_keep_the_state_consistent_and_deterministic() {
         for i in 0..8 {
             for (kind, owner, x) in [(ObjectKind::Peacekeeper, P1, 310.0), (ObjectKind::Guard, P2, 430.0)] {
                 let jitter = Vec2::new(rng.next_f32() * 30.0, rng.next_f32() * 4.0);
-                t.spawn_unit_at(1, kind, owner, Vec2::new(x, 100.0 + 40.0 * i as f32) + jitter);
+                t.spawn_unit_at(1, kind, owner, Vec2::new(x, 100.0 + 45.0 * i as f32) + jitter);
             }
         }
         t.step();

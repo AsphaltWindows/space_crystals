@@ -17,9 +17,9 @@ const SHOOTER: ObjectId = ObjectId(1);
 const TARGET: ObjectId = ObjectId(2);
 /// Where the shooter stands.
 const FROM: Vec2 = Vec2::new(200.0, 320.0);
-/// The distance from the Guard's centre to the Peacekeeper's edge when the two touch: half the Guard's 36 su
-/// Silhouette.
-const TOUCHING: f32 = 18.0;
+/// The distance from the Guard's centre to the Peacekeeper's edge when the two touch: the radius of the Guard's
+/// round Silhouette, 41 su across.
+const TOUCHING: f32 = 20.5;
 
 /// The Guard's attack given MaxDamage 9, MinDamage 3 and Range 4, Aim, Cooldown 1 and Reload 5, and `hits` hits
 /// `interval` ticks apart in its Firing.
@@ -55,7 +55,7 @@ fn scene(map: &str, distance: f32) -> TestSim {
     let mut t = ScenarioBuilder::new(map).start();
     t.without_auto_targeting()
         .spawn_unit_at(1, ObjectKind::Guard, MINE, FROM)
-        .spawn_unit_at(1, ObjectKind::Peacekeeper, P2, FROM + Vec2::new(distance + 12.0, 0.0))
+        .spawn_unit_at(1, ObjectKind::Peacekeeper, P2, FROM + Vec2::new(distance + 13.5, 0.0))
         .order_at(2, MINE, &[SHOOTER], OrderKind::Attack(TARGET), false);
     t
 }
@@ -102,13 +102,13 @@ const OPEN: &str = "
 ";
 
 /// By the distance from the Guard's centre (`systems/mechanics/damage_by_distance.md > Point-blank`): 9 (MaxDamage)
-/// touching, at half its 36 su width; 8 at 30 su (9 less 6 x 12/238, rounded down); 6 at 137 su, halfway between 18 su
-/// and its Range (exactly: not 5.9999 rounded down to 5); 3 at exactly 4 grid units, its Range; against PointArmor 1,
-/// each one lower.
+/// touching, at the Guard's radius; 8 at 30 su (9 less 6 x 9.5/235.5, rounded down); 6 at 138.25 su, halfway between
+/// 20.5 su and its Range (exactly: not 5.9999 rounded down to 5); 3 at exactly 4 grid units, its Range; against
+/// PointArmor 1, each one lower.
 #[test]
 fn a_hit_deals_less_the_farther_its_target() {
     for (armor, expected) in [(0.0, [9.0, 8.0, 6.0, 3.0]), (1.0, [8.0, 7.0, 5.0, 2.0])] {
-        for (off, expected) in [TOUCHING, 30.0, 137.0, gu(4.0)].into_iter().zip(expected) {
+        for (off, expected) in [TOUCHING, 30.0, 138.25, gu(4.0)].into_iter().zip(expected) {
             let _defs = defs(falloff(1, 0), armor);
             let mut t = scene(OPEN, off);
             let (damage, at) = next_hit(&mut t);

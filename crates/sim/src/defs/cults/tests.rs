@@ -32,7 +32,7 @@ pub(super) fn assert_infantry(kind: ObjectKind, max_speed: f32) -> AttackAttrs {
     let def = kind.def();
     assert_eq!(
         (def.kind, def.category, def.faction, def.silhouette()),
-        (kind, Category::Unit, Some(Faction::Cults), Some(Vec2::new(24.0, 24.0))),
+        (kind, Category::Unit, Some(Faction::Cults), Some(Vec2::splat(27.0))),
         "{kind:?}"
     );
     assert_eq!(

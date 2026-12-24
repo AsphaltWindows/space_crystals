@@ -80,7 +80,10 @@ fn an_agent_repairs_a_lowered_turret_for_crystals_and_it_stays_down() {
 #[test]
 fn an_agent_repairs_a_raised_turret_all_the_same() {
     let mut t = syndicate();
-    let guard_at = Vec2::new(10.0 * 64.0 + 4.0 * 64.0 + 18.0, TURRET_AT.center().y);
+    let guard_at = Vec2::new(
+        10.0 * 64.0 + 4.0 * 64.0 + sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0,
+        TURRET_AT.center().y,
+    );
     t.debug_at(
         2,
         DebugCommand::Spawn {

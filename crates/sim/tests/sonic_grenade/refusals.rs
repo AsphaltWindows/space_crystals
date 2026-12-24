@@ -14,12 +14,13 @@ fn thrown(t: &TestSim, id: ObjectId) -> bool {
     t.sim().object(id).expect("alive").grenade_thrown
 }
 
-/// Two Guards selected (1, 2), 40 su apart, throw at one point: each throws its own, in the same tick. After
-/// that, the ability is refused for both, as a cast or as its order (`Reject::NoSonicGrenade`), and for either one.
+/// Two Guards selected (1, 2), 42 su apart (1 su between them), throw at one point: each throws its own, in the same
+/// tick. After that, the ability is refused for both, as a cast or as its order (`Reject::NoSonicGrenade`), and for
+/// either one.
 #[test]
 fn after_its_throw_r_is_refused_and_two_guards_each_throw_theirs() {
     let second = ObjectId(2);
-    let mut t = game(&[(GUARD, P1, FROM + Vec2::new(0.0, 40.0))]);
+    let mut t = game(&[(GUARD, P1, FROM + Vec2::new(0.0, 42.0))]);
     let both = [THROWER, second];
     assert_eq!(validate(&t, throw(&both, AT)), Ok(()));
     t.at(2, P1, throw(&both, AT));
@@ -36,7 +37,7 @@ fn after_its_throw_r_is_refused_and_two_guards_each_throw_theirs() {
         };
         assert_eq!(validate(&t, order), Err(Reject::NoSonicGrenade), "{units:?}");
     }
-    // The second, 40 su further off, lands a tick later.
+    // The second, a few su further off, lands a tick later.
     let lands: Vec<Tick> = launches(&t).iter().map(|l| l.4).collect();
     t.run_until(lands[0].max(lands[1]));
     let bursts: Vec<(Tick, ObjectId)> = bursts(&t).iter().map(|b| (b.0, b.1)).collect();

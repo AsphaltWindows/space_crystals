@@ -171,8 +171,8 @@ fn a_sides_techs_act_on_its_units_from_the_start() {
 #[test]
 fn a_raised_patch_gives_a_turret_the_reach_of_higher_ground() {
     use std::collections::BTreeMap;
-    // The turret's Range, and one grid unit more from higher ground (`core/vision.md > ElevationModifier`); the
-    // Peacekeeper's silhouette is 24 su wide.
+    // The turret's Range, and one grid unit more from higher ground (`core/vision.md > ElevationModifier`), to the
+    // Peacekeeper's edge: it is round.
     let range = ObjectKind::MissileTurret
         .def()
         .structure
@@ -182,7 +182,8 @@ fn a_raised_patch_gives_a_turret_the_reach_of_higher_ground() {
         .unwrap()
         .range;
     let turret_x = 32.0 * 64.0 + 32.0;
-    let reach = |grid_units: f32, extra: f32| turret_x + grid_units * 64.0 + 12.0 + extra;
+    let radius = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
+    let reach = |grid_units: f32, extra: f32| turret_x + grid_units * 64.0 + radius + extra;
     let plateau: BTreeMap<_, _> = (28..=33)
         .flat_map(|x| (28..=37).map(move |y| (sc_sim::CornerPos::new(x, y), 1u8)))
         .collect();

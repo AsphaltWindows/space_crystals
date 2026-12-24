@@ -78,6 +78,7 @@ fn the_sectors_against_a_direction_hold_every_heading_against_it() {
         pos: Vec2::ZERO,
         half: Vec2::splat(12.0),
         oriented: None,
+        radius: None,
         velocity: Vec2::ZERO,
         heading,
         stationary: false,
@@ -161,6 +162,7 @@ fn body(id: u32, pos: Vec2, half: f32, gathers: bool) -> Body {
         pos,
         half: Vec2::splat(half),
         oriented: None,
+        radius: None,
         velocity: Vec2::ZERO,
         heading: Vec2::ZERO,
         stationary: true,
@@ -199,7 +201,7 @@ fn only_two_gathering_drones_pass_through_each_other() {
 /// overlap ignore each other, whatever they are, and only until they have separated: touching is apart.
 #[test]
 fn units_that_already_overlap_ignore_each_other_until_they_are_apart() {
-    // A Peacekeeper (24 wide) and a Guard (36 wide): they touch 30 su apart.
+    // A 24 su square box and a 36 su one: they touch 30 su apart.
     let guard = body(2, v(100.0, 100.0), 18.0, false);
     for (distance, ignored) in [
         (0.0, true),
@@ -227,6 +229,7 @@ fn unit(id: u32, kind: ObjectKind, pos: Vec2, facing: f32) -> Body {
     let half = def.half_extents().expect("a Silhouette");
     let standing = Body {
         half,
+        radius: def.radius(),
         ..body(id, pos, 0.0, false)
     };
     if def.silhouette_turns() {
@@ -293,25 +296,26 @@ fn a_lancer_at_an_angle_meets_a_bike_s_nose_with_its_nearest_vertex() {
 }
 
 /// `systems/units.md > Unit > Silhouette`: a Bike driving east past a unit 26 su to its side meets it with its slanted
-/// side, `y = 15 − x / 12` from its centre. A Peacekeeper's 24 su square there, its near edge 14 su from the Bike's
-/// line, is met where the Bike's half width is 14, `x = 12`: its corner 12 su ahead of the Bike's centre, its centre
-/// 24 (the 36 su wide box would have met it with its nose, 36 + 12 = 48 ahead). A round unit's circle of radius 13.5
-/// there is met where its centre is 13.5 from that side's line, `(x + 132) / √145` from it: at `x = 13.5 √145 − 132
-/// = 30.56`.
+/// side, `y = 15 − x / 12` from its centre. A 24 su square box there, its near edge 14 su from the Bike's line, is met
+/// where the Bike's half width is 14, `x = 12`: its corner 12 su ahead of the Bike's centre, its centre 24 (the 36 su
+/// wide box would have met it with its nose, 36 + 12 = 48 ahead). A Peacekeeper there, round, its circle of radius
+/// 13.5 (`systems/units.md > Infantry by faction`), is met where its centre is 13.5 from that side's line,
+/// `(x + 132) / √145` from it: at `x = 13.5 √145 − 132 = 30.56`.
 #[test]
 fn a_bike_sweeps_a_rectangle_and_a_circle_with_its_slanted_side() {
     let bike = unit(1, ObjectKind::AssaultBike, v(400.0, 500.0), 0.0);
-    let peacekeeper = unit(2, ObjectKind::Peacekeeper, v(600.0, 526.0), 0.0);
-    assert!(peacekeeper.oriented.is_none(), "a square Silhouette is its box");
-    let hit = contact(&bike, bike.pos, v(200.0, 0.0), &peacekeeper).expect("it meets the Peacekeeper");
+    let square = body(2, v(600.0, 526.0), 12.0, false);
+    let hit = contact(&bike, bike.pos, v(200.0, 0.0), &square).expect("it meets the square");
     assert!((hit.t - (200.0 - 24.0) / 200.0).abs() < 1e-4, "{hit:?}");
-    let hit = contact(&boxed(&bike), bike.pos, v(200.0, 0.0), &peacekeeper).expect("its box meets it");
+    let hit = contact(&boxed(&bike), bike.pos, v(200.0, 0.0), &square).expect("its box meets it");
     assert!((hit.t - (200.0 - 48.0) / 200.0).abs() < 1e-4, "{hit:?}");
-    let round = Shape::circle(v(600.0, 526.0), 13.5);
-    let (t, _) = bike
-        .shape_at(bike.pos)
-        .sweep(v(200.0, 0.0), &round)
-        .expect("it meets the circle");
+    let peacekeeper = unit(2, ObjectKind::Peacekeeper, v(600.0, 526.0), 0.0);
+    assert_eq!(peacekeeper.radius, Some(13.5), "a round Silhouette");
+    assert_eq!(
+        peacekeeper.shape_at(peacekeeper.pos),
+        Shape::circle(v(600.0, 526.0), 13.5)
+    );
+    let hit = contact(&bike, bike.pos, v(200.0, 0.0), &peacekeeper).expect("it meets the Peacekeeper");
     let ahead = 13.5 * 145.0_f32.sqrt() - 132.0;
-    assert!((t - (200.0 - ahead) / 200.0).abs() < 1e-4, "{t}");
+    assert!((hit.t - (200.0 - ahead) / 200.0).abs() < 1e-4, "{hit:?}");
 }

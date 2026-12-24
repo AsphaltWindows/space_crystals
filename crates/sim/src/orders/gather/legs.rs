@@ -36,7 +36,9 @@ pub(super) fn spot_shape(spot: Vec2) -> Shape {
 /// there for a structure or a map resource its owner knows of (the faces between the patches of a row;
 /// `World::known_fixed`: what stands out of the owner's sight is what it remembers there). With
 /// no face left, the point nearest to the unit where it touches the target at all; the mover takes it from there (the
-/// nearest point it can reach).
+/// nearest point it can reach). A round Silhouette touches it there with its circle (`systems/units.md > Unit >
+/// Silhouette`): its centre a radius off the target's nearest point, not its bounding box's corner on the target's,
+/// which would leave the circle off a corner.
 ///
 /// `beside` widens each face's span by as much at either end: 0 for a patch or a whole drop-off; for a hatch, what
 /// lets a worker stand beside the square within DropOffReach of it ([`return_leg`]).
@@ -87,7 +89,13 @@ fn approach_point(unit: &Unit, target: &Shape, beside: f32, world: &World) -> Ve
         .filter(|&(p, front)| open(p) && (beside == 0.0 || open(front)))
         .map(|(p, _)| p)
         .min_by(|a, b| a.distance_squared(unit.pos).total_cmp(&b.distance_squared(unit.pos)))
-        .unwrap_or_else(|| unit.pos.clamp(lo - half, hi + half))
+        .unwrap_or_else(|| match unit.kind.def().radius() {
+            Some(radius) => {
+                let near = unit.pos.clamp(lo, hi);
+                near + (unit.pos - near).normalize_or_zero() * radius
+            }
+            None => unit.pos.clamp(lo - half, hi + half),
+        })
 }
 
 /// The leg to `target`: it begins, unless it is under way. One that ended is the caller's business: at a patch it
@@ -98,13 +106,23 @@ fn approach_point(unit: &Unit, target: &Shape, beside: f32, world: &World) -> Ve
 /// hatch (`return_leg`).
 pub(super) fn leg(state: &mut Gather, unit: &mut Unit, target: &Shape, beside: Option<f32>, world: &World) {
     if !state.moving {
-        // Its Silhouette's near edge is then within the reach of the target's: a space unit less, for the rounding.
+        // Its Silhouette is then within the reach of the target's: a space unit less, for the rounding.
         let beside = beside.map_or(0.0, |reach| {
-            let half = unit.kind.def().half_extents().unwrap_or(Vec2::ZERO);
-            (reach + 2.0 * half.max_element() - 1.0).max(0.0)
+            let half = unit.kind.def().half_extents().unwrap_or(Vec2::ZERO).max_element();
+            past_end(unit, half, (reach - 1.0).max(0.0)) + half
         });
         let to = approach_point(unit, target, beside, world);
         leg_to(state, unit, to, world);
+    }
+}
+
+/// How far past the end of a face a worker's centre may stand against the face, `half` from it across, with its
+/// Silhouette within `edge` of the face's end: a box, `edge` and its own `half`; a round Silhouette, as far as keeps
+/// it within `edge` of the face's corner, which its centre is diagonally off (`systems/units.md > Unit > Silhouette`).
+pub(super) fn past_end(unit: &Unit, half: f32, edge: f32) -> f32 {
+    match unit.kind.def().radius() {
+        Some(radius) => crate::math::sqrt((edge + radius) * (edge + radius) - radius * radius),
+        None => edge + half,
     }
 }
 

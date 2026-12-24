@@ -214,6 +214,8 @@ pub(super) struct TargetView {
     /// (`Object::armor_with`): single-target hits meet it, and area damage in proportion to the area hit
     /// (`systems/combat.md > AoEDamage`, `super::area`).
     pub point_armor: f32,
+    /// Its area, su², from which its FullArmor follows (`systems/units.md > FullArmor`, `defs::ObjectDef::area`).
+    pub area: f32,
     /// `systems/units.md > UnitBase > DirectionalArmor`.
     pub directional_armor: bool,
     /// Whom it is hidden from (`vision::hidden`): no attacker whose owner it is hidden from sees it, so none targets
@@ -253,6 +255,7 @@ impl Targets {
                     elevation: Elevation::of_object(map, o),
                     pre_armor: pre_armor_multiplier(map, o, research),
                     point_armor: armor.point,
+                    area: o.def().area(),
                     directional_armor: unit.is_some_and(|u| u.base_def().directional_armor),
                     hiding: Hiding::of(o, vision),
                 }
@@ -302,8 +305,8 @@ mod tests {
     use super::*;
 
     /// An attack's reach starts at the attacker's centre and ends at the target's shape, a ground location's at its
-    /// point (`systems/combat.md > Range Measurement`): a Peacekeeper (24 su wide) reaches a Guard (36
-    /// su) whose near edge is 3 grid units (its Range) from its centre, 12 su (its half-width) short of what the gap
+    /// point (`systems/combat.md > Range Measurement`): a Peacekeeper (a circle 27 su across) reaches a Guard (41 su
+    /// across) whose near edge is 3 grid units (its Range) from its centre, 13.5 su (its radius) short of what the gap
     /// between their edges once gave.
     #[test]
     fn range_is_from_the_attackers_centre_to_the_targets_edge() {
@@ -311,7 +314,7 @@ mod tests {
         let attrs = ObjectKind::Peacekeeper.def().unit.as_ref().unwrap().attack.unwrap();
         let level = Elevation::Level(0);
         let pk = Shape::silhouette(ObjectKind::Peacekeeper, Vec2::new(100.0, 100.0), 0.0);
-        let guard = |d: f32| Shape::silhouette(ObjectKind::Guard, Vec2::new(100.0 + d + 18.0, 100.0), 0.0);
+        let guard = |d: f32| Shape::silhouette(ObjectKind::Guard, Vec2::new(100.0 + d + 20.5, 100.0), 0.0);
         assert!(reaches(&attrs, &pk, level, &guard(gu(3.0)), level));
         assert!(!reaches(&attrs, &pk, level, &guard(gu(3.0) + 1.0), level));
         assert!(reaches(&attrs, &pk, Elevation::Level(1), &guard(gu(4.0)), level));
@@ -333,7 +336,7 @@ mod tests {
         let attrs = ObjectKind::Demolisher.def().unit.as_ref().unwrap().attack.unwrap();
         let level = Elevation::Level(0);
         let at = Vec2::new(1000.0, 1000.0);
-        let target = |d: f32| Shape::silhouette(ObjectKind::Peacekeeper, at + Vec2::new(d + 12.0, 0.0), 0.0);
+        let target = |d: f32| Shape::silhouette(ObjectKind::Peacekeeper, at + Vec2::new(d + 13.5, 0.0), 0.0);
         for facing in [0.0, std::f32::consts::FRAC_PI_2] {
             let demolisher = Shape::silhouette(ObjectKind::Demolisher, at, facing);
             assert!(
@@ -363,7 +366,7 @@ mod tests {
             .unwrap();
         let level = Elevation::Level(0);
         let at = Vec2::new(1000.0, 1000.0);
-        let target = |d: f32| Shape::silhouette(ObjectKind::Peacekeeper, at + Vec2::new(d + 12.0, 0.0), 0.0);
+        let target = |d: f32| Shape::silhouette(ObjectKind::Peacekeeper, at + Vec2::new(d + 13.5, 0.0), 0.0);
         let ground = |d: f32| at + Vec2::new(d, 0.0);
         for facing in [0.0, std::f32::consts::FRAC_PI_2] {
             let rig = Shape::silhouette(ObjectKind::ArtilleryRigDeployed, at, facing);

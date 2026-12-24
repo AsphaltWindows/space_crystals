@@ -18,9 +18,11 @@ const DAMAGE: f32 = 80.0;
 const HALF_ARC: f32 = 20.0 * PI / 180.0;
 /// `tuning::combat::Combat::facing_tolerance`: 1°.
 const TOLERANCE: f32 = PI / 180.0;
-/// A Guard's area (`factions/syndicate/units/guard.md`: Silhouette 36x36, PointArmor 1).
+/// A Guard's radius and area: its Silhouette is round (`systems/units.md > Unit > Silhouette`; PointArmor 1,
+/// `factions/syndicate/units/guard.md`).
 const GUARD: ObjectKind = ObjectKind::Guard;
-const GUARD_AREA: f32 = 36.0 * 36.0;
+const GUARD_RADIUS: f32 = sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0;
+const GUARD_AREA: f32 = PI * GUARD_RADIUS * GUARD_RADIUS;
 
 /// An open `w` × `h` field, both players the Syndicate's, auto-targeting off.
 fn field(w: usize, h: usize) -> TestSim {
@@ -94,16 +96,39 @@ fn hits_on(t: &TestSim, target: ObjectId) -> Vec<(Tick, f32)> {
 
 /// `systems/combat.md > AoEDamage` for an object `inside` su² of whose `area` su² lie inside the circle, of PointArmor
 /// `point`, hit with the directional multiplier `directional`: its share of the 80, less its effective armour (its
-/// PointArmor for each 576 su² inside, `systems/units.md > FullArmor`), at least its share of the MinimumDamage of 0.5.
+/// PointArmor for each light infantry area inside, `systems/units.md > FullArmor`), at least its share of the
+/// MinimumDamage of 0.5.
 fn expected(inside: f32, area: f32, point: f32, directional: f32) -> f32 {
     let fraction = inside / area;
     ((DAMAGE * inside / CIRCLE - point * inside / LIGHT_INFANTRY_AREA) * directional).max(0.5 * fraction)
 }
 
-/// The area of `id`'s shape inside the circle around `at`.
+/// The area of `id`'s shape inside the circle around `at`: a round one's, the two circles' lens ([`lens`]).
 fn inside(t: &TestSim, id: ObjectId, at: Vec2) -> f32 {
-    let (lo, hi) = shape(t, id).bounds();
+    let shape = shape(t, id);
+    if let Some(radius) = shape.round() {
+        return lens(at.distance(shape.centre()), RADIUS, radius);
+    }
+    let (lo, hi) = shape.bounds();
     overlap(at, RADIUS, lo, hi)
+}
+
+/// The area two circles share, of radii `r0` and `r1`, their centres `d` apart: none apart, the smaller one's inside
+/// the other, else the two segments their common chord cuts off.
+fn lens(d: f32, r0: f32, r1: f32) -> f32 {
+    if d >= r0 + r1 {
+        return 0.0;
+    }
+    if d <= (r0 - r1).abs() {
+        let r = r0.min(r1);
+        return PI * r * r;
+    }
+    let x0 = (d * d + r0 * r0 - r1 * r1) / (2.0 * d);
+    let segment = |r: f32, x: f32| {
+        let acos = PI / 2.0 - math::asin((x / r).clamp(-1.0, 1.0));
+        r * r * acos - x * math::sqrt((r * r - x * x).max(0.0))
+    };
+    segment(r0, x0) + segment(r1, d - x0)
 }
 
 /// The area of Bike `id`'s trapezoid inside the circle around `at`, summed across its length in its own frame: at `x`
@@ -139,12 +164,12 @@ fn until_launched(t: &mut TestSim, ticks: Tick) -> Launch {
     launches(t)[0]
 }
 
-/// The mortar hits a group by the area rule (`systems/combat.md > AoEDamage`), from a DoublyDisjointed round
-/// (`> AttackAttributes`). Player 1's Bike, facing east, attacks the middle one of player 2's three Guards in a row 4
-/// grid units east of it, 40 su apart; a fourth stands 80 su south of the middle one. The round leaves from the Bike
-/// for the middle Guard's spot and lands there 13 ticks later (256 su at 20 su a tick, 12.8 rounded up). The middle
-/// Guard, wholly inside the 48 su circle, takes 80 × 1296 / 7238.2 less its armour (1 for the light infantry area it
-/// covers), about 12.07; each of the two beside it, partly inside, its share of the 80 less its share of the armour;
+/// The mortar hits a group by the area rule (`systems/combat.md > AoEDamage`), from a DoublyDisjointed round (`>
+/// AttackAttributes`). Player 1's Bike, facing east, attacks the middle one of player 2's three Guards in a row 4 grid
+/// units east of it, 45 su apart; a fourth stands 80 su south of the middle one. The round leaves from the Bike for the
+/// middle Guard's spot and lands there 13 ticks later (256 su at 20 su a tick, 12.8 rounded up). The middle Guard,
+/// wholly inside the 48 su circle, takes 80 × its area / 7238.2 less its armour (1 for each light infantry area it
+/// covers), about 12.29; each of the two beside it, partly inside, its share of the 80 less its share of the armour;
 /// the fourth, out of the circle, nothing.
 #[test]
 fn a_round_hits_a_group_by_the_area_rule() {
@@ -154,9 +179,9 @@ fn a_round_hits_a_group_by_the_area_rule() {
     let (bike, middle) = (id(1), id(3));
     t.spawn_unit_at(1, BIKE, P1, from);
     for spot in [
-        at - Vec2::new(40.0, 0.0),
+        at - Vec2::new(45.0, 0.0),
         at,
-        at + Vec2::new(40.0, 0.0),
+        at + Vec2::new(45.0, 0.0),
         at + Vec2::new(0.0, 80.0),
     ] {
         t.spawn_unit_at(1, GUARD, P2, spot);
@@ -173,7 +198,7 @@ fn a_round_hits_a_group_by_the_area_rule() {
     step_checked(&mut t);
     assert_eq!(blasts(&t), [(lands_at, at)]);
     let whole = expected(GUARD_AREA, GUARD_AREA, 1.0, 1.0);
-    assert!((whole - 12.074).abs() < 1e-3, "{whole}");
+    assert!((whole - 12.286).abs() < 1e-3, "{whole}");
     for guard in [id(2), middle, id(4)] {
         let inside = inside(&t, guard, at);
         assert!(inside > 0.0);
@@ -253,7 +278,7 @@ fn a_bike_that_drives_off_as_the_round_is_fired_dodges_it() {
 /// friendly fire applies, whoever owns them): player 1's Bike fires at a spot of the open field 4 grid units east,
 /// where player 1's own Guard stands under player 2's Phantom (a HoverCraft, of the Air domain), and keeps firing
 /// there, one round every 64 ticks. Each round's blast hits the Guard, its own player's, wholly inside the circle, for
-/// its 12.07; the Phantom above it, never. In another game, an Attack on the Phantom itself finds no target
+/// its 12.29; the Phantom above it, never. In another game, an Attack on the Phantom itself finds no target
 /// (`systems/combat.md > ValidTarget`: its TargetDomain, Ground, doesn't reach the air): the Bike never fires at it.
 #[test]
 fn it_attacks_the_ground_and_its_blast_hits_ground_units_only() {
@@ -343,14 +368,22 @@ fn off_facing(t: &TestSim, bike: ObjectId, at: Vec2) -> (f32, f32) {
 }
 
 /// Whether any part of unit `of`'s Silhouette lies within `half` radians either side of the direction `base` from unit
-/// `bike`: the bearings of its corners off `base` reach into ±`half`
-/// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2: any part of a target's shape counts). For
-/// a Silhouette ahead, less than a half turn off `base`.
+/// `bike`: the bearings of its corners off `base` reach into ±`half`; a round one's, those of the points its tangents
+/// from `bike` touch (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2: any part of a target's
+/// shape counts). For a Silhouette ahead, less than a half turn off `base`.
 fn reaches(t: &TestSim, bike: ObjectId, of: ObjectId, base: f32, half: f32) -> bool {
     let from = object(t, bike).pos;
-    let offs: Vec<f32> = (shape(t, of).corners())
-        .map(|corner| math::wrap_angle(math::vector_angle(corner - from) - base))
-        .collect();
+    let shape = shape(t, of);
+    let offs: Vec<f32> = match shape.round() {
+        Some(radius) => {
+            let centre = math::wrap_angle(math::vector_angle(shape.centre() - from) - base);
+            let tangent = math::asin(radius / shape.centre().distance(from));
+            vec![centre - tangent, centre + tangent]
+        }
+        None => (shape.corners())
+            .map(|corner| math::wrap_angle(math::vector_angle(corner - from) - base))
+            .collect(),
+    };
     offs.iter().any(|&off| off <= half) && offs.iter().any(|&off| off >= -half)
 }
 
@@ -580,8 +613,8 @@ fn ordered_onto_a_target_at_its_min_range_beside_it_the_bike_loops_round_and_fir
     let mut t = field(30, 24);
     let (bike, guard) = (id(1), id(2));
     let from = Vec2::new(640.0, 1100.0);
-    // Its half width 16 su, the Guard's 18.
-    let at = from + Vec2::new(0.0, -(16.0 + 80.0 + 18.0));
+    // Its half width 16 su, and the Guard's radius.
+    let at = from + Vec2::new(0.0, -(16.0 + 80.0 + GUARD_RADIUS));
     t.spawn_unit_at(1, BIKE, P1, from).spawn_unit_at(1, GUARD, P2, at);
     t.at(2, P1, order(&[bike], OrderKind::Attack(guard)));
     run_checked(&mut t, 1);

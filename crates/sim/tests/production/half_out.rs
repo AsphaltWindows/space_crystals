@@ -13,18 +13,19 @@ use super::portals::{PORTAL, SABRE, run_exits, set_rally, train};
 use super::queue::crystals;
 use super::{P1, P2, at, tile};
 
-/// Where the Sabre of [`walled_in`] stops: its box against the Drones east of the portal, its centre on the
-/// footprint's east side.
+/// Where the Sabre of [`walled_in`] stops: its round Silhouette against the Drones east of the portal, its centre on
+/// the footprint's east side.
 const HALF_OUT: Vec2 = Vec2::new(960.0, 480.0);
-/// The Drones of player 2's that its box touches ([`walled_in`]).
-const IN_REACH: [ObjectId; 2] = [ObjectId(6), ObjectId(7)];
+/// The Drones of player 2's in its reach, the two whose shared corner it touches ([`walled_in`]).
+const IN_REACH: [ObjectId; 2] = [ObjectId(5), ObjectId(6)];
 
 /// Player 1, Colonists, with an unturned Bio Portal (1), open north and east, on tiles (12, 6) to (14, 8) of a 30 × 20
-/// map (x 768..960, y 384..576, its centre (864, 480)), and two Egress Nodes (2, 3) in the far corner: Beacon
-/// Capacity 15. Mountains on the five tiles along its north side, (11, 5) to (15, 5), and a column of six Drones of
-/// player 2's (4 to 9, Colonists: unarmed) east of it, touching, their west faces 18 su off its east side: no open
-/// direction is free, so the Sabre it trains in tick 1, rallied due east, walks out east all the same and stops half
-/// out against Drones 6 and 7, its order to the rally point failing in time. Then `more`.
+/// map (x 768..960, y 384..576, its centre (864, 480)), and two Egress Nodes (2, 3) in the far corner: Beacon Capacity
+/// 15. Mountains on the five tiles along its north side, (11, 5) to (15, 5), and a column of six Drones of player 2's
+/// (4 to 9, Colonists: unarmed) east of it, touching, their west faces a Sabre's radius off its east side, Drones 5 and
+/// 6 meeting on its middle row: no open direction is free, so the Sabre it trains in tick 1, rallied due east, walks
+/// out east all the same and stops half out against the corner Drones 5 and 6 share, its order to the rally point
+/// failing in time; either of them alone still holds it there. Then `more`.
 fn walled_in(more: fn(ScenarioBuilder) -> ScenarioBuilder) -> TestSim {
     let mut rows = vec![".".repeat(30); 20];
     rows[5].replace_range(11..16, "MMMMM");
@@ -35,7 +36,8 @@ fn walled_in(more: fn(ScenarioBuilder) -> ScenarioBuilder) -> TestSim {
         .spawn(ObjectKind::EgressNode, Some(P1), tile(1, 1))
         .spawn(ObjectKind::EgressNode, Some(P1), tile(1, 4));
     for k in 0..6 {
-        builder = builder.spawn(ObjectKind::Drone, Some(P2), at(996.0, 402.0 + 36.0 * k as f32));
+        let x = 960.0 + sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0 + 18.0;
+        builder = builder.spawn(ObjectKind::Drone, Some(P2), at(x, 426.0 + 36.0 * k as f32));
     }
     let mut t = more(builder).start();
     t.debug_at(1, crystals(P1, 100));

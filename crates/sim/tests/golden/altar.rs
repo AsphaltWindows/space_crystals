@@ -36,7 +36,7 @@ const AUGMENTED: [(AugmentOrder, Tick, RecruitKind, f32); 3] = [
 /// Player 2's Agents AttackMove onto the rally point from this tick on, the three Militants out and waiting there (the
 /// last since tick 583).
 const ATTACK: Tick = secs(47.5);
-/// The game's last tick, 5 after the last Militant falls (tick 2011): the Agents stand.
+/// The game's last tick, after the last Agent falls (tick 1980): Militant 2 stands.
 const END: Tick = 2016;
 
 /// Player 1 plays the Cults, player 2 the Syndicate, with debug commands on: the Cults start with no Space Crystals
@@ -55,12 +55,12 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 /// (`factions/cults/augmentation.md > Altar > Augmentation Orders`: the next eligible unit in StoredUnits is reserved).
 /// They come out in turn, 3, 6 and 12 s later, with the Augmentations and the MaxHP of [`AUGMENTED`], at full
 /// HP (the unit's MaxHP is recomputed), and make for the rally point. At [`ATTACK`] two Agents of player 2's (ids 5
-/// and 6) AttackMove onto it: the Militants' Range of 3 grid units outreaches the Agents' 2, but the Agents' pistol
-/// shots (5 damage every 28 ticks each) take the Militants' MaxHP down faster than the Militants' rifles (4 damage
-/// every 20 ticks each) take down the Agents' 100 HP: the Agents stop at their own Range from the nearest Militant and
-/// fire at it, together, while the north Militant (2) reaches only the north Agent. The Militants fall in turn, 4 in
-/// tick 1647 (7 hits, its 35 HP), 3 in 1815 (11 hits, 55) and 2 in 2011 (13 hits, 65), after 41 hits of their own, 164
-/// damage, spread over both Agents' 200 HP: both stand.
+/// and 6) AttackMove onto it: the Militants' Range of 3 grid units outreaches the Agents' 2, and the Agents stop at
+/// their own Range from the nearest Militant, 3, the first out (Enhanced Constitution, MaxHP 65), and fire at it
+/// together, while all three Militants reach both Agents: their rifles (4 damage every 20 ticks each) take the
+/// Agents' HP down faster than the Agents' pistol shots (5 damage every 28 ticks each) take theirs. Agent 6 falls in
+/// tick 1713 (25 hits, its 100 HP) and Militant 3 in 1735 (13 hits, 65); Agent 5 takes Militant 4 down in 1931 (7 hits,
+/// 35) and falls in 1980, to the last of the Militants' 50 hits. Militant 2 (Both, 55) stands, hit once.
 pub(crate) fn cults_altar() -> Game {
     let mut builder =
         ScenarioBuilder::new(&open(28, 12)).spawn(ObjectKind::Altar, Some(P1), SpawnAt::Tile(TilePos::new(12, 5)));
@@ -155,10 +155,13 @@ pub(crate) fn cults_altar() -> Game {
             }
         },
         expect: |sim| {
-            assert_eq!(units_of(sim, P2).len(), 2, "player 2's Agents stand");
+            assert!(units_of(sim, P2).is_empty(), "player 2's Agents fell");
             let militants = units_of(sim, P1);
-            let militants: Vec<_> = militants.iter().filter(|o| o.kind == ObjectKind::Militant).collect();
-            assert!(militants.is_empty(), "the Militants all fell");
+            let militants: Vec<_> = (militants.iter())
+                .filter(|o| o.kind == ObjectKind::Militant)
+                .map(|o| (o.id, o.hp))
+                .collect();
+            assert_eq!(militants, [(ObjectId(2), Some(50.0))], "Militant 2 stands, hit once");
             assert!(sim.object(ALTAR).is_some(), "the Altar stands");
         },
     }

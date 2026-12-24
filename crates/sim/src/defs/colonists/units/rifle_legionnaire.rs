@@ -5,7 +5,7 @@ use super::weapon_conversion::LEGIONNAIRE_CONVERSION;
 use crate::defs::units::{
     AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, TargetDomain, TargetType, UnitBase, UnitDef,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, HEAVY_INFANTRY_SILHOUETTE, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
@@ -39,7 +39,7 @@ pub(crate) const RIFLE_LEGIONNAIRE: ObjectDef = ObjectDef {
     name: "Legionnaire (Rifle)",
     faction: Some(Faction::Colonists),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 36.0, h: 36.0 },
+    footprint: HEAVY_INFANTRY_SILHOUETTE,
     selectable: true,
     destructible: true,
     groupable: true,

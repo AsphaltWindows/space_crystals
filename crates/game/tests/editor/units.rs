@@ -17,8 +17,8 @@ use super::{
     act, assert_warned, created, doc, editor, problems, selection, sim, status, temp_maps, tools, visual_count,
 };
 
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su
+const PK: ObjectKind = ObjectKind::Peacekeeper; // round
+const GUARD: ObjectKind = ObjectKind::Guard; // round
 
 fn unit(kind: ObjectKind, owner: Option<SlotId>, p: Vec2) -> Spawn {
     Spawn::new(kind, owner, SpawnAt::Point(p))
@@ -135,11 +135,11 @@ fn units_are_placed_moved_and_play_tested() {
             A::Hover(Some(p)),
             A::Press(p),
             A::Drag(p + Vec2::new(5.0, 3.0)),
-            A::Drag(p + Vec2::new(36.0, 0.0)), // touches the first
+            A::Drag(p + Vec2::new(41.0, 0.0)), // touches the first: two round Guards' radii apart
             A::Release,
         ],
     );
-    let second = p + Vec2::new(36.0, 0.0);
+    let second = p + Vec2::new(41.0, 0.0);
     assert_eq!(
         doc(&app).spawns,
         [unit(GUARD, Some(SlotId(2)), p), unit(GUARD, Some(SlotId(2)), second)]
@@ -152,14 +152,14 @@ fn units_are_placed_moved_and_play_tested() {
     );
     assert_eq!(visual_count(&mut app), 2);
 
-    // On a unit: refused. Below the first Guard, touching it: placed.
+    // On a unit: refused. Below the first Guard, touching it, the Guard's radius and the Peacekeeper's apart: placed.
     act(
         &mut app,
-        [A::SetKind(PK), A::Press(p + Vec2::new(0.0, 29.0)), A::Release],
+        [A::SetKind(PK), A::Press(p + Vec2::new(0.0, 33.0)), A::Release],
     );
     assert_warned(&app, "would overlap spawn #0");
     assert_eq!(doc(&app).spawns.len(), 2);
-    let below = p + Vec2::new(0.0, 30.0);
+    let below = p + Vec2::new(0.0, 34.0);
     act(&mut app, [A::Press(below), A::Release]);
     assert_eq!(doc(&app).spawns[2], unit(PK, Some(SlotId(2)), below));
 

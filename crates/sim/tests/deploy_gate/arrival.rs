@@ -120,17 +120,18 @@ fn a_drone_walled_off_from_its_site_fails_and_idles() {
 #[test]
 fn a_drone_stopped_while_overlapping_its_site_deploys_from_there() {
     let site = deploy::site(at(14, 10));
-    // The site spans x 896 to 1024 and y 640 to 768; a Peacekeeper's box is 24 across, a Drone's 36.
+    // The site spans x 896 to 1024 and y 640 to 768; the round Peacekeepers touch its edges, 1 su off the Drone's box
+    // and 1 su apart.
     let start = Vec2::new(886.0, 630.0);
     let mut builder = colonists(ScenarioBuilder::new(&flat(16, 12)))
         .spawn(EgressNode, Some(P1), tile(1, 1))
         .spawn(Drone, Some(P1), SpawnAt::Point(start))
         .spawn(EgressNode, Some(P2), tile(1, 8));
-    for x in [917.0, 942.0, 967.0, 992.0] {
-        builder = builder.spawn(Peacekeeper, Some(P2), SpawnAt::Point(Vec2::new(x, 628.0)));
+    for x in [918.5, 946.5, 974.5, 1002.5] {
+        builder = builder.spawn(Peacekeeper, Some(P2), SpawnAt::Point(Vec2::new(x, 626.5)));
     }
-    for y in [661.0, 686.0, 711.0, 736.0] {
-        builder = builder.spawn(Peacekeeper, Some(P2), SpawnAt::Point(Vec2::new(884.0, y)));
+    for y in [662.5, 690.5, 718.5, 746.5] {
+        builder = builder.spawn(Peacekeeper, Some(P2), SpawnAt::Point(Vec2::new(882.5, y)));
     }
     let mut t = builder.start();
     t.without_auto_targeting().step();

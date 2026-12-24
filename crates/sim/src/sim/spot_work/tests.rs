@@ -156,18 +156,19 @@ fn run_to(t: &mut TestSim, limit: Tick, what: &str, done: impl Fn(&TestSim) -> b
     panic!("{what}: not within {limit} ticks");
 }
 
-/// The builders' wall round a Storage holds twenty-four Recruits, a room of 32 su each along its 768 su round its
-/// 3x2.
-const ROOM_ROUND: usize = 24;
+/// The builders' wall round a Storage holds nineteen Recruits (measured: the spots the search gives the group of
+/// [`those_who_wait_further_out_move_in_as_room_frees`]), each round, 27 su across, with a room of 35 su: along the
+/// sides of the wall round its 3x2, not at its corners, which lie diagonally off the footprint's, out of their reach.
+const ROOM_ROUND: usize = 19;
 
-/// Twenty-eight Recruits on a Storage that lasts: twenty-four build, each on its own spot of the builders' wall, and
-/// four wait out of reach further out (the row next to the builders left free), their Assist kept. Two builders gone,
-/// two of those waiting move in, within the re-check (`RESPOT_TICKS`) and a walk.
+/// Twenty-three Recruits on a Storage that lasts: nineteen build, each on its own spot of the builders' wall, and four
+/// wait out of reach further out (the row next to the builders left free), their Assist kept. Two builders gone, two
+/// of those waiting move in, within the re-check (`RESPOT_TICKS`) and a walk.
 #[test]
 fn those_who_wait_further_out_move_in_as_room_frees() {
     let _slow = slow_storage();
-    let mut t = recruits(28);
-    build(&mut t, 28, Rotation::R0);
+    let mut t = recruits(23);
+    build(&mut t, 23, Rotation::R0);
     run_to(&mut t, 800, "the site starts", |t| site(t).is_some());
     let full = |t: &TestSim| builders(t, site(t).unwrap()).len() == ROOM_ROUND;
     run_to(&mut t, 1800, "the wall is full", full);
@@ -176,7 +177,7 @@ fn those_who_wait_further_out_move_in_as_room_frees() {
     let s = site(&t).unwrap().clone();
     let builders_now = builders(&t, &s);
     assert_eq!(builders_now.len(), ROOM_ROUND);
-    let waiting: Vec<ObjectId> = (1..=28).map(ObjectId).filter(|id| !builders_now.contains(id)).collect();
+    let waiting: Vec<ObjectId> = (1..=23).map(ObjectId).filter(|id| !builders_now.contains(id)).collect();
     let footprint = Shape::footprint(&s.placement.unwrap());
     for &id in &waiting {
         let o = t.sim().object(id).unwrap();
@@ -260,7 +261,7 @@ fn oblong_footprints_are_built_at_all_four_rotations() {
             assert_eq!(spots.len(), 4, "{what}: each has its spot");
             for (i, a) in spots.iter().enumerate() {
                 assert!(
-                    spots[i + 1..].iter().all(|b| (*a - *b).abs().max_element() >= 24.0),
+                    spots[i + 1..].iter().all(|b| (*a - *b).abs().max_element() >= 27.0),
                     "{what}: {spots:?}"
                 );
             }

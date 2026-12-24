@@ -22,7 +22,7 @@ const GROUND: ObjectId = ObjectId(2);
 const AIR: ObjectId = ObjectId(3);
 const FROM: Vec2 = Vec2::new(200.0, 320.0);
 /// 4 grid units east of the Rocketman: within its Range of 6, outside its MinRange of 2; and the air unit 16 su off it.
-/// Each of the two 24 × 24 units lies wholly inside a burst of 32 su on the other's centre (the far corners 30.5 su
+/// Each of the two round light infantry lies wholly inside a burst of 32 su on the other's centre (its far edge 29.5 su
 /// out).
 const AT: Vec2 = Vec2::new(456.0, 320.0);
 const OVER: Vec2 = Vec2::new(456.0, 336.0);

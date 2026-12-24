@@ -28,51 +28,56 @@ fn deviation(t: &TestSim, id: u32) -> Option<f32> {
 }
 
 /// Two groups of 8 Peacekeepers cross the open ground head on, in tight blocks, each ordered to the far side: they
-/// jostle one another sideways on the way. Until the first arrives, none plans a new path because of its deviation, and
-/// some stray farther than the tolerance from their legs (so that the scene tests something).
+/// jostle one another sideways on the way, and some stray farther than the tolerance from their legs (so that the scene
+/// tests something). The blocks part round each other: a unit stepping to a lane clear of the oncoming block
+/// (`docs/movement.md > 6.3`) goes more than a grid unit off its planned route, and plans a new path by the rule
+/// (`systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4). Every unit arrives, by tick 269,
+/// with 9 deviation re-paths, as measured, pinned with a margin at 12. The two blocks spawn a unit of each in turn: the
+/// eastbound units are the odd ids, the westbound the even ones.
 #[test]
-fn units_jostled_in_a_crossing_crowd_keep_walking_their_lines_with_no_deviation_repath() {
+fn units_jostled_in_a_crossing_crowd_all_arrive_with_few_deviation_repaths() {
     let mut t = ScenarioBuilder::new(OPEN).start();
     let (mut east, mut west) = (Vec::new(), Vec::new());
     for i in 0..8u32 {
         let (col, row) = (i % 2, i / 2);
         t.spawn_unit_at(1, PK, P1, v(100.0 + 30.0 * col as f32, 330.0 + 30.0 * row as f32));
-        east.push(ObjectId(i + 1));
+        east.push(ObjectId(2 * i + 1));
         t.spawn_unit_at(1, PK, P1, v(900.0 - 30.0 * col as f32, 340.0 + 30.0 * row as f32));
-        west.push(ObjectId(i + 9));
+        west.push(ObjectId(2 * i + 2));
     }
     t.order_at(2, P1, &east, move_to(v(900.0, 380.0)), false);
     t.order_at(2, P1, &west, move_to(v(100.0, 380.0)), false);
     let (mut repaths, mut strayed) = (0, 0.0f32);
-    for tick in 0..1200 {
+    let mut arrived = [false; 16];
+    for _ in 0..400 {
         t.step();
-        // The crossing is over and the first unit stands at its goal: from there the arrivals pile up on the goal
-        // and push one another farther than 1 grid unit, which the rule counts as straying.
-        if (1..=16).any(|id| mover(&t, id).status == MoveStatus::Arrived) {
-            assert_eq!(repaths, 0, "tick {tick}: deviation re-paths before the first arrival");
-            assert!(strayed > 8.0, "the crowd jostled them off their lines: {strayed:.1} su");
-            return;
-        }
         repaths += t.sim().move_counters().deviations.repaths();
         for id in 1..=16 {
             strayed = strayed.max(deviation(&t, id).unwrap_or(0.0));
+            arrived[id as usize - 1] |= mover(&t, id).status == MoveStatus::Arrived;
+        }
+        if arrived.iter().all(|&a| a) {
+            assert!(repaths <= 12, "tick {}: {repaths} deviation re-paths", t.sim().tick());
+            assert!(strayed > 8.0, "the crowd jostled them off their lines: {strayed:.1} su");
+            return;
         }
     }
-    panic!("none arrived: {repaths} deviation re-paths");
+    panic!("not all arrived by tick 400: {arrived:?}, {repaths} deviation re-paths");
 }
 
-/// A group of 16 Peacekeepers in a tight block ordered across the open ground: the units jostled in the block keep
-/// walking their lines, with no re-path of the deviation check, and all arrive.
+/// A group of 16 Peacekeepers in a tight block, 2 su apart, ordered across the open ground: the units jostled in the
+/// block keep walking their lines, with no re-path of the deviation check, and all arrive.
 #[test]
 fn a_tight_group_move_plans_no_path_for_deviation() {
     let mut t = ScenarioBuilder::new(OPEN).start();
     let ids: Vec<ObjectId> = (1..=16).map(ObjectId).collect();
+    let apart = sc_sim::defs::LIGHT_INFANTRY_DIAMETER + 2.0;
     for i in 0..16u32 {
         t.spawn_unit_at(
             1,
             PK,
             P1,
-            v(100.0 + 26.0 * (i % 4) as f32, 300.0 + 26.0 * (i / 4) as f32),
+            v(100.0 + apart * (i % 4) as f32, 300.0 + apart * (i / 4) as f32),
         );
     }
     t.order_at(2, P1, &ids, move_to(v(900.0, 380.0)), false);
@@ -88,8 +93,8 @@ fn a_tight_group_move_plans_no_path_for_deviation() {
     panic!("not all arrived: {repaths} deviation re-paths");
 }
 
-/// A Peacekeeper crosses the open ground past a small idle group, two Peacekeepers standing just off its line, 6 and
-/// 30 su to one side: the nearest clear lane is 20 su to its other side, near enough to walk round an idle group
+/// A Peacekeeper crosses the open ground past a small idle group, two Peacekeepers standing just off its line, side by
+/// side 6 and 33 su to one side: the nearest clear lane is on its other side, near enough to walk round an idle group
 /// (`movement/collide/lanes.rs`), and it steps over to it. More than the tolerance off its route and less than a grid
 /// unit, it rejoins its route further ahead by the way back it plans, with no new path: no deviation re-path and no
 /// search for a path request (its way back's search is not one, `paths::checks::WayBack`), and it is back on its line
@@ -98,7 +103,7 @@ fn a_tight_group_move_plans_no_path_for_deviation() {
 fn a_unit_passing_a_small_idle_group_steps_aside_and_rejoins_its_route_beyond_it_with_no_new_path() {
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, PK, P1, v(100.0, 384.0));
-    for y in [390.0, 414.0] {
+    for y in [390.0, 417.0] {
         t.spawn_unit_at(1, PK, P1, v(500.0, y));
     }
     t.order_at(2, P1, &[ObjectId(1)], move_to(v(900.0, 384.0)), false);
@@ -118,7 +123,7 @@ fn a_unit_passing_a_small_idle_group_steps_aside_and_rejoins_its_route_beyond_it
         }
         let pos = t.sim().object(ObjectId(1)).expect("the unit").pos;
         off = off.max((pos.y - 384.0).abs());
-        // Past the group (its far side at x = 512, and the unit's half, 12 su) and well short of the goal.
+        // Past the group (its far side at x 513.5, and the unit's radius) and well short of the goal.
         back |= (536.0..800.0).contains(&pos.x) && (pos.y - 384.0).abs() <= 8.0;
         if mover(&t, 1).status == MoveStatus::Arrived {
             assert!(rejoins > 0, "tick {tick}: it rejoined its route");

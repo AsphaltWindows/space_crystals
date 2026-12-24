@@ -147,16 +147,16 @@ fn assert_speeds(t: &TestSim, id: ObjectId, expected: (f32, u32)) {
     assert_eq!(cycle, expected.1, "{id:?}'s attack cycle");
 }
 
-/// A throw at a clump of player 2's infantry 240 su away: a Guard (2) and a Grenadier (3), heavy infantry, 20 su
-/// either side of the point. The thrower doesn't move: its grenade leaves in the tick of the command, from where it
-/// stands, at its grenade's 16 su a tick, and bursts 15 ticks later, without a blast. From then on both move at 60% of
-/// their speed and fire 1.5 times slower (the Guard's cycle of 24 is 36), until 160 frames on; then they recover.
+/// A throw at a clump of player 2's infantry 240 su away: a Guard (2) and a Grenadier (3), heavy infantry, 21 su either
+/// side of the point, 1 su apart. The thrower doesn't move: its grenade leaves in the tick of the command, from where
+/// it stands, at its grenade's 16 su a tick, and bursts 15 ticks later, without a blast. From then on both move at 60%
+/// of their speed and fire 1.5 times slower (the Guard's cycle of 24 is 36), until 160 frames on; then they recover.
 #[test]
 fn a_burst_slows_a_clump_of_enemy_infantry_for_160_frames() {
     let (guard, grenadier) = (ObjectId(2), ObjectId(3));
     let mut t = game(&[
-        (GUARD, P2, AT - Vec2::new(20.0, 0.0)),
-        (GRENADIER, P2, AT + Vec2::new(20.0, 0.0)),
+        (GUARD, P2, AT - Vec2::new(21.0, 0.0)),
+        (GRENADIER, P2, AT + Vec2::new(21.0, 0.0)),
     ]);
     let bare = [speeds(&t, guard), speeds(&t, grenadier)];
     assert_eq!(bare[0].1, 24);
@@ -209,13 +209,13 @@ fn vehicles_are_spared_own_infantry_slowed_and_a_walker_out_escapes() {
     assert_eq!(buffs(&t, THROWER), []);
 }
 
-/// Two bursts on the same unit: player 1's second Guard (2), beside the first, throws its own 80 ticks after the
-/// first at the same point, where player 2's Grenadier (3) stands. Its burst restarts the slow, 160 frames from it, one
-/// slow still, its speed 60% of its own, not 36%.
+/// Two bursts on the same unit: player 1's second Guard (2), beside the first, 1 su off it, throws its own 80 ticks
+/// after the first at the same point, where player 2's Grenadier (3) stands. Its burst restarts the slow, 160 frames
+/// from it, one slow still, its speed 60% of its own, not 36%.
 #[test]
 fn a_second_burst_restarts_the_slow_and_never_deepens_it() {
     let (second, grenadier) = (ObjectId(2), ObjectId(3));
-    let mut t = game(&[(GUARD, P1, FROM + Vec2::new(0.0, 40.0)), (GRENADIER, P2, AT)]);
+    let mut t = game(&[(GUARD, P1, FROM + Vec2::new(0.0, 42.0)), (GRENADIER, P2, AT)]);
     let bare = speeds(&t, grenadier);
     t.at(2, P1, throw(&[THROWER], AT));
     t.at(82, P1, throw(&[second], AT));

@@ -18,7 +18,7 @@ fn guards_inside(t: &mut TestSim, count: u32) -> Vec<ObjectId> {
     let first = next_id(t);
     let guards: Vec<ObjectId> = (0..count).map(|i| id(first + i)).collect();
     for i in 0..count {
-        t.spawn_unit_at(1, GUARD, P1, Vec2::new(866.0, 580.0 - 40.0 * i as f32));
+        t.spawn_unit_at(1, GUARD, P1, Vec2::new(866.0, 580.0 - 45.0 * i as f32));
     }
     t.at(2, P1, enter(&guards, T1));
     while inside(t).len() < count as usize {
@@ -77,9 +77,9 @@ fn units_go_in_nearer_d_and_come_out_nearer_b_in_every_orientation() {
             let entered = t.sim().tick();
             t.at(entered + TRANSIT_DELAY_TICKS, P1, eject(T1, GUARD));
             run_checked(&mut t, entered + TRANSIT_DELAY_TICKS);
-            let stand = centre + out * (128.0 + 18.0 + 1.0 / 64.0) + to_b * PATH_OFFSET_SU;
+            let stand = centre + out * (128.0 + GUARD_HALF.y + 1.0 / 64.0) + to_b * PATH_OFFSET_SU;
             assert_eq!(t.pos(2), stand, "out on the half nearer B: {orientation:?}");
-            assert_eq!(paths(&t, T1).exit_stand(Vec2::splat(18.0)), stand);
+            assert_eq!(paths(&t, T1).exit_stand(GUARD_HALF), stand);
             run_checked(&mut t, entered + TRANSIT_DELAY_TICKS + 30);
             assert_eq!(
                 t.pos(2),
@@ -92,12 +92,14 @@ fn units_go_in_nearer_d_and_come_out_nearer_b_in_every_orientation() {
 }
 
 /// Ejecting 10 Guards: they stream out continuously, with no minimum gap. Each Guard appears on the exit spot as soon
-/// as the one before has walked off it: 36 su in steps of 7.2, 7.2, 1.8, 1.8, 1.8, 1.8, 7.2 and 7.2 su from a standing
-/// start (72 su a cycle of 16 ticks, `systems/units.md > StrideMovement`), 8 ticks, while the way out is free. With no
-/// rally point the later ones find the earlier ones standing 1 GU out, which step aside for them (friendly yielding):
-/// the stream goes on, slower. How much slower is the crowd's at that goal, which the design leaves to the player's
-/// rally point (`factions/syndicate/tunnel_menus.md`): a walker there closes to contact in strides before the one it
-/// meets steps aside, so a gap runs up to 16 ticks (40 allowed). The test's point is that all ten come out, none held.
+/// as the one before has walked off it, its round Silhouette's width: in steps of 7.2, 7.2, 1.8, 1.8, 1.8, 1.8, 7.2,
+/// 7.2 and 7.2 su from a standing start (72 su a cycle of 16 ticks, `systems/units.md > StrideMovement`), 43.2 su,
+/// 9 ticks, while the way out is free. With no rally point the later ones find the earlier ones standing 1 GU out,
+/// which step aside for them (friendly yielding): the stream goes on, slower. How much slower is the crowd's at that
+/// goal, which the design leaves to the player's rally point (`factions/syndicate/tunnel_menus.md`): a walker there
+/// closes to contact in strides before the one it meets steps aside, and one that goes round the crowd by its contact
+/// steps keeps the exit spot covered a while, so a gap runs up to 51 ticks here, measured (60 allowed). The test's
+/// point is that all ten come out, none held.
 #[test]
 fn ten_guards_stream_out_of_the_exit_path() {
     let mut t = base().start();
@@ -117,9 +119,9 @@ fn ten_guards_stream_out_of_the_exit_path() {
     let ticks: Vec<Tick> = out.iter().map(|&(at, _)| at).collect();
     assert_eq!(ticks[0], tick, "the first at once");
     let gaps: Vec<Tick> = ticks.windows(2).map(|w| w[1] - w[0]).collect();
-    assert_eq!(gaps[0], 8, "as soon as the first is off the spot: {gaps:?}");
+    assert_eq!(gaps[0], 9, "as soon as the first is off the spot: {gaps:?}");
     assert!(
-        gaps.iter().all(|&gap| (8..=40).contains(&gap)),
+        gaps.iter().all(|&gap| (9..=60).contains(&gap)),
         "a stream, none held up: {gaps:?}"
     );
     // All of them on the exit spot, none anywhere else.
@@ -140,10 +142,10 @@ fn a_unit_on_the_exit_spot_holds_the_queue_until_it_moves() {
     t.without_auto_targeting();
     guards_inside(&mut t, 2);
     let tick = t.sim().tick() + 1;
-    // Player 2's Guard on the exit spot, and player 1's Agent against Side A on its other end.
+    // Player 2's Guard on the exit spot, and player 1's Agent 1 su off Side A on its other end.
     let (blocker, parked) = (id(4), id(5));
     t.spawn_unit_at(tick, GUARD, P2, EXIT + Vec2::new(10.0, -8.0))
-        .spawn_unit_at(tick, AGENT, P1, Vec2::new(800.0, 621.0))
+        .spawn_unit_at(tick, AGENT, P1, Vec2::new(800.0, 618.5))
         .at(tick + 1, P1, eject(T1, GUARD));
     run_checked(&mut t, tick + 80);
     assert_eq!(exits(&t, T1), [], "the queue waits");
@@ -155,7 +157,7 @@ fn a_unit_on_the_exit_spot_holds_the_queue_until_it_moves() {
     let out = exits(&t, T1);
     assert_eq!(out.len(), 1);
     assert!(out[0].0 > tick + 81 && out[0].0 < tick + 100, "{out:?}");
-    assert_eq!(t.pos(parked.0), Vec2::new(800.0, 621.0));
+    assert_eq!(t.pos(parked.0), Vec2::new(800.0, 618.5));
     assert!(t.sim().object(T1).unwrap().tunnel.as_ref().unwrap().eject.is_empty());
 }
 

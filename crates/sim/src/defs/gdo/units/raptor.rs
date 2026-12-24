@@ -118,11 +118,16 @@ mod tests {
         // It swings across its whole 60° arc in 4 ticks, 0.125 s.
         assert!((turret.turn_angle / turret.turn_rate - 4.0).abs() < 1e-3);
         // One level of Vehicle Plating makes its PointArmor 2, and a blast covering all of its 96 × 52 su² takes off 2
-        // × 4992 ÷ 576 (`systems/units.md > FullArmor`), against the light infantry's 576 su² square
-        // (`combat::LIGHT_INFANTRY_AREA`): the design's about-figure, against its 27 su circle, is within 1%.
+        // × 4992 ÷ (π × 13.5²), about 17.44 (`systems/units.md > FullArmor`), against the light infantry circle's area
+        // (`combat::LIGHT_INFANTRY_AREA`).
         let plating = ObjectKind::Raptor.def().armor_upgrade.expect("Vehicle Plating");
         assert_eq!(ObjectKind::Raptor.def().armor.point + plating.per_level.point, 2.0);
-        assert!((crate::combat::full_armor(2.0, 96.0 * 52.0) - 2.0 * 4992.0 / 576.0).abs() < 1e-4);
+        let full = crate::combat::full_armor(2.0, ObjectKind::Raptor.def().area());
+        assert!(
+            (full - 2.0 * 4992.0 / (crate::math::PI * 13.5 * 13.5)).abs() < 1e-4,
+            "{full}"
+        );
+        assert!((full - 17.44).abs() < 5e-3, "{full}");
         let attack = unit.attack.expect("its missile");
         assert_eq!(
             (attack.attack_type, attack.target_domain, attack.target_type),

@@ -238,9 +238,14 @@ fn a_standard_computer_beats_a_passive_one_on_a_map_explored_from_the_start() {
     assert_eq!(report.winner(), Some(P1), "standard beats passive: {report:?}");
 }
 
+/// Standard against standard ends in a defeat, both attack, and the winner's waves are aimed at the buildings it saw
+/// and take them all. Played with the start jitter on, as the client plays (`SimConfig::start_jitter`): without it the
+/// winner's last wave, sent to the loser's start, takes every building on its way without coming to rest, and no wave
+/// is ever aimed again at a building it knows of (`sc_ai::army` module docs).
 #[test]
 fn computers_attack_only_buildings_they_know() {
-    let scenario = gdo_vs_gdo(scenarios::dev_skirmish());
+    let mut scenario = gdo_vs_gdo(scenarios::dev_skirmish());
+    scenario.setup.config.start_jitter = true;
     let report = play(&scenario, &[(P1, Standard), (P2, Standard)], LIMIT, Checks::Rules);
     assert!(
         report.winner().is_some(),

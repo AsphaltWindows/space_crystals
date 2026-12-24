@@ -96,10 +96,11 @@ fn an_enemy_targets_a_manned_garrison_first_and_no_longer_once_it_is_empty() {
         .spawn(ObjectKind::Garrison, Some(P1), SpawnAt::Tile(TilePos::new(6, 5)))
         .start();
     let row = 384.0;
-    // The Guard (36 × 36) 1 grid unit east of the Garrison; the Peacekeeper (24 × 24) 116 su east of the Guard and 216
-    // su of the Garrison: both within its SightRange of 5 grid units and its Range of 4.
+    // The round Guard 1 grid unit east of the Garrison, edge to edge; the round Peacekeeper 109.5 su east of the Guard
+    // and 214.5 su of the Garrison: both within its SightRange of 5 grid units and its Range of 4.
+    let guard_radius = crate::defs::HEAVY_INFANTRY_DIAMETER / 2.0;
     t.spawn_unit_at(1, ObjectKind::Militant, P1, Vec2::new(320.0, row))
-        .spawn_unit_at(1, ObjectKind::Guard, P1, Vec2::new(512.0 + gu(1.0) + 18.0, row))
+        .spawn_unit_at(1, ObjectKind::Guard, P1, Vec2::new(512.0 + gu(1.0) + guard_radius, row))
         .order_at(2, P1, &[militant], OrderKind::Enter(garrison), false);
     while t.sim().held_in(garrison).is_empty() {
         assert!(t.sim().tick() < 200, "the Militant walks in");

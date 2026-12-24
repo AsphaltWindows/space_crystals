@@ -10,9 +10,9 @@ use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, Shape, SimEv
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su per frame, Range 3, Sight 7
-const PSION: ObjectKind = ObjectKind::Psion; // 36 × 36 su, 6 su per frame, faster than the walkers
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 4.5 su per frame, Range 4, Sight 7
+const PK: ObjectKind = ObjectKind::Peacekeeper; // round, 4.5 su per frame, Range 3, Sight 7
+const PSION: ObjectKind = ObjectKind::Psion; // round, 6 su per frame, faster than the walkers
+const GUARD: ObjectKind = ObjectKind::Guard; // round, 4.5 su per frame, Range 4, Sight 7
 
 /// 40 × 12 open tiles: 2560 × 768 su.
 const OPEN: &str = "
@@ -135,7 +135,7 @@ fn stride_ticks(distance: f32, speed: f32) -> Tick {
 
 /// How far the attacker's centre of [`approach`] is from the Guard's edge when they are spawned.
 fn reach_at_start() -> f32 {
-    900.0 - 18.0 - 200.0
+    900.0 - GUARD.def().radius().unwrap() - 200.0
 }
 
 /// `> AttackingObject` 4 and 5: the target moves out of range, and the unit goes after it, re-aiming its path as
@@ -241,7 +241,8 @@ fn an_enemy_back_in_view_is_engaged_by_the_idle_unit() {
     assert_eq!(pos(&t, 1), there, "the Psion stopped out of its sight");
     assert!(!t.sim().is_visible(P1, t.sim().object(id(2)).unwrap()));
     // The Psion walks back, into the Peacekeeper's sight and Range, and holds there.
-    let (back, at) = (Target::Point(there + v(12.0 + 220.0 + 18.0, 0.0)), completed + 201);
+    let radii = (sc_sim::defs::LIGHT_INFANTRY_DIAMETER + sc_sim::defs::HEAVY_INFANTRY_DIAMETER) / 2.0;
+    let (back, at) = (Target::Point(there + v(radii + 220.0, 0.0)), completed + 201);
     t.order_at(at, P2, &[id(2)], OrderKind::Move(back), false)
         .order_at(at, P2, &[id(2)], OrderKind::Hold, true);
     let engaged = loop {
@@ -283,7 +284,7 @@ fn a_target_out_of_reach_ends_the_order_at_the_nearest_point() {
     t.spawn_unit_at(1, GUARD, P1, v(200.0, 200.0))
         .spawn_unit_at(1, PK, P2, v(940.0, 200.0))
         // A scout at the shore sees the target; both hold, out of each other's range.
-        .spawn_unit_at(1, GUARD, P1, v(620.0, 260.0))
+        .spawn_unit_at(1, GUARD, P1, v(617.5, 260.0))
         .order_at(2, P1, &[id(3)], OrderKind::Hold, false)
         .order_at(2, P2, &[id(2)], OrderKind::Hold, false)
         .order_at(2, P1, &[id(1)], OrderKind::Attack(id(2)), false);
@@ -302,7 +303,11 @@ fn a_target_out_of_reach_ends_the_order_at_the_nearest_point() {
         }
     }
     let shore = pos(&t, 1);
-    assert_eq!(shore.x, 640.0 - 18.0, "at the water's edge: {shore}");
+    assert_eq!(
+        shore.x,
+        640.0 - GUARD.def().radius().unwrap(),
+        "at the water's edge: {shore}"
+    );
     assert!(gap(&t, 1, 2) > gu(3.0));
     // Idle, it sees the target and would acquire it; out of reach, it stays where it is.
     let requests_before = t.events().len();

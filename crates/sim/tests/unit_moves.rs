@@ -11,8 +11,8 @@ use sc_sim::{
 };
 
 pub(crate) const P1: PlayerId = PlayerId(1);
-pub(crate) const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su a tick
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 4.5 su a tick
+pub(crate) const PK: ObjectKind = ObjectKind::Peacekeeper; // round, 4.5 su a tick
+const GUARD: ObjectKind = ObjectKind::Guard; // round, 4.5 su a tick
 
 /// 16 × 12 open tiles: 1024 × 768 su.
 pub(crate) const OPEN: &str = "
@@ -165,7 +165,7 @@ fn moves_go_around_walls() {
         t.step();
         assert_on_open_ground(t.sim());
         let p = pos(&t, 1);
-        passed_below |= (448.0..=512.0).contains(&p.x) && p.y >= 448.0 + 12.0;
+        passed_below |= (448.0..=512.0).contains(&p.x) && p.y >= 448.0 + sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
     }
     assert!(passed_below);
     assert_eq!(pos(&t, 1), goal);

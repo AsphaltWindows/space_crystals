@@ -210,7 +210,8 @@ fn an_area_attack_blasts_once_a_delivery() {
         )
     };
     assert_eq!(ticks(&t, blast), [end - 2, end]);
-    let share = 100.0 * (24.0 * 24.0 / (PI * 40.0 * 40.0));
+    // The Peacekeeper, a light infantry circle of radius 13.5, wholly inside: its FullArmor is its PointArmor.
+    let share = 100.0 * (PI * 13.5 * 13.5 / (PI * 40.0 * 40.0));
     assert_eq!(hits(&t), [share - 2.0, share - 2.0]);
 }
 

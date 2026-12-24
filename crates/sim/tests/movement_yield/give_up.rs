@@ -13,7 +13,7 @@ fn a_boxed_in_unit_gives_up_after_about_seven_seconds() {
     let at = v(500.0, 300.0);
     t.spawn_unit_at(1, PK, P1, at);
     for (dx, dy) in [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)] {
-        t.spawn_unit_at(1, PK, P2, at + v(24.0 * dx as f32, 24.0 * dy as f32));
+        t.spawn_unit_at(1, PK, P2, at + v(27.0 * dx as f32, 27.0 * dy as f32));
     }
     t.order_at(2, P1, &[ObjectId(1)], move_to(v(900.0, 300.0)), false)
         .run(2);

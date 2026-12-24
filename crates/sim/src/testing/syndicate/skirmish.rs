@@ -83,8 +83,8 @@ pub const GUARD_POST: TilePos = TilePos::new(28, 23);
 /// [`Skirmish::versus_gdo`]: player 2's Barracks' rally point, on open ground north-west of its base, where its
 /// Peacekeepers wait for their wave (the Colonists' games' too).
 pub const GDO_STAGING: TilePos = TilePos::new(50, 36);
-/// [`Skirmish::versus_gdo`]: the Peacekeepers player 2 trains.
-pub const PEACEKEEPERS: usize = 16;
+/// [`Skirmish::versus_gdo`]: the Peacekeepers player 2 trains, three waves of [`WAVE`].
+pub const PEACEKEEPERS: usize = 18;
 /// [`Skirmish::versus_gdo`]: player 2's Peacekeepers set off once this many of them wait at [`GDO_STAGING`].
 pub const WAVE: usize = 6;
 

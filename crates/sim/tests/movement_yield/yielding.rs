@@ -87,10 +87,12 @@ fn two_own_units_head_on_in_a_corridor_both_give_up() {
         .spawn_unit_at(1, GUARD, P1, east)
         .order_at(2, P1, &[ObjectId(1)], move_to(east), false)
         .order_at(2, P1, &[ObjectId(2)], move_to(west), false);
-    // They meet after (832 − 36) / (2 × 2.5) = 160 ticks. Their contact steps take them
-    // from wall to wall across the corridor's middle, which with their closing up is once more half a step nearer:
-    // their clocks stand from 32 ticks after they met.
-    let done = run_until_done(&mut t, &ids(1..=2), 2 + 160 + GIVE_UP_TICKS + 16 + 32);
+    // They meet after (832 − 41) / (2 × 2.5) = 158 ticks. Round, they meet again at another offset across the corridor
+    // each time their contact steps and their ways back take them from wall to wall, and the nearer they stand to
+    // opposite walls the closer their middles come along it (√(41² − dy²) apart, dy up to 23 su): each time half a
+    // step or more nearer is progress, which restarts their shared clock (`docs/movement.md > 6.5`). Measured: the
+    // first gives up in tick 469, the second, then alone against a unit that stands, in tick 764.
+    let done = run_until_done(&mut t, &ids(1..=2), 764);
     assert!(done > 162 + STUCK_TICKS, "they met first");
     assert_eq!((t.status(1), t.status(2)), (MoveStatus::Failed, MoveStatus::Failed));
     let (a, b) = (t.pos(1), t.pos(2));
@@ -304,7 +306,7 @@ fn an_idle_peacekeeper_making_way_turns_and_strides_aside() {
         last_move = Some(heading);
     }
     let last_move = last_move.expect("it made way");
-    // The sidestep is one width, 24 su: three steps of 7.2 su and the last 2.4 su.
+    // The sidestep is one width, 27 su: three steps of 7.2 su and the last 5.4 su.
     assert!(steps.iter().all(|s| *s <= 7.25), "{steps:?}");
     assert!(steps.iter().filter(|s| **s > 7.0).count() >= 2, "{steps:?}");
     assert!(t.pos(2).y != start.y, "it moved across the way: {}", t.pos(2));
@@ -364,7 +366,8 @@ fn walk_past(map: &str, y: f32, to: f32, extra: &[Vec2]) -> (TestSim, sc_sim::mo
 }
 
 /// `UnitCollision > Friendly yielding`, a blocked step keeps the part along what blocks it: a unit asked beside a
-/// wall takes its step along the wall (the part into it dropped) rather than going nowhere.
+/// wall takes its step along the wall (the part into it dropped) rather than going nowhere. Its step is its width at
+/// 45° off its line, the part along the wall its width over √2.
 #[test]
 fn a_sidestep_into_a_wall_slides_along_it() {
     let map = "
@@ -374,7 +377,8 @@ fn a_sidestep_into_a_wall_slides_along_it() {
     ";
     let (mut t, sidestep) = walk_past(map, 80.0, 700.0, &[]);
     assert!((sidestep.dir - Vec2::X).length() < 1e-4, "{:?}", sidestep.dir);
-    assert!((sidestep.to.x - 400.0 - 16.97).abs() < 0.1, "{:?}", sidestep.to);
+    let along = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2f32.sqrt();
+    assert!((sidestep.to.x - 400.0 - along).abs() < 0.1, "{:?}", sidestep.to);
     assert!((sidestep.to.y - 80.0).abs() < 1e-3, "{:?}", sidestep.to);
     while t.mover(2).sidestep.is_some() {
         t.step();
@@ -382,7 +386,7 @@ fn a_sidestep_into_a_wall_slides_along_it() {
     assert!(t.pos(2).distance(sidestep.to) < 1.0, "{}", t.pos(2));
 }
 
-/// A unit standing on the walker's goal steps off the goal's box rather than staying in it.
+/// A unit standing on the walker's goal steps off the goal's round Silhouette rather than staying on it.
 #[test]
 fn a_unit_on_the_goal_steps_off_it() {
     let (mut t, _) = walk_past(OPEN, 300.0, 400.0, &[]);
@@ -390,17 +394,17 @@ fn a_unit_on_the_goal_steps_off_it() {
     t.run(60);
     assert_eq!(t.status(1), MoveStatus::Arrived);
     let (a, b) = (t.pos(1), t.pos(2));
-    assert!((a.x - b.x).abs() >= 24.0 || (a.y - b.y).abs() >= 24.0, "{a} {b}");
+    assert!(a.distance(b) >= sc_sim::defs::LIGHT_INFANTRY_DIAMETER - 1e-3, "{a} {b}");
 }
 
 /// `UnitCollision > Friendly yielding`, a request passed on: in a corridor one tile high (y 128 to 192), a walker,
 /// unit 1, east along its line at y 176 stands against the south wall, with no room to go round on that side. An idle
 /// unit, unit 2, stands 2 su north of its line, at y 174, and unit 3, idle, 28 su north of unit 2, at y 146, with
-/// open ground above it. Unit 2 is asked aside on its own side (north), as far as clears the walker: its box's south
-/// edge at the walker's north edge, 164, so its centre at 152, 22 su up. It is stopped at y 170 by unit 3's box, 24 su
-/// from unit 3's centre (146 + 24), after 4 su, with 22 - 4 = 18 su still to go: it asks unit 3 on, the way it still
-/// goes, as far as it still goes and a hundredth more (depth 1): 18.01 su, to y 127.99. Unit 3 steps that far north,
-/// unit 2 gets to its spot, and the walker gets through.
+/// open ground above it. All three are round, 27 su across. Unit 2 is asked aside on its own side (north), as far as
+/// clears the walker: its edge at the walker's north edge, 162.5, so its centre at 149, 25 su up. It is stopped at
+/// y 173 by unit 3, 27 su from unit 3's centre (146 + 27), after 1 su, with 25 - 1 = 24 su still to go: it asks unit 3
+/// on, the way it still goes, as far as it still goes and a hundredth more (depth 1): 24.01 su, to y 121.99. Unit 3
+/// steps that far north, unit 2 gets to its spot, and the walker gets through.
 #[test]
 fn a_unit_stopped_on_its_sidestep_by_an_idle_one_asks_that_one_on() {
     let map = "
@@ -432,11 +436,11 @@ fn a_unit_stopped_on_its_sidestep_by_an_idle_one_asks_that_one_on() {
     assert_eq!(taken.len(), 1, "{taken:?}");
     let first = taken[0];
     assert!((first.dir - Vec2::NEG_Y).length() < 0.02, "{first:?}");
-    assert!(first.to.distance(v(424.0, 152.0)) < 0.05, "{first:?}");
-    assert!((first.left - 22.0).abs() < 0.05, "{first:?}");
+    assert!(first.to.distance(v(424.0, 149.0)) < 0.05, "{first:?}");
+    assert!((first.left - 25.0).abs() < 0.05, "{first:?}");
     assert_eq!(first.depth, 0);
     assert!((second.dir - Vec2::NEG_Y).length() < 0.02, "{second:?}");
-    assert!(second.to.distance(v(424.0, 127.99)) < 0.05, "{second:?}");
+    assert!(second.to.distance(v(424.0, 121.99)) < 0.05, "{second:?}");
     assert_eq!(second.depth, 1);
     run_until_done(&mut t, &[ObjectId(1)], 400);
     assert_eq!(t.status(1), MoveStatus::Arrived);

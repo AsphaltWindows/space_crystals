@@ -13,7 +13,7 @@ use sc_sim::{DebugCommand, ObjectId, ObjectKind, OrderKind, PlayerId, Shape, Sim
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 /// The attacker: Range 3, which the scenes' gaps count on (out of its Range, within its reach).
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su per frame, Range 3, Sight 7
+const PK: ObjectKind = ObjectKind::Peacekeeper; // round, 4.5 su per frame, Range 3, Sight 7
 const DRONE: ObjectKind = ObjectKind::Drone; // 36 × 36 su, unarmed
 /// The Peacekeeper's acquisition reach on flat ground, from its centre to the target's edge (its SightRange less 1 grid
 /// unit, beyond its Range plus half its width), and its Range, edge to edge.
@@ -347,10 +347,10 @@ const CORRIDOR: &str = "
 /// and nobody attacks it), so the Guard stops behind it, within a grid unit of where it last judged the Drone, and
 /// stands there, but for its sideways tries along the blocker's face, until its move gives up by the Failure rule, 90
 /// ticks later. All that while it keeps its rejection of the Drone, which stays in its reach, and plans no path for it.
-/// A neutral unit gives no vision and isn't a ValidTarget, so nothing else is judged. The attacker is a Guard, 36 su
-/// wide, as its sideways tries in the corridor stay within half a grid unit (`orders::reach::SAME_ROUTE_SU`): a
-/// Peacekeeper, 24 su wide, strays 40 su across the corridor, and a re-route of its move planned from the other side
-/// is another route, which the rejection goes with (`Leg::set_reference`).
+/// A neutral unit gives no vision and isn't a ValidTarget, so nothing else is judged. The attacker is a Guard, heavy
+/// infantry, as its sideways tries in the corridor stay within half a grid unit (`orders::reach::SAME_ROUTE_SU`): a
+/// narrower Peacekeeper strays further across the corridor, and a re-route of its move planned from the other side is
+/// another route, which the rejection goes with (`Leg::set_reference`).
 #[test]
 fn a_unit_standing_still_judges_no_rejection_again() {
     let mut t = ScenarioBuilder::new(CORRIDOR)
@@ -385,11 +385,13 @@ fn a_unit_standing_still_judges_no_rejection_again() {
         if is_idle(&t, 1) {
             break;
         }
-        // Only its sideways tries along the blocker's face move it. Two of its widths at most, 48 su: its contact step
-        // is a whole width, begun from a step off its line.
+        // Only its sideways tries along the blocker's face move it, within the corridor. The face is round, the
+        // tangent where the two touch, and the Guard stopped off the blocker's middle: a try along it leans back the
+        // way the Guard came, and the rest of its stride carries it on along the corridor's side, 20 su back at most
+        // (measured: 19.9).
         let at = pos(&t, 1);
         assert!(
-            at.x == stopped.x && (at.y - stopped.y).abs() <= 48.0,
+            (at.x - stopped.x).abs() <= 20.0 && (at.y - stopped.y).abs() <= 32.0,
             "tick {tick}: it stands, at {at}"
         );
         assert!(judged.from.is_some_and(|from| from.distance(at) < REJUDGE_SELF_SU));

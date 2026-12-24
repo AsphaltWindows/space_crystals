@@ -6,14 +6,15 @@
 //! Every `TestSim` checks the invariants I1–I7 after each tick (`docs/movement.md > 8`), and the runs replay to the
 //! same state.
 
+use sc_sim::defs::{HEAVY_INFANTRY_DIAMETER, LIGHT_INFANTRY_DIAMETER};
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 const OCCUPIED_ARRIVAL_GU: f32 = sc_sim::tuning::movement::BUILTIN.occupied_arrival_gu;
 use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, Target, Vec2, gu};
 
 const P1: PlayerId = PlayerId(1);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su a tick on average (144 su/s), in strides
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, the Peacekeeper's speed
-const ROCKETMAN: ObjectKind = ObjectKind::Rocketman; // 24 × 24 su, 4 su per tick on average (128 su/s)
+const PK: ObjectKind = ObjectKind::Peacekeeper; // round, 4.5 su a tick on average (144 su/s), in strides
+const GUARD: ObjectKind = ObjectKind::Guard; // round, the Peacekeeper's speed
+const ROCKETMAN: ObjectKind = ObjectKind::Rocketman; // round, 4 su per tick on average (128 su/s)
 
 /// 16 × 12 open tiles: 1024 × 768 su.
 const OPEN: &str = "
@@ -175,13 +176,13 @@ fn a_line_clicked_on_itself_closes_up() {
             t.ascii(None)
         );
     }
-    // Shoulder to shoulder with the middle unit: its neighbours touch it. With the contact step each goes round on
-    // its near side by a whole width (`docs/movement.md > 6.3`), and they end above and below it, at (177, 324) and
-    // (183, 276): the line has closed up into a column on the click.
+    // Shoulder to shoulder with the middle unit: its neighbours touch it, their centres its width from the click, as
+    // the units are round. Each slides round it (`docs/movement.md > 6.3`) and stops against it: the line has closed
+    // up into a cluster on the click.
     for id in [2, 4] {
-        let apart = (t.pos(id) - click).abs();
+        let apart = t.pos(id).distance(click);
         assert!(
-            apart.max_element() <= 24.0 + 1e-3 && apart.max_element() >= 24.0 - 1e-3,
+            (apart - LIGHT_INFANTRY_DIAMETER).abs() <= 1e-3,
             "#{id} at {}: shoulder to shoulder",
             t.pos(id)
         );
@@ -245,8 +246,10 @@ fn an_offset_destination_on_a_cliff_or_off_the_map_is_retargeted() {
     // The box is x 100..300 on y 300, its centre (200, 300); the click moves the line by (750, 0).
     let line = [(PK, v(100.0, 300.0)), (PK, v(200.0, 300.0)), (PK, v(300.0, 300.0))];
     let mut t = ordered(map, &line, move_to(v(950.0, 300.0)));
-    // (850, 300) is open; (950, 300) is on the cliff, 10 su from its east edge; (1050, 300) is off the map.
-    let slots = [v(850.0, 300.0), v(972.0, 300.0), v(1012.0, 300.0)];
+    // (850, 300) is open; (950, 300) is on the cliff, 10 su from its east edge; (1050, 300) is off the map: each
+    // moves to where the round Peacekeeper stands a radius off the cliff and inside the map's edge.
+    let radius = LIGHT_INFANTRY_DIAMETER / 2.0;
+    let slots = [v(850.0, 300.0), v(960.0 + radius, 300.0), v(1024.0 - radius, 300.0)];
     for (i, &expected) in slots.iter().enumerate() {
         assert_eq!(slot(&t, i as u32 + 1), Some(expected));
     }
@@ -318,11 +321,13 @@ fn a_unit_whose_offset_spot_is_in_water_stops_at_the_nearest_shore() {
         ................
     ";
     // The box's centre is (200, 300); the click moves the line by (500, 0).
-    let line = [(PK, v(100.0, 300.0)), (PK, v(200.0, 300.0)), (PK, v(300.0, 300.0))];
+    let line = [(PK, v(90.0, 300.0)), (PK, v(200.0, 300.0)), (PK, v(310.0, 300.0))];
     let mut t = ordered(map, &line, move_to(v(700.0, 300.0)));
     // (700, 300) is in the pond, 60 su from its west shore and 84 from its south shore: the unit stands against
-    // the west shore. (600, 300) is open ground; (800, 300) is in the pond, 32 su from its east shore.
-    let slots = [v(600.0, 300.0), v(628.0, 300.0), v(844.0, 300.0)];
+    // the west shore, a radius off it. (590, 300) is open ground, more than a width from that; (810, 300) is in the
+    // pond, 22 su from its east shore.
+    let radius = LIGHT_INFANTRY_DIAMETER / 2.0;
+    let slots = [v(590.0, 300.0), v(640.0 - radius, 300.0), v(832.0 + radius, 300.0)];
     for (i, &expected) in slots.iter().enumerate() {
         assert_eq!(slot(&t, i as u32 + 1), Some(expected));
     }
@@ -377,11 +382,12 @@ fn a_single_unit_goes_to_the_click_as_before() {
 }
 
 /// A unit walled out of its magic-box spot by its own group, whose units arrived before it and don't make way for it,
-/// counts as arrived within `OCCUPIED_ARRIVAL_GU` (3 grid units) of its spot, and gives up beyond it.
-/// Seven Guards in a column along a dead-end corridor one Guard wide, clicked beyond its end: every offset spot lies in
-/// the water and becomes the corridor's end, so the whole group crowds one spot. The Guards stack up behind the first
-/// to get there, each against the one before, 36 su apart: the fifth and the sixth stop 144 and 180 su short of the
-/// spot (2.25 and 2.8 grid units) and have arrived, the seventh 216 su short (3.4) re-routes and gives up.
+/// counts as arrived within `OCCUPIED_ARRIVAL_GU` (3 grid units) of its spot, and gives up beyond it. Seven Guards in a
+/// column along a dead-end corridor a tile wide, too narrow for two abreast, clicked beyond its end: every offset spot
+/// lies in the water and becomes the corridor's end, so the whole group crowds one spot. The Guards stack up behind
+/// the first to get there, each against the one before; round and narrower than the corridor, they nest against its
+/// sides in turn, nearer than they are wide. Measured: the fifth and the sixth stop 149 and 190 su short of the spot
+/// (2.33 and 2.97 grid units) and have arrived, the seventh 225 su short (3.5) re-routes and gives up.
 #[test]
 fn a_unit_walled_out_of_its_spot_by_its_own_group_arrives_within_three_grid_units() {
     // The corridor: y 64..128, from the map's west edge to x 768, water beyond.
@@ -390,9 +396,9 @@ fn a_unit_walled_out_of_its_spot_by_its_own_group_arrives_within_three_grid_unit
         ............~~~~
         ~~~~~~~~~~~~~~~~
     ";
-    let column: Vec<(ObjectKind, Vec2)> = (0..7).map(|i| (GUARD, v(100.0 + 40.0 * i as f32, 96.0))).collect();
+    let column: Vec<(ObjectKind, Vec2)> = (0..7).map(|i| (GUARD, v(100.0 + 45.0 * i as f32, 96.0))).collect();
     let mut t = ordered(map, &column, move_to(v(900.0, 96.0)));
-    let end = v(768.0 - 18.0, 96.0);
+    let end = v(768.0 - HEAVY_INFANTRY_DIAMETER / 2.0, 96.0);
     for id in 1..=7 {
         assert_eq!(slot(&t, id), Some(end), "#{id}");
     }
@@ -406,7 +412,7 @@ fn a_unit_walled_out_of_its_spot_by_its_own_group_arrives_within_three_grid_unit
         };
         assert_eq!(t.status(id), expected, "#{id}, {short} su short\n{}", t.ascii(None));
     }
-    // The cases walled out more than 2 grid units short and arrived all the same; and one beyond 3.
+    // Two walled out more than 2 grid units short and arrived all the same; and one beyond 3.
     let arrived_beyond_two = (1..=7)
         .zip(&short_of_it)
         .filter(|&(id, &short)| short > gu(2.0) && t.status(id) == MoveStatus::Arrived);

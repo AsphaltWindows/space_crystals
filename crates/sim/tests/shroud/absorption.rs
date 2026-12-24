@@ -76,9 +76,9 @@ fn fire_from_under_the_same_cloud_hits_in_full() {
 
 /// For a projectile, that is judged by its position at launch. Player 2's Grenadier (3) throws from under player 1's
 /// cloud at player 1's Militant (2) there and walks out of the cloud while the grenade flies: its blast hits in full,
-/// its share of 75 over its 48-su circle on the Militant's 24x24 box. A second one (4) throws from outside: its blast
-/// goes into the buffer. The thrower stands 3 su inside the cloud's edge: its grenade flies 512 su a second,
-/// so it lands before a walk of more than a few su can take the thrower out.
+/// its share of 75 over its 48-su circle on the Militant's round Silhouette. A second one (4) throws from outside: its
+/// blast goes into the buffer. The thrower stands 3 su inside the cloud's edge: its grenade flies 512 su a second, so
+/// it lands before a walk of more than a few su can take the thrower out.
 #[test]
 fn a_grenade_is_judged_by_where_it_was_thrown_from() {
     let mut t = quiet(
@@ -107,7 +107,7 @@ fn a_grenade_is_judged_by_where_it_was_thrown_from() {
         thrower.distance(Vec2::new(400.0, 400.0)) > RADIUS,
         "out of the cloud as it lands: {thrower}"
     );
-    let share = 75.0 * (576.0 / (std::f32::consts::PI * 48.0 * 48.0));
+    let share = 75.0 * (sc_sim::combat::LIGHT_INFANTRY_AREA / (std::f32::consts::PI * 48.0 * 48.0));
     let (_, attacker, damage) = hits_on(&t, 2)[0];
     assert_eq!(attacker, 3);
     assert!((damage - share).abs() < 0.01, "in full: {damage} for {share}");
@@ -129,7 +129,7 @@ fn a_grenade_is_judged_by_where_it_was_thrown_from() {
 /// Hangar, which it doesn't see, puts its 600 into the cloud through the hangar (its blast wholly on the hangar, whose
 /// centre is under the Disciple's cloud); player 1's Prayer-mobile, a WheeledVehicle with DirectionalArmor, wholly
 /// under the cloud, facing east as it spawned with the Disciple and the missile's launcher both behind it, takes its
-/// share less its FullArmor (PointArmor 0 for each 576 su² of its 88x52), times 1, not the rear's 1.25.
+/// share less its FullArmor (PointArmor 0 for each light infantry area of its 88x52), times 1, not the rear's 1.25.
 #[test]
 fn a_release_has_no_direction() {
     let hangar = 1;
@@ -167,9 +167,9 @@ fn a_release_has_no_direction() {
 }
 
 /// A lowered pop-up turret under a cloud. Player 1's pop-up Laser Turret, lowered in its Tunnel's area, takes a grenade
-/// of player 2's without a cloud, the area minimum (its underground armour, PointArmor 6 for each 576 su² of it under
-/// the blast, outweighs its share of the 75); under one, nothing at the blast, its share whole in the buffer, and the
-/// area minimum at the release.
+/// of player 2's without a cloud, the area minimum (its underground armour, PointArmor 6 for each light infantry area
+/// of it under the blast, outweighs its share of the 75); under one, nothing at the blast, its share whole in the
+/// buffer, and the area minimum at the release.
 #[test]
 fn a_lowered_turret_is_protected_and_takes_its_share() {
     let turret = 3;

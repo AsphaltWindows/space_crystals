@@ -15,8 +15,8 @@ use super::*;
 const RAPTOR_ID: ObjectId = ObjectId(3);
 const PK_ID: ObjectId = ObjectId(4);
 /// A missile's hit on a Peacekeeper wholly inside its burst: its Damage 30 over the burst's circle of π × 24² su², the
-/// Peacekeeper's 576 su² of it, less its PointArmor 1 for those 576 su² (`systems/units.md > FullArmor`).
-const HIT: f32 = 30.0 * 576.0 / (math::PI * 24.0 * 24.0) - 1.0;
+/// Peacekeeper's area of it, less its PointArmor 1 for each light infantry area (`systems/units.md > FullArmor`).
+const HIT: f32 = 30.0 * sc_sim::combat::LIGHT_INFANTRY_AREA / (math::PI * 24.0 * 24.0) - 1.0;
 /// Half the turret's 60° full arc, radians.
 const HALF_ARC: f32 = 30.0 * math::PI / 180.0;
 /// One degree, radians: `tuning::combat::Combat::facing_tolerance`.
@@ -134,29 +134,29 @@ fn chase(start: f32, run: f32) -> (TestSim, Vec<Moment>) {
 /// ahead of it, runs off 10° north of east in its strides, 1600 su in all, 355 ticks; the Raptor from rest, its target
 /// in Range and arc and running off, drives after it from the start, and brakes to a stop well inside the Range as it
 /// gets near it again (the Range less the [`MARGIN`], two ticks of its top speed of 9 su a tick); while it speeds up
-/// again the Peacekeeper slips out of Range during the reload, which cuts the next aim, so that a launch comes every 80
-/// ticks (56 of the cycle, Aiming 12, Firing 4, Cooldown 8 and Reload 32, and 24 to aim again): in ticks 39, 119, 199,
-/// 279 and 359. The Peacekeeper then stands at the end of its run, and the Raptor, at rest at 264.3 su from it,
-/// launches once a cycle, every 56 ticks: 415, 471, 527 and 583. Each missile flies about 302 su at 22.75 su a tick:
-/// while the
-/// Peacekeeper runs it closes 22.75 - 4.5 = 18.25 su a tick, 17 ticks to the burst; at rest 13 ticks. It bursts for
-/// 8.55 (30 over the burst's circle for the Peacekeeper's 576 su², less its PointArmor 1 for them), and the ninth kills
-/// it (MaxHP 75), in tick 596.
+/// again the Peacekeeper slips out of Range during the reload, which cuts the next aim, so that a launch comes 16 ticks
+/// (Aiming 12, Firing 4) after the Peacekeeper is back in Range for good, 71 to 81 ticks apart (56 of the cycle: Aiming
+/// 12, Firing 4, Cooldown 8 and Reload 32), as measured: in ticks 39, 110, 190, 271 and 351. Range is measured to the
+/// Peacekeeper's edge, a radius from its centre every way. The Peacekeeper then stands at the end of its run, and the
+/// Raptor, at rest 299.6 su from its edge, launches once a cycle, every 56 ticks: 407, 463, 519 and 575. Each missile
+/// flies about 302 su at 22.75 su a tick: while the Peacekeeper runs it closes 22.75 - 4.5 = 18.25 su a tick, 15 to 17
+/// ticks to the burst; at rest 14 ticks. It bursts for [`HIT`] (30 over the burst's circle for the round Peacekeeper's
+/// area, less its PointArmor 1 for it), and the ninth kills it (MaxHP 75), in tick 589.
 #[test]
 fn its_pursuit_braking_stops_and_starts_after_a_fleeing_peacekeeper() {
     let (t, moments) = chase(0.0, 10.0);
     let launched: Vec<Tick> = launches(&t).iter().map(|&(tick, _)| tick).collect();
     assert_eq!(
         launched,
-        [39, 119, 199, 279, 359, 415, 471, 527, 583],
-        "every 80 ticks while it chases, then 56"
+        [39, 110, 190, 271, 351, 407, 463, 519, 575],
+        "71 to 81 ticks apart while it chases, then 56"
     );
     let hits = hits_on(&t, PK_ID);
     assert_eq!(hits.len(), 9, "nine missiles: {hits:?}");
     for (&(hit, shooter, damage), launch) in hits.iter().zip(&launched) {
         assert_eq!(shooter, RAPTOR_ID);
         assert!((damage - HIT).abs() < 1e-3, "{damage}, not {HIT}");
-        // 302 to 311 su to fly at 22.75 su a tick less the running Peacekeeper's 4.5 (17 ticks), 13 at rest.
+        // About 300 su to fly at 22.75 su a tick less the running Peacekeeper's 4.5 (up to 17 ticks), 14 at rest.
         assert!(
             (13..=17).contains(&(hit - launch)),
             "hit in tick {hit}, launched in {launch}"
@@ -165,7 +165,7 @@ fn its_pursuit_braking_stops_and_starts_after_a_fleeing_peacekeeper() {
     assert_eq!(
         died(&t, PK_ID),
         Some(hits[8].0),
-        "the ninth kills it (9 × 8.55 of its 75 HP)"
+        "the ninth kills it (9 × 8.49 of its 75 HP)"
     );
     for moment in moments.iter().filter(|moment| moment.launched) {
         assert!(
@@ -205,7 +205,9 @@ fn its_pursuit_braking_stops_and_starts_after_a_fleeing_peacekeeper() {
 /// 117, 80 ticks after the first: the Peacekeeper slipped out of Range in the reload and cut the next aim (pursuit
 /// braking's stop-start is accepted: `systems/controls/command_behaviors.md > AttackingObject > Algorithm`), and it
 /// fires on the move. Then a launch every 56 ticks (Aiming 12, Firing 4, Cooldown 8, Reload 32), each with the
-/// Peacekeeper inside its Range, and nine hits kill it.
+/// Peacekeeper inside its Range, but that the Peacekeeper slips out of Range in the reload twice more: the fifth and
+/// sixth leave in ticks 302 and 373, 73 and 71 ticks after the one before, as measured. Range is measured to the
+/// Peacekeeper's edge, a radius from its centre every way. Nine hits kill it.
 #[test]
 fn its_turret_holds_its_target_while_the_hull_drives_and_turns_under_it() {
     let (t, moments) = chase(20.0, 45.0);
@@ -271,11 +273,8 @@ fn its_turret_holds_its_target_while_the_hull_drives_and_turns_under_it() {
     assert!(moments.iter().any(tracking), "{moments:#?}");
     let launched: Vec<&Moment> = moments.iter().filter(|moment| moment.launched).collect();
     assert!(launched[1].speed > 0.0, "the second on the move: {:?}", launched[1]);
-    for (i, pair) in launched.windows(2).enumerate() {
-        let apart = pair[1].tick - pair[0].tick;
-        let cycle = if i == 0 { 80 } else { 56 };
-        assert_eq!(apart, cycle, "{pair:?}");
-    }
+    let apart: Vec<Tick> = launched.windows(2).map(|pair| pair[1].tick - pair[0].tick).collect();
+    assert_eq!(apart, [80, 56, 56, 73, 71, 56, 56, 56], "{launched:?}");
     for moment in &launched {
         assert!(
             (NEAREST..=RANGE - MARGIN + 4.0 + STRIDE_AHEAD).contains(&moment.distance),

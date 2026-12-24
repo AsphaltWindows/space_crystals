@@ -1,6 +1,6 @@
 //! Unit tests of crushing ([`crushes`] as `space::blocks`'s rule 3, [`drives`], [`victims`]), without a
-//! game, on a 64 × 40 Silhouette that turns with its facing (the Hand of Heaven's) among 24 × 24 Light Infantry and a
-//! 36 × 36 Guard. The game's tests are `crates/sim/tests/crushing/`.
+//! game, on a 64 × 40 Silhouette that turns with its facing (the Hand of Heaven's) among bodies of 24 × 24 boxes, Light
+//! Infantry, and a 36 × 36 one, a Guard. The game's tests are `crates/sim/tests/crushing/`.
 
 use super::*;
 use crate::defs::{UnitBase, UnitBaseDef};
@@ -22,6 +22,7 @@ fn body(id: u32, owner: Option<PlayerId>, pos: Vec2, half: Vec2, facing: Option<
         pos,
         half: oriented.map_or(half, |o| o.bound_half()),
         oriented,
+        radius: None,
         velocity: Vec2::ZERO,
         heading: Vec2::ZERO,
         stationary: true,

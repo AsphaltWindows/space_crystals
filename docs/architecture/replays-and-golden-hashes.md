@@ -126,16 +126,16 @@ as its error.
   play `dev_skirmish` with player 1 as the Syndicate, by `testing::syndicate::skirmish`: in `syndicate_opening` (to
   2:15) its Agents gather the patch 3 GU from the crystal hatch, the Hideout, rallied on it, trains four more, the third
   of them builds a second Tunnel with the starting Supply, is ejected by it and gathers Supplies, and the first Tunnel
-  expands an Optics Lab; in `syndicate_vs_gdo` (to 4:01.1, where it ends) six Guards follow behind the Optics Lab, the
+  expands an Optics Lab; in `syndicate_vs_gdo` (to 4:04.8, where it ends) six Guards follow behind the Optics Lab, the
   Hideout's rally point cleared so that they stay in the Tunnel Network, four of them ejected by the second Tunnel to
-  hold the top of the plateau's west ramp, while player 2 plays the same Barracks line with sixteen Peacekeepers, sent
+  hold the top of the plateau's west ramp, while player 2 plays the same Barracks line with eighteen Peacekeepers, sent
   in waves of six to the Syndicate's Tunnel nearest them: Guards and Peacekeepers die, the second Tunnel falls, then the
   first, which leaves the Hideout and the Optics Lab neutral, strands the two Guards in the network and defeats player
   1; the game is over in its last tick, as the client's playback stops where a game ends. Both players' books balance
   every step, and player 1's Supplies too (`testing::syndicate::SupplyBooks`). The Cults' games play `dev_skirmish` with
   player 1 as the Cults, by `testing::cults::skirmish`: in `cults_opening` (to 2:45) its Recruits are dealt to the
   field, and the line builds a second Storage, a second Hall east of the hill (100% Effectiveness) and an Armory, and
-  trains four Militants; in `cults_vs_syndicate` (to 2:45.9, where it ends) it builds the Armory first, then a
+  trains four Militants; in `cults_vs_syndicate` (to 2:39.8, where it ends) it builds the Armory first, then a
   Gunworks,
   and trains eight Militants and three Gunners (first step) of the Recruits it has no seat for, which attack-move in a
   wave to player 2's Tunnel, while player 2 plays the Syndicate: two Agents, an Optics Lab, a Laser Turret from the
@@ -145,11 +145,12 @@ as its error.
   `cults_garrison` (to 0:40, on a test map) three Militants and a Gunner go into a Garrison through its door, and four
   Agents and two Grenadiers attack-move onto it: the four fire from the footprint, farther than either, and kill an
   Agent; the Grenadiers' blasts land on it and hurt no one inside (`during`, every tick); one brings it down, and the
-  four come out alive and unhurt and kill the other two Agents, then fall to the Grenadiers' blasts, which land on
-  all four together where the Garrison stood (a Storage keeps player 1 in the game). In `cults_altar` (to 1:03.0, on
-  a test map, debug commands on for the Cults' 100 Space Crystals) three Militants go into an Altar, which queues one
+  four come out alive and unhurt and kill the other two Agents; the Grenadiers' blasts land on all four together where
+  the Garrison stood, two Gunners fall, and the other two kill the Grenadiers (a Storage keeps player 1 in the game).
+  In `cults_altar` (to 1:03.0, on a test map, debug commands on for the Cults' 100 Space Crystals) three Militants go
+  into an Altar, which queues one
   order of each type: they come out in ticks 295, 391 and 583 with MaxHP 65, 35 and 55 at full HP (`during`), and the
-  Agents, attack-moving onto them from 0:47.5 on, outlast all three Militants (the last falls in tick 2011). In
+  Agents, attack-moving onto them from 0:47.5 on, take two Militants down and fall to them (the last in tick 1980). In
   `cults_temple`
   (to 0:28.1, on a test map, debug commands on for the research's 100 Space
   Crystals) six Recruits staff a Temple, which queues Enhanced Constitution Level 1 at tick 160 and completes it 320
@@ -209,8 +210,9 @@ as its error.
   and drives to the default rally point; at tick 1240 it is ordered to attack player 2's Deployment Center 20 grid
   units
   west, drives into range and shells it from 13.8 grid units off, beyond its own sight and the Deployment Center's,
-  which only a Recruit on Hold beside it sees: two missiles 300 ticks apart, each of 549.7 (600 less PointArmor 1 for
-  each 576 su² of the footprint the circle covers), which player 2 sees nothing of until the first lands (the reveal); in
+  which only a Recruit on Hold beside it sees: two missiles 300 ticks apart, each of 549.4 (600 less PointArmor 1 for
+  each light infantry unit's area, π × 13.5² su², of the footprint the circle covers), which player 2 sees nothing of
+  until the first lands (the reveal); in
   the tick after the second launch it is sent back to the rally point and drives off while the missile flies, which then
   brings the Deployment Center down; every hit of the game is the Hand of Heaven's on it. In `cults_prayer_mobile` (to
   1:54, on an open test map) a Prayer-mobile casts Inspire at tick 1601, its 75 energy reached, by four Recruits as

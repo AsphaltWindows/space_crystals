@@ -19,6 +19,9 @@ const P2: PlayerId = PlayerId(2);
 const PK: ObjectKind = ObjectKind::Peacekeeper;
 const SABRE: ObjectKind = ObjectKind::SabreLegionnaire;
 const RIFLE: ObjectKind = ObjectKind::RifleLegionnaire;
+/// A Peacekeeper's radius and a Legionnaire's: both are round (`systems/units.md > Unit > Silhouette`).
+const PK_RADIUS: f32 = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
+const LEGIONNAIRE_RADIUS: f32 = sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0;
 const COLONISTS: [ObjectKind; 7] = [
     ObjectKind::Drone,
     ObjectKind::Beacon,
@@ -182,7 +185,7 @@ fn each_kind_sees_with_its_sight_range() {
 fn a_sabre_legionnaire_kills_a_peacekeeper_at_contact() {
     let mut t = ScenarioBuilder::new(&flat(16, 6))
         .spawn(SABRE, Some(P1), SpawnAt::Point(Vec2::new(200.0, 192.0))) // 1
-        .spawn(PK, Some(P2), SpawnAt::Point(Vec2::new(430.0, 192.0))) // 2: a gap of 200 su
+        .spawn(PK, Some(P2), SpawnAt::Point(Vec2::new(434.0, 192.0))) // 2: a gap of 200 su
         .start();
     t.without_auto_targeting()
         .order_at(2, P1, &[ObjectId(1)], OrderKind::Attack(ObjectId(2)), false)
@@ -191,7 +194,7 @@ fn a_sabre_legionnaire_kills_a_peacekeeper_at_contact() {
     for (tick, e) in t.events() {
         if let SimEvent::Attacked { attacker, from, to, .. } = e {
             assert_eq!(*attacker, ObjectId(1));
-            let gap = Shape::rect(*from, Vec2::splat(18.0)).gap(&Shape::rect(*to, Vec2::splat(12.0)));
+            let gap = Shape::circle(*from, LEGIONNAIRE_RADIUS).gap(&Shape::circle(*to, PK_RADIUS));
             assert!((0.0..=8.0).contains(&gap), "a strike across {gap} su in tick {tick}");
             strikes += 1;
         }
@@ -254,8 +257,8 @@ fn a_sabre_legionnaire_takes_no_elevation_bonus() {
     let (high, low) = (Elevation::Level(1), Elevation::Level(0));
     assert_eq!(combat::max_range(&sabre, high, low), gu(MELEE_CONTACT_GU));
     assert_eq!(combat::max_range(&sabre, low, high), 8.0);
-    // The Sabre's west edge at 494 su.
-    let gap = |gap: f32| 512.0 - 18.0 - gap - 12.0;
+    // The Sabre's west edge a radius west of 512 su.
+    let gap = |gap: f32| 512.0 - LEGIONNAIRE_RADIUS - gap - PK_RADIUS;
     assert!(!attacks(SABRE, 512.0, gap(8.0)).is_empty(), "at contact");
     assert_eq!(
         attacks(SABRE, 512.0, gap(20.0)),
@@ -270,22 +273,28 @@ fn a_sabre_legionnaire_takes_no_elevation_bonus() {
 /// doesn't from 1 su lower (level 0); and uphill not across 200 su (3 grid units).
 #[test]
 fn a_rifle_legionnaire_fires_at_four_grid_units_with_the_elevation_modifier() {
-    assert!(!attacks(RIFLE, 400.0, 400.0 - 256.0 - 12.0).is_empty(), "level, 256 su");
+    assert!(
+        !attacks(RIFLE, 400.0, 400.0 - 256.0 - PK_RADIUS).is_empty(),
+        "level, 256 su"
+    );
     assert_eq!(
-        attacks(RIFLE, 400.0, 400.0 - 257.0 - 12.0),
+        attacks(RIFLE, 400.0, 400.0 - 257.0 - PK_RADIUS),
         [] as [Tick; 0],
         "level, 257 su"
     );
-    let below = 512.0 - 275.0 - 12.0;
+    let below = 512.0 - 275.0 - PK_RADIUS;
     assert!(!attacks(RIFLE, 512.0, below).is_empty(), "from level 1, 275 su");
     assert_eq!(attacks(RIFLE, 511.0, below), [] as [Tick; 0], "from level 0, 274 su");
     let above = 520.0;
     assert_eq!(
-        attacks(RIFLE, above - 12.0 - 200.0, above),
+        attacks(RIFLE, above - PK_RADIUS - 200.0, above),
         [] as [Tick; 0],
         "uphill, 200 su"
     );
-    assert!(!attacks(RIFLE, 400.0, 400.0 - 200.0 - 12.0).is_empty(), "level, 200 su");
+    assert!(
+        !attacks(RIFLE, 400.0, 400.0 - 200.0 - PK_RADIUS).is_empty(),
+        "level, 200 su"
+    );
 }
 
 /// `factions/colonists/units/drone.md > UnitBaseAttributes[HoverVehicle]`: it moves by DragMovement (`movement::drag`'s

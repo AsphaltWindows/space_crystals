@@ -87,8 +87,10 @@ fn target(t: &mut TestSim, tick: Tick, centre: Vec2, offset: Vec2) -> ObjectId {
 /// Gunner), 450 (none), and the Gunner's reach straight out of its side: 436 su, and not 440.
 #[test]
 fn its_occupants_fire_from_its_centre_each_with_its_own_weapon() {
-    let east = |d: f32| Vec2::new(d + 12.0, 0.0);
-    let north = |d: f32| Vec2::new(0.0, -(d + 12.0));
+    // The targets are round light infantry: their edge a radius off their centre.
+    let radius = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
+    let east = |d: f32| Vec2::new(d + radius, 0.0);
+    let north = |d: f32| Vec2::new(0.0, -(d + radius));
     let shooters = |offset: Vec2| {
         let (mut t, units, now) = loaded(&[RECRUIT, MILITANT, GUNNER, DISCIPLE]);
         let target = target(&mut t, now, START, offset);

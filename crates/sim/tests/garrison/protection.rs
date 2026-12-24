@@ -56,7 +56,7 @@ fn a_blast_over_the_garrison_hurts_no_one_inside() {
         now,
         ObjectKind::Grenadier,
         P2,
-        Vec2::new(HI.x + 3.0 * GU + 18.0, DOOR.y),
+        Vec2::new(HI.x + 3.0 * GU + sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0, DOOR.y),
     );
     t.order_at(now + 1, P2, &[grenadier], OrderKind::Attack(G1), false);
     let blasts = |t: &TestSim| {

@@ -232,9 +232,9 @@ fn engagement(spotted: bool) -> (Tick, f32) {
     );
     // The scan reads where the tick began: the Guard's centre then first lay within its acquisition reach, its unbuffed
     // SightRange less 1 grid unit (`sc_sim::testing::acquisition_reach`), of the Shadebringer ahead's west edge, on its
-    // row, the gap between them that less the Guard's half width (18 su); and the scan
+    // row, the gap between them that less the round Guard's radius; and the scan
     // reads every other tick, the Guard walking up to 7.2 su (a stride's longest step) in each.
-    let face = sc_sim::testing::acquisition_reach(ObjectKind::Guard) - 18.0;
+    let face = sc_sim::testing::acquisition_reach(ObjectKind::Guard) - sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0;
     assert!(gap <= face && gap > face - 14.5, "at the scan's reach: {gap}");
     if spotted {
         assert!(t.sim().is_visible(P1, object(&t, spotters[0])));

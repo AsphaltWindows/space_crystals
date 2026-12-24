@@ -134,8 +134,8 @@ mod tests {
     use crate::sim::Sim;
     use crate::testing::ScenarioBuilder;
 
-    const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su
-    const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su
+    const PK: ObjectKind = ObjectKind::Peacekeeper; // round, 27 su across
+    const GUARD: ObjectKind = ObjectKind::Guard; // round, 41 su across
 
     fn v(x: f32, y: f32) -> Vec2 {
         Vec2::new(x, y)
@@ -199,10 +199,10 @@ mod tests {
     /// box's centre is kept.
     #[test]
     fn outside_the_box_the_group_moves_by_one_vector() {
-        // The box bounds the silhouettes: x 88..198 (the Guard reaches 18 su east), y 82..132, its centre
-        // (143, 107); the click lies east of it.
+        // The box bounds the silhouettes: x 86.5..200.5 (the Guard reaches 20.5 su east), y 79.5..133.5, its centre
+        // (143.5, 106.5); the click lies east of it.
         let units = [(PK, v(100.0, 100.0)), (GUARD, v(180.0, 100.0)), (PK, v(130.0, 120.0))];
-        let shift = v(400.0, 250.0) - v(143.0, 107.0);
+        let shift = v(400.0, 250.0) - v(143.5, 106.5);
         assert_eq!(
             destinations(OPEN, &units, v(400.0, 250.0)),
             units.map(|(_, at)| Some(at + shift))
@@ -213,29 +213,29 @@ mod tests {
     /// goes to the click. The box bounds the units' silhouettes.
     #[test]
     fn inside_the_box_everyone_goes_to_the_click() {
-        // The box is x 88..192, y 88..172.
+        // The box is x 86.5..193.5, y 86.5..173.5.
         let units = [(PK, v(100.0, 100.0)), (PK, v(180.0, 100.0)), (PK, v(130.0, 160.0))];
         for click in [
             v(140.0, 130.0),
             v(100.0, 100.0),
             v(180.0, 160.0),
-            v(88.0, 88.0),
-            v(192.0, 172.0),
+            v(86.5, 86.5),
+            v(193.5, 173.5),
         ] {
             assert_eq!(destinations(OPEN, &units, click), [None; 3], "{click}");
         }
-        for click in [v(193.0, 130.0), v(140.0, 87.0)] {
+        for click in [v(194.0, 130.0), v(140.0, 86.0)] {
             assert!(destinations(OPEN, &units, click).iter().all(Option::is_some), "{click}");
         }
-        // A straight line of units has a real box, as high as the units: x 88..192, y 188..212. A click on a
+        // A straight line of units has a real box, as high as the units: x 86.5..193.5, y 186.5..213.5. A click on a
         // unit or between two of them is inside; one just above or below the line is outside.
         let line = [(PK, v(100.0, 200.0)), (PK, v(140.0, 200.0)), (PK, v(180.0, 200.0))];
-        for click in [v(150.0, 200.0), v(120.0, 209.0), v(160.0, 190.0), v(140.0, 212.0)] {
+        for click in [v(150.0, 200.0), v(120.0, 209.0), v(160.0, 190.0), v(140.0, 213.5)] {
             assert_eq!(destinations(OPEN, &line, click), [None; 3], "{click}");
         }
         assert_eq!(
-            destinations(OPEN, &line, v(150.0, 213.0)),
-            line.map(|(_, at)| Some(at + v(10.0, 13.0)))
+            destinations(OPEN, &line, v(150.0, 214.0)),
+            line.map(|(_, at)| Some(at + v(10.0, 14.0)))
         );
     }
 
@@ -249,13 +249,13 @@ mod tests {
     #[test]
     fn the_maps_edge_clamps_a_destination() {
         // A line 160 su long, its centre (180, 300). Clicked 16 su from the east edge, its east half would leave the
-        // map: the Guard (half 18) stops at x 494, the last Peacekeeper (half 12) at x 500.
+        // map: the Guard (radius 20.5) stops at x 491.5, the last Peacekeeper (radius 13.5) at x 498.5.
         let units = [(PK, v(100.0, 300.0)), (GUARD, v(180.0, 300.0)), (PK, v(260.0, 300.0))];
         let ends = destinations(OPEN, &units, v(496.0, 40.0));
-        assert_eq!(ends, [Some(v(416.0, 40.0)), Some(v(494.0, 40.0)), Some(v(500.0, 40.0))]);
-        // Near the north-west corner.
+        assert_eq!(ends, [Some(v(416.0, 40.0)), Some(v(491.5, 40.0)), Some(v(498.5, 40.0))]);
+        // Near the north-west corner, where the Guard is held off both edges.
         let ends = destinations(OPEN, &units, v(20.0, 20.0));
-        assert_eq!(ends, [Some(v(12.0, 20.0)), Some(v(20.0, 20.0)), Some(v(100.0, 20.0))]);
+        assert_eq!(ends, [Some(v(13.5, 20.0)), Some(v(20.5, 20.5)), Some(v(100.0, 20.0))]);
     }
 
     /// A destination on ground the unit can't stand on, or cut off from it, moves to the
@@ -276,9 +276,9 @@ mod tests {
         let units = [(PK, v(160.0, 128.0)), (PK, v(224.0, 288.0)), (PK, v(32.0, 160.0))];
         let ends = destinations(map, &units, v(320.0, 208.0));
         // (352, 128) is on the cliff, 32 su from its west edge: the Peacekeeper stands against that edge.
-        assert_eq!(ends[0], Some(v(308.0, 128.0)));
+        assert_eq!(ends[0], Some(v(306.5, 128.0)));
         // (416, 288) is on the island, another component: the nearest shore is west of the pond.
-        assert_eq!(ends[1], Some(v(308.0, 288.0)));
+        assert_eq!(ends[1], Some(v(306.5, 288.0)));
         // (224, 160) is open ground: it stays.
         assert_eq!(ends[2], Some(v(224.0, 160.0)));
     }
@@ -328,8 +328,8 @@ mod tests {
     /// stands.
     #[test]
     fn a_queued_order_builds_the_box_where_the_earlier_orders_leave_the_units() {
-        // A line on y 300, its box x 88..272, y 282..318 (the Guard's), its centre (180, 300); sent 200 su north
-        // by one group order: the first unit is on its way, the second's order waits, the third stops after it.
+        // A line on y 300, its box x 86.5..273.5, y 279.5..320.5 (the Guard's), its centre (180, 300); sent 200 su
+        // north by one group order: the first unit is on its way, the second's order waits, the third stops after it.
         let line = [(PK, v(100.0, 300.0)), (GUARD, v(180.0, 300.0)), (PK, v(260.0, 300.0))];
         let (sim, mut objects) = group(OPEN, &line);
         let north = |i: usize| {
@@ -355,11 +355,11 @@ mod tests {
         let back = v(180.0, 300.0);
         assert_eq!(slots(&objects, back, false), [None; 3]);
         assert_eq!(slots(&objects, back, true), line.map(|(_, at)| Some(at)));
-        // Queued, a click inside the planned box converges: the box is x 88..272, y 82..118.
+        // Queued, a click inside the planned box converges: the box is x 86.5..273.5, y 79.5..120.5.
         assert_eq!(slots(&objects, v(250.0, 110.0), true), [None; 3]);
 
         // The third unit attacks an enemy after its move: where it will be is unknown, so it counts where it
-        // stands, and the box (x 88..272, y 82..312) holds the click.
+        // stands, and the box (x 86.5..273.5, y 79.5..313.5) holds the click.
         let attack = order(OrderKind::Attack(ObjectId(99)), None);
         objects.get_mut(&ids[2]).unwrap().orders = Some(orders(Some(north(2)), vec![attack]));
         assert_eq!(slots(&objects, back, true), [None; 3]);

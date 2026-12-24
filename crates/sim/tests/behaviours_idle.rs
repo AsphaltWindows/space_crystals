@@ -3,6 +3,7 @@
 //! returns to where it stood; a unit on Hold Position attacks what its weapon reaches and never moves; a unit on a
 //! Move doesn't engage; nobody picks its own side or nobody's units.
 
+use sc_sim::defs::HEAVY_INFANTRY_DIAMETER;
 use sc_sim::orders::Auto;
 use sc_sim::testing::{ScenarioBuilder, TestSim, at_reach};
 const IDLE_LEASH_GU: f32 = sc_sim::tuning::orders::BUILTIN.idle_leash_gu;
@@ -13,8 +14,8 @@ use sc_sim::{
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su per frame, Range 3, Sight 7
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 4.5 su per frame, Range 4, Sight 7
+const PK: ObjectKind = ObjectKind::Peacekeeper; // round, 4.5 su per frame, Range 3, Sight 7
+const GUARD: ObjectKind = ObjectKind::Guard; // round, 4.5 su per frame, Range 4, Sight 7
 
 const GUARD_HALF: f32 = 18.0; // half a Guard's Silhouette, su
 const PK_HALF: f32 = 12.0; // half a Peacekeeper's Silhouette, su
@@ -165,7 +166,7 @@ fn an_idle_unit_chases_within_its_leash_and_returns() {
     assert_eq!(auto(&t, 1), Auto::default());
 }
 
-/// `> Active during Idle`: An Agent (36 × 36 su, 6 su per tick) outruns the idle Guard that goes for it: once it is out
+/// `> Active during Idle`: An Agent (round, 6 su per tick) outruns the idle Guard that goes for it: once it is out
 /// of the Guard's reach the Guard stops where it is, and doesn't walk back.
 #[test]
 fn a_target_that_leaves_sight_leaves_the_idle_unit_where_it_is() {
@@ -440,7 +441,7 @@ fn an_engaged_unit_keeps_its_target_when_another_enemy_hits_it() {
     let origin = v(600.0, 500.0);
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, GUARD, P1, origin)
-        .spawn_unit_at(1, GUARD, P2, origin + v(18.0 + 100.0 + 18.0, 0.0))
+        .spawn_unit_at(1, GUARD, P2, origin + v(HEAVY_INFANTRY_DIAMETER + 100.0, 0.0))
         .spawn_unit_at(
             1,
             ObjectKind::Rocketman,

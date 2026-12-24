@@ -360,13 +360,13 @@ fn a_flying_aircraft_dodges_a_torpedo() {
 }
 
 /// At a ground unit it fires a torpedo that doesn't home, to where the target stood, and blasts a 48 su radius: a
-/// unit 40 su from the impact is hit, one 60 su is not.
+/// unit 40 su from the impact is hit, one 63 su off, its edge outside the circle, is not.
 #[test]
 fn a_torpedo_blasts_48_su_round_where_it_lands() {
     let mut t = field()
         .spawn(Disciple, Some(P2), east(5.0, 0.0))
         .spawn(Disciple, Some(P2), east(5.0, 40.0))
-        .spawn(Disciple, Some(P2), east(5.0, -60.0))
+        .spawn(Disciple, Some(P2), east(5.0, -63.0))
         .start();
     t.order_at(1, P1, &[WARDEN], OrderKind::Hold, false);
     t.order_at(2, P1, &[WARDEN], OrderKind::Attack(id(2)), false);
@@ -382,7 +382,7 @@ fn a_torpedo_blasts_48_su_round_where_it_lands() {
     assert!(at.distance(torpedo.to) < 1.0);
     let hits: Vec<ObjectId> = hit_ids(&t).iter().filter(|h| h.0 == tick).map(|h| h.1).collect();
     assert!(hits.contains(&id(2)) && hits.contains(&id(3)), "{hits:?}");
-    assert!(!hits.contains(&id(4)), "60 su off is outside the blast: {hits:?}");
+    assert!(!hits.contains(&id(4)), "63 su off is outside the blast: {hits:?}");
 }
 
 /// The torpedo does not home: a ground unit that drives off while it flies is not in the blast.

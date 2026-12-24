@@ -100,7 +100,8 @@ fn a_drag_beyond_the_allowance_does_nothing() {
 fn without_targeting_the_normal_threshold_holds() {
     let mut app = game();
     click(&mut app, at(1), &[]);
-    let west = at(3) - Vec2::new(24.0, 0.0);
+    // 6 su west of the round Guard's edge.
+    let west = at(3) - Vec2::new(sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0 + 6.0, 0.0);
     input(&mut app).cursor = Some(screen_at(&app, west));
     app.update();
     assert_eq!(app.world().resource::<PointerLook>().hovered, None, "the ground");

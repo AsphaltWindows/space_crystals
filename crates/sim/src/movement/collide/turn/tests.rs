@@ -28,6 +28,7 @@ fn body(id: u32, pos: Vec2, half: Vec2, facing: Option<f32>) -> Body {
         pos,
         half: oriented.map_or(half, |o| o.bound_half()),
         oriented,
+        radius: None,
         velocity: Vec2::ZERO,
         heading: Vec2::ZERO,
         stationary: id != 1,
@@ -43,7 +44,7 @@ fn body(id: u32, pos: Vec2, half: Vec2, facing: Option<f32>) -> Body {
     }
 }
 
-/// An idle Guard, 36 × 36, at `pos`.
+/// An idle Guard-sized body, a 36 × 36 box, at `pos`.
 fn guard(id: u32, pos: Vec2) -> Body {
     body(id, pos, Vec2::splat(18.0), None)
 }
@@ -320,13 +321,17 @@ fn in_a_game_a_turn_beside_a_wall_stops_at_contact() {
     assert_eq!(cut, 2);
 }
 
-/// The gap in a game: two of player 2's Guards on Hold 48 su apart. Sent east through the gap, the unit
-/// is pointed through it, 40 su across, and drives through at full speed, never held up. Standing in the gap and sent
-/// north, it can't turn across it: its turn is cut where its long sides meet the Guards' corners, at 11.3°, and it
-/// never lies more across the gap while it is in it. It scrapes out along the Guards and gets there.
+/// The gap in a game: two of player 2's Guards on Hold 48 su apart, each given a 36 su square Silhouette for the
+/// geometry's numbers (its corners). Sent east through the gap, the unit is pointed through it, 40 su across, and
+/// drives through at full speed, never held up. Standing in the gap and sent north, it can't turn across it: its turn
+/// is cut where its long sides meet the Guards' corners, at 11.3°, and it never lies more across the gap while it is in
+/// it. It scrapes out along the Guards and gets there.
 #[test]
 fn in_a_game_a_long_unit_passes_a_48_su_gap_pointed_through_it_and_cant_turn_across_it() {
     let _def = turning_seeker();
+    let mut square = ObjectKind::Guard.def().clone();
+    square.footprint = Footprint::Silhouette { w: 36.0, h: 36.0 };
+    let _guard = TestDef::set(square);
     let game = |at: Vec2| {
         let mut t = ScenarioBuilder::new(&format!("{}\n", ".".repeat(24)).repeat(16))
             .spawn(ObjectKind::Seeker, Some(P1), SpawnAt::Point(at))

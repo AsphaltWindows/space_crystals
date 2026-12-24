@@ -94,11 +94,11 @@ fn two_units_that_come_to_overlap_break_i1() {
         "a Peacekeeper on an idle Drone"
     );
     assert!(
-        breaks_i1(&checker, sim, 5, pos(sim, 6) + Vec2::new(29.0, 0.0)),
+        breaks_i1(&checker, sim, 5, pos(sim, 6) + Vec2::new(30.5, 0.0)),
         "by one space unit"
     );
-    // Touching is free, as ever.
-    assert!(!breaks_i1(&checker, sim, 5, pos(sim, 6) + Vec2::new(30.0, 0.0)));
+    // Touching is free, as ever: the Drone's half width and the round Peacekeeper's radius apart.
+    assert!(!breaks_i1(&checker, sim, 5, pos(sim, 6) + Vec2::new(31.5, 0.0)));
 }
 
 /// Exception 1 is for **two gathering Drones**. A unit that isn't one may not overlap one that is: not an idle

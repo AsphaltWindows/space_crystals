@@ -237,7 +237,9 @@ Agents at 1 to 6 GU, and 6.00, 11.33, 11.83, 12.17, 12.50 and 12.50 with 4.
 The design's Verification, that 3 Agents at 3 GU reach about 12.5 SC/s, at 4 GU about 11.3, and that 4 Agents at 6 GU
 saturate: 12.17 (−2.7%), 11.33 and 12.50 (re-measured; the table had been left behind, and the design moves none of it).
 
-- **Trips** are shorter than the table's, which walks the whole distance both ways. The Agent's own 36 su and the two 8 su reaches come off. So the Agents' incomes run above the table, and the saturating counts below it.
+- **Trips** are shorter than the table's, which walks the whole distance both ways. The Agent's own 41 su and its
+  reaches (8 su to mine, 9 to unload) come off. So the Agents' incomes run above the table, and the saturating counts
+  below it.
 - **3 Agents at 3 GU** fall short of the hatch's ceiling although their trips (176 ticks) are shorter than three
   drop-offs (192). Near the hatch they get in each other's way, and the hatch stands free at times while a loaded Agent
   finds its way past the others. (Before the Agent rule changed that cost more, 10.67: an Agent whose leg ended behind

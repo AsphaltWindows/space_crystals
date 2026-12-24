@@ -6,7 +6,7 @@ use sc_sim::{
     DebugCommand, ObjectId, ObjectKind, OrderKind, PlayerId, ProductionCommand, Rng, Rotation, Sim, Target, Vec2,
 };
 
-use super::doors::{OUTSIDE, exit_of, produced, queue, rally, run_checked, step_checked, waiting};
+use super::doors::{INSIDE, OUTSIDE, RADIUS, exit_of, produced, queue, rally, run_checked, step_checked, waiting};
 use super::{BARRACKS, P1, P2, PK, at, base, flat, production, tile};
 
 /// Place a building flush against side B: the first unit appears in the doorway and stays there. The next unit waits,
@@ -21,7 +21,7 @@ fn a_building_against_the_exit_side_stalls_production_until_it_is_gone() {
     run_checked(&mut t, 224);
     let (_, first) = produced(&t)[0];
     let inside = t.pos(first.0);
-    assert_eq!(inside, Vec2::new(692.0, 320.0), "in the doorway, fully inside");
+    assert_eq!(inside, INSIDE, "in the doorway, fully inside");
     run_checked(&mut t, 1000);
     assert_eq!(
         (t.pos(first.0), exit_of(t.sim(), first)),
@@ -100,7 +100,7 @@ fn a_finished_unit_waiting_inside_is_refunded_with_the_queue() {
     assert_eq!(t.sim().unit_control(P1), 1);
     // The unit that stood in the doorway is an ordinary unit on open ground now.
     let o = t.sim().object(first).unwrap();
-    assert_eq!((o.pos, exit_of(t.sim(), first)), (Vec2::new(692.0, 320.0), None));
+    assert_eq!((o.pos, exit_of(t.sim(), first)), (INSIDE, None));
     assert_eq!(dangling_references(t.sim()), []);
     t.order_at(
         591,
@@ -118,9 +118,9 @@ fn a_finished_unit_waiting_inside_is_refunded_with_the_queue() {
 #[test]
 fn a_wall_of_units_stalls_production_until_it_moves_away() {
     let mut builder = base();
-    // Six Peacekeepers flush against side B, covering y 248..392, more than the side.
+    // Six Peacekeepers flush against side B side by side, one level with the doorway, covering more than the side.
     for i in 0..6 {
-        builder = builder.spawn(PK, Some(P1), at(716.0, 260.0 + 24.0 * i as f32));
+        builder = builder.spawn(PK, Some(P1), at(OUTSIDE.x, OUTSIDE.y + 2.0 * RADIUS * (i as f32 - 3.0)));
     }
     let mut t = builder.start();
     let wall: Vec<ObjectId> = (3..9).map(ObjectId).collect();
@@ -131,14 +131,10 @@ fn a_wall_of_units_stalls_production_until_it_moves_away() {
     assert_eq!(made.len(), 1);
     let first = made[0].1;
     assert_eq!(exit_of(t.sim(), first), Some(BARRACKS));
-    assert_eq!(
-        t.pos(first.0),
-        Vec2::new(692.0, 320.0),
-        "fully inside, against the units in front"
-    );
+    assert_eq!(t.pos(first.0), INSIDE, "fully inside, against the units in front");
     assert!(waiting(t.sim(), BARRACKS), "the second unit is finished and held");
     for unit in &wall {
-        assert_eq!(t.pos(unit.0).x, 716.0, "units on Hold don't step aside");
+        assert_eq!(t.pos(unit.0).x, OUTSIDE.x, "units on Hold don't step aside");
     }
     // A blocked doorway pauses production deterministically.
     let replayed = t.replay().run();
@@ -164,8 +160,8 @@ fn a_wall_of_units_stalls_production_until_it_moves_away() {
 #[test]
 fn a_save_in_the_middle_of_an_exit_plays_on_alike() {
     let mut t = base()
-        .spawn(PK, Some(P1), at(716.0, 320.0))
-        .spawn(PK, Some(P1), at(716.0, 344.0))
+        .spawn(PK, Some(P1), at(OUTSIDE.x, OUTSIDE.y))
+        .spawn(PK, Some(P1), at(OUTSIDE.x, OUTSIDE.y + 2.0 * RADIUS))
         .start();
     queue(&mut t, BARRACKS, 4);
     rally(&mut t, 400, BARRACKS, Vec2::new(1200.0, 900.0));

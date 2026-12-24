@@ -129,8 +129,8 @@ fn home(sim: &Sim, n: ObjectId, tower: ObjectId) {
 /// chopper; its chopper waits on it, takes off in time to touch down on the station in the tick after each delivery
 /// came, takes the 4 and drops them off at home. The second chopper attaches to Tower B at [`ATTACH`] (a right-click
 /// there, carrying nothing), which is scheduled on the near station: it flies there at once for the 1 the Agent hasn't
-/// claimed (the Agent, at 192 su/s, delivers 1 every 524 ticks from tick 432, and has 3 of the station's 4 by tick
-/// 1480), and for the next delivery once the station has been empty for its interval, waiting over it for the
+/// claimed (the Agent, at 192 su/s, delivers 1 every 524 ticks from tick 429, and has 3 of the station's 4 by tick
+/// 1477), and for the next delivery once the station has been empty for its interval, waiting over it for the
 /// delivery, of which the Agent claims 1. At [`OPERATOR_AT`] the Barracks trains a Drone Operator with a Supply the
 /// runs brought.
 pub(crate) fn gdo_supplies() -> Game {
@@ -257,7 +257,7 @@ pub(crate) fn gdo_supplies() -> Game {
                 let arrivals = [(far_every, FAR), (emptied + near_every - 1, NEAR), (2 * far_every, FAR)];
                 assert_eq!(seen.arrivals, arrivals);
                 // Each load is taken in the tick after its delivery came, bar the second chopper's first (the 1
-                // already there: the Agent's three trips, 432, 956 and 1480, took 3 of the station's 4).
+                // already there: the Agent's three trips, 429, 953 and 1477, took 3 of the station's 4).
                 let loads = [
                     (emptied, SECOND, 1),
                     (far_every + 1, FIRST, 4),
@@ -288,9 +288,9 @@ pub(crate) fn gdo_supplies() -> Game {
                     assert!(down || took, "the landing in tick {tick}: down 32 frames on");
                 }
                 let paid = [
-                    (432, AGENT, TUNNEL, 1),
-                    (956, AGENT, TUNNEL, 1),
-                    (1480, AGENT, TUNNEL, 1),
+                    (429, AGENT, TUNNEL, 1),
+                    (953, AGENT, TUNNEL, 1),
+                    (1477, AGENT, TUNNEL, 1),
                     (2066, SECOND, TOWER_B, 1),
                     (2528, FIRST, TOWER_A, 4),
                     (3576, AGENT, TUNNEL, 1),

@@ -124,7 +124,6 @@ const PEACEKEEPER_UNIT: UnitDef = UnitDef {
 
 #[cfg(test)]
 mod tests {
-    use glam::Vec2;
 
     use super::*;
 
@@ -132,7 +131,7 @@ mod tests {
     #[test]
     fn the_peacekeeper_follows_the_design() {
         let peacekeeper = ObjectKind::Peacekeeper.def();
-        assert_eq!(peacekeeper.silhouette(), Some(Vec2::new(24.0, 24.0)));
+        assert_eq!(peacekeeper.radius(), Some(13.5));
         assert_eq!(peacekeeper.max_hp, Some(75.0));
         let one = Armor { point: 1.0 };
         assert_eq!(peacekeeper.armor, one, "PointArmor - 1");

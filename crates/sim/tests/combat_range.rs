@@ -15,6 +15,9 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const ATTACKER: ObjectId = ObjectId(1);
 const TARGET: ObjectId = ObjectId(2);
+/// A Guard's and a Peacekeeper's radii: infantry are round (`systems/units.md > Unit > Silhouette`).
+const GUARD_RADIUS: f32 = sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0;
+const PK_RADIUS: f32 = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
 
 /// 12 × 3 tiles. Level 0 up to x = 448 su; tile 7 ramps from 0 to 1 eastwards, so the height reaches level 1
 /// exactly at x = 512, one level per 64 su; level 1 from there on.
@@ -60,12 +63,12 @@ fn can_attack_now(t: &TestSim) -> bool {
 }
 
 /// Range runs from the attacker's centre to the target's shape. A Peacekeeper (Range 3 grid units, 192 su) reaches a
-/// Guard (36 su wide) whose edge is exactly 192 su from its centre, and not 1 su further.
+/// Guard (round) whose edge is exactly 192 su from its centre, and not 1 su further.
 #[test]
 fn range_runs_from_the_attackers_centre_to_the_targets_edge() {
     let flat = RAMP.split("\n\n").next().unwrap();
     let pk = (ObjectKind::Peacekeeper, Vec2::new(100.0, 96.0));
-    let guard_at = |reach: f32| (ObjectKind::Guard, Vec2::new(100.0 + reach + 18.0, 96.0));
+    let guard_at = |reach: f32| (ObjectKind::Guard, Vec2::new(100.0 + reach + GUARD_RADIUS, 96.0));
     // The Guard on Hold fires back (Range 4), which changes nothing here.
     let (t, ticks) = attacks(flat, pk, guard_at(192.0));
     assert!(can_attack_now(&t));
@@ -73,21 +76,21 @@ fn range_runs_from_the_attackers_centre_to_the_targets_edge() {
     let (t, ticks) = attacks(flat, pk, guard_at(193.0));
     assert!(!can_attack_now(&t));
     assert_eq!(ticks, [] as [Tick; 0]);
-    // Diagonally, to the Guard's nearest corner: 3-4-5.
+    // Diagonally, to the Guard's nearest point: 3-4-5.
     let shape = |(kind, at): (ObjectKind, Vec2)| Shape::silhouette(kind, at, 0.0);
-    let diagonal = (ObjectKind::Guard, pk.1 + Vec2::new(115.2 + 18.0, 153.6 + 18.0));
+    let diagonal = (ObjectKind::Guard, pk.1 + Vec2::new(0.6, 0.8) * (192.0 + GUARD_RADIUS));
     assert!((shape(pk).range_to(&shape(diagonal)) - 192.0).abs() < 1e-3);
 }
 
-/// An attacker's own size doesn't change its range, which runs from its centre: the wide Guard (Range 4, 36 su) starts
-/// firing when the target's edge comes within 256 su of its centre, as the narrow Peacekeeper (Range 3, 24 su) does
+/// An attacker's own size doesn't change its range, which runs from its centre: the wide Guard (Range 4) starts
+/// firing when the target's edge comes within 256 su of its centre, as the narrower Peacekeeper (Range 3) does
 /// at 192 su (above). (The Guard aims for 3 ticks: its first hit lands in tick 6.)
 #[test]
 fn an_attackers_own_size_doesnt_change_its_range() {
     let flat = RAMP.split("\n\n").next().unwrap();
     // The Guard attacks; the Peacekeeper on Hold doesn't reach it (Range 3).
     let guard = (ObjectKind::Guard, Vec2::new(100.0, 96.0));
-    let pk_at = |reach: f32| (ObjectKind::Peacekeeper, Vec2::new(100.0 + reach + 12.0, 96.0));
+    let pk_at = |reach: f32| (ObjectKind::Peacekeeper, Vec2::new(100.0 + reach + PK_RADIUS, 96.0));
     let (_, ticks) = attacks(flat, guard, pk_at(256.0));
     assert_eq!(ticks, [6], "Range 4 from its centre");
     let (_, ticks) = attacks(flat, guard, pk_at(257.0));
@@ -145,7 +148,7 @@ fn target_domain() {
 /// level; it fires back while the Peacekeeper is on level 0, which changes nothing here.)
 #[test]
 fn higher_ground_adds_one_grid_unit_from_the_exact_level() {
-    let guard = (ObjectKind::Guard, Vec2::new(512.0 - 224.0 - 18.0, 96.0));
+    let guard = (ObjectKind::Guard, Vec2::new(512.0 - 224.0 - GUARD_RADIUS, 96.0));
     let at = |x: f32| (ObjectKind::Peacekeeper, Vec2::new(x, 96.0));
     let (t, ticks) = attacks(RAMP, at(511.0), guard);
     assert_eq!(t.sim().map().elevation_level(Vec2::new(511.0, 96.0)), 0);
@@ -163,7 +166,7 @@ fn higher_ground_adds_one_grid_unit_from_the_exact_level() {
 /// lands after its Aim of 3 ticks.)
 #[test]
 fn lower_ground_takes_one_grid_unit_off_from_the_exact_level() {
-    let guard = (ObjectKind::Guard, Vec2::new(512.0 - 12.0 - 224.0, 96.0));
+    let guard = (ObjectKind::Guard, Vec2::new(512.0 - PK_RADIUS - 224.0, 96.0));
     let at = |x: f32| (ObjectKind::Peacekeeper, Vec2::new(x, 96.0));
     let (_, ticks) = attacks(RAMP, guard, at(511.0));
     assert_eq!(ticks, [6], "equal levels: 4 grid units");

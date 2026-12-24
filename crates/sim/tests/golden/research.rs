@@ -20,9 +20,9 @@ const PEACEKEEPER: ObjectId = ObjectId(8);
 /// Both researches take 1920 frames (`factions/gdo/structures/arsenal.md > Research > Costs`,
 /// `factions/gdo/structures/career_campus.md > Research`); this tick is past
 /// them, and the second pair of Disciples and the Raise come in it.
-/// A light infantry unit's 576 su² as a share of the Raptor's burst, a circle of π × 24² su²: the Raptor's hit on one
-/// is its Damage times this (`systems/combat.md > AoEDamage`).
-const LIGHT_SHARE: f32 = 576.0 / (std::f32::consts::PI * 24.0 * 24.0);
+/// A light infantry unit's area (its round Silhouette's) as a share of the Raptor's burst, a circle of π × 24² su²:
+/// the Raptor's hit on one wholly inside it is its Damage times this (`systems/combat.md > AoEDamage`).
+const LIGHT_SHARE: f32 = sc_sim::combat::LIGHT_INFANTRY_AREA / (std::f32::consts::PI * 24.0 * 24.0);
 const LATER: Tick = secs(62.5);
 const END: Tick = secs(75.0);
 

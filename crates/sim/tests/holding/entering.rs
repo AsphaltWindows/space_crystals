@@ -42,7 +42,7 @@ fn ten_recruits_file_in_one_after_another() {
     assert!(ticks[0] <= 2 + 100, "the first after its walk: {ticks:?}");
     let gaps: Vec<Tick> = ticks.windows(2).map(|w| w[1] - w[0]).collect();
     println!("in in ticks {ticks:?} (gaps {gaps:?})");
-    // A single file of Recruits (24 su, 4.5 su a tick) goes in at best one every 5.3 ticks: on average no
+    // A single file of Recruits (27 su across, 4.5 su a tick) goes in at best one every 6 ticks: on average no
     // slower than one every 8, and no Recruit held up for more than a second.
     assert!(ticks[9] - ticks[0] <= 9 * 16, "one after another: {gaps:?}");
     assert!(gaps.iter().all(|&gap| gap <= 32), "no jam: {gaps:?}");
@@ -251,21 +251,21 @@ fn pocket_map() -> String {
 
 /// Units walk to the doorway (`core/entities.md > Entrance and exit (production and research buildings)`) and go in
 /// there, at the doorway in the middle of side B (x = 960, y = 704), not anywhere along the side. A Recruit pressed
-/// against the north end of side B (its box 3 su off it, y 640..664) and walled in there, by Mountain to the north and
-/// the east and by a row of its owner's Recruits on Hold to the south (which never yield, `systems/units.md > Ground
-/// Collision > Who yields`), never goes in: its Enter ends, if it does, for want of a way to the doorway, not of room.
-/// Once the row has gone, it walks to the doorway and goes in there, its box within the 8 su of the entry spot
+/// against the north end of side B (3 su off it, y 640..667) and walled in there, by Mountain to the north and the east
+/// and by a row of its owner's Recruits on Hold to the south (which never yield, `systems/units.md > Ground Collision >
+/// Who yields`), never goes in: its Enter ends, if it does, for want of a way to the doorway, not of room. Once the row
+/// has gone, it walks to the doorway and goes in there, its box within the 8 su of the entry spot
 /// (`network::EntryPath::reached`).
 #[test]
 fn a_recruit_goes_in_only_by_the_doorway_in_the_middle_of_side_b() {
     let mut t = cults(&pocket_map()).spawn(ARMORY, Some(P1), tile(12, 10)).start();
     t.without_auto_targeting();
     let walker = id(next_id(&t));
-    t.spawn_unit_at(1, RECRUIT, P1, Vec2::new(975.0, 652.0));
-    // The row's boxes, touching, from 1 su off side B to 7 su short of the Mountain at x = 1088, y 666..690.
-    let row: Vec<ObjectId> = (0..5).map(|i| id(walker.0 + 1 + i)).collect();
-    for i in 0..5 {
-        t.spawn_unit_at(1, RECRUIT, P1, Vec2::new(973.0 + 24.0 * i as f32, 678.0));
+    t.spawn_unit_at(1, RECRUIT, P1, Vec2::new(976.5, 653.5));
+    // The row, touching, from 1 su off side B to 19 su short of the Mountain at x = 1088, y 669..696.
+    let row: Vec<ObjectId> = (0..4).map(|i| id(walker.0 + 1 + i)).collect();
+    for i in 0..4 {
+        t.spawn_unit_at(1, RECRUIT, P1, Vec2::new(974.5 + 27.0 * i as f32, 682.5));
     }
     t.order_at(2, P1, &row, OrderKind::Hold, false);
     t.at(2, P1, enter(&[walker], A1));
@@ -273,8 +273,9 @@ fn a_recruit_goes_in_only_by_the_doorway_in_the_middle_of_side_b() {
     for _ in 0..600 {
         step_checked(&mut t);
         let pos = t.sim().object(walker).expect("never in").pos;
+        // North of the row: at the most, resting between two of its round Recruits, √3 radii north of their centres.
         assert!(
-            pos.x - HALF.x >= 960.0 && pos.y + HALF.y <= 666.0,
+            pos.x - HALF.x >= 960.0 && pos.y <= 682.5 - 3f32.sqrt() * HALF.y + 1e-3,
             "in the pocket: {pos}"
         );
     }

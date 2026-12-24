@@ -133,14 +133,14 @@ fn the_leash_ring_runs_where_the_drone_meets_its_leash() {
     let ring = leash::ring(sim, held, 1.0, &TechEffects::NONE).expect("a leash");
     assert_eq!(ring.first(), ring.last(), "closed");
     let centre = sim.object(ObjectId(1)).expect("the operator").pos;
-    let half = sim
+    let radius = sim
         .object(ObjectId(4))
         .expect("out")
         .kind
         .def()
-        .half_extents()
-        .expect("a square");
-    let gap = |p: Vec2| ((p - centre).abs() - half).max(Vec2::ZERO).length();
+        .radius()
+        .expect("round");
+    let gap = |p: Vec2| p.distance(centre) - radius;
     for &p in &ring {
         assert!((gap(p) - 512.0).abs() < 0.01, "{p}: {}", gap(p));
     }
@@ -174,14 +174,14 @@ fn the_leash_ring_follows_a_researched_leash() {
     };
     let ring = leash::ring(sim, held, 1.0, &effects).expect("a leash");
     let centre = sim.object(ObjectId(1)).expect("the operator").pos;
-    let half = sim
+    let radius = sim
         .object(ObjectId(4))
         .expect("out")
         .kind
         .def()
-        .half_extents()
-        .expect("a square");
-    let gap = |p: Vec2| ((p - centre).abs() - half).max(Vec2::ZERO).length();
+        .radius()
+        .expect("round");
+    let gap = |p: Vec2| p.distance(centre) - radius;
     for &p in &ring {
         assert!((gap(p) - 640.0).abs() < 0.01, "{p}: {}", gap(p));
     }

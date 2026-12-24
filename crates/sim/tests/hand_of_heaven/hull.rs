@@ -439,7 +439,7 @@ fn beside(kind: ObjectKind, player: PlayerId) -> TestSim {
         .spawn(ObjectKind::Junkyard, Some(P2), tile(9, 15))
         .spawn(ObjectKind::Recruit, Some(P1), point(centre(14, 16)))
         .spawn(ObjectKind::Storage, Some(P2), tile(20, 1))
-        .spawn(kind, Some(player), point(at + Vec2::new(20.0, 33.0)))
+        .spawn(kind, Some(player), point(at + Vec2::new(20.0, 34.5)))
         .start();
     t.without_auto_targeting();
     order(&mut t, 1, P1, &[1], OrderKind::Attack(id(2)));
@@ -473,17 +473,19 @@ fn turning_its_hull_to_aim_it_crushes_an_enemy_infantryman_its_hull_swings_into(
 /// No friendly crushing (`systems/units.md > UnitCollision > Crushing`): its own infantryman cuts its spin at contact,
 /// and is asked to make way as one that cuts a turn on a path is, though a push clear frees a part of the spin
 /// (`World::push_clear_turn`; `systems/units.md > Ground Collision > Friendly yielding`). Player 1's idle Recruit (5),
-/// where the Militant above stood, steps aside from tick 2, east and a little south (its yielding step, measured 21 and
-/// 11 su, in 4 ticks), while the Hand of Heaven's spin is made as far as a push clear frees it: 17° in ticks 1 to 4,
-/// against 38.2° in the open. Then it spins free, 9.55° a tick, to the 73° from which part of the Junkyard is in its
-/// arc (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4): 6 ticks more, and it aims from tick
-/// 10, two ticks later than in the open, nobody crushed.
+/// where the Militant above stood, round and 1 su off the side, meets it some 2.7° into the turn (its centre's distance
+/// from the turned side, 34.5 cos θ − 20 sin θ − 20, down to its radius), and a push clear frees a little more: 3.3° in
+/// tick 1, measured, against 9.55° in the open. It steps aside from tick 2, east and a little south (its yielding step,
+/// 19 and 10 su by tick 4, measured), while the Hand of Heaven's spin is made as far as a push clear frees it: 19° in
+/// ticks 1 to 4, against 38.2° in the open. Then it spins free, 9.55° a tick, to the 73° from which part of the
+/// Junkyard is in its arc (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4): 6 ticks more, and
+/// it aims from tick 10, two ticks later than in the open, nobody crushed.
 #[test]
 fn its_own_infantryman_in_the_way_of_its_hull_stops_it_then_steps_aside() {
     let mut t = beside(ObjectKind::Recruit, P1);
     let at = t.pos(5);
     t.step();
-    assert!(facing(&t, 1) < SPIN / 4.0, "cut at contact: {}", facing(&t, 1));
+    assert!(facing(&t, 1) < SPIN / 2.0, "cut at contact: {}", facing(&t, 1));
     until(&mut t, 60 * 2, "aiming", |t| {
         matches!(phase(t, 1), Some(AttackPhase::Aiming { .. }))
     });

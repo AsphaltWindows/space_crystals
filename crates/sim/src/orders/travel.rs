@@ -164,7 +164,9 @@ impl Leg {
     /// behind units, or an obstacle its owner didn't know of, `paths`), and the detour is the reference from now on. So
     /// is the path a debug teleport makes the unit plan again. One the deviation check asked for (`Mover::strayed`) is
     /// planned again because the unit strayed from its route, not because its way is blocked: only the walking path, as
-    /// after a fight. A new reference undoes the rejections judged by the old one ([`Leg::set_reference`]).
+    /// after a fight. So is a path with a rejoin leg in it (`Mover::rejoin`): the unit's way back to its route, not
+    /// another route (`paths::checks::deviation_check`). A new reference undoes the rejections judged by the old one
+    /// ([`Leg::set_reference`]).
     fn follow_path(&mut self, mover: &Mover) {
         if mover.path_state != PathState::Ready {
             return;
@@ -182,7 +184,7 @@ impl Leg {
             } else {
                 &self.walking
             };
-            if path != walking && mover.strayed {
+            if path != walking && (mover.strayed || mover.rejoin.is_some()) {
                 self.walking.clone_from(path);
             } else if path != walking {
                 self.set_reference(path);

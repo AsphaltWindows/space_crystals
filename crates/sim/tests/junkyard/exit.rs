@@ -42,11 +42,11 @@ fn door(t: &TestSim) -> (Vec2, Vec2) {
 
 /// The doorway's rule with something in its way (`core/entities.md > Structure Type > Exit Doorway`;
 /// `Sim::doorway_spot`), in the four rotations of the Junkyard, whose exit side, C, faces west, north, east and
-/// south in turn: an idle Recruit of player 1's stands right in front of the middle of side C, 36 su out, its box 24 su
-/// from the side. The Seeker comes out facing out of C, moved in from half inside (its centre on the side) as far as
-/// its 44 su half length and a sixty-fourth of a su take it to stand clear of the Recruit, 20 su in: the same in every
-/// rotation, its box turned with it (60 su across the side, 88 su out of it), and touching the Recruit's, never
-/// overlapping it. It then drives out, the Recruit stepping aside for it (`systems/units.md`: own
+/// south in turn: an idle Recruit of player 1's stands right in front of the middle of side C, 36 su out, its round
+/// Silhouette 22.5 su from the side. The Seeker comes out facing out of C, moved in from half inside (its centre on the
+/// side) as far as its 44 su half length and a sixty-fourth of a su take it to stand clear of the Recruit, 21.5 su in:
+/// the same in every rotation, its box turned with it (60 su across the side, 88 su out of it), and touching the
+/// Recruit, never overlapping it. It then drives out, the Recruit stepping aside for it (`systems/units.md`: own
 /// idle infantry make way for a vehicle).
 #[test]
 fn the_seeker_comes_out_of_side_c_turned_with_it_whichever_way_the_junkyard_faces() {
@@ -62,7 +62,8 @@ fn the_seeker_comes_out_of_side_c_turned_with_it_whichever_way_the_junkyard_face
         let (_, seeker) = until_produced(&mut t, CS, FRAMES + 3);
         assert_eq!(seeker, order[0], "{rotation:?}");
         let o = t.sim().object(seeker).expect("out");
-        let expected = middle + outward * (36.0 - 12.0 - SEEKER_HALF.x - 1.0 / 64.0);
+        let radius = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
+        let expected = middle + outward * (36.0 - radius - SEEKER_HALF.x - 1.0 / 64.0);
         assert!(
             o.pos.distance(expected) < 1e-3,
             "{rotation:?}: at {}, not {expected}",

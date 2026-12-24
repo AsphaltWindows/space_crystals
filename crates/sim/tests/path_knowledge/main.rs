@@ -26,8 +26,8 @@ use sc_sim::{
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const PK: ObjectKind = ObjectKind::Peacekeeper;
-/// The Peacekeeper's half silhouette (24 × 24 su).
-const HALF: f32 = 12.0;
+/// The Peacekeeper's radius: its Silhouette is round (`systems/units.md > Unit > Silhouette`).
+const HALF: f32 = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
 /// The column of the wall, and the two rows of its gap.
 const WALL: i32 = 25;
 const GAP: i32 = 6;
@@ -73,11 +73,11 @@ fn move_to(t: &mut TestSim, unit: u32, to: Vec2) {
     t.order_at(tick, P1, &[ObjectId(unit)], OrderKind::Move(Target::Point(to)), false);
 }
 
-/// Whether the unit's box at `pos` overlaps the footprint `(x, y, w, h)` in tiles. Touching is free.
+/// Whether the unit's round Silhouette at `pos` overlaps the footprint `(x, y, w, h)` in tiles. Touching is free.
 fn overlaps(pos: Vec2, (x, y, w, h): (i32, i32, i32, i32)) -> bool {
     let lo = Vec2::new(x as f32, y as f32) * SU_PER_GU;
     let hi = lo + Vec2::new(w as f32, h as f32) * SU_PER_GU;
-    pos.x - HALF < hi.x && pos.x + HALF > lo.x && pos.y - HALF < hi.y && pos.y + HALF > lo.y
+    pos.distance(pos.clamp(lo, hi)) < HALF
 }
 
 /// Steps until unit `id` no longer moves, and returns where it was at the end of each tick.

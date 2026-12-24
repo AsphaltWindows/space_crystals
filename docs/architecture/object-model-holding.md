@@ -296,7 +296,8 @@ Read this when you work on units off the map (the held store), sites, buildings 
   unit stands on one with its box against the wall (`entry_stand`, `exit_stand`): its box as it lies there, a vehicle's
   Silhouette turned with it, facing out of Side A as it is ejected (`sim/network/ejects.rs`'s `exit_half`, its fit
   checked on that box, `Sim::check_unit_fits_facing`) and facing the wall as it drives in (`orders::enter`,
-  `EntryPath::reached` on `Shape::bound_half`); a square Silhouette's is its own, so infantry is as it was.
+  `EntryPath::reached` on `Shape::bound_half`); a round Silhouette's, the infantry's, is the square around its circle,
+  which stands against the wall as the circle does.
   `network::admits(tunnel, kind)` is the one tier rule (`factions/syndicate/tunnels.md > Transit Tier Requirements`; the
   tier a Tunnel has; which an upgrade leaves until it completes). `tunnel::area::parent` derives an expansion's parent
   Tunnel (the owner's Tunnel whose Tunnel Area, `tunnel::area::of`, fully contains it; `Sim::parent_tunnel`).

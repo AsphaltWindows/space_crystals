@@ -13,7 +13,8 @@
 //! ([`World::turn`]). Its contacts are those of its shape, and so are those of a square box against it
 //! (`space::contact`, `space::overlaps`); where such a contact leaves the move is the halving of [`World::up_to`].
 //! Against the tiles it is its bounding box where that is clear, else the shape itself (`shape::Shape::clear_on`,
-//! `shape::Shape::tile_contact`), which [`World::along_axis`] slides up to.
+//! `shape::Shape::tile_contact`), which [`World::along_axis`] slides up to. A round unit (`space::Body::radius`) is
+//! tested in its circle the same way (`space::Body::is_box`).
 
 mod contact;
 mod lanes;
@@ -85,12 +86,13 @@ pub(super) struct Moved {
 
 /// Whether `me` at `pos` overlaps no blocked tile of `grid` and stays on the map ([`World::fits`]).
 pub(super) fn on_free_tiles(grid: &NavGrid, me: &Body, pos: Vec2) -> bool {
-    // (G) In the open, a small box is clear of the tiles without a look at them. A turned Silhouette
+    // (G) In the open, a small box is clear of the tiles without a look at them. A turned or round Silhouette
     // where its bounding box isn't: the shape itself decides (`Shape::clear_on`).
     (me.half.max_element() <= SU_PER_GU && grid.open_around(pos))
-        || match me.oriented {
-            None => nav::box_clear(grid, me.half, pos),
-            Some(_) => me.shape_at(pos).clear_on(grid),
+        || if me.is_box() {
+            nav::box_clear(grid, me.half, pos)
+        } else {
+            me.shape_at(pos).clear_on(grid)
         }
 }
 
@@ -132,8 +134,8 @@ impl World<'_> {
         let reach = self.body().half.max_element() + d.abs().max_element();
         (reach <= SU_PER_GU && grid.open_around(pos))
             || nav::los(grid, self.body().half, pos, pos + d)
-            // The bounding box of a turned Silhouette is wider than it at a corner: the shape decides.
-            || (self.body().oriented.is_some() && self.body().shape_at(pos).tile_contact(d, grid).is_none())
+            // The bounding box of a turned or round Silhouette is wider than it at a corner: the shape decides.
+            || (!self.body().is_box() && self.body().shape_at(pos).tile_contact(d, grid).is_none())
     }
 
     /// The first unit the box meets travelling from `pos` along `d`: the earliest contact, then the lowest id
@@ -227,11 +229,11 @@ impl World<'_> {
 
     /// `pos` moved along `d` up to the contact with `hit` (`docs/movement.md > 6.3`: advance to contact). On the
     /// contact axis the position is assigned from the blocker's edge. `pos` itself if that spot isn't free.
-    /// Where one of the two turns with its facing, the sweep's contact, or the free part of the way to it
+    /// Where one of the two is round or turns with its facing, the sweep's contact, or the free part of the way to it
     /// ([`World::free_part`]): no edge to assign from.
     fn up_to(&mut self, pos: Vec2, d: Vec2, hit: Hit) -> Vec2 {
         let other = self.bodies[hit.index];
-        if self.body().oriented.is_some() || other.oriented.is_some() {
+        if !self.body().is_box() || !other.is_box() {
             return self.free_part(pos, d, hit.contact.t);
         }
         let axis = hit.contact.axis;
@@ -266,9 +268,9 @@ impl World<'_> {
                 return pos;
             }
         } else if let Some(grid) = self.grid
-            && self.body().oriented.is_some()
+            && !self.body().is_box()
         {
-            // A turned Silhouette slides up to where it meets the tiles, or as near as is free: no border it
+            // A turned or round Silhouette slides up to where it meets the tiles, or as near as is free: no border it
             // rests on is a whole number of su from its centre.
             if let Some(t) = self.body().shape_at(pos).tile_contact(to - pos, grid) {
                 to = self.free_part(pos, to - pos, t);
@@ -312,6 +314,51 @@ impl World<'_> {
         let first = if d.x.abs() >= d.y.abs() { 0 } else { 1 };
         let at = self.along_axis(pos, first, d[first], touched);
         self.along_axis(at, 1 - first, d[1 - first], touched)
+    }
+
+    /// A yielding unit's sidestep (`docs/movement.md > 6.6`): [`World::shuffle`]; but a round Silhouette that runs into
+    /// a unit goes up to it and on along the tangent where they touch, as far as that is free. A blocked move keeps the
+    /// part along what blocks it (`systems/units.md > UnitCollision > Collision Response`), and between circles that is
+    /// no axis: along the axes, a round unit pushed into the next of a row of round units along the row's line would
+    /// move none of it, and pass the request down the row instead of slipping off it. Pushed dead at the middle of the
+    /// unit it meets (within [`contact::DEAD_CENTRE_SU`]), where the tangent keeps nothing of the move, it stops there
+    /// and asks that unit on if `asks_on` holds for it; else it goes on along the tangent to the Right of its way, by
+    /// what is left of the move: right first where it is dead centre (`systems/units.md > UnitCollision > Ground
+    /// Collision`, Which side). Idle units pushed out of a doorway, each the same way, stand in such a row, and a row
+    /// longer than the chain of requests is deep would hold the doorway for good.
+    pub(super) fn slip(
+        &mut self,
+        pos: Vec2,
+        d: Vec2,
+        touched: &mut Vec<usize>,
+        asks_on: impl Fn(&Body) -> bool,
+    ) -> Vec2 {
+        if self.body().radius.is_none() || d == Vec2::ZERO {
+            return self.shuffle(pos, d, touched);
+        }
+        if self.clear(pos, d, touched) {
+            return pos + d;
+        }
+        if self.tiles_free(pos, d)
+            && let Some(hit) = self.first_unit(pos, d)
+        {
+            let at = self.up_to(pos, d, hit);
+            let face = hit.contact.face();
+            let rest = pos + d - at;
+            let along = face.along(rest);
+            let right = face.along(turned_90(d, Side::Right));
+            let slide = if along.abs() > contact::DEAD_CENTRE_SU || right == 0.0 || asks_on(&self.bodies[hit.index]) {
+                face.along_by(along)
+            } else {
+                face.along_by(rest.length().copysign(right))
+            };
+            return if slide == Vec2::ZERO {
+                at
+            } else {
+                self.free_part(at, slide, 1.0)
+            };
+        }
+        self.shuffle(pos, d, touched)
     }
 
     /// `docs/movement.md > 6.3`: one unit's move of `d` from `pos` towards its steering target. `snap` is the

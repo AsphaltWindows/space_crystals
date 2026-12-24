@@ -42,9 +42,9 @@ fn while_it_surfaces_its_spot_holds_a_guard_back_until_it_is_up() {
     while object(&t, id(1)).kind == BURROWED {
         assert!(reserves(&t, id(1)), "tick {}: reserved", t.sim().tick());
         let guard = object(&t, id(2)).pos;
-        // Its box never overlaps the spot's, on any side, but for the collision's contact step.
+        // Its Silhouette never overlaps the spot's box, on any side, but for the collision's contact step.
         assert!(!overlaps(&t, spot), "tick {}: held back, at {guard}", t.sim().tick());
-        let gap = ((spot.x - guard.x).abs() - HALF.x).max((guard.y - spot.y).abs() - HALF.y) - GUARD_HALF;
+        let gap = off_the_spot(guard, spot) - GUARD_RADIUS;
         closest = closest.min(gap);
         t.step();
     }
@@ -58,16 +58,20 @@ fn while_it_surfaces_its_spot_holds_a_guard_back_until_it_is_up() {
         object(t, id(2)).pos.distance(spot) < 8.0
     });
     assert!(
-        object(&t, id(1)).pos.distance(spot) > HALF.y + GUARD_HALF,
+        object(&t, id(1)).pos.distance(spot) > HALF.y + GUARD_RADIUS,
         "the held Move took it away"
     );
 }
 
-/// Whether the Guard (2)'s box overlaps the spot's at `spot`, the Transport facing east, but for the collision's
-/// contact step.
+/// Whether the Guard (2)'s round Silhouette overlaps the spot's box at `spot`, the Transport facing east, but for the
+/// collision's contact step.
 fn overlaps(t: &TestSim, spot: Vec2) -> bool {
-    let guard = object(t, id(2)).pos;
-    (spot.x - guard.x).abs() < HALF.x + GUARD_HALF - 2.0 && (guard.y - spot.y).abs() < HALF.y + GUARD_HALF - 2.0
+    off_the_spot(object(t, id(2)).pos, spot) < GUARD_RADIUS - 2.0
+}
+
+/// How far `point` is from the box of the spot at `spot`, the Transport facing east: 0 inside it.
+fn off_the_spot(point: Vec2, spot: Vec2) -> f32 {
+    ((point - spot).abs() - HALF).max(Vec2::ZERO).length()
 }
 
 /// A Transport whose spot is reserved is an obstacle from that same tick (`underground::reserves`): a Guard of its

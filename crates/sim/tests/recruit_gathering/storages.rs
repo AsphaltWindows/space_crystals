@@ -245,18 +245,18 @@ fn on_adjacent_patches_a_recruit_on_the_end_patch_of_a_face_delivers_to_its_own_
     }
 }
 
-/// The tie on distance. On [`adjacent_faces`], a Recruit that mines patch 4, the west end of face B, from the lane with
-/// its Silhouette reaching over face A's Storage is as near to it as to face B's, its own: the gap to each is the
-/// lane's alone, edge to edge. It takes its load to the earlier of the two: face A's with the Storages numbered from
-/// the west, face B's numbered from the east. So a Recruit that comes along the lane from the face to the west and
-/// stops as it comes within MiningReach, short of the middle of its patch's face, may not stay with its own face: the
-/// test above holds for a Recruit that mines in front of its own face's Storage.
+/// The tie on distance. On [`adjacent_faces`], a Recruit that mines patch 4, the west end of face B, from the lane
+/// right above the corner where face A's Storage meets face B's is as near to it as to face B's, its own: the gap to
+/// each is the one from its round edge to that corner. It takes its load to the earlier of the two: face A's with the
+/// Storages numbered from the west, face B's numbered from the east. So a Recruit that comes along the lane from the
+/// face to the west and stops as it comes within MiningReach, short of the middle of its patch's face, may not stay
+/// with its own face: the test above holds for a Recruit that mines in front of its own face's Storage.
 #[test]
 fn a_recruit_as_near_two_storages_takes_its_load_to_the_earlier() {
     // Faces A's and B's Storages, and the earlier of the two.
     for (from_the_east, [a, b], earlier) in [(false, [9, 10], 9), (true, [11, 10], 10)] {
         let mut t = adjacent_faces(from_the_east)
-            .spawn(RECRUIT, Some(P1), in_the_lane(7.1))
+            .spawn(RECRUIT, Some(P1), in_the_lane(7.0))
             .start();
         gather(&mut t, 1, &[12], 4);
         run_to(&mut t, 100, "it mines patch 4", |t| is_mining(t, 12));

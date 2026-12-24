@@ -1,8 +1,9 @@
 //! The leash ring: while the local player has a launched drone selected, or the operator it is on the leash of, a ring
 //! on the ground round the operator where the leash ends, each operator's once ([`leashes`]). It is the line the
 //! drone's centre crosses as its Silhouette comes its leash from the operator's centre (`sc_sim::tether::past_leash`;
-//! `systems/combat.md > Range Measurement`): the drone's Silhouette is square, so it never turns, and the line is the
-//! square of its half extents rounded by the leash ([`ring`]). Past it the drone falls and explodes. Each point is
+//! `systems/combat.md > Range Measurement`): the drone's Silhouette is round, and the line a circle, the leash and the
+//! drone's radius from the operator's centre; for a box that never turns, the square of its half extents rounded by the
+//! leash ([`ring`]). Past it the drone falls and explodes. Each point is
 //! drawn at the terrain's height, as a cast's circle is ([`super::cast`]), at the back of the indicators. Placeholder
 //! look: a thin pale blue line.
 
@@ -53,14 +54,19 @@ pub fn leashes(sim: &Sim, selection: &Selection, player: PlayerId) -> Vec<Leash>
 
 /// Where `leash`'s ring runs on the ground, at the render `alpha` (module docs): the points of its four arcs, each the
 /// leash's radius round a corner of the square of the drone's half extents, from the east round to
-/// the east again, its last point its first; the straight lines between the arcs join their ends. The radius is the
-/// drone's leash with its owner's research (`effects`, `Sim::tech_effects`; `tether::leash`). None if either has left
-/// the game, or the drone's type has no leash.
+/// the east again, its last point its first; the straight lines between the arcs join their ends. A round drone's
+/// square is its centre, and the arcs' radius the leash and its own radius: a circle. The leash is the drone's with its
+/// owner's research (`effects`, `Sim::tech_effects`; `tether::leash`). None if either has left the game, or the
+/// drone's type has no leash.
 pub fn ring(sim: &Sim, leash: Leash, alpha: f32, effects: &TechEffects) -> Option<Vec<Vec2>> {
     let operator = sim.object(leash.operator)?;
     let drone = sim.object(leash.drone)?;
     let reach = tether::leash(drone, effects)? * SU_PER_GU;
-    let half = drone.kind.def().half_extents().unwrap_or(Vec2::ZERO);
+    let def = drone.kind.def();
+    let (half, reach) = match def.radius() {
+        Some(radius) => (Vec2::ZERO, reach + radius),
+        None => (def.half_extents().unwrap_or(Vec2::ZERO), reach),
+    };
     let centre = operator.prev_pos.lerp(operator.pos, alpha);
     let corners = [
         Vec2::new(1.0, 1.0),

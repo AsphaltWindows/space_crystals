@@ -6,7 +6,7 @@ use crate::defs::units::{
     AttackAttrs, AttackType, FullyConnectedSubtype, MELEE_CONTACT_GU, MovementAttrs, TargetDomain, TargetType,
     UnitBase, UnitDef,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, HEAVY_INFANTRY_SILHOUETTE, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
@@ -21,7 +21,7 @@ pub(crate) const SABRE_LEGIONNAIRE: ObjectDef = ObjectDef {
     name: "Legionnaire (Sabre)",
     faction: Some(Faction::Colonists),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 36.0, h: 36.0 },
+    footprint: HEAVY_INFANTRY_SILHOUETTE,
     selectable: true,
     destructible: true,
     groupable: true,

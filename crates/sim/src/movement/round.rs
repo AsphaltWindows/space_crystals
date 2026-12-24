@@ -55,6 +55,21 @@ fn row(world: &World, blocker: usize) -> Vec<usize> {
     row
 }
 
+/// How much nearer than their two radii a leg may take two round units' centres ([`detour`]), space units: a technical
+/// margin against rounding, as two that touch stand their radii apart give or take one.
+const ROUND_SLACK_SU: f32 = 1.0 / 64.0;
+
+/// The least distance from `at` to the leg from `from` to `to`.
+fn clearance(from: Vec2, to: Vec2, at: Vec2) -> f32 {
+    let d = to - from;
+    let along = if d == Vec2::ZERO {
+        0.0
+    } else {
+        ((at - from).dot(d) / d.length_squared()).clamp(0.0, 1.0)
+    };
+    (from + d * along).distance(at)
+}
+
 /// One way round the row's box: out of it by a side, then from corner to corner.
 struct Route {
     points: Vec<Vec2>,
@@ -79,8 +94,8 @@ struct Route {
 /// that order; the front's first end clockwise; clockwise), or, if `other_end`, the shortest to the front's other
 /// end: for an attempt after one that didn't get the unit on. A leg is clear if the unit's box, moved along it,
 /// stays off blocked tiles (`nav::los`, on the grid the unit collides on: it stands there) and off the row's own
-/// units ([`sweep`]): a row bent round the unit shuts the sides it covers. Other units on the way are met as any
-/// unit is.
+/// units ([`sweep`]; two round units by their circles, [`clearance`]): a row bent round the unit shuts the sides it
+/// covers. Other units on the way are met as any unit is.
 pub(super) fn detour(world: &World, blocker: usize, pos: Vec2, target: Vec2, other_end: bool) -> Vec<Vec2> {
     let tuning = &rules().tuning.movement;
     let me = *world.body();
@@ -101,7 +116,12 @@ pub(super) fn detour(world: &World, blocker: usize, pos: Vec2, target: Vec2, oth
             || (world.grid.is_none_or(|grid| nav::los(grid, me.half, from, to))
                 && row.iter().all(|&index| {
                     let body = &world.bodies[index];
-                    sweep(from, to - from, body.pos, me.half + body.half).is_none()
+                    match (me.radius, body.radius) {
+                        // Two round units: clear while the leg keeps their centres their two radii apart. Touching at
+                        // a slant, their boxes overlap where their circles don't.
+                        (Some(mine), Some(its)) => clearance(from, to, body.pos) >= mine + its - ROUND_SLACK_SU,
+                        _ => sweep(from, to - from, body.pos, me.half + body.half).is_none(),
+                    }
                 }))
     };
     // The front: the side towards the target, by the larger part of the way to it from the box's middle.

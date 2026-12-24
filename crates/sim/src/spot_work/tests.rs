@@ -38,15 +38,27 @@ fn a_claim_keeps_its_owners_others_off_its_room() {
 }
 
 /// The reach is `tuning::construction::Construction::build_reach_su` from the footprint's edge, edge to edge: a Recruit
-/// against the footprint is within it, as is one 8 su off, but not one a box further out, and one on the footprint is.
+/// against the footprint is within it, as is one 8 su off, but not one a Recruit further out, and one on the footprint
+/// is. Off a corner it is measured from the corner: a Recruit 4 su off both sides there is 11.25 su off it, beyond.
 #[test]
 fn the_reach_is_eight_space_units_from_the_footprints_edge() {
     let at = storage_at(4, 4);
-    // The footprint spans 256..384 su on each axis; a Recruit's box is 24 su wide.
-    let recruit = |x: f32| Shape::rect(Vec2::new(x, 320.0), Vec2::splat(12.0));
-    assert!(within_reach(&recruit(384.0 + 12.0 + 1.0 / 64.0), &at), "against it");
-    assert!(within_reach(&recruit(384.0 + 12.0 + 8.0), &at), "8 su off");
-    assert!(!within_reach(&recruit(384.0 + 12.0 + 8.5), &at), "beyond");
-    assert!(!within_reach(&recruit(384.0 + 36.0), &at), "a box further out");
-    assert!(within_reach(&recruit(320.0), &at), "on the footprint");
+    // The footprint spans 256..384 su on each axis; a Recruit is round, 27 su across.
+    let recruit = |x: f32, y: f32| Shape::circle(Vec2::new(x, y), 13.5);
+    assert!(
+        within_reach(&recruit(384.0 + 13.5 + 1.0 / 64.0, 320.0), &at),
+        "against it"
+    );
+    assert!(within_reach(&recruit(384.0 + 13.5 + 8.0, 320.0), &at), "8 su off");
+    assert!(!within_reach(&recruit(384.0 + 13.5 + 8.5, 320.0), &at), "beyond");
+    assert!(
+        !within_reach(&recruit(384.0 + 40.5, 320.0), &at),
+        "a Recruit further out"
+    );
+    assert!(within_reach(&recruit(320.0, 320.0), &at), "on the footprint");
+    let corner = 384.0 + 13.5 + 4.0;
+    assert!(
+        !within_reach(&recruit(corner, corner), &at),
+        "4 su off both sides of a corner"
+    );
 }

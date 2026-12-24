@@ -1,8 +1,6 @@
 //! What the Colonists' stat blocks share, for their modules' tests (`units/`, `structures/`), and what the two
 //! Legionnaire forms share. The rules every kind follows are in `defs_are_consistent` (`defs/tests.rs`).
 
-use glam::Vec2;
-
 use crate::defs::units::{AttackAttrs, MovementAttrs, UnitBase, UnitDef};
 use crate::defs::{Armor, Category, MiningDef, ObjectKind, StructureDef, SymmetryType};
 use crate::math::PI;
@@ -54,7 +52,7 @@ pub(super) fn assert_structure(
 pub(super) fn assert_legionnaire(kind: ObjectKind) -> AttackAttrs {
     let def = kind.def();
     assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
-    assert_eq!(def.silhouette(), Some(Vec2::new(36.0, 36.0)), "{kind:?}");
+    assert_eq!(def.radius(), Some(20.5), "{kind:?}");
     assert_eq!(
         (def.max_hp, def.max_shields, def.armor, def.sight_range),
         (Some(80.0), Some(15.0), Armor { point: 0.0 }, 7.0),
@@ -107,8 +105,9 @@ fn the_legionnaires_two_forms_differ_only_in_their_weapon() {
     );
 }
 
-/// Every Colonists infantry is HeavyInfantry at 36 × 36 su, the Legionnaire's size (`systems/units.md > Infantry by
-/// faction`; `factions/colonists/units/slinger_missile.md > UnitBase`; `factions/colonists/units/psion.md`).
+/// Every Colonists infantry is HeavyInfantry, a circle 41 su across, the Legionnaire's size
+/// (`systems/units.md > Infantry by faction`; `factions/colonists/units/slinger_missile.md > UnitBase`;
+/// `factions/colonists/units/psion.md`).
 #[test]
 fn every_colonists_infantry_is_heavy_infantry_at_36_by_36() {
     for kind in [
@@ -119,7 +118,7 @@ fn every_colonists_infantry_is_heavy_infantry_at_36_by_36() {
         ObjectKind::Psion,
     ] {
         let def = kind.def();
-        assert_eq!(def.silhouette(), Some(Vec2::new(36.0, 36.0)), "{kind:?}");
+        assert_eq!(def.radius(), Some(20.5), "{kind:?}");
         assert_eq!(def.unit.as_ref().unwrap().base, UnitBase::HeavyInfantry, "{kind:?}");
     }
 }

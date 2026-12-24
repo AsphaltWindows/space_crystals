@@ -371,7 +371,9 @@ pub(super) fn sidestep(
         step.dir * (movement.max_speed() * mover.speed_factor).min(step.left)
     };
     touched.clear();
-    let at = world.shuffle(*pos, d, touched);
+    let owner = world.body().owner;
+    let asks_on = |other: &Body| step.depth < tuning.yield_chain_depth && yields_to(other, owner, step.for_group);
+    let at = world.slip(*pos, d, touched, asks_on);
     let went = at - *pos;
     // A walker's step cut to nothing stops its stride (`systems/units.md > UnitCollision > Collision Response`).
     if walks && went == Vec2::ZERO && d != Vec2::ZERO {
@@ -385,7 +387,6 @@ pub(super) fn sidestep(
     };
     step.ticks_left = step.ticks_left.saturating_sub(1);
     if went != d && step.depth < tuning.yield_chain_depth {
-        let owner = world.body().owner;
         let way = if walks {
             (step.to - at).normalize_or(step.dir)
         } else {

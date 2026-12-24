@@ -73,7 +73,7 @@ fn guards_inside(t: &mut TestSim, count: u32) -> Vec<ObjectId> {
     let first = next_id(t);
     let guards: Vec<ObjectId> = (0..count).map(|i| id(first + i)).collect();
     for i in 0..count {
-        t.spawn_unit_at(1, GUARD, P1, Vec2::new(866.0, 580.0 - 40.0 * i as f32));
+        t.spawn_unit_at(1, GUARD, P1, Vec2::new(866.0, 580.0 - 45.0 * i as f32));
     }
     t.at(2, P1, enter(&guards, T1));
     while inside(t).len() < count as usize {

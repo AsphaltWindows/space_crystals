@@ -26,7 +26,8 @@ fn it_is_underground_from_the_start_and_stays_there_with_no_target() {
 fn it_rises_in_16_ticks_at_an_enemy_in_range_fires_and_retracts_64_ticks_after_its_last_target() {
     let mut t = lowered(with_turret());
     // Due south of it, 4 grid units from its tile, edge to edge.
-    next_debug(&mut t, spawn(GUARD, P2, CENTRE + Vec2::new(0.0, 32.0 + 256.0 + 18.0)));
+    let radius = sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0;
+    next_debug(&mut t, spawn(GUARD, P2, CENTRE + Vec2::new(0.0, 32.0 + 256.0 + radius)));
     let (g, guard) = (t.sim().tick(), newest(&t));
     assert_eq!(g, 2);
     assert_eq!(

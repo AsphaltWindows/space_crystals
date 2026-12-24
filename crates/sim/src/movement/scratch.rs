@@ -228,6 +228,7 @@ pub(super) fn body_of(o: &Object, mover: &Mover, movement: &MovementAttrs, half:
         pos: o.pos,
         half: oriented.map_or(half, |oriented| oriented.bound_half()),
         oriented,
+        radius: o.def().radius(),
         velocity: if frozen { Vec2::ZERO } else { mover.velocity },
         heading: if frozen { Vec2::ZERO } else { heading_of(o.pos, mover) },
         stationary: frozen || mover.is_stationary(),

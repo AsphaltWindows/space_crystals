@@ -81,14 +81,13 @@ pub(crate) const CLOUD: FieldDef = FieldDef {
 };
 #[cfg(test)]
 mod tests {
-    use glam::Vec2;
 
     use super::*;
 
-    /// The Cults' infantry body (LightInfantry, 24×24, MaxHP 45, no armour, MaxSpeed 4, RuggedTerrainDefenseBonus 50%),
-    /// with SightRange 6, not Groupable, and no weapon nor turret; Unit Control 1, the one Recruit it is trained from;
-    /// its energy pool (MaxEnergy, its start and its regeneration), its Shroud (radius, drain and the energy needed to
-    /// start) and its Mirage (energy, illusions, offset and the damage they take).
+    /// The Cults' infantry body (LightInfantry, 27 su across, MaxHP 45, no armour, MaxSpeed 4,
+    /// RuggedTerrainDefenseBonus 50%), with SightRange 6, not Groupable, and no weapon nor turret; Unit Control 1, the
+    /// one Recruit it is trained from; its energy pool (MaxEnergy, its start and its regeneration), its Shroud (radius,
+    /// drain and the energy needed to start) and its Mirage (energy, illusions, offset and the damage they take).
     #[test]
     fn the_disciple_follows_the_design() {
         let def = ObjectKind::Disciple.def();
@@ -96,7 +95,7 @@ mod tests {
             (def.name, def.category, def.faction),
             ("Disciple", Category::Unit, Some(Faction::Cults))
         );
-        assert_eq!(def.silhouette(), Some(Vec2::new(24.0, 24.0)));
+        assert_eq!(def.radius(), Some(13.5));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
             (Some(45.0), None, Armor::NONE, 6.0)

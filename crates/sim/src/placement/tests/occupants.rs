@@ -58,10 +58,10 @@ fn tiles_under_ground_units() {
         check.tiles,
         [t(5, 5), t(6, 5), t(5, 6), t(6, 6)].map(|tile| (tile, Unit))
     );
-    // A Peacekeeper (24 × 24 su) touching the east edge (x = 448) and the south edge (y = 448).
-    let touching = [unit(Peacekeeper, 460.0, 352.0), unit(Peacekeeper, 352.0, 460.0)];
+    // A Peacekeeper (27 su across, its box as wide) touching the east edge (x = 448) and the south edge (y = 448).
+    let touching = [unit(Peacekeeper, 461.5, 352.0), unit(Peacekeeper, 352.0, 461.5)];
     assert!(place(&map, &area, &touching, Generator, 5, 5).is_valid());
-    let overlapping = unit(Peacekeeper, 459.0, 352.0);
+    let overlapping = unit(Peacekeeper, 460.5, 352.0);
     assert_eq!(
         place(&map, &area, &[overlapping], Generator, 5, 5).tiles,
         [(t(6, 5), Unit)]

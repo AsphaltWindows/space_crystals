@@ -25,6 +25,9 @@ fn next_spot(t: &mut TestSim) -> (Vec2, f32) {
     panic!("no Recruit\n{}", t.ascii(None));
 }
 
+/// A Recruit's radius: its Silhouette is round (`systems/units.md > Unit > Silhouette`).
+const RADIUS: f32 = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
+
 /// Whether `facing` is west, out of side B.
 fn faces_west(facing: f32) -> bool {
     Vec2::from_angle(facing).distance(-Vec2::X) < 1e-5
@@ -35,7 +38,7 @@ fn faces_west(facing: f32) -> bool {
 fn in_doorway(spot: Vec2) -> bool {
     let inward = (Vec2::new(640.0, 640.0) - WEST).normalize();
     let depth = (spot - WEST).dot(inward);
-    (spot - WEST).perp_dot(inward) == 0.0 && (0.0..=12.5).contains(&depth)
+    (spot - WEST).perp_dot(inward) == 0.0 && (0.0..=RADIUS + 0.5).contains(&depth)
 }
 
 /// Recruits always appear on side B: without a rally point the first leaves by it facing west, in tick 384, walks
@@ -84,7 +87,7 @@ fn the_hall_pauses_while_its_doorway_is_occupied() {
     // 96 tiles of its area are Recruitable: 400 ticks a Recruit.
     assert_eq!(hall_state(&t, HALL_ID).claimed, 96);
     let (first, _) = next_spot(&mut t);
-    assert_eq!((first.y, first.x - WEST.x), (WEST.y, 12.0), "fully inside: {first}");
+    assert_eq!((first.y, first.x - WEST.x), (WEST.y, RADIUS), "fully inside: {first}");
     t.run(3 * 400);
     assert_eq!(made(&t, HALL_ID).len(), 1, "one at a time");
     let status = t.sim().production_status(HALL_ID).expect("in production");

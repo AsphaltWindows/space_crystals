@@ -113,8 +113,8 @@ fn a_grenade_takes_half_a_second_over_four_grid_units() {
     assert_eq!(blasts(&t), [], "in the air");
     t.step();
     assert_eq!(blasts(&t), [(lands_at, stood, RADIUS)]);
-    let share = 75.0 * (36.0 * 36.0 / (PI * RADIUS * RADIUS));
-    assert_eq!(share.round(), 13.0, "about 13");
+    let share = 75.0 * (GRENADIER.def().area() / (PI * RADIUS * RADIUS));
+    assert_eq!(share.round(), 14.0, "about 14");
     let [(tick, taken)] = hits_on(&t, target)[..] else {
         panic!("one hit: {:?}", hits_on(&t, target));
     };
@@ -241,7 +241,7 @@ fn it_walks_into_a_tier_1_tunnel_and_is_ejected_as_infantry() {
     assert_eq!(validate(&t, P1, eject.clone()), Err(Reject::InTransit(GRENADIER)));
     t.at(entered + TRANSIT_DELAY_TICKS, P1, eject)
         .run_until(entered + TRANSIT_DELAY_TICKS);
-    let exit = Vec2::new(928.0, 640.0 - 18.0 - 1.0 / 64.0);
+    let exit = Vec2::new(928.0, 640.0 - GRENADIER.def().radius().expect("round") - 1.0 / 64.0);
     assert_eq!(t.pos(grenadier.0), exit, "out on the exit path's spot");
     assert!(t.sim().held_unit(grenadier).is_none());
     t.run(30);

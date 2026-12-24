@@ -108,7 +108,7 @@ fn takes_from_its_reach(
     }
 }
 
-/// Player 2's Peacekeeper (24 su wide) whose west edge runs through `edge`: its spawn.
+/// Player 2's Peacekeeper (round) whose west edge runs through `edge`: its spawn.
 fn peacekeeper_off(edge: Vec2) -> SpawnAt {
     SpawnAt::Point(edge + Vec2::new(ObjectKind::Peacekeeper.def().half_extents().unwrap().x, 0.0))
 }
@@ -153,7 +153,7 @@ fn a_range_bonus_moves_the_weapon_part() {
     assert_eq!(raised(ObjectKind::Militant, 2.0), gu(6.0));
 }
 
-/// A lone Guard (36 su wide; SightRange 7, Range 4) and a Peacekeeper whose west edge runs through the sight point of
+/// A lone Guard (round; SightRange 7, Range 4) and a Peacekeeper whose west edge runs through the sight point of
 /// tile (11, 3), which the Guard's own eye sees from 7 grid units: taken from 6 grid units off its edge, and no
 /// farther.
 #[test]

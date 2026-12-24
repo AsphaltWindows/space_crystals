@@ -305,7 +305,7 @@ fn hold_stays_put_until_a_new_order_replaces_it() {
     assert_ne!(pos(&t, 1), start, "a new order ends Hold");
 }
 
-/// `docs/movement.md > 3`: spawns and teleports keep a unit's box off blocked tiles, inside the map and clear of
+/// `docs/movement.md > 3`: spawns and teleports keep a unit's shape off blocked tiles, inside the map and clear of
 /// the other units of its layer; a blocking footprint can't be put on a unit. Touching is free.
 #[test]
 fn spawns_and_teleports_keep_units_apart_and_on_open_ground() {
@@ -314,28 +314,29 @@ fn spawns_and_teleports_keep_units_apart_and_on_open_ground() {
     t.spawn_unit_at(1, ObjectKind::Peacekeeper, P1, v(100.0, 100.0)).run(1);
     let sim = t.sim();
     let check = |kind, p| sim.validate(&spawn(kind, Some(P1), p));
-    // Peacekeepers are 24 × 24, Guards 36 × 36.
+    // Peacekeepers and Guards are round (`systems/units.md > Unit > Silhouette`): touching with their centres their two
+    // radii apart.
     assert_eq!(
         check(ObjectKind::Peacekeeper, v(110.0, 100.0)),
         Err(Reject::Occupied(ObjectId(1)))
     );
-    assert_eq!(check(ObjectKind::Peacekeeper, v(124.0, 100.0)), Ok(()), "touching");
+    assert_eq!(check(ObjectKind::Peacekeeper, v(127.0, 100.0)), Ok(()), "touching");
     assert_eq!(
-        check(ObjectKind::Guard, v(129.5, 100.0)),
+        check(ObjectKind::Guard, v(133.5, 100.0)),
         Err(Reject::Occupied(ObjectId(1)))
     );
-    assert_eq!(check(ObjectKind::Guard, v(130.0, 100.0)), Ok(()), "touching");
+    assert_eq!(check(ObjectKind::Guard, v(134.0, 100.0)), Ok(()), "touching");
     assert_eq!(
-        check(ObjectKind::Peacekeeper, v(100.0, 123.0)),
+        check(ObjectKind::Peacekeeper, v(100.0, 126.0)),
         Err(Reject::Occupied(ObjectId(1)))
     );
     // The pond covers x 384..512, y 128..256.
     assert_eq!(check(ObjectKind::Peacekeeper, v(448.0, 192.0)), Err(Reject::Blocked));
-    assert_eq!(check(ObjectKind::Peacekeeper, v(373.0, 150.0)), Err(Reject::Blocked));
-    assert_eq!(check(ObjectKind::Peacekeeper, v(372.0, 150.0)), Ok(()), "touching");
+    assert_eq!(check(ObjectKind::Peacekeeper, v(371.0, 150.0)), Err(Reject::Blocked));
+    assert_eq!(check(ObjectKind::Peacekeeper, v(370.5, 150.0)), Ok(()), "touching");
     // The map's edge.
     assert_eq!(check(ObjectKind::Peacekeeper, v(5.0, 300.0)), Err(Reject::Blocked));
-    assert_eq!(check(ObjectKind::Peacekeeper, v(12.0, 300.0)), Ok(()));
+    assert_eq!(check(ObjectKind::Peacekeeper, v(13.5, 300.0)), Ok(()));
     assert_eq!(check(ObjectKind::Guard, v(300.0, 500.0)), Err(Reject::Blocked));
     // A crystal patch on the unit's tile, or a station over it.
     let patch = |x, y| {
@@ -350,7 +351,7 @@ fn spawns_and_teleports_keep_units_apart_and_on_open_ground() {
     assert_eq!(
         sim.validate(&patch(2, 1)),
         Ok(()),
-        "the unit's box ends at x = 112, inside tile 1"
+        "the unit's box ends at x = 113.5, inside tile 1"
     );
 
     // Teleports: the same rules, except that a unit never blocks itself.

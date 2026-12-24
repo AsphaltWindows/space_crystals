@@ -154,9 +154,9 @@ fn the_second_hit_of_a_tick_meets_the_shields_the_first_left() {
 
 /// The case: a release of 600 over one 3-GU circle that holds a Scrap Hangar's whole footprint (2,304 of the circle's
 /// 7,232 lattice points here: `crate::shroud::lattice`) puts 31.9% of it on the hangar, with its whole FullArmor (its
-/// PointArmor for each 576 su² of its 192 × 192), and the minimum of 0.5, as an area hit (`systems/combat.md >
-/// AoEDamage`), and no direction. A game can't put a 3x3 building wholly under one circle, whose Disciple would stand
-/// inside it: the circle is the cloud's data alone here. A unit beyond the circle takes nothing.
+/// PointArmor for each light infantry unit's area in its 192 × 192), and the minimum of 0.5, as an area hit
+/// (`systems/combat.md > AoEDamage`), and no direction. A game can't put a 3x3 building wholly under one circle, whose
+/// Disciple would stand inside it: the circle is the cloud's data alone here. A unit beyond the circle takes nothing.
 #[test]
 fn a_3x3_building_wholly_under_one_circle_takes_about_32_percent_of_a_release() {
     use crate::defs::ObjectKind;
@@ -275,7 +275,7 @@ fn released(targets: &Targets, member: crate::shroud::Member) -> Vec<Hit> {
 /// `systems/combat.md > AoEDamage`, `systems/units.md > FullArmor`: a Seeker turned 45° wholly under a release takes
 /// its share by the lattice points its 88 × 60 rectangle covers, its area's worth within 2% (5,280 su² at 16 su² a
 /// point: 330), not its box's (the box around it turned 45° is `(88 + 60) / √2 = 104.7` su square, about 684 points),
-/// and its whole FullArmor from its area: its PointArmor for each 576 su² of its 5,280.
+/// and its whole FullArmor from its area: its PointArmor for each light infantry unit's area in its 5,280.
 #[test]
 fn a_turned_seeker_under_a_release_takes_it_by_its_rectangle() {
     use crate::defs::ObjectKind;

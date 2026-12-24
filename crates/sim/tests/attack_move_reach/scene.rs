@@ -11,7 +11,7 @@ use sc_sim::{DebugCommand, ObjectId, ObjectKind, PlayerId, Shape, SimEvent, Tick
 
 pub(super) const P1: PlayerId = PlayerId(1);
 pub(super) const P2: PlayerId = PlayerId(2);
-pub(super) const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su a tick, Range 3, Sight 7
+pub(super) const PK: ObjectKind = ObjectKind::Peacekeeper; // round, 4.5 su a tick, Range 3, Sight 7
 pub(super) const DRONE: ObjectKind = ObjectKind::Drone; // 36 × 36 su, unarmed
 
 pub(super) fn v(x: f32, y: f32) -> Vec2 {

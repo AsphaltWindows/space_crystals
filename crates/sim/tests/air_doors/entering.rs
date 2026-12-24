@@ -34,7 +34,7 @@ fn a_right_click_on_a_tier_3_tunnel_takes_a_phantom_down_the_air_entry_door_into
     let mut t = hangar();
     let phantom = phantom_at(&mut t, Vec2::new(500.0, 400.0));
     let guard = id(next_id(&t));
-    t.debug_at(3, spawn(GUARD, P2, SpawnAt::Point(AIR_ENTRY - Vec2::new(96.0, 0.0))));
+    t.debug_at(3, spawn(GUARD, P2, SpawnAt::Point(AIR_ENTRY - Vec2::new(100.0, 0.0))));
     let right_click = t.sim().default_order(phantom, Target::Object(T1));
     assert_eq!(right_click, Some(OrderKind::Enter(T1)));
     t.at(3, P1, order(&[phantom], OrderKind::Enter(T1)));

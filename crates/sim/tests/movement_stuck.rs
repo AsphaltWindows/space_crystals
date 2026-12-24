@@ -9,8 +9,8 @@ use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SpawnAt, Tar
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su a tick
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 4.5 su a tick
+const PK: ObjectKind = ObjectKind::Peacekeeper; // round, 4.5 su a tick
+const GUARD: ObjectKind = ObjectKind::Guard; // round, 4.5 su a tick
 
 /// Two corridors one tile wide, 12 tiles long, joined at both ends: a ring.
 const RING: &str = "

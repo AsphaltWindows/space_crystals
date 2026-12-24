@@ -33,7 +33,7 @@ fn a_guard_walks_into_the_entry_path_and_leaves_the_map() {
     // half towards Side D (west of the side's middle, x = 896), and nowhere near the exit path.
     assert!(last.distance(ENTRY) < 30.0, "{last}");
     assert!(last.x < 896.0 && last.distance(EXIT) > 36.0, "{last}");
-    assert!(paths(&t, T1).reached_entry(last, Vec2::splat(18.0)));
+    assert!(paths(&t, T1).reached_entry(last, GUARD_HALF));
     // It is the same unit, off the map: in the network, idle, with its HP.
     let held = t.sim().held_unit(id(2)).expect("in the network");
     assert_eq!((held.place, held.since, held.entered), (Place::Network, tick, true));
@@ -215,14 +215,15 @@ fn a_tunnel_gone_or_unsuitable_ends_the_order() {
 fn a_blocked_entry_follows_the_failure_rule() {
     let mut t = base().start();
     t.without_auto_targeting();
-    // A wall of player 2's Guards on Hold in front of Side A, flush with each other from x = 740 to x = 1064.
-    let wall: Vec<ObjectId> = (0..9).map(|i| id(2 + i)).collect();
-    for i in 0..9 {
-        t.spawn_unit_at(1, GUARD, P2, Vec2::new(758.0 + 36.0 * i as f32, 621.0));
+    // A wall of player 2's Guards on Hold in front of Side A, 1 su off it, flush with each other from x = 740 to
+    // x = 1068.
+    let wall: Vec<ObjectId> = (0..8).map(|i| id(2 + i)).collect();
+    for i in 0..8 {
+        t.spawn_unit_at(1, GUARD, P2, Vec2::new(760.5 + 41.0 * i as f32, 618.5));
     }
     t.order_at(2, P2, &wall, OrderKind::Hold, false)
-        .spawn_unit_at(1, GUARD, P1, Vec2::new(866.0, 300.0)) // 11
-        .at(3, P1, enter(&[id(11)], T1));
+        .spawn_unit_at(1, GUARD, P1, Vec2::new(866.0, 300.0)) // 10
+        .at(3, P1, enter(&[id(10)], T1));
     run_checked(&mut t, 3);
     while gave_up(&t).is_empty() {
         assert!(
@@ -231,8 +232,8 @@ fn a_blocked_entry_follows_the_failure_rule() {
         );
         step_checked(&mut t);
     }
-    assert_eq!(gave_up(&t), [id(11)]);
-    let guard = t.sim().object(id(11)).expect("still on the map");
+    assert_eq!(gave_up(&t), [id(10)]);
+    let guard = t.sim().object(id(10)).expect("still on the map");
     assert!(guard.orders.as_ref().unwrap().is_idle());
     assert!(inside(&t).is_empty());
 }
@@ -266,7 +267,7 @@ fn an_entered_unit_can_exit_anywhere_after_the_transit_delay() {
     t.at(entered + TRANSIT_DELAY_TICKS, P1, eject(far, GUARD));
     run_checked(&mut t, entered + TRANSIT_DELAY_TICKS);
     assert_eq!(exits(&t, far), [(entered + TRANSIT_DELAY_TICKS, id(3))]);
-    let at = paths(&t, far).exit_stand(Vec2::splat(18.0));
+    let at = paths(&t, far).exit_stand(GUARD_HALF);
     assert_eq!(t.pos(3), at, "out of the far Tunnel, 32 frames after it went in");
 }
 

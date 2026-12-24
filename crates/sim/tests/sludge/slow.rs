@@ -181,8 +181,8 @@ fn hover_units_and_aircraft_cross_the_trail_unslowed() {
     assert_eq!(with, without);
 }
 
-/// A 36x36 unit overlapping the sludge's edge but with its centre outside isn't slowed: a Guard (36 × 36) walking east
-/// along the trail 38 su from its line, its box reaching 12 su into the discs but its centre outside them, walks at its
+/// A unit overlapping the sludge's edge but with its centre outside isn't slowed: a round Guard walking east along the
+/// trail 38 su from its line, its Silhouette reaching 14.5 su into the discs but its centre outside them, walks at its
 /// MaxSpeed (a walk that ends in tick 260, before it arrives), never slowed; another, 18 su from the line, its centre
 /// in the trail all along (the discs at most 24 su apart, 64 across), holds the slow and walks at 0.6 of it.
 #[test]
@@ -199,7 +199,7 @@ fn a_guard_whose_box_reaches_into_the_trail_but_whose_centre_stays_out_is_not_sl
         assert!(!was_in && until.is_none(), "tick {tick}: out of it");
         assert!((speed - 1.0).abs() < 1e-4, "tick {tick}: at {speed} of its speed");
     }
-    let box_top = object(&t, out).pos.y - 18.0;
+    let box_top = object(&t, out).pos.y - sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0;
     assert!(box_top < 800.0 + RADIUS, "its box in the discs");
     run_until(&mut t, 322);
     for (tick, was_in, until, speed) in ticks(&mut t, inside, 420) {

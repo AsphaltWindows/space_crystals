@@ -7,8 +7,9 @@ use sc_sim::gu;
 
 use super::*;
 
-/// Half a LightInfantry's 24 su Silhouette: the Rocketman's and the Peacekeeper's.
-const HALF: f32 = 12.0;
+/// A LightInfantry's radius: the Rocketman's and the Peacekeeper's, both round (`systems/units.md > Unit >
+/// Silhouette`).
+const HALF: f32 = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
 
 /// The Rocketman's launches so far (`SimEvent::ProjectileLaunched`): where it stood, and at whom.
 fn launches(t: &TestSim, shooter: u32) -> Vec<(Vec2, Option<ObjectId>)> {

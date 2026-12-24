@@ -308,6 +308,7 @@ fn drift(model: &Drag, speed: f32) -> (f32, u32) {
         pos: start,
         half: Vec2::splat(24.0),
         oriented: None,
+        radius: None,
         velocity: Vec2::ZERO,
         heading: Vec2::X,
         stationary: false,

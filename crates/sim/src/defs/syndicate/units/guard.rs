@@ -4,8 +4,8 @@ use crate::defs::units::{
     AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, TargetDomain, TargetType, UnitBase, UnitDef,
 };
 use crate::defs::{
-    AbilityArea, AbilityDef, Affects, AreaAbility, Armor, BuffEffect, Category, Footprint, ObjectDef, ObjectKind,
-    SpellDef,
+    AbilityArea, AbilityDef, Affects, AreaAbility, Armor, BuffEffect, Category, HEAVY_INFANTRY_SILHOUETTE, ObjectDef,
+    ObjectKind, SpellDef,
 };
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
@@ -19,7 +19,7 @@ pub(crate) const GUARD: ObjectDef = ObjectDef {
     name: "Guard",
     faction: Some(Faction::Syndicate),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 36.0, h: 36.0 },
+    footprint: HEAVY_INFANTRY_SILHOUETTE,
     selectable: true,
     // Not listed for the Guard; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`:
     // destructible types only).
@@ -100,7 +100,6 @@ pub(crate) const SONIC_GRENADE: AbilityDef = AbilityDef {
 
 #[cfg(test)]
 mod tests {
-    use glam::Vec2;
 
     use super::*;
     use crate::combat::domain_allows;
@@ -108,12 +107,12 @@ mod tests {
     use crate::defs::syndicate::tests::timings;
     use crate::units::SU_PER_GU;
 
-    /// The M1 unit: a 36×36 HeavyInfantry unit, MaxHP 120, PointArmor 1, StrideMovement
+    /// The M1 unit: a HeavyInfantry unit 41 su across, MaxHP 120, PointArmor 1, StrideMovement
     /// with a MaxSpeed of 5, TunnelSpaceCost 1.
     #[test]
     fn the_guard_follows_the_design() {
         let guard = ObjectKind::Guard.def();
-        assert_eq!(guard.half_extents(), Some(Vec2::new(18.0, 18.0)));
+        assert_eq!(guard.radius(), Some(20.5));
         assert_eq!(guard.max_hp, Some(120.0));
         let one = Armor { point: 1.0 };
         assert_eq!(guard.armor, one, "PointArmor - 1");

@@ -264,10 +264,9 @@ fn the_area_attackers_rates_on_a_building() {
     }
 }
 
-/// The silhouette's area of `kind`.
+/// The silhouette's area of `kind` (`ObjectDef::area`: a round one's, its circle's).
 fn area_of(kind: ObjectKind) -> f32 {
-    let s = kind.def().silhouette().expect("a unit");
-    s.x * s.y
+    kind.def().area()
 }
 
 /// `systems/combat.md > AoEDamage`: a unit's share of a blast is its Damage over the blast's area by the part of the
@@ -306,7 +305,7 @@ fn a_rockets_blast_shares_by_area() {
         "the design's about 41 to a heavy unit, 2.3 times a light one's: {share}"
     );
 
-    // Three of the 17.9 kill a Militant (45 HP).
+    // Three of the 17.8 kill a Militant (45 HP).
     let mut t = blast_at(ObjectKind::Rocketman, &[(ObjectKind::Militant, SPOT)], &[]);
     t.run_until(400);
     assert_eq!(strikes(&t, VICTIM).len(), 3);
@@ -320,8 +319,8 @@ fn a_grenades_blast_shares_by_area() {
     let blast = PI * 48.0 * 48.0;
     let clump = [
         (ObjectKind::Militant, SPOT),
-        (ObjectKind::Militant, SPOT + Vec2::new(-26.0, 0.0)),
-        (ObjectKind::Militant, SPOT + Vec2::new(26.0, 0.0)),
+        (ObjectKind::Militant, SPOT + Vec2::new(-29.0, 0.0)),
+        (ObjectKind::Militant, SPOT + Vec2::new(29.0, 0.0)),
     ];
     let mut t = blast_at(ObjectKind::Grenadier, &clump, &[]);
     t.run_until(80);
@@ -419,7 +418,7 @@ fn levels(three: [Tech; 3]) -> Vec<Tech> {
 
 /// The upgrades at level 3 (`factions/gdo/units/rocketman.md`, `factions/syndicate/units/grenadier.md`,
 /// `factions/cults/units/gunner.md`, `factions/colonists/units/psion.md`): a Rocketman's missile does 160 in all over
-/// its blast (about 29 to a Militant wholly inside), a Grenadier's grenade 120, a Gunner hits for 23, a Psion for 37.
+/// its blast (about 28.5 to a Militant wholly inside), a Grenadier's grenade 120, a Gunner hits for 23, a Psion for 37.
 #[test]
 fn the_upgrades_at_level_three() {
     let missiles = levels([Tech::MissileWeaponsL1, Tech::MissileWeaponsL2, Tech::MissileWeaponsL3]);
@@ -430,7 +429,7 @@ fn the_upgrades_at_level_three() {
         near(share, 160.0 * area_of(ObjectKind::Militant) / (PI * 32.0 * 32.0)),
         "{share}"
     );
-    assert_eq!(share.round(), 29.0, "the design's about 29");
+    assert!((share - 28.48).abs() < 0.01, "about 28.5: {share}");
 
     let explosive = levels([
         Tech::ExplosiveWeaponsL1,

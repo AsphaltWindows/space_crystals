@@ -22,9 +22,9 @@ use sc_sim::{
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su per frame, Range 3, Sight 7
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 4.5 su per frame, Range 4, Sight 7
-const PSION: ObjectKind = ObjectKind::Psion; // 36 × 36 su, 6 su per frame, faster than the Peacekeeper's 4.5
+const PK: ObjectKind = ObjectKind::Peacekeeper; // round, 4.5 su per frame, Range 3, Sight 7
+const GUARD: ObjectKind = ObjectKind::Guard; // round, 4.5 su per frame, Range 4, Sight 7
+const PSION: ObjectKind = ObjectKind::Psion; // round, 6 su per frame, faster than the Peacekeeper's 4.5
 const DRONE: ObjectKind = ObjectKind::Drone; // 36 × 36 su, unarmed
 const GUARD_HALF: f32 = 18.0; // half a Guard's Silhouette, su
 /// A target's edge this far inside a unit's acquisition reach.
@@ -333,26 +333,33 @@ fn an_idle_unit_stops_where_its_target_left_sight_and_takes_it_again_within_its_
 /// stands attacking the same target, goes round the row that unit stands in. Its target lost from sight ends the Attack
 /// there too: the unit stops where it is, and any detour goes with its path (`Mover::detour_end` back to 0). Player 1's
 /// Peacekeeper 2 stands in range of player 2's Guard (1) and attacks it, in the middle of a row of six more on Hold (4
-/// to 9, auto-targeting off: they don't fire, and nor does the Guard); Peacekeeper 3, behind the row, is ordered to
-/// attack the Guard too. Once it is on its way round the row, the Guard vanishes into the fog (set far off): it stays
-/// seen for the fog delay after its edge left every Peacekeeper's sight (`core/vision.md > Visible > Objects seen by
-/// their edge`), the Attacks going after it that long, and is lost in the tick after.
+/// to 9, auto-targeting off: they don't fire, and nor does the Guard); Peacekeeper 3, behind it, is ordered to attack
+/// the Guard too. Two more on Hold (10 and 11) stand on either side of Peacekeeper 3, as close as the row's units
+/// stand: round, Peacekeeper 3 would otherwise step off Peacekeeper 2 along the row, from one notch between two of its
+/// units to the next (each contact step its diameter along the tangent where it touches one), and a unit of the row on
+/// Hold isn't one it queues behind (`docs/movement.md > 6.5`, rule 2). Between the two it has no room for a contact
+/// step, and queues behind Peacekeeper 2. Once it is on its way round the row, the Guard vanishes into the fog (set far
+/// off): it stays seen for the fog delay after its edge left every Peacekeeper's sight (`core/vision.md > Visible >
+/// Objects seen by their edge`), the Attacks going after it that long, and is lost in the tick after.
 #[test]
 fn a_target_lost_in_the_fog_ends_a_detour_round_friends_where_the_unit_is() {
-    // The Guard's edge is at x 1208; Peacekeeper 2's at 1388, 180 su off, within its Range (192). Peacekeeper 3 can't
-    // get within it straight on: right behind Peacekeeper 2, its edge would be at 1412, 204 su off. It starts 1.59 su
-    // short of that, facing west: its first step closes to contact, and it goes round the row from there.
+    // The Guard's edge is at x 1210.5; Peacekeeper 2's at 1386.5, 176 su off, within its Range (192). Peacekeeper 3
+    // can't get within it straight on: right behind Peacekeeper 2, its edge would be at 1413.5, 203 su off. It starts
+    // 1.59 su short of that, facing west: its first step closes to contact, and it goes round the row from there.
     let mut builder = ScenarioBuilder::new(&open())
         .spawn(GUARD, Some(P2), SpawnAt::Point(v(1190.0, 288.0)))
         .spawn(PK, Some(P1), SpawnAt::Point(v(1400.0, 288.0)))
-        .spawn(PK, Some(P1), SpawnAt::Point(v(1425.59, 288.0)));
+        .spawn(PK, Some(P1), SpawnAt::Point(v(1428.59, 288.0)));
     // 2 su apart: a Peacekeeper doesn't fit between them.
     for k in [1.0, 2.0, 3.0, -1.0, -2.0, -3.0] {
-        builder = builder.spawn(PK, Some(P1), SpawnAt::Point(v(1400.0, 288.0 + 26.0 * k)));
+        builder = builder.spawn(PK, Some(P1), SpawnAt::Point(v(1400.0, 288.0 + 29.0 * k)));
+    }
+    for k in [1.0, -1.0] {
+        builder = builder.spawn(PK, Some(P1), SpawnAt::Point(v(1428.59, 288.0 + 29.0 * k)));
     }
     let mut t = builder.start();
     t.face(3, sc_sim::math::PI);
-    let row: Vec<ObjectId> = (4..10).map(id).collect();
+    let row: Vec<ObjectId> = (4..12).map(id).collect();
     t.without_auto_targeting()
         .order_at(2, P1, &row, OrderKind::Hold, false)
         .order_at(2, P1, &[id(2), id(3)], OrderKind::Attack(id(1)), false)

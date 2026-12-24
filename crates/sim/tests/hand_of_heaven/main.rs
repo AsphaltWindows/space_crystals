@@ -7,7 +7,7 @@
 //!   a unit inside its MinRange of 4 tiles is never fired at: it backs off first;
 //! - `hull`: stopped and facing 90° away from a building in range, it spins its hull until the building is within its
 //!   launcher's arc, then aims, then fires; so it does for an Attack Ground at a point behind it;
-//! - `blast`: the missile's 600 over its circle of 96 su: a 3x3 building takes it all, less its armour, a lone 24x24
+//! - `blast`: the missile's 600 over its circle of 96 su: a 3x3 building takes it all, less its armour, a lone light
 //!   infantry about 12, the shooter's own units in the circle too (friendly fire), and a target that drives off in the
 //!   missile's flight dodges it;
 //! - `reveal`: fired from beyond the target's owner's sight, with a spotter, it is revealed to that owner when the

@@ -40,9 +40,9 @@ const DOOR: Vec2 = Vec2::new(768.0, 704.0);
 /// Its footprint: x 768..896, y 640..768.
 const LO: Vec2 = Vec2::new(768.0, 640.0);
 const HI: Vec2 = Vec2::new(896.0, 768.0);
-/// An infantry unit's half extents (`factions/cults/units/militant.md > Silhouette`; the Recruit,
-/// the Gunner and the Disciple alike).
-const HALF: Vec2 = Vec2::new(12.0, 12.0);
+/// An infantry unit's half extents, its radius both ways (`systems/units.md > Unit > Silhouette`: light infantry is
+/// round; the Militant, the Recruit, the Gunner and the Disciple alike).
+const HALF: Vec2 = Vec2::splat(sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0);
 /// Space units in a grid unit.
 const GU: f32 = 64.0;
 

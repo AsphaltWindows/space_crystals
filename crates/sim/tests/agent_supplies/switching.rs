@@ -100,7 +100,7 @@ fn an_interrupted_pick_up_keeps_the_old_load() {
     t.order_at(began + 40, P1, &[id(A)], away, false);
     run_to(&mut t, &[A], &[STATION], 60, "off the job", |t| phase(t, A).is_none());
     run_to(&mut t, &[A], &[STATION], 240, "off the station", |t| {
-        gap(t, A, STATION) > 2.0 * REACH
+        gap(t, A, STATION) > 2.0 * PICK_UP_REACH
     });
     t.run(PICK_UP);
     assert_eq!(load(&t, A), (CRYSTALS, Resource::Crystals), "it keeps its crystals");
@@ -125,7 +125,7 @@ fn an_agent_carrying_a_supply_turns_round_at_the_station() {
     let next = t.sim().tick() + 1;
     t.order_at(next, P1, &[id(A)], OrderKind::Stop, false);
     run_to(&mut t, &[A], &[STATION], 60, "stopped", |t| phase(t, A).is_none());
-    assert!(gap(&t, A, STATION) <= 2.0 * REACH, "beside the station");
+    assert!(gap(&t, A, STATION) <= 2.0 * PICK_UP_REACH, "beside the station");
     assert_eq!(load(&t, A), (CARRY, Resource::Supplies), "a Stop keeps the load");
     let next = t.sim().tick() + 1;
     gather(&mut t, next, &[A], STATION);

@@ -115,7 +115,7 @@ fn fired_at_a_building_12_tiles_away_it_aims_3_s_launches_and_drives_off_at_once
 /// of the blast's circle, which keeps it in sight.
 fn hugged(off: f32, spotter: bool) -> TestSim {
     let at = centre(10, 6);
-    let militant = at + Vec2::new(gu(off) + 12.0, 0.0);
+    let militant = at + Vec2::new(gu(off) + sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0, 0.0);
     let mut scenario =
         cults(40, 12)
             .spawn(HAND, Some(P1), point(at))
@@ -130,10 +130,10 @@ fn hugged(off: f32, spotter: bool) -> TestSim {
     scenario.start()
 }
 
-/// The distance from the Hand of Heaven's centre `hand` to the edge of the Militant at `target` (24 su), along their
-/// row (`systems/combat.md > Range Measurement`).
+/// The distance from the Hand of Heaven's centre `hand` to the round edge of the Militant at `target`
+/// (`systems/combat.md > Range Measurement`).
 fn gap(hand: Vec2, target: Vec2) -> f32 {
-    hand.distance(target) - 12.0
+    hand.distance(target) - sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0
 }
 
 /// A unit inside 4 tiles can't be targeted (`factions/cults/units/hand_of_heaven.md`;

@@ -8,10 +8,12 @@ use sc_sim::{Faction, ObjectId, ObjectKind, OrderKind, PlayerId, Shape, SimEvent
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-/// A light infantry unit's 576 su² as a share of a circle of AoERadius 24 su (the Raptor's burst), and of one of 48 su
+/// A light infantry unit's area as a share of a circle of AoERadius 24 su (the Raptor's burst), and of one of 48 su
 /// (the Bike's blast): `systems/combat.md > AoEDamage`.
-const RAPTOR_SHARE: f32 = 576.0 / (std::f32::consts::PI * 24.0 * 24.0);
-const BIKE_SHARE: f32 = 576.0 / (std::f32::consts::PI * 48.0 * 48.0);
+const RAPTOR_SHARE: f32 = sc_sim::combat::LIGHT_INFANTRY_AREA / (std::f32::consts::PI * 24.0 * 24.0);
+const BIKE_SHARE: f32 = sc_sim::combat::LIGHT_INFANTRY_AREA / (std::f32::consts::PI * 48.0 * 48.0);
+/// A Guard's radius: its Silhouette is round (`systems/units.md > Unit > Silhouette`).
+const GUARD_RADIUS: f32 = sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0;
 
 fn flat(w: usize, h: usize) -> String {
     vec![".".repeat(w); h].join("\n")
@@ -106,7 +108,7 @@ fn a_seeker_fires_2_shots_a_second() {
 }
 
 /// A Raptor's missile bursts on its target for Damage 30 over a circle of 24 su (`factions/gdo/units/raptor.md`): a
-/// lone light infantry unit hit squarely takes 30 × 576 ÷ (π × 24²), about 9.5; its neighbours within 24 su of the
+/// lone light infantry unit hit squarely takes 30 × its area ÷ (π × 24²), about 9.5; its neighbours within 24 su of the
 /// burst take their share too, a unit farther off nothing.
 #[test]
 fn a_raptor_s_burst_hits_the_neighbours_within_24_su_and_a_lone_target_takes_about_9_5() {
@@ -120,13 +122,13 @@ fn a_raptor_s_burst_hits_the_neighbours_within_24_su_and_a_lone_target_takes_abo
     let first = hits_on(&t, 2)[0].1;
     assert!((first - 30.0 * RAPTOR_SHARE).abs() < 1e-3, "{first}");
     assert!((first - 9.5).abs() < 0.1, "about 9.5: {first}");
-    // In a tight clump: a Recruit 26 su east of the target and one 26 su south, their near edges 14 su from the burst's
-    // centre; another 200 su off.
+    // In a tight clump: a Recruit 29 su east of the target and one 29 su south, their near edges 15.5 su from the
+    // burst's centre; another 200 su off.
     let mut t = field(Faction::Gdo, Faction::Cults);
     t.spawn_unit_at(1, ObjectKind::Raptor, P1, Vec2::new(420.0, 640.0))
         .spawn_unit_at(1, ObjectKind::Recruit, P2, target)
-        .spawn_unit_at(1, ObjectKind::Recruit, P2, target + Vec2::new(26.0, 0.0))
-        .spawn_unit_at(1, ObjectKind::Recruit, P2, target + Vec2::new(0.0, 26.0))
+        .spawn_unit_at(1, ObjectKind::Recruit, P2, target + Vec2::new(29.0, 0.0))
+        .spawn_unit_at(1, ObjectKind::Recruit, P2, target + Vec2::new(0.0, 29.0))
         .spawn_unit_at(1, ObjectKind::Recruit, P2, target + Vec2::new(0.0, -200.0));
     attack(&mut t, P1, 1, 2);
     t.run_until(100);
@@ -344,7 +346,7 @@ fn a_lancer_driving_forward_reaches_about_305_su_a_second_after_2_seconds() {
     assert!((speed * 32.0 - 305.0).abs() < 3.0, "about 305 su/s: {}", speed * 32.0);
 }
 
-/// A Bike told to drive east through the gap, `gap` su wide, between two of its owner's Guards (36 su squares) on Hold
+/// A Bike told to drive east through the gap, `gap` su wide, between two of its owner's Guards (round) on Hold
 /// Position 400 su ahead, one either side of its way (`systems/controls/command_behaviors.md > HoldingPosition`:
 /// neither steps aside): the least gap between its Silhouette and either Guard's (`Shape::gap`) until its rear has
 /// cleared them, and whether it cleared them between them, within 10 s.
@@ -352,8 +354,8 @@ fn through_gap(gap: f32) -> (f32, bool) {
     let mut t = field(Faction::Syndicate, Faction::Gdo);
     let (x, y) = (800.0, 640.0);
     t.spawn_unit_at(1, ObjectKind::AssaultBike, P1, Vec2::new(400.0, y))
-        .spawn_unit_at(1, ObjectKind::Guard, P1, Vec2::new(x, y - gap / 2.0 - 18.0))
-        .spawn_unit_at(1, ObjectKind::Guard, P1, Vec2::new(x, y + gap / 2.0 + 18.0));
+        .spawn_unit_at(1, ObjectKind::Guard, P1, Vec2::new(x, y - gap / 2.0 - GUARD_RADIUS))
+        .spawn_unit_at(1, ObjectKind::Guard, P1, Vec2::new(x, y + gap / 2.0 + GUARD_RADIUS));
     t.order_at(2, P1, &[id(2), id(3)], OrderKind::Hold, false);
     let east = OrderKind::Move(Target::Point(Vec2::new(1400.0, y)));
     t.order_at(2, P1, &[id(1)], east, false);
@@ -362,7 +364,7 @@ fn through_gap(gap: f32) -> (f32, bool) {
     for tick in 2..2 + 10 * 32 {
         t.run_until(tick);
         let bike = t.sim().object(id(1)).expect("the Bike").pos;
-        if bike.x - 36.0 >= x + 18.0 {
+        if bike.x - 36.0 >= x + GUARD_RADIUS {
             return (least, (bike.y - y).abs() < gap / 2.0);
         }
         least = least.min(shape(&t, 1).gap(&shape(&t, 2)).min(shape(&t, 1).gap(&shape(&t, 3))));

@@ -6,7 +6,7 @@ use crate::map::Map;
 use crate::mover::{MoveGoal, PathState};
 use crate::nav::{NavClass, NavRules};
 
-/// A Peacekeeper's box, 24 × 24 su.
+/// A unit's box, 24 × 24 su.
 const HALF: Vec2 = Vec2::splat(12.0);
 
 fn v(x: f32, y: f32) -> Vec2 {

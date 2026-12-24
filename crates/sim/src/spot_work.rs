@@ -11,11 +11,12 @@
 //!   stored apart. The spots' step (`Sim::step_spots`) gives each unit without one, those nearest the footprint first,
 //!   the first free spot of the search (`placement::Wall`): the nearest part of the footprint first, then along its
 //!   wall. The search runs along the builders' wall, `tuning::construction::Construction::build_standoff_su` off the
-//!   footprint, so that builders stand a little off it and off each other; once that wall is full, along a wall further
-//!   out, where a unit waits and doesn't count, the row next to the builders left free as the way round them. A unit
-//!   walks round the footprint to its spot, never over it. Every `tuning::construction::Construction::respot_ticks`, a
-//!   unit whose walk is over within reach takes the place where it stands as its spot, and one whose walk is over out
-//!   of reach looks again along the builders' wall and walks to the free spot it finds.
+//!   footprint, so that builders stand a little off it and off each other, each where it is within reach (a round unit
+//!   not at the wall's corners, diagonally off the footprint's); once that wall is full, along a wall further out,
+//!   where a unit waits and doesn't count, the row next to the builders left free as the way round them. A unit walks
+//!   round the footprint to its spot, never over it. Every `tuning::construction::Construction::respot_ticks`, a unit
+//!   whose walk is over within reach takes the place where it stands as its spot, and one whose walk is over out of
+//!   reach looks again along the builders' wall and walks to the free spot it finds.
 //! - **The count of those at work** ([`sums`], [`at_work`]): the units whose current order works at a target,
 //!   standing within `tuning::construction::Construction::build_reach_su` of its edge with their walk over. Each
 //!   building Recruit adds one frame a tick toward BaseConstructionTime. The count is derived in each tick, so that n

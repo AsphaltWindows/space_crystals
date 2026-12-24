@@ -100,6 +100,7 @@ impl StateHash for Mover {
             avoid_tiles,
             best_remaining,
             last_progress,
+            best_at,
             keeps_clock,
             strayed,
             best_turn,
@@ -305,6 +306,11 @@ impl StateHash for Mover {
         // Likewise only while the unit follows a path the deviation check asked for.
         if *strayed {
             h.tag(32);
+        }
+        // Likewise only once the unit has got on along its leg.
+        if let Some(at) = best_at {
+            h.tag(37);
+            at.hash(h);
         }
         // Likewise only while the unit heads back to its planned route.
         if let Some(Rejoin { point, left, left_at }) = rejoin {

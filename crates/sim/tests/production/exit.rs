@@ -9,7 +9,9 @@ use sc_sim::{
     Rotation, SimEvent, Target, Tick, Vec2, math,
 };
 
-use super::doors::{DOOR, OUTSIDE, door_of, exit_of, produced, queue, rally, run_checked, step_checked};
+use super::doors::{
+    DOOR, INSIDE, OUTSIDE, RADIUS, door_of, exit_of, produced, queue, rally, run_checked, step_checked,
+};
 use super::queue::crystals;
 use super::{BARRACKS, P1, P2, PK, at, base, flat, production, tile};
 
@@ -106,7 +108,7 @@ fn units_leave_through_side_b_in_all_eight_orientations() {
             run_checked(&mut t, 1400);
             match rally_point {
                 None => {
-                    assert_eq!(t.pos(unit.0), middle + outward * 12.0, "{what}");
+                    assert_eq!(t.pos(unit.0), middle + outward * RADIUS, "{what}");
                     assert!(t.sim().object(unit).unwrap().orders.as_ref().unwrap().is_idle());
                 }
                 Some(point) => {
@@ -148,14 +150,14 @@ fn a_crowd_of_idle_units_in_front_of_the_doorway_makes_way() {
 /// Stand an own idle unit in front of side B: it steps aside when the new unit comes out.
 #[test]
 fn an_own_idle_unit_in_front_of_the_doorway_steps_aside() {
-    let mut t = base().spawn(PK, Some(P1), at(716.0, 320.0)).start();
+    let mut t = base().spawn(PK, Some(P1), at(OUTSIDE.x, OUTSIDE.y)).start();
     let idle = ObjectId(3);
     queue(&mut t, BARRACKS, 1);
     run_checked(&mut t, 224);
     let (_, unit) = produced(&t)[0];
     // Something stands flush against the exit side: the unit appears fully inside, against that side.
     let pos = t.pos(unit.0);
-    assert!(pos.y == 320.0 && pos.x < 692.0 && pos.x > 691.9, "{pos}");
+    assert!(pos.y == 320.0 && pos.x < INSIDE.x && pos.x > INSIDE.x - 0.1, "{pos}");
     assert_eq!(t.pos(idle.0), OUTSIDE, "it hasn't moved yet");
     run_checked(&mut t, 264);
     assert_ne!(t.pos(idle.0), OUTSIDE, "it stepped aside");
@@ -166,7 +168,7 @@ fn an_own_idle_unit_in_front_of_the_doorway_steps_aside() {
 /// it. One enemy unit never stops production for good.
 #[test]
 fn an_enemy_in_front_of_the_doorway_is_shot_from_inside_it() {
-    let mut t = base().spawn(PK, Some(P2), at(716.0, 320.0)).start();
+    let mut t = base().spawn(PK, Some(P2), at(OUTSIDE.x, OUTSIDE.y)).start();
     let enemy = ObjectId(3);
     t.order_at(1, P2, &[enemy], OrderKind::Hold, false);
     queue(&mut t, BARRACKS, 2);
@@ -175,7 +177,7 @@ fn an_enemy_in_front_of_the_doorway_is_shot_from_inside_it() {
     assert_eq!(tick, 224, "the spawn spot can't be blocked from outside");
     assert_eq!(exit_of(t.sim(), unit), Some(BARRACKS));
     assert!(
-        t.pos(unit.0).x < 692.0,
+        t.pos(unit.0).x < INSIDE.x,
         "inside, against the exit side: {}",
         t.pos(unit.0)
     );
@@ -213,11 +215,7 @@ fn a_unit_comes_out_beside_a_half_blocked_exit() {
     rally(&mut t, 1, BARRACKS, point);
     run_checked(&mut t, 224);
     let (_, first) = produced(&t)[0];
-    assert_eq!(
-        t.pos(first.0),
-        Vec2::new(692.0, 320.0),
-        "the patch's tile is in the way of half inside"
-    );
+    assert_eq!(t.pos(first.0), INSIDE, "the patch's tile is in the way of half inside");
     run_checked(&mut t, 264);
     assert_eq!(exit_of(t.sim(), first), None);
     run_checked(&mut t, 1000);
@@ -255,7 +253,7 @@ fn a_unit_plans_its_way_out_of_the_footprint_to_a_rally_point_behind_the_buildin
         assert_eq!(mover.status, MoveStatus::Moving, "{rotation:?}: it has a path");
         assert_eq!(
             mover.path[0],
-            door.spot(12.0),
+            door.spot(RADIUS),
             "{rotation:?}: which starts just outside the doorway"
         );
         run_checked(&mut t, 800);
@@ -283,7 +281,7 @@ fn a_unit_that_is_out_cannot_go_back_in() {
     );
     run_checked(&mut t, 464);
     assert!(
-        t.pos(unit.0).x >= 716.0 && t.pos(unit.0).distance(OUTSIDE) < 80.0,
+        t.pos(unit.0).x >= OUTSIDE.x && t.pos(unit.0).distance(OUTSIDE) < 80.0,
         "{}",
         t.pos(unit.0)
     );

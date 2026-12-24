@@ -503,9 +503,13 @@ fn follow(
         });
         (d, shift, laned, moved)
     };
-    // `systems/units.md > StrideMovement > Rules` (Turning only between strides): at a joint a walker turns towards
-    // the step the rules give it, by its TurnRate a tick, and stands until it faces it; then it sets off along its
-    // facing in the same tick. A contact step aside is aimed at its end, a stop; a lane a whole stride ahead.
+    // `systems/units.md > StrideMovement > Rules` (Turning only between strides): at a joint a walker turns towards the
+    // step the rules give it, by its TurnRate a tick, and stands until it faces it; then it sets off along its facing
+    // in the same tick. A contact step aside is aimed at its end, a stop; a lane a whole stride ahead, if the step
+    // forward and sideways at once is free, else straight across to it, as the lane's step goes then, and the lane is
+    // that stride's stop, as a contact step's end is (`systems/units.md > Ground Collision`: it shifts to a clear lane;
+    // `docs/movement.md > 6.3`, lane seeking): a stride towards the lane ahead runs into what blocked that step, and a
+    // stride across walked out would carry it past the lane.
     let mut waits = false;
     if walker && !mid_stride {
         let went = moved.pos - *pos;
@@ -516,11 +520,14 @@ fn follow(
                 end
             })
         });
+        let lane_end = (shift.filter(|_| laned && !moved.forward))
+            .map(|shift| *pos + turned_90(d.normalize_or_zero(), Side::Right) * shift);
+        let step_end = contact_end.or(lane_end);
         let straight = went == Vec2::ZERO
             || (went.dot(to) > 0.0 && went.normalize().perp_dot(to.normalize_or_zero()).abs() <= 1e-3);
-        let aim = match (contact_end, shift) {
+        let aim = match (step_end, shift) {
             (Some(end), _) => end - *pos,
-            (None, Some(shift)) if laned => {
+            (None, Some(shift)) if laned && moved.forward => {
                 let ahead = d.normalize_or_zero();
                 ahead * stride::length(movement) + turned_90(ahead, Side::Right) * shift
             }
@@ -537,8 +544,8 @@ fn follow(
             // The stride's stop, chosen as it sets off: the contact step's end, its goal, or the corner it heads for if
             // stopping on it is quicker than walking the stride out.
             let next = usize::from(mover.next);
-            let stop = if contact_end.is_some() {
-                contact_end
+            let stop = if step_end.is_some() {
+                step_end
             } else if next == last_index {
                 Some(target)
             } else {
@@ -547,7 +554,9 @@ fn follow(
             stride::take(movement, mover);
             if laned {
                 touched.clear();
-                moved = world.straight_on(*pos, math::facing_vector(*facing) * step, None, touched);
+                let ahead = math::facing_vector(*facing);
+                let snap = lane_end.and_then(|end| stride::trimmed(*pos, ahead, step, end));
+                moved = world.straight_on(*pos, ahead * step, snap, touched);
             }
             if mover.stride != 0.0 {
                 mover.stride_stop = stop;

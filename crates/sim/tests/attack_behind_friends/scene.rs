@@ -9,8 +9,8 @@ use sc_sim::{ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, SpawnAt, Tick,
 
 pub(super) const P1: PlayerId = PlayerId(1);
 pub(super) const P2: PlayerId = PlayerId(2);
-pub(super) const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su a tick, Range 3, Sight 7
-pub(super) const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 4.5 su a tick, Range 4, Sight 7
+pub(super) const PK: ObjectKind = ObjectKind::Peacekeeper; // round, 4.5 su a tick, Range 3, Sight 7
+pub(super) const GUARD: ObjectKind = ObjectKind::Guard; // round, 4.5 su a tick, Range 4, Sight 7
 pub(super) const DC: ObjectKind = ObjectKind::DeploymentCenter; // 4 × 4 tiles, 1000 HP: it outlasts the approach
 
 /// The attackers are objects 3 and up: 1 is the target, 2 a far structure that keeps its owner in the game.
@@ -109,9 +109,9 @@ pub(super) fn assert_all_fire(kind: ObjectKind, n: u32, formation: Formation, at
     assert_eq!(not_all_fire(kind, n, formation, attack, bound), []);
 }
 
-/// The layouts of [`assault`] (how far apart the units walk, and their row) in which not every attacker fired within
-/// `bound` ticks or before the building fell, each with the tick the game ended in. No move fails in any layout in
-/// which they all fire.
+/// The layouts of [`assault`] (how far apart the units walk, the least as wide as one, and their row) in which not
+/// every attacker fired within `bound` ticks or before the building fell, each with the tick the game ended in. No move
+/// fails in any layout in which they all fire.
 pub(super) fn not_all_fire(
     kind: ObjectKind,
     n: u32,
@@ -121,9 +121,9 @@ pub(super) fn not_all_fire(
 ) -> Vec<(f32, f32, Tick)> {
     let mut short = Vec::new();
     let spacings: &[f32] = if kind == PK {
-        &[24.0, 36.0, 40.0, 64.0]
+        &[27.0, 36.0, 40.0, 64.0]
     } else {
-        &[36.0, 40.0, 64.0]
+        &[41.0, 45.0, 64.0]
     };
     for &spacing in spacings {
         for y in [288.0, 250.0, 200.0, 100.0] {

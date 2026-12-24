@@ -29,8 +29,9 @@ const FIRING: Tick = secs(2.0 / 32.0);
 /// `factions/cults/units/gunner.md > AttackAttributes`: one shot every Aim 18 + Firing 2 + Cooldown 14 + Reload 14
 /// 32nds of a second.
 const CYCLE: Tick = secs(1.5);
-/// Half a LightInfantry's 24 su Silhouette: the Gunner's, the Militant's and the Peacekeeper's.
-const HALF: f32 = 12.0;
+/// A LightInfantry's radius, its Silhouette round (`systems/units.md > Unit > Silhouette`): the Gunner's, the
+/// Militant's and the Peacekeeper's.
+const HALF: f32 = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
 
 /// 16 × 10 open tiles.
 fn open() -> String {
@@ -205,12 +206,12 @@ fn a_target_that_leaves_the_spot_during_firing_is_missed() {
 /// A Peacekeeper walking across a Gunner's line of fire is hit by some shots and dodges others, by its stride's phase
 /// as the Firing ends (`factions/cults/units/gunner.md > AttackAttributes`, FiringDuration; `systems/units.md >
 /// StrideMovement`). The shot lands at the spot locked as the Firing began, where the Peacekeeper stood: in the
-/// Firing's 2 frames it walks 14.4 su if both are in a fast part of its stride (7.2 su each), past its Silhouette's
-/// 12 su half-height, and the shot misses (`SimEvent::Missed`); otherwise it walks 9 su or less and is hit. Player 2's
-/// Peacekeeper, 3 grid units east of the Gunner's edge and 3 tiles north of its line of fire, walks due south across
-/// the line while the Gunner attacks it (within its band of 2 to 5 grid units all the way). The Gunner's cycle of 48
-/// frames is 3 of its strides, so the shots of one walk all find it at one phase: it sets off in each of 16 ticks in a
-/// row, a stride's worth, and of the walks' 32 shots the 12 whose Firing falls in a fast part miss, as measured.
+/// Firing's 2 frames it walks 14.4 su if both are in a fast part of its stride (7.2 su each), past its round
+/// Silhouette's radius, and the shot misses (`SimEvent::Missed`); otherwise it walks 9 su or less and is hit. Player
+/// 2's Peacekeeper, 3 grid units east of the Gunner's edge and 3 tiles north of its line of fire, walks due south
+/// across the line while the Gunner attacks it (within its band of 2 to 5 grid units all the way). The Gunner's cycle
+/// of 48 frames is 3 of its strides, so the shots of one walk all find it at one phase: it sets off in each of 16 ticks
+/// in a row, a stride's worth, and of the walks' 32 shots the 12 whose Firing falls in a fast part miss, as measured.
 #[test]
 fn a_peacekeeper_walking_across_the_line_of_fire_is_hit_or_dodges_by_its_stride_phase() {
     let from = Vec2::new(300.0, 320.0);

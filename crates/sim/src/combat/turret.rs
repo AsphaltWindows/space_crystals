@@ -126,25 +126,33 @@ pub(crate) fn turn_into_arc(attrs: &TurretAttrs, facing: f32, from: Vec2, shape:
 }
 
 /// The bearings a shape spans from a point outside it ([`in_arc`]): those of its centre and of its corners; a
-/// point's, its bearing alone.
+/// circle's, those of its centre and of the points its tangents from the point touch; a point's, its bearing alone.
 #[derive(Copy, Clone, Debug)]
 struct Span {
     /// The bearing of the shape's centre, radians in `(-PI, PI]`.
     centre: f32,
-    /// How far its corners' bearings reach round from the centre's, one way (`lo`, at most 0) and the other
-    /// (`hi`, at least 0): less than half a turn in all, as the shape is convex and the point outside it.
+    /// How far its corners' (a circle's tangents') bearings reach round from the centre's, one way (`lo`, at most 0)
+    /// and the other (`hi`, at least 0): less than half a turn in all, as the shape is convex and the point outside it.
     lo: f32,
     hi: f32,
 }
 
 impl Span {
     /// The bearings `shape` spans from `from`; `None` if `from` is inside it or on its edge, where every bearing
-    /// meets it.
+    /// meets it. A circle of radius `r` whose centre is `d` away spans its centre's bearing ± `asin(r / d)`.
     fn of(from: Vec2, shape: &Shape) -> Option<Self> {
         if shape.distance_to(from) == 0.0 {
             return None;
         }
         let centre = math::wrap_angle(math::vector_angle(shape.centre() - from));
+        if let Some(radius) = shape.round() {
+            let half = math::asin(radius / shape.centre().distance(from));
+            return Some(Self {
+                centre,
+                lo: -half,
+                hi: half,
+            });
+        }
         let (mut lo, mut hi) = (0.0_f32, 0.0_f32);
         for corner in shape.corners() {
             let off = math::wrap_angle(math::vector_angle(corner - from) - centre);

@@ -384,14 +384,22 @@ pub enum Category {
     Mine,
 }
 
-/// The side of the square Silhouette every light infantry unit measures, in su (`systems/units.md > FullArmor`: the
-/// light infantry area). Area damage measures it, and [`crate::combat::LIGHT_INFANTRY_AREA`] is its area.
-pub const LIGHT_INFANTRY_SIDE: f32 = 24.0;
+/// The diameter of a light infantry unit's round Silhouette, su (`systems/units.md > Infantry by faction`). Its area is
+/// the FullArmor reference, [`crate::combat::LIGHT_INFANTRY_AREA`] (`systems/units.md > FullArmor`).
+pub const LIGHT_INFANTRY_DIAMETER: f32 = 27.0;
 
-/// The Silhouette of a light infantry unit.
-pub const LIGHT_INFANTRY_SILHOUETTE: Footprint = Footprint::Silhouette {
-    w: LIGHT_INFANTRY_SIDE,
-    h: LIGHT_INFANTRY_SIDE,
+/// The diameter of a heavy infantry unit's round Silhouette, su (`systems/units.md > Infantry by faction`).
+pub const HEAVY_INFANTRY_DIAMETER: f32 = 41.0;
+
+/// The Silhouette of a light infantry unit (`systems/units.md > Infantry by faction`), and of a unit whose own doc
+/// gives it the same circle.
+pub const LIGHT_INFANTRY_SILHOUETTE: Footprint = Footprint::Round {
+    diameter: LIGHT_INFANTRY_DIAMETER,
+};
+
+/// The Silhouette of a heavy infantry unit (`systems/units.md > Infantry by faction`).
+pub const HEAVY_INFANTRY_SILHOUETTE: Footprint = Footprint::Round {
+    diameter: HEAVY_INFANTRY_DIAMETER,
 };
 
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -401,6 +409,10 @@ pub enum Footprint {
     Tiles { w: u32, h: u32 },
     /// Units: silhouette rectangle in space units (`systems/units.md > Unit > Silhouette`).
     Silhouette { w: f32, h: f32 },
+    /// Units: a round Silhouette, a circle `diameter` space units across (`systems/units.md > Infantry by faction`: a
+    /// near-circle is a true circle, `shape::Shape::circle`). It is the same at every facing
+    /// (`systems/units.md > UnitCollision > Silhouette Rotation`).
+    Round { diameter: f32 },
     /// Units: an isosceles trapezoid Silhouette in space units (`systems/units.md > Unit > Silhouette`): `length` along
     /// its facing, `front` wide at its narrow end, which leads, and `rear` wide at the other, its centre the middle of
     /// the box around it. `outline` is its corners in its own frame, counter-clockwise: build it with
@@ -775,10 +787,12 @@ pub enum Refill {
 
 impl ObjectDef {
     /// A unit's Silhouette, space units (`systems/units.md > Unit > Silhouette`): for a trapezoid (its corners rounded
-    /// or not) or a near-ellipse, the box around it, its length by its greatest width. `None` for tile-based types.
+    /// or not) or a near-ellipse, the box around it, its length by its greatest width; for a round one, the square
+    /// around it. `None` for tile-based types.
     pub fn silhouette(&self) -> Option<Vec2> {
         match self.footprint {
             Footprint::Silhouette { w, h } => Some(Vec2::new(w, h)),
+            Footprint::Round { diameter } => Some(Vec2::splat(diameter)),
             Footprint::Trapezoid {
                 length, front, rear, ..
             }
@@ -792,29 +806,63 @@ impl ObjectDef {
         }
     }
 
+    /// A round Silhouette's radius, space units ([`Footprint::Round`]); `None` for any other footprint.
+    pub fn radius(&self) -> Option<f32> {
+        match self.footprint {
+            Footprint::Round { diameter } => Some(diameter / 2.0),
+            Footprint::Tiles { .. }
+            | Footprint::Silhouette { .. }
+            | Footprint::Trapezoid { .. }
+            | Footprint::Oval { .. }
+            | Footprint::RoundedRect { .. }
+            | Footprint::RoundedTrapezoid { .. } => None,
+        }
+    }
+
     /// A polygon Silhouette's vertices in its own frame (`x` along its unit's facing), counter-clockwise: a
-    /// trapezoid's (its corners rounded or not), a near-ellipse's or a rounded rectangle's. `None` for a rectangle and
-    /// for tile-based types.
+    /// trapezoid's (its corners rounded or not), a near-ellipse's or a rounded rectangle's. `None` for a rectangle, a
+    /// circle and tile-based types.
     pub fn outline(&self) -> Option<&[Vec2]> {
         match &self.footprint {
             Footprint::Trapezoid { outline, .. } => Some(outline),
             Footprint::Oval { outline, .. } => Some(outline),
             Footprint::RoundedRect { outline, .. } => Some(outline),
             Footprint::RoundedTrapezoid { outline, .. } => Some(outline),
-            Footprint::Tiles { .. } | Footprint::Silhouette { .. } => None,
+            Footprint::Tiles { .. } | Footprint::Silhouette { .. } | Footprint::Round { .. } => None,
+        }
+    }
+
+    /// Its area, su², from which its FullArmor follows (`systems/units.md > FullArmor`, `crate::combat::full_armor`):
+    /// its whole tiles, a rectangle's sides, a circle's `π r²`, a near-ellipse's exact area (`π` × half its length ×
+    /// half its width, not its polygon's), a trapezoid's length by its mean width, and a rounded rectangle's or a
+    /// rounded trapezoid's polygon by its vertices (the shoelace formula, as `shape::Shape::area`).
+    pub fn area(&self) -> f32 {
+        match self.footprint {
+            Footprint::Tiles { w, h } => (w * h) as f32 * (crate::units::SU_PER_GU * crate::units::SU_PER_GU),
+            Footprint::Silhouette { w, h } => w * h,
+            Footprint::Round { diameter } => crate::math::PI * (diameter / 2.0) * (diameter / 2.0),
+            Footprint::Oval { length, width, .. } => crate::math::PI * (length / 2.0) * (width / 2.0),
+            Footprint::Trapezoid {
+                length, front, rear, ..
+            } => length * (front + rear) / 2.0,
+            Footprint::RoundedRect { .. } | Footprint::RoundedTrapezoid { .. } => {
+                let outline = self.outline().unwrap_or_default();
+                let next = (outline.iter().cycle()).skip(1);
+                (outline.iter().zip(next)).map(|(a, b)| a.perp_dot(*b)).sum::<f32>() / 2.0
+            }
         }
     }
 
     /// Half a unit's Silhouette (`docs/movement.md > 3`): half its length and half its width, its collision box facing
     /// east; one that turns with the facing ([`ObjectDef::silhouette_turns`]) lies along the unit's facing
-    /// (`shape::Shape::silhouette`). `None` for tile-based types.
+    /// (`shape::Shape::silhouette`); a round one's is its radius, both ways. `None` for tile-based types.
     pub fn half_extents(&self) -> Option<Vec2> {
         self.silhouette().map(|s| s / 2.0)
     }
 
     /// Whether its Silhouette turns with its unit's facing (`systems/units.md > UnitCollision > Silhouette Rotation`):
     /// a Silhouette that isn't square, its length along the facing, and a trapezoid or a near-ellipse. A square one
-    /// stays axis-aligned (`docs/movement.md` gap G6).
+    /// stays axis-aligned (`docs/movement.md` gap G6), and a round one is the same at every facing.
     pub fn silhouette_turns(&self) -> bool {
         match self.footprint {
             Footprint::Silhouette { w, h } => w != h,
@@ -822,7 +870,7 @@ impl ObjectDef {
             | Footprint::Oval { .. }
             | Footprint::RoundedRect { .. }
             | Footprint::RoundedTrapezoid { .. } => true,
-            Footprint::Tiles { .. } => false,
+            Footprint::Tiles { .. } | Footprint::Round { .. } => false,
         }
     }
 
@@ -831,6 +879,7 @@ impl ObjectDef {
         match self.footprint {
             Footprint::Tiles { w, h } => Some((w, h)),
             Footprint::Silhouette { .. }
+            | Footprint::Round { .. }
             | Footprint::Trapezoid { .. }
             | Footprint::Oval { .. }
             | Footprint::RoundedRect { .. }

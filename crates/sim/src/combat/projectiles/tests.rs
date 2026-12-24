@@ -96,7 +96,8 @@ fn a_shot_at_four_grid_units_lands_32_ticks_after_it_leaves() {
     assert_eq!(blasts(&t), [(launched + 32, at, 40.0)]);
     assert!(t.sim().projectiles().is_empty());
     let peacekeeper = ObjectKind::Peacekeeper.def();
-    let share = 100.0 * (24.0 * 24.0 / (PI * 40.0 * 40.0));
+    // The Peacekeeper, a light infantry circle of radius 13.5, wholly inside: its FullArmor is its PointArmor.
+    let share = 100.0 * (PI * 13.5 * 13.5 / (PI * 40.0 * 40.0));
     assert_eq!(hits_on(&t, TARGET), [(launched + 32, share - peacekeeper.armor.point)]);
     let cycle = GRENADE.aim_ticks + GRENADE.firing_ticks + GRENADE.cooldown_ticks + GRENADE.reload_ticks;
     t.run_until(launched + cycle);
@@ -122,13 +123,13 @@ fn a_target_that_walks_off_is_clear_when_it_lands() {
     t.order_at(launched + 1, P2, &[TARGET], OrderKind::Move(away), false)
         .run_until(launched + 32);
     assert_eq!(blasts(&t), [(launched + 32, stood, 40.0)]);
-    assert!(t.pos(2).x - stood.x > 40.0 + 12.0, "clear of the circle: {}", t.pos(2));
+    assert!(t.pos(2).x - stood.x > 40.0 + 13.5, "clear of the circle: {}", t.pos(2));
     assert_eq!(hits_on(&t, TARGET), []);
     assert_eq!(t.sim().object(TARGET).unwrap().hp, ObjectKind::Peacekeeper.def().max_hp);
 }
 
 /// Hidden information, in the sim: player 2 throws a grenade at the ground over player 1's
-/// Hideout, which player 2 can't see. The Hideout takes 100 − 6 × 5026.5 / 576 ≈ 47.6, and the thrower, which player
+/// Hideout, which player 2 can't see. The Hideout takes 100 − 6 × 5026.5 / 572.6 ≈ 47.3, and the thrower, which player
 /// 1 doesn't see, is revealed to player 1 at the blast, not before, for the reveal's 24 ticks. Player 2 still sees
 /// nothing of the Hideout.
 #[test]
@@ -156,7 +157,7 @@ fn a_blast_over_a_hidden_hideout_reveals_the_thrower_to_its_owner() {
     let [(_, taken)] = hits_on(&t, hideout)[..] else {
         panic!("one hit on the Hideout");
     };
-    assert_eq!((taken * 10.0).round(), 476.0, "{taken}");
+    assert_eq!((taken * 10.0).round(), 473.0, "{taken}");
     assert!(revealed(&t), "revealed at the blast");
     let hideout_object = t.sim().object(hideout).unwrap().clone();
     assert!(!t.sim().is_visible(P2, &hideout_object));
@@ -195,9 +196,9 @@ fn hits(t: &TestSim) -> Vec<(Tick, ObjectId, ObjectId)> {
         .collect()
 }
 
-/// Player 1's thrower attacks player 2's Peacekeeper, which stands in a scrum with one of player 1's
-/// own Peacekeepers and a neutral one: the grenade, locked on the enemy, lands on all three, each a hit of the
-/// thrower's, and the thrower's own unit loses HP to it.
+/// Player 1's thrower attacks player 2's Peacekeeper, which stands in a scrum with one of player 1's own Peacekeepers
+/// and a neutral one (light infantry circles 27 su across, 1 su apart): the grenade, locked on the enemy, lands on all
+/// three, each a hit of the thrower's, and the thrower's own unit loses HP to it.
 #[test]
 fn a_grenade_into_its_own_melee_damages_its_own_units() {
     let _grenadier = grenadier(GRENADE);
@@ -208,7 +209,7 @@ fn a_grenade_into_its_own_melee_damages_its_own_units() {
     t.without_auto_targeting()
         .spawn_unit_at(1, ObjectKind::Guard, P1, from)
         .spawn_unit_at(1, ObjectKind::Peacekeeper, P2, enemy)
-        .spawn_unit_at(1, ObjectKind::Peacekeeper, P1, enemy + Vec2::new(26.0, 0.0))
+        .spawn_unit_at(1, ObjectKind::Peacekeeper, P1, enemy + Vec2::new(28.0, 0.0))
         .debug_at(
             1,
             DebugCommand::Spawn {
@@ -234,9 +235,9 @@ fn a_grenade_into_its_own_melee_damages_its_own_units() {
     assert!(own_unit.hp < ObjectKind::Peacekeeper.def().max_hp, "{:?}", own_unit.hp);
 }
 
-/// Friendly fire hits the attacker itself: a thrower that attacks the ground 20 su from its centre, inside its own 36 ×
-/// 36 silhouette's reach, takes its blast's share of the overlap, as any object there would, and reveals itself to no
-/// one. Keeping on at the spot, it kills itself with its sixth grenade (120 HP over a hit of about 22).
+/// Friendly fire hits the attacker itself: a thrower that attacks the ground 20 su from its centre, inside its own
+/// round Silhouette (41 su across), takes its blast's share of the overlap, as any object there would, and reveals
+/// itself to no one. Keeping on at the spot, it kills itself with its sixth grenade (120 HP over a hit of about 24).
 #[test]
 fn a_grenade_at_its_own_feet_hits_the_thrower() {
     let _grenadier = grenadier(GRENADE);
@@ -249,10 +250,10 @@ fn a_grenade_at_its_own_feet_hits_the_thrower() {
     until_launched(&mut t);
     let lands_at = t.sim().projectiles()[0].lands_at;
     t.run_until(lands_at);
-    let half = Vec2::splat(18.0);
-    let inside = crate::combat::overlap(at, 40.0, from - half, from + half);
+    // The lens where the blast and the Guard's circle cross.
+    let (inside, total) = crate::combat::area::covered(at, 40.0, &crate::shape::Shape::circle(from, 20.5));
     let guard = ObjectKind::Guard.def();
-    let fraction = inside / (36.0 * 36.0);
+    let fraction = inside / total;
     let share = 100.0 * (inside / (PI * 40.0 * 40.0));
     assert!(fraction > 0.9 && fraction < 1.0, "{fraction}");
     assert_eq!(hits(&t), [(lands_at, SHOOTER, SHOOTER)]);
@@ -260,7 +261,7 @@ fn a_grenade_at_its_own_feet_hits_the_thrower() {
         hits_on(&t, SHOOTER),
         [(
             lands_at,
-            share - crate::combat::full_armor(guard.armor.point, 36.0 * 36.0) * fraction
+            share - crate::combat::full_armor(guard.armor.point, guard.area()) * fraction
         )]
     );
     assert!(!revealed_to(&t, P1, SHOOTER) && !revealed_to(&t, P2, SHOOTER));

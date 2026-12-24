@@ -389,3 +389,30 @@ fn a_turret_fires_on_the_move_at_an_enemy_beside_the_road() {
     assert!(moving[0] <= 4, "it started in tick {}", moving[0]);
     assert!(held > 0 && tracked > 0, "held {held}, tracked {tracked}");
 }
+
+/// A round Silhouette (`systems/units.md > UnitCollision > Silhouette Rotation`) spans the bearings its tangents from
+/// the base touch: a circle at twice its radius, its centre's bearing ± 30°. So a 30° arc on a base facing east takes
+/// one whose centre is 40° off, by its near tangent at 10°; and a base inside a circle meets it at every bearing.
+#[test]
+fn a_circle_at_twice_its_radius_spans_thirty_degrees_each_side() {
+    let circle = Shape::circle(math::facing_vector(degrees(40.0)) * 200.0, 100.0);
+    let span = super::Span::of(Vec2::ZERO, &circle).expect("the base outside the circle");
+    let near = |angle: f32, want: f32| (angle - degrees(want)).abs() < degrees(ROUNDING);
+    assert!(
+        near(span.centre, 40.0) && near(span.lo, -30.0) && near(span.hi, 30.0),
+        "{span:?}"
+    );
+    let thirty = turret(30.0, 5.0);
+    assert!(
+        !in_arc(&thirty, 0.0, Vec2::ZERO, circle.centre()),
+        "its centre alone is out"
+    );
+    assert!(
+        super::in_arc(&thirty, 0.0, Vec2::ZERO, &circle),
+        "its near tangent is in"
+    );
+    assert!(
+        super::Span::of(circle.centre() * 0.6, &circle).is_none(),
+        "the base inside it"
+    );
+}

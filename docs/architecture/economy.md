@@ -97,10 +97,11 @@ section of its own.
   `Some`). Other workers keep the whole `MiningDuration` per load.
   `Sim::returning_drones(node)` is the Egress Node's F. **Worker types and drop-offs are data**: a `WorkerDef` has a
   `LoadDef` per resource (`crystals`, and `supplies`, the Agent's: 1 a trip, 3 s to pick up and 3 s to unload,
-  reaches of 8 su, `WorkerDef::load(Resource)`), `shares_patches`, `drop_off` (`DropOffChoice`: `Assigned`, the Drone;
-  `EachReturn(Nearest)`, chosen as each return starts, `StraightLine` for the Agent, and `EdgeToEdge` for the Recruit),
-  `search_radius` and `pass_through`; `StructureDef::drop_off` is `None`, `DropOff::Anywhere` (the Egress Node, the
-  Storage) or `DropOff::Hatches { crystals, supplies }` (the Tunnel: Sides B and D; `DropOff::hatch`).
+  reaches of 8 su to pick up and 9 to unload, `WorkerDef::load(Resource)`), `shares_patches`, `drop_off`
+  (`DropOffChoice`: `Assigned`, the Drone; `EachReturn(Nearest)`, chosen as each return starts, `StraightLine` for
+  the Agent, and `EdgeToEdge` for the Recruit), `search_radius` and `pass_through`; `StructureDef::drop_off` is
+  `None`, `DropOff::Anywhere` (the Egress Node, the Storage) or `DropOff::Hatches { crystals, supplies }` (the
+  Tunnel: Sides B and D; `DropOff::hatch`).
   `Worker::resource` (`defs::Resource`, Crystals by default) is what the load is, kept in saves and hashed only while it
   is Supplies; a delivery credits the bank of its resource, and `SimEvent::ResourcesDelivered` says which.
   `economy/stations.rs` is the station's side of a pick-up: the Supply taken as the pick-up ends, and the notification
@@ -108,13 +109,14 @@ section of its own.
   (`drop_point_of(object, resource)`: shape, centre, side) and has **the hatch square** (`hatch_offset`, `hatch_tile`,
   `hatch_square(tunnel, Resource)`, also `tunnel::hatch_square`): the middle tile of the side, of two middle tiles the
   one farther from Side A, read off `sides()` so that it turns and flips with the structure; the client draws the
-  hatches there. The Agent: 50 a load, 4 s of mining, 4 s of unloading, reaches of 8 su; alone it
-  delivers every 256, 268, 286, 312, 332, 350 and 376 ticks at 0 to 6 GU from hatch to patch, edge to edge (the design's
-  table: 8.0 to 12.0 s over those distances; all within 15%). **Measured with DragMovement, with the Drone's numbers of
-  the design** (`tests/gathering/`, `tests/gathering_soak.rs`; nothing is tuned to the design's table): one Drone with
-  its patch 2 GU from the node, edge to edge, delivers every 73 ticks, 1.75 Space Crystals per second (81 ticks and 1.58
-  before the design's numbers; 60 ticks on the stand-in mover it had before DragMovement). On the reference field (8
-  patches in a row, the node 2 GU south of the middle), with gathering Drones passing through each other, nothing jams:
+  hatches there. The Agent: 50 a load, 4 s of mining, 4 s of unloading, reaches of 8 su to mine and 9 to unload;
+  alone it delivers every 256, 264, 284, 304, 328, 348 and 368 ticks at 0 to 6 GU from hatch to patch, edge to edge
+  (the design's table: 8.0 to 12.0 s over those distances; all within 15%). **Measured with DragMovement, with the
+  Drone's numbers of the design** (`tests/gathering/`, `tests/gathering_soak.rs`; nothing is tuned to the design's
+  table): one Drone with its patch 2 GU from the node, edge to edge, delivers every 73 ticks, 1.75 Space Crystals
+  per second (81 ticks and 1.58 before the design's numbers; 60 ticks on the stand-in mover it had before
+  DragMovement). On the reference field (8 patches in a row, the node 2 GU south of the middle), with gathering Drones
+  passing through each other, nothing jams:
   4, 8, 12, 16, 20 and 24 Drones dealt out over the patches give 6.9, 12.7, 18.8, 25.3, 26.1 and 31.4 per second (before
   the design's numbers: 6.3, 11.7, 17.2, 23.1, 24.5, 26.2; with the earlier rules: 17.9 for 12, 25.6 for 20, 27.3 for
   24; the stand-in: 8.3, 15.1, 22.0, 26.8, 32.0, 32.0; the design: 6.9 for 4, about 25 for 16, about 26 for 20, 32 for

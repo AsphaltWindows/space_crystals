@@ -116,9 +116,9 @@ fn an_illusion_starts_with_its_parent_s_hp_max_hp_and_speed_augmentations_includ
 
 /// The nearest free spot for a blocked one (`sc_sim::mirage`; a placeholder, as the design doesn't say how finely and
 /// how far it looks: rings 8 su apart round the spot, out to 3 grid units, each from the point straight on from the
-/// Disciple). A Mountain on tile (11, 10), east of the Disciple, covers the east spot: no point within 44 su of it fits
-/// an illusion's 24 × 24 box, so the first ring with a free point is the sixth, 48 su out, and its first point,
-/// straight on east, is free. The others take their spots.
+/// Disciple). A Mountain on tile (11, 10), east of the Disciple, covers the east spot: no point within 45.5 su of it
+/// fits an illusion's round Silhouette (light infantry, 27 su across), so the first ring with a free point is the
+/// sixth, 48 su out, and its first point, straight on east, is free. The others take their spots.
 #[test]
 fn a_blocked_spot_puts_its_illusion_at_the_nearest_free_one() {
     let mut rows = vec![".".repeat(20); 20];

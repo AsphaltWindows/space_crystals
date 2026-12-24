@@ -106,8 +106,12 @@ fn only_numbers_change_without_a_new_game() {
 
     // Structure: a footprint's size, a flag, an optional part, a variant, a list's length or kinds.
     assert_eq!(
-        changed(&|r| r.defs.get_mut(ObjectKind::Peacekeeper).footprint = Footprint::Silhouette { w: 30.0, h: 24.0 }),
-        change("Peacekeeper", "w")
+        changed(&|r| r.defs.get_mut(ObjectKind::Peacekeeper).footprint = Footprint::Round { diameter: 30.0 }),
+        change("Peacekeeper", "diameter")
+    );
+    assert_eq!(
+        changed(&|r| r.defs.get_mut(ObjectKind::Drone).footprint = Footprint::Silhouette { w: 40.0, h: 36.0 }),
+        change("Drone", "w")
     );
     assert_eq!(
         changed(&|r| r.bases.get_mut(UnitBase::Mech).crushes = false),

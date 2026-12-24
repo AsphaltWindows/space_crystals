@@ -96,7 +96,10 @@ fn popup(t: &TestSim, id: ObjectId) -> Option<PopUp> {
 /// Where a Guard stands `gap` grid units east of the turret's tile, edge to edge, level with it: inside the turret's
 /// Range of 5 up to 5, and beyond the Guard's own Range of 3 from 3 on.
 fn east(gap: f32) -> Vec2 {
-    Vec2::new(10.0 * 64.0 + gap * 64.0 + 18.0, CENTRE.y)
+    Vec2::new(
+        10.0 * 64.0 + gap * 64.0 + sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0,
+        CENTRE.y,
+    )
 }
 
 /// A debug spawn of a unit of `kind` for `owner` at `pos`.

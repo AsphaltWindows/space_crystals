@@ -26,11 +26,11 @@ use ObjectKind::{Beacon, BioPortal, Drone, RifleLegionnaire as Rifle, SabreLegio
 /// [`opening`]'s last tick, 2:08: the Bio Portal has trained two Sabres, and the first has converted. A Sabre takes
 /// 480 ticks (15 s): the first comes out of the Bio Portal in tick 3550, the second in tick 4030, before this tick.
 const OPENING_END: Tick = secs(128.0);
-/// [`versus_gdo`]'s last tick, 5271 (2:44.7): the game's end, as player 1's last Egress Node falls and it is defeated.
+/// [`versus_gdo`]'s last tick, 5215 (2:43.0): the game's end, as player 1's last Egress Node falls and it is defeated.
 /// A replay plays back in the client to where its game ended
 /// (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`, "Playback"), so the golden game ends
 /// there too, with its last checkpoint.
-const VERSUS_END: Tick = 5271;
+const VERSUS_END: Tick = 5215;
 /// [`opening`]'s camera starts over this tile: player 1's base, its field and its Bio Portal.
 const OPENING_CAMERA: TilePos = TilePos::new(13, 7);
 /// [`versus_gdo`]'s: player 1's base and where the fight is.
@@ -78,7 +78,7 @@ pub(crate) fn opening() -> Game {
 /// defence, walking in strides, lose to a wave of five without a kill). The Colonists' Shields take hits
 /// (`systems/combat.md > Shields`), the Colonists hit back, and units die on either side; the Colonists' first Sabre
 /// comes out of the Bio Portal in tick 3550, the second in 4030 (the opening's Drones walk at 144 su/s, and deploy
-/// later), and the waves of two take the Colonists' last Egress Node in tick 5271, which defeats player 1 and ends the
+/// later), and the waves of two take the Colonists' last Egress Node in tick 5215, which defeats player 1 and ends the
 /// game.
 pub(crate) fn versus_gdo() -> Game {
     Game {

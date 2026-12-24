@@ -5,9 +5,9 @@ use super::*;
 
 const RAPTOR: ObjectKind = ObjectKind::Raptor;
 /// An unarmoured target (`factions/cults/units/recruit.md`): a hit's damage is the weapon's share over the Recruit's
-/// area, a light infantry unit's 576 su² of the burst's circle of π × 24² su² (`systems/combat.md > AoEDamage`).
+/// area, a light infantry unit's of the burst's circle of π × 24² su² (`systems/combat.md > AoEDamage`).
 const RECRUIT: ObjectKind = ObjectKind::Recruit;
-const SHARE: f32 = 576.0 / (std::f32::consts::PI * 24.0 * 24.0);
+const SHARE: f32 = sc_sim::combat::LIGHT_INFANTRY_AREA / (std::f32::consts::PI * 24.0 * 24.0);
 const BASE_HIT: f32 = 30.0 * SHARE;
 const LEVEL_1_HIT: f32 = 34.0 * SHARE;
 
@@ -62,8 +62,8 @@ fn first_hit(t: &mut TestSim, raptor: ObjectId, at: Vec2) -> f32 {
     hits_on(t, target)[0]
 }
 
-/// A Raptor hits a Recruit for 30 × 0.318 (9.55) before any research. Missile Weapons Level 1 completes in its 960
-/// frames at full power, and from then on the same Raptor hits a Recruit for 34 × 0.318 (10.8)
+/// A Raptor hits a Recruit for 30 × 0.316 (9.49) before any research. Missile Weapons Level 1 completes in its 960
+/// frames at full power, and from then on the same Raptor hits a Recruit for 34 × 0.316 (10.8)
 /// (`core/tech_and_research.md > Research > Shared Rules`: a level applies at once to every unit it upgrades), and so
 /// does a Raptor that appears after it.
 #[test]

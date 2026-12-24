@@ -20,9 +20,10 @@ fn object(kind: ObjectKind, facing: f32) -> Object {
     o
 }
 
-/// The circle round a Guard's centre that holds its Silhouette however it lies, as `Sim::unload` spaces the rings.
+/// The circle round a Guard's centre that holds its Silhouette however it lies, as `Sim::unload` spaces the rings: its
+/// own, the Guard being round.
 fn guard_radius() -> f32 {
-    (ObjectKind::Guard.def().silhouette().expect("a unit") / 2.0).length()
+    ObjectKind::Guard.def().radius().expect("a round unit")
 }
 
 /// The Transport above ground carries 4 infantry, Light or Heavy, a place each, and nothing else; it loads, and its

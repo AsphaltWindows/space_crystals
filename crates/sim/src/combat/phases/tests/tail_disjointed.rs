@@ -5,7 +5,6 @@
 //! the spot (the GDO's Artillery Rig's, which isn't built). The Gunner is played in `crates/sim/tests/gunner.rs`.
 
 use super::*;
-use crate::combat::overlap;
 use crate::combat::phases::effects::at_the_spot;
 use crate::defs::test_defs::TestDef;
 use crate::defs::{BlastDomain, UnitBase};
@@ -103,7 +102,8 @@ fn a_shot_strikes_what_stands_at_the_spot_the_object_aimed_at_first() {
 /// player 2 standing 3 grid units off; in the frame after the spot is locked, the Peacekeeper, turned north, sets off
 /// north in its strides (`systems/units.md > StrideMovement`): 7.2 su in each of its first four ticks and 1.8 in each
 /// of the next four, so 36 su in the 8 ticks of Firing, 7.203125 of them in the first. Walking all through Firing, it
-/// is their 36 su off the spot when the shot lands, clear of it (its Silhouette reaches 12 su from its centre): a miss.
+/// is their 36 su off the spot when the shot lands, clear of it (its round Silhouette reaches its radius from its
+/// centre): a miss.
 /// Stopped after its first step, 7.203125 su off, it still covers the spot, and is hit (after its first two, 14.40625
 /// su off, it would be clear).
 #[test]
@@ -184,16 +184,17 @@ fn an_area_attack_blasts_the_spot_at_the_end_of_firing() {
             attacker: Some(GUNNER)
         }]
     );
+    // Both are light infantry circles of radius 13.5: the Peacekeeper's wholly inside, the Militant's centre on the
+    // blast's edge, the lens where the two circles cross inside.
     let circle = PI * 40.0 * 40.0;
-    let share = 100.0 * (24.0 * 24.0 / circle);
+    let share = 100.0 * (PI * 13.5 * 13.5 / circle);
     assert_eq!(
         hits_on(&t, peacekeeper),
         [share - 1.0],
         "all of it inside, less its FullArmor 1"
     );
-    let half = Vec2::splat(12.0);
-    let inside = overlap(at, 40.0, edge - half, edge + half);
-    assert!(inside > 0.0 && inside < 24.0 * 24.0, "across the edge");
+    let (inside, total) = crate::combat::area::covered(at, 40.0, &crate::shape::Shape::circle(edge, 13.5));
+    assert!(inside > 0.0 && inside < total, "across the edge");
     assert_eq!(
         hits_on(&t, militant),
         [100.0 * (inside / circle)],

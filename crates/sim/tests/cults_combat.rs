@@ -15,8 +15,9 @@ use sc_sim::{ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, Tick, Vec2, gu
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-/// Half a LightInfantry's 24 su Silhouette: the Militant's, the Gunner's and the Peacekeeper's.
-const HALF: f32 = 12.0;
+/// A LightInfantry's radius (`systems/units.md > Unit > Silhouette`): the Militant's, the Gunner's and the
+/// Peacekeeper's.
+const HALF: f32 = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
 /// `factions/cults/units/gunner.md > AttackAttributes`.
 const RANGE_GU: f32 = 5.0;
 /// `factions/cults/units/gunner.md > AttackAttributes`: "MinRange: 2".

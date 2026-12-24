@@ -66,9 +66,12 @@ fn base() -> ScenarioBuilder {
     syndicate(&flat(30, 22)).spawn(TUNNEL, Some(P1), tile(12, 10))
 }
 
-/// Where a Guard or an Agent (36 × 36) stands on [`base`]'s entry and exit paths.
-const ENTRY: Vec2 = Vec2::new(864.0, 640.0 - 18.0 - 1.0 / 64.0);
-const EXIT: Vec2 = Vec2::new(928.0, 640.0 - 18.0 - 1.0 / 64.0);
+/// The half extents of a Guard's or an Agent's round Silhouette (heavy infantry), as the paths' spots take them.
+const GUARD_HALF: Vec2 = Vec2::splat(sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0);
+
+/// Where a Guard or an Agent (round, heavy infantry) stands on [`base`]'s entry and exit paths.
+const ENTRY: Vec2 = Vec2::new(864.0, 640.0 - sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0 - 1.0 / 64.0);
+const EXIT: Vec2 = Vec2::new(928.0, 640.0 - sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0 - 1.0 / 64.0);
 
 fn paths(t: &TestSim, tunnel: ObjectId) -> Paths {
     Paths::of_object(t.sim().object(tunnel).expect("the Tunnel")).expect("a Tunnel's paths")

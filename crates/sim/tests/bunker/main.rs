@@ -34,8 +34,9 @@ const HI: Vec2 = Vec2::new(896.0, 768.0);
 const CENTRE: Vec2 = Vec2::new(832.0, 704.0);
 /// The Bunker's door there, unturned (SymmetryType AAAB, B on the left): the middle of its west side.
 const DOOR: Vec2 = Vec2::new(768.0, 704.0);
-/// An infantry unit's half extents (24 × 24 space units: the Peacekeeper's, the Field Engineer's).
-const HALF: Vec2 = Vec2::new(12.0, 12.0);
+/// An infantry unit's half extents, its radius both ways (`systems/units.md > Unit > Silhouette`: the Peacekeeper's,
+/// the Field Engineer's).
+const HALF: Vec2 = Vec2::splat(sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0);
 /// Space units in a grid unit.
 const GU: f32 = 64.0;
 /// Player 1's Space Crystals at the start of [`gdo`].

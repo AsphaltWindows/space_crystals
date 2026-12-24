@@ -3,6 +3,7 @@
 //! on the ground layer. Its passengers fire nothing.
 
 use super::*;
+use sc_sim::defs::LIGHT_INFANTRY_DIAMETER;
 
 const RECRUIT: ObjectKind = ObjectKind::Recruit;
 const PEACEKEEPER: ObjectKind = ObjectKind::Peacekeeper;
@@ -184,7 +185,7 @@ fn an_enemy_recruit_against_its_side_dies_as_it_turns_to_face_it() {
     let scenario = field().spawn(TRANSPORT, Some(P1), SpawnAt::Point(at)).spawn(
         RECRUIT,
         Some(P2),
-        SpawnAt::Point(at + Vec2::new(0.0, HALF.y + 12.0)),
+        SpawnAt::Point(at + Vec2::new(0.0, HALF.y + LIGHT_INFANTRY_DIAMETER / 2.0)),
     );
     let mut t = started(scenario);
     let goal = TilePos::new(6, 10).center();

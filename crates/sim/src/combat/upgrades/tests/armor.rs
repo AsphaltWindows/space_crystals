@@ -101,10 +101,10 @@ fn an_area_hit_meets_the_raised_full_armor() {
     let [hit] = hits[..] else {
         panic!("one hit: {hits:?}");
     };
-    let silhouette = KIND.def().silhouette().expect("a Silhouette");
+    // Its area: the Guard's round Silhouette's (`defs::ObjectDef::area`).
     assert_eq!(
         hit.armor,
-        full_armor(PLAIN.point + 2.0 * PER_LEVEL.point, silhouette.x * silhouette.y)
+        full_armor(PLAIN.point + 2.0 * PER_LEVEL.point, KIND.def().area())
     );
 }
 

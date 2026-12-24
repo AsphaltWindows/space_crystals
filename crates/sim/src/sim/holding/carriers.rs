@@ -347,9 +347,13 @@ impl Sim {
         if passengers.is_empty() {
             return;
         }
-        // The circle round a passenger's centre that holds its Silhouette however it lies.
+        // The circle round a passenger's centre that holds its Silhouette however it lies: a round one's own, a box's
+        // half-diagonal.
         let radius = (passengers.iter())
-            .filter_map(|&(_, kind)| Some((kind.def().silhouette()? / 2.0).length()))
+            .filter_map(|&(_, kind)| {
+                let def = kind.def();
+                def.radius().or_else(|| Some((def.silhouette()? / 2.0).length()))
+            })
             .fold(0.0, f32::max);
         let facing = o.facing;
         // A Docked carrier's along its structure's side, each passenger at the nearest free spot of the rows.

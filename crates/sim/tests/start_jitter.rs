@@ -46,7 +46,8 @@ fn row(id: ObjectId) -> f32 {
     120.0 + 48.0 * (id.0 - 1) as f32
 }
 
-/// Twelve Peacekeepers of `owner` standing in a column at x = 200 su, 48 su apart (24 su wide: 24 su between them).
+/// Twelve Peacekeepers of `owner` standing in a column at x = 200 su, 48 su apart (round, 27 su across: 21 su between
+/// them).
 fn standing(owner: PlayerId, jitter: bool) -> TestSim {
     let mut t = game(jitter);
     for id in units() {
@@ -390,8 +391,9 @@ fn a_chase_of_an_acquired_target_doesnt_wait() {
         let mut t = game(jitter);
         t.spawn_unit_at(1, PK, P1, origin);
         t.order_at(2, P1, &[ObjectId(1)], OrderKind::Stop, false);
-        // Its edge 18 su inside the reach: a Peacekeeper is 24 su wide.
-        t.spawn_unit_at(4, PK, P2, at_reach(PK, origin, Vec2::X, 18.0) + v(12.0, 0.0));
+        // Its edge 18 su inside the reach, its centre a round Peacekeeper's radius beyond it.
+        let radius = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
+        t.spawn_unit_at(4, PK, P2, at_reach(PK, origin, Vec2::X, 18.0) + v(radius, 0.0));
         t
     };
     let (mut off, mut on) = (chasing(false), chasing(true));

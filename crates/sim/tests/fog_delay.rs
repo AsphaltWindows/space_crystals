@@ -224,8 +224,8 @@ fn a_short_gap_in_sight_keeps_the_attack_and_the_follow() {
 
 /// The fog delay keeps only tiles that were in sight, so it leaks nothing (`> Fog delay`). Player 1's Peacekeeper
 /// attacks player 2's, which stands on the east half of a tile at the edge of its sight: the tile's centre 7 grid units
-/// off (its SightRange, the boundary included), the target's centre 20 su east of it, so the target's near edge (half
-/// its 24 su Silhouette nearer) lies 8 su beyond its sight: its tile shows it, its edge doesn't
+/// off (its SightRange, the boundary included), the target's centre 20 su east of it, so the target's near edge (its
+/// round Silhouette's radius nearer) lies 6.5 su beyond its sight: its tile shows it, its edge doesn't
 /// (`core/vision.md > Visible > Objects seen by their edge`). The target runs east as fast as the Peacekeeper: it steps
 /// onto a tile ahead that no source of player 1's has seen yet, so it is out of sight at once, and the attack ends in
 /// the next tick, the Peacekeeper standing where it is. The delay smooths what leaves sight, not a target running ahead

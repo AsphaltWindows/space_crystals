@@ -39,11 +39,12 @@ const P2: PlayerId = PlayerId(2);
 const AGENT: ObjectKind = ObjectKind::Agent;
 const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 /// `factions/syndicate/units/agent.md > Gathering > Supplies`: CarryCapacity, PickUpDuration, DropOffDuration, and the
-/// reaches (8 su for pick-up at a station and for drop-off at the Supplies hatch).
+/// reaches: PickUpReach at a station, DropOffReach at the Supplies hatch.
 const CARRY: u32 = 1;
 const PICK_UP: Tick = secs(3.0);
 const DROP_OFF: Tick = secs(3.0);
-const REACH: f32 = 8.0;
+const PICK_UP_REACH: f32 = 8.0;
+const DROP_OFF_REACH: f32 = 9.0;
 /// `core/map.md > SupplyDeliveryStation`: DeliverySize and DeliveryInterval.
 const DELIVERY_SIZE: u32 = 4;
 const DELIVERY_INTERVAL: Tick = secs(60.0);

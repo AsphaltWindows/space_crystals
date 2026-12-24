@@ -150,7 +150,9 @@ ticks spent in it. Hashed and serialized like all state.
   centre to a shape (`combat::range_distance`, `combat::reaches`), `Shape::gap` between two shapes (melee and Proximity,
   unchanged), `Shape::distance_to` to a point. A Silhouette that isn't square turns with its unit's facing
   (`Shape::silhouette` takes the facing; `ObjectDef::silhouette_turns`), and the gap is then the least distance from a
-  corner of one shape to the other; square ones stay axis-aligned. Range and proximity changed in `shape.rs` alone.
+  corner of one shape to the other; square ones stay axis-aligned, and round ones (the infantry's,
+  `systems/units.md > Unit > Silhouette`) are circles whatever the facing (`Shape::circle`, `Shape::round`). Range and
+  proximity changed in `shape.rs` alone.
   `combat::reaches(attrs, attacker shape, elevation, target shape, elevation)` is the one range check: within Range and
   beyond MinRange, both inclusive, with the ElevationModifier. `can_attack_now(map, vision, attacker, target)` adds the
   rest for two objects: destructible, seen, an allowed domain.
@@ -482,7 +484,8 @@ ticks spent in it. Hashed and serialized like all state.
   launched at the spot alone), whoever owns it, its attacker and the attacker's own objects included (point 1: friendly
   fire), by the exact overlap of its circle with the object's shape (`area::overlap`, a closed form through `math::asin`
   and `math::sqrt`, whose bits a test pins): a share of the Damage of overlap / circle, the PointArmor times overlap /
-  `LIGHT_INFANTRY_AREA` (FullArmor × the fraction covered), the directional zone from the blast's centre, a minimum of 0.5 × the overlap fraction (`Hit::minimum`), the
+  `LIGHT_INFANTRY_AREA`, the round light infantry Silhouette's area (FullArmor × the fraction covered), the directional
+  zone from the blast's centre, a minimum of 0.5 × the overlap fraction (`Hit::minimum`), the
   Shields first at full value (`damage::resolve`). Nothing in it asks `hidden_from`. The reveal after the hits (see
   Vision) shows the attacker, if it still exists, to each damaged object's owner, when the damage lands: a dodged
   grenade reveals nothing (point 2).

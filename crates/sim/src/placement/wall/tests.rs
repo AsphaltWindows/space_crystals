@@ -12,8 +12,8 @@ fn storage() -> Placement {
     }
 }
 
-/// A Recruit's wall round [`storage`]: its 24 su box 4 su off the footprint, the loop 64 + 12 + 4 = 80 su from the
-/// centre along each axis, x and y 240..400.
+/// A wall round [`storage`] for a unit of a 24 su box: the box 4 su off the footprint, the loop 64 + 12 + 4 = 80 su
+/// from the centre along each axis, x and y 240..400.
 fn wall() -> Wall {
     Wall::around(&storage(), Vec2::splat(12.0), 4.0)
 }

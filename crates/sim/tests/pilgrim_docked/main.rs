@@ -26,8 +26,12 @@ fn point(p: Vec2) -> SpawnAt {
 /// north-east of the Airstrip, then `units` (4 on) on a flat 30-wide map `rows` tall; player 2 plays the Syndicate.
 /// Auto-targeting off, tick 1 run.
 fn game(rows: usize, units: &[(ObjectKind, PlayerId, Vec2)]) -> TestSim {
-    let map = vec![".".repeat(30); rows].join("\n");
-    let mut scenario = ScenarioBuilder::new(&map)
+    game_on(&vec![".".repeat(30); rows].join("\n"), units)
+}
+
+/// [`game`] on `map`.
+fn game_on(map: &str, units: &[(ObjectKind, PlayerId, Vec2)]) -> TestSim {
+    let mut scenario = ScenarioBuilder::new(map)
         .faction(P1, Faction::Cults)
         .faction(P2, Faction::Syndicate)
         .spawn(
@@ -48,7 +52,12 @@ fn game(rows: usize, units: &[(ObjectKind, PlayerId, Vec2)]) -> TestSim {
 
 /// [`game`], with the Pilgrim landed on the Airstrip's runway and down: docked.
 fn docked(rows: usize, units: &[(ObjectKind, PlayerId, Vec2)]) -> TestSim {
-    let mut t = game(rows, units);
+    docked_on(&vec![".".repeat(30); rows].join("\n"), units)
+}
+
+/// [`docked`] on `map`.
+fn docked_on(map: &str, units: &[(ObjectKind, PlayerId, Vec2)]) -> TestSim {
+    let mut t = game_on(map, units);
     command(&mut t, P1, order(&[PILGRIM], OrderKind::Land(A1)));
     step_until(&mut t, 3000, "it docks", is_docked);
     t
@@ -239,11 +248,14 @@ fn an_unload_all_while_docked_lets_everyone_out_along_the_runways_left_side() {
 }
 
 /// Passengers with no free spot stay aboard (`systems/mechanics/carrying.md > Unloading`): with the map's edge a tile
-/// south of the Airstrip, the passengers that find a spot come out, the others stay aboard.
+/// south of the Airstrip and Mountain on the west half of that tile's row (x 768..896), room for two rows of four, the
+/// passengers that find a spot come out, the others stay aboard.
 #[test]
 fn a_crowded_unload_all_leaves_the_rest_aboard() {
     let recruits = ids(4, 16);
-    let mut t = docked(13, &block(RECRUIT, 16));
+    let mut rows = vec![".".repeat(30); 13];
+    rows[12].replace_range(12..14, "MM");
+    let mut t = docked_on(&rows.join("\n"), &block(RECRUIT, 16));
     board(&mut t, &recruits);
     command(&mut t, P1, order(&[PILGRIM], OrderKind::UnloadAll));
     t.run_until(t.sim().tick() + 30);

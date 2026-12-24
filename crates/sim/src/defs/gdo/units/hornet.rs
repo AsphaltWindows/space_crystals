@@ -152,8 +152,8 @@ mod tests {
     }
 
     /// The area damage shares by the area code's exact overlap (`crate::combat::overlap`; `systems/combat.md >
-    /// AoEDamage`) of a burst on the centre of each: 33.3 to the Hand of Heaven's 64 × 40, its sides cut off; 8.06 to a
-    /// Peacekeeper's 24 × 24, wholly inside.
+    /// AoEDamage`) of a burst on the centre of each: 33.3 to the Hand of Heaven's 64 × 40, its sides cut off; 8.01 to a
+    /// Peacekeeper's circle 27 su across, wholly inside, its own area.
     #[test]
     fn a_burst_deals_its_shares_before_armour() {
         let attack = ObjectKind::Hornet.def().unit.as_ref().unwrap().attack.unwrap();
@@ -169,7 +169,7 @@ mod tests {
         let near = |share: f32, expected: f32| (share - expected).abs() < 0.05;
         let vehicle = share(ObjectKind::HandOfHeaven);
         assert!(near(vehicle, 33.31), "about 30 to a 64x40 vehicle square-on: {vehicle}");
-        let infantry = share(ObjectKind::Peacekeeper);
-        assert!(near(infantry, 8.06), "about 7 to a 24x24 infantry unit: {infantry}");
+        let infantry = attack.damage * ObjectKind::Peacekeeper.def().area() / (PI * r * r);
+        assert!(near(infantry, 8.01), "about 8 to a 27 su infantry circle: {infantry}");
     }
 }

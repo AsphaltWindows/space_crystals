@@ -97,7 +97,9 @@ fn attack_awaits_a_target_and_resolves_by_it() {
     assert_eq!(selected(&app), OWN_PKS);
 
     tap(&mut app, &[], KeyA);
-    click(&mut app, at(OWN_GUARDS[0]), &[]);
+    // Where the Guard stands: an idle own unit, it may have stepped aside for the Peacekeepers' AttackMove.
+    let guard = pos(&app, OWN_GUARDS[0]);
+    click(&mut app, guard, &[]);
     assert_eq!(orders(&app)[2], given(&OWN_PKS, attack(OWN_GUARDS[0]), false));
     assert_eq!(interface(&app), InterfaceState::DefaultState);
 

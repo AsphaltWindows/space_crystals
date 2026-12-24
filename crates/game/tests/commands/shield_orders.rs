@@ -104,7 +104,7 @@ fn shielded_peacekeepers_follow_an_enemy_that_the_guards_attack() {
     let enemy = [(ObjectKind::Peacekeeper, Vec2::new(1650.0, 840.0))];
     let mut app = trained_game_of(field(
         square(Vec2::new(1500.0, 820.0), 40.0),
-        square(Vec2::new(760.0, 820.0), 40.0),
+        square(Vec2::new(760.0, 820.0), 45.0),
         &enemy,
     ));
     submit(

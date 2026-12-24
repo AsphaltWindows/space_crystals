@@ -40,9 +40,9 @@ fn struck(t: &TestSim, tick: Tick, shooter: u32) -> BTreeMap<u32, f32> {
 
 /// Rocketmen fire at a tight clump of enemy infantry: several take damage per missile; own infantry next to the target
 /// take some too. Player 1's two Rocketmen (1, 2) attack player 2's Militant (3) in the middle of a clump of five, the
-/// others (4 to 7) 26 su off it each way, their 24 su boxes 2 su apart, and player 1's own Peacekeeper (8) stands at
-/// the clump's corner, diagonally next to the target. Each missile lands on the target's spot, and its burst hits every
-/// one of the five, and the Peacekeeper: friendly fire, as all area damage. The Rocketmen, 280 su off, take nothing.
+/// others (4 to 7) 29 su off it each way, 2 su apart, and player 1's own Peacekeeper (8) stands at the clump's corner,
+/// diagonally next to the target. Each missile lands on the target's spot, and its burst hits every one of the five,
+/// and the Peacekeeper: friendly fire, as all area damage. The Rocketmen, 280 su off, take nothing.
 #[test]
 fn a_missile_into_a_clump_of_infantry_hits_several_and_own_infantry_too() {
     let centre = Vec2::new(880.0, 640.0);
@@ -50,7 +50,7 @@ fn a_missile_into_a_clump_of_infantry_hits_several_and_own_infantry_too() {
         field(30, 20)
             .spawn(ROCKETMAN, Some(P1), point(600.0, 600.0))
             .spawn(ROCKETMAN, Some(P1), point(600.0, 680.0));
-    let clump = [(0.0, 0.0), (-26.0, 0.0), (26.0, 0.0), (0.0, -26.0), (0.0, 26.0)];
+    let clump = [(0.0, 0.0), (-29.0, 0.0), (29.0, 0.0), (0.0, -29.0), (0.0, 29.0)];
     for (dx, dy) in clump {
         scenario = scenario.spawn(ObjectKind::Militant, Some(P2), point(centre.x + dx, centre.y + dy));
     }
@@ -59,7 +59,7 @@ fn a_missile_into_a_clump_of_infantry_hits_several_and_own_infantry_too() {
         .spawn(
             ObjectKind::Peacekeeper,
             Some(P1),
-            point(centre.x + 26.0, centre.y + 26.0),
+            point(centre.x + 29.0, centre.y + 29.0),
         )
         .start();
     t.without_auto_targeting();

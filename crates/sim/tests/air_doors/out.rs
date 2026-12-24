@@ -108,7 +108,7 @@ fn two_phantoms_ejected_half_a_second_apart_are_both_rising_at_once() {
 }
 
 /// A Phantom can be hit during its rise as an air unit: a Phantom rallied north comes out over the air
-/// exit door, and in the next tick player 2's Guard, 96 su east of the door off the Tunnel's roof (its laser's
+/// exit door, and in the next tick player 2's Guard, 100 su east of the door off the Tunnel's roof (its laser's
 /// TargetDomain is Universal), and player 2's Peacekeeper beside it (its TargetDomain is Ground) are ordered to attack
 /// it. The Guard hits it while it rises, still over the door; the Peacekeeper never does, and its right-click on the
 /// Phantom is a Move to it, not an Attack (`orders::resolution`), as on any air unit.
@@ -117,7 +117,7 @@ fn a_rising_phantom_is_an_air_target() {
     let mut t = hangar();
     let guard = id(next_id(&t));
     let peacekeeper = id(guard.0 + 1);
-    t.debug_at(2, spawn(GUARD, P2, SpawnAt::Point(AIR_EXIT + Vec2::new(96.0, 0.0))));
+    t.debug_at(2, spawn(GUARD, P2, SpawnAt::Point(AIR_EXIT + Vec2::new(100.0, 0.0))));
     t.debug_at(
         2,
         spawn(

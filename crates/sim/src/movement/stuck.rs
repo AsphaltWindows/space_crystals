@@ -232,7 +232,8 @@ fn target_is_occupied(
 /// (`Mover::creep_end`), the creep's. It moves on as well when a planned turn in place, `turn` (a tracked unit's spin
 /// at rest on its path, a creeping turn), brings its heading round toward the heading its plan gives, best-so-far
 /// ([`turn_gained`]). A turn its plan didn't foresee is no progress: the unit falls behind its plan, and its repaths
-/// plan its creep from where it stands (`super::creep`). A new path measures afresh but is no progress by itself.
+/// plan its creep from where it stands (`super::creep`). A new path measures afresh but is no progress by itself, nor
+/// is walking back on it to where the unit had got to on its leg (`Mover::best_at`).
 /// Following a slower unit is progress, and so is **waiting behind a unit that is getting on**: a unit blocked by one
 /// that is on its way and has got on since its leg began ([`leads`]), on a leg that began no later than its own
 /// ([`shared_progress`]), takes over that unit's `last_progress` if it is later. So a queue at a choke isn't stuck
@@ -293,10 +294,17 @@ pub(super) fn after_move(
             mover.last_progress = mover.last_progress.max(ahead.min(tick));
         }
     } else if mover.best_remaining == f32::MAX {
-        // The first measure on a new path: where the unit starts from, no progress yet.
-        mover.best_remaining = left;
+        // The first measure on a new path: where the unit starts from, no progress yet, or where it had got to on its
+        // leg if that is farther on along the new path.
+        let next = usize::from(mover.next);
+        let reached = mover.best_at.map_or(f32::MAX, |at| remaining(at, &mover.path, next));
+        mover.best_remaining = left.min(reached);
+        if left <= reached {
+            mover.best_at = Some(pos);
+        }
     } else if left < mover.best_remaining - step * 0.5 {
         mover.best_remaining = left;
+        mover.best_at = Some(pos);
         mover.last_progress = tick;
     } else if let Some(ahead) = blocker.and_then(|blocker| shared_progress(blocker, mover)) {
         mover.last_progress = mover.last_progress.max(ahead.min(tick));
@@ -367,6 +375,7 @@ mod tests {
             pos,
             half: Vec2::splat(9.0),
             oriented: None,
+            radius: None,
             velocity: Vec2::ZERO,
             heading: Vec2::ZERO,
             stationary: false,
@@ -521,6 +530,7 @@ mod tests {
             pos: Vec2::new(140.0, 96.0),
             half: Vec2::splat(18.0),
             oriented: None,
+            radius: None,
             velocity: Vec2::ZERO,
             heading: Vec2::ZERO,
             stationary: true,
@@ -563,6 +573,7 @@ mod tests {
             pos,
             half: Vec2::splat(9.0),
             oriented: None,
+            radius: None,
             velocity: Vec2::ZERO,
             heading: Vec2::ZERO,
             stationary: false,
@@ -645,6 +656,7 @@ mod tests {
             pos: Vec2::new(x, y),
             half: Vec2::splat(18.0),
             oriented: None,
+            radius: None,
             velocity: Vec2::ZERO,
             heading: Vec2::ZERO,
             stationary: true,

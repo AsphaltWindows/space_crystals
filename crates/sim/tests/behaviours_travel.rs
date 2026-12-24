@@ -2,6 +2,7 @@
 //! AttackMovingToLocation`; and a fight under AttackMove replayed, and saved and loaded in its middle. Patrols are in
 //! `behaviours_patrol.rs`.
 
+use sc_sim::defs::{HEAVY_INFANTRY_DIAMETER, LIGHT_INFANTRY_DIAMETER};
 use sc_sim::orders::Behaviour;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 const MAX_REPATHS: u8 = sc_sim::tuning::movement::BUILTIN.max_repaths;
@@ -16,10 +17,10 @@ use sc_sim::{
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su per frame, Range 3, Sight 7
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 4.5 su per frame, Range 4, Sight 7
-const GUNNER: ObjectKind = ObjectKind::Gunner; // 24 × 24 su, 4 su per frame, slower than the Guard
-const PSION: ObjectKind = ObjectKind::Psion; // 36 × 36 su, 6 su per frame, faster than the Peacekeeper
+const PK: ObjectKind = ObjectKind::Peacekeeper; // round, 4.5 su per frame, Range 3, Sight 7
+const GUARD: ObjectKind = ObjectKind::Guard; // round, 4.5 su per frame, Range 4, Sight 7
+const GUNNER: ObjectKind = ObjectKind::Gunner; // round, 4 su per frame, slower than the Guard
+const PSION: ObjectKind = ObjectKind::Psion; // round, 6 su per frame, faster than the Peacekeeper
 
 /// 32 × 24 open tiles: 2048 × 1536 su.
 fn open() -> String {
@@ -221,7 +222,7 @@ fn a_static_object_behind_a_crowd_counts_as_reached_within_two_grid_units() {
     spawn_tiles(&mut t, 1, ObjectKind::CrystalPatch, 10, 4); // id 1: x 640..704, y 256..320
     let centre = v(672.0, 288.0);
     for (dx, dy) in [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)] {
-        t.spawn_unit_at(1, GUARD, P2, centre + v(50.0 * dx as f32, 50.0 * dy as f32)); // ids 2..=9
+        t.spawn_unit_at(1, GUARD, P2, centre + v(53.0 * dx as f32, 53.0 * dy as f32)); // ids 2..=9
     }
     t.spawn_unit_at(1, PK, P1, v(400.0, 288.0)) // id 10
         .order_at(2, P1, &[id(10)], follow(1), false);
@@ -264,9 +265,10 @@ fn a_follower_blocked_near_its_target_waits_without_re_routing() {
         .order_at(2, P1, &[id(2)], OrderKind::Hold, false)
         .order_at(2, P1, &[id(1)], follow(3), false);
     t.run_until(400);
+    // Against the Guard, where it slid round its edge to the corridor's side: both are round.
     let stopped = pos(&t, 1);
     assert!(
-        stopped.x > 640.0 && stopped.x <= 700.0 - 18.0 - 12.0,
+        stopped.x > 640.0 && stopped.x < 700.0 && gap(&t, 1, 2) < 1.0,
         "against the Guard: {stopped}"
     );
     assert_eq!(current(&t, 1), Some(follow(3)), "the follow goes on");
@@ -344,7 +346,7 @@ fn an_attack_move_group_engages_on_the_way_and_resumes() {
         }
         for unit in 1..=6 {
             assert!(
-                pos(&t, unit).x < 1000.0 - 18.0 - 12.0 - gu(2.0),
+                pos(&t, unit).x < 1000.0 - (HEAVY_INFANTRY_DIAMETER + LIGHT_INFANTRY_DIAMETER) / 2.0 - gu(2.0),
                 "unit {unit} walked into the Agents' range"
             );
         }

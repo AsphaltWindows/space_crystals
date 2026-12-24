@@ -350,9 +350,9 @@ fn unit_tags(app: &App, entity: Entity) -> Vec<(ObjectId, String)> {
 }
 
 /// The Colonists' kinds, placeholders until the art direction: a structure is its footprint with
-/// a tag naming its type, as the GDO's are. A unit is its silhouette's size (36 su), a square for a Legionnaire and
-/// an octagon for the Drone, with a tag naming its type; moving off at an angle, its body stays axis-aligned and only
-/// its own facing tick turns.
+/// a tag naming its type, as the GDO's are. A unit is its Silhouette's size (the Drone's 36 su square, a Legionnaire's
+/// round one), a square for a Legionnaire and an octagon for the Drone, with a tag naming its type; moving off at an
+/// angle, its body stays axis-aligned and only its own facing tick turns.
 #[test]
 fn the_colonists_kinds_are_drawn_with_tags() {
     let mut app = headless_app(scenarios::empty(40, 12));
@@ -418,11 +418,8 @@ fn the_colonists_kinds_are_drawn_with_tags() {
             units.contains(&id) && facing.abs() > 0.1,
             "{kind:?} faces down-right: {facing}"
         );
-        assert_eq!(
-            (lo.truncate(), hi.truncate()),
-            (Vec2::splat(-18.0), Vec2::splat(18.0)),
-            "{kind:?}"
-        );
+        let half = kind.def().half_extents().expect("a Silhouette");
+        assert_eq!((lo.truncate(), hi.truncate()), (-half, half), "{kind:?}");
         assert_eq!(
             (tags(&app, entity), unit_tags(&app, entity)),
             (vec![], vec![(id, label)])

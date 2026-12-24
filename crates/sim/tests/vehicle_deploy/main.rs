@@ -38,9 +38,9 @@ const FRAMES: Tick = 96;
 const UNIT: ObjectId = ObjectId(1);
 /// Where [`field`]'s unit stands: the centre of tile (10, 15).
 const HOME: Vec2 = Vec2::new(672.0, 992.0);
-/// Half the Rig's 184 su length, and half a Peacekeeper's 24 su Silhouette.
+/// Half the Rig's 184 su length, and a Peacekeeper's radius (its Silhouette round).
 const RIG_HALF: f32 = 92.0;
-const PK_HALF: f32 = 12.0;
+const PK_HALF: f32 = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
 
 fn id(n: u32) -> ObjectId {
     ObjectId(n)

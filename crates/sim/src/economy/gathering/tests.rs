@@ -108,15 +108,16 @@ fn the_drone_the_agent_and_the_recruit_are_the_workers() {
     assert_eq!(def.search_radius, 6.0, "> Patch Occupancy > Search radius");
     assert!(def.pass_through && def.drop_off == DropOffChoice::Assigned && !def.shares_patches);
     // `factions/syndicate/units/agent.md > Gathering > Space Crystals`: 50 a load, 4 s of mining, 4 s of
-    // unloading, reaches of 8 su; `factions/syndicate/units/agent.md > Supplies`: 1 a trip, 3 s each way, the
-    // same reaches; patches are shared, with no Set Drop-off; Drones pass through each other.
+    // unloading, MiningReach 8 su and DropOffReach 9; `factions/syndicate/units/agent.md > Supplies`: 1 a trip, 3 s
+    // each way, PickUpReach 8 su and DropOffReach 9; patches are shared, with no Set Drop-off; Drones pass through
+    // each other.
     let def = worker_def(ObjectKind::Agent).expect("a worker");
     let crystals = LoadDef {
         carry_capacity: 50,
         pick_up_ticks: secs(4.0),
         drop_off_ticks: secs(4.0),
         pick_up_reach: 8.0,
-        drop_off_reach: 8.0,
+        drop_off_reach: 9.0,
         per_resource: false,
     };
     let supplies = LoadDef {
@@ -124,7 +125,7 @@ fn the_drone_the_agent_and_the_recruit_are_the_workers() {
         pick_up_ticks: secs(3.0),
         drop_off_ticks: secs(3.0),
         pick_up_reach: 8.0,
-        drop_off_reach: 8.0,
+        drop_off_reach: 9.0,
         per_resource: false,
     };
     assert_eq!((def.crystals, def.supplies), (crystals, Some(supplies)));

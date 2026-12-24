@@ -6,6 +6,7 @@
 use sc_sim::testing::{TestSim, dangling_references};
 use sc_sim::{DebugCommand, MoveStatus, ObjectId, ObjectKind, OrderKind, Rally, SimEvent, Target, Tick, Vec2};
 
+use super::doors::{OUTSIDE, RADIUS};
 use super::queue::{crystals, produced, rally, rally_of, train};
 use super::{BARRACKS, P1, P2, PK, at, base, tile};
 
@@ -89,7 +90,7 @@ fn a_rally_on_an_own_unit_makes_the_unit_follow_it() {
     t.at(1, P1, train(&[BARRACKS]));
     t.run_until(384);
     let (_, unit) = first_unit(&t);
-    let gap = |t: &TestSim| t.pos(unit.0).distance(t.pos(leader.0)) - 24.0;
+    let gap = |t: &TestSim| t.pos(unit.0).distance(t.pos(leader.0)) - sc_sim::defs::LIGHT_INFANTRY_DIAMETER;
     assert!(gap(&t) <= 8.5, "it walked up to the leader: {}", gap(&t));
     // The leader walks off; the rally point follows it, and so does the unit.
     t.order_at(
@@ -133,7 +134,7 @@ fn a_rally_on_a_neutral_station_and_a_target_that_is_removed() {
     // The station covers tiles (12, 4) to (13, 5): its west wall is at x 768.
     let o = t.sim().object(unit).unwrap();
     assert!(
-        768.0 - (o.pos.x + 12.0) <= 8.0 && o.pos.x < 768.0,
+        768.0 - (o.pos.x + RADIUS) <= 8.0 && o.pos.x < 768.0,
         "at its wall: {}",
         o.pos
     );
@@ -151,7 +152,7 @@ fn a_rally_on_a_neutral_station_and_a_target_that_is_removed() {
     let o = t.sim().object(second).unwrap();
     assert!(o.orders.as_ref().unwrap().is_idle(), "no command");
     // Units walk straight out of the exit doorway and then have no command.
-    assert_eq!(o.pos, Vec2::new(716.0, 320.0));
+    assert_eq!(o.pos, OUTSIDE);
 }
 
 /// A rally point on the ground, then the Barracks itself as the target: the rally is cleared, and the next Peacekeeper
@@ -169,7 +170,7 @@ fn a_rally_on_the_building_itself_clears_it() {
     assert_eq!(rally_of(t.sim(), BARRACKS), None);
     let (_, unit) = first_unit(&t);
     let o = t.sim().object(unit).unwrap();
-    assert_eq!(o.pos, Vec2::new(716.0, 320.0), "just outside side B, touching it");
+    assert_eq!(o.pos, OUTSIDE, "just outside side B, touching it");
     assert!(o.orders.as_ref().unwrap().is_idle());
     let mover = o.mover.as_ref().unwrap();
     assert_eq!((mover.exit, mover.velocity), (None, Vec2::ZERO));

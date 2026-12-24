@@ -7,8 +7,8 @@ use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, Ta
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su a tick, Range 3, Sight 7
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 4.5 su a tick, Range 4, Sight 7
+const PK: ObjectKind = ObjectKind::Peacekeeper; // round, 4.5 su a tick, Range 3, Sight 7
+const GUARD: ObjectKind = ObjectKind::Guard; // round, 4.5 su a tick, Range 4, Sight 7
 
 /// 32 × 24 open tiles: 2048 × 1536 su.
 fn open() -> String {
@@ -239,8 +239,13 @@ fn two_failed_patrol_legs_in_a_row_end_the_patrol() {
     let failed = failed_moves(&t, 1);
     assert_eq!(failed.len(), 2, "one leg each way: {failed:?}");
     assert_eq!(t.sim().tick(), failed[1] + 1, "the Patrol ends with the second");
+    // Against the western Guard, where it slid round its edge to the corridor's side: both are round.
     let stopped = pos(&t, 1);
-    assert_eq!(stopped.x, 600.0 + 18.0 + 12.0, "against the western Guard");
+    let radii = GUARD.def().radius().unwrap() + PK.def().radius().unwrap();
+    assert!(
+        stopped.x > 600.0 && (stopped.distance(v(600.0, 96.0)) - radii).abs() < 1.0,
+        "against the western Guard: {stopped}"
+    );
     assert_eq!(t.status(1), MoveStatus::Failed);
     t.run(100);
     assert!(is_idle(&t, 1));

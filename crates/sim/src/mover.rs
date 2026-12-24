@@ -275,6 +275,11 @@ pub struct Mover {
     pub best_remaining: f32,
     /// The tick `best_remaining` last improved, or `best_turn`.
     pub last_progress: Tick,
+    /// Where the unit stood when `best_remaining` last improved on this leg: a new path on the leg measures its first
+    /// best from here as well, so that walking back to where it had got to is no progress (`movement::stuck`). Left
+    /// out of files and of the hash while unset (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub best_at: Option<Vec2>,
     /// The path asked for is one the deviation check asked for ([`Mover::deviation_repath`]): the path handed over
     /// keeps the stuck clock as it is (`best_remaining`, `last_progress`), so that a unit jammed in a crowd, which
     /// strays and plans again and again, doesn't count its jostles on each new path as progress ([`Mover::follow`]).
@@ -551,6 +556,7 @@ impl Default for Mover {
             avoid_tiles: Vec::new(),
             // Finite, like every float in the state (`docs/movement.md > 7`).
             best_remaining: f32::MAX,
+            best_at: None,
             last_progress: 0,
             keeps_clock: false,
             strayed: false,
@@ -607,6 +613,7 @@ impl Mover {
         self.last_repath = tick;
         self.avoid_tiles.clear();
         self.best_remaining = f32::MAX;
+        self.best_at = None;
         self.best_turn = None;
         self.last_progress = tick;
         self.keeps_clock = false;

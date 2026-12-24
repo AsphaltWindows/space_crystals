@@ -363,18 +363,10 @@ pub(super) fn release(
             if inside == 0 || total == 0 {
                 continue;
             }
+            // The lattice counts points, not su²: the armour is its FullArmor, from its own area, by the fraction of
+            // the shape under the cloud (`area::share`).
             let (inside, total, under) = (inside as f32, total as f32, points as f32);
-            let mut hit = area::share(first.id, t, cloud.buffer, inside, total, under, 1.0);
-            // The lattice counts points, not su²: the armour is its FullArmor, from its shape's area, by the fraction
-            // of the shape under the cloud. A rectangle along the axes is its own box, its area by the box's sides.
-            let whole = if t.shape.axis_aligned() {
-                let (lo, hi) = t.shape.bounds();
-                (hi.x - lo.x) * (hi.y - lo.y)
-            } else {
-                t.shape.area()
-            };
-            hit.armor = area::full_armor(t.point_armor, whole) * (inside / total);
-            hits.push(hit);
+            hits.push(area::share(first.id, t, cloud.buffer, inside, total, under, 1.0));
         }
     }
 }

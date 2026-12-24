@@ -53,10 +53,11 @@ fn loaded_in_the_pocket() -> Sim {
     sim
 }
 
-/// In the pocket, a Guard fits nowhere on the nearest ring, whose spots are each 53 su off the Transport's centreline,
-/// nor ahead of it, nor beside it on any ring: only the second ring's two spots behind it, 120 su back and 36 su off
-/// its centreline, have room, the third's behind them being beyond the pocket's west end. The two passengers longest
-/// aboard come out there, facing as the Transport does; the other two stay aboard, and the Transport's room stays 2.
+/// In the pocket, a Guard (round, 41 su across) fits on the nearest ring only at its spot behind the middle of the
+/// Transport's back, 60.5 su back on its centreline: the ring's other spots, 48.5 su off its centreline or ahead of it,
+/// reach into the cliffs. On the second ring only the spot behind that one has room, 105.5 su back, and the third ring
+/// lies beyond the pocket's west end. The two passengers longest aboard come out there, facing as the Transport does;
+/// the other two stay aboard, and the Transport's room stays 2.
 #[test]
 fn in_a_pocket_two_come_out_behind_it_and_two_with_no_free_spot_stay_aboard() {
     let mut sim = loaded_in_the_pocket();
@@ -66,14 +67,10 @@ fn in_a_pocket_two_come_out_behind_it_and_two_with_no_free_spot_stay_aboard() {
         .filter(|o| o.kind == ObjectKind::Guard)
         .map(|o| (o.id, o.pos, o.facing))
         .collect();
-    let behind = 410.0 - (36.0 + 84.367_53);
     assert_eq!(out.len(), 2, "two out: {out:?}");
-    for &(id, pos, facing) in &out {
-        assert!((pos.x - behind).abs() < 0.01, "{id:?} at {pos}: behind it");
-        assert!(
-            ((pos.y - 192.0).abs() - 36.124).abs() < 0.01,
-            "{id:?} at {pos}: off its centreline"
-        );
+    for (&(id, pos, facing), back) in out.iter().zip([60.5, 105.5]) {
+        let behind = Vec2::new(410.0 - back, 192.0);
+        assert!(pos.distance(behind) < 0.01, "{id:?} at {pos}: {back} su behind it");
         assert_eq!(facing, 0.0, "{id:?} faces as the Transport does");
     }
     assert_eq!(

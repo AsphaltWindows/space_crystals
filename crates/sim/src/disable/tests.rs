@@ -325,14 +325,22 @@ fn a_disable_takes_only_an_enemy_vehicle_of_its_bases_on_the_surface_and_free() 
 
 /// `systems/mechanics/disable.md > Rules`, Fully shut down: player 2's Bike under way and fighting stops dead at the
 /// cast, moves, turns and fires at nothing for exactly its time, and still takes damage; then it takes aim again at
-/// once and its own order resumes. Here it gets no shot off: its turret first locks player 1's Bike, the nearest target
-/// in its arc (by a part of its shape, not its centre), which comes inside its MinRange within that tick, and then the
-/// Grenadier, which comes inside it in the tick its Aim would end (`systems/controls/command_behaviors.md >
-/// AttackingObject > Algorithm` 2; `systems/controls/behaviors.md > TurretAutonomousScanning`).
+/// once and its own order resumes. Player 1's Bike holds its position east of it, in its arc, the target its turret
+/// locks once released (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2;
+/// `systems/controls/behaviors.md > TurretAutonomousScanning`): left to chase it on its turning circle, player 1's Bike
+/// is far off by then, and the round Grenadier, which steps aside for it on its way, stands beyond the arc.
 #[test]
 fn a_disabled_vehicle_stops_dead_and_fires_at_nothing_for_exactly_its_time_but_takes_damage() {
     let (_defs, mut sim) = bike_game();
-    step(&mut sim, vec![move_to(P2, BIKE, A)]);
+    let hold = PlayerCommand {
+        player: P1,
+        command: Command::Order {
+            units: vec![OWN_BIKE],
+            kind: OrderKind::Hold,
+            queue: false,
+        },
+    };
+    step(&mut sim, vec![move_to(P2, BIKE, A), hold]);
     run(&mut sim, 6);
     assert_ne!(pose(&sim, BIKE).3, Vec2::ZERO, "under way");
     cast_now(&mut sim, CASTER, BIKE);

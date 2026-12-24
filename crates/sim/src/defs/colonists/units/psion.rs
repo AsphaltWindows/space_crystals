@@ -12,8 +12,9 @@ use crate::defs::units::{
     UnitBase, UnitDef,
 };
 use crate::defs::{
-    AnchorDef, Armor, ArmorUpgrade, CastCost, CastTargets, Category, Footprint, ObjectDef, ObjectKind, OnSelfDef,
-    OnSelfEffect, OnUnitDef, OnUnitEffect, PoolDef, PoolStart, Refill, ResearchLine, SpellDef, Tech, WeaponUpgrade,
+    AnchorDef, Armor, ArmorUpgrade, CastCost, CastTargets, Category, HEAVY_INFANTRY_SILHOUETTE, ObjectDef, ObjectKind,
+    OnSelfDef, OnSelfEffect, OnUnitDef, OnUnitEffect, PoolDef, PoolStart, Refill, ResearchLine, SpellDef, Tech,
+    WeaponUpgrade,
 };
 use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
@@ -26,7 +27,7 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
     name: "Psion",
     faction: Some(Faction::Colonists),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 36.0, h: 36.0 },
+    footprint: HEAVY_INFANTRY_SILHOUETTE,
     selectable: true,
     destructible: true,
     groupable: false,
@@ -138,18 +139,17 @@ pub(crate) const RECIPE: Recipe = Recipe {
 
 #[cfg(test)]
 mod tests {
-    use glam::Vec2;
 
     use super::*;
 
-    /// The placeholder stats: a HeavyInfantry, 36x36, 90 HP and 25 Shields, armour 0/0, sight 7, 2 Beacon Capacity, not
-    /// groupable; a ground-only melee attack of 30, one hit every 16 frames; Disable and Preservation on energy, Phase
-    /// Anchor free on its cooldown.
+    /// The placeholder stats: a HeavyInfantry, a circle 41 su across, 90 HP and 25 Shields, armour 0/0, sight 7, 2
+    /// Beacon Capacity, not groupable; a ground-only melee attack of 30, one hit every 16 frames; Disable and
+    /// Preservation on energy, Phase Anchor free on its cooldown.
     #[test]
     fn the_psion_follows_the_design() {
         let def = ObjectKind::Psion.def();
         assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
-        assert_eq!(def.silhouette(), Some(Vec2::new(36.0, 36.0)));
+        assert_eq!(def.radius(), Some(20.5));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range, def.groupable),
             (Some(90.0), Some(25.0), Armor { point: 0.0 }, 7.0, false)

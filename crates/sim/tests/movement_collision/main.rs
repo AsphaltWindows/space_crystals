@@ -18,7 +18,6 @@ mod paths;
 use sc_sim::mover::Locomotion;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::units::TICKS_PER_SECOND;
-const GIVE_UP_TICKS: sc_sim::Tick = sc_sim::tuning::movement::BUILTIN.give_up_ticks();
 const MAX_REPATHS: u8 = sc_sim::tuning::movement::BUILTIN.max_repaths;
 use sc_sim::{
     DebugCommand, MoveGoal, MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, SpawnAt, Target, TilePos,
@@ -27,9 +26,9 @@ use sc_sim::{
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su a tick
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 4.5 su a tick
-const AGENT: ObjectKind = ObjectKind::Agent; // 36 × 36 su, 6 su per tick
+const PK: ObjectKind = ObjectKind::Peacekeeper; // round, 4.5 su a tick
+const GUARD: ObjectKind = ObjectKind::Guard; // round, 4.5 su a tick
+const AGENT: ObjectKind = ObjectKind::Agent; // round, 6 su per tick
 
 /// A corridor one tile (64 su) wide and 16 long, y from 64 to 128.
 const CORRIDOR: &str = "

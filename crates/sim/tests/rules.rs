@@ -289,14 +289,14 @@ fn a_save_keeps_the_rules() {
 
     let mut other = saved;
     let mut silhouette = rules.clone();
-    silhouette.defs.get_mut(ObjectKind::Peacekeeper).footprint = Footprint::Silhouette { w: 30.0, h: 30.0 };
+    silhouette.defs.get_mut(ObjectKind::Peacekeeper).footprint = Footprint::Round { diameter: 30.0 };
     other["rules"] = serde_json::to_value(&silhouette).expect("the rules");
     let error = serde_json::from_value::<Sim>(other).expect_err("a save of other rules' structure");
-    assert!(error.to_string().contains("Peacekeeper's w"), "{error}");
+    assert!(error.to_string().contains("Peacekeeper's diameter"), "{error}");
 }
 
 /// Rules that change more than numbers are refused (`Reject::RulesStructural`), naming the first change: a
-/// Peacekeeper's Silhouette of 30 × 30 su, a Mech that doesn't crush. So are rules with a number that isn't finite
+/// Peacekeeper's round Silhouette 30 su across, a Mech that doesn't crush. So are rules with a number that isn't finite
 /// (`Reject::RulesNotFinite`): a Guard's Damage of NaN; and rules with a number the game isn't made for
 /// (`Reject::RulesInvalid`, `Ruleset::check`): a Peacekeeper's speed of 0. The game goes on as if it had never been
 /// given them, tick by tick. Numbers alone pass, and the game's own rules too, which change nothing: no
@@ -305,13 +305,13 @@ fn a_save_keeps_the_rules() {
 fn rules_that_change_more_than_numbers_are_refused() {
     let _one = one_at_a_time();
     let mut silhouette = Ruleset::builtin();
-    silhouette.defs.get_mut(ObjectKind::Peacekeeper).footprint = Footprint::Silhouette { w: 30.0, h: 30.0 };
+    silhouette.defs.get_mut(ObjectKind::Peacekeeper).footprint = Footprint::Round { diameter: 30.0 };
     let mut crushing = Ruleset::builtin();
     crushing.bases.get_mut(UnitBase::Mech).crushes = false;
     let numbers = deadly_peacekeeper();
     let t = duel(None);
     let change = |entry, field| Err(Reject::RulesStructural(RuleField { entry, field }));
-    assert_eq!(check(t.sim(), &silhouette), change("Peacekeeper", "w"));
+    assert_eq!(check(t.sim(), &silhouette), change("Peacekeeper", "diameter"));
     assert_eq!(check(t.sim(), &crushing), change("Mech", "crushes"));
     assert_eq!(check(t.sim(), &numbers), Ok(()));
     assert_eq!(check(t.sim(), &Ruleset::builtin()), Ok(()));

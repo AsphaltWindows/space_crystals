@@ -42,7 +42,7 @@ fn the_entry_path_is_the_middle_of_side_b() {
     let path = entry_path(&armory(Rotation::R0, false)).unwrap();
     assert_eq!(path.outward, Vec2::new(1.0, 0.0));
     assert_eq!(path.spot, Vec2::new(448.0, 320.0));
-    // A Recruit (24 x 24) walks to it with its box 4 su clear of the wall, and is in once it is there, or nearer.
+    // A unit of a 24 su box walks to it with its box 4 su clear of the wall, and is in once it is there, or nearer.
     let half = Vec2::splat(12.0);
     let stand = path.stand(half);
     let against = 448.0 + 12.0 + crate::network::WALL_CLEARANCE;

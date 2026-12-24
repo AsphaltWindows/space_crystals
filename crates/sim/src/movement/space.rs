@@ -18,6 +18,9 @@
 //! itself: `shape::Shape::clear_on`), and what the heuristics that read a box (lanes, the contact step, yielding, a way
 //! round a row) see. Its contacts are found by the sweep of the two shapes ([`contact`]); where the sweep's contact
 //! rests is the halving of `World::up_to`, not [`resting`], whose exact values are the boxes'.
+//!
+//! **Round Silhouettes**: a round body ([`Body::radius`]) is its circle wherever a turned one is its turned shape
+//! ([`Body::is_box`] tells either from a box), its [`Body::half`] the square around the circle.
 
 use glam::Vec2;
 
@@ -189,13 +192,20 @@ pub(crate) fn kinds_against(ahead: Vec2, cos: f32) -> u16 {
 }
 
 impl Body {
-    /// Its shape with its centre at `pos`: its Silhouette turned as it lies ([`Body::oriented`]), a rectangle or a
-    /// polygon, else its box.
+    /// Its shape with its centre at `pos`: its circle if it is round ([`Body::radius`]), its Silhouette turned as it
+    /// lies ([`Body::oriented`]), a rectangle or a polygon, else its box.
     pub(crate) fn shape_at(&self, pos: Vec2) -> Shape {
-        match self.oriented {
-            Some(oriented) => oriented.shape_at(pos),
-            None => Shape::rect(pos, self.half),
+        match (self.radius, self.oriented) {
+            (Some(radius), _) => Shape::circle(pos, radius),
+            (None, Some(oriented)) => oriented.shape_at(pos),
+            (None, None) => Shape::rect(pos, self.half),
         }
+    }
+
+    /// Whether its shape is its box, `half`: neither round ([`Body::radius`]) nor turned with its facing
+    /// ([`Body::oriented`]). Any other is tested in its shape ([`Body::shape_at`]).
+    pub(crate) fn is_box(&self) -> bool {
+        self.radius.is_none() && self.oriented.is_none()
     }
 
     /// The body turned to lie as `oriented` (a Silhouette that turns with its facing): its box follows.
@@ -474,20 +484,20 @@ pub(crate) fn resting(other: f32, reach: f32, low_side: bool) -> f32 {
 }
 
 /// Whether `me`'s box at `pos` overlaps `other`'s where it is (`docs/movement.md > 3`): the predicate of invariant I1.
-/// Their shapes', if either turns with its facing (`Shape::overlaps`, the separating-axis test).
+/// Their shapes', if either is round or turns with its facing (`Shape::overlaps`).
 pub(crate) fn overlaps(me: &Body, pos: Vec2, other: &Body) -> bool {
-    if me.oriented.is_none() && other.oriented.is_none() {
+    if me.is_box() && other.is_box() {
         return boxes_overlap(pos, me.half, other.pos, other.half);
     }
     me.shape_at(pos).overlaps(&other.shape_at(other.pos))
 }
 
 /// Where `me`, moving from `pos` along `d`, first meets `other`, which stands: [`sweep`] for two boxes; the
-/// sweep of their shapes if either turns with its facing (`Shape::sweep`, the separating-axis test along the move),
-/// with the edge direction they meet on, the face that the rules going round it read (`Contact::face`), and the one of
-/// `x` and `y` nearest to it. `None` if they never overlap on the way; touching is free.
+/// sweep of their shapes if either is round or turns with its facing (`Shape::sweep`), with the edge direction they
+/// meet on, the face that the rules going round it read (`Contact::face`), and the one of `x` and `y` nearest to it.
+/// `None` if they never overlap on the way; touching is free.
 pub(crate) fn contact(me: &Body, pos: Vec2, d: Vec2, other: &Body) -> Option<Contact> {
-    if me.oriented.is_none() && other.oriented.is_none() {
+    if me.is_box() && other.is_box() {
         return sweep(pos, d, other.pos, me.half + other.half);
     }
     let (t, normal) = me.shape_at(pos).sweep(d, &other.shape_at(other.pos))?;

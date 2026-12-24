@@ -295,6 +295,7 @@ pub(crate) fn locate_oriented(
         }
         (
             Footprint::Silhouette { .. }
+            | Footprint::Round { .. }
             | Footprint::Trapezoid { .. }
             | Footprint::Oval { .. }
             | Footprint::RoundedRect { .. }

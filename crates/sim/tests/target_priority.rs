@@ -8,7 +8,7 @@ use sc_sim::{ObjectId, ObjectKind, OrderKind, PlayerId, Vec2, gu};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, Range 3
+const PK: ObjectKind = ObjectKind::Peacekeeper; // round, Range 3
 
 /// 16 × 10 open tiles.
 fn open() -> String {
@@ -39,9 +39,9 @@ fn off(degrees: f32, d: f32) -> Vec2 {
     math::facing_vector(math::degrees_to_radians(degrees)) * d
 }
 
-/// Dead ahead, the target's near edge exactly the unit's Range from its centre.
+/// Dead ahead, the target's near round edge exactly the unit's Range from its centre.
 fn at_max_range() -> Vec2 {
-    Vec2::new(gu(3.0) + 12.0, 0.0)
+    Vec2::new(gu(3.0) + sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0, 0.0)
 }
 
 /// Enemy A at max range dead ahead, enemy B adjacent at 5°: the unit shoots B first. Enemy C adjacent at 60° vs A

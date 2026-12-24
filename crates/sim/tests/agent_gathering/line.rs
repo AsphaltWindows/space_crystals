@@ -92,7 +92,7 @@ fn an_agent_blocked_from_the_hatch_presses_on_and_never_gives_up() {
     // The wall is at x = 640, the hatch square at y 512 to 576: no Agent fits between the Guards and the wall.
     let mut builder = field(1, 4);
     for i in 0..5 {
-        let at = SpawnAt::Point(Vec2::new(659.0, 470.0 + 37.0 * i as f32));
+        let at = SpawnAt::Point(Vec2::new(661.5, 470.0 + 42.0 * i as f32));
         builder = builder.spawn(ObjectKind::Guard, Some(P1), at);
     }
     let mut t = builder.start();
@@ -102,7 +102,7 @@ fn an_agent_blocked_from_the_hatch_presses_on_and_never_gives_up() {
     // Jammed behind the Guards (`Mover::is_stationary`).
     let blocked = |t: &TestSim| phase(t, 3) == Some(GatherPhase::ToDropOff) && t.mover(3).blocked_ticks >= 16;
     run_to(&mut t, 1200, "it is blocked short of the hatch", blocked);
-    assert!(gap_to_hatch(&t, 3, 1) > REACH);
+    assert!(gap_to_hatch(&t, 3, 1) > DROP_OFF_REACH);
     // A minute of it: it is on its way all along, but for the tick each leg fails in.
     let mut legs = 0;
     for _ in 0..60 * TICKS_PER_SECOND {
@@ -201,10 +201,13 @@ fn an_agent_stands_at_the_hatch_square_however_the_tunnel_is_turned() {
         gather(&mut t, 1, &[3], 2);
         run_to(&mut t, 1200, "it unloads", |t| is_unloading(t, 3));
         let gap = gap_to_hatch(&t, 3, 1);
-        assert!(gap <= REACH, "{rotation:?} {flip_h}: {gap} su from the hatch");
+        assert!(gap <= DROP_OFF_REACH, "{rotation:?} {flip_h}: {gap} su from the hatch");
         // Against the wall, in front of the square or beside it by no more than the reach.
         let off = (t.pos(3) - square.center()).abs();
-        assert!(off.max_element() <= 32.0 + REACH + 18.0, "{rotation:?} {flip_h}: {off}");
+        assert!(
+            off.max_element() <= 32.0 + DROP_OFF_REACH + 18.0,
+            "{rotation:?} {flip_h}: {off}"
+        );
         t.run(DROP_OFF);
         assert_eq!(deliveries(&t).len(), 1, "{rotation:?} {flip_h}");
     }

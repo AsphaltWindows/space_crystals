@@ -114,12 +114,12 @@ fn until(t: &TestSim, id: ObjectId) -> Option<Tick> {
 fn a_burst_disables_every_ground_vehicle_in_its_circle_for_128_frames() {
     let [raptor, rig, bike, grenadier, dragonfly, far, target] = [2, 3, 4, 5, 6, 7, 8].map(ObjectId);
     let mut t = game(&[
-        // Clear of each other's boxes (the Rig's 184 × 120, the Raptor's 96 × 52, the Bike's 72 × 36, the Grenadier's
-        // 36 su square), each centre within 1 grid unit of the point.
+        // Clear of each other's shapes (the Rig's 184 × 120 box, the Raptor's 96 × 52, the Bike's 72 × 36, the round
+        // Grenadier), each centre within 1 grid unit of the point.
         (RAPTOR, P2, AT + Vec2::new(-46.0, 26.0)),
         (ObjectKind::ArtilleryRig, P2, AT + Vec2::new(0.0, -62.0)),
         (ObjectKind::AssaultBike, P1, AT + Vec2::new(58.0, 20.0)),
-        (GRENADIER, P2, AT + Vec2::new(21.0, 58.0)),
+        (GRENADIER, P2, AT + Vec2::new(22.0, 59.0)),
         (ObjectKind::Dragonfly, P2, AT),
         (RAPTOR, P2, AT + Vec2::new(0.0, 110.0)),
         (ObjectKind::Shadebringer, P1, AT + Vec2::new(256.0, 0.0)),
@@ -248,8 +248,9 @@ fn network(structures: &[(ObjectKind, TilePos)]) -> TestSim {
     t
 }
 
-/// Where a 36 × 36 unit stands on the Tunnel's entry path: its spot (866, 640), the box against Side A.
-const ENTRY: Vec2 = Vec2::new(866.0, 640.0 - 18.0 - 1.0 / 64.0);
+/// Where a heavy infantry unit stands on the Tunnel's entry path: its spot (866, 640), its round Silhouette against
+/// Side A.
+const ENTRY: Vec2 = Vec2::new(866.0, 640.0 - sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0 - 1.0 / 64.0);
 
 /// After its throw, a Grenadier that enters a Tunnel with player 1's Vault (2) carries its grenade again in its 160th
 /// tick inside (from the tick it came in); ejected after the transit delay, its R passes the gate.
@@ -313,7 +314,7 @@ fn without_a_finished_vault_both_grenades_are_refused() {
     let (tunnel, grenadier, guard, vault) = (ObjectId(1), ObjectId(3), ObjectId(4), ObjectId(5));
     let mut t = network(&[(ObjectKind::Hideout, TilePos::new(16, 14))]);
     t.spawn_unit_at(1, GRENADIER, P1, ENTRY - Vec2::new(0.0, 42.0))
-        .spawn_unit_at(1, GUARD, P1, ENTRY - Vec2::new(0.0, 82.0))
+        .spawn_unit_at(1, GUARD, P1, ENTRY - Vec2::new(0.0, 87.0))
         .debug_at(
             1,
             DebugCommand::SetResources {

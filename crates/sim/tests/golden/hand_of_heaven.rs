@@ -44,7 +44,8 @@ const LANDINGS: [Tick; 2] = [1705, 2005];
 /// It is sent back to the rally point in the tick after its second launch (shoot-and-scoot).
 const SCOOT: Tick = LAUNCHES[1] + 1;
 /// What each missile takes off the Deployment Center: all 600 of its blast, the circle of 96 su wholly on the
-/// footprint, less its PointArmor 1 for each 576 su² the circle covers (`systems/units.md > FullArmor`: π × 96² ÷ 576).
+/// footprint, less its PointArmor 1 for each light infantry unit's area the circle covers (`systems/units.md >
+/// FullArmor`: π × 96² over it).
 const BLAST_ON_IT: f32 = 600.0 - std::f32::consts::PI * 96.0 * 96.0 / sc_sim::combat::LIGHT_INFANTRY_AREA;
 /// The game's last tick: the Deployment Center falls at 1:02.66 (tick 2005).
 const END: Tick = 2100;

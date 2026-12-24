@@ -7,8 +7,15 @@ use super::{P1, PK, production};
 
 pub(super) const DOOR: Vec2 = Vec2::new(704.0, 320.0);
 
+/// A Peacekeeper's radius: round (`systems/units.md > Unit > Silhouette`), it touches a side with its centre as far
+/// from it.
+pub(super) const RADIUS: f32 = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
+
 /// Where a unit that walked straight out of [`DOOR`] stands: touching side B from outside.
-pub(super) const OUTSIDE: Vec2 = Vec2::new(716.0, 320.0);
+pub(super) const OUTSIDE: Vec2 = Vec2::new(DOOR.x + RADIUS, DOOR.y);
+
+/// Where a unit in the doorway of [`DOOR`] stands fully inside: touching side B from inside.
+pub(super) const INSIDE: Vec2 = Vec2::new(DOOR.x - RADIUS, DOOR.y);
 
 /// Fills player 1's bank and queues `n` Peacekeepers at `producer` in tick 1.
 pub(super) fn queue(t: &mut TestSim, producer: ObjectId, n: usize) {
@@ -69,17 +76,31 @@ pub(super) fn waiting(sim: &Sim, producer: ObjectId) -> bool {
 }
 
 /// Steps once and checks the doorway rule from outside, for every unit: a unit overlaps a producer (a Barracks, a
-/// portal) only while it is that producer's released unit, and one that is out never overlaps a producer again.
+/// portal) only while it is that producer's released unit, and one that is out never overlaps a producer again. The
+/// doorway holds a released unit while its box overlaps the footprint ([`ExitDoor::holds`]); any other unit overlaps
+/// it by its Silhouette, and a round one's box may reach past a corner its circle stays clear of.
 pub(super) fn step_checked(t: &mut TestSim, out: &mut Vec<ObjectId>) {
     t.step();
     let sim = t.sim();
-    let doors: Vec<(ObjectId, ExitDoor)> = sim.objects().filter_map(|o| Some((o.id, ExitDoor::of(o)?))).collect();
+    let doors: Vec<(ObjectId, ExitDoor, Vec2, Vec2)> = sim
+        .objects()
+        .filter_map(|o| {
+            let placement = o.placement.as_ref()?;
+            let lo = placement.origin.corner();
+            let hi = lo + Vec2::new(placement.w as f32, placement.h as f32) * sc_sim::SU_PER_GU;
+            Some((o.id, ExitDoor::of(o)?, lo, hi))
+        })
+        .collect();
     for o in sim.objects().filter(|o| o.mover.is_some()) {
         let exit = o.mover.as_ref().unwrap().exit;
         let half = o.def().half_extents().unwrap();
-        for (building, door) in &doors {
+        for (building, door, lo, hi) in &doors {
+            let overlaps = match o.def().radius() {
+                Some(radius) if exit != Some(*building) => o.pos.distance(o.pos.clamp(*lo, *hi)) < radius,
+                _ => door.holds(o.pos, half),
+            };
             assert_eq!(
-                door.holds(o.pos, half),
+                overlaps,
                 exit == Some(*building),
                 "tick {}: #{} at {} and the doorway of #{}",
                 sim.tick(),

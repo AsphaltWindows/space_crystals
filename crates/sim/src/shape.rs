@@ -144,9 +144,13 @@ impl Shape {
 
     /// The Silhouette of a unit of `kind` at `pos`, facing `facing` (radians): turned with the facing if it
     /// isn't square (`ObjectDef::silhouette_turns`), else axis-aligned; a trapezoid or a near-ellipse is a polygon on
-    /// its def's vertices, turned with the facing (`ObjectDef::outline`). A kind without a Silhouette is a point.
+    /// its def's vertices, turned with the facing (`ObjectDef::outline`); a round one is a circle whichever way it
+    /// faces (`ObjectDef::radius`). A kind without a Silhouette is a point.
     pub fn silhouette(kind: ObjectKind, pos: Vec2, facing: f32) -> Self {
         let def = kind.def();
+        if let Some(radius) = def.radius() {
+            return Self::circle(pos, radius);
+        }
         if let Some(vertices) = def.outline() {
             return Self::polygon(pos, vertices, math::facing_vector(facing));
         }
@@ -406,8 +410,9 @@ impl Shape {
     /// first ends (the slab test of `movement::space::sweep`, on four axes). A moving circle's sweep is its centre's
     /// against the standing shape grown by its radius, and a moving shape's against a standing circle the circle's
     /// centre moving back against the shape grown by its radius (`Shape::swept_by`): there the direction they meet on
-    /// is a rectangle's edge direction if it meets a face, else the line from where they meet to the circle's centre.
-    /// The sign is the frame's, whichever side they meet from: an edge direction is a rectangle's length or the
+    /// is a rectangle's edge direction if it meets a face, else the line from where they meet to the circle's centre;
+    /// a circle resting against the other, within the rounding of positions, meets it at 0 only if the move closes on
+    /// it. The sign is the frame's, whichever side they meet from: an edge direction is a rectangle's length or the
     /// direction across it (`x` or `y` for an axis-aligned one), and a line to a circle's centre points toward
     /// positive `x`, or, along the `y` axis, toward positive `y`, as the map's axes do (a circle's frame is the map's).
     /// With a polygon, the same test on its edges' normals and the other's axes ([`Shape::overlaps`]); a polygon's
@@ -650,8 +655,24 @@ impl Shape {
             }
         }
         let (enter, exit, n) = grown?;
+        // Resting against this shape, within the rounding of positions: a move up to a contact found by a sweep leaves
+        // the circle there, a rounding off it or into it. It meets the shape at once if the move closes on it, and is
+        // free if the move leaves it or slides along it, as a box resting on another is (`movement::space::resting`):
+        // else a rounding into it would hold the circle there whichever way it moved, and a rounding off it would let
+        // it creep closer by a rounding a tick.
+        let rounding = rounding(p, self.centre);
+        if (self.distance_to(p) - radius).abs() <= rounding {
+            return self.closes_on(p, d, rounding).then_some((0.0, n));
+        }
         let t = enter.max(0.0);
         (t < exit.min(1.0)).then_some((t, n))
+    }
+
+    /// Whether the move `d` of the centre `p` of a circle resting against this shape ([`Shape::swept_by`]) closes on
+    /// it: its part toward the shape's point nearest to `p` is more than `rounding`. A move along the shape's edge,
+    /// toward it by no more than a rounding of its direction, slides along it.
+    fn closes_on(&self, p: Vec2, d: Vec2, rounding: f32) -> bool {
+        (self.nearest_point(p) - p).normalize_or_zero().dot(d) > rounding
     }
 
     /// The stretch `(enter, exit)` of the line `p + t d` inside this rectangle, strictly, and the edge direction it
@@ -761,6 +782,12 @@ fn crossing_circle(p: Vec2, d: Vec2, centre: Vec2, radius: f32) -> Option<(f32, 
 /// positive `y`. The sign of a direction [`Shape::sweep`] meets on that is no rectangle's edge direction.
 fn signed_as_axes(n: Vec2) -> Vec2 {
     if n.x > 0.0 || (n.x == 0.0 && n.y > 0.0) { n } else { -n }
+}
+
+/// The rounding of positions at `a` and `b`, su: four float steps of the largest of their coordinates (of 1 su at
+/// least). Two shapes whose gap is within it touch ([`Shape::swept_by`]).
+fn rounding(a: Vec2, b: Vec2) -> f32 {
+    4.0 * f32::EPSILON * a.abs().max_element().max(b.abs().max_element()).max(1.0)
 }
 
 /// The half extents of the axis-aligned box around a rectangle with half extents `half` whose length lies

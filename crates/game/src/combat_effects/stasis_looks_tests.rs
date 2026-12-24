@@ -21,7 +21,7 @@ fn game() -> TestSim {
         .spawn(
             ObjectKind::Disciple,
             Some(P2),
-            SpawnAt::Point(AT + Vec2::new(60.0, 0.0)),
+            SpawnAt::Point(AT + Vec2::new(64.0, 0.0)),
         )
         .start();
     t.without_auto_targeting();

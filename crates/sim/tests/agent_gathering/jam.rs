@@ -4,18 +4,15 @@
 //! **The contact step ends it** (`docs/movement.md > 6.3`): a blocked Agent leaves its lane by a whole width (90°, one
 //! body width) instead of shuffling a step along the Agent in its way, and the pocket below it opens. In 27 of the 30
 //! layouts the income never stops
-//! ([`the_income_never_stops_and_no_agent_waits_a_minute_but_in_accepted_layouts`]). In thirteen an Agent may go a
+//! ([`the_income_never_stops_and_no_agent_waits_a_minute_but_in_accepted_layouts`]). In twelve an Agent may go a
 //! minute without a load ([`WAITS`]): none of those is a lock-up. An oversaturated hatch is the player's job:
-//! - **facing the hatch at 1 grid unit** (4, 5 and 6 Agents): two Agents mine and unload from one place each,
-//!   between the patch and the hatch square, and keep the hatch at 12.4 to 12.5 Space Crystals per second; the others
-//!   stand loaded behind them, 40 to 70 su from the hatch and out of its reach, so they aren't in its line and
-//!   get no turn;
-//! - **six Agents** at 1 to 5 grid units to the side and at 2 and 4 facing it, and five at 2 to 4 to the side: they
-//!   take turns at a saturated hatch (10.9 to 12.5 per second), and the longest wait for a turn is up to 64 seconds.
-//!   Walking in strides
-//!   (`systems/units.md > StrideMovement`), and closing to contact before stepping aside
-//!   (`systems/units.md > Ground Collision`), six to the side wait 48 to 64 seconds (63.6 at 5 grid units, 62 at 2),
-//!   and facing it 44 to 52, where at an even 6 su a tick they would wait under a minute.
+//! - **facing the hatch at 1 grid unit** (5 and 6 Agents): two or three Agents mine and unload between the patch and
+//!   the hatch square, and keep the hatch at 12.0 and 9.7 Space Crystals per second; the others stand loaded behind
+//!   them, out of the hatch's reach, so they aren't in its line and get no turn;
+//! - **six Agents** at 2 to 5 grid units to the side and facing it, and five at 2 to 4 to the side: they take turns
+//!   at a saturated hatch (12.4 to 12.5 per second). Walking in strides (`systems/units.md > StrideMovement`), and
+//!   closing to contact before stepping aside (`systems/units.md > Ground Collision`), six to the side wait 44 to 77
+//!   seconds for a turn (77 at 4 grid units, 73 at 2), facing it 44 to 60, and five to the side 36 to 48.
 //!
 //! An Agent waits at the hatch only once it is within reach of it (`factions/syndicate/units/agent.md > Gathering >
 //! Gathering rules`, built in `orders::gather::legs::return_leg`); until then it keeps actively moving toward it.
@@ -46,30 +43,31 @@
 //!
 //! **At 1 grid unit** the patch's faces and the stretch within reach of the hatch are the same few places: the loaded
 //! Agents stand where they mined, each head-on with an unloaded one that wants that place, and no load is ever
-//! delivered. **Facing the hatch at 1 grid unit**, four and five Agents lock up the same way but for one, which mines
-//! and unloads from one place and keeps half the income going: the income never stops, and the others never deliver.
+//! delivered. **Facing the hatch at 1 grid unit**, four Agents lock up the same way but for one, which mines and
+//! unloads alone and keeps half the income going: the income never stops, and the others never deliver.
 //!
 //! **The design settles it** (`factions/syndicate/units/agent.md > Gathering rules`, Hatch jams, and
 //! `factions/syndicate/units/agent.md > Gathering rules > Close patches and traffic`): the sidestep
 //! (`systems/units.md > Ground Collision`) is the best effort to get unstuck, and a lock-up it can't clear is
 //! accepted and left to the player, who orders an Agent away or moves the Tunnel. No gathering Agent is pushed aside
 //! like an idle unit, Agents never pass through each
-//! other, and gathering has no other unsticking rule. Three layouts are such lock-ups ([`LOCKS`]: six and four Agents
-//! with the patch 1 grid unit to the side, five facing it at 2), and the `ordering_*_away_frees_*` tests are the
-//! player's way out of each: one Agent ordered away frees the first two, two Agents the third.
+//! other, and gathering has no other unsticking rule. Four layouts are such lock-ups ([`LOCKS`]): with the patch 1 grid
+//! unit to the side four, five and six Agents stop delivering for good, and facing it at 1 grid unit four keep one
+//! working. The `ordering_*_away_frees_*` tests are the player's way out of the first three: one Agent ordered away
+//! frees four, two free five, and three six.
 
 use super::*;
 
 const TEN_MINUTES: Tick = 10 * 60 * TICKS_PER_SECOND;
-/// How long after the order away the last of the other three Agents of five delivers, at most, ticks. A measure: 534
-/// ticks (17 seconds), pinned with a margin of about 50%, 800 ticks (25 seconds).
-const FREED_WITHIN: Tick = 800;
-/// The same for the layout of four Agents to the side. A measure: 626 ticks (20 seconds), pinned with a margin of about
-/// 50%, 950 ticks (29.7 seconds).
-const FREED_WITHIN_4: Tick = 950;
-/// The same for the layout of four Agents 5 grid units to the side. A measure: 610 ticks (19 seconds), pinned with a
-/// margin of about 50%, 900 ticks (28 seconds).
-const FREED_WITHIN_FAR: Tick = 900;
+/// How long after the order away the last of the other three Agents of five delivers, at most, ticks. A measure: 605
+/// ticks (19 seconds), pinned with a margin of about 50%, 900 ticks (28 seconds).
+const FREED_WITHIN: Tick = 900;
+/// The same for the layout of four Agents to the side. A measure: 418 ticks (13 seconds), pinned with a margin of about
+/// 50%, 630 ticks (19.7 seconds).
+const FREED_WITHIN_4: Tick = 630;
+/// The same for the layout of six Agents to the side, three ordered away. A measure: 454 ticks (14 seconds), pinned
+/// with a margin of about 50%, 680 ticks (21 seconds).
+const FREED_WITHIN_6: Tick = 680;
 /// No load delivered for this long, with crystals left, is a lock-up. 30 seconds.
 const LOCKED_FOR: Tick = 30 * TICKS_PER_SECOND;
 /// The income never stops for this long while crystals remain, and no Agent goes this long without delivering. 60
@@ -80,34 +78,44 @@ const LONGEST_GAP: Tick = 60 * TICKS_PER_SECOND;
 /// ([`field`]), its distance from the hatch in grid units, and the Agents.
 type Layout = (bool, i32, u32);
 
-/// The layouts where the hatch locks up for good after the sidestep has had its chance
-/// (`factions/syndicate/units/agent.md > Gathering rules`, Hatch jams): the design accepts it and leaves it to the
-/// player, who orders an Agent away or moves the Tunnel. No check applies to them; their measurements are printed.
-/// A measure: these go 358 to 501 seconds of the ten minutes without a load, every other layout 20 at most.
-const LOCKS: [Layout; 3] = [(true, 1, 5), (true, 1, 4), (true, 5, 4)];
+/// The layouts that lock up after the sidestep has had its chance (`factions/syndicate/units/agent.md > Gathering
+/// rules`, Hatch jams): the design accepts it and leaves it to the player, who orders an Agent away or moves the
+/// Tunnel. No check applies to them; their measurements are printed. Every other layout goes 19 seconds without a load
+/// at most.
+const LOCKS: [Layout; 4] = [
+    // To the side at 1 grid unit, five: the pocket of the module docs; no load from 2:52 on.
+    (true, 1, 5),
+    // To the side at 1 grid unit, four: the same, from 1:54 on.
+    (true, 1, 4),
+    // Facing at 1 grid unit, four: one Agent works alone; two loaded ones each press for a spot the other stands on,
+    // for good, and the fourth stands behind them (6.02 Space Crystals per second).
+    (false, 1, 4),
+    // To the side at 1 grid unit, six: three unloaded Agents stand by the hatch, wanting back to the patch, and the
+    // three loaded ones, between them and the patch, press for the spots they stand on; no load from 1:26 on.
+    (true, 1, 6),
+];
+
+/// The least an oversaturated hatch takes in, Space Crystals per second ([`WAITS`]): 75% of its full rate of 12.5. A
+/// measure: the lowest of the layouts is 9.72 (facing the hatch at 1 grid unit, six Agents), a margin of about 4%.
+const OVERSATURATED: f32 = 9.375;
 
 /// The layouts in which some Agent still goes a minute or more without a load (module docs): an oversaturated hatch,
 /// where the Tunnel's income never stops and extra Agents wait without a turn. Sorting it out is the player's job
-/// (`factions/syndicate/units/agent.md > Gathering`), as with Recruits. A measure: in seven an Agent waits over a
-/// minute (62 to 64 seconds to the side, the whole run facing the hatch at 1 grid unit), in the other six 44 to 54
+/// (`factions/syndicate/units/agent.md > Gathering`), as with Recruits. A measure: in four an Agent waits over a
+/// minute (the whole run facing the hatch at 1 grid unit, 73 and 77 seconds to the side), in the other eight 36 to 60
 /// seconds, kept as a margin.
-/// The least an oversaturated hatch takes in, Space Crystals per second ([`WAITS`]): 75% of its full rate of 12.5. A
-/// measure: the lowest of the layouts is 10.93, so the margin is about 14%.
-const OVERSATURATED: f32 = 9.375;
-
-const WAITS: [Layout; 13] = [
-    (false, 1, 4),
+const WAITS: [Layout; 12] = [
     (false, 1, 5),
     (false, 1, 6),
     (true, 3, 6),
     (false, 4, 6),
     (false, 2, 6),
+    (false, 5, 6),
     (true, 2, 6),
     (true, 4, 6),
     (true, 5, 6),
     (true, 3, 5),
     (true, 4, 5),
-    (true, 1, 6),
     (true, 2, 5),
 ];
 
@@ -183,8 +191,8 @@ fn layouts() -> Vec<Layout> {
     layouts
 }
 
-/// The focused repro: four Agents, the patch 2 grid units north-west of the hatch. They work: 11.11 Space Crystals
-/// per second, no stretch without a delivery beyond the walk to the first load, and no Agent more than 41 seconds
+/// The focused repro: four Agents, the patch 2 grid units north-west of the hatch. They work: 12.41 Space Crystals
+/// per second, no stretch without a delivery beyond the walk to the first load, and no Agent more than 25 seconds
 /// without one.
 #[test]
 fn four_agents_coming_along_the_wall_keep_delivering() {
@@ -201,16 +209,16 @@ fn four_agents_coming_along_the_wall_keep_delivering() {
 /// Every layout of the measurements, as the design settles them (`factions/syndicate/units/agent.md > Gathering
 /// rules`, Hatch jams, and Close patches and traffic): the sidestep is the best effort, and a lock-up it can't
 /// clear is accepted ([`LOCKS`]).
-/// - **the income never stops for 60 seconds**, in all but [`LOCKS`] (the longest stretch is 20 seconds: at 5 grid
-///   units to the side, the walk to the first load);
+/// - **the income never stops for 60 seconds**, in all but [`LOCKS`] (the longest stretch is 19 seconds: facing the
+///   hatch at 1 grid unit with six Agents);
 /// - **no Agent goes 60 seconds without delivering**, in every layout but [`WAITS`] and [`LOCKS`];
 /// - **in the layouts of [`WAITS`]**: the income stays near the hatch's full rate of 12.5 Space Crystals per second,
-///   [`OVERSATURATED`] at least (10.9 to 12.5 measured), and no limit is set on an extra Agent's wait.
+///   [`OVERSATURATED`] at least (9.72 to 12.5 measured), and no limit is set on an extra Agent's wait.
 ///
 /// It prints the measurements of `docs/playtest/m4.md > Known issues`.
 #[test]
 fn the_income_never_stops_and_no_agent_waits_a_minute_but_in_accepted_layouts() {
-    let (mut stops, mut waits) = (Vec::new(), Vec::new());
+    let (mut stops, mut waits, mut low) = (Vec::new(), Vec::new(), Vec::new());
     for layout in layouts() {
         let measured = measure(layout);
         let (sideways, distance, count) = layout;
@@ -226,16 +234,15 @@ fn the_income_never_stops_and_no_agent_waits_a_minute_but_in_accepted_layouts() 
             stops.push((layout, measured.longest));
         }
         if WAITS.contains(&layout) {
-            assert!(
-                measured.income >= OVERSATURATED,
-                "{layout:?}: {:.2} per second",
-                measured.income
-            );
+            if measured.income < OVERSATURATED {
+                low.push((layout, measured.income));
+            }
         } else if measured.worst_agent > LONGEST_GAP {
             waits.push((layout, measured.worst_agent));
         }
     }
     assert_eq!(stops, [], "((sideways, grid units, Agents), the longest gap in ticks)");
+    assert_eq!(low, [], "((sideways, grid units, Agents), Space Crystals per second)");
     assert_eq!(
         waits,
         [],
@@ -312,9 +319,9 @@ fn way_out(layout: Layout, to: &[TilePos]) -> (Tick, Tick) {
     (locked, first.iter().map(|f| f.1).max().expect("deliveries"))
 }
 
-/// The way out of the lock-up of five Agents with the patch 1 grid unit to the side: it locks in tick 8715. Ordering
-/// one Agent away leaves the other four without a delivery for five minutes; ordering the two nearest the hatch away
-/// frees it, and the last of the other three delivers again [`FREED_WITHIN`] ticks at most after the order.
+/// The way out of the lock-up of five Agents with the patch 1 grid unit to the side: it locks in tick 6465. Ordering
+/// one Agent away leaves one of the other four without a delivery for five minutes; ordering the two nearest the hatch
+/// away frees it, and the last of the other three delivers again [`FREED_WITHIN`] ticks at most after the order.
 #[test]
 fn ordering_two_agents_away_frees_the_hatch_locked_by_five_to_the_side() {
     let (_, slowest) = way_out(LOCKS[0], &[TilePos::new(2, 10), TilePos::new(2, 12)]);
@@ -325,7 +332,7 @@ fn ordering_two_agents_away_frees_the_hatch_locked_by_five_to_the_side() {
     );
 }
 
-/// The way out of the lock-up of four Agents with the patch 1 grid unit to the side: it locks in tick 5131, and the
+/// The way out of the lock-up of four Agents with the patch 1 grid unit to the side: it locks in tick 4605, and the
 /// last of the other three delivers again [`FREED_WITHIN_4`] ticks at most after the order.
 #[test]
 fn ordering_one_agent_away_frees_the_hatch_locked_by_four_to_the_side() {
@@ -336,14 +343,17 @@ fn ordering_one_agent_away_frees_the_hatch_locked_by_four_to_the_side() {
     );
 }
 
-/// The way out of the lock-up of four Agents with the patch 5 grid units to the side: it locks in tick 4124, and the
-/// last of the other three delivers again [`FREED_WITHIN_FAR`] ticks at most after the order.
+/// The way out of the lock-up of six Agents with the patch 1 grid unit to the side: it locks in tick 3720. Ordering one
+/// Agent away frees none of the other five, and two free one of the other four (`factions/syndicate/units/agent.md >
+/// Gathering rules`, Hatch jams: freeing a lock may take more than one Agent); ordering the three nearest the hatch
+/// away frees it, and the last of the other three delivers again [`FREED_WITHIN_6`] ticks at most after the order.
 #[test]
-fn ordering_one_agent_away_frees_the_hatch_locked_by_four_far_to_the_side() {
-    let (_, slowest) = way_out(LOCKS[2], &[TilePos::new(2, 10)]);
+fn ordering_three_agents_away_frees_the_hatch_locked_by_six_to_the_side() {
+    let away = [TilePos::new(2, 10), TilePos::new(2, 12), TilePos::new(2, 14)];
+    let (_, slowest) = way_out(LOCKS[3], &away);
     println!("the last of the others delivers {slowest} ticks after the order");
     assert!(
-        slowest <= FREED_WITHIN_FAR,
+        slowest <= FREED_WITHIN_6,
         "the last of the others delivers {slowest} ticks after the order"
     );
 }

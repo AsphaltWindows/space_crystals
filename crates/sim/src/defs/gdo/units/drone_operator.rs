@@ -136,8 +136,8 @@ mod tests {
     use super::*;
     use crate::defs::Domain;
 
-    /// The operator's placeholder stats: LightInfantry, 24×24, MaxHP 45, armour 1/1, SightRange 7, Unit Control 1; the
-    /// Peacekeeper's movement; no weapon. Its stock: one drone at the start, one at most, another for 50 Space
+    /// The operator's placeholder stats: LightInfantry, 27 su across, MaxHP 45, armour 1/1, SightRange 7, Unit Control
+    /// 1; the Peacekeeper's movement; no weapon. Its stock: one drone at the start, one at most, another for 50 Space
     /// Crystals in 160 frames. Its Barracks entry, 100 Space Crystals and 1 Supply in 160 frames behind a Career
     /// Campus, is the Barracks' fourth (`super::super::super::structures::barracks`).
     #[test]
@@ -145,7 +145,7 @@ mod tests {
         let unit = super::super::assert_stat_block(
             ObjectKind::DroneOperator,
             "Drone Operator",
-            (24.0, 24.0),
+            (27.0, 27.0),
             UnitBase::LightInfantry,
             45.0,
             1.0,
@@ -181,16 +181,16 @@ mod tests {
         assert_eq!(RECIPE, recipe);
     }
 
-    /// The drone's: a HoverCraft in the air, 24×24, named "Drone", MaxHP 30, no armour,
-    /// SightRange 5, Groupable, Unit Control 0; DragMovement to a top speed of 10 su a frame, turning 10° a frame, as the
-    /// Supply Chopper's; a SeparationRadius of 32 su, more than its Silhouette. Its explosion, a melee attack
-    /// on the ground of 150 over 48 su; its leash of 8 GU and its battery of 20 s; no stock of its own.
+    /// The drone's: a HoverCraft in the air, a circle 27 su across, named "Drone", MaxHP 30, no armour, SightRange 5,
+    /// Groupable, Unit Control 0; DragMovement to a top speed of 10 su a frame, turning 10° a frame, as the Supply
+    /// Chopper's; a SeparationRadius of 32 su, more than its Silhouette. Its explosion, a melee attack on the ground of
+    /// 150 over 48 su; its leash of 8 GU and its battery of 20 s; no stock of its own.
     #[test]
     fn the_operators_drone_follows_the_design() {
         let unit = super::super::assert_stat_block(
             ObjectKind::OperatorDrone,
             "Drone",
-            (24.0, 24.0),
+            (27.0, 27.0),
             UnitBase::HoverCraft,
             30.0,
             0.0,
@@ -198,6 +198,11 @@ mod tests {
             0,
         );
         assert_eq!(unit.base_def().domain, Domain::Air);
+        assert_eq!(
+            ObjectKind::OperatorDrone.def().radius(),
+            Some(13.5),
+            "a circle like infantry"
+        );
         assert!((unit.movement.max_speed() - 5.0).abs() < 1e-4, "top speed 10 su/tick");
         let chopper = ObjectKind::SupplyChopper.def().unit.as_ref().unwrap();
         assert_eq!(unit.movement, chopper.movement, "as the Supply Chopper");

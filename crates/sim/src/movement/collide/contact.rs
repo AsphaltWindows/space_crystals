@@ -12,7 +12,9 @@
 //!   (`space::Face`): the glance, the lean and the step along the face follow it. So does the contact step
 //!   of a turned Silhouette (the Hand of Heaven's, a TrackedVehicle's): straight along the face, by the turned
 //!   shape's own extent along it (`StepAside::end`), which is its width where the face lies across its heading. A
-//!   box's stays along the axis of the face, by its extent along it.
+//!   round Silhouette meets every shape on such a face, the tangent where the two touch, and steps straight along
+//!   it by its diameter: along an axis, a step at a round blocker met off its middle would lean into it. A box's
+//!   stays along the axis of the face, by its extent along it.
 //! - **No step along its heading**: a face that lies nearer a turned Silhouette's heading than square to it is met
 //!   by a move well off that heading (towards a waypoint beside it), and a step along that face would carry the unit
 //!   forward or back by about its length, not aside: a vehicle would drive backwards unordered (`systems/units.md >
@@ -37,7 +39,9 @@
 //!   its firing line, `tests/attack_behind_friends/`). So the unit goes round on the side it began on. A step that
 //!   began is finished whatever `avoid_until` says.
 //! - **At a blocker that stands, the near side**: the side of the blocker's middle the unit is on, `avoid_side` (Right
-//!   at first) dead in the middle; the rule made for the units with momentum, for the reason it gave: seen from the
+//!   at first) dead in the middle. Between boxes it is measured along the face; at a round blocker or for a round
+//!   unit, across the unit's move, as along the tangent two circles' middles never differ (dead in the middle within
+//!   [`DEAD_CENTRE_SU`]). It is the rule made for the units with momentum, for the reason it gave: seen from the
 //!   blocker's middle the side never changes as the unit steps, where the lean turns back once the unit has stepped
 //!   past its line to the target. At a blocker that moves, the sides are chosen as before: the lean, `avoid_side`
 //!   head-on (Right first, like traffic), the pass behind.
@@ -63,6 +67,10 @@ use crate::mover::{Mover, Side, StepAside};
 use crate::ruleset::rules;
 use crate::units::Tick;
 
+/// How near the line along a unit's heading a standing blocker's middle may lie and be dead in the middle where the
+/// side is measured across it ([`World::around`]), space units: a technical margin against rounding.
+pub(super) const DEAD_CENTRE_SU: f32 = 1.0 / 64.0;
+
 /// `(x, y)` turned 45° towards `side`, same length. Constants, no trigonometry (`docs/movement.md > 6.3`).
 pub(super) fn turned_45(d: Vec2, side: Side) -> Vec2 {
     match side {
@@ -72,7 +80,7 @@ pub(super) fn turned_45(d: Vec2, side: Side) -> Vec2 {
 }
 
 /// Where this tick's part of the contact step `aside` takes a unit at `pos` that moves `speed` space units a tick:
-/// `speed` nearer to the step's end along its axis, or exactly onto it; a turned Silhouette's straight
+/// `speed` nearer to the step's end along its axis, or exactly onto it; a turned or round Silhouette's straight
 /// towards its end point.
 fn part_of(aside: StepAside, pos: Vec2, speed: f32) -> Vec2 {
     if let Some(end) = aside.end {
@@ -117,12 +125,12 @@ impl World<'_> {
     ///   from; stepping the way it goes would keep the two side by side.
     /// - **The near side**, for a unit with momentum (`near_side`), and for every unit whose base takes the contact
     ///   step (`ContactStep::Sideways`), at a blocker that stands: it takes the side of the blocker's middle it is on,
-    ///   the shorter way, whatever its lean, and `avoid_side` only decides when it is dead in the middle. Seen from
-    ///   that side it never changes: a step aside doesn't turn it back, as the lean does when the target is close
-    ///   behind the blocker (the target then lies back across the face, and the unit stepped to and fro for good). A
-    ///   unit that stops within the tick loses a few steps that way; one with momentum loses all its speed at each
-    ///   turn, and never got round. If that side is shut, it takes the other and keeps to it for
-    ///   `Movement::avoid_commit_ticks`, like a head-on unit.
+    ///   the shorter way, whatever its lean, and `avoid_side` only decides when it is dead in the middle (at a round
+    ///   blocker or for a round unit, measured across its move `d`: module docs). Seen from that side it never changes:
+    ///   a step aside doesn't turn it back, as the lean does when the target is close behind the blocker (the target
+    ///   then lies back across the face, and the unit stepped to and fro for good). A unit that stops within the tick
+    ///   loses a few steps that way; one with momentum loses all its speed at each turn, and never got round. If that
+    ///   side is shut, it takes the other and keeps to it for `Movement::avoid_commit_ticks`, like a head-on unit.
     #[expect(
         clippy::too_many_arguments,
         reason = "one unit's move, and how its model goes round a blocker"
@@ -159,13 +167,18 @@ impl World<'_> {
         // grazing unit turns as slowly.
         let near_side = near_side || matches!(self.contact, ContactStep::Sideways | ContactStep::Graze);
         if near_side && standing {
-            let offset = face.along(pos) - face.along(self.bodies[hit.index].pos);
-            if offset != 0.0 && tick >= mover.avoid_until {
-                mover.avoid_side = if towards(Side::Right) * offset > 0.0 {
-                    Side::Right
-                } else {
-                    Side::Left
-                };
+            // The side of the blocker's middle the unit is on, positive to its Right: along the face between boxes; at
+            // a round blocker or for a round unit, across its move `d`, as along the face two circles' middles differ
+            // only by a rounding (both lie on the line square to it).
+            let blocker = self.bodies[hit.index];
+            let right = if self.body().radius.is_some() || blocker.radius.is_some() {
+                let across = (pos - blocker.pos).dot(turned_90(d.normalize_or_zero(), Side::Right));
+                if across.abs() > DEAD_CENTRE_SU { across } else { 0.0 }
+            } else {
+                towards(Side::Right) * (face.along(pos) - face.along(blocker.pos))
+            };
+            if right != 0.0 && tick >= mover.avoid_until {
+                mover.avoid_side = if right > 0.0 { Side::Right } else { Side::Left };
             }
         } else if lean.abs() >= tuning.lean * d.length() && !self.keeps_its_side(mover, tick) {
             let side = if towards(Side::Right) * lean > 0.0 {
@@ -245,10 +258,10 @@ impl World<'_> {
             ContactStep::Sideways => {
                 let along_y = along.y.abs() > along.x.abs();
                 let axis = usize::from(along_y);
-                let aside = match self.body().oriented {
+                let aside = match (self.body().oriented, self.body().radius) {
                     // A Silhouette that turns steps straight along the face it met, by its own extent along it: its
                     // width where the face lies across its heading.
-                    Some(oriented) if along != Vec2::ZERO => {
+                    (Some(oriented), _) if along != Vec2::ZERO => {
                         let dir = along.normalize();
                         let extent = oriented.extent_along(dir);
                         StepAside {
@@ -257,6 +270,12 @@ impl World<'_> {
                             end: Some(pos + dir * (2.0 * extent)),
                         }
                     }
+                    // A round Silhouette steps straight along the face it met, by its diameter: its width every way.
+                    (None, Some(radius)) if along != Vec2::ZERO => StepAside {
+                        along_y,
+                        to: pos[axis],
+                        end: Some(pos + along.normalize() * (2.0 * radius)),
+                    },
                     // A box steps along the axis of the face, by its extent along it.
                     _ => StepAside {
                         along_y,
@@ -314,7 +333,7 @@ impl World<'_> {
         if !self.clear_to(pos, at, touched) {
             mover.step_aside = None;
             at = match aside.end {
-                // A turned Silhouette's step: as far along it as is free.
+                // A turned or round Silhouette's step: as far along it as is free.
                 Some(_) => self.free_part(pos, at - pos, 1.0),
                 None => self.along_axis(pos, axis, at[axis] - pos[axis], touched),
             };

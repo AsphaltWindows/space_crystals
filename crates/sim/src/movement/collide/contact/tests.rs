@@ -14,7 +14,7 @@ use crate::mover::{MoveGoal, MoveStatus, Mover, Side, StepAside};
 const AVOID_COMMIT_TICKS: crate::units::Tick = crate::tuning::movement::BUILTIN.avoid_commit_ticks;
 use crate::units::Tick;
 
-/// An Agent's box and speed (`factions/syndicate/units/agent.md`): 36 su wide, 6 su a tick.
+/// A walker's box and speed: a 36 su square at an Agent's 6 su a tick (`factions/syndicate/units/agent.md`).
 const HALF: f32 = 18.0;
 const SPEED: f32 = 6.0;
 const WALKER: MovementAttrs = MovementAttrs::TurnRate {
@@ -32,6 +32,7 @@ fn standing(id: u32, pos: Vec2) -> Body {
         pos,
         half: Vec2::splat(HALF),
         oriented: None,
+        radius: None,
         velocity: Vec2::ZERO,
         heading: Vec2::ZERO,
         stationary: true,
@@ -233,6 +234,7 @@ fn a_turned_silhouette_takes_no_step_along_a_face_that_lies_along_its_heading() 
     let hull = Body {
         half: oriented.bound_half(),
         oriented: Some(oriented),
+        radius: None,
         stationary: false,
         ..standing(1, pos)
     };

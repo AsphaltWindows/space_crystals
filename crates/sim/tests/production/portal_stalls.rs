@@ -20,17 +20,17 @@ use super::{P1, P2, PK, at};
 /// Where the first Drone of [`ringed`] is rallied: due east.
 const EAST: Vec2 = Vec2::new(1500.0, 512.0);
 
-/// The centres of [`ringed`]'s Peacekeepers, in the order they are spawned: 30 su out from each side of the Robo
-/// Portal (x 768..1024, y 384..640), so their near faces are 18 su off it, every 24 su (they touch) and the far
-/// corner; the gaps they leave are 4 su.
+/// The centres of [`ringed`]'s Peacekeepers, in the order they are spawned: 31.5 su out from each side of the Robo
+/// Portal (x 768..1024, y 384..640), so their near edges are 18 su off it, every 29 su from corner to corner; the gaps
+/// they leave are 2 su.
 fn ring() -> Vec<Vec2> {
-    let along = |from: f32| (0..13).map(move |k| from + 24.0 * k as f32).chain([from + 316.0]);
+    let along = |from: f32| (0..12).map(move |k| from + 29.0 * k as f32);
     let mut spots = Vec::new();
-    for x in along(738.0) {
-        spots.extend([Vec2::new(x, 354.0), Vec2::new(x, 670.0)]);
+    for x in along(736.5) {
+        spots.extend([Vec2::new(x, 352.5), Vec2::new(x, 671.5)]);
     }
-    for y in along(354.0).skip(1).take(12) {
-        spots.extend([Vec2::new(738.0, y), Vec2::new(1054.0, y)]);
+    for y in along(352.5).skip(1).take(10) {
+        spots.extend([Vec2::new(736.5, y), Vec2::new(1055.5, y)]);
     }
     spots
 }
@@ -38,8 +38,8 @@ fn ring() -> Vec<Vec2> {
 /// The Peacekeepers of the ring right in front of the middle of the east side: they stop a Drone walking east.
 fn east_of_the_middle() -> [ObjectId; 2] {
     let spots = ring();
-    [498.0, 522.0].map(|y| {
-        let index = spots.iter().position(|&p| p == Vec2::new(1054.0, y)).unwrap();
+    [497.5, 526.5].map(|y| {
+        let index = spots.iter().position(|&p| p == Vec2::new(1055.5, y)).unwrap();
         ObjectId(4 + index as u32)
     })
 }

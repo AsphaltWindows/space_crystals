@@ -135,7 +135,7 @@ fn a_hit_above_the_shields_overflows_to_the_hp() {
             Some(P1),
             SpawnAt::Point(Vec2::new(200.0, 320.0)),
         ) // 1
-        .spawn(ObjectKind::Psion, Some(P2), SpawnAt::Point(Vec2::new(240.0, 320.0))) // 2
+        .spawn(ObjectKind::Psion, Some(P2), SpawnAt::Point(Vec2::new(245.0, 320.0))) // 2
         .start();
     t.without_auto_targeting()
         .order_at(2, P2, &[id(2)], OrderKind::Attack(id(1)), false);

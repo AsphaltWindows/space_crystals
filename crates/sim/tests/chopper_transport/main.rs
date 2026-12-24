@@ -210,7 +210,10 @@ fn an_unload_all_on_a_blocked_point_lands_at_the_nearest_free_one() {
     step_until(&mut t, 400, "it lands", |t| field_spot(t, chopper).is_some());
     let spot = field_spot(&t, chopper).expect("in the field");
     let off = spot.distance(object(&t, blocker).pos);
-    assert!(off >= 30.0 + 12.0, "clear of the Peacekeeper on the point: {off}");
+    assert!(
+        off >= 30.0 + sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0,
+        "clear of the Peacekeeper on the point: {off}"
+    );
     assert!(spot.distance(blocked) < 160.0, "the nearest free spot: {spot}");
     step_until(&mut t, 60, "it unloads", |t| aboard(t, chopper).is_empty());
     assert_eq!(unloaded(&t, chopper), [rider]);

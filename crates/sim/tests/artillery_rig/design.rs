@@ -128,7 +128,7 @@ fn it_fits_through_a_two_tile_gap_and_not_a_narrower_one() {
 }
 
 /// A Disciple (light infantry) wholly inside the blast takes its share of the 750: its area's part of the circle's,
-/// less its PointArmor for each 576 su² of it (`systems/combat.md > AoEDamage`): about 15 for a 24 su square.
+/// less its PointArmor for each light infantry area of it (`systems/combat.md > AoEDamage`): about 15.
 #[test]
 fn light_infantry_inside_the_blast_takes_about_15() {
     let disciple = ObjectKind::Disciple;
@@ -136,8 +136,7 @@ fn light_infantry_inside_the_blast_takes_about_15() {
     let mut t = field(DEPLOYED, |b| b.spawn(disciple, Some(P2), SpawnAt::Point(spot)));
     give(&mut t, P1, order(&[UNIT], OrderKind::AttackGround(spot)));
     t.run(60);
-    let size = disciple.def().silhouette().expect("a unit");
-    let area = size.x * size.y;
+    let area = disciple.def().area();
     let circle = PI * RADIUS * RADIUS;
     let expected = 750.0 * area / circle - disciple.def().armor.point * area / LIGHT_INFANTRY_AREA;
     let hit = hits_on(&t, id(2));
@@ -167,8 +166,8 @@ fn a_shell_lands_a_second_after_an_attack_on_a_target_in_the_arc_and_every_4_sec
 
 /// A shell landing exactly on a stationary Rig's centre does its side-on share (`systems/combat.md >
 /// DirectionalArmor`): the 750 over the part of its 184 × 120 box inside the circle, less its PointArmor 2 for each
-/// 576 su² of that part, the side multiplier on it all; about 471 by the design, within 2%. Its FullArmor by the area
-/// rule is about 77.
+/// light infantry unit's area of that part, the side multiplier on it all; about 471 by the design, within 2%. Its
+/// FullArmor by the area rule is about 77.
 #[test]
 fn a_shell_centred_on_a_stationary_rig_does_its_side_on_share() {
     let spot = east_of_rig(6.0, 0.0, 0.0) + Vec2::new(92.0, 0.0);

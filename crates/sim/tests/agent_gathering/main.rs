@@ -35,11 +35,11 @@ const P1: PlayerId = PlayerId(1);
 const AGENT: ObjectKind = ObjectKind::Agent;
 const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 /// `factions/syndicate/units/agent.md > Gathering > Space Crystals`: CarryCapacity, MiningDuration (128 frames),
-/// DropOffDuration and the two reaches.
+/// DropOffDuration and DropOffReach.
 const LOAD: u32 = 50;
 const MINING: Tick = secs(4.0);
 const DROP_OFF: Tick = secs(4.0);
-const REACH: f32 = 8.0;
+const DROP_OFF_REACH: f32 = 9.0;
 
 /// A flat map on which player 1 plays the Syndicate.
 fn flat(w: usize, h: usize) -> ScenarioBuilder {

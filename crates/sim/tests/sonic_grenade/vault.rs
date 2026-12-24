@@ -17,8 +17,8 @@ const REARM: Tick = 160;
 const TUNNEL: ObjectId = ObjectId(1);
 /// Player 1's Vault.
 const VAULT: ObjectId = ObjectId(2);
-/// Where a Guard (36 × 36) stands on the Tunnel's entry path: its spot (866, 640), the box against Side A.
-const ENTRY: Vec2 = Vec2::new(866.0, 640.0 - 18.0 - 1.0 / 64.0);
+/// Where a Guard stands on the Tunnel's entry path: its spot (866, 640), its round Silhouette against Side A.
+const ENTRY: Vec2 = Vec2::new(866.0, 640.0 - sc_sim::defs::HEAVY_INFANTRY_DIAMETER / 2.0 - 1.0 / 64.0);
 /// Where the Guards throw at in tick 2: within 4 grid units of each, more than 1 grid unit from all of them.
 const AWAY: Vec2 = Vec2::new(700.0, 450.0);
 
@@ -41,7 +41,7 @@ fn inside(vault: bool, count: u32, throwing: &[u32]) -> (TestSim, Vec<ObjectId>)
     }
     let units: Vec<ObjectId> = (0..count).map(|i| ObjectId(3 + i)).collect();
     for i in 0..count {
-        t.spawn_unit_at(1, GUARD, P1, ENTRY - Vec2::new(0.0, 42.0 + 40.0 * i as f32));
+        t.spawn_unit_at(1, GUARD, P1, ENTRY - Vec2::new(0.0, 42.0 + 45.0 * i as f32));
     }
     t.run_until(1);
     let throwers: Vec<ObjectId> = throwing.iter().map(|&i| units[i as usize]).collect();

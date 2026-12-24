@@ -196,19 +196,39 @@ fn died(t: &TestSim, n: u32) -> Option<Tick> {
     t.events().iter().find_map(death)
 }
 
-/// What the area rule (`systems/combat.md > AoEDamage`; `sc_sim::combat::overlap`) takes from a 24 × 24 Peacekeeper
-/// (FullArmor 1, LightInfantry: no DirectionalArmor) at `pos` for the drone's explosion at `centre`: Damage times the
-/// part of the circle its Silhouette covers, less its share of its FullArmor (`systems/combat.md >
-/// DamageModifierOrder`), at least its share of the minimum damage; 0 outside the circle.
+/// What the area rule (`systems/combat.md > AoEDamage`) takes from a round Peacekeeper (FullArmor 1, LightInfantry: no
+/// DirectionalArmor) at `pos` for the drone's explosion at `centre`: Damage times the part of the circle its
+/// Silhouette covers ([`lens`]), less its share of its FullArmor (`systems/combat.md > DamageModifierOrder`), at least
+/// its share of the minimum damage; 0 outside the circle.
 fn explosion_share(centre: Vec2, pos: Vec2) -> f32 {
     let unit = PK.def().unit.as_ref().expect("a unit");
     assert!(!unit.base_def().directional_armor, "infantry");
-    let half = Vec2::splat(12.0);
-    let inside = sc_sim::combat::overlap(centre, RADIUS, pos - half, pos + half);
+    let radius = PK.def().radius().expect("round");
+    let inside = lens(centre.distance(pos), RADIUS, radius);
     if inside <= 0.0 {
         return 0.0;
     }
-    let fraction = inside / (24.0 * 24.0);
+    let fraction = inside / PK.def().area();
     let share = EXPLOSION * inside / (std::f32::consts::PI * RADIUS * RADIUS);
     (share - fraction).max(0.5 * fraction)
+}
+
+/// The area two circles share, of radii `r0` and `r1`, their centres `d` apart: none apart, the smaller one's inside
+/// the other, else the two segments their common chord cuts off.
+fn lens(d: f32, r0: f32, r1: f32) -> f32 {
+    use sc_sim::math::{asin, sqrt};
+    use std::f32::consts::PI;
+    if d >= r0 + r1 {
+        return 0.0;
+    }
+    if d <= (r0 - r1).abs() {
+        let r = r0.min(r1);
+        return PI * r * r;
+    }
+    let x0 = (d * d + r0 * r0 - r1 * r1) / (2.0 * d);
+    let segment = |r: f32, x: f32| {
+        let acos = PI / 2.0 - asin((x / r).clamp(-1.0, 1.0));
+        r * r * acos - x * sqrt((r * r - x * x).max(0.0))
+    };
+    segment(r0, x0) + segment(r1, d - x0)
 }

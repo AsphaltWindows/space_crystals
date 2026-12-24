@@ -44,11 +44,9 @@ fn a_drone_explodes_on_a_peacekeeper_group() {
     assert!(t.sim().object(id(drone)).is_none(), "the explosion spent it");
     assert_eq!(falls(&t), [], "it didn't fall");
     let target = object(t.sim(), 2).pos;
-    let gap = (centre - target).abs() - Vec2::splat(24.0);
-    assert!(
-        gap.x <= 8.0 + 1e-3 && gap.y <= 8.0 + 1e-3,
-        "in melee reach of its target: {centre}"
-    );
+    // The drone and the Peacekeeper are both round, light infantry.
+    let gap = centre.distance(target) - sc_sim::defs::LIGHT_INFANTRY_DIAMETER;
+    assert!(gap <= 8.0 + 1e-3, "in melee reach of its target: {centre}");
 
     for (n, _, _) in GROUP {
         let taken: f32 = hits_on(&t, n)

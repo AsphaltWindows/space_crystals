@@ -77,7 +77,7 @@ mod tests {
     use crate::defs::Domain;
     use crate::defs::cults::tests::{assert_infantry, timings};
 
-    /// The Militant's body (LightInfantry, 24×24, MaxHP 45, no armour, SightRange 7, MaxSpeed 4) with its gun:
+    /// The Militant's body (LightInfantry, 27 su across, MaxHP 45, no armour, SightRange 7, MaxSpeed 4) with its gun:
     /// TailDisjointed, so it can target the ground, ground only, single target, 14 damage from 2 to 5 grid units, no
     /// projectile, one shot every 48 frames (Aim 18, Fire 2, Cooldown 14, Reload 14); Unit Control 1.
     #[test]

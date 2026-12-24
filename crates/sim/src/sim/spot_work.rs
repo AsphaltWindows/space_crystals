@@ -180,9 +180,10 @@ impl Sim {
     /// The first spot of `rows` round the footprint `at` where unit `id` fits now, that no other unit's claim among
     /// `claims` keeps it from (`spot_work::Claim::keeps`, its [`room`] against theirs): the search
     /// (`factions/cults/economy.md > Cults Building Mechanics > Group construction rules`), along each row's wall in
-    /// turn (`placement::Wall::hug`): row 0 the builders' wall, each next one a [`room`] twice over further out. Along
-    /// it, the point nearest the unit first, then further and further from there both ways,
-    /// `tuning::construction::Construction::hug_step_su` at a time, of two as far the clockwise one first
+    /// turn (`placement::Wall::hug`): row 0 the builders' wall where the unit is within reach of the footprint
+    /// ([`within_reach`]: a round unit at the wall's corners, diagonally off the footprint's, is not), each next one a
+    /// [`room`] twice over further out. Along it, the point nearest the unit first, then further and further from there
+    /// both ways, `tuning::construction::Construction::hug_step_su` at a time, of two as far the clockwise one first
     /// (**Placeholder (not in the design: the way along the wall, and how finely it is searched)**: the nearest part
     /// either way, shorter way first, with a fixed tie-break). A spot fits by the rule of every unit put on the map
     /// (`Sim::check_unit_fits`), the unit itself aside: on the map, its box clear of blocked tiles, of blocking
@@ -208,6 +209,7 @@ impl Sim {
                 .hug(pos, rules().tuning.construction.hug_step_su);
             hug.find(|&spot| {
                 self.map.contains_point(spot)
+                    && (row > 0 || within_reach(&Shape::of(o).at(spot), at))
                     && !claims.iter().any(|claim| claim.keeps(id, owner, at, spot, room))
                     && self.check_unit_fits(kind, spot, Some(id)).is_ok()
             })

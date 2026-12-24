@@ -226,17 +226,17 @@ fn units_start_on_open_ground_and_apart() {
         ObjectKind::SupplyDeliveryStation,
     );
     let unit = |kind, owner, x, y| Spawn::new(kind, owner, SpawnAt::Point(Vec2::new(x, y)));
-    // Peacekeepers are 24 × 24 su, Guards 36 × 36.
+    // Peacekeepers and Guards are round (`systems/units.md > Unit > Silhouette`).
     s.map.spawns = vec![
         unit(pk, Some(SlotId(1)), 100.0, 100.0),
-        unit(guard, None, 100.0, 70.0), // touches 0
+        unit(guard, None, 100.0, 66.0), // touches 0
         unit(pk, Some(SlotId(2)), 110.0, 120.0),
         unit(pk, None, 384.0, 128.0),    // in the water
-        unit(pk, None, 308.0, 128.0),    // touches the water
+        unit(pk, None, 306.5, 128.0),    // touches the water
         unit(guard, None, 10.0, 300.0),  // across the map's edge
         tile_spawn(station, None, 1, 1), // x, y 64..192: on 0, 1 and 2
         unit(pk, None, 160.0, 160.0),    // on the station
-        unit(pk, None, 204.0, 160.0),    // touches the station
+        unit(pk, None, 205.5, 160.0),    // touches the station
     ];
     let invalid = |spawn, kind, problem| ScenarioProblem::InvalidSpawn { spawn, kind, problem };
     let expected = [

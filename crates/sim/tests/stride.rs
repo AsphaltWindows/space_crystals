@@ -325,7 +325,7 @@ fn a_save_mid_stride_walks_on_with_the_same_steps() {
     }
 }
 
-/// Head on into a standing enemy, it steps sideways by its own width (24 su) over several ticks, each tick's part
+/// Head on into a standing enemy, it steps sideways by its own width over several ticks, each tick's part
 /// its stride's step, the last part trimmed to end the contact step; then it walks on past the enemy. Its steps are
 /// exact (multiples of 1/64 su), so it meets the enemy exactly at contact and one contact step takes it clear: every
 /// sideways move of its walk to the goal is that one contact step's.
@@ -355,11 +355,14 @@ fn a_walker_s_contact_step_takes_its_stride_s_steps() {
     }
     assert!(last.0 <= last.1 + 1e-4, "{aside:?}");
     let width: f32 = aside.iter().map(|(part, _)| part).sum();
-    assert!((width - 24.0).abs() < 1e-3, "{aside:?}");
+    assert!(
+        (width - sc_sim::defs::LIGHT_INFANTRY_DIAMETER).abs() < 1e-3,
+        "{aside:?}"
+    );
 }
 
 /// A Barracks' Peacekeeper without a rally point walks out of its doorway in strides: it appears at the middle of side
-/// B (704, 320), steps its first step (exactly [`STEPS`]'s), then the rest of its 12 su, its second step trimmed, to
+/// B (704, 320), steps its first step (exactly [`STEPS`]'s), then the rest of its radius, its second step trimmed, to
 /// stand touching the side.
 #[test]
 fn a_barracks_peacekeeper_walks_out_of_its_doorway_in_strides() {
@@ -399,12 +402,13 @@ fn a_barracks_peacekeeper_walks_out_of_its_doorway_in_strides() {
         t.step();
         walk.push(t.sim().object(unit).unwrap().pos);
     }
+    let radius = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
     assert_eq!(walk[0], v(704.0 + STEPS[0], 320.0), "{walk:?}");
     assert!(
-        STEPS[0] < 12.0 && STEPS[0] + STEPS[1] > 12.0,
-        "the scene's 12 su take two steps"
+        STEPS[0] < radius && STEPS[0] + STEPS[1] > radius,
+        "the scene's radius takes two steps"
     );
-    assert_eq!(walk[1..], [v(716.0, 320.0); 4], "{walk:?}");
+    assert_eq!(walk[1..], [v(704.0 + radius, 320.0); 4], "{walk:?}");
 }
 
 /// A walker 1.59 su short of a standing friend in its way takes the free part of its first step and ends that tick at
@@ -414,7 +418,7 @@ fn a_barracks_peacekeeper_walks_out_of_its_doorway_in_strides() {
 #[test]
 fn a_walker_closes_to_contact_with_a_standing_friend_then_steps_aside() {
     let mut t = walker(OPEN, v(100.0, 300.0), v(600.0, 300.0));
-    t.spawn_unit_at(1, PK, P1, v(125.59, 300.0));
+    t.spawn_unit_at(1, PK, P1, v(128.59, 300.0));
     t.run(2);
     assert!(
         pos(&t, 1).distance(v(101.59, 300.0)) < 1e-3,
@@ -436,8 +440,8 @@ fn a_walker_closes_to_contact_with_a_standing_friend_then_steps_aside() {
 }
 
 /// A walker less than 0.5 su short of a structure's face closes to contact with it in one step. It stands 0.4 su west
-/// of the Barracks' west face (x 512), facing north, and is sent 11 su east, a point its box can't stand on: the
-/// destination moves to the nearest point where its box is clear, against the face (`docs/movement.md > 6.4`,
+/// of the Barracks' west face (x 512), facing north, and is sent 11 su east, a point it can't stand on: the
+/// destination moves to the nearest point where it is clear, against the face (`docs/movement.md > 6.4`,
 /// Unreachable destinations). It turns a quarter in place, to face east (`systems/units.md > StrideMovement > Rules`,
 /// Turning only between strides), and the first step of its stride, trimmed to 0.4 su, ends at contact: it arrives.
 #[test]
@@ -445,10 +449,10 @@ fn a_walker_closes_to_contact_with_a_structure_s_face() {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(30); 16].join("\n"))
         .spawn(ObjectKind::Barracks, Some(P1), SpawnAt::Tile(TilePos::new(8, 4)))
         .start();
-    let start = v(499.6, 340.0);
+    let start = v(498.1, 340.0);
     t.spawn_unit_at(1, PK, P1, start).run(1);
     t.face(2, -PI / 2.0)
-        .order_at(2, P1, &[ObjectId(2)], move_to(v(511.0, 340.0)), false)
+        .order_at(2, P1, &[ObjectId(2)], move_to(v(509.5, 340.0)), false)
         .run(1);
     let mut turned = 0;
     while pos(&t, 2) == start {
@@ -462,7 +466,7 @@ fn a_walker_closes_to_contact_with_a_structure_s_face() {
         facing(&t, 2)
     );
     assert!(
-        pos(&t, 2).distance(v(500.0, 340.0)) < 1e-3,
+        pos(&t, 2).distance(v(498.5, 340.0)) < 1e-3,
         "at contact: {}",
         pos(&t, 2)
     );

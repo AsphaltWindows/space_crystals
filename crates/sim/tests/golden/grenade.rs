@@ -31,7 +31,7 @@ const SLOW: Tick = secs(5.0);
 const RADIUS: f32 = 64.0;
 /// Where the Guards are on the Tunnel's entry path, the point the clump stands on, and where the second Guard
 /// moves to before it throws.
-const ENTRY: Vec2 = Vec2::new(866.0, 640.0 - 18.0 - 1.0 / 64.0);
+const ENTRY: Vec2 = Vec2::new(866.0, 640.0 - 20.5 - 1.0 / 64.0);
 const CLUMP: Vec2 = Vec2::new(700.0, 450.0);
 const STEP: Vec2 = Vec2::new(800.0, 500.0);
 /// The first Guard throws at once. The second moves first, and throws when it gets there. The first is checked
@@ -105,11 +105,11 @@ pub(crate) fn syndicate_grenade() -> Game {
         .spawn(
             ObjectKind::Guard,
             Some(P1),
-            SpawnAt::Point(ENTRY - Vec2::new(0.0, 82.0)),
+            SpawnAt::Point(ENTRY - Vec2::new(0.0, 87.0)),
         )
         .spawn(ObjectKind::Shadebringer, Some(P2), SpawnAt::Point(CLUMP));
     // Two north of the Shadebringer and two south, clear of its 104 × 60 su and within the burst's 64 su circle.
-    for d in [(-20.0, -52.0), (20.0, -52.0), (-20.0, 52.0), (20.0, 52.0)] {
+    for d in [(-22.5, -52.0), (22.5, -52.0), (-22.5, 52.0), (22.5, 52.0)] {
         builder = builder.spawn(
             ObjectKind::Grenadier,
             Some(P2),

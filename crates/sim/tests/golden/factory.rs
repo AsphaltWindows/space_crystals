@@ -76,8 +76,7 @@ fn p1(command: Command) -> PlayerCommand {
 /// stops on it, and each of the others, the point taken, parks at the free spot nearest it. At
 /// [`ATTACK`] the four attack-move east: the Raptors' missiles kill two of the Recruits, the Twisters' machine guns,
 /// which hit air alone, the Sparrows: a Raptor whose Recruit runs in inside the circles it turns on drives straight on
-/// to come round onto it (`orders::aim`). Recruits 5 and 7 stand at the end, a Raptor held on a parked Twister on its
-/// way round to them ([`gdo_vehicles_all_fall`]).
+/// to come round onto it (`orders::aim`). All six of player 2's units fall.
 pub(crate) fn gdo_vehicles() -> Game {
     let builder = ScenarioBuilder::new(&open(40, 20))
         .faction(P1, Faction::Gdo)
@@ -191,38 +190,6 @@ pub(crate) fn gdo_vehicles() -> Game {
             });
         },
         expect: |sim| {
-            // Recruits 5 and 7 stand at the end: a Raptor is held on a parked Twister on its way round to them, and the
-            // scene's own check is a fault test ([`gdo_vehicles_all_fall`]).
-            let standing: Vec<u32> = (RECRUITS.iter().chain(&SPARROWS))
-                .copied()
-                .filter(|&n| sim.object(ObjectId(n)).is_some())
-                .collect();
-            assert_eq!(standing, [5, 7], "two Recruits stand");
-            assert_eq!(alive(sim, &VEHICLES), 4, "the vehicles stand");
-            HITS.with_borrow(|hits| {
-                assert_eq!(hits.raptor_on_recruits, 15, "the Raptors' missiles on the Recruits");
-                assert_eq!(hits.twister_on_sparrows, 10, "50 HP each, 12 a hit");
-                assert!(hits.by_recruits > 0, "a Recruit reached a vehicle");
-            });
-        },
-    }
-}
-
-/// How many of `ids` are alive.
-fn alive(sim: &Sim, ids: &[u32]) -> usize {
-    ids.iter().filter(|&&n| sim.object(ObjectId(n)).is_some()).count()
-}
-
-/// [`gdo_vehicles`] checked for what its scene promises: all six of player 2's units fall, the Raptors' missiles on
-/// the Recruits at least twelve. Its fault: from tick 2800 to 3120 Raptor 12, at (2009, 564) facing 58°, its target
-/// Recruit 6 west of it and inside the circles it turns on, has its nose on the rear left corner of Twister 13, which
-/// stands where its attack-move ended, at (2092, 607). Driving on to come round, it is pushed clear of the corner each
-/// tick and goes on from rest (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`): some 0.14 su and
-/// 0.2° a tick. Recruit 5 stands against Raptor 10 from
-/// tick 2440, never its target, and at the end Recruits 5 and 7 stand.
-pub(crate) fn gdo_vehicles_all_fall() -> Game {
-    Game {
-        expect: |sim| {
             assert_eq!(
                 alive(sim, &RECRUITS) + alive(sim, &SPARROWS),
                 0,
@@ -239,6 +206,10 @@ pub(crate) fn gdo_vehicles_all_fall() -> Game {
                 assert!(hits.by_recruits > 0, "a Recruit reached a vehicle");
             });
         },
-        ..gdo_vehicles()
     }
+}
+
+/// How many of `ids` are alive.
+fn alive(sim: &Sim, ids: &[u32]) -> usize {
+    ids.iter().filter(|&&n| sim.object(ObjectId(n)).is_some()).count()
 }

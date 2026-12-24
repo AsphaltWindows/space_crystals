@@ -60,7 +60,8 @@
   isn't square lies along its unit's facing for collision, range and proximity (3), and a turn that would carry it into
   a unit or a wall is cut as a blocked move is (6.3); a polygon Silhouette, the Assault Bike's trapezoid, the Lancer's
   near-ellipse or the Warden's rounded trapezoid, collides and crowds as that polygon, turned with the facing
-  (`space::Oriented::outline`). Square ones are axis-aligned boxes whatever the facing. The code is
+  (`space::Oriented::outline`). Square ones are axis-aligned boxes whatever the facing, and round ones, the
+  infantry's (`systems/units.md > Unit > Silhouette`), circles (`Body::radius`). The code is
   `crates/sim/src/shape.rs`, `movement/space.rs` (`Body::oriented`, `space::Face`), `movement/collide.rs`,
   `movement/collide/turn.rs` (`World::turn`), `movement/follow.rs` (`creep_on`) and `movement/collide/contact.rs`.
 - **Wheeled vehicles can't turn in place, and back up on W** (`systems/units.md > FixedTurnRadiusMovement`): 6.11 is
@@ -88,13 +89,13 @@ Every number marked *(placeholder)* becomes a named const tagged with the questi
 | Topic | Rule | Source |
 |---|---|---|
 | Time, space | 32 ticks/s; speeds in su/s (the sim steps su/tick); 64 su = 1 tile | `core/scale.md` |
-| Infantry | Peacekeeper: LightInfantry, 24×24 su, 144 su/s (72 with Riot Shield up), Range 3 GU, Sight 7 GU. Guard: HeavyInfantry, 36×36, 144 su/s, Range 4 GU. Both: TurnRate 1440°/s (8π rad/s), infinite acceleration and deceleration, so their kinematics are instant | `factions/gdo/units/peacekeeper.md`, `factions/syndicate/units/guard.md` |
+| Infantry | Peacekeeper: LightInfantry, round, 27 su across, 144 su/s (72 with Riot Shield up), Range 3 GU, Sight 7 GU. Guard: HeavyInfantry, round, 41 su across, 144 su/s, Range 4 GU. Both: TurnRate 1440°/s (8π rad/s), infinite acceleration and deceleration, so their kinematics are instant | `factions/gdo/units/peacekeeper.md`, `factions/syndicate/units/guard.md` |
 | Vehicles and others | Silhouettes 24–60 su so far (vehicles TBD, may exceed a tile); speeds 56–288 su/s; five movement models (TurnRate, FixedTurnRadius, SpeedTurnRadius, Drag, Glider) | `systems/units.md > MovementModel` ff., faction unit files |
 | Domains | Ground, Air, Underground per UnitBase | `systems/units.md > UnitBase` |
-| Ground collision | Hard, never overlapping; shape is the Silhouette, a rectangle or a polygon (3); **friendly yielding**: an idle unit takes one short sidestep for a blocked moving unit of its owner (not on Hold, not busy, not if it can't move, not for its own group order); enemies never yield, and moving units never yield or swap; moving units path around occupied space; ground units collide with ground units and structures | `systems/units.md > UnitCollision > Ground Collision` |
+| Ground collision | Hard, never overlapping; shape is the Silhouette, a rectangle, a polygon or a circle (3); **friendly yielding**: an idle unit takes one short sidestep for a blocked moving unit of its owner (not on Hold, not busy, not if it can't move, not for its own group order); enemies never yield, and moving units never yield or swap; moving units path around occupied space; ground units collide with ground units and structures | `systems/units.md > UnitCollision > Ground Collision` |
 | Air collision | None with ground or structures; soft separation among air units (SeparationRadius) | `systems/units.md > Air Collision` |
 | Crushing | TrackedVehicle/Mech with any speed (Moving, Reversing or Stopping) pass through and kill enemy LightInfantry; not friendly; stationary crushers are solid. The collision filter allows it (6.13), with a crusher turning in place crushing too; the surfaced DrillUnit's waits for its above-ground mode | `systems/units.md > UnitCollision > Crushing` |
-| Sub-tile lanes | A 64 su gap fits two 24 su units side by side, one lane each way | `factions/cults/units/recruit.md` (throughput note) |
+| Sub-tile lanes | A 64 su gap fits two light infantry (27 su across) side by side, one lane each way | `factions/cults/units/recruit.md` (throughput note) |
 | Terrain | Non-Traversible tiles block ground units. RuggedTerrain = true bases (infantry, Mech) cross Rugged tiles. Drill units travel on Drillable tiles | `core/map.md > Tile`, `systems/units.md > UnitBase`, `systems/units.md > DrillUnit` |
 | Elevation | Slopes change neither speed nor path cost; cliffs are non-Traversible tiles; corners are shared, so two adjacent Traversible tiles are always connected | `core/map.md > Elevation` |
 | Underground | Expansions are walked over by surface units | `factions/syndicate/structures/README.md > Tunnel Expansions` |
@@ -188,6 +189,12 @@ pub struct Mover {
   Silhouette. Its body's `half` is that bounding box (a polygon's out to its farthest vertices, `Oriented::bound_half`),
   for the spatial grid, lane seeking and the contact step. Where a unit is put when it is made or unloaded, and the path
   search's clearance, keep the rectangle around a polygon, which holds it.
+  A round Silhouette (`defs::Footprint::Round`: the infantry's, `systems/units.md > Unit > Silhouette`) is a circle of
+  its diameter at `pos`, the same whatever the facing (`Body::radius`, `Shape::circle`): its unit collides, crowds,
+  yields and sweeps as that circle, two round units touching with their centres their two radii apart, a round one
+  and a box with its circle on the box's edge or corner. Its contacts are the sweep's, as a turned shape's are. Its
+  body's `half` is the square around the circle, for the spatial grid, the tiles' first test, lane seeking, the contact
+  step and where it is put when it is made or unloaded.
 - **Derived, not hashed** (`#[serde(skip)]`, rebuilt on load and on change, excluded from `PartialEq`): the `NavGrid`s
   and their component labels. **Scratch** (rebuilt every tick, carries nothing across ticks): the spatial grids and
   the A* arrays. A save/load test (section 8) proves neither leaks into behaviour.
@@ -524,8 +531,8 @@ from the leg; `systems/controls/command_behaviors.md > MovingToLocation > Algori
 - **Lane seeking** (`World::lane`, `World::lane_step`), before the sweep. In two dense groups that meet head-on,
   both groups are moving, so nobody yields, and the rules below only act on contact, one blocker at a time. A unit
   therefore looks ahead for the units it has to pass and steps towards a lane between them, as pedestrians do:
-  - **Whom it has to pass**: units within 4 of its own lengths ahead (`Movement::lane_look`; 96 su for a Peacekeeper) and
-    nearer than the end of its way, that are **oncoming** (heading against its own by more than 120°, by where
+  - **Whom it has to pass**: units within 4 of its own lengths ahead (`Movement::lane_look`; 108 su for a Peacekeeper)
+    and nearer than the end of its way, that are **oncoming** (heading against its own by more than 120°, by where
     they are going, `Body::heading`, not by their latest step; moving or jammed), or **idle units that yield to
     it** (6.6). The object it heads for doesn't count, nor do units beyond its goal: units converging on one
     point aren't in each other's way.
@@ -537,9 +544,12 @@ from the leg; `systems/controls/command_behaviors.md > MovingToLocation > Algori
     (`Movement::lane_near`).
   - **The step**: forward and sideways at once, at most 45° off its way; if that isn't free, sideways alone,
     which counts as blocked like a step along a face. If neither is free, the rules below apply. The side taken
-    becomes its `avoid_side`.
+    becomes its `avoid_side`. A walker (`systems/units.md > StrideMovement`) lanes a stride at a time: where the
+    forward and sideways step is free, its stride aims a whole stride ahead and the shift across; where only the
+    sideways one is, the stride goes straight across and stops on the lane, as a contact step's stride stops on the
+    step's end (`movement/follow.rs`), and the unit walks on from there.
   - **Why dense groups get through**: the units of both groups aim at the gaps of the other, so the groups mesh
-    like combs. The gaps are too narrow at first (16 su for 24 su units), but the units on the outside find a
+    like combs. The gaps are too narrow at first (13 su for 27 su units), but the units on the outside find a
     clear lane and move out, the gaps next to them widen, their neighbours centre themselves again, and the comb
     spreads until every lane is clear. Collision stays hard throughout: every step is committed through
     `World::is_free` like any other.
@@ -553,8 +563,8 @@ from the leg; `systems/controls/command_behaviors.md > MovingToLocation > Algori
   - **Known limits**: in a passage too narrow for two lanes nothing changes: head-on movers fail there, by
     design. Blocks of Guards lose a few units, but never in the crossing: none of the sweep's failures
     has an oncoming unit near it. The crossing reorders a block, and its late units find their places walled
-    off by the group's earlier arrivals, which don't make way, with 16 su between two Guards and a Guard
-    36 su wide; stopped farther than 2 GU from their places, they give up (6.5, rule 1). Their re-route goes
+    off by the group's earlier arrivals, which don't make way, with less room between two Guards than a Guard is
+    wide; stopped farther than 2 GU from their places, they give up (6.5, rule 1). Their re-route goes
     round the whole group (6.5, rule 3). What is left are places the group closes in on every side: no route
     reaches them, and nor does the design's placeholder radius of 2 GU.
 - **A turn first** (`World::turn`; `movement/collide/turn.rs`): a unit whose Silhouette turns with its facing (3)
@@ -618,9 +628,9 @@ from the leg; `systems/controls/command_behaviors.md > MovingToLocation > Algori
        - **Over several ticks** (`Mover::step_aside`: the axis, and the coordinate the step ends on, fixed when it
          begins; hashed and saved only while set). Each tick the unit moves its speed towards that coordinate,
          the last part exactly onto it, and nothing else: no step forward and no lane seeking, even if the way
-         ahead comes free meanwhile. An Agent takes 6 ticks over its 36 su, a Peacekeeper 6 over its 24, a Guard 8,
-         a Recruit 6. A unit with momentum thrusts towards each part (6.7) and has made the step once it is on the
-         coordinate or past it.
+         ahead comes free meanwhile. An Agent takes 6 ticks over its 41 su, a Peacekeeper 4 over its 27 in its
+         strides (`tests/stride.rs`). A unit with momentum thrusts towards each part (6.7) and has made the step
+         once it is on the coordinate or past it.
        - **It begins only if its first part is wholly free**, as every candidate of this rule; else that side is
          shut, and the sides are tried in order (Right first, the other once `avoid_until` has passed).
        - **Partly blocked, it ends there**: a part that isn't wholly free is taken as far as tiles and units allow,
@@ -784,9 +794,11 @@ object at rest it is the remaining path length, measured afresh from when it cam
      their bounding box grown by the unit's half extents and 2 su (`Movement::row_clearance_su`). The detour goes straight
      out of the box by a side and round it, from corner to corner, to an end of the *front*: the side that faces
      the target. Of the ways whose legs are clear of blocked tiles and of the row's own units the shortest is
-     taken. Its waypoints go in front of what is left of the path (`Mover::go_round`), and
-     `Mover::detour_end` keeps the staggered check (5.6) from skipping them: the tiles show nothing of what they
-     lead round.
+     taken; a leg is clear of a round unit of the row, for a round unit going round, while it keeps their centres their
+     two radii apart (`round::clearance`): two round units touching at a slant overlap as boxes, and a box sweep
+     would find the way out shut wherever the unit stands against the row at a slant. Its waypoints go in front of
+     what is left of the path (`Mover::go_round`), and `Mover::detour_end` keeps the staggered check (5.6) from
+     skipping them: the tiles show nothing of what they lead round.
    - **Attempts**: it counts against the leg's `Movement::max_repaths` and waits like a repath, but asks for no path. It is
      due when the unit is stuck and its wait is over (rule 3's schedule), or already after `Movement::jammed_ticks` without
      a way forward behind a unit that has no goal (it stands in range, and won't move on). The second counted
@@ -834,7 +846,10 @@ Three refinements:
   load in the hatch layouts and costs the crowds failed moves. With the contact step the hatch doesn't lock up, so the
   rule stays as it is.
 - **A new path is no progress.** Its first measure only sets `best_remaining`; and nothing else restarts
-  the stuck clock (5.6).
+  the stuck clock (5.6). Nor is walking back to where the unit had got to on its leg: the first measure on a new path
+  is the lesser of where it stands and where it stood when `best_remaining` last improved on the leg (`Mover::best_at`,
+  measured along the new path). A unit that stepped back (a contact step along a round blocker takes it back along its
+  way) and then re-routes doesn't count its walk forward again as progress. A new leg forgets the spot.
 - **Grace.** A unit due for a repath or for giving up that touches no unit in that tick (it just stepped around
   one) waits up to 0.5 s (`Movement::stuck_grace_ticks`, 16 ticks) to meet its blocker again, so that rules 1 and 3 can
   see it.
@@ -871,7 +886,17 @@ unit's own turn of phase 5d.
   `Movement::yield_sidestep_widths` = 1 of its own width *(placeholder, TBD in the design)* and at least 1 su, at its current
   speed, without turning (a unit of the TurnRate model turns in place; other movement models have their own). It moves
   the
-  whole step if that is free, else each axis as far as tiles and units allow. It ends when the distance is done or
+  whole step if that is free, else each axis as far as tiles and units allow; a round Silhouette that runs into a
+  unit instead goes up to it and on along the tangent where they touch, as far as that is free (`World::slip`): the
+  part of its step along what blocks it, which between circles is no axis. Along the axes, a round unit pushed into
+  the next of a row of round units along the row's line moves none of it and only passes the request down the row:
+  idle units piled up in such a row in front of a doorway would hold the next unit in it for good, once the row is
+  longer than the chain's depth (`tests/production/exit.rs`). Pushed dead at the middle of the unit it meets (within
+  1/64 su, as the contact step's near side), where the tangent keeps nothing of the step, it stops and asks that unit
+  on (below); where it can't (the chain at its depth, or a unit that doesn't yield to it), it goes on along the
+  tangent to the Right of its way, by what is left of the step: the design's right first where it is dead centre
+  (`systems/units.md > UnitCollision > Ground Collision`, Which side). Units pushed out of a doorway one after another,
+  each the same way, line up so (a Hall's Recruits, `tests/recruitment/timing.rs`). It ends when the distance is done or
   after the time the distance takes plus `Movement::yield_wait_ticks()` = 4, and the unit **stays where it got to**: there is
   no way back. A mover still blocked then asks again.
 - **Dense idle groups**: a sidestep that another idle unit of the owner blocks passes the request on to it, the same way

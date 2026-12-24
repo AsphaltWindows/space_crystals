@@ -238,7 +238,8 @@ fn energy_weapons_1_adds_1_to_a_lancers_hit_at_its_nearest_and_farthest_distance
                 research_to_completion(&mut t, FUSION_CORE, Tech::EnergyWeaponsL1, 2000);
             }
             let lancer = spawn(&mut t, Lancer, P1, Vec2::new(200.0, 1000.0));
-            let victim = spawn(&mut t, Recruit, P2, Vec2::new(200.0 + 12.0 + gap * 64.0, 1000.0));
+            let radius = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
+            let victim = spawn(&mut t, Recruit, P2, Vec2::new(200.0 + radius + gap * 64.0, 1000.0));
             let now = t.sim().tick() + 1;
             t.order_at(now, P1, &[lancer], OrderKind::Attack(victim), false);
             t.run_until(now + 40);

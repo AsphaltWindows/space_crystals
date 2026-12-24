@@ -27,7 +27,7 @@ use crate::shape::Shape;
 use super::super::super::state::Gather;
 use super::super::super::world::{KnownStation, Unit, World};
 use super::super::Claims;
-use super::super::legs::{leg, leg_to};
+use super::super::legs::{leg, leg_to, past_end};
 
 /// How far a spot keeps the worker's Silhouette from what stands beside it, and inside its reach, space units: one,
 /// for the rounding.
@@ -62,8 +62,9 @@ pub(super) fn station_leg(
 fn free_spot(unit: &Unit, station: &KnownStation, reach: f32, world: &World, claims: &Claims) -> Option<Vec2> {
     let half = unit.kind.def().half_extents().unwrap_or(Vec2::ZERO);
     let (lo, hi) = station.shape.bounds();
-    // How far the worker's centre may stand beyond a face's end: its near edge stays within its reach.
-    let beside = Vec2::splat((reach - CLEARANCE).max(0.0)) + half;
+    // How far the worker's centre may stand beyond a face's end: its Silhouette stays within its reach.
+    let edge = (reach - CLEARANCE).max(0.0);
+    let beside = Vec2::new(past_end(unit, half.x, edge), past_end(unit, half.y, edge));
     let obstacles = obstacles(unit, station, beside + half, world, claims);
     let mut best: Option<(f32, Vec2)> = None;
     // Each face as the axis it runs along (0 for x) and where the worker's centre stands across it.

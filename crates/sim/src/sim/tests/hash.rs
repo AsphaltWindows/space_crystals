@@ -205,6 +205,7 @@ fn state_hash_covers_every_field() {
         ("avoid_tiles", |s| mover(s, 3).avoid_tiles.clear()),
         ("best_remaining", |s| mover(s, 3).best_remaining = 7.0),
         ("last_progress", |s| mover(s, 3).last_progress += 1),
+        ("best_at", |s| mover(s, 3).best_at = Some(Vec2::ONE)),
         ("keeps_clock", |s| mover(s, 3).keeps_clock = true),
         ("strayed", |s| mover(s, 3).strayed = true),
         ("turn_end", |s| mover(s, 3).turn_end = 2),

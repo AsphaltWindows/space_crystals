@@ -62,6 +62,7 @@ fn alone<R>(grid: Option<&NavGrid>, pos: Vec2, facing: f32, f: impl FnOnce(&mut 
         pos,
         half: Vec2::splat(16.0),
         oriented: None,
+        radius: None,
         velocity: Vec2::ZERO,
         heading: Vec2::from_angle(facing),
         stationary: false,

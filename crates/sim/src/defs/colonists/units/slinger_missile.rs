@@ -5,7 +5,7 @@
 use super::weapon_conversion::SLINGER_CONVERSION;
 use crate::defs::structures::Recipe;
 use crate::defs::units::{AttackAttrs, AttackType, MovementAttrs, TargetDomain, TargetType, UnitBase, UnitDef};
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, HEAVY_INFANTRY_SILHOUETTE, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
 use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
@@ -37,7 +37,7 @@ pub(crate) const SLINGER_DEF: ObjectDef = ObjectDef {
     name: "Slinger (Missile)",
     faction: Some(Faction::Colonists),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 36.0, h: 36.0 },
+    footprint: HEAVY_INFANTRY_SILHOUETTE,
     selectable: true,
     destructible: true,
     groupable: true,
@@ -104,7 +104,6 @@ pub(crate) const RECIPE: Recipe = Recipe {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use glam::Vec2;
 
     /// `factions/colonists/units/slinger_missile.md`: the shared profile of both forms, the salvo, the cost and the
     /// prerequisite; the Slinger (Rifle) is the same body with the Legionnaire (Rifle)'s weapon, and the two forms
@@ -114,7 +113,7 @@ mod tests {
         for kind in [ObjectKind::SlingerMissile, ObjectKind::SlingerRifle] {
             let def = kind.def();
             assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
-            assert_eq!(def.silhouette(), Some(Vec2::new(36.0, 36.0)), "{kind:?}");
+            assert_eq!(def.radius(), Some(20.5), "{kind:?}");
             assert_eq!(
                 (def.max_hp, def.max_shields, def.armor, def.sight_range),
                 (Some(80.0), Some(15.0), Armor { point: 0.0 }, 7.0),

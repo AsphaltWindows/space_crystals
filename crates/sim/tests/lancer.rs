@@ -19,10 +19,11 @@ use ObjectKind::{Dragonfly, EgressNode, HeavyPortal, Lancer, Peacekeeper, Recrui
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 /// The space between the centres of a Lancer facing the target and a Recruit when their edges touch: half the Lancer's
-/// 84 su length and half the Recruit's 24.
-const TOUCHING: f32 = 54.0;
-/// Half a Recruit's 24 su width: how far its edge is from its centre, and so from a Lancer whose centre is at it.
-const RECRUIT_HALF: f32 = 12.0;
+/// length and the Recruit's radius.
+const TOUCHING: f32 = 42.0 + RECRUIT_HALF;
+/// A Recruit's radius, as it is round (`systems/units.md > Unit > Silhouette`): how far its edge is from its centre,
+/// and so from a Lancer whose centre is at it.
+const RECRUIT_HALF: f32 = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
 /// The Lancer's turret arc, ±15°, and its hull's TurnRate, 240° a second (7.5° a tick), radians.
 const HALF_ARC: f32 = 15.0 * std::f32::consts::PI / 180.0;
 const HULL_TURN: f32 = 7.5 * std::f32::consts::PI / 180.0;
@@ -127,7 +128,7 @@ fn the_heavy_portal_trains_a_lancer_for_175_crystals_in_480_frames() {
 fn its_hits_ramp_by_one_a_hit_at_any_distance_in_its_range() {
     for (target, armour) in [(Recruit, 0.0), (Peacekeeper, 1.0)] {
         for distance in [42.0, 85.0, 2.0 * SU_PER_GU] {
-            let mut t = duel(target, Vec2::new(200.0 + 12.0 + distance, 320.0));
+            let mut t = duel(target, Vec2::new(200.0 + RECRUIT_HALF + distance, 320.0));
             attack(&mut t, 1, 2);
             t.run(100);
             let hits = hits_on(&t, 2);
@@ -147,7 +148,8 @@ fn its_hits_ramp_by_one_a_hit_at_any_distance_in_its_range() {
 #[test]
 fn it_opens_fire_at_2_grid_units_and_not_beyond() {
     for (distance, fires_in_place) in [(2.0 * SU_PER_GU - 4.0, true), (2.0 * SU_PER_GU + 8.0, false)] {
-        let mut t = duel(Recruit, Vec2::new(200.0 + 12.0 + distance, 320.0));
+        let radius = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
+        let mut t = duel(Recruit, Vec2::new(200.0 + radius + distance, 320.0));
         attack(&mut t, 1, 2);
         t.run(8);
         let moved = t.pos(1).distance(Vec2::new(200.0, 320.0)) > 0.5;

@@ -154,6 +154,15 @@ fn defs_are_consistent() {
                     "{name}: only units and mines have silhouettes"
                 );
             }
+            Footprint::Round { diameter } => {
+                assert!(diameter.is_finite() && diameter > 0.0, "{name}: {diameter} su across");
+                assert_eq!(
+                    def.category,
+                    Category::Unit,
+                    "{name}: only units have round Silhouettes"
+                );
+                assert!(!def.silhouette_turns(), "{name}: the same at every facing");
+            }
             footprint @ (Footprint::Trapezoid { .. }
             | Footprint::Oval { .. }
             | Footprint::RoundedRect { .. }
@@ -561,6 +570,15 @@ fn unit_is_consistent(def: &ObjectDef, unit: &UnitDef) {
         unit.base == UnitBase::LightInfantry,
         "{name}: RuggedTerrainDefenseBonus belongs to LightInfantry"
     );
+    // `systems/units.md > Infantry by faction`: an infantry unit's Silhouette is its type's circle.
+    let circle = match unit.base {
+        UnitBase::LightInfantry => Some(LIGHT_INFANTRY_SILHOUETTE),
+        UnitBase::HeavyInfantry => Some(HEAVY_INFANTRY_SILHOUETTE),
+        _ => None,
+    };
+    if let Some(circle) = circle {
+        assert_eq!(def.footprint, circle, "{name}: its type's circle");
+    }
     // Each faction's army cost belongs to its own units: the GDO's UnitControlCost (`factions/gdo/overview.md > Unit
     // Control`), the Syndicate's TunnelSpaceCost (`factions/syndicate/tunnels.md`), the Colonists' BeaconCapacityCost
     // (`factions/colonists/overview.md > Beacon Capacity`). The Cults' Unit Control cost, the Recruits a unit takes, is

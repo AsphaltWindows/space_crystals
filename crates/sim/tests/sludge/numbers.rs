@@ -136,12 +136,12 @@ fn it_drives_through_a_one_tile_gap_between_two_buildings() {
 }
 
 /// It shows its 150 HP (`> Placeholder stats`), and takes area damage after armour by the area rule (`systems/units.md
-/// > FullArmor`, `systems/combat.md > AoEDamage`): its PointArmor of 1 for each 576 su² (a light infantry unit's
-/// Silhouette) of the part of it a blast covers, 10.83 for the whole of its 104 × 60 su. Player 2's Grenadier, 3 grid
-/// units east of it, throws a grenade at the ground under its centre, the blast's circle there of the grenade's
+/// > FullArmor`, `systems/combat.md > AoEDamage`): its PointArmor of 1 for each light infantry area (a light infantry
+/// unit's Silhouette) of the part of it a blast covers, 10.9 for the whole of its 104 × 60 su. Player 2's Grenadier, 3
+/// grid units east of it, throws a grenade at the ground under its centre, the blast's circle there of the grenade's
 /// AoERadius r, 48 su, wholly within its length: the part of it covered, a = 2 (30 √(r² − 30²) + r² asin(30 / r)),
-/// about 5 359 su², and it loses the grenade's damage share D × a / (π r²) less a / 576, from the front (a blast on its
-/// centre, `systems/combat.md > DirectionalArmor`): about 34.7 of its 150.
+/// about 5 359 su², and it loses the grenade's damage share D × a / (π r²) less PointArmor for each light infantry area
+/// of a, from the front (a blast on its centre, `systems/combat.md > DirectionalArmor`): about 46.2 of its 150.
 #[test]
 fn it_shows_150_hp_and_takes_area_damage_after_its_armour_by_the_area_rule() {
     let mut t = started(
@@ -156,7 +156,7 @@ fn it_shows_150_hp_and_takes_area_damage_after_its_armour_by_the_area_rule() {
     let size = def.silhouette().expect("its Silhouette");
     assert_eq!((size, def.armor.point), (Vec2::new(104.0, 60.0), 1.0));
     let full = sc_sim::combat::full_armor(def.armor.point, size.x * size.y);
-    assert!((full - 10.83).abs() < 0.01, "FullArmor {full}");
+    assert!((full - 10.90).abs() < 0.01, "FullArmor {full}");
     let attack = (ObjectKind::Grenadier.def().unit.as_ref())
         .and_then(|unit| unit.attack)
         .expect("its grenade");
@@ -166,8 +166,8 @@ fn it_shows_150_hp_and_takes_area_damage_after_its_armour_by_the_area_rule() {
     let (r, half) = (radius * 64.0, size.y / 2.0);
     let a = 2.0 * (half * (r * r - half * half).sqrt() + r * r * sc_sim::math::asin(half / r));
     let side = sc_sim::rules().tuning.combat.directional_side;
-    let rule = (attack.damage * a / (PI * r * r) - a / 576.0) * side;
-    assert!((rule - 46.23).abs() < 0.01, "{rule}");
+    let rule = (attack.damage * a / (PI * r * r) - a / sc_sim::combat::LIGHT_INFANTRY_AREA) * side;
+    assert!((rule - 46.17).abs() < 0.01, "{rule}");
     t.at(2, P2, order(&[id(2)], OrderKind::AttackGround(Vec2::new(800.0, 800.0))));
     step_until(&mut t, 200, "the grenade bursts", |t| hp(t) < 150.0);
     let lost = 150.0 - hp(&t);

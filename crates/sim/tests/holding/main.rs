@@ -38,8 +38,8 @@ const A1: ObjectId = ObjectId(1);
 /// [`base`]'s Armory's entry path's spot, the middle of its side B, and the middle of its exit side, C.
 const ENTRY: Vec2 = Vec2::new(960.0, 704.0);
 const EXIT: Vec2 = Vec2::new(768.0, 704.0);
-/// A Recruit's half extents (`factions/cults/units/recruit.md`: 24 x 24).
-const HALF: Vec2 = Vec2::new(12.0, 12.0);
+/// A Recruit's half extents: its radius both ways, as its Silhouette is round (`systems/units.md > Unit > Silhouette`).
+const HALF: Vec2 = Vec2::splat(sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0);
 
 fn flat(w: usize, h: usize) -> String {
     vec![".".repeat(w); h].join("\n")

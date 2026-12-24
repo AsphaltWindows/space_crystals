@@ -109,16 +109,17 @@ mod tests {
         // Its polygon's vertices at its front and its side lie on the ellipse's axes: 42 along the facing, 30 across.
         let outline = def.outline().expect("a near-ellipse");
         assert_eq!((outline[0], outline[6]), (Vec2::new(42.0, 0.0), Vec2::new(0.0, 30.0)));
-        // Its area is its 24-gon's on the ellipse, 12 sin 15° × 42 × 30 su² (about 3913; the ellipse's π × 42 × 30 is
-        // about 3958). At PointArmor 1 its FullArmor is that over the light infantry's 576 su² square
-        // (`systems/units.md > FullArmor`, `combat::LIGHT_INFANTRY_AREA`), about 6.794: 1.7% under the design's
-        // about-figure, its polygon 1.1% smaller than the ellipse and the square 0.6% larger than the 27 su circle.
-        let area = crate::shape::Shape::polygon(Vec2::ZERO, outline, Vec2::X).area();
+        // Its polygon is its 24-gon on the ellipse, 12 sin 15° × 42 × 30 su² (about 3913); its area for its FullArmor
+        // is the ellipse's own, π × 42 × 30 (about 3958). At PointArmor 1 its FullArmor is that over the light infantry
+        // circle's π × 13.5² (`systems/units.md > FullArmor`, `combat::LIGHT_INFANTRY_AREA`): 42 × 30 / 13.5², about
+        // 6.914, the design's about-figure.
+        let polygon = crate::shape::Shape::polygon(Vec2::ZERO, outline, Vec2::X).area();
         assert!(
-            (area - 12.0 * crate::math::sin(15f32.to_radians()) * 42.0 * 30.0).abs() < 0.5,
-            "{area}"
+            (polygon - 12.0 * crate::math::sin(15f32.to_radians()) * 42.0 * 30.0).abs() < 0.5,
+            "{polygon}"
         );
-        assert!((crate::combat::full_armor(def.armor.point, area) - 6.794).abs() < 1e-3);
+        assert_eq!(def.area(), crate::math::PI * 42.0 * 30.0);
+        assert!((crate::combat::full_armor(def.armor.point, def.area()) - 6.914).abs() < 1e-3);
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
             (Some(80.0), Some(20.0), Armor { point: 1.0 }, 6.0)

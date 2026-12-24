@@ -32,7 +32,7 @@ const CORRIDOR: &str = "
     ........................
 ";
 
-/// The corridor of [`CORRIDOR`], two tiles wide: five Peacekeepers abreast fill it.
+/// The corridor of [`CORRIDOR`], two tiles wide: a row of three round Peacekeepers with one in its middle fills it.
 const PASSAGE: &str = "
     ~~~~~~~~~~~~~~~~~~~~~~~~
     ....~~~~~~~~~~~~~~~~~~~~
@@ -147,9 +147,9 @@ fn watch(t: &mut TestSim, stories: &mut [Story], until: Tick) -> u32 {
 
 /// `story`'s unit followed the Failure rule (`systems/controls/command_behaviors.md > MovingToLocation > Failure`), and
 /// waited nowhere: it was never on its way for longer than `GIVE_UP_TICKS` without progress (with
-/// `STUCK_GRACE_TICKS` more for a unit not touching its blocker then, `docs/movement.md > 6.5`), and each of its
-/// failed moves came after the leg's three attempts at another route (here, at a way round), when it was still
-/// stuck `STUCK_TICKS` after the last of them.
+/// `STUCK_GRACE_TICKS` more for each attempt and the giving up that finds it not touching its blocker,
+/// `docs/movement.md > 6.5`), and each of its failed moves came after the leg's three attempts at another route
+/// (here, at a way round), when it was still stuck `STUCK_TICKS` after the last of them.
 fn assert_failure_rule(unit: u32, story: &Story) {
     // The grace four times over: each of the three attempts at another route and the giving up waits up to
     // `STUCK_GRACE_TICKS` for a unit that touches nobody in the tick it is due, and each attempt is timed from the one
@@ -163,7 +163,7 @@ fn assert_failure_rule(unit: u32, story: &Story) {
     );
     for &(tick, waited, attempts_left) in &story.failed {
         assert!(
-            attempts_left == 0 && waited <= GIVE_UP_TICKS + STUCK_GRACE_TICKS,
+            attempts_left == 0 && waited < GIVE_UP_TICKS + 4 * STUCK_GRACE_TICKS,
             "#{unit}'s move failed in tick {tick}, {waited} ticks after its last progress, with {attempts_left} \
              attempts left: {story:?}"
         );
@@ -201,14 +201,17 @@ fn in_corridor(map: &str, kind: ObjectKind, n: u32, (x, y): (f32, f32), spacing:
 /// waiting behind the first for as long as the building stood. Idle, it leaves the target it gave up alone for
 /// `GIVE_UP_RETRY_TICKS` and then goes for it again by itself, and gives it up again the same way. The first unit
 /// leaves (it is removed in tick 601): the three behind, chasing it again by then, walk up and fire with no order. The
-/// last one's contact step east, along the face of the one ahead of it (`movement/collide/contact.rs`), takes it no
-/// farther than its reach for acquiring the building (its SightRange, 448 su, from its centre:
-/// `systems/combat.md > Range Measurement`), so its chase holds.
+/// second and the third stop as they come into range (Range 4 from their centres), at x 449 and 490, and fire from
+/// there; the last, which needs x 512 or less, finds no room behind them: a unit attacking from where it stands doesn't
+/// make way (`systems/units.md > Ground Collision`, Who yields). Its chase holds (its reach for acquiring the building,
+/// its SightRange from its centre, `systems/combat.md > Range Measurement`, covers where its contact steps take it),
+/// and it gets in when the one ahead of it is asked aside while Reloading, free of its attack sequence
+/// (`movement::yielding`): 22 su across the corridor, then 5 su on with the second. It fires in tick 865, as measured.
 #[test]
 fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
     // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
     let _one = one_at_a_time();
-    let mut t = in_corridor(CORRIDOR, GUARD, 4, (540.0, 224.0), 40.0, OrderKind::Attack(id(1)));
+    let mut t = in_corridor(CORRIDOR, GUARD, 4, (540.0, 224.0), 45.0, OrderKind::Attack(id(1)));
     let mut stories = vec![Story::default(); 4];
     watch(&mut t, &mut stories, 600);
     let front = &stories[0];
@@ -234,7 +237,7 @@ fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
     }
     let gone = t.sim().tick() + 1;
     t.debug_at(gone, DebugCommand::Remove { id: id(FIRST) });
-    watch(&mut t, &mut stories, gone + 200);
+    watch(&mut t, &mut stories, gone + 300);
     for (unit, story) in (FIRST..).zip(&stories).skip(1) {
         assert!(
             story
@@ -249,8 +252,8 @@ fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
             Some(ended + GIVE_UP_RETRY_TICKS),
             "#{unit} takes it up again by itself 64 ticks after it gave it up: {story:?}"
         );
-        // The last too, with its reach for acquiring the building (its SightRange, 448 su, from its centre) beyond
-        // where the contact step east takes it: no chase drops, and it walks up and fires like the rest.
+        // The last too, once the one ahead of it is asked aside while Reloading: no chase drops, and it walks up and
+        // fires like the rest.
         assert!(
             matches!(story.shots.first(), Some(&(tick, false)) if tick > gone),
             "#{unit} fires by itself once there is room: {story:?}"
@@ -276,7 +279,7 @@ fn in_a_corridor_the_units_behind_give_up_the_chase() {
     // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
     let _one = one_at_a_time();
     let order = OrderKind::AttackMove(Vec2::new(280.0, 224.0));
-    for (kind, n, x, spacing) in [(GUARD, 3, 560.0, 60.0), (GUARD, 4, 540.0, 40.0)] {
+    for (kind, n, x, spacing) in [(GUARD, 3, 560.0, 60.0), (GUARD, 4, 540.0, 45.0)] {
         let mut t = in_corridor(CORRIDOR, kind, n, (x, 224.0), spacing, order);
         let mut stories = vec![Story::default(); n as usize];
         // Closed up by tick 480: the last Peacekeeper crosses the corridor by its contact step and back before it
@@ -340,11 +343,13 @@ fn in_a_corridor_the_units_behind_give_up_the_chase() {
 }
 
 /// **A narrow passage**: the corridor two tiles wide ([`PASSAGE`]), and seven Peacekeepers on an AttackMove onto the
-/// building. The first row of five (the passage's width of 128 su holds five of 24 su abreast, Range 3) stops in range
-/// and fires; the two behind stand against it, out of range, with no way round, and farther than 3 grid units from the
-/// building (about 279 su from their centres). So they follow the Failure rule rather than wait until the building
-/// falls: each of them fails its move after its attempts at another route ([`assert_failure_rule`]) and gives up its
-/// chase in the next tick, at least 2 s before the building falls (the test asks for it).
+/// building. The first row of three (Range 3) stops in range and fires: the first in the middle of the passage, along
+/// its path, and one on each side of it, in the lane clear of it (`docs/movement.md > 6.3`), which leaves 17 su between
+/// each of those two and the wall, too little for a fourth of 27 su. The four behind stand against it, out of range,
+/// with no way round, and farther than 3 grid units from the building (about 279 su from their centres). So they follow
+/// the Failure rule rather than wait until the building falls: each of them fails its move after its attempts at
+/// another route ([`assert_failure_rule`]) and gives up its chase in the next tick, at least 2 s before the building
+/// falls (the test asks for it).
 #[test]
 fn in_a_narrow_passage_the_second_row_gives_up_the_chase() {
     // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
@@ -356,7 +361,7 @@ fn in_a_narrow_passage_the_second_row_gives_up_the_chase() {
     assert!(t.sim().object(id(1)).is_none(), "the building falls by tick 1800");
     let fell = t.sim().tick();
     let fired = stories.iter().filter(|story| !story.shots.is_empty()).count();
-    assert_eq!(fired, 5, "five abreast are in range\n{}", t.ascii(None));
+    assert_eq!(fired, 3, "three abreast are in range\n{}", t.ascii(None));
     for (unit, story) in (FIRST..).zip(&stories) {
         assert_failure_rule(unit, story);
         if story.shots.is_empty() {
@@ -425,7 +430,7 @@ fn eight_sabres_on_a_deployment_center_give_up_and_take_it_up_again() {
     let _one = one_at_a_time();
     for attack in [true, false] {
         for (formation, spacing, y) in [
-            (Formation::Column, 40.0, 288.0),
+            (Formation::Column, 45.0, 288.0),
             (Formation::Column, 64.0, 250.0),
             (Formation::Line, 80.0, 0.0),
         ] {

@@ -53,29 +53,30 @@ fn evacuated(t: &TestSim, building: ObjectId) -> Vec<ObjectId> {
         .collect()
 }
 
-/// Whether a Recruit at `pos` stands inside [`base`]'s Armory's former footprint, its whole box.
+/// Whether a Recruit at `pos` stands inside [`base`]'s Armory's former footprint, its whole Silhouette.
 fn on_footprint(pos: Vec2) -> bool {
     pos.x - HALF.x >= 768.0 && pos.x + HALF.x <= 960.0 && pos.y - HALF.y >= 640.0 && pos.y + HALF.y <= 768.0
 }
 
-/// Whether a Recruit at `pos` stands within a step of [`base`]'s Armory's former footprint: a push-apart nudge walks in
-/// strides of up to 7.2 su (`SEPARATE_SPEED`), so a box may end up to a step past an edge it was pushed towards.
+/// Whether a Recruit at `pos` stands near [`base`]'s Armory's former footprint: of two on a tile's centre, half a tile
+/// from the footprint's edge, the one that parts walks until they touch, its Silhouette's width off
+/// (`movement::separate`), so its edge may end up to a width and a half less half a tile past an edge it was pushed
+/// towards.
 fn near_footprint(pos: Vec2) -> bool {
-    let step = SEPARATE_SPEED + 1e-3;
+    let step = 3.0 * HALF.x - 32.0 + 1e-3;
     pos.x - HALF.x >= 768.0 - step
         && pos.x + HALF.x <= 960.0 + step
         && pos.y - HALF.y >= 640.0 - step
         && pos.y + HALF.y <= 768.0 + step
 }
 
-/// The pairs of `units`, Recruits all, whose boxes overlap: touching is no overlap.
+/// The pairs of `units`, Recruits all, whose round Silhouettes overlap: touching is no overlap.
 fn overlapping(t: &TestSim, units: &[ObjectId]) -> Vec<(ObjectId, ObjectId)> {
     let pos = |unit: ObjectId| t.sim().object(unit).expect("on the map").pos;
     let mut pairs = Vec::new();
     for (i, &a) in units.iter().enumerate() {
         for &b in &units[i + 1..] {
-            let d = (pos(a) - pos(b)).abs();
-            if d.x < 2.0 * HALF.x && d.y < 2.0 * HALF.y {
+            if pos(a).distance(pos(b)) < 2.0 * HALF.x {
                 pairs.push((a, b));
             }
         }
@@ -111,9 +112,9 @@ fn idle_where_they_are(t: &mut TestSim, units: &[ObjectId], ticks: Tick) {
 /// Destroy an Armory holding 10 Recruits: all 10 appear on its tiles in the same frame, then spread. In the tick the
 /// Armory goes, after its `Removed`, every one of the ten comes out on the centre of a tile of its footprint, the next
 /// tile in the footprint's order for each, longest inside first, round again after the sixth: two on each of the first
-/// four tiles. Unharmed, idle, every box inside the former footprint. The pairs on a tile overlap, and step apart:
-/// within half a second none does (each is 12 su off the middle at 4.5 su a tick), and they idle where they parted,
-/// still on the footprint.
+/// four tiles. Unharmed, idle, every Silhouette inside the former footprint. The pairs on a tile overlap, and step
+/// apart: within half a second none does (one of each pair walks a Silhouette's width off the middle at 4.5 su a tick),
+/// and they idle where they parted, by the footprint.
 #[test]
 fn ten_recruits_appear_on_the_armorys_tiles_at_once_then_spread() {
     // Player 1 keeps a Storage, and so isn't defeated with the Armory.

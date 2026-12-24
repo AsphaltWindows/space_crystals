@@ -196,15 +196,16 @@ const HALL_WEST: TilePos = TilePos::new(16, 13);
 /// from its west face, and #3 from its north face at the west end; then both are given, with Shift, a Hall west of it,
 /// [`HALL_WEST`], whose footprint holds #2's spot and touches #3's. Once the Storage is built, #3 is soon beside the
 /// Hall while #2 still stands on its footprint, and the site waits for #2 to walk off to a spot of its own; then it
-/// starts. #2's spot, east of the footprint at x 1296, has its 24-su box stand 4 su off the footprint's edge (x 1280),
-/// and #2 walks east to it in strides (`systems/units.md > StrideMovement`), whose longest step at 32 frames a second
-/// is 205/64 su, under the 4 su from x 1292, where its box leaves the footprint, to its spot: it leaves the footprint a
-/// step or two before its walk is over, so the site starts at #3, already beside the Hall, and #2 is not yet at its
-/// spot. No failure, and each building paid once.
+/// starts. #2's spot, east of the footprint at x 1297.5, has its round Silhouette stand 4 su off the footprint's edge
+/// (x 1280), and #2 walks east to it in strides (`systems/units.md > StrideMovement`), whose longest step at 32 frames
+/// a second is 205/64 su, under the 4 su from x 1293.5, where it leaves the footprint, to its spot: it leaves the
+/// footprint a step or two before its walk is over, so the site starts at #3, already beside the Hall, and #2 is not
+/// yet at its spot. #3 starts at x 1293.5, a radius east of the Hall's edge, its spot north of the Storage level with
+/// it. No failure, and each building paid once.
 #[test]
 fn a_hall_shift_placed_over_a_builders_spot_waits_for_it_to_step_off() {
     let mut scenario = cults();
-    for at in [Vec2::new(1100.0, 960.0), Vec2::new(1292.0, 780.0)] {
+    for at in [Vec2::new(1100.0, 960.0), Vec2::new(1293.5, 780.0)] {
         scenario = scenario.spawn(RECRUIT, Some(P1), SpawnAt::Point(at));
     }
     let mut t = scenario.start();

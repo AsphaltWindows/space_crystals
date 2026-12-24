@@ -1,6 +1,6 @@
 //! Range to a turned target (`systems/combat.md > AttackAttributes > Range Measurement`): edge to edge, using the
 //! rotated shape. A Seeker facing north is 60 su wide and 88 su long; the box it has facing east would be 88 wide and
-//! 60 long. A Militant (Range 3 grid units, 192 su; 24 su square) on Hold fires at it from 3 grid units off either side
+//! 60 long. A Militant (Range 3 grid units, 192 su; round) on Hold fires at it from 3 grid units off either side
 //! of the turned shape, and not from 6 su further, where off its long side it would still reach the box facing east.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};

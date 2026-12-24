@@ -5,6 +5,7 @@
 //! Losing Tunnels`); the Agent's pistol shoots every 20 frames at up to 2 grid units. `TestSim` checks the invariants
 //! after every tick, the vision's V1 included.
 
+use sc_sim::defs::LIGHT_INFANTRY_DIAMETER;
 use sc_sim::elevation::Elevation;
 use sc_sim::nav::NavClass;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -341,7 +342,7 @@ fn an_agent_shoots_an_enemy_peacekeeper_every_28_ticks_up_to_2_gu() {
     let run = |gap: f32| {
         let mut t = syndicate(&flat(12, 3)).start();
         t.spawn_unit_at(1, AGENT, P1, Vec2::new(100.0, 96.0))
-            .spawn_unit_at(1, PK, P2, Vec2::new(100.0 + gap + 12.0, 96.0))
+            .spawn_unit_at(1, PK, P2, Vec2::new(100.0 + gap + LIGHT_INFANTRY_DIAMETER / 2.0, 96.0))
             .order_at(2, P1, &[ObjectId(1)], OrderKind::Hold, false)
             .order_at(2, P2, &[ObjectId(2)], OrderKind::Hold, false)
             .run_until(180);

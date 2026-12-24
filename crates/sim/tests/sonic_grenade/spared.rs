@@ -10,13 +10,13 @@ use super::*;
 
 /// Player 1's Shield Battery (4), with its 100 energy at tick 2200, holds player 2's Grenadier (2) at the point in
 /// stasis in tick 2201; the burst of a grenade thrown at the point in tick 2202 spares it, and slows player 2's Guard
-/// (3) beside it.
+/// (3) beside it, 1 su off it.
 #[test]
 fn a_unit_in_stasis_is_spared() {
     let (grenadier, guard) = (ObjectId(2), ObjectId(3));
     let mut t = game(&[
         (GRENADIER, P2, AT),
-        (GUARD, P2, AT + Vec2::new(0.0, 40.0)),
+        (GUARD, P2, AT + Vec2::new(0.0, 42.0)),
         (ObjectKind::ShieldBattery, P1, AT - Vec2::new(0.0, 150.0)),
     ]);
     let battery = ObjectId(4);

@@ -28,6 +28,7 @@ mod retroactive;
 mod saves;
 mod staffing;
 
+use sc_sim::defs::LIGHT_INFANTRY_DIAMETER;
 use sc_sim::economy::RATIO_ONE;
 use sc_sim::testing::{ScenarioBuilder, TestSim, dangling_references};
 use sc_sim::{
@@ -317,7 +318,7 @@ fn hp(t: &TestSim, unit: ObjectId) -> (f32, f32) {
 
 /// Whether `pos` is in the doorway of [`base`]'s Temple's side C, half inside it, as a unit that just came out.
 fn in_the_exit(pos: Vec2) -> bool {
-    pos.x > EXIT.x - 0.5 && pos.x < EXIT.x + 12.5 && (pos.y - EXIT.y).abs() <= 84.0
+    pos.x > EXIT.x - 0.5 && pos.x < EXIT.x + LIGHT_INFANTRY_DIAMETER / 2.0 + 0.5 && (pos.y - EXIT.y).abs() <= 84.0
 }
 
 /// One tick, then: nothing names a unit that left the map.

@@ -37,7 +37,11 @@ fn four_recruits_build_a_storage_in_about_160_frames_paid_once() {
     let spots: Vec<Vec2> = group.iter().map(|&n| spot(&t, n).unwrap()).collect();
     for (i, a) in spots.iter().enumerate() {
         for b in &spots[i + 1..] {
-            assert!((*a - *b).abs().max_element() >= 24.0, "each its own spot: {spots:?}");
+            let apart = (*a - *b).abs().max_element();
+            assert!(
+                apart >= sc_sim::defs::LIGHT_INFANTRY_DIAMETER,
+                "each its own spot: {spots:?}"
+            );
         }
     }
 
@@ -81,9 +85,11 @@ fn five_recruits_from_one_side_the_first_builds_at_once_and_the_others_spread_al
     let group = recruits(5);
     t.at(2, P1, build(&group, STORAGE, SITE, false));
     run(&mut t, 2);
-    // The builders' wall on the west: x = 1280 − 12 − 4; the middle of the side, y = 960, and a room (32 su) apart.
+    // The builders' wall on the west: x = 1280 less a radius and the standoff, 4 su; the middle of the side, y = 960,
+    // and then 36 su apart, the first of the search's steps clear of the room each keeps.
     let spots: Vec<Vec2> = group.iter().map(|&n| spot(&t, n).expect("a spot")).collect();
-    let wall = [960.0, 928.0, 992.0, 896.0, 1024.0].map(|y| Vec2::new(1264.0, y));
+    let x = 1280.0 - sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0 - 4.0;
+    let wall = [960.0, 924.0, 996.0, 888.0, 1032.0].map(|y| Vec2::new(x, y));
     assert_eq!(spots, wall, "the nearest free part each, north first");
 
     let start = run_to(&mut t, WALK, "the site starts", |t| !sites(t).is_empty());

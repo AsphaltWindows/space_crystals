@@ -145,7 +145,7 @@ fn only_unclaimed_supplies_are_picked_up_and_an_empty_station_keeps_its_agents()
     }
     for &n in &others {
         assert!(
-            is_waiting(&t, n) && gap(&t, n, STATION) <= REACH,
+            is_waiting(&t, n) && gap(&t, n, STATION) <= PICK_UP_REACH,
             "Agent {n} waits beside it"
         );
         assert_eq!(load(&t, n).0, 0);
@@ -162,7 +162,7 @@ fn only_unclaimed_supplies_are_picked_up_and_an_empty_station_keeps_its_agents()
     assert_eq!(supply_deliveries(&t).len(), 2);
     for &n in &all {
         assert!(
-            is_waiting(&t, n) && gap(&t, n, STATION) <= REACH,
+            is_waiting(&t, n) && gap(&t, n, STATION) <= PICK_UP_REACH,
             "Agent {n} waits beside it"
         );
     }
@@ -203,7 +203,7 @@ fn every_player_gathering_at_a_station_is_notified_when_it_empties() {
     t.run(1600);
     assert_eq!(empties(&t).len(), 2, "nothing more");
     assert!(
-        is_waiting(&t, 7) && gap(&t, 7, 6) <= REACH,
+        is_waiting(&t, 7) && gap(&t, 7, 6) <= PICK_UP_REACH,
         "Agent 7 waits at the empty station"
     );
     assert_eq!(order(&t, 7), Some(OrderKind::Gather(id(6))));

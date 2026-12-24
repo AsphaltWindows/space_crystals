@@ -380,7 +380,8 @@ fn a_drone_goes_round_by_the_nearest_free_direction_when_its_way_is_walled_off()
 /// (`systems/units.md > StrideMovement`) at its MaxSpeed of 176 su/s, 5.5 su a tick: a cycle of 16 ticks covers 88 su,
 /// in four parts of 4 ticks with the shares 40%, 10%, 40% and 10%. From a standing start it steps 8.8 su a tick for
 /// 4 ticks, then 2.2, 8.8 and 2.2 su a tick, as far as 88 su in 16 ticks, and is clear of the portal (x 768..960) once
-/// its centre is past x 978, 114 su out: on its 19th step, three steps into the second cycle, 114.4 su, in tick 501.
+/// its round Silhouette is, its centre a radius past x 960, 116.5 su out: on its 20th step, four steps into the second
+/// cycle, 123.2 su, in tick 502.
 #[test]
 fn a_sabre_takes_480_frames_at_the_bio_portal_and_walks_straight_out() {
     let mut t = bio_portal(Rotation::R0, false, |b| b);
@@ -399,14 +400,14 @@ fn a_sabre_takes_480_frames_at_the_bio_portal_and_walks_straight_out() {
     let at = |t: &TestSim, out: f32| (t.pos(unit.0) - (BIO + Vec2::new(out, 0.0))).length() < 0.1;
     run_exits(&mut t, 483);
     assert!(at(&t, 8.8), "it acts from the next tick: {}", t.pos(unit.0));
-    run_exits(&mut t, 500);
+    run_exits(&mut t, 501);
     assert!(
-        at(&t, 105.6) && exit_of(t.sim(), unit) == Some(PORTAL),
+        at(&t, 114.4) && exit_of(t.sim(), unit) == Some(PORTAL),
         "{}",
         t.pos(unit.0)
     );
-    run_exits(&mut t, 501);
-    assert!(at(&t, 114.4) && exit_of(t.sim(), unit).is_none(), "{}", t.pos(unit.0));
+    run_exits(&mut t, 502);
+    assert!(at(&t, 123.2) && exit_of(t.sim(), unit).is_none(), "{}", t.pos(unit.0));
     t.run_until(760);
     assert_eq!((t.pos(unit.0), t.status(unit.0)), (point, MoveStatus::Arrived));
 }

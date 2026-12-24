@@ -44,7 +44,7 @@ pub(super) fn tagged(kind: ObjectKind) -> bool {
 #[derive(Component, Copy, Clone, Debug, PartialEq, Eq)]
 pub struct UnitTag(pub ObjectId);
 
-/// The tag's text height, space units: two letters inside a 36-su body, and across most of a Peacekeeper's 24.
+/// The tag's text height, space units: two letters inside a 36-su body, and across most of a Peacekeeper's round one.
 const TAG_SU: f32 = 14.0;
 const TAG_COLOR: Color = Color::srgb(0.97, 0.97, 0.94);
 /// How far above the command indicators a tag is drawn (at its unit's ground y), in the overlays layer.

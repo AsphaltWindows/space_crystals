@@ -22,6 +22,7 @@ pub fn tile_size(kind: ObjectKind) -> Option<(u32, u32)> {
     match kind.def().footprint {
         Footprint::Tiles { w, h } => Some((w, h)),
         Footprint::Silhouette { .. }
+        | Footprint::Round { .. }
         | Footprint::Trapezoid { .. }
         | Footprint::Oval { .. }
         | Footprint::RoundedRect { .. }

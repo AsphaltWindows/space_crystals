@@ -4,7 +4,7 @@ use crate::defs::units::{
     AttackAttrs, AttackType, DropOffChoice, FullyConnectedSubtype, LoadDef, MovementAttrs, Nearest, RepairDef,
     RepairPayment, RepairTargets, TargetDomain, TargetType, UnitBase, UnitDef, WorkerDef,
 };
-use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
+use crate::defs::{Armor, Category, HEAVY_INFANTRY_SILHOUETTE, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine};
 use crate::defs::{DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN};
 use crate::math::PI;
@@ -18,7 +18,7 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
     name: "Agent",
     faction: Some(Faction::Syndicate),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 36.0, h: 36.0 },
+    footprint: HEAVY_INFANTRY_SILHOUETTE,
     selectable: true,
     // Not listed for the Agent; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
@@ -65,7 +65,9 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
                 pick_up_ticks: secs(4.0),
                 drop_off_ticks: secs(4.0),
                 pick_up_reach: 8.0,
-                drop_off_reach: 8.0,
+                // `> Gathering > Space Crystals`, DropOffReach: a round Agent reaches the hatch from the corner beside
+                // a patch flush against it.
+                drop_off_reach: 9.0,
                 per_resource: false,
             },
             // `> Gathering > Supplies`, and the rules at a station.
@@ -74,9 +76,9 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
                 pick_up_ticks: secs(3.0),
                 drop_off_ticks: secs(3.0),
                 // The reaches for pick-up at a station and for drop-off at the Supplies hatch, placeholders as the
-                // crystals' are.
+                // crystals' are; the drop-off's as the crystals', for a station flush against the hatch.
                 pick_up_reach: 8.0,
-                drop_off_reach: 8.0,
+                drop_off_reach: 9.0,
                 per_resource: false,
             }),
             shares_patches: true,
@@ -120,7 +122,7 @@ mod tests {
         let agent = ObjectKind::Agent.def();
         assert_eq!(
             (agent.category, agent.faction, agent.silhouette()),
-            (Category::Unit, Some(Faction::Syndicate), Some(Vec2::new(36.0, 36.0)))
+            (Category::Unit, Some(Faction::Syndicate), Some(Vec2::splat(41.0)))
         );
         let one = Armor { point: 0.0 };
         assert_eq!(

@@ -57,13 +57,12 @@ pub(crate) const FIELD_ENGINEER: ObjectDef = ObjectDef {
 
 #[cfg(test)]
 mod tests {
-    use glam::Vec2;
 
     use super::*;
 
-    /// The placeholder stats: LightInfantry, 24×24, MaxHP 50, no armour, SightRange 7, Groupable, Unit Control 1; the
-    /// Peacekeeper's movement; no weapon, turret or load; and it repairs its owner's buildings and vehicles, as the
-    /// Recruit does.
+    /// The placeholder stats: LightInfantry, 27 su across, MaxHP 50, no armour, SightRange 7, Groupable, Unit Control
+    /// 1; the Peacekeeper's movement; no weapon, turret or load; and it repairs its owner's buildings and vehicles, as
+    /// the Recruit does.
     #[test]
     fn the_field_engineer_follows_the_design() {
         let def = ObjectKind::FieldEngineer.def();
@@ -71,7 +70,7 @@ mod tests {
             (def.name, def.category, def.faction),
             ("Field Engineer", Category::Unit, Some(Faction::Gdo))
         );
-        assert_eq!(def.silhouette(), Some(Vec2::new(24.0, 24.0)));
+        assert_eq!(def.radius(), Some(13.5));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
             (Some(50.0), None, Armor::NONE, 7.0)

@@ -106,7 +106,7 @@ fn a_load_is_kept_through_another_order_and_a_drop_off_order_delivers_it() {
     let now = t.sim().tick();
     t.order_at(now + 1, P1, &[id(3)], OrderKind::DropOff(id(1)), false);
     let unloading = run_to(&mut t, 600, "it unloads", |t| is_unloading(t, 3));
-    assert!(gap_to_hatch(&t, 3, 1) <= REACH, "at the crystal hatch, Side B");
+    assert!(gap_to_hatch(&t, 3, 1) <= DROP_OFF_REACH, "at the crystal hatch, Side B");
     t.run(DROP_OFF);
     assert_eq!(deliveries(&t), [(unloading + DROP_OFF - 1, 3, 1, LOAD)]);
     assert_eq!(

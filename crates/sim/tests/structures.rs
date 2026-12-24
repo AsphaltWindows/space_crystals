@@ -184,7 +184,8 @@ fn a_peacekeeper_walks_around_a_generator() {
     let (lo, hi) = (Vec2::new(7.0, 3.0) * 64.0, Vec2::new(9.0, 5.0) * 64.0);
     for _ in 0..400 {
         let p = t.step().pos(2);
-        let overlaps = p.x + 12.0 > lo.x && p.x - 12.0 < hi.x && p.y + 12.0 > lo.y && p.y - 12.0 < hi.y;
+        // The round Peacekeeper overlaps the footprint where its centre is nearer it than its radius.
+        let overlaps = p.distance(p.clamp(lo, hi)) < sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
         assert!(!overlaps, "over the Generator at {p} in tick {}", t.sim().tick());
         if t.status(2) == MoveStatus::Arrived {
             break;

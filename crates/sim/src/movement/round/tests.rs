@@ -7,7 +7,7 @@ use crate::movement::MoveCounters;
 use crate::movement::space::{Body, Layer};
 use crate::nav::{Nav, NavClass, NavGrid, NavRules};
 
-/// A Peacekeeper-sized body (24 × 24 su) that stands for good, or is on its way and only held up.
+/// A body of a 24 × 24 su box that stands for good, or is on its way and only held up.
 fn body(id: u32, x: f32, y: f32, held_up: bool) -> Body {
     Body {
         id: ObjectId(id),
@@ -15,6 +15,7 @@ fn body(id: u32, x: f32, y: f32, held_up: bool) -> Body {
         pos: Vec2::new(x, y),
         half: Vec2::splat(12.0),
         oriented: None,
+        radius: None,
         velocity: Vec2::ZERO,
         heading: Vec2::ZERO,
         stationary: true,
@@ -118,10 +119,11 @@ fn between_walls_there_is_no_detour() {
     let map = Map::from_ascii(&rows.join("\n")).unwrap();
     let nav = Nav::build(&map, &[], &[(NavClass::GroundRugged, 1)], NavRules::default());
     let grid = nav.grid(NavClass::GroundRugged, 1).unwrap();
-    // The corridor is y 64 to 128. Two Guards (36 su) in it, the second behind the first.
+    // The corridor is y 64 to 128. Two Guard-sized bodies (36 su boxes) in it, the second behind the first.
     let guard = |id: u32, x: f32| Body {
         half: Vec2::splat(18.0),
         oriented: None,
+        radius: None,
         ..body(id, x, 96.0, false)
     };
     let bodies = [guard(1, 536.0), guard(2, 500.0)];

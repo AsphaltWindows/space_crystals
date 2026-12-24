@@ -247,7 +247,7 @@ fn an_object_is_seen_when_any_tile_it_covers_is() {
     assert!(!is_visible(&t, P1, 1));
     assert_eq!((of(&t, P1), of(&t, P2)), (Explored, Unexplored));
 
-    // A Guard (36 su wide) straddling the edge between tiles 14 and 15 is seen through tile 14 alone.
+    // A Guard straddling the edge between tiles 14 and 15 is seen through tile 14 alone.
     let mut t = ScenarioBuilder::new(&flat(30, 12)).start();
     t.spawn_unit_at(1, ObjectKind::Peacekeeper, P1, centre(7, 5))
         .spawn_unit_at(1, ObjectKind::Guard, P2, Vec2::new(15.0 * 64.0, centre(7, 5).y))
@@ -258,7 +258,7 @@ fn an_object_is_seen_when_any_tile_it_covers_is() {
         2,
         DebugCommand::SetPosition {
             id: ObjectId(2),
-            pos: Vec2::new(15.0 * 64.0 + 20.0, centre(7, 5).y),
+            pos: Vec2::new(15.0 * 64.0 + 24.0, centre(7, 5).y),
         },
     )
     .run_until(2);

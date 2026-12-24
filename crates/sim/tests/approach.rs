@@ -239,15 +239,20 @@ fn reversals(seen_: &[Seen], heading: f32) -> usize {
 
 /// The bearings unit `target`'s shape spans from unit `n`'s centre, relative to `n`'s heading, radians, the least and
 /// the most: its corners' bearings measured round from its centre's (as `turret::in_arc` takes them), so that a shape
-/// behind the unit doesn't wrap.
+/// behind the unit doesn't wrap; a round shape's, those of the points its tangents from `n` touch.
 fn span(t: &TestSim, n: u32, target: u32) -> (f32, f32) {
     let unit = t.sim().object(id(n)).expect("it lives");
     let shape = Shape::of(t.sim().object(id(target)).expect("the target lives"));
     let centre = vector_angle(shape.centre() - unit.pos);
     let (mut lo, mut hi) = (0.0_f32, 0.0_f32);
-    for corner in shape.corners() {
-        let off = wrap_angle(vector_angle(corner - unit.pos) - centre);
-        (lo, hi) = (lo.min(off), hi.max(off));
+    if let Some(radius) = shape.round() {
+        let half = sc_sim::math::asin(radius / shape.centre().distance(unit.pos));
+        (lo, hi) = (-half, half);
+    } else {
+        for corner in shape.corners() {
+            let off = wrap_angle(vector_angle(corner - unit.pos) - centre);
+            (lo, hi) = (lo.min(off), hi.max(off));
+        }
     }
     let centre = wrap_angle(centre - unit.facing);
     (centre + lo, centre + hi)
@@ -382,29 +387,29 @@ fn a_lancer_with_a_target_in_range_off_its_side_turns_on_the_spot_till_it_is_in_
 /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach to a firing position, the fastest
 /// way there: the Lancer, the Recruit 8 tiles ahead and 4 aside, out of Range, drives straight at it from tick 1 (a
 /// chase), turning to face it in that tick and never back. A chase at a target standing still is the fallback's own
-/// move, the fastest way there. It fires on the move as the Recruit comes into its Range, its first hit in tick 66,
-/// facing it squarely, on about 461 su of straight way. Its Range of 128 su reaches the nearest corner of the Recruit's
-/// 24 su square, 556 su away, 428 su on. Its DragMovement, 10 su a tick at most, keeps `(1 − DragRatio)^½` of its speed
-/// a tick at 32 ticks a second (`movement::drag`), about 0.952: from rest it drives 422 su in 61 ticks and 431 su
-/// in 62. The Recruit is in Range in tick 62, and its hit lands after its Aim and its Firing, 2 ticks each, in tick
-/// 66, as it brakes on by about 31 su.
+/// move, the fastest way there. It fires on the move as the Recruit comes into its Range, its first hit in tick 67,
+/// facing it squarely, on about 470 su of straight way. Its Range of 128 su reaches the near edge of the Recruit's
+/// round Silhouette, 559 su away, 431 su on. Its DragMovement, 10 su a tick at most, keeps `(1 − DragRatio)^½` of its
+/// speed a tick at 32 ticks a second (`movement::drag`), about 0.952: from rest it drives 422 su in 61 ticks, a little
+/// under 431 su in 62 and about 440 in 63. The Recruit is in Range in tick 63, and its hit lands after its Aim and its
+/// Firing, 2 ticks each, in tick 67, as it brakes on by about 30 su.
 #[test]
 fn a_lancer_with_a_target_ahead_and_aside_out_of_range_drives_straight_at_it_and_fires_facing_it() {
     let mut t = lancer_and(16, 6);
     let from = t.pos(1);
     let seen_ = until_it_fires(&mut t, 300);
-    assert!((65..=67).contains(&fired(&t)), "it fired in tick {}", fired(&t));
+    assert!((66..=68).contains(&fired(&t)), "it fired in tick {}", fired(&t));
     let goals: Vec<MoveGoal> = seen_.iter().map(|s| s.goal).collect();
     let chase = MoveGoal::Object { id: id(2), reach: 0.0 };
     let goal_runs = runs(&goals);
     assert!(
-        matches!(goal_runs[..], [(first, 66)] if first == chase),
+        matches!(goal_runs[..], [(first, 67)] if first == chase),
         "it drove at the Recruit from tick 1, firing on the move: {:?}",
         goal_runs
     );
     assert!(turned_one_way(&seen_, 0.0), "it turned one way only");
     let line = t.pos(1).distance(from);
-    assert!((440.0..490.0).contains(&line), "it drove 461 su: {line:.0}");
+    assert!((440.0..490.0).contains(&line), "it drove 470 su: {line:.0}");
     assert!(
         driven(&seen_, from) < 1.02 * line,
         "its way was straight: {:.0} su",

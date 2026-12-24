@@ -126,10 +126,9 @@ fn a_tier_2_tunnel_builds_it_for_250_in_960_frames() {
 
 /// With PointArmor 6, regenerating 1%/s: player 2's Bike throws its mortar at the ground over player 1's Vehicle
 /// Assembly, which player 2 can't see (an Attack Ground). Each round, its 48 su circle wholly over the 3 × 3, does its
-/// 80 less its effective armour, PointArmor × the circle's area ÷ 576 su², 80 − 6 × 7238.2 / 576, about 4.6
-/// (`systems/combat.md > AoEDamage`); and in every tick
-/// without a blast the Assembly regains 0.1875 HP, 1% of its 600 a second, under fire too. Its thrower called off, it
-/// climbs back to its full 600.
+/// 80 less its effective armour, PointArmor × the circle's area ÷ a light infantry unit's (`systems/units.md >
+/// FullArmor`), about 4.1 (`systems/combat.md > AoEDamage`); and in every tick without a blast the Assembly regains
+/// 0.1875 HP, 1% of its 600 a second, under fire too. Its thrower called off, it climbs back to its full 600.
 #[test]
 fn it_takes_its_armours_share_of_a_blast_and_regenerates_1_percent_a_second() {
     let mut t = assembly();
@@ -140,7 +139,7 @@ fn it_takes_its_armours_share_of_a_blast_and_regenerates_1_percent_a_second() {
     t.at(3, P2, order(&[thrower], OrderKind::AttackGround(centre)));
     let circle = PI * 48.0 * 48.0;
     let blast = 80.0 - 6.0 * circle / sc_sim::combat::LIGHT_INFANTRY_AREA;
-    assert!((blast - 4.6).abs() < 0.01, "{blast}");
+    assert!((blast - 4.15).abs() < 0.01, "{blast}");
     let (mut blasts, mut regenerated) = (0, 0);
     let mut last = hp(&t, VA);
     run_checked(&mut t, 3);

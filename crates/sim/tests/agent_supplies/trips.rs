@@ -39,7 +39,7 @@ fn one_agent_empties_a_station_of_four_and_four_arrive_again() {
     });
     let refill = run_to(&mut t, &all, &[STATION], DELIVERY_INTERVAL, "the delivery", |t| {
         assert_eq!(order(t, 3), Some(OrderKind::Gather(id(STATION))));
-        assert!(gap(t, 3, STATION) <= REACH, "beside the station");
+        assert!(gap(t, 3, STATION) <= PICK_UP_REACH, "beside the station");
         let refilled = !refills(t).is_empty();
         assert!(
             refilled || is_waiting(t, 3),

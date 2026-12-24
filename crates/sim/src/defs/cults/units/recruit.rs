@@ -106,11 +106,11 @@ mod tests {
     use super::*;
     use crate::defs::cults::tests::{assert_infantry, timings};
 
-    /// The Cults' worker: LightInfantry, 24×24, MaxHP 45, no armour, SightRange 7, Groupable, MaxSpeed 4, with its
-    /// melee attack for basic self-defense: FullyConnected Melee, ground only, single target, 3 damage at contact, one
-    /// blow every 12 frames (Aim 2, Fire 8, Cooldown 1, Reload 1); Unit Control 1. `> Gathering`: 2 a load, 8 frames of
-    /// mining and 2 of unloading, reaches of 8 su, shared patches, normal collision, no Supplies; the Storage nearest
-    /// to it at each return. `> Building`: it builds every Cults building, a group sharing one build.
+    /// The Cults' worker: LightInfantry, 27 su across, MaxHP 45, no armour, SightRange 7, Groupable, MaxSpeed 4, with
+    /// its melee attack for basic self-defense: FullyConnected Melee, ground only, single target, 3 damage at contact,
+    /// one blow every 12 frames (Aim 2, Fire 8, Cooldown 1, Reload 1); Unit Control 1. `> Gathering`: 2 a load, 8
+    /// frames of mining and 2 of unloading, reaches of 8 su, shared patches, normal collision, no Supplies; the Storage
+    /// nearest to it at each return. `> Building`: it builds every Cults building, a group sharing one build.
     #[test]
     fn the_recruit_follows_the_design() {
         let attack = assert_infantry(ObjectKind::Recruit, 4.5);

@@ -32,8 +32,8 @@ fn open() -> String {
     "................\n".repeat(10)
 }
 
-/// The Rocketman at [`AT`] and player 2's Peacekeeper `east` space units east of it, centre to centre (both 24 su
-/// wide), and player 1's Peacekeeper at `spotter`, if given; auto-targeting off, so that nobody fights but on orders.
+/// The Rocketman at [`AT`] and player 2's Peacekeeper `east` space units east of it, centre to centre (both round), and
+/// player 1's Peacekeeper at `spotter`, if given; auto-targeting off, so that nobody fights but on orders.
 fn scene(east: f32, spotter: Option<Vec2>) -> TestSim {
     let mut b = ScenarioBuilder::new(&open())
         .spawn(ObjectKind::Rocketman, Some(P1), SpawnAt::Point(AT))
@@ -136,7 +136,7 @@ fn a_lock_takes_lock_on_duration_then_fires_homing_missiles() {
 /// centres of the tiles that target covers lie beyond the Rocketman's own sight).
 #[test]
 fn locked_missiles_ignore_min_range_and_reach_lock_range() {
-    for (east, spotter) in [(24.0 + gu(1.0), None), (12.0 + gu(7.0), Some(Vec2::new(700.0, 448.0)))] {
+    for (east, spotter) in [(27.0 + gu(1.0), None), (13.5 + gu(7.0), Some(Vec2::new(700.0, 448.0)))] {
         let mut t = scene(east, spotter);
         order_lock(&mut t, 2, TARGET);
         t.run_until(2 + LOCK_ON + 16);
@@ -156,7 +156,7 @@ fn the_lock_breaks_when_the_target_leaves_lock_range() {
     order_lock(&mut t, 2, TARGET);
     let away = OrderKind::Move(Target::Point(Vec2::new(900.0, 320.0)));
     t.order_at(2 + LOCK_ON + 20, P2, &[TARGET], away, false);
-    let distance = |t: &TestSim| (t.pos(2).x - 12.0) - AT.x;
+    let distance = |t: &TestSim| (t.pos(2).x - 13.5) - AT.x;
     t.run_until(2);
     while lock(&t).is_some() {
         assert!(distance(&t) <= gu(7.0), "held beyond LockRange: {}", distance(&t));
@@ -175,7 +175,7 @@ fn the_lock_breaks_when_the_target_leaves_lock_range() {
     assert_eq!(t.pos(1), AT);
 }
 
-/// A target 6.75 GU away (its near edge 444 su from the Rocketman's centre), within LockRange and the Rocketman's own
+/// A target 6.75 GU away (its near edge 445.5 su from the Rocketman's centre), within LockRange and the Rocketman's own
 /// sight, both 7 GU to its edge (`core/vision.md > Visible > Objects seen by their edge`), but hidden: player 2's
 /// Observer, always invisible, which player 1's Observer detects (its DetectionRadius is its SightRange), locked onto;
 /// the detector is taken out of the game, and the lock breaks in the first tick that player 1 doesn't see the target as
@@ -183,8 +183,8 @@ fn the_lock_breaks_when_the_target_leaves_lock_range() {
 /// (`crate::vision::detection`). The target still stands where it stood, within LockRange.
 #[test]
 fn the_lock_breaks_when_its_owner_loses_sight_of_the_target() {
-    // Half the Rocketman's Silhouette and half the Observer's, 12 and 16 su, and the gap.
-    let east = 12.0 + 16.0 + gu(6.75);
+    // The Rocketman's radius and half the Observer's Silhouette, 13.5 and 16 su, and the gap.
+    let east = 13.5 + 16.0 + gu(6.75);
     let mut t = ScenarioBuilder::new(&open())
         .spawn(ObjectKind::Rocketman, Some(P1), SpawnAt::Point(AT))
         .spawn(

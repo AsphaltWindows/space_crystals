@@ -29,7 +29,7 @@ fn a_game_with_units_inside_goes_on_alike_after_a_save_and_in_a_replay() {
     }
     let guards: Vec<ObjectId> = (0..6).map(|i| id(3 + i)).collect();
     for i in 0..6 {
-        t.spawn_unit_at(1, GUARD, P1, Vec2::new(866.0, 580.0 - 40.0 * i as f32));
+        t.spawn_unit_at(1, GUARD, P1, Vec2::new(866.0, 580.0 - 45.0 * i as f32));
     }
     t.at(2, P1, enter(&guards, T1));
     // Ejects while some are still in transit (refused), then once they may leave.
@@ -70,7 +70,7 @@ fn the_held_store_is_hashed_and_saved_only_while_it_holds_a_unit() {
     let mut t = base().start();
     t.without_auto_targeting()
         .spawn_unit_at(1, GUARD, P1, Vec2::new(866.0, 560.0)) // 2
-        .spawn_unit_at(1, GUARD, P1, Vec2::new(866.0, 520.0)); // 3
+        .spawn_unit_at(1, GUARD, P1, Vec2::new(866.0, 515.0)); // 3
     run_checked(&mut t, 1);
     let json = serde_json::to_value(t.sim()).unwrap();
     assert!(json.get("held").is_none(), "no key while empty");

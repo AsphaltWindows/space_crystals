@@ -61,9 +61,10 @@ const FREE: &[(&str, &str)] = &[
     ("TargetType", "blast"),
 ];
 
-/// The number fields that are structure, by struct (or enum) and field: the sizes of a footprint and of a Silhouette,
-/// which the nav grids, the placement of every building and the space of every unit are built on (`Footprint`).
-const KEPT: &[(&str, &str)] = &[("Footprint", "w"), ("Footprint", "h")];
+/// The number fields that are structure, by struct (or enum) and field: the sizes of a footprint and of a Silhouette (a
+/// round one's diameter), which the nav grids, the placement of every building and the space of every unit are built on
+/// (`Footprint`).
+const KEPT: &[(&str, &str)] = &[("Footprint", "w"), ("Footprint", "h"), ("Footprint", "diameter")];
 
 /// The name of the first enum variant `value` serializes, `""` for none: a kind's (`ObjectKind::HandOfHeaven`'s
 /// "HandOfHeaven"), as a [`RuleField`] names its entry.

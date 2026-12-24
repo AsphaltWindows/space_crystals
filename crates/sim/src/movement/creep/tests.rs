@@ -63,6 +63,7 @@ fn alone<R>(
         pos,
         half: oriented.bound_half(),
         oriented: Some(oriented),
+        radius: None,
         velocity: Vec2::ZERO,
         heading: math::facing_vector(facing),
         stationary: false,

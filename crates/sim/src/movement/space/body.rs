@@ -18,11 +18,15 @@ pub(crate) struct Body {
     pub owner: Option<PlayerId>,
     pub pos: Vec2,
     /// The half extents of its box: half its Silhouette, or for one that turns with its facing
-    /// ([`Body::oriented`]) of the bounding box of the turned Silhouette (`Oriented::bound_half`).
+    /// ([`Body::oriented`]) of the bounding box of the turned Silhouette (`Oriented::bound_half`); a round one's
+    /// radius, both ways.
     pub half: Vec2,
     /// For a unit whose Silhouette turns with its facing (`defs::ObjectDef::silhouette_turns`): how it lies, a
-    /// rectangle or a polygon. `None` for a square one, whose shape is its box, `half`.
+    /// rectangle or a polygon. `None` for a square one, whose shape is its box, `half`, and for a round one.
     pub oriented: Option<Oriented>,
+    /// For a round unit (`defs::ObjectDef::radius`): its radius. Its shape is that circle, the same at every facing
+    /// (`systems/units.md > UnitCollision > Silhouette Rotation`), and `half` is the square around it.
+    pub radius: Option<f32>,
     /// Its latest displacement: this tick's if it already moved, else last tick's.
     pub velocity: Vec2,
     /// (G) Where it is heading: the vector from it to its steering waypoint (any length), zero for a unit without

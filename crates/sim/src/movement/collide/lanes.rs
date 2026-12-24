@@ -281,6 +281,7 @@ mod tests {
             pos,
             half: Vec2::splat(12.0),
             oriented: None,
+            radius: None,
             velocity: heading * 4.0,
             heading,
             stationary: heading == Vec2::ZERO,
