@@ -15,7 +15,7 @@
 
 ## Size and footprint
 - **Silhouette**: 88 × 52 su (length × width), a rectangle (0951), drawn inside it.
-- **Height**: from the side views, measured against the 88 su length. Report it.
+- **Height**: from the side views, measured against the 88 su length. The box stays 0.69 as tall as it is wide from behind (the user, 2026-12-24: "Keep as built"; the back view's 0.88 was "a little tall").
 - **Origin**: at the middle on the ground; front +X.
 
 ## Parts
