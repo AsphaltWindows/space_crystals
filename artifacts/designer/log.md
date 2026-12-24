@@ -3408,3 +3408,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0996: Rig turret 135, range/deploy kept, UC 6. Artillery Rig DONE.
 - 2026-12-24 0997: Q0336 point 1 A, tracked pathfinding approach accepted.
 - 2026-12-24 0998: Q0335 A accepted (two Agents may need ordering away).
+- 2026-12-24 0999: Laser Battery lore (treaded pass, Syndicate first by user's choice).

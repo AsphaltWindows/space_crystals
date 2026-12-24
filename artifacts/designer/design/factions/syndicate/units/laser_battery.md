@@ -1,6 +1,12 @@
 # Laser Battery
 (user, 2026-11-25) Syndicate laser vehicle running on a **battery**. Treaded. Fires a **red laser** (FullyConnected: instant, cannot miss) at **fairly long range**, **ground only** while mobile. Its turret has **relatively little mobility**. It can **deploy**, becoming an immobile **anti-air** emplacement with a full-rotation turret.
 
+**Lore** (user, 2026-12-24; lore, not its gameplay use):
+- A **versatile combat piece** for the Syndicate, and the **mainstay of the Syndicate army**.
+- Its laser is **overpowered for its frame**, and suits the Syndicate's **guerrilla tactics**: it fights, then **retreats to recharge**. So it **punches above its weight for its cost and size** in most of the engagements the Syndicate looks to take.
+- **Anchoring to the ground** lets it **rotate its laser cannon, extend it and point it into the air** without the vehicle tipping over, so it **doubles as a static anti-air defence**.
+- It is **quite slow** and **too bulky for refraction** (it has no Refract: systems/mechanics/refract.md), so it is **vulnerable when ambushed and surrounded**. It **prefers to travel through tunnels** rather than across open territory, and makes use of its **Relay** together with **Prism satellites**.
+
 ## Entity Type - Unit
 ## Faction - TheSyndicate
 ## UnitBase - TrackedVehicle (exits only through Tier 2+ Tunnels)
