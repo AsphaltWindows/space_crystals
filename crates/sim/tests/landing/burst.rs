@@ -80,7 +80,7 @@ fn squat_overlap(r: f32, half: Vec2) -> f32 {
 /// (`factions/gdo/units/hornet.md > Placeholder stats`). Player 2's Hand of Heaven (2), 64 × 40 su, standing still
 /// and facing east, takes player 1's Hornet's (1) burst on its centre: its share, 45 × the overlap ÷ the circle's
 /// area (`systems/combat.md > AoEDamage`), is 33.3 before armour, its effective armour, PointArmor 2 × the overlap ÷
-/// the light infantry area, off that, and a blast on its centre counts as from the front, × 0.75
+/// the light infantry area, off that, and a blast on its centre counts as side-on, × 1
 /// (`combat::area::strike`). The 30 of the design's note are the share of a damage of 40; 45's is 33.3.
 #[test]
 fn a_stationary_tank_square_on_takes_about_30_before_armour() {
@@ -103,7 +103,7 @@ fn a_stationary_tank_square_on_takes_about_30_before_armour() {
     let share = DAMAGE * inside / circle;
     assert!((share - 33.3).abs() < 0.05, "about 30 before armour: {share}");
     let armour = point * inside / sc_sim::combat::LIGHT_INFANTRY_AREA;
-    let expected = (share - armour) * 0.75;
+    let expected = (share - armour) * 1.0;
     let hits = burst_hits(&t, hornet, tick);
     assert_eq!(hits.len(), 1, "{hits:?}");
     assert_eq!(hits[0].0, tank);

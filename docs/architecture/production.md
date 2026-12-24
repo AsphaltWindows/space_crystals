@@ -462,7 +462,7 @@ Portals > Portal Exits (energy doorway)`).
     and its verification wants the unit to appear all the same. The tiles it checks are those of the grid its type walks
     on, by its Silhouette (`paths::unit_grid`, `paths::key_of`), not by its box as turned out of the door, which may be
     a hair longer (a 64 su one 64.000008 su out of a side facing west) and would name the next size class's grid, one no
-    unit walks on: the 64 × 48 Artillery Rig's case, `sim/producers/tests.rs`. **Several exit sides**
+    unit walks on: the 184 × 120 Artillery Rig's case, `sim/producers/tests.rs`. **Several exit sides**
     (`ExitRule::Sides(A)`: the Recruitment Hall's four, until the design gave it one, B, so that no type has them now;
     `core/entities.md > Structure Type > Exit Doorway`): an occupied doorway blocks its side, and the building pauses
     only when all its eligible doorways are blocked: a door on each, tried in `Doorway::order`, the side facing the

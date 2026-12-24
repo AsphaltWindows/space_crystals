@@ -165,9 +165,9 @@ fn it_shows_150_hp_and_takes_area_damage_after_its_armour_by_the_area_rule() {
     };
     let (r, half) = (radius * 64.0, size.y / 2.0);
     let a = 2.0 * (half * (r * r - half * half).sqrt() + r * r * sc_sim::math::asin(half / r));
-    let front = sc_sim::rules().tuning.combat.directional_front;
-    let rule = (attack.damage * a / (PI * r * r) - a / 576.0) * front;
-    assert!((rule - 34.67).abs() < 0.01, "{rule}");
+    let side = sc_sim::rules().tuning.combat.directional_side;
+    let rule = (attack.damage * a / (PI * r * r) - a / 576.0) * side;
+    assert!((rule - 46.23).abs() < 0.01, "{rule}");
     t.at(2, P2, order(&[id(2)], OrderKind::AttackGround(Vec2::new(800.0, 800.0))));
     step_until(&mut t, 200, "the grenade bursts", |t| hp(t) < 150.0);
     let lost = 150.0 - hp(&t);

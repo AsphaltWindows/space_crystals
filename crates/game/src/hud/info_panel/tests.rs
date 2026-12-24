@@ -179,6 +179,22 @@ fn a_psion_shows_90_hp_and_25_shields() {
     );
 }
 
+/// `factions/gdo/units/artillery_rig.md > Placeholder stats`: an Artillery Rig, mobile or deployed, shows its MaxHP of
+/// 500 (player 1's Rig (1) at full health).
+#[test]
+fn an_artillery_rig_shows_500_hp() {
+    for kind in [ObjectKind::ArtilleryRig, ObjectKind::ArtilleryRigDeployed] {
+        let t = ScenarioBuilder::new(&vec![".".repeat(16); 8].join("\n"))
+            .spawn(kind, Some(P1), SpawnAt::Point(Vec2::new(544.0, 320.0)))
+            .start();
+        assert_eq!(
+            panel(t.sim(), P1, 1).body[..2],
+            ["Player 1", "HP 500 / 500"][..],
+            "{kind:?}"
+        );
+    }
+}
+
 /// An Agent carrying a Supply says so (`factions/syndicate/units/agent.md > Gathering > Supplies`).
 /// Placeholder wording, as for crystals.
 #[test]

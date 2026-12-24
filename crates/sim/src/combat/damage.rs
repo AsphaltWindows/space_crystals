@@ -179,10 +179,10 @@ pub fn pre_armor_multiplier(map: &Map, o: &Object, research: Research) -> f32 {
 /// `systems/combat.md > DirectionalArmor`: the multiplier on a hit against a unit facing `facing`, from an attack
 /// source in direction `to_source` from it. Front within ±45° of the facing, rear within ±45° of directly behind,
 /// sides between; a source exactly on a boundary counts as front or rear (a placeholder reading: the design doesn't
-/// say), and one right on top of the unit as front.
+/// say), and one right on top of the unit as side-on (`systems/combat.md > DirectionalArmor`).
 pub fn directional_multiplier(facing: f32, to_source: Vec2) -> f32 {
     if to_source == Vec2::ZERO {
-        return rules().tuning.combat.directional_front;
+        return rules().tuning.combat.directional_side;
     }
     let off = math::wrap_angle(math::vector_angle(to_source) - facing).abs();
     if off <= rules().tuning.combat.directional_half_arc {

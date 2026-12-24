@@ -246,12 +246,11 @@ as its error.
   and a
   Sparrow, which lands the only hit on them, and kill all three with their Universal lasers; sent home, each flies to
   the air entry door and descends into it for 32 ticks, the door letting one down every 16 at most, two at once, and all
-  three end inside. In `gdo_artillery` (to 1:43.125, on an open test map, debug commands on for player 1's 250 Space
+  three end inside. In `gdo_artillery` (to 1:43.125, on an open test map, debug commands on for player 1's 350 Space
   Crystals and 5 Supplies) a Factory, with Advanced Mechanics, trains an Artillery Rig, which drives to a point on a
-  Move and deploys there on a Shift-Deploy, in tick 1416; an Attack given while it deploys is held, and a Shift-Move
-  queued behind it dropped as it deploys (`SimEvent::OrderDropped`). Deployed, it shells three Militants on Hold 10 grid
-  units off, out of its own sight, which a Peacekeeper on Hold spots: five shells, 208 frames apart, kill the first (its
-  Attack) and the third, which it picks by itself; the second, out of the Peacekeeper's sight, it never fires at. It
+  Move and deploys there on a Shift-Deploy, before the Attack comes; the Attack is given deployed, and the Shift-Move
+  behind it is refused at the gate, so nothing is dropped. Deployed, it shells three Militants on Hold 10 grid
+  units off, which a Peacekeeper on Hold spots: four shells, 128 frames apart, kill all three. It
   undeploys in tick 2800, holds a Move given meanwhile, mobile again 96 frames on, and drives off on it. In
   `syndicate_null_chamber` (to 1:02.6, on an open test map, debug commands on for player 1's Tier 2 and its 200 Space
   Crystals, auto-targeting off) a Tunnel expands a Null Chamber behind its Hideout while five Guards walk in; finished

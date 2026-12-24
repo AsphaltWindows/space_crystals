@@ -1,5 +1,5 @@
-//! The Factory's R (`factions/gdo/structures/factory.md > Produces`): the Artillery Rig costs 250 Space Crystals and 5
-//! Supplies, takes 480 frames (a placeholder), and requires the player to own at least one Advanced Mechanics. The GDO
+//! The Factory's R (`factions/gdo/structures/factory.md > Produces`): the Artillery Rig costs 350 Space Crystals and 5
+//! Supplies, takes 960 frames (a placeholder), and requires the player to own at least one Advanced Mechanics. The GDO
 //! starts with 1 Supply (`factions/gdo/economy.md > Starting Conditions`), so the tests grant them by a debug command.
 
 use super::*;
@@ -10,8 +10,8 @@ const WORKS: ObjectId = ObjectId(4);
 const MECHANICS: ObjectId = ObjectId(5);
 /// The Space Crystals player 1 has from tick 1.
 const BANK: u32 = 5000;
-/// 250 Space Crystals, 5 Supplies, 480 frames.
-const PRICE: u32 = 250;
+/// 350 Space Crystals, 5 Supplies, 960 frames.
+const PRICE: u32 = 350;
 const SUPPLIES: u32 = 5;
 const FRAMES: Tick = 960;
 
@@ -67,10 +67,10 @@ fn bank(t: &TestSim) -> (u32, u32) {
     (player.crystals, player.supplies)
 }
 
-/// Queue a Rig at the Factory: 250 Space Crystals and 5 Supplies leave the bank;
+/// Queue a Rig at the Factory: 350 Space Crystals and 5 Supplies leave the bank;
 /// cancel it: both come back. Queued, the Factory's production is the Rig's.
 #[test]
-fn a_rig_costs_250_crystals_and_5_supplies_both_refunded_with_a_cancel() {
+fn a_rig_costs_350_crystals_and_5_supplies_both_refunded_with_a_cancel() {
     let mut t = works(SUPPLIES);
     give(&mut t, P1, train());
     assert_eq!(bank(&t), (BANK - PRICE, 0));
@@ -96,15 +96,15 @@ fn a_rig_needs_its_5_supplies_and_advanced_mechanics() {
     );
 }
 
-/// "480 frames": queued in tick `t`, the Rig comes out of the Factory in tick `t + 479`, the recipes' timing, an
-/// Artillery Rig, mobile, with its Unit Control of 3 reserved from the start of its production.
+/// "960 frames": queued in tick `t`, the Rig comes out of the Factory in tick `t + 959`, the recipes' timing, an
+/// Artillery Rig, mobile, with its Unit Control of 6 reserved from the start of its production.
 #[test]
 fn the_factory_trains_a_rig_in_960_frames() {
     let mut t = works(SUPPLIES);
     let control = |t: &TestSim| t.sim().army_cap(P1).expect("player 1's").used;
     let before = control(&t);
     let queued = give(&mut t, P1, train());
-    assert_eq!(control(&t), before + 3, "reserved as its production starts");
+    assert_eq!(control(&t), before + 6, "reserved as its production starts");
     let produced = |t: &TestSim| {
         let out = |(tick, e): &(Tick, SimEvent)| match *e {
             SimEvent::UnitProduced { producer, unit } if producer == WORKS => Some((*tick, unit)),
@@ -119,5 +119,5 @@ fn the_factory_trains_a_rig_in_960_frames() {
     assert_eq!(out.len(), 1, "{out:?}");
     assert_eq!(out[0].0, queued + FRAMES - 1);
     assert_eq!(object(&t, out[0].1).kind, RIG);
-    assert_eq!(control(&t), before + 3);
+    assert_eq!(control(&t), before + 6);
 }

@@ -1,6 +1,6 @@
 //! The deployed Rig's shell (`factions/gdo/units/artillery_rig.md > AttackAttributes (Deployed only)`): the target is
 //! locked when Aiming ends, the blast landing at the end of Firing; a ground location can be fired at; friendly fire;
-//! Range 12 and MinRange 3 grid units, a circle of 64 su. The deployed Rig is spawned deployed.
+//! Range 12 and MinRange 3 grid units, a circle of 96 su. The deployed Rig is spawned deployed.
 
 use super::*;
 
@@ -54,7 +54,7 @@ fn auto_targeting_never_picks_an_enemy_inside_min_range() {
 
 /// Player 2's Peacekeeper (2) `gap` grid units east of the deployed Rig's centre (to its edge), and, with `spotter`,
 /// player 1's Peacekeeper (3) 2 grid units south of it, which sees it.
-fn spotted(gap: f32, spotter: bool) -> TestSim {
+pub(super) fn spotted(gap: f32, spotter: bool) -> TestSim {
     let there = east_of_rig(gap, half(PK), 0.0);
     field(DEPLOYED, |b| {
         let b = b.spawn(PK, Some(P2), SpawnAt::Point(there));
@@ -71,7 +71,7 @@ fn shells_the_peacekeeper(t: &mut TestSim) {
     let pk = id(2);
     let at = object(t, UNIT).pos;
     give(t, P1, order(&[UNIT], OrderKind::Attack(pk)));
-    t.run(160);
+    t.run(100);
     let blasts = blasts_by(t, UNIT);
     assert_eq!(blasts.len(), 1, "{blasts:?}");
     let (tick, centre, radius) = blasts[0];
@@ -106,23 +106,25 @@ fn a_spotters_target_11_grid_units_off_is_hit() {
     shells_the_peacekeeper(&mut t);
 }
 
-/// An Agent of player 2's (6 su a frame) at `from`, walking south for 12 grid units from tick 2 on if `walks`, and the
-/// deployed Rig's Attack on it in tick 2.
+/// The target of player 2's at `from`: a Raptor (9 su a frame at its top speed) driving south for 20 grid units from
+/// tick 2 on if `walks`, and the deployed Rig's Attack on it in tick 40, once the Raptor is at speed; otherwise an
+/// Agent standing still, attacked in tick 2.
 fn agent(from: Vec2, walks: bool) -> TestSim {
     let agent = id(2);
-    let mut t = field(DEPLOYED, |b| b.spawn(ObjectKind::Agent, Some(P2), SpawnAt::Point(from)));
+    let kind = if walks { ObjectKind::Raptor } else { ObjectKind::Agent };
+    let mut t = field(DEPLOYED, |b| b.spawn(kind, Some(P2), SpawnAt::Point(from)));
     if walks {
-        let to = OrderKind::Move(Target::Point(from + Vec2::new(0.0, gu(12.0))));
+        let to = OrderKind::Move(Target::Point(from + Vec2::new(0.0, gu(20.0))));
         t.order_at(2, P2, &[agent], to, false);
     }
-    t.order_at(2, P1, &[UNIT], OrderKind::Attack(agent), false);
+    t.order_at(if walks { 40 } else { 2 }, P1, &[UNIT], OrderKind::Attack(agent), false);
     t
 }
 
-/// A target that moves 1.5 GU during the 32-frame Firing is missed (`systems/combat.md > TailDisjointed`): an Agent
-/// walking south across the Rig's line of fire, 4.5 grid units off, at its 6 su a frame, is
-/// locked where it is as the Rig's Aiming ends; 32 frames on, the blast lands there, the Agent 96 su (1.5 grid units)
-/// on, its 36 su Silhouette well out of the 64 su circle, and hurts no one.
+/// A target that drives out of the circle during the 16-frame Firing is missed (`systems/combat.md >
+/// TailDisjointed`): a Raptor driving south across the Rig's line of fire, 4.5 grid units off, at its top speed of 9 su
+/// a frame, is locked where it is as the Rig's Aiming ends; 16 frames on, the blast lands there, the Raptor 144 su on,
+/// out of the 96 su circle, and hurts no one.
 #[test]
 fn a_target_that_walks_1_5_grid_units_during_firing_is_missed() {
     let agent = id(2);
@@ -134,7 +136,7 @@ fn a_target_that_walks_1_5_grid_units_during_firing_is_missed() {
     t.step();
     assert_eq!(blasts_by(&t, UNIT), [(locked + FIRING, at, RADIUS)]);
     let walked = object(&t, agent).pos.distance(at);
-    assert!(walked > gu(1.5) - 0.01, "{walked} su");
+    assert!(walked > 1.5 * gu(1.0) + 40.0, "{walked} su");
     assert!(hits_on(&t, agent).is_empty(), "missed");
     assert!(
         !t.events().iter().any(|(_, e)| matches!(e, SimEvent::Hit { .. })),
@@ -142,8 +144,8 @@ fn a_target_that_walks_1_5_grid_units_during_firing_is_missed() {
     );
 }
 
-/// The same Agent standing still where the walking one was locked: the blast lands on it, 32 frames after the end of
-/// the Aiming, and hurts it.
+/// An Agent standing still on the line where the walking one was locked: the blast lands on it, 16 frames after the
+/// end of the Aiming, and hurts it.
 #[test]
 fn a_target_that_stands_still_is_hit() {
     let agent = id(2);
@@ -158,10 +160,10 @@ fn a_target_that_stands_still_is_hit() {
     );
 }
 
-/// [`agent`]: the walking one starts 3 grid units north of the Rig's line, 4.5 grid units off it, and crosses it about
+/// [`agent`]: the driving one starts 6 grid units north of the Rig's line, 4.5 grid units off it, and is near the line
 /// as the Rig locks; the standing one stands on that line.
 fn agent_at(walks: bool) -> TestSim {
-    let dy = if walks { -gu(3.0) } else { 0.0 };
+    let dy = if walks { -gu(6.0) } else { 0.0 };
     agent(east_of_rig(4.5, half(ObjectKind::Agent), dy), walks)
 }
 
@@ -177,7 +179,7 @@ fn own_units_in_the_blast_are_hurt() {
             .spawn(PK, Some(P1), SpawnAt::Point(there + Vec2::new(0.0, 30.0)))
     });
     give(&mut t, P1, order(&[UNIT], OrderKind::Attack(enemy)));
-    t.run(160);
+    t.run(100);
     let blasts = blasts_by(&t, UNIT);
     assert_eq!(blasts.len(), 1, "{blasts:?}");
     let blast = blasts[0].0;
@@ -194,21 +196,21 @@ fn own_units_in_the_blast_are_hurt() {
 
 /// Attack Ground works (`systems/controls/command_behaviors.md > AttackingLocation`): the deployed Rig
 /// fires at a point 6 grid units east, where player 2's Peacekeeper stands, each blast centred there, and keeps firing
-/// at it, a shell every 208 frames, each hurting the Peacekeeper.
+/// at it, a shell every 128 frames, each hurting the Peacekeeper.
 #[test]
 fn attack_ground_shells_the_spot() {
     let pk = id(2);
     let spot = east_of_rig(6.0, 0.0, 0.0);
     let mut t = field(DEPLOYED, |b| b.spawn(PK, Some(P2), SpawnAt::Point(spot)));
     give(&mut t, P1, order(&[UNIT], OrderKind::AttackGround(spot)));
-    t.run(300);
+    t.run(200);
     let blasts = blasts_by(&t, UNIT);
     assert_eq!(blasts.len(), 2, "{blasts:?}");
     assert!(
         blasts.iter().all(|&(_, at, radius)| (at, radius) == (spot, RADIUS)),
         "{blasts:?}"
     );
-    assert_eq!(blasts[1].0 - blasts[0].0, 208, "a shell every 208 frames");
+    assert_eq!(blasts[1].0 - blasts[0].0, 128, "a shell every 128 frames");
     let hit = hits_on(&t, pk);
     let ticks: Vec<Tick> = hit
         .iter()

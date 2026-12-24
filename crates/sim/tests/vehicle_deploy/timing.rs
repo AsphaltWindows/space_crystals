@@ -33,8 +33,8 @@ fn a_deploy_takes_48_frames_and_the_rig_stays_mobile_until_the_last() {
 }
 
 /// A Rig driving at full speed when its Deploy comes first brakes to a complete stop, as at any order that stops it
-/// (`Mover::stop`: its Deceleration of 1 su a frame, from 4 su a frame), driving nowhere, none of its frames done
-/// meanwhile (`systems/mechanics/modes.md > Archetype: Deploy (an order)`). Its 96 frames start in the tick its
+/// (`Mover::stop`: its Deceleration of a quarter su a frame, from 4 su a frame), driving nowhere, none of its frames
+/// done meanwhile (`systems/mechanics/modes.md > Archetype: Deploy (an order)`). Its 96 frames start in the tick its
 /// momentum reaches zero, and it deploys where it stopped, standing there throughout: the deploy takes its braking
 /// time and 96 frames from the order.
 #[test]
@@ -42,11 +42,11 @@ fn a_driving_rig_stops_before_its_frames_run() {
     let mut t = field(RIG, |b| b);
     give(&mut t, &[UNIT], move_to(from_home(gu(10.0), 0.0)), false);
     t.run(80);
-    assert!(t.mover(UNIT.0).momentum.length() > 1.9, "at full speed");
+    assert!(t.mover(UNIT.0).momentum.length() > 3.9, "at full speed");
     let given = give(&mut t, &[UNIT], deploy(), false);
     while t.mover(UNIT.0).momentum.length() > 0.0 {
         let tick = t.sim().tick();
-        assert!(tick < given + 8, "it stops in eight frames");
+        assert!(tick < given + 20, "it stops in about sixteen frames");
         assert_eq!(current(&t, UNIT), Some(deploy()), "tick {tick}");
         assert_eq!(
             progress(&t, UNIT),
@@ -126,8 +126,8 @@ fn a_rig_that_undeploys_fires_no_new_shell() {
     t.run(120);
     let first = blasts_by(&t, UNIT);
     assert_eq!(first.len(), 1, "one shell so far: {first:?}");
-    // Its next aim, of 32 frames, starts after its Cooldown of 16 and its Reload of 128.
-    t.run_until(first[0] + 16 + 128 + 16);
+    // Its next aim, of 16 frames, starts after its Cooldown of 48 and its Reload of 48.
+    t.run_until(first[0] + 48 + 48 + 8);
     let given = give(&mut t, &[UNIT], undeploy(), false);
     t.run_until(given + FRAMES);
     assert_eq!(kind_of(&t, UNIT), RIG);

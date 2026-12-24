@@ -195,8 +195,8 @@ fn a_round_hits_a_group_by_the_area_rule() {
 /// The round is slow and dodgeable (`> AttackAttributes`): player 1's Bike attacks player 2's Bike, facing east 4 grid
 /// units east of it, which stands, then, in the second game, drives off east as the round's Firing begins, at the end
 /// of the Aiming. Standing, it takes the whole of its trapezoid's share of the 80 (its 72 × 36 box wholly inside the
-/// circle, its corners 40.2 su from the centre): 80 × 2160 ÷ 7238.2, less its armour (PointArmor 0), times its front's
-/// 0.75 (`systems/combat.md > DirectionalArmor`, a vehicle's, from the circle's centre: its own), about 17.905; driving
+/// circle, its corners 40.2 su from the centre): 80 × 2160 ÷ 7238.2, less its armour (PointArmor 0), times its side-on
+/// 1 (`systems/combat.md > DirectionalArmor`, a vehicle's, from the circle's centre: its own), about 23.873; driving
 /// off, it is out of the circle when the round lands where it stood, and takes nothing.
 #[test]
 fn a_bike_that_drives_off_as_the_round_is_fired_dodges_it() {
@@ -238,8 +238,8 @@ fn a_bike_that_drives_off_as_the_round_is_fired_dodges_it() {
                 "its box wholly inside"
             );
             assert!((bike_inside(&t, target, stood) - whole).abs() < 0.01, "wholly inside");
-            let share = expected(whole, whole, 0.0, 0.75);
-            assert!((share - 17.905).abs() < 0.01, "{share}");
+            let share = expected(whole, whole, 0.0, 1.0);
+            assert!((share - 23.873).abs() < 0.01, "{share}");
             let [(_, taken)] = hits_on(&t, target)[..] else {
                 panic!("one hit: {:?}", hits_on(&t, target));
             };

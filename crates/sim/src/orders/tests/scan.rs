@@ -189,16 +189,16 @@ fn a_rocketman_acquires_a_spotted_enemy_at_its_range_from_its_centre() {
     );
 }
 
-/// The deployed Artillery Rig, 64 su long and 48 wide, facing east,
+/// The deployed Artillery Rig, 184 su long and 120 wide, facing east,
 /// takes a spotted enemy dead ahead from 12 grid units off its edge, its Range from the centre whatever its width, and
 /// no farther; from there it hits it without moving.
 #[test]
 fn a_wide_vehicle_s_weapon_part_is_its_range_alone() {
-    let edge = TilePos::new(13, 3).center();
+    let edge = TilePos::new(16, 3).center();
     let reach = 12.0 * SU_PER_GU;
     let rig = ObjectKind::ArtilleryRigDeployed;
     takes_from_its_reach(
-        &flat(),
+        &wide(),
         rig,
         reach,
         edge,

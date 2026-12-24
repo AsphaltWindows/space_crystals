@@ -104,7 +104,7 @@ fn cycle(attack: &crate::defs::AttackAttrs) -> ((u32, u32, u32, u32), u32) {
 #[test]
 fn each_vehicle_has_its_own_plating_per_level() {
     use crate::defs::ObjectKind::{ArtilleryRig, Prospector, Raptor, Twister};
-    for (kind, point) in [(Raptor, 1.0), (Twister, 1.0), (Prospector, 1.0), (ArtilleryRig, 2.0)] {
+    for (kind, point) in [(Raptor, 1.0), (Twister, 1.0), (Prospector, 1.0), (ArtilleryRig, 1.0)] {
         let up = kind.def().armor_upgrade.expect("follows a line");
         assert_eq!(up.line, ResearchLine::VehiclePlating, "{kind:?}");
         assert_eq!(up.per_level, Armor { point }, "{kind:?}");

@@ -22,17 +22,17 @@ pub(crate) const ARTILLERY_RIG: ObjectDef = ObjectDef {
     name: "Artillery Rig",
     faction: Some(Faction::Gdo),
     category: Category::Unit,
-    // Silhouette 64x48 space units: its length along its facing (`systems/units.md > Silhouette Rotation`), turned with
-    // the facing (`ObjectDef::silhouette_turns`).
-    footprint: Footprint::Silhouette { w: 64.0, h: 48.0 },
+    // Silhouette 184x120 space units: its length along its facing (`systems/units.md > Silhouette Rotation`), turned
+    // with the facing (`ObjectDef::silhouette_turns`).
+    footprint: Footprint::Silhouette { w: 184.0, h: 120.0 },
     selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
     groupable: true,
-    sight_range: 6.0,
-    max_hp: Some(180.0),
-    armor: Armor { point: 3.0 },
-    armor_upgrade: super::plating(2.0),
+    sight_range: 8.0,
+    max_hp: Some(500.0),
+    armor: Armor { point: 2.0 },
+    armor_upgrade: super::plating(1.0),
     needs_flat_ground: false,
     unit: Some(ARTILLERY_RIG_UNIT),
     ..ObjectDef::NONE
@@ -41,17 +41,17 @@ pub(crate) const ARTILLERY_RIG: ObjectDef = ObjectDef {
 /// The mobile Rig's unit attributes, which the deployed one's are made from.
 const ARTILLERY_RIG_UNIT: UnitDef = UnitDef {
     base: UnitBase::TrackedVehicle,
-    // SpeedTurnRadiusMovement: it spins about 12.7° a frame.
+    // SpeedTurnRadiusMovement: it spins 2 x MaxSpeed / TrackWidth radians a second when stopped.
     movement: MovementAttrs::SpeedTurnRadius {
-        track_width: 36.0,
-        acceleration: Some(per_sec2(102.4)),
+        track_width: 90.0,
+        acceleration: Some(per_sec2(128.0 / 1.5)),
         deceleration: Some(per_sec2(256.0)),
-        max_speed: per_sec(64.0),
-        reverse_max_speed: per_sec(32.0),
+        max_speed: per_sec(128.0),
+        reverse_max_speed: per_sec(128.0),
     },
     attack: None,
     turret: None,
-    unit_control_cost: Some(3),
+    unit_control_cost: Some(6),
     // `> Modes`, `> Placeholder stats`: the unit becomes Artillery Rig (Deployed) (type and SelectionGroup) when
     // deploying finishes.
     vehicle_deploy: Some(VehicleDeploy {
@@ -71,8 +71,8 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
         // Cannot move: the mobile kind's movement at a standstill, MaxSpeed and ReverseMaxSpeed 0 (so its SpinRate is 0
         // too: its hull doesn't turn).
         movement: MovementAttrs::SpeedTurnRadius {
-            track_width: 36.0,
-            acceleration: Some(per_sec2(102.4)),
+            track_width: 90.0,
+            acceleration: Some(per_sec2(128.0 / 1.5)),
             deceleration: Some(per_sec2(256.0)),
             max_speed: per_sec(0.0),
             reverse_max_speed: per_sec(0.0),
@@ -80,28 +80,28 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
         // `> TurretAttributes`: a full rotation when deployed.
         turret: Some(TurretAttrs {
             turn_angle: 2.0 * PI,
-            turn_rate: per_sec(48.0 * PI / 180.0),
+            turn_rate: per_sec(135.0 * PI / 180.0),
         }),
         attack: Some(AttackAttrs {
             attack_type: AttackType::TailDisjointed,
             target_domain: TargetDomain::Ground,
             // `systems/combat.md > AoEDamage`; as the Hand of Heaven's.
             target_type: TargetType::AoE {
-                radius: 64.0 / SU_PER_GU,
+                radius: 96.0 / SU_PER_GU,
                 blast: BlastDomain::Attack,
             },
             // The damage is a total over the circle (AoEDamage).
-            damage: 300.0,
+            damage: 750.0,
             range: 12.0,
             min_range: 3.0,
-            aim_ticks: secs(1.0),
-            firing_ticks: secs(1.0),
-            cooldown_ticks: secs(0.5),
-            reload_ticks: secs(4.0),
+            aim_ticks: secs(0.5),
+            firing_ticks: secs(0.5),
+            cooldown_ticks: secs(1.5),
+            reload_ticks: secs(1.5),
             // `factions/gdo/structures/arsenal.md > Research`: Barrel Weapons.
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::BarrelWeapons,
-                per_level: 3e+01,
+                per_level: 50.0,
             }),
             ..AttackAttrs::BASE
         }),
@@ -122,7 +122,7 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
 /// after the Twister's.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::ArtilleryRig,
-    cost: 250,
+    cost: 350,
     frames: secs(30.0),
     requires: &[ObjectKind::AdvancedMechanics],
     supplies: 5,
@@ -134,58 +134,62 @@ mod tests {
     use super::super::cycle;
     use super::*;
 
-    /// The placeholder stats, both types: a TrackedVehicle, 64×48, MaxHP 180, armour 3/3, SightRange 6, Unit Control
-    /// 3. Mobile, up to 4 su a frame with no attack and no turret. Deployed, it doesn't move (MaxSpeed, ReverseMaxSpeed
-    /// and SpinRate 0), turns a full turret 3° a frame, and fires a TailDisjointed shell at the ground, 300 over 1 GU,
-    /// from 3 to 12 grid units, one every 104 frames. Each deploys into the other in 48 frames. Its Factory
-    /// entry: 250 Space Crystals and 5 Supplies in 480 frames behind Advanced Mechanics.
+    /// The placeholder stats, both types: a TrackedVehicle, 184×120, MaxHP 500, armour 2/2, SightRange 8, Unit Control
+    /// 6. Mobile, 4 su a frame both ways with no attack and no turret. Deployed, it doesn't move (MaxSpeed,
+    /// ReverseMaxSpeed and SpinRate 0), turns a full turret about 4.2° a frame, and fires a TailDisjointed shell at
+    /// the ground, 750 over 1.5 GU, from 3 to 12 grid units, one every 128 frames. Each deploys into the other in 96
+    /// frames. Its Factory entry: 350 Space Crystals and 5 Supplies in 960 frames behind Advanced Mechanics.
     #[test]
     fn the_artillery_rig_follows_the_design() {
         let mobile = super::super::assert_stat_block(
             ObjectKind::ArtilleryRig,
             "Artillery Rig",
-            (64.0, 48.0),
+            (184.0, 120.0),
             UnitBase::TrackedVehicle,
-            180.0,
-            3.0,
-            6.0,
-            3,
+            500.0,
+            2.0,
+            8.0,
+            6,
         );
-        assert_eq!(mobile.movement.max_speed(), 2.0);
+        assert_eq!(mobile.movement.max_speed(), 4.0);
+        assert_eq!(
+            mobile.movement.reverse_speed().map(|reverse| reverse.max_speed),
+            Some(4.0)
+        );
         assert_eq!((mobile.attack, mobile.turret), (None, None));
         let deployed = super::super::assert_stat_block(
             ObjectKind::ArtilleryRigDeployed,
             "Artillery Rig (Deployed)",
-            (64.0, 48.0),
+            (184.0, 120.0),
             UnitBase::TrackedVehicle,
-            180.0,
-            3.0,
-            6.0,
-            3,
+            500.0,
+            2.0,
+            8.0,
+            6,
         );
         let still = (deployed.movement.max_speed(), deployed.movement.spin_rate());
         let back = deployed.movement.reverse_speed().map(|reverse| reverse.max_speed);
         assert_eq!((still, back), ((0.0, Some(0.0)), Some(0.0)), "it cannot move");
         let turret = deployed.turret.expect("its gun");
         assert_eq!(turret.turn_angle, 2.0 * PI);
-        assert!((turret.turn_rate.to_degrees() - 1.5).abs() < 1e-4);
+        assert!((turret.turn_rate.to_degrees() - 135.0 / 32.0).abs() < 1e-4);
         let attack = deployed.attack.expect("its shell");
         let area = TargetType::AoE {
-            radius: 1.0,
+            radius: 1.5,
             blast: BlastDomain::Attack,
         };
         assert_eq!(
             (attack.attack_type, attack.target_domain, attack.target_type),
             (AttackType::TailDisjointed, TargetDomain::Ground, area)
         );
-        assert_eq!((attack.damage, attack.range, attack.min_range), (300.0, 12.0, 3.0));
+        assert_eq!((attack.damage, attack.range, attack.min_range), (750.0, 12.0, 3.0));
         assert_eq!(
             (attack.projectile_speed, cycle(&attack)),
-            (None, ((32, 32, 16, 128), 208))
+            (None, ((16, 16, 48, 48), 128))
         );
         let recipe = Recipe {
             kind: ObjectKind::ArtilleryRig,
-            cost: 250,
+            cost: 350,
             frames: 960,
             requires: &[ObjectKind::AdvancedMechanics],
             supplies: 5,

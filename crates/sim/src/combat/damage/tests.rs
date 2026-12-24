@@ -39,7 +39,8 @@ fn directional_zones() {
     // Facing south: a source to the north is behind.
     assert_eq!(directional_multiplier(PI / 2.0, Vec2::new(0.0, -5.0)), DIRECTIONAL_REAR);
     assert_eq!(directional_multiplier(PI / 2.0, Vec2::new(0.0, 5.0)), DIRECTIONAL_FRONT);
-    assert_eq!(directional_multiplier(facing, Vec2::ZERO), DIRECTIONAL_FRONT);
+    // A source right on top of the unit is side-on (`systems/combat.md > DirectionalArmor`).
+    assert_eq!(directional_multiplier(facing, Vec2::ZERO), DIRECTIONAL_SIDE);
 }
 
 /// A hit of `damage` against PointArmor `point_armor`, from no particular direction.

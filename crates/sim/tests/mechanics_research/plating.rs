@@ -81,3 +81,16 @@ fn vehicle_plating_1_raises_a_twister_to_2_and_a_raptor_to_2_and_2() {
     assert_eq!(armor(&t, twister), Armor { point: 2.0 });
     assert_eq!(armor(&t, raptor), Armor { point: 2.0 });
 }
+
+/// Vehicle Plating 1 raises an Artillery Rig by 1 PointArmor (`factions/gdo/units/artillery_rig.md > Placeholder
+/// stats`, Upgrades per level), 2 to 3.
+#[test]
+fn vehicle_plating_1_raises_an_artillery_rig_from_2_to_3() {
+    let mut t = started(gdo());
+    let rig = spawn(&mut t, ObjectKind::ArtilleryRig, P1, SpawnAt::Point(RAPTOR_AT));
+    assert_eq!(armor(&t, rig), Armor { point: 2.0 });
+    let now = t.sim().tick() + 1;
+    t.grant_at(now, P1, VP1);
+    run_checked(&mut t, now);
+    assert_eq!(armor(&t, rig), Armor { point: 3.0 });
+}

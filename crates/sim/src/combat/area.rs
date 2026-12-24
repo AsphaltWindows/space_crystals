@@ -254,7 +254,7 @@ fn in_triangle(a: Vec2, b: Vec2, r: f32) -> f32 {
 /// - its **effective armor**: `FullArmor × a / A`, its FullArmor from its area `A` ([`full_armor`]), which is its
 ///   PointArmor × `a` / [`LIGHT_INFANTRY_AREA`], in place of the PointArmor of a single-target hit;
 /// - its **directional zone**, from the angle from the unit's centre to the blast's centre (`> DirectionalArmor`, for
-///   an object with DirectionalArmor; a blast right on its centre counts as from the front, as a single-target shot
+///   an object with DirectionalArmor; a blast right on its centre counts as side-on, as a single-target shot
 ///   from on top of it does: `super::directional_multiplier`);
 /// - its **minimum**: `MinimumDamage × a / A` (`> MinimumDamage > AoE`).
 pub(super) fn strike(blast: &Blast, targets: &Targets, hits: &mut Vec<Hit>) {

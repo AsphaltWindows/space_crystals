@@ -58,7 +58,7 @@ fn an_attack_given_while_it_deploys_runs_once_deployed() {
         (DEPLOYED, Some(attack)),
         "its held order first"
     );
-    t.run(160);
+    t.run(100);
     let blasts = blasts_by(&t, UNIT);
     assert_eq!(blasts.len(), 1, "{blasts:?}");
     assert!(

@@ -66,7 +66,7 @@ fn p1_order(kind: OrderKind, queue: bool) -> PlayerCommand {
 }
 
 /// Player 1 plays the GDO with a Deployment Center, a Factory, Advanced Mechanics and a Generator, and gets by a debug
-/// command the Rig's 250 Space Crystals and 5 Supplies (set over the GDO's starting 1); player 2
+/// command the Rig's 350 Space Crystals and 5 Supplies (set over the GDO's starting 1); player 2
 /// plays the Cults. At tick 1 the Factory queues the Rig, which comes out at [`OUT`] and drives to the rally point. At
 /// [`DRIVE`] it drives to [`DEPLOY_AT`] and deploys there (Shift); at [`HOLD_ATTACK`] and [`SHIFT_MOVE`], while it
 /// deploys, it is given an Attack on the first Militant and a Shift-Move. Deployed, the Shift-Move is dropped
@@ -96,7 +96,7 @@ pub(crate) fn gdo_artillery() -> Game {
         .spawn(PK, Some(P1), SpawnAt::Point(Vec2::new(1520.0, 608.0)));
     let bank = p1(Command::Debug(DebugCommand::SetResources {
         player: P1,
-        crystals: 250,
+        crystals: 350,
         supplies: 5,
         alloys: 0,
         essence: 0,
@@ -156,8 +156,8 @@ pub(crate) fn gdo_artillery() -> Game {
             if tick == HOLD_ATTACK {
                 let rig = sim.object(RIG).expect("on the map");
                 assert!(
-                    sc_sim::vehicle_deploy::is_deploying(rig),
-                    "deploying as the Attack comes"
+                    sc_sim::vehicle_deploy::is_deploying(rig) || rig.kind == ObjectKind::ArtilleryRigDeployed,
+                    "deploying or deployed as the Attack comes"
                 );
             }
             if (HOLD_ATTACK..UNDEPLOY).contains(&tick) {
@@ -167,9 +167,8 @@ pub(crate) fn gdo_artillery() -> Game {
                 );
             }
         },
-        // As the game plays: it deployed in tick 1416, its deploy started as its Move ended in 1320;
-        // its six shells, 208 frames apart, killed the first Militant (the Attack) and then the third, which it picked
-        // by itself; the second, out of the Peacekeeper's sight of 7 grid units, it never fired at.
+        // As the game plays: it deploys before the Attack comes; its four shells, 128 frames apart, kill the first
+        // Militant (the Attack) and the other two, which its sight of 8 grid units and the blast's 96 su reach.
         expect: |sim| {
             let rig = sim.object(RIG).expect("the Rig stands");
             assert_eq!(rig.kind, ObjectKind::ArtilleryRig, "undeployed");
@@ -182,7 +181,7 @@ pub(crate) fn gdo_artillery() -> Game {
                 .into_iter()
                 .filter(|&n| sim.object(ObjectId(n)).is_some())
                 .collect();
-            assert_eq!(alive, [7], "the second Militant, out of sight");
+            assert_eq!(alive, Vec::<u32>::new(), "all three Militants fall");
             LOG.with_borrow(|log| {
                 let deployed = log.kinds[0].0;
                 assert_eq!(
@@ -193,14 +192,15 @@ pub(crate) fn gdo_artillery() -> Game {
                     ]
                 );
                 assert!(deployed < HOLD_ATTACK + 96, "deploying as the Attack came: {deployed}");
-                assert_eq!(log.dropped, [(deployed, OrderKind::Move(Target::Point(point(20, 3))))]);
-                assert_eq!(log.blasts.len(), 6, "{:?}", log.blasts);
+                // Deployed already when the Shift-Move comes, the gate refuses it: nothing is held to drop.
+                assert!(log.dropped.is_empty(), "{:?}", log.dropped);
+                assert_eq!(log.blasts.len(), 4, "{:?}", log.blasts);
                 assert!(
-                    log.blasts.windows(2).all(|pair| pair[1] - pair[0] == 208),
+                    log.blasts.windows(2).all(|pair| pair[1] - pair[0] == 128),
                     "{:?}",
                     log.blasts
                 );
-                assert!(deployed < log.blasts[0] && log.blasts[5] < UNDEPLOY, "{:?}", log.blasts);
+                assert!(deployed < log.blasts[0] && log.blasts[3] < UNDEPLOY, "{:?}", log.blasts);
                 assert!(
                     log.hits.iter().all(|&(_, target)| MILITANTS.contains(&target.0)),
                     "{:?}",

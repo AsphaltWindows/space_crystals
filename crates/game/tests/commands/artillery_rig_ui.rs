@@ -331,12 +331,12 @@ fn resources(app: &App) -> (u32, u32) {
     (player.crystals, player.supplies)
 }
 
-/// The Factory's cost is 250 Space Crystals and 5 Supplies, and R is greyed with fewer than 5 Supplies
+/// The Factory's cost is 350 Space Crystals and 5 Supplies, and R is greyed with fewer than 5 Supplies
 /// (`factions/gdo/units/artillery_rig.md > Placeholder stats`): with Advanced Mechanics and 4 Supplies, the Factory's
 /// R, `ARG`, is greyed, says `Not enough Supplies` when pressed and sends nothing. With 5 it trains: R sends the Train,
-/// which takes 250 Space Crystals and the 5 Supplies, and R is greyed again; X cancels it, refunding both.
+/// which takes 350 Space Crystals and the 5 Supplies, and R is greyed again; X cancels it, refunding both.
 #[test]
-fn the_factorys_r_trains_an_artillery_rig_for_250_crystals_and_5_supplies() {
+fn the_factorys_r_trains_an_artillery_rig_for_350_crystals_and_5_supplies() {
     use ButtonLook::{Common, Disabled};
     let mut app = works_game(4);
     click(&mut app, FACTORY_AT, &[]);
@@ -353,7 +353,7 @@ fn the_factorys_r_trains_an_artillery_rig_for_250_crystals_and_5_supplies() {
     let sent = ProductionCommand::Train(MOBILE);
     assert_eq!(productions(&app), [(P1, vec![FACTORY], sent)]);
     updates(&mut app, 2);
-    assert_eq!(resources(&app), (750, 0), "250 Space Crystals and 5 Supplies");
+    assert_eq!(resources(&app), (650, 0), "350 Space Crystals and 5 Supplies");
     assert_eq!(production_of(&app, FACTORY).queue.len(), 1);
     assert_eq!(command(&mut app, r()), Some((train, Disabled, "ARG")));
 

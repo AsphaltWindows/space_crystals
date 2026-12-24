@@ -1,5 +1,5 @@
 //! The GDO's weapons following their lines with the real data (`factions/gdo/structures/arsenal.md > Research` and
-//! `factions/gdo/structures/arsenal.md > Costs`: Missile Weapons +4 on the Rocketman's total, Barrel Weapons +30 on
+//! `factions/gdo/structures/arsenal.md > Costs`: Missile Weapons +4 on the Rocketman's total, Barrel Weapons +50 on
 //! the Artillery Rig's and +1 on the Twister's machine gun; `systems/combat.md > AoEDamage`: the bonus raises an area
 //! weapon's total).
 
@@ -140,18 +140,33 @@ const BUNKER: ObjectKind = ObjectKind::Bunker;
 const BW1: Tech = Tech::BarrelWeaponsL1;
 
 /// The Artillery Rig's total (`defs/gdo/units/artillery_rig.rs`) and its level's bonus.
-const RIG_TOTAL: f32 = 300.0;
-const RIG_BONUS: f32 = 30.0;
+const RIG_TOTAL: f32 = 750.0;
+const RIG_BONUS: f32 = 50.0;
 
-/// The Artillery Rig's area total rises by 30 at Barrel Weapons 1 (300 to 330).
+/// The Artillery Rig's area total rises by 50 at Barrel Weapons 1 (750 to 800).
 #[test]
-fn the_artillery_rigs_area_total_rises_by_30() {
+fn the_artillery_rigs_area_total_rises_by_50() {
     let (mut t, arsenal) = powered(0);
     let rig = spawn(&mut t, RIG, P1, FROM);
     let before = shot(&mut t, rig, RECRUIT, TO, attack);
     research_level(&mut t, arsenal, BW1);
     let after = shot(&mut t, rig, RECRUIT, TO, attack);
     assert_total_rose(before, after, RIG_TOTAL, RIG_TOTAL + RIG_BONUS, "the Rig's shells");
+}
+
+/// At Barrel Weapons 3 the Artillery Rig's shell does 900 in all (`factions/gdo/units/artillery_rig.md > Placeholder
+/// stats`, Upgrades per level: 750 + 3 × 50).
+#[test]
+fn barrel_weapons_3_makes_the_artillery_rigs_shell_900() {
+    let (mut t, _arsenal) = powered(0);
+    let rig = spawn(&mut t, RIG, P1, FROM);
+    assert_eq!(weapon_damage(t.sim(), rig), RIG_TOTAL);
+    let now = t.sim().tick() + 1;
+    for tech in [BW1, Tech::BarrelWeaponsL2, Tech::BarrelWeaponsL3] {
+        t.grant_at(now, P1, tech);
+    }
+    run_checked(&mut t, now);
+    assert_eq!(weapon_damage(t.sim(), rig), 900.0);
 }
 
 /// One volley of the Twister's weapons and the Drone Operator's, on row `row` of the map: the hit of the machine gun

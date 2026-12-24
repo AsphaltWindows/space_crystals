@@ -20,14 +20,20 @@ fn a_friend_goes_round_the_deployed_rig() {
     assert!(t.pos(pk.0).distance(goal) < 8.0, "round it: {}", t.pos(pk.0));
 }
 
-/// A corridor one tile wide between mountains, the Rig in it: tile row 4, the Rig (1) at tile (10, 4), facing east
-/// along it, and player 1's Peacekeeper (2) at tile (5, 4), west of it.
+/// A corridor two tiles wide between mountains, which the Rig fills (120 su across, 4 su to spare a side): tile rows 4
+/// and 5, the Rig (1) in the middle of it at tile column 10, facing east along it, and player 1's Peacekeeper (2) at
+/// tile (5, 4), west of it.
 fn corridor() -> TestSim {
     let wall = "M".repeat(20);
-    let rows = [&wall, &wall, &wall, &wall, &".".repeat(20), &wall, &wall, &wall, &wall];
+    let open = ".".repeat(20);
+    let rows = [&wall, &wall, &wall, &wall, &open, &open, &wall, &wall, &wall];
     let map = rows.map(|row| row.as_str()).join("\n");
     let mut t = ScenarioBuilder::new(&map)
-        .spawn(RIG, Some(P1), SpawnAt::Point(TilePos::new(10, 4).center()))
+        .spawn(
+            RIG,
+            Some(P1),
+            SpawnAt::Point(TilePos::new(10, 5).corner() + Vec2::new(32.0, 0.0)),
+        )
         .spawn(PK, Some(P1), SpawnAt::Point(TilePos::new(5, 4).center()))
         .start();
     t.without_auto_targeting();
@@ -35,9 +41,9 @@ fn corridor() -> TestSim {
     t
 }
 
-/// Nothing pushes it: in a corridor that the Rig fills, a friendly Peacekeeper sent past it, east, comes up against it,
-/// and the Rig neither steps aside nor is pushed, deploying (it has an order) or deployed (it can't move); the
-/// Peacekeeper stays on its side.
+/// Nothing pushes it: in a two-tile corridor that the Rig fills, a friendly Peacekeeper sent past it, east, comes up
+/// against it, and the Rig neither steps aside nor is pushed, deploying (it has an order) or deployed (it can't
+/// move); the Peacekeeper stays on its side.
 #[test]
 fn nothing_pushes_a_deploying_or_deployed_rig() {
     let pk = id(2);

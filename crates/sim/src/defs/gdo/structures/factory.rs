@@ -76,7 +76,7 @@ mod tests {
     /// The placeholder stat block, ABAC, and its TechPrerequisite: a Barracks. Its Deployment Center entry, 250 Space
     /// Crystals and 960 frames, is live. It constructs nothing, and produces as the Barracks does, out of side
     /// B: the Raptor for 175 Space Crystals in 480 frames, then the Twister for 150 and 1 Supply in 480, each with no
-    /// prerequisite of its own, then the Prospector for 300 and 8 Supplies in 960 and the Artillery Rig for 250 and 5
+    /// prerequisite of its own, then the Prospector for 300 and 8 Supplies in 960 and the Artillery Rig for 350 and 5
     /// Supplies in 960, both behind Advanced Mechanics; with a default rally point 3 grid units out.
     #[test]
     fn the_factory_follows_the_design() {
@@ -107,7 +107,7 @@ mod tests {
         };
         let rig = Recipe {
             requires: &[ObjectKind::AdvancedMechanics],
-            ..recipe(ObjectKind::ArtilleryRig, 250, 960, 5)
+            ..recipe(ObjectKind::ArtilleryRig, 350, 960, 5)
         };
         assert_eq!(RECIPE, recipe(ObjectKind::Factory, 250, 960, 0));
         let dc = ObjectKind::DeploymentCenter.def().structure.as_ref().unwrap();
