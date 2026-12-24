@@ -1,5 +1,7 @@
 # 0012 — Player colours: player 2 a deeper red, player 1's blue kept
 
+> **Replaced by 0013** (the user changed the choice minutes later: the approved blue and red for both). Don't act on this entry.
+
 - **Date**: 2026-12-23T20:08:20-05:00
 - **Kind**: request
 - **Assets**: every unit and building (TeamColor, TeamColorGlow)
