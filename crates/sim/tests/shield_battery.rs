@@ -1,11 +1,13 @@
 //! The Shield Battery (`factions/colonists/units/shield_battery.md`): the Heavy Portal trains it for 150 Space Crystals
-//! over 480 frames once a Fusion Core and a Structural Analyzer stand; its energy, its Overcharge, its Regeneration
+//! over 640 frames once a Fusion Core and a Structural Analyzer stand; its energy, its Overcharge, its Regeneration
 //! Field (a passive aura) and its Stasis Shield, with the real def.
 //!
 //! Player 1 is the Colonists, player 2 the Cults. Units are spawned directly.
 //!
+//! `numbers`: the design's checks of its size, movement, sight, Overcharge, Stasis Shield and Field.
 //! `queued`: both casts Shift-queued behind a Move, cast at their turn, or dropped then, nothing paid.
 
+mod numbers;
 mod queued;
 
 use sc_sim::defs::OnUnitEffect;
@@ -97,10 +99,10 @@ fn portal(core: bool, analyzer: bool) -> TestSim {
     t
 }
 
-/// W trains a Shield Battery for 150 Space Crystals in 480 frames, with a Fusion Core and a Structural Analyzer
+/// W trains a Shield Battery for 150 Space Crystals in 640 frames, with a Fusion Core and a Structural Analyzer
 /// standing; with only one of them the order is refused.
 #[test]
-fn the_heavy_portal_trains_it_for_150_crystals_in_960_frames_needing_a_fusion_core_and_a_structural_analyzer() {
+fn the_heavy_portal_trains_it_for_150_crystals_in_640_frames_needing_a_fusion_core_and_a_structural_analyzer() {
     let train = || production(1, ProductionCommand::Train(ShieldBattery));
     assert_eq!(
         validate(&portal(true, false), train()),
@@ -118,9 +120,9 @@ fn the_heavy_portal_trains_it_for_150_crystals_in_960_frames_needing_a_fusion_co
     let start = t.sim().tick();
     assert_eq!(crystals(&t), before - 150);
     let count = |t: &TestSim| t.sim().objects().filter(|o| o.kind == ShieldBattery).count();
-    t.run_until(start + 940);
+    t.run_until(start + 620);
     assert_eq!(count(&t), 0, "not yet");
-    t.run_until(start + 1000);
+    t.run_until(start + 660);
     assert_eq!(count(&t), 1);
 }
 
@@ -160,17 +162,18 @@ fn cast(spell: OnUnitEffect, target: ObjectId) -> Command {
 fn a_shield_battery_has_the_designs_stats_and_energy() {
     let mut t = game().start();
     let o = t.sim().object(BATTERY).unwrap();
-    assert_eq!((o.max_hp(), o.max_shields()), (Some(200.0), Some(150.0)));
+    assert_eq!((o.max_hp(), o.max_shields()), (Some(150.0), Some(20.0)));
     assert_eq!(energy::of(o), Some((50.0, 200.0)));
     t.run(TICKS_PER_SECOND * 20);
     let gained = energy_of(&t, BATTERY) - 50.0;
     assert!((gained - 15.0).abs() < 0.5, "{gained}");
 }
 
-/// Overcharge on an own unit in range costs 50 and gives +50 MaxShields and Shields for 640 frames, then they drop back.
+/// Overcharge on an own unit in range costs 50 and gives +30 MaxShields and Shields for 800 frames, then they
+/// drop back.
 #[test]
-fn an_overcharge_gives_50_shields_for_640_frames_for_50_energy() {
-    assert_eq!(overcharge::longest(), 640);
+fn an_overcharge_gives_30_shields_for_800_frames_for_50_energy() {
+    assert_eq!(overcharge::longest(), 800);
     let mut t = game().start();
     t.without_auto_targeting();
     t.step().step();
@@ -178,12 +181,12 @@ fn an_overcharge_gives_50_shields_for_640_frames_for_50_energy() {
     assert_eq!(validate(&t, cast(OnUnitEffect::Overcharge, NEAR)), Ok(()));
     t.at(3, P1, cast(OnUnitEffect::Overcharge, NEAR));
     t.run_until(5);
-    assert_eq!((max_shields(&t, NEAR), shields(&t, NEAR)), (base + 50.0, base + 50.0));
+    assert_eq!((max_shields(&t, NEAR), shields(&t, NEAR)), (base + 30.0, base + 30.0));
     let spent = 50.0 + 0.75 * 5.0 / TICKS_PER_SECOND as f32 - energy_of(&t, BATTERY);
     assert!((spent - 50.0).abs() < 0.5, "{spent}");
-    t.run_until(3 + 620);
-    assert_eq!(max_shields(&t, NEAR), base + 50.0, "still raised");
-    t.run_until(3 + 660);
+    t.run_until(3 + 780);
+    assert_eq!(max_shields(&t, NEAR), base + 30.0, "still raised");
+    t.run_until(3 + 820);
     assert_eq!((max_shields(&t, NEAR), shields(&t, NEAR)), (base, base));
     assert_eq!(
         validate(&t, cast(OnUnitEffect::Overcharge, ENEMY)).err(),
@@ -202,7 +205,7 @@ fn an_overcharge_out_of_range_drives_into_range_and_casts() {
     t.run_until(4);
     assert_eq!(max_shields(&t, FAR), 15.0, "not yet");
     t.run_until(3 + TICKS_PER_SECOND * 10);
-    assert_eq!(max_shields(&t, FAR), 65.0, "cast on arrival");
+    assert_eq!(max_shields(&t, FAR), 45.0, "cast on arrival");
     let at = t.sim().object(BATTERY).unwrap().pos;
     assert!(at.x > start.x + 3.0 * GU, "it drove east: {start} to {at}");
     assert!(
@@ -252,10 +255,10 @@ fn the_field_adds_2_shields_a_second_round_it_for_nothing() {
     assert!((gained - 0.75).abs() < 0.2, "its regeneration alone: {gained}");
 }
 
-/// Stasis on an enemy unit: 100 energy, 256 frames. Refused on a building and on a unit already in stasis, nothing
+/// Stasis on an enemy unit: 100 energy, 480 frames. Refused on a building and on a unit already in stasis, nothing
 /// spent.
 #[test]
-fn a_stasis_shield_holds_an_enemy_for_256_frames_never_a_building_nor_a_held_unit() {
+fn a_stasis_shield_holds_an_enemy_for_480_frames_never_a_building_nor_a_held_unit() {
     let mut t = game().start();
     t.grant_at(1, P1, sc_sim::Tech::StasisShield);
     t.without_auto_targeting();
@@ -276,8 +279,8 @@ fn a_stasis_shield_holds_an_enemy_for_256_frames_never_a_building_nor_a_held_uni
         validate(&t, cast(OnUnitEffect::Stasis, ENEMY)).err(),
         Some(Reject::TargetInStasis)
     );
-    t.run_until(2201 + 240);
+    t.run_until(2201 + 460);
     assert!(stasis::holds(t.sim().object(ENEMY).unwrap()), "still held");
-    t.run_until(2201 + 270);
+    t.run_until(2201 + 500);
     assert!(!stasis::holds(t.sim().object(ENEMY).unwrap()), "released");
 }

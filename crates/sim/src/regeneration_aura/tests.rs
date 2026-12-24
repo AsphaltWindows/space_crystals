@@ -20,9 +20,9 @@ const P2: PlayerId = PlayerId(2);
 const BATTERY: ObjectId = ObjectId(1);
 /// Player 1's Lancer 200 su from the Battery.
 const NEAR: ObjectId = ObjectId(2);
-/// Player 1's Lancer 319 su from the Battery, the field's radius 320.
+/// Player 1's Lancer 447 su from the Battery, the field's radius 448.
 const EDGE_IN: ObjectId = ObjectId(3);
-/// Player 1's Lancer 321 su from the Battery.
+/// Player 1's Lancer 449 su from the Battery.
 const EDGE_OUT: ObjectId = ObjectId(4);
 /// Player 2's Lancer 200 su from the Battery.
 const ENEMY: ObjectId = ObjectId(5);
@@ -42,8 +42,8 @@ fn game(two: bool) -> TestSim {
         .faction(P2, Faction::Colonists)
         .spawn(ObjectKind::ShieldBattery, Some(P1), at(0.0, 0.0))
         .spawn(ObjectKind::Lancer, Some(P1), at(200.0, 0.0))
-        .spawn(ObjectKind::Lancer, Some(P1), at(0.0, 319.0))
-        .spawn(ObjectKind::Lancer, Some(P1), at(0.0, -321.0))
+        .spawn(ObjectKind::Lancer, Some(P1), at(0.0, 447.0))
+        .spawn(ObjectKind::Lancer, Some(P1), at(0.0, -449.0))
         .spawn(ObjectKind::Lancer, Some(P2), at(-200.0, 0.0))
         .spawn(ObjectKind::Beacon, Some(P1), SpawnAt::Tile(TilePos::new(15, 12)))
         .spawn(ObjectKind::Talon, Some(P1), at(0.0, 0.0));
@@ -93,12 +93,12 @@ fn distance(t: &TestSim, id: ObjectId) -> f32 {
         .distance(t.sim().object(id).unwrap().pos)
 }
 
-/// `factions/colonists/units/shield_battery.md > Regeneration Field`'s case: a damaged own Lancer within 5 grid units
+/// `factions/colonists/units/shield_battery.md > Regeneration Field`'s case: a damaged own Lancer within 7 grid units
 /// regains its Shields at 6 a second, one just inside too, edge included; one just outside at 4, as an enemy's within.
 #[test]
 fn an_own_unit_within_regains_6_a_second_one_outside_or_an_enemy_s_4() {
     let mut t = game(false);
-    assert_eq!((distance(&t, EDGE_IN), distance(&t, EDGE_OUT)), (319.0, 321.0));
+    assert_eq!((distance(&t, EDGE_IN), distance(&t, EDGE_OUT)), (447.0, 449.0));
     let gained = gains(&mut t, &[NEAR, EDGE_IN, EDGE_OUT, ENEMY], TICKS_PER_SECOND);
     assert_eq!(
         gained,

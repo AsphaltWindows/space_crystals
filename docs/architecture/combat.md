@@ -270,7 +270,8 @@ ticks spent in it. Hashed and serialized like all state.
   sequence in phase 5e, on the map or from inside a building, and casts no ability (`suppress::may_cast`): every cast's
   gate refuses it, `Reject::Suppressed`, where it judges the cast's cooldown and energy, at the press, or at a queued
   step's turn, which drops it (`OrderDropped`, nothing paid). As it lands (`buffs::give`, `suppress::lands`) a Shroud
-  channelled ends, its order gone and its cloud lingering; a toggle on, a Refract and timed effects run on. It moves,
+  channelled ends, its order gone and its cloud lingering, but an illusion's mirror of its parent's Shroud is no channel
+  and runs on; a toggle on, a Refract and timed effects run on. It moves,
   takes its orders and builds as ever; a Rocketman's Target Lock goes on counting and stays locked, and its first
   missile's sequence starts after the status.
   **Placeholder (not in the design)**, an attack under way as it lands: its aim is cancelled, and a Firing, a Cooldown

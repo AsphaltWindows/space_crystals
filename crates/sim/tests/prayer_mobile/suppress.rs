@@ -570,3 +570,65 @@ fn a_suppressed_illusion_still_mirrors_its_unsuppressed_parent_s_shroud() {
         assert!(stands(&t, n), "{n:?} stands channelling");
     }
 }
+
+/// Suppress ends no illusion's mirror (`factions/cults/units/prayer_mobile.md > Abilities`, Suppress's edge cases): the
+/// Disciple (2) channels Shroud first, with its four illusions (3–6) standing channelling as it does; Suppress takes
+/// the west illusion alone, which goes on mirroring after the 4 s of the status and for as long as the Disciple
+/// channels, and the Disciple's own Stop ends them all.
+#[test]
+fn suppress_leaves_an_illusions_running_mirror_of_its_parent_s_shroud() {
+    let mut t = vehicle(Faction::Cults, |b| {
+        b.spawn(
+            ObjectKind::Disciple,
+            Some(P1),
+            SpawnAt::Point(off_its_facing(0.0, 350.0)),
+        )
+    });
+    t.without_auto_targeting();
+    let (pm, disciple) = (id(1), id(2));
+    charge(&mut t, pm, 100);
+    let mirage = t.sim().tick() + 1;
+    t.at(
+        mirage,
+        P1,
+        Command::Ability {
+            units: vec![disciple],
+            ability: sc_sim::Ability::Mirage,
+        },
+    );
+    t.run_until(mirage + 1);
+    let illusions: Vec<ObjectId> = (t.sim().objects())
+        .filter(|o| o.illusion_of == Some(disciple))
+        .map(|o| o.id)
+        .collect();
+    assert_eq!(illusions.len(), 4, "four illusions");
+    let at = |n: ObjectId| t.sim().object(n).expect("on the map").pos;
+    let west = *illusions
+        .iter()
+        .find(|&&n| at(n).x < at(disciple).x)
+        .expect("one to the west");
+    let stands = |t: &TestSim, n: ObjectId| t.sim().object(n).is_some_and(sc_sim::shroud::stands_channelling);
+    let channel = t.sim().tick() + 1;
+    t.at(channel, P1, shroud(disciple));
+    t.run_until(channel + 2);
+    for n in illusions.iter().copied().chain([disciple]) {
+        assert!(stands(&t, n), "{n:?} stands channelling before Suppress");
+    }
+    let c = cast_now(&mut t, pm, SUPPRESS);
+    assert_eq!(
+        buffs(&t, west),
+        buff(SUPPRESS, c, SUPPRESS_TICKS),
+        "the west illusion alone"
+    );
+    t.run_until(c + 2);
+    assert!(stands(&t, west), "its mirror runs on as Suppress lands");
+    t.run_until(c + SUPPRESS_TICKS + 8);
+    for n in illusions.iter().copied().chain([disciple]) {
+        assert!(stands(&t, n), "{n:?} still stands channelling after the status");
+    }
+    let stop = t.sim().tick() + 1;
+    t.order_at(stop, P1, &[disciple], OrderKind::Stop, false);
+    t.run_until(stop + 4);
+    assert!(!stands(&t, disciple), "the Disciple stopped");
+    assert!(!stands(&t, west), "its mirror ends with the parent's channel");
+}

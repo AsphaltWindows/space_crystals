@@ -64,7 +64,7 @@ fn a_unit_in_stasis_shows_a_shell_to_whoever_sees_it() {
     assert_eq!(shells(&t, P1), 1, "the caster's side");
     assert_eq!(shells(&t, P2), 1, "the held unit's own");
     assert_eq!(shells(&t, PlayerId(3)), 0, "hidden by the fog");
-    t.run_until(t.sim().tick() + 400);
+    t.run_until(t.sim().tick() + 520);
     assert_eq!(shells(&t, P1), 0, "stasis over");
 }
 
@@ -91,6 +91,6 @@ fn a_field_that_gives_shows_a_ring_of_its_radius() {
     ability(&mut t, Ability::CastOn { spell, target });
     assert!(sc_sim::stasis::holds(t.sim().object(target).unwrap()));
     assert!(rings(&t, P1).is_empty(), "held");
-    t.run_until(t.sim().tick() + 400);
+    t.run_until(t.sim().tick() + 520);
     assert_eq!(rings(&t, P1).len(), 1, "released");
 }

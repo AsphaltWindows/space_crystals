@@ -42,7 +42,8 @@
 //!   with a `SimEvent::OrderDropped` (`Sim::step_casts`, `Sim::step_throws`, `orders::shroud`, `Sim::step_mirage`).
 //! - **A channel ends** as it lands ([`lands`], from `crate::buffs::give`): a Disciple's Shroud, its current order,
 //!   ends as a Mirage's cast ends it: its cloud lingers (`crate::shroud`), and the orders queued behind it go on from
-//!   the tick's phase 5a.
+//!   the tick's phase 5a. An illusion's mirror of its parent's Shroud is no channel of its own, so it never ends one
+//!   (`factions/cults/units/prayer_mobile.md > Abilities`, Suppress): it mirrors for as long as its parent channels.
 //! - **What it doesn't stop** (`factions/cults/units/prayer_mobile.md > Abilities`, Suppress: of the effects already
 //!   running, only a channel ends): a drain toggle on stays on, and one switches off (`crate::patches`); a Target Lock
 //!   is kept (above); a Refract, the timed effects on it and an anchor in flight run on. A mode is no cast
@@ -84,10 +85,11 @@ pub fn may_cast(o: &Object) -> Result<(), Reject> {
 }
 
 /// Suppress lands on `o` (module docs, a channel ends): a Shroud channel under way, its current order
-/// (`crate::shroud::stands_channelling`), ends, as a Mirage's cast ends it (`Sim::cast_mirage`). Nothing else it has
-/// running ends.
+/// (`crate::shroud::stands_channelling`), ends, as a Mirage's cast ends it (`Sim::cast_mirage`). An illusion's mirror
+/// of its parent's channel is not a channel, so it goes on. Nothing else it has running ends.
 pub(crate) fn lands(o: &mut Object) {
     if crate::shroud::stands_channelling(o)
+        && !crate::mirage::is_illusion(o)
         && let Some(orders) = &mut o.orders
     {
         orders.current = None;

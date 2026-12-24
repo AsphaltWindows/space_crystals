@@ -18,14 +18,14 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
     name: "Shield Battery",
     faction: Some(Faction::Colonists),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 64.0, h: 48.0 },
+    footprint: Footprint::Silhouette { w: 96.0, h: 60.0 },
     selectable: true,
     destructible: true,
     groupable: false,
-    sight_range: 8.0,
-    max_hp: Some(200.0),
-    max_shields: Some(150.0),
-    armor: Armor { point: 2.0 },
+    sight_range: 6.0,
+    max_hp: Some(150.0),
+    max_shields: Some(20.0),
+    armor: Armor { point: 1.0 },
     // `factions/colonists/units/shield_battery.md`: Adaptive Plating
     // (`factions/colonists/structures/structural_analyzer.md > Research`).
     armor_upgrade: Some(ArmorUpgrade {
@@ -36,11 +36,11 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         base: UnitBase::TrackedVehicle,
         movement: MovementAttrs::SpeedTurnRadius {
-            track_width: 36.0,
-            acceleration: Some(per_sec2(76.8)),
-            deceleration: Some(per_sec2(256.0)),
-            max_speed: per_sec(64.0),
-            reverse_max_speed: per_sec(32.0),
+            track_width: 48.0,
+            acceleration: Some(per_sec2(160.0)),
+            deceleration: Some(per_sec2(320.0)),
+            max_speed: per_sec(160.0),
+            reverse_max_speed: per_sec(160.0),
         },
         rugged_terrain_defense_bonus: None,
         turret: None,
@@ -53,8 +53,8 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
                 cost: CastCost::Fixed(50.0),
                 range: Some(6.0),
                 targets: CastTargets::Own,
-                time: secs(20.0),
-                amount: 50.0,
+                time: secs(25.0),
+                amount: 30.0,
                 cooldown: secs(0.0),
                 bases: &[],
                 gate: None,
@@ -65,9 +65,9 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
             SpellDef::OnUnit(OnUnitDef {
                 effect: OnUnitEffect::Stasis,
                 cost: CastCost::Fixed(100.0),
-                range: Some(7.0),
+                range: Some(6.0),
                 targets: CastTargets::Any,
-                time: secs(8.0),
+                time: secs(15.0),
                 amount: 0.0,
                 cooldown: secs(0.0),
                 bases: &[],
@@ -78,7 +78,7 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
         ],
         // `> Regeneration Field`.
         regeneration_aura: Some(RegenAuraDef {
-            radius: 5.0,
+            radius: 7.0,
             bonus: 2.0,
             affects: TargetDomain::Ground,
         }),
@@ -98,7 +98,7 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::ShieldBattery,
     cost: 150,
-    frames: secs(30.0),
+    frames: secs(20.0),
     requires: &[ObjectKind::FusionCore, ObjectKind::StructuralAnalyzer],
     supplies: 0,
     flux: 0,
@@ -117,23 +117,23 @@ mod tests {
     fn the_shield_battery_follows_the_design() {
         let def = ObjectKind::ShieldBattery.def();
         assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
-        assert_eq!(def.silhouette(), Some(Vec2::new(64.0, 48.0)));
+        assert_eq!(def.silhouette(), Some(Vec2::new(96.0, 60.0)));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range, def.groupable),
-            (Some(200.0), Some(150.0), Armor { point: 2.0 }, 8.0, false)
+            (Some(150.0), Some(20.0), Armor { point: 1.0 }, 6.0, false)
         );
         let unit = def.unit.as_ref().unwrap();
         assert_eq!(
             (unit.base, unit.beacon_capacity_cost, unit.attack),
             (UnitBase::TrackedVehicle, Some(3), None)
         );
-        assert!((unit.movement.max_speed() - 2.0).abs() < 1e-4);
+        assert!((unit.movement.max_speed() - 5.0).abs() < 1e-4);
         assert_eq!(def.energy.unwrap().max, 200.0);
         assert_eq!(unit.spells.len(), 2, "Overcharge and the Stasis Shield");
         assert_eq!(
             unit.regeneration_aura,
             Some(RegenAuraDef {
-                radius: 5.0,
+                radius: 7.0,
                 bonus: 2.0,
                 affects: TargetDomain::Ground,
             })

@@ -143,3 +143,19 @@ fn it_costs_one_unit_control() {
     t.run_until(tick);
     assert_eq!(used(&t).zip(before).map(|(a, b)| a - b), Some(1));
 }
+
+/// Training a Bastion leaves the Cults' Unit Control total as it was (`factions/cults/overview.md > Unit Control`): the
+/// Recruit it consumes stops counting, and the Bastion counts 1 in its place.
+#[test]
+fn training_one_leaves_the_unit_control_total_unchanged() {
+    let used = |t: &TestSim| t.sim().army_cap(P1).map(|cap| cap.used);
+    let mut t = scene(1);
+    grease_pit(&mut t);
+    let before = used(&t);
+    assert!(before.is_some(), "the Cults count it");
+    let start = t.sim().tick() + 1;
+    t.at(start, P1, train());
+    t.run_until(start + BUILD);
+    assert_eq!(produced(&t).len(), 1, "the Bastion is out");
+    assert_eq!(used(&t), before);
+}
