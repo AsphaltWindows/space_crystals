@@ -11,6 +11,7 @@
 **Look** (user, 2026-12-24, for the Art Director; **look only**):
 - A **relatively compact** vehicle **on treads**: it forgoes the more energy-expensive hovercraft engine (unlike the Colonists' hover vehicles) so that its **power generation goes to its support role** (lore and look).
 - A **power generator** on board.
+- An **antenna-like fixture** that **emits the shield-reinforcing field** (user, 2026-12-24): the visible source of its Regeneration Field.
 - A **centralised 360° turret cabin**: the **driver** sits in it, with a view all round to use the vehicle's functions. One crew member (designer reading). It is a cabin, not a weapon turret: the Shield Battery has no attack, and its casts need no aim (CastArc 360°, below).
 
 ## Entity Type - Unit

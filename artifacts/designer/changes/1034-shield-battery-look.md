@@ -13,7 +13,9 @@ The user described the Shield Battery:
 Designer readings: it has one crew member; the cabin is not a weapon turret (no attack, and casts need no aim at CastArc 360°).
 
 ## Implementation impact
-Look only, for the Art Director. Whether the cabin visibly turns towards a cast's target is still to confirm. Assume look only, with no gameplay effect.
+Look only, for the Art Director. **Addendum** (user, after this entry was first written): it also has an **antenna-like fixture that emits the shield-reinforcing field**, the visible source of its Regeneration Field.
+
+Whether the cabin visibly turns towards a cast's target is still to confirm. Assume look only, with no gameplay effect.
 
 ## Verification
 None.

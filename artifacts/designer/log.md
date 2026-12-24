@@ -3449,3 +3449,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 1032: Bastion UC 1, build 15 s. Bastion pass done (upgrades at the end).
 - 2026-12-24 1033: Shield Battery lore.
 - 2026-12-24 1034: Shield Battery look.
+- 2026-12-24 Shield Battery antenna (1034 addendum).
