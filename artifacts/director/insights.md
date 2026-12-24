@@ -703,3 +703,11 @@
 - **Never draft into a watched channel** (2026-12-24): the Art Director's hook saw note 0014 while it still held
   `{{DATE}}` and `{{SHA}}` and processed it before TS1 merged. Draft notes, questions and briefs in the scratchpad;
   write them to `artifacts/director/art/notes/` or `questions/` only when final.
+- **Plan times** (2026-12-24): an agent's task output file can be made again (AL1's and VP1's were), so its birth
+  time isn't the launch. Take the launch from the worktree's birth (`stat -c %w .claude/worktrees/agent-<id>`) and the
+  hand-back from the agent's own commit (`git log -1 --format=%cd --date=format:%H:%M <sha>`).
+- **A wide vehicle exposes yielding limits** (RIG1, 2026-12-24): a test of a unit's exit that a small box passed failed
+  once the Rig grew to 184 × 120. When a unit's size changes, keep the scene's check (split it into an ignored fault
+  test if need be) rather than dropping it, and queue the fault.
+- **Hand-offs that only ask the contract to promise what the tool does** get a test that pins the promise, so a later
+  change can't drop it silently (`tools/render/tests/test_materials.py`, run alone in background Blender in seconds).
