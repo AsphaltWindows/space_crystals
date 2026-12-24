@@ -711,3 +711,10 @@
   test if need be) rather than dropping it, and queue the fault.
 - **Hand-offs that only ask the contract to promise what the tool does** get a test that pins the promise, so a later
   change can't drop it silently (`tools/render/tests/test_materials.py`, run alone in background Blender in seconds).
+- **Two build lanes** (2026-12-24, the user: "resume anything that's not blocked"): `$S/tools/lane.sh <cmd>` runs a
+  build in the first free lane (`build.lock`, else `build2.lock` while at least 8 GB is available), so two builds run
+  at once. New briefs use `briefs/_header_para2.txt` (the lane) in place of `_header_para.txt` (one lock). The
+  Director's gates keep `flock $S/build.lock`. If the system stops a build for memory, go back to one lane.
+- **Resuming stopped work that is far behind master**: round infantry's saved commit touched 96 files, 74 of them
+  changed on master in the week since. Build it afresh on master with the old commit as prior art (`git show <sha> --
+  <path>`), not as a rebase or a port.
