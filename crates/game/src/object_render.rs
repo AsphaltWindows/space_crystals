@@ -430,10 +430,12 @@ pub fn illusion_color(color: Color) -> Color {
     color.to_srgba().mix(&ILLUSION_TINT, 0.65).into()
 }
 
-/// Player colours, by player number: those of the editor's slots, whose players they are by default.
+/// Player colours, by player number: those of the editor's slots too, whose players they are by default. Players 1
+/// and 2 are the art direction's approved pair; 3 to 8 are placeholders (not in the design: the art direction hasn't
+/// chosen them).
 const PLAYER_COLORS: [Color; 8] = [
-    Color::srgb(0.30, 0.55, 1.00),
-    Color::srgb(1.00, 0.35, 0.30),
+    Color::srgb(0.19, 0.33, 0.80),
+    Color::srgb(0.80, 0.25, 0.19),
     Color::srgb(0.35, 0.85, 0.40),
     Color::srgb(1.00, 0.85, 0.25),
     Color::srgb(0.75, 0.45, 1.00),

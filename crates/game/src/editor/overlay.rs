@@ -20,7 +20,7 @@ use std::collections::BTreeSet;
 
 use bevy::prelude::*;
 use bevy::sprite_render::AlphaMode2d;
-use sc_sim::{SU_PER_GU, ScenarioProblem, SlotId, TilePos};
+use sc_sim::{PlayerId, SU_PER_GU, ScenarioProblem, SlotId, TilePos};
 
 pub use self::markers::{Ghost, SlotLabel};
 use self::shapes::{Overlay, near_map, tile_rect};
@@ -37,21 +37,11 @@ use crate::camera::{CameraZoom, ViewportInsets, clamp_center, viewport_rect, vis
 use crate::coords::{DrawLayer, drawn_bounds, drawn_position};
 use crate::front_end::{AppScreen, editing};
 use crate::hud::HUD_INSETS;
+use crate::object_render::player_color;
 use crate::platform::SurfaceSize;
 use crate::shapes::ColorMesh;
 use crate::{ClientMode, ClientSystems};
 
-/// Placeholder colours of player slots 1 to 8 (until the art is settled).
-pub const SLOT_COLORS: [Color; 8] = [
-    Color::srgb(0.30, 0.55, 1.00),
-    Color::srgb(1.00, 0.35, 0.30),
-    Color::srgb(0.35, 0.85, 0.40),
-    Color::srgb(1.00, 0.85, 0.25),
-    Color::srgb(0.75, 0.45, 1.00),
-    Color::srgb(0.30, 0.90, 0.90),
-    Color::srgb(1.00, 0.60, 0.20),
-    Color::srgb(1.00, 0.50, 0.80),
-];
 const BRUSH_FILL: Color = Color::srgba(1.0, 1.0, 1.0, 0.16);
 const BRUSH_EDGE: Color = Color::srgba(1.0, 1.0, 1.0, 0.85);
 /// The outline of what an edit changes in the locked part: the images of the edited tiles.
@@ -68,9 +58,9 @@ const LINE_PX: f32 = 2.0;
 /// The most ghosts at once: a placement and its images under a four-fold symmetry.
 const MAX_GHOSTS: usize = 4;
 
-/// A slot's colour.
+/// A slot's colour: its default player's.
 pub fn slot_color(slot: SlotId) -> Color {
-    SLOT_COLORS[usize::from(slot.0.max(1) - 1) % SLOT_COLORS.len()]
+    player_color(Some(PlayerId(slot.0)))
 }
 
 #[derive(Component)]
