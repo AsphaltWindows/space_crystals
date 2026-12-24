@@ -25,7 +25,7 @@ One part, `body` (a vehicle: 32 facings). The horns don't turn in play. It is ma
 - **Cab**: open, with a welded roll cage, covered by a blue cloth canopy stretched level over the cage and roped down at its four corners.
 - **Crew**: the driver (at the wheel) and the preacher (one arm raised) side by side under the cab canopy, in the Cults' clothing with player-colour head wraps and scarves.
 - **Rear tarp**: a blue cloth tarp lying low over the rear part of the box roof, lashed down at its corners.
-- **Horn cluster**, exactly as PM3g and the top view, built from the block-out `art/wip/scratch/prayer_mobile/horns_blockout.py` and mirrored exactly:
+- **Horn cluster** (the user, 2026-12-24: chipped off-white enamel, about 1.5 times larger, PM3g-H2c), exactly as PM3g and the top view otherwise, built from the block-out `art/wip/scratch/prayer_mobile/horns_blockout.py` and mirrored exactly:
   - one round bolted mount on the roof's centre line, just behind the cab canopy;
   - a post, and a crossbar across the roof;
   - three rectangular flared horns. The middle one sits on the mount and points straight forward; the outer two sit at the crossbar's ends, turned out 40° to either side.
