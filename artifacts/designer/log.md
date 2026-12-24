@@ -3452,3 +3452,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 Shield Battery antenna (1034 addendum).
 - 2026-12-24 1035: Shield Battery 96x60.
 - 2026-12-24 1036: Shield Battery treads 12, TW 48 (~191°/s). 1037: Q0340 answered from docs (A); 1032 verification corrected.
+- 2026-12-24 1038: Shield Battery movement. Q0341 noted.
