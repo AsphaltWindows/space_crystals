@@ -345,3 +345,5 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
   - limited-arc turret facing = hull facing + relative angle.
   These are built as task TS1, tested on the fixture tank and Raptor, then on the real Raptor and Lancer once handed off.
   The approved player pair (hand-off 0013) is in the game and the editor's slots (the editor now reads the game's table). The Director welcomes a balanced proposal for players 3–8 (six values in a hand-off), weighing the yellow and orange near the Raptor's hazard band; no hurry.
+
+- **Never leave two questions open at once** (2026-12-23). I asked for PM3d's approval and in the next message mentioned the Twister versions were ready. The user's "Lets do the last one" was about the Twister, and I recorded it as PM3d's approval: "No, 'last one' was not on prayer mobile, it was on the twister". I withdrew the record the same day. Until the open question is answered, don't name the next item, not even as "next". A bare answer ("the last one", "yes") counts only for the one question just asked; if two could be meant, ask.
