@@ -3442,3 +3442,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 1025: Bastion treads 30, TW 90 (~140°/s).
 - 2026-12-24 1026: Bastion 160x108, TW 78 (~109°/s).
 - 2026-12-24 1027: Bastion movement done.
+- 2026-12-24 1028: Bastion PA 2.
