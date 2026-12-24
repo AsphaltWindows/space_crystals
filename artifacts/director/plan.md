@@ -5436,5 +5436,6 @@ Last triaged: 0610.
 | 1043 **Overcharge: 25 s** (replaces 1042's 30 s) | **in progress** in **SN1** (triaged 2026-12-24 17:38); its Verification as a test | none |
 | 1044 **Stasis Shield: range 6** | **in progress** in **SN1** (triaged 2026-12-24 17:38); its Verification as a test (a target 6.5 GU off: it drives into range first) | none |
 | 1045 **Stasis Shield: 15 s** | **in progress** in **SN1** (triaged 2026-12-24 17:38); its Verification as a test | none |
+| 1046 **Regeneration Field: radius 7** | **in progress** in **SN1** (triaged 2026-12-24 17:39): radius 7 GU, +2 Shields per second kept; its Verification as a test (a Legionnaire 6.5 GU off regenerates at 6 per second) | none |
 | 0014 GDO Airfield and aircraft | **done** (audit 2026-12-12: M6-GH1 `0cf082c4`; `tests/airfield`). Was: queued (Later: air) | |
 | Q0315 | Re-planning on deviation: the tolerance (8 su) and the small/large boundary (2 GU, or terrain or a structure in the way): a proposal, as 0842 asked | no: ST2 proceeds on the proposal | **open** | answered by 0849 (the proposal, the boundary at 1 GU, 64 su; in **ST2**) |
