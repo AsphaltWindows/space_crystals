@@ -3406,3 +3406,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0994: Rig 500 HP (replaces 600).
 - 2026-12-24 0995: Rig sight 8, +50/+1 upgrades, Reinforced Barrels kept, 30 s.
 - 2026-12-24 0996: Rig turret 135, range/deploy kept, UC 6. Artillery Rig DONE.
+- 2026-12-24 0997: Q0336 point 1 A, tracked pathfinding approach accepted.
