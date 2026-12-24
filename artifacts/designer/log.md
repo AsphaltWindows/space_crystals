@@ -3415,3 +3415,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 1002: Tunnel paths 1 square T1, wider (TBD, ≤2) at T2 towards outer walls, single file.
 - 2026-12-24 1003: Q0338 D: vehicles scrape along obstacles, never back up.
 - 2026-12-24 1004: Q0337 1A 2B 3A.
+- 2026-12-24 1005: Q0337 point 2 changed to A (toggles off allowed); all as built.
