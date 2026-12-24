@@ -113,8 +113,8 @@ Ranges (placeholders below):
 - **Base damage 18** (user, 2026-12-24; a normal surge, using **10** charge; was 18.6 = 4 × 10^(2/3)): by the ^(2/3) rule (designer arithmetic) an empty-battery surge (5) about **11.3**; Amplify from full (100) about **83.6** (about 94.4 from 120 with High-Density Batteries).
 - **Upgrades per level** (designer placeholders, 2026-12-14): **+2 base damage** (Laser Weapons; a normal surge 18 → 20 / 22 / 24; factions/syndicate/structures/optics_lab.md > Research); +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +2) (Armored Chassis; both modes) (factions/syndicate/structures/forge.md > Research).
 - Range: **mobile 6 grid units**, **deployed (anti-air) 7 grid units** (user, 2026-12-24; was 8 in both modes; mobile briefly 5, raised to 6 because range is measured from its centre and its nose is 1 grid unit ahead of it, so 6 reaches about 5 past its nose; the Twister has 6); **attack cycle = surge interval, 1 s**: **Aim 0.125 s** (very short, user Q0201), **Firing 0.125 s, Cooldown 0.125 s, Reload 0.625 s** (designer's phase split, kept by the user, 2026-12-24; was written in frames at 16 fps).
-- **Deploy and undeploy: 48 frames** each.
+- **Deploy and undeploy: 1.5 s** each (user, 2026-12-24: shorter than the Artillery Rig's 3 s; was 48 frames at 16 fps, 3 s).
 - **Relay**: Battery to Prism = the deployed weapon's Range (**7 grid units**, user 2026-12-24, was 8; from the Battery's centre to the Prism's edge, as weapon Range); Prism-to-Prism link range 8 grid units (**9** with Precision Collimators, user 2026-12-14); an armed Prism's attack Range 6 grid units.
 - **Keys** (user, 2026-11-29; Q0209): **C: Relay** and **V: Stop Relaying** (label "Cancel"), on the deployed Battery's panel beside **F: Amplify**.
 - **Amplify** (hotkey **F**): pressing it **marks the next attack**: the next surge uses the entire battery (user, 2026-11-27). Usable mobile and deployed; not queueable.
-- Cost: Vehicle Assembly, 200 Space Crystals, 400 frames.
+- Cost: Vehicle Assembly, **250 Space Crystals, 25 s** (user, 2026-12-24; was 200 Space Crystals, 400 frames at 16 fps = 25 s).
