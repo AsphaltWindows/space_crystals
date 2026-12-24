@@ -337,3 +337,11 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 
 - **Painted heads at three-quarter angles** (the user, 2026-12-23, on GU-P3h and CL1ah): Codex tends to shift the respirator toward the far side, so the snout sits under the far eye and the near filter fills the face. Check that the snout is on the face's midline and the filters symmetric before showing a head repaint.
 - **Player colours (the user, 2026-12-23):** at first "I like the deep red but the lighter blue", then minutes later "Actually I like A for both". So player 1 is sRGB (0.19, 0.33, 0.80) and player 2 is (0.80, 0.25, 0.19), the colours every approval used. Handoff 0013 asks the client to use them (0012 is replaced). Previews keep using them.
+
+- **Director note 0013** (2026-12-24 UTC): hand-off 0011 accepted in full and in the contract:
+  - one ground shadow per unit, drawn as one union; the union covers every shadow in the layer, so two units' shadows don't darken each other either (say so in a hand-off if we'd rather keep separate units stacking);
+  - hull and turret each rendered with the other present as a hidden shadow caster (every turreted vehicle; bodies and pools have no casters);
+  - one muzzle per shot by a hash of unit and tick, in name order, not strictly in turn;
+  - limited-arc turret facing = hull facing + relative angle.
+  These are built as task TS1, tested on the fixture tank and Raptor, then on the real Raptor and Lancer once handed off.
+  The approved player pair (hand-off 0013) is in the game and the editor's slots (the editor now reads the game's table). The Director welcomes a balanced proposal for players 3–8 (six values in a hand-off), weighing the yellow and orange near the Raptor's hazard band; no hurry.
