@@ -3430,3 +3430,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 Laser Battery sight 7 kept (no entry; recorded in doc).
 - 2026-12-24 1017: Laser Battery base damage 18 (10 charge).
 - 2026-12-24 Laser Battery battery 100, 5/s, 1 s interval kept.
+- 2026-12-24 1018: Laser Battery turret 120°/s.
