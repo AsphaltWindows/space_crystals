@@ -126,7 +126,7 @@ impl Opening for Colonists {
 ///
 /// Three Agents on one crystal hatch, its saturation, and no more: as built, four or more whose patch lies to the side
 /// of the hatch can gridlock beside it for good, and the income stops (a known issue, `docs/playtest/m4.md > Known
-/// issues (from the M4 QA, not fixed yet)`). So this line keeps to three, as `tests/syndicate_soak.rs` does.
+/// issues and accepted behaviour`). So this line keeps to three, as `tests/syndicate_soak.rs` does.
 pub fn syndicate(sim: &Sim, player: PlayerId) -> Box<dyn Opening> {
     let mut line = Syndicate::new(BuildOrder::new(player).track(vec![Order::new(Hideout, Agent); AGENTS]))
         .after(OpticsLab, vec![Order::new(Hideout, Guard); GUARDS]);

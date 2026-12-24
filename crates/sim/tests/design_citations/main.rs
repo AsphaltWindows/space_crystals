@@ -380,8 +380,91 @@ fn names(heading: &str, cited: &str) -> bool {
         })
 }
 
-/// A report, not a gate: each cited section that isn't a heading of the file it cites, marked "nowhere" when its
-/// name isn't in the file at all (renamed, or gone), else named by a bold paragraph or in a line of the text.
+/// Whether `section` is nowhere in the cited file: no heading names it and its text isn't in the file at all (a
+/// section the design renamed or moved, or whose name quotes a stat).
+fn is_nowhere(cited_text: &str, section: &str) -> bool {
+    !headings(cited_text).iter().any(|heading| names(heading, section)) && !cited_text.contains(section)
+}
+
+/// Each cited section found nowhere in the file it cites, as `file:line: path > section`, and how many sections were
+/// checked.
+fn sections_nowhere(root: &Path) -> (Vec<String>, usize) {
+    let prefixes = Prefixes::of(root);
+    let mut files: BTreeMap<PathBuf, Option<String>> = BTreeMap::new();
+    let (mut bad, mut count) = (Vec::new(), 0);
+    for file in scanned_files(root) {
+        let text = fs::read_to_string(root.join(&file)).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
+        for cited in citations(&text, &prefixes) {
+            if !cited.path.ends_with(".md") {
+                continue;
+            }
+            let at = cited.base.join(&cited.path);
+            let Some(cited_text) = files.entry(at.clone()).or_insert_with(|| fs::read_to_string(&at).ok()) else {
+                continue;
+            };
+            for section in sections(&text, &cited) {
+                count += 1;
+                if is_nowhere(cited_text, &section) {
+                    bad.push(format!("{}:{}: {} > {section}", file.display(), cited.line, cited.path));
+                }
+            }
+        }
+    }
+    (bad, count)
+}
+
+/// The gate on cited sections: each names a heading of its file or is text in it. One found nowhere in the file was
+/// renamed or moved by the design (or quotes a stat in its name): cite the heading that holds it, or the file alone.
+#[test]
+fn cited_sections_are_found_in_their_file() {
+    let (bad, count) = sections_nowhere(&root());
+    assert!(
+        count > 500,
+        "only {count} cited sections found: is the scan looking in the right place?"
+    );
+    assert!(
+        bad.is_empty(),
+        "{} cited sections are nowhere in their file:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
+}
+
+/// The check on a text of its own: a heading, a heading with its value and a phrase in the text pass; a section the
+/// file never names is found nowhere, and the citation's own sections are read as the gate reads them.
+#[test]
+fn a_planted_section_found_nowhere_is_named() {
+    let design = "# Unit\n\n## MaxHP - 50\n\n### Sight\n\nThe **Riot Shield** stays up.\n";
+    let (factions, unit) = ("factions", "gdo/units/unit.md");
+    let text = format!("/// `{factions}/{unit} > MaxHP > Sight > Riot Shield > Sight - 5 grid units > Renamed`\n");
+    let prefixes = Prefixes::of(&root());
+    let cited = citations(&text, &prefixes);
+    assert_eq!(cited.len(), 1);
+    let found: Vec<(String, bool)> = sections(&text, &cited[0])
+        .into_iter()
+        .map(|section| {
+            let nowhere = is_nowhere(design, &section);
+            (section, nowhere)
+        })
+        .collect();
+    let found: Vec<(&str, bool)> = found
+        .iter()
+        .map(|(section, nowhere)| (section.as_str(), *nowhere))
+        .collect();
+    assert_eq!(
+        found,
+        [
+            ("MaxHP", false),
+            ("Sight", false),
+            ("Riot Shield", false),
+            ("Sight - 5 grid units", true),
+            ("Renamed", true),
+        ]
+    );
+}
+
+/// A report, not a gate: each cited section that isn't a heading of the file it cites, named by a bold paragraph or in
+/// a line of the text (the ones found nowhere are the gate's: [`cited_sections_are_found_in_their_file`]).
 #[test]
 #[ignore = "a report: cargo test -p sc_sim --test sim_game design_citations -- --ignored --nocapture"]
 fn report_cited_sections_that_are_not_headings() {

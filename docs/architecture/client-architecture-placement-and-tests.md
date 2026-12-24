@@ -83,7 +83,8 @@ Read this when you touch the panel's visuals, placement, Bevy code conventions, 
   with an outline, one mesh rebuilt only when the sites, the areas' unexplored tiles or the map change, just in front of
   the build area overlay (`LINGERING_Z`). A ghost goes with its order, when the deployment or the site starts or the
   order is cancelled, replaced or fails. **The Tunnel Area display** (`TunnelAreaOverlay`; `placement/tunnel_areas.rs`;
-  `factions/syndicate/tunnels.md > Tunnel Area display`) shows, in the game modes, two things and never an enemy's area
+  `factions/syndicate/tunnel_area_and_space.md > Tunnel Area display`) shows, in the game modes, two things and never an
+  enemy's area
   (neither seen nor remembered; the ghost still judges by the known ones, red with its reason), in:
   - **the selected areas** (`selected_areas`, a reading): the area of each own Tunnel in the selection, sites
     included, at its tier now (`tunnel::area::of`: an upgrading Tunnel's current area, not the one it reserves), in

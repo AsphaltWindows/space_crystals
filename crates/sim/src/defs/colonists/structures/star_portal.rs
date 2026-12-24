@@ -38,7 +38,8 @@ pub(crate) const STAR_PORTAL: ObjectDef = ObjectDef {
             rally_aboard: true,
         }),
         requires: &[],
-        // `> Placeholder stats`, `README.md > Portal Upgrade Line`: the last stage, no further upgrade.
+        // `> Placeholder stats`, `factions/colonists/structures/README.md > Portal Upgrade Line`: the last stage, no
+        // further upgrade.
         upgrade: None,
         ..StructureDef::NONE
     }),

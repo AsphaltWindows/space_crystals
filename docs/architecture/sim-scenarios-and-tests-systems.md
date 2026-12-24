@@ -56,7 +56,7 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   own structures; an unseen structure is open ground for plans and solid for units; lazy grids; saves with stale
   knowledge; in modules by topic: `plans`, `remembered`, `collision`, `grids`) and the ignored `nav_perf/`
   (`knowledge_rebuilds_256`).
-- **Economy tests** are `crates/sim/tests/economy_mining.rs` (lumps every 48 ticks and the first 48 ticks after
+- **Economy tests** are `crates/sim/tests/economy_mining.rs` (lumps every 96 ticks and the first 96 ticks after
   placement, the cycles under the power penalty and across a change of ratio, the loads down to the residual, a plate
   gone from a patch with crystals left or from a depleted one, by a debug removal or in combat, after which a unit
   walks through the opened tile, a patch mined out in the fog that another player assumes until it sees the tile,
@@ -93,7 +93,7 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   `factions/syndicate/units/agent.md > Gathering > Space Crystals` on `testing::syndicate`'s layouts: one Agent's trip
   and the income of 2, 3 and 4 Agents (minutes 5 to 10 of a ten-minute game) at 3 to 6 GU within ±15% of the table, a
   test for each row (rows 0 to 2 are theoretical: the ignored `syndicate_table` measures them for the record); the
-  ceiling, no two deliveries at a Tunnel less than 64 ticks apart, in every game; two stacked Tunnels at 3 GU doubling
+  ceiling, no two deliveries at a Tunnel less than 128 ticks apart, in every game; two stacked Tunnels at 3 GU doubling
   the field's intake; the opening at 3 GU from the Starting Conditions, its third Agent out within 0:34–0:46, both books
   balanced every tick; and the lowest one-base saturation. **The Cults** (`cults.rs`): the economy check of
   `factions/cults/economy.md > Economy check` on `testing::cults`'s layouts, played by a `Cults` line through the gate
@@ -194,7 +194,7 @@ Read this when you write or find a sim test of movement, behaviours, the economy
 - **Shields and Weapon Conversion tests** are `crates/sim/tests/shields.rs` (the design's cases in a game, two hits in
   one tick, the DirectionalArmor on the overflow only, the regeneration from 0 to full in 40 ticks and a neutral
   object's, the dead gone first, the hash, saves and an older save, the Shields of a portal warping in following its
-  maximum and regenerating up to it, and a cancel's fraction with no minimum) and `conversion/` (the 4 frames; HP and
+  maximum and regenerating up to it, and a cancel's fraction with no minimum) and `conversion/` (the 8 ticks; HP and
   Shields kept; moving or idle; a mixed group; no cancel and no shelter; the orders going on with the other weapon; a
   save and a replay; `mid_attack.rs`: the gate in every attack phase; a Convert waiting for the Cooldown's end with the
   old weapon; alone and in a group in a fight; `target.rs`: the target form: 4 Sabres and 6 Rifles; a press on a unit
@@ -271,14 +271,14 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   a Stop releasing a joined pair's buffer over both circles (as the stopped one's lingering circle
   vanishes); `channel.rs`: damage not ending a channel and a new order ending it, the circle lingering where it was
   as its Disciple walks off, a full pool running dry 711 ticks on and the 10 energy to start again, a queued Shroud
-  ending at once below 10; `linger.rs`: the design's Verification step 8, a circle lingering 24 ticks after a Stop
+  ending at once below 10; `linger.rs`: the design's Verification step 8, a circle lingering 48 ticks after a Stop
   and after its Disciple's death, absorbing a shot meanwhile and releasing it as it vanishes; `state.rs`: clouds
   splitting and merging phase by phase in a replay that reproduces its hash, the clouds saved and loaded and left out
   while there are none), each tick checking the invariants, C1 among them. The
   golden `cults_shroud` is a battle under the clouds, and the ignored `shroud_perf.rs` times eight Disciples over
   sixty units under fire (*Combat > Shroud*).
-- **Armory tests** are `crates/sim/tests/armory/` (`training.rs`: Q pays 20 and a Militant comes out of side C 32 ticks
-  later toward the rally point, first in first trained, X's refund, the gate, Q to three Armories; `release.rs`: the
+- **Armory tests** are `crates/sim/tests/armory/` (`training.rs`: Q pays 20 and a Militant comes out of side C 2 s later
+  toward the rally point, first in first trained, X's refund, the gate, Q to three Armories; `release.rs`: the
   design's Verification, X taking a Release back, a Release queued like any order; `eject.rs`: Eject All leaving the
   reserved units inside, the order units are ready in; `capacity.rs`: the design's Verification, the load a trained unit
   drops and a released one keeps; `destruction.rs`: an Armory destroyed mid-training, and one holding a trained Militant

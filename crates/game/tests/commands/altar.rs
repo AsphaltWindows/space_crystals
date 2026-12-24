@@ -73,7 +73,7 @@ fn altar_game() -> App {
 /// Enhanced Constitution queued on a Recruit in the Altar: it exits augmented about 3 s later. A Recruit right-clicked
 /// into the Altar; with the Altar selected, Q, Q, Q (AugmentMenu\[Recruit\], its Unaugmented tile, Enhanced
 /// Constitution) queues the order for 25 Space Crystals, and the Recruit comes out 96 frames later, 3 s at 32 a second,
-/// with Enhanced Constitution, at 65 MaxHP and full (`factions/cults/augmentation.md > Constitution and Metabolism`).
+/// with Enhanced Constitution, at 65 MaxHP and full (`factions/cults/augmentation.md > Augmentation Effects`).
 #[test]
 fn q_q_q_gives_a_recruit_enhanced_constitution_3_s_later() {
     const RECRUIT_ID: u32 = 2;
@@ -144,7 +144,7 @@ fn out(app: &App, id: u32) -> (ObjectKind, Augmentation, Option<f32>, Option<f32
 /// AugmentMenu\[Militant, Unaugmented\]: the augment tiles, A Release, Z Back. Q
 /// queues one order for 25 Space Crystals, the menu staying open, and the InfoPanel shows it under way and the queue;
 /// the Militant that went in first comes out of side C 96 frames later with Enhanced Constitution, MaxHP 65
-/// (`factions/cults/augmentation.md > Constitution and Metabolism`), and walks to the rally point the right-click set.
+/// (`factions/cults/augmentation.md > Augmentation Effects`), and walks to the rally point the right-click set.
 /// Z goes back a stage at a time, the counts following.
 #[test]
 fn w_q_q_augments_a_militant_which_walks_to_the_rally_point() {

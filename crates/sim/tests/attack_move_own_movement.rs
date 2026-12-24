@@ -423,7 +423,8 @@ fn a_chase_that_ended_beyond_the_leash_is_judged_again_once_the_unit_has_moved()
     let chase = leg(&t, 1).unwrap().chase.unwrap();
     assert_eq!(
         chase.from, None,
-        "a chase's judgement keeps its triggers (`systems/controls/behaviors.md > AttackMovingToLocation > Algorithm`)"
+        "a chase's judgement keeps its triggers \
+         (`systems/controls/command_behaviors.md > AttackMovingToLocation > Algorithm`)"
     );
     let beyond = Vec2::new(1178.0, 536.0);
     let pushed = t.sim().tick() + 1;

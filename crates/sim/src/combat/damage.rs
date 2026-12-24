@@ -88,7 +88,7 @@ pub struct Taken {
     pub hp: f32,
 }
 
-/// Damage by distance (`systems/mechanics/damage_by_distance.md > Parameters, Smooth falloff, Point-blank`): the damage
+/// Damage by distance (`systems/mechanics/damage_by_distance.md`): the damage
 /// before armour of a hit of `attrs`, whose falloff is `falloff`, across `distance` space units, from the attacker's
 /// centre to the target's shape as its Range is measured (`systems/combat.md > Range Measurement`). It is the attack's
 /// Damage (its MaxDamage) at any distance up to `point_blank`, the attacker's own extent toward the target

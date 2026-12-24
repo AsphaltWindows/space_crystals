@@ -61,7 +61,7 @@ fn ctrl_and_double_clicks_select_the_own_units_of_that_type_on_screen() {
     assert_eq!(selected(&app), ids([1, 2, 5, FAR_PK]));
 }
 
-/// `systems/controls/selection.md > MapClickSelection > Ctrl+Shift-click own unit`: all
+/// `systems/controls/selection.md > MapClickSelection`: all
 /// own units of that type on screen join the selection, which loses nothing.
 #[test]
 fn ctrl_shift_click_adds_the_own_units_of_that_type_on_screen() {

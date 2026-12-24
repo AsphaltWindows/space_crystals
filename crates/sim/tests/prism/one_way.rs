@@ -73,7 +73,7 @@ fn a_prism_is_not_let_back_in() {
     assert_eq!(orders.current.as_ref().map(|active| active.order.kind), Some(away));
 }
 
-/// `factions/syndicate/units/prism.md > Manned - no (no Null Chamber buff)`: trained into the network of a player
+/// `factions/syndicate/units/prism.md > Manned`: trained into the network of a player
 /// who owns a Null Chamber, the Prism takes no turn there, where a Guard that walked in took one, and it leaves the
 /// network unbuffed.
 #[test]

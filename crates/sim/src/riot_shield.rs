@@ -3,7 +3,7 @@
 //! **Two unit types** (`factions/gdo/units/peacekeeper.md > Two unit types`): the two states are the unit types
 //! **Peacekeeper** and **Peacekeeper (Shielded)**, switched by raising or lowering the shield. Both carry the same
 //! `ModeToggleDef`, which names them (`ModeToggleDef::forms`). So the client groups the two apart
-//! (`factions/gdo/units/peacekeeper.md > In a selection, the two types form separate SelectionGroups`) and gives each
+//! (`factions/gdo/units/peacekeeper.md > Riot Shield (toggled ability)`) and gives each
 //! its own command: Raise Shield on the Peacekeeper, Lower Shield on the Peacekeeper (Shielded), whose panel has no
 //! Attack.
 //!

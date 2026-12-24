@@ -5,7 +5,7 @@
 //!   first hit, which deals the damage of the shot ([`Holding::damage`]).
 //! - **Each hit** on the ramp's target counts, and deals the damage of the shot (`super::phases::Shooter::damage`,
 //!   with the weapon's upgrades, so they start the ramp higher) plus one step for each hit before it, up to the cap
-//!   ([`ramped`]), before armour (`systems/combat.md > Damage Calculation`). The attack speed changes how soon the
+//!   ([`ramped`]), before armour (`systems/combat.md > DamageCalculation`). The attack speed changes how soon the
 //!   hits land, so how soon the cap comes, not what each deals.
 //! - **Resets**, all through [`AttackState::end_ramp`]:
 //!   - each tick of the attack's sequence ([`check`], from `super::phases::run`, where range, vision and arc are

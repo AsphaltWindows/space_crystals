@@ -396,7 +396,8 @@ pub fn group_orders(orders: impl IntoIterator<Item = (ObjectId, OrderKind)>) -> 
     groups
 }
 
-/// `systems/controls/interface.md > BasicCombatUnitInterfaceState > AwaitingTarget[..] resolution`: the order a
+/// `systems/controls/interface.md > BasicCombatUnitInterfaceState > AwaitingTarget[Attack]
+/// resolution`: the order a
 /// left-click on `target` gives while `pending` awaits it, if the target is valid. Attack takes any destructible
 /// object, an own or a neutral one too (force-attack, `systems/controls/commands.md > Attack`), one the player
 /// remembers too, and the ground, for an AttackMove. AttackGround takes the ground only
@@ -472,7 +473,7 @@ pub fn thrust_aim(pending: PanelCommand, target: MapTarget, thrusting: &[ObjectI
     }
 }
 
-/// `systems/controls/interface.md > AwaitingTarget[..] resolution` for any PendingCommand: what a left-click on
+/// `systems/controls/interface.md > AwaitingTarget[CommandType]` for any PendingCommand: what a left-click on
 /// `target` gives, if the target is valid. A unit command's order ([`target_order`]); the rally point of Set Rally
 /// Point, which takes the ground and any object (`factions/gdo/structures/barracks.md`;
 /// `systems/controls/interface.md > Standard Slot Assignments > C`: the building itself clears it); the Drones' new

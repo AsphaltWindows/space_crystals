@@ -6,7 +6,7 @@
 //!   point (`Sim::rally_order`): today the Factory's Raptor and Twister (`Sim::release_unit`) and the Junkyard's
 //!   Seeker and Hand of Heaven, which its pool trains out of the Recruits it holds (`Sim::let_out`, [`Sim::park_out_of`]).
 //!   And the Move of a vehicle ejected out of a Tunnel's exit path with no order to its stop point clear of the path
-//!   (`factions/syndicate/tunnels.md > Tunnel Structure Sides > Side A`; `Sim::eject_next`), the path's spot its
+//!   (`factions/syndicate/tunnels.md > SymmetryType`; `Sim::eject_next`), the path's spot its
 //!   doorway ([`Sim::park_by`]). Not infantry, which yields; not a unit ejected with an order or released unchanged;
 //!   not a unit out of a portal's energy doorway, nor one released into a Tunnel Network or onto a runway .
 //! - **Its end**: the move stays the Move to the rally point that every released unit gets, its own destination

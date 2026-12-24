@@ -52,8 +52,8 @@ Portals > Portal Exits (energy doorway)`).
   take the room.
 - **The step** (`Sim::step_production`, see *Tick pipeline*): the start check, then the unit in production advances
   by `PowerSummary::speed`, capped at its total. Trained in tick `t` at full power, a
-  Peacekeeper (80 frames) is released in tick `t + 79`; at 30/51 in tick `t + 135`; a Drone or a Sabre Legionnaire
-  (160 frames, the Colonists have no Power) in tick `t + 159`. The next one starts from 0 in the tick after a
+  Peacekeeper (7 s) is released in tick `t + 223`; at 30/51 in tick `t + 380`; a Drone
+  (10 s, the Colonists have no Power) in tick `t + 319`. The next one starts from 0 in the tick after a
   release.
 - **The Recruitment Halls** (`recruitment.rs`; `sim/recruitment.rs`; `factions/cults/structures/recruitment_hall.md`): a
   Hall's production is the producers', in an automatic mode that its `ProductionDef::recruitment` (`RecruitmentDef {
@@ -83,14 +83,14 @@ Portals > Portal Exits (energy doorway)`).
   / 100 rounded down (`recruitment::Capacity`: 33 tiles stop at 6), whatever the global Unit Control; a Hall that
   releases its Recruit queues the next at once (`Sim::recruit_next`), so it shows 0% rather than nothing between them,
   and one at capacity starts again from 0% in the tick a unit of its lineage is lost. **The progress** gains the claimed
-  tiles each tick, whatever the power, to a total of 192 × 100 (`production::total_of`): 192 ticks a Recruit at 100
-  tiles, 384 at 50, the k-th of a full Hall in tick 192 k (6 → 20 in 2688 ticks). **The release**, out of its one exit
+  tiles each tick, whatever the power, to a total of 384 × 100 (`production::total_of`): 384 ticks a Recruit at 100
+  tiles, 768 at 50, the k-th of a full Hall in tick 384 k (6 → 20 in 5376 ticks). **The release**, out of its one exit
   side, B, sets the Recruit's lineage to the Hall. **No X** (a Recruit cannot be cancelled): a `CancelProduction` finds
   nothing to cancel at a Hall (`Reject::NothingQueued`), and its panel has no X. A `Train` to a Hall is `CannotProduce`.
   `Sim::claims` and `Sim::hall_state` (`HallState`: claimed and area tiles, effectiveness, usage, capacity) are the
   interface's.
 - **Pool buildings** (`sim/producers/pool.rs`; `production/queue.rs`; `factions/cults/structures/armory.md > Training`;
-  `factions/cults/structures/README.md > Choosing Recruits; Release and Eject All`): a producer that also holds units
+  `factions/cults/structures/README.md > Choosing Recruits, Release and Eject All`): a producer that also holds units
   (`holding::trains`: a `StructureDef` with both `holds` and `production`), the Armory first, makes its units of the
   units inside, one path for every such type, so that the Cathedral, the Junkyard and the Airstrip are data. **An
   entry**, `QueueEntry::Unit` or `QueueEntry::Release` (`frames`: a recipe's, a Release's `Production::release_frames`,
@@ -116,7 +116,7 @@ Portals > Portal Exits (energy doorway)`).
 - **The Altar** (`factions/cults/augmentation.md > Altar`; `augmentation/orders.rs`; `sim/producers/pool.rs`;
   `sim/producers/queuing.rs`): a pool building as data (`defs/cults/structures/altar.rs`: the four Cults infantry types
   in at B, 10 of them, out at C), no recipe, its entries the orders of `ProductionDef::augment` (`AugmentRecipe { order,
-  cost, frames }`: 25 Space Crystals and 48 frames each for Enhanced Constitution and Improved Metabolism, 50 and 96 for
+  cost, frames }`: 25 Space Crystals and 3 s each for Enhanced Constitution and Improved Metabolism, 50 and 6 s for
   Both, placeholders) and Releases. **An order**, `QueueEntry::Augment { order }` (`AugmentOrder`: `fits(kind)`, whether
   the unit lacks what the order gives, and `onto(before)`), is paid and reserves its unit when queued, as a training
   does: the free unit of the type and the kind that went in first (`Sim::free_units_of`), the queue bounded by the
@@ -135,7 +135,7 @@ Portals > Portal Exits (energy doorway)`).
   `saves.rs`), each tick under the invariants.
 - **The Cathedral** (`factions/cults/structures/cathedral.md > Training`, which trains as the Armory does): the pool
   path as data, with no code of its own (`defs/cults/structures/cathedral.rs`: Recruits in at B, 10 of them counting the
-  reserved, out at C; its one recipe, the Disciple, of 1 Recruit, 75 Space Crystals and 80 frames): its training,
+  reserved, out at C; its one recipe, the Disciple, of 1 Recruit, 75 Space Crystals and 5 s): its training,
   Release, Eject All, X's refund and destruction are the pool building's above. Recruits build it while their player
   owns a Temple (`StructureDef::requires`, `Reject::Requires(Temple)` as the Build is given); losing the Temple later
   cancels nothing. Its Disciple keeps the Recruit's damage and its Augmentations (infantry) and comes out with its
@@ -172,7 +172,7 @@ Portals > Portal Exits (energy doorway)`).
   `combat.rs`: a Militant killed on the move, the DirectionalArmor's three sides, Rugged terrain; `destruction.rs`;
   `normal_game.rs`: an Armory, a Junkyard and a Seeker from the Cults' start, the Grease Pit and the Airstrip no
   longer greyed; `saves.rs`) and `tests/repair/vehicles.rs` (the Seeker repaired by the real recipe), each tick under
-  the invariants. **Its second recipe**, the Prayer-mobile (125 Space Crystals, 400 frames, `requires: &[Temple]`),
+  the invariants. **Its second recipe**, the Prayer-mobile (125 Space Crystals, 5 s, `requires: &[Temple]`),
   trains the same way, 2 Recruits of the kind, refused `Reject::Requires(Temple)` without a Temple; it comes out with
   its type's 50 energy (`crates/sim/tests/prayer_mobile/ production.rs`). The client puts it in the KindMenus' E
   (`PanelTemplate::trains`), W left to the Hand of Heaven.
@@ -180,7 +180,7 @@ Portals > Portal Exits (energy doorway)`).
   `factions/gdo/units/twister.md`): produced as at the Barracks (its queue of 20, the refunds, the rally), out of side B
   (`ExitRule::Side(B)`, the Barracks' exits), with the default rally point of a vehicle building (`default_rally:
   Some(3)`, *Production > A vehicle building's default rally point*). Its recipes, in its `Produces` order, are the
-  Raptor (175 Space Crystals, 480 frames) and the Twister (125 and 1 Supply, 320 frames: GD's second cost,
+  Raptor (175 Space Crystals, 15 s) and the Twister (150 and 1 Supply, 15 s: GD's second cost,
   `Recipe::supplies`), Unit Control 2 each, reserved as production starts; the Prospector and the Artillery Rig stay
   held (`defs::PLANNED_RECIPES`) until the client's E and R greyed meanwhile. The Deployment Center constructs it behind
   a Barracks, Advanced Mechanics behind it and the Industrial Powerplant (Power +60) behind Advanced Mechanics, each its
@@ -193,10 +193,10 @@ Portals > Portal Exits (energy doorway)`).
   hits air only, and an Attack on a ground unit by Twisters alone is refused (`Reject::CannotHit`, *Commands*). Tests:
   `crates/sim/tests/factory/` (below) and the golden `gdo_vehicles`.
 - **The Airfield** (`factions/gdo/structures/airfield.md`; `factions/gdo/units/hornet.md`): its recipes are the
-  Hornet, 150 Space Crystals and 2 Supplies (`Recipe::supplies`), 320 frames, and the Dragonfly, 175 Space Crystals and
-  4 Supplies, 320 frames, behind Propulsion Labs (its Unit Prerequisite, `Recipe::requires`: `Reject::Requires`), which
-  the Deployment Center constructs (200 Space Crystals, 400 frames, behind an Airfield); the Deployment Center
-  constructs the Airfield (250 Space Crystals, 480 frames, behind Advanced Mechanics). **Aircraft** (`aircraft.rs`,
+  Hornet, 150 Space Crystals and 2 Supplies (`Recipe::supplies`), 20 s, and the Dragonfly, 175 Space Crystals and 4
+  Supplies, 20 s, behind Propulsion Labs (its Unit Prerequisite, `Recipe::requires`: `Reject::Requires`), which
+  the Deployment Center constructs (200 Space Crystals, 25 s, behind an Airfield); the Deployment Center
+  constructs the Airfield (250 Space Crystals, 30 s, behind Advanced Mechanics). **Aircraft** (`aircraft.rs`,
   `Object::aircraft`): a unit whose type has ammo (`UnitDef::ammo`, an `AmmoDef`: its max and its RearmTimePerAmmo, the
   rearm's) comes into the game full (`aircraft::fresh`) and unassigned. **Assignment**: the Airfield that trains it is
   its base (`AircraftState::base`). An Airfield (`StructureDef::airfield`, an `AirfieldDef`: capacity 4) holds at most
@@ -285,9 +285,9 @@ Portals > Portal Exits (energy doorway)`).
 - **The Supply Tower** (`supply_run.rs`; `sim/supply_run.rs`; `orders/supply_run.rs`; `economy/supply_run.rs`;
   `sim/gate/supply_run.rs`; `defs/supply_run.rs`; `factions/gdo/economy.md > SupplyTower`;
   `factions/gdo/units/supply_chopper.md`): the Deployment Center constructs it behind a Radar Station (150 Space
-  Crystals, 320 frames). Placed, it comes with one Supply Chopper (`SupplyTowerDef::chopper`), down on it and attached,
+  Crystals, 20 s). Placed, it comes with one Supply Chopper (`SupplyTowerDef::chopper`), down on it and attached,
   at no cost (`Sim::spawn_attached_chopper`); one a map or a debug spawn places comes alone (a placeholder). It trains
-  more (100 Space Crystals, 160 frames), out over its centre in the air, and has a rally point. **A spot** to land on: a
+  more (100 Space Crystals, 10 s), out over its centre in the air, and has a rally point. **A spot** to land on: a
   Tower's at `SupplyTowerDef::spot_offset_su` from its centre, a station's its centre (`supply_run::spot_of`, a
   placeholder), one chopper on it at a time, by *the landing capability* (above), whose step flies and lands the
   choppers. The chopper's three orders (`orders/supply_run.rs`) fly it there and land it in 1 s (the chopper's own
@@ -303,7 +303,7 @@ Portals > Portal Exits (energy doorway)`).
   flight's estimate by the drag model along the straight line (`movement::flight_ticks`), L the landing's ticks (1 s) and M the margin's (0.25 s, `SCHEDULE_MARGIN_TICKS`): it touches
   down in the delivery's first tick, after a short hover over the station; if the delivery is due already it departs as
   soon as it is home. One chopper flies to a station at a time, the closest Tower's first. Down on its own Tower a
-  damaged chopper is **repaired free**, at the repairers' rate (full in 80 frames), slowed by its owner's Power
+  damaged chopper is **repaired free**, at the repairers' rate (full in 159 ticks), slowed by its owner's Power
   (`PowerSummary::speed`: a reading). It is an air target but down (`landing::of`). The GDO starts with 1 Supply. L1
   checks the spots (*Movement and collision > Invariants*). Tests: `crates/sim/tests/supply_tower/` (below) and the
   golden `gdo_supplies`.
@@ -388,7 +388,7 @@ Portals > Portal Exits (energy doorway)`).
   destroyed Temple's refund of every entry and the evacuation of its staff, all the queue engine's, Supplies included
   (`QueueEntry::supplies`: Shared Rules 2, 6 and 7). **Progress** is one `RATIO_ONE` a frame for each unit staffing the
   building (`Sim::staff`: held and not on its way out; the progress grows with the staff, stops when it is empty and
-  does not decay), exact in integers: Level 1's 960 frames take 320 with three Recruits; a type that holds no one would
+  does not decay), exact in integers: Level 1's 1920 frames take 640 with three Recruits; a type that holds no one would
   research at one a frame. **The gate** (`Sim::plan_research`), in the design's order: `CannotResearch` where none of
   the producers offers it, `Researched`, `ResearchUnderWay` (queued or in progress at any of the player's structures,
   `Sim::research_site`), `RequiresTech(previous)` until the previous level has **completed**, `Requires(Cathedral)` for
@@ -406,7 +406,7 @@ Portals > Portal Exits (energy doorway)`).
   `Sim::step_holding`, where an Altar's unit is augmented, so a unit augmented in the tick a level completes gets it
   (that order; with fixed amounts either order gives the same). Losing the Temple or the Cathedral revokes nothing.
   `SimEvent::ResearchQueued`, `ResearchCancelled { refund }` and `ResearchCompleted` say so. Tests:
-  `crates/sim/tests/research/` (`staffing.rs`: 960, 480, 320 and 160 frames with 1, 2, 3 and 6 Recruits, the pause
+  `crates/sim/tests/research/` (`staffing.rs`: 1920, 960, 640 and 320 frames with 1, 2, 3 and 6 Recruits, the pause
   without staff; `queue.rs`: the price, X, a destroyed Temple, the refusals; `levels.rs`: Level 2 after Level 1 and with
   a Cathedral, one Temple of a group; `retroactive.rs`: the design's Verification, held units, units augmented later,
   the same tick as an Altar's order, walking units; `doors.rs`: in at B, out of C one at a time, A/S/D/F; `saves.rs`;
@@ -612,7 +612,7 @@ Portals > Portal Exits (energy doorway)`).
   edge at 70%; in the client, `placement/recruitment_areas/tests.rs`, the pending Halls' order, the mesh and the label's
   place, and `crates/game/tests/commands/recruitment_areas.rs`, with the fog on: its Verifications, a Hall never seen,
   the label, a selected Hall's claims and an enemy's none, and one at the edge and in the corner), `tests/recruitment/`
-  (a full Hall's 6 → 20 in 2688 ticks then none, 50 tiles' 10 at 384 ticks, buildings in the area, Halls sharing tiles
+  (a full Hall's 6 → 20 in 5376 ticks then none, 50 tiles' 10 at 768 ticks, buildings in the area, Halls sharing tiles
   and one lost in a tick, a destroyed Hall's Recruits and capacity, a lost Recruit restarting a full Hall, orphans, X, a
   `Train`, the rally on the ground and on a patch, a game replayed and saved, and the sides a Recruit leaves by, up to
   every door occupied), `production/exit/energy/tests.rs` (the 32 headings' symmetry, the Robo Portal open all round and

@@ -40,7 +40,7 @@ fn overlaps_a_unit(t: &TestSim, unit: ObjectId) -> bool {
 /// EjectMenu`): a Bike ejected comes out facing out of Side A, its 72 × 36 box turned with it, so 72 su deep out
 /// of the side and 36 su along it, its box against the wall, a sixty-fourth of a su clear of the footprint, on the exit
 /// path's spot. It then drives straight out, never turning, to its stop point 1 grid unit and 3 more out, clear of the
-/// exit path (`factions/syndicate/tunnels.md > Tunnel Structure Sides > Side A`).
+/// exit path (`factions/syndicate/tunnels.md > SymmetryType`).
 #[test]
 fn a_bike_comes_out_of_side_a_facing_out_whichever_way_the_tunnel_faces() {
     let mut ways = Vec::new();
@@ -215,7 +215,7 @@ fn five_ejected_bikes_come_out_one_by_one_as_each_is_sent_on() {
 }
 
 /// An idle wheeled or tracked vehicle doesn't make way (`systems/units.md`), so a vehicle with nowhere to go drives
-/// clear of the exit (`factions/syndicate/tunnels.md > Tunnel Structure Sides > Side A`): five Bikes ejected at once
+/// clear of the exit (`factions/syndicate/tunnels.md > SymmetryType`): five Bikes ejected at once
 /// with no order, as the EjectMenu leaves them (`factions/syndicate/tunnel_menus.md > EjectMenu`), all come out, one
 /// by one, and cluster about 3 grid units beyond the end of the exit path: the first on the stop point, the others
 /// parked round it (`core/entities.md > Entrance and exit > Exit Doorway` point 7). None is left in the network or over

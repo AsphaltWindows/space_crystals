@@ -2,7 +2,7 @@
 
 Read this when you write or find a sim test of a Cults, Syndicate or GDO feature, upgrades, game end or determinism.
 
-- **Cults construction tests** are `crates/sim/tests/cults_construction/` (`flow.rs`: four Recruits in 80 frames paid
+- **Cults construction tests** are `crates/sim/tests/cults_construction/` (`flow.rs`: four Recruits in 5 s paid
   once, five from one side spread along the wall, two at twice the rate, one alone, a Shift chain, builders pulled off
   and back by Assist, the right-click; `refunds.rs`: two of three re-ordered and then the third, killed, after the
   start, a queued building its last holder drops, X, the queued building after X; `footprint.rs`: nine Recruits under a
@@ -10,8 +10,8 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   order each failing it, refunded once, a Recruit holding it queued holding it back until it walks off, and the design's
   Verification, a Hall Shift-placed over a builder's spot at a Storage; `gate.rs`: the Armory's Storage, Shift-clicks
   each paid, Assist's refusals, a Hall flush against the edge and in a corner taken; `crowds.rs`: twenty-four on a
-  Storage; `hall.rs`: a built Hall's lineage, Halls built flush against the edge (70%: 14 Recruits, 275 ticks each) and
-  in a corner (49%: 9, 392 ticks), gatherers taken off and back), each tick checking a frame per builder at work.
+  Storage; `hall.rs`: a built Hall's lineage, Halls built flush against the edge (70%: 14 Recruits, 549 ticks each) and
+  in a corner (49%: 9, 784 ticks), gatherers taken off and back), each tick checking a frame per builder at work.
   `sim/spot_work/tests.rs` (test defs): the wall full and those waiting further out moving in, oblong ABAC footprints, 2
   × 3 and 2 × 4, at four rotations, and a walk ended on the footprint looking again; `placement/wall/tests.rs` the wall,
   its search and the way round; `spot_work/tests.rs` the claim and the reach.
@@ -26,7 +26,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   by D, D Inactive at full HP) and `tests/commands/agent_ui/repairing.rs` (a turret repaired, a Tunnel entered by a
   right-click and repaired by D, an expansion refused).
 - **Beacon Deployment tests** are `crates/sim/tests/deploy/` (the walk to the footprint's centre and the
-  start on arrival, the 48 frames, the HP from 20 to 120 and damage carried through, Beacon Capacity 10/10 to
+  start on arrival, the 3 s, the HP from 20 to 120 and damage carried through, Beacon Capacity 10/10 to
   9/10 to 9/15 and a cancel to 11/10, the cancel's fractions of HP and Shields and its place, the
   Drone's Shields kept as it starts, the load lost or returned, defeat, a destruction, the footprint
   claimed, auto-targeting taking the footprint, Shift, a save and a replay; in modules by topic: `arrival`, `cancel`,
@@ -42,14 +42,14 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   footprint the Warp In derives, and stands with its stats; a Beacon that can't pay warps nothing) and the golden
   `colonists_tech_buildings`. The stat blocks are `defs/colonists/structures/<building>.rs`'s unit tests.
 - **The Skysling's tests** are `crates/sim/tests/skysling.rs` (in `sim_gdo_colonists`: the Beacon's Warp In is refused
-  without an Exophysics Engine and, with one, takes 150 Space Crystals over 400 frames, the HP and Shields rising from
-  the Beacon's; a salvo's five homing missiles 2 frames apart every 32 frames at the nearest aircraft, 8 before armour
+  without an Exophysics Engine and, with one, takes 150 Space Crystals over 25 s, the HP and Shields rising from
+  the Beacon's; a salvo's five homing missiles 0.125 s apart every 2 s at the nearest aircraft, 8 before armour
   each; a ground unit and an aircraft beyond 7 grid units are left alone) and the golden `colonists_skysling` (a Beacon
   warps in an Exophysics Engine, another a Skysling, which shoots down an enemy Dragonfly). The client's are in
   `tests/commands/colonists/warp_in.rs` (the Warp In (Advanced) menu's Skysling greyed without an Engine and live with
 - **The Plasma Turret's tests** are `crates/sim/tests/plasma_turret.rs` (in `sim_gdo_colonists`: the Beacon's Warp In is
-  refused without a Fusion Core and, with one, takes 150 Space Crystals over 400 frames, the HP and Shields rising from
-  the Beacon's; a hit of 20 before armour at the end of each Firing, every 20 frames, on the nearest ground unit within
+  refused without a Fusion Core and, with one, takes 150 Space Crystals over 25 s, the HP and Shields rising from
+  the Beacon's; a hit of 20 before armour at the end of each Firing, every 1.25 s, on the nearest ground unit within
   6 grid units; it keeps its target while a nearer unit comes; an aircraft and a ground unit beyond range are left
   alone) and the golden `colonists_plasma_turret` (a Beacon warps in a Fusion Core, another a Plasma Turret, which
   shoots down an enemy Peacekeeper walking into its range). The client's are in `tests/commands/colonists/warp_in.rs`
@@ -57,17 +57,23 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   panel) and its kind's unit test (the shot is a streak). The stat block is
   `defs/colonists/structures/plasma_turret.rs`'s unit test.
 - **The Star Portal's and the Talon's tests** are `crates/sim/tests/talon.rs` (in `sim_gdo_colonists`: a Heavy Portal's V
-  costs 200 Space Crystals and 640 frames, it trains nothing meanwhile and then is a Star Portal in place; no Warp In; a
-  Talon trained there costs 175 over 400 frames and leaves the doorway flying; its bolts hit a ground unit and an
-  aircraft for 8, 10 frames apart, never missing; its full-speed turn radius is about 300 su; on Hold it circles and
+  costs 200 Space Crystals and 40 s, it trains nothing meanwhile and then is a Star Portal in place; no Warp In; a
+  Talon trained there costs 175 over 25 s and leaves the doorway flying; its bolts hit a ground unit and an
+  aircraft for 8, 0.625 s apart, never missing; its full-speed turn radius is about 300 su; on Hold it circles and
   fires only at what comes into range; an idle one circles 96 su from its orbit, a Sparrow 64) and the golden `colonists_star_portal` (a Heavy Portal upgrades to a Star Portal
   and trains a Talon, which shoots down an enemy Dragonfly). The client's are the Heavy Portal's panel (its V live) in
   `tests/commands/portals.rs`, the panel tests in `command_ui/interface/tests/colonists.rs` and the Talon's kind's unit
   test (the shot is a streak). The stat blocks are `defs/colonists/structures/star_portal.rs`'s and
   `defs/colonists/units/talon.rs`'s unit tests. The Talon gives its own idle circle (1.5 grid units).
-- **The Demolisher's tests** are `crates/sim/tests/demolisher.rs` (in `sim_gdo_colonists`: the Heavy Portal's R needs a Structural Analyzer, costs 250 Space Crystals over 560 frames; its damage ramps threefold over 80 frames of firing at one target; it out-ranges a Missile Turret on level ground and downhill; the uphill case, pinned as built, is the open question's) and the golden `colonists_demolisher` (one trained, ordered to attack a turret beyond the turret's range, destroys it unhurt). The client's are the Heavy Portal's panel (its R greyed without an Analyzer, live with one) in `tests/commands/portals.rs`, the panel tests in `command_ui/interface/tests/colonists.rs` and the kind's panel. The stat block is `defs/colonists/units/demolisher.rs`'s unit test.
+- **The Demolisher's tests** are `crates/sim/tests/demolisher.rs` (in `sim_gdo_colonists`: the Heavy Portal's R needs a
+  Structural Analyzer, costs 250 Space Crystals over 35 s; its damage ramps threefold over ten hits on one target; it
+  out-ranges a Missile Turret on level ground and downhill; the uphill case, pinned as built, is the open question's)
+  and the golden `colonists_demolisher` (one trained, ordered to attack a turret beyond the turret's range, destroys it
+  unhurt). The client's are the Heavy Portal's panel (its R greyed without an Analyzer, live with one) in
+  `tests/commands/portals.rs`, the panel tests in `command_ui/interface/tests/colonists.rs` and the kind's panel. The
+  stat block is `defs/colonists/units/demolisher.rs`'s unit test.
 - **The Psion's tests** are `crates/sim/tests/psion.rs` (in `sim_gdo_colonists`: the Bio Portal's E needs a Psionic
-  Amplifier and trains it for 50 Space Crystals and 150 Flux over 240 frames, refuses it with 149 Flux, and refunds both
+  Amplifier and trains it for 50 Space Crystals and 150 Flux over 15 s, refuses it with 149 Flux, and refunds both
   on a cancel and when the portal is destroyed; its stat block; ordered to attack an enemy ground unit it walks up and
   strikes in melee, one hit a second, harder and slower than the Legionnaire (Sabre)'s; it never strikes an
   aircraft). The client's are the Bio Portal's panel (its E greyed without an Amplifier, live with one; greyed with one
@@ -79,16 +85,39 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   tests (Disable's cost with no cooldown, Preservation's gate and cost, Psionic Resonance's +50 pool, a queued Disable
   without energy dropped) end `crates/sim/tests/psion.rs`; the client's are `command_ui/interface/tests/psion.rs`.
 - **The Warden's tests** are `crates/sim/tests/warden.rs` (in `sim_gdo_colonists`: the Heavy Portal's E needs an Exophysics Engine, costs 175 Space Crystals and 50 Alloys over 20 s, is refused with 49 Alloys, and a cancel refunds both; it reaches top speed and stops within a dozen frames, and its hull and its 360° turret turn about 8° a frame; a torpedo hits a hovering aircraft without hurting the ground units under its burst, and a flying one dodges it; a slow torpedo at a ground unit that does not home, so a moving unit sidesteps it, and blasts 48 su round; Attack Ground fires a torpedo at a point; none at a target inside 1 grid unit) and the golden `colonists_warden` (one trained shoots down a Dragonfly and blasts a Peacekeeper with its torpedoes). The client's are the Heavy Portal's panel (its E greyed without an Exophysics Engine, live with one) in `tests/commands/portals.rs`, the Warden's panel (D, Attack Ground, no Reverse) in `command_ui/interface/tests/colonists.rs` and a right-click on an aircraft or a ground unit giving an Attack in `command_ui/resolution/tests.rs`. The stat block is `defs/colonists/units/warden.rs`'s unit test.
-- **The Shield Battery's tests** are `crates/sim/tests/shield_battery.rs` (in `sim_gdo_colonists`: the Heavy Portal's W needs both a Fusion Core and a Structural Analyzer, costs 150 Space Crystals over 480 frames; its energy; Overcharge on an own unit for 50 energy, +50 Shields for 320 frames, and from out of range an order that drives into range; the Regeneration Field adding its bonus to the Shields' regeneration of its owner's ground units and buildings round it, passive, spending no energy; a Stasis Shield holding an enemy unit 128 frames, refused on a building and on a unit in stasis) and the golden `colonists_shield_battery` (Overcharge on a Lancer under fire, the field passive throughout, then a Stasis Shield on an enemy). The client's are the Heavy Portal's panel (its W greyed with one of the two buildings, live with both) in `tests/commands/portals.rs`, the Shield Battery's panel (R and F awaiting a unit target, D empty) in `command_ui/interface/tests/colonists.rs`, and the two refusal texts in `command_ui/feedback.rs`'s tests. The stat block is `defs/colonists/units/shield_battery.rs`'s unit test.
-- **The Observer's tests** are `crates/sim/tests/observer.rs` (in `sim_gdo_colonists`: W refused without a Relay Array and trained with one, for 75 Space Crystals over 320 frames; it flies to the rally point; an enemy cannot target it; it reveals a hidden enemy mine within 10 grid units and loses it on leaving). The client's are in `tests/commands/portals.rs`.
-- **The Transporter's tests** are `crates/sim/tests/transporter.rs` (in `sim_gdo_colonists`: E refused without a Relay Array and trained with one, for 125 Space Crystals over 400 frames; its 200 energy, 50 at the start, 0.75 a second; a Transport of a Drone for 25, frozen 1 s, arriving beside it; a target costing 50 refused at 40 energy; two Transporters transporting each other). The client's are in `tests/commands/portals.rs` (E greyed without a Relay Array) and the panel tests (F starts the targeting).
+- **The Shield Battery's tests** are `crates/sim/tests/shield_battery.rs` (in `sim_gdo_colonists`: the Heavy Portal's W
+  needs both a Fusion Core and a Structural Analyzer, costs 150 Space Crystals over 30 s; its energy; Overcharge on an
+  own unit for 50 energy, +50 Shields for 20 s, and from out of range an order that drives into range; the Regeneration
+  Field adding its bonus to the Shields' regeneration of its owner's ground units and buildings round it, passive,
+  spending no energy; a Stasis Shield holding an enemy unit 8 s, refused on a building and on a unit in stasis) and the
+  golden `colonists_shield_battery` (Overcharge on a Lancer under fire, the field passive throughout, then a Stasis
+  Shield on an enemy). The client's are the Heavy Portal's panel (its W greyed with one of the two buildings, live with
+  both) in `tests/commands/portals.rs`, the Shield Battery's panel (R and F awaiting a unit target, D empty) in
+  `command_ui/interface/tests/colonists.rs`, and the two refusal texts in `command_ui/feedback.rs`'s tests. The stat
+  block is `defs/colonists/units/shield_battery.rs`'s unit test.
+- **The Observer's tests** are `crates/sim/tests/observer.rs` (in `sim_gdo_colonists`: W refused without a Relay Array
+  and trained with one, for 75 Space Crystals over 20 s; it flies to the rally point; an enemy cannot target it; it
+  reveals a hidden enemy mine within 10 grid units and loses it on leaving). The client's are in
+  `tests/commands/portals.rs`.
+- **The Transporter's tests** are `crates/sim/tests/transporter.rs` (in `sim_gdo_colonists`: E refused without a Relay
+  Array and trained with one, for 125 Space Crystals over 25 s; its 200 energy, 50 at the start, 0.75 a second; a
+  Transport of a Drone for 25, frozen 1 s, arriving beside it; a target costing 50 refused at 40 energy; two
+  Transporters transporting each other). The client's are in `tests/commands/portals.rs` (E greyed without a Relay
+  Array) and the panel tests (F starts the targeting).
   one; its empty command panel). The stat block is `defs/colonists/structures/skysling.rs`'s unit test.
 - **The Carrier's tests** are `crates/sim/tests/carrier.rs` (in `sim_gdo_colonists`: trained at the Star Portal with a Navigation Spire; Talons only, boarding it in the air from any distance, following it while it is full or in stasis; no Unload All; thrown out alive when it is destroyed). Its golden is `colonists_carrier` (`crates/sim/tests/golden/colonists.rs`: two Talons delivered aboard by the rally and two that Enter it, charged and repaired aboard in entry order, Launch Talons on a Raptor and the re-entry, a launch on a Peacekeeper that stops as it leaves sight, the Shield Regeneration Aura's gain, and the Carrier destroyed, throwing out its Talons overcharged).
 - **The Heavy Portal's tests** are `crates/sim/tests/heavy_portal.rs` (in `sim_gdo_colonists`: the Bio Portal's V needs an empty queue and costs 150 Space Crystals; during the upgrade it trains nothing and X refunds; the upgrade keeps the damage, the rally point and the place; the bank pays for one of two portals; a Heavy Portal is not warped in and trains no infantry) and the golden `colonists_heavy_portal`. The client's are in `tests/commands/portals.rs` (the Bio Portal's V live, greyed with a unit queued, sent for every selected portal; production greyed and X Cancel Upgrade during an upgrade; the Heavy Portal's panel: the Lancer's Q live and greyed without the crystals, the other vehicles Planned; the InfoPanel's `Upgrading to Heavy Portal` line). The stat block is `defs/colonists/structures/heavy_portal.rs`'s unit test.
-- **The Lancer's tests** are `crates/sim/tests/lancer.rs` (in `sim_gdo_colonists`: the Heavy Portal trains it for 125 Space Crystals over 240 frames; its hit is 9, 6 and 3 at a gap of 0, 2 and 4 grid units (one less against PointArmor 1); an Attack on an aircraft and an Attack Ground are refused; a target outside its arc turns its hull at the HoverVehicle's TurnRate, then it fires; a Lancer sliding past a target turns as it slides; top speed 10 su a frame, half on Rugged; an Attack from 8 grid units stops it at its Range for MinDamage; next to its target it fires for up to 9, no backing off) and the golden `colonists_lancer` (a Heavy Portal trains a Lancer, which duels a Cults Seeker). The client's are in `tests/commands/portals.rs` (the Heavy Portal's Q live), `command_ui/interface/tests/colonists.rs` (its panel has no D) and `combat_effects/beams.rs` (its held beam). The stat block is `defs/colonists/units/lancer.rs`'s unit test.
+- **The Lancer's tests** are `crates/sim/tests/lancer.rs` (in `sim_gdo_colonists`: the Heavy Portal trains it for 125
+  Space Crystals over 15 s; its hit is 9, 6 and 3 at a gap of 0, 2 and 4 grid units (one less against PointArmor 1); an
+  Attack on an aircraft and an Attack Ground are refused; a target outside its arc turns its hull at the HoverVehicle's
+  TurnRate, then it fires; a Lancer sliding past a target turns as it slides; top speed 10 su a frame, half on Rugged;
+  an Attack from 8 grid units stops it at its Range for MinDamage; next to its target it fires for up to 9, no backing
+  off) and the golden `colonists_lancer` (a Heavy Portal trains a Lancer, which duels a Cults Seeker). The client's are
+  in `tests/commands/portals.rs` (the Heavy Portal's Q live), `command_ui/interface/tests/colonists.rs` (its panel has
+  no D) and `combat_effects/beams.rs` (its held beam). The stat block is `defs/colonists/units/lancer.rs`'s unit test.
 - **The Slinger's tests** are `crates/sim/tests/slinger.rs` (in `sim_gdo_colonists`: the Bio Portal refuses it without
-  an Exophysics Engine and trains it with one for its cost and time; a salvo's three homing missiles 2 frames apart every
-  24 frames, each 6 less a GDO Dragonfly's PointArmor 1; the rest of a salvo wasted on a dead target; each form takes
+  an Exophysics Engine and trains it with one for its cost and time; a salvo's three homing missiles a tick apart every
+  32 ticks, each 6 less a GDO Dragonfly's PointArmor 1; the rest of a salvo wasted on a dead target; each form takes
   only its own targets, by order and by itself; a converted Slinger shoots as a Legionnaire (Rifle) does; a weapon keeps
   its reload across two Converts) and the golden `colonists_slinger`. The stat blocks are
   `defs/colonists/units/slinger_{missile,rifle}.rs`'s unit tests.
@@ -114,7 +143,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   (the decay's arithmetic). In the client, `crates/game/tests/fog_memory/neutral.rs` (the neutral colour, the falling
   HP bar, the record out of sight).
 - **Expansion tests** are `crates/sim/tests/expansions/`, under O1 after every tick: `placing` (the expansion method by
-  knowledge and by truth, the design's units), `building` (paid at the click, Tunnel Space, 400 ticks with the damage
+  knowledge and by truth, the design's units), `building` (paid at the click, Tunnel Space, 25 s with the damage
   kept, the second Hideout training, one operation, Eject meanwhile), `cancelling` (150 of 200 by either X, the site
   gone otherwise) and `hidden` (the enemy sees nothing; a Warp In over it red at once). The test kinds of another cost
   or Tier Requirement are `sim/expansions/tests.rs` (only a unit test can change a def), the ExpandMenu's list
@@ -122,8 +151,8 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   (the menu's letters and greying, the placement, the clamp) and `crates/game/tests/commands/expansions.rs` (W, the
   ghost, the click, the bank, the operation and both X's).
 - **Vehicle Assembly tests** are `crates/sim/tests/vehicle_assembly/`, under the invariants and the held store's checks
-  after every tick: `building` (refused at Tier 1 and without a Chemical Plant, 250 and 480 frames from 10% of its HP,
-  its armour's share of a blast and its 1% a second), `production` (the Bike into the network for 125 in 240 frames,
+  after every tick: `building` (refused at Tier 1 and without a Chemical Plant, 250 and 30 s from 10% of its HP,
+  its armour's share of a blast and its 1% a second), `production` (the Bike into the network for 125 in 15 s,
   Tunnel Space 2 at the start, held at 0% for it, and the rallies of the design), `exit` (out of Side A facing out in
   the four orientations, refused at Tier 1, five out one by one by a rally and sent on, five ejected with no order
   stalling after two, a reading for the Director, and back in through the entry path), `mortar` (the area rule over a
@@ -158,7 +187,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   drawn where the sim has them) and `object_render/flight.rs` (the rise and the descent drawn).
 - **Null Chamber tests** are `crates/sim/tests/null_chamber/`, under the invariants and the held store's
   checks after every tick: `main` (its def's numbers, its turn as long as the transit delay), `building` (refused at
-  Tier 1 and without a Hideout, its 200 Space Crystals and 480 frames, no turn while it is a site, a turn in the tick
+  Tier 1 and without a Hideout, its 200 Space Crystals and 30 s, no turn while it is a site, a turn in the tick
   it is finished), `turns` (a turn from the tick of the entry, and of a training's end; six Guards in at once with one
   chamber, four done at 2 s and all six at 4 s, and ejected at 3 s four out buffed and two not; the first in served
   whatever their ids; two chambers' eight slots; a turn done kept inside, but no buff once no chamber is left),
@@ -193,14 +222,14 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
 - **Laser Battery tests** are `crates/sim/tests/laser_battery/`, as the real unit: `surges` (18.6 a
   surge from full, the charge falling 5 a second, empty after about 20 s with 11.7 a surge then, Amplify before the
   first surge 86 and emptying the battery, and between two surges spending what it holds), `domains` (mobile ground
-  only, deployed air only: `Reject::CannotHit`), `deploy` (48 frames each way with the battery charging through them,
+  only, deployed air only: `Reject::CannotHit`), `deploy` (3 s each way with the battery charging through them,
   an Attack on an aircraft held while it deploys and one on the ground dropped, a Shift-Move behind a queued Undeploy
   and a Shift-Attack behind a queued Deploy judged by the type it will be), `amplify` (it keeps the orders and fires
-  nothing, `LacksAbility` for a Guard) and `training` (the Vehicle Assembly's E behind an Optics Lab, 200 in 400 frames);
+  nothing, `LacksAbility` for a Guard) and `training` (the Vehicle Assembly's E behind an Optics Lab, 200 in 25 s);
   the golden `syndicate_lasers`; in the client `command_ui/interface/tests/laser_battery.rs` (R and F on both panels),
   `combat_effects/beams.rs` (the beam holds between surges) and the info panel's `"Battery a / b"` line.
 - **Transport tests** are `crates/sim/tests/transport/`, under the invariants (U1 among them):
-  `production` (the Vehicle Assembly's R behind a Forge, 200 in 400 frames, into the network; ejected, boarded),
+  `production` (the Vehicle Assembly's R behind a Forge, 200 in 25 s, into the network; ejected, boarded),
   `boarding` (four Guards board and a fifth idles beside it; boarding a Transport that drives away; no enemy, no
   vehicle, none while burrowed), `unloading` (four out on the first ring's corners with no overlap, idle; at rest first;
   Shift-queued after a move; refused empty and to a non-carrier; in a packed pocket two out and two aboard until a
@@ -216,9 +245,9 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   the owner).
 - **Landing tests** are `crates/sim/tests/landing/`, under the invariants: `slots` (four out of ammo
   on the four slots, a landing in 1 s holding still, F and the right-click home from anywhere, one down left on
-  its slot under an overflight, a right-click on another own Airfield landing it there), `rearm` (2 of 5 in 96 ticks,
+  its slot under an overflight, a right-click on another own Airfield landing it there), `rearm` (2 of 5 in 192 ticks,
   then landed until a Move; an order 5 s in leaves with 2; an Attack Move Shift-queued behind F lifts it off as it
-  lands; F alone, full within 10 s and landed; 272 ticks at 30/51 Power), `domains` (an air target landing and
+  lands; F alone, full within 10 s and landed; 544 ticks at 30/51 Power), `domains` (an air target landing and
   taking off, a ground one down), `destroyed` (the aircraft on a destroyed Airfield die with it, one taking off
   escapes, one flying home flies on unassigned) and `burst` (the design's: where a moving target stood,
   about 33 on a tank before armour, a clump of infantry own units included, nothing in the air). The unit tests in
@@ -226,7 +255,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   rise and the rearm's speed; L1's negative test is in `testing/invariants/landings.rs`.
 - **Dragonfly tests** are `crates/sim/tests/dragonfly/`, under the invariants: `training` (the
   Deployment Center's Propulsion Labs behind an Airfield, the Airfield's W refused until it is placed; 175 Space
-  Crystals and 4 Supplies, refused with 3 or 174; 320 frames, landed on a free slot and still, or rising straight up
+  Crystals and 4 Supplies, refused with 3 or 174; 20 s, landed on a free slot and still, or rising straight up
   for its rally point from IdleSpeed), `missile` (one missile along its heading downs a Sparrow, then home by itself,
   IdleSpeed over its slot, 16 to land, 64 to rearm, a Move lifting it straight up; air alone, nothing once spent;
   Hornets and Dragonflies silent on a Move, engaging on an Attack Move; a circling Sparrow hit within two passes),
@@ -238,9 +267,9 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   off: `placement` (the Tower behind a Radar Station, its free chopper down on it and attached, the choppers it trains
   over its centre), `runs` (a pick-up takes all a station holds as it touches down, a drop-off pays it in, the
   right-click gives each, the gate's refusals), `schedule` (a scheduled chopper down on its station in the delivery's
-  first tick after a hover of at most 24 ticks, the bank up by the delivery; one leaving as soon as it is home when the
+  first tick after a hover of at most 48 ticks, the bank up by the delivery; one leaving as soon as it is home when the
   deliveries are too frequent; two Towers on one station taking turns, the closer first), `attachment` (eviction, a
-  command breaking the attachment, the domains landing and down, the free repair in 80 ticks and 136 at 50/85 Power),
+  command breaking the attachment, the domains landing and down, the free repair in 159 ticks and 271 at 50/85 Power),
   `sharing` (an Agent's claim kept from a chopper's pick-up) and `supplies` (Verification: 1
   Supply to start, a Field Engineer once a Career Campus stands; a run's Supplies train a Drone Operator). L1's
   chopper arm's negative test is in `testing/invariants/landings.rs`.
@@ -260,7 +289,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   starts and cancels), `blocked` (an own neighbour, an enemy's site and Tunnel by the truth, Mountain and Water, every
   map edge at 3 and 4 tiles, the gate's order, and an own lingering ghost that doesn't block and fails on arrival),
   `during` (the reserved area against the owner's ghost and an enemy's, the design's vehicle, the X, the Tunnel
-  destroyed) and `completion` (480 frames, the HP, Tunnel Space, a reclaim, saves and the replay); the design's 500/600
+  destroyed) and `completion` (30 s, the HP, Tunnel Space, a reclaim, saves and the replay); the design's 500/600
   is `sim/upgrades.rs`'s unit test. In the client, `command_ui/interface/tests/syndicate.rs` (Q and its reasons),
   `hud/info_panel/hint.rs`'s (the price), `hud/info_panel/activity.rs`'s (the line), `placement/tunnel_areas/tests.rs`
   (the reserved area among the own areas the rings count), `crates/game/tests/commands/tunnel_upgrade.rs` (Q, the

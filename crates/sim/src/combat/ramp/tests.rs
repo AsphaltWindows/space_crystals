@@ -167,7 +167,7 @@ fn the_hits_climb_with_each_hit_to_the_cap() {
     assert_eq!(fast[10].2, 18.0);
 }
 
-/// `systems/combat.md > Damage Calculation`: armour applies to the ramped damage.
+/// `systems/combat.md > DamageCalculation`: armour applies to the ramped damage.
 #[test]
 fn armour_applies_to_the_ramped_damage() {
     let _defs = sim_defs(3.0, 1000.0);

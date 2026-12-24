@@ -8,8 +8,8 @@
 //! - **Its red cells** ([`Ring::blocked`]): those that would keep the Tunnel from upgrading to the ring's tier, by the
 //!   rules of `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`:
 //!   - off the map, or not Drillable (`sc_sim::tunnel::area::breaches`), as far as the player knows, as the ghost
-//!     judges its own area: tiles never explored pass on the ghost (`factions/syndicate/tunnels.md > Tunnel Area
-//!     Non-Overlap Rule > Drillable area`; `sc_sim::placement::Mode::Known`: the ground of a tile the player has never
+//!     judges its own area: tiles never explored pass on the ghost (`factions/syndicate/tunnel_area_and_space.md >
+//!     Tunnel Area Non-Overlap Rule`; `sc_sim::placement::Mode::Known`: the ground of a tile the player has never
 //!     explored is unknown, the map's edge always known);
 //!   - in the area of one of the player's own other Tunnels ([`own_areas`]). A reading: the areas the ghost's own check
 //!     counts against their Tunnels (`sc_sim::Sim::build_check`), each of which would block the upgrade once built: a

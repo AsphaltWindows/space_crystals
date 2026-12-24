@@ -15,7 +15,7 @@
 //! with every Storage standing, for the seats it holds.
 //!
 //! A field mined from one side only, its patches in faces a free column apart, one Storage per face, is the older
-//! layout (`docs/economy_oracle.md > The Cults > Before design change 0385`).
+//! layout (`docs/economy_oracle.md > The Cults > Before the two-sided field`).
 
 use glam::Vec2;
 

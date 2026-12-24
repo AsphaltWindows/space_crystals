@@ -159,7 +159,7 @@ pub enum Reject {
     /// Unit Prerequisite as it is queued, a building's TechPrerequisite as its construction starts
     /// (`core/tech_and_research.md > Tech Prerequisites`; `crate::tech`). The first one missing.
     Requires(ObjectKind),
-    /// An Upgrade to a Tunnel at its table's last tier (`factions/syndicate/tunnels.md > Tunnel
+    /// An Upgrade to a Tunnel at its table's last tier (`factions/syndicate/tunnel_menus.md > Tunnel
     /// ObjectInterfaceState`).
     TopTier(ObjectId),
     /// Something blocks the Tunnel's upgrade, by the truth: its area at the target tier would overlap another

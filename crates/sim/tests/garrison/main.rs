@@ -40,7 +40,7 @@ const DOOR: Vec2 = Vec2::new(768.0, 704.0);
 /// Its footprint: x 768..896, y 640..768.
 const LO: Vec2 = Vec2::new(768.0, 640.0);
 const HI: Vec2 = Vec2::new(896.0, 768.0);
-/// An infantry unit's half extents (`factions/cults/units/militant.md > Silhouette - 24x24 space units`; the Recruit,
+/// An infantry unit's half extents (`factions/cults/units/militant.md > Silhouette`; the Recruit,
 /// the Gunner and the Disciple alike).
 const HALF: Vec2 = Vec2::new(12.0, 12.0);
 /// Space units in a grid unit.

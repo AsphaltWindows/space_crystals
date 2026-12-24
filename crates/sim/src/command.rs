@@ -53,7 +53,7 @@ pub enum Command {
         objects: Vec<ObjectId>,
         command: ConstructionCommand,
     },
-    /// The player's Tunnel `tunnel` carries out `command` (`factions/syndicate/tunnels.md > Tunnel
+    /// The player's Tunnel `tunnel` carries out `command` (`factions/syndicate/tunnel_menus.md > Tunnel
     /// ObjectInterfaceState`; `crate::network`). Rejected if it doesn't exist, belongs to someone
     /// else, isn't a Tunnel in operation, or can't carry the command out.
     Tunnel { tunnel: ObjectId, command: TunnelCommand },

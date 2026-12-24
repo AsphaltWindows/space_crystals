@@ -150,8 +150,10 @@ fn the_deployment_center_opens_its_build_menus() {
     assert_eq!(shown_mixed.get(q).map(|s| s.look), Some(Group));
 }
 
-/// `factions/gdo/structures/deployment_center.md > BuildMenu (instance constructing)`: X cancels with a full refund and
-/// the other options are unavailable; `factions/gdo/structures/deployment_center.md > BuildMenu (building ready)`: the
+/// `factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`: X cancels with a full
+/// refund and
+/// the other options are unavailable; `factions/gdo/structures/deployment_center.md >
+/// ObjectInterfaceState[DeploymentCenter]`: the
 /// ready building's slot becomes Select completed building, which enters AwaitingPlacement, and X cancels the ready
 /// building; the DefaultState shows X too. AwaitingPlacement marks the building, the rest waits, and Back returns to
 /// the build menu.

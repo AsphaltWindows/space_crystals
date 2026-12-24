@@ -62,15 +62,15 @@ section of its own.
   progress accrues in the tick in which the command applies, since the commands apply before the economy phase of
   their tick. A recipe of `N` frames ordered in tick `t` at full speed completes in tick
   `t + N − 1`, and what it makes can be used from tick `t + N`: a ready building placed, a produced unit acting (it
-  comes into the game in tick `t + N − 1`, and the spawn-tick rule has it act from the next). So a Generator (240
-  frames) ordered in tick `t` is ready at the end of tick `t + 239` and can be placed in `t + 240`, and a Peacekeeper
-  (80 frames) trained in tick `t` is released in tick `t + 79`. A constructor or producer that comes into the game
+  comes into the game in tick `t + N − 1`, and the spawn-tick rule has it act from the next). So a Generator (15 s)
+  ordered in tick `t` is ready at the end of tick `t + 479` and can be placed in `t + 480`, and a Peacekeeper (7 s)
+  trained in tick `t` is released in tick `t + 223`. A constructor or producer that comes into the game
   in tick `t` starts on its recipes in `t + 1` (spawn-tick rule).
 - **Mining** (`economy/mining.rs`, `factions/gdo/economy.md > ExtractionPlate`): a structure with a `MiningDef`
   (`StructureDef::mining`: the plate) that stands on a patch has an `Extractor { patch, cycle }`, linked in
   `Sim::insert_object` once both are in the game, whichever comes first; a plate on bare ground (a debug spawn's) or
   without an owner mines nothing. Each tick the cycle advances by the owner's ratio. When it reaches
-  `cycle_ticks × RATIO_ONE` (48 frames), the plate pays its owner a whole load: 10 while the patch holds 10, then what
+  `cycle_ticks × RATIO_ONE` (3 s), the plate pays its owner a whole load: 10 while the patch holds 10, then what
   is left, then the residual 1 forever (`SimEvent::PatchDepleted` when the patch reaches
   0, and it stays under the plate). Spawn-tick rule: a plate placed in tick `t` pays first in tick `t + 48`.
 - **Gathering** (`economy/gathering.rs`; `orders/gather.rs`; `sim/workers.rs`; `factions/colonists/units/drone.md >
@@ -95,7 +95,7 @@ section of its own.
   `GatherPhase::Mining`'s `load: Option<MiningLoad>`: `None` is the plain full load (saved and hashed only when
   `Some`). Other workers keep the whole `MiningDuration` per load.
   `Sim::returning_drones(node)` is the Egress Node's F. **Worker types and drop-offs are data**: a `WorkerDef` has a
-  `LoadDef` per resource (`crystals`, and `supplies`, the Agent's: 1 a trip, 48 frames to pick up and 48 to unload,
+  `LoadDef` per resource (`crystals`, and `supplies`, the Agent's: 1 a trip, 3 s to pick up and 3 s to unload,
   reaches of 8 su, `WorkerDef::load(Resource)`), `shares_patches`, `drop_off` (`DropOffChoice`: `Assigned`, the Drone;
   `EachReturn(Nearest)`, chosen as each return starts, `StraightLine` for the Agent, and `EdgeToEdge` for the Recruit),
   `search_radius` and `pass_through`; `StructureDef::drop_off` is `None`, `DropOff::Anywhere` (the Egress Node, the
@@ -107,20 +107,20 @@ section of its own.
   (`drop_point_of(object, resource)`: shape, centre, side) and has **the hatch square** (`hatch_offset`, `hatch_tile`,
   `hatch_square(tunnel, Resource)`, also `tunnel::hatch_square`): the middle tile of the side, of two middle tiles the
   one farther from Side A, read off `sides()` so that it turns and flips with the structure; the client draws the
-  hatches there. The Agent: 50 a load, 64 frames of mining (80 before), 64 of unloading, reaches of 8 su; alone it
-  delivers every 128, 134, 156, 176, 198, 220 and 240 ticks at 0 to 6 GU from hatch to patch, edge to edge (the design's
-  table: 8.0 to 16.0 s; all within 15%). **Measured with DragMovement, with the Drone's numbers of the design**
-  (`tests/gathering/`, `tests/gathering_soak.rs`; nothing is tuned to the design's table): one Drone with its patch 2 GU
-  from the node, edge to edge, delivers every 73 ticks, 1.75 Space Crystals per second (81 ticks and 1.58 before the
-  design's numbers; 60 ticks on the stand-in mover it had before DragMovement). On the reference field (8 patches in a
-  row, the node 2 GU south of the middle), with gathering Drones passing through each other, nothing jams: 4, 8, 12, 16,
-  20 and 24 Drones dealt out over the patches give 6.9, 12.7, 18.8, 25.3, 26.1 and 31.4 per second (before the design's
-  numbers: 6.3, 11.7, 17.2, 23.1, 24.5, 26.2; with the earlier rules: 17.9 for 12, 25.6 for 20, 27.3 for 24; the
-  stand-in: 8.3, 15.1, 22.0, 26.8, 32.0, 32.0; the design: 6.9 for 4, about 25 for 16, about 26 for 20, 32 for 24).
-  Three findings for the economy oracle: 24 Drones dealt out nearly saturate 8 patches (before the design they didn't:
-  the end patches' trips were longer than three Drones' mining covered); a Drone sent on from an occupied patch to the
-  nearest free one often finds that taken too when it gets there (dealt out, the longest one of 24 went between two
-  deliveries is 393 ticks, within 480, 30 s); and the waiting Drones' re-check costs up to 0.6 per second below 16
+  hatches there. The Agent: 50 a load, 4 s of mining, 4 s of unloading, reaches of 8 su; alone it
+  delivers every 256, 268, 286, 312, 332, 350 and 376 ticks at 0 to 6 GU from hatch to patch, edge to edge (the design's
+  table: 8.0 to 12.0 s over those distances; all within 15%). **Measured with DragMovement, with the Drone's numbers of
+  the design** (`tests/gathering/`, `tests/gathering_soak.rs`; nothing is tuned to the design's table): one Drone with
+  its patch 2 GU from the node, edge to edge, delivers every 73 ticks, 1.75 Space Crystals per second (81 ticks and 1.58
+  before the design's numbers; 60 ticks on the stand-in mover it had before DragMovement). On the reference field (8
+  patches in a row, the node 2 GU south of the middle), with gathering Drones passing through each other, nothing jams:
+  4, 8, 12, 16, 20 and 24 Drones dealt out over the patches give 6.9, 12.7, 18.8, 25.3, 26.1 and 31.4 per second (before
+  the design's numbers: 6.3, 11.7, 17.2, 23.1, 24.5, 26.2; with the earlier rules: 17.9 for 12, 25.6 for 20, 27.3 for
+  24; the stand-in: 8.3, 15.1, 22.0, 26.8, 32.0, 32.0; the design: 6.9 for 4, about 25 for 16, about 26 for 20, 32 for
+  24). Three findings for the economy oracle: 24 Drones dealt out nearly saturate 8 patches (before the design they
+  didn't: the end patches' trips were longer than three Drones' mining covered); a Drone sent on from an occupied patch
+  to the nearest free one often finds that taken too when it gets there (dealt out, the longest one of 24 went between
+  two deliveries is 393 ticks, within 480, 30 s); and the waiting Drones' re-check costs up to 0.6 per second below 16
   Drones and up to 1.3 over 16 (measured): the patch a waiting Drone leaves for is usually one whose own Drone is on its
   way back to it. The 24-Drone soak costs 25.4 µs a tick in release (24.4 before the rules and 13 on the stand-in, each
   measured side by side: a Drone's tick is the rules' step and then its own); with the numbers of the design, 25.8
@@ -147,7 +147,7 @@ section of its own.
   are what a client needs for its menus. A Construct checks the building's prerequisites as it starts (*Tech
   prerequisites*). Not built: ConstructionHP. The Defense System constructs its Missile Turrets as the Extraction
   Facility its plate (`StructureDef::constructs`; `factions/gdo/structures/defense_system.md`): one at a time, 100 Space
-  Crystals and 240 frames each, at the ratio as a consumer, placed in the GDO build area. Tests:
+  Crystals and 15 s each, at the ratio as a consumer, placed in the GDO build area. Tests:
   `crates/sim/tests/defense_system/` (`building.rs`, `flow.rs`, `turret.rs`).
 - **Warp In** (`transform.rs`; `sim/transform.rs`; `factions/colonists/economy.md > Warp In`): a Beacon transforms in
   place into a building of its Constructs List (`StructureDef::warp_in`, `transform::warp_in_recipe`).
@@ -176,7 +176,7 @@ section of its own.
   overlapping the footprint. Then `Sim::step_deployments` (see *Tick pipeline*) checks the site on the truth: if the
   Drone overlaps the footprint (`deploy::on_site`) and it passes, the Drone becomes the Beacon on the footprint,
   wherever it stood, the same object (its footprint claimed in 5b of that tick), transforming `from` the Drone without
-  `from_placement` (`deploy::BEACON_DEPLOYMENT`: 48 frames, no cost), its first frame that tick; else the order fails,
+  `from_placement` (`deploy::BEACON_DEPLOYMENT`: 3 s, no cost), its first frame that tick; else the order fails,
   the Drone idles and its next queued order starts (`SimEvent::DeployFailed`, its problems empty if the Drone stopped
   short). Its HP interpolate from 20 to 120, and its Shields, kept from the Drone, follow their maximum (10 to 10), as a
   Warp In's do; only Cancel Deployment (`CancelTransform`) applies, and turns it back into the Drone at the footprint's
@@ -251,8 +251,8 @@ section of its own.
     (`repair::is_vehicle`) is a unit of neither infantry base that isn't a glider, by its movement; a building is a
     structure but for the underground expansions, which no one repairs (they regenerate, below).
     `repair::payment(repairer, target)` is the one rule, `repair::repairs` its answer.
-  - **The terms** (`repair::terms`): from what built the kind, its site (`SiteDef`: a Cults building's; the Tunnel's
-    480 frames at every tier), its expansion's build (`ExpansionDef`: the Laser Turret's) or else the first
+  - **The terms** (`repair::terms`): from what built the kind, its site (`SiteDef`: a Cults building's; the Tunnel's 30
+    s at every tier), its expansion's build (`ExpansionDef`: the Laser Turret's) or else the first
     `Recipe` that makes it in the registry's order (a vehicle's Space Crystals only), shared out by
     `Repair::repair_time_share` and `Repair::repair_cost_share` (half and half, placeholders): MaxHP / frames a tick per repairer. A
     repairer that pays pays Space Crystals, so a price in another resource (the Tunnel's Supplies) is repaired for free

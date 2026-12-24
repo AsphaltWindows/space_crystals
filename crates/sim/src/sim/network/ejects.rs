@@ -134,7 +134,7 @@ impl Sim {
     /// unit (`factions/syndicate/tunnel_menus.md`). The unit appears facing out of Side A (`SimEvent::LeftNetwork`) and
     /// gets its order ([`Sim::exit_order`]): its rally's, or, with no rally point, a short Move straight out of Side A
     /// to the path's end (`network::Paths::walk_out`); a wheeled or tracked vehicle's goes on to its stop point clear
-    /// of the path (`factions/syndicate/tunnels.md > Tunnel Structure Sides > Side A`; `network::Paths::vehicle_stop`),
+    /// of the path (`factions/syndicate/tunnels.md > SymmetryType`; `network::Paths::vehicle_stop`),
     /// and it parks round that if it is taken (`sim/producers/park.rs`). One unit a tick at most: the next would stand
     /// on it.
     ///
@@ -317,7 +317,7 @@ impl Sim {
 }
 
 /// Whether a unit of `kind` ejected with no order drives clear of the exit path (`factions/syndicate/tunnels.md >
-/// Tunnel Structure Sides > Side A`): a wheeled or tracked vehicle.
+/// SymmetryType`): a wheeled or tracked vehicle.
 fn drives_clear(kind: ObjectKind) -> bool {
     let base = kind.def().unit.as_ref().map(|unit| unit.base);
     matches!(base, Some(UnitBase::WheeledVehicle | UnitBase::TrackedVehicle))

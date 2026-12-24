@@ -72,7 +72,7 @@ pub fn menu_of(kind: ObjectKind, building: ObjectKind) -> Option<BuildMenu> {
 ///   Construction while it constructs and Cancel Ready Building while it holds a building ready, and empty while it is
 ///   idle (`factions/gdo/structures/deployment_center.md > DefaultState commands`);
 /// - A build menu shows its other entries while the constructor is busy, unavailable
-///   (`factions/gdo/structures/deployment_center.md > BuildMenu (instance constructing)`: [`super::Conditions`]
+///   (`factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`: [`super::Conditions`]
 ///   disables them), but the Extraction Facility's DefaultState lists only Q Place Plate and X while it constructs its
 ///   plate or holds it ready (`factions/gdo/economy.md > ExtractionFacility >
 ///   ObjectInterfaceState[ExtractionFacility]`), which shows Q Place Plate greyed out with a progress bar while the

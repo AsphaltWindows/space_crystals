@@ -12,7 +12,8 @@ use super::*;
 /// Airfield and sends nothing). Q, or a click on its button, opens BuildMenu[Basic]: its Generator, Barracks,
 /// Extraction Facility, Arsenal and Career Campus (both greyed: Requires a Barracks), Radar Station and Defense System
 /// (greyed: Requires a Generator, Requires a Radar Station), R Supply Tower greyed as not constructed yet, and Z Back.
-/// Back and Esc return to DefaultState (`factions/gdo/structures/deployment_center.md > BuildMenu (instance idle)`): a
+/// Back and Esc return to DefaultState (`factions/gdo/structures/deployment_center.md >
+/// ObjectInterfaceState[DeploymentCenter]`): a
 /// right-click on the ground does the Deployment Center's, nothing, and the menu stays open. A left-click on the map
 /// selects as ever. Beside an Extraction Facility, recalled together from a control group, Tab makes that the active
 /// group: the menu closes, and Q builds a plate there, at the Extraction Facility only.
@@ -119,10 +120,12 @@ fn the_deployment_center_opens_its_basic_build_menu() {
     assert_eq!(constructor(&app, EF).current(), Some(PLATE_KIND));
 }
 
-/// `factions/gdo/structures/deployment_center.md > BuildMenu (instance idle)`: Q pays 100 Space Crystals for a
+/// `factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`: Q pays 100 Space Crystals
+/// for a
 /// Generator and returns to DefaultState, which then shows E, Place, greyed (the `place_button` tests), and X, Cancel
 /// Construction. In the build menu the entries are unavailable while it is constructed
-/// (`factions/gdo/structures/deployment_center.md > BuildMenu (instance constructing)`), and X cancels from there too,
+/// (`factions/gdo/structures/deployment_center.md > ObjectInterfaceState[DeploymentCenter]`), and X cancels from there
+/// too,
 /// by hotkey or by button: a full refund (`factions/gdo/structures/deployment_center.md > Cancellation`), and back to
 /// DefaultState. The InfoPanel shows the construction and its progress.
 #[test]

@@ -1,5 +1,5 @@
-//! The orders given while a unit deploys (`factions/gdo/units/artillery_rig.md > Modes > Orders given while
-//! deploying`). A Move, which a deployed unit can't carry out, is skipped for the next order.
+//! The orders given while a unit deploys (`systems/mechanics/modes.md > Archetype: Deploy (an order)`). A Move, which a
+//! deployed unit can't carry out, is skipped for the next order.
 
 use super::*;
 

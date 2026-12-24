@@ -405,11 +405,12 @@ fn a_planted_copy_is_named_with_its_line() {
         "# Ranks\n\nEach unit gains one rank for every three enemy units it destroys in a single battle, up to rank \
          five.\n\nClick Build Barracks Now to start.",
     ]);
+    let units = ["systems", "units.md"].join("/");
     let planted = r##"/// The rule: each unit gains one rank for every three enemy units it destroys
 /// in a single battle, as written.
 fn a() {}
-/// See `systems/units.md > Each unit gains one rank for every three enemy units it destroys`.
-/// Or systems/units.md > Each unit gains one rank for every three enemy units it destroys, as cited.
+/// See `@UNITS@ > Each unit gains one rank for every three enemy units it destroys`.
+/// Or @UNITS@ > Each unit gains one rank for every three enemy units it destroys, as cited.
 const S: &str = "Each unit gains one rank for every three enemy units it destroys";
 // each unit gains one rank for every three enemy units it destroys: the string.
 fn b() {} // only for every three enemy units it destroys in a row
@@ -417,7 +418,9 @@ let x = 1; // each unit gains one rank for every
 let y = 2; // three enemy units it destroys in a single battle
 /// The rule `"up to rank five"` holds, and the button `"Click Build Barracks Now"` too.
 fn c() { label("Click Build Barracks Now"); }
-"##;
+"##
+    .replace("@UNITS@", &units);
+    let planted = planted.as_str();
     let literals = literal_words([planted]);
     let found = |text, rust| -> Vec<String> {
         copies_in(text, rust, &design, &literals)

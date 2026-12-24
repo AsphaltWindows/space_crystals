@@ -242,7 +242,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   started or finished; `sim/tech/tests/losing.rs`, every faction's cases) (`core/tech_and_research.md > Tech
   Prerequisites > Losing a Prerequisite`). Today the Hideout's Guard and the Laser Turret (the ExpandMenu's alone)
   require the Optics Lab, and the Hideout's Grenadier the Chemical Plant; the Optics Lab and the Chemical Plant are
-  placeholder expansions (2 × 2, 150 Space Crystals, 400 frames, HP 400, 6 / 24) that only count. The GDO's Career
+  placeholder expansions (2 × 2, 150 Space Crystals, 25 s, HP 400, 6 / 24) that only count. The GDO's Career
   Campus requires a Barracks, and the Barracks' Field Engineer the Career Campus
   (`tests/field_engineer/prerequisites.rs`); the Arsenal requires a Barracks, and the Barracks' Rocketman the Arsenal
   (`tests/rocketman/prerequisites.rs`). `sim/tech/tests.rs` tests the rule with test defs (a GDO unit and building, a
@@ -272,7 +272,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
 - **Tunnel upgrades** (`sim/upgrades.rs`; `factions/syndicate/tunnels.md > Cost Scaling > Upgrade Costs`;
   `factions/syndicate/tunnel_area_and_space.md > Tunnel Area Non-Overlap Rule`): `TunnelCommand::Upgrade` takes a Tunnel
   to the tier above as its one operation, `Operation::Upgrading { progress, to }`. **The data** is the tier table's:
-  `TierDef::upgrade: Option<UpgradeDef { frames, base, per_tunnel }>` on the tier it reaches (480 frames, placeholder;
+  `TierDef::upgrade: Option<UpgradeDef { frames, base, per_tunnel }>` on the tier it reaches (30 s, placeholder;
   2 + 2 per Tunnel, 3 + 3 per Tunnel). **One price function**, `Sim::price_to`, counts the owner's other Tunnels whose
   `TunnelState::reserved_tier` (the tier, or the one it upgrades to) is the target or above, never the Tunnel itself:
   the order pays it (`Sim::upgrade_price`, which the panel shows), and the Tunnel's X refunds it as it is then
@@ -327,7 +327,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   Vault's tank turn is the unit's tanks); the EjectMenu takes
   the unit inside longest, done or not. **The buff** (`Sim::leave_network`, both lanes: Side A's exit path and the air
   exit door): a unit whose turn is done, out whatever became of its owner's chambers meanwhile (`"**A finished turn
-  always buffs**"`), holds `BuffKind::NullChamber` from that tick for 320 ticks (`buffs::hold`, a restart if it had
+  always buffs**"`), holds `BuffKind::NullChamber` from that tick for 20 s (`buffs::hold`, a restart if it had
   one): +2 GU in its eye (`vision/sight.rs`'s `range`, `services::sight_bonus`; the acquisition reach,
   `docs/architecture/behaviours.md > Behaviours`, and the AttackMove reach rule keep the type's SightRange: "**vision
   only**", though a scan takes only what its owner sees, so a buffed unit alone may engage up to its and its target's

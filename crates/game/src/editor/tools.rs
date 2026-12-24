@@ -106,7 +106,7 @@ pub fn symmetry_label(symmetry: Symmetry) -> &'static str {
 /// brush centres on the tile under the cursor (`terrain::brush_tiles`).
 pub const BRUSH_SIZES: [u32; 4] = [1, 3, 5, 9];
 
-/// The highest elevation (`core/map.md > TilePlacement > Elevation - integer (0 to 16)`).
+/// The highest elevation (`core/map.md > Elevation > CornerHeight`).
 pub const TOP_ELEVATION: u8 = MAX_ELEVATION;
 
 /// The active tool and every tool's settings.

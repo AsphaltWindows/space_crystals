@@ -106,7 +106,7 @@ fn clicks_follow_the_map_click_rules_and_the_constraints() {
     assert_eq!(ids(&state), [1], "a resource is selected alone");
 }
 
-/// `systems/controls/selection.md > MapClickSelection > Ctrl+Shift-click own unit`: adds
+/// `systems/controls/selection.md > MapClickSelection`: adds
 /// all own units of that type on screen, and removes nothing.
 #[test]
 fn ctrl_shift_clicks_add_the_own_units_of_that_type_on_screen() {

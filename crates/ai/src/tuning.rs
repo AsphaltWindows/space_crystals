@@ -37,8 +37,8 @@ pub mod army {
     /// player spreads over its Recruitable land, and since slice A2d in every game, for a Colonists' last Beacons and a
     /// Syndicate's last Tunnels: scoped to games with a Cults player, the Colonists' standard against standard on
     /// `maps/playtest.json` ended in no defeat, the loser's last two Beacons never found), grid units. Each of a wave's
-    /// units sees 5 grid units around it (`factions/gdo/units/peacekeeper.md > SightRange - 5 grid units`,
-    /// `factions/cults/units/gunner.md > SightRange - 5 grid units`), so a wave at each point and on its way between
+    /// units sees 5 grid units around it (`factions/gdo/units/peacekeeper.md > SightRange`,
+    /// `factions/cults/units/gunner.md > SightRange`), so a wave at each point and on its way between
     /// them sees nearly all the ground there.
     pub const SEARCH_STEP_GU: f32 = 8.0;
     /// Placeholder (Q0147 point 2: "pulls its army home when its base is attacked"): how long the defense lasts after

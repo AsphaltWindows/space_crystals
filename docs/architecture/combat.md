@@ -287,7 +287,7 @@ ticks spent in it. Hashed and serialized like all state.
   (`AbilityDef::cooldown`, seconds) starts its caster's `Object::cooldown` as it is cast, a `Progress` of its frames,
   which the economy phase advances by the owner's Power ratio, the cast's tick the first, and drops once done
   (`cooldown::step`): a station that scans in tick `t` at full Power is refused through `t + 959`
-  (`Reject::CoolingDown`) and scans again in `t + 960`; at 30/51 its cooldown takes 1632 ticks, 102 s. It is not kept as
+  (`Reject::CoolingDown`) and scans again in `t + 960`; at 30/51 its cooldown takes 1632 ticks, 51 s. It is not kept as
   a fixed tick, which the ratio couldn't slow. Hashed (tag 10) and saved only while set. Each station has its own:
   Ungroupable, each press goes to one. Tests: `crates/sim/tests/radar/` (`building.rs`, `scans.rs`, `cooldown.rs`,
   `power.rs`, `saves.rs`), `vision/scans.rs`'s unit test and the golden `gdo_defense`.
@@ -357,10 +357,10 @@ ticks spent in it. Hashed and serialized like all state.
   first Modes step after its Cooldown's last tick; so one R converts the units in a fight, those mid-swing 1 to 4 frames
   later (a Sabre's Firing and Cooldown). **Pressed again** (`factions/colonists/units/weapon_conversion.md > A toggle
   sets a target form`): a unit that waits takes the new target, and doesn't convert at all if that is its form; one
-  converting finishes, then converts back (8 frames for the round trip); one converted converts back. A conversion
+  converting finishes, then converts back (16 ticks for the round trip); one converted converts back. A conversion
   cancels an Aim or a Reload, keeping the target (the new weapon starts ready; with `ModeToggleDef::keeps_reloads`,
   the Slinger's, each weapon keeps its own reload: `crate::kept_reloads` keeps the tick a reload under way ends in
-  while its weapon is away, and resumes it as the weapon is in hand again), and lasts `CONVERT_TICKS`, 4 frames: the
+  while its weapon is away, and resumes it as the weapon is in hand again), and lasts `CONVERT_TICKS`, 8 ticks: the
   unit holds still and doesn't turn (`may_move`, `may_turn`; its behaviours see it can't move; `Mover::speed_factor` 0,
   so it yields to nobody), its attack idles, and it can be attacked throughout
   (`factions/colonists/units/weapon_conversion.md > Vulnerability`). Pressed in tick `t`, it is of its new type from `t`
@@ -631,7 +631,8 @@ ticks spent in it. Hashed and serialized like all state.
   (`FieldDef::radius`, `FieldDef::linger`); a circle has no life of its own (`FieldDef::life` 0), lasting while its
   channel does. A circle is a `field::Disc` (`Piece for Member`), the one disc of the fields: a point under it by the
   disc's rule, edge included, and two circles connected when their discs touch. **A channel's circle lingers**: a channel that ends, for any reason, its unit's death
-  included, leaves its circle where it was for its field's linger (`shroud::linger`), 24 ticks (a Placeholder), a member of its cloud as any
+  included, leaves its circle where it was for its field's linger (`shroud::linger`), 1.5 s (a Placeholder), a member of
+  its cloud as any
   other (`shroud::Member::until`, the tick it vanishes in, hashed under a sub-tag of its own only while set), which
   joins, splits, absorbs and releases as any; a channel whose circle moves under it (a debug teleport, new rules) goes
   on, its old circle replaced, not lingering. A cloud whose members change (a circle's vanishing, a split, a join, a new
@@ -947,7 +948,7 @@ ticks spent in it. Hashed and serialized like all state.
   step; it can't miss, and vision plays no part. Placeholder: one whose target leaves the game flies on to the target's
   last spot and hits nothing (the Rocketman's, area damage, bursts there in its target's domain, harmlessly or on what
   of that domain stands there). The Rocketman's Target Lock is an order, **`OrderKind::TargetLock`** (Shroud), which
-  begins **`AttackState::target_lock`**: in 5e the lock counts LockOnDuration (48 ticks) while the unit stands, never
+  begins **`AttackState::target_lock`**: in 5e the lock counts LockOnDuration (3 s) while the unit stands, never
   yields and fires at nothing, then fires the unit's weapon at its target homing, from anywhere within LockRange (7 GU,
   from the unit's centre to the target's shape) and inside its MinRange (`target_lock::attrs`). It breaks when its
   target leaves LockRange or its owner's sight, at the start of an order given without Shift, or with its target, and

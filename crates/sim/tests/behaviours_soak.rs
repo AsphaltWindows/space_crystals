@@ -373,7 +373,7 @@ fn scanned(sim: &Sim, unit: &sc_sim::Object) -> Vec<ObjectId> {
 
 /// The units with an order that hasn't ended, and what it is (`None`: one waits in the queue), but for those that
 /// last until the next order: Hold Position, Patrol and a Move to a unit, which follows it (`systems/controls/
-/// behaviors.md > MovingToObject`). Every other order ends: it completes, or it fails.
+/// command_behaviors.md > MovingToObject`). Every other order ends: it completes, or it fails.
 fn running(sim: &Sim) -> Vec<(ObjectId, Option<OrderKind>)> {
     sim.objects()
         .filter_map(|o| {

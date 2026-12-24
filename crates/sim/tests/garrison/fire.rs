@@ -341,7 +341,7 @@ fn disciples_inside_dont_fire_and_a_recruit_with_them_does() {
     assert!(shots(&t).iter().all(|s| !disciples.contains(&s.1)));
 }
 
-/// `factions/cults/structures/garrison.md > Garrisoning > Targets`
+/// `factions/cults/structures/garrison.md > Garrisoning`
 #[test]
 fn each_unit_inside_picks_its_own_target() {
     let mut t = base().start();

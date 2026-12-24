@@ -166,7 +166,7 @@ fn object(n: u32) -> OrderKind {
 }
 
 /// `systems/controls/interface.md > BasicCombatUnitInterfaceState > RightClickResolution` and
-/// `systems/controls/interface.md > AwaitingTarget[..] resolution`.
+/// `systems/controls/interface.md > AwaitingTarget[CommandType]`.
 #[test]
 fn clicks_resolve_by_what_is_under_the_cursor() {
     let right = |target: MapTarget| unit_right_click(ARMED, &target);

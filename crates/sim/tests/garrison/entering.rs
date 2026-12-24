@@ -1,4 +1,4 @@
-//! Going in (`factions/cults/structures/garrison.md > Garrisoning > Who can enter`): Recruits, Militants, Gunners, and
+//! Going in (`factions/cults/structures/garrison.md > Garrisoning`): Recruits, Militants, Gunners, and
 //! Disciples enter with the Enter command (right-click own Garrison with eligible infantry selected), up to 4 units
 //! total, through its one door, on side B (SymmetryType AAAB: one door, entrance and exit), as at every entrance
 //! (`core/entities.md > Entrance and exit (production and research buildings)`).

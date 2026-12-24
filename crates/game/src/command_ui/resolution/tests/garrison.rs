@@ -4,7 +4,7 @@
 
 use super::*;
 
-/// The kinds a Garrison takes in (`factions/cults/structures/garrison.md > Garrisoning > Who can enter`).
+/// The kinds a Garrison takes in (`factions/cults/structures/garrison.md > Garrisoning`).
 const TAKES: [ObjectKind; 4] = [
     ObjectKind::Recruit,
     ObjectKind::Militant,
@@ -40,7 +40,7 @@ fn garrison_site() -> MapTarget {
 }
 
 /// `systems/controls/interface.md > RightClickResolution` (`factions/cults/units/recruit.md > Right-Click Resolution`;
-/// `factions/cults/structures/garrison.md > Garrisoning > Who can enter`): each of the four, and the four together,
+/// `factions/cults/structures/garrison.md > Garrisoning`): each of the four, and the four together,
 /// enter it, under the Enter pointer. Over its site the Recruit assists and the others move to it, which together is
 /// Mixed. A Peacekeeper enters no Garrison: beside them, Mixed. The Garrison itself resolves no right-click
 /// (`factions/cults/structures/garrison.md > Placeholder stats > Panel`).

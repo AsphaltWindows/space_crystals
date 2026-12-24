@@ -1,5 +1,5 @@
 //! Targeting (`systems/controls/interface.md > AwaitingTarget`, `systems/controls/interface.md >
-//! BasicCombatUnitInterfaceState > AwaitingTarget[..] resolution`): a target command's hotkey or button awaits a
+//! BasicCombatUnitInterfaceState > AwaitingTarget[Attack] resolution`): a target command's hotkey or button awaits a
 //! left-click on the map, which issues the command and returns to DefaultState; Esc, a right-click and Back (Z) cancel.
 //! The targeting rules: force-attack on own and neutral destructible objects, invalid target clicks, no other commands
 //! and no box while targeting, the press point, and which selection changes cancel. Shift while targeting is

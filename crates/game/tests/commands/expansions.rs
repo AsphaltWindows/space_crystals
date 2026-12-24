@@ -215,7 +215,8 @@ fn w_opens_the_expand_menu_nine_expansions_then_the_turret() {
 
 /// The expansion's ghost stays within the Tunnel Area
 /// (`factions/syndicate/tunnel_menus.md > AwaitingPlacement (Expansion)`), while the area shows
-/// (`factions/syndicate/tunnels.md > Tunnel Area display`). A Hideout can be placed under a standing Guard: the ghost
+/// (`factions/syndicate/tunnel_area_and_space.md > Tunnel Area display`). A Hideout can be placed under a standing
+/// Guard: the ghost
 /// is green over the Guard. East of the area the ghost stays at its edge, on the crystal patch: red, and a click there
 /// says why and sends nothing. Z goes back to the ExpandMenu, Q places again, and a click over the Guard builds the
 /// Hideout there (one `TunnelCommand::Expand`) and returns to DefaultState: paid at once, the Guard where it stood.

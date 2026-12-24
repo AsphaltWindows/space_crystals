@@ -239,8 +239,9 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
     began (`World::hatch_busy`) or has begun since (`Claims::take_hatch`), and it is the first of the line
     (`World::first_in_line`: those within reach as the phase began, by arrival tick, then id). The line and the busy
     hatch are **derived from the workers' orders in the snapshot**, like a patch's occupancy, so they can't outlive an
-    order. A hatch that frees at the end of tick `t` is taken in `t + 1`: a saturated Tunnel takes a load every 64 ticks
-    exactly, 12.5 Space Crystals per second. The leg back heads for the nearest point against the hatch's wall within
+    order. A hatch that frees at the end of tick `t` is taken in `t + 1`: a saturated Tunnel takes a load every 128
+    ticks exactly, 12.5 Space Crystals per second. The leg back heads for the nearest point against the hatch's wall
+    within
     reach of the square (`legs::approach_point` with `beside`), so waiting workers stand side by side (three or four
     fit). **One that isn't within reach doesn't wait: its leg presses on**. The leg is exempt from the occupied-target
     rule (`Mover::presses_on`, set by `legs::return_leg` on the leg to a hatch only; `docs/movement.md > 6.5`, rule 1),

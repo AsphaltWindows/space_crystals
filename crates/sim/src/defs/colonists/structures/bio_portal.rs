@@ -49,7 +49,9 @@ pub(crate) const BIO_PORTAL: ObjectDef = ObjectDef {
         }),
         // `factions/colonists/structures/README.md > Tech Model`: the buildings have no TechPrerequisites.
         requires: &[],
-        // `factions/colonists/structures/bio_portal.md`, `README.md > Portal Upgrade Line > Upgrading a portal`: V upgrades it in
+        // `factions/colonists/structures/bio_portal.md`, `factions/colonists/structures/README.md > Portal Upgrade Line
+        // > Upgrading a portal`: V
+        // upgrades it in
         // place to the Heavy Portal.
         upgrade: Some(Recipe {
             kind: ObjectKind::HeavyPortal,

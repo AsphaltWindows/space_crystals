@@ -1,4 +1,4 @@
-//! A destroyed Airstrip (`super`; `factions/cults/structures/README.md > Building Mechanics > Evacuation on
+//! A destroyed Airstrip (`super`; `factions/cults/economy.md > Cults Building Mechanics > Evacuation on
 //! Destruction`): everyone inside comes out alive, the orders are cancelled with a full refund;
 //! and the Sparrows it trained, in the air, never needed it again. One still on its takeoff run flies on: it took off
 //! along the runway, through no doorway (`Mover::exit`), so it is none of the units walking out of a destroyed
@@ -24,7 +24,7 @@ fn flying(t: &TestSim, sparrow: ObjectId, tick: Tick) {
 }
 
 /// Everyone inside is evacuated alive and orders are cancelled with a full refund
-/// (`factions/cults/structures/README.md > Building Mechanics > Evacuation on Destruction`), and the aircraft it let
+/// (`factions/cults/economy.md > Cults Building Mechanics > Evacuation on Destruction`), and the aircraft it let
 /// go: three Sparrows queued on four Recruits.
 /// The first takes off and circles past C; the second has just taken off, still on its takeoff run, and the third is
 /// mid-training when the Airstrip is destroyed (a debug removal). The third's Recruit and the free one come out at once

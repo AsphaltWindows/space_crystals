@@ -225,7 +225,7 @@ pub struct UnitDef {
     /// Tunnel Network loaded`). `None` for every other type.
     pub carries: Option<CarrierDef>,
     /// Whether it is a satellite: unmanned, so no Null Chamber buff (`network::services::manned`;
-    /// `factions/syndicate/units/prism.md > Manned - no (no Null Chamber buff)`), and seeing through smoke
+    /// `factions/syndicate/units/prism.md > Manned`), and seeing through smoke
     /// (`factions/syndicate/units/prism.md > Sight`). `false` for every type but the Prism.
     pub satellite: bool,
     /// Whether it never goes back into the Tunnel Network once out of it (`network::lets_in`;

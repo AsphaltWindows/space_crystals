@@ -17,8 +17,7 @@ const AGENTS: [u32; 2] = [5, 6];
 const ORDERS: Tick = secs(6.25);
 /// The orders, in the order they are queued (`factions/cults/augmentation.md > Altar > Augmentation Orders`), each with
 /// the tick its Militant comes out in, the last of its order's ticks (3 s, 3 s and 6 s, from the tick the one before it
-/// is out), and the Augmentations and the MaxHP it has then (`factions/cults/augmentation.md > Constitution and
-/// Metabolism`).
+/// is out), and the Augmentations and the MaxHP it has then (`factions/cults/augmentation.md > Augmentation Effects`).
 const AUGMENTED: [(AugmentOrder, Tick, RecruitKind, f32); 3] = [
     (
         AugmentOrder::EnhancedConstitution,
