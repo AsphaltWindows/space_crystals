@@ -426,7 +426,7 @@ pub(super) fn first(
 
 /// Whether the leg a unit begins where it stands, which it turns onto ([`first`]), is one handed it: a new path's or a
 /// detour's, which begins at the path's point before its waypoint, or at the path's start (out of a doorway); or a
-/// rejoin leg, heading from where the unit stood for its point or for the first waypoint of a vehicle's way back to it
+/// rejoin leg, heading from where the unit stood for the first waypoint of its way back to its point, or the point
 /// (`Mover::rejoin_ahead`), unless the unit has passed the waypoints of a turn onto it since (`turn_passed`). Else its
 /// steering cut its leg short, heading from where it stands for a waypoint past others
 /// (`paths::checks::staggered_check`).

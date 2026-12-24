@@ -289,7 +289,7 @@ fn follow(
         // A unit pressed against what blocks it passes a waypoint on its way, not its goal, that its Silhouette covers:
         // its body is there. A long unit's centre may never get there: the waypoint lies where its Silhouette fits only
         // turned another way (a path's line of sight takes the Silhouette unturned, `nav::los`). Not a waypoint of a
-        // vehicle's way back to its route short of the rejoin point (`Mover::rejoin_ahead`), its turn's aside: planned
+        // way back to its route short of the rejoin point (`Mover::rejoin_ahead`), its turn's aside: planned
         // from where it stands, by its width, the way leads its centre out of what it is pressed against
         // (`paths::checks::WayBack`). Its next leg begins where it stands, as at any waypoint passed
         // (`docs/movement.md > 5.6`, Deviation from the leg): measured from where the leg it passed began, a unit

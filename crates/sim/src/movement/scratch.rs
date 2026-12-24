@@ -42,7 +42,8 @@ pub struct MoveCounters {
 pub struct Deviations {
     /// Those more than `Movement::deviation_repath_gu` off their route, which planned a new path.
     pub repaths_far: [u32; MOVEMENT_MODELS.len()],
-    /// Those within it with terrain or a structure across the line to their rejoin point, which planned a new path.
+    /// Those within it with no way back to their rejoin point close by, or past a rejoin point they passed over with
+    /// terrain or a structure across the line to their next waypoint, which planned a new path.
     pub repaths_line_cut: [u32; MOVEMENT_MODELS.len()],
     /// Those that rejoined their route further along it, with no new path.
     pub rejoins: [u32; MOVEMENT_MODELS.len()],

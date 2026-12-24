@@ -208,8 +208,8 @@ impl Side {
 }
 
 /// A rejoin under way (`paths::checks::deviation_check`; `systems/controls/command_behaviors.md > MovingToLocation >
-/// Algorithm`, step 4): the unit, pushed off its route, heads back to it at `point`, a waypoint of its path: a walker
-/// on a leg from where it stood, a vehicle by the waypoints of the way back it planned (`paths::checks::WayBack`).
+/// Algorithm`, step 4): the unit, pushed off its route, heads back to it at `point`, a waypoint of its path, by the
+/// waypoints of the way back it planned (`paths::checks::WayBack`), the first leg from where it stood.
 /// That is its way back, not a new route: until the unit reaches the point or plans a new path, its route is still the
 /// one it planned, `left` and then the path on from the point ([`Mover::planned_route`]). Kept past the point while
 /// the unit is still off its route: it passed over the point, and chooses no other on that leg.
@@ -220,6 +220,9 @@ pub struct Rejoin {
     /// The part of the planned route the unit left, kept aside: from the start of the leg it left through the
     /// waypoints it passes over; the point lies on the leg from the last of them.
     pub left: Vec<Vec2>,
+    /// Where the unit left its route: the point of its planned route nearest it when first found off it, kept by a
+    /// rejoin chosen again. Its way back is measured from there (`paths::checks::deviation_check`).
+    pub left_at: Vec2,
 }
 
 /// A unit's movement state (`docs/movement.md > 3`). Only units have one.
@@ -709,13 +712,21 @@ impl Mover {
     }
 
     /// The unit rejoins its route at the point `way` ends on (`paths::checks::deviation_check`), by the waypoints of
-    /// `way`: that point alone, or a vehicle's way back to it. `route` is its planned route from the start of the leg
+    /// `way`, the way back it planned to it. `route` is its planned route from the start of the leg
     /// it left or is on: the part it left on a rejoin under way ([`Rejoin::left`]), or where its leg began, then the
     /// path from `next` on. The point lies on it, before `route[beyond]`, and the unit left it on the leg from
     /// `route[left_from]`. The path from `next` on becomes `way` and the route beyond the point, the route from
     /// `left_from` up to the point is kept aside, and the unit heads for the first waypoint of `way` on a leg from
-    /// `from`, where it stands.
-    pub fn rejoin_at(&mut self, from: Vec2, route: &[Vec2], left_from: usize, way: &[Vec2], beyond: usize) {
+    /// `from`, where it stands. `left_at` is where it left its route ([`Rejoin::left_at`]).
+    pub fn rejoin_at(
+        &mut self,
+        from: Vec2,
+        route: &[Vec2],
+        left_from: usize,
+        way: &[Vec2],
+        beyond: usize,
+        left_at: Vec2,
+    ) {
         let Some(&point) = way.last() else {
             return;
         };
@@ -741,7 +752,7 @@ impl Mover {
         // goes on from).
         let mut left = route[left_from..beyond].to_vec();
         left.dedup();
-        self.rejoin = Some(Rejoin { point, left });
+        self.rejoin = Some(Rejoin { point, left, left_at });
         self.leg_start = from;
         // A turn under way ends with the leg it was on: the waypoints of its arc still on the route are waypoints like
         // any other.
@@ -751,8 +762,8 @@ impl Mover {
     /// The planned route from the start of the leg the unit left, on a rejoin under way, or else of the leg it is on
     /// (`paths::checks::deviation_check`): the part it left ([`Rejoin::left`]) or where its leg began, then the path
     /// from `next` on. Short of the rejoin point, the route goes on after the point: the point lies on it but is not
-    /// one of its waypoints (unless it is the route's end), and the waypoints before it, a vehicle's way back to it
-    /// and those of its turns, are no part of it. Returns the points before the path's own, and the index in `path`
+    /// one of its waypoints (unless it is the route's end), and the waypoints before it, those of its way back to it
+    /// and of its turns, are no part of it. Returns the points before the path's own, and the index in `path`
     /// from which it goes on.
     pub fn planned_route(&self) -> (&[Vec2], usize) {
         let next = usize::from(self.next);
@@ -765,7 +776,7 @@ impl Mover {
     }
 
     /// Where in `path` the rejoin point of a rejoin under way lies ([`Rejoin::point`]), while the unit is short of it:
-    /// its steering waypoint, or one after the waypoints of a vehicle's way back to it (`paths::checks::WayBack`) and
+    /// its steering waypoint, or one after the waypoints of its way back to it (`paths::checks::WayBack`) and
     /// of its turns (`movement::turns`), wherever it lies from `next` on. `None` without a rejoin, or past its point.
     pub fn rejoin_ahead(&self) -> Option<usize> {
         let rejoin = self.rejoin.as_ref()?;

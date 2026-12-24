@@ -363,29 +363,34 @@ behind on the line counts for nothing. Its route is the path it planned. Every t
 
 1. More than `deviation_repath_gu` (1 grid unit) off its route: `Mover::deviation_repath` at once, served in the same
    tick, outside the cap. Off its route is its deviation; on its way back to it (below), its distance from its planned
-   route, or from the legs still ahead of it to the point (a vehicle's way back and its turns) where nearer
+   route, or from the legs still ahead of it to the point (its way back and its turns) where nearer
    (`paths::checks::from_route`).
 2. Within `deviation_tolerance_su` (8 su) of the leg it is on: nothing.
 3. Otherwise it rejoins its route, with no new path: the **rejoin point** is `rejoin_ahead_gu` (2 grid units) along
    the planned route past the point of it nearest the unit, at most the route's end. It is chosen once and goes into
    the path, the waypoints it passes over dropped from the path. Then:
-   - A **walker** heads straight for it: the point is its next waypoint, and it walks to it on a rejoin leg from where
-     it stands. Terrain or a structure across the thin line from the unit's centre to the point (`nav::los` with no
-     extent, not the box's line) means a new path at once instead, as in 1.
-   - A **wheeled, tracked or hover vehicle plans its way back** to it (`paths::checks::WayBack`): an A\* from where it
-     stands to the point on the grid it plans on, by its width and the room it needs to turn, round its avoid tiles,
-     smoothed by its box: its own planner, as its path requests are (5.3, 5.4; `nav::find_path_bounded`), which any
-     unit can call (a walker keeps its straight leg). Its waypoints go into the path before the point, the first
-     leg (its rejoin leg) from where it stands, and its turns get waypoints as every path's do (below). The search is
-     **bounded**: a way back is close by if its tile path costs at most `way_back_stretch` (2) times the straight
-     distance to the point plus `way_back_slack_gu` (1 grid unit), in orthogonal steps of `step_cost`. The search
-     gives up past that, so it costs at most that much, outside 5c's budget. With no way back close by (or one that
-     would end elsewhere, or none from where it stands) it plans a new path at once instead, as in 1. Placeholder (not
-     in the design: how near a way back must be).
+   - **Every unit plans its way back** to it (`paths::checks::WayBack`), walkers and vehicles alike: an A\* from where
+     it stands to the point on the grid it plans on, by its width and the room it needs to turn, round its avoid
+     tiles, smoothed by its box: its own planner, as its path requests are (5.3, 5.4; `nav::find_path_bounded`). Units
+     don't count: the grid holds the terrain and the structures its owner knows (5.2). Its waypoints go into the path
+     before the point, the first leg (its rejoin leg) from where it stands, and its turns get waypoints as every
+     path's do (below).
+   - **The way-back test** decides whether that way is close by: it is, unless it is more than `way_back_ratio` (1.5)
+     times the way the unit expects back and at least `way_back_slack_gu` (1 grid unit) longer, so up to the larger of
+     the two. The way it expects is the straight line from where it stands to where it left its route, and the route
+     from there to the rejoin point, along its legs (`paths::checks::along_route`). Where it left its route
+     (`Rejoin::left_at`) is the point of its planned route nearest it when first found off it, noted with the
+     rejoin (hashed and saved with it), kept by a rejoin chosen again, and gone with the rejoin: once the unit is back
+     within the tolerance of its route past the point, or plans a new path. The way back's own length, from where the
+     unit stands through its waypoints, is held to that limit. Its search gives up once the tile path would cost more
+     than the limit and a diagonal step, in orthogonal steps of `step_cost` (the tile path runs between the centres of
+     the tiles the unit and the point lie in, each up to half a diagonal step from them), so it costs at most that
+     much, outside 5c's budget. With no way back close by (or one that would end elsewhere, or none from where it
+     stands) it plans a new path at once instead, as in 1. The two numbers are placeholders (the design's).
 
    Then it goes on along its route. That way back is not a new route: until the unit reaches the point or plans a new
    path, the part of the route it left is kept (`Mover::rejoin`), and it is measured from that route, with the
-   waypoints still ahead of a vehicle's way back and of its turns, for 1. The point ends the rejoin wherever it lies
+   waypoints still ahead of its way back and of its turns, for 1. The point ends the rejoin wherever it lies
    in the path: those waypoints go before it and don't end it (`Mover::rejoin_ahead`), and the staggered check skips
    to it, no farther. Pushed more than the tolerance off the leg it is on, it chooses again.
 4. Past the point (its path moved on), the unit within the tolerance of its planned route has rejoined it. One still
@@ -504,7 +509,7 @@ required to be touched. This keeps a group's lateral spread through corridors in
 through the same tile centres. The stagger tick scans forward from the current waypoint (at most 8), and
 every tick a waypoint within one step is passed, so a unit rounds a corner without stopping on it. A unit that
 strays from its leg is checked every tick, not on the stagger: it rejoins its route at the point 2 grid units along
-it past the point nearest it, if the thin line from its centre to that point is clear, or plans again (5.6, deviation
+it past the point nearest it by a way back it plans, if one is close by, or plans again (5.6, deviation
 from the leg; `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`).
 
 **6.3 One unit's step.** `step = max_speed × speed_factor`; `d` = vector to the steering target, clamped to `step`.

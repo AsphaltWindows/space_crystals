@@ -95,14 +95,14 @@ pub(super) enum Deviation {
     Rejoins,
     /// More than `Movement::deviation_repath_gu` off its route: a new path.
     Far,
-    /// Terrain or a structure across the line from its centre to its rejoin point, or to its next waypoint past a
-    /// rejoin point it passed over; for a vehicle, no way back to its rejoin point close by: a new path.
+    /// No way back to its rejoin point close by ([`WayBack::plan`]), or terrain or a structure across the line from
+    /// its centre to its next waypoint past a rejoin point it passed over: a new path.
     LineCut,
 }
 
 /// What a unit plans its way back to its route with ([`deviation_check`]), as it plans its paths: the search scratch,
-/// and the half extents its paths are planned with, its Silhouette's. A wheeled, tracked or hover vehicle plans so; a
-/// walker heads straight back.
+/// and the half extents its paths are planned with, its Silhouette's. Every unit on a grid plans so, walkers and
+/// vehicles alike (`systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4).
 pub(super) struct WayBack<'a> {
     pub search: &'a mut Search,
     pub half: Vec2,
@@ -112,14 +112,17 @@ impl WayBack<'_> {
     /// The unit's way from `pos` back to `point`, planned on `grid` by its own planner, as its path requests are: by
     /// its width and the room it needs to turn, round its avoid tiles `avoid`, and smoothed by its box
     /// (`nav::find_path_bounded`). Its waypoints after `pos`, the last at `point` (moved clear of the tiles round it
-    /// for its box if need be, as a path's goal is: the point it rejoins at). `None` if there is none close by: its
-    /// tile path would cost more than `Movement::way_back_stretch` times the straight distance to the point and
-    /// `Movement::way_back_slack_gu` more, in orthogonal steps of `Paths::step_cost` each, or it would end elsewhere,
-    /// the point out of its reach, or it starts nowhere the grid lets it.
-    fn plan(self, grid: &NavGrid, pos: Vec2, point: Vec2, avoid: &[TilePos]) -> Option<Vec<Vec2>> {
+    /// for its box if need be, as a path's goal is: the point it rejoins at). `None` if there is none close by
+    /// (`systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4): longer than
+    /// `Movement::way_back_ratio` times `expected`, the way the unit expects back along its route, and at least
+    /// `Movement::way_back_slack_gu` longer, so longer than the larger of the two; or it would end elsewhere, the point
+    /// out of its reach, or it starts nowhere the grid lets it. The search gives up once its tile path would cost
+    /// more than that limit, in orthogonal steps of `Paths::step_cost`, and a diagonal step: the tile path runs
+    /// between the centres of the tiles the unit and the point lie in, each up to half a diagonal step from them.
+    fn plan(self, grid: &NavGrid, pos: Vec2, point: Vec2, expected: f32, avoid: &[TilePos]) -> Option<Vec<Vec2>> {
         let (movement, paths) = (&rules().tuning.movement, &rules().tuning.paths);
-        let steps = movement.way_back_stretch * pos.distance(point) / gu(1.0) + movement.way_back_slack_gu;
-        let max_cost = (steps * paths.step_cost as f32).ceil() as u32;
+        let limit = (movement.way_back_ratio * expected).max(expected + gu(movement.way_back_slack_gu));
+        let max_cost = (limit / gu(1.0) * paths.step_cost as f32).ceil() as u32 + paths.diagonal_cost;
         let path = nav::find_path_bounded(grid, self.search, self.half, pos, point, avoid, max_cost).ok()??;
         let mut way = path
             .waypoints
@@ -128,7 +131,12 @@ impl WayBack<'_> {
             .to_vec();
         // A goal moved clear for its box onto its tile's centre may repeat the waypoint before it.
         way.dedup();
-        Some(way)
+        let length: f32 = std::iter::once(pos)
+            .chain(way.iter().copied())
+            .zip(&way)
+            .map(|(a, &b)| a.distance(b))
+            .sum();
+        (length <= limit).then_some(way)
     }
 }
 
@@ -143,16 +151,16 @@ impl WayBack<'_> {
 /// 2. Within `Movement::deviation_tolerance_su` of the leg it is on, a rejoin leg too: nothing.
 /// 3. Else it rejoins its route at the point `Movement::rejoin_ahead_gu` along it past the point of the route nearest
 ///    it ([`rejoin_point`]), chosen once ([`Mover::rejoin_at`]). Pushed off its way there again, it chooses again.
-///    - A walker heads straight for the point: it goes into the path as its next waypoint, on a leg from where the
-///      unit stands. Terrain or a structure across the thin line from the unit's centre to the point (`nav::los` with
-///      no extent): a new path at once instead, as in 1.
-///    - A wheeled, tracked or hover vehicle (`back`) plans its way back to the point instead, by its own planner, as
-///      its path requests are: a path by its width round its avoid tiles ([`WayBack::plan`]), whose waypoints go into
-///      the path, the point the last, the first leg from where the unit stands; its turns get their waypoints as every
-///      path's do (`movement::turns`). With no way back close by: a new path at once instead, as in 1.
+///    Walker or vehicle, it plans its way back to the point (`back`) by its own planner, as its path requests are: a
+///    path by its width round its avoid tiles ([`WayBack::plan`]), whose waypoints go into the path, the point the
+///    last, the first leg from where the unit stands; its turns get their waypoints as every path's do
+///    (`movement::turns`). With no way back close by: a new path at once instead, as in 1. The way back is measured
+///    against the way the unit expects back along its route: the straight line from where it stands to where it left
+///    its route (`Rejoin::left_at` of [`Mover::rejoin`]: the point of its planned route nearest it when first found
+///    off it, kept by a rejoin chosen again), and the route from there to the rejoin point ([`along_route`]).
 ///
 /// A rejoin lasts until the unit reaches its point or plans a new path, wherever the point lies in its path: the
-/// waypoints of a vehicle's way back and of its turns, which go before the point, don't end it
+/// waypoints of its way back and of its turns, which go before the point, don't end it
 /// ([`Mover::rejoin_ahead`]), nor are they its route, the one it left ([`Mover::planned_route`]). Past the point
 /// (`movement::follow` moves `next` on), a unit within the tolerance of its planned route has rejoined it; one still
 /// off it passed over the point (a wheeled unit's waypoint inside its turning circle, which no turn reaches) and heads
@@ -164,13 +172,7 @@ impl WayBack<'_> {
 /// A way its behaviour handed it (`Mover::way`) is checked the same: its new path is an ordinary one to the way's end,
 /// as the stuck clock's re-route makes one for it. That re-route ([`staggered_check`], rule 3) still covers a unit
 /// within the tolerance.
-pub(super) fn deviation_check(
-    grid: &NavGrid,
-    pos: Vec2,
-    mover: &mut Mover,
-    tick: Tick,
-    back: Option<WayBack>,
-) -> Deviation {
+pub(super) fn deviation_check(grid: &NavGrid, pos: Vec2, mover: &mut Mover, tick: Tick, back: WayBack) -> Deviation {
     let tuning = &rules().tuning.movement;
     let next = usize::from(mover.next);
     let Some(&waypoint) = mover.path.get(next) else {
@@ -207,20 +209,35 @@ pub(super) fn deviation_check(
     let (start, path_from) = mover.planned_route();
     let route: Vec<Vec2> = start.iter().chain(&mover.path[path_from..]).copied().collect();
     let (point, beyond, left_from) = rejoin_point(&route, pos, gu(tuning.rejoin_ahead_gu));
-    let way = match back {
-        Some(back) => back.plan(grid, pos, point, &mover.avoid_tiles),
-        None => nav::los(grid, Vec2::ZERO, pos, point).then(|| vec![point]),
+    let left_at = match &mover.rejoin {
+        Some(rejoin) => rejoin.left_at,
+        None => nearest_on_route(route.iter().copied(), pos).1,
     };
-    let Some(way) = way else {
+    let expected = pos.distance(left_at) + along_route(&route, left_at, beyond, point);
+    let Some(way) = back.plan(grid, pos, point, expected, &mover.avoid_tiles) else {
         mover.deviation_repath(tick);
         return Deviation::LineCut;
     };
-    mover.rejoin_at(pos, &route, left_from, &way, beyond);
+    mover.rejoin_at(pos, &route, left_from, &way, beyond, left_at);
     Deviation::Rejoins
 }
 
+/// The route's own way from `from`, where a unit left it (`Rejoin::left_at`), to `to`, its rejoin point: the route
+/// runs through the points of `route`, and `to` lies on the leg from `route[end - 1]` ([`rejoin_point`]). Its length
+/// along the legs between them, from the point of the route nearest `from`, and the straight line to that point. That
+/// line is nothing while `from` lies on the route; it stands for the legs a rejoin chosen again leaves behind, past
+/// the point the unit left from (`Rejoin::left`).
+fn along_route(route: &[Vec2], from: Vec2, end: usize, to: Vec2) -> f32 {
+    // How far along the route, from its first point, its point `at` on the leg from `route[end - 1]` lies.
+    let along = |end: usize, at: Vec2| {
+        route[..end].windows(2).map(|leg| leg[0].distance(leg[1])).sum::<f32>() + route[end - 1].distance(at)
+    };
+    let (from_end, on) = nearest_on_route(route.iter().copied(), from);
+    from.distance(on) + (along(end, to) - along(from_end, on)).abs()
+}
+
 /// How far a unit at `pos` is from its planned route ([`Mover::planned_route`]), or, short of the point of a rejoin
-/// under way, from the waypoints still ahead of it (a vehicle's way back and those of its turns) where nearer: the legs
+/// under way, from the waypoints still ahead of it (those of its way back and of its turns) where nearer: the legs
 /// from where the one it is on began, through them, to the point.
 fn from_route(mover: &Mover, pos: Vec2) -> f32 {
     let (start, path_from) = mover.planned_route();

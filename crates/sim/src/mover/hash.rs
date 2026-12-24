@@ -295,10 +295,11 @@ impl StateHash for Mover {
             h.tag(32);
         }
         // Likewise only while the unit heads back to its planned route.
-        if let Some(Rejoin { point, left }) = rejoin {
+        if let Some(Rejoin { point, left, left_at }) = rejoin {
             h.tag(30);
             point.hash(h);
             left.hash(h);
+            left_at.hash(h);
         }
         // Likewise only in the tick after a move that met an obstacle.
         if *pressed {

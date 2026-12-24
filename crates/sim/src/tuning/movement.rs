@@ -175,16 +175,16 @@ tunables! {
     /// braking for the corner at it (`Tracked::ahead`). Placeholder (not in the design: a technical bound).
     tracked_miss_su: f32 = 1.0,
 
-    /// `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4: a wheeled, tracked or hover
-    /// vehicle's way back to its rejoin point is close by if its tile path costs at most this many times the straight
-    /// distance to the point, and `way_back_slack_gu` more, in orthogonal steps; else it plans a new path. A bound on
-    /// the way back's search (`paths::checks::WayBack`; `docs/movement.md > 5.6`). Placeholder (not in the design: how
-    /// near a way back must be).
-    way_back_stretch: f32 = 2.0,
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4: the way a unit expects back to
+    /// its rejoin point is the straight line to where it left its route and the route from there to the point. A
+    /// unit's way back is close by unless it is more than this many times the way it expects and at least
+    /// `way_back_slack_gu` longer; else it plans a new path (`paths::checks::WayBack`; `docs/movement.md > 5.6`).
+    /// Placeholder (the design's).
+    way_back_ratio: f32 = 1.5,
 
-    /// The grid units a vehicle's way back to its rejoin point may cost beyond `way_back_stretch` times the straight
-    /// distance to it, in orthogonal steps (`paths::checks::WayBack`). Placeholder (not in the design: how near a way
-    /// back must be).
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4: a unit's way back more than
+    /// `way_back_ratio` times the way it expects is still close by while it is at most this many grid units longer
+    /// than that way (`paths::checks::WayBack`; `docs/movement.md > 5.6`). Placeholder (the design's).
     way_back_slack_gu: f32 = 1.0,
 }
 

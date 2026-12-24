@@ -126,7 +126,7 @@ as its error.
   play `dev_skirmish` with player 1 as the Syndicate, by `testing::syndicate::skirmish`: in `syndicate_opening` (to
   2:15) its Agents gather the patch 3 GU from the crystal hatch, the Hideout, rallied on it, trains four more, the third
   of them builds a second Tunnel with the starting Supply, is ejected by it and gathers Supplies, and the first Tunnel
-  expands an Optics Lab; in `syndicate_vs_gdo` (to 3:19.6, where it ends) six Guards follow behind the Optics Lab, the
+  expands an Optics Lab; in `syndicate_vs_gdo` (to 3:22.4, where it ends) six Guards follow behind the Optics Lab, the
   Hideout's rally point cleared so that they stay in the Tunnel Network, four of them ejected by the second Tunnel to
   hold the top of the plateau's west ramp, while player 2 plays the same Barracks line with sixteen Peacekeepers, sent
   in waves of six to the Syndicate's Tunnel nearest them: Guards and Peacekeepers die, the second Tunnel falls, then the
@@ -135,12 +135,12 @@ as its error.
   every step, and player 1's Supplies too (`testing::syndicate::SupplyBooks`). The Cults' games play `dev_skirmish` with
   player 1 as the Cults, by `testing::cults::skirmish`: in `cults_opening` (to 2:45) its Recruits are dealt to the
   field, and the line builds a second Storage, a second Hall east of the hill (100% Effectiveness) and an Armory, and
-  trains four Militants; in `cults_vs_syndicate` (to 3:02.1, where it ends) it builds the Armory first, then a
+  trains four Militants; in `cults_vs_syndicate` (to 2:45.9, where it ends) it builds the Armory first, then a
   Gunworks,
   and trains eight Militants and three Gunners (first step) of the Recruits it has no seat for, which attack-move in a
   wave to player 2's Tunnel, while player 2 plays the Syndicate: two Agents, an Optics Lab, a Laser Turret from the
-  Tunnel's ExpandMenu and four Guards at its patch. The Syndicate's units and turret kill the eight Militants and two
-  Gunners, and the Tunnel falls, which defeats player 2. Both players' books balance every step, player 2's Supplies
+  Tunnel's ExpandMenu and four Guards at its patch. The Syndicate's units and turret kill six of the eight Militants and
+  a Gunner, and the Tunnel falls, which defeats player 2. Both players' books balance every step, player 2's Supplies
   too. In
   `cults_garrison` (to 0:40, on a test map) three Militants and a Gunner go into a Garrison through its door, and four
   Agents and two Grenadiers attack-move onto it: the four fire from the footprint, farther than either, and kill an

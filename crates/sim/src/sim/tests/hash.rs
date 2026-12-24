@@ -214,6 +214,7 @@ fn state_hash_covers_every_field() {
             mover(s, 3).rejoin = Some(crate::mover::Rejoin {
                 point: Vec2::ONE,
                 left: vec![Vec2::ZERO],
+                left_at: Vec2::X,
             });
         }),
         ("best_turn", |s| mover(s, 3).best_turn = Some((1, 0.5))),
@@ -366,6 +367,28 @@ fn state_hash_covers_every_field() {
         assert_ne!(sim, base, "{name}: the mutation changed nothing");
         assert_ne!(sim.state_hash(), base.state_hash(), "{name}");
     }
+}
+
+/// Where a rejoining unit left its route (`Rejoin::left_at`, `paths::checks::deviation_check`) is part of its rejoin:
+/// hashed, and saved with it.
+#[test]
+fn where_a_rejoining_unit_left_its_route_is_hashed_and_saved() {
+    let mut base = small_sim();
+    insert_unit(&mut base, Vec2::new(100.0, 100.0)); // id 3
+    let with = |left_at: Vec2| {
+        let mut sim = base.clone();
+        mover(&mut sim, 3).rejoin = Some(crate::mover::Rejoin {
+            point: Vec2::ONE,
+            left: vec![Vec2::ZERO],
+            left_at,
+        });
+        sim
+    };
+    assert_ne!(with(Vec2::X).state_hash(), with(Vec2::Y).state_hash());
+    let sim = with(Vec2::X);
+    let object = &sim.objects[&ObjectId(3)];
+    let loaded: crate::object::Object = serde_json::from_value(serde_json::to_value(object).unwrap()).unwrap();
+    assert_eq!(&loaded, object);
 }
 
 /// A unit's lineage (`Object::lineage`; one entry per Recruit it embodies, the Director's

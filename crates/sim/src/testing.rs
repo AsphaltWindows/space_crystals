@@ -266,6 +266,25 @@ impl TestSim {
         self
     }
 
+    /// Moves unit `id` to `pos` at once, outside the game's rules, its path and its move kept: a test's stand-in for a
+    /// shove the sim's own units don't give (units that meet stop, slide or step aside; they don't shove one another
+    /// far off their routes, nor round a building). A debug teleport plans the path again; a shoved unit finds itself
+    /// off its route where it stands (`paths::checks::deviation_check`). The invariant checks start again from there,
+    /// and the replay doesn't hold it: a test that shoves a unit doesn't play its replay back.
+    pub fn shove(&mut self, id: u32, pos: Vec2) -> &mut Self {
+        let object = self
+            .sim
+            .object_mut(ObjectId(id))
+            .unwrap_or_else(|| panic!("there is no object #{id}"));
+        assert!(object.mover.is_some(), "#{id} is not a unit");
+        object.pos = pos;
+        object.prev_pos = pos;
+        if self.invariants.is_some() {
+            self.invariants = Some(Invariants::new(&self.sim));
+        }
+        self
+    }
+
     /// Everything run so far, ready to play back.
     pub fn replay(&self) -> &Replay {
         &self.replay

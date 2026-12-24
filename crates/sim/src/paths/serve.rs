@@ -9,7 +9,6 @@ use glam::Vec2;
 use super::NavState;
 use super::checks::{Deviation, WayBack, chase_check, deviation_check, staggered_check};
 use super::knowledge::PathKnowledge;
-use crate::defs::MovementModel;
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::map::Map;
@@ -153,17 +152,12 @@ pub(crate) fn serve(
         if let (Some((grid, half)), Some(unit)) = (grid, &def.unit)
             && mover.exit.is_none()
         {
-            let model = unit.movement.model();
-            // A wheeled, tracked or hover vehicle plans its way back; a walker heads straight back.
-            let vehicle = matches!(
-                model,
-                MovementModel::FixedTurnRadius | MovementModel::SpeedTurnRadius | MovementModel::Drag
-            );
-            let back = vehicle.then_some(WayBack {
+            // Every unit plans its way back to its route by its own planner, walkers and vehicles alike.
+            let back = WayBack {
                 search: &mut search,
                 half,
-            });
-            let model = model as usize;
+            };
+            let model = unit.movement.model() as usize;
             match deviation_check(grid, o.pos, mover, tick, back) {
                 Deviation::Within => {}
                 Deviation::Rejoins => deviated.rejoins[model] += 1,
