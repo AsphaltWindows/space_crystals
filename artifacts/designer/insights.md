@@ -28,7 +28,7 @@
 
 ## Open Director Questions
 
-- None open (Q0335 answered in 0998, Q0336 in 0992/0997).
+- Q0337 (not blocking): Suppress vs (1) mode switches (A not a cast / B refused), (2) drain toggles off (A allowed / B refused too), (3) illusions mirroring Shroud (A still mirror / B suppressed illusion acts as a suppressed parent). Built as A,A,A.
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
