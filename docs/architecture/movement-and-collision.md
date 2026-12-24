@@ -141,8 +141,11 @@ The design is `docs/movement.md > 6` (binding), and the code is
   spawn or a map's object may cover any terrain, and a custom preset may be Buildable and not Traversible;
   `core/entities.md > Structure Type > Exit Doorway` point 6), every other blocked tile does
   (`ExitDoor::box_clear`), and it may only come out (`ExitDoor::allows`: out of a side doorway, never deeper in, and
-  inside only within the exit side's span, so it leaves through that side and no other; out of an energy doorway, never
-  closer to the footprint's centre). A door whose every spot lies over such ground has none (`Sim::doorway_spot`), and
+  inside never farther past either end of the exit side's span than where the move starts, so it leaves through that
+  side and no other; a box already past an end, as a Silhouette that turned in the doorway is, goes straight out or
+  back towards the span, so a vehicle turned towards its rally point drives out at a slant instead of having every
+  move cut and creeping at one tick's Acceleration; out of an energy doorway, never closer to the footprint's centre).
+  A door whose every spot lies over such ground has none (`Sim::doorway_spot`), and
   its building waits as behind an occupied doorway (fuzz seed 155: a Hall spawned over Cliffs had left its Recruit on
   one). Units still block it and it blocks them, as ever. Phase 5d clears `exit` (and `Mover::exit_heading` with it) in
   the tick the box is clear of the footprint (or the building is gone, or a teleport took the unit away), and nothing

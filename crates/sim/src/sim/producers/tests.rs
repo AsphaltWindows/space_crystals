@@ -162,7 +162,6 @@ fn a_184_by_120_vehicle_comes_out_of_side_b_facing_out_its_box_turned_with_it() 
 /// the four ways, drives out of the doorway towards the Factory's default rally point within 120 ticks, the Peacekeeper
 /// making way for it, under the invariants.
 #[test]
-#[ignore = "fault: the idle Peacekeeper makes way too little for the 120 su wide Rig, which never leaves the doorway"]
 fn a_184_by_120_vehicle_drives_out_of_the_doorway_past_an_idle_peacekeeper() {
     let _trains_rigs = trains_rigs();
     for rotation in [Rotation::R0, Rotation::R90, Rotation::R180, Rotation::R270] {

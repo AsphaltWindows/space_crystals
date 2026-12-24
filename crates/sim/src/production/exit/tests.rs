@@ -114,6 +114,36 @@ fn a_unit_in_the_doorway_may_only_come_out() {
     }
 }
 
+/// The span's rule for a box already past an end of the exit side's span, as the bounding box of a Silhouette that
+/// turned in the doorway is (here 80 × 60, of no unit in particular): it may go straight out, or out and back towards
+/// the span, so a vehicle turned towards its rally point drives out at a slant; never farther past that end, past the
+/// other end, or deeper in. In all eight orientations.
+#[test]
+fn a_box_past_the_span_may_come_out_back_towards_it() {
+    let turned = Vec2::new(40.0, 30.0);
+    for (rotation, flip_h) in orientations() {
+        let door = side_b(rotation, flip_h);
+        let across = 1 - door.axis;
+        let (out, mut side) = (door.outward(), Vec2::ZERO);
+        side[across] = 1.0;
+        let (lo, hi, half) = (door.frame.lo[across], door.frame.hi[across], turned[across]);
+        // 4 su inside, its box 6 su past the span's high end.
+        let mut at = door.spot(-4.0);
+        at[across] = hi - half + 6.0;
+        let allows = |to: Vec2| door.allows(at, to, turned);
+        let case = format!("{rotation:?} {flip_h}");
+        assert!(door.holds(at, turned), "{case}");
+        assert!(allows(at + out * 3.0), "{case}: straight out");
+        assert!(allows(at + out * 3.0 - side), "{case}: out and back towards the span");
+        assert!(allows(at + out * 3.0 - side * 6.0), "{case}: out and back within it");
+        assert!(!allows(at + out * 3.0 + side * 0.5), "{case}: farther past its end");
+        // Back across the span until 6 su past its low end.
+        let other_end = hi - lo - 2.0 * half + 12.0;
+        assert!(!allows(at + out * 3.0 - side * other_end), "{case}: past its other end");
+        assert!(!allows(at - out * 0.5 - side), "{case}: deeper in");
+    }
+}
+
 /// The exception's tiles (`Frame::blocks`): a released unit's box may overlap its building's tiles, but not
 /// ground under them that it can't stand on, and no solid tile outside. A map's object or a debug spawn may stand on
 /// any flat ground: here a Barracks over a Cliff, whose doorway then has no spot over it, half inside or fully, while

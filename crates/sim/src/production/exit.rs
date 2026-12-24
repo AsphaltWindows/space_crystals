@@ -22,10 +22,10 @@
 //! - **The exception** ([`ExitDoor::allows`], [`ExitDoor::box_clear`]): while a released unit (`Mover::exit` names the
 //!   building) still overlaps the footprint, the footprint's tiles don't block it, but for ground under them that the
 //!   unit can't stand on (`Frame::blocks`: the building lets it overlap the building, not that ground, so that it never
-//!   stands there once the building is gone). It may only come out: never deeper in (out of a side doorway: inside only
-//!   within the exit side's span, so it leaves through that side and no other; out of an energy doorway: never closer
-//!   to the centre). Every other blocked tile blocks it as ever. Once its box is clear of the footprint the exception
-//!   ends for good.
+//!   stands there once the building is gone). It may only come out: never deeper in (out of a side doorway: inside,
+//!   never farther past the exit side's span than where it starts the move, so it leaves through that side and no
+//!   other; out of an energy doorway: never closer to the centre). Every other blocked tile blocks it as ever. Once its
+//!   box is clear of the footprint the exception ends for good.
 //! - **Occupied**: a doorway is occupied while a unit the building released is still in it; the next finished unit
 //!   waits inside meanwhile (`Sim::release_unit`), and so does the next unit Eject All lets out (`Sim::release_held`).
 //!   With several exit sides, a door is occupied while such a unit is in it, and the building waits only while every
@@ -389,17 +389,23 @@ impl Door {
     }
 
     /// The exception's rule for one move of a released unit in this door, from `from` to `to`: out of the
-    /// footprint is always allowed, as far as the footprint goes. Still overlapping it, the unit must not be deeper
-    /// in than it was, and must stay within the exit side's span (or not move across it at all), so the only way it
-    /// leaves is through the exit side.
+    /// footprint is always allowed, as far as the footprint goes. Still overlapping it, the unit must be no deeper in
+    /// than at `from`, and must reach no farther past either end of the exit side's span than at `from` (from within
+    /// the span, not past it at all), so the only way it leaves is through the exit side. A box already past an end,
+    /// one wider than the side or the bounding box of a Silhouette that turned in the doorway, may go straight out or
+    /// back towards the span. Kept from coming back, a vehicle turned towards its rally point at a slant would have
+    /// every move cut, and a cut move leaves it no momentum (`movement::tracked`): it would creep out at one tick's
+    /// Acceleration.
     pub fn allows(&self, from: Vec2, to: Vec2, half: Vec2) -> bool {
         if !self.holds(to, half) {
             return true;
         }
         let across = 1 - self.axis;
-        let (lo, hi) = (self.frame.lo, self.frame.hi);
-        let within = to[across] - half[across] >= lo[across] && to[across] + half[across] <= hi[across];
-        (within || to[across] == from[across]) && self.out_of(to) >= self.out_of(from)
+        let (lo, hi) = (self.frame.lo[across], self.frame.hi[across]);
+        // How far a box centred on `p` reaches past the span's low and high ends: 0 or less where it doesn't.
+        let past = |p: Vec2| (lo - (p[across] - half[across]), p[across] + half[across] - hi);
+        let ((lo_to, hi_to), (lo_from, hi_from)) = (past(to), past(from));
+        lo_to <= lo_from.max(0.0) && hi_to <= hi_from.max(0.0) && self.out_of(to) >= self.out_of(from)
     }
 
     /// `nav::box_clear` for a released unit: whether a box with half extents `half` centred on `p` lies inside the
