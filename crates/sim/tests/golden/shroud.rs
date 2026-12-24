@@ -31,13 +31,14 @@ const SPLIT_GONE: Tick = SPLIT + LINGER;
 /// bursts, and Disciple 1's cloud holds 16 from tick 300 until its release in tick 311: one holds fire at the start of
 /// this tick.
 const REJOIN: Tick = secs(9.5);
-/// 1 and 3 run dry in this tick: the 50 energy a Disciple starts with pays 354 ticks of the drain, from tick 1
-/// (`factions/cults/units/disciple.md > Placeholder stats > Shroud numbers`); their circles linger.
-const DRY: Tick = secs(11.125);
+/// 1 and 3 run dry in this tick: the 50 energy a Disciple starts with pays the drain in ticks 1 to 376, its 0.75 a
+/// second regenerated beside it (`factions/cults/units/disciple.md > Placeholder stats > Shroud numbers`); their
+/// circles linger.
+const DRY: Tick = secs(11.78125);
 /// 1's and 3's circles vanish in this tick, which leaves 2's cloud alone.
 const DRY_GONE: Tick = DRY + LINGER;
 /// 2 runs dry in this tick; its circle lingers.
-const DRY_2: Tick = secs(17.6875);
+const DRY_2: Tick = secs(18.71875);
 /// Militants 6, 7 and 9 AttackMove onto the Grenadier in this tick, which has stood out of their range, shooting
 /// Disciple 2.
 const FINISH: Tick = secs(18.875);
@@ -45,9 +46,10 @@ const FINISH: Tick = secs(18.875);
 /// Grenadier attacks Disciple 2: neither is in its reach from where it stands
 /// (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`).
 const TURN: Tick = secs(15.0625);
-/// 2's circle vanishes in this tick, its buffer empty: released on its timer in tick 594, and nothing absorbed since.
+/// 2's circle vanishes in this tick, which releases its buffer at once: 8, absorbed since its release on its timer in
+/// tick 630.
 const DRY_2_GONE: Tick = DRY_2 + LINGER;
-/// The game's last tick, after Disciple 2, the last of player 1's units, falls in tick 774.
+/// The game's last tick, after Disciple 2 falls in tick 759, Disciple 3 standing.
 const END: Tick = secs(24.75);
 
 thread_local! {
@@ -91,10 +93,10 @@ fn phase(tick: Tick) -> (Vec<Vec<u32>>, Vec<u32>) {
 /// [`DRY_2_GONE`]. While a unit is under a cloud, every hit on it is a release; at each of the ticks a cloud changes
 /// every buffer goes at once, over its cloud as it was. No unit of player 1's falls while 1's and 3's clouds are up; in
 /// the open, the Guards (Range 4, past the Militants' Range of 3, which hold) and the Grenadier outshoot the Militants
-/// under 2's cloud, covering only 2, 6 and 7: Militant 5 falls in tick 448, 9 in 509 and 4 in 526, the third Guard, 11,
+/// under 2's cloud, covering only 2, 6 and 7: Militant 5 falls in tick 468, 9 and 4 in 535, the third Guard, 11,
 /// walks to 4 at [`TURN`], and the Grenadier shoots Disciple 2 from [`TURN`]. At [`FINISH`] Militants 6, 7 and 9
-/// AttackMove onto the Grenadier. Disciple 1 and Militant 8 fall in ticks 645 and 605, Militant 6 in 698, Militant 7 in
-/// 755, Disciple 3 in 731 and Disciple 2 in 774: the Cults lose, and player 2's four units stand.
+/// AttackMove onto the Grenadier. Militant 8 falls in tick 631, Disciple 1 in 655, Militant 6 in 710, Militant 7 in 727
+/// and Disciple 2 in 759; Disciple 3 stands at the end, and so do player 2's four units.
 pub(crate) fn cults_shroud() -> Game {
     let mut builder = (ScenarioBuilder::new(&open(24, 15)))
         .config(SimConfig::DEBUG)
@@ -185,7 +187,8 @@ pub(crate) fn cults_shroud() -> Game {
         },
         expect: |sim| {
             assert!(sim.clouds().is_empty(), "the Disciples ran dry");
-            assert!(units_of(sim, P1).is_empty(), "player 1's units all fell");
+            let standing: Vec<u32> = units_of(sim, P1).iter().map(|o| o.id.0).collect();
+            assert_eq!(standing, [3], "player 1's units all fell but Disciple 3");
             let alive = |ids: &[u32]| -> Vec<u32> {
                 (ids.iter().copied())
                     .filter(|&id| sim.object(ObjectId(id)).is_some())

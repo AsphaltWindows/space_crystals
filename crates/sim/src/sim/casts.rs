@@ -14,6 +14,7 @@
 //!   `SpellDef::Cast`), else [`Reject::LacksAbility`];
 //! - one of those is not a unit in stasis (`crate::stasis`), else [`Reject::InStasis`];
 //! - one of those is in operation (`Object::is_operational`), not a site, else [`Reject::UnderConstruction`];
+//! - one of those is not suppressed (`crate::suppress`), else [`Reject::Suppressed`];
 //! - one of those has the energy it costs (`factions/cults/structures/shrine.md > Abilities`; a free ability, Scan's,
 //!   costs none), else [`Reject::NotEnoughEnergy`], and waits out no cooldown (`Object::cooldown`), else
 //!   [`Reject::CoolingDown`]: the first such one in id order casts (each press casts from one caster: the client sends
@@ -50,7 +51,7 @@ use crate::vision::{Scan, VisibilityState};
 
 impl Sim {
     /// Which of `player`'s `casters` would cast `ability` now, wherever it is cast (module docs: the gate's checks but
-    /// the point's): the first in id order that casts it, in operation, with the energy it costs and no
+    /// the point's): the first in id order that casts it, in operation, not suppressed, with the energy it costs and no
     /// cooldown to wait out. What the panel greys the Shrine's Q and W by, the
     /// Prayer-mobile's R and F and the Radar Station's Q, and why it would refuse: [`Reject::CoolingDown`] if
     /// one has the energy but waits, else [`Reject::NotEnoughEnergy`].
@@ -76,6 +77,13 @@ impl Sim {
             .collect();
         if operational.is_empty() {
             return Err(Reject::UnderConstruction(first));
+        }
+        // A suppressed unit casts nothing (`crate::suppress`): left out, the cast refused if every caster is.
+        let operational: Vec<&Object> = (operational.into_iter())
+            .filter(|o| crate::suppress::may_cast(o).is_ok())
+            .collect();
+        if operational.is_empty() {
+            return Err(Reject::Suppressed);
         }
         // Its technology gate (`AbilityDef::gate`, `core/tech_and_research.md > Tech Gates`): the Shrine's Empowerment.
         if let Some(tech) = ability.def().gate

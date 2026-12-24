@@ -1,15 +1,16 @@
 //! The Prayer-mobile (`factions/cults/units/prayer_mobile.md`): the Cults' caster vehicle, trained at the Junkyard,
 //! whose energy pays for two abilities, Inspire round it and Suppress toward a point (`Command::Cast`,
 //! `sc_sim::buffs`, `sc_sim::suppress`), played through the gate, one test binary:
-//! - `energy`: it starts at 50 of its 200 and regenerates 0.5 a second: neither ability at first, Inspire's 75 after
-//!   50 s, Suppress's 100 after 100 s;
-//! - `inspire`: Inspire next to Recruits, who move and punch faster for 10 s; a Militant gets the speed and not the
-//!   attack, the vehicle and another player's Recruit nothing; a recast restarts the 10 s; the speed adds to Improved
+//! - `energy`: it starts at 50 of its 200 and regenerates 0.75 a second: neither ability at first, Inspire's 75 after
+//!   about 33 s, Suppress's 100 after about 67 s;
+//! - `inspire`: Inspire next to Recruits, who move and punch faster for 15 s; a Militant gets the speed and not the
+//!   attack, the vehicle and another player's Recruit nothing; a recast restarts the 15 s; the speed adds to Improved
 //!   Metabolism's;
 //! - `suppress`: Suppress facing a group of Peacekeepers and your own Militants, so that neither side fires for 4 s; a
 //!   Sparrow in the arc is suppressed and a building isn't, nor a unit just outside the 90° or the 5 grid units; a
 //!   Rocketman suppressed while it locks keeps its lock and fires its first missile once the 4 s are over; a suppressed
-//!   Disciple goes on channelling Shroud;
+//!   Disciple can't start Shroud or Mirage for the 4 s, and one channelling Shroud stops at once; a suppressed
+//!   Shadebringer's Cover goes on laying smoke;
 //! - `aimed`: Suppress aimed at a point: within its 90° CastArc at once, its orders kept, the point setting the
 //!   direction only; behind it, an order that curves it round, screeches and leaves it standing, or is dropped when
 //!   its energy is gone; the gate refusing that order sent alone without Shift and a point not finite;
@@ -47,11 +48,11 @@ const SUPPRESS: AreaAbility = AreaAbility::Suppress;
 
 /// A point of energy in `Object::energy`'s units.
 const ONE: u32 = sc_sim::energy::ONE;
-/// `> Placeholder stats`: Inspire's 10 s and Suppress's 4 s, in ticks.
-const INSPIRE_TICKS: Tick = sc_sim::units::secs(10.0);
+/// `> Placeholder stats`: Inspire's 15 s and Suppress's 4 s, in ticks.
+const INSPIRE_TICKS: Tick = sc_sim::units::secs(15.0);
 const SUPPRESS_TICKS: Tick = sc_sim::units::secs(4.0);
-/// The vehicle's 0.5 energy a second, in a tick: 1/64 of a point.
-const A_TICK: u32 = ONE / (2 * sc_sim::units::TICKS_PER_SECOND);
+/// The vehicle's 0.75 energy a second, in a tick: 3/128 of a point.
+const A_TICK: u32 = 3 * ONE / (4 * sc_sim::units::TICKS_PER_SECOND);
 
 fn flat(w: usize, h: usize) -> String {
     vec![".".repeat(w); h].join("\n")
@@ -101,7 +102,7 @@ fn energy(t: &TestSim, id: ObjectId) -> u32 {
         .unwrap_or_else(|| panic!("no pool for {id:?}"))
 }
 
-/// Runs until `caster` has `points` of energy, within the 300 s from none to its MaxEnergy.
+/// Runs until `caster` has `points` of energy, within 300 s, more than the 267 s from none to its MaxEnergy.
 fn charge(t: &mut TestSim, caster: ObjectId, points: u32) {
     let start = t.sim().tick();
     while energy(t, caster) < points * ONE {

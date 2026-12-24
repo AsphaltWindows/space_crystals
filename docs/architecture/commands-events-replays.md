@@ -31,7 +31,8 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   `OrderKind` is `Move(Target)` (a point or an object), `Attack(id)`, `AttackMove(point)`, `Patrol(point)`, `Hold`,
   `Stop`, `AttackGround(point)` (for the units that can target the ground: `CannotTargetGround` if none can; see
   *Combat > Attack Ground*), `Shroud` (the Disciple's channel: the units whose type casts it; `LacksAbility` if none,
-  and of them those with the energy it needs to start, `NotEnoughEnergy` if none; Shift-queued, the energy is judged
+  and of them those not suppressed (`Suppressed` if none), and of those the ones with the energy it needs to start,
+  `NotEnoughEnergy` if none; Shift-queued, both are judged
   at its turn; see *Combat > Shroud*), (*Production > The Airfield*) for aircraft `Rebase(airfield)` (to an Airfield of the
   player's own in operation, `NotAnAirfield` if not; the aircraft among the units take it, `LacksAbility` if none:
   those assigned to it, and of the others, in the command's order, as many as it has room for, `AirfieldFull` if

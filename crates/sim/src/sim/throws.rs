@@ -6,8 +6,9 @@
 //! `Command::Order` of `OrderKind::ThrowGrenade`, each its own), in this order: if none, [`Reject::LacksAbility`];
 //! those whose grenade's structure its owner has in operation (`AbilityDef::requires`, the Vault), else
 //! [`Reject::Requires`]; with its technology gate set (`core/tech_and_research.md > Tech Gates`), those whose owner has
-//! it, else [`Reject::RequiresTech`]; those not in stasis, else [`Reject::InStasis`]; those still carrying a grenade,
-//! else its own reject (`grenades::spent`). Each refusal is the first unit's. The point must be on the map, else
+//! it, else [`Reject::RequiresTech`]; those not in stasis, else [`Reject::InStasis`]; those not suppressed
+//! (`crate::suppress`), else [`Reject::Suppressed`]; those still carrying a grenade, else its own reject
+//! (`grenades::spent`). Each refusal is the first unit's. The point must be on the map, else
 //! [`Reject::OffMap`]; no vision is needed (`systems/mechanics/energy_and_effects.md > Targeted area cast`).
 
 use glam::Vec2;
@@ -66,6 +67,7 @@ impl Sim {
             true => Err(Reject::InStasis),
             false => Ok(()),
         })?;
+        let units = keep(units, |id| crate::suppress::may_cast(&self.objects[id]))?;
         keep(units, |id| match grenades::carries(&self.objects[id]) {
             true => Ok(()),
             false => Err(grenades::spent(grenade(id))),
@@ -88,10 +90,10 @@ impl Sim {
     }
 
     /// The step right after phase 5a: each unit whose throw 5a brought to its throw (`orders::throw_grenade`) ends
-    /// that order and throws, if it still carries its grenade, its owner may throw it (`AbilityDef::requires`, its
-    /// technology) and its ground weapon reaches the point: its grenade leaves at its def's speed
-    /// (`Projectile::thrown`), its charge spent. Else the order is dropped with a `SimEvent::OrderDropped`. One scan
-    /// for them all.
+    /// that order and throws, if it still carries its grenade, isn't suppressed (`crate::suppress`), its owner may
+    /// throw it (`AbilityDef::requires`, its technology) and its ground weapon reaches the point: its grenade leaves at
+    /// its def's speed (`Projectile::thrown`), its charge spent. Else the order is dropped with a
+    /// `SimEvent::OrderDropped`. One scan for them all.
     pub(super) fn step_throws(&mut self, first_new: ObjectId) {
         let throwing: Vec<(ObjectId, Vec2)> = (self.objects.range(..first_new))
             .filter_map(|(&id, o)| orders::throw_grenade::throwing(o).map(|at| (id, at)))
@@ -104,7 +106,8 @@ impl Sim {
                 Some(owner) => self.grenade_allowed(owner, *ability).is_ok(),
                 None => false,
             };
-            let grenade = grenades::thrown(o).filter(|_| grenades::carries(o)).filter(allowed);
+            let able = grenades::carries(o) && crate::suppress::may_cast(o).is_ok();
+            let grenade = grenades::thrown(o).filter(|_| able).filter(allowed);
             let Some(o) = self.objects.get_mut(&id) else {
                 continue;
             };

@@ -67,7 +67,7 @@ fn the_illusions_mirror_the_channel_without_a_cloud_and_stop_alone_or_with_it() 
 /// Cast Mirage: all five Disciples show the same energy. Channel Shroud on the parent: all five bars drain together.
 /// Stop the channel: all five regenerate together. What each of the five shows (`Sim::energy_shown`, which the bar and
 /// the InfoPanel read), every tick: the Disciple's own pool, the same on all five, after the cast; falling every tick
-/// of the channel, the drain of 5 a second over the regeneration of 0.5; and rising every tick once a Stop has ended
+/// of the channel, the drain of 5 a second over the regeneration of 0.75; and rising every tick once a Stop has ended
 /// it.
 #[test]
 fn the_five_show_the_parent_s_energy_draining_and_regenerating_together() {
@@ -99,7 +99,7 @@ fn the_five_show_the_parent_s_energy_draining_and_regenerating_together() {
         let now = five(&t);
         assert!(now < last, "draining together: {last} to {now}");
         assert!(
-            (last - now - (5.0 - 0.5) / sc_sim::TICKS_PER_SECOND as f32).abs() < 1e-4,
+            (last - now - (5.0 - 0.75) / sc_sim::TICKS_PER_SECOND as f32).abs() < 1e-4,
             "a tick's drain: {}",
             last - now
         );

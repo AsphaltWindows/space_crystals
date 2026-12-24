@@ -236,6 +236,10 @@ pub enum Reject {
     /// a cooldown of 60 seconds (960 frames), each Radar Station with its own): what greys the Radar
     /// Station's Q.
     CoolingDown,
+    /// Every caster of a cast is suppressed (`crate::suppress`; `factions/cults/units/prayer_mobile.md > Abilities`,
+    /// Suppress): none casts an ability until its status ends. Judged where each cast judges its cooldown and its
+    /// energy, or its grenade: at the press, and for a queued step at its turn, which drops it.
+    Suppressed,
     /// None of the units a Reverse names can back up (`systems/controls/commands.md > Reverse`: only for bases with
     /// CanReverse = true; `UnitDef::can_reverse`).
     CannotReverse,
@@ -475,6 +479,7 @@ impl fmt::Display for Reject {
             Reject::NotEnoughEnergy => write!(f, "none of the units has the energy the spell needs"),
             Reject::OutOfSight => write!(f, "the point is out of sight"),
             Reject::CoolingDown => write!(f, "every caster waits out its cooldown"),
+            Reject::Suppressed => write!(f, "every caster is suppressed"),
             Reject::CannotReverse => write!(f, "none of the units can reverse"),
             Reject::NotAnEnemy(id) => write!(f, "object {} isn't an enemy's", id.0),
             Reject::RulesStructural(change) => write!(f, "the rules change {change}, which needs a new game"),

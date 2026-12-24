@@ -100,6 +100,7 @@ fn with_no_patch_left_a_job_ends_or_delivers_its_load_first() {
             thrust: None,
             worker: Some(&mut worker),
             energy: None,
+            suppressed: false,
             mirrors: None,
             picks_own: false,
             dropped: Vec::new(),

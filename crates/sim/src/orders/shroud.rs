@@ -11,10 +11,11 @@
 //! - **Running dry**: the order completes in the first tick whose whole drain its energy can't pay, and pays nothing
 //!   then. From full, 200 points, it pays 1,422 ticks, 9,216 units net each, and completes in the 1,423rd with 3,072
 //!   units left: 1,422 ticks, 44.4 s, after it started.
-//! - **The start**: at least 10 energy: the gate refuses the order below that (`Reject::NotEnoughEnergy`). Shift-queued
-//!   (`systems/mechanics/energy_and_effects.md > Queueing`), it is judged at its turn instead: one that starts below it
-//!   is dropped in its first tick, before any drain, with a `SimEvent::OrderDropped`, the refusal feedback
-//!   (`Unit::dropped`), and the orders behind it go on in the same tick. The channel's start is the order's.
+//! - **The start**: at least 10 energy: the gate refuses the order below that (`Reject::NotEnoughEnergy`), and from a
+//!   suppressed unit (`crate::suppress`: `Reject::Suppressed`). Shift-queued
+//!   (`systems/mechanics/energy_and_effects.md > Queueing`), it is judged at its turn instead: one that starts below
+//!   it, or suppressed, is dropped in its first tick, before any drain, with a `SimEvent::OrderDropped`, the refusal
+//!   feedback (`Unit::dropped`), and the orders behind it go on in the same tick. The channel's start is the order's.
 //! - **A new Shroud order** while the unit channels counts as any other order to the channel under way: that one ends
 //!   and the new one starts its own, with its own start check (`crate::shroud`: a member is a channel, the unit and its
 //!   order's start).
@@ -46,7 +47,7 @@ pub(super) fn run(unit: &mut Unit, first: bool) -> bool {
     let Some(energy) = unit.energy.as_deref_mut() else {
         return true;
     };
-    if first && !energy::enough(*energy, shroud.needs) {
+    if first && (unit.suppressed || !energy::enough(*energy, shroud.needs)) {
         unit.dropped.push(OrderKind::Shroud);
         return true;
     }

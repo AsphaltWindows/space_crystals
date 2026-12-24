@@ -1,12 +1,12 @@
 //! The Shrine (`factions/cults/structures/shrine.md`): Recruits inside charge its energy, which it spends on two area
 //! buffs cast at a point in vision, played through the gate, one test binary:
-//! - `energy`: eight Recruits inside charge 2 a second, so the first Q waits 37.5 s and 200 takes 100 s; with none
+//! - `energy`: eight Recruits inside charge 6 a second, so the first Q waits 12.5 s and 200 takes about 33 s; with none
 //!   inside it keeps what it has; it starts at 0;
 //! - `health`: Q heals each own Cults infantry unit whose centre is in the circle 30 HP over 15 s, capped at its MaxHP
 //!   with its Augmentations, not the enemy's nor another type's, nor a unit that walks in after the cast; a unit that
 //!   leaves the circle or goes into a building keeps it; a recast restarts it, and the rates never add;
-//! - `disciples`: W adds 1 a second to a Disciple's 0.5 for 20 s, and under it a Disciple channelling Shroud nets
-//!   0.5 + 1 − 5 a second;
+//! - `disciples`: W adds 1 a second to a Disciple's 0.75 for 20 s, and under it a Disciple channelling Shroud nets
+//!   0.75 + 1 − 5 a second;
 //! - `refusals`: a point out of sight or off the map, too little energy, a Shrine under construction or someone
 //!   else's, an object that casts nothing; one Shrine casts, the first that can; Recruits build a Shrine only with a
 //!   Temple of their player's;
@@ -49,9 +49,8 @@ const W: AreaAbility = AreaAbility::Empowerment;
 const TPS: u32 = sc_sim::units::TICKS_PER_SECOND;
 /// A point of energy in `Object::energy`'s units.
 const ONE: u32 = sc_sim::energy::ONE;
-/// What eight Recruits inside add in a tick: 0.25 a second each, 2 a second (`> Placeholder stats`: 2 per second when
-/// full).
-const FULL: u32 = 2 * ONE / TPS;
+/// What eight Recruits inside add in a tick: 0.75 a second each, 6 a second (`> Placeholder stats`).
+const FULL: u32 = 6 * ONE / TPS;
 /// A buff's 15 s and 20 s, in ticks.
 const Q_TICKS: Tick = sc_sim::units::secs(15.0);
 const W_TICKS: Tick = sc_sim::units::secs(20.0);

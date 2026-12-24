@@ -26,16 +26,16 @@ const MILITANTS: [u32; 3] = [9, 10, 11];
 /// to (27, 14), whence their way west passes the four at the Temple 400 su or more off, out of a Recruit's acquisition
 /// reach of 384 su either way (`systems/controls/behaviors.md > Active during Idle`): the two fights stay apart.
 const CHARGERS: [u32; 6] = [12, 13, 14, 15, 16, 17];
-/// [`NORTH`] has its 75 at the end of tick 1600: it casts Inspire in this tick, and the Recruits set off for the
-/// Temple.
+/// [`NORTH`] has its 75 at the end of tick 1067 (50 and 0.75 a second, `factions/cults/units/prayer_mobile.md >
+/// Placeholder stats`): it casts Inspire in this tick, with 87.5, and the Recruits set off for the Temple.
 const INSPIRE: Tick = 1601;
-/// Inspire's 10 s, in ticks.
-const INSPIRE_TICKS: Tick = secs(10.0);
+/// Inspire's 15 s, in ticks.
+const INSPIRE_TICKS: Tick = secs(15.0);
 /// Player 2's Recruits AttackMove onto the Militants in this tick. Walking 4.5 su a tick, they come under the
 /// Militants' fire 180 ticks on and fight them hand to hand from 221 ticks on: [`SUPPRESS`] comes 100 ticks into the
 /// hand-to-hand, all three Militants standing, and the fight goes on after it.
 const CHARGE: Tick = secs(90.0);
-/// [`SOUTH`] has its 100 at the end of tick 3200: it casts Suppress in this tick, over the fight.
+/// [`SOUTH`] has its 100 at the end of tick 2134: it casts Suppress in this tick, with 125, over the fight.
 const SUPPRESS: Tick = 3201;
 /// Suppress's 4 s, in ticks.
 const SUPPRESS_TICKS: Tick = secs(4.0);
@@ -214,9 +214,8 @@ pub(crate) fn cults_prayer_mobile() -> Game {
                     RECRUITS,
                     "all four punch it"
                 );
-                // Walking in strides, the last Recruit to reach the Temple's corner (#2) is boxed
-                // in by the others and punches only after Inspire is over: the inspired gaps are those of the others
-                // (three or more).
+                // Walking in strides, one Recruit (#3) lands fewer than two punches while inspired: the inspired gaps
+                // are those of the others (three or more).
                 let mut inspired_punchers = 0;
                 for (id, ticks) in punches {
                     let gaps = |from: Tick, to: Tick| -> Vec<Tick> {

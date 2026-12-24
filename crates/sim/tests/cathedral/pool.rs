@@ -168,8 +168,8 @@ fn a_cathedral_destroyed_lets_everyone_out_a_trained_disciple_a_disciple() {
     );
     assert_eq!(
         energy(&t, trained),
-        Some(50.015_625),
-        "its start and a tick's 0.5 / 32: trained before the energy step (`sc_sim::energy`)"
+        Some(50.0 + 3.0 / 128.0),
+        "its start and a tick's 0.75 / 32: trained before the energy step (`sc_sim::energy`)"
     );
     for unit in [training, free] {
         let o = t.sim().object(unit).expect("evacuated");

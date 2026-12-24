@@ -29,7 +29,8 @@ impl Sim {
 
     /// In the step right after phase 5a (`orders::mirage`, `Sim::step_casts`): `id`, whose queued Mirage 5a started,
     /// ends it, and casts it ([`Sim::cast_mirage`]), or drops it with a `SimEvent::OrderDropped` without the energy,
-    /// the usual unavailable-command feedback. Its queued orders go on from the next tick.
+    /// or suppressed (`crate::suppress`), the usual unavailable-command feedback. Its queued orders go on from the
+    /// next tick.
     pub(super) fn step_mirage(&mut self, id: ObjectId) {
         if let Some(orders) = self.objects.get_mut(&id).and_then(|o| o.orders.as_mut()) {
             orders.current = None;
@@ -45,8 +46,9 @@ impl Sim {
         let Some(o) = self.objects.get_mut(&caster) else {
             return false;
         };
-        let illusion = mirage::is_illusion(o);
-        let Some(def) = mirage::def_of(o.kind).copied().filter(|_| !illusion) else {
+        // Neither an illusion nor a suppressed unit casts (`crate::suppress`).
+        let casts = !mirage::is_illusion(o) && crate::suppress::may_cast(o).is_ok();
+        let Some(def) = mirage::def_of(o.kind).copied().filter(|_| casts) else {
             return false;
         };
         let Some(pool) = &mut o.energy else {

@@ -225,10 +225,10 @@ fn an_object_with_shields_shows_a_shield_bar_above_its_hp_bar() {
 }
 
 /// A unit with an energy pool (`factions/cults/units/disciple.md > Placeholder stats`) gets an energy bar with its HP
-/// bar, under it, filled with the share of its MaxEnergy it has: a Disciple's 50 of 200 as it comes into the game, 50.5
-/// a second later. Its bars show as the HP bar does, while it is selected or damaged: energy short of its maximum isn't
-/// damage (Placeholder, not in the design). A unit without an energy pool, a Peacekeeper beside it, selected too, has
-/// no energy bar.
+/// bar, under it, filled with the share of its MaxEnergy it has: a Disciple's 50 of 200 as it comes into the game,
+/// 50.75 a second later. Its bars show as the HP bar does, while it is selected or damaged: energy short of its
+/// maximum isn't damage (Placeholder, not in the design). A unit without an energy pool, a Peacekeeper beside it,
+/// selected too, has no energy bar.
 #[test]
 fn a_disciple_shows_an_energy_bar_under_its_hp_bar() {
     const DISCIPLE: ObjectId = ObjectId(1);
@@ -245,7 +245,7 @@ fn a_disciple_shows_an_energy_bar_under_its_hp_bar() {
         |app: &App| -> Vec<(f32, Option<f32>)> { bars(app).iter().map(|bar| (bar.fraction, bar.energy)).collect() };
     assert_eq!(shown(&app), [(1.0, Some(50.0 / 200.0)), (1.0, None)]);
     run_until(&mut app, spawned + 32);
-    assert_eq!(shown(&app), [(1.0, Some(50.5 / 200.0)), (1.0, None)]);
+    assert_eq!(shown(&app), [(1.0, Some(50.75 / 200.0)), (1.0, None)]);
 }
 
 /// An aircraft's ammo shows as pips under its HP bar (Placeholder, not

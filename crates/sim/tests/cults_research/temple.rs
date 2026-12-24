@@ -88,10 +88,10 @@ fn fervor_gives_the_disciple_and_the_prayer_mobile_50_more_energy() {
 }
 
 /// Fervor raises the regeneration of the pools it raises by a quarter as much
-/// (`systems/mechanics/energy_and_effects.md > Energy pools`): a Disciple and a Prayer-mobile regenerate 0.5 a second
-/// before it and 0.625 after, exactly in units over a second; another player's Disciple stays at 0.5.
+/// (`systems/mechanics/energy_and_effects.md > Energy pools`): a Disciple and a Prayer-mobile regenerate 0.75 a
+/// second before it and 0.9375 after, exactly in units over a second; another player's Disciple stays at 0.75.
 #[test]
-fn fervor_raises_the_disciple_s_and_the_prayer_mobile_s_regeneration_to_0_625() {
+fn fervor_raises_the_disciple_s_and_the_prayer_mobile_s_regeneration_to_0_9375() {
     let mut t = started(temple());
     let units = [
         spawn(&mut t, DISCIPLE, P1, point(4, 16)),
@@ -107,11 +107,15 @@ fn fervor_raises_the_disciple_s_and_the_prayer_mobile_s_regeneration_to_0_625() 
             .map(|(&unit, before)| pool(t, unit).0 - before)
             .collect::<Vec<_>>()
     };
-    assert_eq!(a_second(&mut t), [ONE / 2; 3], "0.5 a second before it");
+    assert_eq!(a_second(&mut t), [ONE * 3 / 4; 3], "0.75 a second before it");
     let tick = t.sim().tick() + 1;
     t.grant_at(tick, P1, FERVOR);
     run_checked(&mut t, tick);
-    assert_eq!(a_second(&mut t), [ONE * 5 / 8, ONE * 5 / 8, ONE / 2], "0.625 after it");
+    assert_eq!(
+        a_second(&mut t),
+        [ONE * 15 / 16, ONE * 15 / 16, ONE * 3 / 4],
+        "0.9375 after it"
+    );
 }
 
 /// Empowerment is refused as it is queued without a finished Shrine of the player's (`Reject::Requires`), and

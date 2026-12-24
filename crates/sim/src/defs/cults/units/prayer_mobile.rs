@@ -65,7 +65,7 @@ pub(crate) const PRAYER_MOBILE: ObjectDef = ObjectDef {
     energy: Some(PoolDef {
         max: 200.0,
         start: PoolStart::At(50.0),
-        refill: Refill::PerSecond(0.5),
+        refill: Refill::PerSecond(0.75),
         min: 0.0,
     }),
     // Placeholder (`> Placeholder stats`).
@@ -86,7 +86,7 @@ pub(crate) const INSPIRE: AbilityDef = AbilityDef {
         ObjectKind::Disciple,
     ]),
     effect: BuffEffect::Inspire { speed_percent: 25 },
-    duration: 10.0,
+    duration: 15.0,
     cooldown: 0.0,
     gate: None,
     rearm: 0.0,
@@ -155,7 +155,7 @@ mod tests {
         let energy = def.energy.expect("its pool");
         assert_eq!(
             (energy.max, energy.start, energy.refill),
-            (200.0, PoolStart::At(50.0), Refill::PerSecond(0.5))
+            (200.0, PoolStart::At(50.0), Refill::PerSecond(0.75))
         );
         assert_eq!(def.cast_arc, PI / 2.0, "its CastArc, 90° in all");
         assert_eq!(
@@ -177,7 +177,7 @@ mod tests {
     }
 
     /// Inspire: 75 energy, round the vehicle, 4 grid units, own infantry, +25% speed and the Recruits'
-    /// attack cycle × 0.75, for 10 s; Suppress: 100 energy, 90° ahead, 5 grid units long, every unit, 4 s.
+    /// attack cycle × 0.75, for 15 s; Suppress: 100 energy, 90° ahead, 5 grid units long, every unit, 4 s.
     #[test]
     fn its_abilities_follow_the_design() {
         let inspire = AreaAbility::Inspire.def();
@@ -189,7 +189,7 @@ mod tests {
                 inspire.radius,
                 inspire.duration
             ),
-            ("Inspire", 75.0, AbilityArea::AroundCaster, 4.0, 10.0)
+            ("Inspire", 75.0, AbilityArea::AroundCaster, 4.0, 15.0)
         );
         const INFANTRY: [ObjectKind; 4] = [
             ObjectKind::Recruit,

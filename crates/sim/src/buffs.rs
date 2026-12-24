@@ -292,7 +292,7 @@ fn reaches(ability: AreaAbility, caster: ObjectId, owner: PlayerId, o: &Object) 
 /// `owner`'s `caster` casts `ability` from `at`, facing `facing`, in tick `tick` (module docs): its buff, until `tick`
 /// and its duration, to every unit in `objects` it takes in whose centre is in its area ([`in_area`]), its radius
 /// `wider` grid units wider than its def's (`Effect::Radius`), and that is not in stasis (`crate::stasis`), restarted
-/// for one that has it. How many units it reached.
+/// for one that has it; a Suppress ends the channel of each (`crate::suppress::lands`). How many units it reached.
 pub(crate) fn give(
     objects: &mut BTreeMap<ObjectId, Object>,
     caster: ObjectId,
@@ -308,9 +308,13 @@ pub(crate) fn give(
             && in_wider_area(ability, wider, at, facing, o.pos)
             && !crate::stasis::holds(o)
     });
+    let ends_channels = matches!(ability.def().effect, BuffEffect::HoldFire);
     let mut count = 0;
     for o in reached {
         hold(o, BuffKind::Area(ability), until);
+        if ends_channels {
+            suppress::lands(o);
+        }
         count += 1;
     }
     count

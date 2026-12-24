@@ -140,7 +140,7 @@ Portals > Portal Exits (energy doorway)`).
   owns a Temple (`StructureDef::requires`, `Reject::Requires(Temple)` as the Build is given); losing the Temple later
   cancels nothing. Its Disciple keeps the Recruit's damage and its Augmentations (infantry) and comes out with its
   type's starting energy (*Combat > Energy*). Tests: `crates/sim/tests/cathedral/` (`training.rs`: Q's price and frames,
-  the energy to 200 in 300 s, first in first trained, X's refund, the gate's refusals, Q to three Cathedrals; `pool.rs`:
+  the energy to 200 in 200 s, first in first trained, X's refund, the gate's refusals, Q to three Cathedrals; `pool.rs`:
   a Release, Eject All, the capacity, a destroyed Cathedral, the right-click's Enter; `disciple.rs`: the Recruit's
   damage and Augmentations, no weapon, an Attack refused beside a Militant's; `temple.rs`; `saves.rs`) and
   `crates/sim/tests/energy/` (the regeneration exact to the tick, held units', the hash and the saves), each tick under

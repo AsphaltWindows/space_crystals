@@ -51,6 +51,7 @@ pub(crate) fn update(
         // Nor a unit locked in its relay, which attacks nothing of its own (`crate::relay`).
         let may_attack = toggle::allows_attack(o) && aircraft::armed(o) && !crate::relay::locked_in(o);
         let picks_own = crate::relay::armed(o);
+        let suppressed = crate::suppress::may_cast(o).is_err();
         // Its weapon and its top speed, at its owner's levels, with its Inspire's.
         let mut slots = combat::WeaponSlots::default();
         let weapons = combat::weapons(o, world.research, &mut slots);
@@ -111,6 +112,7 @@ pub(crate) fn update(
             thrust: o.thrust.as_mut(),
             worker: o.worker.as_mut(),
             energy: o.energy.as_mut(),
+            suppressed,
             mirrors: parent_channel.map(|channel| channel.is_some()),
             picks_own,
             dropped: Vec::new(),

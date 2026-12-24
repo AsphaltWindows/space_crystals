@@ -63,15 +63,15 @@ fn q_pays_75_space_crystals_and_a_disciple_comes_out_5_seconds_later_with_50_ene
         "at the rally point: {}",
         disciple.pos
     );
-    assert_eq!(energy(&t, order[0]), Some(55.0), "0.5 a second for 10 s");
+    assert_eq!(energy(&t, order[0]), Some(57.5), "0.75 a second for 10 s");
     assert_eq!(bank(&t, P1), BANK - PRICE);
 }
 
-/// The Disciple reaches 200 energy after 300 s. At 0.5 a second, 1024 of `Object::energy`'s units a
-/// tick, the 150 points from its start take 9600 ticks to the tick: below 200 a tick before, at
+/// The Disciple reaches 200 energy after 200 s. At 0.75 a second, 1536 of `Object::energy`'s units a
+/// tick, the 150 points from its start take 6400 ticks to the tick: below 200 a tick before, at
 /// 200 then, and there it stays.
 #[test]
-fn the_disciple_trained_reaches_200_energy_300_seconds_after_it_comes_out() {
+fn the_disciple_trained_reaches_200_energy_200_seconds_after_it_comes_out() {
     let (mut t, order) = filled(1);
     let start = t.sim().tick() + 1;
     t.at(start, P1, train(&[C1], RecruitKind::Plain));
@@ -82,11 +82,11 @@ fn the_disciple_trained_reaches_200_energy_300_seconds_after_it_comes_out() {
     assert_eq!((out, disciple), (start + FRAMES - 1, order[0]));
     let raw = |t: &TestSim| t.sim().object(disciple).expect("on the map").energy;
     assert_eq!(raw(&t), Some(50 * sc_sim::energy::ONE));
-    run_checked(&mut t, out + 9599);
-    assert_eq!(raw(&t), Some(200 * sc_sim::energy::ONE - 1024), "a tick short of 300 s");
-    assert_eq!(energy(&t, disciple), Some(200.0 - 1.0 / 64.0));
+    run_checked(&mut t, out + 6399);
+    assert_eq!(raw(&t), Some(200 * sc_sim::energy::ONE - 1536), "a tick short of 200 s");
+    assert_eq!(energy(&t, disciple), Some(200.0 - 3.0 / 128.0));
     step_checked(&mut t);
-    assert_eq!(raw(&t), Some(200 * sc_sim::energy::ONE), "300 s: MaxEnergy");
+    assert_eq!(raw(&t), Some(200 * sc_sim::energy::ONE), "200 s: MaxEnergy");
     run_for(&mut t, 32);
     assert_eq!(energy(&t, disciple), Some(200.0), "never above it");
 }

@@ -63,7 +63,7 @@ pub(crate) const DISCIPLE: ObjectDef = ObjectDef {
     energy: Some(PoolDef {
         max: 200.0,
         start: PoolStart::At(50.0),
-        refill: Refill::PerSecond(0.5),
+        refill: Refill::PerSecond(0.75),
         min: 0.0,
     }),
     ..ObjectDef::NONE
@@ -124,7 +124,7 @@ mod tests {
             Some(PoolDef {
                 max: 200.0,
                 start: PoolStart::At(50.0),
-                refill: Refill::PerSecond(0.5),
+                refill: Refill::PerSecond(0.75),
                 min: 0.0,
             })
         );

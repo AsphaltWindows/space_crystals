@@ -222,13 +222,13 @@ fn an_inspired_recruit_inside_fires_the_militants_attack_faster_until_its_buff_e
         },
     );
     t.run_until(cast);
-    let until = cast + secs(10.0);
+    let until = cast + secs(15.0);
     let buffs = |t: &TestSim| {
         t.sim()
             .object(unit)
             .map(|o| o.buffs.iter().map(|b| b.until).collect::<Vec<_>>())
     };
-    assert_eq!(buffs(&t), Some(vec![until]), "inspired for 10 s");
+    assert_eq!(buffs(&t), Some(vec![until]), "inspired for 15 s");
     t.at(cast + 1, P1, enter(&[unit], G1));
     while inside(&t, G1).is_empty() {
         assert!(t.sim().tick() < cast + 120, "going in");

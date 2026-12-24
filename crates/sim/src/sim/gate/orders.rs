@@ -261,13 +261,20 @@ impl Sim {
     /// numbers`). The check of every spell, the Prayer-mobile's to come too (`factions/cults/units/prayer_mobile.md`).
     /// Of the units whose type casts it, the illusions don't ([`Reject::IllusionsCantCast`],
     /// `factions/cults/units/disciple.md > Spells > Mirage`: illusions can't cast): Shroud and Mirage
-    /// alike.
+    /// alike. Nor the suppressed ones, judged before the energy (`crate::suppress`): [`Reject::Suppressed`] if
+    /// every one is.
     pub(crate) fn check_spell(
         &self,
         units: Vec<ObjectId>,
         is_spell: impl Fn(&SpellDef) -> bool,
     ) -> Result<Vec<ObjectId>, Reject> {
-        let ready: Vec<ObjectId> = (self.casters(units, is_spell)?.into_iter())
+        let casters: Vec<(&Object, &'static SpellDef)> = (self.casters(units, is_spell)?.into_iter())
+            .filter(|(o, _)| crate::suppress::may_cast(o).is_ok())
+            .collect();
+        if casters.is_empty() {
+            return Err(Reject::Suppressed);
+        }
+        let ready: Vec<ObjectId> = (casters.into_iter())
             .filter(|(o, spell)| spell.affordable(o))
             .map(|(o, _)| o.id)
             .collect();
@@ -277,8 +284,8 @@ impl Sim {
         Ok(ready)
     }
 
-    /// [`Sim::check_spell`] without its energy: for a queued Mirage, whose energy is checked when its turn comes
-    /// (`orders::mirage`).
+    /// [`Sim::check_spell`] without its energy and its Suppress: for a queued Mirage, whose energy is checked when its
+    /// turn comes (`orders::mirage`).
     pub(crate) fn check_caster(
         &self,
         units: Vec<ObjectId>,
@@ -582,8 +589,9 @@ impl Sim {
     /// to every unit with another form (`toggle::converts_to`), a conversion waiting or under way included, and
     /// a Riot Shield's to every unit that carries one, but each to those whose owner has the technology its toggle's
     /// Tech gate asks for the press (`toggle::gate`): [`Reject::RequiresTech`] if none has. A tank's toggle goes to every unit with the tank
-    /// (`crate::patches`), but that one switched on goes to those whose tank has any charge left: [`Reject::TankEmpty`]
-    /// if none has (a toggle switches on with any charge left in its tank).
+    /// (`crate::patches`), but that one switched on goes to those not suppressed (`crate::suppress`: a drain toggle
+    /// is a cast), [`Reject::Suppressed`] if none is, whose tank has any charge left: [`Reject::TankEmpty`] if none
+    /// has (a toggle switches on with any charge left in its tank).
     ///
     /// TODO(Bunker): units inside a Bunker can't use their abilities (`factions/gdo/structures/bunker.md >
     /// Garrison`: a Peacekeeper cannot raise its Riot Shield); drop them here once units can enter one.
@@ -714,8 +722,9 @@ impl Sim {
         }
     }
 
-    /// Of `units`, which have the tank `ability` toggles, those whose tank has any charge left, so that a press
-    /// switches it on (`crate::patches`): [`Reject::TankEmpty`] if none has.
+    /// Of `units`, which have the tank `ability` toggles, those not suppressed (`crate::suppress`), else
+    /// [`Reject::Suppressed`], whose tank has any charge left, so that a press switches it on (`crate::patches`):
+    /// [`Reject::TankEmpty`] if none has.
     fn check_charged(&self, units: Vec<ObjectId>, ability: Ability) -> Result<Vec<ObjectId>, Reject> {
         let Some((kind, _)) = ability.toggle() else {
             return Ok(units);
@@ -726,6 +735,12 @@ impl Sim {
             };
             patches::toggle_def(o.kind, kind).is_some() && tank.switches_on(def)
         };
+        let units: Vec<ObjectId> = (units.into_iter())
+            .filter(|id| (self.objects.get(id)).is_some_and(|o| crate::suppress::may_cast(o).is_ok()))
+            .collect();
+        if units.is_empty() {
+            return Err(Reject::Suppressed);
+        }
         let units: Vec<ObjectId> = (units.into_iter())
             .filter(|id| self.objects.get(id).is_some_and(charged))
             .collect();

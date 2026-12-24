@@ -142,10 +142,10 @@ fn keys(app: &mut App) -> Vec<(PanelButton, ButtonLook)> {
     buttons(app)[..2].iter().map(|b| (b.1, b.2)).collect()
 }
 
-/// With 8 Recruits inside the Shrine gains 2 energy a second, too little energy greys the command, Q heals each own
+/// With 8 Recruits inside the Shrine gains 6 energy a second, too little energy greys the command, Q heals each own
 /// Cults infantry unit inside the circle, a click outside vision gives invalid-target feedback, and the cast shows its
 /// cursor with its ring, the InfoPanel's energy, and a buffed unit. At 40 energy, the Shrine's InfoPanel shows its
-/// energy and its eight participants, and its energy rises by a quarter point a second for each; Q and W are greyed
+/// energy and its eight participants, and its energy rises by 0.75 a second for each; Q and W are greyed
 /// below their costs, saying so; at 75 Q is offered and awaits its point: the Cast pointer over a point in vision, the
 /// Inactive one over a point out of vision, where a click is an invalid target that keeps the target awaited. A click
 /// on the wounded Militant casts there, ending the targeting; it pays 75 and the Militant and the Disciple beside it
@@ -178,8 +178,8 @@ fn recruits_charge_the_shrine_and_q_heals_at_a_point_in_vision() {
     let ticks = tick(&app) - since;
     assert_eq!(
         energy(&app, SHRINE) - from,
-        ticks as u32 * 8 * ONE / (4 * sc_sim::units::TICKS_PER_SECOND),
-        "8 × 0.25 a second"
+        ticks as u32 * 8 * 3 * ONE / (4 * sc_sim::units::TICKS_PER_SECOND),
+        "8 × 0.75 a second"
     );
     app.update();
     let shown = format!("Energy {} / 200", energy(&app, SHRINE) / ONE);
@@ -228,7 +228,7 @@ fn recruits_charge_the_shrine_and_q_heals_at_a_point_in_vision() {
 }
 
 /// `factions/cults/structures/shrine.md > Placeholder stats`; A/S/D/F release a Recruit, V ejects all. At 60 energy, W
-/// awaits its point and a click on the Disciple casts there: the Disciple's energy rises by 1.5 a second, its own half
+/// awaits its point and a click on the Disciple casts there: the Disciple's energy rises by 1.75 a second, its own 0.75
 /// and the buff's one, and the Militant beside it gets nothing (not a Disciple); Q is greyed with 10 left. A lets one
 /// Plain participant out of side C, V the others.
 #[test]
@@ -249,8 +249,8 @@ fn w_boosts_the_disciples_energy_and_a_and_v_let_the_participants_out() {
     let ticks = tick(&app) - since;
     assert_eq!(
         energy(&app, DISCIPLE) - from,
-        ticks as u32 * 3 * ONE / (2 * sc_sim::units::TICKS_PER_SECOND),
-        "1.5 a second"
+        ticks as u32 * 7 * ONE / (4 * sc_sim::units::TICKS_PER_SECOND),
+        "1.75 a second"
     );
     let heal = PanelCommand::Cast(Perseverance);
     let c = PanelButton::Command;

@@ -10,7 +10,7 @@ use super::*;
 /// Four Disciples of player 1's in a row, 3.5 grid units apart (1–4), with a Militant of player 1's under each (5–8)
 /// that one of player 2's shoots from outside the clouds (9–12). 1 and 3, 7 grid units apart, channel apart; 2, between
 /// them, joins them at [`JOIN`]; 4 joins the three; 2's Stop splits the cloud in two; 3 walks off, which ends its
-/// channel; 1 runs dry in tick 356, its 50 energy spent; 3 channels again farther on, which joins it to 4 again; and
+/// channel; 1 runs dry in tick 377, its 50 energy spent; 3 channels again farther on, which joins it to 4 again; and
 /// 4's Stop leaves 3's cloud alone. Each channel that ends leaves its circle 48 ticks where it was, so that each change
 /// comes 48 ticks after the end: 2's circle holds the cloud together until tick 248.
 fn splits_and_merges() -> TestSim {
@@ -53,9 +53,9 @@ fn splits_and_merges() -> TestSim {
         (248, vec![vec![1], vec![3, 4]]),
         (260, vec![vec![1], vec![3, 4]]),
         (308, vec![vec![1], vec![4]]),
-        (356, vec![vec![1], vec![4]]),
+        (377, vec![vec![1], vec![4]]),
         (380, vec![vec![1], vec![3, 4]]),
-        (404, vec![vec![3, 4]]),
+        (425, vec![vec![3, 4]]),
         (440, vec![vec![3, 4]]),
         (488, vec![vec![3]]),
     ] {

@@ -28,17 +28,18 @@ fn gaps(ticks: &[Tick], from: Tick, to: Tick) -> Vec<Tick> {
     inside.windows(2).map(|w| w[1] - w[0]).collect()
 }
 
-/// Inspire next to Recruits: they move and punch faster for 10 s. Player 1's Prayer-mobile (1) has two Recruits beside
+/// Inspire next to Recruits: they move and punch faster for 15 s. Player 1's Prayer-mobile (1) has two Recruits beside
 /// it (2, 3) and a third (4) punching player 2's Storage (5) west of it, every 24 ticks
-/// (`factions/cults/units/recruit.md`: Aim 4, Firing 16, Cooldown 2, Reload 2). With its 75, at the end of tick 1600,
-/// it casts Inspire in tick 1601, and the two beside it walk east from then on: all three get the buff, until tick
-/// 1921, the vehicle none. Each walker walks in strides (`systems/units.md > StrideMovement`), its cycle of 72 su (4.5
-/// su a tick for 16 ticks) played 1.25 times as fast to the end of tick 1920, a cycle in 12.8 ticks: any 64 ticks then
-/// cover five cycles, 360 su, 5.625 su a tick; from tick 1921, a cycle of 16 ticks again, 72 su, 4.5 su a tick. The
-/// third punches every 19 ticks, 24 ÷ 1.25 rounded, while the buff lasts, and every 12 again once it is over.
+/// (`factions/cults/units/recruit.md`: Aim 4, Firing 16, Cooldown 2, Reload 2). With its 75, at the end of tick 1067,
+/// it casts Inspire in tick 1068, and the two beside it walk east from then on, toward points 3800 su off, more than
+/// the 3240 su of the 600 ticks measured: all three get the buff, until tick 1548, the vehicle none. Each walker walks
+/// in strides (`systems/units.md > StrideMovement`), its cycle of 72 su (4.5 su a tick for 16 ticks) played 1.25 times
+/// as fast to the end of tick 1547, a cycle in 12.8 ticks: any 64 ticks then cover five cycles, 360 su, 5.625 su a
+/// tick; from tick 1548, a cycle of 16 ticks again, 72 su, 4.5 su a tick. The third punches every 19 ticks, 24 ÷ 1.25
+/// rounded, while the buff lasts, and every 12 again once it is over.
 #[test]
-fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
-    let mut t = versus(Faction::Cults, 60, 20)
+fn inspire_next_to_recruits_they_move_and_punch_faster_for_15_s() {
+    let mut t = versus(Faction::Cults, 80, 20)
         .spawn(PRAYER_MOBILE, Some(P1), SpawnAt::Point(Vec2::new(1000.0, 640.0)))
         .spawn(RECRUIT, Some(P1), SpawnAt::Point(Vec2::new(1000.0, 540.0)))
         .spawn(RECRUIT, Some(P1), SpawnAt::Point(Vec2::new(1000.0, 740.0)))
@@ -49,12 +50,12 @@ fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
     let (pm, walkers, puncher, storage) = (id(1), [id(2), id(3)], id(4), id(5));
     t.order_at(1, P1, &[puncher], OrderKind::Attack(storage), false);
     charge(&mut t, pm, 75);
-    assert_eq!(t.sim().tick(), 1600);
+    assert_eq!(t.sim().tick(), 1067);
     let c = t.sim().tick() + 1;
     let inspire = cast(&t, pm, INSPIRE);
     t.at(c, P1, inspire);
     for walker in walkers {
-        let to = Vec2::new(3600.0, t.sim().object(walker).expect("beside it").pos.y);
+        let to = Vec2::new(4800.0, t.sim().object(walker).expect("beside it").pos.y);
         t.order_at(c, P1, &[walker], OrderKind::Move(Target::Point(to)), false);
     }
     let mut steps: Vec<(Tick, [f32; 2])> = Vec::new();
@@ -98,7 +99,7 @@ fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
 /// The rest of Inspire's rules, read off the accessors (`Object::max_speed`, `combat::weapons`). Player 1's
 /// Prayer-mobile (1) has round it a Militant (2), an Improved Metabolism Recruit (3), a Plain Recruit (4), player 2's
 /// Recruit (5), its own Seeker (6), all within 4 grid units, and its own Recruit 260 su away (7), just outside them.
-/// Its first cast buffs the Militant and its two Recruits within, until 10 s on:
+/// Its first cast buffs the Militant and its two Recruits within, until 15 s on:
 /// - the Militant moves at 5.625 (4.5, its 144 su/s, times 1.25), 25% faster, and attacks faster too, as every infantry
 ///   unit does: its cycle of 16 (Aim 4, Firing 4, Cooldown 2, Reload 6) becomes 13, 16 ÷ 1.25 rounded;
 /// - the Plain Recruit moves at 5.625, and its cycle of 24 becomes 19, its phases 3/13/2/1 (`systems/combat.md >
@@ -110,10 +111,11 @@ fn inspire_next_to_recruits_they_move_and_punch_faster_for_10_s() {
 ///   Improved Metabolism Militant (8), armed, keeps its attack uninspired (`factions/cults/augmentation.md >
 ///   Increments`), and has the plain Militant's inspired one, the buff's factor alone.
 ///
-/// A recast 160 ticks later, with the 77.5 left, restarts each buff for 10 s from it, one buff each, the speeds as
-/// they were: they outlast the first cast's 10 s, and end with the second's.
+/// A recast 160 ticks later, with 78.76 left (its 50 and 3/128 a tick since tick 0, less the first cast's 75),
+/// restarts each buff for 15 s from it, one buff each, the speeds as they were: they outlast the first cast's 15 s, and
+/// end with the second's.
 #[test]
-fn a_militant_moves_and_attacks_faster_too_and_a_recast_restarts_the_10_s() {
+fn a_militant_moves_and_attacks_faster_too_and_a_recast_restarts_the_15_s() {
     let mut t = versus(Faction::Cults, 30, 20)
         .spawn(PRAYER_MOBILE, Some(P1), SpawnAt::Point(Vec2::new(800.0, 640.0)))
         .spawn(MILITANT, Some(P1), SpawnAt::Point(Vec2::new(800.0, 540.0)))
@@ -201,8 +203,8 @@ fn a_militant_moves_and_attacks_faster_too_and_a_recast_restarts_the_10_s() {
     t.run_until(first + 159);
     assert_eq!(
         energy(&t, pm),
-        75 * ONE + 160 * A_TICK,
-        "150 less 75, and 160 ticks of 1/64"
+        50 * ONE + (first + 159) * A_TICK - 75 * ONE,
+        "50 and every tick's 3/128, less 75"
     );
     let second = cast_now(&mut t, pm, INSPIRE);
     assert_eq!(second, first + 160);
@@ -220,7 +222,7 @@ fn a_militant_moves_and_attacks_faster_too_and_a_recast_restarts_the_10_s() {
     inspired(&t);
     t.run_until(second + INSPIRE_TICKS - 1); // its last tick
     for unit in [militant, metabolism, plain] {
-        assert_eq!(buffs(&t, unit), [], "{unit:?}: over 10 s after the recast");
+        assert_eq!(buffs(&t, unit), [], "{unit:?}: over 15 s after the recast");
     }
     assert_eq!(
         (bare(&t, militant), bare(&t, metabolism), bare(&t, plain)),

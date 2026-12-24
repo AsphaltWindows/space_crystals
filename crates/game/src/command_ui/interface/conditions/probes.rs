@@ -7,7 +7,7 @@ use sc_sim::{
     Ability, BuildingOrientation, Command, ConstructionCommand, ObjectId, ObjectKind, OrderKind, PlayerCommand,
     PlayerId, Reject, Sim, Target, TilePos, Vec2,
 };
-use sc_sim::{ability_cooldown, acts, disabled, stasis};
+use sc_sim::{ability_cooldown, acts, disabled, stasis, suppress};
 
 use super::super::{PanelCommand, recipients};
 use crate::selection::Selection;
@@ -146,8 +146,9 @@ pub(super) fn refusal(sim: &Sim, player: PlayerId, selection: &Selection, comman
 
 /// Whether a cast on a unit (`PanelCommand::CastOn`) can be started, as the gate judges a caster before its target:
 /// greyed while none of the recipients with the spell can act (`sc_sim::acts::can_act`: `Reject::InStasis`,
-/// `Reject::Disabled`, as the gate names them), or while every one that can is cooling down from it
-/// (`sc_sim::ability_cooldown::left`, `Reject::CoolingDown`), or while none of those has the energy it needs
+/// `Reject::Disabled`, as the gate names them), or while every one that can is suppressed
+/// (`sc_sim::suppress::may_cast`, `Reject::Suppressed`), or cooling down from it (`sc_sim::ability_cooldown::left`,
+/// `Reject::CoolingDown`), or while none of those has the energy it needs
 /// (`sc_sim::defs::SpellDef::affordable`, `Reject::NotEnoughEnergy`). The target is the click's, so the rest of the
 /// gate's checks wait for it.
 fn cast_on_refusal(sim: &Sim, objects: &[ObjectId], effect: OnUnitEffect) -> Option<Reject> {
@@ -180,7 +181,14 @@ fn cast_on_refusal(sim: &Sim, objects: &[ObjectId], effect: OnUnitEffect) -> Opt
         let (object, spell) = able[0];
         return missing(object, spell).map(Reject::RequiresTech);
     }
-    let ready: Vec<_> = (gated.into_iter())
+    // Suppress, as `Sim::may_cast_on` judges it before the cooldown.
+    let unsuppressed: Vec<_> = (gated.into_iter())
+        .filter(|(object, _)| suppress::may_cast(object).is_ok())
+        .collect();
+    if unsuppressed.is_empty() {
+        return Some(Reject::Suppressed);
+    }
+    let ready: Vec<_> = (unsuppressed.into_iter())
         .filter(|(object, _)| ability_cooldown::left(object, SpellKey::OnUnit(effect)).is_none())
         .collect();
     if ready.is_empty() {

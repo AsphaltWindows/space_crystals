@@ -5,9 +5,9 @@ use super::*;
 use sc_sim::buffs::Buff;
 use sc_sim::{AreaAbility, Target, secs};
 
-/// `factions/cults/units/prayer_mobile.md > Placeholder stats`: Inspire's 75 energy, and its 10 s in ticks.
+/// `factions/cults/units/prayer_mobile.md > Placeholder stats`: Inspire's 75 energy, and its 15 s in ticks.
 const INSPIRE_COST: u32 = 75;
-const INSPIRE_TICKS: Tick = secs(10.0);
+const INSPIRE_TICKS: Tick = secs(15.0);
 /// 4 s, in ticks.
 const FOUR_S: Tick = secs(4.0);
 

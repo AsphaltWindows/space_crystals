@@ -94,7 +94,7 @@ fn a_release_sends_out_one_recruit_of_its_kind_the_first_in_first() {
     assert_eq!(left, [Metabolism]);
     let before = energy(&t, S1);
     step_checked(&mut t);
-    assert_eq!(energy(&t, S1) - before, ONE / 4 / TPS, "one inside");
+    assert_eq!(energy(&t, S1) - before, 3 * ONE / 4 / TPS, "one inside");
 }
 
 /// Only Recruits can participate, and the Recruit capacity is 8: a Militant's Enter is refused (`Reject::NotAccepted`),

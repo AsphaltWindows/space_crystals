@@ -8,6 +8,7 @@
 //!   illusion, else `Reject::IllusionsCantCast`;
 //! - its owner has the technology the cast needs, if it needs one (`OnSelfDef::gate`), else `Reject::RequiresTech`;
 //! - it can act: not falling, in a Transport's delay nor in stasis (`Sim::check_ability`, `Reject::InStasis`);
+//! - it isn't suppressed (`crate::suppress`), else `Reject::Suppressed`;
 //! - its cooldown of the cast isn't under way (`crate::ability_cooldown`), else `Reject::CoolingDown`;
 //! - a cast castable only while flying (`OnSelfDef::flying_only`): it isn't descending into an air entry door nor
 //!   rising out of an air exit door (`network::door_lift`), else `Reject::AtAirDoor`;
@@ -16,8 +17,8 @@
 //!
 //! **Shift-queueable** (`systems/mechanics/energy_and_effects.md > Queueing`): with Shift it is a step of the queue
 //! (`OrderKind::CastSelf`, `orders::cast_self`), taken only by the units whose owner has its technology, and cast at
-//! its turn if the unit may then (its cooldown and its energy judged then), else dropped. A press without Shift casts
-//! at once, the unit's orders kept.
+//! its turn if the unit may then (its Suppress, its cooldown and its energy judged then), else dropped. A press
+//! without Shift casts at once, the unit's orders kept.
 //!
 //! **Its orders** (`factions/colonists/units/psion.md > Preservation`; `systems/mechanics/stasis.md > Rules`): its
 //! stasis drops them, as any stasis does (`Sim::stasis`, `crate::stasis`), so that it is idle when it ends: pressed,
@@ -53,6 +54,7 @@ fn may_cast_self(sim: &Sim, o: &Object, spell: OnSelfEffect) -> Result<f32, Reje
         return Err(Reject::IllusionsCantCast);
     }
     sim.has_gate(o, def)?;
+    crate::suppress::may_cast(o)?;
     ability_cooldown::ready(o, SpellKey::OnSelf(spell))?;
     if def.flying_only && crate::network::door_lift(o).is_some() {
         return Err(Reject::AtAirDoor);

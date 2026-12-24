@@ -60,8 +60,8 @@ fn start() -> f32 {
         PoolStart::Empty => 0.0,
     }
 }
-/// The Disciple's regeneration in a tick, points: 0.5 energy per second (`> Placeholder stats`).
-const A_TICK: f32 = 0.5 / sc_sim::TICKS_PER_SECOND as f32;
+/// The Disciple's regeneration in a tick, points: 0.75 energy per second (`> Placeholder stats`).
+const A_TICK: f32 = 0.75 / sc_sim::TICKS_PER_SECOND as f32;
 
 fn point(x: f32, y: f32) -> SpawnAt {
     SpawnAt::Point(Vec2::new(x, y))
@@ -244,7 +244,7 @@ fn step_until(t: &mut TestSim, ticks: u32, what: &str, done: impl Fn(&TestSim) -
     assert!(done(t), "{what} within {ticks} ticks");
 }
 
-/// Runs until Disciple `id` has `points` of energy: 0.5 points a second from its regeneration alone.
+/// Runs until Disciple `id` has `points` of energy: 0.75 points a second from its regeneration alone.
 fn regenerate(t: &mut TestSim, id: u32, points: f32) {
     let ticks = ((points - energy(t, id)).max(0.0) / A_TICK) as u32 + 2;
     step_until(t, ticks, "the energy back", |t| energy(t, id) >= points);

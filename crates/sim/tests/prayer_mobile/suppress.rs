@@ -2,6 +2,7 @@
 //! under way: its aim is cancelled, a Firing begun lands (`sc_sim::suppress`, **Placeholder (not in the design)**).
 
 use sc_sim::combat::target_lock::TargetLock;
+use sc_sim::defs::PatchKind;
 use sc_sim::{OrderKind, SpawnAt, TilePos};
 
 use super::*;
@@ -29,11 +30,11 @@ fn attacks(t: &TestSim, units: &[ObjectId]) -> Vec<Tick> {
 }
 
 /// Suppress facing a group of Peacekeepers and your own Militants: neither side fires for 4 s. Player 1's Prayer-mobile
-/// (1), facing east, charges its 100 in 100 s; then three of player 1's Militants (2–4) and, 120 su beyond them, three
-/// of player 2's Peacekeepers (5–7) come into the game ahead of it, all within 5 grid units and 17° of its facing, and
-/// they fight. Once both sides have fired, it casts Suppress: all six can't attack until 4 s on, and the vehicle itself
-/// has nothing. No shot of theirs takes effect from 4 ticks after the cast (a Firing begun before it lands, its 4
-/// ticks at most) to the end of the 4 s; then both sides fire again within a cycle.
+/// (1), facing east, charges its 100 in about 67 s; then three of player 1's Militants (2–4) and, 120 su beyond them,
+/// three of player 2's Peacekeepers (5–7) come into the game ahead of it, all within 5 grid units and 17° of its
+/// facing, and they fight. Once both sides have fired, it casts Suppress: all six can't attack until 4 s on, and the
+/// vehicle itself has nothing. No shot of theirs takes effect from 4 ticks after the cast (a Firing begun before it
+/// lands, its 4 ticks at most) to the end of the 4 s; then both sides fire again within a cycle.
 #[test]
 fn suppress_facing_peacekeepers_and_your_own_militants_neither_side_fires_for_4_s() {
     let mut t = vehicle(Faction::Gdo, |b| b);
@@ -159,41 +160,240 @@ fn a_suppressed_rocketman_keeps_its_lock_and_fires_once_the_4_s_are_over() {
     );
 }
 
-/// Other abilities are not affected: a Disciple's Shroud continues. Player 1's Disciple (2), 160 su ahead of its
-/// vehicle, channels Shroud; the vehicle's Suppress takes it in, and it channels on, its cloud there in every tick of
-/// the 4 s and after, its order still Shroud, its energy draining as before (5 a second, its own 0.5 back).
-#[test]
-fn a_suppressed_disciple_goes_on_channelling_shroud() {
+/// A game in which player 1's Disciple (2) stands 160 su ahead of the vehicle, within its arc, the vehicle charged to
+/// 100 and the Disciple with as much (both start at 50 and regenerate 0.75 a second); auto-targeting off.
+fn disciple_ahead() -> TestSim {
     let mut t = vehicle(Faction::Cults, |b| {
         b.spawn(ObjectKind::Disciple, Some(P1), SpawnAt::Point(Vec2::new(560.0, 640.0)))
     });
     t.without_auto_targeting();
+    charge(&mut t, id(1), 100);
+    t
+}
+
+/// Disciple `disciple`'s Shroud, without Shift.
+fn shroud(disciple: ObjectId) -> Command {
+    Command::Order {
+        units: vec![disciple],
+        kind: OrderKind::Shroud,
+        queue: false,
+    }
+}
+
+/// Unit `id`'s current order, if any.
+fn current(t: &TestSim, id: ObjectId) -> Option<OrderKind> {
+    let o = t.sim().object(id)?;
+    Some(o.orders.as_ref()?.current.as_ref()?.order.kind)
+}
+
+/// A suppressed unit casts no ability (`sc_sim::suppress`): player 1's Disciple (2), with the energy for both, is
+/// suppressed; in every tick of the 4 s the gate refuses its Shroud and its Mirage (`Reject::Suppressed`), and the two
+/// sent in the middle of them do nothing: no channel, no illusion, nothing spent, its energy rising by its own 0.75 a
+/// second (`A_TICK`, as the vehicle's) every tick. It has no weapon (`factions/cults/units/disciple.md >
+/// AttackAttributes`), so it attacks nothing, suppressed or not. Once the 4 s are over, the gate takes both.
+#[test]
+fn a_suppressed_disciple_can_t_start_shroud_or_mirage_for_4_s() {
+    let mut t = disciple_ahead();
     let (pm, disciple) = (id(1), id(2));
-    charge(&mut t, pm, 100);
-    let channel = t.sim().tick() + 1;
-    t.order_at(channel, P1, &[disciple], OrderKind::Shroud, false);
-    t.run_until(channel + 19);
-    let before = energy(&t, disciple);
+    assert!(energy(&t, disciple) >= 25 * ONE, "Mirage's 25, more than Shroud's 10");
+    assert!(
+        t.sim().object(disciple).is_some_and(|o| o.attack.is_none()),
+        "no weapon"
+    );
     let c = cast_now(&mut t, pm, SUPPRESS);
     assert_eq!(buffs(&t, disciple), buff(SUPPRESS, c, SUPPRESS_TICKS));
-    while t.sim().tick() < c + SUPPRESS_TICKS + 32 {
-        let members: Vec<ObjectId> = (t.sim().clouds().list().iter())
-            .flat_map(|cloud| cloud.members.iter().map(|m| m.id))
-            .collect();
-        assert_eq!(members, [disciple], "tick {}", t.sim().tick());
-        let order = t
-            .sim()
-            .object(disciple)
-            .and_then(|o| o.orders.as_ref()?.current.as_ref());
-        assert_eq!(order.map(|active| active.order.kind), Some(OrderKind::Shroud));
+    let mirage = Command::Ability {
+        units: vec![disciple],
+        ability: sc_sim::Ability::Mirage,
+    };
+    t.at(c + 64, P1, shroud(disciple));
+    t.at(c + 64, P1, mirage.clone());
+    while t.sim().tick() < c + SUPPRESS_TICKS - 1 {
+        for command in [shroud(disciple), mirage.clone()] {
+            assert_eq!(
+                validate(&t, command),
+                Err(Reject::Suppressed),
+                "tick {}",
+                t.sim().tick()
+            );
+        }
+        let before = energy(&t, disciple);
+        t.step();
+        assert_eq!(
+            energy(&t, disciple),
+            before + A_TICK,
+            "tick {}: nothing spent",
+            t.sim().tick()
+        );
+    }
+    let cast = |e: &SimEvent| matches!(e, SimEvent::ShroudStarted { .. } | SimEvent::Mirage { .. });
+    assert!(!t.events().iter().any(|(_, e)| cast(e)), "no channel, no illusion");
+    assert_eq!(current(&t, disciple), None);
+    assert_eq!(buffs(&t, disciple), [], "over");
+    for command in [shroud(disciple), mirage] {
+        assert_eq!(validate(&t, command), Ok(()), "once the 4 s are over");
+    }
+}
+
+/// A channel under way ends as Suppress lands (`sc_sim::suppress`): player 1's Disciple (2) channels Shroud; the
+/// vehicle's Suppress takes it in, and its channel ends in the cast's tick, its order gone, with a
+/// `SimEvent::ShroudEnded`, as any channel's end: its circle lingers (`sc_sim::shroud::linger`, 1.5 s), then the cloud
+/// is gone. Its energy drains no more: it rises by its own 0.75 a second (`A_TICK`) every tick. In every tick of the 4
+/// s the gate refuses a new Shroud (`Reject::Suppressed`); once they are over, it takes one.
+#[test]
+fn a_disciple_channelling_shroud_stops_at_once_when_suppressed_and_can_t_restart_it_for_4_s() {
+    let mut t = disciple_ahead();
+    let (pm, disciple) = (id(1), id(2));
+    let channel = t.sim().tick() + 1;
+    t.at(channel, P1, shroud(disciple));
+    t.run_until(channel + 19);
+    let members = |t: &TestSim| -> Vec<(ObjectId, bool)> {
+        (t.sim().clouds().list().iter())
+            .flat_map(|cloud| cloud.members.iter().map(|m| (m.id, m.lingers())))
+            .collect()
+    };
+    assert_eq!(members(&t), [(disciple, false)], "it channels");
+    let c = cast_now(&mut t, pm, SUPPRESS);
+    assert_eq!(buffs(&t, disciple), buff(SUPPRESS, c, SUPPRESS_TICKS));
+    assert_eq!(current(&t, disciple), None, "its channel over in the cast's tick");
+    let ended: Vec<Tick> = (t.events().iter())
+        .filter(|(_, e)| *e == SimEvent::ShroudEnded { disciple })
+        .map(|(tick, _)| *tick)
+        .collect();
+    assert_eq!(ended, [c]);
+    assert_eq!(members(&t), [(disciple, true)], "its circle lingering");
+    while t.sim().tick() < c + SUPPRESS_TICKS - 1 {
+        assert_eq!(
+            validate(&t, shroud(disciple)),
+            Err(Reject::Suppressed),
+            "tick {}",
+            t.sim().tick()
+        );
+        let before = energy(&t, disciple);
+        t.step();
+        assert_eq!(
+            energy(&t, disciple),
+            before + A_TICK,
+            "tick {}: no drain",
+            t.sim().tick()
+        );
+    }
+    assert!(c + sc_sim::shroud::linger() < t.sim().tick());
+    assert_eq!(members(&t), [], "the cloud gone after its linger");
+    assert_eq!(buffs(&t, disciple), [], "over");
+    assert_eq!(validate(&t, shroud(disciple)), Ok(()), "once the 4 s are over");
+}
+
+/// A cast that comes at its turn is judged then (`sc_sim::suppress`, as its energy is, `orders::shroud`): player 1's
+/// Disciple (2) walks 64 su west, a Shroud Shift-queued behind; Suppress takes it in as it starts, and the Shroud's
+/// turn comes within the 4 s: it is dropped then, with a `SimEvent::OrderDropped`, no channel and nothing spent.
+#[test]
+fn a_queued_shroud_whose_turn_comes_while_suppressed_is_dropped() {
+    let mut t = disciple_ahead();
+    let (pm, disciple) = (id(1), id(2));
+    let c = t.sim().tick() + 1;
+    let to = sc_sim::Target::Point(Vec2::new(496.0, 640.0));
+    t.order_at(c, P1, &[disciple], OrderKind::Move(to), false);
+    t.order_at(c, P1, &[disciple], OrderKind::Shroud, true);
+    t.at(c, P1, cast(&t, pm, SUPPRESS));
+    t.run_until(c);
+    assert_eq!(buffs(&t, disciple), buff(SUPPRESS, c, SUPPRESS_TICKS));
+    let dropped = |t: &TestSim| {
+        (t.events().iter())
+            .filter(|(_, e)| {
+                *e == SimEvent::OrderDropped {
+                    unit: disciple,
+                    order: OrderKind::Shroud,
+                }
+            })
+            .map(|(tick, _)| *tick)
+            .collect::<Vec<_>>()
+    };
+    while dropped(&t).is_empty() {
+        assert!(t.sim().tick() < c + SUPPRESS_TICKS - 1, "its turn within the 4 s");
         t.step();
     }
-    let ended = (t.events().iter()).any(|(_, e)| matches!(e, SimEvent::ShroudEnded { .. }));
-    assert!(!ended, "it channels on");
-    let ticks = t.sim().tick() - c + 1;
-    assert_eq!(
-        before - energy(&t, disciple),
-        ticks * (5 * ONE / 32 - A_TICK),
-        "4.5 a second"
+    assert!(
+        !t.events()
+            .iter()
+            .any(|(_, e)| matches!(e, SimEvent::ShroudStarted { .. })),
+        "no channel"
     );
+    assert_eq!(current(&t, disciple), None);
+    assert_eq!(t.sim().clouds().list().len(), 0);
+}
+
+/// A suppressed Prayer-mobile casts neither Inspire nor Suppress (`Sim::can_cast`, what greys its R and F): player 2's
+/// vehicle (2), 200 su ahead of player 1's, both charged to 100, is suppressed by it; the gate refuses both of its
+/// casts through the 4 s (`Reject::Suppressed`), and takes them once they are over.
+#[test]
+fn a_suppressed_prayer_mobile_casts_neither_inspire_nor_suppress() {
+    let mut t = vehicle(Faction::Cults, |b| {
+        b.spawn(PRAYER_MOBILE, Some(P2), SpawnAt::Point(off_its_facing(0.0, 200.0)))
+    });
+    t.without_auto_targeting();
+    let (pm, theirs) = (id(1), id(2));
+    charge(&mut t, pm, 100);
+    assert!(energy(&t, theirs) >= 100 * ONE);
+    let c = cast_now(&mut t, pm, SUPPRESS);
+    assert_eq!(buffs(&t, theirs), buff(SUPPRESS, c, SUPPRESS_TICKS));
+    let refusal = |t: &TestSim, ability| {
+        let command = cast(t, theirs, ability);
+        t.sim().validate(&PlayerCommand { player: P2, command }).err()
+    };
+    t.run_until(c + SUPPRESS_TICKS - 2);
+    for ability in [INSPIRE, SUPPRESS] {
+        assert_eq!(
+            refusal(&t, ability),
+            Some(Reject::Suppressed),
+            "{ability:?}: its last tick to come"
+        );
+    }
+    t.step();
+    for ability in [INSPIRE, SUPPRESS] {
+        assert_eq!(refusal(&t, ability), None, "{ability:?}: over");
+    }
+}
+
+/// Of what runs as Suppress lands, only a channel ends (`sc_sim::suppress`): player 2's Shadebringer (2), 200 su ahead
+/// of player 1's vehicle, has its Cover on, and suppressed, it stays on: in every tick of the 4 s it lays its smoke
+/// again where it stands, the piece there lasting longer each tick, and its tank drains, as before the cast.
+#[test]
+fn a_suppressed_shadebringer_s_cover_keeps_laying_smoke() {
+    let mut t = vehicle(Faction::Syndicate, |b| {
+        b.spawn(
+            ObjectKind::Shadebringer,
+            Some(P2),
+            SpawnAt::Point(off_its_facing(0.0, 200.0)),
+        )
+    });
+    t.without_auto_targeting();
+    let (pm, layer) = (id(1), id(2));
+    charge(&mut t, pm, 100);
+    let on = t.sim().tick() + 1;
+    let cover = Command::Ability {
+        units: vec![layer],
+        ability: sc_sim::Ability::Cover { on: true },
+    };
+    t.at(on, P2, cover);
+    t.run_until(on + 8);
+    // The end of the piece at its trail's head, while its Cover is on, and what its tank has drained.
+    let smoke = |t: &TestSim| {
+        let tank = t.sim().object(layer).and_then(|o| o.tanks).expect("its tank");
+        let head = tank.smoke.laid.filter(|_| tank.smoke.on);
+        let piece =
+            head.and_then(|at| (t.sim().patches().iter()).find(|p| p.kind == PatchKind::Smoke && p.centre == at));
+        (piece.map(|p| p.until), tank.used)
+    };
+    let (mut until, mut used) = smoke(&t);
+    assert!(until.is_some(), "laying");
+    let c = cast_now(&mut t, pm, SUPPRESS);
+    assert_eq!(buffs(&t, layer), buff(SUPPRESS, c, SUPPRESS_TICKS));
+    while t.sim().tick() < c + SUPPRESS_TICKS {
+        let (now_until, now_used) = smoke(&t);
+        assert!(now_until > until, "tick {}: laid again, {now_until:?}", t.sim().tick());
+        assert!(now_used > used, "tick {}: draining", t.sim().tick());
+        (until, used) = (now_until, now_used);
+        t.step();
+    }
 }

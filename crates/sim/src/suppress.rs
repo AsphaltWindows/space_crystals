@@ -31,15 +31,30 @@
 //!   a shot being fired, a Cooldown and a reload under way run on to their ends (Firing and Cooldown are not
 //!   interruptible, `systems/combat.md > AttackPhase`; a reload keeps counting): the hit of a Firing under way lands. A
 //!   pop-up turret that retracts does the same (`crate::popup`). The sequence's next aim waits for the status's end.
-//! - **What it doesn't stop**: other abilities go on: the unit moves, takes and
-//!   carries out its orders, channels Shroud, raises or lowers a Riot Shield, converts, casts, and builds, gathers and
-//!   repairs. Its weapon's numbers are as they were.
+//! - **No cast** ([`may_cast`]; `factions/cults/units/prayer_mobile.md > Abilities`, Suppress): it casts no ability,
+//!   of any of the archetypes (`systems/mechanics/energy_and_effects.md > Cast archetypes`): an area or direction cast
+//!   (`Sim::can_cast`), a grenade's throw (`sim/throws.rs`), a targeted unit cast (`sim/cast_on.rs`), a cast on itself
+//!   (`sim/cast_self.rs`), a Phase Anchor or a Phase Shift (`sim/anchor.rs`), a Mirage or a Shroud
+//!   (`Sim::check_spell`), and a drain toggle switched on (`Sim::check_ability`). Each cast judges it where it judges
+//!   its cooldown and its energy, or its grenade: a press is refused with `Reject::Suppressed`, nothing spent or
+//!   started, as one it can't afford; a queued step, and an order that casts once it has closed in or turned
+//!   (`orders::cast_on`, `orders::cast_toward`, `orders::throw_grenade`), is judged at its turn, and dropped then
+//!   with a `SimEvent::OrderDropped` (`Sim::step_casts`, `Sim::step_throws`, `orders::shroud`, `Sim::step_mirage`).
+//! - **A channel ends** as it lands ([`lands`], from `crate::buffs::give`): a Disciple's Shroud, its current order,
+//!   ends as a Mirage's cast ends it: its cloud lingers (`crate::shroud`), and the orders queued behind it go on from
+//!   the tick's phase 5a.
+//! - **What it doesn't stop** (`factions/cults/units/prayer_mobile.md > Abilities`, Suppress: of the effects already
+//!   running, only a channel ends): a drain toggle on stays on, and one switches off (`crate::patches`); a Target Lock
+//!   is kept (above); a Refract, the timed effects on it and an anchor in flight run on. A mode is no cast
+//!   (`systems/mechanics/modes.md`): it raises or lowers a Riot Shield, and converts. It moves, takes and carries out
+//!   its other orders, and builds, gathers and repairs. Its weapon's numbers are as they were.
 
 use glam::Vec2;
 
 use crate::defs::BuffEffect;
 use crate::math;
 use crate::object::Object;
+use crate::sim::Reject;
 
 /// Whether a unit at `pos` is in an arc of `arc` radians in all, from `at` along `facing`, `radius` space units long
 /// (module docs): its centre within half the arc of the facing, bounds included, and at most `radius` from `at`. A
@@ -57,6 +72,26 @@ pub fn in_arc(at: Vec2, facing: f32, arc: f32, radius: f32, pos: Vec2) -> bool {
 #[inline]
 pub fn holds_fire(o: &Object) -> bool {
     !o.buffs.is_empty() && (o.buffs.iter()).any(|buff| buff.ability.effect() == Some(&BuffEffect::HoldFire))
+}
+
+/// Whether `o` may cast an ability now as far as Suppress goes (module docs, no cast): not while it is suppressed, as
+/// it holds its fire ([`holds_fire`]), else [`Reject::Suppressed`].
+pub fn may_cast(o: &Object) -> Result<(), Reject> {
+    match holds_fire(o) {
+        true => Err(Reject::Suppressed),
+        false => Ok(()),
+    }
+}
+
+/// Suppress lands on `o` (module docs, a channel ends): a Shroud channel under way, its current order
+/// (`crate::shroud::stands_channelling`), ends, as a Mirage's cast ends it (`Sim::cast_mirage`). Nothing else it has
+/// running ends.
+pub(crate) fn lands(o: &mut Object) {
+    if crate::shroud::stands_channelling(o)
+        && let Some(orders) = &mut o.orders
+    {
+        orders.current = None;
+    }
 }
 
 #[cfg(test)]

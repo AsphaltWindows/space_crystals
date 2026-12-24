@@ -306,8 +306,8 @@ fn an_object_with_shields_shows_them_under_its_hp() {
 
 /// `factions/cults/units/disciple.md > Placeholder stats`. A unit with an energy pool shows it on the
 /// line after its HP, rounded down, to every player who sees it (Placeholder, module docs); one without
-/// (a Militant) shows none. Player 1's Disciple (1) comes into the game with 50, and after 62 ticks has
-/// 50.97, still "50"; the 64th makes it 51.
+/// (a Militant) shows none. Player 1's Disciple (1) comes into the game with 50, and after 42 ticks of its 3/128 has
+/// 50.98, still "50"; the 43rd makes it 51.
 #[test]
 fn a_unit_with_an_energy_pool_shows_its_energy_under_its_hp() {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(16); 8].join("\n"))
@@ -320,10 +320,10 @@ fn a_unit_with_an_energy_pool_shows_its_energy_under_its_hp() {
     assert_eq!(panel(t.sim(), P1, 1).body, disciple);
     assert_eq!(panel(t.sim(), P2, 1).body, disciple);
     assert_eq!(panel(t.sim(), P1, 2).body, ["Player 2", "HP 45 / 45"]);
-    t.run(62);
-    assert_eq!(energy(t.sim()), Some((50.0 + 62.0 / 64.0, 200.0)));
+    t.run(42);
+    assert_eq!(energy(t.sim()), Some((50.0 + 42.0 * 3.0 / 128.0, 200.0)));
     assert_eq!(panel(t.sim(), P1, 1).body[2], "Energy 50 / 200");
-    t.run(2);
+    t.run(1);
     assert_eq!(panel(t.sim(), P1, 1).body[2], "Energy 51 / 200");
 }
 

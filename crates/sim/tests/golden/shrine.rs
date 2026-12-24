@@ -33,21 +33,23 @@ const ATTACK: Tick = secs(32.5);
 /// Player 2's Agents attack the middle Militant in this tick, in their sight by then: each Agent's acquisition reach
 /// (`systems/controls/behaviors.md > BaseAutoTargeting > Active during Idle`) takes the Militant ahead of it.
 const FOCUS: Tick = secs(36.875);
-/// The Shrine casts Perseverance over the Militants in this tick, mid-fight, at [`HEAL_AT`]: it has its 75 from
-/// tick 664.
+/// The Shrine casts Perseverance over the Militants in this tick, mid-fight, at [`HEAL_AT`]: it is full from tick 1130
+/// (its 75 from tick 463).
 const HEAL: Tick = secs(42.5);
 /// Where: the middle Militant's spot.
 const HEAL_AT: (i32, i32) = (12, 9);
-/// The Shrine casts Empowerment on the Disciple in this tick, at its spot: it has its 50 again from tick 2128.
+/// The Shrine casts Empowerment on the Disciple in this tick, at its spot: it is full again from tick 1759.
 const BOOST: Tick = secs(67.0);
 /// The buffs' 15 s and 20 s, in ticks (`> Placeholder stats`).
 const HEAL_TICKS: Tick = secs(15.0);
 const BOOST_TICKS: Tick = secs(20.0);
-/// What eight Recruits inside add to the Shrine's energy in a tick: 0.25 a second each (`> Energy`), 2 a second.
-const FULL: u32 = 8 * ONE / 128;
-/// What a Disciple regenerates in a tick, 0.5 a second (`factions/cults/units/disciple.md > Energy`), and
+/// What eight Recruits inside add to the Shrine's energy in a tick: 0.75 a second each (`> Energy`), 6 a second.
+const FULL: u32 = 8 * 3 * ONE / 128;
+/// The Shrine's MaxEnergy (`factions/cults/structures/shrine.md > Placeholder stats`).
+const MAX: u32 = 200 * ONE;
+/// What a Disciple regenerates in a tick, 0.75 a second (`factions/cults/units/disciple.md > Energy`), and
 /// what Empowerment adds to it, 1 a second.
-const DISCIPLE_RATE: u32 = ONE / 64;
+const DISCIPLE_RATE: u32 = 3 * ONE / 128;
 const BOOST_RATE: u32 = ONE / 32;
 /// The game's last tick: a second after the Disciple's buff ends.
 const END: Tick = BOOST + BOOST_TICKS + secs(1.0);
@@ -87,15 +89,15 @@ fn buffs(sim: &Sim, id: u32) -> Vec<Buff> {
 /// (10–12, and two more, 17 and 18, a tile off the line) and a Disciple east of them (13); player 2 (the Syndicate)
 /// three Agents at the map's western edge (14–16), the middle one a tile ahead, which all three Militants take
 /// ([`AGENTS`]). The Recruits go into the Shrine in tick 1 (`factions/cults/structures/shrine.md > Ritual
-/// Participation`), all eight by tick 188, and charge its energy, 0.25 a second each
-/// (`factions/cults/structures/shrine.md > Energy`): 2 a second, every tick of the game from then on. At [`ATTACK`] the
-/// Agents AttackMove onto the Militants, at [`FOCUS`] they attack the middle one, and the middle ones of both sides
-/// fall together before the Shrine has its 75. At [`HEAL`] it casts Perseverance over the four Militants left, two
+/// Participation`), all eight by tick 188, and charge its energy, 0.75 a second each
+/// (`factions/cults/structures/shrine.md > Energy`): 6 a second, every tick of the game from then on, up to its 200
+/// ([`MAX`]). At [`ATTACK`] the Agents AttackMove onto the Militants, at [`FOCUS`] they attack the middle one, and the
+/// middle ones of both sides fall together. At [`HEAL`] it casts Perseverance over the four Militants left, two
 /// wounded and under fire (`factions/cults/structures/shrine.md > Placeholder stats`): they get its buff, and the
 /// Agents in its circle don't (only the caster's own units are affected); for its 480 ticks each heals 0.125 HP a tick
 /// after the tick's hits, up to its MaxHP, and the four kill the two Agents, which would have killed the two of them
 /// without it. At [`BOOST`] the Shrine casts Empowerment on the Disciple (+1 per second for 20 seconds): its energy
-/// rises by 1.5 a second for 640 ticks, its own 0.5 and the buff's 1, then by 0.5 again.
+/// rises by 1.75 a second for 640 ticks, its own 0.75 and the buff's 1, then by 0.75 again.
 pub(crate) fn cults_shrine() -> Game {
     let mut builder = (ScenarioBuilder::new(&open(30, 14)))
         .faction(P1, Faction::Cults)
@@ -180,14 +182,15 @@ pub(crate) fn cults_shrine() -> Game {
                         ..Before::default()
                     };
                 }
-                // The Shrine's energy: 2 a second with the eight inside, less what each cast costs.
+                // The Shrine's energy: 6 a second with the eight inside, up to its 200, less what each cast costs, paid
+                // before the tick's charge.
                 if before.inside == 8 {
                     let cost = match tick {
                         HEAL => 75 * ONE,
                         BOOST => 50 * ONE,
                         _ => 0,
                     };
-                    assert_eq!(energy + cost, before.shrine + FULL, "tick {tick}");
+                    assert_eq!(energy, (before.shrine - cost + FULL).min(MAX), "tick {tick}");
                     assert_eq!(inside, 8, "tick {tick}: they stay inside");
                 } else {
                     assert!(energy >= before.shrine, "tick {tick}");
@@ -232,7 +235,7 @@ pub(crate) fn cults_shrine() -> Game {
                         "the fight is on"
                     );
                 }
-                // The Disciple: its own 0.5 a second, and the buff's 1 while it lasts.
+                // The Disciple: its own 0.75 a second, and the buff's 1 while it lasts.
                 let rate = if boosted {
                     DISCIPLE_RATE + BOOST_RATE
                 } else {
@@ -262,7 +265,7 @@ pub(crate) fn cults_shrine() -> Game {
             assert_eq!(
                 disciple.energy,
                 Some(50 * ONE + gained),
-                "0.5 a second, and 20 from the buff"
+                "0.75 a second, and 20 from the buff"
             );
             assert_eq!(sim.held_in(SHRINE).len(), 8, "the participants stay inside");
             assert!(sim.objects().all(|o| o.buffs.is_empty()), "every buff ended");

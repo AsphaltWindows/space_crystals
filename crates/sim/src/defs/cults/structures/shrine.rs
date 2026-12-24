@@ -41,7 +41,7 @@ pub(crate) const SHRINE: ObjectDef = ObjectDef {
     energy: Some(PoolDef {
         max: 200.0,
         start: PoolStart::At(0.0),
-        refill: Refill::PerUnitInside(0.25),
+        refill: Refill::PerUnitInside(0.75),
         min: 0.0,
     }),
     hold: Some(HoldDef {
@@ -79,7 +79,7 @@ mod tests {
 
     /// 2×2, ABAC, MaxHP 300, PointArmor 1, SightRange 4, not Groupable,
     /// behind a Temple. It holds 8 Recruits, in at B and out of C, produces nothing, has a pool of 200 energy
-    /// from 0 that regenerates 0.25 a second for each Recruit inside, and casts Perseverance and Empowerment.
+    /// from 0 that regenerates 0.75 a second for each Recruit inside, and casts Perseverance and Empowerment.
     /// Recruits build it from outside for 200 Space Crystals in 480 frames with one of them, from 10% HP.
     #[test]
     fn the_shrine_follows_the_design() {
@@ -102,7 +102,7 @@ mod tests {
         let energy = ObjectKind::Shrine.def().energy.expect("its pool");
         assert_eq!(
             (energy.max, energy.start, energy.refill),
-            (200.0, PoolStart::At(0.0), Refill::PerUnitInside(0.25))
+            (200.0, PoolStart::At(0.0), Refill::PerUnitInside(0.75))
         );
         let site = structure.site.expect("Recruits build it");
         assert_eq!(

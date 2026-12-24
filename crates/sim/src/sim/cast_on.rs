@@ -25,9 +25,10 @@
 //!   disabled already that a Disable is aimed at, [`Reject::TargetDisabled`] (`crate::disable::takes`);
 //! - its owner has the technology the cast needs, if it needs one (`OnUnitDef::gate`), else [`Reject::RequiresTech`],
 //!   judged again at a queued step's turn;
-//! - its cooldown of the cast isn't under way (`crate::ability_cooldown`), else [`Reject::CoolingDown`]; and it has the
-//!   energy the cast costs on `target`, else [`Reject::NotEnoughEnergy`]: both at the press, but for a queued step,
-//!   judged at its turn (`systems/mechanics/energy_and_effects.md > Queueing`). A cast that costs no energy
+//! - it isn't suppressed (`crate::suppress`), else [`Reject::Suppressed`]; its cooldown of the cast isn't under way
+//!   (`crate::ability_cooldown`), else [`Reject::CoolingDown`]; and it has the energy the cast costs on `target`, else
+//!   [`Reject::NotEnoughEnergy`]: each at the press, but for a queued step, judged at its turn
+//!   (`systems/mechanics/energy_and_effects.md > Queueing`). A cast that costs no energy
 //!   (`defs::CastCost::Free`) needs no energy pool, and checks and spends none.
 //!
 //! The cast starts its cooldown (`crate::ability_cooldown::start`), at once or when its order reaches it; a refused
@@ -72,7 +73,7 @@ pub(crate) fn within_cast_arc(kind: ObjectKind, pos: Vec2, facing: f32, at: Vec2
 
 impl Sim {
     /// The gate's checks of a cast of `spell` on `target` by one of `units`, the player's own (module docs): the one
-    /// that casts it. `now`: whether its cooldown and energy are judged now.
+    /// that casts it. `now`: whether its Suppress, its cooldown and energy are judged now.
     pub(crate) fn check_cast_on(
         &self,
         units: &[ObjectId],
@@ -119,8 +120,8 @@ impl Sim {
         })
     }
 
-    /// What `caster` would pay to cast `spell` on `target` now, energy points, or why it may not (module docs; the
-    /// cooldown and the energy only if `now`).
+    /// What `caster` would pay to cast `spell` on `target` now, energy points, or why it may not (module docs; its
+    /// Suppress, the cooldown and the energy only if `now`).
     fn may_cast_on(&self, caster: ObjectId, spell: OnUnitEffect, target: ObjectId, now: bool) -> Result<f32, Reject> {
         let o = self.objects.get(&caster).ok_or(Reject::LacksAbility)?;
         let def = def_of(o.kind, spell).ok_or(Reject::LacksAbility)?;
@@ -130,6 +131,7 @@ impl Sim {
             return Err(Reject::RequiresTech(tech));
         }
         if now {
+            crate::suppress::may_cast(o)?;
             ability_cooldown::ready(o, SpellKey::OnUnit(spell))?;
         }
         let t = self.objects.get(&target).ok_or(Reject::InvalidCastTarget)?;

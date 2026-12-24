@@ -177,6 +177,9 @@ pub const IN_STASIS_TEXT: &str = "Cannot act in stasis";
 /// The message of a command of disabled units (`Reject::Disabled`, `sc_sim::disable`).
 /// Placeholder wording.
 pub const DISABLED_TEXT: &str = "Cannot act while disabled";
+/// The message of a cast whose casters are all suppressed (`Reject::Suppressed`, `sc_sim::suppress`).
+/// Placeholder (not in the design: the wording).
+pub const SUPPRESSED_TEXT: &str = "Cannot cast while suppressed";
 /// The message of a Disable aimed at a unit disabled already (`Reject::TargetDisabled`,
 /// `sc_sim::disable`). Placeholder wording.
 pub const TARGET_DISABLED_TEXT: &str = "Target is already disabled";
@@ -503,6 +506,7 @@ pub fn reject_text(reject: Reject) -> &'static str {
         Reject::CoolingDown => COOLING_DOWN_TEXT,
         Reject::InStasis => IN_STASIS_TEXT,
         Reject::Disabled => DISABLED_TEXT,
+        Reject::Suppressed => SUPPRESSED_TEXT,
         Reject::TargetDisabled => TARGET_DISABLED_TEXT,
         Reject::AnchorInFlight => ANCHOR_IN_FLIGHT_TEXT,
         Reject::NoAnchor => NO_ANCHOR_TEXT,

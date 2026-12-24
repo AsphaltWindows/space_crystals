@@ -20,7 +20,8 @@ const SENT: [u32; 2] = [4, 5];
 const KEPT: [u32; 2] = [6, 7];
 /// The second Mirage's illusions.
 const SECOND: [u32; 4] = [8, 9, 10, 11];
-/// The Disciple casts again in this tick, its 50 energy back (0.5 a second from tick 1, 3200 ticks, and a margin).
+/// The Disciple casts again in this tick, its energy back to 50 (25 of it spent in tick 1, then 0.75 a second: 1067
+/// ticks, and a margin).
 const RECAST: Tick = secs(100.625);
 /// The Disciple walks into the Guards' fire in this tick, its new illusions staying where they came.
 const WALK: Tick = secs(101.25);

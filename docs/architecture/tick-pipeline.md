@@ -167,8 +167,8 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      heal and a hit's tick ends with the heal on top of it; an object created in the tick (`first_new` on) has its
      effects from the next. Inspire and Suppress do nothing here but end: what they change is read where it
      counts, the speed by the movement step and the attack cycle by phase 5e, and Suppress by phase 5e's start of an
-     attack (`suppress::holds_fire`), in every tick of the buff, its cast's included (*Combat > Inspire and
-     Suppress*); Suppress has no step of its own.
+     attack (`suppress::holds_fire`) and by every cast's gate (`suppress::may_cast`), in every tick of the buff, its
+     cast's included (*Combat > Inspire and Suppress*); Suppress has no step of its own.
    - Economy, `economy::step` (see *Economy*): after 5e's removals and their `paths::sync`, so that a building destroyed
      in the tick counts for nothing in it; before 5f, so that what it brings into the game is seen in its own tick. In
      order: every player's power (the structures this tick's commands placed included), the constructors

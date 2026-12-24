@@ -160,23 +160,24 @@ as its error.
   Grenadier attack-move onto them: the outer two Disciples, 8 grid units apart, channel Shroud from tick 1; the middle
   one channels at tick 110, which joins the two clouds and releases both buffers at once, each over its own circle,
   stops at 224, its circle lingering until 272 (linger, which moved this golden and no other), which splits the cloud
-  and releases the joint buffer over its three circles, and joins them again at 312; the outer two run dry at 356,
-  their circles gone at 404, the middle one at 575, gone at 623. While a unit is under a cloud every hit on it is a
+  and releases the joint buffer over its three circles, and joins them again at 312; the outer two run dry at 377,
+  their circles gone at 425, the middle one at 599, gone at 647. While a unit is under a cloud every hit on it is a
   release,
   and at each of those ticks every buffer goes at once (`during`). The third Guard and the Grenadier turn onto
   Militant 4 and Disciple 2 at tick 482, and Militants 6, 7 and 9 attack-move onto the Grenadier at 620; every unit of
-  player 1's falls, Disciple 2 the last at tick 774, and player 2's four stand when the game ends at 0:24.75.
+  player 1's falls but Disciple 3, Disciple 2 the last at tick 759, and player 2's four stand when the game ends at
+  0:24.75.
   In `cults_mirage` (to 1:50.0, on a test map) a Disciple casts Mirage in tick 1 and
   sends its north and east illusions into two Syndicate Guards' fire, which kills them before the second cast, each
   hit on
   an illusion twice a Guard's (`during`); back to 50 energy, the Disciple casts again at 3220, which removes the two
   left (no death) and makes four more, walks into the Guards' fire and dies at 3382, its new illusions removed with
   it.
-  In `cults_shrine` (to 1:28, on a test map) eight Recruits go into a Shrine at tick 1 and charge it 2 energy a second
+  In `cults_shrine` (to 1:28, on a test map) eight Recruits go into a Shrine at tick 1 and charge it 6 energy a second
   once all are in; three Agents attack-move onto three Militants at tick 1040, and the middle ones of both sides fall
   together; at tick 1360 the Shrine casts Perseverance over the four Militants left, two of them wounded: each heals
   0.125 HP a tick after the tick's hits for 480 ticks, up to its MaxHP, the Agents in the circle get nothing, and the
-  four kill the two Agents; at tick 2144 it casts Empowerment on a Disciple, whose energy rises 1.5 a second for 640
+  four kill the two Agents; at tick 2144 it casts Empowerment on a Disciple, whose energy rises 1.75 a second for 640
   ticks
   (`during`, every tick, with the Shrine's energy). In `cults_air` (to 1:47.9, on a test map, debug commands on for
   the
@@ -213,7 +214,7 @@ as its error.
   the tick after the second launch it is sent back to the rally point and drives off while the missile flies, which then
   brings the Deployment Center down; every hit of the game is the Hand of Heaven's on it. In `cults_prayer_mobile` (to
   1:54, on an open test map) a Prayer-mobile casts Inspire at tick 1601, its 75 energy reached, by four Recruits as
-  they set off for player 2's Temple: they walk 5.625 su a tick and punch it every 19 ticks while it lasts (10 s);
+  they set off for player 2's Temple: they walk 5.625 su a tick and punch it every 19 ticks while it lasts (15 s);
   another casts Suppress at tick 3201 over a fight between three of player 1's Militants and six
   of player 2's Recruits charging them: the Militants and the Recruits in its arc, of both players, land no hit from 4
   ticks after the cast (a punch already under way, `BLOW`) to the end of its 4 s, and fight on after. In

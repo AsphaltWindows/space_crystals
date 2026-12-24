@@ -160,6 +160,10 @@ fn q_q_trains_a_disciple_that_comes_out_with_its_energy() {
         Some(&given(&[first_in], OrderKind::Shroud, true)),
         "Shift queues it"
     );
+    // A tick of the channel takes 8,704 units net of its regeneration (10,240 less 1,536), and the energy showed 50,
+    // less than 51, as it began: it is below 50 within 8 ticks, a frame each.
+    let energy = |app: &App| (app.world().resource::<SimRes>().object(ObjectId(first_in))).and_then(|o| o.energy);
+    until(&mut app, 8, |app| energy(app) < Some(50 * sc_sim::energy::ONE));
     let lines = info_lines(&mut app);
     assert!(
         lines[2].starts_with("Energy ") && lines[2] != "Energy 50 / 200",

@@ -1,4 +1,4 @@
-//! Regeneration (`sc_sim::energy`): 0.5 a second, `A_TICK` of `Object::energy`'s units a tick, from the start up to
+//! Regeneration (`sc_sim::energy`): 0.75 a second, `A_TICK` of `Object::energy`'s units a tick, from the start up to
 //! MaxEnergy, every tick after the one the unit came into the game in.
 
 use sc_sim::{Command, OrderKind, secs};
@@ -8,9 +8,9 @@ use super::*;
 /// Energy: start, cap and regeneration, exact in integers: a Disciple of the map's starts at
 /// 50, and each tick adds `A_TICK` exactly; one spawned in tick 1 has its start at that tick's end, as an object a command
 /// brings in regenerates from the next tick (`docs/architecture/tick-pipeline.md > Tick pipeline`). 150 points to go
-/// take each 300 s, to the tick, and then the energy stays at 200.
+/// take each 200 s, to the tick, and then the energy stays at 200.
 #[test]
-fn a_disciple_regenerates_from_50_to_200_in_300_seconds_exactly() {
+fn a_disciple_regenerates_from_50_to_200_in_200_seconds_exactly() {
     let mut t = cults().spawn(DISCIPLE, Some(P1), point(300.0, 300.0)).start();
     let (first, spawned) = (ObjectId(1), ObjectId(2));
     t.spawn_unit_at(1, DISCIPLE, P1, Vec2::new(600.0, 300.0));
@@ -26,8 +26,8 @@ fn a_disciple_regenerates_from_50_to_200_in_300_seconds_exactly() {
         t.step();
         assert_eq!(raw(&t, first), Some(50 * ONE + tick * A_TICK), "tick {tick}");
     }
-    t.run_until(secs(300.0));
-    assert_eq!(raw(&t, first), Some(200 * ONE), "300 s after the start");
+    t.run_until(secs(200.0));
+    assert_eq!(raw(&t, first), Some(200 * ONE), "200 s after the start");
     assert_eq!(raw(&t, spawned), Some(200 * ONE - A_TICK), "a tick behind");
     t.step();
     assert_eq!((raw(&t, first), raw(&t, spawned)), (Some(200 * ONE), Some(200 * ONE)));
@@ -67,6 +67,6 @@ fn a_disciple_inside_a_garrison_regenerates_too() {
     assert_eq!(
         raw(&t, disciple),
         Some(entered + secs(10.0) * A_TICK),
-        "10 s inside: 5 points"
+        "10 s inside: 7.5 points"
     );
 }

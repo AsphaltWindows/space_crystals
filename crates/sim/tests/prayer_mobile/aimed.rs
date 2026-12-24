@@ -221,8 +221,10 @@ fn a_point_20_grid_units_off_within_its_arc_sets_only_the_direction() {
 }
 
 /// Its energy gone before its turn: player 1 casts Suppress behind it (its order) and, in the next tick, Inspire,
-/// which leaves it 25 and keeps the order; when it has come round, the order is dropped with an `OrderDropped`, with no
-/// screech and nothing more spent, and it stands.
+/// which leaves it 25 and keeps the order; when it has come round, the point within its arc as the tick before the
+/// drop left it (what its turn judges, `Sim::step_casts`: braking in the drop's tick, it may drift past the arc's edge
+/// by a fraction of a degree), the order is dropped with an `OrderDropped`, with no screech and nothing more spent,
+/// and it stands.
 #[test]
 fn the_order_is_dropped_when_its_energy_is_gone_before_its_turn() {
     let vehicle = Vec2::new(960.0, 640.0);
@@ -244,12 +246,14 @@ fn the_order_is_dropped_when_its_energy_is_gone_before_its_turn() {
             .map(|(tick, _)| *tick)
             .collect::<Vec<_>>()
     };
+    let mut judged = off_facing(&t, pm, at);
     while dropped(&t).is_empty() {
         assert!(t.sim().tick() < c + 800, "it comes round");
+        judged = off_facing(&t, pm, at);
         t.step();
     }
     let tick = dropped(&t)[0];
-    assert!(off_facing(&t, pm, at) <= HALF_ARC, "dropped at its turn");
+    assert!(judged <= HALF_ARC, "dropped at its turn: {judged}");
     assert_eq!(screeches(&t), [], "no screech");
     assert_eq!(
         energy(&t, pm),

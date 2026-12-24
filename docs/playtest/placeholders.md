@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-402 marks.
+403 marks.
 
 ## GDO (6)
 
@@ -424,8 +424,9 @@ data files). Regenerate it before a playtest:
 - A burrowed unit's visual: the outline of its body's extents, drawn in the blending material (`structures::underground_material`). Placeholder (not in the design: the art direction) (`factions/syndicate/units/subterranean_transport.md > Looks`). (`crates/game/src/object_render/units.rs`)
 - The colour of an illusion of the local player's (`MeshKey::illusion`), from its owner's `color`: most of the way to a pale lilac, a washed-out Disciple. Placeholder (not in the design, which says only that illusions look different on the screen, `factions/cults/units/disciple.md > Spells > Mirage`; the art direction). (`crates/game/src/object_render.rs`)
 
-### Feedback (13)
+### Feedback (14)
 
+- `SUPPRESSED_TEXT = "Cannot cast while suppressed"`: The message of a cast whose casters are all suppressed (`Reject::Suppressed`, `sc_sim::suppress`). Placeholder (not in the design: the wording). (`crates/game/src/command_ui/feedback.rs`)
 - `CANNOT_MOVE_TEXT = "Cannot move while deployed"`: The message of an order that would move units of a type that can't move (`Reject::CannotMove`; `factions/gdo/units/artillery_rig.md > Modes`), and of such an order a deploy dropped (`SimEvent::OrderDropped`). Placeholder (not in the design: the wording). (`crates/game/src/command_ui/feedback.rs`)
 - `DEPLOYING_TEXT = "Still switching modes"`: The message of a Deploy or an Undeploy while every one of its units deploys already (`Reject::Deploying`; `factions/gdo/units/artillery_rig.md > Modes`). Placeholder (not in the design: the wording). (`crates/game/src/command_ui/feedback.rs`)
 - `INVALID_CAST_TARGET_TEXT = "Invalid target"`: The message of a targeted unit cast on a unit it doesn't take, and of such a queued cast dropped at its turn (`Reject::InvalidCastTarget`; `systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted unit cast`). Placeholder (not in the design: the wording). (`crates/game/src/command_ui/feedback.rs`)
