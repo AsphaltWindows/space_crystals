@@ -3460,3 +3460,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 1042: Overcharge +30 for 30 s.
 - 2026-12-24 1043: Overcharge 25 s.
 - 2026-12-24 1044: Stasis Shield range 6.
+- 2026-12-24 1045: Stasis Shield 15 s.
