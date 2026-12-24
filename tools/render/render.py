@@ -28,7 +28,7 @@ MARGIN = 2        # native px of canvas around the predicted extent (the pixel f
 import numpy as np  # noqa: E402
 
 from render_tool import config, layout, reduce, sheet  # noqa: E402
-from render_tool.config import TURRET, ToolError  # noqa: E402
+from render_tool.config import HULL, TURRET, TURRET_CASTER, ToolError  # noqa: E402
 
 
 def parse_args(argv):
@@ -75,8 +75,10 @@ def render_part(st, scene_mod, asset, name, part_obj, pivot_obj, caster_objs, fa
     """Renders one part's sheets, shaded by the parts `caster_objs` as the rig poses them with it (`Stage.render`);
     returns its `sprite.json` entry."""
     phi = st.stage['phi_deg']
-    names = {o.name for o in scene_mod.descendants(part_obj)}
+    names = {o.name for o in scene_mod.descendants(part_obj)} - {TURRET_CASTER}
     casters = {o.name for c in caster_objs for o in scene_mod.descendants(c)}
+    if name == HULL and TURRET_CASTER in casters:
+        casters = {TURRET_CASTER}    # a full-turn turret's solid of revolution shades the hull, not its barrels
     points = scene_mod.points_of(part_obj)
     frames = [f for a in asset['animations'] for f in range(a['first'], a['last'] + 1)]
     kind, rows = config.part_rows(asset, name, facings)

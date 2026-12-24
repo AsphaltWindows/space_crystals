@@ -13,6 +13,7 @@ DEFAULT_COVERAGE = 0.5
 CLOCKS = ('time', 'stride')    # `artifacts/director/art/contract.md > Parts, facings and orientations`
 STRIDE_CLASS, STRIDE_ANIMATION = 'infantry', 'move'
 HULL, TURRET = 'hull', 'turret'
+TURRET_CASTER = 'turret_caster'    # the turret's optional mesh that shades the hull, in place of the turret
 
 
 class ToolError(Exception):

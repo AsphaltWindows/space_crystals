@@ -1,0 +1,11 @@
+contract = 1
+class = "vehicle"
+parts = ["hull", "turret"]
+
+[animations.idle]
+frames = [1, 1]
+
+[animations.move]
+frames = [2, 3]
+fps = 8
+loop = true

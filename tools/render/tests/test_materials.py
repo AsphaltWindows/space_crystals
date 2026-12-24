@@ -13,11 +13,12 @@ from render_tool import scene
 
 class TeamColorInputs(unittest.TestCase):
     """A `TeamColor` material whose Principled BSDF takes its base colour from a node and a bump from a noise texture,
-    prepared as a render prepares it. The materials it found are left as they were."""
+    prepared as a render prepares it, in an empty scene (`scene.reset`): a `TeamColor` material another test's model
+    left behind would take its name."""
 
     @classmethod
     def setUpClass(cls):
-        others = list(bpy.data.materials)
+        scene.reset()
         cls.material = bpy.data.materials.new(scene.TEAM_MATERIAL)
         cls.material.use_nodes = True
         nt = cls.material.node_tree
@@ -31,10 +32,6 @@ class TeamColorInputs(unittest.TestCase):
         colour = nt.nodes.new('ShaderNodeRGB')
         nt.links.new(colour.outputs['Color'], cls.bsdf.inputs['Base Color'])
         scene.prepare_materials(0.5)
-        for m in others:
-            if m.node_tree is not None:
-                for n in [n for n in m.node_tree.nodes if n.name.startswith(scene.PREFIX)]:
-                    m.node_tree.nodes.remove(n)
 
     @classmethod
     def tearDownClass(cls):
