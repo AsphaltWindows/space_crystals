@@ -3400,3 +3400,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 0988: Artillery Rig shell 750 over 96 su.
 - 2026-12-24 0989: Artillery Rig 3 s cycle; 350 SC + 5 Supplies.
 - 2026-12-24 0990: Rig cycle 4 s (replaces 3).
+- 2026-12-24 0991: Rig phases 0.5/0.5/1.5/1.5.
