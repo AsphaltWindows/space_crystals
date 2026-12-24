@@ -747,5 +747,5 @@
 - **Resuming a stopped agent**: it isn't listed by `ListAgents`; its ID is in its worktree's name
   (`.claude/worktrees/agent-<id>`, found by its WIP commit in `git worktree list`), and a SendMessage to that ID
   resumes it.
-- **The spare build cache** is LB1's, `.claude/worktrees/agent-aeb1ea84b5b8d0d65/target` (master `aa916ab6b`'s code,
-  gated there). WT1's, which seeded LB1 and BN1, deleted 2026-12-24 15:52; DC1's, MV1's and TN1's at 13:20.
+- **The spare build cache** is BN1's, `.claude/worktrees/agent-af20ee2fc320b3732/target` (master `3f0cf440a`'s code,
+  gated there). LB1's, which seeded SP1, deleted 2026-12-24 16:38; WT1's at 15:52; DC1's, MV1's and TN1's at 13:20.
