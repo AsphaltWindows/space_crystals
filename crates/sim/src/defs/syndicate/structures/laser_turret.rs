@@ -165,10 +165,10 @@ mod tests {
             attack.reload_ticks,
         ];
         assert_eq!(cycle, [8, 2, 6, 32]);
-        assert_eq!(cycle.iter().sum::<u32>(), 48, "one shot per 24 frames");
-        // 24 damage in 24 frames at 16 frames a second, against no armour.
-        let per_second = attack.damage * crate::units::TICKS_PER_SECOND as f32 / 24.0;
-        assert_eq!(per_second, 32.0, "16 damage per second");
+        assert_eq!(cycle.iter().sum::<u32>(), 48, "one shot per 48 ticks, 1.5 s");
+        // 24 damage in 48 ticks (1.5 s), against no armour.
+        let per_second = attack.damage * crate::units::TICKS_PER_SECOND as f32 / 48.0;
+        assert_eq!(per_second, 16.0, "16 damage per second");
         assert_eq!(structure.site, None, "only Tunnels build it");
         let agent = ObjectKind::Agent.def().unit.as_ref().unwrap();
         assert!(

@@ -26,10 +26,10 @@
 //!   its constructor's speed (`PowerSummary::speed`), in [`RATIO_ONE`]s of a frame at full speed, and is ready once
 //!   it reaches its recipe's frames. The Deployment Center, a power producer, builds at full speed whatever the
 //!   power; the Extraction Facility, a consumer, at the power ratio (`factions/gdo/overview.md > GDOResources >
-//!   Power`). The ratio is rounded up, so a plate at 30/51 takes exactly 400 × 51/30 = 680 ticks.
+//!   Power`). The ratio is rounded up, so an Extraction Facility at 30/51 takes exactly 800 × 51/30 = 1360 ticks.
 //!   The first frame is the tick of the command that starts the construction, which applies before the economy
-//!   phase (`docs/architecture/economy.md > Economy > Recipe timing`): ordered in tick `t`, a Generator (240 frames) is
-//!   ready at the end of tick `t + 239`, and a Place can put it on the map from tick `t + 240`.
+//!   phase (`docs/architecture/economy.md > Economy > Recipe timing`): ordered in tick `t`, a Generator (480 frames) is
+//!   ready at the end of tick `t + 479`, and a Place can put it on the map from tick `t + 480`.
 //! - **Placing** (`factions/gdo/structures/deployment_center.md > AwaitingPlacement`, `factions/gdo/economy.md >
 //!   ExtractionFacility > AwaitingPlacement`): Place puts the ready building on the map in its own tick, where the
 //!   placement check in Command mode (`crate::placement`) allows it when the command applies: the

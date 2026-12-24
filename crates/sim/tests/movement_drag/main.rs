@@ -27,24 +27,24 @@ const P1: PlayerId = PlayerId(1);
 const DRONE: ObjectKind = ObjectKind::Drone;
 /// Half the Drone's Silhouette.
 const HALF: f32 = 18.0;
-/// `factions/colonists/units/drone.md`: the equilibrium of its thrust and drag, space units per tick.
-const TOP: f32 = 4.0;
-/// Its scheme from rest (`movement::drag`): what a tick's drag leaves of the velocity, `1 − DragRatio`, and its whole
-/// thrust along its facing, ForwardAcceleration + OmniDirectionalAcceleration (thrust and drag ×1.5, 0.225 / 0.075 /
-/// 0.075).
-const KEEP: f32 = 0.925;
-const THRUST: f32 = 0.3;
-/// The documented bounds of `movement::drag`: from top speed the Drone stops within this many space units and
-/// ticks when it is stopped…
-const STOPS_WITHIN: f32 = 29.0;
-const STOPS_IN: u32 = 20;
+/// `factions/colonists/units/drone.md`: the equilibrium of its thrust and drag, space units per tick (192 su/s).
+const TOP: f32 = 6.0;
+/// Its scheme from rest (`movement::drag`): what a tick's drag leaves of the velocity, the frame's `1 − DragRatio`
+/// (0.85 at 16 frames a second) to the power of 16 / 32, and its whole thrust along its facing, ForwardAcceleration +
+/// OmniDirectionalAcceleration scaled so that thrust and drag balance at `TOP`: `TOP × (1 − KEEP)`.
+const KEEP: f32 = 0.921_954_45;
+const THRUST: f32 = 0.468_273_3;
+/// The documented bounds of `movement::drag` (`movement/drag.rs` module docs): from top speed the Drone stops within
+/// this many space units and ticks when it is stopped…
+const STOPS_WITHIN: f32 = 42.0;
+const STOPS_IN: u32 = 19;
 /// … and on its way to a goal, where it plans with a reserve, from the step in which it begins to brake: that
-/// step, of at most 4, and the 30 su it stops in.
-const ARRIVES_WITHIN: f32 = 35.0;
+/// step, of at most 6, and the 42 su it stops in.
+const ARRIVES_WITHIN: f32 = 48.0;
 const ARRIVES_IN: u32 = 22;
-/// A Drone stopped at top speed comes to rest 44.6 su on, after 31 ticks of braking, with two thirds of the thrust and
-/// drag (`movement/drag/tests.rs` works it out; the bounds were 45 su and 32 ticks).
-const WEAKER_DRONE_STOPS: (f32, u32) = (44.6, 31);
+/// A Drone stopped at top speed comes to rest 65.x su on, after 30 ticks of braking, with two thirds of the thrust and
+/// drag (`movement/drag/tests.rs` works it out: 65 to 66 su).
+const WEAKER_DRONE_STOPS: (f32, u32) = (65.0, 30);
 
 fn flat(w: usize, h: usize) -> ScenarioBuilder {
     ScenarioBuilder::new(&vec![".".repeat(w); h].join("\n"))

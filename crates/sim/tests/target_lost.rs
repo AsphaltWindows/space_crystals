@@ -22,8 +22,9 @@ use sc_sim::{
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 4, Sight 5
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 3, Sight 5
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su per frame, Range 3, Sight 7
+const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 4.5 su per frame, Range 4, Sight 7
+const PSION: ObjectKind = ObjectKind::Psion; // 36 × 36 su, 6 su per frame, faster than the Peacekeeper's 4.5
 const DRONE: ObjectKind = ObjectKind::Drone; // 36 × 36 su, unarmed
 const GUARD_HALF: f32 = 18.0; // half a Guard's Silhouette, su
 /// A target's edge this far inside a unit's acquisition reach.
@@ -114,14 +115,14 @@ fn until_lost(t: &mut TestSim, n: u32) -> (Tick, Vec2) {
     (t.sim().tick(), pos(t, 1))
 }
 
-/// Player 1's Peacekeeper (1) at (200, 300) is ordered `order` on player 2's Guard (2), in its sight and out of its
-/// Range, with a Move to `to` Shift-queued after it, in tick 2, as the Guard sets off east, faster than it. Run to
-/// the tick after the Guard left player 1's sight; returns where the Peacekeeper stood as it did.
+/// Player 1's Peacekeeper (1) at (200, 300) is ordered `order` on player 2's Psion (2), in its sight and out of its
+/// Range, with a Move to `to` Shift-queued after it, in tick 2, as the Psion sets off east, faster than it. Run to
+/// the tick after the Psion left player 1's sight; returns where the Peacekeeper stood as it did.
 fn chase_then(order: OrderKind, to: Vec2) -> (TestSim, Vec2) {
     let mut t = ScenarioBuilder::new(&open()).start();
     t.without_auto_targeting()
         .spawn_unit_at(1, PK, P1, v(200.0, 300.0))
-        .spawn_unit_at(1, GUARD, P2, v(500.0, 300.0))
+        .spawn_unit_at(1, PSION, P2, v(500.0, 300.0))
         .order_at(2, P1, &[id(1)], order, false)
         .order_at(2, P1, &[id(1)], move_to(to), true)
         .order_at(2, P2, &[id(2)], move_to(v(2900.0, 300.0)), false)
@@ -141,21 +142,21 @@ fn chase_then(order: OrderKind, to: Vec2) -> (TestSim, Vec2) {
     (t, there)
 }
 
-/// With a Shift-queued Move after the Attack, it goes on to that Move. The Guard outruns the Peacekeeper's chase into
+/// With a Shift-queued Move after the Attack, it goes on to that Move. The Psion outruns the Peacekeeper's chase into
 /// the fog; in the next tick the Attack completes and the queued Move starts, and the Peacekeeper walks from there to
-/// its destination, south-west, away from the fog the Guard went into.
+/// its destination, south-west, away from the fog the Psion went into.
 #[test]
 fn after_an_attack_lost_in_the_fog_the_unit_goes_on_to_its_queued_move() {
     let to = v(300.0, 900.0);
     let (mut t, there) = chase_then(OrderKind::Attack(id(2)), to);
-    assert!(there.x > 200.0, "it went after the Guard: {there}");
+    assert!(there.x > 200.0, "it went after the Psion: {there}");
     t.run(600);
     assert_eq!((pos(&t, 1), t.status(1)), (to, MoveStatus::Arrived));
     assert!(is_idle(&t, 1));
-    assert_eq!(attack_ticks(&t, 1), [] as [Tick; 0], "the Guard was never in range");
+    assert_eq!(attack_ticks(&t, 1), [] as [Tick; 0], "the Psion was never in range");
 }
 
-/// `> MovingToObject` (Follow): the Follow never ends by itself, so its queued Move waits for it: the followed Guard
+/// `> MovingToObject` (Follow): the Follow never ends by itself, so its queued Move waits for it: the followed Psion
 /// runs out of sight, the Follow ends, and the Move starts in the same tick.
 #[test]
 fn after_a_follow_lost_in_the_fog_the_unit_goes_on_to_its_queued_order() {

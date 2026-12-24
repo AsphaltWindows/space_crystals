@@ -1,4 +1,4 @@
-//! (G) Lane seeking — `docs/movement.md > 6.3`: before anything else, a unit looks ahead for the units it has to
+//! Lane seeking, `docs/movement.md > 6.3`: before anything else, a unit looks ahead for the units it has to
 //! pass (oncoming ones, and idle groups that make way) and steps towards a lane between them, the way pedestrians
 //! do ([`World::lane`], [`World::lane_step`]). Deterministic by sorted lanes and fixed cell order; it keeps no
 //! state but `Mover::avoid_side`, and writes no position except through [`World::clear`].
@@ -289,6 +289,7 @@ mod tests {
             yields,
             gathers: false,
             leads: true,
+            leg_began: None,
             moved: 0,
             crushes: false,
             crushable: false,

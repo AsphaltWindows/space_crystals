@@ -19,9 +19,9 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
     name: "Raptor",
     faction: Some(Faction::Gdo),
     category: Category::Unit,
-    // Silhouette 48x32 space units: its length along its facing (`systems/units.md > Silhouette Rotation`), turned with
+    // Silhouette 96x52 space units: its length along its facing (`systems/units.md > Silhouette Rotation`), turned with
     // the facing (`ObjectDef::silhouette_turns`).
-    footprint: Footprint::Silhouette { w: 48.0, h: 32.0 },
+    footprint: Footprint::Silhouette { w: 96.0, h: 52.0 },
     selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
@@ -90,7 +90,7 @@ mod tests {
     use super::super::cycle;
     use super::*;
 
-    /// The placeholder stats: a WheeledVehicle, 48×32, MaxHP 130, armour 1/1, SightRange 7, Unit Control 2; up to 9 su
+    /// The placeholder stats: a WheeledVehicle, 96×52, MaxHP 130, armour 1/1, SightRange 7, Unit Control 2; up to 9 su
     /// a tick (288 su/s) on a 112 su turn radius; a 60° turret turning 15° a tick (480°/s); a homing missile at
     /// ground and air bursting over 24 su, 30 damage up to 5 grid units at 22.75 su a tick (728 su/s), one every 56
     /// ticks (12 + 4 + 8 + 32). Its Factory entry, 175 Space Crystals and 480 ticks, is live.
@@ -99,13 +99,15 @@ mod tests {
         let unit = super::super::assert_stat_block(
             ObjectKind::Raptor,
             "Raptor",
-            (48.0, 32.0),
+            (96.0, 52.0),
             UnitBase::WheeledVehicle,
             130.0,
             1.0,
             7.0,
             2,
         );
+        let length = ObjectKind::Raptor.def().silhouette().expect("a Silhouette").x;
+        assert_eq!(length / crate::units::SU_PER_GU, 1.5, "1.5 grid units long");
         assert_eq!((unit.movement.max_speed(), unit.can_reverse()), (9.0, true));
         let turret = unit.turret.expect("its launcher");
         assert!(
@@ -113,11 +115,12 @@ mod tests {
         );
         // It swings across its whole 60° arc in 4 ticks, 0.125 s.
         assert!((turret.turn_angle / turret.turn_rate - 4.0).abs() < 1e-3);
-        // One level of Vehicle Plating makes its PointArmor 2, and a blast covering all of its 48 × 32 su² takes off 2
-        // × 1536 ÷ 576 (`systems/units.md > FullArmor`).
+        // One level of Vehicle Plating makes its PointArmor 2, and a blast covering all of its 96 × 52 su² takes off 2
+        // × 4992 ÷ 576 (`systems/units.md > FullArmor`), against the light infantry's 576 su² square
+        // (`combat::LIGHT_INFANTRY_AREA`): the design's about-figure, against its 27 su circle, is within 1%.
         let plating = ObjectKind::Raptor.def().armor_upgrade.expect("Vehicle Plating");
         assert_eq!(ObjectKind::Raptor.def().armor.point + plating.per_level.point, 2.0);
-        assert!((crate::combat::full_armor(2.0, 48.0 * 32.0) - 2.0 * 1536.0 / 576.0).abs() < 1e-4);
+        assert!((crate::combat::full_armor(2.0, 96.0 * 52.0) - 2.0 * 4992.0 / 576.0).abs() < 1e-4);
         let attack = unit.attack.expect("its missile");
         assert_eq!(
             (attack.attack_type, attack.target_domain, attack.target_type),

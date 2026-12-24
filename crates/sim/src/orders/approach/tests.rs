@@ -229,14 +229,19 @@ fn radius(base: &Base) -> f32 {
     base.moves_by.max_speed() / turn_rate_driving(&base.moves_by)
 }
 
-/// The way of an Assault Bike facing east from tile (`x`, `y`) to a Drone at tile (`tx`, `ty`), on an open map.
-fn bike_way(x: i32, y: i32, tx: i32, ty: i32) -> (Base, Shape, Way) {
+/// The way of an Assault Bike facing east from tile (`x`, `y`) to a Drone at tile (`tx`, `ty`), on an open map, and
+/// the points it drives through: where it stands, then its tiles' centres on its grid (`NavGrid::center`; its 72 su
+/// length plans on two tiles' clearance, whose centres are the tiles' corners).
+fn bike_way(x: i32, y: i32, tx: i32, ty: i32) -> (Base, Shape, Way, Vec<Vec2>) {
     let map = map(24, 24, |_, _| false);
     let bike = base(ObjectKind::AssaultBike, at(x, y), 0.0);
     let target = Shape::silhouette(ObjectKind::Drone, at(tx, ty), 0.0);
     let grid = grid(bike.kind, &map);
     let (way, _) = searched(&bike, weapon(bike.kind), target, &map, &grid, f32::INFINITY);
-    (bike, target, way.expect("a way"))
+    let way = way.expect("a way");
+    let tiles = way.tiles.iter().skip(1).map(|&tile| grid.center(tile));
+    let points = std::iter::once(bike.pos).chain(tiles).collect();
+    (bike, target, way, points)
 }
 
 /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, for a base that can't turn in place
@@ -245,7 +250,7 @@ fn bike_way(x: i32, y: i32, tx: i32, ty: i32) -> (Base, Shape, Way) {
 /// made on the way takes at least its radius times that turn to drive.
 #[test]
 fn a_bike_drives_its_turn_on_its_radius_and_arrives_with_its_target_in_its_arc() {
-    let (bike, target, way) = bike_way(6, 6, 6, 9);
+    let (bike, target, way, _) = bike_way(6, 6, 6, 9);
     let plan = way.plan;
     let spot = plan.to.expect("it drives");
     assert_eq!(plan.turn, 0.0, "{plan:?}");
@@ -269,15 +274,14 @@ fn a_bike_drives_its_turn_on_its_radius_and_arrives_with_its_target_in_its_arc()
 /// fires from.
 #[test]
 fn a_bike_s_way_never_turns_more_in_a_step_than_its_radius_allows() {
-    let (bike, _, way) = bike_way(12, 12, 9, 12);
+    let (bike, _, way, points) = bike_way(12, 12, 9, 12);
     assert!(way.tiles.len() > 2, "{way:?}");
     // Each step's length and its turn from the heading before it.
     let mut heading = bike.facing;
-    let steps: Vec<(f32, f32)> = way
-        .tiles
+    let steps: Vec<(f32, f32)> = points
         .windows(2)
         .map(|pair| {
-            let step = pair[1].center() - pair[0].center();
+            let step = pair[1] - pair[0];
             let direction = math::vector_angle(step);
             let turn = math::wrap_angle(direction - heading).abs();
             heading = direction;
@@ -297,10 +301,9 @@ fn a_bike_s_way_never_turns_more_in_a_step_than_its_radius_allows() {
     }
     let turned: f32 = steps.iter().map(|&(_, turn)| turn).sum();
     assert!(turned >= std::f32::consts::FRAC_PI_2, "{way:?}");
-    let across = way
-        .tiles
+    let across = points
         .iter()
-        .map(|tile| (tile.center().y - bike.pos.y).abs())
+        .map(|point| (point.y - bike.pos.y).abs())
         .fold(0.0, f32::max);
     assert!(
         across >= 2.0 * radius(&bike) - SU_PER_GU / 2.0,
@@ -318,8 +321,7 @@ fn a_bike_s_way_never_turns_more_in_a_step_than_its_radius_allows() {
 /// it would have none: its way round would take it out of its sight of the Drone, [`search`]).
 #[test]
 fn a_bike_mid_curve_on_its_way_keeps_it() {
-    let (bike, target, way) = bike_way(12, 12, 9, 12);
-    let centres: Vec<Vec2> = way.tiles.iter().map(|tile| tile.center()).collect();
+    let (bike, target, _, centres) = bike_way(12, 12, 9, 12);
     let direction = |k: usize| math::vector_angle(centres[k + 1] - centres[k]);
     let k = (1..centres.len() - 2)
         .find(|&k| direction(k) != direction(k - 1))
@@ -355,8 +357,7 @@ fn a_bike_mid_curve_on_its_way_keeps_it() {
 /// is driven through its end.
 #[test]
 fn a_bike_on_its_last_stretch_keeps_its_way_s_price_as_it_drives() {
-    let (bike, target, way) = bike_way(12, 12, 9, 12);
-    let centres: Vec<Vec2> = way.tiles.iter().map(|tile| tile.center()).collect();
+    let (bike, target, way, centres) = bike_way(12, 12, 9, 12);
     let [.., before, from, to] = centres[..] else {
         panic!("two stretches: {way:?}")
     };
@@ -1227,16 +1228,18 @@ fn a_lancer_at_rest_drives_at_a_target_standing_still_its_tiles_paying_for_getti
     assert!(way.plan.chase, "{way:?}");
 }
 
-/// A way's drive priced as the mover drives it (module docs, [`Drive`]): a Lancer at rest at (10, 12), facing east,
-/// its target a Lancer standing straight ahead beyond its Range, by its tiles alone. A tick on, driving at its plan's
+/// A way's drive priced as the mover drives it (module docs, [`Drive`]): a Lancer at rest at the centre its grid gives
+/// tile (10, 12) (`NavGrid::center`: its 84 su length plans on two tiles' clearance), facing east, its target a Lancer
+/// standing straight ahead beyond its Range, by its tiles alone. A tick on, driving at its plan's
 /// tile, its way there is priced a tick less: the tick it drove is one the way no longer takes, getting up to speed
 /// going on from the speed it has rather than a stop from it (within half a tick: a path costs whole units).
 #[test]
 fn a_tick_into_its_way_a_lancer_s_way_is_priced_a_tick_less() {
     let map = map(40, 24, |_, _| false);
     let kind = ObjectKind::Lancer;
-    let at_rest = base(kind, at(10, 12), 0.0);
-    let target = lancer_at(at(30, 12));
+    let grid = grid(kind, &map);
+    let at_rest = base(kind, grid.center(TilePos::new(10, 12)), 0.0);
+    let target = lancer_at(grid.center(TilePos::new(30, 12)));
     let first = planned(&at_rest, target, &map).0.expect("a plan");
     let to = first.to.expect("it drives");
     let def = kind.def().unit.as_ref().unwrap();

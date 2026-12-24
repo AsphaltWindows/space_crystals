@@ -193,7 +193,7 @@ fn a_destroyed_portal_refunds_its_queued_psions_crystals_and_flux() {
 fn a_psion_has_the_designs_stats() {
     let t = field().spawn(Psion, Some(P1), point(600.0, 400.0)).start();
     let o = t.sim().object(id(1)).unwrap();
-    assert_eq!((o.max_hp(), o.max_shields()), (Some(50.0), Some(50.0)));
+    assert_eq!((o.max_hp(), o.max_shields()), (Some(90.0), Some(25.0)));
     let def = Psion.def();
     assert_eq!((def.groupable, def.sight_range), (false, 7.0));
     let attack = def.unit.as_ref().unwrap().attack.unwrap();
@@ -217,14 +217,16 @@ fn strikes(t: &TestSim) -> Vec<(Tick, u32, u32, f32)> {
 }
 
 /// Ordered to attack an enemy ground unit, it walks up and strikes in melee: one hit every 16 frames, each of the
-/// attack's damage less armour (the Militant's), and none until it is in reach.
+/// attack's damage less armour (the Militant's), and none until it is in reach. The Psion starts 300 su from the
+/// Militant, which steps 32.4 su towards it; the Psion strikes from 37.2 su (centre to centre), so it walks 230.4
+/// su, at 192 su a second (6 su a tick) in no fewer than 38.4 ticks.
 #[test]
 fn it_walks_up_and_strikes_once_every_16_frames() {
     let mut t = duel(Psion);
     t.run(400);
     let shots = strikes(&t);
     assert!(shots.len() >= 2, "{shots:?}");
-    assert!(shots[0].0 > 80, "it had to walk: {shots:?}");
+    assert!(shots[0].0 > 38, "it had to walk: {shots:?}");
     for pair in shots.windows(2) {
         assert_eq!(pair[1].0 - pair[0].0, 32, "{shots:?}");
     }
@@ -260,14 +262,15 @@ fn it_cannot_attack_aircraft() {
     assert_eq!(hits(&t).iter().filter(|&&(_, a, tg, _)| (a, tg) == (1, 2)).count(), 0);
 }
 
-/// A Psion (1) of player 1 with two Raptors (2, 3) of player 2 (Gdo) within Disable's reach: the energy tests' field.
+/// A Psion (1) of player 1 with two Raptors (2, 3) of player 2 (Gdo) within Disable's reach, 70 su apart: the energy
+/// tests' field.
 fn caster() -> TestSim {
     let mut t = ScenarioBuilder::new(&flat())
         .faction(P1, Faction::Colonists)
         .faction(P2, Faction::Gdo)
         .spawn(Psion, Some(P1), point(600.0, 400.0))
         .spawn(ObjectKind::Raptor, Some(P2), point(680.0, 400.0))
-        .spawn(ObjectKind::Raptor, Some(P2), point(680.0, 440.0))
+        .spawn(ObjectKind::Raptor, Some(P2), point(680.0, 470.0))
         .start();
     t.without_auto_targeting();
     t

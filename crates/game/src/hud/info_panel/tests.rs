@@ -165,6 +165,20 @@ fn an_overcharged_unit_shows_its_raised_shields() {
     assert_eq!(panel(&sim, P1, 1).body[2], "Shields 60 / 60");
 }
 
+/// `factions/colonists/units/psion.md > Placeholder stats`: a Psion shows its MaxHP of 90 and its MaxShields of 25
+/// (player 1's Psion (1), at full health).
+#[test]
+fn a_psion_shows_90_hp_and_25_shields() {
+    let t = ScenarioBuilder::new(&vec![".".repeat(16); 8].join("\n"))
+        .faction(P1, sc_sim::Faction::Colonists)
+        .spawn(ObjectKind::Psion, Some(P1), SpawnAt::Point(Vec2::new(544.0, 160.0)))
+        .start();
+    assert_eq!(
+        panel(t.sim(), P1, 1).body[..3],
+        ["Player 1", "HP 90 / 90", "Shields 25 / 25"][..]
+    );
+}
+
 /// An Agent carrying a Supply says so (`factions/syndicate/units/agent.md > Gathering > Supplies`).
 /// Placeholder wording, as for crystals.
 #[test]

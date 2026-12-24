@@ -69,8 +69,8 @@ mod tests {
     use super::*;
 
     /// The placeholder stat block, not Groupable, and its TechPrerequisite: a Generator.
-    /// Its Scan, a circle of 6 grid units round any point, seen for 128 ticks, free, on a cooldown of 960, and no buff;
-    /// its Deployment Center entry, 150 Space Crystals and 320 frames, is live.
+    /// Its Scan, a circle of 6 grid units round any point, seen for 256 ticks, free, on a cooldown of 1920, and no
+    /// buff; its Deployment Center entry, 150 Space Crystals and 640 frames, is live.
     #[test]
     fn the_radar_station_follows_the_design() {
         let structure = super::super::assert_stat_block(

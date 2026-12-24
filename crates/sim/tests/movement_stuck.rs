@@ -9,8 +9,8 @@ use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SpawnAt, Tar
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su a tick
+const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 4.5 su a tick
 
 /// Two corridors one tile wide, 12 tiles long, joined at both ends: a ring.
 const RING: &str = "
@@ -74,7 +74,7 @@ fn a_unit_behind_one_whose_legs_begin_again_still_finds_its_way_round() {
 }
 
 /// The rule it must not break: behind a unit that **is** getting on, a unit isn't stuck, however slowly they go. A
-/// Peacekeeper (4 su per tick) leads a Guard (5 su per tick) down the corridor, and the Guard, sent after it again
+/// Peacekeeper (4.5 su a tick) leads a Guard (4.5 su a tick) down the corridor, and the Guard, sent after it again
 /// every second, follows it to the end without ever looking for another route.
 #[test]
 fn a_unit_behind_one_that_gets_on_shares_its_progress() {

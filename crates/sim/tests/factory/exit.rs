@@ -3,7 +3,7 @@
 //! Artillery Rig's box is the sim's unit test, `sim/producers/tests.rs`), and drives to the rally point the Factory
 //! starts with, 3 grid units out.
 
-use sc_sim::{BuildingOrientation, Rotation, math};
+use sc_sim::{BuildingOrientation, MoveStatus, Rotation, math};
 
 use super::*;
 
@@ -48,10 +48,13 @@ fn a_factory_starts_with_its_rally_point_three_grid_units_out_of_side_b() {
 
 /// Five Raptors queued with no orders leave without stalling the door, by B, facing out, with no overlap. Queued at
 /// once in tick 2, they come out one every 240 frames, never held back by the doorway (the Factory never waits,
-/// `ProductionStatus::waiting`), each half inside the middle of side B, facing out of it, its box turned with it (48 su
-/// out of the side, 32 su along it); no two Raptors' boxes ever overlap (checked every tick); and each drives off to
-/// the rally point, all five out of the doorway at the end, stopped, idle, round the point, the first on it (their
-/// parking is `parking.rs`').
+/// `ProductionStatus::waiting`), each half inside the middle of side B, facing out of it, its box turned with it (96 su
+/// out of the side, 52 su along it); no two Raptors' boxes ever overlap (checked every tick); and each drives off to
+/// the rally point. At the end the first four are out of the doorway, stopped, idle, round the point, the first on it;
+/// the 4th stands between the door and the point, and the 5th in the doorway behind it, stopped, its move over: a
+/// later vehicle stalls in the doorway where an earlier one stands in its loop, as the design accepts
+/// (`core/entities.md > Entrance and exit > Exit Doorway`, point 7, Parking around a taken rally point; their parking,
+/// the 4th short of its spot, is `parking.rs`').
 #[test]
 fn five_raptors_come_out_of_side_b_facing_out_and_never_stall_it() {
     let mut t = works(0);
@@ -64,7 +67,7 @@ fn five_raptors_come_out_of_side_b_facing_out_and_never_stall_it() {
     };
     let mut seen = 0;
     let last = 1 + 5 * RAPTOR_FRAMES;
-    while t.sim().tick() < last + 300 {
+    while t.sim().tick() < last + 450 {
         t.step();
         let tick = t.sim().tick();
         let stalled = t.sim().production_status(WORKS).is_some_and(|status| status.waiting);
@@ -85,7 +88,7 @@ fn five_raptors_come_out_of_side_b_facing_out_and_never_stall_it() {
             let half = shape(&t, raptor).bound_half();
             let along = door.outward().abs();
             assert!(
-                near(half.dot(along), 24.0, 1e-3) && near(half.dot(Vec2::ONE - along), 16.0, 1e-3),
+                near(half.dot(along), RAPTOR_HALF.x, 1e-3) && near(half.dot(Vec2::ONE - along), RAPTOR_HALF.y, 1e-3),
                 "{half}"
             );
         }
@@ -106,7 +109,7 @@ fn five_raptors_come_out_of_side_b_facing_out_and_never_stall_it() {
     assert_eq!(ticks, expected, "one every 240 frames");
     assert_eq!(t.sim().production_status(WORKS), None, "its queue done");
     let reach = RAPTOR.def().half_extents().unwrap().length();
-    for (i, &(_, raptor)) in out.iter().enumerate() {
+    for (i, &(_, raptor)) in out[..4].iter().enumerate() {
         assert!(parked(&t, raptor), "Raptor {i}: parked: {:?}", t.mover(raptor.0));
         let o = object(&t, raptor);
         assert!(
@@ -116,4 +119,15 @@ fn five_raptors_come_out_of_side_b_facing_out_and_never_stall_it() {
         );
     }
     assert!(object(&t, out[0].1).pos.distance(point) < 1.0, "the first on it");
+    let fourth = object(&t, out[3].1).pos;
+    assert!(
+        (fourth - door.middle()).dot(door.outward()) < RALLY_OUT,
+        "the 4th between the door and the point: {fourth}"
+    );
+    let fifth = out[4].1;
+    let mover = t.mover(fifth.0);
+    assert!(
+        mover.exit == Some(WORKS) && mover.momentum == Vec2::ZERO && t.status(fifth.0) == MoveStatus::Arrived,
+        "the 5th in the doorway, stopped: {mover:?}"
+    );
 }

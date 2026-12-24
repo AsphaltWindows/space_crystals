@@ -254,3 +254,14 @@ fn a_near_ellipse_is_as_long_and_as_wide_as_its_ellipse() {
         assert!((ellipse - oval.area()) / ellipse < 0.02, "{case}");
     }
 }
+
+/// Two Bikes touching, one's front left corner on the other's slanted right side, as the movement step left them: they
+/// overlap the same whichever way the test is asked ([`Shape::overlaps`] measures from the shape with the lesser
+/// centre).
+#[test]
+fn touching_polygons_overlap_the_same_whichever_asks() {
+    let kind = crate::defs::ObjectKind::AssaultBike;
+    let a = Shape::silhouette(kind, Vec2::new(976.8909, 141.3066), -2.720_805_2);
+    let b = Shape::silhouette(kind, Vec2::new(926.0, 160.0), -1.570_796_4);
+    assert_eq!(a.overlaps(&b), b.overlaps(&a));
+}

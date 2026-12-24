@@ -13,6 +13,11 @@
 //!   of a turned Silhouette (the Hand of Heaven's, a TrackedVehicle's): straight along the face, by the turned
 //!   shape's own extent along it (`StepAside::end`), which is its width where the face lies across its heading. A
 //!   box's stays along the axis of the face, by its extent along it.
+//! - **No step along its heading**: a face that lies nearer a turned Silhouette's heading than square to it is met
+//!   by a move well off that heading (towards a waypoint beside it), and a step along that face would carry the unit
+//!   forward or back by about its length, not aside: a vehicle would drive backwards unordered (`systems/units.md >
+//!   UnitCollision > Ground Collision`). It takes no contact step: its move ends at contact, its model turns it
+//!   towards its way, and a unit that cuts the turn is asked to make way.
 //! - **Over several ticks** (`Mover::step_aside`, `mover::StepAside`): the step is to a coordinate fixed when it
 //!   begins, the unit's own width along the face from where it stands. Each tick the unit moves its speed towards it,
 //!   the last part exactly onto it, and nothing else: no step forward, no lane seeking, even if its way ahead comes
@@ -141,6 +146,11 @@ impl World<'_> {
         if lean * lean >= 0.5 * d.length_squared() && self.clear(pos, glance, touched) {
             return Some((pos + glance, true));
         }
+        // A turned Silhouette's contact step is never along its heading (module docs).
+        let turned = self.body().oriented.filter(|_| self.contact == ContactStep::Sideways);
+        if turned.is_some_and(|oriented| face.along(oriented.axis).abs() > face.at(oriented.axis).abs()) {
+            return None;
+        }
         // Straight at the face, as long as `d`: its quarter turn is a whole step along the face.
         let at_face = face.at_by(d.length().copysign(face.at(d)));
         let towards = |side: Side| face.along(turned_90(at_face, side));
@@ -240,9 +250,7 @@ impl World<'_> {
                     // width where the face lies across its heading.
                     Some(oriented) if along != Vec2::ZERO => {
                         let dir = along.normalize();
-                        let across = Vec2::new(-oriented.axis.y, oriented.axis.x);
-                        let extent =
-                            oriented.half.x * oriented.axis.dot(dir).abs() + oriented.half.y * across.dot(dir).abs();
+                        let extent = oriented.extent_along(dir);
                         StepAside {
                             along_y,
                             to: pos[axis],

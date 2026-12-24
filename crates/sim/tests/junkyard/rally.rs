@@ -220,5 +220,9 @@ fn a_saved_junkyard_with_no_rally_point_loads_with_none() {
         loaded.step(inputs);
     }
     assert_eq!(loaded.state_hash(), t.sim().state_hash(), "the same game");
-    assert_eq!(pos(&t, seeker), EXIT - Vec2::new(28.0, 0.0), "parked just clear");
+    assert_eq!(
+        pos(&t, seeker),
+        EXIT - Vec2::new(SEEKER_HALF.x, 0.0),
+        "parked just clear"
+    );
 }

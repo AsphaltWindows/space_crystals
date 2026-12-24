@@ -3,10 +3,10 @@
 
 use super::*;
 
-/// Speed and Stopping and arrival: from rest and facing its way, the Drone's speed follows the scheme `v ← v + 0.3 −
-/// 0.075 v` (0.3, 0.5775, 0.834, …, `4 × (1 − 0.925ⁿ)`), comes within 1 % of 4 space units per tick and never passes
-/// it. It begins to brake when its stopping distance reaches the path that is left, loses speed in every tick from
-/// there, and lands exactly on its goal: no overshoot, no step back.
+/// Speed and Stopping and arrival: from rest and facing its way, the Drone's speed follows the scheme `v ← v × keep +
+/// 0.468` (0.468, 0.900, 1.298, …, `6 × (1 − 0.922ⁿ)`, keep being 0.85 to the power of 16 / 32), comes within 1 % of 6
+/// space units per tick and never passes it. It begins to brake when its stopping distance reaches the path that is
+/// left, loses speed in every tick from there, and lands exactly on its goal: no overshoot, no step back.
 #[test]
 fn a_drone_accelerates_to_eight_brakes_and_lands_on_its_goal() {
     let mut t = flat(24, 5).spawn(DRONE, Some(P1), SpawnAt::Point(centre(1, 2))).start();
@@ -48,12 +48,12 @@ fn a_drone_accelerates_to_eight_brakes_and_lands_on_its_goal() {
     for _ in 0..20 {
         assert_eq!(step(&mut t), Vec2::ZERO);
     }
-    // 304 ticks at a constant 4 would be faster. Measured: 328 ticks.
-    assert!((324..=332).contains(&speeds.len()), "{} ticks", speeds.len());
+    // 203 ticks at a constant 6 would be faster. Measured: 227 ticks.
+    assert!((223..=231).contains(&speeds.len()), "{} ticks", speeds.len());
 }
 
 /// A Drone starting from rest visibly reaches full speed in about 1.25 s. In a game, from rest and facing its way,
-/// measured: 65 % of its top speed after 14 ticks, 96 % after 40, 1.25 s, and within 1 % of it from the 60th
+/// measured: 68 % of its top speed after 14 ticks, 96 % after 40, 1.25 s, and within 1 % of it from the 57th
 /// (`movement/drag/tests.rs` works out the curve).
 #[test]
 fn a_drone_gets_close_to_its_top_speed_in_a_second_and_a_quarter() {
@@ -63,12 +63,12 @@ fn a_drone_gets_close_to_its_top_speed_in_a_second_and_a_quarter() {
     let share = |tick: usize| speeds[tick - 1] / TOP;
     assert!(
         (0.65..=0.70).contains(&share(14)),
-        "about 65 % after 14 ticks: {speeds:?}"
+        "about 68 % after 14 ticks: {speeds:?}"
     );
     assert!(share(40) >= 0.955, "close to its top speed after 40 ticks: {speeds:?}");
     assert!(
-        share(59) < 0.99 && share(60) >= 0.99,
-        "within 1 % from the 60th: {speeds:?}"
+        share(56) < 0.99 && share(57) >= 0.99,
+        "within 1 % from the 57th: {speeds:?}"
     );
 }
 
@@ -104,7 +104,7 @@ fn a_drone_turns_as_it_moves() {
 /// Invariants I5 and I7, amended: a Drone stopped in full flight has no goal and brakes to a stop, within the
 /// documented bound. It is `Stopping` and slower every tick, then `Stationary` for good.
 ///
-/// It stops with little drift: measured, it comes to rest 28.7 su on, after 20 ticks of braking.
+/// It stops with little drift: measured, it comes to rest 41.2 su on, after 19 ticks of braking.
 #[test]
 fn a_drone_stopped_in_full_flight_brakes_to_a_stop() {
     let mut t = flat(24, 5).spawn(DRONE, Some(P1), SpawnAt::Point(centre(1, 2))).start();
@@ -134,7 +134,7 @@ fn a_drone_stopped_in_full_flight_brakes_to_a_stop() {
     }
     let stopped_in = t.pos(1).x - from.x;
     assert!(
-        (28.0..=STOPS_WITHIN).contains(&stopped_in) && ticks <= STOPS_IN,
+        (41.0..=STOPS_WITHIN).contains(&stopped_in) && ticks <= STOPS_IN,
         "{stopped_in} su in {ticks} ticks"
     );
     let (drifted, took) = WEAKER_DRONE_STOPS;

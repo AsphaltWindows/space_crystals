@@ -162,6 +162,8 @@ pub(crate) struct Seen {
     owned: bool,
     /// Its thrusts (`crate::thrust`), for I3 and I5/I7 in a tick a burst moves it.
     thrust: Option<Thrust>,
+    /// The share of a cycle its stride carried into the next tick (`Mover::stride_carry`), for I3.
+    stride_carry: f32,
 }
 
 /// Checks the invariants between ticks (module docs). It remembers each unit's state, and each player's banks, of the
@@ -230,6 +232,7 @@ fn seen(o: &Object, mover: &Mover, research: Research) -> Seen {
         speed_bonus: crate::buffs::movement_speed(o, research),
         owned: o.owner.is_some(),
         thrust: o.thrust,
+        stride_carry: mover.stride_carry,
     }
 }
 
@@ -448,13 +451,28 @@ impl Invariants {
             };
             // A thrust's burst moves it by its step on top (`crate::thrust`).
             let burst = crate::thrust::burst_moved(o.kind, before.and_then(|b| b.thrust.as_ref()), o.thrust.as_ref());
+            // A Silhouette that turns may be moved out of a contact as it turns, before its move: the way it came by at
+            // most what its corners sweep in the tick's turn, another way by at most twice that
+            // (`movement::collide::World::back_off`). That is the turn's correction, not travel.
+            let corrected = match (before, o.def().silhouette_turns(), o.def().silhouette()) {
+                (Some(b), true, Some(size)) => {
+                    2.0 * crate::math::wrap_angle(o.facing - b.facing).abs() * (size * 0.5).length()
+                }
+                _ => 0.0,
+            };
             // A walker's stride steps up to its longest part's share of the cycle's distance in a tick, give or take
             // its grain.
             let peak = unit.movement.stride_peak();
+            // A stride's first tick also plays the share of a cycle that the last stride's last tick had left over
+            // (`Mover::stride_carry`): time that passed at that tick's speed, whatever the unit's speed in this one,
+            // so up to its longest part's share of that much of the cycle's distance on top.
+            let carried = before.map_or(0.0, |b| b.stride_carry) * peak * unit.movement.stride_length();
             let step = max_speed * peak * if drag { 1.0 } else { mover.speed_factor }
+                + carried
                 + unit.movement.stride_grain()
                 + gliders::push_allowance(o)
-                + burst.unwrap_or(0.0);
+                + burst.unwrap_or(0.0)
+                + corrected;
             let moved = o.pos.distance(o.prev_pos);
             if moved > step * 1.0001 + 1e-3 {
                 return fail("I3", format!("moved {moved} su in one tick, more than its {step}"));

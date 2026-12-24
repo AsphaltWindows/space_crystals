@@ -448,9 +448,10 @@ fn min_range_scene(with_b: bool, order: OrderKind) -> (TestSim, AttackAttrs) {
 /// `systems/controls/commands.md > TurretCommandState > When a lock ends`). The unit drives east on a Move, its scan
 /// locks A as A walks into its reach (a 360° turret, so every enemy is in the arc), and A walks on into its MinRange.
 /// A tick's scan sees the positions the previous tick ended with, so the lock goes in the tick after the one that
-/// ends with A inside MinRange (tick 32, the first that sees A less than MinRange off: A is a Drone, which ramps up to
-/// its speed by DragMovement, so the tick is the walk's, not twice the 16 frames' 23); in that tick the turret locks
-/// B if there is one (in reach and beyond MinRange), and nothing if not.
+/// ends with A inside MinRange: tick 29, the first that sees A less than MinRange off (90.7 su at tick 28's end), a
+/// measure of the walk (A is a Drone, which ramps up to its speed by DragMovement, `factions/colonists/units/drone.md`,
+/// and the two steer round each other from tick 20); in that tick the turret locks B if there is one (in reach and
+/// beyond MinRange), and nothing if not.
 #[test]
 fn a_move_s_own_lock_is_dropped_the_tick_the_enemy_is_inside_min_range() {
     let order = OrderKind::Move(Target::Point(Vec2::new(1500.0, 320.0)));
@@ -478,7 +479,7 @@ fn a_move_s_own_lock_is_dropped_the_tick_the_enemy_is_inside_min_range() {
             }
         }
         assert!(locked_a);
-        assert_eq!(dropped, Some(32), "with_b {with_b}");
+        assert_eq!(dropped, Some(29), "with_b {with_b}");
         assert_eq!(current(&t, UNIT), Some(order), "the base drives on");
     }
 }
@@ -496,9 +497,10 @@ fn backing_off(t: &TestSim) -> bool {
 /// on A through the back-off, ignoring C as C crosses its arc (360°) in reach and beyond MinRange
 /// (`systems/controls/commands.md > TurretCommandState > When a lock ends`); every shot is at A, from beyond MinRange,
 /// and the first after the back-off starts is from at most MinRange + 1 grid unit. The unit drives east at 5 su a tick
-/// from tick 2 to (380, 320), in range of A, and A, a Drone ramping up by DragMovement and swerving round the unit,
-/// walks in: the back-off starts in tick 51, the first tick that sees A inside MinRange (A 95.4 su off at tick 50's
-/// end).
+/// from tick 2 to (375, 320), in range of A in tick 16, and A, a Drone ramping up by DragMovement and swerving round
+/// the unit, walks in: the back-off starts in tick 40, the first tick that sees A inside MinRange (A 93.1 su off at
+/// tick 39's end), a measure of the walk (`factions/colonists/units/drone.md`). The unit turns round at its TurnRate
+/// of 5° a tick before it walks off.
 #[test]
 fn an_attack_s_lock_is_kept_through_the_back_off_from_its_target_and_another_enemy_in_reach_is_ignored() {
     let (a, c) = (ObjectId(2), ObjectId(3));
@@ -547,7 +549,7 @@ fn an_attack_s_lock_is_kept_through_the_back_off_from_its_target_and_another_ene
         }
     }
     let ((first, from), last) = (start.expect("it backs off"), end.expect("it backs off"));
-    assert_eq!(first, 51, "the first tick that sees A inside MinRange");
+    assert_eq!(first, 40, "the first tick that sees A inside MinRange");
     assert!(
         c_in_reach.first() > Some(&first) && c_in_reach.last() < Some(&last),
         "C is in reach only during the back-off, ticks {first} to {last}: {c_in_reach:?}"

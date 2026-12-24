@@ -8,7 +8,7 @@ use glam::Vec2;
 use super::space::{self, Body, Layer};
 use super::{air, collide, crush, stuck, yielding};
 use crate::augmentation::Research;
-use crate::defs::{Domain, MovementAttrs, UnitDef};
+use crate::defs::{Domain, MovementAttrs, MovementModel, UnitDef};
 use crate::ids::{ObjectId, PlayerId};
 use crate::mover::{MoveGoal, MoveStatus, Mover, PathState};
 use crate::object::Object;
@@ -22,6 +22,10 @@ use crate::shape::Shape;
 pub struct MoveCounters {
     /// Units with a goal and a path that the step moved, or tried to.
     pub steered: u32,
+    /// What the deviation checks of this tick's phase 5c, before this step, did (`paths::checks::deviation_check`).
+    pub deviations: Deviations,
+    /// The turns of their paths that wheeled and tracked units tried in this step (`movement::turns`).
+    pub turn_waypoints: TurnWaypoints,
     /// Box sweeps against the units of a layer.
     pub unit_sweeps: u32,
     /// Box-against-box tests inside those sweeps.
@@ -31,6 +35,55 @@ pub struct MoveCounters {
     /// (G) Oncoming units looked at by lane seeking (`collide::World::lane`).
     pub lane_tests: u32,
 }
+
+/// The units that strayed from their route in one tick's phase 5c (`paths::checks::deviation_check`;
+/// `docs/movement.md > 5.6`), by movement model, in the order of [`MOVEMENT_MODELS`].
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub struct Deviations {
+    /// Those more than `Movement::deviation_repath_gu` off their route, which planned a new path.
+    pub repaths_far: [u32; MOVEMENT_MODELS.len()],
+    /// Those within it with terrain or a structure across the line to their rejoin point, which planned a new path.
+    pub repaths_line_cut: [u32; MOVEMENT_MODELS.len()],
+    /// Those that rejoined their route further along it, with no new path.
+    pub rejoins: [u32; MOVEMENT_MODELS.len()],
+}
+
+impl Deviations {
+    /// The new paths, of every movement model and for either cause.
+    pub fn repaths(&self) -> u32 {
+        self.repaths_far.iter().chain(&self.repaths_line_cut).sum()
+    }
+}
+
+/// What became of the turns of their paths that wheeled and tracked units tried in one tick's step (`movement::turns`;
+/// `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4), by movement model, in the order of
+/// [`MOVEMENT_MODELS`].
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub struct TurnWaypoints {
+    /// Turns at corners given waypoints along their arc where the unit first tried them: a wheeled unit's
+    /// `Wheeled::turn_in` before the corner, a tracked unit's at it.
+    pub begun: [u32; MOVEMENT_MODELS.len()],
+    /// Turns at corners given waypoints from a later point along the leg, their arc from the first point blocked.
+    pub later: [u32; MOVEMENT_MODELS.len()],
+    /// Turns at corners with no clear arc from any point up to the corner: the corner stays as it is.
+    pub blocked: [u32; MOVEMENT_MODELS.len()],
+    /// Turns from the way the unit faces onto a leg handed it, given waypoints along their arc.
+    pub first: [u32; MOVEMENT_MODELS.len()],
+    /// Turns from the way the unit faces onto a leg its steering cut short, from where it stands to a waypoint past
+    /// others (`paths::checks::staggered_check`), given waypoints along their arc: no leg handed it
+    /// (`movement::turns::handed`).
+    pub cut: [u32; MOVEMENT_MODELS.len()],
+}
+
+/// The movement models in the order of [`Deviations`]: each at its index as a number.
+pub const MOVEMENT_MODELS: [MovementModel; 6] = [
+    MovementModel::TurnRate,
+    MovementModel::Stride,
+    MovementModel::FixedTurnRadius,
+    MovementModel::SpeedTurnRadius,
+    MovementModel::Drag,
+    MovementModel::Glider,
+];
 
 /// The collision layers with hard collision (`docs/movement.md > 6.1`): the ground's alone. Air units have none:
 /// they collide with nothing, and keep apart softly after the moves ([`air`]). Underground units have none either
@@ -130,6 +183,12 @@ impl Scratch {
         self.counters
     }
 
+    /// What the deviation checks of this tick's phase 5c, which runs before the step (`paths::serve`), did
+    /// ([`MoveCounters::deviations`]).
+    pub(crate) fn note_deviations(&mut self, deviations: Deviations) {
+        self.counters.deviations = deviations;
+    }
+
     pub(crate) fn turns(&self) -> &Turns {
         &self.turns
     }
@@ -147,7 +206,7 @@ fn heading_of(pos: Vec2, mover: &Mover) -> Vec2 {
 /// How unit `o`'s Silhouette, of half extents `half`, lies if it turns with the facing
 /// (`defs::ObjectDef::silhouette_turns`): along its facing. `None` for a square one.
 pub(super) fn oriented_of(o: &Object, half: Vec2) -> Option<space::Oriented> {
-    (o.def().silhouette_turns()).then(|| space::Oriented::facing(half, o.facing))
+    (o.def().silhouette_turns()).then(|| space::Oriented::of(o.def(), half, o.facing))
 }
 
 /// A unit as the others see it this tick; `movement`, its movement numbers (`Object::movement`); `half`, half its
@@ -173,6 +232,7 @@ pub(super) fn body_of(o: &Object, mover: &Mover, movement: &MovementAttrs, half:
         yields: yielding::can_yield(o, mover, movement),
         gathers: gather::on_gather_job(o),
         leads: stuck::leads(mover) && !frozen,
+        leg_began: stuck::leg_began(mover),
         moved: mover.last_progress,
         // Set for the unit's own turn alone (`super::crush::drives`).
         crushes: false,

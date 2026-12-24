@@ -40,7 +40,7 @@ pub(crate) const SABRE_LEGIONNAIRE: ObjectDef = ObjectDef {
         base: UnitBase::HeavyInfantry,
         // UnitBaseAttributes[HeavyInfantry]
         movement: MovementAttrs::Stride {
-            max_speed: per_sec(80.0),
+            max_speed: per_sec(176.0),
             turn_rate: per_sec(8.0 * PI),
             stride_cycle: DEFAULT_STRIDE_CYCLE,
             stride_pattern: DEFAULT_STRIDE_PATTERN,

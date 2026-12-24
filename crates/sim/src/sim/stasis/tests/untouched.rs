@@ -275,7 +275,9 @@ fn a_unit_in_stasis_in_a_friends_way_stays_and_the_friend_goes_round() {
 
 /// An enemy Hand of Heaven driving into a Field Engineer in stasis, Light Infantry, crushes nothing: the engineer
 /// takes nothing and stays, an obstacle the tank goes round. The engineer carries no weapon, so out of stasis it
-/// doesn't walk after the tank as an armed unit's acquisition reach would take it.
+/// doesn't walk after the tank as an armed unit's acquisition reach would take it. Its stasis lasts 240 ticks
+/// (7.5 s): the tank, at 2.5 su a tick, meets it about 110 ticks on and has gone round it, some 170 su past it, when
+/// the stasis ends.
 #[test]
 fn a_crusher_driving_into_light_infantry_in_stasis_crushes_nothing() {
     let units = [
@@ -283,7 +285,7 @@ fn a_crusher_driving_into_light_infantry_in_stasis_crushes_nothing() {
         (ObjectKind::FieldEngineer, P2, Vec2::new(600.0, 700.0)),
     ];
     let (_defs, mut sim) = game(Faction::Cults, &units);
-    freeze(&mut sim, NEXT, 120);
+    freeze(&mut sim, NEXT, 240);
     let (still, hp) = (pos(&sim, NEXT), sim.object(NEXT).unwrap().hp);
     step(&mut sim, vec![move_to(FIRST, B, false)]);
     let events = until(

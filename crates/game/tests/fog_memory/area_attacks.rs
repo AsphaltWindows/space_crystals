@@ -52,16 +52,17 @@ fn order(app: &mut App, player: PlayerId, unit: ObjectId, kind: OrderKind) {
 }
 
 /// `core/vision.md > Attacks from outside vision`: a revealed attacker's shots appear only from the edge of the
-/// player's vision. Player 2's Peacekeeper on the high ground (14, 2) shoots player 1's on (9, 2) from beyond player
-/// 1's sight, and is revealed to player 1 (`shots.rs`). Then two projectiles leave it for player 1's unit: one locked
-/// on the unit, one at the ground there. Player 1 sees each only over its Visible tiles, from the fog edge on, as one
-/// from a shooter not revealed: not a twentieth of the way, over tile (13, 2), which it doesn't see; nineteen
-/// twentieths of the way, over (9, 2), which it does. Player 2 sees both whole, and neither shows once it has landed.
+/// player's vision. Player 2's Peacekeeper on the high ground (14, 2) shoots player 1's victim on (9.22, 2.5) from
+/// beyond player 1's sight, and is revealed to player 1 (`shots.rs`). Then two projectiles leave it for player 1's
+/// unit: one locked on the unit, one at the ground there. Player 1 sees each only over its Visible tiles, from the
+/// fog edge on, as one from a shooter not revealed: not a twentieth of the way, over tile (13, 2), which it doesn't
+/// see; nineteen twentieths of the way, over (9, 2), which it does. Player 2 sees both whole, and neither shows once
+/// it has landed.
 #[test]
 fn a_revealed_shooters_projectile_at_your_object_shows_only_over_your_visible_tiles() {
     let mut app = headless(AppConfig::new(ScenarioBuilder::new(STEP).build()));
     debug(&mut app, DebugCommand::SetAutoTargeting { on: false });
-    spawn_kind(&mut app, VICTIM, P1, 9, 2);
+    spawn_victim(&mut app, 9.22);
     shooter(&mut app, P2, 14, 2);
     app.update();
     let (own, shooter) = (ObjectId(1), ObjectId(2));
@@ -74,7 +75,7 @@ fn a_revealed_shooters_projectile_at_your_object_shows_only_over_your_visible_ti
     order(&mut app, P2, shooter, OrderKind::Stop);
     let launched = tick(&app) + 1;
     let lands_at = launched + 20;
-    let (from, to) = (centre(14, 2), centre(9, 2));
+    let (from, to) = (centre(14, 2), Vec2::new(9.22 * 64.0, centre(9, 2).y));
     for target in [Some(own), None] {
         let event = SimEvent::ProjectileLaunched {
             shooter,

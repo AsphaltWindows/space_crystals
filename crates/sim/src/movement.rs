@@ -59,6 +59,7 @@ mod space;
 mod stride;
 mod stuck;
 mod tracked;
+mod turns;
 mod wheeled;
 mod yielding;
 
@@ -89,8 +90,8 @@ use follow::step_unit;
 use follow::step_unit_on;
 use glider::Glider;
 use model::Model;
-pub use scratch::MoveCounters;
 pub(crate) use scratch::{Chased, Scratch, Turns};
+pub use scratch::{Deviations, MOVEMENT_MODELS, MoveCounters, TurnWaypoints};
 use scratch::{body_of, layer_of, obstacle_layer, oriented_of, unit_of};
 #[cfg(test)]
 use space::Body;
@@ -140,6 +141,7 @@ fn terms_at(movement: &MovementAttrs, base: &UnitBaseDef, pos: Vec2, map: &Map) 
                 .is_some_and(|preset| preset.rugged),
         drag_only: base.brakes_by_drag,
         pressed: false,
+        brakes: false,
     }
 }
 
@@ -283,7 +285,11 @@ pub(crate) fn step(
     vision: &crate::vision::Vision,
     events: &mut Vec<SimEvent>,
 ) -> Vec<ObjectId> {
-    scratch.counters = MoveCounters::default();
+    // The deviations are phase 5c's, counted before this step (`paths::checks::deviation_check`).
+    scratch.counters = MoveCounters {
+        deviations: scratch.counters.deviations,
+        ..MoveCounters::default()
+    };
     scratch.bodies.clear();
     scratch.chased.clear();
     scratch.engaged.clear();
@@ -406,8 +412,13 @@ pub(crate) fn step(
         // Rugged terrain: the tile under its centre (`systems/units.md > Which tile counts`).
         // An air HoverCraft brakes by its drag alone (`UnitBaseDef::brakes_by_drag`, `drag`).
         // A unit whose last move met an obstacle restarts pressed against it, in this tick only (`creep_speed`).
+        // A chaser braking for this tick steers on as it brakes (`drag::Terms::brakes`), but a FixedTurnRadiusMovement
+        // one: it can't turn as it stops, and brakes straight along its facing, below (`systems/combat.md >
+        // LocomotionOrientationConstraints[FixedTurnRadiusMovement]`).
+        let straight = brakes && matches!(movement, MovementAttrs::FixedTurnRadius { .. });
         let terms = drag::Terms {
             pressed: std::mem::take(&mut mover.pressed),
+            brakes: brakes && !straight,
             ..terms_at(movement, base, o.pos, map)
         };
         let coasting = mover.momentum != Vec2::ZERO;
@@ -440,8 +451,10 @@ pub(crate) fn step(
                 );
             }
             false
-        } else if held || brakes {
-            // A unit in an attack sequence is busy: it doesn't yield. So is a chaser braking for a tick.
+        } else if held || straight || (brakes && !coasting) {
+            // A unit in an attack sequence is busy: it doesn't yield. So is a chaser braking for a tick: at rest it
+            // stands, and a FixedTurnRadiusMovement one brakes straight along its facing, its coast; one of any other
+            // model with momentum steers along its way as it brakes, below (`drag::Terms::brakes`).
             mover.sidestep = None;
             wait(mover, tick);
             if let Some(model) = Model::of(movement, mover, terms) {
@@ -587,15 +600,48 @@ pub(crate) fn step(
         // A turn its tick made outside `World::turn` (DragMovement's, a portal's doorway) is tried where the
         // unit now stands, and cut at contact as every turn of a Silhouette that turns is: it never ends up
         // overlapping, and a cut turn loses the unit its speed (`systems/units.md > UnitCollision > Collision
-        // Response (Un-sticking)`).
+        // Response (Un-sticking)`). DragMovement's, out of a doorway, is made all the same as far as backing off frees
+        // it, as a vehicle's is (`World::back_off_turn`): the unit moves out of the contact as it turns, the way it
+        // came (back along its tick's move, or along its facing where it didn't move), or another way by at most its
+        // creep's speed.
         if let Some(lies) = world.body().oriented
             && lies.facing != o.facing
         {
             let turn = world.turn(o.pos, lies.facing, o.facing);
             if turn.cut {
-                o.facing = turn.facing;
+                let mover = o.mover.as_ref().expect("units have movers");
+                let creep = match Model::of(movement, mover, terms) {
+                    Some(Model::Drag(drag)) if door.is_none() => Some(drag.creep()),
+                    _ => None,
+                };
+                let came = o.pos - from;
+                let backed = creep.and_then(|creep| {
+                    let back = if came == Vec2::ZERO {
+                        -math::facing_vector(lies.facing)
+                    } else {
+                        -came.normalize()
+                    };
+                    world.back_off_turn(
+                        o.pos,
+                        lies.facing,
+                        o.facing,
+                        back,
+                        f32::INFINITY,
+                        creep.max(came.length()),
+                    )
+                });
+                match backed {
+                    Some((reached, at)) => (o.facing, o.pos) = (reached, at),
+                    None => o.facing = turn.facing,
+                }
                 turned = turned.min(math::wrap_angle(o.facing - facing).abs());
-                o.mover.as_mut().expect("units have movers").momentum = Vec2::ZERO;
+                let mover = o.mover.as_mut().expect("units have movers");
+                mover.momentum = Vec2::ZERO;
+                // Cut by terrain or a structure, its heading coming round is progress, as a turn cut in its move is
+                // (`stuck::came_round`); the stuck rules see it from the next tick on.
+                if turn.blocker.is_none() {
+                    stuck::came_round(o.pos, o.facing, mover, tick);
+                }
             }
         }
         if failed {
@@ -765,7 +811,7 @@ fn turn_while_sliding(
 pub(crate) fn stand(mover: &mut Mover) {
     mover.velocity = Vec2::ZERO;
     // A StrideMovement unit sets off again at its stride's first step.
-    mover.stride = 0.0;
+    mover.end_stride();
     mover.locomotion = Locomotion::Stationary;
     mover.orientation = Orientation::Maintaining;
 }

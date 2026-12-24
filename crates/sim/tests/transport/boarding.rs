@@ -54,8 +54,9 @@ fn four_guards_board_and_a_fifth_stays_out() {
 }
 
 /// Right-click the transport: a Guard sent onto a Transport that drives away walks after it as it goes and boards it on
-/// its way (the Guard's MaxSpeed is 5 su a frame, the Transport's 4.5), from behind: the Transport, sent 400 su east as
-/// the Guard is sent onto it, has driven a good way east by then, and gets where it was sent with the Guard aboard.
+/// its way (the Guard's MaxSpeed is 4.5 su a tick, the Transport's 2.25), from behind: the Transport, sent 400 su east
+/// as the Guard is sent onto it, has driven a good way east by then (a measure: at x 695 as the Guard boards, pinned
+/// with 15 su to spare), and gets where it was sent with the Guard aboard.
 #[test]
 fn a_guard_walks_after_a_transport_driving_away_and_boards_it_on_its_way() {
     let mut t = transport_and_guards(1);
@@ -64,7 +65,7 @@ fn a_guard_walks_after_a_transport_driving_away_and_boards_it_on_its_way() {
     t.at(2, P1, order(&[transport], move_to(goal.x, goal.y)));
     board(&mut t, &[guard], transport);
     let there = object(&t, transport).pos;
-    assert!(there.x > 700.0, "it had gone east: {there}");
+    assert!(there.x > 680.0, "it had gone east: {there}");
     step_until(&mut t, 400, "the Transport gets there", |t| {
         object(t, transport).pos.distance(goal) < 1.0
     });

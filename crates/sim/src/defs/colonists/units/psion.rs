@@ -31,8 +31,8 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
     destructible: true,
     groupable: false,
     sight_range: 7.0,
-    max_hp: Some(50.0),
-    max_shields: Some(50.0),
+    max_hp: Some(90.0),
+    max_shields: Some(25.0),
     armor: Armor { point: 0.0 },
     // `factions/colonists/units/psion.md`: Adaptive Suits (`factions/colonists/structures/structural_analyzer.md >
     // Research`).
@@ -45,7 +45,7 @@ pub(crate) const PSION: ObjectDef = ObjectDef {
         base: UnitBase::HeavyInfantry,
         // UnitBaseAttributes[HeavyInfantry]
         movement: MovementAttrs::Stride {
-            max_speed: per_sec(80.0),
+            max_speed: per_sec(192.0),
             turn_rate: per_sec(8.0 * PI),
             stride_cycle: DEFAULT_STRIDE_CYCLE,
             stride_pattern: DEFAULT_STRIDE_PATTERN,
@@ -140,7 +140,7 @@ mod tests {
 
     use super::*;
 
-    /// The placeholder stats: a HeavyInfantry, 36x36, 50 HP and 50 Shields, armour 0/0, sight 7, 2 Beacon Capacity, not
+    /// The placeholder stats: a HeavyInfantry, 36x36, 90 HP and 25 Shields, armour 0/0, sight 7, 2 Beacon Capacity, not
     /// groupable; a ground-only melee attack of 30, one hit every 16 frames; Disable and Preservation on energy, Phase
     /// Anchor free on its cooldown.
     #[test]
@@ -150,7 +150,7 @@ mod tests {
         assert_eq!(def.silhouette(), Some(Vec2::new(36.0, 36.0)));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range, def.groupable),
-            (Some(50.0), Some(50.0), Armor { point: 0.0 }, 7.0, false)
+            (Some(90.0), Some(25.0), Armor { point: 0.0 }, 7.0, false)
         );
         let unit = def.unit.as_ref().unwrap();
         assert_eq!(

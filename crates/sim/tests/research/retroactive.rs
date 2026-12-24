@@ -51,7 +51,8 @@ fn complete(t: &mut TestSim, tech: Tech) -> Tick {
 /// its HP rises by 20. Two Enhanced Constitution Recruits on the map, one hurt and one at full HP, 65 MaxHP (45, and +2
 /// Constitution): in the tick Level 1 completes they go to 85, +4 Constitution, their HP 20 up, so the hurt one keeps
 /// its damage and the other stays full; their melee Damage from 5 to 7, their FiringDuration 1 tick longer and their
-/// MaxSpeed 1.4 (−2 Metabolism for −1, `systems/combat.md > AttackSpeed`), as an unarmed unit's. A Plain Recruit doesn't change.
+/// MaxSpeed 3.15 (−2 Metabolism for −1, `systems/combat.md > AttackSpeed`), as an unarmed unit's. A Plain Recruit
+/// doesn't change.
 #[test]
 fn level_1_raises_an_enhanced_constitution_recruits_max_hp_from_plus_20_to_plus_40_and_its_hp_by_20() {
     let (mut t, _) = staffed(6);
@@ -66,7 +67,7 @@ fn level_1_raises_an_enhanced_constitution_recruits_max_hp_from_plus_20_to_plus_
     );
     let (damage, firing, speed) = stats(&t, full);
     assert_eq!(damage, 5.0, "3, and +2 Constitution");
-    assert_eq!(speed, 1.7, "−1 Metabolism");
+    assert_eq!(speed, 3.825, "−1 Metabolism: 0.85 times the Recruit's 4.5");
     let plain_stats = stats(&t, plain);
     let now = t.sim().tick() + 1;
     t.at(now, P1, research(&[T1], EC1));
@@ -76,7 +77,7 @@ fn level_1_raises_an_enhanced_constitution_recruits_max_hp_from_plus_20_to_plus_
     assert_eq!(completed(&t), [(now + L1_FRAMES / 6 - 1, T1, EC1)]);
     assert_eq!(hp(&t, hurt_one), (left + 20.0, 85.0), "at once, its HP 20 up");
     assert_eq!(hp(&t, full), (85.0, 85.0), "full, it stays full");
-    assert_eq!(stats(&t, full), (7.0, firing + 1, 1.4));
+    assert_eq!(stats(&t, full), (7.0, firing + 1, 3.15));
     assert_eq!(hp(&t, plain), (45.0, 45.0));
     assert_eq!(stats(&t, plain), plain_stats, "no Augmentation, no change");
 }
@@ -84,8 +85,9 @@ fn level_1_raises_an_enhanced_constitution_recruits_max_hp_from_plus_20_to_plus_
 /// Improved Metabolism Level 1 lowers the MaxHP of every unit with Improved Metabolism, from −1 Constitution to −2, and
 /// HP above the new MaxHP becomes it: an Improved Metabolism Recruit at full HP goes from 35/35 to 25/25, one hurt to
 /// 30 or below but above 25 to 25/25, one at 20 or below keeps its HP, of 25; a Recruit with Both from 55/55 (+1
-/// Constitution) to 45/45 (+0), its MaxSpeed 0.6 higher (+3 Metabolism for +1); an Improved Metabolism Militant, armed,
-/// from 35/35 to 25/25 and 0.6 su a tick faster, its weapon unchanged. An Enhanced Constitution Recruit, of the other
+/// Constitution) to 45/45 (+0), its MaxSpeed 1.35 higher (+3 Metabolism for +1); an Improved Metabolism Militant,
+/// armed,
+/// from 35/35 to 25/25 and 1.35 su a tick faster, its weapon unchanged. An Enhanced Constitution Recruit, of the other
 /// line, doesn't change.
 #[test]
 fn improved_metabolism_level_1_lowers_max_hp_and_caps_hp_of_its_units_with_both_too() {
@@ -131,9 +133,9 @@ fn improved_metabolism_level_1_lowers_max_hp_and_caps_hp_of_its_units_with_both_
         ]
     );
     let faster: Vec<f32> = speeds(&t).iter().zip(&speed).map(|(now, then)| now - then).collect();
-    let expected = [0.6, 0.6, 0.6, 0.6, 0.6, 0.0];
+    let expected = [1.35, 1.35, 1.35, 1.35, 1.35, 0.0];
     let near = faster.iter().zip(expected).all(|(a, b)| (a - b).abs() < 1e-4);
-    assert!(near, "{faster:?}: 15% of 4 a Metabolism increment");
+    assert!(near, "{faster:?}: two increments, 30% of the base 4.5");
     let (damage, firing, _) = stats(&t, units[4]);
     assert_eq!((damage, firing), (militant.0, militant.1), "the Militant's weapon");
 }
@@ -253,9 +255,10 @@ fn an_augmentation_finishing_in_the_tick_level_1_completes_gets_level_1() {
 /// Speed and weapon are read live through the accessors, so a level completing mid-move breaks nothing: an Enhanced
 /// Constitution Militant and an Improved Metabolism Militant walk east along the south of the map while Enhanced
 /// Constitution Level 1 and then Improved Metabolism Level 1 complete; `TestSim`'s invariants, I3 (a unit moves at most
-/// its speed a tick) among them, hold every tick, and each walks at its new speed from the tick after: the first 0.3 su
-/// a tick slower (1.7 to 1.4), the second 0.6 faster (2.6 to 3.2). A Militant walks in strides
-/// (`systems/units.md > StrideMovement`), its cycle played at its speed over its def's 2 su a tick: a tick's move is
+/// its speed a tick) among them, hold every tick, and each walks at its new speed from the tick after: the first
+/// 0.675 su
+/// a tick slower (3.825 to 3.15), the second 1.35 faster (5.85 to 7.2). A Militant walks in strides
+/// (`systems/units.md > StrideMovement`), its cycle played at its speed over its def's 4.5 su a tick: a tick's move is
 /// the stride's step from where the tick finds it in its cycle ([`stride_step`]), at the speed before in the tick a
 /// research completes and at the new one in the tick after.
 #[test]
@@ -269,18 +272,20 @@ fn walking_units_take_their_new_speed_from_the_next_tick() {
     set_augmentation(&mut t, now + 1, constitution, RecruitKind::Constitution);
     set_augmentation(&mut t, now + 1, metabolism, RecruitKind::Metabolism);
     run_checked(&mut t, now + 1);
-    let walk = |unit: ObjectId, y: f32| Command::Order {
+    let walk = |unit: ObjectId, x: f32, y: f32, queue: bool| Command::Order {
         units: vec![unit],
-        kind: OrderKind::Move(Target::Point(Vec2::new(1850.0, y))),
-        queue: false,
+        kind: OrderKind::Move(Target::Point(Vec2::new(x, y))),
+        queue,
     };
     let start = t.sim().tick() + 1;
-    t.at(start, P1, walk(constitution, 1250.0));
-    t.at(start, P1, walk(metabolism, 1320.0));
+    t.at(start, P1, walk(constitution, 1850.0, 1250.0, false));
+    // At 5.85 su a tick the Improved Metabolism Militant is across the map in 306 ticks, and its research completes in
+    // the 640th: it sets off in the 400th, so that the research completes on its way.
+    t.at(start + 400, P1, walk(metabolism, 1850.0, 1320.0, false));
     t.at(start + 1, P1, research(&[T1], EC1));
     t.at(start + 1, P1, research(&[T1], IM1));
     let speed = |t: &TestSim, unit| t.sim().object(unit).unwrap().max_speed(t.sim().research());
-    assert_eq!((speed(&t, constitution), speed(&t, metabolism)), (1.7, 2.6));
+    assert_eq!((speed(&t, constitution), speed(&t, metabolism)), (3.825, 5.85));
     let (mut moved, mut phases) = (Vec::new(), Vec::new());
     while completed(&t).len() < 2 || moved.len() < 4 {
         assert!(t.sim().tick() < start + 800, "both done");
@@ -295,24 +300,24 @@ fn walking_units_take_their_new_speed_from_the_next_tick() {
             phases.push(phase);
         }
     }
-    assert_eq!((speed(&t, constitution), speed(&t, metabolism)), (1.4, 3.2));
+    assert_eq!((speed(&t, constitution), speed(&t, metabolism)), (3.15, 7.2));
     let near = |a: f32, b: f32| (a - b).abs() < 1e-3;
-    let step = |tick: usize, unit: usize, speed: f32| stride_step(phases[tick][unit], speed / 2.0);
+    let step = |tick: usize, unit: usize, speed: f32| stride_step(phases[tick][unit], speed / 4.5);
     // The tick Enhanced Constitution Level 1 completes, the moves are those of the speeds before; the tick after, the
     // Enhanced Constitution Militant's is its new speed, and the old one would have moved it otherwise.
     assert!(
-        near(moved[0][0], step(0, 0, 1.7)) && near(moved[1][0], step(1, 0, 1.4)),
+        near(moved[0][0], step(0, 0, 3.825)) && near(moved[1][0], step(1, 0, 3.15)),
         "{moved:?}"
     );
-    assert!(!near(step(1, 0, 1.4), step(1, 0, 1.7)), "{phases:?}");
+    assert!(!near(step(1, 0, 3.15), step(1, 0, 3.825)), "{phases:?}");
     assert!(
-        near(moved[2][1], step(2, 1, 2.6)) && near(moved[3][1], step(3, 1, 3.2)),
+        near(moved[2][1], step(2, 1, 5.85)) && near(moved[3][1], step(3, 1, 7.2)),
         "{moved:?}"
     );
-    assert!(!near(step(3, 1, 3.2), step(3, 1, 2.6)), "{phases:?}");
+    assert!(!near(step(3, 1, 7.2), step(3, 1, 5.85)), "{phases:?}");
 }
 
-/// A Militant's step from `phase` of its stride cycle played `factor` times its own pace: the default stride, 32 su a
+/// A Militant's step from `phase` of its stride cycle played `factor` times its own pace: the default stride, 72 su a
 /// cycle of 16 ticks in four parts covering 40%, 10%, 40% and 10% of it (`systems/units.md > StrideMovement >
 /// Placeholder`), its distances from the cycle's start rounded to 1/64 su.
 fn stride_step(phase: f32, factor: f32) -> f32 {
@@ -321,7 +326,7 @@ fn stride_step(phase: f32, factor: f32) -> f32 {
         let at = p * 4.0;
         let part = (at.floor() as usize).min(3);
         let covered: f32 = SHARES[..part].iter().sum::<f32>() + SHARES[part] * (at - part as f32);
-        (32.0 * covered * 64.0).round() / 64.0
+        (72.0 * covered * 64.0).round() / 64.0
     };
     let end = phase + factor / 16.0;
     let cycles = end.floor();

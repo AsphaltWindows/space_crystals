@@ -119,7 +119,7 @@ fn soak(seed: u64) -> TestSim {
 /// again gives the same state, and so does the replay.
 ///
 /// Seeds 1 and 2: 44 and 36 of the 48 Light Infantry crushed; of the Hands of Heaven's moves, 3 and 10 arrived, 8
-/// and 8 failed. Slower than the orders (5 su a tick, among 96 units on 32 × 32 tiles), few of their moves end before
+/// and 8 failed. Slower than the orders (among 96 units on 32 × 32 tiles), few of their moves end before
 /// the next order replaces them, as in the oriented soak.
 #[test]
 fn hands_of_heaven_among_both_players_infantry_crush_only_what_the_rules_say() {

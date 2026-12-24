@@ -61,7 +61,9 @@ fn w_q_q_gives_the_first_militant_in_enhanced_constitution_for_25_space_crystals
     );
     assert!(in_the_exit(militant.pos), "in the doorway of side C: {}", militant.pos);
     assert_eq!(hp(&t, order[0]), (65.0, 65.0));
-    assert_eq!(stats(&t, order[0]), (Some(65.0), 4.0, 2, 1.7));
+    // The Militant's 144 su/s is 4.5 a tick; its -1 Metabolism takes 15%: 3.825
+    // (`factions/cults/augmentation.md > Augmentation Effects`).
+    assert_eq!(stats(&t, order[0]), (Some(65.0), 4.0, 2, 3.825));
     assert!(!(t.events().iter()).any(|(_, e)| matches!(e, SimEvent::KindChanged { .. })));
     assert!(exits(&t).is_empty(), "augmented, not let out");
     assert_eq!((inside(&t, A1), reserved(&t, A1)), (order[1..].to_vec(), Vec::new()));
@@ -91,7 +93,8 @@ fn a_hurt_militant_keeps_the_damage_it_took() {
     assert_eq!(hp(&t, units[0]), (left + 20.0, 65.0), "the damage stays");
 }
 
-/// Both, on a Recruit: 50 Space Crystals and 192 ticks. Result: MaxHP 55, Damage 4, speed 2.3 a tick,
+/// Both, on a Recruit: 50 Space Crystals and 192 ticks. Result: MaxHP 55, Damage 4, speed 5.175 a tick (the Recruit's
+/// 144 su/s is 4.5 a tick, times Improved Metabolism's 1.15),
 /// FiringDuration 14 (`factions/cults/augmentation.md > Augmentation Effects`: both at no research are +1 Constitution /
 /// +1 Metabolism; a Plain Recruit's are 45, 3, 4 and 8, and the Recruit is unarmed, so it gets +1 melee Damage and +15%
 /// attack speed, `systems/combat.md > AttackSpeed`). One order, applying both, for the Recruit that entered first: out after 192 ticks (6 s),
@@ -117,7 +120,7 @@ fn both_gives_a_recruit_55_max_hp_4_damage_a_speed_of_2_3_and_14_ticks_of_firing
         (recruit.kind, recruit.augmentation),
         (RECRUIT, Augmentation::of(RecruitKind::Both))
     );
-    assert_eq!(stats(&t, order[0]), (Some(55.0), 4.0, 4, 2.3));
+    assert_eq!(stats(&t, order[0]), (Some(55.0), 4.0, 4, 5.175));
     assert_eq!(hp(&t, order[0]), (55.0, 55.0));
     assert_eq!(inside(&t, A1), [order[1]]);
     assert_eq!(t.sim().pool_counts_of(A1, RECRUIT), [1, 0, 0, 0]);
@@ -145,7 +148,8 @@ fn improved_metabolism_caps_a_hurt_recruit_s_hp_and_never_kills() {
     assert_eq!(hp(&t, scratched), (35.0, 35.0), "capped");
     assert_eq!(hp(&t, wounded), (below, 35.0), "unchanged");
     for unit in [scratched, wounded] {
-        assert_eq!(stats(&t, unit), (Some(35.0), 2.0, 3, 2.6));
+        // The Recruit's 4.5 a tick, times 1.30 for its +2 Metabolism: 5.85.
+        assert_eq!(stats(&t, unit), (Some(35.0), 2.0, 3, 5.85));
     }
     assert!(!(t.events().iter()).any(|(_, e)| matches!(e, SimEvent::Died { .. })));
 }

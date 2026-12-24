@@ -336,3 +336,19 @@ fn the_explored_tiles_are_hashed() {
     assert_eq!(state(&roamed, P1, 30, 5), Explored);
     assert_ne!(stayed.sim().state_hash(), roamed.sim().state_hash());
 }
+
+/// `factions/gdo/units/field_engineer.md`, `factions/gdo/units/drone_operator.md` (SightRange 7, as the basic
+/// infantry's): a lone Field Engineer and a lone Drone Operator on a tile's centre each see the 149 tiles whose centres
+/// lie within 7 tiles, the one exactly 7 away along an axis included and the next one out not.
+#[test]
+fn a_field_engineer_and_a_drone_operator_each_reveal_7_grid_units() {
+    for kind in [ObjectKind::FieldEngineer, ObjectKind::DroneOperator] {
+        let mut t = ScenarioBuilder::new(&flat(24, 20)).start();
+        t.spawn_unit_at(1, kind, P1, centre(10, 10)).run_until(1);
+        assert_eq!(count(t.sim(), P1, Visible), 149, "{kind:?}");
+        assert_eq!(state(&t, P1, 17, 10), Visible, "{kind:?}: 7 away");
+        assert_eq!(state(&t, P1, 3, 10), Visible, "{kind:?}: 7 away");
+        assert_eq!(state(&t, P1, 18, 10), Unexplored, "{kind:?}: 8 away");
+        assert_eq!(state(&t, P1, 15, 15), Unexplored, "{kind:?}: 5 by 5");
+    }
+}

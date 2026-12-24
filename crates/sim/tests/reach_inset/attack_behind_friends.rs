@@ -33,13 +33,13 @@ fn four_peacekeepers_in_a_column_all_fire_on_the_building() {
 /// doesn't count against the leg's three (`stuck::after_move`, rule 3), so each of them gets a place in the end, before
 /// the building falls (it stands about 600 ticks under eight Peacekeepers).
 #[test]
-#[ignore = "fails at 32 frames a second: not the same layouts leave a Guard unfired (only Column 64 250 now, the building falling in tick 614, not Column 36 100 and 64 100)"]
 fn eight_peacekeepers_in_a_column_all_fire_on_the_building() {
     // On the inset at 0 (`reach_inset/main.rs`): the way round the unit's own side does not depend on the reach.
     let _one = one_at_a_time();
     assert_eq!(
         not_all_fire(GUARD, 8, Formation::Column, false, 640),
-        [(36.0, 100.0, 283), (64.0, 100.0, 302)]
+        [] as [(f32, f32, Tick); 0],
+        "every layout"
     );
     assert_all_fire(GUARD, 8, Formation::Column, true, 640);
 }

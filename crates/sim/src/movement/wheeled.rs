@@ -18,7 +18,7 @@
 //!    is a blocked move (step 4).
 //! 3. **Displacement**: the speed along the heading halfway through the tick's turn, so that the positions of a turn
 //!    at full lock lie on a circle of MinimumTurnRadius: each tick is the chord of its arc, as long as the arc (on the
-//!    Seeker's 64 su at 8 su a tick, a circle 0.04 su wider). As far as tiles and units allow, the two axes one after
+//!    Seeker's 72 su at 9 su a tick, a circle 0.05 su wider). As far as tiles and units allow, the two axes one after
 //!    the other where the whole move isn't free (`World::shuffle`).
 //! 4. **Blocked**: if the move or the turn met a tile or a unit: the unit starts again from rest in its next tick.
 //!    Pressed against an obstacle it moves at the speed a sixteenth of a second of acceleration gives, a frame's at
@@ -26,10 +26,10 @@
 //!    takes it, so it creeps and turns out of the contact. A turn cut where a corner meets what it is pressed against
 //!    is made all the same, its blocked part dropped: the unit backs off the way it came by the least that frees it, at
 //!    most what its corners sweep in (`World::back_off`), so that nose first against a wall it pivots about the corner
-//!    that touches it. As a last resort, stuck by the stuck rule's clock (`Mover::is_stuck`) against tiles or a
-//!    structure, pressed at two places, where the way it came doesn't free it, it backs off another way, at 45° steps
-//!    round it, by at most its speed, and makes no other move in the tick; and a turn that no back-off frees whole is
-//!    made as far as one frees it (`World::back_off_turn`). Else the turn backs off the way it came or stays cut.
+//!    that touches it. Where the way it came doesn't free it, pressed at two places or touched from behind, it backs
+//!    off another way, at 45° steps round it, by at most its speed, and makes its move from there; and a turn
+//!    that no back-off frees whole is made as far as one frees it (`World::back_off_turn`), whatever cut it: a unit, a
+//!    structure, the tiles or the map's edge. A turn that no back-off frees at all stays cut.
 //!
 //! The integration is the design's order, the speed before the move by it (semi-implicit, as DragMovement's): from
 //! rest the Seeker covers 1, 2, 3 … su in its first ticks and is at full speed, 8 su, in its 8th; braking from it, it
@@ -54,10 +54,11 @@
 //! **The forward loop**: a waypoint inside the circle the unit turns on towards it can't be reached by turning, so the
 //! unit drives straight on until it lies outside it, then turns towards it at full lock, round and onto it
 //! ([`Wheeled::steer`]). A point straight behind it is outside both its circles: it turns round on one. Backing up, the
-//! same on the circles it backs along. Only the goal is reached so: a waypoint on the way to it that lies inside the
-//! circle is passed, the path going on from there (`super::follow`). A loop that the way ahead blocks presses on
-//! towards the waypoint, its turn's blocked parts dropped, rather than into what blocks it. Predictable, not optimal:
-//! no reversing by itself, no planned manoeuvres.
+//! same on the circles it backs along. Only the goal is reached so, and only one beyond the step that lands on it:
+//! within that step the unit lands on it, its heading turned as far as the step allows. A waypoint on the way to it
+//! that lies inside the circle is passed, the path going on from there (`super::follow`). A loop that the way ahead
+//! blocks presses on towards the waypoint, its turn's blocked parts dropped, rather than into what blocks it.
+//! Predictable, not optimal: no reversing by itself, no planned manoeuvres.
 //!
 //! **Without a goal** ([`Wheeled::coast`]) a unit that still has momentum brakes to rest along its facing, moving
 //! meanwhile (`Locomotion::Stopping`, which doesn't turn): a Stop order, an arrival within reach of an object, a failed
@@ -167,15 +168,24 @@ impl Wheeled {
         if self.reverses { -ahead } else { ahead }
     }
 
+    /// The arc of a turn a unit facing `facing` begins (`movement::turns`): the unit vector it drives along, and the
+    /// radius of its turning circle, MinimumTurnRadius.
+    pub(super) fn arc(&self, facing: f32) -> (Vec2, f32) {
+        (self.travel(facing), self.radius)
+    }
+
     /// Whether the point `to` away from a unit facing `facing` lies inside the circle of MinimumTurnRadius it would
-    /// turn on towards it (the one on its side of the way the unit drives): no turn reaches it from here.
-    pub(super) fn inside(&self, facing: f32, to: Vec2) -> bool {
+    /// turn on towards it (the one on its side of the way the unit drives), by more than `margin`: no turn reaches it
+    /// from here. A waypoint along the arc of its turn, on that circle, takes `Movement::turn_margin_su`
+    /// (`movement::turns`).
+    pub(super) fn inside(&self, facing: f32, to: Vec2, margin: f32) -> bool {
         let travel = self.travel(facing);
         // Its right, clockwise on screen.
         let right = Vec2::new(-travel.y, travel.x);
         let side = to.dot(right);
         let centre = right * self.radius.copysign(side);
-        side != 0.0 && (to - centre).length_squared() < self.radius * self.radius
+        let within = (self.radius - margin).max(0.0);
+        side != 0.0 && (to - centre).length_squared() < within * within
     }
 
     /// How far before a corner of a way that turns by `turn` radians the unit begins to turn into the corner's leg out,
@@ -187,9 +197,10 @@ impl Wheeled {
     }
 
     /// The forward loop: where a unit facing `facing` steers for its steering waypoint `to` away. At it, unless it lies
-    /// inside its turning circle ([`Wheeled::inside`]): then straight on, as far as it is, and `true`.
-    pub(super) fn steer(&self, facing: f32, to: Vec2) -> (Vec2, bool) {
-        if self.inside(facing, to) {
+    /// inside its turning circle by more than `margin` ([`Wheeled::inside`]): then straight on, as far as it is, and
+    /// `true`.
+    pub(super) fn steer(&self, facing: f32, to: Vec2, margin: f32) -> (Vec2, bool) {
+        if self.inside(facing, to, margin) {
             (self.travel(facing) * to.length(), true)
         } else {
             (to, false)
@@ -221,11 +232,11 @@ impl Wheeled {
     /// exactly on the goal. The unit turns to head along the step and wants its length as its speed. If it can make
     /// that step exactly in this tick (it heads along it, at its length), the step is its move as the rules gave it;
     /// one that lands it on its goal is made also from a little faster, the rounding of the braking
-    /// ([`Wheeled::approach`]), and leaves it at rest. Otherwise it moves by its speed along its heading, as far as
-    /// tiles and units allow ([`World::shuffle`]). A move that met something, or a turn cut short, leaves it no
-    /// momentum. Where the rules' step is a slide along tiles, or none (blocked), the unit heads for the step it asked
-    /// for, as `super::drag` does, it creeps and turns towards its way at single-tick acceleration, its turns' blocked
-    /// parts dropped, until it is free. `touched` is scratch.
+    /// ([`Wheeled::approach`]), and before its heading is along it, and leaves it at rest. Otherwise it moves by its
+    /// speed along its heading, as far as tiles and units allow ([`World::shuffle`]). A move that met something, or a
+    /// turn cut short, leaves it no momentum. Where the rules' step is a slide along tiles, or none (blocked), the unit
+    /// heads for the step it asked for, as `super::drag` does, it creeps and turns towards its way at single-tick
+    /// acceleration, its turns' blocked parts dropped, until it is free. `touched` is scratch.
     #[expect(
         clippy::too_many_arguments,
         reason = "the unit's state, split into the borrows the step holds"
@@ -237,7 +248,6 @@ impl Wheeled {
         asked: Vec2,
         probe: Moved,
         lands: bool,
-        stuck: bool,
         mover: &mut Mover,
         world: &mut World,
         touched: &mut Vec<usize>,
@@ -259,29 +269,21 @@ impl Wheeled {
         };
         let turned = world.turn(from, start, *facing);
         // A turn cut by what the unit is pressed against is made all the same, its blocked part dropped: the unit backs
-        // off the way it came by what its corners would sweep in; stuck and cut by tiles or a structure, also another
-        // way by at most its speed, making as much of the turn as that frees (`World::back_off_turn`). Else it stays
-        // cut.
+        // off the way it came by what its corners would sweep in, or another way by at most its speed, making as much
+        // of the turn as that frees (`World::back_off_turn`). Else it stays cut.
+        // Where a back-off leaves it, its tick's move starts: the back-off is the turn's correction, not travel.
         let mut set_off = from;
-        // Backed off another way than the way it came: that is its move this tick (`World::back_off`).
-        let mut drives = true;
         if turned.cut {
             let back = math::facing_vector(start) * -speed.signum();
-            match world.back_off_turn(
-                from,
-                start,
-                *facing,
-                back,
-                f32::INFINITY,
-                speed.abs(),
-                stuck && turned.blocker.is_none(),
-            ) {
-                Some((reached, at, came)) => (*facing, set_off, drives) = (reached, at, came),
+            match world.back_off_turn(from, start, *facing, back, f32::INFINITY, speed.abs()) {
+                Some((reached, at)) => (*facing, set_off) = (reached, at),
                 None => *facing = turned.facing,
             }
         }
         let angle = math::wrap_angle(*facing - start);
-        let done = turn.is_none_or(|turn| turn.done) && !turned.cut;
+        // Its heading along the step, or a step that lands it on its goal: the goal within that step is arrived at, its
+        // heading turned as far as the step's turn allows, inside its turning circle too (`super::follow`).
+        let done = (lands || turn.is_none_or(|turn| turn.done)) && !turned.cut;
         // The rules' step, if the unit makes it as they gave it: free in the shape it now has, and driven the way the
         // leg goes (not while it brakes to set off the other way).
         let exact = done
@@ -309,11 +311,7 @@ impl Wheeled {
         }
         let velocity = math::facing_vector(start + angle * 0.5) * speed;
         touched.clear();
-        let pos = if drives {
-            world.shuffle(set_off, velocity, touched)
-        } else {
-            set_off
-        };
+        let pos = world.shuffle(set_off, velocity, touched);
         // The whole move, or it met something: then it has no velocity left, and restarts pressed against it.
         mover.pressed = pos != from + velocity || turned.cut;
         mover.momentum = if mover.pressed { Vec2::ZERO } else { pos - from };
@@ -355,7 +353,7 @@ impl Wheeled {
         let (start, dist) = (*facing, to.length());
         let speed = self.next_speed(speed_of(momentum, math::facing_vector(start)), self.approach(dist));
         if dist > 0.0 && speed > 0.0 {
-            let (steer, _) = self.steer(start, to);
+            let (steer, _) = self.steer(start, to, 0.0);
             math::turn_toward(facing, math::wrap_angle(math::vector_angle(steer)), speed / self.radius);
         }
         math::facing_vector(start + math::wrap_angle(*facing - start) * 0.5) * speed

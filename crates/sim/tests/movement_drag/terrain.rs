@@ -5,7 +5,7 @@ use super::*;
 
 /// Rugged: a Drone crosses a Rugged patch at roughly half speed and speeds back up on leaving it. Its path leads
 /// straight through the strip (Rugged is no obstacle for a hover unit); the drag is doubled while the tile under its
-/// centre is Rugged, so it settles at 2 there.
+/// centre is Rugged, so it settles at 3 there.
 #[test]
 fn a_drone_crosses_rugged_terrain_at_half_speed() {
     // Tiles 10 to 21 of the row are Rugged: 768 su.
@@ -30,27 +30,29 @@ fn a_drone_crosses_rugged_terrain_at_half_speed() {
     assert_eq!(t.pos(1), goal);
     let fastest = |speeds: &[f32]| speeds.iter().copied().fold(0.0, f32::max);
     assert!(
-        fastest(&before) > 3.95,
+        fastest(&before) > 5.925,
         "up to speed before the strip: {}",
         fastest(&before)
     );
-    // It comes in at 4 and is braked by the drag: within 1 % of 2 from a third of the strip on.
+    // It comes in at 6 and is braked by the drag: within 1 % of 3 from a third of the strip on.
     let settled = &inside[inside.len() / 3..];
-    assert!(settled.iter().all(|&s| (1.98..=2.02).contains(&s)), "{inside:?}");
+    assert!(settled.iter().all(|&s| (2.97..=3.03).contains(&s)), "{inside:?}");
     assert!(
         inside.windows(2).all(|pair| pair[1] <= pair[0] + 1e-3),
         "it only slows in there"
     );
     // And back up to speed beyond it.
-    assert!(fastest(&after) > 3.95, "{}", fastest(&after));
+    assert!(fastest(&after) > 5.925, "{}", fastest(&after));
     assert!(after[..20].windows(2).all(|pair| pair[1] > pair[0]), "{after:?}");
-    // Rugged terrain doubles drag. In its first tick with its centre on the strip the drag takes 2 × 0.075 of its 4 su,
-    // and its omni-directional thrust brakes 0.075 more, as it wants no more than the strip's 2: 3.325, then the same
-    // again from there, 2.751, as the braking is that thrust a tick. Off it, the drag is 0.075 again: from 2, 2.15.
-    let doubled = |v: f32| v * (1.0 - 2.0 * (1.0 - KEEP)) - 0.075;
-    assert!((inside[1] - doubled(TOP)).abs() < 1e-3, "{inside:?}");
+    // Rugged terrain doubles drag, the frame's 0.3, and a tick keeps its square root, 0.8367. In its first tick with
+    // its centre on the strip the drag takes what is left of its 6 su, and its omni-directional thrust, scaled as the
+    // drag's change scales it (`0.1125 × (1 − 0.8367) / 0.15` = 0.1225), brakes more, as it wants no more than the
+    // strip's 3: 4.896, then the same again from there, 3.974, as the braking is that thrust a tick. Off it, the drag
+    // is the normal 0.922 again: from 3, 3.234.
+    let doubled = |v: f32| v * 0.836_66 - 0.1225;
+    assert!((inside[1] - doubled(inside[0])).abs() < 1e-3, "{inside:?}");
     assert!((inside[2] - doubled(inside[1])).abs() < 1e-3, "{inside:?}");
-    assert!((after[1] - (2.0 * KEEP + THRUST)).abs() < 1e-3, "{after:?}");
+    assert!((after[1] - (3.0 * KEEP + THRUST)).abs() < 1e-3, "{after:?}");
 }
 
 /// Collision: if the movement hits an obstacle, the blocked portion is dropped (no overlap) and velocity set to 0. A

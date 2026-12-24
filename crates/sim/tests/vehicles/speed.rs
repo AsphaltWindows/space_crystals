@@ -75,7 +75,7 @@ fn a_stop_at_full_speed_takes_twenty_ticks_and_81_9375_su() {
     assert_eq!(t.mover(1).momentum, Vec2::ZERO);
 }
 
-/// The Prayer-mobile drives as the Seeker, at ForwardMaxSpeed 3 su a tick (6 at 16 ticks a second)
+/// The Prayer-mobile drives as the Seeker, at ForwardMaxSpeed 3 su a tick (96 su/s)
 /// (`factions/cults/units/prayer_mobile.md`).
 #[test]
 fn a_prayer_mobile_tops_at_three() {

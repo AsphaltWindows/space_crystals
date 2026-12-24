@@ -8,12 +8,14 @@
 //!    LocomotionOrientationConstraints[DragMovement]`: the unit turns at TurnRate whatever it does, and never stands
 //!    to turn). The forward thrust is three quarters of the Drone's, so it faces the way it pushes: along its
 //!    path in the open, along a blocker's face while it goes round it.
-//! 2. **Drag**: `v ← v × (1 − DragRatio)`, DragRatio doubled while the tile under the unit's centre is Rugged.
+//! 2. **Drag**: `v ← v × keep`, `keep = (1 − DragRatio)^(16 / ticks a second)` (the design's DragRatio is a frame's at
+//!    16 frames a second, so a second keeps as much at any rate of ticks), DragRatio doubled while the tile under the
+//!    unit's centre is Rugged. The thrust a tick is the design's scaled by `(1 − keep) / DragRatio`.
 //! 3. **Thrust**: `v ← v + a`, where `a` is the thrust that brings `v` nearest to the velocity the unit wants
 //!    ([`Drag::thrust`]): OmniDirectionalAcceleration any way, plus up to ForwardAcceleration along the facing
 //!    only. Steps 2 and 3 together are `v ← v + a − DragRatio × v`: the drag is taken on the velocity the tick
 //!    began with, so thrust and drag balance at `(Omni + Forward) / DragRatio`, the design's MaxSpeed
-//!    (8 su per tick for the Drone, 4 on Rugged).
+//!    (6 su per tick for the Drone, 3 on Rugged).
 //! 4. **Position**: `pos ← pos + v`, as far as tiles and units allow. If the move runs into an obstacle, the blocked
 //!    part is dropped and the velocity is set to 0 (`systems/units.md > UnitCollision > Collision Response
 //!    (Un-sticking)`): all of it, not only the part into the obstacle. So a unit pressed against an obstacle creeps
@@ -30,8 +32,8 @@
 //! still stops it within the path that remains, so **braking begins when the stopping distance reaches the remaining
 //! path**, and the last step lands exactly on the goal at a speed one tick of braking takes away: no overshoot, no
 //! oscillation. It plans with 15/16 of that thrust ([`PLANNED_BRAKE`]). From top speed the Drone, with its current
-//! numbers, begins to brake 35 su before its goal (one more step, then 27 su and 10 ticks of braking), and stops
-//! within 26 su and 9 ticks when it is stopped ([`tests`]).
+//! numbers, begins to brake 48 su before its goal (one more step, then 42 su and 20 ticks of braking), and stops
+//! within 42 su and 19 ticks when it is stopped ([`tests`]).
 //!
 //! **Without a goal** ([`Drag::coast`]) a unit that still has momentum brakes to a stop the same way, moving
 //! meanwhile (`Locomotion::Stopping`): a Stop order, an arrival within reach of an object, a failed move. It is
@@ -43,11 +45,11 @@
 //! Without a goal such a unit drifts, its velocity kept by the drag alone, `v ← v × (1 − DragRatio)`, and **Placeholder
 //! (not in the design: how a unit braking by drag alone comes to rest)**: it holds still once a frame's thrust at the
 //! design's 16 frames a second takes all its drag leaves (the HoverCraft; [`Drag::braking`]), so as soon a second at
-//! any rate of ticks. From top speed the Hornet (4.5 su a tick, DragRatio 0.05) drifts 84.5 su in 87 ticks, about the
-//! `v × keep / (1 − keep)` of 85.5 su its DragRatio gives, where braking with its thrust would stop it within 63 su in
-//! 44 ticks ([`tests`]). Its approach plans the same braking ([`braking_approach`]: no thrust against its
+//! any rate of ticks. From top speed the Hornet (4.5 su a tick, DragRatio 0.05) drifts 82.2 su in 85 ticks, about the
+//! `v × keep / (1 − keep)` of 83.2 su its DragRatio gives, where braking with its thrust would stop it within 61 su in
+//! 43 ticks ([`tests`]). Its approach plans the same braking ([`braking_approach`]: no thrust against its
 //! motion, then the frame's thrust that holds it still, which lands it: [`Drag::lands`]), so it begins to slow about
-//! 89 su before its goal, and lands on it after as many ticks of slowing as its drift takes. On its way it still
+//! 87 su before its goal, and lands on it after as many ticks of slowing as its drift takes. On its way it still
 //! thrusts towards the step it wants: that steers it, round a corner or back to a goal it has passed.
 //!
 //! Float rules (`docs/movement.md > 7`): `+ − × ÷` and `sqrt` only, but for the facing's unit vector, which goes
@@ -60,6 +62,7 @@ use super::collide::{Moved, World};
 use crate::defs::MovementAttrs;
 use crate::math;
 use crate::mover::{Locomotion, Mover};
+use crate::units::TICKS_PER_SECOND;
 
 /// The share of its omni-directional thrust a unit plans its braking with ([`Drag::approach`]). The rest is its
 /// reserve: a plan that rode the limit exactly would be pushed off it by the rounding of a tick (a position near
@@ -78,6 +81,11 @@ pub(super) struct Terms {
     /// Its move in its last tick met an obstacle (`Mover::pressed`): restarting from rest, a unit of any model gains
     /// the un-sticking creep's speed (`super::creep_speed`) rather than a tick's acceleration.
     pub pressed: bool,
+    /// Its behaviour brakes it in this tick (`Mover::brake`: Pursuit braking): it steers along its way as in any other
+    /// tick, within its own turn law, at no more than the speed a tick's braking leaves it (`super::follow`). Never set
+    /// for a FixedTurnRadiusMovement unit, which can't turn as it brakes: it brakes straight along its facing, its
+    /// coast (`super::step`; `systems/combat.md > LocomotionOrientationConstraints[FixedTurnRadiusMovement]`).
+    pub brakes: bool,
 }
 
 /// One unit's DragMovement numbers for this tick, in space units and ticks.
@@ -85,10 +93,15 @@ pub(super) struct Terms {
 pub(super) struct Drag {
     /// What a tick's drag leaves of the velocity: `1 − DragRatio`, the ratio doubled on Rugged terrain.
     keep: f32,
-    /// ForwardAcceleration: thrust along the facing only.
+    /// ForwardAcceleration a tick: thrust along the facing only.
     forward: f32,
-    /// OmniDirectionalAcceleration: thrust any way. It is all the unit brakes with.
+    /// OmniDirectionalAcceleration a tick: thrust any way. It is all the unit brakes with.
     omni: f32,
+    /// ForwardAcceleration as the design gives it, a frame's at 16 frames a second, before the scaling a tick's drag
+    /// asks of `forward`.
+    frame_forward: f32,
+    /// OmniDirectionalAcceleration as the design gives it, a frame's (`frame_forward`).
+    frame_omni: f32,
     /// Where thrust and drag balance on this terrain: `(omni + forward) / drag`.
     top: f32,
     /// It brakes by its drag alone ([`Terms::drag_only`]).
@@ -102,6 +115,11 @@ impl Drag {
     /// mover's (a mode that slows the unit scales its thrust, and its top speed with it); `rugged` is whether the
     /// tile under the unit's centre is Rugged terrain. It brakes with its thrust ([`Drag::braking_by_drag`]).
     pub(super) fn of(movement: &MovementAttrs, speed_factor: f32, rugged: bool) -> Option<Self> {
+        Self::at_rate(movement, speed_factor, rugged, TICKS_PER_SECOND)
+    }
+
+    /// [`Drag::of`] at `ticks_per_second` ticks a second.
+    fn at_rate(movement: &MovementAttrs, speed_factor: f32, rugged: bool, ticks_per_second: u32) -> Option<Self> {
         let MovementAttrs::Drag {
             forward_acceleration,
             omni_directional_acceleration,
@@ -111,16 +129,25 @@ impl Drag {
         else {
             return None;
         };
-        // A ratio of 1 or more would stop the unit every tick: the velocity never turns round by drag alone.
         let drag = (if rugged { drag_ratio * 2.0 } else { drag_ratio }).min(1.0);
         let (forward, omni) = (
             forward_acceleration * speed_factor,
             omni_directional_acceleration * speed_factor,
         );
+        // The design's drag is a frame's at 16 frames a second (`core/scale.md > Units in the design docs`): a
+        // tick keeps `(1 − a frame's drag)` to the power of `16 / ticks a second`, so a second keeps as much at any
+        // rate of ticks. A ratio of 1 or more a frame would stop the unit every tick: the velocity never turns round
+        // by drag alone. The thrust a tick is scaled by `(1 − keep) / drag` so that thrust and drag still balance at
+        // `(forward + omni) / drag`.
+        let rate = ticks_per_second as f32 / 16.0;
+        let keep = math::pow((1.0 - drag * rate).max(0.0), 1.0 / rate);
+        let scale = (1.0 - keep) / drag;
         Some(Self {
-            keep: 1.0 - drag,
-            forward,
-            omni,
+            keep,
+            forward: forward * scale,
+            omni: omni * scale,
+            frame_forward: forward,
+            frame_omni: omni,
             top: (forward + omni) / drag,
             drag_only: false,
             pressed: false,
@@ -153,13 +180,19 @@ impl Drag {
         }
     }
 
+    /// The speed a unit restarts at from rest pressed against an obstacle, its two thrusts together: the un-sticking
+    /// creep's ([`Drag::starting`]).
+    pub(super) fn creep(&self) -> f32 {
+        super::creep_speed(self.forward + self.omni)
+    }
+
     /// The model whose thrust is a frame's at the design's 16 frames a second (`super::creep_speed`), as much a
     /// second at any rate of ticks: the un-sticking creep's ([`Drag::starting`]), and what holds still and lands a
     /// unit braking by its drag alone ([`Drag::braking`], [`Drag::lands`]).
     fn a_frame_s(&self) -> Self {
         Self {
-            forward: super::creep_speed(self.forward),
-            omni: super::creep_speed(self.omni),
+            forward: super::creep_speed(self.frame_forward),
+            omni: super::creep_speed(self.frame_omni),
             ..*self
         }
     }
@@ -379,6 +412,7 @@ pub(crate) fn flight_ticks(
             rugged: rugged(from + dir * flown),
             drag_only,
             pressed: false,
+            brakes: false,
         };
         let model = Drag::with(movement, 1.0, terms)?;
         let left = dist - flown;

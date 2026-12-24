@@ -54,7 +54,7 @@ pub(crate) const PEACEKEEPER_SHIELDED: ObjectDef = ObjectDef {
     name: "Peacekeeper (Shielded)",
     unit: Some(UnitDef {
         movement: MovementAttrs::Stride {
-            max_speed: per_sec(32.0),
+            max_speed: per_sec(72.0),
             turn_rate: per_sec(8.0 * PI),
             stride_cycle: DEFAULT_STRIDE_CYCLE,
             stride_pattern: DEFAULT_STRIDE_PATTERN,
@@ -91,7 +91,7 @@ const PEACEKEEPER_UNIT: UnitDef = UnitDef {
     base: UnitBase::LightInfantry,
     // UnitBaseAttributes[LightInfantry]
     movement: MovementAttrs::Stride {
-        max_speed: per_sec(64.0),
+        max_speed: per_sec(144.0),
         turn_rate: per_sec(8.0 * PI),
         stride_cycle: DEFAULT_STRIDE_CYCLE,
         stride_pattern: DEFAULT_STRIDE_PATTERN,
@@ -143,7 +143,7 @@ mod tests {
             panic!("{:?} is not StrideMovement", pk.base);
         };
         assert_eq!(turn_rate, PI / 4.0);
-        assert_eq!(pk.movement.max_speed(), 2.0);
+        assert_eq!(pk.movement.max_speed(), 4.5);
         let attack = pk.attack.unwrap();
         assert_eq!((attack.damage, attack.range, attack.reload_ticks), (8.0, 3.0, 22));
         let shield = pk.mode_toggle.unwrap();
@@ -165,7 +165,7 @@ mod tests {
             (K::PeacekeeperShielded, "Peacekeeper (Shielded)")
         );
         let (pk, sh) = (peacekeeper.unit.as_ref().unwrap(), shielded.unit.as_ref().unwrap());
-        assert_eq!((pk.movement.max_speed(), sh.movement.max_speed()), (2.0, 1.0));
+        assert_eq!((pk.movement.max_speed(), sh.movement.max_speed()), (4.5, 2.25));
         let unit = UnitDef {
             movement: pk.movement,
             ..sh.clone()

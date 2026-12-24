@@ -7,8 +7,8 @@
 //!   ticks as ever. At full speed every tick is one, and nothing is banked, so every game at full Power plays as it
 //!   did.
 //! - **A whole cycle**: the share banked carries from phase to phase of a sequence, and is dropped when the sequence
-//!   ends or is cancelled, so a sequence starts with none: the Missile Turret's 24 ticks of Aim, Firing, Cooldown and
-//!   Reload take `⌈24 × 65536 / speed⌉` ticks, 41 at about 59% Power (30 generated, 51 consumed: 38551). **Placeholder
+//!   ends or is cancelled, so a sequence starts with none: the Missile Turret's 48 ticks of Aim, Firing, Cooldown and
+//!   Reload take `⌈48 × 65536 / speed⌉` ticks, 82 at about 59% Power (30 generated, 51 consumed: 38551). **Placeholder
 //!   (not in the design: how a share of a tick rounds)**: production's rule, a tick's progress at the ratio
 //!   (`crate::progress`).
 //! - **When**: the Power as phase 5e finds it, from the structures in the game then (`economy::power::summaries`), so

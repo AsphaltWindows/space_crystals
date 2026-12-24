@@ -7,20 +7,22 @@ use super::*;
 const MILITANT: ObjectKind = ObjectKind::Militant;
 
 /// Where Militant `i` (0 to 23) of [`eight_seekers_cross_a_field_of_idle_own_infantry`] stands: a grid of 6 × 4,
-/// 60 su apart, so 36 su between two, too little for a Seeker, 40 su wide, to pass.
+/// 60 su apart, so 36 su between two, too little for a Seeker, 60 su wide, to pass.
 fn in_the_field(i: u32) -> Vec2 {
     Vec2::new(1200.0 + 60.0 * (i % 6) as f32, 600.0 + 60.0 * (i / 6) as f32)
 }
 
-/// Eight Seekers in two columns on the west of a field, and 24 idle Militants of their owner standing close together
-/// in the middle of it, across their way ([`in_the_field`]). The Seekers are sent east across it as a group: the
-/// Militants in their way step aside, and all eight arrive (each on its own spot of the group's, the magic box)
-/// within 1200 ticks.
+/// Eight Seekers in a column on the west of a field, 100 su apart, and 24 idle Militants of their owner standing close
+/// together in the middle of it, across the way of the middle ones ([`in_the_field`]). The Seekers are sent east
+/// across it as a group: the Militants in their way step aside, and all eight arrive (each on its own spot of the
+/// group's, the magic box) within 1200 ticks. In a column each Seeker's spot lies on a line of its own, which no other
+/// Seeker parks on: one walled out of its spot farther than the occupied-arrival radius would give up
+/// (`systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`).
 #[test]
 fn eight_seekers_cross_a_field_of_idle_own_infantry() {
     let mut builder = flat(48, 24);
     for i in 0..8 {
-        let at = Vec2::new(150.0 + 120.0 * (i % 2) as f32, 520.0 + 100.0 * (i / 2) as f32);
+        let at = Vec2::new(200.0, 320.0 + 100.0 * i as f32);
         builder = builder.spawn(SEEKER, Some(P1), SpawnAt::Point(at));
     }
     for i in 0..24 {

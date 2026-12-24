@@ -426,8 +426,8 @@ fn a_guards_laser_is_drawn_red() {
 /// The Grenadier's grenade is no laser and no shot:
 /// a projectile in its thrower's style ([`ShotStyle::Grenade`]; the styles come from each kind's
 /// client module), drawn from its launch to where it lands, and then a blast there. Player 1's Grenadier attacks
-/// player 2's Peacekeeper, 160 su east: its grenade leaves at the end of its Firing (Aim 6, Firing 2) and lands 5
-/// ticks later (160 su at 32 su per tick); it leaves no tracer, and the projectile shows to player 1, who sees it fly.
+/// player 2's Peacekeeper, 160 su east: its grenade leaves at the end of its Firing (Aim 6, Firing 2) and lands 10
+/// ticks later (160 su at 16 su a tick); it leaves no tracer, and the projectile shows to player 1, who sees it fly.
 /// Where it lands a blast shows, of the grenade's radius (`factions/syndicate/units/grenadier.md`), and the
 /// Peacekeeper takes its hit.
 #[test]

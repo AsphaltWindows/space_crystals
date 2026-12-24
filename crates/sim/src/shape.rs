@@ -227,6 +227,11 @@ impl Shape {
             (Form::Circle, _) => other.overlaps_circle(self.centre, self.half.x),
             (_, Form::Circle) => self.overlaps_circle(other.centre, other.half.x),
             (Form::Polygon(..), _) | (_, Form::Polygon(..)) => {
+                // Asked in one order whichever shape asks, the one with the lesser centre first: the test's roundings
+                // depend on which shape it measures from, and two shapes that touch must never overlap one way only.
+                if (other.centre.x, other.centre.y) < (self.centre.x, self.centre.y) {
+                    return other.overlaps(self);
+                }
                 let between = other.centre - self.centre;
                 (self.axes().chain(other.axes())).all(|n| {
                     let ((lo, hi), (other_lo, other_hi), apart) = (self.span(n), other.span(n), between.dot(n));

@@ -28,7 +28,7 @@ pub(crate) const MILITANT: ObjectDef = ObjectDef {
         base: UnitBase::LightInfantry,
         // UnitBaseAttributes[LightInfantry]
         movement: MovementAttrs::Stride {
-            max_speed: per_sec(64.0),
+            max_speed: per_sec(144.0),
             turn_rate: per_sec(8.0 * PI),
             stride_cycle: DEFAULT_STRIDE_CYCLE,
             stride_pattern: DEFAULT_STRIDE_PATTERN,
@@ -77,7 +77,7 @@ mod tests {
     /// every 8 frames (Aim 2, Fire 2, Cooldown 1, Reload 3); Unit Control 1.
     #[test]
     fn the_militant_follows_the_design() {
-        let attack = assert_infantry(ObjectKind::Militant);
+        let attack = assert_infantry(ObjectKind::Militant, 4.5);
         assert_eq!(
             attack.attack_type,
             AttackType::FullyConnected(FullyConnectedSubtype::Ranged)

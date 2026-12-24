@@ -144,7 +144,9 @@ writes the mover's goal and the target the attack engages, and reads `Mover::sta
   unit stands (`travel::pursue`); a chase goes on while the unit stands within the leash and its judgement stands
   (`Leg::chase`), and is judged again otherwise. The PathReference (`Leg::reference`, `Leg::follow_path`) is the first
   path the leg's move gets; it is kept after fights (the move's path then, the walking path, is `Leg::walking`) and
-  replaced by a new path the unit gets while it walks its leg: a re-route round a blockage. The unit lets go, and
+  replaced by a new path the unit gets while it walks its leg: a re-route round a blockage. A path the deviation check
+  asks for (the unit strayed from its route, `Mover::strayed`) is only the walking path, as after a fight, so it
+  undoes no rejection (`docs/movement.md > 5.6`). The unit lets go, and
   resumes the move with a new walking path, when the target is destroyed, rejected or no longer valid (out of sight: its
   attack completes).
   - **A Glider's leash is measured on its target** (`systems/controls/command_behaviors.md > AttackMovingToLocation`,

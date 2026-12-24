@@ -313,7 +313,7 @@ fn a_twisters_attack_on_a_peacekeeper_is_an_invalid_target() {
 #[test]
 fn beside_a_raptor_a_twisters_attack_on_a_peacekeeper_follows_it() {
     let mut app = factory_game(1000, 0);
-    let raptor = spawn(&mut app, RAPTOR, Some(P1), Vec2::new(1440.0, 1100.0));
+    let raptor = spawn(&mut app, RAPTOR, Some(P1), Vec2::new(1460.0, 1100.0));
     select_units(&mut app, &[TWISTER_ID, raptor]);
     tap(&mut app, &[], KeyA);
     assert_eq!(interface(&app), InterfaceState::awaiting(PanelCommand::Attack));

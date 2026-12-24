@@ -98,31 +98,31 @@ fn a_recruit_s_stats_at_explicit_levels() {
     let l2 = levels(Level::L2, Level::L2);
     assert_eq!(
         stats(RecruitKind::Plain, l2),
-        (45.0, 3.0, (24, 4), per_sec(64.0)),
+        (45.0, 3.0, (24, 4), per_sec(144.0)),
         "nothing without an Augmentation"
     );
     assert_eq!(
         stats(RecruitKind::Constitution, l2),
-        (105.0, 9.0, (44, 7), per_sec(35.2))
+        (105.0, 9.0, (44, 7), per_sec(79.2))
     );
-    assert_eq!(stats(RecruitKind::Metabolism, l2), (15.0, 0.0, (13, 2), per_sec(121.6)));
+    assert_eq!(stats(RecruitKind::Metabolism, l2), (15.0, 0.0, (13, 2), per_sec(273.6)));
     assert_eq!(
         stats(RecruitKind::Both, Levels::NONE),
-        (55.0, 4.0, (21, 4), per_sec(73.6))
+        (55.0, 4.0, (21, 4), per_sec(165.6))
     );
     let l1 = levels(Level::L1, Level::L1);
     assert_eq!(
         stats(RecruitKind::Constitution, l1),
-        (85.0, 7.0, (34, 6), per_sec(44.8))
+        (85.0, 7.0, (34, 6), per_sec(100.8))
     );
-    assert_eq!(stats(RecruitKind::Metabolism, l1), (25.0, 1.0, (15, 3), per_sec(102.4)));
+    assert_eq!(stats(RecruitKind::Metabolism, l1), (25.0, 1.0, (15, 3), per_sec(230.4)));
     let l3 = levels(Level::L3, Level::L3);
-    assert_eq!(stats(RecruitKind::Metabolism, l3), (5.0, -1.0, (11, 2), per_sec(140.8)));
+    assert_eq!(stats(RecruitKind::Metabolism, l3), (5.0, -1.0, (11, 2), per_sec(316.8)));
     assert_eq!(
         stats(RecruitKind::Constitution, l3),
-        (125.0, 11.0, (60, 10), per_sec(25.6))
+        (125.0, 11.0, (60, 10), per_sec(57.6))
     );
-    assert_eq!(stats(RecruitKind::Both, l3), (85.0, 7.0, (15, 3), per_sec(102.4)));
+    assert_eq!(stats(RecruitKind::Both, l3), (85.0, 7.0, (15, 3), per_sec(230.4)));
 }
 
 /// A weapon's attack cycle: Aim + Firing + Cooldown + Reload, frames.

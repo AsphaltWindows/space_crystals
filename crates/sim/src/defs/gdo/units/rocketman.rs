@@ -37,7 +37,7 @@ pub(crate) const ROCKETMAN: ObjectDef = ObjectDef {
         // Movement as the Peacekeeper, but slower (heavier kit): UnitBaseAttributes[LightInfantry] (StrideMovement,
         // infinite acceleration and deceleration, RuggedTerrainDefenseBonus 50%).
         movement: MovementAttrs::Stride {
-            max_speed: per_sec(48.0),
+            max_speed: per_sec(128.0),
             turn_rate: per_sec(8.0 * PI),
             stride_cycle: DEFAULT_STRIDE_CYCLE,
             stride_pattern: DEFAULT_STRIDE_PATTERN,
@@ -108,7 +108,7 @@ mod tests {
             ),
             "as the Peacekeeper"
         );
-        assert_eq!(unit.movement.max_speed(), 1.5, "heavier kit");
+        assert_eq!(unit.movement.max_speed(), 4.0, "heavier kit");
         assert_eq!(unit.unit_control_cost, Some(1));
         let attack = unit.attack.unwrap();
         assert_eq!(

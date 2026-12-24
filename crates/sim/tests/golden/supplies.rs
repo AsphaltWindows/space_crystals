@@ -128,8 +128,9 @@ fn home(sim: &Sim, n: ObjectId, tower: ObjectId) {
 /// its chopper comes with it, down on it and attached. Tower A is scheduled on the far station and trains a second
 /// chopper; its chopper waits on it, takes off in time to touch down on the station in the tick after each delivery
 /// came, takes the 4 and drops them off at home. The second chopper attaches to Tower B at [`ATTACH`] (a right-click
-/// there, carrying nothing), which is scheduled on the near station: it flies there at once for the 2 the Agent hasn't
-/// claimed, and for the next delivery once the station has been empty for its interval, waiting over it for the
+/// there, carrying nothing), which is scheduled on the near station: it flies there at once for the 1 the Agent hasn't
+/// claimed (the Agent, at 192 su/s, delivers 1 every 524 ticks from tick 432, and has 3 of the station's 4 by tick
+/// 1480), and for the next delivery once the station has been empty for its interval, waiting over it for the
 /// delivery, of which the Agent claims 1. At [`OPERATOR_AT`] the Barracks trains a Drone Operator with a Supply the
 /// runs brought.
 pub(crate) fn gdo_supplies() -> Game {
@@ -199,7 +200,7 @@ pub(crate) fn gdo_supplies() -> Game {
                 assert_eq!(bank(sim), (2775, 0), "the chopper came free");
             }
             if tick == OPERATOR_AT - 1 {
-                assert_eq!(bank(sim).1, 6, "the first two runs' Supplies");
+                assert_eq!(bank(sim).1, 5, "the first two runs' Supplies");
             }
             SEEN.with_borrow_mut(|seen| {
                 for e in sim.events() {
@@ -252,13 +253,13 @@ pub(crate) fn gdo_supplies() -> Game {
                 // The deliveries: the far station's every 1920 frames from the start, the near one's 1600 frames after
                 // the second chopper emptied it.
                 let (far_every, near_every) = (secs(60.0), secs(50.0));
-                let emptied = 1625;
+                let emptied = 1619;
                 let arrivals = [(far_every, FAR), (emptied + near_every - 1, NEAR), (2 * far_every, FAR)];
                 assert_eq!(seen.arrivals, arrivals);
-                // Each load is taken in the tick after its delivery came, bar the second chopper's first (the 2
-                // already there, the Agent having claimed none of them).
+                // Each load is taken in the tick after its delivery came, bar the second chopper's first (the 1
+                // already there: the Agent's three trips, 432, 956 and 1480, took 3 of the station's 4).
                 let loads = [
-                    (emptied, SECOND, 2),
+                    (emptied, SECOND, 1),
                     (far_every + 1, FIRST, 4),
                     (emptied + near_every, SECOND, 3),
                     (2 * far_every + 1, FIRST, 4),
@@ -267,15 +268,15 @@ pub(crate) fn gdo_supplies() -> Game {
                 // Each delivery taken in the tick after it came, the landing on the station begun 32 frames before
                 // the touch-down; the second chopper's first landing there in the run it began at once.
                 let landings = [
-                    (1161, SECOND, TOWER_B),
-                    (1593, SECOND, NEAR),
+                    (1158, SECOND, TOWER_B),
+                    (1587, SECOND, NEAR),
                     (1889, FIRST, FAR),
-                    (2042, SECOND, TOWER_B),
-                    (2499, FIRST, TOWER_A),
-                    (3193, SECOND, NEAR),
-                    (3642, SECOND, TOWER_B),
+                    (2034, SECOND, TOWER_B),
+                    (2496, FIRST, TOWER_A),
+                    (3187, SECOND, NEAR),
+                    (3634, SECOND, TOWER_B),
                     (3809, FIRST, FAR),
-                    (4418, FIRST, TOWER_A),
+                    (4416, FIRST, TOWER_A),
                 ];
                 assert_eq!(seen.landings, landings);
                 for &(tick, chopper, at) in &seen.landings {
@@ -287,17 +288,18 @@ pub(crate) fn gdo_supplies() -> Game {
                     assert!(down || took, "the landing in tick {tick}: down 32 frames on");
                 }
                 let paid = [
-                    (666, AGENT, TUNNEL, 1),
-                    (1520, AGENT, TUNNEL, 1),
-                    (2074, SECOND, TOWER_B, 2),
-                    (2531, FIRST, TOWER_A, 4),
-                    (3674, SECOND, TOWER_B, 3),
-                    (3747, AGENT, TUNNEL, 1),
-                    (4450, FIRST, TOWER_A, 4),
+                    (432, AGENT, TUNNEL, 1),
+                    (956, AGENT, TUNNEL, 1),
+                    (1480, AGENT, TUNNEL, 1),
+                    (2066, SECOND, TOWER_B, 1),
+                    (2528, FIRST, TOWER_A, 4),
+                    (3576, AGENT, TUNNEL, 1),
+                    (3666, SECOND, TOWER_B, 3),
+                    (4448, FIRST, TOWER_A, 4),
                 ];
                 assert_eq!(seen.paid, paid);
             });
-            assert_eq!(bank(sim), (2575, 12), "1 − 1 + 2 + 4 − 1 + 3 + 4");
+            assert_eq!(bank(sim), (2575, 11), "1 − 1 + 1 + 4 − 1 + 3 + 4");
             home(sim, FIRST, TOWER_A);
             // The second chopper on its way to the near station's next delivery, still attached to Tower B.
             let second = sim.object(SECOND).expect("the second chopper");

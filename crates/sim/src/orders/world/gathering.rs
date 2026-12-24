@@ -399,7 +399,7 @@ impl World<'_> {
         let Some(grid) = grid else {
             return true;
         };
-        let Some(component) = grid.component(grid.tile_of(unit.pos)) else {
+        let Some(component) = crate::nav::start_component(grid, unit.pos) else {
             return true;
         };
         // The footprint's tiles, `x0..=x1` and `y0..=y1`, and the anchor tiles of the unit's blocks of `size` tiles

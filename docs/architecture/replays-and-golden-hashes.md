@@ -93,7 +93,7 @@ as its error.
   in the last 9) and it is not defeated. Its commands are recorded like the others', so the file plays back without the
   script; as they follow the game, they are compared after the checkpoints, not as its definition. The Colonists' games
   play `dev_skirmish` with player 1 as the Colonists, by `testing::colonists::skirmish`: in `colonists_opening` (to
-  1:50) player 1 gathers, trains Drones, deploys, warps in a Bio Portal on its first Beacon, trains two Sabre
+  2:08) player 1 gathers, trains Drones, deploys, warps in a Bio Portal on its first Beacon, trains two Sabre
   Legionnaires and converts the first; in `colonists_vs_gdo` (to 3:00) it trains eight Sabres and converts each to a
   Rifle Legionnaire to wait east of the Bio Portal, while player 2 plays `gdo_opening`'s Barracks line and sends its ten
   Peacekeepers to player 1's field in two waves of AttackMove: the Colonists' Shields take hits and units die on both
@@ -126,7 +126,7 @@ as its error.
   play `dev_skirmish` with player 1 as the Syndicate, by `testing::syndicate::skirmish`: in `syndicate_opening` (to
   2:15) its Agents gather the patch 3 GU from the crystal hatch, the Hideout, rallied on it, trains four more, the third
   of them builds a second Tunnel with the starting Supply, is ejected by it and gathers Supplies, and the first Tunnel
-  expands an Optics Lab; in `syndicate_vs_gdo` (to 4:20.9, where it ends) six Guards follow behind the Optics Lab, the
+  expands an Optics Lab; in `syndicate_vs_gdo` (to 3:19.6, where it ends) six Guards follow behind the Optics Lab, the
   Hideout's rally point cleared so that they stay in the Tunnel Network, four of them ejected by the second Tunnel to
   hold the top of the plateau's west ramp, while player 2 plays the same Barracks line with sixteen Peacekeepers, sent
   in waves of six to the Syndicate's Tunnel nearest them: Guards and Peacekeepers die, the second Tunnel falls, then the
@@ -135,20 +135,21 @@ as its error.
   every step, and player 1's Supplies too (`testing::syndicate::SupplyBooks`). The Cults' games play `dev_skirmish` with
   player 1 as the Cults, by `testing::cults::skirmish`: in `cults_opening` (to 2:45) its Recruits are dealt to the
   field, and the line builds a second Storage, a second Hall east of the hill (100% Effectiveness) and an Armory, and
-  trains four Militants; in `cults_vs_syndicate` (to 3:16.4, where it ends) it builds the Armory first, then a
+  trains four Militants; in `cults_vs_syndicate` (to 3:02.1, where it ends) it builds the Armory first, then a
   Gunworks,
   and trains eight Militants and three Gunners (first step) of the Recruits it has no seat for, which attack-move in a
   wave to player 2's Tunnel, while player 2 plays the Syndicate: two Agents, an Optics Lab, a Laser Turret from the
-  Tunnel's ExpandMenu and four Guards at its patch. The turret kills six Militants and a Gunner and stands when the
-  Tunnel falls, which defeats player 2. Both players' books balance every step, player 2's Supplies too. In
+  Tunnel's ExpandMenu and four Guards at its patch. The Syndicate's units and turret kill the eight Militants and two
+  Gunners, and the Tunnel falls, which defeats player 2. Both players' books balance every step, player 2's Supplies
+  too. In
   `cults_garrison` (to 0:40, on a test map) three Militants and a Gunner go into a Garrison through its door, and four
   Agents and two Grenadiers attack-move onto it: the four fire from the footprint, farther than either, and kill an
   Agent; the Grenadiers' blasts land on it and hurt no one inside (`during`, every tick); one brings it down, and the
-  four come out alive and unhurt and kill the rest (a Storage keeps player 1 in the game). In `cults_altar` (to
-  1:01.4, on
+  four come out alive and unhurt and kill the other two Agents, then fall to the Grenadiers' blasts, which land on
+  all four together where the Garrison stood (a Storage keeps player 1 in the game). In `cults_altar` (to 1:03.0, on
   a test map, debug commands on for the Cults' 100 Space Crystals) three Militants go into an Altar, which queues one
   order of each type: they come out in ticks 295, 391 and 583 with MaxHP 65, 35 and 55 at full HP (`during`), and the
-  Agents, attack-moving onto them from 0:47.5 on, fall by 1:01 (tick 1957) while the Militants stand. In
+  Agents, attack-moving onto them from 0:47.5 on, outlast all three Militants (the last falls in tick 2011). In
   `cults_temple`
   (to 0:28.1, on a test map, debug commands on for the research's 100 Space
   Crystals) six Recruits staff a Temple, which queues Enhanced Constitution Level 1 at tick 160 and completes it 320
@@ -169,7 +170,7 @@ as its error.
   sends its north and east illusions into two Syndicate Guards' fire, which kills them before the second cast, each
   hit on
   an illusion twice a Guard's (`during`); back to 50 energy, the Disciple casts again at 3220, which removes the two
-  left (no death) and makes four more, walks into the Guards' fire and dies at 3487, its new illusions removed with
+  left (no death) and makes four more, walks into the Guards' fire and dies at 3382, its new illusions removed with
   it.
   In `cults_shrine` (to 1:28, on a test map) eight Recruits go into a Shrine at tick 1 and charge it 2 energy a second
   once all are in; three Agents attack-move onto three Militants at tick 1040, and the middle ones of both sides fall
@@ -212,9 +213,8 @@ as its error.
   the tick after the second launch it is sent back to the rally point and drives off while the missile flies, which then
   brings the Deployment Center down; every hit of the game is the Hand of Heaven's on it. In `cults_prayer_mobile` (to
   1:54, on an open test map) a Prayer-mobile casts Inspire at tick 1601, its 75 energy reached, by four Recruits as
-  they
-  set off for player 2's Temple: they walk 2.5 su a tick and punch it every 19 ticks while it lasts (10 s); another
-  casts Suppress at tick 3201 over a fight between three of player 1's Militants and six
+  they set off for player 2's Temple: they walk 5.625 su a tick and punch it every 19 ticks while it lasts (10 s);
+  another casts Suppress at tick 3201 over a fight between three of player 1's Militants and six
   of player 2's Recruits charging them: the Militants and the Recruits in its arc, of both players, land no hit from 4
   ticks after the cast (a punch already under way, `BLOW`) to the end of its 4 s, and fight on after. In
   `syndicate_vehicles` (to 1:40.3, on an open test map, debug commands on for player 1's Tier 2 and its 625 Space
@@ -275,13 +275,13 @@ as its error.
   slowed; B drives into the Tunnel laying, its Sludge switched off as it goes in, and A after it, slowed by B's trail;
   the Vault refills both tanks at once, 10 a second, until both are full (`during`: every new patch at its layer's
   trail
-  point, none on the ground past 10 s). In `syndicate_transport` (to 1:37.6, on an open test map, debug commands for
+  point, none on the ground past 10 s). In `syndicate_transport` (to 1:36.8, on an open test map, debug commands for
   player 1's Tier 2 and its 200 Space Crystals, auto-targeting off) a finished Vehicle Assembly trains a Subterranean
   Transport behind a finished Forge, inside the network in tick 801; ejected, it takes four Guards aboard one by one,
   drives through a line of three of the GDO's Peacekeepers on Hold, crushing each, and its Unload All, queued after the
   move, puts the four out round it in one tick; two board it again, it drives into the Tunnel with them (`during`: the
   EjectMenu lists it alone) and is ejected again, loaded, once its transit delay is over; six Peacekeepers kill it in
-  tick 2799, and its two passengers die with it, in its tick, where it was (`expect`: player 1's Tunnel Space in use 4,
+  tick 2773, and its two passengers die with it, in its tick, where it was (`expect`: player 1's Tunnel Space in use 4,
   then 7 from the Train on, then 2, the two Guards left). In `gdo_airlift` (to 1:21, on an open test map, auto-targeting
   off) four of the GDO's Peacekeepers sent onto a hovering Supply Chopper make it land where it hovers (tick 34), board
   in ticks 35 and 37 and see it take off by itself in tick 37; an Unload All at a point across the map (tick 800) flies

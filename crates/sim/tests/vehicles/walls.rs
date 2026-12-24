@@ -7,8 +7,9 @@ use sc_sim::DebugCommand;
 use super::*;
 
 /// The fastest a unit pressed against a wall moves in a tick: from rest, one tick's acceleration, and what it backs
-/// off by as it turns, its corners' sweep (`movement/collide/turn.rs`, `World::back_off`).
-const CREEP: f32 = CREEP_STEP + CREEP_STEP / RADIUS * 35.0;
+/// off by as it turns, its corners' sweep (`movement/collide/turn.rs`, `World::back_off`), the Seeker's half diagonal
+/// (53.3 su) rounded up.
+const CREEP: f32 = CREEP_STEP + CREEP_STEP / RADIUS * 54.0;
 /// The un-sticking creep's step (`systems/units.md > UnitCollision > Collision Response (Un-sticking)`): a frame's
 /// acceleration at the design's 16 frames a second, so as fast a second at any rate (as `movement_drag/terrain.rs`).
 const CREEP_STEP: f32 = ACCEL * sc_sim::units::TICKS_PER_SECOND as f32 / 16.0;
@@ -22,7 +23,7 @@ fn nose_first_against_a_wall_a_seeker_scrapes_round_and_drives_off() {
     // A wall of Mountain at column 8: x from 512 su.
     let row = format!("{}M{}", ".".repeat(8), ".".repeat(3));
     let map = vec![row; 12].join("\n");
-    let nose_on_wall = Vec2::new(512.0 - 28.0, centre(0, 4).y);
+    let nose_on_wall = Vec2::new(512.0 - SEEKER_HALF.x, centre(0, 4).y);
     let mut t = ScenarioBuilder::new(&map)
         .spawn(SEEKER, Some(P1), SpawnAt::Point(nose_on_wall))
         .start();
@@ -71,7 +72,7 @@ fn pressed_against_a_wall_at_an_angle_a_seeker_scrapes_along_it_and_gets_free() 
     assert_eq!(t.mover(1).momentum, Vec2::ZERO);
     let angle = facing(&t, 1);
     // Its lowest point, its front right corner.
-    let below = 28.0 * math::sin(angle) + 20.0 * math::cos(angle);
+    let below = SEEKER_HALF.x * math::sin(angle) + SEEKER_HALF.y * math::cos(angle);
     let at = Vec2::new(400.0, 576.0 - below - 0.5);
     let tick = t.sim().tick() + 1;
     t.debug_at(
@@ -83,7 +84,8 @@ fn pressed_against_a_wall_at_an_angle_a_seeker_scrapes_along_it_and_gets_free() 
     )
     .step();
     assert_eq!(t.pos(1), at);
-    let goal = Vec2::new(1500.0, 576.0 - 30.0);
+    // Its side 10 su clear of the wall, facing east.
+    let goal = Vec2::new(1500.0, 576.0 - SEEKER_HALF.y - 10.0);
     move_to(&mut t, tick + 1, &[1], goal);
     let mut pressed = Vec::new();
     let mut fastest: f32 = 0.0;
@@ -107,7 +109,10 @@ fn pressed_against_a_wall_at_an_angle_a_seeker_scrapes_along_it_and_gets_free() 
         assert!(tick < 1200, "{:?}\n{}", t.mover(1), t.ascii(None));
     }
     assert_eq!(t.status(1), MoveStatus::Arrived, "{}", t.ascii(None));
-    assert!(pressed.len() > 20, "pressed for {} ticks", pressed.len());
+    // Each tick's creep, its length c, turns it c ÷ 72 (its turn radius), which lifts its front right corner by
+    // (44 cos θ − 30 sin θ) × c ÷ 72 while the creep lowers it by c sin θ: it runs free once tan θ < 44 ÷ (72 + 30), at
+    // 0.41 rad, some 9 ticks on from the 0.47 it meets the wall at, a tick's turn 0.0078 rad.
+    assert!(pressed.len() >= 8, "pressed for {} ticks", pressed.len());
     assert!(pressed[0] > 0.3, "at an angle: {pressed:?}");
     assert!(fastest >= TOP - 0.01, "then free at full speed: {fastest}");
 }

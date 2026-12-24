@@ -48,7 +48,9 @@ fn infantry_board_it_from_any_side() {
     assert!(units.iter().all(|&unit| t.sim().object(unit).is_none()), "off the map");
 }
 
-/// They board while it drives: it is sent east, and the riders catch it up from behind and from its side.
+/// They board while it drives: it is sent east, and the riders catch it up from behind and from its side. It gathers
+/// speed from rest at 0.075 su a tick², and they walk at 4.5 su a tick: it has driven 10 su as the second boards (a
+/// measure, pinned with 5 su to spare).
 #[test]
 fn infantry_board_it_while_it_drives() {
     let mut t = base().start();
@@ -63,7 +65,7 @@ fn infantry_board_it_while_it_drives() {
     let at = [START + Vec2::new(-90.0, 90.0), START + Vec2::new(60.0, -100.0)];
     let _ = board(&mut t, &[MILITANT, MILITANT], &at);
     step_to(&mut t, 600, "both board", |t| aboard(t, B1).len() == 2);
-    assert!(t.pos(1).x > START.x + 20.0, "it has been driving: {}", t.pos(1));
+    assert!(t.pos(1).x > START.x + 5.0, "it has been driving: {}", t.pos(1));
 }
 
 /// A P2 Recruit holding position at `offset` from `centre`, and P1's spotter 2 grid units beyond it, so that what the

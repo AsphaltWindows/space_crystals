@@ -37,8 +37,8 @@ fn overlaps_a_unit(t: &TestSim, unit: ObjectId) -> bool {
 }
 
 /// The exit spot, for a vehicle too, in the four rotations of the Tunnel (`factions/syndicate/tunnel_menus.md >
-/// EjectMenu`): a Bike ejected comes out facing out of Side A, its 56 × 32 Silhouette turned with it, so 56 su deep out
-/// of the side and 32 su along it, its box against the wall, a sixty-fourth of a su clear of the footprint, on the exit
+/// EjectMenu`): a Bike ejected comes out facing out of Side A, its 72 × 36 box turned with it, so 72 su deep out
+/// of the side and 36 su along it, its box against the wall, a sixty-fourth of a su clear of the footprint, on the exit
 /// path's spot. It then drives straight out, never turning, to its stop point 1 grid unit and 3 more out, clear of the
 /// exit path (`factions/syndicate/tunnels.md > Tunnel Structure Sides > Side A`).
 #[test]
@@ -67,7 +67,7 @@ fn a_bike_comes_out_of_side_a_facing_out_whichever_way_the_tunnel_faces() {
         let (deep, across) = (half.dot(along), half.dot(Vec2::ONE - along));
         assert!(
             (deep - BIKE_LENGTH / 2.0).abs() < 1e-3 && (across - BIKE_WIDTH / 2.0).abs() < 1e-3,
-            "{rotation:?}: 56 su out of the side, 32 along it: {half}"
+            "{rotation:?}: 72 su out of the side, 36 along it: {half}"
         );
         let footprint = Shape::footprint(object(&t, T1).placement.as_ref().expect("placed"));
         assert!(
@@ -256,7 +256,7 @@ fn five_bikes_ejected_with_no_order_drive_clear_of_the_exit_path() {
 
 /// Tier and transit (`factions/syndicate/tunnels.md > Tunnel Network`), the way in being a walk to the structure's
 /// entrance side (`systems/controls/commands.md > Enter`): a Bike north of the Tier 2 Tunnel, ordered in, drives into
-/// the entry path, its box turned with it (56 su deep against the north-facing side), and goes into the network; and
+/// the entry path, its box turned with it (72 su deep against the north-facing side), and goes into the network; and
 /// once the transit delay has passed it comes out again.
 #[test]
 fn a_bike_drives_into_a_tier_2_tunnel_through_the_entry_path() {

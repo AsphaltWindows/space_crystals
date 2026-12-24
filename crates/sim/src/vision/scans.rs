@@ -12,7 +12,7 @@
 //!   long as its tiles are stamped (`factions/gdo/structures/radar_station.md`): an object hidden from the player
 //!   (`super::hidden`, an enemy's mine or underground expansion) is revealed inside its circle.
 //! - **Ticks**: a scan cast in tick `t` (the commands phase) is stamped in phase 5f of `t`, so its tiles are Visible at
-//!   the end of ticks `t` to `t + duration − 1`, the 128 ticks of "8 seconds". Phase 5f of `t + duration` takes it
+//!   the end of ticks `t` to `t + duration − 1`, the 256 ticks of "8 seconds". Phase 5f of `t + duration` takes it
 //!   away, and its tiles that no other source sees linger for the fog delay (`super::linger`), then turn Explored.
 //! - **Cost**: a scan is stamped once, as it starts, and taken away once, as it ends, each from a queue in the order
 //!   the scans end ([`Scans::active`]), never a look at the map or at every scan in a tick.

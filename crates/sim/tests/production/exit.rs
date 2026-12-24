@@ -46,8 +46,9 @@ fn five_units_appear_half_inside_the_exit_side_and_walk_out() {
         "the doorway is free again long before the next unit: production never pauses"
     );
     // 12 su out in strides from a standing start (`systems/units.md > StrideMovement`), the later ones already towards
-    // the rally point: clear of the footprint in the fourth tick after it appears.
-    assert_eq!(left_after, [4; 5]);
+    // the rally point: the Peacekeeper's MaxSpeed is 144 su/s, 4.5 su a tick, and a stride's first four steps are
+    // 1.6 times that, 7.2 su: 7.2 then 14.4, clear of the footprint in the second tick after it appears.
+    assert_eq!(left_after, [2; 5]);
     for (_, unit) in made {
         assert_eq!(t.status(unit.0), MoveStatus::Arrived, "#{}", unit.0);
         assert!(
@@ -319,7 +320,8 @@ fn a_unit_that_is_out_cannot_go_back_in() {
 }
 
 /// [`base`] with six of player 2's Peacekeepers south of the Barracks (3 to 8), in range of its wall, which take an
-/// Attack on it in tick 100, so that it outlives the 224 frames of a Peacekeeper in production and destroy it in combat.
+/// Attack on it in tick 100, so that it outlives the 224 frames of a Peacekeeper in production and destroy it in
+/// combat.
 /// Auto-targeting is off: nothing else fights.
 fn under_fire() -> TestSim {
     let mut builder = base();

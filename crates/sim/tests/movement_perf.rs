@@ -16,7 +16,10 @@ use std::time::Duration;
 
 use sc_sim::defs::PatchKind;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
-use sc_sim::{Ability, DebugCommand, MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, Rng, Target, Tick, Vec2};
+use sc_sim::{
+    Ability, DebugCommand, MOVEMENT_MODELS, MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, Rng, Target, Tick,
+    Vec2,
+};
 
 const SIDE: usize = 256;
 const UNITS: u32 = 500;
@@ -202,12 +205,33 @@ fn measure(t: &mut TestSim, mut before: impl FnMut(&mut TestSim)) {
     let (mut total, mut worst, mut ticks) = (Duration::ZERO, Duration::ZERO, 0_u32);
     let (mut sweeps, mut pairs, mut steered, mut searches) = (0_u64, 0_u64, 0_u64, 0_u32);
     let mut worst_expansions = 0;
+    // The deviation re-paths for being too far off and for a cut line, and the rejoins, by movement model.
+    let [mut far, mut cut, mut rejoins] = [[0_u64; MOVEMENT_MODELS.len()]; 3];
+    // The turns of wheeled and tracked units given waypoints along their arc at a corner where they first tried, later
+    // along the leg, none for a blocked arc, onto a leg handed them and onto a leg their steering cut short
+    // (`movement::turns`), by movement model.
+    let [mut begun, mut later, mut blocked, mut onto, mut onto_cut] = [[0_u64; MOVEMENT_MODELS.len()]; 5];
     while ticks < 4000 {
         before(t);
         let ((), took) = timed(|| {
             t.step();
         });
         let moves = t.sim().move_counters();
+        let deviations = moves.deviations;
+        for (totals, counts) in [
+            (&mut far, deviations.repaths_far),
+            (&mut cut, deviations.repaths_line_cut),
+            (&mut rejoins, deviations.rejoins),
+            (&mut begun, moves.turn_waypoints.begun),
+            (&mut later, moves.turn_waypoints.later),
+            (&mut blocked, moves.turn_waypoints.blocked),
+            (&mut onto, moves.turn_waypoints.first),
+            (&mut onto_cut, moves.turn_waypoints.cut),
+        ] {
+            for (total, n) in totals.iter_mut().zip(counts) {
+                *total += u64::from(n);
+            }
+        }
         // `movement_collision/` asserts the same bounds in the normal test run.
         assert!(moves.unit_sweeps <= 8 * moves.steered && moves.tile_sweeps <= 8 * moves.steered);
         assert!(moves.pair_tests <= 24 * moves.unit_sweeps);
@@ -236,6 +260,15 @@ fn measure(t: &mut TestSim, mut before: impl FnMut(&mut TestSim)) {
         "per moving unit and tick: {:.2} sweeps, {:.2} box tests; {searches} repath searches, worst tick {worst_expansions} expansions",
         per(sweeps),
         per(pairs)
+    );
+    println!(
+        "deviation re-paths by movement model {MOVEMENT_MODELS:?}: beyond 1 grid unit {far:?}, no line {cut:?}; \
+         rejoins {rejoins:?}; beside {searches} repath searches"
+    );
+    println!(
+        "turns given waypoints by movement model {MOVEMENT_MODELS:?}: at corners where first tried {begun:?}, later \
+         along the leg {later:?}, blocked {blocked:?}; onto a leg handed them {onto:?}, onto a leg their steering cut \
+         short {onto_cut:?}"
     );
     println!("targets (docs/movement.md > 5.8, release): movement <= 1 ms, whole tick <= 10 ms worst");
     let moving = t.sim().objects().filter_map(|o| o.mover.as_ref());

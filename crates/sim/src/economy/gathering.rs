@@ -29,10 +29,10 @@
 //!   a GDO plate stays (`factions/gdo/economy.md > ExtractionPlate`); for workers it is gone already.
 //!
 //! **Trip times with DragMovement** (pinned by `tests/gathering/`): with the patch 2 grid units from the Egress Node,
-//! edge to edge, one Drone alone delivers a load every **73 ticks** (4.56 s) with its numbers of 31 of mining after the
-//! tick it begins, 2 of unloading and two legs of 20 ticks each. A leg is about 85 su and not the 128 of the 2 grid
+//! edge to edge, one Drone alone delivers a load every **132 ticks** (4.125 s) with its numbers of 64 of mining, 4 of
+//! unloading and two legs of 32 ticks each. A leg is about 85 su and not the 128 of the 2 grid
 //! units: the Drone's own 36 su come off, and it begins its work when it comes within reach, 8 su short, while it
-//! brakes off the last of its speed. It never reaches its top speed on a leg (it peaks near 7 su a tick). That is 1.75
+//! brakes off the last of its speed. It never reaches its top speed on a leg. That is 1.94
 //! Space Crystals per second for one Drone; the design's table has 1.5 for each of the four starting Drones (6.1 in
 //! all).
 //!

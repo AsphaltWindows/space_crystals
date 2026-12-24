@@ -30,6 +30,7 @@ fn body(id: u32, owner: Option<PlayerId>, pos: Vec2, half: Vec2, facing: Option<
         yields: false,
         gathers: false,
         leads: true,
+        leg_began: None,
         moved: 0,
         crushes: false,
         crushable: false,

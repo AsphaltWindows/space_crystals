@@ -106,6 +106,19 @@ impl MovementAttrs {
         }
     }
 
+    /// The distance a whole cycle of a StrideMovement unit's stride covers, space units: MaxSpeed × StrideCycle
+    /// (`systems/units.md > StrideMovement`); 0 for every other model.
+    pub fn stride_length(&self) -> f32 {
+        match self {
+            MovementAttrs::Stride {
+                max_speed,
+                stride_cycle,
+                ..
+            } => max_speed * (stride_cycle * crate::units::TICKS_PER_SECOND as f32),
+            _ => 0.0,
+        }
+    }
+
     /// How far a tick's step may be off its share of the cycle's distance, space units: a StrideMovement unit's steps
     /// are multiples of [`STRIDE_STEP_GRAIN`] (each end of a step rounded to it); 0 for every other model.
     pub fn stride_grain(&self) -> f32 {

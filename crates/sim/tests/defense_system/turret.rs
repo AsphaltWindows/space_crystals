@@ -84,9 +84,12 @@ fn every_missile_hits_a_circling_sparrow() {
 }
 
 /// The turret hits a running Peacekeeper and never misses: player 2's Peacekeeper 3 runs east, 200 su south of the
-/// turret's centre, across its Range in its full strides (`systems/units.md > StrideMovement`), on a Move, which no
-/// attack stops. The turret fires at it once it sees it in Range, every 48 ticks, and each missile hits it, running,
-/// for 17 (its PointArmor 1): the fifth brings it down (MaxHP 75).
+/// turret's centre, across its Range in its full strides (`systems/units.md > StrideMovement`) at 144 su a second, 4.5
+/// su a tick, on a Move, which no attack stops. The turret fires at it once it sees it in Range, every 48 ticks, and
+/// each missile hits it, running, for 17 (its PointArmor 1). Its Range (6 grid units, edge to edge) holds a unit
+/// 200 su off the turret's centre along a chord of about 770 su, 171 ticks at 4.5 su a tick: that is a measure of the
+/// pass (the launches in ticks 68, 116, 164 and 212, aiming after the turret sees it), four hits, and the Peacekeeper,
+/// of MaxHP 75, leaves with 7.
 #[test]
 fn every_missile_hits_a_running_peacekeeper() {
     let mut t = field()
@@ -99,33 +102,29 @@ fn every_missile_hits_a_running_peacekeeper() {
         &[3],
         OrderKind::Move(Target::Point(Vec2::new(2400.0, 872.0))),
     );
-    let mut flying = 0;
     let mut running_at_hits = Vec::new();
-    while died(&t, 3).is_none() {
-        assert!(t.sim().tick() < TICKS_PER_SECOND * 30, "down in 30 seconds");
+    let mut gone = None;
+    while t.sim().tick() < TICKS_PER_SECOND * 30 {
         let before = hits_by(&t, 1).len();
         t.step();
-        match t.sim().object(id(3)) {
-            Some(pk) => {
-                if hits_by(&t, 1).len() > before {
-                    running_at_hits.push(pk.pos.distance(pk.prev_pos));
-                }
-            }
-            None => flying = in_flight(&t, 1),
+        let pk = t.sim().object(id(3)).expect("a Peacekeeper outruns the turret");
+        if hits_by(&t, 1).len() > before {
+            running_at_hits.push(pk.pos.distance(pk.prev_pos));
+        }
+        if pk.pos.distance(Vec2::new(672.0, 672.0)) > 1000.0 && in_flight(&t, 1) == 0 {
+            gone = Some(t.sim().tick());
+            break;
         }
     }
-    let hits = never_missed(&t, 1, 3, flying);
-    assert_eq!(hits.len(), 5, "{hits:?}");
+    assert!(gone.is_some(), "it ran out of the turret's reach in 30 seconds");
+    let hits = never_missed(&t, 1, 3, 0);
+    assert_eq!(hits.len(), 4, "{hits:?}");
     assert!(hits.iter().all(|&(.., damage)| damage == 17.0), "{hits:?}");
-    assert_eq!(running_at_hits.len(), 4, "the fifth brought it down");
-    assert!(
-        running_at_hits
-            .iter()
-            .all(|step| [3.203125, 3.1953125, 0.8046875, 0.796875].contains(step)),
-        "{running_at_hits:?}"
-    );
+    assert!(running_at_hits.iter().all(|&step| step > 0.0), "{running_at_hits:?}");
     let launched: Vec<Tick> = launches(&t, 1).iter().map(|&(tick, ..)| tick).collect();
-    assert!(launched.windows(2).all(|w| w[1] - w[0] == 48), "{launched:?}");
+    assert_eq!(launched, [68, 116, 164, 212], "every 48 ticks while it is in Range");
+    let left = t.sim().object(id(3)).and_then(|pk| pk.hp);
+    assert_eq!(left, Some(75.0 - 4.0 * 17.0), "it survived the pass");
 }
 
 /// It fires from its first tick (GDO buildings are placed complete): player 2's Peacekeeper

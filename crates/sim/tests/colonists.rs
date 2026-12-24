@@ -288,11 +288,13 @@ fn a_rifle_legionnaire_fires_at_four_grid_units_with_the_elevation_modifier() {
     assert!(!attacks(RIFLE, 400.0, 400.0 - 200.0 - 12.0).is_empty(), "level, 200 su");
 }
 
-/// `factions/colonists/units/drone.md`: it moves by DragMovement (`tests/movement_drag/` has the model's own tests).
-/// From rest it gains 0.3 space units/frame in its first frame and approaches its equilibrium speed, 8 space
-/// units/frame, without ever passing it; a Peacekeeper moves 2 from its first frame.
+/// `factions/colonists/units/drone.md > UnitBaseAttributes[HoverVehicle]`: it moves by DragMovement (`movement::drag`'s
+/// own tests have the model). A tick keeps `keep = √0.85` of its speed (the design's drag of 0.15 a frame at 16 frames
+/// a second, as many seconds) and thrusts `(0.3375 + 0.1125) × (1 − keep) / 0.075 = 0.4683` su: the speed after `n`
+/// ticks from rest is `6 × (1 − keepⁿ)`, which is 0.4683, 0.9, 1.298, 1.665 su for the first four, and it
+/// approaches the equilibrium of 6 su a tick (192 su a second) without passing it.
 #[test]
-fn a_drone_accelerates_to_four_space_units_a_frame() {
+fn a_drone_accelerates_to_six_space_units_a_tick() {
     let mut t = ScenarioBuilder::new(&flat(24, 5))
         .spawn(ObjectKind::Drone, Some(P1), SpawnAt::Point(centre(1, 2))) // 1: (96, 160), facing east
         .start();
@@ -308,12 +310,11 @@ fn a_drone_accelerates_to_four_space_units_a_frame() {
     }
     assert_eq!(t.status(1), MoveStatus::Arrived);
     assert_eq!(t.pos(1), goal);
-    assert!(
-        (steps[0] - 0.3).abs() < 1e-3 && (steps[1] - 0.5775).abs() < 1e-3,
-        "{steps:?}"
-    );
+    for (got, want) in steps.iter().zip([0.468273, 0.9, 1.298032, 1.665]) {
+        assert!((got - want).abs() < 1e-3, "{steps:?}");
+    }
     let fastest = steps.iter().copied().fold(0.0, f32::max);
-    assert!((3.96..=4.0).contains(&fastest), "{fastest}");
+    assert!((5.94..=6.0).contains(&fastest), "{fastest}");
 }
 
 /// `systems/units.md > UnitCollision > Ground Collision`: a Drone walks around a Robo Portal (4 × 4 tiles) in its way,

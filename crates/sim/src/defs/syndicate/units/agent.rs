@@ -36,7 +36,7 @@ pub(crate) const AGENT: ObjectDef = ObjectDef {
         base: UnitBase::HeavyInfantry,
         // UnitBaseAttributes[HeavyInfantry]
         movement: MovementAttrs::Stride {
-            max_speed: per_sec(96.0),
+            max_speed: per_sec(192.0),
             turn_rate: per_sec(8.0 * PI),
             stride_cycle: DEFAULT_STRIDE_CYCLE,
             stride_pattern: DEFAULT_STRIDE_PATTERN,
@@ -139,7 +139,7 @@ mod tests {
         let unit = agent.unit.as_ref().unwrap();
         assert_eq!(unit.base, UnitBase::HeavyInfantry);
         let movement = MovementAttrs::Stride {
-            max_speed: 3.0,
+            max_speed: 6.0,
             turn_rate: PI / 4.0,
             stride_cycle: crate::defs::DEFAULT_STRIDE_CYCLE,
             stride_pattern: crate::defs::DEFAULT_STRIDE_PATTERN,

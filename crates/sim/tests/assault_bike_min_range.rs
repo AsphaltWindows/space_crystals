@@ -118,13 +118,14 @@ fn backing_off(t: &TestSim) -> bool {
 }
 
 /// The Bike at (400, 400), facing east, ordered at tick 2 to attack A (id 2), an enemy Drone standing behind it at
-/// (350, 400), inside its MinRange: it backs off from A (`systems/controls/command_behaviors.md > AttackingObject >
-/// Target inside MinRange`), and as it can't turn on the spot it drives straight on, east, in ticks 2 to 21, its turret
-/// locked on A throughout (`systems/controls/commands.md > TurretCommandState > When a lock ends`). Its 40° arc allows
-/// it no shot as it backs off: A stays behind it, and the turret, turning towards A, is held at the arc's edge (20°)
-/// from tick 3, so it fires nothing, though A is clear of MinRange from tick 13 (96 su off). C (id 3), an enemy Drone
-/// walking south from (700, 330) from tick 2, is in the arc (its centre within 20° of the Bike's heading), in reach and
-/// beyond MinRange for most of the back-off to its end, and is never locked.
+/// (340, 400), 6 su clear of its rear, inside its MinRange: it backs off from A
+/// (`systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange`), and as it can't turn on the
+/// spot it drives straight on, east, in ticks 2 to 20, its turret locked on A throughout
+/// (`systems/controls/commands.md > TurretCommandState > When a lock ends`). Its 40° arc allows it no shot as it backs
+/// off: A stays behind it, and the turret, turning towards A, is held at the arc's edge (20°) from tick 3, so it fires
+/// nothing, though A is clear of MinRange from tick 12 (96 su off). C (id 3), an enemy Drone walking south from
+/// (700, 330) from tick 2, is in the arc (its centre within 20° of the Bike's heading), in reach and beyond MinRange
+/// for most of the back-off to its end, and is never locked.
 #[test]
 fn an_assault_bike_backing_off_from_its_attack_s_target_keeps_its_lock_on_it_and_its_arc_allows_it_no_shot() {
     let open = "................................\n".repeat(24);
@@ -132,7 +133,7 @@ fn an_assault_bike_backing_off_from_its_attack_s_target_keeps_its_lock_on_it_and
     let (a, c) = (ObjectId(2), ObjectId(3));
     let mut t = ScenarioBuilder::new(&open).start();
     t.spawn_unit_at(1, ObjectKind::AssaultBike, P1, v(400.0, 400.0))
-        .spawn_unit_at(1, ObjectKind::Drone, P2, v(350.0, 400.0))
+        .spawn_unit_at(1, ObjectKind::Drone, P2, v(340.0, 400.0))
         .spawn_unit_at(1, ObjectKind::Drone, P2, v(700.0, 330.0))
         .order_at(2, P1, &[BIKE], OrderKind::Attack(a), false)
         .order_at(2, P2, &[c], OrderKind::Move(Target::Point(v(700.0, 1400.0))), false)
@@ -176,13 +177,13 @@ fn an_assault_bike_backing_off_from_its_attack_s_target_keeps_its_lock_on_it_and
     }
     assert_eq!(
         backing,
-        (2..=21).collect::<Vec<Tick>>(),
-        "it backs off in ticks 2 to 21"
+        (2..=20).collect::<Vec<Tick>>(),
+        "it backs off in ticks 2 to 20"
     );
-    assert_eq!(clear, Some(13), "A is clear of MinRange from tick 13");
+    assert_eq!(clear, Some(12), "A is clear of MinRange from tick 12");
     let crossed: Vec<Tick> = crossing.into_iter().filter(|tick| backing.contains(tick)).collect();
     assert!(
-        crossed.len() >= 5 && crossed.contains(&21),
+        crossed.len() >= 5 && crossed.contains(&20),
         "C in the arc, in reach and beyond MinRange in the back-off: {crossed:?}"
     );
     let fired = [shots_at(&t, a), shots_at(&t, c)].concat();

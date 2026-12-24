@@ -145,7 +145,7 @@ pub(super) fn stuck(unit: &Unit, attrs: &AttackAttrs, aim: &Shape, world: &World
 pub(super) fn spot(unit: &Unit, attrs: &AttackAttrs, mark: Mark, leash: Leash, world: &World) -> Option<Vec2> {
     let def = unit.unit_def()?;
     let grid = world.plan_grid(unit)?;
-    let home = grid.component(grid.tile_of(unit.pos))?;
+    let home = nav::start_component(grid, unit.pos)?;
     let reachable = |spot: Vec2| grid.component(grid.tile_of(spot)) == Some(home);
     let farther = |aims: &dyn Fn(Vec2) -> bool| far(unit, grid, leash, |spot| reachable(spot) && aims(spot));
     if turns_to_aim(def) {

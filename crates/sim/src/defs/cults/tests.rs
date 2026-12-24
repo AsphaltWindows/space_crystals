@@ -26,8 +26,9 @@ pub(super) fn timings(attack: &AttackAttrs) -> ((u32, u32, u32, u32), u32) {
 }
 
 /// The body the Cults' three infantry units share (`factions/cults/units/recruit.md`,
-/// `factions/cults/units/militant.md`, `factions/cults/units/gunner.md`); returns its AttackAttributes.
-pub(super) fn assert_infantry(kind: ObjectKind) -> AttackAttrs {
+/// `factions/cults/units/militant.md`, `factions/cults/units/gunner.md`), at the MaxSpeed `max_speed` (a tick's);
+/// returns its AttackAttributes.
+pub(super) fn assert_infantry(kind: ObjectKind, max_speed: f32) -> AttackAttrs {
     let def = kind.def();
     assert_eq!(
         (def.kind, def.category, def.faction, def.silhouette()),
@@ -51,7 +52,7 @@ pub(super) fn assert_infantry(kind: ObjectKind) -> AttackAttrs {
     );
     let unit = def.unit.as_ref().unwrap();
     let movement = MovementAttrs::Stride {
-        max_speed: 2.0,
+        max_speed,
         turn_rate: PI / 4.0,
         stride_cycle: crate::defs::DEFAULT_STRIDE_CYCLE,
         stride_pattern: crate::defs::DEFAULT_STRIDE_PATTERN,

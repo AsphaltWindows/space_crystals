@@ -30,7 +30,7 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
         base: UnitBase::LightInfantry,
         // UnitBaseAttributes[LightInfantry]
         movement: MovementAttrs::Stride {
-            max_speed: per_sec(64.0),
+            max_speed: per_sec(144.0),
             turn_rate: per_sec(8.0 * PI),
             stride_cycle: DEFAULT_STRIDE_CYCLE,
             stride_pattern: DEFAULT_STRIDE_PATTERN,
@@ -56,7 +56,7 @@ pub(crate) const RECRUIT: ObjectDef = ObjectDef {
         worker: Some(WorkerDef {
             crystals: LoadDef {
                 carry_capacity: 2,
-                pick_up_ticks: secs(0.5),
+                pick_up_ticks: secs(1.0),
                 drop_off_ticks: secs(0.125),
                 pick_up_reach: 8.0,
                 drop_off_reach: 8.0,
@@ -113,7 +113,7 @@ mod tests {
     /// to it at each return. `> Building`: it builds every Cults building, a group sharing one build.
     #[test]
     fn the_recruit_follows_the_design() {
-        let attack = assert_infantry(ObjectKind::Recruit);
+        let attack = assert_infantry(ObjectKind::Recruit, 4.5);
         assert_eq!(
             attack.attack_type,
             AttackType::FullyConnected(FullyConnectedSubtype::Melee)
@@ -132,7 +132,7 @@ mod tests {
         let worker = def.unit.as_ref().unwrap().worker.expect("a worker");
         let crystals = LoadDef {
             carry_capacity: 2,
-            pick_up_ticks: 16,
+            pick_up_ticks: 32,
             drop_off_ticks: 4,
             pick_up_reach: 8.0,
             drop_off_reach: 8.0,

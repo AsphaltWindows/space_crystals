@@ -27,8 +27,12 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 /// tiles east of it) and two Grenadiers (17, five tiles behind them) of player 2's (ids 6–11), AttackMove onto it. The
 /// four fire from its footprint (`combat::occupants`), 6 grid units off it (their 5, and `> Garrisoning`'s +1 grid unit
 /// of Range), farther than the Grenadiers' 5 (Militants, at 3, would be outranged by them) and the Agents' 2, and kill
-/// an Agent while it stands. The Grenadiers' blasts land on it and hurt no one inside (`> Garrisoning > Protection`);
-/// one brings it down, and the four come out alive and unhurt (`Sim::evacuate`) and kill the rest. Player 1's Storage
+/// two Agents while it stands (ticks 373 and 469). The Grenadiers' blasts land on it and hurt no one inside
+/// (`> Garrisoning > Protection`); one brings it down (tick 538), and the four come out alive and unhurt
+/// (`Sim::evacuate`) and kill the other two Agents (the last in tick 756). The Grenadiers' blasts land on all four
+/// together as they stand where the Garrison was (tick 539), and the four Gunners fall, the last in tick 967, to the
+/// Agents' shots and the Grenadiers' blasts; the Grenadiers stand at the end, hit by the Gunners but not down. Player
+/// 1's Storage
 /// (id 12), in a corner, keeps it in the game once the Garrison is gone.
 pub(crate) fn cults_garrison() -> Game {
     let mut builder =
@@ -85,10 +89,11 @@ pub(crate) fn cults_garrison() -> Game {
         },
         expect: |sim| {
             assert!(sim.object(GARRISON).is_none(), "the Garrison fell");
-            assert!(units_of(sim, P2).is_empty(), "player 2's units are all dead");
+            let left: Vec<_> = units_of(sim, P2).iter().map(|o| o.id).collect();
+            assert_eq!(left, GRENADIERS, "the four Agents are dead, the two Grenadiers stand");
             assert!(
-                INSIDE.iter().any(|&id| sim.object(id).is_some()),
-                "a unit of the four survives"
+                INSIDE.iter().all(|&id| sim.object(id).is_none()),
+                "the four Gunners fall to the Grenadiers"
             );
         },
     }

@@ -143,16 +143,20 @@ fn a_move_then_shift_f_casts_mirage_on_arrival() {
 }
 
 /// With too little energy when its turn comes, a queued Mirage casts nothing, and the player gets the refusal
-/// feedback. Player 1's Disciple (1) casts Mirage in tick 1, its 50 spent; in tick 2 it walks 3 grid units east, a
+/// feedback. Player 1's Disciple (1) casts Mirage in each tick until its energy is spent; then it walks 3 grid units east, a
 /// Mirage queued behind, which the gate takes: on arrival, with a few points, it is dropped, a `SimEvent::OrderDropped`,
 /// nothing cast and nothing spent, and the Disciple stands idle.
 #[test]
 fn a_queued_mirage_without_the_energy_is_dropped_with_the_refusal_feedback() {
     let mut t = lone();
-    cast(&mut t, 1, &[1]);
+    // Casts until what is left of the energy is less than the cost, then walks.
+    let casts = (start() / cost()) as Tick;
+    for tick in 1..=casts {
+        cast(&mut t, tick, &[1]);
+    }
     let to = Vec2::new(AT.x + 3.0 * GU, AT.y);
-    order(&mut t, 2, P1, &[1], move_to(to.x, to.y));
-    t.run_until(1);
+    order(&mut t, casts + 1, P1, &[1], move_to(to.x, to.y));
+    t.run_until(casts);
     let queued = Command::Order {
         units: ids(&[1]),
         kind: OrderKind::Mirage,
@@ -163,14 +167,14 @@ fn a_queued_mirage_without_the_energy_is_dropped_with_the_refusal_feedback() {
         Ok(()),
         "the gate leaves the energy to its turn"
     );
-    queue_mirage(&mut t, 2, &[1]);
+    queue_mirage(&mut t, casts + 1, &[1]);
     step_until(&mut t, 1200, "the Mirage dropped", |t| !dropped(t).is_empty());
     let [(tick, unit, kind)] = dropped(&t)[..].try_into().expect("one dropped");
     assert_eq!((unit, kind), (1, OrderKind::Mirage));
     assert!(t.pos(1).distance(to) < 1.0, "on arrival, tick {tick}");
-    assert_eq!(mirages(&t).len(), 1, "nothing more cast");
+    assert_eq!(mirages(&t).len(), casts as usize, "nothing more cast");
     let before = energy(&t, 1);
-    assert!(before < COST, "{before} points");
+    assert!(before < cost(), "{before} points");
     step_checked(&mut t);
     assert_eq!(energy(&t, 1), before + A_TICK, "nothing spent");
     let o = t.sim().object(ObjectId(1)).expect("the Disciple");

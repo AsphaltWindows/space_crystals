@@ -2,9 +2,8 @@
 //!
 //! **Legs are moves to a point, not to the object**: the point nearest to the worker where it stands against a face of
 //! the target ([`approach_point`]). A move to an object is planned to the point nearest the object's centre that the
-//! unit can stand on, ties going to the lowest tile: always the north side of a patch in a row and of an Egress Node,
-//! wherever the worker comes from, so a Drone south of a row of patches would walk round the row's end. The point
-//! nearest to the worker keeps trips straight and spreads workers along a face.
+//! unit can stand on, ties going to the one nearest the unit: the middle of the face toward it, the same point for
+//! every worker on that side. The point nearest to the worker keeps trips straight and spreads workers along a face.
 //!
 //! **A leg to a patch that ends short of it** (the mover arrived as near as it gets behind units that won't move,
 //! `systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`, or gave up) counts as

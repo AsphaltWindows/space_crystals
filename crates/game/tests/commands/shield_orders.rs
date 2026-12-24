@@ -137,7 +137,9 @@ fn shielded_peacekeepers_follow_an_enemy_that_the_guards_attack() {
         "after player 2's walk"
     );
 
-    let events = run_collecting(&mut app, 240);
+    // The enemy, shielded (2.25 su a tick), walks 100 su in 45 ticks. The Guards (4.5 su a tick) are 990 su from where
+    // it stops, over 200 su out of their Range: they need over 170 ticks, so none has fired in 120.
+    let events = run_collecting(&mut app, 120);
     let enemy_at = pos(&app, ENEMY);
     assert!(enemy_at.x > 1740.0, "it stopped where it walked to: {enemy_at}");
     for id in PKS {
@@ -283,7 +285,8 @@ fn only_the_unshielded_peacekeepers_carry_out_an_attack() {
         ]
     );
 
-    select_box(&mut app, &[1, 2]);
+    // The shielded two have set off at 2.25 su a tick: a box around where they are now.
+    select_units(&mut app, &[1, 2]);
     assert_eq!(attack_button(&mut app), None);
     tap(&mut app, &[], KeyA);
     assert_eq!(interface(&app), InterfaceState::DefaultState);

@@ -5,7 +5,7 @@
 //! cargo test -p sc_sim --release --test perf vehicles_perf -- --ignored --nocapture --test-threads=1
 //! ```
 //!
-//! On a flat 48 × 32 map player 1's fifteen Seekers (56 × 40 su) and player 2's fifteen Hands of Heaven (64 × 40 su),
+//! On a flat 48 × 32 map player 1's fifteen Seekers (88 × 60 su) and player 2's fifteen Hands of Heaven (64 × 40 su),
 //! each group in a block, are sent through each other: each group to the other's side, one group order each, so that
 //! the two crowds meet head-on in the middle and every vehicle turns, and is turned back, as it goes round the others
 //! (`movement::collide::turn`, the separating-axis tests of `shape`). Auto-targeting is off. The run is 600 ticks, 37.5
@@ -14,8 +14,8 @@
 //! The Hands of Heaven drive by the tread law (SpeedTurnRadiusMovement). A second run adds thirty more of them, fifteen
 //! a player, crossing the same way north of the first two groups (`perf_30_vehicles_and_30_more_tracked`).
 //!
-//! A third run has player 1 play the GDO, its fifteen Seekers replaced by fifteen Raptors (48 × 32 su; the same
-//! FixedTurnRadiusMovement, an 80 su turn radius, 10 su a frame), each with its 60° turret
+//! A third run has player 1 play the GDO, its fifteen Seekers replaced by fifteen Raptors (96 × 52 su; the Seekers'
+//! FixedTurnRadiusMovement, on a 112 su turn radius to their 72, at their 9 su a frame), each with its 60° turret
 //! (`perf_30_vehicles_with_raptors`).
 //!
 //! It prints, for the whole tick and for the movement phase (5d), the mean, the 99th percentile and the worst tick,
@@ -82,8 +82,9 @@ fn groups(Crowd { wheeled, more }: Crowd) -> Vec<(ObjectKind, PlayerId, Vec2, Ve
 }
 
 /// The game at tick 0: ids 1–15 player 1's Seekers (or Raptors) in a block of 5 × 3 around [`WEST`], 16–30 player 2's
-/// Hands of Heaven around [`EAST`], 90 su apart; with `more`, 31–45 player 1's Hands of Heaven around [`NORTH_WEST`]
-/// and 46–60 player 2's around [`NORTH_EAST`]. Player 1 plays the faction of its wheeled vehicles, player 2 the Cults.
+/// Hands of Heaven around [`EAST`], 100 su apart (a Raptor's 96 su length and 4 su clear, facing east); with `more`,
+/// 31–45 player 1's Hands of Heaven around [`NORTH_WEST`] and 46–60 player 2's around [`NORTH_EAST`]. Player 1 plays
+/// the faction of its wheeled vehicles, player 2 the Cults.
 fn game(crowd: Crowd) -> Sim {
     let map = vec![".".repeat(48); 32].join("\n");
     let faction = crowd.wheeled.def().faction.expect("a faction's unit");
@@ -92,7 +93,7 @@ fn game(crowd: Crowd) -> Sim {
         .faction(P2, Faction::Cults)
         .config(SimConfig::DEBUG);
     let block = |centre: Vec2, i: usize| {
-        let offset = Vec2::new((i % 3) as f32 - 1.0, (i / 3) as f32 - 2.0) * 90.0;
+        let offset = Vec2::new((i % 3) as f32 - 1.0, (i / 3) as f32 - 2.0) * 100.0;
         SpawnAt::Point(centre + offset)
     };
     for (kind, owner, from, _) in groups(crowd) {

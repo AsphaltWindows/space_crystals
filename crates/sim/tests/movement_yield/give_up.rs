@@ -52,7 +52,7 @@ fn a_unit_blocked_for_less_than_the_stuck_time_carries_on_without_re_routing() {
         .spawn_unit_at(1, GUARD, P2, v(500.0, 96.0))
         .order_at(2, P1, &[ObjectId(1)], move_to(goal), false)
         .run(3);
-    // 370 su to the Guard, whose box begins at x 482: the walker finds no way forward from about tick 188 on.
+    // 370 su to the Guard, whose box begins at x 482: the walker finds no way forward from about tick 84 on.
     while t.mover(1).blocked_ticks == 0 {
         assert!(t.sim().tick() < 220);
         t.step();
@@ -61,10 +61,11 @@ fn a_unit_blocked_for_less_than_the_stuck_time_carries_on_without_re_routing() {
     assert!(t.pos(1).x > 460.0, "against the Guard: {}", t.pos(1));
     let wait = STUCK_TICKS - 8;
     t.debug_at(blocked + wait, DebugCommand::Remove { id: ObjectId(2) });
-    // 430 su more: 216 ticks.
-    let done = run_until_done(&mut t, &[ObjectId(1)], blocked + wait + 216 + 8);
+    // 430 su more: 5 strides of 72 su, 80 ticks, then 28.8, 7.2 and 28.8 su in 12 ticks and the last 5.2 su in 3: 95
+    // ticks.
+    let done = run_until_done(&mut t, &[ObjectId(1)], blocked + wait + 95 + 8);
     assert_eq!((t.pos(1), t.status(1)), (goal, MoveStatus::Arrived));
     assert_eq!(t.mover(1).repaths_left, MAX_REPATHS, "it never re-routed");
-    assert!(done >= blocked + wait + 200, "it waited: tick {done}");
+    assert!(done >= blocked + wait + 79, "it waited: tick {done}");
     assert_eq!(failures(&t), 0);
 }

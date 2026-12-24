@@ -2,7 +2,9 @@
 //! turned rectangle, a circle and a polygon, exactly, as an axis-aligned rectangle.
 
 use super::*;
+use crate::augmentation::{LineLevels, Research};
 use crate::defs::Footprint;
+use crate::units::SU_PER_GU;
 
 /// A rectangle 56 su long and 32 wide: its corners in its own frame, counter-clockwise from its rear right.
 static BOX: [Vec2; 4] = [
@@ -104,11 +106,12 @@ fn a_trapezoid_is_measured_by_its_slanted_sides() {
     }
 }
 
-/// `systems/combat.md > AoEDamage`: a blast meets a turned vehicle where it lies, not its box. A Seeker (56 by 40 su)
-/// facing 45° reaches 20 su square to its facing, and its box's corner there 48 (its box is (28 + 20) / √2 each way
-/// from its centre). A grenade (radius 40) 62 su from its centre that way is 42 from its side: it misses the Seeker,
-/// though it is 14 from its box's corner. One 58 su away covers the segment its side cuts off, 40² acos(38 / 40) −
-/// 38 √(40² − 38²) = 33.48 su²: its share 100 × 33.48 / (π 40²), its armour 1 × 33.48 / 576.
+/// `systems/combat.md > AoEDamage`: a blast meets a turned vehicle where it lies, not its box. A Seeker (88 by 60 su)
+/// facing 45° reaches 30 su square to its facing, and its box's corner there 74 (its box is (44 + 30) / √2 each way
+/// from its centre). A grenade (radius 40) 72 su from its centre that way is 42 from its side: it misses the Seeker,
+/// though its centre is inside its box. One 68 su away covers the segment its side cuts off, 40² acos(38 / 40) −
+/// 38 √(40² − 38²) = 33.48 su², its chord 12.5 su either way along the side, well within its 44 su half length: its
+/// share 100 × 33.48 / (π 40²), its armour 1 × 33.48 / 576.
 #[test]
 fn a_blast_meets_a_turned_vehicle_where_it_lies() {
     let centre = Vec2::new(300.0, 300.0);
@@ -116,13 +119,129 @@ fn a_blast_meets_a_turned_vehicle_where_it_lies() {
     seeker.facing = PI / 4.0;
     let across = -math::facing_vector(PI / 4.0).perp();
     let seekers = objects([seeker]);
-    let hits = strike_on(&seekers, &grenade(centre + across * 62.0, TargetDomain::Ground));
+    let hits = strike_on(&seekers, &grenade(centre + across * 72.0, TargetDomain::Ground));
     assert!(hits.is_empty(), "{hits:?}");
-    let hits = strike_on(&seekers, &grenade(centre + across * 58.0, TargetDomain::Ground));
+    let hits = strike_on(&seekers, &grenade(centre + across * 68.0, TargetDomain::Ground));
     let [hit] = hits[..] else {
         panic!("one hit: {hits:?}");
     };
     let inside = segment(40.0, 38.0);
     assert!(close(hit.damage * PI * 40.0 * 40.0 / 100.0, inside), "{}", hit.damage);
     assert!(close(hit.armor * 576.0, inside), "{}", hit.armor);
+}
+
+/// The blast of `kind`'s attack, its Damage over its AoERadius (`defs::TargetType::AoE`), bursting at `at`.
+fn blast_of(kind: ObjectKind, at: Vec2) -> Blast {
+    let attack = (kind.def().unit.as_ref())
+        .and_then(|unit| unit.attack)
+        .expect("an attack");
+    let TargetType::AoE { radius, .. } = attack.target_type else {
+        panic!("{kind:?}'s attack is no area attack");
+    };
+    Blast {
+        attacker: ObjectId(99),
+        at,
+        radius: radius * SU_PER_GU,
+        damage: attack.damage,
+        domain: TargetDomain::Ground,
+    }
+}
+
+/// `systems/combat.md > AoEDamage`: a Rocketman's missile, 100 over its 32 su AoERadius, and a Grenadier's grenade, 75
+/// over 48 su, burst on the centre of each light vehicle facing east: its share is the part of the circle inside its
+/// Silhouette, exactly ([`covered`]), within 2% of the design's figures (the Assault Bike's, the Seeker's and the
+/// Raptor's placeholder stats). A circle on a rectangle's centre loses the segments its sides cut off where they are
+/// nearer than its radius ([`segment`]): the Seeker's, 30 su off, from both circles, its ends, 44 off, from the
+/// grenade's too; the Raptor's, 26 off, from both, its ends, 48 off, touching the grenade's. The Bike's slanted sides
+/// are `1080 / √(6² + 72²) = 14.95` su off its centre, each cutting its segment off the missile's circle between its
+/// ends, 36 off; the grenade's circle holds the whole Bike, 72 × (24 + 36) / 2 = 2160 su², its corners 40.2 su off.
+#[test]
+fn a_centred_missile_and_grenade_take_each_light_vehicle_s_share_of_its_overlap() {
+    let at = Vec2::new(300.0, 300.0);
+    let (missile, grenade) = (PI * 32.0 * 32.0, PI * 48.0 * 48.0);
+    let slant = 1080.0 / (6.0_f32 * 6.0 + 72.0 * 72.0).sqrt();
+    let seeker_grenade = grenade - 2.0 * segment(48.0, 30.0) - 2.0 * segment(48.0, 44.0);
+    for (kind, attacker, inside, design) in [
+        (
+            ObjectKind::AssaultBike,
+            ObjectKind::Rocketman,
+            missile - 2.0 * segment(32.0, slant),
+            57.0,
+        ),
+        (
+            ObjectKind::Seeker,
+            ObjectKind::Rocketman,
+            missile - 2.0 * segment(32.0, 30.0),
+            98.0,
+        ),
+        (
+            ObjectKind::Raptor,
+            ObjectKind::Rocketman,
+            missile - 2.0 * segment(32.0, 26.0),
+            91.0,
+        ),
+        (ObjectKind::AssaultBike, ObjectKind::Grenadier, 2160.0, 22.0),
+        (ObjectKind::Seeker, ObjectKind::Grenadier, seeker_grenade, 53.0),
+        (
+            ObjectKind::Raptor,
+            ObjectKind::Grenadier,
+            grenade - 2.0 * segment(48.0, 26.0),
+            49.0,
+        ),
+    ] {
+        let blast = blast_of(attacker, at);
+        let hits = strike_on(&objects([object(1, kind, Some(PlayerId(1)), at)]), &blast);
+        let [hit] = hits[..] else {
+            panic!("{kind:?}: one hit: {hits:?}");
+        };
+        let circle = PI * blast.radius * blast.radius;
+        assert!(
+            close(hit.damage * circle / blast.damage, inside),
+            "{kind:?} {attacker:?}: {}",
+            hit.damage
+        );
+        assert!(
+            (hit.damage / design - 1.0).abs() < 0.02,
+            "{kind:?} {attacker:?}: {} for {design}",
+            hit.damage
+        );
+    }
+}
+
+/// `systems/units.md > FullArmor`: a blast over the whole of a light vehicle meets its PointArmor for each 576 su² of
+/// its Silhouette ([`LIGHT_INFANTRY_AREA`], the sim's light infantry square; the design's about-figures, against its
+/// 27 su circle, are within 1% of these). A Seeker's 88 × 60 meets `5280 / 576 = 9.17` of its PointArmor 1; a
+/// Raptor's 96 × 52, with one level of Vehicle Plating, `2 × 4992 / 576 = 17.33` of its PointArmor 2 (its corners are
+/// 54.6 su off its centre, inside the blast's 64).
+#[test]
+fn a_blast_over_a_whole_seeker_or_plated_raptor_meets_its_full_armor() {
+    let at = Vec2::new(300.0, 300.0);
+    let blast = Blast {
+        attacker: ObjectId(99),
+        at,
+        radius: 64.0,
+        damage: 100.0,
+        domain: TargetDomain::Ground,
+    };
+    let plating = ObjectKind::Raptor.def().armor_upgrade.expect("Vehicle Plating");
+    let plated = Research::at_lines(LineLevels::NONE.with(plating.line, 1));
+    for (kind, research, armor, design) in [
+        (ObjectKind::Seeker, Research::NONE, 5280.0 / 576.0, 9.22),
+        (ObjectKind::Raptor, plated, 2.0 * 4992.0 / 576.0, 17.4),
+    ] {
+        let map = Map::new(16, 16);
+        let units = objects([object(1, kind, Some(PlayerId(1)), at)]);
+        let targets = Targets::snapshot(&map, &units, &crate::vision::Vision::new(&map, []), research);
+        let mut hits = Vec::new();
+        strike(&blast, &targets, &mut hits);
+        let [hit] = hits[..] else {
+            panic!("{kind:?}: one hit: {hits:?}");
+        };
+        assert!((hit.armor - armor).abs() < 1e-3, "{kind:?}: {}", hit.armor);
+        assert!(
+            (hit.armor / design - 1.0).abs() < 0.01,
+            "{kind:?}: {} for {design}",
+            hit.armor
+        );
+    }
 }

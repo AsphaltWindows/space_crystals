@@ -57,6 +57,8 @@ pub struct Search {
     /// Per tile: the generation in which it was a target of [`Search::field_to`].
     targets: Vec<u32>,
     counters: NavCounters,
+    /// The tiles round a tile the unit searched for needs clear to turn there ([`Search::set_room`]).
+    room: u8,
 }
 
 /// What a search heads for: it decides the heuristic and when the search stops.
@@ -96,6 +98,13 @@ impl Search {
     }
 
     /// Work done since the last [`Search::reset_counters`].
+    /// The tiles round a tile that the unit of the next searches needs clear to turn there (`nav::turning_room`): a
+    /// step onto a tile where one of them is blocked or off the grid costs `Paths::cramped_cost` on top
+    /// (`docs/movement.md > 5.3`). A preference, never a wall: passability stays the grid's.
+    pub fn set_room(&mut self, room: u8) {
+        self.room = room;
+    }
+
     pub fn counters(&self) -> NavCounters {
         self.counters
     }
@@ -127,6 +136,17 @@ impl Search {
     /// than `limit`, having expanded what the unlimited search expands up to there.
     fn run(&mut self, grid: &NavGrid, start: u32, aim: Aim, limit: u32, costs: (u32, u32)) -> bool {
         let (w, h) = (grid.width() as i32, grid.height() as i32);
+        let room = i32::from(self.room);
+        let cramped_cost = if room > 0 { rules().tuning.paths.cramped_cost } else { 0 };
+        // Whether a tile within `room` of tile (`x`, `y`) is blocked or off the grid.
+        let cramped = |x: i32, y: i32| {
+            (-room..=room).any(|dy| {
+                (-room..=room).any(|dx| {
+                    let (tx, ty) = (x + dx, y + dy);
+                    tx < 0 || ty < 0 || tx >= w || ty >= h || grid.blocked_at((ty * w + tx) as u32)
+                })
+            })
+        };
         let generation = self.generation;
         let goal = match aim {
             Aim::Tile(goal) => Some(goal),
@@ -195,6 +215,11 @@ impl Search {
                 } else {
                     // No corner cutting: nothing squeezes between diagonal obstacles.
                     continue;
+                };
+                let cost = if room > 0 && cramped(nx, ny) {
+                    cost + cramped_cost
+                } else {
+                    cost
                 };
                 let g = node.g + cost;
                 let entry = &mut self.nodes[neighbour as usize];

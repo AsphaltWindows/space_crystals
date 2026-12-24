@@ -48,8 +48,8 @@ tunables! {
     // Lane seeking (`docs/movement.md > 6.3`, `movement::collide::lanes`). The distances in the unit's own size
     // because a Guard among Guards needs more room than a Peacekeeper among Peacekeepers.
 
-    /// (G) Lane seeking (`docs/movement.md > 6.3`): how far ahead a unit looks for units to pass, in its own lengths.
-    /// Placeholder (not in the design): 96 su for a Peacekeeper: at 4 su per tick each way, two of them have 12 ticks
+    /// Lane seeking (`docs/movement.md > 6.3`): how far ahead a unit looks for units to pass, in its own lengths.
+    /// Placeholder (not in the design): 96 su for a Peacekeeper: at 4.5 su a tick each way, two of them have 10 ticks
     /// to step out of each other's way.
     lane_look: f32 = 4.0,
 
@@ -107,7 +107,7 @@ tunables! {
     /// number of times per order leg (`docs/movement.md > 5.6`).
     max_repaths: u8 = 3,
 
-    /// `systems/controls/command_behaviors.md > MovingToLocation > Failure`: a unit is stuck after 24 frames without
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Failure`: a unit is stuck after 1.5 seconds without
     /// progress (`docs/movement.md > 6.5`).
     stuck_ticks: Tick = secs(1.5),
 
@@ -120,6 +120,31 @@ tunables! {
     /// more to meet its blocker again before it recovers without knowing it. Placeholder (not in the design): the
     /// movement implementation's, half a second.
     stuck_grace_ticks: Tick = secs(0.5),
+
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4: a unit this far from the leg it
+    /// is on, or less, hasn't strayed from its route (`paths::checks::deviation_check`; `docs/movement.md > 5.6`).
+    deviation_tolerance_su: f32 = 8.0,
+
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4: a unit farther than this from
+    /// the leg it is on plans a new path at once (`paths::checks::deviation_check`; `docs/movement.md > 5.6`).
+    deviation_repath_gu: f32 = 1.0,
+
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4: a unit that rejoins its route
+    /// heads for the point this far along it past the point of the route nearest it (`paths::checks::deviation_check`;
+    /// `docs/movement.md > 5.6`).
+    rejoin_ahead_gu: f32 = 2.0,
+
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4 (each locomotion type's own
+    /// pathing, whose spacing the design leaves to the implementation): the waypoints along a vehicle's turn lie close
+    /// enough that each chord between two strays from the arc it drives by at most this, a quarter of
+    /// `deviation_tolerance_su` (`movement::turns`; `docs/movement.md > 5.6`).
+    turn_sagitta_su: f32 = 2.0,
+
+    /// How far inside a wheeled unit's turning circle a waypoint along the arc of its turn, which lies on that circle,
+    /// must lie for its steering to take it for a point inside the circle (`Wheeled::inside`): a rounding never sends
+    /// it straight on past one, nor passes one by (`movement::turns`, `movement::follow`). Placeholder (not in the
+    /// design: a technical margin, many times what the ticks' chords carry a wheeled unit off its circle).
+    turn_margin_su: f32 = 0.5,
 
     /// A blocked turn of a Silhouette that turns with its facing, or a move up to an oriented shape that the
     /// sweep's contact leaves inside it by a rounding, is bisected this many times, so the unit keeps all but at most a
@@ -136,7 +161,7 @@ tunables! {
 
     /// How many speeds the corner choice of a SpeedTurnRadiusMovement unit compares (`movement::tracked`): from a stop
     /// up to the leg's top speed, evenly spaced, both ends among them. It takes each turn at the one that makes it
-    /// soonest, of those whose arc fits. Placeholder: 32 steps, 0.16 su a tick apart for the Hand of Heaven.
+    /// soonest, of those whose arc fits. Placeholder: 32 steps, 0.08 su a tick apart for the Hand of Heaven.
     corner_speeds: u32 = 32,
 
     /// The most a SpeedTurnRadiusMovement unit's arc turns between two of the poses at which the corner choice
@@ -149,6 +174,18 @@ tunables! {
     /// still passes within a step of the waypoint. And how near to where it passes a waypoint it counts as there,
     /// braking for the corner at it (`Tracked::ahead`). Placeholder (not in the design: a technical bound).
     tracked_miss_su: f32 = 1.0,
+
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4: a wheeled, tracked or hover
+    /// vehicle's way back to its rejoin point is close by if its tile path costs at most this many times the straight
+    /// distance to the point, and `way_back_slack_gu` more, in orthogonal steps; else it plans a new path. A bound on
+    /// the way back's search (`paths::checks::WayBack`; `docs/movement.md > 5.6`). Placeholder (not in the design: how
+    /// near a way back must be).
+    way_back_stretch: f32 = 2.0,
+
+    /// The grid units a vehicle's way back to its rejoin point may cost beyond `way_back_stretch` times the straight
+    /// distance to it, in orthogonal steps (`paths::checks::WayBack`). Placeholder (not in the design: how near a way
+    /// back must be).
+    way_back_slack_gu: f32 = 1.0,
 }
 
 impl Movement {

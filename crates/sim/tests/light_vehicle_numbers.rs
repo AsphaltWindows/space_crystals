@@ -1,9 +1,10 @@
 //! The light vehicles' numbers in play (`systems/units.md > Light vehicle relationships`): the Seeker's bullets and
-//! their rate, the Raptor's burst and its rate, the Assault Bike's shell, and the vehicles' speeds from a standstill
-//! and their turns. Open ground, auto-targeting off, one fight or one drive a test.
+//! their rate, the Raptor's burst and its rate, the Assault Bike's shell, the vehicles' speeds from a standstill and
+//! their turns, and the gaps a Bike's Silhouette fits through. Open ground, auto-targeting off, one fight or one drive
+//! a test.
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};
-use sc_sim::{Faction, ObjectId, ObjectKind, OrderKind, PlayerId, SimEvent, Target, Tick, Vec2};
+use sc_sim::{Faction, ObjectId, ObjectKind, OrderKind, PlayerId, Shape, SimEvent, Target, Tick, Vec2};
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -275,7 +276,9 @@ fn the_wheeled_vehicles_reach_their_speeds_from_a_standstill_in_the_ticks_their_
 }
 
 /// At its top speed, a vehicle turning follows a circle of its minimum turn radius, so a full circle is as wide as
-/// twice that: a Bike's 160 su, 5 grid units across, a Raptor's 112 su, 3.5, a Seeker's 72 su, 2.25.
+/// twice that: a Bike's 160 su, 5 grid units across, a Raptor's 112 su, 3.5, a Seeker's 72 su, 2.25. Driving east, it
+/// is sent to a point 1200 su north of it and a radius east, on the map: on the line north from where a quarter turn
+/// on that circle ends, so that it turns at full lock for the quarter.
 #[test]
 fn at_top_speed_a_bike_a_raptor_and_a_seeker_turn_on_circles_5_3_5_and_2_25_grid_units_across() {
     for (kind, faction, radius, across) in [
@@ -301,7 +304,7 @@ fn at_top_speed_a_bike_a_raptor_and_a_seeker_turn_on_circles_5_3_5_and_2_25_grid
             61,
             P1,
             &[id(1)],
-            OrderKind::Move(Target::Point(at + Vec2::new(radius, -2000.0))),
+            OrderKind::Move(Target::Point(at + Vec2::new(radius, -1200.0))),
             false,
         );
         let mut turned = 0.0_f32;
@@ -339,4 +342,47 @@ fn a_lancer_driving_forward_reaches_about_305_su_a_second_after_2_seconds() {
     let speed = t.mover(1).momentum.length();
     assert!((speed - want).abs() < 0.06, "{speed} su a tick, {want} by the law");
     assert!((speed * 32.0 - 305.0).abs() < 3.0, "about 305 su/s: {}", speed * 32.0);
+}
+
+/// A Bike told to drive east through the gap, `gap` su wide, between two of its owner's Guards (36 su squares) on Hold
+/// Position 400 su ahead, one either side of its way (`systems/controls/command_behaviors.md > HoldingPosition`:
+/// neither steps aside): the least gap between its Silhouette and either Guard's (`Shape::gap`) until its rear has
+/// cleared them, and whether it cleared them between them, within 10 s.
+fn through_gap(gap: f32) -> (f32, bool) {
+    let mut t = field(Faction::Syndicate, Faction::Gdo);
+    let (x, y) = (800.0, 640.0);
+    t.spawn_unit_at(1, ObjectKind::AssaultBike, P1, Vec2::new(400.0, y))
+        .spawn_unit_at(1, ObjectKind::Guard, P1, Vec2::new(x, y - gap / 2.0 - 18.0))
+        .spawn_unit_at(1, ObjectKind::Guard, P1, Vec2::new(x, y + gap / 2.0 + 18.0));
+    t.order_at(2, P1, &[id(2), id(3)], OrderKind::Hold, false);
+    let east = OrderKind::Move(Target::Point(Vec2::new(1400.0, y)));
+    t.order_at(2, P1, &[id(1)], east, false);
+    let shape = |t: &TestSim, n: u32| Shape::of(t.sim().object(id(n)).expect("on the field"));
+    let mut least = f32::INFINITY;
+    for tick in 2..2 + 10 * 32 {
+        t.run_until(tick);
+        let bike = t.sim().object(id(1)).expect("the Bike").pos;
+        if bike.x - 36.0 >= x + 18.0 {
+            return (least, (bike.y - y).abs() < gap / 2.0);
+        }
+        least = least.min(shape(&t, 1).gap(&shape(&t, 2)).min(shape(&t, 1).gap(&shape(&t, 3))));
+    }
+    (least, false)
+}
+
+/// `factions/syndicate/units/assault_bike.md > Placeholder stats`: the Bike's trapezoid, 36 su wide at its rear, fits
+/// through gaps wider than that. Through 40 su between two units on Hold Position it drives on untouched, 2 su clear of
+/// either; into 34 it touches one, and doesn't get through.
+#[test]
+fn a_bike_drives_through_a_40_su_gap_untouched_and_not_through_a_34_su_one() {
+    let (least, through) = through_gap(40.0);
+    assert!(
+        through && least > 0.0,
+        "40 su: {least} su from a Guard at the least, through: {through}"
+    );
+    let (least, through) = through_gap(34.0);
+    assert!(
+        least < 0.5 && !through,
+        "34 su: {least} su from a Guard at the least, through: {through}"
+    );
 }

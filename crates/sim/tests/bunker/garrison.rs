@@ -126,13 +126,12 @@ fn four_peacekeepers_go_in_through_the_door_and_a_fifth_and_a_guard_are_refused(
 /// 160 su north of it to 32 south, the northmost shielded, and an idle Field Engineer on the door's stand spot (the
 /// Bunker golden's spots), ordered in in one tick: all go in, none giving up, the Engineer making way.
 ///
-/// Each one's tick is measured (in at 157, 181, 195 and 312, #7 first, #5 last) and bounded by its walk, checked by
-/// hand: straight from where it stands to where its box is within the entry reach of the door's spot
-/// (`Tunnel::entry_reach_su`), at its MaxSpeed from the order at tick 2: #7 and #8 270 su at 2 su a tick, 136 ticks; #6
-/// 284 su, 144; #5, shielded, 311 su at 1 su a tick, 312. None is in before its walk is over (four ticks' grace: its
-/// stride's first part runs ahead of its average speed). Each one ahead of it at the door, the Engineer on it and then
-/// each that goes in first, costs it at most 48 ticks: a step round it and back, two of its widths at 2 su a tick, with
-/// its turns; #5 has none, the others in before its walk is over, and four ticks' grace for its turn.
+/// Each one's tick is bounded by its walk, checked by hand: straight from where it stands to where its box is within
+/// the entry reach of the door's spot (`Tunnel::entry_reach_su`), at its MaxSpeed (144 su a second, 4.5 su a tick) from
+/// the order at tick 2: #7 and #8 270 su, 60 ticks; #6 284 su, 64; #5, shielded, 311 su at 2.25 su a tick, 139. None is
+/// in before its walk is over (its stride's first part runs ahead of its average speed). Each one ahead of it at the
+/// door, the Engineer on it and then each that goes in first, costs it at most 22 ticks: a step round it and back,
+/// 96 su at 4.5 su a tick; #5 has none, the others in before its walk is over, and four ticks' grace for its turn.
 #[test]
 fn four_peacekeepers_side_by_side_ordered_in_together_all_go_in() {
     let mut t = bunker(false, |s| {
@@ -163,12 +162,12 @@ fn four_peacekeepers_side_by_side_ordered_in_together_all_go_in() {
     assert_eq!(short, [], "each one in; in: {went_in:?}");
     // Each one's walk in ticks and the units ahead of it at the door (the test's doc).
     for (unit, walk, ahead) in [
-        (units[3], 136, 1),
-        (units[2], 136, 2),
-        (units[1], 144, 3),
-        (units[0], 312, 0),
+        (units[3], 60, 1),
+        (units[2], 60, 2),
+        (units[1], 64, 3),
+        (units[0], 139, 0),
     ] {
-        let bounds = walk..=4 + walk + 4 + 48 * ahead;
+        let bounds = walk..=4 + walk + 4 + 22 * ahead;
         let tick = (went_in.iter()).find(|&&(u, _)| u == unit).map(|&(_, tick)| tick);
         assert!(
             tick.is_some_and(|tick| bounds.contains(&tick)),

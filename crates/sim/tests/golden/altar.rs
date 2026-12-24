@@ -37,8 +37,8 @@ const AUGMENTED: [(AugmentOrder, Tick, RecruitKind, f32); 3] = [
 /// Player 2's Agents AttackMove onto the rally point from this tick on, the three Militants out and waiting there (the
 /// last since tick 583).
 const ATTACK: Tick = secs(47.5);
-/// The game's last tick: the Agents fell by 1:01 (tick 1957), the Militants stand.
-const END: Tick = 1964;
+/// The game's last tick, 5 after the last Militant falls (tick 2011): the Agents stand.
+const END: Tick = 2016;
 
 /// Player 1 plays the Cults, player 2 the Syndicate, with debug commands on: the Cults start with no Space Crystals
 /// (`factions/cults/economy.md > Starting Conditions`), and a debug command gives player 1 the orders' 100, so that the
@@ -56,8 +56,12 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 /// (`factions/cults/augmentation.md > Altar > Augmentation Orders`: the next eligible unit in StoredUnits is reserved).
 /// They come out in turn, 3, 6 and 12 s later, with the Augmentations and the MaxHP of [`AUGMENTED`], at full
 /// HP (the unit's MaxHP is recomputed), and make for the rally point. At [`ATTACK`] two Agents of player 2's (ids 5
-/// and 6) AttackMove onto it: the Militants outrange them, 4 grid units to 2, and kill both. The Agents kill one
-/// Militant, and of the other two one is unhurt and the other comes through at 30 of its 55 HP.
+/// and 6) AttackMove onto it: the Militants' Range of 3 grid units outreaches the Agents' 2, but the Agents' pistol
+/// shots (5 damage every 28 ticks each) take the Militants' MaxHP down faster than the Militants' rifles (4 damage
+/// every 20 ticks each) take down the Agents' 100 HP: the Agents stop at their own Range from the nearest Militant and
+/// fire at it, together, while the north Militant (2) reaches only the north Agent. The Militants fall in turn, 4 in
+/// tick 1647 (7 hits, its 35 HP), 3 in 1815 (11 hits, 55) and 2 in 2011 (13 hits, 65), after 41 hits of their own, 164
+/// damage, spread over both Agents' 200 HP: both stand.
 pub(crate) fn cults_altar() -> Game {
     let mut builder =
         ScenarioBuilder::new(&open(28, 12)).spawn(ObjectKind::Altar, Some(P1), SpawnAt::Tile(TilePos::new(12, 5)));
@@ -152,13 +156,10 @@ pub(crate) fn cults_altar() -> Game {
             }
         },
         expect: |sim| {
-            assert!(units_of(sim, P2).is_empty(), "player 2's Agents are all dead");
+            assert_eq!(units_of(sim, P2).len(), 2, "player 2's Agents stand");
             let militants = units_of(sim, P1);
             let militants: Vec<_> = militants.iter().filter(|o| o.kind == ObjectKind::Militant).collect();
-            assert!(!militants.is_empty(), "a Militant survives");
-            for militant in militants {
-                assert!(!militant.augmentation.is_none(), "#{} is augmented", militant.id.0);
-            }
+            assert!(militants.is_empty(), "the Militants all fell");
             assert!(sim.object(ALTAR).is_some(), "the Altar stands");
         },
     }

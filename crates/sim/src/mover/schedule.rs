@@ -64,8 +64,13 @@ impl Mover {
             self.path.extend_from_slice(detour);
             self.detour_end = self.path.len() as u16;
             self.path.extend(ahead);
+            // A turn under way ends: the waypoints of its arc still ahead are waypoints like any other.
+            self.end_turn();
             self.next = 1;
+            self.leg_start = from;
+            self.rejoin = None;
             self.best_remaining = f32::MAX;
+            self.best_bearing = None;
             self.blocked_ticks = 0;
             // The detour is the unit's way round now: a contact step it was taking ends, and so does a way its
             // behaviour handed it (`Mover::way`), as the path is no longer that way.
@@ -84,8 +89,8 @@ impl Mover {
 
     /// For a unit that stays stuck: the tick it next looks for another route, the wait of `Movement::repath_waits`
     /// after it became stuck or after its previous attempt, whichever is later; with no attempt left, the tick it gives
-    /// up, `Movement::stuck_ticks` after the last one. Without any progress that is 32, 48 and 80 ticks after the last
-    /// progress, and 104 (`tuning::movement::Movement::give_up_ticks`).
+    /// up, `Movement::stuck_ticks` after the last one. Without any progress that is 2, 3 and 5 s after the last
+    /// progress, and 6.5 s (`tuning::movement::Movement::give_up_ticks`).
     pub fn recovery_due(&self) -> Tick {
         let tuning = &rules().tuning.movement;
         let stuck_at = self.last_progress.saturating_add(tuning.stuck_ticks);

@@ -311,7 +311,7 @@ fn on_a_strafing_run_it_passes_over_its_target_flies_on_out_of_range_and_loops_b
         closest = closest.min(flight.pos.distance(target));
         pass = now;
     }
-    // About 16 s a pass at 5 su a tick: out 192 su and more, the turn back (2 × 200 su to the side), and in again.
+    // A pass flies out 192 su and more, the turn back (2 × 200 su to the side), and in again, at 5 su a tick.
     assert!(passes >= 5, "{passes} passes");
     assert!(past.iter().all(|&closest| closest < 40.0), "{past:?}");
 }

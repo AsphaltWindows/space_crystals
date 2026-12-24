@@ -137,7 +137,6 @@ fn strip_with_a_parked_drone(owner: PlayerId, parked: Vec2) -> TestSim {
 /// test looks itself, and so does I1 after every tick), goes round it on every trip, and keeps delivering: 11 loads a
 /// minute, where the free strip gives 12 (DragMovement).
 #[test]
-#[ignore = "fails at 32 frames a second: the Drone gets round the parked one in 9 loads in the minute, under the 10 asserted"]
 fn gathering_drones_go_around_an_idle_drone_parked_in_the_strip() {
     let parked = Vec2::new(336.0, 256.0);
     let mut t = strip_with_a_parked_drone(P2, parked);
@@ -164,7 +163,6 @@ fn gathering_drones_go_around_an_idle_drone_parked_in_the_strip() {
 /// round a standing unit on the side of its middle it is on, and stays on that side. 9 loads a minute or more wherever
 /// the Drone is parked, where the free strip gives 12: each bump takes all its speed.
 #[test]
-#[ignore = "fails at 32 frames a second: the Drone gets round the parked one in 8 loads in the minute, under the 10 asserted"]
 fn a_gathering_drone_bumps_into_an_idle_drone_parked_dead_in_its_way() {
     for offset in [0.0, 1.0, -1.0, 4.0, -4.0, 8.0, -8.0, 16.0] {
         let parked = Vec2::new(352.0 + offset, 256.0);

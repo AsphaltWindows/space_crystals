@@ -2,7 +2,8 @@
 //! `> 5.7`, tests of `> 8` (nav unit tests). The searches are in `nav.rs`.
 
 use sc_sim::nav::{
-    BlockerKind, Nav, NavClass, NavGrid, NavRules, Search, TileRect, box_clear, find_path, los, size_class, smooth,
+    BlockerKind, Nav, NavClass, NavGrid, NavRules, Search, TileRect, box_clear, find_path, los, reachable_point_from,
+    size_class, smooth,
 };
 use sc_sim::{Map, Rng, Tile, TilePos, TilePresetId, Vec2};
 
@@ -104,6 +105,29 @@ fn line_of_sight_against_hand_drawn_corners() {
         let (a, b) = (random(), random());
         assert_eq!(los(&grid, small, a, b), los(&grid, small, b, a), "{a} <-> {b}");
     }
+}
+
+/// `docs/movement.md > 5.6`, Object goals: a box over a tile wide, a Seeker's 88 × 60, heading for a block 3 tiles
+/// wide and 2 deep makes for the side that faces it. The block's centre (288, 192) lies on the edge between its rows,
+/// and the centres of the tiles by the middles of its north and south sides, (288, 96) and (288, 288), are as near
+/// it, 96 su: from the north-west it makes for the north one, from the south-west the south one, and level with the
+/// block's centre, as near both, the north one, by tile index.
+#[test]
+fn a_box_over_a_tile_wide_makes_for_the_side_of_a_block_that_faces_it() {
+    let grid = grid(
+        ".........
+         .........
+         ...ccc...
+         ...ccc...
+         .........
+         .........",
+    );
+    let component = grid.component(t(0, 0)).expect("open ground");
+    let (half, centre) = (Vec2::new(44.0, 30.0), Vec2::new(288.0, 192.0));
+    let from = |x: f32, y: f32| reachable_point_from(&grid, component, half, centre, Vec2::new(x, y));
+    assert_eq!(from(32.0, 96.0), Some(grid.center(t(4, 1))), "from the north-west");
+    assert_eq!(from(32.0, 288.0), Some(grid.center(t(4, 4))), "from the south-west");
+    assert_eq!(from(32.0, 192.0), Some(grid.center(t(4, 1))), "level with its centre");
 }
 
 #[test]
@@ -237,7 +261,10 @@ fn grids_follow_the_class_the_footprints_and_the_switches() {
 fn larger_size_classes_use_true_clearance() {
     assert_eq!(size_class(Vec2::splat(24.0)), 1);
     assert_eq!(size_class(Vec2::new(36.0, 64.0)), 1);
-    assert_eq!(size_class(Vec2::new(65.0, 20.0)), 2);
+    // By its width (`systems/units.md > UnitCollision > Ground Collision`, Vehicles through one-tile gaps): 65 su long
+    // and 20 wide, one tile; 65 su both ways, two.
+    assert_eq!(size_class(Vec2::new(65.0, 20.0)), 1);
+    assert_eq!(size_class(Vec2::new(65.0, 65.0)), 2);
     let map = Map::from_ascii(
         ".....
          .....

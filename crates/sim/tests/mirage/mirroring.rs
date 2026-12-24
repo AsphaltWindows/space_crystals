@@ -81,7 +81,7 @@ fn the_five_show_the_parent_s_energy_draining_and_regenerating_together() {
         }
         own.0
     };
-    assert_eq!(five(&t), A_TICK, "the cast's");
+    assert_eq!(five(&t), start() - cost() + A_TICK, "the cast's");
     let mut last = five(&t);
     for _ in 0..40 {
         step_checked(&mut t);

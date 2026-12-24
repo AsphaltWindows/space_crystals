@@ -32,8 +32,7 @@ use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SU_PER_GU, T
 
 const P1: PlayerId = PlayerId(1);
 const HAND: ObjectKind = ObjectKind::HandOfHeaven;
-/// The Hand of Heaven's MaxSpeed, ReverseMaxSpeed and SpinRate (2 × 2.5 ÷ 30 radians a tick; 5 su, 2.5 su and 1/3 radian
-/// a tick at 16 ticks a second).
+/// The Hand of Heaven's MaxSpeed, ReverseMaxSpeed and SpinRate (2.5 su, 1.25 su and 2 × 2.5 ÷ 30 radians a tick).
 const TOP: f32 = per_sec(80.0);
 const BACK: f32 = per_sec(40.0);
 const SPIN: f32 = per_sec(16.0 / 3.0);

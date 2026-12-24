@@ -13,7 +13,7 @@ use sc_sim::{DebugCommand, ObjectId, ObjectKind, OrderKind, PlayerId, Shape, Sim
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 /// The attacker: Range 3, which the scenes' gaps count on (out of its Range, within its reach).
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 3, Sight 7
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su per frame, Range 3, Sight 7
 const DRONE: ObjectKind = ObjectKind::Drone; // 36 × 36 su, unarmed
 /// The Peacekeeper's acquisition reach on flat ground, from its centre to the target's edge (its SightRange less 1 grid
 /// unit, beyond its Range plus half its width), and its Range, edge to edge.
@@ -320,10 +320,10 @@ fn several_rejections_are_judged_again_within_the_budget() {
     }
     let counted = count_judgements(&mut t);
     assert_eq!(counted.most, JUDGE_PATHS_PER_TICK, "at the bound: {counted:?}");
-    // As measured with the Peacekeeper's strides (16 su every four steps), which bring the judgements due in bunches.
-    // 28: by the grid units each Drone stays in its reach as it walks, 3, 4, 4, 5, 6 and 6 from west to east.
+    // As measured with the Peacekeeper's strides (4.5 su a frame), which bring the judgements due in bunches.
+    // 27: the grid units each Drone stays in its reach as it walks, summed over the six.
     assert!(
-        counted.again >= 28,
+        counted.again >= 27,
         "each judged again as the Peacekeeper walks on, as measured: {counted:?}"
     );
 }

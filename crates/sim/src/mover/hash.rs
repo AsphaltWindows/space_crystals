@@ -2,8 +2,8 @@
 //! compile until it is hashed.
 
 use super::{
-    Approach, Locomotion, MoveGoal, MoveStatus, Mover, Orientation, PathState, Side, Sidestep, StepAside, Strafe,
-    Takeoff,
+    Approach, Locomotion, MoveGoal, MoveStatus, Mover, Orientation, PathState, Rejoin, Side, Sidestep, StepAside,
+    Strafe, Takeoff,
 };
 use crate::hash::{StateHash, StateHasher};
 use crate::jitter::{Jitter, Wait};
@@ -90,6 +90,8 @@ impl StateHash for Mover {
             group,
             path,
             next,
+            leg_start,
+            rejoin,
             path_state,
             nav_version,
             planned_target,
@@ -98,6 +100,9 @@ impl StateHash for Mover {
             avoid_tiles,
             best_remaining,
             last_progress,
+            keeps_clock,
+            strayed,
+            best_bearing,
             blocked_ticks,
             avoid_side,
             avoid_until,
@@ -106,8 +111,12 @@ impl StateHash for Mover {
             momentum,
             pressed,
             stride,
+            stride_stop,
+            stride_carry,
             exit_heading,
             detour_end,
+            turn_end,
+            turn_onto,
             presses_on,
             step_aside,
             orbit,
@@ -138,6 +147,7 @@ impl StateHash for Mover {
         group.hash(h);
         path.hash(h);
         next.hash(h);
+        leg_start.hash(h);
         path_state.hash(h);
         nav_version.hash(h);
         planned_target.hash(h);
@@ -151,6 +161,9 @@ impl StateHash for Mover {
         avoid_until.hash(h);
         sidestep.hash(h);
         exit.hash(h);
+        // The optional fields below hash each under a tag of its own, no two alike: 1 to 10, 12, 13, 18 to 22 and 24
+        // to 30 (a tag within a field's own hash, after the field's tag, is the field's). A new field takes the next
+        // number above the highest.
         // Only while the unit has some: the models that stop within the tick never do, so the states of
         // games without a DragMovement unit hash without the field.
         // A state with momentum differs from the same state without by the tag and the vector.
@@ -168,6 +181,14 @@ impl StateHash for Mover {
         if *detour_end != 0 {
             h.tag(3);
             detour_end.hash(h);
+        }
+        // Likewise only while a wheeled or tracked unit makes a turn of its path, and whether it is the one onto a leg.
+        if *turn_end != 0 {
+            h.tag(27);
+            turn_end.hash(h);
+        }
+        if *turn_onto {
+            h.tag(28);
         }
         // Likewise only on a leg that never counts as arrived short of its goal: an
         // Agent's leg back to a hatch.
@@ -232,6 +253,15 @@ impl StateHash for Mover {
             h.tag(19);
             stride.hash(h);
         }
+        // Likewise only while a stride under way has a stop planned, or a stride's leftover is carried.
+        if let Some(stop) = stride_stop {
+            h.tag(25);
+            stop.hash(h);
+        }
+        if *stride_carry != 0.0 {
+            h.tag(26);
+            stride_carry.hash(h);
+        }
         // Likewise only while a Glider lands along a runway or is down on one: games without one hash as before the
         // field existed.
         if let Some(super::Touchdown { from, to, run }) = touchdown {
@@ -250,6 +280,20 @@ impl StateHash for Mover {
         if *through {
             h.tag(21);
         }
+        // Likewise only while a path the deviation check asked for is on its way.
+        if *keeps_clock {
+            h.tag(29);
+        }
+        // Likewise only while the unit follows a path the deviation check asked for.
+        if *strayed {
+            h.tag(32);
+        }
+        // Likewise only while the unit heads back to its planned route.
+        if let Some(Rejoin { point, left }) = rejoin {
+            h.tag(30);
+            point.hash(h);
+            left.hash(h);
+        }
         // Likewise only in the tick after a move that met an obstacle.
         if *pressed {
             h.tag(22);
@@ -259,6 +303,12 @@ impl StateHash for Mover {
         if !jitter.is_clear() {
             h.tag(24);
             jitter.hash(h);
+        }
+        // Likewise only once terrain or a structure has cut a turn of the unit's on its path.
+        if let Some((waypoint, angle)) = best_bearing {
+            h.tag(31);
+            waypoint.hash(h);
+            angle.hash(h);
         }
     }
 }

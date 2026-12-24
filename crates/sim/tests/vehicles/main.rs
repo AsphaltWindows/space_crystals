@@ -1,7 +1,7 @@
 //! FixedTurnRadiusMovement in a game (`systems/units.md > FixedTurnRadiusMovement`, `systems/units.md >
 //! WheeledVehicle`, `systems/units.md > UnitCollision > Collision Response (Un-sticking)` and `systems/units.md >
-//! UnitCollision > Ground Collision`), played through the gate with the Seeker (`factions/cults/units/seeker.md`: 56 ×
-//! 40 su, its Silhouette turning with its facing). The model's numbers alone are `movement/wheeled/tests.rs`. `TestSim`
+//! UnitCollision > Ground Collision`), played through the gate with the Seeker (`factions/cults/units/seeker.md`: 88 ×
+//! 60 su, its Silhouette turning with its facing). The model's numbers alone are `movement/wheeled/tests.rs`. `TestSim`
 //! checks the invariants after every tick, the wheeled invariant W1 among them (`testing/invariants/momentum.rs`): a
 //! vehicle turns at most by the speed it has, never in place.
 //!
@@ -11,10 +11,13 @@
 //! - `reverse`: the Reverse order (W): backing up at 8 su a tick at most, turning at |v| / r; who takes it;
 //! - `walls`: pressed against a wall at an angle, and nose first, it scrapes free; Rugged terrain is no ground for it;
 //! - `scrape`: wedged between two walls it scrapes free; a sweep of the ground vehicles against walls and corners;
+//! - `gaps`: the light vehicles through a gap one tile wide between two buildings, straight at it, and the Bike and the
+//!   Lancer round a right-angle turn;
 //! - `crowds`: eight Seekers through a field of idle own infantry, which steps aside, and an idle Seeker that stays
 //!   put when infantry bumps it.
 
 mod crowds;
+mod gaps;
 mod reverse;
 mod scrape;
 mod speed;
@@ -28,6 +31,9 @@ use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SpawnAt, Tar
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const SEEKER: ObjectKind = ObjectKind::Seeker;
+/// Half the Seeker's 88 × 60 Silhouette (`factions/cults/units/seeker.md > Placeholder stats`): along its facing and
+/// across it.
+const SEEKER_HALF: Vec2 = Vec2::new(44.0, 30.0);
 /// The Seeker's MinimumTurnRadius, ForwardMaxSpeed and ReverseMaxSpeed (72 su, 9 and 8 su a tick: 288 and 256 su/s).
 const RADIUS: f32 = 72.0;
 const TOP: f32 = per_sec(288.0);

@@ -185,7 +185,7 @@ fn handover(distance: f32, order: OrderKind) -> Handover {
 #[test]
 fn a_short_gap_in_sight_keeps_the_attack_and_the_follow() {
     let (mut shortest, mut longest) = (Tick::MAX, 0);
-    for distance in (504..=580).step_by(2) {
+    for distance in (504..=660).step_by(2) {
         for order in [
             OrderKind::Attack(ObjectId(1)),
             OrderKind::Move(Target::Object(ObjectId(1))),

@@ -37,11 +37,11 @@ fn hurt_and_inside(t: &mut TestSim, unit: ObjectId, attacker: ObjectId, kind: Re
 
 /// The trained Disciple keeps its Recruit's damage and augmentation, and gets only
 /// its MaxHP and speed parts, through the Cathedral. A Recruit with both Augmentations (+1 Constitution, +1 Metabolism
-/// at no research: MaxHP 55, Damage 4, FiringDuration 4 ticks, MaxSpeed 2.3 a tick,
+/// at no research: MaxHP 55, Damage 4, FiringDuration 4 ticks, MaxSpeed 5.175 a tick,
 /// `factions/cults/augmentation.md > Increments`)
 /// hit once, trained in KindMenu\[Both\]: the Disciple keeps the 3 HP it lost of the same MaxHP 55 (45, +10) and its
-/// MaxSpeed 2.3 a tick (4, +15%), and has no weapon to take the damage and firing parts; at Level 2 of both lines (+3/+3) it
-/// would have MaxHP 75 and MaxSpeed 2.9 a tick. Its augmentations stay its own.
+/// MaxSpeed 5.175 a tick (4.5, +15%), and has no weapon to take the damage and firing parts; at Level 2 of both lines
+/// (+3/+3) it would have MaxHP 75 and MaxSpeed 6.525 a tick (4.5 times 1.45). Its augmentations stay its own.
 #[test]
 fn a_disciple_keeps_its_recruit_s_damage_and_gets_only_the_max_hp_and_speed_parts() {
     let mut t = base().start();
@@ -72,7 +72,7 @@ fn a_disciple_keeps_its_recruit_s_damage_and_gets_only_the_max_hp_and_speed_part
         (Some(52.0), Some(55.0)),
         "the damage kept"
     );
-    assert_eq!(o.max_speed(research), 2.3);
+    assert_eq!(o.max_speed(research), 5.175);
     assert_eq!(
         combat::cycling_weapon(o, research),
         None,
@@ -82,7 +82,7 @@ fn a_disciple_keeps_its_recruit_s_damage_and_gets_only_the_max_hp_and_speed_part
         constitution: Level::L2,
         metabolism: Level::L2,
     });
-    assert_eq!((o.max_hp_with(l2), o.max_speed(l2)), (Some(75.0), 2.9));
+    assert_eq!((o.max_hp_with(l2), o.max_speed(l2)), (Some(75.0), 6.525));
 }
 
 /// A Disciple never auto-targets, and a right-click on an enemy moves it. With auto-targeting

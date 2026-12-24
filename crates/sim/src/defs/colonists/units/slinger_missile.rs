@@ -18,7 +18,7 @@ pub(crate) const SLINGER_UNIT: UnitDef = UnitDef {
     base: UnitBase::HeavyInfantry,
     // UnitBaseAttributes[HeavyInfantry]
     movement: MovementAttrs::Stride {
-        max_speed: per_sec(72.0),
+        max_speed: per_sec(176.0),
         turn_rate: per_sec(8.0 * PI),
         stride_cycle: DEFAULT_STRIDE_CYCLE,
         stride_pattern: DEFAULT_STRIDE_PATTERN,
@@ -123,7 +123,7 @@ mod tests {
                 (unit.base, unit.beacon_capacity_cost),
                 (UnitBase::HeavyInfantry, Some(2))
             );
-            assert!(matches!(unit.movement, MovementAttrs::Stride { max_speed, .. } if max_speed == 2.25));
+            assert!(matches!(unit.movement, MovementAttrs::Stride { max_speed, .. } if max_speed == 5.5));
             assert_eq!(unit.rugged_terrain_defense_bonus, None, "{kind:?}");
             let toggle = unit.mode_toggle.unwrap();
             assert_eq!(

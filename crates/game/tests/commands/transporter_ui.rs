@@ -237,12 +237,13 @@ fn a_minimap_click_on_a_lone_own_unit_s_dot_transports_it() {
     assert!(in_delay(&app, DRONE));
 }
 
-/// With the Lancer a texel and a half beside the Drone, a click on the minimap touches both dots and picks the one
-/// nearer the click: the Drone from its side, the Lancer from the other.
+/// With the Lancer a texel and a half beside the Drone (40 su east of it and 52 south, its 84 × 60 box 4 su clear of
+/// the Drone's), a click on the minimap touches both dots and picks the one nearer the click: the Drone from its side,
+/// the Lancer from the other.
 #[test]
 fn a_minimap_click_on_a_clump_picks_the_unit_nearest_it() {
     for (side, picked) in [(-5.0, DRONE), (45.0, LANCER)] {
-        let mut app = awaiting_transport_in(transporter_game_with(Vec2::new(1440.0, 940.0)));
+        let mut app = awaiting_transport_in(transporter_game_with(Vec2::new(1440.0, 952.0)));
         let at = minimap_at(&app, Vec2::new(1400.0 + side, 900.0 + side));
         click_with(&mut app, MouseButton::Left, at, &[]);
         assert_eq!(abilities(&app), [(P1, vec![TRANSPORTER], cast_on(picked))], "{side}");

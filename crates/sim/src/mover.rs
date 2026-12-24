@@ -7,9 +7,9 @@
 //! Paths are **state, not cache** (`docs/movement.md > 3`): every field is serialized and hashed, so a save loaded
 //! mid-move continues bit-identically.
 //!
-//! The replanning fields (`repaths_left`, `last_repath`, `avoid_tiles`, `best_remaining`, `last_progress`) follow
-//! `docs/movement.md > 5.6` and `> 6.5`; `blocked_ticks`, `avoid_side` and `avoid_until` follow `> 6.3`; `sidestep`
-//! is friendly yielding, `> 6.6`.
+//! The replanning fields (`repaths_left`, `last_repath`, `avoid_tiles`, `best_remaining`, `last_progress`,
+//! `best_bearing`) follow `docs/movement.md > 5.6` and `> 6.5`; `blocked_ticks`, `avoid_side` and `avoid_until` follow
+//! `> 6.3`; `sidestep` is friendly yielding, `> 6.6`.
 //!
 //! - `schedule`: when a unit counts as stuck, when it looks for another route and when it gives up
 //!   (`docs/movement.md > 5.6`).
@@ -207,6 +207,21 @@ impl Side {
     }
 }
 
+/// A rejoin under way (`paths::checks::deviation_check`; `systems/controls/command_behaviors.md > MovingToLocation >
+/// Algorithm`, step 4): the unit, pushed off its route, heads back to it at `point`, a waypoint of its path: a walker
+/// on a leg from where it stood, a vehicle by the waypoints of the way back it planned (`paths::checks::WayBack`).
+/// That is its way back, not a new route: until the unit reaches the point or plans a new path, its route is still the
+/// one it planned, `left` and then the path on from the point ([`Mover::planned_route`]). Kept past the point while
+/// the unit is still off its route: it passed over the point, and chooses no other on that leg.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Rejoin {
+    /// The rejoin point, a point of the planned route.
+    pub point: Vec2,
+    /// The part of the planned route the unit left, kept aside: from the start of the leg it left through the
+    /// waypoints it passes over; the point lies on the leg from the last of them.
+    pub left: Vec<Vec2>,
+}
+
 /// A unit's movement state (`docs/movement.md > 3`). Only units have one.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Mover {
@@ -230,6 +245,15 @@ pub struct Mover {
     pub path: Vec<Vec2>,
     /// Index into `path` of the waypoint the unit is heading for.
     pub next: u16,
+    /// Where the leg the unit is on began, the leg that runs on to `path[next]`: the path's first point when the path
+    /// was handed over ([`Mover::follow`]), and where the unit stood each time `next` changed since. The deviation
+    /// check measures the unit's distance from that leg (`paths::checks::deviation_check`;
+    /// `systems/controls/command_behaviors.md > MovingToLocation > Algorithm`, step 4).
+    pub leg_start: Vec2,
+    /// The rejoin under way, while the unit heads back to its planned route ([`Rejoin`]). Left out of files and of
+    /// the hash while `None` (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rejoin: Option<Rejoin>,
     pub path_state: PathState,
     /// The version of its owner's path knowledge when the path was planned (`PlayerKnowledge::version`; the sim's
     /// `nav_version` for a unit without an owner): a different one means the obstacles its owner knows of changed,
@@ -246,8 +270,27 @@ pub struct Mover {
     pub avoid_tiles: Vec<TilePos>,
     /// Shortest remaining path length seen on this leg, space units (`docs/movement.md > 6.5`).
     pub best_remaining: f32,
-    /// The tick `best_remaining` last improved.
+    /// The tick `best_remaining` last improved, or `best_bearing`.
     pub last_progress: Tick,
+    /// The path asked for is one the deviation check asked for ([`Mover::deviation_repath`]): the path handed over
+    /// keeps the stuck clock as it is (`best_remaining`, `last_progress`), so that a unit jammed in a crowd, which
+    /// strays and plans again and again, doesn't count its jostles on each new path as progress ([`Mover::follow`]).
+    /// Left out of files and of the hash while unset (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub keeps_clock: bool,
+    /// The path the unit follows is one the deviation check asked for ([`Mover::deviation_repath`]): planned again for
+    /// straying from its route, not for a way blocked, so an AttackMove keeps its PathReference (`orders::travel`).
+    /// Set as the path is handed over ([`Mover::follow`]), cleared with the path. Left out of files and of the hash
+    /// while unset (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub strayed: bool,
+    /// The smallest angle, radians, between the unit's heading and the bearing of a waypoint (its index into `path`,
+    /// kept with it) seen in a tick in which terrain or a structure cut its turn while that waypoint was its next one:
+    /// its heading coming round toward it is progress (`movement::stuck::came_round`, `docs/movement.md > 6.5`). `None`
+    /// until the first such tick, and with every new path. Left out of files and of the hash while `None`
+    /// (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub best_bearing: Option<(u16, f32)>,
     /// Ticks in a row the unit found no way forward (`docs/movement.md > 6.3`, rule 5): it stayed, only closed
     /// up to its blocker, or only stepped sideways (the 90° sidestep).
     pub blocked_ticks: u16,
@@ -285,6 +328,16 @@ pub struct Mover {
     /// hash while zero (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "is_zero_share")]
     pub stride: f32,
+    /// Where the stride under way stops, trimmed to end on it (`movement::stride`): the goal it is aimed at, the
+    /// corner it chose to stop on, or the end of the contact step it takes. Set when a stride begins, kept to its end
+    /// or a stop. Left out of files and of the hash while `None` (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stride_stop: Option<Vec2>,
+    /// The share of a cycle a stride that ended within a tick had left over of that tick, carried into the next
+    /// stride's first tick (`movement::stride`); lost when the unit stands. Left out of files and of the hash while
+    /// zero (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "is_zero_share")]
+    pub stride_carry: f32,
     /// The heading of a unit in a portal's energy doorway (`production::EnergyDoorway`):
     /// the unit vector it moves out along, straight from the portal's centre, chosen when it was released. Set with
     /// `exit` by that release alone and cleared with it; `None` in a side doorway (the Barracks'). Left out of files
@@ -298,6 +351,19 @@ pub struct Mover {
     /// the hash while 0 (`mover/hash.rs`), so that states without such a detour are as they were.
     #[serde(default, skip_serializing_if = "is_zero_index")]
     pub detour_end: u16,
+    /// The end of the turn a wheeled or tracked unit makes (`movement::turns`): the index into `path` just after the
+    /// waypoints along the arc it drives, at a corner in place of the corner's, or onto a leg handed it before the
+    /// leg's waypoint ([`Mover::turn_onto`]); 0 without one. It begins no other turn before it, the staggered check
+    /// doesn't steer across the arc's waypoints (`paths::checks`), and they count as the one corner they replaced or
+    /// as none ([`Mover::planned_left`]). Cleared when the unit is past them, and with every new path, detour and
+    /// rejoin. Left out of files and of the hash while 0 (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "is_zero_index")]
+    pub turn_end: u16,
+    /// Whether the turn that ends at [`Mover::turn_end`] is the one onto a leg handed the unit, its waypoints standing
+    /// in for none of the path's (`movement::turns::first`). Cleared with `turn_end`; left out of files and of the hash
+    /// while false.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub turn_onto: bool,
     /// `factions/syndicate/units/agent.md > Gathering > Gathering rules` (waiting at the hatch): this leg is exempt
     /// from MovingToLocation's rule that blocked near the goal counts as arrived: the unit doesn't count as `Arrived`
     /// (`movement::stuck`, rule 1) and keeps pressing toward the hatch, looking for other routes as any stuck unit
@@ -405,10 +471,12 @@ pub struct Mover {
     /// ticks: neither saved nor hashed (`mover/hash.rs`).
     #[serde(skip)]
     pub field: Option<Vec2>,
-    /// Its behaviour has it brake in this tick, its goal and path kept (`Locomotion::Stopping`: its model's coast): a
-    /// chaser's Pursuit braking (`orders::engage::close_in`; `systems/controls/command_behaviors.md > AttackingObject`,
-    /// step 4). Set in phase 5a and taken by phase 5d in the same tick, so it is never set between ticks: neither saved
-    /// nor hashed (`mover/hash.rs`).
+    /// Its behaviour has it brake in this tick, its goal and path kept: it steers along its path as in any other tick,
+    /// at no more than the speed a tick's braking leaves it (`movement::drag::Terms::brakes`), but a
+    /// FixedTurnRadiusMovement unit brakes straight along its facing (`Locomotion::Stopping`: its model's coast), and
+    /// at rest it stands: a chaser's Pursuit braking (`orders::engage::close_in`;
+    /// `systems/controls/command_behaviors.md > AttackingObject`, step 4). Set in phase 5a and taken by phase 5d in the
+    /// same tick, so it is never set between ticks: neither saved nor hashed (`mover/hash.rs`).
     #[serde(skip)]
     pub brake: bool,
 }
@@ -443,6 +511,8 @@ impl Default for Mover {
             group: None,
             path: Vec::new(),
             next: 0,
+            leg_start: Vec2::ZERO,
+            rejoin: None,
             path_state: PathState::None,
             nav_version: 0,
             planned_target: Vec2::ZERO,
@@ -452,6 +522,9 @@ impl Default for Mover {
             // Finite, like every float in the state (`docs/movement.md > 7`).
             best_remaining: f32::MAX,
             last_progress: 0,
+            keeps_clock: false,
+            strayed: false,
+            best_bearing: None,
             blocked_ticks: 0,
             avoid_side: Side::Right,
             avoid_until: 0,
@@ -460,8 +533,12 @@ impl Default for Mover {
             momentum: Vec2::ZERO,
             pressed: false,
             stride: 0.0,
+            stride_stop: None,
+            stride_carry: 0.0,
             exit_heading: None,
             detour_end: 0,
+            turn_end: 0,
+            turn_onto: false,
             presses_on: false,
             step_aside: None,
             orbit: None,
@@ -497,7 +574,9 @@ impl Mover {
         self.last_repath = tick;
         self.avoid_tiles.clear();
         self.best_remaining = f32::MAX;
+        self.best_bearing = None;
         self.last_progress = tick;
+        self.keeps_clock = false;
         self.blocked_ticks = 0;
         self.avoid_side = Side::Right;
         self.avoid_until = tick;
@@ -508,6 +587,9 @@ impl Mover {
         self.reverses = false;
         self.approach = None;
         self.through = false;
+        // A new leg stops a stride under way at once (`systems/units.md > StrideMovement > Rules`, Turning only between
+        // strides: Stopping mid-stride); a start jitter's wait steps the walk stashed before it (`crate::jitter`).
+        self.end_stride();
         // The first leg of an order begun while marked is the unit's set-off (`crate::jitter`).
         if self.jitter.fresh {
             self.jitter.went = true;
@@ -542,12 +624,21 @@ impl Mover {
         self.goal = MoveGoal::None;
         self.status = MoveStatus::Idle;
         self.clear_path();
+        self.keeps_clock = false;
         self.velocity = Vec2::ZERO;
         self.locomotion = Locomotion::Stationary;
         self.orientation = Orientation::Maintaining;
-        self.stride = 0.0;
+        self.end_stride();
         // A stopped unit has nothing to carry on with (`crate::jitter`).
         self.jitter.wait = None;
+    }
+
+    /// A StrideMovement unit's stride stops (`movement::stride`): it sets off again at its stride's first step, with
+    /// nothing carried and no stop planned.
+    pub fn end_stride(&mut self) {
+        self.stride = 0.0;
+        self.stride_stop = None;
+        self.stride_carry = 0.0;
     }
 
     /// The current goal ends with `status` (`Arrived`, `Failed` or `TargetLost`): no goal, no path, standing still.
@@ -559,16 +650,25 @@ impl Mover {
     /// Phase 5c hands the unit its path: waypoints from the unit's position to the goal, planned to
     /// `planned_target` on its owner's grids of knowledge version `nav_version`. Progress is measured afresh on the new
     /// path, but the stuck clock (`last_progress`) runs on: a new path alone is no progress (`docs/movement.md > 6.5`).
+    /// A path the deviation check asked for measures nothing afresh ([`Mover::keeps_clock`]).
     pub fn follow(&mut self, path: Vec<Vec2>, planned_target: Vec2, nav_version: u32) {
-        // Head for the first waypoint after the start.
+        // Head for the first waypoint after the start, on the leg from the path's first point.
         self.next = u16::from(path.len() > 1);
+        self.leg_start = path.first().copied().unwrap_or(Vec2::ZERO);
         self.path = path;
+        self.rejoin = None;
         self.step_aside = None;
         self.detour_end = 0;
+        self.end_turn();
         self.path_state = PathState::Ready;
         self.nav_version = nav_version;
         self.planned_target = planned_target;
-        self.best_remaining = f32::MAX;
+        self.strayed = std::mem::take(&mut self.keeps_clock);
+        if !self.strayed {
+            self.best_remaining = f32::MAX;
+        }
+        // Measured toward a waypoint of the path: afresh on every new one, a first measure being no progress.
+        self.best_bearing = None;
         self.blocked_ticks = 0;
         self.way = false;
     }
@@ -590,6 +690,83 @@ impl Mover {
                 group: None,
             };
         }
+    }
+
+    /// Plans the current goal again as [`Mover::repath`] does, for a unit that strayed from its route
+    /// (`paths::checks::deviation_check`), and the path handed over keeps the stuck clock as it is
+    /// ([`Mover::keeps_clock`]).
+    pub fn deviation_repath(&mut self, tick: Tick) {
+        self.repath(tick);
+        self.keeps_clock = self.goal != MoveGoal::None;
+    }
+
+    /// The unit rejoins its route at the point `way` ends on (`paths::checks::deviation_check`), by the waypoints of
+    /// `way`: that point alone, or a vehicle's way back to it. `route` is its planned route from the start of the leg
+    /// it left or is on: the part it left on a rejoin under way ([`Rejoin::left`]), or where its leg began, then the
+    /// path from `next` on. The point lies on it, before `route[beyond]`, and the unit left it on the leg from
+    /// `route[left_from]`. The path from `next` on becomes `way` and the route beyond the point, the route from
+    /// `left_from` up to the point is kept aside, and the unit heads for the first waypoint of `way` on a leg from
+    /// `from`, where it stands.
+    pub fn rejoin_at(&mut self, from: Vec2, route: &[Vec2], left_from: usize, way: &[Vec2], beyond: usize) {
+        let Some(&point) = way.last() else {
+            return;
+        };
+        let next = usize::from(self.next);
+        // The route's points before the path's own, and where in the path they go on.
+        let (kept, path_from) = self.planned_route();
+        let kept = kept.len();
+        // The end of a detour round standing units still ahead moves with the waypoint that ends it; passed over, the
+        // detour is done.
+        let end = usize::from(self.detour_end);
+        if end > next {
+            let at = kept + end.max(path_from) - path_from;
+            self.detour_end = if at >= beyond {
+                (next + way.len() + at - beyond) as u16
+            } else {
+                0
+            };
+        }
+        self.path.truncate(next);
+        self.path.extend_from_slice(way);
+        self.path.extend_from_slice(&route[beyond..]);
+        // Each point once: a route may hold one twice in a row (where a leg left earlier ends at the waypoint the path
+        // goes on from).
+        let mut left = route[left_from..beyond].to_vec();
+        left.dedup();
+        self.rejoin = Some(Rejoin { point, left });
+        self.leg_start = from;
+        // A turn under way ends with the leg it was on: the waypoints of its arc still on the route are waypoints like
+        // any other.
+        self.end_turn();
+    }
+
+    /// The planned route from the start of the leg the unit left, on a rejoin under way, or else of the leg it is on
+    /// (`paths::checks::deviation_check`): the part it left ([`Rejoin::left`]) or where its leg began, then the path
+    /// from `next` on. Short of the rejoin point, the route goes on after the point: the point lies on it but is not
+    /// one of its waypoints (unless it is the route's end), and the waypoints before it, a vehicle's way back to it
+    /// and those of its turns, are no part of it. Returns the points before the path's own, and the index in `path`
+    /// from which it goes on.
+    pub fn planned_route(&self) -> (&[Vec2], usize) {
+        let next = usize::from(self.next);
+        match (&self.rejoin, self.rejoin_ahead()) {
+            (Some(rejoin), Some(at)) if at + 1 < self.path.len() => (&rejoin.left, at + 1),
+            (Some(rejoin), Some(at)) => (&rejoin.left, at),
+            (Some(rejoin), None) => (&rejoin.left, next),
+            (None, _) => (std::slice::from_ref(&self.leg_start), next),
+        }
+    }
+
+    /// Where in `path` the rejoin point of a rejoin under way lies ([`Rejoin::point`]), while the unit is short of it:
+    /// its steering waypoint, or one after the waypoints of a vehicle's way back to it (`paths::checks::WayBack`) and
+    /// of its turns (`movement::turns`), wherever it lies from `next` on. `None` without a rejoin, or past its point.
+    pub fn rejoin_ahead(&self) -> Option<usize> {
+        let rejoin = self.rejoin.as_ref()?;
+        let next = usize::from(self.next);
+        let ahead = self.path.get(next..)?;
+        ahead
+            .iter()
+            .position(|&point| point == rejoin.point)
+            .map(|at| next + at)
     }
 
     /// `systems/units.md > UnitCollision > Ground Collision > Friendly yielding`: whether the
@@ -625,12 +802,30 @@ impl Mover {
         }
     }
 
+    /// How many waypoints are still ahead as the unit planned them, from the one it heads for: those along the arc of a
+    /// turn it makes count as the one corner they replaced, or as none on a turn onto a leg handed it
+    /// ([`Mover::turn_end`]).
+    pub fn planned_left(&self) -> usize {
+        let next = usize::from(self.next);
+        let turn = usize::from(self.turn_end).saturating_sub(next + usize::from(!self.turn_onto));
+        self.path.len().saturating_sub(next).saturating_sub(turn)
+    }
+
+    /// Ends the turn under way, if any (`Mover::turn_end`): its waypoints still ahead are waypoints like any other.
+    pub fn end_turn(&mut self) {
+        self.turn_end = 0;
+        self.turn_onto = false;
+    }
+
     fn clear_path(&mut self) {
         self.path.clear();
+        self.rejoin = None;
         self.next = 0;
         self.detour_end = 0;
+        self.end_turn();
         self.path_state = PathState::None;
         self.step_aside = None;
         self.way = false;
+        self.strayed = false;
     }
 }

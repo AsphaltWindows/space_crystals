@@ -38,7 +38,7 @@ pub(crate) const GUARD: ObjectDef = ObjectDef {
         base: UnitBase::HeavyInfantry,
         // UnitBaseAttributes[HeavyInfantry]
         movement: MovementAttrs::Stride {
-            max_speed: per_sec(80.0),
+            max_speed: per_sec(144.0),
             turn_rate: per_sec(8.0 * PI),
             stride_cycle: DEFAULT_STRIDE_CYCLE,
             stride_pattern: DEFAULT_STRIDE_PATTERN,
@@ -124,7 +124,7 @@ mod tests {
             panic!("{:?} is not StrideMovement", unit.base);
         };
         assert_eq!(turn_rate, PI / 4.0);
-        assert_eq!(unit.movement.max_speed(), 2.5);
+        assert_eq!(unit.movement.max_speed(), 4.5);
         let attack = unit.attack.unwrap();
         assert_eq!((attack.damage, attack.range, attack.reload_ticks), (8.0, 4.0, 12));
         assert_eq!(unit.tunnel_space_cost, Some(1));

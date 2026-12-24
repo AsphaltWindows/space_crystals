@@ -61,10 +61,12 @@ fn a_right_click_orders_nothing_without_an_own_selection() {
 fn shift_right_clicks_queue_and_plain_ones_replace() {
     let mut app = game();
     click(&mut app, at(1), &[]);
+    // The first is 1154 su from the Peacekeeper on (900, 800): a walk of 257 ticks at 144 su a second (4.5 su a tick),
+    // longer than the clicks that follow it.
     let waypoints = [
-        Vec2::new(900.0, 1000.0),
-        Vec2::new(1100.0, 1000.0),
-        Vec2::new(1100.0, 1200.0),
+        Vec2::new(2000.0, 1150.0),
+        Vec2::new(1900.0, 1200.0),
+        Vec2::new(1800.0, 1100.0),
     ];
     right_click(&mut app, waypoints[0], &[]);
     right_click(&mut app, waypoints[1], &[ShiftLeft]);

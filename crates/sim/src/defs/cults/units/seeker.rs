@@ -17,9 +17,9 @@ pub(crate) const SEEKER: ObjectDef = ObjectDef {
     name: "Seeker",
     faction: Some(Faction::Cults),
     category: Category::Unit,
-    // Silhouette 56x40 space units (length x width): its length along its facing (`systems/units.md > Silhouette
+    // Silhouette 88x60 space units (length x width): its length along its facing (`systems/units.md > Silhouette
     // Rotation`), turned with the facing (`ObjectDef::silhouette_turns`).
-    footprint: Footprint::Silhouette { w: 56.0, h: 40.0 },
+    footprint: Footprint::Silhouette { w: 88.0, h: 60.0 },
     selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
@@ -95,7 +95,7 @@ mod tests {
             (def.name, def.category, def.faction),
             ("Seeker", Category::Unit, Some(Faction::Cults))
         );
-        assert_eq!(def.silhouette(), Some(Vec2::new(56.0, 40.0)), "length x width");
+        assert_eq!(def.silhouette(), Some(Vec2::new(88.0, 60.0)), "length x width");
         let one = Armor { point: 1.0 };
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),

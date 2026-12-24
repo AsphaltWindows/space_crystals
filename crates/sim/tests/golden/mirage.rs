@@ -24,9 +24,11 @@ const SECOND: [u32; 4] = [8, 9, 10, 11];
 const RECAST: Tick = secs(100.625);
 /// The Disciple walks into the Guards' fire in this tick, its new illusions staying where they came.
 const WALK: Tick = secs(101.25);
-/// The Disciple dies in this tick, its new illusions with it, at 1:49.0: the Guards, with sight 7 and Range 4,
-/// reach it from further as it walks in.
-const DEATH: Tick = 3487;
+/// The Disciple dies in this tick, its new illusions with it, at 1:45.7: it walks at 144 su/s (4.5 su a tick), and the
+/// Guards, with sight 7 and Range 4, reach it from further as it walks in: their first shots land in tick 3334, and a
+/// Guard fires every 24 ticks. Each Guard's 8 damage takes 3 shots to bring the Disciple's 45 HP down (6 shots in all,
+/// 3 from each), the last in tick 3334 + 2 * 24.
+const DEATH: Tick = 3382;
 /// The game's last tick.
 const END: Tick = DEATH + 32;
 

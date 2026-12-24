@@ -4,18 +4,19 @@
 use super::*;
 use sc_sim::{Augmentation, DebugCommand, secs};
 
-/// Select a Disciple with at least 50 energy and press F: four illusions appear north, east, south and west of it, and
-/// energy drops by 50, as far as the sim goes. The Disciple starts at its 50 (`> Placeholder stats`) and casts in
+/// Select a Disciple with at least the Mirage's energy and press F: four illusions appear north, east, south and west
+/// of it, and its energy drops by the cost, as far as the sim goes. The Disciple starts at its energy (`> Placeholder
+/// stats`) and casts in
 /// tick 1. Its illusions (2 to 5) come in that tick, each after its `Spawned` and before the `SimEvent::Mirage`, a grid
 /// unit away (centre to centre) north, east, south and west, while the Disciple stays where it is: Disciples of its
-/// player's, facing its way, linked to it, idle, with no energy of their own. Its energy is 50 below a game without
-/// the cast, and a second cast at once is refused, `Reject::NotEnoughEnergy`.
+/// player's, facing its way, linked to it, idle, with no energy of their own. Its energy is the cost below a game without
+/// the cast, and a second cast at once is refused, `Reject::NotEnoughEnergy`, if what is left is less than the cost.
 #[test]
-fn f_makes_four_illusions_north_east_south_and_west_1_gu_off_for_50_energy() {
+fn f_makes_four_illusions_north_east_south_and_west_1_gu_off_for_the_mirage_cost() {
     let mut without = lone();
     without.step();
     let mut t = lone();
-    assert_eq!(energy(&t, 1), COST, "it starts with its 50");
+    assert_eq!(energy(&t, 1), start(), "it starts with its energy");
     cast(&mut t, 1, &[1]);
     step_checked(&mut t);
     assert_eq!(illusions(&t, 1), [2, 3, 4, 5]);
@@ -39,8 +40,9 @@ fn f_makes_four_illusions_north_east_south_and_west_1_gu_off_for_50_energy() {
         let idle = (o.orders.as_ref()).is_none_or(|orders| orders.current.is_none() && orders.queue.is_empty());
         assert!(idle, "#{id}: idle");
     }
-    assert_eq!(energy(&without, 1) - energy(&t, 1), COST, "50 spent");
-    assert_eq!(energy(&t, 1), A_TICK, "the tick's regeneration left");
+    assert_eq!(energy(&without, 1) - energy(&t, 1), cost(), "the cost spent");
+    let left = start() - cost() + A_TICK;
+    assert_eq!(energy(&t, 1), left, "the rest and the tick's regeneration left");
     let tick_1: Vec<SimEvent> = (t.events().iter())
         .filter(|(_, e)| matches!(e, SimEvent::Spawned(_) | SimEvent::Mirage { .. }))
         .map(|(_, e)| e.clone())
@@ -51,7 +53,12 @@ fn f_makes_four_illusions_north_east_south_and_west_1_gu_off_for_50_energy() {
         illusions: ids(&[2, 3, 4, 5]),
     });
     assert_eq!(tick_1, expected);
-    assert_eq!(validate(&t, P1, mirage(&[1])), Err(Reject::NotEnoughEnergy));
+    let second = if left >= cost() {
+        Ok(())
+    } else {
+        Err(Reject::NotEnoughEnergy)
+    };
+    assert_eq!(validate(&t, P1, mirage(&[1])), second);
 }
 
 /// The illusions' stats at creation (`factions/cults/units/disciple.md > Spells > Mirage`): a Disciple with both
@@ -133,29 +140,38 @@ fn a_blocked_spot_puts_its_illusion_at_the_nearest_free_one() {
     );
 }
 
-/// The gate (`sc_sim::mirage`): Mirage wants its 50 energy (`Reject::NotEnoughEnergy`), and illusions can't cast
+/// The gate (`sc_sim::mirage`): Mirage wants its energy (`Reject::NotEnoughEnergy`), and illusions can't cast
 /// (`Reject::IllusionsCantCast`), neither Mirage nor Shroud. Of a selection of a Disciple and its illusions the
 /// Disciple alone casts, once it has the energy again: one `SimEvent::Mirage`, its new set in place of the old.
 #[test]
-fn the_gate_wants_50_energy_and_no_illusion_casts() {
+fn the_gate_wants_the_mirage_cost_and_no_illusion_casts() {
     let mut t = lone();
-    cast(&mut t, 1, &[1]);
-    step_checked(&mut t);
+    // Casts until what is left of the energy is less than the cost; each replaces the set before it.
+    let mut set = Vec::new();
+    while energy(&t, 1) >= cost() {
+        let tick = t.sim().tick() + 1;
+        cast(&mut t, tick, &[1]);
+        step_checked(&mut t);
+        set = illusions(&t, 1);
+    }
+    let casts = mirages(&t).len();
+    assert_eq!(set.len(), 4);
     assert_eq!(validate(&t, P1, mirage(&[1])), Err(Reject::NotEnoughEnergy));
-    for id in [2, 3, 4, 5] {
+    for id in set.iter().copied() {
         assert_eq!(validate(&t, P1, mirage(&[id])), Err(Reject::IllusionsCantCast), "#{id}");
         assert_eq!(validate(&t, P1, shroud(&[id])), Err(Reject::IllusionsCantCast), "#{id}");
     }
-    regenerate(&mut t, 1, COST);
-    assert_eq!(validate(&t, P1, mirage(&[2])), Err(Reject::IllusionsCantCast));
-    let all = [1, 2, 3, 4, 5];
+    regenerate(&mut t, 1, cost());
+    assert_eq!(validate(&t, P1, mirage(&[set[0]])), Err(Reject::IllusionsCantCast));
+    let all = [1, set[0], set[1], set[2], set[3]];
     assert_eq!(validate(&t, P1, mirage(&all)), Ok(()));
     let now = t.sim().tick() + 1;
     cast(&mut t, now, &all);
     step_checked(&mut t);
-    assert_eq!(mirages(&t).len(), 2, "one cast: {:?}", mirages(&t));
-    assert_eq!(mirages(&t)[1], (now, 1, vec![6, 7, 8, 9]));
-    assert_eq!(illusions(&t, 1), [6, 7, 8, 9], "the new set alone");
+    let fresh: Vec<u32> = (set[3] + 1..=set[3] + 4).collect();
+    assert_eq!(mirages(&t).len(), casts + 1, "one cast more: {:?}", mirages(&t));
+    assert_eq!(mirages(&t)[casts], (now, 1, fresh.clone()));
+    assert_eq!(illusions(&t, 1), fresh, "the new set alone");
 }
 
 /// Press F while the parent channels (`factions/cults/units/disciple.md > Spells > Mirage`): the channel ends, the old
@@ -167,7 +183,7 @@ fn f_while_channelling_ends_the_channel_and_replaces_the_set() {
     let mut t = lone();
     cast(&mut t, 1, &[1]);
     step_checked(&mut t);
-    regenerate(&mut t, 1, COST + 1.0);
+    regenerate(&mut t, 1, cost() + 1.0);
     let channel = t.sim().tick() + 1;
     order(&mut t, channel, P1, &[1], OrderKind::Shroud);
     cast(&mut t, channel + 2, &[1]);
@@ -204,5 +220,42 @@ fn f_while_channelling_ends_the_channel_and_replaces_the_set() {
     assert!(
         at(SimEvent::Removed(ObjectId(5))) < at(SimEvent::Spawned(ObjectId(6))),
         "the old go before the new come: {events:?}"
+    );
+}
+
+/// `factions/cults/units/disciple.md > Gameplay uses`, `> Mirage numbers`: a freshly trained Disciple, which starts with
+/// the pool's start energy, casts Mirage for its cost and still has what Shroud needs to start. The numbers are the
+/// def's: the energy it starts with less Mirage's cost is at least Shroud's threshold, and the Shroud order is then
+/// accepted and, one tick later, drains the pool below what the cast left.
+#[test]
+fn a_fresh_disciple_casts_mirage_and_still_starts_a_shroud() {
+    let unit = DISCIPLE.def().unit.as_ref().expect("a unit");
+    let (mirage, needs) = (
+        unit.mirage().expect("casts Mirage"),
+        unit.shroud().expect("channels Shroud"),
+    );
+    let mut t = lone();
+    let start = energy(&t, 1);
+    assert!(
+        start - mirage.cost >= needs.needs,
+        "{start} - {} leaves less than {}",
+        mirage.cost,
+        needs.needs
+    );
+    cast(&mut t, 1, &[1]);
+    t.step();
+    let left = energy(&t, 1);
+    assert!(
+        (start - left - mirage.cost).abs() < 0.1,
+        "the cast spent {} of {start}",
+        start - left
+    );
+    assert_eq!(validate(&t, P1, shroud(&[1])), Ok(()));
+    order(&mut t, 2, P1, &[1], OrderKind::Shroud);
+    t.run(40);
+    assert!(
+        energy(&t, 1) < left,
+        "the Shroud drains the {left} the cast left: {}",
+        energy(&t, 1)
     );
 }

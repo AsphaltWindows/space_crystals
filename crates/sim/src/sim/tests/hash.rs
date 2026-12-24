@@ -205,6 +205,17 @@ fn state_hash_covers_every_field() {
         ("avoid_tiles", |s| mover(s, 3).avoid_tiles.clear()),
         ("best_remaining", |s| mover(s, 3).best_remaining = 7.0),
         ("last_progress", |s| mover(s, 3).last_progress += 1),
+        ("keeps_clock", |s| mover(s, 3).keeps_clock = true),
+        ("strayed", |s| mover(s, 3).strayed = true),
+        ("turn_end", |s| mover(s, 3).turn_end = 2),
+        ("turn_onto", |s| mover(s, 3).turn_onto = true),
+        ("rejoin", |s| {
+            mover(s, 3).rejoin = Some(crate::mover::Rejoin {
+                point: Vec2::ONE,
+                left: vec![Vec2::ZERO],
+            });
+        }),
+        ("best_bearing", |s| mover(s, 3).best_bearing = Some((1, 0.5))),
         ("blocked_ticks", |s| mover(s, 3).blocked_ticks += 1),
         ("avoid_side", |s| mover(s, 3).avoid_side = crate::mover::Side::Left),
         ("avoid_until", |s| mover(s, 3).avoid_until += 1),

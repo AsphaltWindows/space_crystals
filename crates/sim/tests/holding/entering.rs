@@ -42,8 +42,8 @@ fn ten_recruits_file_in_one_after_another() {
     assert!(ticks[0] <= 2 + 100, "the first after its walk: {ticks:?}");
     let gaps: Vec<Tick> = ticks.windows(2).map(|w| w[1] - w[0]).collect();
     println!("in in ticks {ticks:?} (gaps {gaps:?})");
-    // A single file of Recruits (24 su, 4 su a tick) goes in at best one every 6 ticks: on average no slower than one
-    // every 8, and no Recruit held up for more than a second.
+    // A single file of Recruits (24 su, 4.5 su a tick) goes in at best one every 5.3 ticks: on average no
+    // slower than one every 8, and no Recruit held up for more than a second.
     assert!(ticks[9] - ticks[0] <= 9 * 16, "one after another: {gaps:?}");
     assert!(gaps.iter().all(|&gap| gap <= 32), "no jam: {gaps:?}");
     assert_eq!(failed(&t), []);

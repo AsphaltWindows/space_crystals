@@ -119,15 +119,19 @@ pub(crate) fn patrol() -> Game {
     }
 }
 
-/// A Peacekeeper (player 1, id 1) attacks a Guard (player 2, id 2) that runs away east, faster than it: the Peacekeeper
-/// shoots while it can, chases, and stops where it stands once the Guard is lost in the fog. The Guard starts 2 grid
-/// units away, inside the Peacekeeper's Range of 3: from further the Peacekeeper never gets a shot at a Guard that runs
-/// from tick 1. With sight 7 it follows the runner further before losing it, so the chase is asserted as running past
-/// the Guard's start and ending short of its goal.
+/// A Peacekeeper (player 1, id 1) attacks an Agent (player 2, id 2) that runs away east, faster than it: the
+/// Peacekeeper's 144 su/s (tier 3) against the Agent's 192 (tier 1), 1.5 su a tick between them
+/// (`systems/units.md > Infantry relationships > Base range and speed tiers`; a Guard runs at the Peacekeeper's own
+/// speed and would never be lost). The Peacekeeper shoots while it can, chases, and stops where it stands once the
+/// Agent is lost in the fog. The Agent starts 2 grid units away, inside the Peacekeeper's Range of 3: from further the
+/// Peacekeeper never gets a shot at an Agent that runs from tick 1. With sight 7 (448 su) it follows the runner until
+/// the gap has grown from 128 su to 448 su, 213 ticks at 1.5 su a tick, so the chase is asserted as running past the
+/// Agent's start and ending short of its goal.
 pub(crate) fn fog_chase() -> Game {
-    let builder = ScenarioBuilder::new(&open(48, 10))
-        .spawn(PK, Some(P1), at(4, 5))
-        .spawn(GUARD, Some(P2), at(6, 5));
+    let builder =
+        ScenarioBuilder::new(&open(48, 10))
+            .spawn(PK, Some(P1), at(4, 5))
+            .spawn(ObjectKind::Agent, Some(P2), at(6, 5));
     Game {
         scenario: syndicate_p2(builder),
         commands: vec![
@@ -139,12 +143,12 @@ pub(crate) fn fog_chase() -> Game {
         during: |_, _| {},
         expect: |sim| {
             let (chaser, runner) = (sim.object(ObjectId(1)).unwrap(), sim.object(ObjectId(2)).unwrap());
-            assert!(runner.hp < Some(120.0), "the chaser hit it before it got away");
+            assert!(runner.hp < Some(100.0), "the chaser hit it before it got away");
             assert!(!sim.is_visible(P1, runner), "out of the chaser's sight");
             assert!(chaser.orders.as_ref().unwrap().is_idle(), "the chase ended");
             assert!(
                 chaser.pos.x > 8.0 * SU_PER_GU && chaser.pos.x < 44.0 * SU_PER_GU,
-                "it chased past the Guard's start, and stopped short of where the Guard was going: {}",
+                "it chased past the Agent's start, and stopped short of where the Agent was going: {}",
                 chaser.pos
             );
         },

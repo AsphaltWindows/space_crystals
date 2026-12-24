@@ -180,11 +180,12 @@ fn separates_within(sim: &mut Sim, half: f32, limit: Tick) -> Tick {
 /// Units never stay stacked indefinitely: 2, 3, 5 and 8 idle Drones on one point come apart within the documented bound
 /// of `movement::separate`, 36 ticks for each unit but the first (36 su at 1 su a tick), without ever entering a unit
 /// they didn't overlap (I1), and then stand. Peacekeepers too, 24 su wide, which walk off in their stride's steps
-/// (`systems/units.md > StrideMovement > Rules`, Unordered moves are walked too): 13 ticks each, two ticks to turn in
-/// place and 11 to stride 24 su from their stride's start.
+/// (`systems/units.md > StrideMovement > Rules`, Unordered moves are walked too): 7 ticks each at most, up to four to
+/// turn by 45° a tick (the last also the stride's first step, 7.2 su) and three more steps of the first part of a
+/// stride of 72 su, 7.2 su each, which cover the 24 su in four.
 #[test]
 fn a_stack_of_idle_units_on_one_point_separates_within_the_bound() {
-    for (kind, half, each) in [(DRONE, HALF, 36), (ObjectKind::Peacekeeper, 12.0, 13)] {
+    for (kind, half, each) in [(DRONE, HALF, 36), (ObjectKind::Peacekeeper, 12.0, 7)] {
         for count in [2, 3, 5, 8] {
             let mut sim = stack(kind, count, Vec2::new(500.0, 400.0));
             let ticks = separates_within(&mut sim, half, each * (count - 1));

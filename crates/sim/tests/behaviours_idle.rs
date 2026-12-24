@@ -13,8 +13,8 @@ use sc_sim::{
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4 su per tick, Range 3, Sight 7
-const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 5 su per tick, Range 4, Sight 7
+const PK: ObjectKind = ObjectKind::Peacekeeper; // 24 × 24 su, 4.5 su per frame, Range 3, Sight 7
+const GUARD: ObjectKind = ObjectKind::Guard; // 36 × 36 su, 4.5 su per frame, Range 4, Sight 7
 
 const GUARD_HALF: f32 = 18.0; // half a Guard's Silhouette, su
 const PK_HALF: f32 = 12.0; // half a Peacekeeper's Silhouette, su
@@ -92,6 +92,23 @@ fn teleport(t: &mut TestSim, tick: Tick, n: u32, to: Vec2) {
     t.debug_at(tick, DebugCommand::SetPosition { id: id(n), pos: to });
 }
 
+/// The ticks a walker of `speed` su a tick (its MaxSpeed) takes to walk `distance` su from the start of its stride
+/// (`systems/units.md > StrideMovement`, the default stride: a cycle of 16 ticks covering 16 × `speed`, its ticks
+/// 0.1 (four of them), 0.025 (four), 0.1 (four) and 0.025 (four) of it).
+fn stride_ticks(distance: f32, speed: f32) -> Tick {
+    const SHARES: [f32; 16] = [
+        0.1, 0.1, 0.1, 0.1, 0.025, 0.025, 0.025, 0.025, 0.1, 0.1, 0.1, 0.1, 0.025, 0.025, 0.025, 0.025,
+    ];
+    let mut walked = 0.0;
+    for tick in 1..10_000 {
+        walked += 16.0 * speed * SHARES[(tick - 1) as usize % 16];
+        if walked >= distance - 1.0 / 64.0 {
+            return tick;
+        }
+    }
+    panic!("{distance} su not walked in 10000 ticks");
+}
+
 /// `> Active during Idle`, the brief's chase and leash return: an idle Guard acquires an enemy Guard in its acquisition
 /// reach but out of range, which walks away as fast as it follows. Where it stood when it acquired the enemy is its
 /// IdleOrigin. Once it is farther than IdleLeashDistance (4 grid units) from there it disengages and walks back,
@@ -123,10 +140,11 @@ fn an_idle_unit_chases_within_its_leash_and_returns() {
             assert_eq!(target(&t, 1), None, "disengaged");
         }
     }
-    // A Guard walks 2.5 su a tick (80 su a second): the step that takes it past 256 su east is followed by the tick
-    // that turns it around. Measured east only: how it turns round (a curve or on the spot) is not this test's point.
+    // A Guard walks 4.5 su a frame on average (144 su a second), its longest step 0.1 of the stride's 72 su cycle
+    // (7.2 su): the step that takes it past 256 su east is followed by the tick that turns it around. Measured east
+    // only: how it turns round (a curve or on the spot) is not this test's point.
     assert!(
-        farthest > gu(IDLE_LEASH_GU) && farthest <= gu(IDLE_LEASH_GU) + 2.5,
+        farthest > gu(IDLE_LEASH_GU) && farthest <= gu(IDLE_LEASH_GU) + 7.2,
         "one step past the leash: {farthest}"
     );
     assert_eq!(
@@ -135,8 +153,11 @@ fn an_idle_unit_chases_within_its_leash_and_returns() {
         "the tick after it is past the leash it turns"
     );
     assert_eq!(pos(&t, 1), origin, "back on its IdleOrigin");
-    // The tick that turns it around is its first step back: the way back takes as many ticks as its length in steps.
-    let back = (farthest / sc_sim::units::per_sec(80.0)).ceil() as Tick;
+    // The tick that turns it around is the first of its turn: it faces east and turns between strides, by the Guard's
+    // TurnRate of 8 pi a second (a quarter pi a frame, 4 frames for the half turn), the 4th also its first step back
+    // (`systems/units.md > StrideMovement`). The way back takes that tick's step and the strides after it, so
+    // 2 ticks come before the first of the stride's ticks.
+    let back = 2 + stride_ticks(farthest, 4.5);
     assert_eq!(t.sim().tick(), turned_at.unwrap() + back);
     assert_eq!(attack_ticks(&t, 1), [] as [Tick; 0], "the enemy was never in range");
     t.run(50);
@@ -282,8 +303,7 @@ fn own_and_neutral_units_are_never_picked_and_a_move_doesnt_engage() {
         0
     );
 
-    // An enemy Peacekeeper holds 197 su off the Peacekeeper's way; the Peacekeeper walks past it and on. (Far enough
-    // for the Peacekeeper's hits of 17 land twice only: a third would kill the Peacekeeper.)
+    // An enemy Peacekeeper holds 197 su off the Peacekeeper's way; the Peacekeeper walks past it and on.
     let mut t = ScenarioBuilder::new(OPEN).start();
     t.spawn_unit_at(1, PK, P1, v(300.0, 500.0))
         .spawn_unit_at(1, PK, P2, v(700.0, 697.0))
@@ -296,7 +316,11 @@ fn own_and_neutral_units_are_never_picked_and_a_move_doesnt_engage() {
     }
     let arrived = t.sim().tick();
     assert_eq!(attack_ticks(&t, 1), [] as [Tick; 0]);
-    assert_eq!(attack_ticks(&t, 2).len(), 2, "the Guard shot at it as it passed");
+    // The Peacekeeper is in the Guard's Range for the ticks 66 to 113 (a shot every 32 ticks: Aim 4, Firing 2, Cooldown
+    // 4, Reload 22, `factions/gdo/units/peacekeeper.md`). The first lands in tick 81; the second would land in 113, the
+    // walker's last tick in Range, and a walker mid-stride is 14.4 su off the locked spot after 2 ticks of Firing,
+    // clear of its 12 su half width: a miss. One hit, as measured.
+    assert_eq!(attack_ticks(&t, 2).len(), 1, "the Guard shot at it as it passed");
     // Arrived and idle, with the Guard in its reach: it turns on it by itself.
     t.run(60);
     assert_eq!(target(&t, 1), Some(id(2)));

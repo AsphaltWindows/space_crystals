@@ -92,6 +92,10 @@ pub(super) fn step(
     if let Some(d) = spot.and_then(|spot| stride::walk_to(movement, mover, from, facing, turned, spot)) {
         touched.clear();
         *pos = world.shuffle(from, d, touched);
+        // A walker's step cut to nothing stops its stride (`systems/units.md > UnitCollision > Collision Response`).
+        if walks && *pos == from && d != Vec2::ZERO {
+            mover.end_stride();
+        }
     }
     mover.sidestep = None;
     mover.velocity = *pos - from;
@@ -106,7 +110,7 @@ pub(super) fn step(
     };
     if walks && overlapping(world, &me, *pos).is_none() {
         // Clear: it stands, and sets off again at its stride's first step.
-        mover.stride = 0.0;
+        mover.end_stride();
     }
     mover.blocked_ticks = 0;
     true

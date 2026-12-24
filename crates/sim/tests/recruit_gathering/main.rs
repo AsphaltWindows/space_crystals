@@ -34,7 +34,8 @@ const RECRUIT: ObjectKind = ObjectKind::Recruit;
 const STORAGE: ObjectKind = ObjectKind::Storage;
 /// `factions/cults/units/recruit.md > Gathering`: CarryCapacity, MiningDuration, DropOffDuration and the two reaches.
 const LOAD: u32 = 2;
-const MINING: Tick = secs(0.5);
+/// `factions/cults/units/recruit.md > UnitBaseAttributes`: MiningDuration 1 s.
+const MINING: Tick = secs(1.0);
 const DROP_OFF: Tick = secs(0.125);
 const REACH: f32 = 8.0;
 /// Five minutes of game.

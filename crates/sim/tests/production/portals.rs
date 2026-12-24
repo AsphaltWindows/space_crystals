@@ -219,7 +219,7 @@ fn each_drone_heads_straight_for_its_rally_point() {
 /// direction (toward the arc end) and walk around. Its arc runs from the north-west corner round to the south-east one,
 /// both 90° from south-west: the clockwise one, north-west, goes first (the reading built). Out there, the Sabre walks
 /// round the portal's west side to the point.
-/// The Sabre takes 480 frames: it is out by tick 560 and at the point by 1360.
+/// The Sabre takes 480 frames: it appears at tick 482 and is at the point by 760.
 #[test]
 fn a_bio_portal_rallied_behind_it_sends_its_units_round_by_the_nearer_end_of_its_arc() {
     let mut t = bio_portal(Rotation::R0, false, |b| b);
@@ -228,20 +228,20 @@ fn a_bio_portal_rallied_behind_it_sends_its_units_round_by_the_nearer_end_of_its
     set_rally(&mut t, 1, Target::Point(point));
     train(&mut t, 1, SABRE, 1);
     let rng = rng_of(&t);
-    let exits = run_exits(&mut t, 560);
+    let exits = run_exits(&mut t, 483);
     assert_eq!(exits.len(), 1);
     let north_west = Vec2::new(-1.0, -1.0).normalize();
     assert!(exits[0].heading.distance(north_west) < 1e-6, "{}", exits[0].heading);
     assert_eq!(rng_of(&t), rng, "no draw");
     let unit = exits[0].unit.0;
     // Out at the north-west corner, x 768 and y 384 less its half: then down the west side.
-    assert_eq!(exit_of(t.sim(), exits[0].unit), None);
     let mut beside = false;
-    while t.sim().tick() < 1360 {
+    while t.sim().tick() < 760 {
         t.step();
         let pos = t.pos(unit);
         beside |= pos.x <= 750.0 && (384.0..576.0).contains(&pos.y);
     }
+    assert_eq!(exit_of(t.sim(), exits[0].unit), None);
     assert!(beside, "round the west side");
     assert_eq!((t.pos(unit), t.status(unit)), (point, MoveStatus::Arrived));
 }
@@ -377,9 +377,10 @@ fn a_drone_goes_round_by_the_nearest_free_direction_when_its_way_is_walled_off()
 }
 
 /// The Bio Portal's Sabre (100 Space Crystals, 480 frames), towards the rally point due east. A Sabre walks in strides
-/// (`systems/units.md > StrideMovement`, 40 su a cycle of 16 ticks): from a standing start it steps 4, 4, 4, 4, 1, 1, 1
-/// and 1 su along its heading, and is clear of the portal (x 768..960) once its centre is past x 978, 114 su out: on
-/// its 44th step, two cycles and twelve steps, 116 su, which takes it the rest of the way on along its heading.
+/// (`systems/units.md > StrideMovement`) at its MaxSpeed of 176 su/s, 5.5 su a tick: a cycle of 16 ticks covers 88 su,
+/// in four parts of 4 ticks with the shares 40%, 10%, 40% and 10%. From a standing start it steps 8.8 su a tick for
+/// 4 ticks, then 2.2, 8.8 and 2.2 su a tick, as far as 88 su in 16 ticks, and is clear of the portal (x 768..960) once
+/// its centre is past x 978, 114 su out: on its 19th step, three steps into the second cycle, 114.4 su, in tick 501.
 #[test]
 fn a_sabre_takes_480_frames_at_the_bio_portal_and_walks_straight_out() {
     let mut t = bio_portal(Rotation::R0, false, |b| b);
@@ -394,15 +395,18 @@ fn a_sabre_takes_480_frames_at_the_bio_portal_and_walks_straight_out() {
     assert_eq!((exits.len(), exits[0].tick, exits[0].heading), (1, 482, Vec2::X));
     assert_eq!(order_of(&t, exits[0].unit), Some(OrderKind::Move(Target::Point(point))));
     let unit = exits[0].unit;
+    // The steps are whole multiples of the step grain, so a position is the stride's arithmetic to within 0.1 su.
+    let at = |t: &TestSim, out: f32| (t.pos(unit.0) - (BIO + Vec2::new(out, 0.0))).length() < 0.1;
     run_exits(&mut t, 483);
-    assert_eq!(t.pos(unit.0), BIO + Vec2::new(4.0, 0.0), "it acts from the next tick");
-    run_exits(&mut t, 525);
-    assert_eq!(
-        (t.pos(unit.0), exit_of(t.sim(), unit)),
-        (Vec2::new(976.0, 480.0), Some(PORTAL))
+    assert!(at(&t, 8.8), "it acts from the next tick: {}", t.pos(unit.0));
+    run_exits(&mut t, 500);
+    assert!(
+        at(&t, 105.6) && exit_of(t.sim(), unit) == Some(PORTAL),
+        "{}",
+        t.pos(unit.0)
     );
-    run_exits(&mut t, 526);
-    assert_eq!((t.pos(unit.0), exit_of(t.sim(), unit)), (Vec2::new(980.0, 480.0), None));
+    run_exits(&mut t, 501);
+    assert!(at(&t, 114.4) && exit_of(t.sim(), unit).is_none(), "{}", t.pos(unit.0));
     t.run_until(760);
     assert_eq!((t.pos(unit.0), t.status(unit.0)), (point, MoveStatus::Arrived));
 }

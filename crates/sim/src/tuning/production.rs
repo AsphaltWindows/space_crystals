@@ -21,12 +21,6 @@ tunables! {
     /// of each ring this far apart along it.
     parking_step_su: f32 = 8.0,
 
-    /// **Placeholder (not in the design: how far from its taken rally point a released vehicle may park)**, grid units:
-    /// the search of [`Production::parking_step_su`] goes this far out from the point, the radius of MovingToLocation's
-    /// Occupied target location (`systems/controls/command_behaviors.md`). A vehicle that finds no free spot within it
-    /// drives to the point as before.
-    parking_radius_gu: f32 = 3.0,
-
     /// **Placeholder (not in the design: how much room a released vehicle wants on its way to a parking
     /// spot)**, space units: the spot is one it drives to straight from the doorway without meeting the vehicles
     /// parked round the point, the lane there as wide as the vehicle and this much more on either side

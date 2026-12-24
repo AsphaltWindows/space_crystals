@@ -5,15 +5,18 @@ use super::*;
 
 /// One Drone, the patch 2 grid units from the node. It mines for 2 s, the
 /// patch loses 8 as the mining ends, it unloads for 0.125 s, and the bank rises by 8 at the end of each drop-off.
-/// The trip time with DragMovement is pinned here: 148 ticks, the 2 s of mining and the 0.125 s of drop-off apart.
+/// The trip time with DragMovement is pinned here: 132 ticks, the 64 of mining and the 4 of drop-off, and 32 each way
+/// from rest to within reach, thrusting at 0.3375 and 0.1125 su/tick² against a drag of 0.075, braking in the last
+/// ticks.
 #[test]
 fn one_drone_carries_loads_of_eight_from_the_patch_to_the_node() {
     let mut t = one_patch(1500).start();
     let start = bank(&t, P1);
     gather(&mut t, 1, P1, &[3], 1);
-    // The first leg: from rest to within reach of the patch, 73 su, turning north as it sets off.
+    // The first leg: from rest to within reach of the patch, 73 su, turning north as it sets off: 26 ticks, thrusting
+    // up to 0.45 su/tick² facing it against a drag of 0.075.
     let began = mines_from(&mut t, 3);
-    assert_eq!(began, 33);
+    assert_eq!(began, 26);
     assert_eq!(drop_off(&t, 3), Some(id(2)), "auto-assigned: the nearest Egress Node");
     assert_eq!(order(&t, 3), Some(OrderKind::Gather(id(1))));
     // `factions/colonists/units/drone.md > Gathering`: MiningDuration. The load is taken as the mining ends, in the
@@ -37,8 +40,8 @@ fn one_drone_carries_loads_of_eight_from_the_patch_to_the_node() {
     });
     assert_eq!(
         unloading,
-        began + MINING - 1 + 40,
-        "40 ticks from the patch to within reach of the node: thrust, top speed never reached, braking"
+        began + MINING - 1 + 32,
+        "32 ticks from the patch to within reach of the node: thrust, top speed never reached, braking"
     );
     assert_eq!((load(&t, 3), bank(&t, P1)), (LOAD, start));
     t.run(DROP_OFF - 1);
@@ -47,7 +50,7 @@ fn one_drone_carries_loads_of_eight_from_the_patch_to_the_node() {
     // And again, for good: a delivery every TRIP ticks.
     t.run_until(unloading + DROP_OFF - 1 + 5 * TRIP);
     let ticks: Vec<Tick> = deliveries(&t).iter().map(|d| d.0).collect();
-    assert_eq!(ticks, [139, 287, 435, 583, 731, 879]);
+    assert_eq!(ticks, [124, 256, 388, 520, 652, 784]);
     assert_eq!(bank(&t, P1), start + 6 * LOAD);
     assert_eq!(
         remaining(&t, 1) + load(&t, 3) + 6 * LOAD,

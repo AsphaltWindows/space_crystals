@@ -22,6 +22,7 @@
 use glam::Vec2;
 
 use super::crush;
+use crate::defs::ObjectDef;
 use crate::math;
 use crate::paths::boxes_overlap;
 use crate::shape::{self, Shape};
@@ -32,18 +33,60 @@ mod body;
 pub(crate) use body::{Body, Oriented};
 
 impl Oriented {
-    /// A Silhouette with half extents `half` turned to `facing` (radians).
+    /// A rectangular Silhouette with half extents `half` turned to `facing` (radians).
     pub(crate) fn facing(half: Vec2, facing: f32) -> Self {
         Self {
             half,
+            outline: None,
             facing,
             axis: math::facing_vector(facing),
         }
     }
 
-    /// The half extents of its bounding box (`shape::bounding_half`): [`Body::half`].
+    /// The Silhouette of `def`, of half extents `half`, turned to `facing` (radians): its polygon if it has one
+    /// (`defs::ObjectDef::outline`), else its rectangle.
+    pub(crate) fn of(def: &'static ObjectDef, half: Vec2, facing: f32) -> Self {
+        Self {
+            outline: def.outline(),
+            ..Self::facing(half, facing)
+        }
+    }
+
+    /// The same Silhouette turned to `facing` (radians).
+    pub(crate) fn at(self, facing: f32) -> Self {
+        Self {
+            facing,
+            axis: math::facing_vector(facing),
+            ..self
+        }
+    }
+
+    /// Its shape with its centre at `pos`: its polygon or its rectangle, turned as it lies.
+    pub(crate) fn shape_at(&self, pos: Vec2) -> Shape {
+        match self.outline {
+            Some(vertices) => Shape::polygon(pos, vertices, self.axis),
+            None => Shape::oriented(pos, self.half, self.axis),
+        }
+    }
+
+    /// The half extents of its bounding box (`Shape::bound_half`), centred on its centre: [`Body::half`]. A
+    /// rectangle's is `shape::bounding_half`, a polygon's as far each way as its farthest vertex.
     pub(crate) fn bound_half(&self) -> Vec2 {
-        shape::bounding_half(self.half, self.axis)
+        match self.outline {
+            Some(_) => self.shape_at(Vec2::ZERO).bound_half(),
+            None => shape::bounding_half(self.half, self.axis),
+        }
+    }
+
+    /// Its extent along the unit vector `dir` from its centre: the greatest projection on `dir` of its corners, a
+    /// rectangle's half length and half width on it, a polygon's farthest vertex.
+    pub(crate) fn extent_along(&self, dir: Vec2) -> f32 {
+        let across = Vec2::new(-self.axis.y, self.axis.x);
+        let (along, aside) = (self.axis.dot(dir), across.dot(dir));
+        match self.outline {
+            Some(vertices) => (vertices.iter()).fold(0.0, |most: f32, v| most.max((v.x * along + v.y * aside).abs())),
+            None => self.half.x * along.abs() + self.half.y * aside.abs(),
+        }
     }
 }
 
@@ -146,10 +189,11 @@ pub(crate) fn kinds_against(ahead: Vec2, cos: f32) -> u16 {
 }
 
 impl Body {
-    /// Its shape with its centre at `pos`: its Silhouette turned as it lies ([`Body::oriented`]), else its box.
+    /// Its shape with its centre at `pos`: its Silhouette turned as it lies ([`Body::oriented`]), a rectangle or a
+    /// polygon, else its box.
     pub(crate) fn shape_at(&self, pos: Vec2) -> Shape {
         match self.oriented {
-            Some(oriented) => Shape::oriented(pos, oriented.half, oriented.axis),
+            Some(oriented) => oriented.shape_at(pos),
             None => Shape::rect(pos, self.half),
         }
     }

@@ -9,7 +9,10 @@
 //! game then ends, the tick after it checks that the gate refuses every command and that they change nothing, and the
 //! stream goes on in a new game ([`fuzz_run`]; [`SEED`] says why).
 
+use std::collections::BTreeMap;
+
 use sc_sim::defs::Domain;
+use sc_sim::math;
 use sc_sim::testing::invariants::Invariants;
 use sc_sim::testing::{self, ScenarioBuilder};
 const SEPARATION_PUSH_SU: f32 = sc_sim::tuning::air::BUILTIN.separation_push_su;
@@ -242,14 +245,16 @@ fn random_command(rng: &mut Rng, sim: &Sim) -> PlayerCommand {
 
 /// Every object stays where the sim's rules allow it. Units (`docs/movement.md > 8`): I2, a ground unit's box overlaps
 /// no blocked tile and stays inside the map, and a HoverCraft's stays inside the map too (`systems/units.md > Air
-/// Collision > Map edge`); I3, no unit moves more than its top speed in a tick, an air unit that keeps
-/// apart from others more than that and the push of their soft separation (`SEPARATION_PUSH_SU`, its base's share of
-/// it, `UnitBaseDef::separation_strength`). A Glider may fly past the map's edge, and counts as being at the nearest
-/// edge tile (`Object::map_pos`): that is on the map. And the invariants of the game's rules hold, whatever the input
-/// (`Invariants::check_rules`: P1, O1, R1, and H1, B1 and A1, the HP, the banks and the Augmentations, E1, the energy,
-/// and G1, the Gliders' flight), `rules` having seen the tick before the step that applied `inputs`. Each message
-/// begins with what broke and the tick, so that [`seed_sweep`]'s list reads at a glance.
-fn check_invariants(sim: &Sim, inputs: &TickInputs, rules: &mut Invariants) {
+/// Collision > Map edge`); I3, no unit moves more than its top speed in a tick (a walker by its stride, with what
+/// its last stride carried over, `carry` holding each unit's from the tick before; a turning Silhouette also by its
+/// turn's correction), an air unit that keeps apart from others more than that and the push of their soft separation
+/// (`SEPARATION_PUSH_SU`, its base's share of it, `UnitBaseDef::separation_strength`). A Glider may fly past the map's
+/// edge, and counts as being at the nearest edge tile (`Object::map_pos`): that is on the map. And the invariants of
+/// the game's rules hold, whatever the input (`Invariants::check_rules`: P1, O1, R1, and H1, B1 and A1, the HP, the
+/// banks and the Augmentations, E1, the energy, and G1, the Gliders' flight), `rules` having seen the tick before the
+/// step that applied `inputs`. Each message begins with what broke and the tick, so that [`seed_sweep`]'s list reads at
+/// a glance.
+fn check_invariants(sim: &Sim, inputs: &TickInputs, rules: &mut Invariants, carry: &mut BTreeMap<ObjectId, f32>) {
     let (map, tick) = (sim.map(), sim.tick());
     if let Err(violation) = rules.check_rules(sim, inputs) {
         panic!("{} in tick {tick}: {}", violation.invariant, violation.message);
@@ -301,12 +306,25 @@ fn check_invariants(sim: &Sim, inputs: &TickInputs, rules: &mut Invariants) {
                 (Domain::Air, Some(_), Some(strength)) => SEPARATION_PUSH_SU * strength,
                 _ => 0.0,
             };
+            // A walker's stride steps up to its longest part's share of the cycle's distance in a tick, give or take
+            // its grain. A stride's first tick also plays the share of a cycle that the last stride's last tick left
+            // over (`Mover::stride_carry`, as the tick before left it in `carry`), up to the longest part's share of
+            // that much of the cycle's distance on top. A Silhouette that turns may be backed off a contact as it
+            // turns, by at most twice what its corners sweep in the tick's turn: the turn's correction, not travel.
+            // These are invariant I3's terms (`sc_sim::testing::invariants`).
+            let peak = unit.movement.stride_peak();
+            let carried = carry.get(&o.id).copied().unwrap_or(0.0) * peak * unit.movement.stride_length();
+            let def = o.kind.def();
+            let corrected = match (def.silhouette_turns(), def.silhouette()) {
+                (true, Some(size)) => 2.0 * math::wrap_angle(o.facing - o.prev_facing).abs() * (size * 0.5).length(),
+                _ => 0.0,
+            };
             assert!(
-                // A walker's stride steps up to its longest part's share of the cycle's distance in a tick, give or
-                // take its grain.
                 moved
-                    <= o.max_speed(sim.research()) * unit.movement.stride_peak()
+                    <= o.max_speed(sim.research()) * peak
+                        + carried
                         + unit.movement.stride_grain()
+                        + corrected
                         + push
                         + 1e-3,
                 "I3 in tick {tick}: {moved} su: {o:?}"
@@ -318,6 +336,9 @@ fn check_invariants(sim: &Sim, inputs: &TickInputs, rules: &mut Invariants) {
             );
         }
     }
+    *carry = (sim.objects())
+        .filter_map(|o| o.mover.as_ref().map(|mover| (o.id, mover.stride_carry)))
+        .collect();
     // The removal path (`docs/architecture/combat.md > Combat`) leaves no reference to an object that is gone.
     assert_eq!(
         testing::dangling_references(sim),
@@ -369,6 +390,7 @@ fn fuzz_run(seed: u64) -> Run {
     let scenario = scenario(SimConfig::DEBUG);
     let mut sim = Sim::new(&scenario);
     let mut rules = Invariants::new(&sim);
+    let mut carry = BTreeMap::new();
     let mut replay = Replay::new(scenario.clone());
     let mut games = Vec::new();
     let mut rng = Rng::from_seed(seed);
@@ -383,7 +405,7 @@ fn fuzz_run(seed: u64) -> Run {
             check_refused(&sim, &inputs);
         }
         sim.step(&inputs);
-        check_invariants(&sim, &inputs, &mut rules);
+        check_invariants(&sim, &inputs, &mut rules, &mut carry);
         replay.record(inputs);
         for e in sim.events() {
             match e {
@@ -482,6 +504,7 @@ fn fuzz_run(seed: u64) -> Run {
         if over {
             let end = std::mem::replace(&mut sim, Sim::new(&scenario));
             rules = Invariants::new(&sim);
+            carry.clear();
             let replay = std::mem::replace(&mut replay, Replay::new(scenario.clone()));
             games.push(Game { replay, end });
         }
@@ -588,6 +611,7 @@ fn rejected_commands_change_nothing() {
         let scenario = scenario(config);
         let mut sim = Sim::new(&scenario);
         let mut rules = Invariants::new(&sim);
+        let mut carry = BTreeMap::new();
         let mut rng = Rng::from_seed(0x9a7e);
         let (mut accepted, mut rejected) = (0, 0);
         for _ in 0..TICKS {
@@ -607,7 +631,7 @@ fn rejected_commands_change_nothing() {
                     assert_eq!(sim, without, "{cmd:?}: {reason}");
                 }
             }
-            check_invariants(&sim, &inputs, &mut rules);
+            check_invariants(&sim, &inputs, &mut rules, &mut carry);
         }
         if config.debug {
             assert!(

@@ -106,6 +106,33 @@ fn inside(t: &TestSim, id: ObjectId, at: Vec2) -> f32 {
     overlap(at, RADIUS, lo, hi)
 }
 
+/// The area of Bike `id`'s trapezoid inside the circle around `at`, summed across its length in its own frame: at `x`
+/// along its facing from its centre it spans ±(15 − x ÷ 12) su across (12 at its front, 18 at its rear), the circle
+/// ±√(48² − (x − cx)²) about the circle's centre (`cx`, `cy`) in that frame.
+fn bike_inside(t: &TestSim, id: ObjectId, at: Vec2) -> f32 {
+    const STEPS: u32 = 100_000;
+    let o = object(t, id);
+    let along = math::facing_vector(o.facing);
+    let (cx, cy) = (
+        f64::from((at - o.pos).dot(along)),
+        f64::from((at - o.pos).dot(along.perp())),
+    );
+    let (length, radius) = (f64::from(BIKE_LENGTH), f64::from(RADIUS));
+    let (front, rear) = (f64::from(BIKE_FRONT), f64::from(BIKE_WIDTH));
+    let step = length / f64::from(STEPS);
+    let mut area = 0.0;
+    for k in 0..STEPS {
+        let x = -length / 2.0 + (f64::from(k) + 0.5) * step;
+        let half = rear / 2.0 + (front - rear) / 2.0 * (x / length + 0.5);
+        let u = x - cx;
+        if u.abs() < radius {
+            let chord = (radius * radius - u * u).sqrt();
+            area += (half.min(cy + chord) - (-half).max(cy - chord)).max(0.0) * step;
+        }
+    }
+    area as f32
+}
+
 /// Steps until the first launch, at most `ticks` ticks.
 fn until_launched(t: &mut TestSim, ticks: Tick) -> Launch {
     step_until(t, ticks, "the launch", |t| !launches(t).is_empty());
@@ -167,10 +194,10 @@ fn a_round_hits_a_group_by_the_area_rule() {
 
 /// The round is slow and dodgeable (`> AttackAttributes`): player 1's Bike attacks player 2's Bike, facing east 4 grid
 /// units east of it, which stands, then, in the second game, drives off east as the round's Firing begins, at the end
-/// of the Aiming. Standing, it takes the whole of its 56 × 32 box's share of the 80 (its box wholly inside the circle)
-/// less its armour (PointArmor 0), times its front's 0.75 (`systems/combat.md >
-/// DirectionalArmor`, a vehicle's, from the circle's centre: its own); driving off, it is out of the circle when the
-/// round lands where it stood, and takes nothing.
+/// of the Aiming. Standing, it takes the whole of its trapezoid's share of the 80 (its 72 × 36 box wholly inside the
+/// circle, its corners 40.2 su from the centre): 80 × 2160 ÷ 7238.2, less its armour (PointArmor 0), times its front's
+/// 0.75 (`systems/combat.md > DirectionalArmor`, a vehicle's, from the circle's centre: its own), about 17.905; driving
+/// off, it is out of the circle when the round lands where it stood, and takes nothing.
 #[test]
 fn a_bike_that_drives_off_as_the_round_is_fired_dodges_it() {
     for drives in [false, true] {
@@ -204,10 +231,15 @@ fn a_bike_that_drives_off_as_the_round_is_fired_dodges_it() {
             assert!(inside(&t, target, stood) == 0.0, "clear of the circle: at {}", o.pos);
             assert_eq!((hits_on(&t, target), o.hp), (vec![], Some(85.0)), "untouched");
         } else {
-            let whole = BIKE_LENGTH * BIKE_WIDTH;
-            assert_eq!(inside(&t, target, stood), whole, "wholly inside");
+            let whole = BIKE_AREA;
+            assert_eq!(
+                inside(&t, target, stood),
+                BIKE_LENGTH * BIKE_WIDTH,
+                "its box wholly inside"
+            );
+            assert!((bike_inside(&t, target, stood) - whole).abs() < 0.01, "wholly inside");
             let share = expected(whole, whole, 0.0, 0.75);
-            assert!((share - 14.854).abs() < 0.01, "{share}");
+            assert!((share - 17.905).abs() < 0.01, "{share}");
             let [(_, taken)] = hits_on(&t, target)[..] else {
                 panic!("one hit: {:?}", hits_on(&t, target));
             };
@@ -632,8 +664,9 @@ fn attacking_the_ground_out_of_its_arc_it_repositions_and_keeps_shelling_the_spo
 /// mortar's MinRange). Player 1's Bike, at rest, turned to each facing, every 15°, is ordered to Attack Ground straight
 /// ahead, 1.5 grid units off (96 su from its centre, `systems/combat.md > Range Measurement`, and a thousandth, clear
 /// of rounding): in its arc, and not inside its MinRange. It fires from where it stands, round after round, each round
-/// landing on the spot, and is never hit: the blast reads its box (`combat::area`), which reaches at most 44 su from
-/// its centre (its 56 × 32 silhouette turned 45°), so it stays 52 su or more from the spot, beyond the 48 su circle.
+/// landing on the spot, and is never hit: the blast reads its shape (`combat::area`), turned with it, whose front edge
+/// crosses the line to the spot 36 su ahead of its centre (half its 72 su length), so it stays 60 su from the spot,
+/// beyond the 48 su circle.
 #[test]
 fn a_bike_at_rest_attacking_the_ground_at_its_min_range_is_clear_of_its_own_blast_at_every_facing() {
     let bike = id(1);
@@ -667,9 +700,9 @@ fn a_bike_at_rest_attacking_the_ground_at_its_min_range_is_clear_of_its_own_blas
 /// arc, not inside its MinRange); as its round's Firing begins, its round committed, it is ordered on east, past the
 /// spot. It drives off a tick later, 0.9375 su a tick faster each tick; its round leaves after the Firing's 4 ticks, 96
 /// su off the spot, and lands 5 ticks later (20 su a tick, 4.8 rounded up), as the Bike, 9 ticks and 42.1875 su on
-/// (0.46875 × 9 × 10), is 53.8 su short of the spot: its 56 × 32 box partly inside the 48 su circle, it takes its
-/// share of the 80 for the part inside less its FullArmor of 0, times its front's 0.75
-/// (`systems/combat.md > DirectionalArmor`: the circle's centre ahead of it).
+/// (0.46875 × 9 × 10), is 53.8 su short of the spot: its front 17.8 su from the circle's centre, about 779 su² of its
+/// trapezoid inside the 48 su circle, it takes its share of the 80 for the part inside less its FullArmor of 0, times
+/// its front's 0.75 (`systems/combat.md > DirectionalArmor`: the circle's centre ahead of it), about 6.46.
 #[test]
 fn a_bike_that_drives_into_its_own_blast_takes_its_share() {
     let bike = id(1);
@@ -694,9 +727,9 @@ fn a_bike_that_drives_into_its_own_blast_takes_its_share() {
         on.distance(from + Vec2::new(42.1875, 0.0)) < 1e-3,
         "42.1875 su on, short of the spot: at {on}"
     );
-    let whole = BIKE_LENGTH * BIKE_WIDTH;
-    let part = inside(&t, bike, at);
-    assert!(part > 0.0 && part < whole, "partly inside: {part} of {whole}");
+    let whole = BIKE_AREA;
+    let part = bike_inside(&t, bike, at);
+    assert!((part - 779.28).abs() < 0.05, "partly inside: {part} of {whole}");
     let share = expected(part, whole, 0.0, 0.75);
     let [(tick, taken)] = hits_on(&t, bike)[..] else {
         panic!("one hit: {:?}", hits_on(&t, bike));

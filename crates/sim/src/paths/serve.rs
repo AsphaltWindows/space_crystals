@@ -7,11 +7,13 @@ use std::collections::BTreeMap;
 use glam::Vec2;
 
 use super::NavState;
-use super::checks::{chase_check, staggered_check};
+use super::checks::{Deviation, WayBack, chase_check, deviation_check, staggered_check};
 use super::knowledge::PathKnowledge;
+use crate::defs::MovementModel;
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::map::Map;
+use crate::movement::Deviations;
 use crate::mover::{MoveGoal, MoveStatus, PathState};
 use crate::nav::{self, PathFail, PathRequest};
 use crate::object::Object;
@@ -88,8 +90,9 @@ fn one_in(count: Tick, period: Tick) -> bool {
 /// its path. A unit without an owner plans on the true grids, by `nav_version`.
 ///
 /// **Object goals** (`MoveGoal::Object`): the path is planned to the point nearest the object's centre that the
-/// unit can stand on (`nav::reachable_point`: right at the wall of a structure or map resource, which blocks its
-/// own tiles), and `Mover::planned_target` notes where the object was. [`chase_check`] keeps the path up to date
+/// unit can stand on (`nav::reachable_point_from`: right at the wall of a structure or map resource, which blocks its
+/// own tiles; of the points equally near, the one nearest where the path starts), and `Mover::planned_target` notes
+/// where the object was. [`chase_check`] keeps the path up to date
 /// as the object moves. An object is where it counts as being on `map` (`Object::map_pos`): a Glider past the
 /// map's edge at the nearest edge tile.
 #[expect(
@@ -125,11 +128,15 @@ pub(crate) fn serve(
             Some((o.id, objects.get(&id).filter(|_| staggered(o.id))?.map_pos(map)))
         })
         .collect();
+    let mut deviated = Deviations::default();
+    // Out of the state while the loop reads its grids, for the units' ways back to their routes
+    // (`checks::deviation_check`); back before the requests below are served.
+    let mut search = std::mem::take(&mut state.search);
     for o in objects.range_mut(..first_new).map(|(_, o)| o) {
         let Some(mover) = &mut o.mover else {
             continue;
         };
-        if mover.path_state != PathState::Ready || !staggered(o.id) {
+        if mover.path_state != PathState::Ready {
             continue;
         }
         let def = o.kind.def();
@@ -138,6 +145,37 @@ pub(crate) fn serve(
             let (_, grid) = state.plan_grid(o.owner, class, nav::size_class(silhouette), o.pos)?;
             Some((grid, silhouette / 2.0))
         });
+        // Every tick, before the requests below are served, so that a new path it asks for comes in this tick. Air
+        // units have no grid: their path is the one leg from where they were to their goal (`Direct::Straight`), and a
+        // new one would head where they head already. A unit still in an exit doorway stands on its building's tiles,
+        // which no line leaves (`nav::los`): it walks out by its own rule (`movement::doorway`).
+        if let (Some((grid, half)), Some(unit)) = (grid, &def.unit)
+            && mover.exit.is_none()
+        {
+            let model = unit.movement.model();
+            // A wheeled, tracked or hover vehicle plans its way back; a walker heads straight back.
+            let vehicle = matches!(
+                model,
+                MovementModel::FixedTurnRadius | MovementModel::SpeedTurnRadius | MovementModel::Drag
+            );
+            let back = vehicle.then_some(WayBack {
+                search: &mut search,
+                half,
+            });
+            let model = model as usize;
+            match deviation_check(grid, o.pos, mover, tick, back) {
+                Deviation::Within => {}
+                Deviation::Rejoins => deviated.rejoins[model] += 1,
+                Deviation::Far => deviated.repaths_far[model] += 1,
+                Deviation::LineCut => deviated.repaths_line_cut[model] += 1,
+            }
+            if mover.path_state != PathState::Ready {
+                continue;
+            }
+        }
+        if !staggered(o.id) {
+            continue;
+        }
         if let Ok(i) = chased.binary_search_by_key(&o.id, |&(chaser, _)| chaser) {
             let half = def.half_extents().unwrap_or(Vec2::ZERO);
             let due = one_in(tick.wrapping_add(o.id.0), tuning_paths.chase_replan_ticks);
@@ -153,6 +191,8 @@ pub(crate) fn serve(
             None => mover.nav_version = version,
         }
     }
+    state.search = search;
+    state.moves.note_deviations(deviated);
 
     let mut requests: Vec<PathRequest> = Vec::new();
     // The set of grids each request plans on (`super::navs`).
@@ -191,8 +231,8 @@ pub(crate) fn serve(
                     aimed_at.push((o.id, at));
                     // The nearest point to it the unit can stand on: a structure's own tiles are blocked.
                     plan.and_then(|(_, grid)| {
-                        let component = grid.component(grid.tile_of(start))?;
-                        nav::reachable_point(grid, component, silhouette / 2.0, at)
+                        let component = nav::plan_start(grid, start, &mover.avoid_tiles)?.component;
+                        nav::reachable_point_from(grid, component, silhouette / 2.0, at, start)
                     })
                     .unwrap_or(at)
                 }
@@ -264,6 +304,7 @@ pub(crate) fn serve(
                 // The path of a unit in a doorway starts outside it: the unit heads for that start first.
                 if mover.exit.is_some() {
                     mover.next = 0;
+                    mover.leg_start = o.pos;
                 }
             }
             // `docs/movement.md > 5.3`: the avoid tiles cut every route. Tiles are coarse next to units, so that

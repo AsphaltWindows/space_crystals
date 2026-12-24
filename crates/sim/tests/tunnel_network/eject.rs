@@ -92,14 +92,13 @@ fn units_go_in_nearer_d_and_come_out_nearer_b_in_every_orientation() {
 }
 
 /// Ejecting 10 Guards: they stream out continuously, with no minimum gap. Each Guard appears on the exit spot as soon
-/// as the one before has walked off it: 36 su in strides of 8, 8, 2 and 2 su from a standing start (20 su a cycle of 4
-/// ticks, `systems/units.md > StrideMovement`), 6 ticks, while the way out is free. With no rally point
-/// the later ones find the earlier ones standing 1 GU out, which step aside for them (friendly yielding): the stream
-/// goes on, slower. How much slower is the crowd's at that goal, which the design leaves to the player's rally point
-/// (`factions/syndicate/tunnel_menus.md`): a walker there closes to contact in strides before the one it meets steps
-/// aside, so a gap runs up to 18 ticks (20 allowed). The test's point is that all ten come out, none held.
+/// as the one before has walked off it: 36 su in steps of 7.2, 7.2, 1.8, 1.8, 1.8, 1.8, 7.2 and 7.2 su from a standing
+/// start (72 su a cycle of 16 ticks, `systems/units.md > StrideMovement`), 8 ticks, while the way out is free. With no
+/// rally point the later ones find the earlier ones standing 1 GU out, which step aside for them (friendly yielding):
+/// the stream goes on, slower. How much slower is the crowd's at that goal, which the design leaves to the player's
+/// rally point (`factions/syndicate/tunnel_menus.md`): a walker there closes to contact in strides before the one it
+/// meets steps aside, so a gap runs up to 16 ticks (40 allowed). The test's point is that all ten come out, none held.
 #[test]
-#[ignore = "fails at 32 frames a second: the crowd at the rally point holds one exit up 69 ticks, where double the old bound is 40"]
 fn ten_guards_stream_out_of_the_exit_path() {
     let mut t = base().start();
     t.without_auto_targeting();
@@ -118,9 +117,9 @@ fn ten_guards_stream_out_of_the_exit_path() {
     let ticks: Vec<Tick> = out.iter().map(|&(at, _)| at).collect();
     assert_eq!(ticks[0], tick, "the first at once");
     let gaps: Vec<Tick> = ticks.windows(2).map(|w| w[1] - w[0]).collect();
-    assert_eq!(gaps[0], 12, "as soon as the first is off the spot: {gaps:?}");
+    assert_eq!(gaps[0], 8, "as soon as the first is off the spot: {gaps:?}");
     assert!(
-        gaps.iter().all(|&gap| (12..=40).contains(&gap)),
+        gaps.iter().all(|&gap| (8..=40).contains(&gap)),
         "a stream, none held up: {gaps:?}"
     );
     // All of them on the exit spot, none anywhere else.

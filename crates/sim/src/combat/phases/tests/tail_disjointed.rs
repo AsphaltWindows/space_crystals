@@ -99,12 +99,13 @@ fn a_shot_strikes_what_stands_at_the_spot_the_object_aimed_at_first() {
     assert_eq!(struck(0.0, None), None, "nor the shooter itself");
 }
 
-/// `systems/combat.md > TailDisjointed`. The Gunner, given a Firing of a quarter of a second, attacks a Peacekeeper of player 2
-/// standing 3 grid units off; in the frame after the spot is locked, the Peacekeeper, turned north, sets off north in
-/// its strides (`systems/units.md > StrideMovement`): 16 su in its first quarter of a second, 6.40625 of them in the
-/// first two ticks. Walking all through Firing, it is their 16 su off the spot when the shot lands, clear of it (its Silhouette
-/// reaches 12 su from its centre): a miss. Stopped after its first step, 6.40625 su off, it still covers the spot, and
-/// is hit (after its first two, 12.796875 su off, it would be clear).
+/// `systems/combat.md > TailDisjointed`. The Gunner, given a Firing of a quarter of a second, attacks a Peacekeeper of
+/// player 2 standing 3 grid units off; in the frame after the spot is locked, the Peacekeeper, turned north, sets off
+/// north in its strides (`systems/units.md > StrideMovement`): 7.2 su in each of its first four ticks and 1.8 in each
+/// of the next four, so 36 su in the 8 ticks of Firing, 7.203125 of them in the first. Walking all through Firing, it
+/// is their 36 su off the spot when the shot lands, clear of it (its Silhouette reaches 12 su from its centre): a miss.
+/// Stopped after its first step, 7.203125 su off, it still covers the spot, and is hit (after its first two, 14.40625
+/// su off, it would be clear).
 #[test]
 fn a_target_that_walks_off_the_spot_during_firing_dodges() {
     let _long_firing = TestDef::unit(ObjectKind::Gunner, |unit| {
@@ -137,8 +138,8 @@ fn a_target_that_walks_off_the_spot_during_firing_dodges() {
         });
         (off, missed, hits_on(&t, peacekeeper))
     };
-    assert_eq!(run(FIRING), (16.0, true, vec![]), "walking all the while: dodged");
-    assert_eq!(run(2), (6.40625, false, vec![13.0]), "stopped on the spot: hit");
+    assert_eq!(run(FIRING), (36.0, true, vec![]), "walking all the while: dodged");
+    assert_eq!(run(1), (7.203125, false, vec![13.0]), "stopped on the spot: hit");
 }
 
 /// `factions/gdo/units/artillery_rig.md > AttackAttributes`, the GDO's Artillery Rig's TailDisjointed area attack. The

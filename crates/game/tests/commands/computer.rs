@@ -1,4 +1,4 @@
-//! (A1) A computer player's player takes no commands from the client (`core/game_rules.md > Computer players
+//! A computer player's player takes no commands from the client (`core/game_rules.md > Computer players
 //! (playtest tool)`, `space_crystals::ai_players`): while the local player is a computer's, the command flow's input is
 //! dropped, mouse, keys and the panel alike, though the selection still works, and the top bar says "(AI)" after the
 //! player's name. The debug player switch (F2) still changes the local player, and a human player's commands go as ever.

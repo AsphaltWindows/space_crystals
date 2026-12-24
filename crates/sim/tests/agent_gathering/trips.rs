@@ -1,26 +1,25 @@
-//! Trip times and incomes against the design's table (`factions/syndicate/units/agent.md > Gathering > Space
-//! Crystals`), with a tolerance of 15% on every figure except the Tunnel's intake ceiling, which must hold exactly.
-//! Nothing is tuned to the table: the trips are pinned as measured.
+//! Trip times and incomes, measured. The design's table (`factions/syndicate/units/agent.md > Gathering > Space
+//! Crystals`) is a playtest reference whose check the design closed (`> Economy check`): nothing here is compared with
+//! it. The trips are pinned to a tick and the incomes with a margin; the Tunnel's intake ceiling must hold exactly.
 
 use super::*;
 
-/// The design's table: the trip time in seconds at 0 to 6 grid units from the hatch (for 4 seconds of mining).
-const TABLE_TRIP_S: [f32; 7] = [8.0, 9.3, 10.7, 12.0, 13.3, 14.7, 16.0];
 /// One Agent's trip as measured, ticks at 32 a second, at 0 to 6 grid units (a trip that comes to a stride more or
-/// less lands a tick either side: the check allows one): 128 of mining, 128 of unloading and
-/// the two legs. At 0 the Agent stands within both reaches at once and never walks. The legs are shorter than the
-/// table's (which walks the whole distance both ways at 1.5 grid units per second): the Agent's own 36 su and the two
-/// reaches come off. An Agent walks in strides (`systems/units.md > StrideMovement`) of 9.61, 9.59, 2.41 and 2.39 su
-/// from a standing start, 48 su a cycle of 8 ticks, and each leg starts with a turn about walked as a small loop, its
-/// first stride sideways: a leg ends on the first stride that brings it within reach, so the trips are a few ticks off
-/// an even 3 su a tick (268, 312, 360, 404, 448 and 488 at 1 to 6 grid units, at twice the old frame rate).
-const TRIP: [Tick; 7] = [256, 268, 312, 358, 404, 440, 486];
+/// less lands a tick either side: the check allows one): 128 of mining, 128 of unloading and the two legs. At 0 the
+/// Agent stands within both reaches at once and never walks. The legs are shorter than the table's (which walks the
+/// whole distance both ways at 1.5 grid units per second): the Agent walks at its MaxSpeed of 192 su/s, 6 su a tick
+/// (`factions/syndicate/units/agent.md > UnitBaseAttributes`), and its own 36 su and the two reaches come off. A leg
+/// is walked in strides (`systems/units.md > StrideMovement`) with no loop at its start, the Agent turning only between
+/// strides, and ends on the first stride that brings it within reach: two legs of `d` grid units take
+/// `(128 d - 56) / 6` ticks, 12, 33, 55, 76, 98 and 119 (256 + them: 268, 289, 311, 332, 354 and 375), the pinned trips
+/// being within a stride of that (268, 286, 312, 332, 350 and 376 at 1 to 6 grid units).
+const TRIP: [Tick; 7] = [256, 268, 286, 312, 332, 350, 376];
 
-/// One Agent at 0 to 6 grid units from Side B: trip times measured against the table. Each is within the check's 15%
-/// of the table's; the loads are 50, and the bank gets them.
+/// One Agent at 0 to 6 grid units from Side B: trip times, a measure ([`TRIP`]). The loads are 50, and the bank gets
+/// them.
 #[test]
 fn one_agent_trips_follow_the_table_at_every_distance() {
-    for (distance, (&trip, &table)) in TRIP.iter().zip(&TABLE_TRIP_S).enumerate() {
+    for (distance, &trip) in TRIP.iter().enumerate() {
         let mut t = field(1, distance as i32).start();
         let start = bank(&t);
         gather(&mut t, 1, &[3], 2);
@@ -37,12 +36,6 @@ fn one_agent_trips_follow_the_table_at_every_distance() {
         assert!(
             gaps[3..].iter().all(|&gap| gap.abs_diff(trip) <= 1),
             "{distance} GU: {gaps:?}, not {trip} to a tick"
-        );
-        let seconds = trip as f32 / TICKS_PER_SECOND as f32;
-        let off = (seconds - table) / table;
-        assert!(
-            off.abs() <= 0.15,
-            "{distance} GU: {seconds} s against the table's {table} s"
         );
         assert_eq!(bank(&t), start + LOAD * delivered.len() as u32);
         assert_eq!(
@@ -137,38 +130,35 @@ fn incomes_at_one_grid_unit_never_pass_the_ceiling() {
 }
 
 /// The same from 2 to 6 grid units, where Agents walk round each other: every Agent delivers its share, and the
-/// income is within the check's 15% of the table's. Measured with 128 frames of mining: at 2 grid units 10.17, 11.0 and
-/// 11.33 for two, three and four Agents; at 3 grid units 9.0, 10.67 (14.7% short of the table's 12.5: they get in each
-/// other's way at the hatch) and 11.83; at 4 grid units 11.17 and 12.17 for three and four; at 6 grid units 9.67 and
-/// 12.5. With 160 frames three and four Agents at 2 grid units brought 9.8 and 10.0, more than 15% short.
+/// income is a measure, pinned with a margin of 0.3 Space Crystals per second and never past the Tunnel's 12.5.
+/// Measured with 128 ticks of mining: two Agents 11.0 at 2 grid units and 10.0 at 3; three 12.5, 12.17, 12.5 and
+/// 12.5 at 2, 3, 4 and 6; four 12.5 at each of them.
 #[test]
 fn incomes_from_two_grid_units_on_follow_the_table() {
-    // (Agents, grid units, the table's income, whether it is within 15%).
+    // (Agents, grid units, the measured income).
     let rows = [
-        (2, 2, 9.4, true),
-        (3, 2, 12.5, true),
-        (4, 2, 12.5, true),
-        (2, 3, 8.3, true),
-        (3, 3, 12.5, true),
-        (4, 3, 12.5, true),
-        (3, 4, 11.3, true),
-        (4, 4, 12.5, true),
-        (3, 6, 9.4, true),
-        (4, 6, 12.5, true),
+        (2, 2, 11.0),
+        (3, 2, 12.5),
+        (4, 2, 12.5),
+        (2, 3, 10.0),
+        (3, 3, 12.17),
+        (4, 3, 12.5),
+        (3, 4, 12.5),
+        (4, 4, 12.5),
+        (3, 6, 12.5),
+        (4, 6, 12.5),
     ];
-    for (count, distance, table, within) in rows {
+    for (count, distance, pinned) in rows {
         let (income, each) = measured(count, distance);
         let (least, most) = (each.iter().min().unwrap(), each.iter().max().unwrap());
         assert!(
             most - least <= 6,
             "{count} Agents at {distance} GU share alike: {each:?}"
         );
-        let off = (income - table) / table;
         assert!(income <= 12.5, "{count} Agents at {distance} GU: {income}");
-        assert_eq!(
-            off.abs() <= 0.15,
-            within,
-            "{count} Agents at {distance} GU: {income} against {table}"
+        assert!(
+            (income - pinned).abs() <= 0.3,
+            "{count} Agents at {distance} GU: {income} against the measured {pinned}"
         );
     }
 }

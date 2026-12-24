@@ -6,7 +6,7 @@
 //!   (`defs::Refill`: a rate, a rate for each unit inside, or a service of its owner's network) and the least it holds
 //!   for a toggle to switch on with.
 //! - **The fixed point**: one for both uses, [`ONE`] (`economy::RATIO_ONE`, `ARCHITECTURE.md > Determinism`) to a
-//!   point, so that every rate of the design adds up exactly and a threshold compares exactly: 0.5 a second is 2048 a
+//!   point, so that every rate of the design adds up exactly and a threshold compares exactly: 0.5 a second is 1024 a
 //!   tick ([`per_tick`]). Each use rounds its def's numbers its own way: the energy to the nearest, the tank to the
 //!   nearest but at least 1, so that a tank always drains and fills (`patches::capacity`).
 //! - **The state**: [`Pool`], its level and its maximum. Each use keeps its own number in its object, which the state

@@ -1,9 +1,10 @@
 //! A release's areas. The lattice's points are the centres of the cells of a square grid `Spells::lattice_step` space
 //! units on a side, from the map's origin: the point of column `i` and row `j` is at `((i + ½) × step, (j + ½) ×
 //! step)`. A cloud's area is the number of points under its circles ([`Union`]: inside one or on its edge, as for what
-//! is under a cloud), an object's the number inside its shape's box, its left and top edges in and its right and bottom
-//! ones out, so that a box whose sides are whole steps holds exactly its area's worth (a 3x3 footprint, 192 su on a
-//! side, 2,304 points, wherever it stands), and the part of an object under a cloud the number of points in both.
+//! is under a cloud), an object's the number its shape covers (`Shape::covers`, [`Union::overlap_shape`]): for a
+//! rectangle along the axes the number inside its box, its left and top edges in and its right and bottom ones out, so
+//! that a box whose sides are whole steps holds exactly its area's worth (a 3x3 footprint, 192 su on a side, 2,304
+//! points, wherever it stands); and the part of an object under a cloud the number of points in both.
 //!
 //! Only basic arithmetic, `floor`, `ceil` and `crate::math::sqrt` (libm): the same counts on every machine.
 
@@ -12,6 +13,7 @@ use glam::Vec2;
 use super::Member;
 use crate::math;
 use crate::ruleset::rules;
+use crate::shape::Shape;
 
 /// The first index of the lattice's points at or beyond the coordinate `v`, space units.
 fn first_at_or_after(v: f32) -> i32 {
@@ -112,6 +114,33 @@ impl Union {
         for j in r0.max(self.first_row)..r1.min(last_row) {
             for &(start, end) in &self.rows[(j - self.first_row) as usize] {
                 inside += (end.min(c1) - start.max(c0)).max(0) as u32;
+            }
+        }
+        (inside, total)
+    }
+
+    /// Of the lattice's points that `shape` covers (`Shape::covers`, module docs), how many are under it, and how many
+    /// there are in all: the part of an object's area under the cloud, and its whole area, in points. A rectangle along
+    /// the axes is its own box ([`Union::overlap`]); any other shape's points are those of its box that it covers.
+    pub fn overlap_shape(&self, shape: &Shape) -> (u32, u32) {
+        let (lo, hi) = shape.bounds();
+        if shape.axis_aligned() {
+            return self.overlap(lo, hi);
+        }
+        let last_row = self.first_row + self.rows.len() as i32;
+        let (mut inside, mut total) = (0, 0);
+        for j in first_at_or_after(lo.y)..=last_at_or_before(hi.y) {
+            let row = (self.first_row..last_row)
+                .contains(&j)
+                .then(|| &self.rows[(j - self.first_row) as usize]);
+            for i in first_at_or_after(lo.x)..=last_at_or_before(hi.x) {
+                if !shape.covers(Vec2::new(coordinate(i), coordinate(j))) {
+                    continue;
+                }
+                total += 1;
+                if row.is_some_and(|columns| columns.iter().any(|&(start, end)| (start..end).contains(&i))) {
+                    inside += 1;
+                }
             }
         }
         (inside, total)

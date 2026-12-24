@@ -130,13 +130,15 @@ Its timings are printed and never asserted.
 
 The design is `core/scale.md`, and the code is `crates/sim/src/units.rs`.
 
-- **Time**: the sim runs at 16 ticks per second (`TICKS_PER_SECOND`,
+- **Time**: the sim runs at 32 ticks per second (`TICKS_PER_SECOND`,
   `core/scale.md > SimulationFrame > FramesPerSecond`). `Tick` is a `u32`. Tick 0 is the initial state, and each
-  `Sim::step` advances one tick. Every duration and timer counts ticks. Convert design seconds once with
-  `units::seconds(s)`, which rounds to the nearest tick.
+  `Sim::step` advances one tick. Every duration and timer counts ticks. A rule's time is written in seconds with
+  `units::secs(s)`, which must land on a whole tick (`units::secs_rounded` is for a time the rules round, and
+  `units::seconds(s)` rounds a computed time to the nearest tick). A rate is written per second with `units::per_sec`.
 - **Space**: positions are `Vec2` values in space units (su). 64 su make 1 grid unit (GU), which is 1 tile
-  (`SU_PER_GU`, `core/scale.md > SpaceUnit > SpaceUnitsPerGridUnit`). Speeds are su per tick
-  (`core/scale.md > SpaceUnit`). Strategic distances (Range, SightRange, …) come in GU (`core/scale.md > GridUnit`).
+  (`SU_PER_GU`, `core/scale.md > SpaceUnit > SpaceUnitsPerGridUnit`).
+  Speeds are su per second in the defs, su per tick in the sim (`core/scale.md > SpaceUnit`).
+  Strategic distances (Range, SightRange, …) come in GU (`core/scale.md > GridUnit`).
   Store them in GU as the design gives them, and convert with `units::gu()`.
 - **Axes**: the origin is the map's top-left corner. +x points east and **+y points south**, the direction in which
   tile rows grow. Tile `(x, y)` covers `[64x, 64x+64) × [64y, 64y+64)`. Convert with `TilePos::containing`, `corner`

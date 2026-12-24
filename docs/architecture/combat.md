@@ -661,7 +661,7 @@ ticks spent in it. Hashed and serialized like all state.
     average 0.9 to 1.0).
 - **Mirage** (`mirage.rs`; `sim/mirage.rs`; `orders/run.rs`; `orders/shroud.rs` with
   the design's and the design's; `factions/cults/units/disciple.md > Spells > Mirage`): the Disciple's second spell
-  (`SpellDef::Mirage`, its `MirageDef`: the cost, 50; the illusions, 4; their offset, 1 grid unit; the damage they
+  (`SpellDef::Mirage`, its `MirageDef`: the cost, 25; the illusions, 4; their offset, 1 grid unit; the damage they
   take, twice), an **`Ability::Mirage`** the gate takes of a unit of a type that casts it with the energy
   (`Reject::NotEnoughEnergy`) and no illusion (`Reject::IllusionsCantCast`, which refuses an illusion's Shroud too).
   **`Sim::cast_mirage`** casts it at once in the commands phase: it spends the cost, ends a Shroud channel under way

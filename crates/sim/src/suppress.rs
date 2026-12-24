@@ -4,10 +4,11 @@
 //!
 //! - **The status**: `suppressed until tick T`, a buff (`Object::buffs`, `crate::buffs`: at most one, until its tick,
 //!   hashed and saved only while a unit has one), which the cast (`Command::Cast`, in the commands phase) gives every
-//!   unit whose centre is in its arc ([`in_arc`]): it affects units only, own and enemy, air included. It lasts 64
-//!   ticks, the cast's own included, and the Buffs step ends it after its last (`docs/architecture/tick-pipeline.md >
-//!   Tick pipeline`). A unit already suppressed has it restarted by a recast: **Placeholder (not in the design)**, as
-//!   Inspire's recast restarts the duration. The vehicle isn't in its own arc, and has no weapon anyway.
+//!   unit whose centre is in its arc ([`in_arc`]): it affects units only, own and enemy, air included. It lasts
+//!   128 ticks (4 s), the cast's own included, and the Buffs step ends it after its last
+//!   (`docs/architecture/tick-pipeline.md > Tick pipeline`). A unit already suppressed has it restarted by a recast:
+//!   **Placeholder (not in the design)**, as Inspire's recast restarts the duration. The vehicle isn't in its own arc,
+//!   and has no weapon anyway.
 //! - **The aim** (`systems/mechanics/energy_and_effects.md > Cast archetypes > Targeted direction cast`): F carries a
 //!   point, which sets the direction only: no approach and no range on it, so a point far off aims the same 5 grid
 //!   units. A point at the vehicle's centre names no direction: the arc goes along its facing (the computer players

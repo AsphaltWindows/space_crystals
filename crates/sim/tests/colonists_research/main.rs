@@ -225,13 +225,14 @@ fn energy_weapons_1_gives_a_demolisher_7_a_hit_and_still_18_at_full_ramp() {
     assert_eq!(after, (7.0 - point, 18.0 - point), "the Demolisher made before it");
 }
 
-/// A Lancer's first hit, with its target touching its front (24 su from its centre to the target's edge) and at its
-/// Range of 2 grid units, gains 1 with Energy Weapons 1 (the ramp starts at 2): 1 and 1 become 2 and 2.
+/// A Lancer's first hit, with its target touching its front (42 su from its centre to the target's edge, its half
+/// length) and at its Range of 2 grid units, gains 1 with Energy Weapons 1 (the ramp starts at 2): 1 and 1 become 2 and
+/// 2.
 #[test]
 fn energy_weapons_1_adds_1_to_a_lancers_hit_at_its_nearest_and_farthest_distances() {
     let mut hits = Vec::new();
     for researched in [false, true] {
-        for gap in [24.0 / 64.0, 2.0] {
+        for gap in [42.0 / 64.0, 2.0] {
             let mut t = colonists();
             if researched {
                 research_to_completion(&mut t, FUSION_CORE, Tech::EnergyWeaponsL1, 2000);

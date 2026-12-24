@@ -46,9 +46,12 @@ const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 /// `factions/syndicate/structures/vehicle_assembly.md > Placeholder stats`.
 const BIKE_PRICE: u32 = 150;
 const BIKE_FRAMES: Tick = 480;
-/// `factions/syndicate/units/assault_bike.md > Placeholder stats`.
-const BIKE_LENGTH: f32 = 56.0;
-const BIKE_WIDTH: f32 = 32.0;
+/// `factions/syndicate/units/assault_bike.md > Placeholder stats`: a trapezoid, its length along its facing, its width
+/// at its rear (its box's) and at its narrow front, and its area.
+const BIKE_LENGTH: f32 = 72.0;
+const BIKE_WIDTH: f32 = 36.0;
+const BIKE_FRONT: f32 = 24.0;
+const BIKE_AREA: f32 = (BIKE_FRONT + BIKE_WIDTH) / 2.0 * BIKE_LENGTH;
 
 /// Player 1's Tunnel in [`base`].
 const T1: ObjectId = ObjectId(1);
@@ -67,7 +70,7 @@ const BANK: u32 = 5000;
 const SIDE_A: Vec2 = Vec2::new(896.0, 640.0);
 const EXIT_SPOT: Vec2 = Vec2::new(926.0, 640.0);
 const ENTRY_SPOT: Vec2 = Vec2::new(866.0, 640.0);
-/// Where a Bike appears on [`base`]'s exit path: facing north, out of Side A, its 56 su length along its facing, its
+/// Where a Bike appears on [`base`]'s exit path: facing north, out of Side A, its 72 su length along its facing, its
 /// box against the wall.
 const BIKE_OUT: Vec2 = Vec2::new(926.0, 640.0 - BIKE_LENGTH / 2.0 - 1.0 / 64.0);
 
