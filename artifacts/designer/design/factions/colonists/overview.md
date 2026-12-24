@@ -36,7 +36,7 @@ Core resource. Gathered from Space Crystals Patches by Drones. Spent on refining
 Refined from Space Crystals at the Alloy Furnace (1 Space Crystal → 1 Alloy). A more advanced material necessary for construction of buildings and vehicles (not every vehicle: the **Lancer costs Space Crystals only**, user, 2026-12-23; the Warden costs Alloys too).
 
 ### Essence
-Refined from Space Crystals at the Essence Refinery (1 Space Crystal → 1 Essence). Necessary for research and more advanced psychic abilities.
+Refined from Space Crystals at the Essence Refinery (1 Space Crystal → 1 Essence). Necessary for research and more advanced psychic abilities, and paid for some units (the **Shield Battery**, 100 Essence: user, 2026-12-24).
 
 ### Flux
 Refined from Alloys and Essence at the Flux Reactor (1 Alloy + 1 Essence → 2 Flux). Necessary for advanced research and psionic weaponry.
