@@ -107,7 +107,7 @@ Ranges (placeholders below):
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
 - Silhouette 64x44 space units; MaxHP 220; PointArmor 3, FullArmor 3; SightRange 7 grid units; TunnelSpaceCost 3.
-- SpeedTurnRadiusMovement: MaxSpeed **160 su/s** (user, 2026-12-24, treaded vehicle numbers pass: systems/units.md > Treaded vehicle relationships; was 4.5 su/frame at 16 fps, 72 su/s; the other movement values here are still the old per-frame ones at 16 fps); Acceleration 0.4; Deceleration 1; TrackWidth 33 su; ReverseMaxSpeed 2.25 (Q0153; spins about 15.6° a frame).
+- SpeedTurnRadiusMovement: MaxSpeed **160 su/s** (kept in the revision, 2026-12-24; user, 2026-12-24, treaded vehicle numbers pass: systems/units.md > Treaded vehicle relationships; was 4.5 su/frame at 16 fps, 72 su/s; the other movement values here are still the old per-frame ones at 16 fps); Acceleration 0.4; Deceleration 1; TrackWidth 33 su; ReverseMaxSpeed 2.25 (Q0153; spins about 15.6° a frame).
 - Turret: mobile TurnAngle **30°** total; deployed 360°; TurnRate 6°/frame.
 - **Battery**: capacity **100** (**120** with High-Density Batteries, user 2026-12-14); charge rate **5 per second** (it charges in every mode, including while switching, as assumed); surge interval **16 frames** (1 s); a normal surge uses **10** (twice one interval's charge).
 - **Base damage 18.6** (a normal surge; = 4 × 10^(2/3), the earlier constant 4): an empty-battery surge (5) about 11.7; Amplify from full (100) about 86.

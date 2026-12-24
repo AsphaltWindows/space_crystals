@@ -3416,3 +3416,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 1003: Q0338 D: vehicles scrape along obstacles, never back up.
 - 2026-12-24 1004: Q0337 1A 2B 3A.
 - 2026-12-24 1005: Q0337 point 2 changed to A (toggles off allowed); all as built.
+- 2026-12-24 1006: tracked top speeds 160 min, Transport/HoH 192 (replaces 0981).
