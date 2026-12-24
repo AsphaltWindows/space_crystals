@@ -3427,3 +3427,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 1014: Laser Battery 250 HP.
 - 2026-12-24 1015: Laser Battery range 5 mobile, 7 deployed (Relay reach 7).
 - 2026-12-24 1016: Laser Battery mobile range 6.
+- 2026-12-24 Laser Battery sight 7 kept (no entry; recorded in doc).
