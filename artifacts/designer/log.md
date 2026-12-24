@@ -3444,3 +3444,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 1027: Bastion movement done.
 - 2026-12-24 1028: Bastion PA 2.
 - 2026-12-24 1029: Bastion 750 HP, PA 0.
+- 2026-12-24 1030: Bastion detection 6, sight 6.
