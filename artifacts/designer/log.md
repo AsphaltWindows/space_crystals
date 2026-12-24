@@ -3450,3 +3450,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 1033: Shield Battery lore.
 - 2026-12-24 1034: Shield Battery look.
 - 2026-12-24 Shield Battery antenna (1034 addendum).
+- 2026-12-24 1035: Shield Battery 96x60.
