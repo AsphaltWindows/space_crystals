@@ -47,8 +47,8 @@ pub(crate) const WARDEN: ObjectDef = ObjectDef {
     name: "Warden",
     faction: Some(Faction::Colonists),
     category: Category::Unit,
-    // Silhouette 112x80 su, a rectangle with rounded corners, its length along its facing.
-    footprint: Footprint::rounded_rect(112.0, 80.0, 16.0),
+    // Silhouette: `factions/colonists/units/warden.md > Placeholder stats`.
+    footprint: Footprint::rounded_trapezoid(112.0, 68.0, 84.0, 16.0),
     selectable: true,
     destructible: true,
     groupable: true,
@@ -102,14 +102,14 @@ mod tests {
 
     use super::*;
 
-    /// The placeholder stats: a HoverVehicle, 112x80 with rounded corners, 115 HP and 20 Shields, no armour, sight 7, 3
-    /// Beacon Capacity; a top speed of 160 su/s; a 360° turret at 180° a second; torpedoes at air and ground; the
-    /// Heavy Portal's recipe.
+    /// The placeholder stats: a HoverVehicle, a trapezoid with rounded corners in a 112x84 box, 115 HP and 20 Shields,
+    /// no armour, sight 7, 3 Beacon Capacity; a top speed of 160 su/s; a 360° turret at 180° a second; torpedoes at air
+    /// and ground; the Heavy Portal's recipe.
     #[test]
     fn the_warden_follows_the_design() {
         let def = ObjectKind::Warden.def();
         assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
-        assert_eq!(def.silhouette(), Some(Vec2::new(112.0, 80.0)));
+        assert_eq!(def.silhouette(), Some(Vec2::new(112.0, 84.0)));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
             (Some(115.0), Some(20.0), Armor { point: 0.0 }, 7.0)

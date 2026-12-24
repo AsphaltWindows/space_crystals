@@ -24,7 +24,8 @@ pub fn tile_size(kind: ObjectKind) -> Option<(u32, u32)> {
         Footprint::Silhouette { .. }
         | Footprint::Trapezoid { .. }
         | Footprint::Oval { .. }
-        | Footprint::RoundedRect { .. } => None,
+        | Footprint::RoundedRect { .. }
+        | Footprint::RoundedTrapezoid { .. } => None,
     }
 }
 

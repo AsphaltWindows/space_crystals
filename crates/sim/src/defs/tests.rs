@@ -154,7 +154,10 @@ fn defs_are_consistent() {
                     "{name}: only units and mines have silhouettes"
                 );
             }
-            footprint @ (Footprint::Trapezoid { .. } | Footprint::Oval { .. } | Footprint::RoundedRect { .. }) => {
+            footprint @ (Footprint::Trapezoid { .. }
+            | Footprint::Oval { .. }
+            | Footprint::RoundedRect { .. }
+            | Footprint::RoundedTrapezoid { .. }) => {
                 let built = match footprint {
                     Footprint::Trapezoid {
                         length, front, rear, ..
@@ -163,6 +166,13 @@ fn defs_are_consistent() {
                     Footprint::RoundedRect {
                         length, width, radius, ..
                     } => Footprint::rounded_rect(length, width, radius),
+                    Footprint::RoundedTrapezoid {
+                        length,
+                        front,
+                        rear,
+                        radius,
+                        ..
+                    } => Footprint::rounded_trapezoid(length, front, rear, radius),
                     _ => unreachable!(),
                 };
                 assert_eq!(footprint, built, "{name}: its vertices aren't its builder's");
@@ -728,8 +738,7 @@ fn the_old_names_of_the_renamed_cults_buildings_still_load() {
 }
 
 /// A rounded rectangle's outline (`systems/units.md > Unit > Silhouette`): 28 vertices, its extents the length and the
-/// width, each corner's vertices on a circle of the radius about the corner's centre, and the Warden's collision
-/// outline that of its def.
+/// width, each corner's vertices on a circle of the radius about the corner's centre.
 #[test]
 fn a_rounded_rectangle_s_outline_is_the_rounded_rectangle() {
     let Footprint::RoundedRect { outline, .. } = Footprint::rounded_rect(112.0, 80.0, 16.0) else {
@@ -758,8 +767,72 @@ fn a_rounded_rectangle_s_outline_is_the_rounded_rectangle() {
         area > 0.0 && area < 112.0 * 80.0 && area > 112.0 * 80.0 * 0.95,
         "{area}"
     );
+}
+
+/// A rounded trapezoid's outline (`systems/units.md > Unit > Silhouette`): inside the sharp trapezoid, touching each of
+/// its edges along a straight part, its front's and its rear's half its length ahead of its middle and behind it, each
+/// arc's vertices the radius from the point the radius in from both edges of its corner, convex and counter-clockwise;
+/// and the Warden's collision outline that of its def.
+#[test]
+fn a_rounded_trapezoid_s_outline_is_the_trapezoid_with_rounded_corners() {
+    let Footprint::RoundedTrapezoid { outline, .. } = Footprint::rounded_trapezoid(112.0, 68.0, 84.0, 16.0) else {
+        panic!("a rounded trapezoid");
+    };
+    let Footprint::Trapezoid { outline: sharp, .. } = Footprint::trapezoid(112.0, 68.0, 84.0) else {
+        panic!("a trapezoid");
+    };
+    assert_eq!(outline.len(), ROUNDED_TRAPEZOID_VERTICES);
+    // The inward normal of the sharp trapezoid's edge `e`, from its corner `e` to the next, counter-clockwise.
+    let normal = |e: usize| (sharp[(e + 1) % 4] - sharp[e]).normalize().perp();
+    for (e, corner) in sharp.iter().enumerate() {
+        let depths: Vec<f32> = outline.iter().map(|v| normal(e).dot(*v - *corner)).collect();
+        assert!(
+            depths.iter().all(|d| *d > -1e-3),
+            "a vertex outside edge {e}: {depths:?}"
+        );
+        // On the edge: the two ends of its straight part.
+        let on = depths.iter().filter(|d| d.abs() < 1e-3).count();
+        assert_eq!(on, 2, "edge {e}: {depths:?}");
+    }
+    for (x, end) in [(56.0, "front"), (-56.0, "rear")] {
+        let on: Vec<&Vec2> = outline.iter().filter(|v| (v.x - x).abs() < 1e-4).collect();
+        assert!(
+            on.len() == 2 && on[0].y * on[1].y < 0.0,
+            "its {end}'s straight part: {on:?}"
+        );
+    }
+    // The centre of corner `c`'s arc, 16 su in from both of its edges, `c - 1` and `c`.
+    let centre = |c: usize| {
+        let (n1, n2) = (normal((c + 3) % 4), normal(c));
+        sharp[c] + Vec2::new(n2.y - n1.y, n1.x - n2.x) * 16.0 / n1.perp_dot(n2)
+    };
+    for (k, v) in outline.iter().enumerate() {
+        let c = match (v.x > 0.0, v.y > 0.0) {
+            (false, false) => 0,
+            (true, false) => 1,
+            (true, true) => 2,
+            (false, true) => 3,
+        };
+        assert!(
+            ((*v - centre(c)).length() - 16.0).abs() < 1e-3,
+            "vertex {k} {v} is off its arc"
+        );
+    }
+    // Convex and counter-clockwise: a turn to the left at every vertex, one whole turn in all.
+    let n = outline.len();
+    let turns: Vec<f32> = (0..n)
+        .map(|k| {
+            let (a, b) = (outline[k] - outline[(k + n - 1) % n], outline[(k + 1) % n] - outline[k]);
+            crate::math::atan2(a.perp_dot(b), a.dot(b))
+        })
+        .collect();
+    assert!(turns.iter().all(|t| *t > 0.0), "{turns:?}");
+    assert!(
+        (turns.iter().sum::<f32>() - core::f32::consts::TAU).abs() < 1e-4,
+        "{turns:?}"
+    );
     let warden = ObjectKind::Warden.def();
     assert_eq!(warden.outline(), Some(&outline[..]));
-    assert_eq!(warden.silhouette(), Some(Vec2::new(112.0, 80.0)));
+    assert_eq!(warden.silhouette(), Some(Vec2::new(112.0, 84.0)));
     assert!(warden.silhouette_turns());
 }

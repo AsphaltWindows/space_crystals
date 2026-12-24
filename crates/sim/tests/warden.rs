@@ -6,10 +6,11 @@
 
 use sc_sim::combat::turret_facing;
 use sc_sim::defs::TargetDomain;
+use sc_sim::math::facing_vector;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, ProductionCommand,
-    Reject, SimEvent, SpawnAt, Target, Tick, TilePos, Vec2,
+    Reject, Shape, SimEvent, SpawnAt, Target, Tick, TilePos, Vec2,
 };
 
 use ObjectKind::{Disciple, EgressNode, ExophysicsEngine, HeavyPortal, Raptor, SupplyChopper, Warden};
@@ -453,7 +454,7 @@ fn a_torpedo_leaves_every_one_and_a_half_seconds() {
     }
 }
 
-/// Ordered through a gap of one tile (64 su) between two buildings, a Warden (112 × 80 su, wider than a tile) goes
+/// Ordered through a gap of one tile (64 su) between two buildings, a Warden (wider than a tile even at its nose) goes
 /// round them and never enters the gap.
 #[test]
 fn a_warden_ordered_through_a_one_tile_gap_goes_round() {
@@ -476,4 +477,94 @@ fn a_warden_ordered_through_a_one_tile_gap_goes_round() {
         "it got there by the way round: {}",
         t.pos(1)
     );
+}
+
+/// A field with a wall of mountains down column 15, open at rows 1 and 2 (a two-tile gap) and at row 7 (a one-tile
+/// gap).
+fn walled() -> String {
+    let row = |r| {
+        format!(
+            "{}{}{}",
+            ".".repeat(15),
+            if matches!(r, 1 | 2 | 7) { "." } else { "M" },
+            ".".repeat(24)
+        )
+    };
+    (0..14).map(row).collect::<Vec<_>>().join("\n")
+}
+
+/// Ordered across a wall of mountains, in line with its one-tile gap (64 su), a Warden (wider than a tile) never enters
+/// that gap and goes round through the wall's two-tile gap further off (`systems/units.md > UnitCollision > Ground
+/// Collision`).
+#[test]
+fn a_warden_ordered_across_a_wall_goes_through_its_two_tile_gap_not_its_one_tile_gap() {
+    let mut t = ScenarioBuilder::new(&walled())
+        .faction(P1, Faction::Colonists)
+        .faction(P2, Faction::Cults)
+        .spawn(Warden, Some(P1), point(400.0, 480.0))
+        .start();
+    let goal = Vec2::new(1600.0, 480.0);
+    t.order_at(1, P1, &[WARDEN], OrderKind::Move(Target::Point(goal)), false);
+    let mut crossed = None;
+    for _ in 0..1200 {
+        let before = t.pos(1);
+        t.step();
+        let at = t.pos(1);
+        assert!(
+            !((960.0..1024.0).contains(&at.x) && (448.0..512.0).contains(&at.y)),
+            "in the one-tile gap at {at}"
+        );
+        if before.x < 992.0 && at.x >= 992.0 {
+            crossed = Some(at);
+        }
+    }
+    let crossed = crossed.expect("it crossed the wall");
+    assert!(
+        (64.0..192.0).contains(&crossed.y),
+        "it crossed the wall at {crossed}, not in the two-tile gap"
+    );
+    assert!(t.pos(1).distance(goal) < 100.0, "it got there: {}", t.pos(1));
+}
+
+/// How wide the convex outline through `corners` is across `axis`, `station` su along it from `pos`.
+fn width_at(corners: &[Vec2], pos: Vec2, axis: Vec2, station: f32) -> f32 {
+    let (mut least, mut most) = (f32::MAX, f32::MIN);
+    for (k, a) in corners.iter().enumerate() {
+        let b = corners[(k + 1) % corners.len()];
+        let (ua, ub) = ((*a - pos).dot(axis) - station, (b - pos).dot(axis) - station);
+        if ua * ub <= 0.0 && ua != ub {
+            let across = (a.lerp(b, ua / (ua - ub)) - pos).dot(axis.perp());
+            (least, most) = (least.min(across), most.max(across));
+        }
+    }
+    most - least
+}
+
+/// A Warden's collision outline is narrower at its nose than at its tail, its length along its facing, whichever way
+/// it faces (`factions/colonists/units/warden.md > Placeholder stats`, `systems/units.md > UnitCollision > Silhouette
+/// Rotation`).
+#[test]
+fn a_warden_s_outline_is_narrower_at_its_nose_than_at_its_tail_whichever_way_it_faces() {
+    let mut t = field().start();
+    for facing in [0.0, 0.7, 1.9, 3.1, 4.4, 5.6] {
+        t.face(1, facing);
+        let corners: Vec<Vec2> = Shape::of(t.sim().object(WARDEN).expect("the Warden"))
+            .corners()
+            .collect();
+        let (pos, axis) = (t.pos(1), facing_vector(facing));
+        let (nose, tail) = (
+            width_at(&corners, pos, axis, 48.0),
+            width_at(&corners, pos, axis, -48.0),
+        );
+        assert!(
+            nose < tail - 1.0,
+            "facing {facing}: {nose} su wide at its nose, {tail} su at its tail"
+        );
+        let along = corners.iter().map(|c| (*c - pos).dot(axis));
+        let (front, rear) = (along.clone().fold(f32::MIN, f32::max), along.fold(f32::MAX, f32::min));
+        assert!(
+            (front - 56.0).abs() < 1e-2 && (rear + 56.0).abs() < 1e-2,
+            "facing {facing}: from {rear} to {front} su along it"
+        );
+    }
 }

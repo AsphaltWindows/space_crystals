@@ -226,7 +226,8 @@ pub(crate) fn is_editable(
             Footprint::Silhouette { .. }
             | Footprint::Trapezoid { .. }
             | Footprint::Oval { .. }
-            | Footprint::RoundedRect { .. },
+            | Footprint::RoundedRect { .. }
+            | Footprint::RoundedTrapezoid { .. },
         ) => region.tile(o),
         (SpawnAt::Point(p), _) => region.point(p),
     }
@@ -276,7 +277,8 @@ pub fn image_location(
             Footprint::Silhouette { .. }
             | Footprint::Trapezoid { .. }
             | Footprint::Oval { .. }
-            | Footprint::RoundedRect { .. },
+            | Footprint::RoundedRect { .. }
+            | Footprint::RoundedTrapezoid { .. },
         ) => (SpawnAt::Tile(m.tile(o)), orientation),
         (SpawnAt::Point(p), _) => (SpawnAt::Point(m.point(p)), orientation),
     }

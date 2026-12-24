@@ -429,11 +429,27 @@ pub enum Footprint {
         radius: f32,
         outline: [Vec2; ROUNDED_RECT_VERTICES],
     },
+    /// Units: an isosceles trapezoid Silhouette with rounded corners in space units (`systems/units.md > Unit >
+    /// Silhouette`): [`Footprint::Trapezoid`]'s trapezoid with each corner an arc of `radius` tangent to its two edges.
+    /// `outline` is its [`ROUNDED_TRAPEZOID_VERTICES`] vertices in its own frame, counter-clockwise: build it with
+    /// [`Footprint::rounded_trapezoid`]. It turns with its unit's facing.
+    RoundedTrapezoid {
+        length: f32,
+        front: f32,
+        rear: f32,
+        radius: f32,
+        outline: [Vec2; ROUNDED_TRAPEZOID_VERTICES],
+    },
 }
 
 /// How many vertices a rounded rectangle's polygon has ([`Footprint::rounded_rect`]): one every 15° round each of its
 /// four corners, the two ends of each quarter circle included.
 pub const ROUNDED_RECT_VERTICES: usize = 28;
+
+/// How many vertices a rounded trapezoid's polygon has ([`Footprint::rounded_trapezoid`]): round each corner's arc, one
+/// at every multiple of 15° of its direction from the arc's centre and one at each end of the arc: seven round a front
+/// corner, eight round a rear one.
+pub const ROUNDED_TRAPEZOID_VERTICES: usize = 30;
 
 /// How many vertices a near-ellipse Silhouette's polygon has ([`Footprint::oval`]): one every 15° round the ellipse,
 /// two of them on each axis, so that its length and its width are the ellipse's.
@@ -515,6 +531,71 @@ impl Footprint {
         Self::RoundedRect {
             length,
             width,
+            radius,
+            outline,
+        }
+    }
+
+    /// The trapezoid Silhouette `length` long, `front` wide at its front end and `rear` at its rear
+    /// ([`Footprint::trapezoid`]), each corner rounded to an arc of `radius` tangent to its two edges, its centre
+    /// `radius` in from both ([`Footprint::RoundedTrapezoid`]): the [`ROUNDED_TRAPEZOID_VERTICES`] points
+    /// counter-clockwise from its front right, as the rounded rectangle's, each arc's a vertex wherever its direction
+    /// from the arc's centre is a multiple of 15° and one at each of its ends, where it meets an edge. Its front is
+    /// narrower than its rear and its sides slant less than 15°, so that each arc has as many vertices as the others of
+    /// its end; its corners leave a straight part of each edge.
+    pub const fn rounded_trapezoid(length: f32, front: f32, rear: f32, radius: f32) -> Self {
+        let (half, front_y, rear_y) = (length / 2.0, front / 2.0, rear / 2.0);
+        let spread = rear_y - front_y;
+        // A side's length: the root of its square by four Newton steps from the length, which this slant keeps within
+        // 4% of it.
+        let square = length * length + spread * spread;
+        let mut side = length;
+        let mut step = 0;
+        while step < 4 {
+            side = (side + square / side) / 2.0;
+            step += 1;
+        }
+        // The right side's outward normal: the sine and the cosine of its slant.
+        let (sin, cos) = (spread / side, length / side);
+        assert!(
+            spread > 0.0 && sin < QUARTER_CIRCLE[5],
+            "a rounded trapezoid's front is narrower than its rear, its sides slanting less than 15°"
+        );
+        // The arcs' centres, `radius` in from both edges of their corners: `along` ahead of the middle or behind it,
+        // and `front_across` across it at the front, `rear_across` at the rear.
+        let along = half - radius;
+        let front_across = front_y - radius * (1.0 - sin) / cos;
+        let rear_across = rear_y - radius * (1.0 + sin) / cos;
+        assert!(
+            along > 0.0 && front_across > 0.0 && rear_across > 0.0,
+            "a rounded trapezoid's corners leave a straight part of each edge"
+        );
+        let mut outline = [Vec2::ZERO; ROUNDED_TRAPEZOID_VERTICES];
+        let mut k = 0;
+        while k < ROUNDED_TRAPEZOID_VERTICES / 2 {
+            // The right half from the front: round the front corner's arc to the side's normal, then round the rear
+            // corner's from it. The left half mirrors it, from the rear.
+            let (centre, (x, y)) = match k {
+                0..6 => (
+                    Vec2::new(along, front_across),
+                    (QUARTER_CIRCLE[k], QUARTER_CIRCLE[6 - k]),
+                ),
+                6 => (Vec2::new(along, front_across), (sin, cos)),
+                7 => (Vec2::new(-along, rear_across), (sin, cos)),
+                _ => (
+                    Vec2::new(-along, rear_across),
+                    (-QUARTER_CIRCLE[14 - k], QUARTER_CIRCLE[k - 8]),
+                ),
+            };
+            let (vx, vy) = (centre.x + x * radius, centre.y + y * radius);
+            outline[k] = Vec2::new(vx, vy);
+            outline[ROUNDED_TRAPEZOID_VERTICES - 1 - k] = Vec2::new(vx, -vy);
+            k += 1;
+        }
+        Self::RoundedTrapezoid {
+            length,
+            front,
+            rear,
             radius,
             outline,
         }
@@ -693,12 +774,15 @@ pub enum Refill {
 }
 
 impl ObjectDef {
-    /// A unit's Silhouette, space units (`systems/units.md > Unit > Silhouette`): for a trapezoid or a near-ellipse,
-    /// the box around it, its length by its greatest width. `None` for tile-based types.
+    /// A unit's Silhouette, space units (`systems/units.md > Unit > Silhouette`): for a trapezoid (its corners rounded
+    /// or not) or a near-ellipse, the box around it, its length by its greatest width. `None` for tile-based types.
     pub fn silhouette(&self) -> Option<Vec2> {
         match self.footprint {
             Footprint::Silhouette { w, h } => Some(Vec2::new(w, h)),
             Footprint::Trapezoid {
+                length, front, rear, ..
+            }
+            | Footprint::RoundedTrapezoid {
                 length, front, rear, ..
             } => Some(Vec2::new(length, front.max(rear))),
             Footprint::Oval { length, width, .. } | Footprint::RoundedRect { length, width, .. } => {
@@ -709,12 +793,14 @@ impl ObjectDef {
     }
 
     /// A polygon Silhouette's vertices in its own frame (`x` along its unit's facing), counter-clockwise: a
-    /// trapezoid's, a near-ellipse's or a rounded rectangle's. `None` for a rectangle and for tile-based types.
+    /// trapezoid's (its corners rounded or not), a near-ellipse's or a rounded rectangle's. `None` for a rectangle and
+    /// for tile-based types.
     pub fn outline(&self) -> Option<&[Vec2]> {
         match &self.footprint {
             Footprint::Trapezoid { outline, .. } => Some(outline),
             Footprint::Oval { outline, .. } => Some(outline),
             Footprint::RoundedRect { outline, .. } => Some(outline),
+            Footprint::RoundedTrapezoid { outline, .. } => Some(outline),
             Footprint::Tiles { .. } | Footprint::Silhouette { .. } => None,
         }
     }
@@ -732,7 +818,10 @@ impl ObjectDef {
     pub fn silhouette_turns(&self) -> bool {
         match self.footprint {
             Footprint::Silhouette { w, h } => w != h,
-            Footprint::Trapezoid { .. } | Footprint::Oval { .. } | Footprint::RoundedRect { .. } => true,
+            Footprint::Trapezoid { .. }
+            | Footprint::Oval { .. }
+            | Footprint::RoundedRect { .. }
+            | Footprint::RoundedTrapezoid { .. } => true,
             Footprint::Tiles { .. } => false,
         }
     }
@@ -744,7 +833,8 @@ impl ObjectDef {
             Footprint::Silhouette { .. }
             | Footprint::Trapezoid { .. }
             | Footprint::Oval { .. }
-            | Footprint::RoundedRect { .. } => None,
+            | Footprint::RoundedRect { .. }
+            | Footprint::RoundedTrapezoid { .. } => None,
         }
     }
 }

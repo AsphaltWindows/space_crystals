@@ -57,12 +57,12 @@
   Sparrow's def (`crates/sim/src/defs/cults/units/sparrow.rs`), `crates/sim/src/orders/run.rs`, the unit bases
   (`defs/units/bases.rs`, `UnitBaseDef::separation_strength`) and `movement/air.rs`.
 - **Silhouettes turn with the facing** (`systems/units.md > UnitCollision > Silhouette Rotation`): a Silhouette that
-  isn't square lies along its unit's facing for collision, range and proximity (3), and a turn that would carry it
-  into a unit or a wall is cut as a blocked move is (6.3); a polygon Silhouette, the Assault Bike's trapezoid or the
-  Lancer's near-ellipse, collides and crowds as that polygon, turned with the facing (`space::Oriented::outline`).
-  Square ones are axis-aligned boxes whatever the facing. The code is `crates/sim/src/shape.rs`,
-  `movement/space.rs` (`Body::oriented`, `space::Face`), `movement/collide.rs`, `movement/collide/turn.rs`
-  (`World::turn`), `movement/follow.rs` (`creep_on`) and `movement/collide/contact.rs`.
+  isn't square lies along its unit's facing for collision, range and proximity (3), and a turn that would carry it into
+  a unit or a wall is cut as a blocked move is (6.3); a polygon Silhouette, the Assault Bike's trapezoid, the Lancer's
+  near-ellipse or the Warden's rounded trapezoid, collides and crowds as that polygon, turned with the facing
+  (`space::Oriented::outline`). Square ones are axis-aligned boxes whatever the facing. The code is
+  `crates/sim/src/shape.rs`, `movement/space.rs` (`Body::oriented`, `space::Face`), `movement/collide.rs`,
+  `movement/collide/turn.rs` (`World::turn`), `movement/follow.rs` (`creep_on`) and `movement/collide/contact.rs`.
 - **Wheeled vehicles can't turn in place, and back up on W** (`systems/units.md > FixedTurnRadiusMovement`): 6.11 is
   FixedTurnRadiusMovement, the forward loop, the Reverse order, turn and graze, and the vehicles' yielding, with the
   invariant W1. The code is `crates/sim/src/movement/wheeled.rs`, `movement/model.rs`,
@@ -175,19 +175,19 @@ pub struct Mover {
 - **Collision shape**: `half = silhouette / 2`, an axis-aligned box at `pos`. Two boxes overlap only if
   `|dx| < hw_a + hw_b && |dy| < hh_a + hh_b`, strictly: touching is free. Contact positions are *assigned*
   (`obstacle edge ∓ half`), never accumulated, so resting units sit at exact values and don't drift.
-  A Silhouette that isn't square (`ObjectDef::silhouette_turns`) lies along the unit's facing, its length
-  along it: a rectangle turned by `facing` (`shape::Shape`). A polygon Silhouette, a trapezoid or a near-ellipse
-  (`defs::Footprint::Trapezoid`, `Footprint::Oval`: the Assault Bike's, the Lancer's), turns the same way, and its
-  unit collides, crowds, yields and sweeps as that polygon on its def's vertices (`space::Oriented::outline`,
-  `Shape::polygon`), not as the rectangle around it. Where either of two shapes is turned, they overlap by the
-  separating-axis test on their edge directions (a polygon's edge normals), strictly, and a move meets the other where
-  the sweep of the two shapes says (`Shape::sweep`); a rounding that leaves that point inside is halved away
-  (`World::free_part`), so such a contact is found, not assigned. Against the tiles a turned shape is tested by its
-  bounding box first and, where that isn't clear, by the shape itself (`Shape::clear_on`, `Shape::tile_contact`): a
-  path cuts a corner by less than a turned Silhouette's box, but not by less than the Silhouette. Its body's `half`
-  is that bounding box (a polygon's out to its farthest vertices, `Oriented::bound_half`), for the spatial grid, lane
-  seeking and the contact step. Where a unit is put when it is made or unloaded, and the path search's clearance, keep
-  the rectangle around a polygon, which holds it.
+  A Silhouette that isn't square (`ObjectDef::silhouette_turns`) lies along the unit's facing, its length along it: a
+  rectangle turned by `facing` (`shape::Shape`). A polygon Silhouette, a trapezoid, a near-ellipse or a rounded
+  trapezoid (`defs::Footprint::Trapezoid`, `Footprint::Oval`, `Footprint::RoundedTrapezoid`: the Assault Bike's, the
+  Lancer's, the Warden's), turns the same way, and its unit collides, crowds, yields and sweeps as that polygon on its
+  def's vertices (`space::Oriented::outline`, `Shape::polygon`), not as the rectangle around it. Where either of two
+  shapes is turned, they overlap by the separating-axis test on their edge directions (a polygon's edge normals),
+  strictly, and a move meets the other where the sweep of the two shapes says (`Shape::sweep`); a rounding that leaves
+  that point inside is halved away (`World::free_part`), so such a contact is found, not assigned. Against the tiles a
+  turned shape is tested by its bounding box first and, where that isn't clear, by the shape itself (`Shape::clear_on`,
+  `Shape::tile_contact`): a path cuts a corner by less than a turned Silhouette's box, but not by less than the
+  Silhouette. Its body's `half` is that bounding box (a polygon's out to its farthest vertices, `Oriented::bound_half`),
+  for the spatial grid, lane seeking and the contact step. Where a unit is put when it is made or unloaded, and the path
+  search's clearance, keep the rectangle around a polygon, which holds it.
 - **Derived, not hashed** (`#[serde(skip)]`, rebuilt on load and on change, excluded from `PartialEq`): the `NavGrid`s
   and their component labels. **Scratch** (rebuilt every tick, carries nothing across ticks): the spatial grids and
   the A* arrays. A save/load test (section 8) proves neither leaks into behaviour.
