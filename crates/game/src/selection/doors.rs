@@ -10,11 +10,12 @@
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
+use sc_sim::tunnel::TunnelState;
 use sc_sim::{ObjectKind, Placement};
 
 use super::ControlStates;
 use crate::coords::DrawLayer;
-use crate::door_arrows::{door_arrows, draw_arrows};
+use crate::door_arrows::{door_arrows_at, draw_arrows};
 use crate::fog::LocalSight;
 use crate::shapes::{ColorMesh, vertex_color_material};
 use crate::sim_driver::{LocalPlayer, SimRes};
@@ -28,7 +29,7 @@ const DOORS_Z: f32 = -3.0;
 #[derive(Resource, Debug, Default)]
 pub struct SelectedDoors {
     /// The selected buildings with doorways, by their type and footprint as placed, in id order.
-    pub shown: Vec<(ObjectKind, Placement)>,
+    pub shown: Vec<(ObjectKind, Placement, u8)>,
     /// The sim's generation (`SimRes::generation`) when the mesh was built: a new map draws it again.
     generation: u32,
     /// How many times its mesh was built: only when what it shows changed.
@@ -77,22 +78,27 @@ struct Selected<'w> {
     states: Res<'w, ControlStates>,
 }
 
+/// A Tunnel's tier, the base tier for anything else.
+fn tier(tunnel: Option<&TunnelState>) -> u8 {
+    tunnel.map_or(sc_sim::tunnel::BASE_TIER, |state| state.tier)
+}
+
 impl Selected<'_> {
     /// The selected buildings with doorways ([`SelectedDoors::shown`]): a live one where it stands, if the local
     /// player sees it, else its record where the record shows it.
-    fn buildings(&self) -> Vec<(ObjectKind, Placement)> {
+    fn buildings(&self) -> Vec<(ObjectKind, Placement, u8)> {
         if !self.mode.is_game() {
             return Vec::new();
         }
         let (sim, sight) = (self.sight.sim(), self.sight.get());
         (self.states.selection(self.player.0).ids())
             .filter_map(|id| match sim.object(id).filter(|o| sight.sees(o)) {
-                Some(object) => Some((object.kind, object.placement?)),
+                Some(object) => Some((object.kind, object.placement?, tier(object.tunnel.as_ref()))),
                 None => sight
                     .remembered_record(id)
-                    .map(|record| (record.kind, record.placement)),
+                    .map(|record| (record.kind, record.placement, tier(record.tunnel.as_ref()))),
             })
-            .filter(|(kind, placement)| !door_arrows(*kind, placement).is_empty())
+            .filter(|(kind, placement, tier)| !door_arrows_at(*kind, placement, *tier).is_empty())
             .collect()
     }
 }
@@ -116,8 +122,8 @@ fn draw_doors(
         Visibility::Hidden
     } else {
         let mut arrows = ColorMesh::triangles();
-        for (kind, placement) in &shown {
-            draw_arrows(&mut arrows, sim.map(), &door_arrows(*kind, placement), 0.0);
+        for (kind, placement, tier) in &shown {
+            draw_arrows(&mut arrows, sim.map(), &door_arrows_at(*kind, placement, *tier), 0.0);
         }
         if let Err(error) = meshes.insert(&assets.mesh, arrows.into_mesh()) {
             error!("door arrows mesh: {error}");

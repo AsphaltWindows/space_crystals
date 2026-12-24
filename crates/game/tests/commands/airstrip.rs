@@ -8,7 +8,7 @@ use bevy::prelude::*;
 use sc_sim::testing::ScenarioBuilder;
 use sc_sim::{Faction, ObjectId, ObjectKind, OrderKind, PlayerId, ProductionCommand, RecruitKind, SpawnAt, TilePos};
 use space_crystals::command_ui::{ButtonLook, InterfaceState, PanelButton, PanelCommand, PointerDisplay};
-use space_crystals::door_arrows::{Way, door_arrows};
+use space_crystals::door_arrows::{Way, door_arrows_at};
 use space_crystals::hud::info_panel::hint::CommandHint;
 use space_crystals::selection::doors::SelectedDoors;
 
@@ -83,7 +83,7 @@ fn q_q_builds_a_sparrow_that_takes_off_along_the_runway() {
     assert_eq!(selected(&app), [AIRSTRIP]);
     let doors = app.world().resource::<SelectedDoors>();
     let arrows: Vec<(Way, Vec2)> = (doors.shown.iter())
-        .flat_map(|(kind, placement)| door_arrows(*kind, placement))
+        .flat_map(|(kind, placement, tier)| door_arrows_at(*kind, placement, *tier))
         .map(|arrow| (arrow.way, arrow.at))
         .collect();
     assert_eq!(

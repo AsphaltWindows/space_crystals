@@ -65,14 +65,14 @@ const VA_AT: TilePos = TilePos::new(9, 7);
 /// The Space Crystals player 1 has from tick 1.
 const BANK: u32 = 5000;
 
-/// The middle of [`base`]'s Tunnel's Side A, facing north, and the exit path's spot on it, 30 su towards Side B
-/// (east); the entry path's is 30 su towards Side D (west).
+/// The middle of [`base`]'s Tunnel's Side A, facing north, and the exit path's spot on it, half a path's width towards
+/// Side B (east); the entry path's as far towards Side D (west).
 const SIDE_A: Vec2 = Vec2::new(896.0, 640.0);
-const EXIT_SPOT: Vec2 = Vec2::new(926.0, 640.0);
-const ENTRY_SPOT: Vec2 = Vec2::new(866.0, 640.0);
+const EXIT_SPOT: Vec2 = Vec2::new(944.0, 640.0);
+const ENTRY_SPOT: Vec2 = Vec2::new(848.0, 640.0);
 /// Where a Bike appears on [`base`]'s exit path: facing north, out of Side A, its 72 su length along its facing, its
 /// box against the wall.
-const BIKE_OUT: Vec2 = Vec2::new(926.0, 640.0 - BIKE_LENGTH / 2.0 - 1.0 / 64.0);
+const BIKE_OUT: Vec2 = Vec2::new(944.0, 640.0 - BIKE_LENGTH / 2.0 - 1.0 / 64.0);
 
 fn flat(w: usize, h: usize) -> String {
     vec![".".repeat(w); h].join("\n")

@@ -16,7 +16,7 @@ use sc_sim::{
 use space_crystals::command_ui::feedback::{NO_CRYSTALS_TEXT, NO_RECRUIT_TEXT, NOT_ENOUGH_ENERGY_TEXT};
 use space_crystals::command_ui::indicators::{Indicator, MOVE_COLOR, RallyIndicator};
 use space_crystals::command_ui::{ButtonLook, InterfaceState, PanelButton, PanelCommand, PointerDisplay};
-use space_crystals::door_arrows::{Way, door_arrows};
+use space_crystals::door_arrows::{Way, door_arrows_at};
 use space_crystals::hud::info_panel::hint::CommandHint;
 use space_crystals::selection::doors::SelectedDoors;
 
@@ -101,7 +101,7 @@ fn q_q_builds_a_seeker_of_two_recruits_which_drives_out_of_side_c() {
     assert_eq!(selected(&app), [JUNKYARD]);
     let doors = app.world().resource::<SelectedDoors>();
     let mut arrows: Vec<(Way, Vec2)> = (doors.shown.iter())
-        .flat_map(|(kind, placement)| door_arrows(*kind, placement))
+        .flat_map(|(kind, placement, tier)| door_arrows_at(*kind, placement, *tier))
         .map(|arrow| (arrow.way, arrow.at))
         .collect();
     arrows.sort_by(|a, b| a.1.x.total_cmp(&b.1.x));

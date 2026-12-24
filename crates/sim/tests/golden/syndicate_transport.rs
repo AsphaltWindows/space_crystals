@@ -59,7 +59,7 @@ const ATTACK: Tick = 2400;
 /// (aim 4, firing 2, cooldown 4, reload 22), its 8 less the Transport's PointArmor 3 from its side, and 1.25 times that
 /// from behind, where 13 and 15 come round to (`systems/combat.md > DirectionalArmor`): 12, 12, 11 and 10 hits of 5
 /// and 7 and 5 of 6.25 take its 300 HP, the last the second's twelfth, 2421 + 11 × 32. The game ends 324 ticks after.
-const DIES: Tick = 2773;
+const DIES: Tick = 2739;
 const END: Tick = DIES + 324;
 /// The Tunnel Space each takes (`> Placeholder stats`: "TunnelSpaceCost 3"; the Guard's 1).
 const TRANSPORT_SPACE: u32 = 3;

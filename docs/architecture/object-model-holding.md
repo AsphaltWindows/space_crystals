@@ -289,15 +289,17 @@ Read this when you work on units off the map (the held store), sites, buildings 
   `UpgradeCancelled`. Tests: `tests/upgrades/` (`costs`, with the books over random orders; `blocked`, every edge;
   `during`; `completion`) and `sim/upgrades.rs`'s (500/600 to 700/800).
 - **Side A's paths** (`network::Paths`): the one geometry of a Tunnel's entry and exit, for the sim and the client's
-  drawing (`object_render/tunnel.rs` reads `Tunnel::path_offset_su`): two spots on Side A's line, 30 su from its middle,
-  the exit towards Side B and the entry towards Side D, wherever the sides face (`sides`). A unit stands on one with its
-  box against the wall (`entry_stand`, `exit_stand`): its box as it lies there, a vehicle's Silhouette turned with it,
-  facing out of Side A as it is ejected (`sim/network/ejects.rs`'s `exit_half`, its fit checked on that box,
-  `Sim::check_unit_fits_facing`) and facing the wall as it drives in (`orders::enter`, `EntryPath::reached` on
-  `Shape::bound_half`); a square Silhouette's is its own, so infantry is as it was. `network::admits(tunnel, kind)` is
-  the one tier rule (`factions/syndicate/tunnels.md > Transit Tier Requirements`; the tier a Tunnel has; which an
-  upgrade leaves until it completes). `tunnel::area::parent` derives an expansion's parent Tunnel (the owner's Tunnel
-  whose Tunnel Area, `tunnel::area::of`, fully contains it; `Sim::parent_tunnel`).
+  drawing (`object_render/tunnel.rs` reads `network::path_width`): two spots on Side A's line, each the middle of its
+  path's width from the side's middle towards its corner (`Tunnel::path_width_su` at Tier 1,
+  `Tunnel::wide_path_width_su` from Tier 2; `Paths::of` takes the tier, `Paths::of_object` the Tunnel's own, a placement
+  preview the base tier), the exit towards Side B and the entry towards Side D, wherever the sides face (`sides`). A
+  unit stands on one with its box against the wall (`entry_stand`, `exit_stand`): its box as it lies there, a vehicle's
+  Silhouette turned with it, facing out of Side A as it is ejected (`sim/network/ejects.rs`'s `exit_half`, its fit
+  checked on that box, `Sim::check_unit_fits_facing`) and facing the wall as it drives in (`orders::enter`,
+  `EntryPath::reached` on `Shape::bound_half`); a square Silhouette's is its own, so infantry is as it was.
+  `network::admits(tunnel, kind)` is the one tier rule (`factions/syndicate/tunnels.md > Transit Tier Requirements`; the
+  tier a Tunnel has; which an upgrade leaves until it completes). `tunnel::area::parent` derives an expansion's parent
+  Tunnel (the owner's Tunnel whose Tunnel Area, `tunnel::area::of`, fully contains it; `Sim::parent_tunnel`).
 - **The air doors** (`factions/syndicate/tunnels.md > Tunnel > Look by tier`): an air unit passes at Tier 3 alone
   (`network::uses_air_doors`), through two roof points, `Paths::air_entry` and `Paths::air_exit`,
   `Tunnel::air_door_offset_su` from the Tunnel's centre towards Side D and Side B, over the entry and the exit path's

@@ -17,7 +17,8 @@
 //!   ([`rules`]).
 //! - **Side A's two paths** ([`Paths`], `network/paths.rs`): the exit path is Side A's Side B half, the entry path its
 //!   Side D half. Each turns and flips with the Tunnel and has one fixed spot on the side's line,
-//!   `Tunnel::path_offset_su` from its middle, where the client draws the path (`object_render::tunnel`).
+//!   half its width ([`path_width`], by the Tunnel's tier) from its middle, where the client draws the path
+//!   (`object_render::tunnel`).
 //! - **The air doors** ([`Paths::air_entry`], [`Paths::air_exit`]): an air unit goes in and
 //!   comes out only through the two doors on a Tier 3 Tunnel's roof, never by Side A's paths
 //!   (`factions/syndicate/tunnels.md > Tunnel > Look by tier`; [`uses_air_doors`]). It rises out of the exit door,
@@ -39,7 +40,7 @@ pub mod services;
 
 #[cfg(test)]
 pub(crate) use paths::WALL_CLEARANCE;
-pub use paths::{EntryPath, Paths, at_air_door, door_spot, glides, over_door};
+pub use paths::{EntryPath, Paths, at_air_door, door_spot, glides, over_door, path_width};
 pub use services::Service;
 
 use serde::{Deserialize, Serialize};

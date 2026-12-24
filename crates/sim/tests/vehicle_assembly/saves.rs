@@ -23,7 +23,7 @@ fn a_game_with_bikes_in_training_inside_queued_and_driving_out_goes_on_alike_aft
         600,
         P1,
         &[first],
-        OrderKind::Move(Target::Point(Vec2::new(926.0, 160.0))),
+        OrderKind::Move(Target::Point(Vec2::new(944.0, 160.0))),
         false,
     );
     for tick in [1442, 1442] {

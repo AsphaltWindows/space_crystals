@@ -2,7 +2,7 @@
 //! the Recruits' ghost of an Armory, turning and flipping with it, and on the selected Armory. Which doorways each type
 //! has, and their look, are the unit tests' (`door_arrows/tests.rs`).
 
-use space_crystals::door_arrows::{DoorArrow, Way, door_arrows};
+use space_crystals::door_arrows::{DoorArrow, Way, door_arrows_at};
 use space_crystals::selection::doors::{SelectedDoors, SelectedDoorsMesh};
 
 use super::*;
@@ -73,7 +73,7 @@ fn a_selected_armory_shows_its_entrance_and_exit_arrows() {
     let shown = |app: &mut App| {
         let doors = app.world().resource::<SelectedDoors>();
         let arrows: Vec<DoorArrow> = (doors.shown.iter())
-            .flat_map(|(kind, placement)| door_arrows(*kind, placement))
+            .flat_map(|(kind, placement, tier)| door_arrows_at(*kind, placement, *tier))
             .collect();
         let mut mesh = app.world_mut().query_filtered::<&Visibility, With<SelectedDoorsMesh>>();
         let visible = *mesh.single(app.world()).expect("one mesh") != Visibility::Hidden;

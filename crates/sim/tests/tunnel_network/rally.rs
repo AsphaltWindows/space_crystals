@@ -106,12 +106,12 @@ fn until_idle(t: &mut TestSim, unit: ObjectId, limit: Tick) {
     }
 }
 
-/// Ten Guards ejected with the Tunnel's rally point at (926, 320), straight out of the exit spot: each comes out with
+/// Ten Guards ejected with the Tunnel's rally point at (928, 320), straight out of the exit spot: each comes out with
 /// its default order on the rally point as it is then, a Move there, and walks on to it, clearing the exit spot for
 /// the next. Once the fifth is out the rally point moves to (700, 320), and the last five, queued before, go there.
 #[test]
 fn ejected_units_take_the_tunnels_rally_point_as_they_come_out() {
-    let (first, second) = (Vec2::new(926.0, 320.0), Vec2::new(700.0, 320.0));
+    let (first, second) = (Vec2::new(928.0, 320.0), Vec2::new(700.0, 320.0));
     let mut t = base().start();
     t.without_auto_targeting();
     let guards = guards_inside(&mut t, 10);

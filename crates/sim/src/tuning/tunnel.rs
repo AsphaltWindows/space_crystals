@@ -11,11 +11,15 @@ tunables! {
     /// The tunables of tunnel (module docs).
     Tunnel;
 
-    /// How far Side A's paths lie from the middle of the side, space units: the exit path towards Side B, the entry
-    /// path towards Side D. The middles of the two paths the client draws (`object_render::tunnel`, which reads this),
-    /// 60 su apart, so that a unit up to 60 su wide on one never touches one on the other. **Placeholder (Q0063 point
-    /// 2)**: the design gives the halves, not where in them.
-    path_offset_su: f32 = 30.0,
+    /// How wide each of Side A's two paths is at Tier 1, space units: the exit path's on its half nearer Side B, the
+    /// entry path's on the half nearer Side D, each from the side's middle towards its corner, and its spot the middle
+    /// of its width (`factions/syndicate/tunnels.md > Tunnel > Look by tier`, Path widths). The client draws each at
+    /// its width (`object_render::tunnel`, which reads this).
+    path_width_su: f32 = 64.0,
+
+    /// How wide each of Side A's two paths is at Tier 2 and Tier 3, space units (as `Tunnel::path_width_su`).
+    /// **Placeholder (the design's: the Tier 2 width is to be decided)**.
+    wide_path_width_su: f32 = 96.0,
 
     /// **Placeholder (Q0063 point 2)**: the reach within which a unit enters the Tunnel.
     entry_reach_su: f32 = 8.0,

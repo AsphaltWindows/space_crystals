@@ -76,3 +76,8 @@ path = "tests/rules.rs"
 [[test]]
 name = "reach_inset"
 path = "tests/reach_inset/main.rs"
+
+# The Tunnel's paths with a vehicle of a size the built-in defs don't have, apart for the same reason.
+[[test]]
+name = "tunnel_paths"
+path = "tests/tunnel_paths/main.rs"

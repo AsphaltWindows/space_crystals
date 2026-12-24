@@ -59,14 +59,14 @@ fn syndicate(map: &str) -> ScenarioBuilder {
 
 /// Player 1's Tunnel (1) on a 30 × 22 map, unturned: it covers tiles (12, 10) to (15, 13), x 768..1024 and
 /// y 640..896. Side A faces north (y = 640, its middle at x = 896), Side B east, Side D west: the exit path's spot
-/// is (926, 640), the entry path's (866, 640).
+/// is (928, 640), the entry path's (864, 640).
 fn base() -> ScenarioBuilder {
     syndicate(&flat(30, 22)).spawn(TUNNEL, Some(P1), tile(12, 10))
 }
 
 /// Where a Guard or an Agent (36 × 36) stands on [`base`]'s entry and exit paths.
-const ENTRY: Vec2 = Vec2::new(866.0, 640.0 - 18.0 - 1.0 / 64.0);
-const EXIT: Vec2 = Vec2::new(926.0, 640.0 - 18.0 - 1.0 / 64.0);
+const ENTRY: Vec2 = Vec2::new(864.0, 640.0 - 18.0 - 1.0 / 64.0);
+const EXIT: Vec2 = Vec2::new(928.0, 640.0 - 18.0 - 1.0 / 64.0);
 
 fn paths(t: &TestSim, tunnel: ObjectId) -> Paths {
     Paths::of_object(t.sim().object(tunnel).expect("the Tunnel")).expect("a Tunnel's paths")

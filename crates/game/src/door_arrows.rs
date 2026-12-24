@@ -82,14 +82,21 @@ pub struct DoorArrow {
     pub outward: Vec2,
 }
 
-/// The arrows of the doorways of a `kind` building placed at `placement` (module docs): side by side clockwise from
-/// the side facing north, a Tunnel's entry then its exit. None for a type without a doorway.
+/// The arrows of the doorways of a `kind` building about to be placed (a Tunnel at its base tier), as
+/// [`door_arrows_at`].
 pub fn door_arrows(kind: ObjectKind, placement: &Placement) -> Vec<DoorArrow> {
+    door_arrows_at(kind, placement, sc_sim::tunnel::BASE_TIER)
+}
+
+/// The arrows of the doorways of a `kind` building placed at `placement` (module docs): side by side clockwise from
+/// the side facing north, a Tunnel's entry then its exit, at the paths of its tier `tier`. None for a type without a
+/// doorway.
+pub fn door_arrows_at(kind: ObjectKind, placement: &Placement, tier: u8) -> Vec<DoorArrow> {
     let (Some(structure), Some(letters)) = (kind.def().structure.as_ref(), sides(kind, placement.orientation())) else {
         return Vec::new();
     };
     if structure.tunnel.is_some() {
-        let Some(paths) = Paths::of(kind, placement) else {
+        let Some(paths) = Paths::of(kind, placement, tier) else {
             return Vec::new();
         };
         let arrow = |way, at| DoorArrow {

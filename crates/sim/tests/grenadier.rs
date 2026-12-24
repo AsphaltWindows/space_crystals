@@ -204,7 +204,7 @@ fn a_blast_over_a_hidden_hideout_does_its_minimum_and_tells_its_thrower_nothing(
 
 /// `factions/syndicate/tunnels.md > Tunnel Network > Transit Tier Requirements`, which the Grenadier is. On a 30 × 22
 /// map, player 1's Tier 1 Tunnel on tiles (12, 10) to (15, 13), unturned, its Side A north (y = 640), its entry path's
-/// spot at (866, 640), its exit path's at (926, 640). The Grenadier, just north of Side A, takes an Enter, walks in and
+/// spot at (864, 640), its exit path's at (928, 640). The Grenadier, just north of Side A, takes an Enter, walks in and
 /// is held in the Tunnel Network, off the map; an Eject is refused for the transit delay (`Reject::InTransit`), and
 /// then brings it out on the exit path's spot, its box against the wall, from where it walks 1 grid unit straight out.
 #[test]
@@ -241,7 +241,7 @@ fn it_walks_into_a_tier_1_tunnel_and_is_ejected_as_infantry() {
     assert_eq!(validate(&t, P1, eject.clone()), Err(Reject::InTransit(GRENADIER)));
     t.at(entered + TRANSIT_DELAY_TICKS, P1, eject)
         .run_until(entered + TRANSIT_DELAY_TICKS);
-    let exit = Vec2::new(926.0, 640.0 - 18.0 - 1.0 / 64.0);
+    let exit = Vec2::new(928.0, 640.0 - 18.0 - 1.0 / 64.0);
     assert_eq!(t.pos(grenadier.0), exit, "out on the exit path's spot");
     assert!(t.sim().held_unit(grenadier).is_none());
     t.run(30);

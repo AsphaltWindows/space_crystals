@@ -346,8 +346,10 @@ fn a_shadebringer_and_the_specter_share_the_vaults_slots_in_arrival_order() {
     let mut t = game(3, |b| {
         b.spawn(ObjectKind::Vault, Some(P1), SpawnAt::Tile(TilePos::new(8, 6)))
     });
-    let paths = Paths::of_object(t.sim().object(WEST).unwrap()).unwrap();
-    t.spawn_unit_at(1, ObjectKind::Shadebringer, P1, paths.entry + paths.outward * 100.0);
+    // The Tunnel is at Tier 3 from tick 1, when the Shadebringer appears, far enough out to line up with its path.
+    let west = t.sim().object(WEST).unwrap();
+    let paths = Paths::of(west.kind, west.placement.as_ref().unwrap(), 3).unwrap();
+    t.spawn_unit_at(1, ObjectKind::Shadebringer, P1, paths.entry + paths.outward * 250.0);
     t.run_until(1);
     let sb = ObjectId(t.sim().next_id - 1);
     t.sim_mut().objects.get_mut(&sb).unwrap().tanks.as_mut().unwrap().used = 100;

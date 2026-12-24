@@ -34,12 +34,12 @@ use ObjectKind::{Agent, Guard, Hideout, OpticsLab, Peacekeeper, Tunnel};
 
 /// [`opening`]'s last tick, 4320 (2:15): the builder of the second Tunnel has delivered its second Supply.
 const OPENING_END: Tick = secs(135.0);
-/// [`versus_gdo`]'s last tick, 6478 (3:22.4): the game's end, as player 1's last Tunnel falls and it is defeated. A
+/// [`versus_gdo`]'s last tick, 7715 (4:01.1): the game's end, as player 1's last Tunnel falls and it is defeated. A
 /// replay plays back in the client to where its game ended
 /// (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`, "Playback"), so the golden game ends
 /// there too, with its last checkpoint. A change that moves the end fails [`versus_gdo`]'s `expect`: set this to the
 /// tick it names.
-const VERSUS_END: Tick = 6478;
+const VERSUS_END: Tick = 7715;
 /// [`opening`]'s camera starts over this tile: player 1's base and its second Tunnel.
 const OPENING_CAMERA: TilePos = TilePos::new(13, 11);
 /// [`versus_gdo`]'s: player 1's two Tunnels and the plateau's west ramp, where the Guards fight.

@@ -27,10 +27,13 @@ pub(crate) const WALL_CLEARANCE: f32 = 1.0 / 64.0;
 pub struct Paths {
     /// The unit vector out of Side A.
     pub outward: Vec2,
-    /// The entry path's spot: on Side A's line, `Tunnel::path_offset_su` from its middle towards Side D.
+    /// The entry path's spot: on Side A's line, the middle of its width ([`Paths::width`]), so half of it from the
+    /// side's middle towards Side D.
     pub entry: Vec2,
-    /// The exit path's spot: on Side A's line, `Tunnel::path_offset_su` from its middle towards Side B.
+    /// The exit path's spot: on Side A's line, half the width from the side's middle towards Side B.
     pub exit: Vec2,
+    /// The width of each path, space units ([`path_width`]).
+    pub width: f32,
     /// The air entry door's centre: `Tunnel::air_door_offset_su` from the Tunnel's centre towards Side D.
     pub air_entry: Vec2,
     /// The air exit door's centre: `Tunnel::air_door_offset_su` from the Tunnel's centre towards Side B.
@@ -38,9 +41,9 @@ pub struct Paths {
 }
 
 impl Paths {
-    /// The paths of a `kind` structure placed at `placement`: `None` unless its sides are lettered A, B and D (the
-    /// Tunnel's ABCD), wherever they face (`crate::sides::sides`).
-    pub fn of(kind: ObjectKind, placement: &Placement) -> Option<Paths> {
+    /// The paths of a `kind` structure placed at `placement`, with the widths of tier `tier`: `None` unless its sides
+    /// are lettered A, B and D (the Tunnel's ABCD), wherever they face (`crate::sides::sides`).
+    pub fn of(kind: ObjectKind, placement: &Placement, tier: u8) -> Option<Paths> {
         let letters = sides(kind, placement.orientation())?;
         let facing = |letter: SideLetter| {
             let i = letters.iter().position(|&l| l == letter)?;
@@ -52,20 +55,23 @@ impl Paths {
         let centre = placement.center();
         let middle = centre + outward * outward.abs().dot(half);
         let tuning = &rules().tuning.tunnel;
-        let (offset, door) = (tuning.path_offset_su, tuning.air_door_offset_su);
+        let (width, door) = (path_width(tier), tuning.air_door_offset_su);
+        let offset = width / 2.0;
         Some(Paths {
             outward,
             entry: middle + towards_d * offset,
             exit: middle + towards_b * offset,
+            width,
             air_entry: centre + towards_d * door,
             air_exit: centre + towards_b * door,
         })
     }
 
-    /// The paths of `tunnel`, a placed Tunnel.
+    /// The paths of `tunnel`, a placed Tunnel, at the tier it has (`network::admits` reads the same: an upgrade
+    /// changes the widths when it completes).
     pub fn of_object(tunnel: &Object) -> Option<Paths> {
-        tunnel.tunnel.as_ref()?;
-        Paths::of(tunnel.kind, tunnel.placement.as_ref()?)
+        let tier = tunnel.tunnel.as_ref()?.tier;
+        Paths::of(tunnel.kind, tunnel.placement.as_ref()?, tier)
     }
 
     /// The entry path, as every way in is ([`EntryPath`]), with the air entry door.
@@ -106,6 +112,17 @@ impl Paths {
     /// on from the end of its walk out ([`Paths::walk_out`]).
     pub fn vehicle_stop(&self, stand: Vec2) -> Vec2 {
         self.walk_out(stand) + self.outward * (rules().tuning.tunnel.vehicle_clear_gu * SU_PER_GU)
+    }
+}
+
+/// The width of each of a Tunnel's two paths at tier `tier`, space units: `Tunnel::path_width_su` at Tier 1,
+/// `Tunnel::wide_path_width_su` from Tier 2.
+pub fn path_width(tier: u8) -> f32 {
+    let tuning = &rules().tuning.tunnel;
+    if tier >= 2 {
+        tuning.wide_path_width_su
+    } else {
+        tuning.path_width_su
     }
 }
 
@@ -185,7 +202,8 @@ mod tests {
     use crate::object::Rotation;
     use crate::scenario::BuildingOrientation;
     use crate::units::TilePos;
-    const PATH_OFFSET_SU: f32 = crate::tuning::tunnel::BUILTIN.path_offset_su;
+    const WIDTH_TIER_1_SU: f32 = crate::tuning::tunnel::BUILTIN.path_width_su;
+    const WIDTH_TIER_2_SU: f32 = crate::tuning::tunnel::BUILTIN.wide_path_width_su;
     const DOOR_OFFSET_SU: f32 = crate::tuning::tunnel::BUILTIN.air_door_offset_su;
 
     fn tunnel_at(rotation: Rotation, flip_h: bool) -> Placement {
@@ -202,15 +220,25 @@ mod tests {
     }
 
     /// Unturned, Side A is the top; the exit path is its half nearer Side B (east), the entry path the half nearer Side
-    /// D (west). The footprint covers tiles 4..8, so the side's line is y = 256 and its middle x = 384. The air doors
-    /// lie on the line across the middle of the roof, y = 384, the exit's 52 su east of the centre and the entry's 52
-    /// su west, each its 24 su about it.
+    /// D (west). The footprint covers tiles 4..8, so the side's line is y = 256 and its middle x = 384. Each path's
+    /// spot is the middle of its width, from the side's middle towards its corner: at Tier 1 a square wide, at Tier 2
+    /// and Tier 3 wider. The air doors lie on the line across the middle of the roof, y = 384, the exit's 52 su east of
+    /// the centre and the entry's 52 su west, each its 24 su about it.
     #[test]
     fn the_exit_is_nearer_b_and_the_entry_nearer_d() {
-        let paths = Paths::of(ObjectKind::Tunnel, &tunnel_at(Rotation::R0, false)).unwrap();
+        for (tier, width) in [(1, 64.0), (2, 96.0), (3, 96.0)] {
+            let paths = Paths::of(ObjectKind::Tunnel, &tunnel_at(Rotation::R0, false), tier).unwrap();
+            assert_eq!(paths.width, width, "Tier {tier}");
+            assert_eq!(paths.exit, Vec2::new(384.0 + width / 2.0, 256.0), "Tier {tier}");
+            assert_eq!(paths.entry, Vec2::new(384.0 - width / 2.0, 256.0), "Tier {tier}");
+            assert!(width <= 128.0, "within its half, at most two squares");
+        }
+        assert_eq!(
+            (path_width(1), path_width(2), path_width(3)),
+            (WIDTH_TIER_1_SU, WIDTH_TIER_2_SU, WIDTH_TIER_2_SU)
+        );
+        let paths = Paths::of(ObjectKind::Tunnel, &tunnel_at(Rotation::R0, false), 1).unwrap();
         assert_eq!(paths.outward, Vec2::new(0.0, -1.0));
-        assert_eq!(paths.exit, Vec2::new(384.0 + PATH_OFFSET_SU, 256.0));
-        assert_eq!(paths.entry, Vec2::new(384.0 - PATH_OFFSET_SU, 256.0));
         assert_eq!(
             (paths.air_exit, paths.air_entry),
             (Vec2::new(436.0, 384.0), Vec2::new(332.0, 384.0))
@@ -224,8 +252,8 @@ mod tests {
         );
         // A Guard (36 x 36) stands with its box against the wall.
         let half = Vec2::splat(18.0);
-        assert_eq!(paths.exit_stand(half), Vec2::new(414.0, 256.0 - 18.0 - WALL_CLEARANCE));
-        assert_eq!(paths.entry_stand(half), Vec2::new(354.0, 256.0 - 18.0 - WALL_CLEARANCE));
+        assert_eq!(paths.exit_stand(half), Vec2::new(416.0, 256.0 - 18.0 - WALL_CLEARANCE));
+        assert_eq!(paths.entry_stand(half), Vec2::new(352.0, 256.0 - 18.0 - WALL_CLEARANCE));
         assert!(paths.reached_entry(paths.entry_stand(half), half));
         assert!(
             !paths.reached_entry(paths.exit_stand(half), half),
@@ -238,7 +266,8 @@ mod tests {
         assert_eq!(paths.entry_path().air_door, Some(paths.air_entry));
     }
 
-    /// In each of the 8 orientations the two spots lie on the side A faces, the exit towards B and the entry towards D;
+    /// In each of the 8 orientations, at each tier, the two spots lie on the side A faces, the exit towards B and the
+    /// entry towards D;
     /// and the two air doors on the roof's middle line across from D to B, the exit's towards B and the entry's towards
     /// D.
     #[test]
@@ -252,16 +281,19 @@ mod tests {
                     let (x, y) = DIRECTIONS[letters.iter().position(|&l| l == letter).unwrap()];
                     Vec2::new(x as f32, y as f32)
                 };
-                let paths = Paths::of(ObjectKind::Tunnel, &placement).unwrap();
+                let paths = Paths::of(ObjectKind::Tunnel, &placement, 1).unwrap();
                 assert_eq!(paths.outward, facing(SideLetter::A), "{rotation:?} {flip_h}");
-                for (spot, towards) in [(paths.exit, SideLetter::B), (paths.entry, SideLetter::D)] {
-                    let from_centre = spot - centre;
-                    assert_eq!(from_centre.dot(paths.outward), 128.0, "on Side A's line");
-                    assert_eq!(
-                        from_centre.dot(facing(towards)),
-                        PATH_OFFSET_SU,
-                        "{rotation:?} {flip_h}"
-                    );
+                for (tier, width) in [(1, WIDTH_TIER_1_SU), (2, WIDTH_TIER_2_SU)] {
+                    let paths = Paths::of(ObjectKind::Tunnel, &placement, tier).unwrap();
+                    for (spot, towards) in [(paths.exit, SideLetter::B), (paths.entry, SideLetter::D)] {
+                        let from_centre = spot - centre;
+                        assert_eq!(from_centre.dot(paths.outward), 128.0, "on Side A's line");
+                        assert_eq!(
+                            from_centre.dot(facing(towards)),
+                            width / 2.0,
+                            "{rotation:?} {flip_h} Tier {tier}"
+                        );
+                    }
                 }
                 for (door, towards) in [(paths.air_exit, SideLetter::B), (paths.air_entry, SideLetter::D)] {
                     assert_eq!(door - centre, facing(towards) * DOOR_OFFSET_SU, "{rotation:?} {flip_h}");
@@ -270,6 +302,6 @@ mod tests {
         }
         // Nothing but a Tunnel has the two paths.
         let hideout = Placement::new(TilePos::new(0, 0), ObjectKind::Hideout.def().footprint);
-        assert_eq!(Paths::of(ObjectKind::Hideout, &hideout), None);
+        assert_eq!(Paths::of(ObjectKind::Hideout, &hideout, 1), None);
     }
 }

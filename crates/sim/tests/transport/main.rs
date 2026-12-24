@@ -231,7 +231,7 @@ const CHAMBER_AT: TilePos = TilePos::new(10, 8);
 const BANK: u32 = 10_000;
 
 /// [`field`] with player 1's Tunnel ([`T1`]), unturned, on tiles (12, 10) to (15, 13), x 768..1024 and y 640..896 (Side
-/// A faces north, its entry path's spot at (866, 640) and its exit path's at (926, 640)), its `structures`, finished,
+/// A faces north, its entry path's spot at (848, 640) and its exit path's at (944, 640)), its `structures`, finished,
 /// from id 2 in their order, then player 1's Transport at (600, 300), facing east, and `guards` of player 1's Guards in
 /// a column west of it, the k-th (from 0) at (400, 220 + 60 k). Started with auto-targeting off, [`BANK`] Space
 /// Crystals for player 1 and the Tunnel set to `tier` in tick 1 (a debug command stands for its upgrades), which has

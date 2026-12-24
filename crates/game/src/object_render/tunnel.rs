@@ -50,12 +50,12 @@ impl TunnelLook {
 /// The view directions `sc_sim::sides` lists its letters in: north (+y in the view's world space), east, south, west.
 const FACING: [Vec2; 4] = [Vec2::Y, Vec2::X, Vec2::NEG_Y, Vec2::NEG_X];
 
-/// Side A's paths: how far in they reach from the edge, and how wide they are at Tier 1 and from Tier 2
-/// on, space units. Their middles are the sim's spots (`sc_sim::network::Paths`: where units go in and
-/// come out), `tuning::tunnel::Tunnel::path_offset_su` either side of the side's middle.
+/// Side A's paths: how far in they reach from the edge, space units. Each is drawn at the sim's width for the
+/// Tunnel's tier (`sc_sim::network::path_width`), from the side's middle towards its corner, so that its middle is the
+/// sim's spot (`sc_sim::network::Paths`: where units go in and come out).
 const PATH_LENGTH_SU: f32 = 58.0;
-const TRAIL_SU: f32 = 12.0;
-const PAVED_SU: f32 = 24.0;
+/// The paved edge's width either side of a paved path's surface, space units.
+const PAVED_EDGE_SU: f32 = 2.0;
 const TRAIL: Color = Color::srgb(0.42, 0.31, 0.19);
 const PAVED: Color = Color::srgb(0.66, 0.66, 0.63);
 const PAVED_EDGE: Color = Color::srgb(0.22, 0.22, 0.22);
@@ -112,17 +112,18 @@ fn along(look: TunnelLook, letter: SideLetter, n: Vec2) -> Vec2 {
 /// towards `halves`: the directions the crystal hatch (the exit's) and the Supplies hatch (the entry's) face.
 fn paths(mesh: &mut ColorMesh, n: Vec2, reach: f32, halves: [Vec2; 2], tier: u8) {
     for towards in halves {
-        let at = towards * sc_sim::rules().tuning.tunnel.path_offset_su;
+        let width = sc_sim::network::path_width(tier);
+        let at = towards * (width / 2.0);
         let (inner, outer) = (at + n * (reach - PATH_LENGTH_SU), at + n * reach);
         if tier >= 2 {
-            mesh.segment(inner, outer, PAVED_SU + 4.0, LOOK_Z, PAVED_EDGE);
-            mesh.segment(inner, outer, PAVED_SU, LOOK_Z + 0.001, PAVED);
+            mesh.segment(inner, outer, width, LOOK_Z, PAVED_EDGE);
+            mesh.segment(inner, outer, width - 2.0 * PAVED_EDGE_SU, LOOK_Z + 0.001, PAVED);
         } else {
             // Shaggy: pieces of uneven width.
             let pieces = 6;
             for i in 0..pieces {
                 let (a, b) = (i as f32 / pieces as f32, (i + 1) as f32 / pieces as f32);
-                let width = if i % 2 == 0 { TRAIL_SU } else { TRAIL_SU * 0.6 };
+                let width = if i % 2 == 0 { width } else { width * 0.6 };
                 mesh.segment(inner.lerp(outer, a), inner.lerp(outer, b), width, LOOK_Z, TRAIL);
             }
         }
@@ -220,7 +221,7 @@ mod tests {
             assert!(any(&|p| p.x > 80.0 && on_square(p)), "B's hatch, Tier {tier}");
             assert!(any(&|p| p.x < -80.0 && on_square(p)), "D's hatch, Tier {tier}");
             assert!(
-                !any(&|p| p.x.abs() > 80.0 && p.y > -10.0),
+                !any(&|p| p.x.abs() > 100.0 && p.y > -10.0),
                 "no hatch on the half nearer A, Tier {tier}"
             );
             assert!(!any(&|p| p.y < -80.0), "nothing on C, Tier {tier}");
@@ -228,7 +229,7 @@ mod tests {
                 any(&|p| p.y > 100.0 && p.x > 0.0) && any(&|p| p.y > 100.0 && p.x < 0.0),
                 "A's two paths"
             );
-            assert!(!any(&|p| p.y > 100.0 && p.x.abs() > 60.0), "A's paths only");
+            assert!(!any(&|p| p.y > 100.0 && p.x.abs() > 100.0), "A's paths only");
         }
         // Across the middle, between the paths' inner ends and the hatches.
         let door = |p: &Vec2| p.y.abs() <= 24.5 && (27.5..=76.5).contains(&p.x.abs());
@@ -251,7 +252,7 @@ mod tests {
         let radius = sc_sim::rules().tuning.tunnel.air_door_radius_su;
         for rotation in [Rotation::R0, Rotation::R90, Rotation::R180, Rotation::R270] {
             let placement = placed(rotation);
-            let paths = Paths::of(ObjectKind::Tunnel, &placement).unwrap();
+            let paths = Paths::of(ObjectKind::Tunnel, &placement, 3).unwrap();
             let view = |p: Vec2| {
                 let from_centre = p - placement.center();
                 Vec2::new(from_centre.x, -from_centre.y)

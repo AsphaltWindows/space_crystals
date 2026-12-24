@@ -149,7 +149,7 @@ fn only_a_tier_2_tunnel_lets_a_bike_out() {
 #[test]
 fn five_bikes_trained_with_a_surface_rally_come_out_one_by_one() {
     let mut t = assembly();
-    let to = Vec2::new(926.0, 160.0);
+    let to = Vec2::new(944.0, 160.0);
     let start = t.sim().tick() + 1;
     t.at(start, P1, rally(VA, Target::Point(to)));
     for _ in 0..5 {

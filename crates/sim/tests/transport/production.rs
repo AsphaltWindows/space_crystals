@@ -65,7 +65,7 @@ fn the_vehicle_assembly_trains_it_behind_a_forge_for_200_in_25_s() {
     let out = object(&t, trained);
     assert_eq!(out.kind, TRANSPORT);
     assert!(
-        out.pos.y < 640.0 && (out.pos.x - 926.0).abs() < 1.0,
+        out.pos.y < 640.0 && (out.pos.x - 944.0).abs() < 1.0,
         "out of Side A's exit path: {}",
         out.pos
     );
