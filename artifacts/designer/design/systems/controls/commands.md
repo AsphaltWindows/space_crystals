@@ -90,6 +90,8 @@ Order the unit to cease all current activity.
 
 ## Reverse
 Order the unit to reverse to a target location. Only available to bases with CanReverse = true (WheeledVehicle, TrackedVehicle, DrillUnit).
+- **Reversing is entirely a player action** (user, 2026-12-24; Q0336): a vehicle **never backs up by itself**, not even for a short manoeuvre in a tight spot; automatic driving only ever goes forwards.
+- **The Reverse order has its own pathfinding** (user, 2026-12-24; Q0336): it plans a path to the target location **driven backwards** the whole way, with the vehicle's own locomotion (its turning law or turning radius applied in reverse), rather than turning round and driving there forwards.
 
 ### Sets BaseCommandState:
 - CommandType = Reverse
