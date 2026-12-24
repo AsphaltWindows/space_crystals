@@ -22,11 +22,11 @@ Two parts (a turreted vehicle: 32 facings each):
 - An eight-wheeled armoured body of angular, bolted slab armour in dark gunmetal, with a sloped front plate and four wheels a side.
 - A broad player-colour sill along the lower edge of each side, over the wheels.
 - On the front plate: a row of red-and-white warning chevrons, white headlights low at the front corners, and amber running lights at all four corners.
-- On the rear deck: yellow-and-black hazard stripes, a small hatch and an antenna at the rear left (the concept's corner).
-- `turret_pivot` on the centre line where the turret sits, set forward of the middle as in the concept and views.
+- On the rear deck: yellow-and-black hazard stripes, a small hatch and an antenna at the vehicle's own rear right (the concept's corner, as the top, front and back views agree; corrected 2026-12-24, this brief said rear left).
+- `turret_pivot` on the centre line where the turret sits, behind the middle (x about −12) as TW1e3 and the top view show (corrected 2026-12-24, this brief said forward).
 
 **`turret`**
-- A slim closed turret with a sloped player-colour cheek on each side, holding four long, thin barrels in a 2×2 block in an armoured cradle, raised a little.
+- A slim closed turret with a sloped player-colour cheek on each side, holding four long, thin barrels in a 2×2 block in an armoured cradle, raised about 55° as TW1e3 shows (it fires only at aircraft; never pointing down the screen).
 - The muzzles are bright worn steel with flash hiders.
 - An ammunition drum with yellow bands on each side.
 - Origin at the pivot.
