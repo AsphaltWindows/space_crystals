@@ -282,3 +282,18 @@
 - Running: SY1 (the Bike's mortar back, the Raptor at air, two ranges, no Chemical Plant), M21-H (the Arena's Tunnel
   rules), FA1 → FA1b (FullArmor from the area). Briefed: LV1 and DR1 (after SY1), VS1a (after FA1b), VS1b.
 - Caches: TT's, ST1's, ST1b's, ST1c's, ST0's, RG's, AB1's and HQ's targets deleted; WD1's is the master seed.
+
+## 2026-12-24 (Director, to the afternoon)
+- Triaged 1003 to 1016. Q0338 (freeing a blocked turn) and Q0339 (a Reverse leg's push) filed and answered by 1003 and
+  1007 (vehicles scrape, never back up; on a Reverse leg the push against its travel is dropped). Q0337 answered by
+  1004/1005 (all as built). 0981 superseded by 1006. 1008, 1009 and 1011 to 1016 (the Laser Battery's numbers) go into
+  LB1.
+- 11:30: the system's low-memory stop killed every build, gate and watcher; every running agent handed back WIP. The
+  user chose one build at a time: `lane.sh` is one lock again.
+- Merged to master: DC1 (stale design references; the citation gate that finds sections cited nowhere, `c8524ecce`),
+  MV1 (every unit plans its way back, `b83dbfb8d`), TN1 (a Tunnel's paths as wide as its tier, `9e57a56b9`;
+  syndicate_vs_gdo now ends at 4:01.1) and WT1 (the Warden's rounded trapezoid, `31e8ee84e`; two lint fixes by the
+  Director). `holding::saves` ignored on master with its traced cause (two Recruits at the Armory's door): EN1.
+- Resumed RV1 (with the scrape rule of 1003 + 1007) and RI1 (round infantry, which also runs `holding::saves` once);
+  launched LB1 (Sonnet, the Laser Battery's numbers). Queued: SP1, TS1 (after RV1), EN1 (after RI1).
+- Caches: DC1's, MV1's and TN1's targets deleted; WT1's is the seed.

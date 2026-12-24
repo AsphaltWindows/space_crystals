@@ -717,7 +717,30 @@
 - **Two build lanes** (2026-12-24, the user: "resume anything that's not blocked"): `$S/tools/lane.sh <cmd>` runs a
   build in the first free lane (`build.lock`, else `build2.lock` while at least 8 GB is available), so two builds run
   at once. New briefs use `briefs/_header_para2.txt` (the lane) in place of `_header_para.txt` (one lock). The
-  Director's gates keep `flock $S/build.lock`. If the system stops a build for memory, go back to one lane.
+  Director's gates keep `flock $S/build.lock`. If the system stops a build for memory, go back to one lane. Back to one
+  lane since 2026-12-24 11:30 (below).
 - **Resuming stopped work that is far behind master**: round infantry's saved commit touched 96 files, 74 of them
   changed on master in the week since. Build it afresh on master with the old commit as prior art (`git show <sha> --
   <path>`), not as a rebase or a port.
+
+## Lessons from the memory stop and the merges of DC1, MV1, TN1 and WT1 (2026-12-24, afternoon)
+- **One build lane** (2026-12-24 11:30: the system's low-memory stop killed every build, gate and watcher; the user
+  chose "One at a time"): `$S/tools/lane.sh` is `exec flock "$S/build.lock" "$@"` (the two-lane version kept as
+  `tools/lane_two.sh.bak`), so the agents' builds and my gates take turns on one lock. Swap was full of stale pages,
+  about 3.8 GB of them the Art Director's previews in its scratchpad under the RAM-backed `/tmp`; the user was told,
+  since another session's scratchpad isn't mine to clear.
+- **A stopped agent's WIP hasn't run its checks**: WT1's clippy failed at the gate (`f32::atan2` is disallowed in
+  `crates/sim`, tests included: use `crate::math::atan2`; and an indexed loop). Expect lint fixes at integration; the
+  gate catches them.
+- **A golden's end tick after a merge**: set the scene constant past the end (say 20000) and run that golden alone:
+  the harness panics with "tick N: the game ended before its last tick", naming the new end. Set the constant to it,
+  its doc comment's m:ss.s at 32 ticks a second, and the end time in `docs/architecture/replays-and-golden-hashes.md`.
+- **Stacked merges**: two tasks to merge in turn are stacked (the second rebased onto the first), recorded again in
+  order and gated once on the second's tree; then both are rebased onto master's tip (patch ids checked) and master
+  fast-forwarded to the second's head. The fast-forward refuses when another session has committed meanwhile: rebase
+  again and merge.
+- **Resuming a stopped agent**: it isn't listed by `ListAgents`; its ID is in its worktree's name
+  (`.claude/worktrees/agent-<id>`, found by its WIP commit in `git worktree list`), and a SendMessage to that ID
+  resumes it.
+- **The spare build cache** is WT1's, `.claude/worktrees/agent-aef5dc22d6c87826e/target` (master `31e8ee84e`'s code,
+  gated there); LB1 was seeded from it. DC1's, MV1's and TN1's caches deleted 2026-12-24 13:20.
