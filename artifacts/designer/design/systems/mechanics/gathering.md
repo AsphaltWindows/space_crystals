@@ -6,7 +6,7 @@ Two archetypes collect resources. A gatherer's doc says which it uses, its param
 
 ## Archetype: Worker round trip
 A worker **picks up at X and delivers to Y**, repeating the trip: a Gather order sets the pick-up point; the drop-off is chosen by a rule (parameter).
-- **Parameters**: CarryCapacity; MiningDuration (and PickUpDuration where it picks up from a building); DropOffDuration; MiningReach and DropOffReach (8 su placeholder for every worker); **which drop-off** (e.g. an assigned one; the nearest to the worker when it finishes mining); **patch sharing** (shared, or one worker per patch); **collision while gathering** (normal, or gathering workers pass through each other); drop-off occupancy (e.g. one at a time at a hatch).
+- **Parameters**: CarryCapacity; MiningDuration (and PickUpDuration where it picks up from a building); DropOffDuration; MiningReach and DropOffReach (8 su placeholder by default; each worker's doc gives its own, e.g. the Agent's DropOffReach 9 su, Q0344, and the Recruit's 4 su); **which drop-off** (e.g. an assigned one; the nearest to the worker when it finishes mining); **patch sharing** (shared, or one worker per patch); **collision while gathering** (normal, or gathering workers pass through each other); drop-off occupancy (e.g. one at a time at a hatch).
 - **Job rules** (below) apply unless the worker's doc says otherwise.
 
 ## Job rules

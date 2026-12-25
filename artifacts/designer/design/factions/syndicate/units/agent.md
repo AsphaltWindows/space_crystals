@@ -67,7 +67,7 @@ Agents gather resources and deliver them to Tunnels. Crystal and Supply drop-off
 - DropOffDuration: 64 frames (4 seconds)
 - Drop-off side: Tunnel Side B
 - MiningReach: 8 space units — an Agent can mine once its Silhouette is within 8 su of the patch's edge (placeholder)
-- DropOffReach: 8 space units — within 8 su of the **crystal hatch** on Side B (placeholder)
+- DropOffReach: **9 space units** — within 9 su of the **crystal hatch** on Side B (user, 2026-12-25; Q0344 option B; was 8, placeholder). Why: a patch can stand **right against the hatch** (0 grid units), covering the hatch square's only outside face; the closest a round Agent (41 su across) can then stand is the corner between the Tunnel's wall and the patch, where its edge is 20.5 × (√2 − 1) ≈ **8.49 su** from the hatch, just beyond 8 su, so no Agent would ever deliver from that patch and they would jostle at the corner for good. A hatch built flush against a patch looks like the best spot to a player, so it must work; at 9 su a round Agent in either corner reaches.
 - Patch sharing: any number of Agents may mine the same Space Crystals patch at the same time (unlike Drones, see Colonists > Drone > Patch Occupancy). The only queue in an Agent's trip is at the Tunnel's Side B.
 
 Because a Tunnel's crystal side accepts one drop-off at a time, a Tunnel takes in at most 50 Space Crystals per 4 seconds = **12.5 Space Crystals per second**. Saturation by distance from Side B (Agent speed **3 grid units per second**, 192 su/s; recomputed 2026-12-23 at the user's request, was 1.5; trip = 4 s mining + 4 s drop-off + walking both ways; the walk is counted edge to edge, so real trips are a little shorter):
@@ -102,7 +102,7 @@ Rationale (user, 2026-11-26; replaces the 5 s mining rationale): the drop-off ti
 - PickUpDuration: 48 frames (3 seconds)
 - DropOffDuration: 48 frames (3 seconds)
 - Drop-off side: Tunnel Side D
-- PickUpReach: 8 space units from the Supply Delivery Station's edge; DropOffReach: 8 space units from the **Supplies hatch** on Side D (user, 2026-11-26; Q0082; placeholders, as for crystals)
+- PickUpReach: 8 space units from the Supply Delivery Station's edge; DropOffReach: **9 space units** from the **Supplies hatch** on Side D (user, 2026-11-26; Q0082; placeholders, as for crystals; DropOffReach raised 8 → 9 with the crystal hatch's, user, 2026-12-25, Q0344: the same corner case when a Supply Delivery Station stands flush against the Supplies hatch)
 - **Which Tunnel**: the nearest own operational Tunnel measured to its **crystal hatch**, the same measure as for crystals (user, 2026-11-26; Q0082), even though Supplies are delivered at Side D.
 
 (user, 2026-11-25; Q0067)

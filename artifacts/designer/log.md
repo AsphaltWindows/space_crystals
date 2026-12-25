@@ -3472,3 +3472,6 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 
 ## 2026-12-25T06:00Z — Q0343: wall push doesn't pull back (1050)
 - Q0343 (non-blocking): as built, the Laser Battery ends parallel ~75 su from the wall (started 64), not 40 su as 1049's example/Verification said. User chose **A** (accept; reword). units.md example corrected with "Nothing pulls it back". Change entry 1050.
+
+## 2026-12-25T06:20Z — Q0344: Agent DropOffReach 9 su (1051)
+- Q0344 (non-blocking): a patch flush against the crystal hatch left a round Agent 8.49 su from it, beyond DropOffReach 8 — no delivery ever. Recommended B; user: "let's change it to 9". Agent DropOffReach 8 → 9 su at both the crystal and the Supplies hatch (designer reading: same corner with a flush Supply Delivery Station). agent.md, gathering.md (reach defaults per worker). Change entry 1051.

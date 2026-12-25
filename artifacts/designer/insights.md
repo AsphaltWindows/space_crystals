@@ -28,8 +28,7 @@
 
 ## Open Director Questions
 
-- **Q0344** (non-blocking): patch flush against a Tunnel's crystal hatch: a round Agent's edge is 8.49 su from the hatch, beyond DropOffReach 8, so it never delivers. Options A accept / B Agent DropOffReach 9 / C reach from the hatch square's whole outline.
-- (Q0342 answered 1049; Q0343 answered 1050.)
+- None open (Q0342 answered 1049; Q0343 answered 1050; Q0344 answered 1051).
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
