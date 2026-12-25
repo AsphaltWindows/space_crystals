@@ -761,7 +761,11 @@
   `cargo nextest run --workspace` 4.7 min (2022 s of test CPU on 8 cores, Blender often holding 3; 27 tests over 10 s
   are 40% of it, the slowest the jam test 110 s and the 200-unit soak 86 s). Our crates at opt-level 3
   (`CARGO_PROFILE_DEV_OPT_LEVEL=3`, a separate target dir): tests 3.6 min (1571 s CPU), the same 34 s rebuild, but a
-  first build of 23 min; not adopted yet (every cache goes cold at the switch: do it between tasks, with the user).
+  first build of 23 min. **Adopted** 2026-12-25 (the user: yes; `8e5d4d046`): `[profile.dev] opt-level = 3`. The
+  switch rebuilds **every** crate, the dependencies included, though their settings didn't change (measured 33 min,
+  227 crates, in RI1's warm worktree): a cache built before it is worth nothing after. So seed every agent and every
+  gate from an opt-3 cache (the first was RI1's, `.claude/worktrees/agent-a573bbf96fd6b7c83/target`, master
+  `8e5d4d046`), and replace a worktree's own older target with a copy of it before its gate.
 - **cargo-nextest 0.9.154 is installed** (the user, 2026-12-24 22:00). `checks.sh` runs the tests under it, plus
   `cargo test --workspace --doc` (nextest skips doctests) and the seed sweep as `--run-ignored only -E
   'test(seed_sweep)'`; the old script is `checks_cargo_test.sh.bak`. Its log: `== test` lists `FAIL [` lines and the
