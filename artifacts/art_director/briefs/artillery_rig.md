@@ -33,7 +33,8 @@
 ## Size and footprint
 - **Silhouette**: 184 × 120 su, a rectangle, packed and deployed alike. The legs don't make the footprint bigger (the design).
   - Drawn inside it, apart from thin parts up to 8 su over (contract, the drawn-size rule).
-  - The deployed barrel overhangs the silhouette, as every gun does. Its reach is the block-out's: muzzle at (161.4, 0, 197.4) at yaw 0.
+  - The deployed barrel's reach is the block-out's, with the muzzle at (161.4, 0, 197.4) at yaw 0. In plan that is about 69 su past the Silhouette, more than Drawn Size's 8 su for thin parts (`core/art_direction.md > Drawn Size`).
+  - Question A0007 asks the Designer whether raised barrels are exempt. Until it is answered, the model keeps the approved barrel, built so its length is one parameter.
 - **Treads**: 30 su wide each, at the body's edges (TrackWidth 90).
 - **Height**:
   - packed 62.8 su;
