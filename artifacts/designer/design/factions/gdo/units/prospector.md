@@ -18,6 +18,7 @@ GDO expansion vehicle produced at the Factory once the player owns Advanced Mech
 ## Deploy into Outpost (ability)
 - Can deploy on **any Buildable terrain** (not limited to the existing GDO build area). Placement follows the Worker-Built Structures rules (core/entities.md > Placement Validation > Worker-Built Structures): the order can target a location, the Prospector drives there, and placement is validated on arrival.
 - Deploying is **permanent** — an Outpost cannot pack back up into a Prospector.
+- **Facing** (user, 2026-12-25; A0008 option a, the Art Director's recommendation): the Outpost has **four orientations** (factions/gdo/structures/outpost.md: SymmetryType ABAC, the cab end is Side B). The player **rotates the placement ghost** as for any building. The Prospector drives to the location, **turns in place to face the chosen direction** (its cab towards the Outpost's Side B), then deploys (the shell opens). The turn comes before deploying starts (designer reading), so the 5 s deploy, and the freeing of its Unit Control, begin once it faces the right way. Orientation is look only: the Outpost has no entrance and produces nothing.
 
 ## Research upgrades
 (user, 2026-12-13) Advanced Mechanics: **Vehicle Plating**. Lines: factions/gdo/structures/arsenal.md, advanced_mechanics.md, career_campus.md > Research. Per-level bonuses: Upgrades per level, in the stats (core/tech_and_research.md > Upgrade stats).
