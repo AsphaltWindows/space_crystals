@@ -3510,3 +3510,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T11:55Z — Q0347: click on a raised barrel picks its vehicle only where no Silhouette is under the cursor (user C; fallback A if too costly) (1083).
 - 2026-12-25T12:05Z — Hand of Heaven 128 × 80, treads 16, TW 64, spin ~172°/s (user) (1084).
 - 2026-12-25T12:10Z — Hand of Heaven PointArmor 2 → 0 (user) (1085).
+- 2026-12-25T12:20Z — Hand of Heaven MaxHP 200 → 240 (user) (1086).
