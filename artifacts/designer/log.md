@@ -3500,3 +3500,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T09:35Z — Transport sight 5, Tunnel Space 3, capacity 4 kept (user) (1074).
 - 2026-12-25T09:45Z — Transport 200 SC kept, build 25 → 20 s (user); vehicle_assembly.md updated (1075).
 - 2026-12-25T09:50Z — W: Reverse added to the Prospector's and the Transport's (above ground only) panels (designer recommendation, user accepted) (1076).
+- 2026-12-25T10:20Z — A0007: raised barrels (>~30°) exempt from the 8 su overhang (user a); drawn over ground units/buildings they pass above; crossing barrels: either in front but consistent, no flicker (1077).
