@@ -3534,3 +3534,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T17:35Z — Demolisher 128 × 80 (user; Laser Battery's size) (1108); Bunker band now ~0 head-on: to raise.
 - 2026-12-25T17:40Z — Demolisher treads 12 (user), TW 68, spin ~160°/s (1109).
 - 2026-12-25T17:50Z — Demolisher accel 160 (1.0 s), decel 320 (0.5 s) (user), reverse 160 default (1110).
+- 2026-12-25T18:05Z — Demolisher Range 8 → 9 (user: make up for its size); band 64 su head-on vs range-8 garrisons; Q0346 answered C (no stop-at-edge rule) (1111). Sight 8 < range 9: to raise.

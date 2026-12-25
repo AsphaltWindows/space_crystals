@@ -28,8 +28,6 @@
 
 ## Open Director Questions
 
-- (Demolisher pass: recompute the Bunker "8 against 8" margin under 1105's along-the-line range.)
-- **Q0346** (non-blocking; **deferred to the Demolisher pass**, user 2026-12-25): Demolisher at 160 coasts ~50 su into Range before stopping, inside a Rocketman Bunker's reach (band ~24 su). A stop at range edge for a still target (designer's rec.) / B accept, micro / C wider range margin. Its decel is still the old placeholder (256 su/s²).
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
