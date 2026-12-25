@@ -3545,3 +3545,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T19:50Z — Demolisher ramp no cap (user) (1119).
 - 2026-12-25T20:20Z — Transporter requires Relay Array + Fusion Core (user); Demolisher beacon 4 kept (1120). Pending: Shield Battery cabin must turn to face to cast (user) — turn rate asked.
 - 2026-12-25T20:40Z — Shield Battery cabin is its cast source: turns 180°/s to face target before Overcharge/Stasis Shield (user; briefly 120); general: cast sources may have a turn rate (1121).
+- 2026-12-25T21:00Z — Colonists building resource types (user): refineries/Egress/Robo/Bio SC; Heavy +Alloys, Star +Essence, Exophysics/Structural +Alloys, Relay/Fusion +Essence, Nav Spire +Alloys+Flux, Psionic Amp +Essence+Flux; amounts TBD (1122).

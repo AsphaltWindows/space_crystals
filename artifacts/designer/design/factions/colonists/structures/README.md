@@ -93,6 +93,7 @@ Bio Portal → Heavy Portal → Star Portal is a multi-stage construction: one b
 - **Destroyed during the upgrade**: the upgrade is lost with it, no refund (designer reading, as any building destroyed mid-work).
 - **Several portals selected** (designer reading, systems/controls/selection.md > No smart-casting): V goes to every selected portal that can upgrade (those with a queue are skipped); with resources for fewer, as many as possible upgrade, as in group production.
 - **Placeholders** (designer, 2026-12-07, Q0230/Q0231, user's standing permission): **Bio → Heavy: 150 Space Crystals, 480 frames (30 s)**; **Heavy → Star: 200 Space Crystals, 640 frames (40 s)**.
+- **Resource types** (user, 2026-12-25): **Bio → Heavy: Space Crystals + Alloys**; **Heavy → Star: Space Crystals + Essence** (amounts to set; the Space Crystals figures above are the old placeholders).
 
 ### The Robo Portal Is Standalone
 
