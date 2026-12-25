@@ -3521,3 +3521,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T14:05Z — Blight poison 3 HP/s → 3 HP every 0.75 s (4/s) (user) (1094).
 - 2026-12-25T14:10Z — Blight patch radius kept at 96 su, own size (user) (1095).
 - 2026-12-25T14:15Z — Blight partial last tick (user A): damage exactly proportional to Blight carried (1096).
+- 2026-12-25T14:30Z — Hand of Heaven sight 7, cost 3 Recruits + 150 SC 30 s, Blight lifetime 12 s, +1 armour upgrade kept (user) (1097). Turret: faster than hull (180 or 240 offered).
