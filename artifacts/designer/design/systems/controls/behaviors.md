@@ -22,6 +22,7 @@ The algorithm the unit's turret executes based on its TurretCommandState. When t
 ## TurretAutonomousScanning
 When the turret has no locked target (TurretCommandState.LockedTarget = None), it autonomously selects the best available target from ValidTarget enemies within weapon range and turret arc, **beyond MinRange**.
 - **Within the arc** (user, 2026-12-15; Q0279): **one rule everywhere**: a target is within the arc when **any part** of its shape is, as for an attack (systems/controls/command_behaviors.md > AttackingObject > Algorithm, step 2).
+- **In range along the line to its centre** (user, 2026-12-25): a target is picked only if the line from the unit's centre to the target's centre meets the target's shape within Range and beyond MinRange (systems/combat.md > Range Measurement, Firing: range along the line of fire).
 - **Inside MinRange is ignored** (user, 2026-12-15; Q0279): an enemy within the arc but **inside the weapon's MinRange** is never picked (Targets inside MinRange, below).
 
 ### Target Selection Priority:
