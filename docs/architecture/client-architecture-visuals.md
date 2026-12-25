@@ -55,8 +55,12 @@ these.
   continues flat. The input layer's `Pointer::ground` is the cursor's ground point (`camera::cursor_to_ground`):
   hover, clicks, the editor's brush, ghosts, markers and object picking all use it.
 - **Draw order** follows StarCraft 1. The layers (`coords::DrawLayer`) are terrain < ground decals < ground objects
-  < unit decals < ground units < air < overlays, each with its own z band. Within a layer, z grows with **ground** y,
-  so southern objects draw in front. Each sprite is anchored at its ground position, the sim `pos`, and that point
+  < unit decals < ground units < air < overlays, each with its own z band. Two layers hold parts of sprite-drawn
+  units that a drawing layer takes out of their visual's depth, ranked rather than y-sorted (`DrawLayer::ranked_z`;
+  `docs/architecture/art-pipeline.md > In the client`): the ground parts over the shadows and under the ground
+  objects, the raised parts over the ground units and under the shroud's clouds and the air units. Within a layer, z
+  grows with **ground** y, so southern objects draw in front. Each sprite is anchored at its ground position, the sim
+  `pos`, and that point
   drives its y-sort; it is drawn at its height (`ground_translation`; a tile-based object at its footprint's mean
   corner height, `footprint_height`). The tile-based objects (structures, map resources, the records of remembered
   ones) are ground objects, sorted among themselves (a plate over its patch: `structures::BASE_Z`); units are drawn

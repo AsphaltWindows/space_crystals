@@ -168,6 +168,9 @@ pub enum DrawLayer {
     /// The sprites' ground shadows (`crate::sprites`): over the terrain and its decals, under every object. Flat, they
     /// all lie at the layer's base z ([`DrawLayer::base_z`]), not y-sorted.
     Shadows,
+    /// The parts of ground units drawn on the ground (`crate::sprites::Layer::Ground`, a lowered ramp): over the
+    /// shadows, under every object. Ranked, not y-sorted by [`DrawLayer::z_at`] ([`DrawLayer::ranked_z`]).
+    GroundParts,
     /// The tile-based objects, structures and map resources (live, and the records of the remembered ones), and the
     /// selection frames inside their footprints.
     GroundObjects,
@@ -175,6 +178,10 @@ pub enum DrawLayer {
     UnitDecals,
     /// Ground units.
     GroundUnits,
+    /// The raised parts of ground units (`crate::sprites::Layer::Raised`, a barrel raised high): over every ground
+    /// unit and structure, under the shroud's clouds, the smoke and the air units. Ranked, as
+    /// [`DrawLayer::GroundParts`].
+    RaisedParts,
     Air,
     Overlays,
 }
@@ -197,9 +204,12 @@ impl DrawLayer {
             DrawLayer::GroundDecals => 1.0,
             // Above the decals' band, whose depths reach 65.5 z (`Z_PER_SU`).
             DrawLayer::Shadows => 1.7,
+            DrawLayer::GroundParts => 1.75,
             DrawLayer::GroundObjects => 2.0,
             DrawLayer::UnitDecals => 3.0,
             DrawLayer::GroundUnits => 4.0,
+            // Above the ground units' band, whose depths reach 65.5 z.
+            DrawLayer::RaisedParts => 4.66,
             DrawLayer::Air => 5.0,
             DrawLayer::Overlays => 6.0,
         };
@@ -210,7 +220,21 @@ impl DrawLayer {
     pub fn z_at(self, ground_y: f32) -> f32 {
         self.base_z() + depth_offset(ground_y)
     }
+
+    /// The z of the part ranked `rank` (from 0, back to front) in a ranked layer: the parts of ground units in a
+    /// drawing layer, too few for a band of ground y that would fit between their neighbours. A rank's step stays
+    /// far above `f32`'s precision at these depths, so equal ground ys broken by id keep their order. Ranks past
+    /// [`RANKS`] share the last one's z.
+    pub fn ranked_z(self, rank: usize) -> f32 {
+        self.base_z() + (rank.min(RANKS - 1) + 1) as f32 * RANK_Z
+    }
 }
+
+/// The z between two ranks in a ranked layer ([`DrawLayer::ranked_z`]).
+const RANK_Z: f32 = 0.001;
+/// How many ranks a ranked layer holds: [`DrawLayer::RaisedParts`]' stay under the shroud's clouds, 20 z under the
+/// air units' band (`crate::shroud_view`).
+pub const RANKS: usize = 12_000;
 
 /// The z of an air unit on the southernmost ground y of the largest map.
 #[cfg(test)]
@@ -250,6 +274,23 @@ mod tests {
             ",
         )
         .unwrap()
+    }
+
+    /// The ranked layers fit between their neighbours on the largest map: the raised parts over every ground unit
+    /// (a turret's step above its hull included) and under the shroud's clouds, the ground parts over the shadows and
+    /// under the structures; their last ranks still apart in `f32`.
+    #[test]
+    fn the_ranked_layers_fit_between_their_neighbours() {
+        let south = sc_sim::map::MAX_MAP_SIDE as f32 * SU_PER_GU;
+        let raised = DrawLayer::RaisedParts;
+        assert!(raised.ranked_z(0) > DrawLayer::GroundUnits.z_at(south) + 0.01);
+        assert!(raised.ranked_z(RANKS) < DrawLayer::Air.base_z() - 20.0);
+        assert!(raised.ranked_z(RANKS - 2) < raised.ranked_z(RANKS - 1));
+        let ground = DrawLayer::GroundParts;
+        assert!(ground.ranked_z(0) > DrawLayer::Shadows.base_z());
+        assert!(ground.ranked_z(RANKS) < DrawLayer::GroundObjects.base_z());
+        assert!(ground.ranked_z(RANKS - 2) < ground.ranked_z(RANKS - 1));
+        assert_eq!(raised.ranked_z(RANKS + 5), raised.ranked_z(RANKS - 1));
     }
 
     #[test]

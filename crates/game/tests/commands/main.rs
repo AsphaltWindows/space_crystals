@@ -114,6 +114,7 @@ mod production_field;
 mod psion_ui;
 mod queued_casts;
 mod radar_station;
+mod raised_barrel;
 mod rally;
 mod recruit_ui;
 mod recruitment_areas;

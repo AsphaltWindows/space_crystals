@@ -36,7 +36,9 @@ prints `render.py: error: <what is wrong>` and Blender exits 1; any other error 
 missing stage or one with a missing or invalid value, or an engine other than `CYCLES`; an `asset.toml` with a
 `contract` other than 1, an unknown `class`, a building without a known `symmetry` (or a `symmetry` on a non-building),
 no `idle` animation, a bad frame range, a `clock` other than `"time"` or `"stride"`, `clock = "stride"` on anything
-but an infantry's `move` or with `loop = false`, or not exactly one model file; a model leaving no object named
+but an infantry's `move` or with `loop = false`, a `[layers.<part>]` table naming a part not in `parts`, a layer
+other than `raised` or `ground`, an animation not in `[animations]` or another key, or not exactly one model
+file; a model leaving no object named
 `Asset`; a listed part that is not a child of `Asset`; a `turret` part without an empty `turret_pivot` under another
 part; a part with no geometry; and a part whose render reaches its canvas's edge.
 
@@ -89,6 +91,9 @@ A part's entry:
 | `orientations` | [int; 8] | Buildings' parts but a `turret` only: the row of each of the sim's eight orientations, in `Orientation::ALL`'s order. |
 | `animations` | array | Per animation, in `asset.toml`'s order: `name`; `column`, its first column; `frames`, its column count; `fps`; `loop` (bool); `clock`, `"time"` (played at `fps`) or `"stride"` (an infantry's `move` only, always looping: the client picks the frame from the unit's stride phase, `artifacts/director/art/contract.md > The model's names`). |
 | `points` | object | Per point (an empty under the part whose name doesn't begin with `_`), by name: `[row][column] → [dx, dy, h]`. `dx`, `dy`: the offset of the point's ground position (straight below it) from the anchor, native px, right and down. `h`: its height as screen lift, native px. Rounded to 3 places. `{}` when the part has none. |
+
+An animation's entry also holds `layer`, `"raised"` or `"ground"`, when `asset.toml`'s `[layers.<part>]` draws the
+part in that drawing layer in that animation (`artifacts/director/art/contract.md > The model's names`).
 
 The client draws a turret's anchor at its hull's anchor plus the hull's `turret_pivot` `(dx, dy)` for the hull's row
 and column, and a muzzle flash at the muzzle's `(dx, dy − h)` from the turret's anchor
@@ -191,13 +196,15 @@ The test assets' models document the sizes and positions the tests rely on.
 - **The folder**: at startup the client reads `crates/game/assets/sprites/` (Bevy's asset folder), or the folder
   `--sprites <dir>` gives: a subfolder per kind, named in snake case (`raptor`), with its `sprite.json` and sheets. A
   kind keeps its placeholder shape when its folder has no `sprite.json`, or one it can't draw (another contract
-  version, a missing sheet or a sheet of another size, parts other than a `body` or a `hull` and its `turret`, a
+  version, a missing sheet or a sheet of another size, parts other than a `body` or a `hull` and its `turret` besides
+  parts in a drawing layer, a
   `clock` other than `"time"` or `"stride"`, a walk on the stride's clock that doesn't fit the kind's stride: below),
   which a warning names. The tests' folder is `crates/game/tests/fixtures/sprites/`, each kind at 4 facings at 64 px:
   the tool's `test_tank` rendered as a Raptor, and a Rifle Legionnaire rendered from
   `crates/game/tests/fixtures/sprite_sources/rifle_legionnaire/` (the tool's `test_figure`, its `move` 4 frames on
   the stride's clock); `crates/game/tests/fixtures/sprites_refused/` holds that walker with a `move` of 3 frames, which
-  the client refuses.
+  the client refuses; `crates/game/tests/fixtures/layers/` holds the tool's `test_rig` rendered as a Twister (its
+  turret raised in `idle`) and `test_transport` as a Subterranean Transport (its `ramp` on the ground).
 - **Which objects**: a ground unit of a kind with sprites, above ground (not burrowed nor lowered); structures, sites
   and aircraft keep their shapes. Its visual has no shape of its own and stays unturned; each part, and each part's
   shadow, is a child quad showing one cell (`SpritePart`), with no placeholder barrel and no facing tick.
@@ -209,6 +216,16 @@ The test assets' models document the sizes and positions the tests rely on.
   half a facing (`turret_row`; `artifacts/director/art/contract.md > Parts, facings and orientations`).
 - **The anchors**: a part's quad has its anchor at the visual's origin, a turret's at its hull's `turret_pivot`
   `(dx, dy)` for the hull's row and column, in screen axes; the turret just above its hull.
+- **Drawing layers** (`layer` in an animation's entry; `artifacts/director/art/contract.md > The model's names`):
+  while its animation names one, a part leaves its visual's depth for a layer of its own (`coords::DrawLayer`):
+  `raised` over every ground unit and structure and under the shroud's clouds, the smoke and the air units
+  (`RaisedParts`), `ground` over the shadows and under every object (`GroundParts`). Each frame the parts of each
+  layer are ranked back to front by their units' ground y, a tie by the unit's id, then by part (`draw::ranked`), and
+  stand at their rank's z (`DrawLayer::ranked_z`, 0.001 z apart): the order of two parts on one ground y never
+  depends on the camera or on their turrets, and the step stays far above `f32`'s precision on any map. Their
+  shadows stay in the shadows' layer. A raised part's pixels outside every drawn box pick its unit on a click
+  (`RaisedReaches`, below `selection::Selectables::at`); the client keeps the opacity of its colour sheet
+  (`Opacity`) for that. A shot still leaves the muzzle as drawn (`muzzle_offset`).
 - **The animations' clock** (each animation's `clock`, `sprite.json` above): on the time clock, the sim's ticks plus
   the render alpha, in seconds, so that a pause holds them and a fast replay speeds them; a moving unit plays `move`
   where its part has one, else `idle`. A looping animation starts at the unit's own phase (`phase_of`, from its id),

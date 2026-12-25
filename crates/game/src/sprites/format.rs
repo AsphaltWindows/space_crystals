@@ -63,6 +63,21 @@ pub struct Animation {
     /// What runs it; the sim's time when the file doesn't say.
     #[serde(default)]
     pub clock: Clock,
+    /// The drawing layer the part is drawn in while it plays; the plain order when the file doesn't say
+    /// (`artifacts/director/art/contract.md > The model's names`).
+    #[serde(default)]
+    pub layer: Option<Layer>,
+}
+
+/// A part's drawing layer while an animation plays (`core/art_direction.md > Drawn Size`); a file naming any other is
+/// refused.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[serde(rename_all = "lowercase")]
+pub enum Layer {
+    /// On the ground: under every ground unit and building, over the terrain and the shadows.
+    Ground,
+    /// Raised: over every ground unit and building, under the air units.
+    Raised,
 }
 
 /// What runs an animation (`docs/architecture/art-pipeline.md > sprite.json`); a file naming any other is refused.
@@ -209,6 +224,7 @@ mod tests {
             fps: 8.0,
             looping,
             clock: Clock::Time,
+            layer: None,
         }
     }
 

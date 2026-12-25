@@ -8,6 +8,7 @@
 
 mod interpolation;
 mod kinds;
+mod layers;
 mod map;
 mod objects;
 mod sprites;

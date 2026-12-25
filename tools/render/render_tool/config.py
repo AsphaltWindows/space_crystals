@@ -14,6 +14,7 @@ CLOCKS = ('time', 'stride')    # `artifacts/director/art/contract.md > Parts, fa
 STRIDE_CLASS, STRIDE_ANIMATION = 'infantry', 'move'
 HULL, TURRET = 'hull', 'turret'
 TURRET_CASTER = 'turret_caster'    # the turret's optional mesh that shades the hull, in place of the turret
+LAYERS = ('raised', 'ground')      # `artifacts/director/art/contract.md > asset.toml`: a part's drawing layer
 
 
 class ToolError(Exception):
@@ -83,7 +84,7 @@ def load_stage(path):
 def load_asset(asset_dir):
     """The asset's `asset.toml`, checked, with its model file: a dict with `contract`, `class`, `parts`,
     `symmetry` (buildings) or None, `turret_holdout` (true or false), `animations` (a list of dicts: name, first,
-    last, fps, loop, clock) and `model` (the path of `model.py` or `model.blend`)."""
+    last, fps, loop, clock), `layers` (`load_layers`) and `model` (the path of `model.py` or `model.blend`)."""
     path = os.path.join(asset_dir, 'asset.toml')
     t = _load(path, 'asset.toml')
     contract = t.get('contract')
@@ -138,8 +139,40 @@ def load_asset(asset_dir):
     models = [m for m in ('model.py', 'model.blend') if os.path.isfile(os.path.join(asset_dir, m))]
     if len(models) != 1:
         raise ToolError(f'{asset_dir}: needs exactly one of model.py and model.blend (found {models or "none"})')
+    layers = load_layers(t.get('layers', {}), parts, [a['name'] for a in animations], path)
     return {'contract': contract, 'class': cls, 'parts': parts, 'symmetry': symmetry,
-            'turret_holdout': turret_holdout, 'animations': animations, 'model': os.path.join(asset_dir, models[0])}
+            'turret_holdout': turret_holdout, 'animations': animations, 'layers': layers,
+            'model': os.path.join(asset_dir, models[0])}
+
+
+def load_layers(table, parts, animations, path):
+    """The `[layers.<part>]` tables, checked: `{part: (layer, animations)}`, the animations those in which the part
+    is drawn in its layer, all of them unless the table names some. A part not in it keeps the plain order."""
+    if not isinstance(table, dict):
+        raise ToolError(f'{path}: `layers` must be a table of parts')
+    out = {}
+    for name, t in table.items():
+        where = f'{path} [layers.{name}]'
+        if name not in parts:
+            raise ToolError(f'{where}: no part {name!r} in `parts`')
+        if not isinstance(t, dict):
+            raise ToolError(f'{where}: must be a table')
+        unknown = sorted(set(t) - {'layer', 'animations'})
+        if unknown:
+            raise ToolError(f'{where}: unknown key {unknown[0]!r} (`layer`, `animations`)')
+        layer = t.get('layer')
+        if layer not in LAYERS:
+            raise ToolError(f'{where}: unknown layer {layer!r} (one of {", ".join(LAYERS)})')
+        named = t.get('animations', animations)
+        if not isinstance(named, list) or not named or not all(isinstance(a, str) for a in named):
+            raise ToolError(f'{where}: `animations` must be a non-empty list of animation names')
+        for a in named:
+            if a not in animations:
+                raise ToolError(f'{where}: unknown animation {a!r} (not in `[animations]`)')
+        if len(set(named)) != len(named):
+            raise ToolError(f'{where}: an animation is named twice')
+        out[name] = (layer, [a for a in animations if a in named])
+    return out
 
 
 def casters(part, parts):

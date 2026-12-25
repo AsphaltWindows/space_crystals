@@ -1,0 +1,252 @@
+{
+ "contract": 1,
+ "kind": "twister",
+ "class": "vehicle",
+ "blender": "5.3.1",
+ "stage": {
+  "phi_deg": 53.130102,
+  "engine": "CYCLES",
+  "samples": 8,
+  "sun": {
+   "azimuth_deg": 215.0,
+   "elevation_deg": 55.0,
+   "energy": 2.7,
+   "angle_deg": 3.0
+  },
+  "world": {
+   "color": "#9aa7b8",
+   "strength": 0.5
+  },
+  "reduce": {
+   "coverage": 0.5
+  }
+ },
+ "team_grey": 0.5,
+ "px_per_gu": 64,
+ "height_px_per_gu": 48.000001,
+ "parts": [
+  {
+   "name": "hull",
+   "sheet": "hull.png",
+   "mask": "hull.mask.png",
+   "cell": [
+    96,
+    98
+   ],
+   "anchor": [
+    38,
+    62
+   ],
+   "rows": 4,
+   "columns": 2,
+   "facings": 4,
+   "animations": [
+    {
+     "name": "idle",
+     "column": 0,
+     "frames": 1,
+     "fps": 8,
+     "loop": true,
+     "clock": "time"
+    },
+    {
+     "name": "move",
+     "column": 1,
+     "frames": 1,
+     "fps": 8,
+     "loop": true,
+     "clock": "time"
+    }
+   ],
+   "points": {
+    "turret_pivot": [
+     [
+      [
+       6.4,
+       0.0,
+       24.0
+      ],
+      [
+       6.4,
+       0.0,
+       24.0
+      ]
+     ],
+     [
+      [
+       0.0,
+       6.4,
+       24.0
+      ],
+      [
+       0.0,
+       6.4,
+       24.0
+      ]
+     ],
+     [
+      [
+       -6.4,
+       0.0,
+       24.0
+      ],
+      [
+       -6.4,
+       0.0,
+       24.0
+      ]
+     ],
+     [
+      [
+       0.0,
+       -6.4,
+       24.0
+      ],
+      [
+       0.0,
+       -6.4,
+       24.0
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "name": "turret",
+   "sheet": "turret.png",
+   "mask": "turret.mask.png",
+   "cell": [
+    464,
+    474
+   ],
+   "anchor": [
+    205,
+    284
+   ],
+   "rows": 4,
+   "columns": 2,
+   "facings": 4,
+   "animations": [
+    {
+     "name": "idle",
+     "column": 0,
+     "frames": 1,
+     "fps": 8,
+     "loop": true,
+     "clock": "time",
+     "layer": "raised"
+    },
+    {
+     "name": "move",
+     "column": 1,
+     "frames": 1,
+     "fps": 8,
+     "loop": true,
+     "clock": "time"
+    }
+   ],
+   "points": {
+    "breech": [
+     [
+      [
+       12.8,
+       0.0,
+       31.2
+      ],
+      [
+       12.8,
+       0.0,
+       31.2
+      ]
+     ],
+     [
+      [
+       0.0,
+       12.8,
+       31.2
+      ],
+      [
+       0.0,
+       12.8,
+       31.2
+      ]
+     ],
+     [
+      [
+       -12.8,
+       0.0,
+       31.2
+      ],
+      [
+       -12.8,
+       0.0,
+       31.2
+      ]
+     ],
+     [
+      [
+       0.0,
+       -12.8,
+       31.2
+      ],
+      [
+       0.0,
+       -12.8,
+       31.2
+      ]
+     ]
+    ],
+    "muzzle": [
+     [
+      [
+       173.825,
+       0.0,
+       109.628
+      ],
+      [
+       204.8,
+       0.0,
+       31.2
+      ]
+     ],
+     [
+      [
+       0.0,
+       173.825,
+       109.628
+      ],
+      [
+       0.0,
+       204.8,
+       31.2
+      ]
+     ],
+     [
+      [
+       -173.825,
+       0.0,
+       109.628
+      ],
+      [
+       -204.8,
+       0.0,
+       31.2
+      ]
+     ],
+     [
+      [
+       0.0,
+       -173.825,
+       109.628
+      ],
+      [
+       0.0,
+       -204.8,
+       31.2
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

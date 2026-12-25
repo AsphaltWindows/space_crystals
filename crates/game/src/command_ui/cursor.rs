@@ -35,6 +35,7 @@ use crate::input::{ActionState, RawInput};
 use crate::selection::markers::relation_color;
 use crate::selection::{ControlStates, Relation, Selectables};
 use crate::sim_driver::RenderAlpha;
+use crate::sprites::RaisedReaches;
 use crate::tuning::ClientTuning;
 use crate::{ClientMode, ClientSystems};
 
@@ -132,6 +133,7 @@ impl Plugin for CursorPlugin {
 /// the objects it may select and the records of those it remembers, which it may target: the fog of war hides the
 /// others (`crate::fog`). In DefaultState each unit resolves the right-click with its mode (the Riot Shield) and the
 /// pointer shows the one thing they would all do, or Mixed.
+#[expect(clippy::too_many_arguments, reason = "a system's parameters")]
 fn update_pointer_look(
     mode: Res<ClientMode>,
     actions: Res<ActionState>,
@@ -139,6 +141,7 @@ fn update_pointer_look(
     alpha: Res<RenderAlpha>,
     tuning: Res<ClientTuning>,
     states: Res<ControlStates>,
+    reaches: Option<Res<RaisedReaches>>,
     mut look: ResMut<PointerLook>,
 ) {
     let pointer = actions.pointer();
@@ -148,6 +151,10 @@ fn update_pointer_look(
             let player = sight.player();
             let state = states.of(player);
             let objects = Selectables::tuned(sim, &sight, alpha.0, &tuning);
+            let objects = match &reaches {
+                Some(reaches) => objects.with_reaches(&reaches.0),
+                None => objects,
+            };
             let units: Vec<UnitCapabilities> = if commandable(sim, player, &state.selection) {
                 let modes = Modes::of(sim, &state.selection);
                 capabilities(&state.selection, &modes)

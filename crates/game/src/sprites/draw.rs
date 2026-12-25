@@ -3,8 +3,9 @@
 //! and turned as a placeholder's is (`crate::object_render`), so that what it carries besides its shape (tags, ticks,
 //! markers) stays as it was; its parts undo its turn ([`place_sprite_parts`]).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::f32::consts::TAU;
+use std::sync::Arc;
 
 use bevy::asset::RenderAssetUsages;
 use bevy::ecs::system::SystemParam;
@@ -12,9 +13,11 @@ use bevy::mesh::{Indices, MeshTag, PrimitiveTopology};
 use bevy::prelude::*;
 use sc_sim::{Object, ObjectId, ObjectKind, TICKS_PER_SECOND, Tick};
 
-use super::format::{Clock, PartFile, SpriteFile, frame_at, nearest_row, phase_of, pick, stride_frame, turret_offset};
+use super::format::{
+    Clock, Layer, PartFile, SpriteFile, frame_at, nearest_row, phase_of, pick, stride_frame, turret_offset,
+};
 use super::material::{SpriteMaterial, standing_tag};
-use super::{KindSprites, Sprites};
+use super::{KindSprites, Opacity, Sprites};
 use crate::coords::{DrawLayer, lerp_facing, world_to_view};
 use crate::map_render::{MapRenderAssets, MapView};
 use crate::object_render::{ObjectVisual, ObjectVisuals, TurretTrack};
@@ -107,12 +110,14 @@ impl StrideTrack {
     }
 }
 
-/// A part's cell and its anchor's offset from the unit's, native px (x right, y down).
+/// A part's cell and its anchor's offset from the unit's, native px (x right, y down), and the drawing layer its
+/// animation draws it in, if any.
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Cell {
     pub row: u32,
     pub column: u32,
     pub offset: Vec2,
+    pub layer: Option<Layer>,
 }
 
 /// A part of a sprite-drawn visual, or its shadow: part `part` of `sprite.json`'s, showing cell `cell` (row, column).
@@ -266,6 +271,7 @@ fn cells(sprites: &KindSprites, object: &Object, aim: f32, seconds: f32, alpha: 
             Clock::Stride => stride_frame(a, stride),
         });
         let facings = part.facings.unwrap_or(1);
+        let layer = animation.and_then(|a| a.layer);
         let cell = if part.name == "turret" {
             let hull = sprites
                 .part("hull")
@@ -278,12 +284,14 @@ fn cells(sprites: &KindSprites, object: &Object, aim: f32, seconds: f32, alpha: 
                 row: turret_row(aim, facings, drawn),
                 column,
                 offset,
+                layer,
             }
         } else {
             Cell {
                 row: nearest_row(heading, facings),
                 column,
                 offset: Vec2::ZERO,
+                layer,
             }
         };
         cells.push(cell);
@@ -384,9 +392,76 @@ type PlacedParts<'w, 's> = Query<
     Without<SpritedVisual>,
 >;
 
+/// A raised part as drawn this frame, whose pixels a click may pick (`crate::selection::pick::Selectables::at`).
+#[derive(Clone, Debug)]
+pub struct RaisedReach {
+    pub id: ObjectId,
+    pub part: usize,
+    /// Its unit's ground y, which ranks it among the raised parts ([`DrawLayer::RaisedParts`]).
+    pub depth: f32,
+    /// Where its cell's top-left corner is drawn (view space), and a native pixel's side there, su.
+    pub corner: Vec2,
+    pub pixel: f32,
+    /// Its cell's top-left corner and size on its sheet, px.
+    pub origin: UVec2,
+    pub size: UVec2,
+    pub opacity: Arc<Opacity>,
+}
+
+impl RaisedReach {
+    /// Whether the part shows an opaque pixel at the view point `view`.
+    pub fn holds(&self, view: Vec2) -> bool {
+        let at = ((view - self.corner) / self.pixel).floor();
+        let inside = at.x >= 0.0 && at.y >= 0.0 && at.x < self.size.x as f32 && at.y < self.size.y as f32;
+        inside
+            && self
+                .opacity
+                .opaque(self.origin.x + at.x as u32, self.origin.y + at.y as u32)
+    }
+
+    /// The order the raised parts are drawn in, back to front: by their units' ground y, then id, then part.
+    pub fn draw_order(&self, other: &Self) -> std::cmp::Ordering {
+        (self.depth.total_cmp(&other.depth))
+            .then(self.id.cmp(&other.id))
+            .then(self.part.cmp(&other.part))
+    }
+}
+
+/// The raised parts drawn this frame ([`place_sprite_parts`]).
+#[derive(Resource, Default, Clone, Debug)]
+pub struct RaisedReaches(pub Vec<RaisedReach>);
+
+/// The z of each part drawn in a drawing layer this frame, by unit and part: its rank in its layer
+/// ([`DrawLayer::ranked_z`]), back to front by its unit's ground y, a tie by the unit's id, then by part, so that two
+/// parts at an equal ground y keep their order whatever the camera and their turrets do.
+fn ranked(mut layered: Vec<(Layer, f32, ObjectId, usize)>) -> HashMap<(ObjectId, usize), f32> {
+    layered.sort_by(|a, b| {
+        (a.0.cmp(&b.0))
+            .then(a.1.total_cmp(&b.1))
+            .then((a.2, a.3).cmp(&(b.2, b.3)))
+    });
+    let mut out = HashMap::with_capacity(layered.len());
+    let mut rank = 0;
+    for (i, &(layer, _, id, part)) in layered.iter().enumerate() {
+        rank = if i > 0 && layered[i - 1].0 == layer {
+            rank + 1
+        } else {
+            0
+        };
+        let band = match layer {
+            Layer::Ground => DrawLayer::GroundParts,
+            Layer::Raised => DrawLayer::RaisedParts,
+        };
+        out.insert((id, part), band.ranked_z(rank));
+    }
+    out
+}
+
 /// Every frame, after the visuals are placed: each sprite-drawn visual's cells, and its parts on them, unturned, a
-/// turret just above its hull, a shadow in the shadows' layer; a part with a ground layer tagged with the height its
-/// visual is drawn at ([`standing`]).
+/// turret just above its hull, a part in a drawing layer at its rank there ([`ranked`]), a shadow in the shadows'
+/// layer; a part with a ground layer tagged with the height its visual is drawn at ([`standing`]); and the raised
+/// parts' reaches, for the clicks ([`RaisedReaches`]).
+#[expect(clippy::too_many_arguments, reason = "a system's parameters")]
 pub fn place_sprite_parts(
     sim: Res<SimRes>,
     alpha: Res<RenderAlpha>,
@@ -395,9 +470,12 @@ pub fn place_sprite_parts(
     mut meshes: ResMut<Assets<Mesh>>,
     mut visuals: Query<(&ObjectVisual, &mut SpritedVisual, &Transform)>,
     mut parts: PlacedParts,
+    mut reaches: ResMut<RaisedReaches>,
 ) {
     let now = seconds(sim.tick(), alpha.0);
-    for (visual, mut sprited, _) in &mut visuals {
+    let mut layered = Vec::new();
+    let mut raised = Vec::new();
+    for (visual, mut sprited, root) in &mut visuals {
         let (Some(object), Some(kind_sprites)) = (sim.object(visual.0), sprites.of(sprited.kind)) else {
             continue;
         };
@@ -414,10 +492,33 @@ pub fn place_sprite_parts(
             sprited.stride = stride;
         }
         let cells = cells(kind_sprites, object, aim, now, alpha.0, stride.at(alpha.0));
+        let depth = object.prev_pos.lerp(object.pos, alpha.0).y;
+        for (index, cell) in cells.iter().enumerate() {
+            let Some(layer) = cell.layer else { continue };
+            layered.push((layer, depth, object.id, index));
+            let (part, sheets) = (&kind_sprites.file.parts[index], &kind_sprites.sheets[index]);
+            if let (Layer::Raised, Some(opacity)) = (layer, &sheets.opacity) {
+                let pixel = kind_sprites.su_per_px * root.scale.x.max(1e-3);
+                let anchor = world_to_view(root.translation.truncate()) + cell.offset * kind_sprites.su_per_px;
+                raised.push(RaisedReach {
+                    id: object.id,
+                    part: index,
+                    depth,
+                    corner: anchor - Vec2::from(part.anchor.map(|a| a as f32)) * pixel,
+                    pixel,
+                    origin: UVec2::new(cell.column * part.cell[0], cell.row * part.cell[1]),
+                    size: UVec2::from(part.cell),
+                    opacity: opacity.clone(),
+                });
+            }
+        }
         if sprited.cells != cells {
             sprited.cells = cells;
         }
     }
+    let ranked = ranked(layered);
+    raised.sort_by(RaisedReach::draw_order);
+    reaches.0 = raised;
     for (mut part, parent, mut transform, mut mesh, tag) in &mut parts {
         let Ok((visual, sprited, root)) = visuals.get(parent.parent()) else {
             continue;
@@ -441,6 +542,7 @@ pub fn place_sprite_parts(
             cell.offset * kind_sprites.su_per_px,
             part.part,
             part.role,
+            ranked.get(&(part.object, part.part)).copied(),
         ));
     }
 }
@@ -473,12 +575,14 @@ fn standing(root: &Transform, ground: Vec2) -> f32 {
 
 /// A part's transform under its visual's `root` transform, which is unturned (`place_object_visuals`): its anchor
 /// `offset` su from the visual's (right, down, in screen axes as `sprite.json` gives it); at the visual's depth, a
-/// turret just above (each part a step above the one before), a shadow at its layer's.
-fn part_transform(root: &Transform, offset: Vec2, part: usize, role: SpriteRole) -> Transform {
+/// turret just above (each part a step above the one before), or at the z `ranked` in its drawing layer; a shadow at
+/// its layer's.
+fn part_transform(root: &Transform, offset: Vec2, part: usize, role: SpriteRole, ranked: Option<f32>) -> Transform {
     let scale = root.scale.x.max(1e-3);
-    let z = match role {
-        SpriteRole::Part => TURRET_Z * part as f32,
-        SpriteRole::Shadow => DrawLayer::Shadows.base_z() - root.translation.z,
+    let z = match (role, ranked) {
+        (SpriteRole::Part, None) => TURRET_Z * part as f32,
+        (SpriteRole::Part, Some(z)) => z - root.translation.z,
+        (SpriteRole::Shadow, _) => DrawLayer::Shadows.base_z() - root.translation.z,
     };
     Transform::from_translation(Vec3::new(offset.x, -offset.y, z) / scale)
 }
@@ -506,18 +610,40 @@ mod tests {
         }
     }
 
+    /// Parts in a drawing layer rank back to front by their units' ground y, a tie by id, then by part: also at the
+    /// southern edge of the largest map, where a step of ground y per id would be lost to `f32`; each layer apart. A
+    /// ranked part stands at its rank's z, whatever its visual's.
+    #[test]
+    fn layered_parts_rank_by_ground_y_then_id() {
+        let south = sc_sim::map::MAX_MAP_SIDE as f32 * sc_sim::SU_PER_GU;
+        let z = ranked(vec![
+            (Layer::Raised, south, ObjectId(9), 1),
+            (Layer::Raised, south, ObjectId(4), 2),
+            (Layer::Raised, south, ObjectId(4), 1),
+            (Layer::Raised, south - 0.01, ObjectId(7), 1),
+            (Layer::Ground, south, ObjectId(4), 0),
+        ]);
+        let at = |id, part| z[&(ObjectId(id), part)];
+        assert!(at(7, 1) < at(4, 1) && at(4, 1) < at(4, 2) && at(4, 2) < at(9, 1));
+        assert_eq!(at(7, 1), DrawLayer::RaisedParts.ranked_z(0));
+        assert_eq!(at(4, 0), DrawLayer::GroundParts.ranked_z(0));
+        let root = Transform::from_xyz(10.0, -20.0, DrawLayer::GroundUnits.z_at(south)).with_scale(Vec3::splat(0.5));
+        let part = root * part_transform(&root, Vec2::ZERO, 1, SpriteRole::Part, Some(at(9, 1)));
+        assert!((part.translation.z - at(9, 1)).abs() < 1e-4);
+    }
+
     /// A part under a shrunk visual stands at its offset in screen axes, a shadow at its layer's depth.
     #[test]
     fn a_part_stands_at_its_offset() {
         let root = Transform::from_xyz(100.0, -50.0, 20.0).with_scale(Vec3::splat(0.5));
         let at = |local: Transform| root * local;
-        let part = at(part_transform(&root, Vec2::new(4.0, 2.0), 1, SpriteRole::Part));
+        let part = at(part_transform(&root, Vec2::new(4.0, 2.0), 1, SpriteRole::Part, None));
         assert!(
             part.translation
                 .abs_diff_eq(Vec3::new(104.0, -52.0, 20.0 + TURRET_Z), 1e-4),
             "{part:?}"
         );
-        let shadow = at(part_transform(&root, Vec2::ZERO, 0, SpriteRole::Shadow));
+        let shadow = at(part_transform(&root, Vec2::ZERO, 0, SpriteRole::Shadow, None));
         assert!((shadow.translation.z - DrawLayer::Shadows.base_z()).abs() < 1e-4);
     }
 

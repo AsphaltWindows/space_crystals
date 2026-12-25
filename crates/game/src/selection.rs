@@ -36,6 +36,7 @@ pub use rules::ClickRoles;
 use crate::command_ui::InterfaceState;
 use crate::fog::{FogOfWar, Sight};
 use crate::sim_driver::{LocalPlayer, RenderAlpha, SimRes};
+use crate::sprites::RaisedReaches;
 use crate::tuning::ClientTuning;
 use crate::viewer_events::FilterEvents;
 use crate::{ClientMode, ClientSystems};
@@ -81,6 +82,7 @@ pub struct LocalControl<'w> {
     states: ResMut<'w, ControlStates>,
     fog: Res<'w, FogOfWar>,
     mode: Res<'w, ClientMode>,
+    reaches: Option<Res<'w, RaisedReaches>>,
 }
 
 impl LocalControl<'_> {
@@ -102,7 +104,11 @@ impl LocalControl<'_> {
     /// What the local player can select, as this frame draws it.
     pub fn objects(&self) -> Selectables {
         let sight = Sight::new(&self.sim, self.player.0, self.fog.applies(*self.mode));
-        Selectables::tuned(&self.sim, &sight, self.alpha.0, &self.tuning)
+        let objects = Selectables::tuned(&self.sim, &sight, self.alpha.0, &self.tuning);
+        match &self.reaches {
+            Some(reaches) => objects.with_reaches(&reaches.0),
+            None => objects,
+        }
     }
 
     /// Applies `change` to the local player's ControlState. A change of the Selection or of its ActiveGroup

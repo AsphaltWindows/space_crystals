@@ -167,11 +167,15 @@ def render_part(st, scene_mod, asset, name, part_obj, pivot_obj, caster_objs, fa
         entry['facings'] = rows
     else:
         entry['orientations'] = rows[0]
+    # A part declared in a drawing layer has it named in the animations it holds in (`config.load_layers`).
+    layer, layered = asset['layers'].get(name, (None, []))
     column, anims = 0, []
     for a in asset['animations']:
         n = a['last'] - a['first'] + 1
         anims.append({'name': a['name'], 'column': column, 'frames': n, 'fps': a['fps'], 'loop': a['loop'],
                       'clock': a['clock']})
+        if a['name'] in layered:
+            anims[-1]['layer'] = layer
         column += n
     entry['animations'] = anims
     entry['points'] = {

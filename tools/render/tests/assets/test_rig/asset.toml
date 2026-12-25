@@ -1,0 +1,13 @@
+contract = 1
+class = "vehicle"
+parts = ["hull", "turret"]
+
+[layers.turret]
+layer = "raised"
+animations = ["idle"]
+
+[animations.idle]
+frames = [1, 1]
+
+[animations.move]
+frames = [2, 2]

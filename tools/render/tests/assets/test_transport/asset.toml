@@ -1,0 +1,13 @@
+contract = 1
+class = "vehicle"
+parts = ["ramp", "body"]
+
+[layers.ramp]
+layer = "ground"
+
+[animations.idle]
+frames = [2, 3]
+loop = false
+
+[animations.move]
+frames = [1, 1]

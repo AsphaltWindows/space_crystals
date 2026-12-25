@@ -81,7 +81,33 @@ def load_model(model_path, asset_dir, art_dir):
     asset = bpy.data.objects.get('Asset')
     if asset is None or asset.name not in scene.objects:
         raise ToolError(f'{model_path}: the model leaves no object named Asset in the scene')
+    show_as_rendered(asset)
     return asset
+
+
+def show_as_rendered(asset):
+    """Shows the model in the viewport as the render shows it. The geometry `world_corners` and `world_position` read
+    is the viewport's, but the render ignores what the modeller hid from the viewport alone: an object or collection
+    hidden there, a modifier or subdivision level shown in the render only. Unmatched, a part could render beyond its
+    predicted canvas."""
+    layer = bpy.context.view_layer
+    for o in descendants(asset):
+        o.hide_viewport = False
+        if o.name in layer.objects:
+            o.hide_set(False)
+        for m in getattr(o, 'modifiers', ()):
+            m.show_viewport = m.show_render
+            if hasattr(m, 'render_levels') and hasattr(m, 'levels'):
+                m.levels = m.render_levels
+    for c in bpy.data.collections:
+        c.hide_viewport = c.hide_render
+
+    def unhide(lc):
+        lc.hide_viewport = False
+        for child in lc.children:
+            unhide(child)
+
+    unhide(layer.layer_collection)
 
 
 def check_parts(asset, parts):

@@ -234,6 +234,37 @@ class Files(unittest.TestCase):
             self.assertIn(why, str(e.exception))
             self.assertIn(self.dir, str(e.exception))
 
+    def test_layers(self):
+        self.write('model.py', '')
+        tank = ('contract = 1\nclass = "vehicle"\nparts = ["hull", "turret"]\n[animations.idle]\nframes = [1, 1]\n'
+                '[animations.move]\nframes = [2, 3]\n[animations."fire.001"]\nframes = [4, 4]\n')
+        self.write('asset.toml', tank)
+        self.assertEqual(config.load_asset(self.dir)['layers'], {})
+        raised = tank + '[layers.turret]\nlayer = "raised"\n'
+        self.write('asset.toml', raised)
+        self.assertEqual(config.load_asset(self.dir)['layers'], {'turret': ('raised', ['idle', 'move', 'fire.001'])})
+        # Named animations are kept in `[animations]`' order.
+        some = raised + 'animations = ["fire.001", "idle"]\n'
+        self.write('asset.toml', some)
+        self.assertEqual(config.load_asset(self.dir)['layers'], {'turret': ('raised', ['idle', 'fire.001'])})
+        self.write('asset.toml', tank + '[layers.hull]\nlayer = "ground"\n')
+        self.assertEqual(config.load_asset(self.dir)['layers'], {'hull': ('ground', ['idle', 'move', 'fire.001'])})
+        for what, text, why in (
+                ('an unknown layer', raised.replace('"raised"', '"high"'), "unknown layer 'high'"),
+                ('no layer', tank + '[layers.turret]\nanimations = ["idle"]\n', 'unknown layer None'),
+                ('an unknown animation', some.replace('"idle"]', '"deploy"]'), "unknown animation 'deploy'"),
+                ('a base for its variant', raised + 'animations = ["fire"]\n', "unknown animation 'fire'"),
+                ('an animation twice', raised + 'animations = ["idle", "idle"]\n', 'named twice'),
+                ('no animations', raised + 'animations = []\n', 'non-empty list'),
+                ('an unknown part', raised.replace('layers.turret', 'layers.gun'), "no part 'gun'"),
+                ('an unknown key', raised + 'height = 2\n', "unknown key 'height'"),
+                ('not a table', tank + '[layers]\nturret = "raised"\n', 'must be a table')):
+            self.write('asset.toml', text)
+            with self.assertRaises(ToolError, msg=what) as e:
+                config.load_asset(self.dir)
+            self.assertIn(why, str(e.exception), what)
+            self.assertIn(self.dir, str(e.exception))
+
     def test_stage(self):
         s = config.load_stage(STAGE)
         self.assertEqual((s['phi_deg'], s['samples'], s['sun']['azimuth_deg']), (53.130102, 48, 215))

@@ -20,7 +20,7 @@ fn sprited_app() -> App {
 }
 
 /// An empty map, drawn by the sprites of the fixtures' folder `folder`.
-fn app_with(folder: &str) -> App {
+pub(super) fn app_with(folder: &str) -> App {
     let mut config = AppConfig::new(scenarios::empty(16, 12));
     config.sprites = Some(
         Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -36,7 +36,7 @@ fn app_with(folder: &str) -> App {
     app
 }
 
-fn spawn(app: &mut App, kind: ObjectKind, owner: u8, at: Vec2) -> ObjectId {
+pub(super) fn spawn(app: &mut App, kind: ObjectKind, owner: u8, at: Vec2) -> ObjectId {
     let command = debug(DebugCommand::Spawn {
         kind,
         owner: Some(PlayerId(owner)),
@@ -53,7 +53,7 @@ fn spawn(app: &mut App, kind: ObjectKind, owner: u8, at: Vec2) -> ObjectId {
         .expect("spawned")
 }
 
-fn order(app: &mut App, owner: u8, unit: ObjectId, kind: OrderKind) {
+pub(super) fn order(app: &mut App, owner: u8, unit: ObjectId, kind: OrderKind) {
     let command = PlayerCommand {
         player: PlayerId(owner),
         command: Command::Order {

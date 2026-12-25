@@ -4,7 +4,8 @@
 //! an air unit's by its flight, `crate::object_render::body_height`). The live objects the player sees count, and on
 //! Explored tiles the records shown in their place (`fog::Sight::remembered`). What a click may target takes in the
 //! records the player may not select too ([`Selectables::target_at`]): remembered structures and objects can be
-//! targeted but are still not selectable.
+//! targeted but are still not selectable. Where no box holds the click, a raised part's pixels pick its unit
+//! ([`Selectables::with_reaches`]; `systems/controls/selection.md > What a click picks`).
 
 use bevy::math::{Rect, Vec2};
 use sc_sim::vision::LastKnown;
@@ -16,6 +17,7 @@ use super::GroupType;
 use crate::coords::drawn_at_height;
 use crate::fog::Sight;
 use crate::object_render::{body_height, draw_layer, object_height};
+use crate::sprites::RaisedReach;
 
 use crate::tuning::ClientTuning;
 use crate::tuning::look::LookTuning;
@@ -188,6 +190,8 @@ pub struct Selectables {
     targets: Vec<Selectable>,
     /// How far around its drawn box a click still picks an object (`InputTuning::pick_slop_su`).
     slop: f32,
+    /// The raised parts drawn this frame of the objects above, back to front ([`Selectables::with_reaches`]).
+    reaches: Vec<RaisedReach>,
 }
 
 impl Default for Selectables {
@@ -230,7 +234,20 @@ impl Selectables {
             objects,
             targets,
             slop: tuning.input.pick_slop_su,
+            reaches: Vec::new(),
         }
+    }
+
+    /// These objects with the raised parts drawn this frame (`crate::sprites::RaisedReaches`), back to front: a click
+    /// that no drawn box holds picks the unit of the frontmost raised part whose pixels it is on.
+    pub fn with_reaches(mut self, reaches: &[RaisedReach]) -> Self {
+        let known = |id| {
+            self.objects.binary_search_by_key(&id, |o| o.id).is_ok()
+                || self.targets.binary_search_by_key(&id, |o| o.id).is_ok()
+        };
+        let kept = reaches.iter().filter(|r| known(r.id)).cloned().collect();
+        self.reaches = kept;
+        self
     }
 
     /// A set of objects as given (tests), sorted by id, with no records to target, picked with the built-in slop.
@@ -240,6 +257,7 @@ impl Selectables {
             objects,
             targets: Vec::new(),
             slop: crate::tuning::input::BUILTIN.pick_slop_su,
+            reaches: Vec::new(),
         }
     }
 
@@ -258,15 +276,28 @@ impl Selectables {
     /// anything but a map resource, then the later id. A plate and the patch it covers are drawn as one, and
     /// the click selects the plate, never the covered patch (`factions/gdo/economy.md >
     /// ExtractionPlate > Selecting a covered patch`).
+    /// Where no drawn box holds the click, the unit of the frontmost raised part whose pixels it is on.
     pub fn at(&self, view: Vec2) -> Option<&Selectable> {
-        pick(self.objects.iter(), view, self.slop)
+        pick(self.objects.iter(), view, self.slop).or_else(|| self.reached(view, &self.objects))
     }
 
     /// The object a click at the view point `view` targets (`systems/controls/interface.md > CursorTarget`): as
     /// [`Selectables::at`] picks, among the objects the player may select and the records it may only target
     /// (remembered structures and objects: targetable, never selectable).
     pub fn target_at(&self, view: Vec2) -> Option<&Selectable> {
-        pick(self.objects.iter().chain(&self.targets), view, self.slop)
+        pick(self.objects.iter().chain(&self.targets), view, self.slop).or_else(|| {
+            self.reached(view, &self.objects)
+                .or_else(|| self.reached(view, &self.targets))
+        })
+    }
+
+    /// The object of `among` whose raised part, the frontmost of theirs, shows a pixel at `view`.
+    fn reached<'a>(&self, view: Vec2, among: &'a [Selectable]) -> Option<&'a Selectable> {
+        self.reaches
+            .iter()
+            .rev()
+            .filter(|r| r.holds(view))
+            .find_map(|r| among.binary_search_by_key(&r.id, |o| o.id).ok().map(|i| &among[i]))
     }
 
     /// `> BoxSelection`: the objects a box (view space) selects. Of the objects whose drawn box overlaps it, only

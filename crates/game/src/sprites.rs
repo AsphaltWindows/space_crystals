@@ -12,6 +12,7 @@ mod material;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use bevy::asset::RenderAssetUsages;
 use bevy::image::{CompressedImageFormats, ImageSampler, ImageType};
@@ -20,10 +21,11 @@ use sc_sim::defs::MovementAttrs;
 use sc_sim::{ObjectKind, SU_PER_GU};
 
 pub use draw::{
-    Muzzles, SpriteAssets, SpriteDraw, SpritePart, SpriteRole, SpritedVisual, muzzle_offset, place_sprite_parts,
+    Muzzles, RaisedReach, RaisedReaches, SpriteAssets, SpriteDraw, SpritePart, SpriteRole, SpritedVisual,
+    muzzle_offset, place_sprite_parts,
 };
 pub use format::{
-    Animation, CONTRACT, Clock, PartFile, SpriteFile, frame_at, mix, nearest_row, phase_of, pick, stride_frame,
+    Animation, CONTRACT, Clock, Layer, PartFile, SpriteFile, frame_at, mix, nearest_row, phase_of, pick, stride_frame,
     turret_offset,
 };
 pub use material::{SpriteMaterial, SpriteParams};
@@ -42,6 +44,7 @@ impl Plugin for SpritesPlugin {
             None => (default_dir(), false),
         };
         app.init_resource::<draw::SpriteAssets>()
+            .init_resource::<RaisedReaches>()
             .insert_resource(SpriteSource { dir, given })
             .init_resource::<Sprites>()
             .add_systems(Startup, load_sprites)
@@ -70,12 +73,43 @@ pub struct KindSprites {
     pub sheets: Vec<PartSheets>,
 }
 
-/// A part's sheets: its colour and mask, and its ground layer when it has `Terrain` surfaces.
+/// A part's sheets: its colour and mask, its ground layer when it has `Terrain` surfaces, and its colour sheet's
+/// opacity when an animation draws it raised, for the clicks on its pixels ([`RaisedReach`]).
 #[derive(Clone, Debug)]
 pub struct PartSheets {
     pub sheet: Handle<Image>,
     pub mask: Handle<Image>,
     pub ground: Option<Handle<Image>>,
+    pub opacity: Option<Arc<Opacity>>,
+}
+
+/// Which pixels of a sheet are opaque, a bit each.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Opacity {
+    width: u32,
+    height: u32,
+    bits: Vec<u64>,
+}
+
+impl Opacity {
+    /// The opaque pixels of an RGBA8 `image`: those with an alpha above 0.
+    pub fn of(image: &Image) -> Self {
+        let (width, height) = (image.width(), image.height());
+        let mut bits = vec![0u64; (width as usize * height as usize).div_ceil(64)];
+        let data = image.data.as_deref().unwrap_or_default();
+        for (i, pixel) in data.as_chunks::<4>().0.iter().enumerate() {
+            if pixel[3] > 0 {
+                bits[i / 64] |= 1 << (i % 64);
+            }
+        }
+        Self { width, height, bits }
+    }
+
+    /// Whether the pixel at column `x` and row `y` is opaque; none outside the sheet is.
+    pub fn opaque(&self, x: u32, y: u32) -> bool {
+        let i = y as usize * self.width as usize + x as usize;
+        x < self.width && y < self.height && self.bits[i / 64] & (1 << (i % 64)) != 0
+    }
 }
 
 impl KindSprites {
@@ -171,10 +205,15 @@ fn parse_file(text: &str) -> Result<(ObjectKind, SpriteFile), String> {
     if def.unit.is_none() || crate::object_render::flies(kind) {
         return Err("only ground units are drawn by their sprites yet".into());
     }
-    let names: Vec<&str> = file.parts.iter().map(|p| p.name.as_str()).collect();
+    // Beside its body, or its hull and turret, a unit may have parts of its own in a drawing layer (a lowered ramp).
+    let core = |p: &&PartFile| {
+        matches!(p.name.as_str(), "body" | "hull" | "turret") || p.animations.iter().all(|a| a.layer.is_none())
+    };
+    let names: Vec<&str> = file.parts.iter().filter(core).map(|p| p.name.as_str()).collect();
     if names != ["body"] && names != ["hull", "turret"] {
+        let all: Vec<&str> = file.parts.iter().map(|p| p.name.as_str()).collect();
         return Err(format!(
-            "parts {names:?}: the client draws a body, or a hull and its turret"
+            "parts {all:?}: the client draws a body, or a hull and its turret, and parts in a drawing layer"
         ));
     }
     if file.px_per_gu == 0 {
@@ -242,10 +281,13 @@ fn load_kind(folder: &Path, images: &mut Assets<Image>) -> Result<(ObjectKind, K
             }
             None => None,
         };
+        let raised = part.animations.iter().any(|a| a.layer == Some(Layer::Raised));
+        let opacity = raised.then(|| Arc::new(Opacity::of(&sheet)));
         sheets.push(PartSheets {
             sheet: images.add(sheet),
             mask: images.add(mask),
             ground,
+            opacity,
         });
     }
     let su_per_px = SU_PER_GU / file.px_per_gu as f32;
