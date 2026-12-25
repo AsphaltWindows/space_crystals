@@ -364,3 +364,4 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 - **One task at a time:** it is the only Blender connection, so builders take turns.
 - **Billing:** the same account usage as the helpers.
 - **On the next proper relaunch** (with the flag), go back to subagent helpers.
+- **Director note 0017** (2026-12-24, answers handoff 0016): the client removes a glow's own white before mixing (`sprite.wesl`, `part_colour`), so a 1–2 px TeamColorGlow part keeps the owner's colour at its edges. Nothing needs re-rendering. The contract's mask-blue text says how a partly covered glow pixel is read.
