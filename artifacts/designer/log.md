@@ -3522,3 +3522,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T14:10Z — Blight patch radius kept at 96 su, own size (user) (1095).
 - 2026-12-25T14:15Z — Blight partial last tick (user A): damage exactly proportional to Blight carried (1096).
 - 2026-12-25T14:30Z — Hand of Heaven sight 7, cost 3 Recruits + 150 SC 30 s, Blight lifetime 12 s, +1 armour upgrade kept (user) (1097). Turret: faster than hull (180 or 240 offered).
+- 2026-12-25T14:35Z — Hand of Heaven turret 180°/s (user) (1098).
