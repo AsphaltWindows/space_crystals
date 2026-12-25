@@ -14,7 +14,7 @@
 ## Produced at - Junkyard (consumes **3 Recruits**; Unit Control cost **3**)
 
 ## TurretAttributes:
-- TurnAngle: **minimal** (user, 2026-11-27): the launcher barely turns, so to aim at most targets the vehicle must **stop and turn its hull** to face them. Placeholder: **20° total**.
+- TurnAngle: **minimal** (user, 2026-11-27): the launcher barely turns, so to aim at most targets the vehicle must **stop and turn its hull** to face them; "almost no turret rotation range, doing most of its aiming by rotating the vehicle itself" (user, 2026-12-25). **20° total** (10° either side; user, 2026-12-25: kept from the placeholder).
 - **Attack approach** (user, 2026-12-15; Q0273): like every limited-arc turret unit, it takes the fastest way to a position and heading with the target in Range and inside its arc (turning in place when that is faster), and follows Pursuit braking like the others (systems/controls/command_behaviors.md > AttackingObject, step 4). No exception for its long aim: a fleeing target will often leave Range before it fires (user: fine).
 
 ## AttackAttributes:
@@ -41,7 +41,7 @@ Reveal: the shared rule applies (core/vision.md > Attacks from outside vision): 
 - **Upgrades per level** (designer placeholders, 2026-12-14): +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Welded Armor) (factions/cults/structures/grease_pit.md > Research).
 - Silhouette 64x40 space units (length x width); MaxHP 200; PointArmor 2, FullArmor 2; SightRange 7 grid units (it needs spotters for its full range); Groupable true.
 - SpeedTurnRadiusMovement: MaxSpeed **192 su/s** (kept in the revision, 2026-12-24; user, 2026-12-24, treaded vehicle numbers pass: systems/units.md > Treaded vehicle relationships; was 5 su/frame at 16 fps, 80 su/s; the other movement values here are still the old per-frame ones at 16 fps); Acceleration 0.5 su/frame²; Deceleration 1 su/frame²; TrackWidth 30 su; ReverseMaxSpeed 2.5 (Q0153; spins about 19° a frame when stopped, can't turn at full speed).
-- Turret: TurnAngle **20°** total; TurnRate 4°/frame.
+- Turret: TurnAngle **20°** total (user, 2026-12-25); TurnRate 4°/frame.
 - Attack: Damage **600** total over the circle (AoEDamage; a 3x3 building wholly inside takes it all, a lone light infantry (27 su circle) about 12, so it is a siege weapon, poor against spread or moving units); AoERadius **96 su (1.5 GU)**; Range **14 grid units**; MinRange **4 grid units**; **FlightTime 4 s**, fixed (user, 2026-12-25; replaces ProjectileSpeed 8 su/frame at 16 fps, 128 su/s, which flew about 2 s at MinRange and 7 s at full range); AimDuration **48** frames (3 s); FiringDuration 2; CooldownDuration **4**; ReloadDuration **96** (6 s): one missile per 150 frames, about 9.4 s.
 - Cost: Junkyard, 3 Recruits, **150 Space Crystals, 480 frames (30 s)**.
 - **Blight Payload** (designer, 2026-12-14): blight patch over the missile's circle (AoERadius **96 su**, about 7 tiles' worth of area); lifetime **X = 12 s (192 frames)**; poisoned objects take **3 HP per second** (e.g. a 24x24 infantry hit squarely at landing carries about 1.7 s of Blight, 5 HP; one that walks 3 GU through a fresh patch picks up about 1.1 tiles' worth, some 13 s, 40 HP; a 3x3 building wholly inside gets all ~85 s at landing).
