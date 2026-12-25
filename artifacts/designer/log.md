@@ -3533,3 +3533,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T17:15Z — A0010 reconsidered: Transport lowered ramp may overhang ~23 su while loading/unloading (user a; replaces 1106) (1107).
 - 2026-12-25T17:35Z — Demolisher 128 × 80 (user; Laser Battery's size) (1108); Bunker band now ~0 head-on: to raise.
 - 2026-12-25T17:40Z — Demolisher treads 12 (user), TW 68, spin ~160°/s (1109).
+- 2026-12-25T17:50Z — Demolisher accel 160 (1.0 s), decel 320 (0.5 s) (user), reverse 160 default (1110).
