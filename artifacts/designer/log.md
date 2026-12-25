@@ -3480,3 +3480,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - Lore: military-grade (like the Rig), closed shell packed with electronics that run the Outpost, no weapons, plain; valuable so well armoured, still expects escort. Look: clean metallic, a little rusty, small driver cockpit; shell opens up on deploying; Outpost low to the ground (new outpost.md > Look).
 - Armour: "give both 2 armor" — Prospector PA 2 kept (FullArmor ~10.7 at the 64×48 placeholder), Outpost PA 1 → 2 (FullArmor ~128.7 by the area rule; stale "9" fixed).
 - 2026-12-25T06:50Z — Prospector size 160 × 104 (user; was 64 × 48), FullArmor ~58.1 (1054).
+- 2026-12-25T06:55Z — Prospector treads 16 su (user), TrackWidth 88, spin ~135°/s (1055).
