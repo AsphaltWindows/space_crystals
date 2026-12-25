@@ -3519,3 +3519,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T13:35Z — Hand of Heaven MinRange 4 → 3 (user) (1092).
 - 2026-12-25T13:55Z — Blight overlap: patches stack as layers, pick-up from every layer, double poison per area at the same rate (designer reading confirmed by user) (1093).
 - 2026-12-25T14:05Z — Blight poison 3 HP/s → 3 HP every 0.75 s (4/s) (user) (1094).
+- 2026-12-25T14:10Z — Blight patch radius kept at 96 su, own size (user) (1095).
