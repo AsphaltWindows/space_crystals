@@ -4,7 +4,7 @@
 - **Kind**: `SubterraneanTransport`, the Syndicate's burrowing infantry transport (a DrillUnit).
   - It carries 4 infantry, who board and unload at the rear.
   - Above ground it drives as a tracked vehicle.
-  - Burrowing and surfacing each take 2 s and move it forward one of its own lengths, the cutter head leading.
+  - Burrowing and surfacing each take 2 s; it ends up one of its own lengths ahead, underground. Since 1100 it stays on one spot meanwhile (its start spot while burrowing, its end spot while surfacing); the forward creep is drawn only.
   - Underground it is hidden from other players; its owner sees an outline.
 - **Method**:
   - a Blender Python script built from primitives and modifiers, as the other vehicles are;
@@ -56,7 +56,7 @@ One part, `body` (a turretless vehicle, 32 facings).
 
 ## For the animation stage (not now)
 - **Move**: the treads run (all four), and the cutter head turns slowly.
-- **Burrow** (2 s, 64 frames at 32 fps, moving forward one length): the cutter head spins up and the vehicle sinks nose first into the ground, with dirt thrown up. **Surface** is the reverse, tail last. How the ground cut is drawn (a mask, a dirt effect) is to be agreed with the Director.
+- **Burrow** (2 s, 64 frames at 32 fps): the cutter head spins up and the vehicle sinks nose first and forward into the ground **within its own footprint** (1100: the drawing stays on the start spot), with dirt thrown up. **Surface** (2 s): it rises nose first and forward **within its end footprint**, one length ahead, tail last. How the ground cut is drawn (a mask, a dirt effect) is to be agreed with the Director.
 - **Unload / board**: the rear door swings down and up.
 - **Burrowed**: drawn as an outline to its owner, by the client.
 

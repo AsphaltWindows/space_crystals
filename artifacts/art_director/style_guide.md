@@ -19,6 +19,11 @@ The detailed look of Space Crystals, consistent with `artifacts/designer/design/
 ### Team colour
 - Rules per faction: below, once chosen. It must show from every facing.
 
+### Parts that inherit the terrain (1099, note 0020, 2026-12-25)
+- A building's earthworks show the ground they stand on: the tile's texture and colour beneath each point, lit by the part's own shape (`core/art_direction.md > Parts that inherit the terrain`). Mainly the Cults, whose buildings are partly heaped up out of the land.
+- **In the model**: the inheriting part is its own mesh or slot with the material named `Terrain`. Its base colour is ignored; give it roughness and a bump so the earth reads as earth. The structure on it keeps its own materials.
+- **First user**: the Garrison's mound. Each building's Look says which of its parts inherit.
+
 ## Factions
 
 Study 0001 (2026-12-15) offers three directions per faction on its fast light vehicle; the user's picks will be recorded here.
