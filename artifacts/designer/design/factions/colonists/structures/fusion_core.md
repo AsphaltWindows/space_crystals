@@ -9,6 +9,7 @@ A fusion power-generation facility. Unlocks the Colonists' anti-ground energy-be
 ## Unlocks
 - **Plasma Turret** Warp In (TechPrerequisite of a defensive structure)
 - **Shield Battery** production at the Heavy Portal (Unit Prerequisite, together with a Structural Analyzer; user, 2026-12-06)
+- **Transporter** production at the Robo Portal (Unit Prerequisite, together with a Relay Array; user, 2026-12-25)
 
 ## Research
 - **Shield Generators** (named by the user, 2026-12-14; 3 levels) — shield upgrades: each level increases ShieldRegenRate (base 4 Shields/second, systems/combat.md > Shields). Does not change MaxShields. Applies to all Colonists units **and buildings** (the same objects that share the base rate). **One bonus for every object** (designer reading, confirmed by the user 2026-12-14: the base rate is shared, so its upgrade is too), placeholder **+1 Shields per second per level** (4 → 5 / 6 / 7). The user is unsure between +1 and +2 per level (+2 "might be too strong"): settle in the numbers pass. Regeneration bonuses from auras (Shield Battery's Regeneration Field, Carrier's aura) add on top (designer reading).

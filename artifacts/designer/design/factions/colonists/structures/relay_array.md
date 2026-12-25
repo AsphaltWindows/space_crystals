@@ -8,7 +8,7 @@ A surface-to-surface communications facility. Carries control signals and data b
 
 ## Unlocks
 - **Observer** production at the Robo Portal (Unit Prerequisite)
-- **Transporter** production at the Robo Portal (Unit Prerequisite; user, 2026-12-03)
+- **Transporter** production at the Robo Portal (Unit Prerequisite, together with a Fusion Core; user, 2026-12-03, 2026-12-25)
 
 ## Research
 ### Low-Latency Control

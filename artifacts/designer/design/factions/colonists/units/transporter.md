@@ -10,7 +10,7 @@
 ## Entity Type - Unit
 ## Faction - Colonists
 ## Produced at - Robo Portal (a machine, like the Drone and the Observer)
-## Unit Prerequisite - player owns at least one **Relay Array** (user, 2026-12-03)
+## Unit Prerequisite - player owns at least one **Relay Array** (user, 2026-12-03) and at least one **Fusion Core** (user, 2026-12-25)
 ## Domain - Air
 ## UnitBase - HoverCraft (user: a hover aircraft)
 ## TurretAttributes - None
@@ -45,5 +45,5 @@ Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.m
 - **Low-Latency Control** (Relay Array one-off, user 2026-12-14): +20% top speed and acceleration (factions/colonists/structures/relay_array.md > Research).
 - Energy: **MaxEnergy 200** (**250** with **Power Cells**, Fusion Core one-off, user 2026-12-14); starts at **50**; regenerates **0.75 per second** (**0.9375** with Power Cells (user, 2026-12-16: max-energy upgrades raise regeneration by the same 25%: systems/mechanics/energy_and_effects.md > Energy pools)) (a full pool moves 8 Beacon Capacity of units, e.g. 4 Lancers or 8 Drones; 25 energy refills in about 33 s).
 - Transport delay **16 frames (1 s)**.
-- Cost: Robo Portal, **125 Space Crystals, 400 frames (25 s)**; hotkey **E** (greyed "Requires a Relay Array" until one stands).
+- Cost: Robo Portal, **125 Space Crystals, 400 frames (25 s)**; hotkey **E** (greyed until both a Relay Array and a Fusion Core stand, as the Shield Battery's two prerequisites).
 - ObjectInterfaceState: BasicCombatUnitInterfaceState **without attack commands** (Q Move, E Hold Position, S Patrol, X Stop), plus **F: Transport** (then left-click an own unit; right-click or Escape cancels the targeting). Right-click: Move (Follow on a unit).
