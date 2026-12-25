@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- **Q0346** (reopened 1112): Demolisher (now 128 long, range 8) and a range-8 garrison reach each other at the same distance head-on; its 40 su coast puts it inside. Options: accept an even trade (restate role), shorten (~112) + stop-at-edge rule, stop-at-edge alone (still a dead heat), or range 9 (tried, reverted).
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
@@ -166,6 +165,7 @@ New standing decisions worth remembering: Drones Groupable + lingering build gho
 - **Colonists faction — econ loop plus first combat units now defined**: Drone, Beacon, Warp In mechanic, Egress Node, Roboport, Bioport, Starting Conditions, and the first two combat units (Sabre Legionnaire, Rifle Legionnaire) are all fully stated (see colonists_objects.md summary in TOC above). Still open: Beacon's own ObjectInterfaceState (should expose Warp In as a command — never formalized which panel button/flow triggers it), Roboport's and Bioport's full ObjectInterfaceState (which panel button queues a unit into BuildQueue, how RallyPoint is set via panel — explicitly deferred by user across multiple sessions, not yet resumed), and Shield regen upgrades (still a placeholder noted in combat.md, "discuss later"). Colonists now have combat capability but still only one unit line (two forms of the same Legionnaire) — no Vehicle/Mech/Air combat units yet, unlike the analogous gaps already tracked for GDO/Syndicate. If/when new Colonists buildings are added, remember to also add their row to the Constructs List table in the Warp In section (colonists_objects.md) — cost/time is easy to forget since it lives in a separate section from the building's own stat block.
 
 ## Insights
+- **Positioning is the player's** (user, 2026-12-25): no automatic stop-at-range-edge; the player positions units to out-range (e.g. Demolisher on a garrison's corner). Attack orders may coast into Range.
 - **Check the docs' current value before quoting it as "unchanged"** (2026-12-22: I listed turning radii 160/112/72 as current when the docs had 128/80/64; the user then approved them by "that"). And when the user says "that" after several open items, confirm which one before writing (0882/0883 misread).
 - **Blast centred on a target's edge** covers at most half of it for convex targets (user's observation, 2026-12-22): quote max damage as half the total.
 - **'Settled' (user, 2026-12-16)**: real values to playtest for balance, not mechanics filler; only the user changes them (README).
