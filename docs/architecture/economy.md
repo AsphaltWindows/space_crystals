@@ -117,23 +117,19 @@ section of its own.
   one farther from Side A, read off `sides()` so that it turns and flips with the structure; the client draws the
   hatches there. The Agent: 50 a load, 4 s of mining, 4 s of unloading, reaches of 8 su to mine and 9 to unload;
   alone it delivers every 256, 264, 284, 304, 328, 348 and 368 ticks at 0 to 6 GU from hatch to patch, edge to edge
-  (the design's table: 8.0 to 12.0 s over those distances; all within 15%). **Measured with DragMovement, with the
-  Drone's numbers of the design** (`tests/gathering/`, `tests/gathering_soak.rs`; nothing is tuned to the design's
-  table): one Drone with its patch 2 GU from the node, edge to edge, delivers every 73 ticks, 1.75 Space Crystals
-  per second (81 ticks and 1.58 before the design's numbers; 60 ticks on the stand-in mover it had before
-  DragMovement). On the reference field (8 patches in a row, the node 2 GU south of the middle), with gathering Drones
-  passing through each other, nothing jams:
-  4, 8, 12, 16, 20 and 24 Drones dealt out over the patches give 6.9, 12.7, 18.8, 25.3, 26.1 and 31.4 per second (before
-  the design's numbers: 6.3, 11.7, 17.2, 23.1, 24.5, 26.2; with the earlier rules: 17.9 for 12, 25.6 for 20, 27.3 for
-  24; the stand-in: 8.3, 15.1, 22.0, 26.8, 32.0, 32.0; the design: 6.9 for 4, about 25 for 16, about 26 for 20, 32 for
-  24). Three findings for the economy oracle: 24 Drones dealt out nearly saturate 8 patches (before the design they
-  didn't: the end patches' trips were longer than three Drones' mining covered); a Drone sent on from an occupied patch
-  to the nearest free one often finds that taken too when it gets there (dealt out, the longest one of 24 went between
-  two deliveries is 393 ticks, within 480, 30 s); and the waiting Drones' re-check costs up to 0.6 per second below 16
-  Drones and up to 1.3 over 16 (measured): the patch a waiting Drone leaves for is usually one whose own Drone is on its
-  way back to it. The 24-Drone soak costs 25.4 µs a tick in release (24.4 before the rules and 13 on the stand-in, each
-  measured side by side: a Drone's tick is the rules' step and then its own); with the numbers of the design, 25.8
-  against 27.0 before them, side by side. Under hard collision, as it first was, the field gridlocked from 12 Drones on.
+  (the design's table: 8.0 to 12.0 s over those distances; all within 15%). **Measured with DragMovement**
+  (`tests/gathering/`, `tests/gathering_soak.rs`; nothing is tuned to the design's table): one Drone with its patch 2
+  GU from the node, edge to edge, delivers every 132 ticks, 1.94 Space Crystals per second (`tests/gathering/trip.rs`).
+  On the reference field (8 patches in a row, the node 2 GU south of the middle), with gathering Drones passing through
+  each other, nothing jams: 4, 8, 12, 16, 20 and 24 Drones dealt out over the patches give 7.7, 14.3, 21.7, 28.7, 29.3
+  and 32.0 per second, and sent by one right-click 7.7, 14.4, 21.2, 26.1, 29.3 and 30.9 (`saturation_curve`). Three
+  findings for the economy oracle: 24 Drones dealt out saturate 8 patches; a Drone sent on from an occupied patch to
+  the nearest free one often finds that taken too when it gets there (the longest one of 24 went between two
+  deliveries is 281 ticks dealt out and 642 sent by one right-click, within 960 ticks, 30 s: it
+  swings with any change to the movement); and the waiting Drones' re-check costs income: with it switched off, sent by
+  one right-click the curve is 0.4 to 2.5 per second higher from 14 Drones on and the worst gap up to 290 ticks shorter,
+  dealt out 0.7 to 0.8 higher with 18 to 22 Drones (the patch a waiting Drone leaves for is usually one whose own Drone
+  is on its way back to it).
 - **Removal** (`Sim::remove_objects`): a plate takes its patch along if that is depleted, in the same tick, which
   opens the tile (the caller's grid sync covers it); a patch with crystals left stays, uncovered.
   A plate whose patch is removed (only a debug command does that) loses its extractor. `testing::referenced_ids`

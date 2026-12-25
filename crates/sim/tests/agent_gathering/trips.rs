@@ -64,7 +64,7 @@ fn one_agent_trips_follow_the_table_at_every_distance() {
 /// and they take turns at the hatch, one load each in turn: the Tunnel's full 12.5 Space Crystals per second, two
 /// Agents' worth (`factions/syndicate/units/agent.md > Gathering > Space Crystals`, the table's row 0). The second
 /// stands loaded behind the first, its corner taken, and never delivers: the close patch is oversaturated, a lock-up
-/// the design accepts (`factions/syndicate/units/agent.md > Gathering rules`, Hatch jams). Measured: 74 loads each in
+/// the design accepts (`factions/syndicate/units/agent.md > Close patches and traffic`). Measured: 74 loads each in
 /// ten minutes, a turn every 128 ticks.
 #[test]
 fn agents_at_a_patch_flush_against_the_hatch_take_turns_from_its_corners() {
@@ -109,6 +109,84 @@ fn agents_at_a_patch_flush_against_the_hatch_take_turns_from_its_corners() {
         assert_eq!(at[0].y > 544.0, south, "Agent {n} at {}", at[0]);
     }
     assert_eq!(income(&t, TICKS / 2, TICKS), 12.5);
+}
+
+/// Two Agents sent from the same side to a patch flush against the hatch take the same corner: the first mines and
+/// unloads there without a step, one Agent's worth of income, and the second stands loaded behind it, its corner
+/// taken, and never delivers while the other corner stays empty
+/// (`factions/syndicate/units/agent.md > Close patches and traffic`).
+#[test]
+fn two_agents_from_the_same_side_at_a_flush_patch_lock_up_behind_the_first() {
+    const TICKS: Tick = 10 * 60 * TICKS_PER_SECOND;
+    let mut t = field(2, 0).start();
+    gather(&mut t, 1, &agents(2), 2);
+    t.run_until(TICKS / 2);
+    let halfway = object(&t, 4).pos;
+    t.run_until(TICKS);
+    let delivered = deliveries(&t);
+    assert!(delivered.len() > 50, "{} deliveries", delivered.len());
+    assert!(
+        delivered.iter().all(|d| (d.1, d.2, d.3) == (3, 1, LOAD)),
+        "only the first delivers"
+    );
+    assert_ceiling(&t, 1);
+    // One load per 256-tick trip, 6.25 a second; the window holds 37 of them.
+    assert_eq!(income(&t, TICKS / 2, TICKS), 50.0 * 37.0 / 300.0, "one Agent's worth");
+    assert_eq!(
+        object(&t, 3).pos,
+        Vec2::new(660.5, 596.5),
+        "the first at the south corner"
+    );
+    assert_eq!(load(&t, 4), LOAD, "the second stands loaded");
+    assert_eq!(delivered.iter().filter(|d| d.1 == 4).count(), 0);
+    let at = object(&t, 4).pos;
+    assert!(
+        at.distance(Vec2::new(716.28467, 595.4801)) < 0.01,
+        "the second waits behind the first, at {at}"
+    );
+    assert_eq!(at, halfway, "and stands still there");
+    assert_eq!(phase(&t, 4), Some(GatherPhase::ToDropOff));
+}
+
+/// The player's fix for the lock-up of the scene above: move the second Agent to the far corner, north of the hatch,
+/// and order it to mine the patch. From then on both deliver, one load each in turn, each from its own corner, and the
+/// income is the Tunnel's full 12.5 Space Crystals per second
+/// (`factions/syndicate/units/agent.md > Close patches and traffic`; `factions/syndicate/units/agent.md > Gathering >
+/// Space Crystals`, the table's row 0).
+#[test]
+fn moving_the_second_agent_to_the_far_corner_frees_the_lock_up() {
+    const LOCKED: Tick = 3000;
+    const FIRST_DELIVERY: Tick = 3242;
+    const END: Tick = 10 * 60 * TICKS_PER_SECOND;
+    let mut t = field(2, 0).start();
+    gather(&mut t, 1, &agents(2), 2);
+    t.run_until(LOCKED);
+    assert!(
+        deliveries(&t).iter().all(|d| d.1 == 3) && load(&t, 4) == LOAD,
+        "locked up"
+    );
+    let far = Vec2::new(660.5, 491.5);
+    let at = t.sim().tick() + 1;
+    t.order_at(at, P1, &[id(4)], OrderKind::Move(Target::Point(far)), false);
+    let arrived = run_to(&mut t, 600, "the second reaches the far corner", |t| {
+        object(t, 4).pos.distance(far) < 1.0
+    });
+    let at = t.sim().tick() + 1;
+    t.order_at(at, P1, &[id(4)], OrderKind::Gather(id(2)), false);
+    t.run_until(END);
+    assert_ceiling(&t, 1);
+    let delivered = deliveries(&t);
+    let first = delivered.iter().find(|d| d.1 == 4).expect("the second delivers").0;
+    assert_eq!(
+        first, FIRST_DELIVERY,
+        "the second's first delivery (arrived at {arrived})"
+    );
+    let later: Vec<u32> = (delivered.iter().filter(|d| d.0 > first)).map(|d| d.1).collect();
+    assert!(
+        later.windows(2).all(|pair| pair[0] != pair[1]),
+        "one load each in turn: {later:?}"
+    );
+    assert_eq!(income(&t, END / 2, END), 12.5);
 }
 
 /// One trip, phase by phase, at 2 grid units: MiningDuration 128 frames, then the load of 50 as the mining ends;

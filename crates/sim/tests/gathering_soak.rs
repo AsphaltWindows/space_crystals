@@ -31,11 +31,12 @@
 //! - **The waiting Drones' re-check costs income** (`factions/colonists/units/drone.md > Waiting
 //!   and re-checking`: every second, `tuning::gathering::Gathering::recheck_ticks`, a waiting Drone goes to a patch
 //!   that has freed up nearby): the patch it leaves for is usually one whose own Drones are on their way back to it, so
-//!   it chases a patch it often loses, and leaves its own without a Drone waiting. With the re-check switched off the
-//!   curve is up to 0.6 per second higher below 16 Drones and 1.0 to 1.3 with 20 to 24, and the worst gap up to 110
-//!   ticks shorter, so the re-check alone takes it (return to the last mined patch doesn't). With each
-//!   Drone re-checking on its own count rather than all in the same ticks it took
-//!   another 0.5 with 20 and 24 Drones (`tuning::gathering::Gathering::recheck_ticks`).
+//!   it chases a patch it often loses, and leaves its own without a Drone waiting. Measured with the re-check
+//!   switched off (`recheck_ticks` set past the soak's length): sent by one right-click, from 14 to 24 Drones the curve
+//!   is 0.4 to 2.5 per second higher (28.5 against 26.1 with 16) and the worst gap up to 290 ticks shorter (385
+//!   against 679 with 16), and with 12 Drones or fewer it is the same to within 0.2; dealt out, the curve is 0.7 to
+//!   0.8 higher with 18 to 22 Drones, equal elsewhere but 0.5 lower with 12, and the 24-Drone field is unchanged
+//!   (32.0, gap 281).
 //!
 //! ```sh
 //! cargo test -p sc_sim --release --test sim_economy gathering_soak::saturation_curve -- --ignored --nocapture --test-threads=1
