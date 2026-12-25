@@ -25,15 +25,27 @@ pub fn burrow_done(o: &Object) -> Option<f32> {
     (underground(o.kind) != underground(into)).then(|| progress.ratio().clamp(0.0, 1.0))
 }
 
-/// A spot reserved by a surfacing unit: its centre (view space) and its half extents, su.
+/// A spot reserved by a surfacing unit, as its Silhouette lies on it: its centre (view space), its half extents, su,
+/// and the sim facing its box is turned by (0 for a Silhouette that doesn't turn, `ObjectDef::silhouette_turns`).
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct ReservedSpot {
     pub center: Vec2,
     pub half: Vec2,
+    pub facing: f32,
+}
+
+impl ReservedSpot {
+    /// Its box's corners in their turn (view space), each of its sides moved `inset` su inwards.
+    pub fn corners(&self, inset: f32) -> [Vec2; 4] {
+        let along = sc_sim::math::facing_vector(self.facing);
+        let (a, b) = (along * (self.half.x - inset), along.perp() * (self.half.y - inset));
+        let c = self.center;
+        [c - a - b, c + a - b, c + a + b, c - a + b]
+    }
 }
 
 /// The spots reserved by the surfacing units among those `sight` sees, each as the ground unit it becomes would stand
-/// on it: where its surface ends, one of its lengths ahead of where it started (`sc_sim::underground::surface_pos`).
+/// on it: where it surfaces (`sc_sim::underground::surface_pos`), turned with its facing.
 pub fn reserved_spots(sim: &Sim, sight: &Sight) -> Vec<ReservedSpot> {
     sim.objects()
         .filter(|o| sight.sees(o))
@@ -42,17 +54,19 @@ pub fn reserved_spots(sim: &Sim, sight: &Sight) -> Vec<ReservedSpot> {
             Some(ReservedSpot {
                 center: sc_sim::underground::surface_pos(o),
                 half: into.def().half_extents().unwrap_or(Vec2::splat(SU_PER_GU / 2.0)),
+                facing: if into.def().silhouette_turns() { o.facing } else { 0.0 },
             })
         })
         .collect()
 }
 
-/// `spot`'s outline: four thin bands on the ground, inside its extents.
+/// `spot`'s outline: four thin bands on the ground along its box's sides, inside its extents.
 pub fn spot_shape(mesh: &mut ColorMesh, spot: ReservedSpot, z: f32) {
-    let c = crate::coords::view_to_world(spot.center);
-    let (lo, hi, w) = (c - spot.half, c + spot.half, SPOT_WIDTH);
-    mesh.rect(Vec2::new(lo.x, hi.y - w), hi, z, SPOT_COLOR);
-    mesh.rect(lo, Vec2::new(hi.x, lo.y + w), z, SPOT_COLOR);
-    mesh.rect(Vec2::new(lo.x, lo.y + w), Vec2::new(lo.x + w, hi.y - w), z, SPOT_COLOR);
-    mesh.rect(Vec2::new(hi.x - w, lo.y + w), Vec2::new(hi.x, hi.y - w), z, SPOT_COLOR);
+    let world = |corners: [Vec2; 4]| corners.map(crate::coords::view_to_world);
+    let (outer, inner) = (world(spot.corners(0.0)), world(spot.corners(SPOT_WIDTH)));
+    for i in 0..4 {
+        let j = (i + 1) % 4;
+        // Counter-clockwise in world space: the view's +y south mirrors the corners' turn.
+        mesh.polygon(&[outer[j], outer[i], inner[i], inner[j]], z, SPOT_COLOR);
+    }
 }

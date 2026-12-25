@@ -201,7 +201,8 @@ pub struct Invariants {
 
 /// The units a debug command teleported in the tick of `inputs` (`DebugCommand::SetPosition`), and those a Transport
 /// brought to its caster in it (`SimEvent::Transported`, `crate::transport`), and those that teleported to their anchor
-/// (`SimEvent::PhaseShifted`, `crate::anchor`): they may "move" without a goal.
+/// (`SimEvent::PhaseShifted`, `crate::anchor`), and those a deploy's drive jumped ahead (`crate::vehicle_deploy`, the
+/// drive: a Burrow's last frame, which changed its kind, and a Surface's first): they may "move" without a goal.
 fn teleported(sim: &Sim, inputs: &TickInputs) -> Vec<ObjectId> {
     let debug = (inputs.commands.iter()).filter_map(|c| match c.command {
         Command::Debug(DebugCommand::SetPosition { id, .. }) => Some(id),
@@ -209,9 +210,16 @@ fn teleported(sim: &Sim, inputs: &TickInputs) -> Vec<ObjectId> {
     });
     let transported = (sim.events().iter()).filter_map(|e| match *e {
         SimEvent::Transported { unit, .. } | SimEvent::PhaseShifted { unit, .. } => Some(unit),
+        SimEvent::KindChanged { id, from, .. } if crate::vehicle_deploy::drive(from) > 0.0 => Some(id),
         _ => None,
     });
-    debug.chain(transported).collect()
+    let surfacing = (sim.objects())
+        .filter(|o| {
+            crate::underground::reserves(o)
+                && crate::vehicle_deploy::under_way(o).is_some_and(|(_, progress)| progress.ticks_done() == 1)
+        })
+        .map(|o| o.id);
+    debug.chain(transported).chain(surfacing).collect()
 }
 
 fn leg_of(o: &Object) -> Option<Tick> {

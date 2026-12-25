@@ -23,8 +23,9 @@
 //!   burrows, hidden once underground;
 //! - `saves`: a game with passengers aboard, on the map and in the network, goes on alike after a save and in a replay;
 //! - `handling`: its 128 × 88 box, Reverse above ground only, and its underground path round Mountains and lakes;
-//! - `drive`: Burrow and Surface move it one length forward, Burrow needs drillable ground ahead, and Surface's check
-//!   is the spot one length ahead;
+//! - `drive`: Burrow and Surface move it one length forward, on one spot meanwhile, where it burrows from and where it
+//!   surfaces from Surface's first frame, there for blasts and targets; Burrow needs drillable ground ahead, and
+//!   Surface's check is the spot one length ahead;
 //! - `stats`: its HP and armour against an Artillery Rig's shell and Rocketman missiles, and its sight.
 //!
 //! Every test runs under the invariants of `TestSim`, the carrier invariant U1 among them.

@@ -31,7 +31,8 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      completion run in a Sim step right after `step_modes`, before 5a): for the units before the tick's first new id, each
      whose current order is a vehicle deploy under way takes one frame of it, at rest (a targeted deploy turning to
      its site's Side B first, a tick of the turn taking no frame: `vehicle_deploy::step`), and one whose deploy drives
-     it ahead (the Transport's burrow and surface, `vehicle_deploy::drive`) moves that frame's share of its length; one
+     it ahead (the Transport's burrow and surface, `vehicle_deploy::drive`) jumps its whole length, without a slide, in
+     a Surface's first frame or any other deploy's last, on one spot on either side of it; one
      whose frames are done becomes its pair's other type (`Sim::change_kind`, a `SimEvent::KindChanged`), its deploy
      order ends, and each order of its queue its new type can't carry out is dropped (`vehicle_deploy::can_take`, the
      gate's rule;

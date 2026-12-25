@@ -49,9 +49,13 @@
 //!   step taking no frame before, so it is its new type from tick `t + B + N` on. The same holds for a targeted deploy
 //!   whose unit arrives at its site still moving: its deploy starts on arrival, and its frames once it is at rest and
 //!   has turned (below): a turn of `K` ticks makes it its new type from tick `t + B + K + N` on.
-//! - **The drive** (`VehicleDeploy::advances`, the Transport's Burrow and Surface): each of its frames moves the unit
-//!   straight ahead along its facing by an even share of one of its lengths ([`drive`]), so that it ends its deploy one
-//!   length ahead of where it began ([`end_pos`]). Its facing and the rest of the model stay as above.
+//! - **The drive** (`VehicleDeploy::advances`, the Transport's Burrow and Surface;
+//!   `factions/syndicate/units/subterranean_transport.md > Burrowing and surfacing drive it forward one length`): the
+//!   unit stands on one spot through its deploy's frames, and ends it one of its lengths straight ahead along its
+//!   facing ([`drive`]). It jumps there in one frame, without a slide (`Object::prev_pos` too), the frame in which it
+//!   leaves the ground or goes under: a Surface's first ([`driven`]), any other deploy's last. Until then it stands
+//!   where its deploy began ([`start_pos`]), from then on where it leaves it ([`end_pos`]). Its facing and the rest of
+//!   the model stay as above.
 //! - **The targeted form** (`VehicleDeploy::targeted`; `systems/mechanics/modes.md > Archetype: Deploy (an order)`,
 //!   its parameters): its order, `OrderKind::VehicleDeployAt`, names the site of the structure the unit becomes, by
 //!   its footprint's top-left tile and its orientation ([`site`]). Its gate, its walk, its check on arrival and its
@@ -104,19 +108,36 @@ pub fn drive(kind: ObjectKind) -> f32 {
     }
 }
 
-/// Where `o`'s deploy leaves it (module docs, the drive): its position moved on along its facing by what is left of
-/// its type's [`drive`], the whole of it before its first frame (the spot Surface's check takes). Where it stands for
-/// a deploy that doesn't drive it.
+/// Where `o`'s deploy leaves it (module docs, the drive): its position moved on along its facing by its type's
+/// [`drive`] until its deploy has driven it ([`driven`]), the spot Burrow's and Surface's checks take; where it stands
+/// from then on, and for a deploy that doesn't drive it.
 pub fn end_pos(o: &Object) -> Vec2 {
-    let done = under_way(o).map_or(0.0, |(_, progress)| progress.ratio());
-    o.pos + math::facing_vector(o.facing) * (drive(o.kind) * (1.0 - done))
+    match driven(o) {
+        true => o.pos,
+        false => o.pos + math::facing_vector(o.facing) * drive(o.kind),
+    }
 }
 
-/// Where `o`'s deploy began (module docs, the drive): its position moved back along its facing by what its frames
-/// done have driven it. Where it stands for a unit that doesn't deploy or a deploy that doesn't drive it.
+/// Where `o`'s deploy began (module docs, the drive): its position moved back along its facing by its type's
+/// [`drive`] once its deploy has driven it ([`driven`]); where it stands until then, and for a unit that doesn't
+/// deploy or a deploy that doesn't drive it.
 pub fn start_pos(o: &Object) -> Vec2 {
-    let done = under_way(o).map_or(0.0, |(_, progress)| progress.ratio());
-    o.pos - math::facing_vector(o.facing) * (drive(o.kind) * done)
+    match driven(o) {
+        true => o.pos - math::facing_vector(o.facing) * drive(o.kind),
+        false => o.pos,
+    }
+}
+
+/// Whether `o` is a deploy under way that has driven it (module docs, the drive): a Surface whose first frame is done.
+/// Any other deploy drives its unit with its last frame, which ends it.
+fn driven(o: &Object) -> bool {
+    under_way(o).is_some_and(|(into, progress)| progress.elapsed > 0 && drives_first(o.kind, into))
+}
+
+/// Whether a `kind` unit's deploy into `into` drives it with its first frame (module docs, the drive): a Surface, the
+/// unit on the spot it surfaces onto from then on (`crate::underground::surfaces`).
+fn drives_first(kind: ObjectKind, into: ObjectKind) -> bool {
+    crate::underground::surfaces(kind, into)
 }
 
 /// Whether a `kind` unit deploys into a unit of type `into`: what a vehicle deploy order asks of the units it goes to.
@@ -391,7 +412,7 @@ pub(crate) fn step(o: &mut Object, research: Research) -> Option<(ObjectKind, Op
         ),
         _ => return None,
     };
-    let (done, frames) = match &mut active.state {
+    let (first, done) = match &mut active.state {
         // A deploy in stasis or disabled holds its frame, and its turn (`crate::acts::held`).
         Behaviour::VehicleDeploy(_) if held => return None,
         Behaviour::VehicleDeploy(progress) => {
@@ -399,14 +420,19 @@ pub(crate) fn step(o: &mut Object, research: Research) -> Option<(ObjectKind, Op
             if progress.elapsed == 0 && turn(facing, wanted, spin) {
                 return None;
             }
-            (progress.step(RATIO_ONE), progress.total)
+            (progress.elapsed == 0, progress.step(RATIO_ONE))
         }
         _ => return None,
     };
-    // The frame's share of its drive (module docs).
+    // The whole drive in one frame, without a slide (module docs).
     let drive = drive(o.kind);
-    if drive > 0.0 && frames > 0 {
-        o.pos += math::facing_vector(o.facing) * (drive / frames as f32);
+    let drives = match drives_first(o.kind, into) {
+        true => first,
+        false => done,
+    };
+    if drive > 0.0 && drives {
+        o.pos += math::facing_vector(o.facing) * drive;
+        o.prev_pos = o.pos;
     }
     done.then_some((into, at))
 }

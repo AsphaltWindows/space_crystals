@@ -96,7 +96,7 @@ pub(super) fn still(sim: &Sim, before: &Still, teleported: &[ObjectId]) -> Resul
             continue;
         }
         // A deploy that drives the unit keeps where it began (`vehicle_deploy::start_pos`), to the rounding of its
-        // frames' steps.
+        // drive.
         let began = vehicle_deploy::start_pos(o);
         let off = match vehicle_deploy::drive(o.kind) > 0.0 {
             true => began.distance(b.pos) > 0.05,

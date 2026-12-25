@@ -84,3 +84,45 @@ fn a_surfacing_unit_has_its_spot_outlined() {
     let bars = hp_bars(t.sim(), &sight(&t, P1), 1.0, &ClientTuning::BUILTIN, |_| false);
     assert!(bars.iter().any(|b| b.burrow_done.is_some()), "owner's bar");
 }
+
+/// Facing south, and facing south-east (45°), the outline of the spot a surfacing Transport reserved is its surfaced
+/// Silhouette turned with its facing on the spot one length ahead (`sc_sim::Shape::silhouette`): 88 su across and
+/// 128 su along, facing south.
+#[test]
+fn the_reserved_spot_turns_with_the_facing() {
+    for facing in [std::f32::consts::FRAC_PI_2, std::f32::consts::FRAC_PI_4] {
+        let mut t = ScenarioBuilder::new(&vec![".".repeat(48); 32].join("\n"))
+            .faction(P1, Faction::Syndicate)
+            .faction(P2, Faction::Gdo)
+            .spawn(ObjectKind::SubterraneanTransportBurrowed, Some(P1), SpawnAt::Point(AT))
+            .start();
+        let id = transport(&t).id;
+        t.face(id.0, facing).check_invariants(true);
+        let order = Command::Order {
+            units: vec![id],
+            kind: OrderKind::VehicleDeploy {
+                into: ObjectKind::SubterraneanTransport,
+            },
+            queue: false,
+        };
+        t.at(1, P1, order);
+        let spot = (0..30)
+            .find_map(|_| {
+                t.step();
+                reserved_spots(t.sim(), &sight(&t, P1)).first().copied()
+            })
+            .expect("its spot reserved");
+        let end = AT + sc_sim::math::facing_vector(facing) * 128.0;
+        let silhouette = sc_sim::Shape::silhouette(ObjectKind::SubterraneanTransport, end, facing);
+        let corners = spot.corners(0.0);
+        for corner in silhouette.corners() {
+            let on = corners.iter().any(|c| c.distance(corner) < 1e-3);
+            assert!(on, "facing {facing}: {corner} not among {corners:?}");
+        }
+        if facing == std::f32::consts::FRAC_PI_2 {
+            let lo = corners.iter().copied().reduce(Vec2::min).unwrap();
+            let hi = corners.iter().copied().reduce(Vec2::max).unwrap();
+            assert!((hi - lo).distance(Vec2::new(88.0, 128.0)) < 1e-3, "{lo} to {hi}");
+        }
+    }
+}

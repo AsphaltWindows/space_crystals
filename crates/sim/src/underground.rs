@@ -13,10 +13,10 @@
 //!   ValidTarget` 2). Area damage still hits it (`combat::area`). Nothing hidden blocks it, so its moves reveal
 //!   nothing.
 //! - **The drive** (`vehicle_deploy::drive`; `factions/syndicate/units/subterranean_transport.md > Burrowing and
-//!   surfacing drive it forward one length`): its Burrow and its Surface each move it one of its lengths straight
-//!   ahead over their frames, so that it ends each one length ahead. Meanwhile it stands, for the ground units and
-//!   for placements, on its drive's surface end ([`surface_pos`]): where it burrows from, its part above ground never
-//!   leaving that spot, and the spot it surfaces onto. Its position, where it is seen and hit, moves on evenly.
+//!   surfacing drive it forward one length`): its Burrow and its Surface each leave it one of its lengths straight
+//!   ahead. Meanwhile it is on one spot for everything, its position: where it is seen, hit, collided with and drawn,
+//!   and where a placement meets it. Burrowing, that is where it burrows from, until it is under; surfacing, the spot
+//!   it surfaces onto, from its Surface's first frame ([`surface_pos`]).
 //! - **Burrow's check** (`Sim::check_dig`): the underground type's Silhouette where the Burrow leaves it, one length
 //!   ahead, must lie on drillable tiles (its grid's, `NavClass::Underground`); what stands on the surface there is no
 //!   obstacle, as it passes beneath it. Judged as Surface's is, at the gate and as it starts.
@@ -56,14 +56,12 @@ use crate::object::Object;
 use crate::orders::{Behaviour, OrderKind};
 use crate::vehicle_deploy;
 
-/// Where `o` stands on the surface (module docs, the drive): a unit whose deploy drives it into or out of the ground
-/// stands there on its drive's surface end, where it burrows from (`vehicle_deploy::start_pos`) or where it surfaces
-/// (`vehicle_deploy::end_pos`): the ground units collide with it there, and a placement takes that spot. Any other
-/// object where it is.
+/// Where `o` stands on the surface (module docs, the drive): a unit surfacing on the spot it surfaces onto
+/// (`vehicle_deploy::end_pos`), its position from its Surface's first frame on, one length ahead of it until then; any
+/// other object where it is, a unit burrowing included.
 pub fn surface_pos(o: &Object) -> Vec2 {
     match vehicle_deploy::under_way(o) {
-        Some((into, _)) if vehicle_deploy::drive(o.kind) > 0.0 && is_underground(into) => vehicle_deploy::start_pos(o),
-        Some((into, _)) if vehicle_deploy::drive(o.kind) > 0.0 && surfaces(o.kind, into) => vehicle_deploy::end_pos(o),
+        Some((into, _)) if surfaces(o.kind, into) => vehicle_deploy::end_pos(o),
         _ => o.pos,
     }
 }
