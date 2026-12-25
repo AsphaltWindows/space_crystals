@@ -60,6 +60,7 @@ pub(crate) const CARRIER: ObjectDef = ObjectDef {
                 launch_interval: secs(0.5),
                 passengers_survive: true,
             },
+            rear: false,
             paradrop: None,
         }),
         // `factions/colonists/units/carrier.md > Shield Regeneration Aura`, `factions/colonists/units/carrier.md >

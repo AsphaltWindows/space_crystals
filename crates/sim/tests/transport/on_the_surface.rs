@@ -46,8 +46,9 @@ fn surfacing_it_is_seen_where_the_enemy_sees_and_a_ground_target_from_its_first_
     let mut t = wide(&[
         (BURROWED, P1, point(600.0, 600.0)),
         (BURROWED, P1, point(2200.0, 600.0)),
-        (PEACEKEEPER, P2, point(700.0, 600.0)),
-        (TWISTER, P2, point(600.0, 720.0)),
+        // Beside it, clear of the spot one length ahead that it surfaces onto.
+        (PEACEKEEPER, P2, point(640.0, 720.0)),
+        (TWISTER, P2, point(500.0, 720.0)),
     ]);
     let (near, far, pk, twister) = (id(1), id(2), id(3), id(4));
     let attack = |by: ObjectId| order(&[by], OrderKind::Attack(near));
@@ -92,7 +93,7 @@ fn surfacing_it_is_seen_where_the_enemy_sees_and_a_ground_target_from_its_first_
 fn burrowing_it_is_seen_and_a_target_until_it_is_underground() {
     let mut t = wide(&[
         (TRANSPORT, P1, point(600.0, 600.0)),
-        (PEACEKEEPER, P2, point(700.0, 600.0)),
+        (PEACEKEEPER, P2, point(600.0, 720.0)),
     ]);
     let (transport, pk) = (id(1), id(2));
     let attack = order(&[pk], OrderKind::Attack(transport));

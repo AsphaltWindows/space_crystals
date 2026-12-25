@@ -67,7 +67,7 @@ impl Occupant {
         {
             return Self {
                 kind: up,
-                pos: o.pos,
+                pos: crate::underground::surface_pos(o),
                 placement: None,
                 tier: None,
             };
@@ -86,9 +86,10 @@ impl Occupant {
             Some(_) => o.tunnel.as_ref().map(tier),
             None => None,
         };
+        // A unit burrowing occupies where it burrows from (`crate::underground::surface_pos`).
         Self {
             kind: o.kind,
-            pos: o.pos,
+            pos: crate::underground::surface_pos(o),
             placement: o.placement,
             tier,
         }

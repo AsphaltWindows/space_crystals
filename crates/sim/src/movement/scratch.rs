@@ -225,7 +225,8 @@ pub(super) fn body_of(o: &Object, mover: &Mover, movement: &MovementAttrs, half:
     Body {
         id: o.id,
         owner: o.owner,
-        pos: o.pos,
+        // A unit driving into or out of the ground stands on its drive's surface end (`underground::surface_pos`).
+        pos: crate::underground::surface_pos(o),
         half: oriented.map_or(half, |oriented| oriented.bound_half()),
         oriented,
         radius: o.def().radius(),

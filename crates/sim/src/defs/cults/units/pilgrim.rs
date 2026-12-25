@@ -66,6 +66,7 @@ pub(crate) const PILGRIM: ObjectDef = ObjectDef {
                 side: DockSide::Left,
             },
             // `> Carrying`: Drop: one passenger every few frames, each falling for a time (placeholders).
+            rear: false,
             paradrop: Some(ParadropDef {
                 interval: secs(0.125),
                 fall: secs(3.0),

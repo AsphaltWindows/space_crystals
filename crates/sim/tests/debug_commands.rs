@@ -176,7 +176,8 @@ fn commands_apply_in_order_within_a_tick() {
 /// A Surface under way reserves the unit's spot as the type it surfaces into, which it becomes there with no other
 /// check (`sc_sim::underground::reserved_as`), so a teleport is checked as that type (`docs/movement.md > 3`): onto a
 /// cliff, which the burrowed type may drive under but the surfaced one can't stand on, refused; onto plain ground,
-/// taken, and the unit comes up there.
+/// taken. The spot it surfaces onto, one length ahead of it (`sc_sim::underground::surface_pos`), moves there, and the
+/// unit comes up there.
 #[test]
 fn set_position_checks_a_surfacing_unit_as_the_type_it_surfaces_into() {
     // 8 × 4 tiles, flat, a cliff at tile (5, 1).

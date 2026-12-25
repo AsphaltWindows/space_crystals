@@ -15,8 +15,8 @@ const CHAMBER: ObjectKind = ObjectKind::NullChamber;
 /// counts the passengers throughout. Three Guards aboard: a Tier 1 Tunnel won't take the Transport
 /// ([`Reject::NoTransit`]: Tier 2+ for vehicles); at Tier 2 it drives in with them, the EjectMenu lists it alone, an
 /// Eject of a Guard is refused ([`Reject::NotInNetwork`]: none is in the network), and the Guards stay aboard, held in
-/// their carrier. Ejected, it comes out loaded, and Unload All lets them out round it. Player 1's Tunnel Space in use
-/// is the same in every tick.
+/// their carrier. Ejected, it comes out loaded, its back to the Tunnel, and driven clear of it, Unload All lets them
+/// out behind it (`> Rear hatch`). Player 1's Tunnel Space in use is the same in every tick.
 #[test]
 fn it_drives_into_a_tier_2_tunnel_loaded_and_comes_out_loaded() {
     let (mut t, transport, guards) = network(&[], 3, 1);
@@ -52,15 +52,17 @@ fn it_drives_into_a_tier_2_tunnel_loaded_and_comes_out_loaded() {
     assert_eq!(aboard(&t, transport), loaded, "out loaded");
     assert_eq!(space_used(&t, P1), space);
     let unload = out + 1;
-    t.at(unload, P1, order(&[transport], OrderKind::UnloadAll));
-    step_until(&mut t, 120, "they come out", |t| aboard(t, transport).is_empty());
+    let clear = object(&t, transport).pos - Vec2::new(0.0, 160.0);
+    t.at(unload, P1, order(&[transport], OrderKind::Move(Target::Point(clear))));
+    t.at(unload, P1, queued(&[transport], OrderKind::UnloadAll));
+    step_until(&mut t, 240, "they come out", |t| aboard(t, transport).is_empty());
     assert_eq!(unloaded(&t, transport).len(), 3);
     assert_eq!(space_used(&t, P1), space);
 }
 
 /// A loaded Transport, wounded, a minute in the network with a Null Chamber: the Transport comes out healed and buffed,
 /// its passengers wounded and unbuffed. The Transport and two Guards are wounded, and the Guards board it; inside, the
-/// Transport regains 1% of its MaxHP a second (`factions/syndicate/tunnels.md > Regeneration inside`), 3 HP, to its
+/// Transport regains 1% of its MaxHP a second (`factions/syndicate/tunnels.md > Regeneration inside`), 2.75 HP, to its
 /// MaxHP, and takes its 2 s Null Chamber turn; its passengers regain nothing and take no turn (`Held::service` stays
 /// empty), their HP the same in every tick. Ejected after a minute, the Transport holds the Null Chamber's exit buff
 /// and its passengers don't; unloaded, they come out as wounded as they went in, and unbuffed.
@@ -88,7 +90,7 @@ fn a_minute_inside_heals_and_buffs_it_and_not_its_passengers() {
         unchanged(&t);
     }
     let gain = hp(&t, transport) - at_entry;
-    assert!((gain - 3.0).abs() < 0.01, "1% of 300 a second: {gain}");
+    assert!((gain - 2.75).abs() < 0.01, "1% of 275 a second: {gain}");
     while t.sim().tick() < came_in + 60 * TICKS_PER_SECOND {
         t.step();
         unchanged(&t);
@@ -102,8 +104,11 @@ fn a_minute_inside_heals_and_buffs_it_and_not_its_passengers() {
     assert!(buffed(&t, transport), "it leaves buffed");
     unchanged(&t);
     let tick = t.sim().tick() + 1;
-    t.at(tick, P1, order(&[transport], OrderKind::UnloadAll));
-    step_until(&mut t, 120, "they come out", |t| aboard(t, transport).is_empty());
+    // Clear of the Tunnel at its back first (`> Rear hatch`: they come out behind it).
+    let clear = object(&t, transport).pos - Vec2::new(0.0, 160.0);
+    t.at(tick, P1, order(&[transport], OrderKind::Move(Target::Point(clear))));
+    t.at(tick, P1, queued(&[transport], OrderKind::UnloadAll));
+    step_until(&mut t, 240, "they come out", |t| aboard(t, transport).is_empty());
     for (&guard, &was) in guards.iter().zip(&theirs) {
         assert_eq!(hp(&t, guard), was, "{guard:?} as wounded as it went in");
         assert!(!buffed(&t, guard), "{guard:?} unbuffed");

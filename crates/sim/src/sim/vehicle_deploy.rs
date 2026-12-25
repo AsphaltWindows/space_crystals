@@ -24,19 +24,19 @@ impl Sim {
     /// new type from the tick's first phase, its held order first; a deploy that 5a starts takes its first frame at the
     /// next tick's step (`vehicle_deploy`'s timing).
     pub(super) fn step_vehicle_deploys(&mut self, first_new: ObjectId) {
-        // A Surface waits for its check before its first frame (`crate::underground`, Surface's check).
-        let mut surfacing = Vec::new();
+        // A Burrow or a Surface waits for its check before its first frame (`crate::underground`, their checks).
+        let mut digging = Vec::new();
         let mut done: Vec<(ObjectId, (ObjectKind, Option<Placement>))> = (self.objects.range_mut(..first_new))
             .filter_map(|(&id, o)| {
-                if let Some(into) = underground::surface_to_start(o) {
-                    surfacing.push((id, into));
+                if let Some(into) = underground::dig_to_start(o) {
+                    digging.push((id, into));
                     return None;
                 }
                 vehicle_deploy::step(o).map(|done| (id, done))
             })
             .collect();
-        for (id, into) in surfacing {
-            if self.surface_starts(id, into)
+        for (id, into) in digging {
+            if self.dig_starts(id, into)
                 && let Some(finished) = self.objects.get_mut(&id).and_then(vehicle_deploy::step)
             {
                 done.push((id, finished));

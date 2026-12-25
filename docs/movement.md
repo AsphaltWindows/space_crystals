@@ -1329,7 +1329,8 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
   numbers are its forward ones, driven into a dead end three tiles wide, too narrow to spin in, stays facing in;
   reversed to a point behind the mouth, it backs out as a Rig facing out drives out forwards, the same turns planned
   and the same rejoin past the mouth, its facing swung by about 59° and never round; the surfaced Subterranean
-  Transport, a DrillUnit, backs out alike (`tests/tracked/reverse.rs`).
+  Transport, a DrillUnit, backs out too, as fast as it drives, at which the turning law leaves it no turn, so that it
+  strays off its route and rejoins it on the way (`tests/tracked/reverse.rs`).
 - **Yielding**: an idle TrackedVehicle doesn't yield (`UnitBaseDef::yields`), as a
   WheeledVehicle doesn't, nor take the idle push apart; own idle infantry still yield to it. An idle Hand of Heaven in
   a lane stands while three of its owner's Militants go round it; an idle Drone steps aside

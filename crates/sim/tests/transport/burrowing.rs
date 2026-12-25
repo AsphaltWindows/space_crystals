@@ -4,8 +4,8 @@
 
 use super::*;
 
-/// `> Placeholder stats`: Burrow and Surface take 3 s each.
-pub(super) const FRAMES: Tick = secs(3.0);
+/// `> Placeholder stats`: Burrow and Surface take 2 s each.
+pub(super) const FRAMES: Tick = secs(2.0);
 
 pub(super) fn burrow() -> OrderKind {
     OrderKind::VehicleDeploy { into: BURROWED }
@@ -74,9 +74,8 @@ fn burrowed_it_is_hidden_from_the_enemy_and_only_a_blast_hurts_it() {
     assert_eq!(gate(&t, P2, blast.clone()), Ok(()));
     let tick = t.sim().tick() + 1;
     t.at(tick, P2, blast);
-    t.run(400);
-    let hp = object(&t, id(1)).hp.expect("destructible");
-    assert!(hp < MAX_HP, "a blast hurts it: {hp}");
+    // Till the first blast that lands: its box, 128 × 88, takes so much of each that a few more destroy it.
+    step_until(&mut t, 400, "a blast hurts it", |t| object(t, id(1)).hp < Some(MAX_HP));
     assert!(unknown_to(&t, P2, 1), "and it stays hidden");
 }
 
@@ -127,9 +126,10 @@ pub(super) fn burrowed_on(map: &str, x: f32, y: f32, more: impl FnOnce(ScenarioB
     started(more(scenario))
 }
 
-/// Surface is refused where its Silhouette would lie on a building, on Rugged ground or over a unit standing there,
-/// and it stays underground; a Surface Shift-queued after a move to a building is dropped there as it starts, the
-/// Transport staying underground where it stopped.
+/// Surface is refused where its Silhouette would lie, one length ahead of it (`> Burrowing and surfacing drive it
+/// forward one length`), on a building, on Rugged ground or over a unit standing there, and it stays underground; a
+/// Surface Shift-queued after a move to a building is dropped there as it starts, the Transport staying underground
+/// where it stopped.
 #[test]
 fn surface_is_refused_over_a_building_rugged_ground_and_a_unit() {
     let flat = flat(40, 24);
@@ -149,7 +149,7 @@ fn surface_is_refused_over_a_building_rugged_ground_and_a_unit() {
         Err(Reject::Blocked),
         "on Rugged ground"
     );
-    let g = burrowed_on(&flat, 736.0, 608.0, |b| b.spawn(GUARD, Some(P2), point(760.0, 608.0)));
+    let g = burrowed_on(&flat, 736.0, 608.0, |b| b.spawn(GUARD, Some(P2), point(880.0, 608.0)));
     assert_eq!(
         gate(&g, P1, order(&[id(1)], surface())),
         Err(Reject::Occupied(id(2))),
@@ -196,8 +196,10 @@ fn it_surfaces_over_an_expansion_and_on_a_plateau_as_a_ground_unit() {
     let mut p = burrowed_on(&rows.join("\n"), 600.0, 736.0, |b| {
         b.spawn(GUARD, Some(P1), point(600.0, 300.0))
     });
+    // Driven east to one length short of it, it comes up one length ahead, on it.
     let top = Vec2::new(1500.0, 736.0);
-    give(&mut p, order(&[id(1)], OrderKind::Move(Target::Point(top))));
+    let short = top - Vec2::new(2.0 * HALF.x, 0.0);
+    give(&mut p, order(&[id(1)], OrderKind::Move(Target::Point(short))));
     give(&mut p, queued(&[id(1)], surface()));
     p.run(800 + FRAMES);
     assert_eq!(kind(&p, 1), TRANSPORT, "on the plateau");

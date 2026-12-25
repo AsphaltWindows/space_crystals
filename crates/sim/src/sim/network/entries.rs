@@ -344,7 +344,11 @@ impl Sim {
             && network::lets_in(c, o.kind).is_ok()
             && mirage::admitted(c, o);
         let places = carry::def_of(c).and_then(|def| carry::places_in(def, o.kind, self.extra_places(c)));
-        let near = Shape::of(o).gap(&Shape::of(c)) <= rules().tuning.orders.proximity_su;
+        // Through its back alone for a carrier with a rear hatch, from behind it (`carry::rear_edge`, `carry::behind`).
+        let rear = carry::rear(c.kind);
+        let side = if rear { carry::rear_edge(c) } else { Shape::of(c) };
+        let near = Shape::of(o).gap(&side) <= rules().tuning.orders.proximity_su
+            && (!rear || carry::behind(c.kind, c.pos, c.facing, o.pos));
         let room = places.is_some_and(|places| places <= self.room(carrier));
         let follows = carry::def_of(c).is_some_and(carry::hangar);
         match (suits, near) {

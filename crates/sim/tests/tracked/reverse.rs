@@ -224,11 +224,11 @@ fn a_rig_sent_round_in_the_dead_end_turns_as_far_as_it_fits_boxed_in_and_a_rever
 }
 
 /// The DrillUnit above ground backs up as a TrackedVehicle does (`systems/units.md > DrillUnit`; the surfaced
-/// Subterranean Transport's SpeedTurnRadiusMovement, ReverseMaxSpeed half its MaxSpeed): it could spin round in the
-/// corridor, small as it is, but reversed out of the dead end it backs out, every move against its facing, the turns
-/// of its path planned for it backing up (onto its first leg, which slants some 6° off its facing across the corridor,
-/// from where it stands; at the corridor's mouth), no rejoin and no new path, its facing swung by about 46° and never
-/// by more than 65°.
+/// Subterranean Transport's SpeedTurnRadiusMovement, ReverseMaxSpeed its MaxSpeed): it could spin round in the
+/// corridor, but reversed out of the dead end it backs out, every move against its facing, one turn of its path
+/// planned for it backing up (at the corridor's mouth: its path, planned for its width, starts straight along the
+/// corridor), and no new path. Backing up as fast as it drives, at which the turning law leaves it no turn, it strays
+/// off its route and rejoins it 12 times on the way. Its facing swings by about 88°, never round.
 #[test]
 fn the_drill_unit_above_ground_backs_out_of_the_dead_end_as_a_tracked_vehicle() {
     let kind = ObjectKind::SubterraneanTransport;
@@ -236,11 +236,11 @@ fn the_drill_unit_above_ground_backs_out_of_the_dead_end_as_a_tracked_vehicle() 
     out.all_one_way(true).expect("backwards all the way out");
     assert_eq!(
         (out.turns, out.rejoins, out.repaths),
-        (2, 0, 0),
+        (1, 12, 0),
         "turns planned, rejoins, new paths"
     );
     let most = out.swing(faces);
-    assert!(most < 65f32.to_radians(), "never round: at most {most}");
+    assert!(most < 90f32.to_radians(), "never round: at most {most}");
 }
 
 /// Backing up from rest onto a leg square to the way it backs, a Demolisher (`factions/colonists/units/demolisher.md`:

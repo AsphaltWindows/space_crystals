@@ -109,7 +109,7 @@ pub(crate) const LASER_BATTERY_RECIPE: Recipe = Recipe {
 pub(crate) const SUBTERRANEAN_TRANSPORT_RECIPE: Recipe = Recipe {
     kind: ObjectKind::SubterraneanTransport,
     cost: 200,
-    frames: secs(25.0),
+    frames: secs(20.0),
     requires: &[ObjectKind::Forge],
     supplies: 0,
     flux: 0,
@@ -173,7 +173,7 @@ mod tests {
                 (ObjectKind::AssaultBike, 150, 480, &[][..]),
                 (ObjectKind::Shadebringer, 175, 640, &[ObjectKind::Vault][..]),
                 (ObjectKind::LaserBattery, 250, 800, &[ObjectKind::OpticsLab][..]),
-                (ObjectKind::SubterraneanTransport, 200, 800, &[ObjectKind::Forge][..]),
+                (ObjectKind::SubterraneanTransport, 200, 640, &[ObjectKind::Forge][..]),
             ]
         );
         let tunnel_space = recipes.map(|r| r.kind.def().unit.as_ref().and_then(|unit| unit.tunnel_space_cost));

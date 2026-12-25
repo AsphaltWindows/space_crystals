@@ -52,6 +52,7 @@ pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
             into: ObjectKind::LaserBattery,
             frames: secs(1.5),
             targeted: false,
+            advances: false,
         }),
         // `> Relay (ability, deployed only)`: only a deployed Laser Battery can relay (`crate::relay`), as far as its
         // weapon's Range (`> The relay`).
@@ -157,6 +158,7 @@ const LASER_BATTERY_UNIT: UnitDef = UnitDef {
         into: ObjectKind::LaserBatteryDeployed,
         frames: secs(1.5),
         targeted: false,
+        advances: false,
     }),
     ..UnitDef::NONE
 };

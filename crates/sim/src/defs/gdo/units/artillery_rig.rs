@@ -63,6 +63,7 @@ const ARTILLERY_RIG_UNIT: UnitDef = UnitDef {
         into: ObjectKind::ArtilleryRigDeployed,
         frames: secs(3.0),
         targeted: false,
+        advances: false,
     }),
     ..UnitDef::NONE
 };
@@ -118,6 +119,7 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
             into: ObjectKind::ArtilleryRig,
             frames: secs(3.0),
             targeted: false,
+            advances: false,
         }),
         ..ARTILLERY_RIG_UNIT
     }),
@@ -215,6 +217,7 @@ mod tests {
                 into,
                 frames: 96,
                 targeted: false,
+                advances: false,
             })
         };
         assert_eq!(mobile.vehicle_deploy, deploy(ObjectKind::ArtilleryRigDeployed));

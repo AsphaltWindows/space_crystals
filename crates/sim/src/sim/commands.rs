@@ -65,6 +65,10 @@ impl Sim {
             Checked::Remove(id) => self.remove_objects(&[id]),
             Checked::Teleport { id, pos } => {
                 if let Some(o) = self.objects.get_mut(&id) {
+                    // A unit driving through a burrow or a surface stands on the spot its drive starts or ends on
+                    // (`crate::underground::surface_pos`), which the gate checked at `pos`: that spot moves there,
+                    // and the unit with it, the rest of its drive kept.
+                    let pos = pos + (o.pos - crate::underground::surface_pos(o));
                     // No interpolation from the old position.
                     o.pos = pos;
                     o.prev_pos = pos;

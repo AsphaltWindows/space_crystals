@@ -187,11 +187,13 @@ pub(super) fn landed_on(sim: &Sim, before: &BTreeMap<ObjectId, Seen>, evacuated:
 }
 
 /// I1: no two units of a layer overlap, but for the exceptions of [`may_overlap`]. Their shapes
-/// (`Shape::of`): a Silhouette that turns with its facing as it lies, by the separating-axis test (`Shape::overlaps`).
+/// (`Shape::silhouette`): a Silhouette that turns with its facing as it lies, by the separating-axis test
+/// (`Shape::overlaps`), a unit burrowing where it burrows from (`underground::surface_pos`).
 pub(super) fn no_overlaps(sim: &Sim, before: &BTreeMap<ObjectId, Seen>, arrivals: &Arrivals) -> Result<(), Violation> {
     // Only the ground layer collides: underground units pass through each other (`Domain::hard_collision`).
     for domain in [Domain::Ground] {
-        let boxes = by_low_x(sim, domain, |o| o.def().silhouette().map(|_| Shape::of(o)));
+        let at = |o: &Object| Shape::silhouette(o.kind, crate::underground::surface_pos(o), o.facing);
+        let boxes = by_low_x(sim, domain, |o| o.def().silhouette().map(|_| at(o)));
         for (i, &(_, a, a_unit)) in boxes.iter().enumerate() {
             let high = a.bounds().1.x;
             for &(low, b, b_unit) in &boxes[i + 1..] {

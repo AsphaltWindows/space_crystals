@@ -336,7 +336,9 @@ impl Sim {
     /// `i × spots / n`th on, round the ring, so that they spread round the carrier. A spot is free where the unit fits
     /// facing as the carrier does, on the map, by the rule of every unit put on it (`Sim::check_unit_fits_facing`),
     /// those out before it included. Each comes out so, idle, with a `SimEvent::Unloaded`; one for whom no ring has a
-    /// free spot stays aboard.
+    /// free spot stays aboard. A Docked carrier's rows along its structure's side and the rows behind one with a rear
+    /// hatch (`carry::side_spots`, `carry::rear_spots`) take the place of the rings, each passenger at the nearest free
+    /// spot of them.
     pub(in crate::sim) fn unload(&mut self, carrier: ObjectId) {
         let passengers: Vec<(ObjectId, ObjectKind)> = (self.passengers(carrier).into_iter())
             .map(|held| (held.object.id, held.object.kind))
@@ -356,15 +358,18 @@ impl Sim {
             })
             .fold(0.0, f32::max);
         let facing = o.facing;
-        // A Docked carrier's along its structure's side, each passenger at the nearest free spot of the rows.
+        // A Docked carrier's along its structure's side, and one with a rear hatch's behind it, each passenger at the
+        // nearest free spot of the rows.
         let dock = self.dock_of(o).filter(|&dock| carry::docked(o, Some(dock)));
+        let rear = carry::rear(o.kind);
         let rings: Vec<Vec<Vec2>> = (0..rules().tuning.holding.unload_rings)
             .map(|ring| match dock {
                 Some(dock) => carry::side_spots(o, dock, radius, ring),
+                None if rear => carry::rear_spots(o, radius, ring),
                 None => carry::ring_spots(o, radius, ring),
             })
             .collect();
-        let docked = dock.is_some();
+        let docked = dock.is_some() || rear;
         let count = passengers.len();
         for (i, &(unit, kind)) in passengers.iter().enumerate() {
             let fits =

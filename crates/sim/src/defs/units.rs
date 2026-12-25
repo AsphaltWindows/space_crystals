@@ -416,6 +416,12 @@ pub struct CarrierDef {
     /// one (`OrderKind::Drop`, `crate::paradrop`). `None` for every other carrier. Optional in files.
     #[serde(default)]
     pub paradrop: Option<ParadropDef>,
+    /// Whether its passengers board it and leave it through its back alone (`crate::carry`, the rear hatch;
+    /// `factions/syndicate/units/subterranean_transport.md > Rear hatch`): a unit boards on reaching its rear edge,
+    /// and Unload All puts them behind it. `false` for one boarded from any side and unloaded all round. Optional in
+    /// files.
+    #[serde(default)]
+    pub rear: bool,
 }
 
 /// A carrier's archetype (`systems/mechanics/carrying.md > Archetypes`), with its own parameters: what the carrier
@@ -488,6 +494,7 @@ impl CarrierDef {
         only: &[],
         archetype: CarrierArchetype::Ground { loading_state: None },
         paradrop: None,
+        rear: false,
     };
 
     /// Whether a unit of kind `kind` may board, by its kind alone ([`CarrierDef::only`]).
@@ -591,6 +598,11 @@ pub struct VehicleDeploy {
     /// worker-built structure's, and `into` is a structure placed there at completion, the damage taken carried over.
     /// `false` for a deploy in place (`OrderKind::VehicleDeploy`).
     pub targeted: bool,
+    /// Whether the unit drives one of its lengths (its Silhouette's) straight ahead over the frames, evenly, and ends
+    /// its deploy there (`crate::vehicle_deploy`, the drive; `factions/syndicate/units/subterranean_transport.md >
+    /// Burrowing and surfacing drive it forward one length`). `false` for a deploy where the unit stands.
+    #[serde(default)]
+    pub advances: bool,
 }
 
 /// How an augmentable unit type takes its Augmentations' increments (`UnitDef::augmentable`,
@@ -655,10 +667,11 @@ impl UnitDef {
         self.tank.as_ref()?.toggles.iter().find(|toggle| toggle.lays == kind)
     }
 
-    /// Whether it takes the Reverse order (`systems/controls/commands.md > Reverse`): its base can reverse, and its
-    /// movement model knows how ([`MovementAttrs::reverse_speed`]). The gate and the client's command card ask this.
+    /// Whether it takes the Reverse order (`systems/controls/commands.md > Reverse`): its base can reverse, it is not
+    /// underground (`systems/units.md > DrillUnit > CanReverse`), and its movement model knows how
+    /// ([`MovementAttrs::reverse_speed`]). The gate and the client's command card ask this.
     pub fn can_reverse(&self) -> bool {
-        self.base_def().can_reverse && self.movement.reverse_speed().is_some()
+        self.base_def().can_reverse && self.domain() != Domain::Underground && self.movement.reverse_speed().is_some()
     }
 
     /// Whether it moves by GliderMovement (`systems/units.md > GliderMovement`): it never stops

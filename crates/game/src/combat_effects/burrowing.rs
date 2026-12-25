@@ -33,14 +33,14 @@ pub struct ReservedSpot {
 }
 
 /// The spots reserved by the surfacing units among those `sight` sees, each as the ground unit it becomes would stand
-/// on it. A surfacing unit stands still, so the spot is where it is.
+/// on it: where its surface ends, one of its lengths ahead of where it started (`sc_sim::underground::surface_pos`).
 pub fn reserved_spots(sim: &Sim, sight: &Sight) -> Vec<ReservedSpot> {
     sim.objects()
         .filter(|o| sight.sees(o))
         .filter_map(|o| {
             let into = sc_sim::underground::reserved_as(o)?;
             Some(ReservedSpot {
-                center: o.pos,
+                center: sc_sim::underground::surface_pos(o),
                 half: into.def().half_extents().unwrap_or(Vec2::splat(SU_PER_GU / 2.0)),
             })
         })

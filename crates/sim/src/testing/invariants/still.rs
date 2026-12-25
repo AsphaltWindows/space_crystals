@@ -3,13 +3,14 @@
 //! (`factions/gdo/units/twister.md > Mines`; `systems/mechanics/spawned_objects.md > Common rules for spawned
 //! objects`). A unit the tick's inputs teleported is exempt from both.
 //!
-//! - **Who stands** is the defs' data alone: a unit whose deploy has its frames under way (`vehicle_deploy::switching`),
-//!   or of a type that has a deploy row and can't move (`vehicle_deploy::def_of`, `vehicle_deploy::immobile`: the
-//!   deployed side of a pair, which undeploys). A unit that still brakes before its frames start doesn't yet
-//!   (`vehicle_deploy` module docs, the timing).
+//! - **Who stands** is the defs' data alone: a unit whose deploy has its frames under way
+//!   (`vehicle_deploy::switching`), or of a type that has a deploy row and can't move (`vehicle_deploy::def_of`,
+//!   `vehicle_deploy::immobile`: the deployed side of a pair, which undeploys). A unit that still brakes before its
+//!   frames start doesn't yet (`vehicle_deploy` module docs, the timing).
 //! - **From a tick in which it stood to the next**, if it still deploys or is deployed, it keeps its position exactly
-//!   and has no momentum. Nothing pushes it and no carrier takes it while it deploys (`movement::yielding`); a carrier
-//!   that took a deployed unit would take it off the map, where this check doesn't look.
+//!   and has no momentum; one whose deploy drives it ahead (`vehicle_deploy::drive`) keeps where its deploy began
+//!   (`vehicle_deploy::start_pos`). Nothing pushes it and no carrier takes it while it deploys (`movement::yielding`);
+//!   a carrier that took a deployed unit would take it off the map, where this check doesn't look.
 
 use std::collections::BTreeMap;
 
@@ -57,7 +58,10 @@ impl Still {
             .filter_map(|o| {
                 let mine = mines::def_of(o.kind).is_some();
                 (mine || stands(o)).then(|| {
-                    let stand = Stand { pos: o.pos, mine };
+                    let stand = Stand {
+                        pos: vehicle_deploy::start_pos(o),
+                        mine,
+                    };
                     (o.id, stand)
                 })
             })
@@ -91,10 +95,17 @@ pub(super) fn still(sim: &Sim, before: &Still, teleported: &[ObjectId]) -> Resul
         if !held(o) {
             continue;
         }
-        if o.pos != b.pos {
+        // A deploy that drives the unit keeps where it began (`vehicle_deploy::start_pos`), to the rounding of its
+        // frames' steps.
+        let began = vehicle_deploy::start_pos(o);
+        let off = match vehicle_deploy::drive(o.kind) > 0.0 {
+            true => began.distance(b.pos) > 0.05,
+            false => began != b.pos,
+        };
+        if off {
             return fail(
                 "Y1",
-                format!("deploys or is deployed and moved from {} to {}", b.pos, o.pos),
+                format!("deploys or is deployed and moved from {} to {}", b.pos, began),
             );
         }
         let now = momentum(o);

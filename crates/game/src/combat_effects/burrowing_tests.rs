@@ -12,13 +12,14 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const AT: Vec2 = Vec2::new(800.0, 800.0);
 
-/// Player 1's Transport of `kind` told to change into the other one, with player 2's Guard near.
+/// Player 1's Transport of `kind`, facing east, told to change into the other one, with player 2's Guard near, beside
+/// it, clear of the spot one length ahead that it surfaces onto.
 fn start(kind: ObjectKind) -> TestSim {
     let mut t = ScenarioBuilder::new(&vec![".".repeat(48); 32].join("\n"))
         .faction(P1, Faction::Syndicate)
         .faction(P2, Faction::Gdo)
         .spawn(kind, Some(P1), SpawnAt::Point(AT))
-        .spawn(ObjectKind::Guard, Some(P2), SpawnAt::Point(AT + Vec2::new(60.0, 0.0)))
+        .spawn(ObjectKind::Guard, Some(P2), SpawnAt::Point(AT + Vec2::new(0.0, 80.0)))
         .start();
     let units = t.sim().objects().filter(|o| o.kind == kind).map(|o| o.id).collect();
     let into = match kind {
@@ -64,7 +65,8 @@ fn the_bar_follows_a_burrow_and_a_surface() {
     }
 }
 
-/// While it surfaces, the spot it reserved is outlined to its owner; before that, none; and the owner's bar shows.
+/// While it surfaces, the spot it reserved, one length ahead, is outlined to its owner; before that, none; and the
+/// owner's bar shows.
 #[test]
 fn a_surfacing_unit_has_its_spot_outlined() {
     let mut t = start(ObjectKind::SubterraneanTransportBurrowed);
@@ -73,7 +75,8 @@ fn a_surfacing_unit_has_its_spot_outlined() {
     for _ in 0..30 {
         t.step();
         if let Some(spot) = reserved_spots(t.sim(), &sight(&t, P1)).first() {
-            assert_eq!(spot.center, transport(&t).pos);
+            let ahead = AT + Vec2::new(128.0, 0.0);
+            assert!(spot.center.distance(ahead) < 1e-3, "{} not {ahead}", spot.center);
             spots += 1;
         }
     }

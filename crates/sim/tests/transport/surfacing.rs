@@ -22,22 +22,24 @@ fn sorted_aboard(t: &TestSim, carrier: ObjectId) -> Vec<ObjectId> {
     on
 }
 
-/// A burrowed Transport (1), facing east, surfaces where it stands; a Guard of its owner's (2), west of it, is ordered
-/// onto the middle of its spot from the Surface's first frame. The spot is reserved from that frame until it is up:
-/// the Guard gets to its west edge and is held back, never overlapping it, as it goes round the spot along its edges,
-/// as round any unit standing in its way (`docs/movement.md > 6.3`), until its move ends by the spot. A Move held
-/// meanwhile takes the Transport south once it is up, and the Guard, sent again, gets onto the spot.
+/// A burrowed Transport (1), facing east, surfaces onto the spot one length ahead of it
+/// (`factions/syndicate/units/subterranean_transport.md > Burrowing and surfacing drive it forward one length`); a
+/// Guard of its owner's (2), west of the spot, is ordered onto the middle of the spot from the Surface's first frame.
+/// The spot is reserved from that frame until it is up: the Guard gets to its west edge and is held back, never
+/// overlapping it, as it goes round the spot along its edges, as round any unit standing in its way
+/// (`docs/movement.md > 6.3`), until its move ends by the spot's south edge. A Move held meanwhile takes the Transport
+/// north once it is up, away from the Guard, and the Guard, sent again, gets onto the spot.
 #[test]
 fn while_it_surfaces_its_spot_holds_a_guard_back_until_it_is_up() {
     let spot = Vec2::new(736.0, 608.0);
-    let mut t = burrowed_on(&flat(40, 24), spot.x, spot.y, |b| {
-        b.spawn(GUARD, Some(P1), point(640.0, 608.0))
+    let mut t = burrowed_on(&flat(40, 24), spot.x - 2.0 * HALF.x, spot.y, |b| {
+        b.spawn(GUARD, Some(P1), point(612.0, 608.0))
     });
     assert!(object(&t, id(1)).facing.abs() < 1e-3, "facing east");
     let given = give(&mut t, order(&[id(1)], surface()));
     assert!(!reserves(&t, id(1)), "not before its first frame");
     give(&mut t, order(&[id(2)], OrderKind::Move(Target::Point(spot))));
-    give(&mut t, order(&[id(1)], move_to(spot.x, 1000.0)));
+    give(&mut t, order(&[id(1)], move_to(spot.x, 200.0)));
     let mut closest = f32::MAX;
     while object(&t, id(1)).kind == BURROWED {
         assert!(reserves(&t, id(1)), "tick {}: reserved", t.sim().tick());
@@ -48,7 +50,8 @@ fn while_it_surfaces_its_spot_holds_a_guard_back_until_it_is_up() {
         closest = closest.min(gap);
         t.step();
     }
-    assert_eq!(t.sim().tick(), given + FRAMES, "up after its 3 s");
+    assert_eq!(t.sim().tick(), given + FRAMES, "up after its 2 s");
+    assert!(object(&t, id(1)).pos.distance(spot) < 2.0, "up on the spot");
     assert!(closest < 4.0, "it got to the edge: {closest} su off");
     assert!(!reserves(&t, id(1)), "up: a ground unit");
     // Its move ended at the edge, its goal taken; sent again, it gets there.
@@ -75,15 +78,15 @@ fn off_the_spot(point: Vec2, spot: Vec2) -> f32 {
 }
 
 /// A Transport whose spot is reserved is an obstacle from that same tick (`underground::reserves`): a Guard of its
-/// owner's (2) is sent onto the middle of a burrowed Transport's (1) spot. Without a Surface it gets onto it; with
-/// one given as late as it still starts before the Guard would first overlap the spot, the spot is reserved by that
-/// tick, and the Guard never overlaps it from the tick it is reserved until the Transport is up.
+/// owner's (2) is sent onto the middle of a burrowed Transport's (1) spot, one length ahead of it. Without a Surface it
+/// gets onto it; with one given as late as it still starts before the Guard would first overlap the spot, the spot is
+/// reserved by that tick, and the Guard never overlaps it from the tick it is reserved until the Transport is up.
 #[test]
 fn a_reserved_spot_is_an_obstacle_from_the_same_tick() {
     let spot = Vec2::new(736.0, 608.0);
     let game = || {
-        let mut t = burrowed_on(&flat(40, 24), spot.x, spot.y, |b| {
-            b.spawn(GUARD, Some(P1), point(640.0, 608.0))
+        let mut t = burrowed_on(&flat(40, 24), spot.x - 2.0 * HALF.x, spot.y, |b| {
+            b.spawn(GUARD, Some(P1), point(612.0, 608.0))
         });
         give(&mut t, order(&[id(2)], OrderKind::Move(Target::Point(spot))));
         t
@@ -129,8 +132,8 @@ fn a_reserved_spot_is_an_obstacle_from_the_same_tick() {
     }
 }
 
-/// A loaded burrowed Transport given an Enter onto its owner's Tier 2 Tunnel surfaces where it is, its Surface ahead
-/// of the Enter in its orders, and then drives in with its two Guards aboard.
+/// A loaded burrowed Transport given an Enter onto its owner's Tier 2 Tunnel surfaces from where it is, coming up one
+/// length ahead, its Surface ahead of the Enter in its orders, and then drives in with its two Guards aboard.
 #[test]
 fn an_enter_while_burrowed_surfaces_it_where_it_is_then_it_drives_in() {
     let (mut t, transport, guards) = network(&[], 2, 2);
@@ -145,10 +148,14 @@ fn an_enter_while_burrowed_surfaces_it_where_it_is_then_it_drives_in() {
     let queue: Vec<OrderKind> = orders.queue.iter().map(|order| order.kind).collect();
     assert_eq!((current, queue), (Some(surface()), vec![OrderKind::Enter(T1)]));
     t.run_until(entering + FRAMES - 1);
-    assert_eq!(object(&t, transport).kind, BURROWED, "3 s");
+    assert_eq!(object(&t, transport).kind, BURROWED, "2 s");
     t.step();
     assert_eq!(object(&t, transport).kind, TRANSPORT, "surfaced");
-    assert_eq!(object(&t, transport).pos, at, "where it was");
+    let ahead = at + Vec2::new(2.0 * HALF.x, 0.0);
+    assert!(
+        object(&t, transport).pos.distance(ahead) < 2.0,
+        "one length ahead of where it was"
+    );
     step_until(&mut t, 800, "it drives in", |t| inside(t).contains(&transport));
     assert_eq!(sorted_aboard(&t, transport), guards, "loaded");
     assert!(dropped(&t, transport.0).is_empty());
@@ -171,11 +178,10 @@ fn burrowed_by_a_tunnel(map: &str, x: f32, y: f32, more: impl FnOnce(ScenarioBui
 
 /// Burrowed under a Factory of player 2's, tiles (4, 4) to (6, 6), and given an Enter onto its owner's Tunnel, it
 /// can't surface where it is: it drives off underground toward the Tunnel, surfaces at the first open ground on its
-/// way, well short of the Tunnel, and then drives in. Its route, planned by its width (one tile), runs diagonally off
-/// the Factory's corner through the centres of tiles (6, 6), (7, 7) and (8, 8). The centre of tile (6, 6),
-/// (416, 416), is inside the footprint, whose corner is at (448, 448); at (480, 480), facing south-east, its turned
-/// Silhouette is clear of the corner (9.3 su), and Surface's check tests it against the footprints as it lies
-/// (`Sim::check_unit_fits_facing`): it surfaces there, 181 su (128 su each way) from where it was burrowed.
+/// way, well short of the Tunnel, and then drives in. Its route, planned by its width (two tiles), runs diagonally off
+/// the Factory's corner, at (448, 448). From the corner, facing south-east, the spot one length ahead, (538.5, 538.5),
+/// is clear of the footprint, and Surface's check tests it against the footprints as it lies
+/// (`Sim::check_unit_fits_facing`): it comes up there, 264 su (186.5 su each way) from where it was burrowed.
 #[test]
 fn an_enter_under_a_building_surfaces_at_the_first_open_ground_on_the_way_then_drives_in() {
     let transport = id(2);
@@ -195,7 +201,7 @@ fn an_enter_under_a_building_surfaces_at_the_first_open_ground_on_the_way_then_d
     let up = object(&t, transport).pos;
     assert!(driven > 96.0, "it drove off the Factory underground: {up}");
     assert!(
-        up.distance(Vec2::new(480.0, 480.0)) < 1.0,
+        up.distance(Vec2::new(538.5, 538.5)) < 1.0,
         "at the first open ground, not by the Tunnel: {up}"
     );
     step_until(&mut t, 1200, "it drives in", |t| inside(t).contains(&transport));
@@ -203,10 +209,10 @@ fn an_enter_under_a_building_surfaces_at_the_first_open_ground_on_the_way_then_d
 }
 
 /// Burrowed under a Factory of player 2's north of the Tunnel, tiles (12, 3) to (14, 5), it drives south underground;
-/// the spot it drives to taken meanwhile by a Peacekeeper of player 2's spawned on it, its Surface is refused there as
-/// it starts, and it drives on to the next spot further along its route, surfaces there and drives in. Facing south,
-/// it fits between the Factory's edge (y 384) and the Tunnel's (640) with its centre from y 420 to 604: its route,
-/// planned by its width (one tile), has two spots there, the centres of tiles (13, 7) and (13, 8), 64 su apart.
+/// the spot it would come up on from the spot it drives to taken meanwhile by a Peacekeeper of player 2's spawned at
+/// the back of it, its Surface is refused there as it starts, and it drives on to the next spot further along its
+/// route, 64 su on, whose spot one length ahead is clear of the Peacekeeper and lies against the Tunnel: it surfaces
+/// there and drives in as it comes up.
 #[test]
 fn a_spot_taken_before_it_surfaces_there_sends_it_on_to_the_next_one() {
     let transport = id(2);
@@ -225,8 +231,14 @@ fn a_spot_taken_before_it_surfaces_there_sends_it_on_to_the_next_one() {
     step_until(&mut t, 200, "it drives off to a spot", |t| heading(t).is_some());
     let first = heading(&t).expect("a spot");
     let taken = t.sim().tick() + 1;
-    t.debug_at(taken, spawn(ObjectKind::Peacekeeper, P2, SpawnAt::Point(first)));
+    let blocker = first + Vec2::new(0.0, HALF.x + 16.0);
+    let pk = ObjectId(next_id(&t));
+    t.debug_at(taken, spawn(ObjectKind::Peacekeeper, P2, SpawnAt::Point(blocker)));
     t.run_until(taken);
+    assert!(
+        t.sim().object(pk).is_some(),
+        "the Peacekeeper at {blocker}, the spot {first}"
+    );
     assert_eq!(object(&t, transport).kind, BURROWED, "taken before it surfaces");
     step_until(&mut t, 600, "it drives on to a next spot", |t| {
         heading(t).is_some_and(|spot| spot != first)
@@ -236,9 +248,15 @@ fn a_spot_taken_before_it_surfaces_there_sends_it_on_to_the_next_one() {
         next.distance(at) > first.distance(at),
         "further along: {first} then {next}"
     );
-    step_until(&mut t, 800, "it surfaces", |t| object(t, transport).kind == TRANSPORT);
-    let up = object(&t, transport).pos;
-    assert!(up.distance(first) >= 64.0, "not on the taken spot: {up}");
+    // Its spot one length ahead lies against the Tunnel: up, it drives in the same tick.
+    step_until(&mut t, 800, "it surfaces", |t| {
+        sc_sim::vehicle_deploy::is_deploying(object(t, transport))
+    });
+    let up = sc_sim::vehicle_deploy::end_pos(object(&t, transport));
+    assert!(
+        up.distance(first + Vec2::new(0.0, 2.0 * HALF.x)) > 63.0,
+        "not on the taken spot: {up}"
+    );
     step_until(&mut t, 1200, "it drives in", |t| inside(t).contains(&transport));
     assert!(dropped(&t, transport.0).is_empty());
 }

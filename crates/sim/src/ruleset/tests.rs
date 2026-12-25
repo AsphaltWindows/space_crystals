@@ -823,9 +823,10 @@ fn a_tank_its_fields_and_a_vault_are_structure_and_their_numbers_live() {
     );
 }
 
-/// A carrier's hold is structure, what it takes included (`crate::carry`: who boards, and the panel's F,
-/// follow it), and its numbers apply live (its capacity, a base's places); a type's own Domain, crushing and
-/// yielding over its base's are structure too (`UnitDef::domain`: its collision layer and its grids follow it).
+/// A carrier's hold is structure, what it takes and its rear hatch included (`crate::carry`: who boards, and where,
+/// and the panel's F, follow it), and its numbers apply live (its capacity, a base's places); a type's own Domain,
+/// crushing and yielding over its base's are structure too (`UnitDef::domain`: its collision layer and its grids
+/// follow it).
 #[test]
 fn a_hold_and_a_domain_are_structure_and_the_hold_s_numbers_live() {
     use crate::defs::{CarrierArchetype, CarrierDef, Domain, Places, UnitBase};
@@ -850,9 +851,15 @@ fn a_hold_and_a_domain_are_structure_and_the_hold_s_numbers_live() {
         archetype: CarrierArchetype::Ground {
             loading_state: Some(Domain::Ground),
         },
+        rear: true,
         ..CarrierDef::NONE
     };
     assert_eq!(changed(&|r| transport(r).carries.as_mut().unwrap().capacity = 6), None);
+    assert_eq!(
+        changed(&|r| transport(r).carries.as_mut().unwrap().rear = false),
+        change("SubterraneanTransport", "rear"),
+        "where they board and come out"
+    );
     let heavy = |places| hold(4, UnitBase::HeavyInfantry, places);
     let light = Places {
         base: UnitBase::LightInfantry,

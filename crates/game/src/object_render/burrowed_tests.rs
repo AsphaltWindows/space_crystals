@@ -15,12 +15,14 @@ use crate::tuning::ClientTuning;
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 
+/// Player 1's unit of `kind` at (800, 800), and player 2's Guard beside it, north of it, clear of a surfaced
+/// Transport's box.
 fn with(kind: ObjectKind) -> TestSim {
     ScenarioBuilder::new(&vec![".".repeat(48); 32].join("\n"))
         .faction(P1, Faction::Syndicate)
         .faction(P2, Faction::Gdo)
         .spawn(kind, Some(P1), SpawnAt::Point(Vec2::new(800.0, 800.0)))
-        .spawn(ObjectKind::Guard, Some(P2), SpawnAt::Point(Vec2::new(880.0, 800.0)))
+        .spawn(ObjectKind::Guard, Some(P2), SpawnAt::Point(Vec2::new(800.0, 720.0)))
         .start()
 }
 

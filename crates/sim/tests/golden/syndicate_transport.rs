@@ -8,7 +8,7 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 
 use sc_sim::network::Place;
-use sc_sim::{DebugCommand, SimConfig, TunnelCommand};
+use sc_sim::{DebugCommand, SimConfig, TunnelCommand, carry};
 
 use super::*;
 
@@ -36,9 +36,9 @@ const SIX: [ObjectId; 6] = [
 ];
 /// The Transport, trained.
 const TRANSPORT: ObjectId = ObjectId(17);
-/// The Train is clicked in this tick, and the Transport is finished 800 frames on, inside the network.
+/// The Train is clicked in this tick, and the Transport is finished 640 frames on, inside the network.
 const TRAIN: Tick = 2;
-const DONE: Tick = TRAIN + 799;
+const DONE: Tick = TRAIN + 639;
 /// It is ejected in the tick after, and the Guards are sent onto it once it is out.
 const EJECT: Tick = DONE + 1;
 const BOARD: Tick = EJECT + 16;
@@ -54,13 +54,13 @@ const BACK: Tick = 1720;
 const OUT_AGAIN: Tick = 2360;
 const ATTACK: Tick = 2400;
 /// It dies in this tick, to the six Peacekeepers, each firing from its Range measured from its centre: the two
-/// holding at (1100, 700) and (1150, 700) fire first, their first hits landing in ticks 2405 and 2411, the other four
-/// once they are in range, from 2423, 2438, 2459 and 2483 (ids 13, 14, 16 and 15, round, which walk round one another
+/// holding at (1100, 700) and (1150, 700) fire first, their first hits landing in ticks 2405 and 2409, the other four
+/// once they are in range, from 2418, 2430, 2455 and 2549 (ids 13, 14, 16 and 15, round, which walk round one another
 /// on their way). Each hits once a cycle of 32 ticks (aim 4, firing 2, cooldown 4, reload 22), its 8 less the
-/// Transport's PointArmor 3 from its side, and 1.25 times that from behind, where 11 comes round to
-/// (`systems/combat.md > DirectionalArmor`): 11 hits of 6.25 and 10, 10, 10, 9 and 8 of 5 take its 300 HP, the last
-/// 14's tenth, 2438 + 9 × 32. The game ends 324 ticks after.
-const DIES: Tick = 2726;
+/// Transport's PointArmor 2 from its side, and 1.25 times that from behind, where 11 and 15 are
+/// (`systems/combat.md > DirectionalArmor`): 12 hits of 7.5 and 8, 8, 8 and 7 of 6 take its 275 HP, the last 14's
+/// eighth, 2430 + 7 × 32. The game ends 324 ticks after.
+const DIES: Tick = 2654;
 const END: Tick = DIES + 324;
 /// The Tunnel Space each takes (`> Placeholder stats`: "TunnelSpaceCost 3"; the Guard's 1).
 const TRANSPORT_SPACE: u32 = 3;
@@ -110,7 +110,7 @@ fn queued(player: PlayerId, units: impl IntoIterator<Item = u32>, kind: OrderKin
 /// Player 1 (the Syndicate) has a Tunnel, set to Tier 2 and given 200 Space Crystals by debug commands in tick 1 (its
 /// upgrades and its mining aren't what the game is about), a Vehicle Assembly and a Forge, and four Guards; player 2
 /// (the GDO), three Peacekeepers holding in a line and six more east of the Tunnel. At [`TRAIN`] the Vehicle Assembly
-/// trains a Subterranean Transport (200, 800 frames), finished at [`DONE`] inside the network and ejected at [`EJECT`]
+/// trains a Subterranean Transport (200, 640 frames), finished at [`DONE`] inside the network and ejected at [`EJECT`]
 /// out of Side A's exit path. The four Guards, sent onto it at [`BOARD`], board it one by one. At [`GO`] it drives to
 /// the line's west end, and at [`THROUGH`] through the line, crushing each Peacekeeper as it reaches it, to
 /// [`UNLOAD_AT`], where its queued Unload All puts the four out round it in one tick. At [`REBOARD`] two of them board
@@ -241,8 +241,10 @@ fn during(seen: &mut Seen, tick: Tick, sim: &Sim) {
             SimEvent::Unloaded { unit, carrier } => {
                 assert_eq!(carrier, TRANSPORT, "tick {tick}");
                 let o = sim.object(unit).expect("out");
-                let near = o.pos.distance(sim.object(TRANSPORT).expect("the Transport").pos);
-                assert!(near < 100.0, "tick {tick}: {unit:?} round it, {near} su off");
+                let transport = sim.object(TRANSPORT).expect("the Transport");
+                let near = o.pos.distance(transport.pos);
+                let behind = carry::behind(transport.kind, transport.pos, transport.facing, o.pos);
+                assert!(behind && near < 140.0, "tick {tick}: {unit:?} behind it, {near} su off");
                 seen.unloaded.push((tick, unit));
             }
             SimEvent::Crushed { id, crusher, .. } => {

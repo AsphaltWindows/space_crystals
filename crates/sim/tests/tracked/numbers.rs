@@ -1,6 +1,7 @@
 //! The tracked vehicles' own numbers in a game: each one's top speeds forward and backing up (its doc's
 //! SpeedTurnRadiusMovement), the turning law's example, the Artillery Rig
-//! (`systems/units.md > SpeedTurnRadiusMovement`), and the Prospector's figures (`factions/gdo/units/prospector.md`).
+//! (`systems/units.md > SpeedTurnRadiusMovement`), the Prospector's figures (`factions/gdo/units/prospector.md`), and
+//! the Subterranean Transport's above ground and burrowed (`factions/syndicate/units/subterranean_transport.md`).
 //! The law's rates at half speed are `movement/tracked/tests.rs`.
 
 use sc_sim::math::PI;
@@ -18,7 +19,7 @@ const VEHICLES: [(ObjectKind, f32, f32); 8] = [
     (ObjectKind::Bastion, 160.0, 160.0),
     (ObjectKind::HandOfHeaven, 192.0, 40.0),
     (ObjectKind::LaserBattery, 160.0, 160.0),
-    (ObjectKind::SubterraneanTransport, 192.0, 36.0),
+    (ObjectKind::SubterraneanTransport, 192.0, 192.0),
 ];
 
 /// Unit 1 of `kind`, facing east on (3, 3) of an open map 32 tiles long, sent `back` on a Reverse 10 tiles west, or
@@ -214,4 +215,74 @@ fn from_full_speed_the_prospector_stops_in_about_half_a_second_and_40_su() {
     println!("the Prospector stops from full speed in {secs} s and {way} su");
     assert!((secs - 0.5).abs() < 0.05, "it stops in {secs} s");
     assert!((way - 40.0).abs() < 4.0, "it stops in {way} su");
+}
+
+/// The Subterranean Transport above ground and burrowed (`factions/syndicate/units/subterranean_transport.md >
+/// Placeholder stats`): the same treads, so its turning law at its own top speed in each mode.
+const TRANSPORTS: [(ObjectKind, f32); 2] = [
+    (ObjectKind::SubterraneanTransport, 192.0),
+    (ObjectKind::SubterraneanTransportBurrowed, 160.0),
+];
+
+/// `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: stopped, the Transport turns 180° in place
+/// in about 1.5 s above ground (47 ticks at about 123° a second) and 1.8 s burrowed (57 at about 102°).
+#[test]
+fn a_stopped_subterranean_transport_turns_round_in_about_1_5_s_and_burrowed_1_8_s() {
+    for ((kind, _), expected) in TRANSPORTS.into_iter().zip([1.5, 1.8]) {
+        let spun = half_turn(kind);
+        let secs = spun as f32 / 32.0;
+        println!("{kind:?}: a half turn in {spun} ticks, {secs} s");
+        assert!((secs - expected).abs() < 0.05, "{kind:?}: 180° in {secs} s");
+    }
+}
+
+/// `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: from rest the Transport reaches its top
+/// speed by its Acceleration of 128 su a second², 192 su a second in about 1.5 s above ground and 160 in about 1.25 s
+/// burrowed, and never passes it.
+#[test]
+fn the_subterranean_transport_reaches_its_top_speed_in_1_5_s_and_burrowed_1_25_s() {
+    for ((kind, top), expected) in TRANSPORTS.into_iter().zip([1.5, 1.25]) {
+        let ticks = straight(kind, false);
+        let speeds: Vec<f32> = ticks
+            .iter()
+            .map(|&(moved, _)| moved.length())
+            .skip_while(|&v| v == 0.0)
+            .collect();
+        let reached = (speeds.iter())
+            .position(|&v| about(v, per_sec(top)))
+            .expect("it reaches its top speed");
+        let secs = (reached + 1) as f32 / 32.0;
+        println!("{kind:?}: {top} su a second in {secs} s");
+        assert!((secs - expected).abs() < 0.05, "{kind:?}: its top speed in {secs} s");
+        assert!(fastest(&ticks) < per_sec(top) + 1e-3, "{kind:?}");
+    }
+}
+
+/// `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: from its top speed the Transport stops by
+/// its Deceleration of 384 su a second², in about 0.5 s and 48 su above ground and about 0.42 s and 33 su burrowed.
+/// Driving east at its top speed, it is given Stop.
+#[test]
+fn from_full_speed_the_subterranean_transport_stops_in_half_a_second_and_burrowed_0_42_s() {
+    for ((kind, top), (expected, way)) in TRANSPORTS.into_iter().zip([(0.5, 48.0), (0.42, 33.0)]) {
+        let mut t = flat(48, 7).spawn(kind, Some(P1), SpawnAt::Point(centre(2, 3))).start();
+        move_to(&mut t, 1, &[1], centre(46, 3));
+        while t.mover(1).momentum.length() < per_sec(top) {
+            t.step();
+            assert!(t.sim().tick() < 100, "{kind:?} gets up to full speed");
+        }
+        t.run(4);
+        let (from, stop) = (t.pos(1), t.sim().tick() + 1);
+        t.order_at(stop, P1, &[ObjectId(1)], OrderKind::Stop, false);
+        t.step();
+        let mut braking = 0;
+        while t.mover(1).momentum.length() > 0.0 {
+            t.step();
+            braking += 1;
+            assert!(braking < 64, "{kind:?} comes to rest");
+        }
+        let (secs, gone) = (braking as f32 / 32.0, t.pos(1).x - from.x);
+        println!("{kind:?} stops from full speed in {secs} s and {gone} su");
+        assert!((secs - expected).abs() < 0.05, "{kind:?} stops in {secs} s");
+        assert!((gone - way).abs() < 5.0, "{kind:?} stops in {gone} su");
+    }
 }

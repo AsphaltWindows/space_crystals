@@ -20,6 +20,9 @@ const GUARDS: [ObjectId; 2] = [ObjectId(2), ObjectId(3)];
 const FACTORY: TilePos = TilePos::new(12, 8);
 /// The ring of cliffs on tiles (26, 6) to (34, 15), its plateau inside, and where the Transport surfaces on it.
 const PLATEAU: Vec2 = Vec2::new(1952.0, 640.0);
+/// Where it drives to underground: one of its lengths short of [`PLATEAU`], which its Surface drives it on to
+/// (`factions/syndicate/units/subterranean_transport.md > Burrowing and surfacing drive it forward one length`).
+const SHORT: Vec2 = Vec2::new(PLATEAU.x - 128.0, PLATEAU.y);
 /// The Guards are sent onto it; it burrows, its move and its Surface queued, and its Unload All after them.
 const BOARD: Tick = 2;
 const BURROW: Tick = secs(12.5);
@@ -70,8 +73,8 @@ fn map() -> String {
 
 /// Player 1 (the Syndicate) has a Subterranean Transport and two Guards; player 2 (the GDO), a Factory across its way
 /// and a Peacekeeper on Hold near its start. At [`BOARD`] the Guards board it; at [`BURROW`] it burrows, then drives
-/// east underground, under the Factory and through the cliffs, to [`PLATEAU`], surfaces there and unloads the Guards
-/// round it.
+/// east underground, under the Factory and through the cliffs, to [`SHORT`], surfaces on [`PLATEAU`] and unloads the
+/// Guards behind it.
 pub(crate) fn syndicate_burrow() -> Game {
     let builder = ScenarioBuilder::new(&map())
         .faction(P1, Faction::Syndicate)
@@ -91,7 +94,7 @@ pub(crate) fn syndicate_burrow() -> Game {
         (1, order(P2, [5], OrderKind::Hold)),
         (BOARD, order(P1, GUARDS.map(|id| id.0), OrderKind::Enter(TRANSPORT))),
         (BURROW, order(P1, [TRANSPORT.0], to(BURROWED))),
-        (BURROW, queued([TRANSPORT.0], OrderKind::Move(Target::Point(PLATEAU)))),
+        (BURROW, queued([TRANSPORT.0], OrderKind::Move(Target::Point(SHORT)))),
         (BURROW, queued([TRANSPORT.0], to(ObjectKind::SubterraneanTransport))),
         (BURROW, queued([TRANSPORT.0], OrderKind::UnloadAll)),
     ];
@@ -109,7 +112,8 @@ pub(crate) fn syndicate_burrow() -> Game {
         expect: |sim| {
             SEEN.with_borrow(|seen| {
                 assert!(seen.seen_above, "player 2 saw it above ground");
-                assert!(seen.underground > 800, "{} ticks underground", seen.underground);
+                // Its drive underground, about 1400 su at 160 su/s, and its Surface's 2 s.
+                assert!(seen.underground > 350, "{} ticks underground", seen.underground);
                 assert!(
                     seen.under_factory > 20,
                     "{} ticks under the Factory",

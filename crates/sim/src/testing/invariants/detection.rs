@@ -218,7 +218,8 @@ mod tests {
             .spawn(
                 ObjectKind::Psion,
                 Some(PlayerId(2)),
-                SpawnAt::Point(Vec2::new(420.0, 320.0)),
+                // Beside it, clear of the spot one length ahead that it surfaces onto.
+                SpawnAt::Point(Vec2::new(320.0, 440.0)),
             );
         let mut sim = Sim::new(&builder.build());
         let into = ObjectKind::SubterraneanTransport;

@@ -15,6 +15,9 @@ use crate::testing::ScenarioBuilder;
 
 const P1: PlayerId = PlayerId(1);
 const TRANSPORT: ObjectId = ObjectId(1);
+/// Where the Transport stands in [`POCKET`], facing east: its front 2 su clear of the pocket's east end and its sides
+/// 20 su clear of its north and south ends.
+const AT: Vec2 = Vec2::new(382.0, 192.0);
 
 /// A 12 × 8 map of cliffs with a pocket of open ground on tiles (4, 2) to (6, 3), x 256..448 and y 128..256, and open
 /// ground east of column 7 from row 0 to row 7, but for column 7's cliffs: the pocket is closed.
@@ -29,14 +32,13 @@ const POCKET: &str = "
     ccccccccc...
 ";
 
-/// Player 1's Subterranean Transport ([`TRANSPORT`]), facing east, in [`POCKET`] at (410, 192), its front 2 su clear of
-/// the pocket's east end and its sides 40 su clear of its north and south ends, and 4 of player 1's Guards in the open
-/// ground east of it, taken aboard (ids 2 to 5, boarded in that order): a game with tick 1 run.
+/// Player 1's Subterranean Transport ([`TRANSPORT`]), facing east, in [`POCKET`] at [`AT`], and 4 of player 1's Guards
+/// in the open ground east of it, taken aboard (ids 2 to 5, boarded in that order): a game with tick 1 run.
 fn loaded_in_the_pocket() -> Sim {
     let mut builder = ScenarioBuilder::new(POCKET).faction(P1, Faction::Syndicate).spawn(
         ObjectKind::SubterraneanTransport,
         Some(P1),
-        SpawnAt::Point(Vec2::new(410.0, 192.0)),
+        SpawnAt::Point(AT),
     );
     for k in 0..4 {
         let at = Vec2::new(624.0 + 64.0 * (k % 2) as f32, 64.0 + 128.0 * (k / 2) as f32);
@@ -53,11 +55,11 @@ fn loaded_in_the_pocket() -> Sim {
     sim
 }
 
-/// In the pocket, a Guard (round, 41 su across) fits on the nearest ring only at its spot behind the middle of the
-/// Transport's back, 60.5 su back on its centreline: the ring's other spots, 48.5 su off its centreline or ahead of it,
-/// reach into the cliffs. On the second ring only the spot behind that one has room, 105.5 su back, and the third ring
-/// lies beyond the pocket's west end. The two passengers longest aboard come out there, facing as the Transport does;
-/// the other two stay aboard, and the Transport's room stays 2.
+/// In the pocket, a Guard (round, 41 su across) comes out through the Transport's rear hatch onto the rows behind it
+/// (`crate::carry`, the rear hatch): the nearest, 88.5 su back, has two spots, 22.5 su either side of its centreline,
+/// the north one first, and both have room; the second row, 133.5 su back, reaches into the cliffs at the pocket's
+/// west end. The two passengers longest aboard come out on the first row, facing as the Transport does; the other two
+/// stay aboard, and the Transport's room stays 2.
 #[test]
 fn in_a_pocket_two_come_out_behind_it_and_two_with_no_free_spot_stay_aboard() {
     let mut sim = loaded_in_the_pocket();
@@ -68,9 +70,12 @@ fn in_a_pocket_two_come_out_behind_it_and_two_with_no_free_spot_stay_aboard() {
         .map(|o| (o.id, o.pos, o.facing))
         .collect();
     assert_eq!(out.len(), 2, "two out: {out:?}");
-    for (&(id, pos, facing), back) in out.iter().zip([60.5, 105.5]) {
-        let behind = Vec2::new(410.0 - back, 192.0);
-        assert!(pos.distance(behind) < 0.01, "{id:?} at {pos}: {back} su behind it");
+    for (&(id, pos, facing), across) in out.iter().zip([-22.5, 22.5]) {
+        let behind = AT + Vec2::new(-88.5, across);
+        assert!(
+            pos.distance(behind) < 0.01,
+            "{id:?} at {pos}: 88.5 su behind it, {across} su across"
+        );
         assert_eq!(facing, 0.0, "{id:?} faces as the Transport does");
     }
     assert_eq!(
@@ -90,11 +95,7 @@ fn in_a_pocket_two_come_out_behind_it_and_two_with_no_free_spot_stay_aboard() {
 fn entering_a_carrier_ends_a_damage_ramp() {
     let builder = ScenarioBuilder::new(POCKET)
         .faction(P1, Faction::Syndicate)
-        .spawn(
-            ObjectKind::SubterraneanTransport,
-            Some(P1),
-            SpawnAt::Point(Vec2::new(410.0, 192.0)),
-        )
+        .spawn(ObjectKind::SubterraneanTransport, Some(P1), SpawnAt::Point(AT))
         .spawn(ObjectKind::Guard, Some(P1), SpawnAt::Point(Vec2::new(624.0, 64.0)));
     let mut sim = Sim::new(&builder.build());
     sim.step(&Default::default());

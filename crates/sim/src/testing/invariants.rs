@@ -359,8 +359,8 @@ impl Invariants {
             };
             // Its shape: a Silhouette that turns with its facing is tested against the tiles as it lies
             // (`Shape::clear_on`), in a doorway by its bounding box (`Shape::bound_half`), as the movement step tests
-            // it.
-            let shape = Shape::of(o);
+            // it. A unit burrowing stands where it burrows from (`underground::surface_pos`).
+            let shape = Shape::silhouette(o.kind, crate::underground::surface_pos(o), o.facing);
             let half = shape.bound_half();
             let before = self.seen.get(&o.id);
             // I2: a ground box overlaps no blocked tile and stays on the map. The one exception
@@ -529,6 +529,13 @@ impl Invariants {
             let flying = glides || gliders::pushed(sim, o, &self.seen, teleported);
             // A thrust's burst moves it whether or not it has a goal (`crate::thrust`).
             let thrusting = burst.is_some();
+            // So does a deploy that drives it ahead (`vehicle_deploy::drive`), its frames under way or its last one
+            // done in this tick, which changed its kind.
+            let drove = |kind: crate::defs::ObjectKind| crate::vehicle_deploy::drive(kind) > 0.0;
+            let driving = (crate::vehicle_deploy::switching(o) && drove(o.kind))
+                || sim.events().iter().any(|e| {
+                    matches!(*e, crate::events::SimEvent::KindChanged { id, from, .. } if id == o.id && drove(from))
+                });
             // A unit that turned in place toward its aim in this tick without a goal
             // (`movement::turn_in_place`, the hull aim: its Orientation Turning, which a unit without a goal has from
             // nothing else, as the step stands every other one) may creep out of the contact of a spin cut short, by at
@@ -554,6 +561,7 @@ impl Invariants {
                 && !flying
                 && !creeping
                 && !thrusting
+                && !driving
             {
                 return fail(
                     "I5/I7",

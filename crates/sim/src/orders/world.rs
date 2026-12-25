@@ -46,6 +46,8 @@ pub(crate) struct View {
     pub owner: Option<PlayerId>,
     /// Its centre.
     pub pos: Vec2,
+    /// Its facing, radians (`Object::facing`).
+    pub facing: f32,
     pub shape: Shape,
     /// Its step over the last tick, from where it stood a tick before (`Mover::velocity`): zero for an object that
     /// isn't a unit, or one that has just appeared.
@@ -343,6 +345,7 @@ impl<'a> World<'a> {
                 owner: o.owner,
                 // Where it counts as being: a Glider past the map's edge at the nearest edge tile.
                 pos: o.map_pos(map),
+                facing: o.facing,
                 shape: Shape::on_map(o, map),
                 motion: o.mover.as_ref().map_or(Vec2::ZERO, |mover| mover.velocity),
                 // A walker's stride's once the research is known (`World::with_paces`).

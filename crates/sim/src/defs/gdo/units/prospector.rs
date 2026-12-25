@@ -48,6 +48,7 @@ pub(crate) const PROSPECTOR: ObjectDef = ObjectDef {
             into: ObjectKind::Outpost,
             frames: secs(5.0),
             targeted: true,
+            advances: false,
         }),
         ..UnitDef::NONE
     }),
@@ -104,6 +105,7 @@ mod tests {
             into: ObjectKind::Outpost,
             frames: 160,
             targeted: true,
+            advances: false,
         };
         assert_eq!(unit.vehicle_deploy, Some(row));
         let recipe = Recipe {

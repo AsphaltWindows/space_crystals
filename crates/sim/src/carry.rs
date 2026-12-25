@@ -17,7 +17,8 @@
 //!   order on a carrier, with infantry selected; it must be above ground
 //!   (`orders::enter`), by the one rule of every way in (`network::admits`). Its owner's units of a base it takes
 //!   ([`places`]: the Transport carries infantry only) walk up to it, after it as it drives, and board as their
-//!   shape comes within Proximity of its, edge to edge (`Orders::proximity_su`), from any side, if it has room for them
+//!   shape comes within Proximity of its, edge to edge (`Orders::proximity_su`), from any side (but through a rear
+//!   hatch, below), if it has room for them
 //!   (`Sim::room`: its places less those its passengers take; capacity 4 infantry). With no room, the Enter ends
 //!   and the unit idles beside it, as at a full building: so a fifth Guard stays out. Only
 //!   the owner's units board: there are no allies yet. **Placeholder (not in the design: from which
@@ -35,6 +36,12 @@
 //!   `SimEvent::Unloaded` (`systems/mechanics/carrying.md > Unloading`). The rings are
 //!   `Holding::unload_gap_su` apart, `Holding::unload_rings` of them, the
 //!   nearest first, and a passenger for whom none of them has a spot stays aboard, for the next Unload All.
+//! - **The rear hatch** (`CarrierDef::rear`; `factions/syndicate/units/subterranean_transport.md > Rear hatch`): a
+//!   carrier with one is boarded and unloaded through its back alone. A unit on an Enter walks round to behind it
+//!   ([`hatch_spot`], `orders::enter`), after it as it moves, and boards on coming within Proximity of its back edge
+//!   with its centre behind it ([`rear_edge`], [`behind`], `Sim::board`); Unload All puts its passengers on the nearest
+//!   free spots of the rows behind it, the nearest row first ([`rear_spots`]), none at its sides or in front: one with
+//!   no free spot there stays aboard.
 //! - **Death** (`factions/syndicate/units/subterranean_transport.md > Destroyed with passengers`): if it is
 //!   destroyed, all infantry inside die with it (above ground or underground): the removal path takes a carrier's
 //!   passengers along, those of a passenger that carries too, each with a `SimEvent::Died` where the carrier died
@@ -323,6 +330,67 @@ pub fn ring_spots(carrier: &Object, radius: f32, ring: u32) -> Vec<Vec2> {
         .into_iter()
         .map(|p| carrier.pos + ahead * p.x + across * p.y)
         .collect()
+}
+
+/// Whether a `kind` carrier is boarded and unloaded through its back alone (`CarrierDef::rear`; module docs, the rear
+/// hatch).
+pub fn rear(kind: ObjectKind) -> bool {
+    def_of_kind(kind).is_some_and(|def| def.rear)
+}
+
+/// The back edge of `carrier`'s Silhouette as it lies (module docs, the rear hatch): a strip 1 su deep inside its
+/// back, as wide as it is, which a unit boards on coming within Proximity of. Its whole shape for a carrier without a
+/// Silhouette's extents.
+pub fn rear_edge(carrier: &Object) -> Shape {
+    let Some(half) = carrier.def().half_extents() else {
+        return Shape::of(carrier);
+    };
+    let ahead = math::facing_vector(carrier.facing);
+    Shape::oriented(carrier.pos - ahead * (half.x - 0.5), Vec2::new(0.5, half.y), ahead)
+}
+
+/// Whether `pos` is behind a `carrier` carrier at `at`, facing `facing`: past the line of its back edge (module docs,
+/// the rear hatch), where a unit boards it.
+pub fn behind(carrier: ObjectKind, at: Vec2, facing: f32, pos: Vec2) -> bool {
+    let half = carrier.def().half_extents().map_or(0.0, |half| half.x);
+    (pos - at).dot(math::facing_vector(facing)) < -half
+}
+
+/// Where a unit of `kind` walks to board a `carrier` carrier at `pos`, facing `facing`, through its back (module docs,
+/// the rear hatch): behind the middle of its back edge, the unit's own half extent and half of Proximity clear of it,
+/// so that it boards on getting there.
+pub fn hatch_spot(carrier: ObjectKind, pos: Vec2, facing: f32, kind: ObjectKind) -> Vec2 {
+    let half = carrier.def().half_extents().map_or(0.0, |half| half.x);
+    let own = Shape::silhouette(kind, Vec2::ZERO, facing).bound_half().max_element();
+    let clear = half + own + rules().tuning.orders.proximity_su / 2.0;
+    pos - math::facing_vector(facing) * clear
+}
+
+/// The spots of row `row` (0 the nearest) behind carrier `carrier` (module docs, the rear hatch), for passengers that
+/// each fit in a circle of radius `radius` round their centre: a line across its facing, `Holding::unload_gap_su`
+/// clear of its back and of the row inside it, with spots spread across its width, centred on its middle, at least
+/// two radii and that gap apart, so that no two passengers on one row, nor on two, overlap. In their order of distance
+/// from the middle of its back, nearest first. Empty for anything but a unit, or a radius and a gap of nothing.
+pub fn rear_spots(carrier: &Object, radius: f32, row: u32) -> Vec<Vec2> {
+    let Some(half) = carrier.def().half_extents() else {
+        return Vec::new();
+    };
+    let gap = rules().tuning.holding.unload_gap_su.max(0.0);
+    let pitch = 2.0 * radius + gap;
+    if pitch <= 0.0 {
+        return Vec::new();
+    }
+    let ahead = math::facing_vector(carrier.facing);
+    let across = Vec2::new(-ahead.y, ahead.x);
+    let middle = carrier.pos - ahead * (half.x + radius + gap + row as f32 * pitch);
+    let reach = (half.y - radius).max(0.0);
+    let steps = (2.0 * reach / pitch) as u32 + 1;
+    let first = -((steps - 1) as f32) * pitch / 2.0;
+    let mut spots: Vec<Vec2> = (0..steps)
+        .map(|step| middle + across * (first + step as f32 * pitch))
+        .collect();
+    spots.sort_by(|a, b| a.distance_squared(middle).total_cmp(&b.distance_squared(middle)));
+    spots
 }
 
 /// The spots of row `row` (0 the nearest) along the side of `dock` that Docked carrier `carrier`, docked on

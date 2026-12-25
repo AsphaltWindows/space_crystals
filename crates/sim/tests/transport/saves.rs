@@ -1,5 +1,5 @@
-//! Saves, replays and the hash (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`) with passengers aboard: held at
-//! `network::Place::Carrier`, their carrier on the map or held in the network itself.
+//! Saves, replays and the hash (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`) with
+//! passengers aboard: held at `network::Place::Carrier`, their carrier on the map or held in the network itself.
 
 use sc_sim::{Replay, Sim};
 
@@ -63,7 +63,11 @@ fn a_game_with_passengers_aboard_goes_on_alike_after_a_save_and_in_a_replay() {
     let out = t.sim().tick();
     stages.push(out);
     let unload = out + 2;
-    t.at(unload, P1, order(&[transport], OrderKind::UnloadAll));
+    // Clear of the Tunnel at its back first: they come out behind it
+    // (`factions/syndicate/units/subterranean_transport.md > Rear hatch`).
+    let clear = object(&t, transport).pos - Vec2::new(0.0, 160.0);
+    t.at(unload, P1, order(&[transport], OrderKind::Move(Target::Point(clear))));
+    t.at(unload, P1, queued(&[transport], OrderKind::UnloadAll));
     t.at(unload, P1, order(&guards[2..], OrderKind::Enter(transport)));
     stages.push(unload);
     while t.sim().tick() < unload + 400 {

@@ -10,7 +10,7 @@
 //!   throughout, and it comes out loaded; it regenerates and takes its Null Chamber turn, and its passengers don't;
 //! - `combat`: a ground unit: no shots from its passengers, a Peacekeeper's target and not a Twister's
 //!   (`Reject::CannotHit`), colliding with ground units, crushing enemy Recruits and stopped by its own infantry;
-//! - `burrowing`: Burrow and Surface, 3 s each; underground it is hidden from the enemy, hurt by a blast and
+//! - `burrowing`: Burrow and Surface, 2 s each; underground it is hidden from the enemy, hurt by a blast and
 //!   no target, and drives under buildings and cliffs and through expansions and its own; Surface is refused over a
 //!   building, Rugged ground and a unit, at the gate or as it starts, and allowed over an expansion and on a plateau;
 //! - `surfacing`: its spot reserved while it surfaces, a Guard held back at its edge; an Enter while burrowed surfaces
@@ -21,7 +21,11 @@
 //! - `on_the_surface`: seen by an enemy who sees its spot and a Ground target from its surfacing's first frame done,
 //!   hurt by a Peacekeeper then, an anti-air Twister's no target; one out of sight unseen; seen and a target while it
 //!   burrows, hidden once underground;
-//! - `saves`: a game with passengers aboard, on the map and in the network, goes on alike after a save and in a replay.
+//! - `saves`: a game with passengers aboard, on the map and in the network, goes on alike after a save and in a replay;
+//! - `handling`: its 128 × 88 box, Reverse above ground only, and its underground path round Mountains and lakes;
+//! - `drive`: Burrow and Surface move it one length forward, Burrow needs drillable ground ahead, and Surface's check
+//!   is the spot one length ahead;
+//! - `stats`: its HP and armour against an Artillery Rig's shell and Rocketman missiles, and its sight.
 //!
 //! Every test runs under the invariants of `TestSim`, the carrier invariant U1 among them.
 
@@ -29,10 +33,13 @@ mod boarding;
 mod burrowing;
 mod combat;
 mod death;
+mod drive;
+mod handling;
 mod network;
 mod on_the_surface;
 mod production;
 mod saves;
+mod stats;
 mod surfacing;
 mod unloading;
 
@@ -50,11 +57,11 @@ const BURROWED: ObjectKind = ObjectKind::SubterraneanTransportBurrowed;
 const GUARD: ObjectKind = ObjectKind::Guard;
 const TUNNEL: ObjectKind = ObjectKind::Tunnel;
 
-/// `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: capacity 4 infantry; Silhouette 72x48
-/// space units, half of it along its facing and across it; MaxHP 300.
+/// `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: capacity 4 infantry; Silhouette 128x88
+/// space units, half of it along its facing and across it; MaxHP 275.
 const CAPACITY: usize = 4;
-const HALF: Vec2 = Vec2::new(36.0, 24.0);
-const MAX_HP: f32 = 300.0;
+const HALF: Vec2 = Vec2::new(64.0, 44.0);
+const MAX_HP: f32 = 275.0;
 /// A Guard's MaxHP (`factions/syndicate/units/guard.md`: "MaxHP - 120"), and its radius: its Silhouette is round
 /// (`systems/units.md > Unit > Silhouette`).
 const GUARD_HP: f32 = 120.0;

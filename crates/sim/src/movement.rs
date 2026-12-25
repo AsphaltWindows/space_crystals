@@ -361,7 +361,8 @@ pub(crate) fn step(
         scratch.doors.push(door.filter(|door| door.holds(o.pos, half)));
         if let Some(layer) = obstacle_layer(o, unit) {
             let kinds = scratch.bodies[index as usize].kinds();
-            scratch.layers[layer].insert(index, o.pos, half, kinds);
+            let pos = scratch.bodies[index as usize].pos;
+            scratch.layers[layer].insert(index, pos, half, kinds);
         }
     }
 

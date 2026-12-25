@@ -13,7 +13,7 @@ use crate::player::Faction;
 use crate::units::{per_sec, per_sec2, secs};
 
 /// The Silhouette's length in su: its footprint's, and the length its treads turn by (`MovementAttrs::spin_rate`).
-const LENGTH: f32 = 72.0;
+const LENGTH: f32 = 128.0;
 
 /// `factions/syndicate/units/subterranean_transport.md`, above ground: the Vehicle Assembly trains it behind a Forge,
 /// and it carries 4 infantry (`UnitDef::carries`, `crate::carry`). Its DrillUnit base is Underground, so this type has
@@ -22,31 +22,24 @@ const LENGTH: f32 = 72.0;
 pub(crate) const SUBTERRANEAN_TRANSPORT: ObjectDef = SUBTERRANEAN_TRANSPORT_DEF;
 
 /// `> Burrow (ability)`: the Transport underground, its base's nav class (`NavClass::Underground`). Its handling there
-/// is the above-ground type's: a placeholder (not in the design). Its Domain, crushing and yielding are its DrillUnit
-/// base's, and it keeps its passengers aboard (`UnitDef::carries`), which board and leave above ground only
-/// (`crate::carry::loads`). The surfaced type's Burrow makes one, and its Surface, a vehicle deploy back, is checked
-/// on the tile (`crate::underground`).
+/// is the above-ground type's but for its top speed, and it has no reverse (`> No reversing underground`). Its Domain,
+/// crushing and yielding are its DrillUnit base's, and it keeps its passengers aboard (`UnitDef::carries`), which board
+/// and leave above ground only (`crate::carry::loads`). The surfaced type's Burrow makes one, and its Surface, a
+/// vehicle deploy back, is checked on the tile (`crate::underground`).
 pub(crate) const SUBTERRANEAN_TRANSPORT_BURROWED: ObjectDef = ObjectDef {
     kind: ObjectKind::SubterraneanTransportBurrowed,
     name: "Subterranean Transport (Burrowed)",
     unit: Some(UnitDef {
-        movement: MovementAttrs::SpeedTurnRadius {
-            track_width: 36.0,
-            length: LENGTH,
-            spin_factor: DEFAULT_SPIN_FACTOR,
-            acceleration: Some(per_sec2(102.4)),
-            deceleration: Some(per_sec2(256.0)),
-            max_speed: per_sec(56.0),
-            reverse_max_speed: per_sec(36.0),
-        },
+        movement: treads(per_sec(160.0)),
         domain: None,
         crushes: None,
         yields: None,
         // `> Placeholder stats`: Burrow and Surface take the same time.
         vehicle_deploy: Some(VehicleDeploy {
             into: ObjectKind::SubterraneanTransport,
-            frames: secs(3.0),
+            frames: secs(2.0),
             targeted: false,
+            advances: true,
         }),
         ..SUBTERRANEAN_TRANSPORT_UNIT
     }),
@@ -59,9 +52,9 @@ const SUBTERRANEAN_TRANSPORT_DEF: ObjectDef = ObjectDef {
     name: "Subterranean Transport",
     faction: Some(Faction::Syndicate),
     category: Category::Unit,
-    // Silhouette 72x48 space units: its length along its facing, turned with the facing, as every vehicle's
+    // Silhouette 128x88 space units: its length along its facing, turned with the facing, as every vehicle's
     // (`ObjectDef::silhouette_turns`).
-    footprint: Footprint::Silhouette { w: LENGTH, h: 48.0 },
+    footprint: Footprint::Silhouette { w: LENGTH, h: 88.0 },
     selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
@@ -69,8 +62,8 @@ const SUBTERRANEAN_TRANSPORT_DEF: ObjectDef = ObjectDef {
     // (`systems/controls/selection.md > SelectionGroup > No smart-casting`).
     groupable: true,
     sight_range: 5.0,
-    max_hp: Some(300.0),
-    armor: Armor { point: 3.0 },
+    max_hp: Some(275.0),
+    armor: Armor { point: 2.0 },
     // `factions/syndicate/structures/forge.md > Research`.
     armor_upgrade: Some(ArmorUpgrade {
         line: ResearchLine::ArmoredChassis,
@@ -83,19 +76,25 @@ const SUBTERRANEAN_TRANSPORT_DEF: ObjectDef = ObjectDef {
     ..ObjectDef::NONE
 };
 
+/// `factions/syndicate/units/subterranean_transport.md > Placeholder stats`: its treads' handling, above ground and
+/// underground alike, with `max_speed` (su a tick) its top speed; its reverse the treaded default
+/// (`systems/units.md > SpeedTurnRadiusMovement`), which only the surfaced type takes (`UnitDef::can_reverse`).
+const fn treads(max_speed: f32) -> MovementAttrs {
+    MovementAttrs::SpeedTurnRadius {
+        track_width: 56.0,
+        length: LENGTH,
+        spin_factor: DEFAULT_SPIN_FACTOR,
+        acceleration: Some(per_sec2(128.0)),
+        deceleration: Some(per_sec2(384.0)),
+        max_speed,
+        reverse_max_speed: per_sec(192.0),
+    }
+}
+
 /// `factions/syndicate/units/subterranean_transport.md`: its unit attributes, above ground.
 const SUBTERRANEAN_TRANSPORT_UNIT: UnitDef = UnitDef {
     base: UnitBase::DrillUnit,
-    // Above ground as a TrackedVehicle: it has the Laser Battery's handling, a designer placeholder.
-    movement: MovementAttrs::SpeedTurnRadius {
-        track_width: 36.0,
-        length: LENGTH,
-        spin_factor: DEFAULT_SPIN_FACTOR,
-        acceleration: Some(per_sec2(102.4)),
-        deceleration: Some(per_sec2(256.0)),
-        max_speed: per_sec(192.0),
-        reverse_max_speed: per_sec(36.0),
-    },
+    movement: treads(per_sec(192.0)),
     rugged_terrain_defense_bonus: None,
     turret: None,
     attack: None,
@@ -122,12 +121,15 @@ const SUBTERRANEAN_TRANSPORT_UNIT: UnitDef = UnitDef {
         archetype: CarrierArchetype::Ground {
             loading_state: Some(Domain::Ground),
         },
+        // `> Rear hatch`.
+        rear: true,
         ..CarrierDef::NONE
     }),
     vehicle_deploy: Some(VehicleDeploy {
         into: ObjectKind::SubterraneanTransportBurrowed,
-        frames: secs(3.0),
+        frames: secs(2.0),
         targeted: false,
+        advances: true,
     }),
     ..UnitDef::NONE
 };
@@ -145,12 +147,14 @@ mod tests {
             (def.name, def.category, def.faction),
             ("Subterranean Transport", Category::Unit, Some(Faction::Syndicate))
         );
-        assert_eq!(def.silhouette(), Some(Vec2::new(72.0, 48.0)));
-        let three = Armor { point: 3.0 };
+        assert_eq!(def.silhouette(), Some(Vec2::new(128.0, 88.0)));
+        let two = Armor { point: 2.0 };
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
-            (Some(300.0), None, three, 5.0)
+            (Some(275.0), None, two, 5.0)
         );
+        let full = crate::combat::full_armor(def.armor.point, def.area());
+        assert!((full - 39.4).abs() < 0.1, "FullArmor about 39.4: {full}");
         assert_eq!((def.selectable, def.destructible, def.groupable), (true, true, true));
         let unit = def.unit.as_ref().unwrap();
         assert_eq!(unit.base, UnitBase::DrillUnit);
@@ -162,6 +166,7 @@ mod tests {
         assert_eq!((unit.crushes(), unit.yields()), (true, false));
         let hold = unit.carries.expect("a carrier");
         assert_eq!(hold.capacity, 4, "Capacity 4 infantry");
+        assert!(hold.rear, "a rear hatch");
         let bases = [
             UnitBase::LightInfantry,
             UnitBase::HeavyInfantry,
@@ -172,18 +177,20 @@ mod tests {
             [Some(1), Some(1), None],
             "infantry only, one place each"
         );
+        // 192 su/s both ways, 128 and 384 su/s² (a tick is 1/32 s).
         let movement = MovementAttrs::SpeedTurnRadius {
-            track_width: 36.0,
-            length: 72.0,
+            track_width: 56.0,
+            length: 128.0,
             spin_factor: 3.0,
-            acceleration: Some(0.1),
-            deceleration: Some(0.25),
+            acceleration: Some(0.125),
+            deceleration: Some(0.375),
             max_speed: 6.0,
-            reverse_max_speed: 1.125,
+            reverse_max_speed: 6.0,
         };
         assert_eq!(unit.movement, movement);
-        let spin = unit.movement.spin_rate().expect("a tracked spin").to_degrees();
-        assert!((spin - 9.55).abs() < 0.05, "spins about 9.55° a tick: {spin}");
+        assert!(unit.can_reverse());
+        let spin = unit.movement.spin_rate().expect("a tracked spin").to_degrees() * 32.0;
+        assert!((spin - 123.0).abs() < 0.5, "spins about 123° a second: {spin}");
         assert_eq!((unit.turret, unit.attack), (None, None), "AttackAttributes - none");
         assert_eq!(
             (
@@ -196,15 +203,16 @@ mod tests {
         assert_eq!((unit.worker, unit.deploy, unit.separation_radius), (None, None, None));
         let burrow = VehicleDeploy {
             into: ObjectKind::SubterraneanTransportBurrowed,
-            frames: 96,
+            frames: 64,
             targeted: false,
+            advances: true,
         };
-        assert_eq!(unit.vehicle_deploy, Some(burrow), "Burrow: 96 frames");
+        assert_eq!(unit.vehicle_deploy, Some(burrow), "Burrow: 64 ticks");
     }
 
-    /// `> Placeholder stats`: the underground MaxSpeed, the above-ground type's in all else.
+    /// `> Placeholder stats`: the underground MaxSpeed and no reverse, the above-ground type's in all else.
     #[test]
-    fn burrowed_it_drives_at_three_and_a_half() {
+    fn burrowed_it_drives_at_160_and_cannot_reverse() {
         let (surfaced, burrowed) = (
             ObjectKind::SubterraneanTransport.def(),
             ObjectKind::SubterraneanTransportBurrowed.def(),
@@ -221,24 +229,28 @@ mod tests {
         );
         let (surfaced, burrowed) = (surfaced.unit.as_ref().unwrap(), burrowed.unit.as_ref().unwrap());
         let underground = MovementAttrs::SpeedTurnRadius {
-            track_width: 36.0,
-            length: 72.0,
+            track_width: 56.0,
+            length: 128.0,
             spin_factor: 3.0,
-            acceleration: Some(0.1),
-            deceleration: Some(0.25),
-            max_speed: 1.75,
-            reverse_max_speed: 1.125,
+            acceleration: Some(0.125),
+            deceleration: Some(0.375),
+            max_speed: 5.0,
+            reverse_max_speed: 6.0,
         };
         assert_eq!(burrowed.movement, underground);
+        let spin = burrowed.movement.spin_rate().expect("a tracked spin").to_degrees() * 32.0;
+        assert!((spin - 102.0).abs() < 0.5, "spins about 102° a second: {spin}");
+        assert!(!burrowed.can_reverse(), "no reversing underground");
         // Its base's Domain, crushing and yielding, its hold the surfaced type's.
         assert_eq!(burrowed.domain(), Domain::Underground);
         assert_eq!((burrowed.crushes(), burrowed.yields()), (false, true));
         let surface = VehicleDeploy {
             into: ObjectKind::SubterraneanTransport,
-            frames: 96,
+            frames: 64,
             targeted: false,
+            advances: true,
         };
-        assert_eq!(burrowed.vehicle_deploy, Some(surface), "Surface: 96 frames");
+        assert_eq!(burrowed.vehicle_deploy, Some(surface), "Surface: 64 ticks");
         assert_eq!(
             UnitDef {
                 movement: surfaced.movement,

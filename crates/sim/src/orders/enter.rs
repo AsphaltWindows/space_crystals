@@ -21,6 +21,12 @@
 //! if the carrier has moved since its path was planned (`Mover::planned_target`), as a chase does (`orders::engage`).
 //! **Placeholder (not in the design: boarding within Proximity, from any side)**.
 //!
+//! **A carrier with a rear hatch** (`carry::rear`; `factions/syndicate/units/subterranean_transport.md > Rear hatch`):
+//! the unit walks round to behind it instead ([`hatch_goal`]), and boards on coming within Proximity of its back edge.
+//! Its walk goes there again whenever the spot behind it has moved: by more than a tile while the unit is on its way,
+//! at all once it has stopped. **Placeholder (not in the design: how far the carrier moves before the walk is
+//! planned again)**.
+//!
 //! **A Hangar carrier** (`carry::hangar`; `systems/mechanics/carrying.md > Hangar carrier`, the Carrier): the
 //! aircraft flies to it from any distance and on after it, its flight never over: whenever it isn't on its way
 //! (arrived, a Glider circling it), it heads for the carrier again, so that one that can't board yet (the carrier full,
@@ -55,7 +61,9 @@ use crate::sim::Reject;
 /// square Silhouette's is its own. An air unit heads for the centre of a Tunnel's air entry door
 /// ([`air_door`]). A unit boarding a carrier heads for the carrier ([`carrier_goal`]).
 pub(super) fn begin(target: ObjectId, unit: &mut Unit, world: &World) -> Enter {
-    if let Some(goal) = carrier_goal(target, world) {
+    if let Some(goal) = hatch_goal(target, unit, world) {
+        unit.mover.go_to(goal, None, world.tick);
+    } else if let Some(goal) = carrier_goal(target, world) {
         unit.mover.go_to(goal, None, world.tick);
     } else if let Some(door) = air_door(target, unit, world) {
         fly_to_door(unit, door, world.tick);
@@ -75,6 +83,18 @@ pub(super) fn begin(target: ObjectId, unit: &mut Unit, world: &World) -> Enter {
 /// the carrier has moved since its path was planned (module docs); a flight to a Hangar carrier never ends, and goes
 /// after it again whenever it isn't on its way (module docs). Never complete (module docs).
 pub(super) fn run(target: ObjectId, state: &mut Enter, unit: &mut Unit, world: &World) -> bool {
+    if let Some(goal) = hatch_goal(target, unit, world) {
+        let moving = unit.mover.status == MoveStatus::Moving;
+        let MoveGoal::Point(spot) = goal else {
+            return false;
+        };
+        let slack = if moving { crate::units::SU_PER_GU } else { 1.0 };
+        match unit.mover.goal {
+            MoveGoal::Point(to) if to.distance(spot) <= slack => state.walked |= !moving,
+            _ => unit.mover.go_to(goal, None, world.tick),
+        }
+        return false;
+    }
     if unit.mover.status == MoveStatus::Moving {
         return false;
     }
@@ -120,6 +140,13 @@ fn carrier_goal(target: ObjectId, world: &World) -> Option<MoveGoal> {
         id: target,
         reach: rules().tuning.orders.proximity_su,
     })
+}
+
+/// The goal of the walk of an Enter on `target`, if it is a carrier with a rear hatch (`carry::rear`): the spot behind
+/// it (`carry::hatch_spot`; module docs).
+fn hatch_goal(target: ObjectId, unit: &Unit, world: &World) -> Option<MoveGoal> {
+    let c = world.get(target).filter(|c| carry::rear(c.kind))?;
+    Some(MoveGoal::Point(carry::hatch_spot(c.kind, c.pos, c.facing, unit.kind)))
 }
 
 /// Where at the air entry door `unit` flies to for an Enter on `target`: an air unit's, at a Tunnel

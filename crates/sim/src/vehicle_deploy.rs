@@ -48,6 +48,9 @@
 //!   order)`): its frames start in the tick `t + B` whose phase 5d brings its momentum to zero ([`switching`]), the
 //!   step taking no frame before, so it is its new type from tick `t + B + N` on. The same holds for a targeted deploy
 //!   whose unit arrives at its site still moving: its deploy starts on arrival, and its frames once it is at rest.
+//! - **The drive** (`VehicleDeploy::advances`, the Transport's Burrow and Surface): each of its frames moves the unit
+//!   straight ahead along its facing by an even share of one of its lengths ([`drive`]), so that it ends its deploy one
+//!   length ahead of where it began ([`end_pos`]). Its facing and the rest of the model stay as above.
 //! - **The targeted form** (`VehicleDeploy::targeted`; `systems/mechanics/modes.md > Archetype: Deploy (an order)`,
 //!   its parameters): its order, `OrderKind::VehicleDeployAt`, names the site of the structure the unit becomes, by
 //!   its footprint's top-left tile ([`site`]). Its gate, its walk, its check on arrival and its pending site are a
@@ -59,6 +62,8 @@
 //!   its site, its damage taken carried over (`factions/gdo/units/prospector.md`), and its orders are all dropped, a
 //!   structure carrying out none.
 
+use glam::Vec2;
+
 use crate::augmentation::Research;
 use crate::combat;
 use crate::defs::{Domain, ObjectKind, VehicleDeploy};
@@ -69,12 +74,36 @@ use crate::orders::{Behaviour, OrderKind};
 use crate::progress::Progress;
 use crate::sim::Reject;
 use crate::units::TilePos;
-use crate::{aircraft, carry, tether};
+use crate::{aircraft, carry, math, tether};
 
 /// The deploy of a `kind` unit, its def's (`UnitDef::vehicle_deploy`): the type it becomes and the frames that takes.
 /// `None` for a type that doesn't deploy.
 pub fn def_of(kind: ObjectKind) -> Option<VehicleDeploy> {
     kind.def().unit.as_ref()?.vehicle_deploy
+}
+
+/// How far a `kind` unit's deploy drives it straight ahead, su (module docs, the drive): its Silhouette's length if its
+/// row advances (`VehicleDeploy::advances`), else 0.
+pub fn drive(kind: ObjectKind) -> f32 {
+    match def_of(kind) {
+        Some(deploy) if deploy.advances => kind.def().silhouette().map_or(0.0, |silhouette| silhouette.x),
+        _ => 0.0,
+    }
+}
+
+/// Where `o`'s deploy leaves it (module docs, the drive): its position moved on along its facing by what is left of
+/// its type's [`drive`], the whole of it before its first frame (the spot Surface's check takes). Where it stands for
+/// a deploy that doesn't drive it.
+pub fn end_pos(o: &Object) -> Vec2 {
+    let done = under_way(o).map_or(0.0, |(_, progress)| progress.ratio());
+    o.pos + math::facing_vector(o.facing) * (drive(o.kind) * (1.0 - done))
+}
+
+/// Where `o`'s deploy began (module docs, the drive): its position moved back along its facing by what its frames
+/// done have driven it. Where it stands for a unit that doesn't deploy or a deploy that doesn't drive it.
+pub fn start_pos(o: &Object) -> Vec2 {
+    let done = under_way(o).map_or(0.0, |(_, progress)| progress.ratio());
+    o.pos - math::facing_vector(o.facing) * (drive(o.kind) * done)
 }
 
 /// Whether a `kind` unit deploys into a unit of type `into`: what a vehicle deploy order asks of the units it goes to.
@@ -296,12 +325,18 @@ pub(crate) fn step(o: &mut Object) -> Option<(ObjectKind, Option<Placement>)> {
         OrderKind::VehicleDeployAt { into, origin } => (into, Some(site(into, origin))),
         _ => return None,
     };
-    match &mut active.state {
+    let (done, frames) = match &mut active.state {
         // A deploy in stasis or disabled holds its frame (`crate::acts::held`).
-        Behaviour::VehicleDeploy(_) if held => None,
-        Behaviour::VehicleDeploy(progress) => progress.step(RATIO_ONE).then_some((into, at)),
-        _ => None,
+        Behaviour::VehicleDeploy(_) if held => return None,
+        Behaviour::VehicleDeploy(progress) => (progress.step(RATIO_ONE), progress.total),
+        _ => return None,
+    };
+    // The frame's share of its drive (module docs).
+    let drive = drive(o.kind);
+    if drive > 0.0 && frames > 0 {
+        o.pos += math::facing_vector(o.facing) * (drive / frames as f32);
     }
+    done.then_some((into, at))
 }
 
 #[cfg(test)]

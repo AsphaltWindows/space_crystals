@@ -1,5 +1,6 @@
-//! Surface's check (`crate::underground`): at the gate, and as a Surface that starts later takes its first frame; and
-//! the Surface an Enter while burrowed puts ahead of it, moved on along its route where it can't surface.
+//! Burrow's and Surface's checks (`crate::underground`): at the gate, and as a Burrow or a Surface that starts later
+//! takes its first frame; and the Surface an Enter while burrowed puts ahead of it, moved on along its route where it
+//! can't surface.
 
 use glam::Vec2;
 
@@ -14,23 +15,25 @@ use crate::shape::Shape;
 use crate::{math, nav, network, underground, vehicle_deploy};
 
 impl Sim {
-    /// Whether unit `unit` may surface into an `into` where it stands (`crate::underground`, Surface's check): the
-    /// surfaced type's Silhouette there, facing as the unit does, fits as a unit put on the map fits
-    /// (`Sim::check_unit_fits_facing`: its grid's tiles, this tick's blocking footprints and the units of its layer),
-    /// else [`Reject::Blocked`] or [`Reject::Occupied`]. The unit itself is underground, in no layer.
-    pub(crate) fn check_surface(&self, unit: ObjectId, into: ObjectKind) -> Result<(), Reject> {
+    /// Whether unit `unit` may burrow or surface into an `into` (`crate::underground`, Burrow's and Surface's checks):
+    /// `into`'s Silhouette where the deploy leaves it (`vehicle_deploy::end_pos`, one length ahead for the Transport),
+    /// facing as the unit does, fits as a unit put on the map fits (`Sim::check_unit_fits_facing`), else
+    /// [`Reject::Blocked`] or [`Reject::Occupied`]: for a Surface, the surfaced type's grid's tiles, this tick's
+    /// blocking footprints and the units of its layer, the unit itself underground, in no layer; for a Burrow, the
+    /// underground grid's tiles alone, the drillable ones.
+    pub(crate) fn check_dig(&self, unit: ObjectId, into: ObjectKind) -> Result<(), Reject> {
         let Some(o) = self.objects.get(&unit) else {
             return Ok(());
         };
-        self.check_unit_fits_facing(into, o.pos, o.facing, None)
+        self.check_unit_fits_facing(into, vehicle_deploy::end_pos(o), o.facing, None)
     }
 
-    /// The gate's part of Surface's check (`orders::Steps::check` of `OrderKind::VehicleDeploy`), given `units`, the
-    /// player's units that take orders: each that would surface into `into` now, its order given without Shift
-    /// (`queued` false) to a unit that doesn't deploy, must pass [`Sim::check_surface`]; the others pass on to the
-    /// gate's next filters. If every unit that would surface is refused and no other unit is left, the first one's
-    /// refusal is the order's.
-    pub(crate) fn check_surfaces(
+    /// The gate's part of Burrow's and Surface's checks (`orders::Steps::check` of `OrderKind::VehicleDeploy`), given
+    /// `units`, the player's units that take orders: each that would burrow or surface into `into` now, its order
+    /// given without Shift (`queued` false) to a unit that doesn't deploy, must pass [`Sim::check_dig`]; the others
+    /// pass on to the gate's next filters. If every unit that would burrow or surface is refused and no other unit is
+    /// left, the first one's refusal is the order's.
+    pub(crate) fn check_digs(
         &self,
         units: Vec<ObjectId>,
         into: ObjectKind,
@@ -45,10 +48,10 @@ impl Sim {
                 let Some(o) = self.objects.get(&id) else {
                     return true;
                 };
-                if !underground::surfaces(o.kind, into) || vehicle_deploy::is_deploying(o) {
+                if !underground::digs(o.kind, into) || vehicle_deploy::is_deploying(o) {
                     return true;
                 }
-                let check = self.check_surface(id, into);
+                let check = self.check_dig(id, into);
                 if let Err(why) = check {
                     refused.get_or_insert(why);
                 }
@@ -61,18 +64,21 @@ impl Sim {
         }
     }
 
-    /// Unit `id`'s Surface into an `into` is about to take its first frame (`Sim::step_vehicle_deploys`): whether
-    /// Surface's check lets it ([`Sim::check_surface`]). If not, and it surfaces for the Enter queued next in the
+    /// Unit `id`'s Burrow or Surface into an `into` is about to take its first frame (`Sim::step_vehicle_deploys`):
+    /// whether its check lets it ([`Sim::check_dig`]). If not, and it surfaces for the Enter queued next in the
     /// same order group ([`Sim::surface_ahead`]), it drives on underground to the first spot on its way that passes
     /// ([`Sim::surface_on_the_way`]): a Move there goes ahead of the Surface, one order with it, and the Surface is
-    /// checked again as it starts there. Else its order ends: the unit stays underground where it is, its queued
-    /// orders going on from the next tick, with a `SimEvent::OrderDropped`, and such an Enter is dropped with it,
-    /// with its own.
-    pub(super) fn surface_starts(&mut self, id: ObjectId, into: ObjectKind) -> bool {
-        if self.check_surface(id, into).is_ok() {
+    /// checked again as it starts there. Else its order ends: the unit stays where it is, its queued orders going on
+    /// from the next tick, with a `SimEvent::OrderDropped`, and such an Enter is dropped with it, with its own.
+    pub(super) fn dig_starts(&mut self, id: ObjectId, into: ObjectKind) -> bool {
+        if self.check_dig(id, into).is_ok() {
             return true;
         }
-        let spot = self.surface_on_the_way(id, into);
+        let surfacing = self
+            .objects
+            .get(&id)
+            .is_some_and(|o| underground::surfaces(o.kind, into));
+        let spot = self.surface_on_the_way(id, into).filter(|_| surfacing);
         let Some(o) = self.objects.get_mut(&id) else {
             return false;
         };
@@ -126,9 +132,10 @@ impl Sim {
     /// Where unit `id`, underground, its Surface into an `into` refused where it stands, surfaces on its way to the
     /// Tunnel of the Enter it surfaces for, queued next in the same order group (`crate::underground`, an Enter while
     /// burrowed): its route is its grid's tile path (A*) to the spot of the Tunnel's entry path, and the spot the
-    /// centre of the first tile on it after its own that passes Surface's check, facing the way it drives onto that
-    /// tile. `None` with no such Enter, no route, no tile that passes, or no room in its queue for the Move there.
-    /// One search, as the Surface starts.
+    /// centre of the first tile on it after its own from which Surface's check passes, facing the way it drives onto
+    /// that tile: the check's spot is where the Surface leaves it, its drive ahead of there
+    /// (`vehicle_deploy::drive`). `None` with no such Enter, no route, no tile that passes, or no room in its queue
+    /// for the Move there. One search, as the Surface starts.
     fn surface_on_the_way(&self, id: ObjectId, into: ObjectKind) -> Option<Vec2> {
         let o = self.objects.get(&id)?;
         let orders = o.orders.as_ref()?;
@@ -147,12 +154,14 @@ impl Sim {
         let size = nav::size_class(def.silhouette()?);
         let (_, grid) = self.nav.plan_grid(o.owner, class, size, o.pos)?;
         let route = nav::Search::new().astar(grid, grid.tile_of(o.pos), grid.tile_of(goal), &[])?;
+        let drive = vehicle_deploy::drive(o.kind);
         let mut from = grid.center(*route.tiles.first()?);
         route.tiles.iter().skip(1).find_map(|&tile| {
             let at = grid.center(tile);
             let facing = math::vector_angle(at - from);
             from = at;
-            (self.check_unit_fits_facing(into, at, facing, None).is_ok()).then_some(at)
+            let end = at + math::facing_vector(facing) * drive;
+            (self.check_unit_fits_facing(into, end, facing, None).is_ok()).then_some(at)
         })
     }
 }

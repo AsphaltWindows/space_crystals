@@ -1,9 +1,9 @@
-//! Unload All (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`: F, above ground only,
-//! passengers come out around it; `sc_sim::carry`, `orders::unload`): an order, untargeted and queueable, that brings
-//! the Transport to rest and then puts every passenger back on the map round it, on the rings round its shape, none
-//! overlapping it or another (`TestSim`'s no-overlap invariant I1 checks every tick), each idle and facing as the
-//! Transport does (`systems/mechanics/carrying.md > Unloading`). A pocket with too little room
-//! for them is `sim/holding/carriers/tests.rs`'s, and through the gate
+//! Unload All (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`: F, above ground only;
+//! `factions/syndicate/units/subterranean_transport.md > Rear hatch`; `sc_sim::carry`, `orders::unload`): an order,
+//! untargeted and queueable, that brings the Transport to rest and then puts every passenger back on the map behind it,
+//! on the rows behind its back, none overlapping it or another (`TestSim`'s no-overlap invariant I1 checks every tick),
+//! each idle and facing as the Transport does (`systems/mechanics/carrying.md > Unloading`). A pocket with too little
+//! room for them is `sim/holding/carriers/tests.rs`'s, and through the gate
 //! `a_packed_unload_leaves_the_rest_aboard_until_a_move_and_another_f`'s.
 
 use super::*;
@@ -21,18 +21,56 @@ fn in_frame(t: &TestSim, carrier: ObjectId, id: ObjectId) -> Vec2 {
     Vec2::new(d.dot(ahead), d.dot(across))
 }
 
-/// F gives a ring with no overlap. Four Guards aboard a Transport standing still: in the tick of its Unload All, all
-/// four come out, longest aboard first, on the nearest ring, a rectangle a Guard's radius and the gap clear of the
-/// Transport's shape (60.5 × 48.5 su from its centre, along and across its facing). Its sides are long enough for a
-/// spot at each corner and one in each side's middle, eight, and the four spread round it from every second one: one in
-/// the middle of each side, so that none overlaps it or another. Each is idle, facing as the Transport does; the
-/// Transport's order is over, its room 4 again, and the Tunnel Space in use the same.
+/// The rear hatch (`factions/syndicate/units/subterranean_transport.md > Rear hatch`): four Guards in front of a
+/// Transport standing still, facing east, sent onto it, walk round it and board at its back, each behind its back edge
+/// as it boards. Then, in the tick of its Unload All, all four come out, longest aboard first, on the nearest rows
+/// behind it: two a row, a Guard's radius and the gap clear of its back (88.5 su behind its centre, then 133.5), 22.5
+/// su either side of its middle, none at its sides or in front, none overlapping it or another. Each is idle, facing as
+/// the Transport does; the Transport's order is over, its room 4 again, and the Tunnel Space in use the same.
 #[test]
-fn four_guards_come_out_on_the_nearest_ring_with_no_overlap() {
-    let mut t = transport_and_guards(4);
+fn four_guards_in_front_board_at_its_back_and_come_out_behind_it() {
+    let mut scenario = field().spawn(TRANSPORT, Some(P1), point(600.0, 600.0));
+    for k in 0..4 {
+        scenario = scenario.spawn(GUARD, Some(P1), point(800.0, 510.0 + 60.0 * k as f32));
+    }
+    let mut t = started(scenario);
     let transport = id(1);
     let guards: Vec<ObjectId> = (2..6).map(id).collect();
-    board(&mut t, &guards, transport);
+    let tick = t.sim().tick() + 1;
+    t.at(tick, P1, order(&guards, OrderKind::Enter(transport)));
+    // Where each stood in the Transport's frame as it boarded: at the end of the tick before.
+    let (mut seen, mut boarded_at) = (vec![Vec2::ZERO; guards.len()], vec![None; guards.len()]);
+    for _ in 0..600 {
+        if aboard(&t, transport).len() == guards.len() {
+            break;
+        }
+        for (k, &guard) in guards.iter().enumerate() {
+            if t.sim().object(guard).is_some() {
+                seen[k] = in_frame(&t, transport, guard);
+            }
+        }
+        t.step();
+        for (k, &guard) in guards.iter().enumerate() {
+            if boarded_at[k].is_none() && t.sim().object(guard).is_none() {
+                boarded_at[k] = Some(seen[k]);
+            }
+        }
+    }
+    assert_eq!(
+        aboard(&t, transport).len(),
+        guards.len(),
+        "all four board\n{}",
+        t.ascii(None)
+    );
+    for (k, at) in boarded_at.iter().enumerate() {
+        let at = at.expect("boarded");
+        println!("{:?} boards at {at} in the Transport's frame", guards[k]);
+        assert!(
+            at.x < -HALF.x && at.y.abs() <= HALF.y + GUARD_RADIUS + 0.01,
+            "{:?} boards at its back: {at}",
+            guards[k]
+        );
+    }
     let order_aboard = aboard(&t, transport);
     let space = space_used(&t, P1);
     let tick = t.sim().tick() + 1;
@@ -43,28 +81,26 @@ fn four_guards_come_out_on_the_nearest_ring_with_no_overlap() {
         out, order_aboard,
         "all out in the tick of the order, longest aboard first"
     );
-    assert!(unloaded(&t, transport).iter().all(|&(at, _)| at == tick));
-    let corner = HALF + Vec2::splat(GUARD_RADIUS + GAP);
-    let mut sides: Vec<(i32, i32)> = Vec::new();
+    let row = HALF.x + GUARD_RADIUS + GAP;
+    let pitch = 2.0 * GUARD_RADIUS + GAP;
+    let mut spots: Vec<(i32, i32)> = Vec::new();
     for &guard in &guards {
         let p = in_frame(&t, transport, guard);
-        let on = |v: f32, side: f32| (v.abs() - side).abs() < 0.01;
-        let side = match (
-            on(p.x, corner.x) && p.y.abs() < 0.01,
-            p.x.abs() < 0.01 && on(p.y, corner.y),
-        ) {
-            (true, false) => (p.x.signum() as i32, 0),
-            (false, true) => (0, p.y.signum() as i32),
-            _ => panic!("{guard:?} at {p} in the Transport's frame: in the middle of a side of the nearest ring"),
-        };
-        sides.push(side);
+        let rank = ((-p.x - row) / pitch).round();
+        assert!(
+            (-p.x - row - rank * pitch).abs() < 0.01 && rank < 2.0,
+            "{guard:?} at {p}: on a row behind it"
+        );
+        assert!(
+            (p.y.abs() - pitch / 2.0).abs() < 0.01,
+            "{guard:?} at {p}: either side of its middle"
+        );
+        spots.push((rank as i32, p.y.signum() as i32));
         assert!(is_idle(&t, guard), "{guard:?} idles");
         assert_eq!(object(&t, guard).facing, object(&t, transport).facing);
     }
-    sides.sort_unstable();
-    assert_eq!(sides, [(-1, 0), (0, -1), (0, 1), (1, 0)], "one on each side");
-    let (a, b) = (object(&t, guards[0]).pos, object(&t, guards[1]).pos);
-    assert!(a.distance(b) >= 2.0 * GUARD_RADIUS, "apart");
+    spots.sort_unstable();
+    assert_eq!(spots, [(0, -1), (0, 1), (1, -1), (1, 1)], "two rows of two");
     assert!(aboard(&t, transport).is_empty());
     assert!(is_idle(&t, transport), "its order is over");
     assert_eq!(t.sim().room(transport), CAPACITY as u32);
@@ -163,17 +199,17 @@ const POCKET: [&str; 8] = [
 const PLUG: ObjectId = ObjectId(6);
 
 /// Unload a full Transport with the ground around it packed: only those with room come out; the rest stay and can be
-/// unloaded after moving. Player 1's Transport, facing east at the east end of [`POCKET`], with its 4 Guards aboard.
-/// Its F lets out the two longest aboard, behind it, where the pocket has room for them, and the other two stay aboard,
-/// the order over. Once the Generator is gone, it drives out onto the open ground, and its next F lets the other two
-/// out round it.
+/// unloaded after moving. Player 1's Transport, its 4 Guards boarded on the open ground, is put facing east at the east
+/// end of [`POCKET`] (a debug command: the pocket holds no Guards beside it). Its F lets out the two longest aboard on
+/// the one row behind it that the pocket has room for, and the other two stay aboard, the order over. Once the
+/// Generator is gone, it drives out onto the open ground, and its next F lets the other two out behind it.
 #[test]
 fn a_packed_unload_leaves_the_rest_aboard_until_a_move_and_another_f() {
     let mut scenario = ScenarioBuilder::new(&POCKET.join("\n"))
         .faction(P1, Faction::Syndicate)
         .faction(P2, Faction::Gdo)
-        .spawn(TRANSPORT, Some(P1), point(410.0, 192.0));
-    for (x, y) in [(280.0, 150.0), (280.0, 234.0), (330.0, 150.0), (330.0, 234.0)] {
+        .spawn(TRANSPORT, Some(P1), point(860.0, 300.0));
+    for (x, y) in [(660.0, 250.0), (660.0, 350.0), (720.0, 250.0), (720.0, 350.0)] {
         scenario = scenario.spawn(GUARD, Some(P1), point(x, y));
     }
     let scenario = (scenario.spawn(ObjectKind::Generator, Some(P2), tile(7, 2))).spawn(
@@ -187,6 +223,13 @@ fn a_packed_unload_leaves_the_rest_aboard_until_a_move_and_another_f() {
     board(&mut t, &guards, transport);
     let first = aboard(&t, transport);
     assert_eq!(first.len(), CAPACITY, "full");
+    let put = t.sim().tick() + 1;
+    let into_pocket = DebugCommand::SetPosition {
+        id: transport,
+        pos: Vec2::new(384.0, 192.0),
+    };
+    t.debug_at(put, into_pocket);
+    t.run_until(put);
 
     let f = t.sim().tick() + 1;
     t.at(f, P1, order(&[transport], OrderKind::UnloadAll));
@@ -194,7 +237,7 @@ fn a_packed_unload_leaves_the_rest_aboard_until_a_move_and_another_f() {
     let out: Vec<ObjectId> = unloaded(&t, transport).iter().map(|&(_, unit)| unit).collect();
     assert_eq!(out, first[..2], "the two longest aboard, where there is room");
     for &guard in &out {
-        assert!(in_frame(&t, transport, guard).x < 0.0, "{guard:?} behind it");
+        assert!(in_frame(&t, transport, guard).x < -HALF.x, "{guard:?} behind it");
     }
     t.run(64);
     assert_eq!(aboard(&t, transport), first[2..], "no free spot: aboard still");
@@ -218,6 +261,53 @@ fn a_packed_unload_leaves_the_rest_aboard_until_a_move_and_another_f() {
     assert_eq!(rest, first[2..], "the other two, after the move");
     for &guard in &rest {
         let p = in_frame(&t, transport, guard);
-        assert!(p.length() < 100.0, "{guard:?} round it: {p}");
+        assert!(p.x < -HALF.x && p.x > -100.0, "{guard:?} behind it: {p}");
+    }
+}
+
+/// The rear hatch, crowded (`factions/syndicate/units/subterranean_transport.md > Rear hatch`): a loaded Transport
+/// backed up against a range of Mountains, its back 2 su off them, gets no one out by its Unload All, though there is
+/// room in front and at its sides: they all stay aboard, the order over. Driven off and back to face the Mountains, its
+/// next Unload All lets all four out behind it.
+#[test]
+fn its_back_against_a_wall_unload_all_brings_nobody_out_and_turned_round_it_does() {
+    let rows: Vec<String> = (0..24)
+        .map(|_| format!("{}MMM{}", ".".repeat(6), ".".repeat(31)))
+        .collect();
+    let mut scenario = ScenarioBuilder::new(&rows.join("\n"))
+        .faction(P1, Faction::Syndicate)
+        .faction(P2, Faction::Gdo)
+        .spawn(TRANSPORT, Some(P1), point(960.0, 600.0));
+    for k in 0..4 {
+        scenario = scenario.spawn(GUARD, Some(P1), point(760.0, 510.0 + 60.0 * k as f32));
+    }
+    let mut t = started(scenario);
+    let transport = id(1);
+    let guards: Vec<ObjectId> = (2..6).map(id).collect();
+    board(&mut t, &guards, transport);
+    let wall = Vec2::new(576.0 + HALF.x + 2.0, 600.0);
+    let tick = t.sim().tick() + 1;
+    t.at(tick, P1, order(&[transport], OrderKind::Reverse(wall)));
+    step_until(&mut t, 400, "it backs up to the Mountains", |t| {
+        object(t, transport).pos.distance(wall) < 1.0 && is_idle(t, transport)
+    });
+    let f = t.sim().tick() + 1;
+    t.at(f, P1, order(&[transport], OrderKind::UnloadAll));
+    t.run(30);
+    assert!(unloaded(&t, transport).is_empty(), "nobody out");
+    assert_eq!(aboard(&t, transport).len(), CAPACITY, "all aboard still");
+    assert!(is_idle(&t, transport), "the order over");
+    let now = t.sim().tick() + 1;
+    t.at(now, P1, order(&[transport], move_to(960.0, 600.0)));
+    t.at(now, P1, queued(&[transport], move_to(680.0, 600.0)));
+    step_until(&mut t, 600, "back, facing the Mountains", |t| {
+        object(t, transport).pos.distance(Vec2::new(680.0, 600.0)) < 1.0 && is_idle(t, transport)
+    });
+    let again = t.sim().tick() + 1;
+    t.at(again, P1, order(&[transport], OrderKind::UnloadAll));
+    step_until(&mut t, 60, "they come out", |t| aboard(t, transport).is_empty());
+    for &guard in &guards {
+        let p = in_frame(&t, transport, guard);
+        assert!(p.x < -HALF.x, "{guard:?} behind it: {p}");
     }
 }
