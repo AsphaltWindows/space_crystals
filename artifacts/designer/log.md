@@ -3511,3 +3511,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T12:05Z — Hand of Heaven 128 × 80, treads 16, TW 64, spin ~172°/s (user) (1084).
 - 2026-12-25T12:10Z — Hand of Heaven PointArmor 2 → 0 (user) (1085).
 - 2026-12-25T12:20Z — Hand of Heaven MaxHP 200 → 240 (user) (1086).
+- 2026-12-25T12:25Z — Hand of Heaven accel 192 (1.0 s), decel 384 (0.5 s), reverse 192 (designer proposal, accepted) (1087).
