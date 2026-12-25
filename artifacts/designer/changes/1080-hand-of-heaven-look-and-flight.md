@@ -22,7 +22,7 @@ The user gave the Hand of Heaven's look and changed how its missile flies. This 
 **Flight:**
 - The missile flies a **parabolic arc** and lands **4 s after launch, whatever the distance** ("let's start at 4 seconds").
 - This is a second exception to "travel time depends on distance" (`combat.md`), after the Specter's bomb. A close shot gives the target as long to dodge as one at full range.
-- The user assumed nothing else is that slow. By designer check, the slowest other projectile takes about 2 s (the Hornet's, at its full 7 grid units), and the Specter's bomb falls 1.5 s.
+- The user assumed nothing else is that slow, among units with settled stats. By designer check, every settled projectile lands in **under 1 s** even at full range; the Grenadier's throw and the Raptor's and Warden's missiles take about 0.6 s. Among the still-provisional per-frame placeholders the slowest is about 2 s (the Hornet's, at its full 7 grid units), and the Specter's bomb falls 1.5 s.
 
 ## Implementation impact
 - **ProjectileSpeed (128 su/s) is replaced by FlightTime 4 s.** The missile's horizontal speed is distance ÷ 4 s, from about 64 su/s at MinRange (4) to about 224 su/s at Range 14. Landing is still at the spot locked at the end of Aiming (DoublyDisjointed, no homing).
