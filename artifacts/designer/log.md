@@ -3498,3 +3498,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T09:20Z — Transport Burrow/Surface 3 → 2 s each (user); forward creep 64 su/s (1072).
 - 2026-12-25T09:30Z — Transport 275 HP, PA 2 (user; were 300 / 3), FullArmor ~39.4 (1073).
 - 2026-12-25T09:35Z — Transport sight 5, Tunnel Space 3, capacity 4 kept (user) (1074).
+- 2026-12-25T09:45Z — Transport 200 SC kept, build 25 → 20 s (user); vehicle_assembly.md updated (1075).

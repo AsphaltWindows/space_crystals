@@ -71,4 +71,4 @@ As every carrier (systems/mechanics/carrying.md > Carrier destroyed): all infant
 - **Capacity 4** infantry (user, 2026-11-27: **4 heavy infantry, e.g. 4 Guards**; Syndicate infantry are Heavy Infantry; kept, user, 2026-12-25).
 - Loading and unloading: systems/mechanics/carrying.md (Enter; F: Unload All, above ground only, around it).
 - Panel: Q Move, X Stop, **R: Burrow / Surface**, **F: Unload All**.
-- Cost: Vehicle Assembly, 200 Space Crystals, 400 frames.
+- Cost: Vehicle Assembly, **200 Space Crystals** (user, 2026-12-25; kept), **20 s** (user, 2026-12-25; was 400 frames, 25 s).
