@@ -63,7 +63,7 @@ Read this when you write or find a sim test of movement, behaviours, the economy
   and the links in any order) and `economy_resources.rs` (the banks and
   `SetResources`, power and the ticks a building counts in, Unit Control, a mining game replayed and saved).
 - **Construction tests** are `crates/sim/tests/construction/` (each building's frames at full power and the plate's
-  680 ticks at 30/51 beside an unslowed Deployment Center, the refunds and their events, every refused command changing
+  1360 ticks at 30/51 beside an unslowed Deployment Center, the refunds and their events, every refused command changing
   nothing, a group command in id order, a Place in its orientation with power, area and grids following, a refused Place
   for each problem of the check and one refused by an earlier command of its tick, destroyed constructors' refunds by a
   debug removal and in combat, a fuzz of the gate, a save and a replay; in modules by topic: `timings`, `refunds`,

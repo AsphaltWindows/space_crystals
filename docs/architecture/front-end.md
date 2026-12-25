@@ -111,7 +111,7 @@ the click doesn't reach the map.
   its share of the bar (`progress::tick_at`: share × `end_tick`, within `0..=end_tick`), at any time, paused or over.
   The `Playback` keeps clones of the sim every `KEEP_INTERVAL` (16 s, 512 ticks; `KeptStates`): `check_checkpoint`
   keeps the ones play passes (tick 0 at the start), the seek those it passes. Measured on a computer-against-computer
-  game of `dev_skirmish` (up to about 130 objects, at 16 frames a second): a clone takes about 300 KB and 0.1 ms, and
+  game of `dev_skirmish` (up to about 130 objects, at 32 ticks a second): a clone takes about 300 KB and 0.1 ms, and
   the test build steps 10 to 25 ticks a millisecond; a 60-minute replay keeps 225 states, about 70 MB, and a jump
   steps at most 512 ticks past its kept state (256 ticks took about 25 ms). A seek starts from the latest of the kept
   states, the shown sim and the seek under way at or before its target (none if the shown sim is there), and steps a

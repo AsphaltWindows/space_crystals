@@ -176,7 +176,7 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   checks after every tick: `building` (the Forge and the Aerospace Assembly, each refused a tier lower and without its
   prerequisite, their prices, frames and armour), `production` (the Phantom into the network behind an Optics Lab,
   and its rally's auto-eject by the air exit door, its 1 s rise holding still), `out` (the two lanes: five
-  Phantoms one every 8 ticks while Guards walk out of Side A, two rising at once, a rising one hit as an air target),
+  Phantoms one every 16 ticks while Guards walk out of Side A, two rising at once, a rising one hit as an air target),
   `entering` (a right-click's Enter by the air entry door, the descent hit as an air target, the door's rate, an
   order or a lost Tunnel during it), `tiers` (each tier's refusals and right-clicks for a Guard, a Bike and a
   Phantom, an upgrade to Tier 3 admitting none until it completes, the aircraft stranded), `edge` (a Tier 3 Tunnel

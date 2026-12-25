@@ -93,11 +93,8 @@ mod tests {
     use super::*;
     use crate::defs::Domain;
 
-    /// The placeholder stats: a HoverCraft in the air, 48×48, MaxHP 120, armour 1/1, SightRange 7, Unit Control 2;
-    /// DragMovement to a top speed of 9 su a frame, turning 8° a frame; no turret; a dodgeable missile at ground only,
-    /// bursting over 32 su for 45 in all, up to 5 grid units at 14 su a frame, one every
-    /// 32 frames; a SeparationRadius of 56 su, more than its Silhouette. 5 missiles, 32 frames each to rearm.
-    /// Its Airfield entry, 150 Space Crystals and 2 Supplies in 320 frames.
+    /// The placeholder stats (`factions/gdo/units/hornet.md`, its stats and `> AttackAttributes`) and its Airfield
+    /// entry (`factions/gdo/structures/airfield.md > Produces (so far)`).
     #[test]
     fn the_hornet_follows_the_design() {
         let unit = super::super::assert_stat_block(

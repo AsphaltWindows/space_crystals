@@ -355,10 +355,11 @@ ticks spent in it. Hashed and serialized like all state.
   (`toggle::form`, whose weapon it fights with, `combat::weapons`) and the frames left of the conversion under way.
   **Pressed mid-attack** (the order is deferred, not rejected), a unit Firing or in Cooldown fights on with its form's
   weapon (`toggle::waits`, *Changes that wait for an attack* below), and its conversion begins in the
-  first Modes step after its Cooldown's last tick; so one R converts the units in a fight, those mid-swing 1 to 4 frames
-  later (a Sabre's Firing and Cooldown). **Pressed again** (`factions/colonists/units/weapon_conversion.md > A toggle
-  sets a target form`): a unit that waits takes the new target, and doesn't convert at all if that is its form; one
-  converting finishes, then converts back (16 ticks for the round trip); one converted converts back. A conversion
+  first Modes step after its Cooldown's last tick; so one R converts the units in a fight, those mid-swing 1 to 18 ticks
+  later (a Sabre's Firing and Cooldown, 4 and 14 ticks). **Pressed again**
+  (`factions/colonists/units/weapon_conversion.md > A toggle sets a target form`): a unit that waits takes the new
+  target, and doesn't convert at all if that is its form; one converting finishes, then converts back (16 ticks for
+  the round trip); one converted converts back. A conversion
   cancels an Aim or a Reload, keeping the target (the new weapon starts ready; with `ModeToggleDef::keeps_reloads`,
   the Slinger's, each weapon keeps its own reload: `crate::kept_reloads` keeps the tick a reload under way ends in
   while its weapon is away, and resumes it as the weapon is in hand again), and lasts `CONVERT_TICKS`, 8 ticks: the

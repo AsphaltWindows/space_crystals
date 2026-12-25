@@ -147,7 +147,7 @@ Portals > Portal Exits (energy doorway)`).
   the invariants.
 - **The Junkyard** (`factions/cults/structures/junkyard.md`; `factions/cults/units/seeker.md`): the pool path as data
   (`defs/cults/structures/junkyard.rs`: Recruits in at B, 10 of them counting the reserved, out of side C,
-  `ExitRule::Side(C)`; its one recipe, the Seeker, 60 Space Crystals and 160 frames). An entry reserves the Seeker's
+  `ExitRule::Side(C)`; its one recipe, the Seeker, 100 Space Crystals and 5 s). An entry reserves the Seeker's
   Unit Control cost, 2 Recruits of the kind (`QueueEntry::units_reserved`), so 10 Recruits allow 5 entries and one free
   Recruit is `NoRecruit`. **Out**, the first is the Seeker (`Sim::train`), at full HP with no Augmentation, and the
   second leaves the game into it, its lineage appended: a point of the Seeker's Unit Control at each Recruit's Hall,
@@ -214,10 +214,11 @@ Portals > Portal Exits (energy doorway)`).
   its orders (`Sim::send_home`, *Tick pipeline*; **placeholder**: the orders queued behind are dropped, as the
   Specter's), which any order interrupts, the ammo staying at 0; an order Shift-queued behind it starts as it lands, as
   behind an F (below). **The Hornet** (a HoverCraft, braking by drag alone: *Movement and collision > Movement models*)
-  fires 5 DoublyDisjointed missiles, one every 30 frames (an Aim of 2), each landing where its target stood and bursting
-  there, 45 over 32 su on the ground only (`TargetType::AoE`, `BlastDomain::Attack`: each object in the circle hit by
-  its share, *Combat > Area damage*; it was 30 on the one object covering the spot), and turns in place to aim (no
-  turret). It comes out landed on a free slot (`ExitRule::Pad`, below). Tests: `crates/sim/tests/airfield/` (below).
+  fires 5 DoublyDisjointed missiles, one every 1.875 s (an Aim of 0.125 s), each landing where its target stood and
+  bursting there, 45 over 32 su on the ground only (`TargetType::AoE`, `BlastDomain::Attack`: each object in the
+  circle hit by its share, *Combat > Area damage*; it was 30 on the one object covering the spot), and turns in place
+  to aim (no turret). It comes out landed on a free slot (`ExitRule::Pad`, below). Tests: `crates/sim/tests/airfield/`
+  (below).
   **The Dragonfly** (`factions/gdo/units/dragonfly.md`) is a Glider with one HeadDisjointed missile, 90 on air only
   (SingleTarget), and RearmTimePerAmmo 64: with no turret it fires along its heading (*Movement and collision > Movement
   models*, GliderMovement), its SeparationRadius 48, pushed at a Glider's third. It lands and takes off vertically
