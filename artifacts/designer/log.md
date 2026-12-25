@@ -3532,3 +3532,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T17:05Z — A0010: Transport rear door stays within 8 su open (user b): steep stairs if need be (1106).
 - 2026-12-25T17:15Z — A0010 reconsidered: Transport lowered ramp may overhang ~23 su while loading/unloading (user a; replaces 1106) (1107).
 - 2026-12-25T17:35Z — Demolisher 128 × 80 (user; Laser Battery's size) (1108); Bunker band now ~0 head-on: to raise.
+- 2026-12-25T17:40Z — Demolisher treads 12 (user), TW 68, spin ~160°/s (1109).
