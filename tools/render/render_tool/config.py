@@ -82,8 +82,8 @@ def load_stage(path):
 
 def load_asset(asset_dir):
     """The asset's `asset.toml`, checked, with its model file: a dict with `contract`, `class`, `parts`,
-    `symmetry` (buildings) or None, `animations` (a list of dicts: name, first, last, fps, loop, clock) and `model`
-    (the path of `model.py` or `model.blend`)."""
+    `symmetry` (buildings) or None, `turret_holdout` (true or false), `animations` (a list of dicts: name, first,
+    last, fps, loop, clock) and `model` (the path of `model.py` or `model.blend`)."""
     path = os.path.join(asset_dir, 'asset.toml')
     t = _load(path, 'asset.toml')
     contract = t.get('contract')
@@ -97,6 +97,11 @@ def load_asset(asset_dir):
         raise ToolError(f'{path}: `parts` must be a non-empty list of names')
     if len(set(parts)) != len(parts):
         raise ToolError(f'{path}: a part is listed twice')
+    turret_holdout = t.get('turret_holdout', False)
+    if not isinstance(turret_holdout, bool):
+        raise ToolError(f'{path}: `turret_holdout` must be true or false')
+    if turret_holdout and not all(p in parts for p in (HULL, TURRET)):
+        raise ToolError(f'{path}: `turret_holdout` needs a `{HULL}` and a `{TURRET}` part')
     symmetry = t.get('symmetry')
     if cls == 'building':
         if symmetry not in layout.SYMMETRIES:
@@ -133,8 +138,8 @@ def load_asset(asset_dir):
     models = [m for m in ('model.py', 'model.blend') if os.path.isfile(os.path.join(asset_dir, m))]
     if len(models) != 1:
         raise ToolError(f'{asset_dir}: needs exactly one of model.py and model.blend (found {models or "none"})')
-    return {'contract': contract, 'class': cls, 'parts': parts, 'symmetry': symmetry, 'animations': animations,
-            'model': os.path.join(asset_dir, models[0])}
+    return {'contract': contract, 'class': cls, 'parts': parts, 'symmetry': symmetry,
+            'turret_holdout': turret_holdout, 'animations': animations, 'model': os.path.join(asset_dir, models[0])}
 
 
 def casters(part, parts):

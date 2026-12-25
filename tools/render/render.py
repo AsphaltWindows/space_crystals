@@ -72,13 +72,14 @@ def _shadows(pts, light):
 
 
 def render_part(st, scene_mod, asset, name, part_obj, pivot_obj, caster_objs, facings, out_dir, work):
-    """Renders one part's sheets, shaded by the parts `caster_objs` as the rig poses them with it (`Stage.render`);
-    returns its `sprite.json` entry."""
+    """Renders one part's sheets, shaded by the parts `caster_objs` as the rig poses them with it (`Stage.render`),
+    a turret also hidden where they hide it when the asset sets `turret_holdout`; returns its `sprite.json` entry."""
     phi = st.stage['phi_deg']
     names = {o.name for o in scene_mod.descendants(part_obj)} - {TURRET_CASTER}
     casters = {o.name for c in caster_objs for o in scene_mod.descendants(c)}
     if name == HULL and TURRET_CASTER in casters:
         casters = {TURRET_CASTER}    # a full-turn turret's solid of revolution shades the hull, not its barrels
+    holdout = name == TURRET and asset['turret_holdout']
     points = scene_mod.points_of(part_obj)
     frames = [f for a in asset['animations'] for f in range(a['first'], a['last'] + 1)]
     kind, rows = config.part_rows(asset, name, facings)
@@ -122,7 +123,7 @@ def render_part(st, scene_mod, asset, name, part_obj, pivot_obj, caster_objs, fa
         for c, f in enumerate(frames):
             st.scene.frame_set(f)
             st.set_rig(r[c])
-            rgb, alpha, team, glow = st.render(path, names, shadow=False, casters=casters)
+            rgb, alpha, team, glow = st.render(path, names, shadow=False, casters=casters, holdout=holdout)
             shadow = st.render(path, names, shadow=True)
             col, mask = reduce.reduce_cell(rgb, alpha, team, glow, shadow, st.stage['reduce']['coverage'],
                                        sharpen=st.stage['reduce'])

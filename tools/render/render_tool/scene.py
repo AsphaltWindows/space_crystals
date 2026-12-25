@@ -212,11 +212,12 @@ class Stage:
             if not o.name.startswith(PREFIX):
                 o.hide_render = o.name not in names
 
-    def render(self, path, names, shadow, casters=()):
+    def render(self, path, names, shadow, casters=(), holdout=False):
         """Renders one pass to an EXR at `path` and reads it back: `(rgb premultiplied, alpha, team share, glow
         share)` for the colour pass, the shadow catcher's alpha for the shadow pass (sun only, the part unseen).
         The objects named in `casters` only block light on the part in the colour pass, unseen by any ray but the
-        shadow rays, and are hidden from the shadow pass, so that the part's ground shadow stays its own."""
+        shadow rays, and are hidden from the shadow pass, so that the part's ground shadow stays its own. With
+        `holdout` the camera sees them too, as holdouts: holes where they hide the part, in every channel."""
         sc = self.scene
         for o in sc.objects:
             if o.name in names:
@@ -226,16 +227,18 @@ class Stage:
         sc.cycles.max_bounces = 0 if shadow else self.max_bounces
         sc.render.filepath = path
         cast = [] if shadow else [o for o in sc.objects if o.name in casters]
-        saved = [(o, o.hide_render, [getattr(o, ray) for ray in UNSEEN_BY]) for o in cast]
+        saved = [(o, o.hide_render, o.is_holdout, [getattr(o, ray) for ray in UNSEEN_BY]) for o in cast]
         try:
             for o in cast:
                 o.hide_render = False
                 for ray in UNSEEN_BY:
                     setattr(o, ray, False)
+                if holdout:
+                    o.visible_camera = o.is_holdout = True
             bpy.ops.render.render(write_still=True)
         finally:
-            for o, hidden, seen in saved:
-                o.hide_render = hidden
+            for o, hidden, held, seen in saved:
+                o.hide_render, o.is_holdout = hidden, held
                 for ray, v in zip(UNSEEN_BY, seen):
                     setattr(o, ray, v)
         ch = exr.read_exr(path)

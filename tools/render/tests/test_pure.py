@@ -217,6 +217,23 @@ class Files(unittest.TestCase):
                 config.load_asset(self.dir)
             self.assertIn(why, str(e.exception))
 
+    def test_turret_holdout(self):
+        self.write('model.py', '')
+        tank = 'contract = 1\nclass = "vehicle"\nparts = ["hull", "turret"]\n[animations.idle]\nframes = [1, 1]\n'
+        self.write('asset.toml', tank)
+        self.assertFalse(config.load_asset(self.dir)['turret_holdout'])
+        flagged = tank.replace('\n[animations', '\nturret_holdout = true\n[animations')
+        self.write('asset.toml', flagged)
+        self.assertTrue(config.load_asset(self.dir)['turret_holdout'])
+        for what, text, why in (('no turret', flagged.replace(', "turret"', ''), 'needs a `hull` and a `turret`'),
+                                ('no hull', flagged.replace('"hull", ', ''), 'needs a `hull` and a `turret`'),
+                                ('not a bool', flagged.replace('= true', '= 1'), 'must be true or false')):
+            self.write('asset.toml', text)
+            with self.assertRaises(ToolError, msg=what) as e:
+                config.load_asset(self.dir)
+            self.assertIn(why, str(e.exception))
+            self.assertIn(self.dir, str(e.exception))
+
     def test_stage(self):
         s = config.load_stage(STAGE)
         self.assertEqual((s['phi_deg'], s['samples'], s['sun']['azimuth_deg']), (53.130102, 48, 215))

@@ -1,0 +1,7 @@
+contract = 1
+class = "vehicle"
+parts = ["hull", "turret"]
+turret_holdout = true
+
+[animations.idle]
+frames = [1, 1]
