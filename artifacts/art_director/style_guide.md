@@ -24,6 +24,8 @@ The detailed look of Space Crystals, consistent with `artifacts/designer/design/
 - **In the model**: the inheriting part is its own mesh or slot with the material named `Terrain`. Its base colour is ignored; give it roughness and a bump so the earth reads as earth. The structure on it keeps its own materials.
 - **First user**: the Garrison's mound. Each building's Look says which of its parts inherit.
 
+- **Live in contract draft 3 (note 0021, 2026-12-25):** the tool renders `Terrain` surfaces in its own neutral grey (0.5 linear) to a third sheet, `<part>.ground.png`; our previews show that grey, and the game shades each pixel with the tile under its own ground point (a footprint across two tile types shows both). A `Terrain` surface may stand at most 255 native px above its ground point.
+
 ## Factions
 
 Study 0001 (2026-12-15) offers three directions per faction on its fast light vehicle; the user's picks will be recorded here.
