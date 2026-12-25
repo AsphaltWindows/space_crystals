@@ -3502,3 +3502,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T09:50Z — W: Reverse added to the Prospector's and the Transport's (above ground only) panels (designer recommendation, user accepted) (1076).
 - 2026-12-25T10:20Z — A0007: raised barrels (>~30°) exempt from the 8 su overhang (user a); drawn over ground units/buildings they pass above; crossing barrels: either in front but consistent, no flicker (1077).
 - 2026-12-25T10:35Z — A0008: Outpost ABAC (cab end B, rear C), 4 orientations via ghost rotation; Prospector turns to the facing, then deploys (user a) (1078).
+- 2026-12-25T10:50Z — Q0345: two Agents at a flush patch jam in one corner; accepted (user A): the player places one in the far corner; once the patch runs out a third Agent is needed anyway (1079).
