@@ -28,7 +28,7 @@
 
 ## Open Director Questions
 
-- None open (Q0341 answered 1039).
+- None open (Q0342 answered 1049: blocked turn's push may go any direction, backwards included; replaces 1003).
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends

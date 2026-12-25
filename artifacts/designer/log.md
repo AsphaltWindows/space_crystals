@@ -3464,3 +3464,8 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-24 1046: Regeneration Field radius 7.
 - 2026-12-24 1047: Shield Battery 100 SC + 100 Essence.
 - 2026-12-24 1048: Shield Battery 20 s. Shield Battery pass done.
+
+## 2026-12-24T23:59Z — Q0342: blocked turn's push in any direction (1049)
+- Q0342 (blocking): the user, reviewing 1003 with the Director, wanted a turning vehicle against a wall pushed back off it. Presented options B (unbounded least push, any direction) and C (backward push capped at a quarter length); recommended B (push needed is naturally small: ~11.5 su Laser Battery, ~18 su Rig). User chose **B**.
+- Docs: `systems/units.md > Collision Response` (paragraph replaced: least push in any direction; speed drops to nothing on any push; collision handling not driving; Reverse same; creeping turn counts on it, planned corners don't), `Tracked pathfinding approach` (planned turns touch nothing), `commands.md > Reverse`, `command_behaviors.md > Stuck`.
+- Change entry: 1049 (replaces 1003's backward-drop and 1007's mirrored "never forwards").

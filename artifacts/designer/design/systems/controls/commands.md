@@ -90,9 +90,9 @@ Order the unit to cease all current activity.
 
 ## Reverse
 Order the unit to reverse to a target location. Only available to bases with CanReverse = true (WheeledVehicle, TrackedVehicle, DrillUnit).
-- **Reversing is entirely a player action** (user, 2026-12-24; Q0336): a vehicle **never backs up by itself**, not even for a short manoeuvre in a tight spot; automatic driving only ever goes forwards.
+- **Reversing is entirely a player action** (user, 2026-12-24; Q0336): a vehicle **never backs up by itself**, not even for a short manoeuvre in a tight spot; automatic driving only ever goes forwards. (A blocked turn's push may move a vehicle backwards a little, as collision handling, not driving: systems/units.md > UnitCollision > Collision Response (Un-sticking); Q0342.)
 - **The Reverse order has its own pathfinding** (user, 2026-12-24; Q0336): it plans a path to the target location **driven backwards** the whole way, with the vehicle's own locomotion (its turning law or turning radius applied in reverse), rather than turning round and driving there forwards.
-- **Reverse is forward driving mirrored** (user, 2026-12-24; Q0339): "basically the same as forward driving, just with different stats for acceleration and max speed". Every rule of forward driving (pathing, corners, the turning law, collisions, the scrape rule) applies with the direction flipped; only its own reverse stats differ (ReverseMaxSpeed and reverse acceleration, where the unit's doc gives them; tracked vehicles default to the forward values: systems/units.md > SpeedTurnRadiusMovement).
+- **Reverse is forward driving mirrored** (user, 2026-12-24; Q0339): "basically the same as forward driving, just with different stats for acceleration and max speed". Every rule of forward driving (pathing, corners, the turning law, collisions, the blocked turn's push: Q0342) applies with the direction flipped; only its own reverse stats differ (ReverseMaxSpeed and reverse acceleration, where the unit's doc gives them; tracked vehicles default to the forward values: systems/units.md > SpeedTurnRadiusMovement).
 
 ### Sets BaseCommandState:
 - CommandType = Reverse
