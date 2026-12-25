@@ -3517,3 +3517,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T13:00Z — Hand of Heaven Range 14 → 11 (user) (1090).
 - 2026-12-25T13:20Z — Hand of Heaven Smite 250, aim 2 s, cycle 5 s (fire 0.125, cooldown 0.25, reload 2.625: designer split) (user; replaces 1089's misread 4 s reload) (1091).
 - 2026-12-25T13:35Z — Hand of Heaven MinRange 4 → 3 (user) (1092).
+- 2026-12-25T13:55Z — Blight overlap: patches stack as layers, pick-up from every layer, double poison per area at the same rate (designer reading confirmed by user) (1093).
