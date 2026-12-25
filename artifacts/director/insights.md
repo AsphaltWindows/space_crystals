@@ -747,9 +747,7 @@
 - **Resuming a stopped agent**: it isn't listed by `ListAgents`; its ID is in its worktree's name
   (`.claude/worktrees/agent-<id>`, found by its WIP commit in `git worktree list`), and a SendMessage to that ID
   resumes it.
-- **The spare build cache** is TP1's, `.claude/worktrees/agent-a0126ad79a3aafdb4/target` (master `f3d66782f`'s code,
-  gated there; it seeded TV1). RV1's deleted 2026-12-25 02:15; EU1's 2026-12-24 22:35; SN1's, which seeded FC1's check, deleted 2026-12-24 20:05; GL1's, which seeded EU1, at 19:33; SP1's, which seeded SN1, at 19:00; BN1's, which seeded GL1, at 17:10; LB1's at 16:38; WT1's at 15:52; DC1's, MV1's and
-  TN1's at 13:20.
+- **The spare build cache** is RI1's, `.claude/worktrees/agent-a573bbf96fd6b7c83/target`, at opt-level 3 (master `a4d8bb042`'s code: every test program, the client and the doctests built). Deleted 2026-12-25 as worthless after the switch: TP1's, VP1's and DW1's (45 GB each, opt-level 1). TV1's own target is opt-level 1: replace it with a copy of the spare before its gate.
 - **Never wrap `lane.sh` in `flock build.lock`** (2026-12-25, lost 6 h 20 min): `lane.sh` takes `build.lock` itself on a new file descriptor, so `flock $S/build.lock bash $S/tools/lane.sh …` waits on its own outer lock for ever, and every agent's `lane.sh` queues behind it (RI1's soak re-run sat from 02:49 to 09:09 with TV1's clippy stuck behind it). Use `flock build.lock` only around `checks.sh` (which doesn't call `lane.sh`), and `lane.sh` alone for any other cargo run. When nothing has run for a while, compare `$S/lane_log.tsv`'s last end time with `date +%s` and look for a `flock 9` waiting under a `flock build.lock`.
 - **The build lane logs its jobs** (2026-12-24 20:00): `lane.sh` appends to `$S/lane_log.tsv` per job: asked, got,
   ended (epoch seconds), exit code, directory, command. My gates run `flock` directly and aren't in it: their times are
@@ -761,11 +759,11 @@
   `cargo nextest run --workspace` 4.7 min (2022 s of test CPU on 8 cores, Blender often holding 3; 27 tests over 10 s
   are 40% of it, the slowest the jam test 110 s and the 200-unit soak 86 s). Our crates at opt-level 3
   (`CARGO_PROFILE_DEV_OPT_LEVEL=3`, a separate target dir): tests 3.6 min (1571 s CPU), the same 34 s rebuild, but a
-  first build of 23 min. **Adopted** 2026-12-25 (the user: yes; `8e5d4d046`): `[profile.dev] opt-level = 3`. The
+  first build of 23 min. **Adopted** 2026-12-25 (the user: yes; `a4d8bb042`): `[profile.dev] opt-level = 3`. The
   switch rebuilds **every** crate, the dependencies included, though their settings didn't change (measured 33 min,
   227 crates, in RI1's warm worktree): a cache built before it is worth nothing after. So seed every agent and every
   gate from an opt-3 cache (the first was RI1's, `.claude/worktrees/agent-a573bbf96fd6b7c83/target`, master
-  `8e5d4d046`), and replace a worktree's own older target with a copy of it before its gate.
+  `a4d8bb042`), and replace a worktree's own older target with a copy of it before its gate.
 - **cargo-nextest 0.9.154 is installed** (the user, 2026-12-24 22:00). `checks.sh` runs the tests under it, plus
   `cargo test --workspace --doc` (nextest skips doctests) and the seed sweep as `--run-ignored only -E
   'test(seed_sweep)'`; the old script is `checks_cargo_test.sh.bak`. Its log: `== test` lists `FAIL [` lines and the
