@@ -747,6 +747,10 @@
 - **Resuming a stopped agent**: it isn't listed by `ListAgents`; its ID is in its worktree's name
   (`.claude/worktrees/agent-<id>`, found by its WIP commit in `git worktree list`), and a SendMessage to that ID
   resumes it.
-- **The spare build cache** is SN1's, `.claude/worktrees/agent-a1e3aa324eb535db8/target` (master `f06911669`'s code,
-  gated there). GL1's, which seeded EU1, deleted 2026-12-24 19:33; SP1's, which seeded SN1, at 19:00; BN1's, which seeded GL1, at 17:10; LB1's at 16:38; WT1's at 15:52; DC1's, MV1's and
+- **The spare build cache** is EU1's, `.claude/worktrees/agent-a49f63b505af84975/target` (master `fdcdb4279`'s code,
+  gated there). SN1's, which seeded FC1's check, deleted 2026-12-24 20:05; GL1's, which seeded EU1, at 19:33; SP1's, which seeded SN1, at 19:00; BN1's, which seeded GL1, at 17:10; LB1's at 16:38; WT1's at 15:52; DC1's, MV1's and
   TN1's at 13:20.
+- **The build lane logs its jobs** (2026-12-24 20:00): `lane.sh` appends to `$S/lane_log.tsv` per job: asked, got,
+  ended (epoch seconds), exit code, directory, command. My gates run `flock` directly and aren't in it: their times are
+  the births and mtimes of `<label>_gate_run.txt` and `<label>_checks.log`. Measured so far: a full gate holds the lane
+  4 to 8 minutes warm, 15 to 30 when the sim changed widely; the tests alone run in under 4 minutes.
