@@ -365,3 +365,4 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 - **Billing:** the same account usage as the helpers.
 - **On the next proper relaunch** (with the flag), go back to subagent helpers.
 - **Director note 0017** (2026-12-24, answers handoff 0016): the client removes a glow's own white before mixing (`sprite.wesl`, `part_colour`), so a 1–2 px TeamColorGlow part keeps the owner's colour at its edges. Nothing needs re-rendering. The contract's mask-blue text says how a partly covered glow pixel is read.
+- **Codex edits of a painting won't change geometry** (2026-12-24, the Laser Battery round 3): asked to raise a pedestal and tilt a boom down, it kept the heights and angles as painted. When the user asks for a change of height, angle, length or position, rebuild the block-out in Blender and paint over it; use edits only for surface changes (materials, colours, small parts).
