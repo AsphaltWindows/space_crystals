@@ -3482,3 +3482,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T06:50Z — Prospector size 160 × 104 (user; was 64 × 48), FullArmor ~58.1 (1054).
 - 2026-12-25T06:55Z — Prospector treads 16 su (user), TrackWidth 88, spin ~135°/s (1055).
 - 2026-12-25T07:00Z — Prospector accel 106.7 (1.5 s), decel 320 (0.5 s), reverse 160 (designer proposal, accepted) (1056).
+- 2026-12-25T07:05Z — Prospector MaxHP 300, PA 2 confirmed (user); a direct Rig hit kills it (1057).
