@@ -1,7 +1,6 @@
 //! Where a unit whose turret's arc is less than a full turn goes to fire, and how it faces there
 //! (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4): the soonest it can stand with its target
-//! in Range and beyond MinRange, measured from its centre to the target's shape
-//! (`systems/combat.md > Range Measurement`), with part of the target within its arc
+//! within its reach (`systems/combat.md > Range Measurement`), with part of the target within its arc
 //! (`systems/units.md > TurretAttributes`), the end heading part of the plan. [`plan`] gives it; where there is none,
 //! the caller falls back on a spot
 //! (`systems/controls/command_behaviors.md > AttackingObject > Can't aim from where it stands`).
