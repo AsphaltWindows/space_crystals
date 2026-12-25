@@ -750,6 +750,7 @@
 - **The spare build cache** is TP1's, `.claude/worktrees/agent-a0126ad79a3aafdb4/target` (master `f3d66782f`'s code,
   gated there; it seeded TV1). RV1's deleted 2026-12-25 02:15; EU1's 2026-12-24 22:35; SN1's, which seeded FC1's check, deleted 2026-12-24 20:05; GL1's, which seeded EU1, at 19:33; SP1's, which seeded SN1, at 19:00; BN1's, which seeded GL1, at 17:10; LB1's at 16:38; WT1's at 15:52; DC1's, MV1's and
   TN1's at 13:20.
+- **Never wrap `lane.sh` in `flock build.lock`** (2026-12-25, lost 6 h 20 min): `lane.sh` takes `build.lock` itself on a new file descriptor, so `flock $S/build.lock bash $S/tools/lane.sh …` waits on its own outer lock for ever, and every agent's `lane.sh` queues behind it (RI1's soak re-run sat from 02:49 to 09:09 with TV1's clippy stuck behind it). Use `flock build.lock` only around `checks.sh` (which doesn't call `lane.sh`), and `lane.sh` alone for any other cargo run. When nothing has run for a while, compare `$S/lane_log.tsv`'s last end time with `date +%s` and look for a `flock 9` waiting under a `flock build.lock`.
 - **The build lane logs its jobs** (2026-12-24 20:00): `lane.sh` appends to `$S/lane_log.tsv` per job: asked, got,
   ended (epoch seconds), exit code, directory, command. My gates run `flock` directly and aren't in it: their times are
   the births and mtimes of `<label>_gate_run.txt` and `<label>_checks.log`. Measured so far: a full gate holds the lane
