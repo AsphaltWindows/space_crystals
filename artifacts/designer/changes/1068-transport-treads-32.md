@@ -15,7 +15,7 @@ Under law F, wider treads mean a slower spin. It now turns more slowly than the 
 - **TrackWidth**: 60 → **56 su**.
 - **Unchanged**: Silhouette 128 × 88 and FullArmor about 59.0.
 - **Still old**: acceleration, deceleration, reverse and underground speed.
-- **For the Art Director**: the treads are 32 su wide each, more than a third of its width on each side together (64 of 88 su).
+- **For the Art Director**: the treads are 32 su wide each, each more than a third of its width (together 64 of its 88 su).
 
 ## Verification
 - A stopped Transport turns 180° in place in about 1.5 s.
