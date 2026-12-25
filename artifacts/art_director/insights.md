@@ -368,3 +368,11 @@ Memory between sessions: decisions agreed with the user, the user's taste, lesso
 - **Codex edits of a painting won't change geometry** (2026-12-24, the Laser Battery round 3): asked to raise a pedestal and tilt a boom down, it kept the heights and angles as painted. When the user asks for a change of height, angle, length or position, rebuild the block-out in Blender and paint over it; use edits only for surface changes (materials, colours, small parts).
 
 - **Blender's memory over a long session** (2026-12-25): after about 9 hours of helpers' renders the live Blender held about 8.3 GB. Deleting two approved builds (about 320 objects), an orphan purge, an undo trim and malloc_trim barely moved it: it is memory the process keeps, not scene data (the whole scene was about 540k vertices). Only a restart frees it. The helpers' limit was raised from 8 to 10 GB meanwhile. Offline Python jobs in the helpers' folders must stay under 1.5 GB and not be detached (an AR builder's detached `runall.py` used 4 GB while the swap was full). Plan a Blender restart at a quiet point every several hours, with the user.
+
+## Lesson (2026-12-25): a runaway render
+- **What happened:** a helper passed pixels-per-su where an image size belonged, so the live Blender began a 40960 × 40960 Cycles render. The MCP froze for every helper and swap filled.
+- **The fix:**
+  - HELPER_RULES now require a guard before every render: at most 4096 px on the longest side and at most 256 samples.
+  - With the user's go-ahead ("You can probably try to kill blender yourself right?"), I stopped Blender with SIGTERM by its process ID. Nothing was lost: every build lives in its module on disk, and no .blend was open.
+- **Recovery:** the user restarts Blender and reconnects the MCP, then each helper rebuilds from its module.
+- **Leftover:** the killed Blender's temp folder (`/tmp/blender_CqRNpA`, 931 MB in tmpfs) stays until the user okays deleting it.
