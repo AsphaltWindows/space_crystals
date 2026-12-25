@@ -81,8 +81,8 @@ pub const DEFAULT_PATCH_AMOUNT: u32 = 1500;
 - **Shared dependencies** are `serde`, `libm` and `glam`. glam is the version `bevy_math` uses (so `sc_sim::Vec2` is
   Bevy's `Vec2`) and is built with its `libm` feature.
 - **Ask the Director before adding a Bevy feature or any new dependency.** `serde_json` is pre-approved for the client.
-- The dev profile optimizes dependencies at `opt-level = 3` and builds our crates at `opt-level = 1`. Integer overflow
-  checks stay on in dev and test builds. Debug info is line tables for our crates and none for the dependencies; for a
+- The dev profile builds the dependencies and our crates at `opt-level = 3`: the tests run about a quarter faster than
+  at `opt-level = 1`, and a change rebuilds in the same time. Integer overflow checks stay on in dev and test builds. Debug info is line tables for our crates and none for the dependencies; for a
   debugger, `CARGO_PROFILE_DEV_DEBUG=true` gives our crates full debug info, in a build of their own.
 
 ## Definition of done
