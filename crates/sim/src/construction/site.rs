@@ -56,6 +56,12 @@ pub struct BuildPrice {
     ///
     /// [`pay`]: BuildPrice::pay
     pub plus_alloys: u32,
+    /// Essence a unit's recipe adds beside its Space Crystals (`Recipe::essence`;
+    /// `factions/colonists/overview.md > Essence`), for a panel to show; 0 for every build. The production gate takes
+    /// it, not [`pay`].
+    ///
+    /// [`pay`]: BuildPrice::pay
+    pub plus_essence: u32,
 }
 
 impl BuildPrice {
@@ -67,6 +73,7 @@ impl BuildPrice {
             plus_supplies: 0,
             plus_flux: 0,
             plus_alloys: 0,
+            plus_essence: 0,
         }
     }
 
@@ -78,6 +85,7 @@ impl BuildPrice {
             plus_supplies: 0,
             plus_flux: 0,
             plus_alloys: 0,
+            plus_essence: 0,
         }
     }
 
@@ -89,11 +97,13 @@ impl BuildPrice {
             plus_supplies: supplies,
             plus_flux: 0,
             plus_alloys: 0,
+            plus_essence: 0,
         }
     }
 
-    /// A unit's price by its `recipe`: its Space Crystals, Supplies and Flux (`Recipe::cost`, `Recipe::supplies`,
-    /// `Recipe::flux`), which queuing it takes (`sim/producers.rs`).
+    /// A unit's price by its `recipe`: its Space Crystals, Supplies, Flux, Alloys and Essence (`Recipe::cost`,
+    /// `Recipe::supplies`, `Recipe::flux`, `Recipe::alloys`, `Recipe::essence`), which queuing it takes
+    /// (`sim/producers.rs`).
     pub const fn of_recipe(recipe: &Recipe) -> Self {
         Self {
             resource: Resource::Crystals,
@@ -101,6 +111,7 @@ impl BuildPrice {
             plus_supplies: recipe.supplies,
             plus_flux: recipe.flux,
             plus_alloys: recipe.alloys,
+            plus_essence: recipe.essence,
         }
     }
 

@@ -19,12 +19,13 @@ struct Candidate {
     /// The work it has queued (`Production::remaining_work`), by which it is served.
     work: u64,
     id: ObjectId,
-    /// The entry's price there: its Space Crystals, its Supplies and its Flux (`QueueEntry::cost`,
-    /// `QueueEntry::supplies`, `QueueEntry::flux`).
+    /// The entry's price there: its Space Crystals, its Supplies, its Flux, its Alloys and its Essence
+    /// (`QueueEntry::cost`, `QueueEntry::supplies`, `QueueEntry::flux`, `QueueEntry::alloys`, `QueueEntry::essence`).
     crystals: u32,
     supplies: u32,
     flux: u32,
     alloys: u32,
+    essence: u32,
     /// Why it can't take the entry whatever the bank.
     passed_over: Option<Refusal>,
     /// The units the entry would reserve.
@@ -43,18 +44,18 @@ impl Sim {
     ///   [`Reject::Requires`] (the player owns none of a type its entry requires: `core/tech_and_research.md > Tech
     ///   Prerequisites > Unit Prerequisites`, `crate::tech`; a unit already queued goes on whatever is lost later),
     ///   [`Reject::InsufficientCrystals`], [`Reject::InsufficientSupplies`], [`Reject::InsufficientFlux`],
-    ///   [`Reject::InsufficientAlloys`],
+    ///   [`Reject::InsufficientAlloys`], [`Reject::InsufficientEssence`],
     ///   [`Reject::QueueFull`] or
     ///   [`Reject::AirfieldFull`], an aircraft at an Airfield without room for it (`crate::aircraft`), passed over as a
     ///   full queue. Queuing needs a free queue slot and its Space Crystals, paid then, and reserves no Unit Control
     ///   (`factions/gdo/overview.md > GDOResources > Unit Control > Reserved when production starts`; the Colonists'
     ///   Beacon Capacity alike): the army cap is checked when production starts (`producers/step.rs`). A recipe with
     ///   Supplies (`Recipe::supplies`) needs them too, paid with its crystals (a recipe's Supplies and its Space
-    ///   Crystals are both required), and one with Flux (`Recipe::flux`; `factions/colonists/overview.md > Flux`) needs
-    ///   it as well, paid with them. The producers are served by the work they have queued, least first, ties by id,
-    ///   each check counting what the ones before it in this command took, until the crystal check fails (the army cap
-    ///   is no longer considered); a full queue is passed over. A pool producer (`producers/pool.rs`) takes no `Train`:
-    ///   its units are of a kind.
+    ///   Crystals are both required), and one with Flux (`Recipe::flux`; `factions/colonists/overview.md > Flux`),
+    ///   Alloys (`Recipe::alloys`) or Essence (`Recipe::essence`) needs them as well, paid with them. The producers are
+    ///   served by the work they have queued, least first, ties by id, each check counting what the ones before it in
+    ///   this command took, until the crystal check fails (the army cap is not considered); a full queue is
+    ///   passed over. A pool producer (`producers/pool.rs`) takes no `Train`: its units are of a kind.
     /// - **TrainFrom**: the same, at pool producers alone, each needing the free units of the kind that
     ///   the unit is made of ([`Reject::NoRecruit`]; passed over like a full queue) but no free queue slot: its
     ///   capacity bounds its queue.
@@ -214,6 +215,7 @@ impl Sim {
                     supplies: recipe.supplies,
                     flux: recipe.flux,
                     alloys: recipe.alloys,
+                    essence: recipe.essence,
                     passed_over,
                     units,
                 })
@@ -273,6 +275,7 @@ impl Sim {
                     supplies: 0,
                     flux: 0,
                     alloys: 0,
+                    essence: 0,
                     passed_over,
                     units,
                 })
@@ -304,6 +307,7 @@ impl Sim {
         let mut supplies = bank.map_or(0, |p| p.purse().supplies);
         let mut flux = bank.map_or(0, |p| p.purse().flux);
         let mut alloys = bank.map_or(0, |p| p.purse().alloys);
+        let mut essence = bank.map_or(0, |p| p.purse().essence);
         let (mut accepted, mut refused) = (Vec::new(), Vec::new());
         let (mut stopped, mut passed): (Option<Refusal>, Option<Refusal>) = (None, None);
         for candidate in able {
@@ -325,6 +329,9 @@ impl Sim {
             if stopped.is_none() && alloys < candidate.alloys {
                 stopped = Some(Refusal::Alloys);
             }
+            if stopped.is_none() && essence < candidate.essence {
+                stopped = Some(Refusal::Essence);
+            }
             match stopped {
                 Some(reason) => refused.push((id, reason)),
                 None => {
@@ -332,6 +339,7 @@ impl Sim {
                     supplies -= candidate.supplies;
                     flux -= candidate.flux;
                     alloys -= candidate.alloys;
+                    essence -= candidate.essence;
                     accepted.push((id, candidate.units));
                 }
             }
@@ -342,6 +350,7 @@ impl Sim {
                 Some(Refusal::Supplies) => Reject::InsufficientSupplies,
                 Some(Refusal::Flux) => Reject::InsufficientFlux,
                 Some(Refusal::Alloys) => Reject::InsufficientAlloys,
+                Some(Refusal::Essence) => Reject::InsufficientEssence,
                 Some(Refusal::NoRecruit) => from.map_or(Reject::QueueFull, Reject::NoRecruit),
                 Some(Refusal::AirfieldFull) => Reject::AirfieldFull,
                 Some(Refusal::QueueFull) | None => Reject::QueueFull,

@@ -235,6 +235,7 @@ fn progress_saturates() {
         supplies: 0,
         flux: 0,
         alloys: 0,
+        essence: 0,
     };
     let mut progress = longest.frames * RATIO_ONE - RATIO_ONE;
     assert!(advance(&mut progress, RATIO_ONE, &longest));

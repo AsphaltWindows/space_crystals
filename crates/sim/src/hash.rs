@@ -257,6 +257,7 @@ impl StateHash for Player {
             supplies,
             flux,
             alloys,
+            essence,
             recruits,
         }) = would_have_spent
         {
@@ -266,6 +267,11 @@ impl StateHash for Player {
             flux.hash(h);
             alloys.hash(h);
             recruits.hash(h);
+            // Only once a purchase priced in Essence counts, so that a free game without one hashes as it did.
+            if *essence != 0 {
+                h.tag(3);
+                essence.hash(h);
+            }
         }
     }
 }

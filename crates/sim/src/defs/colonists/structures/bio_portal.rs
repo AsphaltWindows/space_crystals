@@ -38,6 +38,7 @@ pub(crate) const BIO_PORTAL: ObjectDef = ObjectDef {
                     supplies: 0,
                     flux: 0,
                     alloys: 0,
+                    essence: 0,
                 },
                 crate::defs::colonists::units::slinger_missile::RECIPE,
                 crate::defs::colonists::units::psion::RECIPE,
@@ -61,6 +62,7 @@ pub(crate) const BIO_PORTAL: ObjectDef = ObjectDef {
             supplies: 0,
             flux: 0,
             alloys: 0,
+            essence: 0,
         }),
         ..StructureDef::NONE
     }),
@@ -96,6 +98,7 @@ mod tests {
                 supplies: 0,
                 flux: 0,
                 alloys: 0,
+                essence: 0,
             })
         );
         let production = structure.production.unwrap();
@@ -112,6 +115,7 @@ mod tests {
                         supplies: 0,
                         flux: 0,
                         alloys: 0,
+                        essence: 0,
                     },
                     Recipe {
                         kind: ObjectKind::SlingerMissile,
@@ -121,6 +125,7 @@ mod tests {
                         supplies: 0,
                         flux: 0,
                         alloys: 0,
+                        essence: 0,
                     },
                     Recipe {
                         kind: ObjectKind::Psion,
@@ -130,6 +135,7 @@ mod tests {
                         supplies: 0,
                         flux: 150,
                         alloys: 0,
+                        essence: 0,
                     },
                 ][..]
             )

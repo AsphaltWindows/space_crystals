@@ -42,6 +42,7 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
                     supplies: 0,
                     flux: 0,
                     alloys: 0,
+                    essence: 0,
                 },
                 Recipe {
                     kind: ObjectKind::Gunner,
@@ -51,6 +52,7 @@ pub(crate) const ARMORY: ObjectDef = ObjectDef {
                     supplies: 0,
                     flux: 0,
                     alloys: 0,
+                    essence: 0,
                 },
             ],
             recruitment: None,

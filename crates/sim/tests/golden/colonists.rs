@@ -1069,12 +1069,12 @@ pub(crate) fn warden() -> Game {
 const SHIELD_BATTERY_END: Tick = secs(243.75);
 
 /// The Shield Battery (`factions/colonists/units/shield_battery.md`): player 1, with a Heavy Portal (1), a Fusion Core
-/// (2), a Structural Analyzer (3), an Egress Node (4), a Lancer (5) and 500 Space Crystals set by a debug command,
-/// trains one (9) in tick 3. Player 2's Peacekeeper (6) fires on the Lancer from the start. Once the Battery is out it
-/// Overcharges the Lancer in tick 1040; its Regeneration Field, passive, speeds the Shields round it throughout. In
-/// tick 3800 it holds player 2's other Peacekeeper (7) in stasis; that one stands 5 grid units south of the Heavy
-/// Portal, beyond the Lancer's reach (which runs from its centre), so the Lancer, done with the first, leaves it
-/// alive. A Missile Turret (8) far off keeps player 2 in the game.
+/// (2), a Structural Analyzer (3), an Egress Node (4), a Lancer (5) and 500 Space Crystals and 100 Essence set by a
+/// debug command, trains one (9) in tick 3. Player 2's Peacekeeper (6) fires on the Lancer from the start. Once the
+/// Battery is out it Overcharges the Lancer in tick 1040; its Regeneration Field, passive, speeds the Shields round it
+/// throughout. In tick 3800 it holds player 2's other Peacekeeper (7) in stasis; that one stands 5 grid units south of
+/// the Heavy Portal, beyond the Lancer's reach (which runs from its centre), so the Lancer, done with the first, leaves
+/// it alive. A Missile Turret (8) far off keeps player 2 in the game.
 pub(crate) fn shield_battery() -> Game {
     use ObjectKind::{
         EgressNode, FusionCore, HeavyPortal, Lancer, MissileTurret, Peacekeeper, ShieldBattery, StructuralAnalyzer,
@@ -1117,7 +1117,7 @@ pub(crate) fn shield_battery() -> Game {
                 crystals: 500,
                 supplies: 0,
                 alloys: 0,
-                essence: 0,
+                essence: 100,
                 flux: 0,
             })),
         ),

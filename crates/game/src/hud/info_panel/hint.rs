@@ -54,8 +54,8 @@ pub fn hint(panel: &Panel, hotkeys: &[String], slot: CommandSlot) -> Option<Stri
     })
 }
 
-/// A price in its resources, as the design counts them: Supplies, Space Crystals, and the Flux and Alloys on top
-/// of them.
+/// A price in its resources, as the design counts them: Supplies, Space Crystals, and the Flux, Alloys and Essence
+/// on top of them.
 fn price_text(price: BuildPrice) -> String {
     let main = match (price.resource, price.amount) {
         (Resource::Supplies, 1) => "1 Supply".into(),
@@ -71,9 +71,13 @@ fn price_text(price: BuildPrice) -> String {
         0 => main,
         flux => format!("{main} + {flux} Flux"),
     };
-    match price.plus_alloys {
+    let main = match price.plus_alloys {
         0 => main,
         alloys => format!("{main} + {alloys} Alloys"),
+    };
+    match price.plus_essence {
+        0 => main,
+        essence => format!("{main} + {essence} Essence"),
     }
 }
 

@@ -8,7 +8,7 @@ use sc_sim::testing::ScenarioBuilder;
 use sc_sim::{
     Command, DebugCommand, Faction, ObjectId, ObjectKind, PlayerId, ProductionCommand, Rally, SpawnAt, UpgradeCommand,
 };
-use space_crystals::command_ui::feedback::NO_FLUX_TEXT;
+use space_crystals::command_ui::feedback::{NO_ESSENCE_TEXT, NO_FLUX_TEXT};
 use space_crystals::command_ui::{ButtonLook, PanelButton, PanelCommand};
 use space_crystals::hud::command_panel::CommandButton;
 use space_crystals::hud::info_panel::hint::CommandHint;
@@ -435,7 +435,7 @@ fn the_heavy_portals_panel_holds_the_lancer_the_demolisher_and_the_planned_entri
         )
         .spawn(ObjectKind::FusionCore, Some(P1), SpawnAt::Tile(TilePos::new(48, 30)));
     let mut app = game_of(builder.build());
-    set_crystals_and_alloys(&mut app, 1000, 50);
+    set_banks(&mut app, 1000, 50, 100);
     click(&mut app, HEAVY_AT, &[]);
     assert_eq!(
         button_at(&mut app, slot(0, 1)),
@@ -448,6 +448,38 @@ fn the_heavy_portals_panel_holds_the_lancer_the_demolisher_and_the_planned_entri
     assert_eq!(
         button_at(&mut app, slot(0, 3)),
         Some((c(Train(ObjectKind::Demolisher)), Common, "DM"))
+    );
+}
+
+/// The Heavy Portal's W is the Shield Battery, priced in Space Crystals and Essence
+/// (`factions/colonists/units/shield_battery.md`, its cost): with a Fusion Core, a Structural Analyzer, 1000 Space
+/// Crystals and 99 Essence it is greyed, W queues nothing and says why, and its hint gives both prices.
+#[test]
+fn the_heavy_portals_w_is_greyed_for_want_of_the_shield_batterys_essence() {
+    let builder = ScenarioBuilder::new(&vec![".".repeat(64); 48].join("\n"))
+        .faction(P1, Faction::Colonists)
+        .spawn(ObjectKind::BioPortal, Some(P1), SpawnAt::Tile(TilePos::new(24, 12)))
+        .spawn(ObjectKind::BioPortal, Some(P1), SpawnAt::Tile(TilePos::new(24, 18)))
+        .spawn(ObjectKind::HeavyPortal, Some(P1), SpawnAt::Tile(TilePos::new(32, 12)))
+        .spawn(
+            ObjectKind::StructuralAnalyzer,
+            Some(P1),
+            SpawnAt::Tile(TilePos::new(40, 30)),
+        )
+        .spawn(ObjectKind::FusionCore, Some(P1), SpawnAt::Tile(TilePos::new(48, 30)));
+    let mut app = game_of(builder.build());
+    set_banks(&mut app, 1000, 0, 99);
+    click(&mut app, HEAVY_AT, &[]);
+    let battery = PanelButton::Command(PanelCommand::Train(ObjectKind::ShieldBattery));
+    assert_eq!(
+        button_at(&mut app, slot(0, 1)),
+        Some((battery, ButtonLook::Disabled, "SB"))
+    );
+    tap(&mut app, &[], KeyW);
+    assert_eq!((productions(&app), feedback(&app)), (vec![], Some(NO_ESSENCE_TEXT)));
+    assert_eq!(
+        hint_over(&mut app, slot(0, 1)).as_deref(),
+        Some("W: Train Shield Battery (100 Space Crystals + 100 Essence)")
     );
 }
 

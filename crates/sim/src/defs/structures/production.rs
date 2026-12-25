@@ -155,6 +155,12 @@ pub struct Recipe {
     /// (0).
     #[serde(default)]
     pub alloys: u32,
+    /// Essence on top of the Space Crystals (`factions/colonists/overview.md > Essence`), such as the Shield
+    /// Battery's: paid and refunded with them, as `alloys` are, when the unit is queued and cancelled
+    /// (`QueueEntry::essence`). Only a producer's Produces list prices any, as `flux`. 0 for none; optional in files
+    /// (0).
+    #[serde(default)]
+    pub essence: u32,
 }
 
 /// One of the orders an Altar takes (`ProductionDef::augment`; `factions/cults/augmentation.md > Altar > Augmentation

@@ -27,6 +27,7 @@ const TO_FACTORY: Recipe = Recipe {
     supplies: 0,
     flux: 0,
     alloys: 0,
+    essence: 0,
 };
 const TO_ASSEMBLY: Recipe = Recipe {
     kind: ObjectKind::VehicleAssembly,
@@ -36,6 +37,7 @@ const TO_ASSEMBLY: Recipe = Recipe {
     supplies: 0,
     flux: 0,
     alloys: 0,
+    essence: 0,
 };
 
 /// The stand-in defs (module docs), for as long as the guards live.

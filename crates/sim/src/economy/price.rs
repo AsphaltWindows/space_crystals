@@ -15,7 +15,7 @@ use crate::economy::ArmyResource;
 use crate::player::Faction;
 use crate::tunnel;
 
-/// A price in each of the four things a kind or a research can cost, each its own figure.
+/// A price in each of the things a kind or a research can cost, each its own figure.
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Price {
     /// Space Crystals.
@@ -26,6 +26,10 @@ pub struct Price {
     pub flux: u32,
     /// Alloys (`factions/colonists/overview.md > ColonistResources > Alloys`).
     pub alloys: u32,
+    /// Essence (`factions/colonists/overview.md > Essence`). Optional in files (0) and left out of them while 0, so
+    /// that the files saved without it still load and the ones without any are written as they were.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub essence: u32,
     /// Recruits (`factions/cults/economy.md`): a Cults unit's Unit Control cost, at least one.
     pub recruits: u32,
 }
@@ -39,6 +43,7 @@ impl Price {
             supplies: self.supplies + other.supplies,
             flux: self.flux + other.flux,
             alloys: self.alloys + other.alloys,
+            essence: self.essence + other.essence,
             recruits: self.recruits + other.recruits,
         }
     }
@@ -51,6 +56,7 @@ impl Price {
             supplies: 0,
             flux: 0,
             alloys: 0,
+            essence: 0,
             recruits: 0,
         }
     }
@@ -104,6 +110,7 @@ pub fn price(kind: ObjectKind) -> Option<Price> {
             supplies: recipe.supplies,
             flux: recipe.flux,
             alloys: recipe.alloys,
+            essence: recipe.essence,
             recruits: 0,
         }
     };
@@ -139,6 +146,10 @@ pub fn tunnel_price(kind: ObjectKind, tier: u8, earlier: &[u8]) -> Option<Price>
         }
     }
     Some(price)
+}
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 
 /// What a technology costs: its Space Crystals and Supplies (`TechDef::cost`, `TechDef::supplies`).
@@ -220,6 +231,23 @@ mod tests {
     fn a_kind_nothing_makes_has_no_price() {
         let unmade = ObjectKind::ALL.iter().find(|k| price(**k).is_none());
         assert!(unmade.is_some(), "some kind (a resource node, a neutral) has no maker");
+    }
+
+    /// A unit's Essence is its recipe's (the Shield Battery's), and a price without any is written and read as one
+    /// without the figure: files saved without it load at 0.
+    #[test]
+    fn a_price_carries_its_essence_and_files_without_it_load() {
+        let battery = price(ObjectKind::ShieldBattery).unwrap();
+        let recipe = recipe_of(ObjectKind::ShieldBattery).unwrap();
+        assert_eq!((battery.crystals, battery.essence), (recipe.cost, recipe.essence));
+        assert!(battery.essence > 0);
+        let json = serde_json::to_string(&Price::of_crystals(5)).unwrap();
+        assert!(!json.contains("essence"), "{json}");
+        let read: Price =
+            serde_json::from_str(r#"{"crystals":5,"supplies":0,"flux":0,"alloys":0,"recruits":0}"#).unwrap();
+        assert_eq!(read, Price::of_crystals(5));
+        let back: Price = serde_json::from_str(&serde_json::to_string(&battery).unwrap()).unwrap();
+        assert_eq!(back, battery);
     }
 
     #[test]

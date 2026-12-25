@@ -67,6 +67,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     supplies: 0,
     flux: 0,
     alloys: 0,
+    essence: 0,
 };
 
 #[cfg(test)]
@@ -103,6 +104,7 @@ mod tests {
             supplies: 0,
             flux: 0,
             alloys: 0,
+            essence: 0,
         };
         assert_eq!(RECIPE, recipe);
         let dc = ObjectKind::DeploymentCenter.def().structure.as_ref().unwrap();

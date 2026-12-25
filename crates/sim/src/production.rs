@@ -125,6 +125,9 @@ pub enum Refusal {
     /// The player's Alloys don't cover the unit (`Recipe::alloys`), after what the producers before it took, as
     /// [`Refusal::Supplies`].
     Alloys,
+    /// The player's Essence doesn't cover the unit (`Recipe::essence`), after what the producers before it took, as
+    /// [`Refusal::Supplies`].
+    Essence,
 }
 
 /// `factions/gdo/structures/barracks.md > BarracksInstanceState`: a producing structure's state.

@@ -92,6 +92,9 @@ pub const NO_SUPPLIES_TEXT: &str = "Not enough Supplies";
 pub const NO_FLUX_TEXT: &str = "Not enough Flux";
 /// The message of a Train its player's Alloys don't cover (`Recipe::alloys`). Placeholder wording.
 pub const NO_ALLOYS_TEXT: &str = "Not enough Alloys";
+/// The message of a Train its player's Essence doesn't cover (`Recipe::essence`; `factions/colonists/overview.md >
+/// Essence`). Placeholder wording.
+pub const NO_ESSENCE_TEXT: &str = "Not enough Essence";
 /// The messages of a producer that waits for room under the army cap, by the faction's cap (the faction's name in the
 /// feedback; [`army_cap_text`]). Placeholder wordings.
 pub const UNIT_CONTROL_TEXT: &str = "Unit Control limit reached";
@@ -386,6 +389,7 @@ fn refusal_text(reason: Refusal) -> Option<&'static str> {
         Refusal::Supplies => Some(NO_SUPPLIES_TEXT),
         Refusal::Flux => Some(NO_FLUX_TEXT),
         Refusal::Alloys => Some(NO_ALLOYS_TEXT),
+        Refusal::Essence => Some(NO_ESSENCE_TEXT),
         Refusal::QueueFull => None,
         Refusal::NoRecruit => Some(NO_RECRUIT_TEXT),
         Refusal::AirfieldFull => Some(AIRFIELD_FULL_TEXT),
@@ -474,6 +478,7 @@ pub fn reject_text(reject: Reject) -> &'static str {
         Reject::InsufficientSupplies => NO_SUPPLIES_TEXT,
         Reject::InsufficientFlux => NO_FLUX_TEXT,
         Reject::InsufficientAlloys => NO_ALLOYS_TEXT,
+        Reject::InsufficientEssence => NO_ESSENCE_TEXT,
         Reject::QueueFull => QUEUE_FULL_TEXT,
         Reject::NothingQueued
         | Reject::NotConstructing

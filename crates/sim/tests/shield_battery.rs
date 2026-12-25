@@ -1,12 +1,14 @@
-//! The Shield Battery (`factions/colonists/units/shield_battery.md`): the Heavy Portal trains it for 150 Space Crystals
-//! over 640 frames once a Fusion Core and a Structural Analyzer stand; its energy, its Overcharge, its Regeneration
-//! Field (a passive aura) and its Stasis Shield, with the real def.
+//! The Shield Battery (`factions/colonists/units/shield_battery.md`): the Heavy Portal trains it for 100 Space Crystals
+//! and 100 Essence over 640 frames once a Fusion Core and a Structural Analyzer stand; its energy, its Overcharge, its
+//! Regeneration Field (a passive aura) and its Stasis Shield, with the real def.
 //!
 //! Player 1 is the Colonists, player 2 the Cults. Units are spawned directly.
 //!
 //! `numbers`: the design's checks of its size, movement, sight, Overcharge, Stasis Shield and Field.
-//! `queued`: both casts Shift-queued behind a Move, cast at their turn, or dropped then, nothing paid.
+//! `queued`: both casts Shift-queued behind a Move, cast at their turn, or dropped then, nothing paid. `cost`: its
+//! Essence, paid with its crystals, refused without it, and given back on a cancel or the portal's destruction.
 
+mod cost;
 mod numbers;
 mod queued;
 
@@ -65,7 +67,11 @@ fn crystals(t: &TestSim) -> u32 {
     t.sim().player(P1).unwrap().crystals
 }
 
-fn bank(t: &mut TestSim, crystals: u32) {
+fn essence(t: &TestSim) -> u32 {
+    t.sim().player(P1).unwrap().essence
+}
+
+fn bank(t: &mut TestSim, crystals: u32, essence: u32) {
     t.debug_at(
         1,
         DebugCommand::SetResources {
@@ -73,15 +79,20 @@ fn bank(t: &mut TestSim, crystals: u32) {
             crystals,
             supplies: 0,
             alloys: 0,
-            essence: 0,
+            essence,
             flux: 0,
         },
     );
 }
 
-/// A Heavy Portal (1) and an Egress Node (2, Beacon Capacity) of player 1, with 1000 Space Crystals, and a Fusion Core
-/// (3) if `core` and a Structural Analyzer (4) if `analyzer`.
+/// A Heavy Portal (1) and an Egress Node (2, Beacon Capacity) of player 1, with 1000 Space Crystals and 100 Essence,
+/// and a Fusion Core (3) if `core` and a Structural Analyzer (4) if `analyzer`.
 fn portal(core: bool, analyzer: bool) -> TestSim {
+    portal_with(core, analyzer, 100)
+}
+
+/// [`portal`] with `essence` Essence in the bank.
+fn portal_with(core: bool, analyzer: bool, essence: u32) -> TestSim {
     let mut b = ScenarioBuilder::new(&flat())
         .faction(P1, Faction::Colonists)
         .faction(P2, Faction::Cults)
@@ -94,15 +105,15 @@ fn portal(core: bool, analyzer: bool) -> TestSim {
         b = b.spawn(StructuralAnalyzer, Some(P1), SpawnAt::Tile(TilePos::new(26, 6)));
     }
     let mut t = b.start();
-    bank(&mut t, 1000);
+    bank(&mut t, 1000, essence);
     t.step().step();
     t
 }
 
-/// W trains a Shield Battery for 150 Space Crystals in 640 frames, with a Fusion Core and a Structural Analyzer
-/// standing; with only one of them the order is refused.
+/// W trains a Shield Battery for 100 Space Crystals and 100 Essence in 640 frames, with a Fusion Core and a
+/// Structural Analyzer standing; with only one of them the order is refused.
 #[test]
-fn the_heavy_portal_trains_it_for_150_crystals_in_640_frames_needing_a_fusion_core_and_a_structural_analyzer() {
+fn the_heavy_portal_trains_it_for_100_crystals_and_100_essence_in_640_frames_needing_a_fusion_core_and_an_analyzer() {
     let train = || production(1, ProductionCommand::Train(ShieldBattery));
     assert_eq!(
         validate(&portal(true, false), train()),
@@ -118,7 +129,11 @@ fn the_heavy_portal_trains_it_for_150_crystals_in_640_frames_needing_a_fusion_co
     t.at(t.sim().tick() + 1, P1, train());
     t.step();
     let start = t.sim().tick();
-    assert_eq!(crystals(&t), before - 150);
+    assert_eq!(
+        (crystals(&t), essence(&t)),
+        (before - 100, 0),
+        "100 Space Crystals and 100 Essence"
+    );
     let count = |t: &TestSim| t.sim().objects().filter(|o| o.kind == ShieldBattery).count();
     t.run_until(start + 620);
     assert_eq!(count(&t), 0, "not yet");

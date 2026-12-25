@@ -97,12 +97,13 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
 /// Fusion Core and a Structural Analyzer must stand.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::ShieldBattery,
-    cost: 150,
+    cost: 100,
     frames: secs(20.0),
     requires: &[ObjectKind::FusionCore, ObjectKind::StructuralAnalyzer],
     supplies: 0,
     flux: 0,
     alloys: 0,
+    essence: 100,
 };
 
 #[cfg(test)]

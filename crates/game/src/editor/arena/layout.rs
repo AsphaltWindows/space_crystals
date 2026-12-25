@@ -283,7 +283,7 @@ pub fn update_side_totals(doc: Res<EditorDoc>, mut texts: Query<(Ref<SideTotals>
 }
 
 /// A price's figures, its resources named as the HUD names them (`crate::hud::resources`): its Space Crystals, then
-/// its Supplies, Flux and Recruits, each where it isn't zero.
+/// its Supplies, Flux, Essence and Recruits, each where it isn't zero.
 pub(super) fn figures(price: Price) -> String {
     let mut figures = vec![format!("{} Space Crystals", price.crystals)];
     match price.supplies {
@@ -293,6 +293,9 @@ pub(super) fn figures(price: Price) -> String {
     }
     if price.flux > 0 {
         figures.push(format!("{} Flux", price.flux));
+    }
+    if price.essence > 0 {
+        figures.push(format!("{} Essence", price.essence));
     }
     match price.recruits {
         0 => {}

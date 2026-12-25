@@ -398,6 +398,8 @@ pub enum Reject {
     InsufficientFlux,
     /// The player's Alloys don't cover the unit (`Recipe::alloys`).
     InsufficientAlloys,
+    /// The player's Essence doesn't cover the unit (`Recipe::essence`; `factions/colonists/overview.md > Essence`).
+    InsufficientEssence,
     /// A fight's sides build only what the Arena lets them place (`core/arena.md > Setup`, In-fight purchases are
     /// free; `Sim::check_buildable`): this kind isn't one of them.
     NotInArena(ObjectKind),
@@ -538,6 +540,7 @@ impl fmt::Display for Reject {
             Reject::AtAirDoor => write!(f, "the units are at an air door"),
             Reject::InsufficientFlux => write!(f, "not enough Flux"),
             Reject::InsufficientAlloys => write!(f, "not enough Alloys"),
+            Reject::InsufficientEssence => write!(f, "not enough Essence"),
             Reject::NotInArena(kind) => write!(f, "a {} can't be built in a fight", kind.def().name),
             Reject::OneWay(tunnel) => {
                 write!(

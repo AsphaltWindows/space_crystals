@@ -113,9 +113,14 @@ impl Sim {
             } => {
                 for (id, units) in accepted {
                     let price = self.objects.get(&id).and_then(producer);
-                    let Some((cost, supplies, flux, alloys)) = price
-                        .map(|(_, def)| (entry.cost(def), entry.supplies(def), entry.flux(def), entry.alloys(def)))
-                    else {
+                    let Some(price) = price.map(|(_, def)| Price {
+                        crystals: entry.cost(def),
+                        supplies: entry.supplies(def),
+                        flux: entry.flux(def),
+                        alloys: entry.alloys(def),
+                        essence: entry.essence(def),
+                        recruits: 0,
+                    }) else {
                         continue;
                     };
                     let event = match (entry, units.first()) {
@@ -131,15 +136,8 @@ impl Sim {
                     };
                     // The player pays 50 Space Crystals and the Peacekeeper joins the BuildQueue (the gate checked the
                     // bank, each producer after what the ones before it took); a Release is free, an augmentation order
-                    // paid as a unit is (queuing pays at once). A recipe's Supplies, Flux and Alloys
+                    // paid as a unit is (queuing pays at once). A recipe's Supplies, Flux, Alloys and Essence
                     // with its crystals, all or none.
-                    let price = Price {
-                        crystals: cost,
-                        supplies,
-                        flux,
-                        alloys,
-                        recruits: 0,
-                    };
                     let paid = (self.players.iter_mut().find(|p| p.id == player)).is_some_and(|p| p.pay(price));
                     if !paid {
                         continue;
@@ -170,18 +168,20 @@ impl Sim {
                     // The last entry leaves the BuildQueue and its full cost is refunded to the player. The army cost
                     // goes with the unit in production, and a waiting one never took any, so it cancels for a full
                     // refund. A pool producer's entry returns its reserved Recruit to StoredRecruits
-                    // (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`). Its Supplies, Flux and
-                    // Alloys are refunded with its crystals.
+                    // (`factions/cults/structures/armory.md > ObjectInterfaceState[Armory]`). Its Supplies, Flux,
+                    // Alloys and Essence are refunded with its crystals.
                     let refund = Refund::Full.of(def.map_or(0, |def| entry.cost(def)));
                     let supplies = Refund::Full.of(def.map_or(0, |def| entry.supplies(def)));
                     let flux = Refund::Full.of(def.map_or(0, |def| entry.flux(def)));
                     let alloys = Refund::Full.of(def.map_or(0, |def| entry.alloys(def)));
+                    let essence = Refund::Full.of(def.map_or(0, |def| entry.essence(def)));
                     if let Some(p) = self.players.iter_mut().find(|p| p.id == player) {
                         p.refund(Price {
                             crystals: refund,
                             supplies,
                             flux,
                             alloys,
+                            essence,
                             recruits: 0,
                         });
                     }
@@ -225,16 +225,18 @@ impl Sim {
         let owner = o.owner;
         for (entry, reserved) in production.take_queue() {
             let refund = Refund::Full.of(entry.cost(def));
-            // Its Supplies, Flux and Alloys with its crystals, as if cancelled.
+            // Its Supplies, Flux, Alloys and Essence with its crystals, as if cancelled.
             let supplies = Refund::Full.of(entry.supplies(def));
             let flux = Refund::Full.of(entry.flux(def));
             let alloys = Refund::Full.of(entry.alloys(def));
+            let essence = Refund::Full.of(entry.essence(def));
             if let Some(p) = self.players.iter_mut().find(|p| Some(p.id) == owner) {
                 p.refund(Price {
                     crystals: refund,
                     supplies,
                     flux,
                     alloys,
+                    essence,
                     recruits: 0,
                 });
             }

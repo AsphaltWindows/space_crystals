@@ -133,6 +133,7 @@ pub(crate) const RECIPE: Recipe = Recipe {
     supplies: 0,
     flux: 150,
     alloys: 0,
+    essence: 0,
 };
 
 #[cfg(test)]

@@ -93,5 +93,6 @@ fn held(kind: crate::defs::ObjectKind, cost: u32, frames: u32) -> crate::defs::R
         supplies: 0,
         flux: 0,
         alloys: 0,
+        essence: 0,
     }
 }

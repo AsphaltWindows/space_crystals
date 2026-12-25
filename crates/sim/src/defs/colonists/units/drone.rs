@@ -18,6 +18,7 @@ pub const BEACON_DEPLOYMENT: Recipe = Recipe {
     supplies: 0,
     flux: 0,
     alloys: 0,
+    essence: 0,
 };
 
 /// `factions/colonists/units/drone.md`: the worker, unarmed. It moves by DragMovement (`movement::drag`): it thrusts up

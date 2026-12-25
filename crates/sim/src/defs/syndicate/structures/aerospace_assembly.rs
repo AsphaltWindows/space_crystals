@@ -73,6 +73,7 @@ pub(crate) const PHANTOM_RECIPE: Recipe = Recipe {
     supplies: 0,
     flux: 0,
     alloys: 0,
+    essence: 0,
 };
 
 /// W: the Specter, behind a Vault and a Chemical Plant.
@@ -84,6 +85,7 @@ pub(crate) const SPECTER_RECIPE: Recipe = Recipe {
     supplies: 0,
     flux: 0,
     alloys: 0,
+    essence: 0,
 };
 
 /// E: the Prism, behind an Orbital Command.
@@ -95,6 +97,7 @@ pub(crate) const PRISM_RECIPE: Recipe = Recipe {
     supplies: 0,
     flux: 0,
     alloys: 0,
+    essence: 0,
 };
 
 #[cfg(test)]

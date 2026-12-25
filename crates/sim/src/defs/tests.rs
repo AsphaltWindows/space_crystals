@@ -676,8 +676,8 @@ fn unit_is_consistent(def: &ObjectDef, unit: &UnitDef) {
     }
 }
 
-/// Only a producer's Produces list pays a recipe's Flux (`Recipe::flux`): a construction, a Warp In, a stage upgrade
-/// or a deploy priced in Flux would go ahead without it, so none is.
+/// Only a producer's Produces list pays a recipe's Flux (`Recipe::flux`) or Essence (`Recipe::essence`): a
+/// construction, a Warp In, a stage upgrade or a deploy priced in either would go ahead without it, so none is.
 #[test]
 fn only_a_producers_recipes_price_flux() {
     for &kind in ObjectKind::ALL {
@@ -688,7 +688,7 @@ fn only_a_producers_recipes_price_flux() {
             .flat_map(|s| s.constructs.iter().chain(s.warp_in).chain(&s.upgrade))
             .chain(def.unit.as_ref().and_then(|unit| unit.deploy.as_ref()));
         for recipe in unpaid {
-            assert_eq!(recipe.flux, 0, "{}: {recipe:?}", def.name);
+            assert_eq!((recipe.flux, recipe.essence), (0, 0), "{}: {recipe:?}", def.name);
         }
     }
 }

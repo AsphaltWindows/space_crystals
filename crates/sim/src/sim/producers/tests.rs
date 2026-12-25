@@ -34,6 +34,7 @@ const RIG_ENTRY: &[Recipe] = &[Recipe {
     supplies: 0,
     flux: 0,
     alloys: 0,
+    essence: 0,
 }];
 
 /// Player 1's Factory ([`FACTORY`]) turned by `rotation` and their Deployment Center, whose Power runs it, and player

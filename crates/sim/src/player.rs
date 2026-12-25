@@ -223,8 +223,9 @@ impl Player {
 
     /// Pays `price` for a purchase, and says whether it did. In a game whose purchases are free, the purchase costs
     /// nothing (`core/arena.md > Setup`): its price is added to [`Player::would_have_spent`] instead. Else its Space
-    /// Crystals, Supplies, Flux and Alloys are taken from the banks if they cover all four, and nothing if they don't
-    /// (a spend is refused, never taken below 0). Its Recruits are Unit Control, not a bank: neither taken nor added.
+    /// Crystals, Supplies, Flux, Alloys and Essence are taken from the banks if they cover all five, and nothing if
+    /// they don't (a spend is refused, never taken below 0). Its Recruits are Unit Control, not a bank: neither taken
+    /// nor added.
     #[must_use]
     pub fn pay(&mut self, price: Price) -> bool {
         if let Some(spent) = &mut self.would_have_spent {
@@ -232,14 +233,17 @@ impl Player {
             spent.supplies = spent.supplies.saturating_add(price.supplies);
             spent.flux = spent.flux.saturating_add(price.flux);
             spent.alloys = spent.alloys.saturating_add(price.alloys);
+            spent.essence = spent.essence.saturating_add(price.essence);
             return true;
         }
         let covered = self.crystals >= price.crystals
             && self.supplies >= price.supplies
             && self.flux >= price.flux
-            && self.alloys >= price.alloys;
+            && self.alloys >= price.alloys
+            && self.essence >= price.essence;
         if covered {
             self.alloys -= price.alloys;
+            self.essence -= price.essence;
             self.crystals -= price.crystals;
             self.supplies -= price.supplies;
             self.flux -= price.flux;
@@ -257,12 +261,14 @@ impl Player {
                 spent.supplies = spent.supplies.saturating_sub(price.supplies);
                 spent.flux = spent.flux.saturating_sub(price.flux);
                 spent.alloys = spent.alloys.saturating_sub(price.alloys);
+                spent.essence = spent.essence.saturating_sub(price.essence);
             }
             None => {
                 self.credit_crystals(price.crystals);
                 self.credit_supplies(price.supplies);
                 self.credit_flux(price.flux);
                 self.alloys = self.alloys.saturating_add(price.alloys);
+                self.essence = self.essence.saturating_add(price.essence);
             }
         }
     }

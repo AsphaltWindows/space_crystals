@@ -86,13 +86,15 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   without energy dropped) end `crates/sim/tests/psion.rs`; the client's are `command_ui/interface/tests/psion.rs`.
 - **The Warden's tests** are `crates/sim/tests/warden.rs` (in `sim_gdo_colonists`: the Heavy Portal's E needs an Exophysics Engine, costs 175 Space Crystals and 50 Alloys over 20 s, is refused with 49 Alloys, and a cancel refunds both; it reaches top speed and stops within a dozen frames, and its hull and its 360° turret turn about 8° a frame; a torpedo hits a hovering aircraft without hurting the ground units under its burst, and a flying one dodges it; a slow torpedo at a ground unit that does not home, so a moving unit sidesteps it, and blasts 48 su round; Attack Ground fires a torpedo at a point; none at a target inside 1 grid unit) and the golden `colonists_warden` (one trained shoots down a Dragonfly and blasts a Peacekeeper with its torpedoes). The client's are the Heavy Portal's panel (its E greyed without an Exophysics Engine, live with one) in `tests/commands/portals.rs`, the Warden's panel (D, Attack Ground, no Reverse) in `command_ui/interface/tests/colonists.rs` and a right-click on an aircraft or a ground unit giving an Attack in `command_ui/resolution/tests.rs`. The stat block is `defs/colonists/units/warden.rs`'s unit test.
 - **The Shield Battery's tests** are `crates/sim/tests/shield_battery.rs` (in `sim_gdo_colonists`: the Heavy Portal's W
-  needs both a Fusion Core and a Structural Analyzer, costs 150 Space Crystals over 30 s; its energy; Overcharge on an
-  own unit for 50 energy, +50 Shields for 20 s, and from out of range an order that drives into range; the Regeneration
-  Field adding its bonus to the Shields' regeneration of its owner's ground units and buildings round it, passive,
-  spending no energy; a Stasis Shield holding an enemy unit 8 s, refused on a building and on a unit in stasis) and the
-  golden `colonists_shield_battery` (Overcharge on a Lancer under fire, the field passive throughout, then a Stasis
-  Shield on an enemy). The client's are the Heavy Portal's panel (its W greyed with one of the two buildings, live with
-  both) in `tests/commands/portals.rs`, the Shield Battery's panel (R and F awaiting a unit target, D empty) in
+  needs both a Fusion Core and a Structural Analyzer, costs 100 Space Crystals and 100 Essence over 30 s
+  (`shield_battery/cost.rs`: refused with 99 Essence, both refunded on a cancel and on the portal's destruction); its
+  energy; Overcharge on an own unit for 50 energy, +50 Shields for 20 s, and from out of range an order that drives into
+  range; the Regeneration Field adding its bonus to the Shields' regeneration of its owner's ground units and buildings
+  round it, passive, spending no energy; a Stasis Shield holding an enemy unit 8 s, refused on a building and on a unit
+  in stasis) and the golden `colonists_shield_battery` (Overcharge on a Lancer under fire, the field passive throughout,
+  then a Stasis Shield on an enemy). The client's are the Heavy Portal's panel (its W greyed with one of the two
+  buildings, live with both, greyed for want of Essence with its hint giving both prices) in
+  `tests/commands/portals.rs`, the Shield Battery's panel (R and F awaiting a unit target, D empty) in
   `command_ui/interface/tests/colonists.rs`, and the two refusal texts in `command_ui/feedback.rs`'s tests. The stat
   block is `defs/colonists/units/shield_battery.rs`'s unit test.
 - **The Observer's tests** are `crates/sim/tests/observer.rs` (in `sim_gdo_colonists`: W refused without a Relay Array
