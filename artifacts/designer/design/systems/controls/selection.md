@@ -73,6 +73,9 @@ Holding **Shift** while dragging a box **adds** the box's result (after the prio
 
 **Adding to a non-owned selection** (user, 2026-11-23): when the current selection is a single enemy, neutral or other player's object, any add input (Shift + box, Shift-click, Ctrl+Shift-click on own objects) does **nothing**: the inspected object stays selected. Use a plain click or box to select own objects instead.
 
+### What a click picks
+A click picks an object by its **Silhouette** (as the box does: systems/controls/commands.md). **Exception, raised barrels** (user, 2026-12-25; Q0347 option C): a click on the visible part of a raised barrel reaching beyond its vehicle's Silhouette picks that vehicle, **but only where no other unit's or building's Silhouette is under the cursor**; if C is too costly, the Director falls back to Silhouette only (option A) (core/art_direction.md > Drawn Size, Raised barrels are exempt, Clicks).
+
 ### Empty clicks and boxes (user, 2026-11-23)
 - A plain click on empty ground, or a plain box that captures nothing, **clears** the selection.
 - Shift-click or Ctrl-click on empty ground does **nothing** (selection kept).
