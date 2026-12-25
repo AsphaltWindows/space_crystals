@@ -3524,3 +3524,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T14:30Z — Hand of Heaven sight 7, cost 3 Recruits + 150 SC 30 s, Blight lifetime 12 s, +1 armour upgrade kept (user) (1097). Turret: faster than hull (180 or 240 offered).
 - 2026-12-25T14:35Z — Hand of Heaven turret 180°/s (user) (1098).
 - 2026-12-25T14:55Z — A0009: general concept, parts of buildings may inherit the terrain's texture/colour (mainly Cults); Garrison mound first; garrison.md Look added (1099).
+- 2026-12-25T15:10Z — Q0348: burrowing/surfacing Transport is on its start/end spot for everything; forward creep art only (user D, designer's proposal) (1100).
