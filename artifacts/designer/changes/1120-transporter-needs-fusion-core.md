@@ -7,6 +7,7 @@
   - `factions/colonists/structures/robo_portal.md` (Transporter line)
   - `factions/colonists/structures/relay_array.md > Unlocks`
   - `factions/colonists/structures/fusion_core.md > Unlocks`
+  - `factions/colonists/structures/README.md > Tech Model > Operability Principle` (table)
   - `factions/colonists/units/demolisher.md` (BeaconCapacityCost)
 
 ## What changed and why
