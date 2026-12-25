@@ -28,6 +28,8 @@
 
 ## Open Director Questions
 
+- **Q0346** (reopened 1112): Demolisher (now 128 long, range 8) and a range-8 garrison reach each other at the same distance head-on; its 40 su coast puts it inside. Options: accept an even trade (restate role), shorten (~112) + stop-at-edge rule, stop-at-edge alone (still a dead heat), or range 9 (tried, reverted).
+
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends

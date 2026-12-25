@@ -3535,3 +3535,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T17:40Z — Demolisher treads 12 (user), TW 68, spin ~160°/s (1109).
 - 2026-12-25T17:50Z — Demolisher accel 160 (1.0 s), decel 320 (0.5 s) (user), reverse 160 default (1110).
 - 2026-12-25T18:05Z — Demolisher Range 8 → 9 (user: make up for its size); band 64 su head-on vs range-8 garrisons; Q0346 answered C (no stop-at-edge rule) (1111). Sight 8 < range 9: to raise.
+- 2026-12-25T18:20Z — Demolisher range back to 8, sight 8 (user; replaces 1111); Bunker margin a dead heat head-on; Q0346 reopened (1112).
