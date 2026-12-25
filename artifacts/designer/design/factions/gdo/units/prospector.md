@@ -1,6 +1,14 @@
 # Prospector
 GDO expansion vehicle produced at the Factory once the player owns Advanced Mechanics. A tracked vehicle that deploys into an **Outpost** (see factions/gdo/structures/outpost.md), which extends the GDO build area so buildings can be placed far from the main base.
 
+**Lore** (user, 2026-12-25; lore, not its gameplay use): **another military-grade vehicle**, not a contractor build (like the Artillery Rig). Under its **closed shell** it is **loaded to the brim with electronics** that run the Outpost once the Prospector deploys. It has **no weapons** and **no need to look fancy**. Its equipment is **extremely valuable**, so it is **well armoured**, but it still **expects to be escorted**.
+
+**Look** (user, 2026-12-25, for the Art Director; **look only**):
+- A **closed shell** on treads, the electronics hidden underneath; plain and functional.
+- **Finish**: **relatively clean**, **metallic**, maybe **a little rusty**.
+- **Crew**: a **small cockpit for the driver**.
+- **Deploying**: the shell **opens up** as it deploys into the Outpost, a **relatively low-to-the-ground** structure (factions/gdo/structures/outpost.md > Look).
+
 ## Entity Type - Unit
 ## Faction - GlobalDefenseOrganization
 ## Produced at - Factory
@@ -15,7 +23,7 @@ GDO expansion vehicle produced at the Factory once the player owns Advanced Mech
 (user, 2026-12-13) Advanced Mechanics: **Vehicle Plating**. Lines: factions/gdo/structures/arsenal.md, advanced_mechanics.md, career_campus.md > Research. Per-level bonuses: Upgrades per level, in the stats (core/tech_and_research.md > Upgrade stats).
 
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
-- Silhouette 64x48 space units; MaxHP 300; PointArmor 2, FullArmor 2; SightRange 6 grid units; Groupable true (a group's Deploy into Outpost follows the Drones' rule: systems/controls/selection.md > Groupable workers used up by a build; Q0215); UnitControlCost 2.
+- Silhouette 64x48 space units; MaxHP 300; **PointArmor 2** (user, 2026-12-25: "well armoured"; FullArmor by the area rule, systems/units.md > FullArmor: about **10.7** at the 64 × 48 placeholder size, recalculated once its size is set); SightRange 6 grid units; Groupable true (a group's Deploy into Outpost follows the Drones' rule: systems/controls/selection.md > Groupable workers used up by a build; Q0215); UnitControlCost 2.
 - **Upgrades per level** (designer placeholders, 2026-12-13): +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +2) (Vehicle Plating).
 - SpeedTurnRadiusMovement: MaxSpeed **160 su/s** (user, 2026-12-24, revised: top speeds **160 minimum**, the Subterranean Transport and Hand of Heaven **192**; their effective speeds are to be told apart by the turning law, not by top speed (systems/units.md > Treaded vehicle relationships); first set to 144; treaded vehicle numbers pass: systems/units.md > Treaded vehicle relationships; was 4 su/frame at 16 fps, 64 su/s; the other movement values here are still the old per-frame ones at 16 fps); Acceleration 0.4; Deceleration 1; TrackWidth 36 su; ReverseMaxSpeed 2 (Q0153; spins about 12.7° a frame).
 - **No weapon** (as assumed). **Deploy 64 frames (4 s)**; it uses **Unit Modes, Deploy archetype** (systems/mechanics/modes.md; user, 2026-11-27): **permanent** (no undeploy), **targeted** (drives to the location and deploys there), can't be cancelled once started.  **HP** (user, 2026-11-26; Q0161): the **damage taken carries over unchanged**: the Outpost starts at its MaxHP minus the Prospector's damage (200/300 → 500/600), as a Drone deploying into a Beacon and a Tunnel upgrade.

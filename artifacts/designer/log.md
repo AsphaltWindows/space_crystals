@@ -3475,3 +3475,7 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 
 ## 2026-12-25T06:20Z — Q0344: Agent DropOffReach 9 su (1051)
 - Q0344 (non-blocking): a patch flush against the crystal hatch left a round Agent 8.49 su from it, beyond DropOffReach 8 — no delivery ever. Recommended B; user: "let's change it to 9". Agent DropOffReach 8 → 9 su at both the crystal and the Supplies hatch (designer reading: same corner with a flush Supply Delivery Station). agent.md, gathering.md (reach defaults per worker). Change entry 1051.
+
+## 2026-12-25T06:41Z — Prospector: lore/look (1052), armour (1053)
+- Lore: military-grade (like the Rig), closed shell packed with electronics that run the Outpost, no weapons, plain; valuable so well armoured, still expects escort. Look: clean metallic, a little rusty, small driver cockpit; shell opens up on deploying; Outpost low to the ground (new outpost.md > Look).
+- Armour: "give both 2 armor" — Prospector PA 2 kept (FullArmor ~10.7 at the 64×48 placeholder), Outpost PA 1 → 2 (FullArmor ~128.7 by the area rule; stale "9" fixed).

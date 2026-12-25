@@ -10,6 +10,9 @@ GDO expansion structure created when a Prospector deploys. Its only function is 
 
 Provides **only** the build radius — it does not construct anything, produce units, or act as a drop-off.
 
+## Look
+(user, 2026-12-25, for the Art Director; **look only**) A **relatively low-to-the-ground** structure. It is the Prospector **opened up**: deploying, the Prospector's closed shell opens to become the Outpost (factions/gdo/units/prospector.md > Look), exposing the electronics that run it.
+
 **Placeholder stats** (designer, 2026-11-27, user's standing permission; tune in the numbers pass):
-- Size 3x3 (the Prospector deploys in place); SymmetryType AAAA; MaxHP 600; PointArmor 1, FullArmor 9; SightRange 6 grid units; **Groupable true** (designer placeholder, 2026-11-27; Q0182: it has no commands, so it makes no difference yet); **BuildRadiusExtension 6 grid units**; Power −10.
+- Size 3x3 (the Prospector deploys in place); SymmetryType AAAA; MaxHP 600; **PointArmor 2** (user, 2026-12-25: as the Prospector; was 1), **FullArmor about 128.7** by the area rule (2 × 7.15 per grid square × 9 squares; systems/units.md > FullArmor; the old "FullArmor 9" was the superseded per-square rule); SightRange 6 grid units; **Groupable true** (designer placeholder, 2026-11-27; Q0182: it has no commands, so it makes no difference yet); **BuildRadiusExtension 6 grid units**; Power −10.
 - **Upgrades per level** (designer placeholders, 2026-12-13): +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +9) (Reinforced Structures).
