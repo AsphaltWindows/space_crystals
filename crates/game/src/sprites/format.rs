@@ -18,6 +18,9 @@ pub struct SpriteFile {
     pub class: String,
     /// The linear grey the owner's surfaces were rendered in.
     pub team_grey: f32,
+    /// The linear grey the `Terrain` surfaces were rendered in; given when a part has a ground layer.
+    #[serde(default)]
+    pub terrain_grey: Option<f32>,
     /// Native px per grid unit.
     pub px_per_gu: u32,
     pub parts: Vec<PartFile>,
@@ -29,6 +32,9 @@ pub struct PartFile {
     pub name: String,
     pub sheet: String,
     pub mask: String,
+    /// Its ground layer, for a part with `Terrain` surfaces (`artifacts/director/art/contract.md > The sprites`).
+    #[serde(default)]
+    pub ground: Option<String>,
     /// A cell's width and height, native px.
     pub cell: [u32; 2],
     /// Where the part's ground origin projects, from a cell's top left, native px (x right, y down).

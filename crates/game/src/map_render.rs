@@ -15,7 +15,10 @@
 //! Both meshes are rebuilt in place, under the same handles, whenever the sim's map differs from the one they show
 //! (map editor, new sim).
 
+use bevy::asset::RenderAssetUsages;
+use bevy::image::ImageSampler;
 use bevy::prelude::*;
+use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use sc_sim::{CornerPos, Map, Tile, TileLook, TilePos, TilePresetId};
 
 use crate::ClientSystems;
@@ -65,11 +68,13 @@ pub struct Terrain;
 #[derive(Component)]
 pub struct GridOverlay;
 
-/// Mesh and material handles of the terrain and grid, created once and rebuilt in place.
+/// Mesh and material handles of the terrain and grid, and the ground's tile colours ([`ground_tiles`]), created once
+/// and rebuilt in place.
 #[derive(Resource)]
 pub struct MapRenderAssets {
     pub terrain_mesh: Handle<Mesh>,
     pub grid_mesh: Handle<Mesh>,
+    pub ground_tiles: Handle<Image>,
 }
 
 /// What the map view shows.
@@ -203,6 +208,31 @@ pub fn tile_base_color(map: &Map, t: TilePos) -> Srgba {
     base_color(map, tile, heights).0
 }
 
+/// The map's ground as the sprites' `Terrain` surfaces show it (`crate::sprites`): a texel per tile, row 0 the
+/// map's north, each its [`tile_base_color`], sRGB.
+pub fn ground_tiles(map: &Map) -> Image {
+    let (width, height) = (map.width().max(1), map.height().max(1));
+    let mut data = Vec::with_capacity((width * height * 4) as usize);
+    for y in 0..height as i32 {
+        for x in 0..width as i32 {
+            data.extend_from_slice(&tile_base_color(map, TilePos::new(x, y)).to_u8_array());
+        }
+    }
+    let mut image = Image::new(
+        Extent3d {
+            width,
+            height,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        data,
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::default(),
+    );
+    image.sampler = ImageSampler::nearest();
+    image
+}
+
 /// One tile: a quad if it is flat, else four shaded triangles around its center, and strata on a cliff face.
 fn terrain_tile(mesh: &mut ColorMesh, map: &Map, t: TilePos, tile: Tile) {
     let [nw, ne, sw, se] = t.corners().map(|c| SurfacePoint::corner(map, c));
@@ -280,6 +310,7 @@ fn spawn_map(
     sim: Res<SimRes>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<ColorMaterial>>,
+    mut images: ResMut<Assets<Image>>,
     mut view: ResMut<MapView>,
 ) {
     let map = sim.map();
@@ -308,16 +339,18 @@ fn spawn_map(
     commands.insert_resource(MapRenderAssets {
         terrain_mesh,
         grid_mesh,
+        ground_tiles: images.add(ground_tiles(map)),
     });
     view.shown = Some(map.clone());
     view.builds += 1;
 }
 
-/// Rebuilds both meshes when the sim's map is not the one they show.
+/// Rebuilds both meshes and the ground's tile colours when the sim's map is not the one they show.
 fn rebuild_map_meshes(
     sim: Res<SimRes>,
     assets: Res<MapRenderAssets>,
     mut meshes: ResMut<Assets<Mesh>>,
+    mut images: ResMut<Assets<Image>>,
     mut view: ResMut<MapView>,
 ) {
     if !sim.is_changed() || view.shown.as_ref() == Some(sim.map()) {
@@ -331,6 +364,9 @@ fn rebuild_map_meshes(
         if let Err(error) = meshes.insert(handle, mesh) {
             error!("map mesh rebuild failed: {error}");
         }
+    }
+    if let Err(error) = images.insert(&assets.ground_tiles, ground_tiles(map)) {
+        error!("ground tiles rebuild failed: {error}");
     }
     view.shown = Some(map.clone());
     view.builds += 1;

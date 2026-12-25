@@ -2,7 +2,8 @@
 
 Pure numpy. Inputs are the render's linear passes at 4×: the colour premultiplied by its coverage (as Cycles writes
 it), the coverage (alpha), the `TeamColor` and `TeamColorGlow` shares (shader AOVs, 1 on their material and 0
-elsewhere, so also premultiplied by coverage) and the shadow (the shadow catcher's alpha, lit by the sun alone).
+elsewhere, so also premultiplied by coverage) and the shadow (the shadow catcher's alpha, lit by the sun alone); for
+a model with `Terrain`, its share and height (`reduce_ground`).
 """
 import math
 
@@ -116,6 +117,28 @@ def reduce_cell(rgb_premul, alpha, team, glow, shadow, coverage=OPAQUE, ss=SS, s
     mask[opaque, 2] = np.floor(glow_share[opaque] * 255 + 0.5).astype(np.uint8)
     mask[(mask[..., :3] > 0).any(axis=-1), 3] = 255
     return colour, mask
+
+
+def reduce_ground(alpha, terrain, height, lift_per_gu, coverage=OPAQUE, ss=SS):
+    """A native cell's ground layer from a 4× render, uint8 RGBA (height, width, 4), linear: red, the share of the
+    covered sub-pixels that are `Terrain`, on opaque pixels (as `reduce_cell` decides them); green, the screen lift
+    from the pixel down to its ground point, native px rounded, the mean height of its `Terrain` sub-pixels times
+    `lift_per_gu`; alpha 255 where red is set, else 0. `terrain` and `height` are the `Terrain` share and its height
+    in GU, both premultiplied by coverage. Raises ValueError where a lift passes 255 px."""
+    cover = blocks(alpha, ss)
+    opaque = cover >= coverage - _EPS
+    share_sum = blocks(terrain, ss)
+    share = np.clip(share_sum / np.maximum(cover, _EPS), 0.0, 1.0)
+    lift = lift_per_gu * np.maximum(blocks(height, ss), 0.0) / np.maximum(share_sum, _EPS)
+    out = np.zeros(cover.shape + (4,), dtype=np.uint8)
+    out[opaque, 0] = np.floor(share[opaque] * 255 + 0.5).astype(np.uint8)
+    set_ = out[..., 0] > 0
+    px = np.floor(lift[set_] + 0.5)
+    if px.size and px.max() > 255:
+        raise ValueError(f'a Terrain surface {px.max():.0f} px above its ground point (at most 255)')
+    out[set_, 1] = px.astype(np.uint8)
+    out[set_, 3] = 255
+    return out
 
 
 def used_box(cells):

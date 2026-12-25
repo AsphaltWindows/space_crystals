@@ -23,6 +23,7 @@ ART = os.path.join(REPO, 'art')
 DEFAULT_STAGE = os.path.join(ART, 'stage.toml')
 BLENDER = (5, 3, 1)
 TEAM_GREY = 0.5   # TeamColor's linear base colour: a mid grey leaves headroom for the shading's highlights
+TERRAIN_GREY = 0.5   # Terrain's, likewise
 MARGIN = 2        # native px of canvas around the predicted extent (the pixel filter, the sun's penumbra)
 
 import numpy as np  # noqa: E402
@@ -115,20 +116,28 @@ def render_part(st, scene_mod, asset, name, part_obj, pivot_obj, caster_objs, fa
     st.show(names)
     print(f'render.py: {name}: {len(rigs)} rows x {len(frames)} columns, canvas {width}x{height}', flush=True)
 
-    colours, masks = [], []
+    # A part with `Terrain` surfaces also gets its ground layer (`reduce.reduce_ground`).
+    terrain = st.terrain and scene_mod.uses_material(names, scene_mod.TERRAIN_MATERIAL)
+    colours, masks, grounds = [], [], []
     path = os.path.join(work, 'pass.exr')
     for r in rigs:
         colours.append([])
         masks.append([])
+        grounds.append([])
         for c, f in enumerate(frames):
             st.scene.frame_set(f)
             st.set_rig(r[c])
-            rgb, alpha, team, glow = st.render(path, names, shadow=False, casters=casters, holdout=holdout)
+            rgb, alpha, team, glow, ground = st.render(path, names, shadow=False, casters=casters, holdout=holdout)
             shadow = st.render(path, names, shadow=True)
-            col, mask = reduce.reduce_cell(rgb, alpha, team, glow, shadow, st.stage['reduce']['coverage'],
-                                       sharpen=st.stage['reduce'])
+            coverage = st.stage['reduce']['coverage']
+            col, mask = reduce.reduce_cell(rgb, alpha, team, glow, shadow, coverage, sharpen=st.stage['reduce'])
             colours[-1].append(col)
             masks[-1].append(mask)
+            if terrain:
+                try:
+                    grounds[-1].append(reduce.reduce_ground(alpha, *ground, layout.height_px_per_gu(phi), coverage))
+                except ValueError as e:
+                    raise ToolError(f'part {name!r}: {e}') from None
     every = [c for row in colours for c in row] + [m for row in masks for m in row]
     used = reduce.used_box(every)
     if used and (used[0] == 0 or used[1] == 0 or used[2] == width or used[3] == height):
@@ -143,11 +152,17 @@ def render_part(st, scene_mod, asset, name, part_obj, pivot_obj, caster_objs, fa
         'name': name,
         'sheet': f'{name}.png',
         'mask': f'{name}.mask.png',
+    }
+    if terrain:
+        ground_sheet = sheet.pack([[g[by0:by1, bx0:bx1] for g in row] for row in grounds])
+        sheet.write_png(os.path.join(out_dir, f'{name}.ground.png'), ground_sheet, srgb=False)
+        entry['ground'] = f'{name}.ground.png'
+    entry.update({
         'cell': [bx1 - bx0, by1 - by0],
         'anchor': [ax - bx0, ay - by0],
         'rows': len(rigs),
         'columns': len(frames),
-    }
+    })
     if kind == 'facings':
         entry['facings'] = rows
     else:
@@ -190,7 +205,7 @@ def run(argv):
     scene_mod.reset()
     asset_obj = scene_mod.load_model(asset['model'], asset_dir, ART)
     parts, pivot = scene_mod.check_parts(asset_obj, asset['parts'])
-    st = scene_mod.Stage(stage, asset_obj, args.threads, TEAM_GREY)
+    st = scene_mod.Stage(stage, asset_obj, args.threads, TEAM_GREY, TERRAIN_GREY)
 
     os.makedirs(out_dir, exist_ok=True)
     work = os.path.join(out_dir, '.work')
@@ -212,6 +227,10 @@ def run(argv):
         'blender': bpy.app.version_string,
         'stage': stage,
         'team_grey': TEAM_GREY,
+    })
+    if any('ground' in e for e in entries):
+        data['terrain_grey'] = TERRAIN_GREY
+    data.update({
         'px_per_gu': layout.PX_PER_GU,
         'height_px_per_gu': sheet.rounded(layout.height_px_per_gu(stage['phi_deg']), 6),
         'parts': entries,

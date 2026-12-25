@@ -1,0 +1,7 @@
+contract = 1
+class = "building"
+parts = ["body"]
+symmetry = "AAAA"
+
+[animations.idle]
+frames = [1, 1]

@@ -8,14 +8,15 @@ use std::f32::consts::TAU;
 
 use bevy::asset::RenderAssetUsages;
 use bevy::ecs::system::SystemParam;
-use bevy::mesh::{Indices, PrimitiveTopology};
+use bevy::mesh::{Indices, MeshTag, PrimitiveTopology};
 use bevy::prelude::*;
 use sc_sim::{Object, ObjectId, ObjectKind, TICKS_PER_SECOND, Tick};
 
 use super::format::{Clock, PartFile, SpriteFile, frame_at, nearest_row, phase_of, pick, stride_frame, turret_offset};
-use super::material::SpriteMaterial;
+use super::material::{SpriteMaterial, standing_tag};
 use super::{KindSprites, Sprites};
-use crate::coords::{DrawLayer, lerp_facing};
+use crate::coords::{DrawLayer, lerp_facing, world_to_view};
+use crate::map_render::{MapRenderAssets, MapView};
 use crate::object_render::{ObjectVisual, ObjectVisuals, TurretTrack};
 use crate::sim_driver::{RenderAlpha, SimRes};
 
@@ -53,6 +54,7 @@ pub struct SpriteDraw<'w> {
     sprites: Res<'w, Sprites>,
     assets: ResMut<'w, SpriteAssets>,
     materials: ResMut<'w, Assets<SpriteMaterial>>,
+    map: Option<Res<'w, MapRenderAssets>>,
 }
 
 /// On the visual of a unit drawn by its sprites: its kind, its turret's facing and its stride between ticks, and each
@@ -154,7 +156,9 @@ impl SpriteDraw<'_> {
             sprites,
             assets,
             materials,
+            map,
         } = self;
+        let tiles = map.as_ref().map(|map| map.ground_tiles.clone());
         let stride = StrideTrack::new(tick, stride_of(object));
         let Some(sprites) = sprites.of(kind) else {
             return SpritedVisual {
@@ -179,12 +183,14 @@ impl SpriteDraw<'_> {
                 .colours
                 .entry((kind, index, key))
                 .or_insert_with(|| {
-                    materials.add(SpriteMaterial::colour(
-                        sheets.sheet.clone(),
-                        sheets.mask.clone(),
-                        team,
-                        sprites.file.team_grey,
-                    ))
+                    let colour =
+                        SpriteMaterial::colour(sheets.sheet.clone(), sheets.mask.clone(), team, sprites.file.team_grey);
+                    materials.add(match (&sheets.ground, sprites.file.terrain_grey) {
+                        (Some(ground), Some(grey)) => {
+                            colour.with_ground(ground.clone(), tiles.clone(), grey, sprites.su_per_px)
+                        }
+                        _ => colour,
+                    })
                 })
                 .clone();
             let shadow = assets
@@ -199,7 +205,7 @@ impl SpriteDraw<'_> {
                 })
                 .clone();
             for (role, material) in [(SpriteRole::Part, colour), (SpriteRole::Shadow, shadow)] {
-                commands.spawn((
+                let mut spawned = commands.spawn((
                     Name::new(format!("Sprite {} {:?}", part.name, role)),
                     SpritePart {
                         object: object.id,
@@ -213,6 +219,10 @@ impl SpriteDraw<'_> {
                     Visibility::Inherited,
                     ChildOf(root),
                 ));
+                // Its height on screen, for the ground under its `Terrain` surfaces (`place_sprite_parts`).
+                if role == SpriteRole::Part && sheets.ground.is_some() {
+                    spawned.insert(standing_tag(0.0));
+                }
             }
         }
         SpritedVisual {
@@ -360,8 +370,23 @@ fn cell_mesh(part: &PartFile, su: f32, row: u32, column: u32) -> Mesh {
         .with_inserted_indices(Indices::U32(vec![0, 1, 2, 0, 2, 3]))
 }
 
+/// The parts [`place_sprite_parts`] places, each with its tag when it has a ground layer.
+type PlacedParts<'w, 's> = Query<
+    'w,
+    's,
+    (
+        &'static mut SpritePart,
+        &'static ChildOf,
+        &'static mut Transform,
+        &'static mut Mesh2d,
+        Option<&'static mut MeshTag>,
+    ),
+    Without<SpritedVisual>,
+>;
+
 /// Every frame, after the visuals are placed: each sprite-drawn visual's cells, and its parts on them, unturned, a
-/// turret just above its hull, a shadow in the shadows' layer.
+/// turret just above its hull, a shadow in the shadows' layer; a part with a ground layer tagged with the height its
+/// visual is drawn at ([`standing`]).
 pub fn place_sprite_parts(
     sim: Res<SimRes>,
     alpha: Res<RenderAlpha>,
@@ -369,7 +394,7 @@ pub fn place_sprite_parts(
     mut assets: ResMut<SpriteAssets>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut visuals: Query<(&ObjectVisual, &mut SpritedVisual, &Transform)>,
-    mut parts: Query<(&mut SpritePart, &ChildOf, &mut Transform, &mut Mesh2d), Without<SpritedVisual>>,
+    mut parts: PlacedParts,
 ) {
     let now = seconds(sim.tick(), alpha.0);
     for (visual, mut sprited, _) in &mut visuals {
@@ -393,10 +418,16 @@ pub fn place_sprite_parts(
             sprited.cells = cells;
         }
     }
-    for (mut part, parent, mut transform, mut mesh) in &mut parts {
-        let Ok((_, sprited, root)) = visuals.get(parent.parent()) else {
+    for (mut part, parent, mut transform, mut mesh, tag) in &mut parts {
+        let Ok((visual, sprited, root)) = visuals.get(parent.parent()) else {
             continue;
         };
+        if let (Some(mut tag), Some(object)) = (tag, sim.object(visual.0)) {
+            let at = standing_tag(standing(root, object.prev_pos.lerp(object.pos, alpha.0)));
+            if *tag != at {
+                *tag = at;
+            }
+        }
         let (Some(kind_sprites), Some(cell)) = (sprites.of(sprited.kind), sprited.cells.get(part.part)) else {
             continue;
         };
@@ -412,6 +443,32 @@ pub fn place_sprite_parts(
             part.role,
         ));
     }
+}
+
+/// Marks every material with a ground layer changed when the map's tile colours are rebuilt in place
+/// ([`MapView::builds`]), so that they bind the new ones.
+pub fn refresh_ground_tiles(
+    view: Option<Res<MapView>>,
+    mut seen: Local<u32>,
+    mut materials: ResMut<Assets<SpriteMaterial>>,
+) {
+    let Some(view) = view.filter(|view| view.builds != *seen) else {
+        return;
+    };
+    *seen = view.builds;
+    let grounded: Vec<_> = (materials.iter())
+        .filter(|(_, material)| material.ground.is_some())
+        .map(|(id, _)| id)
+        .collect();
+    for id in grounded {
+        materials.get_mut(id);
+    }
+}
+
+/// How far up the screen a visual whose transform is `root`, anchored at the ground position `ground`, is drawn by
+/// the height it stands at, su: its drawn y less its ground y (`crate::coords::drawn_at_height`).
+fn standing(root: &Transform, ground: Vec2) -> f32 {
+    ground.y - world_to_view(root.translation.truncate()).y
 }
 
 /// A part's transform under its visual's `root` transform, which is unturned (`place_object_visuals`): its anchor
@@ -431,6 +488,23 @@ mod tests {
     use std::f32::consts::PI;
 
     use super::*;
+
+    /// A part with a ground layer is tagged with how far up the screen its visual is drawn by its height.
+    #[test]
+    fn a_part_s_standing_is_its_visual_s_lift() {
+        let ground = Vec2::new(130.0, 260.0);
+        for height in [0.0, 2.0, 3.5] {
+            let root = Transform::from_translation(crate::coords::ground_translation(
+                DrawLayer::GroundObjects,
+                ground,
+                height,
+            ));
+            assert!(
+                (standing(&root, ground) - crate::coords::lift(height)).abs() < 1e-3,
+                "{height}"
+            );
+        }
+    }
 
     /// A part under a shrunk visual stands at its offset in screen axes, a shadow at its layer's depth.
     #[test]

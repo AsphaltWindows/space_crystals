@@ -31,7 +31,7 @@ class TeamColorInputs(unittest.TestCase):
         nt.links.new(cls.bump.outputs['Normal'], cls.bsdf.inputs['Normal'])
         colour = nt.nodes.new('ShaderNodeRGB')
         nt.links.new(colour.outputs['Color'], cls.bsdf.inputs['Base Color'])
-        scene.prepare_materials(0.5)
+        scene.prepare_materials(0.5, 0.5)
 
     @classmethod
     def tearDownClass(cls):

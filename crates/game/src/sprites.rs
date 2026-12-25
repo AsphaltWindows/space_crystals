@@ -44,7 +44,8 @@ impl Plugin for SpritesPlugin {
         app.init_resource::<draw::SpriteAssets>()
             .insert_resource(SpriteSource { dir, given })
             .init_resource::<Sprites>()
-            .add_systems(Startup, load_sprites);
+            .add_systems(Startup, load_sprites)
+            .add_systems(Update, draw::refresh_ground_tiles.in_set(crate::ClientSystems::Present));
     }
 }
 
@@ -69,11 +70,12 @@ pub struct KindSprites {
     pub sheets: Vec<PartSheets>,
 }
 
-/// A part's two sheets.
+/// A part's sheets: its colour and mask, and its ground layer when it has `Terrain` surfaces.
 #[derive(Clone, Debug)]
 pub struct PartSheets {
     pub sheet: Handle<Image>,
     pub mask: Handle<Image>,
+    pub ground: Option<Handle<Image>>,
 }
 
 impl KindSprites {
@@ -178,6 +180,9 @@ fn parse_file(text: &str) -> Result<(ObjectKind, SpriteFile), String> {
     if file.px_per_gu == 0 {
         return Err("px_per_gu 0".into());
     }
+    if file.parts.iter().any(|p| p.ground.is_some()) && !file.terrain_grey.is_some_and(|g| g > 0.0) {
+        return Err("a ground layer without a terrain_grey above 0".into());
+    }
     for part in &file.parts {
         let facings = part.facings.ok_or_else(|| format!("{}: no facings", part.name))?;
         if facings == 0 || part.rows != facings {
@@ -229,9 +234,18 @@ fn load_kind(folder: &Path, images: &mut Assets<Image>) -> Result<(ObjectKind, K
         let sheet = load_sheet(&folder.join(&part.sheet), true, size)?;
         let mut mask = load_sheet(&folder.join(&part.mask), false, size)?;
         clear_uncovered_tint(&sheet, &mut mask);
+        let ground = match &part.ground {
+            Some(name) => {
+                let mut ground = load_sheet(&folder.join(name), false, size)?;
+                clear_uncovered_ground(&sheet, &mut ground);
+                Some(images.add(ground))
+            }
+            None => None,
+        };
         sheets.push(PartSheets {
             sheet: images.add(sheet),
             mask: images.add(mask),
+            ground,
         });
     }
     let su_per_px = SU_PER_GU / file.px_per_gu as f32;
@@ -280,6 +294,19 @@ fn clear_uncovered_tint(sheet: &Image, mask: &mut Image) {
         if pixel[3] == 0 {
             marks[0] = 0;
             marks[2] = 0;
+        }
+    }
+}
+
+/// Clears the ground layer where the colour sheet is transparent, as [`clear_uncovered_tint`] does the mask's shares:
+/// `sprite.wesl` divides its share and lift by the sampled alpha.
+fn clear_uncovered_ground(sheet: &Image, ground: &mut Image) {
+    let (Some(colour), Some(layer)) = (sheet.data.as_ref(), ground.data.as_mut()) else {
+        return;
+    };
+    for (pixel, texel) in colour.as_chunks::<4>().0.iter().zip(layer.as_chunks_mut::<4>().0) {
+        if pixel[3] == 0 {
+            texel.fill(0);
         }
     }
 }

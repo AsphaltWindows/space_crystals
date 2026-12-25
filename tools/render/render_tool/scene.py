@@ -22,6 +22,9 @@ AOV = 'sc_team'
 GLOW_AOV = 'sc_glow'
 TEAM_MATERIAL = 'TeamColor'
 GLOW_MATERIAL = 'TeamColorGlow'
+TERRAIN_MATERIAL = 'Terrain'
+TERRAIN_AOV = 'sc_terrain'
+LIFT_AOV = 'sc_lift'
 PIVOT = 'turret_pivot'
 SS = 4
 CAMERA_DISTANCE = 100.0
@@ -107,7 +110,7 @@ def points_of(part_obj):
 class Stage:
     """The camera, sun, world and shadow catcher of `stage` (`config.load_stage`), and the rig over `Asset`."""
 
-    def __init__(self, stage, asset, threads, team_grey):
+    def __init__(self, stage, asset, threads, team_grey, terrain_grey):
         self.stage = stage
         self.phi = math.radians(stage['phi_deg'])
         sc = self.scene = bpy.context.scene
@@ -183,7 +186,14 @@ class Stage:
         sc.collection.objects.link(self.rig)
         asset.parent = self.rig
         asset.matrix_parent_inverse = Matrix.Identity(4)
-        prepare_materials(team_grey)
+        # The `Terrain` passes only for a model that has the material, so that any other renders as it would without
+        # them.
+        self.terrain = prepare_materials(team_grey, terrain_grey)
+        if self.terrain:
+            for name in (TERRAIN_AOV, LIFT_AOV):
+                aov = self.view_layer.aovs.add()
+                aov.name = name
+                aov.type = 'VALUE'
 
     def set_canvas(self, width, height, ax, ay):
         """A `width × height` native canvas (rendered at 4×) with the world origin at its pixel corner
@@ -214,7 +224,8 @@ class Stage:
 
     def render(self, path, names, shadow, casters=(), holdout=False):
         """Renders one pass to an EXR at `path` and reads it back: `(rgb premultiplied, alpha, team share, glow
-        share)` for the colour pass, the shadow catcher's alpha for the shadow pass (sun only, the part unseen).
+        share, ground)` for the colour pass, `ground` the `Terrain` share and its share-weighted height in GU when the
+        model has `Terrain` (else None); the shadow catcher's alpha for the shadow pass (sun only, the part unseen).
         The objects named in `casters` only block light on the part in the colour pass, unseen by any ray but the
         shadow rays, and are hidden from the shadow pass, so that the part's ground shadow stays its own. With
         `holdout` the camera sees them too, as holdouts: holes where they hide the part, in every channel."""
@@ -248,13 +259,17 @@ class Stage:
         if shadow:
             return alpha
         rgb = np.stack([ch[f'{vl}.Combined.{c}'] for c in 'RGB'], axis=-1)
-        return rgb, alpha, ch[f'{vl}.{AOV}.X'], ch[f'{vl}.{GLOW_AOV}.X']
+        ground = (ch[f'{vl}.{TERRAIN_AOV}.X'], ch[f'{vl}.{LIFT_AOV}.X']) if self.terrain else None
+        return rgb, alpha, ch[f'{vl}.{AOV}.X'], ch[f'{vl}.{GLOW_AOV}.X'], ground
 
 
-def prepare_materials(team_grey):
+def prepare_materials(team_grey, terrain_grey):
     """Adds the share AOVs to every material (the team share 1 in `TeamColor`, the glow share 1 in
     `TeamColorGlow`, both 0 elsewhere), sets `TeamColor`'s base colour to the neutral grey (linear), its other
-    inputs kept, and gives `TeamColorGlow` the tool's own surface (`glow_surface`)."""
+    inputs kept, and gives `TeamColorGlow` the tool's own surface (`glow_surface`). When a material is named
+    `Terrain`: also its base colour set to `terrain_grey`, and the `Terrain` AOVs in every material (`terrain_aovs`);
+    returns whether it did."""
+    terrain = any(m.name == TERRAIN_MATERIAL for m in bpy.data.materials)
     for m in bpy.data.materials:
         if m.node_tree is None:
             m.use_nodes = True
@@ -267,14 +282,55 @@ def prepare_materials(team_grey):
             node.aov_name = aov_name
             node.inputs['Value'].default_value = 1.0 if m.name == owner else 0.0
         if m.name == TEAM_MATERIAL:
-            bsdfs = [n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED']
-            if not bsdfs:
-                raise ToolError(f'the {TEAM_MATERIAL} material has no Principled BSDF to set its base colour on')
-            for n in bsdfs:
-                inp = n.inputs['Base Color']
-                for link in list(inp.links):
-                    nt.links.remove(link)
-                inp.default_value = (team_grey, team_grey, team_grey, 1.0)
+            neutral_base(m, team_grey)
+        if terrain:
+            terrain_aovs(m)
+        if m.name == TERRAIN_MATERIAL:
+            neutral_base(m, terrain_grey)
+    return terrain
+
+
+def neutral_base(m, grey):
+    """Sets the base colour of every Principled BSDF of `m` to the linear `grey`, unlinked; refuses a material
+    with none."""
+    nt = m.node_tree
+    bsdfs = [n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED']
+    if not bsdfs:
+        raise ToolError(f'the {m.name} material has no Principled BSDF to set its base colour on')
+    for n in bsdfs:
+        inp = n.inputs['Base Color']
+        for link in list(inp.links):
+            nt.links.remove(link)
+        inp.default_value = (grey, grey, grey, 1.0)
+
+
+def terrain_aovs(m):
+    """The `Terrain` AOVs of `m`: its share (1 in `Terrain`, 0 elsewhere) and its height, the shading point's world
+    z in GU in `Terrain` (the ground is at 0, and the rig only turns and shifts the model in plan), 0 elsewhere.
+    Both are premultiplied by coverage as Cycles writes them, so the height over the share is the mean height of
+    the `Terrain` sub-pixels."""
+    nt = m.node_tree
+    share = nt.nodes.new('ShaderNodeOutputAOV')
+    share.name = PREFIX + 'terrain'
+    share.aov_name = TERRAIN_AOV
+    share.inputs['Value'].default_value = 1.0 if m.name == TERRAIN_MATERIAL else 0.0
+    lift = nt.nodes.new('ShaderNodeOutputAOV')
+    lift.name = PREFIX + 'lift'
+    lift.aov_name = LIFT_AOV
+    lift.inputs['Value'].default_value = 0.0
+    if m.name == TERRAIN_MATERIAL:
+        geometry = nt.nodes.new('ShaderNodeNewGeometry')
+        geometry.name = PREFIX + 'geometry'
+        xyz = nt.nodes.new('ShaderNodeSeparateXYZ')
+        xyz.name = PREFIX + 'xyz'
+        nt.links.new(geometry.outputs['Position'], xyz.inputs['Vector'])
+        nt.links.new(xyz.outputs['Z'], lift.inputs['Value'])
+
+
+def uses_material(names, material):
+    """Whether any object named in `names` has a slot holding the material named `material`."""
+    return any(s.material is not None and s.material.name == material
+               for o in bpy.data.objects if o.name in names for s in o.material_slots)
 
 
 def glow_surface(m):
