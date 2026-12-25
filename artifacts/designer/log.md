@@ -3504,3 +3504,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T10:35Z — A0008: Outpost ABAC (cab end B, rear C), 4 orientations via ghost rotation; Prospector turns to the facing, then deploys (user a) (1078).
 - 2026-12-25T10:50Z — Q0345: two Agents at a flush patch jam in one corner; accepted (user A): the player places one in the far corner; once the patch runs out a third Agent is needed anyway (1079).
 - 2026-12-25T10:55Z — Q0346 presented; user: handle it in the Demolisher pass (kept open).
+- 2026-12-25T11:20Z — Hand of Heaven look (longer treaded vehicle like the Laser Battery, Cults rugged/scavenged, ballistic launcher like rugged Russian mobile launchers; not much armour), raises missile during long aim; parabolic missile with fixed 4 s flight (combat.md exception) (1080).

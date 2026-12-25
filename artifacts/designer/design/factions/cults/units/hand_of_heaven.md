@@ -2,6 +2,10 @@
 
 (Name: user, 2026-11-27: righteous help from the sky.)
 
+**Look** (user, 2026-12-25, for the Art Director): a **longer treaded vehicle**, laid out **kind of like the Laser Battery** (factions/syndicate/units/laser_battery.md > Look) but in the **Cults' style**, carrying a **ballistic missile launcher**: **a more rugged version of today's Russian mobile missile launchers** (user's reference). One rigid vehicle (first described as a semi-truck on treads, then changed by the user).
+- **Style**: the Cults' **rugged, scavenged** look; **not a lot of armour plating** (the Bastion's layers of brazed sheets are the Bastion's own).
+- **Firing pose** (user, 2026-12-25): the missile travels **lying down** and is **raised during the Aiming phase**, which is **quite long**; then it launches. After launch the empty launcher lowers again as the vehicle drives off and reloads (designer reading; look only). Raised, the missile is a raised barrel for Drawn Size (core/art_direction.md > Drawn Size: raised barrels are exempt from the 8 su overhang).
+
 (user, 2026-11-27) The Cults' **long-range, mobile, semi-ballistic missile platform**, built at the Junkyard. It is a **shoot-and-scoot** unit: a **long aim**, a **long missile flight**, a **short cooldown** after launch (so it can drive off at once) and a **long reload** (spent moving). Unlike the GDO's Artillery Rig it **never deploys**.
 
 ## Entity Type - Unit
@@ -15,9 +19,10 @@
 
 ## AttackAttributes:
 - AttackType: **DoublyDisjointed** (user, 2026-11-27: **no homing**): the missile flies to where the target was at the end of Aiming, so targets can dodge; it can also be fired at the ground (CanTargetGround, Attack Ground).
+- **Flight: a parabola with a fixed flight time** (user, 2026-12-25): the missile flies a **parabolic** arc and lands **4 s** after launch **whatever the distance**, an exception to "travel time depends on distance" (systems/combat.md > ProjectileSpeed). So its dodge window is the same at MinRange as at full range. Placeholder value: 4 s ("let's start at").
 - TargetType: **area damage** (AoE, systems/combat.md > AoEDamage; friendly fire applies, as for every area hit).
 - **Can't be shot down** in flight (user, 2026-11-27; unless something to shoot down projectiles is introduced later).
-- Phase profile (user): **long AimDuration**, **slow missile (long flight)**, **short CooldownDuration**, **long ReloadDuration**.
+- Phase profile (user): **long AimDuration** (the missile is raised during it: Look), **long flight** (a fixed 4 s: below), **short CooldownDuration**, **long ReloadDuration**.
 - TargetDomain: **Ground** only (user, 2026-11-27).
 - MinRange: **yes** (user, 2026-11-27): enemies closer than MinRange can't be targeted (systems/controls/command_behaviors.md > AttackingObject > Target inside MinRange); value: placeholder to follow.
 
@@ -37,7 +42,7 @@ Reveal: the shared rule applies (core/vision.md > Attacks from outside vision): 
 - Silhouette 64x40 space units (length x width); MaxHP 200; PointArmor 2, FullArmor 2; SightRange 7 grid units (it needs spotters for its full range); Groupable true.
 - SpeedTurnRadiusMovement: MaxSpeed **192 su/s** (kept in the revision, 2026-12-24; user, 2026-12-24, treaded vehicle numbers pass: systems/units.md > Treaded vehicle relationships; was 5 su/frame at 16 fps, 80 su/s; the other movement values here are still the old per-frame ones at 16 fps); Acceleration 0.5 su/frame²; Deceleration 1 su/frame²; TrackWidth 30 su; ReverseMaxSpeed 2.5 (Q0153; spins about 19° a frame when stopped, can't turn at full speed).
 - Turret: TurnAngle **20°** total; TurnRate 4°/frame.
-- Attack: Damage **600** total over the circle (AoEDamage; a 3x3 building wholly inside takes it all, a lone light infantry (27 su circle) about 12, so it is a siege weapon, poor against spread or moving units); AoERadius **96 su (1.5 GU)**; Range **14 grid units**; MinRange **4 grid units**; ProjectileSpeed **8 su/frame** (a full-range shot flies about 7 s); AimDuration **48** frames (3 s); FiringDuration 2; CooldownDuration **4**; ReloadDuration **96** (6 s): one missile per 150 frames, about 9.4 s.
+- Attack: Damage **600** total over the circle (AoEDamage; a 3x3 building wholly inside takes it all, a lone light infantry (27 su circle) about 12, so it is a siege weapon, poor against spread or moving units); AoERadius **96 su (1.5 GU)**; Range **14 grid units**; MinRange **4 grid units**; **FlightTime 4 s**, fixed (user, 2026-12-25; replaces ProjectileSpeed 8 su/frame at 16 fps, 128 su/s, which flew about 2 s at MinRange and 7 s at full range); AimDuration **48** frames (3 s); FiringDuration 2; CooldownDuration **4**; ReloadDuration **96** (6 s): one missile per 150 frames, about 9.4 s.
 - Cost: Junkyard, 3 Recruits, **150 Space Crystals, 480 frames (30 s)**.
 - **Blight Payload** (designer, 2026-12-14): blight patch over the missile's circle (AoERadius **96 su**, about 7 tiles' worth of area); lifetime **X = 12 s (192 frames)**; poisoned objects take **3 HP per second** (e.g. a 24x24 infantry hit squarely at landing carries about 1.7 s of Blight, 5 HP; one that walks 3 GU through a fresh patch picks up about 1.1 tiles' worth, some 13 s, 40 HP; a 3x3 building wholly inside gets all ~85 s at landing).
 - ObjectInterfaceState: BasicCombatUnitInterfaceState, plus **CanTargetGround** (Attack Ground), as every attack that can miss, plus **R: Payload** toggle (Smite ↔ Blight; the button shows the current payload; greyed "Requires Blight Payload" until researched).
