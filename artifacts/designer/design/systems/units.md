@@ -422,7 +422,7 @@ Underground variant of a tracked vehicle. Operates underground. **While undergro
 ### RuggedTerrain - false
 ### Crushable - false
 ### CanTurnInPlace - true
-### CanReverse - true
+### CanReverse - true, **above ground only** (user, 2026-12-25: the Subterranean Transport, the only DrillUnit, can't reverse while burrowed: factions/syndicate/units/subterranean_transport.md)
 ### MovementModel - SpeedTurnRadiusMovement
 
 ## HoverVehicle

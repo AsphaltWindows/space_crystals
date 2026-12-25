@@ -1,6 +1,15 @@
 # Subterranean Transport
 (user, 2026-11-25; name tentative, the user picks) Syndicate **infantry transport** that travels **underground**. It carries **infantry only**.
 
+**Lore** (user, 2026-12-25; lore, not its gameplay use): **one of the most advanced technologies available to the Syndicate**. It serves as the **leadership's getaway vehicle** when a **retreat from the established tunnel system** is necessary, and as a way to **travel stealthily to new territories** to develop a **new tunnel network**.
+
+**Look** (user, 2026-12-25, for the Art Director):
+- **Large treads**, which it uses to travel both **above ground and underground**.
+- A **leading drill bit** at the front, with which it **burrows**.
+- **Infantry enter and exit from the back.**
+
+**No reversing underground** (user, 2026-12-25; gameplay): the Transport **can't reverse while burrowed**. Above ground it can, like any tracked vehicle (DrillUnit: CanReverse true; systems/controls/commands.md > Reverse); underground the Reverse order isn't available.
+
 ## Entity Type - Unit
 ## Faction - TheSyndicate
 ## UnitBase - DrillUnit (confirmed, Q0071; exits only through Tier 2+ Tunnels like other vehicles)

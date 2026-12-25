@@ -3486,3 +3486,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T07:15Z — Prospector sight 6 kept, deploy 4 → 5 s (user) (1058). Also corrected in chat: the Rocketman missile is AoE (100 over 32 su): ~89 to a Prospector centred, ~4 hits kill.
 - 2026-12-25T07:30Z — Prospector cost 300 → 200 SC + 8 Supplies, build 30 → 25 s (user); factory.md now lists the Supplies (1059).
 - 2026-12-25T07:40Z — Prospector Unit Control 2 → 3, freed as soon as deploying starts (user, B) (1060). gdo/overview.md Unit Control exception; factory.md line.
+- 2026-12-25T07:56Z — Subterranean Transport lore/look (most advanced Syndicate tech; leadership's getaway, stealthy travel to new territories; large treads above and underground, leading drill bit, infantry enter/exit at the back) (1061); can't reverse while burrowed, DrillUnit CanReverse above ground only (1062).
