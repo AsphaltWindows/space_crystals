@@ -747,8 +747,8 @@
 - **Resuming a stopped agent**: it isn't listed by `ListAgents`; its ID is in its worktree's name
   (`.claude/worktrees/agent-<id>`, found by its WIP commit in `git worktree list`), and a SendMessage to that ID
   resumes it.
-- **The spare build cache** is RV1's, `.claude/worktrees/agent-aea7d2d8c36776dda/target` (master `60527deff`'s code,
-  gated there; it seeded TP1). EU1's deleted 2026-12-24 22:35; SN1's, which seeded FC1's check, deleted 2026-12-24 20:05; GL1's, which seeded EU1, at 19:33; SP1's, which seeded SN1, at 19:00; BN1's, which seeded GL1, at 17:10; LB1's at 16:38; WT1's at 15:52; DC1's, MV1's and
+- **The spare build cache** is TP1's, `.claude/worktrees/agent-a0126ad79a3aafdb4/target` (master `f3d66782f`'s code,
+  gated there; it seeded TV1). RV1's deleted 2026-12-25 02:15; EU1's 2026-12-24 22:35; SN1's, which seeded FC1's check, deleted 2026-12-24 20:05; GL1's, which seeded EU1, at 19:33; SP1's, which seeded SN1, at 19:00; BN1's, which seeded GL1, at 17:10; LB1's at 16:38; WT1's at 15:52; DC1's, MV1's and
   TN1's at 13:20.
 - **The build lane logs its jobs** (2026-12-24 20:00): `lane.sh` appends to `$S/lane_log.tsv` per job: asked, got,
   ended (epoch seconds), exit code, directory, command. My gates run `flock` directly and aren't in it: their times are
