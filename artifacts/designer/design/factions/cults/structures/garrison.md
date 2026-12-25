@@ -2,6 +2,10 @@
 
 The Cults' defensive structure. Infantry enter the Garrison and fire from inside it: Recruits fire **as if they were Militants** (using the Militant's attack — the weapons come from the Armory, which is why the Garrison requires one), while Militants and Gunners fire their own weapons. Without units inside, the Garrison does not attack.
 
+## Look
+(user, for the Art Director) **A reinforced dirt hill with the gun nest on top of it** (user, 2026-12-24, in the Bastion's lore) (the gun nest the Bastion carries: factions/cults/units/bastion.md > Look). The concept the user approved (2026-12-25): the gun-nest tower on stepped plate tiers, set on a **low dirt mound** filling the footprint.
+- **The mound inherits the terrain** (user, 2026-12-25; A0009): it takes the texture and colour of the tiles it is built on (core/art_direction.md > Parts that inherit the terrain), so it is modelled **separately from the structure** (plates, tower, door and steps keep their own look).
+
 ## Faction - TheCults
 ## Constructed by - Recruit
 ## TechPrerequisite - player owns at least one Armory
