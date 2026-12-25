@@ -1,8 +1,9 @@
 //! The Prospector (`factions/gdo/units/prospector.md`): a tracked hull ([`UnitShape::Tracked`], the Hand
-//! of Heaven's), with its first and last letters, "PR", on it; unarmed. Its panel, **placeholder** until
-//! the design's is built and its Factory entry made live, is the BasicCombatUnit template without its
-//! attack commands (the Prayer-mobile's).
+//! of Heaven's), with its first and last letters, "PR", on it; unarmed. Its panel is the design's
+//! (`factions/gdo/units/prospector.md > Placeholder stats`): a unit's own, its Reverse in W, its targeted deploy
+//! in R (`crate::command_ui::interface::templates::grid`).
 
+use crate::command_ui::interface::PanelCommand;
 use crate::command_ui::interface::templates::{InterfaceTemplate, PanelTemplate};
 use crate::kinds::ClientKind;
 use crate::object_render::{Look, UnitShape};
@@ -16,7 +17,7 @@ pub const KIND: ClientKind = ClientKind {
     shot: None,
     slow_shot: None,
     template: PanelTemplate {
-        without_attacks: true,
-        ..PanelTemplate::of(InterfaceTemplate::BasicCombatUnit)
+        slots: &[(1, PanelCommand::Reverse)],
+        ..PanelTemplate::of(InterfaceTemplate::Unit)
     },
 };

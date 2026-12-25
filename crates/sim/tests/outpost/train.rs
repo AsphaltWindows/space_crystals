@@ -32,16 +32,19 @@ fn bank(t: &TestSim) -> (u32, u32) {
     (player.crystals, player.supplies)
 }
 
-/// With Advanced Mechanics the Factory trains the Prospector for 300 Space Crystals and 8 Supplies, paid together,
-/// and it comes out 480 frames after the command's tick, player 1's.
+/// With Advanced Mechanics the Factory trains the Prospector for 200 Space Crystals and 8 Supplies, paid together at
+/// queueing, and it comes out 800 frames after the command's tick, player 1's; its production takes 3 Unit Control
+/// from its start.
 #[test]
 fn it_trains_the_prospector_with_advanced_mechanics() {
     let mut t = works(true, 8);
     assert_eq!(gate(&t, train()), Ok(()));
     t.at(2, P1, train());
+    let control = t.sim().unit_control(P1);
     t.run_until(2);
-    assert_eq!(bank(&t), (5000 - 300, 0));
-    t.run_until(2 + 959);
+    assert_eq!(bank(&t), (5000 - 200, 0));
+    assert_eq!(t.sim().unit_control(P1), control + 3, "taken as production starts");
+    t.run_until(2 + 799);
     let made: Vec<_> = (t.events().iter())
         .filter_map(|(tick, e)| match *e {
             sc_sim::SimEvent::UnitProduced { producer, unit } if producer == FACTORY => Some((*tick, unit)),
@@ -51,7 +54,7 @@ fn it_trains_the_prospector_with_advanced_mechanics() {
     let [(tick, unit)] = made[..] else {
         panic!("one Prospector: {made:?}");
     };
-    assert_eq!(tick, 2 + 959);
+    assert_eq!(tick, 2 + 799);
     let o = t.sim().object(unit).expect("out");
     assert_eq!((o.kind, o.owner), (PROSPECTOR, Some(P1)));
 }
@@ -65,4 +68,22 @@ fn it_is_refused_without_advanced_mechanics_or_supplies() {
     assert_eq!(bank(&t), (5000, 8));
     let t = works(true, 7);
     assert_eq!(gate(&t, train()), Err(Reject::InsufficientSupplies));
+}
+
+/// Cancelled in production, the Prospector refunds its Space Crystals and its Supplies, and frees its Unit Control.
+#[test]
+fn cancelling_it_refunds_both() {
+    let mut t = works(true, 8);
+    let control = t.sim().unit_control(P1);
+    t.at(2, P1, train());
+    t.run_until(10);
+    assert_eq!(bank(&t), (5000 - 200, 0));
+    let cancel = Command::Production {
+        objects: vec![FACTORY],
+        command: ProductionCommand::CancelProduction,
+    };
+    t.at(11, P1, cancel);
+    t.run_until(11);
+    assert_eq!(bank(&t), (5000, 8), "both refunded");
+    assert_eq!(t.sim().unit_control(P1), control);
 }

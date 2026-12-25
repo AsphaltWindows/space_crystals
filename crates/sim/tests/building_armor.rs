@@ -97,8 +97,8 @@ fn the_registry_has_the_57_buildings() {
 }
 
 /// Each of the GDO's nineteen buildings has its design's PointArmor, in the registry's order: 1 but the Extraction
-/// Plate (`factions/gdo/economy.md`), the Missile Turret (`factions/gdo/structures/missile_turret.md`) and the Bunker
-/// (`factions/gdo/structures/bunker.md`), 2.
+/// Plate (`factions/gdo/economy.md`), the Missile Turret (`factions/gdo/structures/missile_turret.md`), the Outpost
+/// (`factions/gdo/structures/outpost.md`) and the Bunker (`factions/gdo/structures/bunker.md`), 2.
 #[test]
 fn the_gdo_buildings_have_their_point_armor() {
     let rows = [
@@ -117,7 +117,7 @@ fn the_gdo_buildings_have_their_point_armor() {
         (ObjectKind::RadarStation, 1.0),
         (ObjectKind::DefenseSystem, 1.0),
         (ObjectKind::MissileTurret, 2.0),
-        (ObjectKind::Outpost, 1.0),
+        (ObjectKind::Outpost, 2.0),
         (ObjectKind::Bunker, 2.0),
         (ObjectKind::FirstAidTent, 1.0),
         (ObjectKind::SupplyTower, 1.0),

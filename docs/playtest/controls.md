@@ -228,9 +228,7 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 |---|---|---|---|
 | Q | Move | Move | click a target; Shift queues |
 | W | Rev. | Reverse | click a target; Shift queues |
-| E | Hold | Hold Position | Shift queues |
 | R | OT | Deploy into Outpost | Shift queues |
-| S | Patrol | Patrol | click a target; Shift queues |
 | X | Stop | Stop | Shift queues |
 
 #### Artillery Rig (ARG)
@@ -563,6 +561,7 @@ No commands: Generator (GN), Extraction Plate (EP), Industrial Powerplant (IP), 
 | Keys | Button | Command | Notes |
 |---|---|---|---|
 | Q | Move | Move | click a target; Shift queues |
+| W | Rev. | Reverse | click a target; Shift queues |
 | R | Burrow | Burrow | Shift queues |
 | F | Unload | Unload All | Shift queues |
 | X | Stop | Stop | Shift queues |

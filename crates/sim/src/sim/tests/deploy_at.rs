@@ -1,5 +1,5 @@
 //! The targeted vehicle deploy (`crate::vehicle_deploy`, the targeted form; `systems/mechanics/modes.md > Archetype:
-//! Deploy (an order)`): the Prospector, which deploys at a site into the Outpost (3×3, MaxHP 600), in 4 seconds.
+//! Deploy (an order)`): the Prospector, which deploys at a site into the Outpost (3×3, MaxHP 600), in 5 seconds.
 
 use glam::Vec2;
 
@@ -21,7 +21,7 @@ use crate::vehicle_deploy;
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const UNIT: ObjectId = ObjectId(1);
-const FRAMES: u32 = secs(4.0);
+const FRAMES: u32 = secs(5.0);
 /// The site: the Outpost's footprint at tiles 10 to 12 by 4 to 6, its centre at (736, 352).
 const ORIGIN: TilePos = TilePos::new(10, 4);
 const DEPLOY: OrderKind = OrderKind::VehicleDeployAt {
@@ -339,20 +339,27 @@ fn a_shift_queued_deploy_waits_for_the_move() {
     assert_eq!(gate(&t, &[UNIT], after, true), Err(Reject::LacksAbility));
 }
 
-/// The unit's Unit Control counts until completion, then is freed; the Outpost counts as a building from its first
+/// The unit's Unit Control, 3, counts until its deploy's first tick and is freed in that tick, not at completion
+/// (`factions/gdo/units/prospector.md > Placeholder stats`); the Outpost counts none, and as a building from its first
 /// tick, so the player keeps a structure when their only other one goes.
 #[test]
-fn its_unit_control_counts_until_completion_and_the_outpost_is_a_building() {
+fn its_unit_control_is_freed_as_it_starts_deploying_and_the_outpost_is_a_building() {
     let generator = SpawnAt::Tile(TilePos::new(1, 15));
     let mut t = game(&[(ObjectKind::Generator, P1, generator)]);
     let control = |t: &TestSim| unit_control_used(t.sim().objects(), P1);
-    let before = control(&t);
-    assert!(before > 0);
+    assert_eq!(control(&t), 3);
     order(&mut t, &[UNIT], DEPLOY, false);
-    assert!(until_deploying(&mut t));
-    assert_eq!(control(&t), before, "still counted while it deploys");
+    for _ in 0..2000 {
+        if deploying(&t) {
+            break;
+        }
+        assert_eq!(control(&t), 3, "counted until it deploys, at tick {}", t.sim().tick());
+        t.step();
+    }
+    assert!(deploying(&t), "it deploys");
+    assert_eq!(control(&t), 0, "freed in its deploy's first tick");
     until_outpost(&mut t);
-    assert_eq!(control(&t), 0, "freed");
+    assert_eq!(control(&t), 0, "the Outpost costs none");
     let tick = t.sim().tick() + 1;
     t.debug_at(tick, DebugCommand::Remove { id: ObjectId(2) });
     t.run(3);

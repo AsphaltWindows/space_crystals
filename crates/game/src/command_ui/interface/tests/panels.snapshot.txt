@@ -805,11 +805,9 @@ DefaultState
 DefaultState
   Q Move [Move] "Move" Common -> AwaitTarget(Move)
   W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
-  E HoldPosition [Hold] "Hold Position" Common -> Issue(HoldPosition, Hold)
   R DeployAt(Outpost) [OT] "Deploy into Outpost" Common -> AwaitDeployAt(Outpost)
-  S Patrol [Patrol] "Patrol" Common -> AwaitTarget(Patrol)
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
-  offers [Move, Reverse, HoldPosition, Attack, Patrol, Stop, DeployAt(Outpost)]
+  offers [Move, Reverse, Stop, DeployAt(Outpost)]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == ArtilleryRig
@@ -1008,10 +1006,11 @@ DefaultState
 == SubterraneanTransport
 DefaultState
   Q Move [Move] "Move" Common -> AwaitTarget(Move)
+  W Reverse [Rev.] "Reverse" Common -> AwaitTarget(Reverse)
   R VehicleDeploy(SubterraneanTransportBurrowed) [Burrow] "Burrow" Common -> Issue(VehicleDeploy(SubterraneanTransportBurrowed), VehicleDeploy { into: SubterraneanTransportBurrowed })
   F UnloadAll [Unload] "Unload All" Disabled why=Refused(NothingInside) -> Nothing
   X Stop [Stop] "Stop" Common -> Issue(Stop, Stop)
-  offers [Move, Stop, VehicleDeploy(SubterraneanTransportBurrowed), UnloadAll]
+  offers [Move, Reverse, Stop, VehicleDeploy(SubterraneanTransportBurrowed), UnloadAll]
   right-click Some(Order(Move(Point(Vec2(100.0, 100.0)))))
 
 == SubterraneanTransportBurrowed

@@ -17,7 +17,7 @@ pub(crate) const OUTPOST: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 6.0,
     max_hp: Some(600.0),
-    armor: Armor { point: 1.0 },
+    armor: Armor { point: 2.0 },
     armor_upgrade: super::reinforced(),
     // Placement on any Buildable terrain (where the Prospector deploys): a building's, on flat ground (`core/map.md >
     // Elevation > Structures only on flat terrain`).
@@ -39,8 +39,9 @@ pub(crate) const OUTPOST: ObjectDef = ObjectDef {
 mod tests {
     use super::*;
 
-    /// The placeholder stat block; it seeds the GDO build area, as a Deployment Center does, and does nothing else: it
-    /// constructs and produces nothing, takes no drop-off, and no constructor's list has it.
+    /// The placeholder stat block, its FullArmor by the area rule (about 128.7); it seeds the GDO build area, as a
+    /// Deployment Center does, and does nothing else: it constructs and produces nothing, takes no drop-off, and no
+    /// constructor's list has it.
     #[test]
     fn the_outpost_follows_the_design() {
         let structure = super::super::assert_stat_block(
@@ -48,12 +49,15 @@ mod tests {
             (3, 3),
             SymmetryType::AAAA,
             600.0,
-            1.0,
+            2.0,
             6.0,
             true,
             6,
             -10,
         );
+        let def = ObjectKind::Outpost.def();
+        let full = crate::combat::full_armor(def.armor.point, def.area());
+        assert!((full - 128.7).abs() < 0.1, "FullArmor about 128.7: {full}");
         assert!(structure.seeds_build_area);
         assert!(structure.constructs.is_empty() && structure.production.is_none() && structure.drop_off.is_none());
         assert!(

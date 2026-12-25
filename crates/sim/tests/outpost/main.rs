@@ -1,13 +1,15 @@
 //! The Prospector and the Outpost (`factions/gdo/units/prospector.md`, `factions/gdo/structures/outpost.md`), through
 //! the gate. One test binary:
-//! - `train`: the Factory's E trains the Prospector for 300 Space Crystals and 8 Supplies in 480 frames behind Advanced
-//!   Mechanics, and is refused without it;
+//! - `train`: the Factory's E trains the Prospector for 200 Space Crystals and 8 Supplies in 800 frames behind Advanced
+//!   Mechanics, refunding both on a cancel, and is refused without it or with 7 Supplies;
 //! - `site`: the Prospector drives to its site and becomes the Outpost; the build area grows by 6 grid units round the
-//!   Outpost once it stands, not while it deploys, and its Power -10 counts from completion.
+//!   Outpost once it stands, not while it deploys, and its Power -10 counts from completion;
+//! - `stats`: their HP, armour and sight, and the Prospector's Unit Control, freed in its deploy's first tick.
 //!
 //! Auto-targeting is off (`TestSim::without_auto_targeting`), so that only orders act.
 
 mod site;
+mod stats;
 mod train;
 
 use sc_sim::testing::{ScenarioBuilder, TestSim};

@@ -36,15 +36,15 @@ fn why(panel: &Panel, slot: CommandSlot) -> Option<&'static str> {
     panel.get(slot).and_then(|shown| shown.why).map(unavailable_text)
 }
 
-/// The Transport's DefaultState: Q Move, R Burrow (a vehicle deploy into the burrowed type), F Unload All, `Unload`,
-/// and X Stop; no A while no selected unit can attack (the Transport is unarmed). Empty, its F is greyed, as the gate
-/// would refuse it (`Reject::NothingInside`); with a Guard aboard, F unloads at once, an order that Shift queues, to
-/// every Transport of the ActiveGroup, the Transport being Groupable. The burrowed type's R is Surface, and its F is
-/// greyed, empty as it is (a loaded one's for being underground: `Reject::LacksAbility`).
+/// The Transport's DefaultState: Q Move, W Reverse, R Burrow (a vehicle deploy into the burrowed type), F Unload All,
+/// `Unload`, and X Stop; no A while no selected unit can attack (the Transport is unarmed). Empty, its F is greyed, as
+/// the gate would refuse it (`Reject::NothingInside`); with a Guard aboard, F unloads at once, an order that Shift
+/// queues, to every Transport of the ActiveGroup, the Transport being Groupable. The burrowed type's R is Surface, and
+/// its F is greyed, empty as it is (a loaded one's for being underground: `Reject::LacksAbility`), and it has no W.
 #[test]
 fn the_transports_f_unloads_and_its_r_burrows_and_surfaces() {
     use ButtonLook::{Common, Disabled};
-    use PanelCommand::{Move, Stop, VehicleDeploy};
+    use PanelCommand::{Move, Reverse, Stop, VehicleDeploy};
     let mut t = field();
     let one = Selection::new([(id(1), TRANSPORT)]);
     let empty = panel_of(&t, &one);
@@ -54,6 +54,7 @@ fn the_transports_f_unloads_and_its_r_burrows_and_surfaces() {
         shown(&empty),
         [
             (slot(0, 0), c(Move), Common),
+            (slot(0, 1), c(Reverse), Common),
             (r, c(VehicleDeploy(BURROWED)), Common),
             (f, c(UNLOAD), Disabled),
             (slot(2, 1), c(Stop), Common),
@@ -104,4 +105,52 @@ fn the_transports_f_unloads_and_its_r_burrows_and_surfaces() {
     assert_eq!(under.get(r).unwrap().label(), "Surf.");
     assert_eq!(under.name(r), Some("Surface".into()));
     assert_eq!(InterfaceTemplate::of(BURROWED), Some(InterfaceTemplate::Unit));
+}
+
+/// Steps `t` until object 1 is a `kind`, at most 600 ticks.
+fn until_kind(t: &mut TestSim, kind: ObjectKind) {
+    for _ in 0..600 {
+        if t.sim().object(id(1)).map(|o| o.kind) == Some(kind) {
+            return;
+        }
+        t.step();
+    }
+    panic!("never a {kind:?}");
+}
+
+/// Object 1's W in `t`, selected as its current type.
+fn w_of(t: &TestSim) -> Option<PanelButton> {
+    let kind = t.sim().object(id(1)).expect("the Transport").kind;
+    let panel = panel_of(t, &Selection::new([(id(1), kind)]));
+    panel.get(slot(0, 1)).map(|shown| shown.button)
+}
+
+/// The surfaced Transport's W is Reverse, awaiting a point; burrowed it has none, nor while it surfaces, which it does
+/// as the burrowed type; surfaced again, its W is back (`factions/syndicate/units/subterranean_transport.md >
+/// Placeholder stats`).
+#[test]
+fn the_transports_w_reverses_above_ground_only() {
+    let mut t = field();
+    let reverse = Some(PanelButton::Command(PanelCommand::Reverse));
+    assert_eq!(w_of(&t), reverse, "surfaced");
+    let surfaced = panel_of(&t, &Selection::new([(id(1), TRANSPORT)]));
+    assert_eq!(
+        press(&surfaced, slot(0, 1)),
+        SlotPress::AwaitTarget(PanelCommand::Reverse)
+    );
+    t.order_at(2, P1, &[id(1)], OrderKind::VehicleDeploy { into: BURROWED }, false);
+    until_kind(&mut t, BURROWED);
+    assert_eq!(w_of(&t), None, "burrowed");
+    let tick = t.sim().tick() + 1;
+    t.order_at(tick, P1, &[id(1)], OrderKind::VehicleDeploy { into: TRANSPORT }, false);
+    t.run_until(tick);
+    let surfacing = |t: &TestSim| sc_sim::vehicle_deploy::is_deploying(t.sim().object(id(1)).expect("the Transport"));
+    assert!(surfacing(&t), "it surfaces");
+    while surfacing(&t) {
+        assert_eq!(w_of(&t), None, "surfacing, at tick {}", t.sim().tick());
+        assert!(t.sim().tick() < tick + 600, "surfaced within 600 ticks");
+        t.step();
+    }
+    until_kind(&mut t, TRANSPORT);
+    assert_eq!(w_of(&t), reverse, "surfaced again");
 }

@@ -42,11 +42,11 @@ pub(crate) const PROSPECTOR: ObjectDef = ObjectDef {
             reverse_max_speed: per_sec(160.0),
         },
         attack: None,
-        unit_control_cost: Some(2),
+        unit_control_cost: Some(3),
         // `factions/gdo/units/prospector.md > Deploy into Outpost (ability)`: the targeted form.
         vehicle_deploy: Some(VehicleDeploy {
             into: ObjectKind::Outpost,
-            frames: secs(4.0),
+            frames: secs(5.0),
             targeted: true,
         }),
         ..UnitDef::NONE
@@ -58,8 +58,8 @@ pub(crate) const PROSPECTOR: ObjectDef = ObjectDef {
 /// Prospector behind Advanced Mechanics, its Unit Prerequisite, with its Supplies. In the Factory's list.
 pub(crate) const RECIPE: Recipe = Recipe {
     kind: ObjectKind::Prospector,
-    cost: 300,
-    frames: secs(30.0),
+    cost: 200,
+    frames: secs(25.0),
     requires: &[ObjectKind::AdvancedMechanics],
     supplies: 8,
     flux: 0,
@@ -71,10 +71,10 @@ pub(crate) const RECIPE: Recipe = Recipe {
 mod tests {
     use super::*;
 
-    /// The placeholder stats: a TrackedVehicle, 160×104 (planned two tiles wide), MaxHP 300, armour 2/2, SightRange 6,
-    /// Unit Control 2; up to 5 su a tick both ways, spinning about 135° a second at rest; no weapon, no turret; it
-    /// deploys into the Outpost at a site of its choosing in 64 frames. Its Factory entry is 300 Space Crystals and 8
-    /// Supplies in 480 frames behind Advanced Mechanics.
+    /// The placeholder stats: a TrackedVehicle, 160×104 (planned two tiles wide), MaxHP 300, PointArmor 2 and its
+    /// FullArmor by the area rule (about 58.1), SightRange 6, Unit Control 3; up to 5 su a tick both ways, spinning
+    /// about 135° a second at rest; no weapon, no turret; it deploys into the Outpost at a site of its choosing in 160
+    /// frames. Its Factory entry is 200 Space Crystals and 8 Supplies in 800 frames behind Advanced Mechanics.
     #[test]
     fn the_prospector_follows_the_design() {
         let unit = super::super::assert_stat_block(
@@ -85,8 +85,11 @@ mod tests {
             300.0,
             2.0,
             6.0,
-            2,
+            3,
         );
+        let def = ObjectKind::Prospector.def();
+        let full = crate::combat::full_armor(def.armor.point, def.area());
+        assert!((full - 58.1).abs() < 0.05, "FullArmor about 58.1: {full}");
         assert_eq!(unit.movement.max_speed(), 5.0);
         assert_eq!(
             unit.movement.reverse_speed().map(|reverse| reverse.max_speed),
@@ -99,14 +102,14 @@ mod tests {
         assert_eq!((unit.attack, unit.turret, unit.deploy), (None, None, None));
         let row = VehicleDeploy {
             into: ObjectKind::Outpost,
-            frames: 128,
+            frames: 160,
             targeted: true,
         };
         assert_eq!(unit.vehicle_deploy, Some(row));
         let recipe = Recipe {
             kind: ObjectKind::Prospector,
-            cost: 300,
-            frames: 960,
+            cost: 200,
+            frames: 800,
             requires: &[ObjectKind::AdvancedMechanics],
             supplies: 8,
             flux: 0,

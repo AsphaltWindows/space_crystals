@@ -29,6 +29,13 @@
 //! ([`ArmyResource::reserves`]): a Hall counts its own Recruit in production in its LocalUnitControlUsage, from the
 //! start of its production, and every other Cults unit counts the Recruits it was made of, which counted as they were.
 //!
+//! **The vehicle deploys** (`crate::vehicle_deploy`; `factions/gdo/units/prospector.md > Placeholder stats`): a unit
+//! takes the cost of the type it becomes from the first tick of its deploy, which can't be cancelled, so nothing
+//! takes it back. So a Prospector's cost is released as it starts deploying, an Outpost costing nothing; the
+//! Artillery Rig's, the Laser Battery's and the Subterranean Transport's two types cost the same. A deploy starts in
+//! phase 5a, ahead of the economy phase, so a production waiting for the room it releases starts in that tick. A unit
+//! killed undeployed releases its cost as it leaves the game, as every unit does.
+//!
 //! **The check** is made when production starts, not when a unit is queued: the unit at the front of a queue starts
 //! only while `available − used ≥ cost` ([`ArmyCap::fits`]); else its producer waits with it at 0% and starts when
 //! there is room (`sim/producers/step.rs`, `Production::blocked`). A unit whose cost is 0 always starts, even over
@@ -121,15 +128,17 @@ impl ArmyResource {
 
     /// What `o` takes up of it for its owner: a unit its cost, and a producer its unit in production's if the resource
     /// [`reserves`](ArmyResource::reserves) (module docs). Never a producer that holds units (`sim/producers/pool.rs`):
-    /// it trains its units of the units inside, which count already.
+    /// it trains its units of the units inside, which count already. A unit whose vehicle deploy is under way takes
+    /// the cost of the type it becomes (module docs: the vehicle deploys).
     fn taken_by(self, o: &Object) -> u32 {
+        let kind = crate::vehicle_deploy::under_way(o).map_or(o.kind, |(into, _)| into);
         let in_production = o
             .production
             .as_ref()
             .and_then(Production::in_production)
             .filter(|_| self.reserves() && crate::holding::holds(o).is_none())
             .map_or(0, |kind| self.cost_of(kind));
-        self.cost_of(o.kind).saturating_add(in_production)
+        self.cost_of(kind).saturating_add(in_production)
     }
 }
 

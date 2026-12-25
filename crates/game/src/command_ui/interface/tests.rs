@@ -23,6 +23,7 @@ mod place_buttons;
 mod prayer_mobile;
 mod prism;
 mod propulsion_labs;
+mod prospector;
 mod psion;
 mod recruit;
 mod refract;
