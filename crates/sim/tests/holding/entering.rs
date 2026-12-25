@@ -54,6 +54,45 @@ fn ten_recruits_file_in_one_after_another() {
     assert!(recruits.iter().all(|&r| t.sim().object(r).is_none()), "off the map");
 }
 
+/// Two Recruits ordered into an Armory together, side by side as they get to its entrance, both go in, none giving up
+/// (`systems/controls/commands.md > Enter`): from straight in front of side B, and at a slant from either end of it.
+/// They head for the same spot (`orders::enter`), and so meet at the door; neither ends its walk outside by the
+/// occupied-target rule (`systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`).
+#[test]
+fn two_recruits_side_by_side_at_the_entrance_both_go_in() {
+    for from in [
+        Vec2::X,
+        Vec2::new(1.0, -1.0).normalize(),
+        Vec2::new(1.0, 1.0).normalize(),
+    ] {
+        let mut t = base().start();
+        t.without_auto_targeting();
+        // Three grid units out from the entry path's spot, 28 su apart across their way in: just clear of each other.
+        let middle = ENTRY + from * 192.0;
+        let across = from.perp() * 14.0;
+        let first = id(next_id(&t));
+        t.spawn_unit_at(1, RECRUIT, P1, middle - across);
+        t.spawn_unit_at(1, RECRUIT, P1, middle + across);
+        let pair = [first, id(first.0 + 1)];
+        t.at(2, P1, enter(&pair, A1));
+        run_checked(&mut t, 2);
+        while inside(&t, A1).len() < 2 {
+            let tick = t.sim().tick();
+            assert!(
+                tick < 2 + 160 && failed(&t).is_empty(),
+                "from {from}: {:?} in, {:?} failed at tick {tick}\n{}",
+                inside(&t, A1),
+                failed(&t),
+                t.ascii(Some(ENTRY))
+            );
+            step_checked(&mut t);
+        }
+        let mut went_in = inside(&t, A1);
+        went_in.sort_unstable();
+        assert_eq!(went_in, pair, "from {from}");
+    }
+}
+
 /// Recruits on every side of the Armory walk round it to side B and go in, ten of them, none giving up.
 #[test]
 fn recruits_from_every_side_go_round_to_the_entrance() {

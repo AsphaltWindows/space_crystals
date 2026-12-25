@@ -48,8 +48,6 @@ impl Game {
 /// A game with Recruits walking in, inside, streaming out by Eject All, and evacuated from a destroyed Armory goes on
 /// alike after a save at every stage, tick by tick, and its replay plays back to the same state.
 #[test]
-#[ignore = "two Recruits walking in meet side by side at the Armory's door and block each other; the stuck rule's \
-            occupied-target arrival then ends one's Enter outside it"]
 fn a_game_with_units_inside_goes_on_alike_after_a_save_and_in_a_replay() {
     // Player 1 keeps a Storage (2), and so isn't defeated with the Armory.
     let mut t = base().spawn(ObjectKind::Storage, Some(P1), tile(2, 2)).start();

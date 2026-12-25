@@ -72,6 +72,40 @@ fn a_guard_walks_after_a_transport_driving_away_and_boards_it_on_its_way() {
     assert_eq!(aboard(&t, transport), [guard]);
 }
 
+/// Two Guards sent onto a Transport together, side by side as they get to its rear hatch, both board, none giving up
+/// (`systems/mechanics/carrying.md > Loading`): from straight behind it, and at a slant from either side. They head for
+/// the same spot behind it (`orders::enter`), and so meet there; neither ends its walk outside by the occupied-target
+/// rule (`systems/controls/command_behaviors.md > MovingToLocation > Occupied target location`).
+#[test]
+fn two_guards_side_by_side_at_the_rear_hatch_both_board() {
+    let hatch = Vec2::new(600.0 - HALF.x, 600.0);
+    for from in [
+        Vec2::NEG_X,
+        Vec2::new(-1.0, -1.0).normalize(),
+        Vec2::new(-1.0, 1.0).normalize(),
+    ] {
+        let mut t = transport_and_guards(0);
+        let transport = id(1);
+        // 150 su out from the middle of its back edge, just clear of each other across their way there.
+        let middle = hatch + from * 150.0;
+        let across = from.perp() * (GUARD_RADIUS + 0.5);
+        let first = id(next_id(&t));
+        t.spawn_unit_at(2, GUARD, P1, middle - across);
+        t.spawn_unit_at(2, GUARD, P1, middle + across);
+        t.run_until(2);
+        let pair = [first, id(first.0 + 1)];
+        t.at(3, P1, order(&pair, OrderKind::Enter(transport)));
+        let failed = |t: &TestSim| (t.events().iter()).any(|(_, e)| matches!(e, SimEvent::EnterFailed { .. }));
+        step_until(&mut t, 200, &format!("both board, from {from}"), |t| {
+            assert!(!failed(t), "from {from}: an Enter failed at tick {}", t.sim().tick());
+            aboard(t, transport).len() == 2
+        });
+        let mut went_in = aboard(&t, transport);
+        went_in.sort_unstable();
+        assert_eq!(went_in, pair, "from {from}");
+    }
+}
+
 /// Who boards (`network::admits`'s carrier arm, `carry::admits`): of a Guard, a Bike and the Transport itself sent onto
 /// it together, the Guard takes the Enter and boards, while the Bike, a vehicle (the transport carries infantry only),
 /// and the Transport ignore it, the Bike keeping its move. Alone, the Bike is refused ([`Reject::NotAccepted`]); player
