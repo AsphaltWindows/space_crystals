@@ -3538,3 +3538,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T18:20Z — Demolisher range back to 8, sight 8 (user; replaces 1111); Bunker margin a dead heat head-on; Q0346 reopened (1112).
 - 2026-12-25T18:35Z — Q0346 answered B: Demolisher (range 8) out-ranges range-8 garrisons only from a corner (~26 su band); positioning is the player's; no stop-at-edge rule (1113).
 - 2026-12-25T18:50Z — Approach look-ahead (user: chase look-ahead helps slightly): vehicles start stopping for a non-receding target when it will be in Range within 1/16 s; Demolisher stops ~30 su inside (was ~50); chase unchanged (designer reading) (1114). Corrected the 40 su coast figure.
+- 2026-12-25T19:00Z — Demolisher 250 HP, 20 shields, PA 0 (user) (1115).
