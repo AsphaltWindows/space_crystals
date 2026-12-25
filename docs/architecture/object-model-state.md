@@ -129,9 +129,10 @@ Read this when you work on carriers, changing kind, type and form, augmented sta
   gate and the completion share, which adds that a type that can't move (`vehicle_deploy::immobile`: MaxSpeed 0, a
   deployed Rig) takes no order that would move it (`vehicle_deploy::moves`; `Reject::CannotMove`). **The client** judges
   a deploying unit as the type it becomes (`Modes::becomes`: its A and its right-click), and says a dropped order as the
-  gate's refusal of it (`feedback::dropped_text`). **A site** (Prospector, not built): the order's start, where a deploy
-  that needs a site would walk to it first, and `Sim::complete_vehicle_deploy`, where the type it becomes would be a
-  structure placed on that site.
+  gate's refusal of it (`feedback::dropped_text`). **The targeted form** (the Prospector's, `OrderKind::VehicleDeployAt
+  { into, origin, orientation }`): the unit walks to its site (`vehicle_deploy::site`, turned as the ghost was), checks
+  it on arrival, brakes, turns in place to face the structure's Side B (`vehicle_deploy::facing`), then takes its
+  frames, and becomes the structure on its site, turned so (`Sim::complete_deploy_at`).
 - **Mechanics implemented once**: `Progress` (`progress.rs`), ticks done of a total
   in the fixed point of the design, so that a tick at part speed counts its share of a tick; a transformation
   counts its frames with one (`Transform`). The toggle rule (`toggle.rs`, see *Type and form*):

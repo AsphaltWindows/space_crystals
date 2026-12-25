@@ -253,9 +253,10 @@ impl Placing {
 
     /// The same, with the ghost turned by `turn`, as seen on the map, whichever way it is turned already; a Warp In's
     /// about the Beacon's centre. A Deploy's Beacon isn't turned: the order has no orientation
-    /// (`sc_sim::deploy::site`), and its sides are all alike (AAAA). The Recruits' building turns as any other.
+    /// (`sc_sim::deploy::site`), and its sides are all alike (AAAA). The Recruits' building turns as any other, and so
+    /// does a Prospector's Outpost, whose order carries its orientation (`sc_sim::OrderKind::VehicleDeployAt`).
     pub fn turned(self, turn: Turn) -> Self {
-        if matches!(self.builder, Builder::Drones { .. } | Builder::Prospectors { .. }) {
+        if matches!(self.builder, Builder::Drones { .. }) {
             return self;
         }
         Self {

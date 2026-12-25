@@ -51,6 +51,7 @@ fn lay_mine_marks_its_point_in_green_and_a_vehicle_deploy_marks_none() {
     let deploy = OrderKind::VehicleDeployAt {
         into: ObjectKind::Outpost,
         origin: sc_sim::TilePos::new(3, 4),
+        orientation: Default::default(),
     };
     assert!(super::row(deploy).indicator.is_none());
 }

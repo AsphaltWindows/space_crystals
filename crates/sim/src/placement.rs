@@ -188,20 +188,20 @@ impl Sim {
 
     /// `core/entities.md > Placement Validation > Worker-Built Structures` for a targeted vehicle deploy
     /// (`crate::vehicle_deploy`): everything that keeps `unit` from being ordered to deploy into a structure of type
-    /// `into` whose footprint's top-left tile is `origin`, as far as its owner knows ([`Sim::worker_check`]). The
-    /// command gate asks it when the order applies, and the ghost can ask it every frame. `None` if `unit` is no unit
-    /// of a player's that deploys into `into` at a site (`vehicle_deploy::deploys_at`).
+    /// `into` whose footprint's top-left tile is `origin`, turned by `orientation`, as far as its owner knows
+    /// ([`Sim::worker_check`]). The command gate asks it when the order applies, and the ghost can ask it every frame.
+    /// `None` if `unit` is no unit of a player's that deploys into `into` at a site (`vehicle_deploy::deploys_at`).
     pub fn vehicle_deploy_check(
         &self,
         unit: ObjectId,
         into: ObjectKind,
-        origin: TilePos,
+        (origin, orientation): (TilePos, BuildingOrientation),
         queued: bool,
     ) -> Option<PlacementCheck> {
         let o = self
             .object(unit)
             .filter(|o| crate::vehicle_deploy::deploys_at(o.kind, into))?;
-        self.worker_check(o, into, origin, BuildingOrientation::default(), queued)
+        self.worker_check(o, into, origin, orientation, queued)
     }
 
     /// `core/entities.md > Placement Validation > Worker-Built Structures` for a Build:

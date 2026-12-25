@@ -85,7 +85,7 @@ pub struct Turn {
 /// tick would take a fifth tick. The error is absolute, from angles up to pi (an f32's step there is 2.4e-7) and from
 /// each tick's sum, so it does not shrink with a slow turner's budget; 1e-5 covers a long turn's and is far below any
 /// turn a tick.
-const TURN_ROUNDING: f32 = 1e-5;
+pub(crate) const TURN_ROUNDING: f32 = 1e-5;
 
 /// Turns `facing` towards `wanted` (both in `(-PI, PI]`) the shorter way, by at most `budget` radians (`f32::INFINITY`
 /// for no limit): exactly onto `wanted` when it is within the budget, or over it by no more than [`TURN_ROUNDING`].

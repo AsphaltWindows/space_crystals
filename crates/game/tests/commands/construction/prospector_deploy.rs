@@ -1,6 +1,7 @@
 //! The Prospector's R, Deploy into Outpost (`factions/gdo/units/prospector.md`): R enters AwaitingPlacement of the
-//! Outpost, whose 3 x 3 ghost follows the cursor, green or red by `Sim::vehicle_deploy_check`; a click sends one
-//! `VehicleDeployAt` with the ghost's origin to one Prospector, Shift-clicks going on to the next of a group.
+//! Outpost, whose 3 x 3 ghost follows the cursor, green or red by `Sim::vehicle_deploy_check`, and turns as a
+//! building's; a click sends one `VehicleDeployAt` with the ghost's origin and orientation to one Prospector,
+//! Shift-clicks going on to the next of a group.
 
 use space_crystals::command_ui::Builder;
 
@@ -34,7 +35,11 @@ fn select_prospectors(app: &mut App, ids: &[u32]) {
 }
 
 fn deploy_to(origin: TilePos) -> OrderKind {
-    OrderKind::VehicleDeployAt { into: OUTPOST, origin }
+    OrderKind::VehicleDeployAt {
+        into: OUTPOST,
+        origin,
+        orientation: Default::default(),
+    }
 }
 
 /// R is live on a Prospector and enters the placement of an Outpost: a 3 x 3 ghost that follows the cursor, snapped to
@@ -55,6 +60,32 @@ fn r_enters_the_placement_of_an_outpost_and_a_click_sends_one_deploy() {
     click(&mut app, middle(SITES[0], SIZE), &[]);
     assert_eq!(orders(&app), [given(&[9], deploy_to(SITES[0]), false)]);
     assert_eq!(interface(&app), InterfaceState::DefaultState);
+}
+
+/// The Outpost's ghost turns as a building's does (`factions/gdo/units/prospector.md > Deploy into Outpost (ability)`):
+/// its sides lettered as its ABAC has them, R in placement turns it 90° clockwise, Side B from east to south, and the
+/// click sends the deploy turned so.
+#[test]
+fn r_turns_the_outposts_ghost_and_the_deploy_carries_its_orientation() {
+    use SideLetter::{A, B, C};
+    let mut app = prospector_game();
+    select_prospectors(&mut app, &[9]);
+    tap(&mut app, &[], KeyCode::KeyR);
+    hover(&mut app, middle(SITES[0], SIZE));
+    let sides = |app: &App| ghost(app).and_then(|shown| shown.sides);
+    assert_eq!(sides(&app), Some([A, B, A, C]), "unturned, Side B east");
+    tap(&mut app, &[], KeyCode::KeyR);
+    let orientation = placing(&app).map(|p| p.orientation).expect("placing");
+    assert_eq!(orientation.rotation, Rotation::R90);
+    assert_eq!(sides(&app), Some([C, A, B, A]), "Side B south");
+    assert!(ghost(&app).is_some_and(|shown| shown.is_valid()));
+    click(&mut app, middle(SITES[0], SIZE), &[]);
+    let turned = OrderKind::VehicleDeployAt {
+        into: OUTPOST,
+        origin: SITES[0],
+        orientation,
+    };
+    assert_eq!(orders(&app), [given(&[9], turned, false)]);
 }
 
 /// The ghost is red over a building the player knows of and over unbuildable ground; an invalid click sends nothing

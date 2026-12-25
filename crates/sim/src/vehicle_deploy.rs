@@ -47,20 +47,31 @@
 //!   that still has momentum (`Mover::momentum`) brakes first (`systems/mechanics/modes.md > Archetype: Deploy (an
 //!   order)`): its frames start in the tick `t + B` whose phase 5d brings its momentum to zero ([`switching`]), the
 //!   step taking no frame before, so it is its new type from tick `t + B + N` on. The same holds for a targeted deploy
-//!   whose unit arrives at its site still moving: its deploy starts on arrival, and its frames once it is at rest.
+//!   whose unit arrives at its site still moving: its deploy starts on arrival, and its frames once it is at rest and
+//!   has turned (below): a turn of `K` ticks makes it its new type from tick `t + B + K + N` on.
 //! - **The drive** (`VehicleDeploy::advances`, the Transport's Burrow and Surface): each of its frames moves the unit
 //!   straight ahead along its facing by an even share of one of its lengths ([`drive`]), so that it ends its deploy one
 //!   length ahead of where it began ([`end_pos`]). Its facing and the rest of the model stay as above.
 //! - **The targeted form** (`VehicleDeploy::targeted`; `systems/mechanics/modes.md > Archetype: Deploy (an order)`,
 //!   its parameters): its order, `OrderKind::VehicleDeployAt`, names the site of the structure the unit becomes, by
-//!   its footprint's top-left tile ([`site`]). Its gate, its walk, its check on arrival and its pending site are a
+//!   its footprint's top-left tile and its orientation ([`site`]). Its gate, its walk, its check on arrival and its
+//!   pending site are a
 //!   worker build's (`core/entities.md > Placement Validation > Worker-Built Structures` and
 //!   `core/entities.md > Lingering build ghosts`;
 //!   `sim/vehicle_deploy.rs`, `orders::build`, `Sim::pending_builds`). On arrival the deploy starts where the unit
 //!   stands, and runs as the deploy in place, held orders and all. From then on its site blocks the ground units
-//!   ([`site_under_way`], `paths::blocking`). At completion the unit becomes the structure on
-//!   its site, its damage taken carried over (`factions/gdo/units/prospector.md`), and its orders are all dropped, a
-//!   structure carrying out none.
+//!   ([`site_under_way`], `paths::blocking`). At rest, before its first frame, the unit turns in place to its
+//!   [`facing`], its front towards the structure's Side B (`factions/gdo/units/prospector.md > Deploy into Outpost
+//!   (ability)`), by at most its SpinRate a tick (`MovementAttrs::spin_rate`), in the step that takes the frames,
+//!   each tick of the turn taking none ([`step`]): `⌈angle ÷ SpinRate⌉` ticks, none for a unit that faces so already.
+//!   The turn is the deploy's in every other respect: not cancellable, its orders held, attacking nothing; it changes
+//!   the unit's facing alone, as an aim spins a hull, and contact doesn't stop it. At completion the unit becomes the
+//!   structure on its site, turned as ordered, its damage taken carried over (`factions/gdo/units/prospector.md`), and
+//!   its orders are all dropped, a structure carrying out none.
+//! - **Its cost** (`economy::army`): from its first frame ([`frames_started`]), past the braking and the turn, a unit
+//!   costs what its new type costs.
+
+use std::f32::consts::{FRAC_PI_2, PI};
 
 use glam::Vec2;
 
@@ -72,6 +83,8 @@ use crate::object::Object;
 use crate::object::Placement;
 use crate::orders::{Behaviour, OrderKind};
 use crate::progress::Progress;
+use crate::scenario::BuildingOrientation;
+use crate::sides::SideLetter;
 use crate::sim::Reject;
 use crate::units::TilePos;
 use crate::{aircraft, carry, math, tether};
@@ -118,9 +131,37 @@ pub fn deploys_at(kind: ObjectKind, into: ObjectKind) -> bool {
 }
 
 /// The footprint of the structure of type `into` that a targeted deploy with the top-left tile `origin` puts down,
-/// unturned: what the gate, the walk, the arrival, the blocking and the completion take.
-pub fn site(into: ObjectKind, origin: TilePos) -> Placement {
-    Placement::new(origin, into.def().footprint)
+/// turned by `orientation` (`core/entities.md > Structure Type`): what the gate, the walk, the arrival, the blocking
+/// and the completion take.
+pub fn site(into: ObjectKind, origin: TilePos, orientation: BuildingOrientation) -> Placement {
+    let unturned = Placement::new(origin, into.def().footprint);
+    let (w, h) = match orientation.swaps_axes() {
+        true => (unturned.h, unturned.w),
+        false => (unturned.w, unturned.h),
+    };
+    Placement {
+        w,
+        h,
+        rotation: orientation.rotation,
+        flip_h: orientation.flip_h,
+        flip_v: orientation.flip_v,
+        ..unturned
+    }
+}
+
+/// The facing a unit takes before the frames of its targeted deploy into a structure of type `into` turned by
+/// `orientation`: its front towards the structure's Side B (`factions/gdo/units/prospector.md > Deploy into Outpost
+/// (ability)`; `crate::sides`), radians as `Object::facing` counts them. `None` for a structure without a Side B,
+/// which takes no turn.
+pub fn facing(into: ObjectKind, orientation: BuildingOrientation) -> Option<f32> {
+    let sides = crate::sides::sides(into, orientation)?;
+    let side = sides.iter().position(|&letter| letter == SideLetter::B)?;
+    Some(match crate::sides::DIRECTIONS[side] {
+        (1, 0) => 0.0,
+        (0, 1) => FRAC_PI_2,
+        (-1, 0) => PI,
+        _ => -FRAC_PI_2,
+    })
 }
 
 /// `o`'s targeted deploy under way, once it has started (module docs): the structure it becomes and its site, which
@@ -128,7 +169,14 @@ pub fn site(into: ObjectKind, origin: TilePos) -> Placement {
 pub fn site_under_way(o: &Object) -> Option<(ObjectKind, Placement)> {
     let active = o.orders.as_ref()?.current.as_ref()?;
     match (active.order.kind, &active.state) {
-        (OrderKind::VehicleDeployAt { into, origin }, Behaviour::VehicleDeploy(_)) => Some((into, site(into, origin))),
+        (
+            OrderKind::VehicleDeployAt {
+                into,
+                origin,
+                orientation,
+            },
+            Behaviour::VehicleDeploy(_),
+        ) => Some((into, site(into, origin, orientation))),
         _ => None,
     }
 }
@@ -136,6 +184,12 @@ pub fn site_under_way(o: &Object) -> Option<(ObjectKind, Placement)> {
 /// Whether `o` deploys now (module docs): its current order is a vehicle deploy that has started (`Orders::deploying`).
 pub fn is_deploying(o: &Object) -> bool {
     o.orders.as_ref().is_some_and(|orders| orders.deploying())
+}
+
+/// Whether `o`'s deploy has taken its first frame (module docs: the timing): its braking and its turn are behind it.
+/// From that tick on it costs what its new type costs (`economy::army`).
+pub fn frames_started(o: &Object) -> bool {
+    under_way(o).is_some_and(|(_, progress)| progress.elapsed > 0)
 }
 
 /// `o`'s deploy under way, if it deploys: the type it becomes and the frames done of its type's, which the client shows
@@ -299,8 +353,9 @@ pub(crate) fn begin(kind: ObjectKind) -> Progress {
     Progress::new(def_of(kind).map_or(0, |deploy| deploy.frames))
 }
 
-/// Whether `o`'s deploy has its frames under way ([`is_deploying`] and at rest: module docs, the timing): a deploy
-/// whose unit still brakes off its momentum hasn't started them.
+/// Whether `o`'s deploy stands at rest, its turn or its frames under way ([`is_deploying`] and at rest: module docs,
+/// the timing): a deploy whose unit still brakes off its momentum has started neither. A turn changes the unit's facing
+/// alone, never its position.
 pub fn switching(o: &Object) -> bool {
     is_deploying(o) && at_rest(o)
 }
@@ -312,23 +367,40 @@ fn at_rest(o: &Object) -> bool {
 
 /// One frame of `o`'s deploy, if it deploys at rest (the step before phase 5a, `Sim::step_vehicle_deploys`): the type it
 /// becomes once this frame was the last of its deploy's, with its site for a targeted deploy ([`site`]); `None` while
-/// frames are left, while it still brakes (no frame taken: [`switching`]), in stasis or disabled (`crate::acts::held`)
-/// or for a unit that doesn't deploy.
-pub(crate) fn step(o: &mut Object) -> Option<(ObjectKind, Option<Placement>)> {
+/// frames are left, while it still brakes (no frame taken: [`switching`]), while a targeted deploy turns to its
+/// [`facing`] before its first frame (no frame taken: [`turn`]), in stasis or disabled (`crate::acts::held`) or for a
+/// unit that doesn't deploy.
+pub(crate) fn step(o: &mut Object, research: Research) -> Option<(ObjectKind, Option<Placement>)> {
     if !at_rest(o) {
         return None;
     }
     let held = crate::acts::held(o);
+    let spin = o.movement(research).and_then(|movement| movement.spin_rate());
+    let facing = &mut o.facing;
     let active = o.orders.as_mut()?.current.as_mut()?;
-    let (into, at) = match active.order.kind {
-        OrderKind::VehicleDeploy { into } => (into, None),
-        OrderKind::VehicleDeployAt { into, origin } => (into, Some(site(into, origin))),
+    let (into, at, wanted) = match active.order.kind {
+        OrderKind::VehicleDeploy { into } => (into, None, None),
+        OrderKind::VehicleDeployAt {
+            into,
+            origin,
+            orientation,
+        } => (
+            into,
+            Some(site(into, origin, orientation)),
+            self::facing(into, orientation),
+        ),
         _ => return None,
     };
     let (done, frames) = match &mut active.state {
-        // A deploy in stasis or disabled holds its frame (`crate::acts::held`).
+        // A deploy in stasis or disabled holds its frame, and its turn (`crate::acts::held`).
         Behaviour::VehicleDeploy(_) if held => return None,
-        Behaviour::VehicleDeploy(progress) => (progress.step(RATIO_ONE), progress.total),
+        Behaviour::VehicleDeploy(progress) => {
+            // A tick of its turn takes no frame (module docs, the targeted form).
+            if progress.elapsed == 0 && turn(facing, wanted, spin) {
+                return None;
+            }
+            (progress.step(RATIO_ONE), progress.total)
+        }
         _ => return None,
     };
     // The frame's share of its drive (module docs).
@@ -337,6 +409,22 @@ pub(crate) fn step(o: &mut Object) -> Option<(ObjectKind, Option<Placement>)> {
         o.pos += math::facing_vector(o.facing) * (drive / frames as f32);
     }
     done.then_some((into, at))
+}
+
+/// A targeted deploy's turn before its first frame (module docs): `facing` turned towards `wanted` by at most `spin`,
+/// the unit's SpinRate at rest (`MovementAttrs::spin_rate`); whether it turned in this tick, which then takes no frame.
+/// A facing within the rounding of `wanted` is set onto it, unturned; a unit without a spin, or a deploy without a
+/// facing, takes no turn.
+fn turn(facing: &mut f32, wanted: Option<f32>, spin: Option<f32>) -> bool {
+    let (Some(wanted), Some(spin)) = (wanted, spin.filter(|&spin| spin > 0.0)) else {
+        return false;
+    };
+    if math::wrap_angle(wanted - *facing).abs() <= math::TURN_ROUNDING {
+        *facing = wanted;
+        return false;
+    }
+    math::turn_toward(facing, wanted, spin);
+    true
 }
 
 #[cfg(test)]

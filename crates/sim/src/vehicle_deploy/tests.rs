@@ -40,3 +40,36 @@ fn only_the_orders_that_take_a_unit_somewhere_move_it() {
     assert!(moving.into_iter().all(moves), "{moving:?}");
     assert!(!standing.into_iter().any(moves), "{standing:?}");
 }
+
+/// `factions/gdo/units/prospector.md > Deploy into Outpost (ability)`: the facing a Prospector takes before its frames
+/// is its front towards the Outpost's Side B, as the ghost turns it: east unturned, south, west and north turned 90°,
+/// 180° and 270° clockwise; a left-and-right flip puts Side B west, a top-and-bottom one leaves it east, so the eight
+/// orientations make four facings. A structure without a Side B, the Beacon (AAAA), takes no turn.
+#[test]
+fn the_facing_is_the_outposts_side_b_in_each_orientation() {
+    use crate::object::Rotation::{R0, R90, R180, R270};
+    use std::f32::consts::{FRAC_PI_2, PI};
+    let turned = |rotation, flip_h, flip_v| BuildingOrientation {
+        rotation,
+        flip_h,
+        flip_v,
+    };
+    let rows = [
+        (turned(R0, false, false), 0.0),
+        (turned(R90, false, false), FRAC_PI_2),
+        (turned(R180, false, false), PI),
+        (turned(R270, false, false), -FRAC_PI_2),
+        (turned(R0, true, false), PI),
+        (turned(R0, false, true), 0.0),
+        (turned(R90, true, false), -FRAC_PI_2),
+        (turned(R90, false, true), FRAC_PI_2),
+    ];
+    for (orientation, wanted) in rows {
+        assert_eq!(
+            facing(ObjectKind::Outpost, orientation),
+            Some(wanted),
+            "{orientation:?}"
+        );
+    }
+    assert_eq!(facing(ObjectKind::Beacon, BuildingOrientation::default()), None);
+}

@@ -397,6 +397,7 @@ fn every_kind_checks_by_its_own_steps() {
         "Thrust Err(LacksAbility)",
         "LayMine Err(LacksAbility)",
         "VehicleDeployAt Err(NoWorkers)",
+        "VehicleDeployAt Err(NoWorkers)",
         "Relay Err(LacksAbility)",
         "Land Err(UnknownObject(ObjectId(15)))",
         "Mirage Err(LacksAbility)",

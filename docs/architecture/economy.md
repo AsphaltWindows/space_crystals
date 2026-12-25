@@ -45,12 +45,13 @@ section of its own.
   `ArmyResource::cost_of` of the player's units plus, for a resource that `reserves`, their producers' units in
   production (for the GDO; the Colonists and the Syndicate: `Production::in_production`; the unit at the front once its
   progress has begun; a finished one waiting inside included; a unit only queued; or waiting at 0% for room; takes
-  nothing). A unit whose vehicle deploy is under way costs what its type becomes (`vehicle_deploy::under_way`;
-  `factions/gdo/units/prospector.md > Placeholder stats`): a Prospector's Unit Control is released in its deploy's
-  first tick, the Outpost costing none, and as the deploy starts in phase 5a, ahead of the economy phase, a production
-  waiting for that room starts in the same tick; the deploy can't be cancelled, so nothing takes it back. The other
-  pairs (the Artillery Rig, the Laser Battery, the Subterranean Transport) cost the same as either type. The Cults' Unit
-  Control reserves nothing (`ArmyResource::reserves`): a Hall counts its own Recruit in
+  nothing). A unit whose vehicle deploy has taken its first frame costs what its type becomes
+  (`vehicle_deploy::frames_started`; `factions/gdo/units/prospector.md > Deploy into Outpost (ability)`): a
+  Prospector's Unit Control is released in the tick of its deploy's first frame, past its braking and its turn to the
+  site's Side B, the Outpost costing none; the frame is taken in the step before phase 5a, ahead of the economy phase,
+  so a production waiting for that room starts in the same tick. The deploy can't be cancelled, so nothing takes it
+  back. The other pairs (the Artillery Rig, the Laser Battery, the Subterranean Transport) cost the same as either
+  type. The Cults' Unit Control reserves nothing (`ArmyResource::reserves`): a Hall counts its own Recruit in
   production, and a unit trained of Recruits embodies their points (*Production > Pool buildings*). The cap is checked
   when a unit's production would start, never when it is queued (*Production*), but for the Cults', which is for display
   only and makes nothing wait (the global total is shown only). Capacity that falls below what is used leaves the units

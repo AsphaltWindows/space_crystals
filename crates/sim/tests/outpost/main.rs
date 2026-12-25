@@ -4,7 +4,8 @@
 //!   Mechanics, refunding both on a cancel, and is refused without it or with 7 Supplies;
 //! - `site`: the Prospector drives to its site and becomes the Outpost; the build area grows by 6 grid units round the
 //!   Outpost once it stands, not while it deploys, and its Power -10 counts from completion;
-//! - `stats`: their HP, armour and sight, and the Prospector's Unit Control, freed in its deploy's first tick.
+//! - `stats`: their HP, armour and sight, and the Prospector's Unit Control, freed at its deploy's first frame, after
+//!   its turn to the site's Side B.
 //!
 //! Auto-targeting is off (`TestSim::without_auto_targeting`), so that only orders act.
 

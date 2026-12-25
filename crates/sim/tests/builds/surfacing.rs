@@ -112,7 +112,15 @@ fn a_prospectors_outpost_over_its_spot_fails_on_arrival_while_it_surfaces() {
     t.without_auto_targeting();
     step(&mut t);
     let into = ObjectKind::Outpost;
-    let deploy = order(&[2], OrderKind::VehicleDeployAt { into, origin: SITE }, false);
+    let deploy = order(
+        &[2],
+        OrderKind::VehicleDeployAt {
+            into,
+            origin: SITE,
+            orientation: Default::default(),
+        },
+        false,
+    );
     assert_eq!(gate(&t, P2, deploy.clone()), Ok(()), "unseen");
     next(&mut t, P2, deploy.clone());
     surface(&mut t, 1);

@@ -331,7 +331,7 @@ pub fn check_now(
             let (into, deploying) = (placing.kind, deploying(sim, player, unsent));
             let unit = deploy_at_recipient(selection, into, queue, &deploying)
                 .or_else(|| deploy_at_recipient(selection, into, false, &deploying))?;
-            sim.vehicle_deploy_check(unit, into, origin, queue)
+            sim.vehicle_deploy_check(unit, into, (origin, placing.orientation), queue)
         }
         Builder::Agent(agent) => sim.build_check(agent, placing.kind, origin, placing.orientation, queue),
         Builder::Tunnel(tunnel) => sim.expansion_check(tunnel, placing.kind, origin, placing.orientation),

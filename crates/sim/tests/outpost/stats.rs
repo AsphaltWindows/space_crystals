@@ -167,13 +167,17 @@ fn full_house() -> TestSim {
     started(scenario, 8)
 }
 
-/// At 200 of 200, a Prospector queued at the Factory waits for its 3. The tick the Prospector on its site starts
-/// deploying, its 3 is freed, and the Factory starts the new one in that same tick, used staying 200.
+/// At 200 of 200, a Prospector queued at the Factory waits for its 3. The Prospector on its site, facing west, ordered
+/// to deploy with the ghost unturned, turns 180° to face east first (`factions/gdo/units/prospector.md > Deploy into
+/// Outpost (ability)`), its 3 still used meanwhile; in the tick of its first frame its 3 is freed, and the Factory
+/// starts the new one in that same tick, used staying 200.
 #[test]
-fn a_factory_waiting_for_room_starts_in_the_tick_a_prospector_starts_deploying() {
+fn a_factory_waiting_for_room_starts_in_the_tick_of_a_prospectors_first_frame() {
     let (factory, unit) = (id(3), id(8));
     let mut t = full_house();
     assert_eq!(t.sim().object(unit).map(|o| o.kind), Some(ObjectKind::Prospector));
+    // Turned outside the rules, and the invariants started again from there.
+    t.face(unit.0, std::f32::consts::PI).check_invariants(true);
     assert_eq!(t.sim().unit_control(P1), 200);
     let train = Command::Production {
         objects: vec![factory],
@@ -182,31 +186,33 @@ fn a_factory_waiting_for_room_starts_in_the_tick_a_prospector_starts_deploying()
     t.at(2, P1, train);
     t.run_until(5);
     let blocked = |t: &TestSim| t.sim().production_status(factory).expect("a producer").blocked;
-    assert_eq!(
-        blocked(&t),
-        Some(sc_sim::ArmyResource::UnitControl),
-        "it waits for room"
-    );
+    let waits = Some(sc_sim::ArmyResource::UnitControl);
+    assert_eq!(blocked(&t), waits, "it waits for room");
     let deploy = OrderKind::VehicleDeployAt {
         into: ObjectKind::Outpost,
         origin: TilePos::new(30, 10),
+        orientation: Default::default(),
     };
     order(&mut t, P1, unit, deploy);
+    let mut turning = 0;
     for _ in 0..600 {
         let o = t.sim().object(unit).expect("the unit");
-        if vehicle_deploy::is_deploying(o) {
+        if vehicle_deploy::frames_started(o) {
             break;
         }
+        turning += u32::from(vehicle_deploy::is_deploying(o));
         assert_eq!(
-            blocked(&t),
-            Some(sc_sim::ArmyResource::UnitControl),
+            (blocked(&t), t.sim().unit_control(P1)),
+            (waits, 200),
             "tick {}",
             t.sim().tick()
         );
         t.step();
     }
     let o = t.sim().object(unit).expect("the unit");
-    assert!(vehicle_deploy::is_deploying(o), "it deploys within 600 ticks");
-    assert_eq!(blocked(&t), None, "started in the tick its deploy did");
+    assert!(vehicle_deploy::frames_started(o), "its first frame within 600 ticks");
+    assert_eq!(o.facing, 0.0, "facing east");
+    assert!(turning >= 43, "a half turn first: {turning} ticks deploying");
+    assert_eq!(blocked(&t), None, "started in the tick of its first frame");
     assert_eq!(t.sim().unit_control(P1), 200, "197, and the new one's 3");
 }

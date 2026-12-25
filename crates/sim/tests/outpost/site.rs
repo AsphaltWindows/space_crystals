@@ -40,6 +40,7 @@ fn deploy(t: &mut TestSim) {
         kind: OrderKind::VehicleDeployAt {
             into: ObjectKind::Outpost,
             origin: ORIGIN,
+            orientation: Default::default(),
         },
         queue: false,
     };

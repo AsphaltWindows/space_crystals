@@ -52,7 +52,11 @@ pub struct PendingBuild {
 pub fn build_site(order: OrderKind) -> Option<(ObjectKind, Placement)> {
     match order {
         OrderKind::Deploy { origin } => Some((BEACON_DEPLOYMENT.kind, deploy::site(origin))),
-        OrderKind::VehicleDeployAt { into, origin } => Some((into, crate::vehicle_deploy::site(into, origin))),
+        OrderKind::VehicleDeployAt {
+            into,
+            origin,
+            orientation,
+        } => Some((into, crate::vehicle_deploy::site(into, origin, orientation))),
         OrderKind::Build {
             kind,
             origin,

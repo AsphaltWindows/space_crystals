@@ -1,6 +1,8 @@
 //! The targeted vehicle deploy (`crate::vehicle_deploy`, the targeted form; `systems/mechanics/modes.md > Archetype:
 //! Deploy (an order)`): the Prospector, which deploys at a site into the Outpost (3×3, MaxHP 600), in 5 seconds.
 
+use std::f32::consts::{FRAC_PI_2, PI};
+
 use glam::Vec2;
 
 use crate::command::{Command, DebugCommand, PlayerCommand};
@@ -9,10 +11,12 @@ use crate::economy::army::unit_control_used;
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::nav::TileRect;
+use crate::object::Rotation;
 use crate::orders::{OrderKind, Target};
 use crate::paths::box_overlaps_rect;
 use crate::placement::{PlacementProblem, TileProblem};
 use crate::scenario::{BuildingOrientation, SpawnAt};
+use crate::sides::SideLetter;
 use crate::sim::Reject;
 use crate::testing::{ScenarioBuilder, TestSim};
 use crate::units::{SU_PER_GU, TilePos, secs};
@@ -27,14 +31,26 @@ const ORIGIN: TilePos = TilePos::new(10, 4);
 const DEPLOY: OrderKind = OrderKind::VehicleDeployAt {
     into: ObjectKind::Outpost,
     origin: ORIGIN,
+    orientation: UNTURNED,
+};
+/// The default orientation: the Outpost's Side B, its cab end, east.
+const UNTURNED: BuildingOrientation = BuildingOrientation {
+    rotation: Rotation::R0,
+    flip_h: false,
+    flip_v: false,
 };
 
-/// A 30 × 20 plain, player 1's Prospector (1) at (200, 200), then `others`.
+/// A 30 × 20 plain, player 1's Prospector (1) at (200, 200), facing east, then `others`.
 fn game(others: &[(ObjectKind, PlayerId, SpawnAt)]) -> TestSim {
+    game_at(Vec2::new(200.0, 200.0), others)
+}
+
+/// [`game`] with the Prospector at `at`.
+fn game_at(at: Vec2, others: &[(ObjectKind, PlayerId, SpawnAt)]) -> TestSim {
     let mut builder = ScenarioBuilder::new(&format!("{}\n", ".".repeat(30)).repeat(20)).spawn(
         ObjectKind::Prospector,
         Some(P1),
-        SpawnAt::Point(Vec2::new(200.0, 200.0)),
+        SpawnAt::Point(at),
     );
     for &(kind, owner, at) in others {
         builder = builder.spawn(kind, Some(owner), at);
@@ -82,6 +98,33 @@ fn until_deploying(t: &mut TestSim) -> bool {
     false
 }
 
+/// Whether the unit's deploy has taken its first frame.
+fn frames_started(t: &TestSim) -> bool {
+    vehicle_deploy::frames_started(t.sim().object(UNIT).expect("the unit"))
+}
+
+/// Steps until the unit's deploy takes its first frame, at most 2000 ticks.
+fn until_first_frame(t: &mut TestSim) {
+    for _ in 0..2000 {
+        if frames_started(t) {
+            return;
+        }
+        t.step();
+    }
+    panic!("no first frame within 2000 ticks");
+}
+
+/// The Prospector's SpinRate at rest, radians a tick (`MovementAttrs::spin_rate`).
+fn spin() -> f32 {
+    let unit = ObjectKind::Prospector.def().unit.as_ref().expect("a unit");
+    unit.movement.spin_rate().expect("a tracked spin")
+}
+
+/// The ticks the unit's turn from `facing` to east, its default Side B, takes: ⌈angle ÷ SpinRate⌉.
+fn turn_east(facing: f32) -> u32 {
+    (crate::math::wrap_angle(-facing).abs() / spin()).ceil() as u32
+}
+
 /// Steps until the unit is the Outpost, at most 2000 ticks: the ticks it took.
 fn until_outpost(t: &mut TestSim) -> u32 {
     let start = t.sim().tick();
@@ -113,7 +156,7 @@ fn site_rect() -> TileRect {
 
 /// A unit that reaches its site still moving brakes to a complete stop before its frames start, as the deploy in place
 /// does (`systems/mechanics/modes.md > Archetype: Deploy (an order)`): its deploy starts on arrival, none of its frames
-/// done while it brakes, and they start in the tick its momentum reaches zero; it is the Outpost its braking time and
+/// done while it brakes; at rest it turns to face east, its Side B, and is the Outpost its braking time, its turn and
 /// its frames after its arrival.
 #[test]
 fn a_unit_that_arrives_still_moving_stops_before_its_frames_start() {
@@ -134,8 +177,13 @@ fn a_unit_that_arrives_still_moving_stops_before_its_frames_start() {
     let braking = t.sim().tick() - arrived;
     assert!(braking > 0 && vehicle_deploy::switching(t.sim().object(UNIT).unwrap()));
     assert_eq!(frames_done(&t), Some(0));
-    assert_eq!(until_outpost(&mut t), FRAMES, "its frames, from rest");
-    assert_eq!(t.sim().tick(), arrived + braking + FRAMES);
+    let turn = turn_east(t.sim().object(UNIT).unwrap().facing);
+    assert_eq!(
+        until_outpost(&mut t),
+        turn + FRAMES,
+        "its turn and its frames, from rest"
+    );
+    assert_eq!(t.sim().tick(), arrived + braking + turn + FRAMES);
 }
 
 /// The unit drives to the site, deploys there for its frames, standing, and becomes the Outpost on the site; its
@@ -151,6 +199,7 @@ fn it_drives_to_the_site_deploys_and_becomes_the_outpost_its_damage_carried() {
     assert!(until_deploying(&mut t), "it reached the site");
     let at = t.pos(1);
     assert!(box_overlaps_rect(at, Vec2::new(32.0, 24.0), site_rect()), "on its site");
+    let turn = turn_east(t.sim().object(UNIT).unwrap().facing);
     let mut ticks = 0;
     while kind(&t) == ObjectKind::Prospector {
         assert!(
@@ -160,7 +209,7 @@ fn it_drives_to_the_site_deploys_and_becomes_the_outpost_its_damage_carried() {
         t.step();
         ticks += 1;
     }
-    assert_eq!(ticks, FRAMES, "its type's frames");
+    assert_eq!(ticks, turn + FRAMES, "its turn and its type's frames");
     let o = t.sim().object(UNIT).unwrap();
     assert_eq!(o.kind, ObjectKind::Outpost);
     let placement = o.placement.expect("placed");
@@ -186,6 +235,7 @@ fn a_site_remembered_clear_but_blocked_now_fails_on_arrival() {
     let at = OrderKind::VehicleDeployAt {
         into: ObjectKind::Outpost,
         origin: far,
+        orientation: Default::default(),
     };
     let blocker = SpawnAt::Point(Vec2::new(25.5, 15.5) * SU_PER_GU);
     let mut t = game(&[(ObjectKind::Prospector, P2, blocker)]);
@@ -237,6 +287,7 @@ fn the_gate_and_the_arrival_refuse_a_blocked_unbuildable_or_sloped_site() {
         let kind = OrderKind::VehicleDeployAt {
             into: ObjectKind::Outpost,
             origin,
+            orientation: Default::default(),
         };
         assert!(
             matches!(gate(&t, &[UNIT], kind, false), Err(Reject::Unplaceable(PlacementProblem::Tile(_, p))) if p == problem),
@@ -269,6 +320,7 @@ fn a_pending_deploy_reserves_its_site() {
     let over = OrderKind::VehicleDeployAt {
         into: ObjectKind::Outpost,
         origin: TilePos::new(11, 5),
+        orientation: Default::default(),
     };
     assert!(matches!(
         gate(&t, &[ObjectId(2)], over, false),
@@ -277,6 +329,7 @@ fn a_pending_deploy_reserves_its_site() {
     let clear = OrderKind::VehicleDeployAt {
         into: ObjectKind::Outpost,
         origin: TilePos::new(14, 4),
+        orientation: Default::default(),
     };
     assert_eq!(gate(&t, &[ObjectId(2)], clear, false), Ok(()));
 }
@@ -339,25 +392,34 @@ fn a_shift_queued_deploy_waits_for_the_move() {
     assert_eq!(gate(&t, &[UNIT], after, true), Err(Reject::LacksAbility));
 }
 
-/// The unit's Unit Control, 3, counts until its deploy's first tick and is freed in that tick, not at completion
-/// (`factions/gdo/units/prospector.md > Placeholder stats`); the Outpost counts none, and as a building from its first
-/// tick, so the player keeps a structure when their only other one goes.
+/// The unit's Unit Control, 3, counts through its walk, its braking and its turn, and is freed in the tick of its
+/// deploy's first frame, not at completion (`factions/gdo/units/prospector.md > Deploy into Outpost (ability)`); the
+/// Outpost counts none, and as a building from its first tick, so the player keeps a structure when their only other
+/// one goes.
 #[test]
-fn its_unit_control_is_freed_as_it_starts_deploying_and_the_outpost_is_a_building() {
+fn its_unit_control_is_freed_at_its_first_frame_and_the_outpost_is_a_building() {
     let generator = SpawnAt::Tile(TilePos::new(1, 15));
     let mut t = game(&[(ObjectKind::Generator, P1, generator)]);
     let control = |t: &TestSim| unit_control_used(t.sim().objects(), P1);
     assert_eq!(control(&t), 3);
     order(&mut t, &[UNIT], DEPLOY, false);
+    let mut turned = 0;
     for _ in 0..2000 {
-        if deploying(&t) {
+        if frames_started(&t) {
             break;
         }
-        assert_eq!(control(&t), 3, "counted until it deploys, at tick {}", t.sim().tick());
+        turned += u32::from(deploying(&t));
+        assert_eq!(
+            control(&t),
+            3,
+            "counted until its first frame, at tick {}",
+            t.sim().tick()
+        );
         t.step();
     }
-    assert!(deploying(&t), "it deploys");
-    assert_eq!(control(&t), 0, "freed in its deploy's first tick");
+    assert!(frames_started(&t), "its first frame");
+    assert!(turned > 1, "it braked or turned first: {turned} ticks deploying");
+    assert_eq!(control(&t), 0, "freed in its first frame's tick");
     until_outpost(&mut t);
     assert_eq!(control(&t), 0, "the Outpost costs none");
     let tick = t.sim().tick() + 1;
@@ -368,13 +430,15 @@ fn its_unit_control_is_freed_as_it_starts_deploying_and_the_outpost_is_a_buildin
 }
 
 /// An enemy vehicle driven across the site while the Prospector deploys goes around it, and the Outpost stands on
-/// schedule (`systems/mechanics/modes.md > Archetype: Deploy (an order)`).
+/// schedule, its turn and its frames after the deploy's start (`systems/mechanics/modes.md > Archetype: Deploy (an
+/// order)`).
 #[test]
 fn an_enemy_vehicle_driven_across_the_deploying_site_goes_around_it() {
     let driver = SpawnAt::Point(Vec2::new(5.0 * SU_PER_GU, 5.5 * SU_PER_GU));
     let mut t = game(&[(ObjectKind::Twister, P2, driver)]);
     order(&mut t, &[UNIT], DEPLOY, false);
     assert!(until_deploying(&mut t));
+    let turn = turn_east(t.sim().object(UNIT).unwrap().facing);
     let across = Vec2::new(18.0 * SU_PER_GU, 5.5 * SU_PER_GU);
     let tick = t.sim().tick() + 1;
     t.order_at(tick, P2, &[ObjectId(2)], OrderKind::Move(Target::Point(across)), false);
@@ -387,7 +451,7 @@ fn an_enemy_vehicle_driven_across_the_deploying_site_goes_around_it() {
         }
         t.step();
     }
-    assert_eq!(ticks, FRAMES, "on schedule");
+    assert_eq!(ticks, turn + FRAMES, "on schedule");
     assert!(t.pos(2).distance(across) < SU_PER_GU, "it got across");
 }
 
@@ -422,4 +486,67 @@ fn a_deploying_site_blocks_another_players_placement() {
     assert_eq!(check(&t), vec![TileProblem::Structure], "deploying");
     until_outpost(&mut t);
     assert_eq!(check(&t), vec![TileProblem::Structure], "the Outpost");
+}
+
+/// `factions/gdo/units/prospector.md > Deploy into Outpost (ability)`: ordered with the ghost unturned, the unit
+/// arrives, turns in place till its front faces east, the Outpost's Side B, and only then takes its first frame; the
+/// Outpost stands unturned, its Side B east. With the ghost turned 90° clockwise, it faces south before its first
+/// frame, and the Outpost stands turned so, its Side B south.
+#[test]
+fn it_faces_the_ghosts_side_b_before_its_first_frame_and_the_outpost_stands_so() {
+    for (rotation, facing, side) in [(Rotation::R0, 0.0, 1), (Rotation::R90, FRAC_PI_2, 2)] {
+        let orientation = BuildingOrientation { rotation, ..UNTURNED };
+        let mut t = game(&[]);
+        let deploy = OrderKind::VehicleDeployAt {
+            into: ObjectKind::Outpost,
+            origin: ORIGIN,
+            orientation,
+        };
+        assert_eq!(gate(&t, &[UNIT], deploy, false), Ok(()));
+        order(&mut t, &[UNIT], deploy, false);
+        assert!(until_deploying(&mut t), "{rotation:?}: it reached the site");
+        until_first_frame(&mut t);
+        let o = t.sim().object(UNIT).unwrap();
+        assert_eq!(
+            (o.kind, o.facing),
+            (ObjectKind::Prospector, facing),
+            "{rotation:?}: facing Side B"
+        );
+        until_outpost(&mut t);
+        let placement = t.sim().object(UNIT).unwrap().placement.expect("placed");
+        assert_eq!((placement.origin, placement.orientation()), (ORIGIN, orientation));
+        let sides = crate::sides::sides(ObjectKind::Outpost, placement.orientation()).expect("lettered");
+        assert_eq!(
+            sides[side],
+            SideLetter::B,
+            "{rotation:?}: Side B {:?}",
+            crate::sides::DIRECTIONS[side]
+        );
+    }
+}
+
+/// The turn takes ⌈angle ÷ SpinRate⌉ ticks at the Prospector's SpinRate at rest, about 135° a second
+/// (`MovementAttrs::spin_rate`): standing on its site facing west, ordered with the ghost unturned, it turns 180° in
+/// 43 ticks, standing, none of its frames taken, its first frame in the tick after; it is the Outpost its frames
+/// later. Facing east already, it takes its first frame in the tick after its deploy starts.
+#[test]
+fn a_half_turn_on_its_site_takes_43_ticks_before_its_first_frame() {
+    assert_eq!(turn_east(PI), 43, "180° at {}° a tick", spin().to_degrees());
+    let centre = vehicle_deploy::site(ObjectKind::Outpost, ORIGIN, UNTURNED).center();
+    for (facing, turn) in [(PI, 43), (0.0, 0)] {
+        let mut t = game_at(centre, &[]);
+        // Turned outside the rules, and the invariants started again from there.
+        t.face(1, facing).check_invariants(true);
+        order(&mut t, &[UNIT], DEPLOY, false);
+        assert!(until_deploying(&mut t), "it deploys where it stands");
+        let started = t.sim().tick();
+        until_first_frame(&mut t);
+        assert_eq!(
+            t.sim().tick() - started,
+            turn + 1,
+            "facing {facing}: its turn, then its first frame"
+        );
+        assert_eq!(t.pos(1), centre, "it turned in place");
+        assert_eq!(until_outpost(&mut t), FRAMES - 1, "its other frames");
+    }
 }

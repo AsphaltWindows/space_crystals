@@ -367,7 +367,14 @@ impl Sim {
                 (_, Some(ticket)) if !tickets.contains(&ticket) => tickets.push(ticket),
                 (_, Some(_)) => {}
                 (OrderKind::Deploy { origin }, None) => self.arrive(worker, origin),
-                (OrderKind::VehicleDeployAt { into, origin }, None) => self.arrive_to_deploy(worker, into, origin),
+                (
+                    OrderKind::VehicleDeployAt {
+                        into,
+                        origin,
+                        orientation,
+                    },
+                    None,
+                ) => self.arrive_to_deploy(worker, (into, origin, orientation)),
                 (
                     OrderKind::Build {
                         kind,

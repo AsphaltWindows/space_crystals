@@ -38,6 +38,7 @@ pub(crate) fn gdo_outpost() -> Game {
     let deploy = OrderKind::VehicleDeployAt {
         into: ObjectKind::Outpost,
         origin: SITE,
+        orientation: Default::default(),
     };
     let place = ConstructionCommand::Place {
         origin: GENERATOR_AT,

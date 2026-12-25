@@ -23,7 +23,8 @@ pub(crate) const OUTPOST: ObjectDef = ObjectDef {
     // Elevation > Structures only on flat terrain`).
     needs_flat_ground: true,
     structure: Some(StructureDef {
-        symmetry: SymmetryType::AAAA,
+        // Its Side B is the one a deploying Prospector faces (`crate::vehicle_deploy::facing`).
+        symmetry: SymmetryType::ABAC,
         build_radius_extension: 6,
         power: -10,
         // `factions/gdo/structures/README.md > GDOBuildArea`.
@@ -47,7 +48,7 @@ mod tests {
         let structure = super::super::assert_stat_block(
             ObjectKind::Outpost,
             (3, 3),
-            SymmetryType::AAAA,
+            SymmetryType::ABAC,
             600.0,
             2.0,
             6.0,

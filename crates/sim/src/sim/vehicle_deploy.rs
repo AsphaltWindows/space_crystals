@@ -6,6 +6,7 @@
 
 use super::Sim;
 use super::gate::Reject;
+use crate::augmentation::Research;
 use crate::defs::{Domain, ObjectKind};
 use crate::deploy::on_site;
 use crate::events::SimEvent;
@@ -26,18 +27,20 @@ impl Sim {
     pub(super) fn step_vehicle_deploys(&mut self, first_new: ObjectId) {
         // A Burrow or a Surface waits for its check before its first frame (`crate::underground`, their checks).
         let mut digging = Vec::new();
+        let research = Research::new(&self.players);
         let mut done: Vec<(ObjectId, (ObjectKind, Option<Placement>))> = (self.objects.range_mut(..first_new))
             .filter_map(|(&id, o)| {
                 if let Some(into) = underground::dig_to_start(o) {
                     digging.push((id, into));
                     return None;
                 }
-                vehicle_deploy::step(o).map(|done| (id, done))
+                vehicle_deploy::step(o, research).map(|done| (id, done))
             })
             .collect();
         for (id, into) in digging {
             if self.dig_starts(id, into)
-                && let Some(finished) = self.objects.get_mut(&id).and_then(vehicle_deploy::step)
+                && let Some(finished) =
+                    (self.objects.get_mut(&id)).and_then(|o| vehicle_deploy::step(o, Research::new(&self.players)))
             {
                 done.push((id, finished));
             }
@@ -59,8 +62,7 @@ impl Sim {
     pub(crate) fn check_deploy_at(
         &self,
         units: Vec<ObjectId>,
-        into: ObjectKind,
-        origin: TilePos,
+        (into, origin, orientation): (ObjectKind, TilePos, BuildingOrientation),
         queued: bool,
     ) -> Result<Vec<ObjectId>, Reject> {
         let deployers: Vec<ObjectId> = (units.into_iter())
@@ -71,28 +73,31 @@ impl Sim {
             [unit] => unit,
             _ => return Err(Reject::SeveralConstructors),
         };
-        let check = (self.vehicle_deploy_check(unit, into, origin, queued)).ok_or(Reject::NoWorkers)?;
+        let check = (self.vehicle_deploy_check(unit, into, (origin, orientation), queued)).ok_or(Reject::NoWorkers)?;
         if let Some(problem) = check.first_problem() {
             return Err(Reject::Unplaceable(problem));
         }
         Ok(vec![unit])
     }
 
-    /// Unit `unit` is at the end of its walk to the site of its targeted deploy into an `into` at `origin`
-    /// (`core/entities.md > Placement Validation > Worker-Built Structures`: validated on arrival). If it overlaps the
-    /// footprint ([`on_site`]) and the site is valid on the truth (`Sim::arrival_check`, the unit itself left out),
-    /// its deploy starts where it stands: its order's state becomes a deploy's, none of its type's frames done
-    /// (`vehicle_deploy::begin`), and the site blocks from phase 5b on (`paths::blocking`). Otherwise the order fails
-    /// as a worker's Build does (`Sim::arrive_to_build`): it ends, the unit stops and idles, its queued orders going on
-    /// from the next tick, with a `SimEvent::BuildFailed` whose problems are the arrival check's, none if it stopped
-    /// short of the footprint.
-    pub(super) fn arrive_to_deploy(&mut self, unit: ObjectId, into: ObjectKind, origin: TilePos) {
+    /// Unit `unit` is at the end of its walk to the site of its targeted deploy into an `into` at `origin`, turned by
+    /// `orientation` (`core/entities.md > Placement Validation > Worker-Built Structures`: validated on arrival). If
+    /// it overlaps the footprint ([`on_site`]) and the site is valid on the truth (`Sim::arrival_check`, the unit
+    /// itself left out), its deploy starts where it stands: its order's state becomes a deploy's, none of its type's
+    /// frames done (`vehicle_deploy::begin`), and the site blocks from phase 5b on (`paths::blocking`). Otherwise the
+    /// order fails as a worker's Build does (`Sim::arrive_to_build`): it ends, the unit stops and idles, its queued
+    /// orders going on from the next tick, with a `SimEvent::BuildFailed` whose problems are the arrival check's, none
+    /// if it stopped short of the footprint.
+    pub(super) fn arrive_to_deploy(
+        &mut self,
+        unit: ObjectId,
+        (into, origin, orientation): (ObjectKind, TilePos, BuildingOrientation),
+    ) {
         let Some(o) = self.objects.get(&unit) else {
             return;
         };
-        let site = vehicle_deploy::site(into, origin);
+        let site = vehicle_deploy::site(into, origin, orientation);
         let reached = vehicle_deploy::deploys_at(o.kind, into) && on_site(o.kind, o.pos, &site);
-        let orientation = BuildingOrientation::default();
         let problems = match reached {
             true => self.arrival_check(Some(unit), into, origin, orientation),
             false => PlacementCheck::default(),

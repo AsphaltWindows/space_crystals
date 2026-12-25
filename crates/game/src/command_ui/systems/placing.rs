@@ -201,10 +201,18 @@ pub(in crate::command_ui) fn place_on_click(
                     control.update(|state| state.interface = InterfaceState::DefaultState);
                     continue;
                 };
-                let Some(check) = control.sim().vehicle_deploy_check(unit, into, origin, queue) else {
+                let orientation = placing.orientation;
+                let Some(check) = control
+                    .sim()
+                    .vehicle_deploy_check(unit, into, (origin, orientation), queue)
+                else {
                     continue;
                 };
-                let order = OrderKind::VehicleDeployAt { into, origin };
+                let order = OrderKind::VehicleDeployAt {
+                    into,
+                    origin,
+                    orientation,
+                };
                 if !check.is_valid() || !outbox.give(player, vec![unit], order, queue) {
                     let problem = check.first_problem();
                     invalid.write(InvalidPlacement { problem, tick });
