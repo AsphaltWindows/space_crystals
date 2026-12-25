@@ -329,6 +329,7 @@ pub(super) fn chase_check(
     if in_sight {
         mover.path.clear();
         mover.path.extend([pos, target]);
+        mover.plan.clear();
         mover.next = 1;
         mover.leg_start = pos;
         mover.rejoin = None;

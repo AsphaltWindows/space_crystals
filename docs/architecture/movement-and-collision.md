@@ -357,7 +357,9 @@ The design is `docs/movement.md > 6` (binding), and the code is
     **The corner choice** (`Tracked::corner_speed`): the speed it takes a turn at, timed analytically from the law for
     33 speeds from a stop to its top speed, the soonest whose tightest arc is clear of the nav grid's tiles
     (`Tracked::arc_fits`), else a stop and spin; for the turn now and, braking in time, for the corner at its steering
-    waypoint (`Tracked::ahead`). A turn cut short is made as far as a push clear frees it, as FixedTurnRadiusMovement's,
+    waypoint (`Tracked::ahead`) and, by its speed plan, for every corner after it (`Tracked::plan`, `Mover::plan`:
+    built with the path from its end backwards; `docs/movement.md > 6.12`). A turn cut short is made as far as a push
+    clear frees it, as FixedTurnRadiusMovement's,
     the push at most what the unit moves in the tick (`World::push_clear_turn`): a spin at rest sweeps its corners
     farther than the un-sticking creep's speed (`movement::creep_speed`), and turns by part of it; at rest it takes a
     glance off a unit as it is, and a cut spin's step with its part against its travel dropped (`movement::scraped`),

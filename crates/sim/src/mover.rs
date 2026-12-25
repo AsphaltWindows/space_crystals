@@ -381,6 +381,15 @@ pub struct Mover {
     /// `turn_end`; left out of files and of the hash while 0 (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "is_zero_speed")]
     pub turn_speed: f32,
+    /// The speed plan of a tracked unit's path (`movement::tracked::plan`; `systems/units.md >
+    /// SpeedTurnRadiusMovement`, Tracked pathfinding approach): for each waypoint of `path`, the most it may go as it
+    /// passes it, the lowest of its own corner's speed and what braking by Deceleration from there brings down to each
+    /// corner after it; its top speed where nothing slows it. Built from the waypoint it heads for on, with the path
+    /// and in step with each turn spliced into it; emptied with every other new path, detour, rejoin or repath, and
+    /// built again in its next step. Empty for every other model. Left out of files and of the hash while empty
+    /// (`mover/hash.rs`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub plan: Vec<f32>,
     /// `factions/syndicate/units/agent.md > Gathering > Gathering rules` (waiting at the hatch): this leg is exempt
     /// from MovingToLocation's rule that blocked near the goal counts as arrived: the unit doesn't count as `Arrived`
     /// (`movement::stuck`, rule 1) and keeps pressing toward the hatch, looking for other routes as any stuck unit
@@ -562,6 +571,7 @@ impl Default for Mover {
             turn_onto: false,
             creep_end: 0,
             turn_speed: 0.0,
+            plan: Vec::new(),
             presses_on: false,
             step_aside: None,
             orbit: None,
@@ -679,6 +689,7 @@ impl Mover {
         self.next = u16::from(path.len() > 1);
         self.leg_start = path.first().copied().unwrap_or(Vec2::ZERO);
         self.path = path;
+        self.plan.clear();
         self.rejoin = None;
         self.step_aside = None;
         self.detour_end = 0;
@@ -760,6 +771,7 @@ impl Mover {
         self.path.truncate(next);
         self.path.extend_from_slice(way);
         self.path.extend_from_slice(&route[beyond..]);
+        self.plan.clear();
         // Each point once: a route may hold one twice in a row (where a leg left earlier ends at the waypoint the path
         // goes on from).
         let mut left = route[left_from..beyond].to_vec();
@@ -852,6 +864,7 @@ impl Mover {
 
     fn clear_path(&mut self) {
         self.path.clear();
+        self.plan.clear();
         self.rejoin = None;
         self.next = 0;
         self.detour_end = 0;

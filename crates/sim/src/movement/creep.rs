@@ -243,6 +243,7 @@ pub(super) fn follow(
         mover.turn_end = (end + given) as u16;
         mover.next = end as u16;
         mover.creep_end = 0;
+        super::tracked::plan::spliced(model, world, mover, end, turn_end - end, given);
         mover.leg_start = pos;
         return false;
     }

@@ -9,6 +9,7 @@ use crate::defs::ObjectKind;
 use crate::map::Map;
 use crate::movement::MoveCounters;
 use crate::movement::space::Body;
+use crate::movement::tracked::Tracked;
 use crate::nav::{Nav, NavClass, NavRules};
 use crate::units::{per_sec, per_sec2};
 const MAX_REPATHS: u8 = crate::tuning::movement::BUILTIN.max_repaths;
@@ -767,4 +768,208 @@ fn a_hand_of_heaven_braking_on_the_arc_of_its_turn_turns_along_it_as_it_brakes()
         turned += usize::from(facing != heading);
     }
     panic!("it came to rest braking within {TICKS} ticks: {mover:?}");
+}
+
+/// The Artillery Rig's movement numbers (`factions/gdo/units/artillery_rig.md`): braking from its MaxSpeed of 4 su a
+/// tick by its Deceleration of 0.25 su a tick it covers 3.75 + 3.5 + … + 0.25 = 30 su.
+fn rig() -> MovementAttrs {
+    ObjectKind::ArtilleryRig.def().unit.as_ref().expect("a unit").movement
+}
+
+/// A unit that moves by `movement`, handed `path` at rest on its start, facing along its first leg, on open ground:
+/// where it is and its speed (the length of its move) after each tick, until it arrives.
+fn drives_path(movement: &MovementAttrs, path: &[Vec2]) -> Vec<(Vec2, f32)> {
+    const TICKS: Tick = 2000;
+    let map = Map::from_ascii(&vec![".".repeat(40); 16].join("\n")).unwrap();
+    let nav = Nav::build(&map, &[], &[(NavClass::Ground, 1)], NavRules::default());
+    let grid = nav.grid(NavClass::Ground, 1).unwrap();
+    let end = *path.last().expect("a path");
+    let mut mover = Mover::default();
+    mover.go_to(MoveGoal::Point(end), None, 1);
+    mover.follow(path.to_vec(), end, 0);
+    let (mut pos, mut facing) = (path[0], math::vector_angle(path[1] - path[0]));
+    let mut counters = MoveCounters::default();
+    let mut ticks = Vec::new();
+    for tick in 1..=TICKS {
+        let from = pos;
+        let failed = unit_tick(movement, grid, &mut counters, &mut pos, &mut facing, &mut mover, tick);
+        assert!(!failed, "tick {tick}: {mover:?}");
+        ticks.push((pos, pos.distance(from)));
+        if mover.status == MoveStatus::Arrived {
+            return ticks;
+        }
+    }
+    panic!("it arrived within {TICKS} ticks: {mover:?}");
+}
+
+/// The corner choice from its top speed of a unit that moves by `movement` on open ground at `path[k]`, for the turn
+/// there from the leg in onto the leg out (`Tracked::corner_speed`).
+fn corner_choice(movement: &MovementAttrs, path: &[Vec2], k: usize) -> f32 {
+    let map = Map::from_ascii(&vec![".".repeat(40); 16].join("\n")).unwrap();
+    let nav = Nav::build(&map, &[], &[(NavClass::Ground, 1)], NavRules::default());
+    let tracked = Tracked::of(movement, &Mover::default()).expect("a SpeedTurnRadiusMovement unit");
+    let (into, out) = (path[k] - path[k - 1], path[k + 1] - path[k]);
+    let travel = into.normalize();
+    let turn = math::wrap_angle(math::vector_angle(out) - math::vector_angle(travel));
+    let bodies = [Body {
+        id: ObjectId(1),
+        owner: None,
+        pos: path[k],
+        half: Vec2::splat(12.0),
+        oriented: None,
+        velocity: Vec2::ZERO,
+        heading: travel,
+        stationary: false,
+        progress: None,
+        arrived_with: None,
+        yields: false,
+        gathers: false,
+        leads: true,
+        leg_began: None,
+        moved: 0,
+        crushes: false,
+        crushable: false,
+    }];
+    let world = World {
+        grid: nav.grid(NavClass::Ground, 1),
+        layer: None,
+        bodies: &bodies,
+        me: 0,
+        contact: crate::defs::ContactStep::Sideways,
+        door: None,
+        lanes: &mut Vec::new(),
+        counters: &mut MoveCounters::default(),
+        mine: bodies[0],
+    };
+    let top = movement.max_speed();
+    tracked.corner_speed(&world, path[k], math::vector_angle(travel), travel, turn, top)
+}
+
+/// The speed of the tick in which a unit that drove `ticks` came nearest `point`, and that tick's index.
+fn nearest(ticks: &[(Vec2, f32)], point: Vec2) -> (usize, f32) {
+    let (at, &(_, speed)) = (ticks.iter().enumerate())
+        .min_by(|a, b| a.1.0.distance(point).total_cmp(&b.1.0.distance(point)))
+        .expect("a tick");
+    (at, speed)
+}
+
+/// The speed of the move that first brought a unit that drove `ticks` with the step `step` within that step and
+/// `Movement::tracked_miss_su` of the corner `corner`, where it passes it and begins its turn there
+/// (`super::turns::due`): the speed it takes the corner at.
+fn at_corner(ticks: &[(Vec2, f32)], corner: Vec2, step: f32) -> f32 {
+    let reach = step + crate::ruleset::rules().tuning.movement.tracked_miss_su;
+    let &(_, speed) = (ticks.iter())
+        .find(|&&(pos, _)| pos.distance(corner) <= reach)
+        .expect("it came to the corner");
+    speed
+}
+
+/// The unit vector at `degrees` clockwise on screen from east.
+fn heading(degrees: f32) -> Vec2 {
+    math::facing_vector(degrees.to_radians())
+}
+
+/// Two corners closer together than the Rig's braking distance from full speed: up a leg 10 tiles east at full
+/// speed, a slight turn of 4° to the right, and 20 su on a sharp turn of 120°. It takes both at no more than each
+/// corner's speed (the corner choice from its top speed, `Tracked::corner_speed`), the sharp one within a tick's
+/// Deceleration of it, its last braking move before it passes the corner (`Tracked::ahead`): it brakes for the sharp
+/// turn before the slight one, in time (`Tracked::plan`), and passes the slight one at 3.64 su a tick, the sharp one
+/// at 1.89. Braking for each corner only once it heads for it, it would pass the slight turn at its corner choice,
+/// 3.875, and come to the sharp one at 2.375.
+#[test]
+fn a_rig_takes_two_corners_closer_than_its_braking_distance_at_each_corner_s_speed() {
+    let movement = rig();
+    let MovementAttrs::SpeedTurnRadius {
+        deceleration: Some(decel),
+        ..
+    } = movement
+    else {
+        panic!("the Rig drives by its SpeedTurnRadiusMovement");
+    };
+    let start = Vec2::new(3.5, 4.5) * SU_PER_GU;
+    let slight = start + Vec2::X * 10.0 * SU_PER_GU;
+    let sharp = slight + heading(4.0) * 20.0;
+    let path = [start, slight, sharp, sharp + heading(124.0) * 6.0 * SU_PER_GU];
+    let (c_slight, c_sharp) = (corner_choice(&movement, &path, 1), corner_choice(&movement, &path, 2));
+    let ticks = drives_path(&movement, &path);
+    let top = ticks.iter().map(|&(_, speed)| speed).fold(0.0, f32::max);
+    let step = movement.max_speed();
+    let (at_slight, at_sharp) = (at_corner(&ticks, slight, step), at_corner(&ticks, sharp, step));
+    println!("top {top}; the slight turn at {at_slight} (corner {c_slight}), the sharp at {at_sharp} ({c_sharp})");
+    assert!((top - step).abs() < 1e-3, "it was at full speed: {top}");
+    assert!(
+        at_slight < c_slight,
+        "the slight turn at {at_slight}, its speed {c_slight}"
+    );
+    assert!(
+        at_sharp <= c_sharp + decel,
+        "the sharp turn at {at_sharp}, its speed {c_sharp}"
+    );
+}
+
+/// Out of a corner it speeds up at its Acceleration, as far as the next corner's cap allows: the Rig round a turn of
+/// 135° and 100 su on round another of 120°. Off the first turn's arc, at 1.5 su a tick, its speed rises by
+/// Acceleration a tick to a peak short of its top speed, 3.42, where braking by Deceleration brings it to the second
+/// turn's speed by the time it gets there, and from there it brakes, by no more than Deceleration a tick
+/// (`Tracked::plan`).
+#[test]
+fn out_of_a_corner_a_rig_speeds_up_at_its_acceleration_as_far_as_the_next_corner_s_cap_allows() {
+    let movement = rig();
+    let MovementAttrs::SpeedTurnRadius {
+        acceleration: Some(accel),
+        deceleration: Some(decel),
+        ..
+    } = movement
+    else {
+        panic!("the Rig drives by its SpeedTurnRadiusMovement");
+    };
+    let start = Vec2::new(3.5, 6.5) * SU_PER_GU;
+    let first = start + Vec2::X * 10.0 * SU_PER_GU;
+    let second = first + heading(135.0) * 100.0;
+    let path = [start, first, second, second + heading(255.0) * 5.0 * SU_PER_GU];
+    let ticks = drives_path(&movement, &path);
+    let ((from, _), (to, _)) = (nearest(&ticks, first), nearest(&ticks, second));
+    let speeds: Vec<f32> = ticks[from..=to].iter().map(|&(_, speed)| speed).collect();
+    println!("from the first turn to the second: {speeds:?}");
+    // On the first turn's arc it keeps the arc's speed (`Tracked::keeps`), then it speeds up.
+    let rise = (1..speeds.len())
+        .find(|&k| speeds[k] - speeds[k - 1] > accel * 0.5)
+        .expect("it sped up");
+    assert!(
+        speeds[..rise].iter().all(|&speed| (speed - speeds[0]).abs() < 1e-3),
+        "{speeds:?}"
+    );
+    let peak = (rise..speeds.len())
+        .max_by(|&a, &b| speeds[a].total_cmp(&speeds[b]))
+        .unwrap();
+    for k in rise..=peak {
+        let gain = speeds[k] - speeds[k - 1];
+        assert!(
+            (gain - accel).abs() < 1e-3,
+            "tick {k} after the first turn: it gained {gain}"
+        );
+    }
+    for k in peak + 1..speeds.len() {
+        let loss = speeds[k - 1] - speeds[k];
+        assert!(
+            (0.0..=decel + 1e-3).contains(&loss),
+            "tick {k} after the first turn: it lost {loss}"
+        );
+    }
+    assert!(speeds[peak] < movement.max_speed(), "its peak {}", speeds[peak]);
+}
+
+/// A path with one corner is driven as the corner ahead alone drives it (`Tracked::plan`: nothing after its one
+/// corner slows it): the Rig 10 tiles east at full speed, round a right angle, 6 tiles south to its goal. Pinned, as
+/// it drives it braking for its one corner alone: it arrives in tick 323, at 2.375 su a tick nearest the corner.
+#[test]
+fn a_rig_drives_a_path_with_one_corner_as_the_corner_ahead_alone_drives_it() {
+    let movement = rig();
+    let start = Vec2::new(3.5, 3.5) * SU_PER_GU;
+    let corner = start + Vec2::X * 10.0 * SU_PER_GU;
+    let path = [start, corner, corner + Vec2::Y * 6.0 * SU_PER_GU];
+    let ticks = drives_path(&movement, &path);
+    let (_, at_corner) = nearest(&ticks, corner);
+    println!("arrived in tick {}, at the corner {at_corner}", ticks.len());
+    assert_eq!((ticks.len(), at_corner), (323, 2.3750045));
 }

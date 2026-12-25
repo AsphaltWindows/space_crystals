@@ -430,6 +430,15 @@ fn follow(
     // `Tracked::keeps`). For its goal, no faster than leaves the goal outside its turning circle: it turns to a goal
     // it would circle, on the spot if need be (`Tracked::reaching`). Not the end of a way or of a leg driven through,
     // which it passes.
+    // Its speed plan, built with its path (`Tracked::plan`), and no faster than that lets it go for the corners after
+    // its steering waypoint (`Tracked::planned`).
+    let planned = match model {
+        Some(Model::Tracked(tracked)) => {
+            tracked.plan(world, mover);
+            tracked.planned(*pos, mover, step)
+        }
+        _ => f32::INFINITY,
+    };
     let ahead = match model {
         Some(Model::Tracked(tracked)) if usize::from(mover.next) < usize::from(mover.turn_end) => {
             let after = mover.path[usize::from(mover.turn_end)];
@@ -441,7 +450,8 @@ fn follow(
         }
         Some(Model::Tracked(tracked)) if !mover.way && !mover.through => tracked.reaching(*facing, target - *pos),
         _ => f32::INFINITY,
-    };
+    }
+    .min(planned);
     // It spins in place this tick: it stands to turn.
     let mut spinning = false;
     let d = if dist > reach || (mover.through && dist > 0.0) {
@@ -663,6 +673,7 @@ fn follow(
                     && chased.shape.nearest_point(*pos) != *pos =>
             {
                 mover.path.push(chased.shape.nearest_point(*pos));
+                mover.plan.clear();
                 mover.next += 1;
             }
             _ => mover.finish(MoveStatus::Arrived),

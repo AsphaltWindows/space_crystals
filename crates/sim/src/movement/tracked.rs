@@ -45,6 +45,9 @@
 //! the one whose arc is clear on the nav grid and whose turn ends soonest; for the turn now, onto the step it takes,
 //! and for the corner ahead, at its steering waypoint.
 //!
+//! **The speed plan** ([`plan`], `Mover::plan`): one pass along the whole path, from its end backwards, so that it
+//! brakes in time for every corner after its steering waypoint too, built with the path and never per tick.
+//!
 //! **Without a goal** ([`Tracked::coast`]) a unit that still has momentum brakes to rest along its facing.
 //!
 //! Float rules (`docs/movement.md > 7`): `+ − × ÷` and `sqrt` only, but for the angles, their sines and cosines and
@@ -494,5 +497,6 @@ impl Tracked {
 }
 
 mod corner;
+pub(super) mod plan;
 #[cfg(test)]
 mod tests;

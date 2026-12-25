@@ -169,22 +169,30 @@ impl Tracked {
     /// (else, braking to a spin, it would close in by ever shorter moves, the last lost to rounding, and never get
     /// there).
     pub(in crate::movement) fn ahead(&self, world: &World, pos: Vec2, corner: Vec2, beyond: Vec2, step: f32) -> f32 {
-        let tuning = &rules().tuning.movement;
         let to = corner - pos;
-        let dist = to.length();
-        let room = dist - step;
-        let out = beyond - corner;
-        if room < tuning.tracked_miss_su || self.approach(room) >= self.top || out == Vec2::ZERO {
+        let room = to.length() - step;
+        if room < rules().tuning.movement.tracked_miss_su || self.approach(room) >= self.top {
             return f32::INFINITY;
         }
-        let travel = to / dist;
+        self.corner_at(world, corner, to, beyond - corner)
+            .map_or(f32::INFINITY, |corner_speed| self.brake_to(room, corner_speed))
+    }
+
+    /// The corner choice from the top speed at `corner`, for the turn from the way `into` there onto the way `out` on
+    /// from it (`Tracked::ahead`, `super::plan`); `None` for a turn it wouldn't slow for, whose leg on passes within
+    /// `Movement::tracked_miss_su` of the way it comes.
+    pub(super) fn corner_at(&self, world: &World, corner: Vec2, into: Vec2, out: Vec2) -> Option<f32> {
+        let tuning = &rules().tuning.movement;
+        if into == Vec2::ZERO || out == Vec2::ZERO {
+            return None;
+        }
+        let travel = into / into.length();
         let turn = math::wrap_angle(math::vector_angle(out) - math::vector_angle(travel));
         if out.length() * math::sin(turn.abs().min(core::f32::consts::FRAC_PI_2)) < tuning.tracked_miss_su {
-            return f32::INFINITY;
+            return None;
         }
         let facing = math::vector_angle(if self.reverses { -travel } else { travel });
-        let corner_speed = self.corner_speed(world, corner, facing, travel, turn, self.top);
-        self.brake_to(room, corner_speed)
+        Some(self.corner_speed(world, corner, facing, travel, turn, self.top))
     }
 
     /// The highest speed for this tick's move from which braking by Deceleration every tick brings the unit to the

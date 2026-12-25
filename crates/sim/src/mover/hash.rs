@@ -119,6 +119,7 @@ impl StateHash for Mover {
             turn_onto,
             creep_end,
             turn_speed,
+            plan,
             presses_on,
             step_aside,
             orbit,
@@ -201,6 +202,11 @@ impl StateHash for Mover {
         if *turn_speed != 0.0 {
             h.tag(35);
             turn_speed.hash(h);
+        }
+        // Likewise only while a tracked unit has a speed plan of its path.
+        if !plan.is_empty() {
+            h.tag(36);
+            plan.hash(h);
         }
         // Likewise only on a leg that never counts as arrived short of its goal: an
         // Agent's leg back to a hatch.

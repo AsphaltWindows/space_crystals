@@ -1106,7 +1106,8 @@ stuck clock are the shared ones.
   step at full
   speed, 9 su, then 81.9 su of braking, which reaches `v² / (2 × Deceleration)` = 86.4 su), and lands exactly on the
   goal at rest. It
-  doesn't slow for corners.
+  doesn't slow for corners: its turning circle is MinimumTurnRadius at every speed, so slowing wouldn't tighten a
+  turn, and it has no speed plan (6.12).
 - **The forward loop**: a goal inside the circle the unit would turn on towards it is reached by
   driving straight on until it lies outside, then turning onto it at full lock (`Wheeled::steer`); a waypoint on the
   way, not the goal, that lies inside the circle is passed (the path goes on from there). A goal within the step that
@@ -1214,6 +1215,23 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
     braking distance it brakes to be at that corner's speed once it is within a step of the waypoint, where the
     follower passes it; within `Movement::tracked_miss_su` of that mark it counts as there (braking to a spin closes
     in by ever shorter moves, the last lost to rounding, and would never get there).
+  - **The speed plan** (the design's Tracked pathfinding approach; `movement/tracked/plan.rs`, `Mover::plan`): one
+    pass along the whole path, from its end backwards, so that it brakes in time for every corner, not only the
+    corner ahead. Each waypoint's cap is the lowest of its own corner's speed (the corner choice from the top speed,
+    as the corner ahead's; none for a turn's waypoints, on which it keeps the arc's speed, nor for the path's end,
+    which its goal's approach brakes for) and the speed from which braking by Deceleration over the leg on brings it
+    to the next waypoint's cap (`Tracked::brake_to`). Built with the path, from the waypoint the unit heads for on:
+    emptied with each new path, detour, rejoin or repath and built again in the unit's next step, the waypoints a
+    turn splices into the path taking their caps in its place (`plan::spliced`); never per tick. Each tick it goes no
+    faster than braking by Deceleration brings it to the cap of the waypoint after its steering waypoint once within
+    a step of that one (`Tracked::planned`), besides the corner ahead, its goal's approach and what Acceleration
+    reaches; so a path with one corner is driven as the corner ahead alone drives it. The Artillery Rig, up 10 tiles
+    at full speed into a turn of 4° 20 su short of one of 120°, passes the first at 3.64 su a tick and comes to the
+    second at 1.89, within a tick's Deceleration of its corner speed; braking for the corner ahead alone it would come
+    to it at 2.375 (`movement/follow/tests.rs`). Backing up, the plan is built at its reverse speeds, from its corner
+    choice backing up. A turn at the planned speed that can't head for the waypoint after it before it gets there (two
+    corners nearer than its turning circle at that speed) no braking mends: the unit overshoots it, braking or not.
+    In the hash and in files while not empty.
   - **Its goal** (`Tracked::reaching`; it may turn on the spot: `systems/combat.md >
     LocomotionOrientationConstraints[SpeedTurnRadiusMovement]`): it drives at its goal no faster than leaves the goal
     outside its turning circle, so it turns onto the goal rather than circling it. A goal `θ` off the way it drives
@@ -1271,10 +1289,11 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
   (`UnitDef::can_reverse`), backing up at ReverseMaxSpeed and its one Acceleration, turning by the same law. A
   group's Reverse takes the magic box as a Move does: three abreast reversed to a point behind them back up
   keeping their row; reversed to a point inside their spread they converge (`tests/tracked/group_reverse.rs`). Its
-  path is planned for it backing up, as 6.11's: the arcs of its turns and its corner choice at its reverse speeds,
-  along the way it drives, behind it (`Tracked::arc`, `Tracked::corner_speed`, `Tracked::ahead`), and a creep of its
-  plan spins its back towards its way. From rest, where its corner choice backs as it turns rather than spinning
-  first, its turn gets the arc of that choice's speed, planned from where it stands, which it gathers on the arc's
+  path is planned for it backing up, as 6.11's: the arcs of its turns, its corner choice and its speed plan at its
+  reverse speeds, along the way it drives, behind it (`Tracked::arc`, `Tracked::corner_speed`, `Tracked::ahead`,
+  `Tracked::plan`), and a creep of its plan spins its back towards its way. From rest, where its corner choice backs
+  as it turns rather than spinning first, its turn gets the arc of that choice's speed, planned from where it stands,
+  which it gathers on the arc's
   waypoints (`Mover::turn_speed`, `Tracked::keeps`), passing each within two steps at that speed and steering past
   none, the last too (`paths::checks`): a Demolisher backing from rest onto a leg square to its way drives it with no
   rejoin, where unplanned it would stray some 13 su off the leg. The Artillery Rig, whose reverse

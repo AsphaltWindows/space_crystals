@@ -366,6 +366,7 @@ pub(super) fn begin(
     mover.turn_onto = false;
     mover.turn_speed = gathers;
     mover.leg_start = pos;
+    super::tracked::plan::spliced(model, world, mover, next, passed, given);
     if reached {
         mover.rejoin = None;
     }
@@ -437,6 +438,7 @@ pub(super) fn first(
     mover.creep_end = if creep > 0 { (next + creep) as u16 } else { 0 };
     mover.turn_onto = true;
     mover.turn_speed = gathers;
+    super::tracked::plan::spliced(model, world, mover, next, 0, added);
     Tried::Given
 }
 
