@@ -27,6 +27,7 @@
 - **One blight timer per object**: everything it picks up, from any patch, **adds** to its timer.
 - **Constant damage** while the timer runs (parameter: damage per second), however much toxin it carries: more toxin means **longer**, not faster.
 - The timer counts down in real time; at 0 the object is clean.
+- **Ticks** (user, 2026-12-25; option A): where the damage comes in ticks (e.g. the Blight Payload's 3 HP every 0.75 s), a timer that ends between ticks deals a **partial last tick** in proportion to the time left (e.g. 0.2 s left of a 0.75 s tick of 3 HP: 0.8 HP). So the damage is **exactly proportional to the Blight picked up** (damage per second × seconds carried). The first tick falls one tick after the timer starts (designer reading); Blight picked up meanwhile only lengthens the timer.
 - **Damage is applied directly to HP**: small steady ticks that **ignore armour** (designer reading: armour would cancel them, systems/combat.md > MinimumDamage) and **bypass Shields** (user, 2026-12-14: "it should bypass Colonist shields"; an exception to systems/combat.md > Shields taking damage first): a Colonists object's Shields are untouched while its HP drops.
 - **Stasis** (systems/mechanics/stasis.md): the timer and the damage pause; an object in stasis picks nothing up.
 - Objects carried inside a carrier, building or the Tunnel Network are not on the map: they pick nothing up; their own timer keeps running (designer reading).
