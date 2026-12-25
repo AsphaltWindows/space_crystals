@@ -3542,3 +3542,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T19:20Z — Lancer PointArmor 1 → 0 (user; the 1 was an undeliberated placeholder) (1116). Corrected: Last Resort doesn't kill a Lancer (≤ ~77 of 250).
 - 2026-12-25T19:25Z — Raptor PointArmor 1 → 0 (user); no light vehicle has armour (1117).
 - 2026-12-25T19:40Z — Demolisher beam: hit every 0.75 s, start 2, +2/hit, upgrades +2 (user); phases designer split; cap to confirm (1118).
+- 2026-12-25T19:50Z — Demolisher ramp no cap (user) (1119).
