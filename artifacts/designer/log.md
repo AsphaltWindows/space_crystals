@@ -3494,3 +3494,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T08:55Z — Transport treads 28 → 32 (user), TW 56, spin ~123°/s (1068).
 - 2026-12-25T09:00Z — Transport accel 128 (1.5 s), decel 384 (0.5 s) (user); reverse 192 above ground (treaded default) (1069).
 - 2026-12-25T09:10Z — Transport underground MaxSpeed 160 (user; was 56); undrillable tiles (Mountain, Water) block it underground (user) (1070). Asked: underground handling same as surface?
+- 2026-12-25T09:15Z — Transport underground handling: same law F and rates (user A): 1.25 s / 0.42 s, spin ~102°/s at 160 (1071).
