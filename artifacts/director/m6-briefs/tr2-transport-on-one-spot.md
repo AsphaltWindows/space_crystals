@@ -16,8 +16,8 @@ Second item, a defect TR1 left in the client. The outline of the spot a surfacin
 
 ## Your first command
 Your worktree starts at origin/master, and its root is the directory your shell starts in (`pwd`). Seed your build cache, then run the Transport's burrowing and surfacing tests as they are, in the background:
-`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a4c8639ba7443c90b/target target && bash /tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/tools/lane.sh sh -c 'cargo test --workspace --lib -- vehicle_deploy underground burrowing 2>&1; cargo test --workspace --test sim_syndicate -- transport 2>&1' | grep -E '^error|FAILED|panicked|^test result' > target/tr2_base.txt`
-(If the Transport's tests aren't in `sim_syndicate`, find their program with `grep -ln 'mod transport' crates/sim/tests/sim_*.rs`.)
+`cp -a --reflink=always /home/iv/dev/space_crystals/.claude/worktrees/agent-a4c8639ba7443c90b/target target && bash /tmp/claude-1000/-home-iv-dev-space-crystals/0fe17aed-7223-49e6-819d-e4ea988641e6/scratchpad/tools/lane.sh sh -c 'cargo test --workspace --lib -- vehicle_deploy underground burrowing 2>&1; cargo test --workspace --test sim_air -- transport:: 2>&1' | grep -E '^error|FAILED|panicked|^test result' > target/tr2_base.txt`
+(`crates/sim/tests/transport/` is `sim_air`'s `transport` module.)
 
 ## The map
 - `crates/sim` has `autotests = false`: its test programs are the `[[test]]` entries of `crates/sim/Cargo.toml`.
