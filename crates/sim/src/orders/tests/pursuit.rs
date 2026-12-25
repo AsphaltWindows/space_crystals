@@ -100,13 +100,22 @@ fn chase(chaser: ObjectKind, centres: f32, flee: bool) -> TestSim {
 
 /// [`chase`], the prey ordered at tick 2 to drive to `to`.
 fn chase_to(chaser: ObjectKind, centres: f32, to: Option<Vec2>) -> TestSim {
+    chase_seen(chaser, centres, to.map(|to| (2, to)), &[])
+}
+
+/// [`chase`], with `flight` the prey ordered at its tick to drive to its point, a Seeker of player 1 standing at each
+/// of `spotters` from tick 1, its sight over the prey's way.
+fn chase_seen(chaser: ObjectKind, centres: f32, flight: Option<(u32, Vec2)>, spotters: &[Vec2]) -> TestSim {
     let mut t = ScenarioBuilder::new(&open()).start();
     t.without_auto_targeting()
         .spawn_unit_at(1, chaser, P1, START)
         .spawn_unit_at(1, ObjectKind::Seeker, P2, START + Vec2::new(centres, 0.0))
         .order_at(2, P1, &[CHASER], OrderKind::Attack(PREY), false);
-    if let Some(to) = to {
-        t.order_at(2, P2, &[PREY], OrderKind::Move(Target::Point(to)), false);
+    for &at in spotters {
+        t.spawn_unit_at(1, ObjectKind::Seeker, P1, at);
+    }
+    if let Some((at, to)) = flight {
+        t.order_at(at, P2, &[PREY], OrderKind::Move(Target::Point(to)), false);
     }
     t.run_until(2);
     t
@@ -142,13 +151,13 @@ fn standing_shots(chaser: ObjectKind, ticks: u32) -> usize {
 /// (a slow starter is still behind it as it comes into Range), it never stops, the prey stays in Range, and its turret
 /// fires as often as at a standing target.
 fn follows(chaser: ObjectKind) {
-    follows_from(chaser, beyond(chaser), None);
+    follows_from(chaser, beyond(chaser), 2, &[]);
 }
 
-/// [`follows`], the prey `centres` space units from `chaser`; with `spotter`, a Seeker of player 1 stands there from
-/// tick 3, its sight over the prey's way.
-fn follows_from(chaser: ObjectKind, centres: f32, spotter: Option<Vec2>) {
-    let mut t = caught_up(chaser, centres, spotter.as_slice());
+/// [`follows`], the prey `centres` space units from `chaser` and ordered off at tick `fled`, a Seeker of player 1
+/// standing at each of `spotters` from tick 1, its sight over the prey's way.
+fn follows_from(chaser: ObjectKind, centres: f32, fled: u32, spotters: &[Vec2]) {
+    let mut t = caught_up(chaser, centres, fled, spotters);
     let ticks = 200;
     let shots: usize = (0..ticks).map(|_| following(&mut t, chaser)).sum();
     let standing = standing_shots(chaser, ticks);
@@ -158,22 +167,26 @@ fn follows_from(chaser: ObjectKind, centres: f32, spotter: Option<Vec2>) {
     );
 }
 
-/// `chaser` after a prey fleeing at half its top speed from `centres` space units off, a Seeker of player 1 standing
-/// at each of `spotters` from tick 3, its sight over the prey's way: stepped until it has caught up, the prey in its
-/// Range and it as fast as the prey.
-fn caught_up(chaser: ObjectKind, centres: f32, spotters: &[Vec2]) -> TestSim {
-    let mut t = chase(chaser, centres, true);
-    for &at in spotters {
-        t.spawn_unit_at(3, ObjectKind::Seeker, P1, at);
-    }
+/// `chaser` after a prey fleeing at half its top speed from `centres` space units off, the prey ordered off at tick
+/// `fled` and a Seeker of player 1 standing at each of `spotters` from tick 1, its sight over the prey's way: stepped
+/// until it has caught up, the prey moving, in its Range, and it as fast as the prey.
+fn caught_up(chaser: ObjectKind, centres: f32, fled: u32, spotters: &[Vec2]) -> TestSim {
+    let far = Vec2::new(gu(62.0), START.y);
+    let mut t = chase_seen(chaser, centres, Some((fled, far)), spotters);
     loop {
         assert!(t.sim().tick() < 800, "{chaser:?} never caught up\n{}", t.ascii(None));
         let prey = t.pos(PREY.0);
         let (step, _) = tick(&mut t, half_speed_of(chaser));
-        if distance(t.sim()) <= range(chaser) && step >= t.pos(PREY.0).distance(prey) {
+        let went = t.pos(PREY.0).distance(prey);
+        if distance(t.sim()) <= range(chaser) && went > 0.0 && step >= went {
             return t;
         }
     }
+}
+
+/// Seekers of player 1 that keep a prey fleeing along x in their owner's sight for hundreds of ticks.
+fn spotters() -> [Vec2; 4] {
+    [700.0, 1300.0, 1900.0, 2500.0].map(|x| START + Vec2::new(x, 192.0))
 }
 
 /// A tick of `chaser` following the prey it has [`caught_up`] with: it doesn't stop, and the prey stays in its Range.
@@ -201,17 +214,18 @@ fn phase(t: &TestSim) -> Option<AttackPhase> {
 }
 
 /// The Hand of Heaven, with its narrow arc and long Aim, after a prey fleeing at half its top speed: it pursues
-/// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm`, step 4, Pursuit braking). It sees less far
-/// than it shoots: it starts with the prey in its Range and sight, beyond its MinRange, and stands while the prey stays
-/// well inside its Range; spotters keep the prey in its owner's sight. Once it has caught up it never stops, the prey
-/// staying in its Range; in more ticks than its whole attack sequence takes, its Aim runs to its end, never cut off,
-/// with the prey in its arc, and its launcher fires: rarely, its Aim and reload long, a rate the design accepts.
+/// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm`, step 4, Pursuit braking). Its thrust is weak
+/// beside its braking: a chase begun deep inside its Range, or caught up at its top speed, brakes it to a crawl from
+/// which the prey slips out of Range, the stop-start the design accepts well inside Range. So it sets off from rest a
+/// little beyond its Range after a standing prey, which flees as it comes into Range: it catches up near its Range at
+/// little more than the prey's speed. It sees less far than it shoots; spotters keep the prey in its owner's sight.
+/// Once it has caught up it never stops, the prey staying in its Range; in more ticks than its whole attack sequence
+/// takes, its Aim runs to its end, never cut off, with the prey in its arc, and its launcher fires: rarely, its Aim and
+/// reload long, a rate the design accepts.
 #[test]
-#[ignore = "Pursuit braking's margin, 2 ticks of top speed, lets a prey at half that speed slip out of Range"]
 fn the_hand_of_heaven_follows_a_fleeing_target_without_stopping() {
     let chaser = ObjectKind::HandOfHeaven;
-    let spotters = [START + Vec2::new(700.0, 192.0), START + Vec2::new(1300.0, 192.0)];
-    let mut t = caught_up(chaser, 400.0, &spotters);
+    let mut t = caught_up(chaser, beyond(chaser) - 12.0, 14, &spotters());
     let aiming = |t: &TestSim| matches!(phase(t), Some(AttackPhase::Aiming { .. }));
     let (mut aims, mut shots) = (0, 0);
     for _ in 0..400 {
@@ -251,14 +265,15 @@ fn a_hover_follows_a_fleeing_target_without_stopping() {
     follows(ObjectKind::Lancer);
 }
 
-/// The Demolisher, a TrackedVehicle, whose base turns in place: it pursues a target in its arc. It sees no
-/// farther than it shoots, from its centre: it starts with the prey in its Range and sight, and a spotter keeps the
-/// prey in its owner's sight as it follows near its Range.
+/// The Demolisher, a TrackedVehicle, whose base turns in place: it pursues a target in its arc. Its thrust is weak
+/// beside its braking, so its chase starts as the Hand of Heaven's does
+/// ([`the_hand_of_heaven_follows_a_fleeing_target_without_stopping`]): from rest, a little beyond its Range, the prey
+/// fleeing as it comes into Range. It sees no farther than it shoots, from its centre: spotters keep the prey in its
+/// owner's sight.
 #[test]
-#[ignore = "Pursuit braking's margin, 2 ticks of top speed, lets a prey at half that speed slip out of Range"]
 fn a_tracked_vehicle_follows_a_fleeing_target_without_stopping() {
     let chaser = ObjectKind::Demolisher;
-    follows_from(chaser, range(chaser) - 16.0, Some(START + Vec2::new(700.0, 192.0)));
+    follows_from(chaser, beyond(chaser) - 4.0, 23, &spotters());
 }
 
 /// An Assault Bike braked by its behaviour on the arc of its turn, its `Mover::brake` set before each tick as

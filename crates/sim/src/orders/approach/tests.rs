@@ -619,15 +619,14 @@ fn a_target_standing_still_gets_the_same_plan_as_without_its_velocity() {
 }
 
 /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, turning in place part of the same
-/// reckoning: a Hand of Heaven driving at its top speed after a target going on ahead of it and away, inside its
-/// Range less Pursuit braking's margin by what the target goes on in 4 ticks and 4° out of its arc (a point, for
-/// exact numbers), would lose Range while it stopped to turn there, so it drives nearer first: from where its plan
-/// ends, the target is in Range and arc when the turn there ends. At rest it turns where it stands, the turn alone its
-/// price, in whole ticks. A wall halfway across its line to the target walls off a chase
+/// reckoning: a Hand of Heaven driving at its top speed after a target going on ahead of it and away, faster than its
+/// stop carries it on, inside its Range less Pursuit braking's margin by what the target goes on in 4 ticks and 4° out
+/// of its arc (a point, for exact numbers), would lose Range while it stopped to turn there, so it drives nearer
+/// first: from where its plan ends, the target is in Range and arc when the turn there ends. At rest it turns where it
+/// stands, the turn alone its price, in whole ticks. A wall halfway across its line to the target walls off a chase
 /// (`a_unit_doesn_t_chase_a_target_across_a_wall`), sooner still: it drives on at its target, turning, and has it in
 /// Range and arc in a few ticks.
 #[test]
-#[ignore = "a scene for a slower Hand of Heaven: its stop carries it 72 su on, more than the target goes"]
 fn a_moving_unit_that_would_lose_range_while_it_stops_drives_nearer_first() {
     let map = map(64, 64, |x, y| x == 17 && (31..=33).contains(&y));
     let kind = ObjectKind::HandOfHeaven;
@@ -635,7 +634,7 @@ fn a_moving_unit_that_would_lose_range_while_it_stops_drives_nearer_first() {
     let (pos, facing) = (at(10, 30), 0.0);
     let ground = |at: Vec2| Elevation::ground(&map, at);
     let off = turret.turn_angle / 2.0 + 4f32.to_radians();
-    let motion = Vec2::new(crate::units::per_sec(56.0), 0.0);
+    let motion = Vec2::new(crate::units::per_sec(128.0), 0.0);
     let at_rest = base(kind, pos, facing);
     let distance = max_range(&attack, ground(pos), ground(pos)) - at_rest.margin - 4.0 * motion.x;
     let shape = Shape::point(pos + Vec2::from_angle(off) * distance);
@@ -670,14 +669,14 @@ fn a_moving_unit_that_would_lose_range_while_it_stops_drives_nearer_first() {
 
 /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Moving targets together with Pursuit
 /// braking: a Hand of Heaven driving at its top speed, its target 4° out of its arc and going straight away from where
-/// its stop takes it (a point, for exact numbers: its bearing from there, and so the turn, stay as they are), within
-/// Range when the turn there would end but not within Range less Pursuit braking's margin, doesn't stop for it: it
+/// its stop takes it (a point, for exact numbers: its bearing from there, and so the turn, stay as they are), fast
+/// enough to be in Range from where the unit is, as turning where it stands requires, within Range when the turn
+/// there would end but not within Range less Pursuit braking's margin, doesn't stop for it: it
 /// drives on to a tile from which the target is within Range less the margin and in its arc when the turn there ends.
 /// With no margin it would stop and turn where its stop takes it. A wall halfway across its line to the target walls
 /// off a chase (`a_unit_doesn_t_chase_a_target_across_a_wall`), sooner than either: it drives on at its target,
 /// turning, and has it in Range and arc in a few ticks.
 #[test]
-#[ignore = "a scene for a slower Hand of Heaven: its stop's 72 su leave the target beyond Range from where it is"]
 fn a_moving_unit_doesn_t_stop_for_a_target_moving_away_beyond_range_less_the_margin_at_its_turn_s_end() {
     let map = map(64, 64, |x, y| x == 17 && (31..=33).contains(&y));
     let kind = ObjectKind::HandOfHeaven;
@@ -700,7 +699,7 @@ fn a_moving_unit_doesn_t_stop_for_a_target_moving_away_beyond_range_less_the_mar
     assert!(moving.margin > 0.0, "{moving:?}");
     let rest = pos + stopping.drift;
     let off = turret.turn_angle / 2.0 + 4f32.to_radians();
-    let motion = Vec2::from_angle(off) * crate::units::per_sec(56.0);
+    let motion = Vec2::from_angle(off) * crate::units::per_sec(128.0);
     // Its stop, then its turn, in whole ticks.
     let turned = stopping.ticks as f32 + (4f32.to_radians() / movement::turn_rate(&moving.moves_by)).ceil();
     let range = max_range(&attack, ground(rest), ground(rest));
@@ -754,11 +753,12 @@ fn at_top_speed(kind: ObjectKind, second: Option<ObjectKind>) -> crate::testing:
 }
 
 /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, turning in place part of the same
-/// reckoning: a unit driving at its top speed, a target behind it on its left out of its arc, stops and turns where it
-/// stands, priced at the tick a scene first has its target in its Range and arc, to its rest, its stop and turn made as
-/// its way makes them (`engage::follow`: it halts, and asks for the turn each tick, `Unit::turn_hull`). A Hand of
-/// Heaven's stop ends with the tick it brakes to rest in, then it turns, in whole ticks: 11 ticks, priced and in the
-/// scene. A Lancer's is the two tests after it, one of them ignored.
+/// reckoning: a unit driving at its top speed, a target on its left out of its arc, `behind` degrees round from its
+/// facing, stops and turns where it stands, priced at the tick a scene first has its target in its Range and arc, to
+/// its rest, its stop and turn made as its way makes them (`engage::follow`: it halts, and asks for the turn each tick,
+/// `Unit::turn_hull`). A Hand of Heaven's, its target 70° round (from 80° its plan drives to a tile instead), stop ends
+/// with the tick it brakes to rest in, the 24th, then it turns, in whole ticks: 31 ticks, priced and in the scene. A
+/// Lancer's, its target behind it, 120° round, is the two tests after it, one of them ignored.
 fn stop_and_turn(kind: ObjectKind, behind: f32, scene: bool) {
     use crate::ids::{ObjectId, PlayerId};
     use crate::orders::OrderKind;
@@ -827,9 +827,8 @@ fn stop_and_turn(kind: ObjectKind, behind: f32, scene: bool) {
 }
 
 #[test]
-#[ignore = "a scene for a slower Hand of Heaven: its 24-tick stop and its turn take longer than a tile ahead"]
 fn a_hand_of_heaven_s_stop_and_turn_are_priced_at_the_tick_a_scene_first_has_its_target_in_range_and_arc() {
-    stop_and_turn(ObjectKind::HandOfHeaven, 120.0, true);
+    stop_and_turn(ObjectKind::HandOfHeaven, 70.0, true);
 }
 
 /// A Lancer at its top speed, its target 120° round: its hull turns as it slides, and it fires before it stands, priced
@@ -1325,14 +1324,14 @@ fn a_unit_that_turns_in_place_keeps_the_way_it_is_on_priced_as_the_mover_drives_
 /// `systems/controls/command_behaviors.md > AttackingLocation > Algorithm`, the approach to a firing position: a Hand
 /// of Heaven at rest in the open, the location it is ordered to attack straight ahead beyond its Range, chases it, its
 /// move to the location itself, as at a target standing still: driving at it, it has the location in Range sooner
-/// than on the way to the nearest tile in Range, which it brakes for.
+/// than at the nearest tile in Range, the location half a tile short of a tile's centre, so that the nearest tile
+/// whose centre has it in Range lies half a tile beyond where the chase first has it.
 #[test]
-#[ignore = "a scene for a slower Hand of Heaven: at 6 su a tick the nearest tile in Range is no slower"]
 fn a_hand_of_heaven_at_rest_with_a_location_ahead_beyond_its_range_chases_it() {
     let map = map(40, 20, |_, _| false);
     let hoh = base(ObjectKind::HandOfHeaven, at(5, 10), 0.0);
     let (attack, turret) = weapon(hoh.kind);
-    let location = at(22, 10);
+    let location = at(22, 10) - Vec2::new(32.0, 0.0);
     let target = Target {
         id: None,
         shape: Shape::point(location),
