@@ -6,7 +6,7 @@
 **Look** (user, 2026-12-25, for the Art Director):
 - **Large treads**, which it uses to travel both **above ground and underground**.
 - A **leading drill bit** at the front, with which it **burrows**.
-- **Infantry enter and exit from the back.**
+- **Infantry enter and exit from the back.** This is gameplay too (user, 2026-12-25): see Rear hatch below.
 
 **No reversing underground** (user, 2026-12-25; gameplay): the Transport **can't reverse while burrowed**. Above ground it can, like any tracked vehicle (DrillUnit: CanReverse true; systems/controls/commands.md > Reverse); underground the Reverse order isn't available.
 
@@ -17,6 +17,11 @@
 ## TechPrerequisite - player owns at least one **Forge** (user, 2026-11-25)
 ## AttackAttributes - none (confirmed, Q0071)
 ## Uses - **Carrying, Ground carrier** (systems/mechanics/carrying.md): capacity 4 infantry; loading state **above ground only**; Enter to load; **F: Unload All** around it. Exceptions and additions below (Entering the Tunnel Network loaded).
+
+## Rear hatch
+(user, 2026-12-25; option C) Infantry **board and leave through the back** of the Transport, an exception to the Ground carrier's "around it" (systems/mechanics/carrying.md):
+- **Boarding**: on an Enter, the infantry **walk round to its rear** and each boards on reaching the back (designer reading of "enter from the back": reaching its rear edge counts as reaching it). If the Transport moves meanwhile, they follow it to its rear, as they would follow it anyway.
+- **Unloading**: on Unload All the passengers come out on the **nearest free spots behind it**, around its rear (designer reading, the carrying doc's "along the side the archetype names"). **Crowded** as for every carrier: those with no free spot behind it **stay aboard**; the player moves or turns the Transport and unloads again. So in a tight spot, which way it faces decides whether it can unload.
 
 ## Above-ground mode
 - When built, it **drives out of the Tunnel in its above-ground mode**, behaving as a tracked vehicle. Above ground it **crushes** enemy Light Infantry like any tracked vehicle (user, 2026-11-26; Q0153; systems/units.md > UnitCollision > Crushing); underground it crushes nothing.
@@ -33,6 +38,9 @@ Makes it **go underground**. Underground it can travel **under buildings and obs
 
 ## Surface (ability)
 Brings it back to its above-ground mode. **It can't surface on top of a building, or on ground that tracked vehicles can't traverse** (user, 2026-11-25). The check is the tile itself (it must be passable for a tracked vehicle and free of buildings), **not** whether a tracked vehicle could drive there: so it **can** surface on a plateau or behind cliffs that ground vehicles can't reach. It **can surface above an expansion** (units stand over expansions anyway). The general surfacing rules also apply (systems/units.md > Underground Collision > Surfacing, > Reserved while surfacing): it can't surface where it would overlap an above-ground unit, and the spot is reserved once surfacing starts (user, 2026-11-25; Q0071). Once surfaced it can unload and load again.
+
+## Burrowing and surfacing drive it forward one length
+(user, 2026-12-25) It **digs in where it stands**: Burrow needs no run-up. **Once committed** to burrowing (or surfacing), it **moves forward exactly one of its own lengths** while it burrows (or surfaces), with its drill bit leading. So it ends burrowed one length ahead of where it started, and surfaces one length ahead of where it was underground. The move is straight ahead, spread over the burrow (surface) time (designer reading). The order can't be cancelled (below), so the move always happens.
 
 ## Burrowing and surfacing work like vehicle deploy
 (user, 2026-11-25) Burrow and Surface use **Unit Modes, Deploy archetype** (systems/mechanics/modes.md): each takes time, is a queueable order, can't be cancelled once started, and the unit changes mode only when the process completes; the last order given meanwhile is held, and orders it can't carry out in its new mode are dropped.
