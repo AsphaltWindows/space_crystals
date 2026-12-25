@@ -16,9 +16,10 @@ Three parts: **energy pools** (what casters spend), **cast archetypes** (how an 
 
 ## Cast source (like a turret)
 (user, 2026-12-07; Q0235 follow-up) Every caster casts from a **cast source** that works **like a turret**, with its own **CastArc** (its turn angle, relative to the caster's facing). The caster doesn't stop or turn to cast while the cast can be aimed within the CastArc (and the cast range, if any).
-- **CastArc 360°** unless the caster's doc gives a narrower one (designer reading): such a caster never turns to cast (Colonists Shield Battery, Transporter; the Shrine, a building).
+- **CastArc 360°** unless the caster's doc gives a narrower one (designer reading): such a caster never turns **its body** to cast (Colonists Shield Battery, Transporter; the Shrine, a building).
 - **A narrower CastArc** (e.g. the Cults Prayer-mobile, 90°): a cast aimed outside it needs the caster to **turn** (and so is an order: Targeted unit cast > Casting and the caster's orders).
-- **Aiming within the arc is instant** (designer reading): the cast source has no turn rate of its own.
+- **Aiming within the arc is instant** (designer reading): the cast source has no turn rate of its own, **unless the caster's doc gives it one**.
+- **A cast source with a turn rate** (user, 2026-12-25; first: the Colonists **Shield Battery's cabin**, 180° per second): it must **turn to face the target** before the cast goes off, and the cast goes off once its forward line **crosses the target's shape** (the same test as firing: systems/controls/command_behaviors.md > AttackingObject, Aiming; systems/combat.md > Range Measurement). While it turns, the caster **keeps its orders** (it carries on moving), as a turret turns on the move.
 - Casts **around the caster** or **on itself** need no aim.
 
 ## Cast archetypes
@@ -41,7 +42,7 @@ Pressed, the player left-clicks a point (in vision, if the doc says so); the are
 ### Targeted unit cast
 (user, 2026-12-03; the Colonists Transporter's Transport) Pressed, the player left-clicks **one unit** (on the main map or the minimap, if the doc allows); the cast acts on that unit. Parameters: **which units** are valid (e.g. any own unit, anywhere on the map); the **cost** (fixed, or depending on the target, e.g. 25 × its BeaconCapacityCost), paid at the cast; a **delay** before it takes effect and what the target does meanwhile; whether the caster is free during the delay.
 - **Casting and the caster's orders** (user, 2026-12-07; Q0235): the cast works **like a turret** (Cast source, above): the caster doesn't need to stop or turn to cast while the target is within its CastArc and cast range.
-  - **Castable without changing its movement** (the target within the cast range, or a cast with no range such as Transport): it **casts at once and keeps going** with its current orders, as a turret fires on the move.
+  - **Castable without changing its movement** (the target within the cast range, or a cast with no range such as Transport): it **casts at once and keeps going** with its current orders, as a turret fires on the move (**at once** = as soon as a cast source with a turn rate faces the target: Cast source, above).
   - **Out of range, or outside a narrower CastArc**: the cast **is an order** and, given without Shift, **replaces the orders** like any order: the caster moves until the target is in range (as an Attack approaches) and turns if it must, casts, then **stands** (no orders left).
   - **A new cast overrides an earlier cast order** (user): if the caster is still on its way to cast on a far target and is given (without Shift) another cast on a unit already in range, it casts the new one at once and the first cast order is **dropped**, so it **stops** (nothing left to do). (Designer reading: as any order given without Shift, the new cast replaces the whole queue in that case; it keeps the orders only when what the caster is doing is not a cast.)
   - With **Shift**, a cast is a queued step (Queueing, below).

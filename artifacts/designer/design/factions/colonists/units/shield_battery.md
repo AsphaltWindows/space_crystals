@@ -12,19 +12,19 @@
 - A **relatively compact** vehicle **on treads**: it forgoes the more energy-expensive hovercraft engine (unlike the Colonists' hover vehicles) so that its **power generation goes to its support role** (lore and look).
 - A **power generator** on board.
 - An **antenna-like fixture** that **emits the shield-reinforcing field** (user, 2026-12-24): the visible source of its Regeneration Field.
-- A **centralised 360° turret cabin**: the **driver** sits in it, with a view all round to use the vehicle's functions. One crew member (designer reading). It is a cabin, not a weapon turret: the Shield Battery has no attack, and its casts need no aim (CastArc 360°, below).
+- A **centralised 360° turret cabin**: the **driver** sits in it, with a view all round to use the vehicle's functions. One crew member (designer reading). It is a cabin, not a weapon turret: the Shield Battery has no attack. **It is the cast source: it turns to face a target before casting** (user, 2026-12-25; Energy > Cast source, below).
 
 ## Entity Type - Unit
 ## Faction - Colonists
 ## UnitBase - TrackedVehicle (turns in place; **directional armor** and **crushes enemy Light Infantry**, as every tracked vehicle: systems/units.md)
 ## Produced at - Heavy Portal
 ## Unit Prerequisite - player owns at least one **Fusion Core** and at least one **Structural Analyzer** (user, 2026-12-06; the Structural Analyzer is the rule for every Colonists treaded vehicle)
-## TurretAttributes - None
+## TurretAttributes - The cabin (cast source only, no weapon): TurnAngle **360°**, TurnRate **180° per second** (user, 2026-12-25: "180/s is good", briefly 120; a half-turn in 1 s, as the Hand of Heaven's turret)
 ## AttackAttributes - None (no attack)
 
 ## Energy
 Uses **Energy, Casts and Timed Effects** (systems/mechanics/energy_and_effects.md): an energy pool; **Overcharge** and **Stasis Shield** are **Targeted unit casts**. (The **Regeneration Field** is passive and uses no energy: below.) Not Groupable (one cast spends one Battery's energy).
-- **Cast source**: CastArc **360°** (energy_and_effects.md > Cast source): it never turns to cast.
+- **Cast source: the cabin** (user, 2026-12-25; was: casts instantly in any direction, "it never turns to cast"): CastArc **360°**, so the **hull never turns to cast**, but the **cabin must turn to face the target** first, at **180° per second**: Overcharge and Stasis Shield go off once the cabin's forward line **crosses the target's shape** (the line-of-fire test: systems/controls/command_behaviors.md > AttackingObject, Aiming). It **keeps driving** while the cabin turns, as a turret does (energy_and_effects.md > Cast source). The Regeneration Field is passive and needs no facing. (Designer's proposal, accepted by the user with the turn rate.)
 - **Cast range** (designer reading): a targeted cast needs the target within the cast range (from its centre to the target's edge, as weapon Range: systems/combat.md > Range Measurement). **Like a turret** (user, 2026-12-07; Q0235; energy_and_effects.md > Targeted unit cast > Casting and the caster's orders): in range, the Battery casts at once and **keeps driving** on its orders; out of range, the cast is an order that **replaces** them: it drives into range, casts, then stands. A new cast on a unit in range while it is driving to cast on a far one **drops the far one**, so it stops.
 
 ## Overcharge
