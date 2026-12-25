@@ -6,9 +6,9 @@ use sc_sim::{MoveStatus, SpawnAt, Vec2};
 
 use super::{HAND, P1, SPIN, centre, done, facing, flat, move_to, step};
 
-/// A Hand of Heaven standing still turns 90° in about 10 frames (0.3 s). Facing east and sent to a point due south, it
-/// spins in place at SpinRate, 1/6 radian (9.5°) a tick, and faces south in its 10th tick of turning (90° is 9.4 ticks
-/// of it) without having moved; only then does it set off.
+/// A Hand of Heaven standing still turns 90° in 10 ticks (0.3 s). Facing east and sent to a point due south, it spins
+/// in place at SpinRate, 0.1625 radian (9.3°) a tick, and faces south in its 10th tick of turning (90° is 9.7 ticks of
+/// it) without having moved; only then does it set off.
 #[test]
 fn standing_still_it_turns_a_right_angle_in_its_tenth_tick() {
     let mut t = flat(12, 12).spawn(HAND, Some(P1), SpawnAt::Point(centre(5, 2))).start();
@@ -38,7 +38,7 @@ fn standing_still_it_turns_a_right_angle_in_its_tenth_tick() {
 }
 
 /// Standing still facing east, ordered to a point due west, it spins in place without moving, then drives off. A half
-/// turn at SpinRate takes 19 ticks (18.85 of them); it moves only once it faces west, and goes straight there.
+/// turn at SpinRate takes 20 ticks (19.33 of them); it moves only once it faces west, and goes straight there.
 #[test]
 fn facing_east_and_sent_due_west_it_spins_round_where_it_stands_then_drives_off() {
     let mut t = flat(16, 6).spawn(HAND, Some(P1), SpawnAt::Point(centre(12, 2))).start();
@@ -52,7 +52,7 @@ fn facing_east_and_sent_due_west_it_spins_round_where_it_stands_then_drives_off(
         spun += usize::from(turned != 0.0);
         assert!(t.sim().tick() < 60);
     }
-    assert_eq!(spun, 19);
+    assert_eq!(spun, 20);
     while !done(&t, 1) {
         let (moved, turned) = step(&mut t, 1);
         assert_eq!((turned, moved.y), (0.0, 0.0), "it drives straight west");

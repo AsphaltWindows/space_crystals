@@ -34,20 +34,20 @@ const OUT: Tick = TRAIN + 959;
 /// It is ordered to attack the Deployment Center in this tick, from the rally point, 20 grid units east of it.
 const ATTACK: Tick = secs(38.75);
 /// Its missiles leave in these ticks, one cycle apart (9.375 s, 300 ticks: `systems/combat.md > AttackPhase`), and land
-/// in these, 254 ticks of flight later (1013.0 su at 4 su a tick). Its way to a firing position is the fastest there
+/// in these, 238 ticks of flight later (950.5 su at 4 su a tick). Its way to a firing position is the fastest there
 /// is (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4): facing west already, it drives
 /// straight west from [`ATTACK`] on, getting up to its MaxSpeed from rest, unbraked for its way's end, so that the
-/// Deployment Center comes into its Range, 14 grid units from its centre, and it aims as it brakes to rest 10 su on,
-/// at x 1460.5, 852.5 su off the footprint.
-const LAUNCHES: [Tick; 2] = [1451, 1751];
-const LANDINGS: [Tick; 2] = [1705, 2005];
+/// Deployment Center comes into its Range, 14 grid units from its centre, and it aims as it brakes to rest, at x 1398,
+/// 790 su off the footprint.
+const LAUNCHES: [Tick; 2] = [1406, 1706];
+const LANDINGS: [Tick; 2] = [1644, 1944];
 /// It is sent back to the rally point in the tick after its second launch (shoot-and-scoot).
 const SCOOT: Tick = LAUNCHES[1] + 1;
 /// What each missile takes off the Deployment Center: all 600 of its blast, the circle of 96 su wholly on the
 /// footprint, less its PointArmor 1 for each light infantry unit's area the circle covers (`systems/units.md >
 /// FullArmor`: π × 96² over it).
 const BLAST_ON_IT: f32 = 600.0 - std::f32::consts::PI * 96.0 * 96.0 / sc_sim::combat::LIGHT_INFANTRY_AREA;
-/// The game's last tick: the Deployment Center falls at 1:02.66 (tick 2005).
+/// The game's last tick: the Deployment Center falls at 1:00.75 (tick 1944).
 const END: Tick = 2100;
 
 thread_local! {

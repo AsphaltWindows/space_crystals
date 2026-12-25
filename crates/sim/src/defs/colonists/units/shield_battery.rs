@@ -4,7 +4,7 @@
 //! (`crate::regeneration_aura`).
 
 use crate::defs::structures::Recipe;
-use crate::defs::units::{MovementAttrs, UnitBase, UnitDef};
+use crate::defs::units::{DEFAULT_SPIN_FACTOR, MovementAttrs, UnitBase, UnitDef};
 use crate::defs::{
     Armor, ArmorUpgrade, CastCost, CastTargets, Category, Footprint, ObjectDef, ObjectKind, OnUnitDef, OnUnitEffect,
     PoolDef, PoolStart, Refill, RegenAuraDef, ResearchLine, SpellDef, TargetDomain, Tech,
@@ -12,13 +12,16 @@ use crate::defs::{
 use crate::player::Faction;
 use crate::units::{per_sec, per_sec2, secs};
 
+/// The Silhouette's length in su: its footprint's, and the length its treads turn by (`MovementAttrs::spin_rate`).
+const LENGTH: f32 = 96.0;
+
 /// `factions/colonists/units/shield_battery.md > Placeholder stats`.
 pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
     kind: ObjectKind::ShieldBattery,
     name: "Shield Battery",
     faction: Some(Faction::Colonists),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 96.0, h: 60.0 },
+    footprint: Footprint::Silhouette { w: LENGTH, h: 60.0 },
     selectable: true,
     destructible: true,
     groupable: false,
@@ -37,6 +40,8 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
         base: UnitBase::TrackedVehicle,
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 48.0,
+            length: LENGTH,
+            spin_factor: DEFAULT_SPIN_FACTOR,
             acceleration: Some(per_sec2(160.0)),
             deceleration: Some(per_sec2(320.0)),
             max_speed: per_sec(160.0),
@@ -129,6 +134,8 @@ mod tests {
             (UnitBase::TrackedVehicle, Some(3), None)
         );
         assert!((unit.movement.max_speed() - 5.0).abs() < 1e-4);
+        let spin = unit.movement.spin_rate().expect("a tracked spin").to_degrees() * 32.0;
+        assert!((spin - 191.0).abs() < 0.5, "about 191° a second: {spin}");
         assert_eq!(def.energy.unwrap().max, 200.0);
         assert_eq!(unit.spells.len(), 2, "Overcharge and the Stasis Shield");
         assert_eq!(

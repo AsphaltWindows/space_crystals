@@ -17,8 +17,8 @@ use sc_sim::{DebugCommand, Sim, TickInputs};
 
 use super::*;
 
-/// The Hand of Heaven's SpinRate (2 × 2.5 ÷ 30 radians a tick) and its launcher's half arc.
-const SPIN: f32 = sc_sim::units::per_sec(16.0 / 3.0);
+/// The Hand of Heaven's SpinRate (0.1625 radian a tick) and its launcher's half arc.
+const SPIN: f32 = sc_sim::units::per_sec(5.2);
 /// Its un-sticking creep a tick from rest (`movement::creep_speed`): 8 su a second.
 const CREEP: f32 = sc_sim::units::per_sec(8.0);
 const HALF_ARC: f32 = 10.0 * PI / 180.0;
@@ -177,13 +177,13 @@ fn beside_a_wall() -> TestSim {
 /// `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: its spin to the heading its way plans
 /// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, part of the Junkyard in the arc, some 68°)
 /// is cut at 26°, in tick 3, and made as far as a push clear frees it (`World::push_clear_turn`): each tick, the
-/// largest part of its 9.55° spin, within a 32nd, that a push of at most its creep's 0.25 su frees, along the direction
-/// in 45° steps round straight back that frees it by the least: 90° round in tick 3 (0.21 su, freeing 7.5° of the spin,
-/// to 26.6°), then 135° round, 45° off its heading toward the Junkyard. Its corner rises toward the wall by
+/// largest part of its 9.3° spin, within a 32nd, that a push of at most its creep's 0.25 su frees, along the direction
+/// in 45° steps round straight back that frees it by the least: 90° round in tick 3 (freeing 27 32nds of the spin, to
+/// 26.5°), then 135° round, 45° off its heading toward the Junkyard. Its corner rises toward the wall by
 /// 32 cos θ − 20 sin θ su a radian of spin at heading θ (19 su at 27°: some 0.2 su a 16th of the spin), less as it
-/// nears the top of its sweep at 58°: a 16th of the spin a tick in ticks 4 to 14, three 32nds in ticks 15 to 21, more
-/// from tick 22, till its centre is about its half diagonal, 37.7 su, from the wall's face, 5.7 su off it, at 53.7° in
-/// tick 29. Its spin is free from there: 9.55° in tick 30, the last 4.7° to 68° in tick 31, and it aims in tick 31.
+/// nears the top of its sweep at 58°: a 16th of the spin a tick in ticks 4 to 13, three 32nds in ticks 14 to 20, more
+/// from tick 21, till its centre is about its half diagonal, 37.7 su, from the wall's face, 5.7 su off it, at 51.2° in
+/// tick 28. Its spin is free from there: 9.3° in tick 29, the last 7.4° to 68° in tick 30, and it aims in tick 30.
 #[test]
 fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires() {
     let mut t = beside_a_wall();
@@ -211,7 +211,7 @@ fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires(
         }
         assert!(t.sim().tick() < 60 * 2, "{}", t.ascii(Some(t.pos(1))));
     }
-    assert_eq!(aiming_from, Some(31));
+    assert_eq!(aiming_from, Some(30));
     // Its half diagonal from the wall's face, less the 32 su it starts at, within a tick's push.
     let off_wall = Vec2::new(32.0, 20.0).length() - 32.0;
     assert!(

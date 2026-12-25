@@ -62,14 +62,14 @@ fn it_takes_a_right_angled_bend_of_a_corridor_without_touching_the_walls() {
     println!("nearest a wall: {nearest} su");
     assert_eq!((t.status(1), t.pos(1)), (MoveStatus::Arrived, goal));
     assert!(about(fastest, TOP), "it was at full speed: {fastest}");
-    assert!(slowest_after < 2.0, "it slowed for the bend: {slowest_after}");
+    assert!(slowest_after < 0.7 * TOP, "it slowed for the bend: {slowest_after}");
     assert!(!turned_at_top, "it never turned at MaxSpeed");
     assert!(nearest > 0.0, "it never touched a wall: {nearest}");
 }
 
 /// A gentle curve keeps it within 10% of MaxSpeed. A wall across the way, three tiles long, bends its path by about 10°
 /// round its end. From the moment it first reaches full speed until it brakes for its goal it never goes slower than
-/// 2.25 su a tick.
+/// 5.4 su a tick.
 #[test]
 fn a_gentle_curve_keeps_it_within_a_tenth_of_its_top_speed() {
     let mut rows = vec![".".repeat(48); 14];

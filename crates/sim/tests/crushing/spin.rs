@@ -63,8 +63,8 @@ fn an_own_recruit_there_stops_the_turn_at_contact_and_nobody_dies() {
     // Each tick it backs off by at most the un-sticking creep, 0.25 su (1/16 s of its Acceleration of 128 su/s²:
     // `systems/units.md > UnitCollision > Collision Response (Un-sticking)`), and turns as far as that frees. The
     // Recruit is round and touches the middle of its side (20 su from its centre): a turn by θ swings the side into it
-    // by only (20 + r)(1 − cos θ), r its radius, so the creep frees most of its spin of 1/6 rad a tick, more than
-    // half, within a 32nd, in tick 2 and half in tick 3: 13/64 rad in all, measured.
+    // by only (20 + r)(1 − cos θ), r its radius, so the creep frees most of its spin of 0.1625 rad a tick, within a
+    // 32nd: 33/32 of it by tick 2 and 7/32 in tick 3, 40/32 in all (13/64 rad), measured.
     assert_eq!(
         facing(&t, 1),
         13.0 / 64.0,

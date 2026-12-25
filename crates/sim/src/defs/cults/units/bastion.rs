@@ -2,12 +2,15 @@
 //! (`> Garrisoning > Placeholder stats`).
 
 use crate::defs::structures::OccupantFire;
-use crate::defs::units::{CarrierArchetype, CarrierDef, MovementAttrs, Places, UnitBase, UnitDef};
+use crate::defs::units::{CarrierArchetype, CarrierDef, DEFAULT_SPIN_FACTOR, MovementAttrs, Places, UnitBase, UnitDef};
 use crate::defs::{
     Armor, ArmorUpgrade, Category, Footprint, HoldDef, ObjectDef, ObjectKind, OnDestroyed, ResearchLine,
 };
 use crate::player::Faction;
 use crate::units::{per_sec, per_sec2};
+
+/// The Silhouette's length in su: its footprint's, and the length its treads turn by (`MovementAttrs::spin_rate`).
+const LENGTH: f32 = 160.0;
 
 /// The Silhouette's width in su.
 const WIDTH: f32 = 108.0;
@@ -25,7 +28,7 @@ pub(crate) const BASTION: ObjectDef = ObjectDef {
     faction: Some(Faction::Cults),
     category: Category::Unit,
     // Its length along its facing (`systems/units.md > Silhouette Rotation`).
-    footprint: Footprint::Silhouette { w: 160.0, h: WIDTH },
+    footprint: Footprint::Silhouette { w: LENGTH, h: WIDTH },
     selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
@@ -43,6 +46,8 @@ pub(crate) const BASTION: ObjectDef = ObjectDef {
         base: UnitBase::TrackedVehicle,
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 78.0,
+            length: LENGTH,
+            spin_factor: DEFAULT_SPIN_FACTOR,
             acceleration: Some(per_sec2(106.7)),
             deceleration: Some(per_sec2(320.0)),
             max_speed: per_sec(160.0),
@@ -109,6 +114,9 @@ mod tests {
             (unit.base, unit.attack, unit.unit_control_cost),
             (UnitBase::TrackedVehicle, None, Some(1))
         );
+        assert!((unit.movement.max_speed() - 5.0).abs() < 1e-4);
+        let spin = unit.movement.spin_rate().expect("a tracked spin").to_degrees() * 32.0;
+        assert!((spin - 109.0).abs() < 0.5, "about 109° a second: {spin}");
         let carrier = carry::def_of_kind(ObjectKind::Bastion).expect("infantry board it");
         assert_eq!(carrier.capacity, 4);
         for kind in [

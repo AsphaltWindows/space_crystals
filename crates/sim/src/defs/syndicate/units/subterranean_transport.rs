@@ -5,12 +5,15 @@
 //! layer's rules `crate::underground`'s.
 
 use crate::defs::units::{
-    CarrierArchetype, CarrierDef, Domain, MovementAttrs, Places, UnitBase, UnitDef, VehicleDeploy,
+    CarrierArchetype, CarrierDef, DEFAULT_SPIN_FACTOR, Domain, MovementAttrs, Places, UnitBase, UnitDef, VehicleDeploy,
 };
 use crate::defs::{Armor, Category, Footprint, HoldDef, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine};
 use crate::player::Faction;
 use crate::units::{per_sec, per_sec2, secs};
+
+/// The Silhouette's length in su: its footprint's, and the length its treads turn by (`MovementAttrs::spin_rate`).
+const LENGTH: f32 = 72.0;
 
 /// `factions/syndicate/units/subterranean_transport.md`, above ground: the Vehicle Assembly trains it behind a Forge,
 /// and it carries 4 infantry (`UnitDef::carries`, `crate::carry`). Its DrillUnit base is Underground, so this type has
@@ -29,6 +32,8 @@ pub(crate) const SUBTERRANEAN_TRANSPORT_BURROWED: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 36.0,
+            length: LENGTH,
+            spin_factor: DEFAULT_SPIN_FACTOR,
             acceleration: Some(per_sec2(102.4)),
             deceleration: Some(per_sec2(256.0)),
             max_speed: per_sec(56.0),
@@ -56,7 +61,7 @@ const SUBTERRANEAN_TRANSPORT_DEF: ObjectDef = ObjectDef {
     category: Category::Unit,
     // Silhouette 72x48 space units: its length along its facing, turned with the facing, as every vehicle's
     // (`ObjectDef::silhouette_turns`).
-    footprint: Footprint::Silhouette { w: 72.0, h: 48.0 },
+    footprint: Footprint::Silhouette { w: LENGTH, h: 48.0 },
     selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
@@ -81,13 +86,14 @@ const SUBTERRANEAN_TRANSPORT_DEF: ObjectDef = ObjectDef {
 /// `factions/syndicate/units/subterranean_transport.md`: its unit attributes, above ground.
 const SUBTERRANEAN_TRANSPORT_UNIT: UnitDef = UnitDef {
     base: UnitBase::DrillUnit,
-    // Above ground as a TrackedVehicle: it has the Laser Battery's handling, a designer placeholder; it spins about
-    // 14.3° a frame.
+    // Above ground as a TrackedVehicle: it has the Laser Battery's handling, a designer placeholder.
     movement: MovementAttrs::SpeedTurnRadius {
         track_width: 36.0,
+        length: LENGTH,
+        spin_factor: DEFAULT_SPIN_FACTOR,
         acceleration: Some(per_sec2(102.4)),
         deceleration: Some(per_sec2(256.0)),
-        max_speed: per_sec(72.0),
+        max_speed: per_sec(192.0),
         reverse_max_speed: per_sec(36.0),
     },
     rugged_terrain_defense_bonus: None,
@@ -168,14 +174,16 @@ mod tests {
         );
         let movement = MovementAttrs::SpeedTurnRadius {
             track_width: 36.0,
+            length: 72.0,
+            spin_factor: 3.0,
             acceleration: Some(0.1),
             deceleration: Some(0.25),
-            max_speed: 2.25,
+            max_speed: 6.0,
             reverse_max_speed: 1.125,
         };
         assert_eq!(unit.movement, movement);
         let spin = unit.movement.spin_rate().expect("a tracked spin").to_degrees();
-        assert!((spin - 7.15).abs() < 0.05, "spins about 7.15° a tick: {spin}");
+        assert!((spin - 9.55).abs() < 0.05, "spins about 9.55° a tick: {spin}");
         assert_eq!((unit.turret, unit.attack), (None, None), "AttackAttributes - none");
         assert_eq!(
             (
@@ -214,6 +222,8 @@ mod tests {
         let (surfaced, burrowed) = (surfaced.unit.as_ref().unwrap(), burrowed.unit.as_ref().unwrap());
         let underground = MovementAttrs::SpeedTurnRadius {
             track_width: 36.0,
+            length: 72.0,
+            spin_factor: 3.0,
             acceleration: Some(0.1),
             deceleration: Some(0.25),
             max_speed: 1.75,

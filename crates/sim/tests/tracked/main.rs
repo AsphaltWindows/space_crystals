@@ -2,10 +2,10 @@
 //! TrackedVehicle`, `systems/combat.md > LocomotionOrientationConstraints[SpeedTurnRadiusMovement]`,
 //! `systems/units.md > UnitCollision > Collision Response (Un-sticking)` and `systems/units.md > UnitCollision > Ground
 //! Collision`), played through the gate with the Hand of Heaven (`factions/cults/units/hand_of_heaven.md`: 64 × 40 su,
-//! its Silhouette turning with its facing; MaxSpeed 2.5 su a tick, Acceleration 0.125, Deceleration 0.25, TrackWidth 30,
-//! ReverseMaxSpeed 1.25, so SpinRate 1/6 radian a tick). The model's numbers alone are `movement/tracked/tests.rs`. `TestSim` checks the
-//! invariants after every tick, the tracked invariant S1 among them (`testing/invariants/momentum.rs`): a unit turns at
-//! most by the law at the speed it has.
+//! its Silhouette turning with its facing; MaxSpeed 6 su a tick, Acceleration 0.125, Deceleration 0.25, TrackWidth 30,
+//! ReverseMaxSpeed 1.25, so SpinRate 0.1625 radian a tick). The model's numbers alone are `movement/tracked/tests.rs`.
+//! `TestSim` checks the invariants after every tick, the tracked invariant S1 among them
+//! (`testing/invariants/momentum.rs`): a unit turns at most by the law at the speed it has.
 //!
 //! One test binary:
 //! - `spin`: standing still it turns 90° in its 10th tick, and spins round to a point behind it without moving, then
@@ -17,6 +17,7 @@
 //! - `contact`: the contact step of a Hand of Heaven turned 30°, straight sideways by its own width;
 //! - `standing`: an idle Hand of Heaven stands, and own infantry goes round it;
 //! - `group_reverse`: a Reverse given to three is placed by the magic box.
+//! - `numbers`: each tracked vehicle's top speeds both ways, the Artillery Rig's and the Prospector's turns and speeds;
 //! - `reverse`: the Artillery Rig, in a dead end too narrow to turn round in, backs out of it on a Reverse, as the
 //!   surfaced Subterranean Transport does.
 
@@ -24,6 +25,7 @@ mod contact;
 mod corners;
 mod group_reverse;
 mod law;
+mod numbers;
 pub(crate) mod reverse;
 mod spin;
 mod standing;
@@ -35,10 +37,10 @@ use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SU_PER_GU, T
 
 const P1: PlayerId = PlayerId(1);
 const HAND: ObjectKind = ObjectKind::HandOfHeaven;
-/// The Hand of Heaven's MaxSpeed, ReverseMaxSpeed and SpinRate (2.5 su, 1.25 su and 2 × 2.5 ÷ 30 radians a tick).
-const TOP: f32 = per_sec(80.0);
+/// The Hand of Heaven's MaxSpeed, ReverseMaxSpeed and SpinRate (6 su, 1.25 su and 0.1625 radians a tick).
+const TOP: f32 = per_sec(192.0);
 const BACK: f32 = per_sec(40.0);
-const SPIN: f32 = per_sec(16.0 / 3.0);
+const SPIN: f32 = per_sec(5.2);
 
 /// The tread law: the most the Hand of Heaven turns in a tick at the speed `speed`.
 fn rate(speed: f32) -> f32 {

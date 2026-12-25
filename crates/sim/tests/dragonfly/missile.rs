@@ -94,7 +94,7 @@ fn on_a_move_hornets_and_dragonflies_fire_nothing_and_on_an_attack_move_they_eng
     let mut t = field(|builder| {
         builder
             .spawn(ObjectKind::Prospector, Some(P2), at(1100.0, LINE))
-            .spawn(ObjectKind::Prospector, Some(P2), at(1220.0, LINE))
+            .spawn(ObjectKind::Prospector, Some(P2), at(1280.0, LINE))
             .spawn(ObjectKind::Sparrow, Some(P2), at(1700.0, LINE + 160.0))
     });
     let tick = t.sim().tick() + 1;

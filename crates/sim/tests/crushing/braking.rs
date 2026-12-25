@@ -79,8 +79,8 @@ fn a_tank_sent_onto_a_spot_covered_by_enemy_infantry_crushes_those_it_overlaps_a
 }
 
 /// Press Stop just before it reaches them: player 2's Peacekeeper stands on (9, 4), on the way of a Hand of Heaven sent
-/// east from (2, 4) at full speed (80 su a second), and a second on (12, 4), beyond. Stop comes as the tank's front is
-/// a tick's move from the first: it coasts to rest (Stopping, braking by its Deceleration, 256 su a second², so some 10
+/// east from (2, 4) at full speed (192 su a second), and a second on (12, 4), beyond. Stop comes as the tank's front is
+/// a tick's move from the first: it coasts to rest (Stopping, braking by its Deceleration, 256 su a second², so some 70
 /// su), its front into the Peacekeeper, which it crushes as it brakes. It stops short of the second, which stands.
 #[test]
 fn a_tank_given_stop_just_before_enemy_infantry_coasts_into_it_and_crushes_it() {
@@ -91,7 +91,7 @@ fn a_tank_given_stop_just_before_enemy_infantry_coasts_into_it_and_crushes_it() 
         .start();
     t.without_auto_targeting();
     move_to(&mut t, 1, P1, 1, centre(14, 4));
-    let speed = per_sec(80.0);
+    let speed = per_sec(192.0);
     // Its front's gap to the first Peacekeeper's back.
     let gap = |t: &TestSim| t.pos(2).x - INFANTRY_HALF - (t.pos(1).x + HAND_HALF.x);
     while gap(&t) > speed {
@@ -130,7 +130,7 @@ fn a_tank_braking_to_set_off_the_other_way_crushes_what_it_brakes_into() {
         .start();
     t.without_auto_targeting();
     move_to(&mut t, 1, P1, 1, centre(14, 4));
-    let speed = per_sec(80.0);
+    let speed = per_sec(192.0);
     let gap = |t: &TestSim| t.pos(2).x - INFANTRY_HALF - (t.pos(1).x + HAND_HALF.x);
     while gap(&t) > speed {
         t.step();

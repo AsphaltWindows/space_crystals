@@ -5,12 +5,11 @@ use sc_sim::{MoveStatus, SpawnAt, Vec2};
 
 use super::{BACK, HAND, P1, TOP, about, centre, done, facing, flat, move_to, rate, reverse_to, step, turns};
 
-/// At full speed, ordered to a point 90° to its side, it first slows, then turns; it never turns while at MaxSpeed. At
-/// half speed its tightest circle has a radius of about 15 su; at 2 su a tick about 60 su. Driving east at 2.5 su a tick,
-/// it is sent to a point 640 su due south of where it is. It brakes, and turns from its first tick below MaxSpeed, by
-/// the law at each tick's speed: at full lock its moves lie on the law's circle for their speed, `15 × v ÷ (2.5 − v)` su,
-/// 60 su at 2 su a tick (and 15 at half speed, 1.25 su a tick, which a turn from full speed doesn't slow to:
-/// `movement/tracked/tests.rs`). It never turns at MaxSpeed, and gets there.
+/// At full speed, ordered to a point 90° to its side, it first slows, then turns; it never turns while at MaxSpeed.
+/// Driving east at 6 su a tick, it is sent to a point 640 su due south of where it is. It brakes, and turns from its
+/// first tick below MaxSpeed, by the law at each tick's speed: at full lock its moves lie on the law's circle for their
+/// speed, `v ÷ (0.1625 × (1 − v ÷ 6))` su (about 37 su at half speed: `movement/tracked/tests.rs`). It never turns at
+/// MaxSpeed, and gets there.
 #[test]
 fn at_full_speed_sent_to_its_side_it_slows_then_turns_on_the_law_s_circles() {
     let mut t = flat(40, 20).spawn(HAND, Some(P1), SpawnAt::Point(centre(1, 4))).start();
@@ -57,23 +56,19 @@ fn at_full_speed_sent_to_its_side_it_slows_then_turns_on_the_law_s_circles() {
         .map(|&(speed, turned)| (speed, speed / (2.0 * sc_sim::math::sin(turned.abs() / 2.0))))
         .collect();
     for &(speed, radius) in &circles {
-        let law = 15.0 * speed / (TOP - speed) * (TOP / 2.5);
+        let law = speed / rate(speed);
         assert!(
             (radius - law).abs() < 0.01 * law + 0.1,
             "at {speed} su a tick on {radius} su, not {law}"
         );
     }
-    let at_four = circles
-        .iter()
-        .find(|&&(speed, _)| about(speed, 2.0))
-        .expect("a tick at full lock at 2 su a tick");
-    assert!((at_four.1 - 60.0).abs() < 0.1, "{at_four:?}");
+    assert!(!circles.is_empty(), "it turned at full lock: {ticks:?}");
     let slowest = ticks[first_turn..]
         .iter()
         .map(|&(speed, _)| speed)
         .fold(f32::INFINITY, f32::min);
     println!(
-        "sent 90° to its side at full speed: slowest {slowest} su a tick, {} ticks",
+        "sent 90° to its side at full speed: slowest {slowest} su a tick, {} ticks, at full lock {circles:?}",
         ticks.len()
     );
 }

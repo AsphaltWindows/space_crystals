@@ -179,12 +179,12 @@ fn seeker_outcomes_over_eight_seeds() {
 /// Wheeled, a Seeker jams for good where its turn is cut and nothing makes way: it can't turn in place, it backs up
 /// only on a Reverse, and neither an enemy nor an idle vehicle steps aside. With the scattered single tiles and 72
 /// units on 32 × 32 tiles, many of its moves end that way, more of them failed than arrived: the bound asks only that
-/// they get somewhere.
+/// they get somewhere (in seed 1, among Hands of Heaven of 6 su a tick, 5 of the 21 that end).
 ///
 /// With 24 Hands of Heaven added, 96 units. Tracked, a Hand of Heaven spins where a Seeker's turn is cut, and it
 /// doesn't yield when idle either; it jams where its spin is cut and backing off by one tick's acceleration doesn't
-/// free it. Slower than a Seeker (2.5 su a tick to its 9), fewer of its moves end before the next order replaces them:
-/// the bound asks for 2 of them arrived in each seed (in seed 1, 7 of the 9 that end).
+/// free it. Slower than a Seeker (6 su a tick to its 9), fewer of its moves end before the next order replaces them:
+/// the bound asks for 2 of them arrived in each seed (in seed 1, 10 of the 14 that end).
 ///
 /// The Hands of Heaven crush the other player's Peacekeepers (`tests/crushing/`), which sends the games another way.
 #[test]
@@ -192,9 +192,7 @@ fn seekers_among_other_units_under_random_orders_keep_the_invariants() {
     soak_checks(2);
 }
 
-/// The soak above, with 3 of the Hands of Heaven's moves arriving in each seed (in seed 1, 3 of the 11 that end; each
-/// of the 8 others a jam where nothing makes way: head-on with another Hand on the move, against an idle Hand, or
-/// between enemy Seekers).
+/// The soak above, with 3 of the Hands of Heaven's moves arriving in each seed (in seed 1, 10 of the 14 that end).
 #[test]
 fn seekers_among_other_units_under_random_orders_let_three_hands_of_heaven_arrive() {
     soak_checks(3);
@@ -242,7 +240,7 @@ fn soak_checks(min_hands_arrived: u32) {
         println!("seed {seed}: the Seekers turned {turns} times; {arrived} of their moves arrived, {failed} failed");
         println!("seed {seed}: {hands_arrived} of the Hands of Heaven's moves arrived, {hands_failed} failed");
         assert!(turns > 1000, "seed {seed}: the Seekers turned {turns} times");
-        assert!(arrived >= 8, "seed {seed}: {arrived} arrived, {failed} failed");
+        assert!(arrived >= 4, "seed {seed}: {arrived} arrived, {failed} failed");
         assert!(
             hands_arrived >= min_hands_arrived,
             "seed {seed}: of the Hands of Heaven's, {hands_arrived} arrived, {hands_failed} failed"

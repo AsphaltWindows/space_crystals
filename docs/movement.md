@@ -1199,14 +1199,17 @@ stuck clock are the shared ones.
 its treads in opposite directions, its turn radius growing with speed, so sharp turns need real slowing or a stop),
 `systems/units.md > TrackedVehicle`. The code is `movement/tracked.rs` and
 `movement/tracked/corner.rs` (the model's numbers alone in `movement/tracked/tests.rs`), the game's tests
-`crates/sim/tests/tracked/` with the Hand of Heaven (64 × 40 su; MaxSpeed 80 su/s, Acceleration 128 su/s², Deceleration
-256 su/s²,
-TrackWidth 30, ReverseMaxSpeed 40 su/s), so far the only unit of the model. Like 6.11 it replaces only 6.3's `"desired
+`crates/sim/tests/tracked/` with the Hand of Heaven (64 × 40 su; MaxSpeed 192 su/s, Acceleration 128 su/s², Deceleration
+256 su/s², TrackWidth 30, ReverseMaxSpeed 40 su/s), and every tracked vehicle's top speeds, the Artillery Rig's and the
+Prospector's turns, in `numbers.rs`. Like 6.11 it replaces only 6.3's `"desired
 direction → velocity and facing"` step; the probe, yielding requests and the stuck clock are the shared ones.
 - **The tread law** (`systems/units.md > SpeedTurnRadiusMovement > The turning law`): stopped it spins at
-  SpinRate = 2 × MaxSpeed ÷ TrackWidth a tick (`MovementAttrs::spin_rate`; the Hand of Heaven's 1/6 radian, about
-  9.5°); at the speed `v` it turns at most SpinRate × (1 − |v| ÷ MaxSpeed), on the tightest radius (TrackWidth ÷ 2) ×
-  |v| ÷ (MaxSpeed − |v|): 15 su at 40 su/s, 60 at 64 su/s, none at MaxSpeed. Backing up, the same law with |v|.
+  SpinRate = k × 2 × MaxSpeed ÷ Length × (1 − (Length ÷ TrackWidth) ÷ 3) a tick, none at a length 3 times its
+  TrackWidth or more (`MovementAttrs::spin_rate`: Length the Silhouette's, from the same constant in each def; k its
+  SpinFactor, `DEFAULT_SPIN_FACTOR` 3 where its doc gives none). The Hand of Heaven's is 0.1625 radian, about 9.3°;
+  the Artillery Rig's about 95° a second, a full circle in 3.8 s. At the speed `v` it turns at most SpinRate × (1 −
+  |v| ÷ MaxSpeed), on the tightest radius `|v|` over that: the Hand of Heaven 37 su at 96 su/s, the Rig 96 su at
+  80 su/s, none at MaxSpeed. Backing up, the same law with |v|.
   Turning costs no speed. `systems/combat.md > LocomotionOrientationConstraints[SpeedTurnRadiusMovement]` calls
   Stationary and Stopping + Turning "unconstrained": the law at their speed limits them, as the design's Verification
   has it (standing still, a unit turns 90° in about 10 ticks).
@@ -1215,9 +1218,9 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
   rest first. It turns towards the step it heads along by the law at this tick's speed, so it begins to turn once below
   MaxSpeed though still braking, and in place at rest; it moves along its heading halfway through the turn, the whole
   move if it is free, else per axis; a move or turn that met something leaves no momentum.
-- **Numbers that follow**: from rest a right angle in its 10th tick (9.4 ticks), then 0.125, 0.25 … 2.5 su, full speed
-  in its 20th tick; a Stop at full speed brakes 2.25 + 2 + … + 0.25 = 11.25 su and is at rest in its 10th tick. Facing
-  east and sent west, it spins round where it stands, 19 ticks (18.85), and drives off; at full speed sent 90° to its
+- **Numbers that follow**: from rest a right angle in its 10th tick (9.7 ticks), then 0.125, 0.25 … 6 su, full speed
+  in its 48th tick; a Stop at full speed brakes 5.75 + 5.5 + … + 0.25 = 69 su and is at rest in its 24th tick. Facing
+  east and sent west, it spins round where it stands, 20 ticks (19.33), and drives off; at full speed sent 90° to its
   side it brakes and turns at
   once, on the law's circles, and never turns at MaxSpeed (`tests/tracked/spin.rs`, `law.rs`).
 - **The corner choice** (the design's rule is to choose the fastest speed, down to a stop and spin, whose arc fits the
@@ -1229,11 +1232,11 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
   units are the collision's), else the next slower one that fits, and a stop and spin if none does. It depends on the
   angle, the speed and the room only: predictable. From full speed the speed falls as the turn sharpens: the Hand of
   Heaven takes
-  a gentle curve (15°) within a tenth of MaxSpeed (72 su/s or more), a right angle at 32 to 48 su/s (nearly pivoting
-  about its inner tread) and a turn about at 16 su/s at most (`movement/tracked/tests.rs`). From rest going forward
-  every turn is a spin first, the quickest turn from rest.
-  Backing up, its top speed is ReverseMaxSpeed, half MaxSpeed, where the law still turns it at half SpinRate: from rest
-  it backs off at that speed as it turns, up to about 60°, slower up to about 105°, and spins first beyond.
+  a gentle curve (15°) within a tenth of MaxSpeed (180 su/s), a right angle at 132 su/s and a turn about at 84 su/s
+  (`movement/tracked/tests.rs`): from its top speed its Deceleration takes 24 ticks and its Acceleration 48 to get it
+  back, so a turn keeps much of its speed. From rest going forward every turn is a spin first, the quickest turn from
+  rest. Backing up, its top speed is ReverseMaxSpeed, 40 su/s, where the law still turns it at about four fifths of
+  SpinRate.
   - **The turn at hand**: each tick, for the turn onto the step it takes. A heading that misses the steering waypoint by
     less than `Movement::tracked_miss_su` (1 su) is held: at full speed the law can't turn it.
   - **The corner ahead** (`Tracked::ahead`): the turn at its steering waypoint onto the path's next leg. Within
@@ -1251,9 +1254,10 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
     faster than braking by Deceleration brings it to the cap of the waypoint after its steering waypoint once within
     a step of that one (`Tracked::planned`), besides the corner ahead, its goal's approach and what Acceleration
     reaches; so a path with one corner is driven as the corner ahead alone drives it. The Artillery Rig, up 10 tiles
-    at full speed into a turn of 4° 20 su short of one of 120°, passes the first at 3.64 su a tick and comes to the
-    second at 1.89, within a tick's Deceleration of its corner speed; braking for the corner ahead alone it would come
-    to it at 2.375 (`movement/follow/tests.rs`). Backing up, the plan is built at its reverse speeds, from its corner
+    at full speed into a turn of 4° 20 su short of one of 120°, passes the first at 4.03 su a tick and comes to the
+    second at 1.85, within a tick's Deceleration of its corner speed of 1.56; braking for the corner ahead alone it
+    would pass the first at its corner choice, 4.84, too fast to brake to the second's in 20 su
+    (`movement/follow/tests.rs`). Backing up, the plan is built at its reverse speeds, from its corner
     choice backing up. A turn at the planned speed that can't head for the waypoint after it before it gets there (two
     corners nearer than its turning circle at that speed) no braking mends: the unit overshoots it, braking or not.
     In the hash and in files while not empty.
@@ -1275,7 +1279,7 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
     tick), back off what it is pressed against too, turning as its cut spin does, by about that over its reach (its
     Silhouette's half diagonal) in a tick, up to where the rest of its spin is clear or its corner choice drives off
     on an arc.
-  - **A right-angled bend of a corridor two tiles wide** is taken slower than 64 su/s on its arc, not by a stop and spin
+  - **A right-angled bend of a corridor two tiles wide** is taken at about 126 su/s on its arc, not by a stop and spin
     (`tests/tracked/corners.rs`): the soonest speed's arc fits there, and it never touches a wall. A stop and
     spin is the choice only where no arc fits, or from rest. Rugged terrain is impassable to it (`NavClass::Ground`):
     its path goes
@@ -1355,7 +1359,7 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
 - **The soak with turned shapes** (`tests/oriented/soak.rs`, seeds 1 to 8) has 24 Hands of Heaven added to its 72
   units. The invariants hold and every move ends. A Hand of Heaven jams where its spin is
   cut and no push by its creep frees it, or where its blocker never moves; slower than a
-  Seeker (80 su/s to 288), fewer of its moves end before the next order replaces them.
+  Seeker (192 su/s to 288), fewer of its moves end before the next order replaces them.
 
 **6.13 Crushing.** `systems/units.md > UnitCollision > Crushing` (a unit whose UnitBase can crush, the TrackedVehicle,
 the Mech and a DrillUnit above ground but never underground, crushes enemy units whose UnitBase has Crushable = true,
@@ -1399,7 +1403,8 @@ arm of `space::blocks` and the removal at the end of phase 5d (`sim/phase.rs`); 
   unchanged; backing up through one crushes it; a Guard on its way is never crushed, and it goes round; two own
   Recruits on Hold stop it, and it goes round them. Sent onto a spot covered by nine enemy Peacekeepers, it
   crushes the nine and stands on the spot, and the one beyond its front, sent through it, goes round; given Stop at
-  full speed with its front 5 su from an enemy Peacekeeper, it coasts some 10 su into it and crushes it, Stopping;
+  full speed with its front within a tick's move of an enemy Peacekeeper, it coasts some 70 su into it and crushes it,
+  Stopping;
   ordered to back up there, it crushes it as it brakes. The client pings no minimap alert for a crush
   (`systems/controls/hud.md > Minimap > Alerts`; `tests/minimap_alerts.rs`).
 - **The soaks**: the crushing soak (`tests/crushing/soak.rs`, seeds 1 and 2: 24 Hands of Heaven among 72

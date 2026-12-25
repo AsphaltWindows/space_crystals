@@ -3,10 +3,13 @@
 //! it by [`RECIPE`].
 
 use crate::defs::structures::Recipe;
-use crate::defs::units::{MovementAttrs, UnitBase, UnitDef};
+use crate::defs::units::{DEFAULT_SPIN_FACTOR, MovementAttrs, UnitBase, UnitDef};
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, VehicleDeploy};
 use crate::player::Faction;
 use crate::units::{per_sec, per_sec2, secs};
+
+/// The Silhouette's length in su: its footprint's, and the length its treads turn by (`MovementAttrs::spin_rate`).
+const LENGTH: f32 = 160.0;
 
 /// `factions/gdo/units/prospector.md`: its placeholder stats.
 pub(crate) const PROSPECTOR: ObjectDef = ObjectDef {
@@ -14,9 +17,9 @@ pub(crate) const PROSPECTOR: ObjectDef = ObjectDef {
     name: "Prospector",
     faction: Some(Faction::Gdo),
     category: Category::Unit,
-    // Silhouette 64x48 space units: its length along its facing (`systems/units.md > Silhouette Rotation`), turned with
-    // the facing (`ObjectDef::silhouette_turns`).
-    footprint: Footprint::Silhouette { w: 64.0, h: 48.0 },
+    // Its length along its facing (`systems/units.md > Silhouette Rotation`), turned with the facing
+    // (`ObjectDef::silhouette_turns`).
+    footprint: Footprint::Silhouette { w: LENGTH, h: 104.0 },
     selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
@@ -28,13 +31,15 @@ pub(crate) const PROSPECTOR: ObjectDef = ObjectDef {
     needs_flat_ground: false,
     unit: Some(UnitDef {
         base: UnitBase::TrackedVehicle,
-        // SpeedTurnRadiusMovement: it spins about 12.7° a frame.
+        // SpeedTurnRadiusMovement: its spin is its length's (`MovementAttrs::spin_rate`).
         movement: MovementAttrs::SpeedTurnRadius {
-            track_width: 36.0,
-            acceleration: Some(per_sec2(102.4)),
-            deceleration: Some(per_sec2(256.0)),
-            max_speed: per_sec(64.0),
-            reverse_max_speed: per_sec(32.0),
+            track_width: 88.0,
+            length: LENGTH,
+            spin_factor: DEFAULT_SPIN_FACTOR,
+            acceleration: Some(per_sec2(106.7)),
+            deceleration: Some(per_sec2(320.0)),
+            max_speed: per_sec(160.0),
+            reverse_max_speed: per_sec(160.0),
         },
         attack: None,
         unit_control_cost: Some(2),
@@ -66,24 +71,31 @@ pub(crate) const RECIPE: Recipe = Recipe {
 mod tests {
     use super::*;
 
-    /// The placeholder stats: a TrackedVehicle, 64×48, MaxHP 300, armour 2/2, SightRange 6, Unit Control 2; up to 4 su
-    /// a frame, spinning about 12.7° a frame at rest; no weapon, no turret; it deploys into the Outpost at a site of its
-    /// choosing in 64 frames. Its Factory entry is 300 Space Crystals and 8 Supplies in 480 frames behind Advanced
-    /// Mechanics.
+    /// The placeholder stats: a TrackedVehicle, 160×104 (planned two tiles wide), MaxHP 300, armour 2/2, SightRange 6,
+    /// Unit Control 2; up to 5 su a tick both ways, spinning about 135° a second at rest; no weapon, no turret; it
+    /// deploys into the Outpost at a site of its choosing in 64 frames. Its Factory entry is 300 Space Crystals and 8
+    /// Supplies in 480 frames behind Advanced Mechanics.
     #[test]
     fn the_prospector_follows_the_design() {
         let unit = super::super::assert_stat_block(
             ObjectKind::Prospector,
             "Prospector",
-            (64.0, 48.0),
+            (160.0, 104.0),
             UnitBase::TrackedVehicle,
             300.0,
             2.0,
             6.0,
             2,
         );
-        assert_eq!(unit.movement.max_speed(), 2.0);
-        assert!((unit.movement.spin_rate().unwrap().to_degrees() - 6.35).abs() < 0.05);
+        assert_eq!(unit.movement.max_speed(), 5.0);
+        assert_eq!(
+            unit.movement.reverse_speed().map(|reverse| reverse.max_speed),
+            Some(5.0)
+        );
+        let spin = unit.movement.spin_rate().expect("a tracked spin").to_degrees() * 32.0;
+        assert!((spin - 135.0).abs() < 0.5, "about 135° a second: {spin}");
+        let silhouette = ObjectKind::Prospector.def().silhouette().expect("a Silhouette");
+        assert_eq!(crate::nav::size_class(silhouette), 2, "too wide for one-tile gaps");
         assert_eq!((unit.attack, unit.turret, unit.deploy), (None, None, None));
         let row = VehicleDeploy {
             into: ObjectKind::Outpost,

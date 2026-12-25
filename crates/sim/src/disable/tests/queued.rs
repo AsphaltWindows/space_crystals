@@ -58,8 +58,10 @@ fn a_queued_disable_runs_after_the_move_approaching_first() {
     }
     assert!(sim.disabled_of(FAR).is_some(), "disabled");
     assert!(closest < gu(1.0), "walked to A first: {closest}");
+    // Its range is to the Prospector's Silhouette: from its centre, half its length more.
+    let half = ObjectKind::Prospector.def().silhouette().expect("a Silhouette").x / 2.0;
     let off = pos(&sim, CASTER).distance(pos(&sim, FAR));
-    assert!(off <= gu(7.0) + gu(1.0), "approached into range: {off}");
+    assert!(off <= gu(7.0) + half + gu(0.5), "approached into range: {off}");
     assert!(
         events
             .iter()

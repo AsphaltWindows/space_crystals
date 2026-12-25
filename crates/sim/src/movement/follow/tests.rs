@@ -662,7 +662,7 @@ fn a_bike_drives_the_arc_of_its_turn_within_the_sagitta_of_its_waypoints_chords(
 /// that speed (`Tracked::arc`) as the Bike drives its circle: the most it strays from its waypoints' chords is their
 /// sagitta `r × (1 − cos(α ÷ 2))`, within a tenth of a su, its radius `r` and the turn `α` between two waypoints from
 /// the first chord, which leaves where the turn began turned by `α ÷ 2` from the way it drove, east: `r` is the
-/// chord's length over `2 × sin(α ÷ 2)`, about 19 su.
+/// chord's length over `2 × sin(α ÷ 2)`, about 81 su.
 #[test]
 fn a_hand_of_heaven_drives_the_arc_of_its_turn_within_the_sagitta_of_its_waypoints_chords() {
     let tuning = &crate::ruleset::rules().tuning.movement;
@@ -674,7 +674,7 @@ fn a_hand_of_heaven_drives_the_arc_of_its_turn_within_the_sagitta_of_its_waypoin
     let radius = chord.length() / (2.0 * math::sin(half));
     let sagitta = radius * (1.0 - math::cos(half));
     assert!(
-        (15.0..25.0).contains(&radius) && sagitta <= tuning.turn_sagitta_su,
+        (79.0..84.0).contains(&radius) && sagitta <= tuning.turn_sagitta_su,
         "{radius} su, {sagitta} su"
     );
     assert!(
@@ -876,9 +876,9 @@ fn heading(degrees: f32) -> Vec2 {
 /// speed, a slight turn of 4° to the right, and 20 su on a sharp turn of 120°. It takes both at no more than each
 /// corner's speed (the corner choice from its top speed, `Tracked::corner_speed`), the sharp one within a tick's
 /// Deceleration of it, its last braking move before it passes the corner (`Tracked::ahead`): it brakes for the sharp
-/// turn before the slight one, in time (`Tracked::plan`), and passes the slight one at 3.64 su a tick, the sharp one
-/// at 1.89. Braking for each corner only once it heads for it, it would pass the slight turn at its corner choice,
-/// 3.875, and come to the sharp one at 2.375.
+/// turn before the slight one, in time (`Tracked::plan`), and passes the slight one at 4.03 su a tick, the sharp one
+/// at 1.85 (its corner speed 1.56). Braking for each corner only once it heads for it, it would pass the slight turn
+/// at its corner choice, 4.84, too fast to brake to the sharp one's in 20 su.
 #[test]
 fn a_rig_takes_two_corners_closer_than_its_braking_distance_at_each_corner_s_speed() {
     let movement = rig();
@@ -911,10 +911,10 @@ fn a_rig_takes_two_corners_closer_than_its_braking_distance_at_each_corner_s_spe
 }
 
 /// Out of a corner it speeds up at its Acceleration, as far as the next corner's cap allows: the Rig round a turn of
-/// 135° and 100 su on round another of 120°. Off the first turn's arc, at 1.5 su a tick, its speed rises by
-/// Acceleration a tick to a peak short of its top speed, 3.42, where braking by Deceleration brings it to the second
-/// turn's speed by the time it gets there, and from there it brakes, by no more than Deceleration a tick
-/// (`Tracked::plan`).
+/// 135° and 100 su on round another of 120°. Off the first turn's arc, at 1.25 su a tick, its speed rises by
+/// Acceleration a tick to a peak short of its top speed, 3.59, where braking by Deceleration brings it to the second
+/// turn's speed by the time it gets there (its last rise no more than Acceleration, up to that cap), and from there it
+/// brakes, by no more than Deceleration a tick (`Tracked::plan`).
 #[test]
 fn out_of_a_corner_a_rig_speeds_up_at_its_acceleration_as_far_as_the_next_corner_s_cap_allows() {
     let movement = rig();
@@ -947,8 +947,9 @@ fn out_of_a_corner_a_rig_speeds_up_at_its_acceleration_as_far_as_the_next_corner
         .unwrap();
     for k in rise..=peak {
         let gain = speeds[k] - speeds[k - 1];
+        let full = (gain - accel).abs() < 1e-3;
         assert!(
-            (gain - accel).abs() < 1e-3,
+            full || (k == peak && gain > 0.0 && gain < accel),
             "tick {k} after the first turn: it gained {gain}"
         );
     }
@@ -964,7 +965,7 @@ fn out_of_a_corner_a_rig_speeds_up_at_its_acceleration_as_far_as_the_next_corner
 
 /// A path with one corner is driven as the corner ahead alone drives it (`Tracked::plan`: nothing after its one
 /// corner slows it): the Rig 10 tiles east at full speed, round a right angle, 6 tiles south to its goal. Pinned, as
-/// it drives it braking for its one corner alone: it arrives in tick 323, at 2.375 su a tick nearest the corner.
+/// it drives it braking for its one corner alone: it arrives in tick 292, at 2.344 su a tick nearest the corner.
 #[test]
 fn a_rig_drives_a_path_with_one_corner_as_the_corner_ahead_alone_drives_it() {
     let movement = rig();
@@ -974,5 +975,5 @@ fn a_rig_drives_a_path_with_one_corner_as_the_corner_ahead_alone_drives_it() {
     let ticks = drives_path(&movement, &path);
     let (_, at_corner) = nearest(&ticks, corner);
     println!("arrived in tick {}, at the corner {at_corner}", ticks.len());
-    assert_eq!((ticks.len(), at_corner), (323, 2.3750045));
+    assert_eq!((ticks.len(), at_corner), (292, 2.3437428));
 }

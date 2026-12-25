@@ -6,8 +6,8 @@
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
-    AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, RampDef, TargetDomain, TargetType, TurretAttrs,
-    UnitBase, UnitDef,
+    AttackAttrs, AttackType, DEFAULT_SPIN_FACTOR, FullyConnectedSubtype, MovementAttrs, RampDef, TargetDomain,
+    TargetType, TurretAttrs, UnitBase, UnitDef,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
@@ -15,13 +15,16 @@ use crate::math::PI;
 use crate::player::Faction;
 use crate::units::{per_sec, per_sec2, secs};
 
+/// The Silhouette's length in su: its footprint's, and the length its treads turn by (`MovementAttrs::spin_rate`).
+const LENGTH: f32 = 80.0;
+
 /// `factions/colonists/units/demolisher.md > Placeholder stats`.
 pub(crate) const DEMOLISHER: ObjectDef = ObjectDef {
     kind: ObjectKind::Demolisher,
     name: "Demolisher",
     faction: Some(Faction::Colonists),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: 80.0, h: 56.0 },
+    footprint: Footprint::Silhouette { w: LENGTH, h: 56.0 },
     selectable: true,
     destructible: true,
     groupable: true,
@@ -40,9 +43,11 @@ pub(crate) const DEMOLISHER: ObjectDef = ObjectDef {
         base: UnitBase::TrackedVehicle,
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 44.0,
+            length: LENGTH,
+            spin_factor: DEFAULT_SPIN_FACTOR,
             acceleration: Some(per_sec2(76.8)),
             deceleration: Some(per_sec2(256.0)),
-            max_speed: per_sec(56.0),
+            max_speed: per_sec(160.0),
             reverse_max_speed: per_sec(28.0),
         },
         rugged_terrain_defense_bonus: None,
@@ -117,7 +122,7 @@ mod tests {
             (unit.base, unit.beacon_capacity_cost),
             (UnitBase::TrackedVehicle, Some(4))
         );
-        assert!((unit.movement.max_speed() - 1.75).abs() < 1e-4);
+        assert!((unit.movement.max_speed() - 5.0).abs() < 1e-4);
         let turret = unit.turret.expect("its turret");
         assert!((turret.turn_angle.to_degrees() - 60.0).abs() < 1e-4);
         assert!((turret.turn_rate.to_degrees() - 2.0).abs() < 1e-4);

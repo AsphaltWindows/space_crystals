@@ -3,14 +3,17 @@
 //! model (`crate::vehicle_deploy`, from a row on each type); the Vehicle Assembly trains it.
 
 use crate::defs::units::{
-    AttackAttrs, AttackType, FullyConnectedSubtype, MovementAttrs, RelayingDef, SurgeDef, TargetDomain, TargetType,
-    TurretAttrs, UnitBase, UnitDef, VehicleDeploy, WeaponUpgrade,
+    AttackAttrs, AttackType, DEFAULT_SPIN_FACTOR, FullyConnectedSubtype, MovementAttrs, RelayingDef, SurgeDef,
+    TargetDomain, TargetType, TurretAttrs, UnitBase, UnitDef, VehicleDeploy, WeaponUpgrade,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind, PoolDef, PoolStart, Refill};
 use crate::defs::{ArmorUpgrade, ResearchLine};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::{per_sec, per_sec2, secs};
+
+/// The Silhouette's length in su: its footprint's, and the length its treads turn by (`MovementAttrs::spin_rate`).
+const LENGTH: f32 = 128.0;
 
 /// `factions/syndicate/units/laser_battery.md`: it drives by its SpeedTurnRadiusMovement and fires from its turret as
 /// any tracked unit does. Its battery, its surges' damage by the charge they use and Amplify are in `crate::surge` and
@@ -19,7 +22,7 @@ pub(crate) const LASER_BATTERY: ObjectDef = LASER_BATTERY_DEF;
 
 /// `> Deploy (ability)`: the deployed type cannot move, its turret gets 360° rotation, and it can only target air
 /// units; the mobile type's in all else. Immobile by its def: its MaxSpeed and ReverseMaxSpeed are 0, so it can't move
-/// (`Mover::can_move`), turns nothing (its SpinRate, 2 × MaxSpeed ÷ TrackWidth, is 0) and never yields. The mobile
+/// (`Mover::can_move`), turns nothing (its SpinRate, in proportion to its MaxSpeed, is 0) and never yields. The mobile
 /// type's Deploy leads into it, and its Undeploy back (the vehicle deploy model).
 pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
     kind: ObjectKind::LaserBatteryDeployed,
@@ -27,6 +30,8 @@ pub(crate) const LASER_BATTERY_DEPLOYED: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 64.0,
+            length: LENGTH,
+            spin_factor: DEFAULT_SPIN_FACTOR,
             acceleration: Some(per_sec2(160.0)),
             deceleration: Some(per_sec2(320.0)),
             max_speed: 0.0,
@@ -108,7 +113,7 @@ const LASER_BATTERY_DEF: ObjectDef = ObjectDef {
     category: Category::Unit,
     // `> Placeholder stats`: a rectangle, its length along its facing, turned with the facing, as every vehicle's
     // (`ObjectDef::silhouette_turns`).
-    footprint: Footprint::Silhouette { w: 128.0, h: 80.0 },
+    footprint: Footprint::Silhouette { w: LENGTH, h: 80.0 },
     selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
@@ -133,6 +138,8 @@ const LASER_BATTERY_UNIT: UnitDef = UnitDef {
     // `> Placeholder stats`: SpeedTurnRadiusMovement, its treads flush with its sides.
     movement: MovementAttrs::SpeedTurnRadius {
         track_width: 64.0,
+        length: LENGTH,
+        spin_factor: DEFAULT_SPIN_FACTOR,
         acceleration: Some(per_sec2(160.0)),
         deceleration: Some(per_sec2(320.0)),
         max_speed: per_sec(160.0),
@@ -179,14 +186,16 @@ mod tests {
         assert_eq!(unit.base, UnitBase::TrackedVehicle);
         let movement = MovementAttrs::SpeedTurnRadius {
             track_width: 64.0,
+            length: 128.0,
+            spin_factor: 3.0,
             acceleration: Some(0.15625),
             deceleration: Some(0.3125),
             max_speed: 5.0,
             reverse_max_speed: 5.0,
         };
         assert_eq!(unit.movement, movement);
-        let spin = unit.movement.spin_rate().expect("a tracked spin").to_degrees();
-        assert!((spin - 8.95).abs() < 0.05, "2 × MaxSpeed ÷ TrackWidth a tick: {spin}");
+        let spin = unit.movement.spin_rate().expect("a tracked spin").to_degrees() * 32.0;
+        assert!((spin - 143.0).abs() < 0.5, "about 143° a second: {spin}");
         let turret = unit.turret.expect("a turret");
         assert!((turret.turn_angle.to_degrees() - 30.0).abs() < 1e-4, "a 30° cone");
         assert!((turret.turn_rate.to_degrees() - 3.75).abs() < 1e-4, "120° a second");

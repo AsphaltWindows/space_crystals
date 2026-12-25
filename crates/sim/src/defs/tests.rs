@@ -559,6 +559,28 @@ fn unit_is_consistent(def: &ObjectDef, unit: &UnitDef) {
     } else {
         assert!(speed.is_finite() && speed > 0.0, "{name}: max speed {speed}");
     }
+    // `systems/units.md > SpeedTurnRadiusMovement`: the treads turn by the Silhouette's own length, between its sides,
+    // and short of the Limit.
+    if let MovementAttrs::SpeedTurnRadius {
+        track_width,
+        length,
+        spin_factor,
+        ..
+    } = unit.movement
+    {
+        let size = def.silhouette().expect("a vehicle's Silhouette");
+        assert_eq!(length, size.x, "{name}: its treads' length is its Silhouette's");
+        assert!(
+            track_width > 0.0 && track_width < size.y,
+            "{name}: TrackWidth {track_width}"
+        );
+        assert!(spin_factor > 0.0, "{name}: SpinFactor {spin_factor}");
+        let spin = unit.movement.spin_rate().unwrap_or(0.0);
+        assert!(
+            spin > 0.0 || speed == 0.0,
+            "{name}: too long for its TrackWidth to pivot"
+        );
+    }
     // `systems/units.md > TurretAttributes`.
     assert!(
         unit.turret.is_none() || base.can_have_turret,

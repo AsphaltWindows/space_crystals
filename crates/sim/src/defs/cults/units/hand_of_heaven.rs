@@ -1,7 +1,8 @@
 //! The Hand of Heaven — `factions/cults/units/hand_of_heaven.md`.
 
 use crate::defs::units::{
-    AttackAttrs, AttackType, BlastDomain, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase, UnitDef,
+    AttackAttrs, AttackType, BlastDomain, DEFAULT_SPIN_FACTOR, MovementAttrs, TargetDomain, TargetType, TurretAttrs,
+    UnitBase, UnitDef,
 };
 use crate::defs::{
     Armor, ArmorUpgrade, BlightDef, Category, Footprint, ObjectDef, ObjectKind, PayloadsDef, ResearchLine, Tech,
@@ -9,6 +10,9 @@ use crate::defs::{
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::{SU_PER_GU, per_sec, per_sec2, secs};
+
+/// The Silhouette's length in su: its footprint's, and the length its treads turn by (`MovementAttrs::spin_rate`).
+const LENGTH: f32 = 64.0;
 
 /// `factions/cults/units/hand_of_heaven.md` (`crate::defs::cults::structures::junkyard`). It aims by its hull too: its
 /// launcher's arc is less than a full turn, so for a target outside it, it goes the soonest way to a firing position,
@@ -26,7 +30,7 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
     category: Category::Unit,
     // Silhouette 64x40 space units (length x width): its length along its facing (`systems/units.md > Silhouette
     // Rotation`), turned with the facing (`ObjectDef::silhouette_turns`).
-    footprint: Footprint::Silhouette { w: 64.0, h: 40.0 },
+    footprint: Footprint::Silhouette { w: LENGTH, h: 40.0 },
     selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
@@ -45,9 +49,11 @@ pub(crate) const HAND_OF_HEAVEN: ObjectDef = ObjectDef {
         // SpeedTurnRadiusMovement: it spins about 19° a frame when stopped, and can't turn at full speed.
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 30.0,
+            length: LENGTH,
+            spin_factor: DEFAULT_SPIN_FACTOR,
             acceleration: Some(per_sec2(128.0)),
             deceleration: Some(per_sec2(256.0)),
-            max_speed: per_sec(80.0),
+            max_speed: per_sec(192.0),
             reverse_max_speed: per_sec(40.0),
         },
         rugged_terrain_defense_bonus: None,
@@ -117,16 +123,17 @@ mod tests {
         assert_eq!(unit.base, UnitBase::TrackedVehicle);
         let tracked = MovementAttrs::SpeedTurnRadius {
             track_width: 30.0,
+            length: 64.0,
+            spin_factor: 3.0,
             acceleration: Some(0.125),
             deceleration: Some(0.25),
-            max_speed: 2.5,
+            max_speed: 6.0,
             reverse_max_speed: 1.25,
         };
         assert_eq!(unit.movement, tracked);
-        assert!(
-            (unit.movement.spin_rate().unwrap().to_degrees() - 9.55).abs() < 0.05,
-            "about 19° a tick"
-        );
+        // Two ticks a frame of the design's 16.
+        let frame = unit.movement.spin_rate().unwrap().to_degrees() * 2.0;
+        assert!((frame - 19.0).abs() < 0.5, "about 19° a frame: {frame}");
         assert!(
             unit.can_reverse(),
             "a TrackedVehicle has CanReverse, and backs up at its ReverseMaxSpeed"

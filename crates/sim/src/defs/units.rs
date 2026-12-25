@@ -21,8 +21,8 @@ pub use attack::{
 };
 pub use bases::{ContactStep, Domain, MovementModel, UnitBase, UnitBaseDef};
 pub use movement_attrs::{
-    DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN, MAX_STRIDE_PARTS, MovementAttrs, ReverseSpeed, STRIDE_STEP_GRAIN,
-    StridePattern,
+    DEFAULT_SPIN_FACTOR, DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN, MAX_STRIDE_PARTS, MovementAttrs, ReverseSpeed,
+    STRIDE_STEP_GRAIN, StridePattern,
 };
 pub use tanks::{FieldDef, FieldKind, PatchKind, SlowDef, TankDef, ToggleDef};
 pub use worker::{DropOffChoice, LoadDef, Nearest, RepairDef, RepairPayment, RepairTargets, Resource, WorkerDef};

@@ -135,7 +135,7 @@ fn it_hits_the_nearest_ground_unit_every_20_frames() {
 fn it_keeps_its_target_while_a_nearer_one_comes() {
     let mut t = turret()
         .spawn(Prospector, Some(P2), at(14, 6))
-        .spawn(Prospector, Some(P2), at(16, 6))
+        .spawn(Prospector, Some(P2), at(17, 6))
         .start();
     t.order_at(
         2,

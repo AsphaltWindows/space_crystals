@@ -7,14 +7,17 @@
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{
-    AttackAttrs, AttackType, BlastDomain, MovementAttrs, TargetDomain, TargetType, TurretAttrs, UnitBase, UnitDef,
-    VehicleDeploy,
+    AttackAttrs, AttackType, BlastDomain, DEFAULT_SPIN_FACTOR, MovementAttrs, TargetDomain, TargetType, TurretAttrs,
+    UnitBase, UnitDef, VehicleDeploy,
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ResearchLine, WeaponUpgrade};
 use crate::math::PI;
 use crate::player::Faction;
 use crate::units::{SU_PER_GU, per_sec, per_sec2, secs};
+
+/// The Silhouette's length in su: its footprint's, and the length its treads turn by (`MovementAttrs::spin_rate`).
+const LENGTH: f32 = 184.0;
 
 /// `factions/gdo/units/artillery_rig.md`, mobile: it moves normally and has no attack.
 pub(crate) const ARTILLERY_RIG: ObjectDef = ObjectDef {
@@ -24,7 +27,7 @@ pub(crate) const ARTILLERY_RIG: ObjectDef = ObjectDef {
     category: Category::Unit,
     // Silhouette 184x120 space units: its length along its facing (`systems/units.md > Silhouette Rotation`), turned
     // with the facing (`ObjectDef::silhouette_turns`).
-    footprint: Footprint::Silhouette { w: 184.0, h: 120.0 },
+    footprint: Footprint::Silhouette { w: LENGTH, h: 120.0 },
     selectable: true,
     // Not listed; a type with MaxHP is destructible (`core/entities.md > Object Instance > HP`).
     destructible: true,
@@ -41,13 +44,15 @@ pub(crate) const ARTILLERY_RIG: ObjectDef = ObjectDef {
 /// The mobile Rig's unit attributes, which the deployed one's are made from.
 const ARTILLERY_RIG_UNIT: UnitDef = UnitDef {
     base: UnitBase::TrackedVehicle,
-    // SpeedTurnRadiusMovement: it spins 2 x MaxSpeed / TrackWidth radians a second when stopped.
+    // SpeedTurnRadiusMovement: it spins by its length and TrackWidth when stopped (`MovementAttrs::spin_rate`).
     movement: MovementAttrs::SpeedTurnRadius {
         track_width: 90.0,
-        acceleration: Some(per_sec2(128.0 / 1.5)),
-        deceleration: Some(per_sec2(256.0)),
-        max_speed: per_sec(128.0),
-        reverse_max_speed: per_sec(128.0),
+        length: LENGTH,
+        spin_factor: DEFAULT_SPIN_FACTOR,
+        acceleration: Some(per_sec2(160.0 / 1.5)),
+        deceleration: Some(per_sec2(320.0)),
+        max_speed: per_sec(160.0),
+        reverse_max_speed: per_sec(160.0),
     },
     attack: None,
     turret: None,
@@ -72,8 +77,10 @@ pub(crate) const ARTILLERY_RIG_DEPLOYED: ObjectDef = ObjectDef {
         // too: its hull doesn't turn).
         movement: MovementAttrs::SpeedTurnRadius {
             track_width: 90.0,
-            acceleration: Some(per_sec2(128.0 / 1.5)),
-            deceleration: Some(per_sec2(256.0)),
+            length: LENGTH,
+            spin_factor: DEFAULT_SPIN_FACTOR,
+            acceleration: Some(per_sec2(160.0 / 1.5)),
+            deceleration: Some(per_sec2(320.0)),
             max_speed: per_sec(0.0),
             reverse_max_speed: per_sec(0.0),
         },
@@ -137,7 +144,8 @@ mod tests {
     use super::*;
 
     /// The placeholder stats, both types: a TrackedVehicle, 184×120, MaxHP 500, armour 2/2, SightRange 8, Unit Control
-    /// 6. Mobile, 4 su a frame both ways with no attack and no turret. Deployed, it doesn't move (MaxSpeed,
+    /// 6. Mobile, 5 su a tick both ways, spinning about 95° a second when stopped (`> Placeholder stats`, to its
+    /// rounding), with no attack and no turret. Deployed, it doesn't move (MaxSpeed,
     /// ReverseMaxSpeed and SpinRate 0), turns a full turret about 4.2° a frame, and fires a TailDisjointed shell at
     /// the ground, 750 over 1.5 GU, from 3 to 12 grid units, one every 128 frames. Each deploys into the other in 96
     /// frames. Its Factory entry: 350 Space Crystals and 5 Supplies in 960 frames behind Advanced Mechanics.
@@ -153,11 +161,13 @@ mod tests {
             8.0,
             6,
         );
-        assert_eq!(mobile.movement.max_speed(), 4.0);
+        assert_eq!(mobile.movement.max_speed(), 5.0);
         assert_eq!(
             mobile.movement.reverse_speed().map(|reverse| reverse.max_speed),
-            Some(4.0)
+            Some(5.0)
         );
+        let spin = mobile.movement.spin_rate().expect("a tracked spin").to_degrees() * 32.0;
+        assert!((spin - 95.0).abs() < 0.5, "about 95° a second: {spin}");
         assert_eq!((mobile.attack, mobile.turret), (None, None));
         let deployed = super::super::assert_stat_block(
             ObjectKind::ArtilleryRigDeployed,

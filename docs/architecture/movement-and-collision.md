@@ -350,8 +350,9 @@ The design is `docs/movement.md > 6` (binding), and the code is
     in reverse: the turns of its path get the waypoints of the circles it backs along, and a creep of its plan backs
     up (`movement::turns`, `movement::creep`; `docs/movement.md > 6.11`). Invariant W1: it turns by its speed.
   - **SpeedTurnRadiusMovement** (`movement/tracked.rs`, `Tracked::drive`, and `movement/tracked/corner.rs`; the Hand of
-    Heaven): the tread law, SpinRate = 2 × MaxSpeed ÷ TrackWidth (`MovementAttrs::spin_rate`) and at the speed `v` at
-    most SpinRate × (1 − |v| ÷ MaxSpeed): it spins in place at rest and can't turn at MaxSpeed. A signed speed in
+    Heaven): the tread law, SpinRate = k × 2 × MaxSpeed ÷ Length × (1 − (Length ÷ TrackWidth) ÷ 3), from the
+    Silhouette's length and the SpinFactor `k` (`MovementAttrs::spin_rate`), and at the speed `v` at most SpinRate ×
+    (1 − |v| ÷ MaxSpeed): it spins in place at rest and can't turn at MaxSpeed. A signed speed in
     `Mover::momentum` as FixedTurnRadiusMovement's, backing up on a Reverse leg at ReverseMaxSpeed by the same law,
     its turns' arcs and its corner choice planned for it backing up, at its reverse speeds (`docs/movement.md > 6.12`).
     **The corner choice** (`Tracked::corner_speed`): the speed it takes a turn at, timed analytically from the law for

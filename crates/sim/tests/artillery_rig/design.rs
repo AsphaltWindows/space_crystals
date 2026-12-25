@@ -25,27 +25,27 @@ fn first_tick(t: &mut TestSim, what: &str, mut reached: impl FnMut(&TestSim) -> 
     panic!("{what}: never, in 200 ticks");
 }
 
-/// From a standstill the Rig is at 128 su a second (4 su a frame) in about 1.5 s (48 frames), and from top speed
-/// a Stop brings it to rest in about 0.5 s (16 frames).
+/// From a standstill the Rig is at 160 su a second (5 su a tick) in about 1.5 s (48 ticks), and from top speed
+/// a Stop brings it to rest in about 0.5 s (16 ticks).
 #[test]
 fn it_reaches_top_speed_in_1_5_seconds_and_stops_in_half_a_second() {
     let mut t = field(RIG, |b| b);
     let goal = from_home(gu(20.0), 0.0);
     let given = give(&mut t, P1, order(&[UNIT], OrderKind::Move(Target::Point(goal))));
     t.run_until(given + 24);
-    assert!((1.5..2.5).contains(&speed(&t)), "half way up: {}", speed(&t));
+    assert!((2.0..3.0).contains(&speed(&t)), "half way up: {}", speed(&t));
     t.run_until(given + 40);
-    assert!(speed(&t) < 3.9, "not yet at top speed: {}", speed(&t));
+    assert!(speed(&t) < 4.9, "not yet at top speed: {}", speed(&t));
     t.run_until(given + 56);
-    assert!((speed(&t) - 4.0).abs() < 0.05, "at top speed: {}", speed(&t));
+    assert!((speed(&t) - 5.0).abs() < 0.05, "at top speed: {}", speed(&t));
     give(&mut t, P1, order(&[UNIT], OrderKind::Stop));
     let frames = first_tick(&mut t, "it stops", |t| speed(t) == 0.0);
     assert!((12..=20).contains(&frames), "stops in {frames} frames");
 }
 
-/// Stopped, the Rig turns right round in about 1.1 s (35 frames: the law's SpinRate, 2 × 128 ÷ 90 radians a second).
+/// Stopped, the Rig turns right round in about 1.9 s (61 ticks at the law's SpinRate, about 95° a second).
 #[test]
-fn stopped_it_turns_right_round_in_about_1_1_seconds() {
+fn stopped_it_turns_right_round_in_about_1_9_seconds() {
     let mut t = field(RIG, |b| b);
     assert_eq!(object(&t, UNIT).facing, 0.0);
     give(
@@ -56,12 +56,12 @@ fn stopped_it_turns_right_round_in_about_1_1_seconds() {
     let frames = first_tick(&mut t, "it faces west", |t| {
         wrap_angle(object(t, UNIT).facing - PI).abs() < 0.1
     });
-    assert!((30..=42).contains(&frames), "turns round in {frames} frames");
+    assert!((54..=64).contains(&frames), "turns round in {frames} ticks");
 }
 
-/// A Reverse order backs it up at up to 128 su a second with its facing held, as the law drives it going forward.
+/// A Reverse order backs it up at up to 160 su a second with its facing held, as the law drives it going forward.
 #[test]
-fn a_reverse_order_backs_it_up_at_128_su_a_second() {
+fn a_reverse_order_backs_it_up_at_160_su_a_second() {
     let mut t = field(RIG, |b| b);
     give(
         &mut t,
@@ -79,7 +79,7 @@ fn a_reverse_order_backs_it_up_at_128_su_a_second() {
         trace.iter().all(|&(facing, ..)| facing.abs() < 0.1),
         "it keeps facing east: {trace:?}"
     );
-    assert!((top - 4.0).abs() < 0.05, "up to 4 su a frame, not past it: {top}");
+    assert!((top - 5.0).abs() < 0.05, "up to 5 su a tick, not past it: {top}");
     assert!(
         object(&t, UNIT).pos.x < HOME.x - gu(3.0),
         "backed up: {}",

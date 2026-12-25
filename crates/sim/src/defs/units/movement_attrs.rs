@@ -43,8 +43,12 @@ pub enum MovementAttrs {
     /// `systems/units.md > SpeedTurnRadiusMovement`: the tread law, which TrackWidth and ReverseMaxSpeed replace
     /// SpeedToTurnRadiusRatio for.
     SpeedTurnRadius {
-        /// TrackWidth: the distance between the two treads, space units.
+        /// TrackWidth: the distance between the two treads' centre lines, space units.
         track_width: f32,
+        /// The Silhouette's length, space units: the def's own footprint's, from one constant for both.
+        length: f32,
+        /// SpinFactor (k), [`DEFAULT_SPIN_FACTOR`] unless the vehicle's treads differ.
+        spin_factor: f32,
         /// Speeding up either way, forward or backing up.
         acceleration: Option<f32>,
         deceleration: Option<f32>,
@@ -80,6 +84,14 @@ pub enum MovementAttrs {
 /// cycle's start rounded to it at each end of the step, so a walk along an axis
 /// from a whole-numbered point stays exact in `f32`.
 pub const STRIDE_STEP_GRAIN: f32 = 1.0 / 64.0;
+
+/// A SpeedTurnRadiusMovement vehicle's SpinFactor where its doc gives none (`systems/units.md >
+/// SpeedTurnRadiusMovement > SpinFactor (k)`).
+pub const DEFAULT_SPIN_FACTOR: f32 = 3.0;
+
+/// The Limit of the turning law (`systems/units.md > SpeedTurnRadiusMovement`): a vehicle this many times longer than
+/// its TrackWidth, or more, has no spin.
+pub const PIVOT_LIMIT: f32 = 3.0;
 
 impl MovementAttrs {
     pub fn model(&self) -> MovementModel {
@@ -189,14 +201,21 @@ impl MovementAttrs {
         }
     }
 
-    /// SpinRate, radians per tick, for SpeedTurnRadiusMovement: `2 × MaxSpeed ÷ TrackWidth`, the rate it turns
-    /// at when stopped, treads in opposite directions (`systems/units.md > SpeedTurnRadiusMovement > The turning
-    /// law`). `None` for the other models.
+    /// SpinRate, radians per tick, for SpeedTurnRadiusMovement: the rate it turns at when stopped, treads in opposite
+    /// directions (`systems/units.md > SpeedTurnRadiusMovement`): `k × 2 × MaxSpeed ÷ Length` scaled by
+    /// `1 − (Length ÷ TrackWidth) ÷ PIVOT_LIMIT`, and none at or past that limit. `None` for the other models.
     pub fn spin_rate(&self) -> Option<f32> {
         match *self {
             MovementAttrs::SpeedTurnRadius {
-                track_width, max_speed, ..
-            } => Some(2.0 * max_speed / track_width),
+                track_width,
+                length,
+                spin_factor,
+                max_speed,
+                ..
+            } => {
+                let pivot = (1.0 - length / track_width / PIVOT_LIMIT).max(0.0);
+                Some(spin_factor * 2.0 * max_speed / length * pivot)
+            }
             _ => None,
         }
     }
