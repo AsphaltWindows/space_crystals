@@ -1280,25 +1280,26 @@ fn a_tick_into_its_way_a_lancer_s_way_is_priced_a_tick_less() {
 
 /// Steady plans (module docs, [`KEEP_TICKS`]): the way a unit that turns in place is on is priced as the mover drives
 /// it, the rest of its path ([`Base::rest`]), as a fresh way is priced ([`Drive`]). A Hand of Heaven at its MaxSpeed,
-/// attacking the ground at tile (20, 10), on its way to tile (7, 8) north of a block of cliffs on tiles (5, 9) to
-/// (7, 11), has just crossed into tile (4, 8), its path running on through that tile's centre and then east: it keeps
-/// that way, priced at the rest of its path, with no stop at its end: arriving with the location in its arc, it is
-/// driven through its end. By its tiles from where it stands, its first step only to a neighbour's
-/// centre, the way to tile (7, 8) would stop and turn or go round by tile (5, 7), and tile (7, 7)'s way, along its
-/// motion, would look the sooner by more than a tick.
+/// its grid's blocks of 2 × 2 tiles (`nav::size_class`), attacking the ground at tile (18, 10), on its way to the block
+/// on tile (7, 8) north of a block of cliffs on tiles (5, 10) to (7, 12), has just crossed into the block on tile
+/// (4, 8), its path running on through that block's centre and then east: it keeps that way, priced at the rest of
+/// its path, with no stop at its end: arriving with the location in its arc, it is driven through its end.
 #[test]
 fn a_unit_that_turns_in_place_keeps_the_way_it_is_on_priced_as_the_mover_drives_it() {
-    let map = map(30, 21, |x, y| (5..=7).contains(&x) && (9..=11).contains(&y));
+    let map = map(30, 21, |x, y| (5..=7).contains(&x) && (10..=12).contains(&y));
     let kind = ObjectKind::HandOfHeaven;
     let def = kind.def().unit.as_ref().unwrap();
-    let (pos, facing) = (Vec2::new(272.0, 575.0), math::vector_angle(at(4, 8) - at(3, 10)));
+    let grid = grid(kind, &map);
+    let block = |x: i32, y: i32| grid.center(TilePos::new(x, y));
+    let (pos, facing) = (Vec2::new(304.0, 607.0), math::vector_angle(block(4, 8) - block(3, 10)));
+    assert_eq!(grid.tile_of(pos), TilePos::new(4, 8));
     let momentum = math::facing_vector(facing) * def.movement.max_speed();
     let mover = crate::mover::Mover {
         momentum,
         ..Default::default()
     };
-    let to = at(7, 8);
-    let length = pos.distance(at(4, 8)) + at(4, 8).distance(to);
+    let to = block(7, 8);
+    let length = pos.distance(block(4, 8)) + block(4, 8).distance(to);
     let on_way = Base {
         momentum,
         on: On::To(to),
@@ -1309,9 +1310,9 @@ fn a_unit_that_turns_in_place_keeps_the_way_it_is_on_priced_as_the_mover_drives_
     let (way, _) = searched(
         &on_way,
         weapon(kind),
-        Shape::point(at(20, 10)),
+        Shape::point(at(18, 10)),
         &map,
-        &grid(kind, &map),
+        &grid,
         f32::INFINITY,
     );
     let kept = way.expect("a way").plan;

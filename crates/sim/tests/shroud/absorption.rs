@@ -126,7 +126,7 @@ fn a_grenade_is_judged_by_where_it_was_thrown_from() {
 }
 
 /// A release's shares against armor. Player 2's Hand of Heaven, firing at the ground on the centre of player 1's Scrap
-/// Hangar, which it doesn't see, puts its 600 into the cloud through the hangar (its blast wholly on the hangar, whose
+/// Hangar, which it doesn't see, puts its 250 into the cloud through the hangar (its blast wholly on the hangar, whose
 /// centre is under the Disciple's cloud); player 1's Prayer-mobile, a WheeledVehicle with DirectionalArmor, wholly
 /// under the cloud, facing east as it spawned with the Disciple and the missile's launcher both behind it, takes its
 /// share less its FullArmor (PointArmor 0 for each light infantry area of its 88x52), times 1, not the rear's 1.25.
@@ -147,7 +147,7 @@ fn a_release_has_no_direction() {
     assert_eq!(hp(&t, hangar), 450.0, "absorbed");
     let absorbed = buffer(&t, 2);
     assert!(
-        (absorbed - 600.0).abs() < 0.5,
+        (absorbed - 250.0).abs() < 0.5,
         "the blast wholly on the hangar: {absorbed}"
     );
     let (points, inside) = areas(&t, 2, 3);

@@ -6,11 +6,11 @@ use sc_sim::{MoveStatus, SpawnAt, Vec2};
 
 use super::{HAND, P1, SPIN, centre, done, facing, flat, move_to, step};
 
-/// A Hand of Heaven standing still turns 90° in 10 ticks (0.3 s). Facing east and sent to a point due south, it spins
-/// in place at SpinRate, 0.1625 radian (9.3°) a tick, and faces south in its 10th tick of turning (90° is 9.7 ticks of
-/// it) without having moved; only then does it set off.
+/// A Hand of Heaven standing still turns 90° in 24 ticks (0.75 s). Facing east and sent to a point due south, it spins
+/// in place at SpinRate, 15/7 radians a second (3.84° a tick), and faces south in its 24th tick of turning (90° is 23.5
+/// ticks of it) without having moved; only then does it set off.
 #[test]
-fn standing_still_it_turns_a_right_angle_in_its_tenth_tick() {
+fn standing_still_it_turns_a_right_angle_in_its_24th_tick() {
     let mut t = flat(12, 12).spawn(HAND, Some(P1), SpawnAt::Point(centre(5, 2))).start();
     let start = t.pos(1);
     move_to(&mut t, 1, &[1], centre(5, 9));
@@ -23,22 +23,23 @@ fn standing_still_it_turns_a_right_angle_in_its_tenth_tick() {
         }
         assert!(t.sim().tick() < 40, "{turns:?}");
     }
-    assert_eq!(turns.len(), 10, "{turns:?}");
+    assert_eq!(turns.len(), 24, "{turns:?}");
     assert!(
-        turns[..9].iter().all(|&turned| (turned - SPIN).abs() < 1e-6),
+        turns[..23].iter().all(|&turned| (turned - SPIN).abs() < 1e-6),
         "{turns:?}"
     );
     assert_eq!(t.pos(1), start);
     let (moved, turned) = step(&mut t, 1);
     assert_eq!(
         (moved, turned),
-        (Vec2::new(0.0, 0.125), 0.0),
-        "then it drives off, 0.125 su in its first tick"
+        (Vec2::new(0.0, 0.1875), 0.0),
+        "then it drives off, 0.1875 su in its first tick"
     );
 }
 
 /// Standing still facing east, ordered to a point due west, it spins in place without moving, then drives off. A half
-/// turn at SpinRate takes 20 ticks (19.33 of them); it moves only once it faces west, and goes straight there.
+/// turn at SpinRate takes 47 ticks (46.9 of them), about 1.47 s; it moves only once it faces west, and goes straight
+/// there.
 #[test]
 fn facing_east_and_sent_due_west_it_spins_round_where_it_stands_then_drives_off() {
     let mut t = flat(16, 6).spawn(HAND, Some(P1), SpawnAt::Point(centre(12, 2))).start();
@@ -52,7 +53,7 @@ fn facing_east_and_sent_due_west_it_spins_round_where_it_stands_then_drives_off(
         spun += usize::from(turned != 0.0);
         assert!(t.sim().tick() < 60);
     }
-    assert_eq!(spun, 20);
+    assert_eq!(spun, 47);
     while !done(&t, 1) {
         let (moved, turned) = step(&mut t, 1);
         assert_eq!((turned, moved.y), (0.0, 0.0), "it drives straight west");
@@ -71,12 +72,12 @@ fn facing_east_and_sent_due_west_it_spins_round_where_it_stands_then_drives_off(
 #[test]
 fn a_spin_a_wall_blocks_stops_at_contact() {
     let map = ["............", "............", "............", "MMMMMMMMMMMM"].join("\n");
-    // Its side 2 su from the wall's face (y = 192): its centre 20 + 2 su above it.
-    let at = Vec2::new(384.0, 170.0);
+    // Its side 2 su from the wall's face (y = 192): its centre 34 + 2 su above it.
+    let at = Vec2::new(384.0, 156.0);
     let mut t = ScenarioBuilder::new(&map)
         .spawn(HAND, Some(P1), SpawnAt::Point(at))
         .start();
-    let goal = Vec2::new(100.0, 40.0);
+    let goal = Vec2::new(100.0, 64.0);
     move_to(&mut t, 1, &[1], goal);
     let (moved, turned) = step(&mut t, 1);
     assert!(turned < 0.0 && turned > -SPIN, "the spin stopped at contact: {turned}");

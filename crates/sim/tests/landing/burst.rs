@@ -76,18 +76,18 @@ fn squat_overlap(r: f32, half: Vec2) -> f32 {
     PI * r * r - 2.0 * cap
 }
 
-/// Order it to attack a stationary tank square-on: the tank takes about 30 before armor
-/// (`factions/gdo/units/hornet.md > Placeholder stats`). Player 2's Hand of Heaven (2), 64 × 40 su, standing still
-/// and facing east, takes player 1's Hornet's (1) burst on its centre: its share, 45 × the overlap ÷ the circle's
-/// area (`systems/combat.md > AoEDamage`), is 33.3 before armour, its effective armour, PointArmor 2 × the overlap ÷
-/// the light infantry area, off that, and a blast on its centre counts as side-on, × 1
-/// (`combat::area::strike`). The 30 of the design's note are the share of a damage of 40; 45's is 33.3.
+/// Order it to attack a stationary vehicle square-on (`factions/gdo/units/hornet.md > Placeholder stats`; the share
+/// on a 64 × 40 tank, 33.3 of a damage of 45, is `defs/gdo/units/hornet.rs`'s: no unit is that size). Player 2's
+/// Prayer-mobile (2), 88 × 52 su, standing still and facing east, takes player 1's Hornet's (1) burst on its centre:
+/// its share, 45 × the overlap ÷ the circle's area (`systems/combat.md > AoEDamage`), is 40.7 before armour, its
+/// effective armour, its PointArmor × the overlap ÷ the light infantry area, off that, and a blast on its centre
+/// counts as side-on, × 1 (`combat::area::strike`).
 #[test]
-fn a_stationary_tank_square_on_takes_about_30_before_armour() {
+fn a_stationary_vehicle_square_on_takes_its_share_before_armour() {
     let builder = ScenarioBuilder::new(&flat(40, 30))
         .faction(P2, Faction::Cults)
         .spawn(HORNET, Some(P1), at(800.0, 900.0))
-        .spawn(ObjectKind::HandOfHeaven, Some(P2), at(800.0, 1150.0));
+        .spawn(ObjectKind::PrayerMobile, Some(P2), at(800.0, 1150.0));
     let mut t = started(builder);
     let (hornet, tank) = (1, 2);
     let o = object(t.sim(), tank);
@@ -101,7 +101,7 @@ fn a_stationary_tank_square_on_takes_about_30_before_armour() {
     let circle = PI * RADIUS * RADIUS;
     let inside = squat_overlap(RADIUS, half);
     let share = DAMAGE * inside / circle;
-    assert!((share - 33.3).abs() < 0.05, "about 30 before armour: {share}");
+    assert!((share - 40.74).abs() < 0.05, "about 40.7 before armour: {share}");
     let armour = point * inside / sc_sim::combat::LIGHT_INFANTRY_AREA;
     let expected = (share - armour) * 1.0;
     let hits = burst_hits(&t, hornet, tick);

@@ -1,6 +1,6 @@
 //! A Reverse given to several units is placed by the magic box, as a Move is (`systems/controls/commands.md > Reverse`,
 //! `systems/controls/commands.md > Group Destinations (Magic Box)`; `orders/destinations.rs`), tested with three Hands
-//! of Heaven abreast, facing east, 128 su apart: their box is x 768 to 832, y 204 to 500.
+//! of Heaven abreast, facing east, 192 su apart: their box is x 736 to 864, y 126 to 578.
 
 use sc_sim::testing::TestSim;
 use sc_sim::{MoveStatus, ObjectId, SimEvent, SpawnAt, Vec2, math};
@@ -9,7 +9,7 @@ use super::{BACK, HAND, P1, centre, done, facing, flat, reverse_to};
 
 /// Where Hand of Heaven `id` (1 to 3) stands at first.
 fn abreast(id: u32) -> Vec2 {
-    centre(12, 1 + 2 * id as i32)
+    centre(12, 3 * id as i32 - 1)
 }
 
 /// The three Hands of Heaven, reversed as a group to `click`; the sim is at tick 1, when the order started.
@@ -36,7 +36,7 @@ fn slot(t: &TestSim, id: u32) -> Option<Vec2> {
     orders.current.as_ref().expect("an order").order.slot
 }
 
-/// Steps until none of the three moves, checking in every tick that each moves 1.25 su at most, and as much again
+/// Steps until none of the three moves, checking in every tick that each moves 6 su at most, and as much again
 /// where a neighbour cuts its turn and the turn's push clears it (the least push in any direction, by at most its
 /// speed aside of straight back: `movement/tracked.rs`, `World::push_clear`), and, if `straight`, backwards whenever it
 /// moves, and calling `each_tick`; then that none of them failed.
@@ -102,7 +102,7 @@ fn three_abreast_reversed_to_a_point_behind_them_back_up_keeping_their_row() {
 /// three arrived, and the farthest is far nearer to it than the farthest stood.
 #[test]
 fn three_abreast_reversed_to_a_point_inside_their_spread_converge() {
-    let click = Vec2::new(790.0, 300.0);
+    let click = Vec2::new(790.0, 256.0);
     let mut t = reversed_to(click);
     for id in 1..=3 {
         assert_eq!(slot(&t, id), None, "#{id} goes to the click itself");

@@ -1,18 +1,18 @@
 //! SpeedTurnRadiusMovement in a game (`systems/units.md > SpeedTurnRadiusMovement`, `systems/units.md >
-//! TrackedVehicle`, `systems/combat.md > LocomotionOrientationConstraints[SpeedTurnRadiusMovement]`,
-//! `systems/units.md > UnitCollision > Collision Response (Un-sticking)` and `systems/units.md > UnitCollision > Ground
-//! Collision`), played through the gate with the Hand of Heaven (`factions/cults/units/hand_of_heaven.md`: 64 × 40 su,
-//! its Silhouette turning with its facing; MaxSpeed 6 su a tick, Acceleration 0.125, Deceleration 0.25, TrackWidth 30,
-//! ReverseMaxSpeed 1.25, so SpinRate 0.1625 radian a tick). The model's numbers alone are `movement/tracked/tests.rs`.
-//! `TestSim` checks the invariants after every tick, the tracked invariant S1 among them
+//! TrackedVehicle`, `systems/combat.md > LocomotionOrientationConstraints[SpeedTurnRadiusMovement]`, `systems/units.md
+//! > UnitCollision > Collision Response (Un-sticking)` and `systems/units.md > UnitCollision > Ground Collision`),
+//! played through the gate with the Hand of Heaven (`factions/cults/units/hand_of_heaven.md`: 128 × 68 su, its
+//! Silhouette turning with its facing; MaxSpeed 6 su a tick, Acceleration 0.1875, Deceleration 0.375, TrackWidth 56,
+//! ReverseMaxSpeed 6, so SpinRate 15/7 radians a second, about 0.067 a tick). The model's numbers alone are
+//! `movement/tracked/tests.rs`. `TestSim` checks the invariants after every tick, the tracked invariant S1 among them
 //! (`testing/invariants/momentum.rs`): a unit turns at most by the law at the speed it has.
 //!
 //! One test binary:
-//! - `spin`: standing still it turns 90° in its 10th tick, and spins round to a point behind it without moving, then
+//! - `spin`: standing still it turns 90° in its 24th tick, and spins round to a point behind it without moving, then
 //!   drives off; a spin a wall blocks stops at contact;
 //! - `law`: at full speed, ordered to a point at its side, it slows, then turns, never at MaxSpeed, on the law's
-//!   radii; the Reverse order backs it up at 1.25 su a tick at most, turning by the same law;
-//! - `corners`: a right-angled bend of a corridor two tiles wide, taken without touching the walls; a gentle curve
+//!   radii; the Reverse order backs it up at 6 su a tick at most, turning by the same law;
+//! - `corners`: a right-angled bend of a corridor three tiles wide, taken without touching the walls; a gentle curve
 //!   within a tenth of MaxSpeed; Rugged terrain is no ground for it;
 //! - `contact`: the contact step of a Hand of Heaven turned 30°, straight sideways by its own width;
 //! - `standing`: an idle Hand of Heaven stands, and own infantry goes round it;
@@ -37,10 +37,10 @@ use sc_sim::{MoveStatus, ObjectId, ObjectKind, OrderKind, PlayerId, SU_PER_GU, T
 
 const P1: PlayerId = PlayerId(1);
 const HAND: ObjectKind = ObjectKind::HandOfHeaven;
-/// The Hand of Heaven's MaxSpeed, ReverseMaxSpeed and SpinRate (6 su, 1.25 su and 0.1625 radians a tick).
+/// The Hand of Heaven's MaxSpeed, ReverseMaxSpeed and SpinRate (6 su, 6 su and about 0.067 radians a tick).
 const TOP: f32 = per_sec(192.0);
-const BACK: f32 = per_sec(40.0);
-const SPIN: f32 = per_sec(5.2);
+const BACK: f32 = per_sec(192.0);
+const SPIN: f32 = per_sec(15.0 / 7.0);
 
 /// The tread law: the most the Hand of Heaven turns in a tick at the speed `speed`.
 fn rate(speed: f32) -> f32 {

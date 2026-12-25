@@ -6,10 +6,12 @@
 //!   ([`loaded`], `combat::Projectile::blight`): one in flight keeps its own. The switch to Blight is gated by the
 //!   payload's technology ([`gate`], `PayloadsDef::gate`).
 //! - **The patch** ([`Patch`], the store [`Blights`], `Sim::blights`): where a Blight missile lands, phase 5e lays a
-//!   patch over its circle (`sim/blight.rs`), with no blast and no hits. It is a grid of [`CELL`] su cells aligned to
+//!   patch over its Blight's circle (`BlightDef::radius`, not the attack's AoERadius; `sim/blight.rs`), with no blast
+//!   and no hits. It is a grid of [`CELL`] su cells aligned to
 //!   the world (a tile is 8 x 8 of them), holding those whose centres lie in the circle; a cell picked up is cleaned
 //!   (`systems/mechanics/blight.md > The patch`: how finely it is tracked is ours to choose). Every cell expires with
-//!   its patch, `lifetime` after its landing. Patches may overlap, each its own.
+//!   its patch, `lifetime` after its landing. Patches may overlap, each its own layer: a shape picks up from every
+//!   one under it, cleaning each, and each expires on its own lifetime ([`Blights::pick_up`]).
 //! - **The pickup** ([`Patch::pick_up`]): an object picks up every uncleaned cell whose centre its shape covers
 //!   (`Shape::covers`: a unit's Silhouette, a building's footprint), at the landing everything inside the circle, and
 //!   afterwards each tick the ground units on the patch (`systems/mechanics/blight.md > Picking it up`). Each cell
@@ -18,21 +20,23 @@
 //!   aircraft, nothing underground, nothing held (inside a carrier, a building or the Tunnel Network: not among the
 //!   objects) and nothing in stasis.
 //! - **The poisoning** (`Object::blight`, [`Poisoned`], [`poison`]): one timer per object, in [`PARTS`]ths of a tick,
-//!   to which every pickup adds; while it runs the object loses the Blight's damage a second straight to its HP, past
-//!   its Shields and its armour (`systems/mechanics/blight.md > Poisoned`; `systems/combat.md > Shields`), the timer
-//!   counting down a tick each tick. Stasis pauses both; a held object's timer keeps running (`sim/blight.rs`). A death
-//!   by Blight goes through the removal path, credited to no one.
+//!   to which every pickup adds, counting down a tick each tick. While it runs the object loses the Blight's pulse
+//!   (`PoisonPulse`) straight from its HP, past its Shields and its armour (`systems/mechanics/blight.md > Poisoned`;
+//!   `systems/combat.md > Shields`): a whole pulse at each `every` ticks of the timer's run, counted from its start,
+//!   and when the timer runs out between two, the share of a pulse it ran since the last; what a pickup adds to a
+//!   running timer only lengthens it, and a timer refilled after it ran out counts afresh. Stasis pauses both; a held
+//!   object's timer keeps running (`sim/blight.rs`). A death by Blight takes the removal path, credited to no one.
 
 use glam::Vec2;
 use serde::{Deserialize, Serialize};
 
 use crate::command::Ability;
-use crate::defs::{BlightDef, Domain, PayloadsDef, Tech};
+use crate::defs::{BlightDef, Domain, PayloadsDef, PoisonPulse, Tech};
 use crate::hash::{StateHash, StateHasher};
 use crate::object::Object;
 use crate::shape::Shape;
 use crate::sim::capabilities as cap;
-use crate::units::{Tick, per_sec};
+use crate::units::{Tick, gu};
 
 /// A patch cell's side, space units (module docs).
 pub const CELL: f32 = 8.0;
@@ -103,8 +107,8 @@ pub struct Patch {
     pub laid: Tick,
     /// The tick in which it is gone: `lifetime` after `laid`.
     pub expires: Tick,
-    /// The HP a second an object poisoned by it loses (`BlightDef::damage_per_second`).
-    pub damage_per_second: f32,
+    /// What an object poisoned by it loses (`BlightDef::pulse`).
+    pub pulse: PoisonPulse,
     /// The first cell of its box, in cells from the world's origin.
     pub origin: (i32, i32),
     /// Its box's size, cells.
@@ -114,9 +118,10 @@ pub struct Patch {
 }
 
 impl Patch {
-    /// The patch of `def` laid in tick `laid` over the circle of `radius` su round `at`: the cells whose centres lie in
-    /// the circle.
-    pub fn lay(at: Vec2, radius: f32, laid: Tick, def: &BlightDef) -> Self {
+    /// The patch of `def` laid in tick `laid` over its circle round `at` (`BlightDef::radius`): the cells whose centres
+    /// lie in the circle.
+    pub fn lay(at: Vec2, laid: Tick, def: &BlightDef) -> Self {
+        let radius = gu(def.radius);
         let first = ((at - Vec2::splat(radius)) / CELL).floor();
         let last = ((at + Vec2::splat(radius)) / CELL).floor();
         let origin = (first.x as i32, first.y as i32);
@@ -124,7 +129,7 @@ impl Patch {
         let mut patch = Patch {
             laid,
             expires: laid + def.lifetime,
-            damage_per_second: def.damage_per_second,
+            pulse: def.pulse,
             origin,
             size,
             cells: vec![0; (size.0 * size.1).div_ceil(64) as usize],
@@ -219,14 +224,15 @@ impl StateHash for Patch {
         let Patch {
             laid,
             expires,
-            damage_per_second,
+            pulse,
             origin,
             size,
             cells,
         } = self;
         laid.hash(h);
         expires.hash(h);
-        damage_per_second.hash(h);
+        pulse.damage.hash(h);
+        pulse.every.hash(h);
         origin.0.hash(h);
         origin.1.hash(h);
         size.0.hash(h);
@@ -252,14 +258,14 @@ impl Blights {
     }
 
     /// `o` picks up from every patch what its shape covers of it (`Patch::pick_up`) at `tick`, which its timer adds
-    /// ([`Poisoned::add`]): whether it picked up any.
+    /// ([`Poisoned::add`]): every layer under it gives its own dose and is cleaned there. Whether it picked up any.
     pub fn pick_up(&mut self, o: &mut Object, tick: Tick) -> bool {
         let shape = Shape::of(o);
         let mut any = false;
         for p in &mut self.patches {
             let cells = p.pick_up(&shape);
             if cells > 0 {
-                Poisoned::add(&mut o.blight, p.dose(cells, tick), p.damage_per_second);
+                Poisoned::add(&mut o.blight, p.dose(cells, tick), p.pulse);
                 any = true;
             }
         }
@@ -278,21 +284,25 @@ impl StateHash for Blights {
 pub struct Poisoned {
     /// What is left of it, in [`PARTS`] of a tick.
     pub left: u32,
-    /// The HP a second it takes while it runs: its last pickup's patch's. Placeholder (not in the design: a damage a
-    /// second for each patch; only the Blight Payload lays one).
-    pub damage_per_second: f32,
+    /// What it has run since its last pulse, or since it started, in [`PARTS`] of a tick.
+    pub run: u32,
+    /// What it takes while it runs: its last pickup's patch's. Placeholder (not in the design: a pulse for each patch;
+    /// only the Blight Payload lays one).
+    pub pulse: PoisonPulse,
 }
 
 impl Poisoned {
-    /// `timer` adds `parts` of a tick, picked up from a patch whose Blight does `damage_per_second`.
-    pub fn add(timer: &mut Option<Poisoned>, parts: u32, damage_per_second: f32) {
+    /// `timer` adds `parts` of a tick, picked up from a patch whose Blight takes `pulse`: a running timer goes on with
+    /// its count, a fresh one starts it.
+    pub fn add(timer: &mut Option<Poisoned>, parts: u32, pulse: PoisonPulse) {
         if parts == 0 {
             return;
         }
-        let left = timer.map_or(0, |t| t.left) + parts;
+        let (left, run) = timer.map_or((0, 0), |t| (t.left, t.run));
         *timer = Some(Poisoned {
-            left,
-            damage_per_second,
+            left: left + parts,
+            run,
+            pulse,
         });
     }
 
@@ -302,8 +312,9 @@ impl Poisoned {
     }
 }
 
-/// One tick of `o`'s poisoning (module docs): its timer goes a tick down and it loses that tick's share of the
-/// Blight's damage straight from its HP, unless it is in stasis. Whether it died of it.
+/// One tick of `o`'s poisoning (module docs), unless it is in stasis: its timer goes a tick down, and it loses straight
+/// from its HP a whole pulse if the timer has run one since its last, and on running out the share of a pulse run
+/// since then. Whether it died of it.
 pub fn poison(o: &mut Object) -> bool {
     if crate::stasis::holds(o) {
         return false;
@@ -312,10 +323,20 @@ pub fn poison(o: &mut Object) -> bool {
         return false;
     };
     let taken = timer.left.min(PARTS);
-    let lost = per_sec(timer.damage_per_second) * taken as f32 / PARTS as f32;
     timer.left -= taken;
+    timer.run += taken;
+    let pulse = timer.pulse.every.max(1) * PARTS;
+    let mut lost = 0.0;
+    if timer.run >= pulse {
+        timer.run -= pulse;
+        lost += timer.pulse.damage;
+    }
     if timer.left == 0 {
+        lost += timer.pulse.damage * timer.run as f32 / pulse as f32;
         o.blight = None;
+    }
+    if lost == 0.0 {
+        return false;
     }
     let Some(hp) = &mut o.hp else {
         return false;
@@ -336,14 +357,12 @@ impl cap::Capability for BlightCapability {
         if o.payload == Payload::Blight {
             h.tag(52);
         }
-        if let Some(Poisoned {
-            left,
-            damage_per_second,
-        }) = o.blight
-        {
+        if let Some(Poisoned { left, run, pulse }) = o.blight {
             h.tag(53);
             left.hash(h);
-            damage_per_second.hash(h);
+            run.hash(h);
+            pulse.damage.hash(h);
+            pulse.every.hash(h);
         }
     }
 

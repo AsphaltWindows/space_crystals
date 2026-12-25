@@ -152,7 +152,7 @@ mod tests {
     }
 
     /// The area damage shares by the area code's exact overlap (`crate::combat::overlap`; `systems/combat.md >
-    /// AoEDamage`) of a burst on the centre of each: 33.3 to the Hand of Heaven's 64 × 40, its sides cut off; 8.01 to a
+    /// AoEDamage`) of a burst on the centre of each: 33.3 to a vehicle's 64 × 40, its sides cut off; 8.01 to a
     /// Peacekeeper's circle 27 su across, wholly inside, its own area.
     #[test]
     fn a_burst_deals_its_shares_before_armour() {
@@ -162,12 +162,10 @@ mod tests {
         };
         let r = radius * SU_PER_GU;
         assert_eq!(r, 32.0, "an AoERadius of 32 su");
-        let share = |kind: ObjectKind| {
-            let half = kind.def().silhouette().expect("a unit") / 2.0;
-            attack.damage * crate::combat::overlap(glam::Vec2::ZERO, r, -half, half) / (PI * r * r)
-        };
+        let share =
+            |half: glam::Vec2| attack.damage * crate::combat::overlap(glam::Vec2::ZERO, r, -half, half) / (PI * r * r);
         let near = |share: f32, expected: f32| (share - expected).abs() < 0.05;
-        let vehicle = share(ObjectKind::HandOfHeaven);
+        let vehicle = share(glam::Vec2::new(32.0, 20.0));
         assert!(near(vehicle, 33.31), "about 30 to a 64x40 vehicle square-on: {vehicle}");
         let infantry = attack.damage * ObjectKind::Peacekeeper.def().area() / (PI * r * r);
         assert!(near(infantry, 8.01), "about 8 to a 27 su infantry circle: {infantry}");

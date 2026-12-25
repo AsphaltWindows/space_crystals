@@ -287,7 +287,7 @@ pub struct UnitDef {
 }
 
 /// A missile's two payloads (`crate::blight`): Smite, its attack as it is, and Blight, which lays a blight patch over
-/// the attack's circle in place of its blast.
+/// a circle of its own round the landing spot in place of its blast.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PayloadsDef {
     /// The technology its owner needs to switch to Blight (`Reject::RequiresTech`).
@@ -299,10 +299,23 @@ pub struct PayloadsDef {
 /// A blight patch's parameters (`systems/mechanics/blight.md`; `crate::blight`).
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct BlightDef {
+    /// The radius of the patch's circle, grid units: its own, whatever the attack's AoERadius.
+    pub radius: f32,
     /// The patch's lifetime X, ticks from its landing (`systems/mechanics/blight.md > The patch`).
     pub lifetime: u32,
-    /// The HP a second a poisoned object loses (`systems/mechanics/blight.md > Poisoned`).
-    pub damage_per_second: f32,
+    /// What a poisoned object loses, and how often (`systems/mechanics/blight.md > Poisoned`).
+    pub pulse: PoisonPulse,
+}
+
+/// A poison's ticks (`systems/mechanics/blight.md > Poisoned`; `crate::blight::poison`): `damage` HP straight from a
+/// poisoned object's HP every `every` ticks of its blight timer's run, the first `every` after it starts, and a share
+/// of `damage` for what is left of a pulse when the timer runs out between two.
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct PoisonPulse {
+    /// The HP of a whole pulse.
+    pub damage: f32,
+    /// The ticks from one pulse to the next.
+    pub every: u32,
 }
 
 /// A suicide charge's parameters (`systems/mechanics/suicide_charge.md > Rules`, its Parameters;

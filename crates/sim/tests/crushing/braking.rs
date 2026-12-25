@@ -35,7 +35,7 @@ fn until_at_rest(t: &mut TestSim, ticks: Tick) -> Vec<(Tick, ObjectId, Locomotio
 }
 
 /// Order a Hand of Heaven to stop on a spot covered by enemy Peacekeepers: player 2's nine Peacekeepers stand on a
-/// square round (12, 4), side by side, and a tenth 56 su east of it, beyond the tank's front where it stops. Sent there
+/// square round (12, 4), side by side, and a tenth 88 su east of it, beyond the tank's front where it stops. Sent there
 /// from (2, 4), it brakes onto the spot along its leg (a Moving drive, slowing to its approach speed), crushing the
 /// nine as it reaches each, and stands exactly on the spot: the tenth, which it never overlaps, stands. Once at rest
 /// the survivor, sent to (12, 2) right through it, goes round it: the tank blocks it, and crushes it never.
@@ -50,7 +50,7 @@ fn a_tank_sent_onto_a_spot_covered_by_enemy_infantry_crushes_those_it_overlaps_a
     }
     let survivor = 11;
     let mut t = builder
-        .spawn(PEACEKEEPER, Some(P2), SpawnAt::Point(spot + Vec2::new(56.0, 0.0)))
+        .spawn(PEACEKEEPER, Some(P2), SpawnAt::Point(spot + Vec2::new(88.0, 0.0)))
         .start();
     t.without_auto_targeting();
     move_to(&mut t, 1, P1, 1, spot);
@@ -80,7 +80,7 @@ fn a_tank_sent_onto_a_spot_covered_by_enemy_infantry_crushes_those_it_overlaps_a
 
 /// Press Stop just before it reaches them: player 2's Peacekeeper stands on (9, 4), on the way of a Hand of Heaven sent
 /// east from (2, 4) at full speed (192 su a second), and a second on (12, 4), beyond. Stop comes as the tank's front is
-/// a tick's move from the first: it coasts to rest (Stopping, braking by its Deceleration, 256 su a second², so some 70
+/// a tick's move from the first: it coasts to rest (Stopping, braking by its Deceleration, 384 su a second², so some 50
 /// su), its front into the Peacekeeper, which it crushes as it brakes. It stops short of the second, which stands.
 #[test]
 fn a_tank_given_stop_just_before_enemy_infantry_coasts_into_it_and_crushes_it() {

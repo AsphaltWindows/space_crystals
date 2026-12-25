@@ -18,8 +18,8 @@ const RIDERS: [u32; 4] = [5, 6, 7, 8];
 /// Player 2's Recruits holding position: three in the Bastion's first path (9 to 11), and five in the west (12 to 16),
 /// which the riders shoot on the way.
 const ENEMIES: [u32; 8] = [9, 10, 11, 12, 13, 14, 15, 16];
-/// Player 2's six Hands of Heaven (17 to 22), which bring the Bastion down: a blast on its centre takes its share of
-/// the damage by area (`systems/combat.md > AoEDamage`), about a tenth of its HP.
+/// Player 2's six Hands of Heaven (17 to 22), which bring the Bastion down: a blast on its centre, its circle wholly on
+/// the Bastion, takes all of its damage (`systems/combat.md > AoEDamage`), a third of the Bastion's HP.
 const HANDS: [u32; 6] = [17, 18, 19, 20, 21, 22];
 /// The Bastion: the Recruit that goes into the Junkyard first.
 const BASTION: ObjectId = ObjectId(4);
@@ -77,7 +77,7 @@ pub(crate) fn cults_bastion() -> Game {
     for y in 5..=9 {
         builder = builder.spawn(ObjectKind::Recruit, Some(P2), at(1, y));
     }
-    for x in [0, 2, 4, 6, 8, 10] {
+    for x in [1, 4, 7, 10, 13, 16] {
         builder = builder.spawn(ObjectKind::HandOfHeaven, Some(P2), at(x, 16));
     }
     builder = builder

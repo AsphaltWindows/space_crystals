@@ -1,15 +1,19 @@
 //! The Hand of Heaven (`factions/cults/units/hand_of_heaven.md`): the
 //! Cults' tracked missile platform, built at the Junkyard of three Recruits (`factions/cults/structures/junkyard.md >
-//! Production`), which aims by turning its hull, its launcher
-//! barely turning (20° in all), and fires a slow DoublyDisjointed area missile out to 14 grid units. One test binary:
-//! - `verification`: fired at a building 12 tiles away, it aims for 3 s (96 ticks),
-//!   launches, and drives off at once on a Move, its Reload counting on; the missile lands 192 ticks later, about 6 s;
-//!   a unit inside its MinRange of 4 tiles is never fired at: it backs off first;
+//! Production`), which aims by turning its hull, its launcher barely turning (20° in all), and fires a DoublyDisjointed
+//! area missile out to 11 grid units, which flies a fixed 3 s. One test binary:
+//! - `verification`: fired at a building 12 tiles away, it aims for 2 s (64 ticks),
+//!   launches, and drives off at once on a Move, its Reload counting on; the missile lands 96 ticks later, 3 s, as one
+//!   fired at MinRange and one at full Range do; a unit inside its MinRange of 3 tiles is never fired at: it backs off
+//!   first; out of its front 20° it turns its hull until the target is within 10° of its heading, then aims and
+//!   launches; one missile every 160 ticks at a target that stays in Range; its launcher crosses its 20° in about
+//!   0.11 s; three centred Rocketman missiles kill a fresh one, or two from behind (a direct Artillery Rig shell's
+//!   kill is ignored, short of its HP at its size);
 //! - `hull`: stopped and facing 90° away from a building in range, it spins its hull until the building is within its
 //!   launcher's arc, then aims, then fires; so it does for an Attack Ground at a point behind it;
-//! - `blast`: the missile's 600 over its circle of 96 su: a 3x3 building takes it all, less its armour, a lone light
-//!   infantry about 12, the shooter's own units in the circle too (friendly fire), and a target that drives off in the
-//!   missile's flight dodges it;
+//! - `blast`: the missile's 250 over its circle of 48 su: a 3x3 building covering it takes it all, less its armour, a
+//!   lone light infantry about 19.8, the shooter's own units in the circle too (friendly fire), and a target that
+//!   drives off in the missile's flight dodges it;
 //! - `reveal`: fired from beyond the target's owner's sight, with a spotter, it is revealed to that owner when the
 //!   missile lands, not at the launch;
 //! - `production`: W at the Junkyard takes three free Recruits of the kind and 150 Space Crystals, and 960 ticks later
@@ -32,18 +36,19 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const HAND: ObjectKind = ObjectKind::HandOfHeaven;
 
-/// `factions/cults/units/hand_of_heaven.md > Placeholder stats`: the launcher's timings, projectile speed, blast
-/// radius, damage and ranges.
-const AIM: Tick = sc_sim::units::secs(3.0);
+/// `factions/cults/units/hand_of_heaven.md > Placeholder stats`: the launcher's timings, the missile's fixed flight,
+/// blast radius, damage and ranges.
+const AIM: Tick = sc_sim::units::secs(2.0);
 const FIRING: Tick = sc_sim::units::secs(0.125);
 const COOLDOWN: Tick = sc_sim::units::secs(0.25);
-const RELOAD: Tick = sc_sim::units::secs(6.0);
-const SPEED: f32 = sc_sim::units::per_sec(128.0);
-const RADIUS: f32 = 96.0;
-const DAMAGE: f32 = 600.0;
-const MIN_RANGE: f32 = 4.0;
+const RELOAD: Tick = sc_sim::units::secs(2.625);
+const FLIGHT: Tick = sc_sim::units::secs(3.0);
+const RADIUS: f32 = 48.0;
+const DAMAGE: f32 = 250.0;
+const RANGE: f32 = 11.0;
+const MIN_RANGE: f32 = 3.0;
 
-/// Twelve tiles, in space units: a shot at a point this far flies 768 / 4 = 192 ticks.
+/// Twelve tiles, in space units.
 const TWELVE_TILES: f32 = 12.0 * SU_PER_GU;
 
 /// A flat `w` × `h` map of open tiles.
@@ -118,12 +123,12 @@ fn launches(t: &TestSim) -> Vec<Launch> {
         .collect()
 }
 
-/// The blasts so far (`SimEvent::Blast`): their tick, attacker and centre; each of the AoERadius, 96 su.
+/// The blasts so far (`SimEvent::Blast`): their tick, attacker and centre; each of the AoERadius, 48 su.
 fn blasts(t: &TestSim) -> Vec<(Tick, Option<ObjectId>, Vec2)> {
     (t.events().iter())
         .filter_map(|(tick, e)| match *e {
             SimEvent::Blast { at, radius, attacker } => {
-                assert_eq!(radius, RADIUS, "an AoERadius of 96 su");
+                assert_eq!(radius, RADIUS, "an AoERadius of 48 su");
                 Some((*tick, attacker, at))
             }
             _ => None,

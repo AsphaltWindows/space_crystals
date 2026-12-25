@@ -33,22 +33,22 @@ const TRAIN: Tick = secs(4.5);
 const OUT: Tick = TRAIN + 959;
 /// It is ordered to attack the Deployment Center in this tick, from the rally point, 20 grid units east of it.
 const ATTACK: Tick = secs(38.75);
-/// Its missiles leave in these ticks, one cycle apart (9.375 s, 300 ticks: `systems/combat.md > AttackPhase`), and land
-/// in these, 238 ticks of flight later (950.5 su at 4 su a tick). Its way to a firing position is the fastest there
-/// is (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4): facing west already, it drives
+/// Its missiles leave in these ticks, one cycle apart (5 s, 160 ticks: `systems/combat.md > AttackPhase`), and land in
+/// these, 96 ticks of flight later (`systems/combat.md > ProjectileSpeed`). Its way to a firing position is the fastest
+/// there is (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4): facing west already, it drives
 /// straight west from [`ATTACK`] on, getting up to its MaxSpeed from rest, unbraked for its way's end, so that the
-/// Deployment Center comes into its Range, 14 grid units from its centre, and it aims as it brakes to rest, at x 1398,
-/// 790 su off the footprint.
-const LAUNCHES: [Tick; 2] = [1406, 1706];
-const LANDINGS: [Tick; 2] = [1644, 1944];
-/// It is sent back to the rally point in the tick after its second launch (shoot-and-scoot).
-const SCOOT: Tick = LAUNCHES[1] + 1;
-/// What each missile takes off the Deployment Center: all 600 of its blast, the circle of 96 su wholly on the
+/// Deployment Center comes into its Range, 11 grid units from its centre, and it aims as it brakes to rest, at x 1231,
+/// 589 su off the footprint.
+const LAUNCHES: [Tick; 5] = [1400, 1560, 1720, 1880, 2040];
+const LANDINGS: [Tick; 5] = [1496, 1656, 1816, 1976, 2136];
+/// It is sent back to the rally point in the tick after its fifth launch (shoot-and-scoot).
+const SCOOT: Tick = LAUNCHES[4] + 1;
+/// What each missile takes off the Deployment Center: all 250 of its blast, the circle of 48 su wholly on the
 /// footprint, less its PointArmor 1 for each light infantry unit's area the circle covers (`systems/units.md >
-/// FullArmor`: π × 96² over it).
-const BLAST_ON_IT: f32 = 600.0 - std::f32::consts::PI * 96.0 * 96.0 / sc_sim::combat::LIGHT_INFANTRY_AREA;
-/// The game's last tick: the Deployment Center falls at 1:00.75 (tick 1944).
-const END: Tick = 2100;
+/// FullArmor`: π × 48² over it).
+const BLAST_ON_IT: f32 = 250.0 - std::f32::consts::PI * 48.0 * 48.0 / sc_sim::combat::LIGHT_INFANTRY_AREA;
+/// The game's last tick: the Deployment Center falls at 1:06.75 (tick 2136).
+const END: Tick = 2300;
 
 thread_local! {
     /// The Recruits inside the Junkyard as the Hand of Heaven is queued, longest inside first.
@@ -75,10 +75,10 @@ fn gap(hand: &sc_sim::Object, target: &sc_sim::Object) -> f32 {
 /// 150 Space Crystals, 30 s), which comes out at [`OUT`] half inside the middle of side C, facing out, at full
 /// HP, the Recruit inside the longest, the other two gone, and drives to the Junkyard's default rally point. At
 /// [`ATTACK`] it is ordered to attack player 2's Deployment Center (id 6), 20 grid units west: it drives into range,
-/// 14 grid units, and stands there, well beyond its own sight of 7 and the Deployment Center's of 6, where only the
-/// spotter sees the target, and shells it: two missiles 300 ticks apart, each of [`BLAST_ON_IT`]. Player 2 sees
+/// 11 grid units, and stands there, well beyond its own sight of 7 and the Deployment Center's of 6, where only the
+/// spotter sees the target, and shells it: five missiles 160 ticks apart, each of [`BLAST_ON_IT`]. Player 2 sees
 /// nothing of it until the first lands, which reveals it (`core/vision.md > Attacks from outside vision`). In the tick
-/// after the second launch it is sent back to the rally point, and it drives off while the missile flies, which then
+/// after the fifth launch it is sent back to the rally point, and it drives off while the missile flies, which then
 /// brings the Deployment Center down. Every hit of the game is the Hand of Heaven's on it.
 pub(crate) fn hand_of_heaven() -> Game {
     let mut builder =
@@ -148,7 +148,7 @@ pub(crate) fn hand_of_heaven() -> Game {
             if tick == OUT {
                 assert_eq!(produced, [HAND], "tick {tick}");
                 let o = sim.object(HAND).expect("out");
-                assert_eq!((o.kind, o.pos, o.hp), (ObjectKind::HandOfHeaven, EXIT, Some(200.0)));
+                assert_eq!((o.kind, o.pos, o.hp), (ObjectKind::HandOfHeaven, EXIT, Some(240.0)));
                 assert!(math::facing_vector(o.facing).x < -0.999, "facing out, west");
                 INSIDE.with_borrow(|inside| {
                     for gone in &inside[1..] {
@@ -201,10 +201,11 @@ pub(crate) fn hand_of_heaven() -> Game {
                 let hand = sim.object(HAND).expect("the Hand of Heaven");
                 assert!(sim.is_visible(P2, hand), "revealed as the missile lands");
             }
-            if tick == LANDINGS[1] {
+            if tick == LANDINGS[4] {
                 let hand = sim.object(HAND).expect("the Hand of Heaven");
-                let left = hand.pos.distance(sim.object(TARGET).map_or(Vec2::ZERO, |t| t.pos));
-                assert!(left > 1100.0, "driven off before the last landing: {left} su off");
+                // The Deployment Center's centre, gone in this tick: it launched 783 su from it.
+                let left = hand.pos.distance(Vec2::new(448.0, 576.0));
+                assert!(left > 950.0, "driven off before the last landing: {left} su off");
             }
         },
         expect: |sim| {
@@ -214,7 +215,7 @@ pub(crate) fn hand_of_heaven() -> Game {
             assert!(sim.object(TARGET).is_none(), "the Deployment Center fell");
             assert!(sim.object(GENERATOR).is_some() && sim.object(SPOTTER).is_some());
             let hand = sim.object(HAND).expect("the Hand of Heaven");
-            assert_eq!(hand.hp, Some(200.0), "untouched");
+            assert_eq!(hand.hp, Some(240.0), "untouched");
             assert!(hand.pos.distance(RALLY) < 32.0, "back at the rally point: {}", hand.pos);
         },
     }

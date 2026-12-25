@@ -448,19 +448,21 @@ ticks spent in it. Hashed and serialized like all state.
   Payloads: Smite and Blight`): the Hand of Heaven's second missile payload, `Ability::Payload { blight }` (a toggle
   gated by `Tech::BlightPayload`, `Object::payload`, not an order). The missile takes the payload at its launch: a
   Blight one carries the def's `BlightDef` in `Projectile::blight` and, landing in `Sim::step_blight`, makes no blast
-  and no hit but lays a `Patch`, a bitset of 8 su cells aligned to the world, those whose centres lie in its circle,
-  stored in `Sim::blights` (`Blights`; hashed and saved only while a patch lives or an object is poisoned, so no
-  golden moves). Each cell is picked up once, by an object of `blight::picks_up` (a destructible ground object not in
-  stasis, never an aircraft, an underground unit or a held one) whose shape covers its centre
-  (`Shape::covers`): at the landing every such object near the patch, then each tick the ground units on the map.
-  A pickup adds `cells x remaining` parts to the object's `Poisoned` timer (`Object::blight`), which
-  `blight::poison` runs down each tick while it drops the object's HP by the patch's damage a second, past Shields and
-  armour; the timer keeps running aboard a carrier, in a building or in the network, and stasis pauses it (the
-  stasis step moves its clock). The objects it kills leave through the removal path, credited to no one. The landing
-  reveals the shooter (`Vision::reveal`) to the owners of the objects that picked up. The client draws the patches
-  (`crates/game/src/blight_view.rs`), a poisoned object's mark and its owner's timer (`combat_effects/buffs.rs`,
-  `blight_marks`) and the Hand of Heaven's R Payload (see `client-architecture-visuals.md` and
-  `client-architecture-command-ui.md`).
+  and no hit but lays a `Patch`, a bitset of 8 su cells aligned to the world, those whose centres lie in its circle
+  (`BlightDef::radius`, its own, not the missile's AoERadius), stored in `Sim::blights` (`Blights`; hashed and saved
+  only while a patch lives or an object is poisoned, so no golden moves). Each cell is picked up once, by an object of
+  `blight::picks_up` (a destructible ground object not in stasis, never an aircraft, an underground unit or a held one)
+  whose shape covers its centre (`Shape::covers`): at the landing every such object near the patch, then each tick the
+  ground units on the map. A pickup adds `cells x remaining` parts to the object's `Poisoned` timer (`Object::blight`),
+  which `blight::poison` runs down each tick; the object loses the patch's pulse (`PoisonPulse`) from its HP, past
+  Shields and armour, a whole one at each `every` ticks of the timer's run, counted from its start, and a share of one
+  when the timer ends between two; a pickup lengthens a running timer, and one refilled after it ran out counts afresh.
+  Each layer under a shape is picked up, and each expires on its own lifetime. The timer keeps running aboard a carrier,
+  in a building or in the network, and stasis pauses it (the stasis step moves its clock). The objects it kills leave
+  through the removal path, credited to no one. The landing reveals the shooter (`Vision::reveal`) to the owners of the
+  objects that picked up. The client draws the patches (`crates/game/src/blight_view.rs`), a poisoned object's mark and
+  its owner's timer (`combat_effects/buffs.rs`, `blight_marks`) and the Hand of Heaven's R Payload (see
+  `client-architecture-visuals.md` and `client-architecture-command-ui.md`).
 - **TailDisjointed attacks** (`combat/phases.rs`; `systems/combat.md > TailDisjointed`; the Cults'
   Gunner's): locked as a DoublyDisjointed attack is (`Shooter::locks`, `AttackPhase::FiringAt`),
   at an object or a location, with no projectile. At the end of Firing it strikes the locked spot (`phases::strike`):

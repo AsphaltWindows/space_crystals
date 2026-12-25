@@ -35,10 +35,10 @@ fn through_the_gap(kind: ObjectKind, faction: Faction, ticks: u32) -> f32 {
 #[test]
 fn it_cannot_pass_a_one_tile_gap_and_a_narrower_unit_can() {
     let wall = 15.0 * sc_sim::SU_PER_GU;
-    let narrow = ObjectKind::HandOfHeaven.def().silhouette().expect("a vehicle");
+    let narrow = ObjectKind::Seeker.def().silhouette().expect("a vehicle");
     assert!(narrow.min_element() <= 64.0, "a unit 64 su wide or less: {narrow}");
     assert!(
-        through_the_gap(ObjectKind::HandOfHeaven, Faction::Cults, 600) > wall + 64.0,
+        through_the_gap(ObjectKind::Seeker, Faction::Cults, 600) > wall + 64.0,
         "the narrower one passes"
     );
     assert!(

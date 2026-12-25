@@ -126,7 +126,7 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
    - Blight, `Sim::step_blight` (`sim/blight.rs`, `blight.rs`; *Combat > Blight*): in 5e, after the tick's dead left
      and before the disabling grenades burst: the patches whose time is over go, the Blight missiles due land (a patch
      each, picked up by whole shape), the ground units on the map pick up what they cover where 5d left them, in id
-     order, and every poisoned object, held ones too, loses its tick of HP.
+     order, and every poisoned object, held ones too, runs its timer a tick, losing a pulse where one falls due.
    - Patches, `patches::lay`: right after the tethers, the patches whose time is over go; then each
      unit with a toggle on, in id order, lays its trail's head where 5d left it (its head laid again, or a new head and
      the discs along its move) and drains its tank by how far it moved, its toggle off once the tank is empty. Before

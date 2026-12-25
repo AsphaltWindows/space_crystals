@@ -147,23 +147,23 @@ fn a_tracked_vehicle_against_a_cliff_beside_its_goal_arrives() {
     );
 }
 
-/// The playtest's HandOfHeaven: at the mouth of a passage one tile wide, its front corner on the wall east of it and
+/// The playtest's HandOfHeaven: at the mouth of a passage two tiles wide, its front corner on the wall east of it and
 /// its side on the corner west of the mouth, sent down the passage. Its spin at rest sweeps its corners farther
 /// than one tick's acceleration frees: it spins by the part of it that a push that far frees, and turns in.
 #[test]
 fn a_tracked_vehicle_wedged_at_a_passage_mouth_spins_free_and_goes_down_it() {
     let m = map(24, 16, |x, y| {
-        ((17..=19).contains(&x) && (10..=12).contains(&y)) || ((13..=15).contains(&x) && (11..=12).contains(&y))
+        ((18..=20).contains(&x) && (9..=12).contains(&y)) || ((13..=15).contains(&x) && (11..=12).contains(&y))
     });
     let mut t = ScenarioBuilder::new(&m)
         .spawn(HAND, Some(P1), SpawnAt::Point(Vec2::new(300.0, 300.0)))
         .start();
     let a = face(&mut t, 1, 14.8_f32.to_radians());
     let (s, c) = (math::sin(a), math::cos(a));
-    // Its front left corner 0.01 su west of x = 1088, its right side 0.01 su off the corner at (1024, 704).
-    let x = 1088.0 - (32.0 * c + 20.0 * s) - 0.01;
-    let y = 704.0 - (20.01 - s * (1024.0 - x)) / c;
-    put_and_send(&mut t, 1, Vec2::new(x, y), Vec2::new(1056.0, 900.0), 1200);
+    // Its front left corner 0.01 su west of x = 1152, its right side 0.01 su off the corner at (1024, 704).
+    let x = 1152.0 - (64.0 * c + 34.0 * s) - 0.01;
+    let y = 704.0 - (34.01 - s * (1024.0 - x)) / c;
+    put_and_send(&mut t, 1, Vec2::new(x, y), Vec2::new(1088.0, 900.0), 1200);
 }
 
 /// The sweep: the Seeker, the HandOfHeaven and the Bastion, pressed against a straight cliff at 0° to 80° from its

@@ -5,10 +5,12 @@
 //! thrower's style ([`ShotStyle::of`], from its kind's client module): the Grenadier's a grenade with its fuse lit,
 //! any other a plain ball. A missile, the Rocketman's ([`ShotStyle::Missile`]), flies flat instead, from the shooter's
 //! muzzle to the target's body as a shot does (`super::draw::MUZZLE_LIFT`), up to an aircraft's flight
-//! ([`Flight::lift`]), nose first with its exhaust lit ([`missile_shape`]). A homing missile (HeadDisjointed,
-//! `sc_sim::combat::projectiles::Homing`) has no path known at its launch: it is drawn from the sim's store as the sim
-//! steers it ([`homing_missiles`]), between where the last two ticks left it, and its launch draws nothing
-//! (`SimEvent::ProjectileLaunched::homing`).
+//! ([`Flight::lift`]), nose first with its exhaust lit ([`missile_shape`]). The Hand of Heaven's missile
+//! ([`ShotStyle::Ballistic`]), drawn as a missile too, flies a parabola of its own from its launcher to the ground it
+//! lands on, nose first along it, [`BALLISTIC_PEAK`] high halfway whatever its way's length. A homing missile
+//! (HeadDisjointed, `sc_sim::combat::projectiles::Homing`) has no path known at its launch: it is drawn from the sim's
+//! store as the sim steers it ([`homing_missiles`]), between where the last two ticks left it, and its launch draws
+//! nothing (`SimEvent::ProjectileLaunched::homing`).
 //!
 //! The fog (`core/vision.md > Attacks from outside vision`): a projectile shows while its point on the ground is over a
 //! Visible tile ([`shows_flight`]), as a shot's path is cut ([`super::visible_spans`]), with no exceptions: a revealed
@@ -31,6 +33,9 @@ use crate::viewer_events::{Perception, Sighting};
 /// How high the arc of a projectile rises halfway, as a share of its path's length. Placeholder (not in the design): a
 /// lob, so that a grenade reads as thrown.
 pub const ARC: f32 = 0.25;
+/// How high the Hand of Heaven's missile rises halfway along its parabola, su, at every distance: its flight takes the
+/// same time however far it goes. Placeholder (not in the design): 3 grid units.
+pub const BALLISTIC_PEAK: f32 = 192.0;
 /// The projectile's radius and its shadow's, su (placeholders).
 const RADIUS: f32 = 4.0;
 const SHADOW: Vec2 = Vec2::new(5.0, 3.0);
@@ -98,13 +103,17 @@ impl Flight {
 
     /// How high above its point on the ground it is drawn at `progress`, su: the arc's parabola, [`ARC`] of its path's
     /// length halfway, over a line from the shooter's muzzle (`draw::MUZZLE_LIFT` up) down to the ground it lands on;
-    /// a missile's at a muzzle's height all the way, flat, from its shooter's body to its target's.
+    /// a missile's at a muzzle's height all the way, flat, from its shooter's body to its target's; a ballistic
+    /// missile's its own parabola, on the ground at both ends and [`BALLISTIC_PEAK`] up halfway.
     pub fn height(&self, progress: f32) -> f32 {
-        if ShotStyle::of_flight(self.weapon) == ShotStyle::Missile {
-            return MUZZLE_LIFT;
+        match ShotStyle::of_flight(self.weapon) {
+            ShotStyle::Missile => MUZZLE_LIFT,
+            ShotStyle::Ballistic => 4.0 * BALLISTIC_PEAK * progress * (1.0 - progress),
+            _ => {
+                let arc = 4.0 * ARC * self.from.distance(self.to) * progress * (1.0 - progress);
+                arc + MUZZLE_LIFT * (1.0 - progress)
+            }
         }
-        let arc = 4.0 * ARC * self.from.distance(self.to) * progress * (1.0 - progress);
-        arc + MUZZLE_LIFT * (1.0 - progress)
     }
 
     /// Its lift at `progress`, terrain levels: from its shooter's to its target's ([`Flight::lift`]).
@@ -114,11 +123,15 @@ impl Flight {
 
     /// Where it is drawn at `progress`, view space: over its point on the ground, lifted ([`Flight::lift_at`]), and
     /// [`Flight::height`] up from there; from its shooter's muzzle ([`Flight::muzzle`]), which it leaves behind
-    /// along its way.
+    /// along its way. A ballistic missile leaves its shooter's muzzle where it has one, else its drawn ground point.
     fn drawn(&self, map: &Map, progress: f32) -> Vec2 {
         let ground = self.ground(progress);
         let lifted = drawn_at_height(ground, map.height_at(ground) + self.lift_at(progress));
-        lifted - Vec2::new(0.0, self.height(progress)) + from_muzzle(self.muzzle) * (1.0 - progress)
+        let start = match ShotStyle::of_flight(self.weapon) {
+            ShotStyle::Ballistic => self.muzzle.unwrap_or(Vec2::ZERO),
+            _ => from_muzzle(self.muzzle),
+        };
+        lifted - Vec2::new(0.0, self.height(progress)) + start * (1.0 - progress)
     }
 }
 
@@ -172,12 +185,19 @@ pub fn shows_flight(sim: &Sim, sight: &Sight, flight: &Flight, progress: f32) ->
 
 /// The projectile at `progress` of its way, in its shooter's colour, above its shadow on the ground; a grenade
 /// ([`ShotStyle::Grenade`]) with its fuse lit on its top; a missile ([`ShotStyle::Missile`]) as
-/// [`missile_shape`] draws one, heading along its path.
+/// [`missile_shape`] draws one, heading along its path; a ballistic missile ([`ShotStyle::Ballistic`]) alike, heading
+/// along its parabola where it is.
 pub(super) fn projectile_shape(mesh: &mut ColorMesh, map: &Map, flight: &Flight, progress: f32, z: f32) {
     let ground = flight.ground(progress);
     let drawn = drawn_at_height(ground, map.height_at(ground));
-    if ShotStyle::of_flight(flight.weapon) == ShotStyle::Missile {
-        let heading = flight.drawn(map, 1.0) - flight.drawn(map, 0.0);
+    let style = ShotStyle::of_flight(flight.weapon);
+    if matches!(style, ShotStyle::Missile | ShotStyle::Ballistic) {
+        let heading = match style {
+            ShotStyle::Ballistic => {
+                flight.drawn(map, (progress + 0.01).min(1.0)) - flight.drawn(map, (progress - 0.01).max(0.0))
+            }
+            _ => flight.drawn(map, 1.0) - flight.drawn(map, 0.0),
+        };
         let missile = Missile {
             body: flight.drawn(map, progress),
             heading: heading.try_normalize().unwrap_or(Vec2::X),
@@ -197,7 +217,7 @@ pub(super) fn projectile_shape(mesh: &mut ColorMesh, map: &Map, flight: &Flight,
     );
     let body = lighten(player_color(flight.owner).to_srgba(), 0.35);
     oval(mesh, center, Vec2::splat(RADIUS - 0.5), z, body.into());
-    if ShotStyle::of_flight(flight.weapon) == ShotStyle::Grenade {
+    if style == ShotStyle::Grenade {
         let fuse = center + Vec2::new(RADIUS * 0.5, RADIUS);
         oval(mesh, fuse, Vec2::splat(FUSE_RADIUS), z, FUSE);
     }
@@ -386,6 +406,42 @@ mod tests {
                 "{weapon:?}"
             );
         }
+    }
+
+    /// The Hand of Heaven's missile flies its parabola whatever its way's length: on the ground where it leaves and
+    /// where it lands, [`BALLISTIC_PEAK`] up halfway, its highest, on a short way as on a long one; from its shooter's
+    /// muzzle where it has one, else from its drawn ground point.
+    #[test]
+    fn the_hand_of_heaven_s_missile_rises_as_high_on_a_short_way_as_on_a_long_one() {
+        let sim = Sim::new(&ScenarioBuilder::new(&vec![".".repeat(8); 8].join("\n")).build());
+        let map = sim.map();
+        let short = Flight {
+            weapon: Some(ObjectKind::HandOfHeaven),
+            ..flight(0, 96)
+        };
+        let long = Flight {
+            to: Vec2::new(704.0, 0.0),
+            ..short.clone()
+        };
+        for f in [&short, &long] {
+            assert_eq!((f.height(0.0), f.height(1.0)), (0.0, 0.0), "on the ground at both ends");
+            assert_eq!(f.height(0.5), BALLISTIC_PEAK, "its peak halfway");
+            for k in 0..=40 {
+                assert!(f.height(k as f32 / 40.0) <= f.height(0.5), "highest halfway");
+            }
+        }
+        for progress in [0.1, 0.25, 0.5, 0.75, 0.9] {
+            assert_eq!(short.height(progress), long.height(progress), "as high at {progress}");
+        }
+        let ground = drawn_at_height(short.from, map.height_at(short.from));
+        assert!(short.drawn(map, 0.0).abs_diff_eq(ground, 1e-4));
+        let at = Vec2::new(-20.0, -30.0);
+        let muzzled = Flight {
+            muzzle: Some(at),
+            ..short.clone()
+        };
+        assert!(muzzled.drawn(map, 0.0).abs_diff_eq(ground + at, 1e-4));
+        assert!(muzzled.drawn(map, 1.0).abs_diff_eq(short.drawn(map, 1.0), 1e-4));
     }
 
     /// A missile (a Rocketman's) flies flat, at a muzzle's height all the way, and up from its shooter's flight

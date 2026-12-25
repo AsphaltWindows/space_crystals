@@ -1,5 +1,5 @@
 //! The soak of `docs/movement.md > 8` with turned shapes: Seekers (88 × 60 su, their Silhouettes turning with their
-//! facing) and Hands of Heaven (64 × 40 su, tracked) among Guards and Peacekeepers, on random maps of walls
+//! facing) and Hands of Heaven (128 × 68 su, tracked) among Guards and Peacekeepers, on random maps of walls
 //! with gaps, under seeded random orders. `TestSim` checks the invariants I1–I7 after every tick: I1 between turned
 //! shapes by the separating-axis test, I2 with a turned shape against the tiles, and the turning laws W1 and S1.
 //! Nothing panics, the vehicles turn and get where they are sent, every move ends, and the run is deterministic.
@@ -64,14 +64,14 @@ fn soak(seed: u64) -> (TestSim, [Vec<ObjectId>; 2]) {
     let mut t = ScenarioBuilder::new(&random_map(&mut rng)).seed(seed).start();
     t.without_auto_targeting();
     let mut spawned = 0;
-    for cell in 0..18 * 18 {
+    for cell in 0..14 * 18 {
         let kind = match spawned % 4 {
             0 => ObjectKind::Seeker,
             1 => ObjectKind::Guard,
             2 => ObjectKind::Peacekeeper,
             _ => ObjectKind::HandOfHeaven,
         };
-        let at = Vec2::new((cell % 18) as f32, (cell / 18) as f32) * 110.0 + Vec2::splat(100.0);
+        let at = Vec2::new((cell % 14) as f32 * 136.0, (cell / 14) as f32 * 100.0) + Vec2::splat(100.0);
         let jitter = Vec2::new(rng.below(30) as f32, rng.below(30) as f32);
         let spawn = PlayerCommand {
             player: P1,
@@ -179,12 +179,12 @@ fn seeker_outcomes_over_eight_seeds() {
 /// Wheeled, a Seeker jams for good where its turn is cut and nothing makes way: it can't turn in place, it backs up
 /// only on a Reverse, and neither an enemy nor an idle vehicle steps aside. With the scattered single tiles and 72
 /// units on 32 × 32 tiles, many of its moves end that way, more of them failed than arrived: the bound asks only that
-/// they get somewhere (in seed 1, among Hands of Heaven of 6 su a tick, 5 of the 21 that end).
+/// they get somewhere (in seed 1, among Hands of Heaven of 6 su a tick, 6 of the 37 that end).
 ///
 /// With 24 Hands of Heaven added, 96 units. Tracked, a Hand of Heaven spins where a Seeker's turn is cut, and it
 /// doesn't yield when idle either; it jams where its spin is cut and backing off by one tick's acceleration doesn't
 /// free it. Slower than a Seeker (6 su a tick to its 9), fewer of its moves end before the next order replaces them:
-/// the bound asks for 2 of them arrived in each seed (in seed 1, 10 of the 14 that end).
+/// the bound asks for 2 of them arrived in each seed (in seed 1, 13 of the 23 that end).
 ///
 /// The Hands of Heaven crush the other player's Peacekeepers (`tests/crushing/`), which sends the games another way.
 #[test]
@@ -192,7 +192,7 @@ fn seekers_among_other_units_under_random_orders_keep_the_invariants() {
     soak_checks(2);
 }
 
-/// The soak above, with 3 of the Hands of Heaven's moves arriving in each seed (in seed 1, 10 of the 14 that end).
+/// The soak above, with 3 of the Hands of Heaven's moves arriving in each seed (in seed 1, 13 of the 23 that end).
 #[test]
 fn seekers_among_other_units_under_random_orders_let_three_hands_of_heaven_arrive() {
     soak_checks(3);

@@ -194,8 +194,8 @@ fn a_turn_of_135_degrees_begins_a_quarter_turn_s_tangent_before_the_corner_and_e
 
 /// A Hand of Heaven that braked for a right turn to its corner choice from full speed (`Tracked::ahead`,
 /// `Tracked::corner_speed`) passes the turn within a step of it, and turns on the arc of that speed, which it keeps,
-/// that speed over the tread law's rate at it, about 81 su: its waypoints lie on that arc as a wheeled unit's on its
-/// circle, 4 for its quarter turn (2 × acos(1 − 2 ÷ 81) ≈ 25.5°).
+/// that speed over the tread law's rate at it, about 90 su: its waypoints lie on that arc as a wheeled unit's on its
+/// circle, 5 for its turn, each at most 2 × acos(1 − 2 ÷ 90) ≈ 24.2° round from the last.
 #[test]
 fn a_tracked_unit_s_right_angle_is_the_arc_of_its_corner_speed() {
     let movement = ObjectKind::HandOfHeaven.def().unit.as_ref().expect("a unit").movement;
@@ -216,13 +216,13 @@ fn a_tracked_unit_s_right_angle_is_the_arc_of_its_corner_speed() {
     });
     let radius = speed / tracked.rate(speed);
     assert_eq!(began, Tried::Given);
-    assert!((79.0..84.0).contains(&radius), "{radius}");
+    assert!((88.0..92.0).contains(&radius), "{radius}");
     let centre = at + v(0.0, radius);
     let to = path[2] - centre;
     let angle = (math::atan2(to.y, to.x) - libm::acosf(radius / to.length()) + FRAC_PI_2).rem_euclid(TAU);
     let turn = &mover.path[1..mover.path.len() - 1];
     assert_on_circle(turn, centre, radius, angle);
-    assert_eq!(turn.len(), 4);
+    assert_eq!(turn.len(), 5);
     let tracked_model = MovementModel::SpeedTurnRadius as usize;
     assert_eq!(counters.turn_waypoints.begun[tracked_model], 1);
 }

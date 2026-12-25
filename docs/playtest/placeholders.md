@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-403 marks.
+404 marks.
 
 ## GDO (6)
 
@@ -94,7 +94,7 @@ data files). Regenerate it before a playtest:
 
 ### Blight (1)
 
-- `damage_per_second: f32`: The HP a second it takes while it runs: its last pickup's patch's. Placeholder (not in the design: a damage a second for each patch; only the Blight Payload lays one). (`crates/sim/src/blight.rs`)
+- `pulse: PoisonPulse`: What it takes while it runs: its last pickup's patch's. Placeholder (not in the design: a pulse for each patch; only the Blight Payload lays one). (`crates/sim/src/blight.rs`)
 
 ### Buildings that hold units (8)
 
@@ -217,7 +217,7 @@ data files). Regenerate it before a playtest:
 - With no room, the order ends as below, `full`, as at a full building: Placeholder (not in the design: a unit that gets to a full Transport). (`crates/sim/src/sim/network/entries.rs`)
 - A burst under way ends (`crate::thrust`): Placeholder (not in the design: a unit that goes in mid-burst). (`crates/sim/src/sim/network.rs`)
 
-### Orders (15)
+### Orders (16)
 
 - How far beyond the rims of the circles it turns on a unit that can't turn in place needs its mark to come round onto it with its weapon, `attrs`: `Orders::aim_turn_margin_su`, and the weapon's MinRange (the Assault Bike's 1.5 grid units). Placeholder (not in the design: how a vehicle comes round onto a mark beyond its MinRange): coming round at speed, it brakes straight on, up to 78 su from the Bike's top speed, and from a mark only the turn margin out it came to rest inside its MinRange, and backed off. (`crates/sim/src/orders/aim.rs`)
 - A location, which no vision loses (`systems/controls/command_behaviors.md > AttackingLocation > Algorithm`), has no such bound. Placeholder (not in the design: a way to a firing position that takes the unit out of its own sight of its target). (`crates/sim/src/orders/approach.rs`)
@@ -226,6 +226,7 @@ data files). Regenerate it before a playtest:
 - A Glider can't back off: its passes carry it through and away. Placeholder (not in the design: a Glider's target inside its MinRange; the Sparrow has none). (`crates/sim/src/orders/engage.rs`)
 - One that comes to rest off the door before its descent (pushed off by the air units' soft separation while it waits its turn, `movement::air`, or given up by the stuck rule while they keep it off) flies back to it. Placeholder (not in the design: an aircraft waiting its turn at the entry door). (`crates/sim/src/orders/enter.rs`)
 - A walk that arrived as near as it gets goes after the carrier again if the carrier has moved since its path was planned (`Mover::planned_target`), as a chase does (`orders::engage`). Placeholder (not in the design: boarding within Proximity, from any side). (`crates/sim/src/orders/enter.rs`)
+- Its walk goes there again whenever the spot behind it has moved: by more than a tile while the unit is on its way, at all once it has stopped. Placeholder (not in the design: how far the carrier moves before the walk is planned again). (`crates/sim/src/orders/enter.rs`)
 - An illusion mirrors its parent's channel (`crate::mirage`): a channel that started in this phase gives the illusion a Shroud order of its own, in place of its orders, which ends when its parent channels no more (`super::shroud`), the parent, made before it, having had its turn. Placeholder (not in the design): an illusion made in the tick its parent starts channelling, which has no turn in it, doesn't mirror that channel. (`crates/sim/src/orders/run.rs`)
 - `descent: Option<Progress>`: A new order ends the Enter and its descent with it: Placeholder (not in the design: an order during the descent). (`crates/sim/src/orders/state.rs`)
 - `pursuit_margin_ticks = secs(0.0625)`: `systems/controls/command_behaviors.md > AttackingObject`, step 4's Pursuit braking: a chaser brakes only while its target would stay this far inside its Range, as the distance its top speed covers in this time, so that it is the same distance at any tick rate (`orders::engage::close_in`). Placeholder (the design's): a sixteenth of a second. (`crates/sim/src/tuning/orders.rs`)
@@ -262,9 +263,8 @@ data files). Regenerate it before a playtest:
 
 - A press that names both stations (Placeholder (not in the design: a command naming several casters), as the Shrine's): it scans from the first in id order that is ready, once. (`crates/sim/tests/radar/cooldown.rs`)
 
-### Recruit gathering (2)
+### Recruit gathering (1)
 
-- **Q0277** `CROWD_WAIT = 2 * JAM`: Crowding a face is the player's to sort out. Placeholder (Q0277): it stays until the design's answer. (`crates/sim/tests/recruit_gathering/crowds.rs`)
 - Read for one patch, the patch facing the long side's middle tile gives three Recruits, one a lane, 3.42, 89% of three alone (3.84), and the patch at the end of a short side 3.36: the middle patch keeps within 3% of the end's. Placeholder (not in the design: the bounds are what strides give, below the full efficiency of `factions/cults/economy.md > Economy check`). (`crates/sim/tests/recruit_gathering/crowds.rs`)
 
 ### Repair (10)
@@ -354,7 +354,7 @@ data files). Regenerate it before a playtest:
 
 - A sickly yellow-green with a darker rim, every rim drawn first and every body over them, so that the cells of a patch show as one field with one outline round it, and round each cleaned track. Placeholder (not in the design: the patch's look). (`crates/game/src/blight_view.rs`)
 
-### Combat (29)
+### Combat (30)
 
 - Its look is Placeholder (not in the design: the anchor's look). (`crates/game/src/combat_effects/anchors.rs`)
 - A bomb is a projectile whose attack falls a fixed time (`sc_sim::defs::units::AttackAttrs::fall_ticks`). Placeholder (not in the design: the art pass): the look. (`crates/game/src/combat_effects/bomb_marks.rs`)
@@ -371,6 +371,7 @@ data files). Regenerate it before a playtest:
 - `srgb(0.35, 0.95, 1.0)`: The Charged mark over a Hangar carrier's passenger pip, a bright cyan strip along its top edge, a third of its height: Placeholder (not in the design: the art direction). (`crates/game/src/combat_effects/draw.rs`)
 - Each lock has its own, several on one target drawn over each other. Placeholder (not in the design: who sees a lock, and its look): only the unit's owner, whose order the lock is. (`crates/game/src/combat_effects/locks.rs`)
 - `ARC = 0.25`: How high the arc of a projectile rises halfway, as a share of its path's length. Placeholder (not in the design): a lob, so that a grenade reads as thrown. (`crates/game/src/combat_effects/projectiles.rs`)
+- `BALLISTIC_PEAK = 192.0`: How high the Hand of Heaven's missile rises halfway along its parabola, su, at every distance: its flight takes the same time however far it goes. Placeholder (not in the design): 3 grid units. (`crates/game/src/combat_effects/projectiles.rs`)
 - Placeholder (not in the design: the art direction): a pale cyan ring, its brightness pulsing a few times a second; at a Refract's cast, at its brightest, fading out. (`crates/game/src/combat_effects/shimmers.rs`)
 - `REFRACT_SHIMMER_TICKS = secs(0.5)`: The ticks a Refract's cast shimmers, from its cast. Placeholder (not in the design: the shimmer's time). (`crates/game/src/combat_effects/shimmers.rs`)
 - The shell is the design's, its colour and size Placeholder (not in the design: the shell's look); the ring's look and who sees it are Placeholder (not in the design: the field's look, who sees it). (`crates/game/src/combat_effects/stasis_looks.rs`)

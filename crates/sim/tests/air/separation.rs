@@ -65,7 +65,7 @@ fn six_sparrows_sent_to_one_point_drift_apart_while_circling_and_end_about_48_su
     }
 }
 
-/// Where player 2's Hand of Heaven stands, a tile's corner, as in `super::strafing`.
+/// Where player 2's Artillery Rig stands, a tile's corner, as in `super::strafing`.
 const TARGET: Vec2 = Vec2::new(1280.0, 1280.0);
 
 /// A hit (`super::hits`): its tick, its attacker, its target and the HP it took.
@@ -80,7 +80,7 @@ struct Step {
     push: Vec2,
 }
 
-/// Player 1's Sparrows started at `starts` (ids 1, 2, ...), each ordered on its own to Attack player 2's Hand of Heaven
+/// Player 1's Sparrows started at `starts` (ids 1, 2, ...), each ordered on its own to Attack player 2's Artillery Rig
 /// at [`TARGET`] (the next id), which a Militant of player 1's keeps in sight from 150 su south, for `ticks`: each
 /// one's ticks, its Attack going on throughout, and the hits.
 fn strafe(starts: &[Vec2], ticks: u32) -> (Vec<Vec<Step>>, Vec<Hit>) {
@@ -90,7 +90,7 @@ fn strafe(starts: &[Vec2], ticks: u32) -> (Vec<Vec<Step>>, Vec<Hit>) {
     }
     let target = starts.len() as u32 + 1;
     builder = builder
-        .spawn(ObjectKind::HandOfHeaven, Some(P2), point(TARGET.x, TARGET.y))
+        .spawn(ObjectKind::ArtilleryRig, Some(P2), point(TARGET.x, TARGET.y))
         .spawn(ObjectKind::Militant, Some(P1), point(TARGET.x, TARGET.y + 150.0));
     let mut t = quiet(builder.start());
     let ids: Vec<u32> = (1..target).collect();
@@ -142,7 +142,7 @@ fn passes(hits: &[Hit], attacker: u32, track: &[Step]) -> Vec<(Tick, u32, f32, f
 /// Two Sparrows passing side by side on one target still land their hits near the target's centre; runs are only
 /// slightly bent. Read as: every pass still runs over
 /// the target as a lone Sparrow's does, and the separation pushes it little across its heading. Two Sparrows side by
-/// side 60 su apart, 880 su west of a Hand of Heaven that a Militant keeps in sight (as in `super::strafing`), each
+/// side 60 su apart, 880 su west of an Artillery Rig that a Militant keeps in sight (as in `super::strafing`), each
 /// ordered on its own to Attack it, converge on it at every pass, the worst case: they meet over it, 1.5 su apart at
 /// closest. Over 60 s each makes the 7 passes a lone Sparrow makes, each landing 7 hits and passing within 4.2 su of
 /// the target's centre (alone: 6 or 7 hits, within 3.6 su). On the first approach each keeps within 14 su of the lone

@@ -17,7 +17,7 @@ const VEHICLES: [(ObjectKind, f32, f32); 8] = [
     (ObjectKind::Demolisher, 160.0, 28.0),
     (ObjectKind::ShieldBattery, 160.0, 160.0),
     (ObjectKind::Bastion, 160.0, 160.0),
-    (ObjectKind::HandOfHeaven, 192.0, 40.0),
+    (ObjectKind::HandOfHeaven, 192.0, 192.0),
     (ObjectKind::LaserBattery, 160.0, 160.0),
     (ObjectKind::SubterraneanTransport, 192.0, 192.0),
 ];

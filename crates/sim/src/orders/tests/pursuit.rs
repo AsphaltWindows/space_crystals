@@ -224,8 +224,14 @@ fn phase(t: &TestSim) -> Option<AttackPhase> {
 /// reload long, a rate the design accepts.
 #[test]
 fn the_hand_of_heaven_follows_a_fleeing_target_without_stopping() {
+    hand_of_heaven_follows(-12.0, 10);
+}
+
+/// [`the_hand_of_heaven_follows_a_fleeing_target_without_stopping`]'s chase: the prey `off` su from [`beyond`], fleeing
+/// from tick `fled`.
+fn hand_of_heaven_follows(off: f32, fled: u32) {
     let chaser = ObjectKind::HandOfHeaven;
-    let mut t = caught_up(chaser, beyond(chaser) - 12.0, 14, &spotters());
+    let mut t = caught_up(chaser, beyond(chaser) + off, fled, &spotters());
     let aiming = |t: &TestSim| matches!(phase(t), Some(AttackPhase::Aiming { .. }));
     let (mut aims, mut shots) = (0, 0);
     for _ in 0..400 {

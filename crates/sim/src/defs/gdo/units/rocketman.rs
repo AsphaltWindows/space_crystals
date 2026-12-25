@@ -167,8 +167,8 @@ mod tests {
 
     /// The area damage shares by the area code's exact overlap (`crate::combat::overlap`; `systems/combat.md >
     /// AoEDamage`) of a burst on the centre of each: 17.8 to the Rocketman's own circle 27 su across, wholly inside,
-    /// its own area; 49.7 to the Sparrow's 40 × 40 (its corners 28.3 su out), 74.0 to the Hand of Heaven's 64 × 40,
-    /// whose ends the circle just touches.
+    /// its own area; 49.7 to the Sparrow's 40 × 40 (its corners 28.3 su out), 74.0 to a vehicle's 64 × 40, whose ends
+    /// the circle just touches.
     #[test]
     fn a_burst_deals_the_designs_shares_before_armour() {
         let attack = ObjectKind::Rocketman.def().unit.as_ref().unwrap().attack.unwrap();
@@ -176,16 +176,13 @@ mod tests {
             panic!("an area attack");
         };
         let r = radius * SU_PER_GU;
-        let share = |kind: ObjectKind| {
-            let half = kind.def().silhouette().expect("a unit") / 2.0;
-            attack.damage * crate::combat::overlap(Vec2::ZERO, r, -half, half) / (PI * r * r)
-        };
+        let share = |half: Vec2| attack.damage * crate::combat::overlap(Vec2::ZERO, r, -half, half) / (PI * r * r);
         let near = |share: f32, expected: f32| (share - expected).abs() < 0.05;
         let infantry = attack.damage * ObjectKind::Rocketman.def().area() / (PI * r * r);
         assert!(near(infantry, 17.8), "about 18 to a 27 su infantry circle: {infantry}");
-        let sparrow = share(ObjectKind::Sparrow);
+        let sparrow = share(ObjectKind::Sparrow.def().silhouette().expect("a unit") / 2.0);
         assert!(near(sparrow, 49.73), "about 50 to a 40x40 Sparrow: {sparrow}");
-        let vehicle = share(ObjectKind::HandOfHeaven);
+        let vehicle = share(Vec2::new(32.0, 20.0));
         assert!(near(vehicle, 74.03), "about 74 to a 64x40 vehicle square-on: {vehicle}");
     }
 

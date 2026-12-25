@@ -12,8 +12,8 @@ const JUNKYARD: ObjectKind = ObjectKind::Junkyard;
 const CS: ObjectId = ObjectId(1);
 const PRICE: u32 = 150;
 const FRAMES: Tick = sc_sim::units::secs(30.0);
-/// The Hand of Heaven's MaxHP (`factions/cults/units/hand_of_heaven.md > Placeholder stats`: "MaxHP 200").
-const MAX_HP: f32 = 200.0;
+/// The Hand of Heaven's MaxHP (`factions/cults/units/hand_of_heaven.md > Placeholder stats`).
+const MAX_HP: f32 = 240.0;
 /// The middle of [`workshop`]'s Junkyard's exit side, C, facing west.
 const EXIT: Vec2 = Vec2::new(768.0, 736.0);
 /// The Space Crystals player 1 has from tick 1.

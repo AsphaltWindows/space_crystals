@@ -4,7 +4,7 @@
 //! position, its heading there included (`orders::approach`; `AttackingObject > Algorithm` 4): where that way turns
 //! where it stands, its behaviour asks the movement step, phase 5d, to turn its hull (`Unit::turn_hull`,
 //! `Mover::turn_to`), which spins it by the SpinRate of a TrackedVehicle at rest
-//! (`systems/units.md > SpeedTurnRadiusMovement`), 1/3 radian a tick, as far as its Silhouette stays free: once any
+//! (`systems/units.md > SpeedTurnRadiusMovement`), 3.84° a tick, as far as its Silhouette stays free: once any
 //! part of the target (a building's footprint) is within ±10° of its heading (`AttackingObject` 2), it aims, its hull
 //! turning no further. Farther out than its ways are planned it drives toward the target as any attacker does
 //! (MovingToObject, step 4).
@@ -17,10 +17,13 @@ use sc_sim::{DebugCommand, Sim, TickInputs};
 
 use super::*;
 
-/// The Hand of Heaven's SpinRate (0.1625 radian a tick) and its launcher's half arc.
-const SPIN: f32 = sc_sim::units::per_sec(5.2);
-/// Its un-sticking creep a tick from rest (`movement::creep_speed`): 8 su a second.
-const CREEP: f32 = sc_sim::units::per_sec(8.0);
+/// The Hand of Heaven's SpinRate (15/7 radians a second, about 123°; 3.84° a tick) and its launcher's half arc.
+const SPIN: f32 = sc_sim::units::per_sec(15.0 / 7.0);
+/// Its un-sticking creep a tick from rest (`movement::creep_speed`): 12 su a second.
+const CREEP: f32 = sc_sim::units::per_sec(12.0);
+/// Where the Hand of Heaven stands beside the wall of [`beside_a_wall`]: in tile column 6, its side 12 su from the face
+/// of the mountains on row 3.
+const BY_THE_WALL: Vec2 = Vec2::new(6.5 * SU_PER_GU, 4.0 * SU_PER_GU + 34.0 + 12.0);
 const HALF_ARC: f32 = 10.0 * PI / 180.0;
 
 /// Player 1's Hand of Heaven (1) at the centre of tile (10, 4), facing east, and player 2's Junkyard (2) on tiles (9,
@@ -60,12 +63,12 @@ fn footprint_in_arc(t: &TestSim, n: u32, at: Vec2, tiles: f32) -> bool {
 
 /// A stopped Hand of Heaven facing 90° away from a building in range turns its hull, then aims, then fires. Ordered to
 /// attack the Junkyard due south, a quarter turn off its heading, in range, the Hand of Heaven stands, and phase 5d
-/// spins its hull at its SpinRate (`movement::turn_in_place`), seven full ticks and a part of an eighth, not a space
-/// unit moved: it turns only as far as a heading from which part of the Junkyard is inside its launcher's ±10°, not
-/// squarely at it (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach to a firing
+/// spins its hull at its SpinRate (`movement::turn_in_place`), eighteen full ticks and a part of a nineteenth, not a
+/// space unit moved: it turns only as far as a heading from which part of the Junkyard is inside its launcher's ±10°,
+/// not squarely at it (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach to a firing
 /// position), so its last tick's turn is short. The Junkyard's near corner is then at the edge of the arc though its
-/// centre is more than 10° off (any part of it counts, `AttackingObject` 2): it starts aiming in tick 8, its hull
-/// turning no further, for 3 s, and fires: the missile leaves from where it stood at the order.
+/// centre is more than 10° off (any part of it counts, `AttackingObject` 2): it starts aiming in tick 19, its hull
+/// turning no further, for 2 s, and fires: the missile leaves from where it stood at the order.
 #[test]
 fn facing_90_degrees_away_it_spins_its_hull_then_aims_then_fires() {
     let mut t = south();
@@ -85,7 +88,7 @@ fn facing_90_degrees_away_it_spins_its_hull_then_aims_then_fires() {
         assert!(t.sim().tick() < 30 * 2, "turned {turned:?}, {:?}", phase(&t, 1));
     }
     let aiming_from = aiming_from.unwrap();
-    assert_eq!(aiming_from, 8, "turned {turned:?}");
+    assert_eq!(aiming_from, 19, "turned {turned:?}");
     assert!(
         footprint_in_arc(&t, 1, at, 3.0),
         "a part of it within the arc once aiming"
@@ -105,7 +108,7 @@ fn facing_90_degrees_away_it_spins_its_hull_then_aims_then_fires() {
     let [launch] = launches(&t)[..] else {
         panic!("one missile: {:?}", launches(&t));
     };
-    assert_eq!(launch.tick, aiming_from + AIM + FIRING - 1, "3 s aimed, 0.125 s fired");
+    assert_eq!(launch.tick, aiming_from + AIM + FIRING - 1, "2 s aimed, 0.125 s fired");
     assert_eq!((launch.from, launch.to), (start, at));
     assert!(
         (facing(&t, 1) - turned.iter().sum::<f32>()).abs() < 1e-5,
@@ -143,8 +146,8 @@ fn a_building_behind_it_off_its_path_it_turns_to_on_the_spot_and_fires_never_dri
     }
     let aiming_from = aiming_from.expect("it aimed");
     assert!(
-        aiming_from <= 8 + 16,
-        "π less the half arc at 9.55° a tick: aiming from {aiming_from}"
+        aiming_from <= 4 + 45,
+        "π less the half arc at 3.84° a tick: aiming from {aiming_from}"
     );
     let [launch] = launches(&t)[..] else {
         panic!("one missile: {:?}", launches(&t));
@@ -153,18 +156,18 @@ fn a_building_behind_it_off_its_path_it_turns_to_on_the_spot_and_fires_never_dri
     assert_eq!((launch.target, launch.from, launch.to), (Some(id(1)), start, at));
 }
 
-/// Player 1's Hand of Heaven (1) centred on tile (6, 4), facing east, its side 12 su from a row of mountains on row 3,
-/// and player 2's Junkyard (2) on tiles (5, 11) to (7, 13), its centre 8 tiles due south: a quarter turn, of which
-/// the wall allows the Hand of Heaven only 26° where it stands (its corners 37.7 su from its centre, 32 from the
-/// wall's face). Player 1's Recruit (3) beside the Junkyard spots it, and player 2's Storage (4) keeps player 2 in the
-/// game. The Hand of Heaven is ordered to attack the Junkyard in tick 1.
+/// Player 1's Hand of Heaven (1) at [`BY_THE_WALL`], facing east, its side 12 su from a row of mountains on row 3, and
+/// player 2's Junkyard (2) on tiles (5, 11) to (7, 13), its centre 498 su due south: a quarter turn, of which the wall
+/// allows the Hand of Heaven only about 11° where it stands (its corners 72.5 su from its centre, 46 from the wall's
+/// face). Player 1's Recruit (3) beside the Junkyard spots it, and player 2's Storage (4) keeps player 2 in the game.
+/// The Hand of Heaven is ordered to attack the Junkyard in tick 1.
 fn beside_a_wall() -> TestSim {
     let mut rows = vec![".".repeat(20); 16];
     rows[3] = "M".repeat(20);
     let mut t = ScenarioBuilder::new(&rows.join("\n"))
         .faction(P1, Faction::Cults)
         .faction(P2, Faction::Cults)
-        .spawn(HAND, Some(P1), point(centre(6, 4)))
+        .spawn(HAND, Some(P1), point(BY_THE_WALL))
         .spawn(ObjectKind::Junkyard, Some(P2), tile(5, 11))
         .spawn(ObjectKind::Recruit, Some(P1), point(centre(9, 10)))
         .spawn(ObjectKind::Storage, Some(P2), tile(15, 6))
@@ -175,20 +178,17 @@ fn beside_a_wall() -> TestSim {
 }
 
 /// `systems/units.md > UnitCollision > Collision Response (Un-sticking)`: its spin to the heading its way plans
-/// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, part of the Junkyard in the arc, some 68°)
-/// is cut at 26°, in tick 3, and made as far as a push clear frees it (`World::push_clear_turn`): each tick, the
-/// largest part of its 9.3° spin, within a 32nd, that a push of at most its creep's 0.25 su frees, along the direction
-/// in 45° steps round straight back that frees it by the least: 90° round in tick 3 (freeing 27 32nds of the spin, to
-/// 26.5°), then 135° round, 45° off its heading toward the Junkyard. Its corner rises toward the wall by
-/// 32 cos θ − 20 sin θ su a radian of spin at heading θ (19 su at 27°: some 0.2 su a 16th of the spin), less as it
-/// nears the top of its sweep at 58°: a 16th of the spin a tick in ticks 4 to 13, three 32nds in ticks 14 to 20, more
-/// from tick 21, till its centre is about its half diagonal, 37.7 su, from the wall's face, 5.7 su off it, at 51.2° in
-/// tick 28. Its spin is free from there: 9.3° in tick 29, the last 7.4° to 68° in tick 30, and it aims in tick 30.
+/// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, part of the Junkyard in the arc) is cut by
+/// the wall, and made as far as a push clear frees it (`World::push_clear_turn`): each tick, the largest part of its
+/// spin, within a 32nd, that a push of at most its creep's speed frees, along the direction in 45° steps round straight
+/// back that frees it by the least. So it backs off the wall, never faster than its creep, its spin a part of its
+/// SpinRate a tick, till its centre is about its half diagonal, 72.5 su, from the wall's face, 26.5 su off its start.
+/// Its spin is free from there, and it aims in tick 85.
 #[test]
 fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires() {
     let mut t = beside_a_wall();
     let (at, target) = (t.pos(1), t.pos(2));
-    assert_eq!(target - at, Vec2::new(0.0, 8.0 * SU_PER_GU));
+    assert_eq!(target - at, Vec2::new(0.0, 498.0));
     let mut aiming_from = None;
     while aiming_from.is_none() {
         let (was, was_at) = (facing(&t, 1), t.pos(1));
@@ -211,9 +211,9 @@ fn beside_a_wall_its_spin_is_cut_and_it_creeps_off_toward_the_target_then_fires(
         }
         assert!(t.sim().tick() < 60 * 2, "{}", t.ascii(Some(t.pos(1))));
     }
-    assert_eq!(aiming_from, Some(30));
-    // Its half diagonal from the wall's face, less the 32 su it starts at, within a tick's push.
-    let off_wall = Vec2::new(32.0, 20.0).length() - 32.0;
+    assert_eq!(aiming_from, Some(85));
+    // Its half diagonal from the wall's face, less the 46 su it starts at, within a tick's push.
+    let off_wall = Vec2::new(64.0, 34.0).length() - 46.0;
     assert!(
         (t.pos(1).y - at.y - off_wall).abs() <= CREEP,
         "backed off the wall till its spin is free: {}",
@@ -278,11 +278,12 @@ fn only_a_unit_turning_to_its_aim_creeps_and_only_by_its_acceleration() {
     );
 }
 
-/// A map 30 × 20 whose rows 7 and 8 are cliff from side to side, and whose row 10 too is cliff west of column
-/// `open_from` (30: none), so that row 9 is a corridor a tile wide that far: player 1's Hand of Heaven (1) at the
-/// centre of tile (10, 9), facing east along the cliff, its side 12 su from the cliff's face, and player 2's Junkyard
-/// (2) across the cliff on tiles (9, 1) to (11, 3), its centre due north, a quarter turn off its heading, in its range
-/// and sight (5.2 grid units off, edge to edge, beyond its MinRange of 4), with player 2's Storage (3) in the far
+/// A map 30 × 20 whose rows 7 and 8 are cliff from side to side, and whose row 11 too is cliff west of column
+/// `open_from` (30: none), so that rows 9 and 10 are a corridor two tiles wide that far, too narrow for its hull to
+/// turn in: player 1's Hand of Heaven (1) in tile column 10 on row 9, facing east along the cliff, its side 12 su from
+/// the cliff's face, and player 2's Junkyard (2) across the cliff on tiles (9, 1) to (11, 3), its centre due north, a
+/// quarter turn off its heading, in its range and sight (5.7 grid units from its centre to the Junkyard's edge, beyond
+/// its MinRange of 3), with player 2's Storage (3) in the far
 /// corner, which keeps player 2 in the game; with a `spotter`, player 1's Recruit (4) north of the cliff beside the
 /// Junkyard, which sees it wherever the Hand of Heaven goes. Its spin toward the Junkyard is cut where a corner meets
 /// the cliff, some 26° round, and its creep toward the Junkyard takes it into the cliff: it can't turn its hull to the
@@ -292,11 +293,15 @@ fn along_a_cliff(open_from: usize, spotter: bool) -> TestSim {
     let mut rows = vec![".".repeat(30); 20];
     rows[7] = "c".repeat(30);
     rows[8] = "c".repeat(30);
-    rows[10] = "c".repeat(open_from) + &".".repeat(30 - open_from);
+    rows[11] = "c".repeat(open_from) + &".".repeat(30 - open_from);
     let game = ScenarioBuilder::new(&rows.join("\n"))
         .faction(P1, Faction::Cults)
         .faction(P2, Faction::Cults)
-        .spawn(HAND, Some(P1), point(centre(10, 9)))
+        .spawn(
+            HAND,
+            Some(P1),
+            point(Vec2::new(10.5 * SU_PER_GU, 9.0 * SU_PER_GU + 34.0 + 12.0)),
+        )
         .spawn(ObjectKind::Junkyard, Some(P2), tile(9, 1))
         .spawn(ObjectKind::Storage, Some(P2), tile(26, 14));
     match spotter {
@@ -311,7 +316,7 @@ fn along_a_cliff_with_its_target_across_it_it_moves_clear_turns_and_fires() {
     let mut t = along_a_cliff(0, false);
     t.without_auto_targeting();
     let (start, target) = (t.pos(1), t.pos(2));
-    assert_eq!(start - target, Vec2::new(0.0, 7.0 * SU_PER_GU));
+    assert_eq!(start - target, Vec2::new(0.0, 462.0));
     order(&mut t, 1, P1, &[1], OrderKind::Attack(id(2)));
     until(&mut t, 120 * 2, "the launch", |t| !launches(t).is_empty());
     let [launch] = launches(&t)[..] else {
@@ -319,8 +324,9 @@ fn along_a_cliff_with_its_target_across_it_it_moves_clear_turns_and_fires() {
     };
     assert_eq!((launch.target, launch.to), (Some(id(2)), target));
     let moved = launch.from - start;
+    // Its half diagonal clear of the cliff's face, less the 46 su it starts at.
     assert!(
-        moved.y > 5.7 && moved.length() <= 16.0 + 1.0,
+        moved.y > Vec2::new(64.0, 34.0).length() - 46.0 && moved.length() <= 34.0,
         "a short way clear of the cliff: {moved}"
     );
     assert!(footprint_in_arc(&t, 1, target, 3.0), "turned to it");
@@ -351,13 +357,13 @@ fn ordered_from_a_corridor_with_no_room_to_turn_near_it_goes_round_to_a_spot_and
     assert!(footprint_in_arc(&t, 1, target, 3.0), "turned to it");
 }
 
-/// The same with an idle Hand of Heaven auto-acquiring the target: it repositions
-/// within its 4 GU leash, or disengages if the only spot is farther away. Idle along the cliff ([`along_a_cliff`]),
-/// its auto-targeting acquires the Junkyard, and it moves the same 16 su clear, within its IdleLeashDistance of where
-/// it acquired it, turns and fires. In the corridor a tile wide whose end is 7 grid units east (`along_a_cliff(18,
-/// false)`), it has no room to turn within its leash: it disengages (`systems/controls/behaviors.md >
-/// BaseAutoTargeting`), stands where it is and never fires, its auto-targeting taking the Junkyard again every 32
-/// ticks (`Orders::give_up_retry_ticks`) and disengaging again.
+/// The same with an idle Hand of Heaven auto-acquiring the target: it repositions within its 4 GU leash, or disengages
+/// if the only spot is farther away. Idle along the cliff ([`along_a_cliff`]), its auto-targeting acquires the
+/// Junkyard, and it moves the same 32 su or so clear, within its IdleLeashDistance of where it acquired it, turns and
+/// fires. In the corridor two tiles wide whose end is 7 grid units east (`along_a_cliff(18, false)`), it has no room to
+/// turn within its leash: it disengages (`systems/controls/behaviors.md > BaseAutoTargeting`), stands where it is and
+/// never fires, its auto-targeting taking the Junkyard again every 32 ticks (`Orders::give_up_retry_ticks`) and
+/// disengaging again.
 #[test]
 fn idle_along_a_cliff_it_repositions_within_its_leash_or_disengages() {
     let mut t = along_a_cliff(0, false);
@@ -368,8 +374,9 @@ fn idle_along_a_cliff_it_repositions_within_its_leash_or_disengages() {
     };
     assert_eq!((launch.target, launch.to), (Some(id(2)), target));
     let moved = launch.from - start;
+    // Its half diagonal clear of the cliff's face, less the 46 su it starts at.
     assert!(
-        moved.y > 5.7 && moved.length() <= 16.0 + 1.0,
+        moved.y > Vec2::new(64.0, 34.0).length() - 46.0 && moved.length() <= 34.0,
         "a short way clear of the cliff: {moved}"
     );
 
@@ -395,7 +402,7 @@ fn a_unit_that_creeps_in_the_tick_its_owner_is_defeated_keeps_the_invariants() {
     let mut t = ScenarioBuilder::new(&rows.join("\n"))
         .faction(P1, Faction::Cults)
         .faction(P2, Faction::Cults)
-        .spawn(HAND, Some(P1), point(centre(6, 4)))
+        .spawn(HAND, Some(P1), point(BY_THE_WALL))
         .spawn(ObjectKind::Junkyard, Some(P2), tile(5, 11))
         .spawn(ObjectKind::Recruit, Some(P1), point(centre(9, 10)))
         .spawn(ObjectKind::Storage, Some(P2), tile(15, 6))
@@ -439,7 +446,7 @@ fn beside(kind: ObjectKind, player: PlayerId) -> TestSim {
         .spawn(ObjectKind::Junkyard, Some(P2), tile(9, 15))
         .spawn(ObjectKind::Recruit, Some(P1), point(centre(14, 16)))
         .spawn(ObjectKind::Storage, Some(P2), tile(20, 1))
-        .spawn(kind, Some(player), point(at + Vec2::new(20.0, 34.5)))
+        .spawn(kind, Some(player), point(at + Vec2::new(40.0, 48.5)))
         .start();
     t.without_auto_targeting();
     order(&mut t, 1, P1, &[1], OrderKind::Attack(id(2)));
@@ -458,7 +465,7 @@ fn crushes(t: &TestSim) -> Vec<(Tick, ObjectId, ObjectId)> {
 
 /// Its hull's spin crushes (`systems/units.md > UnitCollision > Crushing`: Silhouette overlap while Moving, Reversing
 /// or Stationary + Turning): the turn that aims it is a turn in place. Player 2's Militant (5), idle against its south
-/// side, dies in its first tick of turning toward the Junkyard and doesn't stop it: it aims from tick 8, as in the
+/// side, dies in its first tick of turning toward the Junkyard and doesn't stop it: it aims from tick 19, as in the
 /// open.
 #[test]
 fn turning_its_hull_to_aim_it_crushes_an_enemy_infantryman_its_hull_swings_into() {
@@ -466,30 +473,32 @@ fn turning_its_hull_to_aim_it_crushes_an_enemy_infantryman_its_hull_swings_into(
     until(&mut t, 10 * 2, "aiming", |t| {
         matches!(phase(t, 1), Some(AttackPhase::Aiming { .. }))
     });
-    assert_eq!(t.sim().tick(), 8);
+    assert_eq!(t.sim().tick(), 19);
     assert_eq!(crushes(&t), [(1, id(5), id(1))]);
 }
 
 /// No friendly crushing (`systems/units.md > UnitCollision > Crushing`): its own infantryman cuts its spin at contact,
 /// and is asked to make way as one that cuts a turn on a path is, though a push clear frees a part of the spin
 /// (`World::push_clear_turn`; `systems/units.md > Ground Collision > Friendly yielding`). Player 1's idle Recruit (5),
-/// where the Militant above stood, round and 1 su off the side, meets it some 2.7° into the turn (its centre's distance
-/// from the turned side, 34.5 cos θ − 20 sin θ − 20, down to its radius), and a push clear frees a little more: 3.3° in
-/// tick 1, measured, against 9.55° in the open. It steps aside from tick 2, east and a little south (its yielding step,
-/// 19 and 10 su by tick 4, measured), while the Hand of Heaven's spin is made as far as a push clear frees it: 19° in
-/// ticks 1 to 4, against 38.2° in the open. Then it spins free, 9.55° a tick, to the 73° from which part of the
-/// Junkyard is in its arc (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4): 6 ticks more, and
-/// it aims from tick 10, two ticks later than in the open, nobody crushed.
+/// where the Militant above stood, round and 1 su off the side, meets it some 1.4° into the turn (its centre's distance
+/// from the turned side, 48.5 cos θ − 40 sin θ − 34, down to its radius), and a push clear frees a little more: half
+/// its spin, 1.9°, in tick 1, an eighth in each of ticks 2 to 4, measured. The Recruit steps aside from tick 5, and the
+/// hull, spinning on, meets it again some 24.5° round in tick 11, its spin cut to a part again till the Recruit has
+/// stepped out of its swing, east and south of where it stood, by tick 22. Then it spins free, 3.84° a tick, to the
+/// 73° from which part of the Junkyard is in its arc (`systems/controls/command_behaviors.md > AttackingObject >
+/// Algorithm` 4), and it aims from tick 31, twelve ticks later than in the open, nobody crushed.
 #[test]
 fn its_own_infantryman_in_the_way_of_its_hull_stops_it_then_steps_aside() {
     let mut t = beside(ObjectKind::Recruit, P1);
     let at = t.pos(5);
-    t.step();
-    assert!(facing(&t, 1) < SPIN / 2.0, "cut at contact: {}", facing(&t, 1));
-    until(&mut t, 60 * 2, "aiming", |t| {
-        matches!(phase(t, 1), Some(AttackPhase::Aiming { .. }))
-    });
-    assert_eq!(t.sim().tick(), 10);
+    let mut trace = Vec::new();
+    while !matches!(phase(&t, 1), Some(AttackPhase::Aiming { .. })) && t.sim().tick() < 120 {
+        t.step();
+        trace.push((t.sim().tick(), facing(&t, 1).to_degrees(), t.pos(5) - at));
+    }
+    let first = trace[0].1.to_radians();
+    assert!(first <= SPIN / 2.0 + 1e-6, "cut at contact: {first}");
+    assert_eq!(t.sim().tick(), 31);
     let moved = t.pos(5) - at;
     assert!(
         moved.x > 20.0 && moved.y > 0.0,
@@ -514,8 +523,8 @@ fn idle_it_turns_its_hull_to_an_enemy_its_auto_targeting_acquires_and_fires() {
     };
     assert_eq!((launch.target, launch.from, launch.to), (Some(id(2)), at, target));
     assert!(
-        launch.tick <= 1 + 10 + AIM + FIRING,
-        "a quarter turn, then 3 s aimed: {}",
+        launch.tick <= 1 + 24 + AIM + FIRING,
+        "a quarter turn, then 2 s aimed: {}",
         launch.tick
     );
     // Part of it in the arc, not squarely: its centre off the heading by at most the half arc and the angle its radius
@@ -575,10 +584,11 @@ fn an_attack_ground_behind_it_spins_it_round_then_it_fires_there_again_and_again
     t.without_auto_targeting();
     let ground = at - Vec2::new(10.0 * SU_PER_GU, 0.0);
     order(&mut t, 1, P1, &[1], OrderKind::AttackGround(ground));
-    t.run_until(1 + 24 + 2 * (AIM + FIRING + COOLDOWN + RELOAD));
+    t.run_until(1 + 52 + 2 * (AIM + FIRING + COOLDOWN + RELOAD));
     let fired = launches(&t);
     assert!(fired.len() >= 2, "again and again: {fired:?}");
-    assert!(fired[0].tick < 1 + 20 + AIM + FIRING, "{fired:?}");
+    // About 170° at its SpinRate first: 45 ticks.
+    assert!(fired[0].tick < 1 + 48 + AIM + FIRING, "{fired:?}");
     for launch in &fired {
         assert_eq!((launch.target, launch.from, launch.to), (None, at, ground));
     }
@@ -586,6 +596,6 @@ fn an_attack_ground_behind_it_spins_it_round_then_it_fires_there_again_and_again
     assert_eq!(
         fired[1].tick - fired[0].tick,
         AIM + FIRING + COOLDOWN + RELOAD,
-        "one every 9.375 s"
+        "one every 5 s"
     );
 }

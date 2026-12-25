@@ -8,7 +8,7 @@ use super::{BACK, HAND, P1, TOP, about, centre, done, facing, flat, move_to, rat
 /// At full speed, ordered to a point 90° to its side, it first slows, then turns; it never turns while at MaxSpeed.
 /// Driving east at 6 su a tick, it is sent to a point 640 su due south of where it is. It brakes, and turns from its
 /// first tick below MaxSpeed, by the law at each tick's speed: at full lock its moves lie on the law's circle for their
-/// speed, `v ÷ (0.1625 × (1 − v ÷ 6))` su (about 37 su at half speed: `movement/tracked/tests.rs`). It never turns at
+/// speed, `v ÷ (0.067 × (1 − v ÷ 6))` su (about 90 su at half speed: `movement/tracked/tests.rs`). It never turns at
 /// MaxSpeed, and gets there.
 #[test]
 fn at_full_speed_sent_to_its_side_it_slows_then_turns_on_the_law_s_circles() {
@@ -73,12 +73,12 @@ fn at_full_speed_sent_to_its_side_it_slows_then_turns_on_the_law_s_circles() {
     );
 }
 
-/// Reverse order: it backs up at no more than 1.25 su/tick and turns by the same law (`systems/controls/commands.md >
+/// Reverse order: it backs up at no more than 6 su a tick and turns by the same law (`systems/controls/commands.md >
 /// Reverse`). Facing east, reversed to a point behind it and to its side, it backs up, its back leading, speeding up by
 /// its Acceleration to ReverseMaxSpeed and no faster, turning by at most the law's rate at each tick's speed, and gets
 /// there facing roughly away from it.
 #[test]
-fn reversed_it_backs_up_at_two_and_a_half_at_most_and_turns_by_the_same_law() {
+fn reversed_it_backs_up_at_six_at_most_and_turns_by_the_same_law() {
     let mut t = flat(30, 14)
         .spawn(HAND, Some(P1), SpawnAt::Point(centre(20, 7)))
         .start();

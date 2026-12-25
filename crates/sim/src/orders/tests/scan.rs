@@ -293,7 +293,7 @@ fn an_idle_artillery_rig_fires_on_an_enemy_another_spots_within_its_range() {
     assert!(fired(&t), "it fires");
 }
 
-/// An idle Hand of Heaven (64 su long and 40 wide; SightRange 7, Range 14) and an enemy that a Shadebringer beside it
+/// An idle Hand of Heaven (128 su long and 68 wide; SightRange 7, Range 11) and an enemy that a Shadebringer beside it
 /// spots: the weapon part is the Range alone (`systems/controls/behaviors.md > Acquisition reach`), so the Hand of
 /// Heaven ignores the enemy whose edge lies 2 su beyond its Range from its centre, and stays where it stands; 2 su
 /// inside, it takes it and fires on it without moving.
@@ -301,7 +301,7 @@ fn an_idle_artillery_rig_fires_on_an_enemy_another_spots_within_its_range() {
 fn an_idle_artillery_piece_takes_only_what_it_can_hit_from_where_it_stands() {
     let at = TilePos::new(1, 3).center();
     for (inside, takes) in [(-2.0, false), (2.0, true)] {
-        let edge = at + Vec2::new(14.0 * SU_PER_GU - inside, 0.0);
+        let edge = at + Vec2::new(11.0 * SU_PER_GU - inside, 0.0);
         let spotter = edge + Vec2::new(0.0, 2.0 * SU_PER_GU);
         let mut t = scanned(
             &wide(),

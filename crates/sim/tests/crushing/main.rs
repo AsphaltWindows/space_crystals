@@ -1,6 +1,6 @@
 //! Crushing in a game (`systems/units.md > UnitCollision > Crushing`, `docs/movement.md > 6.13`), played through the
-//! gate with the Hand of Heaven (`factions/cults/units/hand_of_heaven.md`: a TrackedVehicle, 64 × 40 su, MaxSpeed 5,
-//! ReverseMaxSpeed 2.5) among Light Infantry (the Peacekeeper and the Recruit, round, Crushable) and the Guard (Heavy
+//! gate with the Hand of Heaven (`factions/cults/units/hand_of_heaven.md`: a TrackedVehicle, 128 × 68 su, MaxSpeed 6,
+//! ReverseMaxSpeed 6) among Light Infantry (the Peacekeeper and the Recruit, round, Crushable) and the Guard (Heavy
 //! Infantry, round, cannot be crushed). Auto-targeting is off: nothing here dies of damage. `TestSim`
 //! checks the invariants after every tick, the no-overlap invariant I1 among them: a crushed unit is out of the game by
 //! the end of the tick it was crushed in, so no exception is needed.
@@ -36,7 +36,7 @@ const PEACEKEEPER: ObjectKind = ObjectKind::Peacekeeper;
 const RECRUIT: ObjectKind = ObjectKind::Recruit;
 const GUARD: ObjectKind = ObjectKind::Guard;
 /// The Hand of Heaven's half length and half width, and a Light Infantry's radius (it is round), su.
-const HAND_HALF: Vec2 = Vec2::new(32.0, 20.0);
+const HAND_HALF: Vec2 = Vec2::new(64.0, 34.0);
 const INFANTRY_HALF: f32 = sc_sim::defs::LIGHT_INFANTRY_DIAMETER / 2.0;
 
 /// An open map `w` × `h` tiles.

@@ -11,18 +11,18 @@ use crate::vision::Hiding;
 
 impl Sim {
     /// The blight's tick (`crate::blight`), after phase 5e's dead have left: the patches whose time is over go; each
-    /// Blight missile due lands, in launch order, and lays its patch, which every object inside it that picks up
-    /// Blight (`blight::picks_up`) picks up under its whole shape at once, revealing the missile's shooter to their
-    /// owners as a damaging hit would; then each ground unit on the map picks up what its shape covers now, in id
-    /// order; then every poisoned object, on the map and held, loses its tick of Blight (`blight::poison`), and those
-    /// it kills leave the game through the removal path, credited to no one.
+    /// Blight missile due lands, in launch order, and lays its patch over its Blight's circle (`BlightDef::radius`),
+    /// which every object inside it that picks up Blight (`blight::picks_up`) picks up under its whole shape at once,
+    /// revealing the missile's shooter to their owners as a damaging hit would; then each ground unit on the map picks
+    /// up what its shape covers in this tick, in id order; then every poisoned object, on the map and held, runs its
+    /// timer a tick (`blight::poison`), and those it kills leave the game through the removal path, credited to no one.
     pub(super) fn step_blight(&mut self) {
         let tick = self.tick;
         self.blights.expire(tick);
         let mut due = Vec::new();
         self.projectiles.retain(|p| match p.blight {
             Some(def) if p.lands_at <= tick => {
-                due.push((p.shooter, Patch::lay(p.to, p.radius, tick, &def)));
+                due.push((p.shooter, Patch::lay(p.to, tick, &def)));
                 false
             }
             _ => true,
@@ -58,7 +58,7 @@ impl Sim {
             if cells == 0 {
                 continue;
             }
-            Poisoned::add(&mut o.blight, patch.dose(cells, tick), patch.damage_per_second);
+            Poisoned::add(&mut o.blight, patch.dose(cells, tick), patch.pulse);
             if let Some(owner) = o.owner.filter(|owner| !owners.contains(owner)) {
                 owners.push(owner);
             }
@@ -71,7 +71,7 @@ impl Sim {
         self.blights.patches.push(patch);
     }
 
-    /// Every poisoned object loses its tick of Blight (`blight::poison`), on the map and held, in id order. Those it
+    /// Every poisoned object runs its timer a tick (`blight::poison`), on the map and held, in id order. Those it
     /// kills leave the game: one on the map with a `SimEvent::Died` through the removal path, the grids following; a
     /// held one through [`Sim::passengers_die`] and `Sim::remove_held`.
     fn poison_all(&mut self) {

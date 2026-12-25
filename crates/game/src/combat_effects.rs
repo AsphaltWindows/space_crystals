@@ -135,6 +135,11 @@ pub enum ShotStyle {
     /// effect where it lands, its burst showing there: the grenade's blast at its radius, its ring in its
     /// shooter's colour ([`blasts::ring_color`]), in the air if it was fired at an aircraft. Placeholder look.
     Missile,
+    /// A ballistic missile (`factions/cults/units/hand_of_heaven.md`): a projectile drawn in flight as a missile, nose
+    /// first along a parabola of its own from its shooter's launcher to the ground it lands on, as high halfway at
+    /// every distance ([`projectiles::BALLISTIC_PEAK`]). It takes effect where it lands, by its blast. Placeholder
+    /// look.
+    Ballistic,
     /// A beam held on the target while the shooter attacks it, from the end of its aim ([`beams`]), in its colour; each
     /// hit flashes along it as a tracer, brighter. Placeholder look.
     HeldBeam,

@@ -25,21 +25,22 @@ fn radius(model: &Tracked, v: f32) -> f32 {
 #[test]
 fn these_are_the_hand_of_heaven_s_numbers() {
     let model = hand_of_heaven(false);
+    assert!((model.spin - 15.0 / 7.0 / 32.0).abs() < 1e-6, "SpinRate {}", model.spin);
     assert_eq!(
         model,
         Tracked {
-            spin: 0.1625,
+            spin: model.spin,
             max: 6.0,
             reverses: false,
             top: 6.0,
-            accel: 0.125,
-            start: 0.125,
-            decel: 0.25
+            accel: 0.1875,
+            start: 0.1875,
+            decel: 0.375
         }
     );
-    // Backing up: ReverseMaxSpeed 1.25, the same Acceleration and Deceleration, the same law.
+    // Backing up: ReverseMaxSpeed 6, the same Acceleration and Deceleration, the same law.
     let back = hand_of_heaven(true);
-    assert_eq!((back.top, back.accel, back.decel, back.max), (1.25, 0.125, 0.25, 6.0));
+    assert_eq!((back.top, back.accel, back.decel, back.max), (6.0, 0.1875, 0.375, 6.0));
     let walker = MovementAttrs::TurnRate {
         turn_rate: 1.0,
         acceleration: None,
@@ -49,20 +50,21 @@ fn these_are_the_hand_of_heaven_s_numbers() {
     assert_eq!(Tracked::of(&walker, &Mover::default()), None);
 }
 
-/// The law at the Hand of Heaven's numbers: SpinRate 0.1625 radian a tick, falling in a straight line to none at
-/// MaxSpeed. Backing up, the same with the speed's size.
+/// The law at the Hand of Heaven's numbers: SpinRate 15/7 radians a second (about 0.067 a tick), falling in a straight
+/// line to none at MaxSpeed. Backing up, the same with the speed's size.
 #[test]
 fn the_tread_law_turns_it_less_the_faster_it_goes() {
     let model = hand_of_heaven(false);
     let degrees = |v: f32| model.rate(v) * 180.0 / PI;
-    assert!((degrees(0.0) - 9.31).abs() < 0.05);
-    assert!((degrees(3.0) - 4.655).abs() < 0.05 && (radius(&model, 3.0) - 36.923).abs() < 1e-2);
-    assert!((degrees(4.8) - 1.862).abs() < 0.05 && (radius(&model, 4.8) - 147.69).abs() < 0.05);
-    assert!((degrees(5.4) - 0.931).abs() < 0.05 && (radius(&model, 5.4) - 332.31).abs() < 0.2);
+    assert!((degrees(0.0) - 3.837).abs() < 0.05);
+    assert!((degrees(3.0) - 1.918).abs() < 0.05 && (radius(&model, 3.0) - 89.6).abs() < 1e-2);
+    assert!((degrees(4.8) - 0.767).abs() < 0.05 && (radius(&model, 4.8) - 358.4).abs() < 0.05);
+    assert!((degrees(5.4) - 0.384).abs() < 0.05 && (radius(&model, 5.4) - 806.4).abs() < 0.2);
     assert_eq!(model.rate(6.0), 0.0);
     assert_eq!(model.rate(-3.0), model.rate(3.0));
-    // 90° at SpinRate: in its tenth tick.
-    assert_eq!((PI / 2.0 / model.rate(0.0)).ceil(), 10.0);
+    // 90° at SpinRate: in its 24th tick; 180° in place from rest in its 47th, about 1.47 s.
+    assert_eq!((PI / 2.0 / model.rate(0.0)).ceil(), 24.0);
+    assert_eq!((PI / model.rate(0.0)).ceil(), 47.0);
 }
 
 /// `systems/units.md > SpeedTurnRadiusMovement`, the law's example, the Artillery Rig: stopped it turns about 95° a
@@ -103,13 +105,13 @@ fn the_prospector_turns_by_the_law() {
 #[test]
 fn it_speeds_up_by_acceleration_and_brakes_by_deceleration() {
     let model = hand_of_heaven(false);
-    assert_eq!(model.next_speed(0.0, 9.0), 0.125);
+    assert_eq!(model.next_speed(0.0, 9.0), 0.1875);
     assert_eq!(model.next_speed(5.9, 9.0), 6.0);
-    assert_eq!(model.next_speed(6.0, 3.0), 5.75);
-    assert_eq!(model.next_speed(-0.75, 2.5), -0.5, "it brakes to rest first");
+    assert_eq!(model.next_speed(6.0, 3.0), 5.625);
+    assert_eq!(model.next_speed(-0.75, 2.5), -0.375, "it brakes to rest first");
     let back = hand_of_heaven(true);
-    assert_eq!(back.next_speed(-1.15, 9.0), -1.25);
-    assert_eq!(back.next_speed(1.5, 9.0), 1.25, "moving forward, it brakes first");
+    assert_eq!(back.next_speed(-5.9, 9.0), -6.0);
+    assert_eq!(back.next_speed(1.5, 9.0), 1.125, "moving forward, it brakes first");
 }
 
 /// Braking to a corner's speed: from the speed it allows now, Deceleration each tick brings the unit to the corner's
@@ -157,8 +159,8 @@ fn it_brakes_in_time_for_a_corner() {
 
 /// The speed the corner choice takes a turn at, where its arc fits (module docs): the one that makes the turn
 /// soonest. From full speed, the sharper the turn the slower; a gentle curve within a tenth of MaxSpeed; a right
-/// angle at about two thirds of it and a turn about below half: from its top speed of 6 su a tick its Deceleration
-/// takes 24 ticks and its Acceleration 48 back, so a turn keeps much of its speed. From rest it spins.
+/// angle at a little over half of it and a turn about below half: from its top speed of 6 su a tick its Deceleration
+/// takes 16 ticks and its Acceleration 32 back, so a turn keeps much of its speed. From rest it spins.
 #[test]
 fn the_corner_choice_slows_the_more_the_sharper_the_turn() {
     let model = hand_of_heaven(false);
@@ -175,8 +177,8 @@ fn the_corner_choice_slows_the_more_the_sharper_the_turn() {
         "a gentle curve within 10% of MaxSpeed: {from_full:?}"
     );
     assert!(
-        (0.6 * model.max..=0.75 * model.max).contains(&from_full[4]),
-        "a right angle at about two thirds of its top speed: {from_full:?}"
+        (0.5 * model.max..=0.65 * model.max).contains(&from_full[4]),
+        "a right angle at a little over half its top speed: {from_full:?}"
     );
     assert!(
         from_full[6] <= 0.5 * model.max,
@@ -185,8 +187,9 @@ fn the_corner_choice_slows_the_more_the_sharper_the_turn() {
     for degrees in [10.0, 90.0, 180.0] {
         assert_eq!(at(0.0, degrees), 0.0, "from rest it spins first, {degrees}°");
     }
-    // Backing up, the same law at its reverse speed.
+    // Backing up, the same law at its reverse speed: its ReverseMaxSpeed its MaxSpeed, as forward.
     let back = hand_of_heaven(true);
     let backing = back.top * back.soonest(1.25, PI / 2.0) as f32 / CORNER_SPEEDS as f32;
-    assert!(backing > 0.0 && backing <= 1.25, "{backing}");
+    assert!(backing > 0.0 && backing <= back.top, "{backing}");
+    assert_eq!(backing, at(1.25, 90.0), "as forward");
 }

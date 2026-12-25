@@ -662,7 +662,7 @@ fn a_bike_drives_the_arc_of_its_turn_within_the_sagitta_of_its_waypoints_chords(
 /// that speed (`Tracked::arc`) as the Bike drives its circle: the most it strays from its waypoints' chords is their
 /// sagitta `r × (1 − cos(α ÷ 2))`, within a tenth of a su, its radius `r` and the turn `α` between two waypoints from
 /// the first chord, which leaves where the turn began turned by `α ÷ 2` from the way it drove, east: `r` is the
-/// chord's length over `2 × sin(α ÷ 2)`, about 81 su.
+/// chord's length over `2 × sin(α ÷ 2)`, about 90 su.
 #[test]
 fn a_hand_of_heaven_drives_the_arc_of_its_turn_within_the_sagitta_of_its_waypoints_chords() {
     let tuning = &crate::ruleset::rules().tuning.movement;
@@ -674,7 +674,7 @@ fn a_hand_of_heaven_drives_the_arc_of_its_turn_within_the_sagitta_of_its_waypoin
     let radius = chord.length() / (2.0 * math::sin(half));
     let sagitta = radius * (1.0 - math::cos(half));
     assert!(
-        (79.0..84.0).contains(&radius) && sagitta <= tuning.turn_sagitta_su,
+        (88.0..92.0).contains(&radius) && sagitta <= tuning.turn_sagitta_su,
         "{radius} su, {sagitta} su"
     );
     assert!(

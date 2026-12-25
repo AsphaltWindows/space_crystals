@@ -91,8 +91,8 @@ pub struct AttackAttrs {
     pub surge: Option<SurgeDef>,
     /// A DoublyDisjointed projectile's fixed fall, ticks: it lands this long after its release whatever the distance,
     /// in place of a flight at a ProjectileSpeed (`crate::combat::flight_ticks`), so its attack has no
-    /// `projectile_speed`. The Specter's bomb (`factions/syndicate/units/specter.md > Placeholder stats`). `None` for
-    /// every other attack.
+    /// `projectile_speed`. The Specter's bomb (`factions/syndicate/units/specter.md > Placeholder stats`) and the Hand
+    /// of Heaven's missile (`systems/combat.md > ProjectileSpeed`). `None` for every other attack.
     pub fall_ticks: Option<u32>,
     /// HitCount (`systems/mechanics/multi_hit_attacks.md`): the deliveries of one cycle's Firing, the last at its end
     /// (`crate::combat`'s phases). 1 for a single-hit attack.

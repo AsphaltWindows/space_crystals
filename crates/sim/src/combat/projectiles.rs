@@ -314,8 +314,10 @@ impl StateHash for Projectile {
         // Only while set, as for `homing`.
         if let Some(blight) = blight {
             h.tag(3);
+            blight.radius.hash(h);
             blight.lifetime.hash(h);
-            blight.damage_per_second.hash(h);
+            blight.pulse.damage.hash(h);
+            blight.pulse.every.hash(h);
         }
     }
 }

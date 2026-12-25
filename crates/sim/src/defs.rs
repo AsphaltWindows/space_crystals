@@ -67,10 +67,10 @@ pub use units::{
     CarrierDef, ContactStep, DEFAULT_STRIDE_CYCLE, DEFAULT_STRIDE_PATTERN, DockSide, Domain, DropOffChoice, Falloff,
     FieldDef, FieldKind, FormAllows, FullyConnectedSubtype, LandingDef, LoadDef, MAX_STRIDE_PARTS, MELEE_CONTACT_GU,
     MidSwitch, ModeToggleDef, MovementAttrs, MovementModel, Nearest, ParadropDef, PatchKind, PayloadsDef, Places,
-    PurchaseRule, RampDef, Rearm, RegenAuraDef, RelayDef, RelayingDef, RepairDef, RepairPayment, RepairTargets,
-    Resource, ReverseSpeed, STRIDE_STEP_GRAIN, ServiceAboardDef, SlowDef, StockDef, StridePattern, SuicideChargeDef,
-    SurgeDef, TankDef, TargetDomain, TargetLockDef, TargetType, TetherDef, ThrustDef, ToggleCommand, ToggleDef,
-    TurretAttrs, UnitBase, UnitBaseDef, UnitDef, VehicleDeploy, WeaponUpgrade, WorkerDef,
+    PoisonPulse, PurchaseRule, RampDef, Rearm, RegenAuraDef, RelayDef, RelayingDef, RepairDef, RepairPayment,
+    RepairTargets, Resource, ReverseSpeed, STRIDE_STEP_GRAIN, ServiceAboardDef, SlowDef, StockDef, StridePattern,
+    SuicideChargeDef, SurgeDef, TankDef, TargetDomain, TargetLockDef, TargetType, TetherDef, ThrustDef, ToggleCommand,
+    ToggleDef, TurretAttrs, UnitBase, UnitBaseDef, UnitDef, VehicleDeploy, WeaponUpgrade, WorkerDef,
 };
 
 /// The kind registry's macro: from the list of kinds below, each with its def, it makes [`ObjectKind`],

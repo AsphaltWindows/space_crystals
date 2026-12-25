@@ -154,8 +154,9 @@ fn the_toggle_is_refused_before_the_research_and_keeps_orders_after() {
 }
 
 /// After the switch the Hand's next missile lays a patch where it lands and hits nothing
-/// (`systems/mechanics/blight.md > The patch`): the Militant at the landing point loses at most a tick of poison, no
-/// `Hit` or `Blast` comes of it, and the patch is the cells of a circle of 96 su round the landing point.
+/// (`systems/mechanics/blight.md > The patch`): the Militant at the landing point loses nothing at once, no `Hit` or
+/// `Blast` comes of it, and the patch is the cells of a circle of 96 su round the landing point, its own radius
+/// (`BlightDef::radius`), twice the missile's AoERadius of 48 su.
 #[test]
 fn a_blight_missile_lays_a_patch_and_hits_nothing() {
     let (mut t, hand) = researched();
@@ -168,7 +169,7 @@ fn a_blight_missile_lays_a_patch_and_hits_nothing() {
     let hp = t.sim().object(target).unwrap().hp.unwrap();
     run_checked(&mut t, lands_at);
     let hp_after = t.sim().object(target).unwrap().hp.unwrap();
-    assert!(hp - hp_after < 0.5, "only a tick of poison: {hp} to {hp_after}");
+    assert_eq!(hp, hp_after, "no poison yet: {hp} to {hp_after}");
     assert_eq!(hits_on(&t, target), [], "no hit");
     assert_eq!(blasts(&t), 0, "no blast");
     let patches = &t.sim().blights().patches;
@@ -177,6 +178,16 @@ fn a_blight_missile_lays_a_patch_and_hits_nothing() {
     let centre = cells.iter().fold(Vec2::ZERO, |a, c| a + *c) / cells.len() as f32;
     assert!(centre.distance(to) < 8.0, "centred on {to}: {centre}");
     assert!(cells.iter().all(|c| c.distance(to) <= 96.0), "within 96 su");
+    assert!(
+        cells.iter().any(|c| c.distance(to) > 90.0),
+        "out to 96 su, not the blast's 48"
+    );
+    let aoe = HAND.def().unit.as_ref().and_then(|u| u.attack).map(|a| a.target_type);
+    let blast = sc_sim::defs::TargetType::AoE {
+        radius: 0.75,
+        blast: sc_sim::defs::BlastDomain::Attack,
+    };
+    assert_eq!(aoe, Some(blast), "a blast of 48 su");
     let expected = std::f32::consts::PI * 12.0 * 12.0;
     assert!(
         (cells.len() as f32 - expected).abs() < 40.0,
@@ -238,7 +249,8 @@ fn lost_until_clean(t: &mut TestSim, o: ObjectId) -> f32 {
 
 /// A Militant in the circle at the landing is poisoned for its cells' share of the patch's lifetime
 /// (`systems/mechanics/blight.md > Picking it up`): its 9 cells give 9/64 of 12 s, 54 ticks of the 32 a second, less
-/// the landing tick's; it loses 3 HP a second meanwhile, 5 HP in all. A Colonists unit with Shields beside it
+/// the landing tick's; it loses 3 HP at the 24th and the 48th tick of its timer and 6/24 of 3 as the timer runs out,
+/// 6.75 HP in all (`systems/mechanics/blight.md > Poisoned`). A Colonists unit with Shields beside it
 /// (`systems/combat.md > Shields`) keeps its Shields while its HP drops.
 #[test]
 fn a_unit_in_the_circle_at_the_landing_is_poisoned_for_its_cells_share() {
@@ -259,11 +271,8 @@ fn a_unit_in_the_circle_at_the_landing_is_poisoned_for_its_cells_share() {
     assert!((left - 53.0).abs() < 1.0, "9/64 of 12 s, a tick gone: {left} ticks");
     assert!(timer(&t, sabre) > 0.0, "the Sabre Legionnaire is poisoned too");
     let lost = lost_until_clean(&mut t, militant);
-    assert!(
-        (lost - 3.0 * 54.0 / 32.0).abs() < 0.3,
-        "3 HP a second for 54 ticks: {lost}"
-    );
-    run_for(&mut t, 800);
+    assert!((lost - 6.75).abs() < 1e-3, "3 HP every 24 ticks for 54 ticks: {lost}");
+    // The Sabre Legionnaire, its timer the longer, has had its pulses at 24 and 48 ticks too.
     let o = t.sim().object(sabre).unwrap();
     assert_eq!(o.shields, Some(shields), "Shields kept");
     assert!(o.hp.unwrap() < sabre_hp, "HP lost: {sabre_hp} to {}", o.hp.unwrap());

@@ -18,22 +18,23 @@ fn mountains(map: &str) -> impl Fn(TilePos) -> bool + '_ {
     }
 }
 
-/// At full speed into a 90° bend of a corridor two tiles wide, it slows for it and never touches the walls. Up a
-/// corridor two tiles (128 su) wide at full speed, it brakes before the bend to the speed of its corner choice, turns
+/// At full speed into a 90° bend of a corridor three tiles wide, it slows for it and never touches the walls. Up a
+/// corridor three tiles (192 su) wide at full speed, it brakes before the bend to the speed of its corner choice, turns
 /// by the law from its first tick below MaxSpeed, and drives on up the corridor to its goal. Its Silhouette never
 /// touches a wall: it keeps a gap to every mountain tile in every tick.
 #[test]
 fn it_takes_a_right_angled_bend_of_a_corridor_without_touching_the_walls() {
     let map = [
         "MMMMMMMMMMMMMM",
-        "MMMMMMMMMMM..M",
-        "MMMMMMMMMMM..M",
-        "MMMMMMMMMMM..M",
-        "MMMMMMMMMMM..M",
-        "MMMMMMMMMMM..M",
-        "MMMMMMMMMMM..M",
-        "MMMMMMMMMMM..M",
-        "MMMMMMMMMMM..M",
+        "MMMMMMMMMM...M",
+        "MMMMMMMMMM...M",
+        "MMMMMMMMMM...M",
+        "MMMMMMMMMM...M",
+        "MMMMMMMMMM...M",
+        "MMMMMMMMMM...M",
+        "MMMMMMMMMM...M",
+        "MMMMMMMMMM...M",
+        "M............M",
         "M............M",
         "M............M",
         "MMMMMMMMMMMMMM",
@@ -41,9 +42,9 @@ fn it_takes_a_right_angled_bend_of_a_corridor_without_touching_the_walls() {
     .join("\n");
     let solid = mountains(&map);
     let mut t = ScenarioBuilder::new(&map)
-        .spawn(HAND, Some(P1), SpawnAt::Point(Vec2::new(128.0, 640.0)))
+        .spawn(HAND, Some(P1), SpawnAt::Point(Vec2::new(160.0, 672.0)))
         .start();
-    let goal = Vec2::new(768.0, 160.0);
+    let goal = Vec2::new(736.0, 160.0);
     move_to(&mut t, 1, &[1], goal);
     let (mut fastest, mut slowest_after, mut nearest) = (0.0_f32, f32::INFINITY, f32::INFINITY);
     let mut turned_at_top = false;
@@ -58,7 +59,7 @@ fn it_takes_a_right_angled_bend_of_a_corridor_without_touching_the_walls() {
         nearest = nearest.min(gap_to_walls(&t, 1, &solid));
         assert!(t.sim().tick() < 1000, "{}", t.ascii(Some(t.pos(1))));
     }
-    println!("a bend of a corridor two tiles wide: full speed {fastest}, slowest at the bend {slowest_after}");
+    println!("a bend of a corridor three tiles wide: full speed {fastest}, slowest at the bend {slowest_after}");
     println!("nearest a wall: {nearest} su");
     assert_eq!((t.status(1), t.pos(1)), (MoveStatus::Arrived, goal));
     assert!(about(fastest, TOP), "it was at full speed: {fastest}");

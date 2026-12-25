@@ -250,7 +250,12 @@ fn tracer_line(
     let (glow, core) = match style {
         // A grenade takes effect by its blast, never as a shot, and a missile where it lands: drawn as a
         // tracer, were they one.
-        ShotStyle::Tracer | ShotStyle::Grenade | ShotStyle::Missile | ShotStyle::HeldBeam | ShotStyle::Streak => (
+        ShotStyle::Tracer
+        | ShotStyle::Grenade
+        | ShotStyle::Missile
+        | ShotStyle::Ballistic
+        | ShotStyle::HeldBeam
+        | ShotStyle::Streak => (
             lighten(player_color(tracer.owner).to_srgba(), 0.3),
             Srgba::rgb(1.0, 0.96, 0.7),
         ),
