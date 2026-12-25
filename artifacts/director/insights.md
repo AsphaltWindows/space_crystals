@@ -747,10 +747,23 @@
 - **Resuming a stopped agent**: it isn't listed by `ListAgents`; its ID is in its worktree's name
   (`.claude/worktrees/agent-<id>`, found by its WIP commit in `git worktree list`), and a SendMessage to that ID
   resumes it.
-- **The spare build cache** is EU1's, `.claude/worktrees/agent-a49f63b505af84975/target` (master `fdcdb4279`'s code,
-  gated there). SN1's, which seeded FC1's check, deleted 2026-12-24 20:05; GL1's, which seeded EU1, at 19:33; SP1's, which seeded SN1, at 19:00; BN1's, which seeded GL1, at 17:10; LB1's at 16:38; WT1's at 15:52; DC1's, MV1's and
+- **The spare build cache** is RV1's, `.claude/worktrees/agent-aea7d2d8c36776dda/target` (master `60527deff`'s code,
+  gated there; it seeded TP1). EU1's deleted 2026-12-24 22:35; SN1's, which seeded FC1's check, deleted 2026-12-24 20:05; GL1's, which seeded EU1, at 19:33; SP1's, which seeded SN1, at 19:00; BN1's, which seeded GL1, at 17:10; LB1's at 16:38; WT1's at 15:52; DC1's, MV1's and
   TN1's at 13:20.
 - **The build lane logs its jobs** (2026-12-24 20:00): `lane.sh` appends to `$S/lane_log.tsv` per job: asked, got,
   ended (epoch seconds), exit code, directory, command. My gates run `flock` directly and aren't in it: their times are
   the births and mtimes of `<label>_gate_run.txt` and `<label>_checks.log`. Measured so far: a full gate holds the lane
   4 to 8 minutes warm, 15 to 30 when the sim changed widely; the tests alone run in under 4 minutes.
+- **Where the build time goes** (measured 2026-12-24 in a warm worktree): a one-line sim change rebuilds every test
+  program in 37 s (112 s of CPU over 24 units: sc_sim with its unit tests 19 s, the client lib 11 s and with tests 11 s,
+  each sim test program 2 to 6 s); a test-file change 4 s. The tests take the time: `cargo test --workspace` 7.3 min,
+  `cargo nextest run --workspace` 4.7 min (2022 s of test CPU on 8 cores, Blender often holding 3; 27 tests over 10 s
+  are 40% of it, the slowest the jam test 110 s and the 200-unit soak 86 s). Our crates at opt-level 3
+  (`CARGO_PROFILE_DEV_OPT_LEVEL=3`, a separate target dir): tests 3.6 min (1571 s CPU), the same 34 s rebuild, but a
+  first build of 23 min; not adopted yet (every cache goes cold at the switch: do it between tasks, with the user).
+- **cargo-nextest 0.9.154 is installed** (the user, 2026-12-24 22:00). `checks.sh` runs the tests under it, plus
+  `cargo test --workspace --doc` (nextest skips doctests) and the seed sweep as `--run-ignored only -E
+  'test(seed_sweep)'`; the old script is `checks_cargo_test.sh.bak`. Its log: `== test` lists `FAIL [` lines and the
+  `Summary`, then `programs nextest passed N failed N ignored N`, then the doctests; the full output is
+  `$S/<label>_nextest.txt`. Briefs: agents run only the programs they touch while iterating and nextest for the one
+  full run. `lane.sh` runs `cargo fmt` at once, outside the lane.
