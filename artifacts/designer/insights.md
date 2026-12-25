@@ -28,6 +28,8 @@
 
 ## Open Director Questions
 
+- **Q0349** (non-blocking): HoH at 128 × 68 takes ~225.5 from a direct Rig shell, survives at 240 HP; doc's 'kills it' (designer arithmetic, 128 × 80) is stale. A keep 240 / B ≤225 / C other.
+
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
