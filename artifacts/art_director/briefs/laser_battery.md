@@ -35,7 +35,7 @@
 - **Silhouette**: 128 × 80 su, a rectangle. Travel fills it: the block-out is 127.8 × 80.
   - Drawn inside it, apart from thin parts up to 8 su over (contract, the drawn-size rule).
   - **Deployed, the leg pads stand 8 su past the outline** on every side (144 × 96), as in the approved concept and views. The struts are thin parts; the 11.5 su pads are at the limit. The builder reports the exact overhang, and I raise it with the user at the components stage if it's over 8.
-  - The deployed beam cannon, raised to 65°, reaches at most about 3 su past the outline at any yaw. That's inside the 8 su allowance, so question A0007 doesn't hold it up.
+  - The deployed beam cannon, raised to 65°, reaches at most 6.1 su past the outline at any yaw (measured by the Opus review of the components, 2026-12-25; first estimated at about 3). That's inside the 8 su allowance, so question A0007 doesn't hold it up.
 - **Treads**: 16 su wide each, flush with the sides (TrackWidth 64), as the design says. They are shortened to x −48..48, 16 su in from the hull's ends, to leave room for the corner legs.
 - **Height**:
   - travel 65 su (the pedestal's hinge at 60);
