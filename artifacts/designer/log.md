@@ -3490,3 +3490,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T08:11Z — Transport rear hatch (user C: board and leave at the rear; unload behind it; crowded stay aboard) (1063); burrow/surface: digs in where it stands, moves forward one own length while committed (1064; blocked-strip case pending).
 - 2026-12-25T08:25Z — Transport burrow/surface clearance (user A): burrow needs drillable ground one length ahead, surface obstacles ignored; surface checks and reservation at the end spot one length ahead (1065).
 - 2026-12-25T08:40Z — Transport 112 × 88, treads 24, TW 64, spin ~246°/s (user); Tier 2 path must be >88 (1066).
+- 2026-12-25T08:50Z — Transport resized 128 × 88, treads 28, TW 60, spin ~149°/s (user; replaces 1066's 112 × 88 / 24) (1067).
