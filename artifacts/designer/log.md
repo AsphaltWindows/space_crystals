@@ -3514,3 +3514,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T12:25Z — Hand of Heaven accel 192 (1.0 s), decel 384 (0.5 s), reverse 192 (designer proposal, accepted) (1087).
 - 2026-12-25T12:45Z — Hand of Heaven Smite 150 over 48 su (user; was 600 / 96), density unchanged ~20.7; faster cycle requested (1088).
 - 2026-12-25T12:55Z — Hand of Heaven Smite 200 (replaces 150), reload 6 → 4 s (user); cycle ~7.4 s with aim 3 s (1089).
+- 2026-12-25T13:00Z — Hand of Heaven Range 14 → 11 (user) (1090).
