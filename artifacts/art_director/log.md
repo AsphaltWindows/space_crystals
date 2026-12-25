@@ -267,3 +267,8 @@
 - The SYNDICATE map: the leaf spring's flash tamed (roughness 0.65; peak 255 to 160). The finish is on hold until the new head.
 - Codex hit its usage limit at about 22:50 (resets 01:16); nothing switched to NB2 (the user's rule).
 - Dates: entries made today had been written as 2026-12-23 (UTC); corrected to the local 2026-12-22.
+
+## 2026-12-24 (evening): relaunch with the Blender MCP
+- The user relaunched the session with the MCP flag and started Blender themselves. The headless worker is retired: helpers share the live Blender again.
+- Restarted six helpers from resume briefs (`scratchpad/restart/`): the Lancer's full model (new), Prayer-mobile round 5, the Syndicate head round 11 (with the head-pitch panel), the Opus review of the Seeker's full model, Shadebringer round 3, Twister round 4. The Warden components and the Colonist deaths round 2 wait for room.
+- Codex painted the 12 concept options for the Laser Battery, Bastion, Shield Battery and Artillery Rig (no refusals). A helper is building the four sheets.
