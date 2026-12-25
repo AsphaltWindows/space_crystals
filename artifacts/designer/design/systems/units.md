@@ -476,5 +476,7 @@ Air unit that must always maintain movement to stay airborne. Circles at idle sp
 ## TurretAttributes
 Physical rotation properties of a unit's turret. Only present on units whose UnitBase has CanHaveTurret = true; a unit of such a base may still have TurretAttributes = None (no turret). The turret is centered on the unit's facing direction, with TurnAngle split equally clockwise and counter-clockwise from center.
 
+**Aiming** (user, 2026-12-25): turret first, then hull; always towards the target's centre, every frame; it may fire whenever any part of the target's footprint is on its line of fire (systems/controls/command_behaviors.md > AttackingObject > Algorithm, step 2). **TurnAngle 0** means a weapon **fixed to the hull** (e.g. the Demolisher's tube): its line of fire is straight ahead and the hull does all the aiming.
+
 ### TurnAngle - number (degrees, full arc, max 360)
 ### TurnRate - number

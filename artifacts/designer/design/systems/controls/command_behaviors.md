@@ -100,6 +100,12 @@ Base behavior for attacking a destructible object instance. The unit moves towar
 ### Algorithm:
 1. Begin MovingToObject toward TargetObject
 2. Each tick: check if TargetObject is within Range, beyond MinRange, and within turret arc (turret units) or unit facing (infantry). **Within the arc** (user, 2026-12-15; Q0273): **any part of the target's shape** (a unit's Silhouette, a building's footprint) inside the arc counts, not only its centre, as Range is measured to the target's edge (systems/combat.md > Range Measurement).
+   - **Aiming: turret first, then hull; always at the centre** (user, 2026-12-25; the rule for **every unit**):
+     - **Turret first, then hull**: a unit aims with its **turret** where the turret's arc allows; when the target is beyond the arc, it turns its **hull** to bring it within reach. Units with no turret, or a **0° turret** (a weapon fixed to the hull, e.g. the Demolisher's tube), always aim with the hull.
+     - **Always towards the target's centre, every frame**: while it attacks, the turret (or the hull) keeps turning towards the target's **centre** every frame, at its own turn speed, so drift is corrected as it happens, not only at each Aim phase.
+     - **It may fire whenever any part of the target's footprint is on its line of fire**: the straight line along its current aim (the turret's direction, or the hull's facing for a 0° or no turret). Hitting part of the footprint only gives **permission to fire**; the aim keeps homing on the centre. For a **0° turret**, "within the arc" (above) means its line straight ahead crosses the target's shape.
+     - **Hull aiming is for attacking only** (designer reading, confirmed by the user): a unit on a plain Move keeps its hull on its path, and only its turret fires at what comes within reach (TurretAutonomousScanning).
+     - **What a shot hits is unchanged** (designer reading, confirmed by the user): beams hit the target; projectiles go to where the target was (systems/combat.md > AttackType). The rule only decides when a unit may fire.
 3. When targetable:
    - Locomotion = Stopping, Orientation = Maintaining (or Turning toward target for infantry)
    - Begin attack sequence on BaseAttackChannel (infantry) or set TurretCommandState.LockedTarget = TargetObject (turret units)

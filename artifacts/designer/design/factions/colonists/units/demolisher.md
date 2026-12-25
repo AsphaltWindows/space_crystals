@@ -2,6 +2,14 @@
 
 (Named by the user, 2026-12-07: a siege-sounding name.)
 
+**Lore** (user, 2026-12-25; lore, not its gameplay use): a **siege / anti-armour vehicle**. Like the Shield Battery (factions/colonists/units/shield_battery.md), it **opts for treads over the hovercraft engine to conserve energy**, in its case to power its **long-range disintegration beam**: a **more potent version of the Lancer's** beam (factions/colonists/units/lancer.md).
+
+**Look** (user, 2026-12-25, for the Art Director):
+- **The entire body is a triangular tube on treads.**
+- **The triangular tube generates the disintegration beam**: the tube is the weapon. The beam leaves from its front end (designer reading).
+- **The energy source** is at the **back portion of the tube**.
+- **The cockpit** is on the **side** of the tube.
+
 (user, 2026-12-06) A Colonists **treaded vehicle** with an **energy beam** whose damage **grows the longer it is held on one enemy** (systems/mechanics/damage_ramp.md), from a turret with a **narrow turn angle**, at **above-average range**.
 
 **Role** (user, 2026-12-06): a **semi-siege weapon** for the Colonists: it **outranges every static anti-ground defensive structure** (not on higher ground than it: user, 2026-12-16; Range constraint below). It can stand off and burn down turrets and garrisons from beyond their reach; the ramp makes it strongest on one big target held for a while (a building, a heavy vehicle) and weak against swarms or targets that slip out of its beam.
@@ -19,9 +27,9 @@
 ## Unit Prerequisite - player owns at least one **Structural Analyzer** (user, 2026-12-06; the rule for every Colonists treaded vehicle; nothing else)
 
 ## TurretAttributes (user, 2026-12-06):
-- **Narrow turn angle**: TurnAngle **60° total** (±30°) (placeholder).
-- TurnRate **4°/frame** (placeholder; slow).
-- **A target slipping out of the arc resets the ramp** (user, 2026-12-07; Q0233; systems/mechanics/damage_ramp.md > Rules): units that flank and circle it keep its damage low while the hull turns.
+- **No turret rotation**: TurnAngle **0°** (user, 2026-12-25; was a 60° placeholder): **the whole vehicle is a giant tube on treads, and the treads have to aim it** (user). Its line of fire is straight ahead; it aims with its hull, always turning towards the target's centre every frame, and fires whenever its line straight ahead crosses any part of the target's footprint (systems/controls/command_behaviors.md > AttackingObject, Aiming). Big or close targets (buildings, heavy vehicles) are easy to hold; a lone infantry unit far away is only a degree or two wide, held only by constant hull tracking. The user preferred 0° (rather than a 10° tolerance) provided it doesn't needlessly break contact, which the every-frame tracking ensures.
+- TurnRate: none (no turret; its hull's spin aims it).
+- **A target slipping out of its line resets the ramp** (user, 2026-12-07; Q0233; systems/mechanics/damage_ramp.md > Rules; with 0°, out of the arc means its line straight ahead no longer crosses the target: user, 2026-12-25): units that flank and circle it faster than its hull turns keep its damage low.
 
 ## AttackAttributes (user, 2026-12-06):
 - AttackType: **FullyConnected (Ranged)**: an **energy beam**, instant, can't miss. **Drawn as a constant line** to its target while it attacks, as the Syndicate Laser Battery's beam (factions/syndicate/units/laser_battery.md); damage lands per hit at the end of Firing.
