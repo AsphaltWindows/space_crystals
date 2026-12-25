@@ -28,3 +28,6 @@ Does the 8 su overhang limit in Drawn Size apply to gun barrels that are **raise
 - a. **Raised barrels are exempt** (the Art Director's recommendation): the 8 su limit applies to barrels at rest or level. A barrel raised above about 30° may reach out as far as its look needs, within its own facing's sprite cell. Hulls, wheels and tracks still fill the Silhouette.
 - b. **A larger limit for raised barrels**, for example up to one grid unit (64 su) past the Silhouette. The Artillery Rig's barrel would still need shortening by about 5 su.
 - c. **Keep 8 su for everything**: the Twister's barrels stay about 52 su; the Artillery Rig's deployed gun is redesigned shorter or steeper, and the user re-approves its concept.
+
+## Correction (2026-12-25, after the Artillery Rig's first model review)
+The Artillery Rig's overhang measured on the built model is larger than the 69 su above. 69 su was measured with the turret pointing straight ahead. With the turret turned sideways, the muzzle overhangs the Silhouette by about 81 su, and the muzzle brake's corner by about 88 su. So option b (up to 64 su) would need about 34 su off the barrel, not 5. Option c can't be met with the barrel at 45°. The barrel's length is one parameter in the model, so whatever the answer, it's a single change.
