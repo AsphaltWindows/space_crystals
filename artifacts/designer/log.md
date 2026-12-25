@@ -3483,3 +3483,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T06:55Z — Prospector treads 16 su (user), TrackWidth 88, spin ~135°/s (1055).
 - 2026-12-25T07:00Z — Prospector accel 106.7 (1.5 s), decel 320 (0.5 s), reverse 160 (designer proposal, accepted) (1056).
 - 2026-12-25T07:05Z — Prospector MaxHP 300, PA 2 confirmed (user); a direct Rig hit kills it (1057).
+- 2026-12-25T07:15Z — Prospector sight 6 kept, deploy 4 → 5 s (user) (1058). Also corrected in chat: the Rocketman missile is AoE (100 over 32 su): ~89 to a Prospector centred, ~4 hits kill.
