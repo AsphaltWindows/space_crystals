@@ -28,6 +28,7 @@
 
 ## Open Director Questions
 
+- **A0009** (blocking Garrison model): should a building's earth (Garrison mound) take the look of the ground under it? a tile texture drawn into a ground mask / b one render per tile texture / c fixed neutral earth; scope: general rule or Garrison only.
 - **Q0348** (non-blocking): where is a burrowing/surfacing Transport hit, seen and drawn while it creeps one length forward? A moving position for everything (as built) / B moving position for hits and sight, drawn by the geometry (only the part above ground) / C only the part above ground for everything. (Stale "underground speed still old" note fixed.)
 - **Q0346** (non-blocking; **deferred to the Demolisher pass**, user 2026-12-25): Demolisher at 160 coasts ~50 su into Range before stopping, inside a Rocketman Bunker's reach (band ~24 su). A stop at range edge for a still target (designer's rec.) / B accept, micro / C wider range margin. Its decel is still the old placeholder (256 su/s²).
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
