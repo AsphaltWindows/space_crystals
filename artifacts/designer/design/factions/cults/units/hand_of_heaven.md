@@ -2,6 +2,8 @@
 
 (Name: user, 2026-11-27: righteous help from the sky.)
 
+**Lore** (user, 2026-12-25; lore, not its gameplay use): it is named **Hand of Heaven** because it **brings help from the sky to the infantry**. Its **ballistic missile technology** is **pre-crystal-landing technology** (from before the Space Crystals' meteorite landed: core/lore.md) **recovered by the Cults** and **retrofitted for their purposes**. It is used as a **fire support vehicle** or a **siege vehicle**.
+
 **Look** (user, 2026-12-25, for the Art Director): a **longer treaded vehicle**, laid out **kind of like the Laser Battery** (factions/syndicate/units/laser_battery.md > Look) but in the **Cults' style**, carrying a **ballistic missile launcher**: **a more rugged version of today's Russian mobile missile launchers** (user's reference). One rigid vehicle (first described as a semi-truck on treads, then changed by the user).
 - **Style**: the Cults' **rugged, scavenged** look; **not a lot of armour plating** (the Bastion's layers of brazed sheets are the Bastion's own).
 - **Firing pose** (user, 2026-12-25): the missile travels **lying down** and is **raised during the Aiming phase**, which is **quite long**; then it launches. After launch the empty launcher lowers again as the vehicle drives off and reloads (designer reading; look only). Raised, the missile is a raised barrel for Drawn Size (core/art_direction.md > Drawn Size: raised barrels are exempt from the 8 su overhang).
