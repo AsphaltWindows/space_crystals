@@ -7,7 +7,7 @@
 - **Large treads**, which it uses to travel both **above ground and underground**.
 - A **leading drill bit** at the front, with which it **burrows**.
 - **Infantry enter and exit from the back.** This is gameplay too (user, 2026-12-25): see Rear hatch below.
-  - **The rear door stays within the 8 su overhang when open** (user, 2026-12-25; A0010 option b): no exemption for a lowered ramp (core/art_direction.md > Drawn Size). Opened for loading and unloading it reaches **at most 8 su** behind the Silhouette: it **can be some steep stairs** if it has to be (user), or another form that keeps within 8 su.
+  - **The lowered rear ramp may overhang while it loads or unloads** (user, 2026-12-25; A0010 option a, the Art Director's recommendation; briefly option b, steep stairs within 8 su): "units have to go up the ramp anyways". The ramp, hinged at the bottom of the rear face, lies from the hinge to the ground behind it, about **23 su** past the Silhouette; it is drawn **under** the units walking over it and **collides with nothing** (core/art_direction.md > Drawn Size: an exemption like the raised barrels'). Closed, it is the rear face, within the Silhouette.
 
 **No reversing underground** (user, 2026-12-25; gameplay): the Transport **can't reverse while burrowed**. Above ground it can, like any tracked vehicle (DrillUnit: CanReverse true; systems/controls/commands.md > Reverse); underground the Reverse order isn't available.
 

@@ -3530,3 +3530,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T16:31Z — Demolisher lore/look (triangular tube on treads = the beam generator, energy source at back, side cockpit) (1103); general aiming rule: turret first then hull, track centre every frame, fire when any part of footprint on line of fire; hull aiming only when attacking; shot hit unchanged; Demolisher TurnAngle 0 (1104).
 - 2026-12-25T16:55Z — Firing range along the line of fire (user): may fire when the line of fire meets the target within Range; approach and auto-targeting use the line to the centre; other 'as weapon Range' ranges and sight keep nearest point (designer reading) (1105).
 - 2026-12-25T17:05Z — A0010: Transport rear door stays within 8 su open (user b): steep stairs if need be (1106).
+- 2026-12-25T17:15Z — A0010 reconsidered: Transport lowered ramp may overhang ~23 su while loading/unloading (user a; replaces 1106) (1107).
