@@ -70,5 +70,5 @@ As every carrier (systems/mechanics/carrying.md > Carrier destroyed): all infant
 - **Burrow and Surface: 2 s each** (user, 2026-12-25; was 48 frames at 16 fps, 3 s): moving one length (128 su) forward in that time, it creeps at **64 su/s** while digging in or coming up; visible and targetable throughout (Burrowing and surfacing work like vehicle deploy).
 - **Capacity 4** infantry (user, 2026-11-27: **4 heavy infantry, e.g. 4 Guards**; Syndicate infantry are Heavy Infantry; kept, user, 2026-12-25).
 - Loading and unloading: systems/mechanics/carrying.md (Enter; F: Unload All, above ground only, around it).
-- Panel: Q Move, X Stop, **R: Burrow / Surface**, **F: Unload All**.
+- Panel: Q Move, **W: Reverse** (**above ground only**; not shown while burrowed: user, 2026-12-25), X Stop, **R: Burrow / Surface**, **F: Unload All**.
 - Cost: Vehicle Assembly, **200 Space Crystals** (user, 2026-12-25; kept), **20 s** (user, 2026-12-25; was 400 frames, 25 s).
