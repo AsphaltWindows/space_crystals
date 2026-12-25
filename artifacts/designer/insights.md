@@ -28,7 +28,10 @@
 
 ## Open Director Questions
 
-- None open (Q0342 answered 1049; Q0343 answered 1050; Q0344 answered 1051).
+- **A0007** (blocking Twister barrels, Rig model): may raised barrels overhang the Silhouette by more than 8 su (Drawn Size)? Options a exempt raised barrels (>~30°) / b up to 64 su / c keep 8.
+- **A0008** (blocking Outpost concept): Outpost SymmetryType and facing on deploy (opened Prospector is directional). Options a 4 orientations, Prospector turns to ghost's facing / b ABAB / c keep AAAA (4-fold look) / d any of 32 facings.
+- **Q0345** (non-blocking): 2 Agents at a flush patch, the second waits behind the first in the same corner for good. A accept / B waiting Agent goes to another free spot within reach of the hatch / C B for every reach approach.
+- **Q0346** (non-blocking): Demolisher at 160 coasts ~50 su into Range before stopping, inside a Rocketman Bunker's reach (band ~24 su). A stop at range edge for a still target / B accept, micro / C wider range margin.
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
