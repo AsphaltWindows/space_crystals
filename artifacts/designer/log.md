@@ -3582,3 +3582,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-26T04:50Z — Supply Chopper renamed Pelican (user); lore (standard-issue workhorse, bought by licensed deployments or rented from sanctioned logistics services); look: rotors + thrusters (1156).
 - 2026-12-26T05:00Z — Pelican renamed Skyhauler (user) (1157; replaces 1156's name).
 - 2026-12-26T05:20Z — Skyhauler cargo look: Prospector/Rig slung underneath (drawn, Drawn Size exemption), rest in cargo bay; Prospector UC 3 → 4 so only one slung (user) (1158).
+- 2026-12-26T05:40Z — Skyhauler boarding: lands on Prospector/Rig (Load flies to it; Enter: moves to a spot with room, hovers, vehicle drives under, lands — B + addition); others walk/drive into bay (user) (1159).

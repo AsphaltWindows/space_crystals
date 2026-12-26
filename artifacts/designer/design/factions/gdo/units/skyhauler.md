@@ -36,6 +36,14 @@ Uses **Carrying, Landing carrier** (systems/mechanics/carrying.md) with **Field 
 - **Inputs**: **Enter** (right-click the Skyhauler with own infantry or a vehicle selected) and **Load** (with the Skyhauler selected, right-click an own infantry unit or vehicle).
 - **F: Unload All**, targeted.
 - **Landing and taking off: 16 frames (1 s) each** (as at the Airfield).
+- **How each passenger boards** (user, 2026-12-26):
+  - **A Prospector or an Artillery Rig**: the Skyhauler **lands on top of it** and takes it aboard, slung underneath (Look). With **Load**, it flies to the vehicle and lands on it, instead of landing beside it as a Landing carrier normally does. The ground under the vehicle counts as its landing spot, though a unit (the vehicle) is there.
+  - **Enter by a Prospector or Rig** (user, 2026-12-26: option B, with the addition): the Skyhauler **moves to a spot with room for the vehicle underneath** and **holds there in the air**. The vehicle **drives beneath it**, and it then **lands on top** and takes it aboard. As with any Enter, this interrupts the Skyhauler's orders (systems/mechanics/carrying.md > Landing carrier).
+    - Designer reading: "room" means ground the vehicle can drive on, with no building or other unit in the way, large enough for the vehicle's footprint. The spot is the nearest such one to where the Skyhauler is (staying put if its current spot qualifies).
+  - **Everyone else** (infantry, Raptors, Twisters) **walks or drives into the cargo bay** while it is landed, as a Landing carrier normally loads.
+  - Designer readings:
+    - **Unloading**: Unload All sets a slung vehicle down beneath it, on the spot where it lands, while the others come out of the bay around it as usual. It lands only where there is room for the slung vehicle's footprint, or at the nearest such spot.
+    - **Loading with a vehicle already slung** (e.g. a Raptor after a Prospector): it lands with the vehicle still held beneath it, resting on the ground, and the Raptor drives into the bay.
 
 ## Squaring up on the Supply Tower and Supply Delivery Station
 (user, 2026-12-26) When it lands on a **Supply Tower** or a **Supply Delivery Station**, the Skyhauler **turns square to the grid**, so its 120 × 120 Silhouette sits inside the structure's footprint. (Landed at an angle, its corners would reach about 85 su from its centre, past the edge of a 128 × 128 station.)
