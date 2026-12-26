@@ -3,16 +3,20 @@ GDO supply transport air unit. An unarmed hovercraft that collects supplies from
 
 ## Cargo
 A Supply Chopper carries one of the following at a time:
-- Up to 4 infantry units (**8** with **Expanded Cargo Bay**, user, 2026-12-13: factions/gdo/structures/propulsion_labs.md)
-- A single vehicle
+- **Units**: any mix of infantry and vehicles up to **4 Unit Control** (**6** with **Expanded Cargo Bay**: factions/gdo/structures/propulsion_labs.md)
 - Supplies
 
-**Capacity** (user, 2026-11-26): each infantry unit (Light or Heavy) takes one of the 4 places (8 with Expanded Cargo Bay); any one vehicle fits. One kind at a time: it can't load units while carrying Supplies, nor pick up Supplies while carrying units.
+**Capacity** (user, 2026-12-26; replaces "4 infantry (8 with Expanded Cargo Bay) or any one vehicle", user, 2026-11-26 and 2026-12-13): each passenger takes **places equal to its UnitControlCost**, out of **4 places** (**6** with Expanded Cargo Bay). Infantry and vehicles can share a load, and several vehicles can ride together. The user wanted the Prospector carried but not the Artillery Rig; the Rig (Unit Control 6) fits only with the upgrade, and then alone.
+- Example loads (designer arithmetic, at the current Unit Control costs: infantry 1, Raptor 2, Twister 3, Prospector 3, Artillery Rig 6):
+  - **4 places**: 4 infantry; 2 Raptors; a Raptor + 2 infantry; a Twister or Prospector + 1 infantry.
+  - **6 places**: 6 infantry; 3 Raptors; 2 Twisters or Prospectors; a Twister or Prospector + a Raptor + 1 infantry; the Artillery Rig alone.
+- A unit whose Unit Control doesn't fit in the places left stays outside (systems/mechanics/carrying.md > Loading).
+- **Units or Supplies, never both** (user, 2026-11-26): it can't load units while carrying Supplies, nor pick up Supplies while carrying units.
 
 ## Unit Transport
 (user, 2026-11-26: "it lands to load and unload and loads and unloads instantly like the Subterranean Transport")
 Uses **Carrying, Landing carrier** (systems/mechanics/carrying.md) with **Field landing** (systems/mechanics/aircraft_landing.md), with:
-- **Capacity**: as above (4 infantry, 8 with Expanded Cargo Bay, or any one vehicle; not while carrying Supplies).
+- **Capacity**: as above (4 Unit Control, 6 with Expanded Cargo Bay, in any mix of infantry and vehicles; not while carrying Supplies).
 - **Inputs**: **Enter** (right-click the Chopper with own infantry or a vehicle selected) and **Load** (with the Chopper selected, right-click an own infantry unit or vehicle).
 - **F: Unload All**, targeted.
 - **Landing and taking off: 16 frames (1 s) each** (as at the Airfield).
@@ -30,16 +34,19 @@ Uses **Carrying, Landing carrier** (systems/mechanics/carrying.md) with **Field 
 ## Groupable - true
 ## UnitBase - HoverCraft
 ## Research upgrades
-(user, 2026-12-13) Propulsion Labs: **Reinforced Airframes**; one-off **Expanded Cargo Bay** (4 → 8 infantry). Lines: factions/gdo/structures/propulsion_labs.md > Research. Per-level bonuses: Upgrades per level, in the stats (core/tech_and_research.md > Upgrade stats).
+(user, 2026-12-13) Propulsion Labs: **Reinforced Airframes**; one-off **Expanded Cargo Bay** (4 → 6 Unit Control of passengers; user, 2026-12-26, was 4 → 8 infantry). Lines: factions/gdo/structures/propulsion_labs.md > Research. Per-level bonuses: Upgrades per level, in the stats (core/tech_and_research.md > Upgrade stats).
 
 ## AttackAttributes - None
 ## TurretAttributes - None
 
 ## UnitBaseAttributes[HoverCraft]:
-- ForwardAcceleration: 0.9 space units/frame squared
-- OmniDirectionalAcceleration: 0.1 space units/frame squared
-- DragRatio: 0.1 per frame
-- TurnRate: 10 degrees/frame
+- **Top speed 264 su/s** (4.125 grid units per second; user, 2026-12-25: slower than the Raptor (288), faster than the fastest infantry (192), and faster than the Twister, Shadebringer and Prayer-mobile (240); briefly 240; was 10 su/frame at 16 fps, 160 su/s).
+- Its **floatiness is kept** (designer reading: the old DragRatio and 9 : 1 forward-to-sideways thrust, scaled to the new top speed; written per second):
+  - ForwardAcceleration: **380.16 su/s²** (was 0.9 su/frame² at 16 fps)
+  - OmniDirectionalAcceleration: **42.24 su/s²** (was 0.1 su/frame² at 16 fps)
+  - DragRatio: **1.6 per second** (was 0.1 per frame at 16 fps; (380.16 + 42.24) / 1.6 = 264)
+  - In play: about 90% of top speed in about 1.4 s; it drifts longer than the Colonists' machines (drag 2.4).
+- TurnRate: **160° per second** (was 10°/frame at 16 fps; unchanged in play).
 
 ## SupplyChopperInstanceState:
 - CarriedSupplies: number (supplies currently being transported)

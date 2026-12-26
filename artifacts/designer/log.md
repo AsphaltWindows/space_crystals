@@ -3573,3 +3573,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-26T02:05Z — Observer: Drone's movement (flying), Drone's shape (36 diamond), 50 SC + 50 Essence, beacon 1 (user) (1147).
 - 2026-12-26T02:20Z — Transporter: corner first (48 kept), 160 su/s with Drone floatiness, turn 360°/s, 50 SC + 100 Essence (user) (1148).
 - 2026-12-26T02:30Z — Robo Portal machines done; summary entry for Director and Art Director (1149).
+- 2026-12-26T03:00Z — Supply Chopper: 264 su/s (user; floatiness kept, designer reading); capacity 4 Unit Control (6 with Expanded Cargo Bay), any mix (user) (1150).
