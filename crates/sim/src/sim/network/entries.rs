@@ -252,7 +252,7 @@ impl Sim {
 
     /// Unit `unit` is on an Enter order to `target`, its walk over or not (`walked`).
     /// - **The target suits it** (it stands, is its owner's and lets the unit in, [`network::lets_in`]) **and the unit
-    ///   has walked into the entry path** ([`EntryPath::reached`], by its box as it lies, a vehicle's Silhouette
+    ///   has walked into the entry path** ([`EntryPath::reached_by`], by its box as it lies, a vehicle's Silhouette
     ///   turned with its facing, `Shape::bound_half`, or by the box it has facing the wall, the one its walk ends
     ///   against the wall with (`orders::enter`), where that one reaches deeper: so a vehicle that drove up along the
     ///   side and stopped there, its width to the wall, is in as one that drove up facing it): it goes into the network
@@ -278,7 +278,7 @@ impl Sim {
             .filter(|_| o.def().silhouette().is_some())
             .is_some_and(|path| {
                 let facing_in = Shape::silhouette(o.kind, Vec2::ZERO, math::vector_angle(-path.outward)).bound_half();
-                path.reached(o.pos, Shape::of(o).bound_half().max(facing_in))
+                path.reached_by(o.kind, o.pos, Shape::of(o).bound_half().max(facing_in))
             });
         let building = suits.is_some_and(|target| holding::holds(target).is_some());
         match (reached, building) {

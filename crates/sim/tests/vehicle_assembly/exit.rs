@@ -182,10 +182,12 @@ fn five_bikes_trained_with_a_surface_rally_come_out_one_by_one() {
 }
 
 /// Five Bikes ejected at once (`factions/syndicate/tunnel_menus.md > EjectMenu`), each sent on by its player as it
-/// comes out: they come out one by one, in the order they went in, each on the exit path's spot once the one before has
-/// driven off it, overlapping no unit.
+/// comes out: they come out two abreast, as two Bikes fit side by side on a Tier 2 path
+/// (`factions/syndicate/tunnels.md > Tunnel > Look by tier`), in the order they went in: each pair in one tick, on the
+/// exit path's two halves, 24 su either side of its spot, once the two before have driven off them, and the fifth,
+/// the last, odd one, alone on the spot; overlapping no unit.
 #[test]
-fn five_ejected_bikes_come_out_one_by_one_as_each_is_sent_on() {
+fn five_ejected_bikes_come_out_two_abreast_as_each_is_sent_on() {
     let mut t = assembly();
     let bikes = bikes_inside(&mut t, 5);
     let start = t.sim().tick() + 1;
@@ -196,30 +198,35 @@ fn five_ejected_bikes_come_out_one_by_one_as_each_is_sent_on() {
     while out.len() < 5 {
         assert!(t.sim().tick() < start + 400, "{out:?}\n{}", t.ascii(None));
         step_checked(&mut t);
-        let now = exits(&t, T1);
-        if now.len() > out.len() {
-            let (tick, bike) = now[out.len()];
-            assert_eq!(object(&t, bike).pos, BIKE_OUT, "on the exit path's spot");
+        for (tick, bike) in exits(&t, T1).into_iter().skip(out.len()) {
+            let spot = match out.len() {
+                4 => BIKE_OUT,
+                n if n % 2 == 0 => BIKE_OUT + Vec2::new(24.0, 0.0),
+                _ => BIKE_OUT - Vec2::new(24.0, 0.0),
+            };
+            assert_eq!(object(&t, bike).pos, spot, "on its spot of the exit path");
             assert!(!overlaps_a_unit(&t, bike), "clear of every unit");
-            let away = Vec2::new(320.0 + 320.0 * out.len() as f32, 160.0);
+            // Away north, out to the side of the half it came out on, so that the two of a pair don't cross.
+            let away = Vec2::new(spot.x + (spot.x - BIKE_OUT.x) * (8.0 + 4.0 * out.len() as f32), 160.0);
             t.order_at(tick + 1, P1, &[bike], OrderKind::Move(Target::Point(away)), false);
             out.push((tick, bike));
         }
     }
     let order: Vec<ObjectId> = out.iter().map(|&(_, bike)| bike).collect();
     assert_eq!(order, bikes, "longest inside first");
+    let ticks: Vec<Tick> = out.iter().map(|&(tick, _)| tick).collect();
     assert!(
-        out.windows(2).all(|pair| pair[0].0 < pair[1].0),
-        "one at a time: {out:?}"
+        ticks[0] == ticks[1] && ticks[1] < ticks[2] && ticks[2] == ticks[3] && ticks[3] < ticks[4],
+        "two by two, then the fifth: {out:?}"
     );
 }
 
 /// An idle wheeled or tracked vehicle doesn't make way (`systems/units.md`), so a vehicle with nowhere to go drives
 /// clear of the exit (`factions/syndicate/tunnels.md > SymmetryType`): five Bikes ejected at once
-/// with no order, as the EjectMenu leaves them (`factions/syndicate/tunnel_menus.md > EjectMenu`), all come out, one
-/// by one, and cluster about 3 grid units beyond the end of the exit path: the first on the stop point, the others
-/// parked round it (`core/entities.md > Entrance and exit > Exit Doorway` point 7). None is left in the network or over
-/// the exit path's spot.
+/// with no order, as the EjectMenu leaves them (`factions/syndicate/tunnel_menus.md > EjectMenu`), all come out, two
+/// abreast and the fifth alone, and cluster about 3 grid units beyond the end of the exit path: the first on its stop
+/// point, beyond the half of the path it came out on, the others parked round it (`core/entities.md > Entrance and exit
+/// > Exit Doorway` point 7). None is left in the network or over the exit path's spot.
 #[test]
 fn five_bikes_ejected_with_no_order_drive_clear_of_the_exit_path() {
     let mut t = assembly();
@@ -234,9 +241,10 @@ fn five_bikes_ejected_with_no_order_drive_clear_of_the_exit_path() {
     assert_eq!((queued(&t, T1), inside(&t)), (Vec::new(), Vec::new()));
     let stop = BIKE_OUT - Vec2::new(0.0, 4.0 * sc_sim::SU_PER_GU);
     let first = object(&t, bikes[0]).pos;
+    let its_stop = stop + Vec2::new(24.0, 0.0);
     assert!(
-        first.distance(stop) < 1.0,
-        "the first on the stop point {stop}: {first}"
+        first.distance(its_stop) < 1.0,
+        "the first on its stop point {its_stop}: {first}"
     );
     let next_out = Shape::silhouette(BIKE, BIKE_OUT, -std::f32::consts::FRAC_PI_2);
     for &bike in &bikes {

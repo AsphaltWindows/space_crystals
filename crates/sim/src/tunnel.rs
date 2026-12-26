@@ -333,6 +333,7 @@ mod tests {
                 unit: ObjectId(7),
                 order: None,
                 order_dropped: false,
+                abreast: false,
             }],
             ..TunnelState::at(1)
         };

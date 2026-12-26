@@ -93,6 +93,7 @@ pub fn entry_path(building: &Object) -> Option<EntryPath> {
         standoff: rules().tuning.holding.entry_standoff_su,
         // No building that holds units takes an air unit in.
         air_door: None,
+        halves: 0.0,
     })
 }
 

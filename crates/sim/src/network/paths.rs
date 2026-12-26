@@ -34,6 +34,9 @@ pub struct Paths {
     pub exit: Vec2,
     /// The width of each path, space units ([`path_width`]).
     pub width: f32,
+    /// Whether each path takes two units side by side, one on each of its halves, when their widths fit ([`pair`]):
+    /// a Tier 2+ Tunnel's (`factions/syndicate/tunnels.md > Tunnel > Look by tier`; [`Paths::halves`]).
+    pub abreast: bool,
     /// The air entry door's centre: `Tunnel::air_door_offset_su` from the Tunnel's centre towards Side D.
     pub air_entry: Vec2,
     /// The air exit door's centre: `Tunnel::air_door_offset_su` from the Tunnel's centre towards Side B.
@@ -62,6 +65,7 @@ impl Paths {
             entry: middle + towards_d * offset,
             exit: middle + towards_b * offset,
             width,
+            abreast: tier >= 2,
             air_entry: centre + towards_d * door,
             air_exit: centre + towards_b * door,
         })
@@ -74,14 +78,25 @@ impl Paths {
         Paths::of(tunnel.kind, tunnel.placement.as_ref()?, tier)
     }
 
-    /// The entry path, as every way in is ([`EntryPath`]), with the air entry door.
+    /// The entry path, as every way in is ([`EntryPath`]), with the air entry door, and its halves' spots if it takes
+    /// two units abreast ([`EntryPath::halves`]).
     pub fn entry_path(&self) -> EntryPath {
         EntryPath {
             outward: self.outward,
             spot: self.entry,
             standoff: 0.0,
             air_door: Some(self.air_entry),
+            halves: if self.abreast { self.width / 4.0 } else { 0.0 },
         }
+    }
+
+    /// The spots of the two halves of the path whose spot is `spot` ([`Paths::entry`], [`Paths::exit`]), for a unit
+    /// `across` su wide along Side A, on a path that takes two abreast ([`Paths::abreast`]): each a quarter of the
+    /// path's width along the side from `spot`, or less for a unit wider than a half, so that its box stays on the
+    /// path.
+    pub fn halves(&self, spot: Vec2, across: f32) -> [Vec2; 2] {
+        let along = self.outward.perp() * (self.width / 4.0).min((self.width - across) / 2.0).max(0.0);
+        [spot + along, spot - along]
     }
 
     /// Where an entering unit with half extents `half` walks to: on the entry path's spot, against the wall.
@@ -91,11 +106,16 @@ impl Paths {
 
     /// Where an ejected unit with half extents `half` appears: on the exit path's spot, against the wall.
     pub fn exit_stand(&self, half: Vec2) -> Vec2 {
-        let exit = EntryPath {
-            spot: self.exit,
+        self.stand_on(self.exit, half)
+    }
+
+    /// Where a unit with half extents `half` stands on `spot`, a spot on Side A's line: against the wall.
+    pub fn stand_on(&self, spot: Vec2, half: Vec2) -> Vec2 {
+        let on = EntryPath {
+            spot,
             ..self.entry_path()
         };
-        exit.stand(half)
+        on.stand(half)
     }
 
     /// Whether a unit with half extents `half` at `pos` has walked into the entry path ([`EntryPath::reached`]).
@@ -124,6 +144,21 @@ pub fn path_width(tier: u8) -> f32 {
     } else {
         tuning.path_width_su
     }
+}
+
+/// A unit's width, space units: its Silhouette's (`ObjectDef::silhouette`, a trapezoid's at its widest). `None` for a
+/// type with no Silhouette.
+fn width(kind: ObjectKind) -> Option<f32> {
+    kind.def().silhouette().map(|silhouette| silhouette.y)
+}
+
+/// Whether a unit of `a` and one of `b` go side by side through a path that takes two abreast ([`Paths::abreast`];
+/// `factions/syndicate/tunnels.md > Tunnel > Look by tier`): their widths add up to `Tunnel::abreast_width_su` or
+/// less. Two units of a type pair if it is at most half that wide, so any two such units pair.
+pub fn pair(a: ObjectKind, b: ObjectKind) -> bool {
+    width(a)
+        .zip(width(b))
+        .is_some_and(|(a, b)| a + b <= rules().tuning.tunnel.abreast_width_su)
 }
 
 /// Whether an aircraft centred on `pos` is over the air door centred on `door` (module docs): within
@@ -170,6 +205,9 @@ pub struct EntryPath {
     /// The centre of the air entry door an air unit goes in by ([`Paths::air_entry`]): a Tunnel's; `None` for
     /// a building that holds units, which takes no air unit in.
     pub air_door: Option<Vec2>,
+    /// How far along the side from the spot each of the path's two halves' spots lies, space units, on a path that
+    /// takes two units abreast (a Tier 2+ Tunnel's: [`Paths::halves`]); none on one that takes them one at a time.
+    pub halves: f32,
 }
 
 impl EntryPath {
@@ -193,6 +231,31 @@ impl EntryPath {
     pub fn reached(&self, pos: Vec2, half: Vec2) -> bool {
         let apart = (pos - self.spot).abs() - half;
         apart.max(Vec2::ZERO).length() <= rules().tuning.tunnel.entry_reach_su
+    }
+
+    /// How far along the side from the spot a unit of `kind` walks in, space units: on a path that takes two abreast,
+    /// to the spot of a half if two units of its type pair ([`pair`]), so that any two such units walk in side by
+    /// side; on the path's spot otherwise, a wider unit going in alone.
+    fn lane(&self, kind: ObjectKind) -> f32 {
+        if pair(kind, kind) { self.halves } else { 0.0 }
+    }
+
+    /// Where a unit of `kind` at `from`, with half extents `half` facing the wall, walks to ([`EntryPath::stand`]): the
+    /// spot of the half on its side of the path's spot, on a path that takes it on a half (`EntryPath::lane`),
+    /// else the path's spot (`factions/syndicate/tunnels.md > Tunnel Network > Walking in`).
+    pub fn walk_to(&self, kind: ObjectKind, from: Vec2, half: Vec2) -> Vec2 {
+        let along = self.outward.perp();
+        let side = if (from - self.spot).dot(along) < 0.0 { -1.0 } else { 1.0 };
+        self.stand(half) + along * (side * self.lane(kind))
+    }
+
+    /// Whether a unit of `kind` with half extents `half` at `pos` has walked into the path ([`EntryPath::reached`]):
+    /// one that walks in on a half (`EntryPath::lane`) once its box is within reach of the line between the
+    /// halves' spots, so that two side by side go in together.
+    pub fn reached_by(&self, kind: ObjectKind, pos: Vec2, half: Vec2) -> bool {
+        let (along, lane) = (self.outward.perp(), self.lane(kind));
+        let on = self.spot + along * (pos - self.spot).dot(along).clamp(-lane, lane);
+        EntryPath { spot: on, ..*self }.reached(pos, half)
     }
 }
 
@@ -303,5 +366,87 @@ mod tests {
         // Nothing but a Tunnel has the two paths.
         let hideout = Placement::new(TilePos::new(0, 0), ObjectKind::Hideout.def().footprint);
         assert_eq!(Paths::of(ObjectKind::Hideout, &hideout, 1), None);
+    }
+
+    /// `factions/syndicate/tunnels.md > Tunnel > Look by tier`, by the Silhouettes' widths (infantry 41, a Bike 36 at
+    /// its widest, the Shadebringer 60, the Laser Battery 80, the Subterranean Transport 88): two infantry, two Bikes
+    /// and a Bike with an infantry unit pair, 88 su or less together; the Shadebringer, the Battery and the Transport
+    /// pair with nothing. And the paths take two abreast from Tier 2.
+    #[test]
+    fn units_pair_by_their_widths_from_tier_2() {
+        use ObjectKind::{Agent, AssaultBike, Grenadier, Guard, LaserBattery, Shadebringer, SubterraneanTransport};
+        assert_eq!(width(Guard), Some(41.0));
+        assert_eq!(width(AssaultBike), Some(36.0));
+        for (a, b) in [
+            (Guard, Agent),
+            (Grenadier, Guard),
+            (AssaultBike, AssaultBike),
+            (AssaultBike, Agent),
+        ] {
+            assert!(pair(a, b) && pair(b, a), "{a:?} with {b:?}");
+        }
+        for alone in [Shadebringer, LaserBattery, SubterraneanTransport] {
+            for other in [Guard, AssaultBike, Shadebringer, LaserBattery, SubterraneanTransport] {
+                assert!(!pair(alone, other) && !pair(other, alone), "{alone:?} with {other:?}");
+            }
+        }
+        let abreast = |tier| {
+            Paths::of(ObjectKind::Tunnel, &tunnel_at(Rotation::R0, false), tier)
+                .unwrap()
+                .abreast
+        };
+        assert_eq!((abreast(1), abreast(2), abreast(3)), (false, true, true));
+        assert_eq!(
+            Paths::of(ObjectKind::Tunnel, &tunnel_at(Rotation::R0, false), 1)
+                .unwrap()
+                .entry_path()
+                .halves,
+            0.0
+        );
+    }
+
+    /// `factions/syndicate/tunnels.md > Tunnel > Look by tier`, Path widths: a Tier 2 path, 96 su wide, leaves 4 su
+    /// either side of the Subterranean Transport (88 su) and 8 su either side of the Laser Battery (80 su); a Tier 1
+    /// path, 64 su, is too narrow for both.
+    #[test]
+    fn the_transport_and_the_battery_pass_a_tier_2_path_with_room_to_spare() {
+        let spare = |tier: u8, kind: ObjectKind| (path_width(tier) - width(kind).unwrap()) / 2.0;
+        assert_eq!(spare(2, ObjectKind::SubterraneanTransport), 4.0);
+        assert_eq!(spare(2, ObjectKind::LaserBattery), 8.0);
+        assert!(spare(1, ObjectKind::SubterraneanTransport) < 0.0 && spare(1, ObjectKind::LaserBattery) < 0.0);
+    }
+
+    /// The halves of a Tier 2 path, unturned (`Paths::halves`): each a quarter of its 96 su from its spot along Side A,
+    /// for a unit as wide as a half or narrower, a Guard's two halves 7 su apart and 3.5 su in from the path's edges;
+    /// nearer the spot for a wider unit, its box on the path. The entry path's halves lie as far from its spot.
+    #[test]
+    fn a_tier_2_paths_halves_lie_a_quarter_of_its_width_from_its_spot() {
+        let paths = Paths::of(ObjectKind::Tunnel, &tunnel_at(Rotation::R0, false), 2).unwrap();
+        assert_eq!(paths.exit, Vec2::new(432.0, 256.0));
+        assert_eq!(
+            paths.halves(paths.exit, 41.0),
+            [Vec2::new(456.0, 256.0), Vec2::new(408.0, 256.0)]
+        );
+        assert_eq!(
+            paths.halves(paths.exit, 50.0),
+            [Vec2::new(455.0, 256.0), Vec2::new(409.0, 256.0)]
+        );
+        assert_eq!(paths.entry_path().halves, 24.0);
+        // A Guard walks in on the half on its side; a Laser Battery on the path's spot, from either side.
+        let (entry, guard) = (paths.entry_path(), Vec2::splat(20.5));
+        let stand = |x: f32, kind| entry.walk_to(kind, Vec2::new(x, 0.0), guard).x;
+        assert_eq!(
+            (stand(400.0, ObjectKind::Guard), stand(300.0, ObjectKind::Guard)),
+            (360.0, 312.0)
+        );
+        assert_eq!(stand(400.0, ObjectKind::LaserBattery), 336.0);
+        // A Guard on a half has walked in; a Battery there, off the path's spot, hasn't.
+        let on_half = Vec2::new(360.0, 256.0 - 20.5);
+        assert!(entry.reached_by(ObjectKind::Guard, on_half, guard));
+        assert!(!entry.reached_by(
+            ObjectKind::LaserBattery,
+            on_half + Vec2::new(30.0, 0.0),
+            Vec2::new(36.0, 40.0)
+        ));
     }
 }

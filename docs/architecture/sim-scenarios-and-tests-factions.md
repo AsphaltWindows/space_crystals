@@ -156,13 +156,13 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   after every tick: `building` (refused at Tier 1 and without a Chemical Plant, 250 and 30 s from 10% of its HP,
   its armour's share of a blast and its 1% a second), `production` (the Bike into the network for 125 in 15 s,
   Tunnel Space 2 at the start, held at 0% for it, and the rallies of the design), `exit` (out of Side A facing out in
-  the four orientations, refused at Tier 1, five out one by one by a rally and sent on, five ejected with no order
-  stalling after two, a reading for the Director, and back in through the entry path), `mortar` (the area rule over a
-  group, a dodge, Attack Ground and ground only, the 40° turret and the hull, a target in range far out of the arc fired
-  at once it will stay in the arc at rest, from beside it within its own blast at 60° and 90°, and one inside the
-  turning circle met out of the arc and given up, readings, and no crushing) and `saves`. The 72 × 48 box of the design
-  is `sim/network/tests.rs`'s (a test def). In the client, `command_ui/interface/tests/syndicate.rs` (the VA's Q, W, E,
-  R, X and C) and the ExpandMenu's tests above (its A, greyed by tier and by the Chemical Plant).
+  the four orientations, refused at Tier 1, five out one by one by a rally, five ejected two abreast and sent on, five
+  ejected with no order stalling after two, a reading for the Director, and back in through the entry path), `mortar`
+  (the area rule over a group, a dodge, Attack Ground and ground only, the 40° turret and the hull, a target in range
+  far out of the arc fired at once it will stay in the arc at rest, from beside it within its own blast at 60° and 90°,
+  and one inside the turning circle met out of the arc and given up, readings, and no crushing) and `saves`. The 72 × 48
+  box of the design is `sim/network/tests.rs`'s (a test def). In the client, `command_ui/interface/tests/syndicate.rs`
+  (the VA's Q, W, E, R, X and C) and the ExpandMenu's tests above (its A, greyed by tier and by the Chemical Plant).
 - **Factory tests** are `crates/sim/tests/factory/`, under the invariants: `buildings` (each of the
   three refused without the one before it, its frames, the Industrial Powerplant's +60 in the Power summary),
   `production` (both vehicles at their cost and time, Unit Control reserved at the start, the Twister's Supply, no

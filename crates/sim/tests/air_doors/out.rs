@@ -7,9 +7,10 @@ use super::*;
 /// Five Phantoms come out one every 0.5 s, while Guards walk out of Side A at the same time: five Phantoms and three
 /// Guards trained into the network, all eight ejected in one tick, the Phantoms first in the queue. The air lane lets
 /// the first Phantom out in that tick, over the air exit door, and each of the others half a second after the one
-/// before, in the queue's order; Side A's ground lane lets the first Guard out in that tick too, on the exit path's
-/// spot (`Paths::exit_stand`), never waiting for the Phantoms ahead of it in the queue, and the others as the spot
-/// clears, in the queue's order, the last before the last Phantom.
+/// before, in the queue's order; Side A's ground lane lets the first two Guards out in that tick too, side by side on
+/// the exit path's halves, as a Tier 3 path takes two Guards abreast (`Paths::halves`), never waiting for the Phantoms
+/// ahead of them in the queue, and the third, the last, odd one, alone once they have cleared the path's spot, in the
+/// queue's order, before the last Phantom.
 #[test]
 fn five_phantoms_come_out_one_every_half_a_second_while_guards_walk_out_of_side_a() {
     let mut t = hangar();
@@ -29,15 +30,18 @@ fn five_phantoms_come_out_one_every_half_a_second_while_guards_walk_out_of_side_
     run_checked(&mut t, out);
     assert_eq!(
         exits(&t, T1),
-        [(out, guards[0]), (out, phantoms[0])],
-        "a unit of each lane at once"
+        [(out, guards[0]), (out, guards[1]), (out, phantoms[0])],
+        "units of each lane at once"
     );
     let half = object(&t, guards[0]).def().half_extents().unwrap();
-    assert_eq!(
-        object(&t, guards[0]).pos,
-        paths(&t, T1).exit_stand(half),
-        "on Side A's exit path"
-    );
+    let paths = paths(&t, T1);
+    for (i, spot) in paths.halves(paths.exit, 2.0 * half.x).into_iter().enumerate() {
+        assert_eq!(
+            object(&t, guards[i]).pos,
+            paths.stand_on(spot, half),
+            "on a half of Side A's exit path"
+        );
+    }
     assert_eq!(object(&t, phantoms[0]).pos, AIR_EXIT, "over the air exit door");
     step_until(&mut t, 200, "every unit comes out", |t| exits(t, T1).len() == 8);
     let left = exits(&t, T1);

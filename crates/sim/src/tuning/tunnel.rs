@@ -21,6 +21,10 @@ tunables! {
     /// **Placeholder (the design's: the Tier 2 width is to be decided)**.
     wide_path_width_su: f32 = 96.0,
 
+    /// The most two units' Silhouette widths may add up to, space units, for them to go side by side through a Tier 2+
+    /// path (`factions/syndicate/tunnels.md > Tunnel > Look by tier`; `network::pair`).
+    abreast_width_su: f32 = 88.0,
+
     /// **Placeholder (Q0063 point 2)**: the reach within which a unit enters the Tunnel.
     entry_reach_su: f32 = 8.0,
 

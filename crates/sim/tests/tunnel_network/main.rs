@@ -9,6 +9,7 @@
 //!   expansion's units, which follow their own;
 //! - `crowds`: lines and crowds at Side A, a single file and 40 Guards;
 //! - `wide_vehicle`: a Laser Battery through a Tier 2 Tunnel's paths;
+//! - `pairs`: two abreast through a Tier 2+ Tunnel's paths when their widths fit, out and in;
 //! - `saves`: a game with units inside replayed, saved and loaded, and the hash.
 //!
 //! Every test runs under the invariants of `TestSim` (no two units overlap, none stands in a footprint, no reference
@@ -17,6 +18,7 @@
 mod crowds;
 mod eject;
 mod enter;
+mod pairs;
 mod production;
 mod rally;
 mod saves;

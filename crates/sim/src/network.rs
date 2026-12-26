@@ -19,6 +19,12 @@
 //!   Side D half. Each turns and flips with the Tunnel and has one fixed spot on the side's line,
 //!   half its width ([`path_width`], by the Tunnel's tier) from its middle, where the client draws the path
 //!   (`object_render::tunnel`).
+//! - **Two abreast** ([`Paths::abreast`], from Tier 2; `factions/syndicate/tunnels.md > Tunnel > Look by tier`): two
+//!   units whose widths fit together ([`pair`]) go side by side, one on each half of a path ([`Paths::halves`]): out
+//!   of the exit path, the next two of the eject queue's ground lane, each on the first half's spot that is clear,
+//!   a unit that pairs with neither its neighbour before nor after it alone on the path's spot ([`Eject::abreast`],
+//!   `sim/network/ejects.rs`); into the entry path, a unit narrow enough to pair with its own type on the half on its
+//!   side ([`EntryPath::walk_to`], [`EntryPath::reached_by`]).
 //! - **The air doors** ([`Paths::air_entry`], [`Paths::air_exit`]): an air unit goes in and
 //!   comes out only through the two doors on a Tier 3 Tunnel's roof, never by Side A's paths
 //!   (`factions/syndicate/tunnels.md > Tunnel > Look by tier`; [`uses_air_doors`]). It rises out of the exit door,
@@ -40,7 +46,7 @@ pub mod services;
 
 #[cfg(test)]
 pub(crate) use paths::WALL_CLEARANCE;
-pub use paths::{EntryPath, Paths, at_air_door, door_spot, glides, over_door, path_width};
+pub use paths::{EntryPath, Paths, at_air_door, door_spot, glides, over_door, pair, path_width};
 pub use services::Service;
 
 use serde::{Deserialize, Serialize};
@@ -271,6 +277,11 @@ pub struct Eject {
     /// and of the hash while false.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub order_dropped: bool,
+    /// Whether its unit is the second of a pair whose first has come out on one half of a path that takes two
+    /// abreast (`Paths::abreast`; `sim/network/ejects.rs`): it comes out on a half too, the first that is clear, though
+    /// no unit after it pairs with it. Left out of files and of the hash while false.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub abreast: bool,
 }
 
 impl StateHash for Place {
@@ -334,12 +345,16 @@ impl StateHash for Eject {
             unit,
             order,
             order_dropped,
+            abreast,
         } = self;
         unit.hash(h);
         order.hash(h);
         // Only while set, under a tag of its own: the entries that could exist before it hash as they did.
         if *order_dropped {
             h.tag(1);
+        }
+        if *abreast {
+            h.tag(2);
         }
     }
 }
@@ -415,6 +430,7 @@ mod tests {
             unit: ObjectId(7),
             order: None,
             order_dropped: false,
+            abreast: false,
         };
         let dropped = Eject {
             order_dropped: true,
@@ -443,5 +459,33 @@ mod tests {
         assert!(json.get("order_dropped").is_none(), "{json}");
         let json = serde_json::to_value(dropped).unwrap();
         assert_eq!(serde_json::from_value::<Eject>(json).unwrap(), dropped);
+    }
+
+    /// The mark of a pair's second unit ([`Eject::abreast`]) is hashed and saved only while set, apart from a dropped
+    /// order's: an unmarked entry saves with no `abreast` key, and a marked one loads marked.
+    #[test]
+    fn the_abreast_mark_is_hashed_and_saved_only_while_set() {
+        let hash = |entry: Eject| {
+            let mut h = StateHasher::new();
+            entry.hash(&mut h);
+            h.finish()
+        };
+        let entry = Eject {
+            unit: ObjectId(7),
+            order: None,
+            order_dropped: false,
+            abreast: false,
+        };
+        let marked = Eject { abreast: true, ..entry };
+        let dropped = Eject {
+            order_dropped: true,
+            ..entry
+        };
+        assert_ne!(hash(marked), hash(entry));
+        assert_ne!(hash(marked), hash(dropped));
+        let json = serde_json::to_value(entry).unwrap();
+        assert!(json.get("abreast").is_none(), "{json}");
+        let json = serde_json::to_value(marked).unwrap();
+        assert_eq!(serde_json::from_value::<Eject>(json).unwrap(), marked);
     }
 }

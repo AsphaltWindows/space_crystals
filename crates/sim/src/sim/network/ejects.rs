@@ -82,6 +82,7 @@ impl Sim {
                 unit,
                 order,
                 order_dropped: false,
+                abreast: false,
             });
         }
     }
@@ -127,7 +128,7 @@ impl Sim {
     }
 
     /// `factions/syndicate/tunnel_menus.md > EjectMenu`: the first unit of `tunnel`'s ground lane ([`Sim::lane_front`])
-    /// comes out, if the exit path's spot is clear for it: its box there overlaps no blocked tile, no blocking
+    /// comes out, if its spot on the exit path is clear for it: its box there overlaps no blocked tile, no blocking
     /// footprint and no unit of its layer (`Sim::check_unit_fits`, the rule of every unit put on the map). Else the
     /// lane waits: no other spot is tried. While it waits, an idle unit of its owner over the spot is asked to step off
     /// it (`movement::clear_spot`): following units nudge idle ones aside, and the one held inside is the following
@@ -135,8 +136,16 @@ impl Sim {
     /// gets its order ([`Sim::exit_order`]): its rally's, or, with no rally point, a short Move straight out of Side A
     /// to the path's end (`network::Paths::walk_out`); a wheeled or tracked vehicle's goes on to its stop point clear
     /// of the path (`factions/syndicate/tunnels.md > SymmetryType`; `network::Paths::vehicle_stop`),
-    /// and it parks round that if it is taken (`sim/producers/park.rs`). One unit a tick at most: the next would stand
-    /// on it.
+    /// and it parks round that if it is taken (`sim/producers/park.rs`).
+    ///
+    /// **Its spot** ([`ExitSpot`]; `factions/syndicate/tunnels.md > Tunnel > Look by tier`): on a path that takes two
+    /// abreast (`network::Paths::abreast`), a unit that pairs with the next unit of the lane (`network::pair`), and
+    /// that unit after it ([`Eject::abreast`]), come out on the path's halves (`network::Paths::halves`): each on the
+    /// first of the two halves' spots that is clear, so that a half freed in a tick is taken in that tick by the next
+    /// unit due on a half, whether or not the other half is free. Any other unit (on a narrower path, or one that pairs
+    /// with neither the unit before it nor the one after, as the last, odd one) comes out alone on the path's own spot,
+    /// in its middle, which every unit on a half overlaps but a Bike there. So one unit a tick at most comes out, or
+    /// two on the halves: a third would stand on them. The order out is the queue's either way.
     ///
     /// Its box is the one it has where it appears ([`exit_half`]: Syndicate vehicles
     /// out of a Tier 2+ Tunnel's Side A exit path): a vehicle's Silhouette turned to face out of Side A, so that
@@ -146,62 +155,112 @@ impl Sim {
     /// An entry the Tunnel can't serve leaves the queue, and its unit stays in the network, free again: a unit that
     /// is no longer held, and one the tier no longer lets out (a tier a debug command lowered).
     fn eject_next(&mut self, tunnel: ObjectId) {
-        let Some((index, entry)) = self.lane_front(tunnel, false) else {
-            return;
-        };
-        let Some(target) = self.objects.get(&tunnel) else {
-            return;
-        };
-        let Some(paths) = Paths::of_object(target) else {
-            return;
-        };
+        for after in 0..2 {
+            if self.eject_front(tunnel, after) != Some(ExitSpot::Half) {
+                return;
+            }
+        }
+    }
+
+    /// [`Sim::eject_next`] for the first unit of `tunnel`'s ground lane, after `after` units came out on the halves in
+    /// this tick: the spot it came out on, `None` if it didn't. A unit that would come out alone waits behind them.
+    fn eject_front(&mut self, tunnel: ObjectId, after: u8) -> Option<ExitSpot> {
+        let (index, entry) = self.lane_front(tunnel, false)?;
+        let target = self.objects.get(&tunnel)?;
+        let paths = Paths::of_object(target)?;
         let unit = entry.unit;
         let kind = self.held.get(&unit).map(|held| held.object.kind);
         let served = kind.filter(|&kind| network::admits(target, kind).is_ok());
         let facing = math::vector_angle(paths.outward);
-        let stand = served
-            .and_then(|kind| exit_half(kind, paths.outward))
-            .map(|half| paths.exit_stand(half));
-        let (Some(kind), Some(stand)) = (served, stand) else {
+        let (Some(kind), Some(half)) = (served, served.and_then(|kind| exit_half(kind, paths.outward))) else {
             self.remove_eject(tunnel, index);
-            return;
+            return None;
         };
-        if !self.map.contains_point(stand) {
-            return;
+        // The unit after it in the lane, with which it would pair as the first of two.
+        let partner = (!entry.abreast)
+            .then(|| self.lane_after(tunnel, index))
+            .flatten()
+            .filter(|next| (self.held.get(&next.unit)).is_some_and(|held| network::pair(kind, held.object.kind)));
+        let on = if paths.abreast && (entry.abreast || partner.is_some()) {
+            ExitSpot::Half
+        } else {
+            ExitSpot::Alone
+        };
+        let spots = match on {
+            ExitSpot::Half => paths
+                .halves(paths.exit, 2.0 * paths.outward.perp().abs().dot(half))
+                .to_vec(),
+            ExitSpot::Alone if after == 0 => vec![paths.exit],
+            ExitSpot::Alone => return None,
+        };
+        let stands = spots.into_iter().map(|spot| paths.stand_on(spot, half));
+        let mut occupied = Vec::new();
+        let mut clear = None;
+        for stand in stands.filter(|&stand| self.map.contains_point(stand)) {
+            match self.check_unit_fits_facing(kind, stand, facing, None) {
+                Ok(()) => {
+                    clear = Some(stand);
+                    break;
+                }
+                Err(Reject::Occupied(other)) => occupied.push((stand, other)),
+                Err(_) => {}
+            }
         }
-        match self.check_unit_fits_facing(kind, stand, facing, None) {
-            Ok(()) => {}
-            Err(Reject::Occupied(other)) => {
-                // An idle friend on the spot steps off it (`movement::clear_spot`); the unit comes out once it has.
-                let owner = self.held.get(&unit).and_then(|held| held.object.owner);
+        let Some(stand) = clear else {
+            // An idle friend on a spot steps off it (`movement::clear_spot`); the unit comes out once it has.
+            let owner = self.held.get(&unit).and_then(|held| held.object.owner);
+            let research = Research::new(&self.players);
+            for (stand, other) in occupied {
                 let half = Shape::silhouette(kind, stand, facing).bound_half();
-                let research = Research::new(&self.players);
                 if let Some(o) = self.objects.get_mut(&other) {
                     movement::clear_spot(o, owner, stand, half, research);
                 }
-                return;
             }
-            Err(_) => return,
-        }
+            return None;
+        };
         self.remove_eject(tunnel, index);
+        if let Some(next) = partner.filter(|_| on == ExitSpot::Half) {
+            self.mark_abreast(tunnel, next.unit);
+        }
         if !self.leave_network(unit, stand, paths.outward) {
-            return;
+            return None;
         }
         self.events.push(SimEvent::LeftNetwork { unit, tunnel });
         if let Some(order) = self.exit_order(tunnel, entry) {
             self.give_order(&[unit], order, false);
-            return;
+            return Some(on);
         }
         // With no order: a vehicle drives clear of the path, parking round its stop point if that is taken; any other
         // unit walks to the path's end (above).
         let vehicle = drives_clear(kind);
         let stop = [vehicle.then(|| paths.vehicle_stop(stand)), Some(paths.walk_out(stand))];
         let Some(stop) = stop.into_iter().flatten().find(|&p| self.map.contains_point(p)) else {
-            return;
+            return Some(on);
         };
         self.give_order(&[unit], OrderKind::Move(Target::Point(stop)), false);
         if vehicle {
             self.park_by(unit, paths.outward, paths.exit);
+        }
+        Some(on)
+    }
+
+    /// The entry after the one at `index` in `tunnel`'s ground lane ([`Sim::lane_front`]'s rule).
+    fn lane_after(&self, tunnel: ObjectId, index: usize) -> Option<Eject> {
+        let queue = &self.objects.get(&tunnel)?.tunnel.as_ref()?.eject;
+        let flies =
+            |entry: &Eject| (self.held.get(&entry.unit)).is_some_and(|h| network::uses_air_doors(h.object.kind));
+        queue.iter().skip(index + 1).find(|entry| !flies(entry)).copied()
+    }
+
+    /// The entry of `unit` in `tunnel`'s eject queue is marked the second of a pair ([`Eject::abreast`]).
+    fn mark_abreast(&mut self, tunnel: ObjectId, unit: ObjectId) {
+        let queue = self
+            .objects
+            .get_mut(&tunnel)
+            .and_then(|o| o.tunnel.as_mut())
+            .map(|t| &mut t.eject);
+        if let Some(entry) = queue.and_then(|queue| queue.iter_mut().find(|entry| entry.unit == unit)) {
+            entry.abreast = true;
         }
     }
 
@@ -314,6 +373,15 @@ impl Sim {
             state.eject.remove(index);
         }
     }
+}
+
+/// Where a unit comes out of a Tunnel's exit path ([`Sim::eject_next`]).
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+enum ExitSpot {
+    /// On one of the path's two halves, beside another unit or a free half.
+    Half,
+    /// On the path's own spot, in its middle.
+    Alone,
 }
 
 /// Whether a unit of `kind` ejected with no order drives clear of the exit path (`factions/syndicate/tunnels.md >

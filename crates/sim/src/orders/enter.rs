@@ -55,8 +55,9 @@ use super::{Order, kinds};
 use crate::sim::Reject;
 
 /// An Enter order on `target` starts (`orders::start`): `unit` heads for the entry path's spot, where its box stands
-/// against the wall. With no such Tunnel or building it stands, and its walk is over at once. Its box is the
-/// one it has driving in, facing the wall: a vehicle's Silhouette turned with it (`Shape::silhouette`),
+/// against the wall, or for the spot of the half on its side on a path that takes it abreast with another
+/// (`network::EntryPath::walk_to`). With no such Tunnel or building it stands, and its walk is over at once. Its box
+/// is the one it has driving in, facing the wall: a vehicle's Silhouette turned with it (`Shape::silhouette`),
 /// so that a Bike's walk ends 28 su from a north- or south-facing side, its length against it, where it can stand; a
 /// square Silhouette's is its own. An air unit heads for the centre of a Tunnel's air entry door
 /// ([`air_door`]). A unit boarding a carrier heads for the carrier ([`carrier_goal`]).
@@ -72,7 +73,11 @@ pub(super) fn begin(target: ObjectId, unit: &mut Unit, world: &World) -> Enter {
     {
         let facing = math::vector_angle(-path.outward);
         let half = Shape::silhouette(unit.kind, Vec2::ZERO, facing).bound_half();
-        unit.mover.go_to(MoveGoal::Point(path.stand(half)), None, world.tick);
+        unit.mover.go_to(
+            MoveGoal::Point(path.walk_to(unit.kind, unit.pos, half)),
+            None,
+            world.tick,
+        );
     }
     Enter::default()
 }

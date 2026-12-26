@@ -298,6 +298,15 @@ Read this when you work on units off the map (the held store), sites, buildings 
   checked on that box, `Sim::check_unit_fits_facing`) and facing the wall as it drives in (`orders::enter`,
   `EntryPath::reached` on `Shape::bound_half`); a round Silhouette's, the infantry's, is the square around its circle,
   which stands against the wall as the circle does.
+- **Two abreast** (`Paths::abreast`, from Tier 2; `factions/syndicate/tunnels.md > Tunnel > Look by tier`): two units
+  whose Silhouette widths add up to `Tunnel::abreast_width_su` or less pair (`network::pair`). Each path has two
+  halves, their spots a quarter of its width either side of its spot (`Paths::halves`, nearer for a unit wider than a
+  half). **Out** (`Sim::eject_next`): a ground unit that pairs with the next one of its lane, and that one, marked
+  as the second of a pair once the first is out (`Eject::abreast`, hashed and saved only while set), come out on the
+  halves, each on the first half's spot that is clear; any other unit alone on the path's spot; two a tick at most,
+  in the queue's order. **In** (`EntryPath::halves`): a unit two of whose type pair walks to the half on its side of
+  the path's spot (`EntryPath::walk_to`) and is in once its box is within reach of the line between the halves' spots
+  (`EntryPath::reached_by`); a wider one walks to the path's spot, alone.
   `network::admits(tunnel, kind)` is the one tier rule (`factions/syndicate/tunnels.md > Transit Tier Requirements`; the
   tier a Tunnel has; which an upgrade leaves until it completes). `tunnel::area::parent` derives an expansion's parent
   Tunnel (the owner's Tunnel whose Tunnel Area, `tunnel::area::of`, fully contains it; `Sim::parent_tunnel`).
