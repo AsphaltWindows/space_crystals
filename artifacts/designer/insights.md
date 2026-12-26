@@ -34,6 +34,7 @@
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
+- **Robo Portal machines DONE (2026-12-25/26; 1139–1149)**: Drone, Observer, Transporter lore/look/numbers; octahedral common frame, corner first. Observer build time 20 s and Transporter energy/sight/time not revisited (kept).
 - **Refineries' attributes (Q0350 → C, 1142)**: Size, Symmetry, input/output sides, HP/shields/armour, sight, panel, Drone PickUpDuration. Until designed, refined costs are charged 1:1 as Space Crystals; switch real costs on once designed.
 - **Colonists resource costs (2026-12-25; 1122–1128)**: buildings and units now have resource types and amounts (most provisional; Egress 75 / Robo 250 / Bio 100 settled; portal upgrades 100 Alloys / 100 Essence; Demolisher 100 SC + 150 Alloys). Research costs done (1134 level lines; 1135 one-offs). Refinery rate 8/s (1136) and storage 100/100 (1137) set; still open: refinery size/sides/HP etc.,  research times (placeholders).
 - **Prism pass idea** (user, 2026-12-24, tentative): Precision Collimators might also raise an armed Prism's attack range 6 → 7 ("really more of a prism thing"); raise when doing the Prism.
