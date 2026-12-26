@@ -28,7 +28,6 @@
 
 ## Open Director Questions
 
-- **Q0351** (non-blocking): Shield Battery cabin idle facing (hold / return to front); a cast whose target leaves range while the cabin turns (drop / keep waiting / become a cast order).
 - **Q0352** (non-blocking): corner-first Drone loses its speed going round a non-gathering Drone (contact push kills speed); (a) accept, (b) hover vehicles keep speed when pushed off units, (c) local avoidance, (d) own Drones always pass through each other.
 
 

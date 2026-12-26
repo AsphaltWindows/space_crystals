@@ -20,6 +20,8 @@
 ## Produced at - Heavy Portal
 ## Unit Prerequisite - player owns at least one **Fusion Core** and at least one **Structural Analyzer** (user, 2026-12-06; the Structural Analyzer is the rule for every Colonists treaded vehicle)
 ## TurretAttributes - The cabin (cast source only, no weapon): TurnAngle **360°**, TurnRate **180° per second** (user, 2026-12-25: "180/s is good", briefly 120; a half-turn in 1 s, as the Hand of Heaven's turret)
+- **At rest** (user, 2026-12-26; Q0351): with no cast to aim, the cabin **turns back to face the hull's front**, at 180° per second.
+- **Target leaves range while the cabin turns** (user, 2026-12-26; Q0351): the cast becomes an order and replaces the battery's orders. The battery drives back into range, the cabin finishes turning, the cast goes off, and the battery then stands (systems/mechanics/energy_and_effects.md > Cast source (like a turret)).
 ## AttackAttributes - None (no attack)
 
 ## Energy
