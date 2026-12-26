@@ -28,6 +28,8 @@
 
 ## Open Director Questions
 
+- **Q0350** (partly blocking: refineries can't be built): refinery Size, Symmetry, input/output sides, HP/shields/armour, sight, panel, Drone PickUpDuration. A set now / B Director placeholders / C hold refined costs.
+
 
 
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
