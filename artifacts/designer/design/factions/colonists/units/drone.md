@@ -7,7 +7,7 @@ The Colonists' worker unit. Gathers Space Crystals and deploys into Beacons (see
 **Lore** (user, 2026-12-25; lore, not its gameplay use): the **primary automated economic unit** the Colonists send to planets to **establish crystal collection and processing bases**.
 
 **Look** (user, 2026-12-25, for the Art Director; **look only**):
-- **Octahedral**: its body is an octahedron (designer reading: two square pyramids joined at their bases). From above it fits its 36 × 36 square Silhouette.
+- **Octahedral**: its body is an octahedron (designer reading: two square pyramids joined at their bases). From above it fits its 36 × 36 square Silhouette, flying **corner first**: **one corner of the octahedron is its nose** (user, 2026-12-25; designer reading: one of the four corners around its middle points forward, the top and bottom points stay up and down; Silhouette below).
 - It is a hover vehicle (UnitBase below), so it floats above the ground (designer reading).
 - **Electrodes** attached to its **octahedral base**, used to **mine crystals and carry the various resources** (user, 2026-12-25).
 - **It unfolds and deploys into a Beacon** (user, 2026-12-25): the Beacon is the unfolded Drone (Beacon Deployment, factions/colonists/economy.md).
@@ -16,7 +16,7 @@ The Colonists' worker unit. Gathers Space Crystals and deploys into Beacons (see
 ## Faction - Colonists
 ## UnitBase - HoverVehicle
 
-## Silhouette - 36x36 space units (square)
+## Silhouette - 36x36 space units (square), **turned 45° to its facing: a corner points forward** (user, 2026-12-25: size kept; the corner leads, as a diamond). It rotates with its facing like every Silhouette (systems/units.md > Silhouette Rotation), so travelling straight it is about **51 su across** (the square's diagonal, 36 × √2) and 51 su long; it still fits one-tile gaps (64 su) with about 6.5 su a side.
 ## MaxHP - 30 (user, 2026-12-25; was 20)
 ## MaxShields - 10 (user, 2026-12-25: kept)
 ## PointArmor - 0
@@ -26,18 +26,20 @@ The Colonists' worker unit. Gathers Space Crystals and deploys into Beacons (see
 ## Destructible - true
 ## Groupable - true
 (user, 2026-11-24; was false) Bulk commands (Move, Stop, Set Drop-off) reach every selected Drone; a Deploy goes to one Drone only (systems/controls/selection.md > SelectionGroup > Groupable workers used up by a build).
-## BeaconCapacityCost - 1
+## BeaconCapacityCost - 1 (user, 2026-12-25: kept; cost 50 Space Crystals, 10 s, kept too: factions/colonists/structures/robo_portal.md)
 
 With 5 BeaconCapacity per Beacon and the Drone's own 1 freed when it starts deploying, each Beacon is a net +6: beyond the starting 10 BeaconCapacity, roughly every 6th Drone must deploy as a Beacon to keep Drone production going.
 
 ## UnitBaseAttributes[HoverVehicle]:
-- **Top speed 192 su/s** (3 grid units per second; user, 2026-12-16: **as fast as the Agent**, the Syndicate worker; was 8 su/frame at 16 fps, 128 su/s). Reached **as quickly as before** (designer reading, to confirm: thrust ×1.5, drag unchanged, so the time to top speed stays the same).
-- TurnRate: 45 degrees/frame (at 16 fps)
-- ForwardAcceleration: **1.35** space units/frame squared (at 16 fps; was 0.9)
-- OmniDirectionalAcceleration: **0.45** space units/frame squared (at 16 fps; was 0.3)
-- DragRatio: 0.15 per frame (at 16 fps)
+- **Top speed 192 su/s** (3 grid units per second; user, 2026-12-16: **as fast as the Agent**, the Syndicate worker; was 8 su/frame at 16 fps, 128 su/s).
+- **Handling kept, written per second** (user, 2026-12-25: "this is fine"; converted from the per-frame values at 16 fps, unchanged in play):
+  - TurnRate: **720° per second** (was 45°/frame at 16 fps): a half-turn in 0.25 s.
+  - ForwardAcceleration: **345.6 su/s²** (was 1.35 su/frame² at 16 fps).
+  - OmniDirectionalAcceleration: **115.2 su/s²** (was 0.45 su/frame² at 16 fps).
+  - DragRatio: **2.4 per second** (was 0.15 per frame at 16 fps).
+  - In play (designer arithmetic): about 90% of top speed in about 1 s; coasts to a near stop in about 1 s when thrust stops.
 
-MaxSpeed equilibrium = (ForwardAcceleration + OmniDirectionalAcceleration) / DragRatio = (1.35 + 0.45) / 0.15 = 12 space units/frame at 16 fps = **192 su/s**.
+MaxSpeed equilibrium = (ForwardAcceleration + OmniDirectionalAcceleration) / DragRatio = (345.6 + 115.2) / 2.4 = **192 su/s**.
 - **Low-Latency Control** (Relay Array one-off, user 2026-12-14): +20% top speed and acceleration (**about 230 su/s**) (factions/colonists/structures/relay_array.md > Research).
 
 (User, 2026-11-25: thrust and drag raised ×1.5 from 0.6 / 0.2 / 0.1, keeping top speed 8 but reaching it faster: ~65% after ~7 frames, near top speed after ~20 frames, instead of 10 and ~30. Snappier starts, stops and turns. Tried while re-measuring the Colonists economy, Q0055.)
