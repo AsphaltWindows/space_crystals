@@ -3565,3 +3565,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-26T00:30Z — Drone lore (primary automated economic unit for establishing crystal bases) and look (octahedral) (user) (1139).
 - 2026-12-26T00:40Z — Drone: electrodes on octahedral base (mine and carry); unfolds into the Beacon (user) (1140).
 - 2026-12-26T00:45Z — Octahedron is the common base frame of Drone/Observer/Transporter (user) (1141).
+- 2026-12-26T00:55Z — Q0350 C: refined costs charged 1:1 as Space Crystals until refineries are designed (1142).

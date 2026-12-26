@@ -29,6 +29,8 @@ The Colonists are a psionic faction with a deep refining economy. Buildings are 
 ## ColonistResources
 The resources available to a Colonists player.
 
+**Interim, for testing: refined costs are charged in Space Crystals** (user, 2026-12-25; Q0350 option C): until the refineries are designed (their Size, sides, combat stats and the Drone's pick-up there: factions/colonists/economy.md > Refining; to come later), **every Alloys, Essence or Flux cost is charged as the same amount of Space Crystals** instead (designer reading of "Space Crystals placeholders": one for one, as refined resources convert one for one). E.g. the Heavy Portal upgrade costs 100 Space Crystals; the Psion 200 (50 Essence + 150 Flux); Adaptive Plating level 3 300 (100 + 100 Alloys + 100 Flux). The designed costs (in each doc) apply once the refineries exist.
+
 ### Space Crystals
 Core resource. Gathered from Space Crystals Patches by Drones. Spent on refining and basic construction.
 
