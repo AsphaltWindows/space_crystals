@@ -3547,3 +3547,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T20:40Z — Shield Battery cabin is its cast source: turns 180°/s to face target before Overcharge/Stasis Shield (user; briefly 120); general: cast sources may have a turn rate (1121).
 - 2026-12-25T21:00Z — Colonists building resource types (user): refineries/Egress/Robo/Bio SC; Heavy +Alloys, Star +Essence, Exophysics/Structural +Alloys, Relay/Fusion +Essence, Nav Spire +Alloys+Flux, Psionic Amp +Essence+Flux; amounts TBD (1122).
 - 2026-12-25T21:15Z — Q0349 A: HoH keeps 240 HP; direct Rig shell ~225.5 leaves ~14.5 (arithmetic corrected for 128 × 68) (1123).
+- 2026-12-25T21:40Z — Colonists building costs (1124): Egress/Robo/Bio settled 75/250/150; portal upgrades Heavy 100 Alloys, Star 100 Essence (user); rest provisional (designer proposal accepted): refineries 100/100/150 SC; tech 100+50 (Relay 75+50); Nav Spire 100+50A+50F; Psionic Amp 100+50E+75F.

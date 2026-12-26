@@ -18,7 +18,7 @@ Does not produce infantry. Hover vehicles require no building beyond the Heavy P
 **Placeholder stats** (designer, 2026-12-07, Q0231, user's standing permission; tune in the numbers pass):
 - Size **3x3** (the Bio Portal's footprint, kept: upgraded in place); SymmetryType **AABB**, the same open sides as the Bio Portal it was; MaxHP **350**; MaxShields **25**; PointArmor **1**, FullArmor **9** (Building armor rule); SightRange **3 grid units**; Groupable true.
 - Exits: the portals' energy doorway, through its two open sides (README > Portals > Portal Exits).
-- Bio → Heavy upgrade: **Space Crystals + Alloys** (user, 2026-12-25; amounts to set; was 150 Space Crystals), 480 frames (30 s) (README > Portal Upgrade Line > Upgrading a portal).
+- Bio → Heavy upgrade: **100 Alloys** (Alloys only; user, 2026-12-25; was 150 Space Crystals), 480 frames (30 s) (README > Portal Upgrade Line > Upgrading a portal).
 - Instance state: as the Bio Portal's (RallyPoint, BuildQueue max 20, CurrentBuild, CurrentBuildProgress, UpgradeProgress).
 
 ## ObjectInterfaceState

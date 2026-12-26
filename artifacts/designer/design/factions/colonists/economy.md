@@ -27,7 +27,7 @@ Beacon deployment follows the shared Worker-Built Structures placement rules (co
 ### Beacon Capacity during deployment
 (user, 2026-11-24) The Drone's 1 Beacon Capacity is **freed as soon as deployment starts** (it is already a Beacon, see A Beacon from the first frame). The Beacon's 5 is provided only on **completion**. Cancelling takes the 1 back, even if that puts the player over capacity (factions/colonists/overview.md > Beacon Capacity > Over capacity). Example: at 10/10 a Drone deploys (9/10), a new Drone starts production (10/10), then the deploy is cancelled → 11/10.
 
-**Resource types** (user, 2026-12-25): the **Beacon** costs a **Drone** (it deploys into one). Space Crystals only: Egress Node, the three refineries, Robo Portal, Bio Portal. **Refined resources**, in line with the Tech Model (factions/colonists/structures/README.md: advanced buildings cost refined resources): Heavy Portal upgrade **Space Crystals + Alloys**, Star Portal upgrade **Space Crystals + Essence** (factions/colonists/structures/README.md > Portal Upgrade Line); Exophysics Engine and Structural Analyzer **+ Alloys**; Relay Array and Fusion Core **+ Essence**; Navigation Spire **+ Alloys + Flux**; Psionic Amplifier **+ Essence + Flux**. Amounts: to set. The defences (Plasma Turret, Skysling) were not given resource types (still Space Crystals only).
+**Resource types** (user, 2026-12-25): the **Beacon** costs a **Drone** (it deploys into one). Space Crystals only: Egress Node, the three refineries, Robo Portal, Bio Portal. **Refined resources**, in line with the Tech Model (factions/colonists/structures/README.md: advanced buildings cost refined resources): Heavy Portal upgrade **Alloys only**, Star Portal upgrade **Essence only** (user, 2026-12-25; 100 each: factions/colonists/structures/README.md > Portal Upgrade Line); Exophysics Engine and Structural Analyzer **+ Alloys**; Relay Array and Fusion Core **+ Essence**; Navigation Spire **+ Alloys + Flux**; Psionic Amplifier **+ Essence + Flux**. Amounts in the table (provisional, except the Egress Node, Robo Portal and Bio Portal, settled). Refined resources convert one for one (1 Space Crystal → 1 Alloy or 1 Essence; 1 Alloy + 1 Essence → 2 Flux), so each is worth a Space Crystal plus the Drone time to refine it. The defences (Plasma Turret, Skysling) were not given resource types (still Space Crystals only).
 
 ### HP/Shields Interpolation
 During deployment, the transforming unit's HP and Shields each linearly interpolate from the Drone's own MaxHP/MaxShields toward the Beacon's MaxHP/MaxShields as deployment progresses:
@@ -117,20 +117,20 @@ Each buildable structure has a Space Crystals (or other resource) cost and a War
 
 | Building | Cost | WarpInTime |
 |----------|------|------------|
-| Egress Node | 75 Space Crystals (Space Crystals only: user, 2026-12-25) | 320 frames (20 seconds) |
-| Robo Portal | 250 Space Crystals (was 400; user, 2026-11-24; Space Crystals only: user, 2026-12-25) | 640 frames (40 seconds) |
-| Bio Portal | 150 Space Crystals (kept; user, 2026-11-24: with the Beacon's Drone, ≈ 200 effective, level with GDO's Barracks; Space Crystals only: user, 2026-12-25) | 480 frames (30 seconds) |
-| Alloy Furnace | **Space Crystals** only (user, 2026-12-25); amount TBD | TBD |
-| Essence Refinery | **Space Crystals** only (user, 2026-12-25); amount TBD | TBD |
-| Flux Reactor | **Space Crystals** only (user, 2026-12-25); amount TBD | TBD |
-| Exophysics Engine | **Space Crystals + Alloys** (user, 2026-12-25; amounts TBD; was 150 Space Crystals, placeholder, Q0230) | 640 frames (40 seconds) (placeholder) |
+| Egress Node | **75 Space Crystals** (settled: user, 2026-12-25) | 320 frames (20 seconds) |
+| Robo Portal | **250 Space Crystals** (settled: user, 2026-12-25; was 400, user, 2026-11-24) | 640 frames (40 seconds) |
+| Bio Portal | **150 Space Crystals** (settled: user, 2026-12-25; user, 2026-11-24: with the Beacon's Drone, ≈ 200 effective, level with GDO's Barracks) | 480 frames (30 seconds) |
+| Alloy Furnace | 100 Space Crystals (provisional: designer's proposal, accepted by the user, 2026-12-25) | TBD |
+| Essence Refinery | 100 Space Crystals (provisional: designer's proposal, accepted by the user, 2026-12-25) | TBD |
+| Flux Reactor | 150 Space Crystals (provisional: designer's proposal, accepted by the user, 2026-12-25) | TBD |
+| Exophysics Engine | 100 Space Crystals + 50 Alloys (provisional: designer's proposal, accepted by the user, 2026-12-25; was 150 Space Crystals, Q0230) | 640 frames (40 seconds) (placeholder) |
 | Skysling | 150 Space Crystals (requires Exophysics Engine; placeholder) | 400 frames (25 seconds) (placeholder) |
-| Fusion Core | **Space Crystals + Essence** (user, 2026-12-25; amounts TBD; was 150 Space Crystals, placeholder, Q0230) | 640 frames (40 seconds) (placeholder) |
+| Fusion Core | 100 Space Crystals + 50 Essence (provisional: designer's proposal, accepted by the user, 2026-12-25; was 150 Space Crystals, Q0230) | 640 frames (40 seconds) (placeholder) |
 | Plasma Turret | 150 Space Crystals (requires Fusion Core; placeholder) | 400 frames (25 seconds) (placeholder) |
-| Relay Array | **Space Crystals + Essence** (user, 2026-12-25; amounts TBD; was 125 Space Crystals, placeholder, Q0230) | 480 frames (30 seconds) (placeholder) |
-| Navigation Spire | **Space Crystals + Alloys + Flux** (user, 2026-12-25; amounts TBD; was 150 Space Crystals, placeholder, Q0230) | 640 frames (40 seconds) (placeholder) |
-| Psionic Amplifier | **Space Crystals + Essence + Flux** (user, 2026-12-25; amounts TBD; was 200 Space Crystals, placeholder, Q0230) | 800 frames (50 seconds) (placeholder) |
-| Structural Analyzer | **Space Crystals + Alloys** (user, 2026-12-25; amounts TBD; was 150 Space Crystals, placeholder, Q0230) | 640 frames (40 seconds) (placeholder) |
+| Relay Array | 75 Space Crystals + 50 Essence (provisional: designer's proposal, accepted by the user, 2026-12-25; was 125 Space Crystals, Q0230) | 480 frames (30 seconds) (placeholder) |
+| Navigation Spire | 100 Space Crystals + 50 Alloys + 50 Flux (provisional: designer's proposal, accepted by the user, 2026-12-25; was 150 Space Crystals, Q0230) | 640 frames (40 seconds) (placeholder) |
+| Psionic Amplifier | 100 Space Crystals + 50 Essence + 75 Flux (provisional: designer's proposal, accepted by the user, 2026-12-25; was 200 Space Crystals, Q0230) | 800 frames (50 seconds) (placeholder) |
+| Structural Analyzer | 100 Space Crystals + 50 Alloys (provisional: designer's proposal, accepted by the user, 2026-12-25; was 150 Space Crystals, Q0230) | 640 frames (40 seconds) (placeholder) |
 
 ### HP/Shields Interpolation
 During the Warp In, the transforming structure's HP and Shields each linearly interpolate from the Beacon's own MaxHP/MaxShields toward the target building's MaxHP/MaxShields as the transformation progresses:

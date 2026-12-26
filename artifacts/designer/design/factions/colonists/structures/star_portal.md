@@ -16,7 +16,7 @@ Does not produce infantry or vehicles. Large flying units additionally require a
 **Placeholder stats** (designer, 2026-12-07, Q0231, user's standing permission; tune in the numbers pass):
 - Size **3x3** (the Bio Portal's footprint, kept: upgraded in place); SymmetryType **AABB**, the same open sides as the Bio Portal it was; MaxHP **450**; MaxShields **35**; PointArmor **1**, FullArmor **9** (Building armor rule); SightRange **3 grid units**; Groupable true.
 - Exits: the portals' energy doorway, through its two open sides (README > Portals > Portal Exits).
-- Heavy → Star upgrade: **Space Crystals + Essence** (user, 2026-12-25; amounts to set; was 200 Space Crystals), 640 frames (40 s) (README > Portal Upgrade Line > Upgrading a portal).
+- Heavy → Star upgrade: **100 Essence** (Essence only; user, 2026-12-25; was 200 Space Crystals), 640 frames (40 s) (README > Portal Upgrade Line > Upgrading a portal).
 - Instance state: as the Bio Portal's (RallyPoint, BuildQueue max 20, CurrentBuild, CurrentBuildProgress).
 
 ## ObjectInterfaceState
