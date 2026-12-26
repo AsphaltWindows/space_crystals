@@ -2,8 +2,9 @@
 //! `systems/mechanics/energy_and_effects.md > Cast source (like a turret)`; `sc_sim::cast_source`): a full turn at 180°
 //! a second, which turns to face the target before Overcharge or the Stasis Shield goes off, once its line crosses the
 //! target's shape, the energy paid then. The Battery keeps its orders and drives on meanwhile; out of range, the cast
-//! is its order, which drives into range, waits for the cabin, casts and leaves it standing. The Regeneration Field
-//! needs no facing, and the casters without a turning source still aim at once.
+//! is its order, which drives into range, waits for the cabin, casts and leaves it standing, and so is a cast whose
+//! target leaves the range while the cabin turns. At rest the cabin turns back to the hull's front. The Regeneration
+//! Field needs no facing, and the casters without a turning source still aim at once.
 
 use sc_sim::math::{degrees_to_radians, facing_vector, vector_angle, wrap_angle};
 use sc_sim::{AreaAbility, OrderKind, SimEvent, Target, Tick};
@@ -227,9 +228,10 @@ fn a_cast_in_range_replacing_a_cast_order_stands_until_the_cabin_faces_its_targe
     );
 }
 
-/// (f) The Regeneration Field whichever way the cabin faces: an Overcharge on the Legionnaire behind turns the cabin
-/// round to the west, as far as its line crosses that Legionnaire, where it stays, and the Shields shot off the
-/// Legionnaire 3 grid units east of the Battery come back at 6 a second, the base rate's 4 and the field's 2.
+/// (f) The Regeneration Field whichever way the cabin faces: with Shields shot off the Legionnaire 3 grid units east
+/// of the Battery, an Overcharge on the Legionnaire behind turns the cabin round to the west, as far as its line
+/// crosses that Legionnaire, and the Shields come back at 6 a second, the base rate's 4 and the field's 2, while the
+/// cabin swings back from there, still facing away from the front.
 #[test]
 fn the_field_works_whichever_way_the_cabin_faces() {
     let mut t = ScenarioBuilder::new(&flat())
@@ -241,15 +243,7 @@ fn the_field_works_whichever_way_the_cabin_faces() {
         .start();
     let east = id(3);
     t.step().step();
-    t.at(3, P1, cast(OnUnitEffect::Overcharge, MATE));
-    until_cast(&mut t, 2 * TICKS_PER_SECOND);
-    let west = cabin(&t);
-    assert!(
-        wrap_angle(west - std::f32::consts::PI).abs() < 0.2,
-        "the cabin faces west: {west}"
-    );
-    let tick = t.sim().tick() + 1;
-    t.spawn_unit_at(tick, RifleLegionnaire, P2, off_home(5.0) + Vec2::new(0.0, GU));
+    t.spawn_unit_at(3, RifleLegionnaire, P2, off_home(5.0) + Vec2::new(0.0, GU));
     let mut guard = 0;
     while shields(&t, east) > 2.0 {
         t.step();
@@ -259,13 +253,197 @@ fn the_field_works_whichever_way_the_cabin_faces() {
     let enemy = (t.sim().objects()).find(|o| o.owner == Some(P2)).expect("the enemy").id;
     let tick = t.sim().tick();
     t.debug_at(tick + 1, DebugCommand::Remove { id: enemy });
-    t.run_until(tick + 2);
-    assert_eq!(cabin(&t), west, "it stays");
+    t.at(tick + 2, P1, cast(OnUnitEffect::Overcharge, MATE));
+    until_cast(&mut t, 2 * TICKS_PER_SECOND);
+    let hull = t.sim().object(BATTERY).unwrap().facing;
+    let west = cabin(&t);
+    assert!(
+        wrap_angle(west - std::f32::consts::PI).abs() < 0.2,
+        "the cabin faces west: {west}"
+    );
     // Over eight ticks, 6 a second is 1.5.
     let low = shields(&t, east);
     t.run(8);
     let on = shields(&t, east) - low;
     assert!((on - 1.5).abs() < 0.01, "{on}");
+    let off = wrap_angle(cabin(&t) - hull).abs().to_degrees();
+    assert!(off > 120.0, "the cabin still faces away from the front: {off}°");
+}
+
+/// (h) At rest the cabin turns back to face the hull's front (`systems/mechanics/energy_and_effects.md > Cast source
+/// (like a turret)`): after an Overcharge on the Legionnaire behind a standing Battery, the cabin, facing west, swings
+/// back east at 180° a second, about a second for its half turn, and then stays straight ahead, the hull standing.
+#[test]
+fn after_a_cast_behind_the_cabin_swings_back_to_the_front_at_180_degrees_a_second() {
+    let mut t = with_mate(-3.0, false);
+    let press = t.sim().tick() + 1;
+    t.at(press, P1, cast(OnUnitEffect::Overcharge, MATE));
+    let at = until_cast(&mut t, 2 * TICKS_PER_SECOND);
+    let (hull, home) = (t.sim().object(BATTERY).unwrap().facing, pos(&t, BATTERY));
+    let off = |t: &TestSim| wrap_angle(cabin(t) - hull).abs().to_degrees();
+    let behind = off(&t);
+    assert!(behind > 160.0, "the cabin faces west: {behind}° off the front");
+    let mut last = behind;
+    while off(&t) > 0.0 {
+        assert!(t.sim().tick() < at + 2 * TICKS_PER_SECOND, "never back: {}°", off(&t));
+        t.step();
+        let turned = last - off(&t);
+        assert!(turned > 0.0 && turned < 5.626, "at most 180° a second: {turned}°");
+        last = off(&t);
+    }
+    let back = t.sim().tick() - at;
+    assert!((28..=32).contains(&back), "about a second: {back} ticks");
+    assert_eq!(cabin(&t), hull, "straight ahead");
+    t.run(TICKS_PER_SECOND);
+    assert_eq!(cabin(&t), hull, "it stays");
+    assert!(pos(&t, BATTERY).distance(home) < 0.01, "the hull stands");
+}
+
+/// The cast that waits for the cabin, and the orders `id` has queued behind its current one.
+fn pending_and_queued(t: &TestSim, id: ObjectId) -> (bool, usize) {
+    let o = t.sim().object(id).unwrap();
+    let pending = o.cast_source.is_some_and(|source| source.pending.is_some());
+    (pending, o.orders.as_ref().map_or(0, |orders| orders.queue.len()))
+}
+
+/// Steps until the Battery's current order is the Overcharge on [`MATE`], at most `ticks` from now, checking each tick
+/// that it hasn't cast (`Sim::step_cast_sources` gives the order, phase 5a starts it a tick later).
+fn until_cast_order(t: &mut TestSim, ticks: Tick) {
+    let order = OrderKind::CastOn {
+        spell: OnUnitEffect::Overcharge,
+        target: MATE,
+    };
+    let end = t.sim().tick() + ticks;
+    while current(t, BATTERY) != Some(order) {
+        assert!(t.sim().tick() < end, "no cast order by tick {end}");
+        assert!(casts(t, BATTERY).is_empty(), "no cast yet");
+        t.step();
+    }
+}
+
+/// (i) The target leaves the range while the cabin turns (`systems/mechanics/energy_and_effects.md > Cast source (like
+/// a turret)`): driving east, away from the Legionnaire behind it at the edge of the range (6), the Battery is given
+/// an Overcharge on it at once, its cabin facing away. The Legionnaire drops out of range before the cabin faces it:
+/// the cast becomes the Battery's order, its Move dropped. It drives back into range, casts once the cabin faces the
+/// Legionnaire, and stands, no orders left.
+#[test]
+fn a_target_left_behind_while_the_cabin_turns_makes_the_cast_an_order_that_drops_the_move() {
+    let mut t = with_mate(-6.2, false);
+    let east = OrderKind::Move(Target::Point(off_home(12.0)));
+    t.order_at(3, P1, &[BATTERY], east, false);
+    t.at(4, P1, cast(OnUnitEffect::Overcharge, MATE));
+    t.run_until(4);
+    assert_eq!(
+        (current(&t, BATTERY), pending_and_queued(&t, BATTERY)),
+        (Some(east), (true, 0)),
+        "made at once"
+    );
+    until_cast_order(&mut t, TICKS_PER_SECOND);
+    let (far, apart) = (pos(&t, BATTERY).x, pos(&t, BATTERY).distance(pos(&t, MATE)));
+    assert!(apart > 6.0 * GU + 20.5, "out of range: {apart}");
+    assert!(
+        cabin_off(&t, MATE) > 10.0,
+        "the cabin not round yet: {}°",
+        cabin_off(&t, MATE)
+    );
+    assert_eq!(pending_and_queued(&t, BATTERY), (false, 0), "the Move dropped");
+    until_cast(&mut t, 5 * TICKS_PER_SECOND);
+    let apart = pos(&t, BATTERY).distance(pos(&t, MATE));
+    assert!(apart < 6.0 * GU + 20.5, "back in range: {apart}");
+    assert!(
+        pos(&t, BATTERY).x < far,
+        "it drove back west: {far} to {}",
+        pos(&t, BATTERY).x
+    );
+    assert!(
+        cabin_off(&t, MATE) < 3.0,
+        "the cabin faces it: {}°",
+        cabin_off(&t, MATE)
+    );
+    assert_eq!(max_shields(&t, MATE), 45.0);
+    assert_eq!(
+        (current(&t, BATTERY), pending_and_queued(&t, BATTERY)),
+        (None, (false, 0)),
+        "no orders left"
+    );
+    t.run(TICKS_PER_SECOND);
+    let settled = pos(&t, BATTERY);
+    t.run(TICKS_PER_SECOND);
+    assert!(pos(&t, BATTERY).distance(settled) < 0.5, "it stands");
+}
+
+/// (j) The same with the target moving: the Legionnaire at the edge of the range behind a standing Battery walks west
+/// as the Overcharge on it is given. It is out of range before the cabin faces it, so the cast becomes the Battery's
+/// order: the Battery drives after it, casts once in range and facing it, and stands.
+#[test]
+fn a_target_walking_out_of_range_while_the_cabin_turns_makes_the_cast_an_order() {
+    let mut t = with_mate(-6.2, false);
+    let home = pos(&t, BATTERY);
+    t.at(3, P1, cast(OnUnitEffect::Overcharge, MATE));
+    t.order_at(3, P1, &[MATE], OrderKind::Move(Target::Point(off_home(-9.0))), false);
+    t.run_until(3);
+    assert_eq!(
+        (current(&t, BATTERY), pending_and_queued(&t, BATTERY)),
+        (None, (true, 0)),
+        "made at once"
+    );
+    until_cast_order(&mut t, TICKS_PER_SECOND);
+    assert!(pos(&t, BATTERY).distance(home) < 1.0, "it stood till then");
+    let apart = pos(&t, BATTERY).distance(pos(&t, MATE));
+    assert!(apart > 6.0 * GU + 20.5, "out of range: {apart}");
+    assert!(
+        cabin_off(&t, MATE) > 10.0,
+        "the cabin not round yet: {}°",
+        cabin_off(&t, MATE)
+    );
+    until_cast(&mut t, 5 * TICKS_PER_SECOND);
+    let apart = pos(&t, BATTERY).distance(pos(&t, MATE));
+    assert!(apart < 6.0 * GU + 20.5, "in range: {apart}");
+    assert!(
+        pos(&t, BATTERY).x < home.x - GU,
+        "it drove after it: {}",
+        pos(&t, BATTERY).x
+    );
+    assert!(
+        cabin_off(&t, MATE) < 3.0,
+        "the cabin faces it: {}°",
+        cabin_off(&t, MATE)
+    );
+    assert_eq!(max_shields(&t, MATE), 45.0);
+    assert_eq!(current(&t, BATTERY), None, "no orders left");
+    t.run(TICKS_PER_SECOND);
+    let settled = pos(&t, BATTERY);
+    t.run(TICKS_PER_SECOND);
+    assert!(pos(&t, BATTERY).distance(settled) < 0.5, "it stands");
+}
+
+/// (k) A target that stays in range: driving east from the Legionnaire 4.5 grid units behind it, the Battery is given
+/// an Overcharge on it at once. The Legionnaire is still in range when the cabin faces it, about a second later, so
+/// the cast goes off on the move and the Battery drives on, its Move kept.
+#[test]
+fn a_target_that_stays_in_range_is_cast_on_on_the_move_and_the_move_kept() {
+    let mut t = with_mate(-4.5, false);
+    let east = OrderKind::Move(Target::Point(off_home(12.0)));
+    t.order_at(3, P1, &[BATTERY], east, false);
+    t.at(4, P1, cast(OnUnitEffect::Overcharge, MATE));
+    t.run_until(4);
+    while casts(&t, BATTERY).is_empty() {
+        assert!(t.sim().tick() < 4 + 2 * TICKS_PER_SECOND, "no cast");
+        assert_eq!(current(&t, BATTERY), Some(east), "its Move kept");
+        t.step();
+    }
+    let turned = casts(&t, BATTERY)[0] - 4;
+    assert!((26..=32).contains(&turned), "about a second: {turned} ticks");
+    assert!(
+        pos(&t, BATTERY).x > HOME.x + GU / 2.0,
+        "on the move: {}",
+        pos(&t, BATTERY).x
+    );
+    assert_eq!(max_shields(&t, MATE), 45.0);
+    assert_eq!(current(&t, BATTERY), Some(east), "its Move kept");
+    let x = pos(&t, BATTERY).x;
+    t.run(4);
+    assert!(pos(&t, BATTERY).x > x + 10.0, "and it drives on");
 }
 
 /// (g) The casters without a turning cast source aim at once: player 1's Transporter casts Transport on its Rifle

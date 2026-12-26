@@ -342,8 +342,9 @@ fn a_units_turret_barrel_turns_on_its_base() {
 
 /// The Shield Battery's cabin, its cast source (`sc_sim::cast_source`), is drawn as a unit's turret is, its barrel
 /// turned to the cabin's facing, not the hull's: an Overcharge on its own Rifle Legionnaire 2 grid units behind it
-/// turns the cabin round toward the west while the hull goes on facing east, and once the cast has gone off the cabin
-/// stays there; its barrel points the cabin's way.
+/// turns the cabin round toward the west while the hull goes on facing east; just after the cast has gone off, the
+/// cabin swinging back to the front is still turned well away from the hull, and its barrel points the cabin's way,
+/// within the one tick's turn (180° a second) it is interpolated over, far from the hull's.
 #[test]
 fn the_shield_batterys_cabin_is_drawn_turning_on_its_hull() {
     let mut app = headless_app(scenarios::empty(16, 12));
@@ -401,8 +402,8 @@ fn the_shield_batterys_cabin_is_drawn_turning_on_its_hull() {
     };
     assert_eq!(hull, 0.0, "its hull faces east");
     assert!(
-        sc_sim::math::wrap_angle(cabin - std::f32::consts::PI).abs() < 0.2,
-        "the cabin west: {cabin}"
+        sc_sim::math::wrap_angle(cabin - hull).abs() > 2.0,
+        "the cabin turned toward the west: {cabin}"
     );
     let entity = app.world().resource::<ObjectVisuals>().by_id[&battery];
     assert_eq!(app.world().get::<Transform>(entity).unwrap().rotation, Quat::IDENTITY);
@@ -416,11 +417,14 @@ fn the_shield_batterys_cabin_is_drawn_turning_on_its_hull() {
     };
     assert_eq!(*parent, entity);
     let front = transform.rotation * Vec3::X;
-    let cabin_way = space_crystals::coords::facing_to_rotation(cabin) * Vec3::X;
+    let way = |facing| space_crystals::coords::facing_to_rotation(facing) * Vec3::X;
+    let tick_turn = std::f32::consts::PI / sc_sim::TICKS_PER_SECOND as f32;
     assert!(
-        front.distance(cabin_way) < 1e-3,
-        "the barrel points the cabin's way: {front}, not {cabin_way}"
+        front.angle_between(way(cabin)) < tick_turn + 1e-3,
+        "the barrel points the cabin's way: {front}, not {}",
+        way(cabin)
     );
+    assert!(front.angle_between(way(hull)) > 1.5, "not the hull's: {front}");
 }
 
 /// The unit tags among `entity`'s children: whose they are, and what they say.

@@ -11,7 +11,8 @@
 //! others and leaves it standing after the cast. A unit cast's order closes in to its range and doesn't turn: every
 //! caster of one has a full CastArc. **Placeholder (not in the design: no such caster with a narrower arc)**. A cast
 //! source with a turn rate turns to face the target first, the cast made at once waiting meanwhile, its caster's
-//! orders kept ([`Sim::cast_at_once`], [`Sim::step_cast_sources`]; `crate::cast_source`).
+//! orders kept while the target stays within range, and given as its order once the target leaves it
+//! ([`Sim::cast_at_once`], [`Sim::step_cast_sources`]; `crate::cast_source`).
 //!
 //! The gate takes a cast on `target` from the first of the units, in id order, whose type has the cast
 //! (`UnitDef::spells`, `SpellDef::on_unit`), else [`Reject::LacksAbility`], not an illusion, else
@@ -264,9 +265,11 @@ impl Sim {
     }
 
     /// The step right after phase 5a, before the casts' ([`Self::step_casts`]): each caster whose cast source has a
-    /// turn rate and that can act turns it toward what it aims at (`crate::cast_source`), and its pending cast goes off
-    /// once the source faces its target. A pending cast that may not be made now, or whose target is out of range, is
-    /// dropped first, with a `SimEvent::OrderDropped`, the refusal feedback.
+    /// turn rate and that can act turns it toward what it aims at (`crate::cast_source`), else back to its front
+    /// (`cast_source::rest`), and its pending cast goes off once the source faces its target. A pending cast that may
+    /// not be made now is dropped first, with a `SimEvent::OrderDropped`, the refusal feedback; one whose target is out
+    /// of range is given as the caster's cast order instead, replacing its orders, and aimed at in this tick still: the
+    /// order starts in the next tick's phase 5a.
     pub(super) fn step_cast_sources(&mut self, first_new: ObjectId) {
         let casters: Vec<(ObjectId, TurretAttrs)> = (self.objects.range(..first_new))
             .filter_map(|(&id, o)| {
@@ -276,24 +279,34 @@ impl Sim {
             .collect();
         for (id, attrs) in casters {
             let mut pending = (self.objects.get(&id)).and_then(|o| o.cast_source?.pending);
-            if let Some(PendingCast { spell, target }) = pending
-                && (self.may_cast_on(id, spell, target, true).is_err() || !self.in_cast_range(id, spell, target))
-            {
-                if let Some(source) = self.objects.get_mut(&id).and_then(|o| o.cast_source.as_mut()) {
-                    source.pending = None;
+            let mut ordered = None;
+            if let Some(PendingCast { spell, target }) = pending {
+                let refused = self.may_cast_on(id, spell, target, true).is_err();
+                if refused || !self.in_cast_range(id, spell, target) {
+                    if let Some(source) = self.objects.get_mut(&id).and_then(|o| o.cast_source.as_mut()) {
+                        source.pending = None;
+                    }
+                    let order = OrderKind::CastOn { spell, target };
+                    if refused {
+                        self.events.push(SimEvent::OrderDropped { unit: id, order });
+                    } else {
+                        self.give_order(&[id], order, false);
+                        ordered = Some(target);
+                    }
+                    pending = None;
                 }
-                let order = OrderKind::CastOn { spell, target };
-                self.events.push(SimEvent::OrderDropped { unit: id, order });
-                pending = None;
             }
             let Some(o) = self.objects.get(&id) else {
                 continue;
             };
-            let aim = pending.map(|cast| cast.target).or_else(|| orders::cast_on::target(o));
+            let aim = (pending.map(|cast| cast.target).or(ordered)).or_else(|| orders::cast_on::target(o));
             let seen = |t: &&crate::object::Object| o.owner.is_some_and(|player| self.vision.sees(player, t));
             let Some(shape) =
                 (aim.and_then(|t| self.objects.get(&t)).filter(seen)).map(|t| Shape::on_map(t, &self.map))
             else {
+                if let Some(source) = self.objects.get_mut(&id).and_then(|o| o.cast_source.as_mut()) {
+                    cast_source::rest(source, &attrs);
+                }
                 continue;
             };
             let (facing, pos) = (o.facing, o.pos);

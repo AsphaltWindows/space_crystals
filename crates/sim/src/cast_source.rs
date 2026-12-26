@@ -7,15 +7,16 @@
 //! the energy is paid when the cast goes off. Every other caster aims at once (`Sim::casts_at_once`).
 //! - **What it aims at** (`Sim::step_cast_sources`, each tick right after phase 5a): its pending cast's target, else
 //!   the target of its current targeted unit cast order (`orders::cast_on::target`), while its owner sees it; a caster
-//!   that can't act (`crate::acts::can_act`) turns nothing. With neither it holds its facing, as a weapon's turret with
-//!   nothing to aim at does. **Placeholder (not in the design: the cabin's idle facing)**.
+//!   that can't act (`crate::acts::can_act`) turns nothing. With neither, or its target out of sight, it is at rest
+//!   and turns back to face the caster's front at its TurnRate ([`rest`]), where a weapon's turret holds its facing.
 //! - **A cast made at once** (`Sim::casts_at_once`, `Sim::cast_at_once`), its caster's orders kept, goes off at the
 //!   press if the source faces its target, else waits as its pending cast ([`CastSource::pending`]), which a later cast
 //!   made at once replaces. The caster drives on meanwhile, and it goes off once the source faces the target; it is
 //!   dropped, with a `SimEvent::OrderDropped`, the refusal feedback, once it may not be made (its target gone,
-//!   untouchable or out of its owner's sight) or its target is out of range. **Placeholder (not in the design: a
-//!   pending cast whose target leaves the cast range is dropped, as a weapon's Aiming is cancelled)**. A stasis drops
-//!   it with the caster's orders (`crate::stasis::drops_orders`).
+//!   untouchable or out of its owner's sight). Once its target is out of range, whichever moved, it becomes the
+//!   caster's cast order (`Sim::give_order`, without Shift), which drops the caster's orders and leaves it standing
+//!   after the cast; the source goes on turning toward the target meanwhile. A stasis drops it with the caster's orders
+//!   (`crate::stasis::drops_orders`).
 //! - **A cast order** (`orders::cast_on`) drives into range, then stands until the source faces its target, and casts
 //!   (`Sim::step_casts`); a target that leaves the range meanwhile is closed in on again.
 //!
@@ -64,6 +65,12 @@ impl StateHash for CastSource {
 pub fn attrs_of(kind: ObjectKind) -> Option<TurretAttrs> {
     let unit = kind.def().unit.as_ref()?;
     unit.turret.filter(|_| unit.attack.is_none())
+}
+
+/// One tick of a cast source at rest (module docs): its facing turns back toward its caster's front, by at most its
+/// TurnRate (`attrs`), the shorter way round; straight ahead lies within any arc.
+pub(crate) fn rest(source: &mut CastSource, attrs: &TurretAttrs) {
+    math::turn_toward(&mut source.facing, 0.0, attrs.turn_rate);
 }
 
 /// The direction the cast source of `o` faces, radians: its own on its caster's facing, wrapped into `(-PI, PI]`; its

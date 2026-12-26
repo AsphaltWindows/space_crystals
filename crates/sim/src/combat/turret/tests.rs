@@ -277,6 +277,29 @@ fn turning_ninety_degrees_at_twelve_a_tick_takes_eight_ticks_before_the_first_sh
     assert_eq!(shots(&t, UNIT), vec![(9, ENEMY)], "the 8th tick of the turn");
 }
 
+/// With nothing to aim at, a weapon's turret keeps its last facing (`systems/controls/action_channels.md >
+/// TurretMaintaining`), where a cast source at rest turns back to its front (`crate::cast_source::rest`): the turret
+/// that turned to the Drone due south still faces south two seconds after the Drone is gone, its base standing east.
+#[test]
+fn a_turret_with_nothing_to_aim_at_keeps_its_last_facing() {
+    let _def = turret_unit(turret(360.0, 12.0), GUN);
+    let at = Vec2::new(300.0, 300.0);
+    let mut t = holding(at, at + Vec2::new(0.0, 200.0));
+    t.run_until(12);
+    let south = turret_of(&t, UNIT).unwrap().facing;
+    assert!(
+        (south.to_degrees() - 90.0).abs() < ROUNDING,
+        "it faces south: {}°",
+        south.to_degrees()
+    );
+    t.debug_at(13, crate::command::DebugCommand::Remove { id: ENEMY });
+    t.run_until(13 + 2 * crate::units::TICKS_PER_SECOND);
+    assert!(t.sim().object(ENEMY).is_none(), "the Drone is gone");
+    assert_eq!(locked(&t, UNIT), None);
+    assert_eq!(turret_of(&t, UNIT).unwrap().facing, south, "it keeps its facing");
+    assert_eq!(facing_degrees(&t, UNIT), 0.0, "its base faces east");
+}
+
 /// The aim homes on the centre while it fires on an edge (`systems/controls/command_behaviors.md > AttackingObject >
 /// Algorithm` 2, Aiming; `systems/combat.md > Range Measurement`, Firing): a 360° turret turning 1° a tick, holding
 /// position with an enemy 8° to its right, 120 su off, has its line of fire across the Drone's near face from the

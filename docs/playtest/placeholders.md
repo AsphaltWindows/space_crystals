@@ -18,7 +18,7 @@ data files). Regenerate it before a playtest:
 
 <!-- generated: placeholders, begin; regenerate it, don't edit it -->
 
-408 marks.
+406 marks.
 
 ## GDO (6)
 
@@ -113,11 +113,6 @@ data files). Regenerate it before a playtest:
 ### Cast on (1)
 
 - A unit cast's order closes in to its range and doesn't turn: every caster of one has a full CastArc. Placeholder (not in the design: no such caster with a narrower arc). (`crates/sim/src/sim/cast_on.rs`)
-
-### Cast source (2)
-
-- With neither it holds its facing, as a weapon's turret with nothing to aim at does. Placeholder (not in the design: the cabin's idle facing). (`crates/sim/src/cast_source.rs`)
-- The caster drives on meanwhile, and it goes off once the source faces the target; it is dropped, with a `SimEvent::OrderDropped`, the refusal feedback, once it may not be made (its target gone, untouchable or out of its owner's sight) or its target is out of range. Placeholder (not in the design: a pending cast whose target leaves the cast range is dropped, as a weapon's Aiming is cancelled). (`crates/sim/src/cast_source.rs`)
 
 ### Combat (12)
 

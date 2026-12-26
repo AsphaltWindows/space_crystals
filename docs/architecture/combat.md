@@ -778,12 +778,16 @@ ticks spent in it. Hashed and serialized like all state.
   `Sim::step_cast_sources`, right after phase 5a and before `Sim::step_casts`, turns it toward its pending cast's
   target, else its current `CastOn` order's, at its TurnRate (`combat::turret::turn`), and casts when the line
   ahead of it meets the target's Silhouette or footprint (`cast_source::faces`, the line of fire's test); the cast
-  range keeps its own measure. A cast made at once (`Sim::cast_at_once`) goes off at the press when the source faces the
-  target, else waits as its pending cast, the caster's orders kept, and is dropped with `SimEvent::OrderDropped` once it
-  may not be made or its target is out of range; a `CastOn` order in range stands in `Behaviour::Plain` until the source
-  faces its target. The energy is paid when the cast goes off. Every other caster aims at once. The client draws it as a
-  unit's turret (`combat::turret_facing` gives the source's facing). Tests: `cast_source/tests.rs`,
-  `tests/shield_battery/cabin.rs`.
+  range keeps its own measure. With nothing to aim at it is at rest and turns back to the hull's front at its TurnRate
+  (`cast_source::rest`), where a weapon's turret keeps its last facing. A cast made at once (`Sim::cast_at_once`) goes
+  off at the press when the source faces the target, else waits as its pending cast, the caster's orders kept, and is
+  dropped with `SimEvent::OrderDropped` once it may not be made. Once its target is out of range, whichever moved, it
+  is given as the caster's `CastOn` order instead (`Sim::give_order`, without Shift: the caster's orders are dropped),
+  aimed at in that tick still and started by the next tick's phase 5a; a `CastOn` order in range stands in
+  `Behaviour::Plain` until the source faces its target, and leaves the caster standing after the cast. The energy is
+  paid when the cast goes off. Every other caster aims at once. The client draws it as a unit's turret
+  (`combat::turret_facing` gives the source's facing). Tests: `cast_source/tests.rs`, `tests/shield_battery/cabin.rs`,
+  and a weapon's turret keeping its facing in `combat/turret/tests.rs`.
 - **The Transport** (`crate::transport`; `sim/transport.rs`; `factions/colonists/units/transporter.md > Transport`):
   `OnUnitEffect::Transport`, its delay `OnUnitDef::time` (ticks; `Ruleset::check` refuses 0). The effect's own targets
   (`transport::takes`, in `Sim::may_cast_on`: not the caster, not a unit in a delay or a vehicle deploy; Stasis's

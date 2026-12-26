@@ -38,3 +38,27 @@ fn its_facing_is_its_own_on_the_casters() {
     });
     assert!((facing(&o) - math::wrap_angle(4.0)).abs() < 1e-6);
 }
+
+/// At rest the cabin turns back to its caster's front at its TurnRate, the shorter way round: a half turn takes a
+/// second, a quarter turn either way half a second, and it then stays straight ahead.
+#[test]
+fn at_rest_it_turns_back_to_the_front_at_its_turn_rate() {
+    let attrs = attrs_of(ObjectKind::ShieldBattery).unwrap();
+    for (from, ticks) in [(PI, crate::units::TICKS_PER_SECOND), (PI / 2.0, 16), (-PI / 2.0, 16)] {
+        let mut source = CastSource {
+            facing: from,
+            pending: None,
+        };
+        let mut turned = 0;
+        while source.facing != 0.0 {
+            assert!(turned < 64, "from {from}: never faces the front ({})", source.facing);
+            let before = source.facing.abs();
+            rest(&mut source, &attrs);
+            assert!(source.facing.abs() < before, "from {from}: the shorter way round");
+            turned += 1;
+        }
+        assert_eq!(turned, ticks, "from {from}");
+        rest(&mut source, &attrs);
+        assert_eq!(source.facing, 0.0, "from {from}: it stays");
+    }
+}
