@@ -221,7 +221,7 @@ pub struct HpBar {
     /// the others, brighter while a toggle is on. Placeholder (not in the design: the art direction).
     pub tank: Option<(f32, bool)>,
     /// The Supplies a Supply Chopper carries, if any (`sc_sim::supply_run::carried`;
-    /// `factions/gdo/units/supply_chopper.md > SupplyChopperInstanceState`), shown as pips under its bars,
+    /// `factions/gdo/units/skyhauler.md > SkyhaulerInstanceState`), shown as pips under its bars,
     /// one a Supply, at most [`SUPPLY_PIPS`]. Placeholder (not in the design: the art direction).
     pub supplies: Option<u32>,
     /// A carrier's places taken and its capacity (`sc_sim::carry`, `Sim::room`): the Subterranean Transport's
@@ -448,7 +448,7 @@ fn fuse_left(sim: &Sim, sight: &Sight, o: &Object) -> Option<f32> {
 
 /// The passenger pips of `o` as `sight` shows them ([`HpBar::passengers`]): a carrier's places taken and its
 /// capacity with its owner's research's extra places (`sc_sim::carry::capacity`; a Supply Chopper's after Expanded
-/// Cargo Bay, `factions/gdo/units/supply_chopper.md > Cargo`), to its owner, or to anyone while the fog doesn't apply;
+/// Cargo Bay, `factions/gdo/units/skyhauler.md > Cargo`), to its owner, or to anyone while the fog doesn't apply;
 /// none for an object that carries no one, or that carries Supplies.
 fn passenger_pips(sim: &Sim, sight: &Sight, o: &Object) -> Option<(u32, u32)> {
     let def = sc_sim::carry::def_of(o)?;
@@ -784,7 +784,7 @@ mod chopper_pips_tests {
         bars.iter().find_map(|bar| bar.passengers)
     }
 
-    /// The Supply Chopper's pips (`factions/gdo/units/supply_chopper.md > Cargo`, `systems/controls/hud.md`): 0 of 4
+    /// The Supply Chopper's pips (`factions/gdo/units/skyhauler.md > Cargo`, `systems/controls/hud.md`): 0 of 4
     /// without Expanded Cargo Bay; with it, 0 of 8, and 6 of 8 with six Peacekeepers aboard.
     #[test]
     fn expanded_cargo_bay_gives_the_chopper_eight_pips() {

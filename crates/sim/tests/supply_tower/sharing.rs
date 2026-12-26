@@ -1,5 +1,5 @@
 //! Agents and a chopper at one station (`economy/stations.rs`'s claims, `factions/syndicate/units/agent.md >
-//! Supplies`; `factions/gdo/units/supply_chopper.md > Supply Pickup`).
+//! Supplies`; `factions/gdo/units/skyhauler.md > Supply Pickup`).
 
 use sc_sim::defs::Resource;
 use sc_sim::orders::state::{Behaviour, GatherPhase};

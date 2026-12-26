@@ -187,7 +187,7 @@ fn two_sparrows_making_passes_on_one_target_stay_on_their_lines() {
 }
 
 /// The SeparationRadius of the five air kinds whose radius is their Silhouette's side and 8 su
-/// (`factions/gdo/units/hornet.md`, `factions/gdo/units/supply_chopper.md > SeparationRadius`,
+/// (`factions/gdo/units/hornet.md`, `factions/gdo/units/skyhauler.md > SeparationRadius`,
 /// `factions/gdo/units/drone_operator.md`, `factions/syndicate/units/phantom.md`, `factions/syndicate/units/prism.md`):
 /// two of each, flown onto one spot, push apart until their centres are about the radius apart.
 #[test]

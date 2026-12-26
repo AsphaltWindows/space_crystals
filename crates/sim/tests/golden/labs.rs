@@ -1,5 +1,5 @@
 //! The GDO's Propulsion Labs golden game (`factions/gdo/structures/propulsion_labs.md > Research`,
-//! `factions/gdo/units/supply_chopper.md > Cargo`, `factions/gdo/structures/airfield.md`): player 1, with power and
+//! `factions/gdo/units/skyhauler.md > Cargo`, `factions/gdo/structures/airfield.md`): player 1, with power and
 //! resources, queues Automated Rearming and then Expanded Cargo Bay at its Propulsion Labs in tick 1, both paid. A
 //! Hornet that has emptied its five missiles on a target rearms at its Airfield in 320 frames before Automated
 //! Rearming completes and in 160 after; a Supply Chopper takes four Peacekeepers before Expanded Cargo Bay completes

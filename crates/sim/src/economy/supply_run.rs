@@ -1,14 +1,14 @@
-//! The supply loop's part of the economy phase (`crate::supply_run`; `factions/gdo/units/supply_chopper.md`,
+//! The supply loop's part of the economy phase (`crate::supply_run`; `factions/gdo/units/skyhauler.md`,
 //! `factions/gdo/economy.md > SupplyTower`): what the Supply Choppers down on a spot do there, in id order, after the
 //! workers' timed work (`super::gathering`), so that a pick-up that ended in the tick has taken its Supply first.
 //!
-//! - **A pick-up** (`factions/gdo/units/supply_chopper.md > Supply Pickup`): a chopper down on a station with a Pick
+//! - **A pick-up** (`factions/gdo/units/skyhauler.md > Supply Pickup`): a chopper down on a station with a Pick
 //!   Up Supplies there takes all its Supplies that no worker's pick-up has claimed (`orders::world::pick_up`;
 //!   `factions/syndicate/units/agent.md > Supplies`: the Agents and the choppers share a station by those claims), as
 //!   soon as there are any, through the stations' own take (`stations::take`), which notifies the workers'
 //!   owners of a station it empties. Its order ends, and it lifts off: **Placeholder (not in the design: whether a
 //!   chopper stays down on a station after its pick-up)**, the station's one spot free for the next.
-//! - **A drop-off** (`factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`,
+//! - **A drop-off** (`factions/gdo/units/skyhauler.md > ObjectInterfaceState[Skyhauler]`,
 //!   `factions/gdo/economy.md > SupplyTower > Landing and Attachment`): a chopper down on a tower of its owner's in
 //!   operation, with a Drop Off or an Attach to Tower there or attached to it, pays all it carries into its owner's
 //!   Supplies (`SimEvent::ResourcesDelivered`). A Drop Off ends there, and lifts the chopper off the tower unless it is

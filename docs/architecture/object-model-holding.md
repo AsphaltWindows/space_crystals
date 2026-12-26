@@ -405,7 +405,7 @@ Read this when you work on units off the map (the held store), sites, buildings 
   patch, tried, gained 2 % of the tick, within the runs' noise, and was left out). The network case of
   `tests/agents_perf.rs` the same: 0.080 and 0.094 ms a tick, 0.110 and 0.129 shelled, against 0.083 and 0.094, 0.111
   and 0.131.
-- **The Supply Chopper carries units** (`factions/gdo/units/supply_chopper.md > Unit Transport`): a Landing carrier, so
+- **The Supply Chopper carries units** (`factions/gdo/units/skyhauler.md > Unit Transport`): a Landing carrier, so
   the gate, the panel and the client take its orders from its def. **One kind at a time**: the supply commands are
   refused while it has passengers (`Reject::CarriesUnits`, `check_supply_run`) and a Load while it has Supplies
   (`Reject::CarriesSupplies`, `check_load`). **Panel**: F, `PanelCommand::UnloadAllAt`, targeted at a point and

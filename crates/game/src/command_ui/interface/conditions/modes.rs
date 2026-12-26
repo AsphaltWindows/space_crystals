@@ -31,8 +31,8 @@ use crate::selection::Selection;
 /// type ([`Modes::becomes`]); and which of the others can't move (`sc_sim::vehicle_deploy::immobile`: a deployed Rig),
 /// the gate refusing them every order that would move them (`sc_sim::Reject::CannotMove`). Which are Supply Choppers,
 /// whether each carries Supplies and the Supply Tower it is attached to (`sc_sim::orders::resolution::Chopper`, which
-/// their right-click reads, and their Drop Off Supplies: `factions/gdo/units/supply_chopper.md >
-/// ObjectInterfaceState[SupplyChopper]`), and which of the selected Supply Towers have a chopper attached
+/// their right-click reads, and their Drop Off Supplies: `factions/gdo/units/skyhauler.md >
+/// ObjectInterfaceState[Skyhauler]`), and which of the selected Supply Towers have a chopper attached
 /// (`sc_sim::supply_run::attached_chopper`: `factions/gdo/economy.md > SupplyTower >
 /// ObjectInterfaceState[SupplyTower]`), the gate's own tests (`sc_sim::Reject::NothingToDeliver`,
 /// `sc_sim::Reject::NoChopperAttached`). Which of the units are in stasis (`sc_sim::stasis::holds`), the gate refusing

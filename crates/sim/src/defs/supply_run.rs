@@ -19,7 +19,7 @@ pub struct SupplyTowerDef {
 }
 
 /// A Supply Chopper's part in the supply loop (`UnitDef::supply_chopper`, `crate::supply_run`;
-/// `factions/gdo/units/supply_chopper.md`): it carries Supplies, and lands on Supply Towers and Supply Delivery
+/// `factions/gdo/units/skyhauler.md`): it carries Supplies, and lands on Supply Towers and Supply Delivery
 /// Stations, in its own landing and take-off times (`UnitDef::landing`, `crate::landing`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SupplyChopperDef {}

@@ -1,5 +1,5 @@
 //! `factions/gdo/economy.md > SupplyTower > Landing and Attachment`, and the chopper's landing as an aircraft's
-//! (`factions/gdo/units/supply_chopper.md > Unit Transport`, `systems/mechanics/aircraft_landing.md > Landed aircraft
+//! (`factions/gdo/units/skyhauler.md > Unit Transport`, `systems/mechanics/aircraft_landing.md > Landed aircraft
 //! (every archetype)`): eviction, a command breaking the attachment, the domains while landing and down, and the free
 //! repair on its Tower, at the speed of Power (`factions/gdo/overview.md > Power`).
 

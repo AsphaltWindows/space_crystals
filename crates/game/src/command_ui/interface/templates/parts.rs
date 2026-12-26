@@ -334,8 +334,8 @@ fn relaying(kind: ObjectKind, grid: &mut Grid) {
 }
 
 /// A carrier's hold (`sc_sim::defs::UnitDef::carries`): Unload All in F (`factions/cults/units/pilgrim.md >
-/// Carrying`), at a point for a Supply Chopper's (`factions/gdo/units/supply_chopper.md >
-/// ObjectInterfaceState[SupplyChopper]`), Launch Talons in its place for a Hangar carrier's, the hold's only way out
+/// Carrying`), at a point for a Supply Chopper's (`factions/gdo/units/skyhauler.md >
+/// ObjectInterfaceState[Skyhauler]`), Launch Talons in its place for a Hangar carrier's, the hold's only way out
 /// (`factions/colonists/units/carrier.md > Placeholder stats`; `sc_sim::carry::hangar`); and a glider's Hold Position
 /// in E, which a unit that never stops needs (`sc_sim::defs::UnitDef::glides`).
 fn hold(kind: ObjectKind, grid: &mut Grid) {
@@ -372,7 +372,7 @@ fn paradrop(kind: ObjectKind, grid: &mut Grid) {
 }
 
 /// A Supply Chopper's supply run (`sc_sim::defs::UnitDef::supply_chopper`): Pick Up Supplies in R, Drop Off Supplies
-/// in S and Attach to Tower in D (`factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`).
+/// in S and Attach to Tower in D (`factions/gdo/units/skyhauler.md > ObjectInterfaceState[Skyhauler]`).
 fn supply_run(kind: ObjectKind, grid: &mut Grid) {
     if unit(kind).is_some_and(|unit| unit.supply_chopper.is_some()) {
         grid[R] = Some(PanelCommand::PickUpSupplies);

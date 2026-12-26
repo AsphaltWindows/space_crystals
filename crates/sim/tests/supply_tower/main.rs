@@ -1,5 +1,5 @@
 //! The GDO's supply loop (`sc_sim::supply_run`; `factions/gdo/economy.md > SupplyTower`,
-//! `factions/gdo/units/supply_chopper.md`, `core/map.md > SupplyDeliveryStation`), through the gate. One test binary:
+//! `factions/gdo/units/skyhauler.md`, `core/map.md > SupplyDeliveryStation`), through the gate. One test binary:
 //! - `placement`: the Deployment Center constructs the Supply Tower once a Radar Station stands, and placing it brings
 //!   its free Supply Chopper, down on it and attached, at no cost; the Tower trains more, 100 Space Crystals and 10
 //!   seconds each, over its centre;
@@ -39,7 +39,7 @@ const P2: PlayerId = PlayerId(2);
 const TOWER: ObjectKind = ObjectKind::SupplyTower;
 const CHOPPER: ObjectKind = ObjectKind::SupplyChopper;
 
-/// `factions/gdo/units/supply_chopper.md > Unit Transport`: the landing and take-off frames, as at the Airfield.
+/// `factions/gdo/units/skyhauler.md > Unit Transport`: the landing and take-off frames, as at the Airfield.
 const LANDING: Tick = secs(1.0);
 /// `factions/gdo/structures/deployment_center.md > Constructs`: a Supply Tower costs 150 Space Crystals and 20 seconds.
 const TOWER_COST: u32 = 150;

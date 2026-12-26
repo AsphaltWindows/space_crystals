@@ -1,5 +1,5 @@
 //! A Supply Chopper's flight to a spot (`OrderKind::PickUpSupplies`, `OrderKind::DropOffSupplies`,
-//! `OrderKind::AttachToTower`; `crate::supply_run`) — `factions/gdo/units/supply_chopper.md`.
+//! `OrderKind::AttachToTower`; `crate::supply_run`) — `factions/gdo/units/skyhauler.md`.
 //!
 //! - **Its start** ([`destination`]): the chopper flies to the spot of the order's object, as its owner knows it: a
 //!   station's or a tower's that it sees (`supply_run::spot_of`), a remembered station's centre. One on that object's
@@ -59,7 +59,7 @@ pub(super) fn run(kind: OrderKind, unit: &mut Unit, world: &World) -> bool {
     }
 }
 
-/// `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]` (`sim/gate/supply_run.rs`): the Supply Choppers take it, the others ignore it. A chopper flies to its target's
+/// `factions/gdo/units/skyhauler.md > ObjectInterfaceState[Skyhauler]` (`sim/gate/supply_run.rs`): the Supply Choppers take it, the others ignore it. A chopper flies to its target's
 /// spot, and waits there; one on that spot already stays there. The step right after phase 5a lands it, and the
 /// economy phase ends the order.
 impl Steps for kinds::PickUpSupplies {
@@ -76,7 +76,7 @@ impl Steps for kinds::PickUpSupplies {
     }
 }
 
-/// `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]` (`sim/gate/supply_run.rs`): a Supply Chopper's drop-off, as a pick-up runs.
+/// `factions/gdo/units/skyhauler.md > ObjectInterfaceState[Skyhauler]` (`sim/gate/supply_run.rs`): a Supply Chopper's drop-off, as a pick-up runs.
 impl Steps for kinds::DropOffSupplies {
     fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, _tower: ObjectId) -> Result<Vec<ObjectId>, Reject> {
         gate.sim.check_supply_run(gate.player, units, gate.kind)
@@ -91,7 +91,7 @@ impl Steps for kinds::DropOffSupplies {
     }
 }
 
-/// `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]` (`sim/gate/supply_run.rs`): a Supply Chopper's attachment, as a pick-up runs.
+/// `factions/gdo/units/skyhauler.md > ObjectInterfaceState[Skyhauler]` (`sim/gate/supply_run.rs`): a Supply Chopper's attachment, as a pick-up runs.
 impl Steps for kinds::AttachToTower {
     fn check(&self, gate: &OrderGate, units: Vec<ObjectId>, _tower: ObjectId) -> Result<Vec<ObjectId>, Reject> {
         gate.sim.check_supply_run(gate.player, units, gate.kind)

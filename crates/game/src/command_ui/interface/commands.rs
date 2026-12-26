@@ -31,8 +31,8 @@ use super::{BuildMenu, Planned};
 /// (`factions/gdo/units/hornet.md > AttackAttributes`), and the Shadebringer's toggles
 /// (`factions/syndicate/units/shadebringer.md > Placeholder stats`), the Subterranean Transport's Unload All
 /// (`factions/syndicate/units/subterranean_transport.md > Placeholder stats`), and the Supply Chopper's supply run and
-/// the Supply Tower's Schedule Deliveries (`factions/gdo/units/supply_chopper.md >
-/// ObjectInterfaceState[SupplyChopper]`, `factions/gdo/economy.md > SupplyTower > ObjectInterfaceState[SupplyTower]`).
+/// the Supply Tower's Schedule Deliveries (`factions/gdo/units/skyhauler.md >
+/// ObjectInterfaceState[Skyhauler]`, `factions/gdo/economy.md > SupplyTower > ObjectInterfaceState[SupplyTower]`).
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum PanelCommand {
     Move,
@@ -332,7 +332,7 @@ pub enum PanelCommand {
     /// Move unloads where the move ends). Greyed while the gate would refuse it: no one aboard
     /// (`sc_sim::Reject::NothingInside`), or underground (`sc_sim::Reject::LacksAbility`, `sc_sim::carry::loads`).
     UnloadAll,
-    /// A Landing carrier's F (`factions/gdo/units/supply_chopper.md > Unit Transport`; `sc_sim::carry`):
+    /// A Landing carrier's F (`factions/gdo/units/skyhauler.md > Unit Transport`; `sc_sim::carry`):
     /// awaits a point, where a left-click gives every carrier of the ActiveGroup an Unload All at it
     /// (`sc_sim::OrderKind::UnloadAllAt`): it flies there, lands and lets everyone out round it. Shift queues it.
     /// Greyed while none carries a unit (`sc_sim::Reject::NothingInside`).
@@ -351,19 +351,19 @@ pub enum PanelCommand {
     /// every Twister of the ActiveGroup a Lay Mine there (`sc_sim::OrderKind::LayMine`). Shift queues it. Greyed while
     /// the gate would refuse it (`sc_sim::Reject::StockEmpty`).
     LayMine,
-    /// A Supply Chopper's Pick Up Supplies (`factions/gdo/units/supply_chopper.md >
-    /// ObjectInterfaceState[SupplyChopper]`): awaits a Supply Delivery Station, where a left-click gives the recipients
-    /// a Pick Up Supplies order (`sc_sim::OrderKind::PickUpSupplies`; `factions/gdo/units/supply_chopper.md >
+    /// A Supply Chopper's Pick Up Supplies (`factions/gdo/units/skyhauler.md >
+    /// ObjectInterfaceState[Skyhauler]`): awaits a Supply Delivery Station, where a left-click gives the recipients
+    /// a Pick Up Supplies order (`sc_sim::OrderKind::PickUpSupplies`; `factions/gdo/units/skyhauler.md >
     /// AwaitingTarget[PickUpSupplies] resolution`; anything else is an invalid target), to every chopper of the
     /// ActiveGroup, the chopper being Groupable. Shift queues it, as any unit order. Its condition of carrying no units
     /// always holds: a chopper carries Supplies alone (`sc_sim::supply_run::Cargo`).
     PickUpSupplies,
-    /// A Supply Chopper's Drop Off Supplies: awaits an own Supply Tower (`factions/gdo/units/supply_chopper.md >
+    /// A Supply Chopper's Drop Off Supplies: awaits an own Supply Tower (`factions/gdo/units/skyhauler.md >
     /// AwaitingTarget[DropOffSupplies] resolution`), where a left-click gives the recipients a Drop Off Supplies order
     /// (`sc_sim::OrderKind::DropOffSupplies`), which the gate gives those that carry Supplies. Greyed while none of
     /// them does (`sc_sim::Reject::NothingToDeliver`). Shift queues it.
     DropOffSupplies,
-    /// A Supply Chopper's Attach to Tower: awaits an own Supply Tower (`factions/gdo/units/supply_chopper.md >
+    /// A Supply Chopper's Attach to Tower: awaits an own Supply Tower (`factions/gdo/units/skyhauler.md >
     /// AwaitingTarget[AttachToTower] resolution`), where a left-click gives the recipients an Attach to Tower order
     /// (`sc_sim::OrderKind::AttachToTower`). Shift queues it.
     AttachToTower,

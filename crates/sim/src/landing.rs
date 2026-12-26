@@ -249,7 +249,7 @@ pub struct Landing {
 
 /// `o`'s landing, if it is an aircraft landing on an Airfield or down on one, or a Supply Chopper landing on
 /// a Supply Tower's or a Supply Delivery Station's spot or down on it (`crate::supply_run`): its landing and its
-/// domain follow the same rules (`factions/gdo/units/supply_chopper.md > Unit Transport`).
+/// domain follow the same rules (`factions/gdo/units/skyhauler.md > Unit Transport`).
 pub fn of(o: &Object) -> Option<Landing> {
     o.landing
 }

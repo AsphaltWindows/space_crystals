@@ -1,4 +1,4 @@
-//! The GDO's supply golden game (`factions/gdo/economy.md > SupplyTower`, `factions/gdo/units/supply_chopper.md`):
+//! The GDO's supply golden game (`factions/gdo/economy.md > SupplyTower`, `factions/gdo/units/skyhauler.md`):
 //! the GDO's starting Supply buys a Field
 //! Engineer; the Deployment Center constructs a Supply Tower, which comes with its chopper and is scheduled on a far
 //! station, the chopper down there as each delivery comes and back home with it; the Tower trains a second chopper,

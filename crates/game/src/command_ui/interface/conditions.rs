@@ -89,7 +89,7 @@
 //! (`Reject::RequiresTech`); to Smite, never.
 //!
 //! A Supply Chopper's S, Drop Off Supplies, is greyed while none of its recipients carries Supplies
-//! (`factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`), and a Supply Tower's S, Schedule
+//! (`factions/gdo/units/skyhauler.md > ObjectInterfaceState[Skyhauler]`), and a Supply Tower's S, Schedule
 //! Deliveries, while none of its recipients has a chopper attached (`factions/gdo/economy.md > SupplyTower >
 //! ObjectInterfaceState[SupplyTower]`): the gate's own tests (`Reject::NothingToDeliver`, `Reject::NoChopperAttached`;
 //! [`Modes::chopper`], [`Modes::has_chopper`]). The commands each button would send are in `probes.rs`.

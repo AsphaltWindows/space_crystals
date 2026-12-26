@@ -1,4 +1,4 @@
-//! One kind of cargo at a time (`factions/gdo/units/supply_chopper.md > Cargo`), and the
+//! One kind of cargo at a time (`factions/gdo/units/skyhauler.md > Cargo`), and the
 //! Chopper's target domain while it lands (`systems/mechanics/carrying.md > Landing carrier`).
 
 use sc_sim::combat::{can_hit, object_domain};

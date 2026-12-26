@@ -179,7 +179,7 @@ impl Sim {
         if loaders.is_empty() {
             return Err(Reject::LacksAbility);
         }
-        // `factions/gdo/units/supply_chopper.md > Cargo` (One kind at a time): a carrier with Supplies aboard takes
+        // `factions/gdo/units/skyhauler.md > Cargo` (One kind at a time): a carrier with Supplies aboard takes
         // no unit.
         let loaders: Vec<ObjectId> = (loaders.into_iter())
             .filter(|id| (self.objects.get(id)).is_some_and(|o| crate::supply_run::carried(o) == 0))

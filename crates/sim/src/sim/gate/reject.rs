@@ -307,15 +307,15 @@ pub enum Reject {
     /// empty.
     TankEmpty,
     /// The target of a Pick Up Supplies or of a Schedule Deliveries is no Supply Delivery Station, as the
-    /// player knows it (`crate::supply_run`; `factions/gdo/units/supply_chopper.md > AwaitingTarget[PickUpSupplies]
+    /// player knows it (`crate::supply_run`; `factions/gdo/units/skyhauler.md > AwaitingTarget[PickUpSupplies]
     /// resolution`: Left-click SupplyDeliveryStation).
     NotAStation(ObjectId),
     /// The target of a Drop Off Supplies or an Attach to Tower is no Supply Tower of the player's in operation
-    /// (`crate::supply_run::is_tower`; `factions/gdo/units/supply_chopper.md > AwaitingTarget[AttachToTower]
+    /// (`crate::supply_run::is_tower`; `factions/gdo/units/skyhauler.md > AwaitingTarget[AttachToTower]
     /// resolution`).
     NotASupplyTower(ObjectId),
     /// The Supply Tower has a chopper attached that isn't among the units of the order
-    /// (`factions/gdo/units/supply_chopper.md > AwaitingTarget[DropOffSupplies] resolution`; `factions/gdo/economy.md >
+    /// (`factions/gdo/units/skyhauler.md > AwaitingTarget[DropOffSupplies] resolution`; `factions/gdo/economy.md >
     /// SupplyTower > Landing and Attachment`).
     TowerTaken(ObjectId),
     /// None of the Supply Towers of a Schedule Deliveries has a chopper attached
@@ -323,9 +323,9 @@ pub enum Reject {
     /// chopper).
     NoChopperAttached,
     /// Every chopper of a Pick Up Supplies, a Drop Off Supplies or an Attach to Tower has units aboard
-    /// (`factions/gdo/units/supply_chopper.md > Cargo`).
+    /// (`factions/gdo/units/skyhauler.md > Cargo`).
     CarriesUnits,
-    /// Every carrier of a Load carries Supplies (`factions/gdo/units/supply_chopper.md > Cargo`).
+    /// Every carrier of a Load carries Supplies (`factions/gdo/units/skyhauler.md > Cargo`).
     CarriesSupplies,
     /// Every unit of a Thrust that thrusts has spent all its charges (`crate::thrust`;
     /// `factions/syndicate/units/prism.md > Movement`): what greys a Prism's R.

@@ -1,5 +1,5 @@
 //! The Supply Chopper as a Landing carrier (`systems/mechanics/carrying.md > Landing carrier`,
-//! `factions/gdo/units/supply_chopper.md > Unit Transport`; `crate::carry`), through the gate: an Enter lands it where
+//! `factions/gdo/units/skyhauler.md > Unit Transport`; `crate::carry`), through the gate: an Enter lands it where
 //! it is, four Peacekeepers board and not a fifth, and it takes off; its Load lands it beside an own unit, which walks
 //! in; its targeted Unload All flies it across the map, lands it at the free spot nearest the point and lets everyone
 //! out round it, those with no free spot staying aboard; one vehicle fills it; everyone aboard dies with it; each
@@ -18,7 +18,7 @@ const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
 const CHOPPER: ObjectKind = ObjectKind::SupplyChopper;
 const PEACEKEEPER: ObjectKind = ObjectKind::Peacekeeper;
-/// `factions/gdo/units/supply_chopper.md > Cargo`.
+/// `factions/gdo/units/skyhauler.md > Cargo`.
 const CAPACITY: usize = 4;
 /// Where the Chopper hovers at the start.
 const HOVER: Vec2 = Vec2::new(600.0, 600.0);
@@ -269,7 +269,7 @@ fn a_crowded_unload_leaves_the_rest_aboard() {
     assert_eq!(aboard(&t, chopper), still);
 }
 
-/// `factions/gdo/units/supply_chopper.md > Cargo`: a single vehicle, any one vehicle fits: a Raptor boards and
+/// `factions/gdo/units/skyhauler.md > Cargo`: a single vehicle, any one vehicle fits: a Raptor boards and
 /// fills it; a Peacekeeper's Enter after it ends, full.
 #[test]
 fn one_vehicle_boards_alone() {

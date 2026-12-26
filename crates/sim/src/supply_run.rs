@@ -1,10 +1,10 @@
-//! The GDO's supply loop — `factions/gdo/economy.md > SupplyTower` and `factions/gdo/units/supply_chopper.md`:
+//! The GDO's supply loop — `factions/gdo/economy.md > SupplyTower` and `factions/gdo/units/skyhauler.md`:
 //! Supply Choppers fly to a Supply Delivery Station, land on it, pick up all its
 //! Supplies, and drop them at a Supply Tower, which pays its owner.
 //!
 //! - **A chopper's state** ([`ChopperState`], `Object::chopper`): what it carries ([`Cargo`]: one kind at a time,
-//!   `factions/gdo/units/supply_chopper.md > Cargo`, of which Supplies alone are in the game), the tower it is
-//!   attached to (`factions/gdo/units/supply_chopper.md > SupplyChopperInstanceState`) and its landing
+//!   `factions/gdo/units/skyhauler.md > Cargo`, of which Supplies alone are in the game), the tower it is
+//!   attached to (`factions/gdo/units/skyhauler.md > SkyhaulerInstanceState`) and its landing
 //!   on a spot ([`Landing`], `crate::landing`, whose `at` names the tower or the station).
 //! - **The spots** ([`spot`]): a tower has one, its def's (`SupplyTowerDef::spot_offset_su`; `factions/gdo/economy.md >
 //!   SupplyTower > SupplyTowerInstanceState`), and so has a station, its centre
@@ -14,7 +14,7 @@
 //! - **The orders** (`orders::supply_run`): Pick Up Supplies, Drop Off Supplies and Attach to Tower, each a flight to
 //!   its target's spot and a landing there; the economy phase picks up, drops off and repairs (`economy::supply_run`).
 //! - **Landing and taking off** take the chopper's own times (`UnitDef::landing`, `LandingDef`) each
-//!   (`factions/gdo/units/supply_chopper.md > Unit Transport`), as an aircraft's do (`crate::landing`): an air target
+//!   (`factions/gdo/units/skyhauler.md > Unit Transport`), as an aircraft's do (`crate::landing`): an air target
 //!   in flight and a ground target down. Any order but its own on the spot lifts it off ([`take_off`]).
 //! - **The schedule** (`Object::schedule`, `Sim::step_schedules`): a tower's Scheduled Supply Delivery Station
 //!   (`factions/gdo/economy.md > SupplyTower > Scheduled Deliveries`).
@@ -31,17 +31,17 @@ use crate::landing::Landing;
 use crate::object::{Object, ResourceState};
 use crate::orders::OrderKind;
 
-/// What a Supply Chopper carries (`factions/gdo/units/supply_chopper.md > Cargo`): one kind at a time, each a variant
+/// What a Supply Chopper carries (`factions/gdo/units/skyhauler.md > Cargo`): one kind at a time, each a variant
 /// of its own, of which Supplies alone are in the game.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Cargo {
     /// Supplies, at least one: all a station held when the chopper landed on it, unclaimed
-    /// (`factions/gdo/units/supply_chopper.md > Supply Pickup`): it picks up all CurrentSupplies automatically.
+    /// (`factions/gdo/units/skyhauler.md > Supply Pickup`): it picks up all CurrentSupplies automatically.
     Supplies(u32),
 }
 
-/// A Supply Chopper's part in the supply loop (module docs; `factions/gdo/units/supply_chopper.md >
-/// SupplyChopperInstanceState`), for a unit whose type has a `UnitDef::supply_chopper`. Saved with its object and
+/// A Supply Chopper's part in the supply loop (module docs; `factions/gdo/units/skyhauler.md >
+/// SkyhaulerInstanceState`), for a unit whose type has a `UnitDef::supply_chopper`. Saved with its object and
 /// hashed with it (`Object::chopper`); each part is left out of files while it is `None`.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ChopperState {

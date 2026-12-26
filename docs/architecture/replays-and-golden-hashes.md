@@ -315,7 +315,7 @@ as its error.
   (`factions/gdo/structures/propulsion_labs.md > Research`): a Hornet that has emptied its five missiles on a raid
   rearms at the Airfield in 320 frames before the first completes and 160 after, and a Supply Chopper takes four
   Peacekeepers of nine before the second completes, another eight after, a ninth staying outside
-  (`factions/gdo/units/supply_chopper.md > Cargo`). In `syndicate_research` (to 2600 ticks, debug commands on) two
+  (`factions/gdo/units/skyhauler.md > Cargo`). In `syndicate_research` (to 2600 ticks, debug commands on) two
   Optics Labs queue Laser Weapons 1 and Refract, paid (`factions/syndicate/structures/optics_lab.md > Research`): a
   Guard hits a Disciple (no armour) for 8 until the first completes and 10 after, and a Shadebringer's Refract press
   is

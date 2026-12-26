@@ -288,8 +288,8 @@ pub fn object_right_click(object: UnitCapabilities, target: &MapTarget) -> Optio
         // (`factions/syndicate/units/agent.md > Right-Click Resolution`), the Recruit's
         // (`factions/cults/units/recruit.md > Right-Click Resolution`), the Field Engineer's
         // (`factions/gdo/units/field_engineer.md > Placeholder stats`), the operator's drone's, the Subterranean
-        // Transport's, and the Supply Chopper's (`factions/gdo/units/supply_chopper.md >
-        // ObjectInterfaceState[SupplyChopper] > Right-click resolution`). Without a template, an object that
+        // Transport's, and the Supply Chopper's (`factions/gdo/units/skyhauler.md >
+        // ObjectInterfaceState[Skyhauler] > Right-click resolution`). Without a template, an object that
         // transforms, which resolves nothing (`unit_right_click`: it has no abilities then).
         Some(InterfaceTemplate::BasicCombatUnit | InterfaceTemplate::Unit) | None => {
             unit_right_click(object, target).map(Resolved::Order)

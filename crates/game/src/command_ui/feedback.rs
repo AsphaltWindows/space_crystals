@@ -284,7 +284,7 @@ pub const THRUST_AT_SELF_TEXT: &str = "No direction to thrust in";
 /// Placeholder wording.
 pub const NO_CHOPPER_TEXT: &str = "No chopper attached";
 /// The messages of a chopper's supply command with units aboard (`Reject::CarriesUnits`) and of a Load with Supplies
-/// aboard (`Reject::CarriesSupplies`; `factions/gdo/units/supply_chopper.md > Cargo`). Placeholder wording.
+/// aboard (`Reject::CarriesSupplies`; `factions/gdo/units/skyhauler.md > Cargo`). Placeholder wording.
 pub const CARRIES_UNITS_TEXT: &str = "The chopper carries units";
 pub const CARRIES_SUPPLIES_TEXT: &str = "The chopper carries Supplies";
 /// The message of a chopper's order on a Supply Tower another chopper is attached to (`Reject::TowerTaken`;

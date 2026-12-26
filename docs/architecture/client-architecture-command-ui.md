@@ -449,7 +449,7 @@ Drones, through one command flow.
   "Airfield full" (`Reject::AirfieldFull` through `CommandRefused`). Tests: `command_ui/interface/tests/ airfield.rs`,
   `command_ui/resolution/tests/airfield.rs`.
 - **The Supply Tower's and the Supply Chopper's panels** (`factions/gdo/economy.md > SupplyTower >
-  ObjectInterfaceState[SupplyTower]`; `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`):
+  ObjectInterfaceState[SupplyTower]`; `factions/gdo/units/skyhauler.md > ObjectInterfaceState[Skyhauler]`):
   `templates/gdo/supply_tower.rs`, the Production template of its recipe, the Supply Chopper in Q ("SCR"), X and C, and
   (`templates::grid`, a kind with a `SupplyTowerDef`) **S Schedule Deliveries** (`PanelCommand::ScheduleDeliveries`,
   "Sched."), which awaits a station (`resolution::station_target`, under the GatherResources pointer) and sends one

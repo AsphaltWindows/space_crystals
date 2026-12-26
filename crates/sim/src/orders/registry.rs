@@ -391,19 +391,19 @@ order_registry! {
     /// passengers out one per interval as it flies on and ends the order ([`unload`](super::unload)). Queueable. Only a carrier with a
     /// Paradrop takes it, with passengers or without (the gate).
     Drop(at: Vec2) => tag 43 { moves: true },
-    /// `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`: PickUpSupplies, on a
+    /// `factions/gdo/units/skyhauler.md > ObjectInterfaceState[Skyhauler]`: PickUpSupplies, on a
     /// SupplyDeliveryStation (`crate::supply_run`).
     /// The chopper flies to the station's spot and lands on it once Supplies are there or due by
     /// the time it is down; down, it takes all the Supplies no worker's pick-up has claimed, and lifts off
     /// ([`supply_run`](super::supply_run), `economy::supply_run`). Only a Supply Chopper takes it, on a station its owner knows (the
     /// gate).
     PickUpSupplies(station: ObjectId) => tag 33 { moves: true },
-    /// `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`: DropOffSupplies, on an own
+    /// `factions/gdo/units/skyhauler.md > ObjectInterfaceState[Skyhauler]`: DropOffSupplies, on an own
     /// SupplyTower: the chopper flies to the tower, lands, drops off all carried supplies and lifts off at once, unless
     /// this is its attached tower. Only a chopper that carries
     /// Supplies takes it, on an own Supply Tower in operation with no other chopper attached (the gate).
     DropOffSupplies(tower: ObjectId) => tag 34 { moves: true },
-    /// `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`: AttachToTower, on an own
+    /// `factions/gdo/units/skyhauler.md > ObjectInterfaceState[Skyhauler]`: AttachToTower, on an own
     /// SupplyTower. The chopper is attached as the order starts, evicting any other chopper down on the tower
     /// (`factions/gdo/economy.md > SupplyTower > Landing and Attachment`; `Sim::step_supply_runs`), flies there and
     /// lands; the order ends once it is down. Only a Supply Chopper takes it, on an own Supply Tower in operation with

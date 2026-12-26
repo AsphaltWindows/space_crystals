@@ -103,7 +103,7 @@ fn each_ring_holds_at_least_the_one_inside_it() {
     assert!(counts.windows(2).all(|pair| pair[0] <= pair[1]), "{counts:?}");
 }
 
-/// `factions/gdo/units/supply_chopper.md > Cargo` and `factions/gdo/units/supply_chopper.md > Unit Transport`: the
+/// `factions/gdo/units/skyhauler.md > Cargo` and `factions/gdo/units/skyhauler.md > Unit Transport`: the
 /// Chopper is a Landing carrier that takes
 /// the Load, with 4 places, an infantry unit taking 1 and a vehicle of any base all 4, and no aircraft; the Transport
 /// is a Ground carrier, its Unload All untargeted.

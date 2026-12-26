@@ -1,6 +1,6 @@
 //! The gate's checks of the supply loop (`crate::supply_run`): a Supply Chopper's three orders
 //! (`OrderKind::PickUpSupplies`, `OrderKind::DropOffSupplies`, `OrderKind::AttachToTower`;
-//! `factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`) and a Supply Tower's Schedule
+//! `factions/gdo/units/skyhauler.md > ObjectInterfaceState[Skyhauler]`) and a Supply Tower's Schedule
 //! Deliveries (`Command::Schedule`; `factions/gdo/economy.md > SupplyTower > AwaitingTarget[ScheduleDeliveries]
 //! resolution`).
 
@@ -15,11 +15,11 @@ use crate::supply_run::{self, attached_chopper, carried, is_tower};
 impl Sim {
     /// The gate for a chopper's order of `kind` (one of the three; any other passes as it is): the Supply Choppers
     /// among `units` take it, the others ignore it, else [`Reject::LacksAbility`].
-    /// - **Pick Up Supplies** (`factions/gdo/units/supply_chopper.md > AwaitingTarget[PickUpSupplies] resolution`: a
+    /// - **Pick Up Supplies** (`factions/gdo/units/skyhauler.md > AwaitingTarget[PickUpSupplies] resolution`: a
     ///   left-click on a SupplyDeliveryStation): on a station the player knows ([`Sim::check_target_known`]), as it
     ///   knows it, else [`Reject::NotAStation`].
-    /// - **Drop Off Supplies** and **Attach to Tower** (`factions/gdo/units/supply_chopper.md >
-    ///   AwaitingTarget[DropOffSupplies] resolution`, `factions/gdo/units/supply_chopper.md >
+    /// - **Drop Off Supplies** and **Attach to Tower** (`factions/gdo/units/skyhauler.md >
+    ///   AwaitingTarget[DropOffSupplies] resolution`, `factions/gdo/units/skyhauler.md >
     ///   AwaitingTarget[AttachToTower] resolution`): on a Supply
     ///   Tower of the player's in operation ([`supply_run::is_tower`]), else [`Reject::NotASupplyTower`], that has no
     ///   chopper attached but one of `units` ([`Reject::TowerTaken`]: the one attached is given the order, which
@@ -38,7 +38,7 @@ impl Sim {
         if choppers.is_empty() {
             return Err(Reject::LacksAbility);
         }
-        // `factions/gdo/units/supply_chopper.md > Cargo` (One kind at a time): a chopper with units aboard takes no
+        // `factions/gdo/units/skyhauler.md > Cargo` (One kind at a time): a chopper with units aboard takes no
         // supply command.
         let choppers: Vec<ObjectId> = (choppers.into_iter())
             .filter(|&id| self.passengers(id).is_empty())

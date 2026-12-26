@@ -301,7 +301,7 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 | A | Attack | Attack | click a target; Shift queues |
 | X | Stop | Stop | Shift queues |
 
-#### Supply Chopper (SCR)
+#### Skyhauler (SCR)
 
 | Keys | Button | Command | Notes |
 |---|---|---|---|
@@ -451,7 +451,7 @@ Z is Back in every menu, as Esc is, and while a command awaits its target. On ev
 
 | Keys | Button | Command | Notes |
 |---|---|---|---|
-| Q | SCR | Train Supply Chopper |  |
+| Q | SCR | Train Skyhauler |  |
 | S | Sched. | Schedule Deliveries | click a target; greyed: "No chopper attached" |
 | X | Cancel | Cancel Production |  |
 | C | Rally | Set Rally Point | click a target |

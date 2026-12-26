@@ -270,7 +270,7 @@ kind_registry! {
     /// `factions/gdo/units/drone_operator.md > Placeholder stats`: the operator's drone, shown as "Drone" (the
     /// Colonists' [`ObjectKind::Drone`] is another kind)
     OperatorDrone => gdo::units::drone_operator::OPERATOR_DRONE,
-    /// `factions/gdo/units/supply_chopper.md`
+    /// `factions/gdo/units/skyhauler.md`
     SupplyChopper => gdo::units::supply_chopper::SUPPLY_CHOPPER,
     /// `factions/gdo/units/twister.md > Mines`: what a Twister lays
     Mine => gdo::mine::MINE,

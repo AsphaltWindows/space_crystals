@@ -63,7 +63,7 @@
 //! - **Ground** ([`loads`]): it loads where it stands, in its loading state if it has one; its Unload All is
 //!   untargeted.
 //! - **Landing** (`systems/mechanics/carrying.md > Landing carrier`; the Supply Chopper,
-//!   `factions/gdo/units/supply_chopper.md > Unit Transport`): it loads and unloads while landed ([`loads`]: down, on
+//!   `factions/gdo/units/skyhauler.md > Unit Transport`): it loads and unloads while landed ([`loads`]: down, on
 //!   any spot), and an Enter onto it is good while it flies ([`enterable`]): an idle one with a unit on its way that it
 //!   has room for lands where it is, by Field landing (`Mover::land_at`), a busy one dropping its orders first, and
 //!   once landed in the field, idle with no
@@ -97,7 +97,7 @@
 //!   names any ([`CarrierDef::only`]: the Carrier takes the Talon alone, whatever other Glider a debug game gives
 //!   its owner). No carrier takes a one-way unit
 //!   (`network::one_way`, the Prism, a HoverCraft), so none rides into the Tunnel Network (a test keeps it so).
-//! - **One kind of cargo** (`factions/gdo/units/supply_chopper.md > Cargo`): a carrier with
+//! - **One kind of cargo** (`factions/gdo/units/skyhauler.md > Cargo`): a carrier with
 //!   Supplies aboard takes no unit ([`admits`]).
 
 use glam::Vec2;

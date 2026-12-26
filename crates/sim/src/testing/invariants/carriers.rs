@@ -6,7 +6,7 @@
 //! may pass the hold's capacity under rules that lowered it since (`DebugCommand::SetRules`), which the sim lets stand,
 //! as it lets a building's pool: that is no breach.
 //!
-//! The Chopper's cargo invariant U2 (`factions/gdo/units/supply_chopper.md > Cargo`): a Supply Chopper with Supplies
+//! The Chopper's cargo invariant U2 (`factions/gdo/units/skyhauler.md > Cargo`): a Supply Chopper with Supplies
 //! aboard (`supply_run::ChopperState::cargo`) has no passenger, on the map or held.
 
 use super::{Violation, every_object};

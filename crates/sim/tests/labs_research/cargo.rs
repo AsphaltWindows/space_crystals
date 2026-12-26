@@ -1,5 +1,5 @@
 //! The Supply Chopper's hold following Expanded Cargo Bay (`factions/gdo/structures/propulsion_labs.md > Research >
-//! Expanded Cargo Bay`, `factions/gdo/units/supply_chopper.md > Cargo`): eight infantry instead of four, at once for
+//! Expanded Cargo Bay`, `factions/gdo/units/skyhauler.md > Cargo`): eight infantry instead of four, at once for
 //! every chopper, a vehicle still filling it alone.
 
 use super::*;

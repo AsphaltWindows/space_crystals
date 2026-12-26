@@ -1,6 +1,6 @@
-//! The Supply Chopper (`factions/gdo/units/supply_chopper.md`). The Supply Tower produces it ([`RECIPE`]); it carries
+//! The Supply Chopper (`factions/gdo/units/skyhauler.md`). The Supply Tower produces it ([`RECIPE`]); it carries
 //! Supplies from the stations to the towers and lands on both (`crate::supply_run`). It is a Landing carrier too
-//! (`factions/gdo/units/supply_chopper.md > Unit Transport`, `crate::carry`).
+//! (`factions/gdo/units/skyhauler.md > Unit Transport`, `crate::carry`).
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{CarrierArchetype, CarrierDef, LandingDef, MovementAttrs, Places, UnitBase, UnitDef};
@@ -9,10 +9,10 @@ use crate::math::PI;
 use crate::player::Faction;
 use crate::units::{per_sec, per_sec2, secs};
 
-/// `factions/gdo/units/supply_chopper.md`.
+/// `factions/gdo/units/skyhauler.md`.
 pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
     kind: ObjectKind::SupplyChopper,
-    name: "Supply Chopper",
+    name: "Skyhauler",
     faction: Some(Faction::Gdo),
     category: Category::Unit,
     footprint: Footprint::Silhouette { w: 60.0, h: 60.0 },
@@ -35,9 +35,9 @@ pub(crate) const SUPPLY_CHOPPER: ObjectDef = ObjectDef {
         },
         turret: None,
         attack: None,
-        // `factions/gdo/units/supply_chopper.md > UnitControlCost`: a designer placeholder.
+        // `factions/gdo/units/skyhauler.md > UnitControlCost`: a designer placeholder.
         unit_control_cost: Some(2),
-        // `factions/gdo/units/supply_chopper.md > SeparationRadius`: a designer placeholder.
+        // `factions/gdo/units/skyhauler.md > SeparationRadius`: a designer placeholder.
         separation_radius: Some(68.0),
         // `> Unit Transport`: landing and taking off take as long as at the Airfield (`crate::supply_run`,
         // `crate::landing`).
@@ -116,7 +116,7 @@ mod tests {
     fn the_supply_chopper_follows_the_design() {
         let unit = super::super::assert_stat_block(
             ObjectKind::SupplyChopper,
-            "Supply Chopper",
+            "Skyhauler",
             (60.0, 60.0),
             UnitBase::HoverCraft,
             150.0,

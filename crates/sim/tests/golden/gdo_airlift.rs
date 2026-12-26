@@ -1,4 +1,4 @@
-//! The Supply Chopper's airlift golden game (`factions/gdo/units/supply_chopper.md > Unit Transport`,
+//! The Supply Chopper's airlift golden game (`factions/gdo/units/skyhauler.md > Unit Transport`,
 //! `systems/mechanics/carrying.md > Landing carrier`): four Peacekeepers are sent onto a hovering Chopper, which lands
 //! where it is, takes them in and lifts off by itself; an Unload All aimed across the map flies it there, lands it and
 //! lets the four out round it, and it takes off again. Auto-targeting is off: nobody fights.

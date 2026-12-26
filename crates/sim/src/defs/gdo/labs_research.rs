@@ -65,7 +65,7 @@ pub(crate) const AUTOMATED_REARMING: TechDef = one_off(
     }],
 );
 
-/// `> Expanded Cargo Bay` (also `factions/gdo/units/supply_chopper.md > Cargo`): a vehicle still fills the hold.
+/// `> Expanded Cargo Bay` (also `factions/gdo/units/skyhauler.md > Cargo`): a vehicle still fills the hold.
 pub(crate) const EXPANDED_CARGO_BAY: TechDef = one_off(
     "Expanded Cargo Bay",
     &[Effect::Places {

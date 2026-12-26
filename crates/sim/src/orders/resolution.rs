@@ -35,8 +35,8 @@
 //! - **An own Airfield** in operation gives an aircraft that rearms at one (`crate::aircraft`) a Rebase to it
 //!   (`systems/mechanics/aircraft_landing.md > Assigned base`), whether or not it has room, which the gate judges
 //!   (`Reject::AirfieldFull`); its own Airfield a Return to Base.
-//! - **A Supply Chopper** (`crate::supply_run`; `factions/gdo/units/supply_chopper.md >
-//!   ObjectInterfaceState[SupplyChopper]`): a Supply Delivery Station gives Pick Up Supplies; an own Supply Tower in
+//! - **A Supply Chopper** (`crate::supply_run`; `factions/gdo/units/skyhauler.md >
+//!   ObjectInterfaceState[Skyhauler]`): a Supply Delivery Station gives Pick Up Supplies; an own Supply Tower in
 //!   operation Drop Off Supplies while it carries Supplies, Attach to Tower while it doesn't, but for a tower another
 //!   chopper is attached to, which takes none of them (the gate's `Reject::TowerTaken`): a Move to it, as for any other
 //!   friendly or neutral object. An own unit its hold takes, while it carries no Supplies and has the places free,
@@ -254,7 +254,7 @@ pub enum Rule {
     /// chopper attached: Drop Off Supplies while it carries Supplies, Attach to Tower while it doesn't.
     SupplyRun,
     /// An own unit that a carrier taking the Load input (`carry::loads_by_order`: the Supply Chopper), with no Supplies
-    /// aboard and the places free, takes in: Load (`factions/gdo/units/supply_chopper.md > Unit Transport`).
+    /// aboard and the places free, takes in: Load (`factions/gdo/units/skyhauler.md > Unit Transport`).
     Load,
     /// An enemy the unit can attack, its type taking Attack orders: Attack.
     Attack,

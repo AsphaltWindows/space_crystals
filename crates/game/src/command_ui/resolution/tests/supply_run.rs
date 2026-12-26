@@ -1,4 +1,4 @@
-//! The supply run's clicks (`factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`,
+//! The supply run's clicks (`factions/gdo/units/skyhauler.md > ObjectInterfaceState[Skyhauler]`,
 //! `factions/gdo/economy.md > SupplyTower > AwaitingTarget[ScheduleDeliveries] resolution`): a Supply Chopper's
 //! right-click, the sim's rule (`sc_sim::orders::resolution::Rule::SupplyRun`), and its R, S and D's targets; a Supply
 //! Tower's S's, a station under the GatherResources pointer.
@@ -30,7 +30,7 @@ fn chopper(carrying: bool, tower: Option<u32>) -> UnitCapabilities {
     UnitCapabilities::of(id(1), ObjectKind::SupplyChopper, &modes)
 }
 
-/// The chopper's right-click (`factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`): on a
+/// The chopper's right-click (`factions/gdo/units/skyhauler.md > ObjectInterfaceState[Skyhauler]`): on a
 /// station a Pick Up Supplies; on an own Supply Tower a Drop Off Supplies while it carries Supplies, else an Attach to
 /// Tower, but a Move to a Tower another chopper is attached to, and to its own Tower its Drop Off; the ground a Move.
 /// Their pointers: GatherResources, ReturnResources and Enter (placeholders, `PointerDisplay::of_order`). A Peacekeeper
@@ -81,9 +81,9 @@ fn a_choppers_right_click_picks_up_drops_off_or_attaches() {
     assert_eq!(preview(&[empty, peacekeeper], station()), D::Mixed);
 }
 
-/// The chopper's R takes a station (`factions/gdo/units/supply_chopper.md > AwaitingTarget[PickUpSupplies]
-/// resolution`), its S and D an own Supply Tower (`factions/gdo/units/supply_chopper.md >
-/// AwaitingTarget[DropOffSupplies] resolution`, `factions/gdo/units/supply_chopper.md > AwaitingTarget[AttachToTower]
+/// The chopper's R takes a station (`factions/gdo/units/skyhauler.md > AwaitingTarget[PickUpSupplies]
+/// resolution`), its S and D an own Supply Tower (`factions/gdo/units/skyhauler.md >
+/// AwaitingTarget[DropOffSupplies] resolution`, `factions/gdo/units/skyhauler.md > AwaitingTarget[AttachToTower]
 /// resolution`): anything else is an invalid target. Over a Tower another chopper is attached to, S and D show
 /// Inactive, the gate refusing the click (`Reject::TowerTaken`); over the chopper's own Tower, its Drop Off. The
 /// Tower's S takes a station, its pointer GatherResources (`systems/controls/hud.md > Resolution Rules >

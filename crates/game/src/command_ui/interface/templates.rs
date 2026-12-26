@@ -60,8 +60,8 @@ pub enum InterfaceTemplate {
     /// (`factions/syndicate/units/prism.md > Panel`), the Recruit's (`factions/cults/units/recruit.md > Recruit
     /// ObjectInterfaceState`), the Field Engineer's (`factions/gdo/units/field_engineer.md > Placeholder stats`), the
     /// operator's drone's, the Subterranean Transport's (`factions/syndicate/units/subterranean_transport.md >
-    /// Placeholder stats`), the Supply Chopper's (`factions/gdo/units/supply_chopper.md >
-    /// ObjectInterfaceState[SupplyChopper]`) and the Pilgrim's (`factions/cults/units/pilgrim.md > Carrying`). Its
+    /// Placeholder stats`), the Supply Chopper's (`factions/gdo/units/skyhauler.md >
+    /// ObjectInterfaceState[Skyhauler]`) and the Pilgrim's (`factions/cults/units/pilgrim.md > Carrying`). Its
     /// right-click is the sim's one rule, as every unit's (`crate::command_ui::resolution::unit_right_click`).
     Unit,
     /// The base of a structure's panel without menus of its own: an empty grid, its def's parts' commands beside

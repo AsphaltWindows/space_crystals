@@ -286,7 +286,7 @@ Portals > Portal Exits (energy doorway)`).
   shadow (`object_render/flight.rs`).
 - **The Supply Tower** (`supply_run.rs`; `sim/supply_run.rs`; `orders/supply_run.rs`; `economy/supply_run.rs`;
   `sim/gate/supply_run.rs`; `defs/supply_run.rs`; `factions/gdo/economy.md > SupplyTower`;
-  `factions/gdo/units/supply_chopper.md`): the Deployment Center constructs it behind a Radar Station (150 Space
+  `factions/gdo/units/skyhauler.md`): the Deployment Center constructs it behind a Radar Station (150 Space
   Crystals, 20 s). Placed, it comes with one Supply Chopper (`SupplyTowerDef::chopper`), down on it and attached,
   at no cost (`Sim::spawn_attached_chopper`); one a map or a debug spawn places comes alone (a placeholder). It trains
   more (100 Space Crystals, 10 s), out over its centre in the air, and has a rally point. **A spot** to land on: a

@@ -768,7 +768,7 @@ DefaultState
 
 == SupplyTower
 DefaultState
-  Q Train(SupplyChopper) [SCR] "Train Supply Chopper" Common -> Produce(Train(SupplyChopper), Train(SupplyChopper))
+  Q Train(SupplyChopper) [SCR] "Train Skyhauler" Common -> Produce(Train(SupplyChopper), Train(SupplyChopper))
   S ScheduleDeliveries [Sched.] "Schedule Deliveries" Disabled why=Refused(NoChopperAttached) -> Nothing
   X CancelProduction [Cancel] "Cancel Production" Disabled why=Refused(NothingQueued) -> Nothing
   C SetRallyPoint [Rally] "Set Rally Point" Common -> AwaitTarget(SetRallyPoint)

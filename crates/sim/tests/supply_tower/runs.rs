@@ -1,4 +1,4 @@
-//! A Supply Chopper's orders by hand (`factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`):
+//! A Supply Chopper's orders by hand (`factions/gdo/units/skyhauler.md > ObjectInterfaceState[Skyhauler]`):
 //! Pick Up Supplies, Drop Off Supplies and Attach to Tower, by the right-click and through the gate.
 
 use sc_sim::{ProductionCommand, Target};
@@ -47,7 +47,7 @@ fn trained(t: &mut TestSim, tower: u32) -> u32 {
 /// carrying supplies issues a DropOffSupplies command: it lands on its Tower, pays the 3 in, and lifts off at once, the
 /// Tower not its own any more (it lifts off immediately unless this is the chopper's attached tower). When not carrying
 /// supplies, it issues an AttachToTower command: attached as the order starts, it lands there again and stays.
-/// (`factions/gdo/units/supply_chopper.md`.)
+/// (`factions/gdo/units/skyhauler.md`.)
 #[test]
 fn a_pick_up_takes_all_a_station_holds_and_a_drop_off_pays_it_in() {
     let (mut t, tower, chopper) = field();

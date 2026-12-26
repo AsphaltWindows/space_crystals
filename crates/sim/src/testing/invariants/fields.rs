@@ -215,7 +215,7 @@ mod tests {
     }
 
     /// A Battery carried as a passenger gives no bonus: player 1's Battery (1) boards its Supply Chopper (2), which
-    /// takes a vehicle of any base (`factions/gdo/units/supply_chopper.md > Unit Transport`), and its damaged Lancer
+    /// takes a vehicle of any base (`factions/gdo/units/skyhauler.md > Unit Transport`), and its damaged Lancer
     /// (3) beside the Chopper then gains the regeneration alone; the field's bonus on it breaks N2.
     #[test]
     fn a_battery_carried_as_a_passenger_gives_no_bonus() {

@@ -491,7 +491,7 @@ fn the_rule_on_abilities_and_targets() {
         ..transport
     };
     assert_eq!(resolve(guard, Aim::Object(shut)), follow);
-    // A Supply Chopper (`factions/gdo/units/supply_chopper.md > ObjectInterfaceState[SupplyChopper]`): Pick
+    // A Supply Chopper (`factions/gdo/units/skyhauler.md > ObjectInterfaceState[Skyhauler]`): Pick
     // Up Supplies on a station, loaded or not; on an own Supply Tower in operation, Drop Off Supplies while it carries
     // Supplies and Attach to Tower while it doesn't, on a tower with no chopper attached or attached to it; a Move to a
     // tower another chopper is attached to, and to anything else. No other unit takes any of them.

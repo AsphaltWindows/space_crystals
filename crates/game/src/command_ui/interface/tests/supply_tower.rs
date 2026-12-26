@@ -1,6 +1,6 @@
 //! The Supply Tower's panel and the Supply Chopper's as plain data, read from a game (`factions/gdo/economy.md >
-//! SupplyTower > ObjectInterfaceState[SupplyTower]`, `factions/gdo/units/supply_chopper.md >
-//! ObjectInterfaceState[SupplyChopper]`): what the gate says greys them.
+//! SupplyTower > ObjectInterfaceState[SupplyTower]`, `factions/gdo/units/skyhauler.md >
+//! ObjectInterfaceState[Skyhauler]`): what the gate says greys them.
 
 use bevy::math::Vec2;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -84,7 +84,7 @@ fn the_supply_towers_s_schedules_deliveries_once_a_chopper_is_attached() {
     assert_eq!([q, s].map(|at| alone.get(at).unwrap().label()), ["SCR", "Sched."]);
     assert_eq!(
         [q, s].map(|at| alone.name(at)),
-        [Some("Train Supply Chopper".into()), Some("Schedule Deliveries".into())]
+        [Some("Train Skyhauler".into()), Some("Schedule Deliveries".into())]
     );
     assert_eq!(state(&alone, s), (Some(Disabled), Some(NO_CHOPPER_TEXT)));
     assert_eq!(press(&alone, s), SlotPress::Nothing, "greyed");
@@ -167,8 +167,8 @@ fn the_supply_choppers_panel_picks_up_drops_off_and_attaches() {
     assert_eq!(empty.get(slot(1, 0)), None, "no A alone");
 }
 
-/// With a Peacekeeper aboard, the Chopper's panel (`factions/gdo/units/supply_chopper.md >
-/// ObjectInterfaceState[SupplyChopper]`) swaps its kinds: F Unload All awaits a point and queues, and is greyed while
+/// With a Peacekeeper aboard, the Chopper's panel (`factions/gdo/units/skyhauler.md >
+/// ObjectInterfaceState[Skyhauler]`) swaps its kinds: F Unload All awaits a point and queues, and is greyed while
 /// no one is aboard (`Reject::NothingInside`); R, S and D are greyed (`Reject::CarriesUnits`) while someone is.
 #[test]
 fn a_loaded_chopper_unloads_at_a_point_and_greys_the_supply_commands() {
