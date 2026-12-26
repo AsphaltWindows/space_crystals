@@ -7,6 +7,13 @@
 
 **Common base frame** (user, 2026-12-16): the **Drone**, the **Observer** and the **Transporter** share **a common base frame** (one family of Colonists machines; factions/colonists/units/drone.md, observer.md, transporter.md). **The octahedron is that frame** (user, 2026-12-25): all three are built on the Drone's **octahedral base** (factions/colonists/units/drone.md > Look), each with its own fittings.
 
+**Lore** (user, 2026-12-25; lore, not its gameplay use): the **same frame repurposed for flight, stealth and detection**.
+
+**Look** (user, 2026-12-25, for the Art Director; **look only**):
+- The Drone's **octahedral frame**, **flying**.
+- **Antennas** for **detection** (its detector role: DetectionRadius).
+- A **cloaking field** (it is always invisible to enemies).
+
 ## Entity Type - Unit
 ## Faction - Colonists
 ## Produced at - Robo Portal
