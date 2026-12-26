@@ -10,7 +10,7 @@
 **Lore** (user, 2026-12-25; lore, not its gameplay use): the **same frame repurposed for flight, stealth and detection**.
 
 **Look** (user, 2026-12-25, for the Art Director; **look only**):
-- The Drone's **octahedral frame**, **flying**.
+- The Drone's **octahedral frame**, **flying**, **corner first** like the Drone (one corner of the octahedron is its nose; user, 2026-12-25).
 - **Antennas** for **detection** (its detector role: DetectionRadius).
 - A **cloaking field** (it is always invisible to enemies).
 
@@ -34,9 +34,9 @@ The Colonists' only air unit not produced at the Star Portal: the Robo Portal ca
 
 **Placeholder stats** (designer, 2026-12-03, user's standing permission; tune in the numbers pass):
 - **Upgrades per level** (designer placeholders, 2026-12-14): no weapon; +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Adaptive Spaceframes; factions/colonists/structures/structural_analyzer.md > Research).
-- Silhouette **32x32 su**; **SeparationRadius 40 su** (Silhouette side + 8 su, as other air units, Q0181); MaxHP **30** (user, 2026-12-25; was 40); MaxShields **10** (user, 2026-12-25; was 20); PointArmor 0, FullArmor 0; Groupable true; **BeaconCapacityCost 1**.
+- Silhouette **36x36 su, turned 45° to its facing: a corner points forward**, as the Drone's (user, 2026-12-25: "same as drone"; was 32x32; one corner of the octahedron is its nose; about 51 su across travelling straight: factions/colonists/units/drone.md > Silhouette); **SeparationRadius 44 su** (Silhouette side + 8 su, as other air units, Q0181; was 40); MaxHP **30** (user, 2026-12-25; was 40); MaxShields **10** (user, 2026-12-25; was 20); PointArmor 0, FullArmor 0; Groupable true; **BeaconCapacityCost 1** (user, 2026-12-25: kept).
 - **SightRange 7 grid units**, **DetectionRadius 7 grid units** (user, 2026-12-14; were 11 and 10); **10 and 10 with Wideband Sensors** (Relay Array one-off, user 2026-12-14).
-- UnitBaseAttributes[HoverCraft]: ForwardAcceleration **0.5 su/frame²**; OmniDirectionalAcceleration **0.2 su/frame²**; DragRatio **0.1 per frame** (top speed 7 su/frame: unhurried, slower than the combat aircraft); TurnRate **15°/frame**.
+- UnitBaseAttributes[HoverCraft]: **the Drone's movement, flying** (user, 2026-12-25: "the same exact movement stats as the drone except flying"; factions/colonists/units/drone.md > UnitBaseAttributes): ForwardAcceleration **345.6 su/s²**; OmniDirectionalAcceleration **115.2 su/s²**; DragRatio **2.4 per second**; top speed **192 su/s**; TurnRate **720° per second** (were 0.5 and 0.2 su/frame², 0.1 per frame, 15°/frame at 16 fps: top speed 112 su/s, "unhurried, slower than the combat aircraft"). It flies (air domain), so terrain and ground units don't block it.
 - **Low-Latency Control** (Relay Array one-off, user 2026-12-14): +20% top speed and acceleration (factions/colonists/structures/relay_array.md > Research).
-- Cost: Robo Portal, **50 Space Crystals + 25 Essence** (types: user, 2026-12-25; amounts: designer's proposal, accepted by the user, 2026-12-25; provisional; was 75 Space Crystals), 320 frames (20 s); hotkey **W** (greyed "Requires a Relay Array" until one stands).
+- Cost: Robo Portal, **50 Space Crystals + 50 Essence** (user, 2026-12-25; briefly 50 + 25 Essence, the designer's proposal; was 75 Space Crystals), 320 frames (20 s); hotkey **W** (greyed "Requires a Relay Array" until one stands).
 - ObjectInterfaceState: BasicCombatUnitInterfaceState **without attack commands** (Q Move, E Hold Position, S Patrol, X Stop; no W Reverse, no A Attack); right-click: Move (Follow on a unit, as any unarmed unit).

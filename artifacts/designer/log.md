@@ -3570,3 +3570,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-26T01:15Z — Transporter lore/look: local (same map) unit relocation; octahedral frame with energy generator around it (user) (1144).
 - 2026-12-26T01:30Z — Drone 30+10, sight 6; Observer 30+10; Transporter 50+10 (user) (1145).
 - 2026-12-26T01:50Z — Drone handling per second (kept), corner-first diamond Silhouette (octahedron corner = nose), cost/time/beacon kept (1146).
+- 2026-12-26T02:05Z — Observer: Drone's movement (flying), Drone's shape (36 diamond), 50 SC + 50 Essence, beacon 1 (user) (1147).
