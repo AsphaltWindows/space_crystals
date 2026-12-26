@@ -96,7 +96,7 @@ The visual appearance of the player's cursor, communicating what action will occ
 | Mixed | Generic hybrid | Selected units will do different things on right-click (e.g. some attack, some follow). Visual TBD. |
 
 ### Mixed Right-Click Preview
-When a right-click would make different selected units do different things (e.g. Peacekeepers would attack and a Supply Chopper would follow), the pointer shows a **generic hybrid cursor** that signals mixed actions (user, 2026-11-23). When all selected units would do the same thing, the normal cursor for that action is shown. Visual design of the hybrid cursor: TBD (art).
+When a right-click would make different selected units do different things (e.g. Peacekeepers would attack and a Pelican would follow), the pointer shows a **generic hybrid cursor** that signals mixed actions (user, 2026-11-23). When all selected units would do the same thing, the normal cursor for that action is shown. Visual design of the hybrid cursor: TBD (art).
 
 ### Resolution Rules
 

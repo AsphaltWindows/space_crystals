@@ -17,7 +17,7 @@ Uses **Aircraft Landing and Rearming, Runway** archetype (systems/mechanics/airc
 - **Takeoff**: **any order** (a Move, a Drop, etc.) makes it **take off along the runway** toward its C end, as the Sparrow does, and then carry the order out. It is an air target during the run (as the Sparrow).
 - **Landing** (user, 2026-11-27): **right-click an own Airstrip** with the Pilgrim selected: it flies to **that** Airstrip and lands on its runway (lining up and touching down along it, toward C; about **2 s**, 32 frames, placeholder; an air target meanwhile). There is no general Land command: the player picks the Airstrip, since with several Airstrips it matters where it will be loaded and repaired. It **never lands anywhere else**. An Airstrip holds **one landed Pilgrim** at a time; a Pilgrim sent to an occupied runway circles over it until the runway is free (designer's reading).
 - **Landing while the Airstrip is producing** (user, 2026-11-27): it **lands at once**. Production carries on, but a finished aircraft **waits at 100%** until the Pilgrim leaves the runway, as when a building's exit is blocked (core/entities.md > Exit Doorway).
-- **Landed**: it is a **ground target** (as landed GDO aircraft and the landed Supply Chopper). **Recruits can repair it** while it is landed (user, 2026-11-27; factions/cults/units/recruit.md > Repair).
+- **Landed**: it is a **ground target** (as landed GDO aircraft and the landed Pelican). **Recruits can repair it** while it is landed (user, 2026-11-27; factions/cults/units/recruit.md > Repair).
 - **After a drop it doesn't come back by itself** (user, 2026-11-27): it circles where it is (as a glider's Stop) until given an order; the player may not want it to land while that Airstrip is busy producing.
 
 ## Carrying

@@ -1,6 +1,6 @@
 # Mechanic: Aircraft Landing and Rearming
 
-(Mechanics doc, 2026-11-28; Q0193. Defined independently of any unit; gathers rules previously written in the Airfield's, Airstrip's, Sparrow's, Dragonfly's, Specter's, Supply Chopper's and Pilgrim's docs; no rule changed in the move.)
+(Mechanics doc, 2026-11-28; Q0193. Defined independently of any unit; gathers rules previously written in the Airfield's, Airstrip's, Sparrow's, Dragonfly's, Specter's, Pelican's and Pilgrim's docs; no rule changed in the move.)
 
 Two parts: **how an aircraft lands and takes off** (three landing archetypes), and **how a limited-ammo aircraft gets rearmed** (two rearming archetypes). An aircraft's doc (and its base structure's doc) says which archetypes it uses, with parameters and exceptions.
 
@@ -51,4 +51,4 @@ For aircraft with **limited ammo**: once out, they must go to a base to rearm. *
 - **After its attack**: if the target is destroyed, it goes on to its next queued order; if the target survives, the Attack still stands, so it ignores later queued orders and goes home to rearm.
 
 ## Used by (index only)
-Vertical + Assigned base: Hornet, Dragonfly (GDO Airfield). Vertical + Network base: Specter (Syndicate tunnel air doors). Vertical, no rearming: Phantom (tunnel air doors). The Prism only leaves through an air door and never lands (factions/syndicate/units/prism.md). Runway: Sparrow (take-off only; never lands), Pilgrim (Cults Airstrip). Field landing: Supply Chopper.
+Vertical + Assigned base: Hornet, Dragonfly (GDO Airfield). Vertical + Network base: Specter (Syndicate tunnel air doors). Vertical, no rearming: Phantom (tunnel air doors). The Prism only leaves through an air door and never lands (factions/syndicate/units/prism.md). Runway: Sparrow (take-off only; never lands), Pilgrim (Cults Airstrip). Field landing: Pelican.

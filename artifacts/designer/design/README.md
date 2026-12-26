@@ -101,7 +101,7 @@ Index of the design docs. Paths are relative to this folder.
 | `factions/gdo/units/prospector.md` | Expansion vehicle; deploys into an Outpost |
 | `factions/gdo/units/hornet.md` | Air-to-ground hover chopper (Airfield) |
 | `factions/gdo/units/dragonfly.md` | Air-to-air glider fighter (Airfield, Propulsion Labs) |
-| `factions/gdo/units/supply_chopper.md` | Supply transport aircraft |
+| `factions/gdo/units/pelican.md` | Supply and unit transport aircraft (was the Supply Chopper) |
 | `factions/syndicate/overview.md` | Syndicate identity and resources (Space Crystals, Supplies, Tunnel Space); research rules (level lines need Tunnel tiers) |
 | `factions/syndicate/tunnels.md` | Tunnel Network (incl. losing Tunnels, neutral expansions), Tunnel (stats, sides, tiers), construction and upgrade rules, cost scaling |
 | `factions/syndicate/tunnel_menus.md` | Tunnel panel: DefaultState, Eject and Expand menus, expansion placement, expansions under construction |

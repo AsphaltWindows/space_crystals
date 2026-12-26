@@ -12,7 +12,7 @@
 - `prospector.md` — **Prospector**: Expansion vehicle; deploys into an Outpost
 - `hornet.md` — **Hornet**: Air-to-ground hover chopper (Airfield)
 - `dragonfly.md` — **Dragonfly**: Air-to-air glider fighter (Airfield, Propulsion Labs)
-- `supply_chopper.md` — **SupplyChopper**: Supply transport aircraft
+- `pelican.md` — **Pelican**: Supply and unit transport aircraft (was the Supply Chopper)
 
 ## Roster status
 (user, 2026-12-13) **The roster is complete for the time being.** A possible further unit is **pinned** for later, not designed:
