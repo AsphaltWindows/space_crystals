@@ -3584,3 +3584,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-26T05:20Z — Skyhauler cargo look: Prospector/Rig slung underneath (drawn, Drawn Size exemption), rest in cargo bay; Prospector UC 3 → 4 so only one slung (user) (1158).
 - 2026-12-26T05:40Z — Skyhauler boarding: lands on Prospector/Rig (Load flies to it; Enter: moves to a spot with room, hovers, vehicle drives under, lands — B + addition); others walk/drive into bay (user) (1159).
 - 2026-12-26T05:50Z — Skyhauler look: rear ramp; contractor-style colouring like Raptor/Twister (user) (1160).
+- 2026-12-26T06:00Z — Skyhauler ramp Drawn Size exemption (user); Skyhauler done, summary entry for Director and Art Director (1161).
