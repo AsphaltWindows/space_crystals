@@ -3559,3 +3559,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T23:20Z — Tunnel pairs general rule (user): two units abreast at Tier 2+ when widths ≤ 88 su (infantry, Bikes, mixed) (1133; extends 1132).
 - 2026-12-25T23:35Z — Colonists level lines (user): L1 100 SC; L2 +100 building's resource (Essence at Fusion Core, Alloys at Exophysics/Structural Analyzer); L3 +100 Flux (1134). One-offs still placeholder.
 - 2026-12-25T23:55Z — Colonists one-off research costs set one by one (user) (1135).
+- 2026-12-26T00:05Z — Refineries convert 8 output/s (user; Flux Reactor 8 Flux/s from 4+4, option A); Field Catalysts → 10/s (1136).

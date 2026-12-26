@@ -33,7 +33,7 @@
 Order of work (placeholder passes done, 0366/0367): finish Cults units → Colonists units → techs → detection → numbers review.
 
 ## Loose Ends
-- **Colonists resource costs (2026-12-25; 1122–1128)**: buildings and units now have resource types and amounts (most provisional; Egress 75 / Robo 250 / Bio 100 settled; portal upgrades 100 Alloys / 100 Essence; Demolisher 100 SC + 150 Alloys). Research costs done (1134 level lines; 1135 one-offs). Still open: refinery conversion **speeds** and storages, defences (Plasma Turret, Skysling) resource types, research times (placeholders).
+- **Colonists resource costs (2026-12-25; 1122–1128)**: buildings and units now have resource types and amounts (most provisional; Egress 75 / Robo 250 / Bio 100 settled; portal upgrades 100 Alloys / 100 Essence; Demolisher 100 SC + 150 Alloys). Research costs done (1134 level lines; 1135 one-offs). Still open: refinery storages (rate 8/s set, 1136), defences (Plasma Turret, Skysling) resource types, research times (placeholders).
 - **Prism pass idea** (user, 2026-12-24, tentative): Precision Collimators might also raise an armed Prism's attack range 6 → 7 ("really more of a prism thing"); raise when doing the Prism.
 - **Re-evaluate all upgrade bonuses at the end** (user, 2026-12-24): every per-level research bonus set during the numbers passes is provisional; review them together once all units are done.
 - **Tracked turning**: law F adopted (1010): spin = k·2v/L·(1−(L/TW)/3), k 3 default per vehicle. Open: tread-speed cap (not included); each vehicle's tread width (TW = width − tread width). Laser Battery 128×80 (1008), PA 1 (1009); HP 220 placeholder.

@@ -15,7 +15,7 @@ A computing facility that models the physics of this planet's surface — gravit
 **Antimatter Generators** (named by the user, 2026-12-14; 3 levels) — antimatter weapon upgrades: improve antimatter weapons (Slinger (Missile), Skysling; the **Warden's** torpedoes, user, 2026-12-06; its missiles were removed 2026-12-22). Costs (user, 2026-12-25): Level 1 **100 Space Crystals**, Level 2 **100 Space Crystals + 100 Alloys**, Level 3 **100 Space Crystals + 100 Alloys + 100 Flux**; times: placeholders (factions/colonists/structures/README.md > Upgrade Layout).
 
 ### Field Catalysts
-(user, 2026-12-14; named by the user) A **one-off** economic upgrade: the **Alloy Furnace, Essence Refinery and Flux Reactor convert faster** (factions/colonists/economy.md > Refining). Placeholder (designer): **+25% conversion speed** (base rates still TBD).
+(user, 2026-12-14; named by the user) A **one-off** economic upgrade: the **Alloy Furnace, Essence Refinery and Flux Reactor convert faster** (factions/colonists/economy.md > Refining). Placeholder (designer): **+25% conversion speed** (base 8 per second for every refinery, user 2026-12-25, so 10 per second).
 - **Requires**: nothing (Colonists research has no building requirements; gated by resource costs: factions/colonists/structures/README.md > Upgrade Layout). Cost: **100 Space Crystals + 100 Alloys** (user, 2026-12-25; was the 150 Space Crystals placeholder); time: 960 frames (60 s), placeholder.
 
 **Placeholder stats** (designer, 2026-12-07, Q0230, user's standing permission; tune in the numbers pass):
