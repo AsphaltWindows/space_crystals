@@ -7,6 +7,8 @@ GDO supply transport air unit. An unarmed hovercraft that collects supplies from
 
 **Look** (user, 2026-12-26, for the Art Director; **look only**):
 - **Lifted by a combination of rotors and thrusters.** Thin rotor blades may overhang the 120 × 120 Silhouette by up to 8 su (core/art_direction.md > Drawn Size).
+- **A rear ramp** into the cargo bay (user, 2026-12-26): the infantry, Raptors and Twisters it carries inside walk or drive up it while it is landed (Unit Transport > How each passenger boards).
+- **Colouring like the contractor-built vehicles** (user, 2026-12-26), meaning the **Raptor** and the **Twister**, which private contractors build to licensed designs (factions/gdo/units/twister.md > Lore). It does not take the military-grade look of the Artillery Rig and Prospector. This fits its lore: bought by licensed deployments or rented from sanctioned logistics services. The palette itself is the Art Director's, with the user.
 - **Cargo shown by what it carries** (user, 2026-12-26):
   - **A Prospector or an Artillery Rig** is carried **underneath**, its **body shown** below the Skyhauler.
   - **Everything else is inside a cargo bay**, out of sight: infantry, the Raptor, the Twister and Supplies.
