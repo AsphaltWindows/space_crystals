@@ -20,5 +20,5 @@ A tall, lighthouse-like communications structure that provides navigation guidan
 
 **Placeholder stats** (designer, 2026-12-07, Q0230, user's standing permission; tune in the numbers pass):
 - Size **2x2**; SymmetryType AAAA; MaxHP **300**; MaxShields **50**; PointArmor **1**, FullArmor **4** (Building armor rule, n = 1 × 4 squares); SightRange **6 grid units**; Groupable true.
-- Warp In: **150 Space Crystals, 640 frames (40 s)** (factions/colonists/economy.md > Warp In > Constructs List). Space Crystals only for now: whether tech buildings cost refined resources (Alloys, Essence, Flux), as the Tech Model intends, is decided in the numbers pass (user, 2026-12-07).
+- Warp In: **100 Space Crystals + 50 Alloys + 50 Flux** (provisional; was 150 Space Crystals), **640 frames (40 s)** (factions/colonists/economy.md > Warp In > Constructs List; refined resources, as the Tech Model intends: user, 2026-12-25, 1122/1124).
 - ObjectInterfaceState (designer reading, 2026-12-14): **Q: Charge Accelerators**, **W: Hangar Fabricators** (gone while queued and once complete), **X: Cancel Upgrade**; research queue **5** (placeholder).

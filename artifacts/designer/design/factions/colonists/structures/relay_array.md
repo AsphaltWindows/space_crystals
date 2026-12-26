@@ -23,5 +23,5 @@ A surface-to-surface communications facility. Carries control signals and data b
 
 **Placeholder stats** (designer, 2026-12-07, Q0230, user's standing permission; tune in the numbers pass):
 - Size **2x2**; SymmetryType AAAA; MaxHP **300**; MaxShields **50**; PointArmor **1**, FullArmor **4** (Building armor rule, n = 1 × 4 squares); SightRange **6 grid units**; Groupable true.
-- Warp In: **125 Space Crystals, 480 frames (30 s)** (factions/colonists/economy.md > Warp In > Constructs List). Space Crystals only for now: whether tech buildings cost refined resources (Alloys, Essence, Flux), as the Tech Model intends, is decided in the numbers pass (user, 2026-12-07).
+- Warp In: **75 Space Crystals + 50 Essence** (provisional; was 125 Space Crystals), **480 frames (30 s)** (factions/colonists/economy.md > Warp In > Constructs List; refined resources, as the Tech Model intends: user, 2026-12-25, 1122/1124).
 - ObjectInterfaceState (designer reading, 2026-12-14): **Q: Low-Latency Control**, **W: Wideband Sensors** (gone once queued and once complete: core/tech_and_research.md > Research buttons), **X: Cancel Upgrade**; research queue **5** (placeholder).

@@ -6,6 +6,7 @@
   - `factions/colonists/economy.md > Warp In > Constructs List` (table; Resource types paragraph)
   - `factions/colonists/structures/README.md > Portal Upgrade Line` (Costs; old placeholders marked superseded)
   - `factions/colonists/structures/heavy_portal.md`, `star_portal.md` (upgrade cost lines)
+  - Warp In lines in `factions/colonists/structures/{exophysics_engine,fusion_core,relay_array,navigation_spire,psionic_amplifier,structural_analyzer}.md` (updated later, 2026-12-25: they still read the old Space Crystals placeholders)
 
 ## What changed and why
 The user set the amounts for the resource types of 1122. Three changes to it:
