@@ -5,7 +5,7 @@
 (user, 2026-12-03) The Colonists' **transport**, which works differently from the other factions' carriers: a **hovering aircraft** with **no cargo capacity**. Instead it has **energy** and a **Transport** ability that **teleports one of the player's units, from anywhere on the map, to itself**, one unit at a time. The energy cost grows with the unit's size in Beacon Capacity.
 
 
-**Common base frame** (user, 2026-12-16): the **Drone**, the **Observer** and the **Transporter** share **a common base frame** (one family of Colonists machines; factions/colonists/units/drone.md, observer.md, transporter.md).
+**Common base frame** (user, 2026-12-16): the **Drone**, the **Observer** and the **Transporter** share **a common base frame** (one family of Colonists machines; factions/colonists/units/drone.md, observer.md, transporter.md). **The octahedron is that frame** (user, 2026-12-25): all three are built on the Drone's **octahedral base** (factions/colonists/units/drone.md > Look), each with its own fittings.
 
 ## Entity Type - Unit
 ## Faction - Colonists

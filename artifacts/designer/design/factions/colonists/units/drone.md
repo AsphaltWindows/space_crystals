@@ -2,7 +2,7 @@
 
 The Colonists' worker unit. Gathers Space Crystals and deploys into Beacons (see Beacon Deployment above). Unarmed.
 
-**Common base frame** (user, 2026-12-16): the **Drone**, the **Observer** and the **Transporter** share **a common base frame** (one family of Colonists machines; factions/colonists/units/drone.md, observer.md, transporter.md).
+**Common base frame** (user, 2026-12-16): the **Drone**, the **Observer** and the **Transporter** share **a common base frame** (one family of Colonists machines; factions/colonists/units/drone.md, observer.md, transporter.md). **The octahedron is that frame** (user, 2026-12-25): all three are built on the Drone's **octahedral base** (factions/colonists/units/drone.md > Look), each with its own fittings.
 
 **Lore** (user, 2026-12-25; lore, not its gameplay use): the **primary automated economic unit** the Colonists send to planets to **establish crystal collection and processing bases**.
 
