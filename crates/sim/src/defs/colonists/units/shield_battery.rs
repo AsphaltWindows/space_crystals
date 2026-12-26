@@ -1,14 +1,15 @@
 //! The Shield Battery — `factions/colonists/units/shield_battery.md`: the Heavy Portal's unarmed tracked support vehicle
 //! ([`RECIPE`]), whose energy feeds two targeted unit casts, Overcharge (`crate::overcharge`) and the Stasis Shield
-//! (`crate::stasis`), round which a passive aura, the Regeneration Field, speeds its owner's Shields
-//! (`crate::regeneration_aura`).
+//! (`crate::stasis`), made from its turning cabin (`crate::cast_source`), round which a passive aura, the Regeneration
+//! Field, speeds its owner's Shields (`crate::regeneration_aura`).
 
 use crate::defs::structures::Recipe;
 use crate::defs::units::{DEFAULT_SPIN_FACTOR, MovementAttrs, UnitBase, UnitDef};
 use crate::defs::{
     Armor, ArmorUpgrade, CastCost, CastTargets, Category, Footprint, ObjectDef, ObjectKind, OnUnitDef, OnUnitEffect,
-    PoolDef, PoolStart, Refill, RegenAuraDef, ResearchLine, SpellDef, TargetDomain, Tech,
+    PoolDef, PoolStart, Refill, RegenAuraDef, ResearchLine, SpellDef, TargetDomain, Tech, TurretAttrs,
 };
+use crate::math::{PI, TAU};
 use crate::player::Faction;
 use crate::units::{per_sec, per_sec2, secs};
 
@@ -48,7 +49,11 @@ pub(crate) const SHIELD_BATTERY: ObjectDef = ObjectDef {
             reverse_max_speed: per_sec(160.0),
         },
         rugged_terrain_defense_bonus: None,
-        turret: None,
+        // `> TurretAttributes - The cabin`: no weapon, so the cast source of its casts (`crate::cast_source`).
+        turret: Some(TurretAttrs {
+            turn_angle: TAU,
+            turn_rate: per_sec(PI),
+        }),
         attack: None,
         beacon_capacity_cost: Some(3),
         spells: &[
@@ -118,7 +123,8 @@ mod tests {
     use super::*;
 
     /// The placeholder stats: a TrackedVehicle, 64x48, 200 HP and 150 Shields, armour 2/2, sight 8, Beacon Capacity 3,
-    /// no attack; its energy; its two spells, its Regeneration Field and its recipe.
+    /// no attack; its cabin, a full turn at 180° a second, from which it casts; its energy; its two spells, its
+    /// Regeneration Field and its recipe.
     #[test]
     fn the_shield_battery_follows_the_design() {
         let def = ObjectKind::ShieldBattery.def();
@@ -136,6 +142,11 @@ mod tests {
         assert!((unit.movement.max_speed() - 5.0).abs() < 1e-4);
         let spin = unit.movement.spin_rate().expect("a tracked spin").to_degrees() * 32.0;
         assert!((spin - 191.0).abs() < 0.5, "about 191° a second: {spin}");
+        let cabin = crate::cast_source::attrs_of(ObjectKind::ShieldBattery).expect("its cabin casts");
+        assert_eq!((Some(cabin), def.cast_arc), (unit.turret, TAU));
+        assert!(crate::combat::turret::full_turn(&cabin));
+        let rate = cabin.turn_rate.to_degrees() * 32.0;
+        assert!((rate - 180.0).abs() < 1e-3, "180° a second: {rate}");
         assert_eq!(def.energy.unwrap().max, 200.0);
         assert_eq!(unit.spells.len(), 2, "Overcharge and the Stasis Shield");
         assert_eq!(

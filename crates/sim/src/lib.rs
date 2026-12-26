@@ -19,6 +19,7 @@ pub mod augmentation;
 pub mod blight;
 pub mod buffs;
 pub mod carry;
+pub mod cast_source;
 pub mod combat;
 pub mod command;
 pub mod construction;

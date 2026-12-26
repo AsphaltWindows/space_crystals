@@ -113,12 +113,16 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   destruction); its energy; Overcharge on an own unit for 50 energy, +50 Shields for 20 s, and from out of range an
   order that drives into range; the Regeneration Field adding its bonus to the Shields' regeneration of its owner's
   ground units and buildings round it, passive, spending no energy; a Stasis Shield holding an enemy unit 8 s, refused
-  on a building and on a unit in stasis) and the golden `colonists_shield_battery` (Overcharge on a Lancer under fire,
-  the field passive throughout, then a Stasis Shield on an enemy). The client's are the Heavy Portal's panel (its W
-  greyed with one of the two buildings, live with both, greyed for want of Space Crystals, its hint giving what it
-  charges and what the bank lacks) in `tests/commands/portals.rs`, the Shield Battery's panel (R and F awaiting a unit
-  target, D empty) in `command_ui/interface/tests/colonists.rs`, and the two refusal texts in `command_ui/feedback.rs`'s
-  tests. The stat block is `defs/colonists/units/shield_battery.rs`'s unit test.
+  on a building and on a unit in stasis; `shield_battery/cabin.rs`: its cabin, which turns at 180° a second to face
+  the target before a cast goes off, once its line crosses the target's shape, the Battery driving on and paying the
+  energy at the cast, an out-of-range cast driving in and waiting for it, the field whichever way it faces, and the
+  Transporter's and the Prayer-mobile's casts still at once) and the golden `colonists_shield_battery` (Overcharge
+  on a Lancer under fire, the field passive throughout, then a Stasis Shield on an enemy). The client's are the Heavy
+  Portal's panel (its W greyed with one of the two buildings, live with both, greyed for want of Space Crystals, its
+  hint giving what it charges and what the bank lacks) in `tests/commands/portals.rs`, the Shield Battery's panel (R
+  and F awaiting a unit target, D empty) in `command_ui/interface/tests/colonists.rs`, the two refusal texts in
+  `command_ui/feedback.rs`'s tests, and its cabin drawn turning on its hull in `tests/client/visuals/kinds.rs`. The
+  stat block is `defs/colonists/units/shield_battery.rs`'s unit test.
 - **The Observer's tests** are `crates/sim/tests/observer.rs` (in `sim_gdo_colonists`: W refused without a Relay Array
   and trained with one, for 50 Space Crystals and 50 Essence, charged as 100 Space Crystals, over 20 s; it flies to the
   rally point; an enemy cannot target it; it reveals a hidden enemy mine within 10 grid units and loses it on leaving).

@@ -770,7 +770,19 @@ ticks spent in it. Hashed and serialized like all state.
   the one rule of the targeted unit and direction casts: a cast given without Shift is made at once, the caster's orders
   kept, when it is aimed within the caster's CastArc (`ObjectDef::cast_arc`, a full turn but the Prayer-mobile's 90°;
   `cast_on::within_cast_arc`), its target is within range (a direction cast has none), and the caster isn't on a cast
-  order (`CastOn` or `CastToward`); else it becomes the caster's order.
+  order (`CastOn` or `CastToward`); else it becomes the caster's order. **A cast source with a turn rate**
+  (`crate::cast_source`, whose module docs are the rules as built; the Shield Battery's cabin): a unit type with
+  TurretAttributes and no attack casts its targeted unit casts from that turret, `Object::cast_source` (`CastSource`:
+  its facing on the hull's and its `pending` cast, a capability hashed under tag 54 and saved only while set).
+  `Sim::step_cast_sources`, right after phase 5a and before `Sim::step_casts`, turns it toward its pending cast's
+  target, else its current `CastOn` order's, at its TurnRate (`combat::turret::turn`), and casts when the line
+  ahead of it meets the target's Silhouette or footprint (`cast_source::faces`, the line of fire's test); the cast
+  range keeps its own measure. A cast made at once (`Sim::cast_at_once`) goes off at the press when the source faces the
+  target, else waits as its pending cast, the caster's orders kept, and is dropped with `SimEvent::OrderDropped` once it
+  may not be made or its target is out of range; a `CastOn` order in range stands in `Behaviour::Plain` until the source
+  faces its target. The energy is paid when the cast goes off. Every other caster aims at once. The client draws it as a
+  unit's turret (`combat::turret_facing` gives the source's facing). Tests: `cast_source/tests.rs`,
+  `tests/shield_battery/cabin.rs`.
 - **The Transport** (`crate::transport`; `sim/transport.rs`; `factions/colonists/units/transporter.md > Transport`):
   `OnUnitEffect::Transport`, its delay `OnUnitDef::time` (ticks; `Ruleset::check` refuses 0). The effect's own targets
   (`transport::takes`, in `Sim::may_cast_on`: not the caster, not a unit in a delay or a vehicle deploy; Stasis's

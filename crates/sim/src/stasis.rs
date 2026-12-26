@@ -126,8 +126,15 @@ pub(crate) fn pause(o: &mut Object) {
 /// in order for their `SimEvent::OrderDropped`s; its move stops and its attack disengages, its idle engagement
 /// forgotten, so that it is idle when the stasis ends. A channel (a Shroud) ends with its order, its cloud lingering
 /// (`crate::shroud`). A vehicle deploy under way (`Orders::deploying`) is a process, not an order to drop: it is kept,
-/// and goes on after the stasis.
+/// and goes on after the stasis. A cast that waits for its cast source is dropped first (`crate::cast_source`).
 pub(crate) fn drops_orders(o: &mut Object) -> Vec<OrderKind> {
+    let mut dropped = Vec::new();
+    if let Some(cast) = o.cast_source.as_mut().and_then(|source| source.pending.take()) {
+        dropped.push(OrderKind::CastOn {
+            spell: cast.spell,
+            target: cast.target,
+        });
+    }
     if let Some(attack) = &mut o.attack {
         attack.engage(None);
         // The sequence under way is abandoned too (`systems/mechanics/stasis.md > Rules`, Frozen in time), with or
@@ -146,9 +153,8 @@ pub(crate) fn drops_orders(o: &mut Object) -> Vec<OrderKind> {
         }
     }
     let Some(orders) = o.orders.as_mut() else {
-        return Vec::new();
+        return dropped;
     };
-    let mut dropped = Vec::new();
     if !orders.deploying() {
         dropped.extend(orders.current.take().map(|active| active.order.kind));
         if let Some(mover) = &mut o.mover {

@@ -156,7 +156,8 @@ these.
   `PopUp::height`, and shrinking as it retracts. A neutral one, down for good, shows to everyone as its outline in the
   neutral colour, and so does its record (`MeshKey::of_record`, `popup::remembered_lowered`), blended as an underground
   structure's record is (`object_render/remembered.rs`). **A unit with a turret** carries the same `TurretBarrel` on its
-  body, with no head, turned to its turret's facing (`sc_sim::combat::turret_facing`); the sim keeps no turret facing of
+  body, with no head, turned to its turret's facing (`sc_sim::combat::turret_facing`; the Shield Battery's cabin, its
+  cast source, `sc_sim::cast_source::facing`); the sim keeps no turret facing of
   the tick before, so the barrel's `TurretTrack` remembers the last two ticks it saw and interpolates between them, and
   on a round body, which turns with the unit, the barrel turns by the turret's facing less the body's.
   **An always-invisible unit** (`ObjectDef::always_invisible`: the Observer, the Mine), or a refracting one

@@ -185,7 +185,9 @@ impl Sim {
         // empty stock end: as the launches, before 5b.
         self.step_lays(first_new);
         // The queued Mirages 5a started and the targeted unit casts it brought to their cast cast, or are dropped
-        // (`sim/cast_on.rs`, `orders::mirage`, `orders::cast_on`): as the launches, before 5b.
+        // (`sim/cast_on.rs`, `orders::mirage`, `orders::cast_on`): as the launches, before 5b. The cast sources with a
+        // turn rate turn first, and the casts that waited for them go off (`crate::cast_source`).
+        self.step_cast_sources(first_new);
         self.step_casts(first_new);
         // The throws 5a brought to their throw throw, or are dropped (`sim/throws.rs`, `orders::throw_grenade`).
         self.step_throws(first_new);

@@ -148,8 +148,8 @@ fn r_is_greyed_while_disabled() {
     assert_eq!(panel_of(&t, &two).get(r()).and_then(|shown| shown.why), None);
 }
 
-/// Held in stasis by player 1's Shield Battery (its energy full by tick 2200), the Shadebringer's R is greyed `Cannot
-/// act in stasis`.
+/// Held in stasis by player 1's Shield Battery (its 100 energy by tick 2185, its cabin turning to it), the
+/// Shadebringer's R is greyed `Cannot act in stasis`.
 #[test]
 fn r_is_greyed_in_stasis() {
     let mut t = field();
@@ -157,7 +157,7 @@ fn r_is_greyed_in_stasis() {
         spell: OnUnitEffect::Stasis,
         target: id(1),
     };
-    t.ability_at(2201, P1, &[id(4)], shield).run_until(2201);
+    t.ability_at(2185, P1, &[id(4)], shield).run_until(2201);
     assert!(t.sim().object(id(1)).is_some_and(sc_sim::stasis::holds), "in stasis");
     let why = shadebringers_d(&t).expect("greyed");
     assert_eq!(why, WhyUnavailable::Refused(Reject::InStasis));

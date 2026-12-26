@@ -8,9 +8,9 @@ use sc_sim::{Ability, Faction, SpawnAt, TilePos};
 
 use super::*;
 
-/// Player 1's Shield Battery (4), with its 100 energy at tick 2200, holds player 2's Grenadier (2) at the point in
-/// stasis in tick 2201; the burst of a grenade thrown at the point in tick 2202 spares it, and slows player 2's Guard
-/// (3) beside it, 1 su off it.
+/// Player 1's Shield Battery (4), north of the point, with its 100 energy by tick 2185, holds player 2's Grenadier (2)
+/// at the point in stasis by tick 2201, its cabin turned to it; the burst of a grenade thrown at the point in tick 2202
+/// spares it, and slows player 2's Guard (3) beside it, 1 su off it.
 #[test]
 fn a_unit_in_stasis_is_spared() {
     let (grenadier, guard) = (ObjectId(2), ObjectId(3));
@@ -27,7 +27,7 @@ fn a_unit_in_stasis_is_spared() {
             target: grenadier,
         },
     };
-    t.at(2201, P1, stasis).at(2202, P1, throw(&[THROWER], AT));
+    t.at(2185, P1, stasis).at(2202, P1, throw(&[THROWER], AT));
     t.run_until(2201);
     assert!(
         sc_sim::stasis::holds(t.sim().object(grenadier).expect("alive")),

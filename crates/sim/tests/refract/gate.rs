@@ -41,17 +41,17 @@ fn refused_while_cooling_down_then_allowed_960_frames_from_the_cast() {
     assert_eq!(starts(&t), [(2, UNIT), (2 + COOLDOWN, UNIT)]);
 }
 
-/// Player 1's bike refracts in tick 1095; player 1's Shield Battery, with its 100 energy at tick 1100, holds it in
-/// stasis from tick 2201 for the Stasis Shield's time `s`: its Refract and its cooldown stand still meanwhile, so the
-/// Refract ends `s` ticks later than it would have (tick 2374), and the cast is allowed again `s` ticks later than 960
-/// frames from the cast.
+/// Player 1's bike refracts in tick 1095; player 1's Shield Battery west of it, its cabin facing it, with its 100
+/// energy at tick 1100, holds it in stasis from tick 2201 for the Stasis Shield's time `s`: its Refract and its
+/// cooldown stand still meanwhile, so the Refract ends `s` ticks later than it would have (tick 2374), and the cast is
+/// allowed again `s` ticks later than 960 frames from the cast.
 #[test]
 fn stasis_pauses_its_time_and_its_cooldown() {
     let battery = ObjectId(2);
     let mut t = game(
         &[
             (BIKE, P1, AT),
-            (ObjectKind::ShieldBattery, P1, AT - Vec2::new(0.0, 150.0)),
+            (ObjectKind::ShieldBattery, P1, AT - Vec2::new(150.0, 0.0)),
         ],
         true,
         false,

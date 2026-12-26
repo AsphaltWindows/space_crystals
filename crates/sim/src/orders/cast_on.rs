@@ -11,6 +11,9 @@
 //!   `sim/cast_on.rs`) ends it and casts, if the caster has the energy and the target is still one the cast takes,
 //!   within range, else drops it with a `SimEvent::OrderDropped`, the refusal feedback. Its queued orders go on from
 //!   the next tick. The order outlives its target (`Order::outlives_target`), so that it is judged at its turn.
+//! - **A cast source with a turn rate** (`crate::cast_source`): the order stands in the plain state until the source
+//!   faces its target, which it turns toward from the order's start ([`target`]); a target that leaves the range
+//!   meanwhile is closed in on again.
 
 use super::state::{Approach, Behaviour};
 use super::steps::{OrderGate, Run, Steps};
@@ -61,7 +64,14 @@ impl Steps for kinds::CastOn {
                 }
                 false
             }
-            Behaviour::Plain => false,
+            // Only a cast that waits for its cast source stands here past the step after 5a (module docs).
+            Behaviour::Plain => {
+                let mut approach = Approach::default();
+                if !approach_done(cx.unit, spell, target, &mut approach, cx.world) {
+                    *state = Behaviour::Approach(approach);
+                }
+                false
+            }
             _ => true,
         }
     }
@@ -93,6 +103,15 @@ fn approach_done(unit: &mut Unit, spell: OnUnitEffect, target: ObjectId, state: 
     unit.mover.go_to(goal, None, world.tick);
     state.moving = true;
     false
+}
+
+/// The target of `o`'s current order if it is a targeted unit cast, approaching or brought to its cast: what a cast
+/// source with a turn rate aims at (module docs).
+pub(crate) fn target(o: &Object) -> Option<ObjectId> {
+    match o.orders.as_ref()?.current.as_ref()?.order.kind {
+        OrderKind::CastOn { target, .. } => Some(target),
+        _ => None,
+    }
 }
 
 /// Whether `o`'s current order is a targeted unit cast that phase 5a has brought to its cast (module docs): its spell

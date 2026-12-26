@@ -42,7 +42,7 @@ fn turned(state: &mut TurretState, attrs: &crate::defs::TurretAttrs, facing: f32
 
 /// The same toward `shape`.
 fn turned_to(state: &mut TurretState, attrs: &crate::defs::TurretAttrs, facing: f32, shape: &Shape) -> f32 {
-    turn(state, attrs, degrees(facing), Vec2::ZERO, shape);
+    turn(&mut state.facing, attrs, degrees(facing), Vec2::ZERO, shape);
     state.facing.to_degrees()
 }
 

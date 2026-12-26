@@ -236,31 +236,35 @@ pub(crate) fn aim_facing(turret: Option<TurretState>, facing: f32) -> f32 {
     turret.map_or(facing, |turret| math::wrap_angle(facing + turret.facing))
 }
 
-/// The direction the turret of `object` faces, radians in `(-PI, PI]`, if its type has a turret ([`aim_facing`]): for
-/// the client's barrel.
+/// The direction the turret of `object` faces, radians in `(-PI, PI]`, if its type has a turret ([`aim_facing`]), or
+/// the cast source's, for a turret that is one (`crate::cast_source::facing`): for the client's barrel.
 pub fn turret_facing(object: &Object) -> Option<f32> {
     attrs_of(object.kind)?;
+    if crate::cast_source::attrs_of(object.kind).is_some() {
+        return Some(crate::cast_source::facing(object));
+    }
     let turret = object.attack.as_ref().and_then(|attack| attack.turret);
     Some(aim_facing(turret, object.facing))
 }
 
-/// `systems/controls/action_channels.md > TurretTurning`: one tick of the turret's turn toward `shape`, on a base at
-/// `from` facing `facing` ([`wanted`]: the nearest part of it within the arc), by at most its TurnRate, landing exactly
-/// on the direction once within it. A full turn's turret goes the shorter way round; any other stays within
-/// ±TurnAngle/2, so it turns the only way its arc allows, and toward a shape outside the arc it turns as far as the
-/// arc's edge.
-pub(super) fn turn(turret: &mut TurretState, attrs: &TurretAttrs, facing: f32, from: Vec2, shape: &Shape) {
+/// `systems/controls/action_channels.md > TurretTurning`: one tick of the turn of a turret facing `aim` relative to its
+/// base toward `shape`, on a base at `from` facing `facing` ([`wanted`]: the nearest part of it within the arc), by at
+/// most its TurnRate, landing exactly on the direction once within it. A full turn's turret goes the shorter way round;
+/// any other stays within ±TurnAngle/2, so it turns the only way its arc allows, and toward a shape outside the arc it
+/// turns as far as the arc's edge. A weapon's turret ([`TurretState::facing`]) and a cast source's
+/// (`crate::cast_source`).
+pub(crate) fn turn(aim: &mut f32, attrs: &TurretAttrs, facing: f32, from: Vec2, shape: &Shape) {
     let Some(wanted) = wanted(attrs, facing, from, shape) else {
         return;
     };
     if full_turn(attrs) {
-        math::turn_toward(&mut turret.facing, wanted, attrs.turn_rate);
+        math::turn_toward(aim, wanted, attrs.turn_rate);
         return;
     }
     let half = attrs.turn_angle / 2.0;
-    let (current, wanted) = (turret.facing.clamp(-half, half), wanted.clamp(-half, half));
+    let (current, wanted) = (aim.clamp(-half, half), wanted.clamp(-half, half));
     let turn = wanted - current;
-    turret.facing = if turn.abs() <= attrs.turn_rate {
+    *aim = if turn.abs() <= attrs.turn_rate {
         wanted
     } else {
         current + attrs.turn_rate.copysign(turn)
@@ -289,7 +293,13 @@ pub(super) fn step(state: &mut AttackState, attrs: &TurretAttrs, facing: f32, sh
             .map(|t| t.shape),
     };
     if let Some(aim) = aim {
-        turn(state.turret.get_or_insert_default(), attrs, facing, shooter.pos, &aim);
+        turn(
+            &mut state.turret.get_or_insert_default().facing,
+            attrs,
+            facing,
+            shooter.pos,
+            &aim,
+        );
     }
 }
 

@@ -9,7 +9,9 @@
 //! can aim within its CastArc ([`within_cast_arc`]), at a target within range (a direction cast has none), while what
 //! it is doing isn't a cast order, is made at once, its orders kept; else it is given as its order, which replaces its
 //! others and leaves it standing after the cast. A unit cast's order closes in to its range and doesn't turn: every
-//! caster of one has a full CastArc. **Placeholder (not in the design: no such caster with a narrower arc)**.
+//! caster of one has a full CastArc. **Placeholder (not in the design: no such caster with a narrower arc)**. A cast
+//! source with a turn rate turns to face the target first, the cast made at once waiting meanwhile, its caster's
+//! orders kept ([`Sim::cast_at_once`], [`Sim::step_cast_sources`]; `crate::cast_source`).
 //!
 //! The gate takes a cast on `target` from the first of the units, in id order, whose type has the cast
 //! (`UnitDef::spells`, `SpellDef::on_unit`), else [`Reject::LacksAbility`], not an illusion, else
@@ -43,9 +45,11 @@ use glam::Vec2;
 use super::Sim;
 use super::gate::{Checked, Reject};
 use crate::ability_cooldown;
+use crate::cast_source::{self, PendingCast};
 use crate::command::Ability;
 use crate::defs::{
     AbilityArea, AreaAbility, CastTargets, ObjectKind, OnSelfEffect, OnUnitDef, OnUnitEffect, SpellDef, SpellKey,
+    TurretAttrs,
 };
 use crate::energy;
 use crate::events::SimEvent;
@@ -233,13 +237,90 @@ impl Sim {
         Ok(())
     }
 
+    /// A cast of `spell` on `target` made at once by `caster`, its orders kept (`Sim::use_ability`; the gate took it:
+    /// within range, with the energy): it goes off now, unless the caster's cast source has a turn rate and doesn't
+    /// face the target yet; then it waits as the source's pending cast (`crate::cast_source`). Either way it replaces
+    /// a cast that waited.
+    pub(super) fn cast_at_once(&mut self, caster: ObjectId, spell: OnUnitEffect, target: ObjectId) {
+        let waits = self.source_faces(caster, target) == Some(false);
+        if let Some(o) = self.objects.get_mut(&caster)
+            && (waits || o.cast_source.is_some())
+        {
+            o.cast_source.get_or_insert_default().pending = waits.then_some(PendingCast { spell, target });
+        }
+        if !waits {
+            let _ = self.cast_on(caster, spell, target);
+        }
+    }
+
+    /// Whether the cast source with a turn rate of `caster` faces `target` now (`crate::cast_source::faces`), as the
+    /// last tick and this one's turn left them; `None` for a caster without one, or with `target` gone.
+    fn source_faces(&self, caster: ObjectId, target: ObjectId) -> Option<bool> {
+        let o = self.objects.get(&caster)?;
+        cast_source::attrs_of(o.kind)?;
+        let t = self.objects.get(&target)?;
+        let (from, to) = (Shape::on_map(o, &self.map), Shape::on_map(t, &self.map));
+        Some(cast_source::faces(&from, cast_source::facing(o), &to))
+    }
+
+    /// The step right after phase 5a, before the casts' ([`Self::step_casts`]): each caster whose cast source has a
+    /// turn rate and that can act turns it toward what it aims at (`crate::cast_source`), and its pending cast goes off
+    /// once the source faces its target. A pending cast that may not be made now, or whose target is out of range, is
+    /// dropped first, with a `SimEvent::OrderDropped`, the refusal feedback.
+    pub(super) fn step_cast_sources(&mut self, first_new: ObjectId) {
+        let casters: Vec<(ObjectId, TurretAttrs)> = (self.objects.range(..first_new))
+            .filter_map(|(&id, o)| {
+                let attrs = cast_source::attrs_of(o.kind)?;
+                crate::acts::can_act(o).then_some((id, attrs))
+            })
+            .collect();
+        for (id, attrs) in casters {
+            let mut pending = (self.objects.get(&id)).and_then(|o| o.cast_source?.pending);
+            if let Some(PendingCast { spell, target }) = pending
+                && (self.may_cast_on(id, spell, target, true).is_err() || !self.in_cast_range(id, spell, target))
+            {
+                if let Some(source) = self.objects.get_mut(&id).and_then(|o| o.cast_source.as_mut()) {
+                    source.pending = None;
+                }
+                let order = OrderKind::CastOn { spell, target };
+                self.events.push(SimEvent::OrderDropped { unit: id, order });
+                pending = None;
+            }
+            let Some(o) = self.objects.get(&id) else {
+                continue;
+            };
+            let aim = pending.map(|cast| cast.target).or_else(|| orders::cast_on::target(o));
+            let seen = |t: &&crate::object::Object| o.owner.is_some_and(|player| self.vision.sees(player, t));
+            let Some(shape) =
+                (aim.and_then(|t| self.objects.get(&t)).filter(seen)).map(|t| Shape::on_map(t, &self.map))
+            else {
+                continue;
+            };
+            let (facing, pos) = (o.facing, o.pos);
+            if let Some(o) = self.objects.get_mut(&id) {
+                let source = o.cast_source.get_or_insert_default();
+                crate::combat::turret::turn(&mut source.facing, &attrs, facing, pos, &shape);
+            }
+            if let Some(PendingCast { spell, target }) = pending
+                && self.source_faces(id, target) == Some(true)
+            {
+                if let Some(source) = self.objects.get_mut(&id).and_then(|o| o.cast_source.as_mut()) {
+                    source.pending = None;
+                }
+                // Judged above: it may be made now, within range.
+                let _ = self.cast_on(id, spell, target);
+            }
+        }
+    }
+
     /// The step right after phase 5a: each unit whose queued Mirage, cast on itself, anchor launch or teleport 5a
     /// started (`orders::mirage`, `orders::cast_self`, `orders::anchor`), or whose targeted unit or direction cast 5a
     /// brought to its cast (`orders::cast_on`, `orders::cast_toward`), ends that order and casts it, if it may now
-    /// (its cooldown and its energy judged here, by the cast's own check), or drops it with a `SimEvent::OrderDropped`,
-    /// the refusal feedback, nothing spent or started. Its queued orders go on from the next tick, but for those behind
-    /// a Stasis on itself that went off, which its stasis drops (`Sim::stasis`). A cast but Refract ends the unit's
-    /// Refract (`crate::refract`). One scan for them all.
+    /// (its cooldown and its energy judged here, by the cast's own check), but for a targeted unit cast that waits for
+    /// a cast source with a turn rate not facing its target yet ([`Self::step_cast_sources`]), which stands on, or
+    /// drops it with a `SimEvent::OrderDropped`, the refusal feedback, nothing spent or started. Its queued orders go
+    /// on from the next tick, but for those behind a Stasis on itself that went off, which its stasis drops
+    /// (`Sim::stasis`). A cast but Refract ends the unit's Refract (`crate::refract`). One scan for them all.
     pub(super) fn step_casts(&mut self, first_new: ObjectId) {
         let casting: Vec<(ObjectId, Casting)> = (self.objects.range(..first_new))
             .filter_map(|(&id, o)| {
@@ -256,6 +337,13 @@ impl Sim {
         for (id, cast) in casting {
             if let Casting::Mirage = cast {
                 self.step_mirage(id);
+                continue;
+            }
+            if let Casting::On(spell, target) = cast
+                && self.source_faces(id, target) == Some(false)
+                && self.may_cast_on(id, spell, target, true).is_ok()
+                && self.in_cast_range(id, spell, target)
+            {
                 continue;
             }
             if let Some(orders) = self.objects.get_mut(&id).and_then(|o| o.orders.as_mut()) {

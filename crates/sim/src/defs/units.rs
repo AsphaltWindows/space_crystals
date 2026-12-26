@@ -141,7 +141,8 @@ pub struct UnitDef {
     /// `systems/units.md > LightInfantry > RuggedTerrainDefenseBonus`: the fraction of damage taken off on Rugged
     /// tiles. Light infantry only.
     pub rugged_terrain_defense_bonus: Option<f32>,
-    /// `systems/units.md > TurretAttributes[UnitBase]`: `None` without a turret.
+    /// `systems/units.md > TurretAttributes[UnitBase]`: `None` without a turret. A unit with one and no attack casts
+    /// from it (`crate::cast_source`).
     pub turret: Option<TurretAttrs>,
     /// `systems/units.md > AttackAttributes`.
     pub attack: Option<AttackAttrs>,

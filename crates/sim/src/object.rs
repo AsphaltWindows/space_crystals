@@ -308,6 +308,11 @@ pub struct Object {
     /// in files and left out of them while `None`, and hashed only while set, under a tag of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub refract: Option<crate::units::Tick>,
+    /// Its cast source with a turn rate, from the first time it turns or a cast waits for it (`crate::cast_source`).
+    /// `None` for every other object. Optional in files and left out of them while `None`, and hashed only while set,
+    /// under a tag of its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cast_source: Option<crate::cast_source::CastSource>,
 }
 
 impl Object {
@@ -372,6 +377,7 @@ impl Object {
             anchor: None,
             grenade_thrown: false,
             refract: None,
+            cast_source: None,
         }
     }
 

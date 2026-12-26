@@ -1,6 +1,7 @@
 //! How each kind is drawn: a structure as placed with a tag, a Peacekeeper turning with its facing and a
 //! Guard's square axis-aligned with only its tick turning, the Colonists' kinds with their tags, the
-//! Peacekeepers' tags, upright and above the command indicators, and a Laser Turret's barrel turning to its target.
+//! Peacekeepers' tags, upright and above the command indicators, a Laser Turret's barrel turning to its target, and
+//! the Shield Battery's cabin turning on its hull.
 
 use space_crystals::command_ui::indicators::INDICATORS_Z;
 use space_crystals::coords::DrawLayer;
@@ -336,6 +337,89 @@ fn a_units_turret_barrel_turns_on_its_base() {
     assert!(
         !ticks.iter(app.world()).any(|t| t.0 == seeker),
         "its tick is on its body, which turns"
+    );
+}
+
+/// The Shield Battery's cabin, its cast source (`sc_sim::cast_source`), is drawn as a unit's turret is, its barrel
+/// turned to the cabin's facing, not the hull's: an Overcharge on its own Rifle Legionnaire 2 grid units behind it
+/// turns the cabin round toward the west while the hull goes on facing east, and once the cast has gone off the cabin
+/// stays there; its barrel points the cabin's way.
+#[test]
+fn the_shield_batterys_cabin_is_drawn_turning_on_its_hull() {
+    let mut app = headless_app(scenarios::empty(16, 12));
+    app.update();
+    let spawn = |kind, at| {
+        debug(DebugCommand::Spawn {
+            kind,
+            owner: Some(PlayerId(1)),
+            at: SpawnAt::Point(at),
+            orientation: Default::default(),
+        })
+    };
+    let pending = |app: &mut App, command| app.world_mut().resource_mut::<PendingCommands>().0.push(command);
+    pending(&mut app, spawn(ObjectKind::ShieldBattery, Vec2::new(320.0, 320.0)));
+    pending(&mut app, spawn(ObjectKind::RifleLegionnaire, Vec2::new(192.0, 320.0)));
+    app.update();
+    let find = |app: &App, kind| {
+        let sim = app.world().resource::<SimRes>();
+        sim.objects().find(|o| o.kind == kind).expect("spawned").id
+    };
+    let (battery, rifle) = (
+        find(&app, ObjectKind::ShieldBattery),
+        find(&app, ObjectKind::RifleLegionnaire),
+    );
+    let cast = Command::Ability {
+        units: vec![battery],
+        ability: sc_sim::Ability::CastOn {
+            spell: sc_sim::defs::OnUnitEffect::Overcharge,
+            target: rifle,
+        },
+    };
+    pending(
+        &mut app,
+        PlayerCommand {
+            player: PlayerId(1),
+            command: cast,
+        },
+    );
+    let cast_on = |app: &App| {
+        let sim = app.world().resource::<SimRes>();
+        sim.object(rifle).and_then(|o| o.max_shields()) > Some(15.0)
+    };
+    for _ in 0..80 {
+        if cast_on(&app) {
+            break;
+        }
+        app.update();
+    }
+    assert!(cast_on(&app), "the Overcharge went off");
+    app.update();
+    app.update();
+    let (cabin, hull) = {
+        let o = app.world().resource::<SimRes>().object(battery).unwrap();
+        (sc_sim::combat::turret_facing(o).unwrap(), o.facing)
+    };
+    assert_eq!(hull, 0.0, "its hull faces east");
+    assert!(
+        sc_sim::math::wrap_angle(cabin - std::f32::consts::PI).abs() < 0.2,
+        "the cabin west: {cabin}"
+    );
+    let entity = app.world().resource::<ObjectVisuals>().by_id[&battery];
+    assert_eq!(app.world().get::<Transform>(entity).unwrap().rotation, Quat::IDENTITY);
+    let mut barrels = app.world_mut().query::<(&TurretBarrel, &Transform, &ChildOf)>();
+    let barrels: Vec<_> = (barrels.iter(app.world()))
+        .filter(|(barrel, ..)| barrel.0 == battery)
+        .map(|(_, transform, parent)| (*transform, parent.0))
+        .collect();
+    let [(transform, parent)] = barrels.as_slice() else {
+        panic!("one barrel: {barrels:?}");
+    };
+    assert_eq!(*parent, entity);
+    let front = transform.rotation * Vec3::X;
+    let cabin_way = space_crystals::coords::facing_to_rotation(cabin) * Vec3::X;
+    assert!(
+        front.distance(cabin_way) < 1e-3,
+        "the barrel points the cabin's way: {front}, not {cabin_way}"
     );
 }
 

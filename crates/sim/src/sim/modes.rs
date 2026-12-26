@@ -76,7 +76,8 @@ impl Sim {
     /// starts each unit's purchase, paid at the press (`Sim::buy`), until its owner's bank can't pay for one. A
     /// Mirage is each unit's cast (`Sim::cast_mirage`). A tank's toggle goes on or off (`patches::switch`), the
     /// unit's orders kept. A targeted unit cast is
-    /// its one caster's, within range (`Sim::cast_on`), its orders kept; a cast on itself each unit's
+    /// its one caster's, within range (`Sim::cast_on`), its orders kept, once its cast source faces the target
+    /// (`Sim::cast_at_once`); a cast on itself each unit's
     /// (`Sim::cast_self`), its orders kept but by a Stasis, which drops them (`Sim::stasis`), and so are an anchor's
     /// launch (`Sim::launch_anchor`) and the teleport to it (`Sim::phase_shift`). Any but Refract and a toggle switched
     /// off ends the unit's Refract first (`crate::refract`).
@@ -92,8 +93,8 @@ impl Sim {
                 continue;
             }
             if let Ability::CastOn { spell, target } = ability {
-                // The gate took it: within range, with the energy.
-                let _ = self.cast_on(id, spell, target);
+                // The gate took it: within range, with the energy. A cast source with a turn rate may make it wait.
+                self.cast_at_once(id, spell, target);
                 continue;
             }
             if let Ability::CastSelf { spell } = ability {

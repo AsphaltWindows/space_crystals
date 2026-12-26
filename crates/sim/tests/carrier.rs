@@ -327,8 +327,8 @@ fn a_talon_waits_out_its_stasis_then_boards() {
     );
     let battery = id(3);
     t.grant_at(1, P1, sc_sim::Tech::StasisShield);
-    // 100 energy, from 50 at three quarters a second.
-    t.run_until(2200);
+    // 100 energy, from 50 at three quarters a second; its cabin turns to the Carrier before the cast goes off.
+    t.run_until(2188);
     let cast = Command::Ability {
         units: vec![battery],
         ability: Ability::CastOn {
@@ -336,7 +336,7 @@ fn a_talon_waits_out_its_stasis_then_boards() {
             target: CARRIER,
         },
     };
-    t.at(2202, P1, cast);
+    t.at(2190, P1, cast);
     t.run_until(2206);
     assert!(stasis::holds(t.sim().object(CARRIER).unwrap()));
     let talon = id(2);

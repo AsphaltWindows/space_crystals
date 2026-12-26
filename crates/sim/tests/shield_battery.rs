@@ -5,11 +5,13 @@
 //!
 //! Player 1 is the Colonists, player 2 the Cults. Units are spawned directly.
 //!
-//! `numbers`: the design's checks of its size, movement, sight, Overcharge, Stasis Shield and Field.
-//! `queued`: both casts Shift-queued behind a Move, cast at their turn, or dropped then, nothing paid. `cost`: what it
-//! charges, paid at once, refused without all of it, and given back on a cancel or the portal's destruction; the
-//! Essence charged as itself is the `rules` program's (`refined_costs`).
+//! `numbers`: the design's checks of its size, movement, sight, Overcharge, Stasis Shield and Field. `queued`: both
+//! casts Shift-queued behind a Move, cast at their turn, or dropped then, nothing paid. `cost`: what it charges, paid
+//! at once, refused without all of it, and given back on a cancel or the portal's destruction; the Essence charged as
+//! itself is the `rules` program's (`refined_costs`). `cabin`: its cast source, which turns at 180° a second to face
+//! the target before a cast goes off, the Battery driving on.
 
+mod cabin;
 mod cost;
 mod numbers;
 mod queued;
