@@ -3567,3 +3567,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-26T00:45Z — Octahedron is the common base frame of Drone/Observer/Transporter (user) (1141).
 - 2026-12-26T00:55Z — Q0350 C: refined costs charged 1:1 as Space Crystals until refineries are designed (1142).
 - 2026-12-26T01:05Z — Observer lore/look: same frame repurposed for flight, stealth, detection; antennas, cloaking field (user) (1143).
+- 2026-12-26T01:15Z — Transporter lore/look: local (same map) unit relocation; octahedral frame with energy generator around it (user) (1144).

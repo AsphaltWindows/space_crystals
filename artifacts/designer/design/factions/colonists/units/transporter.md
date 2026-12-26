@@ -7,6 +7,12 @@
 
 **Common base frame** (user, 2026-12-16): the **Drone**, the **Observer** and the **Transporter** share **a common base frame** (one family of Colonists machines; factions/colonists/units/drone.md, observer.md, transporter.md). **The octahedron is that frame** (user, 2026-12-25): all three are built on the Drone's **octahedral base** (factions/colonists/units/drone.md > Look), each with its own fittings.
 
+**Lore** (user, 2026-12-25; lore, not its gameplay use): the same frame, used to **facilitate local unit relocation**: moving units **within the same combat zone** (the same map), powered by its energy generator. (Units arrive from the homeworld through portals; the Transporter only moves them around on the planet.)
+
+**Look** (user, 2026-12-25, for the Art Director; **look only**):
+- The Drone's **octahedral frame**, hovering in the air (it is a hovering aircraft).
+- **Around the frame, an energy generator** (designer reading: the generator surrounds the octahedron), which powers its Transport.
+
 ## Entity Type - Unit
 ## Faction - Colonists
 ## Produced at - Robo Portal (a machine, like the Drone and the Observer)
