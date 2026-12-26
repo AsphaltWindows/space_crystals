@@ -17,12 +17,12 @@ The Colonists' worker unit. Gathers Space Crystals and deploys into Beacons (see
 ## UnitBase - HoverVehicle
 
 ## Silhouette - 36x36 space units (square)
-## MaxHP - 20
-## MaxShields - 10
+## MaxHP - 30 (user, 2026-12-25; was 20)
+## MaxShields - 10 (user, 2026-12-25: kept)
 ## PointArmor - 0
 ## FullArmor - 0
 ## Upgrades per level - +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Adaptive Plating; user, 2026-12-14: the Drone, a machine, takes the vehicle line; factions/colonists/structures/structural_analyzer.md > Research) (designer placeholders, 2026-12-14); no weapon.
-## SightRange - 5 grid units
+## SightRange - 6 grid units (user, 2026-12-25; was 5)
 ## Destructible - true
 ## Groupable - true
 (user, 2026-11-24; was false) Bulk commands (Move, Stop, Set Drop-off) reach every selected Drone; a Deploy goes to one Drone only (systems/controls/selection.md > SelectionGroup > Groupable workers used up by a build).
