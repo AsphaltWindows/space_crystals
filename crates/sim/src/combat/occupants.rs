@@ -11,7 +11,8 @@
 //! - **Their sequence**: each runs its own `AttackState`, which it keeps while inside and loses as it leaves, through
 //!   the phases every attack shares (`super::phases`), from the building: its footprint, its elevation, its owner and
 //!   its owner's vision (`super::phases::Shooter::occupant`), firing in any direction, as a structure does. Range and
-//!   MinRange are measured from the building's centre to the target's edge (`Shooter::reaches`), and only the point
+//!   MinRange are measured from the building's centre along the line to the target's centre, to where it meets the
+//!   target's shape (`Shooter::reaches`; `systems/combat.md > Range Measurement`, Firing), and only the point
 //!   the shots leave from is the footprint's edge nearest their target (`super::phases::Shooter::muzzle`).
 //! - **Targets**: each unit inside picks its own target by the structures' own pick (`super::structures::pick`, as the
 //!   Laser Turret does: `factions/syndicate/structures/laser_turret.md > Targeting`): it keeps its target while valid

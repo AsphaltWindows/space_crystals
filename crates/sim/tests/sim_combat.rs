@@ -28,6 +28,7 @@ mod infantry_damage;
 mod infantry_toughness;
 mod known_from_the_start;
 mod light_vehicle_numbers;
+mod line_of_fire;
 #[path = "radar/main.rs"]
 mod radar;
 mod remembered_targets;

@@ -12,8 +12,12 @@ ticks spent in it. Hashed and serialized like all state.
   lasting exactly its duration in ticks (zero included). A sequence starts in 5e when none runs and the engaged target
   is valid and in range; the next one at the earliest in the tick after Reloading ends, so a cycle takes Aim + Firing +
   Cooldown + Reload ticks (Peacekeeper 17, Guard 24: its laser rifle). Ordered in tick `t`, the first hit lands at the
-  end of tick `t + Aim + Firing − 1`. Aiming turns the base towards the target at TurnRate (the attack writes `facing`)
-  and lasts until it faces it within `Combat::facing_tolerance`. Aiming and Reloading are interruptible: another order,
+  end of tick `t + Aim + Firing − 1`. Aiming turns the base towards the target's centre at TurnRate (the attack writes
+  `facing`), and so does every later phase of the sequence while the target is seen and in range
+  (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2, Aiming). Aiming lasts until the unit may
+  fire: its line of fire meets the target's shape within Range and beyond MinRange (`targeting::fires_along`, the
+  turret's direction or the base's facing: *Range*), wherever on the shape; at a location, until it faces it within
+  `Combat::facing_tolerance`. Aiming and Reloading are interruptible: another order,
   or a target that is gone or out of range, cancels an aim; a reload keeps counting. Firing and Cooldown run on whatever
   happens. **A switch of weapon** (a unit with two, *The weapons in hand*) happens in 5e before a sequence starts or
   goes on (`combat/step.rs`, `wanted`): when the engaged target needs the other weapon, `take_weapon` switches at once
@@ -142,13 +146,21 @@ ticks spent in it. Hashed and serialized like all state.
   facing costs it no extra tick), the angle it notes then the budget. It matters in the tick a unit that moved comes
   into range and begins to aim. The record is transient: 5d writes it afresh and 5e of the same tick reads it, so it
   is neither hashed nor saved; it follows from the state the tick began with and the tick's inputs.
-- **Range** (`shape.rs`; `combat/targeting.rs`; `systems/combat.md > Range Measurement`): **from the attacker's centre
-  to the target's shape**, so the attacker's own size adds nothing to its reach; acquisition reach, ground points, the
-  casts, the garrisons' occupants (their Range plus the garrison's bonus by kind, from the garrison's centre;
-  `systems/mechanics/garrisoning.md`), the relay and leashes (from the creator's centre) are measured the same way.
-  `Shape::of(object)` is a unit's Silhouette or a tile-based object's footprint; `Shape::range_to` measures from a
-  centre to a shape (`combat::range_distance`, `combat::reaches`), `Shape::gap` between two shapes (melee and Proximity,
-  unchanged), `Shape::distance_to` to a point. A Silhouette that isn't square turns with its unit's facing
+- **Range** (`shape.rs`; `combat/targeting.rs`; `systems/combat.md > Range Measurement`): **from the attacker's
+  centre**, so the attacker's own size adds nothing to its reach. An attack's Range and MinRange are measured **along
+  a line, to where it first meets the target's shape** (`Shape::ray_entry`: a circle, a rectangle or a polygon):
+  firing along the attacker's current line of fire, the turret's direction or the base's facing
+  (`targeting::fires_along`, the permission to fire); the approach, auto-targeting, the start of a sequence and the
+  ramp's hold along the line to the target's centre (`Shape::line_range_to`, `combat::range_distance`,
+  `combat::reaches`), so that a target a unit takes on or closes in on is one it may fire at from there. A long
+  target seen at an angle is so reached from a little nearer than its nearest point; a round one from the same
+  distance (it takes `Shape::range_to` itself). An aim on the centre, to within `targeting::CENTRED`, is decided by
+  `combat::reaches`, so that the two agree to the last float step. A melee attack's reach runs along the same line
+  from the attacker's edge; the garrisons' occupants measure from the garrison's centre (their Range plus the
+  garrison's bonus by kind; `systems/mechanics/garrisoning.md`). Ground points, the casts, the leashes, the relay and
+  sight keep the nearest point (`Shape::range_to`, from a centre to a shape; `Shape::distance_to` to a point).
+  `Shape::of(object)` is a unit's Silhouette or a tile-based object's footprint; `Shape::gap` measures between two
+  shapes (Proximity). A Silhouette that isn't square turns with its unit's facing
   (`Shape::silhouette` takes the facing; `ObjectDef::silhouette_turns`), and the gap is then the least distance from a
   corner of one shape to the other; square ones stay axis-aligned, and round ones (the infantry's,
   `systems/units.md > Unit > Silhouette`) are circles whatever the facing (`Shape::circle`, `Shape::round`). Range and
@@ -529,11 +541,14 @@ ticks spent in it. Hashed and serialized like all state.
   attack can't target at all is let go, then the turret turns toward an Attack Ground's location or its LockedTarget,
   the latter only while its owner sees it, by its TurnRate, a full circle (`turret::full_turn`, within
   `Combat::facing_tolerance` of 360°) the shorter way, a limited arc only within it, to its edge toward a point outside;
-  not when the tick starts in Firing or Cooldown (their TurretSourceActions are None). A sequence starts at a seen lock
+  in every phase, toward the target's centre (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2,
+  Aiming). A turret of TurnAngle 0 (the Demolisher's) is fixed to the hull, which aims it. A sequence starts at a seen
+  lock
   in range and in the arc (`turret::in_arc`, bounds included; a limited-arc turret holds a target when any part
   of its shape, a unit's Silhouette or a building's footprint, is in the arc, `systems/controls/command_behaviors.md >
-  AttackingObject > Algorithm` 2), Aiming lasts until the turret faces it too and is
-  cancelled when it leaves the arc, and an Attack Ground's location takes the same arc. The base turns only in 5d:
+  AttackingObject > Algorithm` 2; for TurnAngle 0, the hull's line crosses its shape), Aiming lasts until the turret's
+  line of fire meets it and is cancelled when it leaves the arc, and an Attack Ground's location takes the same arc.
+  The base turns only in 5d:
   `base_is_free` holds throughout. **A hull that aims too**: a unit whose turret's arc is less than a full turn
   (`turret::full_turn`), a Glider apart (it strafes: `systems/controls/command_behaviors.md > AttackingObject >
   GliderMovement exception`), that can't fire from where it stands goes the soonest way to a firing position, its end
@@ -544,9 +559,18 @@ ticks spent in it. Hashed and serialized like all state.
   for a base that turns in place (a TrackedVehicle or a HoverVehicle: the Hand of Heaven, whose launcher turns 20° in
   all, `factions/cults/units/hand_of_heaven.md`, the Lancer, `factions/colonists/units/lancer.md > TurretAttributes`,
   the Laser Battery, the Demolisher), stops it and asks 5d to turn its hull to the way's heading (`Unit::turn_hull`:
-  `Mover::turn_to`, taken in the same tick, so neither saved nor hashed). Planned afresh each tick, the way the unit is
-  on is kept while it is no slower than the soonest by more than a tick (`approach::KEEP_TICKS`), so that a target on
-  the move doesn't set it dithering between two ways. An Attack Ground's location is planned for as a target standing
+  `Mover::turn_to`, taken in the same tick, so neither saved nor hashed). **Turret first, then hull**
+  (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2, Aiming): standing in Range with its target
+  in the arc, such a unit turns its hull only as far as its turret can't reach the target's centre (`turret::hull_turn`,
+  asked by `engage::close_in`), the centre brought to the arc's edge, not faced squarely; with TurnAngle 0, onto the
+  centre. A unit on a plain Move never turns its hull toward a target. **The approach look-ahead**
+  (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4): a vehicle closing on a target that isn't
+  moving away brakes from the tick in which, at the velocities they have, the target will be in Range within
+  `Orders::pursuit_margin_ticks` (`engage::stops_ahead`), and brakes on to a stop; Pursuit braking against such a target
+  brakes to a stop as well, and against a target moving away keeps its Margin. Planned afresh each tick, the way the
+  unit is on is kept while it is no slower than the soonest by more than a tick (`approach::KEEP_TICKS`), so that a
+  target on the move doesn't set it dithering between two ways.
+  An Attack Ground's location is planned for as a target standing
   still (`orders/attack_ground.rs`: `Shape::point`, no motion, so no chase; no leash), its way followed alike, its
   turret locking no unit (`systems/controls/command_behaviors.md > AttackingLocation > Algorithm`). 5d turns a unit at
   rest without a goal so (`movement::turn_in_place`, `Tracked::spin`): at its SpinRate, as far as its Silhouette stays
@@ -601,8 +625,9 @@ ticks spent in it. Hashed and serialized like all state.
   way as a structure does, its id the unit's (its hits and events name the unit). Its target is **picked as a
   structure's** (`structures::pick`, the design's rule reused: kept while valid and in range, threatening first, then
   the smallest gap, then the id; none while auto-targeting is off), so each picks its own. Range and MinRange are
-  measured from the footprint, as a structure's are (`targeting::reaches` on its shape), so a Gunner's MinRange of 2
-  counts from the edge. **Its shots leave from the footprint's edge nearest the target** (`Shooter::muzzle`: the
+  measured as a structure's are, from the footprint's centre along the line to the target's centre
+  (`targeting::reaches` on its shape; *Range*). **Its shots leave from the footprint's edge nearest the target**
+  (`Shooter::muzzle`: the
   target's point clamped into the footprint; a unit's or a structure's own is its centre): `SimEvent::Attacked::from`,
   `Missed::from`, a projectile's start and the side directional armour is hit from. A hit's reveal (`vision.reveal`)
   names the Garrison (`occupants::building_of`), which the victim then sees. **No spells from inside**: only the attack

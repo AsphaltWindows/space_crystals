@@ -281,12 +281,11 @@ fn died(t: &TestSim, n: u32) -> Option<Tick> {
 }
 
 /// Dragonfly `n`, landed, shoots down air target `target` on an Attack given in the next tick: it lifts off, flies at
-/// it and fires its one missile as its heading faces it (`Combat::facing_tolerance`: its attack comes from its base,
-/// which only its flight turns), each tick of its Aiming's end checked; the missile hits, and the target dies. Returns
-/// the game in the tick of the hit.
+/// it and fires its one missile once the line straight ahead of it meets the target's shape (`systems/combat.md >
+/// Range Measurement`, Firing: its attack comes from its base, which only its flight turns), each tick of its Aiming's
+/// end checked; the missile hits, and the target dies. Returns the game in the tick of the hit.
 fn shoots_down(t: &mut TestSim, n: u32, target: u32) {
     next(t, P1, order(&[n], OrderKind::Attack(id(target))));
-    let tolerance = sc_sim::rules().tuning.combat.facing_tolerance;
     let phase = |sim: &Sim| object(sim, n).attack.as_ref().and_then(|attack| attack.phase);
     let mut before = phase(t.sim());
     let until = t.sim().tick() + 400;
@@ -297,8 +296,12 @@ fn shoots_down(t: &mut TestSim, n: u32, target: u32) {
         let now = phase(t.sim());
         if matches!(before, Some(AttackPhase::Aiming { .. })) && matches!(now, Some(AttackPhase::Firing { .. })) {
             let (o, aimed) = (object(t.sim(), n), object(t.sim(), target));
-            let off = math::wrap_angle(math::vector_angle(aimed.pos - o.pos) - o.facing).abs();
-            assert!(off <= tolerance + 1e-4, "it fires along its heading: {off} rad off");
+            let ahead = sc_sim::Shape::of(aimed).ray_entry(o.pos, math::facing_vector(o.facing));
+            assert!(
+                ahead.is_some(),
+                "it fires along a line that meets its target: {} rad",
+                o.facing
+            );
         }
         before = now;
     }

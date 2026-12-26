@@ -29,11 +29,13 @@ fn cults_p1_syndicate_p2(builder: ScenarioBuilder) -> Scenario {
 /// of Range), farther than the Grenadiers' 5 (Militants, at 3, would be outranged by them) and the Agents' 2, and kill
 /// two Agents while it stands (ticks 372 and 468). The Grenadiers' blasts land on it and hurt no one inside
 /// (`> Garrisoning > Protection`); one brings it down (tick 538), and the four come out alive and unhurt
-/// (`Sim::evacuate`) and kill the other two Agents (the last in tick 798). The Grenadiers' blasts land on all four
-/// together as they stand where the Garrison was (tick 539); the two east of it (2 and 3) fall to the Agents' shots and
-/// the Grenadiers' blasts (ticks 631 and 727), and the two west of it kill both Grenadiers (the last in tick 1039),
-/// each blast's share on a Gunner its round Silhouette's area of the circle (`systems/combat.md > AoEDamage`). Player
-/// 1's Storage (id 12), in a corner, keeps it in the game once the Garrison is gone.
+/// (`Sim::evacuate`). The other two Agents shot at the Garrison from 119 and 124 su off its footprint (their Range of 2
+/// measured along the line to its centre, `systems/combat.md > Range Measurement`), and stand inside the MinRange of 2
+/// grid units of the two that come out east of it (2 and 3), which can't fire at them. The four fall to the
+/// Agents' shots and the Grenadiers' blasts, each blast's share on a Gunner its round Silhouette's area of the circle
+/// (`systems/combat.md > AoEDamage`): 2 and 3 first (ticks 632 and 684), then 5 and 4 (776 and 824). The two Agents,
+/// down to 2 HP each, and both Grenadiers stand. Player 1's Storage (id 12), in a corner, keeps it in the game once the
+/// Garrison is gone.
 pub(crate) fn cults_garrison() -> Game {
     let mut builder =
         ScenarioBuilder::new(&open(28, 12)).spawn(ObjectKind::Garrison, Some(P1), SpawnAt::Tile(TilePos::new(8, 5)));
@@ -89,16 +91,14 @@ pub(crate) fn cults_garrison() -> Game {
         },
         expect: |sim| {
             assert!(sim.object(GARRISON).is_none(), "the Garrison fell");
-            assert!(
-                units_of(sim, P2).is_empty(),
-                "the four Agents and the two Grenadiers are dead"
+            let standing: Vec<ObjectId> = units_of(sim, P2).iter().map(|o| o.id).collect();
+            assert_eq!(
+                standing,
+                [ObjectId(8), ObjectId(9), GRENADIERS[0], GRENADIERS[1]],
+                "two Agents and the two Grenadiers stand"
             );
             let left: Vec<_> = INSIDE.into_iter().filter(|&id| sim.object(id).is_some()).collect();
-            assert_eq!(
-                left,
-                INSIDE[2..],
-                "two Gunners fall, the two west of the Garrison stand"
-            );
+            assert_eq!(left, [], "the four Gunners fall");
         },
     }
 }

@@ -135,7 +135,9 @@ Read this when you add or reorder a step of `Sim::step`, or need the order in wh
      unit locks onto the nearest Prism (edge to edge) with a route to its target Prism, or its order ends with no chain left; the
      target is armed (an attack state) or disarmed, and the armed Prisms' feeds go to 5e. It returns at once while
      no object relays or is relayed to.
-   - 5e `combat::step`: attack phases (a unit's turret turning first) and launches, then those of the units that
+   - 5e `combat::step`: attack phases (a unit's turret turning first, toward its target's centre in every phase; a base
+     that aims tracks its target's centre through the sequence; the permission to fire by the line of fire, *Combat >
+     Range*) and launches, then those of the units that
      fire from inside a building (`combat::occupants`), the projectiles due landing in launch order, the
      tick's list of
      hits applied together (the blasts' first: less the hits a cloud absorbs, plus the releases due,

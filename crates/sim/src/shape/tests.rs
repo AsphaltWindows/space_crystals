@@ -602,3 +602,68 @@ fn a_circle_is_the_same_at_every_facing() {
         assert!(close(t, 33.0 / 40.0) && along_line(n, way), "{degrees}°: {t} {n}");
     }
 }
+
+/// `systems/combat.md > Range Measurement`, Firing: a ray meets each kind of shape where it first enters it, from
+/// inside it at once, and misses one it passes beside; the line between centres meets a round target where the
+/// nearest point is, and a long one seen at an angle farther than its nearest corner.
+#[test]
+fn a_ray_meets_a_shape_where_it_first_enters_it() {
+    // A circle of radius 10, 100 su east: entered at 90, head on; a ray 6 su off its centre line at 100 − 8.
+    let circle = Shape::circle(Vec2::new(100.0, 0.0), 10.0);
+    assert!(close(circle.ray_entry(Vec2::ZERO, Vec2::X).unwrap(), 90.0));
+    assert!(close(
+        circle.ray_entry(Vec2::new(0.0, 6.0), Vec2::X * 5.0).unwrap(),
+        92.0
+    ));
+    assert_eq!(circle.ray_entry(Vec2::ZERO, Vec2::Y), None, "beside it");
+    assert_eq!(circle.ray_entry(Vec2::ZERO, -Vec2::X), None, "behind the ray");
+    assert_eq!(
+        circle.ray_entry(Vec2::new(100.0, 4.0), Vec2::Y),
+        Some(0.0),
+        "from inside"
+    );
+    // A 40 su square: its near face; a ray at 45° that crosses its corner region enters on the face it meets first.
+    let square = square(40.0, 100.0, 0.0);
+    assert!(close(square.ray_entry(Vec2::ZERO, Vec2::X).unwrap(), 80.0));
+    assert!(close(
+        square.ray_entry(Vec2::new(70.0, -40.0), Vec2::ONE).unwrap(),
+        20.0 * 2f32.sqrt()
+    ));
+    assert_eq!(square.ray_entry(Vec2::ZERO, Vec2::new(1.0, 1.0)), None);
+    // The same square turned 90° as an oriented rectangle, and a polygon on its corners, enter alike.
+    let turned = Shape::oriented(Vec2::new(100.0, 0.0), Vec2::splat(20.0), Vec2::Y);
+    assert!(close(turned.ray_entry(Vec2::ZERO, Vec2::X).unwrap(), 80.0));
+    static CORNERS: [Vec2; 4] = [
+        Vec2::new(-20.0, -20.0),
+        Vec2::new(20.0, -20.0),
+        Vec2::new(20.0, 20.0),
+        Vec2::new(-20.0, 20.0),
+    ];
+    let polygon = Shape::polygon(Vec2::new(100.0, 0.0), &CORNERS, math::facing_vector(0.6));
+    let (ray_from, ray) = (Vec2::new(10.0, 30.0), Vec2::new(1.0, -0.3));
+    let as_rect = Shape::oriented(Vec2::new(100.0, 0.0), Vec2::splat(20.0), math::facing_vector(0.6));
+    assert!(close(
+        polygon.ray_entry(ray_from, ray).unwrap(),
+        as_rect.ray_entry(ray_from, ray).unwrap()
+    ));
+    assert_eq!(polygon.ray_entry(ray_from, -ray), None);
+}
+
+/// `systems/combat.md > Range Measurement`, Firing: from an attacker's centre along the line to a target's centre,
+/// the same as the nearest point for a round target and head on, farther for a long target seen at an angle.
+#[test]
+fn the_line_between_centres_meets_a_long_target_farther_than_its_nearest_corner() {
+    let attacker = Shape::circle(Vec2::ZERO, 8.0);
+    let round = Shape::circle(Vec2::new(300.0, 400.0), 20.0);
+    assert!(close(attacker.line_range_to(&round), attacker.range_to(&round)));
+    assert!(close(attacker.line_range_to(&round), 480.0));
+    // A building 192 su long and 64 deep, 500 su east: head on, the same.
+    let building = Shape::rect(Vec2::new(500.0, 0.0), Vec2::new(32.0, 96.0));
+    assert!(close(attacker.line_range_to(&building), 468.0));
+    // Seen from up its long side's line, the line to its centre enters its end farther in than its nearest corner.
+    let from = Shape::circle(Vec2::new(100.0, 300.0), 8.0);
+    let (line, nearest) = (from.line_range_to(&building), from.range_to(&building));
+    assert!(line > nearest + 1.0, "{line} {nearest}");
+    // Inside it, 0.
+    assert_eq!(Shape::circle(Vec2::new(500.0, 10.0), 8.0).line_range_to(&building), 0.0);
+}

@@ -1,23 +1,28 @@
 //! Units' turrets. A unit with TurretAttributes attacks from its turret: its base is free meanwhile (`super::phases`),
-//! toward what it aims at
+//! and the turret turns toward the centre of what it aims at
 //!   (`systems/controls/action_channels.md > TurretTurning`): at most its TurnRate, the shorter way round for a
-//!   full circle, never out of its arc. Not in Firing nor in Cooldown (`systems/combat.md > AttackPhase`: their
-//!   TurretSourceActions are None), and with nothing to aim at it holds its facing
-//!   (`systems/controls/action_channels.md > TurretMaintaining`).
+//!   full circle, never out of its arc. It turns every tick, whatever the phase, so that it follows the centre as it
+//!   drifts (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2, Aiming), and with nothing to aim
+//!   at it holds its facing (`systems/controls/action_channels.md > TurretMaintaining`). A TurnAngle of 0 is a weapon
+//!   fixed to the hull: the turret stays centred, and its line of fire is the hull's facing.
 //! - **It attacks** (`super::phases`): a sequence starts at its LockedTarget once its owner sees it and it is within
-//!   Range, beyond MinRange and within the arc, any part of its shape ([`in_arc`];
-//!   `systems/controls/action_channels.md > TurretAttackChannel`, whose values are the phases); Aiming counts from
-//!   then, lasts until the turret faces the way it turns as well (the bearing of the target's centre, a limited arc's
-//!   clamped into the arc where the target's shape meets it: [`aimed`]; within
-//!   `tuning::combat::Combat::facing_tolerance`, as a base's aim), and is cancelled once the target leaves the arc or
-//!   the range. An Attack Ground's location is aimed at the same way, its turret's arc included.
+//!   Range and beyond MinRange along the line from the unit's centre to the target's (`super::range_distance`), and
+//!   within the arc, any part of its shape ([`in_arc`]; for a TurnAngle of 0, its line straight ahead crosses the
+//!   shape; `systems/controls/action_channels.md > TurretAttackChannel`, whose values are the phases); Aiming counts
+//!   from then, lasts until the turret's line of fire meets the target's shape within Range and beyond MinRange
+//!   (`super::targeting::fires_along`), and is cancelled once the target leaves the arc or the range. An Attack
+//!   Ground's location is a point the turret faces: Aiming lasts until the turret faces it ([`aimed`]; within
+//!   `tuning::combat::Combat::facing_tolerance`), its turret's arc included.
 //! - **A hull that aims too**: a unit whose turret's arc is less than a full turn ([`full_turn`]), a Glider apart,
 //!   plans its way to a firing position, its end heading included (`orders::approach`, `orders::engage::close_in`;
 //!   `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach to a firing position). One whose
 //!   base turns in place (a TrackedVehicle or a HoverVehicle: the Hand of Heaven, the Lancer, the Laser Battery, the
 //!   Demolisher) may turn where it stands: it asks phase 5d to turn its hull (`Unit::turn_hull`, `Mover::turn_to`),
 //!   which spins it in place at the SpinRate of a TrackedVehicle at rest, as far as its Silhouette stays free
-//!   (`movement::turn_in_place`), until the target is inside the arc and the turret takes over. A HoverVehicle (the
+//!   (`movement::turn_in_place`), until the target is inside the arc and the turret takes over. Standing in range
+//!   with the target in the arc, its hull goes on turning whenever the target's centre lies beyond the arc's edge, by
+//!   as much ([`hull_turn`]; `orders::engage::close_in`), so that the turret can reach the centre: turret first, then
+//!   hull; with a TurnAngle of 0 the hull follows the centre all the time. A HoverVehicle (the
 //!   Lancer) stopped while it slides turns its hull at its TurnRate as it slides on, its momentum not following its
 //!   facing (`movement::turn_while_sliding`; `factions/colonists/units/lancer.md > TurretAttributes`). Within the arc
 //!   it pursues as every other turret unit does (`orders::engage`; `systems/controls/command_behaviors.md >
@@ -123,6 +128,22 @@ pub(crate) fn turn_into_arc(attrs: &TurretAttrs, facing: f32, from: Vec2, shape:
     let off = math::wrap_angle(middle - facing);
     let inward = rules().tuning.combat.facing_tolerance.min(reach);
     off.signum() * ((off.abs() - reach).max(0.0) + inward)
+}
+
+/// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2, Aiming: the turn of a base at `from`
+/// facing `facing` that brings the point `centre` within reach of a turret of `attrs`, radians, signed as headings
+/// grow: as far as the bearing of `centre` lies beyond the arc's edge, so the whole bearing for a TurnAngle of 0, and 0
+/// with it inside the arc, for a full turn and at `centre` itself. The turret aims where its arc allows; the hull
+/// turns for the rest.
+pub(crate) fn hull_turn(attrs: &TurretAttrs, facing: f32, from: Vec2, centre: Vec2) -> f32 {
+    if full_turn(attrs) {
+        return 0.0;
+    }
+    let Some(off) = relative(facing, from, centre) else {
+        return 0.0;
+    };
+    let beyond = off.abs() - attrs.turn_angle / 2.0;
+    if beyond > 0.0 { beyond.copysign(off) } else { 0.0 }
 }
 
 /// The bearings a shape spans from a point outside it ([`in_arc`]): those of its centre and of its corners; a
@@ -252,20 +273,13 @@ pub(super) fn turn(turret: &mut TurretState, attrs: &TurretAttrs, facing: f32, f
 /// ([`turn`]).
 /// - **What it aims at**: an Attack Ground's location while the unit engages one, else its LockedTarget's shape, only
 ///   while its owner sees it, by the vision the last tick left.
-/// - Not while the phase it starts the tick in is Firing or Cooldown (`systems/combat.md > AttackPhase`:
-///   TurretSourceActions None); in Aiming, Reloading and with no sequence it turns (Turning).
+/// - Every tick, whatever the phase, so that it follows the target's centre as it drifts, between aims as well as in
+///   them (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2, Aiming).
 pub(super) fn step(state: &mut AttackState, attrs: &TurretAttrs, facing: f32, shooter: &Shooter, targets: &Targets) {
     if let Some(locked) = state.locked()
         && !targets.get(locked).is_some_and(|t| shooter.may_hold(t))
     {
         state.lock(None);
-    }
-    let held = matches!(
-        state.phase,
-        Some(AttackPhase::Firing { .. } | AttackPhase::FiringAt { .. } | AttackPhase::Cooldown)
-    );
-    if held {
-        return;
     }
     let aim = match state.location {
         Some(at) => Some(Shape::point(at)),

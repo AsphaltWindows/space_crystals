@@ -251,6 +251,46 @@ fn the_occupants_fire_their_own_weapons_with_the_bunkers_range_bonus_from_its_ce
     assert_eq!(inside(&t, B), units, "they fire from inside");
 }
 
+/// `systems/combat.md > Range Measurement`, Firing: the occupants measure from the Bunker's centre along the line to
+/// the target's centre. Player 2's Barracks (3 × 2 tiles) stands 256 su east of the centre, the occupants' reach (4
+/// grid units), at its nearest: head on, its centre level with the Bunker's, the line meets it there and they shoot
+/// it; a tile lower, its top face level with the Bunker's centre, the line to its centre meets its west face about
+/// 260 su off, and they never shoot it, though its nearest corner is just as far.
+#[test]
+fn the_occupants_measure_along_the_line_from_the_bunkers_centre_to_the_targets() {
+    for (row, shot) in [(10, true), (11, false)] {
+        let mut t = bunker(true, |s| {
+            column(s, 4).spawn(ObjectKind::Barracks, Some(P2), tile(17, row)).spawn(
+                ENGINEER,
+                Some(P1),
+                SpawnAt::Point(Vec2::new(1000.0, 560.0)),
+            )
+        });
+        let barracks = (t.sim().objects())
+            .find(|o| o.kind == ObjectKind::Barracks)
+            .expect("on the map")
+            .id;
+        let shape = sc_sim::Shape::of(t.sim().object(barracks).unwrap());
+        let from = sc_sim::Shape::of(t.sim().object(B).unwrap());
+        assert_eq!(
+            from.range_to(&shape),
+            (RANGE + 1.0) * GU,
+            "row {row}: its nearest point"
+        );
+        assert_eq!(from.line_range_to(&shape) > (RANGE + 1.0) * GU, !shot, "row {row}");
+        let engineer = (t.sim().objects()).find(|o| o.kind == ENGINEER).unwrap().id;
+        let now = t.sim().tick() + 1;
+        t.order_at(now, P1, &[engineer], OrderKind::Hold, false);
+        fill(&mut t, &ids(4, 4));
+        run_for(&mut t, 200);
+        assert!(
+            t.sim().vision().sees(P1, t.sim().object(barracks).unwrap()),
+            "row {row}: seen"
+        );
+        assert_eq!(!shots_at(&t, barracks).is_empty(), shot, "row {row}");
+    }
+}
+
 /// `> Garrison`: no abilities from inside: a Rocketman's Target Lock is refused while it is in the Bunker.
 #[test]
 fn a_rocketman_inside_has_no_target_lock() {

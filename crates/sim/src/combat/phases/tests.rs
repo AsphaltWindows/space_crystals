@@ -98,11 +98,16 @@ fn phases_may_last_no_time_at_all() {
     assert_eq!(hit_ticks(&attrs(0, 0, 0, 0), 0.0, PI, 3).0, [1, 2, 3]);
 }
 
+/// Aiming lasts until the line of fire meets the target (`systems/combat.md > Range Measurement`, Firing), and the aim
+/// homes on its centre all the same (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2, Aiming).
 #[test]
-fn aiming_lasts_until_the_unit_faces_its_target() {
-    // The target is due south (a quarter turn); at 0.5 rad per tick the turn takes 4 ticks, longer than the aim.
+fn aiming_lasts_until_the_line_of_fire_meets_its_target() {
+    // The target is due south (a quarter turn), a Guard of radius 20.5 su 100 su off: its edge is 11.8° either side of
+    // its centre. At 0.5 rad per tick the third tick's turn ends 4° short of the centre, its line across the Guard:
+    // the Aim ends there, after 3 ticks (longer than its 2), and the hit lands at the end of the Firing, in the 4th,
+    // as the facing goes on to the centre.
     let (landed, facing) = hit_ticks(&attrs(2, 1, 0, 30), PI / 2.0, 0.5, 10);
-    assert_eq!(landed, [5], "aims 4 ticks, fires in the 5th");
+    assert_eq!(landed, [4], "aims 3 ticks, fires in the 4th");
     assert_eq!(facing, PI / 2.0);
     // Fast enough: the aim's duration decides.
     let (landed, facing) = hit_ticks(&attrs(2, 1, 0, 30), PI / 2.0, PI, 10);
@@ -142,10 +147,12 @@ fn aiming_turns_only_by_what_the_move_left_of_the_turn_rate() {
         }
         (facings[..5].to_vec(), landed)
     };
-    assert_eq!(aim(0.0), (vec![0.5, 1.0, 1.5, PI / 2.0, PI / 2.0], Some(5)));
+    // The hit lands once the line of fire is across the Guard, 11.8° either side of its centre
+    // ([`aiming_lasts_until_the_line_of_fire_meets_its_target`]): from 1.5 rad on, not from 1.25.
+    assert_eq!(aim(0.0), (vec![0.5, 1.0, 1.5, PI / 2.0, PI / 2.0], Some(4)));
     assert_eq!(aim(0.25), (vec![0.25, 0.75, 1.25, PI / 2.0, PI / 2.0], Some(5)));
     // The move took the whole TurnRate: the aim turns from the next tick on, and the hit lands a tick later.
-    assert_eq!(aim(0.5), (vec![0.0, 0.5, 1.0, 1.5, PI / 2.0], Some(6)));
+    assert_eq!(aim(0.5), (vec![0.0, 0.5, 1.0, 1.5, PI / 2.0], Some(5)));
 }
 
 /// `systems/combat.md > ValidTarget` 2: no sequence starts at a target the unit's owner doesn't see, and an aim

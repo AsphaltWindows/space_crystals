@@ -5,8 +5,9 @@
 //! where it stands, its behaviour asks the movement step, phase 5d, to turn its hull (`Unit::turn_hull`,
 //! `Mover::turn_to`), which spins it by the SpinRate of a TrackedVehicle at rest
 //! (`systems/units.md > SpeedTurnRadiusMovement`), 3.84° a tick, as far as its Silhouette stays free: once any
-//! part of the target (a building's footprint) is within ±10° of its heading (`AttackingObject` 2), it aims, its hull
-//! turning no further. Farther out than its ways are planned it drives toward the target as any attacker does
+//! part of the target (a building's footprint) is within ±10° of its heading (`AttackingObject` 2), it aims, and
+//! aiming, its hull turns on only till the target's centre is at the edge of that arc (`AttackingObject` 2, Aiming:
+//! turret first, then hull). Farther out than its ways are planned it drives toward the target as any attacker does
 //! (MovingToObject, step 4).
 
 use sc_sim::math::{self, PI};
@@ -67,8 +68,9 @@ fn footprint_in_arc(t: &TestSim, n: u32, at: Vec2, tiles: f32) -> bool {
 /// space unit moved: it turns only as far as a heading from which part of the Junkyard is inside its launcher's ±10°,
 /// not squarely at it (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach to a firing
 /// position), so its last tick's turn is short. The Junkyard's near corner is then at the edge of the arc though its
-/// centre is more than 10° off (any part of it counts, `AttackingObject` 2): it starts aiming in tick 19, its hull
-/// turning no further, for 2 s, and fires: the missile leaves from where it stood at the order.
+/// centre is more than 10° off (any part of it counts, `AttackingObject` 2): it starts aiming in tick 19, for 2 s, and
+/// fires: the missile leaves from where it stood at the order. Aiming, its hull turns on, on the spot, only till the
+/// Junkyard's centre is 10° off its heading, at the edge of the launcher's arc (`AttackingObject` 2, Aiming).
 #[test]
 fn facing_90_degrees_away_it_spins_its_hull_then_aims_then_fires() {
     let mut t = south();
@@ -111,10 +113,11 @@ fn facing_90_degrees_away_it_spins_its_hull_then_aims_then_fires() {
     assert_eq!(launch.tick, aiming_from + AIM + FIRING - 1, "2 s aimed, 0.125 s fired");
     assert_eq!((launch.from, launch.to), (start, at));
     assert!(
-        (facing(&t, 1) - turned.iter().sum::<f32>()).abs() < 1e-5,
-        "its hull as it stood: {}",
+        (off_heading(&t, at) - HALF_ARC).abs() < 1e-5 && facing(&t, 1) > turned.iter().sum::<f32>(),
+        "its hull turned on till the centre is at the arc's edge: {}",
         facing(&t, 1)
     );
+    assert_eq!(t.pos(1), start, "still on the spot");
 }
 
 /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach to a firing position;

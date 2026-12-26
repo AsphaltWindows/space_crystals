@@ -182,14 +182,25 @@ fn until_it_fires(t: &mut TestSim, limit: Tick) -> Vec<Seen> {
     seen_
 }
 
+/// Unit 1, run until its Aim begins, at most until tick `limit`: as it stood after each tick.
+fn until_it_aims(t: &mut TestSim, limit: Tick) -> Vec<Seen> {
+    let mut seen_ = Vec::new();
+    while !seen(t).aims {
+        assert!(t.sim().tick() < limit, "it aimed by tick {limit}");
+        t.step();
+        seen_.push(seen(t));
+    }
+    seen_
+}
+
 /// The tick unit 1 first fired in, as [`until_it_fires`] leaves it.
 fn fired(t: &TestSim) -> Tick {
     first_shot(t, 1).expect("it fired")
 }
 
-/// Asserts that as unit 1 first fires at unit 2, part of unit 2 is in its turret's arc, `arc` degrees wide, but its
-/// centre is not: it turned only till part of its target was in its arc, not to face it squarely
-/// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4).
+/// Asserts that unit 2 is partly in unit 1's turret's arc, `arc` degrees wide, but its centre is not: as unit 1 begins
+/// its Aim, it turned only till part of its target was in its arc, not to face it squarely; a unit that can't turn
+/// in place stays so as it first fires (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4).
 fn assert_part_in_arc(t: &TestSim, arc: f32) {
     let (into, off) = (into_arc(t, 1, 2, arc), bearing(t, 1, 2));
     assert!(
@@ -199,6 +210,18 @@ fn assert_part_in_arc(t: &TestSim, arc: f32) {
     assert!(
         off.abs() > arc / 2.0,
         "its target's centre is outside its arc: {off:.1}° off its heading"
+    );
+}
+
+/// Asserts that as unit 1 first fires at unit 2, unit 2's centre is at the edge of its turret's arc, `arc` degrees
+/// wide: aiming at the centre, its turret stopped at the arc's edge, its hull turned on where it stood only till the
+/// centre was within reach (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2, Aiming: turret
+/// first, then hull).
+fn assert_centre_at_arc_edge(t: &TestSim, arc: f32) {
+    let off = bearing(t, 1, 2);
+    assert!(
+        (off.abs() - arc / 2.0).abs() < 0.01,
+        "its target's centre is at its arc's edge: {off:.3}° off its heading"
     );
 }
 
@@ -278,10 +301,11 @@ fn bearing_to(t: &TestSim, n: u32, at: Vec2) -> f32 {
     wrap_angle(vector_angle(at - unit.pos) - unit.facing).to_degrees()
 }
 
-/// How far unit `target` is for unit `n`'s Range (`systems/combat.md > Range Measurement`), su.
+/// How far unit `target` is for unit `n`'s Range, along the line from `n`'s centre to its centre, as an approach
+/// measures it (`systems/combat.md > Range Measurement`), su.
 fn reach(t: &TestSim, n: u32, target: u32) -> f32 {
     let shape = |n: u32| Shape::of(t.sim().object(id(n)).expect("it lives"));
-    shape(n).range_to(&shape(target))
+    shape(n).line_range_to(&shape(target))
 }
 
 /// The ticks in which unit `n` launched a missile.
@@ -328,7 +352,8 @@ fn past_a_factory() -> (TestSim, Tick) {
 /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, turning in place: the Laser Battery,
 /// ordered to attack the Factory as it drives past it at its MaxSpeed (the Factory 16° out of its arc),
 /// brakes to a stop where its braking leaves it, turns where it stands till part of the Factory is in its 30° arc, not
-/// to face it, and first hits it after its Aim. It never drives to a point.
+/// to face it, and aims; its hull turns on, aiming, only till the Factory's centre is at its arc's edge
+/// (`> AttackingObject > Algorithm` 2, Aiming), and it first hits it after its Aim. It never drives to a point.
 #[test]
 fn a_laser_battery_driving_past_a_factory_turns_only_till_part_of_it_is_in_its_arc_and_fires() {
     let (mut t, at) = past_a_factory();
@@ -338,7 +363,9 @@ fn a_laser_battery_driving_past_a_factory_turns_only_till_part_of_it_is_in_its_a
         into_arc(&t, 1, 2, 30.0) < 0.0,
         "the Factory is out of its arc as it is ordered"
     );
-    let seen_ = until_it_fires(&mut t, at + 200);
+    let mut seen_ = until_it_aims(&mut t, at + 200);
+    assert_part_in_arc(&t, 30.0);
+    seen_.extend(until_it_fires(&mut t, at + 200));
     assert!(
         (at + 26..=at + 28).contains(&fired(&t)),
         "ordered in tick {at}, it fired in tick {}",
@@ -350,7 +377,7 @@ fn a_laser_battery_driving_past_a_factory_turns_only_till_part_of_it_is_in_its_a
         farthest(&seen_, from)
     );
     assert!(!drove(&seen_), "it drove to no point");
-    assert_part_in_arc(&t, 30.0);
+    assert_centre_at_arc_edge(&t, 30.0);
 }
 
 /// Player 1's Lancer (1) at the centre of tile (8, 10), facing east, and player 2's Recruit (2) at the centre of tile
@@ -372,16 +399,19 @@ fn lancer_and(x: i32, y: i32) -> TestSim {
 
 /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, turning in place: the Lancer, the Recruit
 /// 2 tiles off its side, in Range, 90° off its heading, turns where it stands at its TurnRate, 7.5° a tick, till part
-/// of the Recruit is in its 30° arc (72°, in ticks 1 to 10), and first hits it in tick 13, after its Aim. It never
-/// moves.
+/// of the Recruit is in its 30° arc (72°, in ticks 1 to 10), and aims; its hull turns on, aiming, only till the
+/// Recruit's centre is at its arc's edge (`> AttackingObject > Algorithm` 2, Aiming), and it first hits it in tick
+/// 13, after its Aim. It never moves.
 #[test]
 fn a_lancer_with_a_target_in_range_off_its_side_turns_on_the_spot_till_it_is_in_its_arc_and_fires() {
     let mut t = lancer_and(8, 12);
     let from = t.pos(1);
-    let seen_ = until_it_fires(&mut t, 200);
+    let mut seen_ = until_it_aims(&mut t, 200);
+    assert_part_in_arc(&t, 30.0);
+    seen_.extend(until_it_fires(&mut t, 200));
     assert!((12..=14).contains(&fired(&t)), "it fired in tick {}", fired(&t));
     assert!(farthest(&seen_, from) < 0.5 && !drove(&seen_), "it never moved");
-    assert_part_in_arc(&t, 30.0);
+    assert_centre_at_arc_edge(&t, 30.0);
 }
 
 /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach to a firing position, the fastest
@@ -425,7 +455,9 @@ fn a_lancer_with_a_target_ahead_and_aside_out_of_range_drives_straight_at_it_and
 
 /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, turning in place: the Laser Battery, the
 /// Recruit 5 tiles behind it, in Range, turns where it stands at its SpinRate (about 143° a second), one way only, till
-/// part of the Recruit is in its 30° arc, and first hits it after its Aim, in tick 44. It never moves.
+/// part of the Recruit is in its 30° arc, and aims; its hull turns on, aiming, only till the Recruit's centre is at
+/// its arc's edge (`> AttackingObject > Algorithm` 2, Aiming), and it first hits it after its Aim, in tick 44. It
+/// never moves.
 #[test]
 fn a_laser_battery_with_a_target_in_range_behind_it_turns_where_it_stands() {
     let mut t = ScenarioBuilder::new(&map(30, 21, []))
@@ -438,11 +470,13 @@ fn a_laser_battery_with_a_target_in_range_behind_it_turns_where_it_stands() {
     t.without_auto_targeting();
     t.order_at(1, P1, &[id(1)], OrderKind::Attack(id(2)), false);
     let from = t.pos(1);
-    let seen_ = until_it_fires(&mut t, 300);
+    let mut seen_ = until_it_aims(&mut t, 300);
+    assert_part_in_arc(&t, 30.0);
+    seen_.extend(until_it_fires(&mut t, 300));
     assert!((43..=45).contains(&fired(&t)), "it fired in tick {}", fired(&t));
     assert!(farthest(&seen_, from) < 0.5 && !drove(&seen_), "it never moved");
     assert!(turned_one_way(&seen_, 0.0), "it turned one way only");
-    assert_part_in_arc(&t, 30.0);
+    assert_centre_at_arc_edge(&t, 30.0);
 }
 
 /// Player 1's Assault Bike (1) at `at`, facing east, and player 2's Drone (2) at `drone`. Player 2's Storage (3) keeps
@@ -465,30 +499,31 @@ fn bike_and(at: Vec2, drone: Vec2) -> TestSim {
 /// 40° arc, can bring it into its arc only by driving round. In tick 2 it is handed its way: east, at its MaxSpeed,
 /// then round its turning circle to tile (10, 10), 4 tiles east of the Drone and 1 south, heading west (its 36 su width
 /// plans on one tile's clearance, `nav::size_class`): a tile counts only where its coast keeps the Drone in its arc,
-/// and from the nearer ones it wouldn't. Till tick 10 a chase at it
+/// and from the nearer ones it wouldn't. Till tick 5 a chase at it
 /// (the fallback's own move at a target standing still) is no firing position (`systems/controls/command_behaviors.md >
-/// AttackingObject > Target inside MinRange`; from where it stands in tick 2, 37 su from the Drone's centre). From tick
-/// 11 the chase first counts, sooner than the rest of its way, and it drives at the Drone from there, round its turning
-/// circle, clockwise only. It brakes once its stop keeps the Drone in its arc (Pursuit braking), and first fires in
-/// tick 72, after its Aim. It goes 365 su out at the farthest, on 730 su of way.
+/// AttackingObject > Target inside MinRange`; from where it stands in tick 2, 37 su from the Drone's centre; MinRange
+/// measured along the line to the Drone's centre, `systems/combat.md > Range Measurement`). From tick 6 the chase
+/// first counts, sooner than the rest of its way, and it drives at the Drone from there, round its turning circle,
+/// clockwise only. It brakes once its stop keeps the Drone in its arc (Pursuit braking), and first fires in tick 74,
+/// after its Aim. It goes 384 su out at the farthest, on 766 su of way.
 #[test]
 fn an_assault_bike_with_a_target_in_range_beside_it_drives_round_then_at_it_till_it_is_in_its_arc_and_fires() {
     let mut t = bike_and(centre(6, 6), centre(6, 9));
     let from = t.pos(1);
     let seen_ = until_it_fires(&mut t, 200);
-    assert!((71..=73).contains(&fired(&t)), "it fired in tick {}", fired(&t));
+    assert!((73..=75).contains(&fired(&t)), "it fired in tick {}", fired(&t));
     let goals: Vec<MoveGoal> = seen_.iter().map(|s| s.goal).collect();
     let chase = MoveGoal::Object { id: id(2), reach: 0.0 };
     assert!(
-        goals[1..10].iter().all(|goal| matches!(goal, MoveGoal::Point(_)))
-            && goals[10..].iter().all(|&goal| goal == chase),
-        "its way from tick 2, a chase from tick 11: {:?}",
+        goals[1..5].iter().all(|goal| matches!(goal, MoveGoal::Point(_)))
+            && goals[5..].iter().all(|&goal| goal == chase),
+        "its way from tick 2, a chase from tick 6: {:?}",
         runs(&goals)
     );
     let (out, way) = (farthest(&seen_, from), driven(&seen_, from));
-    assert!((340.0..390.0).contains(&out), "it went 365 su out: {out:.0}");
-    assert!((700.0..760.0).contains(&way), "its way about 730 su: {way:.0}");
-    // Its way from tick 2 and its chase from tick 11 meet with one turn back, early in the chase.
+    assert!((360.0..410.0).contains(&out), "it went 384 su out: {out:.0}");
+    assert!((740.0..790.0).contains(&way), "its way about 766 su: {way:.0}");
+    // Its way from tick 2 and its chase from tick 6 meet with one turn back, early in the chase.
     assert!(reversals(&seen_, 0.0) <= 1, "it turned back at most once");
     assert!(reach(&t, 1, 2) <= 5.0 * SU_PER_GU, "it fired from within its Range");
     assert_part_in_arc(&t, 40.0);
@@ -583,13 +618,13 @@ struct Chase {
 /// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Moving targets and Pursuit braking). Its
 /// first Aim, begun in tick 70 as it turns where it stands, the Demolisher at its top speed, which the Hand of Heaven's
 /// quicker start would otherwise outrun, and just within its Range, is cut in tick 78: it sets off after the
-/// Demolisher in tick 79, as standing would not keep it, but from rest is too slow to keep it in Range, a miss
+/// Demolisher in that tick, as standing would not keep it, but from rest is too slow to keep it in Range, a miss
 /// against a fleeing target that the design accepts (`> AttackingObject > Algorithm` 4, Pursuit braking, the Hand of
 /// Heaven included). It chases it (`orders::approach`, a chase), moving at it in every tick and never stopping, and
-/// from tick 188 has the Demolisher in its Range and arc in every tick, braking only while braking keeps it in Range:
-/// its speed stays above a third of its top speed. Its Aim, begun in tick 188, is never cut short, and each later one
+/// from tick 179 has the Demolisher in its Range and arc in every tick, braking only while braking keeps it in Range:
+/// its speed stays above a third of its top speed. Its Aim, begun in tick 179, is never cut short, and each later one
 /// begins as its reload ends (`systems/combat.md > AttackPhase`; its timings:
-/// `factions/cults/units/hand_of_heaven.md`): it launches in ticks 255, 415 and 575, each time its Aim completes.
+/// `factions/cults/units/hand_of_heaven.md`): it launches in ticks 246, 406 and 566, each time its Aim completes.
 #[test]
 fn a_hand_of_heaven_after_a_fleeing_vehicle_follows_it_without_stopping_and_launches_each_time_its_aim_completes() {
     let mut t = after_a_demolisher();
@@ -644,7 +679,7 @@ fn a_hand_of_heaven_after_a_fleeing_vehicle_follows_it_without_stopping_and_laun
     assert_eq!(cut, 78, "its first Aim cut in tick 78");
     // It follows without stopping: once it drives, it moves at the Demolisher in every tick and never stands.
     let drove = (ordered..log.len()).find(|&k| !log[k].stands).expect("it drives");
-    assert_eq!(drove, 80, "it sets off in tick 79 and drives from tick 80");
+    assert_eq!(drove, 78, "it sets off and drives in tick 78, as its Aim is cut");
     let stops: Vec<usize> = (drove..log.len()).filter(|&k| log[k].stands).collect();
     assert!(stops.is_empty(), "it never stops once it drives: {stops:?}");
     let elsewhere: Vec<usize> = (drove..log.len()).filter(|&k| !log[k].chases).collect();
@@ -653,7 +688,7 @@ fn a_hand_of_heaven_after_a_fleeing_vehicle_follows_it_without_stopping_and_laun
         "it moves at the Demolisher in every tick it drives: {elsewhere:?}"
     );
     let steady = log.iter().rposition(|c| !c.fires).expect("out of its Range at first") + 1;
-    assert_eq!(steady, 188, "the Demolisher in its Range and arc from tick 188 on");
+    assert_eq!(steady, 179, "the Demolisher in its Range and arc from tick 179 on");
     assert!(aim_begins(steady), "its Aim begins in tick {steady}");
     let (slowest, at) = (steady..log.len())
         .map(|k| (log[k].speed, k))
@@ -667,7 +702,7 @@ fn a_hand_of_heaven_after_a_fleeing_vehicle_follows_it_without_stopping_and_laun
         .map(|n| steady as Tick + attack.aim_ticks + attack.firing_ticks - 1 + n * period)
         .collect();
     assert_eq!(launches(&t, 1), completes, "a launch each time its Aim completes");
-    assert_eq!(completes, [255, 415, 575]);
+    assert_eq!(completes, [246, 406, 566]);
 }
 
 /// Player 1's Hand of Heaven (1) at `at`, facing east, ordered in tick 1 to attack the ground at `ground`, and player

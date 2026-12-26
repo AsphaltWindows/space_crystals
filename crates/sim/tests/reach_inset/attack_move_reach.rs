@@ -46,7 +46,7 @@ fn in_a_corridor_the_units_behind_give_up_their_chase_once() {
         ) // 1
         .spawn(ObjectKind::Generator, Some(P1), SpawnAt::Tile(TilePos::new(20, 6))); // 2
     for i in 0..4 {
-        let at = v(540.0 + 45.0 * i as f32, 224.0);
+        let at = v(536.0 + 46.0 * i as f32, 224.0);
         builder = builder.spawn(ObjectKind::Guard, Some(P2), SpawnAt::Point(at)); // 3 to 6
     }
     let mut t = builder.start();

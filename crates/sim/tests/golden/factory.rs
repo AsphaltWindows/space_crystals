@@ -40,15 +40,16 @@ const OUT: [Tick; 4] = [480, 960, 1440, 1920];
 const ATTACK: Tick = secs(72.5);
 /// Where they attack-move to: past player 2's Recruits.
 const ONTO: (i32, i32) = (33, 9);
-/// The game's last tick.
-const END: Tick = secs(100.0);
+/// The game's last tick, after the last of player 2's units falls (tick 3281).
+const END: Tick = secs(105.0);
 /// Player 2's Recruits stand this far west of their tiles' centres: a quarter grid unit.
 const WEST: Vec2 = Vec2::new(16.0, 0.0);
 
 /// The hits of the game so far: by the Raptors on the Recruits and on the Sparrows, by the Twisters on the Sparrows,
-/// and on the vehicles by each of player 2's kinds (as the game plays: the Raptors' missiles hit the Recruits 15 times
-/// and kill two of the four, which reach the vehicles and strike them, and the Twisters' rounds the two Sparrows,
-/// which never come within their Range of 3 grid units of a vehicle; the Raptors hit neither Sparrow).
+/// and on the vehicles by each of player 2's kinds (as the game plays: the Raptors' missiles hit the Recruits 17 times
+/// and kill the four, two of them after they reach the vehicles and strike them, the last in tick 3281, and the
+/// Twisters' rounds the two Sparrows, which come within their Range of 3 grid units of a Raptor for 3 hits; the Raptors
+/// hit neither Sparrow).
 #[derive(Default)]
 struct Hits {
     raptor_on_recruits: u32,
@@ -76,7 +77,7 @@ fn p1(command: Command) -> PlayerCommand {
 /// stops on it, and each of the others, the point taken, parks at the free spot nearest it. At
 /// [`ATTACK`] the four attack-move east: the Raptors' missiles kill two of the Recruits, the Twisters' machine guns,
 /// which hit air alone, the Sparrows: a Raptor whose Recruit runs in inside the circles it turns on drives straight on
-/// to come round onto it (`orders::aim`). All six of player 2's units fall.
+/// to come round onto it (`orders::aim`). All six of player 2's units fall, the last in tick 3281.
 pub(crate) fn gdo_vehicles() -> Game {
     let builder = ScenarioBuilder::new(&open(40, 20))
         .faction(P1, Faction::Gdo)

@@ -569,6 +569,44 @@ fn a_disable_ends_at_its_time_with_its_event_once() {
     }
 }
 
+/// `systems/combat.md > Range Measurement`: a cast range and a leash keep the nearest-point measure, which an attack's
+/// Range leaves for the line to the target's centre. Player 2's Bike, made 600 su long by a test def, lies east of the
+/// caster and above it, the caster level with neither its end nor its side: the cast (range 7 grid units) lands at
+/// once on a Bike whose nearest corner is about 396 su off, though the line to its centre meets it about 610 su off,
+/// and the leash (10 grid units) holds at a corner about 566 su off, the line about 778.
+#[test]
+fn a_cast_range_and_a_leash_take_the_nearest_point_not_the_line() {
+    let _long = TestDef::set(crate::defs::ObjectDef {
+        footprint: crate::defs::Footprint::Silhouette { w: 600.0, h: 40.0 },
+        ..ObjectKind::AssaultBike.def().clone()
+    });
+    const LONG_BIKE: ObjectId = ObjectId(2);
+    // The Bike's west end at x 1200, its bottom face at y 320.
+    let bike_at = Vec2::new(1500.0, 300.0);
+    let measures = |sim: &Sim| {
+        let shape = |id| crate::shape::Shape::of(sim.object(id).unwrap());
+        (
+            shape(CASTER).range_to(&shape(LONG_BIKE)),
+            shape(CASTER).line_range_to(&shape(LONG_BIKE)),
+        )
+    };
+    let (_defs, mut sim) = game(&[
+        (ObjectKind::SabreLegionnaire, P1, at(1200.0 - 280.0, 320.0 + 280.0)),
+        (ObjectKind::AssaultBike, P2, SpawnAt::Point(bike_at)),
+    ]);
+    let (nearest, line) = measures(&sim);
+    assert!(nearest <= gu(7.0) && line > gu(7.0), "{nearest} {line}");
+    cast_now(&mut sim, CASTER, LONG_BIKE);
+    let (_defs, sim) = game(&[
+        (ObjectKind::SabreLegionnaire, P1, at(1200.0 - 400.0, 320.0 + 400.0)),
+        (ObjectKind::AssaultBike, P2, SpawnAt::Point(bike_at)),
+    ]);
+    let (nearest, line) = measures(&sim);
+    assert!(nearest <= gu(10.0) && line > gu(10.0), "{nearest} {line}");
+    let (bike, caster) = (sim.object(LONG_BIKE).unwrap(), sim.object(CASTER).unwrap());
+    assert!(!past_leash(bike, caster, sim.map()));
+}
+
 /// `systems/mechanics/disable.md > Rules`, Leash: the caster walked away breaks the tether in
 /// the tick it passes the leash, edge to edge, not before, and the vehicle acts from the next.
 #[test]

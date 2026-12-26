@@ -130,18 +130,66 @@ pub fn inside_min_range(attrs: &AttackAttrs, distance: f32) -> bool {
 }
 
 /// `systems/combat.md > Range Measurement`: how far the shape `target` is from the shape `attacker` for an attack with
-/// `attrs`, space units, the distance its Range and MinRange are taken over: from the attacker's centre to the target's
-/// shape ([`Shape::range_to`]). A melee attack's reach is the gap between their edges ([`Shape::gap`]), the same as its
-/// radius plus the contact gap from its centre for a round attacker. Every check of an attack's Range measures so.
+/// `attrs`, space units, the distance its Range and MinRange are taken over: along the line from the attacker's centre
+/// to the target's centre, to where it first meets the target's shape ([`Shape::line_range_to`]), the line a unit
+/// aiming at the centre fires along ([`fire_distance`]). A melee attack's reach starts at the attacker's edge on that
+/// line, its radius for a round attacker. Every check of an attack's Range measures so: firing, the approach and
+/// auto-targeting. The ranges the design measures like a weapon's but no attack has (a cast's, a leash, a relay) and
+/// sight take the nearest point ([`Shape::range_to`]).
 pub fn range_distance(attrs: &AttackAttrs, attacker: &Shape, target: &Shape) -> f32 {
+    let line = attacker.line_range_to(target);
     match attrs.attack_type {
-        AttackType::FullyConnected(FullyConnectedSubtype::Melee) => attacker.gap(target),
+        AttackType::FullyConnected(FullyConnectedSubtype::Melee) => {
+            (line - attacker.extent_toward(target.centre())).max(0.0)
+        }
         AttackType::FullyConnected(FullyConnectedSubtype::Ranged)
         | AttackType::HeadDisjointed
         | AttackType::TailDisjointed
-        | AttackType::DoublyDisjointed => attacker.range_to(target),
+        | AttackType::DoublyDisjointed => line,
     }
 }
+
+/// `systems/combat.md > Range Measurement`, Firing: how far along the attacker's line of fire, from its centre in the
+/// direction `aim` (radians), it first meets `target`'s shape, space units, as [`range_distance`] measures (a melee
+/// attack from the attacker's edge on that line); `None` if the line misses it.
+pub fn fire_distance(attrs: &AttackAttrs, attacker: &Shape, aim: f32, target: &Shape) -> Option<f32> {
+    let dir = crate::math::facing_vector(aim);
+    let met = target.ray_entry(attacker.centre(), dir)?;
+    Some(match attrs.attack_type {
+        AttackType::FullyConnected(FullyConnectedSubtype::Melee) => {
+            (met - attacker.extent_toward(attacker.centre() + dir)).max(0.0)
+        }
+        AttackType::FullyConnected(FullyConnectedSubtype::Ranged)
+        | AttackType::HeadDisjointed
+        | AttackType::TailDisjointed
+        | AttackType::DoublyDisjointed => met,
+    })
+}
+
+/// `systems/combat.md > Range Measurement`, Firing: whether the line of fire of an attack with `attrs` from the shape
+/// `attacker` in the direction `aim` (radians) meets `target`'s shape within Range and beyond MinRange
+/// ([`fire_distance`]), with the ElevationModifier between `source` and `target_elevation`: the permission to fire.
+/// Aimed at the target's centre, to within [`CENTRED`], its line is the one [`reaches`] measures, and [`reaches`]
+/// decides, so that a unit the approach stopped in Range and that aims at the centre may fire, to the last float step.
+pub fn fires_along(
+    attrs: &AttackAttrs,
+    attacker: &Shape,
+    source: Elevation,
+    aim: f32,
+    target: &Shape,
+    target_elevation: Elevation,
+) -> bool {
+    let toward = target.centre() - attacker.centre();
+    if toward != Vec2::ZERO && crate::math::wrap_angle(crate::math::vector_angle(toward) - aim).abs() <= CENTRED {
+        return reaches(attrs, attacker, source, target, target_elevation);
+    }
+    fire_distance(attrs, attacker, aim, target)
+        .is_some_and(|distance| within_range(attrs, distance, source, target_elevation))
+}
+
+/// How near an aim is to the line to its target's centre to count as on it ([`fires_along`]), radians: the rounding of
+/// a facing turned onto that line, a hull's and a turret's added; 0.005 su off the line 512 su away.
+pub const CENTRED: f32 = 1e-5;
 
 /// `systems/combat.md > AttackAttributes > Range Measurement`: whether an attack with `attrs`
 /// reaches from the shape `attacker` to the shape `target`: their distance ([`range_distance`]) is within Range and
@@ -325,6 +373,52 @@ mod tests {
         ranged.min_range = 1.0;
         assert!(!reaches(&ranged, &pk, level, &guard(gu(1.0) - 1.0), level));
         assert!(reaches(&ranged, &pk, level, &guard(gu(1.0)), level));
+    }
+
+    /// `systems/combat.md > Range Measurement`, Firing, melee: a Recruit's reach (its radius and 8 su from its centre)
+    /// runs along the line to the target's centre, or along its line of fire. Beside the end of a 128 x 64 su
+    /// rectangle, level with its top face, the line to its centre meets its end farther off than its nearest corner:
+    /// the reach takes the line, not the gap between the edges.
+    #[test]
+    fn a_melee_reach_runs_along_the_line_from_the_attackers_centre() {
+        use crate::defs::ObjectKind;
+        let attrs = ObjectKind::Recruit.def().unit.as_ref().unwrap().attack.unwrap();
+        let level = Elevation::Level(0);
+        let block = Shape::rect(Vec2::new(500.0, 500.0), Vec2::new(64.0, 32.0));
+        let radius = ObjectKind::Recruit.def().half_extents().unwrap().x;
+        let reach = radius + max_range(&attrs, level, level);
+        // Level with its top face (y 468), `d` off its west end (x 436): its nearest corner is `d` off, and the line
+        // to its centre (500, 500), rising 32 in 64 + `d`, enters the end at `d` times sqrt(1 + (32 / (64 + d))²).
+        let recruit = |d: f32| Shape::circle(Vec2::new(436.0 - d, 468.0), radius);
+        let along = |d: f32| recruit(d).line_range_to(&block);
+        for d in [6.0, 12.0] {
+            let me = recruit(d);
+            assert!((me.range_to(&block) - d).abs() < 1e-3, "{d}: its nearest corner");
+            assert!(along(d) > d + 0.01, "{d}: the line enters farther off: {}", along(d));
+            assert!(
+                (range_distance(&attrs, &me, &block) - (along(d) - radius).max(0.0)).abs() < 1e-3,
+                "{d}"
+            );
+            assert_eq!(reaches(&attrs, &me, level, &block, level), along(d) <= reach, "{d}");
+        }
+        // A corner `reach` su off reaches by the gap, not by the line.
+        let at_reach = recruit(reach);
+        assert!(at_reach.gap(&block) <= reach - radius + 1e-3);
+        assert!(
+            !reaches(&attrs, &at_reach, level, &block, level),
+            "out of reach along the line"
+        );
+        // Along a line of fire straight at its end it reaches as far as along the line to its centre head on.
+        let head_on = Shape::circle(Vec2::new(436.0 - reach + 0.5, 500.0), radius);
+        assert!(reaches(&attrs, &head_on, level, &block, level));
+        assert!(
+            fires_along(&attrs, &head_on, level, 0.0, &block, level),
+            "east, at its end"
+        );
+        assert!(
+            !fires_along(&attrs, &head_on, level, crate::math::PI / 2.0, &block, level),
+            "off it"
+        );
     }
 
     /// `systems/combat.md > Range Measurement`: the reach of a long vehicle doesn't depend on its heading. A Demolisher

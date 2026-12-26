@@ -274,12 +274,15 @@ fn a_hover_follows_a_fleeing_target_without_stopping() {
 /// The Demolisher, a TrackedVehicle, whose base turns in place: it pursues a target in its arc. Its thrust is weak
 /// beside its braking, so its chase starts as the Hand of Heaven's does
 /// ([`the_hand_of_heaven_follows_a_fleeing_target_without_stopping`]): from rest, a little beyond its Range, the prey
-/// fleeing as it comes into Range. It sees no farther than it shoots, from its centre: spotters keep the prey in its
-/// owner's sight.
+/// fleeing as it comes into Range, here ordered off in tick 17, just before its approach look-ahead would start its
+/// stop (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Approach look-ahead), while it
+/// still drives: one that has stopped as the prey flees starts again from rest, catches it up fast, brakes within
+/// Range and loses it, the stop-start Pursuit braking accepts. It sees no farther than it shoots, from its centre:
+/// spotters keep the prey in its owner's sight.
 #[test]
 fn a_tracked_vehicle_follows_a_fleeing_target_without_stopping() {
     let chaser = ObjectKind::Demolisher;
-    follows_from(chaser, beyond(chaser) - 4.0, 23, &spotters());
+    follows_from(chaser, beyond(chaser) - 4.0, 17, &spotters());
 }
 
 /// An Assault Bike braked by its behaviour on the arc of its turn, its `Mover::brake` set before each tick as
@@ -460,35 +463,52 @@ fn prey_in_arc(t: &TestSim, chaser: ObjectKind, centre: bool) -> bool {
     crate::combat::turret::in_arc(&attrs, unit.facing, unit.pos, &shape)
 }
 
-/// Steps until the chaser fires at the prey, before tick `by`, its hull neither turning nor moving meanwhile.
-fn fires_without_turning(t: &mut TestSim, by: u32) {
-    let (facing, at) = (t.sim().object(CHASER).expect("it lives").facing, t.pos(CHASER.0));
+/// Steps until the chaser fires at the prey, before tick `by`, never moving: aiming at the prey's centre, its turret at
+/// the edge of its arc, its hull turns toward the centre only till the centre is at that edge, never squarely at it
+/// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2, Aiming: turret first, then hull).
+fn fires_turning_to_the_arc_edge(t: &mut TestSim, chaser: ObjectKind, by: u32) {
+    let half = unit_def(chaser).turret.expect("a turret").turn_angle / 2.0;
+    let at = t.pos(CHASER.0);
+    let off = |t: &TestSim| {
+        let unit = t.sim().object(CHASER).expect("it lives");
+        let centre = Shape::of(t.sim().object(PREY).expect("it lives")).centre();
+        crate::math::wrap_angle(crate::math::vector_angle(centre - unit.pos) - unit.facing).abs()
+    };
+    let mut was = off(t);
     loop {
         assert!(t.sim().tick() < by, "it never fired\n{}", t.ascii(None));
         let events = t.events().len();
         t.step();
-        let turned = t.sim().object(CHASER).expect("it lives").facing != facing;
+        let (tick, now) = (t.sim().tick(), off(t));
+        assert!(t.pos(CHASER.0).distance(at) < 1e-3, "it moved at tick {tick}");
         assert!(
-            !turned && t.pos(CHASER.0).distance(at) < 1e-3,
-            "its hull turned or moved at tick {}",
-            t.sim().tick()
+            now <= was + 1e-6 && now >= half - 1e-4,
+            "tick {tick}: its target's centre {}° off its heading",
+            now.to_degrees()
         );
+        was = now;
         let fired = t.events()[events..].iter().any(|(_, e)| match e {
             SimEvent::Attacked { attacker, target, .. } => *attacker == CHASER && *target == PREY,
             SimEvent::ProjectileLaunched { shooter, target, .. } => *shooter == CHASER && *target == Some(PREY),
             _ => false,
         });
         if fired {
+            assert!(
+                (now - half).abs() < 1e-4,
+                "tick {tick}: its target's centre at its arc's edge as it fires, {}° off",
+                now.to_degrees()
+            );
             return;
         }
     }
 }
 
 /// `systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2: a Lancer, standing, attacking a Seeker in
-/// its Range whose centre is 20° off its facing, beyond its 30° arc, but whose near corners are within it: it fires
-/// with no turn of its hull, its turret at the arc's edge.
+/// its Range whose centre is 20° off its facing, beyond its 30° arc, but whose near corners are within it: it aims at
+/// once, and its hull turns on the spot only the 5° that bring the Seeker's centre to the arc's edge, where its turret
+/// fires.
 #[test]
-fn a_target_with_only_its_edge_in_the_arc_is_fired_at_with_no_hull_turn() {
+fn a_target_with_only_its_edge_in_the_arc_is_fired_at_as_the_hull_brings_its_centre_to_the_arc() {
     let chaser = ObjectKind::Lancer;
     let at = START + Vec2::new(400.0, 0.0);
     let off = Vec2::from_angle(20.0f32.to_radians()) * 110.0;
@@ -497,20 +517,21 @@ fn a_target_with_only_its_edge_in_the_arc_is_fired_at_with_no_hull_turn() {
         .spawn_unit_at(1, chaser, P1, at)
         .spawn_unit_at(1, ObjectKind::Seeker, P2, at + off)
         .order_at(2, P1, &[CHASER], OrderKind::Attack(PREY), false)
-        .run_until(2);
+        .run_until(1);
     assert!(prey_in_arc(&t, chaser, false), "its near corners in the arc");
     assert!(!prey_in_arc(&t, chaser, true), "its centre out of it");
     assert!(
         distance(t.sim()) <= range(chaser) && distance(t.sim()) > gu(attack(chaser).min_range),
         "in Range"
     );
-    fires_without_turning(&mut t, 200);
+    fires_turning_to_the_arc_edge(&mut t, chaser, 200);
 }
 
 /// A Laser Battery, mobile, attacking a Factory in its Range whose centre is 21° off its facing, beyond its 30° arc,
-/// but the nearest corner of whose footprint is 10° off, within it: it fires with no turn of its hull.
+/// but the nearest corner of whose footprint is 10° off, within it: its hull turns on the spot only till the Factory's
+/// centre is at the arc's edge, and it fires.
 #[test]
-fn a_laser_battery_with_a_corner_of_a_building_in_its_arc_fires_with_no_turn() {
+fn a_laser_battery_with_a_corner_of_a_building_in_its_arc_turns_only_till_its_centre_is_at_the_arc_edge() {
     let chaser = ObjectKind::LaserBattery;
     let mut t = ScenarioBuilder::new(&open())
         .spawn(chaser, Some(P1), SpawnAt::Point(Vec2::new(300.0, 270.0)))
@@ -518,11 +539,11 @@ fn a_laser_battery_with_a_corner_of_a_building_in_its_arc_fires_with_no_turn() {
         .start();
     t.without_auto_targeting()
         .order_at(2, P1, &[CHASER], OrderKind::Attack(PREY), false)
-        .run_until(2);
+        .run_until(1);
     assert!(prey_in_arc(&t, chaser, false), "a corner of it in the arc");
     assert!(!prey_in_arc(&t, chaser, true), "its centre out of it");
     assert!(distance(t.sim()) <= range(chaser), "in Range");
-    fires_without_turning(&mut t, 300);
+    fires_turning_to_the_arc_edge(&mut t, chaser, 300);
 }
 
 /// A Seeker halted against a standing target, in Range, sets off when the target flees at a quarter of its speed (a

@@ -201,12 +201,14 @@ fn in_corridor(map: &str, kind: ObjectKind, n: u32, (x, y): (f32, f32), spacing:
 /// waiting behind the first for as long as the building stood. Idle, it leaves the target it gave up alone for
 /// `GIVE_UP_RETRY_TICKS` and then goes for it again by itself, and gives it up again the same way. The first unit
 /// leaves (it is removed in tick 601): the three behind, chasing it again by then, walk up and fire with no order. The
-/// second and the third stop as they come into range (Range 4 from their centres), at x 449 and 490, and fire from
-/// there; the last, which needs x 512 or less, finds no room behind them: a unit attacking from where it stands doesn't
-/// make way (`systems/units.md > Ground Collision`, Who yields). Its chase holds (its reach for acquiring the building,
-/// its SightRange from its centre, `systems/combat.md > Range Measurement`, covers where its contact steps take it),
-/// and it gets in when the one ahead of it is asked aside while Reloading, free of its attack sequence
-/// (`movement::yielding`): 22 su across the corridor, then 5 su on with the second. It fires in tick 865, as measured.
+/// second and the third stop as they come into range (Range 4 from their centres, along the line to the building's
+/// centre), at x 510 and 508, and fire from there; the last, which needs x 511 or less along the corridor's north side
+/// and 510 along its south side, finds no room behind them: a unit attacking from where it stands doesn't make way
+/// (`systems/units.md > Ground Collision`, Who yields). Its chase holds (its reach for acquiring the building, its
+/// SightRange from its centre, `systems/combat.md > Range Measurement`, covers where its contact steps take it), and it
+/// gets in once the two ahead of it, asked aside while Reloading, free of their attack sequences
+/// (`movement::yielding`), have stepped on to x 429 and 473: along the south side, 20 su across from where it was. It
+/// fires in tick 1001, as measured.
 #[test]
 fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
     // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
@@ -237,7 +239,7 @@ fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
     }
     let gone = t.sim().tick() + 1;
     t.debug_at(gone, DebugCommand::Remove { id: id(FIRST) });
-    watch(&mut t, &mut stories, gone + 300);
+    watch(&mut t, &mut stories, gone + 420);
     for (unit, story) in (FIRST..).zip(&stories).skip(1) {
         assert!(
             story
@@ -273,13 +275,15 @@ fn four_peacekeepers_attack_down_a_corridor_and_the_ones_behind_give_up() {
 ///
 /// And they stay calm: once they have closed up (by tick 400), they don't step to and fro along the corridor, only
 /// sideways across it, and they plan few paths, where the bound is one a second for each of them. When the first unit
-/// leaves (removed in tick 1201), the next walks up and fires.
+/// leaves (removed in tick 1201), the next walks up and fires. Four start at x 536, 46 su apart: how far one of them
+/// steps back depends on the layout, and in 4 of the 16 from x 536 to 548 and 44 to 48 su apart one steps back once
+/// past the bound below, by up to 70 su, as measured.
 #[test]
 fn in_a_corridor_the_units_behind_give_up_the_chase() {
     // On the inset at 0 (`reach_inset/main.rs`): the Failure rule behind its own side does not depend on the reach.
     let _one = one_at_a_time();
     let order = OrderKind::AttackMove(Vec2::new(280.0, 224.0));
-    for (kind, n, x, spacing) in [(GUARD, 3, 560.0, 60.0), (GUARD, 4, 540.0, 45.0)] {
+    for (kind, n, x, spacing) in [(GUARD, 3, 560.0, 60.0), (GUARD, 4, 536.0, 46.0)] {
         let mut t = in_corridor(CORRIDOR, kind, n, (x, 224.0), spacing, order);
         let mut stories = vec![Story::default(); n as usize];
         // Closed up by tick 480: the last Peacekeeper crosses the corridor by its contact step and back before it

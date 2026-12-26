@@ -249,14 +249,16 @@ fn holding(at: Vec2, enemy: Vec2) -> TestSim {
 }
 
 /// A 360° turret turning 12° a tick, its gun with no Aim and one frame of Firing, holds position
-/// with an enemy due south. It locks the enemy in tick 2 and turns 12° a tick from then (`systems/combat.md >
-/// AttackPhase`: Aiming's TurretSourceAction is Turning); the eighth tick's turn lands on 90°, and the shot lands at
-/// the end of that tick. The base never turns.
+/// with an enemy due south, 200 su off, its near face 182 su off, in the gun's Range. It locks the enemy in tick 2 and
+/// turns 12° a tick from then (`systems/combat.md > AttackPhase`: Aiming's TurretSourceAction is Turning); the eighth
+/// tick's turn lands on 90°, and the shot lands at the end of that tick: the seventh's, at 84°, leaves its line of
+/// fire beside the Drone, whose corners are 5.6° off its centre (`systems/combat.md > Range Measurement`, Firing). The
+/// base never turns.
 #[test]
 fn turning_ninety_degrees_at_twelve_a_tick_takes_eight_ticks_before_the_first_shot() {
     let _def = turret_unit(turret(360.0, 12.0), GUN);
     let at = Vec2::new(300.0, 300.0);
-    let mut t = holding(at, at + Vec2::new(0.0, 120.0));
+    let mut t = holding(at, at + Vec2::new(0.0, 200.0));
     assert_eq!(turret_of(&t, UNIT), None, "no state before it locks or turns");
     for tick in 2..=9 {
         t.step();
@@ -275,14 +277,44 @@ fn turning_ninety_degrees_at_twelve_a_tick_takes_eight_ticks_before_the_first_sh
     assert_eq!(shots(&t, UNIT), vec![(9, ENEMY)], "the 8th tick of the turn");
 }
 
+/// The aim homes on the centre while it fires on an edge (`systems/controls/command_behaviors.md > AttackingObject >
+/// Algorithm` 2, Aiming; `systems/combat.md > Range Measurement`, Firing): a 360° turret turning 1° a tick, holding
+/// position with an enemy 8° to its right, 120 su off, has its line of fire across the Drone's near face from the
+/// start. It fires from the tick it locks it, every 4 ticks (`GUN`), and turns 1° a tick all the while, till it comes
+/// to rest on the Drone's centre in the eighth tick of its turn.
+#[test]
+fn the_aim_homes_on_the_centre_while_it_fires_on_an_edge() {
+    let _def = turret_unit(turret(360.0, 1.0), GUN);
+    let at = Vec2::new(300.0, 300.0);
+    let mut t = holding(at, toward(at, 8.0, 120.0));
+    let mut facings = Vec::new();
+    for _ in 2..=16 {
+        t.step();
+        facings.push(turret_of(&t, UNIT).expect("it locked").facing.to_degrees());
+    }
+    let wanted: Vec<f32> = (2..=16).map(|tick| ((tick - 1) as f32).min(8.0)).collect();
+    assert!(
+        facings.iter().zip(&wanted).all(|(f, w)| (f - w).abs() < ROUNDING),
+        "{facings:?}"
+    );
+    let fired = shots(&t, UNIT);
+    let turning: Vec<_> = (fired.iter().map(|&(tick, _)| tick)).filter(|&tick| tick < 9).collect();
+    assert!(
+        turning.len() >= 2 && turning[0] <= 3,
+        "it fired as it turned: {fired:?}"
+    );
+    assert!(fired.iter().all(|&(_, target)| target == ENEMY));
+}
+
 /// The addendum's test unit, a turret unit on TurnRate movement (a 90° arc at 10° a tick), holding position: an enemy
-/// 40° to its left, it locks at once, turns to in 4 ticks and hits at the end of the 4th; one 60° to its left, wholly
-/// outside its arc (its nearest corner 48° off), it never locks nor fires at.
+/// 40° to its left, 160 su off, it locks at once, turns to in 4 ticks and hits at the end of the 4th (its line of fire
+/// first meets the Drone in the last of the four turns: its corners are at most 9° off its centre); one 60° to its
+/// left, 120 su off, wholly outside its arc (its nearest corner 48° off), it never locks nor fires at.
 #[test]
 fn a_90_degree_turret_at_10_a_tick_turns_to_what_its_arc_takes() {
     let _def = ninety_at_ten();
     let at = Vec2::new(300.0, 300.0);
-    let mut t = holding(at, toward(at, -40.0, 120.0));
+    let mut t = holding(at, toward(at, -40.0, 160.0));
     t.run_until(5);
     assert_eq!(shots(&t, UNIT), vec![(5, ENEMY)], "turned in ticks 2 to 5");
     let facing = turret_of(&t, UNIT).unwrap().facing.to_degrees();
@@ -331,9 +363,9 @@ fn a_45_degree_cone_holds_its_fire_at_a_target_30_degrees_off_until_the_base_tur
 }
 
 /// On a Move, the turret scans by itself, and fires as the unit passes a Drone 140 su north of
-/// its road; the unit drives on at full speed every tick, straight, until it arrives. In Firing and Cooldown the turret
-/// holds its facing (their TurretSourceActions are None), though its target moves round it; in the other ticks it
-/// tracks it.
+/// its road; the unit drives on at full speed every tick, straight, until it arrives. Its turret turns toward its
+/// target's centre in every phase, Firing and Cooldown included, as the target moves round it
+/// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2, Aiming).
 #[test]
 fn a_turret_fires_on_the_move_at_an_enemy_beside_the_road() {
     let _def = turret_unit(turret(360.0, 12.0), GUN);
@@ -344,7 +376,7 @@ fn a_turret_fires_on_the_move_at_an_enemy_beside_the_road() {
         .spawn_unit_at(1, ObjectKind::Drone, P2, Vec2::new(700.0, 260.0))
         .order_at(2, P1, &[UNIT], order, false)
         .run_until(2);
-    let (mut moving, mut held, mut tracked) = (Vec::new(), 0, 0);
+    let (mut moving, mut firing, mut tracked) = (Vec::new(), 0, 0);
     let phase_of = |t: &TestSim| t.sim().object(UNIT).unwrap().attack.as_ref().unwrap().phase;
     loop {
         let (pos, turret, phase) = (t.pos(1), turret_of(&t, UNIT), phase_of(&t));
@@ -368,13 +400,11 @@ fn a_turret_fires_on_the_move_at_an_enemy_beside_the_road() {
         let (Some(before), Some(after)) = (turret, turret_of(&t, UNIT)) else {
             continue;
         };
-        match phase {
-            Some(AttackPhase::Firing { .. } | AttackPhase::Cooldown) => {
-                assert_eq!(after.facing, before.facing, "tick {tick}: held in {phase:?}");
-                held += 1;
+        if after.locked.is_some() && after.facing != before.facing {
+            match phase {
+                Some(AttackPhase::Firing { .. } | AttackPhase::Cooldown) => firing += 1,
+                _ => tracked += 1,
             }
-            _ if after.locked.is_some() && after.facing != before.facing => tracked += 1,
-            _ => {}
         }
     }
     assert!(t.pos(1).distance(goal) < 1.0, "it arrived: {}", t.pos(1));
@@ -387,7 +417,10 @@ fn a_turret_fires_on_the_move_at_an_enemy_beside_the_road() {
     // The ticks it moved in follow one another (it never stopped), from soon after the order.
     assert_eq!(moving.windows(2).find(|w| w[1] != w[0] + 1), None);
     assert!(moving[0] <= 4, "it started in tick {}", moving[0]);
-    assert!(held > 0 && tracked > 0, "held {held}, tracked {tracked}");
+    assert!(
+        firing > 0 && tracked > 0,
+        "tracked in Firing or Cooldown {firing}, else {tracked}"
+    );
 }
 
 /// A round Silhouette (`systems/units.md > UnitCollision > Silhouette Rotation`) spans the bearings its tangents from

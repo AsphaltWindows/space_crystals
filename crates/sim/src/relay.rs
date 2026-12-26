@@ -208,9 +208,10 @@ impl Reach {
         })
     }
 
-    /// How far `node` is from the unit, as its weapon's Range measures (`combat::range_distance`), space units.
+    /// How far `node` is from the unit, space units: from its centre to the node's nearest point (`Shape::range_to`),
+    /// as a range the design measures like a weapon's but no attack has (`systems/combat.md > Range Measurement`).
     fn distance(&self, node: &Node) -> f32 {
-        crate::combat::range_distance(&self.attrs, &self.shape, &node.shape)
+        self.shape.range_to(&node.shape)
     }
 
     /// Whether `node` is within it, as its weapon's Range is measured (`systems/combat.md > Range Measurement`): a

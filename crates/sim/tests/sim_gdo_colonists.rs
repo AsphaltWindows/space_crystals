@@ -1,5 +1,6 @@
 //! The sim's tests of the GDO's and the Colonists' units and structures: `docs/architecture/sim-scenarios-and-tests-setup.md > Sim scenarios and tests`.
 
+mod aiming;
 #[path = "arsenal_research/main.rs"]
 mod arsenal_research;
 #[path = "artillery_rig/main.rs"]
@@ -35,6 +36,7 @@ mod heavy_portal;
 #[path = "labs_research/main.rs"]
 mod labs_research;
 mod lancer;
+mod look_ahead;
 #[path = "mechanics_research/main.rs"]
 mod mechanics_research;
 #[path = "mines/main.rs"]

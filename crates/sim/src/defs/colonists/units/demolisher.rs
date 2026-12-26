@@ -1,6 +1,6 @@
 //! The Demolisher — `factions/colonists/units/demolisher.md`: the Heavy Portal's semi-siege tracked vehicle
 //! ([`RECIPE`]). Its ground-only energy beam is held on one target and ramps (`systems/mechanics/damage_ramp.md`), from
-//! a narrow turret arc (`crate::combat::turret`), and out-ranges every static anti-ground defence.
+//! a tube fixed to its hull, which aims it (`crate::combat::turret`), and out-ranges every static anti-ground defence.
 //!
 //! Not built: the energy-weapon upgrade at the Fusion Core (its research is not in the game).
 
@@ -11,7 +11,6 @@ use crate::defs::units::{
 };
 use crate::defs::{Armor, Category, Footprint, ObjectDef, ObjectKind};
 use crate::defs::{ArmorUpgrade, ResearchLine, WeaponUpgrade};
-use crate::math::PI;
 use crate::player::Faction;
 use crate::units::{per_sec, per_sec2, secs};
 
@@ -51,10 +50,10 @@ pub(crate) const DEMOLISHER: ObjectDef = ObjectDef {
             reverse_max_speed: per_sec(28.0),
         },
         rugged_terrain_defense_bonus: None,
-        // `factions/colonists/units/demolisher.md > TurretAttributes`.
+        // `factions/colonists/units/demolisher.md > TurretAttributes`: no arc and no turn of its own; its hull aims it.
         turret: Some(TurretAttrs {
-            turn_angle: PI / 3.0,
-            turn_rate: per_sec(64.0 * PI / 180.0),
+            turn_angle: 0.0,
+            turn_rate: 0.0,
         }),
         // `factions/colonists/units/demolisher.md > AttackAttributes`, with its ramp from the placeholder stats.
         attack: Some(AttackAttrs {
@@ -106,8 +105,8 @@ mod tests {
     use super::*;
 
     /// The placeholder stats: a TrackedVehicle, 80x56, 400 HP and 200 Shields, armour 3/3, sight 8, 4 Beacon Capacity;
-    /// a 60° turret turning 4° a frame; a ground-only beam of 6 over 8 grid units, one hit every 8 frames, ramping by
-    /// 1.2 a hit up to 18.
+    /// a weapon fixed to the hull (TurnAngle 0, no TurnRate); a ground-only beam of 6 over 8 grid units, one hit every
+    /// 8 frames, ramping by 1.2 a hit up to 18.
     #[test]
     fn the_demolisher_follows_the_design() {
         let def = ObjectKind::Demolisher.def();
@@ -124,8 +123,7 @@ mod tests {
         );
         assert!((unit.movement.max_speed() - 5.0).abs() < 1e-4);
         let turret = unit.turret.expect("its turret");
-        assert!((turret.turn_angle.to_degrees() - 60.0).abs() < 1e-4);
-        assert!((turret.turn_rate.to_degrees() - 2.0).abs() < 1e-4);
+        assert_eq!((turret.turn_angle, turret.turn_rate), (0.0, 0.0), "fixed to the hull");
         let attack = unit.attack.expect("its beam");
         assert_eq!(attack.target_domain, TargetDomain::Ground);
         assert_eq!((attack.damage, attack.range, attack.min_range), (6.0, 8.0, 0.0));

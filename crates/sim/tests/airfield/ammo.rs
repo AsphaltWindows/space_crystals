@@ -3,7 +3,6 @@
 //! to, and its aim: it has no turret, fires forward and turns in place to aim.
 
 use sc_sim::math;
-use sc_sim::ruleset::rules;
 
 use super::*;
 
@@ -246,8 +245,9 @@ fn a_missile_bursts_at_the_spot_its_target_stood_on() {
 }
 
 /// No turret (it fires forward and turns in place to aim): ordered to attack a target in range behind it, the Hornet
-/// hovers where it is, turns toward it by at most its TurnRate a frame (8°), and launches only once it faces it
-/// (`Combat::facing_tolerance`); it holds its place through all five missiles.
+/// hovers where it is, turns toward the target's centre by at most its TurnRate a frame (8°), and launches only once
+/// its line of fire, straight ahead, meets the target (`systems/combat.md > Range Measurement`, Firing); it holds its
+/// place through all five missiles.
 #[test]
 fn it_hovers_and_turns_in_place_to_aim() {
     let hornet_at = Vec2::new(1600.0, 1600.0);
@@ -259,10 +259,19 @@ fn it_hovers_and_turns_in_place_to_aim() {
     });
     let bearing = math::vector_angle(target_at - hornet_at);
     let off = |facing: f32| math::wrap_angle(bearing - facing).abs();
+    let on_line = |sim: &Sim, facing: f32| {
+        let target = sc_sim::Shape::of(object(sim, 8));
+        target.ray_entry(hornet_at, math::facing_vector(facing)).is_some()
+    };
     let start = object(t.sim(), 7).facing;
     assert!(off(start) > math::PI / 2.0, "behind it: {start}");
     let turn_rate = 8.0 * math::PI / 180.0;
-    let tolerance = rules().tuning.combat.facing_tolerance;
+    // The least turn that brings its line onto the target: to the target's nearest corner, round from its heading.
+    let corners: Vec<Vec2> = sc_sim::Shape::of(object(t.sim(), 8)).corners().collect();
+    assert!(!corners.is_empty(), "a target with corners");
+    let least = (corners.iter())
+        .map(|&corner| math::wrap_angle(math::vector_angle(corner - hornet_at) - start).abs())
+        .fold(f32::MAX, f32::min);
     next(&mut t, P1, order(&[7], OrderKind::Attack(id(8))));
     let ordered = t.sim().tick();
     let first = object(t.sim(), 7).facing;
@@ -282,17 +291,20 @@ fn it_hovers_and_turns_in_place_to_aim() {
             "at most 8° a frame"
         );
         facing = o.facing;
-        if off(facing) <= tolerance && faced.is_none() {
+        if on_line(t.sim(), facing) && faced.is_none() {
             faced = Some(t.sim().tick());
         }
         for &(tick, ..) in &missiles(&t, 7) {
             if tick == t.sim().tick() {
-                assert!(off(facing) <= tolerance, "it fires only facing its target: {facing}");
+                assert!(
+                    on_line(t.sim(), facing),
+                    "it fires only along a line that meets its target: {facing}"
+                );
             }
         }
     }
-    let faced = faced.expect("it faced its target");
-    let turns = ((off(start) - tolerance) / turn_rate).ceil() as Tick;
+    let faced = faced.expect("its line met its target");
+    let turns = (least / turn_rate).ceil() as Tick;
     assert!(faced + 1 - ordered >= turns, "{faced}: {turns} turns");
     assert!(missiles(&t, 7)[0].0 > faced, "after its aim");
 }

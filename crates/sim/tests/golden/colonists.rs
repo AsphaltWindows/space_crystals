@@ -26,11 +26,11 @@ use ObjectKind::{Beacon, BioPortal, Drone, RifleLegionnaire as Rifle, SabreLegio
 /// [`opening`]'s last tick, 2:08: the Bio Portal has trained two Sabres, and the first has converted. A Sabre takes
 /// 480 ticks (15 s): the first comes out of the Bio Portal in tick 3550, the second in tick 4030, before this tick.
 const OPENING_END: Tick = secs(128.0);
-/// [`versus_gdo`]'s last tick, 5215 (2:43.0): the game's end, as player 1's last Egress Node falls and it is defeated.
+/// [`versus_gdo`]'s last tick, 5242 (2:43.8): the game's end, as player 1's last Egress Node falls and it is defeated.
 /// A replay plays back in the client to where its game ended
 /// (`docs/architecture/replays-and-golden-hashes.md > Replays and golden hashes`, "Playback"), so the golden game ends
 /// there too, with its last checkpoint.
-const VERSUS_END: Tick = 5215;
+const VERSUS_END: Tick = 5242;
 /// [`opening`]'s camera starts over this tile: player 1's base, its field and its Bio Portal.
 const OPENING_CAMERA: TilePos = TilePos::new(13, 7);
 /// [`versus_gdo`]'s: player 1's base and where the fight is.
@@ -78,7 +78,7 @@ pub(crate) fn opening() -> Game {
 /// defence, walking in strides, lose to a wave of five without a kill). The Colonists' Shields take hits
 /// (`systems/combat.md > Shields`), the Colonists hit back, and units die on either side; the Colonists' first Sabre
 /// comes out of the Bio Portal in tick 3550, the second in 4030 (the opening's Drones walk at 144 su/s, and deploy
-/// later), and the waves of two take the Colonists' last Egress Node in tick 5215, which defeats player 1 and ends the
+/// later), and the waves of two take the Colonists' last Egress Node in tick 5242, which defeats player 1 and ends the
 /// game.
 pub(crate) fn versus_gdo() -> Game {
     Game {
@@ -1489,27 +1489,24 @@ pub(crate) fn carrier() -> Game {
                         log.produced
                     );
                 }
-                // Boarding: Talons A and B Enter it, and the two produced with the rally on it fly to it: 15, 6, 7, 16.
-                // Its Attack on the Dragonfly over by tick 140, Talon 6, idle at (1351, 589), engages the Raptor,
-                // 480 su off and inside its acquisition reach, 9 grid units (its SightRange of 10 less 1:
-                // `systems/controls/behaviors.md > Active during Idle`), and hits it in ticks 165 and 217, the second
-                // as its leash takes it back: 8.75 from behind and 7 from its side (a Talon's 8 less the Raptor's
-                // PointArmor 1, `systems/combat.md > DirectionalArmor`), from its 130 HP to 114.25. The Raptor, idle
-                // far to the east, comes into the Carrier's sight as the Carrier moves east; the first stream, launched
-                // at it from tick 3820, takes 101.5 more (its Talons' 15 hits: 11 of 7, 3 of 5.25 from its front and 1
-                // of 8.75) and leaves it at 12.75 (checked below). At the Enter (tick 4500) all four board on reaching
-                // the Carrier (`factions/colonists/units/carrier.md > Carrying Talons`), each once, in the order they
-                // arrive: 6 and 7, 70 to 110 su from it, in the tick of the order, then 15 and 16, 165 and 280 su from
-                // it, 74 and 133 ticks on: 4574 and 4633.
+                // Boarding: Talons A and B Enter it, and the two produced with the rally on it fly to it: 15, 7, 6, 16.
+                // The Raptor, idle far to the east and untouched till then, comes into the Carrier's sight as the
+                // Carrier moves east; the first stream, launched at it from tick 3820, hits it 11 times on its first
+                // pass (8 of 5.25 from its front, 2 of 7 from its side and 1 of 8.75 from behind: a Talon's 8 less the
+                // Raptor's PointArmor 1, `systems/combat.md > DirectionalArmor`), 64.75 of its 130 HP, and 10 times of
+                // 7 on its next, and kills it in tick 4235 (checked below). At the Enter (tick 4500) all four board on
+                // reaching the Carrier (`factions/colonists/units/carrier.md > Carrying Talons`), each once, in the
+                // order they arrive: 6 and 15 two ticks after the order, then 7 and 16, 16 and 43 ticks on: 4518 and
+                // 4545.
                 let boarded = [
                     (2722, 15),
-                    (2904, 6),
-                    (2914, 7),
+                    (2939, 7),
+                    (3002, 6),
                     (3522, 16),
-                    (4500, 6),
-                    (4500, 7),
-                    (4574, 15),
-                    (4633, 16),
+                    (4502, 6),
+                    (4502, 15),
+                    (4518, 7),
+                    (4545, 16),
                 ];
                 assert_eq!(log.boarded, boarded);
                 // Charged one at a time, in the order they boarded (`... > Service aboard`), each 256 ticks (8 s) after
@@ -1517,17 +1514,17 @@ pub(crate) fn carrier() -> Game {
                 let charge = secs(8.0);
                 let charged = [
                     (first_talon + charge, 15),
-                    (first_talon + 2 * charge, 6),
-                    (first_talon + 3 * charge, 7),
+                    (first_talon + 2 * charge, 7),
+                    (first_talon + 3 * charge, 6),
                     (3522 + charge, 16),
-                    (4499 + charge, 6),
+                    (4501 + charge, 6),
                 ];
                 assert_eq!(log.charged, charged);
                 // Repair aboard (`... > Service aboard`): no Talon loses HP, so nothing is repaired.
                 assert_eq!((log.hurt, log.repaired), (false, None));
                 // The launches (`... > Launch Talons`): on the Raptor, every Talon in a stream, one per
                 // `launch_interval` of 0.5 s, the Charged ones overcharged; on the Peacekeeper, the same stream in the
-                // order they boarded, 6 the only one Charged by then (4755, 256 ticks after it boarded). The
+                // order they boarded, 6 the only one Charged by then (4757, 256 ticks after it boarded). The
                 // Peacekeeper walks to the Carrier's sight in tick 4670 and into it by tick 4848, 1.8 to 7.2 su a tick
                 // in its strides, and turns off east there; Talons launched at it carry its sight, so its walk off
                 // doesn't stop the stream (the Talons' sight, 10 grid units, reaches farther than the Carrier's, 9).
@@ -1535,19 +1532,20 @@ pub(crate) fn carrier() -> Game {
                 let second = secs(152.1875);
                 let launched = [
                     (stream, 15, true),
-                    (stream + gap, 6, true),
-                    (stream + 2 * gap, 7, true),
+                    (stream + gap, 7, true),
+                    (stream + 2 * gap, 6, true),
                     (stream + 3 * gap, 16, true),
                     (second, 6, true),
-                    (second + gap, 7, false),
-                    (second + 2 * gap, 15, false),
+                    (second + gap, 15, false),
+                    (second + 2 * gap, 7, false),
                     (second + 3 * gap, 16, false),
                 ];
                 assert_eq!(log.launched, launched);
                 assert_eq!(log.stopped, Some((vec![16], true, true)));
-                // The Raptor survives the first stream; the Carrier dies with no Talon aboard, so none is thrown out.
-                assert_eq!(sim.object(ObjectId(9)).and_then(|o| o.hp), Some(7.75), "the Raptor");
-                assert!(log.died.contains(&(5842, 14)), "the Carrier: {:?}", log.died);
+                // The Raptor falls to the first stream; the Carrier dies with no Talon aboard, so none is thrown out.
+                assert!(log.died.contains(&(4235, 9)), "the Raptor: {:?}", log.died);
+                assert!(sim.object(ObjectId(9)).is_none(), "the Raptor fell");
+                assert!(log.died.contains(&(6164, 14)), "the Carrier: {:?}", log.died);
                 assert!(log.thrown.is_empty(), "{:?}", log.thrown);
                 assert!(log.odd.is_empty(), "{:?}", log.odd);
             });

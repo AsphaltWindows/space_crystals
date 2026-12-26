@@ -1,7 +1,10 @@
 //! A unit's attack sequence, one tick at a time — `systems/combat.md > AttackPhase`. A structure that attacks runs the
 //! same sequence: it fires in any direction. So does a unit that attacks from its turret (`super::turret`), at its
-//! LockedTarget, which its turret turns toward before the phases run; at a target within its arc, and Aiming lasts
-//! until the turret faces it.
+//! LockedTarget, which its turret turns toward before the phases run; at a target within its arc. Aiming at an object
+//! lasts until the unit's line of fire, its turret's or its base's, meets the target's shape within Range and beyond
+//! MinRange (`systems/combat.md > Range Measurement`, Firing), and a unit aiming with its base turns toward the
+//! target's centre through the whole sequence (`systems/controls/command_behaviors.md > AttackingObject > Algorithm`
+//! 2, Aiming).
 //!
 //! The tick's time goes to the first phase that hasn't run its full duration yet. A phase that has run it ends at
 //! once, with its effect, and the next one begins, so each phase lasts exactly its duration in ticks, zero included.
@@ -46,7 +49,7 @@ use super::damage::{Hit, Origins, falloff_damage};
 use super::power;
 use super::projectiles::Projectile;
 use super::ramp::{self, Holding};
-use super::targeting::{TargetView, Targets, can_target_ground, domain_allows, reaches, reaches_point};
+use super::targeting::{TargetView, Targets, can_target_ground, domain_allows, fires_along, reaches, reaches_point};
 use super::turret::{self, Source, TurretState};
 use super::weapons::{Threat, Weapons};
 use super::{AttackPhase, AttackState};
@@ -408,6 +411,28 @@ impl<'a> Shooter<'a> {
         }
     }
 
+    /// The direction of its line of fire on its base facing `facing`, radians (`systems/controls/command_behaviors.md >
+    /// AttackingObject > Algorithm` 2, Aiming): its turret's, in `turret` (`super::turret::aim_facing`; a TurnAngle of
+    /// 0 keeps it centred, along the hull), else its base's own. `None` for a structure, or a unit inside one, which
+    /// faces its target at once and so fires along the line to its centre.
+    fn line_of_fire(&self, facing: f32, turret: Option<TurretState>) -> Option<f32> {
+        match self.source {
+            Source::Base => Some(facing),
+            Source::Turret(_) => Some(turret::aim_facing(turret, facing)),
+            Source::Structure => None,
+        }
+    }
+
+    /// `systems/combat.md > Range Measurement`, Firing: whether it may fire at `t` now, its base facing `facing`, its
+    /// turret in `turret`: its line of fire ([`Shooter::line_of_fire`]) meets `t`'s shape within Range and beyond
+    /// MinRange (`super::targeting::fires_along`). A structure's whenever `t` is in range.
+    pub(super) fn fires_at(&self, facing: f32, turret: Option<TurretState>, t: &TargetView) -> bool {
+        match self.line_of_fire(facing, turret) {
+            Some(aim) => fires_along(self.attrs, &self.shape, self.elevation, aim, &t.shape, t.elevation),
+            None => self.reaches(t),
+        }
+    }
+
     /// Whether any part of `aim`, its target's shape or a location (`Shape::point`), is within its turret's arc, on
     /// its base facing `facing` (`super::turret::in_arc`); always for an attack from its base or a structure's.
     pub(super) fn in_arc(&self, facing: f32, aim: &Shape) -> bool {
@@ -511,9 +536,23 @@ pub(super) fn run(
             state.elapsed = 0;
         }
     }
+    // A unit aiming with its base keeps turning toward its target's centre through the whole sequence, while the target
+    // is in range and seen (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 2, Aiming); in Aiming
+    // it turns below, so that it turns once a tick. A base whose turn depends on its speed (a Glider's, flying its
+    // strafing runs) turns by its movement alone outside Aiming.
+    if matches!(
+        state.phase,
+        Some(AttackPhase::Firing { .. } | AttackPhase::Cooldown | AttackPhase::Reloading)
+    ) && shooter.turn_left.is_finite()
+        && let Some(t) = (shooter.aimed(state))
+            .and_then(|target| targets.get(target))
+            .filter(|t| shooter.sees(t) && shooter.reaches(t))
+    {
+        shooter.turn_toward(facing, t.shape.centre());
+    }
     let mut tick_left = true;
     while let Some(phase) = state.phase {
-        let aimed_at = match phase {
+        let (aimed_at, ready) = match phase {
             // `systems/combat.md > Aiming`: the target must stay valid throughout (`systems/combat.md > ValidTarget`:
             // seen by the owner too) and in range, or the sequence is cancelled; the unit keeps turning to face it. A
             // different command already cancelled it (`AttackState::engage`).
@@ -529,7 +568,7 @@ pub(super) fn run(
                     state.cancel();
                     break;
                 };
-                Some(t.shape)
+                (Some(t.shape), shooter.fires_at(*facing, state.turret, t))
             }
             // The same at a location: still the one engaged, and in range.
             AttackPhase::AimingAt { at } => {
@@ -538,17 +577,18 @@ pub(super) fn run(
                     state.cancel();
                     break;
                 }
-                Some(aim)
+                (Some(aim), shooter.faces(*facing, state.turret, &aim))
             }
             AttackPhase::Firing { .. }
             | AttackPhase::FiringAt { .. }
             | AttackPhase::Cooldown
-            | AttackPhase::Reloading => None,
+            | AttackPhase::Reloading => (None, true),
         };
-        // Aiming also lasts until the unit faces its target (a placeholder reading: the design gives Aiming a
-        // duration and a turn, and doesn't say which wins).
-        let over = state.elapsed >= duration(shooter.attrs, phase)
-            && aimed_at.is_none_or(|aim| shooter.faces(*facing, state.turret, &aim));
+        // Aiming also lasts until the unit may fire (a placeholder reading: the design gives Aiming a duration and a
+        // turn, and doesn't say which wins): at an object, until its line of fire meets the target's shape within Range
+        // and beyond MinRange (`systems/combat.md > Range Measurement`, Firing), wherever on the shape; at a location,
+        // until it faces it.
+        let over = state.elapsed >= duration(shooter.attrs, phase) && ready;
         if over {
             let mut holding = Holding { ramp: &mut state.ramp };
             let aimed_at = aimed_at.map(|aim| aim.centre());

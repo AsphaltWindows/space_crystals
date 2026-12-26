@@ -74,20 +74,21 @@ fn a_line_of_units_fires_as_it_arrives() {
 /// Eight Peacekeepers in a line (as far apart as one is wide) under an Attack: the range is measured from a
 /// Peacekeeper's centre (192 su). Their paths end at the middle of the building's east face, the point nearest its
 /// centre on their side (`docs/movement.md > 5.6`, Object goals), so the line closes up as it goes. Five stop in range
-/// and fire within 25 ticks, and the sixth, round the south end of those, in tick 61. The third and the fourth find no
-/// spot in range: in tick 60 the third stands 2 su out of range against the gap between two that fire, whose centres
-/// are 54 su apart, a gap a tenth of a space unit wider than it. Both are outside the 3 grid units from the target
+/// and fire within 27 ticks, and the sixth, round the south end of those, in tick 63. The third and the fourth find no
+/// spot in range: in tick 60 the third stands 22 su out of range, its line to the building's centre crossing the
+/// face aslant (3 su to the nearest point), behind two that fire, whose centres are 53 su apart, less than two
+/// Peacekeepers' widths. Both are outside the 3 grid units from the target
 /// within which a blocked unit counts as arrived (`systems/controls/command_behaviors.md > AttackingObject`,
 /// `systems/controls/command_behaviors.md > MovingToObject > Blocked near the target`), so they go round the line's
 /// south end. They are moving, not blocked: at tick 70 both still have their Attack (no give-up and re-acquire loop),
-/// and they fire in ticks 108 (the fourth) and 151 (the third), as measured.
+/// and they fire in ticks 111 (the fourth) and 146 (the third), as measured.
 #[test]
 fn the_third_and_fourth_of_eight_peacekeepers_in_a_line_go_round_and_keep_their_attack() {
     let t = assault(PK, 8, Formation::Line, 27.0, 288.0, true, 70);
     let shots = first_shots(&t, 8);
     for (i, shot) in shots.iter().enumerate() {
         assert_eq!(shot.is_none(), i == 2 || i == 3, "first shots {shots:?}");
-        assert!(shot.is_none_or(|tick| tick <= 61), "first shots {shots:?}");
+        assert!(shot.is_none_or(|tick| tick <= 63), "first shots {shots:?}");
     }
     for n in [2, 3] {
         let unit = t.sim().object(id(FIRST + n)).unwrap();
@@ -99,7 +100,7 @@ fn the_third_and_fourth_of_eight_peacekeepers_in_a_line_go_round_and_keep_their_
     }
     let t = assault(PK, 8, Formation::Line, 27.0, 288.0, true, 160);
     let shots = first_shots(&t, 8);
-    assert_eq!((shots[2], shots[3]), (Some(151), Some(108)), "first shots {shots:?}");
+    assert_eq!((shots[2], shots[3]), (Some(146), Some(111)), "first shots {shots:?}");
     let eighth = t.sim().object(id(FIRST + 7)).unwrap().pos;
     for n in [2, 3] {
         let at = t.sim().object(id(FIRST + n)).unwrap().pos;

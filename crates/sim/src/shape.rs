@@ -2,10 +2,13 @@
 //! `systems/controls/command_behaviors.md > MovingToObject > Proximity` — and,
 //! the shape a unit whose Silhouette turns collides with.
 //!
-//! An attack's Range and MinRange start **at the attacker's centre** and end at the target's shape
-//! ([`Shape::range_to`]); proximity and a melee attack's reach **edge to edge**, the shortest distance between two
-//! objects' shapes, the gap between them ([`Shape::gap`]). A unit's shape is its Silhouette (`systems/units.md > Unit >
-//! Silhouette`), a structure's or map resource's its footprint.
+//! An attack's Range and MinRange start **at the attacker's centre** and run **along a line to where it first meets
+//! the target's shape** (`systems/combat.md > Range Measurement`, Firing): the attacker's line of fire, or the line
+//! to the target's centre for the approach and the choice of a target ([`Shape::ray_entry`], [`Shape::line_range_to`]).
+//! Ground locations, casts, leashes, the relay and sight take the nearest point of the shape ([`Shape::range_to`]);
+//! proximity **edge to edge**, the shortest distance between two objects' shapes, the gap between them
+//! ([`Shape::gap`]). A unit's shape is its Silhouette (`systems/units.md > Unit > Silhouette`), a structure's or map
+//! resource's its footprint.
 //!
 //! **Oriented Silhouettes** (`systems/units.md > UnitCollision > Silhouette Rotation`). A Silhouette that
 //! isn't square (`ObjectDef::silhouette_turns`: the Cults' vehicles) turns with its unit's facing: its length (`w`)
@@ -301,6 +304,45 @@ impl Shape {
     /// nothing to its reach, whichever way it faces.
     pub fn range_to(&self, target: &Shape) -> f32 {
         target.distance_to(self.centre)
+    }
+
+    /// `systems/combat.md > Range Measurement`, Firing: how far along the ray from `from` in the direction `dir` (any
+    /// length but zero) it first meets this shape, space units; 0 with `from` inside it, `None` if the ray misses it or
+    /// only grazes it. A circle by the ray's nearest pass to its centre and the half chord there (no difference of
+    /// two large squares, which would round off a part of a space unit far off), a rectangle or a polygon by the
+    /// stretch of the ray's line inside it (its slabs, its edges' half-planes).
+    pub fn ray_entry(&self, from: Vec2, dir: Vec2) -> Option<f32> {
+        let length = dir.length();
+        if length == 0.0 {
+            return None;
+        }
+        let d = dir / length;
+        if self.form == Form::Circle {
+            let to = self.centre - from;
+            let along = to.dot(d);
+            let inside = self.half.x * self.half.x - (to - d * along).length_squared();
+            if inside <= 0.0 {
+                return None;
+            }
+            let half_chord = inside.sqrt();
+            return (along + half_chord > 0.0).then_some((along - half_chord).max(0.0));
+        }
+        let (enter, exit, _) = self.crossing(from, d)?;
+        (exit > 0.0).then_some(enter.max(0.0))
+    }
+
+    /// `systems/combat.md > Range Measurement`, Firing: how far `target` is for a Range measured along the line from
+    /// this shape's centre to `target`'s centre: where that line first meets `target`'s shape ([`Shape::ray_entry`]),
+    /// so never nearer than [`Shape::range_to`]. A round target's nearest point is on that line: it takes
+    /// [`Shape::range_to`] itself, to the last float step. 0 with the centre inside `target`.
+    pub fn line_range_to(&self, target: &Shape) -> f32 {
+        let toward = target.centre - self.centre;
+        if target.form == Form::Circle || target.distance_to(self.centre) == 0.0 || toward == Vec2::ZERO {
+            return self.range_to(target);
+        }
+        // The line runs through `target`'s centre, inside it, so it always meets it; a rounding that misses it takes
+        // the nearest point instead.
+        (target.ray_entry(self.centre, toward)).unwrap_or_else(|| self.range_to(target))
     }
 
     /// Whether this shape covers `point`, its edges half-open (from its low edge, not up to its high one, in its own

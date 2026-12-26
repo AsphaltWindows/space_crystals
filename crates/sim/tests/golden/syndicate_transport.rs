@@ -54,13 +54,13 @@ const BACK: Tick = 1720;
 const OUT_AGAIN: Tick = 2360;
 const ATTACK: Tick = 2400;
 /// It dies in this tick, to the six Peacekeepers, each firing from its Range measured from its centre: the two
-/// holding at (1100, 700) and (1150, 700) fire first, their first hits landing in ticks 2405 and 2409, the other four
-/// once they are in range, from 2418, 2430, 2455 and 2549 (ids 13, 14, 16 and 15, round, which walk round one another
-/// on their way). Each hits once a cycle of 32 ticks (aim 4, firing 2, cooldown 4, reload 22), its 8 less the
-/// Transport's PointArmor 2 from its side, and 1.25 times that from behind, where 11 and 15 are
-/// (`systems/combat.md > DirectionalArmor`): 12 hits of 7.5 and 8, 8, 8 and 7 of 6 take its 275 HP, the last 14's
-/// eighth, 2430 + 7 × 32. The game ends 324 ticks after.
-const DIES: Tick = 2654;
+/// holding at (1100, 700) and (1150, 700) fire first, their first hits landing in ticks 2405 and 2411, the other four
+/// once they are in range, along the line to its centre, from 2422, 2435, 2460 and 2515 (ids 13, 14, 16 and 15, round,
+/// which walk round one another on their way). Each hits once a cycle of 32 ticks (aim 4, firing 2, cooldown 4, reload
+/// 22), its 8 less the Transport's PointArmor 2 from its side, and 1.25 times that from behind, where 11 and 15 are
+/// (`systems/combat.md > DirectionalArmor`): 13 hits of 7.5 and 8, 8, 7 and 7 of 6 take its 275 HP, the last 16's
+/// seventh, 2460 + 6 × 32. The game ends 324 ticks after.
+const DIES: Tick = 2652;
 const END: Tick = DIES + 324;
 /// The Tunnel Space each takes (`> Placeholder stats`: "TunnelSpaceCost 3"; the Guard's 1).
 const TRANSPORT_SPACE: u32 = 3;

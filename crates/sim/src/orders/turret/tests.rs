@@ -26,10 +26,11 @@ const UNIT: ObjectId = ObjectId(1);
 /// An enemy to place: its kind, and where (or its offset from the turret unit).
 type Enemy = (ObjectKind, Vec2);
 
-/// From the centre of `a` to the shape of `b`, as a Range is measured (`systems/combat.md > Range Measurement`).
+/// From the centre of `a` to the shape of `b`, along the line to its centre, as a Range and a MinRange are measured
+/// for a target (`systems/combat.md > Range Measurement`).
 fn distance(t: &TestSim, a: ObjectId, b: ObjectId) -> f32 {
     let shape = |id| Shape::of(t.sim().object(id).expect("exists"));
-    shape(a).range_to(&shape(b))
+    shape(a).line_range_to(&shape(b))
 }
 
 /// What unit `id`'s base engages (`AttackState::target`).
@@ -278,7 +279,8 @@ fn a_move_s_scan_never_stops_the_base() {
 /// `systems/controls/command_behaviors.md > AttackingObject` 3: for turret units, the lock is set to the target
 /// object. A turret holding position has locked the enemy straight ahead of it, the nearest, and fires at
 /// it; ordered to attack another, due south, it locks that one at once (in range and arc) and fires at it alone from
-/// then, after the turn.
+/// then, once its turn brings its line of fire onto it (`systems/combat.md > Range Measurement`, Firing): in tick 18,
+/// its seventh tick of turning at 12°, 84° round, 6° short of the Drone's centre and across its near face.
 #[test]
 fn an_attack_locks_the_turret_on_its_target() {
     let _def = turret_unit(turret(360.0, 12.0), GUN);
@@ -299,7 +301,7 @@ fn an_attack_locks_the_turret_on_its_target() {
     let after = &shots(&t, UNIT)[before.len()..];
     assert!(after.len() >= 3, "{after:?}");
     assert!(
-        after.iter().all(|&(tick, target)| target == south && tick >= 19),
+        after.iter().all(|&(_, target)| target == south) && after[0].0 == 18,
         "{after:?}"
     );
     assert_eq!(locked(&t, UNIT), Some(south));
@@ -448,7 +450,7 @@ fn min_range_scene(with_b: bool, order: OrderKind) -> (TestSim, AttackAttrs) {
 /// `systems/controls/commands.md > TurretCommandState > When a lock ends`). The unit drives east on a Move, its scan
 /// locks A as A walks into its reach (a 360° turret, so every enemy is in the arc), and A walks on into its MinRange.
 /// A tick's scan sees the positions the previous tick ended with, so the lock goes in the tick after the one that
-/// ends with A inside MinRange: tick 29, the first that sees A less than MinRange off (90.7 su at tick 28's end), a
+/// ends with A inside MinRange: tick 30, the first that sees A less than MinRange off (93.5 su at tick 29's end), a
 /// measure of the walk (A is a Drone, which ramps up to its speed by DragMovement, `factions/colonists/units/drone.md`,
 /// and the two steer round each other from tick 20); in that tick the turret locks B if there is one (in reach and
 /// beyond MinRange), and nothing if not.
@@ -479,7 +481,7 @@ fn a_move_s_own_lock_is_dropped_the_tick_the_enemy_is_inside_min_range() {
             }
         }
         assert!(locked_a);
-        assert_eq!(dropped, Some(29), "with_b {with_b}");
+        assert_eq!(dropped, Some(30), "with_b {with_b}");
         assert_eq!(current(&t, UNIT), Some(order), "the base drives on");
     }
 }
@@ -498,8 +500,8 @@ fn backing_off(t: &TestSim) -> bool {
 /// (`systems/controls/commands.md > TurretCommandState > When a lock ends`); every shot is at A, from beyond MinRange,
 /// and the first after the back-off starts is from at most MinRange + 1 grid unit. The unit drives east at 5 su a tick
 /// from tick 2 to (375, 320), in range of A in tick 16, and A, a Drone ramping up by DragMovement and swerving round
-/// the unit, walks in: the back-off starts in tick 40, the first tick that sees A inside MinRange (A 93.1 su off at
-/// tick 39's end), a measure of the walk (`factions/colonists/units/drone.md`). The unit turns round at its TurnRate
+/// the unit, walks in: the back-off starts in tick 41, the first tick that sees A inside MinRange (A 95.8 su off at
+/// tick 40's end), a measure of the walk (`factions/colonists/units/drone.md`). The unit turns round at its TurnRate
 /// of 5° a tick before it walks off.
 #[test]
 fn an_attack_s_lock_is_kept_through_the_back_off_from_its_target_and_another_enemy_in_reach_is_ignored() {
@@ -549,7 +551,7 @@ fn an_attack_s_lock_is_kept_through_the_back_off_from_its_target_and_another_ene
         }
     }
     let ((first, from), last) = (start.expect("it backs off"), end.expect("it backs off"));
-    assert_eq!(first, 40, "the first tick that sees A inside MinRange");
+    assert_eq!(first, 41, "the first tick that sees A inside MinRange");
     assert!(
         c_in_reach.first() > Some(&first) && c_in_reach.last() < Some(&last),
         "C is in reach only during the back-off, ticks {first} to {last}: {c_in_reach:?}"

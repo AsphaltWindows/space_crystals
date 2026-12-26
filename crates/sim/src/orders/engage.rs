@@ -18,7 +18,10 @@
 //! turret's arc is less than a full turn plans its way to a firing position near its target, end heading included
 //! (`super::approach`), turning where it stands or driving, and pursues the target once it is in its arc, as every
 //! turret unit does but a Glider, the Hand of Heaven included (`systems/controls/command_behaviors.md >
-//! AttackingObject > Algorithm` 4, Approach to a firing position, Pursuit braking).
+//! AttackingObject > Algorithm` 4, Approach to a firing position, Pursuit braking). Standing, such a unit whose base
+//! turns in place turns its hull only as far as its turret can't reach its target's centre (`> Algorithm` 2,
+//! Aiming: turret first, then hull). A vehicle closing on a target that isn't moving away starts its stop a
+//! look-ahead early (`> Algorithm` 4, Approach look-ahead).
 //!
 //! A Glider never stands in range: its [`close_in`] is a strafing run ([`strafe`]), and so every behaviour
 //! that closes in on a target (an Attack, an idle unit's engagement, an AttackMove's and a Patrol's fights) strafes
@@ -62,7 +65,11 @@ pub(super) enum Closing {
 /// - **In range** (`combat::reaches`), and for a unit with a turret within its arc (`combat::turret::in_arc`):
 ///   Locomotion = Stopping. Phase 5e aims and fires (`combat::phases`). Out of its arc, it goes on as out of range. A
 ///   unit that can't turn in place, with a turret whose arc is less than a full turn (the Assault Bike), stops only
-///   once the target will still be in its arc where it comes to rest ([`rests_in_arc`]).
+///   once the target will still be in its arc where it comes to rest ([`rests_in_arc`]). Standing so, a unit whose
+///   turret's arc is less than a full turn and whose base turns in place turns its hull as far as the target's centre
+///   lies beyond the arc's edge (`combat::turret::hull_turn`, [`Unit::turn_hull`]), its whole bearing for a TurnAngle
+///   of 0, so that its turret aims at the centre (`> AttackingObject > Algorithm` 2, Aiming: turret first, then hull);
+///   it plans its way afresh (step 4) only once the target leaves Range or the arc.
 /// - **Approach to a firing position** (`> AttackingObject > Algorithm` 4): a unit whose turret's arc is less than a
 ///   full turn, a Glider apart (`super::approach::plans`), that can't fire from where it stands, its centre within its
 ///   Range plus `Orders::approach_reach_gu` of the target's shape, goes the way it plans there, end heading included
@@ -78,8 +85,14 @@ pub(super) enum Closing {
 ///   phase 5d) only if, after a tick's braking (`movement::braking_step`), the target, gone on by the step it made in
 ///   the last tick (`View::motion`), would still be within Range less the margin (`Orders::pursuit_margin_ticks` of its
 ///   top speed: [`keeps_braking`]); else it drives on toward the target, its turret locked on it and firing. So it
-///   follows a fleeing target without stopping; at rest against a standing target it stands as above, having coasted in
-///   a little inside its Range.
+///   follows a fleeing target without stopping; a target not moving away (standing, or coming closer) it brakes for
+///   to a stop, then stands as above (the look-ahead's stop, below).
+/// - **Approach look-ahead** (`> AttackingObject > Algorithm` 4, Approach look-ahead): a vehicle on its way to a
+///   target that isn't moving away, the target in its arc, brakes from the tick in which the target will be in Range
+///   within `Orders::pursuit_margin_ticks`, both going on at the velocities they have ([`stops_ahead`]), and keeps
+///   braking to a stop: step 3 stops it once the target is in Range, or Pursuit braking brakes it to rest. So from top
+///   speed it stops about a margin less deep inside its Range than if it began braking there. A target that moves away
+///   is pursued as above; infantry stop at once, in Range, and a Glider strafes.
 /// - **Halted, the target moving off**: a unit that pursues, standing in range of a target that moves, sets off after
 ///   it once standing wouldn't keep the target within Range less the margin ([`keeps_braking`]), as long as its way
 ///   is straight ([`straight_way`]: one leg, `World::straight_chase`, and no standing unit across it), so that it
@@ -129,11 +142,23 @@ pub(super) fn close_in(unit: &mut Unit, mut state: Closer, target: &View, leash:
             }
         }
     }
+    // The approach look-ahead: a vehicle on its way, its target not moving away, brakes from the tick in which the
+    // target will be in Range within the look-ahead, and keeps braking once it is, below.
+    if !in_range
+        && unit.mover.status == MoveStatus::Moving
+        && unit.in_arc(&target.shape)
+        && rests_in_arc(unit, &target.shape)
+        && stops_ahead(unit, attrs, target, world)
+    {
+        unit.mover.brake = true;
+        return Closing::Approaching;
+    }
     // Pursuit braking: a chaser on its approach brakes only while braking keeps the target, else drives on, its turret
-    // firing all the same.
+    // firing all the same; a target not moving away it brakes for to a stop (the look-ahead's stop).
     if in_range && *state.chasing && unit.in_arc(&target.shape) && pursues(unit) && steers_at(unit.mover, target.id) {
         unit.lock(Some(target.id));
-        if !(rests_in_arc(unit, &target.shape) && keeps_braking(unit, attrs, target, world)) {
+        let brakes = closing(unit, target) || keeps_braking(unit, attrs, target, world);
+        if !(rests_in_arc(unit, &target.shape) && brakes) {
             return Closing::InRange;
         }
         // At rest, its target standing, it stands as any unit does, below.
@@ -166,6 +191,15 @@ pub(super) fn close_in(unit: &mut Unit, mut state: Closer, target: &View, leash:
         unit.halt();
         *state.chasing = false;
         unit.lock(Some(target.id));
+        // Turret first, then hull: a hull that turns in place turns as far as the turret can't reach the target's
+        // centre. One that can't follows on its way (step 4).
+        let turns_in_place = unit.unit_def().is_some_and(|def| def.base_def().can_turn_in_place);
+        if let Some(attrs) = unit.turret().filter(|_| turns_in_place) {
+            let turn = turret::hull_turn(&attrs, unit.facing, unit.pos, target.shape.centre());
+            if turn != 0.0 {
+                unit.turn_hull(math::wrap_angle(unit.facing + turn), target.shape.centre());
+            }
+        }
         return Closing::InRange;
     }
     // Step 4's Approach to a firing position: a unit with a narrow turret, near its target, goes the way it plans.
@@ -268,6 +302,28 @@ fn keeps_braking(unit: &Unit, attrs: &AttackAttrs, target: &View, world: &World)
     let me = Shape::silhouette(unit.kind, unit.pos + step, unit.facing);
     let them = target.shape.at(target.shape.centre() + target.motion);
     range_distance(attrs, &me, &them) <= max_range(attrs, world.elevation(unit), target.elevation) - margin(unit)
+}
+
+/// `> AttackingObject > Algorithm` 4, Approach look-ahead: whether a vehicle ([`closing`]) will have `target` in Range
+/// within the look-ahead (`Orders::pursuit_margin_ticks`), both going on at the velocities they have: the unit by the
+/// step it made in the last tick (`Mover::velocity`), the target by its own (`View::motion`). Range alone: MinRange
+/// is left to its own handling.
+fn stops_ahead(unit: &Unit, attrs: &AttackAttrs, target: &View, world: &World) -> bool {
+    if !closing(unit, target) {
+        return false;
+    }
+    let ticks = rules().tuning.orders.pursuit_margin_ticks as f32;
+    let me = Shape::silhouette(unit.kind, unit.pos + unit.mover.velocity * ticks, unit.facing);
+    let them = target.shape.at(target.shape.centre() + target.motion * ticks);
+    range_distance(attrs, &me, &them) <= max_range(attrs, world.elevation(unit), target.elevation)
+}
+
+/// Whether the unit is a vehicle closing on `target`, for the approach look-ahead ([`stops_ahead`]): neither infantry,
+/// which stops at once, nor a Glider, which never stops, and the target isn't moving away from it (standing, or
+/// coming closer, by the step it made in the last tick).
+fn closing(unit: &Unit, target: &View) -> bool {
+    let vehicle = unit.unit_def().is_some_and(|def| !def.base.is_infantry()) && !unit.glides();
+    vehicle && target.motion.dot(target.pos - unit.pos) <= 0.0
 }
 
 /// Pursuit braking's margin ([`keeps_braking`]), su: `Orders::pursuit_margin_ticks` of the unit's top speed. The

@@ -417,7 +417,8 @@ fn no_band_tile_within_reach_no_plan() {
 }
 
 /// MinRange (`systems/combat.md > Range Measurement`): a Hand of Heaven too close to its target drives out to a tile
-/// beyond its MinRange, never one inside it.
+/// beyond its MinRange, never one inside it, measured as the approach measures Range, along the line to the target's
+/// centre.
 #[test]
 fn a_tile_inside_min_range_is_never_picked() {
     let map = map(40, 40, |_, _| false);
@@ -430,7 +431,7 @@ fn a_tile_inside_min_range_is_never_picked() {
         let plan = plan.expect("a plan");
         let spot = plan.to.expect("it drives out");
         assert!(
-            target.distance_to(spot) >= gu(attack.min_range),
+            Shape::point(spot).line_range_to(&target) >= gu(attack.min_range),
             "{plan:?} from {x}, {y}"
         );
     }

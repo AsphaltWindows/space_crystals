@@ -10,7 +10,7 @@
 //! - **Resets**, all through [`AttackState::end_ramp`]:
 //!   - each tick of the attack's sequence ([`check`], from `super::phases::run`, where range, vision and arc are
 //!     decided): the attack aims at another target (a turret's LockedTarget, else what its behaviour engages), or
-//!     its target is gone, out of range, out of its owner's sight or out of the turret's arc;
+//!     its target is gone, out of its owner's sight, or off its line of fire within Range;
 //!   - an order that engages another target or nothing (`AttackState::engage`, `AttackState::engage_ground`), the
 //!     target's removal (`AttackState::forget`), a mode change (`AttackCapability::on_change_kind`, a toggle's
 //!     `crate::patches::switch`), and a carrier, which resets the whole attack (`crate::sim::network`,
@@ -70,7 +70,9 @@ impl Holding<'_> {
 
 /// One tick's test of a ramp under way, before the sequence runs (`super::phases::run`), its base facing `facing`:
 /// the attack still holds the ramp's target (`systems/controls/command_behaviors.md > AttackingObject` 2), the one it
-/// aims at, there, in range, seen by its owner and within its turret's arc; else the ramp ends.
+/// aims at, there, seen by its owner, and its line of fire, the turret's or for a TurnAngle of 0 the hull's, still
+/// crosses the target's shape within Range ([`Shooter::fires_at`]; `systems/mechanics/damage_ramp.md > Rules`); else
+/// the ramp ends.
 pub(super) fn check(state: &mut AttackState, facing: f32, shooter: &Shooter, targets: &Targets) {
     let Some(ramp) = state.ramp else {
         return;
@@ -78,7 +80,7 @@ pub(super) fn check(state: &mut AttackState, facing: f32, shooter: &Shooter, tar
     let holds = shooter.aimed(state) == Some(ramp.target)
         && targets
             .get(ramp.target)
-            .is_some_and(|t| shooter.sees(t) && shooter.reaches(t) && shooter.in_arc(facing, &t.shape));
+            .is_some_and(|t| shooter.sees(t) && shooter.fires_at(facing, state.turret, t));
     if !holds {
         state.end_ramp();
     }

@@ -350,10 +350,12 @@ fn among_rocketmen(order: OrderKind) -> TestSim {
     t
 }
 
-/// The Talon's hits in [`among_rocketmen`]'s first 400 ticks.
+/// The Talon's hits in [`among_rocketmen`]'s first 440 ticks. Measured, on both orders: its first three in ticks 377,
+/// 397 and 417. The Rocketmen step after it as it flies off, their Range measured along the line to its silhouette
+/// (`systems/combat.md > Range Measurement`), and its first loop comes round that late.
 fn hits_among_rocketmen(order: OrderKind) -> usize {
     let mut t = among_rocketmen(order);
-    t.run(400);
+    t.run(440);
     hits(&t).iter().filter(|&&(_, attacker, _, _)| attacker == 1).count()
 }
 

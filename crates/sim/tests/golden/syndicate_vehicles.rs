@@ -37,14 +37,14 @@ const RALLY: Vec2 = Vec2::new(928.0, 288.0);
 const SEND_ON: Tick = EJECT + 16;
 /// The three AttackMove onto the Guards from the rally point.
 const ATTACK: Tick = DONE[2] + 120;
-/// The first rounds land in this tick, the Bikes closing in until the Guards are in their Range from their centres, and
-/// each hits all four Guards: the lead Bike's round and the next Bike's land in it together (the Guards in Range 6
-/// from a Bike's centre, 384 su; its silhouette a trapezoid 72 su long). The lead Bike, parked with its tail on the
-/// next Bike's nose, turns east from its first tick, its turn pushed clear of that Bike another way than back into it
-/// (`World::push_clear_turn`). The tick is the run's, measured.
-const FIRST_BLAST: Tick = 2619;
-/// The game's last tick: the last two Guards fall in tick 3051 to a blast from the Bikes' Range of 6 measured from
-/// their centres, with no round in flight after it.
+/// The first round lands in this tick, the Bikes closing in until the Guards are in their Range from their centres, and
+/// hits all four Guards: the lead Bike's round lands in it and the next Bike's in the tick after, hitting all four too
+/// (the Guards in Range 6 from a Bike's centre, 384 su; its silhouette a trapezoid 72 su long). The lead Bike, parked
+/// with its tail on the next Bike's nose, turns east from its first tick, its turn pushed clear of that Bike another
+/// way than back into it (`World::push_clear_turn`). The tick is the run's, measured.
+const FIRST_BLAST: Tick = 2621;
+/// The game's last tick: the Guards fall in ticks 2924, 2941, 3070 and 3134 to blasts from the Bikes' Range of 6
+/// measured from their centres, and one more round, in flight then, lands on none in the tick after.
 const END: Tick = 3210;
 
 /// The game's events of interest so far: the Bikes' exits, the ticks with blasts, with how many landed and how many
@@ -200,9 +200,9 @@ pub(crate) fn syndicate_vehicles() -> Game {
                     [(EJECT, BIKES[0]), (DONE[1], BIKES[1]), (DONE[2], BIKES[2])]
                 );
                 assert_eq!(
-                    seen.blasts[0],
-                    (FIRST_BLAST, 2, 8),
-                    "the first two rounds land on the block together, each hitting all four Guards"
+                    seen.blasts[..2],
+                    [(FIRST_BLAST, 1, 4), (FIRST_BLAST + 1, 1, 4)],
+                    "the first two rounds land on the block a tick apart, each hitting all four Guards"
                 );
                 assert!(seen.blasts.len() >= 4, "{:?}", seen.blasts);
                 // The third Bike too, out of the Tunnel last, drives on and fires.
