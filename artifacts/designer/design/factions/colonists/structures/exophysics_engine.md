@@ -16,7 +16,7 @@ A computing facility that models the physics of this planet's surface — gravit
 
 ### Field Catalysts
 (user, 2026-12-14; named by the user) A **one-off** economic upgrade: the **Alloy Furnace, Essence Refinery and Flux Reactor convert faster** (factions/colonists/economy.md > Refining). Placeholder (designer): **+25% conversion speed** (base rates still TBD).
-- **Requires**: nothing (Colonists research has no building requirements; gated by resource costs: factions/colonists/structures/README.md > Upgrade Layout). Cost: numbers pass.
+- **Requires**: nothing (Colonists research has no building requirements; gated by resource costs: factions/colonists/structures/README.md > Upgrade Layout). Cost: **100 Space Crystals + 100 Alloys** (user, 2026-12-25; was the 150 Space Crystals placeholder); time: 960 frames (60 s), placeholder.
 
 **Placeholder stats** (designer, 2026-12-07, Q0230, user's standing permission; tune in the numbers pass):
 - Size **3x3**; SymmetryType AAAA; MaxHP **450**; MaxShields **50**; PointArmor **1**, FullArmor **9** (Building armor rule, n = 1 × 9 squares); SightRange **4 grid units**; Groupable true.

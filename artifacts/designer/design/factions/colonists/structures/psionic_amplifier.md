@@ -11,13 +11,15 @@ A facility that amplifies psionic power, allowing the Colonists' psionic units t
 - **Psionic air unit** at the Star Portal (Unit Prerequisite) — **pinned** for later (user, 2026-12-13: rosters complete for now; factions/colonists/units/README.md > Roster status).
 
 ## Research
-(user, 2026-12-14) Two **one-offs** for the **Psion** (factions/colonists/units/psion.md). Require nothing (factions/colonists/structures/README.md > Upgrade Layout); placeholder costs there.
+(user, 2026-12-14) Two **one-offs** for the **Psion** (factions/colonists/units/psion.md). Require nothing (factions/colonists/structures/README.md > Upgrade Layout); costs below.
 
 ### Psionic Resonance
 (user, 2026-12-14; named by the user) Raises the Psion's **MaxEnergy**: placeholder **200 → 250**, and its **energy regeneration by 25%** (0.75 → 0.9375 per second) (user, 2026-12-16: systems/mechanics/energy_and_effects.md > Energy pools). Existing Psions' current energy is unchanged; they can now fill to the new maximum (designer reading).
+- Cost: **100 Essence + 100 Flux** (user, 2026-12-25; no Space Crystals; was the 150 Space Crystals placeholder); time: 960 frames (60 s), placeholder.
 
 ### Preservation
 (user, 2026-12-14; named by the user, the ability's own name, as the Cults Shrine's Empowerment) **Unlocks the Psion's Preservation** (self-stasis): Tech gate, checked continuously, so existing Psions gain it.
+- Cost: **150 Space Crystals + 150 Essence** (user, 2026-12-25; was the 150 Space Crystals placeholder); time: 960 frames (60 s), placeholder.
 
 **Placeholder stats** (designer, 2026-12-07, Q0230, user's standing permission; tune in the numbers pass):
 - Size **3x3**; SymmetryType AAAA; MaxHP **450**; MaxShields **50**; PointArmor **1**, FullArmor **9** (Building armor rule, n = 1 × 9 squares); SightRange **4 grid units**; Groupable true.

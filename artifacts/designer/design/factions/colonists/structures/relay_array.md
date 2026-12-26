@@ -15,11 +15,11 @@ A surface-to-surface communications facility. Carries control signals and data b
 (user, 2026-12-14; named by the user) A **one-off**: the remotely operated machines move faster: **Observer, Transporter and Drone**, **+20% top speed** (user's placeholder, "we'll adjust the numbers later").
 - How (designer reading): ForwardAcceleration and OmniDirectionalAcceleration **×1.2**, DragRatio unchanged, so top speed and acceleration both rise 20% and they handle the same; TurnRate unchanged. Observer 7 → 8.4 su/frame, Transporter 8 → 9.6, Drone 12 → 14.4 (192 → about 230 su/s; the Drone's top speed since 2026-12-16).
 - **The Drone is included knowingly** (user, 2026-12-14): faster Drones don't raise a patch's maximum output (one Drone mines a patch at a time) but **lower the number of Drones needed to saturate it** (with Plasma Drills and Compact Storage, below the original number), speed up refinery feeding and hauling, and speed up Beacon deployment.
-- Requires nothing; placeholder cost: factions/colonists/structures/README.md > Upgrade Layout.
+- Requires nothing. Cost: **150 Space Crystals + 150 Essence** (user, 2026-12-25; was the 150 Space Crystals placeholder); time: 960 frames (60 s), placeholder.
 
 ### Wideband Sensors
 (user, 2026-12-14; named by the user) A **one-off**: the **Observer's SightRange and DetectionRadius 7 → 10 grid units** (user's values; the two are always equal: factions/colonists/units/observer.md). Applies to existing Observers.
-- Requires nothing; placeholder cost: factions/colonists/structures/README.md > Upgrade Layout.
+- Requires nothing. Cost: **100 Space Crystals + 100 Essence** (user, 2026-12-25; was the 150 Space Crystals placeholder); time: 960 frames (60 s), placeholder.
 
 **Placeholder stats** (designer, 2026-12-07, Q0230, user's standing permission; tune in the numbers pass):
 - Size **2x2**; SymmetryType AAAA; MaxHP **300**; MaxShields **50**; PointArmor **1**, FullArmor **4** (Building armor rule, n = 1 × 4 squares); SightRange **6 grid units**; Groupable true.

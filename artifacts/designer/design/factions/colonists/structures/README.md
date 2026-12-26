@@ -37,7 +37,14 @@ All Colonists research is split by weapon/defense technology. These are **increm
   - **Level 2: 100 Space Crystals + 100 of the building's resource** (the refined resource its building costs: **Essence** at the Fusion Core, **Alloys** at the Exophysics Engine and Structural Analyzer);
   - **Level 3: 100 Space Crystals + 100 of the building's resource + 100 Flux**.
   So Energy Weapons and Shield Generators run 100 Space Crystals; + 100 Essence; + 100 Essence + 100 Flux; Antimatter Generators and the three Adaptive lines the same with Alloys. Times unchanged (placeholders): Level 1 960 frames (60 s), Level 2 1200 frames (75 s), Level 3 1440 frames (90 s).
-- **One-offs** (still designer placeholders, 2026-12-14; Q0264, option 1): **150 SC / 960 frames** each, Space Crystals only until their resources are set; research queue **5**. Per-level values: being designed (per-unit values in each unit's Upgrades per level: core/tech_and_research.md > Upgrade stats).
+- **One-off costs** (user, 2026-12-25; replace the 150 Space Crystals placeholders of Q0264; times stay 960 frames, 60 s, placeholder):
+  - Fusion Core: **Plasma Drills** 100 Space Crystals + 100 Essence; **Power Cells** 100 Space Crystals + 100 Essence; **Stasis Shield** 150 Space Crystals + 150 Essence.
+  - Exophysics Engine: **Field Catalysts** 100 Space Crystals + 100 Alloys.
+  - Structural Analyzer: **Compact Storage** 100 Space Crystals + 100 Alloys.
+  - Relay Array: **Low-Latency Control** 150 Space Crystals + 150 Essence; **Wideband Sensors** 100 Space Crystals + 100 Essence.
+  - Navigation Spire: **Charge Accelerators** 100 Essence + 100 Flux; **Hangar Fabricators** 100 Alloys + 100 Flux (no Space Crystals).
+  - Psionic Amplifier: **Psionic Resonance** 100 Essence + 100 Flux (no Space Crystals); **Preservation** 150 Space Crystals + 150 Essence.
+- Research queue **5** (designer placeholder, 2026-12-14; Q0264). Per-level values: being designed (per-unit values in each unit's Upgrades per level: core/tech_and_research.md > Upgrade stats).
 
 | Building | Researches |
 |---|---|
