@@ -237,7 +237,7 @@ impl<'a> Base<'a> {
                 .flat_map(|t| t.eject.iter())
         };
         let coming_out = ejecting().filter(|e| e.order.is_some_and(runs)).count();
-        // Each field's staff (slice A2d): the Agents whose first Gather, on the map or coming out, is of its patches.
+        // Each field's staff: the Agents whose first Gather, on the map or coming out, is of its patches.
         let gathering = (view.own())
             .filter(|o| o.kind == Agent)
             .filter_map(|o| orders(o).find_map(gather_of))
@@ -340,7 +340,7 @@ fn train_agents(turn: &mut Turn<'_, '_>, base: &Base<'_>) -> bool {
 }
 
 /// 4: the expansions of [`EXPANSIONS`] the player has fewer of than it wants, complete or under construction: one of
-/// each, but a Hideout for each field (slice A2d: a Hideout spends at most 16.7 Space Crystals a second on Guards, a
+/// each, but a Hideout for each field (a Hideout spends at most 16.7 Space Crystals a second on Guards, a
 /// crystal hatch takes in 12.5). Each is built by the first Tunnel (by id) that may build it now (`View::can_expand`: in
 /// operation, with no operation under way, its tier and prerequisites met), at the first spot of its area that the
 /// expansion check takes. Returns whether the steps after it may spend: `false` when one waits for the bank.

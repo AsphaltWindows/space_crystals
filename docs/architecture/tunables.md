@@ -79,8 +79,8 @@ belongs to one object goes in its def instead (*Adding a unit or structure*).
   the Barracks, the queues; `syndicate`: the Agents, the Tunnels and where they add income, the runners, the
   expansions, the waves; `cults`: the field's seats, the sites and crews of its buildings, the Halls, the Gunners, the
   bank that stops the crew growing; `colonists`: the Warp Ins, the Drones, Beacon Capacity's lead, the Beacon sites),
-  each with its rush's (slice A2d). Each is `"Placeholder (point N)"` (2: how it plays; 3: build orders) or
-  `"Placeholder (not in the design: why)"`: the behaviour is the Director's placeholder (*Computer players*).
+  each with its rush's. Each is `"Placeholder (not in the design)"`, with what is missing where that is not
+  obvious: the behaviour is the Director's placeholder (*Computer players*).
 - **Times and rates are written in seconds** (`crates/sim/src/units.rs`; `core/scale.md > SimulationFrame >
   FramesPerSecond`): a built-in value that is a duration reads `secs(1.5)`, a speed, turn rate or amount a second
   `per_sec(32.0)`, an acceleration `per_sec2(32.0)`, each a `const fn` that converts it to ticks at

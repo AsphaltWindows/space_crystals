@@ -90,7 +90,7 @@ fn a_standard_computer_attacks_a_passive_one() {
     assert!(passive.lost >= 1 && standard.lost >= 1, "the wave fought: {report:?}");
 }
 
-/// The Cults' default run (slice A2a): as the GDO's. The standard player's first wave, of 8 Militants, leaves at about
+/// The Cults' default run: as the GDO's. The standard player's first wave, of 8 Militants, leaves at about
 /// 3:00, and its first units fall at about 4:20.
 #[test]
 fn a_standard_cults_computer_attacks_a_passive_one() {
@@ -106,7 +106,7 @@ fn a_standard_cults_computer_attacks_a_passive_one() {
     assert!(passive.lost >= 1 && standard.lost >= 1, "the wave fought: {report:?}");
 }
 
-/// The Syndicate's default run (slice A2b): its first wave, of 20 Guards (`sc_ai::tuning::syndicate::WAVE_SIZE`),
+/// The Syndicate's default run: its first wave, of 20 Guards (`sc_ai::tuning::syndicate::WAVE_SIZE`),
 /// leaves at about 4:55 and fights the passive player's army at its staging point half a minute later.
 #[test]
 fn a_standard_syndicate_computer_attacks_a_passive_one() {
@@ -118,7 +118,7 @@ fn a_standard_syndicate_computer_attacks_a_passive_one() {
     assert!(passive.lost >= 1 && standard.lost >= 1, "the wave fought: {report:?}");
 }
 
-/// The rush's default run (slice A2d), for `faction`: its rush against its passive on `dev_skirmish` for
+/// The rush's default run, for `faction`: its rush against its passive on `dev_skirmish` for
 /// [`DEFAULT_RUN`] of game time, with every invariant. The rush's first wave leaves before standard's would in its place
 /// (standard's game, played to that tick, has sent none yet), and fights.
 fn the_rush_attacks_before_standard_would(faction: Faction) {
@@ -157,7 +157,7 @@ fn a_colonists_rush_attacks_before_standard_would() {
     the_rush_attacks_before_standard_would(Faction::Colonists);
 }
 
-/// The Syndicate's growth (slice A2d): standard builds a second Tunnel whose crystal hatch takes in patches of its
+/// The Syndicate's growth: standard builds a second Tunnel whose crystal hatch takes in patches of its
 /// starting field that the first hatch's Agents don't mine, and by 5:00 staffs both hatches with [`AGENTS_PER_HATCH`]
 /// Agents each (its third Tunnel, toward the staging point for its Tunnel Space, has no patch near), on
 /// `maps/playtest.json`, explored from the start as the client starts its games, or not. On `dev_skirmish` its default
@@ -325,7 +325,7 @@ fn the_same_game_ends_the_same() {
     assert!(first.sides.iter().all(|s| s.waves >= 1), "both attacked: {first:?}");
 }
 
-/// The Cults' determinism (slice A2a), as the GDO's.
+/// The Cults' determinism, as the GDO's.
 #[test]
 fn the_same_cults_game_ends_the_same() {
     let scenario = with_factions(scenarios::dev_skirmish(), [Faction::Cults, Faction::Cults]);
@@ -336,7 +336,7 @@ fn the_same_cults_game_ends_the_same() {
     assert!(first.sides.iter().all(|s| s.waves >= 1), "both attacked: {first:?}");
 }
 
-/// Determinism with the Syndicate (slice A2b): its mirror, both standard, to the first waves.
+/// Determinism with the Syndicate: its mirror, both standard, to the first waves.
 #[test]
 fn the_same_syndicate_game_ends_the_same() {
     let scenario = with_factions(scenarios::dev_skirmish(), [Faction::Syndicate; 2]);
@@ -347,7 +347,7 @@ fn the_same_syndicate_game_ends_the_same() {
     assert!(first.sides.iter().all(|s| s.waves >= 1), "both attacked: {first:?}");
 }
 
-/// Determinism with the rush (slice A2d): every faction's, two to a game, rush against rush, each game twice.
+/// Determinism with the rush: every faction's, two to a game, rush against rush, each game twice.
 #[test]
 fn the_same_rush_game_ends_the_same() {
     for factions in [[Faction::Gdo, Faction::Cults], [Faction::Syndicate, Faction::Colonists]] {
@@ -505,8 +505,9 @@ fn ai_games() {
 }
 
 /// The profiles `ai_games` plays a pairing with: standard against passive from either slot, and against standard; in
-/// a faction's `mirror`, the rush too (slice A2d), against passive and against standard from either slot. The A2d
-/// brief's cut: a rush in every pairing would double the table's time.
+/// a faction's `mirror`, the rush too, against passive and against standard from either slot. A rush in every
+/// pairing would
+/// double the table's time.
 fn pairings(mirror: bool) -> Vec<[Profile; 2]> {
     let mut pairings = vec![[Standard, Passive], [Passive, Standard], [Standard, Standard]];
     if mirror {

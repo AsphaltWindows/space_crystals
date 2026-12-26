@@ -206,7 +206,7 @@ pub struct AirfieldDef {
     /// The frames an aircraft takes to land on one of its slots, and to take off from it
     /// (`systems/mechanics/aircraft_landing.md > Assigned base`; `crate::landing`).
     pub landing_ticks: u32,
-    /// **Placeholder (Q0189 point 4)**, the designer's (`factions/gdo/structures/airfield.md > Aircraft Support`): the
+    /// **Placeholder (the design's own)** (`factions/gdo/structures/airfield.md > Aircraft Support`): the
     /// slots are the centres of the footprint's quarters, each this far from its centre along both axes, space units
     /// (`crate::landing::slots`). 48 su on the 3×3 footprint: a Hornet's 48 × 48 Silhouette inside it on each, 48 su
     /// apart from the next.

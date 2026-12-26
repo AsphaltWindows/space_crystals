@@ -25,7 +25,7 @@ tunables! {
     /// path (`factions/syndicate/tunnels.md > Tunnel > Look by tier`; `network::pair`).
     abreast_width_su: f32 = 88.0,
 
-    /// **Placeholder (Q0063 point 2)**: the reach within which a unit enters the Tunnel.
+    /// **Placeholder (not in the design)**: the reach within which a unit enters the Tunnel.
     entry_reach_su: f32 = 8.0,
 
     /// `factions/syndicate/tunnel_menus.md > EjectMenu`.

@@ -280,8 +280,9 @@ pub(super) fn place_object_visuals(
 }
 
 /// The size a body is drawn at: whole, but for a unit that unfolds after its rise out of an air exit door
-/// (`sc_sim::Mover::unfold`, `factions/syndicate/units/prism.md > Launch`: "unfolds"), which grows from
-/// [`UNFOLD_FROM`] of its size to all of it as the unfold is done. **Placeholder (Q0001: the art direction)**: a
+/// (`sc_sim::Mover::unfold`, `factions/syndicate/units/prism.md > Launch`), which grows from
+/// [`UNFOLD_FROM`] of its size to all of it as the unfold is done. **Placeholder (not in the design: the art
+/// direction)**: a
 /// scaling stands for the unfolding.
 fn unfold_scale(object: &sc_sim::Object) -> f32 {
     let Some(unfold) = object.mover.as_ref().and_then(|mover| mover.unfold) else {
@@ -291,7 +292,7 @@ fn unfold_scale(object: &sc_sim::Object) -> f32 {
     UNFOLD_FROM + (1.0 - UNFOLD_FROM) * (unfold.elapsed as f32 / total).clamp(0.0, 1.0)
 }
 
-/// How much of its size an unfolding unit starts at. Placeholder (Q0001).
+/// How much of its size an unfolding unit starts at. Placeholder (not in the design).
 const UNFOLD_FROM: f32 = 0.5;
 
 /// Shows each Riot Shield that isn't down, sized by how far up it is (from 60% of its size, close to the body, to all

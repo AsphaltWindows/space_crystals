@@ -40,7 +40,7 @@ Read this when you add a `Command`, a `SimEvent` or a gate check, or touch how c
   `DropOff(node)` (`factions/colonists/units/drone.md > Unit Commands`), and `Thrust(point)` (`crate::thrust`,
   `factions/syndicate/units/prism.md > Movement`: the units whose type has thrusts, `LacksAbility` if none, and of
   them those with a charge left, `NoCharges` if none; a queued one is judged as it is given, and ends at once if it
-  starts with no charge left, Placeholder (Q0198)). An Attack and an Attack Ground go
+  starts with no charge left, Placeholder (not in the design)). An Attack and an Attack Ground go
   to the units with ammo left, or whose weapon never runs out (`aircraft::armed`; `OutOfAmmo` if none). The gate
   takes an order whole or not at all, but tolerates stale selections: at most `MAX_ORDER_UNITS`
   ids (`TooManyUnits`), repeated ids count once, ids of objects that are gone and objects that take no orders are

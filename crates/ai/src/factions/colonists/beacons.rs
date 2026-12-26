@@ -296,7 +296,7 @@ fn sites(
 /// The Beacons kept for the Bio Portals to come (module docs), and whether they are fewer than those: as many as the
 /// Bio Portals of [`WARP_INS`] the player lacks, of its Beacons (complete, under deployment, or the sites of its
 /// pending Deploys) on which a Bio Portal still fits as far as the footprints and the terrain go, a tile clear of the
-/// player's buildings but its Beacons and of the hosts before it ([`apart`], slice A2d), those nearest the staging
+/// player's buildings but its Beacons and of the hosts before it ([`apart`]), those nearest the staging
 /// point first (as a Warp In picks them), ties by id and then row by row. Each is given by what a Bio Portal on it
 /// would cover, which the next sites keep clear.
 fn hosts(turn: &Turn<'_, '_>, base: &Base<'_>, occupied: &Occupied) -> (Vec<TileRect>, bool) {

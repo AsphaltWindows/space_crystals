@@ -93,8 +93,8 @@ fn a_destroyed_airstrip_evacuates_its_recruits_and_leaves_its_sparrows_in_the_ai
     }
 }
 
-/// The Airstrip destroyed with its rally point set while its Sparrow is on its takeoff run (the coordinator's case for
-/// slice A2a's fix, module docs): in the tick after the Sparrow appears, and in another game 24 ticks into its run of
+/// The Airstrip destroyed with its rally point set while its Sparrow is on its takeoff run (module docs): in the
+/// tick after the Sparrow appears, and in another game 24 ticks into its run of
 /// 28. Each tick after its takeoff, the Sparrow flies, at its IdleSpeed or more; it goes on along the runway,
 /// straight, until its run is over, after the destruction, then to the rally point, south-west of the Airstrip, with
 /// the Move its rally gave it, which it reaches and circles, idle.

@@ -22,17 +22,19 @@ stop and tell the Director. Don't pick one of them on your own.
 - **Comments**:
   - **Never quote the design.** Where a reader needs it, give the section's location only, `path/file.md > Section`,
     once, where the code implements it (usually the module's or the item's doc), not at every use.
-  - Mark a number or rule the design doesn't give `Placeholder (QNNNN point N)`, or
-    `Placeholder (not in the design: why)`. A number the design doesn't give is a **named const** (or a tunable, see
+  - Mark a number or rule the design doesn't give `Placeholder (not in the design)`, with what is missing
+    where that is not obvious (`Placeholder (not in the design: why)`). A number the design doesn't give is a
+    **named const** (or a tunable, see
     *Tunables*), so that the answer later changes one line. A purely presentational placeholder (colours, sizes and
     fonts of placeholder art and HUD) is yours to choose: say so in the comment and list it in your report.
   - **Don't record history**: no slice or phase names (`M5-T`), change entries' numbers (`0499`), the phrase
     `design change` or `plan decisions`, and nothing on what the code did before. Git and the Director's plan hold it.
-    A question number belongs only in a `Placeholder (QNNNN point N)` mark. The rule covers string literals too (assert
+    No question numbers, anywhere. The rule covers string literals too (assert
     and `expect` messages, `#[ignore]` reasons).
   - Say briefly what the code does and why, where the code doesn't say it itself.
-  - The `design_citations` test checks the first two bullets in every comment and doc: no quoted passage, slice,
-    phase, change number, question number or plan reference (`crates/sim/tests/design_citations/history.rs`), and no
+  - The `design_citations` test checks the first two bullets in every comment and doc: no quoted passage, slice
+    (`slice A2d` too), phase, change number, question number or plan reference
+    (`crates/sim/tests/design_citations/history.rs`), and no
     copy of the design (`crates/sim/tests/design_citations/copies.rs`): no run of 10 words or more that the design
     holds in the same order, quote marks or not, and no quote of 3 words or more in a code span with 4 of them in a
     row from the design. Comments after code on consecutive lines read as one text. A citation and a string literal of
@@ -47,7 +49,7 @@ fn update_supply_stations(&mut self) { /* … */ }
 
 footprint: Footprint::Tiles { w: 2, h: 2 }, // Size - 2x2
 
-/// Placeholder (Q0003 point 1): the design gives no patch amount.
+/// Placeholder (not in the design): the design gives no patch amount.
 pub const DEFAULT_PATCH_AMOUNT: u32 = 1500;
 ```
 

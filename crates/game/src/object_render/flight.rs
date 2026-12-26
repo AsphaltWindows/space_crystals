@@ -34,7 +34,7 @@ use crate::sim_driver::{RenderAlpha, SimRes};
 use crate::tuning::ClientTuning;
 use crate::tuning::look::LookTuning;
 
-/// A shadow's darkness: black at this alpha. Placeholder (Q0001).
+/// A shadow's darkness: black at this alpha. Placeholder (not in the design).
 const SHADOW_ALPHA: f32 = 0.35;
 
 /// A shadow's height over its width: an ellipse, the sun high in the south (placeholder).

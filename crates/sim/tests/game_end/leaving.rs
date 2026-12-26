@@ -1,6 +1,6 @@
 //! Leaving a game is a defeat (`core/game_rules.md > End of Game`, with `> On Defeat`): the leaver is defeated in the
 //! tick of the leave, structures or not, and the usual results follow. Their units and buildings become neutral
-//! (the buildings: Placeholder (Q0250), `sim/abandon.rs`).
+//! (the buildings: Placeholder (not in the design), `sim/abandon.rs`).
 
 use super::*;
 

@@ -72,8 +72,8 @@ fn a_drone_gets_close_to_its_top_speed_in_a_second_and_a_quarter() {
     );
 }
 
-/// A Drone doesn't stand to turn (`systems/combat.md > LocomotionOrientationConstraints[DragMovement]`: it turns at
-/// its TurnRate, 22.5° a tick, whatever it does): ordered behind itself, it thrusts from the first tick, turns as it
+/// A Drone doesn't stand to turn (`systems/combat.md > LocomotionOrientationConstraints[DragMovement]`): it turns at
+/// its TurnRate, 22.5° a tick, whatever it does: ordered behind itself, it thrusts from the first tick, turns as it
 /// goes, and arrives exactly.
 #[test]
 fn a_drone_turns_as_it_moves() {

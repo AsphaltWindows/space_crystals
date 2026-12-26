@@ -1,7 +1,7 @@
 //! The Dragonfly's landing (`systems/mechanics/aircraft_landing.md > Vertical`): the Dragonfly (a Glider) lands and
 //! takes off vertically, as the Specter at an air door: it approaches its slot at IdleSpeed, stops over it while it
 //! lands (16 frames), and takes off straight up, leaving at IdleSpeed. Landed, it doesn't move (`movement::approach`);
-//! it never stops in the air, and lands from any heading. **Placeholder (Q0192 point 2)**, the designer's: it flies the
+//! it never stops in the air, and lands from any heading. **Placeholder (the design's own)**: it flies the
 //! last 4 grid units at IdleSpeed (`Air::approach_gu`), and its arrival faces the way it came in.
 
 use super::*;

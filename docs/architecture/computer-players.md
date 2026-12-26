@@ -31,7 +31,7 @@ It lives in `crates/ai`, `sc_ai`, which depends on the sim and never on Bevy.
   - `factions`: one module per faction behind `FactionAi`. It decides what to build and train, which units fight and
     which buildings rally, and may size its army's waves (`FactionAi::waves`; the army layer's own by default).
 - **Numbers**: all placeholders, in `sc_ai::tuning` (*Tunables*).
-- **A faction's computer player** (slices A2a to A2c): its module, `factions/<faction>.rs`, sets its `HOOK` (`None`
+- **A faction's computer player**: its module, `factions/<faction>.rs`, sets its `HOOK` (`None`
   until then). The command line then accepts `--ai` for its players, and `ai_games` plays it (*Adding a faction*,
   item 20).
 

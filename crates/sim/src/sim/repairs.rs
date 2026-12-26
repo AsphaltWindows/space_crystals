@@ -82,7 +82,7 @@ impl Sim {
                 continue;
             };
             // A repairer in stasis does nothing, nor does any on a target in stasis, which neither regains nor pays,
-            // the order kept for afterwards (`crate::stasis`; the target's: Placeholder (Q0242 point 1)).
+            // the order kept for afterwards (`crate::stasis`; the target's: Placeholder (not in the design)).
             if crate::stasis::holds(o) || crate::stasis::holds(t) {
                 continue;
             }

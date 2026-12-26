@@ -6,9 +6,9 @@
 //!   (backticks). A block (consecutive comment lines, or a paragraph) is one text, its lines joined, so that a quote or
 //!   a code span wrapped across lines pairs up. In a literal, the double-quote rule doesn't apply, and a line with no
 //!   letter is data (a map's heights).
-//! - **What is forbidden**: a slice or phase name (`M5-T`, `slice Q`, `**(D)**`, `phase A5`); a change entry's number
-//!   (four digits, the first 0); the phrase `design change`, in any case, `changes` and `changed` too; a question
-//!   number outside a `Placeholder (QNNNN point N)` mark; a `plan decision` or risk, by name or id, and any reference
+//! - **What is forbidden**: a slice or phase name (`M5-T`, `slice Q`, `slice A2d`, `**(D)**`, `phase A5`); a change
+//!   entry's number (four digits, the first 0); the phrase `design change`, in any case, `changes` and `changed` too;
+//!   a question number, anywhere outside a code span; a `plan decision` or risk, by name or id, and any reference
 //!   to the Director's plan; a passage of three words or more in double quotes (quote marks pair in order: the first
 //!   with the second, and an odd one out is named too).
 
@@ -35,9 +35,8 @@ fn line_text(line: &str, rust: bool) -> &str {
     }
 }
 
-/// Blank (with spaces, so that offsets stay) each code span of `text`, its backticks included, and each
-/// `Placeholder (QNNNN ...)` mark.
-fn blank_code_and_marks(text: &mut [u8]) {
+/// Blank (with spaces, so that offsets stay) each code span of `text`, its backticks included.
+fn blank_code(text: &mut [u8]) {
     let mut i = 0;
     while let Some(open) = text[i..].iter().position(|&c| c == b'`').map(|n| i + n) {
         let Some(close) = text[open + 1..].iter().position(|&c| c == b'`').map(|n| open + 1 + n) else {
@@ -45,27 +44,6 @@ fn blank_code_and_marks(text: &mut [u8]) {
         };
         text[open..=close].fill(b' ');
         i = close + 1;
-    }
-    blank_marks(text);
-}
-
-/// Blank each `Placeholder (QNNNN ...)` mark of `text`, with spaces.
-fn blank_marks(text: &mut [u8]) {
-    let mark = b"Placeholder (Q";
-    let mut from = 0;
-    while let Some(at) = text[from..]
-        .windows(mark.len())
-        .position(|w| w == mark)
-        .map(|n| from + n)
-    {
-        let digits = &text[at + mark.len()..];
-        if digits.len() >= 4
-            && digits[..4].iter().all(u8::is_ascii_digit)
-            && let Some(close) = text[at..].iter().position(|&c| c == b')')
-        {
-            text[at..=at + close].fill(b' ');
-        }
-        from = at + mark.len();
     }
 }
 
@@ -124,7 +102,7 @@ fn all_digits(s: &str) -> bool {
     !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit())
 }
 
-/// Each mark of design text or history in `text` (code spans and `Placeholder` marks already blanked), as its offset
+/// Each mark of design text or history in `text` (code spans already blanked), as its offset
 /// and a description, in order.
 fn history_marks(text: &str, quotes: bool) -> Vec<(usize, String)> {
     const PLAN: &str = "a reference to the Director's plan";
@@ -153,7 +131,9 @@ fn history_marks(text: &str, quotes: bool) -> Vec<(usize, String)> {
                 add(toks[k - 1].0, next_end, PLAN);
             }
         }
-        if matches!(w, "slice" | "Slice" | "slices" | "Slices") && next_word.is_some_and(is_slice_letter) {
+        if matches!(w, "slice" | "Slice" | "slices" | "Slices")
+            && next_word.is_some_and(|n| is_slice_letter(n) || is_phase_id(n))
+        {
             add(s, next_end, "a slice name");
         }
         if matches!(w, "phase" | "Phase" | "phases" | "Phases") && next_word.is_some_and(is_phase_id) {
@@ -366,7 +346,7 @@ fn marks_in(text: &str, rust: bool, literals: bool) -> Vec<(usize, String)> {
             found.push((block.line_of(at), "a change entry's path `changes/NNNN`".to_string()));
         }
         let mut bytes = block.joined.clone().into_bytes();
-        blank_code_and_marks(&mut bytes);
+        blank_code(&mut bytes);
         let joined = String::from_utf8(bytes).expect("blanking whole spans keeps UTF-8");
         for (at, what) in history_marks(&joined, true) {
             found.push((block.line_of(at), what));
@@ -382,7 +362,6 @@ fn marks_in(text: &str, rust: bool, literals: bool) -> Vec<(usize, String)> {
         for range in string_ranges(text) {
             let line = 1 + text.as_bytes()[..range.start].iter().filter(|&&c| c == b'\n').count();
             let mut bytes = text[range].as_bytes().to_vec();
-            blank_marks(&mut bytes);
             // A line with no letter is data (a map's rows of digits), not a message.
             for row in bytes.split_mut(|&c| c == b'\n') {
                 if !row.iter().any(u8::is_ascii_alphabetic) {
@@ -473,7 +452,7 @@ fn comments_quote_no_design_and_record_no_history() {
 #[test]
 fn a_change_entry_path_is_named_in_a_code_span_or_not() {
     let text = "// See `artifacts/designer/changes/0645-last-resort.md` and changes/0625-tanks.md.\n\
-                // Cite factions/cults/units/seeker.md > Last Resort (ability), Placeholder (Q0269).\n";
+                // Cite factions/cults/units/seeker.md > Last Resort (ability), Placeholder (not in the design).\n";
     let found: Vec<_> = marks_in(text, true, false);
     assert_eq!(
         found,
@@ -501,9 +480,9 @@ fn a_planted_history_mark_is_named_with_its_line() {
             .map(|(line, what)| format!("{line}: {what}"))
             .collect()
     };
-    let planted = r##"// A slice name M5-T, slices V and F, **(D)**, phase A5 and phase R3c.
+    let planted = r##"// A slice name M5-T, slices V and F, slice A2d, slice M1-G1, **(D)**, phase A5 and phase R3c.
 fn a() {} // Change 0499 and `0499`.
-/// Q0204 is open, `Q0204` is code, Placeholder (Q0204 point 3) is a mark.
+/// Q0204 is named, `Q0204` is code, Placeholder (Q0205 point 3) is named too.
 fn b() {}
 /// The plan decision, T78, D39 and risk R11, the plan's order, the M2 plan,
 /// Plan acceptance, Plan § 3, artifacts/director/plan.md.
@@ -519,11 +498,15 @@ fn d() {}
     let expected = [
         "1: a slice name `M5-T`",
         "1: a slice name `slices V`",
+        "1: a slice name `slice A2d`",
+        "1: a slice name `slice M1`",
+        "1: a slice name `M1-G1`",
         "1: a slice's change mark `**(D)**`",
         "1: a phase name `phase A5`",
         "1: a phase name `phase R3c`",
         "2: a change entry's number `0499`",
         "3: a question number `Q0204`",
+        "3: a question number `Q0205`",
         "5: a plan decision `plan decision`",
         "5: a plan decision id `T78`",
         "5: a plan decision id `D39`",
@@ -564,7 +547,7 @@ fn the_phrase_design_change_is_named_in_a_comment() {
 }
 
 /// A string literal is read as a comment is, at the line it starts on: an entry number, a question number, a phase
-/// name and the phrase are named; a Placeholder mark and a literal's long quote are not.
+/// name and the phrase are named; a literal's long quote is not.
 #[test]
 fn an_identifier_with_a_four_digit_part_is_named_but_not_in_a_comment_or_literal() {
     let text = "const BEFORE_0205: u8 = 1; // _0240\n\
@@ -595,7 +578,7 @@ fn a_generated_part_of_a_playtest_doc_is_not_read() {
 fn a_planted_mark_in_a_string_literal_is_named_with_its_line() {
     let text = r##"fn a() {
     assert!(x, "design change 0403: SightRange 8");
-    let y = f("Q0204 is open, Placeholder (Q0204 point 3) is a mark");
+    let y = f("Q0204 is named, Placeholder (not in the design) is not");
     let z = r#"phase A5 and "three words in quotes" here"#;
     let ok = "no history here";
 }

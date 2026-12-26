@@ -135,7 +135,7 @@ pub fn plate_spot(turn: &Turn<'_, '_>, plate: ObjectKind, anchor: Vec2) -> Optio
 
 /// The tiles the footprints the player knows of cover: its own buildings', the others' it knows (seen or remembered),
 /// the map's resources', and those a Place of the turn takes. [`spot`]'s, and a faction's own search for its sites
-/// (the Colonists' Beacon sites, slice A2c).
+/// (the Colonists' Beacon sites).
 pub(crate) struct Occupied {
     width: i32,
     cells: Vec<bool>,

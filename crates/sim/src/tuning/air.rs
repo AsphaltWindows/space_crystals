@@ -19,7 +19,8 @@ tunables! {
 
     /// Read as a cap on each unit's whole push in a tick, whatever the number of pairs it is in, so that a unit never
     /// moves more than its speed and this in a tick (invariant I3, `docs/movement.md > 8`). Space units per tick.
-    /// Placeholder (Q0120 point 1: the design gives the radius, not the strength of the push). It is the full push, a
+    /// Placeholder (not in the design: the design gives the radius, not the strength of the push). It is the full
+    /// push, a
     /// HoverCraft's: each air base takes its share of it (`UnitBaseDef::separation_strength`), a Glider a third, 32/3
     /// space units a second.
     separation_push_su: f32 = per_sec(32.0),
@@ -45,7 +46,7 @@ tunables! {
     landing_reach_su: f32 = 8.0,
 
     /// How far from the point of its landing approach a Glider slows to its IdleSpeed, for the last of the way, grid
-    /// units. **Placeholder (Q0192 point 2)**, the designer's: the Dragonfly, braking 0.6 su/frame² from its MaxSpeed
+    /// units. **Placeholder (the design's own)**: the Dragonfly, braking 0.6 su/frame² from its MaxSpeed
     /// of 14, is at its IdleSpeed of 6 some 133 su on, so that it flies the last 120 su or so, about 20 frames,
     /// straight at its slot at IdleSpeed. Farther off it flies at MaxSpeed, as to any goal.
     approach_gu: f32 = 4.0,

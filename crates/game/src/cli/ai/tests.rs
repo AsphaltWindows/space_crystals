@@ -36,7 +36,7 @@ fn ai_flags_parse() {
     );
 }
 
-/// The help's `--ai` lines name every profile (slice A2d added the rush).
+/// The help's `--ai` lines name every profile.
 #[test]
 fn the_usage_names_every_profile() {
     let text = crate::cli::usage();

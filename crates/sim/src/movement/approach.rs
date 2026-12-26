@@ -8,7 +8,7 @@
 //!   flies the last of the way at IdleSpeed. It turns toward the point by at most its turn at its speed
 //!   (MaxCentripetalAcceleration / v), but for a point inside the circle it flies turning its most at that speed
 //!   ([`circles`]), which it would circle for ever, that the tick's turn can't bring ahead of it: it flies straight on
-//!   until it can turn onto it, round again if it overflew it. **Placeholder (Q0192 point 2)**, the designer's. **Its
+//!   until it can turn onto it, round again if it overflew it. **Placeholder (the design's own)**. **Its
 //!   arrival**: at IdleSpeed, with the point on the line of the tick's flight and within its reach ([`ON_LINE_SU`]), it
 //!   flies onto the point and stops there, its leg over (`MoveStatus::Arrived`), Stationary, and is over it
 //!   (`Approach::Over`); farther, faster or not lined up, it flies on. Its momentum stays as it flew until it holds

@@ -1,5 +1,5 @@
-//! How a computer player plays (`core/game_rules.md > Computer players (playtest tool)`). **Placeholder (Q0147 point
-//! 2)**: the profiles and what each does.
+//! How a computer player plays (`core/game_rules.md > Computer players (playtest tool)`). **Placeholder (not in the
+//! design)**: the profiles and what each does.
 
 use std::fmt;
 use std::str::FromStr;

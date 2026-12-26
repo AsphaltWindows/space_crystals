@@ -1,15 +1,15 @@
 //! The computer players' numbers, in one place (`core/game_rules.md > Computer players (playtest tool)`).
-//! Every one is a placeholder: `Placeholder (Q0147 point N)` for a point the Director's question raised (2: how it
-//! plays; 3: build orders), `Placeholder (not in the design: why)` for a detail of the computer player's own.
+//! Every one is a placeholder: the design gives the computer players no numbers, so each is marked
+//! `Placeholder (not in the design)`, with what is missing where that is not obvious.
 
 /// The army layer (`crate::army`): the staging point, the waves and the defense.
 pub mod army {
     use sc_sim::{Tick, secs};
 
-    /// Placeholder (Q0147 point 2): how far the army gathers from its start toward the map's centre, grid
+    /// Placeholder (not in the design): how far the army gathers from its start toward the map's centre, grid
     /// units, and at most halfway there ([`STAGING_SHARE`]).
     pub const STAGING_DISTANCE_GU: f32 = 12.0;
-    /// Placeholder (Q0147 point 2): at most this share of the way from the start to the map's centre.
+    /// Placeholder (not in the design): at most this share of the way from the start to the map's centre.
     pub const STAGING_SHARE: f32 = 0.5;
     /// Placeholder (not in the design: how far a unit may stand from the staging point and still wait there), grid
     /// units.
@@ -17,10 +17,10 @@ pub mod army {
     /// Placeholder (not in the design: no building of the computer player's own goes this near the staging point, which
     /// its units fill), grid units.
     pub const STAGING_CLEAR_GU: f32 = 4.0;
-    /// Placeholder (Q0147 point 2: "attacks in waves of about 8 units"): the units waiting at staging that make the
+    /// Placeholder (not in the design): the units waiting at staging that make the
     /// first wave.
     pub const FIRST_WAVE_SIZE: usize = 8;
-    /// Placeholder (Q0147 point 2: "then reinforces"): the units waiting at staging that make each later wave. More
+    /// Placeholder (not in the design): the units waiting at staging that make each later wave. More
     /// than "about 8": a wave meets the enemy's whole army at its staging point, and waves of 8 trade about evenly
     /// with a passive player's, so that on `dev_skirmish` neither side wins in 20 minutes; waves of 32 beat it within
     /// 15 minutes on every Skirmish Default map, from either slot (`crates/ai/tests/games.rs`, `ai_games`).
@@ -33,15 +33,15 @@ pub mod army {
     /// start, where its last buildings may stand unseen), grid units.
     pub const SEARCH_RADIUS_GU: f32 = 20.0;
     /// Placeholder (not in the design: once those patches are searched, a wave searches the ground around the start, on
-    /// a square grid of points this far apart, within [`SEARCH_RADIUS_GU`] of it; slice A2a, for the buildings a Cults
-    /// player spreads over its Recruitable land, and since slice A2d in every game, for a Colonists' last Beacons and a
-    /// Syndicate's last Tunnels: scoped to games with a Cults player, the Colonists' standard against standard on
-    /// `maps/playtest.json` ended in no defeat, the loser's last two Beacons never found), grid units. Each of a wave's
-    /// units sees 5 grid units around it (`factions/gdo/units/peacekeeper.md > SightRange`,
-    /// `factions/cults/units/gunner.md > SightRange`), so a wave at each point and on its way between
-    /// them sees nearly all the ground there.
+    /// a square grid of points this far apart, within [`SEARCH_RADIUS_GU`] of it, for the buildings a Cults
+    /// player spreads
+    /// over its Recruitable land, a Colonists' last Beacons and a Syndicate's last Tunnels), grid units. Each of
+    /// a wave's
+    /// units sees 7 grid units around it (`factions/gdo/units/peacekeeper.md > SightRange`,
+    /// `factions/cults/units/gunner.md > SightRange`), so a wave at each point and on its way between them sees
+    /// the ground there.
     pub const SEARCH_STEP_GU: f32 = 8.0;
-    /// Placeholder (Q0147 point 2: "pulls its army home when its base is attacked"): how long the defense lasts after
+    /// Placeholder (not in the design): how long the defense lasts after
     /// the last damage to one of its buildings, ticks (10 seconds).
     pub const DEFENSE_TICKS: Tick = secs(10.0);
     /// Placeholder (not in the design: a defense moves to the newly attacked building when it is this far from the
@@ -79,22 +79,22 @@ pub mod combat {
 pub mod gdo {
     use sc_sim::ObjectKind;
 
-    /// Placeholder (Q0147 point 3): the Deployment Center's opening, while the Extraction Facility builds its
+    /// Placeholder (not in the design): the Deployment Center's opening, while the Extraction Facility builds its
     /// plates.
     pub const OPENING: [ObjectKind; 3] = [ObjectKind::Generator, ObjectKind::Generator, ObjectKind::Barracks];
-    /// Placeholder (Q0147 point 2: "one or two production buildings"): the Barracks it keeps.
+    /// Placeholder (not in the design): the Barracks it keeps.
     pub const BARRACKS: usize = 2;
-    /// Placeholder (Q0147 point 2; the brief: "a second Barracks once its income allows"): the plates it owns before
+    /// Placeholder (not in the design): the plates it owns before
     /// the second Barracks, or every patch of its field plated if it has fewer. Six plates mine 20 Space Crystals a
     /// second, what two Barracks spend on Peacekeepers.
     pub const SECOND_BARRACKS_PLATES: usize = 6;
-    /// Placeholder (Q0147 point 2: "training its basic units without pause"): the Peacekeepers each Barracks keeps
+    /// Placeholder (not in the design): the Peacekeepers each Barracks keeps
     /// queued.
     pub const TRAIN_QUEUE: usize = 2;
-    /// Placeholder (Q0147 point 2): the rush's opening, a Barracks before the second Generator. The
+    /// Placeholder (not in the design): the rush's opening, a Barracks before the second Generator. The
     /// Generators after it come as the Power planned needs them, as standard's do.
     pub const RUSH_OPENING: [ObjectKind; 2] = [ObjectKind::Generator, ObjectKind::Barracks];
-    /// Placeholder (Q0147 point 2's rush: "a small early army and an early first attack"; slice A2d): the Peacekeepers
+    /// Placeholder (not in the design): the Peacekeepers
     /// of the rush's first wave, which its Barracks trains before the plates and the Generators, and which leave as
     /// soon as they wait at staging (`FactionAi::waves`). Smaller than standard's 8 ([`super::army::FIRST_WAVE_SIZE`]),
     /// so that it goes sooner.
@@ -120,7 +120,7 @@ pub mod cults {
     /// Placeholder (not in the design: no building but a Storage goes this near the field, so that the Storages' sites
     /// and the Recruits' ways stay free), tiles from a patch of the field: a 1-tile gap and a Storage's 3 tiles.
     pub const FIELD_ZONE: i32 = 4;
-    /// Placeholder (Q0147 point 2): the most Halls it keeps, the starting one included. Fewer sites fit
+    /// Placeholder (not in the design): the most Halls it keeps, the starting one included. Fewer sites fit
     /// ([`HALL_EFFECTIVENESS`], [`HALL_SEARCH_GU`]): four on `dev_skirmish`, five on `playtest.json`.
     pub const HALLS: usize = 8;
     /// Placeholder (not in the design): a new Hall goes only where it would claim at least this share of its
@@ -129,7 +129,7 @@ pub mod cults {
     /// Placeholder (not in the design: a Hall's site is sought this near the start, grid units): the ground the army's
     /// waves search around an enemy's start ([`super::army::SEARCH_RADIUS_GU`]), so that a game against it ends.
     pub const HALL_SEARCH_GU: f32 = super::army::SEARCH_RADIUS_GU;
-    /// Placeholder (Q0147 point 3: the build order; the brief: "Gunners from a Gunworks, if they fit simply"): the
+    /// Placeholder (not in the design): the
     /// complete Halls it owns before it builds a Gunworks.
     pub const GUNWORKS_AFTER_HALLS: usize = 2;
     /// Placeholder (not in the design): once a Gunworks stands, one in this many units the Armory trains is a Gunner,
@@ -166,29 +166,29 @@ pub mod cults {
     /// Placeholder (not in the design): the fewest Recruits left mining while the bank outruns the army
     /// ([`BANK_HIGH`]).
     pub const MIN_CREW: usize = 8;
-    /// Placeholder (Q0147 point 2): the Recruits that mine while a rush plays its opening, the Starting
+    /// Placeholder (not in the design): the Recruits that mine while a rush plays its opening, the Starting
     /// Conditions' six (`factions/cults/economy.md > Starting Conditions`).
     pub const RUSH_CREW: usize = 6;
-    /// Placeholder (Q0147 point 2's rush; slice A2d): the Militants of the rush's first wave, which its Armory trains
+    /// Placeholder (not in the design): the Militants of the rush's first wave, which its Armory trains
     /// before any other building goes up, and which leave as soon as they wait at staging (`FactionAi::waves`).
     /// Smaller than standard's 8 ([`super::army::FIRST_WAVE_SIZE`]), so that it goes sooner.
     pub const RUSH_WAVE: usize = 6;
 }
 
-/// The Colonists' computer player (`crate::factions::colonists`, slice A2c).
+/// The Colonists' computer player (`crate::factions::colonists`).
 pub mod colonists {
     use sc_sim::{ObjectKind, Tick, secs};
 
     /// Placeholder (not in the design: the field it saturates is the patches this near its Egress Node, where its
     /// Drones deliver), grid units: a Skirmish Default start's 8 patches lie within 6 of it.
     pub const FIELD_RADIUS_GU: f32 = 8.0;
-    /// Placeholder (Q0147 point 2): the gathering Drones it keeps for each patch of its field with crystals
+    /// Placeholder (not in the design): the gathering Drones it keeps for each patch of its field with crystals
     /// left.
     pub const DRONES_PER_PATCH: usize = 3;
-    /// Placeholder (Q0147 point 2): the Drones each Robo Portal keeps queued while its field wants more or a
+    /// Placeholder (not in the design): the Drones each Robo Portal keeps queued while its field wants more or a
     /// Beacon is wanted.
     pub const DRONE_QUEUE: usize = 1;
-    /// Placeholder (Q0147 point 2): the buildings it warps in, each once it has this many gathering Drones,
+    /// Placeholder (not in the design): the buildings it warps in, each once it has this many gathering Drones,
     /// in their order of priority for the bank. An Egress Node and a Robo Portal (the Starting Conditions'
     /// own, warped in again if lost), a Bio Portal on its first Beacon, a second Robo Portal at 8 Drones, and
     /// two more Bio Portals as its income grows: a second at 12 Drones, and a third at 18, 2 a patch
@@ -205,10 +205,10 @@ pub mod colonists {
         (ObjectKind::BioPortal, 12),
         (ObjectKind::BioPortal, 18),
     ];
-    /// Placeholder (Q0147 point 2: "training its basic units without pause"): the Sabre Legionnaires each Bio Portal
+    /// Placeholder (not in the design): the Sabre Legionnaires each Bio Portal
     /// keeps queued, while Beacon Capacity has room for them.
     pub const TRAIN_QUEUE: usize = 2;
-    /// Placeholder (Q0147 point 2): one Legionnaire in this many is a Rifle. Sabres alone trade evenly with a
+    /// Placeholder (not in the design): one Legionnaire in this many is a Rifle. Sabres alone trade evenly with a
     /// passive player's at its staging point, so that on `dev_skirmish` neither side wins in 20 minutes; with
     /// half of them Rifles, firing over the Sabres in front, the waves beat it within 15 minutes
     /// (`crates/ai/tests/games.rs`, `ai_games`).
@@ -234,7 +234,7 @@ pub mod colonists {
     /// Placeholder (not in the design: a Drone whose Deploy failed, and that Deploy's site, are left out of the next
     /// Deploys this long), ticks (1 minute).
     pub const FAILED_DEPLOY_TICKS: Tick = secs(60.0);
-    /// Placeholder (Q0147 point 2's rush: "a small early army and an early first attack"; slice A2d): the Legionnaires
+    /// Placeholder (not in the design): the Legionnaires
     /// of the rush's first wave, Sabres its Bio Portal trains before the Robo Portal's Drones (half of them convert
     /// into Rifles, [`RIFLE_EVERY`]), which leave as soon as they wait at staging (`FactionAi::waves`). Smaller than
     /// standard's 8 ([`super::army::FIRST_WAVE_SIZE`]), so that it goes sooner.
@@ -245,7 +245,7 @@ pub mod colonists {
 pub mod syndicate {
     use sc_sim::{ObjectKind, Tick, secs};
 
-    /// Placeholder (Q0147 point 2): the Agents that gather Space Crystals for each Tunnel on a field
+    /// Placeholder (not in the design): the Agents that gather Space Crystals for each Tunnel on a field
     /// ([`FIELD_REACH_GU`]).
     pub const AGENTS_PER_HATCH: usize = 3;
     /// Placeholder (not in the design: a Tunnel is on a field while a patch it knows, with crystals left, lies this
@@ -263,14 +263,14 @@ pub mod syndicate {
     /// Placeholder (not in the design: the Tunnels it owns at most; `factions/syndicate/overview.md > TheSyndicate`:
     /// more Tunnels grow Tunnel Space, its army cap).
     pub const TUNNELS: usize = 6;
-    /// Placeholder (Q0147 point 3): the expansions it keeps, one of each, in order
+    /// Placeholder (not in the design): the expansions it keeps, one of each, in order
     /// (`factions/syndicate/structures/hideout.md > Produces`: the Guard needs at least one Optics Lab). No Chemical
     /// Plant, so no Grenadiers: with one fighter in 3, 4 or 5 a Grenadier, standard beat passive later in the mirror
     /// than with Guards alone, or not within 15 minutes (`crates/ai/tests/games.rs`, `ai_games`).
     pub const EXPANSIONS: [ObjectKind; 2] = [ObjectKind::Hideout, ObjectKind::OpticsLab];
-    /// Placeholder (Q0147 point 2: "training its basic units without pause"): the units each Hideout keeps queued.
+    /// Placeholder (not in the design): the units each Hideout keeps queued.
     pub const TRAIN_QUEUE: usize = 2;
-    /// Placeholder (Q0147 point 2: "attacks in waves of about 8 units"): the Guards waiting at staging that make each of
+    /// Placeholder (not in the design): the Guards waiting at staging that make each of
     /// its waves, the first too (`FactionAi::waves`). More than 8: a wave meets the enemy's whole army at its staging
     /// point, beside the Tunnel its Guards come out of. The army layer's waves (`crate::tuning::army`: 8, then 32, or
     /// after 2 minutes) beat a passive player on `maps/dev_skirmish.json` only after 16 minutes from slot 1 and 18 from
@@ -281,7 +281,7 @@ pub mod syndicate {
     /// at staging this long, they go as a wave however few they are), ticks (4 minutes; at a crystal hatch's
     /// 12.5 Space Crystals a second, a wave of 20 Guards takes about 3 and a half).
     pub const WAVE_PATIENCE_TICKS: Tick = secs(240.0);
-    /// Placeholder (Q0147 point 2's rush: "a small early army and an early first attack"; slice A2d): the Guards of the
+    /// Placeholder (not in the design): the Guards of the
     /// rush's first wave, which it trains before it wants a runner or builds a second Tunnel, and which leave as soon
     /// as they wait at staging (`FactionAi::waves`).
     pub const RUSH_WAVE: usize = 6;
@@ -291,7 +291,7 @@ pub mod syndicate {
     /// Placeholder (not in the design: a new Tunnel's site lies within this distance of where it is wanted), grid
     /// units.
     pub const SITE_REACH_GU: f32 = 16.0;
-    /// Placeholder (not in the design; slice A2d: a new Tunnel adds crystal income at patches its crystal hatch is
+    /// Placeholder (not in the design: a new Tunnel adds crystal income at patches its crystal hatch is
     /// nearer than every other hatch of the player's by this much at least, centre to centre, so that the Agents
     /// mining them, standing at their edge, deliver there), grid units.
     pub const INCOME_MARGIN_GU: f32 = 1.0;

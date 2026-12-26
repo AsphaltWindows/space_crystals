@@ -1,10 +1,10 @@
 //! The placeholders list, `docs/playtest/placeholders.md`: every `Placeholder (` mark in the comments
 //! of `crates/` (`ARCHITECTURE.md > Tunables`: a number or a rule the design doesn't give is marked where it is made,
-//! with the question that asks for it, if any), so that a playtest knows what is a stand-in.
+//! with what is missing), so that a playtest knows what is a stand-in.
 //!
 //! - **An entry** ([`Mark`]) is the mark's sentence, and the one before it when the mark opens its sentence, as the
 //!   comment says it, with its file, the item it documents (a constant's or a field's name and value, `WAVE_SIZE =
-//!   32`; a tunable's, a field of a `tunables!` struct, `lane_look = 4.0`) and the questions it names (`Q0147`). A
+//!   32`; a tunable's, a field of a `tunables!` struct, `lane_look = 4.0`). A
 //!   relative citation (`> Types`) is given its module's file.
 //! - **Grouped** by faction where the path names one (a `cults/` folder, or a folder or file named after a type of
 //!   the faction, `junkyard/`), and the rest by crate and system ([`System`]).
@@ -51,20 +51,20 @@ fn the_placeholders_list() {
 }
 
 /// A mark's entry: its sentence, and the one before it when the mark opens its sentence; the item it documents; its
-/// questions; and no mark quoted as an example.
+/// item; and no mark quoted as an example.
 #[test]
 fn an_entry_is_its_sentence_with_its_item() {
     let text = "//! The doc names `systems/controls/hud.md > Types`.\n\
                 \n\
                 /// How far a unit looks. It looks this far ahead, in its own lengths.\n\
-                /// **Placeholder (not in the design)**: slice M1-G1's.\n\
+                /// **Placeholder (not in the design)**: its own lengths.\n\
                 pub const LANE_LOOK: f32 = 4.0;\n\
-                /// A mark mid-sentence, Placeholder (Q0099; the Hall's\n\
+                /// A mark mid-sentence, Placeholder (not in the design; the Hall's\n\
                 /// area), and on (`> Types`): [`Foo`] here. Next sentence.\n\
                 pub fn foo() {}\n\
-                /// Every number is marked \"Placeholder (Q0147 point N)\".\n\
+                /// Every number is marked \"Placeholder (not in the design)\".\n\
                 pub mod tuning {\n    \
-                    /// Placeholder (Q0147 point 2): the first wave.\n    \
+                    /// Placeholder (not in the design): the first wave.\n    \
                     pub const FIRST_WAVE: usize = 8;\n\
                 }\n\
                 tunables! {\n    \
@@ -75,42 +75,38 @@ fn an_entry_is_its_sentence_with_its_item() {
                     lane_near: f32 = 0.5,\n\
                 }\n";
     let marks = marks_in("crates/x/src/lane.rs", text, &prefixes(&root()));
-    let said: Vec<(Option<&str>, &str, &[String])> = (marks.iter())
-        .map(|mark| (mark.item.as_deref(), mark.text.as_str(), &mark.questions[..]))
+    let said: Vec<(Option<&str>, &str)> = (marks.iter())
+        .map(|mark| (mark.item.as_deref(), mark.text.as_str()))
         .collect();
-    let q = |questions: &[&str]| questions.iter().map(|q| (*q).to_owned()).collect::<Vec<_>>();
     assert_eq!(said.len(), 4, "{marks:?}");
     assert_eq!(
         said[0],
         (
             Some("LANE_LOOK = 4.0"),
-            "It looks this far ahead, in its own lengths. Placeholder (not in the design): slice M1-G1's.",
-            &q(&[])[..]
+            "It looks this far ahead, in its own lengths. Placeholder (not in the design): its own lengths."
         )
     );
     assert_eq!(
         said[1],
         (
             None,
-            "A mark mid-sentence, Placeholder (Q0099; the Hall's area), and on (`systems/controls/hud.md > Types`): \
-             `Foo` here.",
-            &q(&["Q0099"])[..]
+            "A mark mid-sentence, Placeholder (not in the design; the Hall's area), and on \
+            (`systems/controls/hud.md > Types`): \
+             `Foo` here."
         )
     );
     assert_eq!(
         said[2],
         (
             Some("tuning::FIRST_WAVE = 8"),
-            "Placeholder (Q0147 point 2): the first wave.",
-            &q(&["Q0147"])[..]
+            "Placeholder (not in the design): the first wave."
         )
     );
     assert_eq!(
         said[3],
         (
             Some("lane_near = 0.5"),
-            "How near counts. Placeholder (not in the design).",
-            &q(&[])[..]
+            "How near counts. Placeholder (not in the design)."
         )
     );
 }
@@ -127,8 +123,6 @@ struct Mark {
     item: Option<String>,
     /// Its sentence ([`Block::sentence`]), cleaned for the doc ([`cleaned`]).
     text: String,
-    /// The questions it names, in order.
-    questions: Vec<String>,
 }
 
 /// Every mark in `crates/`, file by file in path order.
@@ -238,13 +232,11 @@ fn marks_in(file: &str, text: &str, prefixes: &[String]) -> Vec<Mark> {
             });
         for at in block.marks() {
             let text = block.sentence(at);
-            let questions = questions(&text);
             marks.push(Mark {
                 file: file.to_owned(),
                 line: start + 1 + block.line_of(at),
                 item: item.clone(),
                 text: cleaned(&text, cited.as_deref()),
-                questions,
             });
         }
     }
@@ -394,24 +386,6 @@ impl Block {
             .unwrap_or(sentence);
         sentence.trim_end_matches([';', ',', ':']).to_owned()
     }
-}
-
-/// The questions a text names, `Q0147`, each once, in order.
-fn questions(text: &str) -> Vec<String> {
-    let bytes = text.as_bytes();
-    let mut found: Vec<String> = Vec::new();
-    for (at, _) in text.match_indices('Q') {
-        let digits = bytes
-            .get(at + 1..at + 5)
-            .is_some_and(|d| d.iter().all(u8::is_ascii_digit));
-        let alone = (at == 0 || !bytes[at - 1].is_ascii_alphanumeric())
-            && bytes.get(at + 5).is_none_or(|c| !c.is_ascii_alphanumeric());
-        let question = text[at..].chars().take(5).collect::<String>();
-        if digits && alone && !found.contains(&question) {
-            found.push(question);
-        }
-    }
-    found
 }
 
 /// The one design file a module's doc cites, which its relative citations (`> Types`) are in, as the citation rule
@@ -625,17 +599,13 @@ fn render(marks: &[Mark]) -> String {
     out
 }
 
-/// A mark's line in the list: its questions, its item (by its name alone: its heading names its module), its text and
+/// A mark's line in the list: its item (by its name alone: its heading names its module), its text and
 /// its file.
 fn entry(mark: &Mark) -> String {
-    let questions = match &mark.questions[..] {
-        [] => String::new(),
-        questions => format!("**{}** ", questions.join(", ")),
-    };
     let name = |item: &str| item.rsplit("::").next().unwrap_or(item).to_owned();
     let item = mark
         .item
         .as_ref()
         .map_or_else(String::new, |item| format!("`{}`: ", name(item)));
-    format!("- {questions}{item}{} (`{}`)\n", mark.text, mark.file)
+    format!("- {item}{} (`{}`)\n", mark.text, mark.file)
 }

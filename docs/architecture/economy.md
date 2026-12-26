@@ -331,7 +331,8 @@ section of its own.
     `defeat::step`, which defeats them with the players whose structures are gone, in the same tick, structures or not:
     the same `defeated_at`, event, On Defeat and end of game. The leave adds no state (it lives within its tick), so no
     hash or golden moves. A leaver's buildings become neutral right after (`Sim::abandon_buildings`, `sim/abandon.rs`,
-    Placeholder (Q0250)): each left as a destroyed Tunnel leaves its expansions (`Sim::abandon_building`: queue
+    Placeholder (not in the design)): each left as a destroyed Tunnel leaves its expansions
+    (`Sim::abandon_building`: queue
     refunded with its cancels, rally cleared, a pop-up turret lowered, attacks dropped), a Syndicate expansion
     decaying too.
   - **On defeat**: the player's remaining objects, units only since they own no structure, become neutral (`owner:

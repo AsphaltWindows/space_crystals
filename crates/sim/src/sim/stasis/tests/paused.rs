@@ -250,7 +250,8 @@ fn a_repairer_in_stasis_drops_its_repair() {
     );
 }
 
-/// `systems/mechanics/hp_restoration.md > Archetype: Repair (by a repairer)`, a target in stasis (Placeholder (Q0242 point 1)): its
+/// `systems/mechanics/hp_restoration.md > Archetype: Repair (by a repairer)`, a target in stasis (Placeholder
+/// (not in the design)): its
 /// repairer's order stays on, but restores and costs nothing; it is repaired again after.
 #[test]
 fn a_vehicle_in_stasis_is_not_repaired() {

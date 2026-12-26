@@ -111,7 +111,7 @@ fn a_restarted_game_plays_out_as_a_fresh_launch_and_keeps_its_own_replay() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
-/// A restart keeps each computer player's profile (slice A2d): the game of `--ai 1:rush,2:passive`, restarted, has a
+/// A restart keeps each computer player's profile: the game of `--ai 1:rush,2:passive`, restarted, has a
 /// rush and a passive computer player again, made from the launch's slots (`AiPlayers::start`).
 #[test]
 fn a_restart_keeps_the_computer_players_profiles() {

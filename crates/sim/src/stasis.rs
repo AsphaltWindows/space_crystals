@@ -51,7 +51,7 @@
 //! - **No part in a relay** (`factions/syndicate/units/laser_battery.md > Relay (ability, deployed only) > A Prism in
 //!   stasis`): a Prism in stasis is no link and no target of one (`crate::relay`).
 //! - **No work on it**: a repairer's repair of it restores and costs nothing, the repairer's order kept, so that it
-//!   repairs once the stasis is over (`Sim::step_repairs`; Placeholder (Q0242 point 1)); a Healing area heals it no
+//!   repairs once the stasis is over (`Sim::step_repairs`; Placeholder (not in the design)); a Healing area heals it no
 //!   more (above).
 //!   No new timed effect reaches it: an area buff passes it by (`buffs::give`), and every targeted unit cast on it, a
 //!   Stasis, a Transport or an Overcharge, is refused ([`untouched`], `Sim::may_cast_on`: `Reject::TargetInStasis`); a

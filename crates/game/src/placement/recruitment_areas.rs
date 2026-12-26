@@ -51,7 +51,7 @@ use crate::map_render::MapView;
 use crate::selection::{ControlStates, Selection};
 use crate::shapes::ColorMesh;
 
-/// The tints of the previewed area's tiles (**Placeholder (Q0001)**): those the Hall would claim green,
+/// The tints of the previewed area's tiles (**Placeholder (not in the design)**): those the Hall would claim green,
 /// as a valid ghost area; those an own completed Hall has in a selected Tunnel's violet ([`OWN_FILL`]),
 /// brighter; those an own Hall not completed yet has in the lingering ghosts' blue (`super::lingering`);
 /// those another player's Hall has red, as a Tunnel ring's blocked cells ([`BLOCKED_FILL`]); the

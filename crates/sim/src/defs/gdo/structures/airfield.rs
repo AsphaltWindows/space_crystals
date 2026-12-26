@@ -50,7 +50,7 @@ pub(crate) const AIRFIELD: ObjectDef = ObjectDef {
 
 /// Its support of its aircraft (`AirfieldDef`; `factions/gdo/structures/airfield.md > Aircraft Support`,
 /// `systems/mechanics/aircraft_landing.md > Assigned base`): the capacity, the landing slots, and the landing and
-/// take-off time, the slots 48 su from its centre along both axes (**Placeholder (Q0189 point 4)**, the designer's).
+/// take-off time, the slots 48 su from its centre along both axes (**Placeholder (the design's own)**).
 pub(crate) const AIRFIELD_SUPPORT: AirfieldDef = AirfieldDef {
     capacity: 4,
     landing_ticks: secs(1.0),

@@ -103,8 +103,7 @@ impl Army {
         if let Some(k) = search {
             return Goal::Search { at: k.pos };
         }
-        // (A2a) Then the ground around the starts, where a building may stand away from any patch (slice A2d: in every
-        // game).
+        // Then the ground around the starts, where a building may stand away from any patch (in every game).
         let around = (view.enemy_starts())
             .flat_map(|s| search_points(view.map(), s.point()))
             .filter(|&p| unseen(p))

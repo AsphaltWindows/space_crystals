@@ -333,8 +333,9 @@ fn descends_into(o: &Object) -> Option<ObjectId> {
 /// A Glider's flight home to an Airfield centred on `centre`, as the landing step leaves it in `tick` (module
 /// docs, [`Sim::step_landings`]): its landing approach to `slot`, the slot it takes, unless it flies it already (a new
 /// one from wherever it is, over another slot or its approach's way); with none free, on to the centre, to circle there
-/// as a Glider does at its goal (`movement::glider`), unless it circles there already. **Placeholder (Q0192 point
-/// 2)**, the designer's (`systems/mechanics/aircraft_landing.md > Vertical`).
+/// as a Glider does at its goal (`movement::glider`), unless it circles there already. **Placeholder (the
+/// design's own)**
+/// (`systems/mechanics/aircraft_landing.md > Vertical`).
 fn glide_home(mover: &mut Mover, slot: Option<Vec2>, centre: Vec2, tick: Tick) {
     match slot {
         Some(slot) => {

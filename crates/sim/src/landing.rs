@@ -16,7 +16,7 @@
 //!
 //! - **The slots** ([`slots`]): an Airfield has 4 landing slots, one per possible assignment, as many as its capacity
 //!   (`AirfieldDef::capacity`), at the centres of its footprint's quarters (`AirfieldDef::slot_offset_su`;
-//!   **Placeholder (Q0189 point 4)**: `factions/gdo/structures/airfield.md > Aircraft Support`). Who is on which is
+//!   **Placeholder (the design's own)**: `factions/gdo/structures/airfield.md > Aircraft Support`). Who is on which is
 //!   derived each tick, never stored ([`claims`]): the aircraft on the Airfield, landing or down, and those taking off
 //!   over it, each keep the free slot nearest it, in id order; then those flying home to it, in id order, each take the
 //!   lowest free one.
@@ -89,8 +89,8 @@ const QUARTERS: [Vec2; LANDING_SLOTS] = [
     Vec2::new(1.0, 1.0),
 ];
 
-/// Where an aircraft lands ([`Landing::at`]; `systems/mechanics/aircraft_landing.md > Vertical`: it lands on a
-/// **spot**).
+/// Where an aircraft lands ([`Landing::at`]; `systems/mechanics/aircraft_landing.md > Vertical`): on a
+/// **spot**.
 #[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Spot {
     /// A spot on a structure: one of an Airfield's slots (which one is derived each tick, never stored: [`claims`]),
