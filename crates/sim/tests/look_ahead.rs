@@ -63,9 +63,8 @@ fn until_it_stops(t: &mut TestSim, top: f32) -> (Tick, f32) {
 
 /// (a) A Demolisher (1) at its top speed, 5 su a tick, on the Bunker standing: it starts braking in the tick before
 /// the Bunker comes within its Range, of 512 su, less than its look-ahead, 2 ticks of its speed (10 su), from it, and
-/// brakes on, 0.25 su a tick less each tick, to a stop. Measured: it starts 5.2 su out and stops 42.1 su inside its
-/// Range; with braking started only as Pursuit braking starts it, from within its Range (the look-ahead taken out), it
-/// stopped 52.1 su inside, a Margin (10 su) deeper.
+/// brakes on, 0.3125 su a tick less each tick, to a stop. Measured: it stops 31 su inside its Range; with braking
+/// started only as Pursuit braking starts it, from within its Range (the look-ahead taken out), it would stop deeper.
 #[test]
 fn a_demolisher_at_full_speed_on_a_still_bunker_starts_its_stop_just_before_its_range() {
     let range = 512.0;
@@ -76,7 +75,7 @@ fn a_demolisher_at_full_speed_on_a_still_bunker_starts_its_stop_just_before_its_
         "tick {tick}: it started braking {from} su off"
     );
     let depth = range - line(&t);
-    assert!((depth - 42.1).abs() < 0.5, "it stopped {depth} su inside its Range");
+    assert!((depth - 31.0).abs() < 0.5, "it stopped {depth} su inside its Range");
     let at = t.pos(1);
     t.run(40);
     assert_eq!(t.pos(1), at, "it stands");

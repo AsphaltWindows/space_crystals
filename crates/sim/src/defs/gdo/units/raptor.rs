@@ -28,7 +28,7 @@ pub(crate) const RAPTOR: ObjectDef = ObjectDef {
     groupable: true,
     sight_range: 7.0,
     max_hp: Some(125.0),
-    armor: Armor { point: 1.0 },
+    armor: Armor { point: 0.0 },
     armor_upgrade: super::plating(1.0),
     needs_flat_ground: false,
     unit: Some(UnitDef {
@@ -92,7 +92,7 @@ mod tests {
     use super::super::cycle;
     use super::*;
 
-    /// The placeholder stats: a WheeledVehicle, 96×52, MaxHP 125, armour 1/1, SightRange 7, Unit Control 2; up to 9 su
+    /// The placeholder stats: a WheeledVehicle, 96×52, MaxHP 125, armour 0/0, SightRange 7, Unit Control 2; up to 9 su
     /// a tick (288 su/s) on a 112 su turn radius; a 60° turret turning 15° a tick (480°/s); a homing missile at
     /// ground and air bursting over 24 su, 30 damage up to 5 grid units at 22.75 su a tick (728 su/s), one every 56
     /// ticks (12 + 4 + 8 + 32). Its Factory entry, 175 Space Crystals and 480 ticks, is live.
@@ -104,7 +104,7 @@ mod tests {
             (96.0, 52.0),
             UnitBase::WheeledVehicle,
             125.0,
-            1.0,
+            0.0,
             7.0,
             2,
         );
@@ -117,17 +117,14 @@ mod tests {
         );
         // It swings across its whole 60° arc in 4 ticks, 0.125 s.
         assert!((turret.turn_angle / turret.turn_rate - 4.0).abs() < 1e-3);
-        // One level of Vehicle Plating makes its PointArmor 2, and a blast covering all of its 96 × 52 su² takes off 2
-        // × 4992 ÷ (π × 13.5²), about 17.44 (`systems/units.md > FullArmor`), against the light infantry circle's area
+        // One level of Vehicle Plating makes its PointArmor 1, and a blast covering all of its 96 × 52 su² takes off
+        // 4992 ÷ (π × 13.5²), about 8.72 (`systems/units.md > FullArmor`), against the light infantry circle's area
         // (`combat::LIGHT_INFANTRY_AREA`).
         let plating = ObjectKind::Raptor.def().armor_upgrade.expect("Vehicle Plating");
-        assert_eq!(ObjectKind::Raptor.def().armor.point + plating.per_level.point, 2.0);
-        let full = crate::combat::full_armor(2.0, ObjectKind::Raptor.def().area());
-        assert!(
-            (full - 2.0 * 4992.0 / (crate::math::PI * 13.5 * 13.5)).abs() < 1e-4,
-            "{full}"
-        );
-        assert!((full - 17.44).abs() < 5e-3, "{full}");
+        assert_eq!(ObjectKind::Raptor.def().armor.point + plating.per_level.point, 1.0);
+        let full = crate::combat::full_armor(1.0, ObjectKind::Raptor.def().area());
+        assert!((full - 4992.0 / (crate::math::PI * 13.5 * 13.5)).abs() < 1e-4, "{full}");
+        assert!((full - 8.72).abs() < 5e-3, "{full}");
         let attack = unit.attack.expect("its missile");
         assert_eq!(
             (attack.attack_type, attack.target_domain, attack.target_type),

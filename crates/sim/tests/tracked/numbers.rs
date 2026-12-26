@@ -1,7 +1,8 @@
 //! The tracked vehicles' own numbers in a game: each one's top speeds forward and backing up (its doc's
 //! SpeedTurnRadiusMovement), the turning law's example, the Artillery Rig
-//! (`systems/units.md > SpeedTurnRadiusMovement`), the Prospector's figures (`factions/gdo/units/prospector.md`), and
-//! the Subterranean Transport's above ground and burrowed (`factions/syndicate/units/subterranean_transport.md`).
+//! (`systems/units.md > SpeedTurnRadiusMovement`), the Prospector's figures (`factions/gdo/units/prospector.md`), the
+//! Demolisher's (`factions/colonists/units/demolisher.md`), and the Subterranean Transport's above ground and burrowed
+//! (`factions/syndicate/units/subterranean_transport.md`).
 //! The law's rates at half speed are `movement/tracked/tests.rs`.
 
 use sc_sim::math::PI;
@@ -14,7 +15,7 @@ use super::{P1, about, centre, done, facing, flat, move_to, reverse_to, step, tu
 const VEHICLES: [(ObjectKind, f32, f32); 8] = [
     (ObjectKind::ArtilleryRig, 160.0, 160.0),
     (ObjectKind::Prospector, 160.0, 160.0),
-    (ObjectKind::Demolisher, 160.0, 28.0),
+    (ObjectKind::Demolisher, 160.0, 160.0),
     (ObjectKind::ShieldBattery, 160.0, 160.0),
     (ObjectKind::Bastion, 160.0, 160.0),
     (ObjectKind::HandOfHeaven, 192.0, 192.0),
@@ -106,6 +107,16 @@ fn a_stopped_prospector_turns_round_in_about_1_3_s() {
     assert!((secs - 1.3).abs() < 0.05, "180° in {secs} s");
 }
 
+/// `factions/colonists/units/demolisher.md > Placeholder stats`: a stopped Demolisher turns 180° in place in about
+/// 1.1 s, 36 ticks at its SpinRate of about 160° a second.
+#[test]
+fn a_stopped_demolisher_turns_round_in_about_1_1_s() {
+    let spun = half_turn(ObjectKind::Demolisher);
+    let secs = spun as f32 / 32.0;
+    println!("the Demolisher: a half turn in {spun} ticks, {secs} s");
+    assert!((secs - 1.1).abs() < 0.05, "180° in {secs} s");
+}
+
 /// Unit 1 of `kind` driving east at its MaxSpeed on an open map, then sent to a point 640 su due south of where it is:
 /// each tick's move and turn from then until it arrives.
 fn sent_aside_at_full_speed(kind: ObjectKind) -> (f32, Vec<(Vec2, f32)>) {
@@ -150,56 +161,74 @@ fn at_full_speed_the_artillery_rig_and_the_prospector_hold_a_straight_line() {
     }
 }
 
+/// From rest, a `kind` whose top speed both ways is `top` su a second, driving straight, `back` on a Reverse or else
+/// forwards: the seconds it takes to reach `top`, having sped up by the same Acceleration each tick and never past it.
+fn time_to_top_speed(kind: ObjectKind, top: f32, back: bool) -> f32 {
+    let ticks = straight(kind, back);
+    let speeds: Vec<f32> = ticks
+        .iter()
+        .map(|&(moved, _)| moved.length())
+        .skip_while(|&v| v == 0.0)
+        .collect();
+    let reached = speeds
+        .iter()
+        .position(|&v| about(v, per_sec(top)))
+        .expect("it reaches its top speed");
+    let accel = speeds[0];
+    assert!(
+        speeds
+            .windows(2)
+            .take(reached - 1)
+            .all(|pair| (pair[1] - pair[0] - accel).abs() < 1e-3),
+        "{kind:?}, backing up {back}: up by {accel} a tick: {speeds:?}"
+    );
+    assert!(
+        speeds[reached] - speeds[reached - 1] <= accel + 1e-3,
+        "{kind:?}, backing up {back}: its last rise"
+    );
+    assert!(fastest(&ticks) < per_sec(top) + 1e-3, "{kind:?}, backing up {back}");
+    (reached + 1) as f32 / 32.0
+}
+
 /// `factions/gdo/units/prospector.md`: from rest the Prospector reaches 160 su a second in about 1.5 s, by its
 /// Acceleration each tick (48 ticks), and on a Reverse it backs up at up to 160 su a second, speeding up as it does
 /// forwards.
 #[test]
 fn the_prospector_reaches_its_top_speed_in_about_1_5_s_both_ways() {
     for back in [false, true] {
-        let ticks = straight(ObjectKind::Prospector, back);
-        let speeds: Vec<f32> = ticks
-            .iter()
-            .map(|&(moved, _)| moved.length())
-            .skip_while(|&v| v == 0.0)
-            .collect();
-        let top = speeds
-            .iter()
-            .position(|&v| about(v, per_sec(160.0)))
-            .expect("it reaches its top speed");
-        let secs = (top + 1) as f32 / 32.0;
+        let secs = time_to_top_speed(ObjectKind::Prospector, 160.0, back);
         println!("the Prospector, backing up {back}: its top speed in {secs} s");
         assert!(
             (secs - 1.5).abs() < 0.05,
             "backing up {back}: its top speed in {secs} s"
         );
-        let accel = speeds[0];
-        assert!(
-            speeds
-                .windows(2)
-                .take(top - 1)
-                .all(|pair| (pair[1] - pair[0] - accel).abs() < 1e-3),
-            "backing up {back}: up by {accel} a tick: {speeds:?}"
-        );
-        assert!(
-            speeds[top] - speeds[top - 1] <= accel + 1e-3,
-            "backing up {back}: its last rise"
-        );
-        assert!(fastest(&ticks) < per_sec(160.0) + 1e-3, "backing up {back}");
     }
 }
 
-/// `factions/gdo/units/prospector.md`: from full speed the Prospector stops in about 0.5 s and about 40 su. Driving
-/// east at MaxSpeed, it is given Stop, and brakes by its Deceleration to rest: 16 ticks of braking.
+/// `factions/colonists/units/demolisher.md > Placeholder stats`: from rest the Demolisher reaches 160 su a second in
+/// about 1.0 s (32 ticks of its Acceleration), and on a Reverse it backs away at up to 160 su a second, speeding up as
+/// it does forwards.
 #[test]
-fn from_full_speed_the_prospector_stops_in_about_half_a_second_and_40_su() {
-    let mut t = flat(48, 7)
-        .spawn(ObjectKind::Prospector, Some(P1), SpawnAt::Point(centre(2, 3)))
-        .start();
+fn the_demolisher_reaches_its_top_speed_in_about_1_s_both_ways() {
+    for back in [false, true] {
+        let secs = time_to_top_speed(ObjectKind::Demolisher, 160.0, back);
+        println!("the Demolisher, backing up {back}: its top speed in {secs} s");
+        assert!(
+            (secs - 1.0).abs() < 0.05,
+            "backing up {back}: its top speed in {secs} s"
+        );
+    }
+}
+
+/// A `kind` driving east at its top speed of 160 su a second on an open map, given Stop: the seconds and the su it
+/// brakes over to rest.
+fn stop_from_full_speed(kind: ObjectKind) -> (f32, f32) {
+    let mut t = flat(48, 7).spawn(kind, Some(P1), SpawnAt::Point(centre(2, 3))).start();
     move_to(&mut t, 1, &[1], centre(46, 3));
     let top = per_sec(160.0);
     while t.mover(1).momentum.length() < top {
         t.step();
-        assert!(t.sim().tick() < 100, "it gets up to full speed");
+        assert!(t.sim().tick() < 100, "{kind:?} gets up to full speed");
     }
     t.run(4);
     let (from, stop) = (t.pos(1), t.sim().tick() + 1);
@@ -209,10 +238,27 @@ fn from_full_speed_the_prospector_stops_in_about_half_a_second_and_40_su() {
     while t.mover(1).momentum.length() > 0.0 {
         t.step();
         braking += 1;
-        assert!(braking < 64, "it comes to rest");
+        assert!(braking < 64, "{kind:?} comes to rest");
     }
-    let (secs, way) = (braking as f32 / 32.0, t.pos(1).x - from.x);
+    (braking as f32 / 32.0, t.pos(1).x - from.x)
+}
+
+/// `factions/gdo/units/prospector.md`: from full speed the Prospector stops in about 0.5 s and about 40 su. Driving
+/// east at MaxSpeed, it is given Stop, and brakes by its Deceleration to rest: 16 ticks of braking.
+#[test]
+fn from_full_speed_the_prospector_stops_in_about_half_a_second_and_40_su() {
+    let (secs, way) = stop_from_full_speed(ObjectKind::Prospector);
     println!("the Prospector stops from full speed in {secs} s and {way} su");
+    assert!((secs - 0.5).abs() < 0.05, "it stops in {secs} s");
+    assert!((way - 40.0).abs() < 4.0, "it stops in {way} su");
+}
+
+/// `factions/colonists/units/demolisher.md > Placeholder stats`: from full speed the Demolisher stops in about 0.5 s
+/// and about 40 su, braking by its Deceleration for 16 ticks.
+#[test]
+fn from_full_speed_the_demolisher_stops_in_about_half_a_second_and_40_su() {
+    let (secs, way) = stop_from_full_speed(ObjectKind::Demolisher);
+    println!("the Demolisher stops from full speed in {secs} s and {way} su");
     assert!((secs - 0.5).abs() < 0.05, "it stops in {secs} s");
     assert!((way - 40.0).abs() < 4.0, "it stops in {way} su");
 }

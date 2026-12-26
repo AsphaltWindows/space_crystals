@@ -219,11 +219,11 @@ fn a_running_timer_keeps_its_count_and_a_refilled_one_starts_afresh() {
     assert_eq!(pulses(&lost), vec![(24, 3.0), (30, 0.75)]);
 }
 
-/// `systems/mechanics/blight.md > Poisoned`: the pulses go straight to HP, armour and Shields untouched: a Lancer, of
-/// PointArmor 1 and with its Shields up, loses each whole 3 HP from its HP, its Shields as they were.
+/// `systems/mechanics/blight.md > Poisoned`: the pulses go straight to HP, armour and Shields untouched: a Shield
+/// Battery, of PointArmor 1 and with its Shields up, loses each whole 3 HP from its HP, its Shields as they were.
 #[test]
 fn the_pulses_pass_armour_and_shields() {
-    let mut o = Object::new(ObjectId(1), ObjectKind::Lancer, Some(PlayerId(1)), AT);
+    let mut o = Object::new(ObjectId(1), ObjectKind::ShieldBattery, Some(PlayerId(1)), AT);
     assert!(o.def().armor.point > 0.0);
     let (hp, shields) = (o.hp.expect("hp"), o.shields);
     assert!(shields.is_some_and(|s| s > 0.0), "its Shields up: {shields:?}");

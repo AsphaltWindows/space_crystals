@@ -7,13 +7,14 @@
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{
     Command, DebugCommand, Faction, ObjectId, ObjectKind, OrderKind, PlayerCommand, PlayerId, ProductionCommand,
-    Reject, Shape, SimEvent, SpawnAt, Tick, TilePos, Vec2,
+    Reject, Shape, SimEvent, SpawnAt, Target, Tick, TilePos, Vec2,
 };
 
 use ObjectKind::{
     Bunker, Demolisher, EgressNode, FieldEngineer, HeavyPortal, LaserTurret, MissileTurret, PlasmaTurret, Rocketman,
-    Sparrow, StructuralAnalyzer, Transporter, Tunnel,
+    Seeker, Sparrow, StructuralAnalyzer, Transporter, Tunnel,
 };
+use sc_sim::math::PI;
 
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
@@ -126,15 +127,67 @@ fn the_heavy_portal_trains_it_for_250_crystals_in_800_frames_needing_a_structura
     assert_eq!(count(&t), 1);
 }
 
-/// The placeholder stats, as the sim holds a spawned one.
+/// Every hit on `target` so far: the Shields and the HP it took.
+fn taken(t: &TestSim, target: u32) -> Vec<(f32, f32)> {
+    (t.events().iter())
+        .filter_map(|(_, e)| match *e {
+            SimEvent::Hit {
+                target: hit,
+                damage,
+                shield_damage,
+                ..
+            } if hit == id(target) => Some((shield_damage, damage)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// `factions/colonists/units/demolisher.md > Placeholder stats`: a new Demolisher has 250 HP and 20 Shields, and
+/// PointArmor 0, so each hit on its side takes the whole Damage, its Shields and its HP together: a Seeker's 5
+/// (`factions/cults/units/seeker.md`; the sides' directional multiplier is 1: `systems/combat.md > DirectionalArmor`).
+/// Its Shields regenerate between hits (`systems/combat.md > ShieldRegenRate`), so each takes a share of every hit.
 #[test]
-fn a_demolisher_has_the_designs_stats() {
-    let t = field(&flat()).spawn(Demolisher, Some(P1), point(600.0, 400.0)).start();
+fn a_new_demolisher_has_250_hp_and_20_shields_and_takes_a_hit_whole() {
+    let mut t = field(&flat())
+        .spawn(Demolisher, Some(P1), point(600.0, 448.0))
+        .spawn(Seeker, Some(P2), point(792.0, 448.0))
+        .start();
+    t.without_auto_targeting();
+    // Turned outside the game's rules, the invariant checks started again from there.
+    t.face(1, PI / 2.0).check_invariants(true);
     let o = t.sim().object(id(1)).unwrap();
-    assert_eq!((o.max_hp(), o.max_shields()), (Some(400.0), Some(200.0)));
-    let attack = Demolisher.def().unit.as_ref().unwrap().attack.unwrap();
-    assert_eq!((attack.damage, attack.range), (6.0, 8.0));
-    assert_eq!(attack.ramp.map(|r| (r.step, r.cap)), Some((1.2, Some(18.0))));
+    assert_eq!((o.max_hp(), o.max_shields()), (Some(250.0), Some(20.0)));
+    assert_eq!((o.hp, o.shields), (Some(250.0), Some(20.0)));
+    t.order_at(1, P2, &[id(2)], OrderKind::Attack(id(1)), false);
+    t.run(200);
+    let hits = taken(&t, 1);
+    assert!(hits.iter().filter(|&&(_, hp)| hp > 0.0).count() >= 3, "{hits:?}");
+    assert!(hits.iter().all(|&(shields, hp)| shields + hp == 5.0), "{hits:?}");
+}
+
+/// Its Silhouette, 128 × 80 su (`factions/colonists/units/demolisher.md > Placeholder stats`), is its selection box
+/// (its half extents, which the client's box and click follow) and its collision box, along its facing: another
+/// Demolisher end to end with it overlaps it half a su nearer than 128 su apart and not half a su further; side by
+/// side, 80 su apart. Turned a quarter, the box turns with it.
+#[test]
+fn its_selection_box_and_collision_are_128_by_80() {
+    assert_eq!(Demolisher.def().half_extents(), Some(Vec2::new(64.0, 40.0)));
+    let t = field(&flat()).spawn(Demolisher, Some(P1), point(600.0, 448.0)).start();
+    let at = t.sim().object(id(1)).unwrap().pos;
+    for (facing, along, across) in [(0.0, Vec2::X, Vec2::Y), (PI / 2.0, Vec2::Y, Vec2::X)] {
+        let own = Shape::silhouette(Demolisher, at, facing);
+        for (way, apart) in [(along, 128.0), (across, 80.0)] {
+            let other = |gap: f32| Shape::silhouette(Demolisher, at + way * gap, facing);
+            assert!(
+                own.overlaps(&other(apart - 0.5)),
+                "facing {facing}: {apart} along {way}"
+            );
+            assert!(
+                !own.overlaps(&other(apart + 0.5)),
+                "facing {facing}: {apart} along {way}"
+            );
+        }
+    }
 }
 
 /// A Demolisher (1) of player 1 at x = 400 su and a `kind` (2) of player 2 on tile column `column`, 2x2, on `map`
@@ -255,72 +308,130 @@ fn the(t: &TestSim, kind: ObjectKind) -> ObjectId {
     (t.sim().objects()).find(|o| o.kind == kind).expect("on the map").id
 }
 
-/// `factions/colonists/units/demolisher.md > Range constraint`: with both at 8, the Demolisher still wins. Player 2's
-/// Bunker (1) on tile (20, 6), its door the middle of its west side, holds four Rocketmen (2 to 5), each reaching 7 + 1
-/// grid units from the Bunker's centre (`factions/gdo/structures/bunker.md`, `systems/mechanics/garrisoning.md`); the
-/// Demolisher (6) reaches 8 from its own centre to the Bunker's edge. Level ground, and vision on both sides: player
-/// 1's unarmed Transporter hovers by the Bunker's east side, inside the Rocketmen's MinRange, and once the Demolisher
-/// fires, player 2's unarmed Field Engineer holds 2 grid units west of it. Ordered to attack from 12 grid units, the
-/// Demolisher closes in to its Range and burns the Bunker down, never hit.
-#[test]
-#[ignore = "at 160 su a second, its stop carries it on into the Rocketmen's reach, and it dies"]
-fn it_burns_a_bunker_of_rocketmen_down_from_beyond_their_reach() {
-    let (bunker, demolisher) = (id(1), id(6));
-    let door = Vec2::new(1280.0, 448.0);
-    let mut b = ScenarioBuilder::new(&flat())
+/// `factions/colonists/units/demolisher.md > Range constraint`: a Rocketman Bunker of player 2 (1) on tiles (24, 15) to
+/// (25, 16), its centre (1600, 1024), its door the middle of its west side, holding four Rocketmen (2 to 5), each
+/// reaching 7 + 1 grid units from the Bunker's centre (`factions/gdo/structures/bunker.md`,
+/// `systems/mechanics/garrisoning.md`); a Demolisher of player 1 (6) at `at`. Level ground, 48 × 32 tiles. Player 1's
+/// unarmed Transporter hovers by the Bunker's east side, inside the Rocketmen's MinRange, so that player 1 sees the
+/// Bunker. Returned once the Rocketmen are in and player 1 sees the Bunker.
+fn bunker_of_rocketmen(at: Vec2) -> TestSim {
+    let bunker = id(1);
+    let door = Vec2::new(1536.0, 1024.0);
+    let mut b = ScenarioBuilder::new(&vec![".".repeat(48); 32].join("\n"))
         .faction(P1, Faction::Colonists)
         .faction(P2, Faction::Gdo)
-        .spawn(Bunker, Some(P2), SpawnAt::Tile(TilePos::new(20, 6)));
+        .spawn(Bunker, Some(P2), SpawnAt::Tile(TilePos::new(24, 15)));
     for i in 0..4 {
         b = b.spawn(Rocketman, Some(P2), point(door.x - 60.0 - 32.0 * i as f32, door.y));
     }
-    let mut t = b.spawn(Demolisher, Some(P1), point(door.x - 768.0, door.y)).start();
+    let mut t = b.spawn(Demolisher, Some(P1), SpawnAt::Point(at)).start();
     t.order_at(1, P2, &[id(2), id(3), id(4), id(5)], OrderKind::Enter(bunker), false);
     step_until(&mut t, 300, "the Rocketmen in", |t| t.sim().held_in(bunker).len() == 4);
     let now = t.sim().tick() + 1;
-    t.spawn_unit_at(now, Transporter, P1, Vec2::new(1440.0, 448.0));
+    t.spawn_unit_at(now, Transporter, P1, Vec2::new(1696.0, 1024.0));
     step_until(&mut t, 10, "player 1 sees the Bunker", |t| {
         t.sim().vision().sees(P1, t.sim().object(bunker).unwrap())
     });
     let now = t.sim().tick() + 1;
     t.order_at(now, P1, &[the(&t, Transporter)], OrderKind::Hold, false);
-    t.order_at(now, P1, &[demolisher], OrderKind::Attack(bunker), false);
-    let fired = |t: &TestSim| hits(t).iter().any(|&(_, a, tg, _)| (a, tg) == (6, 1));
-    step_until(&mut t, 400, "its first hit on the Bunker", fired);
-    let shape = |t: &TestSim, n: ObjectId| Shape::of(t.sim().object(n).unwrap());
-    // Its centre to the Bunker's edge, and the Bunker's centre to its edge.
-    let gaps = |t: &TestSim| {
-        (
-            shape(t, demolisher).range_to(&shape(t, bunker)),
-            shape(t, bunker).range_to(&shape(t, demolisher)),
-        )
-    };
-    let firing = gaps(&t);
+    t
+}
+
+/// The Demolisher's (6) centre to the Bunker (1) along the line between their centres, and the Bunker's centre to the
+/// Demolisher (`systems/combat.md > Range Measurement`), su.
+fn reaches(t: &TestSim) -> (f32, f32) {
+    let shape = |n: u32| Shape::of(t.sim().object(id(n)).unwrap());
+    (shape(6).line_range_to(&shape(1)), shape(1).line_range_to(&shape(6)))
+}
+
+/// Player 2's unarmed Field Engineer set down `behind` su beyond the Demolisher (6), on the line from the Bunker
+/// through it, holding there, so that player 2 sees the Demolisher.
+fn spotter_behind(t: &mut TestSim, behind: f32) {
+    let at = t.sim().object(id(6)).unwrap().pos;
+    let away = (at - Vec2::new(1600.0, 1024.0)).normalize();
     let now = t.sim().tick() + 1;
-    let at = t.sim().object(demolisher).unwrap().pos;
-    t.spawn_unit_at(now, FieldEngineer, P2, at - Vec2::new(128.0, 0.0));
+    t.spawn_unit_at(now, FieldEngineer, P2, at + away * behind);
     t.run_until(now + 1);
-    t.order_at(now + 2, P2, &[the(&t, FieldEngineer)], OrderKind::Hold, false);
+    t.order_at(now + 2, P2, &[the(t, FieldEngineer)], OrderKind::Hold, false);
     t.run_until(now + 2);
     assert!(
-        t.sim().vision().sees(P2, t.sim().object(demolisher).unwrap()),
+        t.sim().vision().sees(P2, t.sim().object(id(6)).unwrap()),
         "player 2 sees the Demolisher"
     );
-    let mut hit = None;
+}
+
+/// `factions/colonists/units/demolisher.md > Range constraint`, from a corner: moved onto the Bunker's diagonal, 600 su
+/// from its centre, and then given an Attack on it, the Demolisher is already in Range of the Bunker's corner, 90.5 su
+/// from its centre along the line (509.5 su, within its 512), while the Rocketmen reach its nose, 64 su from its
+/// centre, 536 su off (beyond their 512): it fires without moving and burns the Bunker down, never hit.
+#[test]
+fn from_the_bunker_s_corner_it_out_ranges_the_rocketmen() {
+    let bunker = id(1);
+    let diagonal = Vec2::new(-1.0, 1.0).normalize();
+    let centre = Vec2::new(1600.0, 1024.0);
+    let mut t = bunker_of_rocketmen(centre + diagonal * 1100.0);
+    let spot = centre + diagonal * 600.0;
+    let now = t.sim().tick() + 1;
+    t.order_at(now, P1, &[id(6)], OrderKind::Move(Target::Point(spot)), false);
+    t.run_until(now);
+    step_until(&mut t, 600, "the Demolisher on its spot", |t| {
+        t.sim().object(id(6)).unwrap().pos.distance(spot) < 1.0 && t.mover(6).velocity == Vec2::ZERO
+    });
+    let now = t.sim().tick() + 1;
+    t.order_at(now, P1, &[id(6)], OrderKind::Attack(bunker), false);
+    t.run_until(now);
+    let at = t.sim().object(id(6)).unwrap().pos;
+    spotter_behind(&mut t, 128.0);
+    let fired = |t: &TestSim| hits(t).iter().any(|&(_, a, tg, _)| (a, tg) == (6, 1));
+    step_until(&mut t, 100, "its first hit on the Bunker", fired);
+    let firing = reaches(&t);
+    println!("from the corner: (its reach to the Bunker, the Bunker's to it) {firing:?} su");
+    assert!(firing.0 <= 512.0 && firing.1 > 512.0, "{firing:?}");
     let end = t.sim().tick() + 2000;
     while t.sim().object(bunker).is_some() {
         assert!(t.sim().tick() < end, "the Bunker stands at tick {end}");
         t.step();
-        let tick = t.sim().tick();
-        let mut this_tick = t.events().iter().rev().take_while(|&&(at, _)| at == tick);
-        if hit.is_none() && this_tick.any(|(_, e)| matches!(e, SimEvent::Hit { target, .. } if *target == demolisher)) {
-            hit = Some((tick, gaps(&t)));
-        }
+        assert_eq!(
+            t.sim().object(id(6)).unwrap().pos,
+            at,
+            "tick {}: it stands",
+            t.sim().tick()
+        );
     }
     let on_it: Vec<_> = (hits(&t).into_iter()).filter(|&(_, _, tg, _)| tg == 6).collect();
+    assert!(on_it.is_empty(), "hit {on_it:?}; firing from {firing:?}");
+}
+
+/// `factions/colonists/units/demolisher.md > Range constraint`, head-on: its nose, 64 su from its centre, as far out as
+/// the Bunker's west face is from the Bunker's centre, so its Range of 8 and the Rocketmen's 7 + 1 meet at the same
+/// distance. Ordered to attack from 13 grid units west, the Demolisher coasts on past the edge of its Range as it
+/// stops (`factions/colonists/units/demolisher.md > Placeholder stats`: about 30 su), into the Rocketmen's reach, and
+/// they trade fire: it hits the Bunker, and their missiles hit it.
+#[test]
+fn head_on_it_coasts_into_the_rocketmen_s_reach_and_they_trade_fire() {
+    let bunker = id(1);
+    let mut t = bunker_of_rocketmen(Vec2::new(1536.0 - 768.0, 1024.0));
+    let now = t.sim().tick() + 1;
+    t.order_at(now, P1, &[id(6)], OrderKind::Attack(bunker), false);
+    let fired = |t: &TestSim| hits(t).iter().any(|&(_, a, tg, _)| (a, tg) == (6, 1));
+    step_until(&mut t, 400, "its first hit on the Bunker", fired);
+    spotter_behind(&mut t, 128.0);
+    // Their volley may destroy it in the tick it lands: where it stood the tick before.
+    let hit = |t: &TestSim| hits(t).iter().any(|&(_, a, tg, _)| (2..=5).contains(&a) && tg == 6);
+    let (end, mut standing) = (t.sim().tick() + 200, reaches(&t));
+    while !hit(&t) {
+        assert!(
+            t.sim().tick() < end,
+            "a Rocketman's hit on the Demolisher by tick {end}"
+        );
+        standing = reaches(&t);
+        t.step();
+    }
+    println!("head-on: (its reach to the Bunker, the Bunker's to it) {standing:?} su");
+    assert!(standing.0 <= 512.0 && standing.1 <= 512.0, "{standing:?}");
     assert!(
-        on_it.is_empty(),
-        "hit {on_it:?}, the first in the siege at (tick, gaps) {hit:?}; firing from gaps {firing:?}"
+        512.0 - standing.0 > 20.0,
+        "it coasted past the edge of its Range: {standing:?}"
     );
 }
 
@@ -336,37 +447,33 @@ fn it_ignores_aircraft() {
 }
 
 /// A Demolisher (1) of player 1 facing two Demolishers of player 2 (2 and 3), 4 grid units east, either side of its
-/// line.
+/// line, each turned side-on to it.
 fn ramp_scene() -> TestSim {
     let mut t = field(&flat())
         .spawn(Demolisher, Some(P1), point(400.0, 448.0))
-        .spawn(Demolisher, Some(P2), point(800.0, 400.0))
-        .spawn(Demolisher, Some(P2), point(800.0, 500.0))
+        .spawn(Demolisher, Some(P2), point(800.0, 368.0))
+        .spawn(Demolisher, Some(P2), point(800.0, 528.0))
         .start();
     t.without_auto_targeting();
+    // Turned outside the game's rules, the invariant checks started again from there.
+    t.face(2, PI / 2.0).face(3, PI / 2.0).check_invariants(true);
     t.order_at(1, P1, &[id(1)], OrderKind::Attack(id(2)), false);
     t
 }
 
-/// Its hits on one target climb from 6 by 1.2 a hit to 18 (on the target's Shields, which take them whole), and fall
-/// back to 6 on a switch to another target.
+/// Its hits on one target climb from 2 by 2 a hit without a cap (on a target side-on to it, its Shields and its HP
+/// taking them whole), and fall back to 2 on a switch to another target.
 #[test]
 fn its_hits_climb_with_each_hit_and_fall_back_on_a_switch() {
     let mut t = ramp_scene();
     t.run(200);
     let held = hits(&t);
-    let (_, _, _, damage) = held[0];
-    assert_eq!(damage, 6.0);
+    assert!(held.len() >= 7, "{held:?}");
     for (k, &(tick, attacker, target, damage)) in held.iter().enumerate() {
-        // The kth hit (from 0): 6 + 1.2 k, at most 18.
-        let expected = (6.0 + 1.2 * k as f32).min(18.0);
+        // The kth hit (from 0): 2 (k + 1).
         assert_eq!((attacker, target), (1, 2));
-        assert!(
-            (damage - expected).abs() < 1e-3,
-            "tick {tick}: {damage} against {expected}"
-        );
+        assert_eq!(damage, 2.0 * (k + 1) as f32, "tick {tick}");
     }
-    assert_eq!(held.last().unwrap().3, 18.0, "the cap");
     let now = t.sim().tick();
     t.order_at(now + 1, P1, &[id(1)], OrderKind::Attack(id(3)), false);
     t.run(80);
@@ -375,7 +482,7 @@ fn its_hits_climb_with_each_hit_and_fall_back_on_a_switch() {
         .iter()
         .find(|&&(_, _, target, _)| target == 3)
         .expect("it hit the other");
-    assert_eq!(switched.3, 6.0, "the ramp starts again");
+    assert_eq!(switched.3, 2.0, "the ramp starts again");
 }
 
 /// `systems/combat.md > Range Measurement`: its Range is measured from its centre, as its SightRange is (8 grid units
@@ -385,12 +492,12 @@ fn its_hits_climb_with_each_hit_and_fall_back_on_a_switch() {
 /// further the target is out of its Range: it closes in to fire.
 #[test]
 fn alone_on_level_ground_it_sees_a_target_at_the_far_end_of_its_range_and_keeps_attacking() {
-    // Its centre on the centre of tile (6, 7); the target faces east too, 40 su from its centre to its near edge.
+    // Its centre on the centre of tile (6, 7); the target faces east too, 64 su from its centre to its near edge.
     let at = Vec2::new(416.0, 480.0);
     for beyond in [0.0, 1.0] {
         let mut t = field(&flat())
             .spawn(Demolisher, Some(P1), SpawnAt::Point(at))
-            .spawn(Demolisher, Some(P2), point(at.x + 512.0 + beyond + 40.0, at.y))
+            .spawn(Demolisher, Some(P2), point(at.x + 512.0 + beyond + 64.0, at.y))
             .start();
         t.without_auto_targeting();
         t.order_at(1, P1, &[id(1)], OrderKind::Attack(id(2)), false);
@@ -411,8 +518,8 @@ fn alone_on_level_ground_it_sees_a_target_at_the_far_end_of_its_range_and_keeps_
         let moved = t.sim().object(id(1)).unwrap().pos != at;
         if beyond == 0.0 {
             assert!(!moved, "it fires from where it stands");
-            assert!(shots.windows(2).all(|w| w[1] - w[0] <= 16), "{shots:?}");
-            assert!(shots.last().unwrap() + 16 >= 200, "to the end: {shots:?}");
+            assert!(shots.windows(2).all(|w| w[1] - w[0] <= 24), "{shots:?}");
+            assert!(shots.last().unwrap() + 24 >= 200, "to the end: {shots:?}");
             assert!(t.sim().vision().sees(P1, t.sim().object(id(2)).unwrap()));
         } else {
             assert!(moved, "it closes in");
@@ -432,21 +539,20 @@ fn uphill() -> String {
 /// uphill), is the same as the turret's against it (its Range 6, one more downhill), each measured from its own centre
 /// to the other's shape (`systems/combat.md > Range Measurement`), and each sees as far as it reaches
 /// (`core/vision.md > Visible > Objects seen by their edge`). The turret's centre lies 64 su inside its footprint's
-/// edge, the Demolisher's 40 su inside its Silhouette's (28 su across it). With a turret on tile column 12 both fire;
-/// on column 13 the Demolisher's centre lies 432 su from the turret's footprint, within its 448, and the turret's
-/// centre 456 su or more from the Demolisher, beyond its 448, so the Demolisher alone fires; on column 14 neither
-/// does.
+/// edge, and the Demolisher's 64 su inside its Silhouette's nose, so with the turret on tile column 13 (its centre at
+/// x = 896) and the Demolisher's centre at x = 384, each lies 448 su from the other's edge and both fire; 1 su further
+/// west, neither does.
 /// Neither unit is ordered, so none moves. When the question is answered this is the test that changes.
 #[test]
 fn uphill_the_demolisher_and_a_plasma_turret_reach_each_other_alike() {
-    for (column, fire) in [(12, (true, true)), (13, (true, false)), (14, (false, false))] {
+    for (x, fire) in [(384.0, (true, true)), (383.0, (false, false))] {
         let mut t = field(&uphill())
-            .spawn(Demolisher, Some(P1), point(400.0, 448.0))
-            .spawn(PlasmaTurret, Some(P2), SpawnAt::Tile(TilePos::new(column, 6)))
+            .spawn(Demolisher, Some(P1), point(x, 448.0))
+            .spawn(PlasmaTurret, Some(P2), SpawnAt::Tile(TilePos::new(13, 6)))
             .start();
         t.run(200);
         let shots = hits(&t);
         let fired = |from, at| shots.iter().any(|&(_, a, tg, _)| (a, tg) == (from, at));
-        assert_eq!((fired(1, 2), fired(2, 1)), fire, "column {column}");
+        assert_eq!((fired(1, 2), fired(2, 1)), fire, "at x = {x}");
     }
 }

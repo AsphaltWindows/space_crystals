@@ -9,24 +9,27 @@ const VP1: Tech = Tech::VehiclePlatingL1;
 const RAPTOR_AT: Vec2 = Vec2::new(1300.0, 1200.0);
 const PEACEKEEPER_AT: Vec2 = Vec2::new(1300.0, 1500.0);
 
-/// A Raptor and a Peacekeeper read 1 / 1; Vehicle Plating 1 completes at Advanced Mechanics, and the Raptor reads
-/// 2 / 2, the Peacekeeper, infantry, still 1 / 1.
+/// A Raptor reads 0 / 0 and a Peacekeeper 1 / 1; Vehicle Plating 1 completes at Advanced Mechanics, and the Raptor
+/// reads 1 / 1, the Peacekeeper, infantry, still 1 / 1.
 #[test]
 fn vehicle_plating_1_raises_a_raptors_armour_and_not_a_peacekeepers() {
     let mut t = started(gdo());
     let raptor = spawn(&mut t, ObjectKind::Raptor, P1, SpawnAt::Point(RAPTOR_AT));
     let peacekeeper = spawn(&mut t, ObjectKind::Peacekeeper, P1, SpawnAt::Point(PEACEKEEPER_AT));
     let plain = Armor { point: 1.0 };
-    assert_eq!((armor(&t, raptor), armor(&t, peacekeeper)), (plain, plain));
+    assert_eq!(
+        (armor(&t, raptor), armor(&t, peacekeeper)),
+        (Armor { point: 0.0 }, plain)
+    );
 
     research_to_completion(&mut t, VP1, L1_FRAMES);
     assert_eq!(techs(&t), [VP1]);
-    assert_eq!(armor(&t, raptor), Armor { point: 2.0 });
+    assert_eq!(armor(&t, raptor), Armor { point: 1.0 });
     assert_eq!(armor(&t, peacekeeper), plain, "infantry follow Field Armor");
 }
 
 /// A defeated player's vehicles turn neutral and keep Vehicle Plating 1 (`core/game_rules.md > On Defeat`): the
-/// Raptor still reads 2 / 2, and a Peacekeeper's shot does 1.25 less than before it (1 more armour, times the Raptor's
+/// Raptor still reads 1 / 1, and a Peacekeeper's shot does 1.25 less than before it (1 more armour, times the Raptor's
 /// directional multiplier, which applies after armour: `systems/combat.md > DirectionalArmor`).
 #[test]
 fn a_defeated_players_neutral_vehicle_keeps_its_plating() {
@@ -59,7 +62,7 @@ fn a_defeated_players_neutral_vehicle_keeps_its_plating() {
         "neutral, keeping its research"
     );
     assert_eq!(t.sim().outcome(), None, "the game goes on");
-    assert_eq!(armor(&t, raptor), Armor { point: 2.0 });
+    assert_eq!(armor(&t, raptor), Armor { point: 1.0 });
     assert_eq!(
         next_hit(&mut t, ObjectKind::Peacekeeper, raptor),
         before - 1.25,
@@ -68,9 +71,9 @@ fn a_defeated_players_neutral_vehicle_keeps_its_plating() {
 }
 
 /// Vehicle Plating 1, granted, raises each vehicle by its own amount (`factions/gdo/units/*.md > Upgrades per
-/// level`): a Twister reads 2 (1 base), a Raptor 2 / 2.
+/// level`): a Twister reads 2 (1 base), a Raptor 1 / 1 (0 base).
 #[test]
-fn vehicle_plating_1_raises_a_twister_to_2_and_a_raptor_to_2_and_2() {
+fn vehicle_plating_1_raises_a_twister_to_2_and_a_raptor_to_1() {
     let mut t = started(gdo());
     let twister = spawn(&mut t, ObjectKind::Twister, P1, SpawnAt::Point(PEACEKEEPER_AT));
     let raptor = spawn(&mut t, ObjectKind::Raptor, P1, SpawnAt::Point(RAPTOR_AT));
@@ -79,7 +82,7 @@ fn vehicle_plating_1_raises_a_twister_to_2_and_a_raptor_to_2_and_2() {
     t.grant_at(now, P1, VP1);
     run_checked(&mut t, now);
     assert_eq!(armor(&t, twister), Armor { point: 2.0 });
-    assert_eq!(armor(&t, raptor), Armor { point: 2.0 });
+    assert_eq!(armor(&t, raptor), Armor { point: 1.0 });
 }
 
 /// Vehicle Plating 1 raises an Artillery Rig by 1 PointArmor (`factions/gdo/units/artillery_rig.md > Placeholder

@@ -15,7 +15,7 @@ use crate::player::Faction;
 use crate::units::{per_sec, per_sec2, secs};
 
 /// The Silhouette's length in su: its footprint's, and the length its treads turn by (`MovementAttrs::spin_rate`).
-const LENGTH: f32 = 80.0;
+const LENGTH: f32 = 128.0;
 
 /// `factions/colonists/units/demolisher.md > Placeholder stats`.
 pub(crate) const DEMOLISHER: ObjectDef = ObjectDef {
@@ -23,14 +23,14 @@ pub(crate) const DEMOLISHER: ObjectDef = ObjectDef {
     name: "Demolisher",
     faction: Some(Faction::Colonists),
     category: Category::Unit,
-    footprint: Footprint::Silhouette { w: LENGTH, h: 56.0 },
+    footprint: Footprint::Silhouette { w: LENGTH, h: 80.0 },
     selectable: true,
     destructible: true,
     groupable: true,
     sight_range: 8.0,
-    max_hp: Some(400.0),
-    max_shields: Some(200.0),
-    armor: Armor { point: 3.0 },
+    max_hp: Some(250.0),
+    max_shields: Some(20.0),
+    armor: Armor { point: 0.0 },
     // `factions/colonists/units/demolisher.md`: Adaptive Plating
     // (`factions/colonists/structures/structural_analyzer.md > Research`).
     armor_upgrade: Some(ArmorUpgrade {
@@ -41,13 +41,13 @@ pub(crate) const DEMOLISHER: ObjectDef = ObjectDef {
     unit: Some(UnitDef {
         base: UnitBase::TrackedVehicle,
         movement: MovementAttrs::SpeedTurnRadius {
-            track_width: 44.0,
+            track_width: 68.0,
             length: LENGTH,
             spin_factor: DEFAULT_SPIN_FACTOR,
-            acceleration: Some(per_sec2(76.8)),
-            deceleration: Some(per_sec2(256.0)),
+            acceleration: Some(per_sec2(160.0)),
+            deceleration: Some(per_sec2(320.0)),
             max_speed: per_sec(160.0),
-            reverse_max_speed: per_sec(28.0),
+            reverse_max_speed: per_sec(160.0),
         },
         rugged_terrain_defense_bonus: None,
         // `factions/colonists/units/demolisher.md > TurretAttributes`: no arc and no turn of its own; its hull aims it.
@@ -60,23 +60,19 @@ pub(crate) const DEMOLISHER: ObjectDef = ObjectDef {
             attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
             target_domain: TargetDomain::Ground,
             target_type: TargetType::SingleTarget,
-            damage: 6.0,
+            damage: 2.0,
             range: 8.0,
             aim_ticks: secs(0.125),
             firing_ticks: secs(0.0625),
             cooldown_ticks: secs(0.0625),
-            reload_ticks: secs(0.25),
-            // Placeholder (`factions/colonists/units/demolisher.md > Placeholder stats`: its ramp's step and cap are
-            // to set).
-            ramp: Some(RampDef {
-                step: 1.2,
-                cap: Some(18.0),
-            }),
+            reload_ticks: secs(0.5),
+            // `factions/colonists/units/demolisher.md > Placeholder stats`.
+            ramp: Some(RampDef { step: 2.0, cap: None }),
             // `factions/colonists/units/demolisher.md`: Energy Weapons (`factions/colonists/structures/fusion_core.md >
             // Research`).
             upgrade: Some(WeaponUpgrade {
                 line: ResearchLine::EnergyWeapons,
-                per_level: 1.0,
+                per_level: 2.0,
             }),
             ..AttackAttrs::BASE
         }),
@@ -104,29 +100,50 @@ mod tests {
 
     use super::*;
 
-    /// The placeholder stats: a TrackedVehicle, 80x56, 400 HP and 200 Shields, armour 3/3, sight 8, 4 Beacon Capacity;
-    /// a weapon fixed to the hull (TurnAngle 0, no TurnRate); a ground-only beam of 6 over 8 grid units, one hit every
-    /// 8 frames, ramping by 1.2 a hit up to 18.
+    /// The placeholder stats: a TrackedVehicle, 128x80, 250 HP and 20 Shields, armour 0/0, sight 8, 4 Beacon Capacity;
+    /// treads 68 su apart, 160 su/s forward and back, 160 and 320 su/s² up and down, spinning about 160°/s; a weapon
+    /// fixed to the hull (TurnAngle 0, no TurnRate); a ground-only beam of 2 over 8 grid units, one hit every 24 ticks,
+    /// ramping by 2 a hit without a cap, 2 more a hit for each level of Energy Weapons.
     #[test]
     fn the_demolisher_follows_the_design() {
         let def = ObjectKind::Demolisher.def();
         assert_eq!((def.category, def.faction), (Category::Unit, Some(Faction::Colonists)));
-        assert_eq!(def.silhouette(), Some(Vec2::new(80.0, 56.0)));
+        assert_eq!(def.silhouette(), Some(Vec2::new(128.0, 80.0)));
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
-            (Some(400.0), Some(200.0), Armor { point: 3.0 }, 8.0)
+            (Some(250.0), Some(20.0), Armor { point: 0.0 }, 8.0)
         );
+        assert_eq!(def.armor_upgrade.map(|u| u.per_level), Some(Armor { point: 1.0 }));
         let unit = def.unit.as_ref().unwrap();
         assert_eq!(
             (unit.base, unit.beacon_capacity_cost),
             (UnitBase::TrackedVehicle, Some(4))
         );
         assert!((unit.movement.max_speed() - 5.0).abs() < 1e-4);
+        let MovementAttrs::SpeedTurnRadius {
+            track_width,
+            length,
+            acceleration,
+            deceleration,
+            reverse_max_speed,
+            ..
+        } = unit.movement
+        else {
+            panic!("SpeedTurnRadiusMovement")
+        };
+        assert_eq!((track_width, length), (68.0, 128.0));
+        assert_eq!(
+            (acceleration, deceleration, reverse_max_speed),
+            (Some(per_sec2(160.0)), Some(per_sec2(320.0)), per_sec(160.0))
+        );
+        // `systems/units.md > SpeedTurnRadiusMovement`: 3 × 2 × 5 ÷ 128 × (1 − 128 ÷ 68 ÷ 3) rad a tick, about 5°.
+        let spin = unit.movement.spin_rate().expect("its spin").to_degrees() * crate::units::TICKS_PER_SECOND as f32;
+        assert!((spin - 160.0).abs() < 1.0, "{spin}°/s");
         let turret = unit.turret.expect("its turret");
         assert_eq!((turret.turn_angle, turret.turn_rate), (0.0, 0.0), "fixed to the hull");
         let attack = unit.attack.expect("its beam");
         assert_eq!(attack.target_domain, TargetDomain::Ground);
-        assert_eq!((attack.damage, attack.range, attack.min_range), (6.0, 8.0, 0.0));
+        assert_eq!((attack.damage, attack.range, attack.min_range), (2.0, 8.0, 0.0));
         assert_eq!(
             (
                 attack.aim_ticks,
@@ -134,15 +151,10 @@ mod tests {
                 attack.cooldown_ticks,
                 attack.reload_ticks
             ),
-            (4, 2, 2, 8)
+            (4, 2, 2, 16)
         );
-        assert_eq!(
-            attack.ramp,
-            Some(RampDef {
-                step: 1.2,
-                cap: Some(18.0)
-            })
-        );
+        assert_eq!(attack.ramp, Some(RampDef { step: 2.0, cap: None }));
+        assert_eq!(attack.upgrade.map(|u| u.per_level), Some(2.0));
         let heavy = ObjectKind::HeavyPortal.def().structure.as_ref().unwrap();
         assert_eq!(
             heavy.production.and_then(|p| p.recipe(ObjectKind::Demolisher)),

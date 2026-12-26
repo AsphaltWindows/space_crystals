@@ -28,7 +28,7 @@ pub(crate) const LANCER: ObjectDef = ObjectDef {
     sight_range: 6.0,
     max_hp: Some(80.0),
     max_shields: Some(20.0),
-    armor: Armor { point: 1.0 },
+    armor: Armor { point: 0.0 },
     // `factions/colonists/units/lancer.md`: Adaptive Plating (`factions/colonists/structures/structural_analyzer.md >
     // Research`).
     armor_upgrade: Some(ArmorUpgrade {
@@ -96,7 +96,7 @@ mod tests {
     use super::*;
     use crate::defs::MovementModel;
 
-    /// The placeholder stats: a HoverVehicle, an 84x60 oval, 80 HP and 20 Shields, armour 1/1, sight 6, 2 Beacon
+    /// The placeholder stats: a HoverVehicle, an 84x60 oval, 80 HP and 20 Shields, armour 0/0, sight 6, 2 Beacon
     /// Capacity; DragMovement of equilibrium 10 su a tick (320 su/s); a hull turning 7.5° a tick; a 30° turret turning
     /// 15° a tick; a ground-only beam over 2 grid units, ramping from 1 by 1 a hit without a cap, one hit every 12
     /// frames. Its Heavy Portal entry is the first of its list.
@@ -110,19 +110,21 @@ mod tests {
         let outline = def.outline().expect("a near-ellipse");
         assert_eq!((outline[0], outline[6]), (Vec2::new(42.0, 0.0), Vec2::new(0.0, 30.0)));
         // Its polygon is its 24-gon on the ellipse, 12 sin 15° × 42 × 30 su² (about 3913); its area for its FullArmor
-        // is the ellipse's own, π × 42 × 30 (about 3958). At PointArmor 1 its FullArmor is that over the light infantry
-        // circle's π × 13.5² (`systems/units.md > FullArmor`, `combat::LIGHT_INFANTRY_AREA`): 42 × 30 / 13.5², about
-        // 6.914, the design's about-figure.
+        // is the ellipse's own, π × 42 × 30 (about 3958). At PointArmor 1, one level of Adaptive Plating, its FullArmor
+        // is that over the light infantry circle's π × 13.5² (`systems/units.md > FullArmor`,
+        // `combat::LIGHT_INFANTRY_AREA`): 42 × 30 / 13.5², about 6.914, the design's about-figure.
         let polygon = crate::shape::Shape::polygon(Vec2::ZERO, outline, Vec2::X).area();
         assert!(
             (polygon - 12.0 * crate::math::sin(15f32.to_radians()) * 42.0 * 30.0).abs() < 0.5,
             "{polygon}"
         );
         assert_eq!(def.area(), crate::math::PI * 42.0 * 30.0);
-        assert!((crate::combat::full_armor(def.armor.point, def.area()) - 6.914).abs() < 1e-3);
+        let plating = def.armor_upgrade.expect("Adaptive Plating").per_level.point;
+        assert_eq!(def.armor.point + plating, 1.0);
+        assert!((crate::combat::full_armor(def.armor.point + plating, def.area()) - 6.914).abs() < 1e-3);
         assert_eq!(
             (def.max_hp, def.max_shields, def.armor, def.sight_range),
-            (Some(80.0), Some(20.0), Armor { point: 1.0 }, 6.0)
+            (Some(80.0), Some(20.0), Armor { point: 0.0 }, 6.0)
         );
         assert_eq!((def.destructible, def.groupable, def.selectable), (true, true, true));
         let unit = def.unit.as_ref().unwrap();

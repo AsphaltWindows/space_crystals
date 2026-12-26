@@ -1,7 +1,7 @@
-//! `systems/mechanics/damage_ramp.md`: no type of the design built yet has a ramp, so the tests give attacks the
-//! Demolisher's numbers (`factions/colonists/units/demolisher.md > AttackAttributes`): Damage 6, one hit every 8
-//! ticks, 1.2 more a hit up to 18. The sequence alone ([`Bench`]: range, vision and the turret's arc), then the whole
-//! sim (`defs::test_defs`: the orders, deaths and saves).
+//! `systems/mechanics/damage_ramp.md`: the tests give attacks a ramp with a cap, [`CAPPED`] (Placeholder (not in the
+//! design: no type of the design has a cap, which the ramp supports): Damage 6, one hit every 8 ticks, 1.2 more a hit
+//! up to 18), and the Lancer and the Demolisher their own. The sequence alone ([`Bench`]: range, vision and the
+//! turret's arc), then the whole sim (`defs::test_defs`: the orders, deaths and saves).
 
 use std::collections::BTreeMap;
 
@@ -28,12 +28,12 @@ const FOE: ObjectId = ObjectId(2);
 const OTHER: ObjectId = ObjectId(3);
 const P1: PlayerId = PlayerId(1);
 const P2: PlayerId = PlayerId(2);
-const DEMOLISHER: RampDef = RampDef {
+const CAPPED: RampDef = RampDef {
     step: 1.2,
     cap: Some(18.0),
 };
 
-/// The Demolisher's attack, Range 4, its cycle `reload + 4` ticks long.
+/// The capped attack, Range 4, its cycle `reload + 4` ticks long.
 fn attack(reload: u32) -> AttackAttrs {
     AttackAttrs {
         attack_type: AttackType::FullyConnected(FullyConnectedSubtype::Ranged),
@@ -45,7 +45,7 @@ fn attack(reload: u32) -> AttackAttrs {
         firing_ticks: 1,
         cooldown_ticks: 1,
         reload_ticks: reload,
-        ramp: Some(DEMOLISHER),
+        ramp: Some(CAPPED),
         ..AttackAttrs::BASE
     }
 }
@@ -144,7 +144,7 @@ impl Bench {
     }
 }
 
-/// Each hit on the target deals the start plus one step for each hit before it: the Demolisher's 6, 7.2, 8.4 … up to
+/// Each hit on the target deals the start plus one step for each hit before it: the capped attack's 6, 7.2, 8.4 … up to
 /// 18 (the 11th hit); a faster attack lands the same hits sooner.
 #[test]
 fn the_hits_climb_with_each_hit_to_the_cap() {
@@ -299,21 +299,23 @@ fn a_lancer_s_beam_hits_every_three_quarters_of_a_second() {
     }
 }
 
-/// The Demolisher's damage rises hit by hit on one target and is back at its start once the target left the arc.
+/// The Demolisher's damage rises hit by hit on one target, 2, 4, 6, and is back at its start once the target left the
+/// arc.
 #[test]
 fn a_demolisher_s_damage_rises_and_goes_back_to_its_start_out_of_the_arc() {
     let (_def, mut b) = turreted_with(built(ObjectKind::Demolisher, 0));
-    assert_eq!(lancer_hits(&mut b, 3), [6.0, 7.2, 8.4]);
+    assert_eq!(lancer_hits(&mut b, 3), [2.0, 4.0, 6.0]);
     b.facing = PI / 2.0;
     b.step();
     b.facing = 0.0;
-    assert_eq!(lancer_hits(&mut b, 1), [6.0]);
+    assert_eq!(lancer_hits(&mut b, 1), [2.0]);
 }
 
-/// An attack-speed buff brings the Demolisher's hits sooner, not larger: the cap at the same 11th hit, in fewer ticks.
+/// An attack-speed buff brings the capped attack's hits sooner, not larger: the cap at the same 11th hit, in fewer
+/// ticks.
 #[test]
 fn an_attack_speed_buff_reaches_the_cap_in_fewer_ticks_after_the_same_hits() {
-    let base = built(ObjectKind::Demolisher, 0);
+    let base = attack(4);
     let fast = crate::combat::attack_speed::frames(&base, crate::combat::attack_speed::SpeedFactor::percent(100));
     let (slow, quick) = (Bench::new(base).hits(12), Bench::new(fast).hits(12));
     let at_cap = |hits: &[(u32, ObjectId, f32)]| hits.iter().position(|hit| hit.2 >= 18.0).unwrap();
@@ -327,10 +329,19 @@ fn an_attack_speed_buff_reaches_the_cap_in_fewer_ticks_after_the_same_hits() {
     );
 }
 
-/// Energy Weapons level 2 (+2) start the Demolisher's ramp at 8, a step more a hit (1.2), never past its cap of 18.
+/// Energy Weapons level 2, at +1 a level, start the capped attack's ramp at 8, a step more a hit (1.2), never past its
+/// cap of 18.
 #[test]
-fn a_demolisher_with_energy_weapons_starts_higher_and_stops_at_its_cap() {
-    let mut b = Bench::new(built(ObjectKind::Demolisher, 2));
+fn energy_weapons_start_a_capped_ramp_higher_and_it_stops_at_its_cap() {
+    let upgrade = Some(crate::defs::WeaponUpgrade {
+        line: crate::defs::ResearchLine::EnergyWeapons,
+        per_level: 1.0,
+    });
+    let lines = crate::augmentation::LineLevels::NONE.with(crate::defs::ResearchLine::EnergyWeapons, 2);
+    let mut b = Bench::new(crate::combat::upgrades::raised(
+        AttackAttrs { upgrade, ..attack(4) },
+        lines,
+    ));
     let damage = lancer_hits(&mut b, 12);
     for (k, d) in damage.iter().enumerate() {
         assert!(close(*d, (8.0 + 1.2 * k as f32).min(18.0)), "{damage:?}");
@@ -383,7 +394,7 @@ fn a_mode_change_resets_the_ramp() {
     assert_eq!(attack.target, Some(FOE));
 }
 
-// The whole sim: the Guard of `P1` (`ME`) with the Demolisher's attack, and two Peacekeepers of `P2` 1 grid unit away,
+// The whole sim: the Guard of `P1` (`ME`) with the capped attack, and two Peacekeepers of `P2` 1 grid unit away,
 // `FOE` to the east and `OTHER` to the south.
 
 /// The Guard's attack, and Peacekeepers of PointArmor `armor` and `hp` HP.
@@ -551,4 +562,76 @@ fn a_toggle_resets_the_ramp() {
     });
     crate::patches::switch(&mut o, crate::defs::PatchKind::Sludge, true);
     assert_eq!(o.attack.unwrap().ramp, None);
+}
+
+// The whole sim with the Demolisher's own beam: `ME` a Demolisher of `P1`, `FOE` a Peacekeeper of `P2` that outlives
+// its 30 hits.
+
+/// The Demolisher (`ME`) facing east, at Energy Weapons `level`, ordered to attack a Peacekeeper (`FOE`) 4 grid units
+/// east of it, whose PointArmor is 0 and HP 2000 (Placeholder (not in the design: a target that outlives 30 hits)).
+fn demolisher_scene(level: u8) -> (TestDef, TestSim) {
+    let mut target = ObjectKind::Peacekeeper.def().clone();
+    (target.max_hp, target.armor) = (Some(2000.0), Armor { point: 0.0 });
+    let def = TestDef::set(target);
+    let mut t = ScenarioBuilder::new(&format!("{}\n", "................\n".repeat(12)))
+        .faction(P1, crate::player::Faction::Colonists)
+        .start();
+    t.without_auto_targeting()
+        .spawn_unit_at(1, ObjectKind::Demolisher, P1, FROM)
+        .spawn_unit_at(1, ObjectKind::Peacekeeper, P2, FROM + Vec2::new(256.0, 0.0));
+    if level > 0 {
+        t.grant_at(1, P1, crate::defs::Tech::EnergyWeaponsL1);
+    }
+    t.order_at(2, P1, &[ME], OrderKind::Attack(FOE), false);
+    (def, t)
+}
+
+/// Runs until `ME` has hit `FOE` `n` more times, at most 30 ticks a hit: each hit's tick and the HP it took.
+fn demolisher_hits(t: &mut TestSim, n: usize) -> Vec<(crate::units::Tick, f32)> {
+    let (start, end) = (t.events().len(), t.sim().tick() + 30 * n as u32 + 60);
+    loop {
+        let hits: Vec<_> = (t.events()[start..].iter())
+            .filter_map(|(tick, e)| match *e {
+                SimEvent::Hit {
+                    attacker: ME,
+                    target: FOE,
+                    damage,
+                    ..
+                } => Some((*tick, damage)),
+                _ => None,
+            })
+            .collect();
+        if hits.len() >= n {
+            return hits[..n].to_vec();
+        }
+        assert!(t.sim().tick() < end, "{} of {n} hits by tick {end}", hits.len());
+        t.step();
+    }
+}
+
+/// `factions/colonists/units/demolisher.md > Placeholder stats`: its beam held on one unarmoured target deals 2, 4, 6,
+/// 8 … a hit, 0.75 s apart, its 30th hit 60. The target shoved a quarter turn round it, off its line straight ahead
+/// (`systems/mechanics/damage_ramp.md > Rules`), the ramp ends, and its next hits deal 2, 4 again. With Energy Weapons
+/// 1 (2 more on every hit) its hits run 4, 6, 8 ….
+#[test]
+fn the_demolisher_s_beam_climbs_by_2_a_hit_and_starts_again_off_its_line() {
+    {
+        let (_def, mut t) = demolisher_scene(0);
+        let held = demolisher_hits(&mut t, 30);
+        for (k, &(tick, damage)) in held.iter().enumerate() {
+            assert_eq!(damage, 2.0 * (k + 1) as f32, "hit {}: {held:?}", k + 1);
+            if k > 0 {
+                assert_eq!(tick - held[k - 1].0, crate::units::secs(0.75), "{held:?}");
+            }
+        }
+        assert_eq!(held[29].1, 60.0);
+        t.shove(FOE.0, FROM + Vec2::new(0.0, 256.0));
+        t.step();
+        assert_eq!(ramp_of(&t), None, "off its line");
+        let again: Vec<f32> = demolisher_hits(&mut t, 2).iter().map(|hit| hit.1).collect();
+        assert_eq!(again, [2.0, 4.0]);
+    }
+    let (_def, mut t) = demolisher_scene(1);
+    let upgraded: Vec<f32> = demolisher_hits(&mut t, 4).iter().map(|hit| hit.1).collect();
+    assert_eq!(upgraded, [4.0, 6.0, 8.0, 10.0]);
 }

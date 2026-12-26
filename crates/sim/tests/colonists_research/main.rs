@@ -197,33 +197,36 @@ fn adaptive_plating_1_raises_the_drones_and_the_demolishers_point_armour_by_1() 
     }
 }
 
-/// The Demolisher's beam at `target` for 800 frames from now: (its first hit, its greatest) of the new hits.
-fn demolisher_beam(t: &mut TestSim, demolisher: ObjectId, target: ObjectId) -> (f32, f32) {
+/// The Demolisher's first four hits at `target` once ordered on it, within 200 frames: the HP each took.
+fn demolisher_beam(t: &mut TestSim, demolisher: ObjectId, target: ObjectId) -> Vec<f32> {
     let seen = hits_on(t, target).len();
     let now = t.sim().tick() + 1;
     t.order_at(now, P1, &[demolisher], OrderKind::Attack(target), false);
-    t.run_until(now + 800);
-    let hits = &hits_on(t, target)[seen..];
-    (hits[0].1, hits.iter().map(|h| h.1).fold(0.0, f32::max))
+    t.run_until(now + 200);
+    (hits_on(t, target)[seen..].iter()).take(4).map(|h| h.1).collect()
 }
 
-/// A Demolisher's hits at a Recruitment Hall (less its armour), with Energy Weapons 1: 7 at first, 1 more than its 6,
-/// the ramp still stopping at its cap of 18 (`systems/mechanics/damage_ramp.md > Rules`), for the one made before the
-/// level as for the one made after it.
+/// A Demolisher's hits at a Recruitment Hall (less its armour), with Energy Weapons 1: 2 more on every hit, its ramp
+/// starting at 4 rather than 2 and climbing 2 a hit (`systems/mechanics/damage_ramp.md > Upgrades`), for the one made
+/// before the level.
 #[test]
-fn energy_weapons_1_gives_a_demolisher_7_a_hit_and_still_18_at_full_ramp() {
+fn energy_weapons_1_gives_a_demolisher_2_more_on_every_hit() {
     let mut t = colonists();
     let target = ObjectId(5);
     let at = Vec2::new(34.0 * 64.0 - 400.0, 15.0 * 64.0 + 64.0);
     let point = armor(&t, target);
     let old = spawn(&mut t, Demolisher, P1, at);
     let before = demolisher_beam(&mut t, old, target);
-    // The Hall's PointArmor comes off each hit: 6 and 18 raw.
-    assert_eq!(before, (6.0 - point, 18.0 - point), "before the level");
+    // The Hall's PointArmor comes off each hit: 2, 4, 6 and 8 raw.
+    assert_eq!(before, [2.0, 4.0, 6.0, 8.0].map(|d| d - point), "before the level");
     t.order_at(t.sim().tick() + 1, P1, &[old], OrderKind::Stop, false);
     research_to_completion(&mut t, FUSION_CORE, Tech::EnergyWeaponsL1, 2000);
     let after = demolisher_beam(&mut t, old, target);
-    assert_eq!(after, (7.0 - point, 18.0 - point), "the Demolisher made before it");
+    assert_eq!(
+        after,
+        [4.0, 6.0, 8.0, 10.0].map(|d| d - point),
+        "the Demolisher made before it"
+    );
 }
 
 /// A Lancer's first hit, with its target touching its front (42 su from its centre to the target's edge, its half

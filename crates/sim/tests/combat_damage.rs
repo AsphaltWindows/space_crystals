@@ -159,6 +159,48 @@ fn minimum_damage_and_directional_armor() {
     );
 }
 
+/// `factions/colonists/units/lancer.md` and `factions/gdo/units/raptor.md`: PointArmor 0. A Seeker's hit, its Damage 5
+/// (`factions/cults/units/seeker.md`), on the front of a Lancer whose Shields are down, and of a Raptor, which has
+/// none, takes 5 × 0.75, 3.75 (`systems/combat.md > DirectionalArmor`). Each faces east, two Seekers 3 grid units east
+/// of it, side by side, firing in the same ticks: the Lancer's Shields regenerate between hits
+/// (`systems/combat.md > ShieldRegenRate`), and the first Seeker's hit takes them, the second's meets none. Every hit
+/// takes the Shields it meets and (5 less those) × 0.75 HP. With auto-targeting off, the target doesn't fight back.
+#[test]
+fn a_seeker_s_hit_on_the_front_of_a_lancer_without_shields_or_a_raptor_deals_3_75() {
+    for kind in [ObjectKind::Lancer, ObjectKind::Raptor] {
+        let mut t = spawned(&[
+            (kind, P1, Vec2::new(300.0, 416.0)),
+            (ObjectKind::Seeker, P2, Vec2::new(492.0, 380.0)),
+            (ObjectKind::Seeker, P2, Vec2::new(492.0, 452.0)),
+        ]);
+        t.without_auto_targeting();
+        attack(&mut t, 2, P2, &[2, 3], 1, false);
+        t.run(200);
+        let hits: Vec<(f32, f32)> = (t.events().iter())
+            .filter_map(|(_, e)| match *e {
+                SimEvent::Hit {
+                    target,
+                    damage,
+                    shield_damage,
+                    ..
+                } if target == ObjectId(1) && damage > 0.0 => Some((shield_damage, damage)),
+                _ => None,
+            })
+            .collect();
+        let bare: Vec<f32> = (hits.iter())
+            .filter(|&&(shields, _)| shields == 0.0)
+            .map(|&(_, hp)| hp)
+            .collect();
+        assert!(bare.len() >= 3, "{kind:?}: {hits:?}");
+        assert!(bare.iter().all(|&hp| hp == 3.75), "{kind:?}: {hits:?}");
+        let front = |shields: f32| (5.0 - shields) * DIRECTIONAL_FRONT;
+        assert!(
+            hits.iter().all(|&(shields, hp)| hp == front(shields)),
+            "{kind:?}: {hits:?}"
+        );
+    }
+}
+
 /// An Agent's hit (5 on an Agent, which has no armour) and nineteen more from another bring an Agent's 100 HP to
 /// exactly 0, the last in the tick the test finds: that is death. (No hit of a Peacekeeper's 8 adds up to 100, so the
 /// attackers are Agents. The first Agent stops after its first hit. With auto-targeting off, the target doesn't fight

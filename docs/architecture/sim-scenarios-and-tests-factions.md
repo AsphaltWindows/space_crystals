@@ -76,10 +76,15 @@ Read this when you write or find a sim test of a Cults, Syndicate or GDO feature
   blocks are `defs/colonists/structures/star_portal.rs`'s and `defs/colonists/units/talon.rs`'s unit tests. The Talon
   gives its own idle circle (1.5 grid units).
 - **The Demolisher's tests** are `crates/sim/tests/demolisher.rs` (in `sim_gdo_colonists`: the Heavy Portal's R needs a
-  Structural Analyzer, costs 100 Space Crystals and 150 Alloys, charged as 250 Space Crystals, over 25 s; its damage
-  ramps threefold over ten hits on one target; it out-ranges a Missile Turret on level ground and downhill; the uphill
-  case, pinned as built, is the open question's) and the golden `colonists_demolisher` (one trained, ordered to attack a
-  turret beyond the turret's range, destroys it unhurt). The client's are the Heavy Portal's panel (its R greyed without
+  Structural Analyzer, costs 100 Space Crystals and 150 Alloys, charged as 250 Space Crystals, over 25 s; a new one has
+  250 HP and 20 Shields and takes a hit whole; its selection and collision box is 128 × 80 su; its hits on one target
+  climb 2, 4, 6 … and start again on a switch; it out-ranges the static turrets on level ground and on the same high
+  ground; moved onto a Rocketman Bunker's diagonal it out-ranges the Rocketmen, while head-on it coasts into their reach
+  and they trade fire; the uphill case, pinned as built, is the open question's), its movement in
+  `tests/tracked/numbers.rs` (in `sim_movement`: a half turn in place in about 1.1 s, top speed both ways in about
+  1.0 s, a stop from it in about 0.5 s over about 40 su), its beam's 30 hits and Energy Weapons in
+  `combat/ramp/tests.rs`, and the golden `colonists_demolisher` (one trained, ordered to attack a turret beyond the
+  turret's range, destroys it unhurt). The client's are the Heavy Portal's panel (its R greyed without
   an Analyzer, live with one) in `tests/commands/portals.rs`, the panel tests in
   `command_ui/interface/tests/colonists.rs` and the kind's panel. The stat block is
   `defs/colonists/units/demolisher.rs`'s unit test.

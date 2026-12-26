@@ -149,7 +149,7 @@ fn attacking(t: &mut TestSim, hits: usize) {
 
 /// (c) Sideways drift: a Demolisher (1) attacking a Storage (2) 408 su ahead of it, its line of fire across the
 /// Storage's middle, is nudged 40 su sideways after its third hit (a shove standing in for a collision:
-/// `TestSim::shove`), its line still across the Storage, 24 su in from its edge. It keeps firing every 16 ticks, its
+/// `TestSim::shove`), its line still across the Storage, 24 su in from its edge. It keeps firing every 24 ticks, its
 /// cycle, its ramp climbing on unbroken, and it turns its hull back toward the Storage's centre where it stands.
 #[test]
 fn a_demolisher_nudged_sideways_off_a_building_re_centres_without_its_ramp_falling_back() {
@@ -162,16 +162,16 @@ fn a_demolisher_nudged_sideways_off_a_building_re_centres_without_its_ramp_falli
     let nudged = at + Vec2::new(0.0, 40.0);
     t.shove(1, nudged);
     let from = t.sim().tick();
-    t.run(6 * 16);
+    t.run(6 * 24);
     let hits = hits_on(&t, 2);
     assert!(hits.len() >= 8, "{hits:?}");
     assert!(
-        hits.windows(2).all(|pair| pair[1].0 - pair[0].0 == 16),
-        "every 16 ticks: {hits:?}"
+        hits.windows(2).all(|pair| pair[1].0 - pair[0].0 == 24),
+        "every 24 ticks: {hits:?}"
     );
     assert!(climbs(&hits), "its ramp never fell back: {hits:?}");
     assert!(
-        hits.iter().any(|&(tick, _)| tick > from + 16),
+        hits.iter().any(|&(tick, _)| tick > from + 24),
         "it fired on after the nudge"
     );
     let centre = Vec2::new(1504.0, 576.0);
@@ -186,7 +186,7 @@ fn a_demolisher_nudged_sideways_off_a_building_re_centres_without_its_ramp_falli
 
 /// (d) Slow crossing: a Demolisher (1) attacking a Recruit (2) that walks across its front 400 su off, from 37° one
 /// side of its heading to the other: its hull, aiming its tube, turns where it stands to follow the Recruit, and it
-/// keeps firing every 16 ticks, its ramp climbing unbroken, till the Recruit falls.
+/// keeps firing every 24 ticks, its ramp climbing unbroken, till the Recruit falls.
 #[test]
 fn a_demolisher_turns_its_hull_to_follow_infantry_walking_across_its_front_and_keeps_firing() {
     let at = Vec2::new(600.0, 600.0);
@@ -207,8 +207,8 @@ fn a_demolisher_turns_its_hull_to_follow_infantry_walking_across_its_front_and_k
     let hits = hits_on(&t, 2);
     assert!(hits.len() >= 5, "{hits:?}");
     assert!(
-        hits.windows(2).all(|pair| pair[1].0 - pair[0].0 == 16),
-        "every 16 ticks: {hits:?}"
+        hits.windows(2).all(|pair| pair[1].0 - pair[0].0 == 24),
+        "every 24 ticks: {hits:?}"
     );
     assert!(climbs(&hits), "its ramp never fell back: {hits:?}");
     assert!(
@@ -219,7 +219,7 @@ fn a_demolisher_turns_its_hull_to_follow_infantry_walking_across_its_front_and_k
 }
 
 /// (e) Fast crossing: a Demolisher (1) attacking a Recruit (2) holding 250 su ahead of it, after its second hit, sees
-/// the Recruit go round it 15° a tick for 6 ticks, faster than its hull spins (about 8.5° a tick at rest), and the
+/// the Recruit go round it 15° a tick for 6 ticks, faster than its hull spins (about 5° a tick at rest), and the
 /// line of its tube slips off the Recruit (3.1° either side of its centre from there): its ramp falls back, and its
 /// next hit, once its hull has caught up, takes what its first did. No unit of the game crosses its front that fast:
 /// at 250 su, 15° a tick is 65 su a tick, five times an Assault Bike's top speed; shoves stand in for one

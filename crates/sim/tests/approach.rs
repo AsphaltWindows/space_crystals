@@ -596,7 +596,7 @@ fn after_a_demolisher() -> TestSim {
 
 /// The tick the Hand of Heaven is ordered to attack the Demolisher ([`after_a_demolisher`]): the Demolisher, driving
 /// from tick 1, is at its top speed by then, just within the Hand of Heaven's Range.
-const ATTACKS: Tick = 70;
+const ATTACKS: Tick = 57;
 
 /// The Hand of Heaven after the Demolisher ([`after_a_demolisher`]), as it stood after a tick.
 #[derive(Copy, Clone, Debug)]
@@ -616,15 +616,15 @@ struct Chase {
 /// The Hand of Heaven after the Demolisher driving away ([`after_a_demolisher`]), a target that moves: a chaser
 /// keeps after a fleeing target without a stop, and launches each time it has it in Range and arc
 /// (`systems/controls/command_behaviors.md > AttackingObject > Algorithm` 4, Moving targets and Pursuit braking). Its
-/// first Aim, begun in tick 70 as it turns where it stands, the Demolisher at its top speed, which the Hand of Heaven's
-/// quicker start would otherwise outrun, and just within its Range, is cut in tick 78: it sets off after the
-/// Demolisher in that tick, as standing would not keep it, but from rest is too slow to keep it in Range, a miss
-/// against a fleeing target that the design accepts (`> AttackingObject > Algorithm` 4, Pursuit braking, the Hand of
-/// Heaven included). It chases it (`orders::approach`, a chase), moving at it in every tick and never stopping, and
-/// from tick 179 has the Demolisher in its Range and arc in every tick, braking only while braking keeps it in Range:
-/// its speed stays above a third of its top speed. Its Aim, begun in tick 179, is never cut short, and each later one
-/// begins as its reload ends (`systems/combat.md > AttackPhase`; its timings:
-/// `factions/cults/units/hand_of_heaven.md`): it launches in ticks 246, 406 and 566, each time its Aim completes.
+/// first Aim, begun in tick 57 as it stands, the Demolisher at its top speed and just within its Range, is cut short:
+/// it sets off after the Demolisher in tick 63, as standing would not keep it, turning where it stands, and its Aim is
+/// cut in tick 65, the Demolisher out of its Range and arc; from rest it is too slow to keep it there (it drives
+/// from tick 66), a miss against a fleeing target that the design accepts (`> AttackingObject > Algorithm` 4, Pursuit
+/// braking, the Hand of Heaven included). It chases it (`orders::approach`, a chase), moving at it in every tick and
+/// never stopping, and from tick 169 has the Demolisher in its Range and arc in every tick, braking only while braking
+/// keeps it in Range: its speed stays above a third of its top speed. Its Aim, begun in tick 169, is never cut short,
+/// and each later one begins as its reload ends (`systems/combat.md > AttackPhase`; its timings:
+/// `factions/cults/units/hand_of_heaven.md`): it launches in ticks 236, 396 and 556, each time its Aim completes.
 #[test]
 fn a_hand_of_heaven_after_a_fleeing_vehicle_follows_it_without_stopping_and_launches_each_time_its_aim_completes() {
     let mut t = after_a_demolisher();
@@ -676,10 +676,16 @@ fn a_hand_of_heaven_after_a_fleeing_vehicle_follows_it_without_stopping_and_laun
         aim_begins(ordered) && ((cut - ordered) as Tick) < attack.aim_ticks,
         "its first Aim, ticks {ordered} to {cut}, cut short"
     );
-    assert_eq!(cut, 78, "its first Aim cut in tick 78");
+    assert_eq!(cut, 65, "its first Aim cut in tick 65");
+    assert!(
+        !log[cut].fires,
+        "the Demolisher out of its Range and arc as its Aim is cut"
+    );
+    let set_off = (ordered..log.len()).find(|&k| log[k].chases).expect("it sets off");
+    assert_eq!(set_off, 63, "it sets off after the Demolisher in tick 63, still aiming");
     // It follows without stopping: once it drives, it moves at the Demolisher in every tick and never stands.
     let drove = (ordered..log.len()).find(|&k| !log[k].stands).expect("it drives");
-    assert_eq!(drove, 78, "it sets off and drives in tick 78, as its Aim is cut");
+    assert_eq!(drove, 66, "it drives from tick 66");
     let stops: Vec<usize> = (drove..log.len()).filter(|&k| log[k].stands).collect();
     assert!(stops.is_empty(), "it never stops once it drives: {stops:?}");
     let elsewhere: Vec<usize> = (drove..log.len()).filter(|&k| !log[k].chases).collect();
@@ -688,7 +694,7 @@ fn a_hand_of_heaven_after_a_fleeing_vehicle_follows_it_without_stopping_and_laun
         "it moves at the Demolisher in every tick it drives: {elsewhere:?}"
     );
     let steady = log.iter().rposition(|c| !c.fires).expect("out of its Range at first") + 1;
-    assert_eq!(steady, 179, "the Demolisher in its Range and arc from tick 179 on");
+    assert_eq!(steady, 169, "the Demolisher in its Range and arc from tick 169 on");
     assert!(aim_begins(steady), "its Aim begins in tick {steady}");
     let (slowest, at) = (steady..log.len())
         .map(|k| (log[k].speed, k))
@@ -702,7 +708,7 @@ fn a_hand_of_heaven_after_a_fleeing_vehicle_follows_it_without_stopping_and_laun
         .map(|n| steady as Tick + attack.aim_ticks + attack.firing_ticks - 1 + n * period)
         .collect();
     assert_eq!(launches(&t, 1), completes, "a launch each time its Aim completes");
-    assert_eq!(completes, [246, 406, 566]);
+    assert_eq!(completes, [236, 396, 556]);
 }
 
 /// Player 1's Hand of Heaven (1) at `at`, facing east, ordered in tick 1 to attack the ground at `ground`, and player

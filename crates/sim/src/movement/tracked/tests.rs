@@ -1,6 +1,7 @@
 //! The SpeedTurnRadiusMovement numbers alone: the tread law, the signed speed, braking to a corner's speed, and the
-//! speed the corner choice takes each turn at. The scenario tests in `crates/sim/tests/tracked/` cover a Hand of
-//! Heaven in a game.
+//! speed the corner choice takes each turn at; and in a game, a tracked vehicle that backs slower than it drives,
+//! which no type of the design is (`defs::test_defs`). The scenario tests in `crates/sim/tests/tracked/` cover a Hand
+//! of Heaven in a game.
 
 use super::*;
 use crate::defs::ObjectKind;
@@ -192,4 +193,75 @@ fn the_corner_choice_slows_the_more_the_sharper_the_turn() {
     let backing = back.top * back.soonest(1.25, PI / 2.0) as f32 / CORNER_SPEEDS as f32;
     assert!(backing > 0.0 && backing <= back.top, "{backing}");
     assert_eq!(backing, at(1.25, 90.0), "as forward");
+}
+
+/// Backing up from rest onto a leg square to the way it backs, a tracked vehicle 80 × 56 su whose ReverseMaxSpeed, 28
+/// su a second, is well below its MaxSpeed, 160 (Placeholder (not in the design: every tracked vehicle of the design
+/// backs as fast as it drives, and from rest spins first); the Demolisher's kind given these numbers) backs as it
+/// turns, as its corner choice has it, rather than spinning first: on the arc of that choice's speed, planned from
+/// where it stands, which it gathers speed on (`movement::turns`, `Tracked::arc`). Every move against its facing, the
+/// one turn planned, no rejoin and no new path: unplanned, its turn would take it some 13 su off its leg.
+#[test]
+fn backing_slower_than_it_drives_from_rest_square_to_its_way_it_drives_the_planned_arc_of_its_turn() {
+    use crate::defs::MovementModel;
+    use crate::ids::{ObjectId, PlayerId};
+    use crate::orders::OrderKind;
+    use crate::units::{per_sec, per_sec2};
+    let mut def = ObjectKind::Demolisher.def().clone();
+    def.footprint = crate::defs::Footprint::Silhouette { w: 80.0, h: 56.0 };
+    let unit = def.unit.as_mut().expect("a unit");
+    let MovementAttrs::SpeedTurnRadius { spin_factor, .. } = unit.movement else {
+        panic!("SpeedTurnRadiusMovement")
+    };
+    unit.movement = MovementAttrs::SpeedTurnRadius {
+        track_width: 44.0,
+        length: 80.0,
+        spin_factor,
+        acceleration: Some(per_sec2(76.8)),
+        deceleration: Some(per_sec2(256.0)),
+        max_speed: per_sec(160.0),
+        reverse_max_speed: per_sec(28.0),
+    };
+    let _def = crate::defs::test_defs::TestDef::set(def);
+    let start = crate::TilePos::new(10, 10).center();
+    let mut t = crate::testing::ScenarioBuilder::new(&vec![".".repeat(20); 20].join("\n"))
+        .spawn(
+            ObjectKind::Demolisher,
+            Some(PlayerId(1)),
+            crate::scenario::SpawnAt::Point(start),
+        )
+        .start();
+    t.without_auto_targeting();
+    let goal = start + Vec2::new(0.0, -400.0);
+    t.order_at(1, PlayerId(1), &[ObjectId(1)], OrderKind::Reverse(goal), false);
+    let at = (crate::movement::MOVEMENT_MODELS.iter())
+        .position(|&m| m == MovementModel::SpeedTurnRadius)
+        .expect("a model");
+    let (mut turns, mut rejoins, mut repaths) = (0, 0, 0);
+    loop {
+        assert!(t.sim().tick() < 2000, "it arrives by tick 2000");
+        let (from, facing) = (t.pos(1), t.sim().object(ObjectId(1)).expect("the unit").facing);
+        t.step();
+        let moved = t.pos(1) - from;
+        assert!(
+            moved.dot(crate::math::facing_vector(facing)) <= 1e-4,
+            "tick {}: backwards",
+            t.sim().tick()
+        );
+        let moves = t.sim().move_counters();
+        let (planned, deviations) = (moves.turn_waypoints, moves.deviations);
+        turns += planned.begun[at] + planned.later[at] + planned.first[at] + planned.cut[at] + planned.creep[at];
+        rejoins += deviations.rejoins[at];
+        repaths += deviations.repaths_far[at] + deviations.repaths_line_cut[at];
+        if !matches!(t.status(1), crate::mover::MoveStatus::Moving) {
+            break;
+        }
+    }
+    assert_eq!(t.status(1), crate::mover::MoveStatus::Arrived);
+    assert!(t.pos(1).distance(goal) < 1.0, "on the point: {}", t.pos(1));
+    assert_eq!(
+        (turns, rejoins, repaths),
+        (1, 0, 0),
+        "turns planned, rejoins, new paths"
+    );
 }

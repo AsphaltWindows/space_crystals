@@ -211,7 +211,7 @@ fn a_centred_missile_and_grenade_take_each_light_vehicle_s_share_of_its_overlap(
 /// `systems/units.md > FullArmor`: a blast over the whole of a light vehicle meets its PointArmor for each 572.6 su² of
 /// its Silhouette ([`LIGHT_INFANTRY_AREA`], the light infantry circle's own area, π 13.5²; the design's about-figures
 /// are within 1% of these). A Twister's 104 × 60 meets `6240 / 572.6 = 10.90` of its PointArmor 1; a Raptor's 96 × 52,
-/// with one level of Vehicle Plating, `2 × 4992 / 572.6 = 17.44` of its PointArmor 2 (its corners are 54.6 su off its
+/// with one level of Vehicle Plating, `4992 / 572.6 = 8.72` of its PointArmor 1 (its corners are 54.6 su off its
 /// centre, inside the blast's 64).
 #[test]
 fn a_blast_over_a_whole_twister_or_plated_raptor_meets_its_full_armor() {
@@ -227,7 +227,7 @@ fn a_blast_over_a_whole_twister_or_plated_raptor_meets_its_full_armor() {
     let plated = Research::at_lines(LineLevels::NONE.with(plating.line, 1));
     for (kind, research, armor, design) in [
         (ObjectKind::Twister, Research::NONE, 6240.0 / LIGHT_INFANTRY_AREA, 10.9),
-        (ObjectKind::Raptor, plated, 2.0 * 4992.0 / LIGHT_INFANTRY_AREA, 17.4),
+        (ObjectKind::Raptor, plated, 4992.0 / LIGHT_INFANTRY_AREA, 8.72),
     ] {
         let map = Map::new(16, 16);
         let units = objects([object(1, kind, Some(PlayerId(1)), at)]);

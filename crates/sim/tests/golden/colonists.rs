@@ -986,7 +986,7 @@ pub(crate) fn demolisher() -> Game {
         expect: |sim| {
             let demolisher = sim.object(ObjectId(6)).expect("the Demolisher stands");
             assert_eq!(demolisher.kind, Demolisher);
-            assert_eq!(demolisher.hp, Some(400.0), "the turret never reached it");
+            assert_eq!(demolisher.hp, Some(250.0), "the turret never reached it");
             assert!(sim.object(ObjectId(2)).is_none(), "the turret is destroyed");
         },
     }
@@ -1493,21 +1493,20 @@ pub(crate) fn carrier() -> Game {
                 // Boarding: Talons A and B Enter it, and the two produced with the rally on it fly to it: 15, 7, 6, 16.
                 // The Raptor, idle far to the east and untouched till then, comes into the Carrier's sight as the
                 // Carrier moves east; the first stream, launched at it from tick 3820, hits it 11 times on its first
-                // pass (8 of 5.25 from its front, 2 of 7 from its side and 1 of 8.75 from behind: a Talon's 8 less the
-                // Raptor's PointArmor 1, `systems/combat.md > DirectionalArmor`), 64.75 of its 130 HP, and 10 times of
-                // 7 on its next, and kills it in tick 4235 (checked below). At the Enter (tick 4500) all four board on
+                // pass (8 of 6 from its front, 2 of 8 from its side and 1 of 10 from behind: a Talon's 8 on the
+                // Raptor's PointArmor 0, `systems/combat.md > DirectionalArmor`), 74 of its 125 HP, and 7 times of 8
+                // on its next, and kills it in tick 4228 (checked below). At the Enter (tick 4500) all four board on
                 // reaching the Carrier (`factions/colonists/units/carrier.md > Carrying Talons`), each once, in the
-                // order they arrive: 6 and 15 two ticks after the order, then 7 and 16, 16 and 43 ticks on: 4518 and
-                // 4545.
+                // order they arrive: 15 in the tick of the order, 6 seven ticks on, then 7 and 16: 4527 and 4549.
                 let boarded = [
                     (2722, 15),
                     (2939, 7),
                     (3002, 6),
                     (3522, 16),
-                    (4502, 6),
-                    (4502, 15),
-                    (4518, 7),
-                    (4545, 16),
+                    (4500, 15),
+                    (4507, 6),
+                    (4527, 7),
+                    (4549, 16),
                 ];
                 assert_eq!(log.boarded, boarded);
                 // Charged one at a time, in the order they boarded (`... > Service aboard`), each 256 ticks (8 s) after
@@ -1518,14 +1517,14 @@ pub(crate) fn carrier() -> Game {
                     (first_talon + 2 * charge, 7),
                     (first_talon + 3 * charge, 6),
                     (3522 + charge, 16),
-                    (4501 + charge, 6),
+                    (4499 + charge, 15),
                 ];
                 assert_eq!(log.charged, charged);
                 // Repair aboard (`... > Service aboard`): no Talon loses HP, so nothing is repaired.
                 assert_eq!((log.hurt, log.repaired), (false, None));
                 // The launches (`... > Launch Talons`): on the Raptor, every Talon in a stream, one per
                 // `launch_interval` of 0.5 s, the Charged ones overcharged; on the Peacekeeper, the same stream in the
-                // order they boarded, 6 the only one Charged by then (4757, 256 ticks after it boarded). The
+                // order they boarded, 15 the only one Charged by then (4755, 256 ticks after it boarded). The
                 // Peacekeeper walks to the Carrier's sight in tick 4670 and into it by tick 4848, 1.8 to 7.2 su a tick
                 // in its strides, and turns off east there; Talons launched at it carry its sight, so its walk off
                 // doesn't stop the stream (the Talons' sight, 10 grid units, reaches farther than the Carrier's, 9).
@@ -1536,17 +1535,17 @@ pub(crate) fn carrier() -> Game {
                     (stream + gap, 7, true),
                     (stream + 2 * gap, 6, true),
                     (stream + 3 * gap, 16, true),
-                    (second, 6, true),
-                    (second + gap, 15, false),
+                    (second, 15, true),
+                    (second + gap, 6, false),
                     (second + 2 * gap, 7, false),
                     (second + 3 * gap, 16, false),
                 ];
                 assert_eq!(log.launched, launched);
                 assert_eq!(log.stopped, Some((vec![16], true, true)));
                 // The Raptor falls to the first stream; the Carrier dies with no Talon aboard, so none is thrown out.
-                assert!(log.died.contains(&(4235, 9)), "the Raptor: {:?}", log.died);
+                assert!(log.died.contains(&(4228, 9)), "the Raptor: {:?}", log.died);
                 assert!(sim.object(ObjectId(9)).is_none(), "the Raptor fell");
-                assert!(log.died.contains(&(6164, 14)), "the Carrier: {:?}", log.died);
+                assert!(log.died.contains(&(6115, 14)), "the Carrier: {:?}", log.died);
                 assert!(log.thrown.is_empty(), "{:?}", log.thrown);
                 assert!(log.odd.is_empty(), "{:?}", log.odd);
             });

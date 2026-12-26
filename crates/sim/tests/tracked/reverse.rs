@@ -10,7 +10,7 @@ use sc_sim::defs::MovementModel;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
 use sc_sim::{MOVEMENT_MODELS, MoveStatus, ObjectKind, SpawnAt, Vec2, math};
 
-use super::{P1, centre, done, facing, flat, move_to, reverse_to, step};
+use super::{P1, centre, done, facing, move_to, reverse_to, step};
 
 const RIG: ObjectKind = ObjectKind::ArtilleryRig;
 
@@ -241,29 +241,4 @@ fn the_drill_unit_above_ground_backs_out_of_the_dead_end_as_a_tracked_vehicle() 
     );
     let most = out.swing(faces);
     assert!(most < 90f32.to_radians(), "never round: at most {most}");
-}
-
-/// Backing up from rest onto a leg square to the way it backs, a Demolisher (`factions/colonists/units/demolisher.md`:
-/// tracked, ReverseMaxSpeed half its MaxSpeed) backs as it turns, as its corner choice has it, rather than spinning
-/// first: on the arc of that choice's speed, planned from where it stands, which it gathers speed on
-/// (`movement::turns`, `Tracked::arc`). Every move against its facing, the one turn planned, no rejoin and no new path:
-/// unplanned, its turn would take it some 13 su off its leg.
-#[test]
-fn backing_from_rest_square_to_its_way_it_drives_the_planned_arc_of_its_turn() {
-    let start = centre(10, 10);
-    let mut t = flat(20, 20)
-        .spawn(ObjectKind::Demolisher, Some(P1), SpawnAt::Point(start))
-        .start();
-    t.without_auto_targeting();
-    let goal = start + Vec2::new(0.0, -400.0);
-    reverse_to(&mut t, 1, &[1], goal);
-    let out = drive(&mut t, MovementModel::SpeedTurnRadius, 2000);
-    assert_eq!(t.status(1), MoveStatus::Arrived);
-    assert!(t.pos(1).distance(goal) < 1.0, "on the point: {}", t.pos(1));
-    out.all_one_way(true).expect("backwards all the way");
-    assert_eq!(
-        (out.turns, out.rejoins, out.repaths),
-        (1, 0, 0),
-        "turns planned, rejoins, new paths"
-    );
 }
