@@ -21,9 +21,16 @@ Uses **Carrying, Landing carrier** (systems/mechanics/carrying.md) with **Field 
 - **F: Unload All**, targeted.
 - **Landing and taking off: 16 frames (1 s) each** (as at the Airfield).
 
+## Squaring up on the Supply Tower and Supply Delivery Station
+(user, 2026-12-26) When it lands on a **Supply Tower** or a **Supply Delivery Station**, the Chopper **turns square to the grid**, so its 120 × 120 Silhouette sits inside the structure's footprint. (Landed at an angle, its corners would reach about 85 su from its centre, past the edge of a 128 × 128 station.)
+- Designer reading:
+  - it turns to the **nearest** of the four grid-aligned facings, so it turns at most 45°;
+  - it turns at its TurnRate while it comes down (at most about 0.3 s at 160° per second), within the landing.
+- **Elsewhere** (landing on open ground to load or unload units) it lands facing however it arrived, as before.
+
 ## Faction - GlobalDefenseOrganization
-## Silhouette - 60x60 space units (square)
-## SeparationRadius - 68 space units (designer placeholder, 2026-11-27; Q0181: Silhouette side + 8 su)
+## Silhouette - 120x120 space units (square) (user, 2026-12-26: larger; it sits inside a 2 × 2 Supply Delivery Station (128 × 128) with 4 su to spare on each side, and a 3 × 3 Supply Tower (192 × 192) with 36; was 60 × 60)
+## SeparationRadius - 128 space units (Silhouette side + 8 su, the rule of Q0181; was 68 for the 60 × 60 Silhouette)
 ## MaxHP - 150
 ## UnitControlCost - 2 (designer placeholder, 2026-11-27; Q0182)
 ## PointArmor - 1
