@@ -3556,3 +3556,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T22:40Z — Subterranean Transport name confirmed (user) (1130).
 - 2026-12-25T22:50Z — Tunnel Tier 2 path width 96 su (user) (1131).
 - 2026-12-25T23:10Z — Tier 2+ Tunnels: infantry enter and exit in pairs (user); vehicles alone; Tier 1 single file (1132).
+- 2026-12-25T23:20Z — Tunnel pairs general rule (user): two units abreast at Tier 2+ when widths ≤ 88 su (infantry, Bikes, mixed) (1133; extends 1132).
