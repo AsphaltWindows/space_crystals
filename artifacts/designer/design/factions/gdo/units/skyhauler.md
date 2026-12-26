@@ -7,6 +7,14 @@ GDO supply transport air unit. An unarmed hovercraft that collects supplies from
 
 **Look** (user, 2026-12-26, for the Art Director; **look only**):
 - **Lifted by a combination of rotors and thrusters.** Thin rotor blades may overhang the 120 × 120 Silhouette by up to 8 su (core/art_direction.md > Drawn Size).
+- **Cargo shown by what it carries** (user, 2026-12-26):
+  - **A Prospector or an Artillery Rig** is carried **underneath**, its **body shown** below the Skyhauler.
+  - **Everything else is inside a cargo bay**, out of sight: infantry, the Raptor, the Twister and Supplies.
+  - Designer readings:
+    - the slung vehicle is **drawn only**: it is aboard like any passenger, so it isn't targetable and collides with nothing;
+    - the Skyhauler's Silhouette stays 120 × 120;
+    - the slung vehicle faces the Skyhauler's way and turns with it;
+    - it may reach past the Silhouette as far as its own size needs (a Rig is 184 × 120; core/art_direction.md > Drawn Size).
 
 ## Cargo
 A Skyhauler carries one of the following at a time:
@@ -14,9 +22,10 @@ A Skyhauler carries one of the following at a time:
 - Supplies
 
 **Capacity** (user, 2026-12-26; replaces "4 infantry (8 with Expanded Cargo Bay) or any one vehicle", user, 2026-11-26 and 2026-12-13): each passenger takes **places equal to its UnitControlCost**, out of **4 places** (**6** with Expanded Cargo Bay). Infantry and vehicles can share a load, and several vehicles can ride together. The user wanted the Prospector carried but not the Artillery Rig; the Rig (Unit Control 6) fits only with the upgrade, and then alone.
-- Example loads (designer arithmetic, at the current Unit Control costs: infantry 1, Raptor 2, Twister 3, Prospector 3, Artillery Rig 6):
-  - **4 places**: 4 infantry; 2 Raptors; a Raptor + 2 infantry; a Twister or Prospector + 1 infantry.
-  - **6 places**: 6 infantry; 3 Raptors; 2 Twisters or Prospectors; a Twister or Prospector + a Raptor + 1 infantry; the Artillery Rig alone.
+- Example loads (designer arithmetic, at the current Unit Control costs: infantry 1, Raptor 2, Twister 3, Prospector 4, Artillery Rig 6):
+  - **4 places**: 4 infantry; 2 Raptors; a Raptor + 2 infantry; a Twister + 1 infantry; a Prospector alone.
+  - **6 places**: 6 infantry; 3 Raptors; 2 Twisters; a Twister + a Raptor + 1 infantry; a Prospector + a Raptor, or + 2 infantry; the Artillery Rig alone.
+- **At most one slung vehicle** follows from the costs (user, 2026-12-26: the Prospector raised to Unit Control 4 for it): two Prospectors (8), or a Prospector and a Rig, never fit, so only one vehicle is ever carried underneath (Look).
 - A unit whose Unit Control doesn't fit in the places left stays outside (systems/mechanics/carrying.md > Loading).
 - **Units or Supplies, never both** (user, 2026-11-26): it can't load units while carrying Supplies, nor pick up Supplies while carrying units.
 
