@@ -11,6 +11,7 @@ The Cults' long-range shoot-and-scoot ballistic missile launcher: a long, narrow
 - Silhouette **128 × 68 su**; treads 12 su wide, flush with the sides (TrackWidth 56).
 - Block-out box: travel 143.1 × 68 × 56.4; raised 152.5 × 68 × 141.7.
 - Drawn Size: lying down, only thin parts may reach past the outline, by at most 8 su. Raised, the missile is a raised barrel and exempt (1077).
+- **1153 (answers A0011):** the Silhouette stays 128 × 68 and, lying down, the whole vehicle is drawn inside it: the cab, canopy, driver, turntable, table and yoke included. Only thin parts (the missile's tail fins) may pass, by at most 8 su. The approved layout passed by up to 7.6 su at the front and 6.7 at the rear, so its layout is being refitted with the user (a shorter missile or a lower cab).
 
 ## Parts and points (contract)
 - **`hull`**: the chassis, treads, cab, canopy, driver, engine, radiators and deck stowage.
