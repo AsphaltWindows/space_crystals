@@ -7,8 +7,8 @@ Third stage of the portal upgrade line (see Portals). A portal able to transport
 ## Obtained by - upgrading a Heavy Portal in place (cannot be Warped In from a Beacon)
 
 ## Produces:
-- **Talon** (factions/colonists/units/talon.md): 175 Space Crystals, 400 frames (25 seconds) (placeholder). No Unit Prerequisite. Hotkey **Q** (designer placeholder).
-- **Carrier** (factions/colonists/units/carrier.md): 400 Space Crystals, 960 frames (60 seconds) (placeholder). Unit Prerequisite: a **Navigation Spire**. Hotkey **W**.
+- **Talon** (factions/colonists/units/talon.md): **Space Crystals + Essence + Alloys** (user, 2026-12-25; amounts to set; was 175 Space Crystals), 400 frames (25 seconds) (placeholder). No Unit Prerequisite. Hotkey **Q** (designer placeholder).
+- **Carrier** (factions/colonists/units/carrier.md): **Alloys + Flux** (user, 2026-12-25; no Space Crystals; amounts to set; was 400 Space Crystals), 960 frames (60 seconds) (placeholder). Unit Prerequisite: a **Navigation Spire**. Hotkey **W**.
 - Further air units: not yet designed.
 
 Does not produce infantry or vehicles. Large flying units additionally require a Navigation Spire (Unit Prerequisite) and are produced here (confirmed with the Carrier, 2026-12-12). A psionic air unit requiring a Psionic Amplifier may also be produced here (**pinned** for later, user, 2026-12-13). The Observer is the one air unit not produced here: as a machine it comes from the Robo Portal.

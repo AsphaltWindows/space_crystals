@@ -10,7 +10,7 @@ Second stage of the portal upgrade line (see Portals). A portal able to transpor
 - **Lancer** (factions/colonists/units/lancer.md): **175 Space Crystals, 15 seconds** (user, 2026-12-22; this list said 125, stale). No Unit Prerequisite. Hotkey **Q** (designer placeholder).
 - **Shield Battery** (factions/colonists/units/shield_battery.md): **100 Space Crystals + 100 Essence, 20 seconds** (user, 2026-12-24). Unit Prerequisite: player owns at least one Fusion Core and at least one Structural Analyzer. Hotkey **W** (designer placeholder).
 - **Warden** (factions/colonists/units/warden.md): **175 Space Crystals + 50 Alloys, 20 seconds** (user, 2026-12-23; was 175 Space Crystals, 400 frames, 25 s). Unit Prerequisite: player owns at least one Exophysics Engine. Hotkey **E** (designer placeholder).
-- **Demolisher** (factions/colonists/units/demolisher.md): 250 Space Crystals, 560 frames (35 seconds) (placeholder). Unit Prerequisite: player owns at least one Structural Analyzer. Hotkey **R** (designer placeholder).
+- **Demolisher** (factions/colonists/units/demolisher.md): **Space Crystals + Alloys** (user, 2026-12-25; amounts to set; was 250 Space Crystals), 560 frames (35 seconds) (placeholder). Unit Prerequisite: player owns at least one Structural Analyzer. Hotkey **R** (designer placeholder).
 - Further vehicles: not yet designed.
 
 Does not produce infantry. Hover vehicles require no building beyond the Heavy Portal; treaded (TrackedVehicle) vehicles require a Structural Analyzer (Unit Prerequisite).
