@@ -194,7 +194,7 @@ Shared rules for the three Colonists refineries (Alloy Furnace, Essence Refinery
 
 - **Physical logistics**: Drones carry input resources into a refinery and carry output resources out of it (see Drone > Gathering). Refineries never draw from, or deposit into, the player's resource pool directly. Since resources in the pool cannot be withdrawn, the Flux Reactor's Alloys and Essence must come straight from Alloy Furnace / Essence Refinery output.
 - **Input and output sides**: each refinery has specific sides where input is delivered and output is picked up (exact sides set per building with its Size and SymmetryType — TBD).
-- **Storage**: each refinery has a MaxInputStorage and a MaxOutputStorage (values TBD per building).
+- **Storage**: each refinery has a MaxInputStorage and a MaxOutputStorage: **100 in, 100 out** for every refinery; the **Flux Reactor holds 100 of each input** (100 Alloys and 100 Essence, in separate stores) and 100 Flux out (user, 2026-12-25). At 8 per second, a full input store lasts 12.5 s (the Flux Reactor's two full stores make 200 Flux, 25 s), and an empty output store fills in 12.5 s.
 - **Automatic conversion**: a refinery converts continuously whenever it has input and room in its output storage. **Conversion rate: 8 output per second, for every refinery** (user, 2026-12-25; option A for the Flux Reactor: 8 Flux per second from 4 Alloys + 4 Essence; the Alloy Furnace and Essence Refinery 8 Space Crystals into 8 Alloys or 8 Essence per second): about one Drone load (8) per second. **+25% with Field Catalysts** (Exophysics Engine one-off, user 2026-12-14; placeholder): 10 per second.
 - **Output full**: if output storage reaches its maximum, the refinery pauses conversion; delivered input keeps stacking up in input storage.
 - **Input full**: if input storage reaches its maximum, the refinery accepts no more input; arriving feeder Drones wait with their load and a notification is raised (see Drone > Gathering > Waiting at a Full Refinery).
@@ -210,7 +210,7 @@ Colonists refinery. Converts Space Crystals into Alloys.
 
 ### Conversion - 1 Space Crystal → 1 Alloy, at 8 per second (user, 2026-12-25)
 
-Size, SymmetryType, input/output sides, MaxHP, MaxShields, armor, SightRange, Groupable, MaxInputStorage, MaxOutputStorage, and ObjectInterfaceState: TBD (conversion rate: above). Warp In cost/time: see Warp In > Constructs List.
+Size, SymmetryType, input/output sides, MaxHP, MaxShields, armor, SightRange, Groupable, and ObjectInterfaceState: TBD (conversion rate and storage: Refining, above). Warp In cost/time: see Warp In > Constructs List.
 
 ## Essence Refinery
 
@@ -222,7 +222,7 @@ Colonists refinery. Converts Space Crystals into Essence.
 
 ### Conversion - 1 Space Crystal → 1 Essence, at 8 per second (user, 2026-12-25)
 
-Size, SymmetryType, input/output sides, MaxHP, MaxShields, armor, SightRange, Groupable, MaxInputStorage, MaxOutputStorage, and ObjectInterfaceState: TBD (conversion rate: above). Warp In cost/time: see Warp In > Constructs List.
+Size, SymmetryType, input/output sides, MaxHP, MaxShields, armor, SightRange, Groupable, and ObjectInterfaceState: TBD (conversion rate and storage: Refining, above). Warp In cost/time: see Warp In > Constructs List.
 
 ## Flux Reactor
 
@@ -237,4 +237,4 @@ Colonists high-tech refinery. Combines Alloys and Essence into Flux.
 ### Separate Inputs
 The Flux Reactor has **separate entrances and separate input storage** for Alloys and Essence (each with its own maximum), so an oversupply of one input cannot block delivery of the other. Flux is picked up from its output side.
 
-Size, SymmetryType, input/output sides, MaxHP, MaxShields, armor, SightRange, Groupable, MaxInputStorage (per input), MaxOutputStorage, and ObjectInterfaceState: TBD (conversion rate: above). Warp In cost/time: see Warp In > Constructs List.
+Size, SymmetryType, input/output sides, MaxHP, MaxShields, armor, SightRange, Groupable, and ObjectInterfaceState: TBD (conversion rate and storage, 100 per input: Refining, above). Warp In cost/time: see Warp In > Constructs List.
