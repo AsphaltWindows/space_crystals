@@ -213,6 +213,7 @@ impl Tracked {
         if !turned.cut {
             return (from, None);
         }
+        world.counters.blocked_turns += 1;
         let most = super::creep_speed(self.accel).min(self.top);
         let travel = self.travel(start);
         if let Some((reached, at)) = world.push_clear_turn(from, start, *facing, travel, most, most) {
@@ -329,6 +330,7 @@ impl Tracked {
         // Where a push clear leaves it, its tick's move starts: the push is the turn's correction, not travel.
         let mut set_off = from;
         if turned.cut {
+            world.counters.blocked_turns += 1;
             // A turn cut short is made all the same, as a wheeled unit's is, pushed clear by what its corners sweep,
             // but by no more than it moves in the tick: its speed, or from rest the un-sticking creep's, the least push
             // in any direction, back off what it is pressed against too, the way it came (its heading the way it
@@ -500,3 +502,4 @@ mod corner;
 pub(super) mod plan;
 #[cfg(test)]
 mod tests;
+pub(super) mod tight;

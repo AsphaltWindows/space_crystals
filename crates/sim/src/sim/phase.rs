@@ -212,6 +212,7 @@ impl Sim {
             self.nav_version,
             self.tick,
             &mut self.events,
+            Research::new(&self.players),
         );
         // 5d: the one movement pipeline, the single place that moves units.
         observe(Phase::Movement);

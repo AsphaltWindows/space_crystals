@@ -26,6 +26,12 @@ pub struct MoveCounters {
     pub deviations: Deviations,
     /// The turns of their paths that wheeled and tracked units tried in this step (`movement::turns`).
     pub turn_waypoints: TurnWaypoints,
+    /// The manoeuvres the tight-spot checks of tracked units' plans searched for in this step
+    /// (`movement::tracked::tight`).
+    pub tight_spots: TightSpots,
+    /// The turns of tracked units cut short by the tiles or a unit in this step, each pushed clear or stopped at
+    /// contact (`World::push_clear_turn`; `systems/units.md > UnitCollision > Collision Response (Un-sticking)`).
+    pub blocked_turns: u32,
     /// Box sweeps against the units of a layer.
     pub unit_sweeps: u32,
     /// Box-against-box tests inside those sweeps.
@@ -77,6 +83,27 @@ pub struct TurnWaypoints {
     /// Turns onto a leg that begins pressed against terrain or a structure, given the waypoints of a creep round it
     /// before those of the rest of the turn (`movement::creep`).
     pub creep: [u32; MOVEMENT_MODELS.len()],
+}
+
+/// The manoeuvre searches of one step's tight-spot checks (`movement::tracked::tight`): of corners whose arc and spin
+/// don't fit, and of turns onto a leg from rest whose spin doesn't fit.
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub struct TightSpots {
+    /// The searches made.
+    pub searched: u32,
+    /// Those that found a manoeuvre.
+    pub found: u32,
+    /// The most poses one of them tried, within `tight::NODE_BUDGET`.
+    pub most_nodes: u32,
+}
+
+impl TightSpots {
+    /// Counts a search that tried `nodes` poses, and found a manoeuvre if `found`.
+    pub(super) fn count(&mut self, found: bool, nodes: u32) {
+        self.searched += 1;
+        self.found += u32::from(found);
+        self.most_nodes = self.most_nodes.max(nodes);
+    }
 }
 
 /// The movement models in the order of [`Deviations`]: each at its index as a number.

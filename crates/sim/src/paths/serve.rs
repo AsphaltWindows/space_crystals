@@ -9,12 +9,13 @@ use glam::Vec2;
 use super::NavState;
 use super::checks::{Deviation, WayBack, chase_check, deviation_check, staggered_check};
 use super::knowledge::PathKnowledge;
+use crate::augmentation::Research;
 use crate::events::SimEvent;
 use crate::ids::{ObjectId, PlayerId};
 use crate::map::Map;
 use crate::movement::Deviations;
 use crate::mover::{MoveGoal, MoveStatus, PathState};
-use crate::nav::{self, PathFail, PathRequest};
+use crate::nav::{self, NavGrid, PathFail, PathRequest, Search};
 use crate::object::Object;
 use crate::production::ExitDoor;
 use crate::ruleset::rules;
@@ -69,6 +70,64 @@ enum Direct {
     Straight { path: Vec<Vec2>, goal: Vec2 },
 }
 
+/// `systems/units.md > SpeedTurnRadiusMovement` (Tracked pathfinding approach): at most this many corners a path
+/// search closes to a tracked unit before it stops short (a technical bound on its searches).
+const MAX_CLOSED: usize = 8;
+
+/// The path `path`, just planned on `grid` for the request `request` of unit `o`, its corners checked where `o` is a
+/// tracked unit (`movement::tight_route`; `systems/units.md > SpeedTurnRadiusMovement`, Tracked pathfinding approach):
+/// a corner closed to it has the tile it is anchored on there avoided (`NavGrid::tile_of`), as the request's own avoid
+/// tiles are, and its route is searched again, at most [`MAX_CLOSED`] times. With no route left, or none that avoids
+/// each corner closed but the start's or the goal's tile, the first path stops short of its first closed corner: it
+/// ends a Silhouette's length short of it, measured back along the path, or where it began. A corner is never the
+/// path's end: a unit is sent where it can't turn out forwards when that is where it was told to go.
+fn tight_checked(
+    o: &Object,
+    research: Research,
+    grid: &NavGrid,
+    search: &mut Search,
+    request: &PathRequest,
+    path: Vec<Vec2>,
+) -> Vec<Vec2> {
+    let Some(first) = crate::movement::tight_route(o, research, grid, &path) else {
+        return path;
+    };
+    let mut avoid = request.avoid.clone();
+    let anchor = |at: Vec2| grid.tile_of(at);
+    let (mut corner, mut ends) = (path[first], [request.start, path[path.len() - 1]].map(anchor));
+    for _ in 0..MAX_CLOSED {
+        let tile = anchor(corner);
+        if ends.contains(&tile) || avoid.contains(&tile) {
+            break;
+        }
+        avoid.push(tile);
+        let Ok(found) = nav::find_path(grid, search, request.half, request.start, request.goal, &avoid) else {
+            break;
+        };
+        match crate::movement::tight_route(o, research, grid, &found.waypoints) {
+            None => return found.waypoints,
+            Some(closed) => {
+                corner = found.waypoints[closed];
+                ends[1] = anchor(found.waypoints[found.waypoints.len() - 1]);
+            }
+        }
+    }
+    // No route left: it stops a Silhouette's length short of the closed corner, measured back along its path.
+    let mut left = o.def().silhouette().map_or(0.0, |silhouette| silhouette.max_element());
+    let mut short = path[..=first].to_vec();
+    while let [.., before, end] = short[..] {
+        let leg = end.distance(before);
+        if leg > left {
+            short.pop();
+            short.push(end + (before - end) * (left / leg));
+            break;
+        }
+        left -= leg;
+        short.pop();
+    }
+    short
+}
+
 /// Whether `count` is a multiple of `period` (`count % period == 0`; with a `period` of 0, whether `count` is 0): by a
 /// mask when `period` is a power of two, as the built-in rules' are, rather than a division for every unit.
 #[inline]
@@ -108,6 +167,7 @@ pub(crate) fn serve(
     nav_version: u32,
     tick: Tick,
     events: &mut Vec<SimEvent>,
+    research: Research,
 ) {
     let tuning_movement = &rules().tuning.movement;
     let tuning_paths = &rules().tuning.paths;
@@ -291,12 +351,23 @@ pub(crate) fn serve(
             continue;
         };
         let version = version_of(o.owner);
+        // A tracked unit's corners checked with its Silhouette, a closed one searched round.
+        let checked = served.result.map(|path| {
+            let at = requests
+                .binary_search_by_key(&served.id, |r| r.id)
+                .expect("served ids were requested");
+            let request = &requests[at];
+            match super::grids::grid_of(navs[on[at]], request.class, request.size) {
+                Some(grid) => tight_checked(o, research, grid, &mut state.search, request, path.waypoints),
+                None => path.waypoints,
+            }
+        });
         let Some(mover) = o.mover.as_mut() else {
             continue;
         };
-        match served.result {
-            Ok(path) => {
-                mover.follow(path.waypoints, planned_goal(served.id), version);
+        match checked {
+            Ok(waypoints) => {
+                mover.follow(waypoints, planned_goal(served.id), version);
                 // The path of a unit in a doorway starts outside it: the unit heads for that start first.
                 if mover.exit.is_some() {
                     mover.next = 0;

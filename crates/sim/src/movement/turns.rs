@@ -316,7 +316,8 @@ pub(super) fn begin(
     let Some(model) = model else {
         return Tried::Without;
     };
-    if next + 1 >= mover.path.len() || next < usize::from(mover.turn_end) {
+    // A stop of a manoeuvre of a tracked unit's plan: it comes to rest there and spins (`Mover::STOP`).
+    if next + 1 >= mover.path.len() || next < usize::from(mover.turn_end) || mover.stops_at(next) {
         return Tried::Without;
     }
     let counted = movement.model() as usize;

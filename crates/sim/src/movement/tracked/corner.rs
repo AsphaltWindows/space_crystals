@@ -178,6 +178,24 @@ impl Tracked {
             .map_or(f32::INFINITY, |corner_speed| self.brake_to(room, corner_speed))
     }
 
+    /// The most a unit at `pos` may go this tick to come to rest at the stop `stop` of a manoeuvre (`super::tight`),
+    /// where it passes it within `Movement::tracked_miss_su` (`movement::follow`): braking by Deceleration from it
+    /// brings it there at rest. Infinite within that, where its move this tick takes it there.
+    pub(in crate::movement) fn stop_ahead(&self, pos: Vec2, stop: Vec2) -> f32 {
+        let room = pos.distance(stop);
+        if room < rules().tuning.movement.tracked_miss_su {
+            return f32::INFINITY;
+        }
+        self.brake_to(room, 0.0)
+    }
+
+    /// Whether a unit facing `facing` on its way out of a stop of a manoeuvre (`super::tight`), its steering waypoint
+    /// `to` away, still turns onto it (the turn now, module docs): until it heads for it, it stands and spins.
+    pub(in crate::movement) fn spins_out(&self, facing: f32, to: Vec2) -> bool {
+        let turn = math::wrap_angle(math::vector_angle(to) - math::vector_angle(self.travel(facing)));
+        super::turns_now(turn, to.length())
+    }
+
     /// The corner choice from the top speed at `corner`, for the turn from the way `into` there onto the way `out` on
     /// from it (`Tracked::ahead`, `super::plan`); `None` for a turn it wouldn't slow for, whose leg on passes within
     /// `Movement::tracked_miss_su` of the way it comes.

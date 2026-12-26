@@ -55,12 +55,14 @@ pub(super) fn staggered_check(grid: &NavGrid, pos: Vec2, half: Vec2, mover: &mut
     // along the arc of a vehicle's turn but the last, from which it heads for the waypoint after them: steering across
     // the arc, its own turning would take it off the leg it cut (`Mover::turn_end`, `movement::turns`). Nor the last of
     // a turn begun from a stop backing up, on which it gathers speed (`Mover::turn_speed`): heading on from short of
-    // it, its corner choice for the rest of the turn may be faster, onto a wider circle than the arc.
+    // it, its corner choice for the rest of the turn may be faster, onto a wider circle than the arc. Nor the stops of
+    // a tracked unit's manoeuvre, where it comes to rest and spins (`Mover::STOP`): they were planned to touch nothing.
     let turn_end = usize::from(mover.turn_end) + usize::from(mover.turn_speed > 0.0);
     while rejoin.is_none_or(|point| at < point)
         && at + 1 < mover.path.len()
         && at >= usize::from(mover.detour_end)
         && at + 1 >= turn_end
+        && !mover.stops_at(at)
         && at - next < MAX_WAYPOINTS_PER_CHECK
         && sees(pos, mover.path[at + 1])
         && nav::segment_avoids(pos, mover.path[at + 1], &mover.avoid_tiles)

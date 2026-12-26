@@ -4,19 +4,9 @@
 //! Rugged tiles are impassable for it).
 
 use sc_sim::testing::ScenarioBuilder;
-use sc_sim::{MoveStatus, SpawnAt, TilePos, Vec2};
+use sc_sim::{MoveStatus, SpawnAt, Vec2};
 
-use super::{HAND, P1, TOP, about, centre, done, gap_to_walls, move_to, step, turns};
-
-/// The tiles of an ASCII map that are `M` (a mountain), or off it.
-fn mountains(map: &str) -> impl Fn(TilePos) -> bool + '_ {
-    let rows: Vec<&[u8]> = map.lines().map(str::as_bytes).collect();
-    move |tile: TilePos| {
-        let row = usize::try_from(tile.y).ok().and_then(|y| rows.get(y));
-        row.and_then(|row| usize::try_from(tile.x).ok().and_then(|x| row.get(x)))
-            .is_none_or(|&c| c == b'M')
-    }
-}
+use super::{HAND, P1, TOP, about, centre, done, gap_to_walls, mountains, move_to, step, turns};
 
 /// At full speed into a 90° bend of a corridor three tiles wide, it slows for it and never touches the walls. Up a
 /// corridor three tiles (192 su) wide at full speed, it brakes before the bend to the speed of its corner choice, turns

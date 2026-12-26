@@ -261,14 +261,10 @@ fn ground_vehicles_scrape_round_a_structures_corner() {
 }
 
 /// The same sweep for the Bastion, whose Silhouette (the design's, longer than the Hand of Heaven's) wedges between the
-/// Grease Pit's corner and its own turn. In the fourth case, 45° from the normal and its lowest point 6 su west of the
-/// corner, its first tick's spin to the left puts its left side, within half a su of its front left corner, on
-/// the Pit's corner. A 32nd of its spin, the finest part `World::push_clear_turn` tries, swings that side some 0.32 su
-/// into the corner, more than the push of one tick's acceleration at rest (0.21 su) clears: no part of the spin is
-/// freed, and it stands, 96 ticks without moving.
+/// Grease Pit's corner and its own turn. From 20° at most 2 of its turns are cut short; from 45° and 70° the Pit's
+/// corner cuts short up to 10 and 110 of them, and the push of each (`World::push_clear_turn`, the safety net) frees
+/// it: it gets round and arrives in each case, within 330 ticks.
 #[test]
-#[ignore = "the Bastion's spin at rest, its left side on a structure's corner: a 32nd of it swings that side 0.32 su \
-            into the corner, more than its push of 0.21 su at rest clears, and no part of it is freed"]
 fn the_bastion_scrapes_round_a_structures_corner() {
     outside_corners(true, &[BASTION]);
 }

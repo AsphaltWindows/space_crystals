@@ -391,7 +391,8 @@ pub struct Mover {
     /// passes it, the lowest of its own corner's speed and what braking by Deceleration from there brings down to each
     /// corner after it; its top speed where nothing slows it. Built from the waypoint it heads for on, with the path
     /// and in step with each turn spliced into it; emptied with every other new path, detour, rejoin or repath, and
-    /// built again in its next step. Empty for every other model. Left out of files and of the hash while empty
+    /// built again in its next step. A waypoint of a manoeuvre the tight-spot check planned has [`Mover::STOP`]
+    /// (`movement::tracked::tight`). Empty for every other model. Left out of files and of the hash while empty
     /// (`mover/hash.rs`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub plan: Vec<f32>,
@@ -600,6 +601,16 @@ impl Default for Mover {
 }
 
 impl Mover {
+    /// The cap in [`Mover::plan`] of a waypoint of a manoeuvre a tracked unit's tight-spot check planned
+    /// (`movement::tracked::tight`): it comes to rest there, as for a cap of 0, and turns in place onto the next; it
+    /// begins no arc there, and the staggered check steers across none of them (`paths::checks`).
+    pub const STOP: f32 = -1.0;
+
+    /// Whether the waypoint `path[index]` is a stop of a manoeuvre ([`Mover::STOP`]).
+    pub fn stops_at(&self, index: usize) -> bool {
+        self.plan.get(index).is_some_and(|&cap| cap == Self::STOP)
+    }
+
     /// A behaviour sends the unit to `goal` (a new leg, `docs/movement.md > 5.6`): it wants a path from tick `tick`
     /// on and stands still until it has one. `group` is the order group, for a shared path field.
     pub fn go_to(&mut self, goal: MoveGoal, group: Option<PathGroup>, tick: Tick) {

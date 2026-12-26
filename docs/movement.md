@@ -70,9 +70,9 @@
   `movement/collide/turn.rs` (`World::push_clear`), `movement/collide/contact.rs` (`ContactStep::Graze`),
   `movement/yielding.rs`, `orders/run.rs` and `sim/gate/orders.rs` (`OrderKind::Reverse`).
 - **Tracked vehicles spin in place and slow for corners** (`systems/units.md > SpeedTurnRadiusMovement`): 6.12 is
-  SpeedTurnRadiusMovement, the tread law, the corner choice, what a tracked unit does at rest, its Reverse order and
-  its yielding, with the invariant S1 (8). The code is
-  `crates/sim/src/movement/tracked.rs`, `movement/tracked/corner.rs`, `movement/follow.rs`,
+  SpeedTurnRadiusMovement, the tread law, the corner choice, its tight spots, what a tracked unit does at rest, its
+  Reverse order and its yielding, with the invariant S1 (8). The code is
+  `crates/sim/src/movement/tracked.rs`, `movement/tracked/corner.rs`, `movement/tracked/tight.rs`, `movement/follow.rs`,
   `movement/collide/contact.rs` (a turned Silhouette's contact step), `movement.rs` (`turn_rate`) and
   `defs/units/movement_attrs.rs` (`MovementAttrs::spin_rate`, `reverse_speed`).
 - **Crushers drive through enemy Light Infantry and kill it** (`systems/units.md > UnitCollision > Crushing`): 6.13 is
@@ -319,6 +319,12 @@ remains and always finishes, so every request is served within bounded time. Uni
   The waypoints are exactly those of `smooth`.
 - The budget counts expansions, never time, so it is deterministic: a job
   starts while budget remains and always finishes, and a field is one job.
+- **A tracked unit's path has its corners checked** with its Silhouette as it is served (6.12, tight spots;
+  `paths::serve`, `movement::tight_route`). A corner no manoeuvre gets it round is closed to it: the tile its path is
+  anchored on there (`NavGrid::tile_of`) is avoided, as the request's own avoid tiles are, and the route is searched
+  again, up to 8 corners closed (`MAX_CLOSED`, a technical bound), outside the budget. With no route left it stops
+  short: its first path ends a Silhouette's length short of the first corner closed, measured back along it. The
+  path's end is no corner: a unit is sent where it can't turn out forwards when that is where it was told to go.
 - **Limit**: a member whose goal the anchor can't see plans alone, within the budget. A group ordered into
   cluttered ground, where the anchor sees few of the goals, is therefore pathed over several ticks, not in the
   tick of the order (the last case `nav_perf` prints: 4 of 200 served in the first tick on its bad-case map).
@@ -1279,11 +1285,32 @@ direction → velocity and facing"` step; the probe, yielding requests and the s
     tick), back off what it is pressed against too, turning as its cut spin does, by about that over its reach (its
     Silhouette's half diagonal) in a tick, up to where the rest of its spin is clear or its corner choice drives off
     on an arc.
-  - **A right-angled bend of a corridor two tiles wide** is taken at about 126 su/s on its arc, not by a stop and spin
+  - **A right-angled bend of a corridor three tiles wide** is taken at about 126 su/s on its arc, not by a stop and spin
     (`tests/tracked/corners.rs`): the soonest speed's arc fits there, and it never touches a wall. A stop and
     spin is the choice only where no arc fits, or from rest. Rugged terrain is impassable to it (`NavClass::Ground`):
     its path goes
     round.
+- **Tight spots** (the design's Tracked pathfinding approach; `movement/tracked/tight.rs`): as its speed plan is built,
+  each corner from the one it heads for on is checked with its Silhouette, from the way its path comes to it.
+  - **The spin**: where the corner choice is a stop and spin, its Silhouette turned at every 16th of π of the spin
+    is clear of the grid's blocked tiles, at the corner and a step short of it, as it comes to rest anywhere between
+    where it passes the corner; where it fits at the corner alone it stops there (`Mover::STOP`).
+  - **The manoeuvre**: where neither fits, a best-first search over where it stands at rest and the way it faces,
+    from a Silhouette's length short of the corner (or the leg's start): spins of up to 3 sixteenths of π either way,
+    each part clear, then drives straight on of 8, 16 or 32 su, never backwards, to a pose from which the rest of the
+    turn fits and the way to the next waypoint is clear. At most 1200 poses a search (`MANOEUVRE_NODE_BUDGET`); a
+    corridor two tiles wide with three right-angled bends costs the Hand of Heaven 359, 704 and 399
+    (`tight/tests.rs`). Its waypoints, where it stops and spins, replace the corner, each a stop of the plan
+    (`Mover::STOP`): it brakes to rest at each within `Movement::tracked_miss_su` (`Tracked::stop_ahead`), begins no
+    arc there and stands until it heads for the next (`Tracked::spins_out`), and the staggered check steers across
+    none. A Hand of Heaven at an L-bend two tiles wide, where neither its arc nor its spin fits, gets round with no
+    turn cut short (`tests/tracked/tight.rs`). So too a turn onto a leg from rest whose spin doesn't fit: a manoeuvre
+    from where it stands.
+  - **Closed**: no manoeuvre. The corner is closed to it where its path is served (5.5) and the route searched
+    again: the Artillery Rig sent through a bend of a corridor two tiles wide takes the longer way round and never
+    enters the corridor; with no other way it stops short, and sent into the bend itself it drives in
+    (`tests/tracked/tight.rs`). `MoveCounters::tight_spots` and `blocked_turns` count the searches and the turns cut
+    short.
 - **At rest** (as in the design, blocked units do not stand frozen):
   - **A glance** off a unit, the rules' step along the face of one it met that doesn't move away, is taken as it is
     where the unit would spin to head along it: its facing kept and no speed carried, as its contact step is. A glance

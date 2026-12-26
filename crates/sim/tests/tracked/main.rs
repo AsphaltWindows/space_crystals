@@ -29,6 +29,7 @@ mod numbers;
 pub(crate) mod reverse;
 mod spin;
 mod standing;
+mod tight;
 
 use sc_sim::shape::Shape;
 use sc_sim::testing::{ScenarioBuilder, TestSim};
@@ -95,6 +96,16 @@ fn step(t: &mut TestSim, id: u32) -> (Vec2, f32) {
 /// Whether unit `id` has no move under way, once the first tick (which gives the tests' orders) has run.
 fn done(t: &TestSim, id: u32) -> bool {
     t.sim().tick() > 0 && !matches!(t.status(id), MoveStatus::Moving)
+}
+
+/// The tiles of an ASCII map that are `M` (a mountain), or off it.
+fn mountains(map: &str) -> impl Fn(TilePos) -> bool + '_ {
+    let rows: Vec<&[u8]> = map.lines().map(str::as_bytes).collect();
+    move |tile: TilePos| {
+        let row = usize::try_from(tile.y).ok().and_then(|y| rows.get(y));
+        row.and_then(|row| usize::try_from(tile.x).ok().and_then(|x| row.get(x)))
+            .is_none_or(|&c| c == b'M')
+    }
 }
 
 /// The least gap between unit `id`'s Silhouette, as it lies, and the tiles of the map that `solid` names: how near it

@@ -279,12 +279,15 @@ fn follow(
         let last_index = mover.path.len().saturating_sub(1);
         // It passes a waypoint within its step; one along the arc of a turn within two: heading straight for it from
         // nearer, it would turn by less than its tick's turn and fall behind the arc, onto a wider circle. On a turn
-        // begun from a stop backing up, its step there is the speed it gathers (`Mover::turn_speed`).
+        // begun from a stop backing up, its step there is the speed it gathers (`Mover::turn_speed`). A stop of a
+        // manoeuvre within `Movement::tracked_miss_su`: it spins there, where its plan has it spin (`Mover::STOP`).
         let arc_step = if mover.turn_speed > 0.0 { mover.turn_speed } else { step };
         while usize::from(mover.next) < last_index
             && pos.distance(mover.path[usize::from(mover.next)])
                 <= if mover.next < mover.turn_end {
                     2.0 * arc_step
+                } else if mover.stops_at(usize::from(mover.next)) {
+                    crate::ruleset::rules().tuning.movement.tracked_miss_su
                 } else {
                     step
                 }
@@ -432,10 +435,17 @@ fn follow(
     // which it passes.
     // Its speed plan, built with its path (`Tracked::plan`), and no faster than that lets it go for the corners after
     // its steering waypoint (`Tracked::planned`).
+    // Out of a stop of a manoeuvre its plan has (`Mover::STOP`) it stands until it heads for its steering waypoint: it
+    // spins there at rest, where its plan has it spin (`Tracked::spins_out`).
     let planned = match model {
         Some(Model::Tracked(tracked)) => {
-            tracked.plan(world, mover);
-            tracked.planned(*pos, mover, step)
+            tracked.plan(world, *pos, *facing, mover);
+            let next = usize::from(mover.next);
+            if next > 0 && mover.stops_at(next - 1) && tracked.spins_out(*facing, target - *pos) {
+                0.0
+            } else {
+                tracked.planned(*pos, mover, step)
+            }
         }
         _ => f32::INFINITY,
     };
@@ -444,6 +454,8 @@ fn follow(
             let after = mover.path[usize::from(mover.turn_end)];
             tracked.keeps(world, *pos, *facing, mover.momentum, after, mover.turn_speed)
         }
+        // At a stop of a manoeuvre its plan has (`Mover::STOP`) it comes to rest, whatever the corner choice there.
+        Some(Model::Tracked(tracked)) if mover.stops_at(usize::from(mover.next)) => tracked.stop_ahead(*pos, target),
         Some(Model::Tracked(tracked)) if usize::from(mover.next) < last_index => {
             let beyond = mover.path[usize::from(mover.next) + 1];
             tracked.ahead(world, *pos, target, beyond, step)

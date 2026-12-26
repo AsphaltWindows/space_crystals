@@ -93,10 +93,12 @@ use follow::step_unit_on;
 use glider::Glider;
 use model::Model;
 pub(crate) use scratch::{Chased, Scratch, Turns};
-pub use scratch::{Deviations, MOVEMENT_MODELS, MoveCounters, TurnWaypoints};
+pub use scratch::{Deviations, MOVEMENT_MODELS, MoveCounters, TightSpots, TurnWaypoints};
 use scratch::{body_of, layer_of, obstacle_layer, oriented_of, unit_of};
 #[cfg(test)]
 use space::Body;
+pub use tracked::tight::NODE_BUDGET as MANOEUVRE_NODE_BUDGET;
+pub(crate) use tracked::tight::tight_route;
 pub(crate) use yielding::clear_spot;
 
 /// The most a unit turns in one tick, radians: its TurnRate (`systems/combat.md >

@@ -13,25 +13,99 @@
 //! is driven as the corner ahead alone drives it. On a leg of the Reverse order the plan is built at its reverse
 //! speeds, as its corner choice backing up is (`docs/movement.md > 6.12`). Deterministic: the corner choice's own
 //! tests, `+ − × ÷` and the leg lengths' `sqrt`.
+//!
+//! **Tight spots** first (`super::tight`), when it is built in full: the manoeuvres of the corners from the one it
+//! heads for on whose arc and spin don't fit, and of its turn onto its leg from rest whose spin doesn't fit, go into
+//! its path in place of their corners, before it plans the turn onto that leg. Their waypoints are stops
+//! (`Mover::STOP`): it brakes to rest at each, as for a cap of 0.
 
 use glam::Vec2;
 
 use super::Tracked;
+use super::tight;
+use crate::math;
 use crate::movement::collide::World;
 use crate::movement::model::Model;
+use crate::movement::turns::STRAIGHT_RAD;
 use crate::mover::Mover;
 
+/// A cap of the plan as a speed: a stop's is 0 (`Mover::STOP`).
+fn speed(cap: f32) -> f32 {
+    cap.max(0.0)
+}
+
 impl Tracked {
-    /// Builds `mover`'s plan in full (module docs) where it isn't in step with its path: from the waypoint it heads
+    /// Builds `mover`'s plan in full (module docs) where it isn't in step with its path, for the unit at `pos` and
+    /// facing `facing`: the manoeuvres of its tight spots spliced in first, then the caps from the waypoint it heads
     /// for on, its top speed for those it has passed.
-    pub(in crate::movement) fn plan(&self, world: &World, mover: &mut Mover) {
-        let len = mover.path.len();
-        if mover.plan.len() == len {
+    pub(in crate::movement) fn plan(&self, world: &mut World, pos: Vec2, facing: f32, mover: &mut Mover) {
+        if mover.plan.len() == mover.path.len() {
             return;
         }
+        let stops = self.tight_spots_of(world, pos, facing, mover);
+        let len = mover.path.len();
         mover.plan.clear();
         mover.plan.resize(len, self.top);
+        for at in stops {
+            mover.plan[at] = Mover::STOP;
+        }
         self.build(world, mover, usize::from(mover.next), len);
+    }
+
+    /// The tight spots of `mover`'s path (module docs) for the unit at `pos` and facing `facing`: the manoeuvres of
+    /// its corners from the first after a turn under way on (`Tracked::tight_spots`), and at rest at the start of its
+    /// leg out of no doorway, with no turn under way, that of its turn onto the leg, from where it stands, where its
+    /// spin doesn't fit. Splices them into the path and returns the indices of their waypoints. A corner closed here
+    /// stays as it is: the path was planned before the unit drove it (`paths::serve`).
+    fn tight_spots_of(&self, world: &mut World, pos: Vec2, facing: f32, mover: &mut Mover) -> Vec<usize> {
+        let next = usize::from(mover.next).max(usize::from(mover.turn_end));
+        let Some(&target) = mover.path.get(next) else {
+            return Vec::new();
+        };
+        let leg = next == usize::from(mover.next);
+        let onto = math::wrap_angle(math::vector_angle(target - pos) - facing);
+        let mut onto_leg = Vec::new();
+        if leg
+            && pos == mover.leg_start
+            && mover.momentum == Vec2::ZERO
+            && world.door.is_none()
+            && !self.reverses
+            && target != pos
+            && onto.abs() > STRAIGHT_RAD
+            && !self.spin_fits(world, pos, facing, onto)
+        {
+            let searched = self.manoeuvre(world, pos, facing, target);
+            world
+                .counters
+                .tight_spots
+                .count(searched.waypoints.is_some(), searched.nodes);
+            // Its first stop may be where it stands: its waypoints are those after it.
+            onto_leg = searched.waypoints.unwrap_or_default();
+            onto_leg.retain(|&at| at != pos);
+        }
+        // Each corner from the way its path comes to it, wherever on that way the unit is: a plan built again on the
+        // way checks its corners as they were checked.
+        let from = match onto_leg.last() {
+            Some(&last) => last,
+            None if next == 0 => pos,
+            None => mover.path[next - 1],
+        };
+        let spots = self.tight_spots(world, &mover.path, next, from);
+        for &(found, nodes) in &spots.searches {
+            world.counters.tight_spots.count(found, nodes);
+        }
+        let mut stops = tight::splice(mover, spots.manoeuvres);
+        let given = onto_leg.len();
+        if given > 0 {
+            mover.path.splice(next..next, onto_leg);
+            if usize::from(mover.detour_end) > next {
+                mover.detour_end += given as u16;
+            }
+            stops = (next..next + given)
+                .chain(stops.into_iter().map(|at| at + given))
+                .collect();
+        }
+        stops
     }
 
     /// Builds the caps of `mover`'s waypoints `from..upto`, backwards from the cap of the waypoint `upto` (module
@@ -41,9 +115,12 @@ impl Tracked {
         let turn_end = usize::from(mover.turn_end);
         for k in (from..upto).rev() {
             let after = match mover.plan.get(k + 1) {
-                Some(&cap) if cap < self.top => self.brake_to(mover.path[k].distance(mover.path[k + 1]), cap),
+                Some(&cap) if cap < self.top => self.brake_to(mover.path[k].distance(mover.path[k + 1]), speed(cap)),
                 _ => self.top,
             };
+            if mover.plan[k] == Mover::STOP {
+                continue;
+            }
             let own = if k == 0 || k >= last || k < turn_end {
                 self.top
             } else {
@@ -62,7 +139,7 @@ impl Tracked {
         let next = usize::from(mover.next);
         match (mover.plan.get(next + 1), mover.path.get(next), mover.path.get(next + 1)) {
             (Some(&cap), Some(&at), Some(&after)) if cap < self.top => {
-                self.brake_to(pos.distance(at) + at.distance(after) - step, cap)
+                self.brake_to(pos.distance(at) + at.distance(after) - step, speed(cap))
             }
             _ => f32::INFINITY,
         }
