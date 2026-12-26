@@ -3554,3 +3554,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T22:20Z — Demolisher cost 100 SC + 150 Alloys, 25 s (user) (1128). Demolisher and treaded pass done.
 - 2026-12-25T22:30Z — HoH build time 30 → 10 s (user) (1129).
 - 2026-12-25T22:40Z — Subterranean Transport name confirmed (user) (1130).
+- 2026-12-25T22:50Z — Tunnel Tier 2 path width 96 su (user) (1131).
