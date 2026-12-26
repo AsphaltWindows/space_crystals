@@ -27,8 +27,8 @@ When a unit (Drone, Observer or Transporter) finishes production and spawns, if 
 
 ## Produces:
 - Drone: 50 Space Crystals, 160 frames (10 seconds)
-- Observer: **Space Crystals + Essence** (user, 2026-12-25; amounts to set; was 75 Space Crystals), 320 frames (20 seconds) (placeholder). Unit Prerequisite: player owns at least one Relay Array.
-- Transporter (factions/colonists/units/transporter.md): **Space Crystals + Essence** (user, 2026-12-25; amounts to set; was 125 Space Crystals), 400 frames (25 seconds) (placeholder). Unit Prerequisite: player owns at least one Relay Array and at least one Fusion Core (user, 2026-12-25).
+- Observer: **50 Space Crystals + 25 Essence** (user, 2026-12-25; provisional; was 75 Space Crystals), 320 frames (20 seconds) (placeholder). Unit Prerequisite: player owns at least one Relay Array.
+- Transporter (factions/colonists/units/transporter.md): **75 Space Crystals + 50 Essence** (user, 2026-12-25; provisional; was 125 Space Crystals), 400 frames (25 seconds) (placeholder). Unit Prerequisite: player owns at least one Relay Array and at least one Fusion Core (user, 2026-12-25).
 
 ## Robo Portal ObjectInterfaceState
 (user, 2026-11-24) Standard production panel, same conventions as GDO's Barracks:

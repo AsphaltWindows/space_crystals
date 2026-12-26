@@ -74,5 +74,5 @@ Uses **Carrying Units, Hangar carrier** (systems/mechanics/carrying.md > Hangar 
 - **Charging**: **8 s (128 frames)** per Talon; **5 s (80 frames)** with **Charge Accelerators** (Navigation Spire one-off, user 2026-12-14). Overcharge: the Shield Battery's values (+30 MaxShields and Shields, 25 s: user, 2026-12-24; were +50, 20 s).
 - **Launch Talons**: one Talon every **8 frames (0.5 s)**; a full Carrier empties in 3 s.
 - **Aura**: radius **6 grid units**; **+2 Shields per second**.
-- Cost: Star Portal, **Alloys + Flux** (user, 2026-12-25: no Space Crystals; amounts to set; was 400 Space Crystals), 960 frames (60 s); hotkey **W** at the Star Portal (greyed "Requires a Navigation Spire" until one stands).
+- Cost: Star Portal, **250 Alloys + 150 Flux** (types: user, 2026-12-25, no Space Crystals; amounts: designer's proposal, accepted by the user, 2026-12-25; provisional; was 400 Space Crystals), 960 frames (60 s); hotkey **W** at the Star Portal (greyed "Requires a Navigation Spire" until one stands).
 - ObjectInterfaceState: BasicCombatUnitInterfaceState **without attack commands** (Q Move, E Hold Position, S Patrol, X Stop), plus **F: Launch Talons** (then left-click; right-click or Escape cancels the targeting). Right-click: Move (Follow on a unit).

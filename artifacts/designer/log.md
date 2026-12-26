@@ -3550,3 +3550,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T21:40Z — Colonists building costs (1124): Egress/Robo/Bio settled 75/250/150; portal upgrades Heavy 100 Alloys, Star 100 Essence (user); rest provisional (designer proposal accepted): refineries 100/100/150 SC; tech 100+50 (Relay 75+50); Nav Spire 100+50A+50F; Psionic Amp 100+50E+75F.
 - 2026-12-25T21:50Z — Bio Portal 150 → 100 SC (user: its Beacon takes a 50 SC Drone) (1125).
 - 2026-12-25T22:00Z — Colonists unit resource types (user) (1126): Observer/Transporter +Essence, Demolisher +Alloys, Talon +Essence+Alloys, Psion Essence+Flux (no SC), Carrier Alloys+Flux (no SC); amounts next.
+- 2026-12-25T22:10Z — Colonists unit cost amounts (designer proposal accepted, provisional) (1127): Observer 50+25E, Transporter 75+50E, Demolisher 175+75A, Talon 100+50E+25A, Psion 50E+150F, Carrier 250A+150F.
