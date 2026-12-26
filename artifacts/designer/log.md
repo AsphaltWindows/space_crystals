@@ -3553,3 +3553,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-25T22:10Z — Colonists unit cost amounts (designer proposal accepted, provisional) (1127): Observer 50+25E, Transporter 75+50E, Demolisher 175+75A, Talon 100+50E+25A, Psion 50E+150F, Carrier 250A+150F.
 - 2026-12-25T22:20Z — Demolisher cost 100 SC + 150 Alloys, 25 s (user) (1128). Demolisher and treaded pass done.
 - 2026-12-25T22:30Z — HoH build time 30 → 10 s (user) (1129).
+- 2026-12-25T22:40Z — Subterranean Transport name confirmed (user) (1130).

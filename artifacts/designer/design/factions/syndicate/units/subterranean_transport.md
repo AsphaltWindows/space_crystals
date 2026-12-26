@@ -1,5 +1,5 @@
 # Subterranean Transport
-(user, 2026-11-25; name tentative, the user picks) Syndicate **infantry transport** that travels **underground**. It carries **infantry only**.
+(user, 2026-11-25; **name confirmed** by the user, 2026-12-25: "Subterranean Transport is a fine name") Syndicate **infantry transport** that travels **underground**. It carries **infantry only**.
 
 **Lore** (user, 2026-12-25; lore, not its gameplay use): **one of the most advanced technologies available to the Syndicate**. It serves as the **leadership's getaway vehicle** when a **retreat from the established tunnel system** is necessary, and as a way to **travel stealthily to new territories** to develop a **new tunnel network**.
 
