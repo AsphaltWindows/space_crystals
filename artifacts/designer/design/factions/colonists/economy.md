@@ -60,7 +60,7 @@ Beacons may be placed adjacent to or near other Beacons — there is no minimum 
 
 ## Beacon
 
-The Colonists' foundational structure, created when a Drone deploys into it (see Beacon Deployment above). Provides Beacon Capacity. Every other Colonists building is warped in onto an established Beacon.
+The Colonists' foundational structure, created when a Drone deploys into it (see Beacon Deployment above). Provides Beacon Capacity. Every other Colonists building is warped in onto an established Beacon. **Look** (user, 2026-12-25): the Beacon is the Drone **unfolded**: the octahedral Drone unfolds and deploys into it (factions/colonists/units/drone.md > Look).
 
 ### Entity Type - Structure Type
 ### Faction - Colonists

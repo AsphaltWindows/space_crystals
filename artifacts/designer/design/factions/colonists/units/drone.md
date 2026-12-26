@@ -9,6 +9,8 @@ The Colonists' worker unit. Gathers Space Crystals and deploys into Beacons (see
 **Look** (user, 2026-12-25, for the Art Director; **look only**):
 - **Octahedral**: its body is an octahedron (designer reading: two square pyramids joined at their bases). From above it fits its 36 × 36 square Silhouette.
 - It is a hover vehicle (UnitBase below), so it floats above the ground (designer reading).
+- **Electrodes** attached to its **octahedral base**, used to **mine crystals and carry the various resources** (user, 2026-12-25).
+- **It unfolds and deploys into a Beacon** (user, 2026-12-25): the Beacon is the unfolded Drone (Beacon Deployment, factions/colonists/economy.md).
 
 ## Entity Type - Unit
 ## Faction - Colonists

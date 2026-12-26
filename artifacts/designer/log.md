@@ -3563,3 +3563,4 @@ Batch-1 numbers pass essentially complete: ranges (lowered by one), projectile s
 - 2026-12-26T00:15Z — Refinery storage 100 in / 100 out; Flux Reactor 100 per input (user) (1137).
 - 2026-12-26T00:20Z — Plasma Turret and Skysling Space Crystals only (user) (1138).
 - 2026-12-26T00:30Z — Drone lore (primary automated economic unit for establishing crystal bases) and look (octahedral) (user) (1139).
+- 2026-12-26T00:40Z — Drone: electrodes on octahedral base (mine and carry); unfolds into the Beacon (user) (1140).
