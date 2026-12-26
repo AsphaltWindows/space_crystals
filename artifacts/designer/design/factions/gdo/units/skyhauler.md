@@ -1,5 +1,5 @@
-# Pelican
-(named by the user, 2026-12-26; was the **Supply Chopper**; "Pelican Skyhauler" was considered)
+# Skyhauler
+(named by the user, 2026-12-26: "Skyhauler" ("let's start with just Skyhauler"); briefly "Pelican", and "Pelican Skyhauler" was considered; was the **Supply Chopper**)
 
 GDO supply transport air unit. An unarmed hovercraft that collects supplies from Supply Delivery Stations and delivers them to Supply Towers. Automatically picks up all available supplies when landing on a Supply Delivery Station.
 
@@ -9,7 +9,7 @@ GDO supply transport air unit. An unarmed hovercraft that collects supplies from
 - **Lifted by a combination of rotors and thrusters.** Thin rotor blades may overhang the 120 × 120 Silhouette by up to 8 su (core/art_direction.md > Drawn Size).
 
 ## Cargo
-A Pelican carries one of the following at a time:
+A Skyhauler carries one of the following at a time:
 - **Units**: any mix of infantry and vehicles up to **4 Unit Control** (**6** with **Expanded Cargo Bay**: factions/gdo/structures/propulsion_labs.md)
 - Supplies
 
@@ -24,12 +24,12 @@ A Pelican carries one of the following at a time:
 (user, 2026-11-26: "it lands to load and unload and loads and unloads instantly like the Subterranean Transport")
 Uses **Carrying, Landing carrier** (systems/mechanics/carrying.md) with **Field landing** (systems/mechanics/aircraft_landing.md), with:
 - **Capacity**: as above (4 Unit Control, 6 with Expanded Cargo Bay, in any mix of infantry and vehicles; not while carrying Supplies).
-- **Inputs**: **Enter** (right-click the Pelican with own infantry or a vehicle selected) and **Load** (with the Pelican selected, right-click an own infantry unit or vehicle).
+- **Inputs**: **Enter** (right-click the Skyhauler with own infantry or a vehicle selected) and **Load** (with the Skyhauler selected, right-click an own infantry unit or vehicle).
 - **F: Unload All**, targeted.
 - **Landing and taking off: 16 frames (1 s) each** (as at the Airfield).
 
 ## Squaring up on the Supply Tower and Supply Delivery Station
-(user, 2026-12-26) When it lands on a **Supply Tower** or a **Supply Delivery Station**, the Pelican **turns square to the grid**, so its 120 × 120 Silhouette sits inside the structure's footprint. (Landed at an angle, its corners would reach about 85 su from its centre, past the edge of a 128 × 128 station.)
+(user, 2026-12-26) When it lands on a **Supply Tower** or a **Supply Delivery Station**, the Skyhauler **turns square to the grid**, so its 120 × 120 Silhouette sits inside the structure's footprint. (Landed at an angle, its corners would reach about 85 su from its centre, past the edge of a 128 × 128 station.)
 - Designer reading:
   - it turns to the **nearest** of the four grid-aligned facings, so it turns at most 45°;
   - it turns at its TurnRate while it comes down (at most about 0.3 s at 160° per second), within the landing.
@@ -39,7 +39,7 @@ Uses **Carrying, Landing carrier** (systems/mechanics/carrying.md) with **Field 
 ## Silhouette - 120x120 space units (square) (user, 2026-12-26: larger; it sits inside a 2 × 2 Supply Delivery Station (128 × 128) with 4 su to spare on each side, and a 3 × 3 Supply Tower (192 × 192) with 36; was 60 × 60)
 ## SeparationRadius - 128 space units (Silhouette side + 8 su, the rule of Q0181; was 68 for the 60 × 60 Silhouette)
 ## MaxHP - 175 (user, 2026-12-26; was 150)
-## UnitControlCost - 2 (user, 2026-12-26: kept; was a designer placeholder, 2026-11-27, Q0182). The free Pelican that comes with a Supply Tower counts too, even past the cap (factions/gdo/economy.md > SupplyTower > On Placement).
+## UnitControlCost - 2 (user, 2026-12-26: kept; was a designer placeholder, 2026-11-27, Q0182). The free Skyhauler that comes with a Supply Tower counts too, even past the cap (factions/gdo/economy.md > SupplyTower > On Placement).
 ## PointArmor - 1 (user, 2026-12-26: kept)
 ## FullArmor - 25.15 (by the area rule: 1 × 120 × 120 ÷ 572.56, designer arithmetic; was written 1)
 ## Upgrades per level - +1 PointArmor (FullArmor recalculated by the area rule; was written +1 / +1) (Reinforced Airframes) (designer placeholders, 2026-12-13)
@@ -62,23 +62,23 @@ Uses **Carrying, Landing carrier** (systems/mechanics/carrying.md) with **Field 
   - In play: about 90% of top speed in about 1.4 s; it drifts longer than the Colonists' machines (drag 2.4).
 - TurnRate: **160° per second** (was 10°/frame at 16 fps; unchanged in play).
 
-## PelicanInstanceState:
+## SkyhaulerInstanceState:
 - CarriedSupplies: number (supplies currently being transported)
-- AttachedTower: ObjectInstance | None (the Supply Tower this Pelican is attached to)
+- AttachedTower: ObjectInstance | None (the Supply Tower this Skyhauler is attached to)
 
 ## Supply Pickup:
-- When a Pelican lands on a Supply Delivery Station, it automatically picks up all CurrentSupplies from the station.
+- When a Skyhauler lands on a Supply Delivery Station, it automatically picks up all CurrentSupplies from the station.
 
-## ObjectInterfaceState[Pelican]:
+## ObjectInterfaceState[Skyhauler]:
 
 DefaultState commands:
 
 Right-click resolution:
 - Right-click Ground: issues Move command to that location
-- Right-click own infantry unit or vehicle: issues **Load** (Unit Transport). Only if the Pelican is not carrying Supplies and has room.
-- Right-click SupplyDeliveryStation: issues PickUpSupplies command (fly to SDS, land, pick up all available supplies). Only if Pelican is not carrying units.
-- Right-click own SupplyTower (when carrying supplies): issues DropOffSupplies command (fly to tower, land, drop off all carried supplies, immediately lift off — unless this is the Pelican's attached tower)
-- Right-click own SupplyTower (when not carrying supplies): issues AttachToTower command (fly to tower, land, attach). Only if Pelican is not carrying units.
+- Right-click own infantry unit or vehicle: issues **Load** (Unit Transport). Only if the Skyhauler is not carrying Supplies and has room.
+- Right-click SupplyDeliveryStation: issues PickUpSupplies command (fly to SDS, land, pick up all available supplies). Only if Skyhauler is not carrying units.
+- Right-click own SupplyTower (when carrying supplies): issues DropOffSupplies command (fly to tower, land, drop off all carried supplies, immediately lift off — unless this is the Skyhauler's attached tower)
+- Right-click own SupplyTower (when not carrying supplies): issues AttachToTower command (fly to tower, land, attach). Only if Skyhauler is not carrying units.
 - Right-click other friendly/neutral Object: issues Move command to that object's location
 
 Immediate commands (CommandIssuingTransition):
@@ -87,10 +87,10 @@ Immediate commands (CommandIssuingTransition):
 
 Target commands (StateOnlyTransition):
 - Move: enters AwaitingTarget[Move]
-- Pick Up Supplies: enters AwaitingTarget[PickUpSupplies]. Only available if Pelican is not carrying units.
-- Attach to Tower: enters AwaitingTarget[AttachToTower]. Only available if Pelican is not carrying units.
-- Drop Off Supplies: enters AwaitingTarget[DropOffSupplies]. Only available if Pelican is carrying supplies.
-- **F: Unload All** (placeholder letter, as the Subterranean Transport's): enters AwaitingTarget[Unload]; left-click a spot to fly there, land and unload. Only available if the Pelican is carrying units.
+- Pick Up Supplies: enters AwaitingTarget[PickUpSupplies]. Only available if Skyhauler is not carrying units.
+- Attach to Tower: enters AwaitingTarget[AttachToTower]. Only available if Skyhauler is not carrying units.
+- Drop Off Supplies: enters AwaitingTarget[DropOffSupplies]. Only available if Skyhauler is carrying supplies.
+- **F: Unload All** (placeholder letter, as the Subterranean Transport's): enters AwaitingTarget[Unload]; left-click a spot to fly there, land and unload. Only available if the Skyhauler is carrying units.
 
 ## AwaitingTarget[PickUpSupplies] resolution:
 - Left-click SupplyDeliveryStation: issues PickUpSupplies command (CommandIssuingTransition, returns to DefaultState)
@@ -98,12 +98,12 @@ Target commands (StateOnlyTransition):
 - Escape/right-click: returns to DefaultState (StateOnlyTransition)
 
 ## AwaitingTarget[AttachToTower] resolution:
-- Left-click own SupplyTower with no attached Pelican: issues AttachToTower command (CommandIssuingTransition, returns to DefaultState)
+- Left-click own SupplyTower with no attached Skyhauler: issues AttachToTower command (CommandIssuingTransition, returns to DefaultState)
 - Left-click anything else: no action
 - Escape/right-click: returns to DefaultState (StateOnlyTransition)
 
 ## AwaitingTarget[DropOffSupplies] resolution:
-- Left-click own SupplyTower with no attached Pelican: issues DropOffSupplies command (CommandIssuingTransition, returns to DefaultState)
+- Left-click own SupplyTower with no attached Skyhauler: issues DropOffSupplies command (CommandIssuingTransition, returns to DefaultState)
 - Left-click anything else: no action
 - Escape/right-click: returns to DefaultState (StateOnlyTransition)
 

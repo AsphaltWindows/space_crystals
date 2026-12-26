@@ -167,7 +167,7 @@ GDO resource harvesting structure. Placed onto a Space Crystal Patch by an Extra
 ### ObjectInterfaceState: None (info display only)
 
 ## SupplyTower
-GDO supply collection structure. Serves as the drop-off point for supplies gathered by Pelicans. Produces Pelicans and comes with one free Pelican when placed. A Supply Tower can have one Pelican attached to it, enabling automated scheduled deliveries from a Supply Delivery Station.
+GDO supply collection structure. Serves as the drop-off point for supplies gathered by Skyhaulers. Produces Skyhaulers and comes with one free Skyhauler when placed. A Supply Tower can have one Skyhauler attached to it, enabling automated scheduled deliveries from a Supply Delivery Station.
 
 ### Faction - GlobalDefenseOrganization
 ### Size - 3x3 grid units
@@ -184,34 +184,34 @@ GDO supply collection structure. Serves as the drop-off point for supplies gathe
 ### TechPrerequisite - player owns at least one Radar Station
 
 ### SupplyTowerInstanceState:
-- AttachedPelican: ObjectInstance | None (the Pelican currently attached to this tower)
-- LandedPelican: ObjectInstance | None (a Pelican currently landed on this tower, may differ from AttachedPelican)
-- ScheduledSDS: ObjectInstance | None (the Supply Delivery Station this tower's attached Pelican is scheduled to collect from)
+- AttachedSkyhauler: ObjectInstance | None (the Skyhauler currently attached to this tower)
+- LandedSkyhauler: ObjectInstance | None (a Skyhauler currently landed on this tower, may differ from AttachedSkyhauler)
+- ScheduledSDS: ObjectInstance | None (the Supply Delivery Station this tower's attached Skyhauler is scheduled to collect from)
 - BuildQueue: array of ObjectEnum (max 20 entries, including the unit currently in production; user, 2026-11-24)
 - CurrentBuild: ObjectEnum | None
 - CurrentBuildProgress: number (frames elapsed) | None
 
 ### Produces:
-- Pelican: **100 Space Crystals, 10 seconds** (user, 2026-12-26: kept)
+- Skyhauler: **100 Space Crystals, 10 seconds** (user, 2026-12-26: kept)
 
 ### On Placement:
-- One Pelican is spawned on the tower at no additional cost (included in tower's construction cost). This Pelican is automatically attached to the tower.
-- **The free Pelican counts toward Unit Control like any unit, even past the cap** (user, 2026-12-26): it is always spawned. A player taken over 200 this way keeps the Pelican but can't start producing units until back under the cap with room for them (factions/gdo/overview.md > Unit Control).
+- One Skyhauler is spawned on the tower at no additional cost (included in tower's construction cost). This Skyhauler is automatically attached to the tower.
+- **The free Skyhauler counts toward Unit Control like any unit, even past the cap** (user, 2026-12-26): it is always spawned. A player taken over 200 this way keeps the Skyhauler but can't start producing units until back under the cap with room for them (factions/gdo/overview.md > Unit Control).
 
 ### Landing and Attachment:
-- A Pelican landing on a Supply Tower (or a Supply Delivery Station) squares up to the grid as it lands (user, 2026-12-26: factions/gdo/units/pelican.md > Squaring up on the Supply Tower and Supply Delivery Station).
-- A Pelican that lands on its attached Supply Tower drops off all carried supplies and is gradually repaired at no cost (**Restoring HP, Healing area, docked service**, systems/mechanics/hp_restoration.md), at the **repairers' rate** (0 to full in half its build time: 80 frames, about 30 HP a second; designer placeholder, 2026-11-26; Q0169).
-- When a Pelican attaches to a Supply Tower, it immediately evicts any existing landed Pelican that is not the attached Pelican.
-- When a Supply Tower has an attached Pelican, no other Pelican may land on it.
-- Any command given to an attached Pelican breaks its attachment to the tower.
-- A Pelican must not be carrying units to attach to a Supply Tower.
+- A Skyhauler landing on a Supply Tower (or a Supply Delivery Station) squares up to the grid as it lands (user, 2026-12-26: factions/gdo/units/skyhauler.md > Squaring up on the Supply Tower and Supply Delivery Station).
+- A Skyhauler that lands on its attached Supply Tower drops off all carried supplies and is gradually repaired at no cost (**Restoring HP, Healing area, docked service**, systems/mechanics/hp_restoration.md), at the **repairers' rate** (0 to full in half its build time: 80 frames, about 30 HP a second; designer placeholder, 2026-11-26; Q0169).
+- When a Skyhauler attaches to a Supply Tower, it immediately evicts any existing landed Skyhauler that is not the attached Skyhauler.
+- When a Supply Tower has an attached Skyhauler, no other Skyhauler may land on it.
+- Any command given to an attached Skyhauler breaks its attachment to the tower.
+- A Skyhauler must not be carrying units to attach to a Supply Tower.
 
 ### Scheduled Deliveries:
-- A Supply Tower with an attached Pelican may schedule deliveries from a specific Supply Delivery Station.
-- The attached Pelican automatically departs at a time calculated so it arrives at the SDS simultaneously with the next expected supply delivery.
-- After picking up supplies, the Pelican returns to the tower, drops off supplies, and waits for the next departure.
-- If the travel distance is too long or deliveries at the SDS are too frequent, the Pelican departs immediately after dropping off supplies.
-- If multiple Supply Towers have attached Pelicans with scheduled deliveries from the same SDS, only one Pelican flies to that SDS at a time. Priority: closest tower with a Pelican ready to depart goes first.
+- A Supply Tower with an attached Skyhauler may schedule deliveries from a specific Supply Delivery Station.
+- The attached Skyhauler automatically departs at a time calculated so it arrives at the SDS simultaneously with the next expected supply delivery.
+- After picking up supplies, the Skyhauler returns to the tower, drops off supplies, and waits for the next departure.
+- If the travel distance is too long or deliveries at the SDS are too frequent, the Skyhauler departs immediately after dropping off supplies.
+- If multiple Supply Towers have attached Skyhaulers with scheduled deliveries from the same SDS, only one Skyhauler flies to that SDS at a time. Priority: closest tower with a Skyhauler ready to depart goes first.
 
 ### ObjectInterfaceState[SupplyTower]:
 
@@ -222,14 +222,14 @@ Right-click resolution:
 - Right-click Object: issues SetRallyPoint command to that object
 
 Immediate commands (CommandIssuingTransition):
-- **Q: Build Pelican**: deducts 100 Space Crystals from player, adds Pelican to BuildQueue. Only available if BuildQueue has fewer than 20 entries and player has sufficient Space Crystals.
+- **Q: Build Skyhauler**: deducts 100 Space Crystals from player, adds Skyhauler to BuildQueue. Only available if BuildQueue has fewer than 20 entries and player has sufficient Space Crystals.
 - **X: Cancel Production**: removes last entry from BuildQueue, refunds full cost to player. Only available if BuildQueue is not empty.
 
 Target commands (StateOnlyTransition):
 - **C: Set Rally Point**: enters AwaitingTarget[SetRallyPoint]. Left-click ground or object sets the rally point (CommandIssuingTransition, returns to DefaultState).
-- **S: Schedule Deliveries**: enters AwaitingTarget[ScheduleDeliveries]. Only available if tower has an attached Pelican.
+- **S: Schedule Deliveries**: enters AwaitingTarget[ScheduleDeliveries]. Only available if tower has an attached Skyhauler.
 
 ### AwaitingTarget[ScheduleDeliveries] resolution:
-- Left-click SupplyDeliveryStation: sets ScheduledSDS to the clicked station, attached Pelican begins automated delivery loop (CommandIssuingTransition, returns to DefaultState)
+- Left-click SupplyDeliveryStation: sets ScheduledSDS to the clicked station, attached Skyhauler begins automated delivery loop (CommandIssuingTransition, returns to DefaultState)
 - Left-click anything else: no action
 - Escape/right-click: returns to DefaultState (StateOnlyTransition)

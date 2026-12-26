@@ -20,7 +20,7 @@ A structure (or other source) that **heals eligible units near it**, continuousl
 - **Several sources don't stack**: the highest applies.
 - **Only units on the map**: units inside a building or carrier aren't healed.
 - **Only once complete**: a structure under construction heals nobody (as every building works only once complete).
-- **Docked service** (variant): an aircraft landed on a given structure is restored at the repairers' rate, free (e.g. the GDO Pelican on its Supply Tower).
+- **Docked service** (variant): an aircraft landed on a given structure is restored at the repairers' rate, free (e.g. the GDO Skyhauler on its Supply Tower).
 
 ## Archetype: Regeneration
 An object **regenerates a percentage of its MaxHP per second** (or a flat amount), by itself, while a condition holds.
@@ -28,6 +28,6 @@ An object **regenerates a percentage of its MaxHP per second** (or a flat amount
 - As a **timed buff** (e.g. the Cults Shrine's Perseverance), it follows the buff rules of the source.
 
 ## Used by (index only)
-Repair: Cults Recruits (own buildings and vehicles, a landed Pilgrim), GDO Field Engineers (buildings and vehicles), Syndicate Agents (Tunnels, free; Laser Turrets). Healing area: GDO First Aid Tent; docked: Pelican on its Supply Tower. Regeneration: units inside the Syndicate Tunnel Network (1%/s), Syndicate expansions (1%/s), the Cults Shrine's Perseverance (+2 HP/s buff).
+Repair: Cults Recruits (own buildings and vehicles, a landed Pilgrim), GDO Field Engineers (buildings and vehicles), Syndicate Agents (Tunnels, free; Laser Turrets). Healing area: GDO First Aid Tent; docked: Skyhauler on its Supply Tower. Regeneration: units inside the Syndicate Tunnel Network (1%/s), Syndicate expansions (1%/s), the Cults Shrine's Perseverance (+2 HP/s buff).
 
 **Units in stasis** (user, 2026-12-07; Q0242): no archetype restores HP or Shields to a unit in stasis (systems/mechanics/stasis.md: nothing can affect it). A healing area skips it; a repairer's work lands and does nothing, costs nothing, and the repair order stays on.

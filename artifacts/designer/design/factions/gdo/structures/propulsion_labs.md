@@ -14,15 +14,15 @@ GDO advanced aircraft structure. Allows the building of more advanced aircraft a
 (user, 2026-12-13) One **armour level line of 3 levels** and two **one-offs** (Automated Rearming, Expanded Cargo Bay) (core/tech_and_research.md > Research), the aircraft part of GDO armour (infantry: the Arsenal's Field Armor; vehicles and buildings: Advanced Mechanics).
 
 ### Reinforced Airframes
-(named by the user, 2026-12-13) Raises PointArmor and FullArmor of every GDO **aircraft**: **Hornet, Dragonfly, Pelican**. Not the Drone Operator's drones (designer reading: drones get no upgrades, as for weapons). Each aircraft's per-level bonus is in its own stats (core/tech_and_research.md > Upgrade stats).
+(named by the user, 2026-12-13) Raises PointArmor and FullArmor of every GDO **aircraft**: **Hornet, Dragonfly, Skyhauler**. Not the Drone Operator's drones (designer reading: drones get no upgrades, as for weapons). Each aircraft's per-level bonus is in its own stats (core/tech_and_research.md > Upgrade stats).
 
 ### Automated Rearming
 (named by the user, 2026-12-13) A **one-off** technology (user): GDO aircraft **rearm faster** at their Airfield (factions/gdo/structures/airfield.md > Aircraft Support): the **Hornet** and the **Dragonfly**, the GDO aircraft with limited ammo.
 - **Placeholder** (designer, 2026-12-13): **RearmTimePerAmmo halved**: Hornet 32 → **16 frames** per missile (5 missiles in 5 s), Dragonfly 64 → **32 frames**. Applies at once, to rearming under way too (designer reading). Cost **150 Space Crystals + 4 Supplies**, **960 frames (60 s)**; no extra requirement (user, 2026-12-14: GDO one-offs need no further requirements).
 
 ### Expanded Cargo Bay
-(named by the user, 2026-12-13) A **one-off** technology (user): the **Pelican carries 6 Unit Control of passengers instead of 4** (user, 2026-12-26; was 8 infantry instead of 4), in any mix of infantry and vehicles, enough for the Artillery Rig alone (factions/gdo/units/pelican.md > Cargo). Supplies are unchanged (no cap).
-- Applies at once to every Pelican, including loaded ones (shared research rule 1). One pip per passenger (8 at most).
+(named by the user, 2026-12-13) A **one-off** technology (user): the **Skyhauler carries 6 Unit Control of passengers instead of 4** (user, 2026-12-26; was 8 infantry instead of 4), in any mix of infantry and vehicles, enough for the Artillery Rig alone (factions/gdo/units/skyhauler.md > Cargo). Supplies are unchanged (no cap).
+- Applies at once to every Skyhauler, including loaded ones (shared research rule 1). One pip per passenger (8 at most).
 - **Placeholder** (designer, 2026-12-13): **150 Space Crystals + 4 Supplies**, **960 frames (60 s)**; no extra requirement (user, 2026-12-14: GDO one-offs need no further requirements).
 
 ### Level requirements
